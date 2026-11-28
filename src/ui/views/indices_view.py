@@ -677,7 +677,7 @@ def section_every(f: ip.Frames, rows: dict[str, list[ip.IndexRow]], as_of: pd.Ti
                 if x.returns[m] is None:
                     dash[f"{m}M"] = mw.not_published() if x.late is not None else mw.index_too_new()
             if x.from_high is None:
-                dash["From 12M high"] = (mw.not_published() if x.late is not None else mw.index_too_new())
+                dash["From 52W high"] = (mw.not_published() if x.late is not None else mw.index_too_new())
             if x.pe is None:
                 dash["P/E"] = mw.no_pe()
             hi = "–" if x.from_high is None else ("at high" if abs(x.from_high) < 0.05 else sg(x.from_high, 1, "%"))
@@ -690,7 +690,7 @@ def section_every(f: ip.Frames, rows: dict[str, list[ip.IndexRow]], as_of: pd.Ti
         parts.append(f'<div class="dh-sec dh-sec-cont"><h3 class="ix-fam">{e(lead)}</h3><p class="dh-note">{e(GROUP_NOTE[g])}</p>'
                      '<div class="dh-scroll"><table class="dh-tab dh-tab-s ix-every"><thead><tr><th scope="col">Index</th>'
                      + "".join(f'<th scope="col" class="dh-num">{m}M</th>' for m in ip.WINDOWS)
-                     + '<th scope="col" class="dh-num ix-hide-s">From 12M high</th><th scope="col" class="dh-num ix-hide-s">P/E</th>'
+                     + '<th scope="col" class="dh-num ix-hide-s">From 52W high</th><th scope="col" class="dh-num ix-hide-s">P/E</th>'
                      f'</tr></thead><tbody>{body}</tbody></table></div>'
                      + (f'<p class="dh-note">{e(mw.column_notes(dash))}</p>' if dash else "") + '</div>')
     return parts
