@@ -222,7 +222,10 @@ def highs_lows(prices: pd.DataFrame, members: pd.DataFrame | None = None) -> pd.
     """Each session: the stocks closing at a new 52W high, at a new 52W low, the stocks that could, and the net as a
     share of them (S239 item 11: the day's highs and lows and the daily net line, dropped 26 Sep and 7 Nov, restored
     on the owner's "Restore the 9", 28 Nov). The same rule as the weekly net new highs, one session wide."""
-    is_hi, is_lo, can = _hl_flags(prices, members)
+    return _highs_lows_from(*_hl_flags(prices, members))
+
+
+def _highs_lows_from(is_hi: pd.DataFrame, is_lo: pd.DataFrame, can: pd.DataFrame) -> pd.DataFrame:
     out = pd.DataFrame({"highs": is_hi.sum(axis=1), "lows": is_lo.sum(axis=1), "can": can.sum(axis=1)})
     out["net"] = ((out["highs"] - out["lows"]) / out["can"].replace(0, np.nan) * 100).where(_enough(out["can"]))
     return out.dropna(subset=["net"])
@@ -236,7 +239,10 @@ def _net_new_highs(prices: pd.DataFrame, window: str = "7D", members: pd.DataFra
     years, and a row count read those years as too short (no reading at all).
     The week is a calendar window too (S193 B): five ROWS of a weekly stretch
     are five weeks, and of a twice-a-week one two to three."""
-    is_hi, is_lo, can = _hl_flags(prices, members)
+    return _net_new_highs_from(*_hl_flags(prices, members), window=window)
+
+
+def _net_new_highs_from(is_hi: pd.DataFrame, is_lo: pd.DataFrame, can: pd.DataFrame, window: str = "7D") -> pd.Series:
     # Each stock once a week: made a new high on any session of the last seven
     # days, less made a new low, over the stocks that could. Summing daily shares
     # counted a stock that set highs on three days three times (+140%).
@@ -245,6 +251,16 @@ def _net_new_highs(prices: pd.DataFrame, window: str = "7D", members: pd.DataFra
     counts = can.sum(axis=1)
     n = counts.replace(0, np.nan)
     return ((made_hi.sum(axis=1) - made_lo.sum(axis=1)) / n * 100).where(_enough(counts))
+
+
+def raw_readings(prices: pd.DataFrame) -> dict[str, pd.Series | pd.DataFrame]:
+    """Today's-universe readings the Market page shows in several places, each built once (S236 F15: its first visit
+    built the share above the 200D EMA three times and the 52W flags three times). Passed down, not memoised, so a
+    changed frame is read afresh."""
+    prices = prices.sort_index()
+    flags = _hl_flags(prices)
+    return {"above_200": _share_above_ema(prices, 200), "above_50": _share_above_ema(prices, 50),
+            "net_new_highs": _net_new_highs_from(*flags), "highs_lows": _highs_lows_from(*flags)}
 
 
 def _beat_series(prices: pd.DataFrame, bench: pd.Series,
@@ -297,8 +313,9 @@ def _beat_index_12m(prices: pd.DataFrame, bench: pd.Series, when: pd.Timestamp |
 
 
 def breadth_answer(prices: pd.DataFrame, bench: pd.Series, past: pd.DataFrame | None = None,
-                   market: str = "the Nifty 500") -> Answer | None:
+                   market: str = "the Nifty 500", raw: dict | None = None) -> Answer | None:
     """`past`: readings on the members of each date (src/engine/pit_breadth.py).
+    `raw`: `raw_readings(prices)`, when the caller already has it.
     With it, a month and a year back and every history figure come from the
     members of the day; today's reading from `prices` either way."""
     from src.engine.pit_breadth import splice
@@ -306,9 +323,10 @@ def breadth_answer(prices: pd.DataFrame, bench: pd.Series, past: pd.DataFrame | 
         return None
     prices = prices.sort_index()
     d = anchor_dates(prices.index)
-    a200 = splice(_share_above_ema(prices, 200), past, "above_200")
-    a50 = splice(_share_above_ema(prices, 50), past, "above_50")
-    nnh = splice(_net_new_highs(prices), past, "net_new_highs")
+    raw = raw or {}
+    a200 = splice(raw["above_200"] if "above_200" in raw else _share_above_ema(prices, 200), past, "above_200")
+    a50 = splice(raw["above_50"] if "above_50" in raw else _share_above_ema(prices, 50), past, "above_50")
+    nnh = splice(raw["net_new_highs"] if "net_new_highs" in raw else _net_new_highs(prices), past, "net_new_highs")
 
     def at(s: pd.Series, key):
         t = d[key]
