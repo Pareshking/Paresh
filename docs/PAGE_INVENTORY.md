@@ -115,12 +115,11 @@ or a reason (S195 §4). Part E also gives three corrections to `docs/DATA_CATALO
   - §3 and §4 are tick strips (owner rows 16, 17 and 19 fix line bars, so they go to the owner);
   - the "What was tested" line and the form sit above the headline (owner row 3).
 - **Market:**
+  - the evidence as tiles with the table folded, approved 29 Nov (S237, row #22);
   - everything from "Today's charts" down is the old design: participation over one year with fixed 40 and 60 lines, daily highs and lows without a band;
   - the ring scale and whole-word verdict colour remain;
   - `leaders_answer` is computed and thrown away.
-- **Indices (preview):**
-  - the heat-tinted calendar-year and earnings cells break INDICES_REQUIREMENTS #11 ("no heat colours") and are taken out of the preview;
-  - the Styles bars show today only.
+- **Indices: full page approved 29 Nov ("Approved", S237):** P/E tiles under the strips (row #19), a 12-month line in Every index (#20), the Nifty 500 P/E chart in "Valuation, the whole record"; no heat tint (#11). Open: the Styles strips show today only.
 - **Sectors:**
   - no S237 work yet;
   - G1, G2 and G6 open on every heading;

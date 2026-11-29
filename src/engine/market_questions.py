@@ -43,6 +43,8 @@ class Measure:
     # (low, 25th pct, 75th pct, high, percentile of today, first date).
     history: tuple | None = None
     first: pd.Timestamp | None = None   # the measure's history's first date, also when it is too short to rank
+    # The readings `history` was taken from, for the page's small lines (S237); display only, not compared.
+    series: pd.Series | None = field(default=None, compare=False, repr=False)
 
 
 @dataclass(frozen=True)
@@ -166,8 +168,9 @@ def share_history(series: pd.Series | None, warm: int, past) -> pd.Series | None
 
 def _measure(name, unit, values, up_at, down_at, rule, primary=False, history=None) -> Measure:
     now, month, year = values
+    ser = None if history is None else pd.to_numeric(history, errors="coerce").dropna()
     return Measure(name, unit, now, month, year, _vote(now, up_at, down_at), rule,
-                   up_at, down_at, primary, history_stats(history, now), _first_date(history))
+                   up_at, down_at, primary, history_stats(history, now), _first_date(history), ser)
 
 
 def _f(x) -> float | None:

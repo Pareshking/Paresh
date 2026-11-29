@@ -8,6 +8,7 @@
 - New sections from data we held: Dashboard, foreign flows since 2016 as 12-month sums, on the exchanges and into new issues, with domestic institutions as a third line; Indices, any index's P/E, P/B and dividend yield over the whole record, NSE's basis changes drawn as breaks; Market, the Nifty 500's share above their 200D EMA each day since December 2009.
 - Indices: the every-index table's "From 12M high" reads "From 52W high", as on every other page.
 - Market: the first visit builds its breadth readings once instead of three times.
+- Indices: each index's P/E as a small line with its usual range under the tick strips; the Nifty 500 P/E chart now opens "Valuation, the whole record"; a 12-month line beside each index in Every index. Market: each question's evidence as one tile per measure with its record, the table under "Show the table".
 
 ## 2026-11-28
 - Portfolio and Backtest: two more shadow systems are named, recorded from the December 2026 book and never traded: "Loose exits" (buying unchanged; a holding is sold only below its 200D EMA or once it ranks below 90) and "Loose exits + skip 5 days".
