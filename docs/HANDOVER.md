@@ -41,7 +41,7 @@ _Last updated: 26 Nov 2026 ~15:45 IST, coordinating session session_016X4g5Y1bsn
 
 ## State at handover
 
-**29 Nov ~13:00 UTC.** Owner approved the S237 full-page preview of Indices and Market ("Approved"); built on the branch with two corrections against his earlier rules: the sign tint on the calendar-year and quarter tables taken out (INDICES_REQUIREMENTS #11, "no heat colours"; the before/after list had not named the calendar-year tint), and the Nifty Total Market note, dropped when the Nifty 500 P/E chart moved, restored in its new section. Requirement rows INDICES #19-20, MARKET #22; local CI all green; one PR. Sunday's `r2_retention` (due 03:17) and `backtest_reference` (05:17) had not started by 11:50; past Sundays ran 7-8 h late; re-check 14:15 (TODO S243).
+**29 Nov ~13:00 UTC.** Owner approved the S237 full-page preview of Indices and Market ("Approved"); built on the branch with two corrections against his earlier rules: the sign tint on the calendar-year and quarter tables taken out (INDICES_REQUIREMENTS #11, "no heat colours"; the before/after list had not named the calendar-year tint), and the Nifty Total Market note, dropped when the Nifty 500 P/E chart moved, restored in its new section. Requirement rows INDICES #19-20, MARKET #22; local CI all green; one PR. Sunday's `r2_retention` (due 03:17) and `backtest_reference` (05:17) had not started by 11:50; past Sundays ran 7-8 h late; re-check 14:15 (TODO S244).
 
 **29 Nov ~06:00 UTC.** #724 merged (eb71adf); Production QA 46229225634 green. S237 full-page preview of Indices and Market sent to the owner (branch `s237-full2`, local, not pushed; before/after in `docs/archive/S237_FULLPAGE_BEFORE_AFTER_2026-11-29.md`); waiting on his approval, then one PR.
 
