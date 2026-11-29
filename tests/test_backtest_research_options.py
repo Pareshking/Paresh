@@ -107,10 +107,12 @@ def test_no_in_sample_recommendation_and_the_defaults_stay():
     assert "Recommendation: 30 holdings" not in src
     assert "shadow book" in form and "flatters the result" in form
     flat = " ".join(form.split())
-    for default in ('value=20, step=1, key="bt_top_n"', 'value=40, step=1, key="bt_keep_rank"',
-                    'value=50, step=1, key="bt_ema_period"',
-                    'value=20.0, step=0.5, key="bt_52w_off"'):
+    # The form opens on Configuration's Buy and sell rules (owner, 29 Nov 2026), whose defaults are the live rules.
+    for default in ('value=r["cfg_r_top_n"], step=1, key="bt_top_n"', 'value=r["cfg_r_keep"], step=1, key="bt_keep_rank"',
+                    'value=r["cfg_r_ema"], step=1, key="bt_ema_period"',
+                    'value=float(r["cfg_r_52w"]), step=0.5, key="bt_52w_off"', 'value=r["cfg_r_skip"], step=1'):
         assert default in flat, default
+    assert "r = rule_settings.rules()" in form or "r = rule_settings.rules()" in _view()
 
 
 def test_the_options_reach_the_backtest():

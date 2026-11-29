@@ -245,7 +245,7 @@ Each item was put to the owner with a recommendation, an example and the counter
 
 | Item | Question | Decision |
 |---|---|---|
-| Item 1 (A) | Benchmark | **Nifty 500 the headline** (S165: long history), plus each chosen universe's own NSE index, named "for this universe"; Total Market beside it from 2022 |
+| Item 1 (A) | Benchmark | **Nifty 500 the headline** (S165: long history), plus each chosen universe's own NSE index, named "for this universe"; Total Market beside it from 2022. **Amended by the owner, 28 Nov 2026** ("when you change the universe and run Backtest, it compares the results with nifty 500 instead of respective index"): a run on another universe is measured against that universe's own NSE index (the lead, the falls, the years, the months and the risk table), the Nifty 500 beside it in the chart and the table; the default run is unchanged |
 | Item 2 (B) | "Live system" tab | **Removed**; Portfolio owns the record |
 | Item 3 (C) | After tax | **Shown for the default run only**, labelled an estimate for an investor with no other gains, dated, refreshed weekly; S124's rows re-run on the current file before the build ships |
 | Item 4 (D) | "A year" | **Calendar time**, in the engine; every figure that moves listed in the CHANGELOG |

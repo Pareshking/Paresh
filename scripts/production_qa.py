@@ -782,6 +782,7 @@ SECTION_CONTROL_WAIT_MS = 20_000
 SECTION_ANCHORS = {
     "Data & Sync": "cfg-universe",
     "Momentum Signal": "cfg-score",
+    "Buy and sell rules": "cfg-rules",
     "Portfolio Risk": "cfg-limits",
     "Data Health": "cfg-health",
 }

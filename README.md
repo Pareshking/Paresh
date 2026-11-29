@@ -250,7 +250,7 @@ Pages, in the menu's order (`_PAGES` in `app.py`, 21 Nov 2026):
 7. **Sectors**: Industry rankings and leadership. (The RRG page was removed on 21 Nov 2026, #587; old `/rrg` links are not redirected.)
 8. **Watchlist**: Custom portfolio tracking against quantitative rankings.
 9. **Backtest**: Walk-forward backtesting over the last six completed months, rank at T close and execution at T+1, plus the current book and this month's changes. The entire tab runs as an independent Streamlit fragment — its controls rerun only the backtest, not the screener or any other tab.
-10. **Configuration**: The system, index constituents, factor weights, the Backtest's limits and data diagnostics, on one page in four sections: *Universe*, *Momentum score*, *Portfolio limits* and *Data health* (`config_view._SECTIONS`), with an index of links at the top.
+10. **Configuration**: The system, index constituents, factor weights, the Backtest's starting buy and sell rules (with what the backtests found for each), its limits and data diagnostics, on one page in five sections: *Universe*, *Momentum score*, *Buy and sell rules*, *Portfolio limits* and *Data health* (`config_view._SECTIONS`), with an index of links at the top.
 11. **Guide**: In-app methodology reference.
 
 ## UI patterns

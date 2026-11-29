@@ -320,6 +320,10 @@ def _remember_open() -> None:
 def _settings_form(weights: tuple[float, ...], liquidity_floor_cr: float, bounds: dict) -> dict:
     """Every setting in one form; nothing runs until Apply (owner, 9 Oct 2026)."""
     from src.engine import index_universe as iu
+    from src.ui import rule_settings
+
+    # Configuration's Buy and sell rules: the live rules unless the reader set others there (owner, 29 Nov 2026).
+    r = rule_settings.rules()
 
     # Opens in place under the settings line; open or shut, it stays so for the session (S219-6).
     with st.expander("Change the test", icon=":material/tune:", expanded=bool(st.session_state.get(OPEN_MIRROR)),
@@ -342,10 +346,10 @@ def _settings_form(weights: tuple[float, ...], liquidity_floor_cr: float, bounds
 
             st.markdown("**Portfolio**")
             c1, c2 = st.columns(2)
-            top_n = c1.number_input("Holdings", min_value=1, max_value=100, value=20, step=1, key="bt_top_n")
+            top_n = c1.number_input("Holdings", min_value=1, max_value=100, value=r["cfg_r_top_n"], step=1, key="bt_top_n")
             keep_rank = c2.number_input(
                 "Keep a holding while its rank is within the top", min_value=1, max_value=750,
-                value=40, step=1, key="bt_keep_rank",
+                value=r["cfg_r_keep"], step=1, key="bt_keep_rank",
                 help="A stock already held is sold only when it ranks below this. Below the number of "
                      "holdings it is raised to it.")
             c3, c4 = st.columns(2)
@@ -381,35 +385,37 @@ def _settings_form(weights: tuple[float, ...], liquidity_floor_cr: float, bounds
 
             st.markdown("**Rules** · to buy, a stock must pass every buy rule; a holding is kept while it "
                         "passes every keep rule (blank = same as buy)")
+            st.caption("These open on Configuration → Buy and sell rules, which also lists what the backtests "
+                       "found for each.")
             b_col, k_col = st.columns(2)
             b_col.caption("To buy")
             k_col.caption("To keep holding")
             ema_period = b_col.number_input(
-                "Close above its EMA of (sessions)", min_value=2, max_value=400, value=50,
+                "Close above its EMA of (sessions)", min_value=2, max_value=400, value=r["cfg_r_ema"],
                 step=1, key="bt_ema_period", help="The live system uses 50.")
             exit_ema = k_col.number_input(
-                "Close above its EMA of (sessions) ", min_value=2, max_value=400, value=None,
+                "Close above its EMA of (sessions) ", min_value=2, max_value=400, value=r["cfg_r_exit_ema"],
                 step=1, key="bt_exit_ema", placeholder="same as buy",
                 help="The exit average: a holding is sold when its close falls below this average. Blank = the "
                      "buy rule's average (the live system).")
             off_52w = b_col.number_input(
-                "Within this % of its 52-week high", min_value=0.5, max_value=95.0, value=20.0,
+                "Within this % of its 52-week high", min_value=0.5, max_value=95.0, value=float(r["cfg_r_52w"]),
                 step=0.5, key="bt_52w_off", help="The live system uses 20%.")
             exit_52w = k_col.number_input(
-                "Within this % of its 52-week high ", min_value=0.5, max_value=95.0, value=None,
+                "Within this % of its 52-week high ", min_value=0.5, max_value=95.0, value=r["cfg_r_exit_52w"],
                 step=0.5, key="bt_exit_52w", placeholder="same as buy",
                 help="A holding is sold when its close is further than this below its 52-week high. Blank = the "
                      "buy rule's 20% (the live system).")
             off_ath = b_col.number_input(
                 "Within this % of its all-time high (blank = no rule)", min_value=0.5,
-                max_value=95.0, value=None, step=0.5, key="bt_ath_off", placeholder="no rule",
+                max_value=95.0, value=r["cfg_r_ath"], step=0.5, key="bt_ath_off", placeholder="no rule",
                 help="All-time high = the highest close on file up to each signal date, since 2008.")
             exit_ath = k_col.number_input(
-                "Within this % of its all-time high ", min_value=0.5, max_value=95.0, value=None,
+                "Within this % of its all-time high ", min_value=0.5, max_value=95.0, value=r["cfg_r_exit_ath"],
                 step=0.5, key="bt_exit_ath", placeholder="same as buy")
             ath_years = st.number_input(
                 "All-time-high rule: years of prices on file before it applies", min_value=0.0,
-                max_value=30.0, value=3.0, step=0.5, key="bt_ath_years",
+                max_value=30.0, value=float(r["cfg_r_ath_years"]), step=0.5, key="bt_ath_years",
                 help="The price history starts in Jan 2008, so a stock trading before then may have its real "
                      "peak earlier. Such a stock is held to the all-time-high rule only after this many years "
                      "of prices on file; a stock that listed later is held to it from the first day.")
@@ -418,11 +424,12 @@ def _settings_form(weights: tuple[float, ...], liquidity_floor_cr: float, bounds
             sc1, sc2 = st.columns([2, 1])
             score = sc1.radio("Score each lookback window by", list(SCORE_LABELS),
                               format_func=SCORE_LABELS.get, key="bt_score", horizontal=True,
+                              index=list(SCORE_LABELS).index(r["cfg_r_score"]),
                               help="Sharpe: each window's return divided by its ups and downs (the live system). "
                                    "Plain return: the window's return alone, so a jumpy stock scores as high as "
                                    "a steady one with the same gain.")
             skip = sc2.number_input(
-                "Leave out the latest sessions (days)", min_value=0, max_value=63, value=0, step=1,
+                "Leave out the latest sessions (days)", min_value=0, max_value=63, value=r["cfg_r_skip"], step=1,
                 key="bt_score_skip",
                 help="The score is read this many sessions before each signal day, so the last few days' moves "
                      "do not count; the filters and the purchase stay on the signal day. 0 = the live system.")

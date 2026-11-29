@@ -1,6 +1,10 @@
 # Changelog
 
 
+## 2026-11-29
+- Configuration: a new section, Buy and sell rules, holds the Backtest's extra settings (holdings, the keep rank, the buy and keep EMA, 52-week and all-time-high rules, the score and the days left out). It opens on the live rules, the keep rules and the all-time-high rule blank; the Backtest form opens on whatever is set there. One click sets the live rules or a shadow book's (Recommendation, Near-high 90%, Skip 5 days, Loose exits, Loose exits + skip 5 days), and a list gives what the 28 Nov backtests found for each rule. The ranks, the model book and the track record keep the live rules.
+- Backtest: a run on another universe (Nifty Smallcap 250, Nifty 100, ...) is now measured against that universe's own NSE index: the lead, the falls, the years, the months and the risk table. The Nifty 500 stays beside it in the chart and the table. The default Nifty 500 run is unchanged.
+
 ## 2026-11-28
 - Portfolio and Backtest: two more shadow systems are named, recorded from the December 2026 book and never traded: "Loose exits" (buying unchanged; a holding is sold only below its 200D EMA or once it ranks below 90) and "Loose exits + skip 5 days".
 - Screener: the search finds a stock NSE listed in the past year that is too new to rank ("HEGRAPHITE · listed 27 Nov 2026") and opens its page; it gave "No results".

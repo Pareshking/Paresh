@@ -316,11 +316,15 @@ def test_the_rule_numbers_are_the_track_records_on_every_page():
     from src.ui.views import guide_view
     guide = guide_view._body()   # rendered: the Guide reads its numbers from the rules (S203 rule 9)
     assert f"within {within}% of its 52-week high" in guide
+    # The Backtest form opens on Configuration's Buy and sell rules (29 Nov 2026), whose defaults are the record's.
+    from src.ui import rule_settings
+    live = rule_settings.live()
+    assert (live["cfg_r_top_n"], live["cfg_r_keep"], live["cfg_r_ema"]) == (
+        int(cfg["top_n"]), int(cfg["buffer_n"]), int(cfg["ema_period"]))
+    assert live["cfg_r_52w"] == float(within)
     bt = (ROOT / "src/ui/views/backtest_view.py").read_text(encoding="utf-8")
-    assert f'value={int(cfg["top_n"])}, step=1, key="bt_top_n"' in bt
-    assert f"value={int(cfg['buffer_n'])}, step=1, key=\"bt_keep_rank\"" in bt
-    assert f"max_value=400, value={int(cfg['ema_period'])}," in bt
-    assert f"max_value=95.0, value={float(within)}," in bt
+    for k in ("cfg_r_top_n", "cfg_r_keep", "cfg_r_ema", "cfg_r_52w"):
+        assert f'r["{k}"]' in bt, k
     from src.core.config import (DEFAULT_LOOKBACK_WEIGHTS, DEFAULT_SECTOR_CAP, DEFAULT_STOCK_CAP,
                                  DEFAULT_TRANSACTION_COST_BPS)
     assert float(DEFAULT_TRANSACTION_COST_BPS) == float(cfg["cost_bps"])
