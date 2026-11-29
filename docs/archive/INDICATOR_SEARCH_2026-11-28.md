@@ -198,3 +198,30 @@ rule under any exit (4-12% a year against the Nifty 500 index's 10%).
 Rerun after the population-SD fix (Bollinger bands now as Bollinger defines them): %B > 1 entry block +2.60 pts
 (was +2.47; 2018-26 +1.34), still above its null; Level A unchanged (%B t 3.18; 0 of 27 pass). A placebo drawn
 afresh each month reached |t| 2.78, so a t under 3 is within chance here.
+
+## Round 5 (owner, 29 Nov 2026: "Whatever is not checked, do it")
+
+Scripts: `loose_exit_checks.py` (bars fixed in its docstring before running), `rs_daily_exit_cash.py`. Nifty 500 as
+it stood, Jan 2010 - Nov 2026, 20 holdings.
+
+| Check | Bar fixed first | Result | Verdict |
+|---|---|---|---|
+| Six-monthly reset (the record's rule; earlier rounds used the monthly one) | Loose ahead of today's exits in the run and both halves | Loose +5.34 pts a year (2010-17 +5.28, 2018-26 +5.43), max drawdown 2.8 pts shallower; loose + skip 5 +8.24; skip 5 +3.51 (2018-26 +1.35) | Pass |
+| Tax (share-lot replay: short term 20.8%, long term 13% above Rs 1.25 lakh, today's rates every year) | Lead after tax at least the lead before tax minus 0.5 pts | Loose keeps its lead: six-monthly +5.31 before, +5.27 tax paid each year, +5.14 sold at the end (monthly +5.55 / +5.40 / +5.26). Skip 5 loses 0.5-0.7 pts of its lead to tax (more short-term gains); loose + skip 5 loses 0.3-0.8 | Loose pass; skip 5 fail; loose + skip 5 pass on the six-monthly reset, fail on the monthly |
+| Industry concentration | Flag if loose's largest industry averages 5 pts heavier than today's | Largest industry 27.3% (today) vs 27.3% (loose); top three 58.0% vs 57.5%; 9.4 vs 9.6 industries | No flag: holding longer does not concentrate the book |
+| "Other" (no industry in the map) as one capped industry | Loose's lead with no industry cap within 1.5 pts of with it, and positive in 2010-12 both ways | With the cap +5.58 (2010-12 +6.60); with none +5.09 (2010-12 +6.51); "Other" averaged 24% of the book in 2010-12 in both | Pass: the cap on "Other" does not make the result |
+| Daily RS exit with cash at 6.5% (was 0%) | +0.5 pts in the run and both halves, max drawdown no deeper | Supertrend (10,3) / (14,3) / (20,3) on RS -11.8 / -11.9 / -12.2 pts a year; RS below its 50D EMA -8.5. Max drawdown -25% to -34% against -37% | Fail: cash at 6.5% gives back 2-3 pts, not 10 |
+
+Tax paid in money terms is higher on the loose book (Rs 403 lakh against Rs 253 lakh on Rs 1 crore over 17 years,
+six-monthly) because it earns more; as a share of the return it is lower, so the lead survives. The tax replay runs
+0.3-0.4 pts a year above the engine before tax (its cost is charged on the replayed trades), the same for every
+book, so the leads are comparable.
+
+The Backtest on the live site (29 Nov, after #725): a Nifty Smallcap 250 run is measured against its own index
+(23.3% a year against 14.4%, the Nifty 500 second), 15 s, no errors.
+
+Still not checked, and why:
+- OHLC indicators (ADX, Stochastic, true ATR): NSE's OHLC is on R2 (`nse/prices_daily`, from Jun 2010) but
+  unadjusted for splits and bonuses, and this session cannot reach R2. Needs the adjustment layer applied to highs
+  and lows, then the screen rerun.
+- Fundamentals: still no dated quarterly history before Sep 2023.

@@ -585,11 +585,11 @@ def _section_portfolio_risk() -> None:
 _RESEARCH_NOTES: list[tuple[str, str, str, str, str]] = [
     ("Loose exits", "To keep: EMA 200, top 90",
      "24.4% a year against 18.8%, ahead in both halves; trades 23% of the book a month against 40%; "
-     "max drawdown −36.8% against −38.7%",
+     "max drawdown −36.8% against −38.7%; under the six-monthly reset +5.3 pts, and +5.1 to +5.3 pts after tax",
      "Ahead in 21 of 21, median +2.4 pts a year; max drawdown deeper in 11",
      "Recorded forward as a shadow book from December 2026"),
     ("Skip the latest 5 days", "Leave out the latest sessions: 5",
-     "23.1% a year (+4.3 pts), ahead in both halves",
+     "23.1% a year (+4.3 pts), ahead in both halves; 0.5 to 0.7 pts of the gain goes in tax",
      "Ahead in 11 of 21, median +0.1 pts: the gain is the Nifty 500's and Nifty Total Market's at 20 holdings",
      "Recorded forward as a shadow book from December 2026"),
     ("Loose exits + skip 5", "Both of the above",
@@ -616,7 +616,8 @@ _RESEARCH_NOTES: list[tuple[str, str, str, str, str]] = [
     ("Daily stop at −15%, from the buy or trailing", "Not a setting (the Backtest acts monthly)",
      "−2.0 / −2.8 pts a year; max drawdown 3 pts shallower", "Not run", "Dropped: costs more than it saves"),
     ("Relative strength against the index, and its Supertrend", "Not a setting",
-     "As a buy or keep filter: nothing (it points the wrong way, t −2.3); as a daily sell: −10 to −15 pts a year",
+     "As a buy or keep filter: nothing (it points the wrong way, t −2.3); as a daily sell: −8.5 to −12 pts a year "
+     "with cash earning 6.5%, though max drawdown is 3 to 12 pts shallower",
      "Not run", "Dropped"),
     ("Switching rules by market state", "Not a setting",
      "Skip 5 and the Bollinger block earn their gain in rising, broad, calm markets and hurt in none",
