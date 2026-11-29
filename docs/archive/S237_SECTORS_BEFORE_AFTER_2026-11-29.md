@@ -1,7 +1,6 @@
 # S237 Sectors full-page redesign, before and after (29 Nov 2026)
 
-Preview on real data (closes of 27 Nov 2026), local run on the working branch, no PR until the owner approves (owner, 29 Nov:
-"Go ahead with Sectors preview"). Inventory: `docs/archive/S238/D_market_indices_sectors.md` §3 (S0-S9). Machine check:
+Preview on real data (closes of 27 Nov 2026), local run on the working branch, approved by the owner, 29 Nov: "design also looks good, go ahead". Inventory: `docs/archive/S238/D_market_indices_sectors.md` §3 (S0-S9). Machine check:
 `scripts/section_diff.mjs`, main against the preview.
 
 | # | Section or figure | Before (main) | After (preview) | Status |

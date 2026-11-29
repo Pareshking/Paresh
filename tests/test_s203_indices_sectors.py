@@ -512,9 +512,11 @@ def test_se_broad_1(uni, gaps, want):
     assert _clean(sv.broad_headline(_leads(ALL), gaps, SH, uni)) == want.format(uni=uni)
 
 
-def test_se_broad_1_colour_on_the_verdict_only():
+def test_se_broad_1_colour_on_figures_only():
+    # S237 G2 (owner approved the Sectors preview, 29 Nov 2026): colour on a figure, never on a clause.
     h2 = sv.broad_headline(_leads(ALL), [_gap("Financials", 2.0, 5.0), _gap("Healthcare", 3.0, 1.0)], SH)
-    assert h2.startswith("Nifty Financials rose 5.0%") and '<span class="dh-down">Only Financials' in h2
+    assert h2.startswith("Nifty Financials rose 5.0%") and " Only Financials is narrower" in h2
+    assert '<span class="dh-' not in h2
 
 
 def test_se_broad_2():
