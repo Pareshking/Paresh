@@ -1,4 +1,4 @@
-"""Does an indicator or a rule work in one kind of market and not another? (owner, 28 Nov 2026, S239: "some may work
+"""Does an indicator or a rule work in one kind of market and not another? (owner, 28 Nov 2026, S243: "some may work
 better in bull market and some in bear market and some in between ... we should discard nothing without testing ...
 month on month and year on year results audit might give you some hints").
 

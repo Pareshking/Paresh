@@ -1,4 +1,4 @@
-"""Neighbours of the one exit rule that passed in exit_rules.py (S239, 28 Nov 2026): exit below the 200D EMA AND keep
+"""Neighbours of the one exit rule that passed in exit_rules.py (S243, 28 Nov 2026): exit below the 200D EMA AND keep
 while in the top 90 (entry unchanged: 50D EMA, top 20). Alone each loosening gave about +1 pt; together +5.6, so the
 result is checked on its neighbours before it is believed.
 

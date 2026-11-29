@@ -1,4 +1,4 @@
-"""Do the loose exits (and skip 5) hold beyond the Nifty 500 with 20 holdings? (owner, 28 Nov 2026, S239: "check
+"""Do the loose exits (and skip 5) hold beyond the Nifty 500 with 20 holdings? (owner, 28 Nov 2026, S243: "check
 above rules for 25 and 30 stocks portfolio as well ... on different indices universe we already have in Backtest").
 
 Fixed BEFORE running:

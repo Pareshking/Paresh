@@ -198,7 +198,7 @@ SHADOWS: dict[str, Shadow] = {
         "score read 5 sessions before the signal; gates and fills on the signal day",
         {**TRACK_RECORD_CONFIG, "score_skip": 5},
         pd.Period("2026-12", freq="M"), LEDGER_PATH.with_name("track_record_shadow_skip5.json")),
-    # Owner, 28 Nov 2026 ("Both (a) and (b) as separate shadows"; TODO S239,
+    # Owner, 28 Nov 2026 ("Both (a) and (b) as separate shadows"; TODO S243,
     # docs/archive/INDICATOR_SEARCH_2026-11-28.md round 3): the live buying rules
     # with looser keep rules -- a holding is sold only below its 200-day EMA (live:
     # 50) or once it falls out of the top 90 (live: 40). Month-end sales were about

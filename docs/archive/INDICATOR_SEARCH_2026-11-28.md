@@ -1,4 +1,4 @@
-# Indicator search on the monthly momentum book (S239, 28 Nov 2026)
+# Indicator search on the monthly momentum book (S243, 28 Nov 2026)
 
 Owner, 28 Nov 2026: "check other indicators with our monthly rebalancing portfolio ... test individual indicators,
 combinations ... understand each indicator, their usage, strength, weakness ... index or universe strength or

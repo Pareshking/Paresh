@@ -173,7 +173,7 @@ def test_the_monthly_job_freezes_skip5_after_the_other_shadows():
     assert "--shadow skip5" in run and "|| echo" in run
 
 
-# ── Loose exits (owner, 28 Nov 2026: "Both (a) and (b) as separate shadows"; TODO S239) ──
+# ── Loose exits (owner, 28 Nov 2026: "Both (a) and (b) as separate shadows"; TODO S243) ──
 
 def test_loose_exit_books_change_only_the_keep_rules_and_start_with_the_december_book():
     from src.engine.track_record import run_backtest_kwargs

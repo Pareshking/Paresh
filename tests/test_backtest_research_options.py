@@ -322,7 +322,7 @@ def test_score_skip_moves_only_the_score_not_the_gates(monkeypatch):
     assert seen and all(sig - idx == 5 for idx, sig in seen)
 
 
-# ── The research gate (S239, 28 Nov 2026): a True/False frame read at the signal date ──
+# ── The research gate (S243, 28 Nov 2026): a True/False frame read at the signal date ──
 
 def test_an_all_true_gate_changes_nothing_and_an_unknown_mode_is_refused():
     prices = _prices()

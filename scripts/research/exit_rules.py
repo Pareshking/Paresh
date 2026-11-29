@@ -1,4 +1,4 @@
-"""Exit rules chosen from what exit_diagnostics.py showed (S239, 28 Nov 2026):
+"""Exit rules chosen from what exit_diagnostics.py showed (S243, 28 Nov 2026):
   * the month-end sales are about neutral: a sold stock does about as well as what the book keeps (1M mean +0.35,
     median -0.12 pts); holdings at rank 21-40 do as well as rank 1-20 (+0.17, t 0.4)  -> try LOOSER month-end exits;
   * inside a month a holding down 10-20% then beats the other holdings (+0.3 to +0.6 pts mean, 60-65% rise)

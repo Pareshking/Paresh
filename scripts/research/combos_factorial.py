@@ -1,4 +1,4 @@
-"""Owner, 28 Nov 2026 (S239): before a shadow book "skip 5 + no buy above the upper Bollinger band", check it;
+"""Owner, 28 Nov 2026 (S243): before a shadow book "skip 5 + no buy above the upper Bollinger band", check it;
 and test, in combination, (a) dropping the 1-month window from the score, (b) "3-month return > 0" at entry.
 
 Fixed BEFORE running:

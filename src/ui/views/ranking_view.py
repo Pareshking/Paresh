@@ -812,7 +812,12 @@ def screener_lede(rank_df: pd.DataFrame, adj_close: pd.DataFrame | None, univers
     """S203 sc.head.2: the list named ({uni}), the book's two numbers from the rules (rule 9)."""
     when = "" if adj_close is None or not len(adj_close.index) else f" at the {pd.Timestamp(adj_close.index[-1]):%-d %b} close"
     buy, keep = _top_n()
-    return (f"The {len(rank_df):,} ranked stocks of the {universe}, by momentum{when}. The book buys the top {buy} "
+    n = len(rank_df)
+    # The list's name is dropped where it only repeats the count (owner, 28 Nov 2026: "Drop the repeat"; it read "The 750
+    # ranked stocks of the 750"); a list named in words, or a count short of the list's number, keeps it.
+    who = (f"The {n:,} stocks, ranked by momentum" if universe.isdigit() and int(universe) == n
+           else f"The {n:,} stocks of the {universe}, ranked by momentum")
+    return (f"{who}{when}. The book buys the top {buy} "
             f"qualified and keeps a holding while it is in the top {keep}.")
 
 
@@ -876,9 +881,10 @@ _KEY_HTML = (
 @st.cache_data(show_spinner=False, ttl=3600)
 def _qualified_trail(key: str, _prices: pd.DataFrame, symbols: tuple) -> dict:
     from src.engine import dashboard_insights as di
-    _, trails = di.rank_trails(_prices, [s for s in symbols if s in _prices.columns])
-    return {"3m": {s: r[0] for s, r in trails.items() if r[0] is not None},
-            "1m": {s: r[1] for s, r in trails.items() if r[1] is not None}}
+    # 6, 3, 2 and 1 months back: the Screener reads 3M and 1M, the stock page all four (S239 item 5).
+    _, trails = di.rank_trails(_prices, [s for s in symbols if s in _prices.columns], when=di.long_trail_dates)
+    keys = ("6m", "3m", "2m", "1m")
+    return {k: {s: r[i] for s, r in trails.items() if r[i] is not None} for i, k in enumerate(keys)}
 
 
 def with_book_columns(rank_df: pd.DataFrame, book_symbols=None,
@@ -901,8 +907,8 @@ def with_book_columns(rank_df: pd.DataFrame, book_symbols=None,
     view["Qualified Rank"] = view["Symbol"].map(qualified_ranks(rank_df))
     trail = qualified_trail(history_prices, rank_df)
     if trail is not None:
-        view["Qualified (-3M)"] = view["Symbol"].map(trail["3m"])
-        view["Qualified (-1M)"] = view["Symbol"].map(trail["1m"])
+        for m in ("6", "3", "2", "1"):
+            view[f"Qualified (-{m}M)"] = view["Symbol"].map(trail[f"{m}m"])
     view["Held"] = view["Symbol"].isin(set(book_symbols or ()))
     return view
 

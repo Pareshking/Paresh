@@ -474,7 +474,7 @@ re-run as a control gave -5.35%, the same as its 19 Nov rehearsal.
 
 ## 12. Shadow records: Loose exits, and Loose exits + skip 5
 
-Owner, 28 Nov 2026 ("Both (a) and (b) as separate shadows"; TODO S239;
+Owner, 28 Nov 2026 ("Both (a) and (b) as separate shadows"; TODO S243;
 `docs/archive/INDICATOR_SEARCH_2026-11-28.md` round 3). Same machinery as sections 9-11, never traded, the live
 records and the other shadows untouched.
 

@@ -1,4 +1,4 @@
-"""Engine test of the one new state lead from regime_audit.py (S239, 28 Nov 2026): in months whose signal close had
+"""Engine test of the one new state lead from regime_audit.py (S243, 28 Nov 2026): in months whose signal close had
 40-60% of the Nifty 500 above its 200D EMA, the less volatile names in the book's pool did better (126-session
 volatility, downside volatility and idiosyncratic volatility, t 3.0-3.6 over 61 months).
 

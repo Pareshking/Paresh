@@ -205,7 +205,7 @@ jobs:
           python scripts/update_track_record.py --shadow skip5 \
             || echo "::warning::Shadow record skip5 freeze failed; the live records are unaffected."
 
-      # Two more (owner, 28 Nov 2026, TODO S239): buying unchanged, a holding sold
+      # Two more (owner, 28 Nov 2026, TODO S243): buying unchanged, a holding sold
       # below its 200-day EMA or out of the top 90; the second adds skip 5.
       - name: Freeze the loose-exit shadow records
         env:

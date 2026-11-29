@@ -1,4 +1,4 @@
-"""What the book's own history says about exits, before any exit rule is chosen (owner, 28 Nov 2026, S239: "if we
+"""What the book's own history says about exits, before any exit rule is chosen (owner, 28 Nov 2026, S243: "if we
 find good exit strategy that may also lift our return as well as reduce DD ... after looking index and back test
 monthly returns").
 

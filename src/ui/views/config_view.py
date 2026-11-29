@@ -579,7 +579,7 @@ def _section_portfolio_risk() -> None:
     remember("cfg_lfv", int(new_lfv))
 
 
-# What the backtests of 28 Nov 2026 found for each rule (TODO S239; docs/archive/INDICATOR_SEARCH_2026-11-28.md).
+# What the backtests of 28 Nov 2026 found for each rule (TODO S243; docs/archive/INDICATOR_SEARCH_2026-11-28.md).
 # Nifty 500 as it stood, Jan 2010 - Nov 2026, the record's other settings; "every universe and size" = the 7
 # Backtest universes x 20 / 25 / 30 holdings (21 runs). In-sample: each rule was found on this same history.
 _RESEARCH_NOTES: list[tuple[str, str, str, str, str]] = [
