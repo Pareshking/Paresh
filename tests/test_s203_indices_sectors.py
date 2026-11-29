@@ -142,16 +142,17 @@ def test_ix_val_3():
 
 
 @pytest.mark.parametrize("tm_from, want", [
-    ("2021-10-14", "NSE's P/E for Nifty Total Market starts at its launch, 15 Oct 2021, and this line shows the years "
-                   "before the 2021 change of basis."),          # the file's first weekly row after 14 Oct
-    (None, "NSE's P/E for Nifty Total Market starts at its launch, and this line shows the years before the 2021 "
-           "change of basis."),
+    ("2021-10-14", "NSE's P/E for Nifty Total Market starts at its launch, 15 Oct 2021, and the Nifty 500's line "
+                   "shows the years before the 2021 change of basis."),   # the file's first weekly row after 14 Oct
+    (None, "NSE's P/E for Nifty Total Market starts at its launch, and the Nifty 500's line shows the years before "
+           "the 2021 change of basis."),
 ])
 def test_ix_val_4(tm_from, want):
+    # S237 (owner, 29 Nov: "Approved"): the Nifty 500 P/E chart moved into "Valuation, the whole record", its note with it.
     f = _frames(tm_from)
-    text = _text(html_of(iv.section_valuation(f, ip.valuation(f), NOV, NOV)))
+    text = _text(html_of(iv.section_value_history(f, "nifty_500")))
     assert want in text
-    assert "A line above the band is dearer than three days in four since 2021; below it, cheaper." in text
+    assert "Above the band is dearer than three weeks in four." in text
 
 
 # ── ix.sty.1, ix.sty.2 ──

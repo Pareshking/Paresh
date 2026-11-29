@@ -56,6 +56,7 @@ the owner approves the section order.
 | 19 | "Ahead of the market" over a year and the median stock against it read Nifty Total Market, named on the page | Owner 21 Nov ("Yes") | Breadth question | ahead of Nifty Total Market |
 | 20 | The day's new 52W highs and lows among the stocks that could make one, their ratio, and the daily net line with its usual range; today's members throughout, said so | Restored 28 Nov ("Restore the 9", S239 item 11); PAGE_DESIGN §2b | Breadth question | closed at a new 52W high |
 | 21 | The Nifty 500's share above their 200D EMA each day since Dec 2009, counted on the members of each day, with its usual range and the highest and lowest labelled | Owner, 29 Nov 2026 ("S241 : approved"); PAGE_DESIGN §2b | Breadth question | The Nifty 500 since |
+| 22 | The evidence for each question: one tile per measure (name and rule, now and its vote, its record as a small line with the middle half shaded, percentile, 12 months ago); the full table folded under "Show the table" with every column | Owner, 29 Nov 2026 ("Approved", S237 full-page preview) | Breadth and trend questions | · 12 months ago |
 
 ## Decided (owner, 21 Nov 2026: "go as recommended")
 

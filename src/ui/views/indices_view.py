@@ -37,6 +37,11 @@ IX_CSS = """
 .ix-big{margin:4px 0 2px!important;font-family:var(--font-serif)!important;font-size:var(--fs-52)!important;line-height:1!important;font-weight:400!important}
 .ix-feat-t{font-size:var(--fs-17);line-height:1.5;margin:16px 0 0!important;max-width:380px}
 .ix-for{margin:0 0 14px!important}
+.ix-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px 28px;margin-bottom:24px}
+.ix-card p{margin:0!important}.ix-card-n{font-weight:600;font-size:var(--fs-15)}.ix-card-v{font-family:var(--font-serif);font-size:var(--fs-30);line-height:1.2}.ix-card-v span{font-family:var(--font-sans);font-size:var(--fs-13);color:var(--c-muted)}
+.ix-card-s{font-size:var(--fs-13);color:var(--c-text_2);min-height:2.6em;margin-bottom:6px!important}.ix-card-s b{font-weight:600}
+
+.ix-sp{width:120px;min-width:120px;padding-top:4px!important;padding-bottom:4px!important}
 .ix-fam{margin:8px 0 0!important;font-family:var(--font-serif)!important;font-weight:400!important;font-size:var(--fs-24)!important;line-height:1.3!important}
 @media (max-width:640px){.ix-every th[scope=row],.ix-every thead th:first-child{white-space:nowrap;min-width:0;position:sticky;left:0;background:var(--c-white);z-index:1;box-shadow:1px 0 0 var(--c-rule_soft);padding-right:10px!important}.ix-every th,.ix-every td{padding:6px 4px 6px 0!important;font-size:var(--fs-12)}
 .ix-hide-s{display:none}}
@@ -183,6 +188,26 @@ def spread_headline(vals: list[ip.Valuation]) -> str:
             f"the {hi.name} the dearest, at the {_ord(hi.pct_now)}.")
 
 
+def _pe_card(f: ip.Frames, v: ip.Valuation) -> str:
+    """One index against its own P/E record (S237 G3, tipsheet's "every index against its own history"): the P/E,
+    its percentile coloured by side (cheaper blue, dearer rust, the middle half in ink), the weekly line since the
+    basis change with its middle half shaded."""
+    reg = f.pe[v.key].dropna()
+    reg = reg[(reg.index >= v.since) & (reg.index <= f.as_of)]
+    wk = ip.weekly(reg)
+    q25, q75 = float(reg.quantile(.25)), float(reg.quantile(.75))
+    cls = "dh-up" if v.pct_now < 25 else "dh-down" if v.pct_now > 75 else ""
+    side = "cheaper" if v.pct_now < 50 else "dearer"
+    share = _share(100 - v.pct_now if v.pct_now < 50 else v.pct_now)
+    words = ("at its median" if _fmt.half_up(v.pct_now) == 50
+             else f'{side} than on <b class="{cls}">{share}%</b> of days' if cls else f"{side} than on {share}% of days")
+    svg = record_line.spark_svg([round(float(x), 2) for x in wk], (q25, q75), now_cls=cls.replace("dh-", ""),
+                                aria=f"{v.name} P/E each week since {_dy(v.since)}")
+    return (f'<div class="ix-card"><p class="ix-card-n">{e(v.name)}</p><p class="ix-card-v">{_fmt.fixed(v.pe_now, 1)}'
+            f'<span> P/E</span></p><p class="ix-card-s">{words} since {v.since:%b %Y}; usual {_fmt.fixed(q25, 1)} to '
+            f'{_fmt.fixed(q75, 1)}</p>{svg}</div>')
+
+
 def section_valuation(f: ip.Frames, vals: list[ip.Valuation], m1: pd.Timestamp, m3: pd.Timestamp,
                       young: ip.YoungValuation | None = None) -> list:
     by = {v.key: v for v in vals}
@@ -202,9 +227,6 @@ def section_valuation(f: ip.Frames, vals: list[ip.Valuation], m1: pd.Timestamp, 
         rows.insert(at, yrow)
     spec = {"label": "Index", "barHead": "Percentile of P/E since 2021", "head": [_d(m3), _d(m1), "Now", "Pctile"],
             "rows": rows, "lo": 0, "hi": 100, "step": 2, "lines": [25, 75], "rest": "Latest · the first row"}
-    pe = ip.weekly(f.pe["nifty_500"]) if "nifty_500" in f.pe else pd.Series(dtype=float)
-    reg = f.pe["nifty_500"].dropna()
-    reg = reg[reg.index >= ip.PE_FROM]
     parts = [f'<div class="dh-sec">{KICK.format("Valuation")}<h2 id="s-valuation" class="dh-h2">{e(h2)}</h2>'
              f'<p class="dh-note">P/E is NSE\'s trailing price to earnings. The percentile counts days from {_dy(ip.PE_FROM)}, when '
              'NSE changed the earnings basis (the Nifty 50 went from 40.4 to 33.2 overnight with the price flat), so older '
@@ -212,30 +234,18 @@ def section_valuation(f: ip.Frames, vals: list[ip.Valuation], m1: pd.Timestamp, 
              '2 percentile points. Describing is not forecasting: this is not a forecast of returns. P/B gets no percentile: '
              f'its basis changed on 29 Sep 2023 and again on 23 Sep 2024.{e(young_note)}</p></div>',
              Chart("trows", spec, {"label": f"P/E of {_WORDS.get(len(rows), len(rows))} broad indices",
-                                   "note": "Each line is 2 percentile points"})]
-    if len(pe) and len(reg):
-        dates = [f"{d:%Y-%m-%d}" for d in pe.index]
-        old = [round(float(v), 2) if d < ip.PE_FROM else None for d, v in pe.items()]
-        new = [round(float(v), 2) if d >= ip.PE_FROM else None for d, v in pe.items()]
-        q25, q75 = float(reg.quantile(.25)), float(reg.quantile(.75))
-        tm_pe = f.pe["nifty_total_market"].dropna() if "nifty_total_market" in f.pe else pd.Series(dtype=float)
-        tm_from = f", {_dy(tm_pe.index[0])}" if len(tm_pe) else ""   # from the index file, as mk.size.2 (S203 ix.val.4)
-        parts += [Chart("lines", {"dates": dates, "series": [
-                        {"name": "Nifty 500 P/E, old basis", "color": "faint", "values": old, "width": 1.6},
-                        {"name": "Nifty 500 P/E since 31 Mar 2021", "color": "ink", "values": new, "width": 2}],
-                        "bands": [{"from": round(q25, 2), "to": round(q75, 2), "color": "up-soft"}],
-                        "levels": [], "range": PE_RANGE},
-                        {"label": "Nifty 500 P/E, weekly, since 2012"}),
-                  how("The Nifty 500's trailing P/E each week since 2012. Grey is the old earnings basis, ink the basis "
-                      "since 31 Mar 2021; the shaded band is the middle half of days since then "
-                      f"({q25:.1f} to {q75:.1f}). The Nifty 500, not Nifty Total Market, because NSE's P/E for Nifty "
-                      f"Total Market starts at its launch{tm_from}, and this line shows the years before the "
-                      "2021 change of basis.",
-                      "A line above the band is dearer than three days in four since 2021; below it, cheaper. The two "
-                      "colours are two definitions: do not read the 2021 drop as a fall in price.",
-                      ["Index", "P/E", "P/B", "Div yield", "Percentile now", "A month ago", "3 months ago"],
-                      [[v.name, f"{v.pe_now:.2f}", f"{v.pb_now:.2f}", f"{v.dy_now:.1f}%", f"{v.pct_now:.0f}",
-                        f"{v.pct_1m:.0f}", f"{v.pct_3m:.0f}"] for v in vals] + ([young_table] if young_table else []))]
+                                   "note": "Each line is 2 percentile points"}),
+             f'<div class="dh-sec dh-sec-cont"><p class="dh-note">Each index\'s weekly P/E since the basis change, the shaded band '
+             f'the middle half of its days.</p><div class="ix-grid">{"".join(_pe_card(f, v) for v in vals)}</div></div>']
+    # The Nifty 500's P/E since 2012 moved to "Valuation, the whole record" below, where it is the first index picked
+    # (S237 full page: one chart, not two of the same line). The six indices' figures stay here, folded.
+    parts += [how("Each of the six indices: NSE's trailing P/E, P/B and dividend yield now, and where its P/E sits among "
+                  f"days since {_dy(ip.PE_FROM)} now, a month ago and 3 months ago.",
+                  "The percentile is the share of days since the 2021 change of basis with a lower P/E: above 75, dearer "
+                  "than three days in four. P/B has no percentile, as its basis changed in 2023 and 2024.",
+                  ["Index", "P/E", "P/B", "Div yield", "Percentile now", "A month ago", "3 months ago"],
+                  [[v.name, f"{v.pe_now:.2f}", f"{v.pb_now:.2f}", f"{v.dy_now:.1f}%", f"{v.pct_now:.0f}",
+                    f"{v.pct_1m:.0f}", f"{v.pct_3m:.0f}"] for v in vals] + ([young_table] if young_table else []))]
     return parts
 
 
@@ -653,6 +663,17 @@ def family_headline(g: str, xs: list[ip.IndexRow]) -> str:
     return f"{g}: {count} over 12 months; {_short(full[0].name)} leads and {_short(full[-1].name)} trails."
 
 
+def _year_line(f: ip.Frames, x: ip.IndexRow, as_of: pd.Timestamp) -> str:
+    """The index's weekly closes over the last 12 months, drawn in the cell (S237, tipsheet's 52-week column)."""
+    c = f.close[x.key].dropna() if x.key in f.close else pd.Series(dtype=float)
+    if not isinstance(c.index, pd.DatetimeIndex):
+        return ""
+    c = ip.weekly(c[(c.index > as_of - pd.DateOffset(years=1)) & (c.index <= as_of)])
+    r = x.returns.get(12)
+    return record_line.spark_svg([round(float(v), 2) for v in c], w=120, h=28, now_cls=tone(r).replace("dh-", ""),
+                                 aria=f"{x.name}, 12 months")
+
+
 def section_every(f: ip.Frames, rows: dict[str, list[ip.IndexRow]], as_of: pd.Timestamp) -> list:
     n = sum(len(v) for v in rows.values())
     late = ip.late_names(x for v in rows.values() for x in v)
@@ -683,11 +704,12 @@ def section_every(f: ip.Frames, rows: dict[str, list[ip.IndexRow]], as_of: pd.Ti
             cells = "".join(_num(x.returns[m], 1, "%") for m in ip.WINDOWS[:-1])
             cells += (_num(x.returns[12], 1, "%") if x.returns[12] is not None or x.late is not None
                       else f'<td class="dh-num dh-muted">{e(mw.since(x.live))}</td>')
-            body += (f'<tr><th scope="row">{e(_short(x.name))}</th>' + cells
+            body += (f'<tr><th scope="row">{e(_short(x.name))}</th><td class="ix-sp ix-hide-s">{_year_line(f, x, as_of)}</td>' + cells
                      + f'<td class="dh-num dh-muted ix-hide-s">{e(hi)}</td>'
                      f'<td class="dh-num dh-muted ix-hide-s">{"–" if x.pe is None else f"{x.pe:.1f}"}</td></tr>')
         parts.append(f'<div class="dh-sec dh-sec-cont"><h3 class="ix-fam">{e(lead)}</h3><p class="dh-note">{e(GROUP_NOTE[g])}</p>'
                      '<div class="dh-scroll"><table class="dh-tab dh-tab-s ix-every"><thead><tr><th scope="col">Index</th>'
+                     '<th scope="col" class="ix-hide-s">12 months</th>'
                      + "".join(f'<th scope="col" class="dh-num">{m}M</th>' for m in ip.WINDOWS)
                      + '<th scope="col" class="dh-num ix-hide-s">From 52W high</th><th scope="col" class="dh-num ix-hide-s">P/E</th>'
                      f'</tr></thead><tbody>{body}</tbody></table></div>'
@@ -719,7 +741,16 @@ def value_history_head(name: str, pe: float | None, pe_pct: float | None, pb: fl
     return f"{name}: " + ", ".join(bits) + tail
 
 
-def section_value_history(f: ip.Frames, key: str) -> list:
+VALUE_KICK = f'<div class="dh-sec">{KICK.format("Valuation, the whole record")}</div>'
+
+
+def _tm_from(f: ip.Frames) -> str:
+    """", 15 Oct 2021": the first P/E in NSE's file for Nifty Total Market (as mk.size.2; S203 ix.val.4)."""
+    tm = f.pe["nifty_total_market"].dropna() if "nifty_total_market" in f.pe else pd.Series(dtype=float)
+    return f", {_dy(tm.index[0])}" if len(tm) else ""
+
+
+def section_value_history(f: ip.Frames, key: str, kicker: bool = True) -> list:
     """S241 (2), owner 28 Nov 2026 ("P/B and yield history"): one index's P/E, P/B and dividend yield over the whole
     record, each basis change marked as a break, the usual range shaded on the current basis only. Its own section
     (PAGE_DESIGN §2b); the caller picks the index."""
@@ -730,7 +761,7 @@ def section_value_history(f: ip.Frames, key: str) -> list:
     pe_w, pb_w, dy_w = ip.weekly(pe), ip.weekly(pb), ip.weekly(dy)
     pe_new = pe[pe.index >= ip.PE_FROM]
     pe_pct = float((pe_new < pe_new.iloc[-1]).mean() * 100) if len(pe_new) > 250 else None
-    parts = [f'<div class="dh-sec">{KICK.format("Valuation, the whole record")}<h2 id="s-value-history" class="dh-h2">'
+    parts = [f'<div class="dh-sec{"" if kicker else " dh-sec-cont"}">{KICK.format("Valuation, the whole record") if kicker else ""}<h2 id="s-value-history" class="dh-h2">'
              f'{e(value_history_head(name, pe.iloc[-1] if len(pe) else None, pe_pct, pb.iloc[-1] if len(pb) else None, dy.iloc[-1] if len(dy) else None))}'
              '</h2></div>']
     def band(s, since):
@@ -761,7 +792,9 @@ def section_value_history(f: ip.Frames, key: str) -> list:
                   "a measure is worked out, the line breaks and the older stretch is grey: those readings are a different "
                   "measure, and the drop at the change is not a fall in price.",
                   "The shaded band is the middle half of weeks on the current basis only (P/E since 31 Mar 2021, P/B since "
-                  "23 Sep 2024, dividend yield since Feb 2012). Above the band is dearer than three weeks in four.",
+                  "23 Sep 2024, dividend yield since Feb 2012). Above the band is dearer than three weeks in four. "
+                  "The Nifty 500 is picked first, not Nifty Total Market, because NSE's P/E for Nifty Total Market starts "
+                  f"at its launch{_tm_from(f)}, and the Nifty 500's line shows the years before the 2021 change of basis.",
                   ["Week", "P/E", "P/B", "Dividend yield, %"],
                   [[f"{d:%Y-%m-%d}", "–" if pd.isna(pe_w.get(d)) else f"{pe_w.get(d):.2f}",
                     "–" if pd.isna(pb_w.get(d)) else f"{pb_w.get(d):.2f}", "–" if pd.isna(dy_w.get(d)) else f"{dy_w.get(d):.2f}"]
@@ -790,7 +823,7 @@ def page_parts(f: ip.Frames, system: str | None = None, scope: str = "all", part
 
 
 def render_indices_view() -> None:
-    st.html(f"<style>{HOME_CSS}{IX_CSS}</style>")
+    st.html(f"<style>{HOME_CSS}{IX_CSS}{record_line.SPARK_CSS}</style>")
     f = indices_data.frames()
     if f is None:
         kit.page_empty(mw.NO_INDEX_DATA, mw.NO_INDEX_DATA_WHY, kicker="Indices")   # S203 ix.empty.1, R4
@@ -800,9 +833,10 @@ def render_indices_view() -> None:
     emit(page_parts(f, system, part="pre"))
     keys = sorted((k for k in f.pe.columns if f.pe[k].notna().any()), key=lambda k: f.names.get(k, k))
     if keys:
+        emit([VALUE_KICK])   # the label first, then the picker, then the answer for the index picked
         pick = st.selectbox("Index", keys, index=keys.index("nifty_500") if "nifty_500" in keys else 0,
                             format_func=lambda k: f.names.get(k, k), key="ix_value_pick")
-        emit(section_value_history(f, pick))
+        emit(section_value_history(f, pick, kicker=False))
     scope = "all"
     if er.ours(scope="ex_financials") is not None:
         with st.container(horizontal=True, horizontal_alignment="right", key="ix_earn_scope_row"):

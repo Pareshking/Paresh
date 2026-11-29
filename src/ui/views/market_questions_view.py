@@ -16,6 +16,7 @@ import streamlit as st
 from src.engine import market_questions as mq
 from src.engine.pipeline import known_fingerprint
 from src.ui import formats as _fmt
+from src.ui import record_line
 from src.loaders.app_pack import resolve as _pack
 
 _VOTE_WORD = {
@@ -316,6 +317,25 @@ VERDICT_CUTOFFS = (f"The verdict is at an end when the weighted vote is {mq.END_
                    f"leaning at {mq.LEAN_AT:g}.")
 
 
+def _glance_card(m: mq.Measure, words: dict) -> str:
+    """One measure at a glance (S237, tipsheet's "breadth at a glance"): its name and rule, today's reading, its vote,
+    and its record as a small line with the middle half shaded."""
+    tone = {mq.UP: "up", mq.DOWN: "down"}.get(m.vote, "")
+    line = ""
+    if m.series is not None and len(m.series) > 1 and m.history:
+        ser = m.series
+        step = max(1, len(ser) // 260)
+        line = record_line.spark_svg([round(float(v), 2) for v in ser.iloc[::-1][::step][::-1]], (m.history[1], m.history[2]),
+                                     now_cls=tone, aria=f"{m.name}, its record")
+    sub = (f"{_ordinal(m.history[4])} percentile" + (f" since {m.history[5]:%b %Y}" if m.history[5] is not None else "")
+           if m.history else TOO_SHORT)
+    vote = f'<span class="qp-g-vote {tone}">{html.escape(words[m.vote])}</span>'
+    return (f'<div class="qp-g{" qp-g-p" if m.primary else ""}"><p class="qp-g-n">{html.escape(m.name)}</p>'
+            f'<p class="qp-g-r">{"Primary. " if m.primary else ""}{html.escape(sentence_case(m.rule))}</p>'
+            f'<p class="qp-g-v">{_num(m.now, m.unit)} {vote}</p>{line}'
+            f'<p class="qp-g-r">{html.escape(sub)} · 12 months ago {_num(m.year_ago, m.unit)}</p></div>')
+
+
 def question_section_html(a: mq.Answer, kind: str, anchor: str) -> str:
     words = _VOTE_WORD[kind]
     rows = []
@@ -337,12 +357,15 @@ def question_section_html(a: mq.Answer, kind: str, anchor: str) -> str:
         f'<p class="qp-v {_tone(a)}">{html.escape(a.verdict)}</p><p class="qp-s">{html.escape(a.sentence)}</p>'
         f'{_scale(a)}</div><div><h3>What has changed</h3>{_changes_html(a, kind)}'
         f'<h3>What would change the answer</h3>{_would_html(a)}</div></div>'
+        f'<h3>The evidence</h3><div class="qp-glance">{"".join(_glance_card(m, words) for m in a.measures)}</div>'
+        '<p class="qp-note">Each measure votes by its cut-offs; primary measures count twice. Each small line is the '
+        'measure\'s record in the price history the site holds; the shaded band is its middle half, the dot today. '
+        + VERDICT_CUTOFFS + '</p>'
+        '<details class="qp-ev"><summary>Show the table</summary>'
         '<table class="ev"><thead><tr><th scope="col">The evidence</th><th scope="col" style="text-align:center">'
         'Where today sits, lowest to highest</th><th scope="col">Now</th><th scope="col">Vote</th></tr></thead>'
-        f'<tbody>{"".join(rows)}</tbody></table>'
-        '<p class="qp-note">Each measure votes by its cut-offs; primary measures count twice. The bar runs from '
-        'the lowest reading in the price history the site holds to the highest; the shaded part is the middle '
-        'half. ' + VERDICT_CUTOFFS + '</p>'
+        f'<tbody>{"".join(rows)}</tbody></table><p class="qp-note">The bar runs from the lowest reading in the price '
+        'history the site holds to the highest; the shaded part is the middle half.</p></details>'
         '</section>')
 
 
@@ -673,7 +696,6 @@ def head_lede(breadth, trend, universe: str, name: str = mq.MARKET) -> str:
 
 def feature_html(x: dict, universe: str) -> str:
     """The left of the breadth feature: the share now, large, and its record in words (S237 G3)."""
-    from src.ui import record_line
     pc = lambda v: f"{_fmt.fixed(v, 0)}%"  # noqa: E731
     return ('<div class="qp-feat"><p class="qp-kick">Above their 200D EMA</p>'
             f'<p class="qp-big">{pc(x["now"])}</p><p class="qp-note">of the {html.escape(universe)}, {_fmt.date(x["day"])}</p>'
@@ -681,6 +703,11 @@ def feature_html(x: dict, universe: str) -> str:
 
 
 _FEAT_CSS = """<style>
+.qp-glance{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px 28px;margin:6px 0 10px}
+.qp-g p{margin:0!important}.qp-g-n{font-weight:600;font-size:var(--fs-15)}.qp-g-r{font-size:var(--fs-12);color:var(--c-muted)}
+.qp-g-v{font-family:var(--font-serif);font-size:var(--fs-30);line-height:1.25;margin:4px 0!important}
+.qp-g-vote{font-family:var(--font-sans);font-size:var(--fs-13);color:var(--c-muted);margin-left:6px}.qp-g-vote.up{color:var(--c-up)}.qp-g-vote.down{color:var(--c-down)}
+.qp-g .sp{margin:2px 0 4px}.qp-ev summary{cursor:pointer;font-weight:600;font-size:var(--fs-13);margin:6px 0}
 .qp-brief .qp-date{margin:0 0 10px;color:var(--c-muted);font-size:var(--fs-13)}
 .qp-brief .qp-sub b{font-weight:600}.qp-brief .qp-sub .dh-up{color:var(--c-up)}.qp-brief .qp-sub .dh-down{color:var(--c-down)}
 .qp-big{margin:4px 0 2px!important;font-family:var(--font-serif)!important;font-size:var(--fs-52)!important;line-height:1!important}
@@ -744,7 +771,7 @@ def render_market_page_questions(rank_df: pd.DataFrame, prices: pd.DataFrame, be
     # The title answers both questions; the page's name is the kicker (PAGE_DESIGN 2a, 21 Nov 2026).
     lede = head_lede(breadth, trend, universe, name)
     title = f"Is {the(name)} rising, and are most stocks rising with it?" if lede else market_title(breadth, trend, name)
-    st.html(_CSS + _PAGE_CSS + _CHART_CSS + _FEAT_CSS +
+    st.html(_CSS + _PAGE_CSS + _CHART_CSS + _FEAT_CSS.replace('</style>', record_line.SPARK_CSS + '</style>', 1) +
             f'<div class="qp-head qp-brief"><p class="qp-date">Market · end of day, {_fmt.date(end)}</p>'
             f'<h1 class="qp-title">{html.escape(title)}</h1>'
             f'<p class="qp-sub">{lede or html.escape(market_sub(name))}</p></div>'
@@ -753,7 +780,6 @@ def render_market_page_questions(rank_df: pd.DataFrame, prices: pd.DataFrame, be
             f'<a href="#q-trend">Is {html.escape(the(name))} in an uptrend?</a><a href="#q-charts">Today\'s charts</a></nav>')
     if breadth is not None:
         share200, weekly, nnh = _chart_series(key, px, bench.dropna(), pit)
-        from src.ui import record_line
         x = record_line.facts(share200)
         if x is not None:
             # S237 G3 (owner approved 28 Nov 2026): the share against its whole record, as tipsheet's breadth page.

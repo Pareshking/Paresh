@@ -343,10 +343,13 @@ def test_mk_q_7():
 
 
 def test_mk_q_8(monkeypatch):
-    note = ("Each measure votes by its cut-offs; primary measures count twice. The bar runs from the lowest reading "
-            "in the price history the site holds to the highest; the shaded part is the middle half. The verdict is "
-            "at an end when the weighted vote is 0.6 or more either way, leaning at 0.25.")
-    assert note in _text(mqv.question_section_html(_answer([_m("A", 65, primary=True)]), "breadth", "q"))
+    # S237 (owner, 29 Nov: "Approved"): the measures as tiles with small lines, the table with its bar folded below.
+    text = _text(mqv.question_section_html(_answer([_m("A", 65, primary=True)]), "breadth", "q"))
+    assert ("Each measure votes by its cut-offs; primary measures count twice. Each small line is the measure's record "
+            "in the price history the site holds; the shaded band is its middle half, the dot today. The verdict is at "
+            "an end when the weighted vote is 0.6 or more either way, leaning at 0.25.") in text
+    assert ("The bar runs from the lowest reading in the price history the site holds to the highest; the shaded part "
+            "is the middle half.") in text
     assert (mq.END_AT, mq.LEAN_AT) == (0.6, 0.25)
     assert mq.word_for(0.6, ("a", "b", "c", "d", "e")) == "e" and mq.word_for(0.25, ("a", "b", "c", "d", "e")) == "d"
 

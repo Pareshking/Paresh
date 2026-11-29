@@ -65,3 +65,44 @@ def table(x: dict, fmt: Callable[[float], str]) -> list[list[str]]:
     rows = [["Now", fmt(x["now"])], ["Usual range", f"{fmt(x['q25'])} to {fmt(x['q75'])}"],
             [f"Highest, {_fmt.date(x['hi_d'])}", fmt(x["hi"])], [f"Lowest, {_fmt.date(x['lo_d'])}", fmt(x["lo"])]]
     return rows + ([["A year ago", fmt(x["ago"])]] if x["ago"] is not None else [])
+
+
+# A small line drawn in the page itself, no frame (S237: small multiples, tipsheet's "every index against its own
+# history" and "breadth at a glance"): the record, its usual range shaded, today's point. Static: the frame-drawn
+# charts above them carry the pointer readings. st.html's cleaner drops inline SVG, so it is an image with the
+# theme's colours written in, as the Dashboard's rank trail (dashboard_home_view.trail_svg).
+SPARK_CSS = ".sp{display:block;width:100%;max-width:100%;height:auto}"
+
+
+def spark_svg(values: list, band: tuple[float, float] | None = None, w: int = 240, h: int = 56, now_cls: str = "",
+              aria: str = "") -> str:
+    import html as _h
+    from urllib.parse import quote
+
+    from src.ui.tokens import resolve
+    vs = [v for v in values if v is not None]
+    if len(vs) < 2:
+        return ""
+    lo, hi = min(vs + ([band[0]] if band else [])), max(vs + ([band[1]] if band else []))
+    hi = hi if hi > lo else lo + 1
+    pad, n = 4, len(values)
+
+    def X(i):
+        return pad + (w - 2 * pad) * i / (n - 1)
+
+    def Y(v):
+        return pad + (h - 2 * pad) * (1 - (v - lo) / (hi - lo))
+    pts = [(X(i), Y(v)) for i, v in enumerate(values) if v is not None]
+    d = "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in pts)
+    rect = ""
+    if band:
+        y1, y0 = Y(band[1]), Y(band[0])
+        rect = (f'<rect x="{pad}" y="{y1:.1f}" width="{w - 2 * pad}" height="{max(1.0, y0 - y1):.1f}" '
+                'style="fill:var(--c-rule)"></rect>')
+    x, y = pts[-1]
+    dot = {"up": "var(--c-up)", "down": "var(--c-down)"}.get(now_cls, "var(--c-ink)")
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">{rect}'
+           f'<path d="{d}" style="fill:none;stroke:var(--c-ink);stroke-width:1.3;stroke-linejoin:round"></path>'
+           f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3" style="fill:{dot};stroke:var(--c-white);stroke-width:1.5"></circle></svg>')
+    return (f'<img class="sp" width="{w}" height="{h}" alt="{_h.escape(aria)}" '
+            f'src="data:image/svg+xml,{quote(resolve(svg))}">')
