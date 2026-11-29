@@ -144,6 +144,26 @@ def leads(prices: pd.DataFrame, groups: pd.Series, total_market: pd.Series | Non
     return Leads(when, d1, d3, rows, levels, market, counts, {m: ew_return(market, m, when) for m in WINDOWS}, gap, left)
 
 
+def lead_history(ld: Leads, months: int = 6, years: int = 3) -> dict[str, pd.Series]:
+    """Each group's `months` lead over the 750, read at each week's last session and at `ld.when` (S237 G3: the lead's
+    record, not three readings). The last point is the table's lead now. `years` back only: every group is today's
+    ranked stocks throughout, so the further back, the more it leaves out stocks that have since dropped out."""
+    days = pd.DatetimeIndex(ld.market.index)
+    if days.empty:
+        return {}
+    ends = pd.Series(days, index=days).resample("W-FRI").last().dropna()
+    start = max(days[0] + pd.DateOffset(months=months), ld.when - pd.DateOffset(years=years))
+    ends = [pd.Timestamp(d) for d in ends if d >= start]
+    if not ends or ends[-1] != ld.when:
+        ends.append(ld.when)
+    out = {}
+    for r in ld.rows:
+        level = ld.levels[r.name]
+        vals = {d: pi.relative_points(level, ld.market, d - pd.DateOffset(months=months), d) for d in ends}
+        out[r.name] = pd.Series({d: v for d, v in vals.items() if v is not None}, dtype=float)
+    return out
+
+
 def nearest_switches(ld: Leads, k: int = 3) -> dict[str, list[tuple[str, float]]]:
     frame = pd.DataFrame([{"Industry": r.name, "rel_6m": r.lead6} for r in ld.rows])
     return mq.nearest_switches(frame, k)

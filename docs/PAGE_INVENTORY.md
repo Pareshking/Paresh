@@ -120,10 +120,7 @@ or a reason (S195 §4). Part E also gives three corrections to `docs/DATA_CATALO
   - the ring scale and whole-word verdict colour remain;
   - `leaders_answer` is computed and thrown away.
 - **Indices: full page approved 29 Nov ("Approved", S237):** P/E tiles under the strips (row #19), a 12-month line in Every index (#20), the Nifty 500 P/E chart in "Valuation, the whole record"; no heat tint (#11). Open: the Styles strips show today only.
-- **Sectors:**
-  - no S237 work yet;
-  - G1, G2 and G6 open on every heading;
-  - "trows" and "stable" tick strips.
+- **Sectors: full page approved 29 Nov (S237):** date line and question (row #1), colour on figures in every heading (G2), weekly lead lines (#22), a 12-month line per sector index (#23); the "trows" and "stable" tick strips kept. Open: the two footers (S9); the grouping control above the date line.
 
 ## 4. Decisions for the owner (one at a time, in this order)
 

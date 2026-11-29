@@ -75,7 +75,8 @@ SPARK_CSS = ".sp{display:block;width:100%;max-width:100%;height:auto}"
 
 
 def spark_svg(values: list, band: tuple[float, float] | None = None, w: int = 240, h: int = 56, now_cls: str = "",
-              aria: str = "") -> str:
+              aria: str = "", zero: bool = False) -> str:
+    """`zero`: a dashed line at 0, for a lead or a gap, where the side of zero is the reading."""
     import html as _h
     from urllib.parse import quote
 
@@ -83,7 +84,7 @@ def spark_svg(values: list, band: tuple[float, float] | None = None, w: int = 24
     vs = [v for v in values if v is not None]
     if len(vs) < 2:
         return ""
-    lo, hi = min(vs + ([band[0]] if band else [])), max(vs + ([band[1]] if band else []))
+    lo, hi = min(vs + ([band[0]] if band else []) + ([0.0] if zero else [])), max(vs + ([band[1]] if band else []) + ([0.0] if zero else []))
     hi = hi if hi > lo else lo + 1
     pad, n = 4, len(values)
 
@@ -99,6 +100,9 @@ def spark_svg(values: list, band: tuple[float, float] | None = None, w: int = 24
         y1, y0 = Y(band[1]), Y(band[0])
         rect = (f'<rect x="{pad}" y="{y1:.1f}" width="{w - 2 * pad}" height="{max(1.0, y0 - y1):.1f}" '
                 'style="fill:var(--c-rule)"></rect>')
+    if zero:
+        rect += (f'<line x1="{pad}" x2="{w - pad}" y1="{Y(0):.1f}" y2="{Y(0):.1f}" '
+                 'style="stroke:var(--c-muted);stroke-width:1;stroke-dasharray:3 3"></line>')
     x, y = pts[-1]
     dot = {"up": "var(--c-up)", "down": "var(--c-down)"}.get(now_cls, "var(--c-ink)")
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">{rect}'

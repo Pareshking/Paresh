@@ -27,6 +27,8 @@ from src.ui import missing_words as mw
 from src.ui import page_kit as kit
 from src.ui.components import gap_count, render_data_quality_footer, to_bool_mask
 from src.ui.industry_names import INDUSTRY_SHORT as SHORT_NAMES
+from src.engine.indices_page import weekly as ip_weekly
+from src.ui import record_line
 from src.ui.screener_table import render_screener_table
 from src.ui.system_param import page_href, stock_href
 from src.ui.views.dashboard_home_view import HOME_CSS, Chart, emit, how, sg
@@ -91,6 +93,12 @@ SX_CSS = """
 .sx-ix tr.sx-fin th{padding-left:1.4em}
 .sx-ix .sx-s{display:none}
 .sx-mo th[scope=row]{white-space:nowrap}
+.ix-for{margin:0 0 14px!important}
+.ix-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px 28px;margin-bottom:24px}
+.ix-card p{margin:0!important}.ix-card-n{font-weight:600;font-size:var(--fs-15)}.ix-card-v{font-family:var(--font-serif);font-size:var(--fs-30);line-height:1.2}.ix-card-v span{font-family:var(--font-sans);font-size:var(--fs-13);color:var(--c-muted)}
+.ix-card-s{font-size:var(--fs-13);color:var(--c-text_2);min-height:1.4em;margin-bottom:6px!important}.ix-card-v b{font-weight:400}
+.ix-sp{width:120px;min-width:120px;padding-top:4px!important;padding-bottom:4px!important}
+@media (max-width:640px){.ix-hide-s{display:none}}
 @media (max-width:640px){.sx-ix .sx-f{display:none}.sx-ix .sx-s{display:inline}
 .sx-ix th[scope=row],.sx-ix thead th:first-child,.sx-mo th[scope=row],.sx-mo thead th:first-child{position:sticky;left:0;background:var(--c-white);z-index:1;box-shadow:1px 0 0 var(--c-rule_soft);padding-right:10px!important}
 .sx-ix tr.sx-grp th{position:static}.sx-ix th,.sx-ix td,.sx-mo th,.sx-mo td{padding:6px 4px 6px 0!important;font-size:var(--fs-12)}}
@@ -164,7 +172,7 @@ def _model(key: str, _rank_df: pd.DataFrame, _prices: pd.DataFrame, col: str, _t
     ld = sp.leads(px, groups, _tm)
     if ld is None or not ld.rows:
         return None
-    out = {"ld": ld, "months": mq.industry_months(px, groups.reindex(px.columns), _tm),
+    out = {"ld": ld, "hist": sp.lead_history(ld), "months": mq.industry_months(px, groups.reindex(px.columns), _tm),
            "shares": sp.ema_shares(px, groups, ld), "map": sp.leadership_views(px, groups, _tm if len(_tm) else ld.market),
            "nse": None}
     if col == "Industry":
@@ -175,8 +183,23 @@ def _model(key: str, _rank_df: pd.DataFrame, _prices: pd.DataFrame, col: str, _t
             smap = sp.sector_map()
             counts = groups.dropna().astype(str).value_counts().to_dict()
             out["nse"] = {"as_of": ld.when, "groups": sp.sector_indices(f, ld, smap, counts, sp.finer_stocks(px, _rank_df, ld.when)),
-                          "gaps": sp.broad_or_narrow(f, ld, smap), "pairs": sp.pair_series(f, ld, smap)}
+                          "gaps": sp.broad_or_narrow(f, ld, smap), "pairs": sp.pair_series(f, ld, smap),
+                          "year": {k: _year(f.close[k], ld.when) for k in smap["index_key"] if k in f.close}}
     return out
+
+
+def _year(c: pd.Series, when: pd.Timestamp) -> pd.Series:
+    """The last 12 months' weekly closes, for a small line (S237, as the Indices every-index table)."""
+    c = pd.to_numeric(c, errors="coerce").dropna()
+    if not isinstance(c.index, pd.DatetimeIndex):
+        return pd.Series(dtype=float)
+    return ip_weekly(c[(c.index > when - pd.DateOffset(years=1)) & (c.index <= when)])
+
+
+def _year_svg(c: pd.Series | None, r12: float | None, name: str) -> str:
+    if c is None or len(c) < 2:
+        return ""
+    return record_line.spark_svg([round(float(v), 2) for v in c], w=120, h=28, now_cls=_kt(r12), aria=f"{name}, 12 months")
 
 
 # ── Sections ─────────────────────────────────────────────────────────────────
@@ -210,26 +233,49 @@ def _rose(v: float) -> str:
     return f"{'fell' if v < 0 else 'rose'} {_fmt.fixed(abs(v), 1)}%"
 
 
+def _fig(v: float, cls: str, text: str) -> str:
+    """A figure in a heading, the only coloured part (S237 G2): `cls` names the side, `text` the printed figure."""
+    return f'<b class="{cls}">{e(text)}</b>' if cls else e(text)
+
+
+def _moved_fig(v: float | None) -> str:
+    """"up <b>45.2%</b>": the word carries the sign, the figure the colour (S237 G2)."""
+    if v is None:
+        return "–"
+    word = _fmt.moved(v)
+    if word == "unchanged":
+        return word
+    verb, fig = word.split(" ", 1)
+    return f"{verb} {_fig(v, 'dh-up' if v > 0 else 'dh-down', fig)}"
+
+
+def head_question(noun: str, uni: str = "750") -> str:
+    """The first screen's question (S237 G6, as Indices and Market)."""
+    return f"Which {_plural(noun)} are leading the {uni}?"
+
+
 def head_title(ld: sp.Leads, sh, noun: str, uni: str = "750") -> str:
-    """The h1 (S203 se.head.1): the sectors ahead on both windows (three named, the rest counted), then the two
-    furthest behind over 6 months."""
+    """The answer's first sentence (S203 se.head.1, S237 G1): the sectors ahead on both windows (three named, the rest
+    counted), then the two furthest behind over 6 months, with the gap as the one coloured figure."""
     both = [sh(r.name) for r in ld.rows if r.group == "ahead on both"]
     worst = sorted(ld.rows, key=lambda r: r.lead6)[:2]
     if both:
         names = _list(both) if len(both) <= 3 else f"{', '.join(both[:3])} and {len(both) - 3} more"
         verb = "leads" if len(both) == 1 else "lead"
-        title = f'<span class="dh-up">{e(names)}</span> {verb} the {uni} over 6 months and 1 month'
+        title = f"{e(names)} {verb} the {uni} over 6 months and 1 month"
     else:
         title = f"No {noun} leads the {uni} on both 6 months and 1 month"
     if len(worst) == 2 and worst[1].lead6 < 0:
-        title += (f'; <span class="dh-down">{e(sh(worst[0].name))} and {e(sh(worst[1].name))}</span> trail it by '
-                  f"{int(np.floor(min(-worst[0].lead6, -worst[1].lead6)))} points or more over 6 months")
+        pts = int(np.floor(min(-worst[0].lead6, -worst[1].lead6)))
+        title += (f"; {e(sh(worst[0].name))} and {e(sh(worst[1].name))} trail it by "
+                  f"{_fig(-pts, 'dh-down', f'{pts} points')} or more over 6 months")
     return title + "."
 
 
 def head_lede(ld: sp.Leads, noun: str, nse: dict | None, uni: str = "750") -> str:
-    """The lede (S203 se.head.2): the count ahead on both; then, where NSE's indices are set beside the sectors, the
-    month's two returns and how many sector indices beat their sector; then the close the figures are read to."""
+    """The answer's second sentence and the note under it (S203 se.head.2): the count ahead on both; then, where NSE's
+    indices are set beside the sectors, the month's two returns and how many sector indices beat their sector; then
+    the close the figures are read to."""
     n_both = sum(r.group == "ahead on both" for r in ld.rows)
     n = len(ld.rows)
     lede = (f"{_count_of(n_both, n)} {noun if n == 1 else _plural(noun)} {'is' if n_both <= 1 else 'are'} ahead of the "
@@ -248,16 +294,23 @@ def head_lede(ld: sp.Leads, noun: str, nse: dict | None, uni: str = "750") -> st
 
 
 def head(ld: sp.Leads, sh, noun: str, nse: dict | None, uni: str = "750") -> list:
+    """The first screen (S237 G1/G6, the form approved on Indices and Market, 28 Nov 2026): a date line, the question,
+    the answer, the figures it rests on in one note, the page's sections."""
     nouns = _plural(noun)
     title, lede = head_title(ld, sh, noun, uni), head_lede(ld, noun, nse, uni)
+    first, _, rest = lede.partition(". ")
     links = [("s-lead", f"Which {nouns} lead"), ("s-broad", "Broad or narrow"), ("s-indices", "NSE’s sector indices"),
              ("s-months", "Month by month"), ("s-map", "Sector leadership map"), ("s-inside", f"Inside each {noun}"),
              ("s-stocks", f"Stocks in a {noun}")]
     if nse is None:
         links = [x for x in links if x[0] not in ("s-broad", "s-indices")]
-    nav = "".join(f'<a href="#{a}">{e(t)}</a>' for a, t in links)
-    return [f'<div class="dh-sec">{KICK.format("Sectors")}<h1 id="s-top" class="dh-h1">{title}</h1>'
-            f'<p class="dh-lede">{e(lede)}</p><nav class="sx-toc" aria-label="On this page">{nav}</nav></div>']
+    nav = "".join(f'<a href="#{a}" class="dh-pill">{e(t)}</a>' for a, t in links)
+    return ['<section class="dh-brief dh-brief2" aria-label="Sectors in brief">'
+            f'<p class="dh-date">Sectors · end of day, {_fmt.date(ld.when)}</p>'
+            f'<h1 id="s-top" class="dh-h1 dh-head">{e(head_question(noun, uni))}</h1>'
+            f'<p class="dh-lede2">{title} {e(first)}.</p>'
+            f'<p class="dh-note ix-for">{e(rest)}</p>'
+            f'<nav class="dh-pills" aria-label="On this page">{nav}</nav></section>']
 
 
 def lead_headline(ld: sp.Leads, sh, noun: str) -> str:
@@ -266,10 +319,12 @@ def lead_headline(ld: sp.Leads, sh, noun: str) -> str:
     nouns = _plural(noun)
     n_both = sum(r.group == "ahead on both" for r in ld.rows)
     n_behind = sum(r.group == "behind on both" for r in ld.rows)
-    ahead = (f"No {noun} leads" if n_both == 0 else f"1 {noun} leads" if n_both == 1 else f"{n_both} {nouns} lead")
-    behind = "none trails" if n_behind == 0 else "1 trails" if n_behind == 1 else f"{n_behind} trail"
-    h2 = (f'<span class="dh-up">{ahead} on both 6 months and 1 month</span>; '
-          f'<span class="dh-down">{behind} on both</span>.')
+    # S237 G2: the counts carry the colour, not the clauses.
+    ahead = (f"No {noun} leads" if n_both == 0 else f"{_fig(1, 'dh-up', '1')} {noun} leads" if n_both == 1
+             else f"{_fig(n_both, 'dh-up', str(n_both))} {nouns} lead")
+    behind = ("none trails" if n_behind == 0 else f"{_fig(-1, 'dh-down', '1')} trails" if n_behind == 1
+              else f"{_fig(-n_behind, 'dh-down', str(n_behind))} trail")
+    h2 = f"{ahead} on both 6 months and 1 month; {behind} on both."
     fell = max(ld.rows, key=lambda r: (r.lead6_3m or 0) - r.lead6 if r.group == "behind on both" else -1e9)
     if fell.group == "behind on both" and fell.lead6_3m is not None and fell.lead6_3m > 0:
         h2 += (f" {e(sh(fell.name))} is among them; its 6-month lead was {_fmt.fixed(fell.lead6_3m, 1)} points "
@@ -297,8 +352,22 @@ def switch_words(choices: tuple, nse_sectors: bool = True) -> str:
     return ", ".join([first, *rest[:-1]]) + f" or {rest[-1]}."
 
 
+def _lead_card(r: sp.Lead, hist: pd.Series, sh, uni: str) -> str:
+    """One sector's 6-month lead over the list (`uni`), week by week (S237 G3, as the Indices P/E tiles): the lead now, its
+    usual range, the line with the middle half shaded and zero dashed."""
+    if hist is None or len(hist) < 8:
+        return ""
+    q25, q75 = float(hist.quantile(.25)), float(hist.quantile(.75))
+    cls = _kt(r.lead6)
+    svg = record_line.spark_svg([round(float(v), 2) for v in hist], (q25, q75), now_cls=cls, zero=True,
+                                aria=f"{sh(r.name)}, 6-month lead over the {uni} each week since {hist.index[0]:%b %Y}")
+    return (f'<div class="ix-card"><p class="ix-card-n">{e(sh(r.name))}</p><p class="ix-card-v">'
+            f'<b class="{("dh-" + cls) if cls else ""}">{e(sg(r.lead6))}</b><span> pts</span></p>'
+            f'<p class="ix-card-s">usual {e(sg(q25))} to {e(sg(q75))} pts</p>{svg}</div>')
+
+
 def section_lead(ld: sp.Leads, sh, noun: str, nse_sectors: bool = True, uni: str = "750",
-                 choices: tuple = ()) -> list:
+                 choices: tuple = (), hist: dict | None = None) -> list:
     nouns = _plural(noun)
     h2 = lead_headline(ld, sh, noun)
 
@@ -327,6 +396,13 @@ def section_lead(ld: sp.Leads, sh, noun: str, nse_sectors: bool = True, uni: str
     spec = {"label": f"{noun.capitalize()} · lead, pts", "barHead": f"Six-month lead over the {uni}, pts",
             "head": [_d(ld.d3), _d(ld.d1), "Now", "1M", "3M", "12M"], "rows": rows, "lo": -20, "hi": 20, "step": 1,
             "rest": "Latest · the first row"}
+    tiles = "".join(_lead_card(r, (hist or {}).get(r.name), sh, uni) for r in ld.rows)
+    since = next((h.index[0] for h in (hist or {}).values() if len(h)), None)
+    cards = ([f'<div class="dh-sec dh-sec-cont"><p class="dh-note">Each {noun}’s 6-month lead over the {uni}, read each week'
+              + (f' since {since:%b %Y}' if since is not None else "") + f'; the shaded band is the middle half of those weeks, '
+              f'the dashed line no lead. Each {noun} is its ranked stocks of today throughout, so the older weeks leave out '
+              'stocks that have since dropped out.</p>'
+              f'<div class="ix-grid">{tiles}</div></div>'] if tiles else [])
     sw = sp.nearest_switches(ld)
     ent = "; ".join(f"<b>{e(sh(n))}</b> {sg(v)} points" for n, v in sw["entrants"])   # S203 se.lead.3
     ext = "; ".join(f"<b>{e(sh(n))}</b> {sg(v)} points" for n, v in sw["exits"])
@@ -358,7 +434,7 @@ def section_lead(ld: sp.Leads, sh, noun: str, nse_sectors: bool = True, uni: str
             'Groups: ahead or behind over 6 months and over the last month; the 3M and 12M leads '
             f'are shown beside them and do not move a {noun} between groups.{e(dash_note)}</p></div>',
             Chart("trows", spec, {"label": f"Each {noun}'s lead over the {uni}", "note": "Each line is 1 pt · the triangle is a month ago"}),
-            would, table]
+            *cards, would, table]
 
 
 def _late_headlines(nse: dict) -> str:
@@ -371,7 +447,7 @@ def _late_headlines(nse: dict) -> str:
 
 def broad_headline(ld: sp.Leads, gaps: list[sp.Gap], sh, uni: str = "750") -> str:
     """Section 2's h2 (S203 se.broad.1). The example is the widest gap (gaps are narrowest first), not a typed
-    sector; the colour goes on the verdict clause only, never on the figures."""
+    sector; the count is the one coloured figure (S237 G2: colour on figures, never on clauses)."""
     m3 = ld.gap.get("3")
     fin = gaps[0]
     narrow = [sh(g.sector) for g in gaps if m3 is not None and g.gap3 < m3]
@@ -381,9 +457,9 @@ def broad_headline(ld: sp.Leads, gaps: list[sp.Gap], sh, uni: str = "750") -> st
         return h2
     against = f"narrower than the {uni} against Nifty Total Market"
     if len(narrow) == 1:
-        h2 += f' <span class="dh-down">Only {e(narrow[0])} is {against}.</span>'
+        h2 += f" Only {e(narrow[0])} is {against}."
     elif narrow:
-        h2 += f' <span class="dh-down">{len(narrow)} sectors are {against}</span>: {e(_list(narrow))}.'
+        h2 += f" {_fig(-len(narrow), 'dh-down', str(len(narrow)))} sectors are {against}: {e(_list(narrow))}."
     else:
         h2 += f" No sector is {against}."
     return h2
@@ -432,9 +508,8 @@ def indices_headline(allix: list[sp.IndexLine]) -> str:
     n, young = len(allix), sum(x.young for x in allix)
     if not full:
         return f"NSE’s {n} sector indices, each beside its sector."
-    h2 = (f'Over 12 months, <span class="dh-up">{e(full[0].name)} leads NSE’s sector indices</span>, '
-          f'{_fmt.moved(full[0].returns[12])}, and <span class="dh-down">{e(full[-1].name)} trails</span>, '
-          f'{_fmt.moved(full[-1].returns[12])}.')
+    h2 = (f"Over 12 months, {e(full[0].name)} leads NSE’s sector indices, {_moved_fig(full[0].returns[12])}, and "
+          f"{e(full[-1].name)} trails, {_moved_fig(full[-1].returns[12])}.")
     young_txt = (f"None of the {n} is" if young == 0 else f"{young} of the {n} {'is' if young == 1 else 'are'}")
     return h2 + f" {young_txt} younger than 12 months."
 
@@ -451,12 +526,18 @@ def section_indices(ld: sp.Leads, nse: dict, sh, uni: str = "750") -> list:
         # An equal-weighted group of our stocks has no P/E: the figure does not apply, a blank cell (R2).
         pe_t = mw.NOT_APPLICABLE if not has_pe else (mw.DASH if pe is None else f"{pe:.1f}")
         return out + f'<td class="dh-num dh-muted">{e(hi_t)}</td><td class="dh-num dh-muted">{pe_t}</td>'
+    year = nse.get("year") or {}
+
+    def line(c, r12, name):
+        return f'<td class="ix-sp ix-hide-s">{_year_svg(c, r12, name)}</td>'
     body = ""
     for g in groups:
-        body += (f'<tr class="sx-grp"><th scope="colgroup" colspan="8">{e(sh(g.sector))}<span>{g.stocks} ranked stocks'
+        body += (f'<tr class="sx-grp"><th scope="colgroup" colspan="9">{e(sh(g.sector))}<span>{g.stocks} ranked stocks'
                  f'{"" if g.indices else " · no NSE sector index"}</span></th></tr>')
         if g.ours is not None:
             body += (f'<tr class="sx-ours"><th scope="row">The {uni}’s {g.ours.stocks} stocks<span class="dh-sub">equal-weighted</span></th>'
+                     + line(_year(ld.levels[g.sector], ld.when) if g.sector in ld.levels else None, g.ours.returns.get(12),
+                            f"The {uni}’s {sh(g.sector)} stocks")
                      + cells(g.ours.returns, g.ours.from_high, None, has_pe=False) + "</tr>")
         for x in g.indices:
             short = x.name.removeprefix("Nifty ")
@@ -465,10 +546,11 @@ def section_indices(ld: sp.Leads, nse: dict, sh, uni: str = "750") -> list:
                      "Financial Services Ex-Bank": "Fin. Services Ex-Bank", "Commercial & Transport Services": "Comm. & Transport Services"}.get(short, short)
             body += (f'<tr><th scope="row"><span class="sx-f">{e(x.name)}</span><span class="sx-s">{e(short)}</span>'
                      + ('<span class="dh-sub">for the sector</span>' if x.headline else "") + "</th>"
+                     + line(year.get(x.key), x.returns.get(12), x.name)
                      + cells(x.returns, x.from_high, x.pe, f"{x.live:%-d %b %Y}" if x.young else None) + "</tr>")
             if x.ours is not None:
                 body += (f'<tr class="sx-ours sx-fin"><th scope="row">The {uni}’s {x.ours.stocks} {e(x.ours.noun)}'
-                         '<span class="dh-sub">equal-weighted</span></th>'
+                         '<span class="dh-sub">equal-weighted</span></th><td class="ix-sp ix-hide-s"></td>'
                          + cells(x.ours.returns, x.ours.from_high, None, has_pe=False) + "</tr>")
     note = (f"All {len(allix)} of NSE’s sector indices, each under the sector it belongs to; the first line of each group is the "
             "sector’s ranked stocks, equal-weighted, for comparison, and “for the sector” marks the index set beside it above. "
@@ -482,7 +564,8 @@ def section_indices(ld: sp.Leads, nse: dict, sh, uni: str = "750") -> list:
         note += " " + _fmt.closes_not_in(late, nse["as_of"]) + " Their figures read –."
     return [f'<div class="dh-sec">{KICK.format("NSE’s sector indices")}<h2 id="s-indices" class="dh-h2">{h2}</h2>'
             f'<p class="dh-note">{e(note)}</p><div class="dh-scroll"><table class="dh-tab dh-tab-s sx-ix"><thead><tr>'
-            '<th scope="col">Index</th>' + "".join(f'<th scope="col" class="dh-num">{w}</th>' for w in ("1M", "3M", "6M", "9M", "12M"))
+            '<th scope="col">Index</th><th scope="col" class="ix-hide-s">12 months</th>'
+            + "".join(f'<th scope="col" class="dh-num">{w}</th>' for w in ("1M", "3M", "6M", "9M", "12M"))
             + '<th scope="col" class="dh-num">From 52W high</th><th scope="col" class="dh-num">P/E</th></tr></thead>'
             f'<tbody>{body}</tbody></table></div></div>']
 
@@ -517,14 +600,12 @@ def months_headline(months: pd.DataFrame, sh, noun: str, uni: str = "750") -> tu
     side = "dh-up" if n > 0 else "dh-down"
     if abs(n) == 1:
         verb = "beat" if n > 0 else "trailed"
-        h2 = (f'{e(_names(tied))} <span class="{side}">{verb} the {uni} in {_month(inside[0])}</span>, and no {noun} '
-              "has a longer run.")
+        h2 = f"{e(_names(tied))} {verb} the {uni} in {_month(inside[0])}, and no {noun} has a longer run."
     else:
         verb = ("has " if len(tied) == 1 else "have ") + ("beaten" if n > 0 else "trailed")
         when = (f"in {_month(inside[0])} and {_month(inside[1])}" if abs(n) == 2 else
-                f"in each of the last {abs(n)} completed months")
-        h2 = (f'{e(_names(tied))} {verb.split()[0]} <span class="{side}">{verb.split()[1]} the {uni} {when}</span>, '
-              f'the longest run{"" if len(tied) == 1 else "s"}.')
+                f"in each of the last {_fig(n, side, str(abs(n)))} completed months")
+        h2 = f'{e(_names(tied))} {verb} the {uni} {when}, the longest run{"" if len(tied) == 1 else "s"}.'
     row = months.loc[first]
     parts = [f"{c.split()[0]} {sg(row[c])}" for c in inside[::-1]]
     ex = (f"For example, {sh(first)}: {_list(parts)} points, {'all ' if abs(n) > 1 else ''}"
@@ -606,8 +687,7 @@ def map_headline(rows: list[dict], sh, noun: str, uni: str = "750") -> str:
     lead = [sh(r["name"]) for r in rows if _fmt.half_up(r["x1"], 1) == top]
     lag = min(rows, key=lambda r: r["x1"])
     return (f"Breadth rose in {count} {noun if n == 1 else _plural(noun)} from {rows[0]['then']} to {rows[0]['now']}. "
-            f'<span class="dh-up">{e(_list(lead))} gained most on the {uni}</span>, '
-            f'<span class="dh-down">{e(sh(lag["name"]))} lost most</span>.')
+            f"{e(_list(lead))} gained most on the {uni}, {e(sh(lag['name']))} lost most.")
 
 
 def section_map(views: dict, sh, noun: str, uni: str = "750") -> list:
@@ -646,8 +726,8 @@ def inside_headline(allr: sp.Share, rest: list[sp.Share], sh, uni: str = "750") 
     top, bot = _fmt.fixed(rest[0].now, 0), _fmt.fixed(rest[-1].now, 0)
     most = [sh(s.name) for s in rest if _fmt.fixed(s.now, 0) == top]
     fewest = [sh(s.name) for s in rest if _fmt.fixed(s.now, 0) == bot]
-    return (h2 + f'. <span class="dh-up">{e(_list(most))} {"has" if len(most) == 1 else "have"} the most, {top}%</span>, '
-            f'and <span class="dh-down">{e(_list(fewest))} the fewest, {bot}%</span>.')
+    return (h2 + f'. {e(_list(most))} {"has" if len(most) == 1 else "have"} the most, {_fig(1, "dh-up", top + "%")}, '
+            f'and {e(_list(fewest))} the fewest, {_fig(-1, "dh-down", bot + "%")}.')
 
 
 def section_inside(ld: sp.Leads, shares: list[sp.Share], board: pd.DataFrame, rank_df: pd.DataFrame, sh, noun: str,
@@ -681,7 +761,7 @@ def section_inside(ld: sp.Leads, shares: list[sp.Share], board: pd.DataFrame, ra
         txt["med3"] = sg(vals["med3"], 1, "%")
         # The reference row has no leaders of its own (blank); a group too small today reads "–", footnoted below.
         txt["leaders"] = leaders or (mw.NOT_APPLICABLE if ref else mw.DASH)
-        return {"name": "All ranked stocks" if ref else sh(s.name), "sub": f"{s.stocks} stocks", "ref": ref, "v": vals, "t": txt,
+        return {"name": f"The {uni}" if ref else sh(s.name), "sub": f"{s.stocks} stocks", "ref": ref, "v": vals, "t": txt,
                 "c": {"med3": _kt(vals["med3"]), "b3": "muted", "b1": "muted"}}
     cols = [{"k": "name", "label": noun.capitalize()},
             {"k": "b3", "label": "Above 200D EMA, 3M ago", "num": True}, {"k": "b1", "label": "Above 200D EMA, 1M ago", "num": True},
@@ -740,7 +820,7 @@ def page_parts(model: dict, rank_df: pd.DataFrame, col: str, nse_sectors: bool =
     noun = noun_for(col)
     sh = (lambda n: SHORT_NAMES.get(n, n)) if nse_cols else (lambda n: n)
     board, _ = industry_board(rank_df, col)
-    parts = head(ld, sh, noun, nse, uni) + section_lead(ld, sh, noun, nse_sectors, uni, choices)
+    parts = head(ld, sh, noun, nse, uni) + section_lead(ld, sh, noun, nse_sectors, uni, choices, model.get("hist"))
     if nse is not None:
         parts += section_broad(ld, nse, sh, uni) + section_indices(ld, nse, sh, uni)
     else:
@@ -763,7 +843,7 @@ def render_sector_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame,
         from src.ui import system_param
         system = system_param.current()
     universe = UNIVERSE_SHORT.get(system, "750")
-    st.html(f"<style>{HOME_CSS}{SX_CSS}</style>")
+    st.html(f"<style>{HOME_CSS}{SX_CSS}{record_line.SPARK_CSS}</style>")
     choices, nse_sectors = groupings(rank_df, system)
     with st.container(horizontal=True, horizontal_alignment="right", key="sector_grouping_row"):
         pick = st.selectbox("Grouping", list(choices), key="sector_tax_choice", width=260, label_visibility="collapsed",
