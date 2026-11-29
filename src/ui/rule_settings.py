@@ -1,0 +1,142 @@
+"""The Backtest's starting buy and sell rules, set on Configuration (owner, 29 Nov 2026).
+
+"Like in back test we have extra fields, but not in configuration tabs ... use default as per entry and exit rules,
+new will be empty unless values added." Configuration holds them; the Backtest form opens on them and a run can
+still change them there. Nothing else reads them: the ranks, the model book and the track record keep the
+record's own rules (TRACK_RECORD_CONFIG), so a reader's choice here can move no published number.
+
+Each value is read through widget_state's mirror, so it survives Configuration's left-nav and the move to the
+Backtest page, where the Configuration widgets no longer exist.
+"""
+from __future__ import annotations
+
+import math
+from typing import Any
+
+import streamlit as st
+
+from src.engine.track_record import TRACK_RECORD_CONFIG
+from src.ui.widget_state import forget, mirror_key, remember, resolve
+
+_CFG = TRACK_RECORD_CONFIG
+SCORES = ("sharpe", "return")
+
+# key -> (live value, lowest, highest). None = blank: "same as buy" for a keep rule, "no rule" for the
+# all-time-high buy rule. Ranges are the Backtest form's own, so a value set here is one the form accepts.
+RULES: dict[str, tuple[Any, Any, Any]] = {
+    "cfg_r_top_n": (int(_CFG["top_n"]), 1, 100),
+    "cfg_r_keep": (int(_CFG["buffer_n"]), 1, 750),
+    "cfg_r_ema": (int(_CFG["ema_period"]), 2, 400),
+    "cfg_r_exit_ema": (None, 2, 400),
+    "cfg_r_52w": (round((1 - float(_CFG["high_pct"])) * 100, 1), 0.5, 95.0),
+    "cfg_r_exit_52w": (None, 0.5, 95.0),
+    "cfg_r_ath": (None, 0.5, 95.0),
+    "cfg_r_exit_ath": (None, 0.5, 95.0),
+    "cfg_r_ath_years": (3.0, 0.0, 30.0),
+    "cfg_r_score": ("sharpe", None, None),
+    "cfg_r_skip": (0, 0, 63),
+}
+BLANK = ("cfg_r_exit_ema", "cfg_r_exit_52w", "cfg_r_ath", "cfg_r_exit_ath")
+_INTS = ("cfg_r_exit_ema",)
+
+# The record's settings that map onto a rule here, and how. A shadow book whose settings differ from the live record
+# only in these becomes a one-click set below, so the sets cannot drift from the books being recorded.
+_FROM_CONFIG = {
+    "top_n": ("cfg_r_top_n", int),
+    "buffer_n": ("cfg_r_keep", int),
+    "ema_period": ("cfg_r_ema", int),
+    "exit_ema_period": ("cfg_r_exit_ema", int),
+    "high_pct": ("cfg_r_52w", lambda x: round((1 - float(x)) * 100, 1)),
+    "score_skip": ("cfg_r_skip", int),
+}
+
+
+def _presets() -> dict[str, dict[str, Any]]:
+    from src.engine.track_record import SHADOWS
+
+    out: dict[str, dict[str, Any]] = {"Live rules": {}}
+    for sh in SHADOWS.values():
+        diff = {k: v for k, v in sh.config.items() if _CFG.get(k) != v}
+        if sh.breadth_rule or not diff or set(diff) - set(_FROM_CONFIG):
+            continue
+        out[sh.name.replace(" (shadow)", "")] = {_FROM_CONFIG[k][0]: _FROM_CONFIG[k][1](v) for k, v in diff.items()}
+    return out
+
+
+# One-click sets: the live rules and every shadow book the rules here can express (owner, 29 Nov 2026).
+PRESETS: dict[str, dict[str, Any]] = _presets()
+
+
+def _blank(key: str) -> Any:
+    """A blank-able value: the widget's own while it exists (None = cleared), else the mirror."""
+    _d, lo, hi = RULES[key]
+    cand = st.session_state[key] if key in st.session_state else st.session_state.get(mirror_key(key))
+    if cand is None or isinstance(cand, bool):
+        return None
+    try:
+        v = float(cand)
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(v) or v < lo or v > hi:
+        return None
+    return int(v) if key in _INTS else v
+
+
+def rule(key: str) -> Any:
+    """The value in effect for one rule."""
+    default, lo, hi = RULES[key]
+    if key in BLANK:
+        return _blank(key)
+    if key == "cfg_r_score":
+        for cand in (st.session_state.get(key), st.session_state.get(mirror_key(key))):
+            if cand in SCORES:
+                return cand
+        return default
+    return resolve(key, default, lo=lo, hi=hi)
+
+
+def rules() -> dict[str, Any]:
+    return {k: rule(k) for k in RULES}
+
+
+def live() -> dict[str, Any]:
+    return {k: v[0] for k, v in RULES.items()}
+
+
+def changed() -> list[str]:
+    """What differs from the live rules, in words (empty = the live rules)."""
+    r, d = rules(), live()
+    out = []
+    if r["cfg_r_top_n"] != d["cfg_r_top_n"]:
+        out.append(f"{r['cfg_r_top_n']} holdings")
+    if r["cfg_r_keep"] != d["cfg_r_keep"]:
+        out.append(f"keep within the top {r['cfg_r_keep']}")
+    if r["cfg_r_ema"] != d["cfg_r_ema"]:
+        out.append(f"buy above the {r['cfg_r_ema']}D EMA")
+    if r["cfg_r_exit_ema"] is not None:
+        out.append(f"sell below the {r['cfg_r_exit_ema']}D EMA")
+    if abs(r["cfg_r_52w"] - d["cfg_r_52w"]) > 1e-9:
+        out.append(f"buy within {r['cfg_r_52w']:g}% of the 52-week high")
+    if r["cfg_r_exit_52w"] is not None:
+        out.append(f"sell beyond {r['cfg_r_exit_52w']:g}% below the 52-week high")
+    if r["cfg_r_ath"] is not None:
+        out.append(f"buy within {r['cfg_r_ath']:g}% of the all-time high")
+    if r["cfg_r_exit_ath"] is not None:
+        out.append(f"sell beyond {r['cfg_r_exit_ath']:g}% below the all-time high")
+    if (r["cfg_r_ath"] is not None or r["cfg_r_exit_ath"] is not None) and r["cfg_r_ath_years"] != d["cfg_r_ath_years"]:
+        out.append(f"all-time-high rule after {r['cfg_r_ath_years']:g} years on file")
+    if r["cfg_r_score"] != d["cfg_r_score"]:
+        out.append("plain-return score")
+    if r["cfg_r_skip"]:
+        out.append(f"skip {r['cfg_r_skip']} day{'' if r['cfg_r_skip'] == 1 else 's'}")
+    return out
+
+
+def apply(values: dict[str, Any]) -> None:
+    """Set every rule to the live value, then the given ones; the widgets read them on the next run."""
+    for k, v in {**live(), **values}.items():
+        remember(k, v)
+        forget(k)
+
+
+__all__ = ["RULES", "BLANK", "PRESETS", "SCORES", "rule", "rules", "live", "changed", "apply"]

@@ -2,11 +2,14 @@
 
 
 ## 2026-11-29
+- Configuration: a new section, Buy and sell rules, holds the Backtest's extra settings (holdings, the keep rank, the buy and keep EMA, 52-week and all-time-high rules, the score and the days left out). It opens on the live rules, the keep rules and the all-time-high rule blank; the Backtest form opens on whatever is set there. One click sets the live rules or a shadow book's (Recommendation, Near-high 90%, Skip 5 days, Loose exits, Loose exits + skip 5 days), and a list gives what the 28 Nov backtests found for each rule. The ranks, the model book and the track record keep the live rules.
+- Backtest: a run on another universe (Nifty Smallcap 250, Nifty 100, ...) is now measured against that universe's own NSE index: the lead, the falls, the years, the months and the risk table. The Nifty 500 stays beside it in the chart and the table. The default Nifty 500 run is unchanged.
 - New sections from data we held: Dashboard, foreign flows since 2016 as 12-month sums, on the exchanges and into new issues, with domestic institutions as a third line; Indices, any index's P/E, P/B and dividend yield over the whole record, NSE's basis changes drawn as breaks; Market, the Nifty 500's share above their 200D EMA each day since December 2009.
 - Indices: the every-index table's "From 12M high" reads "From 52W high", as on every other page.
 - Market: the first visit builds its breadth readings once instead of three times.
 
 ## 2026-11-28
+- Portfolio and Backtest: two more shadow systems are named, recorded from the December 2026 book and never traded: "Loose exits" (buying unchanged; a holding is sold only below its 200D EMA or once it ranks below 90) and "Loose exits + skip 5 days".
 - Nine sections dropped in earlier redesigns are back (owner: "Restore the 9"). Dashboard: the top 50 against ranks 51–100 over 12 months, as a table and as lines since 2011, and "Coming up for the book". Portfolio: how the holdings move together and how each month was made, both folded. Stock page: the 200D EMA, an All range, and the rank 6 and 2 months ago. Backtest: average win and loss, best and worst trade, and the rebalance periods under Show the table. Market: the day's new 52W highs and lows and the daily net line.
 - Screener: the lede reads "The 750 stocks, ranked by momentum…" instead of "The 750 ranked stocks of the 750". Stock page: a falling relative strength reads in the down colour.
 - Screener: the search finds a stock NSE listed in the past year that is too new to rank ("HEGRAPHITE · listed 27 Nov 2026") and opens its page; it gave "No results".

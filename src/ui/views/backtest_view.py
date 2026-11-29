@@ -34,7 +34,7 @@ from src.engine import backtest_page as bp
 from src.engine import compute_gate
 from src.engine import portfolio_report as pr
 from src.engine.backtest_export import RunSpec, export_zip, rules_table, trades_table
-from src.engine.backtester import DEFAULT_BACKTEST_MONTHS, run_backtest  # noqa: F401  (kept for the 18-month rule's test)
+from src.engine.backtester import DEFAULT_BACKTEST_MONTHS, index_risk, run_backtest  # noqa: F401  (run_backtest kept for the 18-month rule's test)
 from src.engine.pipeline import price_fingerprint
 from src.engine.track_record import SHADOWS, TRACK_RECORD_CONFIG
 from src.loaders.price_loader import fetch_benchmark_history
@@ -320,6 +320,10 @@ def _remember_open() -> None:
 def _settings_form(weights: tuple[float, ...], liquidity_floor_cr: float, bounds: dict) -> dict:
     """Every setting in one form; nothing runs until Apply (owner, 9 Oct 2026)."""
     from src.engine import index_universe as iu
+    from src.ui import rule_settings
+
+    # Configuration's Buy and sell rules: the live rules unless the reader set others there (owner, 29 Nov 2026).
+    r = rule_settings.rules()
 
     # Opens in place under the settings line; open or shut, it stays so for the session (S219-6).
     with st.expander("Change the test", icon=":material/tune:", expanded=bool(st.session_state.get(OPEN_MIRROR)),
@@ -342,10 +346,10 @@ def _settings_form(weights: tuple[float, ...], liquidity_floor_cr: float, bounds
 
             st.markdown("**Portfolio**")
             c1, c2 = st.columns(2)
-            top_n = c1.number_input("Holdings", min_value=1, max_value=100, value=20, step=1, key="bt_top_n")
+            top_n = c1.number_input("Holdings", min_value=1, max_value=100, value=r["cfg_r_top_n"], step=1, key="bt_top_n")
             keep_rank = c2.number_input(
                 "Keep a holding while its rank is within the top", min_value=1, max_value=750,
-                value=40, step=1, key="bt_keep_rank",
+                value=r["cfg_r_keep"], step=1, key="bt_keep_rank",
                 help="A stock already held is sold only when it ranks below this. Below the number of "
                      "holdings it is raised to it.")
             c3, c4 = st.columns(2)
@@ -381,35 +385,37 @@ def _settings_form(weights: tuple[float, ...], liquidity_floor_cr: float, bounds
 
             st.markdown("**Rules** · to buy, a stock must pass every buy rule; a holding is kept while it "
                         "passes every keep rule (blank = same as buy)")
+            st.caption("These open on Configuration → Buy and sell rules, which also lists what the backtests "
+                       "found for each.")
             b_col, k_col = st.columns(2)
             b_col.caption("To buy")
             k_col.caption("To keep holding")
             ema_period = b_col.number_input(
-                "Close above its EMA of (sessions)", min_value=2, max_value=400, value=50,
+                "Close above its EMA of (sessions)", min_value=2, max_value=400, value=r["cfg_r_ema"],
                 step=1, key="bt_ema_period", help="The live system uses 50.")
             exit_ema = k_col.number_input(
-                "Close above its EMA of (sessions) ", min_value=2, max_value=400, value=None,
+                "Close above its EMA of (sessions) ", min_value=2, max_value=400, value=r["cfg_r_exit_ema"],
                 step=1, key="bt_exit_ema", placeholder="same as buy",
                 help="The exit average: a holding is sold when its close falls below this average. Blank = the "
                      "buy rule's average (the live system).")
             off_52w = b_col.number_input(
-                "Within this % of its 52-week high", min_value=0.5, max_value=95.0, value=20.0,
+                "Within this % of its 52-week high", min_value=0.5, max_value=95.0, value=float(r["cfg_r_52w"]),
                 step=0.5, key="bt_52w_off", help="The live system uses 20%.")
             exit_52w = k_col.number_input(
-                "Within this % of its 52-week high ", min_value=0.5, max_value=95.0, value=None,
+                "Within this % of its 52-week high ", min_value=0.5, max_value=95.0, value=r["cfg_r_exit_52w"],
                 step=0.5, key="bt_exit_52w", placeholder="same as buy",
                 help="A holding is sold when its close is further than this below its 52-week high. Blank = the "
                      "buy rule's 20% (the live system).")
             off_ath = b_col.number_input(
                 "Within this % of its all-time high (blank = no rule)", min_value=0.5,
-                max_value=95.0, value=None, step=0.5, key="bt_ath_off", placeholder="no rule",
+                max_value=95.0, value=r["cfg_r_ath"], step=0.5, key="bt_ath_off", placeholder="no rule",
                 help="All-time high = the highest close on file up to each signal date, since 2008.")
             exit_ath = k_col.number_input(
-                "Within this % of its all-time high ", min_value=0.5, max_value=95.0, value=None,
+                "Within this % of its all-time high ", min_value=0.5, max_value=95.0, value=r["cfg_r_exit_ath"],
                 step=0.5, key="bt_exit_ath", placeholder="same as buy")
             ath_years = st.number_input(
                 "All-time-high rule: years of prices on file before it applies", min_value=0.0,
-                max_value=30.0, value=3.0, step=0.5, key="bt_ath_years",
+                max_value=30.0, value=float(r["cfg_r_ath_years"]), step=0.5, key="bt_ath_years",
                 help="The price history starts in Jan 2008, so a stock trading before then may have its real "
                      "peak earlier. Such a stock is held to the all-time-high rule only after this many years "
                      "of prices on file; a stock that listed later is held to it from the first day.")
@@ -418,11 +424,12 @@ def _settings_form(weights: tuple[float, ...], liquidity_floor_cr: float, bounds
             sc1, sc2 = st.columns([2, 1])
             score = sc1.radio("Score each lookback window by", list(SCORE_LABELS),
                               format_func=SCORE_LABELS.get, key="bt_score", horizontal=True,
+                              index=list(SCORE_LABELS).index(r["cfg_r_score"]),
                               help="Sharpe: each window's return divided by its ups and downs (the live system). "
                                    "Plain return: the window's return alone, so a jumpy stock scores as high as "
                                    "a steady one with the same gain.")
             skip = sc2.number_input(
-                "Leave out the latest sessions (days)", min_value=0, max_value=63, value=0, step=1,
+                "Leave out the latest sessions (days)", min_value=0, max_value=63, value=r["cfg_r_skip"], step=1,
                 key="bt_score_skip",
                 help="The score is read this many sessions before each signal day, so the last few days' moves "
                      "do not count; the filters and the purchase stay on the signal day. 0 = the live system.")
@@ -513,11 +520,16 @@ def tested_line(s: dict, h: dict) -> str:
             + e(" · ".join(tested_items(s, h))) + "</span></div>")
 
 
-def _against(b) -> str:
+def _against(b, name: str = "Nifty 500") -> str:
     """", against a gain of 12.1% for the Nifty 500"; nothing when the index figure is missing (S203 bt.head.1)."""
     if b is None or (isinstance(b, float) and not np.isfinite(b)):
         return ""
-    return f", against a {'gain' if b >= 0 else 'loss'} of {_pc(abs(b))} for the Nifty 500"
+    return f", against a {'gain' if b >= 0 else 'loss'} of {_pc(abs(b))} for the {name.removeprefix('the ')}"
+
+
+def _bm(f: dict) -> str:
+    """The headline benchmark's name: the Nifty 500, or the chosen universe's own index."""
+    return f.get("bm_name") or "Nifty 500"
 
 
 def _updown(v) -> str:
@@ -532,13 +544,13 @@ def head(f: dict) -> list:
         # The verb carries the sign, never a signed figure after "made" (S203 bt.head.1).
         title = (e(f"Since {sm.first:%B %Y}, this rule ")
                  + kit.verdict(f"{'made' if sm.a_year >= 0 else 'lost'} {_pc(abs(sm.a_year))} a year", ahead)
-                 + e(_against(sm.bench_a_year) + ", before tax."))
+                 + e(_against(sm.bench_a_year, _bm(f)) + ", before tax."))
     else:
         ahead = None if sm.total is None or sm.bench_total is None else sm.total >= sm.bench_total
         verb = "returned" if sm.total is None or sm.total >= 0 else "lost"
         title = (e(f"Over {sm.months} months, this rule ")
                  + kit.verdict(f"{verb} {_pc(None if sm.total is None else abs(sm.total))}", ahead)
-                 + e(_against(sm.bench_total) + "."))
+                 + e(_against(sm.bench_total, _bm(f)) + "."))
     lede = (f"{'The record’s rules' if f['default'] else 'These rules'} replayed on the {h['name']} as it stood each "
             f"month, {_d(sm.first)} to {_d(sm.last)}, on NSE’s closes, after {f['s']['cost_bps']:g} bps a round trip. "
             "Price returns on both sides. A replay of the past, not a forecast.")
@@ -554,80 +566,110 @@ def head(f: dict) -> list:
 
 def section_lead(f: dict) -> list:
     sm, st_ = f["summary"], f["stats"]
+    bm, bc = _bm(f), f.get("bm_col") or "n500"
+    s5 = f.get("summary_n500") if f.get("bm_col") == "uidx" else None   # the Nifty 500 beside, on another universe
     # The words carry the sign; the colour only repeats it (S203 bt.lead.1, S193 J).
     if sm.lead is not None and round(sm.lead * 100, 1) == 0:
-        h2 = "The rule is level with the Nifty 500 over the run."
+        h2 = f"The rule is level with the {bm} over the run."
     elif sm.lead is not None:
-        h2 = (f'The rule is <span class="{_t(sm.lead)}">{"ahead of" if sm.lead > 0 else "behind"} the Nifty 500 by '
+        h2 = (f'The rule is <span class="{_t(sm.lead)}">{"ahead of" if sm.lead > 0 else "behind"} the {bm} by '
               f'{abs(sm.lead) * 100:.1f} points a year</span>; it was ahead in {sm.ahead} of {sm.months} months.')
     else:
         h2 = (f'Under 12 months, so no yearly figure: the rule is <span class="{_t(sm.total)}">{e(_updown(sm.total))}</span>, '
-              f'the Nifty 500 {e(_updown(sm.bench_total))}.')
+              f'the {bm} {e(_updown(sm.bench_total))}.')
     tiles = _kpis([
         # A coloured change carries its sign (S193 J: never colour alone).
         ("A year, compounded", _pcs(sm.a_year) if sm.a_year is not None else "–", _t(sm.a_year),
-         f"Nifty 500 {_pc(sm.bench_a_year)}" if sm.a_year is not None else "needs 12 months"),
-        ("Lead over the Nifty 500", _pts(sm.lead) if sm.lead is not None else _pts(sm.total - sm.bench_total),
+         (f"{bm} {_pc(sm.bench_a_year)}" + (f" · Nifty 500 {_pc(s5.bench_a_year)}" if s5 else ""))
+         if sm.a_year is not None else "needs 12 months"),
+        (f"Lead over the {bm}", _pts(sm.lead) if sm.lead is not None else _pts(sm.total - sm.bench_total),
          _t(sm.lead if sm.lead is not None else sm.total - sm.bench_total), "a year" if sm.lead is not None else "over the run"),
-        ("₹100 became", _rupees(100 * (1 + sm.total)), "", f"Nifty 500 {_rupees(100 * (1 + sm.bench_total))}"),
-        ("Months ahead of the Nifty 500", f"{sm.ahead} of {sm.months}", "",
+        ("₹100 became", _rupees(100 * (1 + sm.total)), "", f"{bm} {_rupees(100 * (1 + sm.bench_total))}"
+         + (f" · Nifty 500 {_rupees(100 * (1 + s5.bench_total))}" if s5 else "")),
+        (f"Months ahead of the {bm}", f"{sm.ahead} of {sm.months}", "",
          f"{sm.ahead / max(sm.months, 1):.0%} · up in {_count(sm.up, 'month')}"),
     ])
     ch = f["chart"]
     series = [{"name": "This rule", "short": "This rule", "color": "s-book", "values": ch["series"]["rule"], "dd": ch["dd"]["rule"]},
-              {"name": "Nifty 500", "short": "Nifty 500", "color": "s-n500", "values": ch["series"]["n500"],
-               "dd": ch["dd"]["n500"], "dash": True}]
-    top = max(v for v in ch["series"]["rule"] + ch["series"]["n500"] if v is not None)
+              {"name": bm, "short": bm if not s5 else bm.replace("Nifty ", ""), "color": "s-n500" if not s5 else "s-market",
+               "values": ch["series"][bc], "dd": ch["dd"][bc], "dash": True}]
+    if s5 and "n500" in ch["series"]:
+        series.append({"name": "Nifty 500", "short": "Nifty 500", "color": "s-n500", "values": ch["series"]["n500"],
+                       "dd": ch["dd"]["n500"], "dash": True, "width": 1.2})
+    top = max(v for x in series for v in x["values"] if v is not None)
     ticks = [t for t in (50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000) if t <= top * 1.2]
     spec = {"dates": ch["dates"], "series": series, "ticks": ticks, "ddHead": "Below its peak"}
     dy, half = f["div_yield"], sm.split
     notes = [
         "<b>Price returns, both sides.</b> The rule’s figure includes a dividend only where it was 10% of the price or "
-        "more (the long file takes those out as an adjustment); the Nifty 500 figure is NSE’s price index, which takes "
+        f"more (the long file takes those out as an adjustment); the {bm} figure is NSE’s price index, which takes "
         "out only special dividends, 2% of the price or more (NSE’s index methodology, Nov 2022), not ordinary ones"
-        + (f". NSE’s file puts the Nifty 500’s dividend yield at {dy:.1f}% a year on average since "
+        + (f". NSE’s file puts the {bm}’s dividend yield at {dy:.1f}% a year on average since "
            f"{f['div_yield_from']:%b %Y}; in a test of {BOOK_YIELD_TEST} the book’s was about {BOOK_YIELD:.1f}%, measured "
            f"2020–25 only. Against the index with every dividend, the lead is about {dy - BOOK_YIELD:.1f} points a year "
            "smaller than shown."
            if dy is not None and f.get("div_yield_from") is not None else "."),
         f"<b>A year, compounded</b> is measured over calendar time, {sm.years:.1f} years from the first fill. "
         f"<b>pts</b>: {_fmt.PTS_NOTE}",
-        "<b>Why the Nifty 500 and not Nifty Total Market.</b> "
-        + (f"Nifty Total Market starts on {_d(f['tm_from'])} and this history in {sm.first.year}" if f.get("tm_from") is not None
-           else f"This history starts in {sm.first.year}, before Nifty Total Market")
-        + f" (owner, 21 Nov 2026). Nifty Total Market is beside it from {bp.TOTAL_MARKET_FROM} in section 3"
-        + (f" and from {f['tm_window_from']:%b %Y} in section 4." if f.get("tm_window_from") is not None else ".")
-        + (f" For this universe its own index, the {e(f['uidx_name'])}, is shown beside both." if f.get("uidx_name") else ""),
+        _why_benchmark(f, sm),
     ]
     if half is not None and sm.lead_first_half is not None:
         # The words carry the sign (S203 bt.lead.6): "led by −0.12" had no branch.
         notes.append(f"<b>The two halves.</b> To {half - pd.offsets.MonthEnd(1):%b %Y}, the rule was "
                      f"{_ahead_by(sm.lead_first_half)} points a month on average; after it, {_ahead_by(sm.lead_second_half)}."
                      + (f" The median month’s lead was {sg(sm.median_lead * 100, 2)} points." if sm.median_lead is not None else ""))
-    rows = [["Total return", _pcs(sm.total, 0), _pcs(sm.bench_total, 0)],
-            ["A year, compounded", _pc(sm.a_year), _pc(sm.bench_a_year)],
+    # The engine's index figures are the Nifty 500's; on another universe its own index is measured here by the
+    # same formulas (backtester.index_risk) and the Nifty 500 keeps its own column.
+    bvol, bsh, bso = f["bm_risk"] if s5 and f.get("bm_risk") else (st_.get("bench_volatility"), st_.get("bench_sharpe"),
+                                                                 st_.get("bench_sortino"))
+    extra = (lambda v: [v]) if s5 else (lambda v: [])
+    rows = [["Total return", _pcs(sm.total, 0), _pcs(sm.bench_total, 0)] + extra(_pcs(s5.bench_total, 0) if s5 else None),
+            ["A year, compounded", _pc(sm.a_year), _pc(sm.bench_a_year)] + extra(_pc(s5.bench_a_year) if s5 else None),
             # Costs and turnover do not apply to an index: a blank cell, not "–" (S193 E, rule 2).
-            ["A year before costs", _pc(st_.get("cagr_gross")), mw.NOT_APPLICABLE],
-            ["Volatility, a year (daily returns)", _pc(st_.get("volatility")), _pc(st_.get("bench_volatility"))],
+            ["A year before costs", _pc(st_.get("cagr_gross")), mw.NOT_APPLICABLE] + extra(mw.NOT_APPLICABLE),
+            ["Volatility, a year (daily returns)", _pc(st_.get("volatility")), _pc(bvol)] + extra(_pc(st_.get("bench_volatility"))),
             [f"Sharpe, over a fixed {RISK_FREE_RATE:.1%} a year, ± one standard error",
-             f"{st_.get('sharpe', float('nan')):.2f} ± {st_.get('sharpe_stderr_iid', float('nan')):.2f}", _ratio(st_.get("bench_sharpe"))],
+             f"{st_.get('sharpe', float('nan')):.2f} ± {st_.get('sharpe_stderr_iid', float('nan')):.2f}", _ratio(bsh)]
+            + extra(_ratio(st_.get("bench_sharpe"))),
             [f"Sortino, over a fixed {RISK_FREE_RATE:.1%} a year",
-             f"{st_['sortino']:.2f}" if np.isfinite(st_.get("sortino", float("nan"))) else "–", _ratio(st_.get("bench_sortino"))],
-            ["Turnover, one way, a month", f"{st_.get('avg_turnover', 0):.0f}%", mw.NOT_APPLICABLE]]
-    return ['<div class="dh-sec">', _kick("1", "Ahead of the Nifty 500"), f'<h2 id="s-lead" class="dh-h2">{h2}</h2>', tiles, "</div>",
-            Chart("btgrowth", spec, {"label": "Growth of ₹100 on a log scale, this rule and the Nifty 500, and how far each "
-                                              "sits below its peak"}),
+             f"{st_['sortino']:.2f}" if np.isfinite(st_.get("sortino", float("nan"))) else "–", _ratio(bso)]
+            + extra(_ratio(st_.get("bench_sortino"))),
+            ["Turnover, one way, a month", f"{st_.get('avg_turnover', 0):.0f}%", mw.NOT_APPLICABLE] + extra(mw.NOT_APPLICABLE)]
+    return ['<div class="dh-sec">', _kick("1", f"Ahead of the {bm}"), f'<h2 id="s-lead" class="dh-h2">{h2}</h2>', tiles, "</div>",
+            Chart("btgrowth", spec, {"label": f"Growth of ₹100 on a log scale, this rule and the {bm}"
+                                              + (" and the Nifty 500" if s5 else "") + ", and how far each sits below its peak"}),
             '<div class="dh-sec dh-sec-cont">'
-            + how("₹100 put in at the first fill and left to the rule, against ₹100 in the Nifty 500, weekly closes on a "
+            + how(f"₹100 put in at the first fill and left to the rule, against ₹100 in the {bm}"
+                  + (" and in the Nifty 500" if s5 else "") + ", weekly closes on a "
                   "log scale (equal heights are equal percentage moves). The lower pane is how far each sits below its "
                   "own highest value so far, on daily closes.",
                   "Move the pointer, tap, or use the arrow keys; the values follow in the headings. At rest they are "
-                  "the latest.", ["Measure", "This rule", "Nifty 500"], rows)
+                  "the latest.", ["Measure", "This rule", bm] + (["Nifty 500"] if s5 else []), rows)
             + "".join(f'<p class="dh-note">{n}</p>' for n in notes) + "</div>", END]
+
+
+def _why_benchmark(f: dict, sm) -> str:
+    """Why this benchmark: the Nifty 500 for its own runs, the universe's own index for another (owner, 28 Nov 2026)."""
+    if f.get("bm_col") == "uidx":
+        return (f"<b>Why the {e(f['bm_name'])}.</b> A run on a universe is measured against that universe’s own NSE "
+                "index, so the lead is the rule’s and not the extra return small or mid caps earned over large ones "
+                "(owner, 28 Nov 2026). The Nifty 500 is the second line throughout.")
+    out = ("<b>Why the Nifty 500 and not Nifty Total Market.</b> "
+           + (f"Nifty Total Market starts on {_d(f['tm_from'])} and this history in {sm.first.year}" if f.get("tm_from") is not None
+              else f"This history starts in {sm.first.year}, before Nifty Total Market")
+           + f" (owner, 21 Nov 2026). Nifty Total Market is beside it from {bp.TOTAL_MARKET_FROM} in section 3"
+           + (f" and from {f['tm_window_from']:%b %Y} in section 4." if f.get("tm_window_from") is not None else "."))
+    if f.get("bm_late") is not None and f.get("uidx_name"):
+        out += (f" The {e(f['uidx_name'])}’s closes in NSE’s file start on {_d(f['bm_late'])}, after this run’s first fill, "
+                "so the headline is against the Nifty 500; the universe’s own index is beside it in section 3.")
+    elif f.get("uidx_name"):
+        out += f" For this universe its own index, the {e(f['uidx_name'])}, is shown beside both."
+    return out
 
 
 def section_falls(f: dict) -> list:
     rule_falls, n500_falls, now, bnow = f["falls"], f["bench_falls"], f["below_now"], f["bench_below_now"]
+    bm = _bm(f)
     big = rule_falls[0] if rule_falls else None
     if now < -0.005:
         peak = f["current_peak"]
@@ -645,9 +687,9 @@ def section_falls(f: dict) -> list:
     cur_days = f["current_days"]
     needs = (1 / (1 + now) - 1) if now < 0 else 0.0
     tiles = _kpis([
-        ("Below its peak now", _pcs(now), "dh-down" if now < 0 else "", f"Nifty 500 {_pcs(bnow)}"),
+        ("Below its peak now", _pcs(now), "dh-down" if now < 0 else "", f"{bm} {_pcs(bnow)}"),
         ("Max DD", _pcs(big.depth) if big else "–", "dh-down",
-         f"Nifty 500 {_pcs(n500_falls[0].depth)}" if n500_falls else ""),
+         f"{bm} {_pcs(n500_falls[0].depth)}" if n500_falls else ""),
         ("Days below its peak", f"{cur_days:,}" if now < 0 else "0", "dh-watch" if now < 0 else "",
          f"since {_d(f['current_peak'])}" if now < 0 else "at its peak"),
         ("Recovered", "Not yet" if now < 0 else "Yes", "dh-watch" if now < 0 else "dh-up",
@@ -660,7 +702,7 @@ def section_falls(f: dict) -> list:
                 f'<td class="dh-num">{e(_d(fl.peak))}</td><td class="dh-num">{e(_d(fl.low))}</td>'
                 f'<td class="dh-num">{rec}</td><td class="dh-num">{fl.days:,}</td></tr>')
     body = "".join(row("This rule" + (" (open)" if fl.recovered is None else ""), fl) for fl in rule_falls)
-    body += "".join(row("Nifty 500", fl).replace("<th scope=\"row\">", '<th scope="row" class="dh-muted">', 1) for fl in n500_falls[:2])
+    body += "".join(row(bm, fl).replace("<th scope=\"row\">", '<th scope="row" class="dh-muted">', 1) for fl in n500_falls[:2])
     table = ('<div class="dh-scroll"><table class="dh-tab bt-t"><thead><tr><th scope="col">Deepest drawdowns</th>'
              '<th scope="col" class="dh-num">Fall</th><th scope="col" class="dh-num">Peak</th><th scope="col" class="dh-num">Low</th>'
              '<th scope="col" class="dh-num">Back at the peak</th><th scope="col" class="dh-num">Days below</th></tr></thead>'
@@ -706,12 +748,14 @@ def trust_headline(checks: list) -> str:
 
 def section_years(f: dict) -> list:
     yt: pd.DataFrame = f["years"]
-    cols = [("n500", "Nifty 500")]
-    if f.get("uidx_name"):
+    bm, bc = _bm(f), f.get("bm_col") or "n500"
+    # The headline benchmark first, the other index beside it.
+    cols = [("uidx", f["uidx_short"]), ("n500", "Nifty 500")] if bc == "uidx" else [("n500", "Nifty 500")]
+    if f.get("uidx_name") and bc != "uidx":
         cols.append(("uidx", f["uidx_short"]))
     if "tm" in yt and f["h"]["key"] != bp.TOTAL_MARKET:
         cols.append(("tm", "Nifty Total Market"))
-    lead = (yt["rule"] - yt["n500"]).tolist()
+    lead = (yt["rule"] - yt[bc]).tolist()
     finite = [v * 100 for v in lead if np.isfinite(v)]
     lo = min(0.0, min(finite or [0.0]))
     hi = max(0.0, max(finite or [0.0]))
@@ -724,8 +768,8 @@ def section_years(f: dict) -> list:
         vals = [_pcs(r["rule"])] + [_pcs(r.get(k)) for k, _ in cols] + [_pts(ld).replace(" pts", "")]
         rows.append({"name": str(int(r["year"])), "sub": _span(r), "bar": None if not np.isfinite(ld) else round(ld * 100, 2),
                      "vals": vals, "cls": [_kt(r["rule"])] + ["muted"] * len(cols) + [_kt(ld) + " b"],
-                     "read": [[_pts(ld), "lead over the Nifty 500", _kt(ld)], [_pcs(r["rule"]), "this rule"],
-                              [_pcs(r["n500"]), "Nifty 500"]]})
+                     "read": [[_pts(ld), f"lead over the {bm}", _kt(ld)], [_pcs(r["rule"]), "this rule"],
+                              [_pcs(r[bc]), bm]]})
     # Whole years only: a first or last year of a few months is shown in the table, not counted as a year
     # (S193 B: "13 of 17 years" counted Jan-Oct 2026). The worst is a whole year too; "behind" carries the sign.
     whole = [i for i, (_, r) in enumerate(yt.iterrows()) if int(r["months"]) == 12 and np.isfinite(lead[i])]
@@ -738,8 +782,8 @@ def section_years(f: dict) -> list:
     sents = []
     if known:
         tone = "dh-up" if ahead * 2 > known else "dh-down" if ahead * 2 < known else ""
-        sents.append(f'The rule was ahead of the Nifty 500 in <span class="{tone}">{ahead} of {known} whole years</span>.'
-                     if tone else f"The rule was ahead of the Nifty 500 in {ahead} of {known} whole years.")
+        sents.append(f'The rule was ahead of the {bm} in <span class="{tone}">{ahead} of {known} whole years</span>.'
+                     if tone else f"The rule was ahead of the {bm} in {ahead} of {known} whole years.")
     if worst is not None and lead[worst] < 0:
         sents.append(f'{int(yt.iloc[worst]["year"])} was the worst, '
                      f'<span class="dh-down">{e(_num(lead[worst] * 100))} points behind</span>.')
@@ -749,7 +793,7 @@ def section_years(f: dict) -> list:
                 f"from {MON[a_m - 1]}" if a_m > 1 else f"to {MON[b_m - 1]}")
         sents.append(f"{y}, {span}, was {side}.")
     h2 = " ".join(sents) or "No whole calendar year in this run yet."
-    spec = {"label": "Year", "barHead": "Lead over the Nifty 500", "head": ["This rule"] + [c for _, c in cols] + ["Lead, pts"],
+    spec = {"label": "Year", "barHead": f"Lead over the {bm}", "head": ["This rule"] + [c for _, c in cols] + ["Lead, pts"],
             "rows": rows, "lo": float(lo), "hi": float(hi), "step": step, "rest": f"{rows[0]['name']}, the first year" if rows else ""}
     mtd = f.get("mtd")
     live = f", live from {_d(f['tm_from'])}," if f.get("tm_from") is not None else ""
@@ -760,9 +804,9 @@ def section_years(f: dict) -> list:
         # The sign in words (rule 2): "this rule is up 1.2%", not "this rule +1.2%".
         note += (f" {mtd['label']} so far, to {_d(mtd['as_of'])}, is not in the table: this rule is {_updown(mtd['rule'])}"
                  + (f", the Nifty 500 {_updown(mtd['bench'])}." if mtd.get("bench") is not None else "."))
-    grid = months_grid(f["monthly"])
+    grid = months_grid(f["monthly"], bm)
     return ['<div class="dh-sec">', _kick("3", "Year by year"), f'<h2 id="s-years" class="dh-h2">{h2}</h2>', "</div>",
-            Chart("trows", spec, {"label": "Each calendar year: this rule, the Nifty 500 and the lead",
+            Chart("trows", spec, {"label": f"Each calendar year: this rule, the {bm} and the lead",
                                   "note": f"Each line is {step:g} pts"}),
             f'<div class="dh-sec dh-sec-cont"><p class="dh-note">{e(note)}</p>'
             f'<details><summary>Show the table · month by month</summary><div class="dh-scroll">{grid}</div></details></div>', END]
@@ -779,8 +823,8 @@ def _ratio(v) -> str:
     return "–" if v is None or (isinstance(v, float) and not np.isfinite(v)) else f"{v:.2f}"
 
 
-def months_grid(m: pd.DataFrame) -> str:
-    """Month by month, Portfolio's layout: this rule, the Nifty 500 and the lead in pts, a block a year."""
+def months_grid(m: pd.DataFrame, bm: str = "Nifty 500") -> str:
+    """Month by month, Portfolio's layout: this rule, the benchmark and the lead in pts, a block a year."""
     if m.empty:
         return ""
     head = "".join(f'<th scope="col" class="dh-num">{x}</th>' for x in MON + ["Year"])
@@ -797,7 +841,7 @@ def months_grid(m: pd.DataFrame) -> str:
         yr_b = float((1 + g["bench"]).prod() - 1)
         body += f'<tr class="bt-y"><th scope="rowgroup" colspan="14">{y}</th></tr>'
         for label, fn, yv in (("This rule", lambda r: _pcs(r["rule"]), _pcs(yr_rule)),
-                              ("Nifty 500", lambda r: _pcs(r["bench"]), _pcs(yr_b)),
+                              (bm, lambda r: _pcs(r["bench"]), _pcs(yr_b)),
                               ("Lead", lambda r: _pts(r["rule"] - r["bench"]).replace(" pts", ""), _pts(yr_rule - yr_b).replace(" pts", ""))):
             cells = "".join(f'<td class="dh-num">{e(fn(by[k]))}</td>' if k in by else empty(k)
                             for k in range(1, 13))
@@ -1063,6 +1107,16 @@ def gather(res: dict, s: dict, h: dict, bench: pd.Series, default: bool) -> dict
             uidx_short = uidx_name.replace("Nifty ", "")
         else:
             uidx_name = None
+    # The headline benchmark (owner, 28 Nov 2026: a run on another universe is measured against that universe's
+    # own NSE index, so the lead is the rule's and not the size premium's; the Nifty 500 stays beside it). Only
+    # where the index's closes cover the first fill: NSE's file starts the Nifty 100 in Feb 2012, after a 2010 run.
+    bm_col, bm_name, bm_late = "n500", "Nifty 500", None
+    if "uidx" in others and key != "nifty_500":
+        if others["uidx"].index[0] <= eq.index[0]:
+            bm_col, bm_name = "uidx", uidx_name
+        else:
+            bm_late = pd.Timestamp(others["uidx"].index[0])
+    primary = others[bm_col]
     tm = close[bp.TOTAL_MARKET].dropna() if bp.TOTAL_MARKET in close else pd.Series(dtype=float)
     first_year = {"tm": bp.TOTAL_MARKET_FROM}
     if "uidx" in others:
@@ -1072,10 +1126,12 @@ def gather(res: dict, s: dict, h: dict, bench: pd.Series, default: bool) -> dict
     if len(tm):
         year_inputs["tm"] = tm
     years = bp.years_table(eq, year_inputs, first_year)
-    sm = bp.summary(eq, bench)
+    sm = bp.summary(eq, primary)
+    sm500 = sm if bm_col == "n500" else bp.summary(eq, bench)
 
     falls = bp.falls(eq, 3)
-    bench_cal = bp.on_calendar(bench, eq.index)
+    bench_cal = bp.on_calendar(primary, eq.index)
+    bm_risk = None if bm_col == "n500" else index_risk(bench_cal.dropna())
     now = bp.below_peak_now(eq)
     peak_at = eq.loc[:eq.index[-1]].idxmax() if now < 0 else eq.index[-1]
     alts, windows_from, tm_window_from = [], [], None
@@ -1109,18 +1165,21 @@ def gather(res: dict, s: dict, h: dict, bench: pd.Series, default: bool) -> dict
             mtd = {"label": per.strftime("%B"), "as_of": meta.get("as_of"), "rule": float(meta["strategy_mtd"]),
                    "bench": None if meta.get("benchmark_mtd") is None else float(meta["benchmark_mtd"])}
     dy = dy_from = None
-    if store is not None and "nifty_500" in store.dy:
-        v = store.dy["nifty_500"].dropna()
+    dy_key = bp.UNIVERSE_INDEX[key][0] if bm_col == "uidx" else "nifty_500"
+    if store is not None and dy_key in store.dy:
+        v = store.dy[dy_key].dropna()
         dy = float(v.mean()) if len(v) else None
         dy_from = pd.Timestamp(v.index[0]) if len(v) else None
-    chart = bp.weekly_chart(eq, {"n500": bench})
+    # Keyed by column: a Nifty 500 run's chart is exactly as before; another universe adds its own index first.
+    chart = bp.weekly_chart(eq, {"n500": bench} if bm_col == "n500" else {"uidx": primary, "n500": bench})
     return {
         "s": s, "h": h, "default": default, "stats": res.get("stats") or {}, "summary": sm,
         "falls": falls, "bench_falls": bp.falls(bench_cal, 2), "below_now": now,
         "bench_below_now": bp.below_peak_now(bench_cal), "current_peak": pd.Timestamp(peak_at),
         "current_days": int((eq.index[-1] - pd.Timestamp(peak_at)).days),
-        "years": years, "monthly": bp.months(eq, bench), "alternatives": alts, "reference": ref,
-        "uidx_name": uidx_name, "uidx_short": uidx_short, "mtd": mtd, "div_yield": dy, "div_yield_from": dy_from, "chart": chart,
+        "years": years, "monthly": bp.months(eq, primary), "alternatives": alts, "reference": ref,
+        "uidx_name": uidx_name, "uidx_short": uidx_short, "bm_col": bm_col, "bm_name": bm_name, "bm_late": bm_late,
+        "summary_n500": sm500, "bm_risk": bm_risk, "mtd": mtd, "div_yield": dy, "div_yield_from": dy_from, "chart": chart,
         "tm_from": pd.Timestamp(tm.index[0]) if len(tm) else None, "windows_from": windows_from,
         "tm_window_from": tm_window_from,
         "stale": bp.stale_exits(res.get("closed_trades"), h["close"]),

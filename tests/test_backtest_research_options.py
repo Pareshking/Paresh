@@ -107,10 +107,12 @@ def test_no_in_sample_recommendation_and_the_defaults_stay():
     assert "Recommendation: 30 holdings" not in src
     assert "shadow book" in form and "flatters the result" in form
     flat = " ".join(form.split())
-    for default in ('value=20, step=1, key="bt_top_n"', 'value=40, step=1, key="bt_keep_rank"',
-                    'value=50, step=1, key="bt_ema_period"',
-                    'value=20.0, step=0.5, key="bt_52w_off"'):
+    # The form opens on Configuration's Buy and sell rules (owner, 29 Nov 2026), whose defaults are the live rules.
+    for default in ('value=r["cfg_r_top_n"], step=1, key="bt_top_n"', 'value=r["cfg_r_keep"], step=1, key="bt_keep_rank"',
+                    'value=r["cfg_r_ema"], step=1, key="bt_ema_period"',
+                    'value=float(r["cfg_r_52w"]), step=0.5, key="bt_52w_off"', 'value=r["cfg_r_skip"], step=1'):
         assert default in flat, default
+    assert "r = rule_settings.rules()" in form or "r = rule_settings.rules()" in _view()
 
 
 def test_the_options_reach_the_backtest():
@@ -318,3 +320,28 @@ def test_score_skip_moves_only_the_score_not_the_gates(monkeypatch):
     monkeypatch.setattr(bt, "_signal_scores", spy)
     _bt(score_skip=5)
     assert seen and all(sig - idx == 5 for idx, sig in seen)
+
+
+# ── The research gate (S243, 28 Nov 2026): a True/False frame read at the signal date ──
+
+def test_an_all_true_gate_changes_nothing_and_an_unknown_mode_is_refused():
+    prices = _prices()
+    base = _bt()
+    gate = pd.DataFrame(True, index=prices.index, columns=prices.columns)
+    for mode in ("both", "entry", "exit"):
+        assert _bt(extra_gate=gate, extra_gate_mode=mode)["equity_curve"].equals(base["equity_curve"])
+    with pytest.raises(ValueError, match="extra_gate_mode"):
+        _bt(extra_gate=gate, extra_gate_mode="sometimes")
+
+
+def test_the_gate_modes_bind_where_they_say():
+    """A gate that fails every name: 'both' empties the book; 'entry' buys nothing new but the first
+    book is never formed, so it is cash too; 'exit' lets names be bought and sells them each month."""
+    prices = _prices()
+    none = pd.DataFrame(False, index=prices.index, columns=prices.columns)
+    def held(r):  # an empty book's trade log has no columns at all
+        tb = r["tradebook"]
+        return int(tb["Action"].str.contains("BUY").sum()) if "Action" in tb else 0
+    assert held(_bt(extra_gate=none, extra_gate_mode="both")) == 0
+    assert held(_bt(extra_gate=none, extra_gate_mode="entry")) == 0
+    assert held(_bt(extra_gate=none, extra_gate_mode="exit")) > 0

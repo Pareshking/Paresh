@@ -35,6 +35,7 @@ from src.loaders.extra_universe_loader import NIFTY_1000_PATH, membership_summar
 from src.loaders.indices_loader import get_sync_metadata, sync_official_nse_indices
 from src.ui.components import age_phrase, data_freshness, gap_count, render_data_quality_footer
 from src.ui.widget_state import forget, remember, resolve
+from src.ui import rule_settings as rs
 from src.ui.theme import render_saas_table
 from src.engine.momentum import MIN_OBSERVATIONS
 from src.loaders.app_pack import resolve as _pack
@@ -68,7 +69,7 @@ def _refused_refresh(wait: float) -> None:
     )
 
 
-# The page's four sections, in order: anchor id, title, one short line, and
+# The page's five sections, in order: anchor id, title, one short line, and
 # which pages a change reaches (the heading's tooltip). One list feeds the
 # index and the section headers, so the two cannot disagree.
 _SECTIONS = [
@@ -77,6 +78,11 @@ _SECTIONS = [
     ("cfg-score", "Momentum score",
      "How much each lookback window counts.",
      "ranks on every page, and the backtest's starting weights"),
+    # Owner, 29 Nov 2026: the Backtest's extra fields belong here too, opening on the live rules.
+    ("cfg-rules", "Buy and sell rules",
+     "The Backtest's starting rules: what a stock must pass to be bought, and to stay held. "
+     "The track record keeps its own.",
+     "the Backtest only"),
     ("cfg-limits", "Portfolio limits",
      "The Backtest's caps and floor. The track record's own limits: 5% a stock, "
      "40% a sector, no floor.",
@@ -547,7 +553,7 @@ def _section_portfolio_risk() -> None:
     else:
         # The Backtest's holdings count (20 unless the reader changed it): the
         # caps act there. A cap at or below 1/n admits one fully invested book.
-        n_hold = int(st.session_state.get("bt_top_n", 20) or 20)
+        n_hold = int(st.session_state.get("bt_top_n") or rs.rule("cfg_r_top_n"))
         if new_stc * n_hold <= 100:
             kit.note(
                 f"At {new_stc}% per stock and {n_hold} backtest holdings, every stock sits at the cap.",
@@ -571,6 +577,127 @@ def _section_portfolio_risk() -> None:
         value=int(_risk("cfg_lfv")), key="cfg_lfv", disabled=not new_lf, width=220,
     )
     remember("cfg_lfv", int(new_lfv))
+
+
+# What the backtests of 28 Nov 2026 found for each rule (TODO S243; docs/archive/INDICATOR_SEARCH_2026-11-28.md).
+# Nifty 500 as it stood, Jan 2010 - Nov 2026, the record's other settings; "every universe and size" = the 7
+# Backtest universes x 20 / 25 / 30 holdings (21 runs). In-sample: each rule was found on this same history.
+_RESEARCH_NOTES: list[tuple[str, str, str, str, str]] = [
+    ("Loose exits", "To keep: EMA 200, top 90",
+     "24.4% a year against 18.8%, ahead in both halves; trades 23% of the book a month against 40%; "
+     "max drawdown −36.8% against −38.7%",
+     "Ahead in 21 of 21, median +2.4 pts a year; max drawdown deeper in 11",
+     "Recorded forward as a shadow book from December 2026"),
+    ("Skip the latest 5 days", "Leave out the latest sessions: 5",
+     "23.1% a year (+4.3 pts), ahead in both halves",
+     "Ahead in 11 of 21, median +0.1 pts: the gain is the Nifty 500's and Nifty Total Market's at 20 holdings",
+     "Recorded forward as a shadow book from December 2026"),
+    ("Loose exits + skip 5", "Both of the above",
+     "27.5% a year (+8.7 pts); skip 5 adds +1.7 pts to loose exits in 2010-17",
+     "Ahead in 21 of 21, median +2.8 pts a year",
+     "Recorded forward as a shadow book from December 2026"),
+    ("25 or 30 holdings", "Holdings; keep within about 4.5 times them",
+     "Today's rules 20.0% / 20.8% a year at 25 / 30; with loose exits 25.1% / 25.0% (20: 24.4%)",
+     "Loose exits ahead at every size",
+     "Not adopted. 30 names spread the risk at about the same return"),
+    ("No 1-month window", "Momentum score: 1M weight 0 (this also changes your ranks)",
+     "+1.0 pts alone; across the 16 combinations tried +0.0 (2010-17 +0.7, 2018-26 −0.5)",
+     "Nifty Total Market 2022-26: +2.1 pts",
+     "Not adopted: no effect over 16 years"),
+    ("Sector cap 30%", "Portfolio limits: most in one sector 30%",
+     "+0.9 pts a year; with skip 5, −0.3", "Not run", "Not adopted"),
+    ("Keep within 30% of the 52-week high", "To keep: within 30% of the 52-week high",
+     "No change", "Not run", "Not adopted"),
+    ("No new buy above the upper Bollinger band", "Not a setting",
+     "+2.6 pts alone; on top of skip 5 +0.8, but −0.6 in 2018-26", "Not run",
+     "Dropped: fails the later half"),
+    ("3-month return above 0 to buy", "Not a setting",
+     "+0.1 pts; blocks 1.6% of buys", "Not run", "Dropped: no effect"),
+    ("Daily stop at −15%, from the buy or trailing", "Not a setting (the Backtest acts monthly)",
+     "−2.0 / −2.8 pts a year; max drawdown 3 pts shallower", "Not run", "Dropped: costs more than it saves"),
+    ("Relative strength against the index, and its Supertrend", "Not a setting",
+     "As a buy or keep filter: nothing (it points the wrong way, t −2.3); as a daily sell: −10 to −15 pts a year",
+     "Not run", "Dropped"),
+    ("Switching rules by market state", "Not a setting",
+     "Skip 5 and the Bollinger block earn their gain in rising, broad, calm markets and hurt in none",
+     "Not run", "Dropped: switching would change little"),
+]
+
+
+def _set_rules() -> None:
+    """The one-click sets: write every rule, then clear the choice so the same set can be picked again."""
+    name = st.session_state.get("cfg_r_preset")
+    if name in rs.PRESETS:
+        rs.apply(rs.PRESETS[name])
+    st.session_state["cfg_r_preset"] = None
+
+
+def _rule_input(col, label: str, key: str, step, *, placeholder: str | None = None, help: str | None = None):
+    """One rule's box, handed its resolved value and mirrored after (see widget_state)."""
+    _d, lo, hi = rs.RULES[key]
+    as_int = isinstance(step, int)
+    v = rs.rule(key)
+    shown = col.number_input(
+        label, min_value=lo, max_value=hi, value=(None if v is None else (int(v) if as_int else float(v))),
+        step=step, key=key, placeholder=placeholder, help=help)
+    remember(key, shown)
+    return shown
+
+
+def _section_rules() -> None:
+    now = rs.rules()
+    match = next((n for n, vals in rs.PRESETS.items() if {**rs.live(), **vals} == now), None)
+    st.pills("Set every rule to", list(rs.PRESETS), selection_mode="single", key="cfg_r_preset",
+             on_change=_set_rules,
+             help="The live rules, or a shadow book's: the books recorded forward on Portfolio. A shadow is "
+                  "recorded on the live universe; here its rules start the Backtest on whichever universe you pick.")
+    kit.caption(f"Now: {match}." if match else "Now: your own rules (" + "; ".join(rs.changed()) + ").")
+
+    c1, c2 = st.columns(2)
+    _rule_input(c1, "Holdings", "cfg_r_top_n", 1)
+    _rule_input(c2, "Keep a holding while its rank is within the top", "cfg_r_keep", 1,
+                help="A stock already held is sold only when it ranks below this. Below the number of "
+                     "holdings it is raised to it.")
+    b, k = st.columns(2)
+    b.caption("To buy")
+    k.caption("To keep holding (blank = same as buy)")
+    _rule_input(b, "Close above its EMA of (sessions)", "cfg_r_ema", 1, help="The live rule is 50.")
+    _rule_input(k, "Close above its EMA of (sessions) ", "cfg_r_exit_ema", 1, placeholder="same as buy",
+                help="A holding is sold when its close falls below this average.")
+    _rule_input(b, "Within this % of its 52-week high", "cfg_r_52w", 0.5, help="The live rule is 20%.")
+    _rule_input(k, "Within this % of its 52-week high ", "cfg_r_exit_52w", 0.5, placeholder="same as buy",
+                help="A holding is sold when its close is further than this below its 52-week high.")
+    _rule_input(b, "Within this % of its all-time high", "cfg_r_ath", 0.5, placeholder="no rule",
+                help="All-time high = the highest close on file up to each signal date, since 2008.")
+    _rule_input(k, "Within this % of its all-time high ", "cfg_r_exit_ath", 0.5, placeholder="same as buy")
+    _rule_input(st, "All-time-high rule: years of prices on file before it applies", "cfg_r_ath_years", 0.5,
+                help="The price history starts in Jan 2008, so a stock trading before then may have its real "
+                     "peak earlier; it is held to the rule only after this many years on file.")
+    s1, s2 = st.columns([2, 1])
+    score = s1.radio("Score each lookback window by", list(rs.SCORES), key="cfg_r_score", horizontal=True,
+                     index=list(rs.SCORES).index(rs.rule("cfg_r_score")),
+                     format_func={"sharpe": "Sharpe (the live rule)", "return": "Plain return"}.get)
+    remember("cfg_r_score", score)
+    _rule_input(s2, "Leave out the latest sessions (days)", "cfg_r_skip", 1,
+                help="The score is read this many sessions before each signal day; the rules and the purchase "
+                     "stay on the signal day. The live rule is 0.")
+    kit.caption("The Backtest opens on these rules, and a run can still change them there. The ranks, the model "
+                "book and the track record keep the live rules.")
+
+    with st.expander("What the backtests found for each rule (28 Nov 2026)", icon=":material/science:"):
+        kit.caption("Nifty 500 as it stood, Jan 2010 to Nov 2026, 20 holdings, the live rules otherwise. Every "
+                    "universe and size: the seven Backtest universes at 20, 25 and 30 holdings. Each rule was "
+                    "found on this same history, so each figure flatters it; the shadow books test them on months "
+                    "to come, and a gain of 2 to 5 pts a year takes 6 years or more of them to tell from luck. "
+                    + _fmt.PTS_NOTE)
+        # Text blocks, not a table: five columns of sentences do not fit a phone (S237's table rule).
+        for name, how, n500, every, stands in _RESEARCH_NOTES:
+            lines = [f"**{name}** · {how}.", f"Nifty 500: {n500}."]
+            if every != "Not run":
+                lines.append("Every universe and size: "
+                             + (every if every.startswith("Nifty") else every[0].lower() + every[1:]) + ".")
+            lines.append(f"*{stands}.*")
+            st.markdown("  \n".join(lines))
 
 
 def _day(value) -> str:
@@ -695,6 +822,7 @@ def render_config_view(rank_df: pd.DataFrame) -> None:
         ("Universe", f"{SYSTEM_NAMES[SYSTEM_NANO]} list" if st.session_state.get("cfg_system") == SYSTEM_NANO
          else (" + ".join(i.title() for i in indices) or "–") + system_note),
         ("Score weights", "Default" if is_default else "Yours"),
+        ("Backtest rules", "Live" if not rs.changed() else "Yours"),
         ("Backtest max per stock · per sector", f"{_risk('cfg_stc')}% · {_risk('cfg_sc')}%"),
         ("Backtest liquidity floor", f"₹{_risk('cfg_lfv')} Cr" if _risk("cfg_lf") else "Off"),
     ], lead="In effect")
@@ -711,8 +839,10 @@ def render_config_view(rank_df: pd.DataFrame) -> None:
     with _section(1):
         _section_momentum_signal()
     with _section(2):
-        _section_portfolio_risk()
+        _section_rules()
     with _section(3):
+        _section_portfolio_risk()
+    with _section(4):
         _section_data_health(rank_df)
 
     # The page says the prices' date "is in the line at the foot of the page" (Data health), so it carries one:

@@ -162,7 +162,8 @@ def test_one_word_for_one_thing_across_pages():
     backtest = (views / "backtest_view.py").read_text(encoding="utf-8")
     # Backtest, 21 Nov 2026 (S173): Portfolio's drawdown term and "lead over", in pts.
     assert '"Max DD"' in backtest and '"Worst fall"' not in backtest   # glossary 8 (owner, 24 Nov 2026: "Max DD" in tables)
-    assert '"Lead over the Nifty 500"' in backtest and "Ahead of the index" not in backtest
+    # The lead names the headline index: the Nifty 500, or a chosen universe's own (owner, 28 Nov 2026).
+    assert 'f"Lead over the {bm}"' in backtest and "Ahead of the index" not in backtest
     assert '"🟢 BOUGHT", "🔴 SOLD"' not in backtest
     assert "Portfolio risk" not in backtest and "Filter " not in backtest
     theme = (THEME.read_text(encoding="utf-8") + THEME.with_name("page.css").read_text(encoding="utf-8"))
@@ -182,7 +183,8 @@ def test_backtest_alpha_is_in_points_like_track_record():
     # does; 8 Nov 2026 (S97 d): both in points.
     # 21 Nov 2026: a lead is a difference of two yearly figures, in points a year.
     source = (ROOT / "src/ui/views/backtest_view.py").read_text(encoding="utf-8")
-    assert '("Lead over the Nifty 500", _pts(sm.lead)' in source
+    # 28 Nov 2026: the label names the headline index, the Nifty 500 or the chosen universe's own.
+    assert '(f"Lead over the {bm}", _pts(sm.lead)' in source
     assert "stats['alpha']" not in source
 
 
