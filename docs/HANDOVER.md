@@ -41,7 +41,7 @@ _Last updated: 26 Nov 2026 ~15:45 IST, coordinating session session_016X4g5Y1bsn
 
 ## State at handover
 
-**29 Nov ~17:30 UTC.** #729 merged (eab0d77, Sectors S237), Production QA 46289898738 green. S244 closed: both Sunday jobs ran (backtest 14:17; retention applied 17:07, 74 deleted). Next: Market below "Today's charts" (S237), S236 F9/F15/F16/F8.
+**29 Nov ~17:30 UTC.** #729 merged (eab0d77, Sectors S237), Production QA 46289898738 green. S244 closed: both Sunday jobs ran (backtest 14:17; retention applied 17:07, 74 deleted). Next: Market below "Today's charts" (S237, preview sent, waiting on the owner), S236 F15/F16/F8. **22:50 UTC:** S236 F9 built on the branch (three full sector names short-named under the existing §8 rule); rides in the Market PR.
 
 **29 Nov ~17:15 UTC.** Owner: "Apply 74" (R2 retention dispatched with apply, expect 74) and the Sectors preview approved ("design also looks good, go ahead"); one PR. backtest_reference had no 29 Nov run by 14:15; re-check 18:00 (S244).
 

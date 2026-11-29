@@ -411,7 +411,7 @@ def section_lead(ld: sp.Leads, sh, noun: str, nse_sectors: bool = True, uni: str
              + (f"<li>Nearest to falling behind: {ext}.</li>" if ext else "")
              + "</ul><p class=\"dh-note\">Which sizes lead, against Nifty Total Market at 1M, 3M and 6M: on the Dashboard, "
              f'<a href="{page_href("./")}#s-size" target="_self">Size, and where momentum works →</a></p></div>')
-    left = ", ".join(f"{k} ({v})" for k, v in sorted(ld.left_out.items(), key=lambda kv: -kv[1]))
+    left = ", ".join(f"{e(sh(k))} ({v})" for k, v in sorted(ld.left_out.items(), key=lambda kv: -kv[1]))
     what = (f"A {noun} here is the equal-weighted index of its ranked stocks, rebalanced daily, and so is the {uni}. "
             f"{len(ld.rows)} have five or more ranked stocks and are shown"
             + (f"; left out with fewer: {left}" if left else "") + ". Comparing like with like keeps a rally of large "

@@ -14,6 +14,7 @@ from src.ui import formats as _fmt
 from src.ui import page_kit as kit
 from src.ui.components import to_bool_mask
 from src.ui.export import csv_bytes
+from src.ui.industry_names import INDUSTRY_SHORT
 from src.ui.screener_table import render_screener_table
 
 # Industries shown by name before the rest fold into "others".
@@ -59,8 +60,8 @@ def no_pass_lines(high_pct: float | None = None) -> tuple[str, str]:
 
 
 def _sector_counts(df: pd.DataFrame) -> pd.Series:
-    """Stocks per sector, most first (glossary 2: NSE's column name is kept as the key)."""
-    return df["Industry"].fillna("Unclassified").value_counts()
+    """Stocks per sector, most first, in the site's short names (S236 F9: one name per sector on a page)."""
+    return df["Industry"].fillna("Unclassified").map(lambda n: INDUSTRY_SHORT.get(n, n)).value_counts()
 
 
 def industry_rows(df: pd.DataFrame) -> list[tuple[str, float, str, bool]]:
