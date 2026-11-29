@@ -750,6 +750,21 @@ def _underwater_durations(equity: pd.Series) -> tuple[int, int]:
     return longest, current
 
 
+def index_risk(level: pd.Series) -> tuple[float, float, float]:
+    """An index's volatility, Sharpe and Sortino a year from its daily levels, by the formulas the
+    engine uses for the book (population SD, MAR-aligned downside, at least 6 days below the MAR).
+    One place, so the Backtest's universe index reads exactly as the Nifty 500 does (owner, 28 Nov 2026)."""
+    rf_daily = RISK_FREE_RATE / 252.0
+    daily = pd.Series(level).astype(float).pct_change().dropna()
+    vol = float(daily.std(ddof=0) * np.sqrt(252)) if len(daily) > 1 else float("nan")
+    excess = float(daily.mean() * 252) - RISK_FREE_RATE if len(daily) else float("nan")
+    sharpe = float(excess / vol) if vol and np.isfinite(vol) and vol > 0 else float("nan")
+    msd = float((np.minimum(daily - rf_daily, 0.0) ** 2).mean()) if len(daily) else 0.0
+    sortino = (float(excess / (np.sqrt(msd) * np.sqrt(252)))
+               if int((daily < rf_daily).sum()) >= 6 and msd > 0.0 else float("nan"))
+    return vol, sharpe, sortino
+
+
 def _calculate_backtest_metrics(
     eq_strat_net: pd.Series,
     eq_strat_gross: pd.Series,
@@ -904,14 +919,7 @@ def _calculate_backtest_metrics(
 
     # The index's own volatility, Sharpe and Sortino, by the same formulas, so
     # the Backtest's Nifty 500 column shows them instead of "–" (S193 E, item 1.10).
-    bench_daily_s = pd.Series(eq_bench).astype(float).pct_change().dropna()
-    bench_vol = float(bench_daily_s.std(ddof=0) * np.sqrt(252)) if len(bench_daily_s) > 1 else float("nan")
-    _b_excess = float(bench_daily_s.mean() * 252) - RISK_FREE_RATE if len(bench_daily_s) else float("nan")
-    bench_sharpe = float(_b_excess / bench_vol) if bench_vol and np.isfinite(bench_vol) and bench_vol > 0 else float("nan")
-    _b_down = np.minimum(bench_daily_s - _rf_daily, 0.0)
-    _b_msd = float((_b_down**2).mean()) if len(bench_daily_s) else 0.0
-    bench_sortino = (float(_b_excess / (np.sqrt(_b_msd) * np.sqrt(252)))
-                     if int((bench_daily_s < _rf_daily).sum()) >= _MIN_DOWNSIDE_OBS and _b_msd > 0.0 else float("nan"))
+    bench_vol, bench_sharpe, bench_sortino = index_risk(eq_bench)
 
     # Numerator annualised, denominator observed over `window_years`. Over a
     # six-month window that is not a Calmar ratio in the sense anyone quotes,

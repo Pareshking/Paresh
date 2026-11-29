@@ -111,8 +111,10 @@ def test_one_name_one_unit_on_the_page():
                    "Worst fall", "Calmar", "Live system", "Personal closes", "Recommendation: 30", "@st.fragment",
                    "render_data_quality_footer", "Zero Look-Ahead"):
         assert banned not in src, banned
-    for name in ('"A year, compounded"', '"Lead over the Nifty 500"', '"Max DD"',
-                 '"Below its peak now"', '"Months ahead of the Nifty 500"', '"Days below its peak"'):
+    # The two benchmark labels name the headline index (the Nifty 500, or the universe's own since 28 Nov 2026);
+    # the rendered default page still reads "Lead over the Nifty 500" (the markers test).
+    for name in ('"A year, compounded"', 'f"Lead over the {bm}"', '"Max DD"',
+                 '"Below its peak now"', 'f"Months ahead of the {bm}"', '"Days below its peak"'):
         assert name in src, name
 
 
@@ -178,3 +180,70 @@ def test_the_stored_reference_is_for_the_default_run():
     assert ref["after_tax"]["replay_gap_pts"] <= 0.5
     assert ref["rows"]["cost_100"] < ref["rows"]["cost_60"] < ref["rows"]["as_tested"]
     assert ref["after_tax"]["rule"] < ref["rows"]["as_tested"]
+
+
+# ── A universe's own index as the headline benchmark (owner, 28 Nov 2026) ──
+
+def _universe_page(monkeypatch, key, name, index_from):
+    from src.engine import backtest_page as bp
+    from src.engine.track_record import TRACK_RECORD_CONFIG as cfg
+    from src.ui.views import backtest_view as bv
+    from src.ui.views.dashboard_home_view import html_of
+
+    res, bench = _fake_run()
+    idx = res["equity_curve"].index
+    ikey = bp.UNIVERSE_INDEX[key][0]
+    rng = np.random.default_rng(9)
+    u = pd.Series(np.exp(np.cumsum(rng.normal(0.0008, 0.011, len(idx)))) * 9000, index=idx)
+    u = u[u.index >= pd.Timestamp(index_from)]
+
+    class Store:
+        close = pd.DataFrame({ikey: u})
+        dy = {ikey: pd.Series(0.6, index=u.index[::21]), "nifty_500": pd.Series(1.2, index=idx[::21])}
+        as_of = idx[-1]
+
+    monkeypatch.setattr(bv, "_store", lambda: Store())
+    close = pd.DataFrame({"A": np.ones(len(idx))}, index=idx)
+    h = {"key": key, "name": name, "close": close, "start": pd.Period("2010-01", "M"),
+         "end": pd.Period("2013-04", "M"), "first": pd.Period("2010-01", "M"), "latest": pd.Period("2013-04", "M"),
+         "floor": 0.0, "unlabelled": 0, "priced": 700, "to_latest": True, "moved": None}
+    s = {"top_n": 20, "rebal_freq": 21, "weight_method": "Equal Weight", "buffer_n": 40, "cost_bps": 30.0,
+         "ema_period": 50, "high_pct": 0.8, "ath_pct": None, "exit_ema_period": None, "exit_high_pct": None,
+         "exit_ath_pct": None, "ath_min_years": 3.0, "score_method": "sharpe", "weights": tuple(cfg["config_weights"]),
+         "rule": "live"}
+    f = bv.gather(res, s, h, bench, False)
+    text = re.sub(r"<[^>]+>", " ", re.sub(r"</?span[^>]*>", "", html_of(bv.page_parts(f))))
+    return f, text, u, bench
+
+
+def test_a_universe_run_is_measured_against_its_own_index_with_the_nifty_500_beside(monkeypatch):
+    from src.engine import backtest_page as bp
+
+    f, text, u, bench = _universe_page(monkeypatch, "nifty_smallcap_250", "Nifty Smallcap 250", "2009-01-01")
+    assert f["bm_col"] == "uidx" and f["bm_name"] == "Nifty Smallcap 250"
+    for marker in ("for the Nifty Smallcap 250", "Lead over the Nifty Smallcap 250", "Ahead of the Nifty Smallcap 250",
+                   "Why the Nifty Smallcap 250", "Months ahead of the Nifty Smallcap 250", "The Nifty 500 is the second line",
+                   "Nifty 500"):
+        assert marker.lower() in text.lower(), marker
+    assert "Lead over the Nifty 500" not in text
+    # The figures are the universe index's, not the Nifty 500's.
+    eq = f["summary"]
+    want = bp.summary(pd.Series(_fake_run()[0]["equity_curve"]), u)
+    assert eq.bench_a_year == want.bench_a_year and eq.lead == want.lead
+    assert f["summary_n500"].bench_a_year == bp.summary(pd.Series(_fake_run()[0]["equity_curve"]), bench).bench_a_year
+    names = [x["name"] for x in _chart_spec(f)["series"]]
+    assert names == ["This rule", "Nifty Smallcap 250", "Nifty 500"]
+    assert f["bm_risk"] is not None and all(np.isfinite(v) for v in f["bm_risk"])
+
+
+def test_an_index_that_starts_after_the_run_leaves_the_nifty_500_as_the_headline_and_says_why(monkeypatch):
+    f, text, _u, _b = _universe_page(monkeypatch, "nifty_100", "Nifty 100", "2012-02-21")
+    assert f["bm_col"] == "n500" and f["bm_late"] == pd.Timestamp("2012-02-21")
+    assert "for the Nifty 500" in text and "Lead over the Nifty 500" in text
+    assert "Nifty 100’s closes in NSE’s file start on" in text
+
+
+def _chart_spec(f):
+    from src.ui.views import backtest_view as bv
+    part = next(p for p in bv.section_lead(f) if getattr(p, "kind", None) == "btgrowth")
+    return part.spec
