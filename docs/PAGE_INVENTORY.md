@@ -72,14 +72,14 @@ Found in today's work and listed as well:
 
 | # | Data | Shown today | What a reader would gain | Cost |
 |---|---|---|---|---|
-| 1 | NSDL foreign flows since Jan 2016, split into exchange and primary market | Net only, last 12 months | Whether foreigners are selling shares or buying new issues; the record behind "the most since 2016" | low |
-| 2 | Index P/B and dividend-yield history (147 indices, from 2012); P/E history beyond six indices | Today's value only | Valuation on more than one measure; sector P/E against its own past | low to medium (P/B basis breaks of 29 Sep 2023 and 23 Sep 2024 must be marked) |
+| 1 | NSDL foreign flows since Jan 2016, split into exchange and primary market | **Shown 29 Nov (S241 (1), owner approved): Dashboard §4, 12-month sums since 2016.** Net only, last 12 months | Whether foreigners are selling shares or buying new issues; the record behind "the most since 2016" | low |
+| 2 | Index P/B and dividend-yield history (147 indices, from 2012); P/E history beyond six indices | **Shown 29 Nov (S241 (2), owner approved): Indices, valuation over the whole record, any index.** Today's value only | Valuation on more than one measure; sector P/E against its own past | low to medium (P/B basis breaks of 29 Sep 2023 and 23 Sep 2024 must be marked) |
 | 3 | The results calendar for 2,418 stocks (results, buybacks, bonuses, fund raising) | Only for the book, the stock page and the watchlist | "Results on" in the Screener | low (not checked against a second source) |
 | 4 | NSE all-indices fields: India VIX, G-sec indices, open/high/low, turnover | Dropped from the app's copy | Volatility and rates beside equities | medium |
 | 5 | Company results beyond the stock page's four lines: other income, tax | Not shown | Earnings quality on the stock page | medium |
-| 6 | Members-of-the-day Nifty 500 breadth since 2010 | Dashboard signal rows only | Breadth charts with 16 years instead of 5 | low |
+| 6 | Members-of-the-day Nifty 500 breadth since 2010 | **Shown 29 Nov (S241 (3), owner approved): Market, Nifty 500 breadth since Dec 2009.** Dashboard signal rows only | Breadth charts with 16 years instead of 5 | low |
 | 7 | 20-day traded value per stock | Backtest's liquidity floor only | Liquidity in the Screener and on the stock page | medium |
-| 8 | Domestic institutions' monthly flows since Jan 2021 | A readout under the foreign bars | DII as its own series | low |
+| 8 | Domestic institutions' monthly flows since Jan 2021 | **Shown 29 Nov (S241 (1)): its own line in the Dashboard's flows record.** A readout under the foreign bars | DII as its own series | low |
 
 Written but read by nothing (11 items, Part E): the unread NSDL columns, the momentum-health `top50` and `d2` columns, the dropped
 `nse_close_all` columns, older `snapshots/rankings` in R2, `CHANGES.json`, `anchor_checks.jsonl` and others. Each needs a reader

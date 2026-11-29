@@ -176,7 +176,7 @@ def test_a_ranked_stock_without_an_industry_counts_on_every_page():
 
 
 # ── Nifty 500: against its 200D EMA, its 10-month average, its 52W high ─────
-# Header strip, Market (trend question, size table), Dashboard (signal rows), Indices (from 12M high).
+# Header strip, Market (trend question, size table), Dashboard (signal rows), Indices (from 52W high).
 
 def _nifty500() -> pd.Series:
     return _walk(pd.bdate_range("2014-01-01", AS_OF), 3, drift=0.0003, start=8_000.0)

@@ -112,8 +112,15 @@ def _past_stamp() -> str:
     return f"{f}:{f.stat().st_mtime}" if f.exists() else "-"
 
 
+@st.cache_data(show_spinner=False, ttl=3600)
+def _readings(key: str, _prices: pd.DataFrame) -> dict:
+    """mq.raw_readings once per price set: the answers, the Breadth charts and the day's highs share it (S236 F15)."""
+    return mq.raw_readings(_prices)
+
+
 def _answers(_key: str, _prices: pd.DataFrame, _industry: pd.Series, _bench: pd.Series,
              _size: dict[str, pd.Series], pit: bool = True, name: str = mq.MARKET):
+    raw = _readings(_key, _prices)
     from src.engine import pit_breadth
     # The members-of-the-day history is the 750's: under another system's universe it is not joined (S194 L4).
     past = pit_breadth.load("total_market") if pit else None
@@ -121,9 +128,9 @@ def _answers(_key: str, _prices: pd.DataFrame, _industry: pd.Series, _bench: pd.
     # readings start in Nov 2022, which is history enough here. `_bench` is that index joined to the Nifty 500
     # before its launch (mq.join_market), for the trend's longer readings.
     tm = total_market()
-    breadth = (mq.breadth_answer(_prices, tm, past, market=mq.MARKET) if len(tm)
-               else mq.breadth_answer(_prices, _bench, past, market=f"the {mq.EARLIER}"))
-    share = pit_breadth.splice(mq._share_above_ema(_prices, 200), past, "above_200")
+    breadth = (mq.breadth_answer(_prices, tm, past, market=mq.MARKET, raw=raw) if len(tm)
+               else mq.breadth_answer(_prices, _bench, past, market=f"the {mq.EARLIER}", raw=raw))
+    share = pit_breadth.splice(raw["above_200"], past, "above_200")
     trend = mq.trend_answer(_bench, _size, share, name, past=past)   # one history with breadth (S193 B)
     leaders = mq.leaders_answer(_prices, _industry, _bench, _size, market_name=the(name))
     return breadth, trend, leaders
@@ -406,8 +413,9 @@ def _chart_series(key: str, _prices: pd.DataFrame, _bench: pd.Series, pit: bool 
     """The series behind the Breadth charts, computed once per price set."""
     from src.engine import pit_breadth
     past = pit_breadth.load("total_market") if pit else None
-    share200 = pit_breadth.splice(mq._share_above_ema(_prices, 200), past, "above_200").dropna()
-    nnh = pit_breadth.splice(mq._net_new_highs(_prices), past, "net_new_highs").dropna()
+    raw = _readings(key, _prices)
+    share200 = pit_breadth.splice(raw["above_200"], past, "above_200").dropna()
+    nnh = pit_breadth.splice(raw["net_new_highs"], past, "net_new_highs").dropna()
     weekly = nnh.groupby(nnh.index.to_period("W-FRI")).last()
     # Each bucket is dated its Friday, which for the week in progress is a date
     # that has not happened: on Monday 9 Nov 2026 the last bar read "5.5% on
@@ -502,9 +510,8 @@ def highs_today_html(hl: pd.DataFrame, universe: str = "750") -> str:
             f'a year of prices. Today’s {html.escape(universe)} throughout, leavers not counted.</p></div>')
 
 
-@st.cache_data(show_spinner=False, ttl=3600)
 def _highs_lows(key: str, _prices: pd.DataFrame) -> pd.DataFrame:
-    return mq.highs_lows(_prices)
+    return _readings(key, _prices)["highs_lows"]
 
 
 def _highs_today(key: str, px: pd.DataFrame, universe: str) -> None:
@@ -681,6 +688,33 @@ _FEAT_CSS = """<style>
 </style>"""
 
 
+def long_breadth_head(x: dict) -> str:
+    """S241 (3), PAGE_DESIGN §2b: the heading answers where the Nifty 500's share sits in its own record since 2009."""
+    pct = float((x["series"] < x["now"]).mean() * 100)
+    return (f'The Nifty 500 since {x["since"]:%Y}: {_fmt.fixed(x["now"], 0)}% are above their 200D EMA, a reading '
+            f'higher than on {_fmt.fixed(pct, 0)}% of days')
+
+
+def _long_breadth() -> None:
+    """The Nifty 500's share above the 200D EMA, members of each day, since Dec 2009 (S241 (3), owner 28 Nov 2026:
+    "Longer breadth record"; `data/breadth_history.csv`, scripts/build_breadth_history.py). Its own section, so the
+    full-page redesign places it (PAGE_DESIGN §2b)."""
+    from src.engine import pit_breadth
+    from src.ui import dash_charts as dc
+    from src.ui import record_line
+    h = pit_breadth.load("nifty500")
+    x = None if h is None or "above_200" not in h else record_line.facts(pd.to_numeric(h["above_200"], errors="coerce"))
+    if x is None:
+        return
+    pc = lambda v: f"{_fmt.fixed(v, 0)}%"  # noqa: E731
+    _chart_head(long_breadth_head(x),
+                "The share of the Nifty 500's members on each day closing above their own 200D EMA, leavers counted "
+                "while they were members. " + record_line.words(x, pc, f"{x['since']:%b %Y}"))
+    dc.render("lines", {**record_line.chart_spec(x, "Nifty 500 above their 200D EMA", pc, yfmt="pct", nd=1),
+                       "range": {"default": "all", "why": "record"}},
+              label=f"Share of the Nifty 500's members above their 200D EMA, each day since {x['since']:%b %Y}")
+
+
 def render_market_page_questions(rank_df: pd.DataFrame, prices: pd.DataFrame, bench: pd.Series | None,
                                   size: dict[str, pd.Series], pit: bool = True, universe: str = "750",
                                   name: str = mq.MARKET) -> bool:
@@ -734,6 +768,7 @@ def render_market_page_questions(rank_df: pd.DataFrame, prices: pd.DataFrame, be
                           label=f"Share of the {universe} above their 200D EMA, each day since {x['since']:%b %Y}")
                 st.html('<p class="qp-note">The share of the ranked stocks closing above their own 200D EMA, '
                         'each trading day; the shaded band is the middle half of those days.</p>')
+        _long_breadth()
         st.html(question_section_html(breadth, "breadth", "q-breadth")
                 + '<p class="qp-behind">Behind the answer</p>')
         _breadth_charts(bench.dropna(), share200, weekly, nnh, pit, universe, name)
