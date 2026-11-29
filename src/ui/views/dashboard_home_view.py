@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import html
 import json
-import os
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -408,8 +407,6 @@ def section_book(bm: di.BookMonth, since: float | None, since_mkt: float | None,
         f'<div class="dh-sec">{_kicker("1", f"The book, month so far · {as_of:%b}")}<h2 id="s-month" class="dh-h2">{title if style_lag or gap is None else "Against Nifty Total Market and NSE’s momentum indices"}</h2>'
         f'<p class="dh-lede">{e(lede)}</p>{kp}<div class="dh-cap"><b>The month</b><span>to {as_of:%-d %b}, price return</span></div></div>',
         Chart("month", spec, {"note": f"Each line is {step:g}%; filled lines right of the dark zero line are a gain, left a fall.", "n": n}),
-        *([Chart("month", {**spec, "solid": True}, {"note": "S240 preview: the same rows as one solid bar each; right of the dark zero line is a gain, left a fall.", "n": n})]
-          if os.environ.get("S240_PREVIEW") else []),
         how("Each row is a return for the month: Nifty Total Market (about 750 stocks), the model book, "
             "and NSE’s momentum indices. Switch to the last finished month to compare.",
             "Right of the zero line is a gain, left a fall. The book against the momentum rows tells whether the picking or the "
@@ -932,7 +929,7 @@ def flows_record_parts(r: pd.DataFrame | None) -> list:
     x, p = float(r["exchange_net"].iloc[-1]), float(r["primary_net"].iloc[-1])
     dii = r["dii"].iloc[-1] if "dii" in r and pd.notna(r["dii"].iloc[-1]) else None
     worst = r["exchange_net"].idxmin()
-    head = (f"In the 12 months to {end:%b %Y}, foreign investors {'sold' if x < 0 else 'bought'} "
+    head = (f"In the 12 finished months to {end:%b %Y}, foreign investors {'sold' if x < 0 else 'bought'} "
             f'<span class="{tone(x)}">{e(cr(abs(x)).lstrip('+'))}</span> on the exchanges and '
             f"{'bought' if p >= 0 else 'sold'} <span class=\"{tone(p)}\">{e(cr(abs(p)).lstrip('+'))}</span> of new issues"
             + ("" if dii is None else f"; domestic institutions {'bought' if dii >= 0 else 'sold'} "
@@ -1508,8 +1505,7 @@ def render_home_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmark_c
                               borrowed=system not in sm.SYSTEMS, split=mh.top_fifth_split(spreads))
     if flows is not None:
         parts += section_flows(flows, ev, dii, share, fpi_bars, compare, uni)
-        if os.environ.get("S241_PREVIEW"):
-            parts += flows_record_parts(flows_record(nsdl, nse_dii))
+        parts += flows_record_parts(flows_record(nsdl, nse_dii))
     parts += section_size(sizes, book_sizes, by_size, typical, UNIVERSE_SHORT.get(system, "750"), f"{as_of:%B}",
                           gap12=di.momentum_gap(closes, idx_end, 12))
     parts += section_strong_weak(weights, sectors)

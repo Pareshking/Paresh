@@ -50,6 +50,7 @@ participation on Market (called Breadth until 21 Nov), and the book's own moment
 | 15 | Headings in the serif, each a sentence stating the finding; notes 13.5 px, lines of about 80 characters; tables use sentence-case headers and Plex Mono right-aligned figures | PAGE_DESIGN §2, §3 | Sections | Indices |
 | 16 | Layout audit clean at 412 and 1400 px; the page joins the CI step | PAGE_DESIGN §8 | Whole page | Indices |
 | 17 | Dashboard: the freed section 7 space gets three lines, "Indices: valuation and styles". They give the Nifty 500 P/E percentile with 1M and 3M beside it, the best and worst style by 12-month lead, and a link. No chart. "At a glance" links to Indices, not Breadth | Design §6; S169 | Dashboard | Indices |
+| 18 | One index's P/E, P/B and dividend yield over the whole record (any index, picked; the Nifty 500 first), NSE's basis changes drawn as breaks (P/E 31 Mar 2021; P/B 29 Sep 2023, 23 Sep 2024), the usual range on the current basis only; the heading gives today's three and the P/E's place in its record | Owner, 29 Nov 2026 ("S241 : approved"); PAGE_DESIGN §2b | Valuation, the whole record | P/E is higher than on |
 
 ## Not on this page, and why
 

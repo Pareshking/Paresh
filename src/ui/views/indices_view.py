@@ -6,7 +6,6 @@ the app's copy of NSE's daily index files (src/loaders/nse_indices.read_compact)
 """
 from __future__ import annotations
 
-import os
 
 import numpy as np
 import pandas as pd
@@ -715,7 +714,7 @@ def _segments(s: pd.Series, breaks: tuple, names: list[str]) -> list[dict]:
 def value_history_head(name: str, pe: float | None, pe_pct: float | None, pb: float | None, dy: float | None) -> str:
     """The answer first (PAGE_DESIGN §2b): the three readings now and where the P/E sits on its own basis."""
     bits = [b for b in (None if pe is None else f"P/E {pe:.1f}", None if pb is None else f"P/B {pb:.2f}",
-                        None if dy is None else f"dividend yield {dy:.2f}%") if b]
+                        None if dy is None else f"dividend yield {dy:.1f}%") if b]
     tail = "" if pe_pct is None else f"; its P/E is higher than on {pe_pct:.0f}% of days since {_dy(ip.PE_FROM)}"
     return f"{name}: " + ", ".join(bits) + tail
 
@@ -754,18 +753,18 @@ def section_value_history(f: ip.Frames, key: str) -> list:
                         {"label": f"{name} P/B, weekly, the 2023 and 2024 basis changes breaks"})]
     x = record_line.facts(dy_w, min_days=50) if len(dy_w) else None
     if x is not None:
-        f2 = lambda v: f"{v:.2f}%"  # noqa: E731
+        f1 = lambda v: f"{v:.1f}%"  # noqa: E731   one decimal on a percentage (house rule)
         parts += ['<div class="dh-cap"><b>Dividend yield</b><span>weekly, one basis throughout</span></div>',
-                  Chart("lines", {**record_line.chart_spec(x, "Dividend yield", f2, yfmt="pct", nd=2), "range": VALUE_RANGE},
+                  Chart("lines", {**record_line.chart_spec(x, "Dividend yield", f1, yfmt="pct1", nd=2), "range": VALUE_RANGE},
                         {"label": f"{name} dividend yield, weekly"})]
     parts += [how("NSE's own trailing P/E, price to book and dividend yield for the index, each week. Where NSE changed how "
                   "a measure is worked out, the line breaks and the older stretch is grey: those readings are a different "
                   "measure, and the drop at the change is not a fall in price.",
                   "The shaded band is the middle half of weeks on the current basis only (P/E since 31 Mar 2021, P/B since "
                   "23 Sep 2024, dividend yield since Feb 2012). Above the band is dearer than three weeks in four.",
-                  ["Week", "P/E", "P/B", "Dividend yield"],
+                  ["Week", "P/E", "P/B", "Dividend yield, %"],
                   [[f"{d:%Y-%m-%d}", "–" if pd.isna(pe_w.get(d)) else f"{pe_w.get(d):.2f}",
-                    "–" if pd.isna(pb_w.get(d)) else f"{pb_w.get(d):.2f}", "–" if pd.isna(dy_w.get(d)) else f"{dy_w.get(d):.2f}%"]
+                    "–" if pd.isna(pb_w.get(d)) else f"{pb_w.get(d):.2f}", "–" if pd.isna(dy_w.get(d)) else f"{dy_w.get(d):.2f}"]
                    for d in list(pe_w.index[::-1])[:520]])]
     return parts
 
@@ -799,8 +798,8 @@ def render_indices_view() -> None:
     from src.ui import system_param
     system = system_param.current()
     emit(page_parts(f, system, part="pre"))
-    if os.environ.get("S241_PREVIEW"):
-        keys = sorted((k for k in f.pe.columns if f.pe[k].notna().any()), key=lambda k: f.names.get(k, k))
+    keys = sorted((k for k in f.pe.columns if f.pe[k].notna().any()), key=lambda k: f.names.get(k, k))
+    if keys:
         pick = st.selectbox("Index", keys, index=keys.index("nifty_500") if "nifty_500" in keys else 0,
                             format_func=lambda k: f.names.get(k, k), key="ix_value_pick")
         emit(section_value_history(f, pick))

@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import hashlib
 import html
-import os
 from pathlib import Path
 
 import pandas as pd
@@ -769,8 +768,7 @@ def render_market_page_questions(rank_df: pd.DataFrame, prices: pd.DataFrame, be
                           label=f"Share of the {universe} above their 200D EMA, each day since {x['since']:%b %Y}")
                 st.html('<p class="qp-note">The share of the ranked stocks closing above their own 200D EMA, '
                         'each trading day; the shaded band is the middle half of those days.</p>')
-        if os.environ.get("S241_PREVIEW"):
-            _long_breadth()
+        _long_breadth()
         st.html(question_section_html(breadth, "breadth", "q-breadth")
                 + '<p class="qp-behind">Behind the answer</p>')
         _breadth_charts(bench.dropna(), share200, weekly, nnh, pit, universe, name)
