@@ -41,6 +41,8 @@ _Last updated: 26 Nov 2026 ~15:45 IST, coordinating session session_016X4g5Y1bsn
 
 ## State at handover
 
+**29 Nov ~06:00 UTC.** #724 merged (eb71adf); Production QA 46229225634 green. S237 full-page preview of Indices and Market sent to the owner (branch `s237-full2`, local, not pushed; before/after in `docs/archive/S237_FULLPAGE_BEFORE_AFTER_2026-11-29.md`); waiting on his approval, then one PR.
+
 **29 Nov ~05:30 UTC.** Owner answered: S240 "tick will continue there" (strips stay; solid previews removed); S241 "approved" (flows record, valuation history, long breadth live, flags gone); §2b and F10 confirmed; "Yes, delete" for F13, but b8-b10 are build inputs and sync state, so nothing deleted (TODO S236). F1 checked live (JLHL ₹11,320 Cr). One PR with these plus F10 and F15. Next: S237 full-page redesigns with the §2b sections; #638 needs the owner's yes after the 1 Dec fill.
 
 **28 Nov ~18:40 UTC.** #723 merged (f23e37a, S239); Production QA green on #721, #722 and #723. No PR open. On the branch, behind environment flags (off on the site, for the owner's decision, not to merge as they stand): S240 solid-bar previews (`S240_PREVIEW=1`: Dashboard month, stock returns, Backtest years and re-runs) and S241 previews (`S241_PREVIEW=1`: Dashboard foreign flows in full, Indices P/E-P/B-yield over the whole record with basis breaks, Market Nifty 500 breadth since 2009). Screenshots were sent; waiting on the owner, one decision at a time, first S240 chart 1 (the Dashboard month; recommended solid). Before any PR: drop the flags for what is approved, delete what is not, fix the flows readout's hyphen ("-4.1"), requirement rows, section_diff, ci.sh.
