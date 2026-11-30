@@ -2,6 +2,7 @@
 
 
 ## 2026-11-30
+- Indices: the headline names the index: "Is the Nifty 50 cheap or dear against its own past?"
 - Market, from "Today's charts" down: one sentence answers first (the shares above the averages chosen and the day's new highs and lows); Participation shades the usual range of the 200D EMA share; the highs-and-lows bars name the period's busiest days; the list of new highs and lows opens with how many stocks made each.
 
 ## 2026-11-29

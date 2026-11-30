@@ -109,7 +109,7 @@ def head(vals: list[ip.Valuation], as_of: pd.Timestamp) -> list:
     nav = "".join(f'<a href="#{a}" class="dh-pill">{e(t)}</a>' for a, t in NAV)
     return ['<section class="dh-brief dh-brief2" aria-label="Indices in brief">'
             f'<p class="dh-date">Indices · end of day, {_fmt.date(as_of)}</p>'
-            '<h1 id="s-top" class="dh-h1 dh-head">Are NSE’s indices cheap or dear against their own past?</h1>'
+            '<h1 id="s-top" class="dh-h1 dh-head">Is the Nifty 50 cheap or dear against its own past?</h1>'
             f'<p class="dh-lede2">{head_lede(by.get("nifty_50"), by.get("nifty_smallcap_250"))}</p>'
             '<p class="dh-note ix-for">NSE\'s own indices. Price returns; dividends are not added.</p>'
             f'<nav class="dh-pills" aria-label="On this page">{nav}</nav></section>']
