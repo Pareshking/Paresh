@@ -221,7 +221,39 @@ The Backtest on the live site (29 Nov, after #725): a Nifty Smallcap 250 run is 
 (23.3% a year against 14.4%, the Nifty 500 second), 15 s, no errors.
 
 Still not checked, and why:
-- OHLC indicators (ADX, Stochastic, true ATR): NSE's OHLC is on R2 (`nse/prices_daily`, from Jun 2010) but
-  unadjusted for splits and bonuses, and this session cannot reach R2. Needs the adjustment layer applied to highs
-  and lows, then the screen rerun.
+- OHLC indicators (ADX, Stochastic, true ATR): done in round 6.
 - Fundamentals: still no dated quarterly history before Sep 2023.
+
+## Round 6 (owner, 30 Nov 2026: the OHLC screen accepted): 0 of 6 pass
+
+Script: `scripts/research/ohlc_indicator_screen.py` (directions and bar fixed in its docstring before running).
+Same screen as Level A: monthly rank correlation with the next month's return inside the book's pool (top 60 of the
+stocks passing the record's buy rules, Nifty 500 as it stood), Jul 2010 - Nov 2026 (183 months), 20 placebos.
+Bar: t >= 3 over the run and t >= 1.5 in each half.
+
+Data. NSE's raw rows come from the release's `nse_raw_pack.parquet` (every long-file build writes it), so R2 and a
+workflow were not needed. The highs and lows take the long file's own adjustment: each day's factor is the long
+file's close over NSE's raw close for the same company that day, after the same rename join (273 renames). Redoing
+the adjustment for highs and lows would risk a second answer for splits, demergers and the notes.json corrections.
+1,533 symbols, 4.62 million high/low cells. 9,468 closes have no NSE row (BSE-filled) and so no high or low. 0.19% of
+days have a range above 25%, 388 above 50%; those looked at are real (Yes Bank 6 Mar 2020) or an ex-date quirk (Adani
+Enterprises 3 Jun 2015), too few to move a monthly rank correlation. Checked only against NSE's own rows and the
+price bands; no second source for highs and lows.
+
+| Indicator (direction fixed first) | t | 2010-17 | 2018-26 | Good third minus bad, %/mo | Verdict |
+|---|---|---|---|---|---|
+| Stochastic %K(14), high = worse | 3.23 | 3.53 | 1.36 | +0.58 | fail (2018-26) |
+| Parkinson volatility, 21 sessions, high = worse | 1.84 | 0.97 | 1.58 | -0.38 | fail |
+| ATR(14) / close, high = worse | 1.55 | 0.94 | 1.23 | -0.46 | fail |
+| ADX(14), high = better | -0.40 | 0.75 | -1.09 | -0.19 | fail |
+| Close location in the day's range, 20-session mean, high = better | -0.95 | -1.18 | -0.24 | -0.50 | fail |
+| +DI minus -DI (14), high = better | -1.65 | -1.57 | -0.88 | -0.32 | fail |
+
+Placebos: largest |t| 1.85, none at 2 or above.
+
+What it adds: nothing new. Stochastic %K is the overextension signal again: at month ends its rank across stocks
+correlates 0.88 (median; 10th percentile 0.80, 197 months, all stocks with data) with Bollinger %B, which Level A
+already found (t 3.17) and which is weaker in 2018-26 in both. Trend strength (ADX, DI spread) does not add to a book
+already chosen for trend; the volatility measures from the day's range point the same way as the close-only
+volatility of Level A and do not reach the bar. No change to any rule or shadow.
+
