@@ -277,6 +277,46 @@ def _systems(prices, benchmark_close, system, market, as_of) -> list[tuple]:
     return [("common", f"{common.to_timestamp():%-d %b}", len(joined))] + rows
 
 
+def shadow_rows(live: dict, ledgers: dict) -> tuple[list[tuple], list[str]]:
+    """Each shadow book with a frozen month, against the live record over the same months (owner, 30 Nov 2026: the
+    shadows' returns on Portfolio; PORTFOLIO_REQUIREMENTS #17). `live` is the live record's {Period: % return};
+    `ledgers` maps a Shadow to its ledger. A row: (name, how it differs, months, first month, since it started %,
+    the live record over the same months %, ahead by pts). The second list names the shadows with no month yet."""
+    rows, waiting = [], []
+    for book, led in ledgers.items():
+        months = {}
+        for k, v in (led.get("months") or {}).items():
+            ret = (v.get("overlay") or {}).get("strategy") if book.breadth_rule else v.get("strategy")
+            if ret is not None:
+                months[pd.Period(k, "M")] = float(ret) * 100
+        name = book.name.replace(" (shadow)", "")
+        if not months:
+            waiting.append(f"{name} (from {book.inception.strftime('%b %Y')})")
+            continue
+        same = [live[m] for m in months if m in live]
+        mine = pr.chain(months.values())
+        theirs = pr.chain(same) if len(same) == len(months) else None
+        rows.append((name, book.note, len(months), min(months).strftime("%b %Y"), mine, theirs,
+                     None if mine is None or theirs is None else mine - theirs))
+    return rows, waiting
+
+
+def _shadows() -> tuple[list[tuple], list[str]]:
+    from src.engine.track_record import LEDGER_PATH, SHADOWS, load_ledger
+    try:
+        live = {pd.Period(k, "M"): float(v["strategy"]) * 100
+                for k, v in (load_ledger(LEDGER_PATH).get("months") or {}).items() if v.get("strategy") is not None}
+    except (ValueError, OSError):
+        live = {}
+    ledgers = {}
+    for b in SHADOWS.values():
+        try:
+            ledgers[b] = load_ledger(b.ledger_path, b.inception)
+        except (ValueError, OSError):
+            ledgers[b] = {"months": {}}
+    return shadow_rows(live, ledgers)
+
+
 # ── The page, as parts ──────────────────────────────────────────────────────
 
 
@@ -1117,8 +1157,7 @@ def section_systems(p: Page) -> list:
         for n, sub, m, c, o, started in p.systems[1:])
     young = [n for n, _sub, _m, c, _o, _st in p.systems[1:-1] if c is None]
     dash = mw.column_note(f"Since {common}", f"{mw.SYSTEM_TOO_YOUNG} ({_and(young)})") if young else ""
-    from src.engine.track_record import SHADOWS
-    shadows = ", ".join(f"{b.name.replace(' (shadow)', '')} (from {b.inception.strftime('%b %Y')})" for b in SHADOWS.values())
+    srows, waiting = _shadows()
     return _sec([_head("pf-sys", f"{_NUMBER_WORDS.get(total, str(total)).capitalize()} systems, side by side",
                        "compared over the same window"),
                  f'<div class="dh-scroll"><table class="dh-tab dh-tab-s pf-sys"><thead><tr><th scope="col">System</th><th scope="col" class="dh-num">Month so far · {p.as_of:%b}</th>'
@@ -1126,10 +1165,37 @@ def section_systems(p: Page) -> list:
                  f'</tr></thead><tbody>{rows}</tbody></table></div>',
                  f'<p class="dh-note">{e(window_line(common, [r[0] for r in p.systems[1:-1] if r[3] is not None]))}'
                  + (f'{e(dash)} ' if dash else '') +
-                 f'<b>Shadow systems</b>, recorded but not traded: {e(shadows)}.</p>'])
+                 (f'<b>Shadow systems</b>, recorded but not traded: {e(", ".join(waiting))}.' if not srows else '')
+                 + '</p>'] + ([shadow_table(srows, waiting)] if srows else []))
+
+
+def shadow_table(rows: list[tuple], waiting: list[str]) -> str:
+    """The shadow books with a frozen month: recorded on the live rules' universe and never traded, each against the
+    live record over its own months."""
+    body = "".join(
+        f'<tr><th scope="row">{e(n)}<span class=dh-sub>{k} month{"" if k == 1 else "s"}, from {e(first)} · {e(note)}</span></th>'
+        f'<td class="dh-num {tone(mine)}">{pct(mine)}</td><td class="dh-num {tone(live)}">{pct(live)}</td>'
+        f'<td class="dh-num {tone(lead)}">{_fmt.pts(lead, fraction=False)}</td></tr>'
+        for n, note, k, first, mine, live, lead in rows)
+    rest = f" Not yet recorded: {', '.join(waiting)}." if waiting else ""
+    ahead = sum(1 for r in rows if r[6] is not None and r[6] > 0)
+    head = (f"{ahead} of {len(rows)} shadow systems {'is' if ahead == 1 else 'are'} ahead of the Nifty 750 book so far"
+            if len(rows) > 1 else
+            f"The {rows[0][0]} shadow is {'ahead of' if (rows[0][6] or 0) > 0 else 'behind'} the Nifty 750 book so far")
+    return (f'<h3 class="dh-h3">{e(head)}</h3>'
+            '<div class="dh-scroll"><table class="dh-tab dh-tab-s pf-shadow"><thead><tr><th scope="col">Shadow system</th>'
+            '<th scope="col" class="dh-num">Since it started</th>'
+            '<th scope="col" class="dh-num">Nifty 750 book, same months</th><th scope="col" class="dh-num">Ahead of it</th>'
+            f'</tr></thead><tbody>{body}</tbody></table></div>'
+            f'<p class="dh-note">Recorded each month on the Nifty 750 book’s universe, never traded; only frozen months '
+            f'count. A year of months cannot tell a few points from luck, so each is reviewed for whether it behaves as it '
+            f'did in its backtest.{e(rest)}</p>')
 
 
 PF_CSS = """
+.dh-tab.pf-shadow{width:auto}.pf-shadow th,.pf-shadow td{padding-right:24px}
+.pf-shadow th[scope=row]{white-space:normal;min-width:16ch;max-width:40ch}
+.pf-shadow th[scope=row] .dh-sub{display:block;white-space:normal;font-weight:400}
 .pf-head{padding:18px 0 14px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid var(--c-rule)}
 .dh .pf-title{margin:0!important;padding:0!important;font-family:var(--font-serif)!important;font-weight:400!important;font-size:var(--fs-44)!important;line-height:1.1!important;max-width:36ch}
 .pf-kick{margin:0;font-size:var(--fs-12);font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--c-muted)}
@@ -1143,6 +1209,7 @@ PF_CSS = """
 .pf-four{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
 .pf-ihead,.pf-irow{display:grid;grid-template-columns:minmax(150px,230px) minmax(0,340px) 64px 64px 84px 76px;justify-content:start;gap:6px 16px;align-items:center}
 .pf-ihead{font-size:var(--fs-12);color:var(--c-muted);border-bottom:1px solid var(--c-ink);padding:4px 0}
+.pf-ihead>span{min-width:0;white-space:normal}
 .pf-ihead .dh-num{font-family:var(--font-ui)}
 .pf-irow{padding:5px 0;border-bottom:1px solid var(--c-rule_soft);font-size:var(--fs-13)}
 .pf-nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pf-nm small{font-weight:400;font-size:var(--fs-12);color:var(--c-muted);margin-left:6px}
