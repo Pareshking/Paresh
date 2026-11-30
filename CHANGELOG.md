@@ -1,6 +1,9 @@
 # Changelog
 
 
+## 2026-11-30
+- Market, from "Today's charts" down: one sentence answers first (the shares above the averages chosen and the day's new highs and lows); Participation shades the usual range of the 200D EMA share; the highs-and-lows bars name the period's busiest days; the list of new highs and lows opens with how many stocks made each.
+
 ## 2026-11-29
 - Dashboard, Actions and Sectors: a sector has one name on a page. The Dashboard's holdings, the Actions list's "Where they come from" and the Sectors note on sectors left out now use the short names the tables use (Auto, Financials, Metals); NSE's index names are unchanged.
 - Sectors: the first screen asks "Which sectors are leading the 750?" and answers in two sentences; each sector's 6-month lead over the 750 as a small weekly line for 3 years; a 12-month line beside each NSE sector index; headings colour their figures, not whole phrases.

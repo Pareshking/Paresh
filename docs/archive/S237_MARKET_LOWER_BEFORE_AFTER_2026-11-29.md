@@ -1,6 +1,6 @@
 # S237 Market, "Today's charts" down, before and after (29 Nov 2026)
 
-Preview on real data (closes of 27 Nov 2026), local run, no PR until the owner approves. Inventory:
+Preview on real data (closes of 27 Nov 2026), local run; **approved by the owner 30 Nov ("Approved")**, MARKET_REQUIREMENTS row 23. Inventory:
 `docs/archive/S238/D_market_indices_sectors.md` M8-M12. Owner rule kept: MARKET_REQUIREMENTS row 8 (participation 3M, 6M, 1Y;
 EMA or SMA; 10D to 200D; by index; new highs against new lows) and the 21 Nov decision on members-of-the-day lines.
 

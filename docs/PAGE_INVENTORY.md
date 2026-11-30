@@ -116,7 +116,7 @@ or a reason (S195 §4). Part E also gives three corrections to `docs/DATA_CATALO
   - the "What was tested" line and the form sit above the headline (owner row 3).
 - **Market:**
   - the evidence as tiles with the table folded, approved 29 Nov (S237, row #22);
-  - everything from "Today's charts" down is the old design: participation over one year with fixed 40 and 60 lines, daily highs and lows without a band;
+  - from "Today's charts" down, approved 30 Nov (S237, row #23): an answer sentence, the 200D usual range on Participation, the extremes under the bars, a count above the list;
   - the ring scale and whole-word verdict colour remain;
   - `leaders_answer` is computed and thrown away.
 - **Indices: full page approved 29 Nov ("Approved", S237):** P/E tiles under the strips (row #19), a 12-month line in Every index (#20), the Nifty 500 P/E chart in "Valuation, the whole record"; no heat tint (#11). Open: the Styles strips show today only.
