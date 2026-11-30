@@ -41,6 +41,8 @@ _Last updated: 26 Nov 2026 ~15:45 IST, coordinating session session_016X4g5Y1bsn
 
 ## State at handover
 
+**29 Nov ~17:30 UTC.** #729 merged (eab0d77, Sectors S237), Production QA 46289898738 green. S244 closed: both Sunday jobs ran (backtest 14:17; retention applied 17:07, 74 deleted). Next: Market below "Today's charts" (S237, preview sent, waiting on the owner), S236 F15/F16/F8. **30 Nov ~03:10 UTC:** owner approved the Market lower preview; built (MARKET #23, `test_s237_market_lower.py`), one PR with F9. **29 Nov 22:50 UTC:** S236 F9 built on the branch (three full sector names short-named under the existing §8 rule); rides in the Market PR.
+
 **29 Nov ~17:15 UTC.** Owner: "Apply 74" (R2 retention dispatched with apply, expect 74) and the Sectors preview approved ("design also looks good, go ahead"); one PR. backtest_reference had no 29 Nov run by 14:15; re-check 18:00 (S244).
 
 **29 Nov ~13:05 UTC.** #728 merged (2fac322), Production QA 46264977766 green. Owner approved the S237 full-page preview of Indices and Market ("Approved"); built on the branch with two corrections against his earlier rules: the sign tint on the calendar-year and quarter tables taken out (INDICES_REQUIREMENTS #11, "no heat colours"; the before/after list had not named the calendar-year tint), and the Nifty Total Market note, dropped when the Nifty 500 P/E chart moved, restored in its new section. Requirement rows INDICES #19-20, MARKET #22; local CI all green; one PR. Sunday's `r2_retention` (due 03:17) and `backtest_reference` (05:17) had not started by 11:50; past Sundays ran 7-8 h late; re-check 14:15 (TODO S244).

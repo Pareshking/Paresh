@@ -51,7 +51,19 @@ def _lookback(index) -> int:
     return n - year_window_start(index, n - 1) if n else 0
 
 
-def _participation_chart(pct: pd.DataFrame, ma_type: str, pit: dict[str, pd.Series] | None = None) -> None:
+def _usual_200(past: pd.DataFrame | None) -> tuple[float, float, pd.Timestamp] | None:
+    """The middle half of the members-of-the-day 200D EMA share over its whole record (S237 G3: the usual range
+    behind today's line, as Market's first breadth chart)."""
+    if past is None or "above_200" not in past:
+        return None
+    s = pd.to_numeric(past["above_200"], errors="coerce").dropna()
+    if len(s) < 250:
+        return None
+    return float(s.quantile(.25)), float(s.quantile(.75)), pd.Timestamp(s.index[0])
+
+
+def _participation_chart(pct: pd.DataFrame, ma_type: str, pit: dict[str, pd.Series] | None = None,
+                         usual: tuple[float, float, pd.Timestamp] | None = None) -> None:
     """Share of stocks above each average, over time, with the 40% and 60% lines (the site's chart kit).
     The 50D and 200D EMA lines count the members of each date, leavers included (point-in-time history),
     when that history covers the window; the other averages count today's ranked stocks, said in the label."""
@@ -66,9 +78,14 @@ def _participation_chart(pct: pd.DataFrame, ma_type: str, pit: dict[str, pd.Seri
         series.append({"name": f"{c} {ma_type}, {who}",
                        "values": [None if pd.isna(v) else round(float(v), 1) for v in s.to_numpy()],
                        "color": LINE_CYCLE[i % len(LINE_CYCLE)][0], "dash": LINE_CYCLE[i % len(LINE_CYCLE)][1]})
+    bands = ([{"from": round(usual[0], 1), "to": round(usual[1], 1), "color": "fill"}]
+             if usual and ma_type == "EMA" and "200D" in pct.columns else [])
     dc.render("lines", {"dates": [f"{d:%Y-%m-%d}" for d in pct.index], "yfmt": "pct", "yrange": [0, 100], "range": PERIOD,
                         "levels": [{"v": 60, "label": "60% broad", "color": "up"}, {"v": 40, "label": "40% narrow", "color": "down"}],
-                        "series": series}, label="Share of stocks above each average")
+                        "bands": bands, "series": series}, label="Share of stocks above each average")
+    if bands:
+        kit.caption(f"Shaded: the usual range of the 200D EMA share, the middle half of days since {usual[2]:%b %Y}, "
+                    f"{usual[0]:.0f}% to {usual[1]:.0f}%.")
 
 
 def _highs_lows_chart(hl_df: pd.DataFrame, is_pct: bool) -> None:
@@ -83,6 +100,55 @@ def _highs_lows_chart(hl_df: pd.DataFrame, is_pct: bool) -> None:
                        "dp": 1 if is_pct else 0, "xn": 6, "height": 260, "color2": "--down",
                        "also": [["new lows" + (" (% of stocks)" if is_pct else ""), -round(float(v), 1)] for v in lows]},
               label="New highs against new lows each session")
+
+
+_WINDOW_WORD = {52: "52-day", 126: "126-day", 252: "52W"}   # glossary: "52W high"
+
+
+def _b(v: float, cls: str, text: str) -> str:
+    return f'<b class="{cls}">{text}</b>'
+
+
+def today_sentence(breadth_df: pd.DataFrame, hl_df: pd.DataFrame, window: int = 252, ma_type: str = "EMA") -> str:
+    """The answer under "Today's charts" (S237 G6, as the other sections): the last session's shares above the first two
+    averages chosen, and the day's new highs and lows; colour on the high and low counts only (G2)."""
+    if breadth_df is None or breadth_df.empty:
+        return ""
+    day = pd.Timestamp(breadth_df.index[-1])
+    last = breadth_df.iloc[-1]
+    cols = sorted((c for c in breadth_df.columns if not str(c).endswith(OBSERVED_SUFFIX) and pd.notna(last[c])),
+                  key=lambda c: int(str(c).rstrip("D")))[:2]
+    if not cols:
+        return ""
+    txt = f"On {day:%-d %b}, {last[cols[0]]:.0f}% of the stocks are above their {cols[0]} {ma_type}"
+    if len(cols) > 1:
+        txt += f" and {last[cols[1]]:.0f}% above their {cols[1]}"
+    if hl_df is not None and not hl_df.empty and {"New Highs", "New Lows"} <= set(hl_df.columns):
+        h, lo = int(hl_df["New Highs"].iloc[-1]), int(hl_df["New Lows"].iloc[-1])
+        txt += (f"; {_b(1, 'dh-up', str(h))} made a new {_WINDOW_WORD.get(window, "52W")} high and "
+                f"{_b(-1, 'dh-down', str(lo))} a new low")
+    return txt + "."
+
+
+def highs_lows_note(hl_df: pd.DataFrame, window: int = 252) -> str:
+    """The 12 months' extremes, labelled (S237 G3: a bar chart with its highest days named)."""
+    if hl_df is None or hl_df.empty or "New Highs" not in hl_df:
+        return ""
+    h, lo = pd.to_numeric(hl_df["New Highs"], errors="coerce"), pd.to_numeric(hl_df["New Lows"], errors="coerce")
+    w = _WINDOW_WORD.get(window, "52W")
+    return (f"Most new {w} highs in the period: {int(h.max())} on {h.idxmax():%-d %b %Y}; most new lows: {int(lo.max())} on "
+            f"{lo.idxmax():%-d %b %Y}.")
+
+
+def events_sentence(ev: pd.DataFrame, window: int = 252) -> str:
+    """A count above the list (S237: the list's answer first): stocks, then how often, since a stock can make several."""
+    e = ev["Event"].astype(str).str.lower()
+    sym = ev["Symbol"] if "Symbol" in ev else pd.Series(range(len(ev)), index=ev.index)
+    hi, lo = e.str.contains("high"), e.str.contains("low")
+    hs, ls = int(sym[hi].nunique()), int(sym[lo].nunique())
+    w = _WINDOW_WORD.get(window, "52W")
+    return (f"In the last 20 sessions, {_b(1, 'dh-up', str(hs))} {'stock' if hs == 1 else 'stocks'} made a new {w} high "
+            f"and {_b(-1, 'dh-down', str(ls))} a new low ({int(hi.sum())} and {int(lo.sum())} times; a stock can make several).")
 
 
 def render_market_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame,
@@ -142,7 +208,8 @@ def render_market_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame,
     )
     hl_df = compute_hl_timeseries(ph, adj_close, window=hl_window, lookback=lookback)
 
-    # The figure tiles that sat here repeated the evidence table above.
+    # The figure tiles that sat here repeated the evidence table above. One sentence answers the charts (S237 G6).
+    st.html(f'<p class="br-charts-a">{today_sentence(breadth_df, hl_df, hl_window, ma_type)}</p>')
 
     if not breadth_df.empty:
         if bview == "Universe":
@@ -158,7 +225,7 @@ def render_market_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame,
                         if col in past:
                             if c in breadth_df:          # history to its last date, today's count after it
                                 pit[c] = pit_breadth.splice(breadth_df[c], past, col)
-                _participation_chart(breadth_df[_pct_cols], ma_type, pit)
+                _participation_chart(breadth_df[_pct_cols], ma_type, pit, _usual_200(past))
         else:
             rows = []
             # The Nifty 1000's other 250 last (S194 L3): tagged NANO250, present only where the system ranks them.
@@ -192,12 +259,14 @@ def render_market_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame,
     if not hl_df.empty:
         with kit.card("New highs against new lows", "br_hl"):
             _highs_lows_chart(hl_df, is_pct=hl_disp == "% of Universe")
+            kit.caption(highs_lows_note(hl_df, hl_window))
 
         hl_events_df = get_recent_hl_events(adj_close, rank_df, window=hl_window, lookback=20)
         with kit.card("Stocks making new highs and lows", "br_events", "last 20 sessions"):
             if hl_events_df.empty:
                 kit.caption("No stock made a new high or low in the last 20 sessions.")
             else:
+                st.html(f'<p class="br-charts-a" style="font-size:var(--fs-15)">{events_sentence(hl_events_df, hl_window)}</p>')
                 ev_sel = st.segmented_control(
                     "Filter Events", ["All", "Highs", "Lows"], default="All",
                     key="hl_ev_filter", label_visibility="collapsed",

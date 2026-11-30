@@ -323,6 +323,7 @@ body .qp td.big{font-family:var(--font-serif);font-size:var(--fs-24);font-weight
 body .qp td.big span.sub{font-family:var(--font-ui);font-size: var(--fs-12);color:var(--c-muted);line-height:1.45;display:inline-block;margin-top:2px}
 .pg-card-h h2{font-family:var(--font-serif)!important;font-weight:400!important;font-size:var(--fs-24)!important}
 .br-charts-h{font-family:var(--font-serif)!important;font-weight:400!important;font-size:var(--fs-30)!important}
+.br-charts-a{font-family:var(--font-serif);font-size:var(--fs-17);line-height:1.4;max-width:62ch;margin:4px 0 14px}.br-charts-a b.dh-up{color:var(--c-up);font-weight:600}.br-charts-a b.dh-down{color:var(--c-down);font-weight:600}
 .rng{position:relative;width:170px;height:14px;display:inline-block;vertical-align:middle}
 .rng i.t{position:absolute;left:0;right:0;top:6px;height:2px;background:var(--c-rule)}
 .rng i.m{position:absolute;top:4px;height:6px;border-radius:3px;background:var(--c-down_tint)}

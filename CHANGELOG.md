@@ -1,7 +1,11 @@
 # Changelog
 
 
+## 2026-11-30
+- Market, from "Today's charts" down: one sentence answers first (the shares above the averages chosen and the day's new highs and lows); Participation shades the usual range of the 200D EMA share; the highs-and-lows bars name the period's busiest days; the list of new highs and lows opens with how many stocks made each.
+
 ## 2026-11-29
+- Dashboard, Actions and Sectors: a sector has one name on a page. The Dashboard's holdings, the Actions list's "Where they come from" and the Sectors note on sectors left out now use the short names the tables use (Auto, Financials, Metals); NSE's index names are unchanged.
 - Sectors: the first screen asks "Which sectors are leading the 750?" and answers in two sentences; each sector's 6-month lead over the 750 as a small weekly line for 3 years; a 12-month line beside each NSE sector index; headings colour their figures, not whole phrases.
 - Configuration, Buy and sell rules: the notes add what the 29 Nov checks found: loose exits keep their gain under the six-monthly reset (+5.3 points a year) and after tax (+5.1 to +5.3); skip 5 gives 0.5 to 0.7 points of its gain to tax; a daily sell on relative strength still loses 8.5 to 12 points a year when the cash it holds earns 6.5%.
 - Configuration: a new section, Buy and sell rules, holds the Backtest's extra settings (holdings, the keep rank, the buy and keep EMA, 52-week and all-time-high rules, the score and the days left out). It opens on the live rules, the keep rules and the all-time-high rule blank; the Backtest form opens on whatever is set there. One click sets the live rules or a shadow book's (Recommendation, Near-high 90%, Skip 5 days, Loose exits, Loose exits + skip 5 days), and a list gives what the 28 Nov backtests found for each rule. The ranks, the model book and the track record keep the live rules.
