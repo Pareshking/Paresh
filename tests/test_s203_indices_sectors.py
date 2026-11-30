@@ -89,7 +89,7 @@ def _frames(tm_pe_from: str | None = "2021-10-14", late_tm: bool = False) -> ip.
 def test_ix_head_1(b, s, want):
     vals = [] if b is None else [_val("nifty_50", b), _val("nifty_smallcap_250", s)]
     html = iv.head(vals, NOV)[0]
-    assert _tag(html, "h1") == "Are NSE’s indices cheap or dear against their own past?"
+    assert _tag(html, "h1") == "Is the Nifty 50 cheap or dear against its own past?"   # owner, 30 Nov: name the index
     assert _tag(html, 'p class="dh-lede2"') == want
 
 
