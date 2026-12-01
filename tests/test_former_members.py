@@ -200,7 +200,7 @@ def test_the_file_is_behind_when_it_ends_before_the_newest_close():
 
 def test_the_nightly_sync_also_rebuilds_on_dates():
     src = (ROOT / "scripts" / "sync_former_member_prices.py").read_text(encoding="utf-8")
-    assert "dates_behind(old, newest)" in src and "if not stale and not behind:" in src
+    assert "dates_behind(old, newest)" in src and "if not stale and not behind and not short:" in src   # + S263 C-F1
 
 
 def test_a_stock_that_left_only_the_nano_list_is_a_former_member(monkeypatch):
@@ -219,3 +219,83 @@ def test_a_stock_that_left_only_the_nano_list_is_a_former_member(monkeypatch):
     assert sync.nano_former(["HELD750"]) == ["LEFT"]
     monkeypatch.setattr(systems, "nano_history", lambda *a, **k: None)
     assert sync.nano_former(["HELD750"]) == []
+
+
+def test_a_leavers_series_is_carried_on_by_nses_moves(monkeypatch):
+    # S263 C-F1, 1 Dec 2026: Screener stops a stock the night it leaves the list; its sale at the next fill read
+    # the stale close (13 Nano leavers of 30 Oct ended 29 Oct). NSE's later moves now carry it on, joined by ratio.
+    import scripts.sync_former_member_prices as sync
+
+    idx = pd.to_datetime(["2026-10-28", "2026-10-29", "2026-10-30", "2026-11-02"])
+    scr = pd.Series([100.0, 110.0, None, None], index=idx)
+    nse = pd.Series([50.0, 55.0, 60.5, 66.55], index=idx)          # +10% a day after the join
+    out = sync.extend_from_nse(scr, nse)
+    assert round(float(out.loc["2026-10-30"]), 2) == 121.0 and round(float(out.loc["2026-11-02"]), 2) == 133.1
+    # No NSE close on the join day: left as it was.
+    assert sync.extend_from_nse(scr, nse.drop(pd.Timestamp("2026-10-29"))).dropna().index.max() == pd.Timestamp("2026-10-29")
+    assert sync.extend_from_nse(scr, None) is scr
+
+
+def test_fetch_carries_on_only_recent_stale_screener_series(monkeypatch):
+    import scripts.sync_former_member_prices as sync
+
+    idx = pd.to_datetime(["2026-10-28", "2026-10-29", "2026-10-30"])
+    cols = pd.MultiIndex.from_tuples([("LEFT", "Close"), ("HELD", "Close")])
+    store = pd.DataFrame([[10.0, 1.0], [11.0, 1.1], [None, 1.2]], index=idx, columns=cols)
+    monkeypatch.setattr(sync.nse_prices, "screener_store", lambda: store)
+    monkeypatch.setattr(sync.nse_prices, "middle_close", lambda syms: None)
+    monkeypatch.setattr(sync, "newest_close", lambda: pd.Timestamp("2026-10-30"))
+    asked = {}
+
+    def tail(symbols, since, until):
+        asked["symbols"], asked["since"] = list(symbols), pd.Timestamp(since)
+        return pd.DataFrame({"LEFT": [5.5, 6.05]}, index=pd.to_datetime(["2026-10-29", "2026-10-30"]))
+    frame, source = sync.fetch(["LEFT", "HELD"], start="2026-10-01", tail=tail)
+    assert asked == {"symbols": ["LEFT"], "since": pd.Timestamp("2026-10-29")}
+    assert source["LEFT"] == "screener+nse" and round(float(frame.loc["2026-10-30", "LEFT"]), 2) == 12.1
+    assert source["HELD"] == "screener"
+
+
+def test_nse_tail_reads_daily_rows_into_adjusted_closes():
+    # The real path in CI: nse_history.read_r2 rows -> one close per stock and day -> adjusted for actions.
+    import scripts.sync_former_member_prices as sync
+    from src.loaders import nse_history as nh
+
+    rows = []
+    for d, c in (("2026-10-29", 55.0), ("2026-10-30", 60.5), ("2026-11-02", 66.55)):
+        rows.append({k: None for k in nh.KEEP} | {"date": pd.Timestamp(d), "series": "EQ", "symbol": "LEFT",
+                                                  "close": c, "prev_close": c, "high": c, "low": c,
+                                                  "volume": 1.0, "value": 1.0})
+    prices = pd.DataFrame(rows)[nh.KEEP]
+    got = sync.nse_tail(["LEFT"], "2026-10-29", "2026-11-02",
+                        read=lambda since, until: (prices, pd.DataFrame(), []))
+    assert list(got.columns) == ["LEFT"] and round(float(got.loc["2026-11-02", "LEFT"]), 2) == 66.55
+
+    def no_r2(since, until):
+        raise RuntimeError("no credentials")
+    assert sync.nse_tail(["LEFT"], "2026-10-29", read=no_r2) is None
+
+
+def test_nse_tail_adjusts_a_bonus_inside_the_window():
+    # PASHUPATI's shape: 3:2 bonus ex 13 Nov 2026 (x0.4); NSE's raw 83.69 -> 35.10 is a +4.8% day, not -58%.
+    import scripts.sync_former_member_prices as sync
+    from src.loaders import nse_history as nh
+
+    raw = (("2026-11-11", 88.09, 92.72), ("2026-11-12", 83.69, 88.09), ("2026-11-13", 35.10, 33.48), ("2026-11-16", 33.35, 35.10))
+    prices = pd.DataFrame([{k: None for k in nh.KEEP} | {"date": pd.Timestamp(d), "series": "EQ", "symbol": "PASH",
+                            "close": c, "prev_close": p, "high": c, "low": c, "volume": 1.0, "value": 1.0}
+                           for d, c, p in raw])[nh.KEEP]
+    acts = pd.DataFrame([{"symbol": "PASH", "series": "EQ", "kind": "bonus", "ex_date": pd.Timestamp("2026-11-13"),
+                          "purpose": "Bonus 3:2", "price_factor": 0.4, "face_value": 1.0}])
+    got = sync.nse_tail(["PASH"], "2026-11-11", "2026-11-16", read=lambda a, b: (prices, acts, []))["PASH"]
+    assert abs(float(got.loc["2026-11-13"]) / float(got.loc["2026-11-12"]) - 1.0488) < 0.002
+
+
+def test_short_columns_names_recent_leavers_only():
+    import scripts.sync_former_member_prices as sync
+
+    idx = pd.date_range("2026-07-01", "2026-11-30", freq="B")
+    f = pd.DataFrame({"CURRENT": 1.0, "RECENT": 1.0, "LONGGONE": 1.0}, index=idx)
+    f.loc[f.index > "2026-10-29", "RECENT"] = None
+    f.loc[f.index > "2026-07-10", "LONGGONE"] = None
+    assert sync.short_columns(f, pd.Timestamp("2026-11-30")) == ["RECENT"]

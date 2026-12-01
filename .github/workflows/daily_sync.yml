@@ -415,6 +415,12 @@ jobs:
       - name: Rebuild former-member prices when the index loses or regains a name
         env:
           PYTHONPATH: .
+          # NSE's daily files carry a leaver's prices on after Screener stops it (S263 C-F1)
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
         run: python scripts/sync_former_member_prices.py --only-if-out-of-date || echo "::warning::Former-member prices could not be rebuilt -- the tests will name the missing stock; read the step log."
 
       - name: Commit and Push Updated Index & Classification Files

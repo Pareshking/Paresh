@@ -37,6 +37,7 @@ from src.loaders.indices_loader import fetch_indices_data  # noqa: E402
 from src.loaders import nse_prices  # noqa: E402
 
 START = "2024-09-30"   # the deep frame's own start: a 12-month window before 2026
+TAIL_DAYS = 120        # how far back a Screener series may stop and still be carried on by NSE's closes (S263 C-F1)
 
 
 def nifty_1000_former(history: dict | None, current: list[str]) -> list[str]:
@@ -79,8 +80,50 @@ def nano_former(current: list[str]) -> list[str]:
     return symbols_needed(h, set(current) | listed)
 
 
-def fetch(symbols: list[str], start: str = START) -> tuple[pd.DataFrame, dict[str, str]]:
-    """(closes from `start`, symbol -> source): Screener first, NSE for the rest."""
+def nse_tail(symbols: list[str], since, until=None, read=None) -> pd.DataFrame | None:
+    """NSE's closes for `symbols` from `since`, adjusted for the corporate actions in that window, or None.
+
+    Read from the daily NSE files on R2 (nse_collect), which list every traded stock whatever our index lists
+    say; None without R2 (a local run) or when nothing can be read."""
+    from src.loaders import nse_adjusted as na
+    from src.loaders import nse_history as nh
+
+    read = read or nh.read_r2
+    try:
+        prices, actions, _ = read(pd.Timestamp(since).date(), pd.Timestamp(until or pd.Timestamp.today()).date())
+    except Exception as exc:  # noqa: BLE001 - no R2 here: the Screener series stand as they are
+        print(f"NSE tail not read ({type(exc).__name__}); former members keep Screener's last session")
+        return None
+    if prices is None or prices.empty:
+        return None
+    close = na.wide(prices)["close"]
+    close.index = pd.DatetimeIndex(close.index).normalize()
+    if actions is None or actions.empty:   # no action in the window: an empty table with the columns it is read by
+        actions = pd.DataFrame(columns=["symbol", "series", "kind", "ex_date", "purpose", "price_factor", "face_value"])
+    adj, _ = nse_prices.adjusted_close(close, actions, symbols)
+    return adj
+
+
+def extend_from_nse(series: pd.Series, nse: pd.Series | None) -> pd.Series:
+    """`series` carried past its last close by NSE's moves, joined by the ratio at that session (S263 C-F1).
+
+    Screener stops a stock the night it leaves our list, sometimes before the change takes effect (BAYERCROP:
+    last close 28 Sep for a 30 Sep removal), and a sale at the next fill then read a stale close. The series is
+    left as it is when NSE has no close on its last session (nothing to join on) or nothing after it."""
+    s = series.dropna()
+    if s.empty or nse is None:
+        return series
+    n = nse.dropna()
+    last = s.index.max()
+    if last not in n.index or not (n.index > last).any() or not n.loc[last] > 0:
+        return series
+    tail = n[n.index > last] * (float(s.loc[last]) / float(n.loc[last]))
+    return pd.concat([series[series.index <= last], tail.astype(series.dtype if series.dtype.kind == "f" else float)])
+
+
+def fetch(symbols: list[str], start: str = START, tail=nse_tail) -> tuple[pd.DataFrame, dict[str, str]]:
+    """(closes from `start`, symbol -> source): Screener first, NSE for the rest, and NSE's moves after a
+    Screener series stops (source "screener+nse")."""
     out, source = {}, {}
     store = nse_prices.screener_store()
     if store is not None and isinstance(store.columns, pd.MultiIndex):
@@ -97,6 +140,27 @@ def fetch(symbols: list[str], start: str = START) -> tuple[pd.DataFrame, dict[st
             if nse[s].notna().any():
                 out[s] = nse[s]
                 source[s] = "nse"
+    newest = newest_close()
+    # Recent leavers only: a series that ended long ago belongs to a stock merged or delisted, which NSE no longer
+    # lists either, and reading every daily file back to it would cost each night minutes for nothing.
+    recent = pd.Timestamp(newest) - pd.Timedelta(days=TAIL_DAYS) if newest is not None else None
+    stale = [s for s, k in source.items() if k == "screener" and newest is not None
+             and recent <= out[s].dropna().index.max() < pd.Timestamp(newest)]
+    if stale and tail is not None:
+        since = min(out[s].dropna().index.max() for s in stale)
+        nse = tail(stale, since, newest)
+        extended = []
+        for s in stale:
+            if nse is not None and s in nse.columns:
+                longer = extend_from_nse(out[s], nse[s])
+                if longer.dropna().index.max() > out[s].dropna().index.max():
+                    out[s], source[s] = longer, "screener+nse"
+                    extended.append(s)
+        for s in stale:
+            if s not in extended:
+                source[s] = "screener (NSE has no later close)"
+        print(f"{len(stale)} former members' Screener series end before {pd.Timestamp(newest):%Y-%m-%d}; "
+              f"{len(extended)} carried on by NSE's closes" + (f": {', '.join(extended[:20])}" if extended else ""))
     frame = pd.DataFrame(out).sort_index()
     return frame[frame.index >= pd.Timestamp(start)], source
 
@@ -107,6 +171,16 @@ def newest_close():
         return pd.to_datetime(pd.read_csv(Path(__file__).resolve().parents[1] / "data" / "benchmarks.csv", usecols=["date"])["date"]).max()
     except (OSError, ValueError, KeyError):
         return None
+
+
+def short_columns(frame: pd.DataFrame, newest) -> list[str]:
+    """Columns of the stored file that stop within TAIL_DAYS before `newest`: a recent leaver NSE may carry on."""
+    if frame is None or frame.empty or newest is None:
+        return []
+    newest = pd.Timestamp(newest)
+    last = frame.apply(lambda c: c.last_valid_index())
+    recent = newest - pd.Timedelta(days=TAIL_DAYS)
+    return sorted(c for c, d in last.items() if d is not None and recent <= pd.Timestamp(d) < newest)
 
 
 def main() -> int:
@@ -127,7 +201,16 @@ def main() -> int:
         stale = out_of_date(needed, old.columns, unavailable())
         newest = newest_close()
         behind = dates_behind(old, newest)
-        if not stale and not behind:
+        # A recent leaver whose column stops before the newest close, though the file's last row is current
+        # (PASHUPATI, out on 30 Nov, sold at the 1 Dec fill; S263 C-F1): rebuild, so NSE carries it on.
+        try:
+            settled = set(json.loads(META_FILE.read_text(encoding="utf-8")).get("nse_not_carried") or [])
+        except (OSError, ValueError):
+            settled = set()
+        short = [c for c in short_columns(old, newest) if c not in settled]
+        if short:
+            print(f"former-member file stops early for {', '.join(short[:10])}; rebuilding")
+        if not stale and not behind and not short:
             print("former-member file is up to date: every former member is priced or listed unavailable, "
                   "and it reaches the newest close")
             return 0
@@ -156,8 +239,10 @@ def main() -> int:
     adj.to_parquet(PRICES_FILE)
     META_FILE.write_text(json.dumps({
         "fetched_on": datetime.now(UTC).strftime("%Y-%m-%d"),
-        "source": "Screener closes; NSE closes (split/bonus adjusted) where Screener has none",
-        "by_source": {k: sum(1 for s in usable if source.get(s) == k) for k in ("screener", "nse")},
+        "source": "Screener closes, carried on by NSE's adjusted closes after a Screener series stops; NSE closes where Screener has none",
+        "by_source": {k: sum(1 for s in usable if source.get(s) == k) for k in ("screener", "screener+nse", "nse")},
+        # Read by --only-if-out-of-date: a column that stops early here is not a reason to rebuild again (S263 C-F1).
+        "nse_not_carried": sorted(s for s in usable if source.get(s) == "screener (NSE has no later close)"),
         "symbols": len(usable),
         "first_session": str(adj.index[0].date()), "last_session": str(adj.index[-1].date()),
         "unavailable": missing,

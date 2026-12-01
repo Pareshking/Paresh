@@ -2,6 +2,7 @@
 
 
 ## 2026-12-01
+- Portfolio and the track record (Nano Cap, Combined, Nifty 1000): a stock that has just left its list is priced by NSE's daily closes after Screener stops it, so its sale at the next fill uses that day's close, not the last one before it left.
 - Dashboard and Portfolio on the night a book is bought: section 1 says the book has no month figure yet because it was bought at the latest close (it blamed the index, then quoted it), the table's note gives that reason instead of "the system is too young", Portfolio's Day P&L counts no move for stocks bought at that close (it read "0.0% +₹1,76,776"), and "Would be bought" reads "No stock", not "None".
 - Track record (Nano Cap, Combined): a stock that has left the Nano Cap list keeps its prices, as the 750's and the Nifty 1000's leavers already did. 36 such stocks had none, so a re-run of a past month could not buy them; October's frozen figures stand as recorded (owner, 1 Dec).
 - Dashboard: on the night a month's book is bought, the headline says so ("The December book was bought at the 1 Dec close; its first move is the next session’s.") instead of vanishing with its date line.
