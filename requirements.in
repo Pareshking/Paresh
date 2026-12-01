@@ -13,7 +13,9 @@
 # --exclude-newer 2026-11-22T17:37:00Z, the moment of production's last full
 # install, so its 39 pins equal what production already ran; drop that flag, or
 # move the date, to take newer releases. 23 Nov 2026: recompiled without it for
-# numpy 2.5.5 (owner, Dependabot #642); uv kept every other pin. pyarrow went
+# numpy 2.5.5 (owner, Dependabot #642); uv kept every other pin. 1 Dec 2026 (S255): pandas 3.1.2
+# (bug-fix release), PyYAML 6.0.4, boto3 1.44.16 (-P boto3 -P botocore -P s3transfer); each
+# package checked against PyPI, the rest already newest or held (pyarrow). pyarrow went
 # to 26.0.1 with it (#641) and back to 24.0.0 the same day: see the pyarrow note.
 #
 # Ranges below stay ranges here on purpose (boto3); requirements.txt pins
@@ -37,7 +39,7 @@ streamlit==1.67.0
 # of 2.0.0 / 1.24.0 claimed support for versions nothing ever ran. Dependabot
 # (monthly, increase-if-necessary) opens a PR for each new release; bump
 # deliberately and let CI plus V1 Production QA confirm it.
-pandas==3.1.1
+pandas==3.1.2
 numpy==2.5.5
 # scikit-learn was declared here and imported NOWHERE -- `grep -rn sklearn`
 # across the repository returns this line and nothing else. Carrying it cost
@@ -86,5 +88,5 @@ boto3>=1.35.0,<2
 # it is already installed in every environment this runs in, so saying so
 # costs nothing and makes true what the tests assume. Pinned to what this
 # container resolves to today, as with the rest of the file.
-PyYAML==6.0.3
+PyYAML==6.0.4
 

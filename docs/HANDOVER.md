@@ -19,7 +19,7 @@ Only this repository's sessions are listed; work in other repositories is not tr
 | Session | Owns | Branch | Waiting on |
 |---|---|---|---|
 | **"Handover and session setup"** (session_016X4g5Y1bsnhgFzzKddp8Wc), coordinating | It runs four work loops (:05 :20 :35 :50 UTC) and every dated check below. It also owns #638, S247, S253 and the TODO queue. | `claude/handover-session-setup-7bd5zk` (at main) | The owner's yes on #638 after the 1 Dec fill |
-| **"December 2026 investment indices"** (session_016X4g5aU88KkMc61YP1YNy2), handed over by this file | The data-sync stream: S246, S248-S254 (night catch-up, GitHub's schedule, Configuration's sync button and file table) | `ccr-55032bde-bi6ypq` | Nothing |
+| ~~"December 2026 investment indices"~~ (session_016X4g5aU88KkMc61YP1YNy2) | Archived 1 Dec ~17:20 IST (owner: "you will lead everything"); nothing unpushed. Its data-sync stream (S246, S248-S254) moved to the coordinating session | - | - |
 | **"Relative strength index Supertrend strategy"** (session_016X4g5ayNmCauwL71Ww8YBu) | S243, indicator research. Its Portfolio shadow-returns table is 3 commits not on main. | `ccr-225af36f-uukjt8` | The owner's approval of its Portfolio preview |
 | **"Audit planning and checklist"** (session_016X4g5XH6mcx5sgL5PKWDa9) | `docs/FULL_AUDIT_PLAN.md` (never on main). Idle since 25 Nov. | `ccr-f4456fda-j3oyd5` | The owner's yes or no on each of the 7 groups |
 
@@ -100,6 +100,8 @@ this repository's scheduled runs 4-9 h late, in cron order.
 - Configuration's file table fits its box at 1400 px (S254).
 - 1 Dec's midday index row was removed before the freeze (run 46600170081, S251).
 
+**1 Dec ~17:45 IST, answered by the owner in the coordinating session:** S193 L page budgets at p95 x 1.5 ("With your recommendation"): Dashboard 6, Portfolio 11, Actions 5, Sectors 14, Watchlist 3.5, Market 11, Indices 6, Guide 3.5, Stock 5 s; Backtest 31 kept (S220). S245 confirmed ("exactly right"). S255: packages checked against PyPI (pandas 3.1.2, PyYAML 6.0.4, boto3, ruff 0.17.6 taken; pyarrow stays 24).
+
 ## Waiting on the owner
 
 The open items only. Each is typed in the session named.
@@ -125,9 +127,6 @@ The open items only. Each is typed in the session named.
    - one PR for the rest.
 4. **S95 and S111:** decided after the 2 Dec rebalance checks (18:00 IST task).
 5. **Pending approvals** (decided by benchmark or by rule, owner to confirm):
-   - **S193 L page budgets.** Built 1 Dec at the slowest reading x 1.5: Portfolio 20 s, Sectors 18, Market 14,
-     Dashboard 10.5. Suggestion: p95 x 1.5 instead (Portfolio 11, Sectors 14, Market 11, Dashboard 6). One slow reading
-     just after a deploy sets the max today.
    - **S237 full page:** two changes from the approved preview, made by the owner's earlier rules. No sign tint on the
      calendar-year and quarter tables (INDICES_REQUIREMENTS #11); the Nifty Total Market note kept under "Valuation, the
      whole record".
@@ -153,7 +152,7 @@ The coordinating session's scheduled tasks:
 | 4 Jan 11:13 | January: S227 rename, sector switch, Tata Q3 check | `trig_012ZMSZqoHeHrMubAN82ZnQf` |
 | 2 Feb 11:07 | S220: Backtest speed | `trig_011qUT53QeKWiBRVMtbdRUT3` |
 
-**This stream's checks have no task yet.** The session taking it over sets them with `send_later`:
+**This stream's checks, set by the coordinating session** (`trig_01CudytHeW9WtnGNdC9DFriD` 2 Dec 07:30 IST, `trig_01RNFU62PiBv6o1g79opJU9V` 9 Dec 10:00 IST):
 - **2 Dec ~07:30 IST, S252's first night:**
   - when the Screener sync and the daily sync started and finished, and when 1 Dec's prices reached the site,
     against 06:00 IST;
