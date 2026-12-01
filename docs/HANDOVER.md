@@ -127,6 +127,7 @@ The open items only. Each is typed in the session named.
    - one PR for the rest.
 4. **S95 and S111:** decided after the 2 Dec rebalance checks (18:00 IST task).
 5. **Pending approvals** (decided by benchmark or by rule, owner to confirm):
+   - S261 Nano/Combined November freeze: built with the S261 rule fix in #750 before the freeze, so Nano's November is struck with PASHUPATI eligible (-1.86%, not +0.48%); the owner approved "freeze, then fix the rule" and is told the order was swapped and why (1 Dec). Dashboard fill-day headline wording (#750): decided by benchmark, owner to confirm.
    - **S237 full page:** two changes from the approved preview, made by the owner's earlier rules. No sign tint on the
      calendar-year and quarter tables (INDICES_REQUIREMENTS #11); the Nifty Total Market note kept under "Valuation, the
      whole record".

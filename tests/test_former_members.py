@@ -201,3 +201,21 @@ def test_the_file_is_behind_when_it_ends_before_the_newest_close():
 def test_the_nightly_sync_also_rebuilds_on_dates():
     src = (ROOT / "scripts" / "sync_former_member_prices.py").read_text(encoding="utf-8")
     assert "dates_behind(old, newest)" in src and "if not stale and not behind:" in src
+
+
+def test_a_stock_that_left_only_the_nano_list_is_a_former_member(monkeypatch):
+    # S261, 1 Dec 2026: the former-member file took leavers from the 750's and the Nifty 1000's histories only,
+    # so a stock that left only Nano Cap's list had no prices and a replay could not buy it (STLNETWORK in
+    # October; PASHUPATI, a 30 Oct member out on 30 Nov, in November).
+    import scripts.sync_former_member_prices as sync
+    from src.engine import systems
+    from src.engine.membership import record_snapshot
+    from src.loaders import extra_universe_loader
+
+    h, _ = record_snapshot({}, "2026-09-30", ["KEEP", "LEFT", "HELD750"])
+    h, _ = record_snapshot(h, "2026-10-30", ["KEEP", "HELD750"])
+    monkeypatch.setattr(systems, "nano_history", lambda *a, **k: h)
+    monkeypatch.setattr(extra_universe_loader, "members", lambda *a, **k: pd.DataFrame({"Symbol": ["KEEP"]}))
+    assert sync.nano_former(["HELD750"]) == ["LEFT"]
+    monkeypatch.setattr(systems, "nano_history", lambda *a, **k: None)
+    assert sync.nano_former(["HELD750"]) == []

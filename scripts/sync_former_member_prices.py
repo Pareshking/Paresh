@@ -58,6 +58,27 @@ def nifty_1000_former(history: dict | None, current: list[str]) -> list[str]:
     return symbols_needed(h1000, now)
 
 
+def nano_former(current: list[str]) -> list[str]:
+    """Names Nano Cap's month-end lists ever held that neither it nor `current` holds today (S261).
+
+    Nano Cap is scored on its own point-in-time list, and its prices come from the list of today: a stock
+    that left only the Nano list had no prices, so a replay of a month it was eligible for could not buy it.
+    STLNETWORK (a 30 Sep member, out on 30 Oct, back on 30 Nov) was unpriced at the October freeze of 3 Nov
+    and priced again from the 30 Nov list, and October's replay moved by a point. Empty without the list.
+    """
+    from src.engine.systems import nano_history
+    from src.loaders.extra_universe_loader import members
+
+    h = nano_history()
+    if not h:
+        return []
+    try:
+        listed = set(members()["Symbol"])
+    except (OSError, ValueError, KeyError):
+        listed = set()
+    return symbols_needed(h, set(current) | listed)
+
+
 def fetch(symbols: list[str], start: str = START) -> tuple[pd.DataFrame, dict[str, str]]:
     """(closes from `start`, symbol -> source): Screener first, NSE for the rest."""
     out, source = {}, {}
@@ -98,7 +119,8 @@ def main() -> int:
 
     current = fetch_indices_data(args.indices)["Symbol"].unique().tolist()
     history = load_history()
-    needed = sorted(set(symbols_needed(history, current)) | set(nifty_1000_former(history, current)))
+    needed = sorted(set(symbols_needed(history, current)) | set(nifty_1000_former(history, current))
+                    | set(nano_former(current)))
     print(f"{len(needed)} former members lack prices in the current {len(current)}-stock universe")
     old = load()
     if args.only_if_out_of_date:

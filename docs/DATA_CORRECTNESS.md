@@ -459,3 +459,5 @@ market net; equity net in Rs crore and US$ million). Backfilled 1 Jan 2016 - 6 N
 sums to Rs 427 Cr and 2023 to Rs 1,71,107 Cr; BDO India (January 2025, citing NSDL)
 reports Rs 427 Cr and Rs 1.71 lakh Cr. NSE's provisional figure for a day and
 NSDL's for the next reporting date are different measures and are not compared.
+
+- **1 Dec 2026, S261: a stock that left only the Nano list had no prices.** `sync_former_member_prices.py` took leavers from the 750's and the Nifty 1000's histories, never Nano Cap's, so a past month's replay could not buy a stock that was eligible then (STLNETWORK in October, PASHUPATI in November). Found by bisecting the October drift; PASHUPATI's November fall checked on NSE's raw closes and the 3:2 bonus of 13 Nov. Fixed by rule (`nano_former`), not by price.

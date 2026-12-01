@@ -32,10 +32,22 @@
         "2026-10": {
           "strategy": {
             "stored": -0.0572,
-            "replay": -0.06101
+            "replay": -0.067156
           },
-          "reason": "Nano Cap's frozen October differs from today's replay by -0.38 pp (found 7 Nov while building S92). Not traced stock by stock; likely the same Screener store carrying BSE closes 26 Oct-5 Nov (S89). See docs/TODO.md S93",
-          "decided": "2026-11-07, owner: follow the Nifty 750 (keep the frozen month, accept the drift)"
+          "reason": "Replay moved again on 1 Dec 2026 (S261): STLNETWORK was a 30 Sep Nano member, left on 30 Oct and rejoined on 30 Nov; on 3 Nov it was in neither the list nor former_member_prices, so the frozen October could not buy it; since the 30 Nov list it is priced and the replay buys it (October -21.1%, NSE closes agree). With the 27 Nov list the replay returns to the earlier figure. See docs/TODO.md S261; first accepted 7 Nov at -6.101% (S93)",
+          "decided": "2026-12-01, owner: keep the frozen month, accept the new replay (\"Ok\" to the S261 recommendation)"
+        }
+      }
+    },
+    "combined": {
+      "months": {
+        "2026-10": {
+          "strategy": {
+            "stored": -0.023114,
+            "replay": -0.030237
+          },
+          "reason": "Replay moved again on 1 Dec 2026 (S261): STLNETWORK was a 30 Sep Nano member, left on 30 Oct and rejoined on 30 Nov; on 3 Nov it was in neither the list nor former_member_prices, so the frozen October could not buy it; since the 30 Nov list it is priced and the replay buys it (October -21.1%, NSE closes agree). With the 27 Nov list the replay matches the stored value. See docs/TODO.md S261",
+          "decided": "2026-12-01, owner: keep the frozen month, accept the new replay (\"Ok\" to the S261 recommendation)"
         }
       }
     }
