@@ -19,19 +19,12 @@ published list does not mark as a holiday, so a holiday or a weekend asks for
 nothing. When the list does not cover the year, the answer is "cannot tell" and
 the chain runs, as before this job existed.
 
-The same night check covers the index closes (S246, 1 Dec 2026): GitHub never
-started `nse_indices.yml`'s 30 Nov 14:10 UTC slot, and the Indices and Sectors
-pages kept 27 Nov's NSE index closes into the next morning. With `--indices`,
-the script reads the app's copy (`data/nse_indices_recent.csv`) instead:
-
-  indices   the copy does not reach the newest settled session -> dispatch
-            `nse_indices.yml` (it adds only new sessions, so a second run is harmless);
-  none      it does.
+The index closes (S246) and every other file the pages read (S248) are caught up by
+`scripts/data_catchup.py`, the step after this one; it reuses `target_session` below.
 
 Usage:
   screener_catchup.py --store PATH --store-published ISO --daily-success ISO|""
-  screener_catchup.py --indices data/nse_indices_recent.csv
-Prints one word (screener, daily, indices or none) and a reason on stderr.
+Prints one word (screener, daily or none) and a reason on stderr.
 """
 
 from __future__ import annotations
@@ -77,29 +70,6 @@ def store_last_session(path: str) -> date | None:
     return pd.Timestamp(frame.index.max()).date()
 
 
-def indices_last_session(path: str) -> date | None:
-    """The last session in the app's copy of NSE's index closes, or None (missing, empty or unreadable)."""
-    import pandas as pd
-
-    p = Path(path)
-    if not p.exists():
-        return None
-    try:
-        dates = pd.read_csv(p, usecols=["date"])["date"]
-    except Exception:  # noqa: BLE001  (a copy we cannot read is a copy to rewrite)
-        return None
-    dates = pd.to_datetime(dates, errors="coerce").dropna()
-    return dates.max().date() if len(dates) else None
-
-
-def decide_indices(target: date | None, last: date | None) -> tuple[str, str]:
-    if target is None:
-        return "indices", "cannot tell which session is due (NSE's holiday list does not cover the year); running the index job"
-    if last is None or last < target:
-        return "indices", f"the index closes end {last or 'nowhere'}; {target} is due"
-    return "none", f"the index closes reach {target}: nothing to catch up"
-
-
 def _when(text: str | None) -> datetime | None:
     if not text:
         return None
@@ -123,17 +93,11 @@ def decide(target: date | None, store_last: date | None, store_published: dateti
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--store", help="the published Screener store (the price check)")
+    ap.add_argument("--store", required=True, help="the published Screener store")
     ap.add_argument("--store-published", default="")
     ap.add_argument("--daily-success", default="")
-    ap.add_argument("--indices", help="the app's copy of NSE's index closes (the index check, S246)")
     a = ap.parse_args()
-    if a.indices:
-        action, why = decide_indices(target_session(), indices_last_session(a.indices))
-    elif a.store:
-        action, why = decide(target_session(), store_last_session(a.store), _when(a.store_published), _when(a.daily_success))
-    else:
-        ap.error("give --store (prices) or --indices (index closes)")
+    action, why = decide(target_session(), store_last_session(a.store), _when(a.store_published), _when(a.daily_success))
     print(why, file=sys.stderr)
     print(action)
     return 0
