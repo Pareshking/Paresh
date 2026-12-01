@@ -247,3 +247,28 @@ def test_production_qa_waits_for_the_month_tiles_not_only_the_headings(monkeypat
     monkeypatch.setattr(pqa.time, "sleep", lambda s: None)
     text = pqa.settle_view(object(), "calendar returns", also=pqa.MONTH_TILE)
     assert "Data to 19 Nov" in text and "Month so far · Nov" in text
+
+
+def test_a_table_may_wrap_its_prose_and_put_a_note_under_its_label():
+    # 1 Dec 2026 (owner: "add the column fix"): Configuration's file table ran to 1,738 px in an 871 px box with no
+    # scrollbar. Opt-in only: a table that asks for neither renders as before.
+    import pandas as pd
+    from src.ui import theme
+    seen = []
+    orig = theme.st.iframe
+    theme.st.iframe = lambda src, height: seen.append((src, height))
+    try:
+        df = pd.DataFrame({"File": ["Market caps", "Breadth history"], "Read by": ["Every page, at start", "Dashboard, Market"],
+                           "Its rule": ["On the session. " * 6, "Up to 1 session late."]})
+        theme.render_saas_table(df, wrap=("Its rule",), note_under={"File": "Read by"})
+        theme.render_saas_table(df)
+    finally:
+        theme.st.iframe = orig
+    (tall_src, tall_h), (plain_src, plain_h) = seen
+    html = __import__("urllib.parse", fromlist=["unquote"]).unquote(str(tall_src))
+    assert '<div class="cell-note">Read by: Every page, at start</div>' in html
+    assert ">Read by<" not in html.split("<tbody")[0], "the note column is not a column of its own"
+    assert 'class="td-left td-wrap"' in html and "saas-table-wrapper  tall" in html
+    assert tall_h > plain_h, "the frame grows with the wrapped rows, so none hides behind a scroll"
+    plain = __import__("urllib.parse", fromlist=["unquote"]).unquote(str(plain_src))
+    assert "cell-note" not in plain.split("<tbody")[1] and "td-wrap" not in plain.split("<tbody")[1]

@@ -276,12 +276,40 @@ def _is_pct_text_column(col: pd.Series) -> bool:
     return bool(vals) and all(_PCT_TEXT.fullmatch(v) for v in vals)
 
 
+# A wrapped prose cell's width (em of the 13 px table font) and its note's (12 px), and about how many characters
+# a line of each holds: they size the frame, which cannot grow with its rows (st.iframe takes a fixed height).
+_WRAP_EM, _WRAP_CHARS = 22, 43
+_NOTE_EM, _NOTE_CHARS = 22, 42
+
+
+def _tall_rows_height(df: pd.DataFrame, wrap: tuple[str, ...], note_under: dict[str, str]) -> int:
+    """Every row in view for a table whose prose wraps: each row's lines, counted generously (a frame too short
+    hides rows behind a scroll with no bar; one too tall only leaves a margin under the last row)."""
+    import math
+    total = 48
+    for row in df.to_dict("records"):
+        lines = [math.ceil(len(str(row.get(c, ""))) / _WRAP_CHARS) * 19 for c in wrap]
+        lines += [19 + math.ceil((len(n) + 2 + len(str(row.get(n, "")))) / _NOTE_CHARS) * 16 for n in note_under.values()]
+        total += max([20] + lines) + 22
+    return total
+
+
 def render_saas_table(
     df: pd.DataFrame,
     max_height: int | None = None,
     variant: str = "default",
+    *,
+    wrap: tuple[str, ...] = (),
+    note_under: dict[str, str] | None = None,
 ) -> None:
-    """Render a borderless SaaS table with optional page-specific presentation variants."""
+    """Render a borderless SaaS table with optional page-specific presentation variants.
+
+    wrap: prose columns whose text wraps at about 22 em instead of widening the table past its box.
+    note_under: {label column: note column}: the note column shows as a muted line under the label ("Read by:
+    Dashboard, Portfolio"), not as a column of its own (PAGE_DESIGN §3: "a note under the name in small muted
+    text"). With either, the frame is sized to show every row."""
+    note_under = dict(note_under or {})
+    notes = set(note_under.values())
     if df.empty:
         # A filter with no match reads as a plain line with the way out, never st.info (S193 E, R4).
         from src.ui import page_kit as kit
@@ -290,13 +318,16 @@ def render_saas_table(
         return
 
     n_rows = len(df)
+    tall = bool(wrap or note_under)
     if max_height is None:
-        table_h = min(600, (n_rows * 44) + 48)
+        table_h = _tall_rows_height(df, wrap, note_under) if tall else min(600, (n_rows * 44) + 48)
     else:
         table_h = max_height
 
     headers_html = []
     for col in df.columns:
+        if col in notes:
+            continue
         c_str = str(col).upper()
         if any(
             w in c_str
@@ -347,6 +378,7 @@ def render_saas_table(
             headers_html.append(f'<th class="th-right">{_esc(str(col))}</th>')
 
     portfolio_class = "portfolio" if variant == "portfolio" else ""
+    tall_class = "tall" if tall else ""
     rows_html = []
     pct_text_cols = {c for c in df.columns if _is_pct_text_column(df[c])}
     # Plain dicts rather than iterrows(): a Series per row is ~3.4x the cost
@@ -361,6 +393,17 @@ def render_saas_table(
         cells_html = []
         for col in df.columns:
             val = row[col]
+            if col in notes:
+                continue
+            if col in note_under:
+                note = row.get(note_under[col])
+                cells_html.append(f'<td class="td-left"><div class="cell-main">{_esc(str(val))}</div>'
+                                  f'<div class="cell-note">{_esc(note_under[col])}: {_esc(str(note))}</div></td>'
+                                  if note not in (None, "") else f'<td class="td-left">{_esc(str(val))}</td>')
+                continue
+            if col in wrap and isinstance(val, str):
+                cells_html.append(f'<td class="td-left td-wrap"><div>{_esc(val)}</div></td>')
+                continue
             c_str = str(col).upper()
             portfolio_sign_class = ""
             if variant == "portfolio" and c_str in {"P&L (₹)", "P&L %", "DAY P&L (₹)", "DAY P&L %",
@@ -722,6 +765,10 @@ body::-webkit-scrollbar,
     background: var(--c-white);
 }}
 .saas-table td.td-left {{ text-align: left; }}
+.saas-table-wrapper.tall td {{ height: auto; padding-top: 11px; padding-bottom: 11px; vertical-align: top; }}
+.saas-table td .cell-note {{ white-space: normal; max-width: {_NOTE_EM}em; margin-top: 3px; font-size: var(--fs-12);
+    line-height: 1.35; color: var(--c-muted); }}
+.saas-table td.td-wrap > div {{ white-space: normal; max-width: {_WRAP_EM}em; line-height: 1.45; }}
 .saas-table td.td-center {{ text-align: center; }}
 .saas-table td.td-right {{ text-align: right; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }}
 .saas-table td.td-sector {{
@@ -771,7 +818,7 @@ body::-webkit-scrollbar,
 </style>
 </head>
 <body>
-<div class="saas-table-wrapper {portfolio_class}">
+<div class="saas-table-wrapper {portfolio_class} {tall_class}">
     <table class="saas-table">
         <thead>
             <tr>{"".join(headers_html)}</tr>

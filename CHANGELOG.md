@@ -2,6 +2,7 @@
 
 
 ## 2026-12-01
+- Configuration, Files the pages read: every column is on screen on a desktop. The Status column used to sit past the edge of the box, with no scrollbar to reach it. Which pages read each file is now a grey line under its name, and each file's rule wraps.
 - Prices: dividends NSE files in short form ("INTDIV", "SPLDIV") are now read as dividends. One of 10% of the price or more was left in the long file as a fall: INEOS Styrolution's Rs 105 of 6 Jun 2022 (11%). Two such texts the price does not bear out (SETCO 6 Feb 2026, PTC 8 Oct 2026) are not applied.
 - Configuration, Files the pages read: 15 more dated files are listed (26 in all), among them market caps, all-time highs, index members, index closes and the results calendar, each with its date, its rule and whether it is behind.
 - Index closes: a Nifty 50 or Nifty 500 value fetched while NSE is open is no longer stored as that day's close. On 35 days since 5 Oct a late nightly run stored a midday Nifty 50 as the close until NSE's replaced it the next night; no page and no frozen figure kept one.
