@@ -31,7 +31,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.engine.membership import load_history  # noqa: E402
 from src.loaders.former_members import (  # noqa: E402
-    META_FILE, MIN_SESSIONS, PRICES_FILE, load, out_of_date, symbols_needed, unavailable,
+    META_FILE, MIN_SESSIONS, PRICES_FILE, dates_behind, load, out_of_date, symbols_needed, unavailable,
 )
 from src.loaders.indices_loader import fetch_indices_data  # noqa: E402
 from src.loaders import nse_prices  # noqa: E402
@@ -80,6 +80,14 @@ def fetch(symbols: list[str], start: str = START) -> tuple[pd.DataFrame, dict[st
     return frame[frame.index >= pd.Timestamp(start)], source
 
 
+def newest_close():
+    """The newest NSE session on file: the Nifty 500's last close (daily_sync writes it first)."""
+    try:
+        return pd.to_datetime(pd.read_csv(Path(__file__).resolve().parents[1] / "data" / "benchmarks.csv", usecols=["date"])["date"]).max()
+    except (OSError, ValueError, KeyError):
+        return None
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--dry-run", action="store_true")
@@ -95,10 +103,17 @@ def main() -> int:
     old = load()
     if args.only_if_out_of_date:
         stale = out_of_date(needed, old.columns, unavailable())
-        if not stale:
-            print("former-member file is up to date: every former member is priced or listed unavailable")
+        newest = newest_close()
+        behind = dates_behind(old, newest)
+        if not stale and not behind:
+            print("former-member file is up to date: every former member is priced or listed unavailable, "
+                  "and it reaches the newest close")
             return 0
-        print(f"former-member file is out of date on: {', '.join(stale)}; rebuilding")
+        if stale:
+            print(f"former-member file is out of date on: {', '.join(stale)}; rebuilding")
+        if behind:
+            print(f"former-member file ends {old.index.max():%Y-%m-%d}, before the newest close "
+                  f"{pd.Timestamp(newest):%Y-%m-%d}; rebuilding")
     if args.dry_run or not needed:
         print(", ".join(needed))
         return 0
