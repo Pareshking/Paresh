@@ -90,4 +90,8 @@ def test_the_page_rows_are_the_registry_rows():
     from src.ui.views.config_view import FILE_RULES
     page = [d for d in ds.DATASETS if d.page]
     assert [r[0] for r in FILE_RULES] == [d.name for d in page]
-    assert len(FILE_RULES) == 11  # the S164 table: a row added or dropped is the owner's decision
+    # The S164 table's 11, and the 15 dated files the owner added on 1 Dec 2026 ("Yes, add the ... files to the
+    # Configuration table"): a row added or dropped is the owner's decision.
+    assert len(FILE_RULES) == 26
+    assert [d.name for d in page[:11]][:2] == ["Nifty 500 and Nifty 50", "NSE indices"]
+    assert all(d.readers and d.why for d in page), [d.file for d in page if not (d.readers and d.why)]

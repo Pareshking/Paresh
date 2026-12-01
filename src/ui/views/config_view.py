@@ -154,13 +154,16 @@ def _freshness_table() -> None:
     files = file_dates(session)
     if files:
         st.html('<div class="cfg-sub">Files the pages read</div>')
-        render_saas_table(pd.DataFrame(files))
+        # Every row in view: 26 rows pass the table's 600 px default, which would hide half of them behind a scroll.
+        render_saas_table(pd.DataFrame(files), max_height=len(files) * 44 + 48)
         st.caption("Each file against the prices’ session, by its own rule: how many sessions late it may be, and why. "
                    "A page that reads a late file says where its figure ends.")
 
 
 _DATA = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))), "data")
-DAILY, MONTHLY = _datasets.DAILY, _datasets.MONTHLY
+DAILY, MONTHLY, WEEKLY = _datasets.DAILY, _datasets.MONTHLY, _datasets.WEEKLY
+# Dated by a month, not a day: shown as "Oct 2026", not as the month's first day.
+_MONTH_DATED = ("month", "book_month", "through")
 
 # Staleness audit, 21 Nov 2026 (S164): the freshness table listed four sources, all current, and left out every
 # file that lagged. Each file a page reads, its date, and its rule: the `page` rows of src/core/datasets.py (S248),
@@ -204,8 +207,12 @@ def file_dates(session, root: str | None = None) -> list[dict]:
             # month's job has run (the 6th).
             months = (session.to_period("M") - last.to_period("M")).n
             allowed = _datasets.months_allowed(lag, session)
-            latest = f"{last:%b %Y}" if how == "month" else _fmt.date(last)
+            latest = f"{last:%b %Y}" if how in _MONTH_DATED else _fmt.date(last)
             status = "Within its rule" if months <= allowed else "Behind its rule"
+        elif kind == WEEKLY:
+            days = (session - last).days
+            latest = _fmt.date(last)
+            status = "Within its rule" if days <= lag else f"{days} days old, behind its rule"
         else:
             behind = _sessions_between(last, session)
             latest = _fmt.date(last)
@@ -214,6 +221,7 @@ def file_dates(session, root: str | None = None) -> list[dict]:
                       f"{behind} session{'s' if behind != 1 else ''} late, behind its rule")
         rule = ("On the session" if kind == DAILY and lag == 0 else
                 f"Up to {lag} session{'s' if lag != 1 else ''} late" if kind == DAILY else
+                f"Up to {lag} days old" if kind == WEEKLY else
                 "The last finished month") + f". {why[0].upper()}{why[1:]}."
         rows.append({"File": name, "Read by": readers, "Latest": latest, "Its rule": rule, "Status": status})
     return rows
