@@ -21,9 +21,13 @@ from __future__ import annotations
 
 import pandas as pd
 
+from src.loaders.nse_adjusted import SERIES_RANK
+
 RETURN_TOL = 0.07   # owner, 2026-09-27: a gap above 7% is flagged
 LEVEL_TOL = 0.01
-_RANK = {"EQ": 0, "BE": 1, "RR": 1, "IV": 1}   # the board a symbol is read from, best first
+# The boards a symbol is read from, best first: nse_adjusted's own ranking, so this check and the long
+# file cannot read different series again (S257).
+_RANK = {s: r for s, r in SERIES_RANK.items() if r <= 1}
 
 CHECK_COLUMNS = ["date", "symbol", "check", "nse_close", "nse_return",
                  "screener_close", "screener_return", "yahoo_return", "gap"]

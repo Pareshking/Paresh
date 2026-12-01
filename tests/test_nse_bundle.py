@@ -497,3 +497,15 @@ def test_source_check_reads_reits_as_the_long_file_does():
     closes = source_check.nse_closes(prices)
     assert closes.at["EMBASSY", "close"] == 410.0
     assert closes.at["ABC", "close"] == 100.0
+
+
+def test_no_reader_hard_codes_the_equity_series():
+    # S257: the cross-check read EQ/BE while the long file read RR too, so REITs looked missing.
+    # Every reader of index members takes its series from nse_adjusted (SERIES_RANK); a new
+    # hard-coded ["EQ", "BE"] outside research fails here. extra_universe keeps EQ/BE on purpose
+    # (the outside-the-index universe ranks companies, not REITs).
+    import pathlib
+    root = pathlib.Path(__file__).resolve().parents[1]
+    hits = [str(p.relative_to(root)) for d in ("src", "scripts") for p in (root / d).rglob("*.py")
+            if "research" not in p.parts and 'isin(["EQ", "BE"])' in p.read_text(encoding="utf-8")]
+    assert hits == []
