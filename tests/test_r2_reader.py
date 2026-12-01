@@ -176,3 +176,34 @@ def test_reader_rejects_a_pointer_that_disagrees_with_its_manifest():
     objects["archive/somewhere/else.parquet"] = b"adjusted"
     with pytest.raises(R2DatasetIntegrityError, match="object_key mismatch"):
         R2DatasetReader(FakeArchive(objects)).resolve_current("prices/yahoo")
+
+
+def _month_archive(as_of: str, body=b"zip-bytes"):
+    # The monthly record freezes are filed by month (freeze_bundle.publish passes
+    # as_of=month): archive/manifests/record/freezes/<system>/<YYYY-MM>/...
+    sha = sha256_bytes(body)
+    dataset = "record/freezes/750"
+    object_key = f"archive/record/freezes/750/{as_of}/revisions/{sha}/freeze_750_{as_of}.zip"
+    manifest_key = f"archive/manifests/{dataset}/{as_of}/revisions/{sha}.json"
+    manifest = {"dataset": dataset, "as_of": as_of, "schema_version": 1, "sha256": sha,
+                "revision_sha256": sha, "size_bytes": len(body), "object_key": object_key,
+                "created_at": "2026-12-01T17:58:30Z"}
+    pointer = {"dataset": dataset, "as_of": as_of, "revision_sha256": sha,
+               "object_key": object_key, "manifest_key": manifest_key}
+    return FakeArchive({f"archive/manifests/{dataset}/{as_of}/current.json": json.dumps(pointer).encode(),
+                        manifest_key: json.dumps(manifest).encode(), object_key: body}), dataset
+
+
+def test_reader_reads_a_month_filed_freeze_bundle():
+    # 1 Dec 2026: the replay step's first run failed "manifest has invalid as_of" on
+    # every November bundle, because the reader accepted only a day.
+    archive, dataset = _month_archive("2026-11")
+    reader = R2DatasetReader(archive)
+    assert reader.read_bytes(reader.resolve_current(dataset, as_of="2026-11")) == b"zip-bytes"
+
+
+@pytest.mark.parametrize("bad", ["2026-13", "2026-1", "202611", "2026-W4"])
+def test_reader_still_rejects_a_malformed_month(bad):
+    archive, dataset = _month_archive(bad)
+    with pytest.raises(R2DatasetIntegrityError, match="invalid as_of"):
+        R2DatasetReader(archive).resolve_current(dataset, as_of=bad)
