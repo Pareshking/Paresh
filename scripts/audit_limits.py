@@ -51,7 +51,10 @@ def _share(baseline: float) -> float:
 # all 2008 holidays among the first 15 listed), not the settled count.
 HISTORY_MISSING_WEEKDAYS = 35       # weekdays neither held nor a known closed day (2008 holidays)
 HISTORY_GAP_DAYS = 73               # sessions whose previous close says one is missing before them
-HISTORY_ACTIONS_NO_MOVE = 82        # splits / bonuses the price does not confirm
+# 82 -> 84 (S253, 1 Dec 2026): reading NSE's INTDIV adds two large dividends the price does not
+# confirm, so they stay unapplied: SETCO Rs 13 on 6 Feb 2026 (79% of the close, the price fell 5%)
+# and PTC Rs 23 dated 8 Oct 2026 (NSE's yearly list has it on 10 Aug, applied there).
+HISTORY_ACTIONS_NO_MOVE = 84        # actions the price does not confirm
 HISTORY_UNEXPLAINED_JUMPS = 922     # one-day moves beyond 1.8x no action explains
 HISTORY_RENAMES_REFUSED = 56        # automatic renames the continuity check refused
 # Not in the 2 Oct summary: the 73 holiday copies the mirror filed (docs/PRICE_PIPELINE.md,

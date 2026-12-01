@@ -2,6 +2,7 @@
 
 
 ## 2026-12-01
+- Prices: dividends NSE files in short form ("INTDIV", "SPLDIV") are now read as dividends. One of 10% of the price or more was left in the long file as a fall: INEOS Styrolution's Rs 105 of 6 Jun 2022 (11%). Two such texts the price does not bear out (SETCO 6 Feb 2026, PTC 8 Oct 2026) are not applied.
 - Configuration, Files the pages read: 15 more dated files are listed (26 in all), among them market caps, all-time highs, index members, index closes and the results calendar, each with its date, its rule and whether it is behind.
 - Index closes: a Nifty 50 or Nifty 500 value fetched while NSE is open is no longer stored as that day's close. On 35 days since 5 Oct a late nightly run stored a midday Nifty 50 as the close until NSE's replaced it the next night; no page and no frozen figure kept one.
 - Prices: the nightly price sync is scheduled four hours earlier, by a month of GitHub's real start times (it starts them 5-9 hours late), so the previous day's prices should reach the site by about 05:00 IST on most nights; from 19 to 30 Nov they came after 06:00 on 7 of 12. A price is still kept only once it is final, at 22:30 IST.
