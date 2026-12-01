@@ -171,6 +171,22 @@ def weekdays_between(start: date, end: date) -> list[date]:
     return out
 
 
+def settled_only(frame: pd.DataFrame, now=None) -> pd.DataFrame:
+    """Drop Screener rows for a session not yet settled (S251, 1 Dec 2026).
+
+    Screener's chart carries the day's moving price during market hours. GitHub started the daily sync's
+    07:30 IST slot at 11:28 IST on 1 Dec, and the top-up stored Nifty 50 25,898.60 as 1 Dec's close. A row is
+    a close only once its session has settled (market_time.session_is_complete); NSE's rows are closes by
+    construction and are kept. An earlier run's unsettled Screener row goes too, so a later run cleans it."""
+    from src.core.market_time import session_is_complete
+
+    if frame.empty:
+        return frame
+    keep = [not (src == "screener" and not session_is_complete(d.date(), now=now))
+            for d, src in zip(frame.index, frame["source"])]
+    return frame[keep]
+
+
 def weekdays_after(last: date | None, today: date, limit: int) -> list[date]:
     """Weekdays after `last` up to `today`, oldest first, at most `limit` (the newest)."""
     start = (last + timedelta(days=1)) if last else today - timedelta(days=limit * 7 // 5 + 7)
@@ -262,7 +278,8 @@ def main(argv=None) -> int:
         # Anything NSE did not give (a refusal, a late bundle) from Screener's
         # last year; an NSE row for the same date still wins.
         try:
-            recent = screener_rows(365)
+            frame = settled_only(frame)
+            recent = settled_only(screener_rows(365))
             newest = frame.index.max() if len(frame) else None
             if newest is not None:
                 recent = recent[recent.index > newest]
