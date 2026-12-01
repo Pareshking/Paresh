@@ -1,0 +1,983 @@
+{
+ "1000": {
+  "2026-11": {
+   "as_of": "2026-12-01",
+   "book": [
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 2276.89990234375,
+     "Return %": 0.0,
+     "Symbol": "ANANDRATHI",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 1774.5999755859375,
+     "Return %": 0.0,
+     "Symbol": "ATHERENERG",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 617.2000122070312,
+     "Return %": 0.0,
+     "Symbol": "BLISSGVS",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 340.5,
+     "Return %": 0.0,
+     "Symbol": "CUPID",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 9945.5,
+     "Return %": 0.0,
+     "Symbol": "DIVISLAB",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 3066.60009765625,
+     "Return %": 0.0,
+     "Symbol": "GLAND",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 3515.89990234375,
+     "Return %": 0.0,
+     "Symbol": "KPL",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 235.07000732421875,
+     "Return %": 0.0,
+     "Symbol": "KRISHANA",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 2348.0,
+     "Return %": 0.0,
+     "Symbol": "LAURUSLABS",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 1125.0,
+     "Return %": 0.0,
+     "Symbol": "RAYMOND",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 400.6000061035156,
+     "Return %": 0.0,
+     "Symbol": "SETL",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 878.9000244140625,
+     "Return %": 0.0,
+     "Symbol": "SGMART",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 924.5499877929688,
+     "Return %": 0.0,
+     "Symbol": "SHILPAMED",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 873.6500244140625,
+     "Return %": 0.0,
+     "Symbol": "SHREEJISPG",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 870.75,
+     "Return %": 0.0,
+     "Symbol": "SKYGOLD",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 905.9500122070312,
+     "Return %": 0.0,
+     "Symbol": "SONACOMS",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 486.95001220703125,
+     "Return %": 0.0,
+     "Symbol": "SSWL",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 157.9600067138672,
+     "Return %": 0.0,
+     "Symbol": "TFCILTD",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 671.0499877929688,
+     "Return %": 0.0,
+     "Symbol": "THELEELA",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 242.33999633789062,
+     "Return %": 0.0,
+     "Symbol": "WELSPUNLIV",
+     "Weight %": 4.999999999999999
+    }
+   ],
+   "freeze_revision": "49f60aa92d5f5421870a48cd3e683be5bed04b8e1c64ca14f4beb54906f4896a",
+   "screener_store_sha256": "10b2d269018456be1ed3bf4d9e5be48625610777c5d1c880365519f3f9ac9c37"
+  }
+ },
+ "750": {
+  "2026-11": {
+   "as_of": "2026-12-01",
+   "book": [
+    {
+     "Action": "\u26aa HOLD (Retained)",
+     "Period": "01 Oct 2026 \u2192 02 Nov 2026",
+     "Period Start": "2026-10-01",
+     "Price": 1670.0,
+     "Return %": -0.00813681271555522,
+     "Symbol": "AETHER",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\ud83d\udd34 SELL (Exit)",
+     "Period": "01 Oct 2026 \u2192 02 Nov 2026",
+     "Period Start": "2026-10-01",
+     "Price": 2117.5,
+     "Return %": 0.07766297200359751,
+     "Symbol": "ANANDRATHI",
+     "Weight %": 0.0
+    },
+    {
+     "Action": "\ud83d\udd34 SELL (Exit)",
+     "Period": "01 Oct 2026 \u2192 02 Nov 2026",
+     "Period Start": "2026-10-01",
+     "Price": 1406.0999755859375,
+     "Return %": 0.8236171426585681,
+     "Symbol": "ATHERENERG",
+     "Weight %": 0.0
+    },
+    {
+     "Action": "\u26aa HOLD (Retained)",
+     "Period": "01 Oct 2026 \u2192 02 Nov 2026",
+     "Period Start": "2026-10-01",
+     "Price": 2280.199951171875,
+     "Return %": -0.016561780758653333,
+     "Symbol": "AVALON",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\u26aa HOLD (Retained)",
+     "Period": "01 Oct 2026 \u2192 02 Nov 2026",
+     "Period Start": "2026-10-01",
+     "Price": 3799.60009765625,
+     "Return %": 1.1223258638368194,
+     "Symbol": "CPPLUS",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\u26aa HOLD (Retained)",
+     "Period": "01 Oct 2026 \u2192 02 Nov 2026",
+     "Period Start": "2026-10-01",
+     "Price": 312.5,
+     "Return %": 1.4660668954361147,
+     "Symbol": "CUPID",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\u26aa HOLD (Retained)",
+     "Period": "01 Oct 2026 \u2192 02 Nov 2026",
+     "Period Start": "2026-10-01",
+     "Price": 345.0,
+     "Return %": 0.06860769235786357,
+     "Symbol": "DIACABS",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\u26aa HOLD (Retained)",
+     "Period": "01 Oct 2026 \u2192 02 Nov 2026",
+     "Period Start": "2026-10-01",
+     "Price": 9249.0,
+     "Return %": 0.00916530278232397,
+     "Symbol": "DIVISLAB",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "01 Oct 2026 \u2192 02 Nov 2026",
+     "Period Start": "2026-10-01",
+     "Price": 648.0,
+     "Return %": 0.0,
+     "Symbol": "E2E",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "01 Oct 2026 \u2192 02 Nov 2026",
+     "Period Start": "2026-10-01",
+     "Price": 204.0500030517578,
+     "Return %": 0.0,
+     "Symbol": "EMIL",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\u26aa HOLD (Retained)",
+     "Period": "01 Oct 2026 \u2192 02 Nov 2026",
+     "Period Start": "2026-10-01",
+     "Price": 238.36000061035156,
+     "Return %": 0.8911456591475404,
+     "Symbol": "HFCL",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\ud83d\udd34 SELL (Exit)",
+     "Period": "01 Oct 2026 \u2192 02 Nov 2026",
+     "Period Start": "2026-10-01",
+     "Price": 427.8999938964844,
+     "Return %": -0.06612836644110831,
+     "Symbol": "HONASA",
+     "Weight %": 0.0
+    },
+    {
+     "Action": "\u26aa HOLD (Retained)",
+     "Period": "01 Oct 2026 \u2192 02 Nov 2026",
+     "Period Start": "2026-10-01",
+     "Price": 1984.0,
+     "Return %": 0.42898297688902365,
+     "Symbol": "LAURUSLABS",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\ud83d\udd34 SELL (Exit)",
+     "Period": "01 Oct 2026 \u2192 02 Nov 2026",
+     "Period Start": "2026-10-01",
+     "Price": 336.20001220703125,
+     "Return %": -0.025648386897632713,
+     "Symbol": "QUESS",
+     "Weight %": 0.0
+    },
+    {
+     "Action": "\ud83d\udd34 SELL (Exit)",
+     "Period": "01 Oct 2026 \u2192 02 Nov 2026",
+     "Period Start": "2026-10-01",
+     "Price": 2518.199951171875,
+     "Return %": 0.05731200520570923,
+     "Symbol": "RRKABEL",
+     "Weight %": 0.0
+    },
+    {
+     "Action": "\ud83d\udd34 SELL (Exit)",
+     "Period": "01 Oct 2026 \u2192 02 Nov 2026",
+     "Period Start": "2026-10-01",
+     "Price": 1630.9000244140625,
+     "Return %": 0.6700630226824782,
+     "Symbol": "RUBICON",
+     "Weight %": 0.0
+    },
+    {
+     "Action": "\u26aa HOLD (Retained)",
+     "Period": "01 Oct 2026 \u2192 02 Nov 2026",
+     "Period Start": "2026-10-01",
+     "Price": 4276.60009765625,
+     "Return %": 0.917843977284049,
+     "Symbol": "SANSERA",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\u26aa HOLD (Retained)",
+     "Period": "01 Oct 2026 \u2192 02 Nov 2026",
+     "Period Start": "2026-10-01",
+     "Price": 1064.0999755859375,
+     "Return %": 0.7065191186231572,
+     "Symbol": "SHILPAMED",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "01 Oct 2026 \u2192 02 Nov 2026",
+     "Period Start": "2026-10-01",
+     "Price": 775.3499755859375,
+     "Return %": 0.0,
+     "Symbol": "SHREEJISPG",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "01 Oct 2026 \u2192 02 Nov 2026",
+     "Period Start": "2026-10-01",
+     "Price": 1076.9000244140625,
+     "Return %": 0.0,
+     "Symbol": "SIGMAADV",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "01 Oct 2026 \u2192 02 Nov 2026",
+     "Period Start": "2026-10-01",
+     "Price": 810.6500244140625,
+     "Return %": 0.0,
+     "Symbol": "SKYGOLD",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\u26aa HOLD (Retained)",
+     "Period": "01 Oct 2026 \u2192 02 Nov 2026",
+     "Period Start": "2026-10-01",
+     "Price": 805.0,
+     "Return %": 0.02547770700636942,
+     "Symbol": "SONACOMS",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\u26aa HOLD (Retained)",
+     "Period": "01 Oct 2026 \u2192 02 Nov 2026",
+     "Period Start": "2026-10-01",
+     "Price": 955.3499755859375,
+     "Return %": 4.264216431987528,
+     "Symbol": "STLTECH",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "01 Oct 2026 \u2192 02 Nov 2026",
+     "Period Start": "2026-10-01",
+     "Price": 1717.9000244140625,
+     "Return %": 0.0,
+     "Symbol": "SYRMA",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\ud83d\udd34 SELL (Exit)",
+     "Period": "01 Oct 2026 \u2192 02 Nov 2026",
+     "Period Start": "2026-10-01",
+     "Price": 401.6499938964844,
+     "Return %": -0.08539223618625269,
+     "Symbol": "UTLSOLAR",
+     "Weight %": 0.0
+    },
+    {
+     "Action": "\u26aa HOLD (Retained)",
+     "Period": "01 Oct 2026 \u2192 02 Nov 2026",
+     "Period Start": "2026-10-01",
+     "Price": 2605.800048828125,
+     "Return %": 1.103317457000243,
+     "Symbol": "WELCORP",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "01 Oct 2026 \u2192 02 Nov 2026",
+     "Period Start": "2026-10-01",
+     "Price": 239.1699981689453,
+     "Return %": 0.0,
+     "Symbol": "WELSPUNLIV",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 3892.60009765625,
+     "Return %": 0.0,
+     "Symbol": "ACUTAAS",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\ud83d\udd34 SELL (Exit)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 1521.800048828125,
+     "Return %": -0.09615721746090555,
+     "Symbol": "AETHER",
+     "Weight %": 0.0
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 2276.89990234375,
+     "Return %": 0.0,
+     "Symbol": "ANANDRATHI",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 1774.5999755859375,
+     "Return %": 0.0,
+     "Symbol": "ATHERENERG",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\ud83d\udd34 SELL (Exit)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 2052.199951171875,
+     "Return %": -0.11489697889414596,
+     "Symbol": "AVALON",
+     "Weight %": 0.0
+    },
+    {
+     "Action": "\ud83d\udd34 SELL (Exit)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 3849.300048828125,
+     "Return %": 1.1500865463014192,
+     "Symbol": "CPPLUS",
+     "Weight %": 0.0
+    },
+    {
+     "Action": "\u26aa HOLD (Retained)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 340.5,
+     "Return %": 1.6870264892671902,
+     "Symbol": "CUPID",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\u26aa HOLD (Retained)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 350.0,
+     "Return %": 0.08409476036304997,
+     "Symbol": "DIACABS",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\u26aa HOLD (Retained)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 9945.5,
+     "Return %": 0.08516093835242766,
+     "Symbol": "DIVISLAB",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\ud83d\udd34 SELL (Exit)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 496.45001220703125,
+     "Return %": -0.23387343795211224,
+     "Symbol": "E2E",
+     "Weight %": 0.0
+    },
+    {
+     "Action": "\ud83d\udd34 SELL (Exit)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 155.27000427246094,
+     "Return %": -0.2390590445956705,
+     "Symbol": "EMIL",
+     "Weight %": 0.0
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 3066.60009765625,
+     "Return %": 0.0,
+     "Symbol": "GLAND",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\ud83d\udd34 SELL (Exit)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 219.72999572753906,
+     "Return %": 0.7433354025029184,
+     "Symbol": "HFCL",
+     "Weight %": 0.0
+    },
+    {
+     "Action": "\u26aa HOLD (Retained)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 2348.0,
+     "Return %": 0.6911552569230985,
+     "Symbol": "LAURUSLABS",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 185.8300018310547,
+     "Return %": 0.0,
+     "Symbol": "MBAPL",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 1512.699951171875,
+     "Return %": 0.0,
+     "Symbol": "PVRINOX",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 1542.300048828125,
+     "Return %": 0.0,
+     "Symbol": "SAILIFE",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\u26aa HOLD (Retained)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 4157.39990234375,
+     "Return %": 0.8643885754576199,
+     "Symbol": "SANSERA",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 878.9000244140625,
+     "Return %": 0.0,
+     "Symbol": "SGMART",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\u26aa HOLD (Retained)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 924.5499877929688,
+     "Return %": 0.48271991964169225,
+     "Symbol": "SHILPAMED",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\u26aa HOLD (Retained)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 873.6500244140625,
+     "Return %": 0.12678152050477465,
+     "Symbol": "SHREEJISPG",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\ud83d\udd34 SELL (Exit)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 901.0499877929688,
+     "Return %": -0.16329281514945937,
+     "Symbol": "SIGMAADV",
+     "Weight %": 0.0
+    },
+    {
+     "Action": "\u26aa HOLD (Retained)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 870.75,
+     "Return %": 0.07413800502797452,
+     "Symbol": "SKYGOLD",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\u26aa HOLD (Retained)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 905.9500122070312,
+     "Return %": 0.15407644867137749,
+     "Symbol": "SONACOMS",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\ud83d\udd34 SELL (Exit)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 783.2999877929688,
+     "Return %": 3.316178125598805,
+     "Symbol": "STLTECH",
+     "Weight %": 0.0
+    },
+    {
+     "Action": "\u26aa HOLD (Retained)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 1512.0,
+     "Return %": -0.11985565020542477,
+     "Symbol": "SYRMA",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 671.0499877929688,
+     "Return %": 0.0,
+     "Symbol": "THELEELA",
+     "Weight %": 4.999999999999999
+    },
+    {
+     "Action": "\ud83d\udd34 SELL (Exit)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 2315.0,
+     "Return %": 0.8685930699653337,
+     "Symbol": "WELCORP",
+     "Weight %": 0.0
+    },
+    {
+     "Action": "\u26aa HOLD (Retained)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 242.33999633789062,
+     "Return %": 0.013254163119180484,
+     "Symbol": "WELSPUNLIV",
+     "Weight %": 4.999999999999999
+    }
+   ],
+   "freeze_revision": "509742b31d75b5736e2c56ad3fe9a80713b320b424527b37055ab2ac4c79927c",
+   "screener_store_sha256": "10b2d269018456be1ed3bf4d9e5be48625610777c5d1c880365519f3f9ac9c37"
+  }
+ },
+ "shadow": {
+  "2026-11": {
+   "as_of": "2026-12-01",
+   "book": [
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 3892.60009765625,
+     "Return %": 0.0,
+     "Symbol": "ACUTAAS",
+     "Weight %": 3.3333333333333335
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 2276.89990234375,
+     "Return %": 0.0,
+     "Symbol": "ANANDRATHI",
+     "Weight %": 3.3333333333333335
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 1774.5999755859375,
+     "Return %": 0.0,
+     "Symbol": "ATHERENERG",
+     "Weight %": 3.3333333333333335
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 3849.300048828125,
+     "Return %": 0.0,
+     "Symbol": "CPPLUS",
+     "Weight %": 3.3333333333333335
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 340.5,
+     "Return %": 0.0,
+     "Symbol": "CUPID",
+     "Weight %": 3.3333333333333335
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 350.0,
+     "Return %": 0.0,
+     "Symbol": "DIACABS",
+     "Weight %": 3.3333333333333335
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 9945.5,
+     "Return %": 0.0,
+     "Symbol": "DIVISLAB",
+     "Weight %": 3.3333333333333335
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 3066.60009765625,
+     "Return %": 0.0,
+     "Symbol": "GLAND",
+     "Weight %": 3.3333333333333335
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 219.72999572753906,
+     "Return %": 0.0,
+     "Symbol": "HFCL",
+     "Weight %": 3.3333333333333335
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 2348.0,
+     "Return %": 0.0,
+     "Symbol": "LAURUSLABS",
+     "Weight %": 3.3333333333333335
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 664.75,
+     "Return %": 0.0,
+     "Symbol": "LENSKART",
+     "Weight %": 3.3333333333333335
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 248.02999877929688,
+     "Return %": 0.0,
+     "Symbol": "LOTUSDEV",
+     "Weight %": 3.3333333333333335
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 185.8300018310547,
+     "Return %": 0.0,
+     "Symbol": "MBAPL",
+     "Weight %": 3.3333333333333335
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 401.6499938964844,
+     "Return %": 0.0,
+     "Symbol": "NAZARA",
+     "Weight %": 3.3333333333333335
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 79.3499984741211,
+     "Return %": 0.0,
+     "Symbol": "PAISALO",
+     "Weight %": 3.3333333333333335
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 1512.699951171875,
+     "Return %": 0.0,
+     "Symbol": "PVRINOX",
+     "Weight %": 3.3333333333333335
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 1542.300048828125,
+     "Return %": 0.0,
+     "Symbol": "SAILIFE",
+     "Weight %": 3.3333333333333335
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 4157.39990234375,
+     "Return %": 0.0,
+     "Symbol": "SANSERA",
+     "Weight %": 3.3333333333333335
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 878.9000244140625,
+     "Return %": 0.0,
+     "Symbol": "SGMART",
+     "Weight %": 3.3333333333333335
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 272.8999938964844,
+     "Return %": 0.0,
+     "Symbol": "SHADOWFAX",
+     "Weight %": 3.3333333333333335
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 924.5499877929688,
+     "Return %": 0.0,
+     "Symbol": "SHILPAMED",
+     "Weight %": 3.3333333333333335
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 873.6500244140625,
+     "Return %": 0.0,
+     "Symbol": "SHREEJISPG",
+     "Weight %": 3.3333333333333335
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 870.75,
+     "Return %": 0.0,
+     "Symbol": "SKYGOLD",
+     "Weight %": 3.3333333333333335
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 905.9500122070312,
+     "Return %": 0.0,
+     "Symbol": "SONACOMS",
+     "Weight %": 3.3333333333333335
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 54.5099983215332,
+     "Return %": 0.0,
+     "Symbol": "SOUTHBANK",
+     "Weight %": 3.3333333333333335
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 783.2999877929688,
+     "Return %": 0.0,
+     "Symbol": "STLTECH",
+     "Weight %": 3.3333333333333335
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 671.0499877929688,
+     "Return %": 0.0,
+     "Symbol": "THELEELA",
+     "Weight %": 3.3333333333333335
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 2315.0,
+     "Return %": 0.0,
+     "Symbol": "WELCORP",
+     "Weight %": 3.3333333333333335
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 242.33999633789062,
+     "Return %": 0.0,
+     "Symbol": "WELSPUNLIV",
+     "Weight %": 3.3333333333333335
+    },
+    {
+     "Action": "\ud83d\udfe2 BUY (Entry)",
+     "Period": "02 Nov 2026 \u2192 30 Nov 2026",
+     "Period Start": "2026-11-02",
+     "Price": 1240.5,
+     "Return %": 0.0,
+     "Symbol": "ZYDUSLIFE",
+     "Weight %": 3.3333333333333335
+    }
+   ],
+   "freeze_revision": "c3b9ebd46739f2c0aaf15ef994149acba12cdfdb76f06b7c7159c4d0d5689d81",
+   "screener_store_sha256": "10b2d269018456be1ed3bf4d9e5be48625610777c5d1c880365519f3f9ac9c37"
+  }
+ }
+}

@@ -131,3 +131,22 @@ date,kind,name,weight
 2026-10-01,size,Large,5.0
 2026-10-01,size,Mid,5.0
 2026-10-01,size,Other,0.0
+2026-11-02,industry,Healthcare,30.0
+2026-11-02,industry,Automobile and Auto Components,15.0
+2026-11-02,industry,Capital Goods,10.0
+2026-11-02,industry,Chemicals,5.0
+2026-11-02,industry,Consumer Durables,5.0
+2026-11-02,industry,Consumer Services,5.0
+2026-11-02,industry,Fast Moving Consumer Goods,5.0
+2026-11-02,industry,Financial Services,5.0
+2026-11-02,industry,Media Entertainment & Publication,5.0
+2026-11-02,industry,Metals & Mining,5.0
+2026-11-02,industry,Services,5.0
+2026-11-02,industry,Textiles,5.0
+2026-11-02,size,Small,55.0
+2026-11-02,size,Micro,35.0
+2026-11-02,size,Large,5.0
+2026-11-02,size,Mid,5.0
+2026-11-02,size,Nano Cap,0.0
+2026-11-02,size,Ultra Nano Cap,0.0
+2026-11-02,size,Other,0.0
