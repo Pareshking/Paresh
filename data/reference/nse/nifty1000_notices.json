@@ -112,6 +112,28 @@
       "mentions": false,
       "included": [],
       "excluded": []
+    },
+    {
+      "issued": "2026-11-30",
+      "notice": "ind_prs30112026.pdf",
+      "title": "Inclusion in Nifty IPO index w.e.f. December 03, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs30112026.pdf",
+      "sha256": "4fc3c17373979b3e973123eb6f85259827672393ec7afbec55f8f90d4ebda6c4",
+      "effective": "2026-12-03",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-12-01",
+      "notice": "ind_prs01122026.pdf",
+      "title": "Replacements in Nifty India FPI 150 index w.e.f. December 31, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs01122026.pdf",
+      "sha256": "dcf1747bb74f05783b494e8be5c3fbb3f88f0aab4a38b81d3b6a3c9baa018ec8",
+      "effective": "2026-12-31",
+      "mentions": false,
+      "included": [],
+      "excluded": []
     }
   ]
 }
