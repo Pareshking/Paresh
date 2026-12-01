@@ -488,6 +488,19 @@ def test_a_nifty_1000_member_joins_only_by_backfill_and_is_then_extended(monkeyp
 
 
 
+def test_a_leaver_keeps_its_column_and_is_extended(monkeypatch):
+    # S263 C-F2: a stock that leaves every list today is not dropped from the file, history included;
+    # while NSE still deals in it, its new sessions are added.
+    mod = _script()
+    monkeypatch.setattr(mod, "needed", lambda notes, nifty_1000=False: ["AAA"])
+    empty = pd.DataFrame(columns=npx.ACTION_COLS)
+    closes = pd.DataFrame({"AAA": [10.0, 10.5], "GONE": [3.0, 3.1]},
+                          index=pd.DatetimeIndex(["2026-02-02", "2026-02-03"]))
+    merged, _, n = mod.merge_sessions(closes, empty, _session("2026-02-04", AAA=11.0, GONE=3.2), pd.DataFrame(), {})
+    assert n == 1 and list(merged.columns) == ["AAA", "GONE"]
+    assert list(merged["GONE"]) == [3.0, 3.1, 3.2]
+
+
 def test_a_short_column_gets_its_earlier_sessions_and_no_stored_close_moves():
     # 22 Nov 2026: 237 columns started on 5 Oct (R2's daily dataset holds most securities only from then).
     mod = _script()

@@ -206,9 +206,10 @@ def merge_sessions(closes: pd.DataFrame, actions: pd.DataFrame, prices: pd.DataF
     wide = na.wide(prices)["close"]
     wide.index = pd.DatetimeIndex(wide.index)
     # A Nifty 1000 member joins only by --backfill (whole span); once on file it is extended.
+    # A column already on file is never dropped, history included (S263 C-F2): a stock that leaves today's lists
+    # keeps the closes a past month's book or replay was priced on.
     base = set(needed(notes))
-    cols = [s for s in needed(notes, nifty_1000=True)
-            if s in closes.columns or (s in base and s in wide.columns)]
+    cols = sorted(set(closes.columns) | {s for s in needed(notes, nifty_1000=True) if s in base and s in wide.columns})
     merged = pd.concat([closes.reindex(columns=cols), wide.reindex(columns=cols)]).sort_index()
     merged = merged[~merged.index.duplicated(keep="first")]
     acts = pd.concat([actions, keep_actions(new_actions, set(cols))], ignore_index=True)
