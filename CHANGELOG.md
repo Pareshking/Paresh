@@ -2,6 +2,7 @@
 
 
 ## 2026-12-01
+- Configuration, Files the pages read: 15 more dated files are listed (26 in all), among them market caps, all-time highs, index members, index closes and the results calendar, each with its date, its rule and whether it is behind.
 - Index closes: a Nifty 50 or Nifty 500 value fetched while NSE is open is no longer stored as that day's close. On 1 Dec a sync started by hand in market hours stored 11:28 IST's Nifty 50 as the close; no page showed it.
 - Portfolio (Nano Cap, Combined): a holding that has left its list (BODALCHEM) was valued at its 13 Nov close; the stocks that left a list are now repriced each night when their file falls behind the newest close (S250).
 - Configuration (owner only): "Sync everything behind" at the foot of the page starts the night catch-up now. It runs only the jobs whose files are behind, prices first, one after another; it leaves a running job to finish, never starts the track record, and retries a job the night found with nothing new. One press in ten minutes. It needs a GitHub token in the app's secrets.

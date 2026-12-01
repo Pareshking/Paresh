@@ -175,7 +175,7 @@ DATASETS: tuple[Dataset, ...] = (
     Dataset("data/book_exposure.csv", "Model book’s exposure", "book_month", MONTHLY, "monthly_track_record.yml",
             "scripts/update_track_record.py", lag=1,
             page=True, readers="Portfolio, Actions",
-            why="the last frozen book’s industries and sizes, written by the month’s freeze on the 1st to 5th"),
+            why="the last frozen book’s sectors and sizes, written by the month’s freeze on the 1st to 5th"),
     # Not in the app pack: the pages read the committed copy (Portfolio values a holding that left its list with it).
     # Rebuilt nightly when it falls behind the newest close (S250, #738), and by the month's freeze.
     Dataset("data/former_member_prices.parquet", "Prices of stocks that left a list", "parquet", DAILY, "daily_sync.yml",
