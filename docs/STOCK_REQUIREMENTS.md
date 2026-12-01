@@ -44,7 +44,7 @@ data-heavy pages that S151 counts.
 | 3 | Share gives the short public link `/?stock=SYMBOL` | Owner 20 Nov 2026: "Let's not change the url, happy with slow loading" (commit 4d3754d, #569, reverting #568) | Toolbar | Share |
 | 4 | A link to the stock on TradingView, in a new tab | Live page | Toolbar | TradingView |
 | 5 | Company name, symbol, index membership by exact tag (a MID150 stock never gets a Nifty 50 badge), industry | Live page; the exact-tag fix in `_render_identity` | Top | SANSERA\|Stock |
-| 6 | Price with paise and its close date; market cap in Cr | CHANGELOG 7 Nov ("Share prices carry paise everywhere ... every level on the stock page (₹2,340.00, 52W high ₹2,406.00)") | Top | ₹ + 20 Nov |
+| 6 | Price with paise and its close date; market cap in Cr | CHANGELOG 7 Nov ("Share prices carry paise everywhere ... every level on the stock page (₹2,340.00, 52W high ₹2,406.00)") | Top | ₹ + {date} |
 | 7 | Name, price and rank in Source Serif 4 | CHANGELOG 7 Nov ("Editorial type on every page": "the stock page's name, price and rank ... are in Source Serif 4"); THEME.md (`--fs-44`) | Top | Rank of 750 |
 | 8 | Rank of all ranked stocks, with where it stood before and the score; horizons scored | Live page; CHANGELOG 7 Oct (S23: "the stock page's past ranks (-2M, -3M, -6M)") | Rank | Score + horizons scored |
 | 9 | Passes both filters, one or neither, and by how much: distance to the 50D EMA, distance to the 52W high (with its date); the all-time high | Live page; names: CHANGELOG 7 Nov ("From 52W high" for the distance, "Near 52W high" for the filter), 12 Oct ("52W high and 50D EMA in labels"); the 52W high from day closes (owner 10 Nov, DATA_CORRECTNESS §5) and only after 126 sessions (S3, owner 13 Oct) | Filters | 50D EMA + 52W high |
