@@ -1,6 +1,9 @@
 # Changelog
 
 
+## 2026-12-01
+- Indices and Sectors: if GitHub skips the nightly download of NSE's index closes, the 05:07 IST catch-up now fetches them. On 30 Nov it was skipped, and both pages showed 27 Nov's closes (Sectors' NSE index rows read "–") until it was run by hand at 08:00 IST on 1 Dec.
+
 ## 2026-11-30
 - Indices: the headline names the index: "Is the Nifty 50 cheap or dear against its own past?"
 - Market, from "Today's charts" down: one sentence answers first (the shares above the averages chosen and the day's new highs and lows); Participation shades the usual range of the 200D EMA share; the highs-and-lows bars name the period's busiest days; the list of new highs and lows opens with how many stocks made each.

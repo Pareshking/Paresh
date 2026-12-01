@@ -11,6 +11,7 @@ name: Price sync catch-up (if the nightly run was missed)
 #   both current, or a Screener run already queued or running -> nothing; the run ends green
 # If the daily sync does not chain after a dispatched Screener run, the second slot finds the store current
 # and the daily sync not since, and dispatches it.
+# The same check runs for NSE's index closes (S246): if data/nse_indices_recent.csv is behind, dispatch nse_indices.yml.
 # Read by: nobody but this run (no file is written). Times: past the main run's worst start so far
 # (7.3 h late, ~40 min a run), so a normal night is left alone; two tries in case one slot is dropped.
 
@@ -70,4 +71,25 @@ jobs:
             daily)    gh workflow run daily_sync.yml --repo "$REPO" --ref main ;;
             none)     ;;
             *)        echo "::error::unexpected decision '$action'"; exit 1 ;;
+          esac
+      # S246 (1 Dec 2026): GitHub never started nse_indices.yml's 30 Nov 14:10 UTC slot, and the Indices
+      # and Sectors pages kept 27 Nov's index closes into the morning. The same rule as the prices: run the
+      # index job only when the app's copy (data/nse_indices_recent.csv, as on main now) is behind the newest
+      # settled session. Runs even when the price step failed, so one cannot hide the other.
+      - name: Catch up the index closes if their nightly run was missed
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          busy=$(gh run list --repo "$REPO" --workflow nse_indices.yml --json status \
+                   -q '[.[] | select(.status=="queued" or .status=="in_progress" or .status=="waiting" or .status=="pending" or .status=="requested")] | length')
+          if [ "$busy" != "0" ]; then
+            echo "An index run is already queued or running: nothing to catch up."
+            exit 0
+          fi
+          action=$(python scripts/screener_catchup.py --indices data/nse_indices_recent.csv)
+          echo "Decision: $action"
+          case "$action" in
+            indices) gh workflow run nse_indices.yml --repo "$REPO" --ref main ;;
+            none)    ;;
+            *)       echo "::error::unexpected decision '$action'"; exit 1 ;;
           esac
