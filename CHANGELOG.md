@@ -2,6 +2,7 @@
 
 
 ## 2026-12-01
+- Dashboard (Nano Cap), momentum tiles: every stock of each month's Nano Cap list is counted (532 of 532; about a quarter were left out because NSE's long file does not hold them), priced as the Nano Cap record is.
 - Market, Today's charts (Nifty 750): every line of the participation chart and the new highs and lows chart now count the stocks in the index on each date, leavers included. Only the 50D and 200D EMA lines did; the other averages, the SMA view and the highs and lows counted today's members back in time, which reads the past better than it was.
 - Portfolio, the month-by-month chart on the night a book is bought: its last bar names itself the last finished month.
 - Dashboard, Foreign flows: when NSDL's figures end a session before the prices (it publishes a day late), the tile says "the latest day published".
