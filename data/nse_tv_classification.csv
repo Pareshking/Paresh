@@ -469,6 +469,7 @@ CRISIL,Technology Services,Internet Software/Services
 CRIZAC,Technology Services,Internet Software/Services
 CROMPTON,Producer Manufacturing,Industrial Machinery
 CROWN,Finance,Finance/Rental/Leasing
+CRYSTALCP,Process Industries,Chemicals: Agricultural
 CSBBANK,Finance,Major Banks
 CSLFINANCE,Finance,Investment Banks/Brokers
 CSSL,Commercial Services,Miscellaneous Commercial Services
@@ -584,6 +585,7 @@ EBGNG,Technology Services,Information Technology Services
 ECLERX,Commercial Services,Miscellaneous Commercial Services
 ECOLINE,Consumer Durables,Home Furnishings
 ECOSMOBLTY,Finance,Finance/Rental/Leasing
+EDELALTS,Finance,Investment Managers
 EDELWEISS,Finance,Investment Banks/Brokers
 EEPL,Producer Manufacturing,Electrical Products
 EFACTOR,Commercial Services,Miscellaneous Commercial Services
@@ -1271,6 +1273,7 @@ MAGADSUGAR,Process Industries,Agricultural Commodities/Milling
 MAGNUM,Process Industries,Pulp & Paper
 MAGSON,Retail Trade,Food Retail
 MAHABANK,Finance,Major Banks
+MAHACOAL,Energy Minerals,Coal
 MAHAPEXLTD,Finance,Finance/Rental/Leasing
 MAHASTEEL,Non-Energy Minerals,Steel
 MAHEPC,Producer Manufacturing,Trucks/Construction/Farm Machinery
@@ -1889,6 +1892,7 @@ SERVOTECH,Producer Manufacturing,Electrical Products
 SESHAPAPER,Process Industries,Pulp & Paper
 SETCO,Producer Manufacturing,Auto Parts: OEM
 SETL,Health Technology,Medical Specialties
+SFCTECH,Producer Manufacturing,Industrial Machinery
 SFL,Process Industries,Industrial Specialties
 SGFIN,Finance,Investment Banks/Brokers
 SGIL,Non-Energy Minerals,Steel
@@ -1938,6 +1942,7 @@ SHRIRAMFIN,Finance,Finance/Rental/Leasing
 SHRIRAMPPS,Finance,Real Estate Development
 SHRITECH,Process Industries,Textiles
 SHUBHSHREE,Process Industries,Chemicals: Specialty
+SHUKRAMED,Health Technology,Pharmaceuticals: Major
 SHUKRAPHAR,Health Technology,Pharmaceuticals: Major
 SHYAMCENT,Non-Energy Minerals,Steel
 SHYAMDHANI,Consumer Non-Durables,Food: Major Diversified
@@ -2141,6 +2146,7 @@ TECHD,Technology Services,Packaged Software
 TECHERA,Producer Manufacturing,Metal Fabrication
 TECHLABS,Distribution Services,Electronics Distributors
 TECHM,Technology Services,Information Technology Services
+TECHNOCRAF,Industrial Services,Engineering & Construction
 TECHNOE,Industrial Services,Engineering & Construction
 TEGA,Producer Manufacturing,Trucks/Construction/Farm Machinery
 TEJASCARGO,Transportation,Air Freight/Couriers
