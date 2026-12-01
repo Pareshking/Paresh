@@ -39,10 +39,10 @@ def test_a_missing_reference_file_gives_no_redirect(monkeypatch):
 
 def test_the_committed_files_redirect_shukramed():
     sl.renamed_on_nse.cache_clear()
-    import json
-    from pathlib import Path
-    months = json.loads((Path(__file__).resolve().parents[1] / "data" / "nanocap_membership.json").read_text())["months"]
-    got = sl.renamed_on_nse(frozenset(months[sorted(months)[-1]]["symbols"]))
+    # The ranking's list (since the 30 Nov 2026 list names SHUKRAMED, read under the ticker its
+    # prices are filed under: test_s227_price_ticker.py).
+    from src.loaders import extra_universe_loader as eul
+    got = sl.renamed_on_nse(frozenset(eul.members()["Symbol"]))
     assert got.get("SHUKRAMED", ("",))[0] == "SHUKRAPHAR"
 
 

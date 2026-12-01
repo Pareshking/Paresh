@@ -9,6 +9,8 @@
 //   [phone] On a wider screen                  -- read the page at 412 px wide
 //   [css .qp-kick] Market                      -- read only the elements that selector matches
 //     (a word the menu also shows, like a page's name, proves nothing read from the whole page)
+//   {date}                                     -- any date as the pages write it ("30 Nov 2026"), so a row
+//     does not pin the session it was written on (STOCK row 6 named 20 Nov and failed once data reached 30 Nov)
 // A row whose condition the page cannot show today (e.g. an unranked holding) names the test that covers it.
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
@@ -65,14 +67,15 @@ await b.close();
 // Kickers are upper-cased by CSS, so compare without case.
 const low = text.toLowerCase();
 // ' + ' joins texts that must all appear; '|' separates alternatives within each.
-const seen = (m, where) => where.toLowerCase().includes(m.trim().toLowerCase());
+const DATE = /\b\d{1,2} (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec) \d{4}\b/i;
+const seen = (m, where) => m.trim() === '{date}' ? DATE.test(where) : where.toLowerCase().includes(m.trim().toLowerCase());
 const has = part => {
   const c = part.match(/^\s*\[click ([^\]]+)\]\s*(.*)$/), ph = part.match(/^\s*\[phone\]\s*(.*)$/);
   const k = part.match(/^\s*\[css ([^\]]+)\]\s*(.*)$/);
   if (k) return k[2].split('|').some(m => seen(m, css[k[1]] || ''));
   if (c) return c[2].split('|').some(m => seen(m, extra[c[1]] || ''));
   if (ph) return ph[1].split('|').some(m => seen(m, phone));
-  return part.split('|').some(m => low.includes(m.trim().toLowerCase()));
+  return part.split('|').some(m => seen(m, low));
 };
 const fails = rows.filter(r => !r.marker.split(' + ').every(has));
 // The seven sections must appear in the agreed order.

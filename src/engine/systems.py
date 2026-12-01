@@ -38,6 +38,7 @@ from src.engine.membership import (
 )
 from src.engine.track_record import INCEPTION, LEDGER_PATH
 from src.loaders.app_pack import resolve as _pack
+from src.loaders.nse_identity import price_tickers
 
 DATA = Path(__file__).resolve().parents[2] / "data"
 NANO_HISTORY_PATH = DATA / "nanocap_membership.json"
@@ -72,7 +73,12 @@ def nano_history(path: Path | str = NANO_HISTORY_PATH) -> dict[str, Any] | None:
         symbols = months[as_of].get("symbols") or []
         if symbols:
             history, _ = record_snapshot(history, as_of, symbols)
-    return history if history.get("baseline") else None
+    if not history.get("baseline"):
+        return None
+    listed = {s for m in months.values() for s in (m.get("symbols") or [])}
+    history["aliases"] = price_tickers(listed)   # src/loaders/nse_identity.price_tickers (S227)
+    return history
+
 
 
 def _dates(history: dict[str, Any]) -> list[str]:

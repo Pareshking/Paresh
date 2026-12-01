@@ -452,7 +452,9 @@ def holdings_spec(p: Page) -> dict:
                      # 188.549 became 188.55 and then +188.6% against Actions' +188.5%.
                      "q": int(h["Shares"]), "ep": float(h["Entry Price"]), "px": float(h["Current Price"]),
                      "val": round(float(h["Current Value (₹)"])), "w": float(h["Weight %"]),
-                     "dayp": float(h.get("Day P&L %") or 0), "pnl": round(float(h["P&L since Rebalance (₹)"])),
+                     # No close the session before (a stock that did not trade then): "–", not NaN, which
+                     # stopped the whole page (1 Dec 2026, Nano Cap: "Out of range float values ... nan").
+                     "dayp": None if pd.isna(h.get("Day P&L %")) else float(h.get("Day P&L %") or 0), "pnl": round(float(h["P&L since Rebalance (₹)"])),
                      "ret": float(h["Return since Entry %"]),
                      "ema": None if pd.isna(ema) else round(float(ema), 1), "hi": None if pd.isna(hi) else round(float(hi), 1),
                      "r3": tr[0], "r1": tr[1], "rn": tr[2]})
