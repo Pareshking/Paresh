@@ -27,6 +27,8 @@ def _root(tmp_path, **ends):
         end = ends.get(Path(d.file).stem, "2026-11-30")
         if d.how == "dii_day":
             pd.DataFrame({"kind": ["day"], "period": [ends.get("nse_dii", "2026-11-26")], "net": [1.0]}).to_csv(p, index=False)
+        elif d.how == "parquet":
+            pd.DataFrame({"A": [1.0]}, index=pd.DatetimeIndex([end])).to_parquet(p)
         elif d.how == "book_month":
             pd.DataFrame({"date": [ends.get(Path(d.file).stem, "2026-10-01")]}).to_csv(p, index=False)
         elif d.how == "month":
