@@ -240,7 +240,10 @@ def test_the_committed_nano_file_holds_the_nano_cap_list_and_not_the_750():
     # rebuilds the file when one is missing (--nano --if-missing).
     # Since 23 Nov 2026 (daily_sync run 45081696293) the file holds the Nifty 1000's
     # members outside the 750 too, and the fill covers them by default.
-    lacking = fill_symbols() - set(nano.columns)
+    # A stock NSE listed after the file's last session is not yet fillable (S247).
+    from scripts.build_weekly_fill_extra import lacking_on_file
+
+    lacking, _later = lacking_on_file(ps.WEEKLY_FILL_NANO, fill_symbols())
     assert not lacking, f"weekly fill lacks {sorted(lacking)}"
     assert nano.index.min() >= NANO_START and nano.notna().sum().min() > 0
 
@@ -299,3 +302,35 @@ def test_the_nifty_1000_is_the_default_and_nano_only_is_the_old_set(monkeypatch,
     assert b.main(["--nano", "--if-missing", "--out", out]) == 3 and asked == ["fill"]
     asked.clear()
     assert b.main(["--nano", "--nano-only", "--if-missing", "--out", out]) == 3 and asked == ["nano"]
+
+
+def test_a_stock_listed_after_the_files_last_session_is_not_missing(tmp_path):
+    # S247: CRYSTALCP (listed 26 Nov 2026) and MAHACOAL (27 Nov) joined the 30 Nov list while
+    # the file ended on 20 Nov; every nightly --if-missing downloaded the packs and still lacked them.
+    from scripts import build_weekly_fill_extra as b
+
+    days = pd.bdate_range("2026-11-16", "2026-11-20")
+    path = tmp_path / "fill.parquet"
+    pd.DataFrame({"OLD": [1.0] * 5}, index=days).to_parquet(path)
+    dates = {"OLD": pd.Timestamp("2020-01-01"), "EARLY": pd.Timestamp("2026-11-18"),
+             "NEW": pd.Timestamp("2026-11-26")}
+    lacking, later = b.lacking_on_file(path, {"OLD", "EARLY", "NEW", "UNKNOWN"}, dates)
+    # Listed inside the file's span but absent: missing. No listing date: missing, as before.
+    assert lacking == {"EARLY", "UNKNOWN"} and later == {"NEW"}
+    # Once the file reaches the listing day, the stock counts again, so that rebuild prices it.
+    pd.DataFrame({"OLD": [1.0] * 10}, index=pd.bdate_range("2026-11-16", "2026-11-27")).to_parquet(path)
+    assert b.lacking_on_file(path, {"NEW"}, dates) == ({"NEW"}, set())
+    # No file: everything is missing.
+    assert b.lacking_on_file(tmp_path / "none.parquet", {"NEW"}, dates) == ({"NEW"}, set())
+
+
+def test_listing_dates_read_nses_equity_list(tmp_path):
+    from scripts import build_weekly_fill_extra as b
+
+    p = tmp_path / "equity_l.csv"
+    p.write_text("SYMBOL,NAME OF COMPANY, SERIES, DATE OF LISTING, PAID UP VALUE\n"
+                 "CRYSTALCP,Crystal Crop Protection Limited,EQ,26-NOV-2026,10\nBAD,x,EQ,,1\n")
+    assert b.listing_dates(p) == {"CRYSTALCP": pd.Timestamp("2026-11-26")}
+    assert b.listing_dates(tmp_path / "none.csv") == {}
+    real = b.listing_dates()
+    assert real.get("CRYSTALCP") == pd.Timestamp("2026-11-26") and real.get("MAHACOAL") == pd.Timestamp("2026-11-27")

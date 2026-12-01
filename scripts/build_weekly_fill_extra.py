@@ -31,7 +31,8 @@ rights, merged as the long file merges them); before a stock listed on NSE,
 BSE's closes (--bse), scaled to NSE's adjustment at the first NSE session. NSE's committed
 file holds most of these stocks only from Oct 2026. The daily sync runs it
 with `--if-missing`, so a stock that joins the list later is added without a
-hand step.
+hand step. A stock NSE listed after the file's last session is not counted as
+missing until the file reaches its listing day (S247, `listed_after`).
 """
 
 from __future__ import annotations
@@ -139,6 +140,51 @@ def missing(path: Path, symbols: set[str]) -> set[str]:
 
     have = set(pq.ParquetFile(path).schema_arrow.names)
     return set(symbols) - have
+
+
+def listing_dates(path: Path = ROOT / "data" / "reference" / "nse" / "equity_l.csv") -> dict[str, pd.Timestamp]:
+    """NSE's listing date for each symbol on its equity list (DATE OF LISTING, e.g. 26-NOV-2026)."""
+    if not path.exists():
+        return {}
+    frame = pd.read_csv(path, dtype=str)
+    frame.columns = [str(c).strip() for c in frame.columns]
+    if "SYMBOL" not in frame or "DATE OF LISTING" not in frame:
+        return {}
+    dates = pd.to_datetime(frame["DATE OF LISTING"].str.strip(), format="%d-%b-%Y", errors="coerce")
+    return {s.strip().upper(): d for s, d in zip(frame["SYMBOL"], dates) if pd.notna(d)}
+
+
+def last_session(path: Path) -> pd.Timestamp | None:
+    """The last session the file holds, or None when there is no file or it is empty."""
+    if not path.exists():
+        return None
+    frame = pd.read_parquet(path, columns=[])
+    return pd.Timestamp(frame.index.max()) if len(frame.index) else None
+
+
+def listed_after(symbols: set[str], day: pd.Timestamp | None,
+                 dates: dict[str, pd.Timestamp] | None = None) -> set[str]:
+    """The symbols NSE listed after `day`, the file's last session: not counted as missing (S247).
+
+    A close the file's packs do not reach cannot be in the file, so a rebuild cannot add it,
+    and a stock listed after Screener's weekly stretch needs no fill at all. On 1 Dec 2026
+    CRYSTALCP (listed 26 Nov) and MAHACOAL (27 Nov) joined the 30 Nov list while the file and
+    its packs ended on 20 Nov: each night's `--if-missing` downloaded the packs, rebuilt, and
+    still lacked them. Such a stock is counted again once the file reaches its listing day, so
+    the first rebuild that can price it does. A symbol with no listing date is counted as before.
+    """
+    if day is None:
+        return set()
+    dates = listing_dates() if dates is None else dates
+    return {s for s in symbols if s in dates and dates[s] > day}
+
+
+def lacking_on_file(path: Path, symbols: set[str],
+                    dates: dict[str, pd.Timestamp] | None = None) -> tuple[set[str], set[str]]:
+    """(missing and fillable, missing but listed after the file's last session)."""
+    absent = missing(path, symbols)
+    later = listed_after(absent, last_session(path), dates)
+    return absent - later, later
 
 
 def list_actions(source: str) -> pd.DataFrame:
@@ -279,9 +325,12 @@ def main(argv=None) -> int:
     if args.nano:
         out = args.out or NANO_OUT
         symbols = nano_symbols() if args.nano_only else fill_symbols()
-        lacking = missing(out, symbols)
+        lacking, later = lacking_on_file(out, symbols)
+        if later:
+            print(f"{len(later)} listed after the file's last session ({last_session(out):%d %b %Y}), "
+                  f"not counted until the file reaches their listing day: {', '.join(sorted(later))}")
         if args.if_missing and not lacking:
-            print(f"{out.name}: all {len(symbols)} Nano Cap stocks on file")
+            print(f"{out.name}: all {len(symbols) - len(later)} Nano Cap stocks on file")
             return 0
         if not (args.raw_pack and args.actions_pack):
             if args.if_missing:
