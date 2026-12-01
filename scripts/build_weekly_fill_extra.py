@@ -131,6 +131,32 @@ def fill_symbols(root: Path = ROOT) -> set[str]:
     return syms
 
 
+def listed_after(symbols: set[str], day, root: Path = ROOT) -> set[str]:
+    """The `symbols` NSE listed after `day` (its equity list's DATE OF LISTING).
+
+    The file is read from the raw-history pack, which ends on its own last session; a
+    stock listed after it has no row to fill yet and joins at the next rebuild after
+    the pack covers it (CRYSTALCP and MAHACOAL, listed 26-27 Nov 2026 against a file
+    ending 20 Nov). Its days since listing come from NSE's daily file meanwhile.
+    """
+    path = root / "data" / "reference" / "nse" / "equity_l.csv"
+    try:
+        eq = pd.read_csv(path, dtype=str)
+    except OSError:
+        return set()
+    eq.columns = [str(c).strip() for c in eq.columns]
+    listed = pd.to_datetime(eq["DATE OF LISTING"].str.strip(), format="%d-%b-%Y", errors="coerce")
+    late = set(eq.loc[listed > pd.Timestamp(day), "SYMBOL"].astype(str).str.strip().str.upper())
+    return set(symbols) & late
+
+
+def file_end(path: Path):
+    """The last session `path` holds, or None without the file."""
+    if not path.exists():
+        return None
+    return pd.read_parquet(path).index.max()
+
+
 def missing(path: Path, symbols: set[str]) -> set[str]:
     """The symbols `path` has no column for (all of them when there is no file)."""
     if not path.exists():
@@ -280,6 +306,13 @@ def main(argv=None) -> int:
         out = args.out or NANO_OUT
         symbols = nano_symbols() if args.nano_only else fill_symbols()
         lacking = missing(out, symbols)
+        end = file_end(out)
+        if end is not None and lacking:
+            late = listed_after(lacking, end)
+            if late:
+                print(f"listed after the file's last session ({end:%d %b %Y}), not yet fillable: "
+                      f"{', '.join(sorted(late))}")
+            lacking -= late
         if args.if_missing and not lacking:
             print(f"{out.name}: all {len(symbols)} Nano Cap stocks on file")
             return 0

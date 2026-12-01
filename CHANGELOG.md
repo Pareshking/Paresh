@@ -2,6 +2,8 @@
 
 
 ## 2026-12-01
+- Portfolio (Nano Cap): the page stopped at Current book with an error when a holding had no close the session before; that day's figure now reads "–".
+- Nano Cap: NSE's 30 Nov list names Shukra Medtech by its new ticker SHUKRAMED while its prices are still filed under SHUKRAPHAR. The list now reads it under SHUKRAPHAR until the January rename, so it stays ranked and held instead of being sold at the 1 Dec fill as if it had left the list.
 - Indices and Sectors: if GitHub skips the nightly download of NSE's index closes, the 05:07 IST catch-up now fetches them. On 30 Nov it was skipped, and both pages showed 27 Nov's closes (Sectors' NSE index rows read "–") until it was run by hand at 08:00 IST on 1 Dec.
 
 ## 2026-11-30

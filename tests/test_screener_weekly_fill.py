@@ -240,7 +240,9 @@ def test_the_committed_nano_file_holds_the_nano_cap_list_and_not_the_750():
     # rebuilds the file when one is missing (--nano --if-missing).
     # Since 23 Nov 2026 (daily_sync run 45081696293) the file holds the Nifty 1000's
     # members outside the 750 too, and the fill covers them by default.
+    from scripts.build_weekly_fill_extra import listed_after
     lacking = fill_symbols() - set(nano.columns)
+    lacking -= listed_after(lacking, nano.index.max())   # listed after the file ends: nothing to fill yet
     assert not lacking, f"weekly fill lacks {sorted(lacking)}"
     assert nano.index.min() >= NANO_START and nano.notna().sum().min() > 0
 

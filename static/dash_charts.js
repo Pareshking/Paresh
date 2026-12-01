@@ -373,7 +373,7 @@ R.holdings = (card, s) => {
         + `<td>${esc(h.ind)}<span class="ss"><span class="${h.tone}">${esc(h.status)}</span>${h.size ? ' · ' + esc(h.size) : ''}</span></td>`
         + `<td class="nw">${ds(h.since)}<span class="ss">${h.days} days</span></td>`
         + `<td class="num">${h.q.toLocaleString('en-IN')}</td><td class="num">${pxf(h.ep)}</td><td class="num">${pxf(h.px)}</td>`
-        + `<td class="num">${inrf(h.val)}</td><td class="num">${fx(h.w, 1)}%</td><td class="num ${tone(h.dayp)}">${sg(h.dayp)}%</td>`
+        + `<td class="num">${inrf(h.val)}</td><td class="num">${fx(h.w, 1)}%</td><td class="num ${tone(h.dayp)}">${h.dayp == null ? '–' : sg(h.dayp) + '%'}</td>`
         + `<td class="num ${tone(h.pnl)}">${h.pnl > 0 ? '+' : ''}${inrf(h.pnl)}</td><td class="num b ${tone(h.ret)}">${sg(h.ret)}%</td>`
         + `<td class="num ${emaC}">${h.ema == null ? '–' : sg(h.ema) + '%'}</td><td class="num ${hiC}">${h.hi == null ? '–' : sg(h.hi) + '%'}</td>`
         + `<td class="rk"><span class="rk3"><i>${rk(h.r3)}</i><i>${rk(h.r1)}</i><b class="${rC}">${rk(h.rn)}</b></span></td></tr>`; }).join('');

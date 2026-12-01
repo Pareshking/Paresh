@@ -20,6 +20,7 @@ from src.core.config import REPO_DATA_DIR
 from src.core.tickers import is_tradeable_symbol
 from src.engine import extra_universe as xu
 from src.loaders.app_pack import resolve as _pack
+from src.loaders.nse_identity import price_tickers
 
 LIST_PATH = os.path.join(REPO_DATA_DIR, "indices", "ind_nanocap_list.csv")
 # NSE's Nifty 1000 list, written by the daily sync (S175).
@@ -33,6 +34,12 @@ def members(path: str = LIST_PATH) -> pd.DataFrame:
     frame = pd.read_csv(_pack(path))
     frame["Symbol"] = frame["Symbol"].astype(str).str.strip().str.upper()
     frame = frame[frame["Symbol"].map(is_tradeable_symbol)].drop_duplicates("Symbol")
+    # A stock NSE renamed whose prices are still filed under its old ticker is listed
+    # under that ticker until the January rename (S227; nse_identity.price_tickers).
+    renamed = {new: a["new_symbol"] for new, a in price_tickers(set(frame["Symbol"])).items()}
+    if renamed:
+        frame["Symbol"] = frame["Symbol"].replace(renamed)
+        frame = frame.drop_duplicates("Symbol")
     return pd.DataFrame({
         "Symbol": frame["Symbol"].values,
         "Company Name": frame["Company Name"].fillna(frame["Symbol"]).values,

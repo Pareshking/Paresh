@@ -78,7 +78,12 @@ LONG_FAKE_DOWN = 1
 LONG_FAKE_UP = 1
 LONG_DISPUTED_DOWN = 2
 LONG_DISPUTED_UP = 0
-LONG_BREAKS_OURS = {"eod2": 2, "marketlens": 3, "tejhq": 211, "tijori": 446, "yahoo": 421, "ss": 0}
+# TejHQ 211 -> 215 (1 Dec 2026, run 46562672541): five new breaks, all in stocks the file took on
+# with the Nifty 1000 on 23 Nov (MANGLMCEM 2011-07-28 and 2013-07-18, MPSLTD 2012-11-22 and
+# 2019-11-06, XPROINDIA 2012-06-28), one old one gone (ONGC 2022-11-21). Three are NSE's large
+# dividends (MPSLTD Rs 50, XPROINDIA Rs 2.50, MANGLMCEM Rs 6: large_dividends.csv), which TejHQ
+# adjusts and this file does not; SS agrees with ours on all three stocks on every day it has.
+LONG_BREAKS_OURS = {"eod2": 2, "marketlens": 3, "tejhq": 215, "tijori": 446, "yahoo": 421, "ss": 0}
 # Share of common days within 2% of each reference (TejHQ and MarketLens adjust
 # differently by design: their shares are not limits).
 LONG_WITHIN_2PCT = {"yahoo": 0.8938, "eod2": 0.8774, "tijori": 0.9162, "ss": 0.9806}
@@ -100,7 +105,10 @@ BSE_OUTLIER_CELLS = 42              # GRAUWEIL 26 and ten others (docs/DATA_CORR
 
 # The build's report, nse_long_report.json.
 REPORT_UNPRICED = 1                 # TRIVENIPT
-REPORT_RENAMES_NOT_JOINED = 16      # each a real break (S16, S25)
+# 16 -> 17 (1 Dec 2026): PONDYOXIDE->POCL (2,980 days between the series) and SABTN->AQYLON
+# (+1,055% across the change), both first in the file with the Nifty 1000 and > Rs 2,000 Cr lists
+# of 23-30 Nov; each a real break, left unjoined as the other 15 (21 Nov build: 15).
+REPORT_RENAMES_NOT_JOINED = 17      # each a real break (S16, S25)
 
 LONG_LIMITS = (
     Limit("summary.json", ("big_moves", "down fake"), LONG_FAKE_DOWN),

@@ -155,3 +155,36 @@ def auto_renames(present: set[str] | None = None, **kwargs) -> dict[str, dict]:
         table = table[table["old"].isin(present)]
     return {r.old: {"new_symbol": r.new, "evidence": r.source, "auto": True}
             for r in table.itertuples()}
+
+
+def price_tickers(listed: set[str], ids_path: Path | str | None = None,
+                  renames: dict[str, dict] | None = None) -> dict[str, dict]:
+    """{list ticker: {"new_symbol": the ticker its prices are filed under}} for a stock NSE
+    renamed whose price history is still filed under the old ticker.
+
+    Nano Cap's prices come from Screener by its company-id map (data/screener_company_ids.json),
+    keyed by the ticker first seen. When NSE renames a stock its month-end list carries the
+    new ticker while the history stays under the old one (S227: SHUKRAPHAR, NSE's SHUKRAMED
+    from 20 Nov 2026, first listed so on the 30 Nov 2026 list). Without this the ranking finds
+    no price under the new ticker and the book sells a holding as "left the list" (1 Dec 2026).
+    The membership reads it as an alias (members_on(canonical=True)), as the index lists'
+    ticker changes are read; the owner's January rename (S227) moves the history and ends it.
+    """
+    from src.core.config import SCREENER_IDS_FILE
+    import json
+    try:
+        ids = json.loads(Path(ids_path or SCREENER_IDS_FILE).read_text(encoding="utf-8")).get("ids") or {}
+    except (OSError, ValueError):
+        return {}
+    if renames is None:
+        try:
+            renames = auto_renames()
+        except Exception:  # noqa: BLE001  (no reference files: no aliases, as before)
+            return {}
+    out: dict[str, dict] = {}
+    for old, rec in renames.items():
+        new = rec.get("new_symbol")
+        if new and new in listed and old in ids and new != old:
+            out[new] = {"new_symbol": old, "evidence": f"prices filed under {old} (Screener id {ids[old]})",
+                        "auto": True}
+    return out
