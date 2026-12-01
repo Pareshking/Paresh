@@ -10,8 +10,8 @@ _spec.loader.exec_module(qa)
 
 # Reset 1 Dec 2026 by the owner's 24 Nov rule: the week's slowest live reading x 1.5, up to 0.5 s
 # (69 Production QA runs); Backtest kept until S220. Before: 8, 9, 8, 9, 6.5, 10.5, 7.5, 31, 6, 7.
-BUDGETS = {"Dashboard": 10.5, "Portfolio": 20, "Actions": 5.5, "Sectors": 18, "Watchlist": 5.5, "Market": 14,
-           "Indices": 6, "Backtest": 31, "Guide": 4.5, "Stock": 5.5}
+BUDGETS = {"Dashboard": 6, "Portfolio": 11, "Actions": 5, "Sectors": 14, "Watchlist": 3.5, "Market": 11,
+           "Indices": 6, "Backtest": 31, "Guide": 3.5, "Stock": 5}
 
 
 def _all(v):

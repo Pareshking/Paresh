@@ -1133,11 +1133,13 @@ def judge_configuration(name: str, ev: dict) -> list:
 # Reset 1 Dec 2026 by the owner's rule (24 Nov): each page's slowest reading over the past week's
 # Production QA runs x 1.5, rounded up to 0.5 s (69 runs, 45336147105 to 46582291627, TODO S193 L).
 # Backtest is kept until S220 is fixed (parked to 2 Feb 2027).
+# Owner, 1 Dec 2026 ("With your recommendation"): the 95th-percentile reading of those 69 runs x 1.5 instead
+# of the slowest, so one slow reading just after a deploy (Portfolio 13.0 s, usually 4.4 s) does not set the budget.
 PAGE_BUDGETS_S = {
-    "Dashboard": ("", 10.5), "Portfolio": ("portfolio", 20.0), "Actions": ("actions", 5.5),
-    "Sectors": ("sectors", 18.0), "Watchlist": ("watchlist", 5.5), "Market": ("market", 14.0),
-    "Indices": ("indices", 6.0), "Backtest": ("backtest", 31.0), "Guide": ("guide", 4.5),
-    "Stock": ("?stock=RELIANCE", 5.5),
+    "Dashboard": ("", 6.0), "Portfolio": ("portfolio", 11.0), "Actions": ("actions", 5.0),
+    "Sectors": ("sectors", 14.0), "Watchlist": ("watchlist", 3.5), "Market": ("market", 11.0),
+    "Indices": ("indices", 6.0), "Backtest": ("backtest", 31.0), "Guide": ("guide", 3.5),
+    "Stock": ("?stock=RELIANCE", 5.0),
 }
 # The bench's rule (scripts/audit_page_bench.py): from the address opened to the moment
 # Streamlit's run is over and stays over for SETTLE_S.
