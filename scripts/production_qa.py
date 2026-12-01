@@ -111,6 +111,26 @@ def _stale_modules(loaded: str | None, served: str | None) -> list[str]:
     return [ln for ln in out.stdout.splitlines() if ln.strip()]
 
 
+def _known(sha: str) -> bool:
+    """True when `sha` is in this checkout, fetching main once when it is not (S263 B6).
+
+    The data sync pushes a [skip ci] commit minutes after a merge; Streamlit Cloud serves it while this run's
+    checkout predates it, so `git merge-base` knew nothing of the served build and every check called a
+    newer build that contains the trigger a mismatch (runs 46600119958, 46580050508 on 1 Dec 2026)."""
+    import subprocess
+
+    def have() -> bool:
+        return subprocess.run(["git", "cat-file", "-e", f"{sha}^{{commit}}"],
+                              capture_output=True, timeout=20).returncode == 0
+    try:
+        if have():
+            return True
+        subprocess.run(["git", "fetch", "--quiet", "origin", "main"], capture_output=True, timeout=60)
+        return have()
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
 def _serves_expected(served: str) -> bool:
     """True when the served build IS, or DESCENDS FROM, the triggering commit.
 
@@ -128,6 +148,8 @@ def _serves_expected(served: str) -> bool:
         return True
     import subprocess
 
+    if not _known(served):
+        return False
     try:
         return subprocess.run(
             ["git", "merge-base", "--is-ancestor", EXPECTED_SHA, served],
