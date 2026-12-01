@@ -61,11 +61,31 @@ def closes(path: Path) -> pd.DataFrame:
 
 
 def levels(ours: pd.DataFrame, ref: pd.DataFrame) -> pd.DataFrame:
-    """Per stock: common days, and the share within 2% and 5% of the reference."""
+    """Per stock: common days, and the share within 2% and 5% of the reference.
+
+    A reference is a snapshot: a split, bonus or consolidation after its last day
+    puts our whole adjusted history at one clean ratio to it (TECHM's 1:1 bonus of
+    30 Nov 2026 at x0.5, CCAVENUE's Re 1 -> Rs 10 consolidation of 13 Oct 2026 at
+    x10, against references ending 1 Oct 2026). Such a stock is compared on that
+    ratio and named in `after_reference` (the ratio's label), so the share measures
+    the level, not the snapshot's age. A wrong action after the snapshot would sit
+    on a clean ratio too: the Screener audit, on today's data, is the check for it.
+    """
     cols = ours.columns.intersection(ref.columns)
     a, b = ours[cols].align(ref[cols], join="inner")
     lr = np.log(a / b)
     n = lr.notna().sum()
+    med = lr.median()
+    after = pd.Series("", index=lr.columns, dtype=object)
+    for c in lr.columns:
+        m = med[c]
+        if not np.isfinite(m) or abs(m) <= np.log(1.02) or n[c] == 0:
+            continue
+        label = ratio_name(float(np.exp(m)))
+        if label and ((lr[c] - m).abs() <= np.log(1.02)).sum() / n[c] >= 0.99:
+            after[c] = label
+    shift = med.where(after != "", 0.0)
+    lr = lr - shift
     return pd.DataFrame({
         "days": n,
         "within_2pct": (lr.abs() <= np.log(1.02)).sum() / n.replace(0, np.nan),
@@ -73,6 +93,7 @@ def levels(ours: pd.DataFrame, ref: pd.DataFrame) -> pd.DataFrame:
         "median_gap": np.exp(lr.median()) - 1,
         "first": lr.apply(lambda s: s.first_valid_index()),
         "last": lr.apply(lambda s: s.last_valid_index()),
+        "after_reference": after,
     })
 
 
@@ -179,6 +200,7 @@ def main(argv=None) -> int:
             "days_within_2pct": round(float((good["within_2pct"] * good["days"]).sum()
                                             / good["days"].sum()), 4),
             "stocks_99pct_within_2pct": int((good["within_2pct"] >= 0.99).sum()),
+            "after_reference": {k: v for k, v in good["after_reference"].items() if v},
         }
     pd.concat(lv).rename_axis("symbol").reset_index().to_csv(args.out / "levels.csv", index=False)
 
