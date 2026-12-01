@@ -148,6 +148,10 @@ DATASETS: tuple[Dataset, ...] = (
     # book the fill is the previous month's last session (S245, 31 Dec 2026), so it is read as the book's month.
     Dataset("data/book_exposure.csv", "Model book’s exposure", "book_month", MONTHLY, "monthly_track_record.yml",
             "scripts/update_track_record.py", lag=1),
+    # Not in the app pack: the pages read the committed copy (Portfolio values a holding that left its list with it).
+    # Rebuilt nightly when it falls behind the newest close (S250, #738), and by the month's freeze.
+    Dataset("data/former_member_prices.parquet", "Prices of stocks that left a list", "parquet", DAILY, "daily_sync.yml",
+            "scripts/sync_former_member_prices.py", lag=1, extra=("monthly_track_record.yml",)),
     Dataset("data/backtest_reference.json", "Backtest reference", "built", WEEKLY, "backtest_reference.yml",
             "scripts/build_backtest_reference.py", lag=8),
 
