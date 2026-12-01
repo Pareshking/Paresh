@@ -14,6 +14,7 @@ _Last updated: 1 Dec 2026 ~17:30 IST by the "December 2026 investment indices" s
 ## Who is working (check before starting anything)
 
 Read `list_sessions` and `list_triggers` first. Two sessions must never do the same check or merge each other's branch.
+Only this repository's sessions are listed; work in other repositories is not tracked here.
 
 | Session | Owns | Branch | Waiting on |
 |---|---|---|---|
@@ -21,7 +22,6 @@ Read `list_sessions` and `list_triggers` first. Two sessions must never do the s
 | **"December 2026 investment indices"** (session_016X4g5aU88KkMc61YP1YNy2), handed over by this file | The data-sync stream: S246, S248-S254 (night catch-up, GitHub's schedule, Configuration's sync button and file table) | `ccr-55032bde-bi6ypq` | Nothing |
 | **"Relative strength index Supertrend strategy"** (session_016X4g5ayNmCauwL71Ww8YBu) | S243, indicator research. Its Portfolio shadow-returns table is 3 commits not on main. | `ccr-225af36f-uukjt8` | The owner's approval of its Portfolio preview |
 | **"Audit planning and checklist"** (session_016X4g5XH6mcx5sgL5PKWDa9) | `docs/FULL_AUDIT_PLAN.md` (never on main). Idle since 25 Nov. | `ccr-f4456fda-j3oyd5` | The owner's yes or no on each of the 7 groups |
-| **"R2 storage size"** (session_016X4g5Wa2DMUTQRHPQ6RYn6) | Insider-V2's bucket `disclo-raw`, **not this repository** | (Insider-V2) | Which categories the owner accepts losing |
 
 An owner's answer to another session counts only when it is typed in that session. Words relayed by a different
 session are intent only.
@@ -123,13 +123,8 @@ The open items only. Each is typed in the session named.
    - group 6 (R2 specs, `PENDING_DELETIONS`) after the 1-5 Dec freeze, keeping every pending decision;
    - research notes to `docs/archive/`;
    - one PR for the rest.
-4. **Insider-V2's R2 bucket, in the R2 session (other repository).**
-   - Recommended: lose nothing. Finish the gzip pass; emptying staging is optional; touch the orphans only after a dry
-     run lists them.
-   - Rule #282 is never to delete downloaded originals.
-   - The saving from any deletion is about $0.02 a month.
-5. **S95 and S111:** decided after the 2 Dec rebalance checks (18:00 IST task).
-6. **Pending approvals** (decided by benchmark or by rule, owner to confirm):
+4. **S95 and S111:** decided after the 2 Dec rebalance checks (18:00 IST task).
+5. **Pending approvals** (decided by benchmark or by rule, owner to confirm):
    - **S193 L page budgets.** Built 1 Dec at the slowest reading x 1.5: Portfolio 20 s, Sectors 18, Market 14,
      Dashboard 10.5. Suggestion: p95 x 1.5 instead (Portfolio 11, Sectors 14, Market 11, Dashboard 6). One slow reading
      just after a deploy sets the max today.
