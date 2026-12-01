@@ -4,7 +4,8 @@
     python scripts/build_breadth_history.py
 
 Writes
-    data/breadth_history.csv   date, universe, above_200, above_50, net_new_highs, beat_share, beat_gap
+    data/breadth_history.csv   date, universe, above_200, above_50, net_new_highs, beat_share, beat_gap,
+                               and for "total_market" the Market page's chart readings (CHART_FIELDS)
                                universe "total_market": the 750 ranked here, members of the day,
                                from NSE's first recorded list (29 Oct 2021); "nifty500": from 2010.
     data/signal_tests.json     src/engine/signal_tests.py's results.
@@ -40,6 +41,13 @@ OUT = ROOT / "data" / "breadth_history.csv"
 TESTS = ROOT / "data" / "signal_tests.json"
 QUALIFIED = ROOT / "data" / "qualified_now.json"
 FIELDS = ["date", "universe", "above_200", "above_50", "net_new_highs", "beat_share", "beat_gap"]
+# The Market page's "Today's charts" on the members of each day (S263 C-F6), the 750 only: the share above
+# each average the chart settings offer, and the new highs and lows for each window (counts and the stocks
+# that could make one). The page draws these to their last date and today's members after it.
+MA_PERIODS = ("10D", "20D", "50D", "100D", "200D")
+HL_WINDOWS = (52, 126, 252)
+CHART_FIELDS = [f"{t.lower()}_{p[:-1]}" for t in ("EMA", "SMA") for p in MA_PERIODS] + [
+    f"hl{w}_{k}" for w in HL_WINDOWS for k in ("highs", "lows", "total")]
 UNIVERSES = {"total_market": "nifty_total_market", "nifty500": "nifty_500"}
 # Prices from a year before the start, so the EMAs and the 52W window are full.
 WARMUP = pd.DateOffset(years=2)
@@ -60,6 +68,27 @@ def readings(close: pd.DataFrame, history: dict, bench: pd.Series) -> pd.DataFra
     out["beat_share"] = [b[0] for b in beat]
     out["beat_gap"] = [b[1] for b in beat]
     return out
+
+
+def chart_readings(close: pd.DataFrame, history: dict) -> pd.DataFrame:
+    """CHART_FIELDS by session, counted on the members of each day, by the page's own measures
+    (src/engine/breadth.py), from the timeline's first date."""
+    from src.engine.breadth import compute_hl_timeseries, compute_ma_breadth
+    start = pd.Timestamp(history["baseline"]["date"])
+    px = close.loc[start - WARMUP:]
+    mask = member_mask(history, px.index, px.columns)
+    keep = mask.any(axis=0)
+    px, mask = px.loc[:, keep], mask.loc[:, keep]
+    n = len(px)
+    out = {}
+    for t in ("EMA", "SMA"):
+        b = compute_ma_breadth(f"build-{t}", px, MA_PERIODS, lookback=n, ma_type=t, _members=mask)
+        for p in MA_PERIODS:
+            out[f"{t.lower()}_{p[:-1]}"] = b[p]
+    for w in HL_WINDOWS:
+        h = compute_hl_timeseries(f"build-{w}", px, window=w, lookback=n, _members=mask)
+        out[f"hl{w}_highs"], out[f"hl{w}_lows"], out[f"hl{w}_total"] = h["New Highs"], h["New Lows"], h["Total Stocks"]
+    return pd.DataFrame(out).loc[start:]
 
 
 def qualified(close: pd.DataFrame, history: dict) -> dict:
@@ -106,12 +135,14 @@ def main() -> int:
             print(f"::warning::No membership timeline for {key}")
             continue
         r = readings(close, h, benches[name] if len(benches[name]) else bench)
+        if name == "total_market":
+            r = r.join(chart_readings(close, h), how="left")
         parts[name] = r
         print(f"{name}: {len(r)} sessions, {r.index[0]:%d %b %Y} to {r.index[-1]:%d %b %Y}")
     if not parts:
         return 0
     rows = pd.concat([p.assign(universe=k).rename_axis("date").reset_index() for k, p in parts.items()])
-    rows[FIELDS].to_csv(OUT, index=False, float_format="%.2f", date_format="%Y-%m-%d")
+    rows.reindex(columns=FIELDS + CHART_FIELDS).to_csv(OUT, index=False, float_format="%.2f", date_format="%Y-%m-%d")
 
     write_qualified(close, index_history("nifty_500", full))
 

@@ -65,15 +65,15 @@ def _usual_200(past: pd.DataFrame | None) -> tuple[float, float, pd.Timestamp] |
 def _participation_chart(pct: pd.DataFrame, ma_type: str, pit: dict[str, pd.Series] | None = None,
                          usual: tuple[float, float, pd.Timestamp] | None = None) -> None:
     """Share of stocks above each average, over time, with the 40% and 60% lines (the site's chart kit).
-    The 50D and 200D EMA lines count the members of each date, leavers included (point-in-time history),
-    when that history covers the window; the other averages count today's ranked stocks, said in the label."""
+    Each line counts the members of each date, leavers included (point-in-time history, S263 C-F6), when that
+    history covers the window; otherwise today's ranked stocks, said in the label."""
     from src.ui import dash_charts as dc
     order = sorted(pct.columns, key=lambda c: int(str(c).rstrip("D")))
     from src.ui.tokens import LINE_CYCLE
     series = []
     for i, c in enumerate(order):
         s, who = pct[c], "today’s stocks"
-        if pit and ma_type == "EMA" and c in pit and pit[c].reindex(pct.index).notna().all():
+        if pit and c in pit and pit[c].reindex(pct.index).notna().all():
             s, who = pit[c].reindex(pct.index), "members of each date"
         series.append({"name": f"{c} {ma_type}, {who}",
                        "values": [None if pd.isna(v) else round(float(v), 1) for v in s.to_numpy()],
@@ -221,10 +221,14 @@ def render_market_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame,
                 past = pit_breadth.load("total_market") if pit_ok else None
                 pit = {}
                 if past is not None:
-                    for c, col in (("50D", "above_50"), ("200D", "above_200")):
+                    # Every period and average on the members of each day (S263 C-F6): history to its last date,
+                    # today's count after it. The 50D and 200D EMA keep the file's first two columns.
+                    for c in _pct_cols:
+                        col = f"{ma_type.lower()}_{c[:-1]}"
+                        if col not in past and ma_type == "EMA" and c in ("50D", "200D"):
+                            col = f"above_{c[:-1]}"
                         if col in past:
-                            if c in breadth_df:          # history to its last date, today's count after it
-                                pit[c] = pit_breadth.splice(breadth_df[c], past, col)
+                            pit[c] = pit_breadth.splice(breadth_df[c], past, col)
                 _participation_chart(breadth_df[_pct_cols], ma_type, pit, _usual_200(past))
         else:
             rows = []
@@ -256,6 +260,9 @@ def render_market_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame,
                 else:
                     kit.caption("No index tags on the ranked stocks.")
 
+    from src.engine import pit_breadth
+    hl_past = pit_breadth.load("total_market") if pit_ok else None
+    hl_df = pit_breadth.splice_highs_lows(hl_df, hl_past, hl_window)
     if not hl_df.empty:
         with kit.card("New highs against new lows", "br_hl"):
             _highs_lows_chart(hl_df, is_pct=hl_disp == "% of Universe")

@@ -123,3 +123,19 @@ def test_portfolio_and_dashboard_name_the_systems_universe_not_the_750():
     assert '<span class="dh-num">The 750</span>' not in portfolio
     dash = (ROOT / "src" / "ui" / "views" / "dashboard_home_view.py").read_text(encoding="utf-8")
     assert '"Equal-weighted 750"' not in dash and "Nano Cap and Ultra Nano Cap are our own groups" in dash
+
+
+def test_highs_and_lows_are_spliced_from_the_members_of_each_day():
+    # S263 C-F6: the chart's history counts the members of each date, today's members after the file ends.
+    import pandas as pd
+    from src.engine import pit_breadth
+    idx = pd.DatetimeIndex(["2026-11-26", "2026-11-27", "2026-11-30"])
+    live = pd.DataFrame({"New Highs": [9.0, 9.0, 9.0], "New Lows": [1.0, 1.0, 1.0], "Total Stocks": [10, 10, 10],
+                         "% New Highs": [90.0] * 3, "% New Lows": [10.0] * 3, "Net New Highs": [8.0] * 3}, index=idx)
+    hist = pd.DataFrame({"hl252_highs": [2.0, 4.0], "hl252_lows": [3.0, 1.0], "hl252_total": [8.0, 8.0]},
+                        index=idx[:2])
+    out = pit_breadth.splice_highs_lows(live, hist, 252)
+    assert list(out.columns) == list(live.columns)
+    assert list(out["New Highs"]) == [2.0, 4.0, 9.0] and list(out["% New Lows"]) == [37.5, 12.5, 10.0]
+    assert list(out["Net New Highs"]) == [-1.0, 3.0, 8.0]
+    assert pit_breadth.splice_highs_lows(live, hist, 126) is live      # no columns for that window: unchanged
