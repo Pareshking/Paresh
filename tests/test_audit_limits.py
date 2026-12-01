@@ -39,7 +39,8 @@ LONG = {
         "calendar": {"dropped by the build (a holiday copy?)": 73},
     },
     "bse_fill_verify.json": {"share_of_cells_with_a_reference": 0.9858, "outlier_cells": 42},
-    "nse_long_report.json": {"unpriced": ["TRIVENIPT"], "renames_not_joined": ["x"] * 16},
+    "nse_long_report.json": {"unpriced": ["TRIVENIPT"],
+                             "renames_not_joined": [f"{n}: why" for n in sorted(al.RENAMES_NOT_JOINED)]},
 }
 
 # The history audit's counts in its first scheduled run, 41762106737 (4 Nov 2026), the
@@ -129,8 +130,8 @@ def test_every_limit_is_a_named_constant_with_its_baseline():
     text = (ROOT / "scripts" / "audit_limits.py").read_text(encoding="utf-8")
     assert "run 38043565842" in text and "run 41762106737" in text
     for lim in (*al.LONG_LIMITS, *al.HISTORY_LIMITS):
-        assert lim.kind in ("max", "min")
-        assert lim.bound >= 0
+        assert lim.kind in ("max", "min", "names")
+        assert (lim.bound and all(isinstance(n, str) for n in lim.bound)) if lim.kind == "names" else lim.bound >= 0
 
 
 def test_the_cli_exits_1_on_a_regression_and_0_otherwise(tmp_path, capsys):
@@ -260,3 +261,15 @@ def test_a_dispatch_can_run_as_a_nightly_build_and_keep_the_hold():
     assert on["workflow_dispatch"]["inputs"]["nightly"]["default"] == "no"
     assert "inputs.nightly == 'yes'" in doc["jobs"]["build"]["env"]["NIGHTLY"]
     assert "github.event_name == 'workflow_run'" in doc["jobs"]["build"]["env"]["NIGHTLY"]
+
+
+def test_an_unjoined_rename_not_on_the_named_list_fails_by_name():
+    # S247 (b): a count let a new unjoined rename replace an old one unseen.
+    docs = copy.deepcopy(LONG)
+    names = docs["nse_long_report.json"]["renames_not_joined"]
+    names[0] = "NEWOLD->NEWNEW: price moves +300% across the join"
+    assert al.check(docs, al.LONG_LIMITS) == [
+        "nse_long_report.json: renames_not_joined: not on the named list: NEWOLD->NEWNEW"]
+    docs["nse_long_report.json"]["renames_not_joined"] = names[1:]   # one fewer is fine
+    docs["nse_long_report.json"]["renames_not_joined"] = []
+    assert al.check(docs, al.LONG_LIMITS) == []
