@@ -78,12 +78,14 @@ LONG_FAKE_DOWN = 1
 LONG_FAKE_UP = 1
 LONG_DISPUTED_DOWN = 2
 LONG_DISPUTED_UP = 0
-# TejHQ 211 -> 215 (1 Dec 2026, run 46562672541): five new breaks, all in stocks the file took on
+# TejHQ 211 -> 216 (1 Dec 2026, runs 46562672541, 46564245514, 46571447841): five new breaks, all in stocks the file took on
 # with the Nifty 1000 on 23 Nov (MANGLMCEM 2011-07-28 and 2013-07-18, MPSLTD 2012-11-22 and
-# 2019-11-06, XPROINDIA 2012-06-28), one old one gone (ONGC 2022-11-21). Three are NSE's large
+# 2019-11-06, XPROINDIA 2012-06-28). 215 was set on ONGC 2022-11-21 being gone; it is not: its step
+# is 0.95238, on the 5% line, so it flips between builds. NSE's action record: INTDIV Rs 6.75, ex
+# 21 Nov 2022, a dividend TejHQ adjusts and this file does not (S247 (a) lists such breaks by name). Three are NSE's large
 # dividends (MPSLTD Rs 50, XPROINDIA Rs 2.50, MANGLMCEM Rs 6: large_dividends.csv), which TejHQ
 # adjusts and this file does not; SS agrees with ours on all three stocks on every day it has.
-LONG_BREAKS_OURS = {"eod2": 2, "marketlens": 3, "tejhq": 215, "tijori": 446, "yahoo": 421, "ss": 0}
+LONG_BREAKS_OURS = {"eod2": 2, "marketlens": 3, "tejhq": 216, "tijori": 446, "yahoo": 421, "ss": 0}
 # Share of common days within 2% of each reference (TejHQ and MarketLens adjust
 # differently by design: their shares are not limits).
 LONG_WITHIN_2PCT = {"yahoo": 0.8938, "eod2": 0.8774, "tijori": 0.9162, "ss": 0.9806}
