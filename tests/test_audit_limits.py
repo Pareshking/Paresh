@@ -251,3 +251,12 @@ def test_the_history_audit_fails_on_limits_but_still_writes_its_summary_and_arti
     assert "audit_limits.py history --audit reports/nse_audit" in steps[limits]["run"]
     assert steps[limits]["if"] == "inputs.fail_on_limits != 'no'"     # on for every scheduled run
     assert steps[upload]["if"] == "always()"
+
+
+def test_a_dispatch_can_run_as_a_nightly_build_and_keep_the_hold():
+    # S247 (1 Dec 2026): a manual build publishes past a hold and lifts it on passing audits;
+    # `nightly: yes` makes a dispatched build behave as the night's, so a re-run cannot bypass the hold.
+    doc, on = _wf("nse_long_prices.yml")
+    assert on["workflow_dispatch"]["inputs"]["nightly"]["default"] == "no"
+    assert "inputs.nightly == 'yes'" in doc["jobs"]["build"]["env"]["NIGHTLY"]
+    assert "github.event_name == 'workflow_run'" in doc["jobs"]["build"]["env"]["NIGHTLY"]

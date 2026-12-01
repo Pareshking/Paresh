@@ -54,6 +54,9 @@ on:
       full:
         description: "Read every session and corporate-action day from R2 again, ignoring both packs (yes/no)"
         default: "no"
+      nightly:
+        description: "Run as a nightly build: publishes nothing while nse_long_hold.json holds the file, never lifts the hold (yes/no; S247)"
+        default: "no"
 
 permissions:
   contents: write
@@ -79,7 +82,7 @@ jobs:
       R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
       R2_BUCKET: ${{ secrets.R2_BUCKET }}
       FULL: ${{ inputs.full == 'yes' && 'yes' || 'no' }}
-      NIGHTLY: ${{ github.event_name == 'workflow_run' && 'yes' || 'no' }}
+      NIGHTLY: ${{ (github.event_name == 'workflow_run' || inputs.nightly == 'yes') && 'yes' || 'no' }}
     steps:
       - name: Full re-read on every scheduled (Saturday) build
         if: github.event_name == 'schedule'
