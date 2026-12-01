@@ -152,6 +152,7 @@ CAUTION_NOTES = {
     ("config_view.py", '"All five lookback weights are zero'): "a setting that cannot rank: wrong",
     ("config_view.py", 'f"The stock cap ({new_stc}%) is above'): "two caps no book can meet: wrong",
     ("config_view.py", 'f"At {new_stc}% per stock and {n_hold}'): "the weighting setting has no effect: risky",
+    ("config_view.py", '"The sync could not start."'): "Sync everything behind: GitHub refused or was not reached (S249): failed",
     ("portfolio_page.py", "*note"): "unpriced_note: missing closes",
     ("portfolio_page.py", '"The model book could not be read just now."'): "the book failed its check",
     ("portfolio_page.py", '"The track record could not be read just now."'): "the ledger could not be read",

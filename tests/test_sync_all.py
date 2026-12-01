@@ -25,7 +25,7 @@ def test_it_dispatches_the_catch_up_on_main_with_page_true():
         return _Reply(204)
 
     ok, said = sync_all.start("tok", "Pareshking/Paresh", post=post)
-    assert ok and said.startswith("Started")
+    assert ok and said.startswith("Each job whose files are behind runs in turn")
     assert sent["url"] == "https://api.github.com/repos/Pareshking/Paresh/actions/workflows/screener_catchup.yml/dispatches"
     assert sent["json"] == {"ref": "main", "inputs": {"page": "true"}}
     assert sent["headers"]["Authorization"] == "Bearer tok"

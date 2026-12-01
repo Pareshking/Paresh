@@ -375,9 +375,11 @@ def _sync_all_row() -> None:
                 kit.note("Started moments ago.", f"Try again in {max(1, round(wait / 60))} min.", kind="info")
             else:
                 ok, said = sync_all.start(token, PRICE_SNAPSHOT_REPO)
-                kit.note(said, kind="info" if ok else "warning")
                 if ok:
+                    kit.note("Started.", said, kind="info")
                     st.caption(f"[What it started]({sync_all.RUNS_URL.format(repo=PRICE_SNAPSHOT_REPO)})")
+                else:
+                    kit.note("The sync could not start.", said, kind="warning")
 
 
 def owner_mode() -> bool:

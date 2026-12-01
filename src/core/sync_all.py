@@ -59,7 +59,7 @@ def start(token: str, repo: str, post=None) -> tuple[bool, str]:
     except Exception as exc:  # noqa: BLE001 - a page must never fail on the button
         return False, f"GitHub could not be reached ({type(exc).__name__})."
     if r.status_code == 204:
-        return True, "Started. Each job whose files are behind runs in turn; a page shows its new data about 15 minutes after its job ends."
+        return True, "Each job whose files are behind runs in turn; a page shows its new data about 15 minutes after its job ends."
     try:
         said = r.json().get("message", "")
     except Exception:  # noqa: BLE001
