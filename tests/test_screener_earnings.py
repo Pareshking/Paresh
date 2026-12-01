@@ -178,3 +178,21 @@ def test_the_nifty_1000_is_in_the_latest_quarter_only():
     assert "Nifty 1000" in er.LATEST_INDICES and "Nifty 1000" not in er.OUR_INDICES
     assert er.ours().values["Nifty 1000"]["pat_agg_yoy"] is not None
     assert er.ours_history("Nifty Total Market", "pat_agg_yoy").size >= 8
+
+
+def test_a_week_with_no_new_quarter_names_its_pages_and_is_not_a_failure(monkeypatch, capsys):
+    # S263 B3, #719: 28 Nov read 2 pages, found nothing new and failed without naming them.
+    from types import SimpleNamespace
+    se = _script()
+    r = se.research
+    def universe():
+        return ["OLDCO", "GONE"]
+    monkeypatch.setattr(r, "universe", universe)
+    monkeypatch.setattr(r, "_load_json", lambda path: {"OLDCO": {"status": 200}, "GONE": {"status": 404}})
+    monkeypatch.setattr(r, "company_data", lambda cache, m: ({"OLDCO": SimpleNamespace(rows={"2024-03-31": {}})},
+                                                             {"GONE": "no quarters table (HTTP 404)"}))
+    assert se._nothing_new("cache", "2025-06-30") == 0
+    out = capsys.readouterr().out
+    assert "OLDCO: " in out and "2024-03-31" in out and "GONE: no quarters table (HTTP 404)" in out
+    monkeypatch.setattr(r, "company_data", lambda cache, m: ({}, {"GONE": "no quarters table (HTTP 404)"}))
+    assert se._nothing_new("cache", "2025-06-30") == 1
