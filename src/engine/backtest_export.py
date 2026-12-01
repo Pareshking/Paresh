@@ -189,7 +189,8 @@ def rules_table(spec: RunSpec, trades: pd.DataFrame) -> pd.DataFrame:
 
     add("Timing", "Rebalance",
         "Monthly" if monthly else f"Every {spec.rebal_freq} trading sessions",
-        "Signal on the last trading session of each calendar month" if monthly else
+        ("Signal on the second-last trading session of each calendar month, filled at its last "
+         "(to the December 2026 book: signal on the last, filled on the next month's first)") if monthly else
         "Signal on every Nth trading session")
     add("Timing", "Signal date (T)", "The signal session",
         "Every filter and score reads T and nothing later: no look-ahead")

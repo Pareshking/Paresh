@@ -228,12 +228,13 @@ on the period; run the Backtest with each weighting to compare them.</p>
 
 <h2 id="acting">Acting on it</h2>
 <ol>
-<li>After the month's last close, open <b>Actions</b>: it lists what to sell and what to buy.</li>
+<li>After the month's second-last close, open <b>Actions</b>: it lists what to sell and what to buy.</li>
 <li>Sell in full, then buy. The Kite basket there carries the buys, each at its target weight of the
 capital you enter, and, for the model book, its sells at the model book's share counts (check them
 against your own holdings). Import it in Zerodha Kite under Orders, Baskets, Import.</li>
-<li>Place the orders on the next session. The record fills at that session's close, so orders near
-the close follow it most closely.</li>
+<li>Place the orders on the month's last session. The record fills at that session's close, so orders
+near the close follow it most closely. (Until the December 2026 book the ranking was at the month's last
+close and the fill at the next month's first.)</li>
 <li>Hold until the next month-end. <b>Actions</b> shows during the month how close each holding is to
 a rule; nothing is sold before the rebalance.</li>
 </ol>

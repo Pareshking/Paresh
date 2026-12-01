@@ -524,7 +524,8 @@ def test_gd_keep():
     assert f"score = ({w}) / (sum of the weights of the windows the stock has)" in body
     assert "Near the high: the close at or above 80% of its 52-week high." in t
     assert "The 52-week high is read from closes" in t
-    assert "After the month's last close, open Actions: it lists what to sell and what to buy." in t
+    assert "After the month's second-last close, open Actions: it lists what to sell and what to buy." in t
+    assert "Place the orders on the month's last session." in t   # S245
     assert ("Why is a stock ranked 14th not in the book? Either it fails a filter (the rank counts every stock; the "
             "book takes only those passing both), or the book is full of holdings still inside the buffer of 40.") in t
     assert "60 bps" not in t or "at 60 and 100 bps every week (section 4)" in t

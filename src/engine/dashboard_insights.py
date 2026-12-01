@@ -82,7 +82,8 @@ def month_end_before(index: pd.DatetimeIndex, when: pd.Timestamp) -> pd.Timestam
 
 
 def first_fill(close: pd.Series | None, month: pd.Period | None) -> pd.Timestamp | None:
-    """The first session of `month` in `close`: a system's first fill (S193 A12).
+    """A system's first fill for `month` in `close` (S193 A12): the first session of `month`; from
+    the January 2027 book the last session before it (S245).
 
     A system's first month has no book before it, so the record measures the book and the
     Nifty 500 from that close (backtester.py, "A system's first month has no old book").
@@ -91,6 +92,12 @@ def first_fill(close: pd.Series | None, month: pd.Period | None) -> pd.Timestamp
     if close is None or month is None:
         return None
     s = close.dropna()
+    from src.engine import rebalance_calendar as rc
+    if rc.last_session_fill(month):
+        # S245: from the January 2027 book a month's book is bought at the last
+        # close of the month before.
+        before = s.index[s.index < month.start_time]
+        return pd.Timestamp(before[-1]) if len(before) else None
     days = s.index[(s.index >= month.start_time) & (s.index <= month.end_time)]
     return pd.Timestamp(days[0]) if len(days) else None
 

@@ -21,7 +21,7 @@ from src.core.config import HIGH_52W_MIN_OBSERVATIONS, MOMENTUM_WINDOWS, RISK_FR
 from src.engine.metrics import drawdown
 from src.engine.calendar_momentum import anchor_frame, period_sharpe_at, winsorised_z
 from src.engine.corporate_actions import adjust_prices
-from src.engine import compute_gate, liquidity
+from src.engine import compute_gate, liquidity, rebalance_calendar
 from src.engine.membership import members_on
 from src.engine.portfolio import apply_caps
 
@@ -403,6 +403,7 @@ def _build_rebalance_schedule(
     *,
     stateful_history: bool = False,
     history_start: pd.Timestamp | None = None,
+    fill_rule_from: str | None = rebalance_calendar.LAST_SESSION_FILL_FROM,
 ) -> tuple[list[int], list[int], int, pd.Timestamp] | None:
     """Which sessions the book is rebalanced on, and where the simulation stops.
 
@@ -416,19 +417,19 @@ def _build_rebalance_schedule(
     """
     dates = pd.DatetimeIndex(prices.index)
     if rebal_freq == 21:
-        # Monthly convention: signal/rebalance at the last available trading
-        # session of each calendar month, then execute on the next session.
-        eligible = dates[start_offset:]
-        month_keys = eligible.to_period("M")
-        idx_values = np.arange(start_offset, len(prices))
-        last_by_month = pd.Series(idx_values, index=eligible).groupby(month_keys).last()
-        rebal_dates = [int(i) for i in last_by_month.to_numpy() if int(i) < len(prices) - 2]
+        # Monthly convention (S245, src/engine/rebalance_calendar.py): a book is
+        # signalled at the last session of the month before (to the December
+        # 2026 book) or at its second-last (from the January 2027 book), and
+        # bought at the next session. A month still in progress gives its
+        # signal only once NSE's calendar names that session and it is held.
+        signals = rebalance_calendar.signal_positions(dates, start_offset, fill_rule_from)
+        rebal_dates = [i for i in signals if i < len(prices) - 2]
         # The same calendar WITHOUT the "needs two sessions after it" guard and
         # without the reported-window filter below. The guard exists so a
         # rebalance has room to accrue; the pending preview only needs the
-        # signal itself, and the signal it needs -- the most recent month end --
-        # is precisely the one both filters throw away.
-        all_signal_idx = [int(i) for i in last_by_month.to_numpy()]
+        # signal itself, and the signal it needs -- the most recent one -- is
+        # precisely the one both filters throw away.
+        all_signal_idx = list(signals)
     else:
         rebal_dates = list(range(start_offset, len(prices) - 2, rebal_freq))
         all_signal_idx = list(range(start_offset, len(prices), rebal_freq))
@@ -438,18 +439,27 @@ def _build_rebalance_schedule(
     # full 12-month lookback; we simply do not report periods outside the
     # window. Filter on the EXECUTION date (T+1), because a rebalance signalled
     # on the last session of January is the trade that holds through February.
+    # S245: from the January 2027 book the fill is the last session of the
+    # month BEFORE the one the book holds, so "the month a rebalance belongs
+    # to" is read from the day the book is first held: the fill (T+1) on the
+    # old rule, the first day of its book month on the new one.
+    def held_from(i: int) -> pd.Timestamp:
+        if rebalance_calendar.last_session_fill(rebalance_calendar.book_month(dates[i]), fill_rule_from):
+            return rebalance_calendar.book_month(dates[i]).start_time
+        return dates[i + 1]
+
     window_start, window_end = completed_month_window(dates, backtest_months)
     if stateful_history:
-        rebal_dates = [i for i in rebal_dates if dates[i + 1] <= window_end]
+        rebal_dates = [i for i in rebal_dates if held_from(i) <= window_end]
         if history_start is not None:
             history_start = pd.Timestamp(history_start).normalize()
-            rebal_dates = [i for i in rebal_dates if dates[i + 1] >= history_start]
+            rebal_dates = [i for i in rebal_dates if held_from(i) >= history_start]
     else:
         rebal_dates = [
-            i for i in rebal_dates if window_start <= dates[i + 1] <= window_end
+            i for i in rebal_dates if window_start <= held_from(i) <= window_end
         ]
     if not rebal_dates or not any(
-        window_start <= dates[i + 1] <= window_end for i in rebal_dates
+        window_start <= held_from(i) <= window_end for i in rebal_dates
     ):
         # No completed month holds a rebalance. That is the first month of a
         # system whose history starts today (Nano Cap, Combined): its first
@@ -460,7 +470,7 @@ def _build_rebalance_schedule(
         if not (
             stateful_history
             and history_start is not None
-            and any(dates[i + 1] >= history_start for i in all_signal_idx if i + 1 < len(dates))
+            and any(held_from(i) >= history_start for i in all_signal_idx if i + 1 < len(dates))
         ):
             return None
         rebal_dates = []
@@ -1074,6 +1084,7 @@ def run_backtest(
     score_skip: int = 0,
     extra_gate: pd.DataFrame | None = None,
     extra_gate_mode: str = "both",
+    fill_rule_from: str | None = rebalance_calendar.LAST_SESSION_FILL_FROM,
 ) -> dict[str, Any] | None:
     """
     Executes a walk-forward momentum backtest with zero look-ahead bias and friction modeling.
@@ -1283,12 +1294,32 @@ def run_backtest(
         prices, start_offset, rebal_freq, backtest_months,
         stateful_history=stateful_history,
         history_start=history_start,
+        fill_rule_from=fill_rule_from,
     )
     if _schedule is None:
         return None
     rebal_dates, all_signal_idx, last_sim_idx, window_end = _schedule
     dates = pd.DatetimeIndex(prices.index)
     window_start, _ = completed_month_window(dates, backtest_months)
+
+    _sessions = pd.DatetimeIndex(prices.index)   # `dates` is rebound to the accrual days below
+
+    def _held_from(i: int) -> pd.Timestamp:
+        # The first day a book signalled at row i is held (S245; as in the schedule).
+        if rebalance_calendar.last_session_fill(rebalance_calendar.book_month(_sessions[i]), fill_rule_from):
+            return rebalance_calendar.book_month(_sessions[i]).start_time
+        return _sessions[i + 1]
+
+    def _member_day(i: int) -> pd.Timestamp:
+        # The day whose index list a book signalled at row i is ranked on. On the
+        # old rule the signal day (a list effective the 1st answers for the close
+        # before it, index_universe._stored). From the January 2027 book (S245)
+        # the first day of its book month: the signal is a session earlier, and
+        # NSE announces index changes about four weeks before they take effect,
+        # so the list the book will hold under is public on the signal day.
+        if rebalance_calendar.last_session_fill(rebalance_calendar.book_month(_sessions[i]), fill_rule_from):
+            return rebalance_calendar.book_month(_sessions[i]).start_time
+        return _sessions[i]
 
     strat_net_daily: list[float] = []
     strat_gross_daily: list[float] = []
@@ -1364,13 +1395,13 @@ def run_backtest(
         # index additions skew toward recent strong performers and this screen
         # preferentially buys exactly those, so today's list applied to a past
         # month lets the strategy hold what it could not have known to hold.
-        idx_mask = _index_mask(_membership, prices.columns, dates[start_idx])
+        idx_mask = _index_mask(_membership, prices.columns, _member_day(start_idx))
         if idx_mask is not None:
             valid &= idx_mask
-            if (not stateful_history) or dates[start_idx + 1] >= window_start:
+            if (not stateful_history) or _held_from(start_idx) >= window_start:
                 pit_periods += 1
         else:
-            if (not stateful_history) or dates[start_idx + 1] >= window_start:
+            if (not stateful_history) or _held_from(start_idx) >= window_start:
                 current_universe_periods += 1
         # The liquidity floor (src/engine/liquidity.py): on the value known
         # at the signal date, never a later one.
@@ -1416,10 +1447,10 @@ def run_backtest(
             sector_map=sec_map, stock_cap=stock_cap, sector_cap=sector_cap,
         )
         if wts.attrs.get("scheme_neutralised") and (
-            (not stateful_history) or dates[start_idx + 1] >= window_start
+            (not stateful_history) or _held_from(start_idx) >= window_start
         ):
             scheme_neutralised_seen = True
-        if (not stateful_history) or dates[start_idx + 1] >= window_start:
+        if (not stateful_history) or _held_from(start_idx) >= window_start:
             cap_cash_max = max(cap_cash_max, float(wts.attrs.get("cash", 0.0) or 0.0))
 
         # ── Turnover & Transaction Drag ──────────────────────────────────────
@@ -1436,13 +1467,14 @@ def run_backtest(
             if prev_fill_idx is not None:
                 acct *= (1.0 + _book_return(prev_weights, prices_ff, prev_fill_idx,
                                             prev_fill_idx, fwd_start))
-            fill_dt = prices.index[min(fwd_start, len(prices.index) - 1)]
             reset_now = bool(weight_reset_months) and pd.Timestamp(dates[start_idx]).month in weight_reset_months
             if weight_reset_months:
                 if reset_now or base_fy is None:
                     base_acct, base_fy = acct, "set"
             else:
-                fy = fill_dt.year if fill_dt.month >= 4 else fill_dt.year - 1
+                # The financial year of the BOOK month (S245: a 31 Mar fill buys April's book).
+                held_dt = _held_from(start_idx)
+                fy = held_dt.year if held_dt.month >= 4 else held_dt.year - 1
                 if fy != base_fy:
                     base_acct, base_fy = acct, fy
         if _hold_cap_on(hold_cap, hold_cap_from, dates[start_idx]):
@@ -1472,7 +1504,7 @@ def run_backtest(
         # held between those two prints earned.
         p_start_dt = prices.index[fwd_start]
         p_end_dt = prices.index[exit_idx]
-        in_report_window = (not stateful_history) or p_start_dt >= window_start
+        in_report_window = (not stateful_history) or _held_from(start_idx) >= window_start
         period_lbl = (
             f"{p_start_dt:%d %b %Y} → {p_end_dt:%d %b %Y}"
             if p_start_dt
@@ -1772,22 +1804,25 @@ def run_backtest(
     as_of_dt = prices.index[as_of_idx]
 
     rebal_idx: int | None = None
+    pending: list[int] = []
     if rebal_dates or pending_only:
-        # A signal is only real once its month has CLOSED. `last_by_month`
-        # takes the last available session of every calendar month, and for the
-        # month still in progress that is just wherever the data happens to
-        # stop -- 3 Sep, say, which is not a month end at all. Using it would
-        # invent a rebalance on an arbitrary Thursday and, being the last row,
-        # leave it with no session to fill on.
-        as_of_period = as_of_dt.to_period("M")
+        # Every signal after the last in-window book whose fill is on file, in
+        # order. The schedule gives a month in progress its signal only once
+        # NSE's calendar names that session (S245), so no arbitrary last row
+        # is taken for a month end. On the old rule there is at most one. On
+        # the last-session rule there are two on a month's last session: this
+        # month's book (bought at the close a month ago) and next month's
+        # (bought at today's close); both are applied, in turn.
         later = [
             i
             for i in all_signal_idx
             if i > (rebal_dates[-1] if rebal_dates else -1)
             and i < as_of_idx
-            and prices.index[i].to_period("M") < as_of_period
         ]
-        rebal_idx = max(later) if later else None
+        as_of_period = as_of_dt.to_period("M")
+        pending = [i for i in later if rebalance_calendar.book_month(prices.index[i]) >= as_of_period]
+        if not pending and later:
+            pending = [max(later)]
 
     change_rows: list[dict[str, Any]] = []
     live_ranks: dict[str, Any] = {}
@@ -1798,8 +1833,20 @@ def run_backtest(
     book: list[str] = list(prev_holdings)
     book_wts = prev_weights
     positions = dict(open_positions)
+    acct_next = None
+    fill_idx: int | None = None
+    fill_cost: dict[pd.Period, float] = {}
 
-    if rebal_idx is not None:
+    for _n, rebal_idx in enumerate(pending):
+        if _n:
+            # A second pending fill: the book struck at the first is the one it trades out of.
+            prev_holdings, prev_weights, prev_fill_idx = list(book), book_wts, fill_idx
+            if acct_next is not None:
+                if weight_reset_months and rebal_signal_dt.month in weight_reset_months:
+                    base_acct = acct_next
+                acct = acct_next
+            change_rows = []
+            live_ranks = {}
         _pp = prices.iloc[rebal_idx]
         _pema = _ema_at(rebal_idx, ema)
         _phi = _high_at(rebal_idx)
@@ -1820,7 +1867,7 @@ def run_backtest(
             if p_keep_ath is not None:
                 p_keep &= p_keep_ath
             p_valid = p_valid | (p_keep & prices.columns.isin(prev_holdings))
-        p_idx_mask = _index_mask(_membership, prices.columns, prices.index[rebal_idx])
+        p_idx_mask = _index_mask(_membership, prices.columns, _member_day(rebal_idx))
         if p_idx_mask is not None:
             p_valid &= p_idx_mask
         p_liq = liquidity.passes(_traded_value, prices.columns, prices.index[rebal_idx],
@@ -1951,6 +1998,18 @@ def run_backtest(
                     }
                 )
 
+            if buy_size is not None and prev_fill_idx is not None:
+                acct_next = acct * (1.0 + _book_return(prev_weights, prices_ff, prev_fill_idx,
+                                                       prev_fill_idx, fill_idx))
+            # This fill's friction, owed by its book month (charged on the book's
+            # first earning day, as the loop charges it): the month-to-date below
+            # needs it when the book it measures was bought before the month began.
+            _nf = pd.Series(0.0, index=prices.columns, dtype=float)
+            _sh = [x for x in new_wts.index if x in _nf.index]
+            _nf.loc[_sh] = [float(new_wts[x]) for x in _sh]
+            _st = _drift_holdings(prev_weights, prices_ff, prev_fill_idx, fill_idx)
+            fill_cost[rebalance_calendar.book_month(rebal_signal_dt)] = (
+                float((_nf - _st).abs().sum() / 2.0) * (cost_bps / 10000.0))
             book = new_holdings
             book_wts = new_wts
 
@@ -2021,13 +2080,33 @@ def run_backtest(
     mtd_basis = "standing book"
     mtd_base_idx: int | None = None
 
+    # S245: which month a fill belongs to is its BOOK month (the month after
+    # its signal's), not the fill's own date: from the January 2027 book a
+    # month's book is bought at the last close of the month before.
+    sold_book_cost = 0.0
+    fill_book_month = (rebalance_calendar.book_month(rebal_signal_dt)
+                       if rebal_signal_dt is not None else None)
     if (
         rebal_idx is not None
         and rebal_fill_dt is not None
-        and rebal_fill_dt.to_period("M") == mtd_period
+        and fill_book_month == mtd_period
     ):
         mtd_base_idx = rebal_idx + 1
         mtd_basis = "rebalanced book"
+    elif rebal_idx is not None and fill_book_month is not None and fill_book_month > mtd_period:
+        # Today's close bought NEXT month's book (a month's last session on the
+        # last-session rule). This month is the book it sold, from the month's
+        # start or its own fill, whichever is later; next month's cost is next
+        # month's. (The one-off 31 Dec 2026 change-over marks the December book
+        # from its 1 Dec fill that evening; the frozen month off the daily
+        # curve is complete.)
+        mtd_holdings = list(prev_holdings)
+        mtd_wts = prev_weights
+        mtd_basis = "sold book"
+        sold_book_cost = fill_cost.get(mtd_period, 0.0)
+        mtd_base_idx = max(prior_close_idx, prev_fill_idx if prev_fill_idx is not None else -1)
+        if mtd_base_idx < 0:
+            mtd_base_idx = None
     else:
         earlier = np.flatnonzero(
             prices.index.to_period("M").astype("period[M]") < mtd_period
@@ -2041,7 +2120,7 @@ def run_backtest(
     # "Strategy since inception" mixed a gross month with net ones and the
     # error grew with the month's turnover -- up to a full 100% book
     # establishment carried for free. Charge it the same way the loop does.
-    mtd_cost = 0.0
+    mtd_cost = sold_book_cost if mtd_basis == "sold book" else 0.0
     if mtd_basis == "rebalanced book" and len(mtd_wts):
         _new_full = pd.Series(0.0, index=prices.columns, dtype=float)
         _shared = [s for s in mtd_wts.index if s in _new_full.index]

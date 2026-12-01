@@ -150,8 +150,10 @@ def test_the_new_settings_default_to_the_run_before_them():
     s = _form_defaults()
     kw = bv.engine_kwargs(s)
     before = {**_BEFORE, "config_weights": tuple(cfg["config_weights"]), **bv.rebalance_rule_kwargs("live")}
-    assert {k: v for k, v in kw.items() if k != "score_skip"} == before and kw["score_skip"] == 0
-    old, new = _bt(**before), _bt(**kw)
+    # S245 (owner, 1 Dec 2026): the page runs the record's fill day throughout.
+    assert {k: v for k, v in kw.items() if k not in ("score_skip", "fill_rule_from")} == before
+    assert kw["score_skip"] == 0 and kw["fill_rule_from"] == "1990-01"
+    old, new = _bt(**before, fill_rule_from="1990-01"), _bt(**kw)
     assert new["stats"]["ann_return"] == old["stats"]["ann_return"]
     assert new["stats"]["total_return"] == old["stats"]["total_return"]
     pd.testing.assert_series_equal(old["equity_curve"], new["equity_curve"])

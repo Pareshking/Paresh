@@ -4,8 +4,9 @@ Actions: what the strategy would do at the next rebalance.
 Sell the holdings that break a rule, buy the best qualified stocks not already
 held to replace them, hold the rest -- worked out with the strategy's own
 selection and weighting (src/engine/actions.py) on today's closes. The orders
-are struck at the rebalance close (the last session of the month, filled on
-the first of the next), so this is a preview: a name can still move in or out
+are struck at the rebalance close (from the January 2027 book: ranked at the
+month's second-last close, bought at its last; before it, ranked at the last
+close and bought at the first of the next month), so this is a preview: a name can still move in or out
 before then. For the model book or for the reader's own holdings.
 """
 from __future__ import annotations
@@ -14,6 +15,7 @@ from __future__ import annotations
 import pandas as pd
 import streamlit as st
 
+from src.engine import rebalance_calendar
 from src.loaders.nse_calendar import published_holidays
 from src.engine.exit_watch import (
     holdings_from_kite_csv,
@@ -49,15 +51,11 @@ def _session() -> pd.offsets.CustomBusinessDay:
 
 
 def next_rebalance(as_of: pd.Timestamp) -> tuple[pd.Timestamp, pd.Timestamp]:
-    """The check (last NSE session of this month) and the fill (first NSE
-    session of the next), skipping weekends and NSE's published holidays."""
-    day = _session()
-    month_end = (as_of + pd.offsets.MonthEnd(0)).normalize()
-    check = day.rollback(month_end)
-    if check.normalize() < as_of.normalize():
-        check = day.rollback((as_of + pd.offsets.MonthEnd(1)).normalize())
-    fill = day.rollforward((check + pd.offsets.MonthBegin(1)).normalize())
-    return check, fill
+    """The next check (the signal session) and fill on or after `as_of`, by NSE's
+    calendar: to the December 2026 book the month's last session and the first of
+    the next; from the January 2027 book its second-last and last (S245,
+    src/engine/rebalance_calendar.py)."""
+    return rebalance_calendar.next_rebalance(as_of)
 
 
 def _day(t: pd.Timestamp, weekday: bool = False) -> str:
