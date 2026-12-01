@@ -3,6 +3,7 @@
 
 ## 2026-12-01
 - Portfolio (Nano Cap): the page stopped at Current book with an error when a holding had no close the session before; that day's figure now reads "–".
+- Rebalance day (owner's decision of 1 Dec): from the January 2027 book the model book is ranked at the close of the month's second-last session and bought and sold at its last close (the first time: ranked 30 Dec, traded 31 Dec 2026). Every book up to December 2026 keeps the old dates. Actions, the Guide and the Backtest's export say so; the Backtest page runs the new day throughout its history, so its figures change (Nifty 500 from 2010: about 20.6% a year against 19.2%, 1 Dec tests).
 - Nano Cap: NSE's 30 Nov list names Shukra Medtech by its new ticker SHUKRAMED while its prices are still filed under SHUKRAPHAR. The list now reads it under SHUKRAPHAR until the January rename, so it stays ranked and held instead of being sold at the 1 Dec fill as if it had left the list.
 
 ## 2026-11-30

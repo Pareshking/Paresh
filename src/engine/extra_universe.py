@@ -128,16 +128,33 @@ def _last_weekday(year: int, month: int) -> date:
 
 
 def membership_day(held: set[date], today: date) -> date | None:
-    """The month-end session whose market caps set the current list.
+    """The session whose market caps set the current list.
 
-    The newest held session when it is its month's last weekday (the list is
-    built that evening, ready for the 1st), or when its month is over. Else
-    the last held session of the month before. A holiday on the last weekday
-    therefore builds on the 1st instead of the evening before.
+    To the December 2026 book: the month's last session. The newest held
+    session when it is its month's last weekday (the list is built that
+    evening, ready for the 1st), or when its month is over; else the last held
+    session of the month before. A holiday on the last weekday therefore builds
+    on the 1st instead of the evening before.
+
+    From the January 2027 book (S245): the session that signals it, the
+    month's second-last (rebalance_calendar), so the list is built that evening,
+    before the book is bought at the last session's close, and is not rebuilt
+    on the last session itself.
     """
     if not held:
         return None
+    from src.engine import rebalance_calendar as rc
+    import pandas as pd
+
     newest = max(held)
+    month = pd.Period(newest, "M")
+    days = pd.DatetimeIndex(sorted(pd.Timestamp(d) for d in held))
+    for m in (month, month - 1):
+        if not rc.last_session_fill(m + 1):
+            continue
+        sig = rc.signal_day(m, days)
+        if sig is not None and sig.date() <= newest:
+            return sig.date()
     month_over = (today.year, today.month) > (newest.year, newest.month)
     if newest == _last_weekday(newest.year, newest.month) or month_over:
         return newest

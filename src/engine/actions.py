@@ -107,15 +107,23 @@ def standing_weights(book: pd.DataFrame, prices: pd.DataFrame | None) -> pd.Seri
 
 def fixed_buy_weight(equity: pd.Series | None, reset_months, buy_size: float) -> float | None:
     """A new buy's weight today under the six-monthly reset: `buy_size` of the
-    account at the last reset fill (the first session after the end of a reset
-    month), over the account now. None without an equity curve."""
+    account at the last reset fill (the session after a reset month's signal),
+    over the account now. None without an equity curve."""
     eq = pd.Series(equity).dropna() if equity is not None else pd.Series(dtype=float)
     if eq.empty:
         return None
     eq.index = pd.DatetimeIndex(eq.index)
     months = set(reset_months or ())
-    ends = [d for d in eq.index if d.month in months and (d + pd.offsets.BMonthEnd(0)) == d]
-    fills = [eq.index[eq.index > e][0] for e in ends if (eq.index > e).any()]
+    # The fill of each reset month's book: the session after its signal (S245: the
+    # last session of the reset month from the January 2027 book, the first after it before).
+    from src.engine import rebalance_calendar as rc
+    fills = []
+    for m in pd.unique(eq.index.to_period("M")):
+        if m.month not in months:
+            continue
+        sig = rc.signal_day(m, eq.index)
+        if sig is not None and (eq.index > sig).any():
+            fills.append(eq.index[eq.index > sig][0])
     base = float(eq.loc[fills[-1]]) if fills else float(eq.iloc[0])
     now = float(eq.iloc[-1])
     return buy_size * base / now if now > 0 else None
