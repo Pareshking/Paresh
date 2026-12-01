@@ -57,14 +57,18 @@ export const ALLOW = [
 
 const monthIndex = m => MONTHS.indexOf(m.slice(0, 3).toLowerCase());
 
-// A date token's end: a day, or a month's last day. The year, when not written, is the session's (a later month
-// than the session's, with no year, is ahead: "to 5 Dec").
-function endOf(day, mon, year, monOnly, monYear, sessionYear) {
+// A date token's end: a day, or a month's last day. A day written without its year is the one nearest the
+// session, within six months either way, as a reader takes it: on 30 Nov 2026 "to 5 Dec" is ahead, and so is "to
+// 18 Jan" (2027, not ten months gone: NSE's board-meeting calendar crossed the year on 1 Dec 2026); on 4 Jan 2027
+// "to 20 Dec" is 20 Dec 2026, ended early.
+function endOf(day, mon, year, monOnly, monYear, session) {
   if (monOnly) {
     const m = monthIndex(monOnly);
     return new Date(Date.UTC(Number(monYear), m + 1, 0));
   }
-  return new Date(Date.UTC(year ? Number(year) : sessionYear, monthIndex(mon), Number(day)));
+  if (year) return new Date(Date.UTC(Number(year), monthIndex(mon), Number(day)));
+  const near = [-1, 0, 1].map(k => new Date(Date.UTC(session.getUTCFullYear() + k, monthIndex(mon), Number(day))));
+  return near.reduce((a, b) => (Math.abs(b - session) < Math.abs(a - session) ? b : a));
 }
 
 const iso = d => d.toISOString().slice(0, 10);
@@ -97,21 +101,21 @@ function sentenceAt(text, i) {
 }
 
 // Every visible end in a text: [{end: Date, shown: string, at: index, kind}].
-function endsIn(text, sessionYear) {
+function endsIn(text, session) {
   const out = [];
   const add = (m, kind, groupAt = 1) => {
     const g = m.slice(groupAt, groupAt + 5);
     if (!g[0] && !g[3]) return;
-    out.push({ end: endOf(g[0], g[1], g[2], g[3], g[4], sessionYear), shown: m[0], at: m.index, kind });
+    out.push({ end: endOf(g[0], g[1], g[2], g[3], g[4], session), shown: m[0], at: m.index, kind });
   };
   for (const m of text.matchAll(new RegExp(`\\b(?:to|until|through|till|as of|closes of) ${DATE}`, 'g'))) add(m, 'to');
   for (const m of text.matchAll(new RegExp(`\\b\\d{1,2} ?– ?${DAY}`, 'g'))) {
-    out.push({ end: endOf(m[1], m[2], m[3], null, null, sessionYear), shown: m[0], at: m.index, kind: 'to' });
+    out.push({ end: endOf(m[1], m[2], m[3], null, null, session), shown: m[0], at: m.index, kind: 'to' });
   }
   for (const m of text.matchAll(/Latest · ([^\n]{0,48})/g)) {
     let last = null;
     for (const d of m[1].matchAll(new RegExp(DATE, 'g'))) {
-      const e = endOf(d[1], d[2], d[3], d[4], d[5], sessionYear);
+      const e = endOf(d[1], d[2], d[3], d[4], d[5], session);
       if (!last || e > last) last = e;
     }
     if (last) out.push({ end: last, shown: m[0].trim(), at: m.index, kind: 'readout' });
@@ -144,7 +148,7 @@ export function pageDateFindings(url, read) {
   const foot = [...all.matchAll(new RegExp(`Data to ${DAY}[^\\n]*`, 'g'))].pop();
   let pageRule = null;
   if (foot) {
-    const fend = endOf(foot[1], foot[2], foot[3], null, null, session.getUTCFullYear());
+    const fend = endOf(foot[1], foot[2], foot[3], null, null, session);
     const rule = fend < session ? ruleIn(sentenceAt(foot[0], 0)) : null;
     if (rule) pageRule = { rule: `${rule} (the footer)`, from: new Date(Date.UTC(fend.getUTCFullYear(), fend.getUTCMonth(), 1)),
       to: new Date(Date.UTC(fend.getUTCFullYear(), fend.getUTCMonth() + 1, 0)) };
@@ -163,7 +167,7 @@ export function pageDateFindings(url, read) {
       if (a) { res.allowed.push({ shown, todo: a.todo, why: a.why }); return; }
       res.findings.push({ shown, end: iso(end), context: context.slice(0, 160) });
     };
-    for (const e of endsIn(f.text, session.getUTCFullYear())) {
+    for (const e of endsIn(f.text, session)) {
       if (e.end >= session) continue;
       if (e.kind === 'to' && e.end < yearAgo) continue;                // history, not a figure that stops early
       judge(e.shown, e.end, sentenceAt(f.text, e.at));

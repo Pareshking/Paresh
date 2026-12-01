@@ -19,7 +19,9 @@ same for every dated file in `src/core/datasets.py`, run by `screener_catchup.ym
        not published  its last run started after the data was due and succeeded, and the file is still
                       behind: the source has not published it (or refused); not dispatched again, except a
                       source that keeps no history (NSE's FII/DII report), which is retried every slot;
-       alert only     a writer the catch-up must not start (the long file's manual build, the track record).
+       alert only     a writer the catch-up must not start (the track record and model book, the Screener sync,
+                      which the price step decides). The long file's build is started only as a nightly one
+                      (nightly=yes, #741), which publishes nothing while held.
      When NSE's holiday list does not cover the year, every weekday counts as a session (a holiday then
      reads as a session late) and from 15 Dec an issue asks for next year's list (5. below).
   3. The app pack (`app_pack.yml`, what the site serves from R2) is dispatched when a file it carries was
@@ -192,6 +194,12 @@ def plan(findings: list[Finding], runs: dict[str, RunState], *, held: bool, cove
     return actions
 
 
+def dispatch_inputs(writer: str) -> list[str]:
+    """`gh api` fields for the writer's workflow_dispatch inputs (the long file's nightly=yes)."""
+    w = ds.WRITERS.get(writer)
+    return [arg for k, v in (w.inputs if w else ()) for arg in ("-f", f"inputs[{k}]={v}")]
+
+
 def pack_action(last_commit: datetime | None, pack: RunState, dispatched: bool) -> Action | None:
     """Dispatch the app pack when a file it carries changed after its last successful run started."""
     if last_commit is None or dispatched or pack.busy:
@@ -330,7 +338,8 @@ def main() -> int:
     for x in actions:
         lines.append(f"{x.verb.upper():<14} {x.writer}: {x.reason}")
         if x.verb == "dispatch" and not a.dry_run:
-            _gh("-X", "POST", f"repos/{a.repo}/actions/workflows/{x.writer}/dispatches", "-f", "ref=main")
+            _gh("-X", "POST", f"repos/{a.repo}/actions/workflows/{x.writer}/dispatches", "-f", "ref=main",
+                *dispatch_inputs(x.writer))
     if not actions:
         lines.append("Every dated file is within its rule: nothing to catch up.")
     print("\n".join(lines))

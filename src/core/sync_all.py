@@ -10,7 +10,8 @@ The button starts the night catch-up (`screener_catchup.yml`: S221's price step,
     sync, which the daily sync and breadth follow; the index closes; FII/DII; ...) and leaves a running one to finish;
     started together, the chain's jobs would race to commit and read each other's half-written files;
   - only what is behind: a file current by its rule starts nothing, so a press on a good day costs a one-minute check;
-  - never the track record, the model book or the long price file's manual build (src/core/datasets.WRITERS);
+  - never the track record or the model book; the long price file only as its nightly build, which publishes
+    nothing while held (src/core/datasets.WRITERS);
   - `page: true` also retries a job the night found "not published" (its run was green and the file still behind),
     the usual reason to press it: the source posted after the night's run.
 
