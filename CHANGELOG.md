@@ -2,7 +2,9 @@
 
 
 ## 2026-12-01
-- Index closes: a Nifty 50 or Nifty 500 value fetched while NSE is open is no longer stored as that day's close. On 1 Dec a sync started by hand in market hours stored 11:28 IST's Nifty 50 as the close; no page showed it.
+- Configuration, Files the pages read: 15 more dated files are listed (26 in all), among them market caps, all-time highs, index members, index closes and the results calendar, each with its date, its rule and whether it is behind.
+- Index closes: a Nifty 50 or Nifty 500 value fetched while NSE is open is no longer stored as that day's close. On 35 days since 5 Oct a late nightly run stored a midday Nifty 50 as the close until NSE's replaced it the next night; no page and no frozen figure kept one.
+- Prices: the nightly price sync is scheduled four hours earlier, by a month of GitHub's real start times (it starts them 5-9 hours late), so the previous day's prices should reach the site by about 05:00 IST on most nights; from 19 to 30 Nov they came after 06:00 on 7 of 12. A price is still kept only once it is final, at 22:30 IST.
 - Portfolio (Nano Cap, Combined): a holding that has left its list (BODALCHEM) was valued at its 13 Nov close; the stocks that left a list are now repriced each night when their file falls behind the newest close (S250).
 - Configuration (owner only): "Sync everything behind" at the foot of the page starts the night catch-up now. It runs only the jobs whose files are behind, prices first, one after another; it leaves a running job to finish, never starts the track record, and retries a job the night found with nothing new. One press in ten minutes. It needs a GitHub token in the app's secrets.
 - Backtest reference: the after-tax replay now buys on the backtest's own fill day (S245), from the book bought on 31 Dec 2009; its gap to the backtest is 0.0 points again (it was 1.67, and the weekly build refused to write).

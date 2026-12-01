@@ -80,7 +80,7 @@ def test_run_forces_new_symbols_before_regular_sweep(monkeypatch, tmp_path):
     monkeypatch.setattr(sync.sl, "load_ids", lambda: {})
     monkeypatch.setattr(sync.sl, "save_ids", lambda ids: None)
     monkeypatch.setattr(sync, "_drop_unsettled", lambda frame: (frame, []))
-    monkeypatch.setattr(sync, "session_is_complete", lambda date: True)
+    monkeypatch.setattr(sync, "session_is_downloadable", lambda date, **k: True)
     monkeypatch.setattr(sync, "_deep_check_due", lambda: False)
     monkeypatch.setattr(sync, "EXTRA_LIST", "/nonexistent/ind_nanocap_list.csv")
     monkeypatch.setattr(sync, "RECORDED_LIST", "/nonexistent/ind_nifty1000_list.csv")

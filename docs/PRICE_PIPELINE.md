@@ -33,9 +33,9 @@ Measured 2 Oct on a year of 192 stocks: SS and Screener identical to the paisa
 on 187. Screener's volume is NSE + BSE (exact on 99.9% of 1,165 stocks); SS's
 is NSE's exactly.
 
-## The Screener night (`screener_sync.yml`, 22:37 IST; 00:15 IST until 19 Nov 2026) and when it is late
+## The Screener night (`screener_sync.yml`, 18:37 IST from 1 Dec 2026, S252; 22:37 from 19 Nov, 00:15 before) and when it is late
 
-- **When GitHub drops the night** (23 Nov 2026: the 17:07 UTC slot and both daily-sync slots never started; the site kept 20 Nov's closes until a run was started by hand at 09:05 IST), `screener_catchup.yml` looks at 05:07 and 07:07 IST. It dispatches the Screener sync when the published store does not reach the newest settled session (holidays from NSE's list), the daily sync when the store does but no daily sync has succeeded since, and nothing when both are current or a Screener run is queued or running (S221).
+- **When GitHub is late, or drops the night** (23 Nov 2026: GitHub started the 17:07 UTC slot only at 08:47 IST on the 24th, 10 h late and two minutes after a run started by hand, and neither daily-sync slot on time; the site kept 20 Nov's closes until then), `screener_catchup.yml` looks at 23:07 and 02:07 IST (nominal; about 05:00-07:00 and 06:30-08:30 IST as GitHub starts them). It dispatches the Screener sync when the published store does not reach the newest settled session (holidays from NSE's list), the daily sync when the store does but no daily sync has succeeded since, and nothing when both are current or a Screener run is queued or running (S221).
 - **The Nifty 1000 is gated like the 750** (owner, 22 Nov 2026: "Nothing should be
   without proper price history ... same process we must follow";
   `sync_screener.gated_universe`): the members of `ind_nifty1000_list.csv` outside
