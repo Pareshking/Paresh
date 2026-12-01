@@ -351,3 +351,15 @@ def test_level_drift_skips_a_stock_the_sources_share_no_day_for():
     screener.loc[idx[4]:, "NEW"] = [700.0, 710.0]
     d = na.level_drift(nse, screener)
     assert d.index.tolist() == ["OLD"] and d.loc["OLD", "max_drift"] == 0
+
+
+def test_an_nse_short_form_dividend_is_priced_like_the_long_form():
+    """S253: INEOSSTYRO's "INTDIV - RS 105 PER SH", 6 Jun 2022, 950.30 -> 847.70 (DSIJ: a
+    1,050% second interim dividend). Read as "other" until 1 Dec 2026, it stayed an 11% fall."""
+    from src.loaders import nse_bundle as nb
+    text = "INTDIV - RS 105 PER SH"
+    close = _closes(INEOSSTYRO=[923.35, 950.30, 847.70])
+    acts = _dividend("INEOSSTYRO", close.index[2], text).assign(kind=nb.classify_purpose(text)["kind"])
+    f, v = na.action_factors(close, acts)
+    assert np.isclose(f.at[close.index[2], "INEOSSTYRO"], 847.70 / (847.70 + 105))
+    assert v["verdict"].tolist() == ["large dividend"]

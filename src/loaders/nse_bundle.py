@@ -259,7 +259,10 @@ _KINDS = [
     # RIGHTS alone missed.
     ("rights", re.compile(r"\bRIGHTS?\b|\bRH(?:TS|T|S)(?![A-Z])")),
     ("buyback", re.compile(r"BUY[- ]?BACK")),
-    ("dividend", re.compile(r"DIVIDEND|\bDIV\b|DISTRIBUTION")),
+    # NSE's daily Bc file abbreviates: "INTDIV - RS 105 PER SH", "SPLDIV - RS 140 PER SH"
+    # (2,850 and 50 rows in the actions pack), which \bDIV\b missed until 1 Dec 2026 (S253);
+    # INEOSSTYRO's Rs 105 of 6 Jun 2022 (11% of the price) stayed a fall in the long file.
+    ("dividend", re.compile(r"DIVIDEND|(?:\b|INT|FIN|SPL|SP)DIV(?![A-Z])|DISTRIBUTION")),
 ]
 _RATIO = re.compile(r"(\d+(?:\.\d+)?)\s*:\s*(\d+(?:\.\d+)?)")
 # NSE's yearly list often leaves out the "from": "FV SPLIT RS.10/- TO RE.1/-",
