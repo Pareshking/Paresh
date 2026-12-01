@@ -144,7 +144,8 @@ every source's latest date, how many trading days behind it is, and whether it
 is current, plus the manual refresh (one global refresh per cooldown).
 
 Behind the pages (S248): at 05:07 and 07:07 IST `screener_catchup.yml` checks every dated file in
-`src/core/datasets.py` against what its source has published, dispatches a missed writer once (never the
-long file's manual build, the track record or the Screener sync, which the price step decides), and opens
+`src/core/datasets.py` against what its source has published, dispatches a missed writer once (the long file
+only as its nightly build, which publishes nothing while held; never the track record or the Screener sync,
+which the price step decides), and opens
 one `scheduled-failure` issue per file it can do no more for (from 07:07 also one it dispatched; never while a
 run that may bring it is going), closed when it catches up.

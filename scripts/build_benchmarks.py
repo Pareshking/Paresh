@@ -174,10 +174,12 @@ def weekdays_between(start: date, end: date) -> list[date]:
 def settled_only(frame: pd.DataFrame, now=None) -> pd.DataFrame:
     """Drop Screener rows for a session not yet settled (S251, 1 Dec 2026).
 
-    Screener's chart carries the day's moving price during market hours. GitHub started the daily sync's
-    07:30 IST slot at 11:28 IST on 1 Dec, and the top-up stored Nifty 50 25,898.60 as 1 Dec's close. A row is
+    Screener's chart carries the day's moving price during market hours. On 1 Dec a daily sync dispatched by
+    hand at 11:25 IST (run 46586553605) stored Nifty 50 25,898.60 as 1 Dec's close. The catch-up (S248) and the
+    owner's button (S249) can start it in market hours too, so the rule must hold whenever it runs. A row is
     a close only once its session has settled (market_time.session_is_complete); NSE's rows are closes by
-    construction and are kept. An earlier run's unsettled Screener row goes too, so a later run cleans it."""
+    construction and are kept. An earlier run's unsettled Screener row goes too, so a later run cleans it.
+    build_benchmark_indices.py has kept the same rule since 20 Nov."""
     from src.core.market_time import session_is_complete
 
     if frame.empty:

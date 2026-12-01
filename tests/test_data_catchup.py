@@ -88,16 +88,19 @@ def test_a_running_or_upstream_run_covers_the_writer(tmp_path):
     assert [(a.writer, a.verb) for a in actions] == [("daily_sync.yml", "dispatch"), ("nse_long_prices.yml", "running")]
 
 
-def test_the_long_file_is_never_dispatched_and_a_hold_is_no_issue(tmp_path):
+def test_the_long_file_only_as_a_nightly_build_and_a_hold_is_no_issue(tmp_path):
     root = _root(tmp_path, breadth_history="2026-11-27")
     held = dc.plan(_findings(root), {}, held=True, covered=set())
     assert [(a.writer, a.verb) for a in held] == [("nse_long_prices.yml", "held")]
     f = next(f for f in _findings(root) if f.behind)
     assert not dc.should_open(f, held[0], escalate=True)
+    # Not held, and the daily sync current: its nightly build alone (#741), with nightly=yes.
     alone = dc.plan(_findings(root), {}, held=False, covered=set())
-    assert [(a.writer, a.verb) for a in alone] == [("nse_long_prices.yml", "alert only")]
-    # Nothing more the catch-up can do: named in either slot.
-    assert dc.should_open(f, alone[0], escalate=True) and dc.should_open(f, alone[0], escalate=False)
+    assert [(a.writer, a.verb) for a in alone] == [("nse_long_prices.yml", "dispatch")]
+    assert dc.dispatch_inputs("nse_long_prices.yml") == ["-f", "inputs[nightly]=yes"]
+    assert dc.dispatch_inputs("nse_indices.yml") == []
+    # A fresh dispatch is named only from the 07:07 slot.
+    assert dc.should_open(f, alone[0], escalate=True) and not dc.should_open(f, alone[0], escalate=False)
 
 
 def test_no_issue_while_a_run_that_may_bring_the_file_is_going(tmp_path):
@@ -190,8 +193,10 @@ def test_a_press_of_the_page_button_retries_what_the_night_found_not_published(t
     pressed = dc.plan(_findings(root), {"nse_indices.yml": after}, held=False, covered=set(), retry=True)
     assert night[0].verb == "not published" and pressed[0].verb == "dispatch" and "Configuration" in pressed[0].reason
     # Never what the catch-up must not start, nor a second copy of a running job.
-    root = _root(tmp_path, nse_indices_recent="2026-11-30", breadth_history="2026-11-27")
-    assert dc.plan(_findings(root), {}, held=False, covered=set(), retry=True)[0].verb == "alert only"
+    root = _root(tmp_path, nse_indices_recent="2026-11-30", book_exposure="2026-09-01")
+    late = [f for f in _findings(root, today=date(2026, 12, 7)) if f.behind]
+    verbs = {a.writer: a.verb for a in dc.plan(late, {}, held=False, covered=set(), retry=True)}
+    assert verbs["monthly_track_record.yml"] == "alert only"
     root = _root(tmp_path, breadth_history="2026-11-30", nse_indices_recent="2026-11-27")
     busy = {"nse_indices.yml": dc.RunState(busy=True)}
     assert dc.plan(_findings(root), busy, held=False, covered=set(), retry=True)[0].verb == "running"

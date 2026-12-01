@@ -52,8 +52,13 @@ def test_dispatchable_writers_can_be_dispatched_and_the_chain_is_real():
 
 def test_never_started_by_the_catch_up():
     # Agreed with the other session, 1 Dec 2026: the record, the book, and the long file's manual build.
-    for name in ("monthly_track_record.yml", "nse_long_prices.yml", "screener_sync.yml"):
+    for name in ("monthly_track_record.yml", "screener_sync.yml"):
         assert not ds.WRITERS[name].dispatch
+    # The long file only as a nightly build (#741): it publishes nothing while held and never lifts the hold.
+    assert ds.WRITERS["nse_long_prices.yml"].inputs == (("nightly", "yes"),)
+    on = _on(WF / "nse_long_prices.yml")
+    assert "nightly" in on["workflow_dispatch"]["inputs"]
+    assert "inputs.nightly == 'yes'" in (WF / "nse_long_prices.yml").read_text(encoding="utf-8")
     for name in ds.WRITERS:
         assert not name.startswith("r2"), name
         assert name not in ("weekly_full_sync.yml", "nse-index-membership-rebuild.yml"), name
