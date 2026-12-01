@@ -930,7 +930,11 @@ def month_bars_spec(p: Page) -> dict:
     ps = sorted(m["book"])      # the book's whole record (S193 H: a record opens on all of it)
     this = pd.Period(p.as_of, "M")
     return {"values": [round(m["lead"][k], 1) if m["lead"][k] is not None else 0.0 for k in ps],
-            "labels": [f"{k:%b}" for k in ps], "full": [f"{k:%B %Y}" + (", so far" if k == this else "") for k in ps],
+            "labels": [f"{k:%b}" for k in ps],
+            # The night a book is bought its month has no figure yet: the last bar is then a finished month, and says
+            # so (1 Dec 2026, the chart ended at 30 Nov and the S164 date audit rightly asked why; S263).
+            "full": [f"{k:%B %Y}" + (", so far" if k == this else ", the last finished month" if i == len(ps) - 1 else "")
+                     for i, k in enumerate(ps)],
             "dates": [f"{min(p.as_of, k.end_time):%Y-%m-%d}" for k in ps],
             "unit": "pts against Nifty Total Market", "xn": 12, "valueLabels": True, "vdp": 1, "height": 170}
 
