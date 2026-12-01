@@ -187,3 +187,17 @@ def test_the_nifty_1000s_former_members_are_priced_too(tmp_path, monkeypatch):
     assert sfm.nifty_1000_former({"baseline": {"date": "2021-10-29", "symbols": ["A"]}}, ["A"]) == ["GONE"]
     monkeypatch.setattr("src.loaders.extra_universe_loader.NIFTY_1000_PATH", str(tmp_path / "missing.csv"))
     assert sfm.nifty_1000_former({"baseline": {"date": "2021-10-29", "symbols": ["A"]}}, ["A"]) == []
+
+
+def test_the_file_is_behind_when_it_ends_before_the_newest_close():
+    # 1 Dec 2026: the file sat on 13 Nov while NSE's closes ran to 30 Nov; membership alone never rebuilt it.
+    stored = _frame("GONE")
+    last = stored.index.max()
+    assert fm.dates_behind(stored, last + pd.Timedelta(days=17))
+    assert not fm.dates_behind(stored, last)
+    assert not fm.dates_behind(stored, None) and not fm.dates_behind(pd.DataFrame(), last)
+
+
+def test_the_nightly_sync_also_rebuilds_on_dates():
+    src = (ROOT / "scripts" / "sync_former_member_prices.py").read_text(encoding="utf-8")
+    assert "dates_behind(old, newest)" in src and "if not stale and not behind:" in src

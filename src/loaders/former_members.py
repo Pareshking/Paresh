@@ -75,6 +75,18 @@ def out_of_date(needed: Iterable[str], stored: Iterable[str], missing: Iterable[
     return sorted((set(needed) - set(stored)) ^ set(missing))
 
 
+def dates_behind(stored: pd.DataFrame, newest) -> bool:
+    """Whether the stored file ends before `newest`, the newest NSE close on file.
+
+    Membership alone (out_of_date) let the file sit on 13 Nov 2026 for 224 of its 258
+    names: the Nano page valued BODALCHEM, which left the list, at its 13 Nov close
+    (158.59) while the record's frame had NSE's 30 Nov (141.37). The nightly run now
+    also rebuilds when the file's dates fall behind (1 Dec 2026)."""
+    if stored is None or stored.empty or newest is None or pd.isna(newest):
+        return False
+    return pd.Timestamp(stored.index.max()).normalize() < pd.Timestamp(newest).normalize()
+
+
 def with_former_members(adj_close: pd.DataFrame, history: dict[str, Any] | None = None,
                         *, stored: pd.DataFrame | None = None) -> pd.DataFrame:
     """`adj_close` plus a column for each stored former member it lacks.
