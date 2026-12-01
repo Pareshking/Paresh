@@ -51,7 +51,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.loaders import bse_fill  # noqa: E402
 
 MIN_GAP = 5
-PRICE_SERIES = ["EQ", "BE", "BZ", "SM", "ST", "SZ", "T0"]
+from src.loaders.nse_adjusted import PRICE_SERIES, SERIES_RANK  # noqa: E402  (S258: one series list)
 TOLERANCE = bse_fill.TOLERANCE
 COLUMNS = ["symbol", "last_before", "first_after", "missing_sessions", "bse_code", "bse_name", "mapped_by",
            "bse_trading_share", "bse_traded_sessions", "sessions_with_bse_file", "verdict", "detail"]
@@ -133,9 +133,9 @@ def main() -> int:
     bse = pd.read_parquet(args.bse, columns=["date", "code", "name", "close", "shares", "isin"])
     pack = pd.read_parquet(args.pack, columns=["date", "symbol", "series", "close"])
     pack["date"] = pd.to_datetime(pack["date"]).astype("datetime64[ns]")
-    pack = pack[pack["series"].isin(PRICE_SERIES)]
+    pack = pack[pack["series"].isin(list(PRICE_SERIES))]
     # One close a day, the best series first (EQ before BE ...), not alphabetically.
-    pack = (pack.assign(rank=pack["series"].map(PRICE_SERIES.index)).sort_values("rank")
+    pack = (pack.assign(rank=pack["series"].map(SERIES_RANK)).sort_values("rank")
             .drop_duplicates(["symbol", "date"]))
     raw = pack.pivot(index="date", columns="symbol", values="close")
     hist = isin_history(Path(args.isin_history))

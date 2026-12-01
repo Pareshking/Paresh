@@ -140,11 +140,18 @@ PRICE_MOVING = re.compile(r"split|sub-?div|bonus|right|demerg|arrangement|consol
                           re.IGNORECASE)
 
 
+PRICE_MOVING_KINDS = {"split", "consolidation", "bonus", "bonus_preference", "rights", "demerger", "scheme"}
+
+
 def needs_a_look(feed: str, row: dict) -> bool:
     """Is this change to an index member worth a warning (an alert issue)?"""
     if feed != "corporate_actions":
         return True                       # symbol, name or listing changes: always
-    return bool(PRICE_MOVING.search(str(row.get("subject", ""))))
+    text = str(row.get("subject", ""))
+    # S258: the shared parser too, so its short forms alert ("FVSPLT FRM RS 10 TO RS 2", "CNSLDATN", "Rht 1:5"):
+    # the regex alone missed 60 of 349 price-moving rows in actions.parquet.
+    from src.loaders.nse_bundle import classify_purpose
+    return bool(PRICE_MOVING.search(text)) or classify_purpose(text)["kind"] in PRICE_MOVING_KINDS
 
 
 def main(argv: list[str] | None = None) -> int:

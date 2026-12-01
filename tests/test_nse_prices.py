@@ -343,12 +343,12 @@ class _FakeR2:
             raise OSError("boom")
         if dataset == nh.R2_PRICES:
             return pd.DataFrame([[pd.Timestamp(d), "CM", s, "AAA", 10.0, 9.0, 11.0, 9.0, 1, 1.0]
-                                 for s in ("EQ", "SM")], columns=nh.KEEP)
+                                 for s in ("EQ", "GB")], columns=nh.KEEP)  # GB: a gold bond, never a price
         return pd.DataFrame({"date": [pd.Timestamp(d)], "symbol": ["AAA"], "ex_date": [pd.Timestamp("2026-02-02")],
                              "purpose": ["BONUS 1:1"], "series": ["EQ"]})
 
 
-def test_sessions_are_read_from_r2_with_eq_be_rows_only_and_actions_classified():
+def test_sessions_are_read_from_r2_with_price_series_only_and_actions_classified():
     fake = _FakeR2(["2026-02-02", "2026-02-03"])
     p, a, bad = nh.read_r2(dt.date(2026, 2, 1), dt.date(2026, 2, 28), reader=fake)
     assert bad == [] and set(p["series"]) == {"EQ"} and len(p) == 2

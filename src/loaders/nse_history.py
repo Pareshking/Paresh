@@ -71,7 +71,7 @@ def fetch_days(days: Iterable[date], cache: Path, *, pause: float = 1.0,
         else:
             tables = nb.parse_bundle(files, day)
             p = tables["prices"]
-            p[p["series"].isin(na.SERIES)][KEEP].to_parquet(prices_p)
+            p[p["series"].isin(na.PRICE_SERIES)][KEEP].to_parquet(prices_p)
             tables["corporate_actions"].to_parquet(actions_p)
             tally["fetched"] += 1
         if (tally["fetched"] + tally["no_bundle"]) % 25 == 0:
@@ -169,7 +169,7 @@ def read_r2(since: date, until: date, *, archive=None, reader=None
     for d in days:
         try:
             p = reader.read_parquet(reader.resolve_current(R2_PRICES, as_of=d.isoformat()))
-            prices.append(p[p["series"].isin(na.SERIES)][KEEP])
+            prices.append(p[p["series"].isin(na.PRICE_SERIES)][KEEP])
             if d in ca_days:
                 actions.append(reader.read_parquet(
                     reader.resolve_current(R2_ACTIONS, as_of=d.isoformat())))
