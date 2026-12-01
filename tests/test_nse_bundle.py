@@ -468,3 +468,21 @@ def test_the_update_adds_a_late_weekend_session_and_keeps_stored_closes(monkeypa
     assert out.loc["2026-11-08"] == 102.0          # the late Sunday is added
     assert out.loc["2026-11-09"] == 103.0          # a stored close is never replaced
     assert out.loc["2026-11-10"] == 104.0
+
+
+@pytest.mark.parametrize("text, amount", [
+    ("INTDIV - RS 105 PER SH", 105.0),
+    ("SPLDIV - RS 140 PER SH", 140.0),
+    ("INTDIV-RS 974 PER SH", 974.0),
+    ("FINDIV - RS 2.50 PER SH", 2.5),
+    ("INT DIV - RS 5 PER SH", 5.0),
+])
+def test_nse_short_dividend_forms_read_as_dividends(text, amount):
+    # S253: the Bc file's INTDIV / SPLDIV read as "other", so no dividend from them was priced.
+    info = nb.classify_purpose(text)
+    assert info["kind"] == "dividend"
+    assert info["amount"] == amount
+
+
+def test_a_word_that_only_contains_div_is_not_a_dividend():
+    assert nb.classify_purpose("DIVESTMENT OF UNIT")["kind"] == "other"
