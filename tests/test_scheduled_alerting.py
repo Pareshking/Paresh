@@ -225,3 +225,28 @@ def test_the_green_scan_reads_every_green_run_since_the_last_scan():
     got = scan.green_since(runs, ["A"], "2026-11-24T09:00:00Z")
     assert [r["id"] for r in got["A"]] == [2, 4]
     assert scan.WINDOW_HOURS > 8   # overlaps the 8-hourly scan
+
+
+def test_the_green_scan_retries_a_passing_github_5xx(monkeypatch):
+    # S263 B7: a 502 on an issue comment failed the watchdog on 25 Nov; it is retried, a 404 is not.
+    import importlib.util
+    import subprocess
+    from pathlib import Path
+    spec = importlib.util.spec_from_file_location("ags", Path(__file__).resolve().parents[1] / "scripts" / "alert_green_scan.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    calls = []
+
+    def run(cmd, **kw):
+        calls.append(cmd)
+        bad = len(calls) < 3
+        return subprocess.CompletedProcess(cmd, 1 if bad else 0, "ok" if not bad else "",
+                                           "non-200 OK status code: 502 Bad Gateway" if bad else "")
+    monkeypatch.setattr(mod.subprocess, "run", run)
+    assert mod._gh("issue", "comment", "1", sleep=lambda s: None) == "ok" and len(calls) == 3
+    calls.clear()
+    monkeypatch.setattr(mod.subprocess, "run", lambda cmd, **kw: (calls.append(cmd), subprocess.CompletedProcess(cmd, 1, "", "HTTP 404"))[1])
+    import pytest
+    with pytest.raises(RuntimeError):
+        mod._gh("api", "x", sleep=lambda s: None)
+    assert len(calls) == 1

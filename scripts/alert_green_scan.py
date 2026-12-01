@@ -25,6 +25,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -92,8 +93,19 @@ def latest_unattended(runs: list[dict], names: list[str]) -> dict[str, dict]:
     return out
 
 
-def _gh(*args: str, check: bool = True) -> str:
-    done = subprocess.run(["gh", *args], capture_output=True, text=True)
+# GitHub's passing 5xx (25 Nov 2026: "502 Bad Gateway" on an issue comment failed the watchdog; S263 B7).
+_RETRY_DELAYS = (5, 15)
+
+
+def _gh(*args: str, check: bool = True, sleep=None) -> str:
+    import time
+    sleep = sleep or time.sleep
+    for delay in (*_RETRY_DELAYS, None):
+        done = subprocess.run(["gh", *args], capture_output=True, text=True)
+        transient = done.returncode != 0 and re.search(r"\b50[0234]\b", done.stderr or "") is not None
+        if not transient or delay is None:
+            break
+        sleep(delay)
     if check and done.returncode != 0:
         raise RuntimeError(f"gh {' '.join(args[:3])}: {done.stderr.strip()[-300:]}")
     return done.stdout

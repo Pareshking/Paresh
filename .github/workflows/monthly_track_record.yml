@@ -251,8 +251,10 @@ jobs:
               # The ledger is append-only, so on a conflict this run's version
               # is the one carrying the new month. Keep it and continue. In a
               # rebase that is --theirs (--ours is origin/main).
-              git checkout --theirs -- data/track_record*.json data/record_books.json 2>/dev/null || true
-              git add data/track_record*.json data/record_books.json
+              # The former-member prices too (S263 B12): the daily sync rebuilds the same file in another group, and
+              # the freeze keeps the copy its months were priced on, so the record and the file agree.
+              git checkout --theirs -- data/track_record*.json data/record_books.json data/former_member_prices.parquet data/former_member_prices.json 2>/dev/null || true
+              git add data/track_record*.json data/record_books.json data/former_member_prices.parquet data/former_member_prices.json
               GIT_EDITOR=true git rebase --continue || git rebase --abort
             }
             sleep $((i * 5))
