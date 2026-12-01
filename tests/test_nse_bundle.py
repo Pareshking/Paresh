@@ -509,3 +509,15 @@ def test_no_reader_hard_codes_the_equity_series():
     hits = [str(p.relative_to(root)) for d in ("src", "scripts") for p in (root / d).rglob("*.py")
             if "research" not in p.parts and 'isin(["EQ", "BE"])' in p.read_text(encoding="utf-8")]
     assert hits == []
+
+
+def test_a_renamed_ticker_beside_its_successor_is_not_checked():
+    # S257: HEG/HEGAM and ICICIPRULI/ICICILIFE, explained 24 Nov, read "missing at NSE" every night.
+    import importlib.util
+    import pathlib
+    path = pathlib.Path(__file__).resolve().parents[1] / "scripts" / "nse_collect.py"
+    spec = importlib.util.spec_from_file_location("nse_collect", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    twins = mod.renamed_twins({"HEG", "HEGAM", "ICICIPRULI", "ICICILIFE", "RELIANCE"})
+    assert {"HEG", "ICICIPRULI"} <= twins and "RELIANCE" not in twins and "HEGAM" not in twins
