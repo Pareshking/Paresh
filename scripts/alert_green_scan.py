@@ -111,6 +111,22 @@ def _gh(*args: str, check: bool = True, sleep=None) -> str:
     return done.stdout
 
 
+# A workflow whose green run publishes nothing while a hold is on (S263 B9: #718 was closed as "Recovered" on
+# 29 Nov by a nightly long-file run that the hold kept from publishing; the failure came back as #679).
+HELD_BY = {"NSE long price file (backtests from 2010)": "nse_long_hold.json"}
+
+
+def _held(repo: str, name: str) -> bool:
+    asset = HELD_BY.get(name)
+    if not asset:
+        return False
+    out = _gh("api", f"repos/{repo}/releases/tags/data-latest", "--jq", "[.assets[].name]", check=False)
+    try:
+        return asset in json.loads(out or "[]")
+    except ValueError:
+        return False
+
+
 def _runs(repo: str, names: list[str]) -> list[dict]:
     """The latest completed main runs of each watched workflow, however old.
 
@@ -213,6 +229,9 @@ def main() -> int:
             continue
         url, sha, when = run["html_url"], run["head_sha"][:7], run["updated_at"]
         number = _open_issue(repo, f"Scheduled workflow failing: {name}")
+        if number is not None and _held(repo, name):
+            print(f"{name}: green but held, so nothing was published; #{number} stays open")
+            continue
         if number is not None:
             _gh("issue", "comment", str(number), "--repo", repo, "--body",
                 f"Recovered: **{name}** succeeded on `{sha}` at {when}: {url}")

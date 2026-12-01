@@ -250,3 +250,18 @@ def test_the_green_scan_retries_a_passing_github_5xx(monkeypatch):
     with pytest.raises(RuntimeError):
         mod._gh("api", "x", sleep=lambda s: None)
     assert len(calls) == 1
+
+
+def test_a_held_long_file_keeps_its_failure_issue_open(monkeypatch):
+    # S263 B9: a green nightly run that the hold kept from publishing is not a recovery.
+    import importlib.util
+    from pathlib import Path
+    spec = importlib.util.spec_from_file_location("ags2", Path(__file__).resolve().parents[1] / "scripts" / "alert_green_scan.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    name = "NSE long price file (backtests from 2010)"
+    monkeypatch.setattr(mod, "_gh", lambda *a, **k: '["nse_long_hold.json", "x.parquet"]')
+    assert mod._held("o/r", name) and not mod._held("o/r", "Daily Sync")
+    monkeypatch.setattr(mod, "_gh", lambda *a, **k: '["x.parquet"]')
+    assert not mod._held("o/r", name)
+    assert name in (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "nse_long_prices.yml").read_text()
