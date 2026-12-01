@@ -178,3 +178,18 @@ def test_the_book_is_dated_by_its_month_under_either_fill(tmp_path):
         root = _root(tmp_path, book_exposure=fill)
         f = dc.check(ds.BY_FILE["data/book_exposure.csv"], root, DUE, today)
         assert f.behind is behind, (fill, today)
+
+
+def test_a_press_of_the_page_button_retries_what_the_night_found_not_published(tmp_path):
+    # The source posted after the night's green run: the night leaves it, the owner's press starts it again (S249).
+    root = _root(tmp_path, nse_indices_recent="2026-11-27")
+    after = dc.RunState(last_success=datetime(2026, 12, 1, 1, 42, tzinfo=UTC), last_success_url="u")
+    night = dc.plan(_findings(root), {"nse_indices.yml": after}, held=False, covered=set())
+    pressed = dc.plan(_findings(root), {"nse_indices.yml": after}, held=False, covered=set(), retry=True)
+    assert night[0].verb == "not published" and pressed[0].verb == "dispatch" and "Configuration" in pressed[0].reason
+    # Never what the catch-up must not start, nor a second copy of a running job.
+    root = _root(tmp_path, nse_indices_recent="2026-11-30", breadth_history="2026-11-27")
+    assert dc.plan(_findings(root), {}, held=False, covered=set(), retry=True)[0].verb == "alert only"
+    root = _root(tmp_path, breadth_history="2026-11-30", nse_indices_recent="2026-11-27")
+    busy = {"nse_indices.yml": dc.RunState(busy=True)}
+    assert dc.plan(_findings(root), busy, held=False, covered=set(), retry=True)[0].verb == "running"

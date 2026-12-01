@@ -1,0 +1,68 @@
+"""The Configuration page's "Sync everything behind" (S249, owner 1 Dec 2026).
+
+Owner, 1 Dec 2026: "let's add sync everything button which will sync everything one after another or together in
+config page. Keep it small and add at bottom so people don't misuse it".
+
+The button starts the night catch-up (`screener_catchup.yml`: S221's price step, then S248's every-file step) with
+`page: true`, not each job by itself:
+
+  - one after another, never together: the catch-up starts the most upstream job that is behind (the Screener
+    sync, which the daily sync and breadth follow; the index closes; FII/DII; ...) and leaves a running one to finish;
+    started together, the chain's jobs would race to commit and read each other's half-written files;
+  - only what is behind: a file current by its rule starts nothing, so a press on a good day costs a one-minute check;
+  - never the track record, the model book or the long price file's manual build (src/core/datasets.WRITERS);
+  - `page: true` also retries a job the night found "not published" (its run was green and the file still behind),
+    the usual reason to press it: the source posted after the night's run.
+
+Only the owner sees it (`?owner=<OWNER_KEY>`, as the other site-wide buttons); hiding it at the foot of the page
+would not stop a visitor. It needs `GITHUB_DISPATCH_TOKEN` in the app's secrets: a fine-grained token for this one
+repository with Actions read and write, and nothing else. GitHub's own concurrency group (`price-catchup`) keeps at
+most one run going and one waiting, whatever the number of presses.
+"""
+
+from __future__ import annotations
+
+import threading
+import time
+
+WORKFLOW = "screener_catchup.yml"
+COOLDOWN_S = 10 * 60
+RUNS_URL = "https://github.com/{repo}/actions/workflows/" + WORKFLOW
+
+_lock = threading.Lock()
+_last = [float("-inf")]
+
+
+def claim(now: float | None = None) -> float:
+    """0 when a press may go ahead (and records it), else the seconds left; one press per COOLDOWN_S, app-wide."""
+    now = time.monotonic() if now is None else now
+    with _lock:
+        wait = _last[0] + COOLDOWN_S - now
+        if wait > 0:
+            return wait
+        _last[0] = now
+        return 0.0
+
+
+def start(token: str, repo: str, post=None) -> tuple[bool, str]:
+    """Dispatch the catch-up on main with page=true. (started, what to tell the owner). Never raises."""
+    if not token:
+        return False, "Needs GITHUB_DISPATCH_TOKEN in the app's secrets (this repository, Actions read and write)."
+    if post is None:
+        import requests
+        post = requests.post
+    try:
+        r = post(f"https://api.github.com/repos/{repo}/actions/workflows/{WORKFLOW}/dispatches",
+                 headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
+                          "X-GitHub-Api-Version": "2022-11-28"},
+                 json={"ref": "main", "inputs": {"page": "true"}}, timeout=15)
+    except Exception as exc:  # noqa: BLE001 - a page must never fail on the button
+        return False, f"GitHub could not be reached ({type(exc).__name__})."
+    if r.status_code == 204:
+        return True, "Started. Each job whose files are behind runs in turn; a page shows its new data about 15 minutes after its job ends."
+    try:
+        said = r.json().get("message", "")
+    except Exception:  # noqa: BLE001
+        said = ""
+    hint = " The token lacks Actions write on this repository." if r.status_code in (401, 403, 404) else ""
+    return False, f"GitHub refused ({r.status_code}{': ' + said if said else ''}).{hint}"

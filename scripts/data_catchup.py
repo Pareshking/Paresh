@@ -34,7 +34,8 @@ same for every dated file in `src/core/datasets.py`, run by `screener_catchup.ym
      07:07 slot opens one issue until `nse_reference_sync.yml` has loaded it (the handover session, 1 Dec).
 
 Usage:
-  data_catchup.py --repo OWNER/NAME [--price-action screener|daily|none|busy] [--escalate true|false] [--dry-run]
+  data_catchup.py --repo OWNER/NAME [--price-action screener|daily|none|busy] [--escalate true|false]
+                  [--retry true|false] [--dry-run]
 Prints one line per writer and a summary; writes $GITHUB_STEP_SUMMARY when set.
 """
 
@@ -147,8 +148,10 @@ def covered_by_price_step(price_action: str) -> set[str]:
             "daily": downstream("daily_sync.yml")}.get(price_action, set())
 
 
-def plan(findings: list[Finding], runs: dict[str, RunState], *, held: bool, covered: set[str]) -> list[Action]:
-    """One action per writer with a file behind, upstream writers first (pure: no I/O)."""
+def plan(findings: list[Finding], runs: dict[str, RunState], *, held: bool, covered: set[str],
+         retry: bool = False) -> list[Action]:
+    """One action per writer with a file behind, upstream writers first (pure: no I/O). retry: a press of
+    Configuration's "Sync everything behind" (S249) starts again a job the night found "not published"."""
     covered = set(covered)
     for w, state in runs.items():
         if state.busy:
@@ -172,8 +175,8 @@ def plan(findings: list[Finding], runs: dict[str, RunState], *, held: bool, cove
                                              "it lifts when a build passes the audits", files))
         elif writer is None or not writer.dispatch:
             actions.append(Action(w, "alert only", writer.why if writer else "not a known writer", files))
-        elif not writer.perishable and all(f.due_since is not None and state.last_success is not None
-                                           and state.last_success >= f.due_since for f in fs):
+        elif not (writer.perishable or retry) and all(f.due_since is not None and state.last_success is not None
+                                                      and state.last_success >= f.due_since for f in fs):
             actions.append(Action(w, "not published",
                                   f"its run of {state.last_success:%-d %b %H:%M} UTC succeeded after the data was due "
                                   f"and the file is still behind: the source has not published it, or refused "
@@ -181,8 +184,9 @@ def plan(findings: list[Finding], runs: dict[str, RunState], *, held: bool, cove
         else:
             ran = state.last_success is not None and all(f.due_since is not None and state.last_success >= f.due_since
                                                          for f in fs)
-            reason = ("behind after a green run, retried: its source keeps no history" if ran else
-                      "behind, and no run of it has succeeded since the data was due")
+            reason = ("behind, and no run of it has succeeded since the data was due" if not ran else
+                      "behind after a green run, retried from Configuration's Sync everything behind" if retry else
+                      "behind after a green run, retried: its source keeps no history")
             actions.append(Action(w, "dispatch", reason, files))
             covered |= downstream(w)
     return actions
@@ -294,6 +298,8 @@ def main() -> int:
     ap.add_argument("--price-action", default="", help="what the price step decided (screener, daily, none, busy)")
     ap.add_argument("--escalate", default="false", choices=("true", "false"),
                     help="true: open or comment issues for files still behind (the 07:07 IST slot, a run by hand)")
+    ap.add_argument("--retry", default="false", choices=("true", "false"),
+                    help="true: also start a job the night found not published (Configuration's button, S249)")
     ap.add_argument("--dry-run", action="store_true", help="decide and print; start nothing, write no issue")
     a = ap.parse_args()
     if not a.repo:
@@ -308,7 +314,8 @@ def main() -> int:
     findings = [f for f in (check(d, root, target, now.date()) for d in ds.DATASETS) if f is not None]
     writers = {f.dataset.writer for f in findings if f.behind} | set(ds.WRITERS)
     runs = {w: run_state(a.repo, w) for w in sorted(writers)}
-    actions = plan(findings, runs, held=long_file_held(a.repo), covered=covered_by_price_step(a.price_action))
+    actions = plan(findings, runs, held=long_file_held(a.repo), covered=covered_by_price_step(a.price_action),
+                   retry=a.retry == "true")
     dispatched = any(x.verb == "dispatch" for x in actions) or a.price_action in ("screener", "daily")
     pack = pack_action(last_pack_commit(root), run_state(a.repo, APP_PACK), dispatched)
     if pack is not None:
