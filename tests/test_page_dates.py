@@ -123,6 +123,20 @@ def test_history_and_ends_ahead_pass():
 
 
 @needs_node
+def test_a_day_without_its_year_is_the_one_nearest_the_session():
+    # 1 Dec 2026: Actions' "announced to 18 Jan" was read as 18 Jan 2026 and failed CI (#742).
+    late_nov = {"url": "http://x/actions", "frames": [{"text": "Actions\nPrices · closes of 30 Nov\n"
+                "Board meetings are from NSE's calendar, announced to 18 Jan.\nData to 30 Nov 2026 · NSE.",
+                "specEnd": None}]}
+    # Across the turn the other way, a December end with no year has ended early, and is still caught.
+    early_jan = {"url": "http://x/", "frames": [{"text": "Dashboard\nPrices · closes of 4 Jan\n"
+                 "Breadth to 20 Dec.\nData to 4 Jan 2027 · NSE.", "specEnd": None}]}
+    ahead, early = _judge([late_nov, early_jan])
+    assert ahead["session"] == "2026-11-30" and ahead["findings"] == []
+    assert early["session"] == "2027-01-04" and [f["end"] for f in early["findings"]] == ["2026-12-20"]
+
+
+@needs_node
 def test_a_new_early_end_on_the_dashboard_is_not_swallowed_by_the_allow_list():
     main = "Domestic institutions, 2 to 18 Nov, on NSE\nNifty 500 against its 10-month average to 30 Oct 2026"
     r = _judge([_page(main)])[0]

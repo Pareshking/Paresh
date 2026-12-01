@@ -42,6 +42,7 @@ class Writer:
     then: tuple[str, ...] = ()      # workflows it starts when it finishes (workflow_run)
     perishable: bool = False        # the source keeps no history: retried every slot while behind, even after a
                                     # green run (a retry costs a minute; waiting loses the session for good)
+    inputs: tuple[tuple[str, str], ...] = ()   # workflow_dispatch inputs the catch-up passes
 
 
 @dataclass(frozen=True)
@@ -75,9 +76,9 @@ WRITERS: dict[str, Writer] = {
     "momentum_health.yml": Writer(True),
     "backtest_reference.yml": Writer(True),
     "screener_earnings.yml": Writer(True),
-    "nse_long_prices.yml": Writer(
-        False, "a dispatched build is a manual one, which publishes the packs even past failed audits (S225 (1)); "
-               "the catch-up reaches it only through a dispatched daily sync, whose nightly build keeps the hold"),
+    # Started only as a nightly build (S247 (e), #741): it publishes nothing while nse_long_hold.json holds the
+    # file and never lifts the hold; a plain dispatch is a manual build, which publishes past failed audits.
+    "nse_long_prices.yml": Writer(True, inputs=(("nightly", "yes"),)),
     "monthly_track_record.yml": Writer(False, "it freezes the track record and the model book"),
 }
 
