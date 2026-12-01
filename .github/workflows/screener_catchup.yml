@@ -70,8 +70,11 @@ jobs:
                         -q '.assets[] | select(.name=="screener_prices.parquet") | .updatedAt' || true)
           daily=$(gh run list --repo "$REPO" --workflow daily_sync.yml --status success -L 1 --json updatedAt \
                     -q '.[0].updatedAt // ""' || true)
+          # S248: with NSE's list short of the year, a sync already green since the weekday settled is not re-run.
+          screener=$(gh run list --repo "$REPO" --workflow screener_sync.yml --status success -L 1 --json startedAt \
+                       -q '.[0].startedAt // ""' || true)
           action=$(python scripts/screener_catchup.py --store /tmp/published/screener_prices.parquet \
-                     --store-published "$published" --daily-success "$daily")
+                     --store-published "$published" --daily-success "$daily" --screener-success "$screener")
           echo "Decision: $action"
           echo "action=$action" >> "$GITHUB_OUTPUT"
           case "$action" in

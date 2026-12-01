@@ -18,13 +18,15 @@ The target is the newest weekday past its settle window (22:30 IST) that NSE's
 published list does not mark as a holiday, so a holiday or a weekend asks for
 nothing. When the list does not cover the year, every weekday counts as a session
 (S248, 1 Dec 2026: before, the answer was "cannot tell" and the Screener sync was
-dispatched in every slot; the committed list ends with 2026).
+dispatched in every slot; the committed list ends with 2026). A weekday holiday then
+reads as due: a Screener sync that succeeded after it settled counts as done, so it
+costs one run that night, not one a slot.
 
 The index closes (S246) and every other file the pages read (S248) are caught up by
 `scripts/data_catchup.py`, the step after this one; it reuses `target_session` below.
 
 Usage:
-  screener_catchup.py --store PATH --store-published ISO --daily-success ISO|""
+  screener_catchup.py --store PATH --store-published ISO --daily-success ISO|"" [--screener-success ISO|""]
 Prints one word (screener, daily or none) and a reason on stderr.
 """
 
@@ -85,11 +87,25 @@ def _when(text: str | None) -> datetime | None:
         return None
 
 
+def settled_at(day: date) -> datetime:
+    """When `day`'s session is settled: 22:30 IST that evening (session_is_downloadable's window)."""
+    from datetime import time as _time
+
+    from src.core.market_time import INDIA_TZ
+    return datetime.combine(day, _time(22, 30), tzinfo=INDIA_TZ)
+
+
 def decide(target: date | None, store_last: date | None, store_published: datetime | None,
-           daily_success: datetime | None) -> tuple[str, str]:
+           daily_success: datetime | None, *, screener_success: datetime | None = None,
+           assumed: bool = False) -> tuple[str, str]:
+    """assumed: `target` is a weekday standing in for a session (NSE's list does not reach its year, S248). Then a
+    Screener sync that succeeded after it settled counts as done, so a weekday holiday costs one run, not one a slot."""
     if target is None:
         return "screener", "cannot tell which session is due (NSE's holiday list does not cover the year); running as before"
     if store_last is None or store_last < target:
+        if assumed and store_last is not None and screener_success is not None and screener_success >= settled_at(target):
+            return "none", (f"the store ends {store_last}, but a Screener sync succeeded after {target} settled and NSE's "
+                            f"list does not reach {target.year}: {target} was likely a holiday")
         return "screener", f"the Screener store ends {store_last or 'nowhere'}; {target} is due"
     if store_published is not None and (daily_success is None or daily_success < store_published):
         return "daily", (f"the store reaches {target} (published {store_published:%d %b %H:%M} UTC) but no daily sync has "
@@ -102,9 +118,14 @@ def main() -> int:
     ap.add_argument("--store", required=True, help="the published Screener store")
     ap.add_argument("--store-published", default="")
     ap.add_argument("--daily-success", default="")
+    ap.add_argument("--screener-success", default="", help="when the newest successful Screener sync started")
     a = ap.parse_args()
-    action, why = decide(target_session(weekdays_if_unknown=True), store_last_session(a.store), _when(a.store_published),
-                         _when(a.daily_success))
+    from src.loaders.nse_calendar import covers
+
+    target = target_session(weekdays_if_unknown=True)
+    action, why = decide(target, store_last_session(a.store), _when(a.store_published), _when(a.daily_success),
+                         screener_success=_when(a.screener_success),
+                         assumed=target is not None and not covers(target.year))
     print(why, file=sys.stderr)
     print(action)
     return 0
