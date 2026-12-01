@@ -496,3 +496,15 @@ def test_dash_head_on_the_fill_day():
     head = _clean(dv.brief_head(_bm(None, 0.3), "December", filled_today=pd.Timestamp("2026-12-01")))
     assert head == "The December book was bought at the 1 Dec close; its first move is the next session’s."
     assert dv.brief_head(_bm(None, 0.3), "December") == ""            # no book figure on another day: as before
+
+
+def test_dash_book_1_the_book_missing_on_the_fill_day():
+    # 1 Dec 2026 (S263 D-F3): the book had no month figure and the page blamed the index, then quoted it.
+    html = _book_html(_bm(None, 0.3, {}))
+    assert "The book has no November figure yet" in html and "Nifty Total Market has no" not in html
+
+
+def test_dash_book_dash_note_on_the_fill_night():
+    # S263 D-F4: "the system is too young" was the reason for every missing book month.
+    html = _book_html(_bm(None, 0.3, {}))
+    assert "the book was bought at the latest close" in html and "too young" not in html

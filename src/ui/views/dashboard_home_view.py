@@ -340,7 +340,11 @@ def section_book(bm: di.BookMonth, since: float | None, since_mkt: float | None,
     # +9.8% on the other systems from 30 Oct, unexplained; S193 B).
     so_far = f"since the {fill:%-d %b} fill" if fill is not None else f"so far in {month}"
     in_month = f"since the {fill:%-d %b} fill" if fill is not None else f"in {month}"
-    if gap is None:   # no Nifty Total Market figure for the month yet (a month's first session): abs(None) crashed the page
+    if gap is None and bm.book_mtd is None and bm.market_mtd is not None:
+        # The fill day: the book was bought at tonight's close and has no move yet (1 Dec 2026, the page blamed
+        # the index, then gave the index's figure; S263 D-F3).
+        title = f'The book has no {month} figure yet: it was bought at the latest close, so it is not set against Nifty Total Market.'
+    elif gap is None:   # no Nifty Total Market figure for the month yet (a month's first session): abs(None) crashed the page
         title = f'Nifty Total Market has no {month} figure yet, so the book is not set against it.'
     elif level_gap:   # "level" only when the gap shows as 0.0, and in ink (S203 rule 4)
         title = f'The book is level with Nifty Total Market {so_far}.'
@@ -398,7 +402,11 @@ def section_book(bm: di.BookMonth, since: float | None, since_mkt: float | None,
     dash_notes = {}
     for p_ in periods:
         vs = values[p_["key"]]
-        if vs[1] is None:
+        if vs[1] is None and p_["key"] == "cur" and bm.market_mtd is not None:
+            dash_notes[p_["label"]] = mw.book_just_bought()      # the fill night, not a young system (S263 D-F4)
+        elif vs[1] is None and p_["key"] == "prev" and fill is None:
+            dash_notes[p_["label"]] = mw.month_not_frozen()      # a month the record has not struck yet
+        elif vs[1] is None:
             dash_notes[p_["label"]] = mw.system_too_young(fill)
         elif any(v is None for v in vs):
             dash_notes[p_["label"]] = mw.not_published()
@@ -586,7 +594,7 @@ def section_rebalance(a: pd.DataFrame, plan, ranks: dict, ind_state: dict, check
             f'<div class="{"dh-muted" if status == "Clear" else ""}">{e(str(r["why"]) if r["status"] == SELL else nearest_rule(r, rules))}'
             f'<span class="dh-sub dh-b {TONE[wt]}">{e(word)}</span></div>{rk}{_rank_trail_svg(t, rules.buffer_n)}'
             f'<span class="dh-badge {stc}">{status}</span></div>')
-    buys = "".join(f'<span class="dh-chip">{e(s)}</span>' for s in plan.buys) or '<span class="dh-muted">None</span>'
+    buys = "".join(f'<span class="dh-chip">{e(s)}</span>' for s in plan.buys) or '<span class="dh-muted">No stock</span>'   # "None" read as a missing value (number audit rule 5; S263 D-F7)
     nxt = " · ".join(e(s) for s in plan.next_in_line) or "–"
     others = n_hold - len(rows)
     last = str(rows["Symbol"].iloc[-1]) if len(rows) else ""

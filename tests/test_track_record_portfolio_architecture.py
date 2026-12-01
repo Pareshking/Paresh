@@ -584,3 +584,15 @@ def test_rupee_figures_run_from_the_latest_fill_not_the_first_entry():
     assert {"Value at Rebalance (₹)", "P&L since Rebalance (₹)"} <= set(out.columns)
     assert (out["P&L since Rebalance (₹)"]
             == out["Current Value (₹)"] - out["Value at Rebalance (₹)"]).all()
+
+
+def test_a_holding_bought_at_todays_close_has_no_day_move():
+    # S263 D-F6, 1 Dec 2026: on the fill night every system read "0.0% +₹1,76,776": the rupee sum counted
+    # yesterday-to-today of stocks bought only at today's close.
+    book = _book()
+    book.loc[book["Symbol"] == "BBB", "Entry Date"] = pd.Timestamp("2026-09-30")
+    prices = pd.DataFrame({"AAA": [110.0, 120.0], "BBB": [150.0, 180.0]},
+                          index=pd.to_datetime(["2026-09-29", "2026-09-30"]))
+    out = build_portfolio_tracker(book, _ranking(), 1_000_000, prices=prices).set_index("Symbol")
+    assert out.loc["BBB", "Day P&L (₹)"] == 0.0 and out.loc["BBB", "Day P&L %"] == 0.0
+    assert out.loc["AAA", "Day P&L (₹)"] > 0
