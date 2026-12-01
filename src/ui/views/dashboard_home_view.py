@@ -968,10 +968,14 @@ def flows_record_parts(r: pd.DataFrame | None) -> list:
 
 def section_flows(f: di.Flows, ev: di.FlowEvidence | None, dii, share: tuple[float, float] | None = None,
                   bars: dict | None = None, compare: tuple[float, float, int] | None = None,
-                  universe: str = "750") -> list:
+                  universe: str = "750", as_of: pd.Timestamp | None = None) -> list:
     rec = f.month_rank == 1
     head = flows_head(f, dii)
-    kp = [(f"Foreign, {f.month_span}", cr(f.mtd), tone(f.mtd),
+    # NSDL publishes a day's foreign flows the next day, so the night's figures can end a session before the prices
+    # (1 Dec 2026, the S164 date audit asked why "Foreign, 2 to 30 Nov" ended early; S263): the label says so.
+    behind = as_of is not None and pd.Timestamp(f.as_of).normalize() < pd.Timestamp(as_of).normalize()
+    lag = ", the latest day published" if behind else ""
+    kp = [(f"Foreign, {f.month_span}{lag}", cr(f.mtd), tone(f.mtd),
            "Record: largest month since " + _first_year(f) if rec else f"Rank {f.month_rank} of {f.months_in_record} months",
            "dh-up" if rec else "dh-muted",
            f"Previous high {cr(f.prior_record[1]).lstrip('+')}, {f.prior_record[0]}" if f.prior_record and rec else ""),
@@ -1515,7 +1519,7 @@ def render_home_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmark_c
                               last_month=f"{as_of.to_period('M') - 1:%B}", month_end=di.month_end_before(adj_close.index, as_of),
                               borrowed=system not in sm.SYSTEMS, split=mh.top_fifth_split(spreads))
     if flows is not None:
-        parts += section_flows(flows, ev, dii, share, fpi_bars, compare, uni)
+        parts += section_flows(flows, ev, dii, share, fpi_bars, compare, uni, as_of=as_of)
         parts += flows_record_parts(flows_record(nsdl, nse_dii))
     parts += section_size(sizes, book_sizes, by_size, typical, UNIVERSE_SHORT.get(system, "750"), f"{as_of:%B}",
                           gap12=di.momentum_gap(closes, idx_end, 12))
