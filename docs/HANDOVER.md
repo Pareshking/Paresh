@@ -128,6 +128,7 @@ The open items only. Each is typed in the session named.
 4. **S95 and S111:** decided after the 2 Dec rebalance checks (18:00 IST task).
 5. **Pending approvals** (decided by benchmark or by rule, owner to confirm):
    - S261 Nano/Combined November freeze: built with the S261 rule fix in #750 before the freeze, so Nano's November is struck with PASHUPATI eligible (-1.86%, not +0.48%); the owner approved "freeze, then fix the rule" and is told the order was swapped and why (1 Dec). Dashboard fill-day headline wording (#750): decided by benchmark, owner to confirm.
+   - **S263 audit (1 Dec), for the owner:** C-F3/F4 sector labels of past members (moves replays of past months); C-F5 which "rank N months ago" (recommendation in TODO S263: keep the trail, label Portfolio's 'rank when bought', Screener onto the trail); C-F8 HEGRAPHITE is in Total Market but not in NSE's Nifty 1000 file (which list rules moves published ranks). Taken by industry practice, owner to confirm: the NSE middle file never drops a column (C-F2); Market's charts and Nano's tiles on the members of each date (C-F6, C-F7); the Foreign tile says 'the latest day published' when NSDL is a day behind.
    - **S237 full page:** two changes from the approved preview, made by the owner's earlier rules. No sign tint on the
      calendar-year and quarter tables (INDICES_REQUIREMENTS #11); the Nifty Total Market note kept under "Valuation, the
      whole record".
