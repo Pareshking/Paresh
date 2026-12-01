@@ -2,6 +2,7 @@
 
 
 ## 2026-12-01
+- Portfolio (Nano Cap): the page stopped at Current book with an error when a holding had no close the session before; that day's figure now reads "–".
 - Nano Cap: NSE's 30 Nov list names Shukra Medtech by its new ticker SHUKRAMED while its prices are still filed under SHUKRAPHAR. The list now reads it under SHUKRAPHAR until the January rename, so it stays ranked and held instead of being sold at the 1 Dec fill as if it had left the list.
 
 ## 2026-11-30
