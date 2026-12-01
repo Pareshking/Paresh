@@ -1489,7 +1489,10 @@ def render_home_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmark_c
 
     uni = UNIVERSE_SHORT.get(system, "750")
     first_fill = fill0 if fill0 is not None and first_month == as_of.to_period("M") else None
-    parts = [_brief(bm, len(plan.sells), check, signals, average, typical, flows, f"{as_of:%B}", uni, fill=first_fill, as_of=as_of)]
+    month_fill = di.first_fill(market, as_of.to_period("M"))
+    filled_today = month_fill if month_fill is not None and month_fill.normalize() == as_of.normalize() else None
+    parts = [_brief(bm, len(plan.sells), check, signals, average, typical, flows, f"{as_of:%B}", uni, fill=first_fill,
+                    as_of=as_of, filled_today=filled_today)]
     parts += section_book(bm, since, since_mkt, as_of, prev, inc + pd.Timedelta(days=1), frozen=_frozen_span(ledger),
                           fill=first_fill, late=idx_late)
     parts += section_rebalance(a, plan, hist["ranks"], ind_state, check, fill, n_sess, rules, len(symbols), churn,
@@ -1752,9 +1755,16 @@ def brief_signals(signals: list[dict], average, flows=None) -> str:
     return out
 
 
-def brief_head(bm: di.BookMonth, month: str, fill: pd.Timestamp | None = None) -> str:
+def brief_head(bm: di.BookMonth, month: str, fill: pd.Timestamp | None = None,
+               filled_today: pd.Timestamp | None = None) -> str:
     """The first screen's headline: the book's month against Nifty Total Market, in one line (S237 G1, tipsheet
-    benchmark: "The Nifty 50 fell 1.1%; small caps rose 0.5%"). Colour on the figures only."""
+    benchmark: "The Nifty 50 fell 1.1%; small caps rose 0.5%"). Colour on the figures only.
+
+    `filled_today`: the session the month's book was bought at, when that is today. The book has no return
+    yet that night, so the headline says so instead of vanishing (1 Dec 2026: the headline and its date
+    line were missing on the fill day, and the Dashboard requirement check failed)."""
+    if bm.book_mtd is None and filled_today is not None:
+        return f"The {e(month)} book was bought at the {filled_today:%-d %b} close; its first move is the next session’s."
     if bm.market_mtd is None or bm.book_mtd is None:
         return ""
     when = f"since the {fill:%-d %b} fill" if fill is not None else f"so far in {month}"
@@ -1799,7 +1809,7 @@ def brief_lede(n_sells: int, check, signals: list[dict], average, typical, unive
 
 def _brief(bm: di.BookMonth, n_sells: int, check, signals: list[dict], average, typical, flows=None,
            month: str = "the month", universe: str = "750", fill: pd.Timestamp | None = None,
-           as_of: pd.Timestamp | None = None) -> str:
+           as_of: pd.Timestamp | None = None, filled_today: pd.Timestamp | None = None) -> str:
     bits = [x for x in (brief_book(bm, month, fill),) if x]
     if n_sells:
         # "would": it holds only if prices hold; the sale fills the next session (S193 B, S203 dash.brief.2).
@@ -1815,7 +1825,7 @@ def _brief(bm: di.BookMonth, n_sells: int, check, signals: list[dict], average, 
         ("s-month", "1 The book"), ("s-next", "2 Next rebalance"), ("s-mom", "3 Momentum"), ("s-flow", "4 Money flows"),
         ("s-size", "5 Size"), ("s-book", "6 Strong and weak"), ("s-glance", "At a glance")))
     # S237 G1 (owner approved 28 Nov; tipsheet benchmark): a date line, one headline, a two-sentence lede, then the section pills.
-    head = brief_head(bm, month, fill)
+    head = brief_head(bm, month, fill, filled_today)
     if head:
         when = f"End of day, {_fmt.date(as_of)}" if as_of is not None else ""
         return ('<section class="dh-brief dh-brief2" aria-label="Today in brief">'

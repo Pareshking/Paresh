@@ -488,3 +488,11 @@ def test_combined_names_the_record_its_tiles_read():
                                              0.0, uni="combined universe", since="December 2021", borrowed=True)))
     assert "The Nifty 750’s record, which Combined reads, starts in December 2021." in t
     assert "This system’s record" not in t
+
+
+def test_dash_head_on_the_fill_day():
+    # 1 Dec 2026: the December book was bought at that night's close, had no return yet, and the headline and
+    # its date line vanished (the Dashboard requirement check failed on #750). It now says what happened.
+    head = _clean(dv.brief_head(_bm(None, 0.3), "December", filled_today=pd.Timestamp("2026-12-01")))
+    assert head == "The December book was bought at the 1 Dec close; its first move is the next session’s."
+    assert dv.brief_head(_bm(None, 0.3), "December") == ""            # no book figure on another day: as before
