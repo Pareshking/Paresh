@@ -47,6 +47,8 @@ Policy and recovery: `docs/R2_RECOVERY_AND_RETENTION.md`. Layout and rules
 
 ## Repo files the app reads (`data/`)
 
+Each file's date, rule and writer are also in `src/core/datasets.py` (S248), which the night catch-up and the Configuration page read; `tests/test_datasets.py` fails when a file the pages read is missing from it.
+
 | File | What it is | Written by |
 |---|---|---|
 | `indices/ind_*.csv` | Current NSE index constituent lists (Total Market, Nifty 50, Next 50, Midcap 150, Smallcap 250, Microcap 250), the ₹2,000 Cr list (`ind_nanocap_list.csv`, our own month-end list; system "> ₹2,000 Cr", key `nano`) and NSE's Nifty 1000 (`ind_nifty1000_list.csv`, row below) | `daily_sync` |
@@ -71,7 +73,7 @@ Policy and recovery: `docs/R2_RECOVERY_AND_RETENTION.md`. Layout and rules
 | `fii_dii_flows.csv` | NSE's provisional FII/FPI and DII cash-market flows for the day (date, category, buy, sell, net, ₹ crore, fetched_at). NSE keeps no history, so the file is the history, from 6 Nov 2026; the first reading of a date is kept | `fii_dii` weekdays 14:47 and 17:47 UTC (`scripts/collect_fii_dii.py`) (S91) |
 | `nsdl_fpi_daily.csv` | NSDL's confirmed FPI equity flows per reporting date (T+1): exchange buy, sell, net, primary net, equity net in ₹ crore and US$ mn, from Jan 2016 | `nsdl_fpi` Mon-Sat 04:17 and weekdays 13:17 UTC (`scripts/nsdl_fpi.py --latest`) (S106) |
 | `momentum_health.csv`, `momentum_health_latest.json` | Momentum's monthly spread on the Nifty 500's point-in-time members (top fifth less bottom fifth, top 50, ranks 51-100, against the Nifty 500), from Jan 2010 | `momentum_health` 2nd-6th of the month, 06:23 UTC (`scripts/build_momentum_health.py`); until 21 Nov 2026 every run was by hand, the first scheduled one is due 2 Dec (S91) |
-| `nse_indices_history.parquet`, `nse_indices_recent.csv` | The Indices page's copy of R2 `indices/nse_close_all`: the history to 20 Nov 2026, frozen, and the sessions after it (empty until the next session) | history: once, with PR #587; recent: `nse_indices` daily 14:10 UTC (`scripts/export_nse_indices_compact.py`) (S170); when GitHub drops that slot, `screener_catchup.yml` (05:07 and 07:07 IST) dispatches it if this copy is behind the newest settled session (S246) |
+| `nse_indices_history.parquet`, `nse_indices_recent.csv` | The Indices page's copy of R2 `indices/nse_close_all`: the history to 20 Nov 2026, frozen, and the sessions after it (empty until the next session) | history: once, with PR #587; recent: `nse_indices` daily 14:10 UTC (`scripts/export_nse_indices_compact.py`) (S170); when GitHub drops that slot, `screener_catchup.yml` (05:07 and 07:07 IST) dispatches it if this copy is behind the newest settled session (S246, S248) |
 | `nse_total_market.csv` | Nifty Total Market's daily close from NSE's all-index archive (`ind_close_all_DDMMYYYY.csv`), 14 Oct 2021 to date; Market's "ahead of the market" measures read it (owner, 21 Nov 2026). New sessions only; refuses when a close differs from `benchmark_indices.csv` by more than 0.05% | `daily_sync` (`scripts/collect_nse_total_market.py`) |
 | `backtest_reference.json` | The default backtest's after-tax figures the Backtest page shows | `backtest_reference.yml` weekly (`scripts/build_backtest_reference.py`) |
 | `indices_sync_meta.json` | When each index list was last synced and from where; Configuration shows it | `daily_sync` (`sync_official_nse_indices`). The most-committed file in the repository (242 commits), though only 1 KB |
@@ -140,3 +142,9 @@ the app. Rules, the nightly run and the vote: `docs/PRICE_PIPELINE.md`.
 The header pill shows the price date. Configuration → Universe has a table of
 every source's latest date, how many trading days behind it is, and whether it
 is current, plus the manual refresh (one global refresh per cooldown).
+
+Behind the pages (S248): at 05:07 and 07:07 IST `screener_catchup.yml` checks every dated file in
+`src/core/datasets.py` against what its source has published, dispatches a missed writer once (never the
+long file's manual build, the track record or the Screener sync, which the price step decides), and opens
+one `scheduled-failure` issue per file it can do no more for (from 07:07 also one it dispatched; never while a
+run that may bring it is going), closed when it catches up.

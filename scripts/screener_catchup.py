@@ -16,22 +16,18 @@ when the published data is behind:
 
 The target is the newest weekday past its settle window (22:30 IST) that NSE's
 published list does not mark as a holiday, so a holiday or a weekend asks for
-nothing. When the list does not cover the year, the answer is "cannot tell" and
-the chain runs, as before this job existed.
+nothing. When the list does not cover the year, every weekday counts as a session
+(S248, 1 Dec 2026: before, the answer was "cannot tell" and the Screener sync was
+dispatched in every slot; the committed list ends with 2026). A weekday holiday then
+reads as due: a Screener sync that succeeded after it settled counts as done, so it
+costs one run that night, not one a slot.
 
-The same night check covers the index closes (S246, 1 Dec 2026): GitHub never
-started `nse_indices.yml`'s 30 Nov 14:10 UTC slot, and the Indices and Sectors
-pages kept 27 Nov's NSE index closes into the next morning. With `--indices`,
-the script reads the app's copy (`data/nse_indices_recent.csv`) instead:
-
-  indices   the copy does not reach the newest settled session -> dispatch
-            `nse_indices.yml` (it adds only new sessions, so a second run is harmless);
-  none      it does.
+The index closes (S246) and every other file the pages read (S248) are caught up by
+`scripts/data_catchup.py`, the step after this one; it reuses `target_session` below.
 
 Usage:
-  screener_catchup.py --store PATH --store-published ISO --daily-success ISO|""
-  screener_catchup.py --indices data/nse_indices_recent.csv
-Prints one word (screener, daily, indices or none) and a reason on stderr.
+  screener_catchup.py --store PATH --store-published ISO --daily-success ISO|"" [--screener-success ISO|""]
+Prints one word (screener, daily or none) and a reason on stderr.
 """
 
 from __future__ import annotations
@@ -45,16 +41,21 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 
-def target_session(now: datetime | None = None) -> date | None:
-    """The newest session the published closes should already hold, or None (cannot tell)."""
+def target_session(now: datetime | None = None, *, weekdays_if_unknown: bool = False) -> date | None:
+    """The newest session the published closes should already hold, or None (cannot tell).
+
+    weekdays_if_unknown (S248): when NSE's list does not reach the year, take every weekday as a session
+    instead of answering None. A holiday then reads as a session late (one wasted run) rather than every
+    slot dispatching every job; from 15 Dec an issue asks for next year's list (scripts/data_catchup.py)."""
     from src.core.market_time import ist_now, recent_trading_days, session_is_downloadable
     from src.loaders.nse_calendar import covers, not_a_session
 
     reference = now or ist_now()
     for day in recent_trading_days(count=10, as_of=reference.date(), max_lookback_days=30):
         if not covers(day.year):
-            return None
-        if not_a_session(day):
+            if not weekdays_if_unknown:
+                return None
+        elif not_a_session(day):
             continue
         if session_is_downloadable(day, now=reference):
             return day
@@ -77,29 +78,6 @@ def store_last_session(path: str) -> date | None:
     return pd.Timestamp(frame.index.max()).date()
 
 
-def indices_last_session(path: str) -> date | None:
-    """The last session in the app's copy of NSE's index closes, or None (missing, empty or unreadable)."""
-    import pandas as pd
-
-    p = Path(path)
-    if not p.exists():
-        return None
-    try:
-        dates = pd.read_csv(p, usecols=["date"])["date"]
-    except Exception:  # noqa: BLE001  (a copy we cannot read is a copy to rewrite)
-        return None
-    dates = pd.to_datetime(dates, errors="coerce").dropna()
-    return dates.max().date() if len(dates) else None
-
-
-def decide_indices(target: date | None, last: date | None) -> tuple[str, str]:
-    if target is None:
-        return "indices", "cannot tell which session is due (NSE's holiday list does not cover the year); running the index job"
-    if last is None or last < target:
-        return "indices", f"the index closes end {last or 'nowhere'}; {target} is due"
-    return "none", f"the index closes reach {target}: nothing to catch up"
-
-
 def _when(text: str | None) -> datetime | None:
     if not text:
         return None
@@ -109,11 +87,25 @@ def _when(text: str | None) -> datetime | None:
         return None
 
 
+def settled_at(day: date) -> datetime:
+    """When `day`'s session is settled: 22:30 IST that evening (session_is_downloadable's window)."""
+    from datetime import time as _time
+
+    from src.core.market_time import INDIA_TZ
+    return datetime.combine(day, _time(22, 30), tzinfo=INDIA_TZ)
+
+
 def decide(target: date | None, store_last: date | None, store_published: datetime | None,
-           daily_success: datetime | None) -> tuple[str, str]:
+           daily_success: datetime | None, *, screener_success: datetime | None = None,
+           assumed: bool = False) -> tuple[str, str]:
+    """assumed: `target` is a weekday standing in for a session (NSE's list does not reach its year, S248). Then a
+    Screener sync that succeeded after it settled counts as done, so a weekday holiday costs one run, not one a slot."""
     if target is None:
         return "screener", "cannot tell which session is due (NSE's holiday list does not cover the year); running as before"
     if store_last is None or store_last < target:
+        if assumed and store_last is not None and screener_success is not None and screener_success >= settled_at(target):
+            return "none", (f"the store ends {store_last}, but a Screener sync succeeded after {target} settled and NSE's "
+                            f"list does not reach {target.year}: {target} was likely a holiday")
         return "screener", f"the Screener store ends {store_last or 'nowhere'}; {target} is due"
     if store_published is not None and (daily_success is None or daily_success < store_published):
         return "daily", (f"the store reaches {target} (published {store_published:%d %b %H:%M} UTC) but no daily sync has "
@@ -123,17 +115,17 @@ def decide(target: date | None, store_last: date | None, store_published: dateti
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--store", help="the published Screener store (the price check)")
+    ap.add_argument("--store", required=True, help="the published Screener store")
     ap.add_argument("--store-published", default="")
     ap.add_argument("--daily-success", default="")
-    ap.add_argument("--indices", help="the app's copy of NSE's index closes (the index check, S246)")
+    ap.add_argument("--screener-success", default="", help="when the newest successful Screener sync started")
     a = ap.parse_args()
-    if a.indices:
-        action, why = decide_indices(target_session(), indices_last_session(a.indices))
-    elif a.store:
-        action, why = decide(target_session(), store_last_session(a.store), _when(a.store_published), _when(a.daily_success))
-    else:
-        ap.error("give --store (prices) or --indices (index closes)")
+    from src.loaders.nse_calendar import covers
+
+    target = target_session(weekdays_if_unknown=True)
+    action, why = decide(target, store_last_session(a.store), _when(a.store_published), _when(a.daily_success),
+                         screener_success=_when(a.screener_success),
+                         assumed=target is not None and not covers(target.year))
     print(why, file=sys.stderr)
     print(action)
     return 0

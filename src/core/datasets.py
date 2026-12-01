@@ -1,0 +1,219 @@
+"""Every file the pages read: how it is dated, the rule it keeps and the job that writes it (S248).
+
+Owner, 1 Dec 2026: "ensure such sync issues never arise for price, market cap or index or anything".
+GitHub drops scheduled runs outright: on 23 Nov the Screener sync and both daily-sync slots never
+started; on 30 Nov the index closes' slot and both FII/DII slots did not either. NSE keeps no history
+of its FII/DII report, so a session left uncollected by the next evening is lost for good.
+
+One list, read by two things:
+
+  - the Configuration page's "Files the pages read" table (the rows marked `page`, S164), against the
+    page's rule `lag`: how many sessions (or months) late a page may show the file and still be right;
+  - `scripts/data_catchup.py`, run by `screener_catchup.yml` at 05:07 and 07:07 IST, against the
+    source's rule `source_lag`: how many sessions behind the newest settled session the source itself
+    publishes. A file behind that is collectable now, so its writer is dispatched (when that is safe)
+    or an issue names it.
+
+`tests/test_datasets.py` holds the list to `src/loaders/app_pack.FILES` (every file the pages read is
+here) and to the workflows (each writer exists and names the file or the script that writes it).
+
+Settle time: one for all, 22:30 IST (`scripts/screener_catchup.target_session`). Every daily source
+here posts its session before it (NSE's index closes about 19:40 IST, its FII/DII report about 20:00,
+NSDL's FPI report the same evening), so one time serves; a source that posts later would need
+`source_lag=1`.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+
+import pandas as pd
+
+DAILY, MONTHLY, WEEKLY, REFERENCE = "daily", "monthly", "weekly", "reference"
+
+
+@dataclass(frozen=True)
+class Writer:
+    """A workflow that writes files the pages read."""
+
+    dispatch: bool                  # may the catch-up start it?
+    why: str = ""                   # why not, when it may not
+    then: tuple[str, ...] = ()      # workflows it starts when it finishes (workflow_run)
+    perishable: bool = False        # the source keeps no history: retried every slot while behind, even after a
+                                    # green run (a retry costs a minute; waiting loses the session for good)
+
+
+@dataclass(frozen=True)
+class Dataset:
+    file: str                       # repository-relative, as in app_pack.FILES
+    name: str
+    how: str                        # how its last date is read (read_date); "" for an undated reference list
+    kind: str                       # DAILY, MONTHLY, WEEKLY or REFERENCE
+    writer: str                     # the workflow file that writes it
+    script: str = ""                # the script that writes it, when the workflow names only that
+    lag: int = 0                    # the page's rule: sessions (daily), months (monthly) or days (weekly) late
+    source_lag: int = 0             # sessions behind the newest settled session its source publishes (daily)
+    readers: str = ""               # the pages that read it (given for the page's rows)
+    why: str = ""                   # the page's rule in words
+    page: bool = False              # a row of the Configuration page's "Files the pages read" table
+    in_git: bool = True             # False: published elsewhere, not in the checkout the catch-up reads
+    extra: tuple[str, ...] = ()     # other workflows that also write it
+
+
+# Workflows that write the files below. The catch-up dispatches only those marked `dispatch`, and only the
+# most upstream one that is behind: a dispatched Screener sync starts the daily sync, which starts the long
+# file's nightly build, as on a normal night.
+WRITERS: dict[str, Writer] = {
+    "screener_sync.yml": Writer(False, "the price step before this one decides it, from the published store (S221)",
+                                then=("daily_sync.yml",)),
+    "daily_sync.yml": Writer(True, then=("nse_long_prices.yml",)),
+    "nse_indices.yml": Writer(True),
+    "fii_dii.yml": Writer(True, perishable=True),   # NSE serves only its latest FII/DII report
+    "nsdl_fpi.yml": Writer(True),
+    "results_calendar.yml": Writer(True),
+    "momentum_health.yml": Writer(True),
+    "backtest_reference.yml": Writer(True),
+    "screener_earnings.yml": Writer(True),
+    "nse_long_prices.yml": Writer(
+        False, "a dispatched build is a manual one, which publishes the packs even past failed audits (S225 (1)); "
+               "the catch-up reaches it only through a dispatched daily sync, whose nightly build keeps the hold"),
+    "monthly_track_record.yml": Writer(False, "it freezes the track record and the model book"),
+}
+
+DATASETS: tuple[Dataset, ...] = (
+    # The Configuration page's rows, in its order (S164).
+    Dataset("data/benchmarks.csv", "Nifty 500 and Nifty 50", "date", DAILY, "daily_sync.yml",
+            "scripts/build_benchmarks.py", lag=0, page=True,
+            readers="Every page’s header; Dashboard, Actions, Portfolio, Market, Watchlist, Backtest",
+            why="NSE’s close, collected each evening"),
+    Dataset("data/benchmark_indices.csv", "NSE indices", "date", DAILY, "daily_sync.yml",
+            "scripts/build_benchmark_indices.py", lag=1, page=True,
+            readers="Dashboard, Portfolio, Market, Sectors",
+            why="NSE’s index closes; a page names an index whose close is not in yet"),
+    Dataset("data/nse_total_market.csv", "Nifty Total Market", "date", DAILY, "daily_sync.yml",
+            "scripts/collect_nse_total_market.py", lag=0, page=True, readers="Market, Sectors",
+            why="NSE’s close, collected each evening"),
+    Dataset("data/nsdl_fpi_daily.csv", "Foreign flows", "date", DAILY, "nsdl_fpi.yml", lag=1, page=True,
+            readers="Dashboard", why="NSDL’s daily report, the same evening; a morning run catches a late one"),
+    Dataset("data/fii_dii_flows.csv", "Domestic institutions, all exchanges", "date", DAILY, "fii_dii.yml",
+            lag=1, page=True, readers="Dashboard",
+            why="NSE’s provisional report, collected each evening"),
+    Dataset("data/nse_dii.csv", "Domestic institutions, on NSE", "dii_day", DAILY, "fii_dii.yml",
+            "scripts/collect_nse_dii.py", lag=2, source_lag=2, page=True, readers="Dashboard",
+            why="NSE posts its category workbook about two sessions late"),
+    Dataset("data/breadth_history.csv", "Breadth history", "date", DAILY, "nse_long_prices.yml", lag=1, page=True,
+            readers="Dashboard, Market",
+            why="rebuilt each night after NSE’s long price file; the pages add the sessions since from "
+                "today’s prices"),
+    Dataset("data/qualified_now.json", "Stocks that qualify, today", "as_of", DAILY, "nse_long_prices.yml",
+            lag=1, page=True, readers="Dashboard",
+            why="written with the breadth history; the Dashboard works it out from today’s prices when it is older"),
+    Dataset("data/momentum_health.csv", "Momentum’s record", "month", MONTHLY, "momentum_health.yml", lag=1,
+            page=True, readers="Dashboard",
+            why="a month’s lead needs the next month’s return; written on the 2nd to 6th"),
+    Dataset("data/momentum_health_latest.json", "Stocks that qualify, month-end", "date", MONTHLY,
+            "momentum_health.yml", lag=1, page=True, readers="Dashboard",
+            why="the signal tests read month-ends; written on the 2nd to 6th"),
+    Dataset("data/nse_prices/closes.parquet", "NSE closes for gaps", "parquet", MONTHLY, "monthly_track_record.yml",
+            "scripts/sync_nse_prices.py", lag=1, page=True, in_git=False,
+            readers="Screener (fills a gap in the prices)", why="extended on the 1st to 5th of each month"),
+
+    # Dated files the page does not list (yet): checked by the catch-up.
+    Dataset("data/nse_indices_recent.csv", "NSE index closes, P/E and P/B", "date", DAILY, "nse_indices.yml",
+            "scripts/export_nse_indices_compact.py", lag=1),
+    Dataset("data/nse_market_caps.csv", "Market caps", "AsOf", DAILY, "daily_sync.yml", "scripts/sync_data.py",
+            lag=1),
+    Dataset("data/nse_all_time_highs.csv", "All-time highs", "AsOf", DAILY, "daily_sync.yml", "scripts/sync_data.py",
+            lag=1),
+    Dataset("data/nse_trading_days.json", "NSE sessions", "trading_days", DAILY, "daily_sync.yml",
+            "scripts/sync_data.py", lag=1),
+    Dataset("data/indices_sync_meta.json", "Index lists, last fetched", "timestamp", DAILY, "daily_sync.yml",
+            "scripts/sync_data.py", lag=1),
+    Dataset("data/nse_fo_symbols.json", "F&O list", "as_of", DAILY, "daily_sync.yml", "scripts/sync_fo_symbols.py",
+            lag=1),
+    Dataset("data/corporate_actions_log.json", "Corporate actions checked", "last_checked", DAILY,
+            "screener_sync.yml", "scripts/check_corporate_actions.py", lag=1, extra=("daily_sync.yml",)),
+    Dataset("data/results_calendar_meta.json", "Results calendar", "fetched_on", DAILY, "results_calendar.yml",
+            "scripts/collect_results_calendar.py", lag=1),
+    Dataset("data/momentum_health_750.csv", "Momentum’s record, Nifty Total Market", "month", MONTHLY,
+            "momentum_health.yml", "scripts/build_momentum_health.py", lag=1),
+    Dataset("data/momentum_health_nano.csv", "Momentum’s record, Nano Cap", "month", MONTHLY,
+            "momentum_health.yml", "scripts/build_momentum_health.py", lag=1),
+    Dataset("data/signal_tests.json", "Signal tests", "through", MONTHLY, "nse_long_prices.yml",
+            "scripts/build_breadth_history.py", lag=1),
+    Dataset("data/nanocap_membership.json", "Nano Cap members by month-end", "months", MONTHLY, "daily_sync.yml",
+            "scripts/build_extra_universe.py", lag=1),
+    # Dated by the fill of the last frozen book: 1 Oct until December's freeze adds 2 Nov. From the January 2027
+    # book the fill is the previous month's last session (S245, 31 Dec 2026), so it is read as the book's month.
+    Dataset("data/book_exposure.csv", "Model book’s exposure", "book_month", MONTHLY, "monthly_track_record.yml",
+            "scripts/update_track_record.py", lag=1),
+    Dataset("data/backtest_reference.json", "Backtest reference", "built", WEEKLY, "backtest_reference.yml",
+            "scripts/build_backtest_reference.py", lag=8),
+
+    # Reference lists: no date of their own; they change when their source does.
+    *(Dataset(f"data/indices/{n}", f"Index members ({n})", "", REFERENCE, "daily_sync.yml", "scripts/sync_data.py")
+      for n in ("ind_nifty50list.csv", "ind_niftynext50list.csv", "ind_niftymidcap150list.csv",
+                "ind_niftysmallcap250list.csv", "ind_niftymicrocap250_list.csv", "ind_niftytotalmarket_list.csv",
+                "ind_nifty1000_list.csv")),
+    Dataset("data/indices/ind_nanocap_list.csv", "Nano Cap members", "", REFERENCE, "daily_sync.yml",
+            "scripts/build_extra_universe.py"),
+    Dataset("data/membership_history.json", "Index membership history", "", REFERENCE, "daily_sync.yml",
+            "scripts/build_membership_history.py"),
+    Dataset("data/nse_tv_classification.csv", "Sectors and industries", "", REFERENCE, "daily_sync.yml",
+            "scripts/classify_missing.py"),
+    Dataset("data/screener_pending_history.json", "Screener stocks awaiting history", "", REFERENCE,
+            "screener_sync.yml", "scripts/sync_screener.py"),
+    Dataset("data/results_calendar.csv", "Results dates", "", REFERENCE, "results_calendar.yml"),
+    Dataset("data/reference/screener_earnings.csv", "Earnings by index, by quarter", "", REFERENCE,
+            "screener_earnings.yml", "scripts/screener_earnings.py"),
+)
+
+BY_FILE: dict[str, Dataset] = {d.file: d for d in DATASETS}
+
+
+def read_date(path: str, how: str):
+    """The last date a file holds (a normalised Timestamp), or None when it is missing or unreadable.
+
+    how: "parquet" (the index), "dii_day" (nse_dii.csv's day rows), "month" (a month column), "book_month"
+    (a fill's book month: the `date` column, the last ten days of a month counting as the next), a JSON key
+    (a date, or a list or mapping of dates: the newest), or a CSV column of dates."""
+    try:
+        if how == "parquet":
+            idx = pd.read_parquet(path, columns=[]).index
+            return pd.Timestamp(idx.max()).normalize() if len(idx) else None
+        if str(path).endswith(".json"):
+            with open(path, encoding="utf-8") as fh:
+                value = json.load(fh)[how]
+            if isinstance(value, (list, dict)):
+                value = max(value) if value else None
+            return None if value is None else pd.Timestamp(value).normalize()
+        if how == "dii_day":
+            d = pd.read_csv(path, usecols=["kind", "period"])
+            return pd.to_datetime(d.loc[d["kind"] == "day", "period"]).max().normalize()
+        if how == "book_month":
+            # The month a fill buys for: its own, or the next for a fill in a month's last ten days (S245).
+            last = pd.to_datetime(pd.read_csv(path, usecols=["date"])["date"], errors="coerce").max()
+            return None if pd.isna(last) else (last + pd.Timedelta(days=10)).normalize()
+        if how == "month":
+            return pd.Period(pd.read_csv(path, usecols=["month"])["month"].astype(str).max(), "M").end_time.normalize()
+        last = pd.to_datetime(pd.read_csv(path, usecols=[how])[how], errors="coerce").max()
+        return None if pd.isna(last) else last.normalize()
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def sessions_between(start, end) -> int:
+    """NSE sessions after `start` up to `end`: 0 when `start` is on or after `end`."""
+    from src.loaders.nse_calendar import published_holidays
+
+    start, end = pd.Timestamp(start).normalize(), pd.Timestamp(end).normalize()
+    if start >= end:
+        return 0
+    cal = pd.offsets.CustomBusinessDay(holidays=published_holidays())
+    return max(len(pd.date_range(start + pd.Timedelta(days=1), end, freq=cal)), 0)
+
+
+def months_allowed(lag: int, day) -> int:
+    """Finished months a monthly file may trail `day`'s month: one more until the month's job has run (the 6th)."""
+    return lag + (1 if pd.Timestamp(day).day <= 6 else 0)
