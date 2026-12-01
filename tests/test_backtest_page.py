@@ -247,3 +247,10 @@ def _chart_spec(f):
     from src.ui.views import backtest_view as bv
     part = next(p for p in bv.section_lead(f) if getattr(p, "kind", None) == "btgrowth")
     return part.spec
+
+
+def test_a_short_book_is_dated_by_its_book_month_under_either_fill_rule():
+    """S245: the April 2020 book was bought on 1 Apr (old rule) or 31 Mar (new); both read April 2020."""
+    for start in ("2020-04-01", "2020-03-31"):
+        m = pd.DataFrame({"Period Start": pd.to_datetime([start]), "Holdings": [7]})
+        assert bp.short_books(m, 20) == [(pd.Timestamp("2020-04-01"), 7)]

@@ -277,11 +277,13 @@ def stale_exits(closed_trades: pd.DataFrame | None, close: pd.DataFrame, session
 
 
 def short_books(monthly: pd.DataFrame | None, top_n: int) -> list[tuple[pd.Timestamp, int]]:
-    """Rebalances that found fewer stocks passing the rules than the book holds: the rest sat in cash."""
+    """Rebalances that found fewer stocks passing the rules than the book holds: the rest sat in cash.
+    Each is dated by its book month, so April 2020 reads the same whether it was bought on 1 Apr or 31 Mar (S245)."""
+    from src.engine.rebalance_calendar import fill_book
     if monthly is None or monthly.empty or "Holdings" not in monthly:
         return []
     short = monthly[monthly["Holdings"] < top_n]
-    return [(pd.Timestamp(d), int(h)) for d, h in zip(short["Period Start"], short["Holdings"])]
+    return [(fill_book(d), int(h)) for d, h in zip(short["Period Start"], short["Holdings"])]
 
 
 PERIOD_COLS = ("Period Start", "Period End", "Strategy Net", "Benchmark", "Alpha vs Benchmark", "Turnover %",

@@ -530,12 +530,13 @@ def buy_limit_line(w: float, n_buys: int, cfg: dict) -> str:
 
 
 def record_start_line(system_name: str, inception_month: str) -> str:
-    """Before a system's first book (S203 ac.empty.2): the day it forms, the last NSE session of the month before
-    its record starts, read from NSE's calendar, and the month its record starts in."""
-    from src.ui.views.actions_view import _session
+    """Before a system's first book (S203 ac.empty.2): the close it is ranked at, read from NSE's calendar
+    (the last session of the month before its record starts; from the January 2027 book the second-last,
+    S245), and the month its record starts in."""
+    from src.engine import rebalance_calendar as rc
     start = pd.Period(inception_month, freq="M")
-    last = _session().rollback((start - 1).end_time.normalize())
-    return (f"The {system_name} model book forms at the {_fmt.date(last)} close; its record starts in "
+    signal, _fill = rc.next_rebalance((start - 1).start_time)
+    return (f"The {system_name} model book forms at the {_fmt.date(signal)} close; its record starts in "
             f"{start.strftime('%B %Y')}.")
 
 

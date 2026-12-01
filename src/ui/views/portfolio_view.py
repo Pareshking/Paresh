@@ -334,8 +334,9 @@ def build_portfolio_history(
     live_mtd["benchmark"] = live_b
     live_period_raw = live_meta.get("mtd_period")
     if live_period_raw and not pd.notna(live_s):
-        # The first session of a month: the new book is bought at its close, so there is a
-        # month and a book but no return yet. Name the month so the page says so, and add
+        # The fill session of a month's book (to the December 2026 book the month's first
+        # session; S245): the new book is bought at its close, so there is a month and a book
+        # but no return yet. Name the month so the page says so, and add
         # no point to the equity curve or the calendar grid.
         live_period_key = str(pd.Period(live_period_raw, freq="M"))
     if pd.notna(live_s) and live_period_raw:

@@ -170,7 +170,7 @@ Derived market/accounting fields may differ only when their timestamp or capital
 
 ## 6. Rebalance semantics
 
-A monthly rebalance is signalled on the last session of the closed month and filled on the next available trading session.
+A monthly rebalance is signalled at a session's close and filled at the close of the next session NSE holds. Up to the December 2026 book the signal is the month's last session and the fill the next month's first. From the January 2027 book (owner, 1 Dec 2026, TODO S245) the signal is the second-last session of the month before and the fill its last, so each book holds its calendar month, month-end close to month-end close; its cost is charged on the month's first session. One rule for every reader: `src/engine/rebalance_calendar.py`.
 
 The current book means the post-fill book.
 

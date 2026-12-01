@@ -122,8 +122,9 @@ def unpriced_members(adj_close: pd.DataFrame, membership: dict[str, Any] | None,
                      months: int, skip=()) -> dict[str, list[str]]:
     """{signal session: members with no close that session} for each month from `start`.
 
-    A month's book is formed at the last session before it; a member with no
-    close there would be silently left out of the ranking it is scored on
+    A month's book is formed at the session that signals it (the last before it,
+    from the January 2027 book the second-last, S245); a member with no close
+    there would be silently left out of the ranking it is scored on
     (S175). `skip` holds months ("YYYY-MM") not to check: those already frozen.
     The monthly freeze refuses the Nifty 1000 on any gap; the live record names
     them on the page.
@@ -137,11 +138,14 @@ def unpriced_members(adj_close: pd.DataFrame, membership: dict[str, Any] | None,
         month = start + k
         if str(month) in skip:
             continue
-        before = idx[idx < month.start_time]
-        if not len(before):
+        # The session that signals `month`'s book (S245: from the January 2027 book
+        # the second-last of the month before), on the list that book is ranked on.
+        from src.engine import rebalance_calendar as rc
+        day = rc.signal_day(month - 1, idx)
+        if day is None or day not in idx:
             continue
-        day = before[-1]
-        members = members_on(membership, day, canonical=True) or set()
+        on = month.start_time if rc.last_session_fill(month) else day
+        members = members_on(membership, on, canonical=True) or set()
         row = adj_close.loc[day]
         if isinstance(row, pd.DataFrame):          # a duplicated session: its last row
             row = row.iloc[-1]

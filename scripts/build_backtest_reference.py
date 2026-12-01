@@ -37,6 +37,7 @@ sys.path.insert(0, str(ROOT / "scripts" / "research"))
 from src.core.config import BENCHMARK_SYMBOL  # noqa: E402
 from src.engine import backtest_page as bp  # noqa: E402
 from src.engine import index_universe as iu  # noqa: E402
+from src.engine import rebalance_calendar  # noqa: E402
 from src.engine.backtester import run_backtest  # noqa: E402
 from src.engine.track_record import TRACK_RECORD_CONFIG as CFG  # noqa: E402
 from src.loaders import benchmark_store  # noqa: E402
@@ -57,7 +58,8 @@ def _run(close: pd.DataFrame, key: str, bench: pd.Series, start: pd.Period, rule
         config_weights=tuple(CFG["config_weights"]), stock_cap=CFG["stock_cap"], sector_cap=CFG["sector_cap"],
         sector_map=_industries(frame.columns), cost_bps=cost, buffer_n=CFG["buffer_n"],
         _benchmark_close=bench, backtest_months=(end - start).n + 1, _membership=membership,
-        stateful_history=True, history_start=start.start_time, _actions=[], **rule)
+        stateful_history=True, history_start=start.start_time, _actions=[],
+        fill_rule_from=rebalance_calendar.THROUGHOUT, **rule)   # the page's own fill day (S245)
 
 
 def _industries(columns) -> dict[str, str]:

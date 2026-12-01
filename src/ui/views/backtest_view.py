@@ -32,6 +32,7 @@ from src.core.config import BENCHMARK_SYMBOL, BENCHMARK_SYMBOL_N50, DEFAULT_TRAN
 from src.core.market_time import ist_now
 from src.engine import backtest_page as bp
 from src.engine import compute_gate
+from src.engine import rebalance_calendar
 from src.engine import portfolio_report as pr
 from src.engine.backtest_export import RunSpec, export_zip, rules_table, trades_table
 from src.engine.backtester import DEFAULT_BACKTEST_MONTHS, index_risk, run_backtest  # noqa: F401  (run_backtest kept for the 18-month rule's test)
@@ -80,6 +81,8 @@ def engine_kwargs(s: dict) -> dict:
                 ath_pct=s["ath_pct"], ath_min_years=s["ath_min_years"], exit_ema_period=s["exit_ema_period"],
                 exit_high_pct=s["exit_high_pct"], exit_ath_pct=s["exit_ath_pct"],
                 score_skip=int(s.get("score_skip") or 0),
+                # The record's fill day applied throughout, as the reset is (S245, owner 1 Dec 2026).
+                fill_rule_from=rebalance_calendar.THROUGHOUT,
                 **rebalance_rule_kwargs(s["rule"], s.get("hold_cap")))
 
 
@@ -969,8 +972,8 @@ def section_trust(f: dict) -> list:
                          f"the long file prices all {h['priced']:,} stocks the lists ever named." if h.get("priced") else
                          f"{pit} of {pit + cur} rebalances picked from the {h['name']} as it stood that day, leavers included.",
          "Checked" if not cur else "Soft spot"),
-        ("Look-ahead", "Ranked on the month’s last close, bought at the next close; the first day the book earns is the day "
-                       "after. Index lists are used from their effective date (NSE announces them about four weeks ahead).",
+        ("Look-ahead", "Ranked on the month’s second-last close, bought at its last close; the first day the book "
+                       "earns is the next month’s first session. Index lists are used from their effective date (NSE announces them about four weeks ahead).",
          "Checked"),
         ("Stocks that stopped trading", "Valued at their last price. " + stale_txt, "Checked"),
         ("Cash", short_txt, "Checked"),

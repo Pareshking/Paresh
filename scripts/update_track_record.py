@@ -95,8 +95,9 @@ def add_overlay(ledger: dict, added: list[str], book, curve: pd.Series, closes: 
                 breadth_membership: dict | None) -> list[str]:
     """For a book with a breadth rule, the overlay of each newly frozen month, beside it.
 
-    The signal is the close of the last session before the month, as for the
-    engine's own book. Returns what it printed, for the log.
+    The signal is the close that signals the month's book, as for the engine's
+    own book (the last session before it; from the January 2027 book the
+    second-last, S245). Returns what it printed, for the log.
     """
     if not book.breadth_rule or not added:
         return []
@@ -104,10 +105,10 @@ def add_overlay(ledger: dict, added: list[str], book, curve: pd.Series, closes: 
     lines, months = [], ledger["months"]
     for key in sorted(added):
         period = pd.Period(key, freq="M")
-        signal_close = closes.index[closes.index.to_period("M") < period]
-        if len(signal_close) == 0:
+        from src.engine import rebalance_calendar as rc
+        signal_day = rc.signal_day(period - 1, pd.DatetimeIndex(closes.index))
+        if signal_day is None or signal_day not in closes.index:
             continue
-        signal_day = signal_close[-1]
         breadth = breadth_on(closes, breadth_membership, signal_day)
         prev = months.get(str(period - 1), {}).get("overlay", {}).get("exposure", 1.0)
         exposure = 1.0 if breadth is None or breadth > threshold else low
