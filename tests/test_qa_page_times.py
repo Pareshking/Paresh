@@ -8,9 +8,10 @@ _spec = importlib.util.spec_from_file_location(
 qa = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(qa)
 
-# The report's "Budgets as built": the larger of the local bench and the first live reading, x 1.5.
-BUDGETS = {"Dashboard": 8, "Portfolio": 9, "Actions": 8, "Sectors": 9, "Watchlist": 6.5, "Market": 10.5,
-           "Indices": 7.5, "Backtest": 31, "Guide": 6, "Stock": 7}
+# Reset 1 Dec 2026 by the owner's 24 Nov rule: the week's slowest live reading x 1.5, up to 0.5 s
+# (69 Production QA runs); Backtest kept until S220. Before: 8, 9, 8, 9, 6.5, 10.5, 7.5, 31, 6, 7.
+BUDGETS = {"Dashboard": 10.5, "Portfolio": 20, "Actions": 5.5, "Sectors": 18, "Watchlist": 5.5, "Market": 14,
+           "Indices": 6, "Backtest": 31, "Guide": 4.5, "Stock": 5.5}
 
 
 def _all(v):
@@ -23,7 +24,7 @@ def test_the_budgets_are_the_reports():
 
 def test_once_over_is_a_warning_twice_fails():
     within = {k: b - 0.5 for k, b in BUDGETS.items()}
-    slow = {**within, "Sectors": 12.0}
+    slow = {**within, "Sectors": BUDGETS["Sectors"] + 3.0}
     fails, rows = qa.judge_page_times(slow, {"run_id": "1", "seconds": within})
     assert not fails and rows["Sectors"]["over"] and not rows["Sectors"]["previous_over"]
     fails, rows = qa.judge_page_times(slow, {"run_id": "2", "seconds": slow})

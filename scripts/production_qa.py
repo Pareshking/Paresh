@@ -1130,11 +1130,14 @@ def judge_configuration(name: str, ev: dict) -> list:
 # shared container is not a regression.
 # Backtest 17 -> 31 s (24 Nov): the first live reading (11.3 s) was thin; three later ones read 18.0-20.5 s
 # (runs 45263044274, 45271454528 and three new sessions), so the same rule on 20.5 s. Why live never warms: S220.
+# Reset 1 Dec 2026 by the owner's rule (24 Nov): each page's slowest reading over the past week's
+# Production QA runs x 1.5, rounded up to 0.5 s (69 runs, 45336147105 to 46582291627, TODO S193 L).
+# Backtest is kept until S220 is fixed (parked to 2 Feb 2027).
 PAGE_BUDGETS_S = {
-    "Dashboard": ("", 8.0), "Portfolio": ("portfolio", 9.0), "Actions": ("actions", 8.0),
-    "Sectors": ("sectors", 9.0), "Watchlist": ("watchlist", 6.5), "Market": ("market", 10.5),
-    "Indices": ("indices", 7.5), "Backtest": ("backtest", 31.0), "Guide": ("guide", 6.0),
-    "Stock": ("?stock=RELIANCE", 7.0),
+    "Dashboard": ("", 10.5), "Portfolio": ("portfolio", 20.0), "Actions": ("actions", 5.5),
+    "Sectors": ("sectors", 18.0), "Watchlist": ("watchlist", 5.5), "Market": ("market", 14.0),
+    "Indices": ("indices", 6.0), "Backtest": ("backtest", 31.0), "Guide": ("guide", 4.5),
+    "Stock": ("?stock=RELIANCE", 5.5),
 }
 # The bench's rule (scripts/audit_page_bench.py): from the address opened to the moment
 # Streamlit's run is over and stays over for SETTLE_S.
