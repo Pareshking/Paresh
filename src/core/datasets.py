@@ -9,7 +9,7 @@ One list, read by two things:
 
   - the Configuration page's "Files the pages read" table (the rows marked `page`, S164), against the
     page's rule `lag`: how many sessions (or months) late a page may show the file and still be right;
-  - `scripts/data_catchup.py`, run by `screener_catchup.yml` at 05:07 and 07:07 IST, against the
+  - `scripts/data_catchup.py`, run by `screener_catchup.yml` at 23:07 and 02:07 IST (nominal; GitHub starts them hours late, S252), against the
     source's rule `source_lag`: how many sessions behind the newest settled session the source itself
     publishes. A file behind that is collectable now, so its writer is dispatched (when that is safe)
     or an issue names it.

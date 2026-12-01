@@ -2,8 +2,8 @@ name: Price sync catch-up (if the nightly run was missed)
 
 # Owner, 24 Nov 2026: "add second screener run ... if first one is missed, second one can complete the
 # job. If first already finished, second don't require to run and automatically it marks done".
-# On 23 Nov GitHub never started the 17:07 UTC Screener sync nor either daily-sync slot, and the site
-# kept 20 Nov's closes into the morning. This job only looks: scripts/screener_catchup.py compares the
+# On 23 Nov GitHub started the 17:07 UTC Screener sync only at 08:47 IST on the 24th, 10 h late, and neither
+# daily-sync slot on time, and the site kept 20 Nov's closes into the morning. This job only looks: scripts/screener_catchup.py compares the
 # published Screener store with the newest session NSE has settled (holidays from NSE's own list) and
 # whether a daily sync has succeeded since the store was published.
 #   behind -> dispatch the Screener sync (the daily sync chains after it, as on a normal night)
@@ -13,14 +13,24 @@ name: Price sync catch-up (if the nightly run was missed)
 # and the daily sync not since, and dispatches it.
 # Then every other file the pages read (S246 the index closes, S248 the rest; scripts/data_catchup.py and
 # src/core/datasets.py): a file behind what its source has published gets its writer dispatched once, when that
-# is safe, and from the 07:07 slot an issue (label scheduled-failure) names any file still behind.
-# Read by: nobody but this run; it writes no file, only dispatches and issues. Times: past the main run's worst start so far
-# (7.3 h late, ~40 min a run), so a normal night is left alone; two tries in case one slot is dropped.
+# is safe, and from the 02:07 IST slot an issue (label scheduled-failure) names any file still behind.
+# Read by: nobody but this run; it writes no file, only dispatches and issues.
+#
+# Times (S252, 1 Dec 2026; docs/archive/S252_SCHEDULE_DELAYS_2026-12-01.md). GitHub starts this repository's
+# scheduled runs as an ordered queue 5-9 h behind, so a slot works by its place in the queue, not its clock:
+#   - Both slots come after every evening writer's cron (the Screener sync at 13:07 UTC, the daily sync at 17:30),
+#     so each of those has started by the time this runs, and a slot finds it done, running, or never started.
+#   - Neither is before 22:30 IST (DOWNLOAD_SETTLES), so a night GitHub runs on time is still right: the Screener
+#     sync, started at 18:37, keeps today's bar back, and 23:07 dispatches it once the close is final.
+#   - On the delays of November they start about 05:00-07:00 and 06:30-08:30 IST (weekends earlier), in time to
+#     start a dropped night before the open; a dispatch starts at once, ahead of the queue. At 05:07 and 07:07
+#     IST nominal they started near 10:30 and 15:30.
+# Two tries in case one slot is dropped.
 
 on:
   schedule:
-    - cron: '37 23 * * *'   # 05:07 IST
-    - cron: '37 1 * * *'    # 07:07 IST
+    - cron: '37 17 * * *'   # 23:07 IST
+    - cron: '37 20 * * *'   # 02:07 IST: also names in an issue a file still behind
   workflow_dispatch:
     inputs:
       page:
@@ -35,7 +45,7 @@ concurrency:
 permissions:
   contents: read
   actions: write
-  issues: write     # S248: one issue per file still behind at 07:07 IST, closed when it catches up
+  issues: write     # S248: one issue per file still behind at the 02:07 IST slot, closed when it catches up
 
 jobs:
   check:
@@ -96,8 +106,8 @@ jobs:
         if: ${{ !cancelled() }}
         env:
           PRICE_ACTION: ${{ steps.price.outputs.action }}
-          # The 07:07 IST slot, or a run by hand on GitHub, also names in an issue a file it dispatches.
-          ESCALATE: ${{ (github.event_name == 'workflow_dispatch' && !inputs.page) || github.event.schedule == '37 1 * * *' }}
+          # The 02:07 IST slot, or a run by hand on GitHub, also names in an issue a file it dispatches.
+          ESCALATE: ${{ (github.event_name == 'workflow_dispatch' && !inputs.page) || github.event.schedule == '37 20 * * *' }}
           # A press of Configuration's button retries a job the night found "not published" (S249).
           RETRY: ${{ github.event_name == 'workflow_dispatch' && inputs.page }}
         run: >-

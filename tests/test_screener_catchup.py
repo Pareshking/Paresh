@@ -1,6 +1,6 @@
 """The nightly catch-up acts only when the published prices are behind (owner, 24 Nov 2026)."""
 import importlib.util
-from datetime import date, datetime, UTC
+from datetime import date, datetime, timedelta, UTC
 from pathlib import Path
 
 import numpy as np
@@ -58,3 +58,19 @@ def test_a_weekday_holiday_in_a_year_the_list_does_not_reach_costs_one_screener_
         assert sc.decide(t, date(2027, 1, 25), pub, pub, screener_success=after, assumed=True)[0] == "none"
     # A year NSE's list covers is unchanged: a store behind a real session is always run.
     assert sc.decide(t, date(2027, 1, 25), pub, pub, screener_success=after, assumed=False)[0] == "screener"
+
+
+def test_a_night_github_runs_on_time_still_gets_its_close():
+    # S252: the Screener sync is scheduled 18:37 IST. Started on time, it keeps 1 Dec's bar back (not final before
+    # 22:30); the 23:07 IST slot finds the store a session short and starts it once, the close now final.
+    from src.core.market_time import INDIA_TZ
+    at_2307 = datetime(2026, 12, 1, 23, 7, tzinfo=INDIA_TZ)
+    t = sc.target_session(at_2307)
+    assert t == date(2026, 12, 1)
+    ran_1837 = datetime(2026, 12, 1, 13, 7, tzinfo=UTC)
+    assert sc.decide(t, date(2026, 11, 30), ran_1837, ran_1837, screener_success=ran_1837)[0] == "screener"
+    # The usual night: GitHub starts it about 03:00 IST, after the settle; at the slot's ~05:30 start, nothing to do.
+    ran_0300 = datetime(2026, 12, 1, 21, 30, tzinfo=UTC)
+    done = datetime(2026, 12, 1, 22, 15, tzinfo=UTC)
+    t2 = sc.target_session(datetime(2026, 12, 2, 5, 30, tzinfo=INDIA_TZ))
+    assert sc.decide(t2, date(2026, 12, 1), done, done + timedelta(minutes=3), screener_success=ran_0300)[0] == "none"

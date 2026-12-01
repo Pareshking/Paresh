@@ -216,13 +216,28 @@ def test_an_open_session_is_never_accumulated(monkeypatch):
     from scripts import sync_screener
 
     monkeypatch.setattr(
-        sync_screener, "session_is_complete",
+        sync_screener, "session_is_downloadable",
         lambda d, **k: d != pd.Timestamp("2026-09-18").date(),
     )
     frame = _frame(["2026-09-17", "2026-09-18"], [10.0, 11.0])
     kept, dropped = sync_screener._drop_unsettled(frame)
     assert dropped == ["2026-09-18"]
     assert list(pd.DatetimeIndex(kept.index).date) == [pd.Timestamp("2026-09-17").date()]
+
+
+def test_a_close_is_kept_only_once_final_not_at_the_bell():
+    """S252: the job may start before 22:30 IST, so today's bar waits for DOWNLOAD_SETTLES, not 15:30 or 16:00."""
+    from datetime import datetime
+
+    from scripts import sync_screener
+    from src.core.market_time import INDIA_TZ
+
+    frame = _frame(["2026-11-30", "2026-12-01"], [10.0, 11.0])
+    at = lambda h, m: datetime(2026, 12, 1, h, m, tzinfo=INDIA_TZ)  # noqa: E731
+    for early in (at(11, 28), at(16, 30), at(18, 37), at(22, 29)):    # in session, settled by the bell, not by the vendor
+        assert sync_screener._drop_unsettled(frame, now=early)[1] == ["2026-12-01"], early
+    assert sync_screener._drop_unsettled(frame, now=at(22, 30))[1] == []
+    assert sync_screener._drop_unsettled(frame, now=datetime(2026, 12, 2, 3, 0, tzinfo=INDIA_TZ))[1] == []
 
 
 # ── The id map ───────────────────────────────────────────────────────────────
