@@ -155,7 +155,8 @@ def test_flows_are_cut_at_the_page_session_and_dated():
     assert di.flows_summary(_nsdl()).as_of == pd.Timestamp("2026-11-23")   # uncut: the file's own end
     assert pd.to_datetime(di.cut_at(_nsdl(), D20)["date"]).max() == D20
     src = (ROOT / "src/ui/views/dashboard_home_view.py").read_text()
-    assert 'f"Foreign, {f.month_span}"' in src and "flows_summary(nsdl, as_of)" in src
+    assert 'f"Foreign, {f.month_span}{lag}"' in src and "flows_summary(nsdl, as_of)" in src
+    assert '", the latest day published" if behind' in src    # S263: says why it ends before the session
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
