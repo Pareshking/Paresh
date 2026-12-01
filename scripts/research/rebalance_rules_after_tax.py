@@ -80,7 +80,9 @@ class Replay:
 
     def rebalance(self, date: pd.Timestamp, px: pd.Series, target: pd.Series) -> None:
         if not self.live:
-            if date < self.start:
+            # By the month the fill buys, not its date: the new rule buys January 2010 on 31 Dec 2009 (S245).
+            from src.engine.rebalance_calendar import fill_book
+            if fill_book(date) < self.start:
                 return
             self.live, self.cash, self.fy = True, CAPITAL, fy(date)
         value = self.value(px)
@@ -142,7 +144,8 @@ class Replay:
         return out
 
 
-def run(close, bench, key, start, rule):
+def run(close, bench, key, start, rule, fill_rule_from=None):
+    """`fill_rule_from`: the backtester's fill rule (S245); give the caller's, so the replay prices the same book."""
     membership = iu.index_history(key)
     cols = sorted(iu.ever_members(membership) & set(close.columns))
     frame = close.loc[:, cols].astype("float64")
@@ -172,7 +175,8 @@ def run(close, bench, key, start, rule):
                  config_weights=cfg["config_weights"], cost_bps=cfg["cost_bps"], buffer_n=cfg["buffer_n"],
                  stock_cap=cfg["stock_cap"], sector_cap=cfg["sector_cap"], sector_map=record_sector_map(cols),
                  _benchmark_close=bench, backtest_months=months, _membership=membership,
-                 stateful_history=True, history_start=pd.Timestamp(start), _actions=[], **RULES[rule])
+                 stateful_history=True, history_start=pd.Timestamp(start), _actions=[], **RULES[rule],
+                 **({} if fill_rule_from is None else {"fill_rule_from": fill_rule_from}))
     finally:
         bt._drift_holdings, bt._step_portfolio_allocation = orig_drift, orig_step
     last = frame.ffill().iloc[-1]

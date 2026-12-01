@@ -135,7 +135,8 @@ def build(close: pd.DataFrame) -> dict:
     # first session after the last completed month, one day past the curve's end.
     month = pd.Period(close.index[-1], "M")
     upto = close.loc[:close.index[close.index >= month.start_time][0]]
-    res, (pre, post) = rr.run(upto, n500, bp.DEFAULT_INDEX, bp.DEFAULT_START.start_time, "4 semi_reset")
+    res, (pre, post) = rr.run(upto, n500, bp.DEFAULT_INDEX, bp.DEFAULT_START.start_time, "4 semi_reset",
+                              fill_rule_from=rebalance_calendar.THROUGHOUT)   # the backtest's own fill day (S245)
     eq = _curve(res)
     yrs = bp.calendar_years(eq)
     v, v_tax, iyrs = cit.index_after_tax(n500, eq.index[0], eq.index[-1])
