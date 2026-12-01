@@ -352,6 +352,36 @@ def _section_data_sync(sync_meta: dict, tot_stk: int, engine_stocks: int) -> Non
 
 
 
+def _sync_all_row() -> None:
+    """Owner only, at the foot of the page: start the night catch-up now (S249). It starts only the jobs whose files
+    are behind, one chain at a time (src/core/sync_all.py)."""
+    from src.core import sync_all
+    from src.core.config import PRICE_SNAPSHOT_REPO
+
+    try:
+        token = str(st.secrets.get("GITHUB_DISPATCH_TOKEN", "") or "")
+    except Exception:  # noqa: BLE001 - no secrets file
+        token = ""
+    with st.container(key="cfg_sync_all"):
+        pressed = st.button("Sync everything behind", type="tertiary", icon=":material/sync:", key="btn_sync_all",
+                            disabled=not token,
+                            help="Starts the nightly jobs whose files are behind, prices first, one after another. "
+                                 "A job already running is left to finish; the track record is never started.")
+        if not token:
+            st.caption("Needs GITHUB_DISPATCH_TOKEN in the app’s secrets: this repository, Actions read and write.")
+        if pressed:
+            wait = sync_all.claim()
+            if wait:
+                kit.note("Started moments ago.", f"Try again in {max(1, round(wait / 60))} min.", kind="info")
+            else:
+                ok, said = sync_all.start(token, PRICE_SNAPSHOT_REPO)
+                if ok:
+                    kit.note("Started.", said, kind="info")
+                    st.caption(f"[What it started]({sync_all.RUNS_URL.format(repo=PRICE_SNAPSHOT_REPO)})")
+                else:
+                    kit.note("The sync could not start.", said, kind="warning")
+
+
 def owner_mode() -> bool:
     """True when the page was opened with the owner's key (?owner=<OWNER_KEY>)."""
     import hmac
@@ -805,6 +835,8 @@ def render_config_view(rank_df: pd.DataFrame) -> None:
         _section_portfolio_risk()
     with _section(4):
         _section_data_health(rank_df)
+    if owner_mode():
+        _sync_all_row()
 
     # The page says the prices' date "is in the line at the foot of the page" (Data health), so it carries one:
     # the prices' date the header pill reads, "Data to <date> · NSE" (S173 rule 7). It had none (found 25 Nov 2026:

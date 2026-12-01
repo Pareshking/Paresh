@@ -22,6 +22,11 @@ on:
     - cron: '37 23 * * *'   # 05:07 IST
     - cron: '37 1 * * *'    # 07:07 IST
   workflow_dispatch:
+    inputs:
+      page:
+        description: "Started from Configuration's Sync everything behind (S249): also retry a job the night found not published"
+        type: boolean
+        default: false
 
 concurrency:
   group: price-catchup
@@ -91,6 +96,10 @@ jobs:
         if: ${{ !cancelled() }}
         env:
           PRICE_ACTION: ${{ steps.price.outputs.action }}
-          # The 07:07 IST slot, or a run by hand, also names in an issue each file still behind.
-          ESCALATE: ${{ github.event_name == 'workflow_dispatch' || github.event.schedule == '37 1 * * *' }}
-        run: python scripts/data_catchup.py --repo "$REPO" --price-action "${PRICE_ACTION:-}" --escalate "$ESCALATE"
+          # The 07:07 IST slot, or a run by hand on GitHub, also names in an issue a file it dispatches.
+          ESCALATE: ${{ (github.event_name == 'workflow_dispatch' && !inputs.page) || github.event.schedule == '37 1 * * *' }}
+          # A press of Configuration's button retries a job the night found "not published" (S249).
+          RETRY: ${{ github.event_name == 'workflow_dispatch' && inputs.page }}
+        run: >-
+          python scripts/data_catchup.py --repo "$REPO" --price-action "${PRICE_ACTION:-}"
+          --escalate "$ESCALATE" --retry "$RETRY"

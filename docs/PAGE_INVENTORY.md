@@ -21,7 +21,7 @@ Six readers built the tables on 28 Nov. Each table row gives what the section sh
 
 | Part | Pages | Sections (top-level / with sub-sections) |
 |---|---|---|
-| [A](archive/S238/A_dashboard_actions_config_guide.md) | Dashboard, Actions, Configuration, Guide; the header every page shares | Dashboard 52 (+4 header), Actions 25, Configuration 28, Guide 11 |
+| [A](archive/S238/A_dashboard_actions_config_guide.md) | Dashboard, Actions, Configuration, Guide; the header every page shares | Dashboard 52 (+4 header), Actions 25, Configuration 29, Guide 11 |
 | [B](archive/S238/B_screener_stock_watchlist.md) | Screener, stock page (and its not-ranked, renamed and too-new states), Watchlist | Screener 19, stock page 17 (+ states), Watchlist 10 |
 | [C](archive/S238/C_portfolio_backtest.md) | Portfolio, Backtest | Portfolio 15 / 44, Backtest 15 / 39 |
 | [D](archive/S238/D_market_indices_sectors.md) | Market, Indices, Sectors (read from the S237 full-page preview branch, `s237-fullpage`) | Market 22, Indices 17, Sectors 19 |

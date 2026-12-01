@@ -195,11 +195,12 @@ then the sections in `section_change → sell → buy → after → hold`, the e
 | C7.1 | Readings "Corporate actions adjusted 37 · sessions, before ranking", "Splits the provider missed 21 · a re-fetch fixes these", "Possible demergers 16 · no standard ratio" (or success "No corporate actions flagged…") | – | `kit.readings` | `load_events()` (corporate_actions log) | `_section_data_health` :584-597 | (b): counts with no dates in view; the dates sit behind a dialog. A small by-month bar is possible (inferred) |
 | C7.2 | Button "All sessions, by date" → dialog "Corporate actions adjusted, by date": two captions + table Date / Symbol / Move / Ratio / Looks Like / Kind | key `dlg_cfg_sessions` | Button + `st.dialog` (large) | events | :621-623; `_spike_sessions_dialog` :114 | "Looks Like" is title case (glossary rule, minor) |
 | C7.3 | "Data files" table: Dataset / Local copy / Size / File (Market Caps, TV Classification, NSE Classification) + caption "Prices come from the published price store, not a local file; their date and coverage are in the line at the foot of the page." | – | Table + caption | `MCAPS_FILE`, `TV_CLASSIFICATION_FILE`, `NSE_CLASSIFICATION_FILE` | :625-655 | "TV Classification" is a vendor's name on the page (lead against rule 7) |
+| C7.4 | (Owner only, `?owner=KEY`; S249, 1 Dec 2026) Tertiary button "Sync everything behind" under Data health; greyed, with the caption "Needs GITHUB_DISPATCH_TOKEN in the app’s secrets…", until the token is set; a press shows a note and a "What it started" link | key `btn_sync_all` | Button | dispatches `screener_catchup.yml` with `page: true` (`src/core/sync_all.py`) | `_sync_all_row` | Not visible to readers |
 | C8 | Footer "Data to 27 Nov 2026 · NSE" (left) and "© Paresh Patel" (right) | – | Footer bar | `render_data_quality_footer(as_of=prices date)` | :719-727; components.py:603 | Fine |
 
 **Configuration controls**
 - System (every page, via rerun). Indices to rank (the ranking; clears the data key).
-- Index files dialog. Owner-only Sync and Clear cache.
+- Index files dialog. Owner-only Sync and Clear cache, and Sync everything behind at the foot (S249).
 - Reset weights and the five weight sliders. The page says they move the ranks; the Guide says the Screener and Backtest only. This needs one wording.
 - Sector cap, stock cap, liquidity toggle and floor (Backtest only).
 - "All sessions, by date" dialog.
