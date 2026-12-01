@@ -33,8 +33,9 @@ SHARE_TOLERANCE = 0.005
 class Limit:
     file: str            # the summary the value is read from
     path: tuple          # keys into it
-    bound: float         # the limit
-    kind: str = "max"    # "max": a count no higher than bound; "min": a share no lower
+    bound: float | frozenset   # the limit; for "names", the names allowed
+    kind: str = "max"    # "max": a count no higher than bound; "min": a share no lower;
+                         # "names": every entry ("OLD->NEW: why") named in bound (S247 (b))
 
 
 def _share(baseline: float) -> float:
@@ -110,7 +111,16 @@ REPORT_UNPRICED = 1                 # TRIVENIPT
 # 16 -> 17 (1 Dec 2026): PONDYOXIDE->POCL (2,980 days between the series) and SABTN->AQYLON
 # (+1,055% across the change), both first in the file with the Nifty 1000 and > Rs 2,000 Cr lists
 # of 23-30 Nov; each a real break, left unjoined as the other 15 (21 Nov build: 15).
-REPORT_RENAMES_NOT_JOINED = 17      # each a real break (S16, S25)
+REPORT_RENAMES_NOT_JOINED = 17      # each a real break (S16, S25); kept for the record, the limit is the names
+# S247 (b), 1 Dec 2026: the renames left unjoined, by name, so a new one fails even when an old one
+# drops out (a count let one replace another unseen). Each is a real break (S16, S25; POCL and AQYLON
+# above). A new entry needs its evidence here.
+RENAMES_NOT_JOINED = frozenset({
+    "3IINFOTECH->3IINFOLTD", "ALOKTEXT->ALOKINDS", "BAJAJAUTO->BAJAJHLDNG", "CHEMPLAST->CHEMPLASTS",
+    "DHFL->PIRAMALFIN", "DIAPOWER->DIACABS", "HEXAWARE->HEXT", "NTL->NEUEON", "SUJANATOW->NTL",
+    "ORCHIDPHAR->ORCHPHARMA", "PILANIINV->PILANIINVS", "RNAVAL->SWANDEF", "PONDYOXIDE->POCL",
+    "RUCHISOYA->PATANJALI", "SABTN->AQYLON", "SUNCLAYTON->TVSHLTD", "TUBEINVEST->CHOLAHLDNG",
+})
 
 LONG_LIMITS = (
     Limit("summary.json", ("big_moves", "down fake"), LONG_FAKE_DOWN),
@@ -130,7 +140,7 @@ LONG_LIMITS = (
     Limit("bse_fill_verify.json", ("share_of_cells_with_a_reference",), _share(BSE_SHARE_WITHIN_2PCT), "min"),
     Limit("bse_fill_verify.json", ("outlier_cells",), BSE_OUTLIER_CELLS),
     Limit("nse_long_report.json", ("unpriced",), REPORT_UNPRICED),
-    Limit("nse_long_report.json", ("renames_not_joined",), REPORT_RENAMES_NOT_JOINED),
+    Limit("nse_long_report.json", ("renames_not_joined",), RENAMES_NOT_JOINED, "names"),
 )
 
 
@@ -160,6 +170,8 @@ def value(doc: dict, path: tuple, kind: str = "max"):
                 return 0                  # e.g. no "up fake" move, no break against a reference
             raise Missing("/".join(path))
         cur = cur[key]
+    if kind == "names":
+        return list(cur)
     if isinstance(cur, (list, tuple, set, dict)):
         return len(cur)
     return cur
@@ -180,6 +192,10 @@ def check(docs: dict[str, dict], limits) -> list[str]:
             continue
         if v is None:
             broken.append(f"{name}: no value")
+        elif lim.kind == "names":
+            new = sorted({str(e).split(":")[0].strip() for e in v} - set(lim.bound))
+            if new:
+                broken.append(f"{name}: not on the named list: {', '.join(new)}")
         elif lim.kind == "max" and v > lim.bound:
             broken.append(f"{name}: {v} > {lim.bound:g} allowed")
         elif lim.kind == "min" and v < lim.bound:
