@@ -40,17 +40,22 @@ from src.core.config import (  # noqa: E402
     SCREENER_DEEP_HISTORY_DAYS,
     SCREENER_DELAY_S,
 )
-from src.core.market_time import session_is_complete  # noqa: E402
+from src.core.market_time import session_is_downloadable  # noqa: E402
 from src.loaders import screener_loader as sl  # noqa: E402
 from src.loaders.indices_loader import fetch_indices_data  # noqa: E402
 
 
-def _drop_unsettled(frame: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
-    """Drop any session still trading."""
+def _drop_unsettled(frame: pd.DataFrame, now=None) -> tuple[pd.DataFrame, list[str]]:
+    """Drop any session whose close is not yet final: today's before 22:30 IST (DOWNLOAD_SETTLES).
+
+    A kept row is never overwritten (tests/test_screener_store_accumulates.py, the intraday trap), so the rule is
+    the vendor's settle, not the 15:30 bell. It is what lets the job be scheduled before 22:30 IST (S252, 1 Dec
+    2026): GitHub starts it hours late, and when it starts early it leaves today's bar to the catch-up's 23:07 IST
+    slot."""
     if frame is None or frame.empty:
         return frame, []
     idx = pd.DatetimeIndex(frame.index)
-    keep = [session_is_complete(d.date()) for d in idx]
+    keep = [session_is_downloadable(d.date(), now=now) for d in idx]
     dropped = [str(d.date()) for d, k in zip(idx, keep) if not k]
     return frame.loc[keep], dropped
 

@@ -109,8 +109,8 @@ SCREENER_DELAY_S: Final[float] = 1.2
 # Plus a random 0-SCREENER_JITTER_S on every pause (owner, 2026-09-27: "sleep
 # time increase, random sleep"), so the walk has no fixed rhythm. Averages
 # +0.4 s a request: about 40 minutes a night for the 750 and the ~420-stock
-# extra universe together. Scheduled 22:37 IST since 19 Nov 2026 (00:15 IST
-# before), so GitHub's usual 4-7 h delay still lands it before 06:00 IST.
+# extra universe together. Scheduled 18:37 IST since 1 Dec 2026 (S252; 22:37 from 19 Nov, 00:15 before):
+# GitHub starts it 5-9 h late, so it lands by about 05:15 IST on a normal night.
 SCREENER_JITTER_S: Final[float] = 0.8
 
 # Which source the RANKING is computed from. The other is still collected and

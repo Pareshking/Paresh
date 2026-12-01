@@ -29,11 +29,12 @@ same for every dated file in `src/core/datasets.py`, run by `screener_catchup.ym
      starts it when it finishes).
   4. Issues (label `scheduled-failure`, one per file, titled "Data behind its rule: <name>"): opened or
      commented for a file still behind when the catch-up can do no more ("not published", "alert only") in any
-     slot, and for one it dispatches from the 07:07 IST slot (or a run by hand); never while a run that may bring
-     it is going, nor for a hold. Every run closes the issue of a file that has caught up. So by 07:30 IST each
-     file is within its rule, on its way in a run that is going, or named in an issue.
+     slot, and for one it dispatches from the 02:07 IST slot (or a run by hand); never while a run that may bring
+     it is going, nor for a hold. Every run closes the issue of a file that has caught up. So once that slot has
+     run (about 06:30-08:30 IST on November's delays, S252) each file is within its rule, on its way in a run that
+     is going, or named in an issue.
   5. NSE's holiday list: without next year's, the due session cannot be told from 1 Jan. From 15 Dec the
-     07:07 slot opens one issue until `nse_reference_sync.yml` has loaded it (the handover session, 1 Dec).
+     02:07 IST slot opens one issue until `nse_reference_sync.yml` has loaded it (the handover session, 1 Dec).
 
 Usage:
   data_catchup.py --repo OWNER/NAME [--price-action screener|daily|none|busy] [--escalate true|false]
@@ -259,9 +260,9 @@ def open_issues(repo: str) -> dict[str, int]:
 
 def should_open(f: Finding, action: Action | None, escalate: bool) -> bool:
     """Does a file still behind get an issue? Never while a run that may bring it is queued or going (GitHub
-    starts the Screener chain up to 8 h late: on 26 and 27 Nov it was still running at 07:07 IST), never for a
+    starts the Screener chain hours late: on 26 and 27 Nov it was still running at 07:07 IST), never for a
     hold (reported, never an issue of its own) or when the due session cannot be told. A conclusion ("not
-    published", "alert only") is named in any slot; a writer dispatched now only from the 07:07 IST slot or a
+    published", "alert only") is named in any slot; a writer dispatched now only from the 02:07 IST slot or a
     run by hand, as by then an earlier slot's dispatch has not brought the file."""
     if not f.behind or f.due_since is None or action is None or action.verb in ("running", "held"):
         return False
@@ -287,7 +288,7 @@ def issue_title(d: ds.Dataset) -> str:
     return f"{ISSUE_PREFIX}{d.name} ({d.file})"
 
 
-FOOT = ("\n\nChecked at 05:07 and 07:07 IST by `screener_catchup.yml` (`scripts/data_catchup.py`, S248). "
+FOOT = ("\n\nChecked at 23:07 and 02:07 IST (nominal) by `screener_catchup.yml` (`scripts/data_catchup.py`, S248). "
         "This issue closes itself when the file is within its rule again.")
 
 
@@ -305,7 +306,7 @@ def main() -> int:
     ap.add_argument("--root", default=str(ROOT))
     ap.add_argument("--price-action", default="", help="what the price step decided (screener, daily, none, busy)")
     ap.add_argument("--escalate", default="false", choices=("true", "false"),
-                    help="true: open or comment issues for files still behind (the 07:07 IST slot, a run by hand)")
+                    help="true: open or comment issues for files still behind (the 02:07 IST slot, a run by hand)")
     ap.add_argument("--retry", default="false", choices=("true", "false"),
                     help="true: also start a job the night found not published (Configuration's button, S249)")
     ap.add_argument("--dry-run", action="store_true", help="decide and print; start nothing, write no issue")
