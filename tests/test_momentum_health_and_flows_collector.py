@@ -43,5 +43,13 @@ def test_the_collector_refuses_a_row_that_does_not_add_up():
     bad = [dict(ok[0], netValue="9"), ok[1]]
     assert any("is not net" in b for b in c.parse(bad, now)[1])
     assert any("missing categories" in b for b in c.parse(ok[:1], now)[1])
+    # S251: a report for a session still in progress is held back, not refused, and is written once it settles.
+    day = [dict(r, date="01-Dec-2026") for r in ok]
+    noon = datetime(2026, 12, 1, 6, 30, tzinfo=UTC)               # 12:00 IST
+    rows, _ = c.parse(day, noon)
+    assert c.settled(rows, noon) == ([], ["2026-12-01"])
+    evening = datetime(2026, 12, 1, 14, 47, tzinfo=UTC)           # 20:17 IST, the workflow's slot
+    assert len(c.settled(rows, evening)[0]) == 2 and c.settled(rows, evening)[1] == []
+    assert len(c.settled(c.parse(ok, now)[0], now)[0]) == 2       # a past session is always settled
 
 

@@ -8,8 +8,11 @@ NSE publishes one day at a time (https://www.nseindia.com/api/fiidiiTradeReact, 
 this collects, from 7 Nov 2026. Rows go to data/fii_dii_flows.csv (date, category,
 buy, sell, net in Rs crore, fetched_at). Refuses to write (exit 1) when a row's buy
 minus sell differs from its net by more than Rs 1 crore, a category is missing, or
-the date is in the future. A date already stored is left as it is (NSE's figures
-are provisional; the first reading is kept and the file says so). NSDL, the
+the date is in the future. A day whose session has not settled (16:00 IST) is not
+written: it would be a reading in progress, and the first reading is never
+replaced, so it would stay; the next run takes it (S251). A date already stored
+is left as it is (NSE's figures are provisional; the first reading is kept and
+the file says so). NSDL, the
 cross-check S91 names, refused connections from the Claude session that
 built this (7 Nov 2026); whether GitHub's runners can reach it is logged by
 the workflow's NSDL step.
@@ -18,7 +21,7 @@ from __future__ import annotations
 
 import csv
 import sys
-from datetime import datetime, UTC
+from datetime import date, datetime, UTC
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # src/ (nse_web), however the script is started
@@ -63,6 +66,14 @@ def parse(payload: list[dict], now: datetime) -> tuple[list[dict], list[str]]:
     return rows, bad
 
 
+def settled(rows: list[dict], now: datetime) -> tuple[list[dict], list[str]]:
+    """The rows whose session has settled, and the days held back (S251)."""
+    from src.core.market_time import INDIA_TZ, session_is_complete
+    ist = now.astimezone(INDIA_TZ)
+    ok = {d for d in {r["date"] for r in rows} if session_is_complete(date.fromisoformat(d), now=ist)}
+    return [r for r in rows if r["date"] in ok], sorted({r["date"] for r in rows} - ok)
+
+
 def main() -> int:
     now = datetime.now(UTC)
     rows, bad = parse(fetch(), now)
@@ -70,6 +81,11 @@ def main() -> int:
         print(f"::error::{b}")
     if bad:
         return 1
+    rows, early = settled(rows, now)
+    if early:
+        print(f"{', '.join(early)}: the session has not settled (16:00 IST); not written, the next run takes it.")
+    if not rows:
+        return 0
     stored = set()
     if OUT.exists():
         with open(OUT, newline="", encoding="utf-8") as fh:
