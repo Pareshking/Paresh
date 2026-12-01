@@ -154,8 +154,10 @@ def _freshness_table() -> None:
     files = file_dates(session)
     if files:
         st.html('<div class="cfg-sub">Files the pages read</div>')
-        # Every row in view: 26 rows pass the table's 600 px default, which would hide half of them behind a scroll.
-        render_saas_table(pd.DataFrame(files), max_height=len(files) * 44 + 48)
+        # Every column on a desktop screen (1 Dec 2026, the owner: "add the column fix"): on one line each the rows
+        # ran to 1,738 px in an 871 px box, with no scrollbar, so Status was never seen. "Read by" goes under the
+        # file's name as a muted note and the rule wraps; every row stays in view (the frame is sized to them).
+        render_saas_table(pd.DataFrame(files), wrap=("Its rule",), note_under={"File": "Read by"})
         st.caption("Each file against the prices’ session, by its own rule: how many sessions late it may be, and why. "
                    "A page that reads a late file says where its figure ends.")
 
