@@ -486,3 +486,14 @@ def test_nse_short_dividend_forms_read_as_dividends(text, amount):
 
 def test_a_word_that_only_contains_div_is_not_a_dividend():
     assert nb.classify_purpose("DIVESTMENT OF UNIT")["kind"] == "other"
+
+
+def test_source_check_reads_reits_as_the_long_file_does():
+    # 1 Dec 2026: BAGMANE, BIRET and EMBASSY (series RR, index members) were listed as
+    # missing at NSE because the check read EQ and BE only.
+    prices = pd.DataFrame({"mkt": ["N", "N", "N"], "series": ["RR", "EQ", "BE"],
+                           "symbol": ["EMBASSY", "ABC", "ABC"], "close": [410.0, 100.0, 99.0],
+                           "prev_close": [400.0, 98.0, 98.0]})
+    closes = source_check.nse_closes(prices)
+    assert closes.at["EMBASSY", "close"] == 410.0
+    assert closes.at["ABC", "close"] == 100.0

@@ -23,20 +23,24 @@ import pandas as pd
 
 RETURN_TOL = 0.07   # owner, 2026-09-27: a gap above 7% is flagged
 LEVEL_TOL = 0.01
+_RANK = {"EQ": 0, "BE": 1, "RR": 1, "IV": 1}   # the board a symbol is read from, best first
 
 CHECK_COLUMNS = ["date", "symbol", "check", "nse_close", "nse_return",
                  "screener_close", "screener_return", "yahoo_return", "gap"]
 
 
 def nse_closes(prices: pd.DataFrame) -> pd.DataFrame:
-    """One row per equity symbol: close and one-day return, EQ before BE.
+    """One row per equity symbol: close and one-day return, EQ before BE, RR and IV.
 
     Index rows are MKT = Y with no symbol. IND_SEC = Y marks index MEMBER
-    stocks (the Nifty 50 names), which are exactly the ones to keep.
+    stocks (the Nifty 50 names), which are exactly the ones to keep. REITs (RR) and
+    InvITs (IV) are index members too (BAGMANE, BIRET, EMBASSY), read as the long file
+    and the market caps read them (nse_adjusted.SERIES, S152); until 1 Dec 2026 this
+    check read EQ and BE only, so it listed the three REITs as missing at NSE every day.
     """
-    eq = prices[(prices["series"].isin(["EQ", "BE"])) & (prices["mkt"] != "Y")
+    eq = prices[(prices["series"].isin(list(_RANK))) & (prices["mkt"] != "Y")
                 & (prices["symbol"] != "")]
-    eq = eq.assign(_rank=(eq["series"] != "EQ").astype(int)).sort_values("_rank")
+    eq = eq.assign(_rank=eq["series"].map(_RANK)).sort_values("_rank", kind="stable")
     eq = eq.drop_duplicates("symbol").set_index("symbol")
     ret = eq["close"] / eq["prev_close"] - 1
     return pd.DataFrame({"close": eq["close"], "ret": ret})
