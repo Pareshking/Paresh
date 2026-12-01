@@ -16,8 +16,9 @@ when the published data is behind:
 
 The target is the newest weekday past its settle window (22:30 IST) that NSE's
 published list does not mark as a holiday, so a holiday or a weekend asks for
-nothing. When the list does not cover the year, the answer is "cannot tell" and
-the chain runs, as before this job existed.
+nothing. When the list does not cover the year, every weekday counts as a session
+(S248, 1 Dec 2026: before, the answer was "cannot tell" and the Screener sync was
+dispatched in every slot; the committed list ends with 2026).
 
 The index closes (S246) and every other file the pages read (S248) are caught up by
 `scripts/data_catchup.py`, the step after this one; it reuses `target_session` below.
@@ -38,16 +39,21 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 
-def target_session(now: datetime | None = None) -> date | None:
-    """The newest session the published closes should already hold, or None (cannot tell)."""
+def target_session(now: datetime | None = None, *, weekdays_if_unknown: bool = False) -> date | None:
+    """The newest session the published closes should already hold, or None (cannot tell).
+
+    weekdays_if_unknown (S248): when NSE's list does not reach the year, take every weekday as a session
+    instead of answering None. A holiday then reads as a session late (one wasted run) rather than every
+    slot dispatching every job; from 15 Dec an issue asks for next year's list (scripts/data_catchup.py)."""
     from src.core.market_time import ist_now, recent_trading_days, session_is_downloadable
     from src.loaders.nse_calendar import covers, not_a_session
 
     reference = now or ist_now()
     for day in recent_trading_days(count=10, as_of=reference.date(), max_lookback_days=30):
         if not covers(day.year):
-            return None
-        if not_a_session(day):
+            if not weekdays_if_unknown:
+                return None
+        elif not_a_session(day):
             continue
         if session_is_downloadable(day, now=reference):
             return day
@@ -97,7 +103,8 @@ def main() -> int:
     ap.add_argument("--store-published", default="")
     ap.add_argument("--daily-success", default="")
     a = ap.parse_args()
-    action, why = decide(target_session(), store_last_session(a.store), _when(a.store_published), _when(a.daily_success))
+    action, why = decide(target_session(weekdays_if_unknown=True), store_last_session(a.store), _when(a.store_published),
+                         _when(a.daily_success))
     print(why, file=sys.stderr)
     print(action)
     return 0

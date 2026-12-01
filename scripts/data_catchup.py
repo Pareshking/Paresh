@@ -20,17 +20,21 @@ same for every dated file in `src/core/datasets.py`, run by `screener_catchup.ym
                       behind: the source has not published it (or refused); not dispatched again, except a
                       source that keeps no history (NSE's FII/DII report), which is retried every slot;
        alert only     a writer the catch-up must not start (the long file's manual build, the track record).
-     When the holiday list does not cover the year the due session cannot be told: the writer is
-     dispatched, as before this job existed, and no issue is opened.
+     When NSE's holiday list does not cover the year, every weekday counts as a session (a holiday then
+     reads as a session late) and from 15 Dec an issue asks for next year's list (5. below).
   3. The app pack (`app_pack.yml`, what the site serves from R2) is dispatched when a file it carries was
      committed after its last successful run started and nothing else was dispatched (each writer's run
      starts it when it finishes).
-  4. Issues (label `scheduled-failure`, one per file, titled "Data behind its rule: <name>"): the 07:07 IST
-     slot and a run by hand open or comment one for each file still behind; every run closes the issue of a
-     file that has caught up. So by 07:30 IST each file is within its rule or an issue names it.
+  4. Issues (label `scheduled-failure`, one per file, titled "Data behind its rule: <name>"): opened or
+     commented for a file still behind when the catch-up can do no more ("not published", "alert only") in any
+     slot, and for one it dispatches from the 07:07 IST slot (or a run by hand); never while a run that may bring
+     it is going, nor for a hold. Every run closes the issue of a file that has caught up. So by 07:30 IST each
+     file is within its rule, on its way in a run that is going, or named in an issue.
+  5. NSE's holiday list: without next year's, the due session cannot be told from 1 Jan. From 15 Dec the
+     07:07 slot opens one issue until `nse_reference_sync.yml` has loaded it (the handover session, 1 Dec).
 
 Usage:
-  data_catchup.py --repo OWNER/NAME [--price-action screener|daily|none|busy] [--escalate] [--dry-run]
+  data_catchup.py --repo OWNER/NAME [--price-action screener|daily|none|busy] [--escalate true|false] [--dry-run]
 Prints one line per writer and a summary; writes $GITHUB_STEP_SUMMARY when set.
 """
 
@@ -242,9 +246,29 @@ def open_issues(repo: str) -> dict[str, int]:
 
 
 def should_open(f: Finding, action: Action | None, escalate: bool) -> bool:
-    """An issue for a file still behind at the 07:07 IST slot (or a run by hand), except when the due session
-    cannot be told or the file is held by rule: a hold is reported, never an issue of its own."""
-    return f.behind and escalate and f.due_since is not None and not (action is not None and action.verb == "held")
+    """Does a file still behind get an issue? Never while a run that may bring it is queued or going (GitHub
+    starts the Screener chain up to 8 h late: on 26 and 27 Nov it was still running at 07:07 IST), never for a
+    hold (reported, never an issue of its own) or when the due session cannot be told. A conclusion ("not
+    published", "alert only") is named in any slot; a writer dispatched now only from the 07:07 IST slot or a
+    run by hand, as by then an earlier slot's dispatch has not brought the file."""
+    if not f.behind or f.due_since is None or action is None or action.verb in ("running", "held"):
+        return False
+    return escalate or action.verb != "dispatch"
+
+
+CALENDAR_TITLE = ISSUE_PREFIX + "NSE's holiday list for {year} (data/reference/nse/holidays.csv)"
+
+
+def calendar_gap(today: date, covers) -> int | None:
+    """The year NSE's holiday list should cover and does not: this year, or from 15 Dec the next one.
+
+    Without it the due session cannot be told: every slot dispatches every writer and nothing is checked.
+    `nse_reference_sync.yml` (sync_nse_holidays.py) loads the list daily once NSE publishes it, usually mid-December."""
+    if not covers(today.year):
+        return today.year
+    if (today.month, today.day) >= (12, 15) and not covers(today.year + 1):
+        return today.year + 1
+    return None
 
 
 def issue_title(d: ds.Dataset) -> str:
@@ -268,7 +292,8 @@ def main() -> int:
     ap.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY", ""))
     ap.add_argument("--root", default=str(ROOT))
     ap.add_argument("--price-action", default="", help="what the price step decided (screener, daily, none, busy)")
-    ap.add_argument("--escalate", action="store_true", help="open or comment issues for files still behind")
+    ap.add_argument("--escalate", default="false", choices=("true", "false"),
+                    help="true: open or comment issues for files still behind (the 07:07 IST slot, a run by hand)")
     ap.add_argument("--dry-run", action="store_true", help="decide and print; start nothing, write no issue")
     a = ap.parse_args()
     if not a.repo:
@@ -278,7 +303,7 @@ def main() -> int:
     from src.core.market_time import ist_now
 
     now = ist_now()
-    target = target_session(now)
+    target = target_session(now, weekdays_if_unknown=True)
     root = Path(a.root)
     findings = [f for f in (check(d, root, target, now.date()) for d in ds.DATASETS) if f is not None]
     writers = {f.dataset.writer for f in findings if f.behind} | set(ds.WRITERS)
@@ -303,9 +328,31 @@ def main() -> int:
         lines.append("Every dated file is within its rule: nothing to catch up.")
     print("\n".join(lines))
 
+    from src.loaders.nse_calendar import covers
+    gap = calendar_gap(now.date(), covers)
+    if gap is not None:
+        lines.append(f"NSE's holiday list does not cover {gap}: from 1 Jan {gap} the due session cannot be told.")
+        print(lines[-1])
+
     if not a.dry_run:
         by_writer = {x.writer: x for x in actions}
         issues = open_issues(a.repo)
+        for title, number in issues.items():
+            if title.startswith(ISSUE_PREFIX + "NSE's holiday list for "):
+                year = int(title.split(" for ")[1].split()[0])
+                if covers(year):
+                    _gh("-X", "POST", f"repos/{a.repo}/issues/{number}/comments",
+                        "-f", f"body=NSE's list now covers {year}. {run_url}")
+                    _gh("-X", "PATCH", f"repos/{a.repo}/issues/{number}", "-f", "state=closed",
+                        "-f", "state_reason=completed")
+        if gap is not None and a.escalate == "true" and CALENDAR_TITLE.format(year=gap) not in issues:
+            _gh("-X", "POST", f"repos/{a.repo}/issues", "-f", f"title={CALENDAR_TITLE.format(year=gap)}",
+                "-f", f"body=NSE's holiday list (`data/reference/nse/holidays.csv`) does not cover {gap}. Without it "
+                      f"the night catch-up cannot tell which session is due: every slot dispatches every writer "
+                      f"(the Screener sync twice a night) and no file is checked. `nse_reference_sync.yml` "
+                      f"(`scripts/sync_nse_holidays.py`) loads it once NSE publishes it, usually mid-December; "
+                      f"if NSE has published and the job has not loaded it, run that job. This run: {run_url}" + FOOT,
+                "-f", f"labels[]={LABEL}")
         for f in findings:
             title = issue_title(f.dataset)
             number = issues.get(title)
@@ -313,7 +360,7 @@ def main() -> int:
                 _gh("-X", "POST", f"repos/{a.repo}/issues/{number}/comments",
                     "-f", f"body=Within its rule again: {f.detail}. {run_url}")
                 _gh("-X", "PATCH", f"repos/{a.repo}/issues/{number}", "-f", "state=closed", "-f", "state_reason=completed")
-            elif should_open(f, by_writer.get(f.dataset.writer), a.escalate):
+            elif should_open(f, by_writer.get(f.dataset.writer), a.escalate == "true"):
                 body = issue_body(f, by_writer.get(f.dataset.writer), run_url)
                 if number:
                     _gh("-X", "POST", f"repos/{a.repo}/issues/{number}/comments", "-f", f"body={body}")

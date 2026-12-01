@@ -95,7 +95,7 @@ DATASETS: tuple[Dataset, ...] = (
             "scripts/collect_nse_total_market.py", lag=0, page=True, readers="Market, Sectors",
             why="NSE’s close, collected each evening"),
     Dataset("data/nsdl_fpi_daily.csv", "Foreign flows", "date", DAILY, "nsdl_fpi.yml", lag=1, page=True,
-            readers="Dashboard", why="NSDL’s daily report, the next morning"),
+            readers="Dashboard", why="NSDL’s daily report, the same evening; a morning run catches a late one"),
     Dataset("data/fii_dii_flows.csv", "Domestic institutions, all exchanges", "date", DAILY, "fii_dii.yml",
             lag=1, page=True, readers="Dashboard",
             why="NSE’s provisional report, collected each evening"),
@@ -144,8 +144,9 @@ DATASETS: tuple[Dataset, ...] = (
             "scripts/build_breadth_history.py", lag=1),
     Dataset("data/nanocap_membership.json", "Nano Cap members by month-end", "months", MONTHLY, "daily_sync.yml",
             "scripts/build_extra_universe.py", lag=1),
-    # Dated at the start of the last frozen month: 1 Oct until December's freeze adds 2 Nov.
-    Dataset("data/book_exposure.csv", "Model book’s exposure", "date", MONTHLY, "monthly_track_record.yml",
+    # Dated by the fill of the last frozen book: 1 Oct until December's freeze adds 2 Nov. From the January 2027
+    # book the fill is the previous month's last session (S245, 31 Dec 2026), so it is read as the book's month.
+    Dataset("data/book_exposure.csv", "Model book’s exposure", "book_month", MONTHLY, "monthly_track_record.yml",
             "scripts/update_track_record.py", lag=1),
     Dataset("data/backtest_reference.json", "Backtest reference", "built", WEEKLY, "backtest_reference.yml",
             "scripts/build_backtest_reference.py", lag=8),
@@ -174,7 +175,8 @@ BY_FILE: dict[str, Dataset] = {d.file: d for d in DATASETS}
 def read_date(path: str, how: str):
     """The last date a file holds (a normalised Timestamp), or None when it is missing or unreadable.
 
-    how: "parquet" (the index), "dii_day" (nse_dii.csv's day rows), "month" (a month column), a JSON key
+    how: "parquet" (the index), "dii_day" (nse_dii.csv's day rows), "month" (a month column), "book_month"
+    (a fill's book month: the `date` column, the last ten days of a month counting as the next), a JSON key
     (a date, or a list or mapping of dates: the newest), or a CSV column of dates."""
     try:
         if how == "parquet":
@@ -189,6 +191,10 @@ def read_date(path: str, how: str):
         if how == "dii_day":
             d = pd.read_csv(path, usecols=["kind", "period"])
             return pd.to_datetime(d.loc[d["kind"] == "day", "period"]).max().normalize()
+        if how == "book_month":
+            # The month a fill buys for: its own, or the next for a fill in a month's last ten days (S245).
+            last = pd.to_datetime(pd.read_csv(path, usecols=["date"])["date"], errors="coerce").max()
+            return None if pd.isna(last) else (last + pd.Timedelta(days=10)).normalize()
         if how == "month":
             return pd.Period(pd.read_csv(path, usecols=["month"])["month"].astype(str).max(), "M").end_time.normalize()
         last = pd.to_datetime(pd.read_csv(path, usecols=[how])[how], errors="coerce").max()

@@ -27,6 +27,8 @@ def _root(tmp_path, **ends):
         end = ends.get(Path(d.file).stem, "2026-11-30")
         if d.how == "dii_day":
             pd.DataFrame({"kind": ["day"], "period": [ends.get("nse_dii", "2026-11-26")], "net": [1.0]}).to_csv(p, index=False)
+        elif d.how == "book_month":
+            pd.DataFrame({"date": [ends.get(Path(d.file).stem, "2026-10-01")]}).to_csv(p, index=False)
         elif d.how == "month":
             pd.DataFrame({"month": [ends.get(Path(d.file).stem, "2026-10")]}).to_csv(p, index=False)
         elif p.suffix == ".json":
@@ -92,8 +94,21 @@ def test_the_long_file_is_never_dispatched_and_a_hold_is_no_issue(tmp_path):
     assert not dc.should_open(f, held[0], escalate=True)
     alone = dc.plan(_findings(root), {}, held=False, covered=set())
     assert [(a.writer, a.verb) for a in alone] == [("nse_long_prices.yml", "alert only")]
-    assert dc.should_open(f, alone[0], escalate=True)
-    assert not dc.should_open(f, alone[0], escalate=False)   # the 05:07 slot only acts; 07:07 names
+    # Nothing more the catch-up can do: named in either slot.
+    assert dc.should_open(f, alone[0], escalate=True) and dc.should_open(f, alone[0], escalate=False)
+
+
+def test_no_issue_while_a_run_that_may_bring_the_file_is_going(tmp_path):
+    # 26 and 27 Nov 2026: the Screener chain started 00:57 UTC and was still running at the 07:07 IST slot.
+    root = _root(tmp_path, benchmarks="2026-11-27", nse_market_caps="2026-11-27")
+    found = [f for f in _findings(root) if f.behind]
+    running = dc.plan(found, {"screener_sync.yml": dc.RunState(busy=True)}, held=False, covered=set())
+    assert {a.verb for a in running} == {"running"}
+    assert not any(dc.should_open(f, running[0], escalate=True) for f in found)
+    # Dispatched now: named only from the 07:07 slot, when an earlier slot's dispatch has not brought it.
+    sent = dc.plan(found, {"daily_sync.yml": _ran(27)}, held=False, covered=set())
+    assert sent[0].verb == "dispatch"
+    assert not dc.should_open(found[0], sent[0], escalate=False) and dc.should_open(found[0], sent[0], escalate=True)
 
 
 def test_cannot_tell_the_session_dispatches_and_opens_no_issue(tmp_path):
@@ -132,3 +147,34 @@ def test_the_committed_files_are_within_their_rules_on_a_settled_session():
     # The checkout itself reads end to end (a reader broken on the real files would call everything behind).
     found = _findings(Path(__file__).resolve().parents[1], target=None)
     assert len(found) == sum(1 for d in ds.DATASETS if d.kind != ds.REFERENCE and d.in_git)
+
+
+def test_the_holiday_list_for_next_year_is_asked_for_from_15_december():
+    # The committed list ends with 2026; from 1 Jan 2027 every slot would dispatch everything and check nothing.
+    only_2026 = lambda year: year == 2026  # noqa: E731
+    assert dc.calendar_gap(date(2026, 12, 14), only_2026) is None
+    assert dc.calendar_gap(date(2026, 12, 15), only_2026) == 2027
+    assert dc.calendar_gap(date(2027, 1, 2), only_2026) == 2027
+    assert dc.calendar_gap(date(2026, 12, 20), lambda year: year in (2026, 2027)) is None
+    assert "2027" in dc.CALENDAR_TITLE.format(year=2027) and dc.CALENDAR_TITLE.startswith(dc.ISSUE_PREFIX)
+
+
+def test_weekdays_stand_in_when_the_list_does_not_reach_the_year():
+    # The committed list ends with 2026. At 05:07 IST on Tue 5 Jan 2027 the due session is Mon 4 Jan, not "cannot tell".
+    from src.core.market_time import INDIA_TZ
+    from src.loaders.nse_calendar import covers
+    import screener_catchup as sc
+    if covers(2027):
+        return  # the 2027 list is loaded: nothing to stand in for
+    at = datetime(2027, 1, 5, 5, 7, tzinfo=INDIA_TZ)
+    assert sc.target_session(at) is None
+    assert sc.target_session(at, weekdays_if_unknown=True) == date(2027, 1, 4)
+
+
+def test_the_book_is_dated_by_its_month_under_either_fill(tmp_path):
+    # S245: from the January 2027 book the fill is the previous month's last session (31 Dec 2026).
+    for fill, today, behind in (("2026-11-02", date(2026, 12, 7), False), ("2026-12-31", date(2027, 2, 7), False),
+                                ("2026-11-02", date(2027, 1, 7), True), ("2026-12-31", date(2027, 3, 8), True)):
+        root = _root(tmp_path, book_exposure=fill)
+        f = dc.check(ds.BY_FILE["data/book_exposure.csv"], root, DUE, today)
+        assert f.behind is behind, (fill, today)

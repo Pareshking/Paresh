@@ -90,8 +90,4 @@ jobs:
           PRICE_ACTION: ${{ steps.price.outputs.action }}
           # The 07:07 IST slot, or a run by hand, also names in an issue each file still behind.
           ESCALATE: ${{ github.event_name == 'workflow_dispatch' || github.event.schedule == '37 1 * * *' }}
-        run: |
-          set -euo pipefail
-          flag=""
-          if [ "$ESCALATE" = "true" ]; then flag="--escalate"; fi
-          python scripts/data_catchup.py --repo "$REPO" --price-action "${PRICE_ACTION:-}" $flag
+        run: python scripts/data_catchup.py --repo "$REPO" --price-action "${PRICE_ACTION:-}" --escalate "$ESCALATE"
