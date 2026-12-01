@@ -972,8 +972,8 @@ def section_trust(f: dict) -> list:
                          f"the long file prices all {h['priced']:,} stocks the lists ever named." if h.get("priced") else
                          f"{pit} of {pit + cur} rebalances picked from the {h['name']} as it stood that day, leavers included.",
          "Checked" if not cur else "Soft spot"),
-        ("Look-ahead", "Ranked on the month’s last close, bought at the next close; the first day the book earns is the day "
-                       "after. Index lists are used from their effective date (NSE announces them about four weeks ahead).",
+        ("Look-ahead", "Ranked on the month’s second-last close, bought at its last close; the first day the book "
+                       "earns is the next month’s first session. Index lists are used from their effective date (NSE announces them about four weeks ahead).",
          "Checked"),
         ("Stocks that stopped trading", "Valued at their last price. " + stale_txt, "Checked"),
         ("Cash", short_txt, "Checked"),

@@ -97,6 +97,15 @@ def book_month(signal) -> pd.Period:
     return pd.Timestamp(signal).to_period("M") + 1
 
 
+def fill_book(fill) -> pd.Timestamp:
+    """The first day of the book month a fill buys, under either rule: a fill in a month's first half is
+    the old rule's first session (that month's book), one in its second half the new rule's last session
+    (the next month's book). No NSE closure has run half a month, so the halves cannot be confused."""
+    f = pd.Timestamp(fill)
+    m = f.to_period("M") + (0 if f.day <= 15 else 1)
+    return m.to_timestamp()
+
+
 def next_rebalance(as_of, rule_from=LAST_SESSION_FILL_FROM,
                    held: pd.DatetimeIndex | None = None) -> tuple[pd.Timestamp, pd.Timestamp]:
     """The next (signal, fill) on or after `as_of`, by NSE's calendar."""
