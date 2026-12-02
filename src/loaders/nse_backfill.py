@@ -41,7 +41,6 @@ CM_URL = "https://nsearchives.nseindia.com/content/historical/EQUITIES/{yyyy}/{M
 # On www.nseindia.in, with .com as a fallback (src/core/nse_web.py, 18 Nov 2026).
 API_PATH = "/api/corporates-corporateActions"
 API_PAGE = "/companies-listing/corporate-filings-actions"
-API_URL = "https://www.nseindia.in" + API_PATH
 API_INDICES = ("equities", "sme")
 API_DELAY_S = 3.0
 

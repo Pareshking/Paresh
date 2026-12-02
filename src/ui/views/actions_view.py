@@ -33,9 +33,6 @@ KITE_MIN_CAPITAL = 10_000
 KITE_MAX_CAPITAL = 1_000_000_000
 
 # Said once, as the Hold table's heading tooltips, not as a caption on every visit.
-CUSHION_HELP = ("Cushion: how far the price can fall from today before it crosses this line, "
-                "with the line held where it is today.")
-BUFFER_HELP = "Counts only stocks that pass both filters, the same count the strategy uses."
 
 
 def kite_capital() -> int:

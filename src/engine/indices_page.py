@@ -235,10 +235,6 @@ def styles(f: Frames, pairs=STYLES) -> list[Style]:
     return out
 
 
-def years_led(s: Style) -> tuple[int, int]:
-    return sum(v > 0 for v in s.years.values()), len(s.years)
-
-
 # ── Size by year ─────────────────────────────────────────────────────────────
 
 @dataclass

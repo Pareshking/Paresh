@@ -118,8 +118,6 @@ def with_nse_sectors(frame: pd.DataFrame, system: str, sectors: dict[str, str] |
 # stays in "Industry", the name the 750's lists and every page already use for it.
 LEVEL_COLUMNS = {"NSE_Macro": "Macro", "NSE_Industry": "Industry", "NSE_Basic_Industry": "Basic_Industry"}
 # What a page calls each level (NSE's own names, docs/DATA_CORRECTNESS.md).
-LEVEL_NAMES = {"Industry": "NSE sector", "NSE_Macro": "NSE macro sector", "NSE_Industry": "NSE industry",
-               "NSE_Basic_Industry": "NSE basic industry"}
 UNCLASSIFIED = xu.UNCLASSIFIED
 # The file's own sector, carried in levels_map so a row's levels can be checked against the sector it shows.
 FILE_SECTOR = "_file_sector"
