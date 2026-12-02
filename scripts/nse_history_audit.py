@@ -42,7 +42,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts import audit_limits  # noqa: E402
 from src.loaders import nse_adjusted as na  # noqa: E402
-from src.loaders import nse_bundle as nb  # noqa: E402
 from src.loaders import nse_history as nh  # noqa: E402
 
 CLOSED = "nse/closed_days"
@@ -145,29 +144,15 @@ def read_bc_rows(reader, archive, since: date, until: date, *, pack: pd.DataFram
 
 def read_actions(reader, archive, since: date, until: date, *,
                  bc_rows: pd.DataFrame | None = None) -> pd.DataFrame:
-    """Daily Bc rows and the yearly list, re-classified, one row per action.
+    """Daily Bc rows and every yearly list, merged by nse_history.merge_actions (S264 C02-020).
 
     `bc_rows` (read_bc_rows' result) saves reading the daily files again.
     """
     if bc_rows is None:
         bc_rows = read_bc_rows(reader, archive, since, until)
-    frames = []
-    if len(bc_rows):
-        # Newest day first, as the per-day reads were (frames[::-1] below): a row
-        # two days both carry keeps the newer day's copy.
-        rows = bc_rows.sort_values("r2_day", ascending=False, kind="stable") if "r2_day" in bc_rows else bc_rows
-        frames.append(rows.drop(columns="r2_day", errors="ignore").assign(source="bc"))
-    for d in sorted(nh.r2_days(archive, nh.R2_ACTIONS_HISTORY)):
-        frames.append(reader.read_parquet(reader.resolve_current(nh.R2_ACTIONS_HISTORY,
-                                                                 as_of=d.isoformat())).assign(source="list"))
-    if not frames:
-        return pd.DataFrame()
-    # The yearly list first, so a row both carry keeps its "list" tag for drop_swapped_twins.
-    acts = pd.concat(frames[::-1], ignore_index=True)
-    acts = nb.repair_swapped_dates(acts).drop_duplicates(["symbol", "ex_date", "purpose"])
-    parsed = pd.DataFrame([nb.classify_purpose(p) for p in acts["purpose"]], index=acts.index)
-    acts[["kind", "price_factor"]] = parsed[["kind", "price_factor"]]
-    return nb.drop_swapped_twins(nb.fill_ex_dates(acts))
+    lists = [reader.read_parquet(reader.resolve_current(nh.R2_ACTIONS_HISTORY, as_of=d.isoformat()))
+             for d in sorted(nh.r2_days(archive, nh.R2_ACTIONS_HISTORY))]
+    return nh.merge_actions(bc_rows, lists)
 
 
 def audit(prices: pd.DataFrame, actions: pd.DataFrame, held: set[date], closed: set[date],
