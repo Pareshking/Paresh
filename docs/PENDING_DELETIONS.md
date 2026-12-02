@@ -34,9 +34,27 @@ the backtest's `calmar` and `cost_drag_total` (research scripts read them) and i
 proven unreachable by a test; NaN would change a figure if reached); Sectors' `Stocks`, `6M Return` and singles
 (`sectors_mockup_figures.py` reads them).
 
-**Not yet done:** dead CSS in `page.css` and HOME_CSS (C06-022, C08-040: next PR, with a test that fails on a class
-nothing draws and before/after screenshots); `--with-nifty-1000` in `daily_sync.yml` (C10-036: a workflow edit,
-after the 1-5 Dec freeze). `fill_from_backup`'s NSE-session branch (C02-030) is not dead: measured 2 Dec, 745 of
+**Removed (CSS, C06-022 and C08-040):** every rule whose class, Streamlit test id or BaseWeb part nothing on any page
+draws. page.css went from 165 class names to 72 (1,496 lines to 894), HOME_CSS from 147 to 105, and six rules went
+from four other page stylesheets and three selectors from the warning-icon list. Among them: the Exit watch, the
+old Actions rows, the Sectors leaderboard, the top-50 cards and the v6-v8 Dashboard's cards, bars and groups; the
+st.metric, st.tabs, sidebar and st.dataframe styles (the app calls none of those widgets); and every rule on a BaseWeb
+part (`data-baseweb="select"` and the like), since Streamlit 1.67 draws its inputs with react-aria and its bundle has
+no BaseWeb attribute at all.
+
+Proof, main against the change on 2 Dec:
+- Markup: every page, in all four systems and on an iPhone 13, carries the same classes and test ids. No removed name
+  is in any page's markup.
+- Computed style: every rendered element and its `::before` and `::after` is the same on all 12 pages, at 1,400 px
+  and on the phone.
+- Screenshots: the full-page screenshots are identical but for 7 pixels on the Watchlist at 1,400 px, none more than
+  1 of 255 off in any colour, where every computed style is the same.
+
+Kept, though no page drew them on 2 Dec: states a page shows only sometimes (the stale-data notices, the warning pill,
+the empty states, the Watchlist's list (empty in the local data), Sectors' one-sector note, the Dashboard's calendar
+check). `tests/test_css_classes_have_a_producer.py` fails on a rule whose class nothing draws.
+
+**Not yet done:** `--with-nifty-1000` in `daily_sync.yml` (C10-036: a workflow edit, after the 1-5 Dec freeze). `fill_from_backup`'s NSE-session branch (C02-030) is not dead: measured 2 Dec, 745 of
 Total Market's 751 stocks are within 1% of Screener, so the 2 Dec session cleared its 98% gate at 99.2%. Kept.
 
 **For the owner (keep or delete):**

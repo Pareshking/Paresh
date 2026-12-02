@@ -4,6 +4,7 @@
 ## 2026-12-02
 - Sectors: the month-by-month industry table no longer goes blank when the Nifty 500's closes are missing; it compares each industry with the equal-weighted market and never read the index (S264).
 - Repository: code with no reader was removed (S264 group 5; `docs/PENDING_DELETIONS.md` lists each item and what was kept). Apart from the Sectors table above, no page changes what it shows.
+- Repository: stylesheet rules that styled nothing were removed (S264 C06-022, C08-040): 93 of the main stylesheet's 165 class names, 42 of the Dashboard's 147, and every rule for a widget the app does not draw. No page looks different. A test now fails on a rule whose class nothing draws.
 - Prices: a stock split, bonus or consolidation that falls on a day the price store has no close for the stock is now caught and taken out of the history, when NSE's own action list names it. Before, the step was missed and read as a fall of a half or two thirds. No stock is affected today (S264).
 - Prices: one corporate action listed twice by NSE (under two dates, or with day and month swapped) is applied once, with the yearly list's terms. The long price file behind "History from 2010" changes for four small stocks before 2025 (AJOONI, MARSHALL, VIKASECO, TEXRAIL); no rank changes (S264).
 - Prices: dividend texts in NSE's short forms ("INTDV/SPDV - RS 170 & 25") are read in full, every amount added once. 51 dividends read a different amount; none changes a price (S264).

@@ -29,11 +29,10 @@ CAUTION = re.compile(r"caution|C\.caution|AMBER")
 # Each line that may name caution, by a fragment it must contain: the warning
 # selectors and functions. A new use of caution has to be added here, on purpose.
 WARNING_USES = (
-    ".hdr-pill-warn", ".stale-notice", ".mkt-strip .warn", ".pg-bar-t i.warn", ".xw-pill.watch",
-    ".xw-g.tight", ".pg-callout.warn", ".badge-yellow", ".bt-warn", "in the caution colour",
+    ".hdr-pill-warn", ".stale-notice", ".mkt-strip .warn", ".pg-bar-t i.warn", ".badge-yellow", ".bt-warn",
+    "in the caution colour",
     '<span style="color:var(--c-caution)">',        # ranking_view: a dataset that is behind
     ".dh .dh-h2 .watch", ".sp-t td.watch", ".sp-checks li.bad", ".dh-watch{", "h3.dh-watch",
-    ".dh-qb-watch",                                  # RRG Weakening badge (unused rule; listed in the S193 G report)
     'else "var(--c-caution)")',                      # rank trail: in but not rising (listed in the S193 G report)
     "--caution:var(--c-caution);--caution-soft",     # the chart frame's variables, read only by .watch
     ".watch{color:var(--caution)}",

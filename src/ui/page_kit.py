@@ -202,7 +202,6 @@ _EDITORIAL_CSS = """<style>
 .scr-head h1{font-family:var(--font-serif)!important;font-weight:400!important;font-size:var(--fs-52)!important;
   line-height:1.06!important;letter-spacing:-0.6px!important;max-width:16em}
 .scr-head p{font-size: var(--fs-17)!important;line-height:1.55!important;max-width:42em;color:var(--c-text_2)!important}
-.scr-kicker{font-size: var(--fs-13);color:var(--c-muted);margin:0 0 var(--sp-2)}
 body .qp h2{font-family:var(--font-serif)!important;font-weight:400!important;font-size:var(--fs-36)!important;
   line-height:1.1!important;letter-spacing:-0.4px!important;margin-bottom:var(--sp-2)!important}
 body .qp-v{font-family:var(--font-serif);font-weight:400;font-size:var(--fs-36);letter-spacing:-0.3px}
@@ -225,7 +224,6 @@ body .mkt-strip.pg-strip .ms-v {
 body .mkt-strip.pg-strip .ms-v.ms-name{font-size:var(--fs-24)!important}
 body .gd h2{font-family:var(--font-serif)!important;font-weight:400!important;font-size:var(--fs-24)!important;border-top-color:var(--c-ink)}
 body .cfg-intro h2{font-family:var(--font-serif)!important;font-weight:400!important;font-size:var(--fs-24)!important}
-body .cr-year-head h3{font-family:var(--font-serif);font-weight:400;font-size:var(--fs-24)}
 body .gd p,body .gd li,body .gd dd{font-size: var(--fs-15)!important}
 @media (max-width:900px){.scr-head h1{font-size:var(--fs-36)!important}.qp h2{font-size:var(--fs-30)!important}.rng{width:110px}}
 </style>"""
