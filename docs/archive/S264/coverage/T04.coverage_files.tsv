@@ -1,0 +1,79 @@
+file	lines_read	symbols	status	notes
+tests/test_screener_earnings.py	1-198	17	done	scripts/screener_earnings.py (quarter_ends, pat_xoi, merge, growth, members, pages_to_read, due_quarter, publishable, canonical_symbols, read/write_store, _nothing_new); src/engine/earnings_review.py; real data/reference/screener_earnings.csv; workflow text grep
+tests/test_screener_export_and_freshness_ribbon.py	1-156	14	done	src/ui/views/ranking_view.py (export_columns, DISPLAY_COLS); src/engine/momentum.py (MomentumEngine.get_rankings); src/ui/components.py (render_freshness_ribbon)
+tests/test_screener_loader_hegam_api.py	1-57	4	done	src/loaders/screener_loader.py (fetch_series) with a stub session; no network
+tests/test_screener_period_columns.py	1-195	17	done	src/engine/momentum.py (get_rankings period columns, 52W High Date); src/engine/calendar_momentum.py (_calendar_period_metrics, latest_as_of_date); src/ui/screener_table.py (table_html, columns_for); src/engine/breadth.py (new_extreme_counts); src/core/config.py MOMENTUM_WINDOWS
+tests/test_screener_quarters.py	1-117	11	done	src/loaders/screener_quarters.py (parse_quarters) on tests/fixtures/screener_quarters_TCS.html; scripts/screener_earnings_measure.py (quarter_label, year_before, measure, members, stale, company_data); real index membership
+tests/test_screener_redesign_2026_11_21.py	1-155	17	done	src/engine/calendar_momentum.py (rank_history_position); src/engine/dashboard_insights.py (on_or_before, trail_dates); src/ui/screener_table.py; src/ui/industry_names.py; src/ui/views/ranking_view.py (screener_title, data_line, system_note); source grep of src/engine/momentum.py
+tests/test_screener_restatement.py	1-274	25	done	src/loaders/screener_loader.py (merge_into_store, closes, volumes); src/loaders/screener_restatement.py (rebase_symbol, rebase_store); src/engine/corporate_actions.py (detect, adjust_prices); scripts/sync_screener.py (_deep_check_due, _record_deep_check); scripts/check_corporate_actions.py (main, daily_start); simulated vendor, no network
+tests/test_screener_s87.py	1-59	5	done	src/ui/screener_table.py (columns_for, table_html, column_groups)
+tests/test_screener_store_accumulates.py	1-349	31	done	src/loaders/screener_loader.py (fetch_series, fetch_universe, merge_into_store, load_store, save_ids, load_ids); scripts/sync_screener.py (_drop_unsettled); src/core/market_time.py (INDIA_TZ, session_is_downloadable); src/loaders/ath_loader.py (load_ath_snapshot cache); src/core/startup_metrics.py snapshot
+tests/test_screener_table_design_2026_11_07.py	1-179	18	done	src/ui/screener_table.py (table_html, columns_for, column_groups, _short_sort_keys, _JS); src/ui/views/ranking_view.py (_movers_heading)
+tests/test_screener_universe_churn.py	1-218	17	done	scripts/sync_screener.py (current_universe_delta, run, fetch_new_history, gated_universe, extra_symbols); src/loaders/screener_loader.py (_pause)
+tests/test_screener_weekly_fill.py	1-303	24	done	src/loaders/price_source.py (fill_weekly_from_nse, keep_and_fill, with_weekly_extra, eligible_middle); scripts/build_weekly_fill_extra.py; src/engine/pipeline.py (pipeline_version); real data parquet/csv
+tests/test_sector_leadership.py	1-93	7	done	src/engine/sector_breadth.py (leadership_dates, sector_leadership)
+tests/test_sectors_grouping_switch.py	1-94	6	done	src/engine/indices_page.py (Frames); src/ui/views/sector_view.py (_model, page_parts, switch_words, GROUPINGS_NSE); src/ui/views/dashboard_home_view.py
+tests/test_sectors_page.py	1-123	9	done	src/engine/sectors_page.py (sector_map, headline_of, leads, ema_shares, broad_or_narrow, group_of); src/engine/peer_index.py; src/loaders/nse_indices.py; real data nse_index_groups.csv
+tests/test_self_hosted_fonts.py	1-95	7	done	static/fonts.css; .streamlit/config.toml; src/ui/tokens.py (FONTS, serif_face_css, fallback_overrides, css_root); src/ui/theme.py; src/ui/page_kit.py
+tests/test_settings_say_what_they_do.py	1-58	3	done	src/ui/views/actions_view.py (kite_capital); src/ui/views/portfolio_view.py; src/ui/views/config_view.py; app.py; src/core/config.py MODEL_BOOK_CAPITAL (source greps)
+tests/test_shadow_books.py	1-212	16	done	src/engine/track_record.py (SHADOWS, breadth_on, overlay_month, config_fingerprint, calendar_month_returns, run_backtest_kwargs); scripts/update_track_record.py (record_setup, add_overlay); monthly_track_record.yml
+tests/test_shadow_record.py	1-89	7	done	src/engine/track_record.py (SHADOW_CONFIG, load_ledger); src/engine/backtester.py (sector_slots); scripts/update_track_record.py
+tests/test_shared_price_cache.py	1-277	23	done	app.py (_shared etc., source greps); src/loaders/screener_cache.py; src/engine/pipeline.py (build_engine, engine_view, rank_with_weights); r2/consumers; track_record_view.py; backtest_view.py
+tests/test_shipped_index_data_is_real.py	1-71	3	done	src/core/config.py INDICES_LOCAL; real data/indices/*.csv
+tests/test_signal_tests.py	1-50	5	done	src/engine/signal_tests.py (run); real data/signal_tests.json
+tests/test_ss_prices.py	1-306	40	done	src/loaders/ss_prices.py; scripts/sync_ss.py (main, fetched_within); repo-wide text scan
+tests/test_ss_sync_schedule.py	1-38	2	done	ss_sync.yml, screener_sync.yml, screener_catchup.yml crons; src/core/market_time.py DOWNLOAD_SETTLES; scripts/sync_screener.py text
+tests/test_stale_data_is_never_called_current.py	1-125	14	done	src/core/market_time.py (session_is_complete); src/core/startup_metrics.py; src/ui/components.py (_status_pill_html, age_phrase, data_freshness)
+tests/test_staleness_verdicts_2026_11_21.py	1-57	5	done	src/engine/market_questions.py (ten_month_gap, ten_month_today, last_month_end, trend_answer); src/ui/views/dashboard_home_view.py (_month_end_count)
+tests/test_startup_metrics.py	1-89	10	done	src/core/startup_metrics.py (stage, incr, note, snapshot, record_cache_presence)
+tests/test_startup_metrics_repeat_detection.py	1-28	3	done	src/core/startup_metrics.py (note_if_changed, public_snapshot)
+tests/test_stock_address_redirect.py	1-18	2	done	app.py (source greps)
+tests/test_stock_chart.py	1-108	15	done	src/ui/stock_chart.py (build_panes, ChartUnavailable)
+tests/test_stock_links_open_in_place.py	1-107	6	done	all src/**/*.py by regex (stock anchors); theme.py, screener_table.py
+tests/test_stock_page_and_navigation.py	1-223	18	done	tests/_stock_page_probe_app.py via AppTest; src/ui/screener_table.py (table_html, render_screener_table); src/engine/momentum.py; ranking_view; page_kit
+tests/test_stock_page_not_ranked_others.py	1-62	7	done	src/ui/views/stock_view.py (_render_not_ranked, head_html); src/ui/stock_lines.py; src/ui/watchlist_lines.py (ranks_elsewhere); src/engine/extra_universe.py
+tests/test_stock_page_v2.py	1-385	33	done	src/ui/stock_lines.py; src/ui/views/stock_view.py; src/ui/stock_chart.py; src/ui/lw_chart.py; src/engine/exit_watch.py (assess, qualified_ranks, _ord); src/ui/watchlist_lines.py; probe app
+tests/test_stock_results.py	1-73	8	done	src/engine/earnings_review.py (company); src/ui/views/stock_view.py (results_html); real screener_earnings.csv
+tests/test_swap_evidence.py	1-30	2	done	src/engine/swap_evidence.py (evidence)
+tests/test_symbol_change_detector.py	1-155	14	done	scripts/check_symbol_changes.py (_pairs,_twins,_id_twins,_rename_between,_unaliased_renames,EXPLAINED); src/loaders/nse_identity.py; real data (notes.json, screener_company_ids.json, membership_history.json, equity_l.csv)
+tests/test_symbol_namespace_alignment.py	1-116	8	done	src/loaders/price_loader.py (extract_ohlcv); src/engine/momentum.py (MomentumEngine, get_rankings, ranking_diagnostics)
+tests/test_sync_all.py	1-65	10	done	src/core/sync_all.py (start, claim, COOLDOWN_S); config_view; screener_catchup.yml
+tests/test_sync_nse_reference.py	1-72	8	done	scripts/sync_nse_reference.py (guard, parse_csv, diff_new, fetch_corporate_actions, membership_symbols, needs_a_look, HEADERLESS)
+tests/test_sync_screener_coverage.py	1-30	3	done	scripts/sync_screener.py (_validate_current_price_coverage)
+tests/test_system_momentum.py	1-111	8	done	src/engine/system_momentum.py (nano_history, for_tiles, path, tiles, record_note, month_so_far, membership); dashboard_home_view (_long_record, _lag_note); scripts/build_momentum_health.py (nano_close); real data/momentum_health*.csv; momentum_health.yml
+tests/test_system_param.py	1-63	11	done	src/ui/system_param.py (current, stock_href, sync_url, keep_system_only)
+tests/test_systems.py	1-59	6	done	src/engine/systems.py (nano_history, combined_history, inception, ledger_path); src/engine/membership.py; src/engine/track_record.py (empty_ledger, finalize_months, ledger_inception)
+tests/test_table_drops_absent_risk_columns.py	1-118	9	done	src/ui/screener_table.py (table_html, column_count); src/engine/momentum.py ATR_DERIVED_COLUMNS; src/ui/views/stock_view.py (rules_html); stock_lines.ladder
+tests/test_table_html_escaping.py	1-146	13	done	src/ui/screener_table.py (table_html); src/ui/theme.py (render_saas_table)
+tests/test_table_number_formatting.py	1-200	19	done	src/ui/theme.py (percent_unit, render_saas_table, FORMAT_MAP, FRACTION_PERCENT_COLUMNS, SCALED_PERCENT_COLUMNS); repo-wide regex scan of src
+tests/test_the_calendar_learns_from_volume.py	1-85	4	done	src/loaders/trading_days.py (record_closed, record_confirmed, load_closed, load_confirmed)
+tests/test_the_ranking_source_is_chosen_once.py	1-508	38	done	src/loaders/price_source.py (reaches_longest_lookback, from_screener, preferred, display_name); src/engine/pipeline.py (_INTRADAY_ONLY_COLUMNS, rank_with_weights, ranking_as_of); src/loaders/ranking_store.py (contract, matches); startup_metrics.public_snapshot; components; app.py/portfolio_view/stock_view source greps
+tests/test_the_ranking_waits_for_a_complete_session.py	1-213	16	done	src/engine/pipeline.py (last_ranked_session, _trim_to_ranked_session, carried_symbols, carry_last_prints, ranking_as_of, build_engine, rank_with_weights, constants); src/engine/momentum.py CARRIED_MARK
+tests/test_the_sync_records_before_it_judges.py	1-44	0	done	none: no tests collected (names scripts/sync_data.py only)
+tests/test_theme_tokens.py	1-170	14	done	src/ui/tokens.py (PALETTE, C, css_root, resolve, TYPE, SPACE, RADIUS, SHADOW); .streamlit/config.toml; all src/ui/*.py, *.css
+tests/test_tickers.py	1-11	2	done	src/core/tickers.py (is_tradeable_symbol)
+tests/test_track_record.py	1-38	2	done	src/engine/track_record.py (config_fingerprint_for_month, TRACK_RECORD_CONFIG); src/engine/backtester.py (_signal_scores); calendar_momentum.anchor_frame
+tests/test_track_record_ledger.py	1-447	34	done	src/engine/track_record.py (finalize_months, calendar_month_returns, months_to_cover, drift_report, summary_stats, compound, config_fingerprint, load_ledger, save_ledger, _current_month); real data/track_record.json
+tests/test_track_record_parity_integration.py	1-24	2	done	scripts/update_track_record.py (source grep); src/engine/parity_audit.py
+tests/test_track_record_portfolio_architecture.py	1-598	31	done	src/ui/canonical_book.py; src/ui/views/portfolio_view.py (build_portfolio_tracker, build_portfolio_history, _daily_path); src/engine/model_record.py (record_run, with_live_month); src/engine/backtester.py (run_backtest); src/engine/track_record.py (summary_stats)
+tests/test_track_record_r2_copy.py	1-80	13	done	scripts/track_record_r2_copy.py (run, LEDGER_FILES); scripts/r2_retention.py text; src/engine/systems.py LEDGERS
+tests/test_ui_audit_2026_09_25.py	1-32	3	done	src/ui/screener_table.py (_row_html); src/ui/views/sector_view.py (_leader_link); watchlist_view/watchlist_store source greps
+tests/test_ui_audit_part2_2026_09_25.py	1-88	9	done	src/ui/stock_lines.py (kicker, trail, peers); src/ui/views/stock_view.py; src/ui/views/ranking_view.py (with_book_columns); src/ui/components.py (gap_count); src/ui/views/market_view.py (index_members); momentum.CARRIED_MARK
+tests/test_ui_hardening.py	1-12	1	done	src/ui/theme.py (source grep for st.iframe)
+tests/test_ui_kit_v2.py	1-145	12	done	src/ui/page_kit.py (pct, callout, badge, tradingview_url); views/market_view, qualified_view, config_view (AST); probe app
+tests/test_universe_reconciliation.py	1-63	5	done	src/core/universe_reconciliation.py (reconcile_symbols); src/engine/momentum.py (too_new_to_rank)
+tests/test_v1_hardening_regressions.py	1-266	14	done	src/engine/calendar_momentum.py (apply_calendar_momentum, _winsorised_cross_section_z, _compute_period_z_scores, _apply_weight_composite, latest_as_of_date); src/engine/momentum.py (MomentumEngine, _precompute_signals, get_rankings); src/loaders/price_loader.py (_decompose_fields, _extract_field); src/ui/components.py (compute_signals)
+tests/test_v1_r2_removed.py	1-20	1	done	source grep of momentum.py, calendar_momentum.py, backtester.py, ranking_view.py, backtest_view.py
+tests/test_volatility_convention.py	1-134	5	done	AST scan of every .std/.nanstd call under src/, scripts/, research/ (ddof rule); engine files backtester, book_risk, momentum_crash, portfolio, calendar_momentum
+tests/test_volatility_methodology.py	1-48	4	done	src/engine/portfolio.py (PortfolioOptimizer.inverse_volatility, volatility_target)
+tests/test_watchlist_in_the_browser.py	1-141	15	done	src/ui/watchlist_store.py (parse, toggle, save, sync, symbols, _JS); src/ui/views/watchlist_view.py (search_options, _add_picked); probe app; ranking_view filters
+tests/test_watchlist_redesign.py	1-217	15	done	src/ui/watchlist_lines.py (grouped, lines, book_plan, not_ranked, fmt_*); src/engine/actions.py (plan_rebalance); src/ui/views/actions_page.py (gather); src/ui/screener_table.py; src/ui/formats.py; watchlist_view._foot
+tests/test_weekly_full_sync_publishes.py	1-97	9	done	weekly_full_sync.yml and daily_sync.yml (YAML structure)
+tests/test_widget_state.py	1-91	9	done	src/ui/widget_state.py (resolve, remember, forget, mirror_key, MIRROR_SUFFIX)
+tests/test_window_anchor_and_zscore.py	1-119	7	done	src/engine/momentum.py (MomentumEngine.calculate_sharpe_momentum, period_metrics); src/engine/calendar_momentum.py (ANCHOR_STALENESS_LIMIT, _winsorised_cross_section_z)
+tests/test_workflow_push_retry.py	1-43	3	done	.github/workflows/*.yml text (git rebase, concurrency groups)
+tests/test_workflow_script_cli.py	1-61	3	done	.github/workflows/*.yml run steps against scripts/*.py argparse flags
+tests/test_workflow_sequence.py	1-124	9	done	workflows nse_long_prices, daily_sync, r2_retention, scheduled_failure_alert, r2-historical-evidence-bootstrap (YAML)
+tests/test_workflow_yaml_keys.py	1-31	3	done	.github/workflows/*.yml (duplicate-key check)
+tests/test_zeroed_weight_session_recovers.py	1-113	9	done	app.py end to end via AppTest; src/core/config.py DEFAULT_LOOKBACK_WEIGHTS; src/core/startup_metrics.py; src/ui/widget_state.py
+tests/fixtures/screener_quarters_TCS.html	1-1	0	done	fixture (3,750 bytes, one line) read in full: hand-trimmed Screener TCS quarters card (Sales, Expenses, OPM %, Net Profit rows, 13 quarters Sep 2023 to Sep 2026); used by tests/test_screener_quarters.py; no Operating Profit, PBT, Other income or EPS rows, so those parse paths are not covered by it

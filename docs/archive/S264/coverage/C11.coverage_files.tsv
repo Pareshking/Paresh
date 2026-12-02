@@ -1,0 +1,37 @@
+file	lines_read	symbols	status	notes
+scripts/cold_start_probe.py	1-324	4	done	workflow v1-cold-start-probe.yml; stale Yahoo-era coverage keys; TABS duplicated
+scripts/collect_fii_dii.py	1-108	4	done	fii_dii.yml (14:47/17:47 UTC = 20:17/23:17 IST, after 16:00 IST settle); dedup by (date,category); refuses on bad rows; ok
+scripts/collect_nse_dii.py	1-148	7	done	fii_dii.yml step 2; weekday-only walk misses Muhurat; fillna(0) on history
+scripts/collect_nse_indices.py	1-154	4	done	nse_indices.yml 14:10 UTC = 19:40 IST (comment right); --until "" handled; capped retries 5 with backoff; middle-day gaps permanent
+scripts/collect_nse_total_market.py	1-121	4	done	daily_sync.yml:405; duplicates indices store; re-requests 84 non-sessions nightly; date checked via ni._session_dates
+scripts/export_nse_indices_compact.py	1-40	1	done	nse_indices.yml, skipped when --until given; thin wrapper over ni.write_compact; ok
+scripts/collect_results_calendar.py	1-210	11	done	results_calendar.yml 16:23 UTC = 21:53 IST (comment right); explicit %d-%b-%Y parse; lost-meetings guard; local ist_today; workflow pandas pin drift
+scripts/data_catchup.py	1-395	22	done	screener_catchup.yml step 2 (flags --repo --price-action --escalate --retry all accepted); pure plan(); SETTLE/_when duplicated; gh failures abort loop
+scripts/data_dictionary.py	1-157	7	done	TEST-ONLY confirmed (tests/test_data_dictionary_writers.py; run by hand); bot_subjects() runs at import; span_of epoch-date bug
+scripts/extend_membership_from_notices.py	1-325	13	done	UNREACHABLE confirmed (manual, docs + tests only); ledger rebuild drops hand-added ICICIPRULI alias; defaults stale
+scripts/fetch_nse_bhavcopy.py	1-99	3	done	nse_history_import.yml dispatch (pre2010_since); flags --since --until --out match; 200-non-zip counted as holiday
+scripts/fetch_nse_closes.py	1-41	1	done	v1-full-validation.yml:127; downloads published closes for tests; uses private npx._published_closes; not a duplicate of the other two; ok
+scripts/fetch_nse_history.py	1-37	1	done	UNREACHABLE confirmed; weekday-only local bundle cache; superseded by nse_collect; stale --since
+scripts/import_nse_history.py	1-178	5	done	nse_history_import.yml (monthly --actions; dispatch --prices --mirror --max-minutes --workers --since --until all accepted); exits 0 on failed sessions
+scripts/glossary_audit.mjs	1-122	2	done	v1-full-validation.yml:199 (--cache); ALLOW reasons present; reads 6 pages the number audit does not
+scripts/number_format_audit.mjs	1-76	0	done	v1-full-validation.yml:194 (--save); narrower than src/ui/formats.py: grouping, en-dash minus, -0.0%, mixed decimals, N/A pass
+scripts/headless_smoke.py	1-239	12	done	v1-full-validation.yml:150; AppTest; loose row/nav floors; dead fallback order list
+scripts/layout_audit.mjs	1-148	0	done	v1-full-validation.yml:178-211 (url widths [--open]); probe errors swallowed; month arithmetic for range default checked ok
+scripts/link_crawl.mjs	1-313	0	done	v1-full-validation.yml:216 (--out --jobs 4 --no-external, flags accepted); CAP=25 silent skip; external links never checked in CI; no ?sys=combined
+scripts/page_dates_audit.mjs	1-37	0	done	manual (live site) + named by tests/test_page_dates.py:168; CI runs the same rules via number_format_audit; UNREACHABLE from workflows is by design; ok
+scripts/index_symbol_map.py	1-186	9	done	TEST-ONLY confirmed (tests/test_index_symbol_map.py, test_nse_bundle.py:537); EXTRA_RENAMES known (S258); members() re-implements members_on
+scripts/investigate_raw.py	1-94	1	done	investigate_raw.yml:44 (no flags); diagnostic print-only; RENAMES_TO loop dead
+scripts/keep_awake.py	1-59	3	done	keep_awake.yml cron 41 */4 (every 4 h, under the 12 h sleep); LIMIT_S 240; ok
+scripts/merge_actions_log.py	1-68	3	done	daily_sync.yml:464 and screener_sync.yml:302 (3 positional args, matches); cleared verdict can be restored
+scripts/nifty1000_notices.py	1-171	7	done	nse_reference_sync.yml:54 (no flags); check() loose, warnings never fail; UA see X00-001
+scripts/parse_index_notices.py	1-101	6	done	UNREACHABLE as a root; library imported by extend_membership_from_notices and nifty1000_notices (prod via nse_reference_sync.yml); dropped last row undetected
+scripts/nsdl_fpi.py	1-190	10	done	nsdl_fpi.yml (--latest on schedule 04:17 Mon-Sat / 13:17 Mon-Fri UTC; --backfill --latest on PR/dispatch); dd-Mon-yyyy explicit parse; keyed by date, no dupes on rerun; missing-row/partial-month tolerance
+scripts/nse_classification.py	1-340	19	done	nse_classification.yml (--all / --limit 900, accepted); capped backoff, 403/429 stop with save; honest UA; atomic write; ok
+scripts/nse_collect.py	1-393	16	done	nse_collect.yml:166 and daily_sync.yml:148 (--recent --backfill --since --max-minutes --dates --weekends --check --screener --save-bundles, all accepted); 5xx/non-zip day can be recorded closed forever
+scripts/nse_compare.py	1-292	8	done	nse_compare.yml:54 (--screener --published-dir accepted); report only; NSE ranking close-only vs production
+scripts/precompute_systems.py	1-78	2	done	daily_sync.yml:258 (no flags); failures recorded for last step except empty universe; --extra dead
+scripts/nse_earnings_review.py	1-612	16	done	UNREACHABLE confirmed (manual build; output read by src/engine/earnings_review.py); month_quarter FY mapping checked ok; conflicts do not fail
+scripts/nse_history_audit.py	1-303	11	done	nse_history_audit.yml:56 (--since --out [--fail-on-limits]); library for build_nse_long_prices/sync_nse_prices; unreadable sessions not failed; weekdays copy (C11-030)
+scripts/nse_sample_check.py	1-370	10	done	nse_sample_check.yml (dispatch; flags --since --calendar --screener --out --flags-csv accepted); read-only report; retired source_checks/Yahoo remnants
+scripts/owner_cleanup.py	1-327	18	done	owner_cleanup.yml (--delete); every delete re-checked; R2 delete_objects errors ignored
+scripts/portfolio_production_qa.py	1-271	3	done	v1-production-qa.yml; reuses production_qa helpers; literal "2022" and "+42.4%" pins; stale docstring

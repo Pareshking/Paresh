@@ -26,7 +26,7 @@ by verifiers whose job was to refute it.
 The proof was checked by a machine, not taken from what the agents said.
 - **Per batch:** `verify_coverage.py` required a coverage row for every file with `lines_read = 1-N`, N being the file's real line count. It also required a verdict on every symbol. All 17 batches passed.
 - **One exception, allowed by the brief:** the minified TradingView bundle was checked for licence, version and loading only.
-- **Where the raw artefacts are:** the batch checklists, coverage logs, mechanical outputs and the tools that made them are on branch `claude/codebase-forensic-audit-mwytwp`, commit `d974ea0` and after.
+- **Where the raw artefacts are:** the file-level coverage logs are in [`S264/coverage/`](S264/coverage/). The per-symbol checklists, the mechanical outputs and the tools that made them are in the audit pull request's commits, under `audit_workspace/` (see [`S264/README.md`](S264/README.md)).
 
 Mechanical passes, each over 100% of files:
 - AST inventory;

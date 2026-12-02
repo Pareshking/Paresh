@@ -1,0 +1,27 @@
+file	lines_read	symbols	status	notes
+scripts/production_qa.py	1-1692	35	done	Playwright production QA; unjudged probes C12-001..003; timing C12-004/005
+scripts/r2_audit.py	1-108	3	done	pointer+manifest+object SHA/size audit; real fail-closed verify; no finding
+scripts/r2_cost_audit.py	1-40	1	done	manifest-revision bytes report; no finding
+scripts/r2_historical_evidence_bootstrap.py	1-279	12	done	evidence parquet builder; dead market caps C12-008, test-only constant C12-009, no reader C12-010
+scripts/r2_inventory.py	1-311	8	done	inventory/freshness/storage cap; MiB vs GB C12-011, UNKNOWN passes C12-012
+scripts/r2_research_live_validation.py	1-34	1	done	pinned research read acceptance; no finding
+scripts/r2_session_continuity_audit.py	1-55	2	done	no gap check, empty passes C12-013
+scripts/publish_nse_closes.sh	1-28	0	done	set -euo pipefail present, quoted; as_of substitution not under set -e C12-014; release metadata C12-015
+scripts/r2_membership_live_validation.py	1-55	2	done	pinned 2026-09-18 membership acceptance; dataset protected from retention; no finding
+scripts/r2_publish.py	1-370	10	done	object->manifest->pointer, conditional puts, verify real; metadata C12-015, sha dup C12-016, skip trusts pointer C12-017
+scripts/r2_recovery_audit.py	1-179	7	done	month as_of freeze bundles break audit C12-018; orphans unseen C12-021
+scripts/r2_retention.py	1-534	16	done	no reader of dropped dates found; stale docs C12-019, scheduled count guard C12-020, orphans C12-021
+scripts/r2_screener_history.py	1-100	3	done	one-off survey downloads every revision nightly C12-022
+scripts/reconcile_report.py	1-245	8	done	SS/Screener/NSE vote report; read-only; date.today() on UTC runner judged harmless; no finding
+scripts/replay_frozen_month.py	1-147	6	done	replays bundle inputs with today's code/defaults C12-024; fallback checks C12-023
+scripts/research_lookback_sweep.py	1-447	18	done	manual weight sweep (TEST-ONLY); LIVE retyped, ddof=1 sharpe C12-026; placement C12-027; no lookahead found
+scripts/research_regime_sweep.py	1-419	13	done	manual regime sweep (UNREACHABLE); SMA vs header EMA regime C12-025; conditions use last close before month (no lookahead)
+scripts/rights_face_values.py	1-55	2	done	S108 read-only report (investigate_raw.yml); imports private nse_adjusted._settled_face_value; no finding
+scripts/s198_measure.py	1-642	23	done	S198 (a) one-off measure, live via s198_measure.yml (dispatch, after Dec freeze); tz mix C12-028, double R2 reads C12-029; pass rule sign checked ok
+scripts/s224_r2_copies.py	1-90	5	done	R2 key walk for S224 (closed); dated-folder regex skips 1000/ C12-030
+scripts/s226_measure.py	1-289	16	done	S226 (B) manual measure (TEST-ONLY, S226 open); live-plan label rule retyped C12-031
+scripts/schedule_delays.py	1-135	6	done	manual S252 report (UNREACHABLE); cron expansion and dow mapping correct; hygiene C12-032
+scripts/screener_backfill.py	1-259	7	done	nightly gap fill (screener_sync.yml --apply); agreement rule (1%, <=3 isolated, leading-run refusal) checked sound; store-wins; no finding
+scripts/screener_bootstrap_10y.py	1-111	2	done	one-off (UNREACHABLE, workflow removed S212); drifted _drop_unsettled, writes before checks C12-033
+scripts/screener_catchup.py	1-135	6	done	nightly catch-up decision (screener_catchup.yml); 22:30 retyped, _when copy C12-034; decide logic checked
+scripts/screener_earnings.py	1-530	24	done	weekly index earnings (Indices page); aggregate/median growth, pat_xoi, merge/restatement, pages_to_read checked; date.today() at 04:23 UTC harmless; vacuous widen test C12-035
