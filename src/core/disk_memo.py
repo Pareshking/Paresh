@@ -45,6 +45,9 @@ def _sha(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
 
 
+_UNHASHABLE = iter(range(1, 1 << 62))
+
+
 def value_fingerprint(obj) -> str:
     """A stable digest of an input: a frame or series by its whole values (pipeline.price_fingerprint), a
     mapping or sequence item by item, a set in sorted order (a set's own order changes from process to
@@ -56,10 +59,18 @@ def value_fingerprint(obj) -> str:
     if isinstance(obj, pd.Series):
         obj = obj.to_frame()
     if isinstance(obj, pd.DataFrame):
-        try:
+        # A price frame (dates down, numbers across) keeps the price fingerprint's contract.
+        # Anything else (a symbol-indexed map, a frame with text) is hashed cell by cell: the
+        # price fingerprint gave every symbol-indexed frame "unknown" and read text as NaN, so
+        # two different industry maps were the same key (S264 C01-017).
+        if isinstance(obj.index, pd.DatetimeIndex) and all(pd.api.types.is_numeric_dtype(t) for t in obj.dtypes):
             return price_fingerprint(obj)
+        try:
+            cells = pd.util.hash_pandas_object(obj, index=True).to_numpy()
+            layout = repr(([str(c) for c in obj.columns], [str(t) for t in obj.dtypes], obj.shape)).encode()
+            return _sha(layout + cells.tobytes())
         except Exception:  # noqa: BLE001  a frame that cannot be fingerprinted never matches
-            return f"unhashable-{id(obj)}"
+            return f"unhashable-{id(obj)}-{next(_UNHASHABLE)}"
     if isinstance(obj, dict):
         items = sorted(((repr(k), value_fingerprint(v)) for k, v in obj.items()))
         return _sha(repr(items).encode())
