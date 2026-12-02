@@ -667,6 +667,9 @@ def _why_benchmark(f: dict, sm) -> str:
                 "so the headline is against the Nifty 500; the universe’s own index is beside it in section 3.")
     elif f.get("uidx_name"):
         out += f" For this universe its own index, the {e(f['uidx_name'])}, is shown beside both."
+    elif f.get("uidx_missing"):
+        out += (f" The {e(f['uidx_missing'])}’s closes could not be read for this run, so the headline is against "
+                "the Nifty 500 and the universe’s own index is not shown.")
     return out
 
 
@@ -1083,7 +1086,9 @@ def _store():
     try:
         from src.ui import indices_data
         return indices_data.frames()
-    except Exception:  # noqa: BLE001  the page draws without the index store, saying less
+    except Exception as exc:  # noqa: BLE001  the page draws without the index store, and says so (S264 C08-025)
+        from src.core.logger import logger
+        logger.warning("Backtest: the index store could not be read (%s: %s)", type(exc).__name__, exc)
         return None
 
 
@@ -1095,7 +1100,7 @@ def gather(res: dict, s: dict, h: dict, bench: pd.Series, default: bool) -> dict
     store = _store()
     close = store.close if store is not None else pd.DataFrame()
     others = {"n500": bench}
-    uidx_name = uidx_short = None
+    uidx_name = uidx_short = uidx_missing = None
     key = h["key"]
     if key in bp.UNIVERSE_INDEX:
         ikey, uidx_name = bp.UNIVERSE_INDEX[key]
@@ -1109,7 +1114,9 @@ def gather(res: dict, s: dict, h: dict, bench: pd.Series, default: bool) -> dict
             others["uidx"] = u
             uidx_short = uidx_name.replace("Nifty ", "")
         else:
-            uidx_name = None
+            # No closes (the index store failed, or holds none): said under the headline, not a quiet
+            # switch to the Nifty 500 (S264 C08-025).
+            uidx_missing, uidx_name = uidx_name, None
     # The headline benchmark (owner, 28 Nov 2026: a run on another universe is measured against that universe's
     # own NSE index, so the lead is the rule's and not the size premium's; the Nifty 500 stays beside it). Only
     # where the index's closes cover the first fill: NSE's file starts the Nifty 100 in Feb 2012, after a 2010 run.
@@ -1182,6 +1189,7 @@ def gather(res: dict, s: dict, h: dict, bench: pd.Series, default: bool) -> dict
         "current_days": int((eq.index[-1] - pd.Timestamp(peak_at)).days),
         "years": years, "monthly": bp.months(eq, primary), "alternatives": alts, "reference": ref,
         "uidx_name": uidx_name, "uidx_short": uidx_short, "bm_col": bm_col, "bm_name": bm_name, "bm_late": bm_late,
+        "uidx_missing": uidx_missing,
         "summary_n500": sm500, "bm_risk": bm_risk, "mtd": mtd, "div_yield": dy, "div_yield_from": dy_from, "chart": chart,
         "tm_from": pd.Timestamp(tm.index[0]) if len(tm) else None, "windows_from": windows_from,
         "tm_window_from": tm_window_from,
