@@ -15,12 +15,18 @@ ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = ROOT / ".github" / "workflows"
 
 # The long-file audits' summaries as the build of 10 Oct 2026 wrote them
-# (run 38043565842), trimmed to what the limits read.
+# (run 38043565842), trimmed to what the limits read. Each reference's stocks and
+# common days are run 46574959032's (1 Dec 2026), and the symbol changes are the
+# 1 Dec inputs under the rule of S264 C10-015 (scripts/audit_limits.py).
+COMPARED = {ref: {"stocks": s, "common_days": d} for ref, (s, d) in al.LONG_COMPARED.items()}
 LONG = {
     "summary.json": {
-        "yahoo_levels": {"days_within_2pct": 0.8938}, "eod2_levels": {"days_within_2pct": 0.8774},
-        "tijori_levels": {"days_within_2pct": 0.9162}, "ss_levels": {"days_within_2pct": 0.9806},
-        "marketlens_levels": {"days_within_2pct": 0.8697}, "tejhq_levels": {"days_within_2pct": 0.4073},
+        "yahoo_levels": {"days_within_2pct": 0.8938, **COMPARED["yahoo"]},
+        "eod2_levels": {"days_within_2pct": 0.8774, **COMPARED["eod2"]},
+        "tijori_levels": {"days_within_2pct": 0.9162, **COMPARED["tijori"]},
+        "ss_levels": {"days_within_2pct": 0.9806, **COMPARED["ss"]},
+        "marketlens_levels": {"days_within_2pct": 0.8697, **COMPARED["marketlens"]},
+        "tejhq_levels": {"days_within_2pct": 0.4073, **COMPARED["tejhq"]},
         "breaks": [{"ref": "eod2", "who": "eod2", "n": 186}, {"ref": "eod2", "who": "ours", "n": 2},
                    {"ref": "marketlens", "who": "marketlens", "n": 400},
                    {"ref": "marketlens", "who": "ours", "n": 3}, {"ref": "ss", "who": "ss", "n": 45},
@@ -35,7 +41,7 @@ LONG = {
     "raw_summary.json": {
         "bar_exceptions": {"average price outside the range": 1372, "close below low": 137,
                            "close above high": 103},
-        "symbol_changes": {"no ISIN history": 218, "same ISIN": 95},
+        "symbol_changes": {"no ISIN history": 159, "same ISIN": 154, "same issuer, another ISIN today": 11},
         "calendar": {"dropped by the build (a holiday copy?)": 73},
     },
     "bse_fill_verify.json": {"share_of_cells_with_a_reference": 0.9858, "outlier_cells": 42},
@@ -72,6 +78,8 @@ def test_todays_history_audit_passes():
     ("summary.json", ("big_moves", "down disputed"), 3),
     ("screener_summary.json", ("level_shifts_ours_moved",), 266),
     ("raw_summary.json", ("calendar", "dropped by the build (a holiday copy?)"), 74),
+    ("raw_summary.json", ("symbol_changes", "no ISIN history"), 160),
+    ("raw_summary.json", ("symbol_changes", "ISIN changed"), 1),
     ("bse_fill_verify.json", ("outlier_cells",), 43),
     ("nse_long_report.json", ("unpriced",), ["TRIVENIPT", "NEWONE"]),
 ])
@@ -120,10 +128,64 @@ def test_a_missing_summary_or_section_fails():
     assert broken and all("no raw_summary.json" in b for b in broken)
     docs = copy.deepcopy(LONG)
     del docs["summary.json"]["yahoo_levels"]
-    assert al.check(docs, al.LONG_LIMITS) == ["summary.json: yahoo_levels / days_within_2pct: not in the summary"]
+    assert al.check(docs, al.LONG_LIMITS) == [f"summary.json: yahoo_levels / {key}: not in the summary"
+                                              for key in ("days_within_2pct", "stocks", "common_days")]
     docs = copy.deepcopy(LONG)
     docs["screener_summary.json"]["intervals_within_2pct"] = None
     assert al.check(docs, al.LONG_LIMITS) == ["screener_summary.json: intervals_within_2pct: no value"]
+
+
+def test_a_value_that_is_not_a_number_breaks_its_limit():
+    # S264 C10-012 (a): NaN < bound and NaN > bound are both False, so a NaN passed either kind.
+    docs = copy.deepcopy(LONG)
+    docs["summary.json"]["yahoo_levels"]["days_within_2pct"] = float("nan")
+    docs["raw_summary.json"]["bar_exceptions"]["close below low"] = float("nan")
+    assert al.check(docs, al.LONG_LIMITS) == [
+        "summary.json: yahoo_levels / days_within_2pct: nan is not a number (nothing was compared)",
+        "raw_summary.json: bar_exceptions / close below low: nan is not a number (nothing was compared)"]
+
+
+def test_a_reference_that_was_not_compared_fails_though_it_shows_no_breaks():
+    # S264 C10-012 (b): a reference missing from breaks_by read as 0 breaks, and TejHQ and
+    # MarketLens have no share limit, so nothing showed their comparison had run.
+    assert set(al.LONG_COMPARED) == set(al.LONG_BREAKS_OURS) | set(al.LONG_WITHIN_2PCT)
+    docs = copy.deepcopy(LONG)
+    docs["summary.json"]["breaks"] = [b for b in docs["summary.json"]["breaks"] if b["ref"] != "tejhq"]
+    del docs["summary.json"]["tejhq_levels"]
+    assert al.check(docs, al.LONG_LIMITS) == ["summary.json: tejhq_levels / stocks: not in the summary",
+                                              "summary.json: tejhq_levels / common_days: not in the summary"]
+    # Compared, but with far fewer stocks or days than the last audited build.
+    docs = copy.deepcopy(LONG)
+    docs["summary.json"]["marketlens_levels"].update(stocks=100, common_days=200_000)
+    assert [b.split(":")[1] for b in al.check(docs, al.LONG_LIMITS)] == [
+        " marketlens_levels / stocks", " marketlens_levels / common_days"]
+    # Down to the floor is fine.
+    docs = copy.deepcopy(LONG)
+    for ref, (stocks, days) in al.LONG_COMPARED.items():
+        docs["summary.json"][f"{ref}_levels"].update(stocks=int(stocks * al.COMPARED_FLOOR),
+                                                     common_days=int(days * al.COMPARED_FLOOR))
+    assert al.check(docs, al.LONG_LIMITS) == []
+
+
+def test_a_reference_sharing_no_stock_fails_the_limits_end_to_end(tmp_path):
+    # S264 C10-012: audit_long_prices wrote days_within_2pct NaN for a reference with no common
+    # stock, and the limits passed it.
+    import numpy as np
+
+    from scripts import audit_long_prices as alp
+
+    days = pd.bdate_range("2025-01-01", periods=120)
+    close = pd.Series(100 * np.exp(np.cumsum(np.random.default_rng(1).normal(0, 0.01, len(days)))), index=days)
+    pd.DataFrame({"AAA": close}).to_parquet(tmp_path / "ours.parquet")
+    pd.DataFrame({"ZZZ": close}).to_parquet(tmp_path / "ref.parquet")
+    alp.main(["--ours", str(tmp_path / "ours.parquet"), "--ref", f"yahoo={tmp_path / 'ref.parquet'}",
+              "--out", str(tmp_path / "audit")])
+    written = json.loads((tmp_path / "audit" / "summary.json").read_text())["yahoo_levels"]
+    docs = copy.deepcopy(LONG)
+    docs["summary.json"]["yahoo_levels"] = written
+    broken = al.check(docs, al.LONG_LIMITS)
+    assert [b.split(":")[1].strip() for b in broken] == [
+        "yahoo_levels / days_within_2pct", "yahoo_levels / stocks", "yahoo_levels / common_days"]
 
 
 def test_every_limit_is_a_named_constant_with_its_baseline():

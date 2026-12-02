@@ -195,10 +195,12 @@ def main(argv=None) -> int:
         t = levels(ours, ref).assign(ref=name)
         lv.append(t)
         good = t[t["days"] >= 60]
+        days = int(good["days"].sum())
         summary[f"{name}_levels"] = {
-            "stocks": int(len(good)), "common_days": int(good["days"].sum()),
-            "days_within_2pct": round(float((good["within_2pct"] * good["days"]).sum()
-                                            / good["days"].sum()), 4),
+            "stocks": int(len(good)), "common_days": days,
+            # No stock with 60+ common days: no share, written null (NaN is not valid JSON).
+            "days_within_2pct": round(float((good["within_2pct"] * good["days"]).sum() / days), 4)
+            if days else None,
             "stocks_99pct_within_2pct": int((good["within_2pct"] >= 0.99).sum()),
             "after_reference": {k: v for k, v in good["after_reference"].items() if v},
         }

@@ -77,9 +77,9 @@ Run after every long-file build (`nse_long_prices.yml` does, and publishes
 
 | Script | Answers | Reading the output |
 |---|---|---|
-| `scripts/audit_long_prices.py` | Same level as each reference? Level breaks and which side moved; every move beyond 21% confirmed, fake, disputed or unverified | `levels.csv`, `breaks.csv`, `big_moves.csv` |
+| `scripts/audit_long_prices.py` | Same level as each reference? Level breaks and which side moved; every move beyond 21% confirmed, fake, disputed or unverified | `levels.csv`, `breaks.csv`, `big_moves.csv`. The limits fail a reference compared on under 90% of the last audited run's stocks or days, and a share that is not a number: no breaks then means not compared, not clean (S264 C10-012) |
 | `scripts/audit_against_screener.py` | Screener point by point; lasting level steps voted on by the other references | `screener_*.csv` |
-| `scripts/audit_raw_bars.py` | NSE's raw rows: bar arithmetic, large dividends, ISIN lineage, calendar | `bar_integrity_exceptions.csv`, `large_dividends.csv`, `isin_lineage.csv`, `calendar_sync.csv` |
+| `scripts/audit_raw_bars.py` | NSE's raw rows: bar arithmetic, large dividends, ISIN lineage, calendar | `bar_integrity_exceptions.csv`, `large_dividends.csv`, `isin_lineage.csv`, `calendar_sync.csv`. ISIN lineage: `isin_history.csv` to June 2021, then the new symbol's ISIN today (`equity_l.csv`), judged on the issuer; another issuer fails the limits. A change neither covers is "no ISIN history" (159 of 324 on 1 Dec 2026, mostly before 2011), a count that may not grow (S264 C10-015) |
 | `scripts/audit_gaps_against_bse.py` | Every stretch of 5+ sessions the file has no price for: NSE-only gap, real suspension, or not checked | `bse_gap_verify.csv` (BSE code found by the fill's rule, `bse_fill.map_code`: ISIN first, price only when no ISIN finds one; another issuer's code is "not checked") |
 | build + `scripts/verify_bse_fill.py` | Which gaps were filled from BSE and why the others were not; do the filled days agree with the references | `bse_fill_gaps.csv`, `bse_fill_cells.csv`, `bse_fill_verify.json`, `bse_fill_verify_outliers.csv` |
 
