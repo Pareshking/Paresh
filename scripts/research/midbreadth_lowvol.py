@@ -8,6 +8,11 @@ entry block. Pass: >= +0.5 pts a year in the run and in both halves against the 
 deeper, above the 90th percentile of a null (the same months, a random fifth blocked, 20 seeds).
 
     python scripts/research/midbreadth_lowvol.py <nse_long_close.parquet> <regime_dir with states.csv>
+
+What the run measured (S264 C14-023, 2 Dec 2026; not re-run): the volatility rank runs over every column of the
+frame (every stock ever in the Nifty 500, forward-filled), not over that day's members. Non-members of the day count, and a
+name that has left the market keeps a flat price, so a volatility of 0, and ranks calmest. The blocked set is the most
+volatile fifth of all those columns, not exactly a fifth of the day's names.
 """
 import sys
 from pathlib import Path

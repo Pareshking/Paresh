@@ -218,9 +218,10 @@ def correspondence(served: str) -> tuple[str, dict | None, str | None]:
         f"describe the triggering commit.",
         "INFRASTRUCTURE"), None
 # The app emits its telemetry element as the LAST thing the script run does,
-# after all twelve tab bodies. Reading it the instant stTabs appears loses that
-# race every time and reports the deploy check unverifiable, which is what run
-# 32127263814 did. Wait for the element the way cold_start_probe.py does.
+# after the page's body (_nav.run() in app.py). Reading it the instant the
+# navigation appears loses that race every time and reports the deploy check
+# unverifiable, which is what run 32127263814 did (when the pages were still
+# st.tabs). Wait for the element the way cold_start_probe.py does.
 METRICS_WAIT_S = int(os.getenv("UMIYA_METRICS_WAIT_S", "180"))
 
 TABS = [

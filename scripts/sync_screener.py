@@ -1,14 +1,15 @@
 """Nightly screener.in pull, accumulated into our own price history.
 
-Separate from sync_data.py on purpose. That job is the Yahoo pipeline and the
-thing production ranks off today; this one builds a second, independent history
-that has to prove itself over weeks before anything depends on it. Coupling them
-would mean a screener outage could fail the run that feeds the live screener.
+This store is the ranking's first price source: sync_data.py's precompute and
+the app rank on Screener first and NSE for what it lacks (price_source.ranking_frames;
+owner, 2 Oct 2026, when Yahoo was retired). It runs in its own workflow
+(screener_sync.yml), apart from the daily sync, so a Screener outage cannot fail
+the run that refreshes the index lists and market caps.
 
-WHAT THIS BUYS. Screener serves a session the morning after it closes. Yahoo
-publishes an Indian session over a day and a half and sometimes stalls: on
-2026-09-17 it reached 378 of 750 symbols and stayed there for over two days,
-while screener had every missing name.
+WHY SCREENER. It serves a session the morning after it closes. Yahoo, the source
+before it, published an Indian session over a day and a half and sometimes
+stalled: on 17 Sep 2026 it reached 378 of 750 symbols and stayed there for over
+two days, while Screener had every missing name.
 
 WHAT IT COSTS. One request per symbol per night, paced, which put a 30-symbol
 sample at 1.74s each and projects the full universe at ~22 minutes.
@@ -16,7 +17,7 @@ sample at 1.74s each and projects the full universe at ~22 minutes.
 THE LIMIT THAT SHAPES EVERYTHING. Daily resolution reaches back about a year
 and is downsampled to weekly beyond it. There is no way to ask for more. So the
 archive cannot be bought in one request -- it is accumulated, one night at a
-time, which is why this job starts running before anything consumes it. Every
+time, which is why this job ran for weeks before anything read the store. Every
 night not collected is a day of daily history that cannot be recovered later.
 """
 

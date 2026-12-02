@@ -9,7 +9,9 @@
 //   2. every frame's web fonts have loaded (a frame drawn in the fallback font is sized wrong, then shrinks);
 //   3. the page's height and every frame's size have stopped changing (Streamlit sizes a component frame
 //      after it draws, and adds sections below as the run goes on).
-// Each wait has a ceiling, so a page that never settles is measured as it is and reported, as before.
+// Each wait has a ceiling (240 s for the run, 15 s for the frames). A wait that reaches it prints one line on
+// stderr naming the page and returns { settled: false, waitedMs }, and the page is measured as it is (S264 C10-002:
+// until 2 Dec 2026 the ceilings were hit silently, so no caller could know a page never settled).
 
 const poll = (p, ms) => p.waitForTimeout(ms);
 
@@ -24,9 +26,12 @@ export async function appFrame(p) {
   return p.mainFrame();
 }
 
+const pageName = p => { try { return p.url(); } catch { return 'the page'; } };
+
 export async function runFinished(p, { quiet = 4, every = 250, maxMs = 240000 } = {}) {
   let q = 0, f = await appFrame(p);
-  for (const t0 = Date.now(); q < quiet && Date.now() - t0 < maxMs;) {
+  const t0 = Date.now();
+  while (q < quiet && Date.now() - t0 < maxMs) {
     if (f.isDetached()) f = await appFrame(p);
     const busy = await f.evaluate(() => {
       const app = document.querySelector('[data-testid="stApp"]');
@@ -36,6 +41,9 @@ export async function runFinished(p, { quiet = 4, every = 250, maxMs = 240000 } 
     q = busy ? 0 : q + 1;
     await poll(p, every);
   }
+  const out = { settled: q >= quiet, waitedMs: Date.now() - t0 };
+  if (!out.settled) console.error(`settle: the Streamlit run on ${pageName(p)} did not finish within ${maxMs / 1000} s; measured as it is`);
+  return out;
 }
 
 async function frameSizes(p) {
@@ -50,15 +58,21 @@ async function frameSizes(p) {
 export async function framesStill(p, { every = 300, same = 3, maxMs = 15000 } = {}) {
   for (const f of p.frames()) await f.evaluate(() => document.fonts && document.fonts.ready).catch(() => {});
   let last = await frameSizes(p), n = 0;
-  for (const t0 = Date.now(); n < same && Date.now() - t0 < maxMs;) {
+  const t0 = Date.now();
+  while (n < same && Date.now() - t0 < maxMs) {
     await poll(p, every);
     const now = await frameSizes(p);
     n = now === last ? n + 1 : 0; last = now;
   }
+  const out = { settled: n >= same, waitedMs: Date.now() - t0 };
+  if (!out.settled) console.error(`settle: ${pageName(p)} was still changing size after ${maxMs / 1000} s; measured as it is`);
+  return out;
 }
 
 // After load, a tap, a resize or a section opened: the run is over and every frame is still.
-export async function settle(p, opts = {}) {
-  await runFinished(p, opts);
-  await framesStill(p, opts);
+// Each wait takes its own options ({ run: { maxMs }, still: { maxMs } }), so one ceiling never sets the other.
+export async function settle(p, { run = {}, still = {} } = {}) {
+  const r = await runFinished(p, run);
+  const s = await framesStill(p, still);
+  return { settled: r.settled && s.settled, run: r, still: s };
 }

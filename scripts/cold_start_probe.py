@@ -2,7 +2,7 @@
 
 A cold start is not "the app after a deploy" — it is the first session to
 reach a container whose /tmp cache is empty, because that session is the one
-that pays for the full 752-symbol download. This probe therefore does not
+that pays for every load and computation the cache would have held. This probe therefore does not
 assume coldness from the fact that a deploy happened; it reads the cache
 snapshot the application records before any fetch runs and refuses to report
 a cold measurement unless the container actually was cold.
@@ -14,8 +14,10 @@ Two clocks are combined:
   when the page became fully interactive.
 * Process-side, recorded by src/core/startup_metrics and published in a
   hidden element: per-stage durations (universe, price history, market caps,
-  quant engine) and the fetch counters (Yahoo batches, individual
-  retries, market-cap fallback and sequential retries, missing symbols).
+  quant engine), the counters (memo misses, market-cap download attempts,
+  compute-gate waits) and the facts (symbol counts, the price source and its
+  coverage, where the market caps came from). Every key the app records is
+  printed, so a new one needs no change here.
 
 The process-side numbers survive across sessions, so the real cold-start cost
 is still readable even if something else connected to the container first.
@@ -50,6 +52,30 @@ TABS = [
     "Dashboard", "Actions", "Screener", "Portfolio", "Market", "Indices", "Sectors",
     "Watchlist", "Backtest", "Configuration", "Guide",
 ]
+
+
+# Printed in the header already.
+FACTS_SHOWN_ABOVE = ("cache_at_startup", "cold_container")
+FACT_WIDTH = 120
+
+
+def fact_lines(facts: dict) -> list[str]:
+    """Every fact the app recorded, sorted by name, each value cut to FACT_WIDTH characters.
+
+    Until 2 Dec 2026 this printed a list of 13 names, 7 of which no code had written since Yahoo was retired on
+    2 Oct 2026, while facts the app does write (price_source, price_coverage, ranking_precompute) were left out
+    (S264 C11-001). The stages and counters were already printed whole for the same reason.
+    """
+    lines = []
+    for k in sorted(facts):
+        if k in FACTS_SHOWN_ABOVE:
+            continue
+        v = facts[k]
+        text = v if isinstance(v, str) else json.dumps(v, default=str)
+        if len(text) > FACT_WIDTH:
+            text = text[:FACT_WIDTH - 3] + "..."
+        lines.append(f"  {k:<32}: {text}")
+    return lines or ["  (none recorded)"]
 
 
 def wait_until_reachable(session: requests.Session) -> dict:
@@ -288,15 +314,9 @@ def main() -> None:
     elif not metrics_blob:
         print("  NOTE: no telemetry was published, so nothing can be said "
               "about the cache state from counters.", flush=True)
-    print("\n-- coverage --", flush=True)
-    for k in ("universe_symbols", "price_path", "price_symbols_requested",
-              "price_missing_after_batches", "price_series_returned",
-              "mcap_path", "mcap_symbols_requested", "mcap_symbols_resolved",
-              "mcap_symbols_missing", "mcap_yfinance_fallback_symbols",
-              "mcap_threaded_requested", "mcap_threaded_failed",
-              "script_run_completed_at_s"):
-        if k in facts:
-            print(f"  {k:<32}: {facts[k]}", flush=True)
+    print("\n-- facts --", flush=True)
+    for line in fact_lines(facts):
+        print(line, flush=True)
     if report.get("tabs_missing"):
         print(f"\n  MISSING TABS: {report['tabs_missing']}", flush=True)
     print("====================================================", flush=True)

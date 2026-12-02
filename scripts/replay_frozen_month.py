@@ -19,6 +19,14 @@ checks, against the frozen ledger row and data/record_books.json:
      and the ledger's rounded values exactly;
   4. the replay's book equals the stored book, name for name.
 
+The replay runs TODAY's code (src/engine/backtester.run_backtest) on those
+inputs, not the code that froze the month. An argument the bundle does not
+record takes today's default: fill_rule_from, for one, is not recorded, so it
+is rebalance_calendar.LAST_SESSION_FILL_FROM as the code stands. The bundle's
+code_sha is not compared with HEAD, and its `config` and `screener_store`
+members are kept as evidence but not read here. So a PASS says today's code
+reproduces the month; a FAIL can be a code change as well as a data change.
+
 Exits 0 when every check holds, 1 otherwise. Reads only; writes nothing.
 `--system` takes the ledger's key: 750, nano, combined, 1000, shadow, shadow_high90...
 """

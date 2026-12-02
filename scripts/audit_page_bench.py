@@ -4,8 +4,8 @@
 Starts `streamlit run app.py` with an empty cache directory (a cold start),
 then opens each page of the menu in turn in headless Chromium and records:
 
-  seconds   from navigation until the script has run and then stayed
-            not-running for 1.5 s (stApp's data-test-script-state)
+  seconds   from navigation until the script state (stApp's
+            data-test-script-state) has read notRunning for 1.5 s
   rss_mb    the server's resident memory (process + children) afterwards
   peak_mb   the highest resident memory sampled (every 100 ms) during the load
   errors    Streamlit exception boxes rendered on the page
@@ -31,8 +31,26 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGES = ["", "portfolio", "actions", "sectors", "watchlist",
-         "market", "indices", "backtest", "configuration", "guide", "?stock=RELIANCE"]
+
+
+def menu_pages(app: Path = ROOT / "app.py") -> list[str]:
+    """The menu's url paths, read from app.py's st.Page calls in source order ("" is the default page). Until
+    2 Dec 2026 this was a typed list that had missed the Screener page (S264 C10-014). A page whose url_path is
+    not a literal (the redirects of moved pages) is not in the menu and is skipped."""
+    import ast
+    calls = [n for n in ast.walk(ast.parse(app.read_text(encoding="utf-8")))
+             if isinstance(n, ast.Call) and getattr(n.func, "attr", None) == "Page"]
+    paths = []
+    for call in sorted(calls, key=lambda n: (n.lineno, n.col_offset)):
+        kw = {k.arg: k.value for k in call.keywords}
+        if isinstance(kw.get("default"), ast.Constant) and kw["default"].value is True:
+            paths.append("")
+        elif isinstance(kw.get("url_path"), ast.Constant):
+            paths.append(kw["url_path"].value)
+    return list(dict.fromkeys(paths))
+
+
+PAGES = menu_pages() + ["?stock=RELIANCE"]
 SETTLE_S = 1.5
 PAGE_TIMEOUT_S = 300
 
@@ -74,16 +92,18 @@ class Sampler(threading.Thread):
 
 
 def _wait_idle(page, t0: float) -> float:
-    """Seconds from t0 until Streamlit's running indicator has been absent for SETTLE_S."""
+    """Seconds from t0 until the app's script state has read notRunning for SETTLE_S.
+
+    stApp carries data-test-script-state: initial -> running -> notRunning. A run that ends before the first
+    100 ms read is never seen as "running"; until 2 Dec 2026 such a page waited the full PAGE_TIMEOUT_S and
+    recorded NaN (S264 C10-014). Now notRunning held for SETTLE_S counts whether or not the run was seen, the
+    rule scripts/_settle.mjs uses."""
     page.wait_for_selector('[data-testid="stApp"]', timeout=PAGE_TIMEOUT_S * 1000)
-    quiet_since, seen_run = None, False
+    quiet_since = None
     while time.perf_counter() - t0 < PAGE_TIMEOUT_S:
-        # stApp carries data-test-script-state: initial -> running -> notRunning.
         state = page.get_attribute('[data-testid="stApp"]', "data-test-script-state")
         now = time.perf_counter()
-        if state == "running":
-            seen_run = True
-        if state != "notRunning" or not seen_run:
+        if state != "notRunning":
             quiet_since = None
         elif quiet_since is None:
             quiet_since = now

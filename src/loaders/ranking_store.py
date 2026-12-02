@@ -76,7 +76,7 @@ def actions_digest(applied: list[dict[str, Any]] | None) -> str:
     passing: exactly the hit-that-should-have-been-a-miss the rest of this
     module exists to prevent.
 
-    Not hypothetical. The daily sync publishes the ranking at step 5d and
+    Not hypothetical. The daily sync publishes the ranking at its precompute step and
     re-scans for corporate actions afterwards, so the run of 2026-09-16
     precomputed with 12 applied events and then appended a thirteenth (PGIL,
     2026-08-03) to the log the app reads. One run, two event sets, one

@@ -18,6 +18,13 @@ Runs (each the page's default unless named):
 Industry labels: model_record.record_sector_map, as the record and
 portfolio_history use (the page builds its own map from the screener's rows;
 the two can differ for a few former members).
+
+Two outputs carry dates typed in when the mock-up was drawn (Oct 2026), not
+read from the data: tm_years["2026_to_oct"] is Total Market from the last
+close on or before 31 Dec 2025 to the last on or before 30 Oct 2026, whatever
+later sessions the store holds; and nifty500_div_yield["mean_2012_2026"] is the
+mean over whatever span the store holds, whose start is its "first" field. A
+re-run after Oct 2026 must re-read both before quoting them.
 """
 from __future__ import annotations
 

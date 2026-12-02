@@ -12,8 +12,10 @@ Steps
      the price moved by its factor (src/loaders/nse_adjusted.py).
   3. Prices: per stock, how far NSE-adjusted / Screener wanders over the last
      400 sessions. Two correctly adjusted series differ by a constant at most.
-  4. Rankings, for each system: the published table (Screener, Yahoo for
-     gaps -- what users see) against the same pipeline run on NSE's prices.
+  4. Rankings, for each system: the published table (what users see, ranked
+     on Screener's store with NSE for what it lacks) against the ranking code
+     run on NSE's closes alone. The NSE side has no highs or lows, so a figure
+     built on them can differ for that reason alone; the report says so.
 
     python scripts/nse_compare.py --screener screener_prices.parquet \\
         --published-dir .
@@ -143,7 +145,12 @@ def read_nse(
 
 
 def rank(src, symbols, idx_info, mcaps):
-    """The ranking pipeline exactly as the nightly precompute runs it."""
+    """The nightly precompute's ranking code (scripts/sync_data.py) on closes only.
+
+    Not exactly the nightly's run: that one passes the store's highs and lows when its source has them
+    (src.intraday), and this passes the close as high and low, no highs or lows to the engine, and
+    intraday=False.
+    """
     from src.core.config import DEFAULT_LOOKBACK_WEIGHTS
     from src.engine import pipeline
     from src.engine.corporate_actions import adjust_ohlc, load_events
@@ -246,6 +253,8 @@ def main(argv: list[str] | None = None) -> int:
     caps = (mcap_frame.drop_duplicates("symbol").set_index("symbol")["mcap"]
             if mcap_frame is not None else pd.Series(dtype=float))
     out.append("## 4. Rankings: published (Screener) against NSE\n")
+    out.append("The NSE side is ranked on closes only; the published table read the store's highs and lows "
+               "where it has them, so a figure built on highs or lows can differ for that reason alone.\n")
     progress("step 4: rankings, per system")
     base = fetch_indices_data(["NIFTY TOTAL MARKET"])
     extra = xl.members()

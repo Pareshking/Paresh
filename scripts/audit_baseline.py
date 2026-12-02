@@ -14,9 +14,13 @@ and later recomputes them again so a change can be compared exactly.
 Inputs pinned in <dir>/inputs (sha256 in manifest.json):
   screener_prices.parquet   the release store the 750 is ranked from
   rankings.parquet          the nightly's published ranking (for comparison)
+  universe.parquet          the Nifty Total Market list at capture (from 2 Dec 2026;
+                            an older capture without it reads today's list, and says so)
   market_caps.parquet       what fetch_market_caps returned at capture
-Repository data (data/*, the git commit) is pinned by the commit in the
-manifest: check on a branch whose data/ differs and the comparison says so.
+NSE's closes (data/nse_prices) and the benchmark (data/benchmarks.csv; the
+5-year window counts back from its last row) are read from data/, which is
+pinned by the commit in the manifest: check on a branch whose data/ differs and
+the comparison says so.
 
 Outputs (<dir>/outputs, or <dir>/check for a check):
   ranking_750.parquet       sync_data._precompute_rankings, the nightly's own function
@@ -95,7 +99,10 @@ def capture_inputs(inputs: Path) -> dict:
     from src.loaders.indices_loader import fetch_indices_data
     from src.loaders.mcap_loader import fetch_market_caps
 
-    universe = fetch_indices_data(["NIFTY TOTAL MARKET"])
+    universe = fetch_indices_data(["NIFTY TOTAL MARKET"]).reset_index(drop=True)
+    universe.to_parquet(inputs / "universe.parquet", index=False)
+    files["universe.parquet"] = {"sha256": _sha256(inputs / "universe.parquet"),
+                                 "rows": int(len(universe))}
     symbols = universe["Symbol"].unique().tolist()
     mcaps = fetch_market_caps(symbols)
     pd.DataFrame({"Symbol": mcaps.index, "MarketCap": mcaps.values}).to_parquet(
@@ -103,6 +110,18 @@ def capture_inputs(inputs: Path) -> dict:
     files["market_caps.parquet"] = {"sha256": _sha256(inputs / "market_caps.parquet"),
                                     "symbols": int(len(mcaps))}
     return files
+
+
+def pinned_universe(inputs: Path) -> pd.DataFrame:
+    """The universe the capture ranked: <inputs>/universe.parquet, or today's list for a capture made before
+    it was pinned (S264 C10-010). Today's list is read from the committed data/indices copy while its stamp is
+    fresh and downloaded otherwise, so an old capture can be checked against a different list."""
+    path = inputs / "universe.parquet"
+    if path.exists():
+        return pd.read_parquet(path)
+    from src.loaders.indices_loader import fetch_indices_data
+    print(f"  {path.name} is not in this capture: ranking today's Nifty Total Market list instead")
+    return fetch_indices_data(["NIFTY TOTAL MARKET"])
 
 
 def compute(inputs: Path, out: Path) -> dict:
@@ -121,12 +140,11 @@ def compute(inputs: Path, out: Path) -> dict:
     from src.engine.backtester import run_backtest
     from src.engine.track_record import TRACK_RECORD_CONFIG
     from src.loaders import nse_prices, price_source, screener_loader
-    from src.loaders.indices_loader import fetch_indices_data
     from src.loaders.price_loader import fetch_benchmark_history
     stage("imports", t)
 
     t = time.perf_counter()
-    universe = fetch_indices_data(["NIFTY TOTAL MARKET"])
+    universe = pinned_universe(inputs)
     symbols = universe["Symbol"].unique().tolist()
     mc = pd.read_parquet(inputs / "market_caps.parquet")
     mcaps = pd.Series(mc["MarketCap"].values, index=mc["Symbol"].values)

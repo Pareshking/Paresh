@@ -1,17 +1,26 @@
-"""R2 retention for the two large daily datasets. Dry run unless told otherwise.
+"""R2 retention: which dated copies each dataset keeps. Dry run unless told otherwise.
 
-Owner-approved policy, 2026-09-25: for `prices/yahoo` and (added the same
-day) `prices/screener`, keep the last KEEP_DAILY as_of dates plus the last
-as_of of every calendar month. Every other dataset keeps its full history and
-is never touched here -- except a RETIRED dataset, which goes entirely.
-Retired since 2026-10-02 (owner: delete all Yahoo data from R2): `prices/yahoo`,
-`prices/yahoo/raw`, `app/prices_snapshot` and `app/prices_extra`.
+The policy as it stands (2 Dec 2026), one table below for each row:
 
-Retired (owner, 2026-09-27: "Delete both folders"): `snapshots/application`,
-no longer published since 2026-09-25 and never read from R2, and
-`prices/yahoo/bootstrap`, the one-off seed the nightly `prices/yahoo` history
-has covered since. Every pointer, manifest and payload under each goes; a
-manifest naming a payload outside the dataset's own root refuses the run.
+  kept dates                          datasets                        table
+  last KEEP_DAILY (7) + month-ends    prices/screener                 RETAINED_DATASETS
+  newest 2, no month-ends             prices/nse_long_close, _value,  KEEP_LATEST_ONLY
+                                      _report
+  newest 1 (protected, thinned)       bse/daily                       PROTECTED_KEEP_NEWEST
+  every date, superseded revisions    snapshots/rankings,             PROTECTED_SUPERSEDED_ONLY
+  within a date dropped               _nano, _combined, _1000
+  none: deleted whole                 the Yahoo datasets (owner,      RETIRED_DATASETS
+                                      2 Oct 2026), snapshots/
+                                      application, and the copies
+                                      nothing reads (S195, S224 (d))
+  every date, never touched           everything else, and by name    PROTECTED_DATASETS
+                                      the reference histories and
+                                      NSE's own files
+
+prices/screener's rule is the owner's of 25 Sep 2026, first written for
+prices/yahoo too (retired with the rest of Yahoo on 2 Oct 2026). For a retired
+dataset every pointer, manifest and payload goes; a manifest naming a payload
+outside the dataset's own root refuses the run.
 
 What goes, for each as_of date that is not kept:
     archive/manifests/<dataset>/<as_of>/current.json        (the pointer)
@@ -34,8 +43,12 @@ Safety, in order:
 - The newest as_of is always kept, so every reader that resolves "current"
   finds exactly what it found before.
 - Nothing is deleted without --apply AND --expect-deletes N, where N is the
-  count the dry run printed. If the archive changed in between, the counts
-  differ and nothing happens.
+  count a dry run printed. If the archive changed in between, the counts
+  differ and nothing happens. By hand, N is the count a person read. The
+  weekly scheduled run passes its own plan's count from a step earlier, so
+  there it catches only a publish between the two steps; what bounds a
+  scheduled run is --max-deletes SCHEDULED_MAX_DELETES (100): a larger plan
+  stops and waits for a person to dispatch it with the count.
 - Pointer first, then manifests, then payloads: a reader can never resolve a
   date whose payload is already gone.
 
@@ -56,12 +69,12 @@ from src.storage.r2 import R2Archive, R2Config
 
 KEEP_DAILY = 7
 
-# dataset -> the key root its payloads are published under (daily_sync.yml:
-# `--key-root archive/prices/yahoo` and `--key-root snapshots/application`;
-# screener_sync.yml: `--key-root archive/prices/screener`). Each nightly
-# Screener store is the whole history (~5 MB), so older copies add nothing the
-# newest does not hold. prices/screener/bootstrap is a separate dataset and,
-# like every nested one, is never matched here.
+# dataset -> the key root its payloads are published under (screener_sync.yml:
+# `--key-root archive/prices/screener`; nse_long_prices.yml:
+# `--key-root archive/prices/nse_long_<kind>`). Each nightly Screener store is
+# the whole history (~5 MB), so older copies add nothing the newest does not
+# hold. prices/screener/bootstrap is a separate dataset and, like every nested
+# one, is never matched here.
 RETAINED_DATASETS: dict[str, str] = {
     "prices/screener": "archive/prices/screener",
     # The 2010+ backtest's long NSE file (nse_long_prices.yml, Saturdays), each
@@ -73,15 +86,13 @@ RETAINED_DATASETS: dict[str, str] = {
 }
 
 # Retained datasets that keep fewer daily copies than KEEP_DAILY (month-ends are
-# still kept). None now: prices/ss moved to KEEP_LATEST_ONLY below.
+# still kept). None now: prices/ss was here, then in KEEP_LATEST_ONLY, and is
+# retired (RETIRED_DATASETS, 24 Nov 2026).
 RETAINED_KEEP_DAILY: dict[str, int] = {}
 
-# Datasets that keep only their newest N dates, no month-ends. prices/ss: each
-# copy is the whole SS history (~37 MB); nothing reads it from R2 -- ss_sync
-# restores from the release's ss_* files and stops rather than fall back -- so
-# R2 holds it only as a rollback, and the newest three are that rollback
-# (owner, 15 Nov 2026: three dailies; 17 Nov 2026, S141: no month-ends either,
-# which grew it by ~445 MB a year).
+# Datasets that keep only their newest N dates, no month-ends: the long NSE
+# file's three parts (see RETAINED_DATASETS). prices/ss kept its newest three
+# here (owner, 15 and 17 Nov 2026, S141) until it was retired on 24 Nov 2026.
 KEEP_LATEST_ONLY: dict[str, int] = {
     "prices/nse_long_close": 2,
     "prices/nse_long_value": 2,
@@ -93,8 +104,8 @@ KEEP_LATEST_ONLY: dict[str, int] = {
 RETIRED_DATASETS: dict[str, str] = {
     "snapshots/application": "snapshots/application",
     "prices/yahoo/bootstrap": "archive/prices/yahoo/bootstrap",
-    # Owner: "delete all Yahoo data from R2". daily_sync no longer publishes any
-    # of these; the app reads the Yahoo files from the GitHub release only.
+    # Owner, 2 Oct 2026: "delete all Yahoo data from R2". Nothing publishes or
+    # reads any of these on R2 since Yahoo was retired that day.
     "prices/yahoo": "archive/prices/yahoo",
     "prices/yahoo/raw": "archive/prices/yahoo/raw",
     "app/prices_snapshot": "snapshots/app_prices",

@@ -15,9 +15,11 @@ Writes
                                the same "Stocks that qualify" as the 750's (S193 A6).
 
 Prices: the backtest's long NSE file (src/loaders/nse_long.py), which holds the
-stocks that have since left the index. Run by daily_sync after the membership
-record is updated. Exit 0 with a warning when the long file is unreachable: the
-committed files are kept.
+stocks that have since left the index. Run by the NSE long price file workflow
+(nse_long_prices.yml) straight after it publishes the long file; that workflow
+follows the daily sync's night run, so the membership record is updated by then.
+Exit 0 with a warning when the long file is unreachable: the committed files are
+kept.
 """
 
 from __future__ import annotations
@@ -49,7 +51,7 @@ HL_WINDOWS = (52, 126, 252)
 CHART_FIELDS = [f"{t.lower()}_{p[:-1]}" for t in ("EMA", "SMA") for p in MA_PERIODS] + [
     f"hl{w}_{k}" for w in HL_WINDOWS for k in ("highs", "lows", "total")]
 UNIVERSES = {"total_market": "nifty_total_market", "nifty500": "nifty_500"}
-# Prices from a year before the start, so the EMAs and the 52W window are full.
+# Prices from two years before the start, so the EMAs and the 52W window are full.
 WARMUP = pd.DateOffset(years=2)
 
 

@@ -230,10 +230,12 @@ def main() -> int:
     if info["unclassified"]:
         print(
             "\n  Unclassified sessions match no standard split ratio. The usual "
-            "cause is a demerger or spin-off, which yfinance does NOT adjust "
-            "for: the parent's price legitimately falls, but shareholders "
-            "received stock in the new entity, so no economic loss occurred. "
-            "The backtest still reads it as a loss."
+            "cause is a demerger or spin-off: the parent's price falls, but "
+            "shareholders received stock in the new entity, so no economic loss "
+            "occurred. Screener restates the parent's history some days later. "
+            "Until then the logged step is neutralised before ranking, except "
+            "an F&O stock's, which counts as a real move until Screener "
+            "restates it (owner, 25 Sep 2026)."
         )
 
     log["events"] = dict(sorted(events.items()))

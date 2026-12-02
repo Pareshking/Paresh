@@ -5,7 +5,12 @@ Screener store happened to be built rather than on anything it guards. The
 owner's direction (2026-09-25): collect Screener daily and let the history
 fill in as time passes. So the checks are:
 
-- SHAPE: dates strictly increasing and unique, every row an NSE session.
+- SHAPE: dates strictly increasing and unique, and every row marked
+  is_session and market "NSE". build_trading_sessions.py writes those two
+  columns as constants, so they guard against a file from another builder;
+  no date is compared with NSE's calendar, and a weekend or holiday date in
+  the Screener store would pass (NSE has held weekend sessions, so a calendar
+  check would need NSE's own list).
 - DAILY RECENT YEAR: the last 365 calendar days hold at least
   MIN_RECENT_SESSIONS sessions (NSE trades ~248 a year); a store that fell
   back to weekly points fails.

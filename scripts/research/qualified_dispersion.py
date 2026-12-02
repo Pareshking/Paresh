@@ -33,6 +33,14 @@ def monthly_readings(close: pd.DataFrame) -> pd.DataFrame:
     # where the engine asks for 126, so it called a stock unqualified that the
     # engine scores, and it hardcoded 50 and 0.8 beside a config that holds
     # them. `> 0` is the engine's third condition.
+    # The 52-week high below is the last 252 rows, which is no longer the
+    # engine's only rule: since the owner's 24 Nov 2026 decision the engine
+    # takes the calendar year (backtester._rolling_high_at) and keeps the 252
+    # rows only to replay record months signalled before
+    # TRACK_RECORD_CONFIG["high_rule_from"] (30 Nov 2026). The live Screener and
+    # the Backtest page use the calendar year throughout. This study's readings
+    # match the record's months before that date, not the page (S264 C14-024;
+    # not re-run).
     cfg = TRACK_RECORD_CONFIG
     ema = close.ewm(span=cfg["ema_period"]).mean()
     high = close.rolling(252, min_periods=HIGH_52W_MIN_OBSERVATIONS).max()
