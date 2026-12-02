@@ -1,0 +1,45 @@
+file	lines_read	symbols	status	notes
+scripts/_page_dates.mjs	1-203	0	done	S164 date check; imported by number_format_audit.mjs/glossary_audit.mjs (CI) and page_dates_audit.mjs; C10-003
+scripts/_page_text.mjs	1-71	0	done	shared page read for the text audits; C10-001
+scripts/_settle.mjs	1-64	0	done	settle wait used by 6 page audits; C10-002
+scripts/_streamlit_nav.py	1-393	11	done	mech TEST-ONLY refuted: imported via sys.path by production_qa.py (v1-production-qa.yml), cold_start_probe.py, portfolio_production_qa.py; C10-004, C10-005
+scripts/actions_minutes.py	1-112	6	done	manual workflow actions_minutes.yml; args START END match; hard-coded default repo only
+scripts/alert_green_scan.py	1-246	12	done	scheduled_failure_alert.yml + schedule_watchdog.yml, no flags; PUSH_WATCHED matches yml if:; C10-006, C10-007
+scripts/app_pack.py	1-94	5	done	app_pack.yml (no flags; --check never passed by a workflow); C10-008, C10-009
+scripts/audit_against_screener.py	1-154	3	done	nse_long_prices.yml --ours/--screener/--out match; --since never passed (default 2008); feeds audit_limits; C10-013
+scripts/audit_baseline.py	1-258	11	done	manual (docs/AUDIT_PLAN.md:99), unreachable confirmed; all imported symbols exist; C10-010
+scripts/audit_gaps_against_bse.py	1-153	4	done	documented manual tool (DATA_CORRECTNESS.md:83,103); TEST-ONLY confirmed as manual; C10-011
+scripts/audit_limits.py	1-245	9	done	nse_long_prices.yml long --audit --report and nse_history_audit.yml history --audit match; C10-011, C10-012
+scripts/audit_long_prices.py	1-224	7	done	nse_long_prices.yml --ours/--ref x6/--no-confirm x2/--out match; C10-012, C10-013
+scripts/audit_page_bench.py	1-168	8	done	manual (docs/AUDIT_PLAN.md), unreachable confirmed; C10-014
+scripts/audit_raw_bars.py	1-228	7	done	nse_long_prices.yml --pack/--ours/--actions/--out match; feeds audit_limits raw limits; C10-015
+scripts/bse_bhavcopy.py	1-179	8	done	bse_daily.yml --mode download --out --start / --mode build --raw --out [--base] match; --end/--calendar/--workers never passed (defaults); C10-016, C10-017
+scripts/build_backtest_reference.py	1-182	6	done	backtest_reference.yml, no flags (--long/--out defaults); refutes mech UNREACHABLE for scripts/research/rebalance_rules_after_tax.py and cost_and_index_tax.py (imported here); C10-018, C10-019
+scripts/build_benchmark_indices.py	1-156	5	done	daily_sync.yml --update (|| echo warning); --seed/--nse-only manual; --strict never passed; C10-020, C10-022
+scripts/build_benchmarks.py	1-303	11	done	daily_sync.yml --update --bundles match; other modes manual (docstring); C10-020, C10-021
+scripts/build_breadth_history.py	1-162	5	done	nse_long_prices.yml (no flags); 252 window is the calendar year via breadth._rolling_extremes (checked); C10-023, C10-024
+scripts/build_classification_history.py	1-112	3	done	called from r2_historical_evidence_bootstrap.py (fetch-depth 0); r2-focused-validation only compiles it; C10-025
+scripts/build_extra_universe.py	1-115	3	done	daily_sync.yml (no flags; --force manual); crore = /1e7 correct; C10-026
+scripts/build_fonts.py	1-54	1	done	manual build-time tool (documented), unreachable confirmed; C10-029
+scripts/build_isin_history.py	1-80	2	done	manual one-off (PRICE_PIPELINE.md:530), unreachable confirmed; DTZ007 naive date harmless (date-only)
+scripts/build_market_cap_history.py	1-125	4	done	mech prod-reachable refuted: only path filters/compileall/tests name it; C10-027, C10-028
+scripts/build_membership_history.py	1-196	4	done	daily_sync.yml (no flags; || echo warning); r2 bootstrap; --all-research-indices/--dry-run/--path manual; C10-030
+scripts/build_momentum_health.py	1-202	6	done	momentum_health.yml (no flags; --check-against manual); C10-031
+scripts/build_nse_long_prices.py	1-304	7	done	nse_long_prices.yml --since/--out/--pack/--actions-pack/--bse match; --until/--workers defaults; lost R2 sessions fail the run (good); C10-033, C10-034
+scripts/build_tejhq_actions.py	1-70	2	done	manual one-off (DATA_CATALOGUE.md:86, DATA_AUDIT_2026-11-24.md:472), unreachable confirmed; C10-035
+scripts/build_trading_sessions.py	1-63	2	done	r2_observed_trading_sessions.yml and r2_session_continuity_audit.yml --prices/--output match; sessions observed in the Screener store (weekly before its last year), not a calendar
+scripts/build_weekly_fill_extra.py	1-354	12	done	daily_sync.yml --nano --with-nifty-1000 --if-missing (exit 3 -> rebuild with --raw-pack/--actions-pack/--actions-list r2/--bse) match; --with-nifty-1000 no-op; C10-036, C10-037
+scripts/canonical_parity_check.py	1-396	5	done	canonical_parity.yml and nse_prices_backfill.yml --report match; gate fails loud on coverage/benchmark/basis; C10-038, C10-039
+scripts/chart_hover_audit.mjs	1-69	0	done	v1-full-validation.yml url + widths match; fails on no frame / no hover change; ok
+scripts/check_dashboard_requirements.mjs	1-99	0	done	v1-full-validation.yml 8 pages (url, doc) match; Dashboard/Portfolio lists via headless_smoke.py; C10-040
+scripts/check_corporate_actions.py	1-242	5	done	daily_sync.yml --fail-on-new (exit 1 find / 2 not run, both warned), screener_sync.yml --source screener --fail-on-new, weekly_full_sync.yml (no flags); --threshold/--log/--dry-run manual; C10-041
+scripts/check_index_anchor.py	1-121	6	done	nse_reference_sync.yml (no flags; --dry-run manual); C10-042
+scripts/check_long_against_screener.py	1-79	2	done	nse_long_prices.yml --long/--screener match; --sessions default 60; log(1.5) band symmetric, checked
+scripts/check_long_publish.py	1-76	4	done	nse_long_prices.yml --new/--old match; C10-043
+scripts/check_nifty500_against_wayback.py	1-146	6	done	manual (DATA_CORRECTNESS.md section 8), unreachable confirmed; needs PYTHONPATH (imports src without sys.path); B905 zip lengths equal (same frame)
+scripts/check_observed_sessions.py	1-95	3	done	r2_observed_trading_sessions.yml --path match; C10-044
+scripts/check_ranking_frames.py	1-85	2	done	monthly_track_record.yml/nse_prices_backfill.yml --published and screener_sync.yml --store match; ok
+scripts/check_screener_outvotes.py	1-84	1	done	screener_sync.yml --store/--ss match; --days default 45; C10-045
+scripts/ci_already_validated.py	1-72	3	done	v1-full-validation.yml positional sha tree match; rule sound (tree equality + passed PR run; API error -> full run); ok
+scripts/check_symbol_changes.py	1-308	7	done	daily_sync.yml --fail-on-new match; --screener never passed; PLW2901 at 147 harmless; C10-046
+scripts/classify_missing.py	1-224	7	done	daily_sync.yml (no flags) and weekly --refresh match; --dry-run manual; B905 zips over one frame (equal lengths); C10-047

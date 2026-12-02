@@ -1,0 +1,20 @@
+file	lines_read	symbols	status	notes
+src/engine/__init__.py	1-3	0	done	package docstring only
+src/engine/actions.py	1-151	5	done	preview selection via backtester._select_holdings; shares floor int(capital*w//p) (test-only); findings 015-018
+src/engine/backtest_export.py	1-293	9	done	ZIP of rules+trades; fractions x100 for Return; rules text partly fixed; findings 019-020
+src/engine/backtest_page.py	1-331	19	done	calendar 365.25 a-year (None under a year); months() first-month bug when fill on last session; findings 021-023 (and note in 002)
+src/engine/backtester.py	1-2257	37	done	T signal / T+1 close fill, buy-and-hold accrual from T+2, cost on one-way turnover x bps on first accrual day; CAGR 365.25 calendar, vol/Sharpe 252; findings 001-012, 022, 050
+src/engine/book_exposure.py	1-97	6	done	PIT size tiers by membership_history; weights in percent; finding 024 (and 026)
+src/engine/book_risk.py	1-171	4	done	vol ddof=0 x sqrt(252), beta cov/var; holes dropped by pct_change+fillna(0); findings 025-027
+src/engine/breadth.py	1-263	5	done	denominator = observed (price & MA/extreme) and members; calendar-year extremes; findings 028-029
+src/engine/calendar_momentum.py	1-531	15	done	month windows on-or-after (returns), 52W window on-or-before; Sharpe = log ret / (pop SD x sqrt(n)); winsorise 3sd -> z -> clamp 3; findings 030-032
+src/engine/compute_gate.py	1-79	5	done	process-wide RLock under st.cache_data; finding 033
+src/engine/corporate_actions.py	1-461	10	done	ratio=today/prev row; history before event x ratio, re-verified per event; findings 034-036
+src/engine/dashboard_insights.py	1-662	41	done	window_return in percent; trails on-or-before; findings 037-039
+src/engine/earnings_review.py	1-238	19	done	YoY percent, None on base <= 0; quarter labels FY April-March; finding 040
+src/engine/exit_watch.py	1-231	12	done	cushions as fractions of price; qualified rank among EMA & 52W passers; findings 041-042
+src/engine/extra_universe.py	1-168	6	done	floor 2000 x 1e7 rupees; membership day per S245; findings 043-044
+src/engine/freeze_bundle.py	1-302	18	done	deterministic zip; replay via track_record.calendar_month_returns; findings 045-046
+src/engine/index_universe.py	1-107	5	done	PIT index timelines; Nifty 100 = 50 + Next 50; finding 047
+src/engine/indices_page.py	1-331	25	done	price returns in percent on-or-before; from-high over calendar year; findings 048-049
+src/engine/liquidity.py	1-47	2	done	close x volume / 1e7 = Cr (test-only); passes reads last row <= signal; findings 013-014

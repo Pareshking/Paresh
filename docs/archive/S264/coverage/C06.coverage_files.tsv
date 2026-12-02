@@ -1,0 +1,25 @@
+file	lines_read	symbols	status	notes
+src/ui/__init__.py	1-3	0	done	docstring only
+src/ui/formats.py	1-269	23	done	contract documented at the top of C06.findings.md; C06-001, C06-002
+src/ui/backtest_snapshot.py	1-142	10	done	snapshot of Backtest default page; C06-010
+src/ui/book_series.py	1-67	3	done	book value series; C06-011
+src/ui/canonical_book.py	1-91	2	done	ok
+src/ui/components.py	1-667	13	done	header, freshness, footer; C06-004..C06-009
+src/ui/page_kit.py	1-357	27	done	C06-002, C06-003
+src/ui/daily_history.py	1-94	5	done	ok (logged fallbacks)
+src/ui/dash_charts.py	1-275	7	done	C06-014 (JS kit inr vs Python cr), C06-015
+src/ui/ema_utils.py	1-3	0	done	re-export shim of components.count_above_ema; imported by app.py:160 and tests/test_ema_kpi.py
+src/ui/export.py	1-47	2	done	C06-012, C06-013
+src/ui/holdings_store.py	1-89	5	done	C06-016, C06-017
+src/ui/indices_data.py	1-43	4	done	ok
+src/ui/industry_names.py	1-32	1	done	ok (the one short-name map; sector_view, qualified_view, dashboard_home_view import it)
+src/ui/lw_chart.py	1-536	14	done	C06-018, C06-019; LW_VERSION 5.2.1 matches the static bundle's header (v5.2.1, Apache-2.0)
+src/ui/missing_words.py	1-142	18	done	C06-020
+src/ui/model_plan.py	1-37	1	done	C06-021
+src/ui/page.css	1-1497	0	done	C06-022 (dead selectors); no Python symbols
+src/ui/record_line.py	1-112	7	done	C06-023
+src/ui/rule_settings.py	1-142	7	done	C06-024
+src/ui/system_param.py	1-75	7	done	C06-025
+src/ui/screener_table.py	1-838	19	done	C06-026, C06-027, C06-028; its own sort reads data-v (C07-001 not applicable)
+src/ui/stock_chart.py	1-323	18	done	C06-029; EMA parameters agree with engine
+src/ui/stock_lines.py	1-803	63	done	C06-030, C06-031 (watchlist_lines.fmt_ordinal is a copy of screener_table._ord)

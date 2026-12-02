@@ -1,0 +1,66 @@
+file	lines_read	symbols	status	notes
+.claude/settings.json	1-5	0	done	K01-023 (tracked but ignored)
+.devcontainer/devcontainer.json	1-33	0	done	python:2-3.14-bookworm matches .python-version
+.dockerignore	1-19	0	done	excludes tests, docs, .github; keeps data/ and static/
+.github/cleanup/archive_tags.tsv	1-18	0	done	input of scripts/owner_cleanup.py
+.github/cleanup/branches.tsv	1-19	0	done	input of scripts/owner_cleanup.py
+.github/dependabot.yml	1-38	0	done	pip + actions monthly; pyarrow>=25 ignored
+.github/workflows/actions_minutes.yml	1-35	1	done	K01-004, K01-015
+.github/workflows/app_pack.yml	1-62	1	done	workflow_run names checked later
+.github/workflows/backtest_reference.yml	1-60	1	done	K01-014
+.github/workflows/bse_daily.yml	1-137	1	done	K01-022; cron comment right
+.github/workflows/canonical_parity.yml	1-52	1	done	
+.github/workflows/daily_sync.yml	1-500	1	done	K01-002, K01-013, K01-014, K01-021
+.github/workflows/decile_research.yml	1-44	1	done	K01-011
+.github/workflows/fii_dii.yml	1-74	1	done	K01-005, K01-006, K01-014; X00-001
+.github/workflows/investigate_raw.yml	1-55	1	done	
+.github/workflows/keep_awake.yml	1-35	1	done	
+.github/workflows/lint.yml	1-30	1	done	ruff==0.17.6
+.github/workflows/momentum_health.yml	1-53	1	done	K01-014; workflow side ok, data defect C05-046
+.github/workflows/monthly_track_record.yml	1-283	1	done	K01-002, K01-007, K01-013, K01-014
+.github/workflows/nsdl_fpi.yml	1-73	1	done	K01-008, K01-014, K01-015
+.github/workflows/nse-index-membership-rebuild.yml	1-48	1	done	K01-004 (3.12, pandas 3.1.1)
+.github/workflows/nse_classification.yml	1-83	1	done	K01-002, K01-014
+.github/workflows/nse_collect.yml	1-168	1	done	K01-021 (group); scripts/flags ok
+.github/workflows/nse_compare.yml	1-62	1	done	
+.github/workflows/nse_history_audit.yml	1-69	1	done	cron 3rd 22:37 UTC = 04:07 IST 4th (right)
+.github/workflows/nse_history_import.yml	1-98	1	done	cron 2nd 21:13 UTC = 02:43 IST 3rd (right)
+.github/workflows/nse_indices.yml	1-95	1	done	K01-010, K01-014
+.github/workflows/nse_long_prices.yml	1-324	1	done	K01-003, K01-009, K01-014, K01-022, K01-023
+.github/workflows/nse_prices_backfill.yml	1-101	1	done	K01-014; shares track-record group
+.github/workflows/nse_reference_sync.yml	1-83	1	done	K01-001 (P0), K01-002, K01-014, K01-015
+.github/workflows/nse_sample_check.yml	1-69	1	done	
+.github/workflows/owner_cleanup.yml	1-74	1	done	K01-015 (boto3 comment)
+.github/workflows/r2-focused-validation.yml	1-111	1	done	
+.github/workflows/r2-historical-evidence-bootstrap.yml	1-132	1	done	K01-020, K01-023
+.github/workflows/r2-streamlit-production-gate.yml	1-100	1	done	
+.github/workflows/r2_archive_inventory.yml	1-46	1	done	
+.github/workflows/r2_final_acceptance.yml	1-70	1	done	
+.github/workflows/r2_membership_consumer_acceptance.yml	1-49	1	done	
+.github/workflows/r2_observed_trading_sessions.yml	1-101	1	done	
+.github/workflows/r2_publish_release_asset.yml	1-71	1	done	inputs via env; ok
+.github/workflows/r2_recovery_audit.yml	1-61	1	done	cron 1st 03:47 UTC = 09:17 IST (right)
+.github/workflows/r2_research_consumer.yml	1-38	1	done	tests only
+.github/workflows/r2_retention.yml	1-92	1	done	K01-018 (stale cron comment); pipefail set
+.github/workflows/r2_session_continuity_audit.yml	1-45	1	done	ok
+.github/workflows/results_calendar.yml	1-60	1	done	K01-014, K01-015 (pandas 3.1.1)
+.github/workflows/s198_measure.yml	1-85	1	done	read-only; ok
+.github/workflows/schedule_watchdog.yml	1-284	1	done	K01-012 (event=schedule only), K01-015; cron parser read, correct
+.github/workflows/scheduled_failure_alert.yml	1-170	2	done	K01-012, K01-018; all workflow names resolve
+.github/workflows/screener_catchup.yml	1-115	1	done	K01-012, K01-015
+.github/workflows/screener_earnings.yml	1-106	1	done	K01-014; python -I ok (script inserts ROOT)
+.github/workflows/screener_sync.yml	1-327	1	done	K01-014, K01-017, K01-019, K01-022
+.github/workflows/ss_sync.yml	1-154	1	done	K01-022; pipefail set
+.github/workflows/v1-cold-start-probe.yml	1-62	1	done	K01-015
+.github/workflows/v1-full-validation.yml	1-226	1	done	K01-015, K01-016
+.github/workflows/v1-production-qa.yml	1-96	1	done	K01-015
+.github/workflows/weekly_full_sync.yml	1-156	1	done	K01-002, K01-014, K01-018; known S225 (2)
+.gitignore	1-104	0	done	K01-023
+.python-version	1-1	0	done	3.14
+.streamlit/config.toml	1-100	0	done	
+Dockerfile	1-30	0	done	python:3.14-slim
+nse_index_rebuild/.gitignore	1-4	0	done	
+pytest.ini	1-4	0	done	
+requirements.in	1-92	0	done	7 direct pins equal requirements.txt; K01-016
+requirements.txt	1-119	0	done	
+ruff.toml	1-27	0	done	py314 matches .python-version
