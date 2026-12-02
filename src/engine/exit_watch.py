@@ -221,9 +221,17 @@ def holdings_from_kite_csv(frame: pd.DataFrame) -> list[tuple[str, float | None]
     if sym_col is None:
         raise ValueError("no Instrument or Symbol column")
     cost_col = cols.get("avg. cost") or cols.get("avg cost") or cols.get("average price")
+    from src.loaders.nse_adjusted import SERIES_RANK
+
     out = []
     for _, r in frame.iterrows():
-        sym = str(r[sym_col]).strip().upper().split("-")[0]
+        sym = str(r[sym_col]).strip().upper()
+        # Kite adds the series to some instruments (QUESS-BE); only that suffix goes. Eight NSE
+        # symbols hold a hyphen of their own (BAJAJ-AUTO, NAM-INDIA), which the old split on the
+        # first hyphen cut to another name (S264 C04-041).
+        base, _, series = sym.rpartition("-")
+        if base and series in SERIES_RANK:
+            sym = base
         if not sym or sym == "NAN":
             continue
         cost = pd.to_numeric(r[cost_col], errors="coerce") if cost_col else np.nan

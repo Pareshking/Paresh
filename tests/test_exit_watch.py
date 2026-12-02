@@ -69,6 +69,13 @@ def test_kite_holdings_csv():
         holdings_from_kite_csv(pd.DataFrame({"Name": ["x"]}))
 
 
+def test_kite_holdings_keep_a_symbol_with_its_own_hyphen():
+    # S264 C04-041: the old split on the first hyphen read BAJAJ-AUTO as BAJAJ and NAM-INDIA as NAM.
+    frame = pd.DataFrame({"Instrument": ["BAJAJ-AUTO", "NAM-INDIA", "BONLON-RE", "IDEA-BZ", "M&M-EQ"],
+                          "Avg. cost": [9000, 700, 40, 8, 3000]})
+    assert [s for s, _ in holdings_from_kite_csv(frame)] == ["BAJAJ-AUTO", "NAM-INDIA", "BONLON-RE", "IDEA", "M&M"]
+
+
 def test_next_rebalance_is_the_last_weekday_then_the_next_first_weekday():
     check, fill = next_rebalance(pd.Timestamp("2026-09-25"))
     assert (check, fill) == (pd.Timestamp("2026-09-30"), pd.Timestamp("2026-10-01"))
