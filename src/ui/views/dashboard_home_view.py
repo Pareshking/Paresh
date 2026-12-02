@@ -21,6 +21,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from src.core.config import CRORE
 from src.core.logger import logger
 import streamlit as st
 
@@ -1453,7 +1454,7 @@ def render_home_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmark_c
         from src.loaders.extra_universe_loader import system_market_caps
         caps = system_market_caps(rank_df["Symbol"].drop_duplicates(), str(FILES["mcap"]))
         if len(caps):
-            share = di.fpi_share_of_value(flows, float(caps.sum()) / 1e7)
+            share = di.fpi_share_of_value(flows, float(caps.sum()) / CRORE)
     # 5. size
     sizes = di.size_table(closes, market, idx_end)
     lists = {}

@@ -30,7 +30,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from src.core.config import MODEL_BOOK_CAPITAL
+from src.core.config import MODEL_BOOK_CAPITAL, SESSIONS_PER_YEAR
 from src.engine.metrics import drawdown
 from src.loaders.app_pack import resolve as _pack
 
@@ -142,8 +142,8 @@ def book_risk(weights: pd.Series, prices: pd.DataFrame, bench: pd.Series | None,
             beta = float(both["p"].cov(both["b"]) / both["b"].var())
             # Population SD (ddof=0): the one volatility convention on the
             # site (owner, 11 Nov 2026; docs/TRACK_RECORD.md, TODO S119).
-            vol = float(both["p"].std(ddof=0) * np.sqrt(252))
-            bench_vol = float(both["b"].std(ddof=0) * np.sqrt(252))
+            vol = float(both["p"].std(ddof=0) * np.sqrt(SESSIONS_PER_YEAR))
+            bench_vol = float(both["b"].std(ddof=0) * np.sqrt(SESSIONS_PER_YEAR))
     tiers_map = tier_of(w.index, index_dir)
     tiers: dict[str, float] = {}
     for s, t in tiers_map.items():

@@ -15,6 +15,7 @@ from collections.abc import Sequence
 import numpy as np
 import pandas as pd
 
+from src.core.config import SESSIONS_PER_YEAR
 from src.core.logger import logger
 
 
@@ -250,7 +251,7 @@ class PortfolioOptimizer:
         valid = [s for s in symbols if s in self.returns.columns]
         if not valid:
             return self.equal_weight(symbols)
-        vol = self.returns[valid].iloc[-window:].std(ddof=0) * np.sqrt(252)
+        vol = self.returns[valid].iloc[-window:].std(ddof=0) * np.sqrt(SESSIONS_PER_YEAR)
         inv = 1.0 / vol.replace(0, np.nan)
         inv = inv.fillna(0)
         total = float(inv.sum())
@@ -281,7 +282,7 @@ class PortfolioOptimizer:
             return weights, 1.0, 0.0
         sub = self.returns[valid].iloc[-window:].dropna(how="any")
         port = (sub * weights[valid]).sum(axis=1)
-        realised = float(port.std(ddof=0) * np.sqrt(252))
+        realised = float(port.std(ddof=0) * np.sqrt(SESSIONS_PER_YEAR))
         scale = (
             float(np.clip(target_vol / realised, 0.10, 1.0)) if realised > 0 else 1.0
         )

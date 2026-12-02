@@ -33,7 +33,7 @@ import numpy as np
 import pandas as pd
 
 from src.core.logger import logger
-from src.core.config import BENCHMARK_SYMBOL
+from src.core.config import BENCHMARK_SYMBOL, SESSIONS_PER_YEAR
 from src.engine.metrics import max_drawdown
 
 # Nothing before this month is ever recorded. The strategy's live history
@@ -264,7 +264,7 @@ def overlay_month(curve: pd.Series, period: pd.Period, exposure: float,
     # point, as calendar_month_returns measures the engine's own month.
     path = pd.concat([before.iloc[-1:], month]) if not before.empty else month
     daily = path.pct_change().dropna()
-    cash_d = (1 + cash_yield) ** (1 / 252) - 1
+    cash_d = (1 + cash_yield) ** (1 / SESSIONS_PER_YEAR) - 1
     growth = float(np.prod(1 + exposure * daily.to_numpy() + (1 - exposure) * cash_d))
     return growth * (1 - abs(exposure - prev_exposure) * switch_cost) - 1
 

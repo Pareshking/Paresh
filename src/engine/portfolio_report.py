@@ -22,9 +22,10 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
+from src.core.config import SESSIONS_PER_YEAR
 from src.engine.metrics import drawdown
 
-YEAR = 252  # sessions in a year, for annualising, as the backtester (S211, owner 24 Nov 2026; S259)
+YEAR = SESSIONS_PER_YEAR  # sessions in a year, for annualising, as the backtester (S211, owner 24 Nov 2026; S259)
 
 
 def _clean(s: pd.Series | None) -> pd.Series:

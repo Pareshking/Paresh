@@ -222,6 +222,10 @@ CRORE: Final[float] = 1e7
 # moves year to year (S223 (b), 24 Nov 2026). The page says "a fixed 6.5%".
 RISK_FREE_RATE: Final[float] = 0.065
 
+# NSE sessions in a year, for annualising every volatility, Sharpe, Sortino and tracking error
+# (DATA_CORRECTNESS §4; owner 24 Nov 2026, S211, #759). Imported, never retyped (S264 C05-033).
+SESSIONS_PER_YEAR: Final[int] = 252
+
 # Minimum real observations before a "52-week high" may be quoted at all.
 # The backtester has always required this (rolling(252, min_periods=126)); the
 # screener required nothing, so a stock listed 70 sessions ago got a 52-week
