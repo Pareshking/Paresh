@@ -3,6 +3,9 @@
 
 ## 2026-12-02
 - Portfolio and Actions load at their earlier speed again (Portfolio about 4 s, not 10-12 s): the Nano Cap, Combined and Nifty 1000 live books are priced on Screener's closes again; pricing them as the frozen record is, added earlier today, will return with a cache that holds all four.
+- Dashboard, The month: on the night a book is bought, the readout shows "–" for the book and its gap against Nifty Total Market. It printed a made-up "−5.2 pts", the market's own month with its sign flipped (S264).
+- Backtest: a run whose first book was bought on the last session of a month counts from the next month. The default run said 204 months where there are 203, and showed a one-day "2009" row at 0.0%; its months up and months ahead counted that day too (S264).
+- Portfolio: the trade history and "How each month was made" say where the prices come from in one wording, "the closes the live ranking uses, with NSE’s published close where those have none". The history said "NSE’s closes", which was wrong, and the box named the vendor (owner, 2 Dec).
 - Nano Cap and Combined rankings: a stock NSE renamed whose prices are still filed under its old ticker (SHUKRAPHAR) shows its market cap again, and the Dashboard's and Portfolio's share of the list's value counts it (S264).
 - Track record: November is frozen for Nano Cap (−1.86%) and Combined (+5.10%); October stands as recorded.
 - Portfolio: the trade history's rank column reads "Rank when bought" (its place among the qualified when the book bought it); on the night a book is bought, the month tile says why it reads "–".

@@ -379,7 +379,9 @@ are `nse_index_rebuild/wayback_check.py` and NSE's `IndexInclExcl.xls`.
   push with `--force-with-lease` (it holds only merged history).
 - `df.isin` is a DataFrame method: a column called `isin` needs `df["isin"]`.
 - BSE and NSE files need a browser User-Agent; BSE also needs the BhavCopy page
-  as Referer. An HTML answer means "no file", not an error.
+  as Referer. An HTML answer means "no file", not an error. Fetchers and checks
+  send them (owner, 2 Dec 2026, S264 X00-001: "We must use all the tricks including
+  disguise, User Agents etc"); the data-check skill says the same.
 - The pack and the long file are not in the repo: `data-latest` release.
 - Pandas in this repo is the 3.x line: string columns are not `object`. And
   `concat` with an empty frame makes float columns `object`, after which

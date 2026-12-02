@@ -96,7 +96,11 @@ function chartProbe(kind) {
   const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !e.closest('[hidden]'); };
   const reads = kind === 'lw' ? [...document.querySelectorAll('.lg')].slice(0, 1) : [...el.querySelectorAll('.readout, .ph')].filter(vis);
   for (const r of reads) { const t = (r.innerText || '').trim();
-    if (!/\d/.test(t) || (kind === 'lw' && !/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/.test(t)))
+    // The month chart at rest reads the book's row. On the night a book is bought the book has no month yet, so the
+    // readout names the book and reads "–" (PAGE_DESIGN rule 5). It used to carry a digit only because it printed a
+    // made-up "−5.2 pts" there (S264 C07-017). Any other chart, or a readout without the book named, still needs a figure.
+    const noMonthYet = kind === 'month' && /The book/.test(t) && /(^|\s)–(\s|$)/.test(t);
+    if ((!/\d/.test(t) && !noMonthYet) || (kind === 'lw' && !/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/.test(t)))
       out.push(['chart has no readout at rest', `${kind}: "${t.slice(0, 40)}"`]); }
   return out;
 }
