@@ -36,8 +36,8 @@ proven unreachable by a test; NaN would change a figure if reached); Sectors' `S
 
 **Not yet done:** dead CSS in `page.css` and HOME_CSS (C06-022, C08-040: next PR, with a test that fails on a class
 nothing draws and before/after screenshots); `--with-nifty-1000` in `daily_sync.yml` (C10-036: a workflow edit,
-after the 1-5 Dec freeze); `fill_from_backup`'s NSE-session branch (C02-030: on the ranking price path, so it goes
-to the owner with a measurement).
+after the 1-5 Dec freeze). `fill_from_backup`'s NSE-session branch (C02-030) is not dead: measured 2 Dec, 745 of
+Total Market's 751 stocks are within 1% of Screener, so the 2 Dec session cleared its 98% gate at 99.2%. Kept.
 
 **For the owner (keep or delete):**
 - `scripts/fetch_nse_history.py` (C11-018): no workflow runs it, and `nse_collect.py` fills R2 with the same bundles.
