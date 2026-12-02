@@ -268,7 +268,8 @@ Each item was put to the owner with a recommendation, an example and the counter
   can no longer show a what-if on the live price basis up to yesterday; a reader testing a
   rule change for this month loses that.
 - **C. After tax.** Recommended: show the default run's after-tax figures, dated, refreshed
-  with each weekly long-file build by `cost_and_index_tax.py`; none for custom runs.
+  with each weekly long-file build by `cost_and_index_tax.py` (since S264 C10-018 the replay and
+  its rates are `src/engine/after_tax.py`); none for custom runs.
   *Strongest counter:* a figure that does not follow the settings invites misreading, and tax
   depends on the investor (rate, losses carried, holding period); the Guide already says it.
 - **D. "A year" over calendar time.** Recommended: compound over calendar days in the engine
