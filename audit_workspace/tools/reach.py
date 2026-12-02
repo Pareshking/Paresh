@@ -112,7 +112,7 @@ testreach=closure(tests)
 # scripts referenced only from docs
 docs_text="\n".join(open(f).read() for f in allf if f.endswith(".md"))
 out=[]
-nontest=[f for f in allf if (f.endswith(".py") or f.endswith(".mjs") or f.endswith(".js") or f.endswith(".sh")) and not f.startswith("tests/")]
+nontest=[f for f in allf if not f.startswith("audit_workspace/") and (f.endswith(".py") or f.endswith(".mjs") or f.endswith(".js") or f.endswith(".sh")) and not f.startswith("tests/")]
 cat=defaultdict(list)
 for f in nontest:
     if f in prod: c="prod-reachable"

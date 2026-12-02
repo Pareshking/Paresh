@@ -4,22 +4,12 @@ Roots: `app.py` + every script/module named in `.github/**`, `Dockerfile`, `*.sh
 
 - prod-reachable: 262
 - TEST-ONLY (reached only from tests): 8
-- UNREACHABLE (neither): 65
+- UNREACHABLE (neither): 55
 
 ## UNREACHABLE
 
 | file | named in a doc? | lines |
 |---|---|---|
-| audit_workspace/tools/ast_inventory.py | yes | 114 |
-| audit_workspace/tools/batches.py | yes | 59 |
-| audit_workspace/tools/data_check.py | yes | 54 |
-| audit_workspace/tools/docrefs.py | yes | 52 |
-| audit_workspace/tools/ledger.py | yes | 34 |
-| audit_workspace/tools/manifest.py | yes | 52 |
-| audit_workspace/tools/reach.py | yes | 138 |
-| audit_workspace/tools/refs.py | yes | 30 |
-| audit_workspace/tools/run_tests.sh | yes | 6 |
-| audit_workspace/tools/verify_coverage.py | yes | 52 |
 | nse_index_rebuild/aliases_from_csv.py | yes | 26 |
 | nse_index_rebuild/blind_review_compare.py | yes | 34 |
 | nse_index_rebuild/cross_check.py | yes | 36 |
