@@ -18,6 +18,7 @@ import requests
 
 from src.core import startup_metrics as metrics
 from src.core.config import HTTP_HEADERS, MCAP_PR_FILE, REPO_MCAP_FILE
+from src.loaders.app_pack import resolve as _pack
 from src.core.market_time import recent_trading_days
 from src.core.logger import logger
 
@@ -261,12 +262,15 @@ def fetch_market_caps(symbols: Sequence[str], force_refresh: bool = False) -> pd
     #     BE/BL series on that specific day is absent from the EQ bhavcopy,
     #     but is still a valid index member with a known market cap from the
     #     prior day's sync, which this top-up supplies.
-    if os.path.exists(REPO_MCAP_FILE):
+    # The pack's copy when it holds a newer one, as Dashboard and Portfolio read it (S259 item 7): the
+    # Screener table read the committed file and could sit a night behind the other pages.
+    repo_file = _pack(REPO_MCAP_FILE)
+    if os.path.exists(repo_file):
         gap = [s for s in symbols if s not in master]
         repo_is_source = not master
         if not master or gap:
             try:
-                repo_caps = pd.read_csv(REPO_MCAP_FILE)
+                repo_caps = pd.read_csv(repo_file)
                 repo_caps["Symbol"] = repo_caps["Symbol"].astype(str).str.strip().str.upper()
                 repo_caps["MarketCap"] = pd.to_numeric(repo_caps["MarketCap"], errors="coerce")
                 repo_caps = repo_caps[repo_caps["MarketCap"].notna() & (repo_caps["MarketCap"] > 0)]

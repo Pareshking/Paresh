@@ -670,7 +670,9 @@ def summary_stats(
     ann_s = (1 + total_s) ** (12.0 / n) - 1 if total_s is not None and n else None
     ann_b = (1 + total_b) ** (12.0 / n) - 1 if total_b is not None and n else None
 
-    equity = (1 + strat).cumprod()
+    # From the starting capital, as Portfolio counts it: a first month's loss is a drawdown too (S259 item 6;
+    # Nano Cap's Oct -5.72% then Nov -1.86% read -1.86% without the start, -7.47% with it).
+    equity = pd.concat([pd.Series([1.0]), (1 + strat).cumprod().reset_index(drop=True)], ignore_index=True)
     max_dd = max_drawdown(equity) if n else 0.0
     beat = (
         float((strat.reindex(bench.index) > bench).mean()) if not bench.empty else None
