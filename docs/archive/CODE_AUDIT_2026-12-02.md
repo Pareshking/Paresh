@@ -26,7 +26,7 @@ by verifiers whose job was to refute it.
 The proof was checked by a machine, not taken from what the agents said.
 - **Per batch:** `verify_coverage.py` required a coverage row for every file with `lines_read = 1-N`, N being the file's real line count. It also required a verdict on every symbol. All 17 batches passed.
 - **One exception, allowed by the brief:** the minified TradingView bundle was checked for licence, version and loading only.
-- **Where the raw artefacts are:** the file-level coverage logs are in [`S264/coverage/`](S264/coverage/). The per-symbol checklists, the mechanical outputs and the tools that made them are in the audit pull request's commits, under `audit_workspace/` (see [`S264/README.md`](S264/README.md)).
+- **Where the raw artefacts are:** the file-level coverage logs are in [`S264/coverage/`](S264/coverage/). The per-symbol checklists, the mechanical outputs and the tools that made them are in the audit pull request's commits, under `audit_workspace/` at `45e664e` (see [`S264/README.md`](S264/README.md)).
 
 Mechanical passes, each over 100% of files:
 - AST inventory;
@@ -307,7 +307,7 @@ Each package lists its findings, what is done, and how we know.
 - Remnants and broken doc references (group 6): add the doc-reference check to CI.
 - Formatting (group 3) rides with P1 package 4.
 - Tests (group 8): one PR.
-- The reachability tool (`audit_workspace/tools/reach.py`) should run as a CI report, so new orphans show up.
+- The reachability tool (`audit_workspace/tools/reach.py` at `45e664e`) should run as a CI report, so new orphans show up.
 
 **Owner decisions surfaced** (not decided by benchmark: they touch data sources, money or published figures):
 - **X00-001:** the data-check skill says "no browser user agent". `DATA_CORRECTNESS` §9 says NSE and BSE need one, and 27 code sites send Chrome strings. Which rule holds?

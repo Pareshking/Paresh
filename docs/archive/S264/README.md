@@ -10,4 +10,5 @@ The report is [`../CODE_AUDIT_2026-12-02.md`](../CODE_AUDIT_2026-12-02.md).
 
 The per-symbol checklists, the mechanical passes (AST inventory, reachability, constants census, ruff and
 vulture output, coverage) and the tools that produced them are not in `main`. They are in the commits of the
-audit's pull request (branch `claude/codebase-forensic-audit-mwytwp`), under `audit_workspace/`.
+audit's pull request, under `audit_workspace/` at commit `45e664e` (the branch is restarted after the merge; GitHub
+keeps the pull request's commits, so `git fetch origin pull/<PR>/head` and `git show 45e664e:audit_workspace/...` reach them).

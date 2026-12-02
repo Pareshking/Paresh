@@ -1,9 +1,0 @@
-file	lines_read	symbols	status	notes
-src/ui/views/__init__.py	1-3	0	done	docstring only
-src/ui/views/actions_page.py	1-654	36	done	C08-001..012; formats via dashboard sg / portfolio pct; watch threshold drift
-src/ui/views/actions_view.py	1-145	10	done	C08-013..015; dead helpers, duplicate sessions_between
-src/ui/views/backtest_view.py	1-1438	69	done	C08-016..028; S245 stale timing text; local formatters; store failure swaps benchmark
-src/ui/views/config_view.py	1-860	21	done	C08-029..034; freshness swallow vs footer; typed rule numbers; UTC mtime
-src/ui/views/dashboard_home_view.py	1-2306	96	done	C08-035..048; double rounding month chart; cache key omits rank_df; cr() edges; dead branches+CSS; god render_home_view
-src/ui/views/guide_view.py	1-289	3	done	C08-049..052; stale S245 trade step; sector cap re-derived
-src/ui/views/indices_view.py	1-848	47	done	C08-053..056; P/E and percentile rounding; typed rule dates/thresholds
