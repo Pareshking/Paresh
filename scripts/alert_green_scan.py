@@ -64,7 +64,9 @@ def machine_dispatched(run: dict) -> bool:
     return run.get("event") == "workflow_dispatch" and (run.get("triggering_actor") or {}).get("login") == MACHINE_ACTOR
 
 
-def _unattended(run: dict) -> bool:
+def unattended(run: dict) -> bool:
+    """A run nobody was watching. The schedule watchdog reconciles by this same test (S264), so a run this scan
+    closes an issue on is one the watchdog reads too."""
     return (run.get("event") in UNATTENDED or (run.get("event") == "push" and run.get("name") in PUSH_WATCHED)
             or machine_dispatched(run))
 
@@ -78,7 +80,7 @@ def green_since(runs: list[dict], names: list[str], since: str) -> dict[str, lis
     out: dict[str, list[dict]] = {}
     wanted = set(names)
     for run in runs:
-        if run.get("name") not in wanted or not _unattended(run):
+        if run.get("name") not in wanted or not unattended(run):
             continue
         if run.get("status") != "completed" or run.get("head_branch") != "main":
             continue
@@ -96,7 +98,7 @@ def latest_unattended(runs: list[dict], names: list[str]) -> dict[str, dict]:
     wanted = set(names)
     for run in runs:
         name = run.get("name")
-        if name not in wanted or not _unattended(run):
+        if name not in wanted or not unattended(run):
             continue
         if run.get("status") != "completed" or run.get("head_branch") != "main":
             continue

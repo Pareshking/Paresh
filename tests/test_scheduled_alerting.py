@@ -334,23 +334,60 @@ def test_the_green_scan_reads_a_run_the_catch_up_dispatched_as_unattended():
     assert [r["id"] for r in scan.green_since(runs, ["A"], "2026-11-30T00:00:00Z")["A"]] == [2]
 
 
-def test_the_watchdog_reconciles_the_newest_unattended_run(watchdog):
+LONG = "NSE long price file (backtests from 2010)"
+
+
+def _wd_run(i, at, event, conclusion, by=OWNER, name=LONG, status="completed", took=600):
+    start = dt.datetime.fromisoformat(at.replace("Z", "+00:00"))
+    return {"id": i, "name": name, "event": event, "head_branch": "main", "status": status, "conclusion": conclusion,
+            "created_at": at, "run_started_at": at,
+            "updated_at": (start + dt.timedelta(seconds=took)).strftime("%Y-%m-%dT%H:%M:%SZ"), "triggering_actor": by}
+
+
+def test_the_watchdog_reconciles_the_newest_unattended_run(watchdog, monkeypatch):
     """A failed scheduled run that a later green catch-up run recovered is not "unreported"; a red catch-up run is."""
+    monkeypatch.setenv("GITHUB_WORKSPACE", str(ROOT))
     pick = watchdog["run_to_reconcile"]
-    assert watchdog["MACHINE"] == _scan_module().MACHINE_ACTOR
-    scheduled = {"id": 1, "event": "schedule", "created_at": "2026-11-28T03:30:00Z", "conclusion": "failure",
-                 "triggering_actor": OWNER}
-    catchup = {"id": 2, "event": "workflow_dispatch", "created_at": "2026-12-01T00:12:50Z", "conclusion": "success",
-               "triggering_actor": BOT}
-    by_hand = {"id": 3, "event": "workflow_dispatch", "created_at": "2026-12-01T09:00:00Z", "conclusion": "failure",
-               "triggering_actor": OWNER}
-    assert pick(scheduled, [by_hand, catchup])["id"] == 2      # the actor filter's loose match is read past
+    scheduled = _wd_run(1, "2026-11-28T03:30:00Z", "schedule", "failure")
+    catchup = _wd_run(2, "2026-12-01T00:12:50Z", "workflow_dispatch", "success", by=BOT)
+    by_hand = _wd_run(3, "2026-12-01T09:00:00Z", "workflow_dispatch", "failure")
+    assert pick(scheduled, [by_hand, catchup])["id"] == 2      # a person's dispatch is read past
     assert pick(scheduled, [by_hand])["id"] == 1
     assert pick(None, [catchup])["id"] == 2 and pick(None, []) is None
     later = {**scheduled, "id": 4, "created_at": "2026-12-05T03:30:00Z"}
     assert pick(later, [catchup])["id"] == 4
+
+
+def test_the_watchdog_reads_the_runs_the_green_scan_reads(watchdog, monkeypatch):
+    """S264: #718 was closed on 29 Nov by a green chained run; the watchdog read only scheduled (and, from c3a9d09,
+    catch-up) runs, so 28 Nov's failed Saturday build 46143195231 stayed on #679 as "not reported"."""
+    monkeypatch.setenv("GITHUB_WORKSPACE", str(ROOT))
+    pick = watchdog["run_to_reconcile"]
+    saturday = _wd_run(46143195231, "2026-11-28T12:08:40Z", "schedule", "failure")
+    chained = _wd_run(46325687671, "2026-11-29T23:52:56Z", "workflow_run", "success")
+    skipped = _wd_run(46601955828, "2026-12-01T07:52:22Z", "workflow_run", "skipped", took=2)
+    assert pick(saturday, [skipped, chained])["id"] == 46325687671    # the run the green scan closed #718 on
+    # A red chained run with no issue is still "not reported"; a run that never ran says nothing.
+    red = _wd_run(5, "2026-12-01T05:59:09Z", "workflow_run", "failure")
+    assert pick(saturday, [skipped, red, chained])["id"] == 5
+    queued = _wd_run(6, "2026-12-01T06:00:00Z", "workflow_run", "cancelled", took=3)
+    timed_out = _wd_run(7, "2026-12-01T06:30:00Z", "workflow_run", "cancelled", took=7200)
+    assert pick(saturday, [queued, chained])["id"] == 46325687671
+    assert pick(saturday, [timed_out, chained])["id"] == 7
+    # A watched push counts as on the alert; another workflow's push does not.
+    qa = "V1 Production QA"
+    push_qa = _wd_run(8, "2026-12-02T01:00:00Z", "push", "failure", name=qa)
+    assert pick(_wd_run(9, "2026-12-01T01:00:00Z", "schedule", "success", name=qa), [push_qa])["id"] == 8
+    assert pick(saturday, [_wd_run(10, "2026-12-02T01:00:00Z", "push", "success")])["id"] == 46143195231
+    assert pick(_wd_run(11, "2026-12-02T01:00:00Z", "schedule", "failure", status="in_progress"), [chained])["id"] \
+        == 46325687671
+    # One test of "unattended" for both: the watchdog loads the green scan's own, and reads the same runs.
+    scan = _scan_module()
     text = WATCHDOG.read_text(encoding="utf-8")
-    assert "run_to_reconcile(run, " in text and "event=workflow_dispatch" in text
+    assert "green_scan().unattended" in text and "scripts\" / \"alert_green_scan.py" in text
+    query = "?branch=main&status=completed&per_page=30"
+    assert query in text and query in (ROOT / "scripts/alert_green_scan.py").read_text(encoding="utf-8")
+    assert watchdog["green_scan"]().unattended(chained) and scan.unattended(chained)
 
 
 def test_the_catch_up_dispatches_with_the_workflow_token():
