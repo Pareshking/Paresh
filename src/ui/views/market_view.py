@@ -15,10 +15,9 @@ from src.engine.breadth import (
     compute_hl_timeseries,
     compute_ma_breadth,
     get_recent_hl_events,
-    ma_warmup,
 )
 from src.core.config import SHORT_FORMS
-from src.engine.pipeline import known_fingerprint
+from src.engine.pipeline import known_fingerprint, symbols_fingerprint
 from src.ui import page_kit as kit
 from src.ui.page_kit import _series_of
 from src.ui.components import gap_count
@@ -37,6 +36,29 @@ def index_members(rank_df: pd.DataFrame, index_name: str) -> list[str]:
         lambda v: {t.strip().upper() for t in v.split(",") if t.strip()}
     )
     return rank_df.loc[tags.map(lambda ts: tag in ts), "Symbol"].tolist()
+
+
+def _by_index_rows(ph: str, adj_close: pd.DataFrame, rank_df: pd.DataFrame, ma_type: str) -> list:
+    """The "Participation by index" rows: each index's share above its 50D average on the last session, as
+    (name, %, "% · stocks counted", weak) rows. The engine's reading (breadth.compute_ma_breadth) on the
+    index's members, so its average, warm-up and denominator are the universe chart's (S264 C09-022): a
+    stock without a price and an average on the last row is not counted, not read as below."""
+    rows = []
+    # The Nifty 1000's other 250 last (S194 L3): tagged NANO250, present only where the system ranks them.
+    for idx_name in ("NIFTY 50", "NIFTY NEXT 50", "NIFTY MIDCAP 150",
+                     "NIFTY SMALLCAP 250", "NIFTY MICROCAP 250", NANOCAP_250_SHORT):
+        # Exact tags, as indices_loader writes them (config.SHORT_FORMS).
+        valid_syms = [s for s in index_members(rank_df, idx_name) if s in adj_close.columns]
+        if not valid_syms:
+            continue
+        key = f"{ph}|{idx_name}|{symbols_fingerprint(valid_syms)}"
+        last = compute_ma_breadth(key, adj_close[valid_syms], ("50D",), lookback=1, ma_type=ma_type)
+        if last.empty or not int(last[f"50D{OBSERVED_SUFFIX}"].iloc[-1]):
+            continue
+        pct, n = float(last["50D"].iloc[-1]), int(last[f"50D{OBSERVED_SUFFIX}"].iloc[-1])
+        rows.append((NANOCAP_250_NAME if idx_name == NANOCAP_250_SHORT else idx_name.title(), pct,
+                     f"{pct:.0f}% · {n}", pct <= 40))
+    return rows
 
 
 # Today's charts open on 12M (S193 H; owner, 23 Nov 2026: "12M"), with 3M and 6M as chips in each frame: a
@@ -232,31 +254,7 @@ def render_market_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame,
                             pit[c] = pit_breadth.splice(breadth_df[c], past, col)
                 _participation_chart(breadth_df[_pct_cols], ma_type, pit, _usual_200(past))
         else:
-            rows = []
-            # The Nifty 1000's other 250 last (S194 L3): tagged NANO250, present only where the system ranks them.
-            for idx_name in ("NIFTY 50", "NIFTY NEXT 50", "NIFTY MIDCAP 150",
-                             "NIFTY SMALLCAP 250", "NIFTY MICROCAP 250", NANOCAP_250_SHORT):
-                # Exact tags, as indices_loader writes them (config.SHORT_FORMS).
-                valid_syms = [s for s in index_members(rank_df, idx_name) if s in adj_close.columns]
-                if not valid_syms:
-                    continue
-                # The universe chart's warm-up (breadth.ma_warmup, S259): the EMA had none, so a stock listed
-                # three sessions ago counted, and the SMA asked for 50.
-                ma_s = (
-                    adj_close[valid_syms].ewm(span=50, min_periods=ma_warmup(50)).mean()
-                    if ma_type == "EMA"
-                    else adj_close[valid_syms].rolling(50, min_periods=ma_warmup(50)).mean()
-                )
-                # Over stocks that HAVE a price and an MA on the last row -- the
-                # same denominator the universe breadth uses; a missing print
-                # is not a stock below its average.
-                _last, _ma = adj_close[valid_syms].iloc[-1], ma_s.iloc[-1]
-                _obs = _last.notna() & _ma.notna()
-                if not _obs.any():
-                    continue
-                pct = float((_last[_obs] > _ma[_obs]).sum() / _obs.sum() * 100)
-                rows.append((NANOCAP_250_NAME if idx_name == NANOCAP_250_SHORT else idx_name.title(), pct,
-                             f"{pct:.0f}% · {int(_obs.sum())}", pct <= 40))
+            rows = _by_index_rows(ph, adj_close, rank_df, ma_type)
             with kit.card("Participation by index", "br_idx", f"above 50D {ma_type}"):
                 if rows:
                     st.html(kit.bar_list(rows, scale=100))

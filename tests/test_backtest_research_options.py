@@ -171,7 +171,8 @@ def test_a_new_setting_changes_the_run_and_the_settings_line():
          "close": pd.DataFrame(index=pd.to_datetime(["2008-01-01"]))}
     items = bv.tested_items(s, h)
     assert items[:6] == ["Nifty 500", "Jan 2010 to Oct 2026", "20 holdings", "keep to rank 40",
-                         "rebalanced monthly, at the month’s last close", "skip 0 days"]
+                         "rebalanced monthly, ranked on the month’s second-last close, bought at its last close",
+                         "skip 0 days"]
     assert "six-monthly reset, winners run to 15%" in items
     assert "skip 5 days" in bv.tested_items({**s, "score_skip": 5}, h)
 

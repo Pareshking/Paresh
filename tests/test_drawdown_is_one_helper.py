@@ -3,9 +3,12 @@
 It was written out seven times -- the backtester's stats, the record's summary_stats, book_risk's panel,
 the Portfolio page's record figure and its daily figure, and three research
 scripts -- always as `curve / curve.cummax() - 1`. src/engine/metrics.py now
-holds it once. These tests pin the formula and check that no module computes
-it itself again, so an eighth copy with a different peak basis cannot creep in
-unnoticed.
+holds it once. These tests pin the formula and check that no module takes a
+running peak (`.cummax`, numpy's `maximum.accumulate`) outside it, except the
+uses listed in RUNNING_PEAKS_ALLOWED, each with its reason, so another copy
+with a different peak basis cannot creep in unnoticed. One listed use is a
+drawdown: the Screener's Max DD 1M-12M in momentum.py, kept as written (it is
+not bit-identical to the helper) and pinned to the helper's value instead.
 
 They do NOT claim those figures are equal: the record's is struck on
 month-end values and Portfolio's "Max drawdown, daily" on daily closes, which
@@ -54,24 +57,133 @@ def test_it_matches_the_expression_the_call_sites_used_to_write():
     assert book_risk._drawdown(eq) == (float(before.iloc[-1]), float(before.min()))
 
 
-def _cummax_lines(path: Path) -> list[str]:
-    """Lines dividing a curve by its own cummax: the start of another copy."""
-    out = []
-    for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-        code = line.split("#", 1)[0]
-        if ".cummax()" in code and "/" in code.split(".cummax()")[0]:
-            out.append(f"{path.relative_to(ROOT)}:{n}: {line.strip()}")
+# Every running peak taken outside metrics.py, and why it is not another copy of the
+# drawdown (S264 T01-024: the old guard looked only for a `/` before `.cummax()` on one
+# line, so momentum.py's two-line Max DD and a research script's `peak = eq.cummax()`
+# passed it). Keyed by file, function and the expression the peak is taken of, not by
+# line: an edit elsewhere cannot move an entry off the list, and a NEW running peak in
+# the same function (of another expression) is still caught. Adding an entry is a
+# decision to record with its reason, not a way to make the test pass.
+RUNNING_PEAKS_ALLOWED = {
+    # Listing state: True from a stock's first real print on, not a price's peak.
+    ("src/engine/momentum.py", "compute_ffill_pct", "cleaned.notna().cummax"):
+        "listing state: gaps are counted only after a stock's first print",
+    ("src/engine/momentum.py", "too_new_to_rank", "adj_close.notna().cummax"):
+        "listing state: rows since the first price (S215)",
+    ("src/engine/reconcile.py", "reconcile", "ss_adj.reindex(index).notna().cummax"):
+        "listing state: the sessions after SS's first close",
+    # A peak used for something other than the depth below it.
+    ("src/engine/backtester.py", "_underwater_durations", "equity.cummax"):
+        "how LONG the book stays below its peak, in calendar days; the depth is metrics.drawdown",
+    ("scripts/research/exit_diagnostics.py", "main", "np.maximum.accumulate"):
+        "research (S243 D3): a holding's fall from its high since the fill, the trailing-stop trigger studied",
+    ("scripts/research/exit_rules.py", "replay", "np.maximum.accumulate"):
+        "research: a trailing stop's reference, the high since the fill",
+    # A drawdown written out on purpose.
+    ("src/engine/momentum.py", "MomentumEngine._precompute_signals", "period_close.cummax"):
+        "the Screener's Max DD 1M-12M, in percent per stock, as (close - peak) / peak with a peak "
+        "of 0 read as no value. metrics.drawdown's close / peak - 1 is the same statistic but not "
+        "the same bits: on 2 Dec 2026 it differed in the last place for 30-80% of stocks "
+        "(data/former_member_prices.parquet, the index levels, a simulated panel; at most "
+        "1.4e-14 points). Not provably identical, so the published figure stays as it is "
+        "unless the owner decides (S264 T01-024); its value is pinned to the helper below",
+}
+
+# Where code that could take a running peak lives (tests excluded: they may write one out).
+CODE = ("app.py", "src", "scripts", "research", "nse_index_rebuild", "r2")
+
+
+def _is_running_peak(call: ast.Call) -> bool:
+    f = call.func
+    if isinstance(f, ast.Attribute) and f.attr == "cummax":                      # pandas
+        return True
+    if (isinstance(f, ast.Attribute) and f.attr == "accumulate"                  # numpy
+            and isinstance(f.value, ast.Attribute) and f.value.attr == "maximum"):
+        return True
+    # .transform("cummax"), .agg("cummax"), getattr(x, "cummax")
+    return any(isinstance(a, ast.Constant) and a.value == "cummax" for a in call.args)
+
+
+def _running_peaks(path: Path, rel: str) -> list[tuple[str, str, str, int]]:
+    """(file, function, expression, line) of every running peak a file takes.
+
+    Read from the syntax tree, so a peak taken on one line and divided on the next
+    (momentum.py's Max DD) is found as surely as `curve / curve.cummax()`."""
+    out: list[tuple[str, str, str, int]] = []
+
+    def visit(node: ast.AST, scope: list[str]) -> None:
+        for child in ast.iter_child_nodes(node):
+            if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                visit(child, scope + [child.name])
+                continue
+            if isinstance(child, ast.Call) and _is_running_peak(child):
+                out.append((rel, ".".join(scope) or "<module>", ast.unparse(child.func), child.lineno))
+            visit(child, scope)
+
+    visit(ast.parse(path.read_text(encoding="utf-8")), [])
     return out
 
 
-def test_no_module_still_computes_it_itself():
-    offenders = []
-    for folder in ("src", "scripts", "research"):
-        for path in sorted((ROOT / folder).rglob("*.py")):
-            if path == Path(metrics.__file__):
-                continue
-            offenders += _cummax_lines(path)
-    assert offenders == [], "\n".join(offenders)
+def _code_files() -> list[Path]:
+    files: list[Path] = []
+    for name in CODE:
+        p = ROOT / name
+        files += [p] if p.is_file() else sorted(p.rglob("*.py"))
+    helper = Path(metrics.__file__).resolve()
+    return [p for p in files if p.resolve() != helper]
+
+
+def test_no_module_takes_a_running_peak_except_the_listed_ones():
+    found = [peak for p in _code_files() for peak in _running_peaks(p, p.relative_to(ROOT).as_posix())]
+    unlisted = [f"{f}:{line} in {fn}: {expr}(...)" for f, fn, expr, line in found
+                if (f, fn, expr) not in RUNNING_PEAKS_ALLOWED]
+    assert unlisted == [], ("a running peak outside src/engine/metrics.py: call metrics.drawdown, "
+                            "or list it with its reason\n" + "\n".join(unlisted))
+    stale = sorted(set(RUNNING_PEAKS_ALLOWED) - {(f, fn, expr) for f, fn, expr, _ in found})
+    assert stale == [], f"listed but no longer in the code, remove: {stale}"
+
+
+@pytest.mark.parametrize("planted", [
+    # momentum.py's form: the peak on one line, the division on the next
+    "def dd(close):\n    roll_max = close.cummax()\n    return ((close - roll_max) / roll_max).min() * 100\n",
+    # the research form
+    "def dd(eq):\n    peak = eq.cummax()\n    return eq / peak - 1\n",
+    "import numpy as np\ndef dd(px):\n    return px / np.maximum.accumulate(px, axis=0) - 1\n",
+    "def dd(df):\n    return df / df.groupby('s').transform('cummax') - 1\n",
+    "def dd(eq):\n    return eq / eq.cummax(skipna=True) - 1\n",
+])
+def test_the_guard_finds_a_copy_however_it_is_written(tmp_path, planted):
+    path = tmp_path / "planted.py"
+    path.write_text(planted, encoding="utf-8")
+    assert [fn for _f, fn, _e, _l in _running_peaks(path, "planted.py")] == ["dd"]
+
+
+def test_the_screeners_max_dd_is_the_helpers_drawdown_on_the_same_window():
+    """The listed copy in momentum.py is the same statistic as metrics.drawdown: the
+    fall from the window's own running peak, in percent. Equal to 1e-9 points, so a
+    change of peak basis or window there fails here."""
+    from src.core.config import MOMENTUM_WINDOWS
+    from src.engine.calendar_momentum import calendar_start_positions, latest_as_of_date
+    from src.engine.momentum import MomentumEngine
+
+    n, cols = 400, 6
+    idx = pd.bdate_range(end="2026-11-30", periods=n)
+    rng = np.random.default_rng(5)
+    px = pd.DataFrame(100 * np.exp(np.cumsum(rng.normal(0, 0.015, (n, cols)), axis=0)),
+                      index=idx, columns=[f"S{i}" for i in range(cols)])
+    info = pd.DataFrame({"Symbol": list(px.columns), "Industry": ["IT", "Bank"] * (cols // 2),
+                         "Indices": ["NIFTY"] * cols})
+    calc = MomentumEngine(px, high_df=px * 1.01, low_df=px * 0.99, close_df=px,
+                          volume_df=pd.DataFrame(1e5, index=idx, columns=px.columns))
+    rank = calc.get_rankings(info, pd.Series(1e4, index=px.columns),
+                             close_prices_df=px, high_prices_df=px * 1.01).set_index("Symbol")
+    as_of = latest_as_of_date(idx)
+    for months in MOMENTUM_WINDOWS:
+        start = int(calendar_start_positions(idx, months, latest_as_of=as_of)[-1])
+        want = px.iloc[start:].apply(metrics.max_drawdown) * 100
+        got = rank[f"Max DD {months}M"].reindex(want.index)
+        assert got.notna().all(), months
+        np.testing.assert_allclose(got.to_numpy(float), want.to_numpy(float), rtol=0, atol=1e-9)
 
 
 def test_the_engine_calls_the_helper():

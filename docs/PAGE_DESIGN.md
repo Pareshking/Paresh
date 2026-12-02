@@ -86,7 +86,7 @@ The owner's rules below each line stand over the benchmark.
    Market, Indices and Sectors a short question kicker above it (G6). Colour on the figure and its sign only, never on the
    sentence (G2).
 3. **History where we hold it: one line, its usual range shaded, the highest and lowest labelled** (G3), from
-   `src/ui/record_line` (`facts`, `chart_spec`); the spec states its `"range"` (S193 H). Several series on one scale as
+   `src/ui/record_line.py` (`facts`, `chart_spec`); the spec states its `"range"` (S193 H). Several series on one scale as
    one chart, not one chart each. A figure with no history (a 90-session correlation) stays a table.
 4. **No tick strips in new work.** The owner's line bars (§4.2) stay where they are until he decides S240; a new chart
    is lines or plain bars.

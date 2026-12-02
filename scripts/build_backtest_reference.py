@@ -10,11 +10,10 @@ last session so the page can say which file they belong to:
   - the monthly reset, 60 and 100 bps a round trip (the same window);
   - the rule on the Nifty Total Market universe from Nov 2021, against that index;
   - the default run and those three again from Mar 2012, the first month on NSE's own Nifty 500 closes;
-  - after tax, sold at the end: the share-lot replay of
-    scripts/research/rebalance_rules_after_tax.py (STCG 20.8%, LTCG 13% above
-    Rs 1.25 lakh, today's rates for every year, an investor with no other gains),
-    beside a Nifty 500 position bought at the start and sold at the end, taxed once
-    (scripts/research/cost_and_index_tax.py, S124).
+  - after tax, sold at the end: the share-lot replay of src/engine/after_tax.py
+    (its RATES: STCG 20.8%, LTCG 13% above Rs 1.25 lakh, today's rates for every
+    year, an investor with no other gains), beside a Nifty 500 position bought at the
+    start and sold at the end, taxed once (S111, S124; S264 C10-018).
 
 Every "a year" is compounded over calendar time, as the page and the engine.
 
@@ -32,9 +31,9 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "scripts" / "research"))
 
 from src.core.config import BENCHMARK_SYMBOL  # noqa: E402
+from src.engine import after_tax  # noqa: E402
 from src.engine import backtest_page as bp  # noqa: E402
 from src.engine import index_universe as iu  # noqa: E402
 from src.engine import rebalance_calendar  # noqa: E402
@@ -43,8 +42,11 @@ from src.engine.track_record import TRACK_RECORD_CONFIG as CFG  # noqa: E402
 from src.loaders import benchmark_store  # noqa: E402
 
 OUT = ROOT / "data" / "backtest_reference.json"
-LIVE_RULE = {"hold_cap": CFG["hold_cap"], "hold_cap_from": None, "buy_size": CFG["buy_size"],
-             "weight_reset_months": tuple(CFG["weight_reset_months"])}
+LIVE_RULE = after_tax.LIVE_RULE     # the record's rule, from its config; the replay runs the same one
+# The replay before tax against the backtest's own figure is the check that the replay prices the
+# same book (S264 C10-019): above the first a warning in the run's log, above the second nothing is written.
+REPLAY_GAP_WARN_PTS = 0.1
+REPLAY_GAP_STOP_PTS = 0.5
 
 
 def _run(close: pd.DataFrame, key: str, bench: pd.Series, start: pd.Period, rule: dict, cost: float) -> dict:
@@ -128,25 +130,22 @@ def build(close: pd.DataFrame) -> dict:
             "nifty_500": [_r(w["nifty_500"][0]), _r(w["nifty_500"][1])]}
 
     # After tax, sold at the end: the share-lot replay on the same run (S111, S124).
-    import cost_and_index_tax as cit
-    import rebalance_rules_after_tax as rr
-    rr.record_sector_map = _industries          # the replay caps industries as the page does
     # The replay values the book at its frame's last session, so the frame stops at the
     # first session after the last completed month, one day past the curve's end.
     month = pd.Period(close.index[-1], "M")
     upto = close.loc[:close.index[close.index >= month.start_time][0]]
-    res, (pre, post) = rr.run(upto, n500, bp.DEFAULT_INDEX, bp.DEFAULT_START.start_time, "4 semi_reset",
-                              fill_rule_from=rebalance_calendar.THROUGHOUT)   # the backtest's own fill day (S245)
+    res, (pre, post) = after_tax.run(upto, n500, bp.DEFAULT_INDEX, bp.DEFAULT_START.start_time, LIVE_RULE,
+                                     fill_rule_from=rebalance_calendar.THROUGHOUT,   # the backtest's own fill day (S245)
+                                     cfg=CFG, sector_map=_industries)   # industries capped as the page does
     eq = _curve(res)
     yrs = bp.calendar_years(eq)
-    v, v_tax, iyrs = cit.index_after_tax(n500, eq.index[0], eq.index[-1])
+    v, v_tax, iyrs = after_tax.index_after_tax(n500, eq.index[0], eq.index[-1])
     out["after_tax"] = {
-        "rule": _r(rr.cagr(rr.CAPITAL, post["after_liquidation"], yrs) / 100),
-        "nifty_500": _r(rr.cagr(rr.CAPITAL, v_tax, iyrs) / 100),
-        # The replay before tax, against the backtest's own figure: the check that the
-        # replay prices the same book (a gap above 0.1 pt a year is a fault to look at).
-        "replay_before_tax": _r(rr.cagr(rr.CAPITAL, pre["value"], yrs) / 100),
-        "rates": "STCG 20.8%, LTCG 13% above Rs 1.25 lakh, today's rates for every year",
+        "rule": _r(after_tax.cagr(after_tax.CAPITAL, post["after_liquidation"], yrs) / 100),
+        "nifty_500": _r(after_tax.cagr(after_tax.CAPITAL, v_tax, iyrs) / 100),
+        # The replay before tax, against the backtest's own figure (REPLAY_GAP_*_PTS).
+        "replay_before_tax": _r(after_tax.cagr(after_tax.CAPITAL, pre["value"], yrs) / 100),
+        "rates": after_tax.RATES,
     }
     gap = abs(out["after_tax"]["replay_before_tax"] - out["rows"]["as_tested"]) * 100
     out["after_tax"]["replay_gap_pts"] = round(gap, 2)
@@ -172,8 +171,12 @@ def main() -> None:
             raise SystemExit("The long NSE file could not be read; the stored reference is kept.")
         close = loaded[0]
     out = build(close)
-    if out["after_tax"]["replay_gap_pts"] > 0.5:
-        raise SystemExit(f"The tax replay is {out['after_tax']['replay_gap_pts']} pts a year off the backtest; not written.")
+    gap = out["after_tax"]["replay_gap_pts"]
+    if gap > REPLAY_GAP_STOP_PTS:
+        raise SystemExit(f"The tax replay is {gap} pts a year off the backtest (limit {REPLAY_GAP_STOP_PTS}); not written.")
+    if gap > REPLAY_GAP_WARN_PTS:
+        print(f"::warning::The tax replay is {gap} pts a year off the backtest (above {REPLAY_GAP_WARN_PTS}); "
+              "written, but the replay may not price the same book.")
     Path(a.out).write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
     print("wrote", a.out)
 

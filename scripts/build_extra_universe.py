@@ -23,6 +23,7 @@ from pathlib import Path
 import pandas as pd
 
 from scripts.nse_collect import DATASETS, present_dates
+from src.core.config import CRORE
 from src.core.market_time import ist_today
 from src.core.tickers import is_tradeable_symbol
 from src.engine import extra_universe as xu
@@ -68,7 +69,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     history = json.loads(HISTORY_PATH.read_text()) if HISTORY_PATH.exists() else {
-        "schema_version": 1, "name": xu.NAME, "floor_cr": xu.FLOOR_RUPEES / 1e7, "months": {}}
+        "schema_version": 1, "name": xu.NAME, "floor_cr": xu.FLOOR_RUPEES / CRORE, "months": {}}
     months = history["months"]
     if day.isoformat() in months and LIST_PATH.exists() and not args.force:
         print(f"NANOCAP up to date: list from {day}, "
@@ -101,7 +102,7 @@ def main(argv: list[str] | None = None) -> int:
 
     joined, left = sorted(set(now) - before), sorted(before - set(now))
     print(f"NANOCAP built from {day} market caps: {len(now)} stocks "
-          f"≥ ₹{xu.FLOOR_RUPEES / 1e7:,.0f} Cr outside the 750, in use from "
+          f"≥ ₹{xu.FLOOR_RUPEES / CRORE:,.0f} Cr outside the 750, in use from "
           f"{xu.effective_from(day)}; {unclassified} without a TradingView sector")
     print(f"  largest {listed['Symbol'].iloc[0]} ₹{listed['MarketCapCr'].iloc[0]:,.0f} Cr, "
           f"smallest {listed['Symbol'].iloc[-1]} ₹{listed['MarketCapCr'].iloc[-1]:,.0f} Cr")

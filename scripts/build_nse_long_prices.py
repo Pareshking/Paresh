@@ -48,6 +48,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import src.engine.pipeline  # noqa: E402,F401  (import order: avoids a circular import)
 from scripts.nse_history_audit import read_actions, read_bc_rows, read_history  # noqa: E402
+from src.core.config import CRORE  # noqa: E402
 from src.engine.backtester import SAME_COMPANY  # noqa: E402
 from src.engine.index_universe import all_ever_members  # noqa: E402
 from src.loaders import bse_fill  # noqa: E402
@@ -62,7 +63,6 @@ FILL_CELLS_FILE = "bse_fill_cells.csv"
 FILL_GAPS_FILE = "bse_fill_gaps.csv"
 PACK_FILE = "nse_raw_pack.parquet"
 ACTIONS_PACK_FILE = "nse_actions_pack.parquet"
-CRORE = 1e7
 
 
 def wanted_symbols(notes: dict, renames: dict) -> tuple[list[str], set[str]]:

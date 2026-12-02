@@ -297,7 +297,9 @@ R.shared = (card, s) => {
   $('#rows', card).innerHTML = s.rows.map(([n, a3, a1, now]) => `<div class="shrow" role="listitem"><div class="nm"><b>${esc(n)}</b></div>${track(now, {lo: 0, hi: 100, step: s.step, ago: a1, lines: [40, 60]})}<span class="num muted">${a3 == null ? '–' : a3 + '%'}</span><span class="num muted">${a1 == null ? '–' : a1 + '%'}</span><span class="num b ${now === hi ? 'up' : now === lo ? 'down' : ''}">${now}%</span></div>`).join('');
   const best = nows.indexOf(hi);
   rowsInteract(card, '.shrow', j => { const [n, a3, a1, now] = s.rows[j ?? best];
-    ro(card, j == null ? 'Latest · the broadest' : n, [{v: now + '%', name: 'now'}, {v: sg(now - a1, 0) + ' pts', cls: tone(now - a1), name: 'in a month'}, {v: sg(now - a3, 0) + ' pts', cls: tone(now - a3), name: 'in 3 months'}]); });
+    // No earlier share reads '–', as the row does: 55 - null is 55 in JavaScript (S264 C07-018).
+    const pts = (a, name) => a == null ? {v: '–', name} : {v: sg(now - a, 0) + ' pts', cls: tone(now - a), name};
+    ro(card, j == null ? 'Latest · the broadest' : n, [{v: now + '%', name: 'now'}, pts(a1, 'in a month'), pts(a3, 'in 3 months')]); });
 };
 
 /* The book by industry: one segment per industry, labelled where it fits. */
@@ -370,7 +372,9 @@ R.holdings = (card, s) => {
     const lab = (k, t) => { if (k !== 'rn') return esc(t); const [w, ...rest] = t.split(' '); return `${esc(w)}<span class="vh"> ${esc(rest.join(' '))}</span><span class="rk3" aria-hidden="true">${rest.join(' ').split(' · ').map(x => `<i>${esc(x)}</i>`).join('')}</span>`; };
     const head = cols.map(([k, t, n]) => `<th scope="col" data-k="${k}" tabindex="0" class="${n ? 'num' : ''}${k === 'rn' ? ' rk' : ''}" aria-sort="${k === key ? (dir < 0 ? 'descending' : 'ascending') : 'none'}">${lab(k, t)}</th>`).join('');
     const body = rows.map(h => {
-      const emaC = h.ema != null && h.ema < 0 ? 'down b' : '', hiC = h.hi != null && h.hi <= -s.high_cut ? 'down b' : h.hi != null && h.hi <= -12 ? 'watch' : 'muted';
+      // Red: past the sell rule's line, the engine's own flag on the unrounded figure (S264 C09-003); the amber band is
+      // read on the figure shown, as before.
+      const emaC = h.ema_out ? 'down b' : '', hiC = h.hi_out ? 'down b' : h.hi != null && rnd(h.hi, 1) <= -12 ? 'watch' : 'muted';
       const rC = h.rn == null || h.rn > s.rank_cut ? 'down' : '';
       return `<tr><th scope="row" title="${esc(h.co)}"><span class="sym">${esc(h.s)}</span><span class="ss co">${esc(h.co_short)}</span></th>`
         + `<td>${esc(h.ind)}<span class="ss"><span class="${h.tone}">${esc(h.status)}</span>${h.size ? ' · ' + esc(h.size) : ''}</span></td>`

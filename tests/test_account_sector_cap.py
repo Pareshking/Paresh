@@ -104,5 +104,10 @@ def test_ledger_months_are_struck_under_the_capped_config():
     ledger = json.loads(open(LEDGER_PATH, encoding="utf-8").read())
     # The latest STRATEGY rebuild; a benchmark-only correction re-strikes no month.
     last = [r for r in ledger["rebuilds"] if r.get("kind") != "benchmark_correction"][-1]
-    assert {m["config"] for m in ledger["months"].values()} == {last["config"]}
+    # The months it struck carry its config; a month frozen since carries the config that governs
+    # it, which a forward-dated rule (the EMA warm-up from the December 2026 book) changes (S264).
+    from src.engine.track_record import TRACK_RECORD_CONFIG, config_fingerprint_for_month
+    assert {ledger["months"][k]["config"] for k in last["months"]} == {last["config"]}
+    assert all(m["config"] == config_fingerprint_for_month(dict(TRACK_RECORD_CONFIG), k)
+               for k, m in ledger["months"].items())
     assert "40%" in last["note"]

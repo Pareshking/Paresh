@@ -14,6 +14,7 @@ What was removed from the engine is in CHANGELOG.md, not here.
 import pandas as pd
 import streamlit as st
 
+from src.engine import rebalance_calendar
 from src.engine.backtester import EMA_MIN_PRINTS
 from src.engine.track_record import TRACK_RECORD_CONFIG
 from src.ui import page_kit as kit
@@ -124,8 +125,8 @@ the same window; each window ranked against the other stocks; the five blended (
 A holding stays while it ranks within the top {buffer_n} and passes both filters. From the {rule_from}
 rebalance every holding goes back to {buy_size} twice a year ({reset}); in between, winners run
 (see Weighting).</li>
-<li><b>Trades.</b> Once a month: the ranking at the month's last close, the trades at the next
-session's close. Nothing is sold in between.</li>
+<li><b>Trades.</b> Once a month the book is {rebalance_calendar.TIMING}. Nothing is sold in
+between.</li>
 </ol>
 <p>The figures these steps produce are on Portfolio and Backtest; the one test quoted here, under Weighting, is dated.</p>
 

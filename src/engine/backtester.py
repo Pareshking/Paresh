@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from src.core.config import HIGH_52W_MIN_OBSERVATIONS, MOMENTUM_WINDOWS, RISK_FREE_RATE
+from src.core.config import HIGH_52W_MIN_OBSERVATIONS, MOMENTUM_WINDOWS, RISK_FREE_RATE, SESSIONS_PER_YEAR
 from src.engine.metrics import drawdown
 from src.engine.calendar_momentum import anchor_frame, period_sharpe_at, winsorised_z
 from src.engine.corporate_actions import adjust_prices
@@ -444,7 +444,11 @@ def _build_rebalance_schedule(
     # to" is read from the day the book is first held: the fill (T+1) on the
     # old rule, the first day of its book month on the new one.
     def held_from(i: int) -> pd.Timestamp:
-        if rebalance_calendar.last_session_fill(rebalance_calendar.book_month(dates[i]), fill_rule_from):
+        # The S245 timing belongs to the monthly calendar only: a signal every N sessions holds from
+        # its own fill. Read as a month's, a 3 March signal was "April's book", held from 1 April and
+        # ranked on April's index list, four weeks early (S264 C04-001).
+        if rebal_freq == 21 and rebalance_calendar.last_session_fill(
+                rebalance_calendar.book_month(dates[i]), fill_rule_from):
             return rebalance_calendar.book_month(dates[i]).start_time
         return dates[i + 1]
 
@@ -764,13 +768,13 @@ def index_risk(level: pd.Series) -> tuple[float, float, float]:
     """An index's volatility, Sharpe and Sortino a year from its daily levels, by the formulas the
     engine uses for the book (population SD, MAR-aligned downside, at least 6 days below the MAR).
     One place, so the Backtest's universe index reads exactly as the Nifty 500 does (owner, 28 Nov 2026)."""
-    rf_daily = RISK_FREE_RATE / 252.0
+    rf_daily = RISK_FREE_RATE / SESSIONS_PER_YEAR
     daily = pd.Series(level).astype(float).pct_change().dropna()
-    vol = float(daily.std(ddof=0) * np.sqrt(252)) if len(daily) > 1 else float("nan")
-    excess = float(daily.mean() * 252) - RISK_FREE_RATE if len(daily) else float("nan")
+    vol = float(daily.std(ddof=0) * np.sqrt(SESSIONS_PER_YEAR)) if len(daily) > 1 else float("nan")
+    excess = float(daily.mean() * SESSIONS_PER_YEAR) - RISK_FREE_RATE if len(daily) else float("nan")
     sharpe = float(excess / vol) if vol and np.isfinite(vol) and vol > 0 else float("nan")
     msd = float((np.minimum(daily - rf_daily, 0.0) ** 2).mean()) if len(daily) else 0.0
-    sortino = (float(excess / (np.sqrt(msd) * np.sqrt(252)))
+    sortino = (float(excess / (np.sqrt(msd) * np.sqrt(SESSIONS_PER_YEAR)))
                if int((daily < rf_daily).sum()) >= 6 and msd > 0.0 else float("nan"))
     return vol, sharpe, sortino
 
@@ -818,14 +822,14 @@ def _calculate_backtest_metrics(
     # Population SD (ddof=0), as everywhere else on the site: one convention
     # for every volatility, sizing and reported alike (owner, 11 Nov 2026:
     # "OK, match everything"; docs/TRACK_RECORD.md, TODO S119).
-    strat_vol = float(strat_daily_s.std(ddof=0) * np.sqrt(252))
+    strat_vol = float(strat_daily_s.std(ddof=0) * np.sqrt(SESSIONS_PER_YEAR))
 
     # Sharpe from the MEAN excess return, which is what a Sharpe ratio is.
     # It used to divide the annualised CAGR by annualised volatility -- a
     # geometric numerator over an arithmetic denominator, and a numerator
     # extrapolated from half a year at that, so the compounding of one strong
     # month leaked into a statistic that is supposed to describe the average.
-    ann_mean_excess = float(strat_daily_s.mean() * 252) - RISK_FREE_RATE
+    ann_mean_excess = float(strat_daily_s.mean() * SESSIONS_PER_YEAR) - RISK_FREE_RATE
     strat_sharpe = float(ann_mean_excess / strat_vol) if strat_vol > 0 else 0.0
     # How much of that ratio is sample noise, per Lo (2002):
     #     SE(S) = sqrt((1 + S^2/2) / n)
@@ -906,7 +910,7 @@ def _calculate_backtest_metrics(
     # the denominator measures shortfall against the same target. Measuring the
     # numerator against rf and the denominator against zero is two different
     # MARs in one ratio, and matches no published Sortino.
-    _rf_daily = RISK_FREE_RATE / 252.0
+    _rf_daily = RISK_FREE_RATE / SESSIONS_PER_YEAR
     _downside_excess = np.minimum(strat_daily_s - _rf_daily, 0.0)
     _n_below_mar = int((strat_daily_s < _rf_daily).sum())
     _msd = float((_downside_excess**2).mean()) if len(strat_daily_s) else 0.0
@@ -921,7 +925,7 @@ def _calculate_backtest_metrics(
     # the worst possible verdict on the best possible outcome.
     _MIN_DOWNSIDE_OBS = 6
     if _n_below_mar >= _MIN_DOWNSIDE_OBS and _msd > 0.0:
-        downside_vol = float(np.sqrt(_msd) * np.sqrt(252))
+        downside_vol = float(np.sqrt(_msd) * np.sqrt(SESSIONS_PER_YEAR))
         strat_sortino = float(ann_mean_excess / downside_vol)
     else:
         downside_vol = float("nan")
@@ -1305,8 +1309,9 @@ def run_backtest(
     _sessions = pd.DatetimeIndex(prices.index)   # `dates` is rebound to the accrual days below
 
     def _held_from(i: int) -> pd.Timestamp:
-        # The first day a book signalled at row i is held (S245; as in the schedule).
-        if rebalance_calendar.last_session_fill(rebalance_calendar.book_month(_sessions[i]), fill_rule_from):
+        # The first day a book signalled at row i is held (S245; as in the schedule, monthly only).
+        if rebal_freq == 21 and rebalance_calendar.last_session_fill(
+                rebalance_calendar.book_month(_sessions[i]), fill_rule_from):
             return rebalance_calendar.book_month(_sessions[i]).start_time
         return _sessions[i + 1]
 
@@ -1316,8 +1321,10 @@ def run_backtest(
         # before it, index_universe._stored). From the January 2027 book (S245)
         # the first day of its book month: the signal is a session earlier, and
         # NSE announces index changes about four weeks before they take effect,
-        # so the list the book will hold under is public on the signal day.
-        if rebalance_calendar.last_session_fill(rebalance_calendar.book_month(_sessions[i]), fill_rule_from):
+        # so the list the book will hold under is public on the signal day. Monthly only: a
+        # signal every N sessions is ranked on its own day's list (S264 C04-001).
+        if rebal_freq == 21 and rebalance_calendar.last_session_fill(
+                rebalance_calendar.book_month(_sessions[i]), fill_rule_from):
             return rebalance_calendar.book_month(_sessions[i]).start_time
         return _sessions[i]
 

@@ -22,9 +22,10 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
+from src.core.config import SESSIONS_PER_YEAR
 from src.engine.metrics import drawdown
 
-YEAR = 252  # sessions in a year, for annualising, as the backtester (S211, owner 24 Nov 2026; S259)
+YEAR = SESSIONS_PER_YEAR  # sessions in a year, for annualising, as the backtester (S211, owner 24 Nov 2026; S259)
 
 
 def _clean(s: pd.Series | None) -> pd.Series:
@@ -124,6 +125,18 @@ def falls(value: pd.Series) -> Fall | None:
     return Fall(now=float(dd.iloc[-1] * 100), peak_now=v.loc[:v.index[-1]].idxmax(), worst=float(dd.min() * 100),
                 peak=pk, low=low, recovered=back.index[0] if len(back) else None,
                 worst_day=float(r.min() * 100), worst_day_on=r.idxmin())
+
+
+def year_slice(s: pd.Series | None, y: int) -> pd.Series:
+    """Calendar year `y` of a value series, from the last point on or before 31 Dec of the year before.
+
+    One rule for the book and the index alike (S264 C09-007): the book's slice used to need a point stamped
+    exactly 31 Dec 00:00, so a year-end that was no session, or a stamp later in the day, dropped its start.
+    """
+    v = _clean(s)
+    prev = v.loc[:pd.Timestamp(year=y - 1, month=12, day=31)]
+    out = v[v.index.year == y]
+    return pd.concat([prev.iloc[-1:], out]) if len(prev) else out
 
 
 def worst_month_end(monthly: list[float]) -> tuple[float, int] | None:

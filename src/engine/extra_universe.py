@@ -19,6 +19,7 @@ from datetime import date, timedelta
 
 import pandas as pd
 
+from src.core.config import CRORE
 from src.core.tickers import is_tradeable_symbol
 
 NAME = "NANO CAP"
@@ -53,7 +54,7 @@ NANOCAP_250_NAME = "Nano Cap"
 ULTRA_NANO_NAME = "Ultra Nano Cap"
 NANOCAP_250_SHORT = "NANO250"
 SHORT_FORM = "NANO"
-FLOOR_RUPEES = 2_000 * 10_000_000        # ₹2,000 Cr
+FLOOR_RUPEES = 2_000 * CRORE             # ₹2,000 Cr
 SERIES = ("EQ", "BE")                     # main board; SME (SM/ST) is excluded
 LIST_COLUMNS = ["Company Name", "Industry", "Symbol", "Series", "ISIN Code"]
 UNCLASSIFIED = "Unclassified"
@@ -96,7 +97,7 @@ def members(market_caps: pd.DataFrame, exclude: set[str],
         "Symbol": m["symbol"].values,
         "Series": m["series"].values,
         "ISIN Code": "",
-        "MarketCapCr": (m["mcap"] / 10_000_000).round(0).values,
+        "MarketCapCr": (m["mcap"] / CRORE).round(0).values,
     })
 
 

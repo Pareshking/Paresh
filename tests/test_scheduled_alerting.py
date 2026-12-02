@@ -265,3 +265,137 @@ def test_a_held_long_file_keeps_its_failure_issue_open(monkeypatch):
     monkeypatch.setattr(mod, "_gh", lambda *a, **k: '["x.parquet"]')
     assert not mod._held("o/r", name)
     assert name in (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "nse_long_prices.yml").read_text()
+
+
+def _scan_module():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("alert_green_scan_k01", ROOT / "scripts/alert_green_scan.py")
+    scan = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(scan)
+    return scan
+
+
+def _evaluate():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("_gha_expr", ROOT / "tests" / "_gha_expr.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.evaluate
+
+
+BOT = {"login": "github-actions[bot]", "type": "Bot"}
+OWNER = {"login": "Pareshking", "type": "User"}
+
+
+def test_a_failed_run_the_catch_up_dispatched_opens_the_issue():
+    """S264 K01-012: the catch-up's dispatches carried event workflow_dispatch, so a red one opened no issue.
+
+    GitHub names github-actions[bot] as their triggering_actor (runs 46543305848 and 46550813206,
+    1 Dec 2026); a dispatch by hand names the person and stays quiet, as before.
+    """
+    evaluate = _evaluate()
+    scan = _scan_module()
+    cond = _load(ALERT)["jobs"]["alert"]["if"]
+    assert f"'{scan.MACHINE_ACTOR}'" in cond, "the alert and the green scan must name the same login"
+
+    def alerts(event, by=OWNER, conclusion="failure", name="Daily NSE Momentum Data Sync"):
+        p = "github.event.workflow_run."
+        return evaluate(cond, {"github.event_name": "workflow_run", p + "event": event, p + "conclusion": conclusion,
+                               p + "name": name, p + "triggering_actor.login": by["login"]})
+
+    assert alerts("workflow_dispatch", BOT)
+    assert alerts("workflow_dispatch", BOT, conclusion="timed_out")
+    assert not alerts("workflow_dispatch", BOT, conclusion="success")
+    assert not alerts("workflow_dispatch", OWNER)                     # a person was watching
+    # What alerted before still does, and nothing else.
+    assert alerts("schedule") and alerts("workflow_run")
+    assert alerts("push", name="V1 Production QA") and not alerts("push")
+    assert not alerts("pull_request", BOT)
+
+
+def test_the_green_scan_reads_a_run_the_catch_up_dispatched_as_unattended():
+    scan = _scan_module()
+
+    def run(i, at, event="schedule", by=OWNER, actor=None, conclusion="success"):
+        return {"id": i, "name": "A", "event": event, "head_branch": "main", "status": "completed",
+                "conclusion": conclusion, "created_at": at, "triggering_actor": by, "actor": actor or by}
+
+    runs = [run(1, "2026-12-01T00:00:00Z", conclusion="failure"),
+            run(2, "2026-12-01T01:00:00Z", event="workflow_dispatch", by=BOT),              # the catch-up: green
+            run(3, "2026-12-01T02:00:00Z", event="workflow_dispatch"),                      # by hand
+            run(4, "2026-12-01T03:00:00Z", event="workflow_dispatch", by=OWNER, actor=BOT)]  # a person's re-run of 2
+    assert scan.machine_dispatched(runs[1]) and not scan.machine_dispatched(runs[2])
+    assert not scan.machine_dispatched(runs[3]) and not scan.machine_dispatched(runs[0])
+    # The catch-up's green run is the latest unattended one, so it closes the issue run 1 opened ...
+    assert scan.latest_unattended(runs, ["A"])["A"]["id"] == 2
+    # ... and its warnings are read.
+    assert [r["id"] for r in scan.green_since(runs, ["A"], "2026-11-30T00:00:00Z")["A"]] == [2]
+
+
+LONG = "NSE long price file (backtests from 2010)"
+
+
+def _wd_run(i, at, event, conclusion, by=OWNER, name=LONG, status="completed", took=600):
+    start = dt.datetime.fromisoformat(at.replace("Z", "+00:00"))
+    return {"id": i, "name": name, "event": event, "head_branch": "main", "status": status, "conclusion": conclusion,
+            "created_at": at, "run_started_at": at,
+            "updated_at": (start + dt.timedelta(seconds=took)).strftime("%Y-%m-%dT%H:%M:%SZ"), "triggering_actor": by}
+
+
+def test_the_watchdog_reconciles_the_newest_unattended_run(watchdog, monkeypatch):
+    """A failed scheduled run that a later green catch-up run recovered is not "unreported"; a red catch-up run is."""
+    monkeypatch.setenv("GITHUB_WORKSPACE", str(ROOT))
+    pick = watchdog["run_to_reconcile"]
+    scheduled = _wd_run(1, "2026-11-28T03:30:00Z", "schedule", "failure")
+    catchup = _wd_run(2, "2026-12-01T00:12:50Z", "workflow_dispatch", "success", by=BOT)
+    by_hand = _wd_run(3, "2026-12-01T09:00:00Z", "workflow_dispatch", "failure")
+    assert pick(scheduled, [by_hand, catchup])["id"] == 2      # a person's dispatch is read past
+    assert pick(scheduled, [by_hand])["id"] == 1
+    assert pick(None, [catchup])["id"] == 2 and pick(None, []) is None
+    later = {**scheduled, "id": 4, "created_at": "2026-12-05T03:30:00Z"}
+    assert pick(later, [catchup])["id"] == 4
+
+
+def test_the_watchdog_reads_the_runs_the_green_scan_reads(watchdog, monkeypatch):
+    """S264: #718 was closed on 29 Nov by a green chained run; the watchdog read only scheduled (and, from c3a9d09,
+    catch-up) runs, so 28 Nov's failed Saturday build 46143195231 stayed on #679 as "not reported"."""
+    monkeypatch.setenv("GITHUB_WORKSPACE", str(ROOT))
+    pick = watchdog["run_to_reconcile"]
+    saturday = _wd_run(46143195231, "2026-11-28T12:08:40Z", "schedule", "failure")
+    chained = _wd_run(46325687671, "2026-11-29T23:52:56Z", "workflow_run", "success")
+    skipped = _wd_run(46601955828, "2026-12-01T07:52:22Z", "workflow_run", "skipped", took=2)
+    assert pick(saturday, [skipped, chained])["id"] == 46325687671    # the run the green scan closed #718 on
+    # A red chained run with no issue is still "not reported"; a run that never ran says nothing.
+    red = _wd_run(5, "2026-12-01T05:59:09Z", "workflow_run", "failure")
+    assert pick(saturday, [skipped, red, chained])["id"] == 5
+    queued = _wd_run(6, "2026-12-01T06:00:00Z", "workflow_run", "cancelled", took=3)
+    timed_out = _wd_run(7, "2026-12-01T06:30:00Z", "workflow_run", "cancelled", took=7200)
+    assert pick(saturday, [queued, chained])["id"] == 46325687671
+    assert pick(saturday, [timed_out, chained])["id"] == 7
+    # A watched push counts as on the alert; another workflow's push does not.
+    qa = "V1 Production QA"
+    push_qa = _wd_run(8, "2026-12-02T01:00:00Z", "push", "failure", name=qa)
+    assert pick(_wd_run(9, "2026-12-01T01:00:00Z", "schedule", "success", name=qa), [push_qa])["id"] == 8
+    assert pick(saturday, [_wd_run(10, "2026-12-02T01:00:00Z", "push", "success")])["id"] == 46143195231
+    assert pick(_wd_run(11, "2026-12-02T01:00:00Z", "schedule", "failure", status="in_progress"), [chained])["id"] \
+        == 46325687671
+    # One test of "unattended" for both: the watchdog loads the green scan's own, and reads the same runs.
+    scan = _scan_module()
+    text = WATCHDOG.read_text(encoding="utf-8")
+    assert "green_scan().unattended" in text and "scripts\" / \"alert_green_scan.py" in text
+    query = "?branch=main&status=completed&per_page=30"
+    assert query in text and query in (ROOT / "scripts/alert_green_scan.py").read_text(encoding="utf-8")
+    assert watchdog["green_scan"]().unattended(chained) and scan.unattended(chained)
+
+
+def test_the_catch_up_dispatches_with_the_workflow_token():
+    """The alert knows a catch-up run by its github-actions[bot] starter: a personal token would make it a person's."""
+    doc = _load(ROOT / ".github/workflows/screener_catchup.yml")
+    job = doc["jobs"]["check"]
+    assert job["env"]["GH_TOKEN"] == "${{ github.token }}"
+    for step in job["steps"]:
+        assert "GH_TOKEN" not in (step.get("env") or {}), step.get("name")
+    runs = "\n".join(step.get("run", "") for step in job["steps"])
+    assert "gh workflow run screener_sync.yml" in runs and "scripts/data_catchup.py" in runs

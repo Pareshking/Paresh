@@ -36,6 +36,8 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
+from src.core.config import SESSIONS_PER_YEAR
+
 LOOKBACK_MONTHS = 24
 VOL_SESSIONS = 126
 HIGH_VOL_PCT = 0.75
@@ -59,7 +61,7 @@ def _reading(bench: pd.Series, t: pd.Timestamp) -> tuple[float, float] | None:
     ret24 = float(hist.iloc[-1] / hist.loc[past[-1]] - 1)
     # Population SD (ddof=0), the site's one volatility convention
     # (owner, 11 Nov 2026; docs/TRACK_RECORD.md, TODO S119).
-    vol = float(hist.pct_change().iloc[-VOL_SESSIONS:].std(ddof=0) * np.sqrt(252))
+    vol = float(hist.pct_change().iloc[-VOL_SESSIONS:].std(ddof=0) * np.sqrt(SESSIONS_PER_YEAR))
     return ret24, vol
 
 

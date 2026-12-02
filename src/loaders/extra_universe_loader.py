@@ -16,7 +16,7 @@ import os
 import pandas as pd
 import streamlit as st
 
-from src.core.config import REPO_DATA_DIR
+from src.core.config import CRORE, REPO_DATA_DIR
 from src.core.tickers import is_tradeable_symbol
 from src.engine import extra_universe as xu
 from src.loaders.app_pack import resolve as _pack
@@ -206,7 +206,7 @@ def list_market_caps(symbols: list[str], path: str = LIST_PATH) -> pd.Series:
     if listed is None or "MarketCapCr" not in listed.columns:
         return pd.Series(dtype=float)
     listed["Symbol"] = listed["Symbol"].astype(str).str.strip().str.upper()
-    caps = listed.drop_duplicates("Symbol").set_index("Symbol")["MarketCapCr"] * 1e7
+    caps = listed.drop_duplicates("Symbol").set_index("Symbol")["MarketCapCr"] * CRORE
     return _by_price_ticker(caps, symbols, path).dropna()
 
 

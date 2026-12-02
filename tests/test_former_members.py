@@ -157,7 +157,12 @@ def test_a_forced_rewrite_labels_every_month_a_reconstruction():
 def test_the_rebuilt_ledger_is_one_regime_on_the_index_as_it_stood():
     led = json.loads((ROOT / "data" / "track_record.json").read_text(encoding="utf-8"))
     months = led["months"]
-    assert len({m["config"] for m in months.values()}) == 1
+    # One regime: each month under the config that governs it. A forward-dated rule (the EMA
+    # warm-up from the December 2026 book) gives the months it governs their own fingerprint, so
+    # "one config for every month" would fail on the first such freeze (S264).
+    from src.engine.track_record import TRACK_RECORD_CONFIG, config_fingerprint_for_month
+    assert {k: m["config"] for k, m in months.items()} == {
+        k: config_fingerprint_for_month(dict(TRACK_RECORD_CONFIG), k) for k in months}
     assert {m["universe"] for m in months.values()} == {"point_in_time"}
     # The rebuilt months are reconstructions; a month frozen as it closed afterwards is recorded.
     assert {m["origin"] for k, m in months.items() if k <= "2026-08"} == {"backfill"}
