@@ -24,9 +24,10 @@ def test_one_definition_of_the_crore():
 def test_the_importers_read_the_same_value():
     from scripts import build_nse_long_prices as long_file
     from src.engine import extra_universe as xu
-    from src.engine import liquidity, ultra_nano
+    from src.engine import ultra_nano
 
-    for mod in (liquidity, ultra_nano, long_file):
+    # liquidity no longer divides by a crore: its input is the long file's value column, already in ₹ Cr (C04-013).
+    for mod in (ultra_nano, long_file):
         assert mod.CRORE is config.CRORE, mod.__name__
     assert xu.FLOOR_RUPEES == 2_000 * 10_000_000
     assert ultra_nano.TODAY_FLOOR_CR == 2_000

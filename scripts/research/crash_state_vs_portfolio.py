@@ -17,7 +17,8 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from src.engine import momentum_crash as mc  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import momentum_crash as mc  # noqa: E402
 
 
 def portfolio_months(close: pd.DataFrame, bench: pd.Series) -> pd.DataFrame:

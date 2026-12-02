@@ -35,43 +35,17 @@ import pytest
 
 
 def _frame(dtype="float32"):
+    """One flat close-style frame per field, as the loaders hand the engine."""
     idx = pd.date_range("2026-01-01", periods=60, freq="B")
-    cols = pd.MultiIndex.from_product(
-        [["AAA", "BBB"], ["Open", "High", "Low", "Close", "Volume"]],
-        names=["Ticker", "Price"],
-    )
-    data = np.random.default_rng(0).uniform(100, 200, size=(len(idx), len(cols)))
-    return pd.DataFrame(data.astype(dtype), index=idx, columns=cols)
-
-
-def test_extract_ohlcv_does_not_widen_the_frames():
-    """The decomposition must hand the engine what it was given."""
-    from src.loaders.price_loader import extract_ohlcv
-
-    adj, close_p, high_p, low_p, vol_p, open_p = extract_ohlcv(_frame(), ["AAA", "BBB"])
-    # The loop below skips absent frames; the two the engine cannot run without
-    # must be here, or it would pass on nothing.
-    assert not adj.empty and not close_p.empty
-    for name, frame in [
-        ("adj_close", adj), ("close", close_p), ("high", high_p),
-        ("low", low_p), ("volume", vol_p), ("open", open_p),
-    ]:
-        if frame is None or frame.empty:
-            continue
-        assert all(d == np.float32 for d in frame.dtypes), (
-            f"{name} came out of extract_ohlcv as {set(map(str, frame.dtypes))}; "
-            "something upcast it and doubled the memory the engine holds"
-        )
+    data = np.random.default_rng(0).uniform(100, 200, size=(len(idx), 2))
+    return pd.DataFrame(data.astype(dtype), index=idx, columns=["AAA", "BBB"])
 
 
 def test_the_engine_holds_single_precision_frames():
     from src.engine.momentum import MomentumEngine
 
-    from src.loaders.price_loader import extract_ohlcv
-
-    adj, close_p, high_p, low_p, vol_p, _ = extract_ohlcv(_frame(), ["AAA", "BBB"])
-    e = MomentumEngine(adj, high_df=high_p, low_df=low_p, close_df=close_p,
-                       volume_df=vol_p)
+    e = MomentumEngine(_frame(), high_df=_frame(), low_df=_frame(), close_df=_frame(),
+                       volume_df=_frame())
     for name in ("prices", "high", "low", "close"):
         frame = getattr(e, name)
         assert all(d == np.float32 for d in frame.dtypes), (

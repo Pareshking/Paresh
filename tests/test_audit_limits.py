@@ -389,5 +389,6 @@ def test_an_unjoined_rename_not_on_the_named_list_fails_by_name():
     assert al.check(docs, al.LONG_LIMITS) == [
         "nse_long_report.json: renames_not_joined: not on the named list: NEWOLD->NEWNEW"]
     docs["nse_long_report.json"]["renames_not_joined"] = names[1:]   # one fewer is fine
-    docs["nse_long_report.json"]["renames_not_joined"] = []
+    assert al.check(docs, al.LONG_LIMITS) == []
+    docs["nse_long_report.json"]["renames_not_joined"] = []           # and none at all
     assert al.check(docs, al.LONG_LIMITS) == []

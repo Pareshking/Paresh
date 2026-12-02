@@ -42,7 +42,7 @@ MIN_UNIFIED_SITES = 15
 # Files allowed to keep another convention, each with the reason it is not the
 # site's own volatility. Both must still contain standard deviations.
 EXEMPT = {
-    "scripts/research_lookback_sweep.py":
+    "scripts/research/lookback_sweep.py":
         "replicates a published paper's Sharpe ratios, which are defined there "
         "on the sample SD; a research sweep, not a figure the site prints",
     "scripts/research/rrg_vs_stockcharts.py":
@@ -57,7 +57,7 @@ EXEMPT = {
 REQUIRED_FILES = (
     "src/engine/backtester.py",
     "src/engine/book_risk.py",
-    "src/engine/momentum_crash.py",
+    "scripts/research/momentum_crash.py",
     "src/engine/portfolio.py",
     "src/engine/calendar_momentum.py",
 )

@@ -6,12 +6,14 @@ values under the pointer, under a finger dragged across it, and with the arrow
 keys; at rest it shows its latest values. Colours are the theme's: the frame
 cannot see the page's CSS variables, so `tokens.resolve` writes them in.
 
-Kinds: "month" (straight-line bars, a period switch), "bars" (monthly bars
-from a zero line), "shared" (breadth by size list), "segbar" (the book by
-industry) and "breadth" (the index and its breadth,
-two panes, one crosshair); for Portfolio "growth" (₹100 and how far below the
-peak, the book and the market) and "holdings" (the book, sortable). Rules:
-docs/PAGE_DESIGN.md section 4.
+Kinds: the 15 in KINDS, each drawn by R.<kind> in the kit. Among them "month"
+(straight-line bars, a period switch), "bars" (monthly bars from a zero line),
+"shared" (breadth by size list), "segbar" (the book by industry), "breadth"
+(the index and its breadth, two panes, one crosshair), "growth" (₹100 and how
+far below the peak, the book and the market), "holdings" (the book, sortable),
+"history" (Portfolio's trades and rebalances), "stable" (a sortable table) and
+"btgrowth" (the Backtest's growth); the rest are "lines", "trows", "rel",
+"pairs" and "lmap". Rules: docs/PAGE_DESIGN.md section 4.
 """
 
 from __future__ import annotations
@@ -217,7 +219,6 @@ RANGE_BY_KIND = {
     "rel": {"default": "all", "why": "record"},
     "pairs": {"default": "12M", "why": "lately"},
 }
-# Kinds that draw dates; "lines" always, "bars" when its spec sends `dates`.
 _LABEL = re.compile(r"^(\d+[MY]|all)$", re.I)
 
 

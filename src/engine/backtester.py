@@ -23,7 +23,7 @@ from src.engine.calendar_momentum import anchor_frame, period_sharpe_at, winsori
 from src.engine.corporate_actions import adjust_prices
 from src.engine import compute_gate, liquidity, rebalance_calendar
 from src.engine.membership import members_on
-from src.engine.portfolio import apply_caps
+from src.engine.portfolio import INV_VOL_WINDOW, apply_caps, inverse_volatility
 
 # MOMENTUM_WINDOWS are calendar months; warmup arithmetic needs trading sessions.
 SESSIONS_PER_MONTH: int = 21
@@ -317,12 +317,9 @@ def _compute_weights(
     if not len(holdings):
         return pd.Series(dtype=float)
     if weight_method == "Inverse Volatility":
-        # Same estimate as the Portfolio tab (PortfolioOptimizer.inverse_volatility):
-        # the last 63 sessions up to and including the signal date, population SD.
-        vol_w = log_ret[list(holdings)].iloc[max(start_idx - 62, 0) : start_idx + 1].std(ddof=0)
-        inv = (1.0 / vol_w.replace(0, np.nan)).fillna(0)
-        t_w = inv.sum()
-        raw = inv / t_w if t_w > 0 else pd.Series(1.0 / len(holdings), index=list(holdings))
+        # The last INV_VOL_WINDOW sessions up to and including the signal date, population SD.
+        window = log_ret.iloc[max(start_idx - (INV_VOL_WINDOW - 1), 0) : start_idx + 1]
+        raw = inverse_volatility(window, holdings)
     else:
         raw = pd.Series(1.0 / len(holdings), index=list(holdings))
     # The caller reads `.attrs` off this Series directly; nothing is stashed on
@@ -711,59 +708,6 @@ def _drift_holdings(
     return drifted
 
 
-def _returns_autocorr_lag1(daily: pd.Series) -> float:
-    """Sample first-order autocorrelation of the daily net return series.
-
-    Reported because the Sharpe standard error beside it assumes this is zero,
-    and a momentum book is the kind of strategy where it usually is not. The
-    sign is what matters: positive rho means the i.i.d. standard error is too
-    SMALL and the annualised Sharpe too large; negative means the reverse.
-
-    Lo's eta(q) is deliberately NOT computed here. It weights each sample rho_k
-    by (q - k), which at q = 252 is roughly 252x, while the reported window is
-    six completed months -- about 130 sessions, SHORTER than the aggregation
-    period it would be annualising to. On a sample series with rho_1 of only
-    -0.058 that arithmetic returned eta = 51.2 against sqrt(252) = 15.9: not a
-    property of the strategy, just estimation noise multiplied by 252. A
-    statistic that cannot be estimated from the window on offer does not become
-    estimable by being printed to two decimals.
-    """
-    n = len(daily)
-    if n < 20:
-        return float("nan")
-    x = daily.to_numpy(dtype=float)
-    x = x - x.mean()
-    denom = float((x * x).sum())
-    if not np.isfinite(denom) or denom <= 0:
-        return float("nan")
-    return float((x[1:] * x[:-1]).sum() / denom)
-
-
-def _underwater_durations(equity: pd.Series) -> tuple[int, int]:
-    """Longest and current stretch below the previous equity peak, in CALENDAR days.
-
-    Depth is only half of a drawdown; the half a holder actually feels is how
-    long it lasted. Measured in calendar days rather than sessions because that
-    is the elapsed time someone lived through, and from the first session below
-    the peak to the last one, inclusive -- the session that regains the peak is
-    a recovery, not part of the underwater run.
-    """
-    if equity is None or len(equity) < 2:
-        return 0, 0
-    peak = equity.cummax()
-    underwater = equity < peak * (1.0 - 1e-12)
-    if not bool(underwater.any()):
-        return 0, 0
-    runs = (underwater != underwater.shift(fill_value=False)).cumsum()
-    spans = [
-        (seg.index[-1] - seg.index[0]).days + 1
-        for _, seg in equity[underwater].groupby(runs[underwater])
-    ]
-    longest = int(max(spans)) if spans else 0
-    current = int(spans[-1]) if bool(underwater.iloc[-1]) else 0
-    return longest, current
-
-
 def index_risk(level: pd.Series) -> tuple[float, float, float]:
     """An index's volatility, Sharpe and Sortino a year from its daily levels, by the formulas the
     engine uses for the book (population SD, MAR-aligned downside, at least 6 days below the MAR).
@@ -860,17 +804,13 @@ def _calculate_backtest_metrics(
     # sqrt(252) that annualises it assumes them too. A momentum book is
     # positively autocorrelated within a holding period, which makes the TRUE
     # standard error larger than this one -- so an unlabelled `sharpe_stderr`
-    # was quietly the optimistic end of the range.
-    #
-    # The measured lag-1 autocorrelation travels beside it so the size and
-    # direction of that assumption are visible. Lo's eta(q) is not reported --
-    # see _returns_autocorr_lag1 for why it cannot be estimated from a
-    # six-month window.
-    returns_autocorr_lag1 = _returns_autocorr_lag1(strat_daily_s)
+    # was quietly the optimistic end of the range. (A lag-1 autocorrelation was
+    # computed beside it but no page showed it; it went on 2 Dec 2026 with the two
+    # underwater durations, which used a different fall length from the page's
+    # own, peak to recovery in backtest_page.falls: S264 C04-022.)
 
     dd_series = drawdown(eq_strat_net)
     max_dd = float(dd_series.min())
-    max_dd_duration_days, current_dd_duration_days = _underwater_durations(eq_strat_net)
 
     # The earliest signal date that had real membership behind it.
     # NB: index `prices.index`, not `dates` -- `dates` is rebound above to the
@@ -952,16 +892,12 @@ def _calculate_backtest_metrics(
         "cagr_gross": cagr_gross,
         "ann_bench": cagr_bench,
         "max_drawdown": max_dd,
-        # Depth is only half a drawdown; this is how long it lasted.
-        "max_drawdown_duration_days": max_dd_duration_days,
-        "current_drawdown_duration_days": current_dd_duration_days,
         "win_rate": win_rate,
         "beat_rate": beat_rate,
         "sharpe": strat_sharpe,
         # Renamed from `sharpe_stderr`: the formula assumes zero autocorrelation
-        # and the name now says so, with the measured lag-1 figure beside it.
+        # and the name now says so.
         "sharpe_stderr_iid": sharpe_stderr_iid,
-        "returns_autocorr_lag1": returns_autocorr_lag1,
         "risk_free_rate": RISK_FREE_RATE,
         "window_years": window_years,
         "sortino": strat_sortino,
@@ -1186,7 +1122,7 @@ def run_backtest(
         )
 
     w_total = sum(config_weights)
-    norm_w = [cw / w_total for cw in config_weights] if w_total > 0 else [0.2] * 5
+    norm_w = [cw / w_total for cw in config_weights] if w_total > 0 else [1.0 / len(WINDOWS)] * len(WINDOWS)
     active_windows = [w for w, cw in zip(WINDOWS, norm_w, strict=True) if cw > 0]
     # WINDOWS are calendar MONTHS (the scoring path passes them straight to
     # _calendar_period_sharpe). The warmup below is measured in SESSIONS, so
@@ -1428,7 +1364,7 @@ def run_backtest(
         # backtesting a ranking the screener never shows answers a question
         # nobody asked, and each branch was its own untested scoring path.
         composite_score = _signal_scores(
-            prices, log_ret, max(start_idx - score_skip, 0), WINDOWS, norm_w if norm_w else [0.2] * 5,
+            prices, log_ret, max(start_idx - score_skip, 0), WINDOWS, norm_w,
             anchor=prices_anchor, metric=score_method, members=idx_mask,
             on=dates[start_idx], members_from=members_only_scoring_from,
         )
@@ -1883,7 +1819,7 @@ def run_backtest(
             p_valid &= p_liq
 
         p_score = _signal_scores(
-            prices, log_ret, max(rebal_idx - score_skip, 0), WINDOWS, norm_w if norm_w else [0.2] * 5,
+            prices, log_ret, max(rebal_idx - score_skip, 0), WINDOWS, norm_w,
             anchor=prices_anchor, metric=score_method, members=p_idx_mask,
             on=prices.index[rebal_idx], members_from=members_only_scoring_from,
         )
@@ -1892,133 +1828,133 @@ def run_backtest(
 
         # An empty ranking is a rebalance to cash, as in the loop above (audit,
         # 8 Nov 2026: skipping it left the old book on Portfolio and Actions while
-        # the record, replayed, sold everything).
-        if True:
-            rebal_signal_dt = prices.index[rebal_idx]
-            fill_idx = rebal_idx + 1
-            rebal_fill_dt = prices.index[fill_idx]
+        # the record, replayed, sold everything). So the pending fill always runs
+        # (an `if True:` that wrapped it went on 2 Dec 2026, S264 C04-007).
+        rebal_signal_dt = prices.index[rebal_idx]
+        fill_idx = rebal_idx + 1
+        rebal_fill_dt = prices.index[fill_idx]
 
-            new_holdings = _select_holdings(
-                p_ranked, prev_holdings, top_n, effective_buffer,
-                sector_map=sec_map or None,
-                max_per_sector=sector_slots(top_n, stock_cap, sector_cap) if sec_map else None,
-            ) if not p_ranked.empty else []
-            new_wts = _compute_weights(
-                new_holdings, log_ret, rebal_idx, weight_method,
-                sector_map=sec_map, stock_cap=stock_cap, sector_cap=sector_cap,
-            )
-            # The pending rebalance follows the same rule as the loop above, so
-            # Actions and Portfolio show the weights the record will strike.
-            if _hold_cap_on(hold_cap, hold_cap_from, rebal_signal_dt):
-                standing_p = _drift_holdings(prev_weights, prices_ff, prev_fill_idx, fill_idx)
-                if buy_size is not None:
-                    # The pending fill under the record's rule: a full reset at a
-                    # reset month's signal, else fixed buys of buy_size of the
-                    # account at the last reset (the in-window loop's own state).
-                    acct_p = acct * (1.0 + _book_return(prev_weights, prices_ff, prev_fill_idx,
-                                                        prev_fill_idx, fill_idx)) \
-                        if prev_fill_idx is not None else acct
-                    reset_p = bool(weight_reset_months) and rebal_signal_dt.month in weight_reset_months
-                    if not reset_p:
-                        new_wts = _fixed_buys(new_wts, standing_p, prev_holdings, hold_cap,
-                                              buy_size * base_acct / acct_p, sec_map or None, sector_cap)
-                else:
-                    new_wts = _let_winners_run(new_wts, standing_p, prev_holdings, hold_cap,
-                                               sec_map or None, sector_cap)
+        new_holdings = _select_holdings(
+            p_ranked, prev_holdings, top_n, effective_buffer,
+            sector_map=sec_map or None,
+            max_per_sector=sector_slots(top_n, stock_cap, sector_cap) if sec_map else None,
+        ) if not p_ranked.empty else []
+        new_wts = _compute_weights(
+            new_holdings, log_ret, rebal_idx, weight_method,
+            sector_map=sec_map, stock_cap=stock_cap, sector_cap=sector_cap,
+        )
+        # The pending rebalance follows the same rule as the loop above, so
+        # Actions and Portfolio show the weights the record will strike.
+        if _hold_cap_on(hold_cap, hold_cap_from, rebal_signal_dt):
+            standing_p = _drift_holdings(prev_weights, prices_ff, prev_fill_idx, fill_idx)
+            if buy_size is not None:
+                # The pending fill under the record's rule: a full reset at a
+                # reset month's signal, else fixed buys of buy_size of the
+                # account at the last reset (the in-window loop's own state).
+                acct_p = acct * (1.0 + _book_return(prev_weights, prices_ff, prev_fill_idx,
+                                                    prev_fill_idx, fill_idx)) \
+                    if prev_fill_idx is not None else acct
+                reset_p = bool(weight_reset_months) and rebal_signal_dt.month in weight_reset_months
+                if not reset_p:
+                    new_wts = _fixed_buys(new_wts, standing_p, prev_holdings, hold_cap,
+                                          buy_size * base_acct / acct_p, sec_map or None, sector_cap)
+            else:
+                new_wts = _let_winners_run(new_wts, standing_p, prev_holdings, hold_cap,
+                                           sec_map or None, sector_cap)
 
-            sold = [s for s in prev_holdings if s not in new_holdings]
-            bought = [s for s in new_holdings if s not in prev_holdings]
-            held = [s for s in new_holdings if s in prev_holdings]
+        sold = [s for s in prev_holdings if s not in new_holdings]
+        bought = [s for s in new_holdings if s not in prev_holdings]
+        held = [s for s in new_holdings if s in prev_holdings]
 
-            for s in sold:
-                pos = positions.pop(s, {})
-                exit_price = _fill_price(prices, s, fill_idx)
-                entry_price = pos.get("entry_price", float("nan"))
-                change_rows.append(
-                    {
-                        "Action": "🔴 SOLD",
-                        "Symbol": s,
-                        "Industry": sec_map.get(s, "–"),
-                        "Rank at Signal": live_ranks.get(s, "–"),
-                        "Entry Date": pos.get("entry_date"),
-                        "Entry Price": entry_price,
-                        "Exit Price": exit_price,
-                        "Return %": _round_trip_return(entry_price, exit_price),
-                        "Weight %": 0.0,
-                        "Reason": _exit_reason(
-                            s, p_ranked, p_keep_ema, p_keep_high,
-                            exit_ema_period or ema_period, exit_high_pct or high_pct,
-                            effective_buffer,
-                            index_mask=p_idx_mask, liq_mask=p_liq,
-                            signal_date=prices.index[rebal_idx],
-                            near_ath=p_keep_ath, ath_pct=exit_ath_pct or ath_pct,
-                        ),
-                    }
-                )
-
-            for s in bought:
-                fill_price = _fill_price(prices, s, fill_idx)
-                rk = live_ranks.get(s, "–")
-                # A name bought at this fill is held FROM this fill: its entry
-                # date is the fill date, not whatever it was in a prior life.
-                positions[s] = {
-                    "entry_date": rebal_fill_dt,
-                    "entry_price": fill_price,
-                    "entry_idx": fill_idx,
-                    "entry_weight": float(new_wts.get(s, 0.0)) * 100,
-                    "entry_rank": rk,
+        for s in sold:
+            pos = positions.pop(s, {})
+            exit_price = _fill_price(prices, s, fill_idx)
+            entry_price = pos.get("entry_price", float("nan"))
+            change_rows.append(
+                {
+                    "Action": "🔴 SOLD",
+                    "Symbol": s,
+                    "Industry": sec_map.get(s, "–"),
+                    "Rank at Signal": live_ranks.get(s, "–"),
+                    "Entry Date": pos.get("entry_date"),
+                    "Entry Price": entry_price,
+                    "Exit Price": exit_price,
+                    "Return %": _round_trip_return(entry_price, exit_price),
+                    "Weight %": 0.0,
+                    "Reason": _exit_reason(
+                        s, p_ranked, p_keep_ema, p_keep_high,
+                        exit_ema_period or ema_period, exit_high_pct or high_pct,
+                        effective_buffer,
+                        index_mask=p_idx_mask, liq_mask=p_liq,
+                        signal_date=prices.index[rebal_idx],
+                        near_ath=p_keep_ath, ath_pct=exit_ath_pct or ath_pct,
+                    ),
                 }
-                mark = _fill_price(prices, s, as_of_idx)
-                change_rows.append(
-                    {
-                        "Action": "🟢 BOUGHT",
-                        "Symbol": s,
-                        "Industry": sec_map.get(s, "–"),
-                        "Rank at Signal": rk,
-                        "Entry Date": rebal_fill_dt,
-                        "Entry Price": fill_price,
-                        "Exit Price": mark,
-                        "Return %": _round_trip_return(fill_price, mark),
-                        "Weight %": float(new_wts.get(s, 0.0)) * 100,
-                        "Reason": f"New Momentum Leader (Rank #{rk})",
-                    }
-                )
+            )
 
-            for s in held:
-                pos = positions.get(s, {})
-                entry_price = pos.get("entry_price", float("nan"))
-                mark = _fill_price(prices, s, as_of_idx)
-                change_rows.append(
-                    {
-                        "Action": "⚪ HELD",
-                        "Symbol": s,
-                        "Industry": sec_map.get(s, "–"),
-                        "Rank at Signal": live_ranks.get(s, "–"),
-                        "Entry Date": pos.get("entry_date"),
-                        "Entry Price": entry_price,
-                        "Exit Price": mark,
-                        "Return %": _round_trip_return(entry_price, mark),
-                        "Weight %": float(new_wts.get(s, 0.0)) * 100,
-                        "Reason": (
-                            f"Buffer Zone Retention (Rank #{live_ranks.get(s, '–')})"
-                        ),
-                    }
-                )
+        for s in bought:
+            fill_price = _fill_price(prices, s, fill_idx)
+            rk = live_ranks.get(s, "–")
+            # A name bought at this fill is held FROM this fill: its entry
+            # date is the fill date, not whatever it was in a prior life.
+            positions[s] = {
+                "entry_date": rebal_fill_dt,
+                "entry_price": fill_price,
+                "entry_idx": fill_idx,
+                "entry_weight": float(new_wts.get(s, 0.0)) * 100,
+                "entry_rank": rk,
+            }
+            mark = _fill_price(prices, s, as_of_idx)
+            change_rows.append(
+                {
+                    "Action": "🟢 BOUGHT",
+                    "Symbol": s,
+                    "Industry": sec_map.get(s, "–"),
+                    "Rank at Signal": rk,
+                    "Entry Date": rebal_fill_dt,
+                    "Entry Price": fill_price,
+                    "Exit Price": mark,
+                    "Return %": _round_trip_return(fill_price, mark),
+                    "Weight %": float(new_wts.get(s, 0.0)) * 100,
+                    "Reason": f"New Momentum Leader (Rank #{rk})",
+                }
+            )
 
-            if buy_size is not None and prev_fill_idx is not None:
-                acct_next = acct * (1.0 + _book_return(prev_weights, prices_ff, prev_fill_idx,
-                                                       prev_fill_idx, fill_idx))
-            # This fill's friction, owed by its book month (charged on the book's
-            # first earning day, as the loop charges it): the month-to-date below
-            # needs it when the book it measures was bought before the month began.
-            _nf = pd.Series(0.0, index=prices.columns, dtype=float)
-            _sh = [x for x in new_wts.index if x in _nf.index]
-            _nf.loc[_sh] = [float(new_wts[x]) for x in _sh]
-            _st = _drift_holdings(prev_weights, prices_ff, prev_fill_idx, fill_idx)
-            fill_cost[rebalance_calendar.book_month(rebal_signal_dt)] = (
-                float((_nf - _st).abs().sum() / 2.0) * (cost_bps / 10000.0))
-            book = new_holdings
-            book_wts = new_wts
+        for s in held:
+            pos = positions.get(s, {})
+            entry_price = pos.get("entry_price", float("nan"))
+            mark = _fill_price(prices, s, as_of_idx)
+            change_rows.append(
+                {
+                    "Action": "⚪ HELD",
+                    "Symbol": s,
+                    "Industry": sec_map.get(s, "–"),
+                    "Rank at Signal": live_ranks.get(s, "–"),
+                    "Entry Date": pos.get("entry_date"),
+                    "Entry Price": entry_price,
+                    "Exit Price": mark,
+                    "Return %": _round_trip_return(entry_price, mark),
+                    "Weight %": float(new_wts.get(s, 0.0)) * 100,
+                    "Reason": (
+                        f"Buffer Zone Retention (Rank #{live_ranks.get(s, '–')})"
+                    ),
+                }
+            )
+
+        if buy_size is not None and prev_fill_idx is not None:
+            acct_next = acct * (1.0 + _book_return(prev_weights, prices_ff, prev_fill_idx,
+                                                   prev_fill_idx, fill_idx))
+        # This fill's friction, owed by its book month (charged on the book's
+        # first earning day, as the loop charges it): the month-to-date below
+        # needs it when the book it measures was bought before the month began.
+        _nf = pd.Series(0.0, index=prices.columns, dtype=float)
+        _sh = [x for x in new_wts.index if x in _nf.index]
+        _nf.loc[_sh] = [float(new_wts[x]) for x in _sh]
+        _st = _drift_holdings(prev_weights, prices_ff, prev_fill_idx, fill_idx)
+        fill_cost[rebalance_calendar.book_month(rebal_signal_dt)] = (
+            float((_nf - _st).abs().sum() / 2.0) * (cost_bps / 10000.0))
+        book = new_holdings
+        book_wts = new_wts
 
     # Month to date (owner, 2026-09-27: "what works and what didn't for the
     # current month"). From the last close of the previous month for a name

@@ -24,7 +24,6 @@ from src.engine.calendar_momentum import (
 )
 from src.engine.momentum import MomentumEngine
 from src.engine.pipeline import build_engine, rank_with_weights
-from src.ui import theme
 from src.ui.views.ranking_view import DISPLAY_COLS
 
 # Sessions of history per symbol, newest-first. Spans every boundary that
@@ -168,8 +167,12 @@ def test_an_empty_engine_reports_no_horizons_rather_than_raising():
 
 
 def test_the_screener_column_is_on_screen_and_in_the_export():
+    """Shown as a whole count of the windows (theme.FORMAT_MAP, which no page read, went in S264 C07-002)."""
+    from src.ui import screener_table
     assert "Horizons Scored" in DISPLAY_COLS
-    assert theme.FORMAT_MAP["Horizons Scored"] == "{:.0f}"
+    row = {"Symbol": "ABC", "Rank": 1, "Horizons Scored": 3}
+    html = screener_table._row_html(row, screener_table.columns_for("Full Quant"), {})
+    assert f">3/{len(screener_table.PERIOD_WINDOWS)}</td>" in html
 
 
 @pytest.mark.parametrize(

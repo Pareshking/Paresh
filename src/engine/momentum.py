@@ -13,7 +13,6 @@ out to Yahoo mid-calculation), and none paid for the surface area it cost.
 
 from __future__ import annotations
 
-from typing import Any
 from collections.abc import Sequence
 
 import numpy as np
@@ -277,32 +276,28 @@ class MomentumEngine:
         )
 
     # ── Frog-in-the-Pan Persistence ──────────────────────────────────────────
-    def compute_persistence(
-        self, window: int = 126, months: int | None = 6
-    ) -> pd.Series:
-        """Compute percentage of sessions with positive return in a 6M calendar window."""
-        if months is None:
-            ret = self.log_ret.iloc[-window:]
+    def compute_persistence(self, months: int = 6) -> pd.Series:
+        """Percentage of sessions with a positive return in the `months` calendar window."""
+        # Reuse the calendar start date already computed by apply_calendar_momentum
+        # rather than re-running calendar_start_positions (another searchsorted pass).
+        pd_entry = getattr(self, "period_dates", {}).get(months, {})
+        actual_start = pd_entry.get("actual_start")
+        # The return ON the start date is the move INTO the window's
+        # opening print, so it belongs to the session before the window.
+        # The momentum windows sum log returns from start+1 to the end;
+        # persistence counts over the same sessions.
+        if actual_start is not None and pd.notna(actual_start):
+            ret = self.log_ret.loc[actual_start:].iloc[1:]
         else:
-            # Reuse the calendar start date already computed by apply_calendar_momentum
-            # rather than re-running calendar_start_positions (another searchsorted pass).
-            pd_entry = getattr(self, "period_dates", {}).get(months, {})
-            actual_start = pd_entry.get("actual_start")
-            # The return ON the start date is the move INTO the window's
-            # opening print, so it belongs to the session before the window.
-            # The momentum windows sum log returns from start+1 to the end;
-            # persistence counts over the same sessions.
-            if actual_start is not None and pd.notna(actual_start):
-                ret = self.log_ret.loc[actual_start:].iloc[1:]
-            else:
-                as_of = latest_as_of_date(pd.DatetimeIndex(self.log_ret.index))
-                starts = calendar_start_positions(
-                    pd.DatetimeIndex(self.log_ret.index), months, latest_as_of=as_of
-                )
-                ret = self.log_ret.iloc[int(starts[-1]) + 1:]
+            as_of = latest_as_of_date(pd.DatetimeIndex(self.log_ret.index))
+            starts = calendar_start_positions(
+                pd.DatetimeIndex(self.log_ret.index), months, latest_as_of=as_of
+            )
+            ret = self.log_ret.iloc[int(starts[-1]) + 1:]
         pos = (ret > 0).sum()
         total = ret.notna().sum().replace(0, np.nan)
         return (pos / total * 100).round(1)
+
     def _precompute_signals(
         self,
         index_info: pd.DataFrame,
@@ -661,52 +656,4 @@ class MomentumEngine:
         )
 
         return rank_df.sort_values("Rank").reset_index(drop=True)
-
-    # ── Industry Rankings ────────────────────────────────────────────────────
-    def get_industry_rankings(
-        self,
-        rank_df: pd.DataFrame,
-        industry_col: str = "Industry",
-    ) -> pd.DataFrame:
-        """Aggregates stock ranks into institutional industry rankings."""
-        if industry_col not in rank_df.columns:
-            return pd.DataFrame()
-
-        groups = rank_df.groupby(industry_col)
-        rows: list[dict[str, Any]] = []
-        for ind_name, grp in groups:
-            if len(grp) < 2 or not ind_name or str(ind_name).strip() in ("", "nan"):
-                continue
-            sorted_g = grp.sort_values("Rank")
-            top_syms = sorted_g["Symbol"].tolist()
-            rows.append(
-                {
-                    "Industry": ind_name,
-                    "Stocks": len(grp),
-                    "Avg Score": grp["Score"].mean() if "Score" in grp.columns else 0.0,
-                    "3M Return": (
-                        grp["3M Return"].median() if "3M Return" in grp.columns else 0.0
-                    ),
-                    "6M Return": (
-                        grp["6M Return"].median() if "6M Return" in grp.columns else 0.0
-                    ),
-                    "Top 1": top_syms[0] if len(top_syms) > 0 else "–",
-                    "Top 2": top_syms[1] if len(top_syms) > 1 else "–",
-                    "Top 3": top_syms[2] if len(top_syms) > 2 else "–",
-                    "Top 4": top_syms[3] if len(top_syms) > 3 else "–",
-                    "Top 5": top_syms[4] if len(top_syms) > 4 else "–",
-                }
-            )
-
-        ind_df = pd.DataFrame(rows)
-        if ind_df.empty:
-            return ind_df
-        ind_df["Rank"] = (
-            ind_df["Avg Score"].rank(ascending=False, method="min").astype(int)
-        )
-        return (
-            ind_df.sort_values("Rank")
-            .drop(columns=["Avg Score"])
-            .reset_index(drop=True)
-        )
 

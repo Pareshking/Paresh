@@ -744,11 +744,6 @@ def book_size_groups(p: Page) -> list[tuple[str, float]]:
     return [(_fmt.size(k), float(v)) for k, v in last.items() if v > 0][:2]
 
 
-def book_size_words(p: Page) -> str:
-    """"Small Cap and Micro Cap": the two largest size groups, or "" when none is recorded."""
-    return " and ".join(n for n, _ in book_size_groups(p))
-
-
 def yardstick_line(p: Page) -> str:
     """Why Nifty Total Market is not the book's only yardstick (S203 pf.ret.4): "most" only when the two largest size
     groups hold half the book or more; nothing when the record holds no size split (it named Small Cap and Micro Cap
@@ -1214,24 +1209,6 @@ PF_CSS = """
 """
 
 
-def page_parts(p: Page) -> list:
-    """Everything but the widgets, in order (for tests and the requirements check)."""
-    s = trade_stats(p)
-    grid, years, fys = calendar_html(p)
-    parts = header(p) + section_book(p) + section_exposure(p) + section_returns(p) + section_equity(p)
-    parts += ['<section class="dh-sec pf-sec">', _head("pf-cal", "Calendar returns", "every month, quarter and year; each new year adds a row"),
-              '<div class="dh-cap"><b>Month by month</b><span>the book’s lead over Nifty Total Market, points</span></div>',
-              Chart("bars", {**month_bars_spec(p), "range": MONTH_RANGE}, {"label": "The book's lead over Nifty Total Market by month"}),
-              '<div class="dh-cap"><b>Months and quarters</b></div>', grid,
-              f'<div class="dh-pair"><div><div class="dh-cap"><b>Calendar years</b><span>January to December</span></div>{years}</div>'
-              f'<div><div class="dh-cap"><b>Financial years</b><span>April to March</span></div>{fys}</div></div>',
-              f'<p class="dh-note">{_frozen_note(p)}Momentum 50 is NSE’s Nifty500 Momentum 50, a '
-              'momentum index to judge the strategy by.</p>', *provenance_parts(p), '</section>', END]
-    parts += day_section(p) + section_trades_top(p, s) + ["</section>"]
-    parts += section_systems(p) + [f'<p class="dh-foot">{_fmt.data_to_html(p.as_of)}.</p>']
-    return parts
-
-
 def render(prices: pd.DataFrame, rank_df: pd.DataFrame) -> None:
     from src.engine.extra_universe import SYSTEM_750
     from src.engine.systems import inception, ledger_path
@@ -1311,4 +1288,4 @@ def render(prices: pd.DataFrame, rank_df: pd.DataFrame) -> None:
     emit([END] + section_systems(p) + [f'<p class="dh-foot">{_fmt.data_to_html(p.as_of)}.</p>'])
 
 
-__all__ = ["render", "gather", "page_parts", "html_of", "Page"]
+__all__ = ["render", "gather", "html_of", "Page"]

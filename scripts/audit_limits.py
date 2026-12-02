@@ -134,7 +134,7 @@ REPORT_UNPRICED = 1                 # TRIVENIPT
 # 16 -> 17 (1 Dec 2026): PONDYOXIDE->POCL (2,980 days between the series) and SABTN->AQYLON
 # (+1,055% across the change), both first in the file with the Nifty 1000 and > Rs 2,000 Cr lists
 # of 23-30 Nov; each a real break, left unjoined as the other 15 (21 Nov build: 15).
-REPORT_RENAMES_NOT_JOINED = 17      # each a real break (S16, S25); kept for the record, the limit is the names
+# (REPORT_RENAMES_NOT_JOINED, the count of 17, went 2 Dec 2026, S264 C10-011: the limit is the names below.)
 # S247 (b), 1 Dec 2026: the renames left unjoined, by name, so a new one fails even when an old one
 # drops out (a count let one replace another unseen). Each is a real break (S16, S25; POCL and AQYLON
 # above). A new entry needs its evidence here.

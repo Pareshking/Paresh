@@ -10,10 +10,9 @@ Two frames can only be merged safely if the same code labelled both.
 """
 import pathlib
 
-import pandas as pd
 import pytest
 
-from src.core.tickers import normalise_columns, normalise_symbol
+from src.core.tickers import normalise_symbol
 
 SRC = pathlib.Path(__file__).resolve().parents[1] / "src"
 
@@ -43,28 +42,6 @@ def test_case_is_folded_before_the_suffix_is_stripped():
 def test_normalisation_is_idempotent():
     once = normalise_symbol("TCS.NS")
     assert normalise_symbol(once) == once
-
-
-def test_multiindex_touches_only_the_ticker_level():
-    cols = pd.MultiIndex.from_tuples(
-        [("INDIGO.NS", "Close"), ("INDIGO.NS", "Open")], names=["Ticker", "Price"]
-    )
-    df = pd.DataFrame([[1.0, 2.0]], columns=cols)
-
-    out = normalise_columns(df, level=0)
-
-    assert list(out.columns.get_level_values(0)) == ["INDIGO", "INDIGO"]
-    assert list(out.columns.get_level_values(1)) == ["Close", "Open"]
-
-
-def test_flat_columns_are_handled():
-    df = pd.DataFrame([[1.0, 2.0]], columns=["INDIGO.NS", "tcs.ns"])
-    assert list(normalise_columns(df).columns) == ["INDIGO", "TCS"]
-
-
-def test_empty_frame_is_returned_untouched():
-    empty = pd.DataFrame()
-    assert normalise_columns(empty) is empty
 
 
 def test_no_inline_copies_survive_in_src():

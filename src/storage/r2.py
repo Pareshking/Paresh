@@ -25,6 +25,8 @@ from collections.abc import Iterator
 import boto3
 from botocore.exceptions import ClientError
 
+from .manifest import sha256_file as _sha256_file
+
 # Counting R2 operations, for an audit (docs/CALL_AND_STORAGE_AUDIT.md).
 #
 # Off unless R2_CALL_LOG is set in the environment, and it never changes a
@@ -206,9 +208,16 @@ class R2Archive:
         target = Path(path)
         target.parent.mkdir(parents=True, exist_ok=True)
         response = self.client.get_object(Bucket=self.config.bucket, Key=_key(key))
-        with target.open("wb") as fh:
-            for chunk in response["Body"].iter_chunks(chunk_size=1 << 20):
-                fh.write(chunk)
+        # Written beside the target and renamed, so a dropped stream leaves the old file, not half of a new one
+        # (bse_daily.yml reads the store this way; S264 C01-031).
+        part = target.with_name(target.name + ".part")
+        try:
+            with part.open("wb") as fh:
+                for chunk in response["Body"].iter_chunks(chunk_size=1 << 20):
+                    fh.write(chunk)
+            os.replace(part, target)
+        finally:
+            part.unlink(missing_ok=True)
         return target
 
     def list_keys(self, prefix: str = "") -> Iterator[str]:
@@ -273,9 +282,3 @@ def _status(exc: ClientError) -> int | None:
         return None
 
 
-def _sha256_file(path: Path, chunk_size: int = 1 << 20) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as fh:
-        while chunk := fh.read(chunk_size):
-            digest.update(chunk)
-    return digest.hexdigest()

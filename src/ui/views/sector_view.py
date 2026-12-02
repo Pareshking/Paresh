@@ -30,7 +30,7 @@ from src.ui.industry_names import INDUSTRY_SHORT as SHORT_NAMES
 from src.engine.indices_page import weekly as ip_weekly
 from src.ui import record_line
 from src.ui.screener_table import render_screener_table
-from src.ui.system_param import page_href, stock_href
+from src.ui.system_param import page_href
 from src.ui.views.dashboard_home_view import HOME_CSS, Chart, emit, how, sg
 
 e = html.escape
@@ -108,23 +108,6 @@ SX_CSS = """
 # ── Kept from the live page: the stocks' own flags by group (the leaderboard's figures) ─────
 
 
-def _leader_link(sym: str) -> str:
-    if not sym or sym == "–":
-        return "–"
-    return (f'<a class="ib-lead" href="{stock_href(sym)}" target="_self">'
-            f'{html.escape(sym)}</a>')
-
-
-def _pct(v) -> str:
-    return _fmt.pct(v)
-
-
-def _tone(v) -> str:
-    if v is None or pd.isna(v):
-        return ""
-    return "up" if v > 0 else "down" if v < 0 else ""
-
-
 def industry_board(rank_df: pd.DataFrame, col: str = "Industry") -> tuple[pd.DataFrame, list[str]]:
     """One row per group, and the names left out for having one stock.
 
@@ -153,9 +136,7 @@ def industry_board(rank_df: pd.DataFrame, col: str = "Industry") -> tuple[pd.Dat
             "EMA %": float(g["_ema"].mean()),
             "Near %": float(g["_near"].mean()),
             "Pass": int((g["_ema"] & g["_near"]).sum()),
-            "Pass %": float((g["_ema"] & g["_near"]).mean()),
             "Top 50": int((g["_rank"] <= 50).sum()),
-            "Best": g["_rank"].min(),
             "Leaders": lead[:3],
         })
     return pd.DataFrame(rows), sorted(singles)
@@ -172,7 +153,7 @@ def _model(key: str, _rank_df: pd.DataFrame, _prices: pd.DataFrame, col: str, _t
     ld = sp.leads(px, groups, _tm)
     if ld is None or not ld.rows:
         return None
-    out = {"ld": ld, "hist": sp.lead_history(ld), "months": mq.industry_months(px, groups.reindex(px.columns), _tm),
+    out = {"ld": ld, "hist": sp.lead_history(ld), "months": mq.industry_months(px, groups.reindex(px.columns)),
            "shares": sp.ema_shares(px, groups, ld), "map": sp.leadership_views(px, groups, _tm if len(_tm) else ld.market),
            "nse": None}
     if col == "Industry":
@@ -891,7 +872,7 @@ def render_sector_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame,
     short_n = int((rank_df.get("Short History", pd.Series(dtype=str)) == "Yes").sum())
     st.html(f'<div class="dh"><p class="dh-foot">{_fmt.data_to_html(ld.when)}. {len(rank_df):,} stocks ranked; '
             f'{gap_count(rank_df)} with a price gap, {short_n} with a short history.</p></div>')
-    render_data_quality_footer(total_stocks=len(rank_df), gap_count=gap_count(rank_df), short_count=short_n)
+    render_data_quality_footer()
 
 
 __all__ = ["render_sector_view", "page_parts", "industry_board", "SHORT_NAMES", "NSE_ONLY"]

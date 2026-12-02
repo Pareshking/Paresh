@@ -712,16 +712,17 @@ def what_would_change(a: Answer) -> dict[str, list[tuple[Measure, float]]]:
 
 # ── Industry runs: month by month against the Nifty 500 ────────────────────
 
-def industry_months(prices: pd.DataFrame, industry: pd.Series, bench: pd.Series,
+def industry_months(prices: pd.DataFrame, industry: pd.Series,
                     months: int = 12, min_stocks: int = 5) -> pd.DataFrame:
     """Each industry's equal-weighted return less the equal-weighted market's,
     per calendar month, for the last `months` completed months and the month
     to date (points; S147, src/engine/peer_index). Columns are month labels
     ("Nov 2025" … "Nov so far"), plus "run" (completed months in a row
     ahead, +n, or behind, -n, ending with the last completed month) and
-    "total" (the completed months' points summed), sorted by total. `bench`
-    is kept for the caller's signature; the comparison no longer reads it."""
-    if prices is None or prices.empty or bench is None or bench.dropna().empty:
+    "total" (the completed months' points summed), sorted by total. (The
+    benchmark argument it no longer read went on 2 Dec 2026, S264 C05-018: a
+    missing benchmark emptied a table that does not use it.)"""
+    if prices is None or prices.empty:
         return pd.DataFrame()
     px = prices.sort_index()
     last = px.index[-1]

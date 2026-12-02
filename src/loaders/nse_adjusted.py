@@ -1,8 +1,9 @@
 """Adjusted prices from NSE's own daily files.
 
 Owner, 2026-09-27: build NSE adjusted prices and compare the rankings they
-give with Screener's; only then make NSE the middle source (Screener, NSE,
-Yahoo). This module is the first half and changes nothing the app shows.
+give with Screener's; only then make NSE the middle source. It is now the
+ranking's second source (Screener first, NSE for what Screener lacks; no Yahoo
+since 2 Oct 2026) and builds the long file from 2010.
 
 The adjustment comes from NSE's corporate-actions file (Bc), checked against
 the price. NSE's daily price file does NOT adjust its previous close for an
@@ -37,7 +38,6 @@ import pandas as pd
 
 from src.loaders.price_source import PriceFrames
 
-SERIES = ("EQ", "BE", "RR")    # main board, EQ preferred; RR: REITs, members of the indices
 # Prices read every series that is the company's ordinary share, ranked so a
 # day traded in more than one takes the main board's price (owner,
 # 2026-10-03: the right stock and the right price, whatever the series). A
@@ -47,7 +47,7 @@ SERIES = ("EQ", "BE", "RR")    # main board, EQ preferred; RR: REITs, members of
 # read as one fake jump over the gap. Not read: bonds (N1-N9, NA-NZ), gold
 # bonds and G-secs (GB, GS), MF, depository receipts (DR), warrants (W*),
 # partly paid shares (P1, another price), block deals (BL, negotiated) and
-# E1/X1. SERIES itself is unchanged: it also picks the Nano Cap universe.
+# E1/X1. The Nano Cap universe is picked by its own list, extra_universe.SERIES (EQ and BE).
 SERIES_RANK = {"EQ": 0, "BE": 1, "RR": 1, "IV": 1, "BZ": 2, "T0": 3, "SM": 4, "ST": 4, "SZ": 5}
 PRICE_SERIES = tuple(SERIES_RANK)
 STEP_TOL = 1e-3                # |factor - 1| above this is an adjustment

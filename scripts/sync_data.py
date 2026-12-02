@@ -7,8 +7,6 @@ import os
 import sys
 from datetime import datetime
 
-# The weekly run sets this; it no longer changes what the sync fetches.
-FORCE_FULL = os.getenv("FORCE_FULL", "false").lower() == "true"
 # Ensure repository root is in python path
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT_DIR not in sys.path:
@@ -264,13 +262,12 @@ def run_daily_sync() -> None:
     # Always fetch, never read the disk cache. The cache window used to be 30
     # hours against a 24-hour cadence, so the cache was ALWAYS "fresh" and this
     # job committed yesterday's market caps every single day, refreshing them
-    # only on the weekly FORCE_FULL run. The window is now 22 hours
+    # only on the weekly full run. The window is now 22 hours
     # (MCAP_CACHE_MAX_AGE_S) which fixes that on its own, but this job does not
     # rely on it: a run whose entire purpose is a current snapshot should fetch,
     # not consult a heuristic sized for interactive sessions -- and it stays
-    # correct if the cadence or the window ever changes. Prices keep FORCE_FULL:
-    # that fetch is incremental by design and a daily full 2y re-download would
-    # be both slow and rude.
+    # correct if the cadence or the window ever changes. Prices stay incremental by
+    # design: a daily full 2y re-download would be both slow and rude.
     # The Nifty 1000's 250 beyond the 750 too (S175): the same NSE file carries them,
     # so this costs no request, and the Nifty 1000 system reads their caps from the
     # committed snapshot like the 750's.

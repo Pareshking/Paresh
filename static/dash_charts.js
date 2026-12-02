@@ -99,8 +99,8 @@ function barPane(el,o){
   // Stacked on one column: a second value of the same sign sits beyond the first; of the other sign it runs from zero.
   const ends=o.values.map((v,i)=>{ const u=o.values2?o.values2[i]:null; if(u==null) return [v]; return (u>=0)===(v>=0)?[v+u]:[v,u]; }).flat();
   const bnd=o.band||[];   // the usual range [low, high, label], shaded behind the bars (tipsheet benchmark, 21 Nov 2026)
-  const dv=(o.dots||[]).filter(v=>v!=null), n=o.values.length, fx=o.valueLabels?1.22:1.08;
-  let lo=Math.min(0,...o.values,...ends,...dv,...bnd.slice(0,2))*fx, hi=Math.max(0,...o.values,...ends,...dv,...bnd.slice(0,2))*fx;
+  const dv=(o.dots||[]).filter(v=>v!=null), n=o.values.length, room=o.valueLabels?1.22:1.08;   // headroom; not the module's fx formatter
+  let lo=Math.min(0,...o.values,...ends,...dv,...bnd.slice(0,2))*room, hi=Math.max(0,...o.values,...ends,...dv,...bnd.slice(0,2))*room;
   if(o.range){lo=o.range[0];hi=o.range[1];}
   const Y=v=>padT+(H-padT-padB)*(1-(v-lo)/(hi-lo)), bw=(W-padL-padR)/n, gap=Math.min(6,bw*.28);
   if(bnd.length){ mk('rect',{x:padL,width:W-padL-padR,y:Y(bnd[1]),height:Math.max(1,Y(bnd[0])-Y(bnd[1])),fill:css('--fill')},svg);
@@ -165,11 +165,6 @@ function interact(card, panes, readout, rows, restIndex){
 }
 const roHtml=(r,i)=>`<span class="d">${i==null?'Latest · ':''}${r.date}</span>`+r.items.map(x=>`<span class="ro"><i style="background:${x.color}"></i><b style="color:${x.vcolor||'inherit'}">${x.v}</b><span>${x.name}</span></span>`).join('');
 
-function _unusedTable(card, head, rows){
-  const btn=card.querySelector('[data-table]'), box=card.querySelector('.tbl');
-  btn.addEventListener('click',()=>{ if(!box.innerHTML) box.innerHTML=`<table><thead><tr>${head.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows().map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-    box.hidden=!box.hidden; btn.textContent=box.hidden?'Show the table':'Hide the table'; });
-}
 function chips(card, onPick){ card.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{ card.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b)); onPick(+b.dataset.range); })); }
 /* The range a chart opens on (S193 H): spec.range {default, why, chips}, written by dash_charts.with_range.
    A label is "3M", "12M", "3Y" or "all"; its first session is the first on or after the date that many months

@@ -196,9 +196,3 @@ def fetch_actions_year(year: int, session: requests.Session | None = None,
     return api_actions(rows)
 
 
-def face_values(actions: pd.DataFrame | None) -> dict[str, float]:
-    """{symbol: face value} from the latest action that states one."""
-    if actions is None or actions.empty or "face_value" not in actions.columns:
-        return {}
-    a = actions.dropna(subset=["face_value"]).sort_values("ex_date")
-    return {s: float(v) for s, v in zip(a["symbol"], a["face_value"]) if v > 0}

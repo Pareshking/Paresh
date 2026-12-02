@@ -2,7 +2,11 @@
 import numpy as np
 import pandas as pd
 
-from src.engine import momentum_crash as mc
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "research"))
+import momentum_crash as mc  # noqa: E402
 
 
 def _bench(drift_then: float, drift_now: float, vol_now: float, seed: int = 1):

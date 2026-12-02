@@ -1,11 +1,10 @@
 import pytest
 
-from r2.consumers.r2_research import R2ResearchPin
 from r2.consumers.r2_streamlit import (
     configured_dataset,
     configuration_key,
+    current_screener_pin,
     enabled,
-    read_historical,
 )
 import r2.consumers.r2_streamlit as r2_streamlit_module
 
@@ -14,7 +13,7 @@ def test_streamlit_reader_disabled_by_default(monkeypatch):
     monkeypatch.delenv("R2_STREAMLIT_READER_ENABLED", raising=False)
     assert enabled() is False
     with pytest.raises(RuntimeError, match="disabled"):
-        read_historical(object(), pin=R2ResearchPin("d", "2026-01-01", "a" * 64))
+        current_screener_pin()
 
 
 def test_streamlit_reader_flag(monkeypatch):
@@ -41,3 +40,5 @@ def test_streamlit_reader_has_no_yahoo_deep_history():
     # is Screener's own store, so the R2 Yahoo reader is gone.
     assert not hasattr(r2_streamlit_module, "read_configured_deep_history")
     assert not hasattr(r2_streamlit_module, "DEEP_HISTORY_DATASET")
+    # read_historical and r2_historical.read_membership_as_of had no caller (S264 C14-032).
+    assert not hasattr(r2_streamlit_module, "read_historical")

@@ -257,27 +257,6 @@ def system_market_caps(symbols, nse_path: str | None = None, list_path: str = LI
     return nse.dropna()
 
 
-def join_prices(core: pd.DataFrame | None, extra: pd.DataFrame | None,
-                extra_symbols: list[str]) -> pd.DataFrame:
-    """The 750's price frame beside the extra universe's, one copy per stock.
-
-    The 750's Yahoo files keep every stock they ever held, so a stock that
-    left the 750 for Nano Cap (HEG, 2026-09) is in both: two copies of the
-    same columns, and the stale one was taken. The extra universe's file is
-    the current one for its members, so the 750's copy is dropped.
-    """
-    parts = []
-    if core is not None and not core.empty:
-        drop = set(extra_symbols)
-        parts.append(core.loc[:, [c for c in core.columns if c[0] not in drop]] if drop else core)
-    if extra is not None and not extra.empty:
-        parts.append(extra)
-    parts = [f for f in parts if not f.empty]
-    if not parts:
-        return pd.DataFrame()
-    return parts[0] if len(parts) == 1 else pd.concat(parts, axis=1).sort_index()
-
-
 HISTORY_PATH = os.path.join(REPO_DATA_DIR, "nanocap_membership.json")
 
 

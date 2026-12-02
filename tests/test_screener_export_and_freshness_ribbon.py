@@ -10,7 +10,6 @@ import pandas as pd
 import pytest
 
 from src.engine.momentum import MomentumEngine
-from src.ui import components
 from src.ui.views.ranking_view import DISPLAY_COLS, export_columns
 
 
@@ -88,69 +87,3 @@ def test_export_round_trips_through_csv(ranked):
     back = pd.read_csv(io.StringIO(csv))
     assert list(back.columns) == _export_cols(ranked)
     assert len(back) == len(ranked)
-
-
-# ── Freshness ribbon ────────────────────────────────────────────────────────
-
-def test_ribbon_renders_nothing_when_no_source_reported(monkeypatch):
-    monkeypatch.setattr(components, "data_freshness", lambda: [])
-    captured = []
-    monkeypatch.setattr(components.st, "markdown", lambda *a, **k: captured.append(a))
-    components.render_freshness_ribbon()
-    assert captured == []
-
-
-def test_ribbon_lists_prices_and_market_caps(monkeypatch):
-    monkeypatch.setattr(components, "data_freshness", lambda: [
-        {"label": "Prices", "as_of": "17 Aug", "behind": 1, "stale": False, "source": None},
-        {"label": "Market caps", "as_of": "14 Aug", "behind": 3, "stale": True, "source": None},
-    ])
-    captured = []
-    monkeypatch.setattr(components.st, "markdown", lambda *a, **k: captured.append(a[0]))
-    components.render_freshness_ribbon()
-
-    html_out = captured[0]
-    assert "Prices: 17 Aug" in html_out
-    assert "Market caps: 14 Aug" in html_out
-    assert "3 trading days behind" in html_out
-
-
-def test_ribbon_puts_stale_sources_first(monkeypatch):
-    monkeypatch.setattr(components, "data_freshness", lambda: [
-        {"label": "Prices", "as_of": "18 Aug", "behind": 0, "stale": False, "source": None},
-        {"label": "Market caps", "as_of": "11 Aug", "behind": 5, "stale": True, "source": None},
-    ])
-    captured = []
-    monkeypatch.setattr(components.st, "markdown", lambda *a, **k: captured.append(a[0]))
-    components.render_freshness_ribbon()
-
-    html_out = captured[0]
-    assert html_out.index("Market caps") < html_out.index("Prices")
-
-
-def test_ribbon_marks_stale_amber_and_current_green(monkeypatch):
-    monkeypatch.setattr(components, "data_freshness", lambda: [
-        {"label": "Prices", "as_of": "18 Aug", "behind": 0, "stale": False, "source": None},
-        {"label": "Market caps", "as_of": "11 Aug", "behind": 5, "stale": True, "source": None},
-    ])
-    captured = []
-    monkeypatch.setattr(components.st, "markdown", lambda *a, **k: captured.append(a[0]))
-    components.render_freshness_ribbon()
-
-    html_out = captured[0]
-    assert "#B54708" in html_out   # amber, the stale source
-    assert "#1D5FA6" in html_out   # Ledger blue (owner, 7 Nov), the current one
-
-
-def test_ribbon_says_today_rather_than_zero_days(monkeypatch):
-    """A same-day reading. behind == 0 on a weekend means the latest SESSION,
-    not today, and is covered in test_freshness_wording_and_sync_refresh."""
-    monkeypatch.setattr(components, "data_freshness", lambda: [
-        {"label": "Prices", "as_of": "18 Aug", "behind": 0, "is_today": True,
-         "stale": False, "source": None},
-    ])
-    captured = []
-    monkeypatch.setattr(components.st, "markdown", lambda *a, **k: captured.append(a[0]))
-    components.render_freshness_ribbon()
-    assert "today" in captured[0]
-    assert "0 trading days" not in captured[0]

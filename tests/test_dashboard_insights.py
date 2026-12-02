@@ -31,21 +31,6 @@ def test_book_month_counts_months_ahead_and_compounds_the_year():
     assert r.momentum_mtd["M"] == pytest.approx(5.0) and r.level_with_momentum == 1 and r.ahead_of_momentum == 0
 
 
-def test_momentum_lead_compounds_each_window_and_adds_the_month_so_far():
-    sp = pd.DataFrame({"month": [f"2026-{m:02d}" for m in range(1, 13)],
-                       "top": [2.0] * 9 + [5.0, -1.0, -4.0], "nifty500": [1.0] * 9 + [0.0, -2.0, -1.0]})
-    idx = pd.to_datetime(["2026-12-31", "2027-01-15"])
-    out = di.momentum_lead(sp, pd.Series([100.0, 103.0], index=idx), pd.Series([100.0, 108.0], index=idx),
-                           pd.Timestamp("2027-01-15"))
-    names = [w for w, _, _ in out]
-    assert names == ["12 months", "Last 3 months", "December", "Month so far"]
-    assert out[2][1] == pytest.approx(-3.0)
-    three = ((1.05 * 0.99 * 0.96) - (1.0 * 0.98 * 0.99)) * 100
-    assert out[1][1] == pytest.approx(three)
-    assert out[3][1] == pytest.approx(-5.0)
-    assert di.losing_streak(sp, out[3][1]) == 2
-
-
 def test_month_end_trail_reads_the_month_ends_before_each_date():
     s = pd.Series([44.2, 42.2, 19.6, 16.6], index=pd.to_datetime(["2026-07-31", "2026-08-31", "2026-09-30", "2026-10-30"]))
     assert di.month_end_trail(s, pd.Timestamp("2026-11-19")) == [44.2, 19.6, 16.6]
@@ -90,15 +75,6 @@ def test_size_table_reads_size_against_market_and_momentum_against_its_size():
     assert rows["Large"][1][2] == pytest.approx(di.window_return(closes["nifty200_mom30"], six, end)
                                                 - di.window_return(closes["nifty200"], six, end)) and rows["Large"][1][2] < 0
     assert rows["Micro"][1] == [None, None, None]
-
-
-def test_book_by_status_and_rotation_moves():
-    sectors = pd.DataFrame({"Industry": ["A", "B", "C"], "rel_6m": [5.0, -1.0, 3.0], "rel_1m": [1.0, -2.0, -1.0]})
-    b = di.book_by_status(pd.Series({"A": 70.0, "B": 20.0, "C": 10.0}), sectors)
-    assert (b["strong"], b["weak"], b["turning"]) == (70.0, 20.0, 10.0)
-    moves = di.rotation_moves({"FS": ["Lagging", "Improving", "Leading"], "IT": ["Leading", "Leading", "Weakening"],
-                               "CG": ["Improving", "Weakening", "Lagging"], "HC": ["Weakening"] * 3})
-    assert moves == {"risen": ["FS"], "fading": ["IT"], "slid": ["CG"], "weakening_3m": ["HC"]}
 
 
 @pytest.mark.parametrize("trail,word", [

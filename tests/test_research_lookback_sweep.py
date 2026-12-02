@@ -1,4 +1,4 @@
-"""The lookback-weight research script's statistics (scripts/research_lookback_sweep.py)."""
+"""The lookback-weight research script's statistics (scripts/research/lookback_sweep.py)."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-_PATH = Path(__file__).resolve().parents[1] / "scripts" / "research_lookback_sweep.py"
+_PATH = Path(__file__).resolve().parents[1] / "scripts" / "research" / "lookback_sweep.py"
 _spec = importlib.util.spec_from_file_location("research_lookback_sweep", _PATH)
 rs = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(rs)

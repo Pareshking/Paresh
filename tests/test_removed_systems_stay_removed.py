@@ -31,29 +31,21 @@ def test_the_engine_no_longer_exposes_the_removed_systems(name):
 
 
 def test_mvo_is_gone_from_the_portfolio_engine():
-    from src.engine.portfolio import PortfolioOptimizer
-    assert not hasattr(PortfolioOptimizer, "mean_variance")
+    from src.engine import portfolio
+    assert not hasattr(portfolio, "mean_variance") and not hasattr(portfolio, "PortfolioOptimizer")
 
 
 def test_the_surviving_weighting_schemes_still_work():
     """Removal must not have taken the good ones with it."""
     import numpy as np
     import pandas as pd
-    from src.engine.portfolio import PortfolioOptimizer
+    from src.engine.portfolio import INV_VOL_WINDOW, inverse_volatility
 
     idx = pd.date_range("2025-01-01", periods=200, freq="B")
     rng = np.random.default_rng(7)
     syms = [f"S{i}" for i in range(5)]
     log_ret = pd.DataFrame(rng.normal(0, 0.01, (len(idx), len(syms))), index=idx, columns=syms)
-    opt = PortfolioOptimizer(log_ret, sector_map={s: "X" for s in syms})
-
-    assert np.isclose(opt.equal_weight(syms).sum(), 1.0)
-    assert np.isclose(opt.inverse_volatility(syms).sum(), 1.0)
-
-
-def test_the_weight_method_enum_offers_only_what_exists():
-    from src.core.types import WeightMethod
-    assert {m.value for m in WeightMethod} == {"Equal Weight", "Inverse Volatility"}
+    assert np.isclose(inverse_volatility(log_ret.iloc[-INV_VOL_WINDOW:], syms).sum(), 1.0)
 
 
 @pytest.mark.parametrize("token", [

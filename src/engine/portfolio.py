@@ -15,7 +15,6 @@ from collections.abc import Sequence
 import numpy as np
 import pandas as pd
 
-from src.core.config import SESSIONS_PER_YEAR
 from src.core.logger import logger
 
 
@@ -232,69 +231,18 @@ def apply_caps(
     return out
 
 
-class PortfolioOptimizer:
-    """Constructs and optimizes multi-asset portfolios with institutional risk management."""
+# Inverse-volatility weights read this many sessions of log returns, up to and including the signal date.
+# The Backtest's option uses it and the Guide quotes it, so the two cannot drift (S264 C05-031).
+INV_VOL_WINDOW = 63
 
-    def __init__(
-        self, log_returns_df: pd.DataFrame, sector_map: dict[str, str] | None = None
-    ):
-        self.returns: pd.DataFrame = log_returns_df
-        self.sector_map: dict[str, str] = sector_map or {}
 
-    def equal_weight(self, symbols: Sequence[str]) -> pd.Series:
-        n = len(symbols)
-        if n == 0:
-            return pd.Series(dtype=float)
-        return pd.Series(1.0 / n, index=list(symbols))
+def inverse_volatility(returns: pd.DataFrame, symbols: Sequence[str]) -> pd.Series:
+    """Weights proportional to one over each stock's population SD over `returns` (the caller cuts the window).
 
-    def inverse_volatility(self, symbols: Sequence[str], window: int = 63) -> pd.Series:
-        valid = [s for s in symbols if s in self.returns.columns]
-        if not valid:
-            return self.equal_weight(symbols)
-        vol = self.returns[valid].iloc[-window:].std(ddof=0) * np.sqrt(SESSIONS_PER_YEAR)
-        inv = 1.0 / vol.replace(0, np.nan)
-        inv = inv.fillna(0)
-        total = float(inv.sum())
-        return (inv / total) if total > 0 else self.equal_weight(valid)
-
-    def apply_constraints(
-        self,
-        weights: pd.Series,
-        sector_cap: float = 0.40,
-        stock_cap: float = 0.10,
-    ) -> pd.Series:
-        """Project weights onto the stock and sector caps. See ``apply_caps``."""
-        return apply_caps(
-            weights, self.sector_map, sector_cap=sector_cap, stock_cap=stock_cap
-        )
-
-    def volatility_target(
-        self,
-        weights: pd.Series,
-        target_vol: float = 0.25,
-        window: int = 63,
-    ) -> tuple[pd.Series, float, float]:
-        """Scales portfolio weights to meet target annualized volatility."""
-        if target_vol <= 0:
-            raise ValueError("target_vol must be > 0")
-        valid = [s for s in weights.index if s in self.returns.columns]
-        if not valid:
-            return weights, 1.0, 0.0
-        sub = self.returns[valid].iloc[-window:].dropna(how="any")
-        port = (sub * weights[valid]).sum(axis=1)
-        realised = float(port.std(ddof=0) * np.sqrt(SESSIONS_PER_YEAR))
-        scale = (
-            float(np.clip(target_vol / realised, 0.10, 1.0)) if realised > 0 else 1.0
-        )
-        return weights * scale, scale, realised
-
-    def summary(
-        self, weights: pd.Series, rank_df: pd.DataFrame | None = None
-    ) -> pd.DataFrame:
-        """Constructs human-readable portfolio allocation summary."""
-        s = weights[weights > 1e-6].sort_values(ascending=False)
-        tbl = pd.DataFrame({"Symbol": s.index, "Weight %": (s.values * 100).round(2)})
-        if rank_df is not None and "Industry" in rank_df.columns:
-            ind_map = rank_df.set_index("Symbol")["Industry"].to_dict()
-            tbl["Industry"] = tbl["Symbol"].map(ind_map)
-        return tbl.reset_index(drop=True)
+    Equal weight when no stock has a positive SD. Annualising would cancel in the ratio, so it is left out.
+    """
+    syms = list(symbols)
+    vol = returns[syms].std(ddof=0)
+    inv = (1.0 / vol.replace(0, np.nan)).fillna(0)
+    total = inv.sum()
+    return inv / total if total > 0 else pd.Series(1.0 / len(syms), index=syms)

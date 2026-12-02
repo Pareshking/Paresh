@@ -18,8 +18,8 @@ The lines (the top 20 bought, a holding kept to the 40th) are the record's own
 configuration, never written here as numbers.
 
 Formatting: every date, count and word the page writes goes through the `fmt_*`
-helpers below, in one place, so they can be swapped for the site's shared formatter
-(S173) in one edit. The shared table's own cells are not formatted here.
+helpers below, which call the site's shared formatter (src/ui/formats.py, S173).
+The shared table's own cells are not formatted here.
 """
 from __future__ import annotations
 
@@ -44,12 +44,6 @@ def fmt_day(t) -> str:
 def fmt_date(t) -> str:
     """20 Nov 2026."""
     return formats.date(pd.Timestamp(t))
-
-
-def fmt_weekday(t) -> str:
-    """Mon 30 Nov."""
-    t = pd.Timestamp(t)
-    return f"{t:%a} {t.day} {t:%b}"
 
 
 def fmt_ordinal(n: int) -> str:

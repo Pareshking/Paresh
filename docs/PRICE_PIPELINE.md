@@ -169,7 +169,8 @@ has (KBL → KIRLOSBROS, ASIANHOTEL → ASIANHOTNR, PROVOGUE → PROVOGE), found
 joining index membership to the bhavcopy (`reports/membership_bhavcopy_check_2026-10-02.md`).
 The membership join (`scripts/index_symbol_map.py`) uses the same NSE list.
 Asking for an old name returns its successor's joined series. NSE prices are
-read for series EQ, BE and RR (REITs, which are index members).
+read for every series of the company's ordinary share, best first (`nse_adjusted.SERIES_RANK`):
+EQ, then BE / RR / IV (REITs and InvITs are index members), BZ, T0, SM / ST, SZ.
 
 ## NSE history back to 2010 (R2)
 

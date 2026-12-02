@@ -203,6 +203,3 @@ def with_nse_levels(frame: pd.DataFrame, system: str, sectors: dict[str, str] | 
     return out
 
 
-def nse_levels_present(frame: pd.DataFrame) -> list[str]:
-    """The NSE level columns a display copy carries, macro first, basic industry last."""
-    return [c for c in LEVEL_COLUMNS if frame is not None and c in frame]

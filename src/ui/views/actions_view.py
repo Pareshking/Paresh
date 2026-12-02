@@ -32,14 +32,9 @@ KITE_CAPITAL_KEY = "ac_kite_capital"
 KITE_MIN_CAPITAL = 10_000
 KITE_MAX_CAPITAL = 1_000_000_000
 
-# Said once, as the Hold table's heading tooltips, not as a caption on every visit.
-
-
 def kite_capital() -> int:
     """The capital the Kite basket is sized on: the reader's, else Portfolio's ₹1 crore."""
     return resolve(KITE_CAPITAL_KEY, int(MODEL_BOOK_CAPITAL), lo=KITE_MIN_CAPITAL, hi=KITE_MAX_CAPITAL)
-
-
 
 
 def _session() -> pd.offsets.CustomBusinessDay:
@@ -55,18 +50,10 @@ def next_rebalance(as_of: pd.Timestamp) -> tuple[pd.Timestamp, pd.Timestamp]:
     return rebalance_calendar.next_rebalance(as_of)
 
 
-def _day(t: pd.Timestamp, weekday: bool = False) -> str:
-    return (f"{t:%a} " if weekday else "") + f"{t:%-d %b}"
-
-
 def _sessions_between(a: pd.Timestamp, b: pd.Timestamp) -> int:
     """NSE sessions after `a` up to and including `b` (Dussehra, 20 Oct 2026,
     made the weekday count one too many, 13 Oct)."""
     return max(0, len(pd.date_range(a.normalize() + pd.Timedelta(days=1), b.normalize(), freq=_session())))
-
-
-
-
 
 
 def _my_holdings(rank_df: pd.DataFrame) -> tuple[list[str], dict[str, float], str]:
@@ -109,10 +96,6 @@ def _edit_holdings() -> None:
                     if st.button(f"Use these {len(got)} holdings", key="xw_csv_use"):
                         holdings_store.save(got)
                         st.rerun()
-
-
-
-
 
 
 def _book_equity(book, record, rank_df, adj_close, benchmark_close, system) -> pd.Series | None:
