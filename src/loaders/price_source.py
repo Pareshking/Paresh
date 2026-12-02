@@ -76,6 +76,11 @@ class PriceFrames:
     # NSE fill steps that raised and were skipped ("step: Error: message").
     # Empty when NSE behaved; the publish gate fails on anything here.
     middle_errors: list[str] = field(default_factory=list)
+    # The upstream data state these frames were built from (the app's resolver sets it:
+    # Screener store revision, universe, NSE fill files). Empty when nobody set it. A
+    # cache keyed on the frames' last row alone is blind to a restatement of older rows;
+    # keyed on this as well, it is not (S264 C01-001).
+    data_state: str = ""
 
     @property
     def high_basis(self) -> str:

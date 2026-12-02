@@ -6,6 +6,7 @@ otherwise), and routes the pages through st.navigation.
 """
 
 import concurrent.futures
+import hashlib
 import json
 import time as _time
 
@@ -640,8 +641,9 @@ def _resolve_price_source(symbols):
     store, store_revision = store_result if store_result is not None else (None, "none")
     metrics.memory_checkpoint("resolve_price_source:after_screener_fetch")
     symbols = list(symbols)
+    symbols_key, inputs_key = _symbols_hash(symbols), _price_inputs_key()
     usable, src, deep, deep_fingerprint = _resolved_prices_shared(
-        store_revision, _symbols_hash(symbols), _price_inputs_key(), store, symbols,
+        store_revision, symbols_key, inputs_key, store, symbols,
     )
     metrics.memory_checkpoint("resolve_price_source:after_resolved_prices")
     if not usable and r2_streamlit.enabled():
@@ -651,6 +653,9 @@ def _resolve_price_source(symbols):
         for name in ("adj_close", "close", "high", "low", "volume"):
             setattr(src, name, _shared(getattr(src, name)))
         src.notes = list(src.notes)
+        # Everything the shared frames were built from, for the caches downstream (S264 C01-001).
+        src.data_state = "|".join([store_revision, symbols_key,
+                                   hashlib.md5(inputs_key.encode()).hexdigest()[:12]])
         if src.weekly_fill is not None:
             src.weekly_fill = dict(src.weekly_fill)
     deep_view = _shared(deep)
@@ -817,8 +822,10 @@ def load_all_data(indices: list[str], system: str = SYSTEM_750):
             # Close-only sources: no open, so the chart draws a flat close
             # rather than a candle with a fictional body.
             open_p = None
-            # Memo key for the corporate-action pass below.
-            p_hash_raw = pipeline.frame_memo_key(adj_close)
+            # Memo key for the corporate-action pass below: the data state the frames came from AND
+            # their last row. The last row alone is blind to a restated older row, and the pass also
+            # returns the whole-history fingerprint, so a stale hit undid owner decision 3B (S264 C01-001).
+            p_hash_raw = f"{_src.data_state}|{pipeline.frame_memo_key(adj_close)}"
             _deep_adj_close = _deep_close
             metrics.note("price_source", _src.source)
             metrics.note("price_high_basis", _src.high_basis)
