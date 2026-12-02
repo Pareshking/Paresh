@@ -35,6 +35,9 @@ export const RULES = {
 // where (a URL pattern, or null for every page), re (matched on the element's text), todo, why. A fault is listed
 // with its TODO id and comes out when it is fixed; never add one silently.
 export const ALLOW = [
+  { where: /\/backtest/, re: /the record’s rule to Oct 2026/, todo: 'S263',
+    why: 'not a figure: a rule period, not a data end; the monthly reset was the track record\u2019s rule until the six-monthly reset '
+      + 'took over (S111); the row is a test of that rule over the same window as the run' },
   { where: /\/indices/, re: /^Latest · \d{1,2} \w+ 20\d\d\nNifty 50\n[+−-]?[\d.]+%\nNifty 500\n[+−-]?[\d.]+%\n/, todo: 'S171',
     why: 'rule shown: company profits by quarter, from NSE’s latest earnings review (about 2½ months after the quarter); ' +
       'the chart’s label and note say "each quarter, dated at the quarter end", and the Earnings table above names the quarter and its publication date' },
