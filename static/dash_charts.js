@@ -297,7 +297,9 @@ R.shared = (card, s) => {
   $('#rows', card).innerHTML = s.rows.map(([n, a3, a1, now]) => `<div class="shrow" role="listitem"><div class="nm"><b>${esc(n)}</b></div>${track(now, {lo: 0, hi: 100, step: s.step, ago: a1, lines: [40, 60]})}<span class="num muted">${a3 == null ? '–' : a3 + '%'}</span><span class="num muted">${a1 == null ? '–' : a1 + '%'}</span><span class="num b ${now === hi ? 'up' : now === lo ? 'down' : ''}">${now}%</span></div>`).join('');
   const best = nows.indexOf(hi);
   rowsInteract(card, '.shrow', j => { const [n, a3, a1, now] = s.rows[j ?? best];
-    ro(card, j == null ? 'Latest · the broadest' : n, [{v: now + '%', name: 'now'}, {v: sg(now - a1, 0) + ' pts', cls: tone(now - a1), name: 'in a month'}, {v: sg(now - a3, 0) + ' pts', cls: tone(now - a3), name: 'in 3 months'}]); });
+    // No earlier share reads '–', as the row does: 55 - null is 55 in JavaScript (S264 C07-018).
+    const pts = (a, name) => a == null ? {v: '–', name} : {v: sg(now - a, 0) + ' pts', cls: tone(now - a), name};
+    ro(card, j == null ? 'Latest · the broadest' : n, [{v: now + '%', name: 'now'}, pts(a1, 'in a month'), pts(a3, 'in 3 months')]); });
 };
 
 /* The book by industry: one segment per industry, labelled where it fits. */

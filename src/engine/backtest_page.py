@@ -338,8 +338,16 @@ def trade_stats(closed_trades: pd.DataFrame | None) -> dict:
     w = pd.to_numeric(done.get("Entry Weight %"), errors="coerce").fillna(0.0) if "Entry Weight %" in done else pd.Series(1.0, index=done.index)
     pnl = r * w
     gains, losses = float(pnl[pnl > 0].sum()), float(-pnl[pnl < 0].sum())
+    # A win is above 0.0%, a loss below it: a flat trade is neither, here and on Portfolio, which reads these
+    # (S264 C09-009, decided by benchmark, owner to confirm).
+    win, loss = r > 0, r < 0
+    days = pd.to_numeric(done["Holding (Days)"], errors="coerce")
     return {"closed": len(done), "open": int((ct["Status"] == "Open").sum()), "won": float((r > 0).mean()),
-            "median_days": float(pd.to_numeric(done["Holding (Days)"], errors="coerce").median()),
+            "median_days": float(days.median()),
+            "med_win": float(r[win].median()) if win.any() else None,
+            "med_loss": float(r[loss].median()) if loss.any() else None,
+            "hold_win": float(days[win].median()) if win.any() else None,
+            "hold_loss": float(days[loss].median()) if loss.any() else None,
             "median_return": float(r.median()), "mean_return": float(r.mean()),
             "profit_factor": gains / losses if losses > 0 else None,
             # The average win and loss, the best and the worst (S239 item 8; dropped 22 Nov, restored on the owner's

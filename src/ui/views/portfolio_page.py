@@ -24,6 +24,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
+from src.engine import backtest_page as bp
 from src.engine import book_exposure as bx
 from src.engine import dashboard_insights as di
 from src.engine import portfolio_report as pr
@@ -920,10 +921,7 @@ def calendar_html(p: Page, show: str = "All") -> tuple[str, str, str]:
     # Calendar and financial years
     ys = ""
     for y, row in cal.items():
-        sl = p.equity[(p.equity.index.year == y) | (p.equity.index == pd.Timestamp(year=y - 1, month=12, day=31))]
-        fy = pr.falls(sl)
-        ml = pr._clean(p.market)
-        fm = pr.falls(ml[(ml.index.year == y) | (ml.index == ml.loc[:pd.Timestamp(year=y - 1, month=12, day=31)].index.max())])
+        fy, fm = pr.falls(pr.year_slice(p.equity, y)), pr.falls(pr.year_slice(p.market, y))
         bk, mk = row["book"], row["market"]
         ahead = sum(1 for a, c in zip(bk["months"], mk["months"]) if a is not None and c is not None and a > c)
         nmon = sum(1 for a in bk["months"] if a is not None)
@@ -999,8 +997,13 @@ def trade_stats(p: Page) -> dict:
         return {}
     closed = t[(t["Status"] == "Closed") & t["Return %"].notna()].copy()
     closed["r"] = closed["Return %"].astype(float) * 100
-    win, loss = closed[closed.r > 0], closed[closed.r <= 0]
-    hold = pd.to_numeric(closed["Holding (Days)"], errors="coerce")
+    # The counts, wins and losses are the Backtest's (S264 C09-009: a 0.0% trade was a loss here, neither there).
+    k = bp.trade_stats(t)
+
+    def pc(key: str) -> float | None:
+        """An engine return, a fraction, in percent as this page shows it."""
+        v = k.get(key)
+        return None if v is None else float(v) * 100
     exits = []
     hc = int(round((1 - float(p.cfg.get("high_pct", 0.8))) * 100))
     cut = int(p.cfg.get("buffer_n", 40))
@@ -1016,11 +1019,9 @@ def trade_stats(p: Page) -> dict:
             bought.append((start, int(g["Action"].str.contains("BUY").sum()), int(g["Action"].str.contains("SELL").sum()),
                            int(g["Action"].str.contains("HOLD").sum())))
     bought.sort()
-    return {"closed": len(closed), "open": int((t["Status"] == "Open").sum()), "wins": len(win),
-            "avg_win": float(win.r.mean()) if len(win) else None, "med_win": float(win.r.median()) if len(win) else None,
-            "avg_loss": float(loss.r.mean()) if len(loss) else None, "med_loss": float(loss.r.median()) if len(loss) else None,
-            "hold": float(hold.median()), "hold_win": float(pd.to_numeric(win["Holding (Days)"]).median()) if len(win) else None,
-            "hold_loss": float(pd.to_numeric(loss["Holding (Days)"]).median()) if len(loss) else None,
+    return {"closed": k.get("closed", 0), "open": k.get("open", 0), "wins": round(k.get("won", 0.0) * k.get("closed", 0)),
+            "avg_win": pc("avg_win"), "med_win": pc("med_win"), "avg_loss": pc("avg_loss"), "med_loss": pc("med_loss"),
+            "hold": k.get("median_days", float("nan")), "hold_win": k.get("hold_win"), "hold_loss": k.get("hold_loss"),
             "exits": exits, "best": closed.nlargest(3, "r"), "worst": closed.nsmallest(3, "r"), "rebal": bought}
 
 

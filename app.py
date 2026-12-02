@@ -1201,7 +1201,9 @@ def _ranked_list() -> tuple[str | None, str]:
 def _other_rankings() -> dict:
     """{system name: ranking} for the other systems, from the rankings their own
     Screener serves, and only those of the same session as this one's prices."""
-    as_of = f"{pd.Timestamp(deep_adj_close.index[-1]):%Y-%m-%d}" if len(deep_adj_close.index) else ""
+    # The session this system ranked, by the rule each system publishes its own with (price_as_of), not the
+    # last row of a different frame (S264 C01-002).
+    as_of = pipeline.ranking_as_of(adj_close) if adj_close is not None and len(adj_close.index) else ""
     out = {}
     for other in (SYSTEM_750, SYSTEM_NANO, SYSTEM_1000, SYSTEM_COMBINED):
         if other == system:

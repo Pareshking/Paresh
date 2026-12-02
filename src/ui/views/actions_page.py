@@ -448,7 +448,9 @@ def gather(source: str, rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmar
 
     cfg = TRACK_RECORD_CONFIG
     rules = Rules(buffer_n=int(cfg["buffer_n"]), high_pct=float(cfg["high_pct"]))
-    as_of = pd.Timestamp(adj_close.index[-1]) if adj_close is not None and len(adj_close) else pd.Timestamp(ist_now().date())
+    # The ranking's session, the header's date: the frame's last row can be a session the vendor is still
+    # publishing, which dated the plan a day ahead of the page (S264 C08-006).
+    as_of = _fmt.session_of(adj_close) if adj_close is not None and len(adj_close) else pd.Timestamp(ist_now().date())
     check, fill = next_rebalance(as_of)
     shares, since, held, value, limit = {}, {}, {}, capital, ""
     if source == "Model book":

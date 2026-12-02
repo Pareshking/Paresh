@@ -212,9 +212,23 @@ def tone(v: float | None) -> str:
 # ── Inputs (cached on the price frame's fingerprint) ────────────────────────
 
 
-@st.cache_data(show_spinner=False, ttl=3600)
-def _history_inputs(key: str, _adj_close: pd.DataFrame, _rank_df: pd.DataFrame, symbols: tuple,
+def _history_inputs(key: str, adj_close: pd.DataFrame, rank_df: pd.DataFrame, symbols: tuple,
                     pit: bool = True) -> dict:
+    """The costly reads, cached on the prices AND the ranking: the "now" ranks come from the ranking, which
+    follows the reader's lookback weights, and the cache once kept the first reader's for everyone (S264 C08-036)."""
+    import hashlib
+
+    from src.engine.exit_watch import qualified_ranks
+
+    # What the reads take from the ranking: its symbols (the breadth members) and the qualified ranks ("now").
+    ranking = "|".join(map(str, rank_df["Symbol"])) + "#" + "|".join(f"{s}:{r}" for s, r in qualified_ranks(rank_df).items())
+    rank_key = hashlib.md5(ranking.encode()).hexdigest()
+    return _history_reads(key, rank_key, adj_close, rank_df, symbols, pit)
+
+
+@st.cache_data(show_spinner=False, ttl=3600)
+def _history_reads(key: str, rank_key: str, _adj_close: pd.DataFrame, _rank_df: pd.DataFrame, symbols: tuple,
+                   pit: bool = True) -> dict:
     """The costly reads: breadth series and rank snapshots."""
     from src.engine import market_questions as mq
     from src.engine.rank_history import snapshots

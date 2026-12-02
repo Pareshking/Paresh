@@ -113,8 +113,12 @@ def book_risk(weights: pd.Series, prices: pd.DataFrame, bench: pd.Series | None,
         cash = 0.0
     gaps: list[str] = []
     px = prices.reindex(columns=w.index)
-    rets = px.pct_change(fill_method=None).iloc[-WINDOW:]
-    short = [s for s in w.index if rets[s].notna().sum() < MIN_SESSIONS]
+    # A holding's history is its real prints: counted on the unfilled frame.
+    real = px.pct_change(fill_method=None).iloc[-WINDOW:]
+    # Returns on the last print, as the backtester values holdings (prices.ffill()): a session a stock did
+    # not trade made that day's AND the next day's return NaN, so the move across it was never counted (S264 C04-025).
+    rets = px.ffill().pct_change(fill_method=None).iloc[-WINDOW:]
+    short = [s for s in w.index if real[s].notna().sum() < MIN_SESSIONS]
     if short:
         gaps.append("too little price history for beta and volatility: " + ", ".join(short))
     usable = w.drop(short)
