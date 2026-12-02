@@ -23,6 +23,7 @@ import numpy as np
 import pandas as pd
 
 from src.engine import peer_index as pi
+from src.engine.breadth import ma_warmup
 
 UP, MID, DOWN = "up", "mid", "down"
 
@@ -195,7 +196,7 @@ def _enough(counts: pd.Series) -> pd.Series:
 def _share_above_ema(prices: pd.DataFrame, span: int, members: pd.DataFrame | None = None) -> pd.Series:
     """Share above the EMA. `members` (same shape, bool) counts a stock only on
     the days it was in the index; its EMA still reads its whole history."""
-    ema = prices.ewm(span=span, min_periods=max(int(span * 0.8), 5)).mean()
+    ema = prices.ewm(span=span, min_periods=ma_warmup(span)).mean()
     observed = prices.notna() & ema.notna()
     if members is not None:
         observed &= members.reindex_like(prices).fillna(False).astype(bool)
@@ -458,7 +459,7 @@ def ema_gap(close: pd.Series, when: pd.Timestamp | None, span: int = 200) -> flo
     if when is None:
         return None
     s = close.dropna()
-    ema = s.ewm(span=span, min_periods=int(span * 0.8)).mean()
+    ema = s.ewm(span=span, min_periods=ma_warmup(span)).mean()
     t = _on_or_before(s.index, when)
     if t is None or not np.isfinite(ema.get(t, np.nan)):
         return None
@@ -485,7 +486,7 @@ def _ten_month_series(close: pd.Series) -> pd.Series:
 
 def _ema_gap_series(close: pd.Series, span: int = 200) -> pd.Series:
     s = close.dropna()
-    return ((s / s.ewm(span=span, min_periods=int(span * 0.8)).mean() - 1) * 100).dropna()
+    return ((s / s.ewm(span=span, min_periods=ma_warmup(span)).mean() - 1) * 100).dropna()
 
 
 def _from_high_series(close: pd.Series, min_sessions: int = 200) -> pd.Series:

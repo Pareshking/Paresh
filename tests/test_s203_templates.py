@@ -449,7 +449,7 @@ def test_pf_eq_3_5_6_9():
     t = pp.tracking_line(15.8)
     assert t == ("A tracking error of 15.8% means the book’s return over 12 months usually lands within about 15.8 points "
                  "of Nifty Total Market’s, two years in three. On a typical day the two differ by about 1.0 points "
-                 "(tracking error ÷ √250).")
+                 "(tracking error ÷ √252).")
     src = (pp.ROOT / "src/ui/views/portfolio_page.py").read_text(encoding="utf-8")
     assert "points on a typical day" in src and " pt on a typical day" not in src                 # eq.5
     assert "Swings about as much as the index" in src                                             # eq.3 at 1.0
