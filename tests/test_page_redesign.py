@@ -32,11 +32,6 @@ def test_industry_board_uses_medians_and_the_screeners_own_flags():
     assert singles == ["Solo"]
 
 
-def test_leader_links_escape_symbols_in_place():
-    """The leaderboard's HTML went with the Sectors build (21 Nov 2026); its leader links stay escaped."""
-    assert 'href="screener?stock=J%26K" target="_self"' in sector_view._leader_link("J&K")
-
-
 def test_bar_list_clamps_and_flags():
     out = page_kit.bar_list([("A & B", 45.0, "45%", True), ("C", -3.0, "−3%", False)], scale=30)
     assert "A &amp; B" in out
@@ -54,24 +49,7 @@ def test_industry_rows_fold_the_tail_into_others():
 
 def test_alpha_is_shown_in_points_returns_in_percent():
     from src.ui import formats as fmt
-    from src.ui import page_kit as kit
 
     assert fmt.pts(0.083) == "+8.3 pts" and fmt.pts(-0.012) == "−1.2 pts"
-    assert kit.pts(0.083) == "+8.3 pts" and kit.pct(0.083) == "+8.3%"
+    assert fmt.pct(0.083) == "+8.3%"
     assert fmt.pts(None) == fmt.DASH
-
-
-def test_a_small_trend_line_sits_beside_a_headline_figure():
-    """S99 (owner, 8 Nov 2026): kit.spark_img, shared by the Dashboard strip and Portfolio."""
-    import base64
-
-    from src.ui import page_kit as kit
-    from src.ui.tokens import C
-
-    assert kit.spark_img([1, 2, 3]) == "" and kit.spark_img(None) == ""
-    up = kit.spark_img([1, 2, 3, 4, 5, 6])
-    down = kit.spark_img([6, 5, 4, 3, 2, 1])
-    svg = lambda tag: base64.b64decode(tag.split("base64,")[1].split('"')[0]).decode()  # noqa: E731
-    assert C.up in svg(up) and C.down in svg(down)
-    assert kit.spark_img(range(100), last=63) == kit.spark_img(range(37, 100), last=None)
-    assert kit.Reading("Since inception", "+41.4%", spark=up).spark == up

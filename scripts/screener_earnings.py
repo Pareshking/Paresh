@@ -320,12 +320,12 @@ def _nothing_new(cache: str, since: str) -> int:
     universe, are a quiet week (a warning, exit 0); no page that parses at all is a fault (exit 1)."""
     manifest = research._load_json(os.path.join(cache, "manifest.json")) or {}
     data, basis = research.company_data(cache, manifest)
-    keep = set(research.universe()) if research.universe.__name__ == "universe" else None
+    keep = set(research.universe())
     pages = sorted(manifest)
     for sym in pages[:50]:
         if sym not in data:
             why = basis.get(sym, "page did not parse")
-        elif keep is not None and sym not in keep:
+        elif sym not in keep:
             why = "not in the universe"
         else:
             newest = max(data[sym].rows) if data[sym].rows else "none"
@@ -346,9 +346,11 @@ def build(cache: str, quarters_csv: str = QUARTERS_CSV, earnings_csv: str = EARN
         stored = stored.assign(quarter_end=pd.to_datetime(stored["quarter_end"]).dt.strftime("%Y-%m-%d"))
     since = quarter_ends(date.today())[0]
     new = page_rows(cache, today, since=since)
-    if research.universe.__name__ == "universe":         # widened: keep the stocks the site shows and index members
-        keep = set(research.universe())
-        new = [r for r in new if r["symbol"] in keep]
+    # Keep the universe's stocks: the site's own lists and index members once widen_to_every_listed_stock has run.
+    # (A test of research.universe.__name__ stood here; both versions are named "universe", so it was always true:
+    # S264 C12-035.)
+    keep = set(research.universe())
+    new = [r for r in new if r["symbol"] in keep]
     if not new:
         return _nothing_new(cache, since)
     quarters = merge(stored, new, today)

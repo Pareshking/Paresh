@@ -2,8 +2,8 @@ name: Weekly Full Sync (Friday night)
 
 on:
   # No schedule since 24 Nov 2026 (S225 (2); owner: "Drop schedule only"): the
-  # Friday 18:30 UTC run repeated the daily sync of an hour before -- FORCE_FULL
-  # is read nowhere since Yahoo left -- and only re-uploaded the rankings. The
+  # Friday 18:30 UTC run repeated the daily sync of an hour before (its FORCE_FULL
+  # flag went with Yahoo, 2 Dec 2026) and only re-uploaded the rankings. The
   # file stays for a manual run; to restore it, add back:
   #   schedule:
   #     - cron: '30 18 * * 5'
@@ -64,7 +64,6 @@ jobs:
 
       - name: Run full refresh sync
         env:
-          FORCE_FULL: "true"
           PYTHONPATH: .
         run: |
           python scripts/sync_data.py
@@ -105,23 +104,9 @@ jobs:
       - name: Check for corporate actions
         run: python scripts/check_corporate_actions.py || echo "::warning::Corporate-actions check failed -- read the step log."
 
-      # WITHOUT THIS THE RUN LEARNS AND FORGETS.
-      #
-      # A full refresh re-downloads the entire archive, which re-introduces the
-      # zero-volume non-sessions Yahoo still serves for dates long past. The
-      # detector finds them and record_closed writes them into
-      # data/nse_trading_days.json -- in the runner's working copy, which was
-      # then discarded when the job ended.
-      #
-      # That is why only 2026-06-26 was ever learned automatically: it falls
-      # inside the daily job's 90-day heal window, so the DAILY re-introduced
-      # and committed it. 2026-01-15, 2026-05-01 and 2026-05-28 are older than
-      # any heal window, so only this job ever sees them, and only this job can
-      # record them.
-      #
-      # The corporate-action log survived the same gap by accident -- a later
-      # daily run re-scanned the deepened archive from cache and committed what
-      # it found. The calendar has no such second chance.
+      # Commit what the run wrote (the trading calendar, the corporate-action log): the runner's
+      # working copy is discarded when the job ends. (The note on Yahoo's zero-volume sessions
+      # this replaced went with Yahoo; S264 K01-018.)
       - name: Commit what this run learned
         if: always()
         run: |

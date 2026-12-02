@@ -154,8 +154,8 @@ Every standard deviation on the site is the **population** standard deviation,
 `std(ddof=0)`: the Backtest tab's Sharpe denominator, the Dashboard's book and
 Nifty 500 volatility, the RRG's cross-sectional z-scores, the momentum-crash
 research reading, the ranking's own `volatility_m`, and the sizing path
-(`portfolio.inverse_volatility`, `portfolio.volatility_target`, the backtest's
-inverse-vol weighting, `calendar_momentum`). Owner, 11 Nov 2026: **"OK, match
+(`portfolio.inverse_volatility`, which the backtest's inverse-vol weighting
+calls, and `calendar_momentum`). Owner, 11 Nov 2026: **"OK, match
 everything."**
 
 Until that date the sizing path spelled out `ddof=0` while every reported figure

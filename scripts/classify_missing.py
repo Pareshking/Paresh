@@ -48,7 +48,7 @@ from src.core.config import TV_CLASSIFICATION_FILE  # noqa: E402
 from src.engine.extra_universe import UNCLASSIFIED  # noqa: E402
 from src.loaders.extra_universe_loader import LIST_PATH  # noqa: E402
 
-UA = {"User-Agent": "Mozilla/5.0 (compatible; umiya-classify/1.0)"}
+from src.core.http_headers import GENERIC as UA  # noqa: E402
 TV_SCAN = "https://scanner.tradingview.com/india/scan"
 SCREENER_PAGE = "https://www.screener.in/company/{}/"
 

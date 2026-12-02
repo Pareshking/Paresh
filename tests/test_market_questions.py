@@ -153,7 +153,6 @@ def test_changes_are_largest_first_against_each_measures_band():
 
 def test_industry_months_counts_the_current_run_and_marks_the_month_to_date():
     idx = pd.bdate_range("2025-10-01", "2026-11-06")
-    bench = pd.Series(100.0, index=idx)
     # Against the equal-weighted market (S147). "Riser" gains 2% a month all
     # year; "Ahead" is flat to June, then gains 1% a month; "Behind" loses 1%
     # a month. The market gains about 0.3% a month to June and 0.7% after, so
@@ -166,7 +165,7 @@ def test_industry_months_counts_the_current_run_and_marks_the_month_to_date():
                            **{f"R{i}": riser for i in range(5)}})
     industry = pd.Series({**{f"A{i}": "Ahead" for i in range(5)}, **{f"B{i}": "Behind" for i in range(5)},
                           **{f"R{i}": "Riser" for i in range(5)}})
-    out = mq.industry_months(prices, industry, bench)
+    out = mq.industry_months(prices, industry)
     assert out.columns[-3] == "Nov so far" and list(out.columns[-2:]) == ["run", "total"]
     assert out.loc["Ahead", "run"] == 4          # Jul, Aug, Sep, Oct ahead; June (its base month) behind
     assert out.loc["Behind", "run"] <= -11

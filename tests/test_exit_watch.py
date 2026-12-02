@@ -125,18 +125,6 @@ def test_plan_keeps_holdings_inside_the_buffer_and_replaces_the_rest():
     assert p.weights.sum() == pytest.approx(1.0)
 
 
-def test_buy_orders_size_each_buy_at_its_weight_and_skip_sells():
-    from src.engine.actions import Plan, buy_orders
-
-    df = _universe()
-    plan = Plan(sells=["S5"], buys=["S0", "S1"], holds=["S2"], next_in_line=[],
-                weights=pd.Series({"S0": 0.05, "S1": 0.045, "S2": 0.9}))
-    orders = buy_orders(plan, df, capital=100_000)
-    assert orders["Instrument"].tolist() == ["S0", "S1"]
-    assert orders["Quantity"].tolist() == [50, 45]          # 5,000 and 4,500 at 100
-    assert set(orders["Action"]) == {"BUY"}
-
-
 def test_s264_c04_042_one_cushion_one_rounding_and_the_rules_session_count():
     """The room text rounds half away from zero, as the "why" text (1.25% read 1.2% in one, 1.3% in the
     other), and the 52W-high session count is the rule's constant, not a retyped 126."""

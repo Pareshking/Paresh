@@ -814,7 +814,7 @@ def load_all_data(indices: list[str], system: str = SYSTEM_750):
         # downstream could detect. Screener first, NSE for what it lacks; no
         # Yahoo (owner, 2026-10-02).
         with metrics.stage("price_source"):
-            _src, _deep_close = _resolve_price_source(symbols)
+            _src, _deep_adj_close = _resolve_price_source(symbols)
             if _src is None:
                 return None
             adj_close, close_p = _src.adj_close, _src.close
@@ -826,7 +826,6 @@ def load_all_data(indices: list[str], system: str = SYSTEM_750):
             # their last row. The last row alone is blind to a restated older row, and the pass also
             # returns the whole-history fingerprint, so a stale hit undid owner decision 3B (S264 C01-001).
             p_hash_raw = f"{_src.data_state}|{pipeline.frame_memo_key(adj_close)}"
-            _deep_adj_close = _deep_close
             metrics.note("price_source", _src.source)
             metrics.note("price_high_basis", _src.high_basis)
             metrics.note("price_intraday", "yes" if _src.intraday else "no")
@@ -965,7 +964,6 @@ def load_all_data(indices: list[str], system: str = SYSTEM_750):
         # not: Market and Sectors read src/ui/daily_history.frame(adj_close), and a
         # stock's chart daily_history.stock_close (S193 B, owner 23 Nov 2026).
         "deep_adj_close": _deep_adj_close,
-        "deep_close_prices": _deep_close,
         "close_prices": close_p,
         "high_prices": high_p,
         "low_prices": low_p,

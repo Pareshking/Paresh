@@ -11,8 +11,9 @@ where Screener and NSE disagree by more than bi.CROSS_CHECK_PCT.
 
 Every run then compares each index with an ETF that tracks it over the last
 month and prints the result; a pair that disagrees by more than
-ETF_TOLERANCE_PTS is a warning in the job log and exit code 2 with
---strict. The ETFs are fetched for the check only and are not written.
+ETF_TOLERANCE_PTS is a warning in the job log (the check only warns: --strict, an
+exit 2 no job passed, went 2 Dec 2026, S264 C10-022). The ETFs are fetched for
+the check only and are not written.
 
 See src/loaders/benchmark_indices.py for why these come from Screener and not
 NSE's bundle.
@@ -93,7 +94,6 @@ def main(argv=None) -> int:
     mode.add_argument("--seed", action="store_true")
     mode.add_argument("--update", action="store_true")
     mode.add_argument("--nse-only", action="store_true", help="merge NSE's store only; no Screener, no ETF check")
-    ap.add_argument("--strict", action="store_true", help="exit 2 when an ETF check disagrees")
     args = ap.parse_args(argv)
 
     frame = bi.read()
@@ -125,7 +125,6 @@ def main(argv=None) -> int:
         print(f"{name}: {len(new)} rows from Screener, last {pd.Timestamp(last):%d %b %Y}")
     frame = _finish(frame, nse, pd.concat(screener, ignore_index=True) if screener else None)
 
-    bad = 0
     for key, (name, _slug, etf) in bi.SERIES.items():
         if not etf:
             continue
@@ -147,9 +146,8 @@ def main(argv=None) -> int:
         if ok:
             print(line + " · agree")
         else:
-            bad += 1
             print(f"::warning::{line} · DISAGREE (tolerance {bi.ETF_TOLERANCE_PTS} pts)")
-    return 2 if (bad and args.strict) else 0
+    return 0
 
 
 if __name__ == "__main__":

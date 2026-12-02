@@ -342,7 +342,7 @@ def test_historical_evidence_membership_intervals_are_point_in_time():
             {"date": "2026-02-01", "added": ["CCC"], "removed": ["AAA"]},
             {"date": "2026-03-01", "added": ["AAA"], "removed": ["BBB"]},
         ],
-    })
+    }, as_of="2026-09-18")
     aaa = frame[frame.symbol == "AAA"].sort_values("effective_from")
     assert list(aaa.effective_from) == ["2026-01-01", "2026-03-01"]
     assert list(aaa.effective_to.dropna()) == ["2026-01-31"]
@@ -358,4 +358,4 @@ def test_historical_evidence_rejects_invalid_membership_removal():
             "index": "NIFTY TOTAL MARKET",
             "baseline": {"date": "2026-01-01", "symbols": ["AAA"]},
             "changes": [{"date": "2026-02-01", "added": [], "removed": ["BBB"]}],
-        })
+        }, as_of="2026-09-18")

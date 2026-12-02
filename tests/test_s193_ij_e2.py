@@ -120,16 +120,12 @@ def test_notes_and_warning_boxes_lead_with_a_word(monkeypatch):
     out = []
     monkeypatch.setattr(kit.st, "html", lambda t, **k: out.append(t))
     kit.note("Check this.", "detail", kind="warning")
-    kit.callout("Check this.", "body", tone="warn")
-    kit.callout("Fine.", "body", tone="up")
     kit.note("Prices are behind.", "detail", kind="late")
     kit.note("Each run picks its own index.", "detail", kind="info")
     assert 'class="warn-word">Warning:</span>' in out[0] and "pg-note" in out[0]
-    assert 'class="warn-word">Warning:</span>' in out[1]
-    assert "warn-word" not in out[2]
-    assert 'class="warn-word">Late:</span>' in out[3]
+    assert 'class="warn-word">Late:</span>' in out[1]
     # An explaining note: muted, no icon (pg-info has no ::before), no leading word, no caution colour.
-    assert "pg-info" in out[4] and "warn-word" not in out[4] and "pg-note" not in out[4]
+    assert "pg-info" in out[2] and "warn-word" not in out[2] and "pg-note" not in out[2]
     from src.ui import theme
     assert ".pg-info" not in theme.WARN_ICON_CSS
     with pytest.raises(TypeError):

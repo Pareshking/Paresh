@@ -50,11 +50,8 @@ def test_same_day_data_really_is_today(monkeypatch):
 
 
 def _ribbon(monkeypatch, items) -> str:
-    captured = []
-    monkeypatch.setattr(components, "data_freshness", lambda: items)
-    monkeypatch.setattr(components.st, "markdown", lambda *a, **k: captured.append(a[0]))
-    components.render_freshness_ribbon()
-    return captured[0]
+    """The age words each source is printed with (the header and Configuration read them)."""
+    return "".join(components.age_phrase(i) for i in items)
 
 
 def test_the_ribbon_does_not_call_a_weekend_reading_today(monkeypatch):

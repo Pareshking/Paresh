@@ -8,10 +8,8 @@ import pandas as pd
 from scripts.r2_publish import describe_parquet
 from scripts.r2_historical_evidence_bootstrap import (
     INDEX_FILES,
-    MEMBERSHIP_AS_OF,
     _membership_intervals,
     build_corporate_actions,
-    build_market_caps,
     build_membership,
     build_point_in_time_universe,
     build_trading_sessions,
@@ -20,6 +18,8 @@ from scripts.r2_historical_evidence_bootstrap import (
 
 
 ROOT = Path(__file__).resolve().parents[1]
+# The frozen acceptance date (#152). Production passes the sync date (S264 C12-009: it was the default argument).
+MEMBERSHIP_AS_OF = "2026-09-18"
 
 
 def test_all_index_source_files_exist():
@@ -35,7 +35,7 @@ def test_membership_intervals_close_removed_symbols_and_stamp_open_intervals():
             {"date": "2026-08-20", "removed": [], "added": []},
         ],
     }
-    frame = _membership_intervals(history)
+    frame = _membership_intervals(history, as_of=MEMBERSHIP_AS_OF)
     aaa = frame.loc[frame["symbol"].eq("AAA")].iloc[0]
     bbb = frame.loc[frame["symbol"].eq("BBB")].iloc[0]
     ccc = frame.loc[frame["symbol"].eq("CCC")].iloc[0]
@@ -101,17 +101,6 @@ def test_confirmed_trading_sessions_preserve_sparse_source_contract(tmp_path):
     expected_dates = sorted(set(payload.get("trading_days", [])))
     assert len(frame) == len(expected_dates)
     assert frame["date"].dt.strftime("%Y-%m-%d").tolist() == expected_dates
-
-
-def test_market_cap_dataset_is_explicit_snapshot(tmp_path):
-    out = tmp_path / "out"
-    out.mkdir()
-    path = build_market_caps(out)
-    frame = pd.read_parquet(path)
-
-    assert set(["symbol", "market_cap", "date", "source", "evidence_date"]) <= set(frame.columns)
-    assert frame["date"].nunique() == 1
-    assert frame["source"].eq("pr_live_zip").all()
 
 
 def test_corporate_action_evidence_has_provenance(tmp_path):

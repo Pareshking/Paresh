@@ -16,7 +16,7 @@ name: R2 retention
 # equal to the count a dry run printed.
 on:
   schedule:
-    - cron: "17 3 * * 0"  # Sunday 03:17 UTC, after Friday's weekly sync: plan, apply, audit
+    - cron: "17 3 * * 0"  # Sunday 03:17 UTC: plan, apply, audit
   workflow_dispatch:
     inputs:
       apply:

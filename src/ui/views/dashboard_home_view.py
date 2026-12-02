@@ -361,15 +361,13 @@ def section_book(bm: di.BookMonth, since: float | None, since_mkt: float | None,
         title = f'The book has no {month} figure yet: it was bought at the latest close, so it is not set against Nifty Total Market.'
     elif gap is None:   # no Nifty Total Market figure for the month yet (a month's first session): abs(None) crashed the page
         title = f'Nifty Total Market has no {month} figure yet, so the book is not set against it.'
-    elif level_gap:   # "level" only when the gap shows as 0.0, and in ink (S203 rule 4)
-        title = f'The book is level with Nifty Total Market {so_far}.'
     elif style_lag:
         title = (f'The book trails Nifty Total Market {in_month} because <span class="dh-down">momentum does</span>, '
                  f'not <span class="dh-up">its stock picks</span>.')
-    elif gap > 0:
-        title = f'The book is <span class="dh-up">{e(_fmt.fixed(abs(gap), 1))} points ahead</span> of Nifty Total Market {so_far}.'
     else:
-        title = f'The book is <span class="dh-down">{e(_fmt.fixed(abs(gap), 1))} points behind</span> Nifty Total Market {so_far}.'
+        # The gap itself (level, N points ahead or behind) is the first screen's headline, brief_head (S237 G1);
+        # this heading names what the section sets the book against.
+        title = "Against Nifty Total Market and NSE’s momentum indices"
     said = []
     if bm.market_mtd is not None:
         said.append(f"Nifty Total Market is {_fmt.moved(bm.market_mtd)} {so_far}.")
@@ -427,7 +425,7 @@ def section_book(bm: di.BookMonth, since: float | None, since_mkt: float | None,
             dash_notes[p_["label"]] = mw.not_published()
     dash_line = (mw.column_notes(dash_notes) + " ") if dash_notes else ""
     return [
-        f'<div class="dh-sec">{_kicker("1", f"The book, month so far · {as_of:%b}")}<h2 id="s-month" class="dh-h2">{title if style_lag or gap is None else "Against Nifty Total Market and NSE’s momentum indices"}</h2>'
+        f'<div class="dh-sec">{_kicker("1", f"The book, month so far · {as_of:%b}")}<h2 id="s-month" class="dh-h2">{title}</h2>'
         f'<p class="dh-lede">{e(lede)}</p>{kp}<div class="dh-cap"><b>The month</b><span>to {as_of:%-d %b}, price return</span></div></div>',
         Chart("month", spec, {"note": f"Each line is {step:g}%; filled lines right of the dark zero line are a gain, left a fall.", "n": n}),
         how("Each row is a return for the month: Nifty Total Market (about 750 stocks), the model book, "
@@ -661,11 +659,6 @@ def readings_line(good: int, bad: int, colour: bool = True) -> str:
     if colour:
         g, b = f'<span class="dh-up">{g}</span>', f'<span class="dh-down">{b}</span>'
     return f"On today’s readings, {g} and {b}."
-
-
-def _trail_cell(vals: list[float | None], fmt) -> list[str]:
-    """Three cells: 3 months ago, 1 month ago, now."""
-    return ["–" if v is None else fmt(v) for v in vals]
 
 
 def _long_record_line(long) -> str:
@@ -1509,7 +1502,7 @@ def render_home_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmark_c
 
     # v8 chart inputs (S151)
     prev = _last_month(ledger, market, momentum, as_of, first_month=(inc + pd.Timedelta(days=1)).to_period("M"))
-    lead_bars = _lead_bars(own, lead)
+    lead_bars = _lead_bars(own)
     fpi_bars = _fpi_bars(nsdl, ev, flows, nse_dii)
     compare = _flow_compare(di.cut_at(_read_csv(FILES["nse_flows"]), as_of), nsdl)
     breadth = _breadth_spec(mkt_line, hist.get("above_200"), idx_end, UNIVERSE_SHORT.get(system, "750"))
@@ -1596,7 +1589,7 @@ def _last_month(ledger: dict, market: pd.Series, momentum: dict, as_of: pd.Times
     return out if out["market"] is not None else None
 
 
-def _lead_bars(spreads: pd.DataFrame | None, lead) -> dict | None:
+def _lead_bars(spreads: pd.DataFrame | None) -> dict | None:
     """Momentum's lead each completed month over the system's whole record (the 750's from December 2021):
     its top fifth less all its members, equal weight, one pair for every bar. A record, so the chart opens
     on all of it (S193 H; owner, 23 Nov 2026: its full record). The month so far was a different pair
@@ -1748,25 +1741,6 @@ def _breadth_spec(n500: pd.Series, above_200: pd.Series | None, as_of: pd.Timest
             "a200": [None if pd.isna(v) else round(float(v), 1) for v in a.values], "uni": universe}
 
 
-def brief_book(bm: di.BookMonth, month: str, fill: pd.Timestamp | None = None) -> str:
-    """Today in brief, the book's sentence (S203 dash.brief.1): against Nifty Total Market, then where momentum is."""
-    if bm.market_mtd is None or bm.book_mtd is None or not bm.momentum_mtd:
-        return ""
-    when = f"Since the {fill:%-d %b} fill," if fill is not None else f"So far in {month},"
-    gap = bm.book_mtd - bm.market_mtd
-    lo, hi = min(bm.momentum_mtd.values()), max(bm.momentum_mtd.values())
-    if _fmt.reads_zero(gap):
-        return f"{when} the book is level with Nifty Total Market."
-    if gap > 0:
-        return f"{when} the book is ahead of Nifty Total Market."
-    if bm.book_mtd >= hi - 0.05:
-        return (f"{when} the book is behind Nifty Total Market but "
-                + ("level with the best momentum index." if abs(bm.book_mtd - hi) < 0.05 else "ahead of every momentum index."))
-    place = ("behind all of NSE’s momentum indices" if bm.book_mtd < lo - 0.05
-             else "within the range of NSE’s momentum indices")
-    return f"{when} the book is behind Nifty Total Market and {place}."
-
-
 def brief_signals(signals: list[dict], average, flows=None) -> str:
     """Today in brief, the signals (S203 dash.brief.3; owner's answer 2: the brief keeps the count)."""
     tested = [x for x in signals if x["test"] is not None]
@@ -1839,7 +1813,8 @@ def brief_lede(n_sells: int, check, signals: list[dict], average, typical, unive
 def _brief(bm: di.BookMonth, n_sells: int, check, signals: list[dict], average, typical, flows=None,
            month: str = "the month", universe: str = "750", fill: pd.Timestamp | None = None,
            as_of: pd.Timestamp | None = None, filled_today: pd.Timestamp | None = None) -> str:
-    bits = [x for x in (brief_book(bm, month, fill),) if x]
+    # The book's sentence is brief_head's; these bits are the fallback brief when it has none (S237 G1).
+    bits = []
     if n_sells:
         # "would": it holds only if prices hold; the sale fills the next session (S193 B, S203 dash.brief.2).
         bits.append(f'<span class="dh-down">{n_sells} holding{"s" if n_sells != 1 else ""} would be sold at the '

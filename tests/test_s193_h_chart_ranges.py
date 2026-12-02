@@ -191,7 +191,7 @@ def test_momentum_lead_bars_are_the_whole_record():
     from src.ui.views import dashboard_home_view as dh
     months = [str(p) for p in pd.period_range("2021-12", "2026-10", freq="M")]
     sp = pd.DataFrame({"month": months, "top": 1.0, "nifty500": 0.5})
-    bars = dh._lead_bars(sp, None)
+    bars = dh._lead_bars(sp)
     assert len(bars["values"]) == len(months) == 59 and bars["full"][0] == "Dec 2021"
     assert bars["dates"][0] == "2021-12-31" and bars["dates"][-1] == "2026-10-31"
     assert dh.LEAD_RANGE == {"default": "all", "why": "record"} and dh.FLOWS_RANGE["default"] == "12M"

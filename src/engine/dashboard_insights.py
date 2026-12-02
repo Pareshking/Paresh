@@ -172,43 +172,7 @@ def book_month(ledger_months: dict, book_mtd: float | None, market: pd.Series,
                      mom_mtd, mom_ytd, ahead_m, level_m)
 
 
-# ── 3. Momentum's lead, longest window first ────────────────────────────────
-
-
-def momentum_lead(spreads: pd.DataFrame, mom_index: pd.Series | None, market: pd.Series,
-                  as_of: pd.Timestamp) -> list[tuple[str, float | None, str]]:
-    """(window, points, note): the top 100 of the ranking less the Nifty 500
-    (data/momentum_health.csv, the history's benchmark) over 12 months, the
-    last 3 completed months and the last completed month; then the month so far
-    from NSE's Nifty500 Momentum 50 less the market, until the month closes."""
-    d = spreads.dropna(subset=["top", "nifty500"]).sort_values("month")
-    out: list[tuple[str, float | None, str]] = []
-
-    def lead(rows: pd.DataFrame) -> float | None:
-        if rows.empty:
-            return None
-        top = float(np.prod(1 + rows["top"].astype(float) / 100) - 1)
-        idx = float(np.prod(1 + rows["nifty500"].astype(float) / 100) - 1)
-        return (top - idx) * 100
-
-    last = d.iloc[-1]["month"] if len(d) else None
-    out.append(("12 months", lead(d.tail(12)), "Top 100 of the ranking" + (f", finished months {_span(d.tail(12))}" if len(d) >= 12 else "")))
-    out.append(("Last 3 months", lead(d.tail(3)), _span(d.tail(3))))
-    out.append((pd.Period(last, freq="M").strftime("%B") if last else "Last month", lead(d.tail(1)), ""))
-    if mom_index is not None:
-        open_ = pd.Timestamp(as_of).to_period("M").to_timestamp() - pd.Timedelta(days=1)
-        a, b = window_return(mom_index, open_, as_of), window_return(market, open_, as_of)
-        out.append(("Month so far", None if a is None or b is None else a - b, "Nifty500 Momentum 50"))
-    return out
-
-
-def _span(rows: pd.DataFrame) -> str:
-    if rows.empty:
-        return ""
-    first, last = pd.Period(rows.iloc[0]["month"], freq="M"), pd.Period(rows.iloc[-1]["month"], freq="M")
-    if first.year != last.year:   # "Nov 2025 to Oct 2026"; within one year "Aug to Oct"
-        return f"{first:%b %Y} to {last:%b %Y}"
-    return f"{first:%b} to {last:%b}"
+# ── 3. Momentum's losing streak ─────────────────────────────────────────────
 
 
 def losing_streak(spreads: pd.DataFrame, month_so_far: float | None) -> int:
@@ -462,29 +426,6 @@ def industry_bucket(rel_6m: float, rel_1m: float) -> str:
     if rel_6m <= 0 and rel_1m <= 0:
         return "weak"
     return "turning"
-
-
-def book_by_status(weights: pd.Series, sectors: pd.DataFrame) -> dict[str, float]:
-    """Percent of the book in strong, turning and weak industries.
-    `weights`: industry -> percent; `sectors`: Industry, rel_6m, rel_1m."""
-    s = sectors.set_index("Industry")
-    out = {"strong": 0.0, "turning": 0.0, "weak": 0.0, "unknown": 0.0}
-    for ind, w in weights.items():
-        if ind in s.index:
-            out[industry_bucket(float(s.loc[ind, "rel_6m"]), float(s.loc[ind, "rel_1m"]))] += float(w)
-        else:
-            out["unknown"] += float(w)
-    return out
-
-
-def rotation_moves(paths: dict[str, list[str]]) -> dict[str, list[str]]:
-    """From {industry: [3m, 1m, now]} quadrants: who rose to Leading from Lagging
-    or Improving 3 months ago, and who led a month ago and now loses pace."""
-    risen = [k for k, p in paths.items() if len(p) == 3 and p[2] == "Leading" and p[0] in ("Lagging", "Improving")]
-    fading = [k for k, p in paths.items() if len(p) == 3 and p[1] == "Leading" and p[2] in ("Weakening", "Lagging")]
-    slid = [k for k, p in paths.items() if len(p) == 3 and p == ["Improving", "Weakening", "Lagging"]]
-    stuck = [k for k, p in paths.items() if len(p) == 3 and len(set(p)) == 1 and p[0] == "Weakening"]
-    return {"risen": sorted(risen), "fading": sorted(fading), "slid": sorted(slid), "weakening_3m": sorted(stuck)}
 
 
 # ── 2. Ranks then and now ───────────────────────────────────────────────────

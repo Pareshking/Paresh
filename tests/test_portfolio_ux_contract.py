@@ -33,32 +33,26 @@ def test_portfolio_copy_avoids_internal_accounting_language_in_primary_sections(
     assert "Historical ending value" not in source
 
 
-def test_portfolio_table_variant_is_scoped_to_portfolio():
+def test_the_shared_table_has_no_portfolio_variant():
+    """Portfolio draws its own tables; the shared table's "portfolio" arm had no caller (S264 C07-005)."""
     source = (THEME.read_text(encoding="utf-8") + THEME.with_name("page.css").read_text(encoding="utf-8"))
-    assert 'variant: str = "default"' in source
-    assert 'portfolio_class = "portfolio" if variant == "portfolio" else ""' in source
-    assert ".saas-table-wrapper.portfolio" in source
+    assert "variant" not in source.split("def render_saas_table(")[1].split(") -> None:")[0]
+    assert ".saas-table-wrapper.portfolio" not in source and "portfolio_sign_class" not in source
 
 
 def test_portfolio_sections_in_order_and_the_trade_history_hidden_in_one_place():
     # Owner, 20 Nov 2026: holdings first; "Rebalance and trades are two different
     # sections, why? Can't it be one and hidden?"
     source = PAGE.read_text(encoding="utf-8")
-    for fn in ("def page_parts(", "def render("):
-        body = source[source.index(fn):]
-        calls = ["header(p)", "section_book(p)", "section_exposure(p)", "section_returns(p)", "section_equity(p)",
-                 '_head("pf-cal", "Calendar returns"', "day_section(p)", "section_trades_top(p, s)", "section_systems(p)"]
-        at = [body.index(c) for c in calls]
-        assert at == sorted(at), fn
+    # render is the one place the order is written (page_parts, a hand-kept copy no caller read, went: S264 C09-011).
+    body = source[source.index("def render("):]
+    calls = ["header(p)", "section_book(p)", "section_exposure(p)", "section_returns(p)", "section_equity(p)",
+             '_head("pf-cal", "Calendar returns"', "day_section(p)", "section_trades_top(p, s)", "section_systems(p)"]
+    at = [body.index(c) for c in calls]
+    assert at == sorted(at)
+    assert "def page_parts(" not in source
     assert source.count("st.expander(") == 1 and "Trade history: every trade and every rebalance line" in source
 
-
-def test_portfolio_pnl_cells_use_explicit_sign_semantics():
-    source = (THEME.read_text(encoding="utf-8") + THEME.with_name("page.css").read_text(encoding="utf-8"))
-    assert 'portfolio_sign_class = "portfolio-pos" if val > 0' in source
-    assert 'portfolio-neg' in source
-    assert '.saas-table-wrapper.portfolio .portfolio-pos' in source
-    assert '.saas-table-wrapper.portfolio .portfolio-neg' in source
 
 def test_portfolio_growth_chart_is_100_at_the_start_with_both_drawdowns():
     # Approved mock-up v3: ₹100 on 1 Jan, the market's drawdown drawn with the book's
@@ -119,7 +113,6 @@ def test_a_closed_month_awaiting_freeze_is_not_called_mtd():
     meta = {"strategy_mtd": 0.027, "benchmark_mtd": -0.054, "mtd_period": "2026-09", "as_of": "2026-09-30"}
     closed = build_portfolio_history({}, 2_000_000, ledger, meta, today=oct1)
     live = build_portfolio_history({}, 2_000_000, ledger, meta, today=sep15)
-    assert closed["mtd_state"] == "closed" and live["mtd_state"] == "mtd"
     assert closed["monthly_grid"]["Origin"].iat[-1] == "Closed, awaiting freeze"
     assert live["monthly_grid"]["Origin"].iat[-1] == "Live MTD"
     # Same numbers either way: only the words differ.
@@ -268,7 +261,7 @@ def test_a_table_may_wrap_its_prose_and_put_a_note_under_its_label():
     html = __import__("urllib.parse", fromlist=["unquote"]).unquote(str(tall_src))
     assert '<div class="cell-note">Read by: Every page, at start</div>' in html
     assert ">Read by<" not in html.split("<tbody")[0], "the note column is not a column of its own"
-    assert 'class="td-left td-wrap"' in html and "saas-table-wrapper  tall" in html
+    assert 'class="td-left td-wrap"' in html and "saas-table-wrapper tall" in html
     assert tall_h > plain_h, "the frame grows with the wrapped rows, so none hides behind a scroll"
     plain = __import__("urllib.parse", fromlist=["unquote"]).unquote(str(plain_src))
     assert "cell-note" not in plain.split("<tbody")[1] and "td-wrap" not in plain.split("<tbody")[1]

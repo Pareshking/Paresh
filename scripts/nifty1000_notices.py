@@ -34,6 +34,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
+from src.core.http_headers import NIFTY_INDICES as NIFTY_INDICES_HEADERS  # noqa: E402
+
 import parse_index_notices as pin  # noqa: E402
 
 LEDGER = ROOT / "data" / "reference" / "nse" / "nifty1000_notices.json"
@@ -41,8 +43,7 @@ HISTORY = ROOT / "data" / "membership_history.json"
 LISTING = "https://www.niftyindices.com/press-release"
 PDF = "https://www.niftyindices.com/Press_Release/{}"
 LAUNCH = date(2026, 11, 12)
-UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36",
-      "Referer": "https://www.niftyindices.com/"}
+UA = NIFTY_INDICES_HEADERS
 NAME = "Nifty 1000"
 _ITEM = re.compile(r'data-date="([A-Z][a-z]{2} \d{2}, \d{4})"[^>]*>\s*<p>[^<]*</p>\s*'
                    r"<a href='/Press_Release/(ind_prs[\w]+\.pdf)'[^>]*>([^<]+)</a>")

@@ -200,21 +200,3 @@ def test_pass_rule_is_applied_as_fixed():
     runs[0]["max_drawdown"] = -0.32                                   # 6 pts deeper than today's
     assert sm.verdict(runs)["result"] == "fail"
     assert sm.verdict(runs[:1])["result"].startswith("not decided")
-
-
-def test_s224_walk_does_not_descend_into_dated_folders():
-    from scripts import s224_r2_copies as rc
-
-    tree = {"": (["archive/", "track_record/"], []),
-            "archive/": (["archive/manifests/"], []),
-            "archive/manifests/": (["archive/manifests/nse/"], []),
-            "archive/manifests/nse/": (["archive/manifests/nse/2026-11-24/"], []),
-            "track_record/": ([], ["track_record/track_record_nano.json"])}
-    seen = []
-
-    def lister(prefix):
-        seen.append(prefix)
-        return tree.get(prefix, ([], []))
-    names = rc.walk(lister)
-    assert "archive/manifests/nse/2026-11-24/" in names and "archive/manifests/nse/2026-11-24/" not in seen
-    assert rc.matches(names)["a_track_record"]["track_record"] == ["track_record/", "track_record/track_record_nano.json"]

@@ -25,6 +25,7 @@ from pathlib import Path
 
 import requests
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # src/ (nse_web), however the script is started
+from src.core.http_headers import NSE as NSE_HEADERS  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "reference" / "nse"
@@ -39,7 +40,7 @@ CA_PATH = "/api/corporates-corporateActions"
 CA_URLS = ("https://www.nseindia.in" + CA_PATH, "https://www.nseindia.com" + CA_PATH)
 CA_URL = CA_URLS[0]
 CA_DAYS = 45
-UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36"}
+UA = NSE_HEADERS
 # A feed that loses more than this share of its rows is a broken download, not a real change.
 SHRINK_LIMIT = 0.10
 

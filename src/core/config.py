@@ -8,6 +8,8 @@ from __future__ import annotations
 import os
 from typing import Final
 
+from src.core import http_headers as _http_headers
+
 IS_STREAMLIT_CLOUD: Final[bool] = bool(
     os.getenv("STREAMLIT_SHARING_MODE") == "enabled"
     or os.getenv("HOME", "").startswith("/home/appuser")
@@ -180,13 +182,9 @@ SHORT_FORMS: Final[dict[str, str]] = {
     "NIFTY SMALLCAP 250": "SMALL250", "NIFTY MICROCAP 250": "MICRO250", "NIFTY TOTAL MARKET": "",
 }
 
-HTTP_HEADERS: Final[dict[str, str]] = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36",
-    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
-    "Accept-Language": "en-US,en;q=0.9",
-    "Accept-Encoding": "gzip, deflate, br",
-    "Connection": "keep-alive",
-}
+# NSE's files (the daily bundle, the PR zip, the index lists): the shared browser set (S264 X00-001).
+# It no longer offers "br": requests decodes Brotli only when a Brotli package is installed.
+HTTP_HEADERS: Final[dict[str, str]] = _http_headers.NSE
 
 # Single research benchmark used wherever V1 requires a market benchmark.
 BENCHMARK_SYMBOL: Final[str] = "^CRSLDX"

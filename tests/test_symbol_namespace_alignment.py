@@ -6,15 +6,13 @@ price columns are keyed differently from the universe -- "RELIANCE.NS" against
 app reports an empty screener with no indication that the data was fine and only
 the labels disagreed.
 
-_extract_field normalised the labels on both MultiIndex branches but returned a
-flat frame untouched, and _clean_price_df skipped its symbol filter entirely
-when nothing matched, so the mismatch travelled silently to the ranking.
+The Yahoo-era field helpers that once let this happen were removed with
+S264 C02-027; these tests keep the engine's side of the guard.
 """
 import numpy as np
 import pandas as pd
 
 from src.engine.momentum import MomentumEngine
-from src.loaders.price_loader import extract_ohlcv
 
 SYMBOLS = ["RELIANCE", "TCS"]
 
@@ -25,37 +23,6 @@ def _index(n=10):
 
 def _values(n=10, cols=2, seed=0):
     return np.random.default_rng(seed).normal(100, 1, (n, cols))
-
-
-def test_flat_frame_labels_are_normalised_like_multiindex_ones():
-    """yfinance returns a flat frame when a batch collapses to one ticker."""
-    idx = _index()
-    flat = pd.DataFrame(_values(), index=idx, columns=["RELIANCE.NS", "TCS.NS"])
-    adj, *_ = extract_ohlcv(flat, SYMBOLS)
-    assert list(adj.columns) == SYMBOLS
-
-
-def test_multiindex_frame_still_normalises():
-    idx = _index()
-    mi = pd.DataFrame(
-        _values(cols=4), index=idx,
-        columns=pd.MultiIndex.from_product([["RELIANCE.NS", "TCS.NS"], ["Close", "High"]]),
-    )
-    adj, *_ = extract_ohlcv(mi, SYMBOLS)
-    assert sorted(adj.columns) == sorted(SYMBOLS)
-
-
-def test_flat_and_multiindex_agree():
-    """The two shapes must not disagree about what a symbol is called."""
-    idx = _index()
-    flat = pd.DataFrame(_values(), index=idx, columns=["RELIANCE.NS", "TCS.NS"])
-    mi = pd.DataFrame(
-        _values(cols=4), index=idx,
-        columns=pd.MultiIndex.from_product([["RELIANCE.NS", "TCS.NS"], ["Close", "High"]]),
-    )
-    a, *_ = extract_ohlcv(flat, SYMBOLS)
-    b, *_ = extract_ohlcv(mi, SYMBOLS)
-    assert sorted(a.columns) == sorted(b.columns)
 
 
 def test_engine_tolerates_suffixed_price_columns():

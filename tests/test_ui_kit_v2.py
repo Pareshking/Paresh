@@ -16,40 +16,26 @@ VIEWS = ROOT / "src" / "ui" / "views"
 
 
 def test_pct_formats_fractions_and_dashes_non_finite():
-    assert kit.pct(0.123) == "+12.3%"
+    from src.ui.formats import pct
+    assert pct(0.123) == "+12.3%"
     # True minus (owner, 7 Nov 2026: "every minus is a true minus").
-    assert kit.pct(-0.05) == "\u22125.0%"
-    assert kit.pct(-0.05, signed=False) == "\u22125.0%"
-    assert kit.pct(-0.0004) == "0.0%"  # rounded first: never "-0.0%"
-    assert kit.pct(0.05, signed=False) == "5.0%"
+    assert pct(-0.05) == "\u22125.0%"
+    assert pct(-0.05, signed_=False) == "\u22125.0%"
+    assert pct(-0.0004) == "0.0%"  # rounded first: never "-0.0%"
+    assert pct(0.05, signed_=False) == "5.0%"
     for bad in (None, float("nan"), float("inf"), "x"):
-        assert kit.pct(bad) == "–"
+        assert pct(bad) == "–"
 
 
-def _kit_app():
-    from src.ui import page_kit as k
-
-    k.callout("Holdout check", "<b>escaped</b>", "warn")
-    k.badge("LIVE", "up")
-
-
-def test_kit_helpers_render_without_error():
-    at = AppTest.from_function(_kit_app).run()
-    assert not at.exception, [e.value for e in at.exception]
-
-
-def test_callout_escapes_its_text():
-    import streamlit as st  # noqa: F401
-
+def test_kit_helpers_escape_their_text():
     def app():
         from src.ui import page_kit as k
-        k.callout("<i>t</i>", "<script>x</script>", "bogus")
+        k.note("<i>t</i>", "<script>x</script>", kind="info")
 
     at = AppTest.from_function(app).run()
-    assert not at.exception
+    assert not at.exception, [e.value for e in at.exception]
     html = at.get("html")[0].value
     assert "<script>" not in html and "&lt;script&gt;" in html
-    assert 'class="pg-callout muted"' in html
 
 
 # key -> (view file, default). Each must be a segmented_control with

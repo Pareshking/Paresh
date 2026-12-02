@@ -76,4 +76,4 @@ def test_watchlist_renders_the_footer_even_with_an_empty_list(monkeypatch):
 
     # No `as_of`: the page's own foot line carries "Data to <date> · NSE", so the shared footer
     # must not print it a second time (S173 rule 7; both did on 22 Nov, S182).
-    assert calls == [{"total_stocks": 1, "gap_count": 0, "short_count": 0}]
+    assert calls == [{}]

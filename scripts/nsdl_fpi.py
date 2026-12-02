@@ -32,7 +32,8 @@ from pathlib import Path
 import requests
 
 BASE = "https://www.fpi.nsdl.co.in/web/Reports/"
-UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64)"}
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # src/ (http_headers), however the script is started
+from src.core.http_headers import GENERIC as UA  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "nsdl_fpi_daily.csv"
 FIELDS = ["date", "exchange_buy", "exchange_sell", "exchange_net", "primary_net", "equity_net",

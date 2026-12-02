@@ -567,7 +567,9 @@ def eligible_middle(primary: pd.DataFrame, middle: pd.DataFrame | None
     """NSE's adjusted closes cut to the stocks that track Screener within 1%.
 
     Owner, 2026-10-02: NSE is the middle source, "skipping the ~50 stocks still
-    off by more than 1%" (fourth NSE report). Those stocks are not filled
+    off by more than 1%" (fourth NSE report; 6 of Total Market's 751 on 2 Dec 2026,
+    so fill_from_backup's 98% gate for a session newer than Screener's still passes:
+    99.2% that day, S264 C02-030). Those stocks are not filled
     from NSE (and, since S167 (c), from nothing else). Imported lazily: nse_adjusted imports this module.
     """
     if middle is None or middle.empty or primary is None or primary.empty:

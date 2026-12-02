@@ -182,9 +182,9 @@ def controls(path: str, seeds: int = 40) -> None:
         print(f"  span {span:3d}  {st['a year %']:.2f}  2010-17 {st['2010-17 %']:.2f}  2018-26 {st['2018-26 %']:.2f}  worst {st['worst fall %']:.1f}")
     bstat = stats(pd.Series(base["equity_curve"]).dropna().set_axis(pd.DatetimeIndex(pd.Series(base["equity_curve"]).dropna().index)))
     g = gates["rs_above_ema50"]
-    ok = g.loc[:, [c for c in g.columns]]
-    # The RS gate fails 0.6% of the book's new buys and 5% of kept names (above), NOT 71% of all stock-days, so the
-    # null removes a matching small share at random from every month-end candidate list.
+    # The null removes a small share of each month-end candidate list at random, matching the share of new buys the
+    # RS gate fails (printed above; 0.6% of new buys and 5% of kept names on the run of its write-up), not the 71% of
+    # all stock-days it fails.
     rng = np.random.default_rng(7)
     for p_pass in (0.99, 0.95):
         diffs = []

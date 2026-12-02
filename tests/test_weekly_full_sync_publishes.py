@@ -56,11 +56,10 @@ def test_no_step_declares_both_uses_and_run(steps):
         )
 
 
-def test_it_still_forces_a_full_refresh(steps):
-    """Without FORCE_FULL this job is just a slower daily sync."""
-    assert any(
-        str(s.get("env", {}).get("FORCE_FULL", "")).lower() == "true" for s in steps
-    ), "the weekly sync no longer forces a full re-download"
+def test_it_sets_no_flag_the_sync_does_not_read(steps):
+    """FORCE_FULL went with Yahoo: sync_data.py reads no such flag, so the job's setting changed nothing (S264 K01-018)."""
+    assert not any("FORCE_FULL" in (s.get("env") or {}) for s in steps)
+    assert "FORCE_FULL" not in (ROOT / "scripts" / "sync_data.py").read_text(encoding="utf-8")
 
 
 def test_it_shares_the_daily_jobs_cache_namespace(steps):

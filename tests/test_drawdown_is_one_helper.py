@@ -73,8 +73,6 @@ RUNNING_PEAKS_ALLOWED = {
     ("src/engine/reconcile.py", "reconcile", "ss_adj.reindex(index).notna().cummax"):
         "listing state: the sessions after SS's first close",
     # A peak used for something other than the depth below it.
-    ("src/engine/backtester.py", "_underwater_durations", "equity.cummax"):
-        "how LONG the book stays below its peak, in calendar days; the depth is metrics.drawdown",
     ("scripts/research/exit_diagnostics.py", "main", "np.maximum.accumulate"):
         "research (S243 D3): a holding's fall from its high since the fill, the trailing-stop trigger studied",
     ("scripts/research/exit_rules.py", "replay", "np.maximum.accumulate"):

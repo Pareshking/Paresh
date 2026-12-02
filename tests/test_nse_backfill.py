@@ -73,7 +73,7 @@ def test_nses_list_becomes_action_rows_with_face_values():
     split = acts[acts["symbol"] == "ABC"].iloc[0]
     assert split["kind"] == "split" and split["price_factor"] == 0.2
     assert acts[acts["symbol"] == "UTKARSHBNK"].iloc[0]["kind"] == "rights"
-    assert bf.face_values(acts) == {"UTKARSHBNK": 10.0, "ABC": 10.0}
+    assert dict(zip(acts["symbol"], acts["face_value"])) == {"UTKARSHBNK": 10.0, "ABC": 10.0}
 
 
 def test_a_stated_face_value_is_used_for_the_rights_factor():

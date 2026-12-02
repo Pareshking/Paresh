@@ -54,7 +54,8 @@ import subprocess
 import sys
 import time
 
-USER_AGENT = "Mozilla/5.0 (compatible; umiya-research/1.0)"
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # src/ (http_headers)
+from src.core.http_headers import BROWSER_UA as USER_AGENT  # noqa: E402
 INDICES = ["Nifty 50", "Nifty Next 50", "Nifty Midcap 150", "Nifty Smallcap 250", "Nifty 500"]
 MEASURES = ["sales_agg_yoy", "sales_median_yoy", "pat_agg_yoy", "pat_median_yoy"]
 COLUMNS = ["quarter", "index", "measure", "value_pct", "source", "issue", "published", "pdf_url", "page",

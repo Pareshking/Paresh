@@ -86,13 +86,6 @@ def with_renames(keep, renames: dict) -> tuple[list[str], set[str]]:
     return sorted(keep), raw
 
 
-def joined_renames(renames: dict, refused: list[str]) -> dict[str, dict]:
-    """The renames the price join accepted, for joining another field the same way."""
-    no = {r.split("->", 1)[0] for r in refused}
-    return {old: {"new_symbol": a["new_symbol"] if isinstance(a, dict) else str(a)}
-            for old, a in renames.items() if old not in no}
-
-
 TEJHQ_ACTIONS = Path(__file__).resolve().parents[1] / "data" / "reference" / "tejhq_actions.csv"
 PRICE_KINDS = ("split", "bonus", "consolidation", "demerger", "bonus_preference")
 

@@ -188,7 +188,6 @@ def test_the_systems_own_index_tags_are_named():
 
 def test_formatting_goes_through_one_set_of_helpers():
     assert wl.fmt_date("2026-11-20") == "20 Nov 2026"
-    assert wl.fmt_weekday("2026-11-30") == "Mon 30 Nov"
     assert [wl.fmt_ordinal(n) for n in (1, 2, 3, 11, 12, 13, 21, 697)] == [
         "1st", "2nd", "3rd", "11th", "12th", "13th", "21st", "697th"]
     assert wl.fmt_system("Nifty 750") == "the Nifty 750" and wl.fmt_system("> ₹2,000 Cr") == "> ₹2,000 Cr"

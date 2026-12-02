@@ -31,7 +31,7 @@ import streamlit as st
 from src.ui import formats
 from src.ui import stock_lines as sl
 from src.ui import watchlist_lines as wl
-from src.ui.components import gap_count, render_data_quality_footer
+from src.ui.components import render_data_quality_footer
 
 e = html.escape
 
@@ -675,9 +675,5 @@ def render_stock_view(
     from src.engine.earnings_review import company
     _emit(results_html(company(sym)) + (industry_html(row, shown, in_ind, as_of) if len(in_ind) else [])
           + data_html(dc) + [f'<p class="dh-foot">{e(sl.foot(as_of))}</p>'])
-    render_data_quality_footer(
-        total_stocks=len(rank_df),
-        gap_count=gap_count(rank_df),
-        short_count=int((rank_df.get("Short History", pd.Series(dtype=str)) == "Yes").sum()),
-        # No `as_of`: the page's own foot line carries "Data to <date> · NSE" (S173 rule 7).
-    )
+    # No `as_of`: the page's own foot line carries "Data to <date> · NSE" (S173 rule 7).
+    render_data_quality_footer()

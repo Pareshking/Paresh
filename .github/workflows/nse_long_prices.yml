@@ -39,9 +39,8 @@ name: NSE long price file (backtests from 2010)
 # Saturdays the guards that still run are the build's own checks and
 # check_long_publish.py (never a smaller file or pack).
 on:
-  # After the daily sync's night run (the one chained after the Screener sync,
-  # as r2_market_cap_history.yml does): NSE's session is on R2 by then and the
-  # membership record it reads is updated.
+  # After the daily sync's night run (the one chained after the Screener sync):
+  # NSE's session is on R2 by then and the membership record it reads is updated.
   workflow_run:
     workflows: ["Daily NSE Momentum Data Sync"]
     types: [completed]

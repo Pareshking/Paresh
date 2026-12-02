@@ -21,7 +21,6 @@ import subprocess
 import sys
 from datetime import datetime, timedelta, timezone, UTC
 
-UTC = UTC
 IST = timezone(timedelta(hours=5, minutes=30))
 
 
@@ -84,7 +83,7 @@ def _q(gaps: list[float], p: float) -> str:
 
 
 def _gh(path: str) -> dict:
-    return json.loads(subprocess.run(["gh", "api", path], capture_output=True, text=True, check=True).stdout)
+    return json.loads(subprocess.run(["gh", "api", path], capture_output=True, text=True, check=True, timeout=60).stdout)
 
 
 def main() -> int:
@@ -101,7 +100,8 @@ def main() -> int:
           f"{'worst':>5}  started (IST)")
     for path in names:
         text = subprocess.run(["git", "show", f"origin/main:{path}"], capture_output=True, text=True).stdout
-        crons = re.findall(r"""^\s*-\s*cron:\s*['"]([^'"]+)['"]""", text, re.M)
+        # Quoted or not: an unquoted `- cron: 17 3 * * *` was skipped without a word (S264 C12-032).
+        crons = [c.strip() for c in re.findall(r"""^\s*-\s*cron:\s*['"]?([^'"#\n]+?)['"]?\s*(?:#.*)?$""", text, re.M)]
         if not crons:
             continue
         name = path.rsplit("/", 1)[-1]

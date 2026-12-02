@@ -205,12 +205,6 @@ class R2DatasetReader:
 
         return pd.read_parquet(BytesIO(self.read_bytes(ref)))
 
-    def read_current_parquet(
-        self, dataset: str, *, as_of: str | None = None
-    ) -> tuple[R2DatasetRef, pd.DataFrame]:
-        ref = self.resolve_current(dataset, as_of=as_of)
-        return ref, self.read_parquet(ref)
-
     def _resolve_pointer(
         self,
         pointer_key: str,

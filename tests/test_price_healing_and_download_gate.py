@@ -12,7 +12,6 @@ from datetime import date, datetime
 from src.core.market_time import (
     DOWNLOAD_SETTLES,
     INDIA_TZ,
-    last_downloadable_session,
     session_is_complete,
     session_is_downloadable,
 )
@@ -70,18 +69,8 @@ def test_a_past_session_is_always_downloadable():
     assert session_is_downloadable(date(2026, 9, 15), now=_ist(2026, 9, 16, 6, 43))
 
 
-def test_last_downloadable_session_skips_today_before_its_settle():
-    """Wednesday pre-dawn: the newest settled bar is Tuesday's."""
-    assert last_downloadable_session(now=_ist(2026, 9, 16, 6, 43)) == date(2026, 9, 15)
-
-
-def test_last_downloadable_session_takes_today_once_it_settles():
-    assert last_downloadable_session(now=_ist(2026, 9, 16, 23, 0)) == date(2026, 9, 16)
-
-
-def test_last_downloadable_session_reaches_back_over_a_weekend():
-    """Saturday and Sunday are never trading days, so Friday is the answer."""
-    assert last_downloadable_session(now=_ist(2026, 9, 20, 10, 0)) == date(2026, 9, 18)
+# last_downloadable_session went on 2 Dec 2026: only these tests called it; the live walk-back is
+# scripts/screener_catchup.target_session, which also skips NSE's holidays (S264 C01-019).
 
 
 # ── The trading-day record ───────────────────────────────────────────────────
@@ -90,14 +79,13 @@ def test_the_record_only_ever_holds_confirmations(tmp_path):
     """Absence must never read as a closure -- NSE answers 403 when throttled,
     and six retries on 2026-09-14 never got past it. Reading that as 'holiday'
     would delete real sessions on a bad network day."""
-    from src.loaders.trading_days import is_confirmed, load_confirmed, record_confirmed
+    from src.loaders.trading_days import load_confirmed, record_confirmed
 
     path = str(tmp_path / "days.json")
     record_confirmed({"2026-09-16"}, path)
     assert load_confirmed(path) == {"2026-09-16"}
-    assert is_confirmed("2026-09-16", load_confirmed(path))
-    # An unknown date is unknown, not closed.
-    assert not is_confirmed("2026-09-14", load_confirmed(path))
+    # An unknown date is unknown, not closed: it is simply not in the record.
+    assert "2026-09-14" not in load_confirmed(path)
 
 
 def test_the_record_is_append_only(tmp_path):

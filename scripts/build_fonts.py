@@ -13,6 +13,7 @@ the page. Run again only to change a face or weight.
 from __future__ import annotations
 
 import re
+import sys
 import urllib.request
 from pathlib import Path
 
@@ -20,7 +21,8 @@ ROOT = Path(__file__).resolve().parents[1]
 CSS_URL = ("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700"
            "&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500"
            "&display=swap")
-UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
+sys.path.insert(0, str(ROOT))  # src/ (http_headers), however the script is started
+from src.core.http_headers import BROWSER_UA as UA  # noqa: E402
 KEEP = ("latin", "latin-ext")
 
 

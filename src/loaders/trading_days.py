@@ -38,7 +38,6 @@ from __future__ import annotations
 
 import json
 import os
-from datetime import date
 
 from src.core.config import REPO_TRADING_DAYS_FILE
 from src.core.logger import logger
@@ -194,13 +193,3 @@ def record_closed(
     return len(added), len(payload["closed_days"])
 
 
-def is_confirmed(day: date | str, confirmed: set[str] | None = None) -> bool:
-    """Did NSE publish a bhavcopy for this date?
-
-    False covers BOTH "NSE says no" and "nobody has asked yet" — deliberately
-    indistinguishable, because the record cannot express a closure. Callers must
-    treat False as "no information", never as "the market was shut".
-    """
-    days = load_confirmed() if confirmed is None else confirmed
-    key = day if isinstance(day, str) else day.isoformat()
-    return key in days

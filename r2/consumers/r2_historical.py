@@ -15,7 +15,6 @@ from typing import Any
 
 import pandas as pd
 
-from src.storage.reader import R2DatasetReader, R2DatasetRef
 
 
 class R2HistoricalConsumerError(ValueError):
@@ -59,15 +58,3 @@ def membership_from_frame(frame: pd.DataFrame, *, index: str, as_of: Any) -> set
     if duplicates:
         raise R2HistoricalConsumerError("multiple active membership intervals: " + ", ".join(sorted(set(duplicates))))
     return set(active["symbol"])
-
-
-def read_membership_as_of(reader: R2DatasetReader, *, as_of: Any, index: str = "nifty_total_market") -> tuple[R2DatasetRef, set[str] | None]:
-    """Read immutable PIT evidence for the requested date.
-
-    The consumer intentionally resolves the latest immutable revision for the
-    exact evidence date instead of depending on current.json.
-    """
-    target = _as_date(as_of).date().isoformat()
-    ref = reader.resolve_latest_revision(MEMBERSHIP_DATASET, target)
-    frame = reader.read_parquet(ref)
-    return ref, membership_from_frame(frame, index=index, as_of=target)

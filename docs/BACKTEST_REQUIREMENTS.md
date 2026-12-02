@@ -127,7 +127,7 @@ two returns, "a year" for anything compounded to a year.
 | "Ahead of the index" (`:698`), "Alpha" (`:722`, `components.py:161`), "Alpha vs Benchmark" (`:837`) | "Lead over the Nifty 500", in pts (a year where compounded) | Three names for one idea; "Alpha" is a regression term the page does not compute |
 | "Benchmark" (`:836`), "the index" (`:698`, `:708`) | The index's name: "Nifty 500", "Nifty Total Market" | Say which index |
 | "Max drawdown", "peak to trough" (`:705-706`, Method `:1024`) | "Largest fall from a peak" | PAGE_DESIGN §6a, as Portfolio |
-| (none; engine's `max_drawdown_duration_days` unused) | "Days below its peak" | Shown, named |
+| (none; the engine's unused `max_drawdown_duration_days` went on 2 Dec 2026, S264 C04-022) | "Days below its peak" | Shown, named |
 | "Months ahead of index" with "x% up" (`:708-709`) | "Months ahead of the Nifty 500" and "up in n" | Two counts each named |
 | "Cost Drag %" (`:839`), "Transaction Cost Drag" (`:1018`) | "Costs" | Plain word |
 | "Turnover %" (`:838`), "turnover" in a tile | "Turnover, one way, a month" | Says the basis |

@@ -19,7 +19,6 @@ from src.core.tickers import is_tradeable_symbol
 
 
 ROOT = Path(__file__).resolve().parents[1]
-MEMBERSHIP_AS_OF = "2026-09-18"
 INDEX_FILES = {
     "nifty50": ROOT / "data/indices/ind_nifty50list.csv",
     "nifty_next50": ROOT / "data/indices/ind_niftynext50list.csv",
@@ -71,7 +70,7 @@ def build_constituents(output_dir: Path) -> list[Path]:
     return out
 
 
-def _membership_intervals(history: dict[str, Any], index_name: str | None = None, as_of: str = MEMBERSHIP_AS_OF) -> pd.DataFrame:
+def _membership_intervals(history: dict[str, Any], index_name: str | None = None, *, as_of: str) -> pd.DataFrame:
     baseline = history.get("baseline")
     if not baseline:
         raise RuntimeError("membership history has no baseline")
@@ -204,27 +203,6 @@ def build_trading_sessions(output_dir: Path) -> Path:
     return path
 
 
-def build_market_caps(output_dir: Path) -> Path:
-    frame = pd.read_csv(ROOT / "data/nse_market_caps.csv")
-    required = {"Symbol", "MarketCap", "AsOf", "Source"}
-    if not required.issubset(frame.columns):
-        raise RuntimeError(f"market cap file missing columns: {sorted(required - set(frame.columns))}")
-    frame = frame.rename(
-        columns={
-            "Symbol": "symbol",
-            "MarketCap": "market_cap",
-            "AsOf": "date",
-            "Source": "source",
-        }
-    )
-    frame["symbol"] = frame["symbol"].astype(str).str.strip().str.upper()
-    frame["date"] = pd.to_datetime(frame["date"])
-    frame["evidence_date"] = frame["date"]
-    path = output_dir / "market_caps_nse.parquet"
-    frame.to_parquet(path, index=False)
-    return path
-
-
 def build_corporate_actions(output_dir: Path) -> Path:
     payload = json.loads((ROOT / "data/corporate_actions_log.json").read_text())
     rows = list(payload.get("events", {}).values())
@@ -247,7 +225,7 @@ def build_all(output_dir: Path) -> list[Path]:
     paths.append(build_classification(output_dir))
     paths.append(build_point_in_time_universe(output_dir))
     paths.append(build_trading_sessions(output_dir))
-    paths.append(build_market_caps(output_dir))
+    # No market-cap file: market_caps/nse_snapshot was retired 24 Nov 2026 (S224 (d)); S264 C12-008.
     paths.append(build_corporate_actions(output_dir))
     return paths
 

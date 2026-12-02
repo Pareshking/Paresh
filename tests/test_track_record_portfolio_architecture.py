@@ -234,7 +234,6 @@ def test_portfolio_history_scales_canonical_equity_and_preserves_trades():
     assert out["equity"].iloc[1] == pytest.approx(2_100_000)
     assert out["equity"].iloc[2] == pytest.approx(2_040_000)
     assert out["benchmark"].iloc[-1] == pytest.approx(2_020_000)
-    assert out["max_drawdown"] == pytest.approx(2.04 / 2.10 - 1.0)
     assert out["trades"]["Symbol"].tolist() == ["AAA"]
     assert out["tradebook"]["Action"].tolist() == ["BUY"]
 
@@ -445,9 +444,8 @@ def test_portfolio_performance_overview_uses_canonical_account_return_series():
     assert out["equity"].iloc[-1] == pytest.approx(1_155_000)
     assert out["benchmark"].iloc[-1] == pytest.approx(1_030_200)
     assert out["strategy_total_return"] == pytest.approx(0.155)
-    assert out["benchmark_total_return"] == pytest.approx(0.0302)
+    assert out["benchmark"].iloc[-1] / 1_000_000 - 1 == pytest.approx(0.0302)
     assert out["mtd_period"] == "2026-02"
-    assert out["mtd_state"] == "closed"
     feb = out["monthly_grid"].set_index("Period").loc["2026-02"]
     assert feb["Strategy Net"] == pytest.approx(0.05)
     assert feb["Benchmark"] == pytest.approx(0.01)
@@ -484,7 +482,7 @@ def test_portfolio_total_return_matches_track_record_summary_with_same_mtd():
     )
 
     assert out["strategy_total_return"] == pytest.approx(stats["total_return"])
-    assert out["benchmark_total_return"] == pytest.approx(stats["bench_return"])
+    assert out["benchmark"].iloc[-1] / 2_000_000 - 1 == pytest.approx(stats["bench_return"])
 
 
 def test_portfolio_positions_size_from_equity_before_each_fill():

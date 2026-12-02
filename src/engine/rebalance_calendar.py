@@ -112,12 +112,11 @@ def fill_book(fill) -> pd.Timestamp:
     return m.to_timestamp()
 
 
-def next_rebalance(as_of, rule_from=LAST_SESSION_FILL_FROM,
-                   held: pd.DatetimeIndex | None = None) -> tuple[pd.Timestamp, pd.Timestamp]:
-    """The next (signal, fill) on or after `as_of`, by NSE's calendar."""
+def next_rebalance(as_of, rule_from=LAST_SESSION_FILL_FROM) -> tuple[pd.Timestamp, pd.Timestamp]:
+    """The next (signal, fill) on or after `as_of`, by NSE's calendar (weekdays for a year its list lacks).
+
+    (A `held` argument no caller passed, filtered and never read, went on 2 Dec 2026: S264 C05-037.)"""
     as_of = pd.Timestamp(as_of).normalize()
-    held = pd.DatetimeIndex([] if held is None else held)
-    held = held[held <= as_of]
     for k in range(0, 3):
         month = as_of.to_period("M") + k
         sessions = _calendar_sessions(month)

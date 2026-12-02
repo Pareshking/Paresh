@@ -35,32 +35,21 @@ EVENTS = [
     # 2025 where MarketLens and SS move -7.6% (INFIBEAM, now CCAVENUE).
     ("S108 INFIBEAM / CCAVENUE, 26 Jun 2025", ["INFIBEAM", "CCAVENUE"], date(2025, 6, 18), date(2025, 7, 3)),
 ]
-RENAMES_TO: list[str] = []   # the ISIN-change windows above replace the change-list lookup
+# The ISIN-change windows above replaced the change-list lookup (its empty RENAMES_TO loop went: S264 C11-024).
 
 
 def main() -> int:
     from nse_history_audit import read_actions, read_history
 
     from src.loaders import nse_history as nh
-    from src.loaders.nse_identity import symbol_changes
     from src.storage.r2 import R2Archive, R2Config
     from src.storage.reader import R2DatasetReader
 
     archive = R2Archive(R2Config.from_env())
     reader = R2DatasetReader(archive)
     held = sorted(nh.r2_days(archive, nh.R2_PRICES))
-    ch = symbol_changes()
-    events = list(EVENTS)
-    for new in RENAMES_TO:
-        rows = ch[ch["new"] == new]
-        if rows.empty:
-            print(f"S25: no symbol-change row for {new} (an ISIN-matched rename); not looked up")
-        for _, r in rows.iterrows():
-            d = r["date"].date()
-            events.append((f"S25 rename {r['old']} -> {new} on {d}", [r["old"], new],
-                           d - timedelta(days=14), d + timedelta(days=14)))
     pd.set_option("display.width", 200)
-    for label, syms, a, b in events:
+    for label, syms, a, b in EVENTS:
         print(f"\n===== {label}")
         days = [d for d in held if a <= d <= b]
         px = read_history(reader, days, workers=8)

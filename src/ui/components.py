@@ -504,9 +504,9 @@ def stale_prices_notice() -> str:
 def age_phrase(item: dict) -> str:
     """How old a source is, in words. The one place that decides.
 
-    Used by the freshness ribbon at the foot of the page and by the date in the
-    header, which must agree: they are two renderings of one fact, and when
-    they disagreed the header was the one people believed.
+    Used by the date in the header and by Configuration's data-health table,
+    which must agree: they are two renderings of one fact, and when the foot
+    ribbon and the header disagreed the header was the one people believed.
     """
     from src.core.market_time import session_is_complete
 
@@ -540,53 +540,6 @@ def age_phrase(item: dict) -> str:
     return f" · {behind} trading days behind"
 
 
-def render_freshness_ribbon() -> None:
-    """A bottom ribbon mirroring the signal ribbon at the top of the page.
-
-    Same chip language as render_signal_alerts, deliberately: the top strip
-    tells you what the market did, this one tells you how current the numbers
-    behind it are, and a reader should not have to learn two visual idioms to
-    read the same page.
-
-    Every source is shown with its as-of date, not just the stale ones. A
-    warning that appears only on failure means the normal state tells the
-    reader nothing; a date that is always present makes staleness self-evident
-    and earns trust the rest of the time. Stale sources turn amber and lead.
-    """
-    items = data_freshness()
-    if not items:
-        return
-
-    # Stale first: the thing a reader needs to notice should not be third.
-    items = sorted(items, key=lambda i: (not i["stale"],))
-
-    # One quiet line, not pills (audit F48, F46): "Prices: 6 Nov · 752/752 ·
-    # latest session · Market caps: …". A stale source leads, in amber; no
-    # emoji.
-    parts = []
-    for item in items:
-        age = age_phrase(item)
-        label = html.escape(str(item["label"]))
-        as_of = html.escape(str(item["as_of"]))
-        cov = str(item.get("coverage") or "").strip()
-        if cov:
-            as_of = f"{as_of} · {html.escape(cov)}"
-        # Amber for a stale source, Ledger blue for a current one (owner, 7 Nov).
-        color = C.caution if item["stale"] else C.up
-        weight = 600 if item["stale"] else 500
-        cau = ' class="cau"' if item["stale"] else ""
-        parts.append(f'<span{cau} style="color: {color}; font-weight: {weight};">{label}: {as_of}{age}</span>')
-
-    sep = '<span aria-hidden="true" style="color: var(--c-faint);">·</span>'
-    st.markdown(
-        '<div role="status" aria-label="Data freshness" style="display: flex; flex-wrap: wrap; '
-        "align-items: baseline; gap: 4px 10px; padding: 14px 0 4px; border-top: 1px solid var(--c-rule); "
-        'margin-top: var(--sp-5); margin-bottom: var(--sp-1); font-family: var(--font-ui); font-size: var(--fs-12);">'
-        f"{sep.join(parts)}</div>",
-        unsafe_allow_html=True,
-    )
-
-
 def gap_count(rank_df: pd.DataFrame) -> int:
     """Stocks flagged 🔴 (gap-filled >10%) in the Data Gap column.
 
@@ -600,68 +553,18 @@ def gap_count(rank_df: pd.DataFrame) -> int:
     return int(col.astype(str).str.contains("🔴", regex=False).sum())
 
 
-def render_data_quality_footer(
-    total_stocks: int, gap_count: int, short_count: int, *, details: bool = False, as_of=None
-) -> None:
-    """Renders the data quality footer bar, including how old each source is.
+def render_data_quality_footer(as_of=None) -> None:
+    """The foot line every page ends with: "Data to <date> · NSE" when `as_of` is
+    given (S173 rule 7), and the copyright.
 
-    The signature is unchanged on purpose: twelve views call this, and the
-    freshness figures come from the loaders' own telemetry rather than from
-    twelve call sites that could drift apart.
-
-    The as-of date is shown ALWAYS, not only when something is wrong. A
-    warning that appears only on failure means the normal state tells the
-    reader nothing; a date that is always present makes staleness
-    self-evident and earns trust the rest of the time.
-
-    Styling is inline to match the rest of this bar. The design-system
-    stylesheet was reverted, so class-based styling would render unstyled.
+    A page with its own foot line passes no date. The Screener draws its own
+    data line (ranking_view.data_line); the gap, short-history and data-source
+    line that once sat here, and the freshness ribbon above it, had no caller
+    after the owner kept that line for the Screener only (8 Nov 2026), and went
+    on 2 Dec 2026 (S264 C06-006).
     """
-    # Drawn here rather than at twelve call sites, for the same reason the
-    # freshness figures are read from telemetry: one place to change, and no
-    # way for two tabs to disagree.
-    #
-    # The ribbon owns the as-of dates. This bar used to restate all of them one
-    # line below it, plus a "some data is behind" flag duplicating the amber
-    # chips -- the same three dates printed twice, a few pixels apart, in two
-    # different visual idioms. The ribbon is the better of the two (it carries
-    # the age, colours staleness, and leads with the stale source), so the bar
-    # keeps only what is unique to it: coverage, data-quality counts, and the
-    # stop-loss convention.
-    # Only the Screener shows the data line (owner, 8 Nov 2026: "only show this on
-    # Screener page, rest pages don't need it"). Every other page keeps the
-    # copyright; the header's price chip still carries the closes' date.
-    if not details:
-        # A page without its own foot line passes `as_of` for "Data to <date> · NSE" (S173 rule 7).
-        from src.ui import formats as _fmt
-        when = (f'<span style="color: var(--c-muted);">{_fmt.data_to_html(as_of)}</span>'
-                if as_of is not None else "")
-        st.html('<div style="display: flex; padding: 6px 0 24px; font-family: var(--font-ui); font-size: var(--fs-12);">'
-                f'{when}<span style="margin-left: auto; color: var(--c-text_2);">© Paresh Patel</span></div>')
-        return
-    render_freshness_ribbon()
-
-    # Where this process loaded its published data from: R2 first, the
-    # release files when R2 was unavailable (src/loaders/app_source.py).
-    from src.loaders import app_source as _src
-
-    _where = _src.summary()
-    # Screener is an internal implementation detail. Never expose the
-    # storage/provider name in the public UI; the user-facing source label is
-    # the established "Personal" name whenever Screener contributes.
-    _public_where = "Personal" if "screener" in _where.lower() else _where
-    source_note = (
-        f'<span style="color: var(--c-faint);">·</span><span>Data from: '
-        f'<strong style="color: var(--c-ink);">{html.escape(_public_where)}</strong></span>'
-        if _public_where else ""
-    )
-    footer_html = f"""
-    <div style="display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; padding: 6px 0 24px; font-family: var(--font-ui); font-size: var(--fs-12); color: var(--c-muted);">
-        <span>Gap-filled over 10% (12 months): <strong class="{"cau" if gap_count else ""}" style="color: {"var(--c-caution)" if gap_count else "var(--c-ink)"};">{gap_count}</strong></span>
-        <span style="color: var(--c-faint);">·</span>
-        <span>Short history (under 126 sessions): <strong style="color: var(--c-ink);">{short_count}</strong></span>
-        {source_note}
-        <span style="margin-left: auto; color: var(--c-text_2);">© Paresh Patel</span>
-    </div>
-    """
-    st.html(footer_html)
+    from src.ui import formats as _fmt
+    when = (f'<span style="color: var(--c-muted);">{_fmt.data_to_html(as_of)}</span>'
+            if as_of is not None else "")
+    st.html('<div style="display: flex; padding: 6px 0 24px; font-family: var(--font-ui); font-size: var(--fs-12);">'
+            f'{when}<span style="margin-left: auto; color: var(--c-text_2);">© Paresh Patel</span></div>')

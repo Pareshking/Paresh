@@ -75,22 +75,13 @@ def test_a_benchmark_starting_late_does_not_crash_or_invent_returns():
 
 # ── Footer / ribbon ─────────────────────────────────────────────────────────
 
-def _footer_html(monkeypatch, items):
-    captured = {}
-    monkeypatch.setattr(components, "data_freshness", lambda: items)
-    monkeypatch.setattr(components.st, "markdown", lambda *a, **k: captured.setdefault("ribbon", a[0]))
-    monkeypatch.setattr(components.st, "html", lambda h, **k: captured.setdefault("footer", h))
-    components.render_data_quality_footer(total_stocks=750, gap_count=69, short_count=0, details=True)
-    return captured
-
-
 def test_only_the_screener_shows_the_data_line(monkeypatch):
     """Owner, 8 Nov 2026: the data line on the Screener only; elsewhere just the copyright."""
     captured = []
     monkeypatch.setattr(components, "data_freshness", lambda: ITEMS)
     monkeypatch.setattr(components.st, "markdown", lambda *a, **k: captured.append(a[0]))
     monkeypatch.setattr(components.st, "html", lambda h, **k: captured.append(h))
-    components.render_data_quality_footer(total_stocks=750, gap_count=3, short_count=6)
+    components.render_data_quality_footer()
     out = "".join(captured)
     assert "© Paresh Patel" in out
     for gone in ("Gap-filled", "Short history", "Data from", "Prices"):
@@ -102,29 +93,3 @@ ITEMS = [
     {"label": "Market caps", "as_of": "21 Aug", "behind": 0, "stale": False, "source": None},
     {"label": "All-time highs", "as_of": "21 Aug", "behind": 0, "stale": False, "source": None},
 ]
-
-
-def test_as_of_dates_appear_once_not_twice(monkeypatch):
-    """The ribbon owns the dates; the bar below it used to restate all three."""
-    out = _footer_html(monkeypatch, ITEMS)
-    for label in ("Prices", "Market caps", "All-time highs"):
-        assert label in out["ribbon"]
-        assert label not in out["footer"]
-
-
-def test_the_footer_keeps_what_only_it_reports(monkeypatch):
-    out = _footer_html(monkeypatch, ITEMS)
-    # The count is the market line's Universe (owner, 2026-09-27: no repeats).
-    assert "stocks tracked" not in out["footer"]
-    assert "Gap-filled" in out["footer"]
-    assert "Short history" in out["footer"]
-    # No stop-loss formula: the app has no stops (owner, 2026-09-27).
-    assert "stop loss" not in out["footer"].lower()
-
-
-def test_a_stale_source_is_flagged_once_in_the_ribbon(monkeypatch):
-    stale = [dict(ITEMS[0]), {"label": "Market caps", "as_of": "11 Aug",
-                              "behind": 5, "stale": True, "source": None}]
-    out = _footer_html(monkeypatch, stale)
-    assert "5 trading days behind" in out["ribbon"]
-    assert "behind" not in out["footer"]

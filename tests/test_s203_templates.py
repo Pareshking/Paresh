@@ -44,25 +44,6 @@ def _bm(book, market, mom=None):
 
 # ── 1a. Today in brief ──────────────────────────────────────────────────────
 
-@pytest.mark.parametrize("book, market, mom, want", [
-    (5.7, 7.0, None, "So far in November, the book is behind Nifty Total Market but level with the best momentum index."),
-    (6.5, 7.0, None, "So far in November, the book is behind Nifty Total Market but ahead of every momentum index."),
-    (8.0, 7.0, None, "So far in November, the book is ahead of Nifty Total Market."),
-    (7.02, 7.0, None, "So far in November, the book is level with Nifty Total Market."),
-    (5.0, 7.0, None, "So far in November, the book is behind Nifty Total Market and within the range of NSE’s momentum indices."),
-    (1.0, 7.0, None, "So far in November, the book is behind Nifty Total Market and behind all of NSE’s momentum indices."),
-])
-def test_dash_brief_1(book, market, mom, want):
-    assert dv.brief_book(_bm(book, market, mom), "November") == want
-
-
-def test_dash_brief_1_first_month_and_missing():
-    # The 1000's first month runs from its fill; a missing figure leaves the sentence out.
-    assert dv.brief_book(_bm(8.0, 7.0), "November", pd.Timestamp("2026-11-02")).startswith("Since the 2 Nov fill, the book")
-    assert dv.brief_book(_bm(None, 7.0), "November") == ""
-    assert dv.brief_book(_bm(5.0, None), "November") == ""
-
-
 def _sig(key, like, passed=True, like_me=None):
     return {"key": key, "like": like, "like_me": like_me, "test": {"passed": passed}}
 

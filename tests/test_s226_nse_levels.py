@@ -49,7 +49,7 @@ def test_a_level_short_of_90_percent_is_not_offered_and_the_sector_stays():
     rank = _rank()
     syms = list(rank["Symbol"][:5])
     out = nc.with_nse_levels(rank, xu.SYSTEM_NANO, {s: "Financial Services" for s in syms}, _levels(syms))
-    assert nc.nse_levels_present(out) == [] and out.attrs["nse_sectors"] is False
+    assert [c for c in nc.LEVEL_COLUMNS if c in out] == [] and out.attrs["nse_sectors"] is False
     assert out["Industry"].eq("Finance").all()
 
 
@@ -57,7 +57,7 @@ def test_the_750_keeps_its_industry_and_gains_the_levels():
     rank = _rank().assign(Industry="Financial Services")
     out = nc.with_nse_levels(rank, xu.SYSTEM_750, {}, _levels(rank["Symbol"]))
     assert out.attrs["nse_sectors"] is True and out["Industry"].eq("Financial Services").all()
-    assert nc.nse_levels_present(out) == ["NSE_Macro", "NSE_Industry", "NSE_Basic_Industry"]
+    assert [c for c in nc.LEVEL_COLUMNS if c in out] == ["NSE_Macro", "NSE_Industry", "NSE_Basic_Industry"]
 
 
 def test_levels_map_reads_the_committed_file():

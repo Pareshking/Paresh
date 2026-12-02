@@ -11,7 +11,6 @@ import pandas as pd
 
 from src.core.config import MODEL_BOOK_CAPITAL
 from src.core.market_time import ist_now
-from src.engine.metrics import drawdown, max_drawdown
 
 PORTFOLIO_STARTING_CAPITAL = MODEL_BOOK_CAPITAL
 
@@ -370,7 +369,6 @@ def build_portfolio_history(
                 })
     equity_daily = _daily_path(record.get("equity_curve"), months, "strategy", capital)
     benchmark_daily = _daily_path(record.get("benchmark"), months, "benchmark", capital)
-    dd = drawdown(equity)
     closed = record.get("closed_trades")
     tradebook = record.get("tradebook")
     return {
@@ -378,22 +376,16 @@ def build_portfolio_history(
         "benchmark": benchmark,
         "equity_daily": equity_daily,
         "benchmark_daily": benchmark_daily,
-        "drawdown": dd,
-        "max_drawdown": max_drawdown(equity) if not dd.empty else float("nan"),
-        "monthly": pd.DataFrame(monthly_rows),
+        # No drawdown, monthly table, month state or benchmark total here: no page read them, and a max
+        # drawdown on this month-end series is shallower than the daily one Portfolio shows (S264 C09-012).
         "monthly_grid": pd.DataFrame(monthly_grid_rows),
         "mtd_period": live_period_key,
-        "mtd_state": live_month_state(live_period_key, today),
         # Account-level cumulative returns are derived from the exact equity
         # series displayed on this page. They therefore chain the same frozen
         # months plus the same live/closed-awaiting-freeze month as Track Record.
         "strategy_total_return": (
             float(equity.iloc[-1] / capital - 1.0)
             if not equity.empty and capital > 0 else np.nan
-        ),
-        "benchmark_total_return": (
-            float(benchmark.iloc[-1] / capital - 1.0)
-            if not benchmark.empty and capital > 0 else np.nan
         ),
         "strategy_mtd": float(live_mtd["strategy"]) if pd.notna(live_mtd["strategy"]) else np.nan,
         "benchmark_mtd": float(live_mtd["benchmark"]) if pd.notna(live_mtd["benchmark"]) else np.nan,
