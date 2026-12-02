@@ -129,7 +129,8 @@ with app_import_guard():
         REPO_ATH_FILE,
     )
     from src.core.logger import logger
-    
+    from src.core.market_time import ist_today
+
     from src.engine import pipeline
     from src.engine.corporate_actions import adjust_ohlc, load_events
     from src.loaders.indices_loader import fetch_indices_data
@@ -1146,15 +1147,16 @@ def _system_line() -> None:
 
 
 def _before_inception() -> bool:
-    """Nano Cap and Combined before their first book (the 30 Sep 2026 close)."""
+    """A system other than the Nifty 750 before the month its record starts (SYSTEM_INCEPTION:
+    Nano Cap and Combined Oct 2026, the Nifty 1000 Nov 2026)."""
     if system == SYSTEM_750:
         return False
-    as_of = pd.Timestamp(adj_close.index[-1]) if adj_close is not None and len(adj_close) else pd.Timestamp.now()
+    as_of = pd.Timestamp(adj_close.index[-1]) if adj_close is not None and len(adj_close) else pd.Timestamp(ist_today())
     return pd.Period(as_of, freq="M") < pd.Period(SYSTEM_INCEPTION[system], freq="M")
 
 
 def _record_start() -> str:
-    """For Nano Cap and Combined: when their book and record begin, the day named (S203 ac.empty.2)."""
+    """For a system other than the Nifty 750: when its book and record begin, the day named (S203 ac.empty.2)."""
     return record_start_line(system_name, SYSTEM_INCEPTION[system])
 
 

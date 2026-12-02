@@ -1,4 +1,4 @@
-"""Numbers for the Backtest makeover mock-up (docs/mockups/backtest_v1.html).
+"""Numbers for the Backtest makeover mock-up (docs/archive/mockups/backtest_v1.html, frozen).
 
 Proposal stage (owner approves before anything is built). Runs the Backtest
 page's "History from 2010" defaults through `run_backtest` on the NSE long file

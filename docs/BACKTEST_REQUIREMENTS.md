@@ -33,9 +33,10 @@ Started 21 Nov 2026 for S174 (the next page makeovers), from:
 - the rules of `docs/PAGE_DESIGN.md` and `docs/DATA_CORRECTNESS.md`;
 - a real run of the page's default settings, below.
 
-Mock-up: `docs/mockups/backtest_v1.html` (static, real figures). Checked with:
+Mock-up: `docs/archive/mockups/backtest_v1.html` (static, real figures to 16 Nov 2026; frozen, kept for
+history). Checked with:
 
-    node scripts/check_dashboard_requirements.mjs docs/mockups/backtest_v1.html docs/BACKTEST_REQUIREMENTS.md
+    node scripts/check_dashboard_requirements.mjs docs/archive/mockups/backtest_v1.html docs/BACKTEST_REQUIREMENTS.md
 
 Each row's **Marker** is text that must appear on the rendered page (`+` joins texts that
 must all appear, `|` separates alternatives). A row is changed or dropped only with the

@@ -107,3 +107,13 @@ def test_missing_archive_returns_empty_so_the_caller_walks_back(monkeypatch):
 
     monkeypatch.setattr(mcap_loader.requests, "get", lambda *a, **k: _Resp(404))
     assert mcap_loader._fetch_mcap_from_pr_zip(date(2026, 8, 18)) == {}
+
+
+def test_the_pages_that_name_a_day_take_it_from_the_india_clock():
+    """S264 C01-007, C09-033: pd.Timestamp.now()/today() is UTC on the host, a day behind India before 05:30 IST."""
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    for rel in ("app.py", "src/ui/views/stock_view.py", "src/ui/views/ranking_view.py"):
+        text = (root / rel).read_text(encoding="utf-8")
+        assert "pd.Timestamp.now()" not in text and "pd.Timestamp.today()" not in text, rel

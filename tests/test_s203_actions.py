@@ -418,3 +418,12 @@ def test_ac_buy_evidence_without_a_buy():
     # 1 Dec 2026: a book with nothing to buy dropped "What swaps have added so far" (ACTIONS_REQUIREMENTS row 29).
     t = _sec(ap.section_buy(_plan(sells=[], buys=[], swaps=_ev())))
     assert "What swaps have added so far." in t and "No stock that passes both filters" in t
+
+
+def test_my_holdings_gives_the_symbols_and_their_return_since_the_buy_price(monkeypatch):
+    """S264 C08-014: a third value, the old view's "your buy price" label, went back to a caller that dropped it."""
+    monkeypatch.setattr(av.holdings_store, "items", lambda: [("ABB", 100.0), ("TCS", None)])
+    rank_df = pd.DataFrame({"Symbol": ["ABB", "TCS"], "CMP": [110.0, 3000.0]})
+    syms, since = av._my_holdings(rank_df)
+    assert syms == ["ABB", "TCS"]
+    assert since == pytest.approx({"ABB": 0.1})

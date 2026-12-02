@@ -1,4 +1,4 @@
-"""Figures for the Sectors mock-up (docs/mockups/sectors_v1.html), proposal stage only.
+"""Figures for the Sectors mock-up (docs/archive/mockups/sectors_v1.html, frozen), proposal stage only.
 
 Computes every number the mock-up shows from the repository's own functions, so the
 mock-up and a later build read the same construction:
@@ -17,7 +17,7 @@ The industry -> NSE sector index map below is PROPOSED (docs/SECTORS_INDEX_MAP_P
 and not approved; it lives here, not in data/reference, until the owner approves it.
 
     python scripts/sectors_mockup_figures.py --rankings rankings.parquet \
-        --prices screener_prices.parquet --out figures.json [--html docs/mockups/sectors_v1.html]
+        --prices screener_prices.parquet --out figures.json [--html docs/archive/mockups/sectors_v1.html]
 
 With --html, the JSON is written into the mock-up between its DATA markers.
 """

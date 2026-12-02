@@ -383,3 +383,16 @@ def test_a_late_market_close_is_said_not_read_a_session_early():
     text = sl.lede(row, day, None, late=True)
     assert "Nifty Total Market’s 24 Nov close is not in yet" in text and "against" not in text
     assert ", against up 5.0% for Nifty Total Market" in sl.lede(row, day, 0.05)
+
+
+def test_the_ladders_aria_text_names_the_line_the_label_names():
+    """S264 C09-033: the ladder's aria text typed "−20% line" while the label beside it is built from high_pct."""
+    import re
+    row = pd.Series({"Symbol": "X", "CMP": 240.0, "52W High": 272.0, "% High": -11.8, "% 50 EMA": -2.0,
+                     "Above 50 EMA": False, "Near 52W High": True})
+    lad = sl.ladder(row, None, 0.75)
+    html = "".join(stock_view.rules_html(row, None, None, wl.Lines(20, 40, 20), 0.75, lad, False, None, None, [],
+                                         None))
+    aria = re.search(r'class="sp-ladder" role="img" aria-label="([^"]*)"', html).group(1)
+    assert "<div>−25% line<b>" in html
+    assert "−25% line" in aria and "−20%" not in aria

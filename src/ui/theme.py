@@ -101,13 +101,6 @@ def _spark_window_key(sub_prices: pd.DataFrame) -> str:
         return f"nokey_{id(sub_prices)}_{time.time()}"
 
 
-# ── Column headers ──────────────────────────────────────────────────────────
-# Module level, and the ONLY place the table's shape is written down. The
-# density labels used to carry their own hand-typed column counts -- "Full
-# Quant (35)" over a table that emitted 36 -- because a second copy of a
-# number is a copy that drifts. `screener_column_count` now reads the count
-# back out of these very blocks, so a column added here reaches the label
-# with no second edit.
 # ── Percentage units ────────────────────────────────────────────────────────
 # Two conventions meet in these tables. Some columns carry a FRACTION (0.0734
 # means +7.34%); others carry a value already multiplied by 100 (7.34 means
@@ -188,8 +181,8 @@ def _is_pct_text_column(col: pd.Series) -> bool:
     return bool(vals) and all(_PCT_TEXT.fullmatch(v) for v in vals)
 
 
-# A wrapped prose cell's width (em of the 13 px table font) and its note's (12 px), and about how many characters
-# a line of each holds: they size the frame, which cannot grow with its rows (st.iframe takes a fixed height).
+# A wrapped prose cell's width (em of the 13.5 px table font, TYPE "13") and its note's (12 px), and about how many
+# characters a line of each holds: they size the frame, which cannot grow with its rows (st.iframe takes a fixed height).
 _WRAP_EM, _WRAP_CHARS = 22, 43
 _NOTE_EM, _NOTE_CHARS = 22, 42
 

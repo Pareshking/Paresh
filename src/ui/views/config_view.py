@@ -1,6 +1,5 @@
-"""
-Configuration & System Settings View Controller.
-Windows 11-style left-nav + right-content layout.
+"""The Configuration page: the settings that decide the ranking and the backtest, in five sections (_SECTIONS)
+drawn on every run, under an index of links to each.
 """
 
 import html
@@ -482,8 +481,8 @@ def _section_momentum_signal() -> None:
             label, min_value=0.0, max_value=1.0,
             value=float(current[key]), step=0.05, key=key, help=_WINDOW_HELP[label],
         )
-        # Record it where eviction cannot reach it, so navigating to another
-        # section no longer reverts a reader's own weights to the defaults.
+        # Record it where eviction cannot reach it, so a visit to another page
+        # no longer reverts a reader's own weights to the defaults.
         remember(key, float(shown))
         current[key] = float(shown)
 
@@ -505,11 +504,11 @@ def _section_momentum_signal() -> None:
     kit.caption("Weights are normalised to 100%.")
 
 
-# Defaults for the on-demand Portfolio limits widgets. Same reason as the weight
-# sliders: the left-nav renders one section per run, Streamlit evicts widget
-# state for anything it did not render last time, and a slider with a key but no
-# value then falls back to its `min_value`. Here that is silently DESTRUCTIVE
-# rather than merely visible -- a 30% sector cap would come back as 15% and a 5%
+# Defaults for the Portfolio limits widgets (the Backtest's caps and floor). Same
+# reason as the weight sliders: Streamlit evicts the state of a widget a run did
+# not draw (a run of another page), and a slider with a key but no value then
+# falls back to its `min_value`. Here that is silently DESTRUCTIVE rather than
+# merely visible -- a 30% sector cap would come back as 15% and a 5%
 # stock cap as 2%, both of them plausible numbers that now genuinely bind the
 # backtest. (The model book on Portfolio and Actions is pinned to the record's
 # limits and reads none of these.)
@@ -702,7 +701,7 @@ def _section_rules() -> None:
 
 
 def _day(value) -> str:
-    """The log's ISO date as 01 Oct 2026; a dash when it is missing or unreadable."""
+    """The log's ISO date as 1 Oct 2026; a dash when it is missing or unreadable."""
     try:
         return pd.Timestamp(value).strftime("%-d %b %Y")
     except (TypeError, ValueError):

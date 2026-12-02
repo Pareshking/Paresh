@@ -29,7 +29,7 @@ from src.ui import page_kit as kit
 INK = C.ink
 MUTED = C.muted
 # Each overlay in its series colour (tokens.SERIES): one colour per series on every page (S193 G).
-MA_COLOURS = {name: series_colour(name) for name in ("20 EMA", "50 EMA", "50D EMA", "200D EMA", "200 SMA", "Nifty 500")}
+MA_COLOURS = {name: series_colour(name) for name in ("50D EMA", "200D EMA", "Nifty 500")}
 assert all(name in SERIES for name in MA_COLOURS)
 # Volume is context, not a signal: pale tints of the up and down colours.
 VOL_UP, VOL_DOWN = C.up_line, C.down_line_2

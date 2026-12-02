@@ -57,7 +57,7 @@ class Plan:
     buy_limit: str = ""               # which of the record's two limits set a buy's size
     rules: Rules = field(default_factory=Rules)
     now_weights: pd.Series = field(default_factory=lambda: pd.Series(dtype=float))   # the book as it stands
-    sizes: dict = field(default_factory=dict)        # symbol -> Large / Mid / Small / Micro / Other, NSE lists today
+    sizes: dict = field(default_factory=dict)        # symbol -> one of book_exposure.SIZES, from NSE lists today
     events: list = field(default_factory=list)       # (date, symbol, role, what) before the fill
     events_note: str = ""                            # how far ahead each source reaches
     swaps: object = None                             # engine.swap_evidence.SwapEvidence
@@ -621,7 +621,7 @@ def render(rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmark_close, syst
     my_syms, my_since, capital = None, None, None
     if source == "My holdings":
         av._edit_holdings()
-        my_syms, my_since, _ = av._my_holdings(rank_df)
+        my_syms, my_since = av._my_holdings(rank_df)
         capital = float(av.kite_capital())
     with st.spinner("Loading the plan…"):
         p = gather(source, rank_df, adj_close, benchmark_close, system, my_syms, my_since, capital)

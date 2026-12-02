@@ -35,7 +35,7 @@ from src.engine import compute_gate
 from src.engine import rebalance_calendar
 from src.engine import portfolio_report as pr
 from src.engine.backtest_export import RunSpec, export_zip, rules_table, trades_table
-from src.engine.backtester import DEFAULT_BACKTEST_MONTHS, index_risk, run_backtest  # noqa: F401  (run_backtest kept for the 18-month rule's test)
+from src.engine.backtester import index_risk, run_backtest
 from src.engine.pipeline import price_fingerprint
 from src.engine.track_record import SHADOWS, TRACK_RECORD_CONFIG
 from src.loaders.price_loader import fetch_benchmark_history
