@@ -23,11 +23,11 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from rs_supertrend import run  # noqa: E402
 from src.engine import index_universe as iu  # noqa: E402
+from src.engine.metrics import drawdown  # noqa: E402
 
 
 def episodes(eq: pd.Series, bench: pd.Series, min_depth: float = -0.15) -> pd.DataFrame:
-    peak = eq.cummax()
-    dd = eq / peak - 1
+    dd = drawdown(eq)          # the one helper (was `eq / eq.cummax() - 1` here, the same arithmetic)
     out, in_dd, start = [], False, None
     for d, v in dd.items():
         if not in_dd and v < 0:

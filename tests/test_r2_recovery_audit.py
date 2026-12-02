@@ -253,3 +253,104 @@ def test_a_pointer_whose_revision_was_downloaded_is_not_downloaded_again():
     assert downloaded == ["a" * 64]                              # once, not twice (334 MiB for bse/daily)
     assert out["verified"][0]["checked"] == "sha256 (as its revision)"
     assert out["current_pointers"] == 1 and out["immutable_revisions"] == 1
+
+
+# --- S264 C12-018: the monthly record freezes are filed under a month as_of ---
+
+import hashlib  # noqa: E402
+import json  # noqa: E402
+
+_FREEZE = "record/freezes/750"          # src.engine.freeze_bundle.dataset("750")
+
+
+class _Bucket:
+    """An R2 bucket in memory, read through the real R2DatasetReader."""
+
+    def __init__(self):
+        self.store: dict[str, bytes] = {}
+
+    def add(self, dataset, as_of, body, created_at="2026-12-01T03:00:00+00:00"):
+        sha = hashlib.sha256(body).hexdigest()
+        obj = f"archive/{dataset}/{as_of}/revisions/{sha}/freeze.zip"
+        manifest_key = f"{_M}{dataset}/{as_of}/revisions/{sha}.json"
+        manifest = {"schema_version": 1, "dataset": dataset, "as_of": as_of, "sha256": sha,
+                    "revision_sha256": sha, "size_bytes": len(body), "object_key": obj,
+                    "created_at": created_at}
+        self.store[obj] = body
+        self.store[manifest_key] = json.dumps(manifest).encode()
+        self.store[f"{_M}{dataset}/{as_of}/current.json"] = json.dumps(
+            {"dataset": dataset, "as_of": as_of, "revision_sha256": sha,
+             "manifest_key": manifest_key, "object_key": obj}).encode()
+        return sha
+
+    def list_keys(self, prefix):
+        return iter(sorted(k for k in self.store if k.startswith(prefix)))
+
+    def get_bytes(self, key):
+        return self.store[key]
+
+    def head(self, key):
+        return {"ContentLength": len(self.store[key])}
+
+
+def test_the_unscoped_audit_reads_a_month_freeze_with_the_real_reader():
+    """It raised on the first freeze manifest: resolve_revision took only YYYY-MM-DD."""
+    bucket = _Bucket()
+    bucket.add("prices/nse", "2026-11-30", b"daily closes")
+    body = b"the November book's evidence"
+    sha = bucket.add(_FREEZE, "2026-11", body)
+    out = r2_recovery_audit.audit_recovery(bucket, full_days=None)
+    assert out["status"] == "PASS"
+    assert out["immutable_revisions"] == 2 and out["current_pointers"] == 2
+    freeze = [r for r in out["immutable_verified"] if r["dataset"] == _FREEZE]
+    assert freeze == [{"dataset": _FREEZE, "as_of": "2026-11", "revision_sha256": sha,
+                       "size_bytes": len(body), "checked": "sha256"}]
+
+
+def test_the_complete_audit_downloads_the_freeze_bundles():
+    """`--full` (full_days=None) never downloaded them: only 10-character dates counted as an as_of."""
+    keys = [_rev(_FREEZE, "2026-10", "a"), _rev(_FREEZE, "2026-11", "b"),
+            _rev("prices/nse", "2026-11-30", "c")]
+    assert r2_recovery_audit._key_parts(keys[0]) == (_FREEZE, "2026-10")
+    assert r2_recovery_audit.full_read_set(keys, _date(2026, 12, 2), None) == {
+        (_FREEZE, "2026-10"), (_FREEZE, "2026-11"), ("prices/nse", "2026-11-30")}
+    downloaded = []
+
+    class FakeArchive:
+        def list_keys(self, prefix):
+            return iter(keys)
+
+    class FakeReader:
+        def __init__(self, archive):
+            pass
+
+        def resolve_revision(self, dataset, as_of, revision_sha256):
+            ref = type("Ref", (), {})()
+            ref.revision_sha256, ref.manifest = revision_sha256, {"size_bytes": 1}
+            return ref
+
+        def read_bytes(self, ref):
+            downloaded.append(ref.revision_sha256)
+            return b"x"
+
+    old = r2_recovery_audit.R2DatasetReader
+    r2_recovery_audit.R2DatasetReader = FakeReader
+    try:
+        out = r2_recovery_audit.audit_recovery(FakeArchive(), full_days=None)
+    finally:
+        r2_recovery_audit.R2DatasetReader = old
+    assert sorted(downloaded) == ["a" * 64, "b" * 64, "c" * 64]
+    assert {r["checked"] for r in out["immutable_verified"]} == {"sha256"}
+
+
+def test_a_month_is_as_recent_as_its_last_day_in_the_bounded_run():
+    keys = [_rev(_FREEZE, "2026-09", "a"), _rev(_FREEZE, "2026-10", "b"), _rev(_FREEZE, "2026-11", "c")]
+    # 35 days before 2 Dec is 28 Oct: October (to the 31st) is inside, September is not.
+    got = r2_recovery_audit.full_read_set(keys, _date(2026, 12, 2), 35)
+    assert got == {(_FREEZE, "2026-10"), (_FREEZE, "2026-11")}
+
+
+def test_the_scope_takes_a_freeze_dataset_by_its_month():
+    k = f"{_M}{_FREEZE}/2026-11/current.json"
+    assert r2_recovery_audit._in_scope(k, (_FREEZE,))
+    assert not r2_recovery_audit._in_scope(k, ("record/freezes",))   # a parent is not the dataset
