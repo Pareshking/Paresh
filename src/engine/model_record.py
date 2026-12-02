@@ -31,6 +31,14 @@ def _month_books(key: str, _prices: pd.DataFrame, _tradebook: pd.DataFrame, _mem
                        config_weights=cfg["config_weights"])
 
 
+def _frame_digest(frame: pd.DataFrame) -> str:
+    """Every cell of a mixed frame, text columns included (value_fingerprint reads numbers only)."""
+    try:
+        return format(int(pd.util.hash_pandas_object(frame, index=True).sum()) & (2**64 - 1), "016x")
+    except TypeError:   # an unhashable cell (a list): its repr
+        return format(hash(frame.to_csv()) & (2**64 - 1), "016x")
+
+
 def record_sector_map(symbols, system: str | None = None) -> dict[str, str]:
     """The industry each symbol is capped under in the canonical record.
 
@@ -247,8 +255,11 @@ def record_run_uncached(adj_close: pd.DataFrame, benchmark_close: pd.Series | No
     result = with_live_month(result)
     tb = result.get("tradebook")
     if isinstance(tb, pd.DataFrame) and not tb.empty:
+        # The key holds everything the books depend on (S264 C05-011): a membership or tradebook change with the
+        # same prices served the old month books, as run_backtest's key did before S233.
         result["month_books"] = _month_books(
-            f"{system}_{known_fingerprint(prices)}_{months}", prices, tb, membership)
+            f"{system}_{known_fingerprint(prices)}_{months}_{value_fingerprint(membership)[:16]}"
+            f"_{_frame_digest(tb)}", prices, tb, membership)
     return result
 
 
