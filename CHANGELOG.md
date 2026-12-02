@@ -2,6 +2,7 @@
 
 
 ## 2026-12-02
+- Portfolio and Actions load at their earlier speed again (Portfolio about 4 s, not 10-12 s): the Nano Cap, Combined and Nifty 1000 live books are priced on Screener's closes again; pricing them as the frozen record is, added earlier today, will return with a cache that holds all four.
 - Dashboard, The month: on the night a book is bought, the readout shows "–" for the book and its gap against Nifty Total Market. It printed a made-up "−5.2 pts", the market's own month with its sign flipped (S264).
 - Backtest: a run whose first book was bought on the last session of a month counts from the next month. The default run said 204 months where there are 203, and showed a one-day "2009" row at 0.0%; its months up and months ahead counted that day too (S264).
 - Portfolio: the trade history and "How each month was made" say where the prices come from in one wording, "the closes the live ranking uses, with NSE’s published close where those have none". The history said "NSE’s closes", which was wrong, and the box named the vendor (owner, 2 Dec).
@@ -10,7 +11,6 @@
 - Portfolio: the trade history's rank column reads "Rank when bought" (its place among the qualified when the book bought it); on the night a book is bought, the month tile says why it reads "–".
 - Sector cap and Backtest: a stock that has left today's lists is grouped by NSE's own past sector before TradingView's mapping, and a stock nothing places is its own group, not one shared "Other" (owner, 2 Dec).
 - Nifty 1000: NSE's own Nifty 1000 file decides its members; a Total Market stock that file does not list is not ranked under the 1000 (owner, 2 Dec).
-- Portfolio and Actions (Nano Cap, Combined, Nifty 1000): the live book and its month so far are priced as the frozen record is (Screener first, NSE's closes in its gaps); only the 750 was.
 - Screener: market caps come from the same night's file as the Dashboard's and Portfolio's.
 - Portfolio, risk: volatility and tracking error are annualised over 252 sessions, as the Backtest is (they read about 0.4% higher than over 250).
 - Market, Participation by index: a stock counts against its 50-day average once it has 40 sessions, as on the participation chart (the EMA counted a stock listed days before; the SMA asked for 50).
