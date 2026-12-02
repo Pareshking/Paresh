@@ -251,7 +251,12 @@ def _systems(prices, benchmark_close, system, market, as_of) -> list[tuple]:
             lm = {}
         months = {pd.Period(k, "M"): float(v["strategy"]) * 100 for k, v in (led.get("months") or {}).items()
                   if v.get("strategy") is not None}
-        if lm.get("mtd_period") and lm.get("strategy_mtd") is not None:
+        # The re-run's month in progress only after the ledger's last frozen month: on a month's first session a
+        # lagging price file can leave the re-run in the month the ledger has just frozen, and a frozen month is
+        # read from the ledger, never recomputed (S264 C09-016; the guard build_portfolio_history has).
+        last_frozen = max((pd.Period(k, "M") for k in (led.get("months") or {})), default=None)
+        if (lm.get("mtd_period") and lm.get("strategy_mtd") is not None
+                and (last_frozen is None or pd.Period(lm["mtd_period"], "M") > last_frozen)):
             months[pd.Period(lm["mtd_period"], "M")] = float(lm["strategy_mtd"]) * 100
         if months:
             got[sid] = (inception(sid), months, {pd.Period(k, "M") for k in (led.get("months") or {})})
@@ -791,7 +796,7 @@ def tracking_line(te: float) -> str:
     """What a tracking error means, in one definition (S203 pf.eq.9; owner's answer 7: no worked +10% example)."""
     return (f"A tracking error of {_fmt.fixed(te, 1)}% means the book’s return over 12 months usually lands within about "
             f"{_fmt.fixed(te, 1)} points of Nifty Total Market’s, two years in three. On a typical day the two differ by about "
-            f"{_fmt.fixed(te / np.sqrt(pr.YEAR), 1)} points (tracking error ÷ √252).")
+            f"{_fmt.fixed(te / np.sqrt(pr.YEAR), 1)} points (tracking error ÷ √{pr.YEAR}).")   # one constant (S264 T03-022)
 
 
 def section_equity(p: Page) -> list:
