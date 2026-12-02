@@ -21,6 +21,7 @@ from dataclasses import dataclass, field
 import numpy as np
 import pandas as pd
 
+from src.core.config import HIGH_52W_MIN_OBSERVATIONS
 from src.engine.backtester import EMA_MIN_PRINTS
 from src.ui import formats
 from src.ui import watchlist_lines as wl
@@ -28,8 +29,8 @@ from src.ui import watchlist_lines as wl
 PERIODS = (1, 3, 6, 9, 12)
 MARKET = "Nifty Total Market"   # S165: the market the 750 is measured against, named in full (S173 rule 6)
 DASH = formats.DASH
-# The 52W high counts only after this many sessions (S3, owner 13 Oct; config.HIGH_52W_MIN_OBSERVATIONS).
-HIGH_SESSIONS = 126
+# The 52W high counts only after this many sessions (S3, owner 13 Oct), from the rule, not typed (S264 C04-042).
+HIGH_SESSIONS = HIGH_52W_MIN_OBSERVATIONS
 # The EMA's warm-up from the rule, not typed (S203 st.px.2, rule 9).
 _EMA_MIN = int(EMA_MIN_PRINTS)
 

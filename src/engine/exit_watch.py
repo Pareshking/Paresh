@@ -20,6 +20,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
+from src.core.config import HIGH_52W_MIN_OBSERVATIONS
 from src.ui.formats import fixed as _fixed   # half away from zero (glossary 12); formats has no streamlit import
 
 # A holding is flagged "watch" inside these margins.
@@ -59,7 +60,7 @@ def qualified_ranks(rank_df: pd.DataFrame) -> pd.Series:
     return pd.Series(range(1, len(passing) + 1), index=passing["Symbol"].to_numpy())
 
 
-HIGH_SESSIONS = 126   # closes the 52W high needs (config.HIGH_52W_MIN_OBSERVATIONS)
+HIGH_SESSIONS = HIGH_52W_MIN_OBSERVATIONS   # closes the 52W high needs, from the rule (S264 C04-042)
 
 
 def _ord(n) -> str:
@@ -171,7 +172,7 @@ def _rooms(row, rules: Rules) -> list[tuple[float, str, str]]:
                       ("High cushion", f"−{(1 - rules.high_pct):.0%} line")):
         v = row.get(col)
         if v is not None and pd.notna(v):
-            out.append((float(v), rule, f"{float(v) * 100:.1f}%"))
+            out.append((float(v), rule, f"{_fixed(float(v) * 100)}%"))   # rounded as the "why" text (S264 C04-042)
     return out
 
 

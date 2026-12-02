@@ -135,3 +135,14 @@ def test_buy_orders_size_each_buy_at_its_weight_and_skip_sells():
     assert orders["Instrument"].tolist() == ["S0", "S1"]
     assert orders["Quantity"].tolist() == [50, 45]          # 5,000 and 4,500 at 100
     assert set(orders["Action"]) == {"BUY"}
+
+
+def test_s264_c04_042_one_cushion_one_rounding_and_the_rules_session_count():
+    """The room text rounds half away from zero, as the "why" text (1.25% read 1.2% in one, 1.3% in the
+    other), and the 52W-high session count is the rule's constant, not a retyped 126."""
+    from src.core.config import HIGH_52W_MIN_OBSERVATIONS
+    from src.engine import exit_watch as ew
+    from src.ui import stock_lines
+    rooms = ew._rooms({"EMA cushion": 0.0125, "High cushion": 0.0125}, ew.Rules())
+    assert [r[2] for r in rooms] == ["1.3%", "1.3%"]
+    assert ew.HIGH_SESSIONS == stock_lines.HIGH_SESSIONS == HIGH_52W_MIN_OBSERVATIONS
