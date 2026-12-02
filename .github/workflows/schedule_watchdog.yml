@@ -13,8 +13,10 @@ name: Schedule watchdog (daily)
 #       skipped run. So its failures are checked here instead, from the
 #       outside, on a plain schedule.
 #
-# This job also reconciles: for every scheduled workflow whose latest scheduled
-# run failed, there must be an open `scheduled-failure` issue. That is what
+# This job also reconciles: for every scheduled workflow whose latest unattended
+# run (as scripts/alert_green_scan.py reads it: scheduled, chained, a watched push,
+# or dispatched by the catch-up; S264) failed, there must be an open
+# `scheduled-failure` issue. That is what
 # makes an alert run that was discarded (21 were, see the alert's concurrency
 # comment) unable to drop the only report of a failure -- a lost alert is
 # re-reported here within a day.
@@ -154,6 +156,48 @@ jobs:
               ).stdout.strip()
               return dt.datetime.fromisoformat(out) if out else None
 
+          # S264: which runs are unattended is scripts/alert_green_scan.py's `unattended`
+          # (schedule, chained, a push of PUSH_WATCHED, a catch-up dispatch). The green
+          # scan closes an issue on the newest such run that is green; reconciling by any
+          # narrower set read a failed run past that green one as "not reported" (#718,
+          # closed on 29 Nov by a green chained run, left 28 Nov's Saturday build 46143195231
+          # on #679). The job checks the repository out, so the scan is read from it.
+          _SCAN = []
+
+          def green_scan():
+              if not _SCAN:
+                  import importlib.util
+                  path = pathlib.Path(os.environ.get("GITHUB_WORKSPACE") or ".") / "scripts" / "alert_green_scan.py"
+                  spec = importlib.util.spec_from_file_location("alert_green_scan", path)
+                  mod = importlib.util.module_from_spec(spec)
+                  spec.loader.exec_module(mod)
+                  _SCAN.append(mod)
+              return _SCAN[0]
+
+          def ran(run):
+              """False for a run that never ran: skipped by its job's `if:`, or cancelled in the queue (under 5 min)."""
+              if run.get("conclusion") == "skipped":
+                  return False
+              if run.get("conclusion") == "cancelled" and run.get("run_started_at"):
+                  took = (
+                      dt.datetime.fromisoformat(run["updated_at"].replace("Z", "+00:00"))
+                      - dt.datetime.fromisoformat(run["run_started_at"].replace("Z", "+00:00"))
+                  ).total_seconds()
+                  return took >= 300  # a queued run replaced by a newer one never ran
+              return True
+
+          def run_to_reconcile(scheduled, recent):
+              """The newest completed unattended run that ran, from the latest scheduled run and the recent ones.
+
+              `recent` is the workflow's latest completed runs on main, the same query the
+              green scan reads; the latest scheduled run is added in case it is older than
+              those. A run that never ran says nothing either way, so it is read past.
+              """
+              unattended = green_scan().unattended
+              runs = [r for r in [scheduled, *(recent or [])]
+                      if r and r.get("status") == "completed" and unattended(r) and ran(r)]
+              return max(runs, key=lambda r: r["created_at"]) if runs else None
+
           def main():
               REPO = os.environ["GH_REPO"]
               overdue, unreported = [], []
@@ -193,17 +237,18 @@ jobs:
                       print(f"{path.name}: ran {started:%Y-%m-%d %H:%M}Z for"
                             f" {expected:%Y-%m-%d %H:%M}Z -- fine")
 
-                  # Reconciliation: a failed latest scheduled run with no open issue
-                  # means the alert never spoke (discarded run, rename, or an alert
-                  # failure of its own).
-                  if run and run["status"] == "completed":
-                      bad = run["conclusion"] in ("failure", "timed_out")
-                      if run["conclusion"] == "cancelled":
-                          ran = (
-                              dt.datetime.fromisoformat(run["updated_at"].replace("Z", "+00:00"))
-                              - started
-                          ).total_seconds()
-                          bad = ran >= 300  # a queued run replaced by a newer one never ran
+                  # Reconciliation: a failed latest unattended run (as the green scan
+                  # reads it) with no open issue means the alert never spoke
+                  # (discarded run, rename, or an alert failure of its own).
+                  recent = gh_api(
+                      f"repos/{REPO}/actions/workflows/{path.name}/runs"
+                      "?branch=main&status=completed&per_page=30",
+                      ".workflow_runs",
+                  )
+                  run = run_to_reconcile(run, json.loads(recent) if recent else [])
+                  if run:
+                      # A cancelled run here ran 5+ minutes (ran() read past the rest): likely its timeout.
+                      bad = run["conclusion"] in ("failure", "timed_out", "cancelled")
                       if bad:
                           title = f"Scheduled workflow failing: {name}"
                           found = gh_api(
@@ -213,7 +258,7 @@ jobs:
                           if found is not None and found.strip() == "0":
                               print(f"{path.name}: {run['conclusion']} and NOT reported")
                               unreported.append(
-                                  f"- **{name}**: last scheduled run {run['conclusion']}"
+                                  f"- **{name}**: last unattended run ({run['event']}) {run['conclusion']}"
                                   f" at {run['updated_at']} with no open issue: {run['html_url']}"
                               )
 
@@ -263,7 +308,7 @@ jobs:
           set -euo pipefail
           title="Scheduled failures the alert did not report"
           {
-            printf 'As of %s, the latest scheduled run of these workflows failed and no open issue names them -- the alert run was discarded, failed, or never matched:\n\n' "$(date -u +%FT%TZ)"
+            printf 'As of %s, the latest unattended run (scheduled, chained, a watched push, or dispatched by the catch-up) of these workflows failed and no open issue names them -- the alert run was discarded, failed, or never matched:\n\n' "$(date -u +%FT%TZ)"
             cat unreported.md
           } > body.md
           number=$(gh issue list --label scheduled-failure --state open \

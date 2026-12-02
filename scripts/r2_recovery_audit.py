@@ -3,20 +3,22 @@
 from __future__ import annotations
 
 import argparse
+import calendar
 import json
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, UTC
 from typing import Any
 
 from src.storage.r2 import R2Archive, R2Config
-from src.storage.reader import R2DatasetReader
+from src.storage.reader import AS_OF, R2DatasetReader
 
 
 def _in_scope(key: str, datasets: tuple[str, ...] | None) -> bool:
     """Whether a manifest key belongs DIRECTLY to one of the datasets.
 
     prices/yahoo is a prefix of prices/yahoo/raw, a separate dataset, so the
-    next path part after the dataset must be the as_of date.
+    next path part after the dataset must be the as_of: a day, or a month for
+    the record freezes (src.storage.reader.AS_OF).
     """
     if datasets is None:
         return True
@@ -24,7 +26,7 @@ def _in_scope(key: str, datasets: tuple[str, ...] | None) -> bool:
     for ds in datasets:
         if rest.startswith(ds + "/"):
             nxt = rest[len(ds) + 1:].split("/", 1)[0]
-            if len(nxt) == 10 and nxt[4] == "-" and nxt[7] == "-":
+            if AS_OF.fullmatch(nxt):
                 return True
     return False
 
@@ -36,12 +38,23 @@ FULL_READ_DAYS = 35
 
 
 def _key_parts(key: str) -> tuple[str, str] | None:
-    """(dataset, as_of) of a manifest key, or None."""
+    """(dataset, as_of) of a manifest key, or None. The as_of is a day, or a month
+    for the monthly record freezes (record/freezes/<system>/2026-11/...), which
+    were left out of every full read while only the day form was recognised."""
     rest = key.removeprefix("archive/manifests/").split("/")
     for i, part in enumerate(rest):
-        if len(part) == 10 and part[4] == "-" and part[7] == "-":
+        if AS_OF.fullmatch(part):
             return "/".join(rest[:i]), part
     return None
+
+
+def _last_day(as_of: str) -> str:
+    """The last day an as_of covers: the day itself, or a month's last day (a
+    month's freeze is written once the month has closed)."""
+    if len(as_of) == 10:
+        return as_of
+    year, month = int(as_of[:4]), int(as_of[5:7])
+    return f"{as_of}-{calendar.monthrange(year, month)[1]:02d}"
 
 
 def full_read_set(keys: list[str], today: date, days: int | None) -> set[tuple[str, str]]:
@@ -53,8 +66,8 @@ def full_read_set(keys: list[str], today: date, days: int | None) -> set[tuple[s
     cutoff = (today - timedelta(days=days)).isoformat()
     newest: dict[str, str] = {}
     for ds, as_of in pairs:
-        newest[ds] = max(newest.get(ds, as_of), as_of)
-    return {(ds, a) for ds, a in pairs if a >= cutoff or newest[ds] == a}
+        newest[ds] = max(newest.get(ds, as_of), as_of, key=_last_day)
+    return {(ds, a) for ds, a in pairs if _last_day(a) >= cutoff or newest[ds] == a}
 
 
 def audit_recovery(archive: R2Archive,

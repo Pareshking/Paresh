@@ -38,12 +38,10 @@ def test_no_view_prints_a_negative_zero_or_an_ascii_hyphen():
     """
     from src.ui import formats as fmt
     from src.ui import screener_table
-    from src.ui.views import qualified_view, sector_view, stock_view
+    from src.ui.views import stock_view
 
     tiny = -0.0004          # −0.04% as a fraction: rounds to zero
     assert fmt.pct(tiny) == "0.0%"
-    assert qualified_view._pct(tiny) == "0.0%"
-    assert sector_view._pct(tiny) == "0.0%"
     assert screener_table._signed(tiny * 100) == "0.0"
 
     # The stock page takes percent units, not a fraction (its words: src/ui/stock_lines.py).

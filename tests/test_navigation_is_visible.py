@@ -176,11 +176,11 @@ def test_mobile_header_menu_is_anchored_to_the_right_and_date_line_removed():
 
 
 def test_the_navigation_row_is_not_styled_by_a_generated_class_hash():
-    """Emotion class names are build artefacts, not an API."""
+    """Emotion class names are build artefacts, not an API. The whole stylesheet is read: the test sliced from
+    `.st-key-app_nav` to a "Command Bar" marker that page.css no longer has, so it read the whole file anyway
+    (S264 C06-022, 2 Dec 2026)."""
     theme = (ROOT / "src" / "ui" / "theme.py").read_text(encoding="utf-8") + (ROOT / "src" / "ui" / "page.css").read_text(encoding="utf-8")
-    nav_css = theme[theme.find(".st-key-app_nav"):]
-    nav_css = nav_css[: nav_css.find("/* ── Command Bar")]
-    assert "st-emotion-cache" not in nav_css, (
-        "the navigation styling depends on a generated emotion class, which "
-        "changes between Streamlit builds"
+    assert "st-key-app_nav_menu_" in theme, "the navigation menu's rules have moved: point this test at them"
+    assert "st-emotion-cache" not in theme, (
+        "the styling depends on a generated emotion class, which changes between Streamlit builds"
     )

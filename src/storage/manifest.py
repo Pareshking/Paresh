@@ -61,6 +61,10 @@ def build_manifest(
         "pipeline_version": pipeline_version,
     }
     if extra:
+        clash = sorted(set(extra) & set(manifest))
+        if clash:
+            # An extra "sha256" or "size_bytes" would silently replace the integrity fields (S264 C01-031).
+            raise ValueError(f"manifest extra may not replace computed fields: {clash}")
         manifest.update(extra)
     return manifest
 

@@ -14,7 +14,7 @@ Fixed BEFORE running:
   (skip 5 + a random gate blocking the same share of new buys, 30 seeds), and the neighbours (%B 0.9 and 1.1 with
   skip 5; skip 3 and 7 with %B 1) keep a gain over their own skip-alone run.
 
-    python scripts/research/combos_factorial.py <nse_long_close.parquet> <nse_long_value.parquet>
+    python scripts/research/combos_factorial.py <nse_long_close.parquet> [--skip-n500]
 """
 import itertools
 import sys
@@ -58,7 +58,7 @@ def cell(close, bench, gates, s, w, b, r, b_thr=1.0, skip=5, **uni):
     return curve(run(close, bench, g, "entry", **uni, **kw))
 
 
-def main(close_path: str, value_path: str, seeds: int = 30, skip_n500: bool = False) -> None:
+def main(close_path: str, seeds: int = 30, skip_n500: bool = False) -> None:
     close = pd.read_parquet(close_path)
     close.index = pd.DatetimeIndex(close.index)
     bench = pd.read_csv(ROOT / "data" / "benchmarks.csv", parse_dates=["date"]).set_index("date")["nifty500"]
@@ -124,4 +124,4 @@ def main(close_path: str, value_path: str, seeds: int = 30, skip_n500: bool = Fa
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2], skip_n500="--skip-n500" in sys.argv)
+    main(sys.argv[1], skip_n500="--skip-n500" in sys.argv)

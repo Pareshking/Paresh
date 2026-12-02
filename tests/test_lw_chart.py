@@ -39,7 +39,7 @@ def test_the_library_is_v5_and_the_logo_is_off():
 
 def test_a_pane_never_draws_two_lines_in_one_colour():
     """Breadth passes ink twice in its palette; the second line takes a spare."""
-    out = lw._distinct([{"name": "a", "color": lw.INK}, {"name": "b", "color": lw.GREY},
+    out = lw._distinct([{"name": "a", "color": lw.INK}, {"name": "b", "color": "var(--c-faint)"},
                         {"name": "c", "color": lw.INK}])
     colours = [s["color"] for s in out]
-    assert len(set(colours)) == 3 and colours[:2] == [lw.INK, lw.GREY]
+    assert len(set(colours)) == 3 and colours[:2] == [lw.INK, "var(--c-faint)"]

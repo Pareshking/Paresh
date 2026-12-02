@@ -8,6 +8,8 @@ from __future__ import annotations
 import os
 from typing import Final
 
+from src.core import http_headers as _http_headers
+
 IS_STREAMLIT_CLOUD: Final[bool] = bool(
     os.getenv("STREAMLIT_SHARING_MODE") == "enabled"
     or os.getenv("HOME", "").startswith("/home/appuser")
@@ -180,13 +182,9 @@ SHORT_FORMS: Final[dict[str, str]] = {
     "NIFTY SMALLCAP 250": "SMALL250", "NIFTY MICROCAP 250": "MICRO250", "NIFTY TOTAL MARKET": "",
 }
 
-HTTP_HEADERS: Final[dict[str, str]] = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36",
-    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
-    "Accept-Language": "en-US,en;q=0.9",
-    "Accept-Encoding": "gzip, deflate, br",
-    "Connection": "keep-alive",
-}
+# NSE's files (the daily bundle, the PR zip, the index lists): the shared browser set (S264 X00-001).
+# It no longer offers "br": requests decodes Brotli only when a Brotli package is installed.
+HTTP_HEADERS: Final[dict[str, str]] = _http_headers.NSE
 
 # Single research benchmark used wherever V1 requires a market benchmark.
 BENCHMARK_SYMBOL: Final[str] = "^CRSLDX"
@@ -211,6 +209,8 @@ DEFAULT_TRANSACTION_COST_BPS: Final[float] = 30.0
 # lakh: returns are unchanged, rupee figures are 5x), and the Kite basket's
 # starting capital on Actions, so the two pages size the same book alike.
 MODEL_BOOK_CAPITAL: Final[float] = 10_000_000.0
+# Rupees in one crore, the unit of every ₹ Cr figure; imported, never retyped (S264 X00-002).
+CRORE: Final[float] = 1e7
 
 # Risk-free rate used as the excess-return hurdle in Sharpe and Sortino.
 # It was a bare 0.065 inline in the backtester, which meant the number every
@@ -219,6 +219,10 @@ MODEL_BOOK_CAPITAL: Final[float] = 10_000_000.0
 # dated rate: MSCI's momentum method uses a short rate (3-month NSE MIBOR), which
 # moves year to year (S223 (b), 24 Nov 2026). The page says "a fixed 6.5%".
 RISK_FREE_RATE: Final[float] = 0.065
+
+# NSE sessions in a year, for annualising every volatility, Sharpe, Sortino and tracking error
+# (DATA_CORRECTNESS §4; owner 24 Nov 2026, S211, #759). Imported, never retyped (S264 C05-033).
+SESSIONS_PER_YEAR: Final[int] = 252
 
 # Minimum real observations before a "52-week high" may be quoted at all.
 # The backtester has always required this (rolling(252, min_periods=126)); the

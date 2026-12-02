@@ -169,7 +169,8 @@ has (KBL → KIRLOSBROS, ASIANHOTEL → ASIANHOTNR, PROVOGUE → PROVOGE), found
 joining index membership to the bhavcopy (`reports/membership_bhavcopy_check_2026-10-02.md`).
 The membership join (`scripts/index_symbol_map.py`) uses the same NSE list.
 Asking for an old name returns its successor's joined series. NSE prices are
-read for series EQ, BE and RR (REITs, which are index members).
+read for every series of the company's ordinary share, best first (`nse_adjusted.SERIES_RANK`):
+EQ, then BE / RR / IV (REITs and InvITs are index members), BZ, T0, SM / ST, SZ.
 
 ## NSE history back to 2010 (R2)
 
@@ -292,8 +293,9 @@ never read again, and no audit that could fail a job. Now (GitHub cron is UTC):
 
 Every build of the long file also compares it with the live Screener store
 (`scripts/check_long_against_screener.py`, S213): a one-day move of 50% or more in
-one and not the other, over the last 60 sessions, fails the job. That is an action
-one of them did not apply. The Saturday audits compare against Screener's frozen
+one and not the other, over the last 60 sessions, fails the job and stops the publish
+of every build but a manual one, the nightly ones included (S264 K01-003). That is an
+action one of them did not apply. The Saturday audits compare against Screener's frozen
 3 Oct 2026 copy, so they cannot see a new one.
 
 The import runs on the 2nd and the audit on the 3rd; the long-file builds share
@@ -321,7 +323,8 @@ file stays live, and `nse_long_hold.json` on the release stops the nightly
 builds, which run no audits, from publishing the same breach the next night.
 The audit zip on the release then describes the held file. A build whose audits
 all pass (the next Saturday, or `workflow_dispatch` after the fix) lifts the
-hold. A manual build publishes even on a breach, so the owner can override. A fix or explanation that lowers a count
+hold. A manual build publishes even on a breach or a Screener step, so the owner can override
+(the catch-up's dispatches are nightly builds, so they cannot). A fix or explanation that lowers a count
 lowers its constant in the same change.
 
 ### Gaps in the file, checked against BSE (3 Oct 2026)

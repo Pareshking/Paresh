@@ -22,9 +22,11 @@ from src.ui.system_param import stock_href
 from src.ui import formats as _fmt
 from src.ui import missing_words as mw
 from src.ui import page_kit as kit
+from src.core.config import CRORE
 from src.ui.formats import price as _fmt_price
 from src.ui.views.dashboard_home_view import HOME_CSS, emit, html_of, sg
 from src.ui.views.portfolio_page import PF_CSS, _head, _kpis, _sec, dshort, inr, pct, short, tone
+from src.engine.exit_watch import WATCH_EMA_CUSHION, WATCH_HIGH_CUSHION   # the Watch margins, not retyped (S264 C08-001)
 from src.loaders.app_pack import resolve as _pack
 
 e = html.escape
@@ -110,7 +112,7 @@ def _lakh(v: float) -> str:
     # In lakh and crore, as written before 22 Nov (owner, 22 Nov 2026: "₹34,05,000" was "completely opposite").
     # "Cr", never "crore" spelled out (glossary 5, owner 23 Nov 2026); half away from zero (glossary 12).
     from src.ui.formats import fixed
-    return f"₹{fixed(v / 1e5, 1)} lakh" if v < 1e7 else f"₹{fixed(v / 1e7, 2)} Cr"
+    return f"₹{fixed(v / 1e5, 1)} lakh" if v < CRORE else f"₹{fixed(v / CRORE, 2)} Cr"
 
 
 def _rk(v) -> str:
@@ -395,8 +397,8 @@ def section_hold(p: Plan) -> list:
                  f'<td class="dh-num ac-trail">{_rk(tr[0])}</td><td class="dh-num ac-trail">{_rk(tr[1])}</td>'
                  f'<td class="dh-num"><b>{_rk(tr[2])}</b></td>'
                  f'<td class="dh-num">{e(buf)}</td>'
-                 f'<td class="dh-num {"dh-watch" if pd.notna(ema) and ema < 0.03 else ""}">{"–" if pd.isna(ema) else f"{ema * 100:.1f}%"}</td>'
-                 f'<td class="dh-num {"dh-watch" if pd.notna(hi) and hi < 0.03 else ""}">{"–" if pd.isna(hi) else f"{hi * 100:.1f}%"}</td>'
+                 f'<td class="dh-num {"dh-watch" if pd.notna(ema) and ema < WATCH_EMA_CUSHION else ""}">{"–" if pd.isna(ema) else f"{_fmt.fixed(ema * 100, 1)}%"}</td>'
+                 f'<td class="dh-num {"dh-watch" if pd.notna(hi) and hi < WATCH_HIGH_CUSHION else ""}">{"–" if pd.isna(hi) else f"{_fmt.fixed(hi * 100, 1)}%"}</td>'
                  f'<td class="ac-wide">{e(r["why"] or nearest_rule(r, p.rules))}</td>'
                  f'<td class="dh-num {tone(None if ret is None else ret)}">{pct(None if ret is None else ret * 100)}</td></tr>')
     return _sec([_head("ac-hold", "Hold", "closest to a sale first"),
@@ -447,7 +449,9 @@ def gather(source: str, rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmar
 
     cfg = TRACK_RECORD_CONFIG
     rules = Rules(buffer_n=int(cfg["buffer_n"]), high_pct=float(cfg["high_pct"]))
-    as_of = pd.Timestamp(adj_close.index[-1]) if adj_close is not None and len(adj_close) else pd.Timestamp(ist_now().date())
+    # The ranking's session, the header's date: the frame's last row can be a session the vendor is still
+    # publishing, which dated the plan a day ahead of the page (S264 C08-006).
+    as_of = _fmt.session_of(adj_close) if adj_close is not None and len(adj_close) else pd.Timestamp(ist_now().date())
     check, fill = next_rebalance(as_of)
     shares, since, held, value, limit = {}, {}, {}, capital, ""
     if source == "Model book":

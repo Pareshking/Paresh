@@ -14,10 +14,11 @@ What was removed from the engine is in CHANGELOG.md, not here.
 import pandas as pd
 import streamlit as st
 
+from src.engine import rebalance_calendar
 from src.engine.backtester import EMA_MIN_PRINTS
 from src.engine.track_record import TRACK_RECORD_CONFIG
 from src.ui import page_kit as kit
-from src.ui.components import gap_count, render_data_quality_footer
+from src.ui.components import render_data_quality_footer
 
 _CSS = """<style>
 .gd{max-width:760px;font-family:'IBM Plex Sans',system-ui,sans-serif;color:var(--c-text_2);
@@ -88,10 +89,9 @@ def _body() -> str:
     score = " + ".join(f"{float(v):.2f}·z({k})" for k, v in w.items())
     # The rest of the typed numbers, read from the rules (S203 rule 9: gd.step.3-4, gd.sc.1, gd.fl.5, gd.bk.2,
     # gd.wt.2-3). A rule changed in config now changes the Guide with it.
-    import inspect
     import calendar
     from src.engine.calendar_momentum import ANCHOR_STALENESS_LIMIT
-    from src.engine.portfolio import PortfolioOptimizer as _pc
+    from src.engine.portfolio import INV_VOL_WINDOW
     gap = f"{1 - high_pct:.0%}"
     rule_from = pd.Timestamp(cfg["hold_cap_from"]).strftime("%-d %b %Y")
     buy_size, hold_cap = f"{float(cfg['buy_size']):.0%}", f"{float(cfg['hold_cap']):.0%}"
@@ -102,7 +102,7 @@ def _body() -> str:
     n_members = _members_now()
     universe = (f"The {n_members:,} stocks of Nifty Total Market" if n_members
                 else "The stocks of Nifty Total Market")
-    inv_window = int(inspect.signature(_pc.inverse_volatility).parameters["window"].default)
+    inv_window = INV_VOL_WINDOW
     return f"""
 <div class="gd">
 <nav aria-label="On this page">
@@ -124,8 +124,8 @@ the same window; each window ranked against the other stocks; the five blended (
 A holding stays while it ranks within the top {buffer_n} and passes both filters. From the {rule_from}
 rebalance every holding goes back to {buy_size} twice a year ({reset}); in between, winners run
 (see Weighting).</li>
-<li><b>Trades.</b> Once a month: the ranking at the month's last close, the trades at the next
-session's close. Nothing is sold in between.</li>
+<li><b>Trades.</b> Once a month the book is {rebalance_calendar.TIMING}. Nothing is sold in
+between.</li>
 </ol>
 <p>The figures these steps produce are on Portfolio and Backtest; the one test quoted here, under Weighting, is dated.</p>
 
@@ -282,8 +282,4 @@ def render_guide_view(rank_df: pd.DataFrame) -> None:
         kicker="Guide",
     )
     st.html(_CSS + _body())
-    render_data_quality_footer(
-        total_stocks=len(rank_df),
-        gap_count=gap_count(rank_df),
-        short_count=int((rank_df.get("Short History", pd.Series()) == "Yes").sum()),
-    )
+    render_data_quality_footer()

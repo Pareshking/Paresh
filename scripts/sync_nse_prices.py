@@ -119,8 +119,21 @@ def _keys(f: pd.DataFrame) -> pd.Series:
 
 
 def refreshed(old: pd.DataFrame, new: pd.DataFrame) -> pd.DataFrame:
-    """The re-read actions, plus any action on file the re-read lacks: never fewer."""
+    """The re-read actions, plus any action on file the re-read lacks: never fewer.
+
+    A row on file whose ex-date, day and month exchanged, is a re-read row's for the same
+    symbol and kind is not lacking. It is the Bc file's twin of a yearly-list row, which
+    the re-read drops (nse_bundle.drop_swapped_twins) and read_r2 kept until S264 C02-020:
+    EFCIL's Rights 8:103 stood on 7 May and 5 Jul 2026, RELTD's 1:9 on 8 Jun and 6 Aug.
+    """
     lost = old[~_keys(old).isin(set(_keys(new)))] if len(old) else old
+    if len(lost):
+        d = pd.to_datetime(lost["ex_date"], errors="coerce")
+        ok = d.notna() & (d.dt.day <= 12) & (d.dt.day != d.dt.month)
+        swapped = pd.to_datetime({"year": d.dt.year.where(ok, 2000), "month": d.dt.day.where(ok, 1),
+                                  "day": d.dt.month.where(ok, 1)}, errors="coerce")
+        twin = lost["symbol"].astype(str) + "|" + lost["kind"].astype(str) + "|" + swapped.dt.strftime("%Y-%m-%d")
+        lost = lost[~(ok & twin.isin(set(_keys(new))))]
     out = pd.concat([new, lost.reindex(columns=npx.ACTION_COLS)], ignore_index=True)
     return out.drop_duplicates(subset=["symbol", "series", "kind", "ex_date", "purpose"]).reset_index(drop=True)
 

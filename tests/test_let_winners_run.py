@@ -78,22 +78,30 @@ def test_the_rule_starts_at_the_30_nov_signal_and_frozen_months_keep_their_finge
     assert not _hold_cap_on(None, "2026-11-30", "2027-01-29")
 
 
+def _ranking():
+    """A ranking the planner builds a real book from. plan_rebalance picks from
+    qualified_ranks, which reads `Rank`, `Above 50 EMA` and `Near 52W High`: without
+    them every name failed both filters, the book was empty, and the two plan tests
+    below asserted nothing under `if "N1" in plan.buys` (S264 T02-001). A, B and N1
+    pass, best first; SOLD ranks but is below its 50-day EMA, so it is sold."""
+    return pd.DataFrame({"Symbol": ["A", "B", "N1", "SOLD"], "Industry": ["X", "Y", "Z", "W"],
+                         "Rank": [1, 2, 3, 4], "Above 50 EMA": [True, True, True, False],
+                         "Near 52W High": [True, True, True, True]})
+
+
 def test_the_plan_strikes_the_records_weights_under_the_rule():
     """Audit, 8 Nov 2026: the Actions plan (and Kite basket) sized buys at an equal 5%
     while the record gives them the money freed by sells."""
     from src.engine.actions import plan_rebalance
-    rank = pd.DataFrame({"Symbol": ["A", "B", "N1"], "Industry": ["X", "Y", "Z"],
-                         "Qualified #": [1, 2, 3]})
     standing = pd.Series({"A": 0.12, "B": 0.03, "SOLD": 0.03})
-    try:
-        plan = plan_rebalance(rank, ["A", "B", "SOLD"], top_n=3, buffer_n=6,
-                              standing=standing, hold_cap=0.15)
-    except Exception as exc:                     # the planner reads other ranking columns
-        pytest.skip(f"ranking fixture too thin for the planner: {exc}")
-    if "N1" in plan.buys:
-        assert plan.weights["A"] == pytest.approx(0.12)
-        assert plan.weights["B"] == pytest.approx(0.03)          # kept, not topped up
-        assert plan.weights.max() <= 0.15 + 1e-12
+    plan = plan_rebalance(_ranking(), ["A", "B", "SOLD"], top_n=3, buffer_n=6,
+                          standing=standing, hold_cap=0.15)
+    assert (plan.sells, plan.holds, plan.buys) == (["SOLD"], ["A", "B"], ["N1"])
+    assert plan.weights["A"] == pytest.approx(0.12)
+    assert plan.weights["B"] == pytest.approx(0.03)          # kept, not topped up
+    assert plan.weights["N1"] == pytest.approx(0.15)         # the freed money up to the cap, not 5%
+    assert plan.weights.max() <= 0.15 + 1e-12
+    assert plan.weights.attrs["cash"] == pytest.approx(1 - 0.12 - 0.03 - 0.15)
 
 
 def test_drift_keeps_cash_in_the_book():
@@ -180,14 +188,11 @@ def test_actions_buy_weight_is_buy_size_of_the_account_at_the_last_reset():
 
 def test_the_plan_uses_fixed_buys_between_resets():
     from src.engine.actions import plan_rebalance
-    rank = pd.DataFrame({"Symbol": ["A", "B", "N1"], "Industry": ["X", "Y", "Z"], "Qualified #": [1, 2, 3]})
     standing = pd.Series({"A": 0.30, "B": 0.03, "SOLD": 0.67})
-    try:
-        plan = plan_rebalance(rank, ["A", "B", "SOLD"], top_n=3, buffer_n=6,
-                              standing=standing, hold_cap=0.15, buy_weight=0.04)
-    except Exception as exc:                      # the planner reads other ranking columns
-        pytest.skip(f"ranking fixture too thin for the planner: {exc}")
-    if "N1" in plan.buys:
-        assert plan.weights["A"] == pytest.approx(0.15)       # trimmed only above 15%
-        assert plan.weights["B"] == pytest.approx(0.03)       # not topped up
-        assert plan.weights["N1"] == pytest.approx(0.04)      # the fixed amount
+    plan = plan_rebalance(_ranking(), ["A", "B", "SOLD"], top_n=3, buffer_n=6,
+                          standing=standing, hold_cap=0.15, buy_weight=0.04)
+    assert (plan.sells, plan.holds, plan.buys) == (["SOLD"], ["A", "B"], ["N1"])
+    assert plan.weights["A"] == pytest.approx(0.15)       # trimmed only above 15%
+    assert plan.weights["B"] == pytest.approx(0.03)       # not topped up
+    assert plan.weights["N1"] == pytest.approx(0.04)      # the fixed amount
+    assert plan.weights.attrs["cash"] == pytest.approx(1 - 0.15 - 0.03 - 0.04)   # the rest stays cash

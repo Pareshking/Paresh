@@ -30,7 +30,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from src.core.config import MODEL_BOOK_CAPITAL
+from src.core.config import MODEL_BOOK_CAPITAL, SESSIONS_PER_YEAR
 from src.engine.metrics import drawdown
 from src.loaders.app_pack import resolve as _pack
 
@@ -38,7 +38,6 @@ WINDOW = 126
 MIN_SESSIONS = 60
 PARTICIPATION = 0.10
 VALUE_WINDOW = 20
-CRORE = 1e7
 INDEX_DIR = Path(__file__).resolve().parents[2] / "data" / "indices"
 TIERS = (("Nifty 100", ("ind_nifty50list.csv", "ind_niftynext50list.csv")),
          ("Midcap 150", ("ind_niftymidcap150list.csv",)),
@@ -114,8 +113,12 @@ def book_risk(weights: pd.Series, prices: pd.DataFrame, bench: pd.Series | None,
         cash = 0.0
     gaps: list[str] = []
     px = prices.reindex(columns=w.index)
-    rets = px.pct_change(fill_method=None).iloc[-WINDOW:]
-    short = [s for s in w.index if rets[s].notna().sum() < MIN_SESSIONS]
+    # A holding's history is its real prints: counted on the unfilled frame.
+    real = px.pct_change(fill_method=None).iloc[-WINDOW:]
+    # Returns on the last print, as the backtester values holdings (prices.ffill()): a session a stock did
+    # not trade made that day's AND the next day's return NaN, so the move across it was never counted (S264 C04-025).
+    rets = px.ffill().pct_change(fill_method=None).iloc[-WINDOW:]
+    short = [s for s in w.index if real[s].notna().sum() < MIN_SESSIONS]
     if short:
         gaps.append("too little price history for beta and volatility: " + ", ".join(short))
     usable = w.drop(short)
@@ -139,8 +142,8 @@ def book_risk(weights: pd.Series, prices: pd.DataFrame, bench: pd.Series | None,
             beta = float(both["p"].cov(both["b"]) / both["b"].var())
             # Population SD (ddof=0): the one volatility convention on the
             # site (owner, 11 Nov 2026; docs/TRACK_RECORD.md, TODO S119).
-            vol = float(both["p"].std(ddof=0) * np.sqrt(252))
-            bench_vol = float(both["b"].std(ddof=0) * np.sqrt(252))
+            vol = float(both["p"].std(ddof=0) * np.sqrt(SESSIONS_PER_YEAR))
+            bench_vol = float(both["b"].std(ddof=0) * np.sqrt(SESSIONS_PER_YEAR))
     tiers_map = tier_of(w.index, index_dir)
     tiers: dict[str, float] = {}
     for s, t in tiers_map.items():

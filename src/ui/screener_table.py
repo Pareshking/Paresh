@@ -362,7 +362,8 @@ def _row_html(row: dict, cols: list, paths: dict, highlight: str = "") -> str:
     word = str(row.get("Plan") or "").strip()
     tone = {"Buy": " pos", "Sell": " neg"}.get(word, "")
     cells["plan"] = f'<td class="c-plan{tone}" data-v="{_esc(word)}">{_esc(word) or "–"}</td>'
-    r3_txt = "–" if r3 is None else f"{'+' if r3 > 0 else '−' if r3 < 0 else ''}{abs(r3) * 100:.1f}%"
+    # The phone list's 3M figure: formats.pct, the call the desktop column makes (_pct_cell; S264 C06-026).
+    r3_txt = "–" if r3 is None else _fmt.pct(r3)
     r3_cls = "" if r3 is None else ("pos" if r3 > 0 else "neg" if r3 < 0 else "")
     cells["price"] = (
         f'<td class="n c-price" data-v="{cmp_v if cmp_v is not None else ""}">'

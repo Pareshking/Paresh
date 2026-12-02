@@ -15,12 +15,18 @@ ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = ROOT / ".github" / "workflows"
 
 # The long-file audits' summaries as the build of 10 Oct 2026 wrote them
-# (run 38043565842), trimmed to what the limits read.
+# (run 38043565842), trimmed to what the limits read. Each reference's stocks and
+# common days are run 46574959032's (1 Dec 2026), and the symbol changes are the
+# 1 Dec inputs under the rule of S264 C10-015 (scripts/audit_limits.py).
+COMPARED = {ref: {"stocks": s, "common_days": d} for ref, (s, d) in al.LONG_COMPARED.items()}
 LONG = {
     "summary.json": {
-        "yahoo_levels": {"days_within_2pct": 0.8938}, "eod2_levels": {"days_within_2pct": 0.8774},
-        "tijori_levels": {"days_within_2pct": 0.9162}, "ss_levels": {"days_within_2pct": 0.9806},
-        "marketlens_levels": {"days_within_2pct": 0.8697}, "tejhq_levels": {"days_within_2pct": 0.4073},
+        "yahoo_levels": {"days_within_2pct": 0.8938, **COMPARED["yahoo"]},
+        "eod2_levels": {"days_within_2pct": 0.8774, **COMPARED["eod2"]},
+        "tijori_levels": {"days_within_2pct": 0.9162, **COMPARED["tijori"]},
+        "ss_levels": {"days_within_2pct": 0.9806, **COMPARED["ss"]},
+        "marketlens_levels": {"days_within_2pct": 0.8697, **COMPARED["marketlens"]},
+        "tejhq_levels": {"days_within_2pct": 0.4073, **COMPARED["tejhq"]},
         "breaks": [{"ref": "eod2", "who": "eod2", "n": 186}, {"ref": "eod2", "who": "ours", "n": 2},
                    {"ref": "marketlens", "who": "marketlens", "n": 400},
                    {"ref": "marketlens", "who": "ours", "n": 3}, {"ref": "ss", "who": "ss", "n": 45},
@@ -35,7 +41,8 @@ LONG = {
     "raw_summary.json": {
         "bar_exceptions": {"average price outside the range": 1372, "close below low": 137,
                            "close above high": 103},
-        "symbol_changes": {"no ISIN history": 218, "same ISIN": 95},
+        "symbol_changes": {"no ISIN history": 140, "same ISIN": 154, "same issuer, another ISIN today": 11,
+                           "after the ISIN history, not judged": 19},
         "calendar": {"dropped by the build (a holiday copy?)": 73},
     },
     "bse_fill_verify.json": {"share_of_cells_with_a_reference": 0.9858, "outlier_cells": 42},
@@ -72,6 +79,8 @@ def test_todays_history_audit_passes():
     ("summary.json", ("big_moves", "down disputed"), 3),
     ("screener_summary.json", ("level_shifts_ours_moved",), 266),
     ("raw_summary.json", ("calendar", "dropped by the build (a holiday copy?)"), 74),
+    ("raw_summary.json", ("symbol_changes", "no ISIN history"), 141),
+    ("raw_summary.json", ("symbol_changes", "ISIN changed"), 1),
     ("bse_fill_verify.json", ("outlier_cells",), 43),
     ("nse_long_report.json", ("unpriced",), ["TRIVENIPT", "NEWONE"]),
 ])
@@ -120,10 +129,64 @@ def test_a_missing_summary_or_section_fails():
     assert broken and all("no raw_summary.json" in b for b in broken)
     docs = copy.deepcopy(LONG)
     del docs["summary.json"]["yahoo_levels"]
-    assert al.check(docs, al.LONG_LIMITS) == ["summary.json: yahoo_levels / days_within_2pct: not in the summary"]
+    assert al.check(docs, al.LONG_LIMITS) == [f"summary.json: yahoo_levels / {key}: not in the summary"
+                                              for key in ("days_within_2pct", "stocks", "common_days")]
     docs = copy.deepcopy(LONG)
     docs["screener_summary.json"]["intervals_within_2pct"] = None
     assert al.check(docs, al.LONG_LIMITS) == ["screener_summary.json: intervals_within_2pct: no value"]
+
+
+def test_a_value_that_is_not_a_number_breaks_its_limit():
+    # S264 C10-012 (a): NaN < bound and NaN > bound are both False, so a NaN passed either kind.
+    docs = copy.deepcopy(LONG)
+    docs["summary.json"]["yahoo_levels"]["days_within_2pct"] = float("nan")
+    docs["raw_summary.json"]["bar_exceptions"]["close below low"] = float("nan")
+    assert al.check(docs, al.LONG_LIMITS) == [
+        "summary.json: yahoo_levels / days_within_2pct: nan is not a number (nothing was compared)",
+        "raw_summary.json: bar_exceptions / close below low: nan is not a number (nothing was compared)"]
+
+
+def test_a_reference_that_was_not_compared_fails_though_it_shows_no_breaks():
+    # S264 C10-012 (b): a reference missing from breaks_by read as 0 breaks, and TejHQ and
+    # MarketLens have no share limit, so nothing showed their comparison had run.
+    assert set(al.LONG_COMPARED) == set(al.LONG_BREAKS_OURS) | set(al.LONG_WITHIN_2PCT)
+    docs = copy.deepcopy(LONG)
+    docs["summary.json"]["breaks"] = [b for b in docs["summary.json"]["breaks"] if b["ref"] != "tejhq"]
+    del docs["summary.json"]["tejhq_levels"]
+    assert al.check(docs, al.LONG_LIMITS) == ["summary.json: tejhq_levels / stocks: not in the summary",
+                                              "summary.json: tejhq_levels / common_days: not in the summary"]
+    # Compared, but with far fewer stocks or days than the last audited build.
+    docs = copy.deepcopy(LONG)
+    docs["summary.json"]["marketlens_levels"].update(stocks=100, common_days=200_000)
+    assert [b.split(":")[1] for b in al.check(docs, al.LONG_LIMITS)] == [
+        " marketlens_levels / stocks", " marketlens_levels / common_days"]
+    # Down to the floor is fine.
+    docs = copy.deepcopy(LONG)
+    for ref, (stocks, days) in al.LONG_COMPARED.items():
+        docs["summary.json"][f"{ref}_levels"].update(stocks=int(stocks * al.COMPARED_FLOOR),
+                                                     common_days=int(days * al.COMPARED_FLOOR))
+    assert al.check(docs, al.LONG_LIMITS) == []
+
+
+def test_a_reference_sharing_no_stock_fails_the_limits_end_to_end(tmp_path):
+    # S264 C10-012: audit_long_prices wrote days_within_2pct NaN for a reference with no common
+    # stock, and the limits passed it.
+    import numpy as np
+
+    from scripts import audit_long_prices as alp
+
+    days = pd.bdate_range("2025-01-01", periods=120)
+    close = pd.Series(100 * np.exp(np.cumsum(np.random.default_rng(1).normal(0, 0.01, len(days)))), index=days)
+    pd.DataFrame({"AAA": close}).to_parquet(tmp_path / "ours.parquet")
+    pd.DataFrame({"ZZZ": close}).to_parquet(tmp_path / "ref.parquet")
+    alp.main(["--ours", str(tmp_path / "ours.parquet"), "--ref", f"yahoo={tmp_path / 'ref.parquet'}",
+              "--out", str(tmp_path / "audit")])
+    written = json.loads((tmp_path / "audit" / "summary.json").read_text())["yahoo_levels"]
+    docs = copy.deepcopy(LONG)
+    docs["summary.json"]["yahoo_levels"] = written
+    broken = al.check(docs, al.LONG_LIMITS)
+    assert [b.split(":")[1].strip() for b in broken] == [
+        "yahoo_levels / days_within_2pct", "yahoo_levels / stocks", "yahoo_levels / common_days"]
 
 
 def test_every_limit_is_a_named_constant_with_its_baseline():
@@ -241,6 +304,61 @@ def test_the_long_file_audits_run_before_the_publish_and_saturday_holds_it_back(
     assert steps[upload]["if"] == "always() && env.NIGHTLY != 'yes'"
 
 
+def _expr():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("_gha_expr", Path(__file__).with_name("_gha_expr.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.evaluate
+
+
+# Each kind of build as the steps leave it: a nightly build runs no audit (limits skipped) and reads
+# the hold; Saturday's and a manual build run the audits and never read the hold.
+_BUILDS = {
+    "saturday": {"github.event_name": "schedule", "env.NIGHTLY": "no", "steps.limits.outcome": "success"},
+    "nightly": {"github.event_name": "workflow_run", "env.NIGHTLY": "yes", "steps.limits.outcome": "skipped",
+                "steps.hold.outputs.held": "no"},
+    # The catch-up (scripts/data_catchup.py, dispatch_inputs) sends nightly=yes.
+    "nightly by dispatch": {"github.event_name": "workflow_dispatch", "env.NIGHTLY": "yes",
+                            "steps.limits.outcome": "skipped", "steps.hold.outputs.held": "no"},
+    "manual": {"github.event_name": "workflow_dispatch", "env.NIGHTLY": "no", "steps.limits.outcome": "success"},
+}
+
+
+def test_a_screener_step_stops_the_publish_of_every_build_but_a_manual_one():
+    # S264 K01-003: a one-day move of 50%+ that Screener lacks (a missed split) published on a
+    # nightly build; the gate read steps_check only on `schedule`. In 20 runs from 24 Nov to
+    # 2 Dec 2026 the check never failed, so the gate costs no night of today's record. A manual
+    # build keeps the owner's override (S225 (1)): if Screener is the one wrong, nothing else
+    # would publish until the day leaves the check's 60 sessions.
+    evaluate = _expr()
+    doc, _ = _wf("nse_long_prices.yml")
+    by = {s.get("name"): s for s in doc["jobs"]["build"]["steps"]}
+    publish = by["Publish to the data-latest release"]["if"]
+    hold = by["Hold the file back after a Saturday breach"]["if"]
+    for kind, build in _BUILDS.items():
+        ok = {"steps.size.outcome": "success", "steps.steps_check.outcome": "success", **build}
+        assert evaluate(publish, ok), f"{kind}: a clean build must publish"
+        stepped = {**ok, "steps.steps_check.outcome": "failure"}
+        assert evaluate(publish, stepped) == (kind == "manual"), f"{kind}: the gate on a Screener step"
+        # The Saturday hold is unchanged (S225 (1), owner: "Hold back on Saturday"): only the
+        # scheduled build writes nse_long_hold.json; a nightly or manual step is held by the
+        # gate alone, and the next build checks again.
+        assert evaluate(hold, stepped) == (kind == "saturday"), kind
+    # The audit limits keep their rule: Saturday holds on a breach, a manual build publishes past
+    # one (the owner's override, used on 1 Dec 2026, runs 46562672541 and 46571447841).
+    breach = {"steps.size.outcome": "success", "steps.steps_check.outcome": "success", "steps.limits.outcome": "failure"}
+    assert not evaluate(publish, {**_BUILDS["saturday"], **breach})
+    assert evaluate(publish, {**_BUILDS["manual"], **breach})
+    # A held nightly build publishes nothing; a failed size check stops every build.
+    assert not evaluate(publish, {**_BUILDS["nightly"], "steps.size.outcome": "success",
+                                  "steps.steps_check.outcome": "success", "steps.hold.outputs.held": "yes"})
+    assert not evaluate(publish, {**_BUILDS["manual"], "steps.size.outcome": "failure",
+                                  "steps.steps_check.outcome": "success"})
+    assert not evaluate(publish, {**_BUILDS["manual"], "steps.size.outcome": "success",
+                                  "steps.steps_check.outcome": "success"}, {"cancelled": True})
+
+
 def test_the_history_audit_fails_on_limits_but_still_writes_its_summary_and_artifact():
     doc, _ = _wf("nse_history_audit.yml")
     steps = doc["jobs"]["audit"]["steps"]
@@ -271,5 +389,6 @@ def test_an_unjoined_rename_not_on_the_named_list_fails_by_name():
     assert al.check(docs, al.LONG_LIMITS) == [
         "nse_long_report.json: renames_not_joined: not on the named list: NEWOLD->NEWNEW"]
     docs["nse_long_report.json"]["renames_not_joined"] = names[1:]   # one fewer is fine
-    docs["nse_long_report.json"]["renames_not_joined"] = []
+    assert al.check(docs, al.LONG_LIMITS) == []
+    docs["nse_long_report.json"]["renames_not_joined"] = []           # and none at all
     assert al.check(docs, al.LONG_LIMITS) == []

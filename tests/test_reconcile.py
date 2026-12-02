@@ -266,3 +266,18 @@ def test_nse_is_completed_from_its_raw_daily_files():
     out = complete_nse(committed, ["OLD", "NEW"], pd.DataFrame(rows), split, days[0], days[-1])
     assert list(out.columns) == ["OLD", "NEW"]
     assert out["NEW"].iloc[0] == pytest.approx(50.0)               # split-adjusted, like the committed set
+
+
+def test_a_session_no_source_dealt_in_keeps_ss_level_after_it():
+    """S264 C05-038: X has no print on the third session in any source while Y does, so no
+    source has a one-day move into or out of the gap. The level after the gap is SS's, not
+    the level before it carried forward."""
+    days = DAYS[:5]
+    x = pd.Series([100.0, 110.0, np.nan, 121.0, 133.1], index=days)
+    y = pd.Series([50.0, 51.0, 52.0, 53.0, 54.0], index=days)
+    frame = pd.DataFrame({"X": x, "Y": y})
+    res = rc.reconcile(frame, frame.copy(), frame.copy())
+    got = res.close["X"].dropna()
+    assert list(got.index) == [days[0], days[1], days[3], days[4]]
+    assert np.allclose(got.values, [100.0, 110.0, 121.0, 133.1])
+    assert np.allclose(res.close["Y"].values, y.values)

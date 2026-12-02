@@ -59,6 +59,7 @@ from src.engine import systems  # noqa: E402
 from src.engine.model_record import record_sector_map  # noqa: E402
 from src.engine.extra_universe import SYSTEM_750, SYSTEM_1000, SYSTEM_NANO, SYSTEMS  # noqa: E402
 from src.engine.systems import unpriced_members  # noqa: E402,F401  (also read as utr.unpriced_members)
+from src.engine import membership as membership_mod  # noqa: E402
 from src.engine.membership import describe  # noqa: E402
 from src.engine import freeze_bundle  # noqa: E402
 from src.loaders import former_members, nse_prices, price_source  # noqa: E402
@@ -316,6 +317,11 @@ def main() -> int:
 
     # Point-in-time index membership, where we have it. Without this the
     # backtest scores every month against TODAY's constituent list.
+    bad = membership_mod.unreadable_reason()
+    if bad:
+        print(f"✗ {membership_mod.HISTORY_PATH.name} cannot be read ({bad}); refusing to freeze months "
+              "scored against today's index list instead of each signal day's (S264 C05-020)")
+        return 1
     membership = systems.membership_for(system)
     if membership:
         info = describe(membership)

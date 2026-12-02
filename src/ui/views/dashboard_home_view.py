@@ -21,6 +21,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from src.core.config import CRORE
 from src.core.logger import logger
 import streamlit as st
 
@@ -212,9 +213,23 @@ def tone(v: float | None) -> str:
 # ── Inputs (cached on the price frame's fingerprint) ────────────────────────
 
 
-@st.cache_data(show_spinner=False, ttl=3600)
-def _history_inputs(key: str, _adj_close: pd.DataFrame, _rank_df: pd.DataFrame, symbols: tuple,
+def _history_inputs(key: str, adj_close: pd.DataFrame, rank_df: pd.DataFrame, symbols: tuple,
                     pit: bool = True) -> dict:
+    """The costly reads, cached on the prices AND the ranking: the "now" ranks come from the ranking, which
+    follows the reader's lookback weights, and the cache once kept the first reader's for everyone (S264 C08-036)."""
+    import hashlib
+
+    from src.engine.exit_watch import qualified_ranks
+
+    # What the reads take from the ranking: its symbols (the breadth members) and the qualified ranks ("now").
+    ranking = "|".join(map(str, rank_df["Symbol"])) + "#" + "|".join(f"{s}:{r}" for s, r in qualified_ranks(rank_df).items())
+    rank_key = hashlib.md5(ranking.encode()).hexdigest()
+    return _history_reads(key, rank_key, adj_close, rank_df, symbols, pit)
+
+
+@st.cache_data(show_spinner=False, ttl=3600)
+def _history_reads(key: str, rank_key: str, _adj_close: pd.DataFrame, _rank_df: pd.DataFrame, symbols: tuple,
+                   pit: bool = True) -> dict:
     """The costly reads: breadth series and rank snapshots."""
     from src.engine import market_questions as mq
     from src.engine.rank_history import snapshots
@@ -346,15 +361,13 @@ def section_book(bm: di.BookMonth, since: float | None, since_mkt: float | None,
         title = f'The book has no {month} figure yet: it was bought at the latest close, so it is not set against Nifty Total Market.'
     elif gap is None:   # no Nifty Total Market figure for the month yet (a month's first session): abs(None) crashed the page
         title = f'Nifty Total Market has no {month} figure yet, so the book is not set against it.'
-    elif level_gap:   # "level" only when the gap shows as 0.0, and in ink (S203 rule 4)
-        title = f'The book is level with Nifty Total Market {so_far}.'
     elif style_lag:
         title = (f'The book trails Nifty Total Market {in_month} because <span class="dh-down">momentum does</span>, '
                  f'not <span class="dh-up">its stock picks</span>.')
-    elif gap > 0:
-        title = f'The book is <span class="dh-up">{e(_fmt.fixed(abs(gap), 1))} points ahead</span> of Nifty Total Market {so_far}.'
     else:
-        title = f'The book is <span class="dh-down">{e(_fmt.fixed(abs(gap), 1))} points behind</span> Nifty Total Market {so_far}.'
+        # The gap itself (level, N points ahead or behind) is the first screen's headline, brief_head (S237 G1);
+        # this heading names what the section sets the book against.
+        title = "Against Nifty Total Market and NSE’s momentum indices"
     said = []
     if bm.market_mtd is not None:
         said.append(f"Nifty Total Market is {_fmt.moved(bm.market_mtd)} {so_far}.")
@@ -385,10 +398,10 @@ def section_book(bm: di.BookMonth, since: float | None, since_mkt: float | None,
     rows = [{"name": "Nifty Total Market", "sub": "NSE, about 750 stocks"}, {"name": "The book", "sub": "After costs", "bold": True}]
     rows += [{"name": MOMENTUM_NAMES[k], "sub": "NSE"} for k in order]
     cur = [bm.market_mtd, bm.book_mtd] + [mom[k] for k in order]
-    periods, values = [{"key": "cur", "label": f"{month} so far"}], {"cur": [_r2(v) for v in cur]}
+    periods, values = [{"key": "cur", "label": f"{month} so far"}], {"cur": [_unrounded(v) for v in cur]}
     if prev:
         periods.append({"key": "prev", "label": prev["label"]})
-        values["prev"] = [_r2(prev.get("market")), _r2(prev.get("book"))] + [_r2(prev["momentum"].get(k)) for k in order]
+        values["prev"] = [_unrounded(prev.get("market")), _unrounded(prev.get("book"))] + [_unrounded(prev["momentum"].get(k)) for k in order]
     every = [v for vs in values.values() for v in vs if v is not None] + [0.0]
     lo_s, hi_s, step = _month_scale(min(every), max(every))
     n = int(round((hi_s - lo_s) / step))
@@ -412,7 +425,7 @@ def section_book(bm: di.BookMonth, since: float | None, since_mkt: float | None,
             dash_notes[p_["label"]] = mw.not_published()
     dash_line = (mw.column_notes(dash_notes) + " ") if dash_notes else ""
     return [
-        f'<div class="dh-sec">{_kicker("1", f"The book, month so far · {as_of:%b}")}<h2 id="s-month" class="dh-h2">{title if style_lag or gap is None else "Against Nifty Total Market and NSE’s momentum indices"}</h2>'
+        f'<div class="dh-sec">{_kicker("1", f"The book, month so far · {as_of:%b}")}<h2 id="s-month" class="dh-h2">{title}</h2>'
         f'<p class="dh-lede">{e(lede)}</p>{kp}<div class="dh-cap"><b>The month</b><span>to {as_of:%-d %b}, price return</span></div></div>',
         Chart("month", spec, {"note": f"Each line is {step:g}%; filled lines right of the dark zero line are a gain, left a fall.", "n": n}),
         how("Each row is a return for the month: Nifty Total Market (about 750 stocks), the model book, "
@@ -435,8 +448,10 @@ def index_late_note(idx_end: pd.Timestamp, as_of: pd.Timestamp, names: str = "Ni
             f"the book’s are to {pd.Timestamp(as_of):%-d %b}.")
 
 
-def _r2(v):
-    return None if v is None or not np.isfinite(v) else round(float(v), 2)
+def _unrounded(v):
+    """A month figure for the chart and its table, unrounded: both round once, half up, as the tile and the lede do
+    (S264 C08-035: rounded to 2 dp first, 1.245 read +1.3% in the chart and +1.2% on the tile). None when missing."""
+    return None if v is None or not np.isfinite(v) else float(v)
 
 
 def _turnover_html(t: di.Turnover | None, industry: pd.Series) -> str:
@@ -644,11 +659,6 @@ def readings_line(good: int, bad: int, colour: bool = True) -> str:
     if colour:
         g, b = f'<span class="dh-up">{g}</span>', f'<span class="dh-down">{b}</span>'
     return f"On today’s readings, {g} and {b}."
-
-
-def _trail_cell(vals: list[float | None], fmt) -> list[str]:
-    """Three cells: 3 months ago, 1 month ago, now."""
-    return ["–" if v is None else fmt(v) for v in vals]
 
 
 def _long_record_line(long) -> str:
@@ -1437,7 +1447,7 @@ def render_home_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmark_c
         from src.loaders.extra_universe_loader import system_market_caps
         caps = system_market_caps(rank_df["Symbol"].drop_duplicates(), str(FILES["mcap"]))
         if len(caps):
-            share = di.fpi_share_of_value(flows, float(caps.sum()) / 1e7)
+            share = di.fpi_share_of_value(flows, float(caps.sum()) / CRORE)
     # 5. size
     sizes = di.size_table(closes, market, idx_end)
     lists = {}
@@ -1492,7 +1502,7 @@ def render_home_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmark_c
 
     # v8 chart inputs (S151)
     prev = _last_month(ledger, market, momentum, as_of, first_month=(inc + pd.Timedelta(days=1)).to_period("M"))
-    lead_bars = _lead_bars(own, lead)
+    lead_bars = _lead_bars(own)
     fpi_bars = _fpi_bars(nsdl, ev, flows, nse_dii)
     compare = _flow_compare(di.cut_at(_read_csv(FILES["nse_flows"]), as_of), nsdl)
     breadth = _breadth_spec(mkt_line, hist.get("above_200"), idx_end, UNIVERSE_SHORT.get(system, "750"))
@@ -1579,7 +1589,7 @@ def _last_month(ledger: dict, market: pd.Series, momentum: dict, as_of: pd.Times
     return out if out["market"] is not None else None
 
 
-def _lead_bars(spreads: pd.DataFrame | None, lead) -> dict | None:
+def _lead_bars(spreads: pd.DataFrame | None) -> dict | None:
     """Momentum's lead each completed month over the system's whole record (the 750's from December 2021):
     its top fifth less all its members, equal weight, one pair for every bar. A record, so the chart opens
     on all of it (S193 H; owner, 23 Nov 2026: its full record). The month so far was a different pair
@@ -1731,25 +1741,6 @@ def _breadth_spec(n500: pd.Series, above_200: pd.Series | None, as_of: pd.Timest
             "a200": [None if pd.isna(v) else round(float(v), 1) for v in a.values], "uni": universe}
 
 
-def brief_book(bm: di.BookMonth, month: str, fill: pd.Timestamp | None = None) -> str:
-    """Today in brief, the book's sentence (S203 dash.brief.1): against Nifty Total Market, then where momentum is."""
-    if bm.market_mtd is None or bm.book_mtd is None or not bm.momentum_mtd:
-        return ""
-    when = f"Since the {fill:%-d %b} fill," if fill is not None else f"So far in {month},"
-    gap = bm.book_mtd - bm.market_mtd
-    lo, hi = min(bm.momentum_mtd.values()), max(bm.momentum_mtd.values())
-    if _fmt.reads_zero(gap):
-        return f"{when} the book is level with Nifty Total Market."
-    if gap > 0:
-        return f"{when} the book is ahead of Nifty Total Market."
-    if bm.book_mtd >= hi - 0.05:
-        return (f"{when} the book is behind Nifty Total Market but "
-                + ("level with the best momentum index." if abs(bm.book_mtd - hi) < 0.05 else "ahead of every momentum index."))
-    place = ("behind all of NSE’s momentum indices" if bm.book_mtd < lo - 0.05
-             else "within the range of NSE’s momentum indices")
-    return f"{when} the book is behind Nifty Total Market and {place}."
-
-
 def brief_signals(signals: list[dict], average, flows=None) -> str:
     """Today in brief, the signals (S203 dash.brief.3; owner's answer 2: the brief keeps the count)."""
     tested = [x for x in signals if x["test"] is not None]
@@ -1822,7 +1813,8 @@ def brief_lede(n_sells: int, check, signals: list[dict], average, typical, unive
 def _brief(bm: di.BookMonth, n_sells: int, check, signals: list[dict], average, typical, flows=None,
            month: str = "the month", universe: str = "750", fill: pd.Timestamp | None = None,
            as_of: pd.Timestamp | None = None, filled_today: pd.Timestamp | None = None) -> str:
-    bits = [x for x in (brief_book(bm, month, fill),) if x]
+    # The book's sentence is brief_head's; these bits are the fallback brief when it has none (S237 G1).
+    bits = []
     if n_sells:
         # "would": it holds only if prices hold; the sale fills the next session (S193 B, S203 dash.brief.2).
         bits.append(f'<span class="dh-down">{n_sells} holding{"s" if n_sells != 1 else ""} would be sold at the '
@@ -2162,7 +2154,6 @@ HOME_CSS = """
 .dh-sec{padding:var(--sp-6) 0 0;display:flex;flex-direction:column;gap:var(--sp-5)}
 .dh-sec-cont{padding-top:8px}
 .dh-end{border-bottom:1px solid var(--c-rule);padding-bottom:8px}
-.dh-sec-last{border-bottom:0}
 .dh-kick{margin:0;font-size:var(--fs-12);font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--c-muted)}
 .dh .dh-h1{margin:0!important;padding:0!important;font-family:var(--font-serif)!important;font-weight:400!important;font-size:var(--fs-44)!important;line-height:1.08!important;letter-spacing:-.5px!important;max-width:940px}
 .dh .dh-h2{margin:0!important;padding:0!important;font-family:var(--font-serif)!important;font-weight:400!important;font-size:var(--fs-30)!important;line-height:1.15!important;letter-spacing:0!important;max-width:960px}
@@ -2183,16 +2174,8 @@ HOME_CSS = """
 .dh-k-v{font-family:var(--font-serif)!important;font-size:var(--fs-30);font-weight:400;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1.15}
 .dh-k-s{font-size:var(--fs-12);font-weight:600}
 .dh-k-sub{font-size:var(--fs-12);color:var(--c-muted)}
-.dh-fig{margin:0;display:flex;flex-direction:column;gap:var(--sp-2)}
 .dh-cap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-size:var(--fs-13);color:var(--c-muted)}
 .dh-cap b{color:var(--c-ink)}
-.dh-key{display:inline-block;width:10px;height:10px;margin:0 4px 0 10px;vertical-align:middle}
-.dh-bar{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr) 64px;gap:12px;align-items:center;font-size:var(--fs-13)}
-.dh-bar-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dh-bar-t{height:14px;background:var(--c-fill_soft);border-radius:2px;display:block}
-.dh-bar-f{display:block;height:14px;border-radius:2px}
-.dh-bar-v{font-family:var(--font-mono);text-align:right}
-.dh-f-mkt{background:var(--c-muted_2)}.dh-f-book{background:var(--c-ink)}.dh-f-mom{background:var(--c-up_line)}
 .dh-f-pos{background:var(--c-up)}.dh-f-neg{background:var(--c-down)}
 .dh-cols{display:flex;flex-wrap:wrap;gap:var(--sp-5)}
 .dh-col2{flex:2 1 460px;min-width:0}.dh-col1{flex:1 1 280px;min-width:0;display:flex;flex-direction:column;gap:var(--sp-4)}
@@ -2223,7 +2206,6 @@ HOME_CSS = """
 .dh-tab thead th{font-size:var(--fs-12);color:var(--c-muted);font-weight:500;border-bottom:1px solid var(--c-ink)}
 .dh-tab tbody th{font-weight:600}
 .dh-grp-row th{padding-top:16px!important;font-size:var(--fs-13);border-bottom:1px solid var(--c-ink)!important}
-.dh-tab-sw{min-width:760px}
 .dh-num{text-align:right!important;font-family:var(--font-mono);white-space:nowrap;font-variant-numeric:tabular-nums}
 .dh-side{display:block;font-size:var(--fs-12);font-weight:700}
 .dh-tab thead th.dh-num,.dh-hold-h .dh-num{font-family:var(--font-ui);font-weight:500}
@@ -2253,12 +2235,6 @@ HOME_CSS = """
 .dh-gcard>p{margin:0 0 var(--sp-1);font-size:var(--fs-13);color:var(--c-muted)}
 .dh-gc-r{border-top:1px solid var(--c-rule_soft);padding:9px 0;display:flex;flex-direction:column;gap:3px;font-size:var(--fs-13)}
 .dh-gc-1,.dh-gc-2{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
-.dh-gc-3{font-size:var(--fs-12);color:var(--c-muted)}.dh-gc-3 b{color:var(--c-text_2);font-weight:600}
-.dh-qb{font-size:var(--fs-12);font-weight:600;border-radius:var(--r-sm);padding:2px 8px;white-space:nowrap}
-.dh-qb-up{color:var(--c-up);background:var(--c-up_tint)}.dh-qb-imp{color:var(--c-up);background:var(--c-fill)}
-.dh-qb-watch{color:var(--c-caution);background:var(--c-caution_tint)}.dh-qb-down{color:var(--c-down);background:var(--c-down_tint)}
-.dh-groups.dh-groups-1{grid-template-columns:1fr;gap:var(--sp-5)}
-.dh-groups.dh-groups-2{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:var(--sp-5) var(--sp-6);margin-top:var(--sp-2)}
 .dh-tab.dh-tab-s{min-width:0}
 .dh-tab-s th,.dh-tab-s td{padding:6px 10px 6px 0}
 .dh-tr-g{padding-top:12px!important;font-weight:500!important}
@@ -2272,35 +2248,14 @@ HOME_CSS = """
 @media (max-width:600px){.dh-ev{white-space:normal}.dh-tab-sig th:first-child,.dh-tab-sig td:first-child,.dh-tab-sig th[scope=row]{position:sticky;left:0;z-index:1;background:var(--c-white);min-width:140px;max-width:160px}}
 .dh-ev-box{border-left:3px solid var(--c-rule);padding:2px 0 2px 12px;font-size:var(--fs-13)}
 .dh-ev-up{border-left-color:var(--c-up)}
-.dh-mbars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}
-.dh-mb{display:flex;flex-direction:column;min-width:0}
-.dh-mb-l{height:18px;font-family:var(--font-mono);font-size:var(--fs-12);text-align:center}
-.dh-mb-up{height:70px;display:flex;flex-direction:column;justify-content:flex-end;border-bottom:1px solid var(--c-ink)}
-.dh-mb-dn{height:70px;display:flex;flex-direction:column}
-.dh-mb-up i,.dh-mb-dn i{display:block;width:100%}
-.dh-mb-n{font-size:var(--fs-12);text-align:center;color:var(--c-muted)}
 .dh-sizebar{display:flex;height:26px;border-radius:3px;overflow:hidden;font-size:var(--fs-12);font-weight:600}
 .dh-sizebar i{display:flex;align-items:center;padding-left:8px;font-style:normal;white-space:nowrap;overflow:hidden}
 .dh-sz-large{background:var(--c-size_1);color:var(--c-white)}.dh-sz-mid{background:var(--c-size_2);color:var(--c-white)}.dh-sz-small{background:var(--c-size_3);color:var(--c-white)}.dh-sz-micro{background:var(--c-size_4);color:var(--c-ink)}.dh-sz-nano-cap{background:var(--c-size_5);color:var(--c-ink)}.dh-sz-ultra-nano-cap,.dh-sz-outside,.dh-sz-other{background:var(--c-size_6);color:var(--c-ink)}
-.dh-segbar{display:flex;height:40px;border-radius:4px;overflow:hidden;gap:2px}
-.dh-segbar i{display:flex;align-items:center;padding-left:6px;font-style:normal;font-size:var(--fs-12);font-weight:600;white-space:nowrap;overflow:hidden;color:var(--c-white)}
-.dh-seg-strong{background:var(--c-up)}.dh-seg-slow{background:var(--c-up_line);color:var(--c-ink)!important}.dh-seg-turning{background:var(--c-mid);color:var(--c-ink)!important}.dh-seg-weak{background:var(--c-down)}
-.dh-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--sp-5)}
-.dh-card{border:1px solid var(--c-rule_soft);border-radius:4px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}
-.dh-card-strong{border-top:3px solid var(--c-up)}.dh-card-turning{border-top:3px solid var(--c-mid)}.dh-card-weak{border-top:3px solid var(--c-down)}
-.dh-card-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.dh .dh-card-h h3{margin:0!important;padding:0!important;font-size:var(--fs-15)!important}
-.dh-ind{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:8px 0;border-top:1px solid var(--c-rule_soft);font-size:var(--fs-13)}
-.dh-span{grid-column:1/-1}
-.dh-tag{font-size:var(--fs-12);font-weight:600;justify-self:end}
-.dh-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--sp-5)}
-.dh-grp-h{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:6px;border-bottom:2px solid currentColor}
-.dh .dh-grp-h h3{margin:0!important;padding:0!important;font-size:var(--fs-15)!important;color:inherit!important}
 .dh-gl-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
 .dh-gls{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1px;background:var(--c-rule_soft);border:1px solid var(--c-rule_soft)}
 .dh-gl{background:var(--c-white);padding:14px 16px}
 .dh-gl-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px;font-size:var(--fs-13)}
 .dh-gl-h a{font-size:var(--fs-12);font-weight:600;color:var(--c-ink)}
 .dh-gl-r{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-top:1px solid var(--c-fill_soft);font-size:var(--fs-13)}
-@media (max-width:640px){.dh .dh-h1{font-size:var(--fs-36)!important}.dh .dh-h2{font-size:var(--fs-24)!important}.dh-hold{grid-template-columns:minmax(0,1fr) 52px 52px 52px;row-gap:4px}.dh-hold>div:nth-child(2){grid-column:1/-1;grid-row:2}.dh-hold-h{display:none}.dh-hold .dh-badge{grid-column:1/-1;justify-self:start}.dh-bar{grid-template-columns:minmax(0,1fr) 56px;row-gap:4px}.dh-bar-t{grid-column:1/-1;grid-row:2}}
+@media (max-width:640px){.dh .dh-h1{font-size:var(--fs-36)!important}.dh .dh-h2{font-size:var(--fs-24)!important}.dh-hold{grid-template-columns:minmax(0,1fr) 52px 52px 52px;row-gap:4px}.dh-hold>div:nth-child(2){grid-column:1/-1;grid-row:2}.dh-hold-h{display:none}.dh-hold .dh-badge{grid-column:1/-1;justify-self:start}}
 """

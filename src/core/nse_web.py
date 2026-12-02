@@ -15,8 +15,9 @@ from __future__ import annotations
 
 import requests
 
+from src.core.http_headers import BROWSER_UA as UA
+
 WWW_HOSTS = ("https://www.nseindia.in", "https://www.nseindia.com")
-UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/140.0 Safari/537.36"
 
 
 def headers(base: str, page: str, accept: str = "application/json") -> dict[str, str]:

@@ -8,15 +8,13 @@ from __future__ import annotations
 
 import os
 
-from r2.consumers.r2_research import R2ResearchPin, read_pinned_dataset
+from r2.consumers.r2_research import R2ResearchPin, pin_from_ref, read_pinned_dataset
 from src.storage.reader import R2DatasetReader
 from src.storage.r2 import R2Archive, R2Config
 
 ENV_FLAG = "R2_STREAMLIT_READER_ENABLED"
 DATASET_ENV = "R2_STREAMLIT_DATASET"
 DEFAULT_DATASET = "prices/screener"
-
-
 
 
 def enabled() -> bool:
@@ -44,30 +42,12 @@ def configuration_key() -> str:
     ])
 
 
-def read_historical(reader: R2DatasetReader, *, pin: R2ResearchPin | None = None):
-    if not enabled():
-        raise RuntimeError(f"{ENV_FLAG} is disabled")
-    if pin is None:
-        ref = reader.resolve_current(configured_dataset())
-        pin = R2ResearchPin(
-            dataset=ref.dataset,
-            as_of=ref.as_of,
-            revision_sha256=ref.revision_sha256,
-        )
-    return read_pinned_dataset(reader, pin=pin)
-
-
 def current_screener_pin() -> R2ResearchPin:
     """The configured dataset's current revision: one small pointer read, no data."""
     if not enabled():
         raise RuntimeError(f"{ENV_FLAG} is disabled")
     reader = R2DatasetReader(R2Archive(R2Config.from_env()))
-    ref = reader.resolve_current(configured_dataset())
-    return R2ResearchPin(
-        dataset=ref.dataset,
-        as_of=ref.as_of,
-        revision_sha256=ref.revision_sha256,
-    )
+    return pin_from_ref(reader.resolve_current(configured_dataset()))
 
 
 def read_screener_revision(pin: R2ResearchPin):

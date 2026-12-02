@@ -24,6 +24,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
+from src.engine import backtest_page as bp
 from src.engine import book_exposure as bx
 from src.engine import dashboard_insights as di
 from src.engine import portfolio_report as pr
@@ -250,7 +251,12 @@ def _systems(prices, benchmark_close, system, market, as_of) -> list[tuple]:
             lm = {}
         months = {pd.Period(k, "M"): float(v["strategy"]) * 100 for k, v in (led.get("months") or {}).items()
                   if v.get("strategy") is not None}
-        if lm.get("mtd_period") and lm.get("strategy_mtd") is not None:
+        # The re-run's month in progress only after the ledger's last frozen month: on a month's first session a
+        # lagging price file can leave the re-run in the month the ledger has just frozen, and a frozen month is
+        # read from the ledger, never recomputed (S264 C09-016; the guard build_portfolio_history has).
+        last_frozen = max((pd.Period(k, "M") for k in (led.get("months") or {})), default=None)
+        if (lm.get("mtd_period") and lm.get("strategy_mtd") is not None
+                and (last_frozen is None or pd.Period(lm["mtd_period"], "M") > last_frozen)):
             months[pd.Period(lm["mtd_period"], "M")] = float(lm["strategy_mtd"]) * 100
         if months:
             got[sid] = (inception(sid), months, {pd.Period(k, "M") for k in (led.get("months") or {})})
@@ -441,6 +447,14 @@ def holdings_spec(p: Page) -> dict:
     hc = int(round((1 - float(p.cfg.get("high_pct", 0.8))) * 100))
     cut = int(p.cfg.get("buffer_n", 40))
     word = {"strong": ("Strong", "up"), "turning": ("Turning", "turning"), "weak": ("Weak", "down")}
+    # Past a sell rule's line or not: exit_watch's own test on the unrounded figures, as Actions reads it. The
+    # figures go to the page unrounded and are rounded there for display only (S264 C09-003: rounded to 1 dp first,
+    # 19.96% below the high counted as past −20%, which the engine keeps, and 0.04% below the 50D EMA did not count
+    # as below it, which the engine sells).
+    from src.engine.exit_watch import Rules, assess
+    ok = assess(p.rank_df, [str(s) for s in t["Symbol"]], Rules(buffer_n=cut, high_pct=float(p.cfg.get("high_pct", 0.8))))
+    ok = ok.set_index("Symbol") if len(ok) else pd.DataFrame(columns=["EMA ok", "High ok"])
+    ema_ok, high_ok = ok.get("EMA ok", pd.Series(dtype=object)), ok.get("High ok", pd.Series(dtype=object))
     rows = []
     for _, h in t.iterrows():
         s = str(h["Symbol"])
@@ -461,7 +475,10 @@ def holdings_spec(p: Page) -> dict:
                      # stopped the whole page (1 Dec 2026, Nano Cap: "Out of range float values ... nan").
                      "dayp": None if pd.isna(h.get("Day P&L %")) else float(h.get("Day P&L %") or 0), "pnl": round(float(h["P&L since Rebalance (₹)"])),
                      "ret": float(h["Return since Entry %"]),
-                     "ema": None if pd.isna(ema) else round(float(ema), 1), "hi": None if pd.isna(hi) else round(float(hi), 1),
+                     "ema": None if pd.isna(ema) else float(ema), "hi": None if pd.isna(hi) else float(hi),
+                     # A figure on file means the stock is ranked, so exit_watch has its flag.
+                     "ema_out": bool(pd.notna(ema) and not ema_ok.get(s, True)),
+                     "hi_out": bool(pd.notna(hi) and not high_ok.get(s, True)),
                      "r3": tr[0], "r1": tr[1], "rn": tr[2]})
     val = sum(x["val"] for x in rows)
     prev = float(pd.to_numeric(t["Previous Value (₹)"], errors="coerce").sum())
@@ -469,8 +486,8 @@ def holdings_spec(p: Page) -> dict:
     dayr = float(pd.to_numeric(t["Day P&L (₹)"], errors="coerce").sum())
     foot = {"val": val, "w": float(sum(x["w"] for x in rows)), "day": (val / prev - 1) * 100 if prev else 0.0, "dayr": dayr,
             "pnl": float(sum(x["pnl"] for x in rows)), "since_fill": (val / rebal - 1) * 100 if rebal else 0.0,
-            "below_ema": sum(1 for x in rows if x["ema"] is not None and x["ema"] < 0),
-            "past_high": sum(1 for x in rows if x["hi"] is not None and x["hi"] <= -hc),
+            "below_ema": sum(1 for x in rows if x["ema_out"]),
+            "past_high": sum(1 for x in rows if x["hi_out"]),
             "past_rank": sum(1 for x in rows if x["rn"] is None or x["rn"] > cut)}
     fill = pd.to_datetime(p.meta.get("fill_date"), errors="coerce")
     fill_s = dshort(fill) if pd.notna(fill) else ""
@@ -727,11 +744,6 @@ def book_size_groups(p: Page) -> list[tuple[str, float]]:
     return [(_fmt.size(k), float(v)) for k, v in last.items() if v > 0][:2]
 
 
-def book_size_words(p: Page) -> str:
-    """"Small Cap and Micro Cap": the two largest size groups, or "" when none is recorded."""
-    return " and ".join(n for n, _ in book_size_groups(p))
-
-
 def yardstick_line(p: Page) -> str:
     """Why Nifty Total Market is not the book's only yardstick (S203 pf.ret.4): "most" only when the two largest size
     groups hold half the book or more; nothing when the record holds no size split (it named Small Cap and Micro Cap
@@ -779,7 +791,7 @@ def tracking_line(te: float) -> str:
     """What a tracking error means, in one definition (S203 pf.eq.9; owner's answer 7: no worked +10% example)."""
     return (f"A tracking error of {_fmt.fixed(te, 1)}% means the book’s return over 12 months usually lands within about "
             f"{_fmt.fixed(te, 1)} points of Nifty Total Market’s, two years in three. On a typical day the two differ by about "
-            f"{_fmt.fixed(te / np.sqrt(pr.YEAR), 1)} points (tracking error ÷ √252).")
+            f"{_fmt.fixed(te / np.sqrt(pr.YEAR), 1)} points (tracking error ÷ √{pr.YEAR}).")   # one constant (S264 T03-022)
 
 
 def section_equity(p: Page) -> list:
@@ -909,10 +921,7 @@ def calendar_html(p: Page, show: str = "All") -> tuple[str, str, str]:
     # Calendar and financial years
     ys = ""
     for y, row in cal.items():
-        sl = p.equity[(p.equity.index.year == y) | (p.equity.index == pd.Timestamp(year=y - 1, month=12, day=31))]
-        fy = pr.falls(sl)
-        ml = pr._clean(p.market)
-        fm = pr.falls(ml[(ml.index.year == y) | (ml.index == ml.loc[:pd.Timestamp(year=y - 1, month=12, day=31)].index.max())])
+        fy, fm = pr.falls(pr.year_slice(p.equity, y)), pr.falls(pr.year_slice(p.market, y))
         bk, mk = row["book"], row["market"]
         ahead = sum(1 for a, c in zip(bk["months"], mk["months"]) if a is not None and c is not None and a > c)
         nmon = sum(1 for a in bk["months"] if a is not None)
@@ -988,8 +997,13 @@ def trade_stats(p: Page) -> dict:
         return {}
     closed = t[(t["Status"] == "Closed") & t["Return %"].notna()].copy()
     closed["r"] = closed["Return %"].astype(float) * 100
-    win, loss = closed[closed.r > 0], closed[closed.r <= 0]
-    hold = pd.to_numeric(closed["Holding (Days)"], errors="coerce")
+    # The counts, wins and losses are the Backtest's (S264 C09-009: a 0.0% trade was a loss here, neither there).
+    k = bp.trade_stats(t)
+
+    def pc(key: str) -> float | None:
+        """An engine return, a fraction, in percent as this page shows it."""
+        v = k.get(key)
+        return None if v is None else float(v) * 100
     exits = []
     hc = int(round((1 - float(p.cfg.get("high_pct", 0.8))) * 100))
     cut = int(p.cfg.get("buffer_n", 40))
@@ -1005,11 +1019,9 @@ def trade_stats(p: Page) -> dict:
             bought.append((start, int(g["Action"].str.contains("BUY").sum()), int(g["Action"].str.contains("SELL").sum()),
                            int(g["Action"].str.contains("HOLD").sum())))
     bought.sort()
-    return {"closed": len(closed), "open": int((t["Status"] == "Open").sum()), "wins": len(win),
-            "avg_win": float(win.r.mean()) if len(win) else None, "med_win": float(win.r.median()) if len(win) else None,
-            "avg_loss": float(loss.r.mean()) if len(loss) else None, "med_loss": float(loss.r.median()) if len(loss) else None,
-            "hold": float(hold.median()), "hold_win": float(pd.to_numeric(win["Holding (Days)"]).median()) if len(win) else None,
-            "hold_loss": float(pd.to_numeric(loss["Holding (Days)"]).median()) if len(loss) else None,
+    return {"closed": k.get("closed", 0), "open": k.get("open", 0), "wins": round(k.get("won", 0.0) * k.get("closed", 0)),
+            "avg_win": pc("avg_win"), "med_win": pc("med_win"), "avg_loss": pc("avg_loss"), "med_loss": pc("med_loss"),
+            "hold": k.get("median_days", float("nan")), "hold_win": k.get("hold_win"), "hold_loss": k.get("hold_loss"),
             "exits": exits, "best": closed.nlargest(3, "r"), "worst": closed.nsmallest(3, "r"), "rebal": bought}
 
 
@@ -1185,34 +1197,12 @@ PF_CSS = """
 .pf-hl th,.pf-hl td{background:var(--c-fill_soft)}
 .dh-tab.pf-grid{min-width:1060px}.pf-grid th,.pf-grid td{padding:7px 10px 7px 0}.pf-q{border-left:1px solid var(--c-rule)}
 .pf-yr th{font-weight:700;padding-top:12px!important;border-bottom:1px solid var(--c-rule)!important}.pf-ghost th{font-weight:400}
-.pf-tall{max-height:380px;overflow:auto;border:1px solid var(--c-rule_soft);border-radius:4px}
-.dh-tab.pf-log{min-width:860px;font-size:var(--fs-12)}.pf-log th,.pf-log td{padding:5px 10px;white-space:nowrap;width:1%}
-.pf-log td:last-child,.pf-log th:last-child{width:auto;white-space:normal}
-.pf-log thead th{position:sticky;top:0;background:var(--c-white);z-index:1}
 .dh-tab.pf-sys{width:auto}.pf-sys th,.pf-sys td{padding-right:24px}
 .pf-sec .dh-tab tbody th,.pf-nw tbody th{white-space:nowrap}.pf-sec .dh-tab thead th.dh-num{white-space:normal;vertical-align:bottom}
 @media (max-width:640px){.pf-four{grid-template-columns:1fr 1fr}.pf-head .pf-five .dh-kpi:last-child{grid-column:auto}.pf-head .pf-five .dh-kpi:first-child{grid-column:1/-1}.pf-sec .pf-five .dh-kpi:last-child:nth-child(odd){grid-column:1/-1}.dh .pf-h2{font-size:var(--fs-24)!important}.dh .pf-title{font-size:var(--fs-36)!important}
 .pf-ihead,.pf-irow{grid-template-columns:minmax(0,1fr) 84px 48px 50px;gap:4px 10px}.pf-nm small{display:block;margin:0}
 .pf-ihead>span:nth-child(4),.pf-ihead>span:nth-child(6),.pf-irow>span:nth-child(4),.pf-irow>span:nth-child(6){display:none}}
 """
-
-
-def page_parts(p: Page) -> list:
-    """Everything but the widgets, in order (for tests and the requirements check)."""
-    s = trade_stats(p)
-    grid, years, fys = calendar_html(p)
-    parts = header(p) + section_book(p) + section_exposure(p) + section_returns(p) + section_equity(p)
-    parts += ['<section class="dh-sec pf-sec">', _head("pf-cal", "Calendar returns", "every month, quarter and year; each new year adds a row"),
-              '<div class="dh-cap"><b>Month by month</b><span>the book’s lead over Nifty Total Market, points</span></div>',
-              Chart("bars", {**month_bars_spec(p), "range": MONTH_RANGE}, {"label": "The book's lead over Nifty Total Market by month"}),
-              '<div class="dh-cap"><b>Months and quarters</b></div>', grid,
-              f'<div class="dh-pair"><div><div class="dh-cap"><b>Calendar years</b><span>January to December</span></div>{years}</div>'
-              f'<div><div class="dh-cap"><b>Financial years</b><span>April to March</span></div>{fys}</div></div>',
-              f'<p class="dh-note">{_frozen_note(p)}Momentum 50 is NSE’s Nifty500 Momentum 50, a '
-              'momentum index to judge the strategy by.</p>', *provenance_parts(p), '</section>', END]
-    parts += day_section(p) + section_trades_top(p, s) + ["</section>"]
-    parts += section_systems(p) + [f'<p class="dh-foot">{_fmt.data_to_html(p.as_of)}.</p>']
-    return parts
 
 
 def render(prices: pd.DataFrame, rank_df: pd.DataFrame) -> None:
@@ -1294,4 +1284,4 @@ def render(prices: pd.DataFrame, rank_df: pd.DataFrame) -> None:
     emit([END] + section_systems(p) + [f'<p class="dh-foot">{_fmt.data_to_html(p.as_of)}.</p>'])
 
 
-__all__ = ["render", "gather", "page_parts", "html_of", "Page"]
+__all__ = ["render", "gather", "html_of", "Page"]

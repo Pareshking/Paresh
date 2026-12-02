@@ -42,6 +42,7 @@ from collections.abc import Sequence
 import pandas as pd
 import requests
 
+from src.core import http_headers as _http_headers
 from src.core import startup_metrics as metrics
 from src.core.config import (
     SCREENER_DAYS,
@@ -54,13 +55,7 @@ from src.core.logger import logger
 from src.loaders.screener_restatement import rebase_store
 
 BASE = "https://www.screener.in"
-HTTP_HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
-        "(KHTML, like Gecko) Chrome/120.0 Safari/537.36"
-    ),
-    "Accept-Language": "en-US,en;q=0.9",
-}
+HTTP_HEADERS = _http_headers.SCREENER
 _ID_RE = re.compile(r"/api/company/(\d+)/")
 
 

@@ -33,9 +33,15 @@ import subprocess
 import time
 import zipfile
 
+import sys
+from pathlib import Path
+
 import pandas as pd
 
-HEADERS = ["-A", "Mozilla/5.0", "-e", "https://www.bseindia.com/markets/MarketInfo/BhavCopy.aspx"]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # src/ (http_headers), however the script is started
+from src.core.http_headers import BSE_REFERER, curl_args  # noqa: E402
+
+HEADERS = curl_args(BSE_REFERER)
 BASE = "https://www.bseindia.com/download/BhavCopy/Equity/"
 LAST_LEGACY_DAY = pd.Timestamp("2024-07-05")
 

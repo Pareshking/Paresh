@@ -2,7 +2,7 @@
 
 The report is [`../CODE_AUDIT_2026-12-02.md`](../CODE_AUDIT_2026-12-02.md).
 
-- `ALL_FINDINGS.tsv`: every finding, one row each. Columns: final severity after phase D, status, report group, category, `file:line`, the defect, the fix, how it was verified, and the verifier's verdict.
+- `ALL_FINDINGS.tsv`: every finding, one row each. Columns: final severity after phase D, status, report group, category, `file:line`, the defect, the fix, how it was verified, and the verifier's verdict. The status column names the pull request that closed each finding (#757, #761, #763, #764 and the dead-CSS PR, read from their descriptions on 2 Dec 2026); `docs/TODO.md`'s S264 row holds the current state.
 - `findings/<batch>.findings.md`: the full text of each finding: quoted code, executed proofs, impact, and what was not checked. `D2` holds the gap hunt; `X00` holds the cross-cutting mechanical findings.
 - `coverage/<batch>.coverage_files.tsv`: each file's `lines_read` (1-N, checked against its real line count) and notes.
 - `verdicts_lead.tsv`, `D1a.verdicts.tsv`, `D1b.verdicts.tsv`: the phase D verdict on every P0/P1 finding.

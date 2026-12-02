@@ -19,7 +19,13 @@ from .manifest import MANIFEST_SCHEMA_VERSION, sha256_bytes
 from .r2 import R2Archive
 
 
-_CURRENT_POINTER = re.compile(r"\d{4}-\d{2}-\d{2}/current\.json")
+# The as_of segment of an R2 key: a day (YYYY-MM-DD) for daily data, or a month
+# (YYYY-MM) for the monthly record freezes, which are filed by month
+# (record/freezes/<system>/2026-11/..., S185). One pattern for every reader and
+# audit of the keys: a check that knew only the day form raised on the first
+# freeze manifest, or skipped the freezes as "no date" (S264 C12-018).
+AS_OF = re.compile(r"[0-9]{4}-[0-9]{2}(?:-[0-9]{2})?")
+_CURRENT_POINTER = re.compile(rf"(?:{AS_OF.pattern})/current\.json")
 
 
 class R2DatasetIntegrityError(RuntimeError):
@@ -47,13 +53,23 @@ def _json(body: bytes, label: str) -> dict[str, Any]:
 
 
 def _canonical_as_of(value: str) -> str:
-    """A manifest's as_of in canonical form: a day (YYYY-MM-DD) for daily data, or a
-    month (YYYY-MM) for the monthly record freezes, which are filed by month. Raises
-    ValueError for anything else, so a malformed as_of still fails the integrity check."""
-    if re.fullmatch(r"\d{4}-\d{2}", value):
-        date.fromisoformat(f"{value}-01")
-        return value
-    return date.fromisoformat(value).isoformat()
+    """An as_of in canonical form (`AS_OF`): a real day (YYYY-MM-DD) or a real month
+    (YYYY-MM). Raises ValueError for anything else (2026-9-18, 20260918, 2026-13, a
+    timestamp), so a malformed as_of still fails the integrity check."""
+    if not AS_OF.fullmatch(value):
+        raise ValueError(f"as_of must be YYYY-MM-DD or YYYY-MM: {value!r}")
+    date.fromisoformat(value if len(value) == 10 else f"{value}-01")
+    return value
+
+
+def _checked_as_of(as_of: str) -> str:
+    """`as_of` as given by a caller, or R2DatasetIntegrityError when it is not canonical."""
+    try:
+        return _canonical_as_of(as_of)
+    except (TypeError, ValueError) as exc:
+        raise R2DatasetIntegrityError(
+            f"invalid as_of date: {as_of!r} (YYYY-MM-DD, or YYYY-MM for a month)"
+        ) from exc
 
 
 class R2DatasetReader:
@@ -68,7 +84,8 @@ class R2DatasetReader:
             return self._resolve_pointer(key, expected_dataset=dataset, expected_as_of=as_of)
 
         prefix = f"archive/manifests/{dataset}/"
-        # Only pointers DIRECTLY under this dataset: <prefix><YYYY-MM-DD>/current.json.
+        # Only pointers DIRECTLY under this dataset: <prefix><as_of>/current.json,
+        # the as_of a day or (a record freeze) a month.
         # The listing is a prefix match, so "prices/yahoo" also returned every
         # pointer of "prices/yahoo/raw", and "raw/..." sorts after any date --
         # resolve_current("prices/yahoo") then picked the raw pointer and failed
@@ -90,12 +107,7 @@ class R2DatasetReader:
         the source of truth for historical consumers; a mutable pointer is only
         a convenience index and must never be required for PIT research.
         """
-        try:
-            normalized_as_of = date.fromisoformat(as_of).isoformat()
-        except (TypeError, ValueError) as exc:
-            raise R2DatasetIntegrityError(f"invalid as_of date: {as_of!r}") from exc
-        if normalized_as_of != as_of:
-            raise R2DatasetIntegrityError(f"as_of must be ISO YYYY-MM-DD: {as_of!r}")
+        _checked_as_of(as_of)
 
         prefix = f"archive/manifests/{dataset}/{as_of}/revisions/"
         keys = sorted(
@@ -141,12 +153,7 @@ class R2DatasetReader:
         as_of: str,
         revision_sha256: str,
     ) -> R2DatasetRef:
-        try:
-            normalized_as_of = date.fromisoformat(as_of).isoformat()
-        except (TypeError, ValueError) as exc:
-            raise R2DatasetIntegrityError(f"invalid as_of date: {as_of!r}") from exc
-        if normalized_as_of != as_of:
-            raise R2DatasetIntegrityError(f"as_of must be ISO YYYY-MM-DD: {as_of!r}")
+        _checked_as_of(as_of)
         if len(revision_sha256) != 64 or any(
             char not in "0123456789abcdef" for char in revision_sha256
         ):
@@ -197,12 +204,6 @@ class R2DatasetReader:
         from io import BytesIO
 
         return pd.read_parquet(BytesIO(self.read_bytes(ref)))
-
-    def read_current_parquet(
-        self, dataset: str, *, as_of: str | None = None
-    ) -> tuple[R2DatasetRef, pd.DataFrame]:
-        ref = self.resolve_current(dataset, as_of=as_of)
-        return ref, self.read_parquet(ref)
 
     def _resolve_pointer(
         self,
@@ -273,10 +274,10 @@ class R2DatasetReader:
             raise R2DatasetIntegrityError("manifest dataset mismatch")
         manifest_as_of = str(manifest.get("as_of", ""))
         try:
-            normalized_as_of = _canonical_as_of(manifest_as_of)
+            _canonical_as_of(manifest_as_of)
         except (TypeError, ValueError) as exc:
             raise R2DatasetIntegrityError("manifest has invalid as_of") from exc
-        if normalized_as_of != manifest_as_of or manifest_as_of != as_of:
+        if manifest_as_of != as_of:
             raise R2DatasetIntegrityError("manifest as_of mismatch")
         if str(manifest.get("sha256", "")) != revision_sha256:
             raise R2DatasetIntegrityError("manifest SHA does not match revision identity")

@@ -183,14 +183,13 @@ def record_run_uncached(adj_close: pd.DataFrame, benchmark_close: pd.Series | No
             # Former members after the frame, as the freeze adds them (update_track_record): the
             # frame is built from adj_close, so the columns added above were lost here (S259).
             prices, events = former_members.with_former_members(nse, membership), []
-            # The frame may run past the other source's last session (NSE's file is
-            # ahead on the first working day): the window is counted back from its end.
-            months = months_to_cover(pd.Timestamp(prices.index[-1]), start)
     # The strategy and benchmark are one comparison. Never let one side run
     # past the other side's latest completed close.
     prices, benchmark_close = _align_benchmark_to_price_as_of(prices, benchmark_close)
     if prices.empty:
         return {}
+    # Counted back from the aligned frame's end: NSE's file can run a session past the other source
+    # on the first working day (S264 C05-012: an earlier count above was always overwritten here).
     months = months_to_cover(pd.Timestamp(prices.index[-1]), start)
     # Recounted on the aligned frame, so the first-month floor applies again:
     # without it Nano Cap and Combined asked for 0 months in October 2026 and

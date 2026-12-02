@@ -148,20 +148,121 @@ def test_the_ema_warm_up_is_the_screener_s_and_only_from_its_date():
     assert pd.notna(before["NEW"]), "the old rule still quotes an EMA from 12 prints"
 
 
-def test_every_month_the_record_has_frozen_is_before_the_warm_up_date():
-    """The guarantee that the record to date cannot change: there is no frozen
-    month whose signal falls on or after the rule's date."""
+def _signal_of(book_month: str) -> pd.Timestamp | None:
+    """The session whose close signalled `book_month`'s book, by the engine's own rule
+    (rebalance_calendar.signal_day: the last NSE session of the month before up to the
+    December 2026 book, the second-last from January 2027). None where NSE's holiday
+    list does not cover that year."""
+    from src.engine import rebalance_calendar as rc
+
+    return rc.signal_day(pd.Period(book_month, freq="M") - 1, pd.DatetimeIndex([]))
+
+
+def _warm_up_reaches_back(ledger: dict, cfg: dict, warm_from: str) -> list[str]:
+    """Frozen months where the EMA warm-up and the record disagree; [] when none do.
+
+    The engine applies the warm-up at signals on or after `warm_from`. A month is
+    struck with it exactly when its own signal is on or after that date, and the
+    ledger stores, per month, the fingerprint of the configuration it was frozen
+    under (config_fingerprint_for_month), which leaves out a rule whose date is
+    after the month's start. So for every frozen month: the engine's gate at its
+    signal and its configuration must agree on the rule, and its stored fingerprint
+    must be that configuration's. The ledger holds no signal date; the signal is
+    placed by the same calendar rule the engine uses, and only a month whose signal
+    could fall either side of `warm_from` needs the exact session.
+    """
+    from src.engine.track_record import config_fingerprint_for_month, config_for_month
+
+    cutoff = pd.Timestamp(warm_from).normalize()
+    out = []
+    for key, entry in sorted(ledger.get("months", {}).items()):
+        before = pd.Period(key, freq="M") - 1            # the month whose close signals this book
+        signal = _signal_of(key)
+        if signal is not None:
+            governed, when = pd.Timestamp(signal).normalize() >= cutoff, f"signalled {signal.date()}"
+        elif cutoff > before.end_time:
+            governed, when = False, f"signalled in {before}"
+        elif cutoff <= before.start_time:
+            governed, when = True, f"signalled in {before}"
+        else:
+            out.append(f"{key}: NSE's calendar does not place its signal, and {cutoff.date()} falls in {before}")
+            continue
+        listed = "ema_warmup_from" in config_for_month(cfg, key)
+        if governed != listed:
+            out.append(f"{key} ({when}): the engine {'applies' if governed else 'leaves out'} the "
+                       f"warm-up, the month's configuration {'includes' if listed else 'leaves it out'}")
+        expected = config_fingerprint_for_month(cfg, key)
+        if entry.get("config") != expected:
+            out.append(f"{key} ({when}): frozen under {entry.get('config')}, today's code says {expected}")
+    return out
+
+
+def _live_ledger() -> dict:
     import json
     import pathlib
 
-    import pandas as pd
+    return json.loads((pathlib.Path(__file__).resolve().parents[1]
+                       / "data" / "track_record.json").read_text(encoding="utf-8"))
 
+
+def test_no_frozen_month_is_replayed_under_a_warm_up_it_was_not_struck_with():
+    """The guarantee that the record to date cannot change: the warm-up reaches only
+    months signalled on or after its date, and those were frozen with it. Months
+    signalled before it (2026-01 to 2026-11, the November book at the 30 Oct close)
+    are replayed without it, as they were struck.
+
+    It compared each month's FIRST DAY with the date (S264 T03-011), so the 2026-12
+    book, signalled at the 30 Nov close and frozen with the rule on 1 Jan 2027,
+    would have turned every PR red with nothing wrong."""
     from src.engine import backtester as bt
+    from src.engine.track_record import TRACK_RECORD_CONFIG as cfg
 
-    rec = json.loads((pathlib.Path(__file__).resolve().parents[1]
-                      / "data" / "track_record.json").read_text())
-    cutoff = pd.Timestamp(bt.EMA_WARMUP_FROM).normalize()
-    for month in rec.get("months", {}):
-        # A month is governed by the signal on the last session before it.
-        signal = pd.Period(month, freq="M").start_time.normalize()
-        assert signal <= cutoff, f"{month} is governed on or after {cutoff.date()}"
+    assert cfg["ema_warmup_from"] == bt.EMA_WARMUP_FROM     # the record's runs and the Screener's, one date
+    ledger = _live_ledger()
+    assert ledger["months"]
+    assert _warm_up_reaches_back(ledger, cfg, bt.EMA_WARMUP_FROM) == []
+
+
+def _with_month(tmp_path, ledger: dict, key: str, config: str) -> dict:
+    """A tmp copy of the ledger with `key` frozen under `config` (data/ is not touched)."""
+    import json
+
+    out = json.loads(json.dumps(ledger))
+    last = out["months"][max(out["months"])]
+    out["months"][key] = {**last, "config": config, "origin": "recorded"}
+    path = tmp_path / "track_record.json"
+    path.write_text(json.dumps(out), encoding="utf-8")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def test_a_book_signalled_on_the_warm_up_date_and_frozen_with_it_passes(tmp_path):
+    from src.engine import backtester as bt
+    from src.engine.track_record import TRACK_RECORD_CONFIG as cfg
+    from src.engine.track_record import config_fingerprint_for_month
+
+    cutoff = pd.Timestamp(bt.EMA_WARMUP_FROM)
+    assert _signal_of("2026-12") == cutoff                     # the 30 Nov close, on the date itself
+    assert pd.Period("2026-12", freq="M").start_time > cutoff  # what the old check compared, and failed on
+    ledger = _with_month(tmp_path, _live_ledger(), "2026-12", config_fingerprint_for_month(cfg, "2026-12"))
+    ledger = _with_month(tmp_path, ledger, "2027-01", config_fingerprint_for_month(cfg, "2027-01"))
+    assert _warm_up_reaches_back(ledger, cfg, bt.EMA_WARMUP_FROM) == []
+
+
+def test_the_guard_still_catches_the_warm_up_reaching_a_frozen_month(tmp_path):
+    from src.engine import backtester as bt
+    from src.engine.track_record import TRACK_RECORD_CONFIG as cfg
+    from src.engine.track_record import config_fingerprint_for_month
+
+    live = _live_ledger()
+    # The engine's date moved back onto the November book (signalled 30 Oct 2026).
+    got = _warm_up_reaches_back(live, cfg, "2026-10-30")
+    assert any(m.startswith("2026-11 (signalled 2026-10-30): the engine applies") for m in got), got
+    # The record's date moved with it: November's fingerprint is no longer the one it was frozen under.
+    moved = {**cfg, "ema_warmup_from": "2026-10-30"}
+    got = _warm_up_reaches_back(live, moved, "2026-10-30")
+    assert any(m.startswith("2026-11 (signalled 2026-10-30): frozen under") for m in got), got
+    # A December book frozen without the rule, though its signal is on the date.
+    old = config_fingerprint_for_month(cfg, "2026-11")
+    got = _warm_up_reaches_back(_with_month(tmp_path, live, "2026-12", old), cfg, bt.EMA_WARMUP_FROM)
+    assert got == [f"2026-12 (signalled 2026-11-30): frozen under {old}, today's code says "
+                   f"{config_fingerprint_for_month(cfg, '2026-12')}"]

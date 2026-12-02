@@ -1,5 +1,5 @@
 """
-Unit tests for quantitative engines: MomentumEngine, PortfolioOptimizer, Backtester, and Breadth.
+Unit tests for quantitative engines: MomentumEngine, the portfolio weights, Backtester, and Breadth.
 """
 
 import os
@@ -13,7 +13,7 @@ if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
 from src.engine.momentum import MomentumEngine
-from src.engine.portfolio import PortfolioOptimizer
+from src.engine.portfolio import INV_VOL_WINDOW, apply_caps, inverse_volatility
 from src.engine.backtester import run_backtest
 
 
@@ -72,15 +72,12 @@ def test_portfolio_optimizer(sample_market_data):
     sec_map = dict(
         zip(symbols, ["IT", "IT", "Energy", "Banking", "Banking", "FMCG"])
     )
-    opt = PortfolioOptimizer(log_rets, sector_map=sec_map)
+    w_eq = pd.Series(1.0 / len(symbols), index=symbols)
 
-    w_eq = opt.equal_weight(symbols)
-    assert np.isclose(w_eq.sum(), 1.0)
-
-    w_iv = opt.inverse_volatility(symbols)
+    w_iv = inverse_volatility(log_rets.iloc[-INV_VOL_WINDOW:], symbols)
     assert np.isclose(w_iv.sum(), 1.0)
 
-    w_constr = opt.apply_constraints(w_eq, sector_cap=0.40, stock_cap=0.25)
+    w_constr = apply_caps(w_eq, sec_map, sector_cap=0.40, stock_cap=0.25)
     assert np.isclose(w_constr.sum(), 1.0)
     assert (w_constr <= 0.25 + 1e-6).all()
 

@@ -4,8 +4,8 @@
 Heavy: one full History-from-2010 backtest per combination, so it runs on a
 laptop, not on Streamlit Cloud. Two steps:
 
-    python scripts/research_lookback_sweep.py run --out DIR [--workers 4] [--index nifty_500]
-    python scripts/research_lookback_sweep.py report --out DIR
+    python scripts/research/lookback_sweep.py run --out DIR [--workers 4] [--index nifty_500]
+    python scripts/research/lookback_sweep.py report --out DIR
 
 `run` backtests every weight mix on a 0.25 grid (70 mixes: every way to give
 four quarters to five windows) plus the live weights and equal weights, with
@@ -47,7 +47,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from src.core.config import BENCHMARK_SYMBOL, BENCHMARK_SYMBOL_N50  # noqa: E402

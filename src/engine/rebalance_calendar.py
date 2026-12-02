@@ -33,6 +33,12 @@ LAST_SESSION_FILL_FROM = "2027-01"
 # Research runs that apply the rule throughout their history (the Backtest
 # page's "as tested", like hold_cap_from=None for the six-monthly reset).
 THROUGHOUT = "1990-01"
+# The monthly trade timing in words, one phrase for every place that states it: the
+# Backtest's settings help, its "What was tested" line, its download's rules and the
+# Guide's five steps (S264 C08-016, C08-049; the rule is S245, owner 1 Dec 2026).
+TIMING = "ranked on the month’s second-last close, bought at its last close"
+# The record's rule up to the December 2026 book, said only where a run used it.
+TIMING_BEFORE = "ranked on the month’s last close, bought at the next month’s first session"
 
 
 def _period(value) -> pd.Period | None:
@@ -106,12 +112,11 @@ def fill_book(fill) -> pd.Timestamp:
     return m.to_timestamp()
 
 
-def next_rebalance(as_of, rule_from=LAST_SESSION_FILL_FROM,
-                   held: pd.DatetimeIndex | None = None) -> tuple[pd.Timestamp, pd.Timestamp]:
-    """The next (signal, fill) on or after `as_of`, by NSE's calendar."""
+def next_rebalance(as_of, rule_from=LAST_SESSION_FILL_FROM) -> tuple[pd.Timestamp, pd.Timestamp]:
+    """The next (signal, fill) on or after `as_of`, by NSE's calendar (weekdays for a year its list lacks).
+
+    (A `held` argument no caller passed, filtered and never read, went on 2 Dec 2026: S264 C05-037.)"""
     as_of = pd.Timestamp(as_of).normalize()
-    held = pd.DatetimeIndex([] if held is None else held)
-    held = held[held <= as_of]
     for k in range(0, 3):
         month = as_of.to_period("M") + k
         sessions = _calendar_sessions(month)

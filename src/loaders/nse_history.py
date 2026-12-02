@@ -148,12 +148,38 @@ def r2_days(archive, dataset: str = R2_PRICES) -> set[date]:
     return out
 
 
+def merge_actions(bc_rows: pd.DataFrame | None, lists: list[pd.DataFrame]) -> pd.DataFrame:
+    """NSE's daily Bc rows and its yearly lists, re-classified, one row per action.
+
+    The one merge for every reader of NSE's actions on R2 (S264 C02-020): the long file
+    (scripts/nse_history_audit.read_actions) and read_r2 (the NSE two-year closes, the
+    former members' NSE tail, the three-source vote). Rows are tagged "bc" or "list". The
+    yearly lists come first, so a row both carry keeps its "list" tag, and of a Bc row
+    several days carry, the newest day's copy is kept. A Bc row whose ex-date is the
+    yearly list's date with day and month swapped is dropped (nse_bundle.drop_swapped_twins:
+    ALLCARGO's demerger priced twice, HCG's rights applied twice).
+    """
+    frames = []
+    if bc_rows is not None and len(bc_rows):
+        rows = bc_rows.sort_values("r2_day", ascending=False, kind="stable") if "r2_day" in bc_rows else bc_rows
+        frames.append(rows.drop(columns="r2_day", errors="ignore").assign(source="bc"))
+    frames += [f.assign(source="list") for f in lists if f is not None and len(f)]
+    if not frames:
+        return pd.DataFrame()
+    acts = pd.concat(frames[::-1], ignore_index=True)
+    acts = nb.repair_swapped_dates(acts).drop_duplicates(["symbol", "ex_date", "purpose"])
+    parsed = pd.DataFrame([nb.classify_purpose(p) for p in acts["purpose"]], index=acts.index)
+    acts[["kind", "price_factor"]] = parsed[["kind", "price_factor"]]
+    return nb.drop_swapped_twins(nb.fill_ex_dates(acts))
+
+
 def read_r2(since: date, until: date, *, archive=None, reader=None
             ) -> tuple[pd.DataFrame, pd.DataFrame, list[date]]:
     """(prices, actions, days that could not be read) for the sessions R2 holds in [since, until].
 
-    Prices keep the EQ/BE rows and the columns a price series needs; actions are
-    re-classified with nse_bundle.classify_purpose, as scripts/nse_compare.py does.
+    Prices keep the rows of nse_adjusted.PRICE_SERIES and the columns a price series
+    needs. Actions are merged as the long file merges them (merge_actions); of the
+    yearly lists, the rows with an ex-date in [since, until] are kept.
     """
     if reader is None:
         from src.storage.r2 import R2Archive, R2Config
@@ -165,30 +191,29 @@ def read_r2(since: date, until: date, *, archive=None, reader=None
         archive = reader.archive
     days = sorted(d for d in r2_days(archive) if since <= d <= until)
     ca_days = r2_days(archive, R2_ACTIONS)
-    prices, actions, unreadable = [], [], []
+    prices, bc, lists, unreadable = [], [], [], []
     for d in days:
         try:
             p = reader.read_parquet(reader.resolve_current(R2_PRICES, as_of=d.isoformat()))
             prices.append(p[p["series"].isin(na.PRICE_SERIES)][KEEP])
             if d in ca_days:
-                actions.append(reader.read_parquet(
-                    reader.resolve_current(R2_ACTIONS, as_of=d.isoformat())))
+                bc.append(reader.read_parquet(
+                    reader.resolve_current(R2_ACTIONS, as_of=d.isoformat())).assign(r2_day=pd.Timestamp(d)))
         except Exception as exc:  # noqa: BLE001  one bad day must not lose the rest
             unreadable.append(f"{d}: {type(exc).__name__}")
     for d in sorted(r2_days(archive, R2_ACTIONS_HISTORY)):
         if not (since.year <= d.year <= until.year):
             continue
         try:
-            h = reader.read_parquet(reader.resolve_current(R2_ACTIONS_HISTORY, as_of=d.isoformat()))
-            ex = pd.to_datetime(h["ex_date"])
-            actions.append(h[(ex >= pd.Timestamp(since)) & (ex <= pd.Timestamp(until))])
+            lists.append(reader.read_parquet(reader.resolve_current(R2_ACTIONS_HISTORY, as_of=d.isoformat())))
         except Exception as exc:  # noqa: BLE001
             unreadable.append(f"actions history {d}: {type(exc).__name__}")
-    acts = pd.concat(actions, ignore_index=True) if actions else pd.DataFrame()
+    # The whole lists go into the merge, so a Bc row's swapped twin is seen even when the
+    # list's own date lies outside the window; the window applies to the list rows after.
+    acts = merge_actions(pd.concat(bc, ignore_index=True) if bc else None, lists)
     if not acts.empty:
-        acts = nb.repair_swapped_dates(acts).drop_duplicates(["symbol", "ex_date", "purpose"])
-        parsed = pd.DataFrame([nb.classify_purpose(p) for p in acts["purpose"]], index=acts.index)
-        acts[["kind", "price_factor"]] = parsed[["kind", "price_factor"]]
-        acts = nb.fill_ex_dates(acts)
+        ex = pd.to_datetime(acts["ex_date"], errors="coerce")
+        acts = acts[(acts["source"] != "list") | ((ex >= pd.Timestamp(since)) & (ex <= pd.Timestamp(until)))]
+        acts = acts.reset_index(drop=True)
     p = pd.concat(prices, ignore_index=True) if prices else pd.DataFrame(columns=KEEP)
     return p, acts, unreadable

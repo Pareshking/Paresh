@@ -30,7 +30,7 @@ from src.ui.industry_names import INDUSTRY_SHORT as SHORT_NAMES
 from src.engine.indices_page import weekly as ip_weekly
 from src.ui import record_line
 from src.ui.screener_table import render_screener_table
-from src.ui.system_param import page_href, stock_href
+from src.ui.system_param import page_href
 from src.ui.views.dashboard_home_view import HOME_CSS, Chart, emit, how, sg
 
 e = html.escape
@@ -83,8 +83,6 @@ GROUP_WORDS = {"ahead on both": ("Ahead on both", "ahead over 6 months and over 
                "behind on both": ("Behind on both", "behind over 6 months and over 1 month")}
 
 SX_CSS = """
-.sx-toc{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:var(--fs-13);margin:14px 0 0}
-.sx-toc a{color:var(--c-muted);text-decoration:none;border-bottom:1px solid var(--c-rule_strong)}
 .sx-only{font-size:var(--fs-15);color:var(--c-ink);background:var(--c-fill);border-left:3px solid var(--c-rule_strong);padding:10px 14px;max-width:80ch}
 .sx-ix th[scope=row]{font-weight:500;white-space:nowrap}
 .sx-ix tr.sx-grp th{background:var(--c-fill);font-size:var(--fs-12);color:var(--c-text_2);font-weight:600;text-align:left}
@@ -106,23 +104,6 @@ SX_CSS = """
 
 
 # ── Kept from the live page: the stocks' own flags by group (the leaderboard's figures) ─────
-
-
-def _leader_link(sym: str) -> str:
-    if not sym or sym == "–":
-        return "–"
-    return (f'<a class="ib-lead" href="{stock_href(sym)}" target="_self">'
-            f'{html.escape(sym)}</a>')
-
-
-def _pct(v) -> str:
-    return _fmt.pct(v)
-
-
-def _tone(v) -> str:
-    if v is None or pd.isna(v):
-        return ""
-    return "up" if v > 0 else "down" if v < 0 else ""
 
 
 def industry_board(rank_df: pd.DataFrame, col: str = "Industry") -> tuple[pd.DataFrame, list[str]]:
@@ -153,9 +134,7 @@ def industry_board(rank_df: pd.DataFrame, col: str = "Industry") -> tuple[pd.Dat
             "EMA %": float(g["_ema"].mean()),
             "Near %": float(g["_near"].mean()),
             "Pass": int((g["_ema"] & g["_near"]).sum()),
-            "Pass %": float((g["_ema"] & g["_near"]).mean()),
             "Top 50": int((g["_rank"] <= 50).sum()),
-            "Best": g["_rank"].min(),
             "Leaders": lead[:3],
         })
     return pd.DataFrame(rows), sorted(singles)
@@ -172,7 +151,7 @@ def _model(key: str, _rank_df: pd.DataFrame, _prices: pd.DataFrame, col: str, _t
     ld = sp.leads(px, groups, _tm)
     if ld is None or not ld.rows:
         return None
-    out = {"ld": ld, "hist": sp.lead_history(ld), "months": mq.industry_months(px, groups.reindex(px.columns), _tm),
+    out = {"ld": ld, "hist": sp.lead_history(ld), "months": mq.industry_months(px, groups.reindex(px.columns)),
            "shares": sp.ema_shares(px, groups, ld), "map": sp.leadership_views(px, groups, _tm if len(_tm) else ld.market),
            "nse": None}
     if col == "Industry":
@@ -757,8 +736,11 @@ def section_inside(ld: sp.Leads, shares: list[sp.Share], board: pd.DataFrame, ra
             v, leaders = {"ema50": None, "near": None, "pass": None, "top50": None, "med3": None}, ""
         vals = {"b3": _r(s.b3, 0), "b1": _r(s.b1, 0), "now": _r(s.now, 0), "ema50": _r(v["ema50"], 0), "near": _r(v["near"], 0),
                 "pass": v["pass"], "top50": v["top50"], "med3": _r(v["med3"]), "leaders": leaders}
-        txt = {k: ("–" if vals[k] is None else f"{vals[k]:.0f}%") for k in ("b3", "b1", "now", "ema50", "near")}
-        txt["med3"] = sg(vals["med3"], 1, "%")
+        # The text is rounded once from the unrounded share, half up, as the heading above it (S264 C09-035: 5 of 8,
+        # 62.5%, read 63% in the heading and 62% in the row); `vals` keep `_r` for the bars and the sort only.
+        raw = {"b3": s.b3, "b1": s.b1, "now": s.now, "ema50": v["ema50"], "near": v["near"]}
+        txt = {k: ("–" if vals[k] is None else f"{_fmt.fixed(raw[k], 0)}%") for k in ("b3", "b1", "now", "ema50", "near")}
+        txt["med3"] = sg(v["med3"], 1, "%")
         # The reference row has no leaders of its own (blank); a group too small today reads "–", footnoted below.
         txt["leaders"] = leaders or (mw.NOT_APPLICABLE if ref else mw.DASH)
         return {"name": f"The {uni}" if ref else sh(s.name), "sub": f"{s.stocks} stocks", "ref": ref, "v": vals, "t": txt,
@@ -888,7 +870,7 @@ def render_sector_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame,
     short_n = int((rank_df.get("Short History", pd.Series(dtype=str)) == "Yes").sum())
     st.html(f'<div class="dh"><p class="dh-foot">{_fmt.data_to_html(ld.when)}. {len(rank_df):,} stocks ranked; '
             f'{gap_count(rank_df)} with a price gap, {short_n} with a short history.</p></div>')
-    render_data_quality_footer(total_stocks=len(rank_df), gap_count=gap_count(rank_df), short_count=short_n)
+    render_data_quality_footer()
 
 
 __all__ = ["render_sector_view", "page_parts", "industry_board", "SHORT_NAMES", "NSE_ONLY"]

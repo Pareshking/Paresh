@@ -12,6 +12,9 @@ explained lowers the baseline: tighten the constant in the same change.
 Counts are maxima (a missing entry in a count table is 0). Shares are minima,
 less SHARE_TOLERANCE: a share drifts by about a tenth of a point a week
 without anything being wrong (Yahoo 0.8946 on 7 Oct, 0.8938 on 10 Oct).
+A value that is not a finite number (NaN: nothing was compared) breaks its
+limit, and every reference must show it was compared (LONG_COMPARED), so a
+count of 0 breaks against it means none, not "not looked at" (S264 C10-012).
 
 `nse_history_audit.py --fail-on-limits` checks HISTORY_LIMITS against its own
 summary; `nse_long_prices.yml` runs this script after its audits.
@@ -21,6 +24,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
+import numbers
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -93,6 +98,13 @@ LONG_BREAKS_OURS = {"eod2": 2, "marketlens": 3, "tejhq": 216, "tijori": 446, "ya
 # Share of common days within 2% of each reference (TejHQ and MarketLens adjust
 # differently by design: their shares are not limits).
 LONG_WITHIN_2PCT = {"yahoo": 0.8938, "eod2": 0.8774, "tijori": 0.9162, "ss": 0.9806}
+# S264 C10-012 (2 Dec 2026): each reference must show it was compared, or its break count of 0
+# and its share proved nothing (a reference sharing no stock wrote a NaN share; one left out of
+# the run wrote no breaks). Stocks with 60+ common days and those days, per reference, in run
+# 46574959032 (1 Dec 2026, the last audited build); a run below COMPARED_FLOOR of either fails.
+LONG_COMPARED = {"yahoo": (1198, 3_767_393), "eod2": (1205, 3_778_262), "tijori": (1088, 3_294_080),
+                 "ss": (1112, 986_414), "marketlens": (1414, 4_346_714), "tejhq": (1465, 3_943_951)}
+COMPARED_FLOOR = 0.9
 
 # audit_against_screener.py, screener_summary.json.
 SCREENER_WITHIN_2PCT = 0.9781
@@ -103,6 +115,14 @@ RAW_CLOSE_BELOW_LOW = 137           # all in series T0 (docs/PRICE_PIPELINE.md)
 RAW_CLOSE_ABOVE_HIGH = 103
 RAW_AVG_OUTSIDE_RANGE = 1372        # rounding on tiny volumes
 RAW_ISIN_CHANGED = 0                # a symbol change whose ISIN changed: a different company
+# S264 C10-015 (2 Dec 2026): symbol changes up to June 2021 that isin_history.csv (2011 - 2021) cannot
+# judge, so RAW_ISIN_CHANGED cannot see them: 137 before Jun 2011 and 3 dated 2019 for symbols gone before
+# 2011. Fixed history, so a rise means a back-dated NSE entry or an old stock new to the file: check its ISINs
+# by hand. Measured on the published long file (1 Dec, 1,533 stocks) and the reference files of 1 Dec
+# (ddf0fd4); the old rule on the same inputs gives run 46574959032's 226 and 98 exactly. The 19 after June
+# 2021 that neither list can judge (renames of companies listed since) are reported as
+# "after the ISIN history, not judged" and held by no limit: each would hold the Saturday file back.
+RAW_NO_ISIN_HISTORY = 140
 RAW_HOLIDAY_COPIES = 73             # sessions the build drops
 
 # verify_bse_fill.py, bse_fill_verify.json: days taken from BSE.
@@ -114,7 +134,7 @@ REPORT_UNPRICED = 1                 # TRIVENIPT
 # 16 -> 17 (1 Dec 2026): PONDYOXIDE->POCL (2,980 days between the series) and SABTN->AQYLON
 # (+1,055% across the change), both first in the file with the Nifty 1000 and > Rs 2,000 Cr lists
 # of 23-30 Nov; each a real break, left unjoined as the other 15 (21 Nov build: 15).
-REPORT_RENAMES_NOT_JOINED = 17      # each a real break (S16, S25); kept for the record, the limit is the names
+# (REPORT_RENAMES_NOT_JOINED, the count of 17, went 2 Dec 2026, S264 C10-011: the limit is the names below.)
 # S247 (b), 1 Dec 2026: the renames left unjoined, by name, so a new one fails even when an old one
 # drops out (a count let one replace another unseen). Each is a real break (S16, S25; POCL and AQYLON
 # above). A new entry needs its evidence here.
@@ -133,12 +153,15 @@ LONG_LIMITS = (
     *(Limit("summary.json", ("breaks_by", ref, "ours"), n) for ref, n in LONG_BREAKS_OURS.items()),
     *(Limit("summary.json", (f"{ref}_levels", "days_within_2pct"), _share(s), "min")
       for ref, s in LONG_WITHIN_2PCT.items()),
+    *(Limit("summary.json", (f"{ref}_levels", key), int(n * COMPARED_FLOOR), "min")
+      for ref, ns in LONG_COMPARED.items() for key, n in zip(("stocks", "common_days"), ns)),
     Limit("screener_summary.json", ("intervals_within_2pct",), _share(SCREENER_WITHIN_2PCT), "min"),
     Limit("screener_summary.json", ("level_shifts_ours_moved",), SCREENER_STEPS_OURS),
     Limit("raw_summary.json", ("bar_exceptions", "close below low"), RAW_CLOSE_BELOW_LOW),
     Limit("raw_summary.json", ("bar_exceptions", "close above high"), RAW_CLOSE_ABOVE_HIGH),
     Limit("raw_summary.json", ("bar_exceptions", "average price outside the range"), RAW_AVG_OUTSIDE_RANGE),
     Limit("raw_summary.json", ("symbol_changes", "ISIN changed"), RAW_ISIN_CHANGED),
+    Limit("raw_summary.json", ("symbol_changes", "no ISIN history"), RAW_NO_ISIN_HISTORY),
     Limit("raw_summary.json", ("calendar", "dropped by the build (a holiday copy?)"), RAW_HOLIDAY_COPIES),
     Limit("bse_fill_verify.json", ("share_of_cells_with_a_reference",), _share(BSE_SHARE_WITHIN_2PCT), "min"),
     Limit("bse_fill_verify.json", ("outlier_cells",), BSE_OUTLIER_CELLS),
@@ -180,6 +203,14 @@ def value(doc: dict, path: tuple, kind: str = "max"):
     return cur
 
 
+def _finite(v) -> bool:
+    return isinstance(v, numbers.Real) and not isinstance(v, bool) and math.isfinite(v)
+
+
+def _bound(b) -> str:
+    return str(b) if isinstance(b, int) else f"{b:g}"     # 3390653, not 3.39065e+06
+
+
 def check(docs: dict[str, dict], limits) -> list[str]:
     """One line per limit broken (or summary missing); empty when every limit holds."""
     broken = []
@@ -195,14 +226,17 @@ def check(docs: dict[str, dict], limits) -> list[str]:
             continue
         if v is None:
             broken.append(f"{name}: no value")
+        elif lim.kind != "names" and not _finite(v):
+            # NaN < bound and NaN > bound are both False: a NaN would pass either kind.
+            broken.append(f"{name}: {v} is not a number (nothing was compared)")
         elif lim.kind == "names":
             new = sorted({str(e).split(":")[0].strip() for e in v} - set(lim.bound))
             if new:
                 broken.append(f"{name}: not on the named list: {', '.join(new)}")
         elif lim.kind == "max" and v > lim.bound:
-            broken.append(f"{name}: {v} > {lim.bound:g} allowed")
+            broken.append(f"{name}: {v} > {_bound(lim.bound)} allowed")
         elif lim.kind == "min" and v < lim.bound:
-            broken.append(f"{name}: {v} < {lim.bound:g} required")
+            broken.append(f"{name}: {v} < {_bound(lim.bound)} required")
     return broken
 
 

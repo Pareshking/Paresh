@@ -39,7 +39,7 @@ def nse_closes(prices: pd.DataFrame) -> pd.DataFrame:
     Index rows are MKT = Y with no symbol. IND_SEC = Y marks index MEMBER
     stocks (the Nifty 50 names), which are exactly the ones to keep. REITs (RR) and
     InvITs (IV) are index members too (BAGMANE, BIRET, EMBASSY), read as the long file
-    and the market caps read them (nse_adjusted.SERIES, S152); until 1 Dec 2026 this
+    and the market caps read them (nse_adjusted.SERIES_RANK, S152); until 1 Dec 2026 this
     check read EQ and BE only, so it listed the three REITs as missing at NSE every day.
     """
     eq = prices[(prices["series"].isin(list(_RANK))) & (prices["mkt"] != "Y")

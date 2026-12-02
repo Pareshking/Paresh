@@ -1016,8 +1016,10 @@ def render_top50_changes(rank_df: pd.DataFrame, adj_close: pd.DataFrame | None =
         v = pd.to_numeric(pd.Series([row.get("1M Return")]), errors="coerce").iloc[0]
         if pd.isna(v):
             return "–", ""
-        v = round(float(v) * 100, 1)
-        return f"{'+' if v > 0 else '−' if v < 0 else ''}{abs(v):.1f}%", ("pos" if v > 0 else "neg" if v < 0 else "")
+        # formats.pct, as the ranking table's 1M column above (S264 C09-039: round(v * 100, 1) read 0.1235 as
+        # +12.3% here and +12.4% there); the tone follows the figure shown, none when it reads 0.0%.
+        txt = _fmt.pct(float(v))
+        return txt, ("pos" if txt.startswith("+") else "neg" if txt.startswith(_fmt.MINUS) else "")
 
     def table(title: str, note: str, rows, count: int | None = None) -> str:
         body = []

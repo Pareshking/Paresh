@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import html
 import json
-import math
 from urllib.parse import quote
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -27,7 +26,6 @@ class Reading:
     value: str
     note: str = ""
     tone: str = ""  # "", "up", "down" or "warn"
-    spark: str = ""  # a spark_img() beside the figure (S99), or ""
 
 
 def sentence(text: str) -> str:
@@ -58,29 +56,6 @@ def page_head(title: str, sub: str, *, actions: bool = False, kicker: str = ""):
                            key=f"pg_actions_{_slug(kicker or title)}")
 
 
-def page_nav(links, *, label: str = "On this page") -> None:
-    """The "On this page" line: one link per (anchor id, title).
-
-    One implementation (design audit, 9 Nov 2026). There were three — the
-    Dashboard's `.qp-nav`, the Guide's own `nav` and Configuration's
-    `.cfg-index` — underlined differently, numbered in one of them, and absent
-    from the two longest pages. `kit.card` already emits a stable `s-<slug>`
-    id for every card, so a page can build this from the cards it drew.
-    """
-    out = page_nav_html(links, label=label)
-    if out:
-        st.html(out)
-
-
-def page_nav_html(links, *, label: str = "On this page") -> str:
-    """The markup `page_nav` writes; empty when there is nothing to link to."""
-    items = "".join(f'<a href="#{html.escape(str(a))}">{html.escape(str(t))}</a>'
-                    for a, t in links if a and t)
-    if not items:
-        return ""
-    return f'<nav class="qp-nav" aria-label="{html.escape(label)}">{items}</nav>'
-
-
 def _series_of(frame, column: str):
     """One column of a benchmark frame, or None, without asking a DataFrame
     whether it is true.
@@ -106,47 +81,12 @@ def _name_class(value: str) -> str:
     return " ms-name" if sum(c.isalpha() for c in value) > 8 else ""
 
 
-def spark_img(s, w: int = 120, h: int = 28, last: int | None = 63) -> str:
-    """A small trend line drawn beside a headline figure (S99, owner, 8 Nov
-    2026: tipsheet puts one next to its numbers). Blue when the series ends
-    above where it starts, rust when below; "" for fewer than five points.
-
-    st.html strips inline <svg>, so the line travels as an image; an image
-    cannot read CSS variables, so the colour is the token's value.
-    """
-    import base64
-
-    import pandas as pd
-
-    from src.ui.tokens import C
-
-    v = pd.to_numeric(pd.Series(s), errors="coerce").dropna()
-    if last:
-        v = v.iloc[-last:]
-    if len(v) < 5:
-        return ""
-    lo, hi = float(v.min()), float(v.max())
-    span = (hi - lo) or 1.0
-    pts = " ".join(f"{i * (w - 2) / (len(v) - 1) + 1:.1f},{h - 2 - (x - lo) / span * (h - 4):.1f}"
-                   for i, x in enumerate(v))
-    tone = C.up if v.iloc[-1] >= v.iloc[0] else C.down
-    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">'
-           f'<polyline fill="none" stroke="{tone}" stroke-width="1.3" points="{pts}"/></svg>')
-    data = base64.b64encode(svg.encode()).decode()
-    # A short description, not alt="": the page's sanitiser drops an empty alt,
-    # leaving the image unlabelled for screen readers (audit, 8 Nov 2026).
-    trend = "rising" if v.iloc[-1] >= v.iloc[0] else "falling"
-    return (f'<img src="data:image/svg+xml;base64,{data}" width="{w}" height="{h}" '
-            f'alt="Trend line, {trend} over the period shown">')
-
-
 def readings(tiles: list[Reading], label: str) -> None:
     """The strip of big figures under the header."""
     cells = "".join(
         f'<div class="ms-tile"><span class="ms-k">{html.escape(t.label)}</span>'
         f'<span class="ms-v {t.tone}{_name_class(t.value)}" title="{html.escape(t.value)}">'
         f'{html.escape(t.value)}</span>'
-        + (f'<span class="ms-spark">{t.spark}</span>' if t.spark else "")
         + (f'<span class="ms-s">{html.escape(sentence(t.note))}</span>' if t.note else "")
         + "</div>"
         for t in tiles
@@ -221,56 +161,6 @@ def bar_list(rows: list[tuple[str, float, str, bool]], scale: float) -> str:
 
 
 
-def _finite(x) -> float | None:
-    try:
-        v = float(x)  # type: ignore[arg-type]
-    except (TypeError, ValueError):
-        return None
-    return v if math.isfinite(v) else None
-
-
-def pts(x: float | None) -> str:
-    """A difference between two returns (a fraction) in percentage points:
-    0.083 -> "+8.3 pts" (owner, 8 Nov 2026, S97 d). Formatting only."""
-    v = _finite(x)
-    if v is None:
-        return "\u2013"
-    from src.ui.formats import pts as _pts
-    return _pts(v)
-
-
-def pct(x: float | None, signed: bool = True) -> str:
-    """A fraction as a percentage for display; an em dash when it is not a
-    finite number. Formatting only: no figure is computed here."""
-    v = _finite(x)
-    if v is None:
-        return "\u2013"
-    from src.ui.formats import pct as _pct
-    return _pct(v, signed_=signed)
-
-
-
-
-def callout(title: str, body: str = "", tone: str = "muted") -> None:
-    """A bordered, tinted block for a result that needs a word of explanation.
-    Tones: "up", "down", "warn" or "muted". Text is escaped."""
-    tone = tone if tone in ("up", "down", "warn", "muted") else "muted"
-    # A warning box starts with its word and the "!" icon (S193 J1).
-    word = '<span class="warn-word">Warning:</span> ' if tone == "warn" else ""
-    st.html(f'<div class="pg-callout {tone}" role="note"><b>{word}{html.escape(title)}</b>'
-            + (f"<span>{html.escape(body)}</span>" if body else "") + "</div>")
-
-
-_BADGE_COLOURS = {"up": "green", "down": "red", "warn": "orange", "info": "blue"}
-
-
-def badge(label: str, tone: str = "") -> None:
-    """A small status pill, drawn by Streamlit so it follows the theme."""
-    # An orange badge carries the warning icon too (S193 J1: never colour alone).
-    st.badge(label, color=_BADGE_COLOURS.get(tone, "gray"),
-             icon=":material/warning:" if tone == "warn" else None)
-
-
 def tradingview_url(symbol: str) -> str:
     """The symbol's chart on TradingView: an external site, so a new tab is right."""
     return "https://www.tradingview.com/chart/?symbol=" + quote(f"NSE:{symbol}", safe="")
@@ -312,7 +202,6 @@ _EDITORIAL_CSS = """<style>
 .scr-head h1{font-family:var(--font-serif)!important;font-weight:400!important;font-size:var(--fs-52)!important;
   line-height:1.06!important;letter-spacing:-0.6px!important;max-width:16em}
 .scr-head p{font-size: var(--fs-17)!important;line-height:1.55!important;max-width:42em;color:var(--c-text_2)!important}
-.scr-kicker{font-size: var(--fs-13);color:var(--c-muted);margin:0 0 var(--sp-2)}
 body .qp h2{font-family:var(--font-serif)!important;font-weight:400!important;font-size:var(--fs-36)!important;
   line-height:1.1!important;letter-spacing:-0.4px!important;margin-bottom:var(--sp-2)!important}
 body .qp-v{font-family:var(--font-serif);font-weight:400;font-size:var(--fs-36);letter-spacing:-0.3px}
@@ -335,7 +224,6 @@ body .mkt-strip.pg-strip .ms-v {
 body .mkt-strip.pg-strip .ms-v.ms-name{font-size:var(--fs-24)!important}
 body .gd h2{font-family:var(--font-serif)!important;font-weight:400!important;font-size:var(--fs-24)!important;border-top-color:var(--c-ink)}
 body .cfg-intro h2{font-family:var(--font-serif)!important;font-weight:400!important;font-size:var(--fs-24)!important}
-body .cr-year-head h3{font-family:var(--font-serif);font-weight:400;font-size:var(--fs-24)}
 body .gd p,body .gd li,body .gd dd{font-size: var(--fs-15)!important}
 @media (max-width:900px){.scr-head h1{font-size:var(--fs-36)!important}.qp h2{font-size:var(--fs-30)!important}.rng{width:110px}}
 </style>"""
@@ -346,12 +234,3 @@ def editorial_style() -> None:
     # page's first element; importing fonts.css here as well declared the
     # faces twice and fetched the stylesheet one round trip late.
     st.html(_EDITORIAL_CSS)
-
-
-def headline(kicker: str, title: str, sub: str = "") -> None:
-    """A page that opens with a sentence of news, not a page name: a small
-    kicker ("Dashboard · closes of 6 Nov"), the sentence as the title, then
-    the detail."""
-    st.html(f'<div class="scr-head"><p class="scr-kicker">{html.escape(kicker)}</p>'
-            f'<h1>{html.escape(title)}</h1>'
-            + (f'<p>{html.escape(sentence(sub))}</p>' if sub else "") + "</div>")

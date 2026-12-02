@@ -109,6 +109,19 @@ def pipeline_version() -> str:
 # next process start without anyone having to notice.
 PIPELINE_VERSION: str = pipeline_version()
 
+_UNMATCHED = iter(range(1, 1 << 62))
+
+
+def _unmatched(what: str, df, exc: Exception) -> str:
+    """A key no other frame can share. Both fingerprints used to return "unknown" on any
+    error, so two different frames that failed to hash were equal keys: a cache hit or an
+    artifact match on other data (S264 C05-029). A failure now never matches anything,
+    which costs a recompute, never a wrong answer."""
+    from src.core.logger import logger
+
+    logger.warning("%s could not hash a %s frame: %s", what, getattr(df, "shape", "?"), exc)
+    return f"unmatched-{id(df)}-{next(_UNMATCHED)}"
+
 
 def frame_memo_key(df: pd.DataFrame | None) -> str:
     """Cheap in-process memo key: shape, last session, AND last values.
@@ -130,8 +143,8 @@ def frame_memo_key(df: pd.DataFrame | None) -> str:
         last = pd.to_numeric(df.iloc[-1], errors="coerce").to_numpy(dtype="float64")
         digest = hashlib.md5(last.tobytes()).hexdigest()[:12]
         return f"{df.index[-1]}_{df.shape[0]}x{df.shape[1]}_{digest}"
-    except Exception:
-        return "unknown"
+    except Exception as exc:  # noqa: BLE001
+        return _unmatched("frame_memo_key", df, exc)
 
 
 def price_fingerprint(df: pd.DataFrame | None) -> str:
@@ -164,8 +177,8 @@ def price_fingerprint(df: pd.DataFrame | None) -> str:
         digest.update(",".join(map(str, df.columns)).encode())
         digest.update(np.ascontiguousarray(values).tobytes())
         return f"{df.index[-1]}_{df.shape[0]}x{df.shape[1]}_{digest.hexdigest()[:12]}"
-    except Exception:
-        return "unknown"
+    except Exception as exc:  # noqa: BLE001
+        return _unmatched("price_fingerprint", df, exc)
 
 
 # Fingerprints already computed for a frame object (S208). app.py computes each price

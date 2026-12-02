@@ -21,20 +21,6 @@ from src.ui.screener_table import render_screener_table
 TOP_INDUSTRIES = 6
 
 
-def _pct(v: float | None) -> str:
-    """The house rule, from one place (duplicate audit, 10 Nov 2026).
-
-    This copy signed the unrounded value, so −0.04% printed "−0.0%" -- the
-    exact thing src/ui/formats.py exists to prevent."""
-    return _fmt.pct(v)
-
-
-def _tone(v: float | None) -> str:
-    if v is None or pd.isna(v):
-        return ""
-    return "up" if v > 0 else "down" if v < 0 else ""
-
-
 def correlation(adj_close: pd.DataFrame, syms: list[str]) -> tuple[pd.DataFrame | None, float | None]:
     """Pairwise correlation of daily returns over 90 sessions, and its mean."""
     syms = [s for s in syms if s in adj_close.columns]

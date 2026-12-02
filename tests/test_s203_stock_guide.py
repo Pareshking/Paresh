@@ -503,8 +503,7 @@ def test_gd_wt_2():
 
 
 def test_gd_wt_3():
-    from src.engine.portfolio import PortfolioOptimizer
-    n = int(inspect.signature(PortfolioOptimizer.inverse_volatility).parameters["window"].default)
+    from src.engine.portfolio import INV_VOL_WINDOW as n
     assert (f"Inverse volatility can be tried in the Backtest: each holding's weight is proportional to one over its "
             f"volatility over the last {n} sessions.") in _clean(_guide(), signs=False)
 

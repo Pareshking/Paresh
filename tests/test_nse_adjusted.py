@@ -189,7 +189,8 @@ def test_a_stretch_in_bz_is_priced_and_eq_still_wins_a_shared_day():
     bz = _rows("UNITECH", [7.1, 7.2, 7.5, 9.9], [7.0] * 4, series="BZ")
     close = na.wide(pd.concat([eq, bz], ignore_index=True))["close"]["UNITECH"]
     assert close.tolist() == [7.0, 7.2, 7.5, 7.4]          # EQ on its days, BZ between
-    assert "BZ" not in na.SERIES                           # the Nano Cap universe is unchanged
+    from src.engine import extra_universe
+    assert "BZ" not in extra_universe.SERIES               # the Nano Cap universe is unchanged
 
 
 def test_a_scheme_is_priced_as_a_demerger_only_on_a_deep_fall():

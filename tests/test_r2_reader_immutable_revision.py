@@ -1,6 +1,6 @@
 import pytest
 
-from src.storage.reader import R2DatasetReader
+from src.storage.reader import R2DatasetIntegrityError, R2DatasetReader
 
 
 class FakeArchive:
@@ -129,3 +129,49 @@ def test_latest_revision_is_the_latest_instant_whatever_the_runner_zone(monkeypa
     finally:
         monkeypatch.delenv("TZ")
         time.tzset()
+
+
+# --- S264 C12-018: a month as_of (the monthly record freezes, record/freezes/<system>/2026-11/) ---
+
+def _month_archive(as_of="2026-11", body=b"freeze bundle", dataset="record/freezes/750"):
+    import hashlib
+    import json
+    revision = hashlib.sha256(body).hexdigest()
+    archive = FakeArchive()
+    archive.objects["obj"] = body
+    key = f"archive/manifests/{dataset}/{as_of}/revisions/{revision}.json"
+    archive.manifests[key] = _manifest(dataset, as_of, revision, "2026-12-01T03:00:00Z", "obj", len(body))
+    archive.manifests[f"archive/manifests/{dataset}/{as_of}/current.json"] = json.dumps(
+        {"dataset": dataset, "as_of": as_of, "revision_sha256": revision,
+         "manifest_key": key, "object_key": "obj"}).encode()
+    return archive, dataset, revision
+
+
+def test_resolve_revision_takes_a_month_as_of():
+    archive, dataset, revision = _month_archive()
+    ref = R2DatasetReader(archive).resolve_revision(dataset, "2026-11", revision)
+    assert (ref.as_of, ref.revision_sha256, ref.object_key) == ("2026-11", revision, "obj")
+
+
+def test_resolve_latest_revision_takes_a_month_as_of():
+    archive, dataset, revision = _month_archive()
+    assert R2DatasetReader(archive).resolve_latest_revision(dataset, "2026-11").revision_sha256 == revision
+
+
+def test_resolve_current_finds_a_month_pointer_without_an_as_of():
+    archive, dataset, revision = _month_archive()
+    assert R2DatasetReader(archive).resolve_current(dataset).revision_sha256 == revision
+
+
+@pytest.mark.parametrize("bad", ["2026-13", "2026-1", "202611", "2026-11-31", "20261130", "2026-11 "])
+def test_a_malformed_as_of_still_fails(bad):
+    with pytest.raises(R2DatasetIntegrityError, match="as_of"):
+        R2DatasetReader(FakeArchive()).resolve_revision("record/freezes/750", bad, "a" * 64)
+
+
+def test_a_manifest_filed_under_another_month_fails():
+    archive, dataset, revision = _month_archive(as_of="2026-10")
+    src = f"archive/manifests/{dataset}/2026-10/revisions/{revision}.json"
+    archive.manifests[f"archive/manifests/{dataset}/2026-11/revisions/{revision}.json"] = archive.manifests[src]
+    with pytest.raises(Exception, match="manifest as_of mismatch"):
+        R2DatasetReader(archive).resolve_revision(dataset, "2026-11", revision)

@@ -634,19 +634,6 @@ def test_market_breadth_does_not_count_a_missing_print_as_a_failure():
 
 
 
-def test_qualified_average_return_colour_follows_its_sign():
-    """Avg 3M / 6M Return were hard-coded emerald, so -15.4% printed green.
-
-    Colour that contradicts the number is worse than no colour: the reader
-    takes the colour first.
-    """
-    from src.ui.views.qualified_view import _pct, _tone
-
-    assert _tone(-0.154) == "down" and _pct(-0.154) == "−15.4%"
-    assert _tone(0.42) == "up" and _pct(0.42) == "+42.0%"
-    assert _tone(0.0) == "" and _tone(float("nan")) == "" and _pct(None) == "–"
-
-
 # ─────────────────────────────────────────────────────────────────────────────
 # A8 — the independent prosecution's findings against MY fixes (fifth pass)
 # ─────────────────────────────────────────────────────────────────────────────

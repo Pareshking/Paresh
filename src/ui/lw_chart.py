@@ -51,7 +51,7 @@ _STATIC = Path(__file__).resolve().parents[2] / "static"
 LW_VERSION = "5.2.1"
 _LW_FILE = "lightweight-charts.standalone.production.js"
 
-INDIGO, GREY, INK, GREEN, RED = "var(--c-ink)", "var(--c-faint)", "var(--c-ink)", "var(--c-up)", "var(--c-down)"
+INK = "var(--c-ink)"   # a series with no colour of its own
 GAP_PX = 6
 # The legend sits above each plot on one line (a coloured dash, the name, the
 # value), not over the data; this is the room it takes. A legend that wraps on
@@ -518,9 +518,12 @@ def _check_ranges(ranges: dict | None) -> dict | None:
     return ranges
 
 
-def render(panes: list[dict], key: str | None = None, one_line: bool = False, label: str = "",
+def render(panes: list[dict], one_line: bool = False, label: str = "",
            ranges: dict | None = None) -> None:
-    """Draw the panes in one iframe. Does nothing if no pane has two points."""
+    """Draw the panes in one iframe. Does nothing if no pane has two points.
+
+    No widget key: st.iframe takes none (Streamlit 1.67), so the `key` this once
+    accepted was dropped unread (S264 C06-019)."""
     live = [p for p in panes if any(len(s["data"]) >= 2 for s in p["series"])]
     if not live:
         return

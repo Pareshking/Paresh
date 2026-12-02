@@ -21,7 +21,7 @@ The prices are the product: data correctness comes before features (CLAUDE.md). 
    - **Adjusted returns over a split or bonus, and market cap:** Screener.in's daily chart (`/api/company/<id>/chart/?q=Price&days=400`, ids in `data/screener_company_ids.json`) and its company page.
    - **FPI flows:** NSDL's own table.
 
-   Send the headers a source needs: a browser User-Agent, and for BSE the BhavCopy page as Referer (`docs/DATA_CORRECTNESS.md` §9; owner, 2 Dec 2026: "We must use all the tricks including disguise, User Agents etc"). If a source still blocks us, report it; going beyond headers (another network, a CAPTCHA service) is put to the owner first.
+   Send the headers a source needs, from `src/core/http_headers.py`: a browser User-Agent, and for BSE the BhavCopy page as Referer (`docs/DATA_CORRECTNESS.md` §9; owner, 2 Dec 2026: "We must use all the tricks including disguise, User Agents etc"). If a source still blocks us, report it; going beyond headers (another network, a CAPTCHA service) is put to the owner first.
 3. **A gap in NSE's files is not yet a halt.** NSE does not list a security on days it did not deal in it. BSE's bhavcopy says whether it traded. Check both before calling a gap a halt or a download fault.
 4. **Never change a price by hand.**
    - Fix the rule, or add a `data/nse_prices/notes.json` correction with its evidence.

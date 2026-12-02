@@ -3,8 +3,8 @@ name: S198 measure (read only)
 # TODO S198 (a) (owner, 24 Nov 2026: "we should do it"): Ultra Nano Cap measured
 # month by month from R2's NSE market caps, its price coverage and traded value,
 # and a backtest of the three January 2027 systems against today's, with the
-# record's engine (scripts/s198_measure.py). Beside it, S224 (a)-(c): which
-# git-only files have an R2 copy, key names only (scripts/s224_r2_copies.py).
+# record's engine (scripts/s198_measure.py). (The S224 (a)-(c) R2-copies step went
+# 2 Dec 2026 with its script: S224 closed 28 Nov, S236 F14; S264 C12-030.)
 #
 # Read only: R2 is read with the same secrets as the other R2 jobs and nothing
 # is written to it; the release files are downloaded, never uploaded; the job
@@ -73,9 +73,6 @@ jobs:
             --pack in/nse_raw_pack.parquet --actions-pack in/nse_actions_pack.parquet --bse in/bse_daily.parquet \
             --since "$IN_SINCE" --out out/s198
           cat out/s198/s198_measure.md >> "$GITHUB_STEP_SUMMARY"
-      - name: S224 (a)-(c) R2 copies (key names only)
-        if: always()
-        run: python scripts/s224_r2_copies.py --out out/s198/s224_r2_copies.json
       - uses: actions/upload-artifact@v7
         if: always()
         with:

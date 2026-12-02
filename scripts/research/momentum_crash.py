@@ -1,4 +1,4 @@
-"""The conditions under which momentum crashes. RESEARCH ONLY, not on the Dashboard.
+"""The conditions under which momentum crashes. RESEARCH ONLY, not on any page.
 
 Owner, 8 Nov 2026 (TODO S110): taken off the Dashboard. The conditions
 predict the long-short momentum FACTOR's bad months, as published, but tested
@@ -21,8 +21,10 @@ Checked on Indian data before use (owner, 8 Nov 2026): at each month-end from
 month's top-minus-bottom spread (data/momentum_health.csv). In the months
 that were both bear and high-volatility the next month averaged -1.6 pts
 against +1.4 when calm, and three of the four worst months since 2010 (May
-2020, Dec 2011, Mar 2020) came in that state. `evidence` recomputes this from
-the committed files, so the page always shows the figures it rests on.
+2020, Dec 2011, Mar 2020) came in that state. Those figures judge volatility
+against month-ends from 2010 only; `evidence` judges it against every month-end
+the data allows (DATA_CORRECTNESS's "Crash-prone -3.5 pts next month vs +1.3 calm"). Moved here from
+src/engine on 2 Dec 2026 (S264 C05-022): no page or job reads it.
 
 High volatility is the top quarter of month-end readings, judged at each date
 against the readings before it (no look-ahead); today's reading is placed
@@ -31,10 +33,15 @@ among every month-end since the data allows.
 
 from __future__ import annotations
 
+import sys
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # src/, however the script is started
+from src.core.config import SESSIONS_PER_YEAR  # noqa: E402
 
 LOOKBACK_MONTHS = 24
 VOL_SESSIONS = 126
@@ -59,7 +66,7 @@ def _reading(bench: pd.Series, t: pd.Timestamp) -> tuple[float, float] | None:
     ret24 = float(hist.iloc[-1] / hist.loc[past[-1]] - 1)
     # Population SD (ddof=0), the site's one volatility convention
     # (owner, 11 Nov 2026; docs/TRACK_RECORD.md, TODO S119).
-    vol = float(hist.pct_change().iloc[-VOL_SESSIONS:].std(ddof=0) * np.sqrt(252))
+    vol = float(hist.pct_change().iloc[-VOL_SESSIONS:].std(ddof=0) * np.sqrt(SESSIONS_PER_YEAR))
     return ret24, vol
 
 

@@ -1,20 +1,17 @@
-"""Stock page chart: panes for price (candles or line), overlays, volume and RS.
+"""Stock page chart: panes for price (a close line with its EMAs), volume and RS.
 
-TradingView Lightweight Charts (src/ui/lw_chart.py, library inlined, no third-party
-component): drag pans, pinch zooms, and the crosshair is the reading tool, with a
-legend that shows every series' value under the pointer.
+TradingView Lightweight Charts (src/ui/lw_chart.py: the library from the app's static
+folder with a pinned CDN copy as fallback, no third-party component): drag pans, pinch
+zooms, and the crosshair is the reading tool, with a legend that shows every series'
+value under the pointer.
 
-WHAT IT DRAWS FOLLOWS WHAT THE SOURCE HAS. Yahoo carries a real open, high and
-low, so the price reads as candles, and the candles use the REAL open -- the
-earlier versions synthesised it as the previous close, which draws bodies
-spanning close-to-close, not what a candle means.
-
-Screener carries CLOSE AND VOLUME ONLY; no intraday range exists in that source
-at all. There the price reads as a single dark line. This module used to degrade
-each bar to a flat close instead, which drew a column of dojis -- 250 one-pixel
-dashes that read as a rendering fault rather than as a price. A line is not a
-worse candle. It is the honest shape of a close-only series, and it is what the
-app always drew for a close-only source.
+The price is a single dark line because both sources (Screener, NSE) carry the CLOSE
+AND VOLUME ONLY. A candle needs a real open, high and low; the candle path that drew
+them from Yahoo's bars had no production caller after Yahoo went (2 Oct 2026) and was
+removed on 2 Dec 2026 (S264 C06-029; restorable from git if a source with a range
+returns). Degrading each bar to a flat close instead draws a column of dojis, 250
+one-pixel dashes that read as a rendering fault: a line is the honest shape of a
+close-only series.
 """
 
 from __future__ import annotations
@@ -29,8 +26,6 @@ from src.ui import lw_chart
 from src.ui import page_kit as kit
 
 # Palette shared with the rest of the app.
-UP = C.up
-DOWN = C.down
 INK = C.ink
 MUTED = C.muted
 # Each overlay in its series colour (tokens.SERIES): one colour per series on every page (S193 G).
@@ -38,12 +33,6 @@ MA_COLOURS = {name: series_colour(name) for name in ("20 EMA", "50 EMA", "50D EM
 assert all(name in SERIES for name in MA_COLOURS)
 # Volume is context, not a signal: pale tints of the up and down colours.
 VOL_UP, VOL_DOWN = C.up_line, C.down_line_2
-
-# Half the sessions must carry a real range before the price is drawn as
-# candles. A single surviving high does not earn candle bodies for the other
-# 249 sessions -- half a candle chart is the exact shape this threshold exists
-# to replace.
-MIN_INTRADAY_SHARE = 0.5
 
 
 class ChartUnavailable(RuntimeError):
@@ -54,70 +43,13 @@ def _times(index: pd.DatetimeIndex) -> list[str]:
     return [pd.Timestamp(t).strftime("%Y-%m-%d") for t in index]
 
 
-def _series(index: pd.DatetimeIndex, values) -> list[dict]:
-    out = []
-    for t, v in zip(_times(index), values):
-        if pd.notna(v):
-            out.append({"time": t, "value": float(v)})
-    return out
-
-
-def has_intraday_range(close: pd.Series, high: pd.Series, low: pd.Series) -> bool:
-    """Is there a genuine high and low to draw candles from?
-
-    Two separate failures, and both are live in production.
-
-    price_source returns high and low as an explicit None on the screener
-    frame, and says so: "passing an explicit None is what keeps `intraday`
-    honest". That is the designed signal, and the caller reads it before
-    aligning anything.
-
-    But a column can also be PRESENT AND EMPTY. Yahoo published 2026-09-18
-    with all 750 volumes and not one price, so `High` existed as a full column
-    of NaN -- a None check alone would have called that intraday and drawn 250
-    dojis. Counting the bars is what catches it.
-
-    The open is deliberately not part of this test: a candle is made by its
-    range, and `_candles` already degrades a bar whose open is missing to a
-    flat close rather than dropping the session.
-    """
-    rated = int(close.notna().to_numpy().sum())
-    if not rated:
-        return False
-    usable = int((close.notna() & high.notna() & low.notna()).to_numpy().sum())
-    return usable >= rated * MIN_INTRADAY_SHARE
-
-
-def _candles(idx, o, h, l, c) -> list[dict]:
-    rows = []
-    for t, ov, hv, lv, cv in zip(_times(idx), o, h, l, c):
-        if pd.isna(cv):
-            continue
-        # A missing open/high/low degrades that bar to a flat close rather than
-        # dropping the session out of the series entirely.
-        ov = float(ov) if pd.notna(ov) else float(cv)
-        hv = float(hv) if pd.notna(hv) else max(ov, float(cv))
-        lv = float(lv) if pd.notna(lv) else min(ov, float(cv))
-        rows.append({"time": t, "open": ov, "high": hv, "low": lv, "close": float(cv)})
-    return rows
-
-
-def _rising(close: pd.Series, opens: pd.Series) -> pd.Series:
-    """Which sessions closed up, for the volume bars.
-
-    A candle chart compares the close to its own open. A close-only source has
-    no open, so the comparison falls back to the PREVIOUS CLOSE -- the same
-    question ("did it go up?") asked with what the source actually has.
-
-    This was not cosmetic. The old test was `pd.notna(c) and pd.notna(o)`, so a
-    frame with no opens at all failed it on every single session and the whole
-    volume pane rendered red, on a screen whose price had risen fourfold.
-
-    The first bar has no predecessor and no open; it is drawn as rising rather
-    than inventing a fall.
-    """
-    basis = opens.where(opens.notna(), close.shift(1)).fillna(close)
-    return close >= basis
+def _rising(close: pd.Series) -> pd.Series:
+    """Which sessions closed up, for the volume bars: against the PREVIOUS CLOSE, since a
+    close-only source has no open to compare with. (The old test needed an open on every
+    session, so a frame with none drew the whole volume pane red on a stock that had risen
+    fourfold.) The first bar has no predecessor; it is drawn as rising rather than inventing
+    a fall."""
+    return close >= close.shift(1).fillna(close)
 
 
 def _volume(idx, vol, rising) -> list[dict]:
@@ -140,22 +72,16 @@ def _tuples(idx, values) -> list[tuple[str, float]]:
 def build_panes(
     close: pd.Series,
     *,
-    open_: pd.Series | None = None,
-    high: pd.Series | None = None,
-    low: pd.Series | None = None,
     volume: pd.Series | None = None,
     overlays: dict[str, pd.Series] | None = None,
     rs: pd.Series | None = None,
     height: int = 420,
     rs_name: str = "RS vs Nifty 500",
-    volume_pane: int | None = None,
+    volume_pane: int = 90,
     rs_height: int = 120,
 ) -> tuple[list[dict], bool]:
-    """The price pane (candles or a close line, overlays, volume) and an RS pane.
-
-    `volume_pane`, when given, draws volume in its own pane of that height,
-    headed "Volume", between price and RS (the stock page, STOCK_REQUIREMENTS
-    row 49) instead of in the price pane's bottom fifth.
+    """The price pane (a close line and its overlays), a Volume pane of height `volume_pane`
+    (STOCK_REQUIREMENTS row 49) and an RS pane.
 
     Returns (panes, has_volume). Raises ChartUnavailable when the data cannot
     make a chart.
@@ -170,27 +96,11 @@ def build_panes(
             return pd.Series(index=idx, dtype=float)
         return s.reindex(idx)
 
-    o, h, lo = _align(open_), _align(high), _align(low)
-    # An explicit None is the source saying it has no intraday data; an all-NaN
-    # column is a source that stalled. Neither can be drawn as a candle.
-    intraday = high is not None and low is not None and has_intraday_range(close, h, lo)
-
-    if intraday:
-        rows = [(r["time"], r["open"], r["high"], r["low"], r["close"])
-                for r in _candles(idx, o.values, h.values, lo.values, close.values)]
-        if not rows:
-            raise ChartUnavailable("no candle rows")
-        price = {"name": "Price", "type": "candlestick", "color": INK, "up": UP, "down": DOWN, "fmt": "price",
-                 "data": rows}
-    else:
-        rows = _tuples(idx, close.values)
-        if not rows:
-            raise ChartUnavailable("no close rows")
-        # Dark and heavier than the overlays: the price is the subject. It does not
-        # change colour with the session; without an open there is no up or down
-        # bar, and a line that switched would assert something the source lacks.
-        price = {"name": "Price", "type": "line", "color": INK, "width": 2, "fmt": "price",
-                 "data": rows}
+    rows = _tuples(idx, close.values)
+    # Dark and heavier than the overlays: the price is the subject. It does not
+    # change colour with the session; without an open there is no up or down
+    # bar, and a line that switched would assert something the source lacks.
+    price = {"name": "Price", "type": "line", "color": INK, "width": 2, "fmt": "price", "data": rows}
 
     series: list[dict] = [price]
     for name, values in (overlays or {}).items():
@@ -199,24 +109,17 @@ def build_panes(
             series.append({"name": name, "type": "line", "color": MA_COLOURS.get(name, MUTED),
                            "width": 1.5, "fmt": "price", "data": data})
 
-    vol_rows = _volume(idx, _align(volume).values, _rising(close, o).values)
-    vol_series = None
-    if vol_rows:
-        vol_series = {"name": "Volume", "type": "histogram", "volume": volume_pane is None, "fmt": "int",
-                      "color": VOL_UP,
-                      "data": [(r["time"], r["value"]) for r in vol_rows],
-                      "colors": [r["color"] for r in vol_rows]}
-        if volume_pane is None:
-            series.append(vol_series)
-
     panes = [{"height": height, "series": series}]
-    if vol_series is not None and volume_pane is not None:
-        panes.append({"height": int(volume_pane), "series": [vol_series]})
+    vol_rows = _volume(idx, _align(volume).values, _rising(close).values)
+    if vol_rows:
+        panes.append({"height": int(volume_pane), "series": [
+            {"name": "Volume", "type": "histogram", "volume": False, "fmt": "int", "color": VOL_UP,
+             "data": [(r["time"], r["value"]) for r in vol_rows],
+             "colors": [r["color"] for r in vol_rows]}]})
     rs_rows = _tuples(idx, _align(rs).values) if rs is not None else []
     if rs_rows:
         panes.append({"height": rs_height, "series": [
-            {"name": rs_name, "type": "line", "color": C.up, "width": 1.5,
-             "fmt": "lvl" if volume_pane is not None else "num", "data": rs_rows}]})
+            {"name": rs_name, "type": "line", "color": C.up, "width": 1.5, "fmt": "lvl", "data": rs_rows}]})
     return panes, bool(vol_rows)
 
 
@@ -310,7 +213,7 @@ def render_price_chart(symbol: str, close_full: pd.Series, volume: pd.Series | N
         panes, has_volume, ranges = chart_panes_all(close_full, volume, market)
         if follow:
             ranges["follow"] = follow
-        lw_chart.render(panes, key=f"lw_{symbol}", one_line=True, ranges=ranges,
+        lw_chart.render(panes, one_line=True, ranges=ranges,
                         label=f"{symbol}: price, 50D EMA and 200D EMA, volume, and relative strength against "
                               "Nifty Total Market. Arrow keys move the reading; the range buttons above redraw it.")
     except ChartUnavailable as exc:

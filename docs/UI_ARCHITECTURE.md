@@ -439,7 +439,7 @@ The order after that, easiest to hardest:
    takes a per-cell tone and a DECLARED per-column side, and it returns markup
    for a card to embed. The two format strings in `dashboard_view.book_risk_html`
    and `dashboard_panels.long_only_html` are gone; the output is byte-for-byte
-   what shipped, pinned by `tests/test_figure_tables_shared.py`.
+   what shipped, pinned then by `tests/test_figure_tables_shared.py` (the renderer, `db-fig` and that test are no longer in the code, checked 2 Dec 2026).
 
    **21 Nov 2026**: both callers were in the old Dashboard, unreachable since 20 Nov,
    so `figure_table_html` and its test were deleted with it (TODO S179). The design
@@ -553,8 +553,8 @@ The consolidation does **not** remove lines on net: the two views lose 4 lines
 of markup-building (+6 of comment), and `theme.py` gains 76, of which 42 are
 the comment and docstring that record this section's findings at the code.
 What it removes is the second implementation — a `<table class="db-fig">`
-format string can no longer be written in a view without
-`tests/test_figure_tables_shared.py` failing.
+format string could not be written in a view without that test failing;
+the test (`tests/test_figure_tables_shared.py`) and the renderer are no longer in the code (checked 2 Dec 2026).
 
 ---
 

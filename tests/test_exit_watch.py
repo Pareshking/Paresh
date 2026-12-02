@@ -69,6 +69,13 @@ def test_kite_holdings_csv():
         holdings_from_kite_csv(pd.DataFrame({"Name": ["x"]}))
 
 
+def test_kite_holdings_keep_a_symbol_with_its_own_hyphen():
+    # S264 C04-041: the old split on the first hyphen read BAJAJ-AUTO as BAJAJ and NAM-INDIA as NAM.
+    frame = pd.DataFrame({"Instrument": ["BAJAJ-AUTO", "NAM-INDIA", "BONLON-RE", "IDEA-BZ", "M&M-EQ"],
+                          "Avg. cost": [9000, 700, 40, 8, 3000]})
+    assert [s for s, _ in holdings_from_kite_csv(frame)] == ["BAJAJ-AUTO", "NAM-INDIA", "BONLON-RE", "IDEA", "M&M"]
+
+
 def test_next_rebalance_is_the_last_weekday_then_the_next_first_weekday():
     check, fill = next_rebalance(pd.Timestamp("2026-09-25"))
     assert (check, fill) == (pd.Timestamp("2026-09-30"), pd.Timestamp("2026-10-01"))
@@ -118,13 +125,12 @@ def test_plan_keeps_holdings_inside_the_buffer_and_replaces_the_rest():
     assert p.weights.sum() == pytest.approx(1.0)
 
 
-def test_buy_orders_size_each_buy_at_its_weight_and_skip_sells():
-    from src.engine.actions import Plan, buy_orders
-
-    df = _universe()
-    plan = Plan(sells=["S5"], buys=["S0", "S1"], holds=["S2"], next_in_line=[],
-                weights=pd.Series({"S0": 0.05, "S1": 0.045, "S2": 0.9}))
-    orders = buy_orders(plan, df, capital=100_000)
-    assert orders["Instrument"].tolist() == ["S0", "S1"]
-    assert orders["Quantity"].tolist() == [50, 45]          # 5,000 and 4,500 at 100
-    assert set(orders["Action"]) == {"BUY"}
+def test_s264_c04_042_one_cushion_one_rounding_and_the_rules_session_count():
+    """The room text rounds half away from zero, as the "why" text (1.25% read 1.2% in one, 1.3% in the
+    other), and the 52W-high session count is the rule's constant, not a retyped 126."""
+    from src.core.config import HIGH_52W_MIN_OBSERVATIONS
+    from src.engine import exit_watch as ew
+    from src.ui import stock_lines
+    rooms = ew._rooms({"EMA cushion": 0.0125, "High cushion": 0.0125}, ew.Rules())
+    assert [r[2] for r in rooms] == ["1.3%", "1.3%"]
+    assert ew.HIGH_SESSIONS == stock_lines.HIGH_SESSIONS == HIGH_52W_MIN_OBSERVATIONS

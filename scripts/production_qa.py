@@ -39,7 +39,7 @@ import requests
 # whether the script is run directly or loaded by path from a test.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _streamlit_nav import (  # noqa: E402
-    _close_custom_popover, _open_custom_popover,
+    LAST_OPEN_DIAGNOSIS, MENU_DID_NOT_OPEN, _close_custom_popover, _open_custom_popover,
     missing_pages, nav_count, nav_diagnostics, open_page,
 )
 # Imported inside main(), not at module scope. The state classifier below is
@@ -276,10 +276,175 @@ CLOUD_STATES = {
     "login": ("Sign in to continue", "Continue with Google", "Sign in with"),
 }
 
+# What the browser reports on every run that neither the app nor this repository
+# can change (S264 C12-001). Read on 2 Dec 2026 from the 100 Production QA runs on
+# main 45213434807 (23 Nov) to 46887773189: no page error and no 5xx in any, and
+# the only 404s were the six URLs below. Every console error was a 404 or 403
+# echo of a load (all of them in the 12 full reports from 46622607270; the first
+# five, which is all a log prints, in the rest). No run records the 403's URL
+# (they listed 404s and 5xx only); one live probe on 2 Dec found it.
+# (signal, HTTP status or None for any, URL regex, why it is noise)
+KNOWN_BROWSER_NOISE = (
+    ("response", 404, r"^https://(cdn\.heapanalytics\.com|sdk\.us\.heap-api\.com)/js/heap-\.js$",
+     "Streamlit Cloud's wrapper loads Heap analytics with an empty app id; third-party telemetry"),
+    ("response", 404, r"^https://[a-z0-9-]+\.streamlit\.app/api/v2/user/details$",
+     "Streamlit Cloud's wrapper asks who the viewer is; an anonymous viewer gets 404"),
+    ("response", 403, r"^https://[a-z0-9-]+\.streamlit\.app/api/v1/app/event/open$",
+     "Streamlit Cloud's wrapper logs an 'app opened' event; refused for an anonymous viewer"),
+    ("response", 404, r"^https?://[^/]+(/~/\+)?/[a-z0-9_-]+/_stcore/(health|host-config)$",
+     "Streamlit's frontend, opened at a page's own path, tries that path as its server base before "
+     "the mount, which answers (getPossibleBaseUris in its bundle); the framework's, not the app's"),
+)
+# Hosts the app's own code loads from, judged as the app (src/ui/lw_chart.py's lightweight-charts).
+APP_ASSET_HOSTS = ("cdn.jsdelivr.net",)
+# A console error that only echoes a failed response; the response itself is judged.
+_RESPONSE_ECHO = "Failed to load resource: the server responded with a status of"
+_STACK_URL = re.compile(r"(?:https?|wss?)://[^\s)'\"]+")
+
 
 def classify(msg: str, kind: str) -> dict:
     """Every failure carries an explicit attribution class."""
     return {"kind": kind, "detail": msg}
+
+
+def browser_origin(url: str, base: str | None = None) -> str:
+    """Whose an error is: "app", "wrapper", "asset" or "third_party".
+
+    "app" is the app's own mount (/~/+/ on Community Cloud, the whole host when
+    run locally) and its component frames (about:srcdoc); "wrapper" is Streamlit
+    Cloud's page around it on the same host; "asset" a host the app's own code
+    loads from. A page error with no URL in its stack counts as the app's.
+    """
+    if not url or url.split(":", 1)[0] in ("about", "blob", "data"):
+        return "app"
+    host = urlparse(base or URL).netloc
+    parts = urlparse(url)
+    if parts.netloc == host:
+        wrapped = host.endswith(".streamlit.app")
+        return "app" if not wrapped or parts.path.startswith("/~/+/") else "wrapper"
+    if parts.netloc in APP_ASSET_HOSTS:
+        return "asset"
+    return "third_party"
+
+
+def _known_noise(signal: str, url: str, status: int | None = None) -> str | None:
+    for sig, code, pattern, reason in KNOWN_BROWSER_NOISE:
+        if sig == signal and (code is None or code == status) and re.search(pattern, url or ""):
+            return reason
+    return None
+
+
+def judge_browser_signals(responses, console, page_errors, websocket_seen: bool,
+                          app_ready: bool, base: str | None = None) -> tuple[list[dict], dict]:
+    """Failures from what the browser saw, and a summary for the report (S264 C12-001).
+
+    `responses` is [(status, url)] for every response of 400 or more, `console`
+    [(text, source url)] for console errors, `page_errors` [(message, first
+    stack url)] for uncaught exceptions. Collected and printed for months, these
+    never failed a run, so any number of them passed.
+
+    Fails the run: anything from the app itself (any page error, console error
+    or response of 400+ on its mount, in its component frames or on a host its
+    code loads from) as APPLICATION -- a 5xx from that CDN is INFRASTRUCTURE --
+    and any 5xx from Streamlit Cloud's wrapper on the app's host, INFRASTRUCTURE.
+    Everything else (the wrapper's 4xx and script errors, third-party hosts) is a
+    warning: nothing here can fix it, and KNOWN_BROWSER_NOISE explains what each
+    run shows. No websocket on a rendered app means the browser capture itself is
+    broken, so the zeros above prove nothing: QA.
+    """
+    groups: dict[tuple[str, str], list[str]] = {}
+    noise: dict[str, int] = {}
+    warnings: list[str] = []
+
+    def judge(signal: str, url: str, line: str, status: int | None = None) -> None:
+        reason = _known_noise(signal, url, status)
+        if reason:
+            noise[reason] = noise.get(reason, 0) + 1
+            return
+        where = browser_origin(url, base)
+        if where == "app" or (where == "asset" and (status or 0) < 500):
+            kind = "APPLICATION"
+        elif (where == "asset" or where == "wrapper") and (status or 0) >= 500:
+            kind = "INFRASTRUCTURE"
+        else:
+            warnings.append(line)
+            return
+        groups.setdefault((kind, where), []).append(line)
+
+    for status, url in responses:
+        judge("response", url, f"{status} {url}", status)
+    for text, url in console:
+        if not text.startswith(_RESPONSE_ECHO):
+            judge("console", url, f"console error: {text} @ {url or 'no source'}")
+    for message, url in page_errors:
+        judge("pageerror", url, f"page error: {message} @ {url or 'no source'}")
+
+    failures = []
+    labels = {"app": "the app's own pages", "asset": "a host the app's code loads from",
+              "wrapper": "Streamlit Cloud's wrapper on the app's host"}
+    for (kind, where), lines in groups.items():
+        distinct = sorted(set(lines))
+        failures.append(classify(
+            f"Browser errors from {labels[where]}: {len(lines)} ({len(distinct)} distinct): "
+            + "; ".join(distinct[:5]) + (" ..." if len(distinct) > 5 else "")
+            + ". Noise nobody can fix goes in KNOWN_BROWSER_NOISE with its reason.", kind))
+    if app_ready and not websocket_seen:
+        failures.append(classify(
+            "The app rendered but the browser never saw its websocket (_stcore/stream), which "
+            "every Streamlit render needs: the capture is not working, so the browser checks "
+            "saw nothing.", "QA"))
+    return failures, {"known_noise": noise, "warnings": sorted(set(warnings))[:40]}
+
+
+def judge_reachability(viewport: str, unreachable: list[str],
+                       diagnosis: list[str]) -> tuple[list[dict], str]:
+    """(failures, the progress line) for one viewport's missing_pages result.
+
+    A menu that is on screen but would not open is its own failure, with
+    _streamlit_nav's reason for it (S264 C10-004); that reason was recorded in
+    LAST_OPEN_DIAGNOSIS and read by nothing, and the run printed "ok".
+    """
+    if MENU_DID_NOT_OPEN in unreachable:
+        why = "; ".join(diagnosis) or "no reason recorded"
+        return [classify(
+            f"{viewport}: the navigation menu is on screen but did not open ({why}), "
+            f"so a reader here cannot reach its pages", "APPLICATION")], f"menu did not open: {why}"
+    if unreachable:
+        return [classify(f"{viewport}: pages unreachable from the navigation: {unreachable}",
+                         "APPLICATION")], str(unreachable)
+    return [], "ok"
+
+
+# How long a ticker click may take to open the stock page.
+TICKER_CLICK_WAIT_S = 60
+
+
+def judge_stock_link(stock_link: dict) -> list[dict]:
+    """Failures for the ticker-click probe (S264 C12-002).
+
+    It used to fail only when the stock page opened but the address bar did not
+    follow; no link found, a click that raised, or a click that never reached the
+    stock page all passed. No link found is the harness's (QA): the click was not
+    tested, and it is not blamed on the app.
+    """
+    click = stock_link.get("click") or {}
+    if not stock_link.get("link_found"):
+        nav = stock_link.get("navigate_to_screener")
+        return [classify(
+            f"No ticker link was found on the Screener, so a ticker click was not tested: "
+            f"{click.get('error') or click}"
+            + (f"; opening the Screener raised {nav}" if nav else ""), "QA")]
+    if click.get("error"):
+        return [classify(f"Clicking a ticker on the Screener raised: {click['error']}", "APPLICATION")]
+    if not click.get("reached_stock_page"):
+        return [classify(
+            f"A ticker click did not open the stock page within {TICKER_CLICK_WAIT_S}s "
+            f"(state {click.get('state')}): {click}", "APPLICATION")]
+    if "stock=" not in str(click.get("to")):
+        return [classify(
+            "A ticker click opened the stock page but the address bar did not follow, so it "
+            f"cannot be refreshed or shared: {click}", "APPLICATION")]
+    return []
 
 
 def http_probe() -> dict:
@@ -681,15 +846,20 @@ def _click_ticker(page, link, out: dict) -> dict:
         # when the click happens, so a readiness loop exits on its first
         # iteration and reports whatever was on screen 0.1s later -- which is
         # how this measurement first concluded a ticker click does nothing.
-        # Stop when the stock page appears or the URL moves, whichever first.
+        # Stop when the stock page appears (or the app throws), not when the
+        # URL moves: the click reloads the app's frame, the address bar moves
+        # first, and stopping there read the old page on all 12 runs on main
+        # to 2 Dec 2026 (URL at ~1.3 s, the stock page drawn after it; live,
+        # URL 2.5 s, page 3.0 s), which passed only because nothing judged it.
         state: dict = {}
-        deadline = time.monotonic() + 60
+        url_moved_s = None
+        deadline = time.monotonic() + TICKER_CLICK_WAIT_S
         while time.monotonic() < deadline:
             state = read_state(page)
             if state.get("state") == "app_exception":
                 break
-            if page.url != before:
-                break
+            if url_moved_s is None and page.url != before:
+                url_moved_s = round(time.perf_counter() - started, 1)
             try:
                 if "Back to screener" in app_frame(page).locator(
                         "body").inner_text(timeout=5_000):
@@ -713,6 +883,7 @@ def _click_ticker(page, link, out: dict) -> dict:
             "from": before[:120],
             "to": page.url[:120],
             "seconds": elapsed,
+            "url_moved_s": url_moved_s,
             "state": state.get("state"),
             "reached_stock_page": "Back to screener" in body,
         }
@@ -1278,6 +1449,13 @@ def main() -> None:
     # console alone. Record the responses themselves so a 404 names the thing
     # that is missing instead of being a number to shrug at.
     not_found: list[str] = []
+    # The same, structured for judge_browser_signals: every response of 400 or
+    # more, each console error with its source URL (a failed load's console
+    # text names no URL; its location does), each page error with the first
+    # URL in its stack.
+    error_responses: list[tuple[int, str]] = []
+    console_seen: list[tuple[str, str]] = []
+    page_errors_seen: list[tuple[str, str]] = []
     timeline: list[dict] = []
 
     from playwright.sync_api import sync_playwright
@@ -1296,14 +1474,34 @@ def main() -> None:
             ),
         )
         page = context.new_page()
+
+        def on_console(m) -> None:
+            if m.type != "error":
+                return
+            source = ((m.location or {}).get("url") or "")[:300]
+            console_seen.append((m.text[:250], source))
+            console_errors.append(f"[{m.type}] {m.text[:250]} @ {source or 'no source'}")
+
+        def on_page_error(e) -> None:
+            message = (getattr(e, "message", None) or str(e))[:250]
+            stack_url = _STACK_URL.search(getattr(e, "stack", None) or "")
+            source = re.sub(r"(:\d+)+$", "", stack_url.group(0)) if stack_url else ""
+            page_errors_seen.append((message, source[:300]))
+            page_errors.append(message)
+
+        def on_response(r) -> None:
+            if r.status < 400:
+                return
+            error_responses.append((r.status, r.url[:300]))
+            if r.status >= 500:
+                bad_responses.append(f"{r.status} {r.url[:160]}")
+            elif r.status == 404:
+                not_found.append(f"{r.status} {r.url[:200]}")
+
         page.on("websocket", lambda ws: ws_events.append(f"open {ws.url[:160]}"))
-        page.on("console", lambda m: console_errors.append(f"[{m.type}] {m.text[:250]}")
-                if m.type == "error" else None)
-        page.on("pageerror", lambda e: page_errors.append(str(e)[:250]))
-        page.on("response", lambda r: bad_responses.append(f"{r.status} {r.url[:160]}")
-                if r.status >= 500 else None)
-        page.on("response", lambda r: not_found.append(f"{r.status} {r.url[:200]}")
-                if r.status == 404 else None)
+        page.on("console", on_console)
+        page.on("pageerror", on_page_error)
+        page.on("response", on_response)
 
         state = {"state": "not_started"}
         started = time.perf_counter()
@@ -1445,16 +1643,16 @@ def main() -> None:
                         frame = wait_for_navigation(page, frame)
                         unreachable = missing_pages(frame, TABS, page)
                         vp["pages_unreachable"] = unreachable
-                        if unreachable:
-                            failures.append(classify(
-                                f"{name}: pages unreachable from the navigation: "
-                                f"{unreachable}", "APPLICATION"))
+                        # Read right after missing_pages, which set it.
+                        if MENU_DID_NOT_OPEN in unreachable:
+                            vp["menu_open_diagnosis"] = list(LAST_OPEN_DIAGNOSIS)
+                        reach_failures, reach = judge_reachability(
+                            name, unreachable, LAST_OPEN_DIAGNOSIS)
+                        failures.extend(reach_failures)
                         if frame.locator('[data-testid="stException"]').count():
                             failures.append(classify(
                                 f"{name}: stException present", "APPLICATION"))
-                        print(f"    reachability     "
-                              f"{'ok' if not unreachable else unreachable}",
-                              flush=True)
+                        print(f"    reachability     {reach}", flush=True)
                         TABS_TO_WALK = []
                     else:
                         TABS_TO_WALK = TABS
@@ -1543,12 +1741,7 @@ def main() -> None:
                 # Before the deep-link forms, because this one needs the
                 # screener as the browser actually left it.
                 report["stock_link"] = audit_stock_link_navigation(page)
-                click = report["stock_link"].get("click") or {}
-                if click.get("reached_stock_page") and "stock=" not in str(click.get("to")):
-                    failures.append(classify(
-                        "A ticker click opened the stock page but the address "
-                        f"bar did not follow, so it cannot be refreshed or "
-                        f"shared: {click}", "APPLICATION"))
+                failures.extend(judge_stock_link(report["stock_link"]))
 
                 # Last, because each form is a full navigation away from the
                 # warm session the walk above depends on.
@@ -1589,6 +1782,10 @@ def main() -> None:
     report["page_errors"] = page_errors[:40]
     report["server_errors_5xx"] = bad_responses[:40]
     report["not_found_404"] = sorted(set(not_found))[:40]
+    browser_failures, report["browser"] = judge_browser_signals(
+        error_responses, console_seen, page_errors_seen,
+        report["websocket_established"], report.get("ready_state") == "ready")
+    failures.extend(browser_failures)
     report["timeline"] = timeline
     report["failures"] = failures
     report["failure_classes"] = sorted({f["kind"] for f in failures})
@@ -1626,9 +1823,20 @@ def main() -> None:
               + (f" ({report['ranking_precompute_rows']} rows)" if report.get("ranking_precompute_rows") else ""), flush=True)
     print(f"websocket established : {report['websocket_established']}", flush=True)
     print(f"page errors           : {len(page_errors)}", flush=True)
+    for e in page_errors[:5]:
+        print(f"    {e}", flush=True)
     print(f"console errors        : {len(console_errors)}", flush=True)
     for c in console_errors[:5]:
         print(f"    {c}", flush=True)
+    _noise = report["browser"]["known_noise"]
+    print(f"known browser noise   : {sum(_noise.values())} (KNOWN_BROWSER_NOISE)", flush=True)
+    for _reason, _n in _noise.items():
+        print(f"    {_n:>3} x {_reason}", flush=True)
+    if report["browser"]["warnings"]:
+        print(f"browser warnings      : {len(report['browser']['warnings'])} distinct, "
+              f"third-party or Streamlit Cloud's wrapper, not failing the run", flush=True)
+        for _w in report["browser"]["warnings"][:10]:
+            print(f"    {_w}", flush=True)
     if report["not_found_404"]:
         print(f"404 subresources      : {len(not_found)} "
               f"({len(report['not_found_404'])} distinct)", flush=True)

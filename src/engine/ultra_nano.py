@@ -25,9 +25,9 @@ from dataclasses import dataclass, field
 
 import pandas as pd
 
+from src.core.config import CRORE
 from src.engine import extra_universe as xu
 
-CRORE = 10_000_000
 BUY_FLOOR_CR = 1_000.0      # eligible: ranked and buyable
 TRACK_FLOOR_CR = 500.0      # a former eligible member stays tracked down to here
 PRICE_FLOOR_CR = 800.0      # prices collected from here

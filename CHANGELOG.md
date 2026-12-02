@@ -2,6 +2,25 @@
 
 
 ## 2026-12-02
+- Sectors: the month-by-month industry table no longer goes blank when the Nifty 500's closes are missing; it compares each industry with the equal-weighted market and never read the index (S264).
+- Repository: code with no reader was removed (S264 group 5; `docs/PENDING_DELETIONS.md` lists each item and what was kept). Apart from the Sectors table above, no page changes what it shows.
+- Repository: stylesheet rules that styled nothing were removed (S264 C06-022, C08-040): 93 of the main stylesheet's 165 class names, 42 of the Dashboard's 147, and every rule for a widget the app does not draw. No page looks different. A test now fails on a rule whose class nothing draws.
+- Prices: a stock split, bonus or consolidation that falls on a day the price store has no close for the stock is now caught and taken out of the history, when NSE's own action list names it. Before, the step was missed and read as a fall of a half or two thirds. No stock is affected today (S264).
+- Prices: one corporate action listed twice by NSE (under two dates, or with day and month swapped) is applied once, with the yearly list's terms. The long price file behind "History from 2010" changes for four small stocks before 2025 (AJOONI, MARSHALL, VIKASECO, TEXRAIL); no rank changes (S264).
+- Prices: dividend texts in NSE's short forms ("INTDV/SPDV - RS 170 & 25") are read in full, every amount added once. 51 dividends read a different amount; none changes a price (S264).
+- Backtest and Guide: every place that states when a trade is made now gives the same rule. The settings help, "What was tested" and the Guide's five steps still said "ranked on the month's last close, bought the next session" (S264).
+- Backtest: a run that rebalances every N sessions ranks on its own day's index list. It used to read the next month's list, so it bought stocks up to three weeks before they joined the index. Monthly runs and the record do not change (S264).
+- Backtest: a Midcap or Smallcap run whose own index could not be read now says so under "Why the Nifty 500". Before, it was measured against the Nifty 500 and the page did not say why (S264).
+- Actions, Kite upload: BAJAJ-AUTO and NAM-INDIA keep their full names. The file cut them at the first hyphen, so BAJAJ-AUTO went in as BAJAJ (S264).
+- Actions, Hold: a cushion turns amber at the exit watch's own margins: within 3% of the 50-day EMA, or within 5% of the line 20% below the 52-week high. Both used 3% before. Cushions round half up, as the exit watch's sentence does, so 1.25% reads 1.3% in both places (S264).
+- Portfolio, holdings: the red cells and the "below EMA" and "past −20%" counts follow the exit rule on the unrounded figures, so a cell and its count no longer disagree at the edge (S264).
+- Portfolio, the systems table: a month the record has frozen is always read from the record. On the first session of a month it could be replaced by a recomputed figure (S264).
+- Portfolio and Backtest, trade statistics: a trade that ends at 0.0% is neither a win nor a loss, on both pages. No figure shown on 1 Dec changes (S264; decided by benchmark, owner to confirm).
+- Portfolio, calendar-year Max DD: each year starts from the last price on or before 31 December, for the book and the index alike (S264).
+- Sectors, "Inside each sector": each share is rounded once. Media's three cells, Services and Realty now read one point higher (for example 62% becomes 63%), matching their headings (S264).
+- Screener: the phone list's 3M figure and "What moved" print a flat return as "0.0%", as the ranking table does, not "+0.0%" (S264).
+- Tables: clicking a column header sorts minus signs, "–" and dates in order. Market's highs and lows table sorted Date and 3M Return as text (S264).
+- Dashboard: the month chart and its table round each value once. The share readout for a size list with no earlier share reads "–"; it showed "+55 pts" (S264).
 - Portfolio and Actions load at their earlier speed again (Portfolio about 4 s, not 10-12 s): the Nano Cap, Combined and Nifty 1000 live books are priced on Screener's closes again; pricing them as the frozen record is, added earlier today, will return with a cache that holds all four.
 - Dashboard, The month: on the night a book is bought, the readout shows "–" for the book and its gap against Nifty Total Market. It printed a made-up "−5.2 pts", the market's own month with its sign flipped (S264).
 - Backtest: a run whose first book was bought on the last session of a month counts from the next month. The default run said 204 months where there are 203, and showed a one-day "2009" row at 0.0%; its months up and months ahead counted that day too (S264).

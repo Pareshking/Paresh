@@ -35,7 +35,8 @@ FILES = {"nifty_50": "ind_nifty50list.csv", "nifty_next_50": "ind_niftynext50lis
 # Indices one host does not publish (checked 22 Nov 2026: nsearchives answers 404 for the Nifty 1000 under every
 # name NSE uses). They are compared with the hosts that do, and the record says which host was missing (S196).
 NOT_ON = {"nifty_1000": ("nsearchives",)}
-UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36"}
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # src/ (http_headers), however the script is started
+from src.core.http_headers import GENERIC as UA  # noqa: E402
 
 
 class AnchorError(RuntimeError):

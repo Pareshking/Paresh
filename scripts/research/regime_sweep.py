@@ -4,8 +4,8 @@
 Heavy: one History-from-2010 backtest per combination, about 2 hours on 4
 workers for the full grid, so it runs on a laptop. Two steps:
 
-    python scripts/research_regime_sweep.py run --out DIR [--workers 4]
-    python scripts/research_regime_sweep.py report --out DIR
+    python scripts/research/regime_sweep.py run --out DIR [--workers 4]
+    python scripts/research/regime_sweep.py report --out DIR
 
 `run` backtests every combination of six settings on the Backtest page's
 History tab (Nifty 500, point in time, Jan 2010 on):
@@ -58,10 +58,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from scripts.research_lookback_sweep import (  # noqa: E402
+from scripts.research.lookback_sweep import (  # noqa: E402
     LIVE,
     LIVE_WEIGHTS,
     TRADING_DAYS,

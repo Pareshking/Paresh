@@ -15,13 +15,6 @@ class MarketRegime(str, Enum):
     UNKNOWN = "UNKNOWN"
 
 
-class WeightMethod(str, Enum):
-    EQUAL_WEIGHT = "Equal Weight"
-    INVERSE_VOLATILITY = "Inverse Volatility"
-
-
-
-
 @dataclass(frozen=True)
 class SignalAlert:
     """Automated market & momentum signal notification."""

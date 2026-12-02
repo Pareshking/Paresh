@@ -411,8 +411,8 @@ def _f(**kw) -> dict:
 def test_bt_tested_1():
     h = _f()["h"]
     assert _clean(bv.tested_line(S, h)) == (
-        "What was tested Nifty 500 · Feb 2010 to Oct 2026 · 20 holdings · keep to rank 40 · rebalanced monthly, at the "
-        "month’s last close · skip 0 days · Sharpe score · buy above its 50D EMA · within 20% of its 52-week high · "
+        "What was tested Nifty 500 · Feb 2010 to Oct 2026 · 20 holdings · keep to rank 40 · rebalanced monthly, ranked "
+        "on the month’s second-last close, bought at its last close · skip 0 days · Sharpe score · buy above its 50D EMA · within 20% of its 52-week high · "
         "six-monthly reset, winners run to 15% · 30 bps a round trip")
 
 

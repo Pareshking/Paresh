@@ -32,88 +32,6 @@ def is_tick_true(value) -> bool:
     )
 
 
-FORMAT_MAP: dict[str, str] = {
-    # Currency & Prices (Integer rounded with commas)
-    "CMP": "{:,.0f}",
-    "Stop Loss": "{:,.0f}",
-    "Chand Exit": "{:,.0f}",
-    "52W High": "{:,.0f}",
-    "52W Low": "{:,.0f}",
-    "Target Value (₹)": "{:,.0f}",
-    "Actual Value (₹)": "{:,.0f}",
-    "Capital Sized": "{:,.0f}",
-    "Allocated Capital": "{:,.0f}",
-    "Market Cap (Cr)": "{:,.0f}",
-    "Total MCap (Cr)": "{:,.0f}",
-    "Total_MCap_Cr": "{:,.0f}",
-    # Quantities & Counts (Integer)
-    "Shares to Buy": "{:,.0f}",
-    "Stocks": "{:,.0f}",
-    "Count": "{:,.0f}",
-    "Holdings": "{:,.0f}",
-    "Horizons Scored": "{:.0f}",
-    "Trades": "{:,.0f}",
-    "Total Trades": "{:,.0f}",
-    "Rank": "{:.0f}",
-    "Rank (-1M)": "{:.0f}",
-    "Rank (-3M)": "{:.0f}",
-    "Rank Δ 1M": "{:+.0f}",
-    "Rank Δ 3M": "{:+.0f}",
-    "Sharpe Rank": "{:.0f}",
-    "Composite Rank": "{:.0f}",
-    # Decimal Ratios (1 decimal place with % sign)
-    "3M Return": "{:+.1%}",
-    "6M Return": "{:+.1%}",
-    "1M Return": "{:+.1%}",
-    "6M Net Return": "{:+.1%}",
-    "6M Alpha": "{:+.1%}",
-    "Return %": "{:+.1%}",
-    "MTD %": "{:+.1%}",
-    "Strategy Net": "{:+.1%}",
-    "Benchmark": "{:+.1%}",
-    "Outperform": "{:+.1%}",
-    "CAGR": "{:+.1%}",
-    "Max Drawdown": "{:.1%}",
-    "Win Rate": "{:.0%}",
-    # Pre-calculated Percentages (already multiplied by 100)
-    "% High": "{:.1f}%",
-    "% 50 EMA": "{:+.1f}%",
-    "% 20 EMA": "{:.1f}%",
-    "% 52W High": "{:.1f}%",
-    "ATR %": "{:.1f}%",
-    "Persistence": "{:.1f}%",
-    "Max DD 3M": "{:.1f}%",
-    "FFill %": "{:.1f}%",
-    "Weight %": "{:.1f}%",
-    "Del %": "{:.1f}%",
-    "Del% 20D Avg": "{:.1f}%",
-    "Del% Prev20D": "{:.1f}%",
-    "Turnover %": "{:.1f}%",
-    "Cost Drag %": "{:.1f}%",
-    "Day Chg %": "{:+.1f}%",
-    "Price_Chg_%": "{:+.1f}%",
-    # Ratios & Alpha Scores (2 decimal places)
-    "3M Sharpe": "{:.2f}",
-    "6M Sharpe": "{:.2f}",
-    "Del_Surge_Daily": "{:.2f}×",
-    "Del_Surge_20D": "{:.2f}×",
-    "Vol_Surge_Daily": "{:.2f}×",
-    "Vol_Surge_20D": "{:.2f}×",
-    "RS_Ratio": "{:.1f}",
-    "RS_Momentum": "{:.1f}",
-    "Sharpe": "{:.2f}",
-    "Sortino": "{:.2f}",
-    "Calmar": "{:.2f}",
-    # A fraction, like every other alpha in this codebase: stats["alpha"] is
-    # total_s_net - total_b. It sat under "Ratios" as a bare {:+.2f}, left over
-    # from the residual-alpha SCORE columns that were removed -- so a 26.3%
-    # alpha would have printed as "+0.26" in this renderer while the other one
-    # printed "+26.3%".
-    "Alpha": "{:+.1%}",
-    "Beta": "{:.2f}",
-    "Score": "{:.2f}",
-}
-
 # The serif's @font-face rules, read once from static/fonts.css (see
 # tokens.serif_face_css for why they are inline rather than imported).
 _SERIF_FACES = serif_face_css(
@@ -127,9 +45,8 @@ _SERIF_FACES = serif_face_css(
 # ("Warning:", "Late:"), written by the code that draws them. Framed
 # documents (the sortable tables) take the same rule from WARN_ICON_CSS.
 WARN_ICON_SELECTORS = (
-    ".stale-notice:not(.stale-notice-info)", ".pg-note", ".pg-callout.warn > b", ".bt-warn",
-    ".badge-yellow", ".hdr-pill-warn .hdr-dot", ".dh-watch", ".xw-pill.watch", ".dh-qb-watch",
-    ".cau", ".mkt-strip .ms-v.warn",
+    ".stale-notice:not(.stale-notice-info)", ".pg-note", ".bt-warn", ".badge-yellow", ".hdr-pill-warn .hdr-dot",
+    ".dh-watch", ".cau", ".mkt-strip .ms-v.warn",
 )
 WARN_ICON_CSS = (
     ", ".join(f"{sel}::before" for sel in WARN_ICON_SELECTORS)
@@ -292,12 +209,11 @@ def _tall_rows_height(df: pd.DataFrame, wrap: tuple[str, ...], note_under: dict[
 def render_saas_table(
     df: pd.DataFrame,
     max_height: int | None = None,
-    variant: str = "default",
     *,
     wrap: tuple[str, ...] = (),
     note_under: dict[str, str] | None = None,
 ) -> None:
-    """Render a borderless SaaS table with optional page-specific presentation variants.
+    """Render a borderless table (Configuration and Market use it).
 
     wrap: prose columns whose text wraps at about 22 em instead of widening the table past its box.
     note_under: {label column: note column}: the note column shows as a muted line under the label ("Read by:
@@ -372,7 +288,6 @@ def render_saas_table(
         else:
             headers_html.append(f'<th class="th-right">{_esc(str(col))}</th>')
 
-    portfolio_class = "portfolio" if variant == "portfolio" else ""
     tall_class = "tall" if tall else ""
     rows_html = []
     pct_text_cols = {c for c in df.columns if _is_pct_text_column(df[c])}
@@ -400,10 +315,6 @@ def render_saas_table(
                 cells_html.append(f'<td class="td-left td-wrap"><div>{_esc(val)}</div></td>')
                 continue
             c_str = str(col).upper()
-            portfolio_sign_class = ""
-            if variant == "portfolio" and c_str in {"P&L (₹)", "P&L %", "DAY P&L (₹)", "DAY P&L %",
-                                                    "P&L SINCE REBALANCE (₹)", "RETURN SINCE ENTRY %"}:
-                portfolio_sign_class = "portfolio-pos" if val > 0 else ("portfolio-neg" if val < 0 else "portfolio-flat")
 
             if pd.isna(val) or val is None or str(val).strip() in ("", "nan", "None"):
                 cells_html.append('<td class="td-center text-muted">–</td>')
@@ -534,16 +445,9 @@ def render_saas_table(
                             "add it to FRACTION_PERCENT_COLUMNS or SCALED_PERCENT_COLUMNS."
                         )
                     as_fraction = unit == "fraction"
-                    if as_fraction:
-                        combined_clr = portfolio_sign_class or clr
-                        cells_html.append(
-                            f'<td class="td-right {combined_clr}"><strong>{_fmt.pct(val)}</strong></td>'
-                        )
-                    else:
-                        combined_clr = portfolio_sign_class or clr
-                        cells_html.append(
-                            f'<td class="td-right {combined_clr}"><strong>{_fmt.pct(val, fraction=False)}</strong></td>'
-                        )
+                    cells_html.append(
+                        f'<td class="td-right {clr}"><strong>{_fmt.pct(val, fraction=as_fraction)}</strong></td>'
+                    )
                 # 2. Percentages (e.g. Del %, Win Rate, Turnover %, Cost Drag %, ATR %, Weight %)
                 elif any(
                     w in c_str
@@ -589,7 +493,7 @@ def render_saas_table(
                         )
                     else:
                         cells_html.append(
-                            f'<td class="td-right {portfolio_sign_class}">{_fmt.inr(val)}</td>'
+                            f'<td class="td-right">{_fmt.inr(val)}</td>'
                         )
                 # 4. Multipliers & Ratios (e.g. Sharpe, Sortino, Calmar, Beta, Surge, Multiplier, Profit Factor, RS_Ratio, RS_Momentum)
                 elif any(
@@ -718,10 +622,6 @@ body::-webkit-scrollbar,
     touch-action: pan-x pan-y;
 }}
 
-/* Portfolio: sign colours only; type weight follows the other tables. */
-.saas-table-wrapper.portfolio .portfolio-pos {{ color: var(--c-up) !important; }}
-.saas-table-wrapper.portfolio .portfolio-neg {{ color: var(--c-down_dark) !important; }}
-.saas-table-wrapper.portfolio .portfolio-flat {{ color: var(--c-muted) !important; }}
 @media (max-width: 640px) {{
     .saas-table thead tr th {{
         padding: 0 8px;
@@ -813,7 +713,7 @@ body::-webkit-scrollbar,
 </style>
 </head>
 <body>
-<div class="saas-table-wrapper {portfolio_class} {tall_class}">
+<div class="saas-table-wrapper {tall_class}">
     <table class="saas-table">
         <thead>
             <tr>{"".join(headers_html)}</tr>
@@ -829,6 +729,17 @@ document.addEventListener('DOMContentLoaded', function() {{
     if (!table) return;
     const thList = table.querySelectorAll('thead tr th');
     const tbody = table.querySelector('tbody');
+    // S264 C07-001. The house minus (U+2212, formats.MINUS) is not a minus to parseFloat: "−3.0" read NaN and every
+    // pair with a negative cell fell to text order. A date ("28 Oct 2026", "28 Oct", ISO) sorts as a date, not as
+    // the number 28.
+    const minus = t => t.replace(/−/g, '-');
+    const MONS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const asDate = t => {{
+        let m = /^(\\d{{1,2}}) ([A-Z][a-z]{{2}})(?: (\\d{{4}}))?$/.exec(t);
+        if (m && MONS.includes(m[2])) return (+(m[3] || 0)) * 10000 + (MONS.indexOf(m[2]) + 1) * 100 + (+m[1]);
+        m = /^(\\d{{4}})-(\\d{{2}})-(\\d{{2}})(?:[ T][\\d:.]+)?$/.exec(t);
+        return m ? (+m[1]) * 10000 + (+m[2]) * 100 + (+m[3]) : null;
+    }};
 
     thList.forEach((th, colIdx) => {{
         let currentDir = 'none';
@@ -865,16 +776,22 @@ document.addEventListener('DOMContentLoaded', function() {{
                 const blankB = (txtB === '–' || txtB === '');
                 if (blankA || blankB) return (blankA === blankB) ? 0 : (blankA ? 1 : -1);
 
+                const dateA = asDate(txtA), dateB = asDate(txtB);
+                if (dateA !== null && dateB !== null) {{
+                    return currentDir === 'asc' ? (dateA - dateB) : (dateB - dateA);
+                }}
+
+                // "– 0" is the level cell: its en dash is stripped with the arrows (the em dash stripped before is in no cell).
                 if (txtA.startsWith('▲') || txtA.startsWith('▼') || txtA.startsWith('–')) {{
-                    let numA = parseFloat(txtA.replace(/[▲▼—\\s]/g, '')) * (txtA.startsWith('▼') ? -1 : 1);
-                    let numB = parseFloat(txtB.replace(/[▲▼—\\s]/g, '')) * (txtB.startsWith('▼') ? -1 : 1);
+                    let numA = parseFloat(txtA.replace(/[▲▼–—\\s]/g, '')) * (txtA.startsWith('▼') ? -1 : 1);
+                    let numB = parseFloat(txtB.replace(/[▲▼–—\\s]/g, '')) * (txtB.startsWith('▼') ? -1 : 1);
                     if (!isNaN(numA) && !isNaN(numB)) {{
                         return currentDir === 'asc' ? (numA - numB) : (numB - numA);
                     }}
                 }}
 
-                let cleanA = txtA.replace(/[₹,×%+#]/g, '').trim();
-                let cleanB = txtB.replace(/[₹,×%+#]/g, '').trim();
+                let cleanA = minus(txtA.replace(/[₹,×%+#]/g, '')).trim();
+                let cleanB = minus(txtB.replace(/[₹,×%+#]/g, '')).trim();
                 let valA = parseFloat(cleanA);
                 let valB = parseFloat(cleanB);
 

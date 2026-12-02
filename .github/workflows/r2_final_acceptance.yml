@@ -50,7 +50,7 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt pytest
       - name: R2 regression
-        run: python -m pytest -q tests/test_r2_*.py tests/test_build_trading_sessions.py tests/test_market_cap_history.py
+        run: python -m pytest -q tests/test_r2_*.py tests/test_build_trading_sessions.py
       - name: Live PIT membership acceptance
         run: python scripts/r2_membership_live_validation.py --as-of "2026-09-18"
       - name: Live immutable research acceptance

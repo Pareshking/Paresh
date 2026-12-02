@@ -99,8 +99,8 @@ function barPane(el,o){
   // Stacked on one column: a second value of the same sign sits beyond the first; of the other sign it runs from zero.
   const ends=o.values.map((v,i)=>{ const u=o.values2?o.values2[i]:null; if(u==null) return [v]; return (u>=0)===(v>=0)?[v+u]:[v,u]; }).flat();
   const bnd=o.band||[];   // the usual range [low, high, label], shaded behind the bars (tipsheet benchmark, 21 Nov 2026)
-  const dv=(o.dots||[]).filter(v=>v!=null), n=o.values.length, fx=o.valueLabels?1.22:1.08;
-  let lo=Math.min(0,...o.values,...ends,...dv,...bnd.slice(0,2))*fx, hi=Math.max(0,...o.values,...ends,...dv,...bnd.slice(0,2))*fx;
+  const dv=(o.dots||[]).filter(v=>v!=null), n=o.values.length, room=o.valueLabels?1.22:1.08;   // headroom; not the module's fx formatter
+  let lo=Math.min(0,...o.values,...ends,...dv,...bnd.slice(0,2))*room, hi=Math.max(0,...o.values,...ends,...dv,...bnd.slice(0,2))*room;
   if(o.range){lo=o.range[0];hi=o.range[1];}
   const Y=v=>padT+(H-padT-padB)*(1-(v-lo)/(hi-lo)), bw=(W-padL-padR)/n, gap=Math.min(6,bw*.28);
   if(bnd.length){ mk('rect',{x:padL,width:W-padL-padR,y:Y(bnd[1]),height:Math.max(1,Y(bnd[0])-Y(bnd[1])),fill:css('--fill')},svg);
@@ -165,11 +165,6 @@ function interact(card, panes, readout, rows, restIndex){
 }
 const roHtml=(r,i)=>`<span class="d">${i==null?'Latest · ':''}${r.date}</span>`+r.items.map(x=>`<span class="ro"><i style="background:${x.color}"></i><b style="color:${x.vcolor||'inherit'}">${x.v}</b><span>${x.name}</span></span>`).join('');
 
-function _unusedTable(card, head, rows){
-  const btn=card.querySelector('[data-table]'), box=card.querySelector('.tbl');
-  btn.addEventListener('click',()=>{ if(!box.innerHTML) box.innerHTML=`<table><thead><tr>${head.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows().map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-    box.hidden=!box.hidden; btn.textContent=box.hidden?'Show the table':'Hide the table'; });
-}
 function chips(card, onPick){ card.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{ card.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b)); onPick(+b.dataset.range); })); }
 /* The range a chart opens on (S193 H): spec.range {default, why, chips}, written by dash_charts.with_range.
    A label is "3M", "12M", "3Y" or "all"; its first session is the first on or after the date that many months
@@ -297,7 +292,9 @@ R.shared = (card, s) => {
   $('#rows', card).innerHTML = s.rows.map(([n, a3, a1, now]) => `<div class="shrow" role="listitem"><div class="nm"><b>${esc(n)}</b></div>${track(now, {lo: 0, hi: 100, step: s.step, ago: a1, lines: [40, 60]})}<span class="num muted">${a3 == null ? '–' : a3 + '%'}</span><span class="num muted">${a1 == null ? '–' : a1 + '%'}</span><span class="num b ${now === hi ? 'up' : now === lo ? 'down' : ''}">${now}%</span></div>`).join('');
   const best = nows.indexOf(hi);
   rowsInteract(card, '.shrow', j => { const [n, a3, a1, now] = s.rows[j ?? best];
-    ro(card, j == null ? 'Latest · the broadest' : n, [{v: now + '%', name: 'now'}, {v: sg(now - a1, 0) + ' pts', cls: tone(now - a1), name: 'in a month'}, {v: sg(now - a3, 0) + ' pts', cls: tone(now - a3), name: 'in 3 months'}]); });
+    // No earlier share reads '–', as the row does: 55 - null is 55 in JavaScript (S264 C07-018).
+    const pts = (a, name) => a == null ? {v: '–', name} : {v: sg(now - a, 0) + ' pts', cls: tone(now - a), name};
+    ro(card, j == null ? 'Latest · the broadest' : n, [{v: now + '%', name: 'now'}, pts(a1, 'in a month'), pts(a3, 'in 3 months')]); });
 };
 
 /* The book by industry: one segment per industry, labelled where it fits. */
@@ -370,7 +367,9 @@ R.holdings = (card, s) => {
     const lab = (k, t) => { if (k !== 'rn') return esc(t); const [w, ...rest] = t.split(' '); return `${esc(w)}<span class="vh"> ${esc(rest.join(' '))}</span><span class="rk3" aria-hidden="true">${rest.join(' ').split(' · ').map(x => `<i>${esc(x)}</i>`).join('')}</span>`; };
     const head = cols.map(([k, t, n]) => `<th scope="col" data-k="${k}" tabindex="0" class="${n ? 'num' : ''}${k === 'rn' ? ' rk' : ''}" aria-sort="${k === key ? (dir < 0 ? 'descending' : 'ascending') : 'none'}">${lab(k, t)}</th>`).join('');
     const body = rows.map(h => {
-      const emaC = h.ema != null && h.ema < 0 ? 'down b' : '', hiC = h.hi != null && h.hi <= -s.high_cut ? 'down b' : h.hi != null && h.hi <= -12 ? 'watch' : 'muted';
+      // Red: past the sell rule's line, the engine's own flag on the unrounded figure (S264 C09-003); the amber band is
+      // read on the figure shown, as before.
+      const emaC = h.ema_out ? 'down b' : '', hiC = h.hi_out ? 'down b' : h.hi != null && rnd(h.hi, 1) <= -12 ? 'watch' : 'muted';
       const rC = h.rn == null || h.rn > s.rank_cut ? 'down' : '';
       return `<tr><th scope="row" title="${esc(h.co)}"><span class="sym">${esc(h.s)}</span><span class="ss co">${esc(h.co_short)}</span></th>`
         + `<td>${esc(h.ind)}<span class="ss"><span class="${h.tone}">${esc(h.status)}</span>${h.size ? ' · ' + esc(h.size) : ''}</span></td>`

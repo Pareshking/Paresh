@@ -57,8 +57,8 @@ The next engineering loop is Section C historical evidence datasets. It must not
 
 ## Production verification gate — 2026-09-21
 
-A dedicated read-only production verification workflow is now present at
-`.github/workflows/r2_screener_production_verification.yml`. It is designed to
+A dedicated read-only production verification workflow was then present at
+`.github/workflows/r2_screener_production_verification.yml` (since removed). It was designed to
 use the existing `data-latest/screener_prices.parquet` release artifact, verify
 the expected production SHA/date, perform the live manifest/current/object/HEAD/SHA
 audit, execute an **actual identical immutable retry** through
@@ -219,7 +219,7 @@ contract for archive continuity/read-coverage checks.
 
 The real Yahoo raw acquisition is now proven reproducible at the acquisition level: two independent 10Y runs returned the full 750-symbol NIFTY TOTAL MARKET universe with zero missing symbols and the same 2,475-session date range. The second run was deliberately non-publishing and produced a separate workflow artifact.
 
-Run #3 published the raw artifact to R2 and the publisher verified the immutable object, manifest, and current pointer. The remaining Yahoo-specific gate is an **exact-byte retry using the already captured Run #3 artifact**, not a fresh Yahoo download. A separate equivalence workflow now compares the exact raw artifact's project-adjusted closes with the canonical V1 archive without modifying either source. This is implemented in `.github/workflows/r2_yahoo_raw_retry.yml` and is intentionally manual so the exact source artifact is explicit.
+Run #3 published the raw artifact to R2 and the publisher verified the immutable object, manifest, and current pointer. The remaining Yahoo-specific gate is an **exact-byte retry using the already captured Run #3 artifact**, not a fresh Yahoo download. A separate equivalence workflow now compares the exact raw artifact's project-adjusted closes with the canonical V1 archive without modifying either source. This was implemented in `.github/workflows/r2_yahoo_raw_retry.yml` (since removed) and was intentionally manual so the exact source artifact is explicit.
 
 No V1 consumer has been switched to raw Yahoo prices. Equivalence and migration remain blocked until the exact retry and comparison evidence are complete.
 

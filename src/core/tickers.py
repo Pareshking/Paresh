@@ -1,22 +1,19 @@
-"""Canonical ticker-label normalisation.
+"""Canonical ticker labels.
 
-Yahoo returns "INDIGO.NS"; every cache, snapshot and frame in this app stores
-"INDIGO". Converting between the two is a one-line expression, which is exactly
-why it ended up written twelve times -- ten inline copies plus two helper
-functions in different modules, spelled differently.
+Every cache, snapshot and frame in this app stores the bare NSE symbol ("INDIGO"); an exchange suffix
+(".NS", from the Yahoo era and some older caches) is dropped on the way in. The conversion is one
+expression, which is why it was once written twelve times, spelled differently.
 
-That is not a style problem. It is the surface the duplicate-column bug lived
-on: the incremental price merge normalised one frame and not the other, the
-labels disagreed, and a vertical concat silently produced 7,500 columns where
-3,750 belonged -- each series split in half with NaNs on both sides.
+That was not a style problem. It is the surface the duplicate-column bug lived on: the incremental
+price merge normalised one frame and not the other, the labels disagreed, and a vertical concat
+silently produced 7,500 columns where 3,750 belonged.
 
-Two frames can only be merged safely if they were labelled by the same code.
-So there is one implementation, here, and everything calls it.
+Two frames can only be merged safely if they were labelled by the same code, so there is one
+`normalise_symbol`, here, and everything calls it.
 """
 
 from __future__ import annotations
 
-import pandas as pd
 
 NSE_SUFFIX = ".NS"
 
@@ -53,28 +50,3 @@ def is_tradeable_symbol(value: object) -> bool:
     return bool(symbol) and not (
         symbol.startswith("DUMMY") or len(symbol) < 2 or symbol == "NAN"
     )
-
-
-def normalise_columns(df: pd.DataFrame, level: int = 0) -> pd.DataFrame:
-    """Return a copy of ``df`` with its ticker labels normalised.
-
-    For a MultiIndex, only ``level`` is touched -- the price-field level must
-    keep its own capitalisation ("Close", not "CLOSE"). Level order is not
-    assumed: callers state which level holds the ticker.
-    """
-    if df is None or df.empty:
-        return df
-
-    out = df.copy()
-    if isinstance(out.columns, pd.MultiIndex):
-        arrays = [list(out.columns.get_level_values(i)) for i in range(out.columns.nlevels)]
-        arrays[level] = [normalise_symbol(c) for c in arrays[level]]
-        names = (
-            out.columns.names
-            if out.columns.names and out.columns.names[0]
-            else ["Ticker", "Price"]
-        )
-        out.columns = pd.MultiIndex.from_arrays(arrays, names=names)
-    else:
-        out.columns = [normalise_symbol(c) for c in out.columns]
-    return out

@@ -106,7 +106,7 @@ RETIRED_DATASETS: dict[str, str] = {
     "calculations/rankings": "archive/calculations/rankings",
     "indices/prices/research": "archive/indices/prices/research",
     # Owner, 24 Nov 2026 (S224 (d), "Yes"): R2 copies nothing reads (DATA_AUDIT_2026-11-24 b4, b6, b7). Their writers
-    # stop in the same change. market_caps/nse_history is rebuilt from data/nse_market_caps.csv's git history;
+    # stop in the same change. market_caps/nse_history was rebuilt from data/nse_market_caps.csv's git history;
     # market_caps/nse_snapshot was a one-off bootstrap of the same file; prices/ss repeats the release's ss_* files;
     # nse/source_checks were diagnostic flags, re-made by `nse_collect.py --check`.
     "market_caps/nse_history": "archive/market_caps/nse_history",
@@ -153,10 +153,8 @@ PROTECTED_DATASETS: tuple[str, ...] = (
 # only repeats the newest (owner, 13 Oct 2026, TODO S52: "keep the newest two";
 # 17 Nov 2026, S141: one -- the table is rebuilt from BSE's own bhavcopies by
 # scripts/bse_bhavcopy.py, so a bad newest copy is re-made, not restored).
-# Each market_caps/nse_history copy is the whole dated series rebuilt from
-# data/nse_market_caps.csv's git history (scripts/build_market_cap_history.py),
-# so it too only repeats the newest (owner, 17 Nov 2026: "newest 2"). Nothing in
-# the app, the backtests or the ranking reads it from R2.
+# market_caps/nse_history, once thinned here too, is retired (RETIRED_BY_OWNER); its
+# builder went on 2 Dec 2026 (S264 C10-027).
 PROTECTED_KEEP_NEWEST: dict[str, tuple[str, int]] = {
     "bse/daily": ("archive/bse/daily", 1),
 }

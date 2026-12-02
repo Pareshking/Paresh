@@ -1,7 +1,7 @@
 """Regressions from the 2026-09-25 UI audit: tickers with '&', escaping, watchlist."""
 
 from src.ui import screener_table
-from src.ui.views import sector_view, watchlist_view
+from src.ui.views import watchlist_view
 
 
 def test_table_link_survives_an_ampersand_ticker():
@@ -11,12 +11,6 @@ def test_table_link_survives_an_ampersand_ticker():
     assert 'href="screener?stock=M%26M"' in html
     assert 'data-stock="M&amp;M"' in html
     assert "Autos &lt;b&gt;" in html
-
-
-def test_sector_leader_link_survives_an_ampersand_ticker():
-    html = sector_view._leader_link("J&KBANK")
-    assert 'href="screener?stock=J%26KBANK"' in html
-    assert ">J&amp;KBANK</a>" in html
 
 
 def test_watchlist_never_reads_a_server_side_file():

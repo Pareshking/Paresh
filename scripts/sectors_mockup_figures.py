@@ -180,7 +180,7 @@ def main() -> None:
         s = f.close[key].dropna()
         size.append({"name": label, **{f"m{m}": r2(ip.ret(s, m, as_of) - ip.ret(tm, m, as_of)) for m in (1, 3, 6)}})
 
-    months = mq.industry_months(px, industry, tm)
+    months = mq.industry_months(px, industry)
     month_cols = [c for c in months.columns if c not in ("run", "total")]
     month_rows = [{"name": n, "cells": [r2(r[c]) for c in month_cols], "run": int(r["run"]), "total": r2(r["total"])}
                   for n, r in months.iterrows()]

@@ -279,4 +279,4 @@ def average_value(value: pd.DataFrame) -> pd.DataFrame:
     """Trailing average traded value in Rs crore: the input liquidity.passes() reads."""
     from src.engine import liquidity
 
-    return value.rolling(liquidity.WINDOW, min_periods=liquidity.MIN_SESSIONS).mean()
+    return liquidity.average_traded_value(value)

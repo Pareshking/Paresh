@@ -58,7 +58,7 @@ def test_hand_typed_spacings_do_not_rise():
 def test_block_gaps_read_the_ladder():
     from src.ui.views.dashboard_home_view import HOME_CSS
     assert ".dh-sec{padding:var(--sp-6) 0 0;display:flex;flex-direction:column;gap:var(--sp-5)}" in HOME_CSS
-    assert ".dh-fig{margin:0;display:flex;flex-direction:column;gap:var(--sp-2)}" in HOME_CSS
+    # .dh-fig (sp-2 inside a figure) went on 2 Dec 2026 (S264 C06-022): no Dashboard section draws a figure block.
 
 
 # ── J2: text contrast ───────────────────────────────────────────────────────
@@ -98,8 +98,9 @@ def test_teal_and_quiet_are_never_text_in_these_files():
 def test_every_caution_class_carries_the_icon():
     from src.ui import theme
     css = theme.WARN_ICON_CSS
-    for sel in (".stale-notice:not(.stale-notice-info)", ".pg-note", ".pg-callout.warn > b", ".bt-warn",
-                ".badge-yellow", ".hdr-pill-warn .hdr-dot", ".dh-watch", ".xw-pill.watch", ".cau"):
+    # .pg-callout.warn, .xw-pill.watch and .dh-qb-watch went with their rules on 2 Dec 2026 (S264 C06-022): nothing drew them.
+    for sel in (".stale-notice:not(.stale-notice-info)", ".pg-note", ".bt-warn", ".badge-yellow",
+                ".hdr-pill-warn .hdr-dot", ".dh-watch", ".cau", ".mkt-strip .ms-v.warn"):
         assert f"{sel}::before" in css, sel
     # Generated content with empty alternative text: the glyph is not read aloud.
     assert 'content: "!" / ""' in css
@@ -120,16 +121,12 @@ def test_notes_and_warning_boxes_lead_with_a_word(monkeypatch):
     out = []
     monkeypatch.setattr(kit.st, "html", lambda t, **k: out.append(t))
     kit.note("Check this.", "detail", kind="warning")
-    kit.callout("Check this.", "body", tone="warn")
-    kit.callout("Fine.", "body", tone="up")
     kit.note("Prices are behind.", "detail", kind="late")
     kit.note("Each run picks its own index.", "detail", kind="info")
     assert 'class="warn-word">Warning:</span>' in out[0] and "pg-note" in out[0]
-    assert 'class="warn-word">Warning:</span>' in out[1]
-    assert "warn-word" not in out[2]
-    assert 'class="warn-word">Late:</span>' in out[3]
+    assert 'class="warn-word">Late:</span>' in out[1]
     # An explaining note: muted, no icon (pg-info has no ::before), no leading word, no caution colour.
-    assert "pg-info" in out[4] and "warn-word" not in out[4] and "pg-note" not in out[4]
+    assert "pg-info" in out[2] and "warn-word" not in out[2] and "pg-note" not in out[2]
     from src.ui import theme
     assert ".pg-info" not in theme.WARN_ICON_CSS
     with pytest.raises(TypeError):

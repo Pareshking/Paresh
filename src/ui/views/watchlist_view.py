@@ -226,12 +226,8 @@ def render_watchlist_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame | None 
             _fill_section(matched, plan)
 
     _emit([f'<p class="dh-foot">{e(_foot(as_of, user_symbols, matched, rank_df))}</p>'])
-    render_data_quality_footer(
-        total_stocks=len(rank_df),
-        gap_count=gap_count(rank_df),
-        short_count=int((rank_df.get("Short History", pd.Series()) == "Yes").sum()),
-        # No `as_of`: the page's own foot line above carries "Data to <date> · NSE" (S173 rule 7).
-    )
+    # No `as_of`: the page's own foot line above carries "Data to <date> · NSE" (S173 rule 7).
+    render_data_quality_footer()
 
 
 def _sec_lines_empty(universe: str) -> list:

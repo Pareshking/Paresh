@@ -37,7 +37,6 @@ on:
       - NSE reference feeds sync
       - R2 historical evidence bootstrap
       - R2 archive inventory
-      - R2 Final Acceptance
       - R2 observed trading-session publication
       - NSE indices (every index, daily)
       - R2 retention
@@ -51,7 +50,6 @@ on:
       - Price sync catch-up (if the nightly run was missed)
       - V1 Production QA
       - V1 Full Validation
-      - Weekly Full Sync (Friday night)
     types: [completed]
     # Only main: a PR run of a watched workflow only made a skipped run here (S141).
     branches: [main]
@@ -77,15 +75,22 @@ concurrency:
 jobs:
   alert:
     # Scheduled runs, and runs chained off another workflow (workflow_run):
-    # both happen with nobody watching. Dispatches have a person looking at
-    # them. Pushes to main of Production QA and Full Validation alert too
+    # both happen with nobody watching. A dispatch by hand has a person looking
+    # at it. Pushes to main of Production QA and Full Validation alert too
     # (S225 (5)): merges are made without the owner once CI is green (owner,
     # 23 Nov 2026), and 33 Production QA push runs failed with no issue. The
     # names match PUSH_WATCHED in scripts/alert_green_scan.py.
+    # A dispatch a workflow made alerts too (S264 K01-012): the catch-up
+    # (screener_catchup.yml, scripts/data_catchup.py) starts the writers with
+    # its own token while nobody watches, and GitHub names github-actions[bot]
+    # as those runs' triggering_actor; a dispatch by hand names the person.
+    # The login matches MACHINE_ACTOR in scripts/alert_green_scan.py.
     if: >-
       github.event_name == 'workflow_run' &&
       (github.event.workflow_run.event == 'schedule' ||
        github.event.workflow_run.event == 'workflow_run' ||
+       (github.event.workflow_run.event == 'workflow_dispatch' &&
+        github.event.workflow_run.triggering_actor.login == 'github-actions[bot]') ||
        (github.event.workflow_run.event == 'push' &&
         (github.event.workflow_run.name == 'V1 Production QA' ||
          github.event.workflow_run.name == 'V1 Full Validation'))) &&

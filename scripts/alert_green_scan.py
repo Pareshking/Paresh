@@ -13,10 +13,10 @@ workflow's `alert` job. What moved here is the other half:
     "Scheduled workflow warning: <name>" (once per run: a run already named on
     the issue is not reported again).
 
-Only the LATEST unattended (schedule / workflow_run) run of each watched
-workflow on main is read. Warnings on an earlier green run between two scans are
-not reported; the next run of the same workflow prints the same warning if the
-cause is still there.
+Unattended means a schedule or workflow_run run, a push run of PUSH_WATCHED, or a
+run the catch-up dispatched (MACHINE_ACTOR, S264 K01-012). The latest unattended
+run of each watched workflow on main is read, and every green one since the last
+scan (S225 (4)).
 
     python scripts/alert_green_scan.py            # needs GH_TOKEN, GH_REPO
 """
@@ -37,6 +37,13 @@ UNATTENDED = ("schedule", "workflow_run")
 # (23 Nov 2026): nobody watches the push runs these two make (S225 (5)). Kept in
 # step with the alert job's `if:` in scheduled_failure_alert.yml.
 PUSH_WATCHED = ("V1 Production QA", "V1 Full Validation")
+# A run a workflow dispatched with its own token (S264 K01-012): the catch-up (screener_catchup.yml and
+# scripts/data_catchup.py, S221/S248) starts the Screener and daily syncs and nine other writers that way, so
+# their runs carry event workflow_dispatch and nobody is watching them. GitHub names this login as the run's
+# triggering_actor (and actor): runs 46543305848 and 46550813206, 1 Dec 2026; a schedule, a chained run and a
+# dispatch by hand carry the owner's login. A person's re-run of one carries the person, so it stays attended.
+# Kept in step with the alert job's `if:` in scheduled_failure_alert.yml.
+MACHINE_ACTOR = "github-actions[bot]"
 
 
 def watched_names(path: Path = ALERT_WORKFLOW) -> list[str]:
@@ -52,8 +59,16 @@ def watched_names(path: Path = ALERT_WORKFLOW) -> list[str]:
 WINDOW_HOURS = 9
 
 
-def _unattended(run: dict) -> bool:
-    return run.get("event") in UNATTENDED or (run.get("event") == "push" and run.get("name") in PUSH_WATCHED)
+def machine_dispatched(run: dict) -> bool:
+    """A workflow_dispatch run that a workflow started, not a person (S264 K01-012)."""
+    return run.get("event") == "workflow_dispatch" and (run.get("triggering_actor") or {}).get("login") == MACHINE_ACTOR
+
+
+def unattended(run: dict) -> bool:
+    """A run nobody was watching. The schedule watchdog reconciles by this same test (S264), so a run this scan
+    closes an issue on is one the watchdog reads too."""
+    return (run.get("event") in UNATTENDED or (run.get("event") == "push" and run.get("name") in PUSH_WATCHED)
+            or machine_dispatched(run))
 
 
 def green_since(runs: list[dict], names: list[str], since: str) -> dict[str, list[dict]]:
@@ -65,7 +80,7 @@ def green_since(runs: list[dict], names: list[str], since: str) -> dict[str, lis
     out: dict[str, list[dict]] = {}
     wanted = set(names)
     for run in runs:
-        if run.get("name") not in wanted or not _unattended(run):
+        if run.get("name") not in wanted or not unattended(run):
             continue
         if run.get("status") != "completed" or run.get("head_branch") != "main":
             continue
@@ -78,12 +93,12 @@ def green_since(runs: list[dict], names: list[str], since: str) -> dict[str, lis
 
 
 def latest_unattended(runs: list[dict], names: list[str]) -> dict[str, dict]:
-    """Newest completed schedule/workflow_run run of each watched name (and push, for PUSH_WATCHED)."""
+    """Newest completed unattended run of each watched name (schedule, workflow_run, push of PUSH_WATCHED, catch-up)."""
     out: dict[str, dict] = {}
     wanted = set(names)
     for run in runs:
         name = run.get("name")
-        if name not in wanted or not _unattended(run):
+        if name not in wanted or not unattended(run):
             continue
         if run.get("status") != "completed" or run.get("head_branch") != "main":
             continue

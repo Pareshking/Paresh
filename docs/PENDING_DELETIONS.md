@@ -3,6 +3,69 @@
 Owner, 11 Nov 2026: *"Record items which required delete as I am on mobile and
 can't do it, whatever possible please delete it."*
 
+## S264 dead code (removed in the repository, 2 Dec 2026; restorable from git)
+
+Owner, S263 (A): "clean repo with only usable code"; "Approved all". Group 5 of `docs/archive/CODE_AUDIT_2026-12-02.md`
+(66 findings). Each removal was checked by grep over src/, app.py, scripts/, tests/, static/ and the workflows; the
+ranking contract has no source hash, so no published ranking is invalidated.
+
+**Removed (files):** `research/` (README and two scripts, which read the `prices.parquet` retired 22 Nov),
+`scripts/build_market_cap_history.py` and its test (`market_caps/nse_history` retired by the owner, S224 (d)),
+`scripts/s224_r2_copies.py` and its `s198_measure.yml` step (S224 closed 28 Nov), `tests/test_market_questions_view.py`
+(no test in it), `tests/test_price_field_extraction.py`. Moved: `src/engine/momentum_crash.py`,
+`scripts/research_lookback_sweep.py` and `scripts/research_regime_sweep.py` to `scripts/research/`;
+`tests/test_aria_tables.py` to `tests/test_exit_watch_ema_room.py` (the one test with a reader).
+
+**Removed (code with no production reader):** `PortfolioOptimizer` and `volatility_target`; page_kit's `page_nav`,
+`page_nav_html`, `spark_img`, `pts`, `pct`, `callout`, `badge`, `headline`; the footer's freshness ribbon;
+lw_chart's unused colours and `render(key)`; `FORMAT_MAP`, `fmt_weekday`, `_unusedTable`; Dashboard's `brief_book`,
+`_trail_cell` and the never-shown book headings; Portfolio's `page_parts`, `book_size_words` and five unread
+history keys (including a month-end max drawdown shallower than the daily one the page shows); Sectors' and
+Qualified's `_leader_link`, `_pct`, `_tone` and two unread board fields; the backtest's two underwater durations
+and lag-1 autocorrelation; the stock chart's candle path (no source has an open, high or low since Yahoo went);
+`last_downloadable_session`, `join_prices`, `is_confirmed`, `nse_levels_present`, `buy_orders`, `face_values`,
+`read_current_parquet`, `read_historical`, `read_membership_as_of`, `build_market_caps`, `joined_renames`,
+`nse_adjusted.SERIES`, `WeightMethod`; flags nothing read (`FORCE_FULL`, `build_benchmark_indices --strict`) and
+unused arguments (`industry_months`' benchmark, `next_rebalance`'s `held`, `combos_factorial`'s value path).
+
+**Kept, with the reason:** `R2Archive.get_file` (`bse_daily.yml` reads the store with it; it now writes atomically);
+`membership_from_frame` (`r2_membership_live_validation` reads it); `investigate_raw.py` (DATA_CORRECTNESS cites it);
+the backtest's `calmar` and `cost_drag_total` (research scripts read them) and its two `h_days` fallbacks (not
+proven unreachable by a test; NaN would change a figure if reached); Sectors' `Stocks`, `6M Return` and singles
+(`sectors_mockup_figures.py` reads them).
+
+**Removed (CSS, C06-022 and C08-040):** every rule whose class, Streamlit test id or BaseWeb part nothing on any page
+draws. page.css went from 165 class names to 72 (1,496 lines to 894), HOME_CSS from 147 to 105, and six rules went
+from four other page stylesheets and three selectors from the warning-icon list. Among them: the Exit watch, the
+old Actions rows, the Sectors leaderboard, the top-50 cards and the v6-v8 Dashboard's cards, bars and groups; the
+st.metric, st.tabs, sidebar and st.dataframe styles (the app calls none of those widgets); and every rule on a BaseWeb
+part (`data-baseweb="select"` and the like), since Streamlit 1.67 draws its inputs with react-aria and its bundle has
+no BaseWeb attribute at all.
+
+Proof, main against the change on 2 Dec:
+- Markup: every page, in all four systems and on an iPhone 13, carries the same classes and test ids. No removed name
+  is in any page's markup.
+- Computed style: every rendered element and its `::before` and `::after` is the same on all 12 pages, at 1,400 px
+  and on the phone.
+- Screenshots: the full-page screenshots are identical but for 7 pixels on the Watchlist at 1,400 px, none more than
+  1 of 255 off in any colour, where every computed style is the same.
+
+Kept, though no page drew them on 2 Dec: states a page shows only sometimes (the stale-data notices, the warning pill,
+the empty states, the Watchlist's list (empty in the local data), Sectors' one-sector note, the Dashboard's calendar
+check). `tests/test_css_classes_have_a_producer.py` fails on a rule whose class nothing draws.
+
+**Not yet done:** `--with-nifty-1000` in `daily_sync.yml` (C10-036: a workflow edit, after the 1-5 Dec freeze). `fill_from_backup`'s NSE-session branch (C02-030) is not dead: measured 2 Dec, 745 of
+Total Market's 751 stocks are within 1% of Screener, so the 2 Dec session cleared its 98% gate at 99.2%. Kept.
+
+**For the owner (keep or delete):**
+- `scripts/fetch_nse_history.py` (C11-018): no workflow runs it, and `nse_collect.py` fills R2 with the same bundles.
+  Recommend deleting it (with `NSE_PRICE_BASIS.md:55`).
+- The R2 historical-evidence job (C12-010): it publishes six datasets after each sync, and only the freshness check
+  and the manual final acceptance read one of them. Recommend stopping it, unless a reader is planned.
+- Evidence files no code reads (X00-005): `reports/**` (16 CSVs, Oct 2026), `nse_index_rebuild/current/*.csv`,
+  `rules/ambiguities.csv`, `reference/scribd_*.txt`, `docs/archive/S237/*.jpg`. Recommend keeping them: they
+  are the record behind decisions already taken.
+
 ## S212 branches (owner, 23 Nov 2026, PR #640: groups A and B deleted, group C kept as `archive/<branch>` tags)
 
 This session cannot push tags or delete branches (proxy 403), so `owner_cleanup.yml` does it on GitHub's runner

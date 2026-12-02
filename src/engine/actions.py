@@ -127,25 +127,3 @@ def fixed_buy_weight(equity: pd.Series | None, reset_months, buy_size: float) ->
     base = float(eq.loc[fills[-1]]) if fills else float(eq.iloc[0])
     now = float(eq.iloc[-1])
     return buy_size * base / now if now > 0 else None
-
-
-def buy_orders(plan: Plan, rank_df: pd.DataFrame, capital: float) -> pd.DataFrame:
-    """Zerodha Kite basket rows for the buys, sized at their target weight.
-
-    Only the buys: the app does not know how many shares of a holding are
-    owned, so a sell cannot be sized. The page says so beside the button.
-    """
-    price = pd.to_numeric(rank_df.drop_duplicates("Symbol").set_index("Symbol")["CMP"],
-                          errors="coerce")
-    rows = []
-    for s in plan.buys:
-        p = price.get(s)
-        w = float(plan.weights.get(s, 0.0))
-        if p is None or pd.isna(p) or p <= 0 or w <= 0:
-            continue
-        qty = int(capital * w // p)
-        if qty > 0:
-            rows.append({"Instrument": s, "Exchange": "NSE", "Order Type": "MARKET",
-                         "Action": "BUY", "Quantity": qty, "Price": 0,
-                         "ProductType": "CNC", "TriggerPrice": 0})
-    return pd.DataFrame(rows)

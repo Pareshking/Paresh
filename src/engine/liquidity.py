@@ -15,20 +15,22 @@ from __future__ import annotations
 
 import pandas as pd
 
+
 WINDOW = 20
 MIN_SESSIONS = 15
 DEFAULT_FLOOR_CR = 5
-CRORE = 1e7
 
 
-def traded_value_cr(close: pd.DataFrame | None, volume: pd.DataFrame | None,
-                    window: int = WINDOW) -> pd.DataFrame | None:
-    """Each stock's trailing average of close x volume, in ₹ crore."""
-    if close is None or volume is None or close.empty or volume.empty:
+def average_traded_value(value_cr: pd.DataFrame | None) -> pd.DataFrame | None:
+    """Each stock's trailing WINDOW-session average of its daily traded value, already in ₹ crore.
+
+    The one rolling average `passes` reads. The Backtest builds it from the long file's value column
+    (`nse_long.average_value`); until 2 Dec 2026 the tests checked a second, test-only copy that took
+    close x volume in rupees (S264 C04-013).
+    """
+    if value_cr is None or value_cr.empty:
         return None
-    cols = [c for c in close.columns if c in set(volume.columns)]
-    value = close[cols] * volume.reindex(index=close.index, columns=cols)
-    return value.rolling(window, min_periods=MIN_SESSIONS).mean() / CRORE
+    return value_cr.rolling(WINDOW, min_periods=MIN_SESSIONS).mean()
 
 
 def passes(traded_value: pd.DataFrame | None, columns: pd.Index, on,

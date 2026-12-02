@@ -76,6 +76,11 @@ class PriceFrames:
     # NSE fill steps that raised and were skipped ("step: Error: message").
     # Empty when NSE behaved; the publish gate fails on anything here.
     middle_errors: list[str] = field(default_factory=list)
+    # The upstream data state these frames were built from (the app's resolver sets it:
+    # Screener store revision, universe, NSE fill files). Empty when nobody set it. A
+    # cache keyed on the frames' last row alone is blind to a restatement of older rows;
+    # keyed on this as well, it is not (S264 C01-001).
+    data_state: str = ""
 
     @property
     def high_basis(self) -> str:
@@ -562,7 +567,9 @@ def eligible_middle(primary: pd.DataFrame, middle: pd.DataFrame | None
     """NSE's adjusted closes cut to the stocks that track Screener within 1%.
 
     Owner, 2026-10-02: NSE is the middle source, "skipping the ~50 stocks still
-    off by more than 1%" (fourth NSE report). Those stocks are not filled
+    off by more than 1%" (fourth NSE report; 6 of Total Market's 751 on 2 Dec 2026,
+    so fill_from_backup's 98% gate for a session newer than Screener's still passes:
+    99.2% that day, S264 C02-030). Those stocks are not filled
     from NSE (and, since S167 (c), from nothing else). Imported lazily: nse_adjusted imports this module.
     """
     if middle is None or middle.empty or primary is None or primary.empty:

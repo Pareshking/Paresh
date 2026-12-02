@@ -154,8 +154,8 @@ Every standard deviation on the site is the **population** standard deviation,
 `std(ddof=0)`: the Backtest tab's Sharpe denominator, the Dashboard's book and
 Nifty 500 volatility, the RRG's cross-sectional z-scores, the momentum-crash
 research reading, the ranking's own `volatility_m`, and the sizing path
-(`portfolio.inverse_volatility`, `portfolio.volatility_target`, the backtest's
-inverse-vol weighting, `calendar_momentum`). Owner, 11 Nov 2026: **"OK, match
+(`portfolio.inverse_volatility`, which the backtest's inverse-vol weighting
+calls, and `calendar_momentum`). Owner, 11 Nov 2026: **"OK, match
 everything."**
 
 Until that date the sizing path spelled out `ddof=0` while every reported figure
@@ -426,7 +426,7 @@ untouched.
 |---|---|---|
 | Configuration | `TRACK_RECORD_CONFIG` with `high_pct` 0.90 (buy only within 10% of the 52-week high) | the same plus lookback weights 0/10/20/30/40 |
 | Overlay | none | 50% invested (rest in cash at 6.5% a year) for a month whose signal close had 60% or fewer of the point-in-time Nifty 500 above their 200-day average; a change of exposure pays 30 bps on the share moved |
-| Ledger | `data/track_record_shadow_high90.json` | `data/track_record_shadow_breadth_long.json`; each month holds the engine's month (`strategy`, so ledger parity is the engine's) and `overlay` (breadth, exposure, the overlay's return) |
+| Ledger (written from its first freeze, January 2027) | `data/track_record_shadow_high90.json` | `data/track_record_shadow_breadth_long.json`; each month holds the engine's month (`strategy`, so ledger parity is the engine's) and `overlay` (breadth, exposure, the overlay's return) |
 | First month | December 2026: the book signalled at the 30 Nov close | the same |
 | Frozen by | `monthly_track_record.yml`, "Freeze the near-high and breadth shadow records" (`update_track_record.py --shadow high90` / `breadth_long`); a failure only warns | |
 | Shown | named in the note under Portfolio's "Three systems, side by side" (section 9); the breadth book's figure is the overlay's return | |
@@ -450,7 +450,7 @@ the live records and the other shadows untouched.
 |---|---|
 | Configuration | `TRACK_RECORD_CONFIG` with `score_skip` 5: the composite is read 5 sessions before the signal close; the 50-day EMA and 52-week-high gates, the index membership and the next-session fill stay on the signal date (`run_backtest`'s `score_skip`, passed by `run_backtest_kwargs`) |
 | Overlay | none |
-| Ledger | `data/track_record_shadow_skip5.json` |
+| Ledger (written from its first freeze, January 2027) | `data/track_record_shadow_skip5.json` |
 | First month | December 2026: the book signalled at the 30 Nov close |
 | Frozen by | `monthly_track_record.yml`, "Freeze the skip-5 shadow record" (`update_track_record.py --shadow skip5`); a failure only warns |
 | Shown | named in the note under Portfolio's "Three systems, side by side" (section 9) |
@@ -484,7 +484,7 @@ records and the other shadows untouched.
 | | Loose exits | Loose exits + skip 5 days |
 |---|---|---|
 | Configuration | `TRACK_RECORD_CONFIG` with `exit_ema_period` 200 and `buffer_n` 90: buying unchanged (above the 50D EMA, within 20% of the 52-week high, top 20); a holding is sold only below its 200D EMA or once it ranks below 90 | the same plus `score_skip` 5 |
-| Ledger | `data/track_record_shadow_loose_exit.json` | `data/track_record_shadow_loose_exit_skip5.json` |
+| Ledger (written from its first freeze, January 2027) | `data/track_record_shadow_loose_exit.json` | `data/track_record_shadow_loose_exit_skip5.json` |
 | First month | December 2026: the book signalled at the 30 Nov close | the same |
 | Frozen by | `monthly_track_record.yml`, "Freeze the loose-exit shadow records" (`update_track_record.py --shadow loose_exit` / `loose_exit_skip5`); a failure only warns | |
 | Shown | named in the note under Portfolio's systems table (section 9) and in the Backtest's "Can it be trusted" | |

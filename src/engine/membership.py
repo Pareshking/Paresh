@@ -220,6 +220,27 @@ def load_history_or_none(path: Path | str = HISTORY_PATH) -> dict[str, Any] | No
     """
     try:
         history = load_history(path)
-    except (ValueError, OSError):
+    except (ValueError, OSError) as exc:
+        # Said, not swallowed (S264 C05-020): the docstring promised a report that never came.
+        logger.error("membership history %s cannot be read (%s: %s): point-in-time membership is OFF and "
+                     "every month is scored against today's index list", path, type(exc).__name__, exc)
         return None
     return history if history.get("baseline") else None
+
+
+def unreadable_reason(path: Path | str | None = None) -> str | None:
+    """Why the timeline on disk cannot be read, or None when it reads or is absent.
+
+    For a writer that must refuse rather than fall back: the record freezes a month
+    scored on the members of its signal day, and a corrupt file would otherwise turn
+    that into today's list without a word (S264 C05-020). A missing file is not
+    "unreadable": load_history reports it, and the tests run with none.
+    """
+    p = Path(HISTORY_PATH if path is None else path)
+    if not p.exists():
+        return None
+    try:
+        load_history(p)
+    except (ValueError, OSError) as exc:
+        return f"{type(exc).__name__}: {exc}"
+    return None

@@ -9,7 +9,6 @@ from src.ui.views.dashboard_home_view import _lead_bars
 def test_the_month_so_far_is_not_drawn_as_a_bar():
     spreads = pd.DataFrame({"month": [f"2026-{m:02d}" for m in range(1, 11)],
                             "top": [2.0] * 10, "nifty500": [1.0] * 10})
-    lead = [("Month so far", -5.5, "Nifty500 Momentum 50")]
-    bars = _lead_bars(spreads, lead)
+    bars = _lead_bars(spreads)
     assert bars["values"] == [1.0] * 10
     assert bars["full"][-1] == "Oct 2026" and bars["lastNote"] == ""

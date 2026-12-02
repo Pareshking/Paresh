@@ -92,10 +92,13 @@ def test_the_long_file_adjusts_splits_joins_renames_and_keeps_traded_value():
 
 
 def test_a_refused_rename_is_not_joined_for_traded_value_either():
-    renames = {"OLDX": {"new_symbol": "NEWX"}}
-    refused = ["OLDX->NEWX: 30 days between the series"]
-    assert long.joined_renames(renames, refused) == {}
-    assert long.joined_renames(renames, []) == {"OLDX": {"new_symbol": "NEWX"}}
+    """Traded value is joined by the closes' own landed map (nse_prices.join_landed on report["renames_landed"]), so
+    a rename the close join refused is not in the map and its value stays apart (S264 C10-034: joined_renames, a
+    second copy of that rule the build never called, went)."""
+    from src.loaders import nse_prices as npx
+    value = pd.DataFrame({"OLDX": [1.0, None], "NEWX": [None, 2.0]})
+    assert list(npx.join_landed(value, {}).columns) == ["OLDX", "NEWX"]              # refused: not landed
+    assert npx.join_landed(value, {"OLDX": "NEWX"})["NEWX"].tolist() == [1.0, 2.0]   # landed: one series
 
 
 def test_the_raw_read_includes_the_old_tickers_of_kept_names(monkeypatch):

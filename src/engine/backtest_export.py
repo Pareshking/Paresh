@@ -27,6 +27,7 @@ import numpy as np
 import pandas as pd
 
 from src.core.config import MOMENTUM_WINDOWS
+from src.engine import rebalance_calendar
 from src.engine.backtester import run_backtest, sector_slots
 
 TRADE_COLUMNS = [
@@ -91,6 +92,9 @@ class RunSpec:
     score_method: str = "sharpe"
     score_skip: int = 0                  # sessions the score is read before the signal day (S219-6)
     hold_cap: float | None = None        # a kept holding cut back only above this (the live rule)
+    # The first book month filled at the month's last session (S245). The Backtest applies
+    # it throughout; the record's rule starts with the January 2027 book (S264 C08-016).
+    fill_rule_from: str = rebalance_calendar.THROUGHOUT
     stats: dict[str, Any] = field(default_factory=dict)
     generated: str = ""          # IST time stamp, supplied by the caller
 
@@ -189,8 +193,10 @@ def rules_table(spec: RunSpec, trades: pd.DataFrame) -> pd.DataFrame:
 
     add("Timing", "Rebalance",
         "Monthly" if monthly else f"Every {spec.rebal_freq} trading sessions",
-        ("Signal on the second-last trading session of each calendar month, filled at its last "
-         "(to the December 2026 book: signal on the last, filled on the next month's first)") if monthly else
+        (rebalance_calendar.TIMING[0].upper() + rebalance_calendar.TIMING[1:]
+         + ("" if spec.fill_rule_from == rebalance_calendar.THROUGHOUT else
+            f" (to the {(pd.Period(spec.fill_rule_from, 'M') - 1):%B %Y} book: {rebalance_calendar.TIMING_BEFORE})"))
+        if monthly else
         "Signal on every Nth trading session")
     add("Timing", "Signal date (T)", "The signal session",
         "Every filter and score reads T and nothing later: no look-ahead")

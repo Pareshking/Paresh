@@ -50,7 +50,7 @@ jobs:
         continue-on-error: true
         run: |
           for u in https://www.fpi.nsdl.co.in/web/Reports/Latest.aspx https://www.fpi.nsdl.co.in/web/Reports/Archive.aspx; do
-            code=$(curl -sS -m 30 -A 'Mozilla/5.0' -o /tmp/nsdl.html -w '%{http_code} %{size_download}' "$u" 2>&1 || true)
+            code=$(curl -sS -m 30 -A "$(python -c 'from src.core.http_headers import BROWSER_UA; print(BROWSER_UA)')" -o /tmp/nsdl.html -w '%{http_code} %{size_download}' "$u" 2>&1 || true)
             echo "NSDL $u -> $code"
             grep -o '<title>[^<]*' /tmp/nsdl.html 2>/dev/null | head -1 || true
           done

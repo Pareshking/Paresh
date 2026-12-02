@@ -29,10 +29,6 @@ def test_every_contents_link_has_its_section():
         assert f'id="{anchor}"' in src, anchor
 
 
-def test_signal_trails_are_three_cells_not_one_string():
-    assert hv._trail_cell([44.2, None, 16.6], lambda v: f"{v:.0f}%") == ["44%", "–", "17%"]
-
-
 def test_indian_money_formatting():
     assert hv.cr(114959) == "+₹1.15 lakh Cr"         # the lakh-crore form (owner, 22 Nov 2026)
     assert hv.cr(-37999.1) == "−₹38,000 Cr"
