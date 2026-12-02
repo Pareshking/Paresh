@@ -107,9 +107,16 @@ def _report(data: bytes) -> int:
         return 1
     meta = freeze_bundle.read(data)["meta"]
     print(f"PASS  {meta['system']} {meta['month']}: strategy {meta['results']['strategy']:+.6%}, "
-          f"book of {sum(len(v) for v in freeze_bundle.holdings(meta['book']).values())} holdings "
-          "replays exactly from its bundle")
+          f"{book_sizes(meta['book'])} replay exactly from its bundle")
     return 0
+
+
+def book_sizes(book: list[dict]) -> str:
+    """Each monthly book's size ("2 Oct book 20, 2 Nov book 20"): a bundle can hold more than one book, and one
+    total read as a 40-stock book (2 Dec 2026, owner: "isn't my nifty 750 a 20 stocks portfolio")."""
+    import pandas as pd
+    parts = [f"{pd.Timestamp(start):%-d %b} book {len(syms)}" for start, syms in freeze_bundle.holdings(book).items()]
+    return ", ".join(parts) or "no book"
 
 
 def main() -> int:
