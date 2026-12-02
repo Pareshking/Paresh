@@ -35,6 +35,9 @@ export const RULES = {
 // where (a URL pattern, or null for every page), re (matched on the element's text), todo, why. A fault is listed
 // with its TODO id and comes out when it is fixed; never add one silently.
 export const ALLOW = [
+  { where: /\/(\?|$)/, re: /^Latest · \d{1,2} \w+ 20\d\d\nForeign, on the exchanges\n/, todo: 'S263',
+    why: 'rule shown: finished months, sums over 12 months at each month-end; the caption above the chart says so and '
+      + 'its note "Finished months only"; the chart itself does not say it, as momentum\u2019s lead' },
   { where: /\/backtest/, re: /the record’s rule to Oct 2026/, todo: 'S263',
     why: 'not a figure: a rule period, not a data end; the monthly reset was the track record\u2019s rule until the six-monthly reset '
       + 'took over (S111); the row is a test of that rule over the same window as the run' },
