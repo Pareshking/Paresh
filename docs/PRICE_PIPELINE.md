@@ -292,8 +292,9 @@ never read again, and no audit that could fail a job. Now (GitHub cron is UTC):
 
 Every build of the long file also compares it with the live Screener store
 (`scripts/check_long_against_screener.py`, S213): a one-day move of 50% or more in
-one and not the other, over the last 60 sessions, fails the job. That is an action
-one of them did not apply. The Saturday audits compare against Screener's frozen
+one and not the other, over the last 60 sessions, fails the job and stops the publish,
+on every build: Saturday's, the nightly one and a manual one (S264 K01-003). That is an
+action one of them did not apply. The Saturday audits compare against Screener's frozen
 3 Oct 2026 copy, so they cannot see a new one.
 
 The import runs on the 2nd and the audit on the 3rd; the long-file builds share
@@ -321,7 +322,8 @@ file stays live, and `nse_long_hold.json` on the release stops the nightly
 builds, which run no audits, from publishing the same breach the next night.
 The audit zip on the release then describes the held file. A build whose audits
 all pass (the next Saturday, or `workflow_dispatch` after the fix) lifts the
-hold. A manual build publishes even on a breach, so the owner can override. A fix or explanation that lowers a count
+hold. A manual build publishes even on an audit-limit breach, so the owner can override;
+no build, a manual one included, publishes past a Screener step. A fix or explanation that lowers a count
 lowers its constant in the same change.
 
 ### Gaps in the file, checked against BSE (3 Oct 2026)

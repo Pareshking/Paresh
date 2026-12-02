@@ -265,3 +265,100 @@ def test_a_held_long_file_keeps_its_failure_issue_open(monkeypatch):
     monkeypatch.setattr(mod, "_gh", lambda *a, **k: '["x.parquet"]')
     assert not mod._held("o/r", name)
     assert name in (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "nse_long_prices.yml").read_text()
+
+
+def _scan_module():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("alert_green_scan_k01", ROOT / "scripts/alert_green_scan.py")
+    scan = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(scan)
+    return scan
+
+
+def _evaluate():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("_gha_expr", ROOT / "tests" / "_gha_expr.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.evaluate
+
+
+BOT = {"login": "github-actions[bot]", "type": "Bot"}
+OWNER = {"login": "Pareshking", "type": "User"}
+
+
+def test_a_failed_run_the_catch_up_dispatched_opens_the_issue():
+    """S264 K01-012: the catch-up's dispatches carried event workflow_dispatch, so a red one opened no issue.
+
+    GitHub names github-actions[bot] as their triggering_actor (runs 46543305848 and 46550813206,
+    1 Dec 2026); a dispatch by hand names the person and stays quiet, as before.
+    """
+    evaluate = _evaluate()
+    scan = _scan_module()
+    cond = _load(ALERT)["jobs"]["alert"]["if"]
+    assert f"'{scan.MACHINE_ACTOR}'" in cond, "the alert and the green scan must name the same login"
+
+    def alerts(event, by=OWNER, conclusion="failure", name="Daily NSE Momentum Data Sync"):
+        p = "github.event.workflow_run."
+        return evaluate(cond, {"github.event_name": "workflow_run", p + "event": event, p + "conclusion": conclusion,
+                               p + "name": name, p + "triggering_actor.login": by["login"]})
+
+    assert alerts("workflow_dispatch", BOT)
+    assert alerts("workflow_dispatch", BOT, conclusion="timed_out")
+    assert not alerts("workflow_dispatch", BOT, conclusion="success")
+    assert not alerts("workflow_dispatch", OWNER)                     # a person was watching
+    # What alerted before still does, and nothing else.
+    assert alerts("schedule") and alerts("workflow_run")
+    assert alerts("push", name="V1 Production QA") and not alerts("push")
+    assert not alerts("pull_request", BOT)
+
+
+def test_the_green_scan_reads_a_run_the_catch_up_dispatched_as_unattended():
+    scan = _scan_module()
+
+    def run(i, at, event="schedule", by=OWNER, actor=None, conclusion="success"):
+        return {"id": i, "name": "A", "event": event, "head_branch": "main", "status": "completed",
+                "conclusion": conclusion, "created_at": at, "triggering_actor": by, "actor": actor or by}
+
+    runs = [run(1, "2026-12-01T00:00:00Z", conclusion="failure"),
+            run(2, "2026-12-01T01:00:00Z", event="workflow_dispatch", by=BOT),              # the catch-up: green
+            run(3, "2026-12-01T02:00:00Z", event="workflow_dispatch"),                      # by hand
+            run(4, "2026-12-01T03:00:00Z", event="workflow_dispatch", by=OWNER, actor=BOT)]  # a person's re-run of 2
+    assert scan.machine_dispatched(runs[1]) and not scan.machine_dispatched(runs[2])
+    assert not scan.machine_dispatched(runs[3]) and not scan.machine_dispatched(runs[0])
+    # The catch-up's green run is the latest unattended one, so it closes the issue run 1 opened ...
+    assert scan.latest_unattended(runs, ["A"])["A"]["id"] == 2
+    # ... and its warnings are read.
+    assert [r["id"] for r in scan.green_since(runs, ["A"], "2026-11-30T00:00:00Z")["A"]] == [2]
+
+
+def test_the_watchdog_reconciles_the_newest_unattended_run(watchdog):
+    """A failed scheduled run that a later green catch-up run recovered is not "unreported"; a red catch-up run is."""
+    pick = watchdog["run_to_reconcile"]
+    assert watchdog["MACHINE"] == _scan_module().MACHINE_ACTOR
+    scheduled = {"id": 1, "event": "schedule", "created_at": "2026-11-28T03:30:00Z", "conclusion": "failure",
+                 "triggering_actor": OWNER}
+    catchup = {"id": 2, "event": "workflow_dispatch", "created_at": "2026-12-01T00:12:50Z", "conclusion": "success",
+               "triggering_actor": BOT}
+    by_hand = {"id": 3, "event": "workflow_dispatch", "created_at": "2026-12-01T09:00:00Z", "conclusion": "failure",
+               "triggering_actor": OWNER}
+    assert pick(scheduled, [by_hand, catchup])["id"] == 2      # the actor filter's loose match is read past
+    assert pick(scheduled, [by_hand])["id"] == 1
+    assert pick(None, [catchup])["id"] == 2 and pick(None, []) is None
+    later = {**scheduled, "id": 4, "created_at": "2026-12-05T03:30:00Z"}
+    assert pick(later, [catchup])["id"] == 4
+    text = WATCHDOG.read_text(encoding="utf-8")
+    assert "run_to_reconcile(run, " in text and "event=workflow_dispatch" in text
+
+
+def test_the_catch_up_dispatches_with_the_workflow_token():
+    """The alert knows a catch-up run by its github-actions[bot] starter: a personal token would make it a person's."""
+    doc = _load(ROOT / ".github/workflows/screener_catchup.yml")
+    job = doc["jobs"]["check"]
+    assert job["env"]["GH_TOKEN"] == "${{ github.token }}"
+    for step in job["steps"]:
+        assert "GH_TOKEN" not in (step.get("env") or {}), step.get("name")
+    runs = "\n".join(step.get("run", "") for step in job["steps"])
+    assert "gh workflow run screener_sync.yml" in runs and "scripts/data_catchup.py" in runs

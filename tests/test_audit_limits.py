@@ -304,6 +304,57 @@ def test_the_long_file_audits_run_before_the_publish_and_saturday_holds_it_back(
     assert steps[upload]["if"] == "always() && env.NIGHTLY != 'yes'"
 
 
+def _expr():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("_gha_expr", Path(__file__).with_name("_gha_expr.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.evaluate
+
+
+# Each kind of build as the steps leave it: a nightly build runs no audit (limits skipped) and reads
+# the hold; Saturday's and a manual build run the audits and never read the hold.
+_BUILDS = {
+    "saturday": {"github.event_name": "schedule", "steps.limits.outcome": "success"},
+    "nightly": {"github.event_name": "workflow_run", "steps.limits.outcome": "skipped", "steps.hold.outputs.held": "no"},
+    "nightly by dispatch": {"github.event_name": "workflow_dispatch", "steps.limits.outcome": "skipped",
+                            "steps.hold.outputs.held": "no"},
+    "manual": {"github.event_name": "workflow_dispatch", "steps.limits.outcome": "success"},
+}
+
+
+def test_a_screener_step_stops_the_publish_on_every_build():
+    # S264 K01-003: a one-day move of 50%+ that Screener lacks (a missed split) published on a
+    # nightly or manual build; the gate read steps_check only on `schedule`. In 20 runs from 24 Nov
+    # to 2 Dec 2026 the check never failed, so the gate costs no night of today's record.
+    evaluate = _expr()
+    doc, _ = _wf("nse_long_prices.yml")
+    by = {s.get("name"): s for s in doc["jobs"]["build"]["steps"]}
+    publish = by["Publish to the data-latest release"]["if"]
+    hold = by["Hold the file back after a Saturday breach"]["if"]
+    for kind, build in _BUILDS.items():
+        ok = {"steps.size.outcome": "success", "steps.steps_check.outcome": "success", **build}
+        assert evaluate(publish, ok), f"{kind}: a clean build must publish"
+        stepped = {**ok, "steps.steps_check.outcome": "failure"}
+        assert not evaluate(publish, stepped), f"{kind}: published past a Screener step"
+        # The Saturday hold is unchanged (S225 (1), owner: "Hold back on Saturday"): only the
+        # scheduled build writes nse_long_hold.json; a nightly or manual step is held by the
+        # gate alone, and the next build checks again.
+        assert evaluate(hold, stepped) == (kind == "saturday"), kind
+    # The audit limits keep their rule: Saturday holds on a breach, a manual build publishes past
+    # one (the owner's override, used on 1 Dec 2026, runs 46562672541 and 46571447841).
+    breach = {"steps.size.outcome": "success", "steps.steps_check.outcome": "success", "steps.limits.outcome": "failure"}
+    assert not evaluate(publish, {**_BUILDS["saturday"], **breach})
+    assert evaluate(publish, {**_BUILDS["manual"], **breach})
+    # A held nightly build publishes nothing; a failed size check stops every build.
+    assert not evaluate(publish, {**_BUILDS["nightly"], "steps.size.outcome": "success",
+                                  "steps.steps_check.outcome": "success", "steps.hold.outputs.held": "yes"})
+    assert not evaluate(publish, {**_BUILDS["manual"], "steps.size.outcome": "failure",
+                                  "steps.steps_check.outcome": "success"})
+    assert not evaluate(publish, {**_BUILDS["manual"], "steps.size.outcome": "success",
+                                  "steps.steps_check.outcome": "success"}, {"cancelled": True})
+
+
 def test_the_history_audit_fails_on_limits_but_still_writes_its_summary_and_artifact():
     doc, _ = _wf("nse_history_audit.yml")
     steps = doc["jobs"]["audit"]["steps"]

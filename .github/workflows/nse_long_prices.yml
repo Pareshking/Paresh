@@ -22,7 +22,9 @@ name: NSE long price file (backtests from 2010)
 # failure also holds the file back, so last week's stays live (S225 (1); owner,
 # 24 Nov 2026: "Hold back on Saturday") and nse_long_hold.json on the release
 # holds the nightly builds until a build passes the audits again; a manual
-# build publishes all the same, and the audit uploads either way.
+# build publishes past a limit all the same, and the audit uploads either way.
+# A step check_long_against_screener.py finds stops the publish on every build,
+# nightly and manual included (S264 K01-003).
 #
 # Every night as well (owner, 21 Nov 2026: "breadth daily"): after the nightly
 # daily sync, a build from the packs adds the new session (~2.5 min) and
@@ -154,7 +156,8 @@ jobs:
       # rows' own arithmetic, dividends, ISINs and calendar. They run here, after
       # each build, before the publish, so no laptop has to be on. On a Saturday
       # build a breach holds the file back (S225 (1), owner, 24 Nov 2026: "Hold
-      # back on Saturday"); a nightly or manual build still publishes.
+      # back on Saturday"); a manual build still publishes past a limit, but not
+      # past a Screener step (below).
       - name: Audit the new file
         id: audit
         if: env.NIGHTLY != 'yes'
@@ -189,7 +192,8 @@ jobs:
         run: python scripts/audit_limits.py long --audit audit --report data_cache/nse_long/nse_long_report.json
       # Every night, against the live Screener store (S213): a one-day move of 50% or more in one
       # and not the other is an action one of them missed (CCAVENUE's 10:1 consolidation, 19 Oct
-      # 2026, read +840% here for a month). This fails the job; on a Saturday it also holds the file back.
+      # 2026, read +840% here for a month). This fails the job and stops the publish on every build,
+      # nightly and manual included (S264 K01-003); on a Saturday it also writes the hold.
       - name: Steps Screener does not have
         id: steps_check
         if: ${{ !cancelled() && steps.size.outcome == 'success' }}
@@ -204,6 +208,9 @@ jobs:
       # nse_long_hold.json on the release holds the nightly builds too (they run no
       # audits, so without it the next night would publish the same breach). A build
       # whose audits all pass (Saturday's, or a manual one) lifts the hold.
+      # A Screener step holds the publish on EVERY build (S264 K01-003): a missed split
+      # is wrong on the next night too, and every build runs the check again, so no hold
+      # file is needed for it. Only the audit limits keep the manual override.
       - name: Hold the file back after a Saturday breach
         if: ${{ !cancelled() && github.event_name == 'schedule' && steps.size.outcome == 'success' && (steps.limits.outcome != 'success' || steps.steps_check.outcome != 'success') }}
         env:
@@ -234,7 +241,7 @@ jobs:
           fi
       - name: Publish to the data-latest release
         id: release
-        if: ${{ !cancelled() && steps.size.outcome == 'success' && steps.hold.outputs.held != 'yes' && (github.event_name != 'schedule' || (steps.limits.outcome == 'success' && steps.steps_check.outcome == 'success')) }}
+        if: ${{ !cancelled() && steps.size.outcome == 'success' && steps.steps_check.outcome == 'success' && steps.hold.outputs.held != 'yes' && (github.event_name != 'schedule' || steps.limits.outcome == 'success') }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -276,8 +283,9 @@ jobs:
               --skip-if-published
           done
       # Breadth reads this file (R2 first, through src/loaders/nse_long.py), so it is
-      # rebuilt straight after the publish: a breach on a nightly or manual build
-      # fails the job but never holds back a published file, nor what is built on it.
+      # rebuilt straight after the publish, and not when nothing was published: a
+      # limits breach on a manual build fails the job but does not hold back the file
+      # it published, nor what is built on it.
       - name: Breadth on the members of each date, and the signal tests (S150)
         id: breadth
         if: ${{ !cancelled() && steps.r2.outcome == 'success' }}

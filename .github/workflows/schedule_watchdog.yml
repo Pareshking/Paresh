@@ -13,8 +13,9 @@ name: Schedule watchdog (daily)
 #       skipped run. So its failures are checked here instead, from the
 #       outside, on a plain schedule.
 #
-# This job also reconciles: for every scheduled workflow whose latest scheduled
-# run failed, there must be an open `scheduled-failure` issue. That is what
+# This job also reconciles: for every scheduled workflow whose latest unattended
+# run (scheduled, or dispatched by the catch-up since S264 K01-012) failed, there
+# must be an open `scheduled-failure` issue. That is what
 # makes an alert run that was discarded (21 were, see the alert's concurrency
 # comment) unable to drop the only report of a failure -- a lost alert is
 # re-reported here within a day.
@@ -154,6 +155,27 @@ jobs:
               ).stdout.strip()
               return dt.datetime.fromisoformat(out) if out else None
 
+          # S264 K01-012: the catch-up (screener_catchup.yml, scripts/data_catchup.py)
+          # dispatches writers with its own token; GitHub names this login as those
+          # runs' triggering_actor. The alert reports them and the green scan closes an
+          # issue on them (MACHINE_ACTOR in scripts/alert_green_scan.py), so they count
+          # here too.
+          MACHINE = "github-actions[bot]"
+
+          def run_to_reconcile(scheduled, dispatched):
+              """The newest unattended run: the latest scheduled one, or a later one the catch-up dispatched.
+
+              A failed scheduled run that a later green catch-up run recovered is not
+              "unreported" (the green scan closed its issue); a failed catch-up run with
+              no issue is. The runs API's actor filter also returns a person's dispatches,
+              so the starter is read from each run. A person's re-run of a catch-up run
+              names the person, so it stays attended.
+              """
+              machine = [r for r in (dispatched or [])
+                         if (r.get("triggering_actor") or {}).get("login") == MACHINE]
+              runs = [r for r in [scheduled, *machine] if r]
+              return max(runs, key=lambda r: r["created_at"]) if runs else None
+
           def main():
               REPO = os.environ["GH_REPO"]
               overdue, unreported = [], []
@@ -193,15 +215,22 @@ jobs:
                       print(f"{path.name}: ran {started:%Y-%m-%d %H:%M}Z for"
                             f" {expected:%Y-%m-%d %H:%M}Z -- fine")
 
-                  # Reconciliation: a failed latest scheduled run with no open issue
-                  # means the alert never spoke (discarded run, rename, or an alert
-                  # failure of its own).
+                  # Reconciliation: a failed latest unattended run (scheduled, or
+                  # dispatched by the catch-up) with no open issue means the alert
+                  # never spoke (discarded run, rename, or an alert failure of its own).
+                  dispatched = gh_api(
+                      f"repos/{REPO}/actions/workflows/{path.name}/runs"
+                      "?event=workflow_dispatch&branch=main&status=completed"
+                      "&actor=github-actions%5Bbot%5D&per_page=10",
+                      ".workflow_runs",
+                  )
+                  run = run_to_reconcile(run, json.loads(dispatched) if dispatched else [])
                   if run and run["status"] == "completed":
                       bad = run["conclusion"] in ("failure", "timed_out")
                       if run["conclusion"] == "cancelled":
                           ran = (
                               dt.datetime.fromisoformat(run["updated_at"].replace("Z", "+00:00"))
-                              - started
+                              - dt.datetime.fromisoformat(run["run_started_at"].replace("Z", "+00:00"))
                           ).total_seconds()
                           bad = ran >= 300  # a queued run replaced by a newer one never ran
                       if bad:
@@ -213,7 +242,7 @@ jobs:
                           if found is not None and found.strip() == "0":
                               print(f"{path.name}: {run['conclusion']} and NOT reported")
                               unreported.append(
-                                  f"- **{name}**: last scheduled run {run['conclusion']}"
+                                  f"- **{name}**: last unattended run ({run['event']}) {run['conclusion']}"
                                   f" at {run['updated_at']} with no open issue: {run['html_url']}"
                               )
 
@@ -263,7 +292,7 @@ jobs:
           set -euo pipefail
           title="Scheduled failures the alert did not report"
           {
-            printf 'As of %s, the latest scheduled run of these workflows failed and no open issue names them -- the alert run was discarded, failed, or never matched:\n\n' "$(date -u +%FT%TZ)"
+            printf 'As of %s, the latest unattended run (scheduled, or dispatched by the catch-up) of these workflows failed and no open issue names them -- the alert run was discarded, failed, or never matched:\n\n' "$(date -u +%FT%TZ)"
             cat unreported.md
           } > body.md
           number=$(gh issue list --label scheduled-failure --state open \
