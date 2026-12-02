@@ -20,6 +20,7 @@ import numpy as np
 import pandas as pd
 
 from src.core.config import (
+    CRORE,
     DEFAULT_LOOKBACK_WEIGHTS,
     HIGH_52W_MIN_OBSERVATIONS,
     MOMENTUM_WINDOWS,
@@ -462,7 +463,7 @@ class MomentumEngine:
         # Market cap & data-quality flags
         _mc_d = market_caps.to_dict()
         mcap_s = pd.Series(
-            {s: (_mc_d[s] / 1e7) if pd.notna(_mc_d.get(s)) else np.nan
+            {s: (_mc_d[s] / CRORE) if pd.notna(_mc_d.get(s)) else np.nan
              for s in latest_close.index},
             index=latest_close.index,
         )

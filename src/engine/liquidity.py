@@ -15,10 +15,11 @@ from __future__ import annotations
 
 import pandas as pd
 
+from src.core.config import CRORE
+
 WINDOW = 20
 MIN_SESSIONS = 15
 DEFAULT_FLOOR_CR = 5
-CRORE = 1e7
 
 
 def traded_value_cr(close: pd.DataFrame | None, volume: pd.DataFrame | None,
