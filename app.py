@@ -522,6 +522,13 @@ def _precomputed_ranking(
         if log_rejection:
             logger.info("Precomputed ranking rejected (%s); computing instead.", reason)
         metrics.note("ranking_precompute", f"miss_{reason.replace(' ', '_')}")
+        # Which side moved: the published table's session and price fingerprint beside this frame's, read by
+        # Production QA. On 1-2 Dec 2026 the precompute missed for hours after some price writes, and
+        # "fingerprint differs" alone could not say whether the table or the app's prices were the older.
+        metrics.note("ranking_precompute_published_as_of", str((published or {}).get("price_as_of", "")))
+        metrics.note("ranking_precompute_expected_as_of", str(price_as_of or ""))
+        metrics.note("ranking_precompute_published_fp", str((published or {}).get("price_fingerprint", ""))[:12])
+        metrics.note("ranking_precompute_expected_fp", str(price_hash or "")[:12])
         # A contract miss must still tell us whether the published table
         # actually describes the current universe. Do this for EVERY rejection
         # reason, not only a symbols_fingerprint miss: price_fingerprint and
