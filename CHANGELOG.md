@@ -6,6 +6,9 @@
 - Portfolio: the trade history's rank column reads "Rank when bought" (its place among the qualified when the book bought it); on the night a book is bought, the month tile says why it reads "–".
 - Sector cap and Backtest: a stock that has left today's lists is grouped by NSE's own past sector before TradingView's mapping, and a stock nothing places is its own group, not one shared "Other" (owner, 2 Dec).
 - Nifty 1000: NSE's own Nifty 1000 file decides its members; a Total Market stock that file does not list is not ranked under the 1000 (owner, 2 Dec).
+- Portfolio and Actions (Nano Cap, Combined, Nifty 1000): the live book and its month so far are priced as the frozen record is (Screener first, NSE's closes in its gaps); only the 750 was.
+- Screener: market caps come from the same night's file as the Dashboard's and Portfolio's.
+- Dashboard (Nano Cap), momentum: a month's list answers for its own month-end close (30 Oct 2026 was scored on September's list).
 
 ## 2026-12-01
 - Dashboard (Nano Cap), momentum tiles: every stock of each month's Nano Cap list is counted (532 of 532; about a quarter were left out because NSE's long file does not hold them), priced as the Nano Cap record is.

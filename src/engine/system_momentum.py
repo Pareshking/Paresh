@@ -18,7 +18,6 @@ The tiles read `top` against `bench`, the equal-weighted average (`ew`), points 
 """
 from __future__ import annotations
 
-import json
 from pathlib import Path
 from typing import Any
 
@@ -28,7 +27,6 @@ from src.engine.extra_universe import SYSTEM_750, SYSTEM_1000, SYSTEM_NANO
 from src.loaders.app_pack import resolve as _pack
 
 ROOT = Path(__file__).resolve().parents[2]
-NANO_FILE = ROOT / "data" / "nanocap_membership.json"
 INDEX_KEY = {SYSTEM_750: "nifty_total_market", SYSTEM_1000: "nifty_1000"}
 SYSTEMS = (SYSTEM_750, SYSTEM_1000, SYSTEM_NANO)
 # Fewer months than this and a tile does not name a "deepest fall" or a record: the record is still
@@ -41,36 +39,11 @@ def path(system: str) -> Path:
     return ROOT / "data" / f"momentum_health_{system}.csv"
 
 
-def nano_history(raw: dict[str, Any] | None = None) -> dict[str, Any] | None:
-    """The list's month-ends as a membership timeline (index_universe's form): the first month is the
-    baseline, each later month the stocks it adds and drops, effective from its own date."""
-    if raw is None:
-        try:
-            raw = json.loads(NANO_FILE.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            return None
-    months = sorted((raw.get("months") or {}).values(), key=lambda m: m["effective_from"])
-    if not months:
-        return None
-    first = months[0]
-    start = pd.Timestamp(first["effective_from"])
-    # As index_universe._stored: a list effective on the 1st also answers for the close before it,
-    # the close that signals its month.
-    base_date = (start - pd.Timedelta(days=1)) if start.day == 1 else start
-    changes, prev = [], set(first["symbols"])
-    for m in months[1:]:
-        cur = set(m["symbols"])
-        d = pd.Timestamp(m["effective_from"])
-        d = (d - pd.Timedelta(days=1)) if d.day == 1 else d
-        changes.append({"date": d.date().isoformat(), "added": sorted(cur - prev), "removed": sorted(prev - cur)})
-        prev = cur
-    return {"schema_version": 2, "index": "nano", "aliases": {},
-            "baseline": {"date": base_date.date().isoformat(), "symbols": sorted(first["symbols"])},
-            "changes": changes}
-
-
 def membership(system: str) -> dict[str, Any] | None:
     if system == SYSTEM_NANO:
+        # The record's own timeline (S259 item 8): this file's copy dated a list effective on 1 Nov at 31 Oct, a
+        # Saturday, so the 30 Oct signal close was scored on September's list while the record used October's.
+        from src.engine.systems import nano_history
         return nano_history()
     from src.engine import index_universe as iu
     return iu.index_history(INDEX_KEY[system])

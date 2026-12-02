@@ -281,6 +281,10 @@ should compare the 2026 live run, not the History run, with the ledger.
   cause today. Re-running the code of 13 Oct on the data of 13 Oct was not done.
 - Nano Cap's accepted October (−5.72% stored, −6.10% replay, S93) — same shape,
   not traced here.
+- 2 Dec 2026 (S259): the live run on today's store reads Nano Cap's October at −6.72% and Combined's at −3.02%
+  (frozen −5.72% and −2.31%); November matches exactly for Nano Cap, Combined and the Nifty 1000 (the store's sha
+  is November's). The October bundle (R2) was not read here, so which holdings carry it is not known. Pages show
+  the ledger's months; only Portfolio's trade history reads the live run's trades.
 - Anything on the rendered pages: these are engine figures
   (`record_run_uncached`, `canonical_parity_check.py`), not screenshots.
 - `_clean_price_df`'s narrowing warning did not fire in any replay here: the

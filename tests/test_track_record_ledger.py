@@ -445,3 +445,12 @@ def test_the_current_month_does_not_warn_about_the_timezone():
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         assert isinstance(track_record._current_month(), pd.Period)
+
+
+def test_max_drawdown_counts_from_the_starting_capital():
+    """S259 item 6: a first month's loss is a drawdown (Nano Cap: Oct -5.72%, Nov -1.86% is -7.47%, not -1.86%)."""
+    led, _, _ = finalize_months(
+        empty_ledger(), _curve({"2026-01": -0.0572, "2026-02": -0.018551}), _flat(), "cfg",
+        as_of=pd.Timestamp("2026-03-15"),
+    )
+    assert summary_stats(led)["max_drawdown"] == pytest.approx((1 - 0.0572) * (1 - 0.018551) - 1, abs=1e-6)
