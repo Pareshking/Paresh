@@ -4,6 +4,7 @@
 ## 2026-12-02
 - Prices: the long history read by the stock page and the page-level statistics gets the same corporate-action pass as the last 400 days. Screener has already restated every logged split and bonus, so no figure changes today; a split it has not yet restated no longer shows as a fall there (S264 C01-005).
 - Stock page: the screen-reader name of the line below the 52-week high gives its real depth (for example "−25% line"); it said "−20% line" whatever the setting (S264 C09-033).
+- Backtest download: for a run on the live rule, `backtest_rules.csv` now states its sizing: every holding back to its target at the March and September signals, and each new buy 5% of the account at the last reset. Before, the file left both out (S264 C04-019).
 - Repository: stale comments, docstrings and leftovers fixed in app.py, the page code, the scripts and docs (S264 group 6). The frozen 16-20 Nov mock-ups moved to `docs/archive/mockups/`. No page shows anything different.
 - Sectors: the month-by-month industry table no longer goes blank when the Nifty 500's closes are missing; it compares each industry with the equal-weighted market and never read the index (S264).
 - Repository: code with no reader was removed (S264 group 5; `docs/PENDING_DELETIONS.md` lists each item and what was kept). Apart from the Sectors table above, no page changes what it shows.
