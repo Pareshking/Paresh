@@ -87,15 +87,80 @@ def classify_ratio(ratio: float) -> tuple[str, float | None]:
     return "unmatched — possible demerger or spin-off", best_gap
 
 
+# NSE's own action kinds (data/nse_prices/actions.parquet) whose price factor is
+# exact. A demerger's or a rights issue's factor depends on prices, not on terms.
+EXACT_KINDS: tuple[str, ...] = ("split", "bonus", "consolidation")
+
+
+def _hole_steps(frame: pd.DataFrame, threshold: float, actions: pd.DataFrame | None) -> list[dict[str, Any]]:
+    """Steps on the first print after a hole that NSE's own action file explains (S264 C04-034).
+
+    `detect` compares each close with the previous ROW, so when the vendor has no
+    print on the session before a split, the ratio is NaN and the step is never
+    flagged. Comparing across the hole with the last real print instead flagged 63
+    steps on the Screener store from 7 Jun 2024 to 1 Dec 2026, most of them
+    week-on-week on the store's weekly part (most symbols print only on Fridays
+    until Sep 2025). None has a split, bonus or consolidation in NSE's file, and the
+    one traced in NSE's closes was a real move (PSB, 4 Apr 2025: 43.58 to 28.03 over
+    four sessions on 15 to 31 million shares a day, and neither NSE list has a PSB
+    action). A logged flag is neutralised, so
+    those would have moved ranks. A step across a hole is flagged only when NSE lists a
+    split, bonus or consolidation for the stock with its ex-date inside the hole,
+    and the step sits nearer NSE's factor than no move. The row is dated on NSE's
+    ex-date and carries NSE's factor as its ratio, so neutralising it removes the
+    action and keeps the stock's own move over the hole.
+    """
+    if actions is None or len(actions) == 0 or not {"symbol", "kind", "ex_date", "price_factor"} <= set(actions.columns):
+        return []
+    acts = actions[actions["kind"].isin(EXACT_KINDS) & actions["symbol"].isin(frame.columns)].copy()
+    acts["ex_date"] = pd.to_datetime(acts["ex_date"], errors="coerce")
+    acts["price_factor"] = pd.to_numeric(acts["price_factor"], errors="coerce")
+    acts = acts[acts["ex_date"].notna() & (acts["price_factor"] > 0)]
+    acts = acts.drop_duplicates(["symbol", "ex_date", "kind"]).sort_values("ex_date")
+    steps: dict[tuple[str, pd.Timestamp], dict[str, Any]] = {}
+    for a in acts.itertuples(index=False):
+        printed = frame[a.symbol].dropna()
+        before, after = printed[printed.index < a.ex_date], printed[printed.index >= a.ex_date]
+        if before.empty or after.empty:
+            continue
+        last, this = before.index[-1], after.index[0]
+        if frame.index.get_loc(this) - frame.index.get_loc(last) < 2:
+            continue                                       # no hole: the row test below sees it
+        step = steps.setdefault((a.symbol, this), {"last": last, "prev": float(before.iat[-1]),
+                                                   "close": float(after.iat[0]), "factor": 1.0, "acts": []})
+        step["factor"] *= float(a.price_factor)
+        step["acts"].append((a.ex_date, a.kind, str(getattr(a, "purpose", "") or "")))
+    rows: list[dict[str, Any]] = []
+    for (symbol, _this), s in steps.items():
+        observed = s["close"] / s["prev"] if s["prev"] > 0 else np.nan
+        factor = s["factor"]
+        if not (np.isfinite(observed) and abs(observed - 1.0) > threshold
+                and abs(observed - factor) < abs(observed - 1.0)):
+            continue
+        ex_date, kind, purpose = s["acts"][-1]
+        rows.append({
+            "Date": pd.Timestamp(ex_date), "Symbol": str(symbol), "Move %": float(observed - 1.0),
+            "Ratio": float(factor), "Prev Close": s["prev"], "Close": s["close"],
+            "Looks Like": "NSE " + "; ".join(f"{k} {d:%d %b %Y}" + (f" ({p})" if p else "") for d, k, p in s["acts"]),
+            "Match Gap": abs(observed - factor) / factor, "Kind": "split/bonus",
+            "Last Print": pd.Timestamp(s["last"]), "Observed Ratio": float(observed),
+        })
+    return rows
+
+
 def detect(
     prices: pd.DataFrame,
     threshold: float = IMPLAUSIBLE_MOVE,
     since: Any | None = None,
+    actions: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
     """Sessions whose move is too large to be a price move.
 
     `prices` is adjusted closes, dates by symbol. Returns one row per suspect
-    session, worst first, with the action it resembles.
+    session, worst first, with the action it resembles. `actions`, NSE's own
+    split/bonus/consolidation rows (symbol, kind, ex_date, price_factor), adds the
+    steps that sit on the first print after a hole (`_hole_steps`); without it a
+    step across a hole is not seen.
     """
     if prices is None or prices.empty:
         return pd.DataFrame()
@@ -136,6 +201,7 @@ def detect(
             }
         )
 
+    rows += _hole_steps(frame, threshold, actions)
     if not rows:
         return pd.DataFrame()
     out = pd.DataFrame(rows)

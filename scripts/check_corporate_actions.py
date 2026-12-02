@@ -42,6 +42,19 @@ from src.engine.corporate_actions import IMPLAUSIBLE_MOVE, detect, summarise  # 
 LOG_PATH = Path("data/corporate_actions_log.json")
 
 
+NSE_ACTIONS = Path(__file__).resolve().parents[1] / "data" / "nse_prices" / "actions.parquet"
+
+
+def nse_actions(path: Path = NSE_ACTIONS) -> pd.DataFrame | None:
+    """NSE's split/bonus/consolidation/demerger/rights rows, or None (then a step across a hole is not seen)."""
+    try:
+        return pd.read_parquet(path)
+    except (OSError, ValueError) as exc:
+        print(f"::warning::no NSE action file at {path} ({type(exc).__name__}): "
+              "a split on the first print after a missing session will not be flagged")
+        return None
+
+
 def _load(path: Path) -> dict:
     if not path.exists():
         return {"schema_version": 1, "threshold": IMPLAUSIBLE_MOVE, "events": {}}
@@ -163,7 +176,7 @@ def main() -> int:
         # "new find or failure".
         return 2
 
-    found = detect(adj, threshold=args.threshold, since=since)
+    found = detect(adj, threshold=args.threshold, since=since, actions=nse_actions())
     info = summarise(found)
     scanned = adj.loc[adj.index >= since] if since is not None else adj
     print(
@@ -198,6 +211,10 @@ def main() -> int:
             "first_seen": date.today().isoformat(),
             "source": args.source,
         }
+        if pd.notna(row.get("Last Print")):
+            # A step across a hole (C04-034): the ratio is NSE's factor, the move is what the prints show.
+            events[key].update({"last_print": f"{row['Last Print']:%Y-%m-%d}",
+                                "observed_ratio": round(float(row["Observed Ratio"]), 6)})
 
     print(
         f"  {info['total']} flagged ({info['split_like']} split/bonus-like, "
