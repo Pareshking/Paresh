@@ -305,6 +305,13 @@ jobs:
           done
           echo "::error::Could not push breadth after 5 attempts."
           exit 1
+      # The breadth step may fail without stopping the publish above (continue-on-error), but not silently
+      # (S263 B11): a red run opens the failure issue, so stale breadth, signal tests and qualified list show.
+      - name: Fail the run when breadth did not build
+        if: ${{ !cancelled() && steps.breadth.outcome == 'failure' }}
+        run: |
+          echo "::error::Breadth did not build: data/breadth_history.csv, signal_tests.json and qualified_now.json keep the previous night's."
+          exit 1
       - uses: actions/upload-artifact@v7
         if: always() && env.NIGHTLY != 'yes'
         with:

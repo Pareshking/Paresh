@@ -2,6 +2,15 @@
 
 
 ## 2026-12-01
+- Dashboard (Nano Cap), momentum tiles: every stock of each month's Nano Cap list is counted (532 of 532; about a quarter were left out because NSE's long file does not hold them), priced as the Nano Cap record is.
+- Market, Today's charts (Nifty 750): every line of the participation chart and the new highs and lows chart now count the stocks in the index on each date, leavers included. Only the 50D and 200D EMA lines did; the other averages, the SMA view and the highs and lows counted today's members back in time, which reads the past better than it was.
+- Portfolio, the month-by-month chart on the night a book is bought: its last bar names itself the last finished month.
+- Dashboard, Foreign flows: when NSDL's figures end a session before the prices (it publishes a day late), the tile says "the latest day published".
+- Portfolio and the track record (Nano Cap, Combined, Nifty 1000): a stock that has just left its list is priced by NSE's daily closes after Screener stops it, so its sale at the next fill uses that day's close, not the last one before it left.
+- Dashboard and Portfolio on the night a book is bought: section 1 says the book has no month figure yet because it was bought at the latest close (it blamed the index, then quoted it), the table's note gives that reason instead of "the system is too young", Portfolio's Day P&L counts no move for stocks bought at that close (it read "0.0% +₹1,76,776"), and "Would be bought" reads "No stock", not "None".
+- Track record (Nano Cap, Combined): a stock that has left the Nano Cap list keeps its prices, as the 750's and the Nifty 1000's leavers already did. 36 such stocks had none, so a re-run of a past month could not buy them; October's frozen figures stand as recorded (owner, 1 Dec).
+- Dashboard: on the night a month's book is bought, the headline says so ("The December book was bought at the 1 Dec close; its first move is the next session’s.") instead of vanishing with its date line.
+- Track record: November is frozen for the Nifty 750 and, its first month, the Nifty 1000 (+8.18% against the index's +9.66%). Nano Cap and Combined are not yet frozen: their October replays differ from the frozen October, and the freeze waits until that is explained.
 - Configuration, Files the pages read: every column is on screen on a desktop. The Status column used to sit past the edge of the box, with no scrollbar to reach it. Which pages read each file is now a grey line under its name, and each file's rule wraps.
 - Prices: dividends NSE files in short form ("INTDIV", "SPLDIV") are now read as dividends. One of 10% of the price or more was left in the long file as a fall: INEOS Styrolution's Rs 105 of 6 Jun 2022 (11%). Two such texts the price does not bear out (SETCO 6 Feb 2026, PTC 8 Oct 2026) are not applied.
 - Configuration, Files the pages read: 15 more dated files are listed (26 in all), among them market caps, all-time highs, index members, index closes and the results calendar, each with its date, its rule and whether it is behind.

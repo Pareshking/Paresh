@@ -343,12 +343,12 @@ class _FakeR2:
             raise OSError("boom")
         if dataset == nh.R2_PRICES:
             return pd.DataFrame([[pd.Timestamp(d), "CM", s, "AAA", 10.0, 9.0, 11.0, 9.0, 1, 1.0]
-                                 for s in ("EQ", "SM")], columns=nh.KEEP)
+                                 for s in ("EQ", "GB")], columns=nh.KEEP)  # GB: a gold bond, never a price
         return pd.DataFrame({"date": [pd.Timestamp(d)], "symbol": ["AAA"], "ex_date": [pd.Timestamp("2026-02-02")],
                              "purpose": ["BONUS 1:1"], "series": ["EQ"]})
 
 
-def test_sessions_are_read_from_r2_with_eq_be_rows_only_and_actions_classified():
+def test_sessions_are_read_from_r2_with_price_series_only_and_actions_classified():
     fake = _FakeR2(["2026-02-02", "2026-02-03"])
     p, a, bad = nh.read_r2(dt.date(2026, 2, 1), dt.date(2026, 2, 28), reader=fake)
     assert bad == [] and set(p["series"]) == {"EQ"} and len(p) == 2
@@ -486,6 +486,19 @@ def test_a_nifty_1000_member_joins_only_by_backfill_and_is_then_extended(monkeyp
     merged, _, n = mod.merge_sessions(filled, empty, later, pd.DataFrame(), {})
     assert n == 1 and list(merged["NEW"]) == [4.0, 4.5, 5.0]
 
+
+
+def test_a_leaver_keeps_its_column_and_is_extended(monkeypatch):
+    # S263 C-F2: a stock that leaves every list today is not dropped from the file, history included;
+    # while NSE still deals in it, its new sessions are added.
+    mod = _script()
+    monkeypatch.setattr(mod, "needed", lambda notes, nifty_1000=False: ["AAA"])
+    empty = pd.DataFrame(columns=npx.ACTION_COLS)
+    closes = pd.DataFrame({"AAA": [10.0, 10.5], "GONE": [3.0, 3.1]},
+                          index=pd.DatetimeIndex(["2026-02-02", "2026-02-03"]))
+    merged, _, n = mod.merge_sessions(closes, empty, _session("2026-02-04", AAA=11.0, GONE=3.2), pd.DataFrame(), {})
+    assert n == 1 and list(merged.columns) == ["AAA", "GONE"]
+    assert list(merged["GONE"]) == [3.0, 3.1, 3.2]
 
 
 def test_a_short_column_gets_its_earlier_sessions_and_no_stored_close_moves():

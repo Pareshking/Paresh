@@ -52,8 +52,12 @@ def compute_ma_breadth(
     sel_mas: Sequence[str],
     lookback: int = 126,
     ma_type: str = "SMA",
+    _members: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
-    """Computes the % of stocks above specified moving averages over time."""
+    """Computes the % of stocks above specified moving averages over time. `_members` (sessions x symbols, bool)
+    counts a stock only on the days it was in the index; its average still reads its whole history (S263 C-F6).
+    The caller folds the mask into `prices_hash`."""
+    members = None if _members is None else _members.reindex_like(_prices).fillna(False).astype(bool)
     if _prices is None or _prices.empty:
         return pd.DataFrame()
 
@@ -79,6 +83,8 @@ def compute_ma_breadth(
         # Mask the unobserved cells to NaN; mean(axis=1) skips them, which
         # divides by the stocks that actually have both a price and an MA.
         observed = _prices.notna() & ma.notna()
+        if members is not None:
+            observed &= members
         above = (_prices > ma).where(observed).astype(float)
         results[label] = above.iloc[-lookback:].mean(axis=1) * 100
         # The DENOMINATOR, published alongside the percentage. Changing the
@@ -97,9 +103,10 @@ def compute_hl_timeseries(
     _prices: pd.DataFrame,
     window: int = 252,
     lookback: int = 126,
+    _members: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
     """
-    Computes daily new highs and new lows time series over rolling window.
+    Computes daily new highs and new lows time series over rolling window. `_members` as in compute_ma_breadth.
     """
     if _prices is None or _prices.empty:
         return pd.DataFrame()
@@ -108,14 +115,19 @@ def compute_hl_timeseries(
     high_w, low_w = _rolling_extremes(_prices, window, min_p, tail=lookback)
 
     tol = _prices * 0.001
-    is_high = (_prices >= high_w - tol).astype(float)
-    is_low = (_prices <= low_w + tol).astype(float)
+    is_high = (_prices >= high_w - tol)
+    is_low = (_prices <= low_w + tol)
+    can = _prices.notna() & high_w.notna() & low_w.notna()
+    if _members is not None:
+        members = _members.reindex_like(_prices).fillna(False).astype(bool)
+        is_high, is_low, can = is_high & members, is_low & members, can & members
+    is_high, is_low = is_high.astype(float), is_low.astype(float)
 
     # The denominator is the stocks that COULD register a high or low today:
     # a price and enough history for the rolling window. Counting every stock
     # with a price divided by names that cannot yet have a 52-week high, which
     # biased both percentages down -- the same error compute_ma_breadth fixed.
-    n_stocks = (_prices.notna() & high_w.notna() & low_w.notna()).sum(axis=1)
+    n_stocks = can.sum(axis=1)
     daily_highs = is_high.sum(axis=1)
     daily_lows = is_low.sum(axis=1)
 

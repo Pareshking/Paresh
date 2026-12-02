@@ -324,7 +324,9 @@ def swaps_html(ev) -> str:
 
 def section_buy(p: Plan) -> list:
     if not p.buys:
-        return _sec([_head("ac-buy", "Buy", "none"), f'<p class="dh-note">{e(no_buy_line(p))}</p>'])
+        # The evidence is the record's, not tonight's buys: it stays when there is nothing to buy (1 Dec 2026,
+        # a book with no trade dropped it and ACTIONS_REQUIREMENTS row 29 failed).
+        return _sec([_head("ac-buy", "Buy", "none"), f'<p class="dh-note">{e(no_buy_line(p))}</p>', swaps_html(p.swaps)])
     r = p.rank_df.drop_duplicates("Symbol").set_index("Symbol")
     rows = ""
     for b in buy_rows(p):

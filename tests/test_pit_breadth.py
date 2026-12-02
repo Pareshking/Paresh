@@ -51,3 +51,20 @@ def test_splice_uses_the_file_up_to_its_end_and_live_after():
     assert out.tolist() == [10.0, 20.0, 3.0, 4.0]
     assert splice(live, None, "x").equals(live)
     assert splice(pd.Series(dtype=float), past, "x").tolist() == [10.0, 20.0]
+
+
+def test_the_chart_measures_count_a_stock_only_on_its_member_days():
+    # S263 C-F6: a leaver counts while it was in the index, and its average still reads its whole history.
+    import numpy as np
+    import pandas as pd
+    from src.engine.breadth import compute_hl_timeseries, compute_ma_breadth
+    idx = pd.bdate_range("2025-01-01", periods=300)
+    px = pd.DataFrame({"UP": np.linspace(10, 40, 300), "DOWN": np.linspace(40, 10, 300)}, index=idx)
+    members = pd.DataFrame({"UP": True, "DOWN": [True] * 150 + [False] * 150}, index=idx)
+    b = compute_ma_breadth("t-mask", px, ("20D",), lookback=300, ma_type="EMA", _members=members)
+    assert b["20D"].iloc[100] == 50.0 and b["20D"].iloc[-1] == 100.0     # DOWN (below) counted only while a member
+    from src.engine.breadth import OBSERVED_SUFFIX
+    assert b[f"20D{OBSERVED_SUFFIX}"].iloc[-1] == 1                     # the denominator follows the mask too
+    h = compute_hl_timeseries("t-mask", px, window=52, lookback=300, _members=members)
+    assert h["Total Stocks"].iloc[100] == 2 and h["Total Stocks"].iloc[-1] == 1
+    assert h["New Lows"].iloc[100] == 1 and h["New Lows"].iloc[-1] == 0

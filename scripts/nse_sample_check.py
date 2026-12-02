@@ -208,7 +208,7 @@ def main(argv: list[str] | None = None) -> int:
             unreadable.append((d, f"{type(exc).__name__}: {exc}"[:120]))
             continue
         prices_by_day[d] = p
-        eq = p[p["series"].isin(["EQ", "BE"]) & (p["symbol"] != "")]
+        eq = p[p["series"].isin(list(source_check._RANK)) & (p["symbol"] != "")]
         rows.append({"date": d, "rows": len(p), "equities": eq["symbol"].nunique(),
                      "indices": int((p["mkt"] == "Y").sum()), "mcap": d in mcap_days})
         if d in ca_days:
@@ -236,8 +236,8 @@ def main(argv: list[str] | None = None) -> int:
     close_rows, prev_rows = {}, {}
     for d, p in prices_by_day.items():
         c = source_check.nse_closes(p)
-        eq = p[p["series"].isin(["EQ", "BE"]) & (p["mkt"] != "Y") & (p["symbol"] != "")]
-        eq = eq.assign(_r=(eq["series"] != "EQ").astype(int)).sort_values("_r").drop_duplicates("symbol")
+        eq = p[p["series"].isin(list(source_check._RANK)) & (p["mkt"] != "Y") & (p["symbol"] != "")]
+        eq = eq.assign(_r=eq["series"].map(source_check._RANK)).sort_values("_r", kind="stable").drop_duplicates("symbol")
         close_rows[pd.Timestamp(d)] = c["close"]
         prev_rows[pd.Timestamp(d)] = eq.set_index("symbol")["prev_close"]
     nse_close = pd.DataFrame(close_rows).T.sort_index()

@@ -214,6 +214,11 @@ def build_portfolio_tracker(
             out["Day P&L (₹)"] / out["Previous Value (₹)"] * 100.0,
             np.nan,
         )
+        # A holding bought at today's close has no day's move: a broker shows 0 for it, not yesterday-to-today
+        # of a stock it did not hold (1 Dec 2026, every system read "0.0% +₹1,76,776"; S263 D-F6).
+        bought_today = entry.dt.normalize() == pd.Timestamp(as_of).normalize()
+        out.loc[bought_today, "Day P&L (₹)"] = 0.0
+        out.loc[bought_today, "Day P&L %"] = 0.0
     else:
         out["Day P&L (₹)"] = np.nan
         out["Previous Value (₹)"] = np.nan

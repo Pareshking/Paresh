@@ -340,7 +340,11 @@ def section_book(bm: di.BookMonth, since: float | None, since_mkt: float | None,
     # +9.8% on the other systems from 30 Oct, unexplained; S193 B).
     so_far = f"since the {fill:%-d %b} fill" if fill is not None else f"so far in {month}"
     in_month = f"since the {fill:%-d %b} fill" if fill is not None else f"in {month}"
-    if gap is None:   # no Nifty Total Market figure for the month yet (a month's first session): abs(None) crashed the page
+    if gap is None and bm.book_mtd is None and bm.market_mtd is not None:
+        # The fill day: the book was bought at tonight's close and has no move yet (1 Dec 2026, the page blamed
+        # the index, then gave the index's figure; S263 D-F3).
+        title = f'The book has no {month} figure yet: it was bought at the latest close, so it is not set against Nifty Total Market.'
+    elif gap is None:   # no Nifty Total Market figure for the month yet (a month's first session): abs(None) crashed the page
         title = f'Nifty Total Market has no {month} figure yet, so the book is not set against it.'
     elif level_gap:   # "level" only when the gap shows as 0.0, and in ink (S203 rule 4)
         title = f'The book is level with Nifty Total Market {so_far}.'
@@ -398,7 +402,11 @@ def section_book(bm: di.BookMonth, since: float | None, since_mkt: float | None,
     dash_notes = {}
     for p_ in periods:
         vs = values[p_["key"]]
-        if vs[1] is None:
+        if vs[1] is None and p_["key"] == "cur" and bm.market_mtd is not None:
+            dash_notes[p_["label"]] = mw.book_just_bought()      # the fill night, not a young system (S263 D-F4)
+        elif vs[1] is None and p_["key"] == "prev" and fill is None:
+            dash_notes[p_["label"]] = mw.month_not_frozen()      # a month the record has not struck yet
+        elif vs[1] is None:
             dash_notes[p_["label"]] = mw.system_too_young(fill)
         elif any(v is None for v in vs):
             dash_notes[p_["label"]] = mw.not_published()
@@ -586,7 +594,7 @@ def section_rebalance(a: pd.DataFrame, plan, ranks: dict, ind_state: dict, check
             f'<div class="{"dh-muted" if status == "Clear" else ""}">{e(str(r["why"]) if r["status"] == SELL else nearest_rule(r, rules))}'
             f'<span class="dh-sub dh-b {TONE[wt]}">{e(word)}</span></div>{rk}{_rank_trail_svg(t, rules.buffer_n)}'
             f'<span class="dh-badge {stc}">{status}</span></div>')
-    buys = "".join(f'<span class="dh-chip">{e(s)}</span>' for s in plan.buys) or '<span class="dh-muted">None</span>'
+    buys = "".join(f'<span class="dh-chip">{e(s)}</span>' for s in plan.buys) or '<span class="dh-muted">No stock</span>'   # "None" read as a missing value (number audit rule 5; S263 D-F7)
     nxt = " · ".join(e(s) for s in plan.next_in_line) or "–"
     others = n_hold - len(rows)
     last = str(rows["Symbol"].iloc[-1]) if len(rows) else ""
@@ -960,10 +968,14 @@ def flows_record_parts(r: pd.DataFrame | None) -> list:
 
 def section_flows(f: di.Flows, ev: di.FlowEvidence | None, dii, share: tuple[float, float] | None = None,
                   bars: dict | None = None, compare: tuple[float, float, int] | None = None,
-                  universe: str = "750") -> list:
+                  universe: str = "750", as_of: pd.Timestamp | None = None) -> list:
     rec = f.month_rank == 1
     head = flows_head(f, dii)
-    kp = [(f"Foreign, {f.month_span}", cr(f.mtd), tone(f.mtd),
+    # NSDL publishes a day's foreign flows the next day, so the night's figures can end a session before the prices
+    # (1 Dec 2026, the S164 date audit asked why "Foreign, 2 to 30 Nov" ended early; S263): the label says so.
+    behind = as_of is not None and pd.Timestamp(f.as_of).normalize() < pd.Timestamp(as_of).normalize()
+    lag = ", the latest day published" if behind else ""
+    kp = [(f"Foreign, {f.month_span}{lag}", cr(f.mtd), tone(f.mtd),
            "Record: largest month since " + _first_year(f) if rec else f"Rank {f.month_rank} of {f.months_in_record} months",
            "dh-up" if rec else "dh-muted",
            f"Previous high {cr(f.prior_record[1]).lstrip('+')}, {f.prior_record[0]}" if f.prior_record and rec else ""),
@@ -1489,7 +1501,10 @@ def render_home_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmark_c
 
     uni = UNIVERSE_SHORT.get(system, "750")
     first_fill = fill0 if fill0 is not None and first_month == as_of.to_period("M") else None
-    parts = [_brief(bm, len(plan.sells), check, signals, average, typical, flows, f"{as_of:%B}", uni, fill=first_fill, as_of=as_of)]
+    month_fill = di.first_fill(market, as_of.to_period("M"))
+    filled_today = month_fill if month_fill is not None and month_fill.normalize() == as_of.normalize() else None
+    parts = [_brief(bm, len(plan.sells), check, signals, average, typical, flows, f"{as_of:%B}", uni, fill=first_fill,
+                    as_of=as_of, filled_today=filled_today)]
     parts += section_book(bm, since, since_mkt, as_of, prev, inc + pd.Timedelta(days=1), frozen=_frozen_span(ledger),
                           fill=first_fill, late=idx_late)
     parts += section_rebalance(a, plan, hist["ranks"], ind_state, check, fill, n_sess, rules, len(symbols), churn,
@@ -1504,7 +1519,7 @@ def render_home_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmark_c
                               last_month=f"{as_of.to_period('M') - 1:%B}", month_end=di.month_end_before(adj_close.index, as_of),
                               borrowed=system not in sm.SYSTEMS, split=mh.top_fifth_split(spreads))
     if flows is not None:
-        parts += section_flows(flows, ev, dii, share, fpi_bars, compare, uni)
+        parts += section_flows(flows, ev, dii, share, fpi_bars, compare, uni, as_of=as_of)
         parts += flows_record_parts(flows_record(nsdl, nse_dii))
     parts += section_size(sizes, book_sizes, by_size, typical, UNIVERSE_SHORT.get(system, "750"), f"{as_of:%B}",
                           gap12=di.momentum_gap(closes, idx_end, 12))
@@ -1752,9 +1767,16 @@ def brief_signals(signals: list[dict], average, flows=None) -> str:
     return out
 
 
-def brief_head(bm: di.BookMonth, month: str, fill: pd.Timestamp | None = None) -> str:
+def brief_head(bm: di.BookMonth, month: str, fill: pd.Timestamp | None = None,
+               filled_today: pd.Timestamp | None = None) -> str:
     """The first screen's headline: the book's month against Nifty Total Market, in one line (S237 G1, tipsheet
-    benchmark: "The Nifty 50 fell 1.1%; small caps rose 0.5%"). Colour on the figures only."""
+    benchmark: "The Nifty 50 fell 1.1%; small caps rose 0.5%"). Colour on the figures only.
+
+    `filled_today`: the session the month's book was bought at, when that is today. The book has no return
+    yet that night, so the headline says so instead of vanishing (1 Dec 2026: the headline and its date
+    line were missing on the fill day, and the Dashboard requirement check failed)."""
+    if bm.book_mtd is None and filled_today is not None:
+        return f"The {e(month)} book was bought at the {filled_today:%-d %b} close; its first move is the next session’s."
     if bm.market_mtd is None or bm.book_mtd is None:
         return ""
     when = f"since the {fill:%-d %b} fill" if fill is not None else f"so far in {month}"
@@ -1799,7 +1821,7 @@ def brief_lede(n_sells: int, check, signals: list[dict], average, typical, unive
 
 def _brief(bm: di.BookMonth, n_sells: int, check, signals: list[dict], average, typical, flows=None,
            month: str = "the month", universe: str = "750", fill: pd.Timestamp | None = None,
-           as_of: pd.Timestamp | None = None) -> str:
+           as_of: pd.Timestamp | None = None, filled_today: pd.Timestamp | None = None) -> str:
     bits = [x for x in (brief_book(bm, month, fill),) if x]
     if n_sells:
         # "would": it holds only if prices hold; the sale fills the next session (S193 B, S203 dash.brief.2).
@@ -1815,7 +1837,7 @@ def _brief(bm: di.BookMonth, n_sells: int, check, signals: list[dict], average, 
         ("s-month", "1 The book"), ("s-next", "2 Next rebalance"), ("s-mom", "3 Momentum"), ("s-flow", "4 Money flows"),
         ("s-size", "5 Size"), ("s-book", "6 Strong and weak"), ("s-glance", "At a glance")))
     # S237 G1 (owner approved 28 Nov; tipsheet benchmark): a date line, one headline, a two-sentence lede, then the section pills.
-    head = brief_head(bm, month, fill)
+    head = brief_head(bm, month, fill, filled_today)
     if head:
         when = f"End of day, {_fmt.date(as_of)}" if as_of is not None else ""
         return ('<section class="dh-brief dh-brief2" aria-label="Today in brief">'

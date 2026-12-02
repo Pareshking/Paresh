@@ -32,14 +32,14 @@ approves the design, and then added here as an `Order:` line.
 | 4 | Counts: sell, buy, hold, and how many holds are close to a rule | Live page | Figures | Sell + Buy + Hold + close to a rule\|all clear of the rules |
 | 5 | Next rebalance: the check day, sessions away (NSE holidays counted), the fill day; a caveat when NSE's holidays are not yet published | Owner 13 Oct (holidays), live page | Figures | Next rebalance + sessions away\|session away + fills |
 | 6 | Kite basket: capital box starting at the model book's ₹1 crore, buy orders at target weight, CSV | Owner 12 Oct, 7 Nov | Top | Kite basket + [click Kite basket] Download basket CSV |
-| 7 | Sell: each holding, its industry, the rule it broke, held since, return since entry; "sell in full" | Live page | Sell | Sell in full |
+| 7 | Sell: each holding, its industry, the rule it broke, held since, return since entry; "sell in full" | Live page | Sell | Sell in full\|none breaks a sell rule |
 | 8 | Buy: each stock, industry, qualified rank, price, 3M, 6M, distance from the 52W high | Live page | Buy | Qualified + From 52W high |
 | 9 | Next in line after the buys | Live page | Buy | Next in line |
 | 10 | Hold: status, rank buffer (place among the qualified, places to go), cushion to the 50D EMA, cushion to the 52W-high line, the closest rule, return since entry | Live page | Hold | Rank buffer + 50D EMA + from 52W high + Closest to |
 | 11 | Holds ordered by least room on any rule, a full rank buffer counted as a 20% fall, said on the page | Owner Nov (CHANGELOG, PVRINOX order) | Hold | least room on any sell rule |
 | 12 | A holding that cannot be ranked is said so, not hidden (today's book has none; the case is covered by `tests/test_actions_requirements.py` on the live `section_hold`) | Live page | Figures | Hold |
 | 13 | Buy candidates: the qualified list, collapsed | Live page | End | Buy candidates |
-| 14 | A phone drops columns only with a note saying which | Design audit 9 Nov | Sell, Buy | [phone] On a wider screen |
+| 14 | A phone drops columns only with a note saying which | Design audit 9 Nov | Sell, Buy | [phone] On a wider screen\|No stock that passes both filters |
 | 15 | Plans say Buy / Sell / Hold (trades that happened say Bought / Sold / Held) | Owner Oct (CHANGELOG) | Everywhere | Buy + Sell + Hold |
 | 16 | Works for each system (750, Nano Cap, Combined) | Owner 7 Oct (CHANGELOG) | Whole page | Actions |
 
@@ -58,7 +58,7 @@ approves the design, and then added here as an `Order:` line.
 | # | Requirement | Source | Where | Marker |
 |---|---|---|---|---|
 | 22 | The Kite basket carries the model book's sells too, with share counts from the book (your own holdings: buys only, as their counts are not known) | Owner 20 Nov | Kite basket | [click Kite basket] sell orders |
-| 23 | Each buy shows its rupee amount and share count on the page, at the record's weight, not only in the CSV | Owner 20 Nov | Buy | Amount + Shares |
+| 23 | Each buy shows its rupee amount and share count on the page, at the record's weight, not only in the CSV (a night with no buy says why instead; the table is checked by `tests/test_s203_actions.py` test_ac_buy_2 and 5) | Owner 20 Nov | Buy | Amount\|No stock that passes both filters + Shares\|No stock that passes both filters |
 | 24 | Each hold shows its rank trail, 3M · 1M · now, from the same function as Dashboard and Portfolio (`dashboard_insights.rank_trails`) | Owner 20 Nov; PAGE_DESIGN §7 | Hold | 3M · 1M · now |
 | 25 | What could still change before the close: holds within a few places or percent of a line, and the next-in-line names that would come in | Owner 20 Nov | After the counts | could still change |
 | 26 | The data date shown; the data-quality counts (gaps, short histories) kept, with no sources named (owner confirmed 20 Nov: "keep counts and date") | Owner 20 Nov | Footer | Data to |

@@ -237,9 +237,20 @@ def run_check(nse_prices: pd.DataFrame, screener_path: str | None,
               yahoo_path: str | None) -> pd.DataFrame:
     screener = _closes(screener_path)
     yahoo = _closes(yahoo_path)
-    symbols = sorted(set(screener.columns) if screener is not None
-                     else set(yahoo.columns) if yahoo is not None else [])
-    return source_check.compare(nse_prices, screener, yahoo, symbols)
+    symbols = set(screener.columns) if screener is not None else set(yahoo.columns) if yahoo is not None else set()
+    return source_check.compare(nse_prices, screener, yahoo, sorted(symbols - renamed_twins(symbols)))
+
+
+def renamed_twins(symbols: set[str]) -> set[str]:
+    """Old tickers whose NSE successor is also in the store: one company, already explained.
+
+    Screener's store keeps a renamed stock's dead series under its old ticker beside the new one (HEG/HEGAM,
+    ICICIPRULI/ICICILIFE, SHUKRAPHAR/SHUKRAMED: DATA_CORRECTNESS, 24 Nov 2026). NSE prints only the new
+    ticker, so the old one read as "missing at NSE" every night and was investigated again on 1 Dec (S257).
+    """
+    from src.loaders import nse_identity
+    ch = nse_identity.symbol_changes()
+    return {o for o, n in zip(ch["old"], ch["new"]) if o in symbols and n in symbols}
 
 
 # ── Probe ────────────────────────────────────────────────────────────────────

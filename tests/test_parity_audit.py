@@ -107,4 +107,7 @@ def test_the_committed_list_holds_only_the_owner_accepted_months():
     # Each record has its own accepted months: Nano Cap's October is not the 750's.
     assert sorted(load_accepted_drift(system="nano")) == ["2026-10"]
     assert load_accepted_drift(system="nano")["2026-10"]["strategy"]["stored"] == -0.0572
-    assert load_accepted_drift(system="combined") == {}
+    # Combined's October: owner, 1 Dec 2026 (S261), kept the frozen -2.31% and accepted the new replay.
+    assert sorted(load_accepted_drift(system="combined")) == ["2026-10"]
+    assert load_accepted_drift(system="combined")["2026-10"]["strategy"]["stored"] == -0.023114
+    assert load_accepted_drift(system="1000") == {}

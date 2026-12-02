@@ -18,6 +18,7 @@ from __future__ import annotations
 
 from typing import Any
 
+import numpy as np
 import pandas as pd
 
 from src.engine import membership
@@ -73,3 +74,22 @@ def splice(live: pd.Series, history: pd.DataFrame | None, column: str) -> pd.Ser
     if live is None or live.empty or not isinstance(live.index, pd.DatetimeIndex):
         return past
     return pd.concat([past, live[live.index > past.index[-1]]]).sort_index()
+
+
+def splice_highs_lows(live: pd.DataFrame, history: pd.DataFrame | None, window: int) -> pd.DataFrame:
+    """The Market page's new highs and lows (src/engine/breadth.compute_hl_timeseries's columns) on the members of
+    each day to the file's last date (`hl{window}_highs/_lows/_total`, S263 C-F6), today's members after it."""
+    keys = {k: f"hl{window}_{k}" for k in ("highs", "lows", "total")}
+    if history is None or live is None or live.empty or any(c not in history for c in keys.values()):
+        return live
+    past = history[list(keys.values())].apply(pd.to_numeric, errors="coerce").dropna()
+    past = past[past.index >= live.index[0]]
+    if past.empty:
+        return live
+    hi, lo, n = past[keys["highs"]], past[keys["lows"]], past[keys["total"]]
+    den = n.replace(0, np.nan)
+    old = pd.DataFrame({"New Highs": hi, "New Lows": lo, "Total Stocks": n,
+                        "% New Highs": (hi / den * 100).round(2).fillna(0),
+                        "% New Lows": (lo / den * 100).round(2).fillna(0),
+                        "Net New Highs": hi - lo})
+    return pd.concat([old, live[live.index > old.index[-1]]]).sort_index()[list(live.columns)]

@@ -185,6 +185,18 @@ def build(prices: pd.DataFrame, actions: pd.DataFrame, notes: dict, renames: dic
     return adj, val, report
 
 
+def default_until(now=None) -> date:
+    """The last session to read: today (IST) once its close has settled at 22:30 IST, else yesterday (S262).
+
+    It was the runner's UTC date less a day, so a build started after the settle on an IST evening (1 Dec 2026,
+    23:22 IST, by hand) stopped a session short and Market and Backtest read 30 Nov. One rule with the Screener
+    sync's (market_time.session_is_downloadable, S252)."""
+    from src.core.market_time import ist_now, session_is_downloadable
+
+    today = (now or ist_now()).date()
+    return today if session_is_downloadable(today, now=now) else today - timedelta(days=1)
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -208,7 +220,7 @@ def main(argv=None) -> int:
 
     archive = R2Archive(R2Config.from_env())
     reader = R2DatasetReader(archive)
-    until = args.until or date.today() - timedelta(days=1)
+    until = args.until or default_until()
     notes = json.loads((npx.DIR / "notes.json").read_text(encoding="utf-8"))
     days = sorted(d for d in nh.r2_days(archive, nh.R2_PRICES) if args.since <= d <= until)
     print(f"R2 holds {len(days)} sessions in [{args.since}, {until}]")

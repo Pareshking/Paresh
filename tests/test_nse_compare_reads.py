@@ -61,7 +61,7 @@ class _Reader:
             return pd.DataFrame({
                 "date": [as_of] * 3,
                 "mkt": ["CM"] * 3,
-                "series": ["EQ", "BE", "SM"],
+                "series": ["EQ", "BE", "GB"],  # GB, a gold bond: never a price (S258)
                 "symbol": ["AAA", "BBB", "CCC"],
                 "close": [100.0, 200.0, 300.0],
                 "prev_close": [99.0, 199.0, 299.0],

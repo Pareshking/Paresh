@@ -169,7 +169,9 @@ def record_run_uncached(adj_close: pd.DataFrame, benchmark_close: pd.Series | No
         # must be too or its month-to-date would disagree with the frozen months.
         nse, _ = nse_prices.basis_frame(adj_close, membership, months=months)
         if nse is not None:
-            prices, events = nse, []
+            # Former members after the frame, as the freeze adds them (update_track_record): the
+            # frame is built from adj_close, so the columns added above were lost here (S259).
+            prices, events = former_members.with_former_members(nse, membership), []
             # The frame may run past the other source's last session (NSE's file is
             # ahead on the first working day): the window is counted back from its end.
             months = months_to_cover(pd.Timestamp(prices.index[-1]), start)

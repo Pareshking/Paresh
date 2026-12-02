@@ -87,3 +87,25 @@ def test_the_nifty_500s_longer_record_is_one_line_beside_every_system():
     short = dv._lag_note(None, short="This system’s own record is being collected.", long=long)
     assert "On the Nifty 500’s record since 2010" in short
     assert dv._long_record(sp.drop(columns=["ew"])) is None
+
+
+def test_the_nano_tiles_price_every_member_the_long_file_lacks(monkeypatch):
+    # S263 C-F7: the long file holds about three quarters of a Nano list; Screener's store (the record's) fills the
+    # rest, then the stored prices of names that left the list. A name in the long file keeps its NSE closes.
+    import importlib.util
+    from pathlib import Path
+
+    import pandas as pd
+
+    from src.engine import system_momentum as sm
+    spec = importlib.util.spec_from_file_location("bmh", Path(__file__).resolve().parents[1] / "scripts" / "build_momentum_health.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    hist = {"baseline": {"date": "2026-08-31", "symbols": ["LONG", "SCR", "GONE"]}, "changes": [], "aliases": {}}
+    monkeypatch.setattr(sm, "membership", lambda system: hist)
+    idx = pd.DatetimeIndex(["2026-09-29", "2026-09-30"])
+    close = pd.DataFrame({"LONG": [10.0, 11.0], "OTHER": [1.0, 1.0]}, index=idx)
+    screener = pd.DataFrame({"LONG": [99.0, 99.0], "SCR": [5.0, 6.0]}, index=idx)
+    former = pd.DataFrame({"GONE": [3.0, 2.0]}, index=idx)
+    out = mod.nano_close(close, screener=screener, former=former)
+    assert list(out["LONG"]) == [10.0, 11.0] and list(out["SCR"]) == [5.0, 6.0] and list(out["GONE"]) == [3.0, 2.0]

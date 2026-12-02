@@ -37,6 +37,16 @@ def _mon(d) -> str:
     return pd.Timestamp(d).strftime("%b %Y")
 
 
+def book_just_bought(fill=None) -> str:
+    """Why the book's month so far reads "–" on the night it was bought (S263 D-F4): it has no move yet."""
+    return "the book was bought at the latest close" + (f" ({_day(fill)})" if fill is not None else "") + "; its first move is the next session's"
+
+
+def month_not_frozen() -> str:
+    """Why the book's last finished month reads "–" before the month's freeze has run (S263 D-F4)."""
+    return "the month is not frozen yet"
+
+
 def system_too_young(first_month=None) -> str:
     """Why a window before a system's record reads "–"."""
     tail = f" (its record starts {_mon(first_month)})" if first_month is not None else ""

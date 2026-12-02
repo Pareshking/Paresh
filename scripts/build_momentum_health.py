@@ -74,6 +74,47 @@ def build() -> pd.DataFrame:
     return sp
 
 
+def nano_close(close: pd.DataFrame, screener: pd.DataFrame | None = None,
+               former: pd.DataFrame | None = None) -> pd.DataFrame:
+    """The long NSE file plus, for each Nano Cap member it lacks, Screener's close (the store the Nano record
+    is priced on), then the stored prices of the names that left the list (S263 C-F7: the long file is built
+    from index histories and held about three quarters of each Nano list, 323 of 426 on 30 Nov)."""
+    from src.engine import index_universe as iu
+    from src.engine import system_momentum as sm
+    from src.engine.extra_universe import SYSTEM_NANO
+    from src.loaders import former_members
+
+    hist = sm.membership(SYSTEM_NANO)
+    if not hist:
+        return close
+    if screener is None:
+        import io
+
+        from src.loaders import price_source
+        body, where = price_source.fetch_screener_store_bytes()
+        try:
+            store = pd.read_parquet(io.BytesIO(body)) if body else None
+        except Exception:  # noqa: BLE001  the tiles fall back to the long file alone
+            store = None
+        if store is not None and isinstance(store.columns, pd.MultiIndex):
+            screener = store.xs("Close", axis=1, level=-1)
+        else:
+            print(f"::warning::Screener's store unavailable ({where}); Nano tiles on the long file alone")
+    want = iu.ever_members(hist)
+    out = close
+    if screener is not None and len(screener):
+        screener = screener.copy()
+        screener.index = pd.DatetimeIndex(screener.index).normalize()
+        screener = screener[~screener.index.duplicated(keep="last")].sort_index()
+        add = [s for s in sorted(want - set(close.columns)) if s in screener.columns]
+        if add:
+            out = pd.concat([close, screener[add].reindex(close.index).astype("float64")], axis=1)
+    out = former_members.with_former_members(out, hist, stored=former)
+    print(f"nano: {len(want & set(out.columns))} of {len(want)} members priced "
+          f"({len(want & set(close.columns))} from the long file)")
+    return out
+
+
 def build_systems(close: pd.DataFrame | None = None) -> dict[str, int]:
     """data/momentum_health_{750,1000,nano}.csv from each system's own members; {system: months}."""
     from src.engine import system_momentum as sm
@@ -85,8 +126,9 @@ def build_systems(close: pd.DataFrame | None = None) -> dict[str, int]:
             raise SystemExit("::error::NSE's long file could not be read")
         close = loaded[0]
     out = {}
+    from src.engine.extra_universe import SYSTEM_NANO
     for system in sm.SYSTEMS:
-        sp = sm.build(system, close)
+        sp = sm.build(system, nano_close(close) if system == SYSTEM_NANO else close)
         out[system] = len(sp)
         if not len(sp):
             print(f"{system}: no finished month yet; nothing written")

@@ -25,6 +25,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -92,11 +93,38 @@ def latest_unattended(runs: list[dict], names: list[str]) -> dict[str, dict]:
     return out
 
 
-def _gh(*args: str, check: bool = True) -> str:
-    done = subprocess.run(["gh", *args], capture_output=True, text=True)
+# GitHub's passing 5xx (25 Nov 2026: "502 Bad Gateway" on an issue comment failed the watchdog; S263 B7).
+_RETRY_DELAYS = (5, 15)
+
+
+def _gh(*args: str, check: bool = True, sleep=None) -> str:
+    import time
+    sleep = sleep or time.sleep
+    for delay in (*_RETRY_DELAYS, None):
+        done = subprocess.run(["gh", *args], capture_output=True, text=True)
+        transient = done.returncode != 0 and re.search(r"\b50[0234]\b", done.stderr or "") is not None
+        if not transient or delay is None:
+            break
+        sleep(delay)
     if check and done.returncode != 0:
         raise RuntimeError(f"gh {' '.join(args[:3])}: {done.stderr.strip()[-300:]}")
     return done.stdout
+
+
+# A workflow whose green run publishes nothing while a hold is on (S263 B9: #718 was closed as "Recovered" on
+# 29 Nov by a nightly long-file run that the hold kept from publishing; the failure came back as #679).
+HELD_BY = {"NSE long price file (backtests from 2010)": "nse_long_hold.json"}
+
+
+def _held(repo: str, name: str) -> bool:
+    asset = HELD_BY.get(name)
+    if not asset:
+        return False
+    out = _gh("api", f"repos/{repo}/releases/tags/data-latest", "--jq", "[.assets[].name]", check=False)
+    try:
+        return asset in json.loads(out or "[]")
+    except ValueError:
+        return False
 
 
 def _runs(repo: str, names: list[str]) -> list[dict]:
@@ -201,6 +229,9 @@ def main() -> int:
             continue
         url, sha, when = run["html_url"], run["head_sha"][:7], run["updated_at"]
         number = _open_issue(repo, f"Scheduled workflow failing: {name}")
+        if number is not None and _held(repo, name):
+            print(f"{name}: green but held, so nothing was published; #{number} stays open")
+            continue
         if number is not None:
             _gh("issue", "comment", str(number), "--repo", repo, "--body",
                 f"Recovered: **{name}** succeeded on `{sha}` at {when}: {url}")

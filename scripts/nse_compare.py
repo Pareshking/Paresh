@@ -100,7 +100,7 @@ def read_nse(
         p = r.read_parquet(
             r.resolve_current(DATASETS["prices"][0], as_of=d.isoformat())
         )
-        price = p[p["series"].isin(na.SERIES)][KEEP]
+        price = p[p["series"].isin(na.PRICE_SERIES)][KEEP]
         action = None
         if d in ca_days:
             action = r.read_parquet(

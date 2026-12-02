@@ -412,3 +412,9 @@ def test_ac_view_1():
     for name in ("fill_due_note", "rows_html", "sells_html", "buys_html"):
         assert not hasattr(av, name), name
     assert not hasattr(qv, "correlation_note")
+
+
+def test_ac_buy_evidence_without_a_buy():
+    # 1 Dec 2026: a book with nothing to buy dropped "What swaps have added so far" (ACTIONS_REQUIREMENTS row 29).
+    t = _sec(ap.section_buy(_plan(sells=[], buys=[], swaps=_ev())))
+    assert "What swaps have added so far." in t and "No stock that passes both filters" in t

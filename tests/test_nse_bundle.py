@@ -486,3 +486,64 @@ def test_nse_short_dividend_forms_read_as_dividends(text, amount):
 
 def test_a_word_that_only_contains_div_is_not_a_dividend():
     assert nb.classify_purpose("DIVESTMENT OF UNIT")["kind"] == "other"
+
+
+def test_source_check_reads_reits_as_the_long_file_does():
+    # 1 Dec 2026: BAGMANE, BIRET and EMBASSY (series RR, index members) were listed as
+    # missing at NSE because the check read EQ and BE only.
+    prices = pd.DataFrame({"mkt": ["N", "N", "N"], "series": ["RR", "EQ", "BE"],
+                           "symbol": ["EMBASSY", "ABC", "ABC"], "close": [410.0, 100.0, 99.0],
+                           "prev_close": [400.0, 98.0, 98.0]})
+    closes = source_check.nse_closes(prices)
+    assert closes.at["EMBASSY", "close"] == 410.0
+    assert closes.at["ABC", "close"] == 100.0
+
+
+def test_no_reader_hard_codes_the_equity_series():
+    # S257/S258: the cross-check read EQ/BE while the long file read RR too, so REITs looked missing;
+    # the daily price file kept EQ/BE/RR while the long file kept BZ as well. Every NSE series list
+    # lives in nse_adjusted (SERIES_RANK, PRICE_SERIES). Named exception: extra_universe (EQ/BE on
+    # purpose: the outside-the-index universe ranks companies, not REITs or SME).
+    import pathlib
+    import re
+    root = pathlib.Path(__file__).resolve().parents[1]
+    literal = re.compile(r'"EQ"\s*,\s*"BE"|"EQ"\s*:\s*0')
+    allowed = {"src/loaders/nse_adjusted.py", "src/engine/extra_universe.py"}
+    hits = []
+    for d in ("src", "scripts"):
+        for p in (root / d).rglob("*.py"):
+            rel = p.relative_to(root).as_posix()
+            if "research" in p.parts or rel in allowed:
+                continue
+            text = p.read_text(encoding="utf-8")
+            if literal.search(text) or "isin(na.SERIES)" in text:
+                hits.append(rel)
+    assert hits == []
+
+
+def test_the_reference_alert_sees_nse_short_forms():
+    # S258: "FVSPLT FRM RS 10 TO RS 2" and the like were price-moving to the parser but not to the alert.
+    import importlib.util
+    import pathlib
+    path = pathlib.Path(__file__).resolve().parents[1] / "scripts" / "sync_nse_reference.py"
+    spec = importlib.util.spec_from_file_location("sync_nse_reference", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assert mod.needs_a_look("corporate_actions", {"subject": "FVSPLT FRM RS 10 TO RS 2"})
+    assert not mod.needs_a_look("corporate_actions", {"subject": "INTDIV - RS 5 PER SH"})
+
+
+def test_the_hand_renames_are_one_list():
+    # S258: index_symbol_map keeps three renames NSE's lists lack; they must be the same pairs as the
+    # price ledger's (data/nse_prices/notes.json), so the index and the prices cannot follow different
+    # renames.
+    import importlib.util
+    import json
+    import pathlib
+    root = pathlib.Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location("index_symbol_map", root / "scripts" / "index_symbol_map.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    notes = json.loads((root / "data" / "nse_prices" / "notes.json").read_text())["renames"]
+    for r in mod.EXTRA_RENAMES:
+        assert notes.get(r["old_symbol"], {}).get("new_symbol") == r["new_symbol"], r["old_symbol"]

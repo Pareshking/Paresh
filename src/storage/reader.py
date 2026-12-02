@@ -46,6 +46,16 @@ def _json(body: bytes, label: str) -> dict[str, Any]:
     return value
 
 
+def _canonical_as_of(value: str) -> str:
+    """A manifest's as_of in canonical form: a day (YYYY-MM-DD) for daily data, or a
+    month (YYYY-MM) for the monthly record freezes, which are filed by month. Raises
+    ValueError for anything else, so a malformed as_of still fails the integrity check."""
+    if re.fullmatch(r"\d{4}-\d{2}", value):
+        date.fromisoformat(f"{value}-01")
+        return value
+    return date.fromisoformat(value).isoformat()
+
+
 class R2DatasetReader:
     """Read canonical R2 datasets without bypassing their manifest contract."""
 
@@ -263,7 +273,7 @@ class R2DatasetReader:
             raise R2DatasetIntegrityError("manifest dataset mismatch")
         manifest_as_of = str(manifest.get("as_of", ""))
         try:
-            normalized_as_of = date.fromisoformat(manifest_as_of).isoformat()
+            normalized_as_of = _canonical_as_of(manifest_as_of)
         except (TypeError, ValueError) as exc:
             raise R2DatasetIntegrityError("manifest has invalid as_of") from exc
         if normalized_as_of != manifest_as_of or manifest_as_of != as_of:

@@ -38,10 +38,10 @@ Order: current book → sector & size → returns → equity, drawdown & risk �
 | 21 | No duplicated figure: since inception and the month once each | Owner 19 Nov ("don't show repeated information") | Page | Month so far |
 | 22 | Data date only, no sources | Owner 20 Nov | Foot | Data to |
 | 23 | The page reads as a portfolio: the live page's name, the holdings first, plain section names (owner, 20 Nov: "a real portfolio hides in plain sight") | Owner 20 Nov | Top | Portfolio + Current book |
-| 24 | Holdings like a broker's: quantity, entry price, price, value, weight, today, P&L since the fill, return since entry; sortable; a totals row | Owner 20 Nov | Current book | Qty + Entry price + P&L from 2 Nov + 20 holdings |
+| 24 | Holdings like a broker's: quantity, entry price, price, value, weight, today, P&L since the fill, return since entry; sortable; a totals row | Owner 20 Nov | Current book | Qty + Entry price + P&L from + 20 holdings |
 | 26 | Holdings' return since the fill, before costs | Live page | Current book | pre-costs|before costs |
 | 27 | How the holdings move together (average correlation) | Live page | Current book | How they move together |
-| 28 | Sector exposure by name, with each sector's holdings and status (wording per docs/GLOSSARY.md, 23 Nov 2026) | Live page | Current book | Sector exposure now + 6 holdings |
+| 28 | Sector exposure by name, with each sector's holdings and status (wording per docs/GLOSSARY.md, 23 Nov 2026) | Live page | Current book | Sector exposure now + holdings |
 | 29 | Returns by period: today to since start, FY included; annualised once past a year | Owner 20 Nov ("next year how are we going to show that data?") | Returns | By period + FY 2026-27 |
 | 30 | The book against size-matched indices, not only the market | Review 20 Nov (90% small and micro) | Returns | size split + Microcap 250 |
 | 31 | Calendar returns: one row group per year, months, quarters, CY and FY (April to March) | Live page; owner 20 Nov | Calendar returns | Calendar years + Financial years + Jan–Mar + FY 2026-27 |
@@ -59,7 +59,7 @@ Order: current book → sector & size → returns → equity, drawdown & risk �
 | 44 | Tracking error explained in one line (it was a +10% example until the owner chose the definition, 24 Nov 2026, S203 answer 7) | Owner 20 Nov; owner 24 Nov | Equity, drawdown & risk | A tracking error of |
 | 45 | Risk measured on all the record's history, named; from January 2027 also the last 12 months and each year | Owner 20 Nov | Equity, drawdown & risk | from January 2027 also the last 12 months |
 | 46 | Calendar returns last for years: a row group per year with months, quarters and the year; the momentum index beside | Owner 20 Nov ("people visiting after 5 years") | Calendar returns | each new year adds a row + Momentum 50 |
-| 47 | Trades and rebalance lines in one section, hidden until opened, each view with its CSV of every field | Owner 20 Nov ("Can't it be one and hidden?", "CSV export of past trades ... so people can verify") | Trades | Trade history + 15 fields + 300 lines |
+| 47 | Trades and rebalance lines in one section, hidden until opened, each view with its CSV of every field | Owner 20 Nov ("Can't it be one and hidden?", "CSV export of past trades ... so people can verify") | Trades | Trade history + 15 fields + lines |
 | 48 | How the holdings move together: their pairwise correlation over 90 sessions, folded, the three most alike pairs named | Owner 13 Oct (collapsed); restored 28 Nov ("Restore the 9", S239 item 2) | Exposure | How they move together |
 | 49 | How each month was made, folded under the calendar: recorded or worked out, the list ranked, frozen on, rebuilt on; the summary answers how many were recorded as they closed | Restored 28 Nov ("Restore the 9", S239 item 3); PAGE_DESIGN §2b | Calendar returns | How each month was made |
 

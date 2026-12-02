@@ -62,7 +62,9 @@ jobs:
           python -I scripts/screener_earnings.py build --cache "$RUNNER_TEMP/screener_pages" \
             --store screener_quarters.parquet --from-r2
 
+      # A week with no new quarter writes no store (S263 B3): nothing to publish.
       - name: Publish the full history to R2
+        if: ${{ hashFiles('screener_quarters.parquet') != '' }}
         env:
           PYTHONPATH: .
         run: |

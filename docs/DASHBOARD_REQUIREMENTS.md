@@ -21,7 +21,7 @@ the owner's word, and note it in the Source column.
 | 3 | Sections in the agreed order, numbered | Owner 20 Nov ("correct order"); §7 removed with RRG, owner 21 Nov | Page | 6 · Where the book is strong and weak |
 | 4 | Headline of each section states the finding, coloured by impact (section 1's finding is the page's headline since S237 G1; its own heading is a label unless the book trails because momentum does, or the market has no figure yet) | Owner 19 Nov; marker in S203's approved wording (owner, 24 Nov 2026) | Each section | points ahead|points behind|The book trails Nifty Total Market|is level with Nifty Total Market |
 | 5 | Market = Nifty Total Market, named | Owner 20 Nov | §1 | Nifty Total Market |
-| 6 | Frozen months kept, Total Market compared beside | Owner 20 Nov | §1 note | January to October stay as recorded against the Nifty 500 |
+| 6 | Frozen months kept, Total Market compared beside | Owner 20 Nov | §1 note | stay as recorded against the Nifty 500 |
 | 7 | NSE momentum indices against the book this month | Owner 20 Nov | §1 | Nifty500 Momentum 50 |
 | 8 | Month chart as straight-line bars, two colours, negatives leftward (October shown) | Owner 20 Nov | §1 | October |
 | 9 | No month-by-month portfolio returns (they are on Portfolio) | Owner 19 Nov | §1 note | month-by-month record is on Portfolio |

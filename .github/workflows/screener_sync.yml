@@ -299,7 +299,7 @@ jobs:
               # screener_sync add to it: keep every event from both sides (audit,
               # 8 Nov 2026), not one run's whole copy.
               if git show origin/main:data/corporate_actions_log.json > /tmp/ca_main.json 2>/dev/null; then
-                python scripts/merge_actions_log.py /tmp/ca_main.json data/corporate_actions_log.json data/corporate_actions_log.json || true
+                python scripts/merge_actions_log.py /tmp/ca_main.json data/corporate_actions_log.json data/corporate_actions_log.json || echo "::warning::Corporate-actions log not merged with main's copy; this run's copy is kept and main's newer events may be dropped (S263 B11)."
               fi
               # Only this step's files (audit: `git add -A data/` could commit anything under data/).
               git add data/screener_company_ids.json data/corporate_actions_log.json

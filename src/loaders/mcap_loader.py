@@ -106,7 +106,10 @@ def _fetch_mcap_from_pr_zip(target_date: datetime | date) -> dict[str, float]:
         # Several series for one symbol on one day: the best rank wins, EQ
         # first (the regular close), then BE/RR/IV, then block-deal windows --
         # the same order nse_adjusted.SERIES_RANK uses for prices.
-        _SERIES_RANK = {"EQ": 0, "BE": 1, "RR": 1, "IV": 1, "BL": 2, "BT": 2}
+        # S258: taken from nse_adjusted, not kept here, so the two cannot drift; BL/BT (block-deal
+        # windows) are a cap's last resort only, which prices never read.
+        from src.loaders.nse_adjusted import SERIES_RANK
+        _SERIES_RANK = {**{s: r for s, r in SERIES_RANK.items() if r <= 1}, "BL": 2, "BT": 2}
         col_series = next((c for c in df.columns if c.lower().strip() == "series"), None)
         if col_series is not None:
             df = df.copy()

@@ -23,9 +23,10 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from src.loaders.nse_adjusted import PRICE_SERIES  # noqa: E402
 from src.loaders.nse_identity import ISIN_HISTORY  # noqa: E402
 
-STOCK_SERIES = {"EQ", "BE", "BZ", "SM", "ST"}
+STOCK_SERIES = set(PRICE_SERIES)   # S258: nse_adjusted's list (adds RR, IV, T0, SZ)
 _NAME = re.compile(r"cm(\d{2}[A-Z]{3}\d{4})bhav\.csv$")
 
 

@@ -314,6 +314,30 @@ def publishable(out: pd.DataFrame) -> pd.DataFrame:
     return out[out["complete"]]
 
 
+def _nothing_new(cache: str, since: str) -> int:
+    """No row to write (S263 B3, #719: 28 Nov read 2 pages and failed without naming them). Each page is named
+    with why it gave nothing. Pages that parsed but hold no quarter since `since`, or a company outside the
+    universe, are a quiet week (a warning, exit 0); no page that parses at all is a fault (exit 1)."""
+    manifest = research._load_json(os.path.join(cache, "manifest.json")) or {}
+    data, basis = research.company_data(cache, manifest)
+    keep = set(research.universe()) if research.universe.__name__ == "universe" else None
+    pages = sorted(manifest)
+    for sym in pages[:50]:
+        if sym not in data:
+            why = basis.get(sym, "page did not parse")
+        elif keep is not None and sym not in keep:
+            why = "not in the universe"
+        else:
+            newest = max(data[sym].rows) if data[sym].rows else "none"
+            why = f"no quarter on or after {since} (newest {newest})"
+        print(f"  {sym}: {why}")
+    if data:
+        print(f"::warning::{len(data)} of {len(pages)} page(s) parsed, none with a new quarter; nothing written")
+        return 0
+    print(f"::error::none of {len(pages)} page(s) parsed; nothing written")
+    return 1
+
+
 def build(cache: str, quarters_csv: str = QUARTERS_CSV, earnings_csv: str = EARNINGS_CSV, store: str | None = None,
           from_r2: bool = False) -> int:
     today = date.today().isoformat()
@@ -326,8 +350,7 @@ def build(cache: str, quarters_csv: str = QUARTERS_CSV, earnings_csv: str = EARN
         keep = set(research.universe())
         new = [r for r in new if r["symbol"] in keep]
     if not new:
-        print("no pages parsed; nothing written")
-        return 1
+        return _nothing_new(cache, since)
     quarters = merge(stored, new, today)
     restated = quarters[quarters["superseded_on"].astype(str) == today]
     print(f"restated this run: {len(restated)} company-quarter(s)" + (" (" + ", ".join(

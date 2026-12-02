@@ -118,3 +118,18 @@ def test_an_unrelated_or_identical_build_is_not_a_data_only_lag(tmp_path, monkey
     assert qa.correspondence(unrelated[:7])[0] == "mismatch"
     assert qa._data_only_lag(trigger[:7]) == []          # nothing between
     assert qa.correspondence(trigger[:7]) == ("match", None, None)
+
+
+def test_a_served_build_pushed_after_the_checkout_is_fetched_then_judged(tmp_path, monkeypatch):
+    """1 Dec 2026 (runs 46600119958, 46580050508): the data sync pushed after QA's checkout, so the served commit
+    was unknown locally and a newer build containing the trigger was called a mismatch. QA fetches main once."""
+    origin = tmp_path / "origin"
+    origin.mkdir()
+    _git(origin, "init", "-q", "-b", "main")
+    trigger = _commit(origin, "merge")
+    clone = tmp_path / "clone"
+    subprocess.run(["git", "clone", "-q", str(origin), str(clone)], check=True, capture_output=True)
+    newer = _commit(origin, "data sync", {"data/x.csv": "1\n"})         # pushed after the checkout
+    monkeypatch.chdir(clone)
+    qa = _qa(monkeypatch, trigger)
+    assert qa._serves_expected(newer[:7])
