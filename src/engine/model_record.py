@@ -172,20 +172,18 @@ def record_run_uncached(adj_close: pd.DataFrame, benchmark_close: pd.Series | No
     # held and has since dropped must have prices (loaders/former_members.py).
     membership = membership_for(system)
     prices = former_members.with_former_members(adj_close, membership)
-    # The 750's record is struck on NSE's closes as published, so this run must be too or its
-    # month-to-date would disagree with the frozen months. The other systems' freeze uses the same
-    # frame (S259 item 4), but building it for all four on every Portfolio render doubled its load time
-    # (Production QA 46881860865: Actions 16 s, Portfolio 12 s) and moved their month by 0.02 pp; it
-    # waits for a cache that holds four frames within the host's memory (TODO S259).
-    if system == SYSTEM_750:
-        nse, _ = nse_prices.basis_frame(adj_close, membership, months=months)
-        if nse is not None:
-            # Former members after the frame, as the freeze adds them (update_track_record): the
-            # frame is built from adj_close, so the columns added above were lost here (S259).
-            prices, events = former_members.with_former_members(nse, membership), []
-            # The frame may run past the other source's last session (NSE's file is
-            # ahead on the first working day): the window is counted back from its end.
-            months = months_to_cover(pd.Timestamp(prices.index[-1]), start)
+    # Every system's record is struck on this frame (Screener first, NSE's closes as published in its gaps,
+    # no corporate-action log: update_track_record), so this run is too, or its month-to-date would
+    # disagree with the frozen months (S259 item 4). basis_frame's memo holds one frame per system: with
+    # two, Portfolio's four-system comparison rebuilt them on every render (#760).
+    nse, _ = nse_prices.basis_frame(adj_close, membership, months=months)
+    if nse is not None:
+        # Former members after the frame, as the freeze adds them (update_track_record): the
+        # frame is built from adj_close, so the columns added above were lost here (S259).
+        prices, events = former_members.with_former_members(nse, membership), []
+        # The frame may run past the other source's last session (NSE's file is
+        # ahead on the first working day): the window is counted back from its end.
+        months = months_to_cover(pd.Timestamp(prices.index[-1]), start)
     # The strategy and benchmark are one comparison. Never let one side run
     # past the other side's latest completed close.
     prices, benchmark_close = _align_benchmark_to_price_as_of(prices, benchmark_close)
