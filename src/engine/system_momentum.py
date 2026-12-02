@@ -41,12 +41,10 @@ def path(system: str) -> Path:
 
 def membership(system: str) -> dict[str, Any] | None:
     if system == SYSTEM_NANO:
-        # The record's own timeline (systems.nano_history): each list dated on the session it was
-        # built, with the S227 price-ticker aliases. A second builder here dated a list "the day
-        # before it takes effect", a Saturday when a month ends on a Friday (30 Oct 2026), so the
-        # tiles ranked September's list for November (audit C05-046, 2 Dec 2026).
-        from src.engine import systems
-        return systems.nano_history()
+        # The record's own timeline (S259 item 8): this file's copy dated a list effective on 1 Nov at 31 Oct, a
+        # Saturday, so the 30 Oct signal close was scored on September's list while the record used October's.
+        from src.engine.systems import nano_history
+        return nano_history()
     from src.engine import index_universe as iu
     return iu.index_history(INDEX_KEY[system])
 

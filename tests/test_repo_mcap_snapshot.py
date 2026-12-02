@@ -87,3 +87,13 @@ def test_there_is_no_yahoo_layer():
     assert not hasattr(ml, "_fetch_mcaps_yfinance")
     assert not hasattr(ml, "fetch_mcaps_from_yfinance")
     assert "yfinance" not in open(ml.__file__, encoding="utf-8").read()
+
+
+def test_the_packs_newer_copy_is_read_as_on_dashboard_and_portfolio(loader, tmp_path, monkeypatch):
+    """S259 item 7: the Screener table's caps come from the same file as Dashboard's and Portfolio's."""
+    repo, pack = tmp_path / "repo.csv", tmp_path / "pack.csv"
+    _write_snapshot(repo, {"Symbol": ["TCS"], "MarketCap": [1.0e13]})
+    _write_snapshot(pack, {"Symbol": ["TCS"], "MarketCap": [1.2e13]})
+    monkeypatch.setattr(loader, "REPO_MCAP_FILE", str(repo))
+    monkeypatch.setattr(loader, "_pack", lambda p: str(pack) if str(p) == str(repo) else p)
+    assert dict(loader.fetch_market_caps(["TCS"])) == {"TCS": 1.2e13}

@@ -15,8 +15,14 @@ from src.engine import system_momentum as sm
 ROOT = Path(__file__).resolve().parents[1]
 
 
-# The Nano timeline is the record's own (systems.nano_history, tests/test_systems.py); the tiles'
-# second builder was removed (S264, audit C05-046): tests/test_s264_live_faults.py.
+def test_nano_momentum_reads_the_records_timeline():
+    """S259 item 8: one Nano Cap timeline. The list dated 30 Oct 2026 (a Friday; effective 1 Nov) answers for
+    the 30 Oct signal close, as in the record, not from 31 Oct."""
+    from src.engine import systems
+
+    h = sm.membership("nano")
+    assert h == systems.nano_history()
+    assert "2026-10-30" in [c["date"] for c in h["changes"]]
 
 
 def test_each_system_reads_its_own_file_against_its_own_members():
