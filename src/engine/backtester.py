@@ -444,7 +444,11 @@ def _build_rebalance_schedule(
     # to" is read from the day the book is first held: the fill (T+1) on the
     # old rule, the first day of its book month on the new one.
     def held_from(i: int) -> pd.Timestamp:
-        if rebalance_calendar.last_session_fill(rebalance_calendar.book_month(dates[i]), fill_rule_from):
+        # The S245 timing belongs to the monthly calendar only: a signal every N sessions holds from
+        # its own fill. Read as a month's, a 3 March signal was "April's book", held from 1 April and
+        # ranked on April's index list, four weeks early (S264 C04-001).
+        if rebal_freq == 21 and rebalance_calendar.last_session_fill(
+                rebalance_calendar.book_month(dates[i]), fill_rule_from):
             return rebalance_calendar.book_month(dates[i]).start_time
         return dates[i + 1]
 
@@ -1305,8 +1309,9 @@ def run_backtest(
     _sessions = pd.DatetimeIndex(prices.index)   # `dates` is rebound to the accrual days below
 
     def _held_from(i: int) -> pd.Timestamp:
-        # The first day a book signalled at row i is held (S245; as in the schedule).
-        if rebalance_calendar.last_session_fill(rebalance_calendar.book_month(_sessions[i]), fill_rule_from):
+        # The first day a book signalled at row i is held (S245; as in the schedule, monthly only).
+        if rebal_freq == 21 and rebalance_calendar.last_session_fill(
+                rebalance_calendar.book_month(_sessions[i]), fill_rule_from):
             return rebalance_calendar.book_month(_sessions[i]).start_time
         return _sessions[i + 1]
 
@@ -1316,8 +1321,10 @@ def run_backtest(
         # before it, index_universe._stored). From the January 2027 book (S245)
         # the first day of its book month: the signal is a session earlier, and
         # NSE announces index changes about four weeks before they take effect,
-        # so the list the book will hold under is public on the signal day.
-        if rebalance_calendar.last_session_fill(rebalance_calendar.book_month(_sessions[i]), fill_rule_from):
+        # so the list the book will hold under is public on the signal day. Monthly only: a
+        # signal every N sessions is ranked on its own day's list (S264 C04-001).
+        if rebal_freq == 21 and rebalance_calendar.last_session_fill(
+                rebalance_calendar.book_month(_sessions[i]), fill_rule_from):
             return rebalance_calendar.book_month(_sessions[i]).start_time
         return _sessions[i]
 
