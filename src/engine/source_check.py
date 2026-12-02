@@ -1,4 +1,4 @@
-"""Day-by-day agreement between NSE, Screener and Yahoo.
+"""Day-by-day agreement between NSE and Screener (and Yahoo, until 2 Oct 2026).
 
 NSE's own bundle is the reference: it is the exchange's record of the day.
 Two checks per stock on each date NSE published:
@@ -7,11 +7,17 @@ Two checks per stock on each date NSE published:
           quotes the day as it traded, so these should match to the paisa;
           anything past LEVEL_TOL is a wrong or stale price.
   return  each source's one-day move against NSE's (close / previous close).
-          Comparing MOVES, not price levels, is what makes Yahoo usable here:
-          its dividend adjustment shifts every older price a little, so its
-          level drifts from NSE's over the years while its daily move still
-          matches except on an ex-date -- where the gap is about the dividend
+          Comparing MOVES, not price levels, is what made Yahoo usable here:
+          its dividend adjustment shifted every older price a little, so its
+          level drifted from NSE's over the years while its daily move still
+          matched except on an ex-date -- where the gap is about the dividend
           yield, rarely near the 7% line.
+
+Yahoo was retired as a price source on 2 Oct 2026. `yahoo_close` and the
+`yahoo_return` column remain because both callers still take the argument:
+scripts/nse_collect.py passes None, and scripts/nse_sample_check.py passes a
+frame only when run with --yahoo. With None the column is empty and no Yahoo
+row is flagged.
 
 Nothing here decides a price. It lists where the sources disagree, for the
 page to show and for a person to judge.

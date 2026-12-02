@@ -136,7 +136,7 @@ def test_precomputed_signals_match_inline_computation() -> None:
     # Fast path: _precompute_signals first
     calc_fast = MomentumEngine(prices, high_df=high_p, low_df=low_p, close_df=close_p, volume_df=vol_p, weights=[0.2]*5)
     apply_calendar_momentum(calc_fast)
-    calc_fast._precompute_signals(index_info, mcaps, close_p, high_p)
+    calc_fast._precompute_signals(mcaps, close_p)
     rank_fast = calc_fast.get_rankings(index_info, mcaps, close_prices_df=close_p, high_prices_df=high_p)
 
     # Both paths must produce the same set of symbols and the same column list
@@ -184,7 +184,7 @@ def test_static_signals_not_recomputed_on_weight_change() -> None:
     from src.engine.calendar_momentum import _compute_period_z_scores, _apply_weight_composite
     calc = MomentumEngine(prices, high_df=high_p, low_df=low_p, close_df=close_p, weights=[0.2]*5)
     _compute_period_z_scores(calc)
-    calc._precompute_signals(index_info, mcaps, close_p, high_p)
+    calc._precompute_signals(mcaps, close_p)
     sig_before = calc._static_signals.copy()
 
     # Apply new weights and call get_rankings — must hit the fast path
@@ -194,6 +194,15 @@ def test_static_signals_not_recomputed_on_weight_change() -> None:
     assert calc._static_signals is sig_before or calc._static_signals.equals(sig_before), (
         "_static_signals was mutated by get_rankings on a weight change"
     )
+
+
+def test_precompute_signals_takes_only_what_it_reads() -> None:
+    """S264 C05-010: it took index_info and an intraday high and read neither; the
+    high gates read the close."""
+    import inspect
+
+    params = list(inspect.signature(MomentumEngine._precompute_signals).parameters)
+    assert params == ["self", "market_caps", "close_prices_df"]
 
 
 def test_historical_dataset_as_of_date_uses_last_observation() -> None:

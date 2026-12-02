@@ -36,7 +36,7 @@ for _k, _rows in _grp.items():
         if _a["file"] != _b["file"] and _a["published"] and _b["published"] and (_dt.date.fromisoformat(_b["published"]) - _dt.date.fromisoformat(_a["published"])).days <= 45 and _a["effective"] != _b["effective"]:
             _drop.add(id(_a))
 ev = [r for r in ev if id(r) not in _drop]
-def run(verbose=True):
+def run():
     results = {}; problems = []
     for k in INDS:
         state = set(cur[k]); items = []

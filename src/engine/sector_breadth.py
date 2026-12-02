@@ -1,6 +1,7 @@
 """
-Sector leadership: did a sector beat the Nifty 500 over the last month, and do
-most of its stocks agree?
+Sector leadership: did a sector beat the market over the last month, and do
+most of its stocks agree? "The market" is the equal-weighted index of every
+grouped stock (S147), not the Nifty 500.
 
 Two readings per sector, a month apart:
 
@@ -15,9 +16,9 @@ Two readings per sector, a month apart:
 A period is calendar months (1 or 3): the last session on or before the same
 date that many months earlier.
 
-Each sector also names the two stocks doing the heavy lifting: in an equal
-weight every stock adds its own return / N to the sector's, so the largest
-contributions are the largest returns over the latest period.
+Each sector also names its two "Leaders": the stocks with the largest returns
+over the latest period. (The sector's own figure is a daily-rebalanced index,
+so a stock's share of it is not exactly its return / N.)
 """
 
 from __future__ import annotations
@@ -67,10 +68,11 @@ def sector_leadership(
 
     prices: adjusted closes, dates x symbols. groups: symbol -> sector.
     bench: Nifty 500 closes by date (read as of each session, so a benchmark a
-    day ahead of the prices does not matter).
+    day ahead of the prices does not matter). It only gates; `market_now` is the
+    equal-weighted market's return over the latest period.
     """
     cols = ["Sector", "Stocks", "Then", "Now", "x_then", "x_now", "y_then", "y_now",
-            "above_then", "obs_then", "above_now", "obs_now", "ret_now", "bench_now", "Months", "Leaders"]
+            "above_then", "obs_then", "above_now", "obs_now", "ret_now", "market_now", "Months", "Leaders"]
     if prices is None or prices.empty or groups is None or groups.empty:
         return pd.DataFrame(columns=cols)
     groups = groups.dropna().astype(str).str.strip()
@@ -84,9 +86,9 @@ def sector_leadership(
     # `bench` (the Nifty 500) only gates that there is a market to read; the
     # comparison is against the equal-weighted market of these stocks.
     levels, market, _ = pi.industry_levels(prices, groups, min_stocks=min_stocks)
-    bench_then = pi.window_return(market, before, then)
-    bench_now = pi.window_return(market, then, now)
-    if bench_then is None or bench_now is None:
+    market_then = pi.window_return(market, before, then)
+    market_now = pi.window_return(market, then, now)
+    if market_then is None or market_now is None:
         return pd.DataFrame(columns=cols)
 
     ema = prices.ewm(span=span, min_periods=max(int(span * 0.8), 5)).mean()
@@ -113,13 +115,13 @@ def sector_leadership(
             continue
         rows.append({
             "Sector": str(name), "Stocks": len(members), "Then": then, "Now": now,
-            "x_then": float(st_then - bench_then), "x_now": float(st_now - bench_now),
+            "x_then": float(st_then - market_then), "x_now": float(st_now - market_now),
             "y_then": float(a_t / o_t), "y_now": float(a_n / o_n),
             "above_then": int(a_t), "obs_then": int(o_t),
             "above_now": int(a_n), "obs_now": int(o_n),
-            "ret_now": float(st_now), "bench_now": float(bench_now),
+            "ret_now": float(st_now), "market_now": float(market_now),
             "Months": int(months),
-            # The two largest contributions to the latest period's move.
+            # The two largest returns over the latest period.
             "Leaders": [(str(k), float(v)) for k, v in rn.sort_values(ascending=False).head(2).items()],
         })
     return pd.DataFrame(rows, columns=cols)

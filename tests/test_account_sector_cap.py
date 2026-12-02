@@ -1,8 +1,9 @@
-"""The canonical account carries the 5% stock / 30% industry caps (owner, 2026-10-02).
+"""The canonical account carries the 5% stock / 40% industry caps (owner, 2 Oct 2026).
 
-Before this, record_run passed no sector map, so run_backtest's 30% default
-never bound and the account held 40-60% in one industry while Actions and the
-research backtest applied 30%.
+Before that decision, record_run passed no sector map, so run_backtest's industry
+cap (30% then) never bound and the account held 40-60% in one industry while
+Actions and the research backtest applied 30%. The same decision moved the
+defaults from 30% to 40% (CHANGELOG); run_backtest's default is 40% now.
 """
 import ast
 import inspect

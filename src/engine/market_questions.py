@@ -186,8 +186,9 @@ def _f(x) -> float | None:
 
 def _enough(counts: pd.Series) -> pd.Series:
     """True where a reading rests on enough stocks: at least 40% of the most
-    ever counted, and at least 100. The early years of the history hold a few
-    dozen names, whose shares swing from 0% to 100% and are not the market."""
+    ever counted and at least 100, or, while the most ever counted is under
+    200, at least half of it. The early years of the history hold a few dozen
+    names, whose shares swing from 0% to 100% and are not the market."""
     peak = float(counts.max() or 0)
     floor = max(min(100.0, 0.5 * peak), 0.4 * peak)
     return counts >= floor

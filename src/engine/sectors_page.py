@@ -353,7 +353,7 @@ def leadership_views(prices: pd.DataFrame, groups: pd.Series, bench: pd.Series) 
                 "name": r.Sector, "stocks": int(r.Stocks), "then": f"{pd.Timestamp(r.Then):%-d %b}", "now": f"{pd.Timestamp(r.Now):%-d %b}",
                 "x0": _r(r.x_then * 100), "x1": _r(r.x_now * 100), "y0": _r(r.y_then * 100), "y1": _r(r.y_now * 100),
                 "a0": int(r.above_then), "o0": int(r.obs_then), "a1": int(r.above_now), "o1": int(r.obs_now),
-                "ret": _r(r.ret_now * 100, 2), "bench": _r(r.bench_now * 100, 2),
+                "ret": _r(r.ret_now * 100, 2), "bench": _r(r.market_now * 100, 2),
                 "leaders": [[str(s), _r(v * 100)] for s, v in r.Leaders]} for r in b.itertuples()]
     return out
 

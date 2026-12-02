@@ -23,6 +23,9 @@ DATA_DIR: Final[str] = os.getenv("UMIYA_DATA_DIR") or (
     "/tmp/data_cache" if IS_STREAMLIT_CLOUD else os.path.join(BASE_DIR, "data_cache"))
 os.makedirs(DATA_DIR, exist_ok=True)
 
+# prices.parquet and market_caps.parquet were the Yahoo-era caches. Nothing has written
+# them since Yahoo was retired on 2 Oct 2026: scripts/sync_data.py reads PRICES_FILE only
+# for its folder, and Configuration lists MCAPS_FILE as "Not cached".
 PRICES_FILE: Final[str] = os.path.join(DATA_DIR, "prices.parquet")
 MCAPS_FILE: Final[str] = os.path.join(DATA_DIR, "market_caps.parquet")
 MCAP_PR_FILE: Final[str] = os.path.join(DATA_DIR, "mcap_nse.parquet")
@@ -56,9 +59,9 @@ REPO_ATH_FILE: Final[str] = os.path.join(REPO_DATA_DIR, "nse_all_time_highs.csv"
 # session. Only the exchange's own record settles it.
 REPO_TRADING_DAYS_FILE: Final[str] = os.path.join(REPO_DATA_DIR, "nse_trading_days.json")
 
-# ── Screener.in, kept deliberately apart from Yahoo ──────────────────────────
+# ── Screener.in, kept deliberately apart from Yahoo (retired 2 Oct 2026) ─────
 #
-# A SECOND source, never a merged one. The two do not share an adjustment
+# Written while Yahoo was the other source: a SECOND source, never a merged one. The two do not share an adjustment
 # basis, and the difference is invisible in the numbers themselves. HEG around
 # its 2026-09-07 demerger, same sessions, both sources:
 #
@@ -115,23 +118,25 @@ SCREENER_DELAY_S: Final[float] = 1.2
 # GitHub starts it 5-9 h late, so it lands by about 05:15 IST on a normal night.
 SCREENER_JITTER_S: Final[float] = 0.8
 
-# Which source the RANKING is computed from. The other is still collected and
-# still published; this only decides which one the engine scores.
+# Which source the RANKING is computed from. Only "screener" is served:
+# price_source.preferred() logs and ignores any other value, such as an old
+# UMIYA_PRICE_SOURCE=yahoo from before Yahoo was retired on 2 Oct 2026.
 #
-# "screener" is preferred because it finishes a session. Yahoo publishes an
-# Indian session over a day and a half and sometimes stalls outright --
-# 2026-09-17 reached 378 of 750 symbols and had not moved 44 hours later, while
-# screener had all 750 the next morning.
+# Screener was chosen because it finishes a session. Yahoo published an Indian
+# session over a day and a half and sometimes stalled outright: 2026-09-17
+# reached 378 of 750 symbols and had not moved 44 hours later, while Screener
+# had all 750 the next morning.
 #
 # The cost is stated plainly in SCREENER_PRICES_FILE: no intraday high or low.
 # The engine already falls back to closes when high_df is absent, so the
 # 52-week high becomes a high of CLOSES. That is a different quantity, not a
-# worse estimate of the same one -- on the live universe it moves the
-# "within 5% of the 52-week high" gate from 22 names to 50.
+# worse estimate of the same one -- on the live universe, when the switch was
+# made, it moved the "within 5% of the 52-week high" gate from 22 names to 50.
 #
-# Falls back to Yahoo on its own if the screener store is missing or does not
-# reach far enough back, so a failed collection night degrades instead of
-# emptying the screener.
+# When the Screener store is missing or does not reach far enough back, the
+# ranking is built from NSE's adjusted closes alone (price_source.frames_from,
+# source "nse"), so a failed collection night degrades instead of emptying the
+# screener.
 RANKING_PRICE_SOURCE: Final[str] = os.getenv("UMIYA_PRICE_SOURCE", "screener").strip().lower()
 
 # Screener's store is daily for about its latest year and weekly before that.
@@ -234,30 +239,6 @@ SESSIONS_PER_YEAR: Final[int] = 252
 HIGH_52W_MIN_OBSERVATIONS: Final[int] = 126
 
 
-# ── Price history windows ────────────────────────────────────────────────────
-# The screener pipeline's window. Every calendar-momentum pass walks this frame
-# row by row, so its length drives the cold-start cost directly -- measured at
-# roughly 20s for 500 sessions x 750 symbols and far more at 2500. Lengthening
-# this is a cold-start decision, not just a storage one.
-PRICE_HISTORY_PERIOD: Final[str] = "2y"
-
-# The ARCHIVE window. Deliberately much longer than the screener's, and
-# deliberately NOT loaded by the app.
-#
-# Two different jobs want two different things. The screener wants the shortest
-# frame that supports its signals, because its cost is per-row at cold start.
-# The track record wants depth: it reports from Jan 2026 forever and each month
-# needs a 12-month formation window before it, so a 2y archive stops being
-# enough somewhere in 2027 -- at which point the monthly freeze fails, prints
-# into a log nobody reads, and the record silently stops growing.
-#
-# So the daily sync fetches this window, publishes it whole for jobs where
-# nobody is waiting, and publishes the trailing PRICE_HISTORY_PERIOD of it as
-# the app's cold-start snapshot. One download, two files, no change to how fast
-# the app starts.
-PRICE_ARCHIVE_PERIOD: Final[str] = "10y"
-
-
 # ── Release snapshots ────────────────────────────────────────────────────────
 # The daily sync publishes snapshots (the precomputed rankings, among others) as
 # assets of this repository's `data-latest` release; src/loaders/ranking_store.py
@@ -270,10 +251,9 @@ PRICE_SNAPSHOT_TAG: Final[str] = os.getenv("UMIYA_PRICE_SNAPSHOT_TAG", "data-lat
 #
 # It used to default to a different repo of the same owner's. Both happened to
 # be in sync, so nothing was visibly wrong -- but the app was reading from a
-# repository nothing here publishes to. Rename, archive or delete that one and
-# this app would not fail loudly: it would fall back to downloading 750 symbols
-# from Yahoo on every cold start, which is the exact fragility the snapshot
-# exists to remove, and Yahoo refuses that volume often enough to matter.
+# repository nothing here publishes to. Renaming, archiving or deleting that one
+# would not have failed loudly: the app would have downloaded 750 symbols from
+# Yahoo on every cold start (Yahoo was retired on 2 Oct 2026).
 #
 # PRICE_SNAPSHOT_REPO is the env var to set; UMIYA_REPO is still honoured so an
 # existing deployment override keeps working.

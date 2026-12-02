@@ -5,11 +5,12 @@ neither is reproducible in `AppTest`, which is why three rounds of repairs
 missed them.
 
 1. EVICTION. Streamlit discards widget state for any key whose widget did not
-   render on the previous run. The Configuration tab renders ONE section per
-   run from its left-nav, so opening Portfolio Risk evicts every `cfg_w*` key
-   and a reader's custom weights silently revert to the documented defaults --
-   while the engine carries on ranking, and the panel carries on describing the
-   configuration the reader chose.
+   render on the previous run. The Configuration tab rendered ONE section per
+   run from its left-nav (it renders all five every run now), so opening
+   Portfolio Risk evicted every `cfg_w*` key and a reader's custom weights
+   silently reverted to the documented defaults -- while the engine carried on
+   ranking, and the panel carried on describing the configuration the reader
+   chose. Any widget that skips a run is still evicted the same way.
 
 2. NO EXPLICIT VALUE. A slider declared with `key=` and no `value=` renders at
    its MINIMUM on the deployed frontend even when session state holds the right

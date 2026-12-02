@@ -1,8 +1,8 @@
 """The price frame the backtest and Track Record run on: Screener's closes, with NSE's own
-record (then Yahoo) only where Screener has none.
+record only where Screener has none.
 
-Owner, 2026-10-01: use Screener everywhere, as the live ranking does; NSE or Yahoo only
-where Screener has no data. blend_screener() does that; the rest of this module builds the
+Owner, 2026-10-01: use Screener everywhere, as the live ranking does; NSE (and, until Yahoo
+was retired on 2 Oct 2026, Yahoo) only where Screener has no data. blend_screener() does that; the rest of this module builds the
 NSE series that fills the gaps.
 
 Adjusted closes built from NSE's own record, for the fallback.
@@ -719,7 +719,8 @@ def _basis_frame_uncached(other: pd.DataFrame, history: dict | None, *, months: 
                           ) -> tuple[pd.DataFrame | None, dict[str, Any]]:
     """The record's price frame: NSE as published, for the 750 and the names it dropped.
 
-    `other` is the alternative source's adjusted closes (Yahoo's); it fills the
+    `other` is the caller's own adjusted closes (the app's Screener-first frame;
+    Yahoo's until 2 Oct 2026); it fills the
     few names NSE's equity series does not carry (REITs), extends the frame to
     its last session and supplies a symbol's history from before it joined NSE's
     file. Returns (None, {...}) when no NSE file is committed or it does not
@@ -787,10 +788,10 @@ def _basis_frame_uncached(other: pd.DataFrame, history: dict | None, *, months: 
 def middle_close(symbols: Iterable[str]) -> pd.DataFrame | None:
     """NSE's adjusted closes for `symbols`: the middle price source.
 
-    Screener -> NSE -> Yahoo (owner, 2026-09-27; adopted 2026-10-02). Reads the
-    committed data/nse_prices copy. Anything missing or unreadable returns None,
-    and the caller falls back to the Screener -> Yahoo order: a middle source
-    must never be able to take the app down.
+    Screener -> NSE (owner, 2026-09-27; adopted 2026-10-02; the Yahoo tier after
+    NSE was removed on 24 Nov 2026, S167 (c)). Reads the committed data/nse_prices
+    copy. Anything missing or unreadable returns None, and the caller ranks on
+    Screener alone: a middle source must never be able to take the app down.
     """
     try:
         data = load()

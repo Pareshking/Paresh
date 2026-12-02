@@ -29,11 +29,17 @@ from contextlib import contextmanager
 _PACKAGES = ("src", "r2")
 _PREFIXES = tuple(p + "." for p in _PACKAGES)
 
-# State other modules need to outlive a reload, keyed by its owner. A module
+# State other modules want to outlive a reload, keyed by its owner. A module
 # dropped here is re-imported with fresh globals, while its st.cache_data
 # results are served from the cache without running again -- so anything the
-# cached function records as a side effect (which source served a file) would
-# otherwise be lost for the life of the process.
+# cached function records as a side effect (which source served a file) is
+# lost unless it is kept somewhere the reload does not touch.
+#
+# This dict is NOT that place today: this module is dropped on a pull too
+# (_is_app_module below), so a pull starts PERSISTENT empty. _LOCK was moved
+# onto `sys` for the same reason. Moving PERSISTENT there as well would also
+# carry state written by the old code into the new; that is left open
+# (S264 C01-015).
 PERSISTENT: dict[str, dict] = {}
 
 # path -> (mtime_ns, size) as first seen after the module was loaded.

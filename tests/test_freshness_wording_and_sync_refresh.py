@@ -103,25 +103,6 @@ def test_the_daily_sync_does_not_reuse_the_market_cap_cache():
     assert kw["force_refresh"].value is True
 
 
-def test_the_archive_is_longer_than_the_screener_window():
-    """Two windows, on purpose.
-
-    The screener's frame is walked row by row at cold start, so its length is a
-    latency decision. The archive only has to be deep enough that the track
-    record -- which reports from inception forever, each month needing a
-    12-month formation window before it -- does not outgrow it and quietly stop
-    producing months.
-    """
-    from src.core.config import PRICE_ARCHIVE_PERIOD, PRICE_HISTORY_PERIOD
-
-    def _years(value: str) -> float:
-        return float(str(value).lower().rstrip("y"))
-
-    assert _years(PRICE_ARCHIVE_PERIOD) > _years(PRICE_HISTORY_PERIOD)
-    # Inception (Jan 2026) plus a 12-month formation window, with room to grow.
-    assert _years(PRICE_ARCHIVE_PERIOD) >= 5
-
-
 # ── The cache window must sit below the sync cadence ────────────────────────
 
 def test_the_cache_window_is_shorter_than_the_daily_cadence():

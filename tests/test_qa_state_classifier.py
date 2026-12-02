@@ -5,6 +5,12 @@ t=412.4s, while the very same sample showed stApp=1, stTabs=1 and a fully
 rendered header. The cause was a bare "404" in the wrapper-error needle list
 matching the app's own KPI text, ">50 EMA: 404 (54%)" -- the number of stocks
 trading above their 50-day EMA.
+
+The fixtures give the app's navigation as stPageLink, the page links the app
+renders (src/ui/components.py). They gave stTabs until 2 Dec 2026, a test id
+that went with st.tabs (S264 T02-019). Most cases give no navigation at all:
+only then does the classifier read the cloud-state phrases, which is what these
+tests are about.
 """
 import importlib.util
 import pathlib
@@ -55,35 +61,36 @@ HEALTHY_HEADER = (
 
 
 def test_404_stocks_above_ema_is_not_a_cloud_404():
-    """The exact production false negative."""
-    assert _state(HEALTHY_HEADER, stTabs=1) == "ready"
+    """The exact production false negative, with and without the nav on screen."""
+    assert _state(HEALTHY_HEADER) == "ready"
+    assert _state(HEALTHY_HEADER, stPageLink=1) == "ready"
 
 
 @pytest.mark.parametrize("n", ["404", "1404", "404 (54%)"])
 def test_no_bare_number_can_trigger_a_cloud_state(n):
-    assert _state(f"Universe: 750 >50 EMA: {n}", stTabs=1) == "ready"
+    assert _state(f"NIFTY Universe: 750 >50 EMA: {n}") == "ready"
 
 
 def test_real_cloud_not_found_is_still_detected():
-    assert _state("You do not have access to this app", stTabs=0) == "cloud_not_found"
+    assert _state("You do not have access to this app") == "cloud_not_found"
 
 
 def test_real_sleeping_app_is_still_detected():
-    assert _state("This app has gone to sleep", stTabs=0) == "cloud_asleep"
+    assert _state("This app has gone to sleep") == "cloud_asleep"
 
 
 def test_app_exception_beats_ready():
-    assert _state("traceback", stTabs=1, stException=1) == "app_exception"
+    assert _state("traceback", stPageLink=1, stException=1) == "app_exception"
 
 
 def test_pipeline_running_is_not_ready():
     assert _state("Loading market data & executing quantitative momentum engine…",
-                  stTabs=0, stSpinner=1) == "pipeline_running"
+                  stSpinner=1) == "pipeline_running"
 
 
 def test_data_init_failure_is_reported_as_such():
-    assert _state("❌ Failed to initialise market data", stTabs=0) == "app_data_init_failed"
-    assert _state("❌ Failed to initialize market data", stTabs=0) == "app_data_init_failed"
+    assert _state("❌ Failed to initialise market data") == "app_data_init_failed"
+    assert _state("❌ Failed to initialize market data") == "app_data_init_failed"
 
 
 # ── Liveness without a browser ──────────────────────────────────────────────
@@ -112,4 +119,4 @@ def test_only_a_literal_ok_body_counts_as_healthy():
 
 def test_current_production_shell_is_ready_without_nav_dom():
     body = "Paresh Patel ● BEARISH NIFTY ₹22,794 (-0.9% 200D) Universe: 749 >50 EMA: 297"
-    assert _state(body, stTabs=0) == "ready"
+    assert _state(body) == "ready"

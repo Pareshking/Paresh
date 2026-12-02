@@ -122,9 +122,8 @@ with app_import_guard():
         DEFAULT_LOOKBACK_WEIGHTS,
         DEFAULT_SECTOR_CAP,
         DEFAULT_STOCK_CAP,
+        DATA_DIR,
         MCAP_PR_FILE,
-        MCAPS_FILE,
-        PRICES_FILE,
         REPO_MCAP_FILE,
         REPO_ATH_FILE,
     )
@@ -189,6 +188,9 @@ with app_import_guard():
         initial_sidebar_state="collapsed",
     )
     
+    # Through the code_reload loaded NOW: a reload above drops code_reload too, and the
+    # name bound at the top would record into the dropped copy (S264 C01-015).
+    mark_loaded = getattr(sys.modules.get("src.core.code_reload"), "mark_loaded", mark_loaded)
     mark_loaded()  # the baseline reload_if_changed() compares against next run
 metrics.mark_code_current()  # loaded_revision: the src/ now running is disk's
 if _revision_pulled or _memory_guard:
@@ -803,9 +805,13 @@ def load_all_data(indices: list[str], system: str = SYSTEM_750):
 
     # Snapshot cache presence BEFORE any fetch, so "was this container cold?"
     # is answered with evidence rather than inferred from a deploy happening.
+    # The two files the app keeps on disk: NSE's closes (nse_prices) and NSE's
+    # market caps. prices.parquet and market_caps.parquet, listed here until
+    # 2 Dec 2026, were Yahoo-era caches nothing writes (S264 C01-011).
+    from src.loaders.nse_prices import CLOSES_CACHE_NAME
+
     metrics.record_cache_presence({
-        "prices": PRICES_FILE,
-        "market_caps": MCAPS_FILE,
+        "nse_closes": f"{DATA_DIR}/{CLOSES_CACHE_NAME}",
         "mcap_pr": MCAP_PR_FILE,
     })
 

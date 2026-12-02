@@ -8,9 +8,6 @@ with `node scripts/page_dates_audit.mjs <url> ...`. This file tests the rules on
 docs/STALENESS_AUDIT_2026-11-21.md), that every allowed end names its reason and a TODO id, the wiring, and
 Configuration's table of files (extends S154 (c), S148: a series a page reads ends on the page's data date or the
 page names its date).
-
-Open items the text check cannot see, because the figure carries no date, are strict xfails here: each fails the
-suite once it is fixed, so its marker comes out with the fix.
 """
 from __future__ import annotations
 
@@ -230,7 +227,7 @@ def test_every_file_in_the_table_is_read_by_a_page():
         assert Path(file).name in src, file
 
 
-# ── Open items the text check cannot see (strict: each fails once fixed) ────
+# ── Figures the text check cannot see, because they carry no date ───────────
 
 # Fixed 24 Nov 2026: the note names the window ("Nov 2025 to Oct 2026").
 def test_the_12_month_tile_names_the_month_it_ends():
@@ -239,4 +236,5 @@ def test_the_12_month_tile_names_the_month_it_ends():
     record = pd.DataFrame({"month": months, "top": 1.0, sm.BENCH_COLUMN: 0.5})
     when, value, note = sm.tiles(record, 0.3)[0]
     assert when == "12 months" and value is not None
-    assert "Oct" in when + note
+    # The whole window, not just "Oct": any note naming an October passed the old check (S264 T02-016).
+    assert note.endswith("finished months Nov 2025 to Oct 2026"), note

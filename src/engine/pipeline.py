@@ -426,7 +426,7 @@ def build_engine(
     )
     calc.carried_symbols = carried
     _compute_period_z_scores(calc)
-    calc._precompute_signals(idx_info, market_caps, close_prices, high_prices)
+    calc._precompute_signals(market_caps, close_prices)
     return calc
 
 

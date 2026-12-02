@@ -172,7 +172,8 @@ def record_run_uncached(adj_close: pd.DataFrame, benchmark_close: pd.Series | No
     # held and has since dropped must have prices (loaders/former_members.py).
     membership = membership_for(system)
     prices = former_members.with_former_members(adj_close, membership)
-    # The 750's record is struck on NSE's closes as published, so this run must be too or its
+    # The 750's record is struck on its own price basis (basis_frame: Screener's closes, NSE's as
+    # published where Screener has none), so this run must be too or its
     # month-to-date would disagree with the frozen months. The other systems' freeze uses the same
     # frame (S259 item 4), but building it for all four on every Portfolio render doubled its load time
     # (Production QA 46881860865: Actions 16 s, Portfolio 12 s) and moved their month by 0.02 pp; it

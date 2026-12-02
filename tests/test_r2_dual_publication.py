@@ -33,7 +33,8 @@ def test_daily_sync_has_r2_dual_publication_after_release():
 
 
 def test_daily_sync_publishes_rankings_but_no_yahoo_data_to_r2():
-    """Owner: delete all Yahoo data from R2. Yahoo files go to the release only."""
+    """Owner: delete all Yahoo data from R2. (Yahoo was retired as a price source on
+    2 Oct 2026; the publisher tests below use the live prices/screener dataset.)"""
     steps = _steps("daily_sync.yml")
     step = next(s for s in steps if s.get("name") == "Publish validated datasets to R2")
     run = str(step["run"])
@@ -105,9 +106,9 @@ def test_publisher_uses_content_identity_for_same_date_conflict(tmp_path, monkey
 
     r2_publish.publish(
         path,
-        dataset="prices/yahoo",
-        source="yahoo",
-        key_root="archive/prices/yahoo",
+        dataset="prices/screener",
+        source="screener",
+        key_root="archive/prices/screener",
         pipeline_version="test",
         release_tag="data-latest",
     )
@@ -122,7 +123,7 @@ def test_publisher_uses_content_identity_for_same_date_conflict(tmp_path, monkey
         if "/revisions/" in key and key.endswith(".json")
     ]
     assert len(manifest_keys) == 1
-    current_key = "archive/manifests/prices/yahoo/2026-09-19/current.json"
+    current_key = "archive/manifests/prices/screener/2026-09-19/current.json"
     assert current_key in archive.keys
 
 
@@ -165,9 +166,9 @@ def test_publisher_preserves_same_date_different_bytes_as_new_revision(tmp_path,
 
     r2_publish.publish(
         path,
-        dataset="prices/yahoo",
-        source="yahoo",
-        key_root="archive/prices/yahoo",
+        dataset="prices/screener",
+        source="screener",
+        key_root="archive/prices/screener",
         pipeline_version="test",
         release_tag="data-latest",
     )
@@ -181,9 +182,9 @@ def test_publisher_preserves_same_date_different_bytes_as_new_revision(tmp_path,
     write_frame(101.0)
     r2_publish.publish(
         path,
-        dataset="prices/yahoo",
-        source="yahoo",
-        key_root="archive/prices/yahoo",
+        dataset="prices/screener",
+        source="screener",
+        key_root="archive/prices/screener",
         pipeline_version="test-2",
         release_tag="data-latest",
     )
@@ -195,7 +196,7 @@ def test_publisher_preserves_same_date_different_bytes_as_new_revision(tmp_path,
     assert len(revision_keys) == 2
     current = json.loads(
         archive.get_bytes(
-            "archive/manifests/prices/yahoo/2026-09-19/current.json"
+            "archive/manifests/prices/screener/2026-09-19/current.json"
         )
     )
     assert any(current["revision_sha256"] in key for key in revision_keys)
@@ -234,14 +235,14 @@ def test_publisher_retries_identical_revision_idempotently(tmp_path, monkeypatch
     monkeypatch.setattr(r2_publish.R2Config, "from_env", classmethod(lambda cls: None))
 
     r2_publish.publish(
-        path, dataset="prices/yahoo", source="yahoo",
-        key_root="archive/prices/yahoo", pipeline_version="test",
+        path, dataset="prices/screener", source="screener",
+        key_root="archive/prices/screener", pipeline_version="test",
         release_tag="data-latest",
     )
     before = len(archive.keys)
     r2_publish.publish(
-        path, dataset="prices/yahoo", source="yahoo",
-        key_root="archive/prices/yahoo", pipeline_version="test",
+        path, dataset="prices/screener", source="screener",
+        key_root="archive/prices/screener", pipeline_version="test",
         release_tag="data-latest",
     )
     assert len(archive.keys) == before

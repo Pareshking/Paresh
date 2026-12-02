@@ -67,6 +67,15 @@ def test_app_py_calls_the_reloader_before_and_after_its_imports():
     assert src.index("mark_loaded()") > src.rindex("from src.ui.views")
 
 
+def test_app_py_marks_the_baseline_in_the_code_reload_now_loaded():
+    """A reload drops code_reload too; app_source and app_pack import it afresh, so the
+    baseline must go into that copy, not the dropped one bound at the top (S264 C01-015)."""
+    src = open("app.py", encoding="utf-8").read()
+    rebind = 'mark_loaded = getattr(sys.modules.get("src.core.code_reload"), "mark_loaded", mark_loaded)'
+    assert src.index("_code_reloaded = reload_if_changed()") < src.index(rebind)
+    assert src.index(rebind) < src.index("mark_loaded()  # the baseline")
+
+
 def test_app_py_declares_its_code_current_only_after_the_reload_check():
     """QA run 580: a push that only ADDED src/core/code_reload.py reloaded
     nothing, so loaded_revision kept naming the start build and QA reported

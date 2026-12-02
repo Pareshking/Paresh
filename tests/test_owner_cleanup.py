@@ -59,9 +59,8 @@ def test_an_asset_is_deleted_only_if_still_the_same_size_and_downloads():
 
 def test_the_branch_list_holds_no_protected_or_open_pr_branch():
     listed = oc.read_list()
-    # Earlier batches are done (22 Nov: #619 and #620's branches deleted); this one is S212's groups A and B
-    # (owner, 23 Nov 2026, PR #640), less the two coordinating sessions' branches below.
-    assert len(listed) == 13 and "ccr-92ffad7f-s210" in dict(listed)
+    # What the list holds is the owner's batch (S212, 23 Nov 2026, PR #640), not pinned here: the
+    # count and the named branches pinned until 2 Dec 2026 broke on every edit of the list (S264 T02-015).
     names = [n for n, _ in listed]
     assert len(set(names)) == len(names)
     assert all(re.fullmatch(r"[0-9a-f]{40}", sha) for _, sha in listed)
@@ -111,7 +110,7 @@ def test_only_the_90_day_qa_artifacts_are_deleted():
 
 
 def test_the_job_may_delete_artifacts():
-    src = open(".github/workflows/owner_cleanup.yml", encoding="utf-8").read()
+    src = (ROOT / ".github" / "workflows" / "owner_cleanup.yml").read_text(encoding="utf-8")
     assert "actions: write" in src
 
 
@@ -127,11 +126,9 @@ def test_an_old_history_branch_is_tagged_first_and_only_when_unchanged():
     assert steps["agent/clash"].action == "skip" and "tag" in steps["agent/clash"].why
 
 
-def test_the_s212_lists_match_the_owners_23_nov_block():
+def test_the_two_lists_are_disjoint_and_hold_no_live_branch():
     archive = dict(oc.read_list(oc.ARCHIVE_LIST))
     branches = dict(oc.read_list())
-    assert len(archive) == 15 and "agent/foundation-v1" in archive and "archive/probe-test" in archive
-    assert {"ccr-cf040eab-jsdbh9", "ccr-92ffad7f-s210"} <= set(branches)
     assert all(len(sha) == 40 for sha in {**archive, **branches}.values())
     assert not set(archive) & set(branches)
     # A live branch is never on either list.

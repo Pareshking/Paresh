@@ -5,16 +5,18 @@ Reported from the live app on a phone: all five Lookback Window sliders read
 30% · 20% · 10%". Two numbers on one screen, disagreeing about the same thing.
 
 The mechanism is Streamlit's widget-state garbage collection. The Configuration
-tab renders its sections ON DEMAND from a left-nav, so the weight sliders exist
-only while "Momentum Signal" is the active section. Streamlit discards widget
+tab then rendered its sections ON DEMAND from a left-nav, so the weight sliders
+existed only while "Momentum Signal" was the active section. (It renders all five
+every run now; the probe keeps the one-section case, set through `probe_section`,
+because a widget absent for one run is still evicted. S264 T01-001.) Streamlit discards widget
 state for any key whose widget was not rendered on the previous run, so
 navigating to another section evicts all five `cfg_w*` keys. A slider declared
 with a `key` but no `value` then falls back to its `min_value` — 0.00.
 
-The pre-existing config test cannot see this: `_config_probe_app.py` bypasses
-the nav and calls every section function directly, "so that all widgets are
-always visible to AppTest". Always-rendered widgets are never evicted. This
-probe honours the nav instead.
+The pre-existing config test cannot see this: `_config_probe_app.py` calls
+every section function directly, "so that all widgets are always visible to
+AppTest". Always-rendered widgets are never evicted. This probe renders one
+section per run instead.
 
 The consequence is worse than a cosmetic mismatch. Touching any one slider
 submits the displayed zeros for the other four, and a weight vector summing to
@@ -52,11 +54,11 @@ def test_navigating_away_and_back_leaves_the_weights_intact():
     assert _slider_values(at) == pytest.approx(list(DEFAULT_LOOKBACK_WEIGHTS))
 
     # Away: a different section renders, the weight sliders do not.
-    at.session_state["nav_section"] = "Portfolio Risk"
+    at.session_state["probe_section"] = "Portfolio Risk"
     at.run()
 
     # Back.
-    at.session_state["nav_section"] = "Momentum Signal"
+    at.session_state["probe_section"] = "Momentum Signal"
     at.run()
 
     assert _slider_values(at) == pytest.approx(list(DEFAULT_LOOKBACK_WEIGHTS)), (
@@ -69,9 +71,9 @@ def test_the_sliders_and_the_weight_vector_pill_never_disagree():
     """Whatever the sliders show is what the engine is handed."""
     at = _app()
     for _ in range(3):
-        at.session_state["nav_section"] = "Portfolio Risk"
+        at.session_state["probe_section"] = "Portfolio Risk"
         at.run()
-        at.session_state["nav_section"] = "Momentum Signal"
+        at.session_state["probe_section"] = "Momentum Signal"
         at.run()
 
         shown = _slider_values(at)
@@ -141,7 +143,7 @@ def test_the_portfolio_risk_widgets_survive_navigation_too():
     genuinely bind the backtest and the Portfolio tab.
     """
     at = AppTest.from_file(APP, default_timeout=30)
-    at.session_state["nav_section"] = "Portfolio Risk"
+    at.session_state["probe_section"] = "Portfolio Risk"
     at.run()
 
     def caps(a):
@@ -151,9 +153,9 @@ def test_the_portfolio_risk_widgets_survive_navigation_too():
     assert before["Most in one sector (%)"] == 40
     assert before["Most in one stock (%)"] == 5
 
-    at.session_state["nav_section"] = "Momentum Signal"
+    at.session_state["probe_section"] = "Momentum Signal"
     at.run()
-    at.session_state["nav_section"] = "Portfolio Risk"
+    at.session_state["probe_section"] = "Portfolio Risk"
     at.run()
 
     assert caps(at) == before, "risk caps reset to the minimum of their range"

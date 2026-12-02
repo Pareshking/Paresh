@@ -2,10 +2,13 @@
 Walk-forward historical backtesting engine with zero look-ahead bias and transaction cost drag.
 
 Features:
-  1. Zero Look-Ahead Execution (Rank at T close -> Trade at T+1)
-  2. Transaction Cost & Slippage Drag Matrix (STT, Stamp Duty, Brokerage, Slippage)
-  3. Rank Persistence Buffer Zones (Minimize turnover and transaction friction)
-  4. Full Performance Attribution (CAGR, Sharpe, Sortino, Calmar, Max DD, Turnover)
+  1. Zero look-ahead execution: rank at a session's close, trade at a later session.
+  2. One cost: `cost_bps`, a round-trip cost in basis points, charged on one-way
+     turnover at each fill. STT, stamp duty and brokerage are not priced apart, no
+     tax is modelled, and the closing book is never liquidated.
+  3. Rank persistence buffer zones (fewer trades, less friction).
+  4. Summary statistics (CAGR, Sharpe, Sortino, Calmar, max drawdown, turnover);
+     there is no performance attribution.
 """
 
 from __future__ import annotations
@@ -134,8 +137,8 @@ def _calendar_period_sharpe(
 def _fill_price(prices: pd.DataFrame, symbol: str, idx: int) -> float:
     """The price a fill is struck at, or NaN when the tape has nothing to fill on.
 
-    Yahoo holes sessions routinely, and `float(prices[s].iloc[idx])` on a holed
-    session returned NaN, which the callers then fed into `if p_entry > 0` --
+    A source can hole a session (Yahoo, the source until 2 Oct 2026, did so
+    routinely), and `float(prices[s].iloc[idx])` on a holed session returned NaN, which the callers then fed into `if p_entry > 0` --
     False for NaN -- and logged the trade as a flat 0.00% round trip. A
     fabricated zero in a blotter is worse than a gap: it lands in the win rate,
     the profit factor and the average-loss figure as a real, uneventful trade.
@@ -1154,9 +1157,9 @@ def run_backtest(
         benchmark_ret = pd.Series(np.nan, index=prices.index, dtype=float)
     else:
         # ffill onto the price calendar, and the ffill is not cosmetic. The
-        # index is fetched in its own yfinance call and arrives already
-        # dropna()'d, so any session the price frame has and the index lacks
-        # became NaN here. pct_change then returned NaN on the hole AND on the
+        # index comes from its own source (its own yfinance call when this was
+        # written, before Yahoo was retired on 2 Oct 2026) and can lack sessions
+        # the price frame has; any such session became NaN here. pct_change then returned NaN on the hole AND on the
         # session after it (its previous value being NaN), and the loop below
         # reads every NaN as a 0.0% day -- so ONE missing index print silently
         # deleted two days of benchmark return. The strategy's own days are

@@ -63,3 +63,37 @@ def test_the_backtest_page_and_the_guide_read_the_one_phrase():
 def test_no_page_still_gives_the_old_timing():
     for mod in (bv, gv, bx):
         assert not OLD.search(inspect.getsource(mod)), mod.__name__
+
+
+def _sizing(rules: pd.DataFrame) -> dict[str, str]:
+    rows = rules[rules["Section"] == "Sizing"]
+    return dict(zip(rows["Item"], rows["Value"]))
+
+
+def test_the_download_states_the_six_monthly_resets_and_the_fixed_buys():
+    """S264 C04-019: the live rule was described by its holding cap alone. Its March/September
+    resets and its fixed 5% buys are part of the run and now go in the rules file."""
+    sizing = _sizing(bx.rules_table(_spec(hold_cap=0.15, buy_size=0.05, weight_reset_months=(9, 3)),
+                                    pd.DataFrame(columns=bx.TRADE_COLUMNS)))
+    assert sizing["Holding cap"] == "15.0%"
+    assert sizing["Weight reset"] == "At the March and September signals"
+    assert sizing["New buys"] == "5.0% of the account at the last reset (or the first fill)"
+    monthly = _sizing(bx.rules_table(_spec(), pd.DataFrame(columns=bx.TRADE_COLUMNS)))
+    assert "Weight reset" not in monthly and "New buys" not in monthly
+
+
+def test_the_backtest_page_passes_its_rule_to_the_download():
+    """The page's export hands the live rule's buy size and reset months to the rules file."""
+    import io
+    import zipfile
+
+    from tests.test_backtest_research_options import _form_defaults
+    s = _form_defaults()
+    idx = pd.to_datetime(["2026-01-30", "2026-02-27"])
+    res = {"equity_curve": pd.Series([1.0, 1.1], index=idx), "closed_trades": None, "stats": {}}
+    h = {"name": "Nifty 500", "floor": 0.0, "sector_map": {"A": "Banks"}}
+    with zipfile.ZipFile(io.BytesIO(bv._export(res, s, h, 0.05, 0.4))) as z:
+        rules = pd.read_csv(io.BytesIO(z.read("backtest_rules.csv")), encoding="utf-8-sig")
+    sizing = _sizing(rules)
+    assert sizing["Weight reset"] == "At the March and September signals"
+    assert sizing["New buys"].startswith("5.0% of the account at the last reset")

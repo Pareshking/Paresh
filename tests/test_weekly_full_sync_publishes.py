@@ -1,11 +1,14 @@
-"""The weekly full sync is the only path that can UN-freeze settled history.
+"""Guards on the weekly full sync workflow, which now runs only by hand.
 
-Everything else in this pipeline is append-only. The daily job tops the cache
-up from its last date forward, so a close the vendor backfills later and a
-split it restates weeks after the fact are both invisible to it. FORCE_FULL
-re-downloads the whole window, which is the one mechanism that sees either.
+Written when it was the only path that could UN-freeze settled Yahoo history:
+the daily job topped the cache up from its last date forward, so a close the
+vendor backfilled later and a split it restated weeks after were invisible to
+it, and FORCE_FULL re-downloaded the whole window. Yahoo was retired on
+2 Oct 2026 and FORCE_FULL went with it (S264 K01-018); since 24 Nov 2026 the
+workflow has no schedule (S225 (2)). Whether to retire it, and these tests, is
+the owner's call (S264 T04-018). The guards below hold for what it still runs.
 
-It rebuilt all of that and published none of it:
+When it did run weekly, it rebuilt the history and published none of it:
 
   * it restored and saved under `price-cache-*` while the daily job used
     `price-data-*`, so the two never saw each other's work;
@@ -23,8 +26,9 @@ that is visible from the application's tests, and all of it is cheap to assert.
 import pathlib
 
 import pytest
-
-yaml = pytest.importorskip("yaml")
+# Imported, not importorskip: PyYAML is pinned in requirements.txt, and a skip would
+# drop every check here without a word (S264 T04-018).
+import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 WEEKLY = ROOT / ".github/workflows/weekly_full_sync.yml"

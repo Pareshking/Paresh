@@ -44,7 +44,7 @@ def test_breadth_and_relative_return_by_hand():
     assert abs(a.x_now - ((prices.loc[now, "A1"] / prices.loc[then, "A1"] - 1) - m_now)) < 1e-12
     beta = ew(["B1", "B2"])
     assert abs(b.x_now - ((beta.loc[now] / beta.loc[then] - 1) - m_now)) < 1e-12
-    assert abs(a.bench_now - m_now) < 1e-12
+    assert abs(a.market_now - m_now) < 1e-12
 
 
 def test_the_nifty_500_no_longer_moves_the_reading():

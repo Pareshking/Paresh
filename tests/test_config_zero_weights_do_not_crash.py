@@ -65,7 +65,7 @@ def test_a_custom_weight_survives_navigating_away_and_back():
     at = _run({"cfg_w1": 0.55})
     assert not at.exception, [e.value[:200] for e in at.exception]
 
-    at.session_state["nav_section"] = "Portfolio Risk"
+    at.session_state["probe_section"] = "Portfolio Risk"
     at.run()
 
     # Streamlit's widget-state garbage collection, made explicit. Deleting the
@@ -78,7 +78,7 @@ def test_a_custom_weight_survives_navigating_away_and_back():
             del at.session_state[k]
     assert all(k not in at.session_state for k in KEYS), "eviction not simulated"
 
-    at.session_state["nav_section"] = "Momentum Signal"
+    at.session_state["probe_section"] = "Momentum Signal"
     at.run()
 
     shown = {s.label: s.value for s in at.slider}
@@ -133,7 +133,7 @@ def test_a_dragged_value_then_reset_then_dragged_again_never_raises():
 
 def test_dragging_the_risk_caps_does_not_raise():
     """These bind the backtest, so a crash here is worse than a cosmetic one."""
-    at = _run({"nav_section": "Portfolio Risk"})
+    at = _run({"probe_section": "Portfolio Risk"})
     at.slider(key="cfg_sc").set_value(45).run()
     at.slider(key="cfg_stc").set_value(12).run()
     at.toggle(key="cfg_lf").set_value(True).run()
@@ -149,13 +149,13 @@ def test_a_dragged_weight_survives_navigation_and_eviction():
     at = _run({})
     at.slider(key="cfg_w2").set_value(0.65).run()
 
-    at.session_state["nav_section"] = "Portfolio Risk"
+    at.session_state["probe_section"] = "Portfolio Risk"
     at.run()
     for k in KEYS:
         if k in at.session_state:
             del at.session_state[k]
     assert all(k not in at.session_state for k in KEYS), "eviction not simulated"
-    at.session_state["nav_section"] = "Momentum Signal"
+    at.session_state["probe_section"] = "Momentum Signal"
     at.run()
 
     assert not at.exception, [e.value[:200] for e in at.exception]

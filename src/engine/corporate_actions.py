@@ -13,18 +13,25 @@ sessions across 750 symbols.
 
 Two different causes, both worth catching:
 
-  SPLIT / BONUS -- yfinance's auto_adjust is supposed to restate the whole
-  history so no jump ever appears. When a jump appears anyway, the adjustment
-  did not reach the cached history. That is a data bug, and re-fetching fixes it.
+  SPLIT / BONUS -- an adjusted series is supposed to restate the whole history
+  so no jump ever appears. When a jump appears anyway, the adjustment did not
+  reach the history in hand. That is a data fault, and a fresh copy fixes it.
 
-  DEMERGER / SPIN-OFF -- auto_adjust does NOT handle these. The parent's price
+  DEMERGER / SPIN-OFF -- vendors often do NOT adjust these. The parent's price
   genuinely falls because value has left it, but the shareholder received shares
-  in the new entity, so no economic loss occurred. Re-fetching does not fix this
-  one; only tracking the entitlement does.
+  in the new entity, so no economic loss occurred. A fresh copy does not fix
+  this one; only tracking the entitlement does.
 
-This module detects and classifies. It deliberately does NOT rewrite prices: a
-wrong correction applied silently is worse than a flagged anomaly, and telling
-the two causes apart needs information the price series does not carry.
+(Written for yfinance's auto_adjust, the source until Yahoo was retired on
+2 Oct 2026; the prices are now Screener's closes and NSE's adjusted closes.)
+
+detect() and summarise() find and classify; they never change a price. Only
+adjust_prices() and adjust_ohlc() do, and only in memory: each scales the
+history before an event in the committed log (load_events), and only where the
+event's step is still in the prices in hand (_step_is_still_present). No file
+is rewritten. A wrong correction applied silently is worse than a flagged
+anomaly, and telling the two causes apart needs information the price series
+does not carry, so a scan alone never adjusts anything.
 """
 
 from __future__ import annotations
@@ -157,7 +164,8 @@ def detect(
     """Sessions whose move is too large to be a price move.
 
     `prices` is adjusted closes, dates by symbol. Returns one row per suspect
-    session, worst first, with the action it resembles. `actions`, NSE's own
+    session, worst first, with the action it resembles ("Move %" holds a
+    fraction: 0.5 is +50%). `actions`, NSE's own
     split/bonus/consolidation rows (symbol, kind, ex_date, price_factor), adds the
     steps that sit on the first print after a hole (`_hole_steps`); without it a
     step across a hole is not seen.
@@ -335,9 +343,10 @@ def adjust_prices(
     AND IT IS RE-VERIFIED AGAINST THE PRICES IN HAND. The events come from a
     committed log, not from a live scan, so "the vendor restated it, the guard
     stops flagging it, nothing is applied" was not true of this function: it
-    applied every logged event unconditionally. Yahoo restates a split-adjusted
-    Indian series one to four weeks after the action -- exactly the window this
-    log exists to cover -- and on the day that landed, the history would have
+    applied every logged event unconditionally. A vendor can restate a
+    split-adjusted series weeks after the action (Yahoo, the source until
+    2 Oct 2026, did so one to four weeks after for Indian series) -- exactly
+    the window this log exists to cover -- and on the day that landed, the history would have
     been scaled by the ratio a SECOND time. A 1:3 split would have read as 1:9.
     So each event is checked against the actual ratio at its own date and
     skipped once the step is gone.
@@ -426,7 +435,7 @@ def adjust_ohlc(
     VOLUME IS DELIBERATELY NOT ADJUSTED. A split multiplies share count as it
     divides price, so historical volume really is on a different scale after
     one. Nothing here reads it on that horizon: the only consumer is a 20-day
-    relative-volume label (momentum.py:350, :665), which compares the last
+    relative-volume label (MomentumEngine._precompute_signals), which compares the last
     session against the trailing twenty and is blind to a step older than that.
     Adjusting it would buy nothing and quietly change a displayed label.
 
@@ -482,7 +491,8 @@ def trustworthy_ath(
     shipped data is what proves it. That CSV is MIXED. Measured across the
     fourteen flagged names, eleven highs sat on the pre-action scale and three
     (PGIL, PARAS, TDPOWERSYS) were already restated, because the nightly job
-    re-downloads afresh and Yahoo restates some Indian symbols and not others.
+    re-downloaded afresh and Yahoo, the source then (retired 2 Oct 2026),
+    restated some Indian symbols and not others.
     The recorded peak date cannot tell the two apart: PGIL's peak predates its
     split and was adjusted anyway. Rescaling on that rule would have divided
     three correct highs by two.

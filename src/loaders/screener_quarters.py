@@ -1,4 +1,8 @@
-"""Quarterly sales and net profit from a Screener.in company page (S171 part 2, research only).
+"""Quarterly sales and net profit from a Screener.in company page (S171 part 2).
+
+Not research only any more: scripts/screener_earnings.py (weekly, screener_earnings.yml) reads
+pages with it into data/reference/screener_quarters.csv, which src/engine/earnings_review.py
+serves to the Indices page's Earnings section and the Stock page's results table.
 
 A company page (https://www.screener.in/company/TCS/consolidated/) carries a "Quarterly Results"
 card, ``<section id="quarters">``: one column per quarter (``data-date-key="2026-09-30"``, header
@@ -43,6 +47,8 @@ _NUMBER = re.compile(r"^-?\d+(\.\d+)?$")
 @dataclass
 class Quarters:
     basis: str                                   # "consolidated" | "standalone" | "" (not stated)
+    # Each row's own "basis" is never "": a quarter on a page that states no basis is filed as
+    # "standalone" (parse_quarters). Whether "" should be kept for it is open (S264 C02-033).
     sales_label: str                             # "Sales" or "Revenue", as the page names the row
     rows: dict[str, dict] = field(default_factory=dict)   # "2026-09-30" -> {sales, net_profit, basis}
 

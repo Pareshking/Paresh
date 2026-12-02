@@ -275,7 +275,7 @@ def main() -> None:
     map_rows = [{"name": r.Sector, "stocks": int(r.Stocks), "x0": r2(r.x_then * 100), "x1": r2(r.x_now * 100),
                  "y0": r2(r.y_then * 100), "y1": r2(r.y_now * 100), "above0": int(r.above_then), "obs0": int(r.obs_then),
                  "above1": int(r.above_now), "obs1": int(r.obs_now), "ret": r2(r.ret_now * 100, 2),
-                 "bench": r2(r.bench_now * 100, 2), "leaders": [[s, r2(v * 100)] for s, v in r.Leaders]}
+                 "bench": r2(r.market_now * 100, 2), "leaders": [[s, r2(v * 100)] for s, v in r.Leaders]}
                 for r in lmap.itertuples()]
     lmap_dates = {"then": f"{pd.Timestamp(lmap['Then'].iloc[0]):%-d %b}", "now": f"{pd.Timestamp(lmap['Now'].iloc[0]):%-d %b}"}
 
