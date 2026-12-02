@@ -315,18 +315,22 @@ def _expr():
 # Each kind of build as the steps leave it: a nightly build runs no audit (limits skipped) and reads
 # the hold; Saturday's and a manual build run the audits and never read the hold.
 _BUILDS = {
-    "saturday": {"github.event_name": "schedule", "steps.limits.outcome": "success"},
-    "nightly": {"github.event_name": "workflow_run", "steps.limits.outcome": "skipped", "steps.hold.outputs.held": "no"},
-    "nightly by dispatch": {"github.event_name": "workflow_dispatch", "steps.limits.outcome": "skipped",
-                            "steps.hold.outputs.held": "no"},
-    "manual": {"github.event_name": "workflow_dispatch", "steps.limits.outcome": "success"},
+    "saturday": {"github.event_name": "schedule", "env.NIGHTLY": "no", "steps.limits.outcome": "success"},
+    "nightly": {"github.event_name": "workflow_run", "env.NIGHTLY": "yes", "steps.limits.outcome": "skipped",
+                "steps.hold.outputs.held": "no"},
+    # The catch-up (scripts/data_catchup.py, dispatch_inputs) sends nightly=yes.
+    "nightly by dispatch": {"github.event_name": "workflow_dispatch", "env.NIGHTLY": "yes",
+                            "steps.limits.outcome": "skipped", "steps.hold.outputs.held": "no"},
+    "manual": {"github.event_name": "workflow_dispatch", "env.NIGHTLY": "no", "steps.limits.outcome": "success"},
 }
 
 
-def test_a_screener_step_stops_the_publish_on_every_build():
+def test_a_screener_step_stops_the_publish_of_every_build_but_a_manual_one():
     # S264 K01-003: a one-day move of 50%+ that Screener lacks (a missed split) published on a
-    # nightly or manual build; the gate read steps_check only on `schedule`. In 20 runs from 24 Nov
-    # to 2 Dec 2026 the check never failed, so the gate costs no night of today's record.
+    # nightly build; the gate read steps_check only on `schedule`. In 20 runs from 24 Nov to
+    # 2 Dec 2026 the check never failed, so the gate costs no night of today's record. A manual
+    # build keeps the owner's override (S225 (1)): if Screener is the one wrong, nothing else
+    # would publish until the day leaves the check's 60 sessions.
     evaluate = _expr()
     doc, _ = _wf("nse_long_prices.yml")
     by = {s.get("name"): s for s in doc["jobs"]["build"]["steps"]}
@@ -336,7 +340,7 @@ def test_a_screener_step_stops_the_publish_on_every_build():
         ok = {"steps.size.outcome": "success", "steps.steps_check.outcome": "success", **build}
         assert evaluate(publish, ok), f"{kind}: a clean build must publish"
         stepped = {**ok, "steps.steps_check.outcome": "failure"}
-        assert not evaluate(publish, stepped), f"{kind}: published past a Screener step"
+        assert evaluate(publish, stepped) == (kind == "manual"), f"{kind}: the gate on a Screener step"
         # The Saturday hold is unchanged (S225 (1), owner: "Hold back on Saturday"): only the
         # scheduled build writes nse_long_hold.json; a nightly or manual step is held by the
         # gate alone, and the next build checks again.
