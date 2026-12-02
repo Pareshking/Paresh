@@ -10,3 +10,18 @@ static/lightweight-charts.standalone.production.js	1-7	0	done	C07-024; licence h
 docs/mockups/backtest_v1.html	1-243	0	done	C07-025; static proposal, unread by app/CI/tests; long lines 136,145 (SVG tables) and 194 (878-row JSON) read as extracted text; figures internally consistent
 docs/mockups/sectors_v1.html	1-475	0	done	C07-025; static proposal; line 221 (112 KB JSON) read by structure; theme copy drifted; toFixed formatter
 docs/mockups/sectors_v2.html	1-590	0	done	C07-025; v1 plus map and TradingView state (read via diff against v1 plus direct read); line 242 (124 KB JSON) read by structure
+scripts/screener_earnings_measure.py	1-335	18	done	C07-026; research module imported by screener_earnings.py; quarter_label/FY math correct; HTTP via nse_classification._get (timeout 30, 4 tries, backoff); date.today only names output file
+scripts/section_diff.mjs	1-70	0	done	C07-027; manual redesign tool named in .claude/skills/page-redesign (reachability UNREACHABLE is expected: not a workflow root)
+scripts/sectors_mockup_figures.py	1-315	6	done	C07-028; unreachable mock-up generator; drifted helper copies; asserts leads equal market_questions.leaders_answer
+scripts/sync_data.py	1-431	7	done	C07-029..031; quiet precompute exits republish stale table; swallowed trading-day record; FORCE_FULL dead; naive datetime.now only in logs
+scripts/sync_fo_symbols.py	1-70	2	done	no defect: 3 tries with timeout 30, MIN_SYMBOLS guard keeps committed list; as_of from date.today() on a 17:30 UTC run equals the IST date
+scripts/sync_former_member_prices.py	1-259	8	done	C07-032; whole-file rewrite with no shrink guard; both workflows || echo; UTC fetched_on; nse_tail BLE001 judged ok (falls back to Screener series)
+scripts/sync_nse_holidays.py	1-152	7	done	no defect: past dates never rewritten, removal needs >=10 days for that year, IST today = UTC+5:30, empty reply raises
+scripts/sync_nse_prices.py	1-498	20	done	C07-033; append keeps stored closes, refuses half-read spans, actions never dropped; non-atomic two-file write; monthly workflow wraps --update in || echo (see update_track_record)
+scripts/sync_nse_reference.py	1-222	10	done	C07-034; CSV feeds have empty/shrink guard and write only after all fetched; CA window guarded only for zero rows
+scripts/sync_screener.py	1-404	12	done	C07-035,036; settle rule via session_is_downloadable (IST); coverage gate returns 3; pending list written; date.today() only for deep-check spacing; zip at 59 same length
+scripts/sync_ss.py	1-275	7	done	no defect of note: quality checks before store, checkpointed writes, 403/429 stop, capped failure streak; S110 at 76 harmless (optional universe source); SS store feeds checks, not ranks
+scripts/track_record_r2_copy.py	1-95	6	done	C07-038; SHA compare, read-back check, IST as_of; sound
+scripts/update_membership_history.py	1-112	4	done	C07-037; no bound on nightly removals; IST observed date; same-day events merged
+scripts/update_track_record.py	1-552	8	done	C07-039; no rerun path changes a closed month without --force (finalize_months, outside batch); NSE-lag guard 357; evidence before write; shadow || echo and non-atomic save known (C05-049); BLE001 at 144 harmless
+scripts/verify_bse_fill.py	1-141	3	done	no defect: report only, gated by scripts/audit_limits.py:143-144; key "within_2pct" names TOLERANCE literally; B905 at 59 same-frame zip

@@ -38,7 +38,17 @@ for f in py:
                 base=".".join([p for p in b if p]+([base] if base else []))
             tgts=[base]+[base+"."+a.name for a in n.names]
         for t in tgts:
-            for r in resolve(t):
+            rs=resolve(t)
+            if not rs and t:
+                sib=os.path.join(os.path.dirname(f),t.split(".")[0]+".py")
+                if sib in mod2file.values(): rs=[sib]
+                else:
+                    same=[g for g in mod2file.values() if g.startswith("scripts/") and os.path.basename(g)==t.split(".")[0]+".py"]
+                    if len(same)==1 and "sys.path" in open(f).read(): rs=same
+                for sub in ("research",):
+                    cand=os.path.join(os.path.dirname(f),sub,t.split(".")[-1]+".py")
+                    if t.startswith(sub+".") and cand in mod2file.values(): rs=[cand]
+            for r in rs:
                 if r!=f: edges[f].add(r)
     # importlib / string references
     src=open(f).read()
@@ -79,6 +89,10 @@ pat_path=re.compile(r'((?:scripts|src|nse_index_rebuild|r2|research|tests)/[\w/.
 pat_mod=re.compile(r'-m\s+((?:scripts|src|nse_index_rebuild|r2|research)\.[\w.]+)')
 pat_imp=re.compile(r'(?:from|import)\s+((?:scripts|src|nse_index_rebuild|r2|research)(?:\.[\w]+)*)')
 for f,t in ci_texts.items():
+    for wd in set(re.findall(r'working-directory:\s*([\w./-]+)',t)):
+        for m in re.finditer(r'python3?\s+([\w.-]+\.py)',t):
+            c=os.path.normpath(os.path.join(wd,m.group(1)))
+            if c in allf: roots_prod.add(c); root_src[c].add(f)
     for m in pat_path.finditer(t):
         if m.group(1) in allf: roots_prod.add(m.group(1)); root_src[m.group(1)].add(f)
     for m in list(pat_mod.finditer(t))+list(pat_imp.finditer(t)):

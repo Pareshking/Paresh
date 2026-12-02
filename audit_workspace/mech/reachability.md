@@ -2,7 +2,7 @@
 
 Roots: `app.py` + every script/module named in `.github/**`, `Dockerfile`, `*.sh`, `.devcontainer`. Edges: static imports (top level and inside functions), `importlib.import_module`, and string paths/module names in code (subprocess calls).
 
-- prod-reachable: 252
+- prod-reachable: 262
 - TEST-ONLY (reached only from tests): 8
 - UNREACHABLE (neither): 65
 
@@ -10,21 +10,25 @@ Roots: `app.py` + every script/module named in `.github/**`, `Dockerfile`, `*.sh
 
 | file | named in a doc? | lines |
 |---|---|---|
-| nse_index_rebuild/aliases_from_csv.py | no | 26 |
+| audit_workspace/tools/ast_inventory.py | yes | 114 |
+| audit_workspace/tools/batches.py | yes | 59 |
+| audit_workspace/tools/data_check.py | yes | 54 |
+| audit_workspace/tools/docrefs.py | yes | 52 |
+| audit_workspace/tools/ledger.py | yes | 34 |
+| audit_workspace/tools/manifest.py | yes | 52 |
+| audit_workspace/tools/reach.py | yes | 138 |
+| audit_workspace/tools/refs.py | yes | 30 |
+| audit_workspace/tools/run_tests.sh | yes | 6 |
+| audit_workspace/tools/verify_coverage.py | yes | 52 |
+| nse_index_rebuild/aliases_from_csv.py | yes | 26 |
 | nse_index_rebuild/blind_review_compare.py | yes | 34 |
 | nse_index_rebuild/cross_check.py | yes | 36 |
-| nse_index_rebuild/crosscheck_inclexcl.py | yes | 158 |
-| nse_index_rebuild/export_pit.py | no | 84 |
-| nse_index_rebuild/freeze_history.py | yes | 114 |
-| nse_index_rebuild/gaps.py | no | 13 |
+| nse_index_rebuild/gaps.py | yes | 13 |
 | nse_index_rebuild/gate_check.py | yes | 24 |
 | nse_index_rebuild/merge_into_history.py | yes | 104 |
 | nse_index_rebuild/ocr_pdf.py | yes | 25 |
-| nse_index_rebuild/parse_events.py | no | 148 |
-| nse_index_rebuild/refresh_status.py | no | 15 |
-| nse_index_rebuild/reverse2.py | yes | 83 |
+| nse_index_rebuild/refresh_status.py | yes | 15 |
 | nse_index_rebuild/trace.py | yes | 20 |
-| nse_index_rebuild/validate_history.py | yes | 46 |
 | nse_index_rebuild/wayback_check.py | yes | 69 |
 | research/compare_existing_vs_profile2.py | yes | 563 |
 | research/evaluate_recent_horizons.py | yes | 613 |
@@ -34,14 +38,11 @@ Roots: `app.py` + every script/module named in `.github/**`, `Dockerfile`, `*.sh
 | scripts/build_isin_history.py | yes | 80 |
 | scripts/build_tejhq_actions.py | yes | 70 |
 | scripts/check_nifty500_against_wayback.py | yes | 146 |
-| scripts/extend_membership_from_notices.py | yes | 325 |
 | scripts/fetch_nse_history.py | yes | 37 |
 | scripts/nse_earnings_review.py | yes | 612 |
 | scripts/page_dates_audit.mjs | yes | 37 |
-| scripts/parse_index_notices.py | yes | 101 |
 | scripts/research/backtest_mockup_numbers.py | yes | 275 |
 | scripts/research/combos_factorial.py | yes | 127 |
-| scripts/research/cost_and_index_tax.py | yes | 77 |
 | scripts/research/crash_state_vs_portfolio.py | yes | 95 |
 | scripts/research/dividend_gap.py | yes | 120 |
 | scripts/research/ema_cross.py | yes | 73 |
@@ -59,16 +60,15 @@ Roots: `app.py` + every script/module named in `.github/**`, `Dockerfile`, `*.sh
 | scripts/research/momentum_abc_overlays.py | yes | 182 |
 | scripts/research/overextension_gate.py | yes | 86 |
 | scripts/research/qualified_dispersion.py | yes | 85 |
-| scripts/research/rebalance_rules_after_tax.py | yes | 228 |
 | scripts/research/regime_audit.py | yes | 193 |
 | scripts/research/residual_momentum.py | yes | 265 |
 | scripts/research/rs_daily_exit.py | yes | 140 |
 | scripts/research/rs_daily_exit_cash.py | yes | 78 |
 | scripts/research/rs_supertrend.py | yes | 209 |
 | scripts/research/score_skip_engine.py | yes | 91 |
-| scripts/research/score_skip_sim.py | no | 34 |
+| scripts/research/score_skip_sim.py | yes | 34 |
 | scripts/research/score_skip_universes.py | yes | 138 |
-| scripts/research/special_dividend_line.py | no | 70 |
+| scripts/research/special_dividend_line.py | yes | 70 |
 | scripts/research/verify_exit.py | yes | 146 |
 | scripts/research_regime_sweep.py | yes | 419 |
 | scripts/schedule_delays.py | yes | 135 |
@@ -80,9 +80,9 @@ Roots: `app.py` + every script/module named in `.github/**`, `Dockerfile`, `*.sh
 
 | file | named in a doc? | lines |
 |---|---|---|
-| scripts/_streamlit_nav.py | yes | 393 |
 | scripts/audit_gaps_against_bse.py | yes | 153 |
 | scripts/data_dictionary.py | yes | 157 |
+| scripts/extend_membership_from_notices.py | yes | 325 |
 | scripts/index_symbol_map.py | yes | 186 |
 | scripts/research/rrg_vs_stockcharts.py | yes | 121 |
 | scripts/research_lookback_sweep.py | yes | 447 |
@@ -92,6 +92,11 @@ Roots: `app.py` + every script/module named in `.github/**`, `Dockerfile`, `*.sh
 ## prod roots and where they are named
 
 - app.py <- (app entrypoint)
+- nse_index_rebuild/crosscheck_inclexcl.py <- .github/workflows/nse-index-membership-rebuild.yml
+- nse_index_rebuild/freeze_history.py <- .github/workflows/nse-index-membership-rebuild.yml
+- nse_index_rebuild/parse_events.py <- .github/workflows/nse-index-membership-rebuild.yml
+- nse_index_rebuild/reverse2.py <- .github/workflows/nse-index-membership-rebuild.yml
+- nse_index_rebuild/validate_history.py <- .github/workflows/nse-index-membership-rebuild.yml
 - r2/consumers/r2_research.py <- .github/workflows/r2-streamlit-production-gate.yml
 - r2/consumers/r2_streamlit.py <- .github/workflows/r2-streamlit-production-gate.yml
 - scripts/actions_minutes.py <- .github/workflows/actions_minutes.yml
