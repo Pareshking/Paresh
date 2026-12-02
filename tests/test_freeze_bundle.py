@@ -293,3 +293,16 @@ def test_the_same_inputs_build_the_same_bundle_bytes():
                 sector_map={}, actions=[], backtest_months=1, cfg={}, fingerprint="f",
                 results={"strategy": 0.1, "benchmark": 0.0}, book=[], code_sha="c")
     assert fb.build(**args) == fb.build(**args)
+
+
+def test_the_replay_names_each_book_and_its_size():
+    # 2 Dec 2026: one total over two books read as "a book of 40 holdings" for a 20-stock system.
+    import importlib.util
+    from pathlib import Path
+    spec = importlib.util.spec_from_file_location("rfm", Path(__file__).resolve().parents[1] / "scripts" / "replay_frozen_month.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    book = ([{"Action": "BUY", "Period Start": "2026-10-01", "Symbol": f"A{i}"} for i in range(20)]
+            + [{"Action": "HOLD", "Period Start": "2026-11-02", "Symbol": f"A{i}"} for i in range(20)]
+            + [{"Action": "SELL", "Period Start": "2026-11-02", "Symbol": "GONE"}])
+    assert mod.book_sizes(book) == "1 Oct book 20, 2 Nov book 20"

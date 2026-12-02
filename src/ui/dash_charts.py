@@ -218,7 +218,6 @@ RANGE_BY_KIND = {
     "pairs": {"default": "12M", "why": "lately"},
 }
 # Kinds that draw dates; "lines" always, "bars" when its spec sends `dates`.
-TIME_KINDS = ("breadth", "growth", "btgrowth", "rel", "pairs", "lines")
 _LABEL = re.compile(r"^(\d+[MY]|all)$", re.I)
 
 

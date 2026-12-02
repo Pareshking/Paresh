@@ -34,7 +34,7 @@ TV_CLASSIFICATION_FILE: Final[str] = os.path.join(REPO_DATA_DIR, "nse_tv_classif
 # result here for production to read.
 REPO_MCAP_FILE: Final[str] = os.path.join(REPO_DATA_DIR, "nse_market_caps.csv")
 # All-time highs, computed from a long history by the daily sync job and read
-# back instantly by production. See ATH_HISTORY_PERIOD below.
+# back instantly by production.
 REPO_ATH_FILE: Final[str] = os.path.join(REPO_DATA_DIR, "nse_all_time_highs.csv")
 
 # Dates NSE itself confirmed were trading days, by publishing a bhavcopy for
@@ -206,7 +206,6 @@ MOMENTUM_WINDOWS: Final[list[int]] = MOMENTUM_MONTHS
 DEFAULT_LOOKBACK_WEIGHTS: Final[list[float]] = [0.10, 0.30, 0.30, 0.20, 0.10]
 DEFAULT_SECTOR_CAP: Final[float] = 0.40  # hard; owner 2026-10-02
 DEFAULT_STOCK_CAP: Final[float] = 0.05
-DEFAULT_TARGET_VOL: Final[float] = 0.25
 DEFAULT_TRANSACTION_COST_BPS: Final[float] = 30.0
 # The model book's capital: Portfolio's fixed ₹1 crore (owner, 7 Nov; was ₹20
 # lakh: returns are unchanged, rupee figures are 5x), and the Kite basket's
@@ -253,59 +252,6 @@ PRICE_HISTORY_PERIOD: Final[str] = "2y"
 # the app's cold-start snapshot. One download, two files, no change to how fast
 # the app starts.
 PRICE_ARCHIVE_PERIOD: Final[str] = "10y"
-
-#
-# The incremental price path is append-only: it requests from the last cached
-# session FORWARD, so anything the vendor changes behind that point is
-# invisible to it forever. Two things routinely change behind it. Yahoo
-# backfills a missing Indian close days after the session, and it restates a
-# whole split-adjusted series one to four weeks after the corporate action.
-#
-# Neither is hypothetical here. The published snapshot carries 572 missing
-# closes across 337 symbols, clustered on five dates where 11-18% of the
-# universe vanished at once -- the signature of a partial fetch frozen in by an
-# append-only merge.
-#
-# 90 days, raised from 45 once the cost was actually measured rather than
-# assumed. Widening the window is close to free: the request count does not
-# change, and wall time is dominated by per-ticker round trips, not by how many
-# sessions each response carries. Timed over 15 tickers, one batched request
-# each:
-#
-#     heal_days=45    34 sessions    503 cells    2.6s
-#     heal_days=90    65 sessions    968 cells    0.8s
-#
-# The 90-day call was the faster of the two -- twice the history for no cost,
-# the difference being warm connections rather than anything about the range.
-#
-# 45 already covered the vendor's 1-4 week backfill latency. 90 covers a late
-# restatement, which is the case that actually bit: a split Yahoo restates six
-# weeks after the fact falls outside 45 and is then only repaired by the weekly
-# FORCE_FULL -- so a failed weekly run used to mean waiting another week.
-#
-# It is still not a full restatement window. The weekly FORCE_FULL re-reads the
-# ENTIRE archive (force_refresh, where heal_days is 0 precisely because
-# everything is being re-fetched anyway), and corporate_actions.py neutralises
-# a restatement that has not landed yet. This is the daily safety net under
-# that, and it runs where nobody is waiting.
-PRICE_HEAL_DAYS: Final[int] = 90
-
-# The window used for all-time highs. Fetched by the daily sync job on GitHub
-# Actions, where nobody is waiting, and committed as a small per-symbol
-# snapshot -- so production gets a genuine long-run high without paying to
-# download or traverse that history at startup.
-#
-# Only the sync job pays for lengthening this; production reads the same 31 KB
-# either way. build_ath_snapshot reports its elapsed time and how far back the
-# data actually reached, so the cost of this constant is visible in the job log
-# rather than assumed.
-#
-# The real risk of a longer window is not time, it is data quality: Yahoo's old
-# NSE history carries bad ticks and missing corporate actions, and one spurious
-# print sets a permanent phantom high that pins a stock at "-90% from ATH"
-# forever. ATHDate travels with every row so such a peak can be seen rather
-# than trusted -- the screener shows it on hover over % ATH.
-ATH_HISTORY_PERIOD: Final[str] = "20y"
 
 
 # ── Release snapshots ────────────────────────────────────────────────────────

@@ -171,8 +171,12 @@ def system_universe(system: str, base: pd.DataFrame, extra: pd.DataFrame) -> pd.
     list is only a candidate list; the current 750 always has priority.
     """
     if system == xu.SYSTEM_1000:
-        # The 750 with its own rows and tags, then NSE's other 250 (NIFTY NANOCAP 250).
-        return pd.concat([base, nanocap_250(base, extra)], ignore_index=True)
+        # The 750 with its own rows and tags, then NSE's other 250 (NIFTY NANOCAP 250). NSE's own Nifty 1000 file
+        # decides who is in (owner, 2 Dec 2026, S263 C-F8): a Total Market stock that file does not list
+        # (HEGRAPHITE, added to the Total Market on 27 Nov) is not ranked under the 1000, as its book leaves it out.
+        listed = set(extra["Symbol"].astype(str).str.strip().str.upper()) if len(extra) and "Symbol" in extra else set()
+        core = base[base["Symbol"].astype(str).str.upper().isin(listed)] if listed else base
+        return pd.concat([core, nanocap_250(base, extra)], ignore_index=True)
     nano = effective_nano(base, extra)
     if system == xu.SYSTEM_NANO:
         return nano
@@ -201,8 +205,32 @@ def list_market_caps(symbols: list[str], path: str = LIST_PATH) -> pd.Series:
     listed = pd.read_csv(_pack(path)) if os.path.exists(path) else None
     if listed is None or "MarketCapCr" not in listed.columns:
         return pd.Series(dtype=float)
-    caps = listed.set_index("Symbol")["MarketCapCr"] * 1e7
-    return caps.reindex(symbols).dropna()
+    listed["Symbol"] = listed["Symbol"].astype(str).str.strip().str.upper()
+    caps = listed.drop_duplicates("Symbol").set_index("Symbol")["MarketCapCr"] * 1e7
+    return _by_price_ticker(caps, symbols, path).dropna()
+
+
+def _list_tickers(symbols, path: str = LIST_PATH) -> dict[str, str]:
+    """{price ticker: list ticker}: the inverse of the S227 rename members() applies.
+
+    members() ranks a renamed stock under the ticker its prices are filed under (SHUKRAPHAR), while
+    NSE's market-cap snapshot and the month-end list carry NSE's new ticker (SHUKRAMED). A cap is
+    looked up under the list ticker and reported under the ranked one (audit C02-005, 2 Dec 2026).
+    """
+    try:
+        listed = set(pd.read_csv(_pack(path))["Symbol"].astype(str).str.strip().str.upper())
+    except (OSError, KeyError, ValueError):
+        return {}
+    wanted = set(symbols)
+    return {a["new_symbol"]: new for new, a in price_tickers(listed).items() if a["new_symbol"] in wanted}
+
+
+def _by_price_ticker(caps: pd.Series, symbols, path: str = LIST_PATH) -> pd.Series:
+    """`caps` (indexed by NSE's ticker) read for `symbols` (the ranked tickers), indexed by the latter."""
+    back = _list_tickers(symbols, path)
+    out = caps.reindex([back.get(s, s) for s in symbols])
+    out.index = list(symbols)
+    return out
 
 
 def system_market_caps(symbols, nse_path: str | None = None, list_path: str = LIST_PATH) -> pd.Series:
@@ -220,7 +248,7 @@ def system_market_caps(symbols, nse_path: str | None = None, list_path: str = LI
     path = nse_path or REPO_MCAP_FILE
     try:
         nse = pd.read_csv(_pack(path)).set_index("Symbol")["MarketCap"]
-        nse = pd.to_numeric(nse[~nse.index.duplicated()], errors="coerce").reindex(symbols)
+        nse = _by_price_ticker(pd.to_numeric(nse[~nse.index.duplicated()], errors="coerce"), symbols, list_path)
     except (OSError, KeyError, ValueError):
         nse = pd.Series(index=symbols, dtype=float)
     missing = [s for s in symbols if pd.isna(nse.get(s))]

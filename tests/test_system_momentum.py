@@ -15,14 +15,14 @@ from src.engine import system_momentum as sm
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_the_lists_month_ends_become_a_timeline():
-    raw = {"months": {"2026-09-30": {"effective_from": "2026-10-01", "symbols": ["A", "B", "D"]},
-                      "2026-08-31": {"effective_from": "2026-09-01", "symbols": ["A", "B", "C"]}}}
-    h = sm.nano_history(raw)
-    # Effective on the 1st, so it answers for the close that signals the month (as index_universe does).
-    assert h["baseline"] == {"date": "2026-08-31", "symbols": ["A", "B", "C"]}
-    assert h["changes"] == [{"date": "2026-09-30", "added": ["D"], "removed": ["C"]}]
-    assert sm.nano_history({"months": {}}) is None
+def test_nano_momentum_reads_the_records_timeline():
+    """S259 item 8: one Nano Cap timeline. The list dated 30 Oct 2026 (a Friday; effective 1 Nov) answers for
+    the 30 Oct signal close, as in the record, not from 31 Oct."""
+    from src.engine import systems
+
+    h = sm.membership("nano")
+    assert h == systems.nano_history()
+    assert "2026-10-30" in [c["date"] for c in h["changes"]]
 
 
 def test_each_system_reads_its_own_file_against_its_own_members():

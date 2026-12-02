@@ -182,8 +182,9 @@ PROTECTED_SUPERSEDED_ONLY: dict[str, str] = {
 
 # A scheduled run deletes at most this many keys; a larger plan waits for a
 # person to dispatch it with the count (owner, 2026-10-07). The weekly prune
-# deletes a handful (2 on 4 Oct).
-SCHEDULED_MAX_DELETES = 50
+# deletes a handful (2 on 4 Oct). Raised to 100 (owner, 2 Dec 2026, S263 B4): weekly churn reached 68 and 74 keys
+# (22 and 29 Nov), so every Sunday run stopped and waited for a hand dispatch.
+SCHEDULED_MAX_DELETES = 100
 
 
 def _protected(dataset: str) -> bool:

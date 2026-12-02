@@ -299,3 +299,15 @@ def test_short_columns_names_recent_leavers_only():
     f.loc[f.index > "2026-10-29", "RECENT"] = None
     f.loc[f.index > "2026-07-10", "LONGGONE"] = None
     assert sync.short_columns(f, pd.Timestamp("2026-11-30")) == ["RECENT"]
+
+
+def test_one_sector_map_for_the_record_and_the_backtest(monkeypatch):
+    # S263 C-F3/F4 (owner, 2 Dec 2026): today's list, then NSE's own past sector, then TradingView's vote,
+    # then a group of its own; never one shared "Other".
+    from src.engine import backtest_page as bp
+    monkeypatch.setattr(bp, "historical_sectors", lambda: {"LEFTCO": "Realty", "BOTH": "Power"})
+    monkeypatch.setattr(fm, "industry_for", lambda syms: {s: ("Chemicals" if s == "VOTED" else "Other") for s in syms})
+    sec, unlabelled = bp.industry_map(["NOW", "LEFTCO", "VOTED", "NOPE", "BOTH"], {"NOW": "Healthcare", "BOTH": "Textiles"})
+    assert sec["NOW"] == "Healthcare" and sec["BOTH"] == "Textiles"        # today's list first
+    assert sec["LEFTCO"] == "Realty"                                       # NSE's past sector before the vote
+    assert sec["VOTED"] == "Chemicals" and sec["NOPE"] == "Unlabelled · NOPE" and unlabelled == 1

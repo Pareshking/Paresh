@@ -57,9 +57,9 @@ def frame_for(close: pd.DataFrame, columns, end: pd.Period, to_latest: bool) -> 
 def industry_map(columns, current: dict[str, str]) -> tuple[dict[str, str], int]:
     """The industry each stock is capped under, and how many no list places.
 
-    The current lists (`current`), then TradingView mapped to NSE's names, then
-    data/reference/historical_industries.csv (NSE's sector for the names that left
-    before today's lists, looked up 3 Oct 2026). A stock nothing places is its own
+    The current lists (`current`), then data/reference/historical_industries.csv (NSE's
+    sector for the names that left before today's lists, looked up 3 Oct 2026), then
+    TradingView mapped to NSE's names. A stock nothing places is its own
     group, not one shared "Other" the cap would squeeze. The page and the weekly
     reference use this one map, so their "as tested" figures are the same run.
     """
@@ -67,16 +67,23 @@ def industry_map(columns, current: dict[str, str]) -> tuple[dict[str, str], int]
 
     cols = list(columns)
     sec = dict(current)
+    # NSE's own past sector before TradingView's vote (owner, 2 Dec 2026, S263 C-F3): the vote is right for 65% of
+    # the names that left (82% on today's members), NSE's sector is the label the index carried.
+    past = historical_sectors()
+    sec.update({c: past[c] for c in cols if c not in sec and c in past})
     sec.update(former_members.industry_for([c for c in cols if c not in sec]))
-    try:
-        past_frame = pd.read_csv(HISTORICAL_INDUSTRIES)
-        past = dict(zip(past_frame["NSE_SYMBOL"], past_frame["SECTOR"]))
-    except (OSError, ValueError, KeyError):
-        past = {}
-    sec.update({c: past[c] for c in cols if sec.get(c, "Other") == "Other" and c in past})
     unlabelled = [c for c in cols if sec.get(c, "Other") == "Other"]
     sec.update({c: f"Unlabelled · {c}" for c in unlabelled})
     return sec, len(unlabelled)
+
+
+def historical_sectors() -> dict[str, str]:
+    """NSE's sector for the names that left before today's lists (data/reference/historical_industries.csv)."""
+    try:
+        past_frame = pd.read_csv(_pack(HISTORICAL_INDUSTRIES))
+        return dict(zip(past_frame["NSE_SYMBOL"].astype(str), past_frame["SECTOR"].astype(str)))
+    except (OSError, ValueError, KeyError):
+        return {}
 
 
 def index_file_industries() -> dict[str, str]:

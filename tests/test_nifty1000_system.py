@@ -177,3 +177,13 @@ def test_f7_the_new_tags_have_display_names():
     for names in (table_names, stock_names):
         # Owner, 23 Nov 2026: the Nifty 1000's other 250 are "Nano Cap" (was "Nanocap 250").
         assert names["NANO250"] == "Nano Cap" and names["NANO"] == "> ₹2,000 Cr"
+
+
+def test_nse_s_own_nifty_1000_file_decides_who_is_in():
+    # S263 C-F8 (owner, 2 Dec 2026): a Total Market stock NSE's Nifty 1000 file does not list is not ranked under the 1000.
+    base = _rows(["A", "B", "HEGRAPHITE"], tag="MICRO250")
+    n1000 = _rows(["A", "B", "X"], tag=xu.NANOCAP_250_SHORT)
+    u = xl.system_universe(xu.SYSTEM_1000, base, n1000)
+    assert u["Symbol"].tolist() == ["A", "B", "X"]
+    # without NSE's file the 750 stands as it is
+    assert xl.system_universe(xu.SYSTEM_1000, base, n1000.iloc[0:0])["Symbol"].tolist() == ["A", "B", "HEGRAPHITE"]
