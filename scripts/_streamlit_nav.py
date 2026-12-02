@@ -58,8 +58,17 @@ NAV_DIAGNOSTIC_SELECTORS = NAV_CONTAINERS + (
 
 
 # Why the last _open_custom_popover call could not open the menu, for the
-# report. Empty when it opened.
+# report. Empty when it opened. Mutated in place, never rebound, so a probe that
+# imported the name reads the current value (production_qa.py prints it).
 LAST_OPEN_DIAGNOSIS: list[str] = []
+# The diagnosis when no menu button is on screen. That is the design on a
+# desktop (every page is in the bar since 21 Nov 2026, and the button is
+# hidden), so it is not a menu that "did not open".
+NO_MENU_BUTTON = "no menu button found"
+# The first entry missing_pages returns when the menu button IS on screen but
+# would not open: a reader there cannot reach any page from the menu. Not a
+# page name, so it cannot be mistaken for one (S264 C10-004).
+MENU_DID_NOT_OPEN = "(the navigation menu did not open)"
 
 _MENU_BUTTONS = (
     '[data-testid="stPopoverButton"]',
@@ -137,7 +146,7 @@ def _open_custom_popover(frame) -> bool:
         except Exception:
             pass
     if button is None:
-        LAST_OPEN_DIAGNOSIS.append("no menu button found")
+        LAST_OPEN_DIAGNOSIS.append(NO_MENU_BUTTON)
         return False
 
     # A second click only if the first one did not take: a rerun that lands
@@ -331,25 +340,47 @@ def open_page(frame, name: str, page=None) -> str:
     raise LookupError(f"no navigation control found for page {name!r}")
 
 
+def _visible_texts(items) -> list[str]:
+    """The text of each item a reader can see; hidden ones are skipped."""
+    out = []
+    for i in range(items.count()):
+        item = items.nth(i)
+        if item.is_visible():
+            out.append(item.inner_text(timeout=3_000).strip())
+    return out
+
+
 def missing_pages(frame, names, page=None) -> list[str]:
-    """Which of `names` cannot be reached at all.
+    """Which of `names` a reader cannot reach from what is on screen.
 
     A page hidden inside the overflow dropdown is PRESENT, so this opens each
     dropdown before concluding anything is missing -- the check it replaces
     counted only visible controls and would have called eight of eleven pages
     missing on a phone.
+
+    Only VISIBLE controls count. Below 1024 px the desktop link row is hidden
+    by CSS but still in the DOM, and `inner_text` reads hidden text, so reading
+    every link called all eleven pages reachable on a phone whatever the menu
+    held (measured on the live app, 2 Dec 2026: 11 hidden links read at 390,
+    375 and 360 px).
+
+    When the menu button is on screen but the menu would not open, the list
+    starts with MENU_DID_NOT_OPEN, and LAST_OPEN_DIAGNOSIS says why; any page
+    names after it were not on screen anywhere else either. It used to return
+    [] there whenever the button existed, so a phone whose menu would not open
+    passed reachability (S264 C10-004). No menu button at all is the desktop
+    design, and then the bar's own links are what is read.
     """
     reachable: set[str] = set()
 
     menu_opened = _open_custom_popover(frame)
+    button_would_not_open = not menu_opened and LAST_OPEN_DIAGNOSIS != [NO_MENU_BUTTON]
 
     for sel in ('[data-testid="stPageLink"]',
                 '[data-testid="stTopNavLink"]',
                 '[data-testid="stSidebarNavLink"]'):
         try:
-            items = frame.locator(sel)
-            for i in range(items.count()):
-                reachable.add(items.nth(i).inner_text(timeout=3_000).strip())
+            reachable.update(_visible_texts(frame.locator(sel)))
         except Exception:
             pass
 
@@ -359,35 +390,23 @@ def missing_pages(frame, names, page=None) -> list[str]:
             sections.nth(i).click(timeout=8_000)
             if page is not None:
                 page.wait_for_timeout(400)
-            items = frame.locator('[data-testid="stTopNavDropdownLink"]')
-            for j in range(items.count()):
-                reachable.add(items.nth(j).inner_text(timeout=3_000).strip())
+            reachable.update(_visible_texts(
+                frame.locator('[data-testid="stTopNavDropdownLink"]')))
             sections.nth(i).click(timeout=4_000)
     except Exception:
         pass
 
     try:
-        tabs = frame.get_by_role("tab")
-        for i in range(tabs.count()):
-            reachable.add(tabs.nth(i).inner_text(timeout=3_000).strip())
+        reachable.update(_visible_texts(frame.get_by_role("tab")))
     except Exception:
         pass
 
     missing = [n for n in names
               if not any(n == r or n in r for r in reachable)]
     _close_custom_popover(frame)
-    # A hamburger that would not open cannot be read, so there the button's
-    # presence is taken as the navigation contract. A hamburger that DID open
-    # has just been read, and what it lacks is missing.
-    #
-    # This used to return [] whenever the button existed, opened or not -- so
-    # a page dropped from the menu passed reachability on every viewport. The
-    # full walk could not catch it either: open_page falls back to the page's
-    # direct URL, which works whether or not the menu links to it.
-    if missing and not menu_opened:
-        try:
-            if frame.locator('[data-testid="stPopoverButton"]').count():
-                return []
-        except Exception:
-            pass
+    # The full walk cannot catch a page dropped from the menu either: open_page
+    # falls back to the page's direct URL, which works whether or not the menu
+    # links to it.
+    if button_would_not_open:
+        return [MENU_DID_NOT_OPEN, *missing]
     return missing
