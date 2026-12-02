@@ -344,6 +344,28 @@ def _adjusted_frames_shared(
     return adjusted, applied, _price_hash(adjusted.get("adj_close"))
 
 
+@st.cache_resource(show_spinner=False, ttl=3600, max_entries=4)
+def _adjusted_deep_shared(
+    deep_hash: str, events_key: str, _deep: pd.DataFrame, _events: list
+) -> tuple[pd.DataFrame | None, int, str]:
+    """The deep history (Screener's whole store) through the same corporate-action pass (S264 C01-005).
+
+    The Portfolio's periods, drawdown and risk and the Dashboard's book risk read these closes
+    directly. Before this they skipped the pass the ranking gets, so a split Screener had not yet
+    restated would have read there as a real loss. run_backtest runs the pass again on what it is
+    given; that does nothing a second time, since a neutralised step is no longer in the prices.
+
+    Kept apart from _adjusted_frames_shared so the events applied to the ranking's frames, which
+    key the ranking cache, stay what they were. Returns (None, 0, deep_hash) when nothing applies,
+    so the caller keeps its own frame and fingerprint.
+    """
+    adjusted, applied = adjust_ohlc({"close": _deep}, _events)
+    if not applied:
+        return None, 0, deep_hash
+    out = adjusted["close"]
+    return out, len(applied), _price_hash(out)
+
+
 def _adjust_for_corporate_actions(
     price_hash: str, events_key: str, _frames: dict, _events: list
 ) -> tuple[dict, list, str]:
@@ -888,6 +910,15 @@ def load_all_data(indices: list[str], system: str = SYSTEM_750):
             _ca_key = actions_digest(_ca_applied)
             adj_close, close_p = _adj["adj_close"], _adj["close"]
             pipeline.remember_fingerprint(adj_close, _adj_close_hash)  # read by the pages (S208)
+            if _deep_adj_close is not None:
+                _deep_out, _deep_n, _deep_hash = _adjusted_deep_shared(
+                    pipeline.known_fingerprint(_deep_adj_close), actions_digest(_ca_events),
+                    _deep_adj_close, _ca_events,
+                )
+                metrics.note("corporate_actions_applied_deep", _deep_n)
+                if _deep_out is not None:
+                    _deep_adj_close = _shared(_deep_out)
+                    pipeline.remember_fingerprint(_deep_adj_close, _deep_hash)  # read by the pages (S208)
             if _src.intraday:
                 high_p, low_p = _adj["high"], _adj["low"]
 
@@ -1028,6 +1059,7 @@ calc = data["calc"]
 rank_df = data["rank_df"]
 adj_close = data["adj_close"]
 deep_adj_close = data.get("deep_adj_close")
+# Both are past the corporate-action pass, so the fallback reads the same basis (S264 C01-005).
 if deep_adj_close is None or deep_adj_close.empty:
     deep_adj_close = adj_close
 high_prices = data["high_prices"]

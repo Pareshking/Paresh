@@ -788,12 +788,12 @@ def _calculate_backtest_metrics(
     # statistically indistinguishable from zero (1.4 sigma) was being presented
     # as overwhelming evidence (13 sigma), beside a number printed to two
     # decimals. Convert to the daily Sharpe, take the standard error there, and
-    # scale back up: SE(S_ann) = sqrt(252) * sqrt((1 + S_ann^2/504) / n).
-    _ANNUALISATION = 252.0
+    # scale back up: SE(S_ann) = sqrt(252) * sqrt((1 + S_ann^2/504) / n), with 252 the
+    # config's SESSIONS_PER_YEAR, as every other annualisation here (S264 C01-009).
     if n_days > 1:
-        _s_period = strat_sharpe / np.sqrt(_ANNUALISATION)
+        _s_period = strat_sharpe / np.sqrt(SESSIONS_PER_YEAR)
         sharpe_stderr_iid = float(
-            np.sqrt(_ANNUALISATION) * np.sqrt((1.0 + 0.5 * _s_period**2) / n_days)
+            np.sqrt(SESSIONS_PER_YEAR) * np.sqrt((1.0 + 0.5 * _s_period**2) / n_days)
         )
     else:
         _s_period = float("nan")
