@@ -2,6 +2,9 @@
 
 
 ## 2026-12-02
+- Prices: a stock split, bonus or consolidation that falls on a day the price store has no close for the stock is now caught and taken out of the history, when NSE's own action list names it. Before, the step was missed and read as a fall of a half or two thirds. No stock is affected today (S264).
+- Prices: one corporate action listed twice by NSE (under two dates, or with day and month swapped) is applied once, with the yearly list's terms. The long price file behind "History from 2010" changes for four small stocks before 2025 (AJOONI, MARSHALL, VIKASECO, TEXRAIL); no rank changes (S264).
+- Prices: dividend texts in NSE's short forms ("INTDV/SPDV - RS 170 & 25") are read in full, every amount added once. 51 dividends read a different amount; none changes a price (S264).
 - Backtest and Guide: every place that states when a trade is made now gives the same rule. The settings help, "What was tested" and the Guide's five steps still said "ranked on the month's last close, bought the next session" (S264).
 - Backtest: a run that rebalances every N sessions ranks on its own day's index list. It used to read the next month's list, so it bought stocks up to three weeks before they joined the index. Monthly runs and the record do not change (S264).
 - Backtest: a Midcap or Smallcap run whose own index could not be read now says so under "Why the Nifty 500". Before, it was measured against the Nifty 500 and the page did not say why (S264).
