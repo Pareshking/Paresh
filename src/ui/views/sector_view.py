@@ -757,8 +757,11 @@ def section_inside(ld: sp.Leads, shares: list[sp.Share], board: pd.DataFrame, ra
             v, leaders = {"ema50": None, "near": None, "pass": None, "top50": None, "med3": None}, ""
         vals = {"b3": _r(s.b3, 0), "b1": _r(s.b1, 0), "now": _r(s.now, 0), "ema50": _r(v["ema50"], 0), "near": _r(v["near"], 0),
                 "pass": v["pass"], "top50": v["top50"], "med3": _r(v["med3"]), "leaders": leaders}
-        txt = {k: ("–" if vals[k] is None else f"{vals[k]:.0f}%") for k in ("b3", "b1", "now", "ema50", "near")}
-        txt["med3"] = sg(vals["med3"], 1, "%")
+        # The text is rounded once from the unrounded share, half up, as the heading above it (S264 C09-035: 5 of 8,
+        # 62.5%, read 63% in the heading and 62% in the row); `vals` keep `_r` for the bars and the sort only.
+        raw = {"b3": s.b3, "b1": s.b1, "now": s.now, "ema50": v["ema50"], "near": v["near"]}
+        txt = {k: ("–" if vals[k] is None else f"{_fmt.fixed(raw[k], 0)}%") for k in ("b3", "b1", "now", "ema50", "near")}
+        txt["med3"] = sg(v["med3"], 1, "%")
         # The reference row has no leaders of its own (blank); a group too small today reads "–", footnoted below.
         txt["leaders"] = leaders or (mw.NOT_APPLICABLE if ref else mw.DASH)
         return {"name": f"The {uni}" if ref else sh(s.name), "sub": f"{s.stocks} stocks", "ref": ref, "v": vals, "t": txt,

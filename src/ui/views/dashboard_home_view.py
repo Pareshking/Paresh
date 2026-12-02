@@ -385,10 +385,10 @@ def section_book(bm: di.BookMonth, since: float | None, since_mkt: float | None,
     rows = [{"name": "Nifty Total Market", "sub": "NSE, about 750 stocks"}, {"name": "The book", "sub": "After costs", "bold": True}]
     rows += [{"name": MOMENTUM_NAMES[k], "sub": "NSE"} for k in order]
     cur = [bm.market_mtd, bm.book_mtd] + [mom[k] for k in order]
-    periods, values = [{"key": "cur", "label": f"{month} so far"}], {"cur": [_r2(v) for v in cur]}
+    periods, values = [{"key": "cur", "label": f"{month} so far"}], {"cur": [_unrounded(v) for v in cur]}
     if prev:
         periods.append({"key": "prev", "label": prev["label"]})
-        values["prev"] = [_r2(prev.get("market")), _r2(prev.get("book"))] + [_r2(prev["momentum"].get(k)) for k in order]
+        values["prev"] = [_unrounded(prev.get("market")), _unrounded(prev.get("book"))] + [_unrounded(prev["momentum"].get(k)) for k in order]
     every = [v for vs in values.values() for v in vs if v is not None] + [0.0]
     lo_s, hi_s, step = _month_scale(min(every), max(every))
     n = int(round((hi_s - lo_s) / step))
@@ -435,8 +435,10 @@ def index_late_note(idx_end: pd.Timestamp, as_of: pd.Timestamp, names: str = "Ni
             f"the book’s are to {pd.Timestamp(as_of):%-d %b}.")
 
 
-def _r2(v):
-    return None if v is None or not np.isfinite(v) else round(float(v), 2)
+def _unrounded(v):
+    """A month figure for the chart and its table, unrounded: both round once, half up, as the tile and the lede do
+    (S264 C08-035: rounded to 2 dp first, 1.245 read +1.3% in the chart and +1.2% on the tile). None when missing."""
+    return None if v is None or not np.isfinite(v) else float(v)
 
 
 def _turnover_html(t: di.Turnover | None, industry: pd.Series) -> str:

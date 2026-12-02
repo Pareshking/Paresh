@@ -25,6 +25,7 @@ from src.ui import page_kit as kit
 from src.ui.formats import price as _fmt_price
 from src.ui.views.dashboard_home_view import HOME_CSS, emit, html_of, sg
 from src.ui.views.portfolio_page import PF_CSS, _head, _kpis, _sec, dshort, inr, pct, short, tone
+from src.engine.exit_watch import WATCH_EMA_CUSHION, WATCH_HIGH_CUSHION   # the Watch margins, not retyped (S264 C08-001)
 from src.loaders.app_pack import resolve as _pack
 
 e = html.escape
@@ -395,8 +396,8 @@ def section_hold(p: Plan) -> list:
                  f'<td class="dh-num ac-trail">{_rk(tr[0])}</td><td class="dh-num ac-trail">{_rk(tr[1])}</td>'
                  f'<td class="dh-num"><b>{_rk(tr[2])}</b></td>'
                  f'<td class="dh-num">{e(buf)}</td>'
-                 f'<td class="dh-num {"dh-watch" if pd.notna(ema) and ema < 0.03 else ""}">{"–" if pd.isna(ema) else f"{ema * 100:.1f}%"}</td>'
-                 f'<td class="dh-num {"dh-watch" if pd.notna(hi) and hi < 0.03 else ""}">{"–" if pd.isna(hi) else f"{hi * 100:.1f}%"}</td>'
+                 f'<td class="dh-num {"dh-watch" if pd.notna(ema) and ema < WATCH_EMA_CUSHION else ""}">{"–" if pd.isna(ema) else f"{ema * 100:.1f}%"}</td>'
+                 f'<td class="dh-num {"dh-watch" if pd.notna(hi) and hi < WATCH_HIGH_CUSHION else ""}">{"–" if pd.isna(hi) else f"{hi * 100:.1f}%"}</td>'
                  f'<td class="ac-wide">{e(r["why"] or nearest_rule(r, p.rules))}</td>'
                  f'<td class="dh-num {tone(None if ret is None else ret)}">{pct(None if ret is None else ret * 100)}</td></tr>')
     return _sec([_head("ac-hold", "Hold", "closest to a sale first"),

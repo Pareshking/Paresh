@@ -441,6 +441,14 @@ def holdings_spec(p: Page) -> dict:
     hc = int(round((1 - float(p.cfg.get("high_pct", 0.8))) * 100))
     cut = int(p.cfg.get("buffer_n", 40))
     word = {"strong": ("Strong", "up"), "turning": ("Turning", "turning"), "weak": ("Weak", "down")}
+    # Past a sell rule's line or not: exit_watch's own test on the unrounded figures, as Actions reads it. The
+    # figures go to the page unrounded and are rounded there for display only (S264 C09-003: rounded to 1 dp first,
+    # 19.96% below the high counted as past −20%, which the engine keeps, and 0.04% below the 50D EMA did not count
+    # as below it, which the engine sells).
+    from src.engine.exit_watch import Rules, assess
+    ok = assess(p.rank_df, [str(s) for s in t["Symbol"]], Rules(buffer_n=cut, high_pct=float(p.cfg.get("high_pct", 0.8))))
+    ok = ok.set_index("Symbol") if len(ok) else pd.DataFrame(columns=["EMA ok", "High ok"])
+    ema_ok, high_ok = ok.get("EMA ok", pd.Series(dtype=object)), ok.get("High ok", pd.Series(dtype=object))
     rows = []
     for _, h in t.iterrows():
         s = str(h["Symbol"])
@@ -461,7 +469,10 @@ def holdings_spec(p: Page) -> dict:
                      # stopped the whole page (1 Dec 2026, Nano Cap: "Out of range float values ... nan").
                      "dayp": None if pd.isna(h.get("Day P&L %")) else float(h.get("Day P&L %") or 0), "pnl": round(float(h["P&L since Rebalance (₹)"])),
                      "ret": float(h["Return since Entry %"]),
-                     "ema": None if pd.isna(ema) else round(float(ema), 1), "hi": None if pd.isna(hi) else round(float(hi), 1),
+                     "ema": None if pd.isna(ema) else float(ema), "hi": None if pd.isna(hi) else float(hi),
+                     # A figure on file means the stock is ranked, so exit_watch has its flag.
+                     "ema_out": bool(pd.notna(ema) and not ema_ok.get(s, True)),
+                     "hi_out": bool(pd.notna(hi) and not high_ok.get(s, True)),
                      "r3": tr[0], "r1": tr[1], "rn": tr[2]})
     val = sum(x["val"] for x in rows)
     prev = float(pd.to_numeric(t["Previous Value (₹)"], errors="coerce").sum())
@@ -469,8 +480,8 @@ def holdings_spec(p: Page) -> dict:
     dayr = float(pd.to_numeric(t["Day P&L (₹)"], errors="coerce").sum())
     foot = {"val": val, "w": float(sum(x["w"] for x in rows)), "day": (val / prev - 1) * 100 if prev else 0.0, "dayr": dayr,
             "pnl": float(sum(x["pnl"] for x in rows)), "since_fill": (val / rebal - 1) * 100 if rebal else 0.0,
-            "below_ema": sum(1 for x in rows if x["ema"] is not None and x["ema"] < 0),
-            "past_high": sum(1 for x in rows if x["hi"] is not None and x["hi"] <= -hc),
+            "below_ema": sum(1 for x in rows if x["ema_out"]),
+            "past_high": sum(1 for x in rows if x["hi_out"]),
             "past_rank": sum(1 for x in rows if x["rn"] is None or x["rn"] > cut)}
     fill = pd.to_datetime(p.meta.get("fill_date"), errors="coerce")
     fill_s = dshort(fill) if pd.notna(fill) else ""

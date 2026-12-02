@@ -829,6 +829,17 @@ document.addEventListener('DOMContentLoaded', function() {{
     if (!table) return;
     const thList = table.querySelectorAll('thead tr th');
     const tbody = table.querySelector('tbody');
+    // S264 C07-001. The house minus (U+2212, formats.MINUS) is not a minus to parseFloat: "−3.0" read NaN and every
+    // pair with a negative cell fell to text order. A date ("28 Oct 2026", "28 Oct", ISO) sorts as a date, not as
+    // the number 28.
+    const minus = t => t.replace(/−/g, '-');
+    const MONS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const asDate = t => {{
+        let m = /^(\\d{{1,2}}) ([A-Z][a-z]{{2}})(?: (\\d{{4}}))?$/.exec(t);
+        if (m && MONS.includes(m[2])) return (+(m[3] || 0)) * 10000 + (MONS.indexOf(m[2]) + 1) * 100 + (+m[1]);
+        m = /^(\\d{{4}})-(\\d{{2}})-(\\d{{2}})(?:[ T][\\d:.]+)?$/.exec(t);
+        return m ? (+m[1]) * 10000 + (+m[2]) * 100 + (+m[3]) : null;
+    }};
 
     thList.forEach((th, colIdx) => {{
         let currentDir = 'none';
@@ -865,16 +876,22 @@ document.addEventListener('DOMContentLoaded', function() {{
                 const blankB = (txtB === '–' || txtB === '');
                 if (blankA || blankB) return (blankA === blankB) ? 0 : (blankA ? 1 : -1);
 
+                const dateA = asDate(txtA), dateB = asDate(txtB);
+                if (dateA !== null && dateB !== null) {{
+                    return currentDir === 'asc' ? (dateA - dateB) : (dateB - dateA);
+                }}
+
+                // "– 0" is the level cell: its en dash is stripped with the arrows (the em dash stripped before is in no cell).
                 if (txtA.startsWith('▲') || txtA.startsWith('▼') || txtA.startsWith('–')) {{
-                    let numA = parseFloat(txtA.replace(/[▲▼—\\s]/g, '')) * (txtA.startsWith('▼') ? -1 : 1);
-                    let numB = parseFloat(txtB.replace(/[▲▼—\\s]/g, '')) * (txtB.startsWith('▼') ? -1 : 1);
+                    let numA = parseFloat(txtA.replace(/[▲▼–—\\s]/g, '')) * (txtA.startsWith('▼') ? -1 : 1);
+                    let numB = parseFloat(txtB.replace(/[▲▼–—\\s]/g, '')) * (txtB.startsWith('▼') ? -1 : 1);
                     if (!isNaN(numA) && !isNaN(numB)) {{
                         return currentDir === 'asc' ? (numA - numB) : (numB - numA);
                     }}
                 }}
 
-                let cleanA = txtA.replace(/[₹,×%+#]/g, '').trim();
-                let cleanB = txtB.replace(/[₹,×%+#]/g, '').trim();
+                let cleanA = minus(txtA.replace(/[₹,×%+#]/g, '')).trim();
+                let cleanB = minus(txtB.replace(/[₹,×%+#]/g, '')).trim();
                 let valA = parseFloat(cleanA);
                 let valB = parseFloat(cleanB);
 
