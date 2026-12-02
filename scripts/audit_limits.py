@@ -115,13 +115,14 @@ RAW_CLOSE_BELOW_LOW = 137           # all in series T0 (docs/PRICE_PIPELINE.md)
 RAW_CLOSE_ABOVE_HIGH = 103
 RAW_AVG_OUTSIDE_RANGE = 1372        # rounding on tiny volumes
 RAW_ISIN_CHANGED = 0                # a symbol change whose ISIN changed: a different company
-# S264 C10-015 (2 Dec 2026): symbol changes neither isin_history.csv (2011 - 2021) nor today's
-# equity_l.csv can judge. RAW_ISIN_CHANGED cannot see them, so their count may not grow unseen.
-# 159 of 324: 137 before Jun 2011, 3 dated 2019 for symbols gone before 2011, 19 after Jun 2021
-# (old symbol listed after 2021, or the new one not listed today). Measured on the published long file
-# (1 Dec, 1,533 stocks) and the reference files of 1 Dec (ddf0fd4); the old rule on the same inputs
-# gives run 46574959032's 226 and 98 exactly. A new entry needs its ISINs checked by hand.
-RAW_NO_ISIN_HISTORY = 159
+# S264 C10-015 (2 Dec 2026): symbol changes up to June 2021 that isin_history.csv (2011 - 2021) cannot
+# judge, so RAW_ISIN_CHANGED cannot see them: 137 before Jun 2011 and 3 dated 2019 for symbols gone before
+# 2011. Fixed history, so a rise means a back-dated NSE entry or an old stock new to the file: check its ISINs
+# by hand. Measured on the published long file (1 Dec, 1,533 stocks) and the reference files of 1 Dec
+# (ddf0fd4); the old rule on the same inputs gives run 46574959032's 226 and 98 exactly. The 19 after June
+# 2021 that neither list can judge (renames of companies listed since) are reported as
+# "after the ISIN history, not judged" and held by no limit: each would hold the Saturday file back.
+RAW_NO_ISIN_HISTORY = 140
 RAW_HOLIDAY_COPIES = 73             # sessions the build drops
 
 # verify_bse_fill.py, bse_fill_verify.json: days taken from BSE.

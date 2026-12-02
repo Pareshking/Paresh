@@ -3,7 +3,8 @@
 isin_history.csv covers 22 Jun 2011 - 4 Jun 2021, so a change after it read "no ISIN
 history", which no limit read: RAW_ISIN_CHANGED (a different company) could not fail for
 it. The new symbol's ISIN after 2021 is today's, from equity_l.csv, as bse_fill.nse_isins
-takes it; the "no ISIN history" count left over is a limit of its own.
+takes it. The "no ISIN history" count up to 2021 is a limit of its own; a change after it
+that neither list judges is reported under its own verdict and holds nothing back.
 """
 from __future__ import annotations
 
@@ -56,7 +57,7 @@ def test_a_change_after_the_isin_history_is_judged_on_todays_isin(tmp_path):
         "OTHERNEW": "ISIN changed",             # another issuer: a different company
         "SPLITNEW": "same issuer, another ISIN today",
         "PURENEW": "same ISIN",
-        "DELISTNEW": "no ISIN history",         # the new symbol is not listed today
+        "DELISTNEW": arb.NOT_JUDGED_AFTER,      # the new symbol is not listed today
         "NEW2009": "no ISIN history",           # before isin_history begins
     }
     assert lin.loc["OTHERNEW", "isin_after"] == "INE999Z01019"
@@ -70,3 +71,13 @@ def test_another_company_after_2021_now_breaks_the_isin_limit(tmp_path):
     limits = [lim for lim in al.LONG_LIMITS if lim.file == "raw_summary.json"]
     assert al.check({"raw_summary.json": raw}, limits) == [
         "raw_summary.json: symbol_changes / ISIN changed: 1 > 0 allowed"]
+
+
+def test_an_unjudged_change_after_2021_is_reported_but_holds_nothing_back(tmp_path):
+    lin = _lineage(tmp_path)
+    counts = lin["verdict"].value_counts().to_dict()
+    counts.pop("ISIN changed")
+    counts[arb.NOT_JUDGED_AFTER] = 500
+    raw = {"bar_exceptions": {}, "calendar": {}, "symbol_changes": counts}
+    limits = [lim for lim in al.LONG_LIMITS if lim.file == "raw_summary.json"]
+    assert al.check({"raw_summary.json": raw}, limits) == []

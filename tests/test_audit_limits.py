@@ -41,7 +41,8 @@ LONG = {
     "raw_summary.json": {
         "bar_exceptions": {"average price outside the range": 1372, "close below low": 137,
                            "close above high": 103},
-        "symbol_changes": {"no ISIN history": 159, "same ISIN": 154, "same issuer, another ISIN today": 11},
+        "symbol_changes": {"no ISIN history": 140, "same ISIN": 154, "same issuer, another ISIN today": 11,
+                           "after the ISIN history, not judged": 19},
         "calendar": {"dropped by the build (a holiday copy?)": 73},
     },
     "bse_fill_verify.json": {"share_of_cells_with_a_reference": 0.9858, "outlier_cells": 42},
@@ -78,7 +79,7 @@ def test_todays_history_audit_passes():
     ("summary.json", ("big_moves", "down disputed"), 3),
     ("screener_summary.json", ("level_shifts_ours_moved",), 266),
     ("raw_summary.json", ("calendar", "dropped by the build (a holiday copy?)"), 74),
-    ("raw_summary.json", ("symbol_changes", "no ISIN history"), 160),
+    ("raw_summary.json", ("symbol_changes", "no ISIN history"), 141),
     ("raw_summary.json", ("symbol_changes", "ISIN changed"), 1),
     ("bse_fill_verify.json", ("outlier_cells",), 43),
     ("nse_long_report.json", ("unpriced",), ["TRIVENIPT", "NEWONE"]),

@@ -51,6 +51,8 @@ from src.loaders import nse_bundle as nb  # noqa: E402
 from src.loaders.nse_identity import ISSUER_PREFIX, current_isins  # noqa: E402
 
 REF = Path(__file__).resolve().parents[1] / "data" / "reference" / "nse"
+# A symbol change after isin_history.csv ends that neither list can judge (S264 C10-015).
+NOT_JUDGED_AFTER = "after the ISIN history, not judged"
 BENCHMARKS = Path(__file__).resolve().parents[1] / "data" / "benchmarks.csv"
 TOL = 1e-6           # price comparisons: rounding only
 VWAP_TOL = 0.01      # value / volume outside [low, high] by more than 1%
@@ -143,8 +145,9 @@ def isin_lineage(symbols: set[str], changes: Path = REF / "symbolchange.csv",
     years may lie between, and a face-value change gives a new ISIN to the same
     issuer, so that pair is judged on the issuer (the first nine characters):
     "same issuer, another ISIN today", or "ISIN changed" for another issuer.
-    A change neither covers (before 2011; a symbol not on either list) is
-    "no ISIN history", a count audit_limits.py holds (S264 C10-015).
+    A change neither covers is "no ISIN history" up to June 2021 (mostly before
+    2011: that count is fixed, and audit_limits.py holds it) and NOT_JUDGED_AFTER
+    after it, reported but held by no limit (S264 C10-015).
     """
     ch = pd.read_csv(changes, header=None, names=["company", "old", "new", "date"],
                      skipinitialspace=True, dtype=str)
@@ -173,7 +176,10 @@ def isin_lineage(symbols: set[str], changes: Path = REF / "symbolchange.csv",
         if not new_isin and pd.notna(r.date) and r.date > covered_to and today.get(r.new):
             new_isin, source = today[r.new], "equity_l (today)"
         if not (old_isin and new_isin):
-            verdict = "no ISIN history"
+            # After the history ends, an unjudged change is most often a rename of a company listed
+            # since 2021 (no ISIN before the change on either list): reported, not held against the
+            # Saturday file, or every such rename would hold the prices back until a code change.
+            verdict = (NOT_JUDGED_AFTER if pd.notna(r.date) and r.date > covered_to else "no ISIN history")
         elif old_isin == new_isin:
             verdict = "same ISIN"
         elif source != "isin_history" and old_isin[:ISSUER_PREFIX] == new_isin[:ISSUER_PREFIX]:
