@@ -14,6 +14,12 @@ import streamlit as st
 YEAR_WINDOW = 252   # the picker's "52W" choice: read as the calendar year, not 252 rows
 
 
+def ma_warmup(period: int) -> int:
+    """Sessions a stock needs before its moving average counts: four fifths of the period, at least 5 (S259).
+    The one warm-up for every page's "% above" reading, EMA and SMA alike."""
+    return max(int(period * 0.8), 5)
+
+
 def _rolling_extremes(prices: pd.DataFrame, window: int, min_p: int, tail: int | None = None
                       ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """(high, low) over each session's window. The 52-week window is the calendar year, from the last
@@ -66,7 +72,7 @@ def compute_ma_breadth(
 
     for label in sel_mas:
         period = ma_periods.get(label, 50)
-        mp = max(int(period * 0.8), 5)
+        mp = ma_warmup(period)
         if ma_type == "EMA":
             ma = _prices.ewm(span=period, min_periods=mp).mean()
         else:

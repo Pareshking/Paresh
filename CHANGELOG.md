@@ -9,6 +9,7 @@
 - Portfolio and Actions (Nano Cap, Combined, Nifty 1000): the live book and its month so far are priced as the frozen record is (Screener first, NSE's closes in its gaps); only the 750 was.
 - Screener: market caps come from the same night's file as the Dashboard's and Portfolio's.
 - Portfolio, risk: volatility and tracking error are annualised over 252 sessions, as the Backtest is (they read about 0.4% higher than over 250).
+- Market, Participation by index: a stock counts against its 50-day average once it has 40 sessions, as on the participation chart (the EMA counted a stock listed days before; the SMA asked for 50).
 - Dashboard (Nano Cap), momentum: a month's list answers for its own month-end close (30 Oct 2026 was scored on September's list).
 
 ## 2026-12-01

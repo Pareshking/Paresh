@@ -15,6 +15,7 @@ from src.engine.breadth import (
     compute_hl_timeseries,
     compute_ma_breadth,
     get_recent_hl_events,
+    ma_warmup,
 )
 from src.core.config import SHORT_FORMS
 from src.engine.pipeline import known_fingerprint
@@ -239,10 +240,12 @@ def render_market_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame,
                 valid_syms = [s for s in index_members(rank_df, idx_name) if s in adj_close.columns]
                 if not valid_syms:
                     continue
+                # The universe chart's warm-up (breadth.ma_warmup, S259): the EMA had none, so a stock listed
+                # three sessions ago counted, and the SMA asked for 50.
                 ma_s = (
-                    adj_close[valid_syms].ewm(span=50).mean()
+                    adj_close[valid_syms].ewm(span=50, min_periods=ma_warmup(50)).mean()
                     if ma_type == "EMA"
-                    else adj_close[valid_syms].rolling(50).mean()
+                    else adj_close[valid_syms].rolling(50, min_periods=ma_warmup(50)).mean()
                 )
                 # Over stocks that HAVE a price and an MA on the last row -- the
                 # same denominator the universe breadth uses; a missing print

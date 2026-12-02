@@ -22,6 +22,7 @@ import pandas as pd
 from src.engine import indices_page as ip
 from src.engine import market_questions as mq
 from src.engine import peer_index as pi
+from src.engine.breadth import ma_warmup
 
 MAP_FILE = Path(__file__).resolve().parents[2] / "data" / "reference" / "nse_sector_index_map.csv"
 # Each finer NSE index paired with the ranked stocks of its NSE industry or basic industry (S190).
@@ -322,7 +323,7 @@ def ema_shares(prices: pd.DataFrame, groups: pd.Series, ld: Leads, span: int = 2
     and the same for all of them first."""
     px = prices.sort_index()
     g = clean_groups(groups, px.columns)
-    ema = px.ewm(span=span, min_periods=max(int(span * 0.8), 5)).mean()
+    ema = px.ewm(span=span, min_periods=ma_warmup(span)).mean()
 
     def share(members, d):
         p, e = px.loc[d, members], ema.loc[d, members]
