@@ -41,8 +41,8 @@ for src, fid, v, note in verd:
     if "UPGRADED" in V or "CONFIRMED-P0" in V or "CONFIRMED P0" in V: r["final"] = "P0"
     if "FIXED-ON-MAIN" in V: r["status"] = "fixed on main"
 # decisions recorded in this session
-fixes = {"C05-046": ("P0", "fixed on main (#756, S259 item 8)"), "K01-001": ("P0", "fix in PR #757"),
-         "C02-005": ("P0", "fix in PR #757"), "C04-021": ("P0", "open (confirmed P0 by D2-001 on the default run)"),
+fixes = {"C05-046": ("P0", "fixed on main (#756, S259 item 8)"), "K01-001": ("P0", "fixed on main (#757)"),
+         "C02-005": ("P0", "fixed on main (#757)"), "C04-021": ("P0", "open (confirmed P0 by D2-001 on the default run)"),
          "D2-001": ("--", "duplicate of C04-021"),
          "C02-011": ("P1", "fixed on main (#756, S259 item 7)"), "C05-001": ("P1", "fixed on main (#756, S259 item 6)")}
 for fid, (sev, st) in fixes.items():

@@ -21,6 +21,7 @@ Only this repository's sessions are listed; work in other repositories is not tr
 | **"Handover and session setup"** (session_016X4g5Y1bsnhgFzzKddp8Wc), coordinating | It runs four work loops (:05 :20 :35 :50 UTC) and every dated check below. It also owns #638, S247, S253 and the TODO queue. | `claude/handover-session-setup-7bd5zk` (at main) | The owner's yes on #638 after the 1 Dec fill |
 | ~~"December 2026 investment indices"~~ (session_016X4g5aU88KkMc61YP1YNy2) | Archived 1 Dec ~17:20 IST (owner: "you will lead everything"); nothing unpushed. Its data-sync stream (S246, S248-S254) moved to the coordinating session | - | - |
 | **"Relative strength index Supertrend strategy"** (session_016X4g5ayNmCauwL71Ww8YBu) | S243, indicator research. Its Portfolio shadow-returns table is 3 commits not on main. | `ccr-225af36f-uukjt8` | The owner's approval of its Portfolio preview |
+| **"Codebase forensic audit"** (session_016X4g5WqGFf6gwUwN5oBxeu) | S264: the line-by-line code audit (report `docs/archive/CODE_AUDIT_2026-12-02.md`) and its live-fault fixes (#757, merged). | `claude/codebase-forensic-audit-mwytwp` | The owner's go on the two open P0s (C07-017, C04-021) and the four decisions in S264 |
 | **"Audit planning and checklist"** (session_016X4g5XH6mcx5sgL5PKWDa9) | `docs/FULL_AUDIT_PLAN.md` (never on main). Idle since 25 Nov. | `ccr-f4456fda-j3oyd5` | The owner's yes or no on each of the 7 groups |
 
 An owner's answer to another session counts only when it is typed in that session. Words relayed by a different
@@ -125,8 +126,9 @@ The open items only. Each is typed in the session named.
    - group 6 (R2 specs, `PENDING_DELETIONS`) after the 1-5 Dec freeze, keeping every pending decision;
    - research notes to `docs/archive/`;
    - one PR for the rest.
-4. **S95 and S111:** decided after the 2 Dec rebalance checks (18:00 IST task).
-5. **Pending approvals** (decided by benchmark or by rule, owner to confirm):
+4. **S264 code audit, in the "Codebase forensic audit" session (2 Dec):** whether to fix the two open P0s (C07-017, C04-021) now, and four decisions: X00-001 the browser User-Agent rule (the data-check skill says none; DATA_CORRECTNESS §9 and 27 fetchers use one); #638 √250 against √252; D2-005 the first reset sized from the 1 Oct fill (about 4.8% a buy, not 5%); C09-004 whether Portfolio may name its price source. The S264 audit overlaps item 3: its §6 list can replace the plan's groups.
+5. **S95 and S111:** decided after the 2 Dec rebalance checks (18:00 IST task).
+6. **Pending approvals** (decided by benchmark or by rule, owner to confirm):
    - S261 Nano/Combined November freeze: built with the S261 rule fix in #750 before the freeze, so Nano's November is struck with PASHUPATI eligible (-1.86%, not +0.48%); the owner approved "freeze, then fix the rule" and is told the order was swapped and why (1 Dec). Dashboard fill-day headline wording (#750): decided by benchmark, owner to confirm.
    - **S263 (2 Dec):** the owner agreed C-F3/F4, C-F5, C-F8 and B4 ("Agreed for all above"); built in this branch. Pushback reported: the Screener's past-rank columns stay on its all-750 scale (moving them onto the qualified trail breaks the row against its own Rank). Taken by industry practice, owner to confirm: the NSE middle file never drops a column (C-F2); Market's charts and Nano's tiles on the members of each date (C-F6, C-F7); the Foreign tile says 'the latest day published'; the date audit's allow entries for the flows record, the record's monthly-reset row and Configuration's rule-study window.
    - **S237 full page:** two changes from the approved preview, made by the owner's earlier rules. No sign tint on the

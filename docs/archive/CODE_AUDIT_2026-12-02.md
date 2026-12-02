@@ -5,7 +5,7 @@ mechanical pass covered the whole repository. Every P0 and P1 finding was then r
 by verifiers whose job was to refute it.
 
 - **Read at:** `20701ae`, the head of `main` on the morning of 2 Dec 2026.
-- **Status as of:** `26a5d1e`. #754, #755 and #756 merged during the audit, and #756 fixed four of its findings.
+- **Status as of:** `ab5a7f0`. #754, #755 and #756 merged during the audit, and #756 fixed four of its findings. #757 fixed two more P0s.
 - **Full index:** [`S264/ALL_FINDINGS.tsv`](S264/ALL_FINDINGS.tsv), 614 rows, one per finding. Each row holds the final severity, status, `file:line`, the defect, the fix and how it was verified.
 - **Evidence:** [`S264/findings/`](S264/findings/), the quoted code and executed proofs for each batch.
 
@@ -80,8 +80,8 @@ reference, and five `nse_index_rebuild` checks. A deletion pass on the first lis
 
 | ID | where | what | status |
 |---|---|---|---|
-| K01-001 | `.github/workflows/nse_reference_sync.yml:29`; `scripts/sync_nse_reference.py:153` | S258 (#750) made `needs_a_look()` import `nse_bundle`, which needs numpy and pandas. The job installed only `requests`, so its first run after #750 would have crashed (reproduced in a requests-only venv). | fix in **#757** |
-| C02-005 | `src/loaders/extra_universe_loader.py:195-229` | A renamed Nano stock is ranked under its price ticker (SHUKRAPHAR, S227) but its market cap was looked up under that ticker. NSE files it under SHUKRAMED, so the model-book holding showed no cap, and the Dashboard and Portfolio list shares left out about ₹4,395 Cr (executed). | fix in **#757** |
+| K01-001 | `.github/workflows/nse_reference_sync.yml:29`; `scripts/sync_nse_reference.py:153` | S258 (#750) made `needs_a_look()` import `nse_bundle`, which needs numpy and pandas. The job installed only `requests`, so its first run after #750 would have crashed (reproduced in a requests-only venv). | fixed on `main` (#757) |
+| C02-005 | `src/loaders/extra_universe_loader.py:195-229` | A renamed Nano stock is ranked under its price ticker (SHUKRAPHAR, S227) but its market cap was looked up under that ticker. NSE files it under SHUKRAMED, so the model-book holding showed no cap, and the Dashboard and Portfolio list shares left out about ₹4,395 Cr (executed). | fixed on `main` (#757) |
 | C05-046 | `src/engine/system_momentum.py:44-69` | Nano's momentum tiles had their own membership builder. It dated the list built Fri 30 Oct as Sat 31 Oct, so the November row ranked September's 429 names instead of October's 411 (executed). | fixed on `main` (#756, S259 item 8) |
 | C04-021 | `src/engine/backtest_page.py:113-121` | `months()` prepends the first fill. The default Backtest run fills on 31 Dec 2009, which adds a 0.0% "Dec 2009" month: the page reads "204 months, ahead in 117 of 204" instead of 203, and the years table gets a "2009" row (executed by D2-001; `data/backtest_reference.json` agrees). Returns are right; the counts are not. | **open** |
 | C07-017 | `static/dash_charts.js:260-263` | The Dashboard's "The month" readout subtracts with no null check. In JS `null - 5.2 = -5.2`, so on the fill night (no book month yet) it prints "−5.2 pts against Nifty Total Market" (executed under node at `main`). S263 D-F4 fixed the Python note, not this. | **open** |
@@ -278,7 +278,7 @@ Each package lists its findings, what is done, and how we know.
 1. **C07-017.** Guard every subtraction in `dash_charts.js` readouts with a null check (lines 260-263 and 294-297, which also fixes C07-018). Done when a node test of the readout with `v=[5.2,null,7.0]` prints "–" and no "pts".
 2. **C04-021.** `backtest_page.months()` should start from the first complete month after the fill when the fill is a month's last session, and `years_table` should skip a year made only of the fill. Done when the default run reads 203 months with no 2009 row, `backtest_reference.json` is rebuilt, and a test with a curve from 31 Dec 2009 passes.
 
-**P0, in flight:** K01-001 and C02-005 (#757). C05-046 is done (#756).
+**P0, done:** K01-001 and C02-005 (#757), C05-046 (#756).
 
 **P1 packages, highest risk first**
 1. **Writers.** C10-020, C07-032, C07-037/C02-007, C11-029, K01-002, K01-013, C07-029.
