@@ -117,11 +117,21 @@ def on_calendar(series: pd.Series, index: pd.Index) -> pd.Series:
     return s.reindex(s.index.union(pd.DatetimeIndex(index))).ffill().reindex(index)
 
 
+def _fill_alone(curve: pd.Series) -> bool:
+    """True when the first fill is its month's only session (a fill on the month's last session, as every run under
+    S245's rule): that month has no return yet, so the first month counted is the next one (S264 C04-021)."""
+    first = pd.Timestamp(curve.index[0]).to_period("M")
+    return int((pd.DatetimeIndex(curve.index).to_period("M") == first).sum()) == 1
+
+
 def months(curve: pd.Series, bench: pd.Series) -> pd.DataFrame:
-    """Calendar-month returns of the curve and the benchmark (the first from the first fill)."""
+    """Calendar-month returns of the curve and the benchmark (the first from the first fill; a fill on a month's
+    last session starts the count at the next month)."""
     curve = curve.dropna()
     b = on_calendar(bench, curve.index)
     me, mb = curve.resample("ME").last(), b.resample("ME").last()
+    if len(curve) and _fill_alone(curve):
+        me, mb = me.iloc[1:], mb.iloc[1:]
     s = pd.concat([curve.iloc[:1], me]).pct_change().dropna()
     t = pd.concat([b.iloc[:1], mb]).pct_change().dropna()
     out = pd.DataFrame({"rule": s, "bench": t}).dropna()
@@ -202,11 +212,14 @@ def below_peak_now(curve: pd.Series) -> float:
 def years_table(curve: pd.Series, others: dict[str, pd.Series], first_year: dict[str, int] | None = None) -> pd.DataFrame:
     """One row per calendar year: the rule and each index over the same span (the first
     year from the first fill, the last to the curve's last day). An index with no close
-    at the start of a year, or before its first whole year, reads NaN."""
+    at the start of a year, or before its first whole year, reads NaN. A fill on the last
+    session of a year starts the table at the next year (S264 C04-021: no one-day "2009" row)."""
     curve = curve.dropna()
     first_year = first_year or {}
     rows = []
     years = sorted(set(curve.index.year))
+    if len(years) > 1 and int((curve.index.year == years[0]).sum()) == 1:
+        years = years[1:]
     for y in years:
         seg = curve[curve.index.year == y]
         prior = curve[curve.index.year < y]

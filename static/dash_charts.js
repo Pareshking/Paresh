@@ -257,10 +257,13 @@ R.month = (card, s) => {
   const draw = () => { const v = s.values[m], label = s.periods.find(p => p.key === m).label;
     $('.seg-rows', card).innerHTML = s.rows.map((r, j) => `<div class="trow" role="listitem"><div class="nm"${r.bold ? ' style="font-weight:700"' : ''}>${esc(r.name)}<small>${esc(r.sub)}</small></div>${track(v[j], o)}<div class="vl ${tone(v[j])}">${v[j] == null ? '–' : sg(v[j]) + '%'}</div></div>`).join('');
     $('.seg-axis div', card).innerHTML = s.axis.map(t => `<span style="left:${(t - o.lo) / (o.hi - o.lo) * 100}%">${t > 0 ? '+' : t < 0 ? '−' : ''}${Math.abs(t)}%</span>`).join('');
+    /* A gap with a missing side reads "–", not a figure: in JavaScript null - 5.2 is -5.2 (S264 C07-017, the fill night). */
+    const gap = (a, b) => a == null || b == null ? null : a - b;
+    const pts = d => d == null ? '–' : sg(d) + ' pts';
     rowsInteract(card, '.trow', j => { const k = j ?? s.book, mk = v[s.market], bk = v[s.book];
-      ro(card, (j == null ? 'Latest · ' : '') + label, [{v: sg(v[k]) + '%', cls: tone(v[k]), name: s.rows[k].name},
-        {v: sg(v[k] - mk) + ' pts', cls: tone(v[k] - mk), name: 'against ' + s.rows[s.market].name},
-        ...(k !== s.market && k !== s.book ? [{v: sg(bk - v[k]) + ' pts', cls: tone(bk - v[k]), name: 'the book against it'}] : [])]); }); };
+      ro(card, (j == null ? 'Latest · ' : '') + label, [{v: v[k] == null ? '–' : sg(v[k]) + '%', cls: tone(v[k]), name: s.rows[k].name},
+        {v: pts(gap(v[k], mk)), cls: tone(gap(v[k], mk)), name: 'against ' + s.rows[s.market].name},
+        ...(k !== s.market && k !== s.book ? [{v: pts(gap(bk, v[k])), cls: tone(gap(bk, v[k])), name: 'the book against it'}] : [])]); }); };
   sw.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { sw.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === b)); m = b.dataset.m; draw(); }));
   draw();
 };

@@ -1,45 +1,45 @@
 {
-  "last_synced": "02 Dec 2026, 12:29",
-  "timestamp": "2026-12-02T12:29:49.560031",
+  "last_synced": "02 Dec 2026, 14:33",
+  "timestamp": "2026-12-02T14:33:05.292775",
   "total_stocks": 752,
   "indices": {
     "NIFTY 50": {
       "count": 50,
       "status": "Updated",
-      "time": "2026-12-02T12:29:47.884543"
+      "time": "2026-12-02T14:33:03.270835"
     },
     "NIFTY NEXT 50": {
       "count": 50,
       "status": "Updated",
-      "time": "2026-12-02T12:29:48.301270"
+      "time": "2026-12-02T14:33:03.683203"
     },
     "NIFTY MIDCAP 150": {
       "count": 150,
       "status": "Updated",
-      "time": "2026-12-02T12:29:48.610450"
+      "time": "2026-12-02T14:33:04.055468"
     },
     "NIFTY SMALLCAP 250": {
       "count": 251,
       "status": "Updated",
-      "time": "2026-12-02T12:29:48.925480"
+      "time": "2026-12-02T14:33:04.478643"
     },
     "NIFTY MICROCAP 250": {
       "count": 251,
       "status": "Updated",
-      "time": "2026-12-02T12:29:49.236890"
+      "time": "2026-12-02T14:33:04.867871"
     }
   },
-  "last_attempt": "02 Dec 2026, 12:29",
-  "last_attempt_timestamp": "2026-12-02T12:29:49.560031",
+  "last_attempt": "02 Dec 2026, 14:33",
+  "last_attempt_timestamp": "2026-12-02T14:33:05.292775",
   "last_attempt_fetched": 5,
   "last_attempt_errors": {},
   "last_attempt_ok": true,
   "local_csv_fetched": {
-    "NIFTY 50": "2026-12-02T12:29:49.615447",
-    "NIFTY NEXT 50": "2026-12-02T12:29:49.618916",
-    "NIFTY MIDCAP 150": "2026-12-02T12:29:49.622022",
-    "NIFTY SMALLCAP 250": "2026-12-02T12:29:49.629186",
-    "NIFTY MICROCAP 250": "2026-12-02T12:29:49.640615",
-    "NIFTY TOTAL MARKET": "2026-12-02T12:29:49.971550"
+    "NIFTY 50": "2026-12-02T14:33:05.368850",
+    "NIFTY NEXT 50": "2026-12-02T14:33:05.376003",
+    "NIFTY MIDCAP 150": "2026-12-02T14:33:05.382573",
+    "NIFTY SMALLCAP 250": "2026-12-02T14:33:05.399317",
+    "NIFTY MICROCAP 250": "2026-12-02T14:33:05.426529",
+    "NIFTY TOTAL MARKET": "2026-12-02T14:33:05.600124"
   }
 }

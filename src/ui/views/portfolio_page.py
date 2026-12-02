@@ -605,6 +605,16 @@ def section_exposure(p: Page) -> list:
                  f'<div class="dh-scroll">{heat}</div></div></div>'] + corr_parts(p))
 
 
+# Where the record's prices come from, in one wording for the provenance box and the trade history, read from the
+# ledger's `price_basis`. The vendor is not named (PAGE_DESIGN rule 7); the exchange is (owner, 2 Dec 2026, S264 C09-004).
+PRICE_BASIS = {"screener_primary": "the closes the live ranking uses, with NSE’s published close where those have none"}
+
+
+def price_basis(ledger: dict | None) -> str:
+    """The ledger's price basis in words; "" for a basis with no wording, so the page says nothing rather than guess."""
+    return PRICE_BASIS.get((ledger or {}).get("price_basis"), "")
+
+
 def provenance_parts(p: Page) -> list:
     """Each frozen month's provenance, folded under the calendar (S239 item 3; dropped 6 Oct and 21 Nov without the
     owner's decision, restored on "Restore the 9", 28 Nov). Built to PAGE_DESIGN §2b: the summary answers how much of
@@ -633,8 +643,7 @@ def provenance_parts(p: Page) -> list:
         f'<td>{"Recorded" if (v or {}).get("origin") == "recorded" else "Worked out"}</td>'
         f'<td>{e(lists.get((v or {}).get("universe"), "–"))}</td><td class="dh-num">{e(day((v or {}).get("finalized_on")))}</td>'
         f'<td class="dh-num">{e(day(rebuilt.get(k)))}</td></tr>' for k, v in ((k, months[k]) for k in reversed(keys)))
-    basis = {"screener_primary": "Prices: Screener.in’s closes, as the live ranking uses; NSE’s as published where Screener has none."}.get(
-        (p.ledger or {}).get("price_basis"), "")
+    basis = f"Prices: {price_basis(p.ledger)}." if price_basis(p.ledger) else ""
     return [f'<details class="pf-corrbox"><summary>How each month was made · {e(summary)}</summary>'
             '<p class="dh-note">Recorded: struck in the first days of the next month and frozen. Worked out: run afterwards from '
             'the same rules on the prices of the time. Members on the day: the index’s members as NSE’s notices had them '
@@ -1065,7 +1074,13 @@ def section_trades_top(p: Page, s: dict) -> list:
 
 HISTORY_NOTE = ("A trade is one stock from the day it was bought to the day it was sold. A rebalance line is one stock’s action in one "
                 "month (bought, sold or kept), so a stock held five months has five lines and one trade. Signal is the close the rule read; "
-                "the fill is the next session. Prices are NSE’s closes, so each trade can be checked against NSE’s own files.")
+                "the fill is the next session.")
+
+
+def history_note(ledger: dict | None) -> str:
+    """The trade history's note, with the ledger's price basis (S264 C09-004: it said "NSE’s closes" of a Screener-first ledger)."""
+    basis = price_basis(ledger)
+    return HISTORY_NOTE + (f" Prices are {basis}." if basis else "")
 
 
 def history_spec(trades: pd.DataFrame, tb: pd.DataFrame | None, rebal: list) -> dict:
@@ -1268,7 +1283,7 @@ def render(prices: pd.DataFrame, rank_df: pd.DataFrame) -> None:
                              if "Industry" in p.rank_df else None)
     n_lines = 0 if not isinstance(tb, pd.DataFrame) else len(tb)
     with st.expander("Trade history: every trade and every rebalance line, with CSV to check them", expanded=False):
-        emit([Chart("history", history_spec(trades, tb, s.get("rebal") or []), {"label": "Every trade and every rebalance line", "note": HISTORY_NOTE})])
+        emit([Chart("history", history_spec(trades, tb, s.get("rebal") or []), {"label": "Every trade and every rebalance line", "note": history_note(p.ledger)})])
         a, b = st.columns(2)
         with a:
             st.download_button(f"Export CSV · {len(trades)} trades, {len(pr.TRADE_FIELDS)} fields", csv_bytes(trades),
