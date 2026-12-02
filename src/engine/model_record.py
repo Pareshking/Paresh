@@ -52,11 +52,11 @@ def record_sector_map(symbols, system: str | None = None) -> dict[str, str]:
         n = nifty_1000_members()
         listed = dict(zip(n["Symbol"].astype(str), n["Industry"].astype(str)))
         out.update({s: listed[s] for s in syms if s not in out and s in listed})
-    # industry_for maps TradingView labels for EVERY name it is given, current
-    # members included, so it must only see the names the index file lacks
-    # (as in the research backtest); for 3 of 2026-10's 20 names it disagreed.
-    out.update(former_members.industry_for([s for s in syms if s not in out]))
-    return out
+    # NSE's own past sector, then TradingView's vote, then a group of its own (owner, 2 Dec 2026, S263 C-F3/F4:
+    # one map with the Backtest's; the vote was right for 65% of leavers, and 208 of the Nifty 500's 1,109 names
+    # since 2010 were capped together as one "Other").
+    from src.engine.backtest_page import industry_map
+    return industry_map(syms, out)[0]
 
 
 def _benchmark_key(benchmark_close: pd.Series | None, start: pd.Period) -> str:
