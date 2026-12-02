@@ -409,9 +409,11 @@ def header(p: Page) -> list:
               f"Nifty Total Market {pct(day['market'])}" if day["market"] is not None
               else f"Nifty Total Market for {dshort(last)} not in yet"),
              (f"Month so far · {this:%b}", pct(mtd), tone(mtd),
-              # The night the month's book is bought it has no move yet; the market has (S263, 2 Dec 2026: the tile
-              # read "–" with no reason while the Dashboard gave one).
-              (mw.book_just_bought().capitalize() if mtd is None and mmtd is not None else "") if gap is None
+              # The night the month's book is bought it has no move yet (S263, 2 Dec 2026: the tile read "–" with no
+              # reason while the Dashboard gave one).
+              # Both read "–" that night: the month's figures start at the book's first close (2 Dec, Production QA run
+              # 46796353276 still found no reason on the tile).
+              (mw.book_just_bought().capitalize() if mtd is None else "") if gap is None
               else "Level with Nifty Total Market" if _fmt.reads_zero(gap) else
               f"{_fmt.fixed(abs(gap), 1)} pts {'ahead of' if gap >= 0 else 'behind'} Nifty Total Market",
               "" if gap is None or _fmt.reads_zero(gap) else tone(gap),
