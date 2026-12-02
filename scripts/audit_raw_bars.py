@@ -112,10 +112,9 @@ def large_dividends(pack: pd.DataFrame, actions: pd.DataFrame, symbols: set[str]
     info = pd.DataFrame([nb.classify_purpose(t) for t in a["purpose"]], index=a.index)
     # "Rht1:5@Prem-Rs100/Div-Rs2" (JMCPROJECT 2009): a rights premium is not a payout.
     payout = (info["kind"] == "dividend") & ~a["purpose"].str.upper().str.contains(r"RI?GH?TS?\b|\bRHT")
+    # classify_purpose adds every amount the text names ("Rs 12.50 + Special Rs 20", "RS 170 & 25"),
+    # with nb.dividend_amount, as the long file does (S264 C02-016).
     a = a[payout & info["amount"].notna()].assign(amount=info["amount"])
-    # Several amounts in one text ("Rs 12.50 + Special Rs 20"): add every one.
-    a["amount"] = [sum(float(x) for x in nb._AMOUNT.findall(t.upper())) or amt
-                   for t, amt in zip(a["purpose"], a["amount"])]
     w = na.wide(pack.assign(date=pd.to_datetime(pack["date"])))["close"]
     rows = []
     for r in a.itertuples(index=False):

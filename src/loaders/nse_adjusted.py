@@ -301,7 +301,7 @@ def _dividends(actions: pd.DataFrame) -> pd.DataFrame:
     premium ("Rht1:5@Prem-Rs100/Div-Rs2") is not a payout. The Bc file and the
     yearly list both carry most dividends: the larger reading is kept once.
     """
-    from src.loaders.nse_bundle import _AMOUNT
+    from src.loaders.nse_bundle import dividend_amount
 
     cols = ["symbol", "date", "amount"]
     if "kind" not in actions or "purpose" not in actions or actions.empty:
@@ -312,7 +312,7 @@ def _dividends(actions: pd.DataFrame) -> pd.DataFrame:
     if a.empty:
         return pd.DataFrame(columns=cols)
     a["date"] = pd.to_datetime(a["ex_date"]).dt.normalize().astype("datetime64[ns]")
-    a["amount"] = [sum(float(x) for x in _AMOUNT.findall(t.upper())) for t in a["purpose"].fillna("")]
+    a["amount"] = [dividend_amount(t) for t in a["purpose"].fillna("")]
     a = a[a["amount"] > 0]
     return (a.groupby(["symbol", "date"], as_index=False)["amount"].max())[cols]
 

@@ -262,7 +262,13 @@ _KINDS = [
     # NSE's daily Bc file abbreviates: "INTDIV - RS 105 PER SH", "SPLDIV - RS 140 PER SH"
     # (2,850 and 50 rows in the actions pack), which \bDIV\b missed until 1 Dec 2026 (S253);
     # INEOSSTYRO's Rs 105 of 6 Jun 2022 (11% of the price) stayed a fall in the long file.
-    ("dividend", re.compile(r"DIVIDEND|(?:\b|INT|FIN|SPL|SP)DIV(?![A-Z])|DISTRIBUTION")),
+    # And shorter still (S264 C02-016; 552 rows of the pack read "other"): "INTDVSPDVRS 7.50 & 86.50"
+    # (FMGOETZE), "INTDV/SPDV - RS 170 & 25", "AGM/DV/SPDV RS10 & 37.50", "DVSPDV - RS 35/RS 130",
+    # "AGMDIV- RS 1.50 PER SH", and the misspellings "INTERIM DIVDEND", "DIVIDNED", "DIVIDEN".
+    # DV needs a non-letter or RS/RE after it, so a DVR share is not a dividend.
+    ("dividend", re.compile(r"DIVIDEN|DIVIDNED|DIVDEND|DIVD\b"
+                            r"|(?:\b|INT|FIN|SPL|SP|AGM|NT|IN|SPECIAL)DIV(?![A-Z])"
+                            r"|(?:\b|INT|FIN|SPL|SP|/)DV(?=R[SE]|[^A-Z]|$)|DISTRIBUTION")),
 ]
 _RATIO = re.compile(r"(\d+(?:\.\d+)?)\s*:\s*(\d+(?:\.\d+)?)")
 # NSE's yearly list often leaves out the "from": "FV SPLIT RS.10/- TO RE.1/-",
@@ -271,7 +277,22 @@ _RATIO = re.compile(r"(\d+(?:\.\d+)?)\s*:\s*(\d+(?:\.\d+)?)")
 # from the split's own word on, with no digit between the two face values.
 _FACE = re.compile(r"(?:(?:FROM|FRM)\s*(?:R[SE]\.?)?|\bR[SE]\.?)\s*([\d.]+)[^\d]*?\bTO\s*"
                    r"(?:FACE\s*VALUE\s*)?(?:R[SE]\.?)?\s*([\d.]+)")
-_AMOUNT = re.compile(r"(?:RS|RE|INR)\.?\s*([\d]+(?:\.\d+)?)")
+# A dividend's amounts: each after a currency word ("RS-525", "RS.3/-"), and each after "&",
+# "AND" or "/" that follows one ("RS 170 & 25", "RS 3.75/1.25"). A face value named in the text
+# ("(FACE VALUE RS 10)", "FV RS 2") is not a payout (S264 C02-016).
+# A dot right after the currency word is its abbreviation ("RS.2.50"); after a space it opens the
+# amount ("RE .50" is 0.50, not 50: RENUKA 2009).
+_DIV_AMOUNT = re.compile(r"(?:\b(?:RS|RE|INR)\.?|(?<=\d)\s*(?:&|\bAND\b|/)\s*(?:(?:RS|RE|INR)\b\.?)?)"
+                         r"[\-\s]*(\d*\.\d+|\d+(?:\.\d+)?)")
+_FACE_NOTE = re.compile(r"\(?\s*(?:FACE\s*VALUE|\bF\.?\s*V\b\.?)[^)A-Z]*(?:(?:RS|RE|INR)\.?\s*[\d.]+[^)]*)?\)?")
+
+
+def dividend_amount(text: str) -> float:
+    """Every amount a dividend text names, added: "Final Rs 6.50 And Special Rs 60" is 66.50,
+    "INTDV/SPDV - RS 170 & 25" is 195. 0.0 when it names none."""
+    t = _FACE_NOTE.sub(" ", (text or "").upper())
+    t = re.sub(r"(?<=[A-Z])(?=(?:RS|RE)[\d.\s-])", " ", t)     # "INTDVSPDVRS 7.50": the RS glued on
+    return float(sum(float(x) for x in _DIV_AMOUNT.findall(t)))
 # A rights issue's premium over face value: "Rights 3:4 @ Premium Rs 78/-",
 # "@Prem Rs.91.5", "@ Prm Rs 102/-"; "At Par" is a premium of 0.
 _PREMIUM = re.compile(r"(?:PREMIUM|PREM|PRM)\.?[\s@-]*(?:OF)?\s*(?:RS|RE|INR)?\.?\s*([\d]+(?:\.\d+)?)")
@@ -354,9 +375,10 @@ def classify_purpose(purpose: str) -> dict:
             elif _AT_PAR.search(text):
                 info["amount"] = 0.0
     elif kind == "dividend":
-        m = _AMOUNT.search(text)
-        if m:
-            info["amount"] = float(m.group(1))
+        # Every amount, as _dividends reads them: one text, one reading (S264 C02-016).
+        amount = dividend_amount(text)
+        if amount > 0:
+            info["amount"] = amount
     return info
 
 
