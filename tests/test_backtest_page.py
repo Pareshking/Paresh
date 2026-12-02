@@ -88,6 +88,27 @@ def test_summary_counts_calendar_months_against_the_benchmark():
     assert s.lead == pytest.approx(s.a_year - s.bench_a_year)
 
 
+def test_a_fill_on_the_last_session_of_a_month_is_not_a_month_of_its_own():
+    """S264 C04-021: the default run fills on 31 Dec 2009, the month's last session. Before the fix the page counted
+    Dec 2009 as a month at 0.0% (204 months, not 203) and showed a one-day "2009" year at 0.0%."""
+    idx = pd.DatetimeIndex([pd.Timestamp("2009-12-31")]).append(pd.bdate_range("2010-01-01", "2011-12-31"))
+    c = pd.Series(np.linspace(100, 130, len(idx)), index=idx)
+    b = pd.Series(np.linspace(100, 110, len(idx)), index=idx)
+    m = bp.months(c, b)
+    assert m.index[0] == pd.Timestamp("2010-01-31") and len(m) == 24
+    assert m["rule"].iloc[0] == pytest.approx(c.loc["2010-01"].iloc[-1] / 100 - 1)   # January from the fill
+    s = bp.summary(c, b)
+    assert s.months == 24 and s.up == 24 and s.ahead == 24
+    yt = bp.years_table(c, {"b": b})
+    assert list(yt["year"]) == [2010, 2011] and yt.iloc[0]["first_month"] == 1 and yt.iloc[0]["months"] == 12
+    assert (1 + yt["rule"]).prod() == pytest.approx(130 / 100)
+    assert yt.iloc[0]["b"] == pytest.approx(b[b.index.year == 2010].iloc[-1] / 100 - 1)   # the index from the fill too
+    # a fill mid-month still counts its own month, from the fill
+    mid = c[c.index >= pd.Timestamp("2010-01-15")]
+    assert bp.months(mid, b).index[0] == pd.Timestamp("2010-01-31")
+    assert list(bp.years_table(mid, {})["year"]) == [2010, 2011]
+
+
 def test_trade_stats_weight_each_trade_by_its_size():
     ct = pd.DataFrame({"Status": ["Closed", "Closed", "Open"], "Return %": [0.10, -0.05, 0.2],
                        "Entry Weight %": [5.0, 10.0, 5.0], "Holding (Days)": [30, 60, 10]})

@@ -210,6 +210,9 @@ signal every rebalance reset each holding to 1/20 = 5%. From that signal:
 - between them a kept holding keeps the weight its price gave it, trimmed only above 15%;
   each new buy is 5% of the account at the last reset, paid from cash (fewer shares when
   cash is short; no kept name is sold to fund a buy; leftover stays cash);
+- at the change-over the last reset is the 30 Sep 2026 signal's (the account at the 1 Oct
+  fill), so the December 2026 to February 2027 buys are 5% of that account, about 4.8% of
+  the account at the 1 Dec fill (owner, 2 Dec 2026, S264 D2-005: "Keep 1 Oct, write it down");
 - the 40% industry cap stays hard at every rebalance (`backtester._fixed_buys`).
 
 The owner first chose "winners run to 15%" (merged in #492 with buys sized from freed

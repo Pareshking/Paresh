@@ -87,6 +87,8 @@ TRACK_RECORD_CONFIG: dict[str, Any] = {
     #     last reset, paid from cash (fewer shares when cash is short; no kept
     #     name is sold to fund a buy; leftover stays cash)
     #   (backtester._fixed_buys, buy_size, weight_reset_months).
+    # At the change-over the last reset is the 30 Sep 2026 signal's (the 1 Oct fill),
+    # not the 2 Nov monthly one (owner, 2 Dec 2026, S264 D2-005: "Keep 1 Oct").
     # Forward-dated like the rule above, with its companions: earlier months
     # keep the monthly reset to 5% and their fingerprints.
     "hold_cap": 0.15,
