@@ -38,6 +38,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from src.core.http_headers import NSE as NSE_HEADERS  # noqa: E402
 from src.loaders import nse_indices as ni  # noqa: E402
 
 # Measured 21 Nov 2026 from a cloud machine: 160 requests, four at a time, in 20 s
@@ -51,7 +52,7 @@ def _fetch(day: pd.Timestamp) -> bytes | None:
     url = ni.URL.format(d=day)
     for attempt in range(5):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            req = urllib.request.Request(url, headers=NSE_HEADERS)
             raw = urllib.request.urlopen(req, timeout=30).read()
             time.sleep(DELAY_S)
             return raw

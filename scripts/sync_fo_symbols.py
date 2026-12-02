@@ -24,6 +24,9 @@ from pathlib import Path
 
 import requests
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # src/ (http_headers), however the script is started
+from src.core.http_headers import NSE as NSE_HEADERS  # noqa: E402
+
 URL = "https://nsearchives.nseindia.com/content/fo/fo_mktlots.csv"
 OUT = Path(__file__).resolve().parents[1] / "data" / "nse_fo_symbols.json"
 MIN_SYMBOLS = 100  # NSE lists ~200 stock underlyings; fewer means a bad download
@@ -47,7 +50,7 @@ def main() -> int:
     symbols: list[str] = []
     for attempt in range(1, 4):  # nsearchives answers intermittently
         try:
-            resp = requests.get(URL, headers={"User-Agent": "Mozilla/5.0"}, timeout=30)
+            resp = requests.get(URL, headers=NSE_HEADERS, timeout=30)
             resp.raise_for_status()
             symbols = parse(resp.text)
             break

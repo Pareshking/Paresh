@@ -31,6 +31,9 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))  # src/ (http_headers), however the script is started
+from src.core.http_headers import NSE as NSE_HEADERS  # noqa: E402
+
 OUT = ROOT / "data" / "nse_total_market.csv"
 URL = "https://nsearchives.nseindia.com/content/indices/ind_close_all_{d:%d%m%Y}.csv"
 FIRST = date(2021, 10, 1)
@@ -96,7 +99,7 @@ def main(argv: list[str] | None = None) -> int:
     for d in sessions_to_try(FIRST, date.today()):
         if d.date() in have:
             continue
-        r = requests.get(URL.format(d=d), headers={"User-Agent": "Mozilla/5.0"}, timeout=30)
+        r = requests.get(URL.format(d=d), headers=NSE_HEADERS, timeout=30)
         time.sleep(0.3)
         if r.status_code != 200 or len(r.content) < 1000:
             continue                                   # a holiday or not yet published

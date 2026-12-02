@@ -32,6 +32,9 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))  # src/ (http_headers), however the script is started
+from src.core.http_headers import NSE as NSE_HEADERS  # noqa: E402
+
 OUT = ROOT / "data" / "nse_dii.csv"
 URL = "https://nsearchives.nseindia.com/archives/equities/cat/cat_turnover_{d:%d%m%y}.xls"
 DAILY_CATS = ("Bank", "Insurance Companies", "Mutual Funds")
@@ -46,7 +49,7 @@ class Refused(Exception):
 
 def _get(d: date) -> bytes | None:
     import requests
-    r = requests.get(URL.format(d=d), headers={"User-Agent": "Mozilla/5.0"}, timeout=30)
+    r = requests.get(URL.format(d=d), headers=NSE_HEADERS, timeout=30)
     # A session not yet published (or a holiday) returns a short error page, not a workbook.
     return r.content if r.status_code == 200 and len(r.content) > 10_000 else None
 

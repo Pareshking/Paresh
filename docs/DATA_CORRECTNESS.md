@@ -381,7 +381,9 @@ are `nse_index_rebuild/wayback_check.py` and NSE's `IndexInclExcl.xls`.
 - BSE and NSE files need a browser User-Agent; BSE also needs the BhavCopy page
   as Referer. An HTML answer means "no file", not an error. Fetchers and checks
   send them (owner, 2 Dec 2026, S264 X00-001: "We must use all the tricks including
-  disguise, User Agents etc"); the data-check skill says the same.
+  disguise, User Agents etc"); the data-check skill says the same. Every fetcher
+  takes them from `src/core/http_headers.py` (one browser User-Agent, one set per
+  source family); SS and our own site's checks are sent our name, as that file says.
 - The pack and the long file are not in the repo: `data-latest` release.
 - Pandas in this repo is the 3.x line: string columns are not `object`. And
   `concat` with an empty frame makes float columns `object`, after which

@@ -54,6 +54,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
+from src.core.http_headers import SCREENER as SCREENER_HEADERS  # noqa: E402
+
 OUT = os.path.join(ROOT, "data", "reference", "nse_classification.csv")
 COLUMNS = ["Symbol", "Macro", "Sector", "Industry", "Basic_Industry", "Source", "Checked"]
 LISTS = {
@@ -64,7 +66,7 @@ LISTS = {
 TV_FILE = os.path.join(ROOT, "data", "nse_tv_classification.csv")
 IDS_FILE = os.path.join(ROOT, "data", "screener_company_ids.json")
 
-UA = {"User-Agent": "Mozilla/5.0 (compatible; umiya-classify/1.0)"}
+UA = SCREENER_HEADERS
 BASE = "https://www.screener.in"
 PAGE = BASE + "/company/{}/"
 SEARCH = BASE + "/api/company/search/?q={}&v=3"
