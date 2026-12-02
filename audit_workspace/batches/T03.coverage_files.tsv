@@ -1,0 +1,17 @@
+file	lines_read	symbols	status	notes
+tests/test_qualification_mask.py	1-97	9	done	src/ui/components.py (to_bool_mask, is_tick_true); pandas-behaviour asserts T03-001
+tests/test_qualified_now.py	1-36	4	done	src/ui/views/dashboard_home_view.py (_qualify_saved); greps scripts/build_breadth_history.py + nse_long_prices.yml
+tests/test_qualified_place_same_everywhere.py	1-94	7	done	src/ui/views/ranking_view.py (with_book_columns), src/engine/exit_watch.py (qualified_ranks), watchlist_view, stock_view, src/ui/stock_lines.py (peers)
+tests/test_r2_call_counter.py	1-153	19	done	src/storage/r2.py (R2Archive, call_counts, reset_call_counts); repo grep for R2_CALL_LOG covers workflows, scripts/*.py, src/** only
+tests/test_r2_cost_audit.py	1-38	8	done	scripts/r2_cost_audit.py (main: list_operations ceil(n/1000), manifest sizes)
+tests/test_r2_dual_publication.py	1-361	44	done	daily_sync.yml/screener_sync.yml steps (yaml), scripts/r2_publish.py (publish), scripts/r2_historical_evidence_bootstrap.py (_membership_intervals)
+tests/test_r2_final_acceptance_contract.py	1-91	10	done	r2_final_acceptance.yml structure (yaml): step order, scripts, permissions, R2 env
+tests/test_r2_historical_consumer.py	1-38	7	done	r2/consumers/r2_historical.py (membership_from_frame)
+tests/test_r2_historical_evidence.py	1-163	8	done	scripts/r2_historical_evidence_bootstrap.py (builders) on committed data/; scripts/r2_publish.describe_parquet
+tests/test_r2_inventory.py	1-158	24	done	scripts/r2_inventory.py (inventory, freshness, storage_report, storage_limit, account_storage, DAILY_DATASETS); scripts/r2_retention.RETIRED_BY_OWNER
+tests/test_r2_live_audit.py	1-60	11	done	scripts/r2_audit.py (audit: HEAD size check)
+tests/test_r2_membership_live_validation.py	1-68	12	done	scripts/r2_membership_live_validation.py (main, _resolve_membership_revision); src/storage/reader.R2DatasetRef; line 17 matches CPython's 'isoformat' message text
+tests/test_r2_publish_call_budget.py	1-217	18	done	src/storage/r2.py R2Archive over stub client + scripts/r2_publish.publish (call budget, skip_if_published, SHA mismatch)
+tests/test_r2_publish_manifest.py	1-35	6	done	scripts/r2_publish._publish_manifest (idempotent pipeline_version drift, material drift rejected)
+tests/test_r2_reader.py	1-209	18	done	src/storage/reader.py (R2DatasetReader.resolve_current/read_bytes, integrity errors, month as_of); src/storage/manifest.sha256_bytes
+tests/test_r2_reader_immutable_revision.py	1-131	13	done	src/storage/reader.py (resolve_latest_revision, resolve_revision, created_at instant ordering); broad pytest.raises(Exception, match=...)

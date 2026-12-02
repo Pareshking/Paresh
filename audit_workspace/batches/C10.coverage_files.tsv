@@ -1,0 +1,19 @@
+file	lines_read	symbols	status	notes
+scripts/_page_dates.mjs	1-203	0	done	S164 date check; imported by number_format_audit.mjs/glossary_audit.mjs (CI) and page_dates_audit.mjs; C10-003
+scripts/_page_text.mjs	1-71	0	done	shared page read for the text audits; C10-001
+scripts/_settle.mjs	1-64	0	done	settle wait used by 6 page audits; C10-002
+scripts/_streamlit_nav.py	1-393	11	done	mech TEST-ONLY refuted: imported via sys.path by production_qa.py (v1-production-qa.yml), cold_start_probe.py, portfolio_production_qa.py; C10-004, C10-005
+scripts/actions_minutes.py	1-112	6	done	manual workflow actions_minutes.yml; args START END match; hard-coded default repo only
+scripts/alert_green_scan.py	1-246	12	done	scheduled_failure_alert.yml + schedule_watchdog.yml, no flags; PUSH_WATCHED matches yml if:; C10-006, C10-007
+scripts/app_pack.py	1-94	5	done	app_pack.yml (no flags; --check never passed by a workflow); C10-008, C10-009
+scripts/audit_against_screener.py	1-154	3	done	nse_long_prices.yml --ours/--screener/--out match; --since never passed (default 2008); feeds audit_limits; C10-013
+scripts/audit_baseline.py	1-258	12	done	manual (docs/AUDIT_PLAN.md:99), unreachable confirmed; all imported symbols exist; C10-010
+scripts/audit_gaps_against_bse.py	1-153	4	done	documented manual tool (DATA_CORRECTNESS.md:83,103); TEST-ONLY confirmed as manual; C10-011
+scripts/audit_limits.py	1-245	9	done	nse_long_prices.yml long --audit --report and nse_history_audit.yml history --audit match; C10-011, C10-012
+scripts/audit_long_prices.py	1-224	7	done	nse_long_prices.yml --ours/--ref x6/--no-confirm x2/--out match; C10-012, C10-013
+scripts/audit_page_bench.py	1-168	7	done	manual (docs/AUDIT_PLAN.md), unreachable confirmed; C10-014
+scripts/audit_raw_bars.py	1-228	7	done	nse_long_prices.yml --pack/--ours/--actions/--out match; feeds audit_limits raw limits; C10-015
+scripts/bse_bhavcopy.py	1-179	9	done	bse_daily.yml --mode download --out --start / --mode build --raw --out [--base] match; --end/--calendar/--workers never passed (defaults); C10-016, C10-017
+scripts/build_backtest_reference.py	1-182	7	done	backtest_reference.yml, no flags (--long/--out defaults); refutes mech UNREACHABLE for scripts/research/rebalance_rules_after_tax.py and cost_and_index_tax.py (imported here); C10-018, C10-019
+scripts/build_benchmark_indices.py	1-156	5	done	daily_sync.yml --update (|| echo warning); --seed/--nse-only manual; --strict never passed; C10-020, C10-022
+scripts/build_benchmarks.py	1-303	11	done	daily_sync.yml --update --bundles match; other modes manual (docstring); C10-020, C10-021

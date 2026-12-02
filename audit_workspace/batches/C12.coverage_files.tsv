@@ -1,0 +1,8 @@
+file	lines_read	symbols	status	notes
+scripts/production_qa.py	1-1692	35	done	Playwright production QA; unjudged probes C12-001..003; timing C12-004/005
+scripts/r2_audit.py	1-108	3	done	pointer+manifest+object SHA/size audit; real fail-closed verify; no finding
+scripts/r2_cost_audit.py	1-40	1	done	manifest-revision bytes report; no finding
+scripts/r2_historical_evidence_bootstrap.py	1-279	12	done	evidence parquet builder; dead market caps C12-008, test-only constant C12-009, no reader C12-010
+scripts/r2_inventory.py	1-311	8	done	inventory/freshness/storage cap; MiB vs GB C12-011, UNKNOWN passes C12-012
+scripts/r2_research_live_validation.py	1-34	1	done	pinned research read acceptance; no finding
+scripts/r2_session_continuity_audit.py	1-55	2	done	no gap check, empty passes C12-013

@@ -1,0 +1,330 @@
+value	n_occurrences	n_files	files(first 12, with lines)
+1.0	3649	268	app.py:247,248,274,247,1108,855; nse_index_rebuild/aliases_from_csv.py:22,17,17,14,25; nse_index_rebuild/blind_review_compare.py:30; nse_index_rebuild/cross_check.py:21; nse_index_rebuild/crosscheck_inclexcl.py:56,137,138,139,140,141; nse_index_rebuild/export_pit.py:70,78,38,62; nse_index_rebuild/freeze_history.py:105,110,70,68; nse_index_rebuild/gaps.py:8,8,9; nse_index_rebuild/gate_check.py:24,12,22,17,21,14; nse_index_rebuild/merge_into_history.py:23,23,53,46,78,49; nse_index_rebuild/ocr_pdf.py:25,12,17,17,17; nse_index_rebuild/parse_events.py:86,19,22,51,54,91
+0	2907	264	app.py:251,275,1342,1342,247,221; nse_index_rebuild/aliases_from_csv.py:22,19,19,14; nse_index_rebuild/blind_review_compare.py:30; nse_index_rebuild/cross_check.py:22,24; nse_index_rebuild/crosscheck_inclexcl.py:37,157,137,137,138,138; nse_index_rebuild/export_pit.py:73,50,48,51,62,70; nse_index_rebuild/freeze_history.py:102,110; nse_index_rebuild/gate_check.py:21,16; nse_index_rebuild/merge_into_history.py:51,49,99,76,97,45; nse_index_rebuild/ocr_pdf.py:12,17; nse_index_rebuild/parse_events.py:32,90,23,34,55,86; nse_index_rebuild/refresh_status.py:6,6
+2	737	188	app.py:679,272,1239; nse_index_rebuild/aliases_from_csv.py:22,14; nse_index_rebuild/crosscheck_inclexcl.py:137,138,139,140,141,69; nse_index_rebuild/freeze_history.py:100; nse_index_rebuild/gaps.py:7,7; nse_index_rebuild/merge_into_history.py:90,76; nse_index_rebuild/ocr_pdf.py:13; nse_index_rebuild/parse_events.py:23,55,59,91,148,111; nse_index_rebuild/refresh_status.py:6; nse_index_rebuild/reverse2.py:10,81,78,53,77; research/evaluate_recent_horizons.py:582; scripts/_streamlit_nav.py:145
+3	349	126	app.py:797; nse_index_rebuild/aliases_from_csv.py:22,13; nse_index_rebuild/crosscheck_inclexcl.py:137,138,139,141,118,122; nse_index_rebuild/export_pit.py:62,70; nse_index_rebuild/parse_events.py:73,91,56,135,139,24; nse_index_rebuild/refresh_status.py:6; nse_index_rebuild/reverse2.py:10,81,53,78; nse_index_rebuild/wayback_check.py:25,34; research/compare_existing_vs_profile2.py:265; research/evaluate_recent_horizons.py:169,582; scripts/_streamlit_nav.py:175; scripts/alert_green_scan.py:110
+5	229	112	nse_index_rebuild/export_pit.py:77; nse_index_rebuild/parse_events.py:134; nse_index_rebuild/refresh_status.py:6; nse_index_rebuild/reverse2.py:81,78; nse_index_rebuild/wayback_check.py:67,67; research/compare_existing_vs_profile2.py:258; scripts/_streamlit_nav.py:165,149; scripts/alert_green_scan.py:97; scripts/app_pack.py:30; scripts/audit_against_screener.py:43; scripts/audit_gaps_against_bse.py:53; scripts/bse_bhavcopy.py:50,51
+100.0	531	99	app.py:271,272,1342,271,272; scripts/actions_minutes.py:55,48; scripts/build_backtest_reference.py:151,91,144,145,148; scripts/build_momentum_health.py:155; scripts/canonical_parity_check.py:282,330,328,329,358,353; scripts/collect_results_calendar.py:57; scripts/nse_classification.py:284; scripts/owner_cleanup.py:226; scripts/production_qa.py:1117,633,561; scripts/research/backtest_mockup_numbers.py:187,159,191,191; scripts/research/combos_factorial.py:115,115; scripts/research/crash_state_vs_portfolio.py:49,50
+4	211	91	app.py:308,587,709,1368; nse_index_rebuild/aliases_from_csv.py:12,22; nse_index_rebuild/cross_check.py:31,31; nse_index_rebuild/export_pit.py:70,70; nse_index_rebuild/gaps.py:7,7,12,12; nse_index_rebuild/merge_into_history.py:76; nse_index_rebuild/parse_events.py:89,133,134,147; nse_index_rebuild/refresh_status.py:6; nse_index_rebuild/reverse2.py:81,78; nse_index_rebuild/wayback_check.py:68,53,53; research/evaluate_recent_horizons.py:583; scripts/actions_minutes.py:101
+20	130	78	app.py:537,541,545,521,524,525; nse_index_rebuild/wayback_check.py:24; research/compare_existing_vs_profile2.py:79; research/evaluate_recent_horizons.py:91; scripts/audit_baseline.py:149,201,54,169; scripts/audit_page_bench.py:156; scripts/build_benchmark_indices.py:79; scripts/build_weekly_fill_extra.py:321; scripts/canonical_parity_check.py:370; scripts/import_nse_history.py:172; scripts/nse_collect.py:368; scripts/nse_compare.py:162
+12	183	76	nse_index_rebuild/cross_check.py:33; nse_index_rebuild/freeze_history.py:65,65,101; nse_index_rebuild/gaps.py:8; nse_index_rebuild/ocr_pdf.py:17; nse_index_rebuild/reverse2.py:80; research/evaluate_recent_horizons.py:90; scripts/_streamlit_nav.py:80,251; scripts/app_pack.py:61,64; scripts/audit_baseline.py:156; scripts/build_momentum_health.py:175; scripts/check_observed_sessions.py:73; scripts/ci_already_validated.py:40
+10	132	73	nse_index_rebuild/wayback_check.py:66; research/compare_existing_vs_profile2.py:454,466; scripts/audit_baseline.py:245,245; scripts/audit_long_prices.py:51; scripts/canonical_parity_check.py:160,160,159; scripts/collect_nse_dii.py:84; scripts/collect_nse_total_market.py:36,113; scripts/extend_membership_from_notices.py:133,206; scripts/headless_smoke.py:25; scripts/investigate_raw.py:31,33; scripts/nse_collect.py:57; scripts/nse_compare.py:41,199
+30	106	66	nse_index_rebuild/aliases_from_csv.py:22; nse_index_rebuild/wayback_check.py:33,59; research/compare_existing_vs_profile2.py:80; research/evaluate_recent_horizons.py:92; scripts/actions_minutes.py:96; scripts/app_pack.py:30; scripts/build_backtest_reference.py:90,90,122; scripts/build_benchmarks.py:238; scripts/build_fonts.py:29,46; scripts/check_symbol_changes.py:74; scripts/ci_already_validated.py:46; scripts/classify_missing.py:102,143
+6	132	62	app.py:248,268; nse_index_rebuild/gaps.py:13,13; nse_index_rebuild/parse_events.py:134; nse_index_rebuild/reverse2.py:81; nse_index_rebuild/trace.py:10,8; nse_index_rebuild/validate_history.py:41; nse_index_rebuild/wayback_check.py:53,53; research/compare_existing_vs_profile2.py:454,466; scripts/actions_minutes.py:42; scripts/check_corporate_actions.py:192,193; scripts/collect_nse_dii.py:85; scripts/headless_smoke.py:121
+200	111	61	nse_index_rebuild/trace.py:20; scripts/_streamlit_nav.py:163; scripts/build_breadth_history.py:62; scripts/check_index_anchor.py:64; scripts/classify_missing.py:144; scripts/cold_start_probe.py:64; scripts/collect_nse_dii.py:51; scripts/collect_nse_total_market.py:101; scripts/collect_results_calendar.py:87; scripts/fetch_nse_bhavcopy.py:45; scripts/import_nse_history.py:87; scripts/investigate_raw.py:62
+50	99	47	app.py:271; nse_index_rebuild/gate_check.py:3,3; nse_index_rebuild/reverse2.py:4,4; research/compare_existing_vs_profile2.py:203; research/evaluate_recent_horizons.py:205; scripts/build_benchmarks.py:123; scripts/build_breadth_history.py:63; scripts/import_nse_history.py:91,151; scripts/nse_compare.py:125; scripts/r2_retention.py:186; scripts/reconcile_report.py:178; scripts/research/backtest_mockup_numbers.py:56
+60	65	46	nse_index_rebuild/wayback_check.py:24; scripts/actions_minutes.py:34,49,100; scripts/audit_long_prices.py:197; scripts/build_backtest_reference.py:91; scripts/check_index_anchor.py:63; scripts/check_long_against_screener.py:34,56; scripts/collect_results_calendar.py:56,86; scripts/fetch_nse_bhavcopy.py:44; scripts/import_nse_history.py:106; scripts/nifty1000_notices.py:96; scripts/nsdl_fpi.py:118,162,178; scripts/nse_collect.py:359
+40	69	38	nse_index_rebuild/trace.py:10; scripts/audit_page_bench.py:161; scripts/build_extra_universe.py:109,110; scripts/canonical_parity_check.py:58; scripts/data_dictionary.py:123,62; scripts/investigate_raw.py:69,69; scripts/nsdl_fpi.py:163; scripts/nse_collect.py:272,385; scripts/nse_compare.py:213; scripts/nse_history_audit.py:233,250,228; scripts/nse_sample_check.py:148,324; scripts/production_qa.py:1588,1589,1590,1591
+7	77	33	nse_index_rebuild/gaps.py:7,13; nse_index_rebuild/reverse2.py:81; nse_index_rebuild/trace.py:10; scripts/alert_green_scan.py:183,230; scripts/audit_raw_bars.py:122,149; scripts/build_benchmarks.py:194,194; scripts/collect_nse_dii.py:99,85,134; scripts/investigate_raw.py:36; scripts/nse_collect.py:59; scripts/nse_earnings_review.py:226,481; scripts/nse_history_audit.py:51; scripts/owner_cleanup.py:130,130,298,118,118,120
+8	48	32	nse_index_rebuild/parse_events.py:115; nse_index_rebuild/reverse2.py:81,81; nse_index_rebuild/trace.py:9; nse_index_rebuild/wayback_check.py:53; research/compare_existing_vs_profile2.py:78; scripts/_streamlit_nav.py:195,118; scripts/actions_minutes.py:107; scripts/bse_bhavcopy.py:168,96; scripts/build_classification_history.py:30,40,42; scripts/build_market_cap_history.py:40,59,61; scripts/check_nifty500_against_wayback.py:121,76; scripts/import_nse_history.py:152
+21	40	31	research/evaluate_recent_horizons.py:204,208; scripts/audit_baseline.py:152; scripts/build_backtest_reference.py:56; scripts/canonical_parity_check.py:373; scripts/research/backtest_mockup_numbers.py:56; scripts/research/exit_diagnostics.py:92; scripts/research/fixed_buys.py:51; scripts/research/indicator_screen.py:118,96,126; scripts/research/let_winners_run.py:44; scripts/research/loose_exit_checks.py:91; scripts/research/momentum_abc_overlays.py:34,137; scripts/research/rebalance_rules_after_tax.py:173
+0.5	61	31	scripts/_streamlit_nav.py:184; scripts/audit_gaps_against_bse.py:80; scripts/build_backtest_reference.py:175; scripts/collect_nse_dii.py:119; scripts/r2_inventory.py:103; scripts/research/ema_cross.py:41; scripts/research/exit_rules.py:44,44,42; scripts/research/loose_exit_checks.py:155; scripts/research/midbreadth_lowvol.py:45; scripts/research/rs_daily_exit.py:99; scripts/research/rs_daily_exit_cash.py:72; scripts/research/rs_supertrend.py:200,201,201,201
+15	43	30	app.py:271,272; nse_index_rebuild/gaps.py:7; scripts/alert_green_scan.py:97; scripts/data_catchup.py:282; scripts/nse_compare.py:278,276,276; scripts/nse_earnings_review.py:478; scripts/nse_history_audit.py:221; scripts/owner_cleanup.py:170; scripts/production_qa.py:598; scripts/reconcile_report.py:193; scripts/research/indicator_screen.py:99,128,163; scripts/research/score_skip_sim.py:21
+0.1	50	29	research/compare_existing_vs_profile2.py:82,92; research/evaluate_recent_horizons.py:97,98,98,121; scripts/_streamlit_nav.py:170,154; scripts/audit_gaps_against_bse.py:82; scripts/audit_page_bench.py:92,70; scripts/audit_raw_bars.py:211; scripts/collect_nse_indices.py:47; scripts/collect_results_calendar.py:59; scripts/production_qa.py:1198; scripts/research/combos_factorial.py:33; scripts/research/exit_diagnostics.py:120; scripts/research_lookback_sweep.py:56,56
+9	30	25	scripts/alert_green_scan.py:52; scripts/bse_bhavcopy.py:105; scripts/investigate_raw.py:31,33; scripts/r2_inventory.py:101,261; scripts/research/midbreadth_lowvol.py:50; scripts/research/rebalance_rules_after_tax.py:191; scripts/research_lookback_sweep.py:55; scripts/screener_earnings.py:86; scripts/screener_earnings_measure.py:98; scripts/sectors_mockup_figures.py:85; src/core/config.py:201; src/core/market_time.py:216
+3600	51	24	app.py:287,308,587,679,709; scripts/schedule_delays.py:121; scripts/sync_ss.py:265; src/engine/backtester.py:397,1047; src/engine/breadth.py:48,100; src/loaders/extra_universe_loader.py:51,121; src/loaders/index_levels.py:19; src/loaders/indices_loader.py:536,50; src/loaders/nse_classification.py:83,150; src/loaders/nse_long.py:50,109,110; src/loaders/nse_prices.py:562,72,241,242; src/loaders/price_loader.py:275,317
+0.2	40	23	research/evaluate_recent_horizons.py:96,96,96,96,96,98; scripts/audit_page_bench.py:127; scripts/check_symbol_changes.py:72; scripts/research/combos_factorial.py:33; scripts/research/exit_diagnostics.py:120; scripts/research/midbreadth_lowvol.py:54; scripts/research/momentum_abc_overlays.py:150,152; scripts/research/score_skip_universes.py:43; scripts/research_lookback_sweep.py:56,68,324,354; scripts/research_regime_sweep.py:77,80; src/core/config.py:206; src/engine/backtester.py:1057,1185,1424,1879
+0.05	36	23	scripts/audit_raw_bars.py:55; scripts/research/backtest_mockup_numbers.py:58; scripts/research/fixed_buys.py:78; scripts/research/rebalance_rules_after_tax.py:189,190,191; scripts/research/rs_supertrend.py:200; scripts/research_lookback_sweep.py:61; src/core/config.py:208; src/engine/actions.py:37; src/engine/backtester.py:1058; src/engine/exit_watch.py:28; src/engine/track_record.py:93,105; src/loaders/benchmark_indices.py:101
+0.8	28	21	nse_index_rebuild/crosscheck_inclexcl.py:60; research/compare_existing_vs_profile2.py:207; scripts/nse_earnings_review.py:198,214; scripts/nse_sample_check.py:222; scripts/research/backtest_mockup_numbers.py:57; scripts/research/midbreadth_lowvol.py:35; scripts/research/overextension_gate.py:50; scripts/research/rs_daily_exit.py:106; scripts/research/verify_exit.py:54,88; scripts/research_lookback_sweep.py:60; scripts/research_regime_sweep.py:86,92,104; src/core/config.py:114
+0.25	30	20	research/evaluate_recent_horizons.py:98; scripts/research/exit_rules.py:88,43; scripts/research/momentum_abc_overlays.py:150,151,152,153; scripts/research_regime_sweep.py:78,78; scripts/s198_measure.py:215; scripts/screener_earnings.py:133; src/core/config.py:209; src/engine/corporate_actions.py:52; src/engine/market_questions.py:636,146; src/engine/portfolio.py:273; src/engine/signal_tests.py:103; src/loaders/nse_adjusted.py:73
+90	36	19	nse_index_rebuild/wayback_check.py:33,22; scripts/nse_classification.py:71; scripts/portfolio_production_qa.py:65; scripts/production_qa.py:1169; scripts/research/combos_factorial.py:122,123; scripts/research/exit_grid.py:24,79,79,57,64,47; scripts/research/exit_rules.py:84,86; scripts/research/exit_universes.py:65,68; scripts/research/fetch_sector_index_closes.py:18; scripts/research/indicator_screen.py:128; scripts/research/loose_exit_checks.py:43,44; scripts/research/midbreadth_lowvol.py:57,59
+252	46	19	research/compare_existing_vs_profile2.py:204; scripts/build_breadth_history.py:48; scripts/research/exit_rules.py:54; scripts/research/fixed_buys.py:68; scripts/research/indicator_screen.py:120,121,115,122,122,124; scripts/research/let_winners_run.py:61; scripts/research/momentum_abc_overlays.py:82,147; scripts/research/qualified_dispersion.py:38; scripts/research/rebalance_rules_after_tax.py:220; scripts/research/rs_daily_exit_cash.py:24; scripts/research_lookback_sweep.py:189; src/engine/backtester.py:844,767,909,821,828,769
+1.5	24	19	research/compare_existing_vs_profile2.py:483; research/evaluate_recent_horizons.py:318; scripts/audit_page_bench.py:36; scripts/build_benchmarks.py:39; scripts/check_long_against_screener.py:31; scripts/nsdl_fpi.py:176; scripts/production_qa.py:1168,1120; scripts/research/indicator_screen.py:218,218; scripts/research/loose_exit_checks.py:174; scripts/screener_backfill.py:204; scripts/screener_earnings.py:496,515; scripts/screener_earnings_measure.py:321,328
+24	29	18	scripts/build_momentum_health.py:149; scripts/investigate_raw.py:31; scripts/nse_earnings_review.py:102,104,106,108,110,256; scripts/portfolio_production_qa.py:212; scripts/production_qa.py:1529; scripts/research/momentum_abc_overlays.py:34; scripts/research/residual_momentum.py:39; scripts/research_regime_sweep.py:333; scripts/s226_measure.py:284; src/engine/dashboard_insights.py:391; src/engine/momentum_crash.py:39; src/engine/momentum_health.py:188,151
+120	25	17	nse_index_rebuild/wayback_check.py:24,54; scripts/build_tejhq_actions.py:52; scripts/cold_start_probe.py:73; scripts/nsdl_fpi.py:122; scripts/nse_sample_check.py:208; scripts/production_qa.py:437,749,713,714,655; scripts/research/exit_grid.py:24,79,57; scripts/research/indicator_screen.py:128; scripts/sync_former_member_prices.py:40; scripts/sync_ss.py:216; src/core/startup_metrics.py:52,257; src/loaders/nse_bundle.py:140
+1000	32	17	scripts/actions_minutes.py:58; scripts/audit_page_bench.py:78,142; scripts/audit_raw_bars.py:66; scripts/build_nse_long_prices.py:157; scripts/check_nifty500_against_wayback.py:77; scripts/collect_nse_total_market.py:101; scripts/nse_sample_check.py:354; scripts/owner_cleanup.py:303,305; scripts/production_qa.py:784,699,1210; scripts/r2_cost_audit.py:31; scripts/update_membership_history.py:23; src/engine/dashboard_insights.py:348
+1e-09	25	17	scripts/audit_baseline.py:48; scripts/nse_earnings_review.py:538; scripts/research/loose_exit_checks.py:81; scripts/research/rebalance_rules_after_tax.py:126,109; scripts/research_lookback_sweep.py:113,113,302; scripts/screener_earnings.py:160; scripts/sync_ss.py:240; src/engine/backtester.py:297; src/engine/market_questions.py:691; src/engine/parity_audit.py:46; src/engine/portfolio.py:105,106; src/loaders/bse_fill.py:93
+25	19	16	nse_index_rebuild/parse_events.py:114; scripts/collect_results_calendar.py:58; scripts/nse_history_audit.py:241; scripts/nse_sample_check.py:273; scripts/owner_cleanup.py:77; scripts/research/exit_universes.py:63,90; scripts/research_regime_sweep.py:189; scripts/screener_earnings_measure.py:200; src/loaders/nse_calendar.py:25; src/loaders/nse_history.py:77; src/loaders/screener_loader.py:109,126; src/ui/screener_table.py:163
+0.3	31	15	research/compare_existing_vs_profile2.py:82,82; research/evaluate_recent_horizons.py:97,97; scripts/collect_nse_total_market.py:100; scripts/research/combos_factorial.py:33,33; scripts/research/exit_rules.py:87; scripts/research/momentum_abc_overlays.py:148,149,175; scripts/research_lookback_sweep.py:56,56; scripts/research_regime_sweep.py:77,79,79; src/core/config.py:206,206; src/engine/backtester.py:1057,1057; src/engine/momentum_health.py:51,51,102,102; src/engine/rank_history.py:33,33
+500	29	14	app.py:274; nse_index_rebuild/gate_check.py:3; nse_index_rebuild/reverse2.py:4; scripts/canonical_parity_check.py:84,93; scripts/headless_smoke.py:26; scripts/nse_classification.py:167; scripts/nse_history_audit.py:84; scripts/portfolio_production_qa.py:136; scripts/production_qa.py:852,383,851,894,897,706; src/engine/ultra_nano.py:32,186,186,192; src/loaders/ranking_store.py:254; src/ui/components.py:576
+126	28	13	research/compare_existing_vs_profile2.py:204; scripts/build_breadth_history.py:48; scripts/research/indicator_screen.py:112,130,97,114,120,125; scripts/research/midbreadth_lowvol.py:34; scripts/research/verify_exit.py:34; src/core/config.py:231; src/engine/book_risk.py:37; src/engine/breadth.py:53,105; src/engine/exit_watch.py:62; src/engine/momentum.py:280,469; src/engine/momentum_crash.py:40; src/ui/stock_lines.py:32
+16	21	13	scripts/build_nse_long_prices.py:206; scripts/headless_smoke.py:141; scripts/nse_history_audit.py:71,112,273; scripts/research_lookback_sweep.py:234; scripts/update_track_record.py:293,203; src/core/market_time.py:26; src/engine/freeze_bundle.py:213,170; src/engine/model_record.py:196; src/loaders/app_pack.py:148,189; src/loaders/nse_long.py:112,152; src/loaders/nse_prices.py:208,244; src/ui/theme.py:292
+14	21	13	scripts/collect_nse_dii.py:82; scripts/data_dictionary.py:126,126,126; scripts/investigate_raw.py:61,61; scripts/nse_collect.py:95; scripts/nse_earnings_review.py:108,162; scripts/production_qa.py:1162; scripts/research/indicator_screen.py:103,104,103,104; scripts/research/rrg_vs_stockcharts.py:95,95; scripts/research/rs_daily_exit.py:94; scripts/research/rs_daily_exit_cash.py:67; scripts/research/rs_supertrend.py:81; scripts/sync_nse_prices.py:225
+0.4	16	13	scripts/r2_inventory.py:102; scripts/research/backtest_mockup_numbers.py:58; scripts/research/regime_audit.py:60; scripts/research_lookback_sweep.py:61; scripts/research_regime_sweep.py:77,79; src/core/config.py:207; src/engine/actions.py:38; src/engine/backtester.py:1059; src/engine/corporate_actions.py:54; src/engine/market_questions.py:191; src/engine/portfolio.py:25,262; src/engine/track_record.py:106,172
+45	13	12	nse_index_rebuild/crosscheck_inclexcl.py:78; nse_index_rebuild/reverse2.py:36; scripts/check_screener_outvotes.py:46; scripts/collect_nse_dii.py:113; scripts/nse_earnings_review.py:381,380; scripts/production_qa.py:303; scripts/research/fetch_sector_index_closes.py:31; scripts/screener_earnings.py:389; scripts/sync_nse_reference.py:41; src/engine/market_questions.py:353; src/loaders/nse_adjusted.py:82; src/loaders/nse_bundle.py:139
+250	15	12	nse_index_rebuild/gate_check.py:3,3; nse_index_rebuild/reverse2.py:4,4; scripts/production_qa.py:1302,1300; scripts/research/exit_grid.py:23; scripts/research/loose_exit_checks.py:121; scripts/research/regime_audit.py:50; scripts/research_regime_sweep.py:90; src/engine/portfolio_report.py:27; src/ui/record_line.py:16; src/ui/views/indices_view.py:763; src/ui/views/market_view.py:60; src/ui/views/portfolio_page.py:840
+10000.0	22	12	research/compare_existing_vs_profile2.py:316; research/evaluate_recent_horizons.py:298; scripts/build_benchmark_indices.py:37; scripts/collect_nse_dii.py:51; scripts/nse_earnings_review.py:564; scripts/production_qa.py:71,439,1020,425,708,954; scripts/research/cost_and_index_tax.py:51; src/engine/backtester.py:518,2134,2012; src/engine/ultra_nano.py:186,187; src/loaders/ranking_store.py:57; src/ui/views/actions_view.py:32; src/ui/views/backtest_view.py:603
+1024	19	12	scripts/audit_baseline.py:60; scripts/audit_page_bench.py:56; scripts/production_qa.py:235; scripts/r2_inventory.py:160; scripts/r2_publish.py:28,28; scripts/r2_retention.py:446; scripts/screener_earnings.py:360; scripts/sync_data.py:186; src/core/memory.py:246,162; src/core/startup_metrics.py:138,138,152; src/loaders/ranking_store.py:289,286; src/ui/views/config_view.py:771,771,111
+10000000.0	15	12	scripts/build_extra_universe.py:71,104; scripts/build_nse_long_prices.py:65; scripts/research/rebalance_rules_after_tax.py:37; src/core/config.py:214; src/engine/book_risk.py:41; src/engine/extra_universe.py:56,99; src/engine/liquidity.py:21; src/engine/momentum.py:465; src/engine/ultra_nano.py:30; src/loaders/extra_universe_loader.py:204; src/ui/views/actions_page.py:113,113; src/ui/views/dashboard_home_view.py:1440
+365.25	16	12	scripts/research/backtest_mockup_numbers.py:77,221; scripts/research/cost_and_index_tax.py:38,59; scripts/research/exit_universes.py:42; scripts/research/fixed_buys.py:63; scripts/research/let_winners_run.py:55; scripts/research/loose_exit_checks.py:53,105; scripts/research/rebalance_rules_after_tax.py:212; scripts/research/rs_supertrend.py:116; scripts/research/special_dividend_line.py:61; src/engine/backtest_page.py:93; src/engine/backtester.py:809,88; src/engine/portfolio_report.py:90
+0.75	16	12	scripts/s198_measure.py:215; src/engine/corporate_actions.py:57; src/engine/dashboard_insights.py:393,399; src/engine/market_questions.py:146; src/engine/momentum_crash.py:41; src/engine/signal_tests.py:107; src/ui/record_line.py:27; src/ui/views/dashboard_home_view.py:1595,1684,1286; src/ui/views/indices_view.py:198,770; src/ui/views/market_questions_view.py:596; src/ui/views/market_view.py:62; src/ui/views/sector_view.py:360
+400	14	11	scripts/_streamlit_nav.py:285,361; scripts/build_benchmark_indices.py:36; scripts/canonical_parity_check.py:112; scripts/classify_missing.py:113; scripts/research/fetch_sector_index_closes.py:22; scripts/screener_bootstrap_10y.py:86; src/core/nse_web.py:39; src/loaders/nse_adjusted.py:466; src/loaders/price_source.py:302; src/ui/rule_settings.py:29,30; src/ui/views/backtest_view.py:397,400
+300	11	11	scripts/alert_green_scan.py:110; scripts/audit_baseline.py:77; scripts/audit_page_bench.py:37; scripts/check_index_anchor.py:111; scripts/data_catchup.py:220; scripts/nse_collect.py:209; scripts/portfolio_production_qa.py:143; scripts/production_qa.py:468; scripts/research_regime_sweep.py:90; src/loaders/ss_prices.py:84; src/ui/views/backtest_view.py:383
+0.9	12	11	scripts/research/combos_factorial.py:100; scripts/research/qualified_dispersion.py:54; scripts/research_regime_sweep.py:86; scripts/s198_measure.py:215; scripts/schedule_delays.py:129; scripts/screener_earnings.py:63; src/engine/reconcile.py:327; src/engine/track_record.py:180,186; src/loaders/nse_adjusted.py:101; src/loaders/nse_classification.py:91; src/ui/views/dashboard_home_view.py:1458
+63	13	11	scripts/research/exit_diagnostics.py:92; scripts/research/momentum_abc_overlays.py:81,82; scripts/research/regime_audit.py:49; scripts/research_lookback_sweep.py:211; scripts/research_regime_sweep.py:204; src/engine/momentum.py:120; src/engine/portfolio.py:249,274; src/engine/swap_evidence.py:19; src/ui/page_kit.py:109; src/ui/rule_settings.py:37; src/ui/views/backtest_view.py:435
+0.15	17	10	research/compare_existing_vs_profile2.py:82,82; research/evaluate_recent_horizons.py:97,97; scripts/production_qa.py:794; scripts/research/exit_diagnostics.py:28,120; scripts/research/exit_rules.py:116,116; scripts/research/fixed_buys.py:78,78; scripts/research/let_winners_run.py:33; scripts/research/rebalance_rules_after_tax.py:189,190,191; src/engine/reconcile.py:116; src/engine/track_record.py:92
+11	13	10	research/compare_existing_vs_profile2.py:369; scripts/collect_nse_dii.py:84; scripts/nifty1000_notices.py:43; scripts/production_qa.py:1161,1162; scripts/research/indicator_screen.py:153; scripts/research/momentum_abc_overlays.py:34; scripts/research/residual_momentum.py:166; src/engine/dashboard_insights.py:344; src/engine/portfolio_report.py:217,297; src/ui/views/portfolio_page.py:1047,916
+2000	18	10	scripts/audit_baseline.py:251; scripts/collect_nse_dii.py:72; scripts/nse_earnings_review.py:446; scripts/production_qa.py:629,754,1186,410,930,936; scripts/research_lookback_sweep.py:211; src/engine/earnings_review.py:76; src/engine/extra_universe.py:56; src/engine/ultra_nano.py:186,186; src/loaders/nse_bundle.py:177,155; src/ui/views/backtest_view.py:603
+0.01	12	10	scripts/audit_raw_bars.py:54; scripts/check_long_publish.py:28; scripts/nsdl_fpi.py:105; scripts/nse_compare.py:238,242; scripts/owner_cleanup.py:62; scripts/screener_backfill.py:43; scripts/sync_nse_prices.py:417,447; src/engine/source_check.py:27; src/loaders/price_source.py:557; src/loaders/screener_restatement.py:45
+0.003	10	10	scripts/research/cost_and_index_tax.py:73; scripts/research/exit_rules.py:68; scripts/research/momentum_abc_overlays.py:33; scripts/research/rebalance_rules_after_tax.py:39; scripts/research/residual_momentum.py:40; scripts/research/rs_daily_exit.py:36; scripts/research/rs_daily_exit_cash.py:22; scripts/research/verify_exit.py:30; src/engine/reconcile.py:91; src/engine/track_record.py:155
+600	10	9	app.py:368; scripts/audit_baseline.py:235; scripts/audit_page_bench.py:122; scripts/portfolio_production_qa.py:212; scripts/production_qa.py:1422,1529; src/loaders/indices_loader.py:61; src/loaders/nse_prices.py:69; src/ui/components.py:576; src/ui/theme.py:323
+150	11	9	nse_index_rebuild/gate_check.py:3; nse_index_rebuild/reverse2.py:4; nse_index_rebuild/wayback_check.py:68; scripts/production_qa.py:797; scripts/research/exit_grid.py:23,79,57; scripts/research/momentum_abc_overlays.py:134; scripts/research/rs_supertrend.py:177; src/ui/stock_lines.py:286; src/ui/views/ranking_view.py:45
+22	14	9	scripts/data_catchup.py:65; scripts/research/momentum_abc_overlays.py:40,65,134,135; scripts/research/residual_momentum.py:56; scripts/research/verify_exit.py:127; scripts/screener_catchup.py:95; src/core/market_time.py:190; src/engine/momentum.py:266; src/loaders/mcap_loader.py:161; src/ui/theme.py:281,282,293
+13	10	8	research/evaluate_recent_horizons.py:444; scripts/nse_earnings_review.py:264; scripts/research_lookback_sweep.py:93; src/engine/dashboard_insights.py:639; src/engine/momentum_health.py:195; src/engine/portfolio_report.py:244; src/ui/views/backtest_view.py:253,850; src/ui/views/dashboard_home_view.py:814,815
+0.005	9	8	scripts/audit_limits.py:29; scripts/check_symbol_changes.py:75; scripts/research/momentum_abc_overlays.py:146; src/engine/reconcile.py:48,49; src/loaders/nse_indices.py:101; src/loaders/ss_prices.py:46; src/ui/stock_lines.py:588; src/ui/views/backtest_view.py:677
+100000.0	13	8	scripts/audit_raw_bars.py:66; scripts/build_nse_long_prices.py:159; scripts/research/loose_exit_checks.py:112; scripts/research/rebalance_rules_after_tax.py:218; src/loaders/nse_backfill.py:116,110,118; src/ui/stock_lines.py:105; src/ui/views/actions_page.py:113,637; src/ui/views/dashboard_home_view.py:201,202,946
+403	9	8	scripts/fetch_nse_bhavcopy.py:47; scripts/nse_classification.py:165; src/core/sync_all.py:68; src/loaders/mcap_loader.py:57; src/loaders/nse_backfill.py:192; src/loaders/nse_bundle.py:58; src/loaders/screener_loader.py:110,127; src/loaders/ss_prices.py:99
+220	9	8	scripts/research/exit_grid.py:31; scripts/research/exit_rules.py:104; scripts/research/indicator_screen.py:220; scripts/research/regime_audit.py:133; scripts/research_lookback_sweep.py:391,418; scripts/research_regime_sweep.py:387; scripts/rights_face_values.py:48; src/ui/views/config_view.py:577
+0.6	10	7	nse_index_rebuild/crosscheck_inclexcl.py:78; scripts/research/regime_audit.py:60; src/engine/breadth.py:114,162,189; src/engine/market_questions.py:636,133; src/engine/track_record.py:188; src/loaders/bse_fill.py:90; src/ui/views/portfolio_page.py:530
+18	8	7	scripts/audit_baseline.py:80; scripts/canonical_parity_check.py:88; scripts/investigate_raw.py:36; scripts/nse_earnings_review.py:282,284; scripts/schedule_delays.py:64; src/loaders/price_source.py:127; src/loaders/ranking_store.py:269
+365	9	7	scripts/build_benchmarks.py:253,284; scripts/check_observed_sessions.py:47; scripts/research/cost_and_index_tax.py:35; scripts/research/rebalance_rules_after_tax.py:112,141; scripts/s198_measure.py:323; src/core/config.py:85; src/ui/views/sector_view.py:482
+404	7	7	scripts/collect_nse_indices.py:59; scripts/fetch_nse_bhavcopy.py:45; scripts/nse_classification.py:206; scripts/production_qa.py:1306; scripts/screener_earnings_measure.py:153; src/core/sync_all.py:68; src/storage/r2.py:132
+429	9	7	scripts/fetch_nse_bhavcopy.py:47; scripts/nse_classification.py:167,170; src/loaders/mcap_loader.py:57; src/loaders/nse_backfill.py:192; src/loaders/nse_bundle.py:58; src/loaders/screener_loader.py:110,127; src/loaders/ss_prices.py:99
+0.02	8	7	scripts/nse_sample_check.py:51; scripts/research/regime_audit.py:62,62; scripts/research/special_dividend_line.py:46; scripts/screener_backfill.py:61; scripts/verify_bse_fill.py:40; src/loaders/bse_fill.py:47; src/loaders/price_source.py:426
+160	10	6	nse_index_rebuild/parse_events.py:21,53; scripts/cold_start_probe.py:192; scripts/production_qa.py:761,1136,1299,1303; scripts/sectors_mockup_figures.py:239; src/loaders/price_loader.py:365; src/ui/stock_chart.py:241
+5000	9	6	scripts/_streamlit_nav.py:197; scripts/bse_bhavcopy.py:52; scripts/cold_start_probe.py:100; scripts/production_qa.py:332,672,695; src/engine/ultra_nano.py:186,186; src/ui/views/backtest_view.py:603
+1e-06	9	6	scripts/audit_raw_bars.py:53; scripts/canonical_parity_check.py:72,203; scripts/s226_measure.py:121; src/engine/backtest_export.py:265; src/engine/portfolio.py:116,117,294; src/ui/views/config_view.py:815
+31.0	14	6	scripts/production_qa.py:1163; scripts/schedule_delays.py:51; scripts/screener_earnings.py:86,86; src/engine/portfolio_report.py:61,67,78,183,183; src/ui/views/indices_view.py:548,601; src/ui/views/portfolio_page.py:656,898,901
+1e-12	15	6	scripts/replay_frozen_month.py:39; scripts/research/rebalance_rules_after_tax.py:116; src/engine/backtester.py:570,750,569,572; src/engine/calendar_momentum.py:355; src/engine/portfolio.py:170,116,117,124,166,123; src/loaders/screener_restatement.py:106
+1000000000.0	6	6	scripts/research/momentum_abc_overlays.py:76; scripts/research/residual_momentum.py:127; scripts/research/verify_exit.py:93; src/engine/sectors_page.py:256; src/ui/views/actions_view.py:33; src/ui/views/sector_view.py:328
+2010	8	5	scripts/build_tejhq_actions.py:51; scripts/import_nse_history.py:144,148; scripts/investigate_raw.py:25,25; scripts/nse_collect.py:58; scripts/research/score_skip_sim.py:34,34
+401	5	5	scripts/fetch_nse_bhavcopy.py:47; src/core/sync_all.py:68; src/loaders/mcap_loader.py:57; src/loaders/nse_backfill.py:192; src/loaders/nse_bundle.py:58
+240	6	5	scripts/keep_awake.py:23; src/ui/lw_chart.py:211,535; src/ui/record_line.py:77; src/ui/views/dashboard_home_view.py:1688; src/ui/views/ranking_view.py:478
+64	7	5	scripts/r2_recovery_audit.py:94; src/core/startup_metrics.py:133,134; src/engine/backtester.py:1047; src/storage/reader.py:150,111; src/ui/daily_history.py:75
+0.065	5	5	scripts/research/exit_rules.py:31; scripts/research/rs_daily_exit_cash.py:23; scripts/research/score_skip_engine.py:35; src/core/config.py:222; src/engine/track_record.py:154
+0.001	8	5	scripts/sync_former_member_prices.py:236; src/engine/breadth.py:117,163,192; src/engine/calendar_momentum.py:309,168; src/engine/market_questions.py:217; src/loaders/nse_adjusted.py:53
+86400	4	4	app.py:661; scripts/actions_minutes.py:94; scripts/owner_cleanup.py:182; src/loaders/tv_loader.py:17
+35	4	4	nse_index_rebuild/aliases_from_csv.py:22; scripts/audit_limits.py:52; scripts/r2_recovery_audit.py:35; src/engine/results_calendar.py:19
+0.35	6	4	research/compare_existing_vs_profile2.py:93; research/evaluate_recent_horizons.py:98,122; scripts/research/momentum_abc_overlays.py:151,153; src/engine/corporate_actions.py:44
+120000	5	4	scripts/_streamlit_nav.py:327; scripts/keep_awake.py:41; scripts/portfolio_production_qa.py:109; scripts/production_qa.py:1311,1352
+900	15	4	scripts/audit_page_bench.py:135; scripts/headless_smoke.py:158,153,163,165,171,180; scripts/production_qa.py:232,1206; src/core/memory.py:237
+52	6	4	scripts/build_breadth_history.py:48; scripts/research/rrg_vs_stockcharts.py:95; src/ui/stock_lines.py:288; src/ui/views/market_view.py:105,191,192
+180	6	4	scripts/canonical_parity_check.py:83; scripts/portfolio_production_qa.py:151; scripts/production_qa.py:563,720,767; scripts/research/indicator_screen.py:118
+800	8	4	scripts/check_symbol_changes.py:113; scripts/portfolio_production_qa.py:33,106; scripts/production_qa.py:234,238; src/engine/ultra_nano.py:33,186,186
+0.0005	4	4	scripts/collect_nse_total_market.py:37; src/engine/book_risk.py:148; src/engine/parity_audit.py:19; src/engine/track_record.py:588
+26	5	4	scripts/investigate_raw.py:31; scripts/research/indicator_screen.py:94; scripts/research/rrg_vs_stockcharts.py:95,95; src/loaders/nse_calendar.py:24
+2.5	6	4	scripts/nse_collect.py:56; scripts/research/regime_audit.py:168; src/ui/views/backtest_view.py:170; src/ui/views/dashboard_home_view.py:1155,1134,487
+23	6	4	scripts/nse_earnings_review.py:270,272,274; scripts/owner_cleanup.py:60; scripts/schedule_delays.py:50; src/ui/screener_table.py:446
+1.8	5	4	scripts/nse_earnings_review.py:158; src/loaders/nse_adjusted.py:75; src/ui/page_kit.py:54; src/ui/views/indices_view.py:573,730
+420	4	4	scripts/portfolio_production_qa.py:36; src/engine/freeze_bundle.py:170; src/ui/stock_chart.py:150; src/ui/views/market_view.py:286
+2014	4	4	scripts/research/crash_state_vs_portfolio.py:76; scripts/research/long_only_momentum_health.py:72; scripts/research_lookback_sweep.py:436; scripts/research_regime_sweep.py:412
+0.7	6	4	scripts/research/exit_rules.py:85; scripts/research_regime_sweep.py:86; src/engine/momentum.py:65,94,457; src/loaders/nse_adjusted.py:82
+28	6	4	src/ui/page_kit.py:109; src/ui/screener_table.py:831,814,834; src/ui/views/indices_view.py:673; src/ui/views/sector_view.py:202
+2009	3	3	nse_index_rebuild/aliases_from_csv.py:17; scripts/research/crash_state_vs_portfolio.py:76; scripts/research/long_only_momentum_health.py:72
+750	3	3	nse_index_rebuild/reverse2.py:4; src/ui/rule_settings.py:28; src/ui/views/backtest_view.py:354
+15000	7	3	scripts/_streamlit_nav.py:277,302,180,289; scripts/portfolio_production_qa.py:87,154; scripts/production_qa.py:673
+20000	3	3	scripts/_streamlit_nav.py:297; scripts/production_qa.py:801; src/ui/views/backtest_view.py:603
+1.05	5	3	scripts/audit_against_screener.py:42; scripts/audit_long_prices.py:48,49,92; src/ui/views/portfolio_page.py:547
+42	3	3	scripts/audit_limits.py:110; scripts/nse_earnings_review.py:112; src/ui/theme.py:282
+1800	3	3	scripts/cold_start_probe.py:187; scripts/production_qa.py:1514; src/core/memory.py:236
+140	4	3	scripts/collect_results_calendar.py:61; scripts/production_qa.py:595,609; src/ui/stock_lines.py:288
+2026	4	3	scripts/nifty1000_notices.py:43; scripts/schedule_delays.py:125; src/loaders/app_pack.py:109,106
+19.0	8	3	scripts/nse_earnings_review.py:152,242,244,246,248; src/core/startup_metrics.py:45; src/ui/theme.py:291,292
+36	6	3	scripts/nse_earnings_review.py:276,278,280; src/ui/screener_table.py:161,162; src/ui/stock_chart.py:231
+70	3	3	scripts/research/overextension_gate.py:49; scripts/research/rs_supertrend.py:177; src/ui/views/portfolio_page.py:529
+0.95	4	3	scripts/research/rs_supertrend.py:189,200; scripts/s198_measure.py:92; src/loaders/price_source.py:433
+95	9	3	scripts/research_lookback_sweep.py:229; src/ui/rule_settings.py:31,32,33,34; src/ui/views/backtest_view.py:405,408,414,417
+32	3	3	scripts/schedule_delays.py:128; src/ui/backtest_snapshot.py:112; src/ui/views/ranking_view.py:286
+1.2	4	3	src/core/config.py:107; src/ui/views/backtest_view.py:601,603; src/ui/views/dashboard_home_view.py:786
+0.0001	8	3	src/engine/market_questions.py:518,520,518,520,529,529; src/engine/portfolio.py:229; src/loaders/ss_prices.py:176
+1.6	4	3	src/ui/record_line.py:54; src/ui/views/dashboard_home_view.py:948,950; src/ui/views/portfolio_page.py:583
+260	5	3	src/ui/views/market_questions_view.py:327,601; src/ui/views/market_view.py:100; src/ui/views/sector_view.py:878,849
+170	3	2	nse_index_rebuild/ocr_pdf.py:4; src/ui/views/portfolio_page.py:939,961
+8000	5	2	scripts/_streamlit_nav.py:158,283,359; scripts/production_qa.py:1056,977
+1.02	4	2	scripts/audit_against_screener.py:41; scripts/audit_long_prices.py:82,91,85
+1500	2	2	scripts/audit_baseline.py:236; scripts/production_qa.py:978
+56	2	2	scripts/audit_limits.py:59; src/ui/record_line.py:77
+1.1	2	2	scripts/audit_long_prices.py:50; scripts/research/combos_factorial.py:100
+0.99	3	2	scripts/audit_long_prices.py:85,202; scripts/research/rs_supertrend.py:189
+0.04	2	2	scripts/audit_long_prices.py:174; src/engine/corporate_actions.py:67
+1440	3	2	scripts/audit_page_bench.py:135; scripts/production_qa.py:232,1206
+2008	2	2	scripts/build_nse_long_prices.py:203; scripts/nse_history_audit.py:270
+1000000.0	4	2	scripts/build_nse_long_prices.py:295; scripts/nse_sample_check.py:356,353,354
+230	2	2	scripts/check_observed_sessions.py:29; scripts/research/exit_universes.py:84
+1920	3	2	scripts/cold_start_probe.py:137; scripts/production_qa.py:231,1292
+1080	3	2	scripts/cold_start_probe.py:137; scripts/production_qa.py:231,1292
+1200	2	2	scripts/cold_start_probe.py:189; scripts/production_qa.py:1036
+27	2	2	scripts/investigate_raw.py:29; scripts/nse_earnings_review.py:130
+2025	3	2	scripts/investigate_raw.py:36,36; scripts/research/dividend_gap.py:113
+2023	2	2	scripts/nse_collect.py:57; scripts/nse_compare.py:41
+4.5	3	2	scripts/nse_earnings_review.py:116,202; scripts/research/exit_universes.py:66
+99	2	2	scripts/nse_earnings_review.py:546; src/ui/views/ranking_view.py:497
+1100	2	2	scripts/owner_cleanup.py:171; scripts/research/fetch_sector_index_closes.py:22
+1280	3	2	scripts/portfolio_production_qa.py:33,106; scripts/production_qa.py:234
+390	2	2	scripts/portfolio_production_qa.py:34; scripts/production_qa.py:236
+844	2	2	scripts/portfolio_production_qa.py:34; scripts/production_qa.py:236
+3.5	3	2	scripts/production_qa.py:1162,1163; src/ui/views/dashboard_home_view.py:487
+75.0	3	2	scripts/research/cost_and_index_tax.py:29; src/ui/views/indices_view.py:229,199
+2019	2	2	scripts/research/crash_state_vs_portfolio.py:76; scripts/research/long_only_momentum_health.py:72
+2024	2	2	scripts/research/crash_state_vs_portfolio.py:76; scripts/research/long_only_momentum_health.py:72
+2030	2	2	scripts/research/crash_state_vs_portfolio.py:76; scripts/research/long_only_momentum_health.py:72
+0.03	3	2	src/engine/exit_watch.py:27; src/ui/views/actions_page.py:398,399
+0.98	2	2	src/loaders/nse_adjusted.py:77; src/loaders/price_source.py:299
+206	3	2	src/loaders/nse_long.py:177,173; src/loaders/nse_prices.py:183
+320	2	2	src/ui/components.py:248; src/ui/stock_chart.py:280
+2.2	2	2	src/ui/page_kit.py:54; src/ui/views/indices_view.py:573
+44	4	2	src/ui/screener_table.py:814,831,834; src/ui/theme.py:323
+520	2	2	src/ui/views/dashboard_home_view.py:1538; src/ui/views/indices_view.py:801
+4000	2	1	scripts/_streamlit_nav.py:291,365
+3000	3	1	scripts/_streamlit_nav.py:372,352,364
+73	3	1	scripts/audit_limits.py:53,62,106
+84	1	1	scripts/audit_limits.py:57
+922	1	1	scripts/audit_limits.py:58
+0.9781	1	1	scripts/audit_limits.py:98
+265	1	1	scripts/audit_limits.py:99
+137	1	1	scripts/audit_limits.py:102
+103	1	1	scripts/audit_limits.py:103
+1372	1	1	scripts/audit_limits.py:104
+0.9858	1	1	scripts/audit_limits.py:109
+17	1	1	scripts/audit_limits.py:117
+216	1	1	scripts/audit_limits.py:92
+446	1	1	scripts/audit_limits.py:92
+421	1	1	scripts/audit_limits.py:92
+0.8938	1	1	scripts/audit_limits.py:95
+0.8774	1	1	scripts/audit_limits.py:95
+0.9162	1	1	scripts/audit_limits.py:95
+0.9806	1	1	scripts/audit_limits.py:95
+1.21	1	1	scripts/audit_long_prices.py:47
+8599	1	1	scripts/audit_page_bench.py:101
+80	1	1	scripts/bse_bhavcopy.py:146
+1825	1	1	scripts/build_benchmarks.py:40
+1e-08	3	1	scripts/canonical_parity_check.py:228,219,249
+180000	1	1	scripts/cold_start_probe.py:141
+2021	1	1	scripts/collect_nse_total_market.py:36
+2012	2	1	scripts/investigate_raw.py:29,29
+2011	2	1	scripts/investigate_raw.py:31,31
+2018	2	1	scripts/investigate_raw.py:33,33
+16.8	2	1	scripts/nse_earnings_review.py:102,242
+11.4	1	1	scripts/nse_earnings_review.py:104
+6.8	1	1	scripts/nse_earnings_review.py:106
+33.9	2	1	scripts/nse_earnings_review.py:112,114
+29	12	1	scripts/nse_earnings_review.py:114,116,118,238,250,252
+6.1	1	1	scripts/nse_earnings_review.py:118
+41.7	1	1	scripts/nse_earnings_review.py:122
+41.8	1	1	scripts/nse_earnings_review.py:124
+104.3	1	1	scripts/nse_earnings_review.py:126
+118.1	1	1	scripts/nse_earnings_review.py:128
+25.7	1	1	scripts/nse_earnings_review.py:132
+21.7	2	1	scripts/nse_earnings_review.py:134,136
+22.5	1	1	scripts/nse_earnings_review.py:138
+24.6	1	1	scripts/nse_earnings_review.py:140
+22.4	1	1	scripts/nse_earnings_review.py:142
+24.8	1	1	scripts/nse_earnings_review.py:144
+31.7	1	1	scripts/nse_earnings_review.py:146
+35.5	1	1	scripts/nse_earnings_review.py:148
+15.4	1	1	scripts/nse_earnings_review.py:150
+27.4	2	1	scripts/nse_earnings_review.py:154,156
+14.5	1	1	scripts/nse_earnings_review.py:164
+11.1	5	1	scripts/nse_earnings_review.py:166,208,234,238,256
+10.3	1	1	scripts/nse_earnings_review.py:168
+7.3	1	1	scripts/nse_earnings_review.py:170
+36.1	1	1	scripts/nse_earnings_review.py:174
+45.2	1	1	scripts/nse_earnings_review.py:176
+10.2	1	1	scripts/nse_earnings_review.py:178
+9.9	2	1	scripts/nse_earnings_review.py:180,288
+21.5	1	1	scripts/nse_earnings_review.py:182
+17.9	1	1	scripts/nse_earnings_review.py:184
+9.6	1	1	scripts/nse_earnings_review.py:186
+9.4	1	1	scripts/nse_earnings_review.py:188
+3.3	1	1	scripts/nse_earnings_review.py:190
+3.7	1	1	scripts/nse_earnings_review.py:192
+6.6	2	1	scripts/nse_earnings_review.py:194,230
+8.3	1	1	scripts/nse_earnings_review.py:196
+4.6	1	1	scripts/nse_earnings_review.py:204
+9.5	2	1	scripts/nse_earnings_review.py:206,216
+6.4	1	1	scripts/nse_earnings_review.py:210
+5.7	1	1	scripts/nse_earnings_review.py:212
+6.2	1	1	scripts/nse_earnings_review.py:218
+5.9	2	1	scripts/nse_earnings_review.py:220,292
+14.8	1	1	scripts/nse_earnings_review.py:222
+13.2	1	1	scripts/nse_earnings_review.py:224
+7.9	1	1	scripts/nse_earnings_review.py:228
+12.5	2	1	scripts/nse_earnings_review.py:232,262
+12.8	1	1	scripts/nse_earnings_review.py:236
+18.9	1	1	scripts/nse_earnings_review.py:240
+17.1	1	1	scripts/nse_earnings_review.py:244
+17.2	2	1	scripts/nse_earnings_review.py:246,248
+18.6	1	1	scripts/nse_earnings_review.py:250
+16.3	1	1	scripts/nse_earnings_review.py:252
+20.1	1	1	scripts/nse_earnings_review.py:254
+11.6	1	1	scripts/nse_earnings_review.py:258
+11.8	1	1	scripts/nse_earnings_review.py:260
+38	3	1	scripts/nse_earnings_review.py:264,266,268
+19.1	1	1	scripts/nse_earnings_review.py:266
+21.8	1	1	scripts/nse_earnings_review.py:268
+9.8	1	1	scripts/nse_earnings_review.py:272
+12.2	1	1	scripts/nse_earnings_review.py:276
+15.8	1	1	scripts/nse_earnings_review.py:278
+9.3	1	1	scripts/nse_earnings_review.py:280
+9.2	2	1	scripts/nse_earnings_review.py:282,290
+10.7	1	1	scripts/nse_earnings_review.py:284
+11.9	1	1	scripts/nse_earnings_review.py:286
+5.3	1	1	scripts/nse_earnings_review.py:294
+8.4	1	1	scripts/nse_earnings_review.py:160
+4.1	1	1	scripts/nse_earnings_review.py:200
+2480	1	1	scripts/nse_sample_check.py:50
+1221.8	1	1	scripts/owner_cleanup.py:61
+10851823	1	1	scripts/owner_cleanup.py:67
+3311385	1	1	scripts/owner_cleanup.py:68
+7001785	1	1	scripts/owner_cleanup.py:71
+10876794	1	1	scripts/owner_cleanup.py:74
+932	1	1	scripts/owner_cleanup.py:74
+38436	1	1	scripts/owner_cleanup.py:78
+1595	1	1	scripts/owner_cleanup.py:79
+447	1	1	scripts/owner_cleanup.py:80
+443	1	1	scripts/owner_cleanup.py:81
+2529	1	1	scripts/owner_cleanup.py:82
+60000	1	1	scripts/production_qa.py:73
+12000	1	1	scripts/production_qa.py:771
+1366	1	1	scripts/production_qa.py:233
+768	2	1	scripts/production_qa.py:233,235
+375	1	1	scripts/production_qa.py:237
+812	1	1	scripts/production_qa.py:237
+360	1	1	scripts/production_qa.py:238
+0.45	1	1	scripts/production_qa.py:795
+2500	1	1	scripts/production_qa.py:1057
+90000	1	1	scripts/production_qa.py:747
+51	1	1	scripts/research/decile_split.py:42
+2020	1	1	scripts/research/dividend_gap.py:113
+231	1	1	scripts/research/indicator_screen.py:118
+0.225	2	1	scripts/research/momentum_abc_overlays.py:148,149
+0.208	1	1	scripts/research/rebalance_rules_after_tax.py:38
+0.13	1	1	scripts/research/rebalance_rules_after_tax.py:38
+125000.0	1	1	scripts/research/rebalance_rules_after_tax.py:38
+1.3	1	1	scripts/research/rs_supertrend.py:202
+0.00024	1	1	scripts/research/score_skip_sim.py:26
+0.5772156649	1	1	scripts/research_lookback_sweep.py:271
+6000	1	1	scripts/research_regime_sweep.py:365
+59	1	1	scripts/schedule_delays.py:50
+1.002	1	1	scripts/screener_backfill.py:176
+0.002	2	1	scripts/screener_backfill.py:180,181
+370	1	1	scripts/screener_bootstrap_10y.py:83
+0.06	2	1	scripts/sectors_mockup_figures.py:161,162
+3650	1	1	src/core/config.py:91
+204	1	1	src/core/sync_all.py:62
+2022	1	1	src/engine/backtest_page.py:42
+251	1	1	src/engine/backtester.py:60
+62	1	1	src/engine/backtester.py:322
+0.125	1	1	src/engine/corporate_actions.py:50
+0.3333	1	1	src/engine/corporate_actions.py:53
+0.6667	1	1	src/engine/corporate_actions.py:56
+1980	1	1	src/engine/freeze_bundle.py:46
+2017	1	1	src/engine/indices_page.py:37
+55	1	1	src/engine/market_questions.py:353
+330	2	1	src/engine/market_questions.py:143,215
+1e-15	1	1	src/engine/portfolio.py:189
+0.07	1	1	src/engine/source_check.py:26
+65	1	1	src/engine/swap_evidence.py:96
+950	1	1	src/loaders/indices_loader.py:126
+0.85	1	1	src/loaders/nse_adjusted.py:81
+0.011	2	1	src/loaders/nse_indices.py:65,267
+18446744073709551615	1	1	src/loaders/screener_cache.py:102
+128000	1	1	src/loaders/ss_prices.py:244
+412	2	1	src/storage/r2.py:158,190
+92	2	1	src/ui/screener_table.py:784,795
+1180	1	1	src/ui/screener_table.py:795
+130	1	1	src/ui/stock_chart.py:280
+1.9	1	1	src/ui/stock_lines.py:635
+58	1	1	src/ui/stock_lines.py:288
+43	1	1	src/ui/theme.py:281
+48	2	1	src/ui/theme.py:289,323
+1036	1	1	src/ui/tokens.py:153
+335	1	1	src/ui/tokens.py:153
+0.902	1	1	src/ui/tokens.py:160
+1.056	1	1	src/ui/tokens.py:161
+2.4	1	1	src/ui/views/config_view.py:790
+88	1	1	src/ui/views/dashboard_home_view.py:480
+380	1	1	src/ui/views/dashboard_home_view.py:117
+89	1	1	src/ui/views/dashboard_home_view.py:481
+1.4	1	1	src/ui/views/indices_view.py:730
+280	1	1	src/ui/views/watchlist_view.py:189

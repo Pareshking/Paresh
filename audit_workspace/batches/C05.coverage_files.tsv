@@ -1,0 +1,30 @@
+file	lines_read	symbols	status	notes
+src/engine/metrics.py	1-40	2	done	only drawdown/max_drawdown; CAGR/vol/Sharpe/Sortino/hit rate live elsewhere (C05-004/005)
+src/engine/momentum.py	1-711	15	done	score via calendar_momentum (5 calendar windows, period Sharpe, winsorised z, weighted renormalised composite, rank min); C05-006..010
+src/engine/track_record.py	1-716	22	done	frozen ledger: only --force rewrites a month (manual, not in workflows); C05-001/002/003/015
+src/engine/model_record.py	1-332	7	done	live replay; cannot write the ledger; C05-011/012/013
+src/engine/rank_history.py	1-159	3	done	month-book ranks among qualifiers; C05-014
+src/engine/market_questions.py	1-769	50	done	breadth/trend/leaders votes; C05-016..019
+src/engine/membership.py	1-225	10	done	PIT membership timeline; C05-020/021
+src/engine/momentum_crash.py	1-126	7	done	confirmed test/research-only (C05-022)
+src/engine/momentum_health.py	1-204	8	done	WML spread from rank_history.snapshots; C05-023/024/025
+src/engine/nifty1000_backfill.py	1-104	3	done	pure reconstruction; ISO string date compare ok; no finding
+src/engine/parity_accepted_drift.json	1-55	0	done	accepted drifts 750 Jan/Feb/Oct, nano Oct, combined Oct; consistent with ledgers
+src/engine/parity_audit.py	1-163	4	done	ledger never edited; freeze refusal on red; C05-026
+src/engine/peer_index.py	1-100	6	done	equal-weight industry/market levels; C05-027/028
+src/engine/pipeline.py	1-499	18	done	ranking pipeline; frames adjusted before ranking (sync_data adjust_ohlc); C05-029
+src/engine/pit_breadth.py	1-95	4	done	members-of-the-day mask and splice; C05-030
+src/engine/portfolio.py	1-299	8	done	hard caps projection (never scales up, cash attr); no rounding except summary; C05-031
+src/engine/portfolio_history.py	1-61	1	done	record config replay from 2010 for momentum_health; C05-032
+src/engine/portfolio_report.py	1-346	20	done	Portfolio page figures; YEAR=250 (C05-033); worst_month_end includes base 1.0 correctly; C05-034/035/036
+src/engine/rebalance_calendar.py	1-137	10	done	S245 signal/fill rule; C05-037
+src/engine/results_calendar.py	1-89	6	done	book meetings card; no finding
+src/engine/reconcile.py	1-485	19	done	three-source vote; reconciled close loses gap moves (C05-038, executed); C05-039
+src/engine/sector_breadth.py	1-125	4	done	leadership map x/y; C05-040
+src/engine/sectors_page.py	1-363	28	done	Sectors page figures; size_gap mismatch (C05-028 also); C05-041
+src/engine/signal_tests.py	1-119	6	done	in-sample signal tests on momentum_health; index shift for qualified is right; no finding
+src/engine/source_check.py	1-100	4	done	NSE vs Screener/Yahoo daily check; C05-044
+src/engine/swap_evidence.py	1-115	7	done	buys vs sold 21/63-session lead; C05-045
+src/engine/system_momentum.py	1-182	11	done	per-system momentum tiles; nano timeline drifts from systems.py (C05-046, executed)
+src/engine/systems.py	1-155	7	done	ledgers, inception, membership per system; C05-020 (load_history_or_none), C05-046
+src/engine/ultra_nano.py	1-194	13	done	S198 measurement (reached via s198_measure.yml); C05-047

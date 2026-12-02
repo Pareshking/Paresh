@@ -1,0 +1,9 @@
+file	lines
+src/ui/views/__init__.py	3
+src/ui/views/actions_page.py	654
+src/ui/views/actions_view.py	145
+src/ui/views/backtest_view.py	1438
+src/ui/views/config_view.py	860
+src/ui/views/dashboard_home_view.py	2306
+src/ui/views/guide_view.py	289
+src/ui/views/indices_view.py	848

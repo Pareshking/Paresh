@@ -1,0 +1,1473 @@
+file	line	name	value
+app.py	12	_RUN_T0	_time.perf_counter()
+app.py	368	_RANKING_SNAPSHOT_TTL_S	600
+app.py	1273	_PAGES	[st.Page(_page_dashboard, title='Dashboard', default=True), st.Page(_page_actions, title='Actions', url_path='actions'),
+app.py	1293	_MOVED	{'qualified': 'Qualified', 'exit-watch': 'Exit Watch', 'track-record': 'Track Record', 'dashboard': 'Dashboard link', 'h
+app.py	1306	_MOVED_TO	{'track-record': 'Portfolio', 'dashboard': 'Dashboard', 'home': 'Dashboard', 'breadth': 'Market', 'stock': 'Screener'}
+nse_index_rebuild/blind_review_compare.py	10	HERE	os.path.dirname(os.path.abspath(__file__))
+nse_index_rebuild/blind_review_compare.py	11	DIR	os.path.join(HERE, 'reference', 'blind_review')
+nse_index_rebuild/blind_review_compare.py	12	INDICES	{'NIFTY_MIDCAP_150', 'NIFTY_SMALLCAP_250', 'NIFTY_MICROCAP_250', 'NIFTY_TOTAL_MARKET'}
+nse_index_rebuild/crosscheck_inclexcl.py	19	HERE	os.path.dirname(os.path.abspath(__file__))
+nse_index_rebuild/crosscheck_inclexcl.py	20	SHEETS	{'NIFTY_50': ('Nifty 50', '2010-01-01', '2020-07-31'), 'NIFTY_NEXT_50': ('Nifty Next 50', '2010-01-01', '2020-07-31'), '
+nse_index_rebuild/crosscheck_inclexcl.py	95	KNOWN	os.path.join(HERE, 'rules', 'inclexcl_known_differences.csv')
+nse_index_rebuild/crosscheck_inclexcl.py	96	REASONS	{('NIFTY_500', '2011-01-20', 'OUT', 'nse'): "NSE's workbook names Next Mediaworks; the press release ind_prs18012011 (ex
+nse_index_rebuild/export_pit.py	13	OUT	os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pit_export.csv')
+nse_index_rebuild/export_pit.py	15	START	{'NIFTY_50': '2010-01-01', 'NIFTY_NEXT_50': '2010-01-01', 'NIFTY_500': '2010-01-01', 'NIFTY_MIDCAP_150': '2016-04-01', '
+nse_index_rebuild/freeze_history.py	16	HERE	os.path.dirname(os.path.abspath(__file__))
+nse_index_rebuild/freeze_history.py	17	HISTORY	os.path.join(HERE, '..', 'data', 'membership_history.json')
+nse_index_rebuild/freeze_history.py	18	FREEZE	os.path.join(HERE, '..', 'data', 'membership_history.freeze.json')
+nse_index_rebuild/freeze_history.py	19	FROZEN_THROUGH	'2026-09-30'
+nse_index_rebuild/freeze_history.py	20	PARTS	('aliases', 'caveats', 'symbol_changes', 'adjustments_applied')
+nse_index_rebuild/gate_check.py	3	EXP	{'NIFTY_50': 50, 'NIFTY_NEXT_50': 50, 'NIFTY_MIDCAP_150': 150, 'NIFTY_SMALLCAP_250': 250, 'NIFTY_MICROCAP_250': 250, 'NI
+nse_index_rebuild/merge_into_history.py	16	PATH	os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'membership_history.json')
+nse_index_rebuild/merge_into_history.py	17	KEY	{'NIFTY_50': 'nifty_50', 'NIFTY_NEXT_50': 'nifty_next_50', 'NIFTY_MIDCAP_150': 'nifty_midcap_150', 'NIFTY_SMALLCAP_250':
+nse_index_rebuild/merge_into_history.py	20	TITLE	{'nifty_500': 'NIFTY 500'}
+nse_index_rebuild/parse_events.py	2	IDX	{'NIFTY_50': '(?:s&p\\s*)?(?:cnx\\s*)?nifty(?:\\s*50)?(?:\\s+index)?', 'NIFTY_NEXT_50': '(?:cnx\\s*)?nifty\\s*(?:next\\s
+nse_index_rebuild/parse_events.py	5	HEAD	re.compile('^\\s*(?:\\(?\\d+[\\).]|[A-Za-z][\\).])?\\s*((?:s&p\\s*)?(?:cnx|nifty)[^\\n()]{0,60}?)\\s*(?:indices|index)?\
+nse_index_rebuild/parse_events.py	6	_ROW_STRICT	re.compile('^\\s*(\\d+)\\s+(.+?)\\s{2,}([A-Z0-9&\\-_]+)\\s*$')
+nse_index_rebuild/parse_events.py	7	_ROW_RELAXED	re.compile('^\\s*(\\d+)\\s+(.*[a-z].*?)\\s+([A-Z][A-Z0-9&\\-_]{1,19})\\s*$')
+nse_index_rebuild/parse_events.py	11	ROW	_Row()
+nse_index_rebuild/parse_events.py	12	_ROW_DATED	re.compile('^\\s*(\\d+)\\s+(.+?)\\s{2,}([A-Z0-9&\\-_]+)\\s{2,}([A-Z][a-z]+)\\s+(\\d{1,2}),\\s*(\\d{4})\\s*$')
+nse_index_rebuild/parse_events.py	13	MON	['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December
+nse_index_rebuild/parse_events.py	14	_EFF	re.compile('(?:effective(?:\\s+from)?|with effect from|w\\.e\\.f\\.?)\\s+([A-Z][a-z]+)\\s*(\\d{1,2})[,\\s]*(?:\\d{1,2}[,
+nse_index_rebuild/parse_events.py	69	NAME2SYM	{}
+nse_index_rebuild/parse_events.py	74	MANUAL_NAMES	{'sesa goa': 'SESAGOA', 'core projects and technologies': 'COREPROTEC', 'orissa mineral development': 'ORISSAMINE', 'pip
+nse_index_rebuild/parse_events.py	77	ROWN	re.compile('^\\s*(\\d+)\\s+([A-Za-z].+?)\\s*$')
+nse_index_rebuild/parse_events.py	78	NOSYM_HDR	re.compile('Sr\\.?\\s*No\\.?\\s+(?:Company|Scrip)\\s+Name\\s*$', re.I)
+nse_index_rebuild/parse_events.py	79	PAREN	re.compile('^\\s*\\(?\\d{1,2}\\)\\s+[A-Za-z]')
+nse_index_rebuild/parse_events.py	80	SEC	re.compile('^\\s*[A-Z]\\.\\s+\\S')
+nse_index_rebuild/parse_events.py	81	SEARCH	{'NIFTY_50': '(?:cnx\\s*)?nifty\\s*50\\b(?!\\s*(?:value|equal|shariah|alpha|low|high|arbitrage|\\d))|s&p\\s*cnx\\s*nifty
+nse_index_rebuild/reverse2.py	2	INDS	['NIFTY_50', 'NIFTY_NEXT_50', 'NIFTY_MIDCAP_150', 'NIFTY_SMALLCAP_250', 'NIFTY_MICROCAP_250', 'NIFTY_TOTAL_MARKET', 'NIF
+nse_index_rebuild/reverse2.py	4	TARGET	{'NIFTY_50': 50, 'NIFTY_NEXT_50': 50, 'NIFTY_MIDCAP_150': 150, 'NIFTY_SMALLCAP_250': 250, 'NIFTY_MICROCAP_250': 250, 'NI
+nse_index_rebuild/validate_history.py	9	KEY	{'NIFTY_50': 'nifty_50', 'NIFTY_NEXT_50': 'nifty_next_50', 'NIFTY_MIDCAP_150': 'nifty_midcap_150', 'NIFTY_SMALLCAP_250':
+nse_index_rebuild/validate_history.py	12	PATH	os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'membership_history.json')
+nse_index_rebuild/wayback_check.py	3	FILES	{'NIFTY_50': 'ind_nifty50list.csv', 'NIFTY_NEXT_50': 'ind_niftynext50list.csv', 'NIFTY_MIDCAP_150': 'ind_niftymidcap150l
+nse_index_rebuild/wayback_check.py	5	TARGETS	['2019-07-15', '2020-02-01', '2020-08-01', '2021-01-15', '2021-07-15', '2022-01-15', '2022-07-15', '2023-01-15', '2023-0
+r2/consumers/r2_historical.py	25	MEMBERSHIP_DATASET	'indices/membership/nifty_total_market'
+r2/consumers/r2_streamlit.py	15	ENV_FLAG	'R2_STREAMLIT_READER_ENABLED'
+r2/consumers/r2_streamlit.py	16	DATASET_ENV	'R2_STREAMLIT_DATASET'
+r2/consumers/r2_streamlit.py	17	DEFAULT_DATASET	'prices/screener'
+research/compare_existing_vs_profile2.py	30	REPO	Path(__file__).resolve().parents[1]
+research/compare_existing_vs_profile2.py	75	OUT	REPO / 'research' / 'outputs'
+research/compare_existing_vs_profile2.py	76	UNIVERSE_CSV	Path(app_config.INDICES_DIR) / 'ind_niftytotalmarket_list.csv'
+research/compare_existing_vs_profile2.py	78	MONTHS_WINDOW	8
+research/compare_existing_vs_profile2.py	79	TOP_N	20
+research/compare_existing_vs_profile2.py	80	COST_BPS	30.0
+research/compare_existing_vs_profile2.py	81	BUFFER_N	None
+research/compare_existing_vs_profile2.py	82	PROFILE_2	(0.15, 0.3, 0.3, 0.15, 0.1)
+research/compare_existing_vs_profile2.py	84	SIZING	{'EW': {'weight_method': 'Equal Weight', 'stock_cap': 1.0, 'sector_cap': 1.0, 'use_sectors': False}, 'IV': {'weight_meth
+research/compare_existing_vs_profile2.py	96	CACHE_CANDIDATES	[Path(app_config.PRICES_FILE), Path('/tmp/data_cache/prices.parquet')]
+research/evaluate_recent_horizons.py	31	REPO	Path(__file__).resolve().parents[1]
+research/evaluate_recent_horizons.py	82	OUT	REPO / 'research' / 'outputs'
+research/evaluate_recent_horizons.py	83	UNIVERSE_CSV	Path(INDICES_DIR) / 'ind_niftytotalmarket_list.csv'
+research/evaluate_recent_horizons.py	90	MONTHS_WINDOW	12
+research/evaluate_recent_horizons.py	91	TOP_N	20
+research/evaluate_recent_horizons.py	92	COST_BPS	30.0
+research/evaluate_recent_horizons.py	93	BUFFER_N	None
+research/evaluate_recent_horizons.py	95	PROFILES	{'P1': (0.2, 0.2, 0.2, 0.2, 0.2), 'P2': (0.15, 0.3, 0.3, 0.15, 0.1), 'P3': (0.1, 0.25, 0.35, 0.2, 0.1)}
+research/evaluate_recent_horizons.py	100	PROFILE_NAMES	{'P1': 'Baseline Equal', 'P2': 'Earnings & Acceleration', 'P3': 'Trend Persistence'}
+research/evaluate_recent_horizons.py	112	SIZING	{'EW': {'weight_method': 'Equal Weight', 'stock_cap': 1.0, 'sector_cap': 1.0, 'use_sectors': False}, 'IV': {'weight_meth
+research/evaluate_recent_horizons.py	131	CACHE_CANDIDATES	[Path(PRICES_FILE), Path('/tmp/data_cache/prices.parquet')]
+scripts/_streamlit_nav.py	35	NAV_CONTAINERS	('[data-testid="stPageLink"]', '[data-testid="stTabs"]', '[data-testid="stTopNavLink"]', '[data-testid="stTopNavSection"
+scripts/_streamlit_nav.py	46	NAV_DIAGNOSTIC_SELECTORS	NAV_CONTAINERS + ('[data-testid="stHeader"]', '[data-testid="stMain"]', '[data-testid="stSidebar"]', '[data-testid="stTo
+scripts/_streamlit_nav.py	62	LAST_OPEN_DIAGNOSIS	[]
+scripts/_streamlit_nav.py	64	_MENU_BUTTONS	('[data-testid="stPopoverButton"]', '[data-testid="stPopover"] button', 'button[aria-label="Open navigation"]', 'button:
+scripts/actions_minutes.py	20	API	'https://api.github.com'
+scripts/alert_green_scan.py	33	ROOT	Path(__file__).resolve().parents[1]
+scripts/alert_green_scan.py	34	ALERT_WORKFLOW	ROOT / '.github' / 'workflows' / 'scheduled_failure_alert.yml'
+scripts/alert_green_scan.py	35	UNATTENDED	('schedule', 'workflow_run')
+scripts/alert_green_scan.py	39	PUSH_WATCHED	('V1 Production QA', 'V1 Full Validation')
+scripts/alert_green_scan.py	52	WINDOW_HOURS	9
+scripts/alert_green_scan.py	97	_RETRY_DELAYS	(5, 15)
+scripts/alert_green_scan.py	116	HELD_BY	{'NSE long price file (backtests from 2010)': 'nse_long_hold.json'}
+scripts/app_pack.py	20	ROOT	Path(__file__).resolve().parents[1]
+scripts/app_pack.py	26	KEY_ROOT	'archive/app/pack'
+scripts/audit_against_screener.py	41	GAP	np.log(1.02)
+scripts/audit_against_screener.py	42	STEP	np.log(1.05)
+scripts/audit_against_screener.py	43	WINDOW	5
+scripts/audit_baseline.py	43	ROOT	Path(__file__).resolve().parents[1]
+scripts/audit_baseline.py	48	TOL	1e-09
+scripts/audit_gaps_against_bse.py	53	MIN_GAP	5
+scripts/audit_gaps_against_bse.py	55	TOLERANCE	bse_fill.TOLERANCE
+scripts/audit_gaps_against_bse.py	56	COLUMNS	['symbol', 'last_before', 'first_after', 'missing_sessions', 'bse_code', 'bse_name', 'mapped_by', 'bse_trading_share', '
+scripts/audit_limits.py	29	SHARE_TOLERANCE	0.005
+scripts/audit_limits.py	52	HISTORY_MISSING_WEEKDAYS	35
+scripts/audit_limits.py	53	HISTORY_GAP_DAYS	73
+scripts/audit_limits.py	57	HISTORY_ACTIONS_NO_MOVE	84
+scripts/audit_limits.py	58	HISTORY_UNEXPLAINED_JUMPS	922
+scripts/audit_limits.py	59	HISTORY_RENAMES_REFUSED	56
+scripts/audit_limits.py	62	HISTORY_COPIED_SESSIONS	73
+scripts/audit_limits.py	64	HISTORY_LIMITS	(Limit('summary.json', ('missing_weekdays_settled',), HISTORY_MISSING_WEEKDAYS), Limit('summary.json', ('gap_days',), HI
+scripts/audit_limits.py	81	LONG_FAKE_DOWN	1
+scripts/audit_limits.py	82	LONG_FAKE_UP	1
+scripts/audit_limits.py	83	LONG_DISPUTED_DOWN	2
+scripts/audit_limits.py	84	LONG_DISPUTED_UP	0
+scripts/audit_limits.py	92	LONG_BREAKS_OURS	{'eod2': 2, 'marketlens': 3, 'tejhq': 216, 'tijori': 446, 'yahoo': 421, 'ss': 0}
+scripts/audit_limits.py	95	LONG_WITHIN_2PCT	{'yahoo': 0.8938, 'eod2': 0.8774, 'tijori': 0.9162, 'ss': 0.9806}
+scripts/audit_limits.py	98	SCREENER_WITHIN_2PCT	0.9781
+scripts/audit_limits.py	99	SCREENER_STEPS_OURS	265
+scripts/audit_limits.py	102	RAW_CLOSE_BELOW_LOW	137
+scripts/audit_limits.py	103	RAW_CLOSE_ABOVE_HIGH	103
+scripts/audit_limits.py	104	RAW_AVG_OUTSIDE_RANGE	1372
+scripts/audit_limits.py	105	RAW_ISIN_CHANGED	0
+scripts/audit_limits.py	106	RAW_HOLIDAY_COPIES	73
+scripts/audit_limits.py	109	BSE_SHARE_WITHIN_2PCT	0.9858
+scripts/audit_limits.py	110	BSE_OUTLIER_CELLS	42
+scripts/audit_limits.py	113	REPORT_UNPRICED	1
+scripts/audit_limits.py	117	REPORT_RENAMES_NOT_JOINED	17
+scripts/audit_limits.py	121	RENAMES_NOT_JOINED	frozenset({'3IINFOTECH->3IINFOLTD', 'ALOKTEXT->ALOKINDS', 'BAJAJAUTO->BAJAJHLDNG', 'CHEMPLAST->CHEMPLASTS', 'DHFL->PIRAM
+scripts/audit_limits.py	128	LONG_LIMITS	(Limit('summary.json', ('big_moves', 'down fake'), LONG_FAKE_DOWN), Limit('summary.json', ('big_moves', 'up fake'), LONG
+scripts/audit_long_prices.py	47	BIG	np.log(1.21)
+scripts/audit_long_prices.py	48	STEP	np.log(1.05)
+scripts/audit_long_prices.py	49	SAME	np.log(1.05)
+scripts/audit_long_prices.py	50	FLAT	np.log(1.1)
+scripts/audit_long_prices.py	51	WINDOW	10
+scripts/audit_page_bench.py	33	ROOT	Path(__file__).resolve().parents[1]
+scripts/audit_page_bench.py	34	PAGES	['', 'portfolio', 'actions', 'sectors', 'watchlist', 'market', 'indices', 'backtest', 'configuration', 'guide', '?stock=
+scripts/audit_page_bench.py	36	SETTLE_S	1.5
+scripts/audit_page_bench.py	37	PAGE_TIMEOUT_S	300
+scripts/audit_raw_bars.py	51	REF	Path(__file__).resolve().parents[1] / 'data' / 'reference' / 'nse'
+scripts/audit_raw_bars.py	52	BENCHMARKS	Path(__file__).resolve().parents[1] / 'data' / 'benchmarks.csv'
+scripts/audit_raw_bars.py	53	TOL	1e-06
+scripts/audit_raw_bars.py	54	VWAP_TOL	0.01
+scripts/audit_raw_bars.py	55	DIVIDEND_YIELD	0.05
+scripts/bse_bhavcopy.py	38	HEADERS	['-A', 'Mozilla/5.0', '-e', 'https://www.bseindia.com/markets/MarketInfo/BhavCopy.aspx']
+scripts/bse_bhavcopy.py	39	BASE	'https://www.bseindia.com/download/BhavCopy/Equity/'
+scripts/bse_bhavcopy.py	40	LAST_LEGACY_DAY	pd.Timestamp('2024-07-05')
+scripts/build_backtest_reference.py	33	ROOT	Path(__file__).resolve().parents[1]
+scripts/build_backtest_reference.py	45	OUT	ROOT / 'data' / 'backtest_reference.json'
+scripts/build_backtest_reference.py	46	LIVE_RULE	{'hold_cap': CFG['hold_cap'], 'hold_cap_from': None, 'buy_size': CFG['buy_size'], 'weight_reset_months': tuple(CFG['weig
+scripts/build_backtest_reference.py	80	FROM_2012	pd.Period('2012-03', 'M')
+scripts/build_benchmark_indices.py	35	DELAY_S	1.0
+scripts/build_benchmark_indices.py	36	DAILY_DAYS	400
+scripts/build_benchmark_indices.py	37	SEED_DAYS	10000
+scripts/build_benchmarks.py	39	DELAY_S	1.5
+scripts/build_benchmarks.py	40	SEED_DAYS	1825
+scripts/build_benchmarks.py	203	NSE_HISTORY	bs.FILE.parent / 'nse_indices_history.parquet'
+scripts/build_benchmarks.py	204	NSE_HISTORY_KEYS	{'nifty500': 'nifty_500', 'nifty50': 'nifty_50'}
+scripts/build_breadth_history.py	31	ROOT	Path(__file__).resolve().parents[1]
+scripts/build_breadth_history.py	40	OUT	ROOT / 'data' / 'breadth_history.csv'
+scripts/build_breadth_history.py	41	TESTS	ROOT / 'data' / 'signal_tests.json'
+scripts/build_breadth_history.py	42	QUALIFIED	ROOT / 'data' / 'qualified_now.json'
+scripts/build_breadth_history.py	43	FIELDS	['date', 'universe', 'above_200', 'above_50', 'net_new_highs', 'beat_share', 'beat_gap']
+scripts/build_breadth_history.py	47	MA_PERIODS	('10D', '20D', '50D', '100D', '200D')
+scripts/build_breadth_history.py	48	HL_WINDOWS	(52, 126, 252)
+scripts/build_breadth_history.py	49	CHART_FIELDS	[f'{t.lower()}_{p[:-1]}' for t in ('EMA', 'SMA') for p in MA_PERIODS] + [f'hl{w}_{k}' for w in HL_WINDOWS for k in ('hig
+scripts/build_breadth_history.py	51	UNIVERSES	{'total_market': 'nifty_total_market', 'nifty500': 'nifty_500'}
+scripts/build_breadth_history.py	53	WARMUP	pd.DateOffset(years=2)
+scripts/build_classification_history.py	14	ROOT	Path(__file__).resolve().parents[1]
+scripts/build_classification_history.py	15	DEFAULT_PATH	ROOT / 'data/nse_tv_classification.csv'
+scripts/build_classification_history.py	16	REQUIRED	{'Symbol', 'TV_Sector', 'TV_Industry'}
+scripts/build_extra_universe.py	30	ROOT	Path(__file__).resolve().parents[1]
+scripts/build_extra_universe.py	31	LIST_PATH	ROOT / 'data' / 'indices' / 'ind_nanocap_list.csv'
+scripts/build_extra_universe.py	32	HISTORY_PATH	ROOT / 'data' / 'nanocap_membership.json'
+scripts/build_extra_universe.py	33	TOTAL_MARKET	ROOT / 'data' / 'indices' / 'ind_niftytotalmarket_list.csv'
+scripts/build_extra_universe.py	34	TV_FILE	ROOT / 'data' / 'nse_tv_classification.csv'
+scripts/build_extra_universe.py	35	EQUITY_LIST	ROOT / 'data' / 'reference' / 'nse' / 'equity_l.csv'
+scripts/build_fonts.py	19	ROOT	Path(__file__).resolve().parents[1]
+scripts/build_fonts.py	20	CSS_URL	'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&famil
+scripts/build_fonts.py	23	UA	'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36'
+scripts/build_fonts.py	24	KEEP	('latin', 'latin-ext')
+scripts/build_isin_history.py	29	STOCK_SERIES	set(PRICE_SERIES)
+scripts/build_isin_history.py	30	_NAME	re.compile('cm(\\d{2}[A-Z]{3}\\d{4})bhav\\.csv$')
+scripts/build_market_cap_history.py	18	ROOT	Path(__file__).resolve().parents[1]
+scripts/build_market_cap_history.py	19	DEFAULT_PATH	ROOT / 'data/nse_market_caps.csv'
+scripts/build_market_cap_history.py	20	REQUIRED	{'Symbol', 'MarketCap', 'AsOf', 'Source'}
+scripts/build_membership_history.py	34	ROOT	Path(__file__).resolve().parents[1]
+scripts/build_membership_history.py	36	TRACKED_INDEX_PATHS	{'nifty50': 'data/indices/ind_nifty50list.csv', 'nifty_next50': 'data/indices/ind_niftynext50list.csv', 'nifty_midcap150
+scripts/build_membership_history.py	46	RESEARCH_INDEXES	tuple((name for name in TRACKED_INDEX_PATHS if name != 'nifty_total_market'))
+scripts/build_momentum_health.py	26	ROOT	Path(__file__).resolve().parents[1]
+scripts/build_momentum_health.py	28	OUT	ROOT / 'data' / 'momentum_health.csv'
+scripts/build_momentum_health.py	32	LATEST	ROOT / 'data' / 'momentum_health_latest.json'
+scripts/build_momentum_health.py	33	INDEX_KEY	'nifty_500'
+scripts/build_nse_long_prices.py	58	CLOSE_FILE	'nse_long_close.parquet'
+scripts/build_nse_long_prices.py	59	VALUE_FILE	'nse_long_value.parquet'
+scripts/build_nse_long_prices.py	60	REPORT_FILE	'nse_long_report.json'
+scripts/build_nse_long_prices.py	61	FILL_CELLS_FILE	'bse_fill_cells.csv'
+scripts/build_nse_long_prices.py	62	FILL_GAPS_FILE	'bse_fill_gaps.csv'
+scripts/build_nse_long_prices.py	63	PACK_FILE	'nse_raw_pack.parquet'
+scripts/build_nse_long_prices.py	64	ACTIONS_PACK_FILE	'nse_actions_pack.parquet'
+scripts/build_nse_long_prices.py	65	CRORE	10000000.0
+scripts/build_nse_long_prices.py	96	TEJHQ_ACTIONS	Path(__file__).resolve().parents[1] / 'data' / 'reference' / 'tejhq_actions.csv'
+scripts/build_nse_long_prices.py	97	PRICE_KINDS	('split', 'bonus', 'consolidation', 'demerger', 'bonus_preference')
+scripts/build_tejhq_actions.py	27	ROOT	Path(__file__).resolve().parents[1]
+scripts/build_tejhq_actions.py	28	OUT	ROOT / 'data' / 'reference' / 'tejhq_actions.csv'
+scripts/build_tejhq_actions.py	29	BASE	'https://huggingface.co/datasets/tejhq/indian-markets/resolve/main/actions/nse_{year}.parquet'
+scripts/build_tejhq_actions.py	30	KINDS	('split', 'bonus', 'consolidation', 'demerger')
+scripts/build_weekly_fill_extra.py	47	ROOT	Path(__file__).resolve().parents[1]
+scripts/build_weekly_fill_extra.py	50	OUT	ROOT / 'data' / 'reference' / 'weekly_fill_extra.parquet'
+scripts/build_weekly_fill_extra.py	51	NANO_OUT	ROOT / 'data' / 'reference' / 'weekly_fill_nano.parquet'
+scripts/build_weekly_fill_extra.py	52	NANO_START	pd.Timestamp('2024-10-01')
+scripts/build_weekly_fill_extra.py	53	FROM_LONG	('BIRET', 'EMBASSY', 'JSLL')
+scripts/build_weekly_fill_extra.py	54	FROM_BSE	('SGMART', 'SHILCTECH', 'TIMEX', 'PICCADIL')
+scripts/build_weekly_fill_extra.py	60	ACTIONS	[{'symbol': 'SHILCTECH', 'ex_date': '2025-06-06', 'factor': 2 / 3, 'evidence': "1:2 bonus, record date 6 Jun 2025 (Busin
+scripts/canonical_parity_check.py	58	TOP_N_FOR_COVERAGE	40
+scripts/canonical_parity_check.py	71	BOOK_COLS	['Symbol', 'Entry Date', 'Entry Price', 'Price Now', 'Weight %']
+scripts/canonical_parity_check.py	72	TOL_PCT	1e-06
+scripts/canonical_parity_check.py	73	PARITY_CHECK_VERSION	'identity-v2'
+scripts/check_corporate_actions.py	42	LOG_PATH	Path('data/corporate_actions_log.json')
+scripts/check_index_anchor.py	26	ROOT	Path(__file__).resolve().parents[1]
+scripts/check_index_anchor.py	27	HISTORY	ROOT / 'data' / 'membership_history.json'
+scripts/check_index_anchor.py	28	OUT	ROOT / 'data' / 'reference' / 'nse' / 'anchor_checks.jsonl'
+scripts/check_index_anchor.py	29	HOSTS	{'niftyindices': 'https://www.niftyindices.com/IndexConstituent/', 'nsearchives': 'https://nsearchives.nseindia.com/cont
+scripts/check_index_anchor.py	31	FILES	{'nifty_50': 'ind_nifty50list.csv', 'nifty_next_50': 'ind_niftynext50list.csv', 'nifty_midcap_150': 'ind_niftymidcap150l
+scripts/check_index_anchor.py	37	NOT_ON	{'nifty_1000': ('nsearchives',)}
+scripts/check_index_anchor.py	38	UA	{'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36'}
+scripts/check_long_against_screener.py	28	ROOT	Path(__file__).resolve().parents[1]
+scripts/check_long_against_screener.py	31	BAND	np.log(1.5)
+scripts/check_long_publish.py	28	SYMBOL_SLACK	0.01
+scripts/check_nifty500_against_wayback.py	45	SOURCES	['nseindia.com/content/indices/ind_cnx500list.csv', 'archives.nseindia.com/content/indices/ind_nifty500list.csv', 'nifty
+scripts/check_nifty500_against_wayback.py	50	ROOT	os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+scripts/check_observed_sessions.py	29	MIN_RECENT_SESSIONS	230
+scripts/check_observed_sessions.py	30	DATASET	'trading_sessions/observed'
+scripts/check_ranking_frames.py	32	ROOT_DIR	os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+scripts/check_symbol_changes.py	63	ROOT	Path(__file__).resolve().parents[1]
+scripts/check_symbol_changes.py	64	CLOSES	ROOT / 'data' / 'nse_prices' / 'closes.parquet'
+scripts/check_symbol_changes.py	65	NOTES	ROOT / 'data' / 'nse_prices' / 'notes.json'
+scripts/check_symbol_changes.py	66	SCREENER_IDS	ROOT / 'data' / 'screener_company_ids.json'
+scripts/check_symbol_changes.py	67	MEMBERSHIP	ROOT / 'data' / 'membership_history.json'
+scripts/check_symbol_changes.py	72	NEAR	0.2
+scripts/check_symbol_changes.py	74	TWIN_SESSIONS	30
+scripts/check_symbol_changes.py	75	TWIN_TOL	0.005
+scripts/check_symbol_changes.py	186	EXPLAINED	{('SUNDARMHLD', 'RUBICON'): 'two different companies, not a rename or demerger. RUBICON is Rubicon Research Ltd, a new l
+scripts/ci_already_validated.py	27	API	'https://api.github.com'
+scripts/ci_already_validated.py	28	WORKFLOW	'v1-full-validation.yml'
+scripts/classify_missing.py	43	ROOT	os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+scripts/classify_missing.py	51	UA	{'User-Agent': 'Mozilla/5.0 (compatible; umiya-classify/1.0)'}
+scripts/classify_missing.py	52	TV_SCAN	'https://scanner.tradingview.com/india/scan'
+scripts/classify_missing.py	53	SCREENER_PAGE	'https://www.screener.in/company/{}/'
+scripts/classify_missing.py	56	TV_SECTORS	frozenset({'Commercial Services', 'Communications', 'Consumer Durables', 'Consumer Non-Durables', 'Consumer Services', '
+scripts/classify_missing.py	66	SCREENER_TO_TV	{'Automobile and Auto Components': 'Consumer Durables', 'Capital Goods': 'Producer Manufacturing', 'Chemicals': 'Process
+scripts/classify_missing.py	90	_SCREENER_FIELD	re.compile('title="(Broad Sector|Sector|Broad Industry|Industry)"[^>]*>\\s*([^<]+?)\\s*<')
+scripts/cold_start_probe.py	38	URL	os.getenv('UMIYA_PRODUCTION_URL', 'https://paresh.streamlit.app/').rstrip('/') + '/'
+scripts/cold_start_probe.py	39	OUT	Path(os.getenv('UMIYA_PROBE_OUT', 'artifacts/cold_start_probe'))
+scripts/cold_start_probe.py	40	METRICS_ID	'umiya-startup-metrics'
+scripts/cold_start_probe.py	43	REACHABLE_TIMEOUT_S	int(os.getenv('UMIYA_REACHABLE_TIMEOUT_S', '600'))
+scripts/cold_start_probe.py	45	READY_BUDGET_S	int(os.getenv('UMIYA_READY_BUDGET_S', '1500'))
+scripts/cold_start_probe.py	46	POLL_S	5
+scripts/cold_start_probe.py	48	METRICS_WAIT_S	int(os.getenv('UMIYA_METRICS_WAIT_S', '600'))
+scripts/cold_start_probe.py	49	TABS	['Dashboard', 'Actions', 'Screener', 'Portfolio', 'Market', 'Indices', 'Sectors', 'Watchlist', 'Backtest', 'Configuratio
+scripts/collect_fii_dii.py	29	ROOT	Path(__file__).resolve().parents[1]
+scripts/collect_fii_dii.py	30	OUT	ROOT / 'data' / 'fii_dii_flows.csv'
+scripts/collect_fii_dii.py	32	API_PATH	'/api/fiidiiTradeReact'
+scripts/collect_fii_dii.py	33	PAGE	'/reports/fii-dii'
+scripts/collect_fii_dii.py	34	URL	'https://www.nseindia.in' + API_PATH
+scripts/collect_fii_dii.py	35	FIELDS	['date', 'category', 'buy', 'sell', 'net', 'fetched_at']
+scripts/collect_fii_dii.py	36	CATEGORIES	{'FII/FPI', 'DII'}
+scripts/collect_nse_dii.py	34	ROOT	Path(__file__).resolve().parents[1]
+scripts/collect_nse_dii.py	35	OUT	ROOT / 'data' / 'nse_dii.csv'
+scripts/collect_nse_dii.py	36	URL	'https://nsearchives.nseindia.com/archives/equities/cat/cat_turnover_{d:%d%m%y}.xls'
+scripts/collect_nse_dii.py	37	DAILY_CATS	('Bank', 'Insurance Companies', 'Mutual Funds')
+scripts/collect_nse_dii.py	38	FIELDS	['kind', 'period', 'buy', 'sell', 'net', 'scope']
+scripts/collect_nse_dii.py	39	MONTHS	{m: i for i, m in enumerate(['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'oct
+scripts/collect_nse_indices.py	38	ROOT	Path(__file__).resolve().parents[1]
+scripts/collect_nse_indices.py	46	WORKERS	4
+scripts/collect_nse_indices.py	47	DELAY_S	0.1
+scripts/collect_nse_total_market.py	33	ROOT	Path(__file__).resolve().parents[1]
+scripts/collect_nse_total_market.py	34	OUT	ROOT / 'data' / 'nse_total_market.csv'
+scripts/collect_nse_total_market.py	35	URL	'https://nsearchives.nseindia.com/content/indices/ind_close_all_{d:%d%m%Y}.csv'
+scripts/collect_nse_total_market.py	36	FIRST	date(2021, 10, 1)
+scripts/collect_nse_total_market.py	37	TOLERANCE	0.0005
+scripts/collect_nse_total_market.py	40	HISTORY	ROOT / 'data' / 'nse_indices_history.parquet'
+scripts/collect_results_calendar.py	45	ROOT	Path(__file__).resolve().parents[1]
+scripts/collect_results_calendar.py	46	OUT	ROOT / 'data' / 'results_calendar.csv'
+scripts/collect_results_calendar.py	47	META	ROOT / 'data' / 'results_calendar_meta.json'
+scripts/collect_results_calendar.py	50	HOME_PATH	'/companies-listing/corporate-filings-event-calendar'
+scripts/collect_results_calendar.py	51	CALENDAR_PATH	'/api/event-calendar'
+scripts/collect_results_calendar.py	52	HELD_PATH	'/api/corporate-board-meetings'
+scripts/collect_results_calendar.py	53	HOME	'https://www.nseindia.in' + HOME_PATH
+scripts/collect_results_calendar.py	54	CALENDAR	'https://www.nseindia.in' + CALENDAR_PATH
+scripts/collect_results_calendar.py	55	HELD	'https://www.nseindia.in' + HELD_PATH
+scripts/collect_results_calendar.py	56	PAST_DAYS	60
+scripts/collect_results_calendar.py	57	MIN_HELD	100
+scripts/collect_results_calendar.py	58	MAX_LOST	25
+scripts/collect_results_calendar.py	59	LOST_SHARE	0.1
+scripts/collect_results_calendar.py	60	EDGE_DAYS	3
+scripts/collect_results_calendar.py	61	DETAIL_CHARS	140
+scripts/collect_results_calendar.py	62	COLUMNS	['symbol', 'date', 'purpose', 'results', 'detail', 'source']
+scripts/data_catchup.py	58	ROOT	Path(__file__).resolve().parents[1]
+scripts/data_catchup.py	64	BUSY	{'queued', 'in_progress', 'waiting', 'pending', 'requested'}
+scripts/data_catchup.py	65	SETTLE	time(22, 30)
+scripts/data_catchup.py	66	ISSUE_PREFIX	'Data behind its rule: '
+scripts/data_catchup.py	67	LABEL	'scheduled-failure'
+scripts/data_catchup.py	68	HOLD_ASSET	'nse_long_hold.json'
+scripts/data_catchup.py	69	APP_PACK	'app_pack.yml'
+scripts/data_catchup.py	272	CALENDAR_TITLE	ISSUE_PREFIX + "NSE's holiday list for {year} (data/reference/nse/holidays.csv)"
+scripts/data_catchup.py	291	FOOT	'\n\nChecked at 23:07 and 02:07 IST (nominal) by `screener_catchup.yml` (`scripts/data_catchup.py`, S248). This issue cl
+scripts/data_dictionary.py	18	ROOT	Path(__file__).resolve().parents[1]
+scripts/data_dictionary.py	19	OUT	ROOT / 'docs' / 'DATA_DICTIONARY.md'
+scripts/data_dictionary.py	20	DATE_HINT	re.compile('date|as_of|quarter_end|day|month', re.I)
+scripts/data_dictionary.py	44	BOT_SUBJECTS	bot_subjects()
+scripts/data_dictionary.py	45	HISTORY_SINCE	'60 days ago'
+scripts/export_nse_indices_compact.py	22	ROOT	Path(__file__).resolve().parents[1]
+scripts/extend_membership_from_notices.py	39	ROOT	Path(__file__).resolve().parents[1]
+scripts/extend_membership_from_notices.py	40	HISTORY	ROOT / 'data' / 'membership_history.json'
+scripts/extend_membership_from_notices.py	41	LEDGER	ROOT / 'data' / 'membership_notices.json'
+scripts/extend_membership_from_notices.py	42	INDEX	'NIFTY TOTAL MARKET'
+scripts/extend_membership_from_notices.py	43	INDEX_KEY	'nifty_total_market'
+scripts/extend_membership_from_notices.py	44	URL	'https://www.niftyindices.com/Press_Release/{}'
+scripts/extend_membership_from_notices.py	45	DEFAULT_START	'2025-12-31'
+scripts/extend_membership_from_notices.py	48	ANCHOR_FROM	'2025-09-30'
+scripts/extend_membership_from_notices.py	50	_TM_ROW	re.compile('^\\s*\\d{1,2}\\s+Nifty Total Market\\s*$', re.M)
+scripts/fetch_nse_bhavcopy.py	30	HEADERS	{'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/140.0 Safari/537.36', 'Referer': 'https://www.
+scripts/fetch_nse_closes.py	19	ROOT	Path(__file__).resolve().parents[1]
+scripts/headless_smoke.py	24	APP	str(Path(__file__).resolve().parents[1] / 'app.py')
+scripts/headless_smoke.py	25	MIN_NAV_LINKS	10
+scripts/headless_smoke.py	26	MIN_TABLE_ROWS	500
+scripts/headless_smoke.py	158	MIN_1000_ROWS	900
+scripts/import_nse_history.py	36	PIPELINE	'nse-ledger-v1'
+scripts/index_symbol_map.py	31	HISTORY	Path(__file__).resolve().parents[1] / 'data' / 'membership_history.json'
+scripts/index_symbol_map.py	32	SYMBOLCHANGE	Path(__file__).resolve().parents[1] / 'data' / 'reference' / 'nse' / 'symbolchange.csv'
+scripts/index_symbol_map.py	35	EXTRA_RENAMES	[{'old_symbol': 'KBL', 'new_symbol': 'KIRLOSBROS', 'last_old_date': '2010-04-19', 'first_new_date': '2010-04-20', 'statu
+scripts/investigate_raw.py	19	ROOT	Path(__file__).resolve().parents[1]
+scripts/investigate_raw.py	24	EVENTS	[('S44 ANDHRAPAP (APPAPER in 2010) rights 3:11 at Rs 50, ex 23 Feb 2010', ['APPAPER', 'ANDHRAPAP'], date(2010, 2, 12), d
+scripts/investigate_raw.py	38	RENAMES_TO	[]
+scripts/keep_awake.py	20	URL	os.getenv('UMIYA_PRODUCTION_URL', 'https://paresh.streamlit.app/').rstrip('/') + '/'
+scripts/keep_awake.py	21	ASLEEP	('has gone to sleep', 'get this app back up')
+scripts/keep_awake.py	22	APP	'[data-testid="stAppViewContainer"]'
+scripts/keep_awake.py	23	LIMIT_S	240
+scripts/merge_actions_log.py	28	VERDICT_FIELDS	('verdict', 'verdict_note')
+scripts/nifty1000_notices.py	33	ROOT	Path(__file__).resolve().parents[1]
+scripts/nifty1000_notices.py	39	LEDGER	ROOT / 'data' / 'reference' / 'nse' / 'nifty1000_notices.json'
+scripts/nifty1000_notices.py	40	HISTORY	ROOT / 'data' / 'membership_history.json'
+scripts/nifty1000_notices.py	41	LISTING	'https://www.niftyindices.com/press-release'
+scripts/nifty1000_notices.py	42	PDF	'https://www.niftyindices.com/Press_Release/{}'
+scripts/nifty1000_notices.py	43	LAUNCH	date(2026, 11, 12)
+scripts/nifty1000_notices.py	44	UA	{'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36', 'Referer': 'https://www.ni
+scripts/nifty1000_notices.py	46	NAME	'Nifty 1000'
+scripts/nifty1000_notices.py	47	_ITEM	re.compile('data-date="([A-Z][a-z]{2} \\d{2}, \\d{4})"[^>]*>\\s*<p>[^<]*</p>\\s*<a href=\'/Press_Release/(ind_prs[\\w]+\
+scripts/nifty1000_notices.py	50	_INDEX_ROW	re.compile('^\\s*\\d{1,3}\\s+Nifty 1000\\s*$', re.M)
+scripts/nifty1000_notices.py	51	_HEADING	re.compile('(Exclusion|Inclusion)s? of (.+?) (?:from|in) Nifty', re.I)
+scripts/nsdl_fpi.py	34	BASE	'https://www.fpi.nsdl.co.in/web/Reports/'
+scripts/nsdl_fpi.py	35	UA	{'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64)'}
+scripts/nsdl_fpi.py	36	ROOT	Path(__file__).resolve().parents[1]
+scripts/nsdl_fpi.py	37	OUT	ROOT / 'data' / 'nsdl_fpi_daily.csv'
+scripts/nsdl_fpi.py	38	FIELDS	['date', 'exchange_buy', 'exchange_sell', 'exchange_net', 'primary_net', 'equity_net', 'equity_net_usd_mn', 'source']
+scripts/nsdl_fpi.py	40	DATE_RE	re.compile('^\\d{2}-[A-Z][a-z]{2}-\\d{4}$')
+scripts/nse_classification.py	53	ROOT	os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+scripts/nse_classification.py	57	OUT	os.path.join(ROOT, 'data', 'reference', 'nse_classification.csv')
+scripts/nse_classification.py	58	COLUMNS	['Symbol', 'Macro', 'Sector', 'Industry', 'Basic_Industry', 'Source', 'Checked']
+scripts/nse_classification.py	59	LISTS	{'750': os.path.join(ROOT, 'data', 'indices', 'ind_niftytotalmarket_list.csv'), '1000': os.path.join(ROOT, 'data', 'indi
+scripts/nse_classification.py	64	TV_FILE	os.path.join(ROOT, 'data', 'nse_tv_classification.csv')
+scripts/nse_classification.py	65	IDS_FILE	os.path.join(ROOT, 'data', 'screener_company_ids.json')
+scripts/nse_classification.py	67	UA	{'User-Agent': 'Mozilla/5.0 (compatible; umiya-classify/1.0)'}
+scripts/nse_classification.py	68	BASE	'https://www.screener.in'
+scripts/nse_classification.py	69	PAGE	BASE + '/company/{}/'
+scripts/nse_classification.py	70	SEARCH	BASE + '/api/company/search/?q={}&v=3'
+scripts/nse_classification.py	71	MAX_AGE_DAYS	90
+scripts/nse_classification.py	74	LEVELS	{'Broad Sector': 'Macro', 'Sector': 'Sector', 'Broad Industry': 'Industry', 'Industry': 'Basic_Industry'}
+scripts/nse_classification.py	75	_LINK	re.compile('<a href="/market/[^"]+"[^>]*title="([^"]+)"[^>]*>\\s*([^<]+?)\\s*</a>')
+scripts/nse_collect.py	48	DATASETS	{'prices': ('nse/prices_daily', 'archive/nse/prices_daily'), 'corporate_actions': ('nse/corporate_actions', 'archive/nse
+scripts/nse_collect.py	54	SOURCE	'nse_pr_bundle'
+scripts/nse_collect.py	55	PIPELINE	'nse-ledger-v1'
+scripts/nse_collect.py	56	DELAY_S	2.5
+scripts/nse_collect.py	57	HISTORY_START	date(2023, 10, 1)
+scripts/nse_collect.py	58	ARCHIVE_START	date(2010, 1, 1)
+scripts/nse_collect.py	59	CLOSED_AFTER_DAYS	7
+scripts/nse_collect.py	95	ANNOUNCED_WINDOW_DAYS	14
+scripts/nse_compare.py	33	ROOT	os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+scripts/nse_compare.py	41	SINCE	date(2023, 10, 1)
+scripts/nse_compare.py	42	KEEP	['date', 'mkt', 'series', 'symbol', 'close', 'prev_close', 'high', 'low', 'volume', 'value']
+scripts/nse_earnings_review.py	57	USER_AGENT	'Mozilla/5.0 (compatible; umiya-research/1.0)'
+scripts/nse_earnings_review.py	58	INDICES	['Nifty 50', 'Nifty Next 50', 'Nifty Midcap 150', 'Nifty Smallcap 250', 'Nifty 500']
+scripts/nse_earnings_review.py	59	MEASURES	['sales_agg_yoy', 'sales_median_yoy', 'pat_agg_yoy', 'pat_median_yoy']
+scripts/nse_earnings_review.py	60	COLUMNS	['quarter', 'index', 'measure', 'value_pct', 'source', 'issue', 'published', 'pdf_url', 'page', 'quote', 'cross_check']
+scripts/nse_earnings_review.py	66	ISSUES	{'Q1FY22': ('https://nsearchives.nseindia.com/s3fs-public/inline-files/Q1FY22_Corporate_Earnings_Review.pdf', '2021-09')
+scripts/nse_earnings_review.py	86	GAPS	{'Q2FY22': "No issue on NSE's Market Reports page; aggregates from the Q3FY22 issue's Sep-21 column, Nifty 500 medians f
+scripts/nse_earnings_review.py	101	PROSE	[('Q1FY25', 'Nifty Smallcap 250', 'pat_agg_yoy', 16.8, 24, 'value', 'led by 16.8% YoY growth in Nifty Smallcap 250 unive
+scripts/nse_earnings_review.py	298	MONTHS	{'Jun': 1, 'Sep': 2, 'Dec': 3, 'Mar': 4}
+scripts/nse_earnings_review.py	299	MONTH_RE	re.compile('\\b(Jun|Sep|Dec|Mar)-(\\d{2})\\b')
+scripts/nse_earnings_review.py	300	TOC_RE	re.compile('\\.{3,}\\s*\\d+\\s*$')
+scripts/nse_earnings_review.py	301	NUM_RE	re.compile('\\(\\s*-?[\\d,]*\\.?\\d+\\s*\\)|-?[\\d,]*\\.?\\d+')
+scripts/nse_earnings_review.py	348	AGG_TABLES	[('sales_agg_yoy', 'Nifty 50', '(Sector-wise\\s+)?net sales growth\\s*(\\(%\\)\\s*)?of Nifty 50 companies'), ('pat_agg_y
+scripts/nse_earnings_review.py	355	COMPANION_ROWS	('ex-Tata Motors', 'excl HDFCBK')
+scripts/nse_earnings_review.py	358	EX_TATA_QUARTERS	frozenset({'Q3FY26'})
+scripts/nse_earnings_review.py	421	MEDIAN_TABLES	[('sales_median_yoy', 'Segment-wise distribution of companies based on YoY aggregate and median topline growth'), ('pat_
+scripts/nse_history_audit.py	48	CLOSED	'nse/closed_days'
+scripts/nse_history_audit.py	51	SETTLE_DAYS	7
+scripts/nse_history_audit.py	108	REREAD_DAYS	10
+scripts/nse_sample_check.py	47	ROOT	Path(__file__).resolve().parents[1]
+scripts/nse_sample_check.py	48	TRADING_DAYS	ROOT / 'data' / 'nse_trading_days.json'
+scripts/nse_sample_check.py	49	ACTIONS_LOG	ROOT / 'data' / 'corporate_actions_log.json'
+scripts/nse_sample_check.py	50	TEN_YEARS_SESSIONS	2480
+scripts/nse_sample_check.py	51	FACTOR_TOL	0.02
+scripts/owner_cleanup.py	50	ROOT	Path(__file__).resolve().parents[1]
+scripts/owner_cleanup.py	51	BRANCH_LIST	ROOT / '.github' / 'cleanup' / 'branches.tsv'
+scripts/owner_cleanup.py	52	ARCHIVE_LIST	ROOT / '.github' / 'cleanup' / 'archive_tags.tsv'
+scripts/owner_cleanup.py	53	REPO	'Pareshking/Paresh'
+scripts/owner_cleanup.py	56	KEEP	('main', 'agent/*', '*stage4b*', 'audit-backup-*', 'archive/*', 'fix/r2-membership-test-live-change')
+scripts/owner_cleanup.py	59	R2_PREFIX	'scratch/bse_bhavcopy_2026-10-03/'
+scripts/owner_cleanup.py	60	R2_OBJECTS	23
+scripts/owner_cleanup.py	61	R2_BYTES	int(1221.8 * 2 ** 20)
+scripts/owner_cleanup.py	62	R2_BYTES_TOLERANCE	0.01
+scripts/owner_cleanup.py	64	RELEASE_TAG	'data-latest'
+scripts/owner_cleanup.py	66	ASSETS	({'name': 'tmp_session_2026-10-03.zip', 'size': 10851823, 'downloads': 0}, {'name': 'history_backtests.zip', 'size': 331
+scripts/owner_cleanup.py	169	ARTIFACT_NAME	'v1-production-qa'
+scripts/owner_cleanup.py	170	ARTIFACT_LONG_LIFE_DAYS	15
+scripts/owner_cleanup.py	171	ARTIFACT_MAX	1100
+scripts/parse_index_notices.py	20	MONTHS	{m: i for i, m in enumerate(['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'Oct
+scripts/parse_index_notices.py	24	_DATE	'(January|February|March|April|May|June|July|August|September|October|November|December)\\s+(\\d{1,2})(?:,\\s*|\\s+)(\\d
+scripts/parse_index_notices.py	28	_EFFECTIVE	re.compile('(?:effective\\s+from|w\\.e\\.f\\.?|with\\s+effect\\s+from)\\s+' + _DATE, re.I)
+scripts/parse_index_notices.py	30	_ISSUED	re.compile('Mumbai,\\s+' + _DATE, re.I)
+scripts/parse_index_notices.py	34	_ROW	re.compile('^\\s*(\\d{1,3})\\s+(.*?)\\s{2,}([A-Z0-9][A-Z0-9&\\-]*)\\s*$')
+scripts/parse_index_notices.py	38	_HEADING	re.compile('^\\s*(?:\\d{1,2}\\)\\s+)?(Nifty[^.:,]{1,70}?)\\s*$')
+scripts/parse_index_notices.py	39	_ACTION	re.compile('following\\s+compan(?:y|ies)\\s+(?:is|are)\\s+being\\s+(excluded|included)', re.I)
+scripts/portfolio_production_qa.py	29	OUT	Path(os.getenv('UMIYA_QA_OUT', 'artifacts/production_qa'))
+scripts/portfolio_production_qa.py	32	VIEWPORTS	{'portfolio_desktop_1280x800': (1280, 800), 'portfolio_mobile_390x844': (390, 844)}
+scripts/portfolio_production_qa.py	36	READY_TIMEOUT_S	420
+scripts/portfolio_production_qa.py	37	POLL_S	5
+scripts/portfolio_production_qa.py	60	GAP_LINE	re.compile('pts (ahead of|behind) nifty total market')
+scripts/portfolio_production_qa.py	62	MONTH_TILE	re.compile('(?=.*month so far · [a-z]{3})(?=.*data to \\d)', re.S)
+scripts/precompute_systems.py	30	ROOT	os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+scripts/precompute_systems.py	41	DEFAULT_INDICES	['NIFTY TOTAL MARKET']
+scripts/production_qa.py	51	URL	os.getenv('UMIYA_PRODUCTION_URL', 'https://paresh.streamlit.app/').rstrip('/') + '/'
+scripts/production_qa.py	52	HEALTH_URL	URL.rstrip('/') + '/_stcore/health'
+scripts/production_qa.py	61	APP_HEALTH_URL	URL.rstrip('/') + '/~/+/_stcore/health'
+scripts/production_qa.py	62	OUT	Path(os.getenv('UMIYA_QA_OUT', 'artifacts/production_qa'))
+scripts/production_qa.py	67	READY_BUDGET_S	int(os.getenv('UMIYA_READY_BUDGET_S', '420'))
+scripts/production_qa.py	68	POLL_S	10
+scripts/production_qa.py	71	MENU_CLOSE_WAIT_MS	10000
+scripts/production_qa.py	73	MENU_RUN_WAIT_MS	60000
+scripts/production_qa.py	74	METRICS_ID	'umiya-startup-metrics'
+scripts/production_qa.py	80	EXPECTED_SHA	(os.getenv('UMIYA_EXPECTED_SHA') or '').strip().lower()
+scripts/production_qa.py	160	DEPLOY_WAIT_S	int(os.getenv('UMIYA_DEPLOY_WAIT_S', '300'))
+scripts/production_qa.py	224	METRICS_WAIT_S	int(os.getenv('UMIYA_METRICS_WAIT_S', '180'))
+scripts/production_qa.py	226	TABS	['Dashboard', 'Actions', 'Screener', 'Portfolio', 'Market', 'Indices', 'Sectors', 'Watchlist', 'Backtest', 'Configuratio
+scripts/production_qa.py	230	VIEWPORTS	{'desktop_1920x1080': (1920, 1080), 'desktop_1440x900': (1440, 900), 'desktop_1366x768': (1366, 768), 'desktop_1280x800'
+scripts/production_qa.py	244	CONFIG_AUDIT_VIEWPORTS	('desktop_1280x800', 'mobile_390x844')
+scripts/production_qa.py	259	FULL_WALK_VIEWPORTS	('desktop_1280x800', 'mobile_390x844')
+scripts/production_qa.py	261	RUNTIME_TOKENS	('Traceback', 'KeyError:', 'ImportError:', 'IndexError:', 'TypeError:', 'ValueError:', 'AttributeError:', 'StreamlitAPIE
+scripts/production_qa.py	271	CLOUD_STATES	{'asleep': ('has gone to sleep', 'get this app back up'), 'cloud_error': ('Error running app', 'Oh no.', 'connection err
+scripts/production_qa.py	362	NAV_WAIT_S	20.0
+scripts/production_qa.py	363	_NAV_CONTROLS	'[data-testid="stPageLink"], [data-testid="stTopNavLink"], [data-testid="stSidebarNavLink"], [data-testid="stPopover"] b
+scripts/production_qa.py	503	DEEP_LINK_SYMBOL	os.getenv('UMIYA_DEEP_LINK_SYMBOL', 'WELCORP')
+scripts/production_qa.py	801	SECTION_CONTROL_WAIT_MS	20000
+scripts/production_qa.py	804	SECTION_ANCHORS	{'Data & Sync': 'cfg-universe', 'Momentum Signal': 'cfg-score', 'Buy and sell rules': 'cfg-rules', 'Portfolio Risk': 'cf
+scripts/production_qa.py	1160	PAGE_BUDGETS_S	{'Dashboard': ('', 6.0), 'Portfolio': ('portfolio', 11.0), 'Actions': ('actions', 5.0), 'Sectors': ('sectors', 14.0), 'W
+scripts/production_qa.py	1168	PAGE_SETTLE_S	1.5
+scripts/production_qa.py	1169	PAGE_TIMEOUT_S	90.0
+scripts/production_qa.py	1173	PAGE_TIMES_FILE	Path(os.getenv('UMIYA_QA_PAGE_TIMES', '.qa_page_times/page_times.json'))
+scripts/production_qa.py	1177	PAGE_TIMES_ENFORCE	os.getenv('UMIYA_PAGE_TIMES_ENFORCE', '1') != '0'
+scripts/r2_historical_evidence_bootstrap.py	21	ROOT	Path(__file__).resolve().parents[1]
+scripts/r2_historical_evidence_bootstrap.py	22	MEMBERSHIP_AS_OF	'2026-09-18'
+scripts/r2_historical_evidence_bootstrap.py	23	INDEX_FILES	{'nifty50': ROOT / 'data/indices/ind_nifty50list.csv', 'nifty_next50': ROOT / 'data/indices/ind_niftynext50list.csv', 'n
+scripts/r2_inventory.py	63	_DATE_SEGMENT	re.compile('^\\d{4}-\\d{2}-\\d{2}$')
+scripts/r2_inventory.py	64	RECENT_DAYS	30
+scripts/r2_inventory.py	101	FREE_STORAGE_BYTES	10 * 10 ** 9
+scripts/r2_inventory.py	102	STORAGE_WARN_SHARE	0.4
+scripts/r2_inventory.py	103	STORAGE_FAIL_SHARE	0.5
+scripts/r2_inventory.py	182	DAILY_DATASETS	('prices/screener', 'snapshots/rankings', 'snapshots/rankings_1000', 'snapshots/rankings_nano', 'snapshots/rankings_comb
+scripts/r2_inventory.py	201	DEFAULT_MAX_AGE_DAYS	6
+scripts/r2_recovery_audit.py	35	FULL_READ_DAYS	35
+scripts/r2_retention.py	57	KEEP_DAILY	7
+scripts/r2_retention.py	65	RETAINED_DATASETS	{'prices/screener': 'archive/prices/screener', 'prices/nse_long_close': 'archive/prices/nse_long_close', 'prices/nse_lon
+scripts/r2_retention.py	77	RETAINED_KEEP_DAILY	{}
+scripts/r2_retention.py	85	KEEP_LATEST_ONLY	{'prices/nse_long_close': 2, 'prices/nse_long_value': 2, 'prices/nse_long_report': 2}
+scripts/r2_retention.py	93	RETIRED_DATASETS	{'snapshots/application': 'snapshots/application', 'prices/yahoo/bootstrap': 'archive/prices/yahoo/bootstrap', 'prices/y
+scripts/r2_retention.py	120	RETIRED_BY_OWNER	frozenset({'market_caps/nse_history', 'market_caps/nse_snapshot', 'nse/source_checks'})
+scripts/r2_retention.py	131	PROTECTED_DATASETS	('bse/daily', 'reference/', 'prices/screener/max_history', 'nse/', 'indices/constituents/', 'indices/membership/', 'indi
+scripts/r2_retention.py	160	PROTECTED_KEEP_NEWEST	{'bse/daily': ('archive/bse/daily', 1)}
+scripts/r2_retention.py	163	MIN_PROTECTED_COPIES	1
+scripts/r2_retention.py	169	PINNED_DATES	{}
+scripts/r2_retention.py	176	PROTECTED_SUPERSEDED_ONLY	{'snapshots/rankings': 'snapshots/rankings', 'snapshots/rankings_nano': 'snapshots/rankings_nano', 'snapshots/rankings_c
+scripts/r2_retention.py	186	SCHEDULED_MAX_DELETES	50
+scripts/r2_retention.py	225	_ENTRY	re.compile('^(?P<as_of>\\d{4}-\\d{2}-\\d{2})/(?:current\\.json|revisions/(?P<sha>[0-9a-f]{64})\\.json)$')
+scripts/r2_retention.py	232	_LEGACY	re.compile('^(?P<as_of>\\d{4}-\\d{2}-\\d{2})\\.json$')
+scripts/r2_screener_history.py	28	DATASETS	('prices/screener', 'prices/screener/bootstrap')
+scripts/r2_screener_history.py	29	_REVISION	re.compile('^(\\d{4}-\\d{2}-\\d{2})/revisions/([0-9a-f]{64})\\.json$')
+scripts/reconcile_report.py	37	ROOT	Path(__file__).resolve().parents[1]
+scripts/replay_frozen_month.py	34	ROOT	Path(__file__).resolve().parents[1]
+scripts/replay_frozen_month.py	39	TOL	1e-12
+scripts/research/backtest_mockup_numbers.py	39	ROOT	Path(__file__).resolve().parents[2]
+scripts/research/combos_factorial.py	26	ROOT	Path(__file__).resolve().parents[2]
+scripts/research/combos_factorial.py	33	NO_1M	[0.0, 0.3, 0.3, 0.2, 0.1]
+scripts/research/cost_and_index_tax.py	21	ROOT	Path(__file__).resolve().parents[2]
+scripts/research/cost_and_index_tax.py	26	RULE	'4 semi_reset'
+scripts/research/cost_and_index_tax.py	27	WINDOWS	(('Nifty 500 2010-26', 'nifty_500', '2010-01-01'), ('750 2026', 'nifty_total_market', '2026-01-01'))
+scripts/research/cost_and_index_tax.py	29	COSTS	(30.0, 50.0, 75.0)
+scripts/research/crash_state_vs_portfolio.py	18	ROOT	Path(__file__).resolve().parents[2]
+scripts/research/decile_split.py	36	ROOT	Path(__file__).resolve().parents[2]
+scripts/research/decile_split.py	39	SLICES	{'top20': (1, 20), 'top50': (1, 50), 'd2': (51, 100), 'top100': (1, 100)}
+scripts/research/decile_split.py	45	MIN_STOCKS	100
+scripts/research/dividend_gap.py	37	ROOT	Path(__file__).resolve().parents[2]
+scripts/research/dividend_gap.py	45	RULE	'4 semi_reset'
+scripts/research/ema_cross.py	23	ROOT	Path(__file__).resolve().parents[2]
+scripts/research/ema_cross.py	30	PAIRS	((20, 50), (10, 30), (20, 100), (30, 60), (50, 200))
+scripts/research/exit_diagnostics.py	21	ROOT	Path(__file__).resolve().parents[2]
+scripts/research/exit_grid.py	17	ROOT	Path(__file__).resolve().parents[2]
+scripts/research/exit_grid.py	23	EMAS	(50, 100, 150, 200, 250)
+scripts/research/exit_grid.py	24	KEEPS	(40, 60, 90, 120)
+scripts/research/exit_rules.py	25	ROOT	Path(__file__).resolve().parents[2]
+scripts/research/exit_rules.py	31	CASH	0.065
+scripts/research/exit_universes.py	27	ROOT	Path(__file__).resolve().parents[2]
+scripts/research/exit_universes.py	34	UNIVERSES	{'nifty_50': '2010-01-01', 'nifty_100': '2010-01-01', 'nifty_500': '2010-01-01', 'nifty_midcap_150': '2016-05-01', 'nift
+scripts/research/fetch_sector_index_closes.py	12	OUT	sys.argv[1]
+scripts/research/fetch_sector_index_closes.py	13	IDS	{'NIFTY500': '1272615', 'NIFTY50': None, 'BANK': '1272670', 'IT': '1272649', 'PHARMA': '1272672', 'AUTO': '1272796', 'FM
+scripts/research/fixed_buys.py	22	ROOT	Path(__file__).resolve().parents[2]
+scripts/research/fixed_buys.py	30	CASH	[]
+scripts/research/indicator_screen.py	31	ROOT	Path(__file__).resolve().parents[2]
+scripts/research/indicator_screen.py	40	POOL	60
+scripts/research/indicator_screen.py	41	START	'2010-01-01'
+scripts/research/indicator_screen.py	42	HALF	pd.Timestamp('2018-01-01')
+scripts/research/indicator_screen.py	45	SPEC	{'rs_vs_ema50': (+1, 'trend', 'stock/index ratio above its own 50D EMA'), 'rel_6m': (+1, 'trend', "6-month return minus 
+scripts/research/let_winners_run.py	25	ROOT	Path(__file__).resolve().parents[2]
+scripts/research/let_winners_run.py	33	HOLD_CAP	0.15
+scripts/research/long_only_momentum_health.py	28	ROOT	Path(__file__).resolve().parents[2]
+scripts/research/loose_exit_checks.py	31	ROOT	Path(__file__).resolve().parents[2]
+scripts/research/loose_exit_checks.py	41	START	pd.Timestamp('2010-01-01')
+scripts/research/loose_exit_checks.py	42	HALF	pd.Timestamp('2018-01-01')
+scripts/research/loose_exit_checks.py	43	BOOKS	{'today': {}, 'loose': {'buffer_n': 90, 'exit_ema_period': 200}, 'skip 5': {'score_skip': 5}, 'loose+s5': {'buffer_n': 9
+scripts/research/loose_exit_checks.py	45	RULES	{'monthly reset': {}, 'six-monthly reset': {'hold_cap': cfg['hold_cap'], 'hold_cap_from': None, 'buy_size': cfg['buy_siz
+scripts/research/midbreadth_lowvol.py	18	ROOT	Path(__file__).resolve().parents[2]
+scripts/research/overextension_gate.py	23	ROOT	Path(__file__).resolve().parents[2]
+scripts/research/rebalance_rules_after_tax.py	29	ROOT	Path(__file__).resolve().parents[2]
+scripts/research/rebalance_rules_after_tax.py	37	CAPITAL	10000000.0
+scripts/research/rebalance_rules_after_tax.py	39	COST	0.003 / 2
+scripts/research/rebalance_rules_after_tax.py	187	RULES	{'1 monthly_reset': {}, '2 owner': {'hold_cap': 0.15, 'buy_size': 0.05}, '3 annual_reset': {'hold_cap': 0.15, 'buy_size'
+scripts/research/regime_audit.py	29	ROOT	Path(__file__).resolve().parents[2]
+scripts/research/regime_audit.py	37	N_PLACEBO	20
+scripts/research/residual_momentum.py	23	ROOT	Path(__file__).resolve().parents[2]
+scripts/research/residual_momentum.py	29	OUT	Path(os.environ.get('RESMOM_OUT', '.'))
+scripts/research/residual_momentum.py	30	FF_CSV	Path(os.environ.get('RESMOM_FF', '2025-12_FourFactors_and_Market_Returns_Monthly_SurvivorshipBiasAdjusted.csv'))
+scripts/research/residual_momentum.py	39	WIN	int(sys.argv[1]) if len(sys.argv) > 1 else 24
+scripts/research/rrg_vs_stockcharts.py	19	TRUTH	{'2026-02-06': {L: 'FINSERV IT BANK SERVICES METAL PSUBANK', W: 'MIDCAP100 AUTO INFRA', G: 'REALTY FMCG', I: 'ENERGY MED
+scripts/research/rrg_vs_stockcharts.py	31	HOLDOUT	'2026-10-16'
+scripts/research/rs_daily_exit.py	27	ROOT	Path(__file__).resolve().parents[2]
+scripts/research/rs_daily_exit.py	36	COST	0.003
+scripts/research/rs_daily_exit_cash.py	16	ROOT	Path(__file__).resolve().parents[2]
+scripts/research/rs_daily_exit_cash.py	22	COST	0.003
+scripts/research/rs_daily_exit_cash.py	23	CASH	0.065
+scripts/research/rs_daily_exit_cash.py	24	DAILY	(1 + CASH) ** (1 / 252) - 1
+scripts/research/rs_supertrend.py	28	ROOT	Path(__file__).resolve().parents[2]
+scripts/research/rs_supertrend.py	36	START	'2010-01-01'
+scripts/research/rs_supertrend.py	37	HALF	pd.Timestamp('2018-01-01')
+scripts/research/score_skip_engine.py	24	ROOT	Path(__file__).resolve().parents[2]
+scripts/research/score_skip_engine.py	33	START	pd.Period('2010-01', 'M')
+scripts/research/score_skip_engine.py	34	PERIODS	{'all': ('2010-01', '2026-12'), '2010-17': ('2010-01', '2017-12'), '2018-26': ('2018-01', '2026-12')}
+scripts/research/score_skip_engine.py	35	RF	0.065
+scripts/research/score_skip_universes.py	30	ROOT	Path(__file__).resolve().parents[2]
+scripts/research/score_skip_universes.py	40	INDICES	['nifty_50', 'nifty_next_50', 'nifty_100', 'nifty_midcap_150', 'nifty_smallcap_250', 'nifty_microcap_250', 'nifty_500', 
+scripts/research/score_skip_universes.py	42	SEGMENTS	['nifty_100', 'nifty_midcap_150', 'nifty_smallcap_250', 'nifty_microcap_250']
+scripts/research/score_skip_universes.py	43	DROP	0.2
+scripts/research/special_dividend_line.py	11	ROOT	Path(__file__).resolve().parents[2]
+scripts/research/special_dividend_line.py	30	ONLY_SPECIAL	len(sys.argv) > 4 and sys.argv[4] == 'special'
+scripts/research/verify_exit.py	22	ROOT	Path(__file__).resolve().parents[2]
+scripts/research_lookback_sweep.py	50	ROOT	Path(__file__).resolve().parents[1]
+scripts/research_lookback_sweep.py	55	WINDOWS	(1, 3, 6, 9, 12)
+scripts/research_lookback_sweep.py	56	LIVE_WEIGHTS	(0.1, 0.3, 0.3, 0.2, 0.1)
+scripts/research_lookback_sweep.py	59	LIVE	dict(top_n=20, rebal_freq=21, ema_period=50, high_pct=0.8, weight_method='Equal Weight', stock_cap=0.05, sector_cap=0.4,
+scripts/research_lookback_sweep.py	122	_INPUTS	None
+scripts/research_lookback_sweep.py	189	TRADING_DAYS	252
+scripts/research_regime_sweep.py	61	ROOT	Path(__file__).resolve().parents[1]
+scripts/research_regime_sweep.py	75	WEIGHTS	{'live': LIVE_WEIGHTS, 'short': (0.3, 0.4, 0.2, 0.1, 0.0), 'mid': (0.0, 0.25, 0.5, 0.25, 0.0), 'long': (0.0, 0.0, 0.3, 0
+scripts/research_regime_sweep.py	83	HOLDINGS	(10, 20, 30)
+scripts/research_regime_sweep.py	84	KEEP	(1.0, 2.0, 3.0)
+scripts/research_regime_sweep.py	85	EMAS	(20, 50, 100, 200)
+scripts/research_regime_sweep.py	86	HIGHS	(0.9, 0.8, 0.7, 0.5)
+scripts/research_regime_sweep.py	87	SCORES	('sharpe', 'return')
+scripts/research_regime_sweep.py	88	EDGE_HOLDINGS	(30, 40, 50)
+scripts/research_regime_sweep.py	89	EDGE_KEEP	(3.0, 4.0)
+scripts/research_regime_sweep.py	90	EDGE_EMAS	(200, 250, 300)
+scripts/research_regime_sweep.py	91	VARIABLES	('weights', 'top_n', 'keep', 'ema', 'high', 'score')
+scripts/research_regime_sweep.py	92	LIVE_COMBO	{'weights': 'live', 'top_n': 20, 'keep': 2.0, 'ema': 50, 'high': 0.8, 'score': 'sharpe'}
+scripts/research_regime_sweep.py	123	_INPUTS	None
+scripts/s198_measure.py	51	ROOT	Path(__file__).resolve().parents[1]
+scripts/s198_measure.py	65	CAPS_DATASET	'nse/market_caps'
+scripts/s198_measure.py	71	NEW	('750', '1000', 'ultra_nano')
+scripts/s198_measure.py	72	TODAY	('750', '1000', 'nano_today', 'combined_today')
+scripts/s198_measure.py	73	SYSTEMS	{'750': {'name': 'Nifty 750', 'sector_key': '750', 'costs': (30.0,)}, '1000': {'name': 'Nifty 1000', 'sector_key': '1000
+scripts/s198_measure.py	89	PASS_RULE	{'cost_bps': 60.0, 'beats': 'nifty_total_market', 'max_dd_vs': 'nano_today', 'max_dd_slack_pts': 5.0}
+scripts/s198_measure.py	92	FULL_HISTORY_SESSIONS	0.95
+scripts/s198_measure.py	93	CONTEXT_INDICES	('nifty_total_market', 'nifty_500', 'nifty_1000', 'nifty_microcap_250')
+scripts/s224_r2_copies.py	23	ROOT	Path(__file__).resolve().parents[1]
+scripts/s224_r2_copies.py	27	ITEMS	{'a_track_record': ['track_record', 'book_exposure'], 'b_membership': ['membership', 'nifty_50', 'nifty_next_50', 'midca
+scripts/s224_r2_copies.py	34	_DATED	re.compile('^(\\w+=)?\\d{4}(-\\d{2}(-\\d{2})?)?$|^\\d{8}$|^[0-9a-f]{32,64}$')
+scripts/s224_r2_copies.py	35	MAX_DEPTH	5
+scripts/s226_measure.py	43	ROOT	os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+scripts/s226_measure.py	49	TV_FILE	os.path.join(ROOT, 'data', 'nse_tv_classification.csv')
+scripts/s226_measure.py	50	STATS	('ann_return', 'total_return', 'max_drawdown', 'sharpe', 'alpha')
+scripts/schedule_delays.py	24	UTC	UTC
+scripts/schedule_delays.py	25	IST	timezone(timedelta(hours=5, minutes=30))
+scripts/schedule_delays.py	64	MAX_LATE	timedelta(hours=18)
+scripts/screener_backfill.py	42	MIN_OVERLAP	5
+scripts/screener_backfill.py	43	MAX_REL_DIFF	0.01
+scripts/screener_backfill.py	44	MAX_CORRECTIONS	3
+scripts/screener_catchup.py	40	ROOT	Path(__file__).resolve().parents[1]
+scripts/screener_earnings.py	55	ROOT	os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+scripts/screener_earnings.py	61	QUARTERS_CSV	os.path.join(ROOT, 'data', 'reference', 'screener_quarters.csv')
+scripts/screener_earnings.py	62	EARNINGS_CSV	os.path.join(ROOT, 'data', 'reference', 'screener_earnings.csv')
+scripts/screener_earnings.py	63	COMPLETE_SHARE	0.9
+scripts/screener_earnings.py	64	PARTIAL_SHARE	0.1
+scripts/screener_earnings.py	65	GROSS_PTS	5.0
+scripts/screener_earnings.py	66	FIELDS	('sales', 'pat', 'pat_xoi')
+scripts/screener_earnings.py	71	SCOPES	('all', 'ex_financials')
+scripts/screener_earnings.py	72	FINANCIALS	'Financial Services'
+scripts/screener_earnings.py	78	QUARTER_COLS	['symbol', 'quarter_end', 'basis', 'sales_label', 'sales', 'operating_profit', 'pbt', 'net_profit', 'other_income', 'tax
+scripts/screener_earnings.py	92	EX_TATA	{'Q2FY26', 'Q3FY26', 'Q2FY27'}
+scripts/screener_earnings.py	96	LEFT_OUT	{'RAJESHEXPO': 'owner, 25 Nov 2026: "It\'s fraud company, leave it"; its reported revenue (Rs 2.9 lakh crore in the Sep 
+scripts/screener_earnings.py	105	LATEST_ONLY	{'Nifty 1000': os.path.join(ROOT, 'data', 'indices', 'ind_nifty1000_list.csv')}
+scripts/screener_earnings.py	154	FIGURES	['sales', 'operating_profit', 'pbt', 'net_profit', 'other_income', 'tax_pct', 'eps']
+scripts/screener_earnings.py	267	R2_DATASET	'fundamentals/screener_quarters'
+scripts/screener_earnings.py	381	CALENDAR_CSV	os.path.join(ROOT, 'data', 'results_calendar.csv')
+scripts/screener_earnings.py	431	SERIES_SUFFIX	re.compile('\\.[A-Z0-9]{1,3}$')
+scripts/screener_earnings_measure.py	57	ROOT	os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+scripts/screener_earnings_measure.py	73	INDICES	{'nifty_50': 'Nifty 50', 'nifty_next_50': 'Nifty Next 50', 'nifty_midcap_150': 'Nifty Midcap 150', 'nifty_smallcap_250':
+scripts/screener_earnings_measure.py	84	QUARTER_ENDS	['2024-09-30', '2024-12-31', '2025-03-31', '2025-06-30', '2025-09-30', '2025-12-31', '2026-03-31', '2026-06-30', '2026-0
+scripts/screener_earnings_measure.py	86	EX_TATA	{'Q2FY26', 'Q3FY26'}
+scripts/screener_earnings_measure.py	87	TATA	{'TATAMOTORS', 'TMPV', 'TMCV'}
+scripts/screener_earnings_measure.py	88	GROSS_PTS	5.0
+scripts/screener_earnings_measure.py	89	GATED	('Nifty 50', 'Nifty 500')
+scripts/screener_earnings_measure.py	90	NSE_CSV	os.path.join(ROOT, 'data', 'reference', 'nse_earnings_review.csv')
+scripts/screener_earnings_measure.py	91	LIST_FILES	[os.path.join(ROOT, 'data', 'indices', f) for f in sorted(os.listdir(os.path.join(ROOT, 'data', 'indices')))]
+scripts/screener_earnings_measure.py	92	MEASURE	{'net_profit': 'pat', 'sales': 'sales'}
+scripts/sectors_mockup_figures.py	35	ROOT	Path(__file__).resolve().parents[1]
+scripts/sectors_mockup_figures.py	45	HEADLINE	{'Capital Goods': 'nifty_capital_goods', 'Financial Services': 'nifty_financial_services', 'Healthcare': 'nifty_healthca
+scripts/sectors_mockup_figures.py	70	FINER	{'Financial Services': ['nifty_bank', 'nifty_private_bank', 'nifty_psu_bank', 'nifty_financial_services_25_50', 'nifty_f
+scripts/sectors_mockup_figures.py	83	REGROUP	('nifty_consumer_services', 'nifty_commercial_transport_services')
+scripts/sectors_mockup_figures.py	84	MIN_STOCKS	5
+scripts/sectors_mockup_figures.py	85	WINDOWS	(1, 3, 6, 9, 12)
+scripts/sync_data.py	11	FORCE_FULL	os.getenv('FORCE_FULL', 'false').lower() == 'true'
+scripts/sync_data.py	13	ROOT_DIR	os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+scripts/sync_data.py	24	PRECOMPUTE_FAILURES	'precompute_failures.txt'
+scripts/sync_fo_symbols.py	27	URL	'https://nsearchives.nseindia.com/content/fo/fo_mktlots.csv'
+scripts/sync_fo_symbols.py	28	OUT	Path(__file__).resolve().parents[1] / 'data' / 'nse_fo_symbols.json'
+scripts/sync_fo_symbols.py	29	MIN_SYMBOLS	100
+scripts/sync_fo_symbols.py	30	INDEX_SYMBOLS	{'NIFTY', 'BANKNIFTY', 'FINNIFTY', 'MIDCPNIFTY', 'NIFTYNXT50'}
+scripts/sync_former_member_prices.py	39	START	'2024-09-30'
+scripts/sync_former_member_prices.py	40	TAIL_DAYS	120
+scripts/sync_nse_holidays.py	41	ROOT	Path(__file__).resolve().parents[1]
+scripts/sync_nse_holidays.py	42	OUT	ROOT / 'data' / 'reference' / 'nse' / 'holidays.csv'
+scripts/sync_nse_holidays.py	44	HOME_PATH	'/resources/exchange-communication-holidays'
+scripts/sync_nse_holidays.py	45	API_PATH	'/api/holiday-master'
+scripts/sync_nse_holidays.py	46	HOME	'https://www.nseindia.in' + HOME_PATH
+scripts/sync_nse_holidays.py	47	API	'https://www.nseindia.in' + API_PATH
+scripts/sync_nse_holidays.py	48	COLUMNS	['date', 'description', 'special_session', 'source']
+scripts/sync_nse_holidays.py	49	MIN_PER_YEAR	10
+scripts/sync_nse_holidays.py	50	NEXT_YEAR_FROM	(12, 15)
+scripts/sync_nse_prices.py	225	R2_LOOKBACK_DAYS	14
+scripts/sync_nse_reference.py	29	ROOT	Path(__file__).resolve().parents[1]
+scripts/sync_nse_reference.py	30	OUT	ROOT / 'data' / 'reference' / 'nse'
+scripts/sync_nse_reference.py	31	ARCHIVE	'https://nsearchives.nseindia.com/content/equities/'
+scripts/sync_nse_reference.py	32	FEEDS	{'symbolchange.csv': ARCHIVE + 'symbolchange.csv', 'namechange.csv': ARCHIVE + 'namechange.csv', 'equity_l.csv': ARCHIVE
+scripts/sync_nse_reference.py	38	CA_PATH	'/api/corporates-corporateActions'
+scripts/sync_nse_reference.py	39	CA_URLS	('https://www.nseindia.in' + CA_PATH, 'https://www.nseindia.com' + CA_PATH)
+scripts/sync_nse_reference.py	40	CA_URL	CA_URLS[0]
+scripts/sync_nse_reference.py	41	CA_DAYS	45
+scripts/sync_nse_reference.py	42	UA	{'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36'}
+scripts/sync_nse_reference.py	44	SHRINK_LIMIT	0.1
+scripts/sync_nse_reference.py	66	HEADERLESS	{'symbolchange.csv': ['company', 'old_symbol', 'new_symbol', 'date']}
+scripts/sync_nse_reference.py	85	CA_DAYS_AHEAD	21
+scripts/sync_nse_reference.py	139	PRICE_MOVING	re.compile('split|sub-?div|bonus|right|demerg|arrangement|consolidat|reduction of capital', re.IGNORECASE)
+scripts/sync_nse_reference.py	143	PRICE_MOVING_KINDS	{'split', 'consolidation', 'bonus', 'bonus_preference', 'rights', 'demerger', 'scheme'}
+scripts/sync_screener.py	95	PENDING_FILE	Path(__file__).resolve().parents[1] / 'data' / 'screener_pending_history.json'
+scripts/sync_screener.py	183	EXTRA_LIST	os.path.join(os.path.dirname(__file__), '..', 'data', 'indices', 'ind_nanocap_list.csv')
+scripts/sync_screener.py	186	RECORDED_LIST	os.path.join(os.path.dirname(__file__), '..', 'data', 'indices', 'ind_nifty1000_list.csv')
+scripts/sync_ss.py	42	ROOT	Path(__file__).resolve().parents[1]
+scripts/sync_ss.py	43	DEFAULT_OUT	ROOT / 'data_cache' / 'ss'
+scripts/sync_ss.py	44	JITTER_S	0.5
+scripts/sync_ss.py	45	MAX_CONSECUTIVE_FAILURES	5
+scripts/sync_ss.py	46	PAUSE_S	60.0
+scripts/track_record_r2_copy.py	21	ROOT	Path(__file__).resolve().parents[1]
+scripts/track_record_r2_copy.py	24	LEDGER_FILES	('data/track_record.json', 'data/track_record_1000.json', 'data/track_record_nano.json', 'data/track_record_combined.jso
+scripts/track_record_r2_copy.py	26	DATASET_ROOT	'record/ledger'
+scripts/update_membership_history.py	13	RECORDED	{**INDICES_LOCAL, **RECORDED_INDICES_LOCAL}
+scripts/update_membership_history.py	14	INDEX_KEYS	{name: name.lower().replace(' ', '_') for name in RECORDED}
+scripts/update_membership_history.py	15	INDIA	ZoneInfo('Asia/Kolkata')
+scripts/update_membership_history.py	17	BACKFILL	{'nifty_1000': nifty1000_backfill.reconstruct}
+scripts/update_membership_history.py	23	SIZES	{'nifty_1000': 1000}
+scripts/verify_bse_fill.py	40	TOLERANCE	0.02
+scripts/verify_bse_fill.py	41	ANCHOR_DAYS	5
+src/core/code_reload.py	29	_PACKAGES	('src', 'r2')
+src/core/code_reload.py	30	_PREFIXES	tuple((p + '.' for p in _PACKAGES))
+src/core/code_reload.py	37	PERSISTENT	{}
+src/core/code_reload.py	40	_SEEN	{}
+src/core/code_reload.py	47	_LOCK_NAME	'_paresh_app_import_lock'
+src/core/code_reload.py	48	_LOCK	getattr(sys, _LOCK_NAME, None)
+src/core/config.py	11	IS_STREAMLIT_CLOUD	bool(os.getenv('STREAMLIT_SHARING_MODE') == 'enabled' or os.getenv('HOME', '').startswith('/home/appuser') or os.getenv(
+src/core/config.py	17	BASE_DIR	os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+src/core/config.py	20	DATA_DIR	os.getenv('UMIYA_DATA_DIR') or ('/tmp/data_cache' if IS_STREAMLIT_CLOUD else os.path.join(BASE_DIR, 'data_cache'))
+src/core/config.py	24	PRICES_FILE	os.path.join(DATA_DIR, 'prices.parquet')
+src/core/config.py	25	MCAPS_FILE	os.path.join(DATA_DIR, 'market_caps.parquet')
+src/core/config.py	26	MCAP_PR_FILE	os.path.join(DATA_DIR, 'mcap_nse.parquet')
+src/core/config.py	28	REPO_DATA_DIR	os.path.join(BASE_DIR, 'data')
+src/core/config.py	29	INDICES_DIR	os.path.join(REPO_DATA_DIR, 'indices')
+src/core/config.py	30	TV_CLASSIFICATION_FILE	os.path.join(REPO_DATA_DIR, 'nse_tv_classification.csv')
+src/core/config.py	35	REPO_MCAP_FILE	os.path.join(REPO_DATA_DIR, 'nse_market_caps.csv')
+src/core/config.py	38	REPO_ATH_FILE	os.path.join(REPO_DATA_DIR, 'nse_all_time_highs.csv')
+src/core/config.py	55	REPO_TRADING_DAYS_FILE	os.path.join(REPO_DATA_DIR, 'nse_trading_days.json')
+src/core/config.py	77	SCREENER_PRICES_FILE	os.path.join(DATA_DIR, 'screener_prices.parquet')
+src/core/config.py	78	SCREENER_IDS_FILE	os.path.join(REPO_DATA_DIR, 'screener_company_ids.json')
+src/core/config.py	85	SCREENER_DAYS	365
+src/core/config.py	91	SCREENER_DEEP_HISTORY_DAYS	3650
+src/core/config.py	99	SCREENER_DEEP_CHECK_DAYS	30
+src/core/config.py	100	SCREENER_DEEP_CHECK_FILE	os.path.join(DATA_DIR, 'screener_deep_check.json')
+src/core/config.py	107	SCREENER_DELAY_S	1.2
+src/core/config.py	114	SCREENER_JITTER_S	0.8
+src/core/config.py	133	RANKING_PRICE_SOURCE	os.getenv('UMIYA_PRICE_SOURCE', 'screener').strip().lower()
+src/core/config.py	141	SCREENER_WEEKLY_NSE_FILL	os.getenv('UMIYA_SCREENER_WEEKLY_FILL', '1').strip().lower() not in ('0', 'false', 'off', 'no')
+src/core/config.py	147	INDICES_URLS	{'NIFTY 50': 'https://niftyindices.com/IndexConstituent/ind_nifty50list.csv', 'NIFTY NEXT 50': 'https://niftyindices.com
+src/core/config.py	156	INDICES_LOCAL	{'NIFTY 50': os.path.join(INDICES_DIR, 'ind_nifty50list.csv'), 'NIFTY NEXT 50': os.path.join(INDICES_DIR, 'ind_niftynext
+src/core/config.py	170	RECORDED_INDICES_URLS	{'NIFTY 1000': 'https://niftyindices.com/IndexConstituent/ind_nifty1000_list.csv'}
+src/core/config.py	174	RECORDED_INDICES_LOCAL	{'NIFTY 1000': os.path.join(INDICES_DIR, 'ind_nifty1000_list.csv')}
+src/core/config.py	178	SHORT_FORMS	{'NIFTY 50': 'N50', 'NIFTY NEXT 50': 'NN50', 'NIFTY MIDCAP 150': 'MID150', 'NIFTY SMALLCAP 250': 'SMALL250', 'NIFTY MICR
+src/core/config.py	183	HTTP_HEADERS	{'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36', 'Accept': 
+src/core/config.py	192	BENCHMARK_SYMBOL	'^CRSLDX'
+src/core/config.py	196	BENCHMARK_SYMBOL_N50	'^NSEI'
+src/core/config.py	201	MOMENTUM_MONTHS	[1, 3, 6, 9, 12]
+src/core/config.py	205	MOMENTUM_WINDOWS	MOMENTUM_MONTHS
+src/core/config.py	206	DEFAULT_LOOKBACK_WEIGHTS	[0.1, 0.3, 0.3, 0.2, 0.1]
+src/core/config.py	207	DEFAULT_SECTOR_CAP	0.4
+src/core/config.py	208	DEFAULT_STOCK_CAP	0.05
+src/core/config.py	209	DEFAULT_TARGET_VOL	0.25
+src/core/config.py	210	DEFAULT_TRANSACTION_COST_BPS	30.0
+src/core/config.py	214	MODEL_BOOK_CAPITAL	10000000.0
+src/core/config.py	222	RISK_FREE_RATE	0.065
+src/core/config.py	231	HIGH_52W_MIN_OBSERVATIONS	126
+src/core/config.py	239	PRICE_HISTORY_PERIOD	'2y'
+src/core/config.py	255	PRICE_ARCHIVE_PERIOD	'10y'
+src/core/config.py	291	PRICE_HEAL_DAYS	90
+src/core/config.py	308	ATH_HISTORY_PERIOD	'20y'
+src/core/config.py	316	PRICE_SNAPSHOT_TAG	os.getenv('UMIYA_PRICE_SNAPSHOT_TAG', 'data-latest')
+src/core/config.py	330	PRICE_SNAPSHOT_REPO	os.getenv('PRICE_SNAPSHOT_REPO') or os.getenv('UMIYA_REPO') or 'Pareshking/Paresh'
+src/core/config.py	341	RANKINGS_SNAPSHOT_ASSET	'rankings.parquet'
+src/core/config.py	345	RANKINGS_SNAPSHOT_URL	os.getenv('UMIYA_RANKINGS_URL') or f'https://github.com/{PRICE_SNAPSHOT_REPO}/releases/download/{PRICE_SNAPSHOT_TAG}/{RA
+src/core/config.py	351	SCREENER_STORE_ASSET	'screener_prices.parquet'
+src/core/config.py	352	SCREENER_STORE_URL	os.getenv('UMIYA_SCREENER_URL') or f'https://github.com/{PRICE_SNAPSHOT_REPO}/releases/download/{PRICE_SNAPSHOT_TAG}/{SC
+src/core/config.py	359	NSE_LONG_BASE_URL	os.getenv('UMIYA_NSE_LONG_URL') or f'https://github.com/{PRICE_SNAPSHOT_REPO}/releases/download/{PRICE_SNAPSHOT_TAG}'
+src/core/datasets.py	68	WRITERS	{'screener_sync.yml': Writer(False, 'the price step before this one decides it, from the published store (S221)', then=(
+src/core/datasets.py	85	DATASETS	(Dataset('data/benchmarks.csv', 'Nifty 500 and Nifty 50', 'date', DAILY, 'daily_sync.yml', 'scripts/build_benchmarks.py'
+src/core/datasets.py	208	BY_FILE	{d.file: d for d in DATASETS}
+src/core/disk_memo.py	28	KEEP	2
+src/core/disk_memo.py	29	ROOT	Path(__file__).resolve().parents[2]
+src/core/disk_memo.py	30	_CODE	{}
+src/core/market_time.py	16	INDIA_TZ	ZoneInfo('Asia/Kolkata')
+src/core/market_time.py	26	SESSION_SETTLES	time(16, 0)
+src/core/market_time.py	29	_WEEKEND_SESSIONS	None
+src/core/market_time.py	190	DOWNLOAD_SETTLES	time(22, 30)
+src/core/market_time.py	216	PRICES_DUE	time(9, 0)
+src/core/membership_history.py	17	HISTORY_FILE	os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), 'data', 'membership_history.json')
+src/core/membership_history.py	22	SCHEMA_VERSION	2
+src/core/membership_history.py	23	INDIA	ZoneInfo('Asia/Kolkata')
+src/core/memory.py	98	M_MMAP_THRESHOLD	-3
+src/core/memory.py	99	MMAP_THRESHOLD_BYTES	1 << 20
+src/core/memory.py	132	_REVISION_ATTR	'_umiya_served_revision'
+src/core/memory.py	185	_MEMO_NAMES	('_RUN_MEMO', '_SNAPSHOT_CACHE', '_BASIS_MEMO', '_DOWNLOAD_MEMO', '_store_memo')
+src/core/memory.py	236	GUARD_MB	1800
+src/core/memory.py	237	GUARD_EVERY_S	900
+src/core/memory.py	238	_GUARD_ATTR	'_umiya_memory_guard_at'
+src/core/nse_web.py	18	WWW_HOSTS	('https://www.nseindia.in', 'https://www.nseindia.com')
+src/core/nse_web.py	19	UA	'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/140.0 Safari/537.36'
+src/core/startup_metrics.py	25	_LOCK	threading.Lock()
+src/core/startup_metrics.py	27	MODULE_IMPORT_MONOTONIC	time.monotonic()
+src/core/startup_metrics.py	31	MODULE_IMPORT_UTC	datetime.now(UTC).isoformat(timespec='seconds')
+src/core/startup_metrics.py	81	LOADED_REVISION	_revision()
+src/core/startup_metrics.py	133	MEMORY_COLD_CHECKPOINTS	64
+src/core/startup_metrics.py	134	MEMORY_MAX_LABELS	64
+src/core/startup_metrics.py	138	MEMORY_LOG_STEP_BYTES	50 * 1024 * 1024
+src/core/startup_metrics.py	290	_VENDOR_FACTS	frozenset({'price_source', 'price_source_rejected', 'screener_store_fetch', 'screener_store_fetch_s', 'screener_symbols_
+src/core/startup_metrics.py	307	_VENDOR_PREFIXES	('screener_', 'yfinance_', 'vendor_')
+src/core/sync_all.py	29	WORKFLOW	'screener_catchup.yml'
+src/core/sync_all.py	30	COOLDOWN_S	10 * 60
+src/core/sync_all.py	31	RUNS_URL	'https://github.com/{repo}/actions/workflows/' + WORKFLOW
+src/core/tickers.py	21	NSE_SUFFIX	'.NS'
+src/engine/backtest_export.py	32	TRADE_COLUMNS	['Trade #', 'Status', 'Symbol', 'Sector', 'Entry signal date', 'Entry date', 'Entry price', 'Entry rank', 'Entry weight 
+src/engine/backtest_export.py	40	COLUMN_NOTES	{'Trade #': '1, 2, 3 ... in order of entry date, then symbol', 'Status': 'Closed = sold at an exit fill; Open = still he
+src/engine/backtest_page.py	27	DEFAULT_INDEX	'nifty_500'
+src/engine/backtest_page.py	28	DEFAULT_START	pd.Period('2010-01', 'M')
+src/engine/backtest_page.py	29	DEFAULT_RULE	'live'
+src/engine/backtest_page.py	33	UNIVERSE_INDEX	{'nifty_50': ('nifty_50', 'Nifty 50'), 'nifty_100': ('nifty_100', 'Nifty 100'), 'nifty_midcap_150': ('nifty_midcap_150',
+src/engine/backtest_page.py	41	TOTAL_MARKET	'nifty_total_market'
+src/engine/backtest_page.py	42	TOTAL_MARKET_FROM	2022
+src/engine/backtest_page.py	43	MOMENTUM_INDEX	'nifty200_momentum_30'
+src/engine/backtest_page.py	44	HISTORICAL_INDUSTRIES	Path(__file__).resolve().parents[2] / 'data' / 'reference' / 'historical_industries.csv'
+src/engine/backtest_page.py	289	PERIOD_COLS	('Period Start', 'Period End', 'Strategy Net', 'Benchmark', 'Alpha vs Benchmark', 'Turnover %', 'Cost Drag %', 'Buys', '
+src/engine/backtest_page.py	291	PERIOD_KEYS	('from', 'to', 'rule', 'n500', 'lead', 'turnover', 'costs', 'buys', 'sells', 'holdings')
+src/engine/backtester.py	29	SESSIONS_PER_MONTH	21
+src/engine/backtester.py	32	DEFAULT_BACKTEST_MONTHS	6
+src/engine/backtester.py	215	SAME_COMPANY	{'TATAMTRDVR': 'TATAMOTORS', 'TATAMOTORS': 'TATAMOTORS', 'TMPV': 'TATAMOTORS'}
+src/engine/backtester.py	1005	MEMBERS_ONLY_SCORING_FROM	'2026-11-30'
+src/engine/backtester.py	1014	EMA_MIN_PRINTS	30
+src/engine/backtester.py	1015	EMA_WARMUP_FROM	'2026-11-30'
+src/engine/book_exposure.py	26	PATH	Path(__file__).resolve().parents[2] / 'data' / 'book_exposure.csv'
+src/engine/book_exposure.py	27	FIELDS	['date', 'kind', 'name', 'weight']
+src/engine/book_exposure.py	28	SIZES	('Large', 'Mid', 'Small', 'Micro', 'Nano Cap', 'Ultra Nano Cap', 'Other')
+src/engine/book_exposure.py	33	SIZE_INDICES	(('Large', 'nifty_50'), ('Large', 'nifty_next_50'), ('Mid', 'nifty_midcap_150'), ('Small', 'nifty_smallcap_250'), ('Micr
+src/engine/book_risk.py	37	WINDOW	126
+src/engine/book_risk.py	38	MIN_SESSIONS	60
+src/engine/book_risk.py	39	PARTICIPATION	0.1
+src/engine/book_risk.py	40	VALUE_WINDOW	20
+src/engine/book_risk.py	41	CRORE	10000000.0
+src/engine/book_risk.py	42	INDEX_DIR	Path(__file__).resolve().parents[2] / 'data' / 'indices'
+src/engine/book_risk.py	43	TIERS	(('Nifty 100', ('ind_nifty50list.csv', 'ind_niftynext50list.csv')), ('Midcap 150', ('ind_niftymidcap150list.csv',)), ('S
+src/engine/book_risk.py	51	NIFTY_1000_FILE	'ind_nifty1000_list.csv'
+src/engine/breadth.py	14	YEAR_WINDOW	252
+src/engine/breadth.py	45	OBSERVED_SUFFIX	'__observed'
+src/engine/calendar_momentum.py	100	ANCHOR_STALENESS_LIMIT	5
+src/engine/compute_gate.py	29	_GATE	threading.RLock()
+src/engine/corporate_actions.py	44	IMPLAUSIBLE_MOVE	0.35
+src/engine/corporate_actions.py	48	COMMON_ACTIONS	{0.1: '1:10 split', 0.125: '1:8 split', 0.2: '1:5 split', 0.25: '1:4 split', 0.3333: '1:3 split', 0.4: '2:5 split', 0.5:
+src/engine/corporate_actions.py	67	RATIO_TOLERANCE	0.04
+src/engine/corporate_actions.py	172	LOG_PATH	Path(__file__).resolve().parents[2] / 'data' / 'corporate_actions_log.json'
+src/engine/corporate_actions.py	178	PRICE_MOVE	'price_move'
+src/engine/corporate_actions.py	179	CORPORATE_ACTION	'corporate_action'
+src/engine/corporate_actions.py	182	FO_SYMBOLS_PATH	LOG_PATH.parent / 'nse_fo_symbols.json'
+src/engine/dashboard_insights.py	417	SIZES	(('Large', 'nifty100', 'nifty200_mom30', 'nifty200'), ('Mid', 'midcap150', 'midcap150_mom50', 'midcap150'), ('Small', 's
+src/engine/dashboard_insights.py	423	WINDOWS	(1, 3, 6)
+src/engine/earnings_review.py	17	PATH	Path(__file__).resolve().parents[2] / 'data' / 'reference' / 'nse_earnings_review.csv'
+src/engine/earnings_review.py	18	INDICES	('Nifty 50', 'Nifty Next 50', 'Nifty Midcap 150', 'Nifty Smallcap 250', 'Nifty 500')
+src/engine/earnings_review.py	19	MEASURES	('pat_agg_yoy', 'pat_median_yoy', 'sales_agg_yoy', 'sales_median_yoy')
+src/engine/earnings_review.py	94	OURS_PATH	PATH.parent / 'screener_earnings.csv'
+src/engine/earnings_review.py	95	OUR_INDICES	INDICES[:4] + ('Nifty Microcap 250', 'Nifty 500', 'Nifty Total Market')
+src/engine/earnings_review.py	97	LATEST_INDICES	OUR_INDICES + ('Nifty 1000',)
+src/engine/earnings_review.py	100	PROFIT	'pat_xoi'
+src/engine/earnings_review.py	118	SCOPES	{'all': 'All companies', 'ex_financials': 'Without financials'}
+src/engine/earnings_review.py	172	QUARTERS_PATH	PATH.parent / 'screener_quarters.csv'
+src/engine/earnings_review.py	173	RESULT_ROWS	8
+src/engine/exit_watch.py	26	WATCH_RANK_PLACES	9
+src/engine/exit_watch.py	27	WATCH_EMA_CUSHION	0.03
+src/engine/exit_watch.py	28	WATCH_HIGH_CUSHION	0.05
+src/engine/exit_watch.py	31	STATUS_LABEL	{SELL: 'Sold if unchanged', WATCH: 'Watch', CLEAR: 'Clear', UNKNOWN: 'Not ranked'}
+src/engine/exit_watch.py	62	HIGH_SESSIONS	126
+src/engine/exit_watch.py	160	RANK_SCALE	0.2
+src/engine/extra_universe.py	24	NAME	'NANO CAP'
+src/engine/extra_universe.py	28	SYSTEM_750	'750'
+src/engine/extra_universe.py	29	SYSTEM_1000	'1000'
+src/engine/extra_universe.py	30	SYSTEM_NANO	'nano'
+src/engine/extra_universe.py	31	SYSTEM_COMBINED	'combined'
+src/engine/extra_universe.py	36	SYSTEMS	(SYSTEM_750, SYSTEM_1000, SYSTEM_NANO, SYSTEM_COMBINED)
+src/engine/extra_universe.py	37	SYSTEM_NAMES	{SYSTEM_750: 'Nifty 750', SYSTEM_1000: 'Nifty 1000', SYSTEM_NANO: '> ₹2,000 Cr', SYSTEM_COMBINED: 'Combined'}
+src/engine/extra_universe.py	45	UNIVERSE_SHORT	{SYSTEM_750: '750', SYSTEM_1000: '1000', SYSTEM_NANO: '> ₹2,000 Cr list', SYSTEM_COMBINED: 'combined universe'}
+src/engine/extra_universe.py	47	SYSTEM_INCEPTION	{SYSTEM_1000: '2026-11', SYSTEM_NANO: '2026-10', SYSTEM_COMBINED: '2026-10'}
+src/engine/extra_universe.py	52	NANOCAP_250_NAME	'Nano Cap'
+src/engine/extra_universe.py	53	ULTRA_NANO_NAME	'Ultra Nano Cap'
+src/engine/extra_universe.py	54	NANOCAP_250_SHORT	'NANO250'
+src/engine/extra_universe.py	55	SHORT_FORM	'NANO'
+src/engine/extra_universe.py	56	FLOOR_RUPEES	2000 * 10000000
+src/engine/extra_universe.py	57	SERIES	('EQ', 'BE')
+src/engine/extra_universe.py	58	LIST_COLUMNS	['Company Name', 'Industry', 'Symbol', 'Series', 'ISIN Code']
+src/engine/extra_universe.py	59	UNCLASSIFIED	'Unclassified'
+src/engine/extra_universe.py	62	_FUND_WORDS	('ETF', 'BEES', 'EXCHANGE TRADED', 'MUTUAL FUND', 'INDEX FUND')
+src/engine/freeze_bundle.py	44	BUNDLE_VERSION	1
+src/engine/freeze_bundle.py	45	DATASET_ROOT	'record/freezes'
+src/engine/freeze_bundle.py	46	FIXED_TIME	(1980, 1, 1, 0, 0, 0)
+src/engine/freeze_bundle.py	47	MEMBERS	('frame.parquet', 'benchmark.parquet', 'membership.json', 'screener_store.parquet')
+src/engine/freeze_bundle.py	48	BOOK_COLUMNS	['Period', 'Period Start', 'Action', 'Symbol', 'Price', 'Weight %', 'Return %']
+src/engine/freeze_bundle.py	266	BOOKS_PATH	Path(__file__).resolve().parents[2] / 'data' / 'record_books.json'
+src/engine/index_universe.py	27	INDICES	{'nifty_50': 'Nifty 50', 'nifty_100': 'Nifty 100', 'nifty_500': 'Nifty 500', 'nifty_midcap_150': 'Nifty Midcap 150', 'ni
+src/engine/index_universe.py	36	DEFAULT_INDEX	'nifty_500'
+src/engine/index_universe.py	37	NIFTY_100_PARTS	('nifty_50', 'nifty_next_50')
+src/engine/index_universe.py	42	RECORDED_ONLY	()
+src/engine/indices_page.py	20	PE_FROM	pd.Timestamp('2021-03-31')
+src/engine/indices_page.py	22	VALUATION_KEYS	('nifty_50', 'nifty_500', 'nifty_total_market', 'nifty_midcap_150', 'nifty_smallcap_250', 'nifty_microcap_250')
+src/engine/indices_page.py	26	STYLES	(('Momentum', 'nifty200_momentum_30', 'nifty_200'), ('Quality', 'nifty200_quality_30', 'nifty_200'), ('Value', 'nifty500
+src/engine/indices_page.py	35	SIZES	(('Large', 'nifty_100'), ('Mid', 'nifty_midcap_150'), ('Small', 'nifty_smallcap_250'), ('Micro', 'nifty_microcap_250'))
+src/engine/indices_page.py	37	SIZE_FROM_YEAR	2017
+src/engine/indices_page.py	39	WINDOWS	(1, 3, 6, 9, 12)
+src/engine/indices_page.py	40	PAGE_FAMILIES	('Broad market', 'Theme', 'Strategy')
+src/engine/indices_page.py	289	LATE_SESSIONS	5
+src/engine/liquidity.py	18	WINDOW	20
+src/engine/liquidity.py	19	MIN_SESSIONS	15
+src/engine/liquidity.py	20	DEFAULT_FLOOR_CR	5
+src/engine/liquidity.py	21	CRORE	10000000.0
+src/engine/market_questions.py	90	MARKET	'Nifty Total Market'
+src/engine/market_questions.py	91	EARLIER	'Nifty 500'
+src/engine/membership.py	40	HISTORY_PATH	Path(__file__).resolve().parents[2] / 'data' / 'membership_history.json'
+src/engine/membership.py	41	SCHEMA_VERSION	1
+src/engine/membership.py	42	DEFAULT_INDEX	'NIFTY TOTAL MARKET'
+src/engine/model_record.py	110	_RUN_MEMO	[]
+src/engine/model_record.py	111	_RUN_MEMO_SIZE	4
+src/engine/model_record.py	112	_RUN_MEMO_TTL_S	60.0
+src/engine/model_record.py	253	_TRADE_ACTION	{'🟢 BOUGHT': '🟢 BUY (Entry)', '🔴 SOLD': '🔴 SELL (Exit)', '⚪ HELD': '⚪ HOLD (Retained)'}
+src/engine/momentum.py	40	VOLUME_SPIKE	1.5
+src/engine/momentum.py	41	VOLUME_WINDOW	20
+src/engine/momentum.py	120	MIN_OBSERVATIONS	63
+src/engine/momentum.py	142	ATR_DERIVED_COLUMNS	('ATR', 'ATR %', 'Stop Loss', 'Chand Exit')
+src/engine/momentum.py	147	CARRIED_MARK	'⏸'
+src/engine/momentum_crash.py	39	LOOKBACK_MONTHS	24
+src/engine/momentum_crash.py	40	VOL_SESSIONS	126
+src/engine/momentum_crash.py	41	HIGH_VOL_PCT	0.75
+src/engine/momentum_health.py	33	TOP_FRACTION	0.2
+src/engine/momentum_health.py	34	CRASH_PERCENTILE	10.0
+src/engine/momentum_health.py	35	MIN_STOCKS	100
+src/engine/momentum_health.py	173	SPLIT_ROWS	(('top50', 'Top 50', 'nifty500'), ('d2', 'Ranks 51–100', 'nifty500'), ('top', 'Top 100 (the top fifth)', 'nifty500'), ('
+src/engine/nifty1000_backfill.py	27	START	'2026-10-30'
+src/engine/nifty1000_backfill.py	28	FIRST_PUBLISHED	'2026-11-16'
+src/engine/nifty1000_backfill.py	29	NOTE	"Reconstructed from 2026-10-30 (the close that signals November) until the first list recorded here (2026-11-22): NSE la
+src/engine/nifty1000_backfill.py	40	FIRST_RECORDED	'2026-11-22'
+src/engine/nifty1000_backfill.py	46	NOT_IN_1000	{'IGLSPIRITS': 'ind_prs12112026_1.pdf (12 Nov 2026): excluded w.e.f. 16 Nov from Nifty Total Market, Microcap 250, Small
+src/engine/parity_audit.py	19	DEFAULT_TOLERANCE	0.0005
+src/engine/parity_audit.py	21	ACCEPTED_DRIFT_PATH	Path(__file__).with_name('parity_accepted_drift.json')
+src/engine/parity_audit.py	136	_RED	('drift', 'missing_recomputed_period', 'not_comparable')
+src/engine/pipeline.py	37	_PIPELINE_TAG	'v4_calendar_periods'
+src/engine/pipeline.py	43	RANKING_COVERAGE_FLOOR	1.0
+src/engine/pipeline.py	49	RANK_HISTORY_MONTHS	(6, 3, 2, 1)
+src/engine/pipeline.py	110	PIPELINE_VERSION	pipeline_version()
+src/engine/pipeline.py	177	_KNOWN_FINGERPRINTS	{}
+src/engine/pipeline.py	178	_KNOWN_LOCK	threading.Lock()
+src/engine/pipeline.py	239	MAX_UNRANKED_TAIL	5
+src/engine/pipeline.py	248	MAX_CARRIED_SYMBOLS	5
+src/engine/pipeline.py	249	CARRY_MAX_AGE	5
+src/engine/pipeline.py	429	_INTRADAY_ONLY_COLUMNS	ATR_DERIVED_COLUMNS
+src/engine/pit_breadth.py	51	FILE	__import__('pathlib').Path(__file__).resolve().parents[2] / 'data' / 'breadth_history.csv'
+src/engine/portfolio_history.py	23	START	pd.Period('2010-01', 'M')
+src/engine/portfolio_report.py	27	YEAR	250
+src/engine/portfolio_report.py	169	RISK_MIN_SESSIONS	21
+src/engine/portfolio_report.py	217	QUARTERS	(('Jan–Mar', (1, 2, 3)), ('Apr–Jun', (4, 5, 6)), ('Jul–Sep', (7, 8, 9)), ('Oct–Dec', (10, 11, 12)))
+src/engine/portfolio_report.py	291	TRADE_FIELDS	['Symbol', 'Industry', 'Entry signal date', 'Entry date', 'Entry price', 'Entry rank', 'Entry weight %', 'Exit signal da
+src/engine/rank_history.py	28	COLUMNS	['date', 'symbol', 'rank', 'score', 'above_ema', 'pct_of_high', 'in_index', 'qualifies']
+src/engine/rebalance_calendar.py	32	LAST_SESSION_FILL_FROM	'2027-01'
+src/engine/rebalance_calendar.py	35	THROUGHOUT	'1990-01'
+src/engine/reconcile.py	48	VOTE_TOLERANCE	0.005
+src/engine/reconcile.py	49	DRIFT_TOLERANCE	0.005
+src/engine/reconcile.py	50	DEFAULT_FACE_VALUE	1.0
+src/engine/reconcile.py	51	STANDARD_FACE_VALUES	(1.0, 2.0, 5.0, 10.0)
+src/engine/reconcile.py	52	JUDGE	'nse'
+src/engine/reconcile.py	56	GROSS_DISAGREEMENT	0.2
+src/engine/reconcile.py	58	_RIGHTS	re.compile('RIGHTS?\\s*(?P<new>\\d+(?:\\.\\d+)?)\\s*:\\s*(?P<held>\\d+(?:\\.\\d+)?)\\s*(?:@|AT)?\\s*(?:A\\s+)?(?P<prm>PR
+src/engine/reconcile.py	91	BASIS_TOLERANCE	0.003
+src/engine/reconcile.py	446	SCREENER_OUTVOTE_LIMIT	10
+src/engine/reconcile.py	447	SCREENER_OUTVOTE_LIMIT_ENV	'SCREENER_OUTVOTE_LIMIT'
+src/engine/results_calendar.py	16	ROOT	Path(__file__).resolve().parents[2]
+src/engine/results_calendar.py	17	CALENDAR_FILE	ROOT / 'data' / 'results_calendar.csv'
+src/engine/results_calendar.py	18	META_FILE	ROOT / 'data' / 'results_calendar_meta.json'
+src/engine/results_calendar.py	19	AHEAD_DAYS	35
+src/engine/results_calendar.py	20	SEASON_DAYS	60
+src/engine/sector_breadth.py	29	EMA_SPANS	(20, 50, 100, 200)
+src/engine/sector_breadth.py	31	MIN_STOCKS	2
+src/engine/sectors_page.py	26	MAP_FILE	Path(__file__).resolve().parents[2] / 'data' / 'reference' / 'nse_sector_index_map.csv'
+src/engine/sectors_page.py	28	FINER_FILE	MAP_FILE.with_name('nse_finer_index_stocks.csv')
+src/engine/sectors_page.py	29	MIN_STOCKS	5
+src/engine/sectors_page.py	30	WINDOWS	ip.WINDOWS
+src/engine/sectors_page.py	31	GROUPS	('ahead on both', 'gaining', 'fading', 'behind on both')
+src/engine/sectors_page.py	32	EMA_SPANS	(20, 50, 100, 200)
+src/engine/sectors_page.py	33	MAP_PERIODS	(1, 3)
+src/engine/signal_tests.py	26	PASS_PTS	1.0
+src/engine/signal_tests.py	27	START	pd.Period('2010-01', 'M')
+src/engine/source_check.py	26	RETURN_TOL	0.07
+src/engine/source_check.py	27	LEVEL_TOL	0.01
+src/engine/source_check.py	30	_RANK	{s: r for s, r in SERIES_RANK.items() if r <= 1}
+src/engine/source_check.py	32	CHECK_COLUMNS	['date', 'symbol', 'check', 'nse_close', 'nse_return', 'screener_close', 'screener_return', 'yahoo_return', 'gap']
+src/engine/system_momentum.py	30	ROOT	Path(__file__).resolve().parents[2]
+src/engine/system_momentum.py	31	NANO_FILE	ROOT / 'data' / 'nanocap_membership.json'
+src/engine/system_momentum.py	32	INDEX_KEY	{SYSTEM_750: 'nifty_total_market', SYSTEM_1000: 'nifty_1000'}
+src/engine/system_momentum.py	33	SYSTEMS	(SYSTEM_750, SYSTEM_1000, SYSTEM_NANO)
+src/engine/system_momentum.py	36	MIN_RECORD_MONTHS	12
+src/engine/system_momentum.py	37	BENCH_COLUMN	'ew'
+src/engine/systems.py	43	DATA	Path(__file__).resolve().parents[2] / 'data'
+src/engine/systems.py	44	NANO_HISTORY_PATH	DATA / 'nanocap_membership.json'
+src/engine/systems.py	46	LEDGERS	{SYSTEM_750: LEDGER_PATH, SYSTEM_1000: DATA / 'track_record_1000.json', SYSTEM_NANO: DATA / 'track_record_nano.json', SY
+src/engine/track_record.py	42	INCEPTION	pd.Period('2026-01', freq='M')
+src/engine/track_record.py	46	LEDGER_PATH	Path(__file__).resolve().parents[2] / 'data' / 'track_record.json'
+src/engine/track_record.py	47	SCHEMA_VERSION	1
+src/engine/track_record.py	56	TRACK_RECORD_CONFIG	{'top_n': 20, 'rebal_freq': 21, 'ema_period': 50, 'high_pct': 0.8, 'weight_method': 'Equal Weight', 'config_weights': [0
+src/engine/track_record.py	131	SHADOW_CONFIG	{**TRACK_RECORD_CONFIG, 'top_n': 30, 'buffer_n': 90, 'ema_period': 200}
+src/engine/track_record.py	133	SHADOW_INCEPTION	pd.Period('2026-11', freq='M')
+src/engine/track_record.py	134	SHADOW_LEDGER_PATH	LEDGER_PATH.with_name('track_record_shadow.json')
+src/engine/track_record.py	135	SHADOW_NAME	'Recommendation (shadow)'
+src/engine/track_record.py	154	SHADOW_CASH_YIELD	0.065
+src/engine/track_record.py	155	SHADOW_SWITCH_COST	0.003
+src/engine/track_record.py	156	BREADTH_INDEX	'nifty_500'
+src/engine/track_record.py	157	BREADTH_DMA	200
+src/engine/track_record.py	158	BREADTH_MIN_NAMES	100
+src/engine/track_record.py	172	LONG_HEAVY_WEIGHTS	[0.0, 0.1, 0.2, 0.3, 0.4]
+src/engine/track_record.py	173	SHADOWS	{'recommendation': Shadow('recommendation', SHADOW_NAME, '30 holdings · keep while in the top 90 · 200D EMA', SHADOW_CON
+src/engine/track_record.py	292	_NOT_YET_LOGGED	set()
+src/engine/track_record.py	295	_MISSING_WARNED	set()
+src/engine/track_record.py	405	FORWARD_DATED_KEYS	('members_only_scoring_from', 'hold_cap_from', 'ema_warmup_from', 'high_rule_from')
+src/engine/track_record.py	407	FORWARD_DATED_COMPANIONS	{'hold_cap_from': ('hold_cap', 'buy_size', 'weight_reset_months')}
+src/engine/ultra_nano.py	30	CRORE	10000000
+src/engine/ultra_nano.py	31	BUY_FLOOR_CR	1000.0
+src/engine/ultra_nano.py	32	TRACK_FLOOR_CR	500.0
+src/engine/ultra_nano.py	33	PRICE_FLOOR_CR	800.0
+src/engine/ultra_nano.py	34	TODAY_FLOOR_CR	xu.FLOOR_RUPEES / CRORE
+src/engine/ultra_nano.py	37	MEMBER_STATES	(ELIGIBLE, TRACKED)
+src/engine/ultra_nano.py	38	NIFTY_1000_SIZE	1000
+src/engine/ultra_nano.py	41	SOLD_BELOW_FLOOR	'below ₹1,000 Cr'
+src/engine/ultra_nano.py	42	SOLD_INTO_1000	'joined the Nifty 1000'
+src/engine/ultra_nano.py	43	SOLD_NO_CAP	"not in NSE's market-cap file"
+src/loaders/app_pack.py	32	DATASET	'app/pack'
+src/loaders/app_pack.py	33	LABEL	'app_pack'
+src/loaders/app_pack.py	34	MANIFEST	'pack.json'
+src/loaders/app_pack.py	35	ROOT	Path(__file__).resolve().parents[2]
+src/loaders/app_pack.py	39	FILES	('data/backtest_reference.json', 'data/benchmark_indices.csv', 'data/benchmarks.csv', 'data/book_exposure.csv', 'data/br
+src/loaders/app_pack.py	78	_SET	frozenset(FILES)
+src/loaders/app_pack.py	81	REFRESH_S	15 * 60
+src/loaders/app_pack.py	85	_STATE	code_reload.__dict__.setdefault('PERSISTENT', {}).setdefault('app_pack', {'dir': None, 'revision': None, 'checked': 0.0,
+src/loaders/app_pack.py	87	_LOCK	threading.Lock()
+src/loaders/app_source.py	40	RANKINGS	'snapshots/rankings'
+src/loaders/app_source.py	41	SCREENER_STORE	'prices/screener'
+src/loaders/app_source.py	43	_KEYS	('R2_ACCOUNT_ID', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY', 'R2_ENDPOINT', 'R2_BUCKET')
+src/loaders/app_source.py	52	_PERSISTENT	code_reload.__dict__.setdefault('PERSISTENT', {})
+src/loaders/app_source.py	53	SOURCES	_PERSISTENT.setdefault('app_source.SOURCES', {})
+src/loaders/app_source.py	122	UNREACHED	set()
+src/loaders/ath_loader.py	41	_SNAPSHOT_CACHE	{}
+src/loaders/ath_loader.py	42	_SNAPSHOT_LOCK	threading.Lock()
+src/loaders/benchmark_indices.py	42	FILE	Path(__file__).resolve().parents[2] / 'data' / 'benchmark_indices.csv'
+src/loaders/benchmark_indices.py	43	FIELDS	['date', 'index', 'close', 'source']
+src/loaders/benchmark_indices.py	45	TOTAL_MARKET	'nifty_total_market'
+src/loaders/benchmark_indices.py	48	SERIES	{TOTAL_MARKET: ('Nifty Total Market', 'NFTYTOTMKT', 'AONETOTAL'), 'nifty200': ('Nifty 200', 'CNX200INDE', None), 'nifty5
+src/loaders/benchmark_indices.py	67	ETF_TOLERANCE_PTS	1.5
+src/loaders/benchmark_indices.py	97	NSE	'nse_close_all'
+src/loaders/benchmark_indices.py	98	NSE_DERIVED	'nse_close_all_derived'
+src/loaders/benchmark_indices.py	99	SOURCE_RANK	{NSE: 0, NSE_DERIVED: 1, 'screener_daily': 2, 'screener_weekly': 3}
+src/loaders/benchmark_indices.py	101	CROSS_CHECK_PCT	0.05
+src/loaders/benchmark_store.py	30	FILE	Path(__file__).resolve().parents[2] / 'data' / 'benchmarks.csv'
+src/loaders/benchmark_store.py	34	COLUMNS	{BENCHMARK_SYMBOL: 'nifty500', BENCHMARK_SYMBOL_N50: 'nifty50'}
+src/loaders/benchmark_store.py	39	NSE_NAMES	{'nifty500': 'NIFTY 500', 'nifty50': 'NIFTY 50'}
+src/loaders/benchmark_store.py	40	SCREENER_IDS	{'nifty500': 'CNX500', 'nifty50': 'NIFTY'}
+src/loaders/benchmark_store.py	41	SS_IDS	{'nifty500': 'CNX500', 'nifty50': 'NIFTY'}
+src/loaders/benchmark_store.py	42	FIELDS	['date', 'nifty500', 'nifty50', 'source']
+src/loaders/benchmark_store.py	112	SOURCE_RANK	{'nse': 0, 'ss': 1, 'kaggle': 2, 'screener': 3}
+src/loaders/bse_fill.py	45	MIN_GAP	5
+src/loaders/bse_fill.py	46	MIN_TRADED_SHARE	0.5
+src/loaders/bse_fill.py	47	TOLERANCE	0.02
+src/loaders/bse_fill.py	48	JUNCTION_DAYS	3
+src/loaders/bse_fill.py	49	JUNCTION_WINDOW	10
+src/loaders/bse_fill.py	50	MATCH_DAYS	8
+src/loaders/bse_fill.py	51	ISSUER_PREFIX	9
+src/loaders/bse_fill.py	53	CELL_COLUMNS	['symbol', 'date', 'bse_code', 'bse_close', 'bse_shares', 'gap_last_nse', 'gap_next_nse', 'mapped_by']
+src/loaders/bse_fill.py	55	GAP_COLUMNS	['symbol', 'last_before', 'first_after', 'missing_sessions', 'bse_code', 'bse_name', 'mapped_by', 'sessions_with_bse_fil
+src/loaders/extra_universe_loader.py	25	LIST_PATH	os.path.join(REPO_DATA_DIR, 'indices', 'ind_nanocap_list.csv')
+src/loaders/extra_universe_loader.py	27	NIFTY_1000_PATH	os.path.join(REPO_DATA_DIR, 'indices', 'ind_nifty1000_list.csv')
+src/loaders/extra_universe_loader.py	76	_LABELS_750	None
+src/loaders/extra_universe_loader.py	77	_UNMATCHED	set()
+src/loaders/extra_universe_loader.py	253	HISTORY_PATH	os.path.join(REPO_DATA_DIR, 'nanocap_membership.json')
+src/loaders/former_members.py	31	REPO_DATA	Path(__file__).resolve().parents[2] / 'data'
+src/loaders/former_members.py	32	PRICES_FILE	REPO_DATA / 'former_member_prices.parquet'
+src/loaders/former_members.py	33	META_FILE	REPO_DATA / 'former_member_prices.json'
+src/loaders/former_members.py	34	INDEX_FILE	REPO_DATA / 'indices' / 'ind_niftytotalmarket_list.csv'
+src/loaders/former_members.py	36	MIN_SESSIONS	60
+src/loaders/index_levels.py	16	BENCHMARKS_FILE	Path(__file__).resolve().parents[2] / 'data' / 'benchmarks.csv'
+src/loaders/indices_loader.py	33	SYNC_META_FILE	os.path.join(REPO_DATA_DIR, 'indices_sync_meta.json')
+src/loaders/indices_loader.py	39	LOCAL_FETCH_KEY	'local_csv_fetched'
+src/loaders/indices_loader.py	68	_DOWNLOAD_MEMO	{}
+src/loaders/indices_loader.py	126	_RECORDED_MIN_ROWS	{'NIFTY 1000': 950}
+src/loaders/mcap_loader.py	161	MCAP_CACHE_MAX_AGE_S	22 * 60 * 60
+src/loaders/nse_adjusted.py	40	SERIES	('EQ', 'BE', 'RR')
+src/loaders/nse_adjusted.py	51	SERIES_RANK	{'EQ': 0, 'BE': 1, 'RR': 1, 'IV': 1, 'BZ': 2, 'T0': 3, 'SM': 4, 'ST': 4, 'SZ': 5}
+src/loaders/nse_adjusted.py	52	PRICE_SERIES	tuple(SERIES_RANK)
+src/loaders/nse_adjusted.py	53	STEP_TOL	0.001
+src/loaders/nse_adjusted.py	73	GAP_SHARE	0.25
+src/loaders/nse_adjusted.py	74	CONFIRM_BAND	np.log(1.5)
+src/loaders/nse_adjusted.py	75	JUMP	np.log(1.8)
+src/loaders/nse_adjusted.py	76	ACTION_KINDS	('split', 'bonus', 'consolidation')
+src/loaders/nse_adjusted.py	81	SCHEME_CAP	0.85
+src/loaders/nse_adjusted.py	101	COPY_SHARE	0.9
+src/loaders/nse_adjusted.py	294	LARGE_DIVIDEND	0.1
+src/loaders/nse_adjusted.py	329	RIGHTS_FLOOR	0.3
+src/loaders/nse_backfill.py	35	_MIRROR_NAME	re.compile('sec_bhavdata_full_(\\d{2})(\\d{2})(\\d{4})\\.csv$')
+src/loaders/nse_backfill.py	38	_CM_NAME	re.compile('cm(\\d{2}[A-Z]{3}\\d{4})bhav\\.csv$')
+src/loaders/nse_backfill.py	39	CM_URL	'https://nsearchives.nseindia.com/content/historical/EQUITIES/{yyyy}/{MON}/cm{DDMONYYYY}bhav.csv.zip'
+src/loaders/nse_backfill.py	42	API_PATH	'/api/corporates-corporateActions'
+src/loaders/nse_backfill.py	43	API_PAGE	'/companies-listing/corporate-filings-actions'
+src/loaders/nse_backfill.py	44	API_URL	'https://www.nseindia.in' + API_PATH
+src/loaders/nse_backfill.py	45	API_INDICES	('equities', 'sme')
+src/loaders/nse_backfill.py	46	API_DELAY_S	3.0
+src/loaders/nse_bundle.py	36	BUNDLE_URL	'https://archives.nseindia.com/archives/equities/bhavcopy/pr/PR{ddmmyy}.zip'
+src/loaders/nse_bundle.py	116	_ISO_DAY	'^\\s*\\d{4}-\\d{1,2}-\\d{1,2}'
+src/loaders/nse_bundle.py	136	ACTION_DATE_COLUMNS	['record_date', 'bc_start', 'bc_end', 'ex_date', 'nd_start', 'nd_end']
+src/loaders/nse_bundle.py	189	PRICE_COLUMNS	['date', 'mkt', 'series', 'symbol', 'security', 'prev_close', 'open', 'high', 'low', 'close', 'value', 'volume', 'trades
+src/loaders/nse_bundle.py	227	ACTION_COLUMNS	['date', 'series', 'symbol', 'security', 'record_date', 'bc_start', 'bc_end', 'ex_date', 'nd_start', 'nd_end', 'purpose'
+src/loaders/nse_bundle.py	238	_SPLIT	re.compile('SPLIT|SPLT|SUB[- ]?DIVISION|SUBDIVISION')
+src/loaders/nse_bundle.py	242	_CONSOLIDATION	re.compile('CONSOLIDAT|CNSLDAT')
+src/loaders/nse_bundle.py	245	_BONUS_PREFERENCE	re.compile('BONUS\\s*(?:NCRPS|PREF|RPS|NCPS|DEBENTURE)')
+src/loaders/nse_bundle.py	246	_KINDS	[('split', _SPLIT), ('consolidation', _CONSOLIDATION), ('bonus_preference', _BONUS_PREFERENCE), ('bonus', re.compile('BO
+src/loaders/nse_bundle.py	267	_RATIO	re.compile('(\\d+(?:\\.\\d+)?)\\s*:\\s*(\\d+(?:\\.\\d+)?)')
+src/loaders/nse_bundle.py	272	_FACE	re.compile('(?:(?:FROM|FRM)\\s*(?:R[SE]\\.?)?|\\bR[SE]\\.?)\\s*([\\d.]+)[^\\d]*?\\bTO\\s*(?:FACE\\s*VALUE\\s*)?(?:R[SE]\
+src/loaders/nse_bundle.py	274	_AMOUNT	re.compile('(?:RS|RE|INR)\\.?\\s*([\\d]+(?:\\.\\d+)?)')
+src/loaders/nse_bundle.py	277	_PREMIUM	re.compile('(?:PREMIUM|PREM|PRM)\\.?[\\s@-]*(?:OF)?\\s*(?:RS|RE|INR)?\\.?\\s*([\\d]+(?:\\.\\d+)?)')
+src/loaders/nse_bundle.py	278	_AT_PAR	re.compile('\\bAT\\s+PAR\\b|@\\s*PAR\\b')
+src/loaders/nse_bundle.py	281	PRICE_STEP_KINDS	('split', 'consolidation', 'bonus')
+src/loaders/nse_bundle.py	389	MCAP_COLUMNS	['date', 'symbol', 'series', 'security', 'category', 'last_trade_date', 'face_value', 'issue_size', 'close', 'mcap']
+src/loaders/nse_calendar.py	21	REF	Path(__file__).resolve().parents[2] / 'data' / 'reference' / 'nse'
+src/loaders/nse_calendar.py	22	HOLIDAYS	REF / 'holidays.csv'
+src/loaders/nse_calendar.py	23	SPECIAL	REF / 'special_sessions.csv'
+src/loaders/nse_calendar.py	24	FIXED	{(1, 26): 'Republic Day', (5, 1): 'Maharashtra Day', (8, 15): 'Independence Day', (10, 2): 'Mahatma Gandhi Jayanti', (12
+src/loaders/nse_classification.py	34	CLASSIFICATION_PATH	os.path.join(REPO_DATA_DIR, 'reference', 'nse_classification.csv')
+src/loaders/nse_classification.py	35	TOTAL_MARKET_PATH	os.path.join(REPO_DATA_DIR, 'indices', 'ind_niftytotalmarket_list.csv')
+src/loaders/nse_classification.py	38	HISTORICAL_PATH	os.path.join(REPO_DATA_DIR, 'reference', 'historical_industries.csv')
+src/loaders/nse_classification.py	39	_HISTORICAL_LEVELS	{'Macro': 'MACRO_SECTOR', 'Sector': 'SECTOR', 'Industry': 'INDUSTRY', 'Basic_Industry': 'BASIC_INDUSTRY'}
+src/loaders/nse_classification.py	91	MIN_COVERAGE	0.9
+src/loaders/nse_classification.py	119	LEVEL_COLUMNS	{'NSE_Macro': 'Macro', 'NSE_Industry': 'Industry', 'NSE_Basic_Industry': 'Basic_Industry'}
+src/loaders/nse_classification.py	121	LEVEL_NAMES	{'Industry': 'NSE sector', 'NSE_Macro': 'NSE macro sector', 'NSE_Industry': 'NSE industry', 'NSE_Basic_Industry': 'NSE b
+src/loaders/nse_classification.py	123	UNCLASSIFIED	xu.UNCLASSIFIED
+src/loaders/nse_classification.py	125	FILE_SECTOR	'_file_sector'
+src/loaders/nse_history.py	27	KEEP	['date', 'mkt', 'series', 'symbol', 'close', 'prev_close', 'high', 'low', 'volume', 'value']
+src/loaders/nse_history.py	107	ACTION_KEY	['symbol', 'purpose', 'kind', 'ex_date', 'record_date', 'bc_start', 'bc_end']
+src/loaders/nse_history.py	130	R2_PRICES	'nse/prices_daily'
+src/loaders/nse_history.py	131	R2_ACTIONS	'nse/corporate_actions'
+src/loaders/nse_history.py	134	R2_ACTIONS_HISTORY	'nse/corporate_actions_history'
+src/loaders/nse_identity.py	35	REFERENCE	Path(__file__).resolve().parents[2] / 'data' / 'reference' / 'nse'
+src/loaders/nse_identity.py	36	SYMBOLCHANGE	REFERENCE / 'symbolchange.csv'
+src/loaders/nse_identity.py	37	ISIN_HISTORY	REFERENCE / 'isin_history.csv'
+src/loaders/nse_identity.py	38	EQUITY_L	REFERENCE / 'equity_l.csv'
+src/loaders/nse_identity.py	40	ISSUER_PREFIX	9
+src/loaders/nse_identity.py	41	MAX_GAP_DAYS	100
+src/loaders/nse_identity.py	43	MAX_JUMP	0.25
+src/loaders/nse_indices.py	34	URL	'https://nsearchives.nseindia.com/content/indices/ind_close_all_{d:%d%m%Y}.csv'
+src/loaders/nse_indices.py	35	FIRST_SESSION	pd.Timestamp('2012-02-21')
+src/loaders/nse_indices.py	36	DATASET	'indices/nse_close_all'
+src/loaders/nse_indices.py	37	ALIASES	Path(__file__).resolve().parents[2] / 'data' / 'reference' / 'nse_index_aliases.csv'
+src/loaders/nse_indices.py	39	CORRECTIONS	Path(__file__).resolve().parents[2] / 'data' / 'reference' / 'nse_index_corrections.csv'
+src/loaders/nse_indices.py	41	MISSING	Path(__file__).resolve().parents[2] / 'data' / 'reference' / 'nse_index_missing_sessions.csv'
+src/loaders/nse_indices.py	42	GROUPS	Path(__file__).resolve().parents[2] / 'data' / 'reference' / 'nse_index_groups.csv'
+src/loaders/nse_indices.py	46	COMPACT_HISTORY	Path(__file__).resolve().parents[2] / 'data' / 'nse_indices_history.parquet'
+src/loaders/nse_indices.py	47	COMPACT_RECENT	Path(__file__).resolve().parents[2] / 'data' / 'nse_indices_recent.csv'
+src/loaders/nse_indices.py	48	COMPACT_COLUMNS	['date', 'key', 'close', 'pe', 'pb', 'div_yield', 'derived']
+src/loaders/nse_indices.py	50	DERIVED_MAX_MOVE	0.2
+src/loaders/nse_indices.py	52	COLUMNS	{'Index Name': 'name', 'Index Date': 'date', 'Open Index Value': 'open', 'High Index Value': 'high', 'Low Index Value': 
+src/loaders/nse_indices.py	58	NUMERIC	['open', 'high', 'low', 'close', 'points_change', 'change_pct', 'volume', 'turnover_cr', 'pe', 'pb', 'div_yield']
+src/loaders/nse_indices.py	62	STORE_COLUMNS	['date', 'key', 'name'] + NUMERIC + ['derived']
+src/loaders/nse_indices.py	65	CLOSE_TOLERANCE	0.011
+src/loaders/nse_long.py	46	CLOSE_FILE	'nse_long_close.parquet'
+src/loaders/nse_long.py	47	VALUE_FILE	'nse_long_value.parquet'
+src/loaders/nse_long.py	48	REPORT_FILE	'nse_long_report.json'
+src/loaders/nse_long.py	50	CACHE_TTL_S	24 * 3600
+src/loaders/nse_long.py	51	TIMEOUT_S	120
+src/loaders/nse_long.py	56	R2_DATASETS	{CLOSE_FILE: 'prices/nse_long_close', VALUE_FILE: 'prices/nse_long_value', REPORT_FILE: 'prices/nse_long_report'}
+src/loaders/nse_long.py	61	REPORT_COLUMN	'report_json'
+src/loaders/nse_prices.py	59	DIR	Path(__file__).resolve().parents[2] / 'data' / 'nse_prices'
+src/loaders/nse_prices.py	60	CLOSES_FILE	'closes.parquet'
+src/loaders/nse_prices.py	63	CLOSES_DATASET	'nse/closes_2y'
+src/loaders/nse_prices.py	64	CLOSES_ASSET	'nse_closes.parquet'
+src/loaders/nse_prices.py	65	CLOSES_CACHE_NAME	'nse_prices_closes.parquet'
+src/loaders/nse_prices.py	69	CLOSES_RECHECK_S	600
+src/loaders/nse_prices.py	72	CLOSES_CACHE_TTL_S	24 * 3600
+src/loaders/nse_prices.py	73	_CLOSES_LOCK	threading.Lock()
+src/loaders/nse_prices.py	75	_CLOSES_CHECKED	{}
+src/loaders/nse_prices.py	76	BASIS	'nse_as_published'
+src/loaders/nse_prices.py	77	BASIS_SCREENER	'screener_primary'
+src/loaders/nse_prices.py	80	ACTION_COLS	['symbol', 'series', 'kind', 'ex_date', 'purpose', 'price_factor', 'face_value']
+src/loaders/nse_prices.py	562	_STORE_TTL_S	3600
+src/loaders/nse_prices.py	653	_BASIS_MEMO	OrderedDict()
+src/loaders/nse_prices.py	654	_BASIS_MEMO_SIZE	2
+src/loaders/nse_prices.py	655	_BASIS_LOCK	threading.Lock()
+src/loaders/price_loader.py	296	TOTAL_MARKET_REGIME	'nifty_total_market'
+src/loaders/price_source.py	59	DOWNLOAD_TIMEOUT_S	30
+src/loaders/price_source.py	223	_DISPLAY_NAMES	{'screener': 'Personal'}
+src/loaders/price_source.py	299	BACKUP_SESSION_COVERAGE	0.98
+src/loaders/price_source.py	302	FILL_WINDOW_DAYS	400
+src/loaders/price_source.py	359	NEW_LISTING_FILL_FROM	pd.Timestamp('2026-10-12')
+src/loaders/price_source.py	362	NEW_LISTING_MAX_SESSIONS	5
+src/loaders/price_source.py	365	NEW_LISTING_CHECK_SESSIONS	10
+src/loaders/price_source.py	426	WEEKLY_FILL_TOLERANCE	0.02
+src/loaders/price_source.py	430	WEEKLY_FILL_DAILY_RUN	20
+src/loaders/price_source.py	433	WEEKLY_FILL_MIN_COVERAGE	0.95
+src/loaders/price_source.py	557	MIDDLE_MAX_DRIFT	0.01
+src/loaders/price_source.py	578	WEEKLY_FILL_EXTRA	Path(__file__).resolve().parents[2] / 'data' / 'reference' / 'weekly_fill_extra.parquet'
+src/loaders/price_source.py	582	WEEKLY_FILL_NANO	WEEKLY_FILL_EXTRA.with_name('weekly_fill_nano.parquet')
+src/loaders/ranking_store.py	55	DOWNLOAD_TIMEOUT_S	int(os.getenv('UMIYA_RANKINGS_TIMEOUT_S', '30'))
+src/loaders/ranking_store.py	57	MIN_PLAUSIBLE_BYTES	10000
+src/loaders/ranking_store.py	59	META_KEY	b'umiya_ranking_contract'
+src/loaders/screener_loader.py	56	BASE	'https://www.screener.in'
+src/loaders/screener_loader.py	57	HTTP_HEADERS	{'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36', 'Acc
+src/loaders/screener_loader.py	64	_ID_RE	re.compile('/api/company/(\\d+)/')
+src/loaders/screener_quarters.py	27	SALES_LABELS	('sales', 'revenue')
+src/loaders/screener_quarters.py	28	PROFIT_LABELS	('net profit',)
+src/loaders/screener_quarters.py	29	OTHER_INCOME_LABELS	('other income',)
+src/loaders/screener_quarters.py	30	OPERATING_LABELS	('operating profit', 'financing profit')
+src/loaders/screener_quarters.py	31	PBT_LABELS	('profit before tax',)
+src/loaders/screener_quarters.py	32	EPS_LABELS	('eps in rs',)
+src/loaders/screener_quarters.py	33	TAX_PREFIX	'tax'
+src/loaders/screener_quarters.py	35	_SECTION	re.compile('<section[^>]*\\bid="quarters"[^>]*>(.*?)</section>', re.S | re.I)
+src/loaders/screener_quarters.py	36	_ROW	re.compile('<tr[^>]*>(.*?)</tr>', re.S | re.I)
+src/loaders/screener_quarters.py	37	_CELL	re.compile('<t[dh][^>]*>(.*?)</t[dh]>', re.S | re.I)
+src/loaders/screener_quarters.py	38	_DATE_KEY	re.compile('data-date-key="(\\d{4}-\\d{2}-\\d{2})"')
+src/loaders/screener_quarters.py	39	_TAG	re.compile('<[^>]+>')
+src/loaders/screener_quarters.py	40	_NUMBER	re.compile('^-?\\d+(\\.\\d+)?$')
+src/loaders/screener_restatement.py	44	MIN_RUN	3
+src/loaders/screener_restatement.py	45	TOLERANCE	0.01
+src/loaders/screener_restatement.py	46	VOLUME_TOLERANCE	0.05
+src/loaders/ss_prices.py	42	BASE_URL_ENV	'SS_BASE_URL'
+src/loaders/ss_prices.py	43	HEADERS	{'User-Agent': 'Mozilla/5.0 (compatible; umiya-ohlcv/1.0)', 'Accept': 'application/json'}
+src/loaders/ss_prices.py	45	DELAY_S	3.0
+src/loaders/ss_prices.py	46	RESTATE_TOLERANCE	0.005
+src/loaders/ss_prices.py	47	JUMP_LIMIT	0.2
+src/loaders/ss_prices.py	48	INDEX_SYMBOLS	{'CNX500': 'Nifty 500', 'NIFTY': 'Nifty 50'}
+src/loaders/ss_prices.py	49	PRICE_COLUMNS	['open', 'high', 'low', 'close']
+src/loaders/ss_prices.py	50	COLUMNS	['date', 'symbol', *PRICE_COLUMNS, 'volume']
+src/loaders/ss_prices.py	52	SCHEMA	pa.schema([('date', pa.date32()), ('symbol', pa.dictionary(pa.int32(), pa.string())), ('open', pa.int32()), ('high', pa.
+src/loaders/trading_days.py	47	SCHEMA_VERSION	1
+src/storage/manifest.py	16	MANIFEST_SCHEMA_VERSION	1
+src/storage/r2.py	34	_CALL_LOG_ENV	'R2_CALL_LOG'
+src/storage/r2.py	35	_CALLS	Counter()
+src/storage/reader.py	22	_CURRENT_POINTER	re.compile('\\d{4}-\\d{2}-\\d{2}/current\\.json')
+src/ui/backtest_snapshot.py	33	ROOT	Path(__file__).resolve().parents[2]
+src/ui/backtest_snapshot.py	34	VERSION	1
+src/ui/canonical_book.py	16	REQUIRED_BOOK_COLUMNS	('Symbol', 'Entry Date', 'Entry Price', 'Price Now', 'Weight %', 'Rank at Entry', 'Rank at Rebalance')
+src/ui/components.py	127	_MENU_ORDER	('Dashboard', 'Actions', 'Screener', 'Portfolio', 'Market', 'Indices', 'Sectors', 'Watchlist', 'Backtest', 'Configuratio
+src/ui/components.py	134	_QUICK_PAGES	_MENU_ORDER
+src/ui/components.py	299	_FRESHNESS_SOURCES	[('price_as_of', 'Prices', 1, 'price_path'), ('mcap_as_of', 'Market caps', 1, 'mcap_path'), ('ath_as_of', 'All-time high
+src/ui/dash_charts.py	29	KINDS	('month', 'bars', 'shared', 'segbar', 'breadth', 'growth', 'holdings', 'history', 'lines', 'trows', 'rel', 'pairs', 'lma
+src/ui/dash_charts.py	32	_KIT	Path(__file__).resolve().parents[2] / 'static' / 'dash_charts.js'
+src/ui/dash_charts.py	33	KIT_SRC	'app/static/dash_charts.js?v=' + hashlib.sha256(_KIT.read_bytes()).hexdigest()[:12]
+src/ui/dash_charts.py	35	CSS	'\n:root{--bg:var(--c-white);--ink:var(--c-ink);--text2:var(--c-text_2);--muted:var(--c-muted);--faint:var(--c-faint);\n
+src/ui/dash_charts.py	143	BODY	{'month': '<div class="cap"><span>{note}</span><span class="chips" role="group" aria-label="Period"></span></div><div cl
+src/ui/dash_charts.py	210	RANGE_WHY	{'lately': '12M', 'record': 'all', 'fixed': None}
+src/ui/dash_charts.py	213	RANGE_BY_KIND	{'breadth': {'default': '12M', 'why': 'lately', 'chips': ['6M', '12M', '3Y']}, 'growth': {'default': 'all', 'why': 'reco
+src/ui/dash_charts.py	221	TIME_KINDS	('breadth', 'growth', 'btgrowth', 'rel', 'pairs', 'lines')
+src/ui/dash_charts.py	222	_LABEL	re.compile('^(\\d+[MY]|all)$', re.I)
+src/ui/export.py	22	FRACTION_COLUMN	re.compile('^\\d+M Return$')
+src/ui/export.py	23	KEEP_FOUR	frozenset({'Score'})
+src/ui/export.py	25	_EMOJI	re.compile('[🀀-\U0001faff☀-➿⬀-⯿️\u200d]')
+src/ui/formats.py	29	MINUS	'−'
+src/ui/formats.py	30	DASH	'–'
+src/ui/formats.py	169	SIZE_NAMES	{'Large': 'Large Cap', 'Mid': 'Mid Cap', 'Small': 'Small Cap', 'Micro': 'Micro Cap'}
+src/ui/formats.py	182	PTS_NOTE	'pts = percentage points: 12% − 8% = 4 pts.'
+src/ui/formats.py	185	PRICES_SOURCE	'NSE'
+src/ui/formats.py	188	BACKUP_NOTE	' (the backup copy: R2 could not be reached)'
+src/ui/holdings_store.py	16	STORAGE_KEY	'mt_holdings_v1'
+src/ui/holdings_store.py	17	_TEXT	'hl_text'
+src/ui/holdings_store.py	18	_PENDING	'_hl_write'
+src/ui/holdings_store.py	19	_SEEN	'_hl_seen'
+src/ui/holdings_store.py	20	_EXPECT	'_hl_expect'
+src/ui/holdings_store.py	23	_JS	"\nexport default function(component) {\n  const { data, setStateValue } = component;\n  const KEY = %s;\n  let stored =
+src/ui/industry_names.py	11	INDUSTRY_SHORT	{'Automobile and Auto Components': 'Auto', 'Media Entertainment & Publication': 'Media', 'Fast Moving Consumer Goods': '
+src/ui/lw_chart.py	50	_STATIC	Path(__file__).resolve().parents[2] / 'static'
+src/ui/lw_chart.py	51	LW_VERSION	'5.2.1'
+src/ui/lw_chart.py	52	_LW_FILE	'lightweight-charts.standalone.production.js'
+src/ui/lw_chart.py	55	GAP_PX	6
+src/ui/lw_chart.py	59	LEGEND_PX	20
+src/ui/lw_chart.py	63	SPARE	('var(--c-ink)', 'var(--c-up)', 'var(--c-muted)', 'var(--c-faint)', 'var(--c-quiet)', 'var(--c-down)')
+src/ui/lw_chart.py	183	RANGE_PX	40
+src/ui/lw_chart.py	266	_ONE_LINE_CSS	'.lg{flex-wrap:nowrap;white-space:nowrap;overflow:hidden;height:' + str(LEGEND_PX) + 'px;min-height:0;line-height:16px;p
+src/ui/lw_chart.py	274	_JS	'\nconst root=document.getElementById(\'root\');\n/* Ranges (S193 H2): every series keeps its full data in FULL; SPEC ho
+src/ui/missing_words.py	20	DASH	'–'
+src/ui/missing_words.py	21	OUT	'Out'
+src/ui/missing_words.py	22	NOT_APPLICABLE	''
+src/ui/missing_words.py	25	SYSTEM_TOO_YOUNG	'the system is too young'
+src/ui/missing_words.py	26	TOO_NEW	'too new'
+src/ui/missing_words.py	27	NOT_PUBLISHED	'not published yet'
+src/ui/missing_words.py	28	NO_SUCH_INDEX	'no NSE index'
+src/ui/missing_words.py	29	CAUSES	(SYSTEM_TOO_YOUNG, TOO_NEW, NOT_PUBLISHED, NO_SUCH_INDEX)
+src/ui/missing_words.py	118	NO_MODEL_BOOK	'No model book yet.'
+src/ui/missing_words.py	119	NO_MODEL_BOOK_WHY	'It forms once the system has about 18 months of prices.'
+src/ui/missing_words.py	129	NO_MATCH	'No stock matches these filters.'
+src/ui/missing_words.py	130	NO_MATCH_WAY_OUT	'Clear the search or pick another preset.'
+src/ui/missing_words.py	131	NO_ROWS	'Nothing to show for this choice.'
+src/ui/missing_words.py	132	NO_ROWS_WAY_OUT	'Pick another filter above.'
+src/ui/missing_words.py	133	NO_PRICES	'No prices yet.'
+src/ui/missing_words.py	134	NO_PRICES_WHY	'This page is drawn from the ranked stocks’ daily closes, and none are loaded.'
+src/ui/missing_words.py	135	NO_INDEX_DATA	'No index data yet.'
+src/ui/missing_words.py	136	NO_INDEX_DATA_WHY	'The copy of NSE’s daily index files this page reads is not in yet; the page fills once it is.'
+src/ui/page_kit.py	180	NOTE_WORD	{'warning': 'Warning', 'late': 'Late'}
+src/ui/page_kit.py	264	_BADGE_COLOURS	{'up': 'green', 'down': 'red', 'warn': 'orange', 'info': 'blue'}
+src/ui/page_kit.py	311	_EDITORIAL_CSS	'<style>\n.scr-head h1{font-family:var(--font-serif)!important;font-weight:400!important;font-size:var(--fs-52)!importan
+src/ui/record_line.py	74	SPARK_CSS	'.sp{display:block;width:100%;max-width:100%;height:auto}'
+src/ui/rule_settings.py	21	_CFG	TRACK_RECORD_CONFIG
+src/ui/rule_settings.py	22	SCORES	('sharpe', 'return')
+src/ui/rule_settings.py	26	RULES	{'cfg_r_top_n': (int(_CFG['top_n']), 1, 100), 'cfg_r_keep': (int(_CFG['buffer_n']), 1, 750), 'cfg_r_ema': (int(_CFG['ema
+src/ui/rule_settings.py	39	BLANK	('cfg_r_exit_ema', 'cfg_r_exit_52w', 'cfg_r_ath', 'cfg_r_exit_ath')
+src/ui/rule_settings.py	40	_INTS	('cfg_r_exit_ema',)
+src/ui/rule_settings.py	44	_FROM_CONFIG	{'top_n': ('cfg_r_top_n', int), 'buffer_n': ('cfg_r_keep', int), 'ema_period': ('cfg_r_ema', int), 'exit_ema_period': ('
+src/ui/rule_settings.py	67	PRESETS	_presets()
+src/ui/screener_table.py	43	INDEX_NAMES	{'N50': 'Nifty 50', 'NN50': 'Nifty Next 50', 'MID150': 'Nifty Midcap 150', 'SMALL250': 'Nifty Smallcap 250', 'MICRO250':
+src/ui/screener_table.py	49	_SYSTEM_TAGS	{'NANO250', 'NANO'}
+src/ui/screener_table.py	55	PERIOD_WINDOWS	(1, 3, 6, 9, 12)
+src/ui/screener_table.py	62	NEAR_HIGH_GAP_PCT	int(_fmt.half_up((1 - float(_TR_CFG['high_pct'])) * 100))
+src/ui/screener_table.py	77	_ALL	{'rank': ('Rank', 'num'), 'stock': ('Stock', 'text'), 'price': ('Price', 'num'), 'p3': ('3M ago', 'num'), 'p1': ('1M ago
+src/ui/screener_table.py	111	_RANK_KEYS	('rank', 'p3', 'p1', 'q3', 'q1', 'qrank')
+src/ui/screener_table.py	120	_QUANT_KEYS	('rank', 'stock', 'price', 'p3', 'p1', 'qrank', 'score', 'idx', 'ind', 'mcap', 'hi', 'ath', 'ema', 'vol', 'above', 'near
+src/ui/screener_table.py	128	_CORE_KEYS	('rank', 'stock', 'price', 'p3', 'p1', 'qrank', 'idx', 'ind', 'mcap', 'r1', 'r3', 'r6', 'r12', 'dd3', 'hi', 'ema', 'vol'
+src/ui/screener_table.py	133	_WATCH_KEYS	('rank', 'stock', 'price', 'p3', 'p1', 'q3', 'q1', 'qrank', 'plan', 'idx', 'ind', 'mcap', 'r1', 'r3', 'r6', 'r12', 'dd3'
+src/ui/screener_table.py	135	_WATCH_PHONE	{'stock', 'price', 'qrank', 'plan'}
+src/ui/screener_table.py	136	_EXEC_KEYS	('rank', 'stock', 'price', 'p1', 'qrank', 'idx', 'ind', 'r3', 'r12', 'dd3', 'hi', 'ema', 'above', 'near', 'spark')
+src/ui/screener_table.py	141	_QUANT_GROUPS	(('', ('rank', 'stock', 'price')), ('Rank before', ('p3', 'p1', 'd1m')), ('Qualified', ('q3', 'q1', 'qrank')), ('Plan', 
+src/ui/screener_table.py	155	_WINDOW_GROUPS	{f"{w} month{('s' if w > 1 else '')}" for w in PERIOD_WINDOWS}
+src/ui/screener_table.py	156	_RISK_KEYS	('stop', 'chand')
+src/ui/screener_table.py	159	_ATR_COLUMNS	('ATR', 'ATR %', 'Stop Loss', 'Chand Exit')
+src/ui/screener_table.py	161	ROW_PX	36
+src/ui/screener_table.py	162	PHONE_ROW_PX	36
+src/ui/screener_table.py	163	VISIBLE_ROWS	25
+src/ui/screener_table.py	164	GROUP_ROW_PX	40
+src/ui/screener_table.py	303	_LONG_KEY	re.compile('data-v="(-?\\d+\\.\\d{9,}(?:[eE][-+]?\\d+)?)"')
+src/ui/screener_table.py	485	SINCE_LISTING_MARK	'†'
+src/ui/screener_table.py	497	_CSS	'\n*{box-sizing:border-box}\nbody{margin:0;font-family:\'IBM Plex Sans\',-apple-system,\'Segoe UI\',Roboto,sans-serif;co
+src/ui/screener_table.py	599	_JS	'\n// More columns to the right: a fade on the right edge while there are\n// (audit F34: "VOL..." and "TECHNIC..." were
+src/ui/screener_table.py	801	SHOW_ALL_KEY	'scr_show_all'
+src/ui/stock_chart.py	32	UP	C.up
+src/ui/stock_chart.py	33	DOWN	C.down
+src/ui/stock_chart.py	34	INK	C.ink
+src/ui/stock_chart.py	35	GRID	C.grid
+src/ui/stock_chart.py	36	MUTED	C.muted
+src/ui/stock_chart.py	38	MA_COLOURS	{name: series_colour(name) for name in ('20 EMA', '50 EMA', '50D EMA', '200D EMA', '200 SMA', 'Nifty 500')}
+src/ui/stock_chart.py	47	MIN_INTRADAY_SHARE	0.5
+src/ui/stock_chart.py	231	RANGES	{'6M': 6, '12M': 12, '3Y': 36, 'All': None}
+src/ui/stock_chart.py	232	DEFAULT_RANGE	'12M'
+src/ui/stock_chart.py	233	RANGE_WHY	'lately'
+src/ui/stock_chart.py	234	RANGE_WORDS	{'6M': '6 months', '12M': '12 months', '3Y': '3 years', 'All': 'the whole record'}
+src/ui/stock_chart.py	235	RS_NAME	'RS against Nifty Total Market'
+src/ui/stock_lines.py	28	PERIODS	(1, 3, 6, 9, 12)
+src/ui/stock_lines.py	29	MARKET	'Nifty Total Market'
+src/ui/stock_lines.py	30	DASH	formats.DASH
+src/ui/stock_lines.py	32	HIGH_SESSIONS	126
+src/ui/stock_lines.py	34	_EMA_MIN	int(EMA_MIN_PRINTS)
+src/ui/stock_lines.py	238	TRAIL_MONTHS	(6, 3, 2, 1)
+src/ui/stock_lines.py	541	STEPS	(1, 2, 5, 10, 25, 50)
+src/ui/stock_lines.py	542	MAX_LINES	60
+src/ui/stock_lines.py	655	PRICE_NOTE	f'Three panes: price with its 50D EMA, the one the ranking reads (none before {_EMA_MIN} sessions), and its 200D EMA, th
+src/ui/stock_lines.py	664	PEERS_SHOWN	8
+src/ui/system_param.py	18	PARAM	'sys'
+src/ui/system_param.py	19	KEY	'cfg_system'
+src/ui/theme.py	17	TICK_TRUE	frozenset({'✅', '✓', 'TRUE', '1', 'YES', 'Y'})
+src/ui/theme.py	35	FORMAT_MAP	{'CMP': '{:,.0f}', 'Stop Loss': '{:,.0f}', 'Chand Exit': '{:,.0f}', '52W High': '{:,.0f}', '52W Low': '{:,.0f}', 'Target
+src/ui/theme.py	119	_SERIF_FACES	serif_face_css((Path(__file__).resolve().parents[2] / 'static' / 'fonts.css').read_text(encoding='utf-8'))
+src/ui/theme.py	129	WARN_ICON_SELECTORS	('.stale-notice:not(.stale-notice-info)', '.pg-note', '.pg-callout.warn > b', '.bt-warn', '.badge-yellow', '.hdr-pill-wa
+src/ui/theme.py	134	WARN_ICON_CSS	', '.join((f'{sel}::before' for sel in WARN_ICON_SELECTORS)) + ' { content: "!"; content: "!" / ""; display: inline-flex
+src/ui/theme.py	169	_PAGE_CSS	Path(__file__).with_name('page.css').read_text(encoding='utf-8')
+src/ui/theme.py	214	FRACTION_PERCENT_COLUMNS	frozenset({'RETURN %', 'MTD %', 'STRATEGY NET', 'BENCHMARK', 'ALPHA VS BENCHMARK', 'TOTAL RETURN', 'GROSS RETURN', 'NET 
+src/ui/theme.py	225	SCALED_PERCENT_COLUMNS	frozenset({'TURNOVER', 'TURNOVER %', 'COST DRAG %', 'WEIGHT %', '% HIGH', '% ATH', '% 50 EMA', '% 20 EMA', '% 52W HIGH',
+src/ui/theme.py	244	_FRACTION_PATTERNS	(re.compile('^\\d+M RETURN$'),)
+src/ui/theme.py	245	_SCALED_PATTERNS	(re.compile('^MAX DD \\d+M$'),)
+src/ui/theme.py	264	_PER_SHARE_PRICE_KEYS	('CMP', 'PRICE', 'STOP LOSS', 'CHAND', 'ENTRY', 'EXIT')
+src/ui/theme.py	265	_AGGREGATE_MONEY_KEYS	('VALUE', 'CAPITAL', 'MCAP', 'P&L', 'DAY P&L')
+src/ui/theme.py	268	_PCT_TEXT	re.compile('[+−-]?\\d[\\d,]*(?:\\.\\d+)?%')
+src/ui/tokens.py	29	PALETTE	{'ink': '#1C1B19', 'ink_2': '#2B2A27', 'text_2': '#3A3A37', 'muted': '#5F5F5B', 'muted_2': '#6E6E69', 'faint': '#6C6C67'
+src/ui/tokens.py	73	SERIES	{'The book': 's_book', 'Model book': 's_book', 'This rule': 's_book', 'Nifty Total Market': 's_market', 'Nifty 500': 's_
+src/ui/tokens.py	86	LINE_CYCLE	(('ink', False), ('up', False), ('muted', False), ('ink', True), ('up', True), ('muted', True))
+src/ui/tokens.py	104	TYPE	{'12': '12px', '13': '13.5px', '15': '15px', '17': '17px', '24': '24px', '30': '30px', '36': '36px', '44': '44px', '52':
+src/ui/tokens.py	117	SPACE	{'1': '4px', '2': '8px', '3': '12px', '4': '16px', '5': '24px', '6': '32px', '7': '56px'}
+src/ui/tokens.py	123	RADIUS	{'sm': '4px', 'round': '50%'}
+src/ui/tokens.py	124	SHADOW	{'1': '0 1px 2px rgba(28, 27, 25, 0.04)', '2': '0 4px 12px -2px rgba(28, 27, 25, 0.08)', 'pop': '0 12px 32px -8px rgba(2
+src/ui/tokens.py	131	FONTS	{'ui': "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif", 'mono': "'IBM Plex Mono', u
+src/ui/tokens.py	153	_SS4	{'ascent': 1036, 'descent': 335, 'lineGap': 0, 'upm': 1000}
+src/ui/tokens.py	154	_SERIF_FALLBACKS	{'Noto': (('Noto Serif', 'NotoSerif-Regular', 'NotoSerif'), 0.902), 'Times': (('Times New Roman', 'TimesNewRomanPSMT', '
+src/ui/tokens.py	196	C	SimpleNamespace(**PALETTE)
+src/ui/tokens.py	198	_VAR	re.compile('var\\(--(c|fs|sp|r|sh)-([a-z0-9_]+)\\)')
+src/ui/tokens.py	199	_GROUPS	{'c': PALETTE, 'fs': TYPE, 'sp': SPACE, 'r': RADIUS, 'sh': SHADOW}
+src/ui/views/actions_page.py	361	NOT_RANKED_LINE	'No sell rule can be checked: the stock is not ranked today.'
+src/ui/views/actions_page.py	362	MY_EMPTY	('Add your holdings above,', 'or upload the holdings CSV from Kite, to see what to do with them.')
+src/ui/views/actions_page.py	421	AC_CSS	'\n.ac-sym{font-family:var(--font-mono);font-weight:600;color:var(--c-ink);text-decoration:none}\n.ac-ind{font-weight:40
+src/ui/views/actions_view.py	29	SOURCES	['Model book', 'My holdings']
+src/ui/views/actions_view.py	31	KITE_CAPITAL_KEY	'ac_kite_capital'
+src/ui/views/actions_view.py	32	KITE_MIN_CAPITAL	10000
+src/ui/views/actions_view.py	33	KITE_MAX_CAPITAL	1000000000
+src/ui/views/actions_view.py	36	CUSHION_HELP	'Cushion: how far the price can fall from today before it crosses this line, with the line held where it is today.'
+src/ui/views/actions_view.py	38	BUFFER_HELP	'Counts only stocks that pass both filters, the same count the strategy uses.'
+src/ui/views/backtest_view.py	50	ROOT	Path(__file__).resolve().parents[3]
+src/ui/views/backtest_view.py	51	REFERENCE	ROOT / 'data' / 'backtest_reference.json'
+src/ui/views/backtest_view.py	52	HISTORICAL_INDUSTRIES	bp.HISTORICAL_INDUSTRIES
+src/ui/views/backtest_view.py	53	BOOK_YIELD	0.5
+src/ui/views/backtest_view.py	54	BOOK_YIELD_TEST	'11 Nov 2026'
+src/ui/views/backtest_view.py	55	MON	['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+src/ui/views/backtest_view.py	59	REBALANCE_RULES	{'live': 'Six-monthly reset: winners run to 15%, new buys 5% (the live rule)', 'monthly': 'Reset every holding to its ta
+src/ui/views/backtest_view.py	63	RULE_WORDS	{'live': 'Six-monthly reset, winners run to 15%', 'monthly': 'Monthly reset to 5%'}
+src/ui/views/backtest_view.py	89	SCORE_LABELS	{'sharpe': 'Sharpe of each lookback window (the live system)', 'return': 'Plain return of each lookback window'}
+src/ui/views/backtest_view.py	94	BT_CSS	'\n.bt-tested{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:var(--fs-13);color:var(--c-text_2);border-top:1px solid
+src/ui/views/backtest_view.py	316	OPEN_MIRROR	'bt_change_open__v'
+src/ui/views/backtest_view.py	725	_SHORT	{'Survivorship': 'survivorship', 'Look-ahead': 'look-ahead', 'Costs': 'costs', 'Tax': 'tax', 'Rules chosen after looking
+src/ui/views/backtest_view.py	1231	HISTORY_FILL	{'label': 'Every trade and every rebalance line', 'note': 'A trade is one stock from the fill that bought it to the fill
+src/ui/views/config_view.py	50	GLOBAL_REFRESH_COOLDOWN_S	15 * 60
+src/ui/views/config_view.py	76	_SECTIONS	[('cfg-universe', 'Universe', 'Which stocks are ranked, from the official NSE lists.', 'every page'), ('cfg-score', 'Mom
+src/ui/views/config_view.py	165	_DATA	os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))), 'data')
+src/ui/views/config_view.py	168	_MONTH_DATED	('month', 'book_month', 'through')
+src/ui/views/config_view.py	174	FILE_RULES	[(d.name, os.path.join(*d.file.split('/')[1:]), d.readers, d.how, d.kind, d.lag, d.why) for d in _datasets.DATASETS if d
+src/ui/views/config_view.py	408	_WINDOWS	[('1M', 'cfg_w1', DEFAULT_LOOKBACK_WEIGHTS[0]), ('3M', 'cfg_w2', DEFAULT_LOOKBACK_WEIGHTS[1]), ('6M', 'cfg_w3', DEFAULT_
+src/ui/views/config_view.py	419	_WINDOW_HELP	{'1M': '1 calendar month to the latest close, about 21 sessions. Recent acceleration; noisy on its own.', '3M': '3 month
+src/ui/views/config_view.py	519	_RISK_SETTINGS	{'cfg_sc': (round(DEFAULT_SECTOR_CAP * 100), 15, 50), 'cfg_stc': (round(DEFAULT_STOCK_CAP * 100), 2, 15), 'cfg_lf': (Fal
+src/ui/views/config_view.py	585	_RESEARCH_NOTES	[('Loose exits', 'To keep: EMA 200, top 90', '24.4% a year against 18.8%, ahead in both halves; trades 23% of the book a
+src/ui/views/dashboard_home_view.py	40	ROOT	Path(__file__).resolve().parents[3]
+src/ui/views/dashboard_home_view.py	41	FILES	{'spreads': ROOT / 'data' / 'momentum_health.csv', 'latest_q': ROOT / 'data' / 'momentum_health_latest.json', 'nsdl': RO
+src/ui/views/dashboard_home_view.py	53	SIZE_LISTS	{'Nifty 100': ('ind_nifty50list.csv', 'ind_niftynext50list.csv'), 'Nifty Midcap 150': ('ind_niftymidcap150list.csv',), '
+src/ui/views/dashboard_home_view.py	56	MOMENTUM_NAMES	{'midcap150_mom50': 'Nifty Midcap150 Momentum 50', 'smallcap250_mq100': 'Nifty Smallcap250 Momentum Quality 100', 'nifty
+src/ui/views/dashboard_home_view.py	63	SIZE_LABELS	{'nifty100': 'Nifty 100', 'nifty200': 'Nifty 200', 'midcap150': 'Nifty Midcap 150', 'smallcap250': 'Nifty Smallcap 250',
+src/ui/views/dashboard_home_view.py	66	AT_RISK_ROWS	8
+src/ui/views/dashboard_home_view.py	69	LEAD_RANGE	{'default': 'all', 'why': 'record'}
+src/ui/views/dashboard_home_view.py	70	FLOWS_RANGE	{'default': '12M', 'why': 'lately'}
+src/ui/views/dashboard_home_view.py	74	TONE	{'up': 'dh-up', 'down': 'dh-down', 'watch': 'dh-watch', 'flat': 'dh-muted', 'for': 'dh-up', 'against': 'dh-down', 'neutr
+src/ui/views/dashboard_home_view.py	110	_NOTE	re.compile('<p class="dh-note">(.*?)</p>', re.S)
+src/ui/views/dashboard_home_view.py	120	_SCROLLER	re.compile('<div class="(dh-scroll|qp-scroll)">')
+src/ui/views/dashboard_home_view.py	121	_EMPTY_TH	re.compile('<th(?: scope="col")?></th>')
+src/ui/views/dashboard_home_view.py	155	END	'<div class="dh-end"></div>'
+src/ui/views/dashboard_home_view.py	743	SPLIT_RANGE	{'default': 'all', 'why': 'record'}
+src/ui/views/dashboard_home_view.py	906	FLOW_RECORD_RANGE	{'default': 'all', 'why': 'record'}
+src/ui/views/dashboard_home_view.py	1537	MONTH_STEPS	(0.25, 0.5, 1.0, 2.0)
+src/ui/views/dashboard_home_view.py	1538	MONTH_MAX_LINES	520 // 8
+src/ui/views/dashboard_home_view.py	2057	BREADTH_TIER	{'Nifty 100': 'Large', 'Nifty Midcap 150': 'Mid', 'Nifty Smallcap 250': 'Small', 'Nifty Microcap 250': 'Micro', 'Nano Ca
+src/ui/views/dashboard_home_view.py	2059	TIER_SIZE	{'Nifty 100': 'Large', 'Midcap 150': 'Mid', 'Smallcap 250': 'Small', 'Microcap 250': 'Micro', 'Nano Cap': 'Nano Cap', 'U
+src/ui/views/dashboard_home_view.py	2155	HOME_CSS	'\n.dh{font-family:var(--font-ui);color:var(--c-ink);line-height:1.5}\n.dh-brief{padding:20px 0 18px;border-bottom:1px s
+src/ui/views/guide_view.py	22	_CSS	"<style>\n.gd{max-width:760px;font-family:'IBM Plex Sans',system-ui,sans-serif;color:var(--c-text_2);\n    font-size: va
+src/ui/views/indices_view.py	25	KICK	'<p class="dh-kick">{}</p>'
+src/ui/views/indices_view.py	28	PE_RANGE	{'default': 'all', 'why': 'record', 'chips': ['3Y', '5Y', 'all']}
+src/ui/views/indices_view.py	29	SIZE_RANGE	{'default': 'all', 'why': 'record'}
+src/ui/views/indices_view.py	31	IX_CSS	'\n.ix-yr .dh-num{min-width:58px}\n.dh-how-t td:first-child{white-space:nowrap}\n.ix-every th[scope=row]{font-weight:500
+src/ui/views/indices_view.py	101	NAV	(('s-valuation', 'P/E'), ('s-earnings', 'Earnings'), ('s-styles', 'Styles'), ('s-lag', 'Lags'), ('s-years', 'Calendar ye
+src/ui/views/indices_view.py	141	SYSTEM_INDEX	{'1000': 'nifty_1000'}
+src/ui/views/indices_view.py	142	_WORDS	{6: 'six', 7: 'seven'}
+src/ui/views/indices_view.py	252	PROFIT_WORDS	{'pat': 'profit after tax as reported', 'pat_xoi': 'profit after tax without other income (taken out after tax for compa
+src/ui/views/indices_view.py	313	EX_FIN_NOTE	"Without financials leaves out the companies in NSE's macro sector Financial Services (banks, NBFCs, insurers, capital-m
+src/ui/views/indices_view.py	346	QUARTER_HEADS	{i: i for i in er.OUR_INDICES}
+src/ui/views/indices_view.py	624	GROUP_NOTE	{'Broad market': 'Size and breadth: Nifty Total Market, the large, mid and small company indices.', 'Theme': 'Ideas that
+src/ui/views/indices_view.py	720	PB_BREAKS	(pd.Timestamp('2023-09-29'), pd.Timestamp('2024-09-23'))
+src/ui/views/indices_view.py	721	VALUE_RANGE	{'default': 'all', 'why': 'record'}
+src/ui/views/indices_view.py	744	VALUE_KICK	f"""<div class="dh-sec">{KICK.format('Valuation, the whole record')}</div>"""
+src/ui/views/market_questions_view.py	22	_VOTE_WORD	{'breadth': {mq.UP: 'Broad', mq.MID: 'Between', mq.DOWN: 'Narrow'}, 'trend': {mq.UP: 'Up', mq.MID: 'Between', mq.DOWN: '
+src/ui/views/market_questions_view.py	27	_CSS	'<style>\n.mq-scale{position:relative;margin:4px 0 4px;height:22px}\n.mq-scale .bar{position:absolute;left:0;right:0;top
+src/ui/views/market_questions_view.py	40	_TREND	{'Strong downtrend': 'is in a strong downtrend', 'Downtrend': 'is in a downtrend', 'No clear trend': 'has no clear trend
+src/ui/views/market_questions_view.py	201	_PAGE_CSS	'<style>\n.qp{border-top:1px solid var(--c-ink);padding:14px 0 6px;margin:0 0 22px}\n.qp h2{font-size:var(--fs-17)!impor
+src/ui/views/market_questions_view.py	293	TOO_SHORT	_too_short()
+src/ui/views/market_questions_view.py	316	VERDICT_CUTOFFS	f'The verdict is at an end when the weighted vote is {mq.END_AT:g} or more either way, leaning at {mq.LEAN_AT:g}.'
+src/ui/views/market_questions_view.py	608	TEN_MONTH_RANGE	{'default': '3Y', 'why': 'fixed', 'note': 'Monthly closes against a 10-month average: twelve points would show almost no
+src/ui/views/market_questions_view.py	663	_CHART_CSS	'<style>\n.qp-ch-h{font-family:var(--font-serif,serif)!important;font-weight:500!important;font-size:var(--fs-17)!import
+src/ui/views/market_questions_view.py	705	_FEAT_CSS	'<style>\n.qp-glance{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px 28px;margin:6px 0 1
+src/ui/views/market_view.py	45	PERIOD	{'default': '12M', 'why': 'lately', 'chips': ['3M', '6M', '12M']}
+src/ui/views/market_view.py	105	_WINDOW_WORD	{52: '52-day', 126: '126-day', 252: '52W'}
+src/ui/views/portfolio_page.py	49	ROOT	Path(__file__).resolve().parents[3]
+src/ui/views/portfolio_page.py	50	SIZE_INDEX	{'Large': 'nifty50', 'Mid': 'midcap150', 'Small': 'smallcap250', 'Micro': 'microcap250'}
+src/ui/views/portfolio_page.py	51	YTD_ROWS	(('microcap250', 'Nifty Microcap 250'), ('mix', 'Mix in the book’s size split'), ('smallcap250', 'Nifty Smallcap 250'), 
+src/ui/views/portfolio_page.py	54	EXIT_NAMES	(('Trend Breakdown', 'Trend breakdown', 'closed below its 50D EMA'), ('Rank Dropped', 'Rank dropped', 'fell out of the t
+src/ui/views/portfolio_page.py	60	MONTH_RANGE	{'default': 'all', 'why': 'record'}
+src/ui/views/portfolio_page.py	61	DAY_RANGE	{'default': 'all', 'why': 'fixed', 'note': 'the last 20 sessions, the window the Last 20 sessions tile counts; the recor
+src/ui/views/portfolio_page.py	63	MON	['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+src/ui/views/portfolio_page.py	201	_NUMBER_WORDS	{1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six'}
+src/ui/views/portfolio_page.py	429	NAV	(('pf-book', 'Current book'), ('pf-exp', 'Sector & size'), ('pf-ret', 'Returns'), ('pf-eq', 'Equity, drawdown & risk'), 
+src/ui/views/portfolio_page.py	1061	HISTORY_NOTE	'A trade is one stock from the day it was bought to the day it was sold. A rebalance line is one stock’s action in one m
+src/ui/views/portfolio_page.py	1138	PF_CSS	'\n.pf-head{padding:18px 0 14px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid var(--c-rule)}\n.dh 
+src/ui/views/portfolio_view.py	16	PORTFOLIO_STARTING_CAPITAL	MODEL_BOOK_CAPITAL
+src/ui/views/qualified_view.py	21	TOP_INDUSTRIES	6
+src/ui/views/qualified_view.py	49	LEDE	'Best-ranked stocks passing both filters.'
+src/ui/views/ranking_view.py	37	_DENSITY_OPTIONS	['Executive (11)', 'Core (17)', 'Full Quant (35)']
+src/ui/views/ranking_view.py	40	_DEFAULT_DENSITY	_DENSITY_OPTIONS[2]
+src/ui/views/ranking_view.py	45	BIG_MOVE_PLACES	150
+src/ui/views/ranking_view.py	54	_PRESET_CODES	{'All Universe': 'all', 'Top 50 Qualified': 'top50q', 'Top 50 Not Qualified': 'top50nq', 'Passed Filters': 'pass', 'Mome
+src/ui/views/ranking_view.py	57	_DENSITY_CODES	{'Executive (11)': 'exec', 'Core (17)': 'core', 'Full Quant (35)': 'full'}
+src/ui/views/ranking_view.py	58	_URL_KEYS	{'rank_quick_pills': 'view', 'rank_index_filter': 'idx', 'rank_only_passing': 'pass', 'rank_density_mode': 'cols'}
+src/ui/views/ranking_view.py	118	_SEARCH_KINDS	{'[STOCK] ': '', '[INDEX] ': 'index', '[INDUSTRY] ': 'sector', '[MACRO] ': 'macro sector', '[NSE_INDUSTRY] ': 'industry'
+src/ui/views/ranking_view.py	124	NSE_SEARCH	{'[MACRO] ': 'NSE_Macro', '[NSE_INDUSTRY] ': 'NSE_Industry', '[BASIC_INDUSTRY] ': 'NSE_Basic_Industry'}
+src/ui/views/ranking_view.py	201	DISPLAY_COLS	['Rank', 'Symbol', 'Industry', 'Indices', 'Rank Δ 1M', 'Rank Δ 3M', 'CMP', '1M Return', '1M Sharpe', '3M Return', '3M Sh
+src/ui/views/ranking_view.py	713	NOT_RANKED_REASON	'under 3 months of prices'
+src/ui/views/ranking_view.py	714	NOT_RANKED_REASON_1000	'under 3 months of prices with us; their history is being collected'
+src/ui/views/ranking_view.py	842	_KEY_BODY	"<p><b>Qualified:</b> above the 50D EMA and within {gap} of the 52-week high. The qualified place is the stock's place a
+src/ui/views/ranking_view.py	868	_KEY_HTML	'<style>.scr-key{{columns:2;column-gap:40px;font-size:var(--fs-13);color:var(--c-text_2);margin:4px 0 0}}.scr-key p{{mar
+src/ui/views/ranking_view.py	960	_MOVERS_CSS	'<style>.mv-sec{border-top:1px solid var(--c-rule_strong);margin-top:40px;padding-top:22px}.mv-kick{margin:0 0 6px;font-
+src/ui/views/sector_view.py	37	KICK	'<p class="dh-kick">{}</p>'
+src/ui/views/sector_view.py	39	MIN_STOCKS	2
+src/ui/views/sector_view.py	41	GROUPINGS	{'NSE sector': 'Industry', 'TradingView sector': 'TV_Sector', 'TradingView industry': 'TV_Industry'}
+src/ui/views/sector_view.py	43	NSE_ONLY	'NSE’s indices match NSE’s sectors; switch to NSE sectors to see them.'
+src/ui/views/sector_view.py	47	TV_ONLY	'This list’s stocks carry TradingView’s sectors, so NSE’s sector indices, built on NSE’s sectors, are not set beside the
+src/ui/views/sector_view.py	48	GROUPINGS_TV	{'TradingView sector': 'Industry', 'TradingView industry': 'TV_Industry'}
+src/ui/views/sector_view.py	52	GROUPINGS_NSE	{'NSE sector': 'Industry', 'NSE macro sector': 'NSE_Macro', 'NSE industry': 'NSE_Industry', 'NSE basic industry': 'NSE_B
+src/ui/views/sector_view.py	54	NSE_LEVEL_COLS	('NSE_Macro', 'NSE_Industry', 'NSE_Basic_Industry')
+src/ui/views/sector_view.py	80	GROUP_WORDS	{'ahead on both': ('Ahead on both', 'ahead over 6 months and over 1 month'), 'gaining': ('Gaining', 'behind over 6 month
+src/ui/views/sector_view.py	85	SX_CSS	'\n.sx-toc{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:var(--fs-13);margin:14px 0 0}\n.sx-toc a{color:var(--c-mut
+src/ui/views/sector_view.py	647	MAP_TEXT	{'ema': 'D EMA', 'pts': 'pts', 'all': 'All sectors', 'latest': 'Latest', 'stocks': 'stocks', 'above': 'above', 'month': 
+src/ui/views/stock_view.py	38	INDEX_NAMES	{'N50': 'Nifty 50', 'NN50': 'Nifty Next 50', 'MID150': 'Nifty Midcap 150', 'SMALL250': 'Nifty Smallcap 250', 'MICRO250':
+src/ui/views/stock_view.py	44	SP_CSS	'\n.sp-head{display:flex;flex-direction:column;gap:10px;padding-top:8px;padding-bottom:16px;border-bottom:1px solid var(
+src/ui/views/watchlist_view.py	88	WL_CSS	'\n.wl-head{display:flex;flex-direction:column;gap:8px;padding-top:8px}\n.qp-kick{margin:0;font-size:var(--fs-12);font-w
+src/ui/watchlist_lines.py	35	MISSING	formats.DASH
+src/ui/watchlist_lines.py	36	MINUS	formats.MINUS
+src/ui/watchlist_lines.py	83	TOP	'top'
+src/ui/watchlist_lines.py	84	KEEP	'keep'
+src/ui/watchlist_lines.py	85	PAST	'past'
+src/ui/watchlist_lines.py	86	FAILS	'fails'
+src/ui/watchlist_lines.py	87	ORDER	(TOP, KEEP, PAST, FAILS)
+src/ui/watchlist_lines.py	198	SYSTEM_TAGS	{'NANO': '> ₹2,000 Cr', 'NANO250': 'Nifty 1000'}
+src/ui/watchlist_lines.py	364	SYSTEM_1000_NAME	'Nifty 1000'
+src/ui/watchlist_lines.py	365	_SMALL	{1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six'}
+src/ui/watchlist_store.py	25	STORAGE_KEY	'mt_watchlist_v1'
+src/ui/watchlist_store.py	26	_TEXT	'wl_text'
+src/ui/watchlist_store.py	27	_PENDING	'_wl_write'
+src/ui/watchlist_store.py	28	_SEEN	'_wl_seen'
+src/ui/watchlist_store.py	29	_EXPECT	'_wl_expect'
+src/ui/watchlist_store.py	33	_JS	"\nexport default function(component) {\n  const { data, setStateValue } = component;\n  const KEY = %s;\n  let stored =
+src/ui/widget_state.py	34	MIRROR_SUFFIX	'__v'

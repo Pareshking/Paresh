@@ -1,0 +1,8 @@
+file	lines_read	symbols	status	notes
+tests/test_index_csv_fetch_budget.py	1-282	19	done	src/loaders/indices_loader.py (sync_official_nse_indices, _fetch_indices_impl, memo, committed_copy_age_s); reads committed data/indices/*.csv; naive datetime.now() matches src
+tests/test_index_symbol_map.py	1-92	12	done	scripts/index_symbol_map.py; real committed history/ledger data loaded at import
+tests/test_indices_earnings.py	1-120	12	done	src/engine/earnings_review.py, src/ui/views/indices_view.py; real committed CSVs (T02-003)
+tests/test_indices_page.py	1-159	13	done	src/engine/indices_page.py, src/loaders/nse_indices.py, src/ui/views/indices_view.py, dashboard_home_view.indices_glance_rows; real-store fixture skips when empty
+tests/test_industry_pages_agree.py	1-48	3	done	src/engine/market_questions.leaders_answer, src/engine/sector_breadth.sector_leadership; synthetic
+tests/test_keep_awake.py	1-39	4	done	.github/workflows/keep_awake.yml, v1-production-qa.yml, scripts/keep_awake.py (source grep) (T02-002)
+tests/test_known_fingerprint.py	1-90	8	done	src/engine/pipeline.py (known/remember/price_fingerprint), market_questions_view._columns_key, app.py source grep (T02-004)

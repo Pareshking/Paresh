@@ -1,0 +1,12 @@
+file	lines_read	symbols	status	notes
+src/ui/theme.py	1-900	8	done	C07-001..008; sort script cannot parse U+2212 or dates; FORMAT_MAP dead; 604-line render_saas_table; _spark_window_key is screener_table-only but lives here
+src/ui/tokens.py	1-227	7	done	C07-009..011; stale SMA/EMA series names; resolve() skips var(--font-*); 13 vs 13.5px
+src/ui/watchlist_lines.py	1-495	32	done	C07-012..015; multi-rename date wrong; filter reason defaults differ; fmt_weekday test-only; lines() reads TRACK_RECORD_CONFIG (no retyped 20/40)
+src/ui/watchlist_store.py	1-146	6	done	C07-016; near-copy of holdings_store bridge, bare except on component call; parse caps 200 names x 20 chars
+src/ui/widget_state.py	1-88	5	done	no defect found; mirror-key pattern sound; _coerce truncates float->int for int defaults (harmless, widgets store own type)
+static/dash_charts.js	1-680	0	done	C07-017..023; null arithmetic fabricates gaps in R.month (at rest on fill night) and R.shared; rnd/sg/fx match formats.half_up/signed/fixed; inr vs python cr differ on ties; no symbols in functions.tsv
+static/fonts.css	1-175	0	done	no defect; Plex Sans 500/600/700 and Serif 500 reuse the 400 file (variable fonts, inferred from file size, fontTools absent); U+2212 in latin range; read by tokens.serif_face_css and FONTS[font_css]
+static/lightweight-charts.standalone.production.js	1-7	0	done	C07-024; licence header + version + loading only (minified, per brief); v5.2.1 matches lw_chart.LW_VERSION
+docs/mockups/backtest_v1.html	1-243	0	done	C07-025; static proposal, unread by app/CI/tests; long lines 136,145 (SVG tables) and 194 (878-row JSON) read as extracted text; figures internally consistent
+docs/mockups/sectors_v1.html	1-475	0	done	C07-025; static proposal; line 221 (112 KB JSON) read by structure; theme copy drifted; toFixed formatter
+docs/mockups/sectors_v2.html	1-590	0	done	C07-025; v1 plus map and TradingView state (read via diff against v1 plus direct read); line 242 (124 KB JSON) read by structure

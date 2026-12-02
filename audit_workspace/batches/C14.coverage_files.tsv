@@ -1,0 +1,10 @@
+file	lines_read	symbols	status	notes
+scripts/research/backtest_mockup_numbers.py	1-275	10	done	Backtest mock-up figures via run_backtest; calendar CAGR 365.25 and metrics.drawdown match src; hard-coded Oct-2026 cut (C14-001); hand-spelled kwargs (C14-003)
+scripts/research/combos_factorial.py	1-127	4	done	S243 16-cell factorial on rs_supertrend.run; unused value_path arg (C14-002)
+scripts/research/rs_supertrend.py	1-209	8	done	RS/Supertrend gate test; Supertrend band logic matches the standard recursion; halves drop one session (C14-005); kwargs re-spelled without high_rule_from (C14-003)
+scripts/research/indicator_screen.py	1-230	5	done	Level-A IC screen; PIT pool via _index_mask; vol ddof=0 x sqrt(252) matches src; label/formula drift (C14-007), industry means over dead names (C14-008)
+scripts/research/cost_and_index_tax.py	1-77	2	done	S123/S124 cost sweep and index-after-tax on rr.run; mutates TRACK_RECORD_CONFIG in-process (C14-011)
+scripts/research/rebalance_rules_after_tax.py	1-228	14	done	S111 share-lot tax replay (FIFO, loss set-off per s.70/74 correct); monkey-patched engine internals (C14-009); leap-day LT boundary (C14-010)
+scripts/research/crash_state_vs_portfolio.py	1-95	4	done	S110 crash state vs book; uses src portfolio_history + momentum_crash (C05-022); month labels align with momentum_health.csv; CAGR on 12/n months (C14-014 cluster)
+scripts/research/decile_split.py	1-144	3	done	Decile split for Momentum health (wired to decile_research.yml, no args, matches); copy of momentum_health.monthly_spreads (C14-013); rank-after-forward-NaN look-ahead (C14-012)
+scripts/research/dividend_gap.py	1-120	2	done	S125 dividend yield gap, PIT members via membership.members_on; large-dividend bucket ignores src's half-payout check (C14-015)
