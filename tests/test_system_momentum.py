@@ -15,14 +15,8 @@ from src.engine import system_momentum as sm
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_the_lists_month_ends_become_a_timeline():
-    raw = {"months": {"2026-09-30": {"effective_from": "2026-10-01", "symbols": ["A", "B", "D"]},
-                      "2026-08-31": {"effective_from": "2026-09-01", "symbols": ["A", "B", "C"]}}}
-    h = sm.nano_history(raw)
-    # Effective on the 1st, so it answers for the close that signals the month (as index_universe does).
-    assert h["baseline"] == {"date": "2026-08-31", "symbols": ["A", "B", "C"]}
-    assert h["changes"] == [{"date": "2026-09-30", "added": ["D"], "removed": ["C"]}]
-    assert sm.nano_history({"months": {}}) is None
+# The Nano timeline is the record's own (systems.nano_history, tests/test_systems.py); the tiles'
+# second builder was removed (S264, audit C05-046): tests/test_s264_live_faults.py.
 
 
 def test_each_system_reads_its_own_file_against_its_own_members():

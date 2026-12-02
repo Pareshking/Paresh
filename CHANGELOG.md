@@ -2,6 +2,8 @@
 
 
 ## 2026-12-02
+- Dashboard (Nano Cap), momentum tiles: each month is ranked on the list the record bought from. A list built on a Friday month-end (30 Oct) was dated the Saturday, so November's reading used September's list (S264).
+- Nano Cap and Combined rankings: a stock NSE renamed whose prices are still filed under its old ticker (SHUKRAPHAR) shows its market cap again, and the Dashboard's and Portfolio's share of the list's value counts it (S264).
 - Track record: November is frozen for Nano Cap (−1.86%) and Combined (+5.10%); October stands as recorded.
 - Portfolio: the trade history's rank column reads "Rank when bought" (its place among the qualified when the book bought it); on the night a book is bought, the month tile says why it reads "–".
 - Sector cap and Backtest: a stock that has left today's lists is grouped by NSE's own past sector before TradingView's mapping, and a stock nothing places is its own group, not one shared "Other" (owner, 2 Dec).

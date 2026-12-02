@@ -27,7 +27,9 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version-file: .python-version
-      - run: pip install requests
+      # requirements.txt, not just requests: since S258 needs_a_look() calls the shared parser
+      # (src/loaders/nse_bundle.classify_purpose), which imports numpy and pandas.
+      - run: pip install -r requirements.txt
 
       - name: Fetch NSE reference feeds
         run: python scripts/sync_nse_reference.py
