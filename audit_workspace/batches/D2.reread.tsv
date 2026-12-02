@@ -1,0 +1,9 @@
+file	qualname	verdict
+src/loaders/price_source.py	fill_weekly_from_nse	D2 re-read ok
+src/loaders/price_source.py	_daily_start	D2 re-read ok
+src/engine/track_record.py	breadth_on	D2 re-read ok
+src/engine/track_record.py	load_ledger	D2 re-read ok
+src/engine/backtester.py	_rolling_high_at	D2 re-read ok
+src/engine/backtester.py	_composite_z_score	D2 re-read ok
+src/engine/backtester.py	completed_month_window	D2 re-read ok
+src/engine/backtester.py	_calendar_period_sharpe	D2 re-read ok
