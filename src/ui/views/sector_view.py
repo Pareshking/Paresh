@@ -83,8 +83,6 @@ GROUP_WORDS = {"ahead on both": ("Ahead on both", "ahead over 6 months and over 
                "behind on both": ("Behind on both", "behind over 6 months and over 1 month")}
 
 SX_CSS = """
-.sx-toc{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:var(--fs-13);margin:14px 0 0}
-.sx-toc a{color:var(--c-muted);text-decoration:none;border-bottom:1px solid var(--c-rule_strong)}
 .sx-only{font-size:var(--fs-15);color:var(--c-ink);background:var(--c-fill);border-left:3px solid var(--c-rule_strong);padding:10px 14px;max-width:80ch}
 .sx-ix th[scope=row]{font-weight:500;white-space:nowrap}
 .sx-ix tr.sx-grp th{background:var(--c-fill);font-size:var(--fs-12);color:var(--c-text_2);font-weight:600;text-align:left}

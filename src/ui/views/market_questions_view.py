@@ -215,7 +215,6 @@ _PAGE_CSS = """<style>
 .qp td:first-child{text-align:left;padding-left:0}
 .qp td.rule{text-align:left;color:var(--c-muted);font-size:var(--fs-12)}
 .qp td.up{color:var(--c-up);font-weight:600}.qp td.down{color:var(--c-down);font-weight:600}.qp td.mid{color:var(--c-muted)}
-.qp-tag{font-size:var(--fs-12);color:var(--c-muted);margin-left:6px}
 .qp-note{font-size:var(--fs-12);color:var(--c-muted);margin:6px 0 0}
 @media (max-width:900px){.qp-top{grid-template-columns:1fr}.qp td.rule,.qp th.rule{display:none}}
 /* Phone: each evidence row stacks, the measure on a line of its own, then

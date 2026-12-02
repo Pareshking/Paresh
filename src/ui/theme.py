@@ -45,9 +45,8 @@ _SERIF_FACES = serif_face_css(
 # ("Warning:", "Late:"), written by the code that draws them. Framed
 # documents (the sortable tables) take the same rule from WARN_ICON_CSS.
 WARN_ICON_SELECTORS = (
-    ".stale-notice:not(.stale-notice-info)", ".pg-note", ".pg-callout.warn > b", ".bt-warn",
-    ".badge-yellow", ".hdr-pill-warn .hdr-dot", ".dh-watch", ".xw-pill.watch", ".dh-qb-watch",
-    ".cau", ".mkt-strip .ms-v.warn",
+    ".stale-notice:not(.stale-notice-info)", ".pg-note", ".bt-warn", ".badge-yellow", ".hdr-pill-warn .hdr-dot",
+    ".dh-watch", ".cau", ".mkt-strip .ms-v.warn",
 )
 WARN_ICON_CSS = (
     ", ".join(f"{sel}::before" for sel in WARN_ICON_SELECTORS)
