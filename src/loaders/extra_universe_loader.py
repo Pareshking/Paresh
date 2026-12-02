@@ -171,8 +171,12 @@ def system_universe(system: str, base: pd.DataFrame, extra: pd.DataFrame) -> pd.
     list is only a candidate list; the current 750 always has priority.
     """
     if system == xu.SYSTEM_1000:
-        # The 750 with its own rows and tags, then NSE's other 250 (NIFTY NANOCAP 250).
-        return pd.concat([base, nanocap_250(base, extra)], ignore_index=True)
+        # The 750 with its own rows and tags, then NSE's other 250 (NIFTY NANOCAP 250). NSE's own Nifty 1000 file
+        # decides who is in (owner, 2 Dec 2026, S263 C-F8): a Total Market stock that file does not list
+        # (HEGRAPHITE, added to the Total Market on 27 Nov) is not ranked under the 1000, as its book leaves it out.
+        listed = set(extra["Symbol"].astype(str).str.strip().str.upper()) if len(extra) and "Symbol" in extra else set()
+        core = base[base["Symbol"].astype(str).str.upper().isin(listed)] if listed else base
+        return pd.concat([core, nanocap_250(base, extra)], ignore_index=True)
     nano = effective_nano(base, extra)
     if system == xu.SYSTEM_NANO:
         return nano

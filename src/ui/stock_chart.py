@@ -32,7 +32,6 @@ from src.ui import page_kit as kit
 UP = C.up
 DOWN = C.down
 INK = C.ink
-GRID = C.grid
 MUTED = C.muted
 # Each overlay in its series colour (tokens.SERIES): one colour per series on every page (S193 G).
 MA_COLOURS = {name: series_colour(name) for name in ("20 EMA", "50 EMA", "50D EMA", "200D EMA", "200 SMA", "Nifty 500")}

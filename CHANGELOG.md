@@ -1,6 +1,12 @@
 # Changelog
 
 
+## 2026-12-02
+- Track record: November is frozen for Nano Cap (−1.86%) and Combined (+5.10%); October stands as recorded.
+- Portfolio: the trade history's rank column reads "Rank when bought" (its place among the qualified when the book bought it); on the night a book is bought, the month tile says why it reads "–".
+- Sector cap and Backtest: a stock that has left today's lists is grouped by NSE's own past sector before TradingView's mapping, and a stock nothing places is its own group, not one shared "Other" (owner, 2 Dec).
+- Nifty 1000: NSE's own Nifty 1000 file decides its members; a Total Market stock that file does not list is not ranked under the 1000 (owner, 2 Dec).
+
 ## 2026-12-01
 - Dashboard (Nano Cap), momentum tiles: every stock of each month's Nano Cap list is counted (532 of 532; about a quarter were left out because NSE's long file does not hold them), priced as the Nano Cap record is.
 - Market, Today's charts (Nifty 750): every line of the participation chart and the new highs and lows chart now count the stocks in the index on each date, leavers included. Only the 50D and 200D EMA lines did; the other averages, the SMA view and the highs and lows counted today's members back in time, which reads the past better than it was.

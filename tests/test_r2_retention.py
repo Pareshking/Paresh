@@ -460,3 +460,14 @@ def test_the_two_datasets_the_owner_let_go_are_retired_and_nothing_else_lost_pro
     rr.check_protected(rr.RETAINED_DATASETS, rr.RETIRED_DATASETS, rr.PROTECTED_KEEP_NEWEST)
     for ds in rr.PROTECTED_SUPERSEDED_ONLY:      # make_plan's other guard: each must still be protected
         assert rr._protected(ds), ds
+
+
+def test_the_scheduled_delete_cap_is_one_number_in_the_script_and_the_workflow():
+    # S263 B4 (owner, 2 Dec 2026): 100 keys an unattended run, in both places.
+    import re
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    mod = rr
+    wf = (root / ".github" / "workflows" / "r2_retention.yml").read_text()
+    assert mod.SCHEDULED_MAX_DELETES == 100
+    assert re.search(r"github.event_name == 'schedule' && '(\d+)'", wf).group(1) == str(mod.SCHEDULED_MAX_DELETES)

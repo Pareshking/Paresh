@@ -231,6 +231,11 @@ def main() -> int:
                         "calendar_live_month_marked": bool(re.search(r"\b[a-z]{3} so far\b", body_folded)),
                         "cumulative_42pct_visible": "+42.4%" in body,
                     }
+                    # The night the month's book is bought it has no figure yet, and the tile says so (S263,
+                    # 2 Dec 2026: run 46784270346 read that night as an incomplete summary).
+                    mtd_checks["equity_mtd_just_bought"] = "the book was bought at the latest close" in body_folded
+                    if mtd_checks["equity_mtd_just_bought"]:
+                        mtd_checks["equity_mtd_gap_present"] = True
                     checks.update(mtd_checks)
                     if not (mtd_checks["equity_mtd_strategy_present"]
                             and mtd_checks["equity_mtd_benchmark_present"]

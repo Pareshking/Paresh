@@ -26,9 +26,6 @@ SYSTEM_TOO_YOUNG = "the system is too young"
 TOO_NEW = "too new"            # a stock or an index
 NOT_PUBLISHED = "not published yet"
 NO_SUCH_INDEX = "no NSE index"
-CAUSES = (SYSTEM_TOO_YOUNG, TOO_NEW, NOT_PUBLISHED, NO_SUCH_INDEX)
-
-
 def _day(d) -> str:
     return pd.Timestamp(d).strftime("%-d %b %Y")
 

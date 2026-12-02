@@ -144,11 +144,6 @@ WARN_ICON_CSS = (
 )
 
 
-def warn_word(word: str = "Warning") -> str:
-    """The leading word of a notice or box in the caution colour ("Warning:")."""
-    return f'<span class="warn-word">{_esc(word)}:</span> '
-
-
 def inject_custom_css() -> None:
     """The page's CSS. Colours and fonts come from src/ui/tokens.py."""
     # st.html, not st.markdown (19 Nov 2026): a markdown element waits for

@@ -45,7 +45,7 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 from src.ui import formats as _fmt
-from src.ui.tokens import FONTS, resolve, series_var
+from src.ui.tokens import FONTS, resolve
 
 _STATIC = Path(__file__).resolve().parents[2] / "static"
 LW_VERSION = "5.2.1"
@@ -61,14 +61,6 @@ LEGEND_PX = 20
 # of these that the pane has not used. Never caution (it means a warning) and
 # never a SERIES colour (each means one series, S193 G): ink, blue and greys.
 SPARE = ("var(--c-ink)", "var(--c-up)", "var(--c-muted)", "var(--c-faint)", "var(--c-quiet)", "var(--c-down)")
-
-
-def colour_for(name: str, default: str = INK) -> str:
-    """A named series' colour (tokens.SERIES), else `default`."""
-    try:
-        return series_var(name)
-    except KeyError:
-        return default
 
 
 def _js_str(text: str) -> str:
