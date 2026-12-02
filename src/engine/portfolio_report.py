@@ -13,7 +13,7 @@ Definitions (owner, 20 Nov: "Is our daily % fall wording correct?"):
                      with its peak, its low and the day it was back at the peak
   worst day          the largest fall from one close to the next
   worst month-end    the largest fall counting month-end values only
-  tracking error     the spread of the daily gaps (book − market), × √250
+  tracking error     the spread of the daily gaps (book − market), × √252
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ import pandas as pd
 
 from src.engine.metrics import drawdown
 
-YEAR = 250  # sessions in a year, for annualising
+YEAR = 252  # sessions in a year, for annualising, as the backtester (S211, owner 24 Nov 2026; S259)
 
 
 def _clean(s: pd.Series | None) -> pd.Series:

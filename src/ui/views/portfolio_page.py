@@ -770,7 +770,7 @@ def tracking_line(te: float) -> str:
     """What a tracking error means, in one definition (S203 pf.eq.9; owner's answer 7: no worked +10% example)."""
     return (f"A tracking error of {_fmt.fixed(te, 1)}% means the book’s return over 12 months usually lands within about "
             f"{_fmt.fixed(te, 1)} points of Nifty Total Market’s, two years in three. On a typical day the two differ by about "
-            f"{_fmt.fixed(te / np.sqrt(pr.YEAR), 1)} points (tracking error ÷ √250).")
+            f"{_fmt.fixed(te / np.sqrt(pr.YEAR), 1)} points (tracking error ÷ √252).")
 
 
 def section_equity(p: Page) -> list:
@@ -842,7 +842,7 @@ def section_equity(p: Page) -> list:
                      "(the spread of the daily gaps). Capture: on Nifty Total Market’s up days and down days, the book’s average move as a share "
                      "of the index’s.",
                      ((f"Worked out from {rk.sessions} sessions, so a rough guide until the book has a year. "
-                       if rk and rk.sessions < 250 else "")   # S193 B: the list's 22.9% rested on 34 sessions
+                       if rk and rk.sessions < pr.YEAR else "")   # S193 B: the list's 22.9% rested on 34 sessions
                       + tracking_line(rk.tracking))
                      if rk else f"No risk figures yet: {mw.book_too_short(pr.RISK_MIN_SESSIONS, len(pr._clean(p.equity)))}.",   # S193 B7: read 0.0%
                      ["Measure", "The book", "Nifty Total Market"],
