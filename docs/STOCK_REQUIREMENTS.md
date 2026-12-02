@@ -1,7 +1,7 @@
 # Stock page requirements: everything agreed, in one list
 
 Started 21 Nov 2026, before any change, from three places: every item on the live stock
-page that day (`src/ui/views/stock_view.py`, with `src/ui/charts.render_stock_chart` and the
+page that day (`src/ui/views/stock_view.py`, with the chart then drawn by `src/ui/charts.render_stock_chart`, since removed, and the
 Screener table it borrows for peers), the owner's decisions about the stock page recorded
 in `CHANGELOG.md`, `docs/TODO.md` and the git log (dated below), and the rules learned on
 the redesigned pages (`docs/PAGE_DESIGN.md`). Checked with:
