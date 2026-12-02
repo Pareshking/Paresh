@@ -359,8 +359,8 @@ def _settings_form(weights: tuple[float, ...], liquidity_floor_cr: float, bounds
             rebal = c3.number_input(
                 "Rebalance every (trading days)", min_value=1, max_value=252, value=21, step=1,
                 key="bt_rebal_days",
-                help="21 = monthly: the signal is each calendar month's last close, the purchase the next "
-                     "session's close (the live system). Any other number: every that many sessions.")
+                help=f"21 = monthly: {rebalance_calendar.TIMING} (the live system from the January 2027 "
+                     "book). Any other number: every that many sessions.")
             weighting = c4.selectbox("Weighting", ["Equal Weight", "Inverse Volatility"],
                                      format_func={"Equal Weight": "Equal weight",
                                                   "Inverse Volatility": "Inverse volatility"}.get,
@@ -483,7 +483,7 @@ def is_default(s: dict, h: dict, stock_cap: float, sector_cap: float) -> bool:
 
 def tested_items(s: dict, h: dict) -> list[str]:
     """The run's settings in short plain words, in the order of the form (S219-6)."""
-    rebal = ("monthly, at the month’s last close" if s["rebal_freq"] == 21 else f"every {s['rebal_freq']} sessions")
+    rebal = (f"monthly, {rebalance_calendar.TIMING}" if s["rebal_freq"] == 21 else f"every {s['rebal_freq']} sessions")
     skip = int(s.get("score_skip") or 0)
     items = [h["name"], f"{h['start'].strftime('%b %Y')} to {h['end'].strftime('%b %Y')}",
              f"{s['top_n']} holdings", f"keep to rank {s['buffer_n']}", f"rebalanced {rebal}",
@@ -1313,6 +1313,7 @@ def _export(res: dict, s: dict, h: dict, stock_cap: float, sector_cap: float) ->
         exit_ema_period=s["exit_ema_period"], exit_high_pct=s["exit_high_pct"], exit_ath_pct=s["exit_ath_pct"],
         score_skip=int(s.get("score_skip") or 0),
         hold_cap=rebalance_rule_kwargs(s["rule"], s.get("hold_cap")).get("hold_cap"),
+        fill_rule_from=rebalance_calendar.THROUGHOUT,
         generated=f"{ist_now():%Y-%m-%d %H:%M}"), trades)
     return export_zip(rules, trades)
 

@@ -33,6 +33,12 @@ LAST_SESSION_FILL_FROM = "2027-01"
 # Research runs that apply the rule throughout their history (the Backtest
 # page's "as tested", like hold_cap_from=None for the six-monthly reset).
 THROUGHOUT = "1990-01"
+# The monthly trade timing in words, one phrase for every place that states it: the
+# Backtest's settings help, its "What was tested" line, its download's rules and the
+# Guide's five steps (S264 C08-016, C08-049; the rule is S245, owner 1 Dec 2026).
+TIMING = "ranked on the month’s second-last close, bought at its last close"
+# The record's rule up to the December 2026 book, said only where a run used it.
+TIMING_BEFORE = "ranked on the month’s last close, bought at the next month’s first session"
 
 
 def _period(value) -> pd.Period | None:
