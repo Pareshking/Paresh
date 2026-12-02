@@ -227,11 +227,16 @@ def action_factors(close: pd.DataFrame, actions: pd.DataFrame
     # on 17 Mar 2020, KARURVYSYA 1:10 in 2018, GOLDIAM 1:3 in 2026: the Screener
     # audit, 3 Oct 2026), so the price cannot confirm it. NSE listed it; apply
     # it unless the same action is already applied within SMALL_DAYS (the Bc
-    # file and the yearly list can date one action differently).
+    # file and the yearly list can date one action differently), on its own
+    # date or on the date with day and month exchanged (a month-first Bc row
+    # lands up to 11 months away; S264 C02-012).
     for i, r, day, _move in small:
         f = round(float(r.bc_factor), 6)
+        alt = _swapped(r.date)
+        alt_day = _move_at(close[r.symbol], alt)[0] if alt is not None else None
+        near = [d for d in (day, alt_day) if d is not None]
         if any(k[0] == r.symbol and k[2] == r.kind and k[3] == f
-               and abs((k[1] - day).days) <= SMALL_DAYS for k in done):
+               and any(abs((k[1] - d).days) <= SMALL_DAYS for d in near) for k in done):
             rows[i]["verdict"] = "duplicate"
             continue
         done.add((r.symbol, day, r.kind, f))
@@ -255,6 +260,11 @@ def action_factors(close: pd.DataFrame, actions: pd.DataFrame
             verdict = "rights"
             factors.at[day, r.symbol] *= factor
         rows.append({**out, "bc_factor": factor, "session": day, "move": move, "verdict": verdict})
+    # One payout once a session. The two lists can date one dividend on two days
+    # that open on the same session (a holiday, then the next session); each
+    # would pass the move check, and the factor was applied twice (S264 C02-012).
+    # The larger reading is applied, the other is a duplicate.
+    paid: dict[tuple, tuple[int, float, float]] = {}
     for r in _dividends(actions).itertuples(index=False):
         if r.symbol not in close.columns:
             continue
@@ -277,10 +287,18 @@ def action_factors(close: pd.DataFrame, actions: pd.DataFrame
             # PFIZER 5 Dec 2013, -5.03% instead of -3.97% (the US port's audit
             # found the same in Yahoo's factor, docs/DATA_CORRECTNESS.md).
             factor = move / (move + y)
-            factors.at[day, r.symbol] *= factor
             rows.append({**out, "bc_factor": factor, "verdict": "large dividend"})
+            first = paid.get((r.symbol, day))
+            if first is None or r.amount > first[1]:
+                if first is not None:
+                    rows[first[0]]["verdict"] = "duplicate"
+                paid[(r.symbol, day)] = (len(rows) - 1, r.amount, factor)
+            else:
+                rows[-1]["verdict"] = "duplicate"
         else:
             rows.append({**out, "bc_factor": 1 - y, "verdict": "no move"})
+    for (sym, day), (_i, _amount, factor) in paid.items():
+        factors.at[day, sym] *= factor
     cols = ["symbol", "date", "kind", "bc_factor", "session", "move", "verdict"]
     return factors, pd.DataFrame(rows, columns=cols)
 
@@ -351,6 +369,8 @@ def _rights(actions: pd.DataFrame) -> pd.DataFrame:
     a = actions[(actions["kind"] == "rights") & actions["ex_date"].notna()].copy()
     if a.empty:
         return pd.DataFrame(columns=cols)
+    if "date" in a:
+        a["_pub"] = a["date"]                     # the day the Bc file listed it
     a["date"] = pd.to_datetime(a["ex_date"]).dt.normalize().astype("datetime64[ns]")
     parsed = pd.DataFrame([classify_purpose(p) for p in a["purpose"].fillna("")], index=a.index)
     a["ratio_new"], a["ratio_held"], a["premium"] = parsed["ratio_new"], parsed["ratio_held"], parsed["amount"]
@@ -368,9 +388,32 @@ def _rights(actions: pd.DataFrame) -> pd.DataFrame:
         a["face_value"] = np.nan
     a["issue_price"] = a["face_value"] + a["premium"]
     a = a[a["ratio_new"].notna() & a["ratio_held"].notna()]
-    # One issue once: the Bc file and the yearly list both carry it; keep the row with terms.
-    a = a.sort_values("issue_price", na_position="last").drop_duplicates(["symbol", "date"])
-    return a[cols].reset_index(drop=True)
+    return _one_row_per_issue(a)[cols].reset_index(drop=True)
+
+
+def _one_row_per_issue(a: pd.DataFrame) -> pd.DataFrame:
+    """One rights issue once, though the Bc file and the yearly list both carry it.
+
+    On one ex-date, the row with terms is kept. The two lists can also date one
+    issue differently: AJOONI's Rights 1:1 at a Rs 3 premium stood on 2 May 2024
+    (the Bc file of 29 Apr) and on 7 May (the yearly list), and its factor was
+    applied on both (S264 C02-012). Rows of one symbol with the same ratio and
+    issue price within SMALL_DAYS are one issue: the yearly list's date wins, as
+    in nse_bundle.drop_swapped_twins, else the newest Bc file's.
+    """
+    a = a.assign(_terms=a["issue_price"].notna(),
+                 _list=(a["source"] == "list") if "source" in a else False,
+                 _pub=pd.to_datetime(a["_pub"], errors="coerce") if "_pub" in a else pd.NaT)
+    a = a.sort_values(["_terms", "_list", "_pub", "issue_price"], ascending=[False, False, False, True],
+                      na_position="last", kind="stable").drop_duplicates(["symbol", "date"])
+    kept: list = []
+    for i, r in zip(a.index, a.itertuples(index=False)):
+        if any(k.symbol == r.symbol and k.ratio_new == r.ratio_new and k.ratio_held == r.ratio_held
+               and (k.issue_price == r.issue_price or (np.isnan(k.issue_price) and np.isnan(r.issue_price)))
+               and abs((k.date - r.date).days) <= SMALL_DAYS for _j, k in kept):
+            continue
+        kept.append((i, r))
+    return a.loc[[i for i, _r in kept]].sort_values(["symbol", "date"])
 
 
 def _settled_face_value(rights: pd.DataFrame, known: pd.DataFrame,
