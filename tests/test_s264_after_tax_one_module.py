@@ -21,15 +21,15 @@ BUILDER = ROOT / "scripts" / "build_backtest_reference.py"
 
 def test_the_stored_label_is_the_rates_the_replay_used():
     stored = json.loads((ROOT / "data" / "backtest_reference.json").read_text())["after_tax"]["rates"]
-    assert after_tax.RATES == stored
+    assert stored == after_tax.RATES
     assert (after_tax.ST_RATE, after_tax.LT_RATE, after_tax.LT_EXEMPT) == (0.208, 0.13, 125_000.0)
 
 
 def test_the_replay_rule_is_the_records():
     cfg = TRACK_RECORD_CONFIG
-    assert after_tax.LIVE_RULE == {"hold_cap": cfg["hold_cap"], "hold_cap_from": None,
+    assert {"hold_cap": cfg["hold_cap"], "hold_cap_from": None,
                                    "buy_size": cfg["buy_size"],
-                                   "weight_reset_months": tuple(cfg["weight_reset_months"])}
+                                   "weight_reset_months": tuple(cfg["weight_reset_months"])} == after_tax.LIVE_RULE
 
 
 def test_the_builder_reads_no_research_script():

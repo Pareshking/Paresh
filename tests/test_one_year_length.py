@@ -8,4 +8,7 @@ from src.engine import backtester, portfolio_report
 
 def test_portfolio_annualises_over_252_sessions_as_the_backtester():
     assert portfolio_report.YEAR == 252
-    assert set(re.findall(r"np\.sqrt\((\d+)\)", inspect.getsource(backtester))) == {"252"}
+    # Both read the one constant (S264 C05-033); no session count is typed into the backtester.
+    src = inspect.getsource(backtester)
+    assert re.findall(r"np\.sqrt\((\d+)\)", src) == []
+    assert "np.sqrt(SESSIONS_PER_YEAR)" in src and portfolio_report.YEAR is backtester.SESSIONS_PER_YEAR
