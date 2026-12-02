@@ -35,6 +35,9 @@ export const RULES = {
 // where (a URL pattern, or null for every page), re (matched on the element's text), todo, why. A fault is listed
 // with its TODO id and comes out when it is fixed; never add one silently.
 export const ALLOW = [
+  { where: /\/configuration/, re: /Nifty 500 as it stood, Jan 2010 to Nov 2026, 20 holdings/, todo: 'S263',
+    why: 'not a figure: the window of the 28 Nov 2026 rule study (S243), named in the expander\u2019s title; a past '
+      + 'study keeps the history it ran on' },
   { where: /\/(\?|$)/, re: /^Latest · \d{1,2} \w+ 20\d\d\nForeign, on the exchanges\n/, todo: 'S263',
     why: 'rule shown: finished months, sums over 12 months at each month-end; the caption above the chart says so and '
       + 'its note "Finished months only"; the chart itself does not say it, as momentum\u2019s lead' },
