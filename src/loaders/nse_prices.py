@@ -649,9 +649,9 @@ def blend_screener(base: pd.DataFrame, store: pd.DataFrame | None, extra: Iterab
 # 7 Nov 2026). The memo key holds everything the result depends on, so any change
 # -- the NSE files, the price frame, the membership, the window, the Screener
 # store -- misses and recomputes. A hit hands back a copy: no caller can alter
-# the memo. Four entries: one per system, as Portfolio's system comparison builds all four.
+# the memo. Two entries: one per live system a reader is likely to switch between.
 _BASIS_MEMO: OrderedDict[tuple, tuple[pd.DataFrame | None, dict[str, Any], Any]] = OrderedDict()
-_BASIS_MEMO_SIZE = 4   # one per system: Portfolio's comparison builds all four on one render (S259 item 4)
+_BASIS_MEMO_SIZE = 2
 _BASIS_LOCK = threading.Lock()
 
 

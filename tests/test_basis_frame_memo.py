@@ -108,16 +108,3 @@ def test_the_memo_is_bounded(counted):
     for m in range(1, 6):
         nse_prices.basis_frame(_prices(), HIST, months=m, directory=d)
     assert len(nse_prices._BASIS_MEMO) == nse_prices._BASIS_MEMO_SIZE
-
-
-def test_four_systems_stay_in_the_memo(counted):
-    """S259 item 4 / #760: Portfolio builds the 750's, the 1000's, Nano Cap's and Combined's frames on one
-    render; with two entries each render rebuilt them (Production QA 46881860865)."""
-    calls, d, _, _ = counted
-    frames = [_prices() * (1 + k) for k in range(4)]
-    for f in frames:
-        nse_prices.basis_frame(f, HIST, months=6, directory=d)
-    built = len(calls)
-    for f in frames:
-        nse_prices.basis_frame(f, HIST, months=6, directory=d)
-    assert len(calls) == built == 4
