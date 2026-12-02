@@ -34,7 +34,9 @@ report is scripts/reconcile_report.py.
 3. THE RECONCILED SERIES starts from SS and chains, session by session, the
    move the vote settled on, so a bad SS tick is replaced by the majority's
    move and SS's level is kept everywhere else. A session SS lacks is filled
-   the same way from the others.
+   the same way from the others. Where no source dealt in the stock the session
+   before, SS's next print re-anchors the level on SS's own move since its
+   previous print, so the move across the gap is not lost (S264 C05-038).
 """
 
 from __future__ import annotations
@@ -249,6 +251,33 @@ def _moves(closes: pd.DataFrame, calendar: pd.DatetimeIndex) -> pd.DataFrame:
     return closes.reindex(calendar).pct_change(fill_method=None)
 
 
+def _chain(ss: np.ndarray, moves: np.ndarray, index: pd.DatetimeIndex) -> pd.Series:
+    """One stock's reconciled level on the shared calendar, from SS's first close.
+
+    Each session with a chosen one-day move (SS's, a fill, or the vote's) chains it. A
+    session SS prints with no chosen move, because no source dealt in the stock the session
+    before, is re-anchored on SS: the level at SS's previous print times SS's own move since
+    it. Chaining only the one-day moves lost the whole move across such a gap, and every
+    level after it was off by that move (S264 C05-038).
+    """
+    level = np.full(len(ss), np.nan)
+    first = int(np.flatnonzero(np.isfinite(ss))[0])
+    level[first] = last = ss[first]
+    last_ss = first
+    for i in range(first + 1, len(ss)):
+        if np.isfinite(moves[i]):
+            level[i] = last * (1 + moves[i])
+        elif np.isfinite(ss[i]) and ss[last_ss] > 0:
+            level[i] = level[last_ss] * ss[i] / ss[last_ss]
+        else:
+            continue
+        last = level[i]
+        if np.isfinite(ss[i]):
+            last_ss = i
+    keep = np.isfinite(level)
+    return pd.Series(level[keep], index=index[keep])
+
+
 def vote(sources: dict[str, pd.DataFrame], tolerance: float = VOTE_TOLERANCE) -> pd.DataFrame:
     """Every (date, symbol) where the sources' one-day moves do not all agree.
 
@@ -414,14 +443,10 @@ def reconcile(ss: pd.DataFrame, screener: pd.DataFrame | None, nse: pd.DataFrame
             chosen.at[r.date, r.symbol] = r.used
             fill_src.at[r.date, r.symbol] = ""
     out = {}
+    ss_on_index = ss_adj.reindex(index)
     for sym in ss_adj.columns:
-        own = ss_adj[sym].dropna()
-        if own.empty:
-            continue
-        start = own.index[0]
-        m = chosen[sym].loc[chosen.index > start].dropna()
-        out[sym] = pd.concat([pd.Series({start: float(own.iloc[0])}),
-                              float(own.iloc[0]) * (1 + m).cumprod()])
+        if ss_adj[sym].notna().any():
+            out[sym] = _chain(ss_on_index[sym].to_numpy(dtype=float), chosen[sym].to_numpy(dtype=float), index)
     stacked = fill_src.stack()
     stacked = stacked[stacked != ""]
     filled = [{"date": d, "symbol": s_, "source": src} for (d, s_), src in stacked.items()]
