@@ -36,7 +36,7 @@ from src.engine.track_record import TRACK_RECORD_CONFIG
 from src.loaders.nse_long import FIRST_DAY as LONG_FILE_FROM
 from src.loaders.extra_universe_loader import NIFTY_1000_PATH, membership_summary
 from src.loaders.indices_loader import get_sync_metadata, sync_official_nse_indices
-from src.ui.components import age_phrase, data_freshness, render_data_quality_footer
+from src.ui.components import age_phrase, freshness_or_unknown, render_data_quality_footer
 from src.ui.widget_state import forget, remember, resolve
 from src.ui import rule_settings as rs
 from src.ui.theme import render_saas_table
@@ -146,10 +146,7 @@ def _spike_sessions_dialog(rows: list[dict]) -> None:
 
 def _freshness_table() -> None:
     """Every source's latest date and whether it is current: the one place to check."""
-    try:
-        items = data_freshness()
-    except Exception:
-        items = []
+    items = freshness_or_unknown("Configuration")
     if not items:
         return
     rows = [{
@@ -883,5 +880,6 @@ def render_config_view(rank_df: pd.DataFrame) -> None:
     # The page says the prices' date "is in the line at the foot of the page" (Data health), so it carries one:
     # the prices' date the header pill reads, "Data to <date> · NSE" (S173 rule 7). It had none (found 25 Nov 2026:
     # with a late source the pill drops "closes of", and the page then named no session at all).
-    prices = next((i for i in data_freshness() if i.get("label") == "Prices"), None)
+    # Guarded as the table above is: an unguarded call here took the whole page down (S264 C08-029).
+    prices = next((i for i in freshness_or_unknown("Configuration footer") if i.get("label") == "Prices"), None)
     render_data_quality_footer(as_of=prices.get("date") if prices else None)

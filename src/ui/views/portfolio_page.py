@@ -982,7 +982,8 @@ def month_bars_spec(p: Page) -> dict:
     m = months_of(p)
     ps = sorted(m["book"])      # the book's whole record (S193 H: a record opens on all of it)
     this = pd.Period(p.as_of, "M")
-    return {"values": [round(m["lead"][k], 1) if m["lead"][k] is not None else 0.0 for k in ps],
+    # A month with no market figure is a gap, not a 0.0 bar, and the kit rounds each lead once (S264 C09-008).
+    return {"values": [None if _fmt._finite(m["lead"][k]) is None else float(m["lead"][k]) for k in ps],
             "labels": [f"{k:%b}" for k in ps],
             # The night a book is bought its month has no figure yet: the last bar is then a finished month, and says
             # so (1 Dec 2026, the chart ended at 30 Nov and the S164 date audit rightly asked why; S263).

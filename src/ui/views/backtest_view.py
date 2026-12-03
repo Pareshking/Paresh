@@ -528,7 +528,9 @@ def tested_items(s: dict, h: dict) -> list[str]:
     if s["weight_method"] != "Equal Weight":
         items.append(s["weight_method"].lower())
     if not np.allclose(s["weights"], TRACK_RECORD_CONFIG["config_weights"]):
-        items.append("lookback weights " + " / ".join(f"{w:.2f}".lstrip("0") for w in s["weights"]))
+        # Two places, half up, with the leading zero the page's other ratios carry: 0 read ".00" beside ".25" and
+        # "1.00" (S264 C08-028).
+        items.append("lookback weights " + " / ".join(_fmt.fixed(w, 2) for w in s["weights"]))
     if h["floor"]:
         items.append(f"traded value ₹{h['floor']:g} Cr or more")
     items.append(f"{s['cost_bps']:g} bps a round trip")
@@ -695,7 +697,10 @@ def section_falls(f: dict) -> list:
     rule_falls, n500_falls, now, bnow = f["falls"], f["bench_falls"], f["below_now"], f["bench_below_now"]
     bm = _bm(f)
     big = rule_falls[0] if rule_falls else None
-    if now < -0.005:
+    # One test for the heading and the tiles, on the figure as shown (S203 rule 4): the heading said "at its peak"
+    # down to −0.5% while the tiles beside it read "Below its peak now −0.3%", "Not yet" (S264 C08-020).
+    below = now < 0 and not _fmt.reads_zero(now, 1, fraction=True)
+    if below:
         peak = f["current_peak"]
         # One verb for one event, "made back" (S203 bt.fall.1, dash.mom.6); the open case gives its depth too.
         h2 = f'The rule is <span class="dh-down">{e(_pc(-now))} below its {peak:%B %Y} peak</span>.'
@@ -709,15 +714,15 @@ def section_falls(f: dict) -> list:
             h2 += (f" Its max drawdown was {e(_pc(abs(big.depth)))}, made back by {e(_d(big.recovered))}." if big.recovered is not None
                    else f" Its max drawdown was {e(_pc(abs(big.depth)))}.")
     cur_days = f["current_days"]
-    needs = (1 / (1 + now) - 1) if now < 0 else 0.0
+    needs = (1 / (1 + now) - 1) if below else 0.0
     tiles = _kpis([
-        ("Below its peak now", _pcs(now), "dh-down" if now < 0 else "", f"{bm} {_pcs(bnow)}"),
+        ("Below its peak now", _pcs(now), "dh-down" if below else "", f"{bm} {_pcs(bnow)}"),
         ("Max DD", _pcs(big.depth) if big else "–", "dh-down",
          f"{bm} {_pcs(n500_falls[0].depth)}" if n500_falls else ""),
-        ("Days below its peak", f"{cur_days:,}" if now < 0 else "0", "dh-watch" if now < 0 else "",
-         f"since {_d(f['current_peak'])}" if now < 0 else "at its peak"),
-        ("Recovered", "Not yet" if now < 0 else "Yes", "dh-watch" if now < 0 else "dh-up",
-         f"needs {_pcs(needs)}" if now < 0 else ""),
+        ("Days below its peak", f"{cur_days:,}" if below else "0", "dh-watch" if below else "",
+         f"since {_d(f['current_peak'])}" if below else "at its peak"),
+        ("Recovered", "Not yet" if below else "Yes", "dh-watch" if below else "dh-up",
+         f"needs {_pcs(needs)}" if below else ""),
     ])
 
     def row(name, fl):
@@ -1034,17 +1039,23 @@ def section_trades_head(f: dict) -> list:
         return ['<div class="dh-sec">', _kick("6", "Trades"), '<h2 id="s-trades" class="dh-h2">No trade closed in this run.</h2></div>']
     won = ts["won"]
     pf = ts.get("profit_factor")
-    h2 = (f'{ts["closed"]:,} trades closed; ' + (f'<span class="dh-down">fewer than half won ({won:.0%})</span>.'
-                                                if won < 0.5 else f'<span class="dh-up">{won:.0%} won</span>.'))
+    pf_ok = _fmt._finite(pf) is not None
+    # Half up and compared as shown (glossary 12; S203 rule 4): `:.0%` rounded half to even, and 49.6% read "fewer
+    # than half won (50%)". A NaN median holding read "nan days", a NaN profit factor "nan×" (S264 C08-021).
+    won_s = _pc(won, 0)
+    half = _fmt._finite(won) is not None and _fmt.half_up(_fmt._percent(won, True), 0) < 50
+    h2 = (f'{ts["closed"]:,} trades closed; ' + (f'<span class="dh-down">fewer than half won ({won_s})</span>.'
+                                                if half else f'<span class="dh-up">{won_s} won</span>.'))
     # Only when it is true (S203 bt.trd.2): it was printed whatever the profit factor.
-    if pf is not None and np.isfinite(pf) and pf > 1:
-        h2 += f" The winners paid for the losers: gains were {pf:.2f} times the losses."
+    if pf_ok and pf > 1:
+        h2 += f" The winners paid for the losers: gains were {_ratio(pf)} times the losses."
+    md = ts.get("median_days")
     tiles = _kpis([
         ("Trades closed", f"{ts['closed']:,}", "", f"{ts['open']} still held"),
-        ("Won", f"{won:.0%}", "", "of closed trades"),
-        ("Median holding", f"{ts['median_days']:.0f} days", "", "entry fill to exit fill"),
+        ("Won", won_s, "", "of closed trades"),
+        ("Median holding", "–" if _fmt._finite(md) is None else f"{_fmt.fixed(md, 0)} days", "", "entry fill to exit fill"),
         ("Median trade", _pcs(ts["median_return"]), _t(ts["median_return"]), f"mean {_pcs(ts['mean_return'])}"),
-        ("Gains over losses", f"{pf:.2f}×" if pf else "–", "", "each trade weighted by its size at entry"),
+        ("Gains over losses", f"{_ratio(pf)}×" if pf_ok and pf else "–", "", "each trade weighted by its size at entry"),
     ])
     # Restored S239 item 8 (owner, 28 Nov 2026: "Restore the 9"): a row of four, as Portfolio's trade tiles.
     tiles += _kpis([

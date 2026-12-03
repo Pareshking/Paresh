@@ -186,7 +186,9 @@ def build_portfolio_tracker(
 
     as_of = pd.to_datetime(book.attrs.get("as_of"), errors="coerce")
     if pd.isna(as_of):
-        as_of = pd.Timestamp.now().normalize()
+        # India's date, as `today` above: the runner's clock is UTC and read a day short before 05:30 IST
+        # (S264 C09-013).
+        as_of = pd.Timestamp(ist_now().date())
     out["Holding Days"] = (as_of - entry).dt.days.fillna(0).astype(int)
 
     if prices is not None and not prices.empty and len(prices.index) >= 2:

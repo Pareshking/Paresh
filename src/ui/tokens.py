@@ -193,8 +193,10 @@ def serif_face_css(fonts_css: str) -> str:
 
 C = SimpleNamespace(**PALETTE)
 
-_VAR = re.compile(r"var\(--(c|fs|sp|r|sh)-([a-z0-9_]+)\)")
-_GROUPS = {"c": PALETTE, "fs": TYPE, "sp": SPACE, "r": RADIUS, "sh": SHADOW}
+_VAR = re.compile(r"var\(--(c|fs|sp|r|sh|font)-([a-z0-9_]+)\)")
+# The fonts too (S264 C07-010): `var(--font-ui)` went into the framed tables untouched, where no :root defines it.
+_GROUPS = {"c": PALETTE, "fs": TYPE, "sp": SPACE, "r": RADIUS, "sh": SHADOW,
+           "font": {k: v for k, v in FONTS.items() if k != "font_css"}}
 
 
 def css_root() -> str:
@@ -212,7 +214,7 @@ def resolve(text: str) -> str:
     """Write the theme into text bound for a frame or a canvas chart.
 
     A frame is its own document and cannot see the page's variables, so every
-    `var(--c-…)`, `var(--fs-…)`, `var(--sp-…)`, `var(--r-…)` and `var(--sh-…)`
+    `var(--c-…)`, `var(--fs-…)`, `var(--sp-…)`, `var(--r-…)`, `var(--sh-…)` and `var(--font-…)`
     is replaced by its value. An unknown name raises, so a typo cannot ship as
     an invisible colour or a missing size.
     """

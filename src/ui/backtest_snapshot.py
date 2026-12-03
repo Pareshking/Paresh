@@ -121,9 +121,17 @@ def load(k: str) -> dict | None:
         return None
 
 
+# A temp file older than this is a writer that failed or died; a younger one may be another writer's, mid-write.
+PART_STALE_S = 600
+
+
 def save(snapshot: dict) -> bool:
     """Write the snapshot (a temp file, then a rename, so a reader never sees half of one); older keys go.
-    Never raises: the page has already drawn, so a failure here only costs the next reader the run."""
+    Never raises: the page has already drawn, so a failure here only costs the next reader the run.
+
+    A failed write removes its temp file, and the clean-up takes leftover temp files as well as older keys: the
+    `.part` files were never removed, and the failure was logged at INFO (S264 C06-010)."""
+    tmp = None
     try:
         raw = dumps(snapshot)
         d = _dir()
@@ -135,8 +143,26 @@ def save(snapshot: dict) -> bool:
         for old in d.glob("*.json"):
             if old != target:
                 old.unlink(missing_ok=True)
+        _drop_stale_parts(d)
         logger.info("Backtest default kept: %s (%d bytes).", snapshot["key"][:12], len(raw))
         return True
     except (OSError, TypeError, ValueError) as exc:
-        logger.info("Backtest default not kept (%s: %s).", type(exc).__name__, exc)
+        if tmp is not None:
+            try:
+                tmp.unlink(missing_ok=True)
+            except OSError:
+                pass
+        logger.warning("Backtest default not kept (%s: %s).", type(exc).__name__, exc)
         return False
+
+
+def _drop_stale_parts(d: Path, now: float | None = None) -> None:
+    """Remove temp files left by a writer that failed or died, PART_STALE_S after they were last written."""
+    import time
+    now = time.time() if now is None else now
+    for part in d.glob("*.part"):
+        try:
+            if now - part.stat().st_mtime > PART_STALE_S:
+                part.unlink(missing_ok=True)
+        except OSError:
+            continue

@@ -15,11 +15,13 @@ from src.ui.widget_state import mirror_key, remember
 from src.ui.system_param import keep_system_only, stock_href
 
 from src.core.config import SHORT_FORMS
+from src.core.logger import logger
 from src.core.market_time import ist_now
 from src.ui.components import (
     compute_signals,
     data_freshness,
     gap_count,
+    unchecked_freshness,
     signal_chips_html,
     to_bool_mask,
 )
@@ -547,7 +549,10 @@ def render_ranking_view(
                              history_prices if history_prices is not None else adj_close)
     # Sessions at a new 52-week high in the last month and three: a stock that
     # keeps making them is strong.
-    _nh = _new_high_counts(f"{adj_close.index[-1]}_{_frame_key(adj_close.iloc[:0])}", adj_close)
+    # Keyed on the cells, not the last date and the columns: an intraday refresh or a restatement kept that key
+    # and served the old counts (S264 C09-040; market_view.py says the same of its breadth).
+    from src.engine.pipeline import known_fingerprint
+    _nh = _new_high_counts(known_fingerprint(adj_close), adj_close)
     view["New Highs 1M"] = view["Symbol"].map(_nh["1M"]).fillna(0).astype(int)
     view["New Highs 3M"] = view["Symbol"].map(_nh["3M"]).fillna(0).astype(int)
     if selected_search and str(selected_search).strip():
@@ -833,7 +838,7 @@ def screener_universe() -> str:
             if extra_loader.extra_members(SYSTEM_1000).empty:
                 return UNIVERSE_SHORT[SYSTEM_750]
         except Exception:  # noqa: BLE001 -- the name only; the page draws either way
-            pass
+            logger.warning("Screener: the Nifty 1000 list could not be read for the lede", exc_info=True)
     return UNIVERSE_SHORT.get(system, "750")
 
 
@@ -925,6 +930,7 @@ def qualified_trail(prices: pd.DataFrame | None, rank_df: pd.DataFrame) -> dict 
         syms = tuple(str(x) for x in rank_df["Symbol"])
         return _qualified_trail(f"{known_fingerprint(prices)}_{hash(syms)}", prices, syms)
     except Exception:  # noqa: BLE001 -- a failure costs the two columns, never the Screener
+        logger.warning("Screener: the qualified-place trail could not be worked out", exc_info=True)
         return None
 
 
@@ -946,14 +952,16 @@ def data_line(rank_df: pd.DataFrame, adj_close: pd.DataFrame | None) -> str:
     short_n = int((rank_df.get("Short History", pd.Series(dtype=str)) == "Yes").sum())
     line = (f"{when}{len(rank_df):,} stocks ranked; {gap_count(rank_df)} with a price gap, "
             f"{short_n} with a short history.")
+    # A failed check reads "Prices carry no date, so they may be old", not as current (S264 C09-042).
     behind = []
     try:
-        for item in data_freshness() or []:
-            label = str(item.get("label") or "")
-            if item.get("stale") and "ranked from" not in label.lower():
-                behind.append(html.escape(behind_phrase(item)))
-    except Exception:  # noqa: BLE001
-        behind = []
+        items = data_freshness() or []
+    except Exception:  # noqa: BLE001 -- a warning line, never a reason to lose the Screener
+        items = unchecked_freshness("Screener data line")
+    for item in items:
+        label = str(item.get("label") or "")
+        if item.get("stale") and "ranked from" not in label.lower():
+            behind.append(html.escape(behind_phrase(item)))
     extra = (' <span class="cau" style="color:var(--c-caution)"><span class="warn-word">Late:</span> ' + "; ".join(behind) + ".</span>") if behind else ""
     return f'<p class="qp-note" style="margin-top:28px">{html.escape(line)}{extra}</p>'
 

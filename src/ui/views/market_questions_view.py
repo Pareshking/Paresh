@@ -99,9 +99,9 @@ def _tone(a: mq.Answer) -> str:
     return "up" if a.score >= mq.LEAN_AT else "down" if a.score <= -mq.LEAN_AT else ""
 
 
-@st.cache_data(show_spinner=False, ttl=3600)
 def _past_stamp() -> str:
-    """The breadth history file's revision, for cache keys."""
+    """The breadth history file's revision, for cache keys. Not cached itself: a stat is cheap, and a cached stamp
+    kept the old key for up to an hour after the nightly rewrite (S264 C09-027)."""
     from src.engine import pit_breadth
     f = Path(_pack(pit_breadth.FILE))   # the pack's copy when it has one: a new pack, a new key
     return f"{f}:{f.stat().st_mtime}" if f.exists() else "-"

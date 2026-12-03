@@ -110,13 +110,24 @@ def group_heading(key: str, ln: Lines) -> tuple[str, str]:
     }[key]
 
 
+def fail_words(above_ema: bool, near_high: bool) -> str:
+    """Why a stock has no qualified place, from its two ticks: the Watchlist's row and the sentence for a renamed
+    symbol read the same (S264 C07-013: a row with both ticks missing read "fails the 52W-high filter" in one and
+    "fails both filters" in the other). Both ticks passing with no place names no filter."""
+    if not above_ema and not near_high:
+        return "fails both filters"
+    if not above_ema:
+        return "fails the 50D EMA filter"
+    if not near_high:
+        return "fails the 52W-high filter"
+    return "has no qualified place"
+
+
 def place_note(q, held: bool, above_ema: bool, near_high: bool, ln: Lines) -> str:
     """How far a stock is from its line, in words that repeat no column's figure."""
     g = group_of(q, ln)
     if g == FAILS:
-        if not above_ema and not near_high:
-            return "fails both filters"
-        return "fails the 50D EMA filter" if not above_ema else "fails the 52W-high filter"
+        return fail_words(above_ema, near_high)
     q = int(q)
     if g == TOP:
         text = (f"the {fmt_ordinal(q)}, the last place the book buys" if q == ln.buy
@@ -203,8 +214,9 @@ def grouped(view: pd.DataFrame, plan: BookPlan | None, ln: Lines) -> tuple[pd.Da
 
     qcol = pd.to_numeric(col("Qualified Rank", float("nan")), errors="coerce")
     v["_g"] = [group_of(q, ln) for q in qcol]
+    # A missing tick column is a failed filter, as qualified_ranks reads it (S264 C07-013: it defaulted to a pass).
     v["Place Note"] = [place_note(q, bool(h), _tick(a), _tick(n), ln) for q, h, a, n in zip(
-        qcol, col("Held", False), col("Above 50 EMA", True), col("Near 52W High", True))]
+        qcol, col("Held", False), col("Above 50 EMA", False), col("Near 52W High", False))]
     v["Plan"] = [plan.word(str(s)) if plan is not None else MISSING for s in v["Symbol"]]
     # The index cell shows the first tag; the systems' own tags get their names here.
     v["Index Name"] = [SYSTEM_TAGS.get(str(x).split(",")[0].strip(), "") for x in col("Indices", "")]
@@ -324,9 +336,7 @@ def _ranked_words(sym: str, rank_df: pd.DataFrame, universe: str, ln: Lines) -> 
     row = rank_df[rank_df["Symbol"] == sym].iloc[0]
     q = qualified_ranks(rank_df).get(sym)
     if q is None or pd.isna(q):
-        a, n = _tick(row.get("Above 50 EMA")), _tick(row.get("Near 52W High"))
-        tail = ("fails both filters" if not a and not n else
-                "fails the 50D EMA filter" if not a else "fails the 52W-high filter")
+        tail = fail_words(_tick(row.get("Above 50 EMA")), _tick(row.get("Near 52W High")))
     else:
         tail = f"is {fmt_ordinal(int(q))} among the qualified"
     return f"{sym} ranks {fmt_ordinal(int(row['Rank']))} of the {len(rank_df):,} and {tail}."
@@ -393,12 +403,13 @@ def not_ranked(symbols: list, rank_df: pd.DataFrame, *, universe: str, members=(
     for sym in symbols:
         if sym in ranked:
             continue
-        new, seen = sym, set()
+        new, seen, last = sym, set(), sym
         while new in step and new not in seen and sym not in listed:
             seen.add(new)
-            new = step[new]
+            last, new = new, step[new]
         if new != sym:
-            when = dates.get(sym)
+            # The date of the step to the ticker named, not of the first rename (S264 C07-012).
+            when = dates.get(last)
             name = ""
             if new in ranked and "Company Name" in rank_df.columns:
                 nm = str(rank_df.loc[rank_df["Symbol"] == new, "Company Name"].iloc[0] or "").strip()

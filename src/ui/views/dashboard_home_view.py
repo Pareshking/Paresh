@@ -189,7 +189,10 @@ def how(what: str, read: str, head: list[str], rows: list[list[str]]) -> str:
 def _read_csv(path: Path, **kw) -> pd.DataFrame | None:
     try:
         return pd.read_csv(_pack(path), **kw)
-    except (OSError, ValueError):
+    except (OSError, ValueError) as exc:
+        # Said in the log, with the file: a missing or broken file dropped its section with no word anywhere
+        # (S264 C08-045). What the page says in its place is the owner's (TODO).
+        logger.warning("Dashboard: %s not read (%s: %s)", Path(path).name, type(exc).__name__, exc)
         return None
 
 
@@ -779,7 +782,7 @@ def split_parts(split: dict | None) -> list:
     body = "".join(
         f'<tr><th scope="row">{e(r["label"])}</th><td class="dh-num dh-muted">{e(sg(r["ago"]))}</td>'
         f'<td class="dh-num dh-b {tone(r["now"])}">{e(sg(r["now"]))}</td>'
-        f'<td class="dh-num dh-muted">{e(_fmt.fixed(r["pct"], 0))}th</td></tr>' for r in rows)
+        f'<td class="dh-num dh-muted">{e(_ordinal(r["pct"]))}</td></tr>' for r in rows)
     out = [f'<div class="dh-sec dh-sec-cont"><div class="dh-cap"><b>{split_head(rows)}</b><span>12 months to the '
            f'{month:%b %Y} month-end, each against the Nifty 500, points</span></div>'
            '<div class="dh-scroll"><table class="dh-tab dh-tab-s"><thead><tr><th scope="col">Against the Nifty 500</th>'
@@ -795,7 +798,7 @@ def split_parts(split: dict | None) -> list:
         if d2 is not None:
             s2 = d2["series"].reindex(x["series"].index)
             spec["series"].append({"name": "Ranks 51–100", "color": "muted", "width": 1.2,
-                                   "values": [None if pd.isna(v) else round(float(v), 1) for v in s2]})
+                                   "values": [None if pd.isna(v) else float(v) for v in s2]})   # rounded once, by the kit (S264 C06-023)
         spec["bands"][0].pop("label", None)   # the two lines fill both ends here: the band is named in the caption
         out += [f'<p class="dh-note">Shaded: the top 50’s usual range, {e(f1(x["q25"]))} to {e(f1(x["q75"]))} points.</p>',
                 Chart("lines", {**spec, "range": SPLIT_RANGE},
@@ -1853,7 +1856,8 @@ def _brief(bm: di.BookMonth, n_sells: int, check, signals: list[dict], average, 
 def _load_tests() -> dict:
     try:
         return json.loads(Path(_pack(FILES["tests"])).read_text())
-    except (OSError, ValueError):
+    except (OSError, ValueError) as exc:
+        logger.warning("Dashboard: signal tests not read (%s: %s)", type(exc).__name__, exc)   # S264 C08-045
         return {}
 
 
@@ -1924,6 +1928,7 @@ def _qualify_today(adj_close: pd.DataFrame | None, as_of: pd.Timestamp) -> dict:
         # px is adj_close cut at as_of, so the whole frame's fingerprint and the cut name it (S208).
         return _qualify_cached(f"{known_fingerprint(adj_close)}_to{px.index[-1]}_{dates}", px, dates)
     except Exception:  # noqa: BLE001 -- the row falls back to month-ends, said on the page
+        logger.warning("Dashboard: today's qualified share not computed", exc_info=True)   # S264 C08-045
         return {}
 
 
@@ -2081,7 +2086,11 @@ def _book_sizes(risk) -> dict[str, float]:
 
 
 def _ordinal(v: float) -> str:
-    n = int(round(v))
+    """"1st", "22nd", "13th", half up as every figure (glossary 12; S264 C08-038: the split table printed "1th",
+    "22th", and `round()` here went half to even); "–" when missing."""
+    if _fmt._finite(v) is None:
+        return _fmt.DASH
+    n = int(_fmt.half_up(v, 0))
     return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
 
 
@@ -2109,6 +2118,7 @@ def _nse_close(key: str) -> pd.Series:
         f = indices_data.frames()
         return f.close[key].dropna() if f is not None and key in f.close else pd.Series(dtype=float)
     except Exception:  # noqa: BLE001 -- a missing copy reads "–", it does not stop the Dashboard
+        logger.warning("Dashboard: NSE index close %s not read", key, exc_info=True)   # S264 C08-045
         return pd.Series(dtype=float)
 
 
@@ -2120,6 +2130,7 @@ def _indices_glance(as_of: pd.Timestamp) -> list:
         f = None if f is None else f.until(as_of)
         rows = [] if f is None or f.close.empty else indices_glance_rows(f)
     except Exception:  # noqa: BLE001 -- the Dashboard draws without this card rather than fail
+        logger.warning("Dashboard: valuation and styles card not built", exc_info=True)   # S264 C08-045
         rows, f = [], None
     return [(f"Valuation and styles, {f.as_of:%-d %b}", (page_href("indices"), "Indices"), rows)] if rows else []
 
@@ -2134,8 +2145,11 @@ def _glance(closes, as_of, hist, risk, n500, record_risk=None, book_sessions: in
            for k in (bi.TOTAL_MARKET, "nifty50", "midcap150", "smallcap250", "microcap250")]
     a50, a200 = hist["above_50"], hist["above_200"]
     t50, t200 = di.trail_of(a50, as_of), di.trail_of(a200, as_of)
-    rows_b = [("Above their 200D EMA", f"{t200[2]:.0f}% ({t200[1]:.0f}% a month ago)", ""),
-              ("Above their 50D EMA", f"{t50[2]:.0f}% ({t50[1]:.0f}% a month ago)", "")]
+    # `trail_of` gives None for a date with no reading (a young universe, a short frame): "–", not a TypeError that
+    # took the Dashboard down at its last card; half up as everywhere else (glossary 12; S264 C08-048).
+    share = lambda v: _fmt.DASH if _fmt._finite(v) is None else f"{_fmt.fixed(v, 0)}%"   # noqa: E731
+    rows_b = [("Above their 200D EMA", f"{share(t200[2])} ({share(t200[1])} a month ago)", ""),
+              ("Above their 50D EMA", f"{share(t50[2])} ({share(t50[1])} a month ago)", "")]
     rr = record_risk
     rows_r = [(f"Beta, {rr.label[0].lower()}{rr.label[1:]}" if rr else "Beta", f"{rr.beta:.1f}" if rr else "–", ""),
               ("Volatility, a year", f"{rr.vol:.1f}% vs {rr.market_vol:.1f}%" if rr else "–",

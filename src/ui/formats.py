@@ -63,7 +63,10 @@ def half_up(v: float, digits: int = 0) -> Decimal:
     """v rounded half away from zero on its decimal value: 892.5 -> 893, -2.45 -> -2.5, 0.05 -> 0.1.
 
     Decimal(repr(v)) reads the number as it is written (2.45, not 2.4500000000000001776...), and
-    ROUND_HALF_UP is half away from zero. Display only: the value itself is never stored rounded."""
+    ROUND_HALF_UP is half away from zero. Display only: the value itself is never stored rounded.
+
+    A rounding primitive for a finite number; the formatters below are the guard for a missing one (S264 C06-001:
+    `fixed`, `signed`, `moved` print "–" and `reads_zero` is False for None, NaN, pd.NA or infinity)."""
     d = v if isinstance(v, Decimal) else Decimal(repr(float(v)))
     return d.quantize(Decimal(1).scaleb(-digits), rounding=ROUND_HALF_UP)
 
@@ -96,13 +99,19 @@ def signed(v: float | Decimal, digits: int = 1, plus: bool = True) -> str:
 
 def reads_zero(v: float, digits: int = 1, fraction: bool = False) -> bool:
     """True when v shows as 0.0 at ``digits`` places: the one test for "level" in a sentence (S203 rule 4).
-    fraction=True reads v as a share (0.0004 shows as 0.0%)."""
+    fraction=True reads v as a share (0.0004 shows as 0.0%). False for a missing value (None, NaN, pd.NA,
+    infinity), which shows as "–", not 0.0 (S264 C06-001: None raised TypeError and infinity InvalidOperation)."""
+    if not isinstance(v, Decimal) and _finite(v) is None:
+        return False
     return half_up(abs(_percent(v, fraction)), digits) == 0
 
 
 def moved(v: float, digits: int = 1, unit: str = "%", fraction: bool = False) -> str:
     """A return in a sentence, the sign in a word and the figure unsigned (S203 rule 2):
-    "up 5.5%", "down 1.2%", "unchanged" when it shows as 0.0. fraction=True takes 0.055 for 5.5%."""
+    "up 5.5%", "down 1.2%", "unchanged" when it shows as 0.0. fraction=True takes 0.055 for 5.5%.
+    "–" for a missing value (S264 C06-001: NaN read "down –%", None and infinity raised)."""
+    if not isinstance(v, Decimal) and _finite(v) is None:
+        return DASH
     if reads_zero(v, digits, fraction):
         return "unchanged"
     return f"{'up' if v > 0 else 'down'} {fixed(abs(v), digits, fraction)}{unit}"
@@ -158,6 +167,25 @@ def crore(x, plus: bool = True) -> str:
             body = f"{indian_group(int(k))} Cr"
     sign = "" if r == 0 else MINUS if v < 0 else ("+" if plus else "")
     return f"{sign}₹{body}"
+
+
+def lakh(x) -> str:
+    """A rupee sum in lakh below a crore, in crore from it, as Actions writes trade sums (owner, 22 Nov 2026:
+    "₹34,05,000" was "completely opposite"): "₹34.1 lakh", "₹1.25 Cr", "−₹2.0 lakh".
+
+    The band is chosen on the rounded figure, so ₹99,96,000 reads "₹1.00 Cr", not "₹100.0 lakh", and the sign
+    comes before the ₹ after rounding (S264 C08-004). "–" when missing."""
+    v = _finite(x)
+    if v is None:
+        return DASH
+    a = Decimal(repr(abs(v)))
+    r = half_up(a / 100000, 1)
+    if r < 100:
+        body = f"{r:.1f} lakh"
+    else:
+        r = half_up(a / 10000000, 2)
+        body = f"{r:.2f} Cr"
+    return f"{MINUS if v < 0 and r != 0 else ''}₹{body}"
 
 
 def inr(x, decimals: int = 0, plus: bool = False) -> str:

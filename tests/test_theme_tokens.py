@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from src.ui.tokens import PALETTE, C, css_root, resolve
+from src.ui.tokens import FONTS, PALETTE, C, css_root, resolve
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -49,9 +49,12 @@ def test_no_palette_colour_is_written_out_by_hand_in_the_ui():
 
 
 def test_resolve_writes_colours_in_and_refuses_an_unknown_name():
-    assert resolve("a{color:var(--c-up)} b{x:var(--font-mono)}") == f"a{{color:{C.up}}} b{{x:var(--font-mono)}}"
+    # The fonts are written in too (S264 C07-010): a frame defines no --font-…, so var(--font-mono) was a dead rule.
+    assert resolve("a{color:var(--c-up)} b{x:var(--font-mono)}") == f"a{{color:{C.up}}} b{{x:{FONTS['mono']}}}"
     with pytest.raises(KeyError):
         resolve("var(--c-not_a_colour)")
+    with pytest.raises(KeyError):
+        resolve("var(--font-not_a_face)")
     assert css_root().startswith(":root {") and f"--c-ink: {C.ink};" in css_root()
 
 

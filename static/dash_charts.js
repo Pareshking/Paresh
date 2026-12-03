@@ -14,11 +14,18 @@ const dlong = s => { const [y,m,d] = s.split('-'); return `${+d} ${MON[+m-1]} ${
    decimal form is shifted, rounded as a positive number and shifted back. */
 const rnd = (v, dp=0) => { const a = Math.abs(v), t = String(a);
   const r = /e/.test(t) ? +a.toFixed(dp) : +(Math.round(+(t + 'e' + dp)) + 'e-' + dp); return v < 0 && r ? -r : r; };
-const fx = (v, dp=1) => { const r = rnd(v, dp); return (r < 0 ? '−' : '') + Math.abs(r).toFixed(dp); };   // plain, true minus
-const grp = (v, dp=0) => { const r = rnd(v, dp); return (r < 0 ? '−' : '') + Math.abs(r).toLocaleString('en-IN', {minimumFractionDigits: dp, maximumFractionDigits: dp}); };
+/* A figure that is not there: null, undefined, NaN or infinite. Every formatter below prints "–" for one, and a
+   unit ("%", "₹") is added only to a figure that is there (S264 C07-019: fx(null) read "0.0", sg(null) + '%' "–%"). */
+const na = v => v == null || !Number.isFinite(+v);
+const fx = (v, dp=1) => { if (na(v)) return '–'; const r = rnd(v, dp); return (r < 0 ? '−' : '') + Math.abs(r).toFixed(dp); };   // plain, true minus
+const grp = (v, dp=0) => { if (na(v)) return '–'; const r = rnd(v, dp); return (r < 0 ? '−' : '') + Math.abs(r).toLocaleString('en-IN', {minimumFractionDigits: dp, maximumFractionDigits: dp}); };
 /* A price for display (S173, owner 22 Nov 2026): whole rupees at any level, Indian grouping. */
-const pxf = v => v==null ? '–' : grp(v, 0);
-const sg = (v,dp=1) => { if (v==null) return '–'; const r = rnd(v, dp); return (r>0?'+':r<0?'−':'') + Math.abs(r).toFixed(dp); };
+const pxf = v => na(v) ? '–' : grp(v, 0);
+const sg = (v,dp=1) => { if (na(v)) return '–'; const r = rnd(v, dp); return (r>0?'+':r<0?'−':'') + Math.abs(r).toFixed(dp); };
+const pc = (v, dp=1) => na(v) ? '–' : fx(v, dp) + '%';        // "12.3%"
+const spc = (v, dp=1) => na(v) ? '–' : sg(v, dp) + '%';       // "+12.3%"
+const rs = v => na(v) ? '–' : '₹' + pxf(v);                   // "₹2,906"
+const dif = (a, b) => na(a) || na(b) ? null : a - b;          // a gap only between two figures that are there
 // ₹ crore in Indian words, as formats.crore writes them (glossary 5; S193 E): ₹1.34 lakh Cr, ₹38,000 Cr,
 // ₹954 Cr. The band is chosen on the rounded figure (99,600 reads ₹1.00 lakh Cr, not ₹1,00,000 Cr) and the
 // sign after rounding (0.3 reads ₹0 Cr, not +₹0 Cr); a missing value reads –.
@@ -54,13 +61,15 @@ let uid=0;
 function linePane(el, o){
   const W = Math.max(280, el.clientWidth), H = o.height, padL = o.padL ?? 46, padR = o.padR ?? 12, padT = 10, padB = o.noX ? 6 : 24;
   el.querySelector('svg')?.remove(); const svg = mk('svg',{viewBox:`0 0 ${W} ${H}`,height:H,'aria-hidden':'true'}); el.prepend(svg);
-  const n=o.dates.length, all=o.series.flatMap(s=>s.values.filter(v=>v!=null));
+  const n=o.dates.length, all=o.series.flatMap(s=>s.values.filter(v=>!na(v)));
   let lo=Math.min(...all,...(o.levels||[]).map(l=>l.v)), hi=Math.max(...all,...(o.levels||[]).map(l=>l.v));
+  if(!Number.isFinite(lo)||!Number.isFinite(hi)){lo=0;hi=1;}   // no figure at all: an empty scale, not NaN
   if(o.range){lo=o.range[0];hi=o.range[1];} else {const pad=(hi-lo)*0.08;lo-=pad;hi+=pad;}
+  if(hi===lo){lo-=0.5;hi+=0.5;}   // one value throughout: a span, as niceTicks gives itself
   const X=i=>padL+(W-padL-padR)*(n<2?0:i/(n-1)), Y=v=>padT+(H-padT-padB)*(1-(v-lo)/(hi-lo));
   for(const b of o.bands||[]){ const bx=b.i>0?X(Math.min(b.i,n-1)):padL; mk('rect',{x:bx,width:Math.max(0,W-padR-bx),y:Y(b.to),height:Y(b.from)-Y(b.to),fill:b.fill},svg);
     // Its label just above the band, at whichever end the lines leave clear (the end whose highest point is lower).
-    if(b.label){ const k=Math.max(1,Math.round(n*.3)), top=a=>Math.max(...o.series.flatMap(x=>a(x.values).filter(v=>v!=null)));
+    if(b.label){ const k=Math.max(1,Math.round(n*.3)), top=a=>Math.max(...o.series.flatMap(x=>a(x.values).filter(v=>!na(v))));
       const right=top(v=>v.slice(-k))<top(v=>v.slice(0,k));
       const t=mk('text',{x:right?W-padR-6:padL+6,y:Y(b.to)-6,'text-anchor':right?'end':'start',class:'lbl-band'},svg); t.textContent=b.label; } }
   for(const t of (o.tickVals||niceTicks(lo,hi,o.ticks||4))){ if(t<lo||t>hi) continue;
@@ -74,7 +83,8 @@ function linePane(el, o){
       if(lab===prevL||(!o.xfmt&&y===prevY&&MON[+m-1]===prevL)) continue; prevY=y; prevL=o.xfmt?lab:MON[+m-1];  // a month is named once
       const t=mk('text',{x:X(i),y:H-6,'text-anchor':i===0?'start':'middle'},svg); t.textContent=lab; } }
   for(const s of o.series){
-    const pts=s.values.map((v,i)=>v==null?null:[X(i),Y(v)]).filter(Boolean);
+    const pts=s.values.map((v,i)=>na(v)?null:[X(i),Y(v)]).filter(Boolean);
+    if(!pts.length) continue;   // a series with no figure draws nothing (pts.at(-1) threw)
     if(s.area){ const id='g'+(++uid); const g=mk('linearGradient',{id,x1:0,x2:0,y1:0,y2:1},mk('defs',{},svg));
       mk('stop',{offset:'0%','stop-color':s.color,'stop-opacity':.28},g); mk('stop',{offset:'100%','stop-color':s.color,'stop-opacity':0},g);
       const base=Y(o.areaBase??lo); mk('path',{d:smooth(pts)+`L${pts.at(-1)[0]},${base}L${pts[0][0]},${base}Z`,fill:`url(#${id})`},svg); }
@@ -90,21 +100,23 @@ function linePane(el, o){
   return { n, X, padL, padR, W,
     show(i){ if(i==null){cross.setAttribute('opacity',0);dots.forEach(d=>d.setAttribute('opacity',0));return;}
       cross.setAttribute('x1',X(i));cross.setAttribute('x2',X(i));cross.setAttribute('opacity',.55);
-      o.series.forEach((s,k)=>{const v=s.values[i]; if(v==null){dots[k].setAttribute('opacity',0);return;} dots[k].setAttribute('cx',X(i));dots[k].setAttribute('cy',Y(v));dots[k].setAttribute('opacity',1);}); },
+      o.series.forEach((s,k)=>{const v=s.values[i]; if(na(v)){dots[k].setAttribute('opacity',0);return;} dots[k].setAttribute('cx',X(i));dots[k].setAttribute('cy',Y(v));dots[k].setAttribute('opacity',1);}); },
     index(px){ return Math.max(0,Math.min(n-1,Math.round((px-padL)/(W-padL-padR)*(n-1)))); } };
 }
 
 /* A bar pane: labels, values; colours by sign; rounded ends; others dim under the pointer. */
 function barPane(el,o){
-  const W=Math.max(280,el.clientWidth),H=o.height,padL=6,padR=o.padR??52,padT=14,padB=o.valueLabels&&Math.min(...o.values)<0?36:24;
+  const vals=o.values.filter(v=>!na(v));   // the bars that are there; a missing one leaves its slot empty
+  const W=Math.max(280,el.clientWidth),H=o.height,padL=6,padR=o.padR??52,padT=14,padB=o.valueLabels&&Math.min(0,...vals)<0?36:24;
   el.querySelector('svg')?.remove(); const svg=mk('svg',{viewBox:`0 0 ${W} ${H}`,height:H,'aria-hidden':'true'}); el.prepend(svg);
   const v2=(o.values2||[]).filter(v=>v!=null);   // a second series beside the first, where it exists (domestic flows)
   // Stacked on one column: a second value of the same sign sits beyond the first; of the other sign it runs from zero.
-  const ends=o.values.map((v,i)=>{ const u=o.values2?o.values2[i]:null; if(u==null) return [v]; return (u>=0)===(v>=0)?[v+u]:[v,u]; }).flat();
+  const ends=o.values.map((v,i)=>{ if(na(v)) return []; const u=o.values2?o.values2[i]:null; if(u==null) return [v]; return (u>=0)===(v>=0)?[v+u]:[v,u]; }).flat();
   const bnd=o.band||[];   // the usual range [low, high, label], shaded behind the bars (tipsheet benchmark, 21 Nov 2026)
   const dv=(o.dots||[]).filter(v=>v!=null), n=o.values.length, room=o.valueLabels?1.22:1.08;   // headroom; not the module's fx formatter
-  let lo=Math.min(0,...o.values,...ends,...dv,...bnd.slice(0,2))*room, hi=Math.max(0,...o.values,...ends,...dv,...bnd.slice(0,2))*room;
+  let lo=Math.min(0,...vals,...ends,...dv,...bnd.slice(0,2))*room, hi=Math.max(0,...vals,...ends,...dv,...bnd.slice(0,2))*room;
   if(o.range){lo=o.range[0];hi=o.range[1];}
+  if(hi===lo) hi=lo+1;   // every bar 0: a span, as niceTicks gives itself (Y divided by zero)
   const Y=v=>padT+(H-padT-padB)*(1-(v-lo)/(hi-lo)), bw=(W-padL-padR)/n, gap=Math.min(6,bw*.28);
   if(bnd.length){ mk('rect',{x:padL,width:W-padL-padR,y:Y(bnd[1]),height:Math.max(1,Y(bnd[0])-Y(bnd[1])),fill:css('--fill')},svg);
     if(bnd[2]){ const t=mk('text',{x:padL+4,y:Y(bnd[1])+12,class:'lbl-band'},svg); t.textContent=bnd[2]; } }
@@ -117,7 +129,8 @@ function barPane(el,o){
     const d=up?`M${x},${y0}V${top+rr}Q${x},${top} ${x+rr},${top}H${x+w-rr}Q${x+w},${top} ${x+w},${top+rr}V${y0}Z`
               :`M${x},${y0}V${y1-rr}Q${x},${y1} ${x+rr},${y1}H${x+w-rr}Q${x+w},${y1} ${x+w},${y1-rr}V${y0}Z`;
     return mk('path',{d,fill},svg); };
-  o.values.forEach((v,i)=>{ const x=padL+i*bw+gap/2, w=Math.max(1,bw-gap), y0=Y(0), y1=Y(v), h=Math.abs(y1-y0);
+  o.values.forEach((v,i)=>{ if(na(v)){ bars.push({style:{}}); return; }   // a slot kept, so show(i) stays on its bar
+    const x=padL+i*bw+gap/2, w=Math.max(1,bw-gap), y0=Y(0), y1=Y(v), h=Math.abs(y1-y0);
     const up=v>=0, top=up?y1:y0, rr=Math.min(r,h/2);
     const d=up?`M${x},${y0}V${top+rr}Q${x},${top} ${x+rr},${top}H${x+w-rr}Q${x+w},${top} ${x+w},${top+rr}V${y0}Z`
               :`M${x},${y0}V${y1-rr}Q${x},${y1} ${x+rr},${y1}H${x+w-rr}Q${x+w},${y1} ${x+w},${y1-rr}V${y0}Z`;
@@ -128,10 +141,10 @@ function barPane(el,o){
   (o.dots||[]).forEach((v,i)=>{ if(v!=null) mk('circle',{cx:padL+i*bw+bw/2,cy:Y(v),r:Math.max(2.5,Math.min(4,bw/5)),fill:css('--ink')},svg); });
   const step=Math.max(1,Math.ceil(n/Math.min(o.xn||6,Math.max(2,Math.floor((W-padL-padR)/78)))));
   for(let i=0;i<n;i+=step){ const first=i===0&&bw<40; const t=mk('text',{x:first?padL:padL+i*bw+bw/2,y:H-6,'text-anchor':first?'start':'middle'},svg); t.textContent=o.xlab(i); }
-  if(o.valueLabels){ o.values.forEach((v,i)=>{ const u=o.values2?o.values2[i]:null, inside=u!=null&&(u>=0)===(v>=0);
+  if(o.valueLabels){ o.values.forEach((v,i)=>{ if(na(v)) return; const u=o.values2?o.values2[i]:null, inside=u!=null&&(u>=0)===(v>=0);
     const t=mk('text',{x:padL+i*bw+bw/2,y:inside?(v>=0?Y(v)+13:Y(v)-5):(v>=0?Y(v)-5:Y(v)+13),'text-anchor':'middle',class:'lbl-v'},svg); t.textContent=o.valueLabels(v);
     t.setAttribute('style',inside?`fill:${css('--bg')};stroke:none`:`fill:${v>=0?css('--up'):css('--down')}`); }); }
-  if(o.markLast){ const i=n-1,v=o.values[i]; const t=mk('text',{x:padL+i*bw+bw/2,y:v>=0?Y(v)-5:Y(v)+13,'text-anchor':'end',class:'lbl-end'},svg); t.textContent=o.lastLabel; t.setAttribute('style',`fill:${v>=0?css('--up'):css('--down')}`); }
+  if(o.markLast&&!na(o.values[n-1])){ const i=n-1,v=o.values[i]; const t=mk('text',{x:padL+i*bw+bw/2,y:v>=0?Y(v)-5:Y(v)+13,'text-anchor':'end',class:'lbl-end'},svg); t.textContent=o.lastLabel; t.setAttribute('style',`fill:${v>=0?css('--up'):css('--down')}`); }
   return { n, W, X:i=>padL+i*bw+bw/2, show(i){ bars.forEach((b,k)=>b.style.opacity = i==null ? '' : (k===i?1:.3)); },
     index(px){ return Math.max(0,Math.min(n-1,Math.floor((px-padL)/bw))); } };
 }
@@ -281,7 +294,7 @@ R.bars = (card, s) => {
     markLast: !!s.lastLabel, lastLabel: s.lastLabel, padR: 38, valueLabels: s.valueLabels ? v => sg(v / (s.axisDiv || 1), s.vdp ?? 0) : null,
     levels: (s.levels || []).map(l => ({v: l, color: css('--up')})), band: s.band, dots: cut(s.dots), range: Array.isArray(s.range) ? s.range : s.yrange}); };
   REDRAW.push(draw); draw(); new ResizeObserver(draw).observe(el);
-  interact(card, () => [pane], $('.readout', card), j => { const k = from + j, v = s.values[k], c = v >= 0 ? css('--up') : css('--down');
+  interact(card, () => [pane], $('.readout', card), j => { const k = from + j, v = s.values[k], c = na(v) ? css('--muted') : v >= 0 ? css('--up') : css('--down');
     const lvl = s.levels && s.levels.length ? ' · ' + (v >= s.levels[0] ? s.above : v < 0 ? s.belowZero : s.between) : '';
     const items = [{name: s.unit + lvl, color: c, v: s.money ? inr(v) : sg(v, s.dp ?? 1), vcolor: c}];
     if (s.dots && s.dots[k] != null) items.push({name: s.dotName || '', color: css('--ink'), v: sg(s.dots[k], s.dp ?? 1), vcolor: css('--down')});
@@ -306,7 +319,7 @@ R.segbar = (card, s) => {
   bar.innerHTML = s.segs.map(([n, h, w, , , , g], i) => `<i role="listitem" class="seg-${g}${i % 2 ? ' alt' : ''}" style="flex:${w} 1 0" data-i="${i}" tabindex="0" aria-label="${esc(n)} ${w}%"><span>${esc(n)} ${rnd(w)}%</span></i>`).join('');
   const show = i => { bar.querySelectorAll('i').forEach(t => t.classList.toggle('dim', i != null && +t.dataset.i !== i));
     const [n, h, w, r6, r1, , g] = s.segs[i ?? 0];
-    ro(card, i == null ? 'Latest · the largest' : G[g], [{v: fx(w, 1) + '%', name: `${n}, ${h} holding${h > 1 ? 's' : ''}`}, {v: sg(r6) + ' · ' + sg(r1), cls: tone(r1), name: '6M · 1M'}]); };
+    ro(card, i == null ? 'Latest · the largest' : G[g], [{v: pc(w, 1), name: `${n}, ${h} holding${h > 1 ? 's' : ''}`}, {v: sg(r6) + ' · ' + sg(r1), cls: tone(r1), name: '6M · 1M'}]); };
   bar.querySelectorAll('i').forEach(t => { const i = +t.dataset.i; t.addEventListener('pointerenter', () => show(i)); t.addEventListener('pointerdown', () => show(i)); t.addEventListener('focus', () => show(i)); });
   bar.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') show(null); });
   const fit = () => bar.querySelectorAll('i').forEach(t => { const sp = t.querySelector('span'); sp.style.visibility = ''; if (sp.offsetWidth > t.clientWidth - 10) sp.style.visibility = 'hidden'; });
@@ -352,14 +365,14 @@ R.growth = (card, s) => {
   const put = (k, v, c) => { const b = $(`[data-v="${k}"]`, card); b.textContent = v; b.className = c || ''; };
   interact(card, () => panes, (r, i) => { const k = i ?? s.dates.length - 1;
     $('.ph .d', card).textContent = (i == null ? 'Latest · ' : '') + r.date;
-    put('book', '₹' + pxf(s.book[k])); put('mom', s.mom[k] == null ? '–' : '₹' + pxf(s.mom[k])); put('market', s.market[k] == null ? '–' : '₹' + pxf(s.market[k]));
-    put('dd', sg(s.dd[k]) + '%', s.dd[k] < 0 ? 'down' : ''); put('ddm', s.ddm[k] == null ? '–' : sg(s.ddm[k]) + '%'); },
+    put('book', rs(s.book[k])); put('mom', s.mom[k] == null ? '–' : '₹' + pxf(s.mom[k])); put('market', s.market[k] == null ? '–' : '₹' + pxf(s.market[k]));
+    put('dd', spc(s.dd[k]), s.dd[k] < 0 ? 'down' : ''); put('ddm', s.ddm[k] == null ? '–' : sg(s.ddm[k]) + '%'); },
     k => ({date: dlong(s.dates[k]), items: []}), () => s.dates.length - 1);
 };
 
 /* The holdings, sortable by any column (Portfolio). */
 R.holdings = (card, s) => {
-  const el = $('.hold', card), inrf = v => (rnd(v) < 0 ? '−' : '') + '₹' + grp(Math.abs(v), 0);
+  const el = $('.hold', card), inrf = v => na(v) ? '–' : (rnd(v) < 0 ? '−' : '') + '₹' + grp(Math.abs(v), 0);
   const rk = r => r == null ? 'Out' : '#' + r;
   const MONS = MON;
   const ds = d => { const [y, m, dd] = d.split('-'); return `${+dd} ${MONS[+m - 1]} ’${y.slice(2)}`; };
@@ -378,13 +391,13 @@ R.holdings = (card, s) => {
         + `<td>${esc(h.ind)}<span class="ss"><span class="${h.tone}">${esc(h.status)}</span>${h.size ? ' · ' + esc(h.size) : ''}</span></td>`
         + `<td class="nw">${ds(h.since)}<span class="ss">${h.days} days</span></td>`
         + `<td class="num">${h.q.toLocaleString('en-IN')}</td><td class="num">${pxf(h.ep)}</td><td class="num">${pxf(h.px)}</td>`
-        + `<td class="num">${inrf(h.val)}</td><td class="num">${fx(h.w, 1)}%</td><td class="num ${tone(h.dayp)}">${h.dayp == null ? '–' : sg(h.dayp) + '%'}</td>`
-        + `<td class="num ${tone(h.pnl)}">${h.pnl > 0 ? '+' : ''}${inrf(h.pnl)}</td><td class="num b ${tone(h.ret)}">${sg(h.ret)}%</td>`
+        + `<td class="num">${inrf(h.val)}</td><td class="num">${pc(h.w, 1)}</td><td class="num ${tone(h.dayp)}">${h.dayp == null ? '–' : sg(h.dayp) + '%'}</td>`
+        + `<td class="num ${tone(h.pnl)}">${h.pnl > 0 ? '+' : ''}${inrf(h.pnl)}</td><td class="num b ${tone(h.ret)}">${spc(h.ret)}</td>`
         + `<td class="num ${emaC}">${h.ema == null ? '–' : sg(h.ema) + '%'}</td><td class="num ${hiC}">${h.hi == null ? '–' : sg(h.hi) + '%'}</td>`
         + `<td class="rk"><span class="rk3"><i>${rk(h.r3)}</i><i>${rk(h.r1)}</i><b class="${rC}">${rk(h.rn)}</b></span></td></tr>`; }).join('');
     const F = s.foot;
     const L = s.text;
-    const foot = `<tr class="tot"><th scope="row">${esc(L.holdings)}</th><td></td><td></td><td></td><td></td><td></td><td class="num">${inrf(F.val)}</td><td class="num">${fx(F.w, 1)}%</td>`
+    const foot = `<tr class="tot"><th scope="row">${esc(L.holdings)}</th><td></td><td></td><td></td><td></td><td></td><td class="num">${inrf(F.val)}</td><td class="num">${pc(F.w, 1)}</td>`
       + `<td class="num ${tone(F.day)}">${F.day == null ? '–' : sg(F.day) + '%'}<span class="ss">${F.dayr > 0 ? '+' : ''}${inrf(F.dayr)}</span></td><td class="num ${tone(F.pnl)}">${F.pnl > 0 ? '+' : ''}${inrf(F.pnl)}<span class="ss">${F.since_fill == null ? '–' : sg(F.since_fill) + '%'} ${esc(L.before)}</span></td>`
       + `<td></td><td class="num ${F.below_ema ? 'down' : ''}">${F.below_ema} ${esc(L.below)}</td><td class="num ${F.past_high ? 'down' : ''}">${F.past_high} ${esc(L.past_high)}</td><td class="${F.past_rank ? 'down' : ''}">${F.past_rank} ${esc(L.past_rank)}</td></tr>`;
     el.innerHTML = `<table class="ht"><thead><tr>${head}</tr></thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table>`;
@@ -429,8 +442,8 @@ R.history = (card, s) => {
    color: token name, dash}], yfmt "num" | "pct" | "pct1" (one decimal, a yield) | "pts", levels [{v, label, color}], range [lo, hi], height, chips [[label, sessions]]. */
 R.lines = (card, s) => {
   const el = $('.chart', card), head = $('.ph', card);
-  const fmt = {num: v => grp(v, 0), pct: v => fx(v, 0) + '%', pct1: v => fx(v, 1) + '%', pts: v => sg(v, 1), growth: v => sg(v, 0) + '%'}[s.yfmt || 'num'];
-  const show = {num: v => grp(v, 1), pct: v => fx(v, 0) + '%', pct1: v => fx(v, 1) + '%', pts: v => sg(v, 1), growth: v => sg(v, 1) + '%'}[s.yfmt || 'num'];
+  const fmt = {num: v => grp(v, 0), pct: v => pc(v, 0), pct1: v => pc(v, 1), pts: v => sg(v, 1), growth: v => spc(v, 0)}[s.yfmt || 'num'];
+  const show = {num: v => grp(v, 1), pct: v => pc(v, 0), pct1: v => pc(v, 1), pts: v => sg(v, 1), growth: v => spc(v, 1)}[s.yfmt || 'num'];
   head.innerHTML = '<span class="d"></span>' + s.series.map((x, i) => `<span><i class="${x.dash ? 'dash' : ''}" style="color:${css('--' + x.color)}"></i>${esc(x.name)} <b data-v="${i}"></b></span>`).join('');
   let from = 0, pane;
   const yr = Array.isArray(s.range) ? s.range : s.yrange;
@@ -489,7 +502,7 @@ R.rel = (card, s) => {
   chips(card, i => { k = i; draw(); });
   interact(card, () => panes, $('.readout', card), i => { const x = s.styles[k]; return {date: dlong(x.dates[i]), items: [
     {name: x.label, color: css('--ink'), v: fx(x.rel[i], 1)},
-    {name: 'below its best', color: css('--down'), v: sg(x.dd[i]) + '%', vcolor: x.dd[i] < 0 ? css('--down') : ''}]}; },
+    {name: 'below its best', color: css('--down'), v: spc(x.dd[i]), vcolor: x.dd[i] < 0 ? css('--down') : ''}]}; },
     () => s.styles[k].dates.length - 1);
 };
 
@@ -513,7 +526,7 @@ R.pairs = (card, s) => {
     head.innerHTML = `<span class="d">${i == null ? esc(T.latest || 'Latest') + ' · ' : ''}${dlong(x.dates[j])}</span>`
       + `<span><i style="color:${css('--ink')}"></i>${esc(x.ours_name)} <b>${fx(x.ours[j], 1)}</b></span>`
       + `<span><i style="color:${css('--up')}"></i>${esc(x.index)} <b>${fx(x.nse[j], 1)}</b></span>`
-      + `<span>${esc(T.gap || 'gap')} <b class="${x.ours[j] - x.nse[j] < 0 ? 'down' : ''}">${sg(x.ours[j] - x.nse[j])}</b></span>`; },
+      + `<span>${esc(T.gap || 'gap')} <b class="${dif(x.ours[j], x.nse[j]) < 0 ? 'down' : ''}">${sg(dif(x.ours[j], x.nse[j]))}</b></span>`; },
     () => ({date: '', items: []}), () => s.pairs[k].dates.length - 1);
 };
 

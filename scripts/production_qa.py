@@ -655,8 +655,11 @@ def read_state(page) -> dict:
 
     if st_exception:
         return {"state": "app_exception", **info}
-    # Either spelling: the app said "initialize" until 12 Oct 2026.
-    if "Failed to initialise market data" in body or "Failed to initialize market data" in body:
+    # Either spelling: the app said "initialize" until 12 Oct 2026. Its message is now "Prices could not be
+    # loaded just now" (app.py), which read as "unknown" and was reported as a QA fault after the full wait
+    # (S264 C01-032: a failed Nifty 750 load now shows that message rather than an exception box).
+    if any(n in body for n in ("Failed to initialise market data", "Failed to initialize market data",
+                               "Prices could not be loaded just now")):
         return {"state": "app_data_init_failed", **info}
     if st_tabs:
         return {"state": "ready", **info}

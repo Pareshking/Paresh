@@ -50,6 +50,10 @@ from src.ui.tokens import FONTS, resolve
 _STATIC = Path(__file__).resolve().parents[2] / "static"
 LW_VERSION = "5.2.1"
 _LW_FILE = "lightweight-charts.standalone.production.js"
+# The pinned CDN copy's hash, so a fallback load runs only that file (S264 C07-024). It is the vendored file's
+# hash too: jsdelivr's 5.2.1 copy was byte-identical on 3 Dec 2026 (197,922 bytes), and a test holds the two
+# together, so a new bundle needs a new hash. Its NOTICE is static/lightweight-charts.NOTICE.txt (Apache 2.0, 4(d)).
+LW_INTEGRITY = "sha384-KkYqTZlM13Zya6fVUF3IGCBOQ1ehFeJVVgxaVvD/0MebineF9EI8Jkd3NnWNChqN"
 
 INK = "var(--c-ink)"   # a series with no colour of its own
 GAP_PX = 6
@@ -68,17 +72,23 @@ def _js_str(text: str) -> str:
     return json.dumps(text).replace("<", "\\u003c")
 
 
-def loader_js(files: list[tuple[str, str]], global_name: str) -> str:
-    """JavaScript that loads `files` [(static name, CDN url)] in order while the
+def loader_js(files: list[tuple], global_name: str) -> str:
+    """JavaScript that loads `files` [(static name, CDN url[, SRI hash])] in order while the
     frame is parsing, then the CDN copies if the static ones did not define
     `global_name` (audit F60). The library was copied into every chart frame,
     0.2-0.5 MB each and never cached; a script tag is fetched once and cached
     for every frame. Relative "app/static/" resolves against the app page, as
-    the frame is a srcdoc document."""
+    the frame is a srcdoc document. A CDN copy with a hash loads only if it
+    matches (S264 C07-024)."""
     out = []
-    for name, _cdn in files:
+    for name, *_cdn in files:
         out.append("document.write(" + _js_str(f'<script src="app/static/{name}"></script>') + ");")
-    fallback = "".join("document.write(" + _js_str(f'<script src="{cdn}"></script>') + ");" for _n, cdn in files)
+
+    def tag(cdn: str, sri: str | None = None) -> str:
+        pin = f' integrity="{sri}" crossorigin="anonymous"' if sri else ""
+        return "document.write(" + _js_str(f'<script src="{cdn}"{pin}></script>') + ");"
+
+    fallback = "".join(tag(*rest) for _n, *rest in files)
     check = f"<script>if(!window.{global_name}){{{fallback}}}</script>"
     out.append("document.write(" + _js_str(check) + ");")
     return "".join(out)
@@ -87,8 +97,8 @@ def loader_js(files: list[tuple[str, str]], global_name: str) -> str:
 def _lib() -> str:
     """A loader for the library (static folder, then the pinned CDN copy):
     it was inlined into every frame (audit F60)."""
-    return loader_js([(_LW_FILE, f"https://cdn.jsdelivr.net/npm/lightweight-charts@{LW_VERSION}/dist/{_LW_FILE}")],
-                     "LightweightCharts")
+    return loader_js([(_LW_FILE, f"https://cdn.jsdelivr.net/npm/lightweight-charts@{LW_VERSION}/dist/{_LW_FILE}",
+                       LW_INTEGRITY)], "LightweightCharts")
 
 
 def _json(obj) -> str:

@@ -15,6 +15,7 @@ from src.core.types import MarketRegime, RegimeData, SignalAlert
 from src.engine.momentum import NEAR_HIGH_GAP_PCT
 from src.ui.theme import is_tick_true
 from src.loaders.app_pack import resolve as _pack
+from src.core.logger import logger
 
 
 
@@ -98,12 +99,31 @@ def compute_signals(rank_df: pd.DataFrame) -> list[SignalAlert]:
 
 
 
-def _status_pill_html() -> str:
-    """Green "Prices · closes of 25 Sep", or amber naming the stale source."""
+# What a page shows when the freshness itself cannot be read: the undated Prices item, which `data_freshness`
+# already counts as stale ("an undated snapshot could be any age, which is the definition of stale"). A failed
+# check read as no warning at all, so the pages looked current exactly when nothing had been checked (S264
+# C06-008, C08-029, C09-042).
+_UNCHECKED = {"label": "Prices", "as_of": "date unknown", "date": None, "behind": None, "stale": True}
+
+
+def unchecked_freshness(where: str) -> list[dict]:
+    """The items a page uses when `data_freshness()` raised: logged, and the undated Prices item."""
+    logger.warning("%s: data freshness could not be read", where, exc_info=True)
+    return [dict(_UNCHECKED)]
+
+
+def freshness_or_unknown(where: str = "page") -> list[dict]:
+    """`data_freshness()`, or the undated Prices item, logged, when it fails."""
     try:
-        items = data_freshness()
-    except Exception:
-        items = []
+        return data_freshness()
+    except Exception:  # noqa: BLE001 -- the freshness is a warning, never a reason to lose the page
+        return unchecked_freshness(where)
+
+
+def _status_pill_html() -> str:
+    """Green "Prices · closes of 25 Sep", or amber naming the stale source ("Late: Prices · date unknown" when the
+    dates cannot be read)."""
+    items = freshness_or_unknown("Header pill")
     stale = [i for i in items if i.get("stale")]
     prices = next((i for i in items if i.get("label") == "Prices"), None)
     word = ""
@@ -496,7 +516,8 @@ def stale_prices_notice() -> str:
     """One line naming the session the prices lack, or "" when they are current."""
     try:
         prices = next((i for i in data_freshness() if i.get("label") == "Prices"), None)
-    except Exception:
+    except Exception:  # noqa: BLE001 -- the header pill says "date unknown" in this case (freshness_or_unknown)
+        logger.warning("Stale-prices notice: data freshness could not be read", exc_info=True)
         return ""
     if not prices or not prices.get("stale") or prices.get("date") is None:
         return ""

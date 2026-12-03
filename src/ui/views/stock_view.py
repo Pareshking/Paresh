@@ -29,6 +29,7 @@ from urllib.parse import quote
 import pandas as pd
 import streamlit as st
 
+from src.core.logger import logger
 from src.core.market_time import ist_today
 from src.ui import formats
 from src.ui import stock_lines as sl
@@ -172,6 +173,7 @@ def _market() -> pd.Series | None:
         s = bi.series(bi.TOTAL_MARKET)
         return None if s.empty else s
     except Exception:  # noqa: BLE001 -- a missing index costs the market column, never the page
+        logger.warning("Stock page: Nifty Total Market not read", exc_info=True)   # S264 C09-034
         return None
 
 
@@ -205,6 +207,7 @@ def _holding(sym: str, prices: pd.DataFrame, rank_df: pd.DataFrame, system: str)
         series = book_series(book, record, ledger, rank_df, prices, bench, PORTFOLIO_STARTING_CAPITAL)
         return sl.holding_from_table(series.table if series is not None else None, sym)
     except Exception:  # noqa: BLE001 -- the holding's detail is a sentence, never a reason to fail
+        logger.exception("Stock page: holding for %s not built", sym)   # S264 C09-034
         return None
 
 
@@ -223,6 +226,9 @@ def _calendar(sym: str, as_of: pd.Timestamp, until: pd.Timestamp) -> tuple[list,
             last = pd.Timestamp(rep.reported["date"].max())
         return events, last
     except Exception:  # noqa: BLE001
+        # Logged: the page then reads "no events before the fill" (S264 C09-034); saying on the page that the
+        # calendar could not be read is the owner's wording (TODO).
+        logger.exception("Stock page: calendar for %s not read", sym)
         return [], None
 
 
@@ -489,6 +495,7 @@ def _render_not_ranked(symbol: str, rank_df: pd.DataFrame, uni: sl.Universe, as_
     try:
         changes, listed = _nse_lists()
     except Exception:  # noqa: BLE001
+        logger.warning("Stock page: NSE's lists not read", exc_info=True)   # S264 C09-034
         changes, listed = None, set()
     # The same pointers as the Watchlist (S193 item A #1): without the other systems'
     # rankings a stock ranked in the 750 read "in none of the systems' lists" under Nano.

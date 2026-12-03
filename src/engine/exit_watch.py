@@ -198,13 +198,16 @@ def _tightness(row, rules: Rules) -> float:
 
 
 def parse_holdings(text: str) -> list[tuple[str, float | None]]:
-    """Symbols with an optional buy price: "HFCL 126.5, QUESS@340, TCS"."""
+    """Symbols with an optional buy price: "HFCL 126.5, QUESS@340, TCS". A price in exponent form
+    ("1.23457e+06") is read too: the holdings store wrote prices of ₹10 lakh and more that way, and the
+    holding was then dropped (S264 C06-016)."""
     import re
 
     out: list[tuple[str, float | None]] = []
     seen = set()
     for part in re.split(r"[,;\n]+", str(text or "")):
-        m = re.match(r"\s*([A-Za-z0-9&._-]{1,20})\s*(?:[@:\s]\s*₹?\s*([0-9]+(?:\.[0-9]+)?))?\s*$", part)
+        m = re.match(r"\s*([A-Za-z0-9&._-]{1,20})\s*(?:[@:\s]\s*₹?\s*([0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?))?\s*$",
+                     part)
         if not m:
             continue
         sym = m.group(1).upper()

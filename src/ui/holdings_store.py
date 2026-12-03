@@ -45,8 +45,16 @@ def _bridge():
     return _component
 
 
+def _price_text(p: float) -> str:
+    """The buy price as written, never in exponent form: 126.5, 1234567.89. `:g` kept six digits, so ₹12,345.67
+    was stored as 12345.7 and ₹12,34,567 as "1.23457e+06", which the reader then dropped (S264 C06-016)."""
+    from decimal import Decimal
+    t = format(Decimal(repr(float(p))), "f")
+    return t.rstrip("0").rstrip(".") if "." in t else t
+
+
 def to_text(items: list[tuple[str, float | None]]) -> str:
-    return ",".join(s if p is None else f"{s}@{p:g}" for s, p in items)
+    return ",".join(s if p is None else f"{s}@{_price_text(p)}" for s, p in items)
 
 
 def sync() -> None:

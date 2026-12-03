@@ -110,8 +110,10 @@ with app_import_guard():
 
             if hasattr(_mem_old, "clear_module_memos"):
                 _mem_old.clear_module_memos(sys.modules)
-        except Exception:  # noqa: BLE001
-            pass
+        except Exception:  # noqa: BLE001 -- the memos stay (memory, not numbers); the log says why (S264 C01-008)
+            # The project's logger by name: the src modules are being dropped in this window.
+            import logging
+            logging.getLogger("nse_momentum").warning("Module memos not cleared", exc_info=True)
         for _name in [n for n in sys.modules if n in ("src", "r2") or n.startswith(("src.", "r2."))]:
             sys.modules.pop(_name, None)
     _code_reloaded = reload_if_changed()
@@ -1064,17 +1066,27 @@ with st.spinner("Loading market data…"):
         # ?sys= keeps the choice across a stock link's reload (system_param).
         system = system_param.current()
         data = None
+        # A raise here showed Streamlit's exception box, not the page's own message, and the start-up metrics
+        # were never published (S264 C01-032): it is caught, logged with its traceback, and reported below.
+        _load_error = False
         try:
             data = load_all_data(selected_indices, system)
-        except Exception as exc:
+        except Exception:  # noqa: BLE001 -- reported below as data_init_error
             if system == SYSTEM_750:
-                raise
-            logger.warning("%s failed to load (%s).", system, type(exc).__name__)
+                _load_error = True
+                logger.exception("%s failed to load.", system)
+            else:
+                logger.warning("%s failed to load.", system, exc_info=True)
         if system != SYSTEM_750 and (not data or data["rank_df"].empty):
             st.warning(f"{SYSTEM_NAMES[system]} could not be loaded just now, so the app shows "
                        "Nifty 750.")
             system = SYSTEM_750
-            data = load_all_data(selected_indices, system)
+            try:
+                data = load_all_data(selected_indices, system)
+            except Exception:  # noqa: BLE001 -- reported below as data_init_error
+                _load_error = True
+                data = None
+                logger.exception("%s failed to load.", system)
         # The chosen system, not a fallback, is what the address keeps.
         system_param.sync_url(system_param.current())
 
@@ -1101,7 +1113,7 @@ def _emit_startup_metrics(outcome: str) -> None:
 
 if not data:
     st.error("Prices could not be loaded just now, so no page can be shown. Nothing saved is lost; reload in a minute.")
-    _emit_startup_metrics("data_init_failed")
+    _emit_startup_metrics("data_init_error" if _load_error else "data_init_failed")
     st.stop()
 
 # `calc` is None whenever the precomputed ranking was accepted, which is the

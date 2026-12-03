@@ -18,6 +18,8 @@ from dataclasses import dataclass
 
 import pandas as pd
 
+from src.core.logger import logger
+
 
 @dataclass
 class BookSeries:
@@ -61,7 +63,14 @@ def book_series(book: pd.DataFrame, record: dict, ledger: dict, rank_df: pd.Data
         return None
     equity_m = history["equity"]
     value = float(equity_m.iloc[-1]) if not equity_m.empty else float(capital)
-    holdings = float(pd.to_numeric(table["Current Value (₹)"], errors="coerce").sum())
+    current = pd.to_numeric(table["Current Value (₹)"], errors="coerce")
+    holdings = float(current.sum())
+    if current.isna().any():
+        # A holding with no price counts as ₹0 here and its value reads as cash not invested. Said in the log until
+        # the owner picks the page's rule: carry its last close, or say the figure is short (S264 C06-011).
+        unpriced = table.loc[current.isna(), "Symbol"].astype(str).tolist()
+        logger.warning("Book value: %d holding(s) with no current price counted as ₹0: %s",
+                       len(unpriced), ", ".join(unpriced))
     eq, bm = _daily_with_live(history, table, px, meta, bc, value, holdings)
     return BookSeries(equity=eq, benchmark=bm, value=value, holdings=holdings, table=table, history=history,
                       prices=px, benchmark_close=bc, as_of=None if pd.isna(as_of) else pd.Timestamp(as_of))

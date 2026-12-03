@@ -93,6 +93,12 @@ def test_data_init_failure_is_reported_as_such():
     assert _state("❌ Failed to initialize market data") == "app_data_init_failed"
 
 
+def test_the_apps_current_failure_message_is_a_data_init_failure():
+    """app.py's own message today; it read "unknown" and waited out the budget (S264 C01-032)."""
+    assert _state("Prices could not be loaded just now, so no page can be shown. Nothing saved is lost; "
+                  "reload in a minute.") == "app_data_init_failed"
+
+
 # ── Liveness without a browser ──────────────────────────────────────────────
 
 def test_app_health_url_targets_the_app_not_the_cloud_wrapper():

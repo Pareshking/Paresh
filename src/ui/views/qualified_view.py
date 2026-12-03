@@ -22,12 +22,18 @@ TOP_INDUSTRIES = 6
 
 
 def correlation(adj_close: pd.DataFrame, syms: list[str]) -> tuple[pd.DataFrame | None, float | None]:
-    """Pairwise correlation of daily returns over 90 sessions, and its mean."""
+    """Pairwise correlation of daily returns over 90 sessions, and its mean; the mean is None when no pair of
+    holdings has returns that overlap.
+
+    S264 C09-019: 90 closes gave 89 returns, while the page says "over the last 90 sessions"; and with no
+    overlapping pair the mean was NaN (and a numpy warning), which Portfolio tests with `is None`."""
     syms = [s for s in syms if s in adj_close.columns]
     if len(syms) < 2:
         return None, None
-    corr = adj_close[syms].iloc[-90:].pct_change(fill_method=None).corr()
-    return corr, float(np.nanmean(corr.values[np.triu_indices_from(corr, k=1)]))
+    corr = adj_close[syms].iloc[-91:].pct_change(fill_method=None).iloc[1:].corr()
+    pairs = corr.values[np.triu_indices_from(corr, k=1)]
+    pairs = pairs[np.isfinite(pairs)]
+    return corr, (float(pairs.mean()) if len(pairs) else None)
 
 
 

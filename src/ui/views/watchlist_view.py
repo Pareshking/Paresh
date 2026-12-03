@@ -20,6 +20,7 @@ import html
 import pandas as pd
 import streamlit as st
 
+from src.core.logger import logger
 from src.core.market_time import ist_now
 from src.ui import formats, watchlist_store
 from src.ui import watchlist_lines as wl
@@ -157,6 +158,8 @@ def render_watchlist_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame | None 
             with st.spinner("Reading the plan…"):
                 plan = wl.book_plan(rank_df, prices, benchmark_close, system)
         except Exception:  # noqa: BLE001 -- a failure costs the plan's column, never the page
+            # Logged with its trace: a coding fault in the plan read as a passing outage on every row (S264 C09-030).
+            logger.exception("Watchlist: plan failed")
             plan = None
 
     st.html(f"<style>{HOME_CSS}{PF_CSS}{WL_CSS}</style>")
@@ -276,6 +279,7 @@ def _not_ranked_section(missing: list, full: pd.DataFrame, universe: str, member
     try:
         others = other_rankings() if callable(other_rankings) else (other_rankings or {})
     except Exception:  # noqa: BLE001 -- another system's ranking is a pointer, never a reason to fail
+        logger.exception("Watchlist: other systems' rankings not read")   # S264 C09-030
         others = {}
     rows = wl.not_ranked(missing, full, universe=universe, members=members, changes=changes,
                          listed=listed, others=others, ln=ln)

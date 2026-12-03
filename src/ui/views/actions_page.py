@@ -22,12 +22,12 @@ from src.ui.system_param import stock_href
 from src.ui import formats as _fmt
 from src.ui import missing_words as mw
 from src.ui import page_kit as kit
-from src.core.config import CRORE
 from src.ui.formats import price as _fmt_price
 from src.ui.views.dashboard_home_view import HOME_CSS, emit, html_of, sg
 from src.ui.views.portfolio_page import PF_CSS, _head, _kpis, _sec, dshort, inr, pct, short, tone
 from src.engine.exit_watch import WATCH_EMA_CUSHION, WATCH_HIGH_CUSHION   # the Watch margins, not retyped (S264 C08-001)
 from src.loaders.app_pack import resolve as _pack
+from src.core.logger import logger
 
 e = html.escape
 
@@ -110,9 +110,15 @@ def sg_pts(v: float) -> str:
 
 def _lakh(v: float) -> str:
     # In lakh and crore, as written before 22 Nov (owner, 22 Nov 2026: "₹34,05,000" was "completely opposite").
-    # "Cr", never "crore" spelled out (glossary 5, owner 23 Nov 2026); half away from zero (glossary 12).
-    from src.ui.formats import fixed
-    return f"₹{fixed(v / 1e5, 1)} lakh" if v < CRORE else f"₹{fixed(v / CRORE, 2)} Cr"
+    # "Cr", never "crore" spelled out (glossary 5, owner 23 Nov 2026); half away from zero (glossary 12). The
+    # band is chosen on the rounded figure and the sign goes before the ₹ (formats.lakh, S264 C08-004).
+    return _fmt.lakh(v)
+
+
+def _qplace(p, s: str) -> str:
+    """The qualified place, "#3"; "–" for a name with none, where "#0" was printed (S264 C08-011)."""
+    q = p.qrank.get(s)
+    return "–" if q is None or pd.isna(q) else f"#{int(q)}"
 
 
 def _rk(v) -> str:
@@ -336,7 +342,7 @@ def section_buy(p: Plan) -> list:
         hi = pd.to_numeric(r["% High"].get(s), errors="coerce") if "% High" in r else np.nan
         m3 = pd.to_numeric(r["3M Return"].get(s), errors="coerce") * 100 if "3M Return" in r else np.nan
         m6 = pd.to_numeric(r["6M Return"].get(s), errors="coerce") * 100 if "6M Return" in r else np.nan
-        rows += (f'<tr>{_name(p, s)}<td class="dh-num">#{int(p.qrank.get(s, 0))}</td>'
+        rows += (f'<tr>{_name(p, s)}<td class="dh-num">{_qplace(p, s)}</td>'
                  f'<td class="dh-num">{"–" if b["price"] is None or pd.isna(b["price"]) else _fmt_price(b['price'])}</td>'
                  f'<td class="dh-num ac-wide {tone(m3)}">{pct(None if pd.isna(m3) else m3)}</td>'
                  f'<td class="dh-num ac-wide {tone(m6)}">{pct(None if pd.isna(m6) else m6)}</td>'
@@ -344,7 +350,7 @@ def section_buy(p: Plan) -> list:
                  f'<td class="dh-num ac-wide">{_fmt.fixed(b["w"], 1, fraction=True)}%</td>'
                  f'<td class="dh-num dh-b">{"–" if b["amount"] is None else inr(b["amount"])}</td>'
                  f'<td class="dh-num">{"–" if b["qty"] is None else f"{b['qty']:,}"}</td></tr>')
-    nxt = "".join(f'<a class="dh-pill" href="{stock_href(s)}" target="_self">#{int(p.qrank.get(s, 0))} {e(s)}</a>'
+    nxt = "".join(f'<a class="dh-pill" href="{stock_href(s)}" target="_self">{_qplace(p, s)} {e(s)}</a>'
                   for s in p.next_in_line[:4])
     base = amounts_line(p)
     evid = swaps_html(p.swaps)
@@ -472,7 +478,10 @@ def gather(source: str, rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmar
         if series is not None:
             value = float(series.value)
             uninv = float(series.uninvested)
-            shares = dict(zip(series.table["Symbol"].astype(str), pd.to_numeric(series.table["Shares"], errors="coerce").astype(int)))
+            # A row with no share count is left out, so its sell shows "–", not a page error (S264 C08-007: a NaN
+            # raised IntCastingNaNError here, outside any guard).
+            counts = pd.to_numeric(series.table["Shares"], errors="coerce")
+            shares = {str(sy): int(n) for sy, n in zip(series.table["Symbol"], counts) if pd.notna(n)}
         since = dict(zip(book["Symbol"], pd.to_numeric(book["Return %"], errors="coerce")))
         held = {s: dshort(d) + f" ’{pd.Timestamp(d):%y}" for s, d in zip(book["Symbol"], pd.to_datetime(book["Entry Date"], errors="coerce"))
                 if pd.notna(d)}
@@ -491,7 +500,9 @@ def gather(source: str, rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmar
             # A name that has since left the list is valued by the record from the former members' file:
             # measured from it too, not dropped (JBCHEPHARM, S193 B).
             swaps = sw.from_record(hist, adj_close, bi.series(bi.TOTAL_MARKET), former_members.load())
-        except (KeyError, ValueError, OSError):
+        except (KeyError, ValueError, OSError) as exc:
+            # The paragraph then leaves the Buy section; the log says why (S264 C08-008).
+            logger.warning("Actions: swap evidence not built (%s: %s)", type(exc).__name__, exc)
             swaps = None
         if plan.buys:
             limit = buy_limit_line(float(plan.weights.get(plan.buys[0], 0.0)), len(plan.buys), cfg)
@@ -574,7 +585,9 @@ def _events(symbols: list, sells: set, buys: set, as_of: pd.Timestamp, fill: pd.
     else:
         cal_last = None
     try:
-        ca = pd.DataFrame(json.loads((root / "data" / "reference" / "nse" / "corporate_actions_recent.json").read_text()))
+        # Through the pack resolver like every other file here (S264 C08-009). The pack does not hold this file
+        # today, so resolve() gives back the committed path; it follows the pack if the file joins it.
+        ca = pd.DataFrame(json.loads(Path(_pack(root / "data" / "reference" / "nse" / "corporate_actions_recent.json")).read_text()))
         ca["ex"] = pd.to_datetime(ca["exDate"], format="%d-%b-%Y", errors="coerce")
         hit = ca[ca["symbol"].isin(symbols) & (ca["ex"] >= lo) & (ca["ex"] <= hi)]
         out += [(d, sym, role(sym), str(sub)) for sym, d, sub in zip(hit["symbol"], hit["ex"], hit["subject"])]
