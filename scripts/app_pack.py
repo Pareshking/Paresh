@@ -49,7 +49,19 @@ def differences(pack: dict[str, bytes], root: Path, files=ap.FILES) -> list[str]
     return out
 
 
+def missing_from(root: Path, files=ap.FILES) -> list[str]:
+    """Listed files the checkout does not hold. `ap.build` leaves such a file out of the pack, and `differences`
+    counts "absent from both" as a match, so without this a pack short of a page's file published and the check
+    printed "All N files ... match" (S264 C10-009). Every listed file is committed (tests/test_app_pack.py)."""
+    return [rel for rel in files if not (root / rel).is_file()]
+
+
 def run(reader, publish, root: Path = ROOT, check_only: bool = False, today: str | None = None) -> list[str]:
+    missing = missing_from(root)
+    for rel in missing:
+        print(f"::error::{rel}: listed in the app pack but not in the checkout; nothing is published")
+    if missing:
+        return missing
     body = ap.build(root)
     have = current(reader)
     if have != body and not check_only:

@@ -86,8 +86,9 @@ python scripts/extend_membership_from_notices.py apply --start 2025-09-30
 python scripts/extend_membership_from_notices.py check
 ```
 
-`ledger` rebuilds the whole file from the PDFs in the folder, so keep every notice
-from the earliest one wanted through today. The press-release page lists every
+`ledger` rebuilds the notices from the PDFs in the folder, so keep every notice
+from the earliest one wanted through today. It keeps `symbol_aliases` and
+`known_unexplained` from the file it replaces, since those are typed in by hand. The press-release page lists every
 notice with its title and date.
 
 ## Prices for the names the index dropped

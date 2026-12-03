@@ -255,6 +255,7 @@ class DatasetPlan:
     refused: list[str] = field(default_factory=list)
     superseded: list[str] = field(default_factory=list)  # manifests pruned on kept dates
     skipped: list[str] = field(default_factory=list)     # kept dates left whole, and why
+    orphans: list[str] = field(default_factory=list)     # payloads no manifest names (S264 C12-021)
 
 
 def keep_dates(as_of_dates: list[str], keep_daily: int = KEEP_DAILY,
@@ -342,9 +343,36 @@ def plan_dataset(archive: R2Archive, dataset: str, root: str,
         if obj in kept_objects or obj in object_keys:
             continue  # the same payload is still named by a kept revision
         object_keys.append(obj)
-    plan.delete_keys = pointer_keys + manifest_keys + object_keys
+    plan.orphans = orphan_payloads(root, prefix, sizes, set(dates), set(keep),
+                                   {object_of(mk) for mk in bodies} | set(object_keys), set(bodies))
+    plan.delete_keys = pointer_keys + manifest_keys + object_keys + plan.orphans
     plan.delete_bytes = sum(sizes.get(k, 0) for k in plan.delete_keys)
     return plan
+
+
+def orphan_payloads(root: str, prefix: str, sizes: dict[str, int], dates: set[str], keep: set[str],
+                    named: set[str], manifest_keys: set[str]) -> list[str]:
+    """Payloads under `root` that no manifest names any more.
+
+    The apply deletes pointers, then manifests, then payloads, and payloads are found only
+    through manifests, so a run stopped between a manifest and its payload left the payload
+    where no later plan saw it (S264 C12-021). Taken only on a date this plan does not keep and
+    older than the dataset's newest date: a publish writes the payload before its manifest,
+    and a publish runs for the newest date or a new one.
+    """
+    if not dates:
+        return []
+    newest = max(dates)
+    pat = re.compile(rf"{re.escape(root)}/(?P<as_of>\d{{4}}-\d{{2}}-\d{{2}})/revisions/(?P<sha>[0-9a-f]{{64}})/")
+    out = []
+    for key in sorted(k for k in sizes if k.startswith(f"{root}/")):
+        m = pat.match(key)
+        if not m or key in named or m["as_of"] in keep or m["as_of"] >= newest:
+            continue
+        if f"{prefix}{m['as_of']}/revisions/{m['sha']}.json" in manifest_keys:
+            continue  # its manifest is still there (it names another key): not ours to judge
+        out.append(key)
+    return out
 
 
 def _created_at(body: dict[str, Any]) -> datetime | None:
@@ -468,6 +496,7 @@ def report(plans: list[DatasetPlan]) -> dict[str, Any]:
                 "kept_payload_bytes": p.kept_bytes,
                 "refused": p.refused,
                 "superseded_revisions": len(p.superseded),
+                "orphan_payloads": len(p.orphans),
                 "skipped": p.skipped,
             }
             for p in plans
@@ -499,7 +528,7 @@ def main() -> int:
             continue
         print(f"RETENTION={ds} DATES={row['as_of_dates']} KEEP={len(row['keep'])} "
               f"DROP={len(row['drop'])} DELETE_KEYS={row['delete_count']} "
-              f"SUPERSEDED={row['superseded_revisions']} "
+              f"SUPERSEDED={row['superseded_revisions']} ORPHANS={row['orphan_payloads']} "
               f"FREES={_mb(row['delete_bytes'])} KEEPS={_mb(row['kept_payload_bytes'])}")
         print(f"  keep: {', '.join(row['keep'])}")
         if row["drop"]:

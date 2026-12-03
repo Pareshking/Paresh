@@ -41,7 +41,17 @@ def test_lost_symbols_or_pack_rows_are_refused(tmp_path):
 def test_the_first_build_has_nothing_to_compare_with(tmp_path):
     new = _write(tmp_path / "new", 10)
     (tmp_path / "none").mkdir()
-    assert clp.problems(new, tmp_path / "none") == []
+    assert clp.problems(new, tmp_path / "none", first_build=True) == []
+    assert clp.main(["--new", str(new), "--old", str(tmp_path / "none"), "--first-build"]) == 0
+
+
+def test_an_empty_old_folder_is_not_a_first_build(tmp_path):
+    """S264 C10-043: a failed `gh release download ... || echo` left --old empty, and the guard passed."""
+    new = _write(tmp_path / "new", 10)
+    (tmp_path / "none").mkdir()
+    found = clp.problems(new, tmp_path / "none")
+    assert len(found) == 2 and all("not in" in p for p in found)
+    assert clp.main(["--new", str(new), "--old", str(tmp_path / "none")]) == 1
 
 
 def _workflow(name):

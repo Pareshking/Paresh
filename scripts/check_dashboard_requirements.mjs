@@ -19,10 +19,11 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 import { settle } from './_settle.mjs';   // waits until the run is over, as the Backtest needs (21 Nov 2026)
+import { parseRows, seen } from './_requirements.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const docText = readFileSync(resolve(root, process.argv[3] || 'docs/DASHBOARD_REQUIREMENTS.md'), 'utf8');
-const rows = docText.split('\n')
-  .filter(l => /^\| \d+ \|/.test(l)).map(l => { const c = l.split(' | '); return {n: c[0].replace('| ', ''), req: c[1], marker: c[4].replace(/ \|$/, '').replace(/\\\|/g, '|').trim()}; });
+let rows;
+try { rows = parseRows(docText); } catch (err) { console.error(String(err.message || err)); process.exit(2); }
 const page = process.argv[2];
 if (!page) { console.error('usage: check_dashboard_requirements.mjs <page.html | url>'); process.exit(2); }
 const b = await chromium.launch();
@@ -63,12 +64,14 @@ for (const sel of Object.keys(css)) for (const f of p.frames()) {
 }
 let phone = '';
 if (rows.some(r => r.marker.includes('[phone]'))) { const q = await open(412); phone = await read(q); }
+// An error Streamlit drew, read while the browser is open: read after b.close() every evaluate threw into the
+// catch and nothing was ever printed (S264 C10-040).
+let shown = '';
+for (const f of p.frames()) { try { shown += await f.evaluate(() => [...document.querySelectorAll('[data-testid="stException"], [data-testid="stAlert"]')].map(e => e.innerText).join('\n')) + '\n'; } catch { /* a frame still loading */ } }
 await b.close();
 // Kickers are upper-cased by CSS, so compare without case.
 const low = text.toLowerCase();
 // ' + ' joins texts that must all appear; '|' separates alternatives within each.
-const DATE = /\b\d{1,2} (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec) \d{4}\b/i;
-const seen = (m, where) => m.trim() === '{date}' ? DATE.test(where) : where.toLowerCase().includes(m.trim().toLowerCase());
 const has = part => {
   const c = part.match(/^\s*\[click ([^\]]+)\]\s*(.*)$/), ph = part.match(/^\s*\[phone\]\s*(.*)$/);
   const k = part.match(/^\s*\[css ([^\]]+)\]\s*(.*)$/);
@@ -91,8 +94,6 @@ console.log(`${rows.length + 1 - fails.length} of ${rows.length + 1} checks met 
 for (const f of fails) console.log(`FAIL ${f.n}: ${f.req}  (marker: ${f.marker})`);
 if (fails.length) {
   // Say why, not only what: an error Streamlit drew, and the last words on the page.
-  let shown = '';
-  for (const f of p.frames()) { try { shown += await f.evaluate(() => [...document.querySelectorAll('[data-testid="stException"], [data-testid="stAlert"]')].map(e => e.innerText).join('\n')); } catch { /* a frame still loading */ } }
   if (shown.trim()) console.log('Page shows:\n' + shown.trim().slice(0, 1500));
   console.log('Page ends: ' + text.trim().slice(-300).replace(/\s+/g, ' '));
 }

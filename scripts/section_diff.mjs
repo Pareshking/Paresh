@@ -8,8 +8,10 @@
 // The before page is the live or main-branch app; the after page the preview. Exit 1 when the after page lacks any part,
 // so a redesign cannot pass with a drop the before/after table does not name (.claude/skills/page-redesign, step 4).
 // Figures are left out (they change every day); words that carry numbers are kept with the digits masked as "#".
+// Each part is counted and kept whole, so a drop of one of two like parts is named (scripts/_parts_diff.mjs, S264 C07-027).
 import { createRequire } from 'module';
 import { settle, appFrame } from './_settle.mjs';
+import { lacks, mask } from './_parts_diff.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -22,7 +24,7 @@ async function parts(browser, url) {
   const own = await f.evaluate(() => {
     const t = s => (s || '').replace(/\s+/g, ' ').trim();
     const out = [];
-    const add = (kind, el, text) => { const x = t(text ?? el.innerText); if (x) out.push(`${kind}: ${x.slice(0, 120)}`); };
+    const add = (kind, el, text) => { const x = t(text ?? el.innerText); if (x) out.push(`${kind}: ${x}`); };
     document.querySelectorAll('h1,h2,h3,h4').forEach(el => add('heading', el));
     document.querySelectorAll('.dh-kick,.qp-kick,.kicker,.dh-date,.qp-date').forEach(el => add('kicker', el));
     document.querySelectorAll('th[scope=col], thead th').forEach(el => add('column', el));
@@ -39,7 +41,7 @@ async function parts(browser, url) {
     if (fr === f || fr === p.mainFrame()) continue;
     const labels = await fr.evaluate(() => [...document.querySelectorAll('[aria-label]')]
       .map(e => e.getAttribute('aria-label')).filter(Boolean)).catch(() => []);
-    for (const l of labels) charts.push(`chart: ${l.replace(/\s+/g, ' ').trim().slice(0, 120)}`);
+    for (const l of labels) charts.push(`chart: ${l.replace(/\s+/g, ' ').trim()}`);
     // The words a chart prints (its column heads, readout names, key): a figure dropped from a chart shows here.
     const words = await fr.evaluate(() => (document.body?.innerText || '').split('\n')).catch(() => []);
     for (const w of words) {
@@ -48,8 +50,7 @@ async function parts(browser, url) {
     }
   }
   await p.close();
-  const mask = s => s.replace(/[−+-]?\d[\d,.]*/g, '#');
-  return [...new Set([...own, ...charts].map(mask))];
+  return [...own, ...charts].map(mask);
 }
 
 const [a, b] = process.argv.slice(2);
@@ -59,7 +60,7 @@ try {
   const before = await parts(browser, a);
   if (!b) { console.log(before.join('\n')); process.exit(0); }
   const after = await parts(browser, b);
-  const gone = before.filter(x => !after.includes(x)), added = after.filter(x => !before.includes(x));
+  const gone = lacks(before, after), added = lacks(after, before);
   console.log(`== in ${a}, not in ${b} (${gone.length}): name each in the before/after table`);
   gone.forEach(x => console.log('- ' + x));
   console.log(`== new in ${b} (${added.length})`);

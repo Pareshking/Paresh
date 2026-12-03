@@ -34,6 +34,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import src.engine.backtester as bt  # noqa: E402
 from rebalance_rules_after_tax import CAPITAL, Replay  # noqa: E402
 from src.engine import index_universe as iu  # noqa: E402
+from src.engine.after_tax import fill_hooks  # noqa: E402
 from src.engine.metrics import drawdown  # noqa: E402
 from src.engine.model_record import record_sector_map  # noqa: E402
 from src.engine.track_record import TRACK_RECORD_CONFIG as cfg  # noqa: E402
@@ -64,29 +65,22 @@ def run(close, bench, rule: dict, book: dict, sector_cap: float = cfg["sector_ca
     while hasattr(fn, "__wrapped__"):
         fn = fn.__wrapped__
     replays = [Replay(START, taxed=False), Replay(START, taxed=True)]
-    seen, conc = {}, []
+    conc = []
     orig_drift, orig_step = bt._drift_holdings, bt._step_portfolio_allocation
 
-    def drift(prev_weights, prices, from_idx, to_idx):
-        seen["prices"], seen["idx"] = prices, to_idx
-        return orig_drift(prev_weights, prices, from_idx, to_idx)
-
-    def step(wts, prev_weights, columns, cost_bps):
-        out = orig_step(wts, prev_weights, columns, cost_bps)
-        p, i = seen["prices"], seen["idx"]
-        d = pd.Timestamp(p.index[i])
+    def on_fill(d, px, weights):
         for r in replays:
-            r.rebalance(d, p.iloc[i], out[0])
-        w = pd.Series(out[0], dtype=float)
+            r.rebalance(d, px, weights)
+        w = pd.Series(weights, dtype=float)
         w = w[w > 1e-9]
         if len(w):
             ind = w.groupby(lambda s: smap.get(s) or "Other").sum().sort_values(ascending=False)
             conc.append({"date": d, "largest %": ind.iloc[0] * 100, "top 3 %": ind.iloc[:3].sum() * 100,
                          "industries": len(ind), "largest is Other": ind.index[0] == "Other",
                          "Other %": ind.get("Other", 0.0) * 100})
-        return out
 
-    bt._drift_holdings, bt._step_portfolio_allocation = drift, step
+    # The replay's hooks, checked against the backtester's call order (S264 C14-009).
+    bt._drift_holdings, bt._step_portfolio_allocation = fill_hooks(orig_drift, orig_step, on_fill)
     try:
         kw = dict(top_n=cfg["top_n"], rebal_freq=21, ema_period=cfg["ema_period"], high_pct=cfg["high_pct"],
                   weight_method=cfg["weight_method"], config_weights=cfg["config_weights"], cost_bps=cfg["cost_bps"],

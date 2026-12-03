@@ -54,11 +54,18 @@ def build(output: Path, path: Path = DEFAULT_PATH) -> dict:
     snapshots: list[pd.DataFrame] = []
     previous_digest = None
     skipped = 0
-    for line in commits.splitlines():
+    lines = commits.splitlines()
+    for n, line in enumerate(lines):
         commit, evidence_date = line.split(None, 1)
         try:
             frame = _snapshot(commit, rel)
-        except (subprocess.CalledProcessError, RuntimeError, pd.errors.ParserError):
+        except (subprocess.CalledProcessError, RuntimeError, pd.errors.ParserError) as exc:
+            # An older snapshot that will not read is skipped and counted. The newest one is not: skipping it
+            # ended the history at the last good commit with `as_of` stating that date, and the build passed
+            # (S264 C10-025).
+            if n == len(lines) - 1:
+                raise RuntimeError(f"the newest classification snapshot ({commit[:8]}, {evidence_date}) "
+                                   f"cannot be read, so the history would stop short of it: {exc}") from exc
             skipped += 1
             continue
         digest = hashlib.sha256(

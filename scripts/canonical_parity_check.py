@@ -42,7 +42,26 @@ import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 warnings.filterwarnings("ignore")
-logging.disable(logging.WARNING)
+
+
+class _KeptWarnings(logging.Handler):
+    """Every WARNING the real code paths log, kept for the end of the run.
+
+    The gate used to switch logging off below ERROR, so the fall-backs those paths log (benchmark_store's "no
+    usable dates; treating it as empty", price_source's source notes) never reached its log (S264 C10-038). They
+    are printed under the verdicts and written to the report; they do not fail the gate."""
+
+    def __init__(self) -> None:
+        super().__init__(logging.WARNING)
+        self.lines: list[str] = []
+
+    def emit(self, record: logging.LogRecord) -> None:
+        self.lines.append(f"{record.levelname} {record.name}: {record.getMessage()}")
+
+
+logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
+LOGGED = _KeptWarnings()
+logging.getLogger().addHandler(LOGGED)
 
 from src.core.config import (  # noqa: E402
     DEFAULT_SECTOR_CAP, DEFAULT_STOCK_CAP, DEFAULT_TRANSACTION_COST_BPS,
@@ -130,7 +149,6 @@ def main() -> int:
         print("FAIL  no ranking frame could be built; nothing can be compared")
         return 1
     screener = ranked.close                          # Portfolio
-    yahoo = deep   # the name the checks below were written with
 
     # The deep frame must cover the WHOLE universe the ranking was struck on.
     # `_clean_price_df` keeps the intersection, so a frame that has gone stale
@@ -140,7 +158,7 @@ def main() -> int:
     # below and the gate still read green -- for no better reason than that
     # none of the three was in the top 40 that day. A gate that stops covering
     # what it compares is worse than a slow one (owner, 11 Nov 2026, C6).
-    absent = [s for s in symbols if s.upper() not in {str(c).upper() for c in yahoo.columns}]
+    absent = [s for s in symbols if s.upper() not in {str(c).upper() for c in deep.columns}]
     if absent:
         # Fail only where the narrowing can change a verdict: a name absent
         # from the frame cannot alter what this gate asserts unless it is one
@@ -154,7 +172,7 @@ def main() -> int:
         ranked_top = [str(x).upper()
                       for x in rank.sort_values("Rank")["Symbol"].head(TOP_N_FOR_COVERAGE)]
         blocking = sorted({s.upper() for s in absent} & set(ranked_top))
-        where = (f"the deep frame ends {yahoo.index[-1]:%Y-%m-%d} and covers "
+        where = (f"the deep frame ends {deep.index[-1]:%Y-%m-%d} and covers "
                  f"{len(symbols) - len(absent)} of {len(symbols)} ranked symbols; "
                  f"absent: {', '.join(absent[:10])}"
                  + ("" if len(absent) <= 10 else f" (+{len(absent) - 10} more)"))
@@ -175,15 +193,15 @@ def main() -> int:
         return 1
     ledger = json.loads(Path(LEDGER_PATH).read_text(encoding="utf-8"))
     print(f"baseline: ranking {meta.get('price_fingerprint')}, pipeline {meta.get('pipeline_version')}, "
-          f"prices to {yahoo.index[-1]:%Y-%m-%d}, ledger {min(ledger['months'])}..{max(ledger['months'])}")
+          f"prices to {deep.index[-1]:%Y-%m-%d}, ledger {min(ledger['months'])}..{max(ledger['months'])}")
 
     # 1. Same book whichever frame a page passes.
-    book_y, res = current_book(yahoo, bench, SYSTEM_750)
+    book_d, res = current_book(deep, bench, SYSTEM_750)
     book_s, _ = current_book(screener, bench, SYSTEM_750)
-    a, b = _book(book_y), _book(book_s)
+    a, b = _book(book_d), _book(book_s)
     # Price Now is a market mark, not a book-identity field. Actions and
     # Portfolio intentionally may receive different validated price sources
-    # (Yahoo/NSE/Screener) while the canonical selection, entries and weights
+    # (Screener, NSE) while the canonical selection, entries and weights
     # must remain identical. Compare the economic book separately from the
     # source-specific mark and report mark differences diagnostically.
     identity_cols = [c for c in BOOK_COLS if c != "Price Now"]
@@ -301,8 +319,8 @@ def main() -> int:
     # 3. Struck under today's pinned config.
     membership = systems.membership_for(SYSTEM_750)
     start = systems.inception(SYSTEM_750)
-    basis, info = nse_prices.basis_frame(yahoo, membership,
-                                         months=months_to_cover(yahoo.index[-1], start))
+    basis, info = nse_prices.basis_frame(deep, membership,
+                                         months=months_to_cover(deep.index[-1], start))
     cfg = dict(TRACK_RECORD_CONFIG)
     if basis is not None:
         cfg["prices"] = info["basis"]
@@ -385,8 +403,13 @@ def main() -> int:
         rr = compare_monthly_ledger(ledger, r["equity_curve"], r["benchmark"], accepted=accepted)
         record("research_default", bool(rr["passed"]), counts=rr["counts"])
 
-    Path(args.report).write_text(json.dumps(checks, indent=1, default=str), encoding="utf-8")
     failed = [k for k, v in checks.items() if v["status"] == "FAIL"]
+    if LOGGED.lines:
+        print(f"\n{len(LOGGED.lines)} warning(s) logged by the code paths under test:")
+        for line in LOGGED.lines[:50]:
+            print(f"  {line[:300]}")
+        checks["logged_warnings"] = {"status": "info", "count": len(LOGGED.lines), "lines": LOGGED.lines[:200]}
+    Path(args.report).write_text(json.dumps(checks, indent=1, default=str), encoding="utf-8")
     print(f"\n{'FAILED: ' + ', '.join(failed) if failed else 'all parity checks passed'}"
           f" -> {args.report}")
     return 1 if failed else 0

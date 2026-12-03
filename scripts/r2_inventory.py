@@ -223,6 +223,19 @@ def freshness(
     }
 
 
+def limit_annotation(limit: dict[str, Any]) -> str:
+    """The annotation for the storage guard: an error at FAIL, a warning at WARN, and a warning when
+    the guard could not run at all (UNKNOWN), which used to pass with only a JSON field (S264 C12-012)."""
+    if limit["status"] in ("WARN", "FAIL"):
+        return (f"::{'error' if limit['status'] == 'FAIL' else 'warning'}::R2 holds "
+                f"{limit['bytes'] / 10**9:.2f} GB, {limit['share']:.0%} of Cloudflare's 10 GB free storage "
+                f"(warn at {STORAGE_WARN_SHARE:.0%}, fail at {STORAGE_FAIL_SHARE:.0%}); see the STORAGE lines")
+    if limit["status"] == "UNKNOWN":
+        return (f"::warning::R2 storage could not be measured ({limit.get('reason', 'no reason given')}), "
+                f"so the {STORAGE_FAIL_SHARE:.0%}-of-free-storage guard did not run")
+    return ""
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--json", action="store_true")
@@ -253,10 +266,9 @@ def main() -> int:
         # dashboard (15 Nov 2026) shows the account holds this bucket alone.
         print(f"R2 account storage not fully counted: {limit['note']}. "
               "The owner's dashboard showed one bucket on 15 Nov 2026; check it there if that changes.")
-    if limit["status"] in ("WARN", "FAIL"):
-        print(f"::{'error' if limit['status'] == 'FAIL' else 'warning'}::R2 holds "
-              f"{limit['bytes'] / 10**9:.2f} GB, {limit['share']:.0%} of Cloudflare's 10 GB free storage "
-              f"(warn at {STORAGE_WARN_SHARE:.0%}, fail at {STORAGE_FAIL_SHARE:.0%}); see the STORAGE lines")
+    line = limit_annotation(limit)
+    if line:
+        print(line)
     if limit["status"] == "FAIL":
         result["status"] = "FAIL"
     print(json.dumps(result, indent=2, sort_keys=True) if args.json else _summary(result))

@@ -9,13 +9,14 @@ workflow), because a cloud session can neither delete a branch (HTTP 403) nor
 reach R2 nor touch a release asset (docs/PENDING_DELETIONS.md). GitHub's own
 runner can do all three.
 
-Three things, each re-checked at run time and skipped, not forced, when the
+Five things, each re-checked at run time and skipped, not forced, when the
 check fails:
 
 0. Branches in .github/cleanup/archive_tags.tsv (S212 group C, owner 23 Nov 2026: "Use git tags"):
    tagged `archive/<branch>` at the listed tip, the tag read back from GitHub, and only then the
    branch deleted. Same checks as below (tip unchanged, no open pull request); the keep rules do
-   not apply, because the tag keeps the history. A tag already on another sha skips the branch.
+   not apply, because the tag keeps the history (the owner listed agent/* branches there on purpose),
+   except that `main` is never taken (NEVER_ARCHIVED). A tag already on another sha skips the branch.
 1. Branches in .github/cleanup/branches.tsv: deleted only if the branch still
    points at the sha recorded there (nothing pushed since the list was made), no
    pull request is open on it, and its name matches no keep rule.
@@ -55,6 +56,8 @@ REPO = "Pareshking/Paresh"
 # Never deleted, whatever the list says (the keep rules of the retired BRANCH_CLEANUP_TODO.md; docs/PENDING_DELETIONS.md).
 KEEP = ("main", "agent/*", "*stage4b*", "audit-backup-*", "archive/*",
         "fix/r2-membership-test-live-change")
+# The archive list bypasses KEEP (the owner listed agent/* branches in it, S212 group C), but never these (S264 C11-036).
+NEVER_ARCHIVED = ("main",)
 
 R2_PREFIX = "scratch/bse_bhavcopy_2026-10-03/"
 R2_OBJECTS = 23
@@ -126,7 +129,9 @@ def plan_archive(listed: list[tuple[str, str]], tips: dict[str, str], open_heads
     steps = []
     for name, sha in listed:
         tag = f"archive/{name}"
-        if tag in tags and tags[tag] != sha:
+        if name in NEVER_ARCHIVED:
+            steps.append(Step("archive", name, "skip", "never archived or deleted"))
+        elif tag in tags and tags[tag] != sha:
             steps.append(Step("archive", name, "skip", f"tag {tag} is on {tags[tag][:7]}, not {sha[:7]}"))
         elif name not in tips:
             steps.append(Step("archive", name, "gone", "branch already deleted" + (", tag kept" if tag in tags
@@ -138,6 +143,14 @@ def plan_archive(listed: list[tuple[str, str]], tips: dict[str, str], open_heads
         else:
             steps.append(Step("archive", name, "delete", f"tag {tag} at {sha[:7]}, then delete the branch"))
     return steps
+
+
+def r2_delete_errors(resp: dict) -> None:
+    """Quiet mode lists only the keys that failed; any of them fails the step (S264 C11-036)."""
+    errors = (resp or {}).get("Errors") or []
+    if errors:
+        shown = ", ".join(f"{e.get('Key')} ({e.get('Code')})" for e in errors[:3])
+        raise RuntimeError(f"{len(errors)} object(s) not deleted: {shown}")
 
 
 def plan_r2(objects: list[dict]) -> Step:
@@ -301,8 +314,9 @@ def main(argv: list[str] | None = None) -> int:
                 _run(["git", "push", "origin", "--delete", s.target])
             elif s.what == "r2":
                 for i in range(0, len(objects), 1000):
-                    client.delete_objects(Bucket=bucket, Delete={
+                    resp = client.delete_objects(Bucket=bucket, Delete={
                         "Objects": [{"Key": o["Key"]} for o in objects[i:i + 1000]], "Quiet": True})
+                    r2_delete_errors(resp)
             elif s.what == "asset":
                 _run(["gh", "release", "delete-asset", RELEASE_TAG, s.target, "--repo", REPO, "--yes"])
             elif s.what == "artifact":

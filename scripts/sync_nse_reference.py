@@ -109,8 +109,49 @@ def _key(row: dict, fields: tuple[str, ...]) -> tuple:
 
 
 def diff_new(old: list[dict], new: list[dict], fields: tuple[str, ...]) -> list[dict]:
-    seen = {_key(r, fields) for r in old}
-    return [r for r in new if _key(r, fields) not in seen]
+    """The rows of `new` whose key `old` lacks, each once. NSE's namechange.csv repeats rows as published (251 of
+    its 2,348 were exact repeats on 2 Dec 2026, S264 X00-006); the file is kept as NSE serves it, so its SHA-256 is
+    NSE's, and the change list names a repeated row once."""
+    seen, out, once = {_key(r, fields) for r in old}, [], set()
+    for r in new:
+        whole = tuple(sorted(r.items()))
+        if _key(r, fields) not in seen and whole not in once:
+            once.add(whole)
+            out.append(r)
+    return out
+
+
+# A corporate-actions reply that lacks more than this many of the previous window's rows, with ex-dates still
+# inside the new window, is a truncated reply, not NSE withdrawing them (S264 C07-034). The larger of the two.
+CA_LOST_ROWS = 10
+CA_LOST_SHARE = 0.10
+
+
+def _ex_date(row: dict):
+    try:
+        return datetime.strptime(str(row.get("exDate", "")), "%d-%b-%Y").date()
+    except ValueError:
+        return None
+
+
+def guard_window(new: list[dict], old: list[dict], today: datetime, days: int = CA_DAYS,
+                 ahead: int = CA_DAYS_AHEAD) -> None:
+    """Refuse a reply that drops the previous window's actions which still fall inside the new window. Only an empty
+    reply was refused before, so a few rows in place of the usual 230 replaced the file and the ex-dates they left
+    out vanished from its readers."""
+    lo, hi = (today - timedelta(days=days)).date(), (today + timedelta(days=ahead)).date()
+    have = {(r.get("symbol"), r.get("exDate")) for r in new}
+    due = [r for r in old if (d := _ex_date(r)) is not None and lo <= d <= hi]
+    lost = [r for r in due if (r.get("symbol"), r.get("exDate")) not in have]
+    if len(lost) > max(CA_LOST_ROWS, CA_LOST_SHARE * len(due)):
+        eg = ", ".join(f"{r.get('symbol')} {r.get('exDate')}" for r in lost[:5])
+        raise SyncError(f"corporate_actions_recent.json: the reply lacks {len(lost)} of the {len(due)} actions the last "
+                        f"copy holds inside the window (for example {eg}); refusing to overwrite")
+
+
+def ist_now() -> datetime:
+    """Now in India: the window is NSE's dates, not UTC's (S264 C07-034)."""
+    return datetime.now(UTC) + timedelta(hours=5, minutes=30)
 
 
 def membership_symbols(path: Path | None = None) -> set[str]:
@@ -183,10 +224,12 @@ def main(argv: list[str] | None = None) -> int:
                 changes["touching_members"][name] = hits
             manifest["files"][name] = {"url": url, "rows": len(rows), "sha256": hashlib.sha256(raw).hexdigest()}
             pending[name] = raw
-        ca = fetch_corporate_actions(now)
+        today = ist_now()
+        ca = fetch_corporate_actions(today)
         guard("corporate_actions_recent.json", len(ca), None)
         old_ca_path = OUT / "corporate_actions_recent.json"
         old_ca = json.loads(old_ca_path.read_text()) if old_ca_path.exists() else []
+        guard_window(ca, old_ca, today)
         ca_fields = ("symbol", "exDate", "subject")
         new_ca = diff_new(old_ca, ca, ca_fields) if old_ca else []
         changes["new"]["corporate_actions"] = new_ca

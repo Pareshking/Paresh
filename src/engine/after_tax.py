@@ -31,7 +31,7 @@ CAPITAL = 1.0 * CRORE           # Rs 1 crore
 ST_RATE = 0.208                 # short term: 20% + 4% cess
 LT_RATE = 0.13                  # long term: 12.5% + 4% cess
 LT_EXEMPT = 125_000.0           # long-term gains free each year, Rs 1.25 lakh
-LONG_TERM_DAYS = 365            # held longer than this is long term
+LONG_TERM_MONTHS = 12          # held MORE than 12 months is long term (a calendar rule, not 365 days)
 RATES = (f"STCG {ST_RATE:.1%}, LTCG {LT_RATE:.0%} above Rs {LT_EXEMPT / 1e5:g} lakh, "
          "today's rates for every year")
 
@@ -51,6 +51,15 @@ def one_way_cost(cost_bps: float) -> float:
 def fy(d: pd.Timestamp) -> int:
     """The Indian financial year a day falls in, by its starting year (Apr-Mar)."""
     return d.year if d.month >= 4 else d.year - 1
+
+
+def long_term(sold: pd.Timestamp, bought: pd.Timestamp) -> bool:
+    """Held more than 12 months: sold after the same calendar date a year on.
+
+    It was `(sold - bought).days > 365`, which over a 29 February called a lot bought on 31 Mar 2023
+    and sold on 31 Mar 2024 (366 days, exactly 12 months) long term (S264 C14-010).
+    """
+    return pd.Timestamp(sold) > pd.Timestamp(bought) + pd.DateOffset(months=LONG_TERM_MONTHS)
 
 
 def cagr(v0: float, v1: float, years: float) -> float:
@@ -125,7 +134,7 @@ class Replay:
             while sell > 1e-9 and self.lots[s]:
                 sh, cost, when = self.lots[s][0]
                 take = min(sh, sell)
-                bucket = "lt" if (date - when).days > LONG_TERM_DAYS else "st"
+                bucket = "lt" if long_term(date, when) else "st"
                 self.gain[bucket] += take * (p - cost)
                 self.cash += take * p
                 sell -= take
@@ -149,14 +158,18 @@ class Replay:
         self.curve[date] = v
         out = {"value": v, "tax_paid": self.tax_paid}
         if self.taxed:                                # liquidate: tax on what is still unrealised
+            # Gains of the last rebalance's year are settled on their own first, with their own
+            # exemption: a run ending in April or May used to settle them with the liquidation,
+            # one Rs 1.25 lakh exemption for two financial years (S264 C14-010).
+            earlier = self._settle() if self.fy is not None and fy(date) != self.fy else 0.0
             gain = dict(self.gain)
             for s, lots in self.lots.items():
                 p = px.get(s, np.nan)
                 if np.isfinite(p):
                     for sh, cost, when in lots:
-                        gain["lt" if (date - when).days > LONG_TERM_DAYS else "st"] += sh * (p - cost)
+                        gain["lt" if long_term(date, when) else "st"] += sh * (p - cost)
             self.gain = gain
-            out["after_liquidation"] = v - self._settle()
+            out["after_liquidation"] = v - earlier - self._settle()
         return out
 
 
@@ -185,20 +198,8 @@ def run(close: pd.DataFrame, bench: pd.Series, key: str, start, rule: Mapping, *
     cost = one_way_cost(cfg["cost_bps"])
     replays = [Replay(pd.Timestamp(start), taxed=False, cost=cost),
                Replay(pd.Timestamp(start), taxed=True, cost=cost)]
-    seen = {}
     orig_drift, orig_step = bt._drift_holdings, bt._step_portfolio_allocation
-
-    def drift(prev_weights, prices, from_idx, to_idx):
-        seen["prices"], seen["idx"] = prices, to_idx
-        return orig_drift(prev_weights, prices, from_idx, to_idx)
-
-    def step(wts, prev_weights, columns, cost_bps):
-        out = orig_step(wts, prev_weights, columns, cost_bps)
-        p, i = seen["prices"], seen["idx"]
-        for r in replays:
-            r.rebalance(pd.Timestamp(p.index[i]), p.iloc[i], out[0])
-        return out
-
+    drift, step = fill_hooks(orig_drift, orig_step, lambda d, px, w: [r.rebalance(d, px, w) for r in replays])
     bt._drift_holdings, bt._step_portfolio_allocation = drift, step
     try:
         res = fn(f"rr-{key}-{sorted(rule.items())}", frame, top_n=cfg["top_n"], rebal_freq=21,
@@ -215,6 +216,35 @@ def run(close: pd.DataFrame, bench: pd.Series, key: str, start, rule: Mapping, *
     return res, [r.finish(end, last) for r in replays]
 
 
+def fill_hooks(orig_drift: Callable, orig_step: Callable, on_fill: Callable) -> tuple[Callable, Callable]:
+    """Wrappers for the backtester's `_drift_holdings` and `_step_portfolio_allocation` that call
+    `on_fill(date, prices, weights)` for every book the backtest strikes.
+
+    The fill session is the one the last drift call moved the book to. That holds only while each
+    step is given the weights that drift call returned (backtester: drift, then step, per fill),
+    so the step checks it: a reordered engine, or a step with no drift before it, stops the run
+    instead of pricing the replay on another session without a word (S264 C14-009).
+    """
+    seen: dict = {}
+
+    def drift(prev_weights, prices, from_idx, to_idx):
+        out = orig_drift(prev_weights, prices, from_idx, to_idx)
+        seen["prices"], seen["idx"], seen["standing"] = prices, to_idx, out
+        return out
+
+    def step(wts, prev_weights, columns, cost_bps):
+        if seen.get("standing") is None or prev_weights is not seen["standing"]:
+            raise RuntimeError("the tax replay cannot tie this rebalance to its fill session: the step was not "
+                               "given the book the last drift call returned (the backtester's call order changed)")
+        out = orig_step(wts, prev_weights, columns, cost_bps)
+        p, i = seen.pop("prices"), seen.pop("idx")
+        seen["standing"] = None
+        on_fill(pd.Timestamp(p.index[i]), p.iloc[i], out[0])
+        return out
+
+    return drift, step
+
+
 def index_after_tax(bench: pd.Series, start, end) -> tuple[float, float, float]:
     """An index position bought at `start` and sold at `end`, taxed once (S124).
 
@@ -223,7 +253,7 @@ def index_after_tax(bench: pd.Series, start, end) -> tuple[float, float, float]:
     """
     b = bench.loc[start:end].dropna()
     v = CAPITAL * float(b.iloc[-1] / b.iloc[0])
-    held_long = (b.index[-1] - b.index[0]).days > LONG_TERM_DAYS
+    held_long = long_term(b.index[-1], b.index[0])
     gain = v - CAPITAL
     tax = (LT_RATE * max(gain - LT_EXEMPT, 0.0) if held_long else ST_RATE * max(gain, 0.0))
     return v, v - tax, (b.index[-1] - b.index[0]).days / DAYS_PER_YEAR
