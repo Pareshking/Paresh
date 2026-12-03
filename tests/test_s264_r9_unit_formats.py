@@ -314,3 +314,14 @@ def test_the_number_audit_flags_the_forms_the_house_rules_forbid():
     flagged, clean = json.loads(out)
     assert [rule in got for rule, got in zip(bad.values(), flagged)] == [True] * len(bad)
     assert clean == [[]] * len(good)
+
+
+def test_fixed_and_signed_read_a_dash_for_nan_and_infinity():
+    """Pages that moved from f-strings to formats.fixed / signed (S264 r9) must not crash on a non-finite value:
+    Decimal raises InvalidOperation when it compares or rounds NaN or infinity."""
+    from src.ui import formats as f
+    for v in (float("nan"), float("inf"), float("-inf")):
+        assert f.fixed(v, 2) == f.DASH
+        assert f.fixed(v, 1, fraction=True) == f.DASH
+        assert f.signed(v) == f.DASH
+    assert f.fixed(-0.04, 1) == "0.0" and f.signed(0.05) == "+0.1"

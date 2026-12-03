@@ -77,13 +77,18 @@ def fixed(v: float, digits: int = 1, fraction: bool = False) -> str:
     """A plain number to ``digits`` places, half away from zero, no sign added: "2.5", "−0.1".
 
     fraction=True takes a share (0.0705) and gives its percent figure ("7.1") without the float error
-    of 0.0705 * 100."""
+    of 0.0705 * 100. "–" for NaN or an infinite value: Decimal cannot round either, and the f-strings this
+    replaced printed "nan" or "inf" there."""
+    if not isinstance(v, Decimal) and _finite(v) is None:
+        return DASH
     r = half_up(_percent(v, fraction), digits)
     return f"{MINUS if r < 0 else ''}{abs(r):.{digits}f}"
 
 
 def signed(v: float | Decimal, digits: int = 1, plus: bool = True) -> str:
-    """Rounded first (half away from zero), then signed: "+2.3", "−1.9", "0.0"."""
+    """Rounded first (half away from zero), then signed: "+2.3", "−1.9", "0.0"; "–" for NaN or infinity."""
+    if not isinstance(v, Decimal) and _finite(v) is None:
+        return DASH
     r = half_up(v, digits)
     sign = ("+" if plus else "") if r > 0 else MINUS if r < 0 else ""
     return f"{sign}{abs(r):.{digits}f}"
