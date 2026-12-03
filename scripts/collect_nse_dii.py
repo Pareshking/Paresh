@@ -18,6 +18,9 @@ kind "day" (banks + insurance + mutual funds from each Daily sheet, the categori
 lists). Refuses to write (exit 1) when, for a month the Historical sheet has and the daily
 rows cover in full, banks + insurance + mutual funds disagree by more than Rs 1 crore:
 checked 21 Nov 2026 on October 2026, 20 sessions, net +43,634 both ways.
+A month the file holds and the newest sheet no longer lists is kept from the file, with a warning; a workbook
+dated another day than the session asked for is skipped, with a warning, and asked for again next run (S264
+C11-004, C11-005). Neither stops the FII/DII job, whose later steps commit data/fii_dii_flows.csv.
 Scope: NSE trades only (BSE and MSEI are not in these files).
 
 Sessions are NSE's calendar (src/loaders/nse_calendar.py, as scripts/nse_collect.py walks it): every weekday is
@@ -63,7 +66,7 @@ def parse_daily(sheet: pd.DataFrame) -> tuple[pd.Timestamp, float, float]:
     """(trade date, buy, sell) for banks + insurance + mutual funds, Rs crore.
 
     The date is read day first, as NSE writes it: `pd.Timestamp` read a dd-mm-yyyy text month first
-    (S264 C11-004). main() refuses a workbook whose date is not the session it asked for."""
+    (S264 C11-004). main() skips a workbook whose date is not the session it asked for."""
     when = pd.Timestamp(pd.to_datetime(sheet.iloc[2, 0], dayfirst=True)).normalize()
     rows = sheet.iloc[1:12, 1:4].dropna(how="all")
     rows.columns = ["cat", "buy", "sell"]
@@ -110,9 +113,16 @@ def parse_history(sheet: pd.DataFrame) -> pd.DataFrame:
 
 def months_lost(history: pd.DataFrame, kept: pd.DataFrame) -> list[str]:
     """Months the file holds that the new Historical sheet lacks: the file is replaced whole, so a sheet that
-    started later than January 2021 used to drop them without an error (S264 C11-005)."""
+    started later than January 2021 used to drop them without a word (S264 C11-005); main() keeps them."""
     held = set(kept.loc[kept["kind"] == "month", "period"].astype(str)) if len(kept) else set()
     return sorted(held - set(history["period"].astype(str)))
+
+
+def carry_months(frame: pd.DataFrame, kept: pd.DataFrame, lost: list[str]) -> pd.DataFrame:
+    """`frame` with the file's rows for the months in `lost`, months in order, then the days."""
+    carried = kept[(kept["kind"] == "month") & kept["period"].astype(str).isin(lost)][FIELDS]
+    months = pd.concat([carried, frame[frame["kind"] == "month"]], ignore_index=True).sort_values("period")
+    return pd.concat([months, frame[frame["kind"] == "day"]], ignore_index=True)
 
 
 def days_to_ask(start: date, end: date) -> list[pd.Timestamp]:
@@ -155,13 +165,14 @@ def main() -> int:
         book = pd.read_excel(io.BytesIO(raw), header=None, sheet_name=None, engine="xlrd")
         try:
             when, buy, sell = parse_daily(book["Daily"])
-            # The row is stored under the workbook's date and `have` is keyed on the date asked, so a mismatch
-            # was stored under the wrong day and asked for again every run (S264 C11-004).
-            if when.date() != d.date():
-                raise Refused(f"the workbook asked for {d:%d %b %Y} is dated {when:%d %b %Y}")
         except Refused as exc:
             print(f"::error::NSE DII: {exc}; nothing written")
             return 1
+        # The row was stored under the workbook's date while `have` is keyed on the date asked, so a mismatch
+        # was stored under the wrong day and asked for again every run (S264 C11-004). Skipped, not stored.
+        if when.date() != d.date():
+            print(f"::warning::NSE DII: the workbook asked for {d:%d %b %Y} is dated {when:%d %b %Y}; skipped")
+            continue
         days.append({"period": f"{when:%Y-%m-%d}", "buy": buy, "sell": sell})
         newest = book
     if newest is None:
@@ -172,13 +183,15 @@ def main() -> int:
     sessions = {str(p): session_count(p) for p in pd.PeriodIndex(all_days["period"].str[:7], freq="M").unique()}
     try:
         history = parse_history(newest["Historical"])
-        lost = months_lost(history, kept)
-        if lost:
-            raise Refused(f"the Historical sheet lacks {len(lost)} month(s) the file holds ({lost[0]}..{lost[-1]})")
         frame = build(history, all_days, sessions)
     except Refused as exc:
         print(f"::error::NSE DII: {exc}; nothing written")
         return 1
+    lost = months_lost(history, kept)
+    if lost:
+        print(f"::warning::NSE DII: the Historical sheet lacks {len(lost)} month(s) the file holds "
+              f"({lost[0]}..{lost[-1]}); kept from the file")
+        frame = carry_months(frame, kept, lost)
     frame.to_csv(OUT, index=False)
     print(f"Wrote {OUT.name}: {int((frame.kind == 'month').sum())} months, {int((frame.kind == 'day').sum())} days, "
           f"latest {frame.loc[frame.kind == 'day', 'period'].max()}")

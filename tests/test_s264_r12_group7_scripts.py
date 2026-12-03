@@ -365,19 +365,25 @@ def test_c11_005_a_blank_total_is_refused_not_read_as_zero():
         cd.parse_history(_history([["November'26", 10, 20, 1, 1, 30, 10, 100, 50, 5, 0, None, None, None]]))
 
 
-def test_c11_005_months_the_sheet_no_longer_holds_are_named():
+def test_c11_005_months_the_sheet_no_longer_holds_are_kept_from_the_file():
     cd = _dii()
-    kept = pd.DataFrame({"kind": ["month", "month", "day"], "period": ["2021-01", "2026-10", "2026-11-03"]})
+    kept = pd.DataFrame({"kind": ["month", "month", "day"], "period": ["2021-01", "2026-10", "2026-11-03"],
+                         "buy": [7.0, 8.0, 1.0], "sell": [2.0, 3.0, 0.0], "net": [5.0, 5.0, 1.0], "scope": "s"})
     history = pd.DataFrame({"period": ["2026-10", "2026-11"]})
     assert cd.months_lost(history, kept) == ["2021-01"]
     assert cd.months_lost(history, pd.DataFrame(columns=["kind", "period"])) == []
+    frame = pd.DataFrame({"kind": ["month", "month", "day"], "period": ["2026-10", "2026-11", "2026-11-03"],
+                          "buy": [8.0, 9.0, 1.0], "sell": [3.0, 4.0, 0.0], "net": [5.0, 5.0, 1.0], "scope": "s"})
+    out = cd.carry_months(frame, kept, ["2021-01"])
+    assert list(out["period"]) == ["2021-01", "2026-10", "2026-11", "2026-11-03"]
+    assert out.iloc[0]["buy"] == 7.0
 
 
 NOV_WEEKDAYS = [d.strftime("%Y-%m-%d") for d in pd.bdate_range("2026-11-01", "2026-11-30")
                 if d.strftime("%Y-%m-%d") not in ("2026-11-10", "2026-11-24")]
 
 
-def test_c11_004_a_workbook_dated_another_day_is_refused(tmp_path, monkeypatch):
+def test_c11_004_a_workbook_dated_another_day_is_skipped(tmp_path, monkeypatch, capsys):
     cd = _dii()
     out = tmp_path / "nse_dii.csv"
     held = {**{d: 3.0 for d in NOV_WEEKDAYS}, "2026-11-08": 3.0}     # November whole: 60, the sheet's 60
@@ -398,8 +404,11 @@ def test_c11_004_a_workbook_dated_another_day_is_refused(tmp_path, monkeypatch):
         [["November'26", 10, 20, 1, 1, 30, 10, 100, 50, 5, 0, 146, 81, 65]])})
     # 1 Dec 2026 asked; the workbook says 12 Jan 2026 (a dd-mm text read month first)
     monkeypatch.setattr(cd, "parse_daily", lambda sheet: (pd.Timestamp("2026-01-12"), 1.0, 0.0))
-    assert cd.main() == 1
+    # Skipped with a warning, not stored under 12 Jan and not a failed job: the FII/DII job's later steps commit
+    # data/fii_dii_flows.csv.
+    assert cd.main() == 0
     assert out.read_text() == before
+    assert "::warning::" in capsys.readouterr().out
 
 
 # ── C11-006 collect_nse_indices: a session with no file before a stored later day ─────────────────────────────────
