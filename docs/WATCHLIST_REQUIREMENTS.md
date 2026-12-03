@@ -99,7 +99,7 @@ The owner confirmed the whole mock-up the same day: "Full" (the grouped table, t
 
 | # | Requirement | Source | Where | Marker |
 |---|---|---|---|---|
-| 22 | Rows grouped by the book's lines, in rank order: top 20 qualified, 21st to 40th, qualified past the 40th, fails a filter; each group a heading row with its count and what it means; a note under each name says how far it is from its line, without repeating a figure from a column | Reader questions 1, 2; PAGE_DESIGN §3 (group rows with a heading row) | Table | Top 20 qualified + kept if held + Fails a filter |
+| 22 | Rows grouped by the book's lines, in rank order: top 20 qualified, 21st to 40th, qualified past the 40th, fails a filter; each group a heading row with its count and what it means; a note under each name says how far it is from its line, without repeating a figure from a column | Reader questions 1, 2; PAGE_DESIGN §3 (group rows with a heading row) | Table | Top 20 qualified\|21st to 40th qualified\|Qualified, past the 40th\|Fails a filter + the book buys from these\|kept if held, not bought\|a holding here is sold\|not bought; a holding is sold |
 | 23 | A "30 Nov" column: Buy, Sell, Hold or Next in line, from the plan Actions shows (`src/ui/model_plan.py`), not a second plan; the lede says "if today's prices hold" | Reader question 1; S154 (one plan) | Table | next rebalance + prices hold |
 | 24 | "Not ranked" says why and where for each symbol: renamed (NSE's `symbolchange.csv`, with the new symbol and a button to replace it), in another system (its rank there), too new to rank, or not a known symbol | Reader question 4; data check below (the live page tells a > ₹2,000 Cr reader that CUPID is "not found") | After the table | Not ranked + Replace with |
 | 25 | "Before the fill": board meetings and ex-dates for the listed stocks up to the fill day, the check Actions row 28 runs for the book, with the same wording of its limits | Reader question 5; Actions row 28 | After Not ranked | Before the fill |
@@ -184,3 +184,8 @@ The live page with the same list meets 12 of 27. Rows 5, 6 and 8 are the empty s
 text, so a check with a list cannot see them; row 12 passes on the live page only because
 the heading reads "Qualified #" while every value is "Out": A1 needs a test that the
 Watchlist's qualified place equals the Screener's for the same symbol, not a marker.
+
+Row 22's marker takes any group's heading row, not three named ones (3 Dec 2026, S267): which groups CI's ten
+stocks fill moves with the day's ranks, and on 2 Dec none was 21st to 40th qualified (AUROPHARMA, the nearest,
+was 45th), so the old marker failed a correct page. All four headings, their counts and the notes are checked on
+fixed data by `tests/test_watchlist_redesign.py::test_rows_are_grouped_by_the_books_lines_in_rank_order`.

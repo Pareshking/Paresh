@@ -163,7 +163,17 @@ def young_valuation(f: Frames, key: str) -> YoungValuation | None:
 
 
 def weekly(s: pd.Series) -> pd.Series:
-    return s.dropna().resample("W-FRI").last().dropna()
+    """Each week's last reading (weeks to Friday), dated by the week's last date in `s`'s own index, not by its
+    Friday: the rule of `market_questions_view.bucket_by_last_session` (S117). Resample's Friday is a day still to
+    come while the week is open (Indices read "Latest · 4 Dec 2026" on Wednesday 2 Dec's closes) and a day the
+    market was shut when the Friday was a holiday (Good Friday). A frame's column keeps the frame's dates where its
+    value is blank, so the indices of one frame share their dates and a week's P/E, P/B and yield stay one row."""
+    w = s.dropna().resample("W-FRI").last().dropna()
+    if w.empty:
+        return w
+    last = pd.Series(s.index, index=s.index).resample("W-FRI").last()
+    w.index = pd.DatetimeIndex(last.reindex(w.index).to_numpy(), name=w.index.name)
+    return w
 
 
 # ── Styles ───────────────────────────────────────────────────────────────────
