@@ -56,6 +56,8 @@ check). `tests/test_css_classes_have_a_producer.py` fails on a rule whose class 
 
 **Removed in group 6 (remnants, 2 Dec):** `config.PRICE_HISTORY_PERIOD` and `PRICE_ARCHIVE_PERIOD` (the Yahoo download windows; only their own test read them, removed with them); `nse_sample_check --yahoo` and its Yahoo columns; the Screener table's twin price spans and their `.px-d`/`.px-m` rules (both held the same figure); the unused `s_ema20` colour token; `MomentumEngine._precompute_signals`' two unread arguments; unused parameters in the Market page's questions; the mock-ups of 16-20 Nov moved to `docs/archive/mockups/`. `PRICES_FILE` and `MCAPS_FILE` are kept: `sync_data.py` and the Configuration page still read them.
 
+**Removed in group 3 (units and formats, 3 Dec):** the two local `_mb` helpers in `scripts/r2_inventory.py` and `scripts/r2_retention.py`, which printed binary megabytes (n / 1024²) beside decimal gigabytes. Both scripts now import `src.storage.r2.megabytes`, which prints decimal MB, the unit R2 bills in (C12-011). Also removed: an unused `turn` line in `scripts/research/residual_momentum.py` (C14-020).
+
 **Not yet done:** `--with-nifty-1000` in `daily_sync.yml` (C10-036: a workflow edit, after the 1-5 Dec freeze). `fill_from_backup`'s NSE-session branch (C02-030) is not dead: measured 2 Dec, 745 of
 Total Market's 751 stocks are within 1% of Screener, so the 2 Dec session cleared its 98% gate at 99.2%. Kept.
 

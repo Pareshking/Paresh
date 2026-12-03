@@ -6,7 +6,7 @@ import html
 import os
 import threading
 import time
-from datetime import datetime
+from datetime import UTC, datetime
 
 import pandas as pd
 import streamlit as st
@@ -41,6 +41,7 @@ from src.ui.widget_state import forget, remember, resolve
 from src.ui import rule_settings as rs
 from src.ui.theme import render_saas_table
 from src.engine.momentum import MIN_OBSERVATIONS
+from src.core.market_time import INDIA_TZ
 from src.loaders.app_pack import resolve as _pack
 from src.core import datasets as _datasets
 
@@ -108,9 +109,8 @@ def _index_files_dialog() -> None:
     for idx_name, path in INDICES_LOCAL.items():
         if os.path.exists(path):
             size = os.path.getsize(path)
-            mtime = datetime.fromtimestamp(os.path.getmtime(path)).strftime(
-                "%-d %b %Y, %H:%M"
-            )
+            # The file's time in IST, labelled: the server's own clock is UTC (S264 C08-030).
+            mtime = datetime.fromtimestamp(os.path.getmtime(path), tz=INDIA_TZ).strftime("%-d %b %Y, %H:%M IST")
             with open(path, encoding="utf-8") as f:
                 rows = [ln.split(",") for ln in f.read().splitlines()[1:] if ln.strip()]
             dummies = [r[2] for r in rows if len(r) > 2 and r[2].upper().startswith("DUMMY")]
@@ -238,18 +238,39 @@ def file_dates(session, root: str | None = None) -> list[dict]:
     return rows
 
 
+def _sync_time_ist(iso, text) -> datetime | None:
+    """A sync stamp in IST, or None when there is none.
+
+    The writer (indices_loader.sync_official_nse_indices) stores `datetime.now()` with no zone, and every
+    run that writes the published file runs on UTC: the nightly sync on GitHub's runners and the Sync button
+    in the app's container, neither of which sets a zone. So a stamp with no zone is read as UTC and shown in
+    IST, labelled, as the rest of the site's times are (S264 C01-020, C02-008). A stamp with a zone is
+    converted as it stands. The ISO `timestamp` is read first; the "02 Dec 2026, 14:33" text is the fallback."""
+    t = None
+    for raw, fmt in ((iso, None), (text, "%d %b %Y, %H:%M")):
+        if not raw:
+            continue
+        try:
+            t = datetime.fromisoformat(str(raw)) if fmt is None else datetime.strptime(str(raw), fmt)
+            break
+        except ValueError:
+            continue
+    if t is None:
+        return None
+    return (t if t.tzinfo else t.replace(tzinfo=UTC)).astimezone(INDIA_TZ)
+
+
 def _section_data_sync(sync_meta: dict, tot_stk: int, engine_stocks: int) -> None:
-    last_sync = sync_meta.get("last_synced") or "Never synced"
     sync_ok = sync_meta.get("last_attempt_ok")
-    last_attempt = sync_meta.get("last_attempt")
+    attempt_at = _sync_time_ist(sync_meta.get("last_attempt_timestamp"), sync_meta.get("last_attempt"))
+    last_attempt = None if attempt_at is None else f"{attempt_at:%-d %b %Y, %H:%M} IST"
     attempt_fetched = sync_meta.get("last_attempt_fetched")
     attempt_errors = sync_meta.get("last_attempt_errors") or {}
 
-    sync_day, _, sync_time = str(last_sync).partition(", ")
-    # The stored string is "07 Nov 2026"; the site writes "7 Nov 2026" (F5).
-    _d = pd.to_datetime(sync_day, format="%d %b %Y", errors="coerce")
-    if pd.notna(_d):
-        sync_day = f"{_d:%-d %b %Y}"
+    synced_at = _sync_time_ist(sync_meta.get("timestamp"), sync_meta.get("last_synced"))
+    # "2 Dec 2026" at "20:03 IST": the site writes "7 Nov 2026", not the stored "07 Nov 2026" (F5).
+    sync_day = "Never synced" if synced_at is None else f"{synced_at:%-d %b %Y}"
+    sync_time = "" if synced_at is None else f"{synced_at:%H:%M} IST"
     tiles = [
         kit.Reading("Last synced", sync_day, f"at {sync_time}" if sync_time else ""),
         # Each count says what it counts (audit F12): the header's Universe

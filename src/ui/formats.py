@@ -73,9 +73,12 @@ def _percent(v: float, fraction: bool):
     return Decimal(repr(float(v))) * 100 if fraction else v
 
 
-def fixed(v: float, digits: int = 1) -> str:
-    """A plain number to ``digits`` places, half away from zero, no sign added: "2.5", "−0.1"."""
-    r = half_up(v, digits)
+def fixed(v: float, digits: int = 1, fraction: bool = False) -> str:
+    """A plain number to ``digits`` places, half away from zero, no sign added: "2.5", "−0.1".
+
+    fraction=True takes a share (0.0705) and gives its percent figure ("7.1") without the float error
+    of 0.0705 * 100."""
+    r = half_up(_percent(v, fraction), digits)
     return f"{MINUS if r < 0 else ''}{abs(r):.{digits}f}"
 
 
@@ -86,17 +89,18 @@ def signed(v: float | Decimal, digits: int = 1, plus: bool = True) -> str:
     return f"{sign}{abs(r):.{digits}f}"
 
 
-def reads_zero(v: float, digits: int = 1) -> bool:
-    """True when v shows as 0.0 at ``digits`` places: the one test for "level" in a sentence (S203 rule 4)."""
-    return half_up(abs(v), digits) == 0
+def reads_zero(v: float, digits: int = 1, fraction: bool = False) -> bool:
+    """True when v shows as 0.0 at ``digits`` places: the one test for "level" in a sentence (S203 rule 4).
+    fraction=True reads v as a share (0.0004 shows as 0.0%)."""
+    return half_up(abs(_percent(v, fraction)), digits) == 0
 
 
-def moved(v: float, digits: int = 1, unit: str = "%") -> str:
+def moved(v: float, digits: int = 1, unit: str = "%", fraction: bool = False) -> str:
     """A return in a sentence, the sign in a word and the figure unsigned (S203 rule 2):
-    "up 5.5%", "down 1.2%", "unchanged" when it shows as 0.0."""
-    if reads_zero(v, digits):
+    "up 5.5%", "down 1.2%", "unchanged" when it shows as 0.0. fraction=True takes 0.055 for 5.5%."""
+    if reads_zero(v, digits, fraction):
         return "unchanged"
-    return f"{'up' if v > 0 else 'down'} {fixed(abs(v), digits)}{unit}"
+    return f"{'up' if v > 0 else 'down'} {fixed(abs(v), digits, fraction)}{unit}"
 
 
 def indian_group(whole: int) -> str:
@@ -112,6 +116,43 @@ def indian_group(whole: int) -> str:
     if head:
         pairs.insert(0, head)
     return ",".join(pairs) + "," + tail
+
+
+def grouped(x, digits: int = 0) -> str:
+    """A figure in Indian grouping, half away from zero, with a U+2212 minus: "1,22,000", "−954",
+    "26,172.4"; "–" when missing. For rupee figures whose unit sits in the column head ("FPI net, ₹ Cr")."""
+    v = _finite(x)
+    if v is None:
+        return DASH
+    r = half_up(v, digits)
+    whole = int(abs(r))
+    frac = f"{abs(r) - whole:.{digits}f}"[1:] if digits else ""
+    return f"{MINUS if r < 0 else ''}{indian_group(whole)}{frac}"
+
+
+def crore(x, plus: bool = True) -> str:
+    """A sum in crore as the glossary writes it (entry 5): "+₹1.22 lakh Cr", "−₹38,000 Cr", "₹954 Cr".
+
+    From 1,000 Cr the figure goes to the nearest thousand, from 1 lakh Cr to two decimals of a lakh. The
+    band is chosen on the rounded figure, so 99,600 reads "₹1.00 lakh Cr", not "₹1,00,000 Cr", and the sign
+    is taken after rounding, so 0.3 reads "₹0 Cr", not "+₹0 Cr". "–" when missing; plus=False drops the +."""
+    v = _finite(x)
+    if v is None:
+        return DASH
+    a = Decimal(repr(abs(v)))
+    if half_up(a) < 1000:
+        r = half_up(a)
+        body = f"{indian_group(int(r))} Cr"
+    else:
+        k = half_up(a / 1000) * 1000
+        if k >= 100000:
+            r = half_up(a / 100000, 2)
+            body = f"{r:.2f} lakh Cr"
+        else:
+            r = k
+            body = f"{indian_group(int(k))} Cr"
+    sign = "" if r == 0 else MINUS if v < 0 else ("+" if plus else "")
+    return f"{sign}₹{body}"
 
 
 def inr(x, decimals: int = 0, plus: bool = False) -> str:

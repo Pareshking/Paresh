@@ -108,12 +108,11 @@ def short_name(name, symbol: str) -> str:
 
 def market_cap(v: float | None) -> str:
     """The market cap in the stock's opening sentence, exact to the crore: ₹29,944 Cr (owner, 24 Nov 2026:
-    "Exact ₹29,944 Cr"); ₹1.22 lakh Cr from a lakh crore, glossary 5's form for the largest."""
-    from src.ui.formats import inr
-    from src.ui.views.dashboard_home_view import cr
-    if v is None or v != v:
+    "Exact ₹29,944 Cr"); ₹1.22 lakh Cr from a lakh crore, glossary 5's form for the largest. The form is chosen
+    on the rounded figure, so ₹99,999.6 Cr reads "₹1.00 lakh Cr", not "₹1,00,000 Cr" (S264 C08-037)."""
+    if formats._finite(v) is None:
         return "–"
-    return cr(v).removeprefix("+") if abs(v) >= 1e5 else f"{inr(v)} Cr"
+    return formats.crore(v, plus=False) if formats.half_up(abs(float(v))) >= 100000 else f"{formats.inr(v)} Cr"
 
 
 @dataclass(frozen=True)
@@ -194,12 +193,12 @@ def lede(row, as_of: pd.Timestamp, market12: float | None, late: bool = False) -
     parts = [f"{close} at the {formats.date(as_of)} close" + (", a new 52-week closing high." if new_high else ".")]
     r12 = num(row.get("12M Return"))
     if r12 is not None:
-        line = formats.moved(r12 * 100)
+        line = formats.moved(r12, fraction=True)    # exact ×100: 0.0705 reads 7.1%, as the returns table (S264 C06-030)
         line = line[0].upper() + line[1:] + " over 12 months"
         if late:   # S148, S203 st.ret.3: said, not left out
             line += f"; {MARKET}’s {formats.date(as_of, short=True)} close is not in yet"
         elif market12 is not None:
-            m = formats.moved(market12 * 100)
+            m = formats.moved(market12, fraction=True)
             line += (f", against an unchanged {MARKET}" if m == "unchanged" else f", against {m} for {MARKET}")
         parts.append(line + ".")
     mc = num(row.get("Market Cap (Cr)"))
@@ -232,7 +231,7 @@ def tiles(row, uni: Universe, q: int | None, n_qualified: int, as_of: pd.Timesta
     if holding is not None and holding.ret is not None:
         sub = f"since {formats.date(holding.entry)}" if holding.entry is not None else "since its first buy"
         if holding.weight is not None:
-            sub += f", {holding.weight:.1f}% of the book"
+            sub += f", {formats.fixed(holding.weight, 1)}% of the book"
         out.append(Tile("In the model book", formats.pct(holding.ret, fraction=False), sub))
     return out
 
@@ -444,7 +443,7 @@ def holding_sentence(held: bool, h: Holding | None) -> tuple[str, str]:
     if h.shares is not None:
         bits.append(wl.fmt_count(h.shares, "share"))
     if h.weight is not None:
-        bits.append(f"{h.weight:.1f}% of the book")
+        bits.append(f"{formats.fixed(h.weight, 1)}% of the book")
     if h.entry is not None:
         bits.append(f"first bought on {formats.date(h.entry)}"
                     + (f" at {formats.price(h.entry_price)}" if h.entry_price is not None else ""))

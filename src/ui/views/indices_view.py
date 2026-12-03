@@ -84,7 +84,8 @@ def _short(name: str) -> str:
 
 
 def _ord(v: float) -> str:
-    n = int(round(v))
+    """A percentile as an ordinal, half up like every other percentile on the page (glossary 12): 79.5 -> "80th"."""
+    n = int(_fmt.half_up(v))
     suf = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
     return f"{n}{suf}"
 
@@ -167,12 +168,12 @@ _WORDS = {6: "six", 7: "seven"}
 
 def _young_row(y: ip.YoungValuation) -> tuple[dict, list, str]:
     """A chart row, a table row and the one sentence for an index whose P/E record is too short."""
-    pb = "–" if y.pb_now is None else f"{y.pb_now:.2f}"
-    dy = "–" if y.dy_now is None else f"{y.dy_now:.1f}%"
+    pb = "–" if y.pb_now is None else _fmt.fixed(y.pb_now, 2)
+    dy = "–" if y.dy_now is None else f"{_fmt.fixed(y.dy_now, 1)}%"
     row = {"name": y.name, "sub": f"P/E in NSE’s files from {_dy(y.first)}", "bar": None, "ago": None,
-           "vals": [mw.DASH, mw.DASH, f"{y.pe_now:.2f}", mw.DASH], "cls": ["muted", "muted", "b", "muted"],
-           "read": [[f"{y.pe_now:.2f}", "P/E now"], [pb, "P/B"], [dy, "dividend yield"]]}
-    table = [y.name, f"{y.pe_now:.2f}", pb, dy, mw.DASH, mw.DASH, mw.DASH]
+           "vals": [mw.DASH, mw.DASH, _fmt.fixed(y.pe_now, 2), mw.DASH], "cls": ["muted", "muted", "b", "muted"],
+           "read": [[_fmt.fixed(y.pe_now, 2), "P/E now"], [pb, "P/B"], [dy, "dividend yield"]]}
+    table = [y.name, _fmt.fixed(y.pe_now, 2), pb, dy, mw.DASH, mw.DASH, mw.DASH]
     note = (f" {mw.DASH} for the {y.name}: {mw.index_too_new()} for a percentile or a past reading (NSE’s daily files "
             f"carry its P/E from {_dy(y.first)}).")
     return row, table, note
@@ -237,10 +238,10 @@ def section_valuation(f: ip.Frames, vals: list[ip.Valuation], m1: pd.Timestamp, 
     n50, s250 = by.get("nifty_50"), by.get("nifty_smallcap_250")
     h2 = spread_headline(vals) or valuation_headline(n50, s250)
     rows = [{"name": v.name, "sub": f"percentile since {_dy(v.since)}", "bar": round(v.pct_now, 1), "ago": round(v.pct_1m, 1),
-             "vals": [f"{v.pe_3m:.2f}", f"{v.pe_1m:.2f}", f"{v.pe_now:.2f}", f"{v.pct_now:.0f}"],
+             "vals": [_fmt.fixed(v.pe_3m, 2), _fmt.fixed(v.pe_1m, 2), _fmt.fixed(v.pe_now, 2), _share(v.pct_now)],
              "cls": ["muted", "muted", "b", ""],
-             "read": [[f"{v.pe_now:.2f}", "P/E now"], [_ord(v.pct_now), "percentile"],
-                      [_ord(v.pct_1m), "a month ago"], [f"{v.pb_now:.2f}", "P/B"], [f"{v.dy_now:.1f}%", "dividend yield"]]}
+             "read": [[_fmt.fixed(v.pe_now, 2), "P/E now"], [_ord(v.pct_now), "percentile"],
+                      [_ord(v.pct_1m), "a month ago"], [_fmt.fixed(v.pb_now, 2), "P/B"], [f"{_fmt.fixed(v.dy_now, 1)}%", "dividend yield"]]}
             for v in vals]
     young_table, young_note = None, ""
     if young is not None and young.key not in by:
@@ -268,8 +269,8 @@ def section_valuation(f: ip.Frames, vals: list[ip.Valuation], m1: pd.Timestamp, 
                   "above 75, dearer than three days in four. P/B has no percentile, as its basis changed in "
                   f"{PB_BREAKS[0].year} and {PB_BREAKS[1].year}.",
                   ["Index", "P/E", "P/B", "Div yield", "Percentile now", "A month ago", "3 months ago"],
-                  [[v.name, f"{v.pe_now:.2f}", f"{v.pb_now:.2f}", f"{v.dy_now:.1f}%", f"{v.pct_now:.0f}",
-                    f"{v.pct_1m:.0f}", f"{v.pct_3m:.0f}"] for v in vals] + ([young_table] if young_table else []))]
+                  [[v.name, _fmt.fixed(v.pe_now, 2), _fmt.fixed(v.pb_now, 2), f"{_fmt.fixed(v.dy_now, 1)}%", _share(v.pct_now),
+                    _share(v.pct_1m), _share(v.pct_3m)] for v in vals] + ([young_table] if young_table else []))]
     return parts
 
 
@@ -731,7 +732,7 @@ def section_every(f: ip.Frames, rows: dict[str, list[ip.IndexRow]], as_of: pd.Ti
                       else f'<td class="dh-num dh-muted">{e(mw.since(x.live))}</td>')
             body += (f'<tr><th scope="row">{e(_short(x.name))}</th><td class="ix-sp ix-hide-s">{_year_line(f, x, as_of)}</td>' + cells
                      + f'<td class="dh-num dh-muted ix-hide-s">{e(hi)}</td>'
-                     f'<td class="dh-num dh-muted ix-hide-s">{"–" if x.pe is None else f"{x.pe:.1f}"}</td></tr>')
+                     f'<td class="dh-num dh-muted ix-hide-s">{"–" if x.pe is None else _fmt.fixed(x.pe, 1)}</td></tr>')
         parts.append(f'<div class="dh-sec dh-sec-cont"><h3 class="ix-fam">{e(lead)}</h3><p class="dh-note">{e(GROUP_NOTE[g])}</p>'
                      '<div class="dh-scroll"><table class="dh-tab dh-tab-s ix-every"><thead><tr><th scope="col">Index</th>'
                      '<th scope="col" class="ix-hide-s">12 months</th>'
@@ -759,9 +760,9 @@ def _segments(s: pd.Series, breaks: tuple, names: list[str]) -> list[dict]:
 
 def value_history_head(name: str, pe: float | None, pe_pct: float | None, pb: float | None, dy: float | None) -> str:
     """The answer first (PAGE_DESIGN §2b): the three readings now and where the P/E sits on its own basis."""
-    bits = [b for b in (None if pe is None else f"P/E {pe:.1f}", None if pb is None else f"P/B {pb:.2f}",
-                        None if dy is None else f"dividend yield {dy:.1f}%") if b]
-    tail = "" if pe_pct is None else f"; its P/E is higher than on {pe_pct:.0f}% of days since {_dy(ip.PE_FROM)}"
+    bits = [b for b in (None if pe is None else f"P/E {_fmt.fixed(pe, 1)}", None if pb is None else f"P/B {_fmt.fixed(pb, 2)}",
+                        None if dy is None else f"dividend yield {_fmt.fixed(dy, 1)}%") if b]
+    tail = "" if pe_pct is None else f"; its P/E is higher than on {_share(pe_pct)}% of days since {_dy(ip.PE_FROM)}"
     return f"{name}: " + ", ".join(bits) + tail
 
 
@@ -810,7 +811,7 @@ def section_value_history(f: ip.Frames, key: str, kicker: bool = True) -> list:
                         {"label": f"{name} P/B, weekly, the {PB_BREAKS[0].year} and {PB_BREAKS[1].year} basis changes breaks"})]
     x = record_line.facts(dy_w, min_days=50) if len(dy_w) else None
     if x is not None:
-        f1 = lambda v: f"{v:.1f}%"  # noqa: E731   one decimal on a percentage (house rule)
+        f1 = lambda v: f"{_fmt.fixed(v, 1)}%"  # noqa: E731   one decimal on a percentage, half up (house rule)
         parts += ['<div class="dh-cap"><b>Dividend yield</b><span>weekly, one basis throughout</span></div>',
                   Chart("lines", {**record_line.chart_spec(x, "Dividend yield", f1, yfmt="pct1", nd=2), "range": VALUE_RANGE},
                         {"label": f"{name} dividend yield, weekly"})]
@@ -822,8 +823,8 @@ def section_value_history(f: ip.Frames, key: str, kicker: bool = True) -> list:
                   "The Nifty 500 is picked first, not Nifty Total Market, because NSE's P/E for Nifty Total Market starts "
                   f"at its launch{_tm_from(f)}, and the Nifty 500's line shows the years before the {ip.PE_FROM.year} change of basis.",
                   ["Week", "P/E", "P/B", "Dividend yield, %"],
-                  [[f"{d:%Y-%m-%d}", "–" if pd.isna(pe_w.get(d)) else f"{pe_w.get(d):.2f}",
-                    "–" if pd.isna(pb_w.get(d)) else f"{pb_w.get(d):.2f}", "–" if pd.isna(dy_w.get(d)) else f"{dy_w.get(d):.2f}"]
+                  [[f"{d:%Y-%m-%d}", "–" if pd.isna(pe_w.get(d)) else _fmt.fixed(pe_w.get(d), 2),
+                    "–" if pd.isna(pb_w.get(d)) else _fmt.fixed(pb_w.get(d), 2), "–" if pd.isna(dy_w.get(d)) else _fmt.fixed(dy_w.get(d), 2)]
                    for d in list(pe_w.index[::-1])[:520]])]
     return parts
 

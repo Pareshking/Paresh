@@ -9,6 +9,10 @@ Pass rule fixed BEFORE results (written into the report as-is):
   score's book on Sharpe by >= 0.15 AND has a max drawdown no worse, in 2010-17 AND
   2018-26 separately; and its top-minus-bottom-fifth spread has the higher Sharpe in
   both halves too.
+
+Cost, as the book below charges it (S264 C14-020): 30 bps on each rupee bought and each rupee sold, so 60 bps a round trip: twice the engine's 30 bps round trip
+(src/engine/backtester.py prices one-way turnover at cost_bps). The monthly reset of kept
+names to equal weight is not charged. Both books in the comparison pay the same cost.
 """
 from __future__ import annotations
 
@@ -111,7 +115,7 @@ def stats(r, rf=None):
 
 
 def book(scores, rets, elig, gated=None, buffer=True):
-    """Top-N equal weight, monthly; keep holdings while in top BUF; 30 bps on turnover."""
+    """Top-N equal weight, monthly; keep holdings while in top BUF; COST on each leg traded (60 bps a round trip)."""
     held, out = [], {}
     dates = sorted(scores)
     for t0 in dates:
@@ -126,11 +130,10 @@ def book(scores, rets, elig, gated=None, buffer=True):
         rank = pd.Series(np.arange(1, len(s) + 1), index=s.index)
         keep = [h for h in held if buffer and rank.get(h, 1e9) <= BUF][:TOPN]
         new = keep + [x for x in s.index if x not in keep][: TOPN - len(keep)]
-        turn = len(set(new) - set(held)) / TOPN if held else 1.0
         # fewer than TOPN qualifiers: each name 1/TOPN, the rest cash at 0
         r = rets.loc[t0].reindex(new).fillna(0.0).sum() / TOPN
         turn = len(set(new) ^ set(held)) / (2 * TOPN) if held else len(new) / TOPN
-        out[t0] = r - COST * turn * 2          # sell + buy
+        out[t0] = r - COST * turn * 2          # one-way turnover, charged on the sell leg and the buy leg
         held = new
     s = pd.Series(out)
     s.index = pd.DatetimeIndex(s.index).to_period("M") + 1   # month earned

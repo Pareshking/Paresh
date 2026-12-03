@@ -15,6 +15,7 @@ from datetime import date, datetime, UTC
 from typing import Any
 
 from src.storage.r2 import R2Archive, R2Config
+from src.storage.r2 import megabytes as _mb
 
 
 def inventory(archive: R2Archive) -> dict[str, Any]:
@@ -154,10 +155,6 @@ def storage_limit(storage: dict[str, Any], account: dict[str, Any] | None = None
             "buckets": (account or {}).get("buckets", {}),
             "note": "" if complete else ((account or {}).get("reason")
                                          or "only this bucket is counted; other buckets in the account share the allowance")}
-
-
-def _mb(n: int) -> str:
-    return f"{n / 1024**2:,.1f} MB"
 
 
 # Datasets that a scheduled job republishes every trading day. If one of them

@@ -499,7 +499,7 @@ def test_bt_lead_1(sm, want):
 @pytest.mark.parametrize("sm, want", [
     (_sm(), ["Nifty 500 12.1%", "a year", "Nifty 500 ₹600", "60% · up in 130 months"]),
     (_sm(a_year=None, bench_a_year=None, lead=None, months=8, ahead=5, up=1, total=0.05, bench_total=0.03),
-     ["needs 12 months", "over the run", "Nifty 500 ₹103", "62% · up in 1 month"]),
+     ["needs 12 months", "over the run", "Nifty 500 ₹103", "63% · up in 1 month"]),   # 5 of 8 is 62.5%: half up (glossary 12; S264 C08-017)
 ])
 def test_bt_lead_2(sm, want):
     assert _subs(html_of(bv.section_lead(_f(summary=sm)))) == want

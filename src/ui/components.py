@@ -160,6 +160,7 @@ def render_header_kpi_bar(
     Desktop exposes every primary page directly; the compact menu is reserved
     for narrower viewports where the full navigation no longer fits.
     """
+    from src.ui import formats as _fmt     # lazily, as below: formats.foot_line imports this module
     bullish = regime.status == MarketRegime.BULLISH
     regime_cls = "mkt-up" if bullish else "mkt-down"
     dist = regime.distance_pct
@@ -174,9 +175,14 @@ def render_header_kpi_bar(
         dist_text = "— no reading"
         level_text = "–"
     else:
-        dist_text = f"{abs(dist):.1f}% {'above' if dist >= 0 else 'below'}"
-        level_text = f"{regime.current_price:,.0f}"
+        # Half away from zero (glossary 12), and a gap that reads 0.0 has no direction: "at its 200D EMA", not
+        # "0.0% below" (S203 rule 4 by analogy; S264 C06-004). The level keeps NSE's own grouping (formats.py).
+        dist_text = ("at" if _fmt.reads_zero(dist) else
+                     f"{_fmt.fixed(abs(dist), 1)}% {'above' if dist > 0 else 'below'}")
+        level_text = f"{int(_fmt.half_up(regime.current_price)):,}"
     pill = _status_pill_html()
+    above_share = _fmt.fixed(pct_above_ema, 0)
+    near_share = None if near_high is None else _fmt.fixed(near_high / total_stocks * 100 if total_stocks else 0, 0)
     index_name = html.escape(getattr(regime, "index_name", "") or "Nifty 500")
     market_html = f"""
     <div role="status" aria-label="Market status dashboard" class="mkt-snapshot" tabindex="0">
@@ -193,9 +199,9 @@ def render_header_kpi_bar(
         </div>
         <div class="mkt-item">
             <span class="mkt-label">Above 50D EMA</span>
-            <strong>{above_ema} <em>({pct_above_ema:.0f}%)</em></strong>
+            <strong>{above_ema} <em>({above_share}%)</em></strong>
         </div>
-        {"" if near_high is None else f'<div class="mkt-item"><span class="mkt-label" title="Within {NEAR_HIGH_GAP_PCT:g}% of the 52-week high">Near 52W high</span><strong>{near_high} <em>({near_high / total_stocks * 100 if total_stocks else 0:.0f}%)</em></strong></div>'}
+        {"" if near_high is None else f'<div class="mkt-item"><span class="mkt-label" title="Within {NEAR_HIGH_GAP_PCT:g}% of the 52-week high">Near 52W high</span><strong>{near_high} <em>({near_share}%)</em></strong></div>'}
     </div>
     """
     # The prices pill is in the menu row on every width (S219 1), so the

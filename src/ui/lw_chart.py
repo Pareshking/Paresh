@@ -137,8 +137,8 @@ def _value(v: float, fmt: str | None) -> str:
         return _fmt.inr(v)
     if fmt == "price":
         return _fmt.price(v)
-    if fmt == "lvl":
-        return f"{v:,.1f}"
+    if fmt == "lvl":    # a level to one decimal, Indian grouping and a true minus, as the JS fmts.lvl (S264 C06-018)
+        return _fmt.grouped(v, 1)
     if fmt == "int":
         r = _fmt.half_up(v, 0)
         return (_fmt.MINUS if r < 0 else "") + _fmt.indian_group(abs(r))

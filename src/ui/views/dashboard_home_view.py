@@ -193,24 +193,18 @@ def _read_csv(path: Path, **kw) -> pd.DataFrame | None:
         return None
 
 
-def sg(v: float | None, digits: int = 1, unit: str = "") -> str:
+def sg(v: float | None, digits: int = 1, unit: str = "", fraction: bool = False) -> str:
+    """A signed figure, half away from zero (glossary 12): "+2.3", "−1.9". fraction=True takes a share
+    (0.0185 gives "+1.9") through formats' exact ×100, where 0.0185 * 100 would give "+1.8"."""
     if v is None or (isinstance(v, float) and not np.isfinite(v)):
         return "–"
-    return f"{_fmt.signed(float(v), digits)}{unit}"   # half away from zero (glossary 12)
+    return f"{_fmt.signed(_fmt._percent(float(v), fraction), digits)}{unit}"
 
 
 def cr(v: float | None) -> str:
-    """₹ crore in Indian words: ₹1.15 lakh Cr, ₹38,000 Cr. The lakh-crore form stays (owner, 22 Nov 2026: the
-    whole-crore "₹1,15,000 Cr" was "completely opposite to what I asked")."""
-    if v is None:
-        return "–"
-    sign = "+" if v > 0 else "−" if v < 0 else ""
-    a = abs(float(v))
-    if a >= 100000:
-        return f"{sign}₹{a / 100000:.2f} lakh Cr"
-    if a >= 1000:
-        return f"{sign}₹{round(a / 1000) * 1000:,.0f} Cr"
-    return f"{sign}₹{a:,.0f} Cr"
+    """₹ crore in Indian words: +₹1.15 lakh Cr, −₹38,000 Cr (formats.crore, glossary 5). The lakh-crore form
+    stays (owner, 22 Nov 2026: the whole-crore "₹1,15,000 Cr" was "completely opposite to what I asked")."""
+    return _fmt.crore(v)
 
 
 def tone(v: float | None) -> str:
@@ -1052,7 +1046,7 @@ def section_flows(f: di.Flows, ev: di.FlowEvidence | None, dii, share: tuple[flo
                     "Above the line is net buying. The dashed line starts the top quarter of months since 2016; after such months "
                     "momentum has led the Nifty 500 by more the next month than after the rest.",
                     ["Month", "FPI net, ₹ Cr", "DII net, ₹ Cr"],
-                    [[m, f"{v:,.0f}", "–" if not a else f"{a[1]:,.0f}"] for m, v, a in
+                    [[m, _fmt.grouped(v), "–" if not a else _fmt.grouped(a[1])] for m, v, a in
                      zip(bars["full"][::-1], bars["values"][::-1], (bars.get("also") or [None] * len(bars["values"]))[::-1])])]
     right = (f'<div class="dh-col1"><div class="dh-sub"><b>What heavy foreign buying has meant</b> · {e(ev.first) if ev else ""} to '
              f'{e(ev.last) if ev else ""}</div>{evid}</div>')
@@ -1707,7 +1701,7 @@ def _fpi_bars(nsdl: pd.DataFrame | None, ev, flows, nse: pd.DataFrame | None = N
     done = allm.iloc[:-1]                       # finished months only: the month so far would pull the range
     q1, q3 = float(done.quantile(0.25)), float(done.quantile(0.75))
     mo = allm.iloc[-12:]
-    out = {"values": [round(float(v)) for v in mo.values], "labels": [f"{p:%b}" for p in mo.index],
+    out = {"values": [int(_fmt.half_up(float(v))) for v in mo.values], "labels": [f"{p:%b}" for p in mo.index],
            "full": [f"{p:%b %Y}" for p in mo.index], "dates": [f"{p.end_time:%Y-%m-%d}" for p in mo.index], "unit": "foreign", "money": True, "axisDiv": 1000,
            "valueLabels": True, "xn": 12, "height": 240, "lastNote": f", to {flows.as_of:%-d %b}",
            # Short zone words: the readout keeps one line per series at 412 px in any fallback font. "a heavy-buying
@@ -1726,7 +1720,7 @@ def _fpi_bars(nsdl: pd.DataFrame | None, ev, flows, nse: pd.DataFrame | None = N
                        [("domestic" + (", all exchanges" if len(dii[p]) > 6 else "") if dii[p][5]
                          else f"domestic, {dii[p][1]:%-d}–{dii[p][2]:%-d %b}"
                          + (", all exchanges" if len(dii[p]) > 6 else "")),
-                        round(dii[p][0])] for p in mo.index]
+                        int(_fmt.half_up(float(dii[p][0])))] for p in mo.index]
     return out
 
 
@@ -2152,7 +2146,7 @@ def _glance(closes, as_of, hist, risk, n500, record_risk=None, book_sessions: in
         rows_r.append((f"Slowest exit, {risk.exit_days.index[0]}", f"{float(risk.exit_days.iloc[0]):.2f} days",
                        "dh-up" if float(risk.exit_days.iloc[0]) < 1 else "dh-watch"))
     if risk.drawdown is not None:
-        rows_r.append(("Below its peak", sg(risk.drawdown * 100, unit="%"), ""))
+        rows_r.append(("Below its peak", sg(risk.drawdown, unit="%", fraction=True), ""))
     return [
         (f"Indices, {as_of:%-d %b}", (page_href("indices"), "Indices"), [(n, sg(v, unit="%"), tone(v)) for n, v in idx]),
         ("Breadth, ranked stocks", (page_href("market"), "Market"), rows_b),

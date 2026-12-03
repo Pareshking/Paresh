@@ -117,21 +117,28 @@ BT_CSS = """
 # ── Small formats ─────────────────────────────────────────────────────────────
 
 
+# These read through src/ui/formats (S264 C08-017, C08-018), so a share goes to its percent exactly
+# (0.0185 reads 1.9%, where 0.0185 * 100 read 1.8%) and the page writes figures as every other page does.
+
+
 def _d(t) -> str:
-    t = pd.Timestamp(t)
-    return f"{t.day} {MON[t.month - 1]} {t.year}"
+    """A date as the site writes it: "20 Nov 2026"; "–" when missing."""
+    return _fmt.date(pd.Timestamp(t))
 
 
 def _pc(v, digits: int = 1) -> str:
-    return "–" if v is None or (isinstance(v, float) and not np.isfinite(v)) else sg(v * 100, digits, "%").lstrip("+")
+    """A share as an unsigned percentage: 0.0185 -> "1.9%"."""
+    return _fmt.pct(v, signed_=False, digits=digits)
 
 
 def _pcs(v, digits: int = 1) -> str:
-    return "–" if v is None or (isinstance(v, float) and not np.isfinite(v)) else sg(v * 100, digits, "%")
+    """A share as a signed percentage: 0.0185 -> "+1.9%"."""
+    return _fmt.pct(v, digits=digits)
 
 
 def _pts(v, digits: int = 1) -> str:
-    return "–" if v is None or (isinstance(v, float) and not np.isfinite(v)) else sg(v * 100, digits, " pts")
+    """A gap between two shares, in points: 0.0185 -> "+1.9 pts"."""
+    return _fmt.pts(v, digits=digits)
 
 
 def _t(v) -> str:
@@ -149,17 +156,19 @@ def _num(v: float, digits: int = 1) -> str:
 
 def _ahead_by(v: float, digits: int = 2) -> str:
     """"ahead by 0.12" / "behind by 0.05" / "level": the word carries the sign (S203 bt.lead.6)."""
-    if _fmt.reads_zero(v * 100, digits):
+    if _fmt.reads_zero(v, digits, fraction=True):
         return "level"
-    return f"{'ahead' if v > 0 else 'behind'} by {_num(v * 100, digits)}"
+    return f"{'ahead' if v > 0 else 'behind'} by {_fmt.fixed(abs(v), digits, fraction=True)}"
 
 
 def _count(n: int, word: str) -> str:
-    return f"{int(n):,} {word if int(n) == 1 else word + 's'}"
+    """"3 months", "1 stock": the count in Indian grouping."""
+    return f"{_fmt.grouped(int(n))} {word if int(n) == 1 else word + 's'}"
 
 
 def _rupees(v) -> str:
-    return f"₹{v:,.0f}"
+    """Whole rupees in Indian grouping: "₹1,23,456"; "–" when missing."""
+    return _fmt.inr(v)
 
 
 def _kpis(cells) -> str:
@@ -581,11 +590,11 @@ def section_lead(f: dict) -> list:
     bm, bc = _bm(f), f.get("bm_col") or "n500"
     s5 = f.get("summary_n500") if f.get("bm_col") == "uidx" else None   # the Nifty 500 beside, on another universe
     # The words carry the sign; the colour only repeats it (S203 bt.lead.1, S193 J).
-    if sm.lead is not None and round(sm.lead * 100, 1) == 0:
+    if sm.lead is not None and _fmt.reads_zero(sm.lead, 1, fraction=True):
         h2 = f"The rule is level with the {bm} over the run."
     elif sm.lead is not None:
         h2 = (f'The rule is <span class="{_t(sm.lead)}">{"ahead of" if sm.lead > 0 else "behind"} the {bm} by '
-              f'{abs(sm.lead) * 100:.1f} points a year</span>; it was ahead in {sm.ahead} of {sm.months} months.')
+              f'{_fmt.fixed(abs(sm.lead), 1, fraction=True)} points a year</span>; it was ahead in {sm.ahead} of {sm.months} months.')
     else:
         h2 = (f'Under 12 months, so no yearly figure: the rule is <span class="{_t(sm.total)}">{e(_updown(sm.total))}</span>, '
               f'the {bm} {e(_updown(sm.bench_total))}.')
@@ -599,7 +608,7 @@ def section_lead(f: dict) -> list:
         ("₹100 became", _rupees(100 * (1 + sm.total)), "", f"{bm} {_rupees(100 * (1 + sm.bench_total))}"
          + (f" · Nifty 500 {_rupees(100 * (1 + s5.bench_total))}" if s5 else "")),
         (f"Months ahead of the {bm}", f"{sm.ahead} of {sm.months}", "",
-         f"{sm.ahead / max(sm.months, 1):.0%} · up in {_count(sm.up, 'month')}"),
+         f"{_fmt.pct(sm.ahead / max(sm.months, 1), signed_=False, digits=0)} · up in {_count(sm.up, 'month')}"),
     ])
     ch = f["chart"]
     series = [{"name": "This rule", "short": "This rule", "color": "s-book", "values": ch["series"]["rule"], "dd": ch["dd"]["rule"]},
@@ -629,7 +638,7 @@ def section_lead(f: dict) -> list:
         # The words carry the sign (S203 bt.lead.6): "led by −0.12" had no branch.
         notes.append(f"<b>The two halves.</b> To {half - pd.offsets.MonthEnd(1):%b %Y}, the rule was "
                      f"{_ahead_by(sm.lead_first_half)} points a month on average; after it, {_ahead_by(sm.lead_second_half)}."
-                     + (f" The median month’s lead was {sg(sm.median_lead * 100, 2)} points." if sm.median_lead is not None else ""))
+                     + (f" The median month’s lead was {sg(sm.median_lead, 2, fraction=True)} points." if sm.median_lead is not None else ""))
     # The engine's index figures are the Nifty 500's; on another universe its own index is measured here by the
     # same formulas (backtester.index_risk) and the Nifty 500 keeps its own column.
     bvol, bsh, bso = f["bm_risk"] if s5 and f.get("bm_risk") else (st_.get("bench_volatility"), st_.get("bench_sharpe"),
@@ -641,12 +650,12 @@ def section_lead(f: dict) -> list:
             ["A year before costs", _pc(st_.get("cagr_gross")), mw.NOT_APPLICABLE] + extra(mw.NOT_APPLICABLE),
             ["Volatility, a year (daily returns)", _pc(st_.get("volatility")), _pc(bvol)] + extra(_pc(st_.get("bench_volatility"))),
             [f"Sharpe, over a fixed {RISK_FREE_RATE:.1%} a year, ± one standard error",
-             f"{st_.get('sharpe', float('nan')):.2f} ± {st_.get('sharpe_stderr_iid', float('nan')):.2f}", _ratio(bsh)]
+             f"{_ratio(st_.get('sharpe'))} ± {_ratio(st_.get('sharpe_stderr_iid'))}", _ratio(bsh)]
             + extra(_ratio(st_.get("bench_sharpe"))),
             [f"Sortino, over a fixed {RISK_FREE_RATE:.1%} a year",
-             f"{st_['sortino']:.2f}" if np.isfinite(st_.get("sortino", float("nan"))) else "–", _ratio(bso)]
+             _ratio(st_.get("sortino")), _ratio(bso)]
             + extra(_ratio(st_.get("bench_sortino"))),
-            ["Turnover, one way, a month", f"{st_.get('avg_turnover', 0):.0f}%", mw.NOT_APPLICABLE] + extra(mw.NOT_APPLICABLE)]
+            ["Turnover, one way, a month", f"{_fmt.fixed(st_.get('avg_turnover', 0), 0)}%", mw.NOT_APPLICABLE] + extra(mw.NOT_APPLICABLE)]
     return ['<div class="dh-sec">', _kick("1", f"Ahead of the {bm}"), f'<h2 id="s-lead" class="dh-h2">{h2}</h2>', tiles, "</div>",
             Chart("btgrowth", spec, {"label": f"Growth of ₹100 on a log scale, this rule and the {bm}"
                                               + (" and the Nifty 500" if s5 else "") + ", and how far each sits below its peak"}),
@@ -801,7 +810,7 @@ def section_years(f: dict) -> list:
                      if tone else f"The rule was ahead of the {bm} in {ahead} of {known} whole years.")
     if worst is not None and lead[worst] < 0:
         sents.append(f'{int(yt.iloc[worst]["year"])} was the worst, '
-                     f'<span class="dh-down">{e(_num(lead[worst] * 100))} points behind</span>.')
+                     f'<span class="dh-down">{e(_fmt.fixed(abs(lead[worst]), 1, fraction=True))} points behind</span>.')
     for y, (a_m, b_m), v in part:
         side = "ahead" if v > 0 else "behind" if v < 0 else "level"
         span = (f"from {MON[a_m - 1]} to {MON[b_m - 1]}" if a_m > 1 and b_m < 12 else
@@ -835,7 +844,9 @@ def _months_dash_note(m: pd.DataFrame) -> str:
 
 
 def _ratio(v) -> str:
-    return "–" if v is None or (isinstance(v, float) and not np.isfinite(v)) else f"{v:.2f}"
+    """A ratio to two places, as this page has always shown it, half up with a true minus: "−0.14"; "–" when
+    missing. PAGE_DESIGN 3a leaves the places of a ratio open; only the rounding and the minus are house rules."""
+    return "–" if _fmt._finite(v) is None else _fmt.fixed(float(v), 2)
 
 
 def months_grid(m: pd.DataFrame, bm: str = "Nifty 500") -> str:
@@ -880,9 +891,9 @@ def section_depends(f: dict) -> list:
         # Two sentences, and a sentence when the stored tests are missing, not a label (S203 bt.dep.1).
         bits = []
         if tax_cost is not None:
-            bits.append(f'Tax costs the lead <span class="dh-down">{_num(tax_cost * 100)} points a year</span>.')
+            bits.append(f'Tax costs the lead <span class="dh-down">{_fmt.fixed(abs(tax_cost), 1, fraction=True)} points a year</span>.')
         if cost_hit is not None and rule_hit is not None:
-            c, r_ = _num(cost_hit * 100), _num(rule_hit * 100)
+            c, r_ = _fmt.fixed(abs(cost_hit), 1, fraction=True), _fmt.fixed(abs(rule_hit), 1, fraction=True)
             bits.append("Costs and the rebalance rule matter about as much." if c == r_ else
                         "Costs matter more than the rebalance rule." if cost_hit > rule_hit else
                         "The rebalance rule matters more than costs.")
@@ -1065,7 +1076,7 @@ def periods_parts(f: dict) -> list:
         if c == "lead":
             return f'<td class="dh-num {_t(float(v))}">{e(_pts(float(v)))}</td>'
         if c == "costs":   # in bps, as the page states its costs ("30 bps a round trip"); 0.15% read as two decimals
-            return f'<td class="dh-num">{float(v) * 100:.0f} bps</td>'
+            return f'<td class="dh-num">{_fmt.fixed(float(v), 0, fraction=True)} bps</td>'
         if c == "turnover":
             return f'<td class="dh-num">{e(_num(float(v), 1))}%</td>'
         return f'<td class="dh-num">{int(v)}</td>'

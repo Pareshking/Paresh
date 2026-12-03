@@ -19,12 +19,15 @@ const grp = (v, dp=0) => { const r = rnd(v, dp); return (r < 0 ? '−' : '') + M
 /* A price for display (S173, owner 22 Nov 2026): whole rupees at any level, Indian grouping. */
 const pxf = v => v==null ? '–' : grp(v, 0);
 const sg = (v,dp=1) => { if (v==null) return '–'; const r = rnd(v, dp); return (r>0?'+':r<0?'−':'') + Math.abs(r).toFixed(dp); };
-// ₹ crore in Indian words, as dashboard_home_view.cr writes them (PAGE_DESIGN 3a rule 2; S193 E): ₹1.34 lakh Cr,
-// ₹38,000 Cr, ₹954 Cr; the readout printed "+₹1,34,230" with no unit.
-const inr = v => { if (v==null) return '–'; const a = Math.abs(v), s = v>0?'+':v<0?'−':'';
-  if (a >= 100000) return s + '₹' + rnd(a/100000, 2).toFixed(2) + ' lakh Cr';
-  if (a >= 1000) return s + '₹' + (rnd(a/1000)*1000).toLocaleString('en-IN') + ' Cr';
-  return s + '₹' + rnd(a).toLocaleString('en-IN') + ' Cr'; };
+// ₹ crore in Indian words, as formats.crore writes them (glossary 5; S193 E): ₹1.34 lakh Cr, ₹38,000 Cr,
+// ₹954 Cr. The band is chosen on the rounded figure (99,600 reads ₹1.00 lakh Cr, not ₹1,00,000 Cr) and the
+// sign after rounding (0.3 reads ₹0 Cr, not +₹0 Cr); a missing value reads –.
+const inr = v => { if (v==null || !isFinite(v)) return '–'; const a = Math.abs(v); let r, body;
+  if (rnd(a) < 1000) { r = rnd(a); body = r.toLocaleString('en-IN') + ' Cr'; }
+  else { const k = rnd(a/1000)*1000;
+    if (k >= 100000) { r = rnd(a/100000, 2); body = r.toFixed(2) + ' lakh Cr'; }
+    else { r = k; body = k.toLocaleString('en-IN') + ' Cr'; } }
+  return (r === 0 ? '' : v < 0 ? '−' : '+') + '₹' + body; };
 const NS = 'http://www.w3.org/2000/svg';
 const mk = (tag, attrs={}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
 
@@ -382,7 +385,7 @@ R.holdings = (card, s) => {
     const F = s.foot;
     const L = s.text;
     const foot = `<tr class="tot"><th scope="row">${esc(L.holdings)}</th><td></td><td></td><td></td><td></td><td></td><td class="num">${inrf(F.val)}</td><td class="num">${fx(F.w, 1)}%</td>`
-      + `<td class="num ${tone(F.day)}">${sg(F.day)}%<span class="ss">${F.dayr > 0 ? '+' : ''}${inrf(F.dayr)}</span></td><td class="num ${tone(F.pnl)}">${F.pnl > 0 ? '+' : ''}${inrf(F.pnl)}<span class="ss">${sg(F.since_fill)}% ${esc(L.before)}</span></td>`
+      + `<td class="num ${tone(F.day)}">${F.day == null ? '–' : sg(F.day) + '%'}<span class="ss">${F.dayr > 0 ? '+' : ''}${inrf(F.dayr)}</span></td><td class="num ${tone(F.pnl)}">${F.pnl > 0 ? '+' : ''}${inrf(F.pnl)}<span class="ss">${F.since_fill == null ? '–' : sg(F.since_fill) + '%'} ${esc(L.before)}</span></td>`
       + `<td></td><td class="num ${F.below_ema ? 'down' : ''}">${F.below_ema} ${esc(L.below)}</td><td class="num ${F.past_high ? 'down' : ''}">${F.past_high} ${esc(L.past_high)}</td><td class="${F.past_rank ? 'down' : ''}">${F.past_rank} ${esc(L.past_rank)}</td></tr>`;
     el.innerHTML = `<table class="ht"><thead><tr>${head}</tr></thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table>`;
     el.querySelectorAll('thead th').forEach(th => { const go = () => { const k = th.dataset.k; dir = k === key ? -dir : (['s', 'ind', 'rn', 'since'].includes(k) ? 1 : -1); key = k; draw(); };
