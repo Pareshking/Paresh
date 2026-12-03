@@ -1,21 +1,21 @@
 {
- "average": 0.8,
- "through": "2026-10",
+ "average": 0.78,
+ "through": "2026-11",
  "tests": {
   "trend_fast": {
    "key": "trend_fast",
    "name": "Nifty 500 above its 200D EMA",
    "claim": "stronger",
    "on": 1.13,
-   "off": -0.14,
+   "off": -0.2,
    "n_on": 149,
-   "n": 201,
+   "n": 202,
    "halves": [
-    1.77,
-    0.78
+    1.72,
+    0.93
    ],
    "first": "2010-01",
-   "last": "2026-09",
+   "last": "2026-10",
    "passed": true,
    "threshold": null
   },
@@ -23,16 +23,16 @@
    "key": "trend_slow",
    "name": "Nifty 500 above its 10-month average",
    "claim": "stronger",
-   "on": 1.15,
-   "off": -0.03,
+   "on": 1.14,
+   "off": -0.08,
    "n_on": 142,
-   "n": 201,
+   "n": 202,
    "halves": [
-    1.27,
-    1.09
+    1.22,
+    1.22
    ],
    "first": "2010-01",
-   "last": "2026-09",
+   "last": "2026-10",
    "passed": true,
    "threshold": null
   },
@@ -41,15 +41,15 @@
    "name": "Sharp rebound: within 3% of the 52W high after a 5-pt jump in a month",
    "claim": "weaker",
    "on": 1.58,
-   "off": 0.78,
+   "off": 0.76,
    "n_on": 4,
-   "n": 201,
+   "n": 202,
    "halves": [
-    3.35,
-    -1.75
+    3.37,
+    -1.73
    ],
    "first": "2010-01",
-   "last": "2026-09",
+   "last": "2026-10",
    "passed": false,
    "threshold": null
   },
@@ -57,16 +57,16 @@
    "key": "qualify",
    "name": "Few stocks qualify: bottom quarter of month-ends",
    "claim": "weaker",
-   "on": -0.38,
+   "on": -0.43,
    "off": 1.2,
-   "n_on": 51,
-   "n": 201,
+   "n_on": 52,
+   "n": 202,
    "halves": [
-    -2.36,
-    -0.88
+    -2.31,
+    -1.01
    ],
    "first": "2010-01",
-   "last": "2026-09",
+   "last": "2026-10",
    "passed": true,
    "threshold": null
   },
@@ -74,33 +74,33 @@
    "key": "fpi",
    "name": "Heavy foreign buying: top quarter of months",
    "claim": "stronger",
-   "on": 1.4,
-   "off": 0.36,
-   "n_on": 33,
-   "n": 129,
+   "on": 1.47,
+   "off": 0.31,
+   "n_on": 32,
+   "n": 130,
    "halves": [
-    0.63,
-    1.4
+    0.72,
+    1.54
    ],
    "first": "2016-01",
-   "last": "2026-09",
+   "last": "2026-10",
    "passed": true,
-   "threshold": 14372.0
+   "threshold": 14580.0
   },
   "breadth_thin": {
    "key": "breadth_thin",
    "name": "Breadth thin: 40% or fewer above the 200D EMA",
    "claim": "weaker",
-   "on": -0.23,
+   "on": -0.29,
    "off": 1.16,
-   "n_on": 52,
-   "n": 201,
+   "n_on": 53,
+   "n": 202,
    "halves": [
-    -2.09,
-    -0.75
+    -2.04,
+    -0.89
    ],
    "first": "2010-01",
-   "last": "2026-09",
+   "last": "2026-10",
    "passed": true,
    "threshold": null
   },
@@ -109,15 +109,15 @@
    "name": "Participation jump: 50D share up 15 pts in a month",
    "claim": "stronger",
    "on": 0.85,
-   "off": 0.79,
+   "off": 0.76,
    "n_on": 46,
-   "n": 201,
+   "n": 202,
    "halves": [
-    0.68,
-    -0.61
+    0.71,
+    -0.59
    ],
    "first": "2010-01",
-   "last": "2026-09",
+   "last": "2026-10",
    "passed": false,
    "threshold": null
   }
