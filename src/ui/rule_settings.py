@@ -15,11 +15,19 @@ from typing import Any
 
 import streamlit as st
 
+from src.engine.backtester import ATH_MIN_YEARS_RANGE, run_backtest
 from src.engine.track_record import TRACK_RECORD_CONFIG
 from src.ui.widget_state import forget, mirror_key, remember, resolve
 
 _CFG = TRACK_RECORD_CONFIG
 SCORES = ("sharpe", "return")
+
+
+def _engine(name: str) -> Any:
+    """A run_backtest default: what the record runs on where its config sets nothing (S264 C06-024)."""
+    import inspect
+    return inspect.signature(run_backtest).parameters[name].default
+
 
 # key -> (live value, lowest, highest). None = blank: "same as buy" for a keep rule, "no rule" for the
 # all-time-high buy rule. Ranges are the Backtest form's own, so a value set here is one the form accepts.
@@ -27,14 +35,14 @@ RULES: dict[str, tuple[Any, Any, Any]] = {
     "cfg_r_top_n": (int(_CFG["top_n"]), 1, 100),
     "cfg_r_keep": (int(_CFG["buffer_n"]), 1, 750),
     "cfg_r_ema": (int(_CFG["ema_period"]), 2, 400),
-    "cfg_r_exit_ema": (None, 2, 400),
+    "cfg_r_exit_ema": (_CFG.get("exit_ema_period", _engine("exit_ema_period")), 2, 400),
     "cfg_r_52w": (round((1 - float(_CFG["high_pct"])) * 100, 1), 0.5, 95.0),
     "cfg_r_exit_52w": (None, 0.5, 95.0),
     "cfg_r_ath": (None, 0.5, 95.0),
     "cfg_r_exit_ath": (None, 0.5, 95.0),
-    "cfg_r_ath_years": (3.0, 0.0, 30.0),
-    "cfg_r_score": ("sharpe", None, None),
-    "cfg_r_skip": (0, 0, 63),
+    "cfg_r_ath_years": (float(_engine("ath_min_years")), *ATH_MIN_YEARS_RANGE),
+    "cfg_r_score": (_engine("score_method"), None, None),
+    "cfg_r_skip": (int(_CFG.get("score_skip", _engine("score_skip"))), 0, 63),
 }
 BLANK = ("cfg_r_exit_ema", "cfg_r_exit_52w", "cfg_r_ath", "cfg_r_exit_ath")
 _INTS = ("cfg_r_exit_ema",)

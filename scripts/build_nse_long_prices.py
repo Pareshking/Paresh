@@ -54,6 +54,7 @@ from src.engine.index_universe import all_ever_members  # noqa: E402
 from src.loaders import bse_fill  # noqa: E402
 from src.loaders import nse_adjusted as na  # noqa: E402
 from src.loaders import nse_history as nh  # noqa: E402
+from src.loaders import nse_long as nl  # noqa: E402
 from src.loaders import nse_prices as npx  # noqa: E402
 
 CLOSE_FILE = "nse_long_close.parquet"
@@ -193,7 +194,7 @@ def default_until(now=None) -> date:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--since", type=date.fromisoformat, default=date(2008, 1, 1))
+    ap.add_argument("--since", type=date.fromisoformat, default=nl.FIRST_DAY.date())
     ap.add_argument("--until", type=date.fromisoformat, default=None)
     ap.add_argument("--out", type=Path, default=Path("data_cache/nse_long"))
     ap.add_argument("--workers", type=int, default=16)

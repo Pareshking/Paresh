@@ -55,7 +55,7 @@ def _run(close: pd.DataFrame, key: str, bench: pd.Series, start: pd.Period, rule
     end = pd.Period(close.index[-1], "M") - 1
     frame = bp.frame_for(close, iu.ever_members(membership), end, to_latest=True)
     return run_backtest(
-        f"reference_{key}_{cost}_{bool(rule)}", frame, top_n=CFG["top_n"], rebal_freq=21,
+        f"reference_{key}_{cost}_{bool(rule)}", frame, top_n=CFG["top_n"], rebal_freq=CFG["rebal_freq"],
         ema_period=CFG["ema_period"], high_pct=CFG["high_pct"], weight_method=CFG["weight_method"],
         config_weights=tuple(CFG["config_weights"]), stock_cap=CFG["stock_cap"], sector_cap=CFG["sector_cap"],
         sector_map=_industries(frame.columns), cost_bps=cost, buffer_n=CFG["buffer_n"],
@@ -79,7 +79,7 @@ def _r(v, d=4):
     return None if v is None else round(float(v), d)
 
 
-FROM_2012 = pd.Period("2012-03", "M")
+FROM_2012 = bp.FROM_NSE_FILE   # Mar 2012, the first month after NSE's own Nifty 500 file begins
 
 
 def build(close: pd.DataFrame) -> dict:
@@ -89,7 +89,7 @@ def build(close: pd.DataFrame) -> dict:
     out: dict = {"long_last_session": f"{close.index[-1]:%Y-%m-%d}",
                  "built": f"{datetime.now(UTC):%Y-%m-%d}", "rows": {}}
 
-    runs = {"as_tested": (LIVE_RULE, 30.0), "monthly_reset": ({}, 30.0),
+    runs = {"as_tested": (LIVE_RULE, float(CFG["cost_bps"])), "monthly_reset": ({}, float(CFG["cost_bps"])),
             "cost_60": (LIVE_RULE, 60.0), "cost_100": (LIVE_RULE, 100.0)}
     base = None
     for name, (rule, cost) in runs.items():

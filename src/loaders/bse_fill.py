@@ -42,13 +42,15 @@ from collections.abc import Iterable
 import numpy as np
 import pandas as pd
 
+# "INE144J01": country, issuer, security type; nse_identity's, one definition (S264 C02-036).
+from src.loaders.nse_identity import ISSUER_PREFIX
+
 MIN_GAP = 5                 # sessions; the gap audit's own threshold
 MIN_TRADED_SHARE = 0.5      # the gap audit's "NSE-only gap: BSE traded"
 TOLERANCE = 0.02            # price match and junction guard
 JUNCTION_DAYS = 3           # common days compared at each end
 JUNCTION_WINDOW = 10        # sessions searched at each end for them
 MATCH_DAYS = 8              # NSE sessions before the gap the price match uses
-ISSUER_PREFIX = 9           # "INE144J01": country, issuer, security type (nse_identity)
 
 CELL_COLUMNS = ["symbol", "date", "bse_code", "bse_close", "bse_shares", "gap_last_nse", "gap_next_nse",
                 "mapped_by"]

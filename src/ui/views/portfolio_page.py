@@ -429,13 +429,32 @@ def header(p: Page) -> list:
     nav = "".join(f'<a class="dh-pill" href="#{a}">{e(t)}</a>' for a, t in NAV)
     # Each system's own start and rules: the 750 from 1 Jan 2026, the others from their
     # inception (Nifty 1000 1 Nov, > ₹2,000 Cr and Combined 1 Oct 2026).
-    sub = (f"₹1 Cr was put in on {_fmt.date(begun)}. The book follows the {SYSTEM_NAMES.get(p.system, 'Nifty 750')} rules "
+    sub = (f"{capital_words(p.capital)} was put in on {_fmt.date(begun)}. The book follows the {SYSTEM_NAMES.get(p.system, 'Nifty 750')} rules "
            f"and holds {len(tab)} stocks. Returns are after costs.{_provenance(p)}")
     answer = header_title(since, mkt_since, begun)
     # The title answers the reader's first question; the page's name is the kicker (tipsheet benchmark, 21 Nov 2026).
     return [f'<div class="pf-head"><p class="pf-kick">Portfolio</p><h1 class="pf-title">{answer}</h1><p class="pf-sub">{e(sub)}</p>',
             _kpis(cells, "pf-five"), f'<div class="dh-pills pf-nav" role="navigation" aria-label="On this page">{nav}</div></div>']
 
+
+def sell_lines(cfg: dict) -> tuple[int, int, float]:
+    """(hc, cut, high_pct): the 52W-high line in whole % below the high, the rank buffer and the rule's share of the
+    high, from the page's rules; a key not there falls back to the record's own (S264 C09-010: not a typed 0.8 or 40)."""
+    from src.engine.track_record import TRACK_RECORD_CONFIG
+    high = float(cfg.get("high_pct", TRACK_RECORD_CONFIG["high_pct"]))
+    return int(round((1 - high) * 100)), int(cfg.get("buffer_n", TRACK_RECORD_CONFIG["buffer_n"])), high
+
+
+def capital_words(capital: float) -> str:
+    """The money put in, as the sub-heading says it: ₹1 Cr (S264 C09-010: from MODEL_BOOK_CAPITAL, not typed)."""
+    from src.core.config import CRORE
+    return f"₹{capital / CRORE:g} Cr"
+
+
+# The holdings table's amber band: a stock this many % or more below its 52W high, before the rule's line, is
+# marked "watch" (S264 C07-021: one definition, sent to the page as the spec's watch_cut). Actions' own watch list
+# reads exit_watch.WATCH_HIGH_CUSHION instead, a different line: the owner's to make one.
+HIGH_WATCH_PCT = 12
 
 NAV = (("pf-book", "Current book"), ("pf-exp", "Sector & size"), ("pf-ret", "Returns"), ("pf-eq", "Equity, drawdown & risk"),
        ("pf-cal", "Calendar returns"), ("pf-day", "Day by day"), ("pf-trades", "Trades"), ("pf-sys", "Systems side by side"))
@@ -444,15 +463,14 @@ NAV = (("pf-book", "Current book"), ("pf-exp", "Sector & size"), ("pf-ret", "Ret
 def holdings_spec(p: Page) -> dict:
     t = p.table
     r = p.rank_df.drop_duplicates("Symbol").set_index("Symbol")
-    hc = int(round((1 - float(p.cfg.get("high_pct", 0.8))) * 100))
-    cut = int(p.cfg.get("buffer_n", 40))
+    hc, cut, high = sell_lines(p.cfg)
     word = {"strong": ("Strong", "up"), "turning": ("Turning", "turning"), "weak": ("Weak", "down")}
     # Past a sell rule's line or not: exit_watch's own test on the unrounded figures, as Actions reads it. The
     # figures go to the page unrounded and are rounded there for display only (S264 C09-003: rounded to 1 dp first,
     # 19.96% below the high counted as past −20%, which the engine keeps, and 0.04% below the 50D EMA did not count
     # as below it, which the engine sells).
     from src.engine.exit_watch import Rules, assess
-    ok = assess(p.rank_df, [str(s) for s in t["Symbol"]], Rules(buffer_n=cut, high_pct=float(p.cfg.get("high_pct", 0.8))))
+    ok = assess(p.rank_df, [str(s) for s in t["Symbol"]], Rules(buffer_n=cut, high_pct=high))
     ok = ok.set_index("Symbol") if len(ok) else pd.DataFrame(columns=["EMA ok", "High ok"])
     ema_ok, high_ok = ok.get("EMA ok", pd.Series(dtype=object)), ok.get("High ok", pd.Series(dtype=object))
     rows = []
@@ -497,7 +515,8 @@ def holdings_spec(p: Page) -> dict:
             ["ret", "Since entry", 1], ["ema", "vs 50D EMA", 1], ["hi", "From 52W high", 1], ["rn", "Rank 3M · 1M · now", 0]]
     text = {"holdings": f"{len(rows)} holdings", "before": "before costs", "below": "below", "past_high": f"past −{hc}%",
             "past_rank": f"past #{cut}"}
-    return {"rows": rows, "foot": foot, "high_cut": hc, "rank_cut": cut, "fill": fill_s, "cols": cols, "text": text}
+    return {"rows": rows, "foot": foot, "high_cut": hc, "watch_cut": HIGH_WATCH_PCT, "rank_cut": cut, "fill": fill_s,
+            "cols": cols, "text": text}
 
 
 def section_book(p: Page) -> list:
@@ -1005,8 +1024,7 @@ def trade_stats(p: Page) -> dict:
         v = k.get(key)
         return None if v is None else float(v) * 100
     exits = []
-    hc = int(round((1 - float(p.cfg.get("high_pct", 0.8))) * 100))
-    cut = int(p.cfg.get("buffer_n", 40))
+    hc, cut, _ = sell_lines(p.cfg)
     for key, name, sub in EXIT_NAMES:
         g = closed[closed["Reason for Exit"].astype(str).str.contains(key, case=False)]
         if len(g):

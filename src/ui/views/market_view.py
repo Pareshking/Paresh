@@ -12,6 +12,7 @@ from src.ui import formats as _fmt
 
 from src.engine.breadth import (
     OBSERVED_SUFFIX,
+    YEAR_WINDOW,
     compute_hl_timeseries,
     compute_ma_breadth,
     get_recent_hl_events,
@@ -125,14 +126,19 @@ def _highs_lows_chart(hl_df: pd.DataFrame, is_pct: bool) -> None:
               label="New highs against new lows each session")
 
 
-_WINDOW_WORD = {52: "52-day", 126: "126-day", 252: "52W"}   # glossary: "52W high"
+# The high/low windows the picker offers, the year read as the calendar year (breadth.YEAR_WINDOW; S264 C09-025).
+# The sentences call the year "52W" (glossary: "52W high") and the picker "52-week": two words, the owner's to make one.
+HL_WINDOWS = (52, 126, YEAR_WINDOW)
+_WINDOW_WORD = {52: "52-day", 126: "126-day", YEAR_WINDOW: "52W"}
+_PICKER_WORD = {52: "52-day", 126: "126-day", YEAR_WINDOW: "52-week"}
+_YEAR_WORD = _WINDOW_WORD[YEAR_WINDOW]
 
 
-def _b(v: float, cls: str, text: str) -> str:
+def _b(cls: str, text: str) -> str:
     return f'<b class="{cls}">{text}</b>'
 
 
-def today_sentence(breadth_df: pd.DataFrame, hl_df: pd.DataFrame, window: int = 252, ma_type: str = "EMA") -> str:
+def today_sentence(breadth_df: pd.DataFrame, hl_df: pd.DataFrame, window: int = YEAR_WINDOW, ma_type: str = "EMA") -> str:
     """The answer under "Today's charts" (S237 G6, as the other sections): the last session's shares above the first two
     averages chosen, and the day's new highs and lows; colour on the high and low counts only (G2)."""
     if breadth_df is None or breadth_df.empty:
@@ -148,30 +154,30 @@ def today_sentence(breadth_df: pd.DataFrame, hl_df: pd.DataFrame, window: int = 
         txt += f" and {last[cols[1]]:.0f}% above their {cols[1]}"
     if hl_df is not None and not hl_df.empty and {"New Highs", "New Lows"} <= set(hl_df.columns):
         h, lo = int(hl_df["New Highs"].iloc[-1]), int(hl_df["New Lows"].iloc[-1])
-        txt += (f"; {_b(1, 'dh-up', str(h))} made a new {_WINDOW_WORD.get(window, "52W")} high and "
-                f"{_b(-1, 'dh-down', str(lo))} a new low")
+        txt += (f"; {_b('dh-up', str(h))} made a new {_WINDOW_WORD.get(window, _YEAR_WORD)} high and "
+                f"{_b('dh-down', str(lo))} a new low")
     return txt + "."
 
 
-def highs_lows_note(hl_df: pd.DataFrame, window: int = 252) -> str:
+def highs_lows_note(hl_df: pd.DataFrame, window: int = YEAR_WINDOW) -> str:
     """The 12 months' extremes, labelled (S237 G3: a bar chart with its highest days named)."""
     if hl_df is None or hl_df.empty or "New Highs" not in hl_df:
         return ""
     h, lo = pd.to_numeric(hl_df["New Highs"], errors="coerce"), pd.to_numeric(hl_df["New Lows"], errors="coerce")
-    w = _WINDOW_WORD.get(window, "52W")
+    w = _WINDOW_WORD.get(window, _YEAR_WORD)
     return (f"Most new {w} highs in the period: {int(h.max())} on {h.idxmax():%-d %b %Y}; most new lows: {int(lo.max())} on "
             f"{lo.idxmax():%-d %b %Y}.")
 
 
-def events_sentence(ev: pd.DataFrame, window: int = 252) -> str:
+def events_sentence(ev: pd.DataFrame, window: int = YEAR_WINDOW) -> str:
     """A count above the list (S237: the list's answer first): stocks, then how often, since a stock can make several."""
     e = ev["Event"].astype(str).str.lower()
     sym = ev["Symbol"] if "Symbol" in ev else pd.Series(range(len(ev)), index=ev.index)
     hi, lo = e.str.contains("high"), e.str.contains("low")
     hs, ls = int(sym[hi].nunique()), int(sym[lo].nunique())
-    w = _WINDOW_WORD.get(window, "52W")
-    return (f"In the last 20 sessions, {_b(1, 'dh-up', str(hs))} {'stock' if hs == 1 else 'stocks'} made a new {w} high "
-            f"and {_b(-1, 'dh-down', str(ls))} a new low ({int(hi.sum())} and {int(lo.sum())} times; a stock can make several).")
+    w = _WINDOW_WORD.get(window, _YEAR_WORD)
+    return (f"In the last 20 sessions, {_b('dh-up', str(hs))} {'stock' if hs == 1 else 'stocks'} made a new {w} high "
+            f"and {_b('dh-down', str(ls))} a new low ({int(hi.sum())} and {int(lo.sum())} times; a stock can make several).")
 
 
 def render_market_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame,
@@ -211,10 +217,10 @@ def render_market_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame,
             bview = st.segmented_control("Participation by", ["Universe", "By Index"],
                                          default="Universe", key="br_bview") or "Universe"
             hl_window = st.segmented_control(
-                "New high / low means", [52, 126, 252], default=252, required=True,
-                format_func=lambda x: {52: "52-day", 126: "126-day", 252: "52-week"}[x],
+                "New high / low means", list(HL_WINDOWS), default=YEAR_WINDOW, required=True,
+                format_func=_PICKER_WORD.__getitem__,
                 key="hl_win_sel",
-            ) or 252
+            ) or YEAR_WINDOW
             hl_disp = st.segmented_control("Show highs and lows as", ["% of Universe", "Stock Count"],
                                            default="% of Universe", key="hl_fmt_radio") or "% of Universe"
 

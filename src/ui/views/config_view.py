@@ -17,6 +17,7 @@ from src.ui import system_param
 from src.engine.liquidity import DEFAULT_FLOOR_CR
 
 from src.core.config import (
+    CRORE,
     DEFAULT_LOOKBACK_WEIGHTS,
     DEFAULT_SECTOR_CAP,
     DEFAULT_STOCK_CAP,
@@ -28,8 +29,11 @@ from src.core.config import (
 from src.loaders.nse_classification import CLASSIFICATION_PATH as NSE_CLASSIFICATION_FILE
 from src.engine.corporate_actions import load_events
 from src.engine.extra_universe import (
-    NANOCAP_250_NAME, SYSTEM_750, SYSTEM_1000, SYSTEM_COMBINED, SYSTEM_NAMES, SYSTEM_NANO, SYSTEMS,
+    FLOOR_RUPEES, NANOCAP_250_NAME, SYSTEM_750, SYSTEM_1000, SYSTEM_COMBINED, SYSTEM_NAMES, SYSTEM_NANO, SYSTEMS,
 )
+from src.engine.systems import inception
+from src.engine.track_record import TRACK_RECORD_CONFIG
+from src.loaders.nse_long import FIRST_DAY as LONG_FILE_FROM
 from src.loaders.extra_universe_loader import NIFTY_1000_PATH, membership_summary
 from src.loaders.indices_loader import get_sync_metadata, sync_official_nse_indices
 from src.ui.components import age_phrase, data_freshness, render_data_quality_footer
@@ -69,6 +73,12 @@ def _refused_refresh(wait: float) -> None:
     )
 
 
+# The numbers this page's text quotes, each read from its rule (S264 C08-032).
+_CFG = TRACK_RECORD_CONFIG
+_GAP = f"{1 - float(_CFG['high_pct']):.0%}"                          # the 52-week-high filter's gap, 20%
+_FLOOR = f"₹{_fmt.indian_group(int(FLOOR_RUPEES // CRORE))} Cr"      # the > ₹2,000 Cr list's floor
+DEFAULT_INDICES = ("NIFTY TOTAL MARKET",)                            # the indices ranked until one is chosen
+
 # The page's five sections, in order: anchor id, title, one short line, and
 # which pages a change reaches (the heading's tooltip). One list feeds the
 # index and the section headers, so the two cannot disagree.
@@ -84,8 +94,8 @@ _SECTIONS = [
      "The track record keeps its own.",
      "the Backtest only"),
     ("cfg-limits", "Portfolio limits",
-     "The Backtest's caps and floor. The track record's own limits: 5% a stock, "
-     "40% a sector, no floor.",
+     "The Backtest's caps and floor. The track record's own limits: "
+     f"{float(_CFG['stock_cap']):.0%} a stock, {float(_CFG['sector_cap']):.0%} a sector, no floor.",
      "the Backtest only"),
     ("cfg-health", "Data health",
      "Price corrections and data files.", "nothing; this section only reports"),
@@ -268,11 +278,12 @@ def _section_data_sync(sync_meta: dict, tot_stk: int, engine_stocks: int) -> Non
                or (s == SYSTEM_1000 and n1000) or (s in (SYSTEM_NANO, SYSTEM_COMBINED) and nano)]
     count = f"{nano.get('count', '?')} stocks · " if nano else ""
     captions = {
-        SYSTEM_750: "Default · record since Jan 2026",
+        SYSTEM_750: f"Default · record since {inception(SYSTEM_750):%b %Y}",
         SYSTEM_1000: (f"NSE's Nifty 1000: the 750 plus {NANOCAP_250_NAME} (our name for NSE's other "
-                      "250; not an index NSE publishes) · record from Nov 2026, November reconstructed"),
-        SYSTEM_NANO: f"₹2,000 Cr or more outside the 750 · {count}record from Oct 2026",
-        SYSTEM_COMBINED: "The 750 and > ₹2,000 Cr, ranked together · record from Oct 2026",
+                      f"250; not an index NSE publishes) · record from {inception(SYSTEM_1000):%b %Y}, "
+                      f"{inception(SYSTEM_1000):%B} reconstructed"),
+        SYSTEM_NANO: f"{_FLOOR} or more outside the 750 · {count}record from {inception(SYSTEM_NANO):%b %Y}",
+        SYSTEM_COMBINED: f"The 750 and > {_FLOOR}, ranked together · record from {inception(SYSTEM_COMBINED):%b %Y}",
     }
     current = system_param.current()
     chosen = st.segmented_control(
@@ -282,9 +293,9 @@ def _section_data_sync(sync_meta: dict, tot_stk: int, engine_stocks: int) -> Non
         format_func=SYSTEM_NAMES.get,
         key="cfg_system_radio",
         help="Every page follows this choice. Nifty 1000 is NSE's index, the 750 and 250 more. "
-             "> ₹2,000 Cr is every stock of ₹2,000 Cr or more outside the 750, fixed at each "
+             f"> {_FLOOR} is every stock of {_FLOOR} or more outside the 750, fixed at each "
              "month-end" + (f" (list of {nano.get('as_of')})" if nano else "")
-             + ", ranked among themselves; Combined ranks the 750 and > ₹2,000 Cr as one list.",
+             + f", ranked among themselves; Combined ranks the 750 and > {_FLOOR} as one list.",
     ) or (current if current in options else options[0])
     st.caption(captions[chosen])
     if chosen != current:
@@ -293,7 +304,7 @@ def _section_data_sync(sync_meta: dict, tot_stk: int, engine_stocks: int) -> Non
 
     # Which indices feed the ranking. Chosen first, synced second.
     available_indices = list(INDICES_URLS.keys())
-    curr_indices = st.session_state.get("cfg_indices", ["NIFTY TOTAL MARKET"])
+    curr_indices = st.session_state.get("cfg_indices", list(DEFAULT_INDICES))
     new_indices = st.multiselect(
         "Indices to rank",
         available_indices,
@@ -661,26 +672,27 @@ def _section_rules() -> None:
     b, k = st.columns(2)
     b.caption("To buy")
     k.caption("To keep holding (blank = same as buy)")
-    _rule_input(b, "Close above its EMA of (sessions)", "cfg_r_ema", 1, help="The live rule is 50.")
+    _rule_input(b, "Close above its EMA of (sessions)", "cfg_r_ema", 1, help=f"The live rule is {int(_CFG['ema_period'])}.")
     _rule_input(k, "Close above its EMA of (sessions) ", "cfg_r_exit_ema", 1, placeholder="same as buy",
                 help="A holding is sold when its close falls below this average.")
-    _rule_input(b, "Within this % of its 52-week high", "cfg_r_52w", 0.5, help="The live rule is 20%.")
+    _rule_input(b, "Within this % of its 52-week high", "cfg_r_52w", 0.5, help=f"The live rule is {_GAP}.")
     _rule_input(k, "Within this % of its 52-week high ", "cfg_r_exit_52w", 0.5, placeholder="same as buy",
                 help="A holding is sold when its close is further than this below its 52-week high.")
     _rule_input(b, "Within this % of its all-time high", "cfg_r_ath", 0.5, placeholder="no rule",
-                help="All-time high = the highest close on file up to each signal date, since 2008.")
+                help=f"All-time high = the highest close on file up to each signal date, since {LONG_FILE_FROM.year}.")
     _rule_input(k, "Within this % of its all-time high ", "cfg_r_exit_ath", 0.5, placeholder="same as buy")
     _rule_input(st, "All-time-high rule: years of prices on file before it applies", "cfg_r_ath_years", 0.5,
-                help="The price history starts in Jan 2008, so a stock trading before then may have its real "
+                help=f"The price history starts in {LONG_FILE_FROM:%b %Y}, so a stock trading before then may have its real "
                      "peak earlier; it is held to the rule only after this many years on file.")
     s1, s2 = st.columns([2, 1])
     score = s1.radio("Score each lookback window by", list(rs.SCORES), key="cfg_r_score", horizontal=True,
                      index=list(rs.SCORES).index(rs.rule("cfg_r_score")),
-                     format_func={"sharpe": "Sharpe (the live rule)", "return": "Plain return"}.get)
+                     format_func=lambda m: {"sharpe": "Sharpe", "return": "Plain return"}[m]
+                     + (" (the live rule)" if m == rs.RULES["cfg_r_score"][0] else ""))
     remember("cfg_r_score", score)
     _rule_input(s2, "Leave out the latest sessions (days)", "cfg_r_skip", 1,
                 help="The score is read this many sessions before each signal day; the rules and the purchase "
-                     "stay on the signal day. The live rule is 0.")
+                     f"stay on the signal day. The live rule is {rs.RULES['cfg_r_skip'][0]}.")
     kit.caption("The Backtest opens on these rules, and a run can still change them there. The ranks, the model "
                 "book and the track record keep the live rules.")
 
@@ -812,7 +824,7 @@ def render_config_view(rank_df: pd.DataFrame) -> None:
     tot = sum(raw_w)
     norm = [w / tot for w in raw_w] if tot > 0 else list(DEFAULT_LOOKBACK_WEIGHTS)
     is_default = all(abs(a - b) < 1e-6 for a, b in zip(norm, DEFAULT_LOOKBACK_WEIGHTS))
-    indices = st.session_state.get("cfg_indices", ["NIFTY TOTAL MARKET"])
+    indices = st.session_state.get("cfg_indices", list(DEFAULT_INDICES))
     system_note = (f" · {SYSTEM_NAMES.get(st.session_state.get('cfg_system'), '')}"
                    if st.session_state.get("cfg_system", SYSTEM_750) != SYSTEM_750 else "")
     # The weights are shown once, by the bar in Momentum score; the count of

@@ -18,6 +18,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from src.core.config import DAYS_PER_YEAR
+from src.loaders.nse_indices import FIRST_SESSION as NSE_FILE_FROM
 from src.engine.metrics import drawdown, max_drawdown
 from src.loaders.app_pack import resolve as _pack
 
@@ -27,6 +29,10 @@ from src.loaders.app_pack import resolve as _pack
 DEFAULT_INDEX = "nifty_500"
 DEFAULT_START = pd.Period("2010-01", "M")
 DEFAULT_RULE = "live"
+# The stored tests are run again from the first month after NSE's own Nifty 500 file begins (NSE_FILE_FROM,
+# 21 Feb 2012): the closes before it are an outside dataset (owner, 22 Nov 2026, S174 "1 a" D1). The Backtest
+# page and scripts/build_backtest_reference.py read this one definition (S264 C08-027).
+FROM_NSE_FILE = pd.Period(NSE_FILE_FROM, "M") + 1
 
 # Each universe's own NSE index, shown beside the Nifty 500 "for this universe"
 # (owner, 21 Nov 2026, decision A). The Nifty 500 itself is the headline.
@@ -97,7 +103,7 @@ def index_file_industries() -> dict[str, str]:
 
 def calendar_years(curve: pd.Series) -> float:
     curve = curve.dropna()
-    return (pd.Timestamp(curve.index[-1]) - pd.Timestamp(curve.index[0])).days / 365.25
+    return (pd.Timestamp(curve.index[-1]) - pd.Timestamp(curve.index[0])).days / DAYS_PER_YEAR
 
 
 def a_year(curve: pd.Series) -> float | None:

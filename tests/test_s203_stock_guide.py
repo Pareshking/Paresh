@@ -461,7 +461,12 @@ def test_gd_step_4(monkeypatch):
     monkeypatch.setitem(TRACK_RECORD_CONFIG, "hold_cap_from", "2027-01-29")
     monkeypatch.setitem(TRACK_RECORD_CONFIG, "buy_size", 0.04)
     monkeypatch.setitem(TRACK_RECORD_CONFIG, "weight_reset_months", [1, 7])
-    assert "From the 29 Jan 2027 rebalance every holding goes back to 4% twice a year (January and July)" in _guide()
+    # At a reset every holding goes back to its target, min(1/top_n, stock_cap), not to the new-buy size (S264
+    # C08-051: the engine's scheduled reset keeps the weighting's targets; buy_size sizes the buys in between).
+    assert "From the 29 Jan 2027 rebalance every holding goes back to 5% twice a year (January and July)" in _guide()
+    assert "a new buy is 4% of the account as it stood at the last reset" in _clean(_guide(), signs=False)
+    monkeypatch.setitem(TRACK_RECORD_CONFIG, "stock_cap", 0.04)
+    assert "every holding goes back to 4% twice a year" in _guide()
 
 
 @pytest.mark.parametrize("limit", [5, 7])

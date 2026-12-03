@@ -35,8 +35,14 @@ from src.ui.views.dashboard_home_view import HOME_CSS, Chart, emit, how, sg
 
 e = html.escape
 KICK = '<p class="dh-kick">{}</p>'
-# A group of one is a stock, not a sector trend (the stocks picker and industry_board keep groups of two).
+# A group of one is a stock, not a sector trend: industry_board keeps groups of two. Every section the page shows
+# reads sp.MIN_STOCKS (five) instead, the stocks picker included (it offers ld.rows), so the board's groups of two to
+# four are never drawn; the two counts are the owner's to make one (S264 C09-036, X00-003).
 MIN_STOCKS = 2
+# The chart scales, in pts: the six-month lead over the universe, and a sector's gap to its NSE index (S264 C09-038).
+LEAD_SCALE = 20
+GAP_SCALE = 12
+_MIN_WORD = _fmt.number_word(sp.MIN_STOCKS)     # "five": every section's minimum, in words
 
 GROUPINGS = {"NSE sector": "Industry", "TradingView sector": "TV_Sector", "TradingView industry": "TV_Industry"}
 # Owner, 21 Nov 2026 (item 12): with a TradingView grouping the NSE index sections hide and the page says why, once.
@@ -373,7 +379,7 @@ def section_lead(ld: sp.Leads, sh, noun: str, nse_sectors: bool = True, uni: str
                          "cls": ["muted", "muted", _kt(r.lead6) + " b", _kt(r.lead1), _kt(r.lead3), _kt(r.lead12)],
                          "read": rd(r.name, r.lead6, r.lead1, r.lead6_1m, r.lead3, r.lead12)})
     spec = {"label": f"{noun.capitalize()} · lead, pts", "barHead": f"Six-month lead over the {uni}, pts",
-            "head": [_d(ld.d3), _d(ld.d1), "Now", "1M", "3M", "12M"], "rows": rows, "lo": -20, "hi": 20, "step": 1,
+            "head": [_d(ld.d3), _d(ld.d1), "Now", "1M", "3M", "12M"], "rows": rows, "lo": -LEAD_SCALE, "hi": LEAD_SCALE, "step": 1,
             "rest": "Latest · the first row"}
     tiles = "".join(_lead_card(r, (hist or {}).get(r.name), sh, uni) for r in ld.rows)
     since = next((h.index[0] for h in (hist or {}).values() if len(h)), None)
@@ -392,7 +398,7 @@ def section_lead(ld: sp.Leads, sh, noun: str, nse_sectors: bool = True, uni: str
              f'<a href="{page_href("./")}#s-size" target="_self">Size, and where momentum works →</a></p></div>')
     left = ", ".join(f"{e(sh(k))} ({v})" for k, v in sorted(ld.left_out.items(), key=lambda kv: -kv[1]))
     what = (f"A {noun} here is the equal-weighted index of its ranked stocks, rebalanced daily, and so is the {uni}. "
-            f"{len(ld.rows)} have five or more ranked stocks and are shown"
+            f"{len(ld.rows)} have {_MIN_WORD} or more ranked stocks and are shown"
             + (f"; left out with fewer: {left}" if left else "") + ". Comparing like with like keeps a rally of large "
             f"companies from reading as every one lagging; that gap is the first row, the {uni} against Nifty Total Market. "
             f"{lead_example(ld, sh, uni)} The grouping switch at the top regroups the page by "
@@ -465,7 +471,7 @@ def section_broad(ld: sp.Leads, nse: dict, sh, uni: str = "750") -> list:
                      "read": [[sg(g.ours3, 1, "%"), "the sector’s stocks, 3M"], [sg(g.nse3, 1, "%"), g.index + ", 3M"],
                               [sg(g.gap3) + " pts", "gap", _kt(g.gap3)]]})
     spec = {"label": "Sector · its NSE index", "barHead": "Gap over 3M, pts", "head": ["Stocks 3M, %", "Index 3M, %", "Gap 3M, pts", "Gap 1M, pts"],
-            "rows": rows, "lo": -12, "hi": 12, "step": 0.5, "lines": [_r(m3)] if m3 is not None else [], "rest": "Latest · the first row"}
+            "rows": rows, "lo": -GAP_SCALE, "hi": GAP_SCALE, "step": 0.5, "lines": [_r(m3)] if m3 is not None else [], "rest": "Latest · the first row"}
     pairs = [{"short": sh(g.sector), "ours_name": f"{sh(g.sector)}, the {uni}’s stocks", **{k: v for k, v in nse["pairs"][g.sector].items()}}
              for g in gaps if g.sector in nse["pairs"]]
     start = 0  # the widest gap, the headline's own example (S203 Q4; it was typed "Financial Services")
@@ -534,7 +540,7 @@ def section_indices(ld: sp.Leads, nse: dict, sh, uni: str = "750") -> list:
     note = (f"All {len(allix)} of NSE’s sector indices, each under the sector it belongs to; the first line of each group is the "
             "sector’s ranked stocks, equal-weighted, for comparison, and “for the sector” marks the index set beside it above. "
             f"Under a finer index, a line holds the {uni}’s ranked stocks that NSE’s classification files under it "
-            "(banks under Nifty Bank, hospitals under Nifty Hospitals), equal-weighted, when there are five or more. "
+            f"(banks under Nifty Bank, hospitals under Nifty Hospitals), equal-weighted, when there are {_MIN_WORD} or more. "
             f"Price returns; each window ends on {nse['as_of']:%-d %b %Y} and starts on the last session on or before the same date "
             "1, 3, 6, 9 and 12 months back. An index younger than 12 months shows its launch in NSE’s daily file. Themes, strategies "
             "and broad indices are on Indices.")
@@ -680,8 +686,10 @@ def section_map(views: dict, sh, noun: str, uni: str = "750") -> list:
             f'<p class="dh-note">Across: the {noun}’s lead over the {uni} over the period, both equal-weighted, in pts (for 1M, '
             f'the one-month lead above). Up: the share of its stocks above the EMA. The hollow dot is the reading a period ago, the '
             'filled dot today. The leader is blue, the laggard rust, the rest grey; click one, or choose it in the list, to fade the rest, and click it again to show all. Today’s members, '
-            'five or more stocks each.</p></div>',
+            f'{_MIN_WORD} or more stocks each.</p></div>',
             Chart("lmap", {"views": views, "spans": list(sp.EMA_SPANS), "periods": list(sp.MAP_PERIODS), "start": [200, 1],
+                           # The warm-up each span's share uses (breadth.ma_warmup), for the worked example (S264 C07-021).
+                           "need": {n: sp.ma_warmup(n) for n in sp.EMA_SPANS},
                            "short": short, "text": text},
                   {"label": f"Sector leadership map: the lead over the {uni} against the share above the EMA",
                    "pick": f"Pick out a {noun}", "table": "Show the table"})]

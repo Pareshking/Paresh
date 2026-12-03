@@ -279,7 +279,7 @@ def rank_html(row, uni, q, n_q, ln, tr: sl.Trail) -> list:
     rk = "".join(f'<td class="n{" past" if i < last else ""}">{"–" if r is None else r}</td>' for i, r in enumerate(tr.ranks))
     pl = "".join(f'<td class="n{" past" if i < last else (" up" if p is not None and p <= ln.buy else "")}">{e(sl.place_text(p))}</td>'
                  for i, p in enumerate(tr.places))
-    ys = sl.trail_points(tr.places, ln.keep)
+    ys = sl.trail_points(tr.places, ln.keep, ln.buy)
     # x = 200 less 30 for each month back (6M at 20, now at 200), so the gaps read as time
     xs = tuple(round(200 - m * 30) for m in sl.TRAIL_MONTHS) + (200,)
     pts = " ".join(f"{x},{y}" for x, y in zip(xs, ys))

@@ -29,7 +29,7 @@ import pandas as pd
 
 from src.core.config import MOMENTUM_WINDOWS
 from src.engine import rebalance_calendar
-from src.engine.backtester import run_backtest, sector_slots
+from src.engine.backtester import SESSIONS_PER_MONTH, run_backtest, sector_slots
 
 TRADE_COLUMNS = [
     "Trade #", "Status", "Symbol", "Sector",
@@ -177,7 +177,7 @@ def rules_table(spec: RunSpec, trades: pd.DataFrame) -> pd.DataFrame:
     horizons = list(MOMENTUM_WINDOWS)
     wsum = sum(spec.weights) or 1.0
     weights_txt = ", ".join(f"{m}M {_pct(w / wsum)}" for m, w in zip(horizons, spec.weights))
-    monthly = spec.rebal_freq == 21
+    monthly = spec.rebal_freq == SESSIONS_PER_MONTH
     rows: list[tuple[str, str, str, str]] = []
 
     def add(section: str, item: str, value: Any, note: str = "") -> None:

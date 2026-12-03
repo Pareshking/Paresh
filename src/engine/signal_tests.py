@@ -25,6 +25,11 @@ import pandas as pd
 
 PASS_PTS = 1.0
 START = pd.Period("2010-01", "M")
+# Each signal's line, one definition for the test and the Dashboard row that shows it (S264 C08-041).
+THIN_SHARE = 40             # breadth thin: at most this % of the Nifty 500 above its 200D EMA
+JUMP_PTS = 15               # participation jump: the 50D share up this many points in a month
+REBOUND_JUMP_PTS = 5        # sharp rebound: up this many points from the 52W high in a month ...
+REBOUND_WITHIN_PCT = 3      # ... to within this % of the high
 
 
 @dataclass
@@ -95,8 +100,9 @@ def all_tests(spreads: pd.DataFrame, n500: pd.Series, fpi_daily: pd.Series | Non
     ema, ten, fh = me(mq._ema_gap_series(n500)), me(mq._ten_month_series(n500)), me(mq._from_high_series(n500))
     out["trend_fast"] = run("trend_fast", "Nifty 500 above its 200D EMA", ema > 0, lead, "stronger")
     out["trend_slow"] = run("trend_slow", "Nifty 500 above its 10-month average", ten > 0, lead, "stronger")
-    out["rebound"] = run("rebound", "Sharp rebound: within 3% of the 52W high after a 5-pt jump in a month",
-                         (fh - fh.shift(1) >= 5) & (fh >= -3), lead, "weaker")
+    out["rebound"] = run("rebound", f"Sharp rebound: within {REBOUND_WITHIN_PCT}% of the 52W high after a "
+                         f"{REBOUND_JUMP_PTS}-pt jump in a month",
+                         (fh - fh.shift(1) >= REBOUND_JUMP_PTS) & (fh >= -REBOUND_WITHIN_PCT), lead, "weaker")
     q = pd.Series(pd.to_numeric(spreads["qualified"], errors="coerce").values,
                   index=pd.PeriodIndex(spreads["month"], freq="M") - 1).dropna()
     out["qualify"] = run("qualify", "Few stocks qualify: bottom quarter of month-ends",
@@ -110,10 +116,10 @@ def all_tests(spreads: pd.DataFrame, n500: pd.Series, fpi_daily: pd.Series | Non
             out["fpi"].threshold = round(cut, 0)   # ₹ crore in a month
     if breadth is not None and len(breadth):
         a200, a50 = me(breadth["above_200"]), me(breadth["above_50"])
-        out["breadth_thin"] = run("breadth_thin", "Breadth thin: 40% or fewer above the 200D EMA",
-                                  a200 <= 40, lead, "weaker")
-        out["participation_jump"] = run("participation_jump", "Participation jump: 50D share up 15 pts in a month",
-                                        (a50 - a50.shift(1)) >= 15, lead, "stronger")
+        out["breadth_thin"] = run("breadth_thin", f"Breadth thin: {THIN_SHARE}% or fewer above the 200D EMA",
+                                  a200 <= THIN_SHARE, lead, "weaker")
+        out["participation_jump"] = run("participation_jump", f"Participation jump: 50D share up {JUMP_PTS} pts in a month",
+                                        (a50 - a50.shift(1)) >= JUMP_PTS, lead, "stronger")
     return {"average": round(float(lead[lead.index >= START].loc[:str(through)].mean()), 2),
             "through": str(through),
             "tests": {k: v.to_dict() for k, v in out.items() if v is not None}}

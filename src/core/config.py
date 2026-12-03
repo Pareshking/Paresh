@@ -210,6 +210,10 @@ DEFAULT_LOOKBACK_WEIGHTS: Final[list[float]] = [0.10, 0.30, 0.30, 0.20, 0.10]
 DEFAULT_SECTOR_CAP: Final[float] = 0.40  # hard; owner 2026-10-02
 DEFAULT_STOCK_CAP: Final[float] = 0.05
 DEFAULT_TRANSACTION_COST_BPS: Final[float] = 30.0
+# The statutory part of a round trip, as the Backtest and the Guide quote it ("about 22 bps": STT 0.1% each
+# side and stamp duty 0.015% on the buy, with exchange and SEBI fees and GST; docs/BACKTEST_REQUIREMENTS.md,
+# S123). One definition for the pages that quote it (S264 C08-022).
+STATUTORY_COST_BPS: Final[int] = 22
 # The model book's capital: Portfolio's fixed ₹1 crore (owner, 7 Nov; was ₹20
 # lakh: returns are unchanged, rupee figures are 5x), and the Kite basket's
 # starting capital on Actions, so the two pages size the same book alike.
@@ -228,6 +232,10 @@ RISK_FREE_RATE: Final[float] = 0.065
 # NSE sessions in a year, for annualising every volatility, Sharpe, Sortino and tracking error
 # (DATA_CORRECTNESS §4; owner 24 Nov 2026, S211, #759). Imported, never retyped (S264 C05-033).
 SESSIONS_PER_YEAR: Final[int] = 252
+
+# Calendar days in a year, for compounding "a year" over calendar time (owner, 21 Nov 2026, Backtest
+# decision D): the backtester's CAGR, the Backtest page's and Portfolio's. Imported, never retyped (S264 C04-005).
+DAYS_PER_YEAR: Final[float] = 365.25
 
 # Minimum real observations before a "52-week high" may be quoted at all.
 # The backtester has always required this (rolling(252, min_periods=126)); the

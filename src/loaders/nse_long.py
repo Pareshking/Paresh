@@ -43,6 +43,10 @@ from src.core.config import DATA_DIR, NSE_LONG_BASE_URL
 from src.core.logger import logger
 
 
+# The long file's first session: scripts/build_nse_long_prices.py starts NSE's bhavcopy here, so the all-time
+# high the Backtest can read starts here too (the Backtest and Configuration forms quote it; S264 C08-022, C08-032).
+FIRST_DAY = pd.Timestamp("2008-01-01")
+
 CLOSE_FILE = "nse_long_close.parquet"
 VALUE_FILE = "nse_long_value.parquet"
 REPORT_FILE = "nse_long_report.json"

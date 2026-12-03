@@ -30,6 +30,13 @@ from decimal import ROUND_HALF_UP, Decimal
 
 MINUS = "−"
 DASH = "–"
+_NUMBER_WORDS = ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
+
+
+def number_word(n: int) -> str:
+    """A small count in words, as the pages write it ("five horizons"); above ten, digits (S264 C06-031)."""
+    n = int(n)
+    return _NUMBER_WORDS[n] if 0 <= n < len(_NUMBER_WORDS) else str(n)
 
 
 def _finite(x) -> float | None:

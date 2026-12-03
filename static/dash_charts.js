@@ -369,7 +369,7 @@ R.holdings = (card, s) => {
     const body = rows.map(h => {
       // Red: past the sell rule's line, the engine's own flag on the unrounded figure (S264 C09-003); the amber band is
       // read on the figure shown, as before.
-      const emaC = h.ema_out ? 'down b' : '', hiC = h.hi_out ? 'down b' : h.hi != null && rnd(h.hi, 1) <= -12 ? 'watch' : 'muted';
+      const emaC = h.ema_out ? 'down b' : '', hiC = h.hi_out ? 'down b' : h.hi != null && rnd(h.hi, 1) <= -s.watch_cut ? 'watch' : 'muted';
       const rC = h.rn == null || h.rn > s.rank_cut ? 'down' : '';
       return `<tr><th scope="row" title="${esc(h.co)}"><span class="sym">${esc(h.s)}</span><span class="ss co">${esc(h.co_short)}</span></th>`
         + `<td>${esc(h.ind)}<span class="ss"><span class="${h.tone}">${esc(h.status)}</span>${h.size ? ' · ' + esc(h.size) : ''}</span></td>`
@@ -517,7 +517,8 @@ R.pairs = (card, s) => {
 /* The sector leadership map (kept, owner 21 Nov 2026): across, the lead over the 750 over the period; up, the share
    above the EMA; a hollow dot then, a filled dot now. The EMA and period switch inside the frame (no page rerun),
    a picker, values under the pointer, and the worked example for the picked sector, or the first ahead on narrow
-   breadth, or the leader. spec: views {"<span>-<months>": rows}, spans, periods, start, short {name: short}, text {...}. */
+   breadth, or the leader. spec: views {"<span>-<months>": rows}, spans, need {span: sessions an EMA needs}, periods,
+   start, short {name: short}, text {...}. */
 R.lmap = (card, s) => {
   const el = $('.chart', card), T = s.text, sh = n => (s.short || {})[n] || n;
   const esw = $('.ema', card), psw = $('.per', card), pick = $('.pick', card);
@@ -543,7 +544,7 @@ R.lmap = (card, s) => {
     const lifts = ex.leaders.map(([sym, v]) => `${esc(sym)} ${sg(v)}%, ${T.adds} ${sg(v / n, 2)} ${T.pts}`).join('; ');
     $('.mex', card).innerHTML = `<p class="mh">${esc(T.how)}: ${esc(sh(ex.name))}</p>`
       + `<p><b>${esc(T.q_across.replace('{p}', per1))}</b> ${esc(T.a_across.replace('{n}', n).replace('{name}', sh(ex.name)).replace('{then}', ex.then).replace('{now}', ex.now))} <b>${sg(ex.ret)}%</b>. ${esc(T.a_market)} <b>${sg(ex.bench)}%</b>. ${esc(T.a_diff)} <b>${pts1(ex.x1)}</b>, ${esc(side)}. ${esc(T.a_hollow)} ${pts1(ex.x0)}.</p>`
-      + `<p><b>${esc(T.q_up)}</b> ${esc(T.a_up.replace('{span}', span))} ${ex.a1} / ${ex.o1} = <b>${rnd(ex.y1)}%</b>; ${esc(T.ago_word)} ${ex.a0} / ${ex.o0} = ${rnd(ex.y0)}%. ${esc(T.a_up2.replace('{need}', Math.round(span * 0.8)))}</p>`
+      + `<p><b>${esc(T.q_up)}</b> ${esc(T.a_up.replace('{span}', span))} ${ex.a1} / ${ex.o1} = <b>${rnd(ex.y1)}%</b>; ${esc(T.ago_word)} ${ex.a0} / ${ex.o0} = ${rnd(ex.y0)}%. ${esc(T.a_up2.replace('{need}', s.need[span]))}</p>`
       + `<p><b>${esc(T.q_lift)}</b> ${esc(T.a_lift.replace('{n}', n))} ${lifts}.</p>`
       + `<p><b>${esc(T.q_line)}</b> ${esc(T.a_line)} ${fx(Math.abs(dx), 1)} ${T.pts} ${dx >= 0 ? T.right : T.left}, ${flat ? T.no_move : fx(Math.abs(dy), 0) + ' ' + T.pts + ' ' + (dy >= 0 ? T.up : T.down)}: ${esc(reading)} ${esc(T.today.replace('{side}', side).replace('{half}', half))} ${esc(T.four)}</p>`;
     const fell = R.filter(r => rnd(r.y1) < rnd(r.y0)).length;

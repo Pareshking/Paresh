@@ -28,16 +28,18 @@ import streamlit as st
 from src.ui import formats as _fmt
 from src.ui import missing_words as mw
 
-from src.core.config import BENCHMARK_SYMBOL, BENCHMARK_SYMBOL_N50, DEFAULT_TRANSACTION_COST_BPS, RISK_FREE_RATE
+from src.core.config import (BENCHMARK_SYMBOL, BENCHMARK_SYMBOL_N50, DEFAULT_TRANSACTION_COST_BPS, RISK_FREE_RATE,
+                             SESSIONS_PER_YEAR, STATUTORY_COST_BPS)
 from src.core.market_time import ist_now
 from src.engine import backtest_page as bp
 from src.engine import compute_gate
 from src.engine import rebalance_calendar
 from src.engine import portfolio_report as pr
 from src.engine.backtest_export import RunSpec, export_zip, rules_table, trades_table
-from src.engine.backtester import index_risk, run_backtest
+from src.engine.backtester import ATH_MIN_YEARS_RANGE, SESSIONS_PER_MONTH, index_risk, run_backtest
 from src.engine.pipeline import price_fingerprint
 from src.engine.track_record import SHADOWS, TRACK_RECORD_CONFIG
+from src.loaders.nse_long import FIRST_DAY as LONG_FILE_FROM
 from src.loaders.price_loader import fetch_benchmark_history
 from src.ui import page_kit as kit
 from src.ui.system_param import page_href
@@ -56,11 +58,17 @@ MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "No
 
 # How a held stock's weight is set at each rebalance (owner, 11 Nov 2026; decision G of
 # 21 Nov 2026: the six-monthly reset is the default, applied from the first month).
+# The percentages are the record's own (S264 C08-022): hold_cap 15%, buy_size 5%, and the monthly reset's
+# target, an equal weight under the stock cap, min(1/20, 5%) = 5%.
+_HOLD_CAP = f"{float(TRACK_RECORD_CONFIG['hold_cap']):.0%}"
+_BUY_SIZE = f"{float(TRACK_RECORD_CONFIG['buy_size']):.0%}"
+_GAP = f"{1 - float(TRACK_RECORD_CONFIG['high_pct']):.0%}"     # the 52-week-high filter's gap, 20%
+_TARGET = f"{min(1 / int(TRACK_RECORD_CONFIG['top_n']), float(TRACK_RECORD_CONFIG['stock_cap'])):.0%}"
 REBALANCE_RULES = {
-    "live": "Six-monthly reset: winners run to 15%, new buys 5% (the live rule)",
+    "live": f"Six-monthly reset: winners run to {_HOLD_CAP}, new buys {_BUY_SIZE} (the live rule)",
     "monthly": "Reset every holding to its target weight at every rebalance",
 }
-RULE_WORDS = {"live": "Six-monthly reset, winners run to 15%", "monthly": "Monthly reset to 5%"}
+RULE_WORDS = {"live": f"Six-monthly reset, winners run to {_HOLD_CAP}", "monthly": f"Monthly reset to {_TARGET}"}
 
 
 def rebalance_rule_kwargs(rule: str, hold_cap: float | None = None) -> dict:
@@ -357,9 +365,9 @@ def _settings_form(weights: tuple[float, ...], liquidity_floor_cr: float, bounds
                      "holdings it is raised to it.")
             c3, c4 = st.columns(2)
             rebal = c3.number_input(
-                "Rebalance every (trading days)", min_value=1, max_value=252, value=21, step=1,
-                key="bt_rebal_days",
-                help=f"21 = monthly: {rebalance_calendar.TIMING} (the live system from the January 2027 "
+                "Rebalance every (trading days)", min_value=1, max_value=SESSIONS_PER_YEAR,
+                value=int(TRACK_RECORD_CONFIG["rebal_freq"]), step=1, key="bt_rebal_days",
+                help=f"{SESSIONS_PER_MONTH} = monthly: {rebalance_calendar.TIMING} (the live system from the January 2027 "
                      "book). Any other number: every that many sessions.")
             weighting = c4.selectbox("Weighting", ["Equal Weight", "Inverse Volatility"],
                                      format_func={"Equal Weight": "Equal weight",
@@ -369,7 +377,7 @@ def _settings_form(weights: tuple[float, ...], liquidity_floor_cr: float, bounds
                 "Rebalance rule", list(REBALANCE_RULES), format_func=REBALANCE_RULES.get, index=0,
                 key="bt_rebalance_rule",
                 help="The live book, from the 30 Nov 2026 signal: holdings keep their drifted weight (cut "
-                     "back only above 15%), each new buy is 5% of the account at the last reset, and every "
+                     f"back only above {_HOLD_CAP}), each new buy is {_BUY_SIZE} of the account at the last reset, and every "
                      "holding goes back to its target weight in March and September. Applied here from the "
                      "first month. The other rule resets every holding at every rebalance, as the record did "
                      "before.")
@@ -377,12 +385,12 @@ def _settings_form(weights: tuple[float, ...], liquidity_floor_cr: float, bounds
                 "Cut a holding back when it grows past (% of the book)", min_value=5.0, max_value=100.0,
                 value=float(TRACK_RECORD_CONFIG["hold_cap"]) * 100, step=1.0, key="bt_hold_cap",
                 help="Under the six-monthly reset a holding keeps the weight its price moves gave it and is cut back "
-                     "to this only when it grows past it. 15% is the live rule. The monthly reset puts every "
+                     f"to this only when it grows past it. {_HOLD_CAP} is the live rule. The monthly reset puts every "
                      "holding back to its target each month, so this setting does not apply to it.")
             cost = st.number_input(
                 "Trading cost (bps a round trip)", min_value=0.0, max_value=300.0,
                 value=float(DEFAULT_TRANSACTION_COST_BPS), step=1.0, key="bt_cost",
-                help="30 bps: about 22 bps of it is statutory (STT 0.1% each side, stamp duty 0.015% on the "
+                help=f"{DEFAULT_TRANSACTION_COST_BPS:g} bps: about {STATUTORY_COST_BPS} bps of it is statutory (STT 0.1% each side, stamp duty 0.015% on the "
                      "buy, exchange and SEBI fees, GST); the rest pays the spread, which has not been "
                      "measured (S123).")
 
@@ -395,7 +403,7 @@ def _settings_form(weights: tuple[float, ...], liquidity_floor_cr: float, bounds
             k_col.caption("To keep holding")
             ema_period = b_col.number_input(
                 "Close above its EMA of (sessions)", min_value=2, max_value=400, value=r["cfg_r_ema"],
-                step=1, key="bt_ema_period", help="The live system uses 50.")
+                step=1, key="bt_ema_period", help=f"The live system uses {int(TRACK_RECORD_CONFIG['ema_period'])}.")
             exit_ema = k_col.number_input(
                 "Close above its EMA of (sessions) ", min_value=2, max_value=400, value=r["cfg_r_exit_ema"],
                 step=1, key="bt_exit_ema", placeholder="same as buy",
@@ -403,23 +411,23 @@ def _settings_form(weights: tuple[float, ...], liquidity_floor_cr: float, bounds
                      "buy rule's average (the live system).")
             off_52w = b_col.number_input(
                 "Within this % of its 52-week high", min_value=0.5, max_value=95.0, value=float(r["cfg_r_52w"]),
-                step=0.5, key="bt_52w_off", help="The live system uses 20%.")
+                step=0.5, key="bt_52w_off", help=f"The live system uses {_GAP}.")
             exit_52w = k_col.number_input(
                 "Within this % of its 52-week high ", min_value=0.5, max_value=95.0, value=r["cfg_r_exit_52w"],
                 step=0.5, key="bt_exit_52w", placeholder="same as buy",
                 help="A holding is sold when its close is further than this below its 52-week high. Blank = the "
-                     "buy rule's 20% (the live system).")
+                     f"buy rule's {_GAP} (the live system).")
             off_ath = b_col.number_input(
                 "Within this % of its all-time high (blank = no rule)", min_value=0.5,
                 max_value=95.0, value=r["cfg_r_ath"], step=0.5, key="bt_ath_off", placeholder="no rule",
-                help="All-time high = the highest close on file up to each signal date, since 2008.")
+                help=f"All-time high = the highest close on file up to each signal date, since {LONG_FILE_FROM.year}.")
             exit_ath = k_col.number_input(
                 "Within this % of its all-time high ", min_value=0.5, max_value=95.0, value=r["cfg_r_exit_ath"],
                 step=0.5, key="bt_exit_ath", placeholder="same as buy")
             ath_years = st.number_input(
-                "All-time-high rule: years of prices on file before it applies", min_value=0.0,
-                max_value=30.0, value=float(r["cfg_r_ath_years"]), step=0.5, key="bt_ath_years",
-                help="The price history starts in Jan 2008, so a stock trading before then may have its real "
+                "All-time-high rule: years of prices on file before it applies", min_value=ATH_MIN_YEARS_RANGE[0],
+                max_value=ATH_MIN_YEARS_RANGE[1], value=float(r["cfg_r_ath_years"]), step=0.5, key="bt_ath_years",
+                help=f"The price history starts in {LONG_FILE_FROM:%b %Y}, so a stock trading before then may have its real "
                      "peak earlier. Such a stock is held to the all-time-high rule only after this many years "
                      "of prices on file; a stock that listed later is held to it from the first day.")
 
@@ -465,14 +473,15 @@ def _settings_form(weights: tuple[float, ...], liquidity_floor_cr: float, bounds
 
 def is_default(s: dict, h: dict, stock_cap: float, sector_cap: float) -> bool:
     """The run the page opens on, and the one data/backtest_reference.json tests."""
+    from src.ui import rule_settings
     cfg = TRACK_RECORD_CONFIG
     return (h["key"] == bp.DEFAULT_INDEX and h["start"] == h["first"] and h["end"] == h["latest"]
             and not h["floor"] and s["top_n"] == cfg["top_n"] and s["buffer_n"] == cfg["buffer_n"]
-            and s["rebal_freq"] == 21 and s["weight_method"] == cfg["weight_method"] and s["rule"] == bp.DEFAULT_RULE
+            and s["rebal_freq"] == cfg["rebal_freq"] and s["weight_method"] == cfg["weight_method"] and s["rule"] == bp.DEFAULT_RULE
             and s["cost_bps"] == cfg["cost_bps"] and s["ema_period"] == cfg["ema_period"]
             and abs((s["high_pct"] or 0) - cfg["high_pct"]) < 1e-9 and s["ath_pct"] is None
             and s["exit_ema_period"] is None and s["exit_high_pct"] is None and s["exit_ath_pct"] is None
-            and s["score_method"] == "sharpe" and not s.get("score_skip")
+            and s["score_method"] == rule_settings.RULES["cfg_r_score"][0] and not s.get("score_skip")
             and (s.get("hold_cap") is None or abs(s["hold_cap"] - cfg["hold_cap"]) < 1e-9)
             and np.allclose(s["weights"], cfg["config_weights"])
             and abs(stock_cap - cfg["stock_cap"]) < 1e-9 and abs(sector_cap - cfg["sector_cap"]) < 1e-9)
@@ -483,7 +492,7 @@ def is_default(s: dict, h: dict, stock_cap: float, sector_cap: float) -> bool:
 
 def tested_items(s: dict, h: dict) -> list[str]:
     """The run's settings in short plain words, in the order of the form (S219-6)."""
-    rebal = (f"monthly, {rebalance_calendar.TIMING}" if s["rebal_freq"] == 21 else f"every {s['rebal_freq']} sessions")
+    rebal = (f"monthly, {rebalance_calendar.TIMING}" if s["rebal_freq"] == SESSIONS_PER_MONTH else f"every {s['rebal_freq']} sessions")
     skip = int(s.get("score_skip") or 0)
     items = [h["name"], f"{h['start'].strftime('%b %Y')} to {h['end'].strftime('%b %Y')}",
              f"{s['top_n']} holdings", f"keep to rank {s['buffer_n']}", f"rebalanced {rebal}",
@@ -881,8 +890,8 @@ def section_depends(f: dict) -> list:
         # Each test again from Mar 2012, on NSE's own Nifty 500 closes only (owner, 22 Nov 2026, S174 "1 a" D1);
         # shown when the weekly run has stored it and this run starts before it.
         late = ref.get("from_2012") or {}
-        late = late if late.get("as_tested") is not None and sm.first < pd.Timestamp("2012-02-21") else {}
-        items = [("As tested", "six-monthly reset, 30 bps", sm.a_year, True, "as_tested"),
+        late = late if late.get("as_tested") is not None and sm.first < bp.NSE_FILE_FROM else {}
+        items = [("As tested", f"six-monthly reset, {float(TRACK_RECORD_CONFIG['cost_bps']):g} bps", sm.a_year, True, "as_tested"),
                  ("Monthly reset", "the record’s rule to Oct 2026", r.get("monthly_reset"), False, "monthly_reset"),
                  ("Costs 60 bps", "a round trip", r.get("cost_60"), False, "cost_60"),
                  ("Costs 100 bps", "a round trip", r.get("cost_100"), False, "cost_100"),
@@ -893,7 +902,7 @@ def section_depends(f: dict) -> list:
         hi_v = max(x[2] for x in items) * 100
         step = _step(0, hi_v)
         hi = float(np.ceil(hi_v / step) * step)
-        from_late = f"From {_d(pd.Timestamp(late['window'][0]))}" if late.get("window") else "From Mar 2012"
+        from_late = f"From {_d(pd.Timestamp(late['window'][0]))}" if late.get("window") else f"From {bp.FROM_NSE_FILE:%b %Y}"
         for name, sub, v, base, key in items:
             row = {"name": name, "sub": sub, "bar": round(v * 100, 2), "vals": [_pc(v)], "cls": ["b" if base else ""],
                    "read": [[_pc(v), name.lower() + ", a year"]]}
@@ -920,7 +929,7 @@ def section_depends(f: dict) -> list:
                   f'{e(at.get("rates", ""))}, for an investor with no other gains; the index position is taxed once, long term, '
                   f'when sold.{e(stale)}'
                   + (f' {e(from_late)}: each test re-run from that month, on NSE’s own Nifty 500 closes only (those '
-                     'before 21 Feb 2012 come from an outside dataset not checked against NSE’s); not run after tax.'
+                     f'before {_d(bp.NSE_FILE_FROM)} come from an outside dataset not checked against NSE’s); not run after tax.'
                      if late else "") + '</p>']
     else:
         parts += ['<h2 id="s-depends" class="dh-h2">Costs, the rebalance rule and tax are tested for the default run only.</h2>',
@@ -980,7 +989,7 @@ def section_trust(f: dict) -> list:
          "Checked"),
         ("Stocks that stopped trading", "Valued at their last price. " + stale_txt, "Checked"),
         ("Cash", short_txt, "Checked"),
-        ("Costs", f"{f['s']['cost_bps']:g} bps a round trip: about 22 statutory, the rest for the spread, which has not been "
+        ("Costs", f"{f['s']['cost_bps']:g} bps a round trip: about {STATUTORY_COST_BPS} statutory, the rest for the spread, which has not been "
                   "measured. The last book’s sale is not charged.", "Soft spot"),
         ("Tax", "Not in any figure above except the two after-tax rows. A monthly book realises most gains within a year.",
          "Soft spot"),
@@ -991,10 +1000,10 @@ def section_trust(f: dict) -> list:
                          + (f"; {h['unlabelled']} stocks have none and count as their own group." if h["unlabelled"] else "."),
          "Not checked"),
     ]
-    if sm.first < pd.Timestamp("2012-02-21"):
-        checks.append(("The index before Feb 2012", "Nifty 500 closes before 21 Feb 2012 come from an outside dataset, not yet "
+    if sm.first < bp.NSE_FILE_FROM:
+        checks.append((f"The index before {bp.NSE_FILE_FROM:%b %Y}", f"Nifty 500 closes before {_d(bp.NSE_FILE_FROM)} come from an outside dataset, not yet "
                                                     "checked against NSE’s own file (S167)"
-                                                    + ("; section 4 gives each stored test from Mar 2012 as well."
+                                                    + (f"; section 4 gives each stored test from {bp.FROM_NSE_FILE:%b %Y} as well."
                                                        if (f.get("reference") or {}).get("from_2012") else "."),
                        "Not checked"))
     checks.append(("A second source for the result", "No second source: the replay is our own engine. Prices pass the long file’s audits "

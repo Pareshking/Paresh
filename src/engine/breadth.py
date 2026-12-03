@@ -20,6 +20,14 @@ def ma_warmup(period: int) -> int:
     return max(int(period * 0.8), 5)
 
 
+def extremes_warmup(window: int) -> int:
+    """Closes a stock needs inside the window before a new high or low counts: three fifths of the window,
+    at least 20. The one rule for the three high/low readings below (S264 C04-028). For the 52-week window
+    this asks 151 closes where the rest of the site's 52-week high asks HIGH_52W_MIN_OBSERVATIONS (126);
+    which one is right is the owner's (S264 C04-028, C05-017), so the rule is named here, not changed."""
+    return max(int(window * 0.6), 20)
+
+
 def _rolling_extremes(prices: pd.DataFrame, window: int, min_p: int, tail: int | None = None
                       ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """(high, low) over each session's window. The 52-week window is the calendar year, from the last
@@ -108,7 +116,7 @@ def compute_ma_breadth(
 def compute_hl_timeseries(
     prices_hash: str,
     _prices: pd.DataFrame,
-    window: int = 252,
+    window: int = YEAR_WINDOW,
     lookback: int = 126,
     _members: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
@@ -118,7 +126,7 @@ def compute_hl_timeseries(
     if _prices is None or _prices.empty:
         return pd.DataFrame()
 
-    min_p = max(int(window * 0.6), 20)
+    min_p = extremes_warmup(window)
     high_w, low_w = _rolling_extremes(_prices, window, min_p, tail=lookback)
 
     tol = _prices * 0.001
@@ -152,7 +160,7 @@ def compute_hl_timeseries(
 
 
 def new_extreme_counts(
-    prices_df: pd.DataFrame, window: int = 252, as_of: pd.Timestamp | None = None
+    prices_df: pd.DataFrame, window: int = YEAR_WINDOW, as_of: pd.Timestamp | None = None
 ) -> dict[str, pd.DataFrame]:
     """How many sessions each stock printed a new 52-week high, or low, in the last
     calendar month and the last three.
@@ -166,7 +174,7 @@ def new_extreme_counts(
     empty = pd.DataFrame(columns=["1M", "3M"], dtype=float)
     if prices_df is None or prices_df.empty:
         return {"high": empty, "low": empty.copy()}
-    min_p = max(int(window * 0.6), 20)
+    min_p = extremes_warmup(window)
     tol = prices_df * 0.001
     end = pd.Timestamp(as_of if as_of is not None else prices_df.index[-1])
     _tail = int((prices_df.index > end - pd.DateOffset(months=3)).sum()) + 1
@@ -186,14 +194,14 @@ def new_extreme_counts(
 def get_recent_hl_events(
     prices_df: pd.DataFrame,
     rank_df: pd.DataFrame,
-    window: int = 252,
+    window: int = YEAR_WINDOW,
     lookback: int = 20,
 ) -> pd.DataFrame:
     """Finds exact stocks hitting new highs or new lows with dates, CMP, and industry."""
     if prices_df is None or prices_df.empty:
         return pd.DataFrame()
 
-    min_p = max(int(window * 0.6), 20)
+    min_p = extremes_warmup(window)
     high_w, low_w = _rolling_extremes(prices_df, window, min_p, tail=lookback)
 
     tol = prices_df * 0.001
@@ -221,7 +229,7 @@ def get_recent_hl_events(
 
     counts = new_extreme_counts(prices_df, window)
     # The window the reader picked, not always 52 weeks.
-    span = "52W" if window == 252 else f"{window}D"
+    span = "52W" if window == YEAR_WINDOW else f"{window}D"
     records: list[dict[str, Any]] = []
     for dt in reversed(sub_high.index):
         # No leading zero, as every other date on the site reads (design

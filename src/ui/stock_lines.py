@@ -21,12 +21,12 @@ from dataclasses import dataclass, field
 import numpy as np
 import pandas as pd
 
-from src.core.config import HIGH_52W_MIN_OBSERVATIONS
+from src.core.config import HIGH_52W_MIN_OBSERVATIONS, MOMENTUM_MONTHS
 from src.engine.backtester import EMA_MIN_PRINTS
 from src.ui import formats
 from src.ui import watchlist_lines as wl
 
-PERIODS = (1, 3, 6, 9, 12)
+PERIODS = tuple(MOMENTUM_MONTHS)   # the score's horizons, in months, from the rule (S264 C06-031)
 MARKET = "Nifty Total Market"   # S165: the market the 750 is measured against, named in full (S173 rule 6)
 DASH = formats.DASH
 # The 52W high counts only after this many sessions (S3, owner 13 Oct), from the rule, not typed (S264 C04-042).
@@ -36,6 +36,16 @@ _EMA_MIN = int(EMA_MIN_PRINTS)
 
 
 # ── Small words ──────────────────────────────────────────────────────────────
+
+def _n_horizons() -> str:
+    """The score's horizons counted in words ("five"), from PERIODS."""
+    return formats.number_word(len(PERIODS))
+
+
+def _horizon_months() -> str:
+    """The horizons in months ("1, 3, 6, 9 and 12"), from PERIODS."""
+    return ", ".join(str(m) for m in PERIODS[:-1]) + f" and {PERIODS[-1]}"
+
 
 @functools.lru_cache(maxsize=8)
 def renamed_on_nse(ranked: frozenset[str]) -> dict[str, tuple[str, str]]:
@@ -272,21 +282,21 @@ def rank_note(row, uni: Universe, ln: wl.Lines) -> str:
             f"the date. The qualified are the stocks that pass both filters; the book buys the top {ln.buy} of them "
             f"and keeps a holding while it is in the top {ln.keep}.")
     if score is not None:
-        scored = ("with all five horizons scored" if hz is not None and hz >= 5 else
-                  f"with {int(hz)} of the five horizons scored" if hz is not None else "")
+        scored = (f"with all {_n_horizons()} horizons scored" if hz is not None and hz >= len(PERIODS) else
+                  f"with {int(hz)} of the {_n_horizons()} horizons scored" if hz is not None else "")
         text += f" Its score is {formats.signed(score, 3, plus=False)}" + (f", {scored}." if scored else ".")
     return text
 
 
-def trail_points(places: list, keep: int) -> list[float | None]:
-    """y of each point on a 170-px-high drawing: the buy line at 52, the keep line at 110;
+def trail_points(places: list, keep: int, buy: int) -> list[float | None]:
+    """y of each point on a 170-px-high drawing: the buy line (place `buy`) at 52, the keep line at 110;
     an "Out" sits at the bottom."""
     out = []
     for p in places:
         if p is None:
             out.append(150.0)
         else:
-            out.append(round(max(10.0, min(140.0, 52 + (min(int(p), keep + 10) - 20) * 58 / max(keep - 20, 1))), 1))
+            out.append(round(max(10.0, min(140.0, 52 + (min(int(p), keep + 10) - buy) * 58 / max(keep - buy, 1))), 1))
     return out
 
 
@@ -766,10 +776,10 @@ def data_checks(row, as_of: pd.Timestamp, actions: list[Action], actions_from: p
             items.append((False, "A data gap in the last 12 months"))
     items.append((not short, f"More than {HIGH_SESSIONS} sessions of prices, so the 52-week high counts" if not short else
                   f"Fewer than {HIGH_SESSIONS} sessions of prices, so the 52W-high filter cannot pass yet"))
-    if hz is not None and hz >= 5:
-        items.append((True, "Ranked on all five horizons (1, 3, 6, 9 and 12 months)"))
+    if hz is not None and hz >= len(PERIODS):
+        items.append((True, f"Ranked on all {_n_horizons()} horizons ({_horizon_months()} months)"))
     elif hz is not None:
-        items.append((False, f"Ranked on {int(hz)} of the five horizons; the score is spread over those it has"))
+        items.append((False, f"Ranked on {int(hz)} of the {_n_horizons()} horizons; the score is spread over those it has"))
     carried = CARRIED_MARK in gap
     items.append((not carried, f"The price is the last print, not the {wl.fmt_day(as_of)} close" if carried else
                   f"The price is the {wl.fmt_day(as_of)} close, the ranking’s own day"))

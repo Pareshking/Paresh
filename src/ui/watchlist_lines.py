@@ -361,8 +361,9 @@ _SMALL = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six"}
 
 def too_new_words(universe: str) -> tuple[str, str]:
     """(why, where) for a member of the list that is not ranked yet; the months from the engine's own minimum."""
+    from src.engine.backtester import SESSIONS_PER_MONTH
     from src.engine.momentum import MIN_OBSERVATIONS
-    months = max(1, round(int(MIN_OBSERVATIONS) / 21))          # 63 sessions: about three months
+    months = max(1, round(int(MIN_OBSERVATIONS) / SESSIONS_PER_MONTH))   # 63 sessions: about three months
     need = f"It needs about {_SMALL.get(months, str(months))} months of prices."
     if str(universe) == SYSTEM_1000_NAME:
         return f"In {fmt_system(universe)}, but not ranked yet: its history is being collected.", need

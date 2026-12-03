@@ -56,6 +56,29 @@ def _dy(day: pd.Timestamp) -> str:
     return f"{day:%-d %b %Y}"
 
 
+# NSE's P/B basis changes (DATA_CORRECTNESS); the P/E's is ip.PE_FROM. The page's dates are read from these and from
+# the earnings file's rules (er.PARTIAL_SHARE, er.COMPLETE_SHARE, er.EX_TATA), never typed (S264 C08-054).
+PB_BREAKS = (pd.Timestamp("2023-09-29"), pd.Timestamp("2024-09-23"))
+
+
+def _in_ten(share: float) -> str:
+    """A share of an index's companies in words: 0.9 reads "nine in ten"."""
+    return f"{_fmt.number_word(round(share * 10))} in ten"
+
+
+def _quarter_list(quarters, last_join: str) -> str:
+    """Quarter labels ("Q2FY26") in words, oldest first and grouped by year: "Q2 and Q3 FY26" + last_join + "Q2 FY27"."""
+    import re
+    keyed = sorted((int(m[2]), int(m[1])) for m in (re.fullmatch(r"Q(\d)FY(\d+)", str(q)) for q in quarters) if m)
+    years = {}
+    for fy, q in keyed:
+        years.setdefault(fy, []).append(f"Q{q}")
+    def words(xs):
+        return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
+    groups = [f"{words(qs)} FY{fy}" for fy, qs in years.items()]
+    return groups[0] if len(groups) == 1 else ", ".join(groups[:-1]) + last_join + groups[-1]
+
+
 def _short(name: str) -> str:
     return name.replace("Nifty India Corporate Group Index - ", "").replace("NIFTY", "Nifty")
 
@@ -225,14 +248,14 @@ def section_valuation(f: ip.Frames, vals: list[ip.Valuation], m1: pd.Timestamp, 
         # After the broad market rows (Nifty 50, Nifty 500, Nifty Total Market), before the sizes.
         at = next((i + 1 for i, v in enumerate(vals) if v.key == "nifty_total_market"), len(rows))
         rows.insert(at, yrow)
-    spec = {"label": "Index", "barHead": "Percentile of P/E since 2021", "head": [_d(m3), _d(m1), "Now", "Pctile"],
+    spec = {"label": "Index", "barHead": f"Percentile of P/E since {ip.PE_FROM.year}", "head": [_d(m3), _d(m1), "Now", "Pctile"],
             "rows": rows, "lo": 0, "hi": 100, "step": 2, "lines": [25, 75], "rest": "Latest · the first row"}
     parts = [f'<div class="dh-sec">{KICK.format("Valuation")}<h2 id="s-valuation" class="dh-h2">{e(h2)}</h2>'
              f'<p class="dh-note">P/E is NSE\'s trailing price to earnings. The percentile counts days from {_dy(ip.PE_FROM)}, when '
              'NSE changed the earnings basis (the Nifty 50 went from 40.4 to 33.2 overnight with the price flat), so older '
              'readings are a different measure. Dashed lines mark the middle half; the triangle is a month ago. Each line is '
              '2 percentile points. Describing is not forecasting: this is not a forecast of returns. P/B gets no percentile: '
-             f'its basis changed on 29 Sep 2023 and again on 23 Sep 2024.{e(young_note)}</p></div>',
+             f'its basis changed on {_dy(PB_BREAKS[0])} and again on {_dy(PB_BREAKS[1])}.{e(young_note)}</p></div>',
              Chart("trows", spec, {"label": f"P/E of {_WORDS.get(len(rows), len(rows))} broad indices",
                                    "note": "Each line is 2 percentile points"}),
              f'<div class="dh-sec dh-sec-cont"><p class="dh-note">Each index\'s weekly P/E since the basis change, the shaded band '
@@ -241,8 +264,9 @@ def section_valuation(f: ip.Frames, vals: list[ip.Valuation], m1: pd.Timestamp, 
     # (S237 full page: one chart, not two of the same line). The six indices' figures stay here, folded.
     parts += [how("Each of the six indices: NSE's trailing P/E, P/B and dividend yield now, and where its P/E sits among "
                   f"days since {_dy(ip.PE_FROM)} now, a month ago and 3 months ago.",
-                  "The percentile is the share of days since the 2021 change of basis with a lower P/E: above 75, dearer "
-                  "than three days in four. P/B has no percentile, as its basis changed in 2023 and 2024.",
+                  f"The percentile is the share of days since the {ip.PE_FROM.year} change of basis with a lower P/E: "
+                  "above 75, dearer than three days in four. P/B has no percentile, as its basis changed in "
+                  f"{PB_BREAKS[0].year} and {PB_BREAKS[1].year}.",
                   ["Index", "P/E", "P/B", "Div yield", "Percentile now", "A month ago", "3 months ago"],
                   [[v.name, f"{v.pe_now:.2f}", f"{v.pb_now:.2f}", f"{v.dy_now:.1f}%", f"{v.pct_now:.0f}",
                     f"{v.pct_1m:.0f}", f"{v.pct_3m:.0f}"] for v in vals] + ([young_table] if young_table else []))]
@@ -278,20 +302,20 @@ def _source_note(q: str, as_of) -> str:
     return (f"Our calculation from companies' reported results: each company's quarterly results, added up over the "
             f"companies in the index at the quarter end; last updated {_dy(as_of)}. Profit is "
             f"{PROFIT_WORDS[er.PROFIT]}. Tata Motors, demerged on 1 Oct 2025, is left out of the quarters it would "
-            "distort (Q2 and Q3 FY26, Q2 FY27), and Rajesh Exports from every index: its reported revenue, about a third "
+            f"distort ({_quarter_list(er.EX_TATA, ', ')}), and Rajesh Exports from every index: its reported revenue, about a third "
             "of the Nifty Microcap 250's, would alone set that index's growth.")
 
 
 def section_partial(pt: er.Latest | None, every: str = "all companies") -> str:
     """The quarter still coming in (owner, 25 Nov 2026: "Show partial one"): shown from one in ten Nifty 500 companies
-    reported until nine in ten, when it joins the tables below."""
+    reported (er.PARTIAL_SHARE) until nine in ten (er.COMPLETE_SHARE), when it joins the tables below."""
     if pt is None:
         return ""
     q = er.quarter_label(pt.quarter)
     rows = ""
     for name in er.LATEST_INDICES:
         v, got = pt.values.get(name, {}), pt.reported.get(name)
-        if got and got[0] < 0.1 * got[1]:
+        if got and got[0] < er.PARTIAL_SHARE * got[1]:
             v = {}                      # fewer than one in ten of the index: too few to say anything yet
         rows += (f'<tr><th scope="row">{e(_short(name))}</th>'
                  f'<td class="dh-num">{e(sg(v.get("pat_agg_yoy"), 1, "%"))}</td>'
@@ -304,7 +328,8 @@ def section_partial(pt: er.Latest | None, every: str = "all companies") -> str:
             f'<th scope="col" class="dh-num">Revenue, {every}</th><th scope="col" class="dh-num">Companies reported</th>'
             f'</tr></thead><tbody>{rows}</tbody></table></div><p class="dh-note">Each company that has reported, against its '
             f"own quarter a year earlier. The larger companies tend to report first, so these figures move as the rest "
-            f"report; an index shows – until one in ten of its companies have. {q} joins the tables below once nine in ten "
+            f"report; an index shows – until {_in_ten(er.PARTIAL_SHARE)} of its companies have. {q} joins the tables below "
+            f"once {_in_ten(er.COMPLETE_SHARE)} "
             f"Nifty 500 companies have reported.</p>")
 
 
@@ -332,7 +357,7 @@ def section_earnings(lt: er.Latest | None, pt: er.Latest | None = None, scope: s
     q = er.quarter_label(lt.quarter)
     note = (f"Growth in {q} over the same quarter a year earlier: all companies added together, and the median "
             f"company; companies reported counts those with both quarters, against the index's size. A quarter shows "
-            f"once nine in ten Nifty 500 companies have reported it. The Nifty 1000 is here only: its members are today's, "
+            f"once {_in_ten(er.COMPLETE_SHARE)} Nifty 500 companies have reported it. The Nifty 1000 is here only: its members are today's, "
             f"which are right for the latest quarter but not for earlier ones. "
             + (EX_FIN_NOTE + " " if scope == "ex_financials" else "") + _source_note(q, lt.published))
     return [f'<div class="dh-sec dh-sec-cont">{KICK.format("Earnings")}<h2 id="s-earnings" class="dh-h2">'
@@ -362,7 +387,7 @@ def earnings_quarters(scope: str = "all") -> list:
             cells = ""
             for i in er.OUR_INDICES:
                 n, v = pt.reported.get(i), pt.values.get(i, {}).get(measure)
-                v = None if n and n[0] < 0.1 * n[1] else v
+                v = None if n and n[0] < er.PARTIAL_SHARE * n[1] else v
                 cls = "" if v is None or _fmt.half_up(v, 1) == 0 else ("up" if v > 0 else "down")
                 cells += f'<td class="dh-num {cls}">{e(sg(v, 1, "%"))}</td>'
             sub = f'<span class="dh-sub">{got[0]} of {got[1]} reported</span>' if got else ""
@@ -381,7 +406,7 @@ def earnings_quarters(scope: str = "all") -> list:
         out[-1] = out[-1].replace("</table></div></div>", f'</table></div><p class="dh-note">{who} '
                                   "added together, each quarter against the same quarter a year earlier; the first row is "
                                   "the latest quarter. A quarter still coming in reads \"so far\", with how many Nifty 500 "
-                                  "companies have reported; an index shows – until one in ten of its companies have. "
+                                  f"companies have reported; an index shows – until {_in_ten(er.PARTIAL_SHARE)} of its companies have. "
                                   "Profit as in the table above.</p></div>")
     return out
 
@@ -402,12 +427,12 @@ def earnings_history(scope: str = "all") -> list:
                                        {"name": "Nifty 500", "color": "s-n500", "values": vals(n500), "width": 2}],
                             "levels": [{"v": 0, "label": "", "color": "muted"}], "range": SIZE_RANGE},
                   {"label": f"Profit growth from a year earlier, each quarter, {first} to {last}",
-                   "note": "Each quarter, dated at the quarter end; a quarter shows once nine in ten Nifty 500 "
+                   "note": f"Each quarter, dated at the quarter end; a quarter shows once {_in_ten(er.COMPLETE_SHARE)} Nifty 500 "
                            "companies have reported it"}),
             how(f"All the index's companies added together, against the same quarter a year earlier, each quarter from "
                 f"{first} to {last}, dated at the quarter end. Profit is {PROFIT_WORDS[er.PROFIT]}. Our calculation "
-                "from companies' reported results; the history starts in " + first + " and grows a quarter at a time. Tata Motors is left out of Q2 and Q3 FY26 "
-                "and Q2 FY27, the quarters its demerger of 1 Oct 2025 would distort.",
+                "from companies' reported results; the history starts in " + first + " and grows a quarter at a time. Tata Motors is left out of "
+                + _quarter_list(er.EX_TATA, " and ") + ", the quarters its demerger of 1 Oct 2025 would distort.",
                 "Above the zero line, profits grew on a year earlier; below it, they fell. Growth is over the same quarter "
                 "a year before, so a weak quarter a year ago lifts this one.",
                 ["Quarter", "Nifty 50 profit", "Nifty 500 profit", "Nifty 50 revenue", "Nifty 500 revenue"],
@@ -717,7 +742,6 @@ def section_every(f: ip.Frames, rows: dict[str, list[ip.IndexRow]], as_of: pd.Ti
     return parts
 
 
-PB_BREAKS = (pd.Timestamp("2023-09-29"), pd.Timestamp("2024-09-23"))   # NSE's P/B basis changes (DATA_CORRECTNESS)
 VALUE_RANGE = {"default": "all", "why": "record"}
 
 
@@ -770,18 +794,20 @@ def section_value_history(f: ip.Frames, key: str, kicker: bool = True) -> list:
         return [] if len(r) < 50 else [{"from": round(float(r.quantile(.25)), 2), "to": round(float(r.quantile(.75)), 2),
                                         "color": "fill", "start": f"{r.index[0]:%Y-%m-%d}"}]
     if len(pe_w):
-        parts += ['<div class="dh-cap"><b>P/E</b><span>weekly; NSE changed the earnings basis on 31 Mar 2021</span></div>',
+        parts += [f'<div class="dh-cap"><b>P/E</b><span>weekly; NSE changed the earnings basis on {_dy(ip.PE_FROM)}</span></div>',
                   Chart("lines", {"dates": [f"{d:%Y-%m-%d}" for d in pe_w.index], "yfmt": "num",
-                                  "series": _segments(pe_w, (ip.PE_FROM,), ["P/E, old basis", "P/E since 31 Mar 2021"]),
+                                  "series": _segments(pe_w, (ip.PE_FROM,), ["P/E, old basis", f"P/E since {_dy(ip.PE_FROM)}"]),
                                   "bands": band(pe_w, ip.PE_FROM), "levels": [], "range": VALUE_RANGE},
-                        {"label": f"{name} P/E, weekly, the 2021 basis change a break"})]
+                        {"label": f"{name} P/E, weekly, the {ip.PE_FROM.year} basis change a break"})]
     if len(pb_w):
-        parts += ['<div class="dh-cap"><b>P/B</b><span>weekly; NSE changed the basis on 29 Sep 2023 and 23 Sep 2024</span></div>',
+        parts += [f'<div class="dh-cap"><b>P/B</b><span>weekly; NSE changed the basis on {_dy(PB_BREAKS[0])} and '
+                  f'{_dy(PB_BREAKS[1])}</span></div>',
                   Chart("lines", {"dates": [f"{d:%Y-%m-%d}" for d in pb_w.index], "yfmt": "num",
-                                  "series": _segments(pb_w, PB_BREAKS, ["P/B to Sep 2023", "P/B Sep 2023 to Sep 2024",
-                                                                         "P/B since 23 Sep 2024"]),
+                                  "series": _segments(pb_w, PB_BREAKS, [f"P/B to {PB_BREAKS[0]:%b %Y}",
+                                                                         f"P/B {PB_BREAKS[0]:%b %Y} to {PB_BREAKS[1]:%b %Y}",
+                                                                         f"P/B since {_dy(PB_BREAKS[1])}"]),
                                   "bands": band(pb_w, PB_BREAKS[-1]), "levels": [], "range": VALUE_RANGE},
-                        {"label": f"{name} P/B, weekly, the 2023 and 2024 basis changes breaks"})]
+                        {"label": f"{name} P/B, weekly, the {PB_BREAKS[0].year} and {PB_BREAKS[1].year} basis changes breaks"})]
     x = record_line.facts(dy_w, min_days=50) if len(dy_w) else None
     if x is not None:
         f1 = lambda v: f"{v:.1f}%"  # noqa: E731   one decimal on a percentage (house rule)
@@ -791,10 +817,10 @@ def section_value_history(f: ip.Frames, key: str, kicker: bool = True) -> list:
     parts += [how("NSE's own trailing P/E, price to book and dividend yield for the index, each week. Where NSE changed how "
                   "a measure is worked out, the line breaks and the older stretch is grey: those readings are a different "
                   "measure, and the drop at the change is not a fall in price.",
-                  "The shaded band is the middle half of weeks on the current basis only (P/E since 31 Mar 2021, P/B since "
-                  "23 Sep 2024, dividend yield since Feb 2012). Above the band is dearer than three weeks in four. "
+                  f"The shaded band is the middle half of weeks on the current basis only (P/E since {_dy(ip.PE_FROM)}, P/B since "
+                  f"{_dy(PB_BREAKS[1])}, dividend yield since Feb 2012). Above the band is dearer than three weeks in four. "
                   "The Nifty 500 is picked first, not Nifty Total Market, because NSE's P/E for Nifty Total Market starts "
-                  f"at its launch{_tm_from(f)}, and the Nifty 500's line shows the years before the 2021 change of basis.",
+                  f"at its launch{_tm_from(f)}, and the Nifty 500's line shows the years before the {ip.PE_FROM.year} change of basis.",
                   ["Week", "P/E", "P/B", "Dividend yield, %"],
                   [[f"{d:%Y-%m-%d}", "–" if pd.isna(pe_w.get(d)) else f"{pe_w.get(d):.2f}",
                     "–" if pd.isna(pb_w.get(d)) else f"{pb_w.get(d):.2f}", "–" if pd.isna(dy_w.get(d)) else f"{dy_w.get(d):.2f}"]

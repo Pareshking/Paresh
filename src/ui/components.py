@@ -10,7 +10,9 @@ from datetime import timedelta
 import pandas as pd
 import streamlit as st
 
+from src.core.market_time import PRICES_DUE
 from src.core.types import MarketRegime, RegimeData, SignalAlert
+from src.engine.momentum import NEAR_HIGH_GAP_PCT
 from src.ui.theme import is_tick_true
 from src.loaders.app_pack import resolve as _pack
 
@@ -193,7 +195,7 @@ def render_header_kpi_bar(
             <span class="mkt-label">Above 50D EMA</span>
             <strong>{above_ema} <em>({pct_above_ema:.0f}%)</em></strong>
         </div>
-        {"" if near_high is None else f'<div class="mkt-item"><span class="mkt-label" title="Within 20% of the 52-week high">Near 52W high</span><strong>{near_high} <em>({near_high / total_stocks * 100 if total_stocks else 0:.0f}%)</em></strong></div>'}
+        {"" if near_high is None else f'<div class="mkt-item"><span class="mkt-label" title="Within {NEAR_HIGH_GAP_PCT:g}% of the 52-week high">Near 52W high</span><strong>{near_high} <em>({near_high / total_stocks * 100 if total_stocks else 0:.0f}%)</em></strong></div>'}
     </div>
     """
     # The prices pill is in the menu row on every width (S219 1), so the
@@ -390,8 +392,9 @@ def data_freshness() -> list[dict]:
     # WHICH source produced the ranking, and on what the 52-week high is
     # measured. Not a detail: on screener data the high is taken from CLOSES
     # because no intraday high exists in that feed, which moves the
-    # "within 5% of the 52-week high" gate from 22 names to 50 on the live
-    # universe. A reader comparing this screener against a chart elsewhere has
+    # near-the-high gate (measured when it was "within 5% of the 52-week high":
+    # from 22 names to 50 on the live universe; it is within NEAR_HIGH_GAP_PCT
+    # now). A reader comparing this screener against a chart elsewhere has
     # to be able to see why the two disagree.
     source = str(facts.get("price_source") or "").strip()
     if source:
@@ -496,7 +499,7 @@ def stale_prices_notice() -> str:
     if due is None:
         return f"Prices stop at {have} and are behind. A background price update has failed or is late."
     return (f"Prices stop at {have}; {due.strftime('%-d %b')}'s closes were due by "
-            f"{(due + timedelta(days=1)).strftime('%-d %b')}, 09:00 IST. "
+            f"{(due + timedelta(days=1)).strftime('%-d %b')}, {PRICES_DUE:%H:%M} IST. "
             "The nightly price update has failed or is late, so rankings use the older prices.")
 
 
@@ -540,7 +543,7 @@ def age_phrase(item: dict) -> str:
 
 
 def gap_count(rank_df: pd.DataFrame) -> int:
-    """Stocks flagged 🔴 (gap-filled >10%) in the Data Gap column.
+    """Stocks flagged 🔴 (gap-filled > GAP_FLAG_PCT, 10%, src/engine/momentum.py) in the Data Gap column.
 
     Contains, not equals: the cell can carry more than one mark -- a stock
     ranked on its last print appends CARRIED_MARK -- and eleven views used to
