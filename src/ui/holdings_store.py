@@ -18,7 +18,7 @@ def to_text(items: list[tuple[str, float | None]]) -> str:
     return ",".join(s if p is None else f"{s}@{p:g}" for s, p in items)
 
 
-_STORE = BrowserStore("holdings_store", STORAGE_KEY, "hl", lambda text: to_text(parse_holdings(text)))
+_STORE = BrowserStore("holdings_store", STORAGE_KEY, lambda text: to_text(parse_holdings(text)), key="hl_store")
 
 
 def sync() -> None:

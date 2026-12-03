@@ -32,7 +32,7 @@ def parse(text: str | None) -> list[str]:
     return out[:200]
 
 
-_STORE = BrowserStore("watchlist_store", STORAGE_KEY, "wl", lambda text: ",".join(parse(text)))
+_STORE = BrowserStore("watchlist_store", STORAGE_KEY, lambda text: ",".join(parse(text)), key="wl_store")
 
 
 def sync() -> None:

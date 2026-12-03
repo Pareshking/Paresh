@@ -50,16 +50,19 @@ export default function(component) {
 
 
 class BrowserStore:
-    """One list in localStorage under `storage_key`, worked on in session state under keys named by `prefix`.
+    """One list in localStorage under `storage_key`, mounted under the widget key `key` ("wl_store": Streamlit names
+    the bridge's element `.st-key-wl_store`, which page.css hides) and worked on in session state under keys named
+    by its prefix ("wl").
 
     `clean` turns any stored or typed text into the list's own text, so what the browser reports and what a
     page saves are read the same way.
     """
 
-    def __init__(self, name: str, storage_key: str, prefix: str, clean: Callable[[str], str]):
+    def __init__(self, name: str, storage_key: str, clean: Callable[[str], str], *, key: str):
+        prefix = key.removesuffix("_store")
         self.name = name                        # the component's name
         self.storage_key = storage_key
-        self.widget_key = f"{prefix}_store"
+        self.widget_key = key
         self.text_key = f"{prefix}_text"        # the working copy
         self.pending_key = f"_{prefix}_write"   # a value Python wants written to the browser
         self.seen_key = f"_{prefix}_seen"       # the last value the browser reported

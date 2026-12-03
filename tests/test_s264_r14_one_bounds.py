@@ -21,12 +21,13 @@ def _tree(rel: str) -> ast.Module:
 
 
 def test_the_one_table_holds_the_ranges_app_py_used_to_retype():
-    assert rs.RISK == {
+    want = {
         "cfg_sc": (round(DEFAULT_SECTOR_CAP * 100), 15, 50),
         "cfg_stc": (round(DEFAULT_STOCK_CAP * 100), 2, 15),
         "cfg_lf": (False, None, None),
         "cfg_lfv": (DEFAULT_FLOOR_CR, 1, 500),
     }
+    assert want == rs.RISK
 
 
 def test_app_py_resolves_no_cap_or_floor_with_its_own_bounds():

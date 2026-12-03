@@ -44,6 +44,9 @@ def test_only_browser_store_mounts_a_bridge_or_runs_the_handshake():
     # The keys the pages and the browser already hold are kept.
     assert (watchlist_store._STORE.storage_key, watchlist_store._STORE.text_key) == ("mt_watchlist_v1", "wl_text")
     assert (holdings_store._STORE.storage_key, holdings_store._STORE.text_key) == ("mt_holdings_v1", "hl_text")
+    # The widget keys too: page.css hides `.st-key-wl_store`, the class Streamlit gives the bridge mounted as "wl_store".
+    assert (watchlist_store._STORE.widget_key, holdings_store._STORE.widget_key) == ("wl_store", "hl_store")
+    assert (watchlist_store._STORE.pending_key, holdings_store._STORE.seen_key) == ("_wl_write", "_hl_seen")
     assert holdings_store._STORE.js == browser_store._JS % repr("mt_holdings_v1")
 
 
