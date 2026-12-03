@@ -10,20 +10,11 @@ from src.engine.breadth import compute_hl_timeseries
 from src.engine.calendar_momentum import _calendar_period_metrics
 from src.engine.corporate_actions import adjust_prices, load_events
 from src.engine.momentum import MomentumEngine
-
-
-def _frame(n: int, cols: int = 4, end: str = "2026-08-18", seed: int = 1):
-    rng = np.random.default_rng(seed)
-    idx = pd.bdate_range(end=end, periods=n)
-    return pd.DataFrame(
-        100 * np.exp(np.cumsum(rng.normal(0.0005, 0.02, (n, cols)), axis=0)),
-        index=idx,
-        columns=[f"S{i}" for i in range(cols)],
-    )
+from tests._synthetic import walk
 
 
 def test_12m_return_is_nan_when_the_frame_is_shorter_than_twelve_months():
-    px = _frame(170)  # ~8 months
+    px = walk(170, 4, 1, end="2026-08-18", drift=0.0005)  # ~8 months
     lr = np.log(px / px.shift(1))
     _, last_ret_12, sharpe_12, _ = _calendar_period_metrics(
         px, lr, 12, latest_as_of=px.index[-1]
@@ -35,7 +26,7 @@ def test_12m_return_is_nan_when_the_frame_is_shorter_than_twelve_months():
 
 
 def test_max_dd_is_nan_for_a_horizon_the_frame_cannot_cover():
-    px = _frame(170)
+    px = walk(170, 4, 1, end="2026-08-18", drift=0.0005)
     calc = MomentumEngine(px)
     calc._precompute_signals(pd.Series(dtype=float))
     signals = calc._static_signals
@@ -44,7 +35,7 @@ def test_max_dd_is_nan_for_a_horizon_the_frame_cannot_cover():
 
 
 def test_persistence_counts_the_sessions_inside_the_window_only():
-    px = _frame(300)
+    px = walk(300, 4, 1, end="2026-08-18", drift=0.0005)
     calc = MomentumEngine(px)
     from src.engine.calendar_momentum import apply_calendar_momentum
 

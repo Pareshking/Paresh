@@ -7,6 +7,8 @@ the 1 Sep fill is two days old -- so the current book is the book AFTER it, and
 the change list is what it did, not what it might do. Live marks must still
 never leak into the performance figures.
 """
+from functools import partial
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -16,16 +18,10 @@ from src.engine.backtester import (
     completed_month_window,
     run_backtest,
 )
+from tests._synthetic import walk
 
-
-def _prices(end: str = "2026-09-03", periods: int = 760, cols: int = 40, seed: int = 7):
-    rng = np.random.default_rng(seed)
-    idx = pd.bdate_range(end=end, periods=periods)
-    return pd.DataFrame(
-        100 + np.cumsum(rng.normal(0, 1, (periods, cols)), axis=0),
-        index=idx,
-        columns=[f"S{i}" for i in range(cols)],
-    )
+# The name stays: fifteen tests call it, some with their own end date.
+_prices = partial(walk, 760, 40, 7, end="2026-09-03", drift=0, vol=1, additive=True)
 
 
 def _run(prices, tag, **kw):

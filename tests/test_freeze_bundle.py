@@ -17,18 +17,9 @@ import pytest
 from src.engine import freeze_bundle as fb
 from src.engine.backtester import run_backtest
 from src.engine.track_record import TRACK_RECORD_CONFIG, calendar_month_returns, run_backtest_kwargs
+from tests._synthetic import mixed_walk
 
 ROOT = Path(__file__).resolve().parents[1]
-
-
-def _prices(n_days=700, n=40, seed=5):
-    idx = pd.bdate_range("2022-01-03", periods=n_days)
-    rng = np.random.default_rng(seed)
-    drift = rng.normal(0.0004, 0.0006, n)
-    vol = rng.uniform(0.008, 0.03, n)
-    lr = rng.normal(drift, vol, (n_days, n))
-    return pd.DataFrame(100 * np.exp(np.cumsum(lr, axis=0)), index=idx,
-                        columns=[f"S{i:02d}" for i in range(n)])
 
 
 def _bench(idx):
@@ -46,7 +37,7 @@ def _run(key, frame, bench):
 @pytest.fixture(scope="module")
 def frozen():
     """A month struck by the real engine, and its bundle."""
-    frame = _prices()
+    frame = mixed_walk()
     bench = _bench(frame.index)
     result = _run("s185_original", frame, bench)
     strat = calendar_month_returns(result["equity_curve"])
