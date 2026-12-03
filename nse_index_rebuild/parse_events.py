@@ -130,8 +130,8 @@ for f in sorted(glob.glob("announcements/txt/*.txt")):
                 cur, mode = idx_of(h.group(1)), None
             continue
         dm = _ROW_DATED.match(line)
-        if dm and cur and mode and dm.group(4) in (["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]):
-            day = f"{dm.group(6)}-{(['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']).index(dm.group(4)) + 1:02d}-{int(dm.group(5)):02d}"
+        if dm and cur and mode and dm.group(4) in MON:
+            day = f"{dm.group(6)}-{MON.index(dm.group(4)) + 1:02d}-{int(dm.group(5)):02d}"
             out.append([pub, day, base, cur, mode, dm.group(3), dm.group(2).strip()])
             continue
         r = ROW.match(line)

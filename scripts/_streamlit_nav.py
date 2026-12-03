@@ -384,25 +384,34 @@ def missing_pages(frame, names, page=None) -> list[str]:
         except Exception:
             pass
 
+    # One try per section: a section that would not open used to end the walk,
+    # so every later section's pages read as missing (S264 C10-005).
     sections = frame.locator('[data-testid="stTopNavSection"]')
     try:
-        for i in range(sections.count()):
+        n_sections = sections.count()
+    except Exception:
+        n_sections = 0
+    for i in range(n_sections):
+        try:
             sections.nth(i).click(timeout=8_000)
             if page is not None:
                 page.wait_for_timeout(400)
             reachable.update(_visible_texts(
                 frame.locator('[data-testid="stTopNavDropdownLink"]')))
             sections.nth(i).click(timeout=4_000)
-    except Exception:
-        pass
+        except Exception:
+            continue
 
     try:
         reachable.update(_visible_texts(frame.get_by_role("tab")))
     except Exception:
         pass
 
-    missing = [n for n in names
-              if not any(n == r or n in r for r in reachable)]
+    # The link's own text, whitespace aside: a page counted as reachable when its
+    # name was part of any link's text ("Indices" inside "Sector Indices"), so a
+    # dropped page could pass on a neighbour's link (S264 C10-005).
+    shown = {" ".join(r.split()) for r in reachable}
+    missing = [n for n in names if n not in shown]
     _close_custom_popover(frame)
     # The full walk cannot catch a page dropped from the menu either: open_page
     # falls back to the page's direct URL, which works whether or not the menu

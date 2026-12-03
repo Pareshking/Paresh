@@ -6,13 +6,18 @@
 Owner, 2026-10-07: the data built over weeks must not be lost to a bad run.
 `nse_long_prices.yml` uploads with --clobber, so a build that read fewer
 sessions (an R2 read failing, a dispatch with a later `since`) would replace
-the full file. Run before the upload; exit 1 refuses it. A file missing from
---old (the first build) passes.
+the full file. Run before the upload; exit 1 refuses it.
+
+The close file and the raw pack must be in --old, unless --first-build says
+there is nothing published yet. The workflow fills --old with
+`gh release download ... || echo`, so a failed download used to leave --old
+empty, and an empty --old passed (S264 C10-043).
 
 Checks, new against old:
   the close file starts on the same first session or earlier, and ends no earlier;
   it holds at least as many sessions, and symbols to within SYMBOL_SLACK;
-  the raw pack holds at least as many rows and sessions.
+  the raw pack holds at least as many rows and sessions;
+  the value file and the actions pack, when --old holds them, are no smaller.
 """
 
 from __future__ import annotations
@@ -25,6 +30,8 @@ import pandas as pd
 import pyarrow.parquet as pq
 
 CLOSE, PACK = "nse_long_close.parquet", "nse_raw_pack.parquet"
+VALUE, ACTIONS = "nse_long_value.parquet", "nse_actions_pack.parquet"
+REQUIRED_OLD = (CLOSE, PACK)
 SYMBOL_SLACK = 0.01          # a few symbols may leave when a rename is joined
 
 
@@ -39,8 +46,13 @@ def pack_shape(path: Path) -> dict:
     return {"rows": rows, "sessions": int(pd.to_datetime(dates).nunique())}
 
 
-def problems(new: Path, old: Path) -> list[str]:
+def problems(new: Path, old: Path, first_build: bool = False) -> list[str]:
     out = []
+    if not first_build:
+        for name in REQUIRED_OLD:
+            if not (old / name).exists():
+                out.append(f"{name} is not in {old}, so nothing was compared; a failed download is not "
+                           "a first build (--first-build says there is nothing published)")
     if (old / CLOSE).exists():
         n, o = close_shape(new / CLOSE), close_shape(old / CLOSE)
         if n["first"] > o["first"]:
@@ -56,6 +68,22 @@ def problems(new: Path, old: Path) -> list[str]:
         if n["rows"] < o["rows"] or n["sessions"] < o["sessions"]:
             out.append(f"raw pack has {n['rows']:,} rows / {n['sessions']} sessions, "
                        f"the published one {o['rows']:,} / {o['sessions']}")
+    # Uploaded with the close file and replaced with it, so held to the same rule when --old has them.
+    if (old / VALUE).exists():
+        if not (new / VALUE).exists():
+            out.append(f"no {VALUE} was built, and one is published")
+        else:
+            n, o = close_shape(new / VALUE), close_shape(old / VALUE)
+            if n["sessions"] < o["sessions"] or n["symbols"] < o["symbols"] * (1 - SYMBOL_SLACK):
+                out.append(f"value file has {n['sessions']} sessions / {n['symbols']} symbols, "
+                           f"the published one {o['sessions']} / {o['symbols']}")
+    if (old / ACTIONS).exists():
+        if not (new / ACTIONS).exists():
+            out.append(f"no {ACTIONS} was built, and one is published")
+        else:
+            n_rows, o_rows = (pq.ParquetFile(p).metadata.num_rows for p in (new / ACTIONS, old / ACTIONS))
+            if n_rows < o_rows:
+                out.append(f"actions pack has {n_rows:,} rows, the published one {o_rows:,}")
     return out
 
 
@@ -63,8 +91,10 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--new", type=Path, required=True)
     ap.add_argument("--old", type=Path, required=True)
+    ap.add_argument("--first-build", action="store_true",
+                    help="nothing is published yet, so a file missing from --old is expected")
     args = ap.parse_args(argv)
-    found = problems(args.new, args.old)
+    found = problems(args.new, args.old, first_build=args.first_build)
     for p in found:
         print(f"::error::{p}; not published")
     if not found:

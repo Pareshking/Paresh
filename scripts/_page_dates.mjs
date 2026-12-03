@@ -7,7 +7,7 @@
 //   1. The page's session: the header pill "Prices · closes of D Mon", the year from the footer "Data to D Mon YYYY"
 //      (or the footer alone). A page with data and neither is a finding.
 //   2. Every end a reader can see: a chart readout at rest ("Latest · 30 Oct 2026", "Latest · Oct 2026"), the footer,
-//      "to D Mon [YYYY]", "to Mon YYYY", "until / through", "2–19 Nov", "as of D Mon", and each chart spec's last
+//      "to D Mon [YYYY]", "to Mon YYYY", "until / through", "2–19 Nov" (or "2-19 Nov"), "as of D Mon", and each chart spec's last
 //      date ("dates", lightweight-charts "time"). A month-only date ends on its last day.
 //   3. An end before the session passes only when the element states its rule: one of RULES below in the same
 //      sentence (for a chart, anywhere in its frame), or an ALLOW entry, each with its reason and TODO id.
@@ -66,8 +66,9 @@ export const ALLOW = [
       '<month> month-end" and the chart’s label "at each month-end"; the chart itself does not say it, as momentum’s lead' },
   { where: null, re: /What heavy foreign buying has meant · \w+ 20\d\d to \w+ 20\d\d/, todo: 'S164',
     why: 'rule shown: a study of finished months (audit: RULE, SHOWN); the month so far is in the tiles above it' },
-  { where: /\/portfolio/, re: /were worked out from the rules on \d{1,2} \w+ 20\d\d/, todo: 'S164',
-    why: 'not a figure: which months of the record were replayed and which recorded live' },
+  { where: /\/(portfolio|track-record)/, re: /were worked out from the rules on \d{1,2} \w+ 20\d\d/, todo: 'S164',
+    why: 'not a figure: which months of the record were replayed and which recorded live (/track-record, the old ' +
+      'address, draws the Portfolio page)' },
 ];
 
 const monthIndex = m => MONTHS.indexOf(m.slice(0, 3).toLowerCase());
@@ -89,14 +90,17 @@ function endOf(day, mon, year, monOnly, monYear, session) {
 const iso = d => d.toISOString().slice(0, 10);
 const words = d => `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()][0].toUpperCase()}${MONTHS[d.getUTCMonth()].slice(1, 3)} ${d.getUTCFullYear()}`;
 
-// The page's session from its header pill and footer, and any disagreement left to the end check.
-export function pageSession(text) {
+// The page's session from its header pill and footer, and any disagreement left to the end check. With a pill and no
+// footer, the pill's day is the one nearest `now` (S264 C10-003: the runner's own year dated a "closes of 31 Dec" pill
+// read on 1 Jan a year ahead, so every end on the page was "before the session").
+export function pageSession(text, now = new Date()) {
   const chip = new RegExp(`closes of (\\d{1,2}) (${MON})`).exec(text);
   const foots = [...text.matchAll(new RegExp(`Data to (\\d{1,2}) (${MON}) (20\\d\\d)`, 'g'))];
   const foot = foots.length ? foots[foots.length - 1] : null;
   if (chip) {
-    let year = foot ? Number(foot[3]) : new Date().getUTCFullYear();
-    if (foot && monthIndex(chip[2]) < monthIndex(foot[2]) - 6) year += 1;      // a December footer, a January pill
+    if (!foot) return endOf(chip[1], chip[2], null, null, null, now);
+    let year = Number(foot[3]);
+    if (monthIndex(chip[2]) < monthIndex(foot[2]) - 6) year += 1;      // a December footer, a January pill
     return new Date(Date.UTC(year, monthIndex(chip[2]), Number(chip[1])));
   }
   return foot ? new Date(Date.UTC(Number(foot[3]), monthIndex(foot[2]), Number(foot[1]))) : null;
@@ -124,7 +128,7 @@ function endsIn(text, session) {
     out.push({ end: endOf(g[0], g[1], g[2], g[3], g[4], session), shown: m[0], at: m.index, kind });
   };
   for (const m of text.matchAll(new RegExp(`\\b(?:to|until|through|till|as of|closes of) ${DATE}`, 'g'))) add(m, 'to');
-  for (const m of text.matchAll(new RegExp(`\\b\\d{1,2} ?– ?${DAY}`, 'g'))) {
+  for (const m of text.matchAll(new RegExp(`\\b\\d{1,2} ?[–-] ?${DAY}`, 'g'))) {   // "2–19 Nov", and "2-19 Nov" (S264 C10-003)
     out.push({ end: endOf(m[1], m[2], m[3], null, null, session), shown: m[0], at: m.index, kind: 'to' });
   }
   for (const m of text.matchAll(/Latest · ([^\n]{0,48})/g)) {

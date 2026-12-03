@@ -12,11 +12,9 @@ Unproven rows are listed under the top-level "caveats" key.
 import csv, json, os, sys
 import reverse2
 import export_pit
+from common import KEY
 
 PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "membership_history.json")
-KEY = {"NIFTY_50": "nifty_50", "NIFTY_NEXT_50": "nifty_next_50", "NIFTY_MIDCAP_150": "nifty_midcap_150",
-       "NIFTY_SMALLCAP_250": "nifty_smallcap_250", "NIFTY_MICROCAP_250": "nifty_microcap_250",
-       "NIFTY_TOTAL_MARKET": "nifty_total_market", "NIFTY_500": "nifty_500"}
 TITLE = {"nifty_500": "NIFTY 500"}
 
 def main(write=True):

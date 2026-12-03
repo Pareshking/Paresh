@@ -17,7 +17,8 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "DATA_DICTIONARY.md"
-DATE_HINT = re.compile(r"date|as_of|quarter_end|day|month", re.I)
+# A whole word of the column's name, so `days_held` and `monthly_return` are not taken for dates (S264 C11-013).
+DATE_HINT = re.compile(r"(^|[\s_])(date|as_of|quarter_end|day|month)s?($|[\s_])", re.I)
 
 
 def writers() -> dict[str, list[str]]:
@@ -93,6 +94,10 @@ def span_of(df: pd.DataFrame, cols: list[str]) -> str:
     if isinstance(df.index, pd.DatetimeIndex):
         candidates.insert(0, ("index", df.index.to_series()))
     for name, values in candidates:
+        # A number read as a date is nanoseconds since 1970: `days_held` was reported as "1970-01-01 to
+        # 1970-01-01", and it won over the real date column after it (S264 C11-013).
+        if pd.api.types.is_numeric_dtype(values) or pd.api.types.is_bool_dtype(values):
+            continue
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             d = pd.to_datetime(values, errors="coerce").dropna()

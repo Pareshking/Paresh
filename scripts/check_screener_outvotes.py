@@ -20,7 +20,9 @@ The window is the nightly report's (45 days), not the last session alone: the
 sessions BSE's move differed from NSE's, not only on the newest one.
 
 Without SS's store nothing can be outvoted (two voices only): it warns and
-exits 0. Never changes a price.
+exits 0 (S92, the workflow's "No SS store to vote with: a warning, not a hold").
+A store that holds no Screener closes at all is refused (exit 1): it was passed
+as "nothing to vote on" (S264 C10-045). Never changes a price.
 """
 
 from __future__ import annotations
@@ -49,8 +51,10 @@ def main(argv=None) -> int:
     limit = rc.outvote_limit()
     screener = rr.load_screener(args.store, None, None)
     if screener is None or screener.empty:
-        print("::warning::No Screener closes in the new store; nothing to vote on.")
-        return 0
+        # The workflow skips this step when no store was produced, so a store reaching here with no closes is a
+        # broken one, not a quiet night.
+        print("::error::The new store holds no Screener closes; not publishing it. The last published store stays.")
+        return 1
     end = pd.Timestamp(screener.index[-1])
     start = end - pd.Timedelta(days=args.days)
     screener = screener.loc[start:end]

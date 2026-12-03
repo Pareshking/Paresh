@@ -1,0 +1,43 @@
+file	function	line	status	callers (qualified evidence)	test
+src/engine/after_tax.py	run	176	tested	scripts/build_backtest_reference.py:137; scripts/research/rebalance_rules_after_tax.py:43	tests/test_s264_x00_007_engine.py::test_after_tax_run_replay_before_tax_matches_the_backtest, test_after_tax_run_restores_the_backtester_hooks_on_failure
+src/engine/backtest_page.py	index_file_industries	95	tested	src/ui/views/backtest_view.py:313; scripts/build_backtest_reference.py:69	tests/test_s264_x00_007_engine.py::test_backtest_page_index_file_industries_strips_nse_headers
+src/engine/backtest_page.py	window	246	tested	src/ui/views/backtest_view.py:1196,1204; scripts/build_backtest_reference.py:125	tests/test_s264_x00_007_engine.py::test_backtest_page_window_a_year_and_largest_fall, test_backtest_page_window_start_edges
+src/engine/book_exposure.py	save	94	tested	scripts/update_track_record.py:143 (bx.save)	tests/test_s264_x00_007_engine.py::test_book_exposure_save_round_trips_with_plain_dates
+src/engine/breadth.py	get_recent_hl_events	194	tested	src/ui/views/market_view.py:280	tests/test_s264_x00_007_engine.py::test_breadth_get_recent_hl_events_rows_and_counts, test_breadth_get_recent_hl_events_empty_prices
+src/engine/dashboard_insights.py	losing_streak	185	tested	src/ui/views/dashboard_home_view.py:1439 (di.losing_streak)	tests/test_s264_x00_007_engine.py::test_dashboard_insights_losing_streak_counts_trailing_months
+src/engine/dashboard_insights.py	direction	241	dead	NONE: grep -rnw direction src app.py scripts .github finds only prose, CSS flex-direction and a DataFrame column (scripts/audit_long_prices.py:230); no di.direction, no import of it, no getattr on the module, no star import	-
+src/engine/dashboard_insights.py	size_breadth	514	tested	src/ui/views/dashboard_home_view.py:1478 (di.size_breadth)	tests/test_s264_x00_007_engine.py::test_dashboard_insights_size_breadth_by_list
+src/engine/exit_watch.py	least_room	184	tested	src/ui/views/dashboard_home_view.py:36,578	tests/test_s264_x00_007_engine.py::test_exit_watch_least_room_on_the_common_scale
+src/engine/freeze_bundle.py	key_root	62	tested	src/engine/freeze_bundle.py:249 (publish)	tests/test_s264_x00_007_engine.py::test_freeze_bundle_publish_files_the_zip_under_its_protected_key
+src/engine/freeze_bundle.py	publish	241	tested	scripts/update_track_record.py:177 (publisher = freeze_bundle.publish)	tests/test_s264_x00_007_engine.py::test_freeze_bundle_publish_files_the_zip_under_its_protected_key
+src/engine/freeze_bundle.py	fetch	252	tested	scripts/replay_frozen_month.py:154,163	tests/test_s264_x00_007_engine.py::test_freeze_bundle_fetch_reads_the_current_revision_of_the_month
+src/engine/momentum_health.py	monthly_spreads	57	tested	src/engine/system_momentum.py:61; scripts/build_momentum_health.py	tests/test_s264_x00_007_engine.py::test_momentum_health_monthly_spreads_fifths_and_deciles, test_momentum_health_monthly_spreads_month_in_progress_and_first_month
+src/engine/momentum_health.py	latest_qualified	107	tested	scripts/build_momentum_health.py:49,57	tests/test_s264_x00_007_engine.py::test_momentum_health_latest_qualified_reads_the_last_finished_month_end
+src/engine/momentum_health.py	qualified_on	136	tested	src/ui/views/dashboard_home_view.py:1889,1894; scripts/build_breadth_history.py	tests/test_s264_x00_007_engine.py::test_momentum_health_qualified_on_shares
+src/engine/pit_breadth.py	load	54	tested	src/ui/views/market_view.py:252,273; src/ui/views/market_questions_view.py:121	tests/test_s264_x00_007_engine.py::test_pit_breadth_load_one_universe
+src/engine/portfolio_history.py	portfolio_months	26	tested	scripts/build_momentum_health.py:98; scripts/research/crash_state_vs_portfolio.py:26	tests/test_s264_x00_007_engine.py::test_portfolio_history_portfolio_months_is_the_records_rule_on_members
+src/engine/portfolio_report.py	capture	209	tested	src/ui/views/portfolio_page.py:819 (pr.capture)	tests/test_s264_x00_007_engine.py::test_portfolio_report_capture_up_and_down, test_portfolio_report_capture_needs_20_sessions_and_both_kinds_of_day
+src/engine/results_calendar.py	fetched_on	41	tested	src/ui/views/dashboard_home_view.py:1418 (rc.fetched_on)	tests/test_s264_x00_007_engine.py::test_results_calendar_fetched_on
+src/engine/signal_tests.py	Result.to_dict	51	tested	src/engine/signal_tests.py:133 (all_tests)	tests/test_s264_x00_007_engine.py::test_signal_tests_result_to_dict, test_signal_tests_all_tests_hand_worked
+src/engine/signal_tests.py	lead_by_month	57	tested	src/engine/signal_tests.py:105 (all_tests)	tests/test_s264_x00_007_engine.py::test_signal_tests_lead_by_month_and_month_end_values
+src/engine/signal_tests.py	month_end_values	93	tested	src/engine/signal_tests.py:107 (all_tests)	tests/test_s264_x00_007_engine.py::test_signal_tests_lead_by_month_and_month_end_values
+src/engine/signal_tests.py	all_tests	100	tested	scripts/build_breadth_history.py:160 (signal_tests.all_tests)	tests/test_s264_x00_007_engine.py::test_signal_tests_all_tests_hand_worked
+src/engine/system_momentum.py	build	52	tested	scripts/build_momentum_health.py:159 (sm.build)	tests/test_s264_x00_007_engine.py::test_system_momentum_build_scores_ever_members_from_the_first_month
+src/engine/system_momentum.py	read	64	tested	src/ui/views/dashboard_home_view.py:1432 (sm.read)	tests/test_s264_x00_007_engine.py::test_system_momentum_read
+src/loaders/extra_universe_loader.py	fetch_nifty_1000_members	122	tested	extra_members(): app.py:825,1293; src/ui/views/ranking_view.py:838	tests/test_s264_x00_007_loaders.py::test_extra_universe_loader_fetch_nifty_1000_members, test_extra_universe_loader_fetch_nifty_1000_members_without_the_file
+src/loaders/former_members.py	unavailable	58	tested	scripts/update_track_record.py:378; scripts/sync_former_member_prices.py:201	tests/test_s264_x00_007_loaders.py::test_former_members_unavailable
+src/loaders/nse_adjusted.py	as_price_frames	490	tested	scripts/nse_compare.py:267	tests/test_s264_x00_007_loaders.py::test_nse_adjusted_as_price_frames_closes_only, test_nse_adjusted_as_price_frames_intraday
+src/loaders/nse_backfill.py	fetch_actions_year	178	tested	scripts/import_nse_history.py:47	tests/test_s264_x00_007_loaders.py::test_nse_backfill_fetch_actions_year_both_lists, test_nse_backfill_fetch_actions_year_refused
+src/loaders/nse_history.py	weekdays	31	left out	run by tests/test_nse_prices.py, which the audit's coverage command ignores (--ignore)	-
+src/loaders/nse_history.py	_paths	41	left out	run by tests/test_nse_prices.py (ignored by the coverage command); also runs in the fetch_days test now	-
+src/loaders/nse_history.py	fetch_days	46	tested	scripts/fetch_nse_history.py:31; scripts/sync_nse_prices.py:270	tests/test_s264_x00_007_loaders.py::test_nse_history_fetch_days_tally_and_files
+src/loaders/nse_history.py	read_cache	83	left out	run by tests/test_nse_prices.py (ignored by the coverage command)	-
+src/loaders/nse_long.py	load_value	268	tested	src/ui/views/backtest_view.py:213	tests/test_s264_x00_007_loaders.py::test_nse_long_load_value
+src/loaders/nse_prices.py	_sha_of	201	tested	src/loaders/nse_prices.py:191 (_from_release, via closes_path/load)	tests/test_s264_x00_007_loaders.py::test_nse_prices_release_revision_falls_back_to_the_sha256
+src/loaders/nse_prices.py	on_trading_symbol.traded	470	left out	run by tests/test_nse_prices.py (ignored by the coverage command)	-
+src/loaders/nse_prices.py	_carry_forward	543	left out	run by tests/test_nse_prices.py (ignored by the coverage command)	-
+src/loaders/nse_prices.py	blend_screener	600	left out	run by tests/test_nse_prices.py (ignored by the coverage command)	-
+src/loaders/price_source.py	fetch_screener_store	110	left out	run by tests/test_nse_prices.py (ignored by the coverage command)	-
+src/loaders/price_source.py	fetch_screener_store_bytes	157	tested	scripts/update_track_record.py:285; scripts/build_momentum_health.py:124	tests/test_s264_x00_007_loaders.py::test_price_source_fetch_screener_store_bytes_r2_first, test_price_source_fetch_screener_store_bytes_release_when_r2_cannot, test_price_source_fetch_screener_store_bytes_failures_and_explicit_url
+src/loaders/tv_loader.py	load_tv_classification	18	tested	app.py:149,739	tests/test_s264_x00_007_loaders.py::test_tv_loader_load_tv_classification
+src/loaders/tv_loader.py	reconcile_and_update_tv_classification	44	tested	scripts/sync_data.py:20,244	tests/test_s264_x00_007_loaders.py::test_tv_loader_reconcile_appends_only_missing_symbols, test_tv_loader_reconcile_writes_nothing_without_a_universe

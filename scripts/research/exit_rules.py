@@ -25,21 +25,16 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from research_common import beats, curve, gains, period_bounds  # noqa: E402
 from rs_supertrend import run, stats  # noqa: E402
 from src.engine import index_universe as iu  # noqa: E402
 
 CASH = 0.065
 
 
-def curve(res) -> pd.Series:
-    e = pd.Series(res["equity_curve"]).dropna()
-    e.index = pd.DatetimeIndex(e.index)
-    return e
-
-
 def verdict(x: dict, b: dict) -> str:
-    d = {k: x[k] - b[k] for k in ("a year %", "2010-17 %", "2018-26 %")}
-    ret = all(v >= 0.5 for v in d.values()) and x["worst fall %"] >= b["worst fall %"]
+    d = gains(x, b)
+    ret = beats(x, b)
     dd = (x["worst fall %"] - b["worst fall %"] >= 3 and d["a year %"] >= -0.25
           and d["2010-17 %"] >= -0.5 and d["2018-26 %"] >= -0.5)
     return "PASS return" if ret else "PASS drawdown" if dd else "fail"
@@ -47,8 +42,7 @@ def verdict(x: dict, b: dict) -> str:
 
 def replay(tb, pf, stop, trailing):
     tb = tb[tb["Action"].str.contains("BUY|HOLD")].copy()
-    tb["s"] = pd.to_datetime(tb["Period Start"])
-    tb["e"] = pd.to_datetime(tb["Period"].str.split("→").str[1].str.strip(), format="%d %b %Y")
+    tb["s"], tb["e"] = period_bounds(tb)
     dates = pf.index
     level, out = 1.0, []
     daily_cash = (1 + CASH) ** (1 / 252) - 1

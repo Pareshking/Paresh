@@ -15,11 +15,13 @@ from src.ui.widget_state import mirror_key, remember
 from src.ui.system_param import keep_system_only, stock_href
 
 from src.core.config import SHORT_FORMS
+from src.core.logger import logger
 from src.core.market_time import ist_now
 from src.ui.components import (
     compute_signals,
     data_freshness,
     gap_count,
+    unchecked_freshness,
     signal_chips_html,
     to_bool_mask,
 )
@@ -547,7 +549,10 @@ def render_ranking_view(
                              history_prices if history_prices is not None else adj_close)
     # Sessions at a new 52-week high in the last month and three: a stock that
     # keeps making them is strong.
-    _nh = _new_high_counts(f"{adj_close.index[-1]}_{_frame_key(adj_close.iloc[:0])}", adj_close)
+    # Keyed on the cells, not the last date and the columns: an intraday refresh or a restatement kept that key
+    # and served the old counts (S264 C09-040; market_view.py says the same of its breadth).
+    from src.engine.pipeline import known_fingerprint
+    _nh = _new_high_counts(known_fingerprint(adj_close), adj_close)
     view["New Highs 1M"] = view["Symbol"].map(_nh["1M"]).fillna(0).astype(int)
     view["New Highs 3M"] = view["Symbol"].map(_nh["3M"]).fillna(0).astype(int)
     if selected_search and str(selected_search).strip():
@@ -746,7 +751,7 @@ def system_note(system_name: str, ranked, members, *, nano: bool,
     return head, body
 
 
-def _month_ago(adj_close: pd.DataFrame | None, months: int = 1) -> pd.Timestamp | None:
+def month_ago(adj_close: pd.DataFrame | None, months: int = 1) -> pd.Timestamp | None:
     """The session a rank N months ago is read on (the engine's own rule)."""
     if adj_close is None or len(adj_close.index) == 0:
         return None
@@ -760,13 +765,13 @@ def _day(ts: pd.Timestamp | None) -> str:
 
 
 def _trail_words(adj_close: pd.DataFrame | None) -> str:
-    d3, d1 = _month_ago(adj_close, 3), _month_ago(adj_close, 1)
+    d3, d1 = month_ago(adj_close, 3), month_ago(adj_close, 1)
     return f"on {_day(d3)} and {_day(d1)}" if d3 is not None and d1 is not None else "3 months and a month ago"
 
 
 def _movers_heading(adj_close: pd.DataFrame | None) -> str:
     """ "What moved since 19 Oct": the session the 1M rank change counts from."""
-    d = _month_ago(adj_close, 1)
+    d = month_ago(adj_close, 1)
     return "What moved in the last month" if d is None else f"What moved since {_day(d)}"
 
 
@@ -782,7 +787,7 @@ def _top_n() -> tuple[int, int]:
 def screener_title(rank_df: pd.DataFrame, adj_close: pd.DataFrame | None = None) -> str:
     """The answer to "which stocks lead, and which pass the filters?" (S203 sc.head.1): "49 of the top 50 pass
     both filters. 23 of them were not in the top 50 on 19 Oct." Not "can be bought": the book buys only the top
-    {buy} qualified. The date is the session the 1M rank is read on (`_month_ago`), as in the movers section."""
+    {buy} qualified. The date is the session the 1M rank is read on (`month_ago`), as in the movers section."""
     if rank_df is None or rank_df.empty or "Rank" not in rank_df.columns:
         return "No stock is ranked yet."
     now = pd.to_numeric(rank_df["Rank"], errors="coerce")
@@ -801,7 +806,7 @@ def screener_title(rank_df: pd.DataFrame, adj_close: pd.DataFrame | None = None)
     if prev is None or prev.isna().all():
         return head
     new = int((~(prev <= 50)).sum())     # no rank a month ago counts as outside (S193 B5)
-    d1 = _month_ago(adj_close, 1)
+    d1 = month_ago(adj_close, 1)
     when = f"on {_day(d1)}" if d1 is not None else "a month ago"     # not the running month (glossary 9)
     if new == 0:
         return f"{head} All of them were in the top {n_top} {when}."
@@ -833,7 +838,7 @@ def screener_universe() -> str:
             if extra_loader.extra_members(SYSTEM_1000).empty:
                 return UNIVERSE_SHORT[SYSTEM_750]
         except Exception:  # noqa: BLE001 -- the name only; the page draws either way
-            pass
+            logger.warning("Screener: the Nifty 1000 list could not be read for the lede", exc_info=True)
     return UNIVERSE_SHORT.get(system, "750")
 
 
@@ -855,7 +860,7 @@ _KEY_BODY = (
 def _key_numbers(adj_close: pd.DataFrame | None = None) -> dict:
     """The key's numbers from the rules themselves, not typed (S203 rule 9); "since 19 Oct", the session the
     1M rank change counts from (sc.key.1), or "in a month" without the prices."""
-    d1 = _month_ago(adj_close, 1)
+    d1 = month_ago(adj_close, 1)
     from src.engine.momentum import VOLUME_SPIKE, VOLUME_WINDOW
     from src.engine.track_record import TRACK_RECORD_CONFIG as cfg
     return {"gap": f"{1 - cfg['high_pct']:.0%}", "buy": cfg["top_n"], "keep": cfg["buffer_n"],
@@ -925,6 +930,7 @@ def qualified_trail(prices: pd.DataFrame | None, rank_df: pd.DataFrame) -> dict 
         syms = tuple(str(x) for x in rank_df["Symbol"])
         return _qualified_trail(f"{known_fingerprint(prices)}_{hash(syms)}", prices, syms)
     except Exception:  # noqa: BLE001 -- a failure costs the two columns, never the Screener
+        logger.warning("Screener: the qualified-place trail could not be worked out", exc_info=True)
         return None
 
 
@@ -946,14 +952,16 @@ def data_line(rank_df: pd.DataFrame, adj_close: pd.DataFrame | None) -> str:
     short_n = int((rank_df.get("Short History", pd.Series(dtype=str)) == "Yes").sum())
     line = (f"{when}{len(rank_df):,} stocks ranked; {gap_count(rank_df)} with a price gap, "
             f"{short_n} with a short history.")
+    # A failed check reads "Prices carry no date, so they may be old", not as current (S264 C09-042).
     behind = []
     try:
-        for item in data_freshness() or []:
-            label = str(item.get("label") or "")
-            if item.get("stale") and "ranked from" not in label.lower():
-                behind.append(html.escape(behind_phrase(item)))
-    except Exception:  # noqa: BLE001
-        behind = []
+        items = data_freshness() or []
+    except Exception:  # noqa: BLE001 -- a warning line, never a reason to lose the Screener
+        items = unchecked_freshness("Screener data line")
+    for item in items:
+        label = str(item.get("label") or "")
+        if item.get("stale") and "ranked from" not in label.lower():
+            behind.append(html.escape(behind_phrase(item)))
     extra = (' <span class="cau" style="color:var(--c-caution)"><span class="warn-word">Late:</span> ' + "; ".join(behind) + ".</span>") if behind else ""
     return f'<p class="qp-note" style="margin-top:28px">{html.escape(line)}{extra}</p>'
 
@@ -1007,7 +1015,7 @@ def render_top50_changes(rank_df: pd.DataFrame, adj_close: pd.DataFrame | None =
         return
     jumps = biggest_jumps(rank_df)
     held = held or set()
-    d1 = _month_ago(adj_close, 1)
+    d1 = month_ago(adj_close, 1)
     was_head = f"Rank {_day(d1)}" if d1 is not None else "Rank 1M ago"
 
     def esc(value) -> str:
@@ -1051,7 +1059,6 @@ def render_top50_changes(rank_df: pd.DataFrame, adj_close: pd.DataFrame | None =
     # S203 sc.mv.2 (owner, 24 Nov 2026: "…furthest into it"): two sentences, the date named, ordinals; the
     # example is the biggest climb INTO the top 50, the section's subject: the ten biggest jumps land anywhere in
     # the ranking (S189 item 2, 24 Nov 2026: all ten at #118 to #376 that day).
-    from src.ui.screener_table import _ord
     since = f" since {_day(d1)}" if d1 is not None else ""
     if n_in == 0:
         first = f'<span class="up">No stock entered the top 50</span>{since}'
@@ -1073,7 +1080,7 @@ def render_top50_changes(rank_df: pd.DataFrame, adj_close: pd.DataFrame | None =
         else:
             j = rows[0]
             finding += (f" {esc(j['Symbol'])} climbed furthest into it, {k} place{'s' if k != 1 else ''}, "
-                        f"from {_ord(int(j['Rank_last_month']))} to {_ord(int(j['Rank']))}.")
+                        f"from {_fmt.ordinal(int(j['Rank_last_month']))} to {_fmt.ordinal(int(j['Rank']))}.")
     when = (f"Ranks among the ranked stocks on {_day(d1)}, the last session on or before the same date a month "
             "back, against today. Every row shown.") if d1 is not None else "Every row shown."
     # One footnote for the "–" in the rank-a-month-ago and places columns (S193 E, R1).

@@ -22,12 +22,13 @@ from src.ui.system_param import stock_href
 from src.ui import formats as _fmt
 from src.ui import missing_words as mw
 from src.ui import page_kit as kit
-from src.core.config import CRORE
 from src.ui.formats import price as _fmt_price
-from src.ui.views.dashboard_home_view import HOME_CSS, emit, html_of, sg
-from src.ui.views.portfolio_page import PF_CSS, _head, _kpis, _sec, dshort, inr, pct, short, tone
+from src.ui.formats import tone
+from src.ui.views.dashboard_home_view import HOME_CSS, emit, html_of
+from src.ui.views.portfolio_page import PF_CSS, _head, _kpis, _sec, dshort, short
 from src.engine.exit_watch import WATCH_EMA_CUSHION, WATCH_HIGH_CUSHION   # the Watch margins, not retyped (S264 C08-001)
 from src.loaders.app_pack import resolve as _pack
+from src.core.logger import logger
 
 e = html.escape
 
@@ -104,15 +105,17 @@ def basket(p: Plan) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def sg_pts(v: float) -> str:
-    return "0.0" if abs(v) < 0.05 else sg(v)
-
-
 def _lakh(v: float) -> str:
     # In lakh and crore, as written before 22 Nov (owner, 22 Nov 2026: "₹34,05,000" was "completely opposite").
-    # "Cr", never "crore" spelled out (glossary 5, owner 23 Nov 2026); half away from zero (glossary 12).
-    from src.ui.formats import fixed
-    return f"₹{fixed(v / 1e5, 1)} lakh" if v < CRORE else f"₹{fixed(v / CRORE, 2)} Cr"
+    # "Cr", never "crore" spelled out (glossary 5, owner 23 Nov 2026); half away from zero (glossary 12). The
+    # band is chosen on the rounded figure and the sign goes before the ₹ (formats.lakh, S264 C08-004).
+    return _fmt.lakh(v)
+
+
+def _qplace(p, s: str) -> str:
+    """The qualified place, "#3"; "–" for a name with none, where "#0" was printed (S264 C08-011)."""
+    q = p.qrank.get(s)
+    return "–" if q is None or pd.isna(q) else f"#{int(q)}"
 
 
 def _rk(v) -> str:
@@ -211,11 +214,11 @@ def section_after(p: Plan) -> list:
     aft = p.weights.groupby(p.weights.index.map(ind)).sum() * 100
     names = sorted(set(now.index) | set(aft.index), key=lambda k: (-max(now.get(k, 0), aft.get(k, 0)), k))
     rows = "".join(f'<tr><th scope="row">{e(k)}</th><td class="dh-num">{_fmt.fixed(now.get(k, 0), 1)}%</td><td class="dh-num dh-b">{_fmt.fixed(aft.get(k, 0), 1)}%</td>'
-                   f'<td class="dh-num {tone(aft.get(k, 0) - now.get(k, 0))}">{sg_pts(aft.get(k, 0) - now.get(k, 0))}</td></tr>' for k in names)
+                   f'<td class="dh-num {tone(aft.get(k, 0) - now.get(k, 0))}">{_fmt.signed(aft.get(k, 0) - now.get(k, 0))}</td></tr>' for k in names)
     sz = lambda w: w.groupby(w.index.map(lambda s: p.sizes.get(s, "Other"))).sum() * 100   # noqa: E731
     sn, sa = sz(p.now_weights), sz(p.weights)
     srows = "".join(f'<tr><th scope="row">{e(_fmt.size(k))}</th><td class="dh-num">{_fmt.fixed(sn.get(k, 0), 1)}%</td><td class="dh-num dh-b">{_fmt.fixed(sa.get(k, 0), 1)}%</td>'
-                    f'<td class="dh-num {tone(sa.get(k, 0) - sn.get(k, 0))}">{sg_pts(sa.get(k, 0) - sn.get(k, 0))}</td></tr>'
+                    f'<td class="dh-num {tone(sa.get(k, 0) - sn.get(k, 0))}">{_fmt.signed(sa.get(k, 0) - sn.get(k, 0))}</td></tr>'
                     for k in bx.SIZES if sn.get(k, 0) or sa.get(k, 0))
     # Cash in rupees, the figure Portfolio shows: uninvested now; after, plus the sells and less the buys (whole shares).
     if p.value and p.uninvested is not None:
@@ -230,7 +233,7 @@ def section_after(p: Plan) -> list:
                  f'<div class="dh-pair"><div class="dh-scroll"><table class="dh-tab dh-tab-s ac-tab">{head.format("Sector")}<tbody>{rows}</tbody></table></div>'
                  f'<div class="dh-scroll"><table class="dh-tab dh-tab-s ac-tab">{head.format("Size")}<tbody>{srows}'
                  f'<tr><th scope="row">Cash</th><td class="dh-num">{_fmt.fixed(cash_now, 1)}%</td><td class="dh-num dh-b">{_fmt.fixed(cash_after, 1)}%</td>'
-                 f'<td class="dh-num">{sg_pts(cash_after - cash_now)}</td></tr></tbody></table></div></div>',
+                 f'<td class="dh-num">{_fmt.signed(cash_after - cash_now)}</td></tr></tbody></table></div></div>',
                  '<p class="dh-note">Now: each stock at its weight today, after it has moved since the last fill. After: the weights the '
                  'record strikes at the rebalance. Size by NSE’s index lists today: Large Cap is the Nifty 100, Mid Cap the Nifty Midcap 150, '
                  'Small Cap the Nifty Smallcap 250, Micro Cap the Nifty Microcap 250; Nano Cap the Nifty 1000’s other 250 and Ultra Nano Cap '
@@ -248,9 +251,9 @@ def section_sell(p: Plan) -> list:
         ret = p.since.get(s)
         rows += (f'<tr>{_name(p, s)}<td>{e(str(a.loc[s, "why"] if s in a.index else ""))}</td>'
                  f'<td class="dh-num ac-wide">{e(p.held_since.get(s, "–"))}</td>'
-                 f'<td class="dh-num {tone(None if ret is None else ret)}">{pct(None if ret is None else ret * 100)}</td>'
+                 f'<td class="dh-num {tone(None if ret is None else ret)}">{_fmt.pct(None if ret is None else ret * 100, fraction=False)}</td>'
                  f'<td class="dh-num">{"–" if r["qty"] is None else f"{r['qty']:,}"}</td>'
-                 f'<td class="dh-num">{"–" if r["amount"] is None else inr(r["amount"])}</td></tr>')
+                 f'<td class="dh-num">{"–" if r["amount"] is None else _fmt.inr(r["amount"])}</td></tr>')
     note = ("Sell in full. The basket carries these sells with the model book's share counts."
             if p.source == "Model book" else "Sell in full. Your share counts are not known, so the basket has no sells.")
     return _sec([_head("ac-sell", "Sell", f"{len(p.sells)} at today's close"),
@@ -275,8 +278,8 @@ def amounts_line(p: Plan) -> str:
     for the same figure (S154, one form per figure; number audit rule 1), not the draft's "₹1.02 Cr"."""
     if p.source == "Model book":
         return ("Amounts are the record's target weight of the model book's value today"
-                + ("." if p.value is None else f", {inr(p.value)}."))
-    return ("Amounts are each buy's target weight" + ("" if p.value is None else f" of {inr(p.value)}")
+                + ("." if p.value is None else f", {_fmt.inr(p.value)}."))
+    return ("Amounts are each buy's target weight" + ("" if p.value is None else f" of {_fmt.inr(p.value)}")
             + ", the capital in the Kite basket box.")
 
 
@@ -285,7 +288,7 @@ def kite_caption(p: Plan) -> str:
     if p.source == "My holdings":
         return "Buy orders only, each at its target weight of the capital above; your share counts are not known."
     return ("The model book's sell orders, with its share counts, and its buy orders, each at the record's "
-            "target weight of the book's value today" + ("." if p.value is None else f", {inr(p.value)}."))
+            "target weight of the book's value today" + ("." if p.value is None else f", {_fmt.inr(p.value)}."))
 
 
 def _gap_phrase(v: float, what: str) -> str:
@@ -305,7 +308,7 @@ def swaps_sentences(ev) -> list[str]:
     sold = f"{ev.sold} stock{'' if ev.sold == 1 else 's'} it sold {'was' if ev.sold == 1 else 'were'}"
     out.append(f"The {sold} {_gap_phrase(ev.sold_1m, tm)} in the month after the sale.")
     if ev.buy_3m is not None and ev.sold_3m is not None:
-        out.append(f"Over 3 months: {sg(ev.buy_3m)} against {sg(ev.sold_3m)} points.")
+        out.append(f"Over 3 months: {_fmt.signed(ev.buy_3m)} against {_fmt.signed(ev.sold_3m)} points.")
     k = int(ev.rebought)
     out.append(f"None of the {ev.sold} sold was bought back within 2 months." if k == 0 else
                f"{k} of the {ev.sold} sold {'was' if k == 1 else 'were'} bought back within 2 months.")
@@ -336,15 +339,15 @@ def section_buy(p: Plan) -> list:
         hi = pd.to_numeric(r["% High"].get(s), errors="coerce") if "% High" in r else np.nan
         m3 = pd.to_numeric(r["3M Return"].get(s), errors="coerce") * 100 if "3M Return" in r else np.nan
         m6 = pd.to_numeric(r["6M Return"].get(s), errors="coerce") * 100 if "6M Return" in r else np.nan
-        rows += (f'<tr>{_name(p, s)}<td class="dh-num">#{int(p.qrank.get(s, 0))}</td>'
+        rows += (f'<tr>{_name(p, s)}<td class="dh-num">{_qplace(p, s)}</td>'
                  f'<td class="dh-num">{"–" if b["price"] is None or pd.isna(b["price"]) else _fmt_price(b['price'])}</td>'
-                 f'<td class="dh-num ac-wide {tone(m3)}">{pct(None if pd.isna(m3) else m3)}</td>'
-                 f'<td class="dh-num ac-wide {tone(m6)}">{pct(None if pd.isna(m6) else m6)}</td>'
-                 f'<td class="dh-num ac-wide">{"–" if pd.isna(hi) else ("at the high" if hi > -0.05 else pct(hi))}</td>'
+                 f'<td class="dh-num ac-wide {tone(m3)}">{_fmt.pct(None if pd.isna(m3) else m3, fraction=False)}</td>'
+                 f'<td class="dh-num ac-wide {tone(m6)}">{_fmt.pct(None if pd.isna(m6) else m6, fraction=False)}</td>'
+                 f'<td class="dh-num ac-wide">{"–" if pd.isna(hi) else ("at the high" if hi > -0.05 else _fmt.pct(hi, fraction=False))}</td>'
                  f'<td class="dh-num ac-wide">{_fmt.fixed(b["w"], 1, fraction=True)}%</td>'
-                 f'<td class="dh-num dh-b">{"–" if b["amount"] is None else inr(b["amount"])}</td>'
+                 f'<td class="dh-num dh-b">{"–" if b["amount"] is None else _fmt.inr(b["amount"])}</td>'
                  f'<td class="dh-num">{"–" if b["qty"] is None else f"{b['qty']:,}"}</td></tr>')
-    nxt = "".join(f'<a class="dh-pill" href="{stock_href(s)}" target="_self">#{int(p.qrank.get(s, 0))} {e(s)}</a>'
+    nxt = "".join(f'<a class="dh-pill" href="{stock_href(s)}" target="_self">{_qplace(p, s)} {e(s)}</a>'
                   for s in p.next_in_line[:4])
     base = amounts_line(p)
     evid = swaps_html(p.swaps)
@@ -400,7 +403,7 @@ def section_hold(p: Plan) -> list:
                  f'<td class="dh-num {"dh-watch" if pd.notna(ema) and ema < WATCH_EMA_CUSHION else ""}">{"–" if pd.isna(ema) else f"{_fmt.fixed(ema, 1, fraction=True)}%"}</td>'
                  f'<td class="dh-num {"dh-watch" if pd.notna(hi) and hi < WATCH_HIGH_CUSHION else ""}">{"–" if pd.isna(hi) else f"{_fmt.fixed(hi, 1, fraction=True)}%"}</td>'
                  f'<td class="ac-wide">{e(r["why"] or nearest_rule(r, p.rules))}</td>'
-                 f'<td class="dh-num {tone(None if ret is None else ret)}">{pct(None if ret is None else ret * 100)}</td></tr>')
+                 f'<td class="dh-num {tone(None if ret is None else ret)}">{_fmt.pct(None if ret is None else ret * 100, fraction=False)}</td></tr>')
     return _sec([_head("ac-hold", "Hold", "closest to a sale first"),
                  '<div class="dh-scroll"><table class="dh-tab dh-tab-s ac-tab"><thead><tr><th scope="col">Holding</th>'
                  '<th scope="col">Status</th><th scope="col" class="dh-num">Rank 3M</th><th scope="col" class="dh-num">1M</th><th scope="col" class="dh-num">Now</th>'
@@ -414,10 +417,6 @@ def section_hold(p: Plan) -> list:
 
 def footer(p: Plan) -> list:
     return [f'<p class="dh-foot">{e(_fmt.foot_line(p.rank_df, p.as_of))}</p>']   # one function (S203 cm.foot.1)
-
-
-def page_parts(p: Plan) -> list:
-    return header(p) + section_change(p) + section_sell(p) + section_buy(p) + section_after(p) + section_hold(p) + footer(p)
 
 
 AC_CSS = """
@@ -472,7 +471,10 @@ def gather(source: str, rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmar
         if series is not None:
             value = float(series.value)
             uninv = float(series.uninvested)
-            shares = dict(zip(series.table["Symbol"].astype(str), pd.to_numeric(series.table["Shares"], errors="coerce").astype(int)))
+            # A row with no share count is left out, so its sell shows "–", not a page error (S264 C08-007: a NaN
+            # raised IntCastingNaNError here, outside any guard).
+            counts = pd.to_numeric(series.table["Shares"], errors="coerce")
+            shares = {str(sy): int(n) for sy, n in zip(series.table["Symbol"], counts) if pd.notna(n)}
         since = dict(zip(book["Symbol"], pd.to_numeric(book["Return %"], errors="coerce")))
         held = {s: dshort(d) + f" ’{pd.Timestamp(d):%y}" for s, d in zip(book["Symbol"], pd.to_datetime(book["Entry Date"], errors="coerce"))
                 if pd.notna(d)}
@@ -491,7 +493,9 @@ def gather(source: str, rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmar
             # A name that has since left the list is valued by the record from the former members' file:
             # measured from it too, not dropped (JBCHEPHARM, S193 B).
             swaps = sw.from_record(hist, adj_close, bi.series(bi.TOTAL_MARKET), former_members.load())
-        except (KeyError, ValueError, OSError):
+        except (KeyError, ValueError, OSError) as exc:
+            # The paragraph then leaves the Buy section; the log says why (S264 C08-008).
+            logger.warning("Actions: swap evidence not built (%s: %s)", type(exc).__name__, exc)
             swaps = None
         if plan.buys:
             limit = buy_limit_line(float(plan.weights.get(plan.buys[0], 0.0)), len(plan.buys), cfg)
@@ -507,7 +511,7 @@ def gather(source: str, rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmar
         swaps = None
     q = qualified_ranks(rank_df)
     every = sorted(set(symbols) | set(plan.buys))
-    sizes, events, events_note = _sizes(every, as_of), *_events(every, set(plan.sells), set(plan.buys), as_of, fill)
+    sizes, events, events_note = _sizes(every, as_of), *events_before_fill(every, set(plan.sells), set(plan.buys), as_of, fill)
     px = adj_close if adj_close is not None else pd.DataFrame()
     _, trails = di.rank_trails(px, [s for s in symbols if s in px.columns], now=q) if len(px) else ({}, {})
     caveat = " · NSE holidays not yet published" if holiday_caveat(check, fill) else ""
@@ -557,7 +561,7 @@ def _sizes(symbols: list, on: pd.Timestamp) -> dict:
         return {}
 
 
-def _events(symbols: list, sells: set, buys: set, as_of: pd.Timestamp, fill: pd.Timestamp) -> tuple[list, str]:
+def events_before_fill(symbols: list, sells: set, buys: set, as_of: pd.Timestamp, fill: pd.Timestamp) -> tuple[list, str]:
     """Board meetings (NSE's calendar) and ex-dates (NSE's corporate actions) from tomorrow to the fill."""
     import json
     from pathlib import Path
@@ -574,7 +578,9 @@ def _events(symbols: list, sells: set, buys: set, as_of: pd.Timestamp, fill: pd.
     else:
         cal_last = None
     try:
-        ca = pd.DataFrame(json.loads((root / "data" / "reference" / "nse" / "corporate_actions_recent.json").read_text()))
+        # Through the pack resolver like every other file here (S264 C08-009). The pack does not hold this file
+        # today, so resolve() gives back the committed path; it follows the pack if the file joins it.
+        ca = pd.DataFrame(json.loads(Path(_pack(root / "data" / "reference" / "nse" / "corporate_actions_recent.json")).read_text()))
         ca["ex"] = pd.to_datetime(ca["exDate"], format="%d-%b-%Y", errors="coerce")
         hit = ca[ca["symbol"].isin(symbols) & (ca["ex"] >= lo) & (ca["ex"] <= hi)]
         out += [(d, sym, role(sym), str(sub)) for sym, d, sub in zip(hit["symbol"], hit["ex"], hit["subject"])]
@@ -655,4 +661,4 @@ def render(rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmark_close, syst
     emit(footer(p))
 
 
-__all__ = ["render", "gather", "page_parts", "basket", "Plan", "html_of"]
+__all__ = ["render", "gather", "basket", "Plan", "html_of"]

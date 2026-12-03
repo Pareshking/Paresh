@@ -14,7 +14,12 @@ recorded in data/reference/nse/nifty1000_notices.json with its SHA-256 and what 
 
 The check compares the ledger with data/membership_history.json: a change the history records after the first list
 (nifty1000_backfill.FIRST_RECORDED) with no notice behind it, or a notice whose change is due and not recorded, is
-printed as a warning (a notice effective today may not be in the history yet). A failed fetch fails the run.
+printed as a warning (a notice effective today may not be in the history yet). A notice covers a change of the same
+symbol, the same way, dated within GRACE_DAYS of its effective date, and a due notice is held against the history
+as it stood GRACE_DAYS after that date (or today); a notice that once named a symbol covered every later change of
+it, and a due notice was held against today's list, so an inclusion later undone read as missing (S264 C11-026).
+A failed fetch fails the run, and so does a press-release page from which no notice can be read (its markup
+changed: the run went green with "0 new").
 """
 from __future__ import annotations
 
@@ -25,7 +30,7 @@ import re
 import subprocess
 import sys
 import tempfile
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import requests
@@ -45,6 +50,9 @@ PDF = "https://www.niftyindices.com/Press_Release/{}"
 LAUNCH = date(2026, 11, 12)
 UA = NIFTY_INDICES_HEADERS
 NAME = "Nifty 1000"
+# How far a recorded change may sit from its notice's effective date: the daily sync records the list it sees,
+# which can be a session or two after the date NSE names.
+GRACE_DAYS = 7
 _ITEM = re.compile(r'data-date="([A-Z][a-z]{2} \d{2}, \d{4})"[^>]*>\s*<p>[^<]*</p>\s*'
                    r"<a href='/Press_Release/(ind_prs[\w]+\.pdf)'[^>]*>([^<]+)</a>")
 # A row of a single-company notice's index table: "   1      Nifty 1000" (and not "Nifty1000 Equal Weight").
@@ -104,7 +112,11 @@ def update(ledger: dict, session=requests) -> int:
     """Add every notice issued since the launch that the ledger lacks; the count added."""
     have = {n["notice"] for n in ledger["notices"]}
     added = 0
-    for item in listing(_get(LISTING, session).decode("utf-8", errors="replace")):
+    html = _get(LISTING, session).decode("utf-8", errors="replace")
+    if not _ITEM.findall(html):
+        raise RuntimeError(f"{LISTING}: no notice could be read from the page ({len(html):,} characters); "
+                           "its markup may have changed")
+    for item in listing(html):
         if item["notice"] in have:
             continue
         pdf = _get(PDF.format(item["notice"]), session)
@@ -124,23 +136,40 @@ def check(ledger: dict, history: dict, today: str | None = None) -> list[str]:
         return []
     today = today or date.today().isoformat()
     said = [n for n in ledger["notices"] if n.get("mentions")]
-    told = {(s, "added") for n in said for s in n["included"]} | {(s, "removed") for n in said for s in n["excluded"]}
+    told: dict[tuple[str, str], list[date]] = {}
+    for n in said:
+        if not n.get("effective"):
+            continue
+        eff = date.fromisoformat(n["effective"])
+        for how, key in (("added", "included"), ("removed", "excluded")):
+            for s in n[key]:
+                told.setdefault((s, how), []).append(eff)
+    grace = timedelta(days=GRACE_DAYS)
+
+    def covered(s: str, how: str, day: str) -> bool:
+        d = date.fromisoformat(day)
+        return any(abs(d - eff) <= grace for eff in told.get((s, how), []))
+
     out = []
     for c in entry.get("changes", []):
         if c["date"] <= FIRST_RECORDED:
             continue
         for how in ("added", "removed"):
             for s in c.get(how, []):
-                if (s, how) not in told:
+                if not covered(s, how, c["date"]):
                     out.append(f"{c['date']}: {s} {how} in the history, no NSE notice names it for the Nifty 1000")
+    held: dict[str, set[str]] = {}
     for n in said:
         if not n["effective"] or n["effective"] > today:
             continue
-        now = members_at(entry, today)
+        on = min((date.fromisoformat(n["effective"]) + grace).isoformat(), today)
+        if on not in held:
+            held[on] = members_at(entry, on)
+        then = held[on]
         out += [f"{n['notice']} includes {s} from {n['effective']}; the history does not hold it"
-                for s in n["included"] if s not in now]
+                for s in n["included"] if s not in then]
         out += [f"{n['notice']} excludes {s} from {n['effective']}; the history still holds it"
-                for s in n["excluded"] if s in now]
+                for s in n["excluded"] if s in then]
     return out
 
 

@@ -42,6 +42,9 @@ from _streamlit_nav import (  # noqa: E402
     LAST_OPEN_DIAGNOSIS, MENU_DID_NOT_OPEN, _close_custom_popover, _open_custom_popover,
     missing_pages, nav_count, nav_diagnostics, open_page,
 )
+# The pages to walk: the app's one list of titles (it imports nothing, so no app dependency is needed here).
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+from src.ui.page_titles import PAGE_TITLES as TABS  # noqa: E402
 # Imported inside main(), not at module scope. The state classifier below is
 # pure logic and is unit-tested by tests/test_qa_state_classifier.py, which runs
 # in the ordinary validation job where playwright is NOT installed -- it is a QA
@@ -234,10 +237,6 @@ def correspondence(served: str) -> tuple[str, dict | None, str | None]:
 # st.tabs). Wait for the element the way cold_start_probe.py does.
 METRICS_WAIT_S = int(os.getenv("UMIYA_METRICS_WAIT_S", "180"))
 
-TABS = [
-    "Dashboard", "Actions", "Screener", "Portfolio", "Market", "Indices", "Sectors",
-    "Watchlist", "Backtest", "Configuration", "Guide",
-]
 VIEWPORTS = {
     "desktop_1920x1080": (1920, 1080),
     "desktop_1440x900": (1440, 900),
@@ -535,6 +534,35 @@ def read_revision(page, wait_s: int = 0) -> tuple[str | None, str]:
     return rev, "ok"
 
 
+def wait_for_deploy(page, served: str | None, why: str, deadline: float,
+                    started: float) -> tuple[str | None, str]:
+    """Reload until the app serves the triggering commit, or until `deadline` (a perf_counter time).
+
+    Every wait inside a pass is cut to the time left: the readiness poll after the
+    reload (at most READY_BUDGET_S) and the telemetry read (at most METRICS_WAIT_S).
+    Checking the deadline only at the top of a pass let one pass run about 10 minutes
+    against the 300 s DEPLOY_WAIT_S the report names (C12-005). What can still run past
+    the deadline is one pass's fixed steps: a reload (its own 120 s timeout), one state
+    read and one telemetry read.
+    """
+    def left() -> float:
+        return max(0.0, deadline - time.perf_counter())
+
+    while served and not _serves_expected(served) and left() > 0:
+        print(json.dumps({
+            "waiting_for_deploy": EXPECTED_SHA[:7],
+            "currently_served": served[:7],
+            "t_s": round(time.perf_counter() - started, 1),
+        }), flush=True)
+        time.sleep(min(POLL_S, left()))
+        page.reload(wait_until="domcontentloaded", timeout=120_000)
+        ready_by = time.perf_counter() + min(READY_BUDGET_S, left())
+        while read_state(page)["state"] != "ready" and time.perf_counter() < ready_by:
+            time.sleep(min(POLL_S, max(0.0, ready_by - time.perf_counter())))
+        served, why = read_revision(page, wait_s=min(METRICS_WAIT_S, left()))
+    return served, why
+
+
 NAV_WAIT_S = 20.0
 _NAV_CONTROLS = ('[data-testid="stPageLink"], [data-testid="stTopNavLink"], '
                  '[data-testid="stSidebarNavLink"], [data-testid="stPopover"] button')
@@ -655,8 +683,11 @@ def read_state(page) -> dict:
 
     if st_exception:
         return {"state": "app_exception", **info}
-    # Either spelling: the app said "initialize" until 12 Oct 2026.
-    if "Failed to initialise market data" in body or "Failed to initialize market data" in body:
+    # Either spelling: the app said "initialize" until 12 Oct 2026. Its message is now "Prices could not be
+    # loaded just now" (app.py), which read as "unknown" and was reported as a QA fault after the full wait
+    # (S264 C01-032: a failed Nifty 750 load now shows that message rather than an exception box).
+    if any(n in body for n in ("Failed to initialise market data", "Failed to initialize market data",
+                               "Prices could not be loaded just now")):
         return {"state": "app_data_init_failed", **info}
     if st_tabs:
         return {"state": "ready", **info}
@@ -740,6 +771,22 @@ def audit_nav_styling(frame) -> dict:
     finally:
         _close_custom_popover(frame)
     return out
+
+
+def judge_nav_styling(ev: dict) -> list:
+    """Failures for the navigation stylesheet check.
+
+    `css_applied` is set only once a menu link was measured; an audit that stopped before that
+    (the menu did not open, no link in it, an exception) used to pass silently (S264 C12-003).
+    Without a reading it is the app's when the nav row rendered, else the harness's.
+    """
+    if ev.get("css_applied") is False:
+        return [classify(f"The navigation stylesheet is not applying: {ev}", "APPLICATION")]
+    if "css_applied" not in ev and ev.get("error"):
+        return [classify(f"The navigation stylesheet could not be measured: {ev['error']} "
+                         f"(nav row present: {ev.get('nav_row_present')})",
+                         "APPLICATION" if ev.get("nav_row_present") else "QA")]
+    return []
 
 
 def audit_stock_link_navigation(page) -> dict:
@@ -1359,9 +1406,19 @@ PAGE_TIMES_FILE = Path(os.getenv("UMIYA_QA_PAGE_TIMES", ".qa_page_times/page_tim
 PAGE_TIMES_ENFORCE = os.getenv("UMIYA_PAGE_TIMES_ENFORCE", "1") != "0"
 
 
-def time_to_idle(page, t0: float, timeout_s: float = PAGE_TIMEOUT_S) -> float | None:
-    """Seconds from t0 until the app's run has finished and stayed finished; None on a timeout."""
-    quiet_since, seen_run = None, False
+# Why a page has no reading (S264 C12-004): only "timeout" is the app's; the others are the harness's.
+TIMEOUT, RUN_NEVER_SEEN = "timeout", "run never seen"
+PAGE_TIME_WHY: dict[str, str] = {}   # filled by measure_page_loads, for the pages without a reading
+
+
+def time_to_idle(page, t0: float, timeout_s: float = PAGE_TIMEOUT_S, why: dict | None = None) -> float | None:
+    """Seconds from t0 until the app's run has finished and stayed finished; None without a reading.
+
+    With `why`, a missing reading says which it was: "timeout" (a run seen that did not finish, or
+    the app never answered) or "run never seen" (the app read idle every time, so a run that ended
+    before the first poll cannot be told from one that never started).
+    """
+    quiet_since, seen_run, seen_idle = None, False, False
     while time.perf_counter() - t0 < timeout_s:
         try:
             state = app_frame(page).get_attribute('[data-testid="stApp"]', "data-test-script-state",
@@ -1371,6 +1428,8 @@ def time_to_idle(page, t0: float, timeout_s: float = PAGE_TIMEOUT_S) -> float | 
         now = time.perf_counter()
         if state == "running":
             seen_run = True
+        elif state == "notRunning":
+            seen_idle = True
         if state != "notRunning" or not seen_run:
             quiet_since = None
         elif quiet_since is None:
@@ -1378,21 +1437,30 @@ def time_to_idle(page, t0: float, timeout_s: float = PAGE_TIMEOUT_S) -> float | 
         elif now - quiet_since >= PAGE_SETTLE_S:
             return round(quiet_since - t0, 2)
         time.sleep(0.1)
+    if why is not None:
+        why["reason"] = RUN_NEVER_SEEN if seen_idle and not seen_run else TIMEOUT
     return None
 
 
 def measure_page_loads(browser, base: str) -> dict:
     """Each budgeted page opened once in a new browser session (a new reader on a warm server)."""
     out: dict = {}
+    PAGE_TIME_WHY.clear()
     for name, (path, _budget) in PAGE_BUDGETS_S.items():
         ctx = browser.new_context(viewport={"width": 1440, "height": 900})
         page = ctx.new_page()
         try:
             t0 = time.perf_counter()
             page.goto(base + path, wait_until="domcontentloaded", timeout=int(PAGE_TIMEOUT_S * 1000))
-            out[name] = time_to_idle(page, t0)
+            why: dict = {}
+            out[name] = time_to_idle(page, t0, why=why)
+            if out[name] is None:
+                PAGE_TIME_WHY[name] = why.get("reason", TIMEOUT)
         except Exception as exc:
             out[name] = None
+            # A page that did not load in time is a timeout; any other exception is the harness's.
+            PAGE_TIME_WHY[name] = (TIMEOUT if type(exc).__name__ == "TimeoutError"
+                                   else f"harness error: {type(exc).__name__}")
             print(f"    page time {name}: {type(exc).__name__}: {exc}"[:200], flush=True)
         finally:
             ctx.close()
@@ -1407,31 +1475,40 @@ def read_previous_times(path: Path = PAGE_TIMES_FILE) -> dict | None:
         return None
 
 
-def judge_page_times(now: dict, previous: dict | None) -> tuple[list, dict]:
+def judge_page_times(now: dict, previous: dict | None, why: dict | None = None) -> tuple[list, dict]:
     """Failures for pages over budget on this run and the one before, and a row per page.
 
-    A page with no reading (timed out) counts as over its budget. With no previous run on
-    record (the first run, or a cache that expired), nothing fails: the run is recorded.
+    A page with no reading counts as over its budget. `why` (and the previous run's "missing")
+    says why a reading is missing; one not given is taken as a timeout. Only slow readings and
+    timeouts are the app's: when either run's miss was the harness's (a run never seen, an
+    exception), the failure is classed QA (S264 C12-004). With no previous run on record (the
+    first run, or a cache that expired), nothing fails: the run is recorded.
     """
     before = (previous or {}).get("seconds") or {}
+    before_why = (previous or {}).get("missing") or {}
     rows, failures = {}, []
     for name, (_path, budget) in PAGE_BUDGETS_S.items():
         v, p = now.get(name), before.get(name)
+        miss = None if v is not None else (why or {}).get(name, TIMEOUT)
+        miss_before = None if p is not None else before_why.get(name, TIMEOUT)
         over = v is None or v > budget
         was_over = name in before and (p is None or p > budget)
-        rows[name] = {"seconds": v, "budget": budget, "over": over, "previous": p, "previous_over": was_over}
+        rows[name] = {"seconds": v, "budget": budget, "over": over, "previous": p, "previous_over": was_over,
+                      "missing": miss}
         if over and was_over:
+            harness = miss not in (None, TIMEOUT) or miss_before not in (None, TIMEOUT)
             failures.append(classify(
                 f"{name} is over its {budget:g} s load budget on two runs in a row: "
-                f"{'no reading' if v is None else f'{v:g} s'} now, "
-                f"{'no reading' if p is None else f'{p:g} s'} on run {previous.get('run_id', '?')}",
-                "APPLICATION"))
+                f"{f'no reading ({miss})' if v is None else f'{v:g} s'} now, "
+                f"{f'no reading ({miss_before})' if p is None else f'{p:g} s'} on run {previous.get('run_id', '?')}",
+                "QA" if harness else "APPLICATION"))
     return failures, rows
 
 
-def write_page_times(now: dict, path: Path = PAGE_TIMES_FILE) -> dict:
+def write_page_times(now: dict, path: Path = PAGE_TIMES_FILE, why: dict | None = None) -> dict:
     record = {"run_id": os.getenv("GITHUB_RUN_ID", "local"), "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-              "url": URL, "seconds": now}
+              "url": URL, "seconds": now,
+              "missing": {k: r for k, r in (why or {}).items() if now.get(k) is None}}
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(record, indent=2), encoding="utf-8")
     return record
@@ -1547,23 +1624,7 @@ def main() -> None:
             if state["state"] == "ready" and EXPECTED_SHA:
                 deadline_dep = time.perf_counter() + DEPLOY_WAIT_S
                 served, why = read_revision(page, wait_s=METRICS_WAIT_S)
-                while (
-                    served
-                    and not _serves_expected(served)
-                    and time.perf_counter() < deadline_dep
-                ):
-                    print(json.dumps({
-                        "waiting_for_deploy": EXPECTED_SHA[:7],
-                        "currently_served": served[:7],
-                        "t_s": round(time.perf_counter() - started, 1),
-                    }), flush=True)
-                    time.sleep(POLL_S)
-                    page.reload(wait_until="domcontentloaded", timeout=120_000)
-                    for _ in range(int(READY_BUDGET_S / POLL_S)):
-                        if read_state(page)["state"] == "ready":
-                            break
-                        time.sleep(POLL_S)
-                    served, why = read_revision(page, wait_s=METRICS_WAIT_S)
+                served, why = wait_for_deploy(page, served, why, deadline_dep, started)
 
                 report["expected_revision"] = EXPECTED_SHA[:7]
                 report["served_revision"] = (served or "unknown")[:7]
@@ -1750,10 +1811,7 @@ def main() -> None:
                           flush=True)
                     report["viewports"][name] = vp
                 report["nav_styling"] = audit_nav_styling(app_frame(page))
-                if report["nav_styling"].get("css_applied") is False:
-                    failures.append(classify(
-                        f"The navigation stylesheet is not applying: "
-                        f"{report['nav_styling']}", "APPLICATION"))
+                failures.extend(judge_nav_styling(report["nav_styling"]))
 
                 # Before the deep-link forms, because this one needs the
                 # screener as the browser actually left it.
@@ -1774,13 +1832,13 @@ def main() -> None:
                 print("[page times]", flush=True)
                 times = measure_page_loads(browser, URL + "~/+/")
                 previous = read_previous_times()
-                time_failures, report["page_times"] = judge_page_times(times, previous)
+                time_failures, report["page_times"] = judge_page_times(times, previous, PAGE_TIME_WHY)
                 if PAGE_TIMES_ENFORCE:
                     failures.extend(time_failures)
                 else:
                     report["page_time_warnings"] = [f["detail"] for f in time_failures]
                 (OUT / "page_times.json").write_text(
-                    json.dumps(write_page_times(times), indent=2), encoding="utf-8")
+                    json.dumps(write_page_times(times, why=PAGE_TIME_WHY), indent=2), encoding="utf-8")
         except Exception as exc:
             failures.append(classify(
                 f"Browser session error: {type(exc).__name__}: {exc}", "QA"))

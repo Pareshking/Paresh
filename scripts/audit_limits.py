@@ -94,7 +94,11 @@ LONG_DISPUTED_UP = 0
 # 21 Nov 2022, a dividend TejHQ adjusts and this file does not (S247 (a) lists such breaks by name). Three are NSE's large
 # dividends (MPSLTD Rs 50, XPROINDIA Rs 2.50, MANGLMCEM Rs 6: large_dividends.csv), which TejHQ
 # adjusts and this file does not; SS agrees with ours on all three stocks on every day it has.
-LONG_BREAKS_OURS = {"eod2": 2, "marketlens": 3, "tejhq": 216, "tijori": 446, "yahoo": 421, "ss": 0}
+# Tijori 446 -> 149, Yahoo 421 -> 176 (3 Dec 2026, S264 C10-013): a break is now counted once per event, not on every
+# day within 10 common days of it, so the same build counts fewer. Measured on the long file published 2 Dec
+# (12:36Z) against the release's references (2 Oct snapshots): Tijori 445 -> 149, Yahoo 420 -> 176; the other four
+# and every level share unchanged. Left at 446 and 421, about 300 new breaks would have passed unseen.
+LONG_BREAKS_OURS = {"eod2": 2, "marketlens": 3, "tejhq": 216, "tijori": 149, "yahoo": 176, "ss": 0}
 # Share of common days within 2% of each reference (TejHQ and MarketLens adjust
 # differently by design: their shares are not limits).
 LONG_WITHIN_2PCT = {"yahoo": 0.8938, "eod2": 0.8774, "tijori": 0.9162, "ss": 0.9806}

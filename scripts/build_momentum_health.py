@@ -9,7 +9,9 @@ are ranked by the site's composite score on NSE's long adjusted closes
 is that month's spread (src/engine/momentum_health.py). Runs monthly
 (.github/workflows/momentum_health.yml). Refuses to write (exit 1) when:
   fewer than 24 months, the newest month older than two months, a month with
-  fewer than 100 stocks scored, or a spread that is not a number.
+  fewer than 100 stocks scored, or a spread that is not a number. Each system's
+  file (momentum_health_{750,1000,nano}.csv) is held back on the same guards bar
+  the 24 months, without failing the run.
 --check-against prints the correlation with IIMA's WML factor (the
 independent check in docs/MOMENTUM_HEALTH.md).
 """
@@ -33,44 +35,72 @@ LATEST = ROOT / "data" / "momentum_health_latest.json"
 INDEX_KEY = "nifty_500"
 
 
-def build_latest() -> dict | None:
-    """The newest month-end's qualified share, for the card's headline."""
-    from src.engine import index_universe as iu
-    from src.engine.momentum_health import latest_qualified
+def _long_close() -> pd.DataFrame | None:
+    """NSE's long adjusted closes, or None when the file cannot be read."""
     from src.loaders import nse_long
 
     loaded = nse_long.load(with_value=False)
-    if loaded is None:
+    return None if loaded is None else loaded[0]
+
+
+def build_latest(close: pd.DataFrame | None = None) -> dict | None:
+    """The newest month-end's qualified share, for the card's headline."""
+    from src.engine import index_universe as iu
+    from src.engine.momentum_health import latest_qualified
+
+    if close is None:
+        close = _long_close()
+    if close is None:
         return None
-    close = loaded[0]
     membership = iu.index_history(INDEX_KEY)
     cols = sorted(iu.ever_members(membership) & set(close.columns))
     return latest_qualified(close[cols].astype("float64"), membership,
                             first_month=iu.first_month(membership))
 
 
-def build() -> pd.DataFrame:
+PORTFOLIO_COLUMNS = ("portfolio", "nifty500")
+
+
+def keep_previous_portfolio(sp: pd.DataFrame, previous: Path = OUT) -> pd.DataFrame:
+    """The spreads with the book's columns carried over from the file they replace, for the months it holds.
+
+    Used when portfolio_months fails: the file used to be rewritten without `portfolio` and `nifty500`, and the
+    monthly job committed it (S264 C10-031). A month the old file lacks stays empty."""
+    try:
+        old = pd.read_csv(previous)
+    except (OSError, ValueError):
+        return sp
+    have = [c for c in PORTFOLIO_COLUMNS if c in old.columns]
+    if "month" not in old.columns or not have:
+        return sp
+    kept = sp.drop(columns=[c for c in have if c in sp.columns]).merge(old[["month", *have]], on="month", how="left")
+    print(f"::warning::the book's columns kept from {previous.name} for "
+          f"{int(kept[have[0]].notna().sum())} of {len(kept)} months")
+    return kept
+
+
+def build(close: pd.DataFrame | None = None) -> pd.DataFrame:
     from src.engine import index_universe as iu
     from src.engine.momentum_health import monthly_spreads
-    from src.loaders import nse_long
 
-    loaded = nse_long.load(with_value=False)
-    if loaded is None:
+    if close is None:
+        close = _long_close()
+    if close is None:
         raise SystemExit("::error::NSE's long file could not be read")
-    close = loaded[0]
     membership = iu.index_history(INDEX_KEY)
     cols = sorted(iu.ever_members(membership) & set(close.columns))
     sp = monthly_spreads(close[cols].astype("float64"), membership,
                          first_month=iu.first_month(membership))
     # Our strategy's own monthly returns beside the factor's (owner, 8 Nov 2026,
     # TODO S110): Dashboard evidence must hold for the book. A failure here
-    # keeps the spreads and writes the file without these two columns.
+    # keeps the spreads and the previous file's two columns.
     try:
         from src.engine.portfolio_history import portfolio_months
         bench = pd.read_csv(ROOT / "data" / "benchmarks.csv", parse_dates=["date"]).set_index("date")["nifty500"]
         sp = sp.merge(portfolio_months(close, bench, INDEX_KEY), on="month", how="left")
     except Exception as exc:  # noqa: BLE001
-        print(f"::warning::portfolio months not written: {type(exc).__name__}: {exc}")
+        print(f"::warning::portfolio months not rebuilt: {type(exc).__name__}: {exc}")
+        sp = keep_previous_portfolio(sp, OUT)
     return sp
 
 
@@ -118,13 +148,11 @@ def nano_close(close: pd.DataFrame, screener: pd.DataFrame | None = None,
 def build_systems(close: pd.DataFrame | None = None) -> dict[str, int]:
     """data/momentum_health_{750,1000,nano}.csv from each system's own members; {system: months}."""
     from src.engine import system_momentum as sm
-    from src.loaders import nse_long
 
     if close is None:
-        loaded = nse_long.load(with_value=False)
-        if loaded is None:
-            raise SystemExit("::error::NSE's long file could not be read")
-        close = loaded[0]
+        close = _long_close()
+    if close is None:
+        raise SystemExit("::error::NSE's long file could not be read")
     out = {}
     from src.engine.extra_universe import SYSTEM_NANO
     for system in sm.SYSTEMS:
@@ -136,6 +164,12 @@ def build_systems(close: pd.DataFrame | None = None) -> dict[str, int]:
         if not np.isfinite(sp[["top", "ew"]].to_numpy(dtype=float)).all():
             print(f"::error::{system}: a month's return is not a number; not written")
             continue
+        # The Nifty 500's guards bar the 24 months, which a young system does not have yet (S264 C10-031: these
+        # files had the number check alone).
+        bad = problems(sp, pd.Timestamp.today(), min_months=1)
+        if bad:
+            print(f"::error::{system}: {'; '.join(bad)}; not written")
+            continue
         sp = sp.copy()
         sp["date"] = pd.to_datetime(sp["date"]).dt.strftime("%Y-%m-%d")
         cols = [c for c in ["month", "date", "top", "bottom", "spread", "n", "qualified", "ew"] if c in sp.columns]
@@ -144,9 +178,9 @@ def build_systems(close: pd.DataFrame | None = None) -> dict[str, int]:
     return out
 
 
-def problems(sp: pd.DataFrame, today: pd.Timestamp) -> list[str]:
+def problems(sp: pd.DataFrame, today: pd.Timestamp, min_months: int = 24) -> list[str]:
     out = []
-    if len(sp) < 24:
+    if len(sp) < min_months:
         out.append(f"only {len(sp)} months")
         return out
     newest = pd.Period(sp["month"].iloc[-1], freq="M")
@@ -163,7 +197,11 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check-against", help="IIMA's monthly four-factor CSV")
     args = ap.parse_args()
-    sp = build()
+    # Read once and passed down: it was loaded three times (S264 C10-031).
+    close = _long_close()
+    if close is None:
+        raise SystemExit("::error::NSE's long file could not be read")
+    sp = build(close)
     bad = problems(sp, pd.Timestamp.today())
     for b in bad:
         print(f"::error::{b}")
@@ -184,12 +222,12 @@ def main() -> int:
     # cost the Nifty 500's. A system without a month yet (the 1000 until its first month closes) writes
     # no file, and its tiles say the record is being collected.
     try:
-        build_systems()
+        build_systems(close)
     except Exception as exc:  # noqa: BLE001
         print(f"::warning::system records not written: {type(exc).__name__}: {exc}")
     # Written separately, so a failure here cannot cost the spreads.
     try:
-        latest = build_latest()
+        latest = build_latest(close)
         if latest:
             LATEST.write_text(json.dumps(latest, indent=1) + "\n", encoding="utf-8")
             print(f"latest qualified {latest['qualified']:.1%} at {latest['date']} -> {LATEST}")

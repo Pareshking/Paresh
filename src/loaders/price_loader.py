@@ -54,6 +54,18 @@ def _regime_close(benchmark_symbol: str) -> tuple[pd.Series, str]:
     return fetch_benchmark_history(period="max", symbol=benchmark_symbol), "Nifty 500"
 
 
+def warm_regime(benchmark_symbol: str = BENCHMARK_SYMBOL) -> None:
+    """Read the regime's closes into their caches and compute nothing (S264 C01-003).
+
+    app.py runs this in its start-up pool, beside the price work, so the call bounded by the prices' last session
+    finds the history already read. The pool used to compute an unbounded regime that the bounded one always replaced.
+    Never raises, as that call did not: the bounded call reads the closes again and logs its own failure."""
+    try:
+        _regime_close(benchmark_symbol)
+    except Exception as exc:  # noqa: BLE001  a warm-up; _market_regime reads again and warns
+        logger.debug("Regime warm-up failed (%s: %s); the bounded read will try again.", type(exc).__name__, exc)
+
+
 def get_market_regime(benchmark_symbol: str = BENCHMARK_SYMBOL, end: str | None = None) -> RegimeData:
     """_market_regime, through a cache of plain values (S232): st.cache_data pickles what it keeps, and
     a pull that re-imported src/ between building a RegimeData and writing it made pickle find another

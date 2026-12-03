@@ -2,6 +2,7 @@
 drawn on every run, under an index of links to each.
 """
 
+import csv
 import html
 import os
 import threading
@@ -14,13 +15,10 @@ import streamlit as st
 from src.ui import page_kit as kit
 from src.ui import formats as _fmt
 from src.ui import system_param
-from src.engine.liquidity import DEFAULT_FLOOR_CR
 
 from src.core.config import (
     CRORE,
     DEFAULT_LOOKBACK_WEIGHTS,
-    DEFAULT_SECTOR_CAP,
-    DEFAULT_STOCK_CAP,
     INDICES_LOCAL,
     INDICES_URLS,
     MCAPS_FILE,
@@ -36,8 +34,9 @@ from src.engine.track_record import TRACK_RECORD_CONFIG
 from src.loaders.nse_long import FIRST_DAY as LONG_FILE_FROM
 from src.loaders.extra_universe_loader import NIFTY_1000_PATH, membership_summary
 from src.loaders.indices_loader import get_sync_metadata, sync_official_nse_indices
-from src.ui.components import age_phrase, data_freshness, render_data_quality_footer
+from src.ui.components import age_phrase, freshness_or_unknown, render_data_quality_footer
 from src.ui.widget_state import forget, remember, resolve
+from src.ui import risk_settings
 from src.ui import rule_settings as rs
 from src.ui.theme import render_saas_table
 from src.engine.momentum import MIN_OBSERVATIONS
@@ -110,9 +109,11 @@ def _index_files_dialog() -> None:
         if os.path.exists(path):
             size = os.path.getsize(path)
             # The file's time in IST, labelled: the server's own clock is UTC (S264 C08-030).
-            mtime = datetime.fromtimestamp(os.path.getmtime(path), tz=INDIA_TZ).strftime("%-d %b %Y, %H:%M IST")
-            with open(path, encoding="utf-8") as f:
-                rows = [ln.split(",") for ln in f.read().splitlines()[1:] if ln.strip()]
+            stamp = datetime.fromtimestamp(os.path.getmtime(path), tz=INDIA_TZ)
+            mtime = f"{_fmt.date(stamp)}, {stamp:%H:%M} IST"
+            # As CSV, so a quoted name with a comma in it keeps the Symbol in the third column (S264 X00-010).
+            with open(path, encoding="utf-8", newline="") as f:
+                rows = list(csv.reader(ln for ln in f.read().splitlines()[1:] if ln.strip()))
             dummies = [r[2] for r in rows if len(r) > 2 and r[2].upper().startswith("DUMMY")]
             held = f" (one is NSE's placeholder {', '.join(dummies)})" if len(dummies) == 1 else (
                 f" ({len(dummies)} are NSE's placeholders)" if dummies else "")
@@ -146,10 +147,7 @@ def _spike_sessions_dialog(rows: list[dict]) -> None:
 
 def _freshness_table() -> None:
     """Every source's latest date and whether it is current: the one place to check."""
-    try:
-        items = data_freshness()
-    except Exception:
-        items = []
+    items = freshness_or_unknown("Configuration")
     if not items:
         return
     rows = [{
@@ -263,13 +261,13 @@ def _sync_time_ist(iso, text) -> datetime | None:
 def _section_data_sync(sync_meta: dict, tot_stk: int, engine_stocks: int) -> None:
     sync_ok = sync_meta.get("last_attempt_ok")
     attempt_at = _sync_time_ist(sync_meta.get("last_attempt_timestamp"), sync_meta.get("last_attempt"))
-    last_attempt = None if attempt_at is None else f"{attempt_at:%-d %b %Y, %H:%M} IST"
+    last_attempt = None if attempt_at is None else f"{_fmt.date(attempt_at)}, {attempt_at:%H:%M} IST"
     attempt_fetched = sync_meta.get("last_attempt_fetched")
     attempt_errors = sync_meta.get("last_attempt_errors") or {}
 
     synced_at = _sync_time_ist(sync_meta.get("timestamp"), sync_meta.get("last_synced"))
     # "2 Dec 2026" at "20:03 IST": the site writes "7 Nov 2026", not the stored "07 Nov 2026" (F5).
-    sync_day = "Never synced" if synced_at is None else f"{synced_at:%-d %b %Y}"
+    sync_day = "Never synced" if synced_at is None else _fmt.date(synced_at)
     sync_time = "" if synced_at is None else f"{synced_at:%H:%M} IST"
     tiles = [
         kit.Reading("Last synced", sync_day, f"at {sync_time}" if sync_time else ""),
@@ -536,29 +534,17 @@ def _section_momentum_signal() -> None:
     kit.caption("Weights are normalised to 100%.")
 
 
-# Defaults for the Portfolio limits widgets (the Backtest's caps and floor). Same
-# reason as the weight sliders: Streamlit evicts the state of a widget a run did
-# not draw (a run of another page), and a slider with a key but no value then
-# falls back to its `min_value`. Here that is silently DESTRUCTIVE rather than
-# merely visible -- a 30% sector cap would come back as 15% and a 5%
-# stock cap as 2%, both of them plausible numbers that now genuinely bind the
-# backtest. (The model book on Portfolio and Actions is pinned to the record's
-# limits and reads none of these.)
-# key -> (default, minimum, maximum). Ranges live here so the resolver rejects
-# an out-of-range stored value the same way the widget would.
+# The Portfolio limits widgets (the Backtest's caps and floor) read their defaults
+# and ranges from risk_settings.RISK. Same reason as the weight sliders: Streamlit
+# evicts the state of a widget a run did not draw (a run of another page), and a
+# slider with a key but no value then falls back to its `min_value`. Here that is
+# silently DESTRUCTIVE rather than merely visible -- a 30% sector cap would come
+# back as 15% and a 5% stock cap as 2%, both of them plausible numbers that now
+# genuinely bind the backtest. (The model book on Portfolio and Actions is pinned
+# to the record's limits and reads none of these.)
 # Volatility targeting was removed (owner, 12 Oct 2026): no page used it.
-_RISK_SETTINGS: dict[str, tuple] = {
-    "cfg_sc": (round(DEFAULT_SECTOR_CAP * 100), 15, 50),
-    "cfg_stc": (round(DEFAULT_STOCK_CAP * 100), 2, 15),
-    "cfg_lf": (False, None, None),
-    "cfg_lfv": (DEFAULT_FLOOR_CR, 1, 500),
-}
-
-
-def _risk(key):
-    """The live value of one risk setting, resolved before it is rendered."""
-    default, lo, hi = _RISK_SETTINGS[key]
-    return resolve(key, default, lo=lo, hi=hi)
+_risk = risk_settings.risk
+_SC, _STC, _LFV = (risk_settings.RISK[k][1:] for k in ("cfg_sc", "cfg_stc", "cfg_lfv"))
 
 
 def _section_portfolio_risk() -> None:
@@ -569,12 +555,12 @@ def _section_portfolio_risk() -> None:
     # explicit resolved value and mirrored afterwards.
     lc, rc = st.columns(2, gap="large", vertical_alignment="top")
     new_sc = lc.slider(
-        "Most in one sector (%)", min_value=15, max_value=50, step=5,
+        "Most in one sector (%)", min_value=_SC[0], max_value=_SC[1], step=5,
         value=_risk("cfg_sc"), key="cfg_sc",
     )
     remember("cfg_sc", int(new_sc))
     new_stc = rc.slider(
-        "Most in one stock (%)", min_value=2, max_value=15, step=1,
+        "Most in one stock (%)", min_value=_STC[0], max_value=_STC[1], step=1,
         value=_risk("cfg_stc"), key="cfg_stc",
     )
     remember("cfg_stc", int(new_stc))
@@ -604,7 +590,7 @@ def _section_portfolio_risk() -> None:
     )
     remember("cfg_lf", bool(new_lf))
     new_lfv = st.number_input(
-        "Floor (₹ Cr a day)", min_value=1, max_value=500, step=1,
+        "Floor (₹ Cr a day)", min_value=_LFV[0], max_value=_LFV[1], step=1,
         value=int(_risk("cfg_lfv")), key="cfg_lfv", disabled=not new_lf, width=220,
     )
     remember("cfg_lfv", int(new_lfv))
@@ -736,7 +722,7 @@ def _section_rules() -> None:
 def _day(value) -> str:
     """The log's ISO date as 1 Oct 2026; a dash when it is missing or unreadable."""
     try:
-        return pd.Timestamp(value).strftime("%-d %b %Y")
+        return _fmt.date(pd.Timestamp(value))
     except (TypeError, ValueError):
         return "–"
 
@@ -763,7 +749,7 @@ def _section_data_health(rank_df: pd.DataFrame) -> None:
                 {
                     "Date": _day(e.get("date")),
                     "Symbol": e.get("symbol", "–"),
-                    "Move": f"{_fmt.pct(_move * 100, fraction=False)}" if _move is not None else "–",
+                    "Move": _fmt.pct(_move) if _move is not None else "–",
                     # A null ratio in the log raised TypeError on the format
                     # and took the Configuration page down.
                     "Ratio": (
@@ -883,5 +869,6 @@ def render_config_view(rank_df: pd.DataFrame) -> None:
     # The page says the prices' date "is in the line at the foot of the page" (Data health), so it carries one:
     # the prices' date the header pill reads, "Data to <date> · NSE" (S173 rule 7). It had none (found 25 Nov 2026:
     # with a late source the pill drops "closes of", and the page then named no session at all).
-    prices = next((i for i in data_freshness() if i.get("label") == "Prices"), None)
+    # Guarded as the table above is: an unguarded call here took the whole page down (S264 C08-029).
+    prices = next((i for i in freshness_or_unknown("Configuration footer") if i.get("label") == "Prices"), None)
     render_data_quality_footer(as_of=prices.get("date") if prices else None)

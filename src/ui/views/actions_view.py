@@ -99,19 +99,6 @@ def _edit_holdings() -> None:
                         st.rerun()
 
 
-def _book_equity(book, record, rank_df, adj_close, benchmark_close, system) -> pd.Series | None:
-    """The model book's daily value to today (src/ui/book_series.py), for buy sizing."""
-    from src.engine.systems import inception, ledger_path
-    from src.engine.track_record import load_ledger
-    from src.ui.book_series import book_series
-    try:
-        ledger = load_ledger(ledger_path(system), inception(system))
-    except (ValueError, OSError):
-        return (record or {}).get("equity_curve")
-    series = book_series(book, record, ledger, rank_df, adj_close, benchmark_close, MODEL_BOOK_CAPITAL)
-    return series.equity if series is not None else (record or {}).get("equity_curve")
-
-
 def render_actions_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame,
                         benchmark_close: pd.Series | None,
                         model_book_note: str | None = None,

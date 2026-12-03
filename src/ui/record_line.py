@@ -4,6 +4,7 @@ the line chart that shows them, the band shaded and the two extremes labelled.
 """
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 
 import pandas as pd
@@ -30,12 +31,25 @@ def facts(series: pd.Series, as_of: pd.Timestamp | None = None, since: pd.Timest
             "since": r.index[0], "series": r}
 
 
+_FIGURE = re.compile(r"-?\d+(?:\.\d+)?")
+
+
+def shown_value(fmt: Callable[[float], str], v: float) -> float:
+    """The figure `fmt` shows for v, as a number: "−3.0%" is -3.0, "+1,234.5 pts" 1234.5, "₹2,906" 2906. Read
+    from the text, so two figures that read the same compare equal (S203 rule 4). `float(fmt(v).rstrip("%"))`
+    raised on the house minus, a "+", a grouping comma or a "₹" (S264 C06-023). `fmt` gives one figure in one
+    unit; a text with no figure ("–") gives v itself."""
+    t = str(fmt(v)).replace(_fmt.MINUS, "-").replace(",", "")
+    m = _FIGURE.search(t)
+    return float(m.group()) if m else float(v)
+
+
 def words(x: dict, fmt: Callable[[float], str], since_words: str) -> str:
     """"Below its usual range of 21.0 to 22.9, the middle half of days since 31 Mar 2021. The highest was 33.6, in
     April 2021; the lowest 18.9, in June 2022. Down from 22.8 a year ago." Compared as shown, so a figure that
     reads the same is "level"."""
     now, lo, hi = (fmt(v) for v in (x["now"], x["q25"], x["q75"]))
-    shown = lambda v: float(fmt(v).rstrip("%"))  # noqa: E731
+    shown = lambda v: shown_value(fmt, v)  # noqa: E731
     n, a, b = shown(x["now"]), shown(x["q25"]), shown(x["q75"])
     where = "Inside its usual range" if a <= n <= b else "Below its usual range" if n < a else "Above its usual range"
     out = (f"{where} of {lo} to {hi}, the middle half of days since {since_words}. "
@@ -48,14 +62,18 @@ def words(x: dict, fmt: Callable[[float], str], since_words: str) -> str:
 
 def chart_spec(x: dict, name: str, fmt: Callable[[float], str], yfmt: str = "num", nd: int = 2) -> dict:
     """The "lines" spec: the record as one ink line, the usual range shaded and named, the extremes labelled.
-    The caller adds its "range" (S193 H: every date chart states the range it opens on)."""
+    The caller adds its "range" (S193 H: every date chart states the range it opens on).
+
+    The values go as they are, and the kit rounds them once, half up, to its readout's places. They were rounded
+    here first with round(), half to even, so the readout could end on another digit from the sentence and table
+    beside it (S264 C06-023: 20.249 went 20.25, then "20.3"; `fmt` gives "20.2"). `nd` is kept for the callers."""
     r = x["series"]
     spec = {"dates": [f"{d:%Y-%m-%d}" for d in r.index], "yfmt": yfmt,
-            "series": [{"name": name, "color": "ink", "values": [round(float(v), nd) for v in r], "width": 1.6}],
-            "bands": [{"from": round(x["q25"], nd), "to": round(x["q75"], nd), "color": "fill",
+            "series": [{"name": name, "color": "ink", "values": [float(v) for v in r], "width": 1.6}],
+            "bands": [{"from": float(x["q25"]), "to": float(x["q75"]), "color": "fill",
                        "label": f"usual range, {fmt(x['q25'])} to {fmt(x['q75'])}"}],
-            "marks": [{"date": f"{x['hi_d']:%Y-%m-%d}", "v": round(x["hi"], nd), "label": f"{fmt(x['hi'])}, {x['hi_d']:%b %Y}"},
-                      {"date": f"{x['lo_d']:%Y-%m-%d}", "v": round(x["lo"], nd), "label": f"{fmt(x['lo'])}, {x['lo_d']:%b %Y}",
+            "marks": [{"date": f"{x['hi_d']:%Y-%m-%d}", "v": float(x["hi"]), "label": f"{fmt(x['hi'])}, {x['hi_d']:%b %Y}"},
+                      {"date": f"{x['lo_d']:%Y-%m-%d}", "v": float(x["lo"]), "label": f"{fmt(x['lo'])}, {x['lo_d']:%b %Y}",
                        "below": True}],
             "levels": []}
     return spec

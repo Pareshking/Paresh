@@ -110,8 +110,10 @@ with app_import_guard():
 
             if hasattr(_mem_old, "clear_module_memos"):
                 _mem_old.clear_module_memos(sys.modules)
-        except Exception:  # noqa: BLE001
-            pass
+        except Exception:  # noqa: BLE001 -- the memos stay (memory, not numbers); the log says why (S264 C01-008)
+            # The project's logger by name: the src modules are being dropped in this window.
+            import logging
+            logging.getLogger("nse_momentum").warning("Module memos not cleared", exc_info=True)
         for _name in [n for n in sys.modules if n in ("src", "r2") or n.startswith(("src.", "r2."))]:
             sys.modules.pop(_name, None)
     _code_reloaded = reload_if_changed()
@@ -120,8 +122,6 @@ with app_import_guard():
     from src.core import startup_metrics as metrics
     from src.core.config import (
         DEFAULT_LOOKBACK_WEIGHTS,
-        DEFAULT_SECTOR_CAP,
-        DEFAULT_STOCK_CAP,
         DATA_DIR,
         MCAP_PR_FILE,
         REPO_MCAP_FILE,
@@ -144,6 +144,7 @@ with app_import_guard():
         fetch_benchmark_history,
         get_market_regime,
         TOTAL_MARKET_REGIME,
+        warm_regime,
     )
     from src.loaders.tv_loader import load_tv_classification
     from src.loaders.screener_cache import fetch_screener_store as _fetch_screener_store
@@ -163,8 +164,7 @@ with app_import_guard():
         render_header_kpi_bar,
     )
     from src.ui import page_kit as kit
-    from src.engine import liquidity
-    from src.ui import system_param, watchlist_store
+    from src.ui import risk_settings, system_param, watchlist_store
     from src.ui.theme import inject_custom_css
     from src.ui.widget_state import resolve
     from src.ui.views.backtest_view import render_backtest_view
@@ -248,8 +248,8 @@ if "cfg_indices" not in st.session_state:
 # settings, silently, on the next run. See src/ui/widget_state.py.
 selected_indices = st.session_state["cfg_indices"]
 raw_w = [
-    resolve(f"cfg_w{i}", float(DEFAULT_LOOKBACK_WEIGHTS[i - 1]), lo=0.0, hi=1.0)
-    for i in range(1, 6)
+    resolve(f"cfg_w{i}", float(default), lo=0.0, hi=1.0)
+    for i, default in enumerate(DEFAULT_LOOKBACK_WEIGHTS, start=1)
 ]
 total_w = sum(raw_w)
 if total_w <= 0:
@@ -271,12 +271,11 @@ weights = tuple(w / total_w for w in raw_w)
 # can describe one vector while a session-state fault hands the engine another.
 metrics.note("ranking_weights", [round(w, 6) for w in weights])
 
-# Defaults from config, the same constants the Configuration tab renders with.
-sector_cap = resolve("cfg_sc", round(DEFAULT_SECTOR_CAP * 100), lo=15, hi=50) / 100.0
-stock_cap = resolve("cfg_stc", round(DEFAULT_STOCK_CAP * 100), lo=2, hi=15) / 100.0
+# The Configuration tab's own table of defaults and ranges (risk_settings.RISK).
+sector_cap = risk_settings.risk("cfg_sc") / 100.0
+stock_cap = risk_settings.risk("cfg_stc") / 100.0
 # The liquidity floor, ₹ Cr of 20-day average traded value; 0 when off.
-liquidity_floor_cr = (float(resolve("cfg_lfv", liquidity.DEFAULT_FLOOR_CR, lo=1, hi=500))
-                      if resolve("cfg_lf", False) else 0.0)
+liquidity_floor_cr = float(risk_settings.risk("cfg_lfv")) if risk_settings.risk("cfg_lf") else 0.0
 
 
 # ── Cached Data Pipeline ─────────────────────────────────────────────────────
@@ -871,11 +870,13 @@ def load_all_data(indices: list[str], system: str = SYSTEM_750):
         # stood beside 27 Nov prices, JLHL ₹8,430 Cr against NSE's ₹11,320 Cr (S236).
         return pd.concat([caps, extra_loader.system_market_caps(extra_syms)]) if extra_syms else caps
 
-    # mcaps + regime have no dependency on price_history — submit them to
-    # background threads so the three fetches overlap on cold start.
+    # mcaps + the regime's closes have no dependency on price_history — submit them to
+    # background threads so the three fetches overlap on cold start. The regime itself is
+    # computed after the prices, bounded by their last session (S216); the pool only reads its
+    # closes into the cache (S264 C01-003: it computed an unbounded regime that was always replaced).
     with concurrent.futures.ThreadPoolExecutor(max_workers=3) as _pool:
         _fut_mcaps = _pool.submit(_mcaps_for_system)
-        _fut_regime = _pool.submit(get_market_regime, TOTAL_MARKET_REGIME)
+        _fut_regime = _pool.submit(warm_regime, TOTAL_MARKET_REGIME)
         # Nothing about the download depends on the prices below, only the
         # CHECK does -- so it overlaps the price work instead of following it.
         # Each system has its own table (scripts/precompute_systems.py).
@@ -977,7 +978,7 @@ def load_all_data(indices: list[str], system: str = SYSTEM_750):
         with metrics.stage("market_caps"):
             mcaps = _fut_mcaps.result()
         with metrics.stage("market_regime"):
-            regime = _fut_regime.result()
+            _fut_regime.result()
         with metrics.stage("ranking_snapshot_fetch"):
             _fetched_ranking = _fut_ranking.result()
 
@@ -1053,7 +1054,6 @@ def load_all_data(indices: list[str], system: str = SYSTEM_750):
         "low_prices": low_p,
         "volume_data": vol_p,
         "open_prices": open_p,
-        "regime_data": regime,
         "idx_info": idx_info,
     }
 
@@ -1064,17 +1064,27 @@ with st.spinner("Loading market data…"):
         # ?sys= keeps the choice across a stock link's reload (system_param).
         system = system_param.current()
         data = None
+        # A raise here showed Streamlit's exception box, not the page's own message, and the start-up metrics
+        # were never published (S264 C01-032): it is caught, logged with its traceback, and reported below.
+        _load_error = False
         try:
             data = load_all_data(selected_indices, system)
-        except Exception as exc:
+        except Exception:  # noqa: BLE001 -- reported below as data_init_error
             if system == SYSTEM_750:
-                raise
-            logger.warning("%s failed to load (%s).", system, type(exc).__name__)
+                _load_error = True
+                logger.exception("%s failed to load.", system)
+            else:
+                logger.warning("%s failed to load.", system, exc_info=True)
         if system != SYSTEM_750 and (not data or data["rank_df"].empty):
             st.warning(f"{SYSTEM_NAMES[system]} could not be loaded just now, so the app shows "
                        "Nifty 750.")
             system = SYSTEM_750
-            data = load_all_data(selected_indices, system)
+            try:
+                data = load_all_data(selected_indices, system)
+            except Exception:  # noqa: BLE001 -- reported below as data_init_error
+                _load_error = True
+                data = None
+                logger.exception("%s failed to load.", system)
         # The chosen system, not a fallback, is what the address keeps.
         system_param.sync_url(system_param.current())
 
@@ -1101,7 +1111,7 @@ def _emit_startup_metrics(outcome: str) -> None:
 
 if not data:
     st.error("Prices could not be loaded just now, so no page can be shown. Nothing saved is lost; reload in a minute.")
-    _emit_startup_metrics("data_init_failed")
+    _emit_startup_metrics("data_init_error" if _load_error else "data_init_failed")
     st.stop()
 
 # `calc` is None whenever the precomputed ranking was accepted, which is the
@@ -1118,13 +1128,13 @@ if deep_adj_close is None or deep_adj_close.empty:
 high_prices = data["high_prices"]
 low_prices = data["low_prices"]
 volume_data = data["volume_data"]
-regime_data = data["regime_data"]
-# One session for the header and the page under it (S216): the regime was computed before the prices
-# were known, so read it again up to their last session when the index has a later close.
+# One session for the header and the page under it (S216): Nifty Total Market (S165), the line the Market
+# page reads, bounded by the prices' last session when there are prices.
 if adj_close is not None and not adj_close.empty:
     _last_px = adj_close.index.max()
-    # Nifty Total Market (S165), the line the Market page reads; always bounded by the prices' session.
     regime_data = get_market_regime(TOTAL_MARKET_REGIME, end=f"{_last_px:%Y-%m-%d}")
+else:
+    regime_data = get_market_regime(TOTAL_MARKET_REGIME)
 
 
 # An empty ranking is a pipeline failure, not a view to render. Twelve tabs of
@@ -1167,14 +1177,10 @@ rank_df = _with_tv(rank_df)
 # Owner, 2026-09-27: three systems in one app, chosen in Configuration, and
 # every page follows the choice. The data above is the chosen system's.
 if system in (SYSTEM_NANO, SYSTEM_COMBINED):
-    # The Nifty 1000 keeps NSE's industry: NSE's list names one for all 1,000 (S175).
-    # One taxonomy per system. NSE's industry names exist only for the 750, so
-    # Combined would mix two (37 "industries" where there are ~20): Nano Cap
-    # and Combined group every stock by its TradingView sector, falling back
-    # to the list's industry where TradingView has none.
-    _blank = rank_df["TV_Sector"].fillna("") == ""
-    rank_df.loc[_blank, "TV_Sector"] = rank_df.loc[_blank, "Industry"]
-    rank_df["Industry"] = rank_df["TV_Sector"]
+    # One taxonomy per system (actions.system_industry): Nano Cap and Combined group every stock by its
+    # TradingView sector, the list's industry where TradingView has none; the 1000 keeps NSE's industry (S175).
+    from src.engine.actions import system_industry
+    rank_df["Industry"] = rank_df["TV_Sector"] = system_industry(rank_df["Industry"], rank_df["TV_Sector"], system)
 system_name = SYSTEM_NAMES[system]
 
 

@@ -238,19 +238,6 @@ def month_end_trail(monthly: pd.Series, as_of: pd.Timestamp) -> list[float | Non
     return out
 
 
-def direction(trail: list[float | None], higher_is_better: bool = True, tol: float = 0.5) -> str:
-    """'up', 'down', 'v' (fell then recovered), 'flat' on the 1m→now step."""
-    a, b, c = trail
-    if b is None or c is None:
-        return "flat"
-    if abs(c - b) < tol:
-        return "flat"
-    rising = c > b
-    if a is not None and rising and b < a and abs(c - a) <= max(tol * 4, abs(a) * 0.1):
-        return "v"
-    return "up" if rising == higher_is_better else "down"
-
-
 # ── 4. Money flows ───────────────────────────────────────────────────────────
 
 
@@ -499,13 +486,13 @@ def typical_stock(prices: pd.DataFrame, market: pd.Series, as_of: pd.Timestamp,
     for m in windows:
         start = as_of - pd.DateOffset(months=m)
         mk = window_return(market, start, as_of)
-        e_ = pi.window_return(ew, start, as_of)
+        e_ = window_return(ew, start, as_of)   # percent, as the market's beside it (S264 C04-037)
         d0, d1 = on_or_before(px.index, start), on_or_before(px.index, as_of)
         # Each stock's last close in the week to each date, as Market reads it (S193 A11, owner 25 Nov 2026).
         r = ((mq.last_close_in_week(px, d1) / mq.last_close_in_week(px, d0) - 1) * 100).dropna() \
             if d0 is not None and d1 is not None else pd.Series(dtype=float)
         out["market"].append(mk)
-        out["equal_weight"].append(None if e_ is None else e_ * 100)
+        out["equal_weight"].append(e_)
         out["median"].append(float(r.median()) if len(r) else None)
         out["beat_share"].append(float((r > mk).mean() * 100) if len(r) and mk is not None else None)
     return out

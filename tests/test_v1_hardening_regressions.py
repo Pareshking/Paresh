@@ -69,6 +69,8 @@ _REVIEWED_FORWARD_FILLS = {
     "src/engine/after_tax.py": 1,            # each holding's last price at the end of the replay
     "src/engine/backtest_page.py": 1,        # a series put on the chart's dates
     "src/engine/backtester.py": 2,           # holdings on their last print; the benchmark on the price calendar
+    "src/engine/book_accounting.py": 2,      # prices at the fill and the last two sessions (from portfolio_view,
+                                             # S264 C09-015)
     "src/engine/book_risk.py": 1,            # returns on the last print, as the backtester values holdings
     "src/engine/calendar_momentum.py": 2,    # the anchor price, limit=ANCHOR_STALENESS_LIMIT
     "src/engine/market_questions.py": 1,     # a stock's last close in the week
@@ -80,7 +82,7 @@ _REVIEWED_FORWARD_FILLS = {
     "src/ui/views/dashboard_home_view.py": 1,    # a breadth line on the chart's dates
     "src/ui/views/market_questions_view.py": 2,  # chart series on one index
     "src/ui/views/portfolio_page.py": 3,     # the market series on the equity curve's dates
-    "src/ui/views/portfolio_view.py": 6,     # prices at the fill, and the benchmark on the equity dates
+    "src/ui/views/portfolio_view.py": 4,     # holdings from the fill on, and the benchmark on the equity dates
 }
 
 

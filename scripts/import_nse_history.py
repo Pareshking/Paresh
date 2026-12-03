@@ -168,9 +168,13 @@ def main(argv=None) -> int:
                               since=args.since, until=args.until, max_minutes=args.max_minutes,
                               refresh=args.refresh, workers=args.workers)
     print(f"MIRROR_IMPORT published={stats['published']} skipped={stats['skipped']} "
-          f"failed={len(stats['failed'])} left={stats['left']}")
+          f"copies={stats.get('copies', 0)} failed={len(stats['failed'])} left={stats['left']}")
     for line in stats["failed"][:20]:
         print(f"  FAILED {line}")
+    # A session that failed to publish failed the run; it exited 0 however many did (S264 C11-017).
+    if stats["failed"]:
+        print(f"::error::{len(stats['failed'])} session(s) not published; a re-run publishes only what R2 lacks")
+        return 1
     return 0
 
 

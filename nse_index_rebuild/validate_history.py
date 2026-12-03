@@ -5,10 +5,8 @@ Fails on any difference. This is the guard against the class of bug where a chan
 """
 import json, os, sys
 import reverse2, export_pit
+from common import KEY
 
-KEY = {"NIFTY_50": "nifty_50", "NIFTY_NEXT_50": "nifty_next_50", "NIFTY_MIDCAP_150": "nifty_midcap_150",
-       "NIFTY_SMALLCAP_250": "nifty_smallcap_250", "NIFTY_MICROCAP_250": "nifty_microcap_250",
-       "NIFTY_TOTAL_MARKET": "nifty_total_market", "NIFTY_500": "nifty_500"}
 PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "membership_history.json")
 
 def main():

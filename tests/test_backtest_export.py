@@ -9,7 +9,6 @@ import io
 import re
 import zipfile
 
-import numpy as np
 import pandas as pd
 import pytest
 
@@ -22,21 +21,13 @@ from src.engine.backtest_export import (
     trades_table,
 )
 from src.engine.backtester import run_backtest
+from tests._synthetic import walk
 
 SECTORS = {f"S{i}": ("Banks" if i < 4 else "IT" if i < 8 else "Auto") for i in range(12)}
 
 
-def _prices(seed: int = 11, n: int = 900, cols: int = 12, end: str = "2026-08-18"):
-    rng = np.random.default_rng(seed)
-    idx = pd.bdate_range(end=end, periods=n)
-    return pd.DataFrame(
-        100 * np.exp(np.cumsum(rng.normal(0.0006, 0.02, (n, cols)), axis=0)),
-        index=idx, columns=[f"S{i}" for i in range(cols)],
-    )
-
-
 def _run(tag="exp", **kw):
-    px = _prices()
+    px = walk(900, 12, 11, end="2026-08-18")
     args = dict(top_n=4, rebal_freq=21, ema_period=20, high_pct=0.0, stock_cap=0.4,
                 sector_cap=0.6, cost_bps=30.0, buffer_n=6, sector_map=SECTORS)
     args.update(kw)

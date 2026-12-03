@@ -21,8 +21,21 @@ import pandas as pd
 # "1M Return" ... "12M Return": the ranking keeps these as fractions (0.0752 for +7.5%).
 FRACTION_COLUMN = re.compile(r"^\d+M Return$")
 KEEP_FOUR = frozenset({"Score"})
-# Emoji and pictographs, the variation selector that makes a symbol an emoji, and the joiner.
-_EMOJI = re.compile("[\U0001F000-\U0001FAFF☀-➿⬀-⯿️‍]")
+# Emoji and pictographs, the media-control symbols (⏩-⏺: ⏸ is the ranking's carried mark), the variation
+# selector that makes a symbol an emoji, and the joiner.
+_EMOJI = re.compile("[\U0001F000-\U0001FAFF☀-➿⬀-⯿⏩-⏺️‍]")
+GAP_MARK = "🔴"      # momentum.py's data-gap flag (more than GAP_FLAG_PCT of the closes carried forward)
+
+
+def gap_words(v) -> str:
+    """The "Data Gap" cell in words, as the Screener's own labels read: "Gap", "ranked on its last print", both
+    joined by "; ", or "" for a clean row. The strip below turned a 🔴 into "" and left ⏸ in the file (S264
+    C06-012)."""
+    from src.engine.momentum import CARRIED_MARK
+    if not isinstance(v, str):
+        return v
+    words = (["Gap"] if GAP_MARK in v else []) + (["ranked on its last print"] if CARRIED_MARK in v else [])
+    return "; ".join(words)
 
 
 def tidy(frame: pd.DataFrame, fractions: tuple[str, ...] = ()) -> pd.DataFrame:
@@ -38,6 +51,8 @@ def tidy(frame: pd.DataFrame, fractions: tuple[str, ...] = ()) -> pd.DataFrame:
     for col in out.columns:
         if pd.api.types.is_float_dtype(out[col]):
             out[col] = out[col].round(4 if str(col) in KEEP_FOUR else 2)
+        elif str(col) == "Data Gap":
+            out[col] = out[col].map(gap_words)
         elif pd.api.types.is_object_dtype(out[col]) or pd.api.types.is_string_dtype(out[col]):
             out[col] = out[col].map(lambda v: _EMOJI.sub("", v).strip() if isinstance(v, str) else v)
     return out.rename(columns=renames)

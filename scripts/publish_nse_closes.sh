@@ -24,5 +24,7 @@ python scripts/r2_publish.py \
 tmp="$(mktemp -d)"
 cp "$SRC" "$tmp/nse_closes.parquet"
 gh release upload data-latest "$tmp/nse_closes.parquet" --repo "$GITHUB_REPOSITORY" --clobber
-python scripts/r2_audit.py --dataset nse/closes_2y --as-of \
-  "$(python -c 'import pandas as pd; print(pd.read_parquet("data/nse_prices/closes.parquet").index.max().date())')"
+# On its own line, so set -e stops the script when the date cannot be read: inside the argument a
+# failure passed --as-of "" and r2_audit fell back to the newest pointer (S264 C12-014).
+as_of="$(python -c 'import pandas as pd; print(pd.read_parquet("data/nse_prices/closes.parquet").index.max().date())')"
+python scripts/r2_audit.py --dataset nse/closes_2y --as-of "$as_of"

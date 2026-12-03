@@ -16,6 +16,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from research_common import beats, gains, period_bounds  # noqa: E402
 from rs_supertrend import run, stats, supertrend_bull  # noqa: E402
 from src.engine import index_universe as iu  # noqa: E402
 
@@ -26,8 +27,7 @@ DAILY = (1 + CASH) ** (1 / 252) - 1
 
 def replay(tb: pd.DataFrame, pf: pd.DataFrame, bull: pd.DataFrame | None) -> pd.Series:
     tb = tb[tb["Action"].str.contains("BUY|HOLD")].copy()
-    tb["s"] = pd.to_datetime(tb["Period Start"])
-    tb["e"] = pd.to_datetime(tb["Period"].str.split("→").str[1].str.strip(), format="%d %b %Y")
+    tb["s"], tb["e"] = period_bounds(tb)
     dates = pf.index
     level, out = 1.0, []
     for (s, e), g in tb.groupby(["s", "e"], sort=True):
@@ -68,8 +68,8 @@ def main(close_path: str) -> None:
     exits["RS below its 50D EMA"] = rs > rs.ewm(span=50, adjust=False, min_periods=30).mean()
     for name, bull in exits.items():
         x = stats(replay(tb, pf, bull))
-        d = {k: x[k] - ps[k] for k in ("a year %", "2010-17 %", "2018-26 %")}
-        ok = all(v >= 0.5 for v in d.values()) and x["worst fall %"] >= ps["worst fall %"]
+        d = gains(x, ps)
+        ok = beats(x, ps)
         print(f"  {name:26s} run {d['a year %']:+.2f}  2010-17 {d['2010-17 %']:+.2f}  2018-26 {d['2018-26 %']:+.2f} pts;"
               f" max drawdown {x['worst fall %']:.1f}%  {'PASS' if ok else 'fail'}")
 

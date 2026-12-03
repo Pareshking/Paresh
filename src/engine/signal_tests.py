@@ -30,6 +30,7 @@ THIN_SHARE = 40             # breadth thin: at most this % of the Nifty 500 abov
 JUMP_PTS = 15               # participation jump: the 50D share up this many points in a month
 REBOUND_JUMP_PTS = 5        # sharp rebound: up this many points from the 52W high in a month ...
 REBOUND_WITHIN_PCT = 3      # ... to within this % of the high
+QUALIFY_QUARTER = 0.25      # few stocks qualify: at or below this quantile of the month-end shares
 
 
 @dataclass
@@ -82,6 +83,13 @@ def run(key: str, name: str, state: pd.Series, lead: pd.Series, claim: str) -> R
                   int(len(d)), (round(halves[0], 2), round(halves[1], 2)), str(d.index[0]), str(d.index[-1]), bool(ok))
 
 
+def qualify_cut(qualified: pd.Series) -> float:
+    """The "few stocks qualify" line: the bottom quarter of every month-end share in data/momentum_health.csv, in
+    the units given. The test and the Dashboard's row both read it here (S264 C08-042: the row once added today's
+    reading to the record before taking the quarter)."""
+    return float(qualified.dropna().quantile(QUALIFY_QUARTER))
+
+
 def month_end_values(series: pd.Series, through: pd.Period | None = None) -> pd.Series:
     """The last reading of each month, by Period; months after `through` dropped."""
     s = series.dropna().sort_index()
@@ -106,7 +114,7 @@ def all_tests(spreads: pd.DataFrame, n500: pd.Series, fpi_daily: pd.Series | Non
     q = pd.Series(pd.to_numeric(spreads["qualified"], errors="coerce").values,
                   index=pd.PeriodIndex(spreads["month"], freq="M") - 1).dropna()
     out["qualify"] = run("qualify", "Few stocks qualify: bottom quarter of month-ends",
-                         q <= q.quantile(0.25), lead, "weaker")
+                         q <= qualify_cut(q), lead, "weaker")
     if fpi_daily is not None and len(fpi_daily):
         fm = fpi_daily.groupby(fpi_daily.index.to_period("M")).sum()
         fm = fm[fm.index <= through]

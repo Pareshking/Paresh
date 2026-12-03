@@ -13,8 +13,10 @@ import streamlit as st
 from src.core.market_time import PRICES_DUE
 from src.core.types import MarketRegime, RegimeData, SignalAlert
 from src.engine.momentum import NEAR_HIGH_GAP_PCT
-from src.ui.theme import is_tick_true
+from src.core.ticks import is_tick_true
+from src.ui.page_titles import PAGE_TITLES
 from src.loaders.app_pack import resolve as _pack
+from src.core.logger import logger
 
 
 
@@ -98,12 +100,31 @@ def compute_signals(rank_df: pd.DataFrame) -> list[SignalAlert]:
 
 
 
-def _status_pill_html() -> str:
-    """Green "Prices · closes of 25 Sep", or amber naming the stale source."""
+# What a page shows when the freshness itself cannot be read: the undated Prices item, which `data_freshness`
+# already counts as stale ("an undated snapshot could be any age, which is the definition of stale"). A failed
+# check read as no warning at all, so the pages looked current exactly when nothing had been checked (S264
+# C06-008, C08-029, C09-042).
+_UNCHECKED = {"label": "Prices", "as_of": "date unknown", "date": None, "behind": None, "stale": True}
+
+
+def unchecked_freshness(where: str) -> list[dict]:
+    """The items a page uses when `data_freshness()` raised: logged, and the undated Prices item."""
+    logger.warning("%s: data freshness could not be read", where, exc_info=True)
+    return [dict(_UNCHECKED)]
+
+
+def freshness_or_unknown(where: str = "page") -> list[dict]:
+    """`data_freshness()`, or the undated Prices item, logged, when it fails."""
     try:
-        items = data_freshness()
-    except Exception:
-        items = []
+        return data_freshness()
+    except Exception:  # noqa: BLE001 -- the freshness is a warning, never a reason to lose the page
+        return unchecked_freshness(where)
+
+
+def _status_pill_html() -> str:
+    """Green "Prices · closes of 25 Sep", or amber naming the stale source ("Late: Prices · date unknown" when the
+    dates cannot be read)."""
+    items = freshness_or_unknown("Header pill")
     stale = [i for i in items if i.get("stale")]
     prices = next((i for i in items if i.get("label") == "Prices"), None)
     word = ""
@@ -124,15 +145,13 @@ def _status_pill_html() -> str:
 
 
 # One flat list, no group headings (owner, 21 Nov 2026: "do we need such sections in
-# the menu? remove them"). The menu lists every page in this order.
-_MENU_ORDER = ("Dashboard", "Actions", "Screener", "Portfolio", "Market", "Indices", "Sectors",
-               "Watchlist", "Backtest", "Configuration", "Guide")
+# the menu? remove them"). The menu lists every page in PAGE_TITLES' order.
 # On a desktop the top bar links every page and the menu button is hidden
 # (owner, 21 Nov 2026: "entire menu will be there on desktop site, mobile site
 # will continue to serve hamburger menu"); the prices date sits at the right end
 # of that row (S219 1, owner 23 Nov 2026: "to save space"). Below 1024 px the
 # menu is the only navigation and the date stays beside it.
-_QUICK_PAGES = _MENU_ORDER
+_QUICK_PAGES = PAGE_TITLES
 
 
 # The header says what it measures (owner, 8 Nov 2026): "Nifty Total Market 2.9% above
@@ -259,7 +278,7 @@ def render_header_kpi_bar(
                     # reorder the menu.
                     _by_title = {getattr(x, "title", ""): x for x in nav_pages}
                     _placed = set()
-                    for _p in (_by_title[t] for t in _MENU_ORDER if t in _by_title):
+                    for _p in (_by_title[t] for t in PAGE_TITLES if t in _by_title):
                         _placed.add(id(_p))
                         _state = "navon" if _p is active_page else "navoff"
                         with st.container(key=f"{_state}_menu_{getattr(_p, 'url_path', '') or 'home'}",
@@ -324,6 +343,7 @@ def data_freshness() -> list[dict]:
 
     from src.core import startup_metrics as _metrics
     from src.core.market_time import ist_today, trading_days_behind
+    from src.ui import formats as _fmt     # lazily: formats imports this module
 
     facts = _metrics.snapshot().get("facts", {})
     items: list[dict] = []
@@ -366,7 +386,7 @@ def data_freshness() -> list[dict]:
         stale = behind is None or behind > tolerance
         items.append({
             "label": label,
-            "as_of": as_of.strftime("%-d %b"),
+            "as_of": _fmt.date(as_of, short=True),
             # The date itself, for callers that need a different format or the
             # year. Re-parsing "28 Aug" to get it back is how a second, subtly
             # different notion of the as-of date gets born.
@@ -436,7 +456,7 @@ def data_freshness() -> list[dict]:
             cov = str(facts.get("price_deferred_coverage") or "").strip()
             items.append({
                 "label": "Latest session",
-                "as_of": _d.strftime("%-d %b"),
+                "as_of": _fmt.date(_d, short=True),
                 "date": _d,
                 "behind": 0,
                 "is_today": _d == ist_today(),
@@ -476,6 +496,8 @@ def pending_history_notice(path=None) -> str:
     from datetime import date as _date
     from pathlib import Path
 
+    from src.ui import formats as _fmt     # lazily: formats imports this module
+
     target = Path(path) if path else Path(__file__).resolve().parents[2] / "data" / "screener_pending_history.json"
     try:
         pending = json.loads(Path(_pack(target)).read_text(encoding="utf-8")).get("symbols") or {}
@@ -486,7 +508,7 @@ def pending_history_notice(path=None) -> str:
     parts = []
     for sym, since in sorted(pending.items()):
         try:
-            parts.append(f"{sym} (since {_date.fromisoformat(str(since)).strftime('%-d %b')})")
+            parts.append(f"{sym} (since {_fmt.date(_date.fromisoformat(str(since)), short=True)})")
         except ValueError:
             parts.append(str(sym))
     return "No price history for new index member" + ("s " if len(parts) > 1 else " ") + ", ".join(parts)
@@ -494,18 +516,21 @@ def pending_history_notice(path=None) -> str:
 
 def stale_prices_notice() -> str:
     """One line naming the session the prices lack, or "" when they are current."""
+    from src.ui import formats as _fmt     # lazily: formats imports this module
+
     try:
         prices = next((i for i in data_freshness() if i.get("label") == "Prices"), None)
-    except Exception:
+    except Exception:  # noqa: BLE001 -- the header pill says "date unknown" in this case (freshness_or_unknown)
+        logger.warning("Stale-prices notice: data freshness could not be read", exc_info=True)
         return ""
     if not prices or not prices.get("stale") or prices.get("date") is None:
         return ""
-    have = prices["date"].strftime("%-d %b")
+    have = _fmt.date(prices["date"], short=True)
     due = prices.get("due")
     if due is None:
         return f"Prices stop at {have} and are behind. A background price update has failed or is late."
-    return (f"Prices stop at {have}; {due.strftime('%-d %b')}'s closes were due by "
-            f"{(due + timedelta(days=1)).strftime('%-d %b')}, {PRICES_DUE:%H:%M} IST. "
+    return (f"Prices stop at {have}; {_fmt.date(due, short=True)}'s closes were due by "
+            f"{_fmt.date(due + timedelta(days=1), short=True)}, {PRICES_DUE:%H:%M} IST. "
             "The nightly price update has failed or is late, so rankings use the older prices.")
 
 

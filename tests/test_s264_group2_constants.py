@@ -258,7 +258,7 @@ def test_indices_text_is_the_old_text():
                             "1 Oct 2025 would distort.")
     assert _fstring(iv, "NSE changed the earnings basis on") == (
         '<div class="dh-cap"><b>P/E</b><span>weekly; NSE changed the earnings basis on 31 Mar 2021</span></div>')
-    assert _fstring(iv, "P/E since {_dy") == "P/E since 31 Mar 2021"
+    assert _fstring(iv, "P/E since {_fmt.date") == "P/E since 31 Mar 2021"
     assert _fstring(iv, "basis change a break", name="Nifty 500") == "Nifty 500 P/E, weekly, the 2021 basis change a break"
     assert _fstring(iv, "NSE changed the basis on") == (
         '<div class="dh-cap"><b>P/B</b><span>weekly; NSE changed the basis on 29 Sep 2023 and 23 Sep 2024</span></div>')

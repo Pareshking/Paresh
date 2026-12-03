@@ -254,6 +254,22 @@ def _load(path: Path) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def keep_hand_entries(built: dict[str, Any], existing: dict[str, Any] | None) -> dict[str, Any]:
+    """The rebuilt ledger with the entries people add by hand kept from the file it replaces.
+
+    Only `notices` and `placeholder_notices` come from the PDFs. `symbol_aliases` and `known_unexplained` are
+    typed in, some into the file itself (ICICIPRULI -> ICICILIFE on 24 Nov 2026, S129 c, as check_symbol_changes.py
+    tells people to do), so a rebuild that wrote only the code's copies dropped them, and the next `apply`
+    rewrote membership_history.json's `aliases` without them (S264 C11-014). An entry on file wins over the
+    code's entry of the same symbol, since it is the one someone last edited."""
+    if not existing:
+        return built
+    out = dict(built)
+    for key in ("symbol_aliases", "known_unexplained"):
+        out[key] = {**(built.get(key) or {}), **(existing.get(key) or {})}
+    return out
+
+
 def _save(path: Path, data: dict[str, Any]) -> None:
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
@@ -299,7 +315,8 @@ def main() -> int:
     args = ap.parse_args()
 
     if args.cmd == "ledger":
-        ledger = build_ledger(args.pdf_dir)
+        existing = _load(args.out) if args.out.exists() else None
+        ledger = keep_hand_entries(build_ledger(args.pdf_dir), existing)
         _save(args.out, ledger)
         print(f"{len(ledger['notices'])} notices with a Total Market table, "
               f"{len(ledger['placeholder_notices'])} placeholder notices -> {args.out}")

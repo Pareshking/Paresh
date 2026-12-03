@@ -14,20 +14,16 @@ from __future__ import annotations
 import argparse
 import sys
 import tempfile
-from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
+from src.core.market_time import ist_today  # noqa: E402
 from src.loaders import app_pack as ap  # noqa: E402
 
 KEY_ROOT = "archive/app/pack"
-
-
-def ist_today() -> str:
-    return (datetime.now(UTC) + timedelta(hours=5, minutes=30)).date().isoformat()
 
 
 def current(reader) -> bytes | None:
@@ -49,7 +45,19 @@ def differences(pack: dict[str, bytes], root: Path, files=ap.FILES) -> list[str]
     return out
 
 
+def missing_from(root: Path, files=ap.FILES) -> list[str]:
+    """Listed files the checkout does not hold. `ap.build` leaves such a file out of the pack, and `differences`
+    counts "absent from both" as a match, so without this a pack short of a page's file published and the check
+    printed "All N files ... match" (S264 C10-009). Every listed file is committed (tests/test_app_pack.py)."""
+    return [rel for rel in files if not (root / rel).is_file()]
+
+
 def run(reader, publish, root: Path = ROOT, check_only: bool = False, today: str | None = None) -> list[str]:
+    missing = missing_from(root)
+    for rel in missing:
+        print(f"::error::{rel}: listed in the app pack but not in the checkout; nothing is published")
+    if missing:
+        return missing
     body = ap.build(root)
     have = current(reader)
     if have != body and not check_only:
@@ -57,7 +65,7 @@ def run(reader, publish, root: Path = ROOT, check_only: bool = False, today: str
             path = Path(tmp) / "app_pack.zip"
             path.write_bytes(body)
             publish(path, dataset=ap.DATASET, source="git", key_root=KEY_ROOT, pipeline_version="app-pack",
-                    release_tag="none", as_of=today or ist_today())
+                    release_tag="none", as_of=today or ist_today().isoformat())
         print(f"Published app pack {ap.sha256(body)[:12]} ({len(body):,} bytes, {len(ap.unpack(body))} files).")
         have = current(reader)
     elif have == body:

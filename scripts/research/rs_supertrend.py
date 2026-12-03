@@ -27,6 +27,8 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from research_common import months_back  # noqa: E402
 from src.engine import index_universe as iu  # noqa: E402
 from src.engine.backtester import run_backtest  # noqa: E402
 from src.engine.metrics import drawdown  # noqa: E402
@@ -68,12 +70,6 @@ def supertrend_bull(rs: pd.DataFrame, period: int, mult: float) -> pd.DataFrame:
     return pd.DataFrame(out, index=rs.index, columns=rs.columns)
 
 
-def months_back(idx: pd.DatetimeIndex, months: int) -> np.ndarray:
-    """Position of the last session on or before each date's calendar-month-back date (-1 if none)."""
-    tgt = idx - pd.DateOffset(months=months)
-    return idx.searchsorted(tgt, side="right") - 1
-
-
 def build_gates(close: pd.DataFrame, bench: pd.Series) -> dict[str, pd.DataFrame]:
     b = bench.reindex(close.index).ffill()
     rs = close.div(b, axis=0)
@@ -109,13 +105,22 @@ def run(close, bench, gate=None, mode="both", index_key="nifty_500", start=START
     return fn("rs-test", frame, **kw)
 
 
+def halves(eq: pd.Series) -> tuple[pd.Series, pd.Series]:
+    """2010-17 and 2018-26. The second starts at the last close before HALF, so the move from the
+    last 2017 session to the first 2018 session is in it and the two halves chain to the whole
+    (S264 C14-005: it was in neither)."""
+    first = eq[eq.index < HALF]
+    return first, (eq[eq.index >= first.index[-1]] if len(first) else eq[eq.index >= HALF])
+
+
 def stats(eq: pd.Series) -> dict:
     def cagr(s):
         if len(s) < 2:
             return float("nan")
         y = (s.index[-1] - s.index[0]).days / 365.25
         return ((s.iloc[-1] / s.iloc[0]) ** (1 / y) - 1) * 100
-    return {"a year %": cagr(eq), "2010-17 %": cagr(eq[eq.index < HALF]), "2018-26 %": cagr(eq[eq.index >= HALF]),
+    h1, h2 = halves(eq)
+    return {"a year %": cagr(eq), "2010-17 %": cagr(h1), "2018-26 %": cagr(h2),
             "worst fall %": drawdown(eq).min() * 100}
 
 

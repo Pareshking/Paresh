@@ -12,6 +12,7 @@ never discarded.
 from __future__ import annotations
 
 import os
+import shutil
 import sys
 from datetime import datetime
 
@@ -21,17 +22,12 @@ import pandas as pd
 
 from src.core import startup_metrics as metrics
 from src.core.config import SCREENER_DEEP_HISTORY_DAYS, SCREENER_DELAY_S
-from src.core.market_time import session_is_complete
 from src.loaders import screener_loader as sl
 from src.loaders.indices_loader import fetch_indices_data
 
-def _drop_unsettled(frame: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
-    if frame is None or frame.empty:
-        return frame, []
-    idx = pd.DatetimeIndex(frame.index)
-    keep = [session_is_complete(d.date()) for d in idx]
-    dropped = [str(d.date()) for d, k in zip(idx, keep) if not k]
-    return frame.loc[keep], dropped
+# The nightly's rule, not a copy: a session is kept once Screener has settled it (22:30 IST), not at the 15:30 bell,
+# because a kept row is never overwritten (S264 C12-033: this script's copy kept it at the bell).
+from scripts.sync_screener import _drop_unsettled  # noqa: E402
 
 
 def run() -> int:
@@ -64,11 +60,38 @@ def run() -> int:
         print("Nothing came back; leaving the store untouched.")
         return 1
 
+    facts = metrics.snapshot().get("facts", {})
+    if str(facts.get("screener_run_complete")) == "no":
+        print("[ERROR] Screener stopped partway; refusing to publish bootstrap.")
+        return 1
+
     frame, dropped = _drop_unsettled(frame)
     if dropped:
         print(f"Dropped {len(dropped)} unsettled session(s): {dropped}")
 
-    merged, new_rows, preserved = sl.merge_into_store(frame)
+    # Merge into a copy and check that before the store is replaced, so a refusing run leaves the store as it was
+    # (S264 C12-033: the merge wrote the store before the checks below could refuse).
+    store = sl.SCREENER_PRICES_FILE
+    trial = store + ".bootstrap"
+    if os.path.exists(store):
+        shutil.copyfile(store, trial)
+    status = _merge_and_check(frame, trial)
+    if status:
+        if os.path.exists(trial):
+            os.remove(trial)
+        return status
+    os.replace(trial, store)
+
+    print(
+        f"[{datetime.now():%Y-%m-%d %H:%M:%S}] Screener 10Y bootstrap done "
+        f"({(datetime.now() - started).total_seconds() / 60:.1f} min)."
+    )
+    return 0
+
+
+def _merge_and_check(frame: pd.DataFrame, trial: str) -> int:
+    """Merge the fetch into the trial copy and check it: 0 when the store may be replaced by it."""
+    merged, new_rows, preserved = sl.merge_into_store(frame, path=trial)
     closes = sl.closes(merged)
     print(
         f"Store: {merged.shape[0]} sessions x {closes.shape[1]} symbols "
@@ -94,16 +117,6 @@ def run() -> int:
             f"    {str(d)[:10]} {int(coverage.loc[d]):4d}/{closes.shape[1]} "
             f"{coverage.loc[d] / closes.shape[1] * 100:5.1f}%"
         )
-
-    facts = metrics.snapshot().get("facts", {})
-    if str(facts.get("screener_run_complete")) == "no":
-        print("[ERROR] Screener stopped partway; refusing to publish bootstrap.")
-        return 1
-
-    print(
-        f"[{datetime.now():%Y-%m-%d %H:%M:%S}] Screener 10Y bootstrap done "
-        f"({(datetime.now() - started).total_seconds() / 60:.1f} min)."
-    )
     return 0
 
 

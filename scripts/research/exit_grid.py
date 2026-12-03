@@ -17,7 +17,8 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from exit_rules import curve, verdict  # noqa: E402
+from exit_rules import verdict  # noqa: E402
+from research_common import curve  # noqa: E402
 from rs_supertrend import run, stats  # noqa: E402
 
 EMAS = (50, 100, 150, 200, 250)

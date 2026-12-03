@@ -102,6 +102,12 @@ def problems(rows: list[dict]) -> list[str]:
     for r in rows:
         if abs((r["exchange_buy"] - r["exchange_sell"]) - r["exchange_net"]) > 1.0:
             bad.append(f"{r['date']}: purchases - sales != net ({r['exchange_buy']} - {r['exchange_sell']} vs {r['exchange_net']})")
+        # The sub-total is the exchange net plus the primary market's. A block with no "Primary market" row is
+        # written with primary_net 0, which this catches when the primary market did trade (S264 C11-028; it
+        # holds on all 2,638 rows of the file on 3 Dec 2026).
+        if abs(r["exchange_net"] + r["primary_net"] - r["equity_net"]) > 1.0:
+            bad.append(f"{r['date']}: exchange net + primary net != sub-total "
+                       f"({r['exchange_net']} + {r['primary_net']} vs {r['equity_net']})")
         prev = seen.get(r["date"])
         if prev and abs(prev["equity_net"] - r["equity_net"]) > 0.01:
             bad.append(f"{r['date']}: two different equity nets ({prev['equity_net']}, {r['equity_net']})")
@@ -165,19 +171,28 @@ def main() -> int:
             print(" | ".join(r))
         print(parse_daily(page, "latest"))
         return 0
+    failed: list[str] = []
     if a.backfill:
+        this_month = date.today().replace(day=1)
         for d in month_ends(a.backfill, date.today()):
+            # A finished month has reporting dates; one that failed or read none was a warning, and the rest of
+            # the backfill was written without it (S264 C11-028). The current month may have none yet.
+            past = d < this_month
             try:
                 got = parse_daily(month_page(s, d), f"archive {d:%Y-%m}")
             except requests.RequestException as exc:
-                print(f"::warning::{d:%Y-%m}: {type(exc).__name__}")
+                print(f"::{'error' if past else 'warning'}::{d:%Y-%m}: {type(exc).__name__}")
+                if past:
+                    failed.append(f"{d:%Y-%m}: {type(exc).__name__}")
                 continue
             print(f"{d:%Y-%m}: {len(got)} reporting dates")
+            if past and not got:
+                failed.append(f"{d:%Y-%m}: 0 reporting dates")
             rows += got
             time.sleep(1.5)                    # one request at a time, gently
     if a.latest:
         rows += parse_daily(s.get(BASE + "Latest.aspx", timeout=60).text, "latest")
-    bad = problems(rows)
+    bad = problems(rows) + [f"{m}; nothing written" for m in failed]
     for b in bad:
         print(f"::error::{b}")
     if bad:

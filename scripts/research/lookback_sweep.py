@@ -50,16 +50,18 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from src.core.config import BENCHMARK_SYMBOL, BENCHMARK_SYMBOL_N50  # noqa: E402
+from src.core.config import BENCHMARK_SYMBOL, BENCHMARK_SYMBOL_N50, SESSIONS_PER_YEAR  # noqa: E402
+from src.engine.backtester import run_backtest as _run_backtest  # noqa: E402
+from src.engine.track_record import TRACK_RECORD_CONFIG  # noqa: E402
 
 WINDOWS = (1, 3, 6, 9, 12)
-LIVE_WEIGHTS = (0.10, 0.30, 0.30, 0.20, 0.10)
+LIVE_WEIGHTS = tuple(TRACK_RECORD_CONFIG["config_weights"])
 
-# The live system's settings (Backtest page defaults); only the weights vary.
-LIVE = dict(
-    top_n=20, rebal_freq=21, ema_period=50, high_pct=0.80, weight_method="Equal Weight",
-    stock_cap=0.05, sector_cap=0.40, cost_bps=30.0, buffer_n=40, score_method="sharpe",
-)
+# The live system's settings, read from the track record (S264 C12-026: they were typed here); only the weights
+# vary. The record passes no score method, so it scores by run_backtest's default.
+LIVE = {k: TRACK_RECORD_CONFIG[k] for k in ("top_n", "rebal_freq", "ema_period", "high_pct", "weight_method",
+                                            "stock_cap", "sector_cap", "cost_bps", "buffer_n")}
+LIVE["score_method"] = inspect.signature(_run_backtest).parameters["score_method"].default
 
 
 def grid() -> list[tuple[float, ...]]:
@@ -186,7 +188,7 @@ def cmd_run(args: argparse.Namespace) -> None:
 
 
 # ── report ───────────────────────────────────────────────────────────────────
-TRADING_DAYS = 252
+TRADING_DAYS = SESSIONS_PER_YEAR
 
 
 def load_runs(out: Path) -> tuple[pd.DataFrame, pd.DataFrame, pd.Series, dict]:
@@ -203,9 +205,11 @@ def load_runs(out: Path) -> tuple[pd.DataFrame, pd.DataFrame, pd.Series, dict]:
 
 
 def sharpe(r: np.ndarray | pd.DataFrame, rf: float) -> np.ndarray:
-    """The page's Sharpe: annualised mean daily return less rf, over annualised volatility."""
+    """The page's Sharpe: annualised mean daily return less rf, over annualised volatility, the
+    volatility a population SD as the engine's (backtester.index_risk; S119). It was the sample SD
+    (ddof=1), a factor sqrt(n/(n-1)) off: 1.0002 at 2,520 days (S264 T03-013)."""
     r = np.asarray(r)
-    return (r.mean(axis=0) * TRADING_DAYS - rf) / (r.std(axis=0, ddof=1) * math.sqrt(TRADING_DAYS))
+    return (r.mean(axis=0) * TRADING_DAYS - rf) / (r.std(axis=0, ddof=0) * math.sqrt(TRADING_DAYS))
 
 
 def paired_bootstrap(r: pd.DataFrame, base: str, rf: float, n: int = 2000, block: int = 63,
@@ -248,7 +252,7 @@ def pbo_cscv(r: pd.DataFrame, rf: float, blocks: int = 16) -> tuple[float, np.nd
         def sr(sel):
             k = m[sel].sum()
             mean = s1[sel].sum(axis=0) / k
-            var = (s2[sel].sum(axis=0) - k * mean ** 2) / (k - 1)
+            var = (s2[sel].sum(axis=0) - k * mean ** 2) / k     # population, as sharpe()
             return (mean * TRADING_DAYS - rf) / np.sqrt(var * TRADING_DAYS)
 
         best = int(np.argmax(sr(mask)))

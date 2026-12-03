@@ -1,17 +1,10 @@
 import csv, io, json, os, subprocess, time, datetime
+from common import aliases, canon
 from reverse2 import run
 FILES = {"NIFTY_50": "ind_nifty50list.csv", "NIFTY_NEXT_50": "ind_niftynext50list.csv", "NIFTY_MIDCAP_150": "ind_niftymidcap150list.csv",
          "NIFTY_SMALLCAP_250": "ind_niftysmallcap250list.csv", "NIFTY_MICROCAP_250": "ind_niftymicrocap250_list.csv"}
 TARGETS = ["2019-07-15","2020-02-01","2020-08-01","2021-01-15","2021-07-15","2022-01-15","2022-07-15","2023-01-15","2023-07-15","2024-01-15","2024-07-15","2025-01-15","2025-07-15","2026-01-15"]
-al = list(csv.DictReader(open("rules/aliases.csv")))
-def canon(sym, date):
-    ch = True
-    while ch:
-        ch = False
-        for a in al:
-            if sym == a["new_symbol"] and date < a["first_new_date"]: sym = a["old_symbol"]; ch = True
-            elif sym == a["old_symbol"] and date >= a["first_new_date"]: sym = a["new_symbol"]; ch = True
-    return sym
+al = aliases()
 def sh(cmd):
     """Run a command as a list, never through a shell (audit O-L7).
 
@@ -60,8 +53,8 @@ for k, fn in FILES.items():
         os.makedirs("reference/wayback", exist_ok=True)
         open(f"reference/wayback/{k}_{ts}.csv", "w").write(raw)
         eff = max((d for d in dates if d <= cap), default=None)
-        mine = {canon(s, cap) for s in by_date[eff]} if eff else set()
-        theirs = {canon(s, cap) for s in wb}
+        mine = {canon(s, cap, al) for s in by_date[eff]} if eff else set()
+        theirs = {canon(s, cap, al) for s in wb}
         # nearest effective dates (within 10 days of capture) make the comparison boundary-sensitive
         near = any(abs((datetime.date.fromisoformat(d) - datetime.date.fromisoformat(cap)).days) <= 10 for d in dates)
         out.append([k, t, ts, cap, "compared", len(theirs), len(mine), f"diff={len(theirs ^ mine)} only_archive={sorted(theirs - mine)[:5]} only_mine={sorted(mine - theirs)[:5]} eff_used={eff} near_boundary={near}"])

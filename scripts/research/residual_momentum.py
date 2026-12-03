@@ -107,11 +107,22 @@ def stats(r, rf=None):
         return {}
     ex = r - (rf.reindex(r.index).fillna(rf.dropna().iloc[-1]) if rf is not None else 0)
     eq = (1 + r).cumprod()
+    base = pd.concat([pd.Series([1.0]), eq], ignore_index=True)   # from 1.0: a first-month loss counts (S264 C14-021)
     yrs = len(r) / 12
     roll12 = (1 + r).rolling(12).apply(np.prod, raw=True) - 1
     return {"cagr": eq.iloc[-1] ** (1 / yrs) - 1, "vol": r.std(ddof=0) * np.sqrt(12),
             "sharpe": ex.mean() / r.std(ddof=0) * np.sqrt(12),
-            "maxdd": max_drawdown(eq), "worst12": roll12.min(), "worst1": r.min(), "n": len(r)}
+            "maxdd": max_drawdown(base), "worst12": roll12.min(), "worst1": r.min(), "n": len(r)}
+
+
+def fifths(x, fwd_row):
+    """Top fifth minus bottom fifth, and the top fifth alone: next-month mean returns on t0's ranks `x`
+    (best first). A name with no return to t1 (no close within 22 sessions of it) last traded on or
+    before t0, so it is held at that close: 0%, as book() does. Dropping it first moved the next name
+    into its fifth on the month ahead's prices (S264 C14-012)."""
+    fr = fwd_row.reindex(x.index).fillna(0.0)
+    q = max(len(x) // 5, 1)
+    return fr[x.index[:q]].mean() - fr[x.index[-q:]].mean(), fr[x.index[:q]].mean()
 
 
 def book(scores, rets, elig, gated=None, buffer=True):
@@ -210,11 +221,7 @@ def main():
         ls, top = {}, {}
         for d, sc in sd.items():
             x = sc.reindex(elig_c[d]).dropna().sort_values(ascending=False)
-            fr = fwd.loc[d].reindex(x.index)
-            x = x[fr.notna()]
-            q = max(len(x) // 5, 1)
-            ls[pd.Period(d, "M") + 1] = fwd.loc[d, x.index[:q]].mean() - fwd.loc[d, x.index[-q:]].mean()
-            top[pd.Period(d, "M") + 1] = fwd.loc[d, x.index[:q]].mean()
+            ls[pd.Period(d, "M") + 1], top[pd.Period(d, "M") + 1] = fifths(x, fwd.loc[d])
         ls, top = pd.Series(ls), pd.Series(top)
         ls_series[k] = ls
         b_plain, _ = book(sd, fwd, elig_c, None, buffer=False)

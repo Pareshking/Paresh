@@ -16,6 +16,7 @@ import pytest
 
 from src.engine.exit_watch import CLEAR, SELL, UNKNOWN, WATCH
 from src.engine.track_record import TRACK_RECORD_CONFIG
+from src.ui import formats
 from src.ui import stock_lines as sl
 from src.ui import watchlist_lines as wl
 from src.ui.views import guide_view as gv
@@ -123,7 +124,7 @@ def test_st_head_4():
                                       (41, "past the book’s keep line")])
 def test_st_rank_1_qualified(q, where):
     assert _clean("".join(sl.rank_heading(_row(), UNIS["750"], q, 290, LN))) == \
-        f"{wl.fmt_ordinal(q)} of the 290 that pass both filters, {where}."
+        f"{formats.ordinal(q)} of the 290 that pass both filters, {where}."
 
 
 @pytest.mark.parametrize("kw, fails", [
@@ -381,10 +382,10 @@ def test_st_data_3():
 
 def _not_ranked(monkeypatch, sym, **kw):
     out = []
-    monkeypatch.setattr(sv, "_emit", lambda parts: out.extend(parts))
+    monkeypatch.setattr(sv, "emit", lambda parts: out.extend(parts))
     monkeypatch.setattr(sv, "_render_actions", lambda *a, **k: None)
     import src.ui.views.watchlist_view as wv
-    monkeypatch.setattr(wv, "_nse_lists", lambda: (None, {"SANSERA"}))
+    monkeypatch.setattr(wv, "nse_lists", lambda: (None, {"SANSERA"}))
     ranked = pd.DataFrame({"Symbol": ["AAA", "BBB"], "Rank": [1, 2]})
     sv._render_not_ranked(sym, ranked, sl.universe("750", 750), DAY, None, **kw)
     html = " ".join(out)

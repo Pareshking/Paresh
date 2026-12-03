@@ -15,9 +15,14 @@ failure, not an invitation to download fourteen years again.
 
 Writes the store only when every new row passes the guard: no index printed twice
 in one session, and no stored close changed by more than a paisa. Exits 1 and
-writes nothing otherwise. A session NSE has no file for (a holiday, 404) is
+writes nothing otherwise. A day NSE has no file for (a holiday, 404) is
 skipped; an answer that is not that session's CSV (an HTML page, or a file
-dated another day) is reported and skipped.
+dated another day) is reported and skipped. But a session NSE's calendar
+expects (src/loaders/nse_calendar.py, in a year its holiday list covers, and not
+in data/reference/nse_index_missing_sessions.csv) that has no file while a later
+day does is refused (exit 1, nothing written): the next run asks only for days
+after the store's last, so storing the later day made the gap permanent
+(S264 C11-006). The next run asks for it again.
 
 Prints one summary line, `NSE_INDICES rows=... keys=... first=... last=... added=...`,
 and the rename seams with whether each is continuous (points change equals the
@@ -39,6 +44,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.core.http_headers import NSE as NSE_HEADERS  # noqa: E402
+from src.loaders import nse_calendar  # noqa: E402
 from src.loaders import nse_indices as ni  # noqa: E402
 
 # Measured 21 Nov 2026 from a cloud machine: 160 requests, four at a time, in 20 s
@@ -76,8 +82,25 @@ def from_dir(directory: Path, aliases: dict) -> tuple[pd.DataFrame, list[str]]:
     return (pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=ni.STORE_COLUMNS)), skipped
 
 
+def expected_session(day: pd.Timestamp, known_missing: set[pd.Timestamp]) -> bool:
+    """A day NSE's calendar says traded, in a year its holiday list covers, and not a day known to have no file."""
+    return (not nse_calendar.not_a_session(day) and nse_calendar.covers(day.year)
+            and pd.Timestamp(day).normalize() not in known_missing)
+
+
+def gaps_before_stored(days: list[pd.Timestamp], stored: list[bool],
+                       known_missing: set[pd.Timestamp] | None = None) -> list[pd.Timestamp]:
+    """Expected sessions with no file that a later stored day would leave behind for good."""
+    if known_missing is None:
+        known_missing = {pd.Timestamp(d) for d in pd.read_csv(ni.MISSING, dtype=str)["date"]} if ni.MISSING.exists() else set()
+    last_stored = max((d for d, ok in zip(days, stored) if ok), default=None)
+    if last_stored is None:
+        return []
+    return [d for d, ok in zip(days, stored) if not ok and d < last_stored and expected_session(d, known_missing)]
+
+
 def fetch_since(last: pd.Timestamp | None, aliases: dict, until: pd.Timestamp,
-                workers: int = WORKERS) -> tuple[pd.DataFrame, list[str]]:
+                workers: int = WORKERS, gaps: list | None = None) -> tuple[pd.DataFrame, list[str]]:
     start = ni.FIRST_SESSION if last is None else last + pd.Timedelta(days=1)
     frames, skipped = [], []
     # Weekend sessions happen (Muhurat, budget days), so every day is asked;
@@ -86,13 +109,18 @@ def fetch_since(last: pd.Timestamp | None, aliases: dict, until: pd.Timestamp,
     days = list(pd.date_range(start, until, freq="D"))
     with ThreadPoolExecutor(max(1, workers)) as pool:
         answers = list(pool.map(_fetch, days))
+    stored = []
     for day, raw in zip(days, answers):
+        stored.append(False)
         if raw is None:
             continue
         try:
             frames.append(ni.parse_file(raw, aliases, day))
+            stored[-1] = True
         except ni.NotAnIndexFile as exc:
             skipped.append(f"{day:%Y-%m-%d}: {exc}")
+    if gaps is not None:
+        gaps.extend(gaps_before_stored(days, stored))
     return (pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=ni.STORE_COLUMNS)), skipped
 
 
@@ -131,9 +159,16 @@ def main() -> int:
     else:
         last = None if stored is None or stored.empty else pd.Timestamp(stored["date"].max())
         until = pd.Timestamp(args.until) if args.until else pd.Timestamp.now().normalize()
-        new, skipped = fetch_since(last, aliases, until, args.workers)
+        gaps: list[pd.Timestamp] = []
+        new, skipped = fetch_since(last, aliases, until, args.workers, gaps=gaps)
     for line in skipped:
         print(f"::warning::not an index file, skipped: {line}")
+    if not args.raw_dir and gaps:
+        print(f"::error::NSE indices NOT written: no file for {len(gaps)} session(s) NSE's calendar expects, "
+              f"before a later day that has one ({', '.join(f'{d:%Y-%m-%d}' for d in gaps[:10])}); storing the "
+              "later day would leave them out for good. The next run asks again; a session NSE never published "
+              "goes in data/reference/nse_index_missing_sessions.csv with its evidence.")
+        return 1
     try:
         out = ni.merge(stored, new)
     except ValueError as exc:

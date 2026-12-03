@@ -12,16 +12,7 @@ import pandas as pd
 import pytest
 
 from src.engine.backtester import run_backtest
-
-
-def _prices(seed: int = 5, n: int = 900, cols: int = 12, end: str = "2026-08-18"):
-    rng = np.random.default_rng(seed)
-    idx = pd.bdate_range(end=end, periods=n)
-    return pd.DataFrame(
-        100 * np.exp(np.cumsum(rng.normal(0.0006, 0.02, (n, cols)), axis=0)),
-        index=idx,
-        columns=[f"S{i}" for i in range(cols)],
-    )
+from tests._synthetic import walk
 
 
 def _book_for(tradebook: pd.DataFrame, period: str) -> dict[str, float]:
@@ -33,7 +24,7 @@ def _book_for(tradebook: pd.DataFrame, period: str) -> dict[str, float]:
 
 
 def test_multi_name_period_return_is_weighted_buy_and_hold():
-    px = _prices()
+    px = walk(900, 12, 5, end="2026-08-18")
     res = run_backtest(
         "bnh-multi", px, top_n=4, rebal_freq=21, ema_period=20, high_pct=0.0,
         cost_bps=0.0, buffer_n=4, stock_cap=1.0, sector_cap=1.0,
@@ -53,7 +44,7 @@ def test_multi_name_period_return_is_weighted_buy_and_hold():
 
 def test_a_holed_session_does_not_delete_the_move_across_it():
     """Valued at the last real print, so the move across a hole is booked."""
-    px = _prices(seed=7)
+    px = walk(900, 12, 7, end="2026-08-18")
     single = dict(top_n=1, rebal_freq=21, ema_period=20, high_pct=0.0,
                   cost_bps=0.0, buffer_n=1)
     clean = run_backtest("hole-clean", px, **single)
@@ -80,7 +71,7 @@ def test_a_ranking_that_is_always_empty_holds_cash_and_books_nothing():
     qualifies from the first rebalance, so no book is ever bought and no
     liquidation happens. The claim it can make is the one below.)
     """
-    px = _prices(seed=3)
+    px = walk(900, 12, 3, end="2026-08-18")
     base = dict(top_n=3, rebal_freq=21, ema_period=20, cost_bps=30.0, buffer_n=3)
     normal = run_backtest("empty-normal", px, high_pct=0.0, **base)
     assert normal is not None and len(normal["monthly"]) >= 3

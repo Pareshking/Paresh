@@ -17,87 +17,21 @@ counted calls are the calls boto3 would have made.
 
 from __future__ import annotations
 
-import io
 import json
 
 import pandas as pd
 import pytest
-from botocore.exceptions import ClientError
 
 from src.storage import r2 as r2_mod
-from src.storage.r2 import R2Archive, R2Config, R2VerificationError
+from src.storage.r2 import R2Archive, R2VerificationError
+from tests import _r2_stub as stub
+from tests._r2_stub import clean_counter  # noqa: F401  (an autouse fixture)
 
 
-class _Body(io.BytesIO):
-    def iter_chunks(self, chunk_size: int = 1 << 20):
-        while chunk := self.read(chunk_size):
-            yield chunk
-
-
-class _Client:
-    """A stub S3 client that records operations and can corrupt a payload."""
-
-    def __init__(self, *, corrupt: bool = False) -> None:
-        self.ops: list[tuple[str, str]] = []
-        self.store: dict[str, bytes] = {}
-        self.corrupt = corrupt
-
-    @staticmethod
-    def _missing(operation: str) -> ClientError:
-        return ClientError(
-            {"Error": {"Code": "404"}, "ResponseMetadata": {"HTTPStatusCode": 404}},
-            operation,
-        )
-
-    def put_object(self, Bucket, Key, Body=None, **kw):  # noqa: N803
-        self.ops.append(("put_object", Key))
-        body = Body.read() if hasattr(Body, "read") else Body
-        if self.corrupt and Key.endswith(".parquet"):
-            body = body[:-1] + bytes([body[-1] ^ 0xFF])
-        if kw.get("IfNoneMatch") == "*" and Key in self.store:
-            raise ClientError(
-                {"Error": {"Code": "412"},
-                 "ResponseMetadata": {"HTTPStatusCode": 412}},
-                "PutObject",
-            )
-        self.store[Key] = body
-        return {}
-
-    def head_object(self, Bucket, Key):  # noqa: N803
-        self.ops.append(("head_object", Key))
-        if Key not in self.store:
-            raise self._missing("HeadObject")
-        return {"ContentLength": len(self.store[Key])}
-
-    def get_object(self, Bucket, Key):  # noqa: N803
-        self.ops.append(("get_object", Key))
-        if Key not in self.store:
-            raise self._missing("GetObject")
-        return {"Body": _Body(self.store[Key])}
-
-
-@pytest.fixture(autouse=True)
-def _clean_counter():
-    r2_mod.reset_call_counts()
-    yield
-    r2_mod.reset_call_counts()
-
-
-def _archive(client: _Client) -> R2Archive:
-    config = R2Config.from_values({
-        "account_id": "acct",
-        "access_key_id": "key",
-        "secret_access_key": "secret",
-        "endpoint": "https://acct.r2.cloudflarestorage.com",
-        "bucket": "bucket",
-    })
-    return R2Archive(config, client=client)
-
-
-def _wire(monkeypatch, client: _Client) -> R2Archive:
+def _wire(monkeypatch, client: stub.Client) -> R2Archive:
     from scripts import r2_publish
 
-    adapter = _archive(client)
+    adapter = stub.archive(client)
     monkeypatch.setattr(r2_publish, "R2Archive", lambda _config: adapter)
     monkeypatch.setattr(r2_publish.R2Config, "from_env", classmethod(lambda cls: None))
     monkeypatch.setenv("R2_CALL_LOG", "1")
@@ -128,7 +62,7 @@ def _publish(tmp_path_payload, **kwargs) -> None:
 
 
 def test_one_publication_reads_the_payload_back_exactly_once(monkeypatch, tmp_path):
-    client = _Client()
+    client = stub.Client()
     _wire(monkeypatch, client)
     path = _payload(tmp_path)
 
@@ -147,7 +81,7 @@ def test_one_publication_reads_the_payload_back_exactly_once(monkeypatch, tmp_pa
 
 
 def test_the_surviving_check_fails_a_corrupted_upload(monkeypatch, tmp_path):
-    client = _Client(corrupt=True)
+    client = stub.Client(corrupt=True)
     _wire(monkeypatch, client)
     path = _payload(tmp_path)
 
@@ -159,7 +93,7 @@ def test_the_surviving_check_fails_a_corrupted_upload(monkeypatch, tmp_path):
 
 
 def test_a_publication_already_in_r2_is_skipped_for_two_calls(monkeypatch, tmp_path):
-    client = _Client()
+    client = stub.Client()
     _wire(monkeypatch, client)
     path = _payload(tmp_path)
 
@@ -175,7 +109,7 @@ def test_a_publication_already_in_r2_is_skipped_for_two_calls(monkeypatch, tmp_p
 
 
 def test_a_data_fix_still_publishes_under_the_skip(monkeypatch, tmp_path):
-    client = _Client()
+    client = stub.Client()
     _wire(monkeypatch, client)
 
     _publish(_payload(tmp_path, 100.0), skip_if_published=True)
@@ -196,7 +130,7 @@ def test_without_the_flag_a_repeat_publish_still_verifies_the_stored_bytes(
     monkeypatch, tmp_path
 ):
     """The default path is unchanged: it re-checks rather than skipping."""
-    client = _Client()
+    client = stub.Client()
     _wire(monkeypatch, client)
     path = _payload(tmp_path)
 

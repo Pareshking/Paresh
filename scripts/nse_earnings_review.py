@@ -558,8 +558,10 @@ def parse_issue(issue: str, pgs: list[str]) -> list[dict]:
     return rows
 
 
-def download(raw: str) -> None:
+def download(raw: str) -> list[str]:
+    """Fetch each issue's PDF the folder lacks; the quarters that could not be fetched."""
     os.makedirs(raw, exist_ok=True)
+    failed = []
     for quarter, (url, _) in ISSUES.items():
         dest = os.path.join(raw, quarter + ".pdf")
         if os.path.exists(dest) and os.path.getsize(dest) > 10000:
@@ -576,6 +578,8 @@ def download(raw: str) -> None:
             time.sleep(3 * (attempt + 1))
         else:
             print(quarter, "FAILED", r.stdout.strip(), r.stderr.strip(), file=sys.stderr)
+            failed.append(quarter)
+    return failed
 
 
 def build(raw: str, out: str) -> list[str]:
@@ -597,17 +601,24 @@ def build(raw: str, out: str) -> list[str]:
     return conflicts
 
 
-def main() -> None:
+def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--mode", choices=["download", "build"], required=True)
     ap.add_argument("--raw", required=True, help="scratch directory for the PDFs, outside the repository")
     ap.add_argument("--out", default="data/reference/nse_earnings_review.csv")
     a = ap.parse_args()
+    # Both exited 0 whatever happened: a PDF not fetched, or two figures of one issue that disagree (S264 C11-033).
     if a.mode == "download":
-        download(a.raw)
-    else:
-        build(a.raw, a.out)
+        failed = download(a.raw)
+        if failed:
+            print(f"{len(failed)} issue(s) not fetched: {', '.join(failed)}", file=sys.stderr)
+        return 1 if failed else 0
+    conflicts = build(a.raw, a.out)
+    if conflicts:
+        print(f"{len(conflicts)} conflict(s) between a table and the prose; {a.out} was written for review, "
+              "not to be committed as it stands", file=sys.stderr)
+    return 1 if conflicts else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

@@ -48,6 +48,9 @@ def test_the_builder_produces_the_classification_contract(tmp_path, monkeypatch)
         ("2026-09-02", HEADER + "INFY,Tech,IT Services \nTCS,Tech,IT Services\n"),
         ("2026-09-03", HEADER + "TCS,Tech,Software\nINFY,Tech,IT Services\n"),
         ("2026-09-04", "Symbol,Sector\nTCS,Tech\n"),          # the columns renamed: unusable
+        # Put back the next day, unchanged. An unusable NEWEST snapshot fails the build instead of ending the
+        # history a commit early (S264 C10-025, tests/test_s264_r12_group7_scripts.py).
+        ("2026-09-05", HEADER + "TCS,Tech,Software\nINFY,Tech,IT Services\n"),
     ])
     out = tmp_path / "classification.parquet"
     summary = build(out, csv)

@@ -103,13 +103,19 @@ class R2Caps:
         from src.storage.reader import R2DatasetReader
         self.archive = R2Archive(R2Config.from_env())
         self.reader = R2DatasetReader(self.archive)
+        # main() measures the lists twice when --pack is given (the second pass only
+        # re-applies the renames the price build found): each day is downloaded once (C12-029).
+        self._read: dict[date, pd.DataFrame] = {}
 
     def dates(self) -> set[date]:
         from scripts.nse_collect import present_dates
         return present_dates(self.archive, CAPS_DATASET)
 
     def read(self, day: date) -> pd.DataFrame:
-        return self.reader.read_parquet(self.reader.resolve_current(CAPS_DATASET, as_of=day.isoformat()))
+        if day not in self._read:
+            self._read[day] = self.reader.read_parquet(
+                self.reader.resolve_current(CAPS_DATASET, as_of=day.isoformat()))
+        return self._read[day].copy()
 
 
 class DirCaps:

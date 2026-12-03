@@ -124,4 +124,19 @@ def test_header_regime_ends_on_the_prices_session(monkeypatch):
     pl.get_market_regime.clear()
     src = _src("app.py")
     assert 'regime_data = get_market_regime(TOTAL_MARKET_REGIME, end=f"{_last_px:%Y-%m-%d}")' in src
-    assert "_pool.submit(get_market_regime, TOTAL_MARKET_REGIME)" in src
+    # The start-up pool reads the closes only; the regime is computed once, after the prices (S264 C01-003).
+    assert "_pool.submit(warm_regime, TOTAL_MARKET_REGIME)" in src
+    assert "_pool.submit(get_market_regime" not in src and '"regime_data"' not in src
+
+
+def test_c01_003_the_regime_warm_up_reads_the_closes_and_never_raises(monkeypatch):
+    import src.loaders.price_loader as pl
+
+    seen = []
+    monkeypatch.setattr(pl, "_regime_close", lambda sym: seen.append(sym) or (pd.Series(dtype=float), "x"))
+    assert pl.warm_regime(pl.TOTAL_MARKET_REGIME) is None and seen == [pl.TOTAL_MARKET_REGIME]
+
+    def broken(sym):
+        raise OSError("no file")
+    monkeypatch.setattr(pl, "_regime_close", broken)
+    assert pl.warm_regime(pl.TOTAL_MARKET_REGIME) is None

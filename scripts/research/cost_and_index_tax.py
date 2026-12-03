@@ -28,6 +28,17 @@ RULE = "4 semi_reset"     # the record's rule from the 30 Nov 2026 signal
 WINDOWS = (("Nifty 500 2010-26", "nifty_500", "2010-01-01"),
            ("750 2026", "nifty_total_market", "2026-01-01"))
 COSTS = (30.0, 50.0, 75.0)
+# The only index here: data/benchmarks.csv holds no Nifty Total Market series, so the 750 window's book is
+# set against the Nifty 500 too, and the columns say so (S264 C14-011).
+BENCH = "Nifty 500"
+
+
+def rate(v0: float, v1: float, years: float) -> tuple[float, str]:
+    """A year compounded, or the plain total under a year: the site does not scale a part year
+    up (src/engine/backtest_page.a_year), and eleven months of 2026 were annualised here (S264 C14-011)."""
+    if years < 1:
+        return (v1 / v0 - 1) * 100, "% (under a year, not annualised)"
+    return rr.cagr(v0, v1, years), "%/yr"
 
 
 def main(path: str) -> None:
@@ -42,18 +53,22 @@ def main(path: str) -> None:
             eq = pd.Series(res["equity_curve"]).dropna()
             eq.index = pd.DatetimeIndex(eq.index)
             yrs = (eq.index[-1] - eq.index[0]).days / 365.25
-            row = {
-                "window": label, "cost bps": bps,
-                "from": f"{eq.index[0]:%Y-%m-%d}", "to": f"{eq.index[-1]:%Y-%m-%d}",
-                "strategy pre-tax %/yr": round(rr.cagr(eq.iloc[0], eq.iloc[-1], yrs), 2),
-                "strategy after tax, sold at end %/yr": round(rr.cagr(rr.CAPITAL, post["after_liquidation"], yrs), 2),
-            }
             v, v_tax, iyrs = index_after_tax(bench, eq.index[0], eq.index[-1])
-            row["index pre-tax %/yr"] = round(rr.cagr(rr.CAPITAL, v, iyrs), 2)
-            row["index after tax, sold at end %/yr"] = round(rr.cagr(rr.CAPITAL, v_tax, iyrs), 2)
-            row["lead pre-tax pts/yr"] = round(row["strategy pre-tax %/yr"] - row["index pre-tax %/yr"], 2)
-            row["lead after tax pts/yr"] = round(row["strategy after tax, sold at end %/yr"]
-                                                 - row["index after tax, sold at end %/yr"], 2)
+            pre_s, unit = rate(eq.iloc[0], eq.iloc[-1], yrs)
+            post_s, _ = rate(rr.CAPITAL, post["after_liquidation"], yrs)
+            pre_i, _ = rate(rr.CAPITAL, v, iyrs)
+            post_i, _ = rate(rr.CAPITAL, v_tax, iyrs)
+            pts = "pts/yr" if unit == "%/yr" else "pts"
+            row = {
+                "window": label, "cost bps": bps, "index": BENCH,
+                "from": f"{eq.index[0]:%Y-%m-%d}", "to": f"{eq.index[-1]:%Y-%m-%d}",
+                f"strategy pre-tax {unit}": round(pre_s, 2),
+                f"strategy after tax, sold at end {unit}": round(post_s, 2),
+                f"{BENCH} pre-tax {unit}": round(pre_i, 2),
+                f"{BENCH} after tax, sold at end {unit}": round(post_i, 2),
+                f"lead pre-tax {pts}": round(pre_s - pre_i, 2),
+                f"lead after tax {pts}": round(post_s - post_i, 2),
+            }
             print(row, flush=True)
 
 

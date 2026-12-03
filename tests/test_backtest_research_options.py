@@ -15,24 +15,15 @@ import pytest
 
 from src.engine.backtester import _exit_reason, run_backtest
 from src.engine.calendar_momentum import anchor_frame, period_sharpe_at
+from tests._synthetic import mixed_walk
 
 _RUN = run_backtest
 while hasattr(_RUN, "__wrapped__"):
     _RUN = _RUN.__wrapped__
 
 
-def _prices(n_days=700, n=40, seed=5):
-    idx = pd.bdate_range("2022-01-03", periods=n_days)
-    rng = np.random.default_rng(seed)
-    drift = rng.normal(0.0004, 0.0006, n)
-    vol = rng.uniform(0.008, 0.03, n)
-    lr = rng.normal(drift, vol, (n_days, n))
-    return pd.DataFrame(100 * np.exp(np.cumsum(lr, axis=0)), index=idx,
-                        columns=[f"S{i:02d}" for i in range(n)])
-
-
 def test_plain_return_is_the_same_window_without_the_volatility_division():
-    prices = _prices()
+    prices = mixed_walk()
     lr = np.log(prices / prices.shift(1))
     end = len(prices) - 30
     sharpe, s0 = period_sharpe_at(prices, lr, end, 6, prices_anchor=anchor_frame(prices))
@@ -46,13 +37,13 @@ def test_plain_return_is_the_same_window_without_the_volatility_division():
 
 
 def test_an_unknown_metric_is_refused():
-    prices = _prices()
+    prices = mixed_walk()
     with pytest.raises(ValueError):
         period_sharpe_at(prices, np.log(prices / prices.shift(1)), 400, 3, metric="sortino")
 
 
 def _bt(**kw):
-    return _RUN("t", _prices(), backtest_months=12, stateful_history=True, **kw)
+    return _RUN("t", mixed_walk(), backtest_months=12, stateful_history=True, **kw)
 
 
 def test_the_defaults_are_the_live_system():
@@ -160,7 +151,7 @@ def _page_run_keywords(monkeypatch, settings: dict) -> dict:
     seen: dict = {}
     monkeypatch.setattr(bv, "run_backtest", lambda *a, **k: seen.update(k) or {})
     monkeypatch.setattr(bv.compute_gate, "busy", lambda: False)
-    h = {"close": _prices(30, 3), "close_fingerprint": "probe", "traded_value": None, "membership": {},
+    h = {"close": mixed_walk(30, 3), "close_fingerprint": "probe", "traded_value": None, "membership": {},
          "sector_map": {}, "months": None, "start": pd.Period("2022-01", "M"), "floor": 0.0}
     bv._run(settings, h, pd.Series(dtype=float), 0.10, 0.30)
     return seen
@@ -374,7 +365,7 @@ def test_score_skip_moves_only_the_score_not_the_gates(monkeypatch):
 # ── The research gate (S243, 28 Nov 2026): a True/False frame read at the signal date ──
 
 def test_an_all_true_gate_changes_nothing_and_an_unknown_mode_is_refused():
-    prices = _prices()
+    prices = mixed_walk()
     base = _bt()
     gate = pd.DataFrame(True, index=prices.index, columns=prices.columns)
     for mode in ("both", "entry", "exit"):
@@ -386,7 +377,7 @@ def test_an_all_true_gate_changes_nothing_and_an_unknown_mode_is_refused():
 def test_the_gate_modes_bind_where_they_say():
     """A gate that fails every name: 'both' empties the book; 'entry' buys nothing new but the first
     book is never formed, so it is cash too; 'exit' lets names be bought and sells them each month."""
-    prices = _prices()
+    prices = mixed_walk()
     none = pd.DataFrame(False, index=prices.index, columns=prices.columns)
     def held(r):  # an empty book's trade log has no columns at all
         tb = r["tradebook"]

@@ -23,7 +23,7 @@
 // Exit 1 on any finding, unless --report.
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
-import { readPageText, savePageText } from './_page_text.mjs';
+import { readPageText, savePageText, skippedLine } from './_page_text.mjs';
 import { reportPageDates } from './_page_dates.mjs';
 
 const args = process.argv.slice(2);
@@ -78,6 +78,7 @@ for (const url of urls) {
     bad += n;
     console.log(`${url} @${width}: ${n ? n + ' found' : 'clean'}` + (dates ? ` · ${dates.lines[0].slice(url.length + 2)}` : ''));
     for (const [rule, m] of Object.entries(found)) console.log(`  rule ${rule}: ${m.slice(0, 10).join(' | ')}${m.length > 10 ? ` (+${m.length - 10})` : ''}`);
+    const sk = skippedLine(read); if (sk) console.log(sk);     // a frame not read is said, not passed (S264 C10-001)
   }
 }
 await b.close();

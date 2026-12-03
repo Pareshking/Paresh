@@ -56,6 +56,7 @@ from src.loaders import nse_adjusted as na  # noqa: E402
 from src.loaders import nse_history as nh  # noqa: E402
 from src.loaders import nse_long as nl  # noqa: E402
 from src.loaders import nse_prices as npx  # noqa: E402
+from src.loaders import nse_value  # noqa: E402
 
 CLOSE_FILE = "nse_long_close.parquet"
 VALUE_FILE = "nse_long_value.parquet"
@@ -144,13 +145,11 @@ def build(prices: pd.DataFrame, actions: pd.DataFrame, notes: dict, renames: dic
         fill_report = {"status": "no BSE table given: nothing filled", "cells_filled": 0}
     if fill_log is not None:
         fill_log.update(cells=cells, gaps=gap_rows)
-    # Rupees on every day: R2's mirror rows for 2010-2018 carry value x 1e5
-    # (the mirror's TURNOVER_LACS held rupees then); a day's value over close x
-    # volume is ~1, so a day near 1e5 is scaled back. R2 is never rewritten.
+    # Rupees on every day: R2's 2010-2018 mirror rows carry value x 1e5 (src/loaders/nse_value.py).
     day_ratio = (value / (close * w["volume"])).replace([np.inf, -np.inf], np.nan).median(axis=1)
-    rescaled = day_ratio[day_ratio > 1e3].index
+    rescaled = day_ratio[nse_value.is_scaled(day_ratio)].index
     value = value.copy()
-    value.loc[rescaled] = value.loc[rescaled] / 1e5
+    value.loc[rescaled] = value.loc[rescaled] / nse_value.MIRROR_SCALE
     adj, report = npx.adjusted_close(close, actions, keep, notes=notes)
     report["copied_sessions_dropped"] = [str(d.date()) for d in copies.index]
     report["bse_fill"] = fill_report

@@ -20,7 +20,8 @@ def test_the_kite_basket_starts_at_portfolios_capital(monkeypatch):
     from src.ui import widget_state
     from src.ui.views import actions_view, portfolio_view
 
-    assert portfolio_view.PORTFOLIO_STARTING_CAPITAL == MODEL_BOOK_CAPITAL == 10_000_000
+    # One name for the model book's capital (S264 C09-014): the PORTFOLIO_STARTING_CAPITAL alias is gone.
+    assert not hasattr(portfolio_view, "PORTFOLIO_STARTING_CAPITAL") and MODEL_BOOK_CAPITAL == 10_000_000
     monkeypatch.setattr(widget_state.st, "session_state", {})
     assert actions_view.kite_capital() == MODEL_BOOK_CAPITAL
     monkeypatch.setattr(widget_state.st, "session_state", {"ac_kite_capital__v": 500_000})

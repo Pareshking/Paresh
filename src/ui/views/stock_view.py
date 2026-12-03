@@ -29,11 +29,15 @@ from urllib.parse import quote
 import pandas as pd
 import streamlit as st
 
+from src.core.logger import logger
 from src.core.market_time import ist_today
+from src.engine.extra_universe import SYSTEM_NAMES
 from src.ui import formats
+from src.ui import page_kit as kit
 from src.ui import stock_lines as sl
 from src.ui import watchlist_lines as wl
 from src.ui.components import render_data_quality_footer
+from src.ui.views.dashboard_home_view import emit
 
 e = html.escape
 
@@ -126,11 +130,6 @@ a.sp-go:hover{text-decoration:underline}
 """
 
 
-def _emit(parts: list) -> None:
-    from src.ui.views.dashboard_home_view import emit
-    emit(parts)
-
-
 def _peers_note(shown: pd.DataFrame, in_ind: pd.DataFrame, sym: str) -> str:
     """"The 8 best-ranked of the sector's 26, with this stock", or, when the stock is below them,
     "The 7 best-ranked of the sector's 26, and this stock (14th)" (S193 B: it read "eight" over seven;
@@ -139,17 +138,8 @@ def _peers_note(shown: pd.DataFrame, in_ind: pd.DataFrame, sym: str) -> str:
     top = [str(s) for s in shown["Symbol"]]
     if sym in order and sym in top and order.index(sym) >= len(top):   # shown after the best, below them in the sector
         return (f"The {len(top) - 1:,} best-ranked of the sector’s {len(in_ind):,}, and this stock "
-                f"({_ordinal(order.index(sym) + 1)})")
+                f"({formats.ordinal(order.index(sym) + 1)})")
     return f"The {len(top):,} best-ranked of the sector’s {len(in_ind):,}, with this stock"
-
-
-def _ordinal(n: int) -> str:
-    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
-
-
-def _kick(text: str) -> str:
-    # "kicker" is the class the requirements check reads (rows 22, 41).
-    return f'<p class="dh-kick kicker">{e(text)}</p>'
 
 
 def _h2(plain_a: str, coloured: str = "", plain_b: str = "", tone: str = "up") -> str:
@@ -172,6 +162,7 @@ def _market() -> pd.Series | None:
         s = bi.series(bi.TOTAL_MARKET)
         return None if s.empty else s
     except Exception:  # noqa: BLE001 -- a missing index costs the market column, never the page
+        logger.warning("Stock page: Nifty Total Market not read", exc_info=True)   # S264 C09-034
         return None
 
 
@@ -196,26 +187,27 @@ def _holding(sym: str, prices: pd.DataFrame, rank_df: pd.DataFrame, system: str)
         from src.loaders.price_loader import fetch_benchmark_history
         from src.ui.book_series import book_series
         from src.ui.canonical_book import current_book
-        from src.ui.views.portfolio_view import PORTFOLIO_STARTING_CAPITAL
+        from src.core.config import MODEL_BOOK_CAPITAL
         bench = fetch_benchmark_history(period="5y")
         book, record = current_book(prices, bench, system)
         if book is None or book.empty:
             return None
         ledger = load_ledger(ledger_path(system), inception(system))
-        series = book_series(book, record, ledger, rank_df, prices, bench, PORTFOLIO_STARTING_CAPITAL)
+        series = book_series(book, record, ledger, rank_df, prices, bench, MODEL_BOOK_CAPITAL)
         return sl.holding_from_table(series.table if series is not None else None, sym)
     except Exception:  # noqa: BLE001 -- the holding's detail is a sentence, never a reason to fail
+        logger.exception("Stock page: holding for %s not built", sym)   # S264 C09-034
         return None
 
 
 def _calendar(sym: str, as_of: pd.Timestamp, until: pd.Timestamp) -> tuple[list, pd.Timestamp | None]:
-    """Board meetings and ex-dates from the day after the data to the fill (Actions' `_events`, the same window;
+    """Board meetings and ex-dates from the day after the data to the fill (Actions' `events_before_fill`, the same window;
     S203 st.rule.4, owner 24 Nov 2026),
     and the stock's last results meeting this season (`results_calendar.for_book`)."""
     try:
         from src.engine import results_calendar as rc
-        from src.ui.views.actions_page import _events
-        events, _note = _events([sym], set(), set(), as_of, until)
+        from src.ui.views.actions_page import events_before_fill
+        events, _note = events_before_fill([sym], set(), set(), as_of, until)
         cal = rc.load()
         rep = rc.for_book(cal, [sym], [], as_of + pd.Timedelta(days=1)) if cal is not None else None
         last = None
@@ -223,6 +215,9 @@ def _calendar(sym: str, as_of: pd.Timestamp, until: pd.Timestamp) -> tuple[list,
             last = pd.Timestamp(rep.reported["date"].max())
         return events, last
     except Exception:  # noqa: BLE001
+        # Logged: the page then reads "no events before the fill" (S264 C09-034); saying on the page that the
+        # calendar could not be read is the owner's wording (TODO).
+        logger.exception("Stock page: calendar for %s not read", sym)
         return [], None
 
 
@@ -266,7 +261,7 @@ def head_html(row, uni: sl.Universe, held: bool, as_of, market12, q, n_q, ln, ho
     ts = sl.tiles(row, uni, q, n_q, as_of, ln, holding if held else None)
     tiles = "".join(f'<div class="sp-tile"><span class="k">{e(t.label)}</span><span class="v">{e(t.value)}</span>'
                     f'<span class="s">{e(t.sub)}</span></div>' for t in ts)
-    return ['<div class="sp-head">', _kick(kick), f'<h1 class="dh-h1">{e(sl.title(row, uni, held))}</h1>',
+    return ['<div class="sp-head">', kit.kick(kick), f'<h1 class="dh-h1">{e(sl.title(row, uni, held))}</h1>',
             f'<p class="dh-lede">{e(sl.lede(row, as_of, market12, late))}</p>',
             *([f'<p class="dh-lede">It also ranks {e(wl.ranks_elsewhere_words(list(hits)))}. '
                f'{_elsewhere_links(str(row["Symbol"]), list(hits))}</p>'] if hits else []),
@@ -288,13 +283,13 @@ def rank_html(row, uni, q, n_q, ln, tr: sl.Trail) -> list:
     dots = "".join(f'<circle cx="{x}" cy="{y}" r="{5 if i == last else 4}" style="fill:var(--c-{"ink" if i == last else "white"})" '
                    f'stroke="var(--c-ink)" stroke-width="2"/>' for i, (x, y) in enumerate(zip(xs, ys)))
     label = ("Place among the qualified: " + ", ".join(sl.place_text(p) for p in tr.places)
-             + f"; buy line {wl.fmt_ordinal(ln.buy)}, keep line {wl.fmt_ordinal(ln.keep)}")
+             + f"; buy line {formats.ordinal(ln.buy)}, keep line {formats.ordinal(ln.keep)}")
     t = 'style="fill:var(--c-muted);font-family:IBM Plex Sans,system-ui,sans-serif;font-size:var(--fs-12)"'
     svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="220" height="170" viewBox="0 0 220 170">'
            '<line x1="20" x2="210" y1="52" y2="52" stroke="var(--c-muted)" stroke-dasharray="4 4"/>'
            '<line x1="20" x2="210" y1="110" y2="110" stroke="var(--c-muted)" stroke-dasharray="2 4"/>'
-           f'<text x="210" y="66" text-anchor="end" {t}>Buy line, {wl.fmt_ordinal(ln.buy)}</text>'
-           f'<text x="210" y="124" text-anchor="end" {t}>Keep line, {wl.fmt_ordinal(ln.keep)}</text>'
+           f'<text x="210" y="66" text-anchor="end" {t}>Buy line, {formats.ordinal(ln.buy)}</text>'
+           f'<text x="210" y="124" text-anchor="end" {t}>Keep line, {formats.ordinal(ln.keep)}</text>'
            f'<polyline points="{pts}" fill="none" stroke="var(--c-ink)" stroke-width="2"/>{dots}'
            + "".join(f'<text x="{x}" y="166" text-anchor="middle" {t}>{lab}</text>'
                      for x, lab in zip(xs, [f"{m}M" for m in sl.TRAIL_MONTHS] + ["Now"])) + '</svg>')
@@ -303,7 +298,7 @@ def rank_html(row, uni, q, n_q, ln, tr: sl.Trail) -> list:
     from src.ui.tokens import resolve
     img = (f'<img width="220" height="170" alt="{e(label)}" '
            f'src="data:image/svg+xml,{quote(resolve(svg))}">')
-    return ['<section class="dh-sec sp-sec">', _kick("1 · Rank"), _h2(a, b, c, "up" if q is not None and q <= ln.keep else "down"),
+    return ['<section class="dh-sec sp-sec">', kit.kick("1 · Rank"), _h2(a, b, c, "up" if q is not None and q <= ln.keep else "down"),
             '<div class="sp-trail"><div><div class="sp-tbox"><table class="sp-t"><thead><tr><th scope="col"></th>'
             f'{heads}</tr></thead><tbody><tr><th scope="row">{e(uni.rank_label)}</th>{rk}</tr>'
             f'<tr><th scope="row">Place among the qualified</th>{pl}</tr></tbody></table></div>'
@@ -341,7 +336,7 @@ def rules_html(row, a: dict | None, q, ln, high_pct, ladder: sl.Ladder, held, ho
     lead, rest = sl.holding_sentence(held, holding)
     book = (f'<p class="dh-note"><b>{e(lead)}</b>{e(rest)} {e(sl.calendar_sentence(check, events, last_res, fill))} '
             f'<a class="sp-go" href="{e(page_href("actions"))}" target="_self">The plan, share by share, on Actions →</a></p>')
-    return ['<section class="dh-sec sp-sec">', _kick("2 · Filters and sell rules"), _h2("", ca, cb, tone),
+    return ['<section class="dh-sec sp-sec">', kit.kick("2 · Filters and sell rules"), _h2("", ca, cb, tone),
             f'<div class="sp-ladder" role="img" aria-label="{e(aria)}"><div class="track">{dots}</div>'
             f'<div class="labels">{labels}</div></div>',
             '<div class="sp-grid2"><div class="sp-tbox"><table class="sp-t"><thead><tr><th scope="col">Rule</th>'
@@ -371,8 +366,8 @@ def returns_html(ws: list[sl.Window], as_of, uni, late: bool = False) -> list:
             f'<td class="n">{formats.pct(w.fall, fraction=False)}</td>'
             f'<td class="n sp-wide">{formats.pct(w.typical_fall, fraction=False)}</td>'
             f'<td class="n sp-wide">{formats.signed(w.sharpe, 2, plus=False) if w.sharpe is not None else formats.DASH}</td>'
-            f'<td class="n sp-wide">{wl.fmt_ordinal(w.place) if w.place is not None else formats.DASH}</td></tr>')
-    return ['<section class="dh-sec sp-sec">', _kick("3 · Returns and falls"), _h2(a, b, c, sl.returns_tone(ws)),
+            f'<td class="n sp-wide">{formats.ordinal(w.place) if w.place is not None else formats.DASH}</td></tr>')
+    return ['<section class="dh-sec sp-sec">', kit.kick("3 · Returns and falls"), _h2(a, b, c, sl.returns_tone(ws)),
             f'<div class="sp-key"><span><i class="ln"></i>One line is {step}% of return, one scale for every row</span>'
             f'<span><i class="tri"></i>{sl.MARKET}, same sessions</span></div>',
             '<div class="sp-tbox sp-ret"><table class="sp-t"><thead><tr><th scope="col">Window</th><th scope="col">Return</th>'
@@ -426,7 +421,7 @@ def results_html(res) -> list:
             + (" Growth reads – where the year-earlier figure is nil, a loss, or not yet reported (a new listing)."
                if dash else "")
             + (" For a bank or lender, profit before tax stands in for operating profit." if res.lender else ""))
-    return ['<section class="dh-sec sp-sec">', _kick("5 · Results"), head,
+    return ['<section class="dh-sec sp-sec">', kit.kick("5 · Results"), head,
             '<div class="sp-tbox"><table class="sp-t"><thead><tr><th scope="col">Quarter</th>'
             f'<th scope="col" class="n">{sales}, Cr</th><th scope="col" class="n">YoY</th>'
             f'<th scope="col" class="n sp-wide">{lead}, Cr</th><th scope="col" class="n sp-wide">YoY</th>'
@@ -460,7 +455,7 @@ def industry_html(row, shown: pd.DataFrame, in_ind: pd.DataFrame, as_of) -> list
     ind_full = str(row.get("Industry") or "")
     ind = short_industry(ind_full)
     href = f"screener?ind={quote(ind_full, safe='')}{suffix()}"
-    return ['<section class="dh-sec sp-sec">', _kick("6 · Sector"), _h2(sl.industry_heading(row, in_ind)),
+    return ['<section class="dh-sec sp-sec">', kit.kick("6 · Sector"), _h2(sl.industry_heading(row, in_ind)),
             '<div class="sp-tbox"><table class="sp-t"><thead><tr><th scope="col" class="n">Rank</th>'
             '<th scope="col" class="n">Qualified</th><th scope="col">Stock</th><th scope="col" class="n">Price</th>'
             '<th scope="col" class="n">1M</th><th scope="col" class="n">3M</th><th scope="col" class="n">6M</th>'
@@ -477,7 +472,7 @@ def data_html(dc: sl.DataChecks) -> list:
     note = ('<p class="dh-note">Corporate actions are read from NSE’s own lists; the prices before an ex-date are '
             'scaled by its factor, so the step is not counted as a gain or a fall in the ranking or the record.</p>'
             if dc.actions else "")
-    return ['<section class="dh-sec sp-sec">', _kick("7 · Data"), _h2(sl.data_heading(dc)),
+    return ['<section class="dh-sec sp-sec">', kit.kick("7 · Data"), _h2(sl.data_heading(dc)),
             f'<ul class="sp-checks">{lis}</ul>', note, "</section>"]
 
 
@@ -485,10 +480,11 @@ def data_html(dc: sl.DataChecks) -> list:
 
 def _render_not_ranked(symbol: str, rank_df: pd.DataFrame, uni: sl.Universe, as_of, on_back,
                        members=(), other_rankings=None) -> None:
-    from src.ui.views.watchlist_view import _nse_lists
+    from src.ui.views.watchlist_view import nse_lists
     try:
-        changes, listed = _nse_lists()
+        changes, listed = nse_lists()
     except Exception:  # noqa: BLE001
+        logger.warning("Stock page: NSE's lists not read", exc_info=True)   # S264 C09-034
         changes, listed = None, set()
     # The same pointers as the Watchlist (S193 item A #1): without the other systems'
     # rankings a stock ranked in the 750 read "in none of the systems' lists" under Nano.
@@ -512,7 +508,7 @@ def _render_not_ranked(symbol: str, rank_df: pd.DataFrame, uni: sl.Universe, as_
         from src.ui.system_param import page_href
         go = f' <a class="sp-go" href="{e(page_href("screener"))}" target="_self">Back to the Screener →</a>'
     _render_actions(symbol, on_back)
-    _emit(['<div class="sp-head">', _kick(f"Stock · {symbol}"),
+    emit(['<div class="sp-head">', kit.kick(f"Stock · {symbol}"),
            f'<h1 class="dh-h1">{e(symbol)} is not in the current ranking of {e(uni.the)}.</h1>',
            f'<p class="dh-lede">{e(why)}{go}</p></div>',
            f'<p class="dh-foot">{e(sl.foot(as_of))}</p>'])
@@ -521,7 +517,7 @@ def _render_not_ranked(symbol: str, rank_df: pd.DataFrame, uni: sl.Universe, as_
 def _elsewhere_links(symbol: str, hits: list) -> str:
     """' See it in the Nifty 750 → · See it in the Nifty 1000 →' for each other system ranking it."""
     from src.ui.system_param import suffix
-    keys = {v: k for k, v in _system_names().items()}
+    keys = {v: k for k, v in dict(SYSTEM_NAMES).items()}
     links = []
     for name, _r, _n in hits:
         key = keys.get(name)
@@ -536,11 +532,6 @@ def _other_ranks(other_rankings) -> dict:
         return other_rankings() if callable(other_rankings) else (other_rankings or {})
     except Exception:  # noqa: BLE001 -- another system's ranking is a pointer, never a reason to fail
         return {}
-
-
-def _system_names() -> dict:
-    from src.engine.extra_universe import SYSTEM_NAMES
-    return dict(SYSTEM_NAMES)
 
 
 # ── Main entry ───────────────────────────────────────────────────────────────
@@ -569,7 +560,7 @@ def render_stock_view(
     from src.ui.stock_chart import (DEFAULT_RANGE, RANGE_WORDS, RANGES, ranking_ema, relative_strength,
                                     render_price_chart, window)
     from src.ui.views.dashboard_home_view import HOME_CSS
-    from src.ui.views.ranking_view import _month_ago, with_book_columns
+    from src.ui.views.ranking_view import month_ago, with_book_columns
 
     system = system or system_param.current()
     uni = sl.universe(system, len(rank_df))
@@ -603,7 +594,7 @@ def render_stock_view(
     me = full[full["Symbol"].astype(str) == sym]
     past = [me.iloc[0].get(f"Qualified (-{m}M)") if not me.empty and f"Qualified (-{m}M)" in me.columns else None
             for m in sl.TRAIL_MONTHS]
-    tr = sl.trail(row, [_month_ago(adj_close, m) for m in sl.TRAIL_MONTHS] + [as_of], past, q)
+    tr = sl.trail(row, [month_ago(adj_close, m) for m in sl.TRAIL_MONTHS] + [as_of], past, q)
 
     # Closes in the 52-week window, for a recent listing's "too new to have a 52-week high: 70 of 126 sessions".
     if sym in adj_close.columns:
@@ -645,7 +636,7 @@ def render_stock_view(
 
     _render_actions(sym, on_back)
     hits = wl.ranks_elsewhere(sym, _other_ranks(other_rankings))
-    _emit(head_html(row, uni, held, as_of, m12, q, n_q, ln, holding, hits, late)
+    emit(head_html(row, uni, held, as_of, m12, q, n_q, ln, holding, hits, late)
           + rank_html(row, uni, q, n_q, ln, tr)
           + rules_html(row, a_row, q, ln, high_pct, sl.ladder(row, closes, high_pct), held, holding, check,
                        events, last_res, fill)
@@ -665,18 +656,18 @@ def render_stock_view(
         heads[lab] = _h2(pa, pb, pc.replace(RANGE_WORDS[DEFAULT_RANGE], RANGE_WORDS[lab]), tone=tone)
     head = heads[DEFAULT_RANGE].replace('<h2 class="dh-h2">', '<h2 class="dh-h2 sp-price-h">', 1)
     follow = {"sel": "h2.sp-price-h", "html": {k: v[len('<h2 class="dh-h2">'):-len("</h2>")] for k, v in heads.items()}}
-    _emit(['<section class="dh-sec sp-sec" style="padding-bottom:0;border-bottom:0">', _kick("4 · Price"), head,
+    emit(['<section class="dh-sec sp-sec" style="padding-bottom:0;border-bottom:0">', kit.kick("4 · Price"), head,
            f'<div class="sp-cap"><b>Price and relative strength</b><span>against {sl.MARKET}</span></div>', "</section>"])
     vol = volume_data[sym] if volume_data is not None and sym in volume_data.columns else None
     if not chart_close.empty:
         render_price_chart(sym, chart_close, vol, market, follow=follow)
-    _emit([f'<div class="sp-sec"><p class="dh-note">{e(sl.PRICE_NOTE)}</p></div>'])
+    emit([f'<div class="sp-sec"><p class="dh-note">{e(sl.PRICE_NOTE)}</p></div>'])
 
     shown, in_ind = sl.peers(full, row)
     actions_df, actions_from = _nse_action_list()
     dc = sl.data_checks(row, as_of, sl.nse_actions(actions_df, sym), actions_from)
     from src.engine.earnings_review import company
-    _emit(results_html(company(sym)) + (industry_html(row, shown, in_ind, as_of) if len(in_ind) else [])
+    emit(results_html(company(sym)) + (industry_html(row, shown, in_ind, as_of) if len(in_ind) else [])
           + data_html(dc) + [f'<p class="dh-foot">{e(sl.foot(as_of))}</p>'])
     # No `as_of`: the page's own foot line carries "Data to <date> · NSE" (S173 rule 7).
     render_data_quality_footer()

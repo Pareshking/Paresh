@@ -6,7 +6,11 @@ NSE's daily bundles (nse_collect) begin on 4 Jan 2010. A ranking on 1 Jan 2010
 needs a year of history before it (owner, 2026-10-02), and NSE's archive
 still serves the classic bhavcopy for those years: one zip per session, prices
 for every security. One request per weekday, --delay seconds apart; a
-weekday with no file (404) is a holiday. Three refusals in a row stop the run.
+weekday with no file (404) is a holiday. A refusal is 401, 403, 429, or a 200
+answer that is not a zip (an HTML block page; it was counted as a holiday,
+S264 C11-016). Three refusals in a row stop the run, and a stopped run exits 1.
+The holidays NSE's own list (data/reference/nse/holidays.csv) does not name
+are printed, for a reader to check.
 The files are then published like the mirror's: import_nse_history.py --prices
 --mirror <out>.
 """
@@ -40,10 +44,12 @@ def url(day: date) -> str:
 def fetch(day: date, session: requests.Session) -> bytes | None:
     """The day's CSV, None when NSE has no file (a holiday). Raises on a refusal."""
     r = session.get(url(day), headers=HEADERS, timeout=60)
-    if r.status_code == 404 or (r.status_code == 200 and r.content[:2] != b"PK"):
+    if r.status_code == 404:
         return None
     if r.status_code in (401, 403, 429):
         raise PermissionError(f"HTTP {r.status_code}")
+    if r.status_code == 200 and r.content[:2] != b"PK":
+        raise PermissionError(f"HTTP 200 but not a zip ({len(r.content)} bytes: {r.content[:40]!r})")
     r.raise_for_status()
     with zipfile.ZipFile(io.BytesIO(r.content)) as z:
         return z.read(z.namelist()[0])
@@ -59,12 +65,12 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
     args.out.mkdir(parents=True, exist_ok=True)
     session = requests.Session()
-    got, holidays, refused = 0, [], 0
+    got, holidays, refused, stopped = 0, [], 0, False
     # Weekdays, and the weekend sessions NSE announced (Muhurat, Budget days):
     # data/reference/nse/special_sessions.csv (17 Oct 2009, a Muhurat Saturday).
-    from src.loaders.nse_calendar import _lists
+    from src.loaders import nse_calendar
 
-    special = _lists()[2]
+    special = set(nse_calendar.announced_sessions())
     day = args.since
     while day <= args.until:
         if day.weekday() < 5 or day in special:
@@ -77,7 +83,8 @@ def main(argv=None) -> int:
                     refused += 1
                     print(f"  {day}: refused ({exc})")
                     if refused >= 3:
-                        print("::warning::NSE refused three times in a row; stopping")
+                        print("::error::NSE refused three times in a row; stopping")
+                        stopped = True
                         break
                     time.sleep(30)
                     continue
@@ -90,7 +97,14 @@ def main(argv=None) -> int:
         day += timedelta(days=1)
     print(f"BHAVCOPY fetched={got} holidays={len(holidays)} "
           f"files={len(list(args.out.glob('cm*bhav.csv')))} last={day - timedelta(days=1)}")
-    return 0 if got or not refused else 1
+    unnamed = [d for d in holidays if not nse_calendar.not_a_session(d)]
+    if unnamed:
+        covered = [y for y in sorted({d.year for d in unnamed}) if nse_calendar.covers(y)]
+        print(f"{len(unnamed)} day(s) with no file that NSE's holiday list does not name (the list covers "
+              f"{', '.join(map(str, covered)) or 'none of these years'}): "
+              + ", ".join(str(d) for d in unnamed[:20]) + (" ..." if len(unnamed) > 20 else ""))
+    # A run that stopped on refusals did not reach --until, whatever it fetched before (S264 C11-016).
+    return 1 if stopped or (refused and not got) else 0
 
 
 if __name__ == "__main__":

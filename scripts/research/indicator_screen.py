@@ -30,6 +30,8 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from research_common import months_back  # noqa: E402
 from src.core.config import MOMENTUM_WINDOWS  # noqa: E402
 from src.engine import index_universe as iu  # noqa: E402
 from src.engine.backtester import _index_mask, _rolling_high_at, _signal_scores  # noqa: E402
@@ -45,14 +47,14 @@ HALF = pd.Timestamp("2018-01-01")
 SPEC = {
     "rs_vs_ema50": (+1, "trend", "stock/index ratio above its own 50D EMA"),
     "rel_6m": (+1, "trend", "6-month return minus the Nifty 500's"),
-    "macd_hist": (+1, "trend", "(EMA12 - EMA26) / price"),
+    "macd_line_pct": (+1, "trend", "the MACD line over price, (EMA12 - EMA26) / price (no signal line: not the histogram)"),
     "ema50_slope": (+1, "trend", "50D EMA change over a month"),
     "dist_52w_high": (+1, "trend", "close / 52-week closing high (George & Hwang 2004)"),
     "new_high_days": (+1, "trend", "days in the last 20 at a 52-week closing high"),
     "ret_1m": (-1, "reversal", "last month's return (short-term reversal)"),
     "ext_50": (-1, "reversal", "close / 50D EMA - 1 (stretched above its average)"),
     "ext_200": (-1, "reversal", "close / 200D EMA - 1"),
-    "rsi14": (-1, "reversal", "Wilder RSI(14) on closes (overbought)"),
+    "rsi14_pct": (-1, "reversal", "RSI(14) of daily % returns, Wilder's smoothing (his RSI uses price changes)"),
     "boll_b": (-1, "reversal", "Bollinger %B(20, 2)"),
     "eff_ratio_50": (+1, "smoothness", "Kaufman efficiency ratio: net move / path length over 50 sessions"),
     "trend_r2": (+1, "smoothness", "R-squared of log price on time, 126 sessions"),
@@ -62,25 +64,26 @@ SPEC = {
     "down_vol_126": (-1, "risk", "downside deviation, 126 sessions"),
     "beta_252": (-1, "risk", "beta to the Nifty 500, 252 sessions"),
     "idio_vol": (-1, "risk", "volatility left after the market's share"),
-    "mdd_126": (+1, "risk", "worst fall from a peak inside 126 sessions (less negative is better)"),
+    "mdd_252_peak": (+1, "risk", "worst close over 126 sessions against its own 126-session high, so the peak "
+                                 "can be up to 251 sessions back (less negative is better)"),
     "vol_ratio": (-1, "risk", "21-session volatility / 126-session volatility"),
     "value_surge": (+1, "volume", "traded value, 20 sessions / 120 sessions (Gervais, Kaniel & Mingelgrin 2001)"),
     "up_value_share": (+1, "volume", "share of 40 sessions' traded value on up days (accumulation proxy)"),
     "amihud": (+1, "volume", "mean |return| / traded value, 126 sessions (illiquidity premium)"),
     "log_value": (-1, "volume", "median daily traded value (a size / liquidity proxy; smaller does better)"),
-    "industry_3m": (+1, "industry", "equal-weighted 3-month return of the stock's industry (Moskowitz & Grinblatt 1999)"),
-    "vs_industry_6m": (+1, "industry", "6-month return minus its industry's"),
+    "industry_3m": (+1, "industry", "equal-weighted 3-month return of the stock's industry among the day's index "
+                                    "members with a close in the window (Moskowitz & Grinblatt 1999)"),
+    "vs_industry_6m": (+1, "industry", "6-month return minus its industry's, the same members"),
 }
 
 
-def back(idx: pd.DatetimeIndex, months: int) -> np.ndarray:
-    """Row of the last session on or before the same date `months` earlier (0 where none)."""
-    pos = idx.searchsorted(idx - pd.DateOffset(months=months), side="right") - 1
-    return np.where(pos < 0, 0, pos)
-
-
 def months_ret(pf: pd.DataFrame, months: int) -> pd.DataFrame:
-    return pd.DataFrame(pf.to_numpy() / pf.to_numpy()[back(pf.index, months)] - 1, index=pf.index, columns=pf.columns)
+    """Return over `months` calendar months; blank where the file has no session that far back (it used to divide
+    by the file's first row there, S264 C14-006; no signal reads those rows)."""
+    pos = months_back(pf.index, months)
+    a = pf.to_numpy()
+    base = np.where((pos >= 0)[:, None], a[np.maximum(pos, 0)], np.nan)
+    return pd.DataFrame(a / base - 1, index=pf.index, columns=pf.columns)
 
 
 def build(pf: pd.DataFrame, bench: pd.Series, val: pd.DataFrame, sector: dict[str, str]) -> dict[str, pd.DataFrame]:
@@ -91,7 +94,7 @@ def build(pf: pd.DataFrame, bench: pd.Series, val: pd.DataFrame, sector: dict[st
     rs = pf.div(bench, axis=0)
     P["rs_vs_ema50"] = rs / ema(rs, 50) - 1
     P["rel_6m"] = months_ret(pf, 6).sub(months_ret(bench.to_frame("b"), 6)["b"], axis=0)
-    P["macd_hist"] = (ema(pf, 12) - ema(pf, 26)) / pf
+    P["macd_line_pct"] = (ema(pf, 12) - ema(pf, 26)) / pf
     e50 = ema(pf, 50)
     P["ema50_slope"] = e50 / e50.shift(21) - 1
     hi = pf.rolling("365D", min_periods=126).max()
@@ -102,7 +105,7 @@ def build(pf: pd.DataFrame, bench: pd.Series, val: pd.DataFrame, sector: dict[st
     P["ext_200"] = pf / ema(pf, 200) - 1
     g = r.clip(lower=0).ewm(alpha=1 / 14, adjust=False, min_periods=14).mean()
     l_ = (-r.clip(upper=0)).ewm(alpha=1 / 14, adjust=False, min_periods=14).mean()
-    P["rsi14"] = 100 - 100 / (1 + g / l_.replace(0, np.nan))
+    P["rsi14_pct"] = 100 - 100 / (1 + g / l_.replace(0, np.nan))
     ma20, sd20 = pf.rolling(20).mean(), pf.rolling(20).std(ddof=0)
     P["boll_b"] = (pf - (ma20 - 2 * sd20)) / (4 * sd20)
     path = pf.diff().abs().rolling(50).sum()
@@ -114,26 +117,43 @@ def build(pf: pd.DataFrame, bench: pd.Series, val: pd.DataFrame, sector: dict[st
     slope = (c * lp.rolling(126, min_periods=100).std(ddof=0)).div(t.rolling(126, min_periods=100).std(ddof=0), axis=0)
     P["clenow"] = (np.exp(slope * 252) - 1) * c ** 2
     up, dn = (r > 0).astype(float), (r < 0).astype(float)
-    nz = r.notna().astype(float)
     P["fip"] = ((up - dn).where(r.notna()).rolling(231, min_periods=180).mean()).shift(21)
-    del nz
     P["vol_126"] = r.rolling(126, min_periods=100).std(ddof=0) * np.sqrt(252)
     P["down_vol_126"] = np.sqrt((r.clip(upper=0) ** 2).rolling(126, min_periods=100).mean() * 252)
     beta = r.rolling(252, min_periods=200).cov(rb).div(rb.rolling(252, min_periods=200).var(), axis=0)
     P["beta_252"] = beta
     P["idio_vol"] = np.sqrt(((P["vol_126"] ** 2) - (beta ** 2).mul((rb.rolling(126).std(ddof=0) * np.sqrt(252)) ** 2, axis=0)).clip(lower=0))
-    P["mdd_126"] = (pf / pf.rolling(126, min_periods=100).max()).rolling(126, min_periods=100).min() - 1
+    P["mdd_252_peak"] = (pf / pf.rolling(126, min_periods=100).max()).rolling(126, min_periods=100).min() - 1
     P["vol_ratio"] = r.rolling(21).std(ddof=0) / r.rolling(126, min_periods=100).std(ddof=0)
     v = val.reindex(index=pf.index, columns=pf.columns)
     P["value_surge"] = v.rolling(20, min_periods=15).mean() / v.rolling(120, min_periods=90).mean()
     P["up_value_share"] = (v * (r > 0)).rolling(40, min_periods=30).sum() / v.rolling(40, min_periods=30).sum()
     P["amihud"] = (r.abs() / v.replace(0, np.nan)).rolling(126, min_periods=100).mean()
     P["log_value"] = np.log(v.rolling(126, min_periods=100).median().replace(0, np.nan))
-    lab = pd.Series({s: sector.get(s, "Other") for s in pf.columns})
-    r3, r6 = months_ret(pf, 3), months_ret(pf, 6)
-    P["industry_3m"] = r3.T.groupby(lab).transform("mean").T
-    P["vs_industry_6m"] = r6 - r6.T.groupby(lab).transform("mean").T
     return P
+
+
+def industry_at(pf: pd.DataFrame, counts: np.ndarray, i: int, members: pd.Series | None,
+                sector: dict[str, str]) -> dict[str, pd.Series]:
+    """industry_3m and vs_industry_6m on row `i`. An industry's mean is over the stocks in the index that
+    day with a close of their own in the window (`counts`: the running count of each column's own closes,
+    `prices.notna().cumsum()`). Over every ever-member of the filled frame, a name delisted years before
+    added a 0% return to its industry every month (S264 C14-008). Labels are today's (record_sector_map),
+    not as they stood."""
+    lab = pd.Series({s: sector.get(s, "Other") for s in pf.columns})
+    out = {}
+    for name, months in (("industry_3m", 3), ("vs_industry_6m", 6)):
+        j = int(months_back(pf.index, months)[i])
+        if j < 0:      # no session that far back: blank, as months_ret (S264 C14-006), never the last row's -1
+            out[name] = pd.Series(np.nan, index=pf.columns)
+            continue
+        r = pd.Series(pf.to_numpy()[i] / pf.to_numpy()[j] - 1, index=pf.columns)
+        keep = pd.Series(counts[i] - counts[j] > 0, index=pf.columns)
+        if members is not None:
+            keep &= members.reindex(pf.columns, fill_value=False).to_numpy()
+        mean = r.where(keep).groupby(lab).transform("mean")
+        out[name] = mean if name == "industry_3m" else r - mean
+    return out
 
 
 def monthly_ics(close_path: str, value_path: str, n_placebo: int = 3) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -150,6 +170,7 @@ def monthly_ics(close_path: str, value_path: str, n_placebo: int = 3) -> tuple[p
     pf = prices.ffill()
     sector = record_sector_map(cols)
     ind = build(pf, bench, value.reindex(columns=cols), sector)
+    printed = prices.notna().cumsum().to_numpy()
     rng = np.random.default_rng(11)
     placebos = [f"placebo_{k + 1}" for k in range(n_placebo)]   # drawn afresh for each month's pool
 
@@ -163,8 +184,9 @@ def monthly_ics(close_path: str, value_path: str, n_placebo: int = 3) -> tuple[p
     sig = [d for d in month_last if d >= pd.Timestamp(START) + pd.DateOffset(months=15)]
     pos = {d: dates.get_loc(d) for d in sig}
 
-    ic: dict[str, list] = {n: [] for n in ["composite", *ind, *placebos]}
-    sp: dict[str, list] = {n: [] for n in ["composite", *ind, *placebos]}
+    names = [*ind, "industry_3m", "vs_industry_6m"]
+    ic: dict[str, list] = {n: [] for n in ["composite", *names, *placebos]}
+    sp: dict[str, list] = {n: [] for n in ["composite", *names, *placebos]}
     when = []
     for a, b in zip(sig[:-1], sig[1:], strict=True):
         i, j = pos[a], pos[b]
@@ -183,9 +205,10 @@ def monthly_ics(close_path: str, value_path: str, n_placebo: int = 3) -> tuple[p
         if ok.sum() < 30:
             continue
         when.append(a)
+        row = {n: ind[n].iloc[i] for n in ind} | industry_at(pf, printed, i, mask, sector)
         for n in ic:
             x = (score[pool] if n == "composite" else
-                 pd.Series(rng.standard_normal(len(pool)), index=pool) if n in placebos else ind[n].iloc[i][pool])
+                 pd.Series(rng.standard_normal(len(pool)), index=pool) if n in placebos else row[n][pool])
             d = 1 if n == "composite" else (SPEC[n][0] if n in SPEC else 1)
             m = ok & x.notna() & np.isfinite(x)
             if m.sum() < 30 or x[m].nunique() < 5:

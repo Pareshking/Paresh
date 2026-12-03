@@ -85,7 +85,7 @@ def test_30_nov_is_the_plan_actions_shows_for_the_same_stocks(monkeypatch):
     monkeypatch.setattr(bs, "book_series", lambda *a, **k: None)
     monkeypatch.setattr(pv, "build_portfolio_history", lambda *a, **k: (_ for _ in ()).throw(ValueError()))
     monkeypatch.setattr(actions_page, "_sizes", lambda *a: {})
-    monkeypatch.setattr(actions_page, "_events", lambda *a: ([], ""))
+    monkeypatch.setattr(actions_page, "events_before_fill", lambda *a: ([], ""))
     monkeypatch.setattr(di, "rank_trails", lambda *a, **k: ({}, {}))
 
     actions = actions_page.gather("Model book", rank_df, prices, None, "750")
@@ -187,8 +187,11 @@ def test_the_systems_own_index_tags_are_named():
 
 
 def test_formatting_goes_through_one_set_of_helpers():
+    from src.ui import formats
     assert wl.fmt_date("2026-11-20") == "20 Nov 2026"
-    assert [wl.fmt_ordinal(n) for n in (1, 2, 3, 11, 12, 13, 21, 697)] == [
+    # The one ordinal is formats.ordinal (S264 C09-031: watchlist_lines' fmt_ordinal was one of five copies).
+    assert not hasattr(wl, "fmt_ordinal") and wl.formats.ordinal is formats.ordinal
+    assert [formats.ordinal(n) for n in (1, 2, 3, 11, 12, 13, 21, 697)] == [
         "1st", "2nd", "3rd", "11th", "12th", "13th", "21st", "697th"]
     assert wl.fmt_system("Nifty 750") == "the Nifty 750" and wl.fmt_system("> ₹2,000 Cr") == "> ₹2,000 Cr"
     assert wl.MISSING == "–"

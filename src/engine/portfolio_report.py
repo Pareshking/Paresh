@@ -238,8 +238,22 @@ QUARTERS = (("Jan–Mar", (1, 2, 3)), ("Apr–Jun", (4, 5, 6)), ("Jul–Sep", (7
 
 
 def chain(values) -> float | None:
-    v = [x for x in values if x is not None and np.isfinite(x)]
-    return float((np.prod([1 + x / 100 for x in v]) - 1) * 100) if v else None
+    """Monthly % compounded. None when there is none, or when any is missing (None or NaN): a period
+    with a hole has no figure, rather than the months either side of it (S264 C05-035)."""
+    v = list(values)
+    if not v or any(x is None or not np.isfinite(x) for x in v):
+        return None
+    return float((np.prod([1 + x / 100 for x in v]) - 1) * 100)
+
+
+def in_record(s: dict[pd.Period, float | None], lo: pd.Period, hi: pd.Period) -> list[float | None]:
+    """A series' values for the months `lo` to `hi` that fall within its record (its first to its last
+    month), with None for a month the record skips. Months before the record starts or after its last
+    month are left out, so the record's first period and the one in progress compound to date."""
+    if not s:
+        return []
+    a, b = max(lo, min(s)), min(hi, max(s))
+    return [s.get(a + i) for i in range((b - a).n + 1)] if a <= b else []
 
 
 def month_returns(level: pd.Series, months: list[pd.Period], as_of: pd.Timestamp) -> dict[pd.Period, float | None]:
@@ -260,8 +274,10 @@ def calendar(series: dict[str, dict[pd.Period, float | None]]) -> dict[int, dict
         row = {}
         for name, s in series.items():
             m = {p.month: v for p, v in s.items() if p.year == y}
-            q = [chain([m.get(k) for k in ks]) if any(k in m for k in ks) else None for _, ks in QUARTERS]
-            row[name] = {"months": [m.get(k) for k in range(1, 13)], "quarters": q, "year": chain(m.values())}
+            q = [chain(in_record(s, pd.Period(year=y, month=ks[0], freq="M"), pd.Period(year=y, month=ks[-1], freq="M")))
+                 for _, ks in QUARTERS]
+            row[name] = {"months": [m.get(k) for k in range(1, 13)], "quarters": q,
+                         "year": chain(in_record(s, pd.Period(year=y, month=1, freq="M"), pd.Period(year=y, month=12, freq="M")))}
         out[y] = row
     return out
 
@@ -272,7 +288,7 @@ def financial_years(series: dict[str, dict[pd.Period, float | None]]) -> list[tu
     out = []
     for fy in fys:
         lo, hi = pd.Period(f"{fy}-04", "M"), pd.Period(f"{fy + 1}-03", "M")
-        out.append((f"FY {fy}-{str(fy + 1)[2:]}", {n: chain([v for p, v in s.items() if lo <= p <= hi]) for n, s in series.items()},
+        out.append((f"FY {fy}-{str(fy + 1)[2:]}", {n: chain(in_record(s, lo, hi)) for n, s in series.items()},
                     [p for p in next(iter(series.values())) if lo <= p <= hi]))
     return out
 

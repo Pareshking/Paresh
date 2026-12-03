@@ -37,10 +37,17 @@ def _spy(*a, **k):
     return out
 
 
-bt._fixed_buys = _spy
-
-
 def run(close, bench, key, start, hold_cap, buy_size):
+    """One backtest, with the cash after each fixed buy recorded in CASH. The spy is put in for
+    this run only: it was installed at import and never taken out (S264 C14-009)."""
+    bt._fixed_buys = _spy
+    try:
+        return _run(close, bench, key, start, hold_cap, buy_size)
+    finally:
+        bt._fixed_buys = _orig
+
+
+def _run(close, bench, key, start, hold_cap, buy_size):
     membership = iu.index_history(key)
     cols = sorted(iu.ever_members(membership) & set(close.columns))
     frame = close.loc[:, cols].astype("float64")

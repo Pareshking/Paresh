@@ -82,7 +82,7 @@ which applied.
 |---|---|---|---|
 | Sells, buys, holds, next in line | `src/ui/model_plan.py` → `engine.actions.plan_rebalance` | Dashboard §2 "What happens on 30 Nov" | Yes, since 20 Nov (before: Dashboard omitted held weights) |
 | Target weights, Kite basket ₹ | `model_plan` (held weights, hold cap, buy size) → `buy_orders` | — | — |
-| Buy size base: the account today | `actions_view._book_equity` → `ui.book_series` | Portfolio value, Dashboard "Below its peak" | Yes (one daily series, S154) |
+| Buy size base: the account today | `ui.book_series.book_equity` | Portfolio value, Dashboard "Below its peak" | Yes (one daily series, S154) |
 | Status (Sell / Watch / Clear), the rule broken, closest rule | `engine.exit_watch.assess`, `nearest_rule` | Dashboard §2 rows | Yes (`assess`) |
 | Qualified rank, rank buffer | `exit_watch.qualified_ranks` / `assess` | Dashboard §2 ("ranks #52 of the qualified"), Portfolio rank trail (now) | **To check**: Portfolio's "now" comes from `dashboard_insights.rank_trails` (rank_history snapshots), Actions' from today's ranking; a test that both give the same place today |
 | 50D EMA cushion, 52W-high cushion | `assess` (`EMA cushion`, `High cushion`) | Portfolio "vs 50D EMA", "From 52W high"; Dashboard §2 "below its 50D EMA" | **To check**: Portfolio reads its own columns; same-value test |

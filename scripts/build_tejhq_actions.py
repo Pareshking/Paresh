@@ -41,15 +41,24 @@ def factor(row) -> float:
     if row["type"] == "bonus" or (row["type"] == "split" and "BON" in str(row["raw_subject"]).upper()):
         if new > 0 and held > 0:
             f *= held / (new + held)
-        elif row["type"] == "bonus":
+        else:
+            # A split that names a bonus but carries no ratio is not the split alone: the split factor would
+            # leave the bonus out (S264 C10-035; ENGINERSIN 2010-05-06 "Fv Spl-Rs10tors5/Bon-2:1" was stored
+            # as x0.5, where 1/6 is right, notes.json correction 8).
             return np.nan
     return f if row["type"] != "demerger" else np.nan
 
 
 def main(argv=None) -> int:
     frames = []
-    for year in range(2010, pd.Timestamp.today().year + 1):
+    this_year = pd.Timestamp.today().year
+    for year in range(2010, this_year + 1):
         r = requests.get(BASE.format(year=year), timeout=120)
+        if r.status_code == 404 and year == this_year:
+            # The current year's file does not exist until TejHQ publishes it, early in a year; that ended the
+            # run (S264 C10-035). Any other year's 404 still does.
+            print(f"nse_{year}.parquet is not published yet; built from 2010-{year - 1}")
+            continue
         r.raise_for_status()
         frames.append(pd.read_parquet(io.BytesIO(r.content)))
     a = pd.concat(frames, ignore_index=True)

@@ -14,15 +14,7 @@ import pytest
 
 from src.engine.backtester import run_backtest
 from src.ui import components
-
-
-def _prices(n=900, cols=12, end="2026-08-18", seed=11):
-    rng = np.random.default_rng(seed)
-    idx = pd.bdate_range(end=end, periods=n)
-    return pd.DataFrame(
-        100 * np.exp(np.cumsum(rng.normal(0.0006, 0.02, (n, cols)), axis=0)),
-        index=idx, columns=[f"S{i}" for i in range(cols)],
-    )
+from tests._synthetic import walk
 
 
 def _benchmark(index, seed=4):
@@ -34,7 +26,7 @@ def _benchmark(index, seed=4):
 
 def test_a_holed_benchmark_still_reports_its_true_return():
     """Drop sessions from the index only; the reported figure must not move."""
-    px = _prices()
+    px = walk(900, 12, 11, end="2026-08-18")
     full = _benchmark(px.index)
     holed = full.drop(px.index[[300, 480, 610, 700, 780, 850]])
 
@@ -52,7 +44,7 @@ def test_a_holed_benchmark_still_reports_its_true_return():
 
 
 def test_the_strategy_is_unaffected_by_benchmark_gaps():
-    px = _prices()
+    px = walk(900, 12, 11, end="2026-08-18")
     full = _benchmark(px.index)
     holed = full.drop(px.index[[300, 480, 610]])
     kw = dict(top_n=5, rebal_freq=21, ema_period=20, high_pct=0.0,
@@ -64,7 +56,7 @@ def test_the_strategy_is_unaffected_by_benchmark_gaps():
 
 def test_a_benchmark_starting_late_does_not_crash_or_invent_returns():
     """Leading gaps have no earlier print to carry; they must read as flat."""
-    px = _prices()
+    px = walk(900, 12, 11, end="2026-08-18")
     late = _benchmark(px.index).iloc[400:]
     res = run_backtest("bench-late", px, _benchmark_close=late,
                        top_n=5, rebal_freq=21, ema_period=20, high_pct=0.0,

@@ -15,7 +15,7 @@
 // Exit 1 on any finding, unless --report.
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
-import { readPageText, cachedPageText } from './_page_text.mjs';
+import { readPageText, cachedPageText, skippedLine } from './_page_text.mjs';
 import { reportPageDates } from './_page_dates.mjs';
 
 const args = process.argv.slice(2);
@@ -109,6 +109,7 @@ if (fromFiles) {
       const read = cached || await readPageText(b, url, width);
       const t = read.glossary;
       bad += audit(`${url} @${width}`, t);
+      const sk = skippedLine(read); if (sk) console.log(sk);     // a frame not read is said, not passed (S264 C10-001)
       // S164's date check on a page number_format_audit.mjs did not read (it checks the ones it reads): same rules.
       if (!cached && width === 1400) {
         const d = reportPageDates(url, read);

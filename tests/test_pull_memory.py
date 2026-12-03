@@ -57,6 +57,71 @@ def test_every_memo_the_list_names_still_exists_in_the_code():
         assert f"\n{name}" in src, name
 
 
+# Module-level containers in src/ and r2/ that hold no frame (S264 C01-024), so the
+# pull's clear may leave them. Any other module-level dict, list, set or
+# OrderedDict must be in memory._MEMO_NAMES, or a frame memo escapes the clear.
+_NOT_FRAME_MEMOS = {
+    "PERSISTENT",            # code_reload: per-module state carried over a pull on purpose
+    "_SEEN",                 # code_reload: path -> (mtime_ns, size)
+    "_CODE",                 # disk_memo: root -> code hash (a string)
+    "_stages", "_counters", "_facts", "_seen",   # startup_metrics: timings, counts, log dedupe
+    "_KNOWN_FINGERPRINTS",   # pipeline: id -> (weakref, fingerprint string)
+    "_NOT_YET_LOGGED", "_MISSING_WARNED",        # track_record: warned-once sets of names
+    "UNREACHED",             # app_source: unreachable source names
+    "_UNMATCHED",            # extra_universe_loader: unmatched symbols
+    "_CLOSES_CHECKED",       # nse_prices: cache path -> (checked at, revision string)
+}
+
+
+def _module_level_containers():
+    import ast
+
+    makers = {"dict", "list", "set", "OrderedDict", "defaultdict", "deque"}
+    for root in ("src", "r2"):
+        for path in sorted((ROOT / root).rglob("*.py")):
+            for node in ast.parse(path.read_text(encoding="utf-8")).body:
+                if isinstance(node, ast.Assign) and len(node.targets) == 1:
+                    target, value = node.targets[0], node.value
+                elif isinstance(node, ast.AnnAssign) and node.value is not None:
+                    target, value = node.target, node.value
+                else:
+                    continue
+                if not isinstance(target, ast.Name):
+                    continue
+                name = target.id
+                empty_literal = (isinstance(value, ast.Dict) and not value.keys) or (
+                    isinstance(value, (ast.List, ast.Set)) and not value.elts)
+                func = getattr(value, "func", None)
+                made = isinstance(value, ast.Call) and getattr(func, "id", getattr(func, "attr", None)) in makers
+                memo_named = isinstance(value, (ast.Dict, ast.List)) and any(
+                    w in name.lower() for w in ("memo", "cache"))
+                if empty_literal or made or memo_named:
+                    yield f"{path.relative_to(ROOT).as_posix()}:{name}", name
+
+
+def test_every_module_level_container_is_a_named_memo_or_known_to_hold_no_frame():
+    # S264 C01-024: a new frame-holding memo that _MEMO_NAMES does not name would
+    # survive every pull, and the leak of 15 Nov would return.
+    found = list(_module_level_containers())
+    assert any(name == "_BASIS_MEMO" for _, name in found)      # the scan sees the known memos
+    unknown = [where for where, name in found
+               if name not in memory._MEMO_NAMES and name not in _NOT_FRAME_MEMOS]
+    assert not unknown, unknown
+
+
+def test_the_revision_clear_measures_memory_with_the_one_resident_mb():
+    # S264 C01-024: drop_caches_for_new_revision once carried its own copy of resident_mb.
+    import ast
+    import inspect
+
+    source = inspect.getsource(memory.drop_caches_for_new_revision)
+    tree = ast.parse(source)
+    inner = [n.name for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)][1:]
+    calls = [n.func.id for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)]
+    assert inner == [] and calls.count("resident_mb") == 2
+    assert "VmRSS" not in source
+
+
 def test_a_failing_clear_is_reported_and_does_not_stop_the_others():
     ran = []
 

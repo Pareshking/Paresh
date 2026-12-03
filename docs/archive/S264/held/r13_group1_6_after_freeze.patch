@@ -1,0 +1,684 @@
+From 95240cde1920b17a07ac656d2165dedb3843fee2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 3 Dec 2026 12:12:42 +0000
+Subject: [PATCH] S264 round 13 (after the freeze): frozen-path fixes for
+ groups 1 and 6
+
+Held to 6 Dec: every file here is in the 1-5 Dec freeze closure
+(replay_frozen_month, update_track_record, screener_catchup).
+
+- C04-009: the live month's gross is the net chain without the cost,
+  (1+pre_fill)*(1+acc)-1; net plus the cost was off by pre_fill x cost.
+  Nothing reads strategy_mtd_gross today.
+- C04-011: _build_rebalance_schedule is no longer st.cache_data keyed
+  on the whole price frame.
+- C05-002: summary_stats gives no annualised return under a year
+  elapsed (GIPS; decided by benchmark, owner to confirm; no page
+  reads it).
+- C05-003: one metrics.hit_rate for the record and the backtest; the
+  record adds win_rate and names its basis (rate_basis). The
+  backtest's rates do not change.
+- C05-035: track_record.compound and the record's totals are None for
+  a run with a missing month (no committed ledger has one).
+- C05-019: Market's 10-month percentile is ranked among the rule's
+  daily readings (four percentiles move on 2 Dec's data).
+- C05-028: size_gap reads the market on the index's own sessions,
+  within 4 days (0 of 1,500 windows move on committed data).
+- C01-029: resolve_current lists the as_of folders (Delimiter "/")
+  and reads the newest pointer, instead of every key of the dataset.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_016X4g5WqGFf6gwUwN5oBxeu
+---
+ CHANGELOG.md                            |   2 +
+ docs/HANDOVER.md                        |   1 +
+ src/engine/backtester.py                |  24 ++--
+ src/engine/market_questions.py          |  19 +++-
+ src/engine/metrics.py                   |  19 ++++
+ src/engine/peer_index.py                |  32 +++++-
+ src/engine/track_record.py              |  39 ++++---
+ src/storage/r2.py                       |  11 ++
+ src/storage/reader.py                   |  12 ++
+ tests/test_live_month_from_month_end.py |  20 ++++
+ tests/test_s264_r13_engine.py           | 140 ++++++++++++++++++++++++
+ tests/test_track_record_ledger.py       |  82 ++++++++++++--
+ 12 files changed, 367 insertions(+), 34 deletions(-)
+ create mode 100644 tests/test_s264_r13_engine.py
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 90d0c3c..bc8fbd0 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -7,6 +7,8 @@
+ - Data: the breadth history and the BSE price table stop with an error, and write nothing, when their inputs are missing or BSE serves a page instead of its files. Until now they wrote a partial or substitute result (S264 C10-016, C10-023). No reading changes today.
+ - Numbers: more page figures round half up and carry a true minus, as the house rules say (S264 group 3). On 1 Dec's data 28 figures change: the Dashboard's FPI/DII table uses Indian grouping (156,489 becomes 1,56,489); Configuration's sync time is in IST and says so ("At 14:33" was 14:33 UTC, now "At 20:03 IST"); four P/Es in Indices' Every index go up 0.1 (for example Nifty MNC 35.0 to 35.1); Portfolio's "Held, median" reads 59 days, not 58 (the median is 58.5); and 19 figures in the table under Portfolio's growth chart are rounded once, not twice ("−0.0%" becomes "0.0%"). The R2 storage reports give sizes in decimal MB, the unit Cloudflare bills, about 5% higher than before.
+ - Portfolio, the calendar: a quarter or a year with a month missing from the record shows no figure, rather than the months either side of the gap compounded (S264 C05-035). The record's first period and the one in progress still compound to date. No figure changes today: all 80 cells read the same on 2 Dec's data.
++- Market, the trend's 10-month rows: today's reading, which counts the month in progress at today's close, is ranked among that rule's readings on every session, not among month-end readings alone (S264 C05-019). On 2 Dec's data four percentiles move: Nifty 50 71st to 72nd, Nifty Midcap 150 38th to 37th, Nifty Smallcap 250 51st to 49th, Nifty Microcap 250 39th to 36th; the market's 56th is unchanged. The record line beside each reading is drawn from the daily readings. The Dashboard's row still ranks against month-ends and says so.
++- Market and Sectors, size leadership: the market and the index are read on the same sessions, the index's own, as the size rows already were (S264 C05-028). No figure changes on 2 Dec's data.
+ 
+ ## 2026-12-02
+ - Prices: the long history read by the stock page and the page-level statistics gets the same corporate-action pass as the last 400 days. Screener has already restated every logged split and bonus, so no figure changes today; a split it has not yet restated no longer shows as a fall there (S264 C01-005).
+diff --git a/docs/HANDOVER.md b/docs/HANDOVER.md
+index 185a2c8..fe21062 100644
+--- a/docs/HANDOVER.md
++++ b/docs/HANDOVER.md
+@@ -139,6 +139,7 @@ The open items only. Each is typed in the session named.
+    - **S264 group 6 (2 Dec):** C01-005, the deep history (Screener's whole store, read by the stock page and the page-level statistics) gets the corporate-action pass the 400-day window has; no figure moves on 2 Dec because Screener has restated all 37 logged events. Decided by rule (one basis for every reader), owner to confirm. Page wording for the owner, not changed: C08-005 (Actions' "Now" weights for My holdings are an assumed equal weight), C08-043, C08-052 (what "about 22 bps" covers: STT and stamp on the Guide, plus fees and GST on Backtest), C08-056, part of C06-028 and C09-018, and C09-041 (does the export keep Stop Loss and Chand Exit). C04-019: the Backtest download states the live rule's resets and fixed buys (decided by rule: the file promises the run's own settings). For the owner: C04-045, which book a frozen month is replayed from (a change can move a frozen month); three retirements in `PENDING_DELETIONS.md`.
+    - **S264 round 8 (3 Dec):** the header bar reads "at its 200D EMA" when the gap rounds to 0.0%, not "0.0% below" (S203 rule 4, "level" when a figure reads zero, by analogy; C06-004). Configuration's sync time reads a stamp with no zone as UTC, the clock of the runners that write it (C01-020, C02-008): 2 Dec's stamp 14:33:05 is in the sync commit dated 14:37:06 +00:00, so it shows as 20:03 IST.
+    - **S264 round 9 (3 Dec):** `r2_session_continuity_audit.py` fails a gap over 5 days within 365 days of the last session (the 12-month lookback reads that year; 1 Dec's release passes, its 34 older gaps all before 8 Jun 2024). Held to 6 Dec, decided by rule: C02-007, a downloaded constituent list shorter than 90% of the one it replaces is refused and the old list kept (a real reconstitution that shrinks a list by more than 10% would then stop the sync loudly). Owner figures for C04-012, C05-024, C05-027 and C04-004/D2-004 are in TODO S264.
++   - **S264 round 13 (3 Dec), in the commit held to 6 Dec:** C05-002, the record's summary gives no annualised return under a year of elapsed time (the GIPS standards: "Returns for periods of less than one year must not be annualized"; quoted from memory, not re-fetched; the backtester's `window_years` flag already intends it). `summary_stats` has no page reader, so nothing shown changes; on the committed ledgers the Nifty 500 record's 11 months (+55.6% a year) and the 1000, Nano, Combined and shadow records' one or two months read none. C05-019, Market's 10-month percentile is taken among the rule's daily readings (four percentiles move, CHANGELOG 3 Dec); the alternative, a page note "against month-end readings", is a page change for the owner.
+ 
+ ## Dated checks
+ 
+diff --git a/src/engine/backtester.py b/src/engine/backtester.py
+index 0886cc7..c6f437d 100644
+--- a/src/engine/backtester.py
++++ b/src/engine/backtester.py
+@@ -22,7 +22,7 @@ import streamlit as st
+ 
+ from src.core.config import (DAYS_PER_YEAR, HIGH_52W_MIN_OBSERVATIONS, MOMENTUM_WINDOWS, RISK_FREE_RATE,
+                               SESSIONS_PER_YEAR)
+-from src.engine.metrics import drawdown
++from src.engine.metrics import drawdown, hit_rate
+ from src.engine.calendar_momentum import anchor_frame, period_sharpe_at, winsorised_z
+ from src.engine.corporate_actions import adjust_prices
+ from src.engine import compute_gate, liquidity, rebalance_calendar
+@@ -399,7 +399,6 @@ def _index_mask(
+     return pd.Series(columns.isin(members), index=columns)
+ 
+ 
+-@st.cache_data(show_spinner=False, ttl=3600)
+ def _build_rebalance_schedule(
+     prices: pd.DataFrame,
+     start_offset: int,
+@@ -419,6 +418,10 @@ def _build_rebalance_schedule(
+     it" guard and without the reported-window filter: the pending preview only
+     needs the signal itself, and the signal it needs -- the most recent month
+     end -- is precisely the one both filters throw away.
++
++    Not cached: it reads only `prices.index` and its length, and st.cache_data keyed on the whole
++    frame hashed 750+ columns of prices on every run_backtest cache miss to keep a few short lists,
++    with no max_entries (S264 C04-011). run_backtest's own cache covers repeated runs.
+     """
+     dates = pd.DatetimeIndex(prices.index)
+     if rebal_freq == SESSIONS_PER_MONTH:
+@@ -836,16 +839,19 @@ def _calculate_backtest_metrics(
+     # "Profitable Periods" and showed the share of months that BEAT THE
+     # BENCHMARK -- 83% on a run where every month was profitable. They are
+     # reported separately now and neither borrows the other's label.
++    # Shares of fill-to-fill periods (metrics.hit_rate; the record's are calendar months, S264 C05-003).
+     win_rate = (
+-        float((monthly_df["Strategy Net"] > 0).mean())
++        hit_rate(monthly_df["Strategy Net"])
+         if not monthly_df.empty and "Strategy Net" in monthly_df.columns
+-        else 0.0
++        else None
+     )
+     beat_rate = (
+-        float((monthly_df["Alpha vs Benchmark"] > 0).mean())
++        hit_rate(monthly_df["Alpha vs Benchmark"])
+         if not monthly_df.empty and "Alpha vs Benchmark" in monthly_df.columns
+-        else 0.0
++        else None
+     )
++    win_rate = 0.0 if win_rate is None else win_rate
++    beat_rate = 0.0 if beat_rate is None else beat_rate
+ 
+     # Target semideviation: sqrt(mean(min(r, 0)^2)) over EVERY session, which is
+     # the Sortino denominator. The previous code took the standard deviation of
+@@ -2108,6 +2114,7 @@ def run_backtest(
+         mtd_from_idx = prior_close_idx
+ 
+     strategy_mtd: float | None = None
++    strategy_mtd_gross: float | None = None
+     benchmark_mtd: float | None = None
+     if mtd_base_idx is not None and mtd_base_idx < as_of_idx:
+         # No renormalisation over names that failed to price: a missing leg
+@@ -2125,6 +2132,9 @@ def run_backtest(
+                 priced += w
+         # Net, like every frozen month it will sit beside.
+         strategy_mtd = ((1.0 + pre_fill) * (1.0 + acc - mtd_cost) - 1.0) if priced > 0 else None
++        # Gross is the same chain without the cost. Net plus the cost was off by pre_fill x cost in a
++        # month with a pre-fill leg, since the cost is charged on the fill-day value (S264 C04-009).
++        strategy_mtd_gross = ((1.0 + pre_fill) * (1.0 + acc) - 1.0) if priced > 0 else None
+ 
+         if benchmark_level is not None:
+             b0 = benchmark_level.iloc[mtd_from_idx]
+@@ -2143,7 +2153,7 @@ def run_backtest(
+         "mtd_basis": mtd_basis,
+         "strategy_mtd": strategy_mtd,
+         "mtd_cost": mtd_cost,
+-        "strategy_mtd_gross": (strategy_mtd + mtd_cost) if strategy_mtd is not None else None,
++        "strategy_mtd_gross": strategy_mtd_gross,
+         "benchmark_mtd": benchmark_mtd,
+         "mtd_alpha": (
+             strategy_mtd - benchmark_mtd
+diff --git a/src/engine/market_questions.py b/src/engine/market_questions.py
+index 88c8b46..6f73a15 100644
+--- a/src/engine/market_questions.py
++++ b/src/engine/market_questions.py
+@@ -485,6 +485,21 @@ def _ten_month_series(close: pd.Series) -> pd.Series:
+     return ((m / m.rolling(10).mean() - 1) * 100).dropna()
+ 
+ 
++def _ten_month_today_series(close: pd.Series) -> pd.Series:
++    """`ten_month_today` at every session, in percent: the close against the average of the last ten
++    monthly closes, the month in progress counted at that session's close. Today's reading is ranked
++    among these, so an intra-month reading is not ranked among month-end readings only (S264 C05-019);
++    on each month's last session it is that month-end's reading."""
++    s = close.dropna().sort_index()
++    if s.empty:
++        return s
++    per = s.index.to_period("M")
++    month_ends = s.groupby(per).last()
++    nine_before = month_ends.shift(1).rolling(9).sum().reindex(per).to_numpy()   # positionally, as ten_month_today
++    v = s.to_numpy(dtype=float)
++    return pd.Series((v / ((nine_before + v) / 10) - 1) * 100, index=s.index).dropna()
++
++
+ def _ema_gap_series(close: pd.Series, span: int = 200) -> pd.Series:
+     s = close.dropna()
+     return ((s / s.ewm(span=span, min_periods=ma_warmup(span)).mean() - 1) * 100).dropna()
+@@ -517,7 +532,7 @@ def trend_answer(bench: pd.Series, size_closes: dict[str, pd.Series] | None,
+     keys = list(d)
+     ms = [
+         _measure(f"{index_name} against its 10-month average", "pts", [ten_month_today(b, d[k]) for k in keys],
+-                 0.0001, -0.0001, _ten_month_rule_text(b, d["now"]), primary=True, history=_ten_month_series(b)),
++                 0.0001, -0.0001, _ten_month_rule_text(b, d["now"]), primary=True, history=_ten_month_today_series(b)),
+         _measure(f"{index_name} against its 200D EMA", "pts", [ema_gap(b, d[k]) for k in keys],
+                  0.0001, -0.0001, "above is up, below is down", primary=True, history=_ema_gap_series(b)),
+         _measure(f"{index_name} from its 52W high", "pts", [from_high(b, d[k]) for k in keys],
+@@ -529,7 +544,7 @@ def trend_answer(bench: pd.Series, size_closes: dict[str, pd.Series] | None,
+             continue
+         ms.append(_measure(f"{name} against its 10-month average", "pts",
+                            [ten_month_today(s, d[k]) for k in keys], 0.0001, -0.0001,
+-                           _ten_month_rule_text(s, d["now"]), history=_ten_month_series(s)))
++                           _ten_month_rule_text(s, d["now"]), history=_ten_month_today_series(s)))
+     if share_above_200 is not None and not share_above_200.dropna().empty:
+         s = share_above_200.dropna()
+         ms.append(_measure("Stocks above their 200D EMA", "pct",
+diff --git a/src/engine/metrics.py b/src/engine/metrics.py
+index ebc095c..347519d 100644
+--- a/src/engine/metrics.py
++++ b/src/engine/metrics.py
+@@ -5,6 +5,11 @@ panel, the Portfolio page twice and three research scripts -- always as the
+ same expression, `curve / curve.cummax() - 1`. One helper, so a reader can see
+ that every "max drawdown" on the site is the same arithmetic.
+ 
++`hit_rate` is the one share-of-periods-won (S264 C05-003): the record's and the backtest's "win" and
++"beat" rates were four bases under two names (a count against a share; calendar months against fill
++periods; the month in progress in or out). The arithmetic is here; the basis is the caller's, named
++beside the figure.
++
+ What differs between those six is the CURVE, not the formula, and that stays
+ with the caller: the record's figure is struck on month-end values and
+ Portfolio's "Max drawdown, daily" on daily closes, which is why the same book
+@@ -38,3 +43,17 @@ def drawdown(curve: pd.Series) -> pd.Series:
+ def max_drawdown(curve: pd.Series) -> float:
+     """The deepest point of `drawdown(curve)`; NaN for an empty curve."""
+     return float(drawdown(curve).min())
++
++
++def hit_rate(returns, against=None) -> float | None:
++    """The share of periods with a return above zero or, given `against`, above it in the same period,
++    as a fraction (0.6 is 60%). A period missing on either side is left out, not counted as a miss;
++    None when no period is left. Which periods (calendar months or fill to fill, the month in progress
++    or not) is the caller's to say."""
++    r = pd.Series(returns, dtype=float)
++    if against is None:
++        r = r.dropna()
++        return float((r > 0).mean()) if len(r) else None
++    r, b = r.align(pd.Series(against, dtype=float), join="inner")
++    ok = r.notna() & b.notna()
++    return float((r[ok] > b[ok]).mean()) if ok.any() else None
+diff --git a/src/engine/peer_index.py b/src/engine/peer_index.py
+index 872723d..c1036fc 100644
+--- a/src/engine/peer_index.py
++++ b/src/engine/peer_index.py
+@@ -89,12 +89,34 @@ def relative_points(level: pd.Series, market: pd.Series, start: pd.Timestamp,
+     return (r - m) * 100
+ 
+ 
++# How far the market's session may sit before the index's at an end of the window (market_questions._rel).
++SAME_DATES_DAYS = 4
++
++
++def _session_on_or_before(s: pd.Series, when: pd.Timestamp) -> pd.Timestamp | None:
++    pos = s.index.searchsorted(when, side="right") - 1
++    return s.index[pos] if pos >= 0 else None
++
++
+ def size_gap(market: pd.Series, index_close: pd.Series, start: pd.Timestamp,
+              end: pd.Timestamp) -> float | None:
+     """Size leadership: the equal-weighted market's return less a cap-weighted
+-    index's over the same window, in points. Below zero, large companies led."""
+-    r = window_return(market, start, end)
+-    b = window_return(pd.to_numeric(index_close, errors="coerce").dropna().sort_index(), start, end)
+-    if r is None or b is None:
++    index's over the same window, in points. Below zero, large companies led.
++
++    Both are read on the index's own sessions, its close on or before `start` and
++    on or before `end`, the market on or before each within SAME_DATES_DAYS; None
++    when it has no reading that close. Each read on or before the window's ends in
++    its own series could end on different days (an index file a week behind the
++    prices) and mix two windows, the 7 Nov fault `_rel` was fixed for (S264 C05-028)."""
++    idx = pd.to_numeric(index_close, errors="coerce").dropna().sort_index()
++    mkt = market.dropna().sort_index()
++    t0, t1 = _session_on_or_before(idx, start), _session_on_or_before(idx, end)
++    if t0 is None or t1 is None:
++        return None
++    m0, m1 = _session_on_or_before(mkt, t0), _session_on_or_before(mkt, t1)
++    if m0 is None or m1 is None or (t0 - m0).days > SAME_DATES_DAYS or (t1 - m1).days > SAME_DATES_DAYS:
++        return None
++    a0, a1, b0, b1 = float(mkt.loc[m0]), float(mkt.loc[m1]), float(idx.loc[t0]), float(idx.loc[t1])
++    if a0 == 0 or b0 == 0:
+         return None
+-    return (r - b) * 100
++    return ((a1 / a0 - 1) - (b1 / b0 - 1)) * 100
+diff --git a/src/engine/track_record.py b/src/engine/track_record.py
+index aacfa17..83e4274 100644
+--- a/src/engine/track_record.py
++++ b/src/engine/track_record.py
+@@ -34,7 +34,7 @@ import pandas as pd
+ 
+ from src.core.logger import logger
+ from src.core.config import BENCHMARK_SYMBOL, RISK_FREE_RATE, SESSIONS_PER_YEAR
+-from src.engine.metrics import max_drawdown
++from src.engine.metrics import hit_rate, max_drawdown
+ 
+ # Nothing before this month is ever recorded. The strategy's live history
+ # starts here; earlier "returns" would be pure hindsight simulation presented
+@@ -473,11 +473,14 @@ def ledger_from_curves(strategy_curve: pd.Series, benchmark_curve: pd.Series | N
+ 
+ 
+ def compound(returns: Iterable[float]) -> float | None:
+-    """Chain-link a run of monthly returns. None when there is nothing to chain."""
+-    vals = [float(r) for r in returns if r is not None and np.isfinite(r)]
+-    if not vals:
++    """Chain-link a run of monthly returns. None when there is nothing to chain, or when a month in the
++    run is missing (None or NaN): a run with a hole has no figure, rather than the compounded return of
++    the months either side of it (S264 C05-035). A caller that means "to date" passes only the months
++    that have happened."""
++    vals = list(returns)
++    if not vals or any(r is None or not np.isfinite(r) for r in vals):
+         return None
+-    return float(np.prod([1.0 + v for v in vals]) - 1.0)
++    return float(np.prod([1.0 + float(v) for v in vals]) - 1.0)
+ 
+ 
+ # ── Append-only finalisation ─────────────────────────────────────────────────
+@@ -649,7 +652,14 @@ def summary_stats(
+     For annualisation the running month counts as the FRACTION of it elapsed,
+     not as a whole month. Treating three days as a full month would divide the
+     return by more time than has actually passed and understate the annualised
+-    figure.
++    figure. Under a year of elapsed time there is no annualised figure (None):
++    GIPS does not annualise a record shorter than a year, and one month of +8.2%
++    read as about +157% "a year" (S264 C05-002).
++
++    `positive_months` is a count; `win_rate` and `beat_rate` are shares
++    (metrics.hit_rate) of the calendar months both sides have, the running month
++    included when `mtd` is passed; `rate_basis` says which (S264 C05-003). The
++    backtest's rates of the same names are shares of fill-to-fill periods.
+     """
+     strat = _series_from(ledger, "strategy")
+     bench = _series_from(ledger, "benchmark")
+@@ -671,19 +681,20 @@ def summary_stats(
+     if strat.empty:
+         return {"months": 0, "frozen_months": 0, "includes_mtd": False}
+ 
+-    total_s = compound(strat.values)
+-    total_b = compound(bench.values) if not bench.empty else None
++    # Over every calendar month from the first to the last: a month the ledger lacks, on either side, is no
++    # total rather than the months either side of it compounded (S264 C05-035).
++    span = pd.period_range(strat.index.min(), strat.index.max(), freq="M")
++    total_s = compound(strat.reindex(span).values)
++    total_b = compound(bench.reindex(span).values) if not bench.empty else None
+     n = frozen_months + partial
+-    ann_s = (1 + total_s) ** (12.0 / n) - 1 if total_s is not None and n else None
+-    ann_b = (1 + total_b) ** (12.0 / n) - 1 if total_b is not None and n else None
++    ann_s = (1 + total_s) ** (12.0 / n) - 1 if total_s is not None and n >= 12 else None
++    ann_b = (1 + total_b) ** (12.0 / n) - 1 if total_b is not None and n >= 12 else None
+ 
+     # From the starting capital, as Portfolio counts it: a first month's loss is a drawdown too (S259 item 6;
+     # Nano Cap's Oct -5.72% then Nov -1.86% read -1.86% without the start, -7.47% with it).
+     equity = pd.concat([pd.Series([1.0]), (1 + strat).cumprod().reset_index(drop=True)], ignore_index=True)
+     max_dd = max_drawdown(equity) if n else 0.0
+-    beat = (
+-        float((strat.reindex(bench.index) > bench).mean()) if not bench.empty else None
+-    )
++    beat = hit_rate(strat, bench) if not bench.empty else None
+     entries = list(ledger.get("months", {}).values())
+     origins = [e.get("origin", "backfill") for e in entries]
+     universes = [e.get("universe", "current") for e in entries]
+@@ -708,7 +719,9 @@ def summary_stats(
+         "best_month": float(strat.max()),
+         "worst_month": float(strat.min()),
+         "positive_months": int((strat > 0).sum()),
++        "win_rate": hit_rate(strat),
+         "beat_rate": beat,
++        "rate_basis": "calendar months" + (", the month in progress included" if partial > 0 else ""),
+         "configs": sorted(
+             {e.get("config") for e in ledger.get("months", {}).values() if e.get("config")}
+         ),
+diff --git a/src/storage/r2.py b/src/storage/r2.py
+index f61bca1..13092ca 100644
+--- a/src/storage/r2.py
++++ b/src/storage/r2.py
+@@ -236,6 +236,17 @@ class R2Archive:
+             for obj in page.get("Contents", []):
+                 yield str(obj["Key"])
+ 
++    def list_prefixes(self, prefix: str = "") -> Iterator[str]:
++        """The "folders" directly under ``prefix``, each ending in "/": one Delimiter="/" listing, a page per
++        1,000 folders rather than one per 1,000 objects beneath them (S264 C01-029)."""
++        _count("list_objects_v2")
++        paginator = self.client.get_paginator("list_objects_v2")
++        for page in paginator.paginate(
++            Bucket=self.config.bucket, Prefix=_key(prefix) if prefix else "", Delimiter="/"
++        ):
++            for common in page.get("CommonPrefixes", []):
++                yield str(common["Prefix"])
++
+     def list_objects(self, prefix: str = "") -> Iterator[tuple[str, int]]:
+         """(key, size in bytes) for every object under ``prefix``."""
+         _count("list_objects_v2")
+diff --git a/src/storage/reader.py b/src/storage/reader.py
+index 47513af..ebfc1c7 100644
+--- a/src/storage/reader.py
++++ b/src/storage/reader.py
+@@ -91,6 +91,18 @@ class R2DatasetReader:
+         # resolve_current("prices/yahoo") then picked the raw pointer and failed
+         # the dataset check. That is why the app was moved onto the raw archive
+         # on 2026-09-22 instead of this being fixed.
++        if hasattr(type(self.archive), "list_prefixes"):
++            # The as_of folders alone, newest first, and the first that holds a pointer: listing every key
++            # (each day's pointer and every revision manifest) grew with the archive on the app's cold-start
++            # path (S264 C01-029). A folder with revisions but no pointer is passed over, as before; a pointer
++            # that fails its checks still raises. Ordered by the pointer's key, as the full listing was.
++            folders = (p[len(prefix):] for p in self.archive.list_prefixes(prefix))
++            days = [f[:-1] for f in folders if f.endswith("/") and AS_OF.fullmatch(f[:-1])]
++            for day in sorted(days, key=lambda d: f"{d}/current.json", reverse=True):
++                key = f"{prefix}{day}/current.json"
++                if self.archive.exists(key):
++                    return self._resolve_pointer(key, expected_dataset=dataset)
++            raise FileNotFoundError(f"no current R2 pointer for dataset {dataset}")
+         candidates = sorted(
+             key for key in self.archive.list_keys(prefix)
+             if _CURRENT_POINTER.fullmatch(key[len(prefix):])
+diff --git a/tests/test_live_month_from_month_end.py b/tests/test_live_month_from_month_end.py
+index 0477957..1fde35c 100644
+--- a/tests/test_live_month_from_month_end.py
++++ b/tests/test_live_month_from_month_end.py
+@@ -58,3 +58,23 @@ def test_a_systems_first_month_starts_at_its_first_fill():
+     assert meta["mtd_from"] == fill and meta["mtd_pre_fill"] == 0.0
+     o9 = pd.Timestamp("2026-10-09")
+     assert meta["benchmark_mtd"] == pytest.approx(bench[o9] / bench[fill] - 1.0, rel=1e-9)
++
++
++def test_the_live_month_gross_is_the_net_chain_without_the_cost():
++    """(1 + gross) = (1 + pre-fill) x (1 + book), so gross - net = (1 + pre-fill) x cost; net + cost
++    was short by pre-fill x cost (S264 C04-009)."""
++    px, bench = _market()
++    live = _run(px, bench, "lm_gross", "2026-10-09")["live_meta"]
++    pre, cost = live["mtd_pre_fill"], live["mtd_cost"]
++    assert pre != 0.0 and cost > 0.0
++    assert live["strategy_mtd_gross"] - live["strategy_mtd"] == pytest.approx((1.0 + pre) * cost, rel=1e-9)
++
++
++def test_the_rebalance_schedule_is_not_cached_on_the_whole_price_frame():
++    """S264 C04-011: `_build_rebalance_schedule` reads only the price index, so a st.cache_data on it hashed
++    the whole frame each call for nothing; `run_backtest`'s own cache covers repeated runs."""
++    import inspect
++
++    import src.engine.backtester as bt
++
++    assert inspect.isfunction(bt._build_rebalance_schedule)
+diff --git a/tests/test_s264_r13_engine.py b/tests/test_s264_r13_engine.py
+new file mode 100644
+index 0000000..adf0472
+--- /dev/null
++++ b/tests/test_s264_r13_engine.py
+@@ -0,0 +1,140 @@
++"""S264 round 13, the engine and storage findings fixed after the freeze: the 10-month reading ranked among
++readings of its own kind (C05-019), size leadership read on the same dates on both sides (C05-028), and the
++current pointer found without listing every key of a dataset (C01-029)."""
++
++from __future__ import annotations
++
++import json
++
++import numpy as np
++import pandas as pd
++import pytest
++
++from src.engine import market_questions as mq
++from src.engine import peer_index as pi
++from src.storage.manifest import sha256_bytes
++from src.storage.r2 import R2Archive, R2Config
++from src.storage.reader import R2DatasetReader
++
++
++def _walk(start="2014-01-01", end="2017-06-15", seed=7) -> pd.Series:
++    idx = pd.bdate_range(start, end)
++    r = np.random.default_rng(seed).normal(0.0004, 0.011, len(idx))
++    return pd.Series(1000 * np.exp(np.cumsum(r)), index=idx)
++
++
++# ── C05-019 ──────────────────────────────────────────────────────────────────
++
++def test_the_ten_month_reading_is_ranked_among_daily_readings_of_the_same_rule():
++    """Today's reading counts the month in progress at today's close (`ten_month_today`), so the history it
++    is ranked in is that reading at every session, not the month-end readings alone."""
++    close = _walk()
++    a = mq.trend_answer(close, None, None)
++    m = next(x for x in a.measures if "10-month" in x.name)
++    hist = m.series
++    assert len(hist) > 200                              # sessions, not ~33 month-ends
++    for t in list(hist.index[::97]) + [hist.index[-1]]:
++        assert hist.loc[t] == pytest.approx(mq.ten_month_today(close, t), abs=1e-9)
++    assert m.history[4] == pytest.approx(float((hist <= m.now).mean() * 100))
++    # A month's last session reads that month-end's reading.
++    me = mq._ten_month_series(close)
++    last_sessions = close.groupby(close.index.to_period("M")).apply(lambda s: s.index[-1])
++    for p, t in list(last_sessions.items())[10:14]:
++        assert hist.loc[t] == pytest.approx(me.loc[p.to_timestamp(how="end").normalize()], abs=1e-9)
++
++
++# ── C05-028 ──────────────────────────────────────────────────────────────────
++
++def test_size_gap_reads_both_sides_on_the_index_s_own_dates():
++    """An index file a week behind the prices: the gap is read over the index's window, both sides, as
++    `_rel` reads its rows, not the market to today against the index to its last close."""
++    idx = pd.bdate_range("2026-01-01", "2026-07-31")
++    market = pd.Series(np.linspace(1.0, 1.5, len(idx)), index=idx)
++    index_close = pd.Series(np.linspace(100.0, 120.0, len(idx)), index=idx).loc[:"2026-07-24"]
++    start, end = pd.Timestamp("2026-04-30"), pd.Timestamp("2026-07-31")
++    t1 = index_close.index[-1]                                         # 24 Jul
++    want = (market.loc[t1] / market.loc[start] - 1 - (index_close.loc[t1] / index_close.loc[start] - 1)) * 100
++    assert pi.size_gap(market, index_close, start, end) == pytest.approx(want)
++    # The market's reading must sit within four days of the index's: none that close, no figure.
++    assert pi.size_gap(market.loc[:"2026-07-17"], index_close, start, end) is None
++    # Every session on both sides: the same figure as before.
++    full = pd.Series(np.linspace(100.0, 120.0, len(idx)), index=idx)
++    same = (pi.window_return(market, start, end) - pi.window_return(full, start, end)) * 100
++    assert pi.size_gap(market, full, start, end) == pytest.approx(same)
++
++
++# ── C01-029 ──────────────────────────────────────────────────────────────────
++
++_CFG = R2Config.from_values({"account_id": "acct", "access_key_id": "key", "secret_access_key": "secret",
++                             "endpoint": "https://acct.r2.cloudflarestorage.com", "bucket": "bucket"})
++
++
++def _objects(dataset: str, days: list[str], pointer_on: set[str]) -> dict[str, bytes]:
++    out: dict[str, bytes] = {}
++    for day in days:
++        body = f"body {day}".encode()
++        sha = sha256_bytes(body)
++        obj = f"archive/data/{dataset}/{day}/revisions/{sha}/x.parquet"
++        man = f"archive/manifests/{dataset}/{day}/revisions/{sha}.json"
++        out[obj] = body
++        out[man] = json.dumps({"dataset": dataset, "as_of": day, "schema_version": 1, "sha256": sha,
++                               "revision_sha256": sha, "size_bytes": len(body), "object_key": obj,
++                               "created_at": f"{day}T00:00:00Z" if len(day) == 10 else f"{day}-01T00:00:00Z"}).encode()
++        if day in pointer_on:
++            out[f"archive/manifests/{dataset}/{day}/current.json"] = json.dumps(
++                {"dataset": dataset, "as_of": day, "revision_sha256": sha, "object_key": obj,
++                 "manifest_key": man}).encode()
++    return out
++
++
++class _Client:
++    """An S3 client over a dict that answers Delimiter listings as S3 does, and records each listing."""
++
++    def __init__(self, store: dict[str, bytes]) -> None:
++        self.store, self.listings = store, []
++
++    def head_object(self, Bucket, Key):  # noqa: N803
++        if Key not in self.store:
++            from botocore.exceptions import ClientError
++            raise ClientError({"Error": {"Code": "404"}, "ResponseMetadata": {"HTTPStatusCode": 404}}, "HeadObject")
++        return {"ContentLength": len(self.store[Key])}
++
++    def get_object(self, Bucket, Key):  # noqa: N803
++        import io
++        return {"Body": io.BytesIO(self.store[Key])}
++
++    def get_paginator(self, _name):
++        client = self
++
++        class _Pages:
++            def paginate(self, Bucket, Prefix="", Delimiter=None):  # noqa: N803
++                client.listings.append((Prefix, Delimiter))
++                keys = sorted(k for k in client.store if k.startswith(Prefix))
++                if Delimiter is None:
++                    return [{"Contents": [{"Key": k, "Size": len(client.store[k])} for k in keys]}]
++                folders = sorted({Prefix + k[len(Prefix):].split(Delimiter)[0] + Delimiter
++                                  for k in keys if Delimiter in k[len(Prefix):]})
++                return [{"CommonPrefixes": [{"Prefix": f} for f in folders],
++                         "Contents": [{"Key": k} for k in keys if Delimiter not in k[len(Prefix):]]}]
++
++        return _Pages()
++
++
++def test_the_current_pointer_is_found_from_the_date_folders_not_every_key():
++    ds = "trading_sessions/observed"
++    store = _objects(ds, ["2026-11-27", "2026-11-30", "2026-12-01"], pointer_on={"2026-11-27", "2026-11-30"})
++    store.update(_objects(f"{ds}/raw", ["2026-12-02"], pointer_on={"2026-12-02"}))   # a sub-dataset
++    client = _Client(store)
++    ref = R2DatasetReader(R2Archive(_CFG, client=client)).resolve_current(ds)
++    # 1 Dec has revisions but no pointer yet: the newest pointer is 30 Nov's, as the full listing found.
++    assert ref.as_of == "2026-11-30" and ref.dataset == ds
++    # One listing, of the folders directly under the dataset; no listing of the keys beneath them.
++    assert client.listings == [(f"archive/manifests/{ds}/", "/")]
++
++
++def test_a_month_folder_orders_as_its_pointer_key_did():
++    """The full listing sorted pointer keys: "2026-11/current.json" after "2026-11-30/current.json". The
++    folder listing keeps that order, so which pointer is current does not move."""
++    ds = "record/freezes/v1"
++    client = _Client(_objects(ds, ["2026-10", "2026-11", "2026-11-30"], pointer_on={"2026-10", "2026-11", "2026-11-30"}))
++    assert R2DatasetReader(R2Archive(_CFG, client=client)).resolve_current(ds).as_of == "2026-11"
+diff --git a/tests/test_track_record_ledger.py b/tests/test_track_record_ledger.py
+index 42b6c36..b4fb5b0 100644
+--- a/tests/test_track_record_ledger.py
++++ b/tests/test_track_record_ledger.py
+@@ -361,19 +361,87 @@ def test_a_partial_month_annualises_on_the_time_actually_elapsed():
+     """Three days is 0.1 of a month, not a whole one.
+ 
+     Counting it whole divides the return by more time than has passed and
+-    understates the annualised figure.
++    understates the annualised figure. A year of closed months, so that there is
++    an annualised figure at all (S264 C05-002).
+     """
++    year = {f"2026-{m:02d}": 0.01 for m in range(1, 13)}
+     led, _, _ = finalize_months(
+-        empty_ledger(), _curve({"2026-01": 0.10, "2026-02": 0.05}), _flat(),
+-        "cfg1", as_of=pd.Timestamp("2026-03-03"),
++        empty_ledger(), _curve(year), _flat(), "cfg1", as_of=pd.Timestamp("2027-01-03"),
+     )
+-    early = summary_stats(led, mtd=_mtd(as_of="2026-03-03"))
+-    late = summary_stats(led, mtd=_mtd(as_of="2026-03-31"))
++    assert len(led["months"]) == 12
++    early = summary_stats(led, mtd=_mtd(period="2027-01", as_of="2027-01-03"))
++    late = summary_stats(led, mtd=_mtd(period="2027-01", as_of="2027-01-31"))
+ 
+-    assert early["elapsed_months"] == pytest.approx(2 + 3 / 31)
+-    assert late["elapsed_months"] == pytest.approx(3.0)
++    assert early["elapsed_months"] == pytest.approx(12 + 3 / 31)
++    assert late["elapsed_months"] == pytest.approx(13.0)
+     # Same return over less elapsed time annualises higher.
+     assert early["ann_return"] > late["ann_return"]
++    assert late["ann_return"] == pytest.approx((1.01 ** 12 * 1.02) ** (12 / 13) - 1)
++
++
++def test_under_a_year_there_is_no_annualised_figure():
++    """GIPS: a record shorter than a year is not annualised. One month of +8.2% is not "+157% a year"
++    (S264 C05-002); the figure appears once a year has elapsed, the running month's fraction included."""
++    led, _, _ = finalize_months(
++        empty_ledger(), _curve({"2026-01": 0.10, "2026-02": 0.05}), _flat(),
++        "cfg1", as_of=pd.Timestamp("2026-03-03"),
++    )
++    s = summary_stats(led, mtd=_mtd(as_of="2026-03-31"))
++    assert s["elapsed_months"] == pytest.approx(3.0)
++    assert s["ann_return"] is None and s["ann_bench"] is None
++    assert s["total_return"] == pytest.approx(1.10 * 1.05 * 1.02 - 1)   # the total still shows
++
++    eleven = {f"2026-{m:02d}": 0.01 for m in range(1, 12)}
++    led, _, _ = finalize_months(empty_ledger(), _curve(eleven), _flat(), "cfg1", as_of=pd.Timestamp("2026-12-03"))
++    assert summary_stats(led)["ann_return"] is None                                   # 11 months
++    assert summary_stats(led, mtd=_mtd(period="2026-12", as_of="2026-12-03"))["ann_return"] is None
++    whole = summary_stats(led, mtd=_mtd(period="2026-12", as_of="2026-12-31"))         # 12 months elapsed
++    assert whole["ann_return"] == pytest.approx(1.01 ** 11 * 1.02 - 1)
++
++
++def test_a_total_is_none_when_a_month_is_missing():
++    """A hole is no figure, not the months either side compounded (S264 C05-035)."""
++    assert compound([0.10, None]) is None
++    assert compound([0.10, float("nan")]) is None
++    assert compound([0.10, 0.05]) == pytest.approx(1.10 * 1.05 - 1)
++
++    led = {"months": {
++        "2026-01": {"strategy": 0.10, "benchmark": 0.02},
++        "2026-02": {"strategy": 0.05, "benchmark": None},
++        "2026-03": {"strategy": 0.01, "benchmark": 0.03},
++    }}
++    s = summary_stats(led)
++    assert s["total_return"] == pytest.approx(1.10 * 1.05 * 1.01 - 1)
++    assert s["bench_return"] is None and s["alpha"] is None
++
++    del led["months"]["2026-02"]                 # the ledger itself skips February
++    s = summary_stats(led)
++    assert s["total_return"] is None and s["bench_return"] is None
++
++
++def test_win_and_beat_rates_are_shares_of_the_months_both_sides_have():
++    """One hit rate (metrics.hit_rate), its basis named (S264 C05-003). A month with no strategy return
++    is left out of the beat rate, not counted as a month the benchmark won."""
++    from src.engine.metrics import hit_rate
++
++    assert hit_rate([0.1, -0.1, float("nan")]) == pytest.approx(0.5)
++    assert hit_rate([]) is None and hit_rate([float("nan")]) is None
++    assert hit_rate([0.02, None, -0.01], [0.01, 0.03, -0.02]) == pytest.approx(1.0)
++
++    led = {"months": {
++        "2026-01": {"strategy": 0.02, "benchmark": 0.01},
++        "2026-02": {"strategy": None, "benchmark": 0.03},
++        "2026-03": {"strategy": -0.01, "benchmark": -0.02},
++        "2026-04": {"strategy": 0.00, "benchmark": 0.01},
++    }}
++    s = summary_stats(led)
++    assert s["beat_rate"] == pytest.approx(2 / 3)       # Jan, Mar of Jan, Mar, Apr
++    assert s["win_rate"] == pytest.approx(1 / 3)        # Jan of Jan, Mar, Apr
++    assert s["positive_months"] == 1
++    assert s["rate_basis"] == "calendar months"
++    live = summary_stats(led, mtd=_mtd(period="2026-05", strategy=0.02, benchmark=0.01, as_of="2026-05-10"))
++    assert live["rate_basis"] == "calendar months, the month in progress included"
++    assert live["beat_rate"] == pytest.approx(3 / 4)
+ 
+ 
+ def test_the_running_month_never_enters_the_ledger():
+-- 
+2.43.0
+

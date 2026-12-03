@@ -137,7 +137,7 @@ def test_desktop_bar_links_every_page_and_the_menu_serves_smaller_screens():
     assert "app_toplinks" not in components and "app_toplinks" not in theme
     # Owner, 7 Nov 2026 (audit decision 6): quick links beside the menu on a
     # desktop, hidden below 1024 px; the menu still lists every page. 21 Nov: seven.
-    assert "_QUICK_PAGES = _MENU_ORDER" in components
+    assert "_QUICK_PAGES = PAGE_TITLES" in components
     assert "@media (max-width: 1023px) { .st-key-app_quicklinks { display: none !important; } }" in theme
     assert 'key=f"app_nav_menu_{_page_slug}"' in components
     # The menu button is hidden only from 1024 px up, where the bar has every page.

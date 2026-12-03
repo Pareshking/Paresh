@@ -9,7 +9,11 @@ membership can be rebuilt from primary documents instead of guessed.
 
 Only parsing lives here. It reads text and never touches the network, and it
 invents nothing: a table whose serial numbers do not run 1..n is an error,
-because that is what a dropped row looks like.
+because that is what a dropped row looks like. A dropped LAST row still leaves
+1..n-1, so where the sentence above the table states a count ("the following
+59 companies") the table must hold that many rows (S264 C11-027). Singular and
+plural are not held to a count: NSE's wording is not checked against every
+notice. A sentence pdftotext wraps over two lines is read joined.
 """
 
 from __future__ import annotations
@@ -37,7 +41,9 @@ _ROW = re.compile(r"^\s*(\d{1,3})\s+(.*?)\s{2,}([A-Z0-9][A-Z0-9&\-]*)\s*$")
 # after the number, so they are not headings.
 _HEADING = re.compile(r"^\s*(?:\d{1,2}\)\s+)?(Nifty[^.:,]{1,70}?)\s*$")
 _ACTION = re.compile(
-    r"following\s+compan(?:y|ies)\s+(?:is|are)\s+being\s+(excluded|included)", re.I)
+    r"following\s+(?:(\d{1,4})\s+)?compan(?:y|ies)\s+(?:is|are)\s+being\s+(excluded|included)", re.I)
+# The start of that sentence with its end on the next line ("... are being" / "excluded:").
+_ACTION_START = re.compile(r"following\s+(?:\d{1,4}\s+)?compan(?:y|ies)(?:\s+(?:is|are)(?:\s+being)?)?\s*$", re.I)
 
 
 class NoticeParseError(ValueError):
@@ -67,6 +73,7 @@ def sections(text: str, index_name: str) -> dict[str, list[str]]:
     want = index_name.strip().lower()
     in_section = False
     action: str | None = None
+    stated: int | None = None   # the count the sentence gives, if any
     rows: list[tuple[int, str]] = []
     out: dict[str, list[str]] = {}
 
@@ -79,14 +86,27 @@ def sections(text: str, index_name: str) -> dict[str, list[str]]:
                     f"{index_name} / {action}: serial numbers {serials[:3]}..."
                     f"{serials[-3:]} are not 1..{len(rows)}; a row was dropped or "
                     "mis-read")
+            if stated is not None and len(rows) != stated:
+                raise NoticeParseError(f"{index_name} / {action}: the notice says {stated} companies, the table "
+                                       f"has {len(rows)} row(s); a row was dropped or mis-read")
             out.setdefault(action, []).extend(sym for _, sym in rows)
         action, rows = None, []
 
-    for line in text.splitlines():
+    lines = text.splitlines()
+    i = -1
+    while i + 1 < len(lines):
+        i += 1
+        line = lines[i]
         a = _ACTION.search(line)
+        if not a and _ACTION_START.search(line) and i + 1 < len(lines):
+            # Wrapped by pdftotext: the table was read as under no action at all.
+            a = _ACTION.search(f"{line.rstrip()} {lines[i + 1].strip()}")
+            if a:
+                i += 1
         if a and in_section:
             flush()
-            action = a.group(1).lower()
+            action = a.group(2).lower()
+            stated = int(a.group(1)) if a.group(1) else None
             continue
         h = _HEADING.match(line)
         if h and not _ROW.match(line) and "following" not in line.lower():

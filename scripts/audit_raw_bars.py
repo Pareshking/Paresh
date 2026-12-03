@@ -51,6 +51,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.loaders import nse_adjusted as na  # noqa: E402
 from src.loaders import nse_bundle as nb  # noqa: E402
+from src.loaders import nse_value  # noqa: E402
 from src.loaders.nse_identity import ISSUER_PREFIX, current_isins  # noqa: E402
 
 REF = Path(__file__).resolve().parents[1] / "data" / "reference" / "nse"
@@ -67,10 +68,10 @@ def bar_exceptions(pack: pd.DataFrame) -> pd.DataFrame:
     p = pack[pack["series"].isin(na.PRICE_SERIES)].copy()
     p["date"] = pd.to_datetime(p["date"])
     c, h, lo, v = p["close"], p["high"], p["low"], p["volume"]
-    # The value column's scale per day: rupees, or x 1e5 on R2's 2010-2018 rows.
+    # The value column's scale per day: rupees, or x 1e5 on R2's 2010-2018 rows (src/loaders/nse_value.py).
     ratio = (p["value"] / (c * v)).replace([np.inf, -np.inf], np.nan)
     scale = ratio.groupby(p["date"]).transform("median")
-    value = p["value"] / np.where(scale > 1e3, 1e5, 1.0)
+    value = p["value"] / np.where(nse_value.is_scaled(scale), nse_value.MIRROR_SCALE, 1.0)
     vwap = (value / v).where(v > 0)
     checks = {
         "non-positive price": (c <= 0) | (h <= 0) | (lo <= 0),

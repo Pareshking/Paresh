@@ -12,7 +12,7 @@
 // Exit 1 on any finding, unless --report.
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
-import { readPageText, cachedPageText } from './_page_text.mjs';
+import { readPageText, cachedPageText, skippedLine } from './_page_text.mjs';
 import { reportPageDates } from './_page_dates.mjs';
 
 const args = process.argv.slice(2);
@@ -25,7 +25,8 @@ const targets = args.filter((a, i) => !a.startsWith('--') && !(cacheAt >= 0 && i
 if (!targets.length) { console.error('usage: page_dates_audit.mjs [--report] [--cache DIR] URL ... | --files FILE ...'); process.exit(2); }
 
 let bad = 0;
-const audit = (name, read) => { const r = reportPageDates(name, read, verbose); r.lines.forEach(l => console.log(l)); bad += r.n; };
+const audit = (name, read) => { const r = reportPageDates(name, read, verbose); r.lines.forEach(l => console.log(l)); bad += r.n;
+  const sk = skippedLine(read); if (sk) console.log(sk); };     // a frame not read is said, not passed (S264 C10-001)
 if (fromFiles) {
   for (const f of targets) { const read = JSON.parse(readFileSync(f, 'utf8')); audit(read.url || f, read); }
 } else {

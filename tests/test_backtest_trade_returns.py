@@ -19,16 +19,7 @@ from src.engine.backtester import (
     completed_month_window,
     run_backtest,
 )
-
-
-def _prices(seed: int = 11, n: int = 900, cols: int = 12, end: str = "2026-08-18"):
-    rng = np.random.default_rng(seed)
-    idx = pd.bdate_range(end=end, periods=n)
-    return pd.DataFrame(
-        100 * np.exp(np.cumsum(rng.normal(0.0006, 0.02, (n, cols)), axis=0)),
-        index=idx,
-        columns=[f"S{i}" for i in range(cols)],
-    )
+from tests._synthetic import walk
 
 
 def _single_stock_run(tag: str, px: pd.DataFrame):
@@ -41,7 +32,7 @@ def _single_stock_run(tag: str, px: pd.DataFrame):
 
 
 def test_period_return_is_the_move_between_the_two_fills():
-    px = _prices()
+    px = walk(900, 12, 11, end="2026-08-18")
     res = _single_stock_run("fills", px)
     assert res is not None
 
@@ -59,7 +50,7 @@ def test_period_return_is_the_move_between_the_two_fills():
 
 def test_closed_trade_return_matches_the_period_that_held_it():
     """The realised-trades tab and the monthly tab cannot disagree."""
-    px = _prices()
+    px = walk(900, 12, 11, end="2026-08-18")
     res = _single_stock_run("agree", px)
     closed = res["closed_trades"]
     monthly = res["monthly"]
@@ -82,7 +73,7 @@ def test_no_return_is_credited_before_the_fill():
     T -> T+1 move, which is the return of a position bought at the close of the
     very session whose prices produced the ranking.
     """
-    px = _prices()
+    px = walk(900, 12, 11, end="2026-08-18")
     res = _single_stock_run("causal", px)
     equity = res["equity_curve"]
     tradebook = res["tradebook"]
@@ -111,7 +102,7 @@ def test_open_positions_are_marked_inside_the_reported_window():
     progress, which the backtest explicitly excludes -- so the blotter showed a
     return over a period the equity curve never covered.
     """
-    px = _prices()
+    px = walk(900, 12, 11, end="2026-08-18")
     res = _single_stock_run("openmark", px)
     _, window_end = completed_month_window(pd.DatetimeIndex(px.index), 6)
 
@@ -128,7 +119,7 @@ def test_open_positions_are_marked_inside_the_reported_window():
 def test_total_return_is_every_period_compounded():
     """No day is dropped -- least of all the first, which carries the cost of
     establishing the portfolio at 100% turnover."""
-    px = _prices()
+    px = walk(900, 12, 11, end="2026-08-18")
     res = run_backtest("total", px, top_n=5, rebal_freq=21, ema_period=20,
                        high_pct=0.0, cost_bps=30.0, buffer_n=8)
     periods = res["monthly"]["Strategy Net"]
@@ -138,7 +129,7 @@ def test_total_return_is_every_period_compounded():
 
 
 def test_equity_curve_is_indexed_at_one_on_the_fill_date():
-    px = _prices()
+    px = walk(900, 12, 11, end="2026-08-18")
     res = _single_stock_run("base", px)
     equity = res["equity_curve"]
     assert equity.iloc[0] == pytest.approx(1.0)
@@ -147,7 +138,7 @@ def test_equity_curve_is_indexed_at_one_on_the_fill_date():
 
 def test_establishment_cost_is_charged_against_the_reported_return():
     """A free run and a costed run must differ by the friction, not by zero."""
-    px = _prices()
+    px = walk(900, 12, 11, end="2026-08-18")
     free = run_backtest("free", px, top_n=5, rebal_freq=21, ema_period=20,
                           stock_cap=1.0, sector_cap=1.0,
                         high_pct=0.0, cost_bps=0.0, buffer_n=8)
@@ -170,7 +161,7 @@ def test_establishment_cost_is_charged_against_the_reported_return():
 
 def test_equity_dates_are_unique_and_ordered():
     """Recorded as the loop runs, so a skipped period cannot shift the curve."""
-    res = _single_stock_run("dates", _prices())
+    res = _single_stock_run("dates", walk(900, 12, 11, end="2026-08-18"))
     idx = res["equity_curve"].index
     assert idx.is_monotonic_increasing
     assert not idx.duplicated().any()

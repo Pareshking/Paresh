@@ -82,3 +82,17 @@ def test_every_system_s_ledger_is_copied():
     # S236: the Nifty 1000's ledger was not in the copy.
     from src.engine.systems import LEDGERS
     assert {str(p.relative_to(ROOT)) for p in LEDGERS.values()} == set(trc.LEDGER_FILES)
+
+
+def test_an_undated_run_stamps_the_copy_with_market_time_s_ist_today(tmp_path, monkeypatch):
+    # S264 C07-038: the script kept its own fixed +5:30 ist_today; it now uses market_time's.
+    import ast
+    from datetime import date
+
+    from src.core import market_time
+
+    tree = ast.parse((ROOT / "scripts/track_record_r2_copy.py").read_text(encoding="utf-8"))
+    assert "ist_today" not in {n.name for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}
+    monkeypatch.setattr(market_time, "ist_today", lambda: date(2026, 11, 25))
+    r2, files = FakeR2(), _ledger(tmp_path)
+    assert trc.run(r2, r2.publish, files, tmp_path) == [] and r2.writes == 1

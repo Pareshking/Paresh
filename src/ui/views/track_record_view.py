@@ -11,6 +11,7 @@ from __future__ import annotations
 import pandas as pd
 import streamlit as st
 
+from src.core.logger import logger
 from src.engine.extra_universe import SYSTEM_750
 from src.engine.model_record import record_run
 from src.engine.systems import membership_for
@@ -50,9 +51,15 @@ def _comparison_price_frame(system: str, selected_system: str, _fallback: pd.Dat
         if store is None:
             return pd.DataFrame()
         frame = _system_prices(system, revision, store)
-    except Exception:
+    except (OSError, ValueError) as exc:
         # A missing canonical source is a data condition, not permission to
         # substitute the currently selected system's prices.
+        logger.warning("Record: %s prices not read (%s: %s)", system, type(exc).__name__, exc)
+        return pd.DataFrame()
+    except Exception:  # noqa: BLE001 -- the same empty frame, but a coding fault is named with its trace
+        # S264 C09-017: a KeyError in the store or the membership code read as "no data", and the system's month
+        # in progress dropped out of the Systems table with no word.
+        logger.exception("Record: %s prices failed", system)
         return pd.DataFrame()
     return frame.copy(deep=False)
 

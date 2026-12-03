@@ -49,6 +49,12 @@ def run(close, bench, index_key, start, hold_cap):
               history_start=pd.Timestamp(start), _actions=[], hold_cap=hold_cap)
 
 
+def turnover(res: dict) -> float | None:
+    """The backtest's average monthly turnover, in per cent (its stats' avg_turnover)."""
+    v = (res.get("stats") or {}).get("avg_turnover")
+    return None if v is None else float(v)
+
+
 def summary(res, bench) -> dict:
     eq = pd.Series(res["equity_curve"]).dropna()
     eq.index = pd.DatetimeIndex(eq.index)
@@ -60,7 +66,8 @@ def summary(res, bench) -> dict:
     out = {"total %": (eq.iloc[-1] / eq.iloc[0] - 1) * 100, "a year %": ((eq.iloc[-1] / eq.iloc[0]) ** (1 / yrs) - 1) * 100,
            "volatility %": daily.std(ddof=0) * np.sqrt(252) * 100, "worst drawdown %": dd.min() * 100,
            "Nifty 500 total %": (b.iloc[-1] / b.iloc[0] - 1) * 100,
-           "turnover / month %": float(pd.DataFrame(res.get("monthly_df", res.get("periods", []))).get("Turnover %", pd.Series(dtype=float)).mean())}
+           # run_backtest returns no "monthly_df" or "periods": the column was always NaN (S264 C14-018).
+           "turnover / month %": float("nan") if turnover(res) is None else turnover(res)}
     return out, m
 
 

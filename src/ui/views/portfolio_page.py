@@ -31,6 +31,7 @@ from src.engine import portfolio_report as pr
 from src.loaders import benchmark_indices as bi
 from src.loaders.app_pack import resolve as _pack
 from src.ui import formats as _fmt
+from src.ui.formats import tone
 from src.ui import missing_words as mw
 from src.ui.export import csv_bytes
 from src.ui.views.dashboard_home_view import (
@@ -66,19 +67,6 @@ MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "No
 
 def short(name: str) -> str:
     return SHORT.get(name, name)
-
-
-def tone(v) -> str:
-    return "" if v is None or not np.isfinite(v) else ("dh-up" if v > 0 else "dh-down" if v < 0 else "")
-
-
-def pct(v, d: int = 1) -> str:
-    return sg(v, d, "%")
-
-
-def inr(v, plus: bool = False) -> str:
-    from src.ui import formats as f
-    return f.inr(v, plus=plus)
 
 
 def dshort(t) -> str:
@@ -407,14 +395,14 @@ def header(p: Page) -> list:
     mtd, mmtd = m["book"].get(this), m["market"].get(this)
     gap = None if mtd is None or mmtd is None else mtd - mmtd
     f = pr.falls(p.equity)
-    cells = [("Portfolio value", inr(p.value), "", f"Started with {inr(p.capital)}", "dh-muted",
-              f"{inr(p.value - p.holdings)} not invested"),
-             (f"{_fmt.since(begun)}, after costs", pct(since), tone(since), inr(p.value - p.capital, plus=True), tone(since),
-              f"Nifty Total Market {pct(mkt_since)}"),
-             ("Day P&L", pct(day["book"]), tone(day["book"]), inr(dayr, plus=True), tone(dayr),
-              f"Nifty Total Market {pct(day['market'])}" if day["market"] is not None
+    cells = [("Portfolio value", _fmt.inr(p.value), "", f"Started with {_fmt.inr(p.capital)}", "dh-muted",
+              f"{_fmt.inr(p.value - p.holdings)} not invested"),
+             (f"{_fmt.since(begun)}, after costs", _fmt.pct(since, fraction=False), tone(since), _fmt.inr(p.value - p.capital, plus=True), tone(since),
+              f"Nifty Total Market {_fmt.pct(mkt_since, fraction=False)}"),
+             ("Day P&L", _fmt.pct(day["book"], fraction=False), tone(day["book"]), _fmt.inr(dayr, plus=True), tone(dayr),
+              f"Nifty Total Market {_fmt.pct(day['market'], fraction=False)}" if day["market"] is not None
               else f"Nifty Total Market for {dshort(last)} not in yet"),
-             (f"Month so far · {this:%b}", pct(mtd), tone(mtd),
+             (f"Month so far · {this:%b}", _fmt.pct(mtd, fraction=False), tone(mtd),
               # The night the month's book is bought it has no move yet (S263, 2 Dec 2026: the tile read "–" with no
               # reason while the Dashboard gave one).
               # Both read "–" that night: the month's figures start at the book's first close (2 Dec, Production QA run
@@ -423,9 +411,9 @@ def header(p: Page) -> list:
               else "Level with Nifty Total Market" if _fmt.reads_zero(gap) else
               f"{_fmt.fixed(abs(gap), 1)} pts {'ahead of' if gap >= 0 else 'behind'} Nifty Total Market",
               "" if gap is None or _fmt.reads_zero(gap) else tone(gap),
-              f"Nifty Total Market {pct(mmtd)}"),
-             ("Below its peak today", pct(f.now) if f else "–", "dh-watch" if f and f.now < 0 else "",
-              f"Peak {dshort(f.peak_now)}" if f else "", "", f"Max DD {pct(f.worst)}" if f else "")]
+              f"Nifty Total Market {_fmt.pct(mmtd, fraction=False)}"),
+             ("Below its peak today", _fmt.pct(f.now, fraction=False) if f else "–", "dh-watch" if f and f.now < 0 else "",
+              f"Peak {dshort(f.peak_now)}" if f else "", "", f"Max DD {_fmt.pct(f.worst, fraction=False)}" if f else "")]
     nav = "".join(f'<a class="dh-pill" href="#{a}">{e(t)}</a>' for a, t in NAV)
     # Each system's own start and rules: the 750 from 1 Jan 2026, the others from their
     # inception (Nifty 1000 1 Nov, > ₹2,000 Cr and Combined 1 Oct 2026).
@@ -532,7 +520,7 @@ def section_book(p: Page) -> list:
     # One idea a sentence (S203 pf.book.2).
     note = (f"Entry price and since entry are from the day the stock was first bought. P&L in rupees starts at {fill}, "
             "where today’s share counts were set. The record keeps returns and weights, not costs, so rupee figures are a "
-            f"mark. Holdings {inr(p.holdings)} + {inr(p.value - p.holdings)} not invested = portfolio value {inr(p.value)}. "
+            f"mark. Holdings {_fmt.inr(p.holdings)} + {_fmt.inr(p.value - p.holdings)} not invested = portfolio value {_fmt.inr(p.value)}. "
             f"Sell rules, checked at each month-end: below its 50D EMA (trend breakdown), more than {hc}% below its 52-week high, "
             f"or out of the top {cut} by rank. Rank: where today’s rule puts the stock on {', '.join(dshort(d) for d in dates)} "
             "among the stocks that pass its filters; “Out” means it does not pass them. The plan for the next rebalance is on Actions.")
@@ -678,7 +666,7 @@ def provenance_parts(p: Page) -> list:
         return _fmt.date(pd.Timestamp(v)) if v else "–"
     body = "".join(
         f'<tr><th scope="row">{pd.Period(k, "M").strftime("%b %Y")}</th>'
-        f'<td class="dh-num {tone((v or {}).get("strategy"))}">{pct(None if (v or {}).get("strategy") is None else v["strategy"] * 100)}</td>'
+        f'<td class="dh-num {tone((v or {}).get("strategy"))}">{_fmt.pct(None if (v or {}).get("strategy") is None else v["strategy"] * 100, fraction=False)}</td>'
         f'<td>{"Recorded" if (v or {}).get("origin") == "recorded" else "Worked out"}</td>'
         f'<td>{e(lists.get((v or {}).get("universe"), "–"))}</td><td class="dh-num">{e(day((v or {}).get("finalized_on")))}</td>'
         f'<td class="dh-num">{e(day(rebuilt.get(k)))}</td></tr>' for k, v in ((k, months[k]) for k in reversed(keys)))
@@ -699,9 +687,9 @@ def section_returns(p: Page) -> list:
     label = {"1 year": "12 months", "Since start": _fmt.since(begun), "Month so far": f"Month so far · {p.as_of:%b}"}
     shown = [(label.get(lab, lab.replace(", since start", f", since {_fmt.date(begun)}")), *v) for lab, *v in rows]
     per = "".join(f'<tr{" class=pf-hl" if lab.startswith("This year") else ""}><th scope="row">{e(lab)}</th>'
-                  f'<td class="dh-num dh-b {tone(b)}">{pct(b)}</td><td class="dh-num">{pct(m)}</td>'
+                  f'<td class="dh-num dh-b {tone(b)}">{_fmt.pct(b, fraction=False)}</td><td class="dh-num">{_fmt.pct(m, fraction=False)}</td>'
                   f'<td class="dh-num {tone(None if b is None or m is None else b - m)}">{sg(None if b is None or m is None else b - m)}</td>'
-                  f'<td class="dh-num dh-muted">{pct(mo)}</td></tr>' for lab, b, m, mo in shown)
+                  f'<td class="dh-num dh-muted">{_fmt.pct(mo, fraction=False)}</td></tr>' for lab, b, m, mo in shown)
     start = p.equity.index[0]
     # One window for the book and the indices: a book begun after 31 Dec is set against the
     # indices from its own start, and the table says so (S193 A3: the book since 1 Oct stood
@@ -720,12 +708,12 @@ def section_returns(p: Page) -> list:
     vals = {k: pr.ret(p.indices[k], idx_start, p.as_of) for k, _ in YTD_ROWS if k in p.indices}
     ex_since = p.exposure[pd.to_datetime(p.exposure["date"]) > ytd_start] if len(p.exposure) else p.exposure
     vals["mix"] = pr.size_mix(ex_since, {k: p.indices[v] for k, v in SIZE_INDEX.items()}, p.as_of)
-    ytd = (f'<tr class="pf-hl"><th scope="row">The book, after costs</th><td class="dh-num dh-b {tone(book_ytd)}">{pct(book_ytd)}</td><td></td></tr>'
+    ytd = (f'<tr class="pf-hl"><th scope="row">The book, after costs</th><td class="dh-num dh-b {tone(book_ytd)}">{_fmt.pct(book_ytd, fraction=False)}</td><td></td></tr>'
            + "".join(f'<tr{" class=pf-hl" if k == "mix" else ""}><th scope="row">{e(n)}'
                      # the reason for its "–" in the row label (S193 E, R1)
                      + (f'<span class="dh-sub">{e(mw.no_such_index("Nano Cap and Ultra Nano Cap"))}</span>'
                         if k == "mix" and vals.get(k) is None else "")
-                     + f'</th><td class="dh-num dh-b {tone(vals.get(k))}">{pct(vals.get(k))}</td>'
+                     + f'</th><td class="dh-num dh-b {tone(vals.get(k))}">{_fmt.pct(vals.get(k), fraction=False)}</td>'
                      f'<td class="dh-num {tone(None if vals.get(k) is None or book_ytd is None else book_ytd - vals[k])}">'
                      f'{sg(None if vals.get(k) is None or book_ytd is None else book_ytd - vals[k])}</td></tr>' for k, n in YTD_ROWS))
     grows = (f"Once the record is a year old, the table adds 12 months, 3 years, 5 years and a yearly rate since {_fmt.date(begun)}. "
@@ -832,15 +820,15 @@ def section_equity(p: Page) -> list:
     rk = risks[0] if risks else None
     mday = pr.daily_gaps(p.equity, p.market, first_fill(p)[1])
     mkt_on = float(mday["market"].get(f.worst_day_on, np.nan)) if f else np.nan
-    falls = [("Below its peak today", pct(f.now), "dh-watch" if f.now < 0 else "", f"Peak {dshort(f.peak_now)}", "",
+    falls = [("Below its peak today", _fmt.pct(f.now, fraction=False), "dh-watch" if f.now < 0 else "", f"Peak {dshort(f.peak_now)}", "",
               ("" if not fm else f"Nifty Total Market is at a new high ({dshort(fm.peak_now)})" if fm.now > -0.05
-               else f"Nifty Total Market {pct(fm.now)}, below its {dshort(fm.peak_now)} peak")),
-             ("Max DD", pct(f.worst), "dh-down",
+               else f"Nifty Total Market {_fmt.pct(fm.now, fraction=False)}, below its {dshort(fm.peak_now)} peak")),
+             ("Max DD", _fmt.pct(f.worst, fraction=False), "dh-down",
               f"{dshort(f.peak)} → {dshort(f.low)}" + (f", recovered {dshort(f.recovered)}" if f.recovered is not None else ", not yet recovered"), "",
-              (f"Nifty Total Market {pct(fm.worst)} ({dshort(fm.peak)} → {dshort(fm.low)})"
+              (f"Nifty Total Market {_fmt.pct(fm.worst, fraction=False)} ({dshort(fm.peak)} → {dshort(fm.low)})"
                + ("" if fm.recovered is not None else ", not yet recovered")) if fm else ""),
-             ("Worst day", pct(f.worst_day), "dh-down", dshort(f.worst_day_on), "", f"Nifty Total Market {pct(mkt_on)} that day"),
-             ("Worst month-end", pct(wme[0]) if wme else "–", "dh-down" if wme and wme[0] < 0 else "",
+             ("Worst day", _fmt.pct(f.worst_day, fraction=False), "dh-down", dshort(f.worst_day_on), "", f"Nifty Total Market {_fmt.pct(mkt_on, fraction=False)} that day"),
+             ("Worst month-end", _fmt.pct(wme[0], fraction=False) if wme else "–", "dh-down" if wme and wme[0] < 0 else "",
               f"{wme_m:%B}" if wme_m is not None else "", "", "Counting month-end values only")] if f else []
     risk_cells = []
     if rk:
@@ -956,10 +944,10 @@ def calendar_html(p: Page, show: str = "All") -> tuple[str, str, str]:
         ahead = sum(1 for a, c in zip(bk["months"], mk["months"]) if a is not None and c is not None and a > c)
         nmon = sum(1 for a in bk["months"] if a is not None)
         lead = None if bk["year"] is None or mk["year"] is None else bk["year"] - mk["year"]
-        ys += (f'<tr><th scope="row">{y}{", so far" if y == this.year else ""}</th><td class="dh-num dh-b {tone(bk["year"])}">{pct(bk["year"])}</td>'
-               f'<td class="dh-num">{pct(mk["year"])}</td><td class="dh-num dh-b {tone(lead)}">{sg(lead)}</td><td class="dh-num">{pct(row["mom"]["year"])}</td>'
-               f'<td class="dh-num">{ahead} of {nmon}</td><td class="dh-num dh-down">{pct(fy.worst) if fy else "–"}'
-               f'<span class="dh-sub">Nifty Total Market {pct(fm.worst) if fm else "–"}</span></td></tr>')
+        ys += (f'<tr><th scope="row">{y}{", so far" if y == this.year else ""}</th><td class="dh-num dh-b {tone(bk["year"])}">{_fmt.pct(bk["year"], fraction=False)}</td>'
+               f'<td class="dh-num">{_fmt.pct(mk["year"], fraction=False)}</td><td class="dh-num dh-b {tone(lead)}">{sg(lead)}</td><td class="dh-num">{_fmt.pct(row["mom"]["year"], fraction=False)}</td>'
+               f'<td class="dh-num">{ahead} of {nmon}</td><td class="dh-num dh-down">{_fmt.pct(fy.worst, fraction=False) if fy else "–"}'
+               f'<span class="dh-sub">Nifty Total Market {_fmt.pct(fm.worst, fraction=False) if fm else "–"}</span></td></tr>')
     years = ('<div class="dh-scroll"><table class="dh-tab dh-tab-s pf-nw"><thead><tr><th scope="col">Year</th><th scope="col" class="dh-num">Book</th>'
              '<th scope="col" class="dh-num">Nifty Total Market</th><th scope="col" class="dh-num">Lead, pts</th><th scope="col" class="dh-num">Momentum 50</th>'
              f'<th scope="col" class="dh-num">Months ahead</th><th scope="col" class="dh-num">Max DD</th></tr></thead><tbody>{ys}</tbody></table></div>')
@@ -970,8 +958,8 @@ def calendar_html(p: Page, show: str = "All") -> tuple[str, str, str]:
         partial = f"{MON[ps[0].month - 1]}–{MON[ps[-1].month - 1]} only, from the start" if ps and ps[0] == first and ps[0].month != 4 else ""
         lead = None if vals["book"] is None or vals["market"] is None else vals["book"] - vals["market"]
         fys += (f'<tr><th scope="row">{e(lab)}{"," + part if part else ""}<span class="dh-sub">{e(partial)}</span></th>'
-                f'<td class="dh-num dh-b {tone(vals["book"])}">{pct(vals["book"])}</td><td class="dh-num">{pct(vals["market"])}</td>'
-                f'<td class="dh-num dh-b {tone(lead)}">{sg(lead)}</td><td class="dh-num">{pct(vals["mom"])}</td></tr>')
+                f'<td class="dh-num dh-b {tone(vals["book"])}">{_fmt.pct(vals["book"], fraction=False)}</td><td class="dh-num">{_fmt.pct(vals["market"], fraction=False)}</td>'
+                f'<td class="dh-num dh-b {tone(lead)}">{sg(lead)}</td><td class="dh-num">{_fmt.pct(vals["mom"], fraction=False)}</td></tr>')
     fyt = ('<div class="dh-scroll"><table class="dh-tab dh-tab-s pf-nw"><thead><tr><th scope="col">Year</th><th scope="col" class="dh-num">Book</th>'
            '<th scope="col" class="dh-num">Nifty Total Market</th><th scope="col" class="dh-num">Lead, pts</th><th scope="col" class="dh-num">Momentum 50</th>'
            f'</tr></thead><tbody>{fys}</tbody></table></div>')
@@ -982,7 +970,8 @@ def month_bars_spec(p: Page) -> dict:
     m = months_of(p)
     ps = sorted(m["book"])      # the book's whole record (S193 H: a record opens on all of it)
     this = pd.Period(p.as_of, "M")
-    return {"values": [round(m["lead"][k], 1) if m["lead"][k] is not None else 0.0 for k in ps],
+    # A month with no market figure is a gap, not a 0.0 bar, and the kit rounds each lead once (S264 C09-008).
+    return {"values": [None if _fmt._finite(m["lead"][k]) is None else float(m["lead"][k]) for k in ps],
             "labels": [f"{k:%b}" for k in ps],
             # The night a book is bought its month has no figure yet: the last bar is then a finished month, and says
             # so (1 Dec 2026, the chart ended at 30 Nov and the S164 date audit rightly asked why; S263).
@@ -1002,9 +991,9 @@ def day_section(p: Page) -> list:
     five = (pr.ret(p.equity, g.index[-6], g.index[-1]), pr.ret(pr._clean(p.market).reindex(p.equity.index).ffill(), g.index[-6], g.index[-1]))
     t = g.iloc[-1]
     beat20, beat = int((last["gap"] > 0).sum()), int((g["gap"] > 0).sum())
-    cells = [("Today", sg(t["gap"], 1, " pts"), tone(t["gap"]), f"Book {pct(t['book'])}, Nifty Total Market {pct(t['market'])}", "", ""),
+    cells = [("Today", sg(t["gap"], 1, " pts"), tone(t["gap"]), f"Book {_fmt.pct(t['book'], fraction=False)}, Nifty Total Market {_fmt.pct(t['market'], fraction=False)}", "", ""),
              ("Last 5 sessions", sg(five[0] - five[1], 1, " pts") if None not in five else "–", tone(None if None in five else five[0] - five[1]),
-              f"Book {pct(five[0])}, Nifty Total Market {pct(five[1])}", "", ""),
+              f"Book {_fmt.pct(five[0], fraction=False)}, Nifty Total Market {_fmt.pct(five[1], fraction=False)}", "", ""),
              ("Last 20 sessions", f"{beat20} of {len(last)}", "dh-up" if beat20 > len(last) / 2 else "dh-watch", "Sessions the book beat Nifty Total Market", "", ""),
              (f"Since {dshort(g.index[0])}", f"{beat} of {len(g)}", "dh-up" if beat > len(g) / 2 else "dh-watch",
               f"Sessions the book beat Nifty Total Market, {_fmt.fixed(beat / len(g) * 100, 0)}%", "", "")]
@@ -1018,7 +1007,7 @@ def day_section(p: Page) -> list:
                  how("Each session, the book’s day less Nifty Total Market’s day, in points.",
                      "One day says little; a run of bars on one side says more.",
                      ["Session", "Book", "Nifty Total Market", "Lead, pts"],
-                     [[f"{d:%-d %b %Y}", pct(r.book), pct(r.market), sg(r.gap)] for d, r in last.iloc[::-1].iterrows()])])
+                     [[f"{d:%-d %b %Y}", _fmt.pct(r.book, fraction=False), _fmt.pct(r.market, fraction=False), sg(r.gap)] for d, r in last.iloc[::-1].iterrows()])])
 
 
 def trade_stats(p: Page) -> dict:
@@ -1088,20 +1077,20 @@ def section_trades_top(p: Page, s: dict) -> list:
     reb = s["rebal"]
     cells = [("Trades won", f"{_fmt.fixed(s['wins'] / s['closed'], 0, fraction=True)}%", "dh-watch" if s["wins"] / s["closed"] < 0.5 else "dh-up",
               f"{s['wins']} of {s['closed']} closed", "", ""),
-             ("Average win", pct(s["avg_win"]), "dh-up", f"Median {pct(s['med_win'])}", "", "A few large winners carry it"
+             ("Average win", _fmt.pct(s["avg_win"], fraction=False), "dh-up", f"Median {_fmt.pct(s['med_win'], fraction=False)}", "", "A few large winners carry it"
               if s["avg_win"] and s["med_win"] and s["avg_win"] > 2 * s["med_win"] else ""),
-             ("Average loss", pct(s["avg_loss"]), "dh-down", f"Median {pct(s['med_loss'])}", "", ""),
+             ("Average loss", _fmt.pct(s["avg_loss"], fraction=False), "dh-down", f"Median {_fmt.pct(s['med_loss'], fraction=False)}", "", ""),
              # A side with no closed trade has no median (Combined, 21 Nov 2026: no closed loser yet).
              ("Held, median", _days(s["hold"]) + " days", "", f"Winners {_days(s['hold_win'])} · losers {_days(s['hold_loss'])}", "", ""),
              changed_tile(reb, len(p.table))]
     ex = "".join(f'<tr><th scope="row">{e(n)}<span class="dh-sub">{e(sub)}</span></th><td class="dh-num">{k}</td>'
-                 f'<td class="dh-num {tone(a)}">{pct(a)}</td><td class="dh-num {tone(md)}">{pct(md)}</td></tr>' for n, sub, k, a, md in s["exits"])
+                 f'<td class="dh-num {tone(a)}">{_fmt.pct(a, fraction=False)}</td><td class="dh-num {tone(md)}">{_fmt.pct(md, fraction=False)}</td></tr>' for n, sub, k, a, md in s["exits"])
 
     def held(r):
         a = pd.to_datetime(r["Entry Date"], errors="coerce")
         b = pd.to_datetime(str(r["Exit Date"])[:11], errors="coerce")
         return f"{dshort(a)} → {dshort(b)}" if pd.notna(a) and pd.notna(b) else ""
-    bw = "".join(f'<tr><th scope="row">{e(str(r.Symbol))}</th><td>{held(r)}</td><td class="dh-num {tone(r.r)}">{pct(r.r)}</td></tr>'
+    bw = "".join(f'<tr><th scope="row">{e(str(r.Symbol))}</th><td>{held(r)}</td><td class="dh-num {tone(r.r)}">{_fmt.pct(r.r, fraction=False)}</td></tr>'
                  for df in (s["best"], s["worst"]) for _, r in df.iterrows())
     return ['<section class="dh-sec pf-sec">', _head("pf-trades", "Trades", f"{s['closed']} closed · {s['open']} open · {_rebalances(len(reb))}"),
             _kpis(cells, "pf-five"),
@@ -1178,9 +1167,9 @@ def section_systems(p: Page) -> list:
     word = _NUMBER_WORDS.get(k, str(k))
     rows = "".join(
         f'<tr class="{"dh-muted" if not started else ""}"><th scope="row">{e(n)}{f"<span class=dh-sub>{e(sub)}</span>" if sub else ""}</th>'
-        f'<td class="dh-num {tone(m)}">{pct(m)}</td><td class="dh-num {tone(c)}">{pct(c)}</td>'
+        f'<td class="dh-num {tone(m)}">{_fmt.pct(m, fraction=False)}</td><td class="dh-num {tone(c)}">{_fmt.pct(c, fraction=False)}</td>'
         # The market has no start of its own: a blank cell, not "–" (S193 E, R2).
-        f'<td class="dh-num {tone(o)}">{mw.NOT_APPLICABLE if n == "Nifty Total Market" and o is None else pct(o)}</td><td>{e(started)}</td></tr>'
+        f'<td class="dh-num {tone(o)}">{mw.NOT_APPLICABLE if n == "Nifty Total Market" and o is None else _fmt.pct(o, fraction=False)}</td><td>{e(started)}</td></tr>'
         for n, sub, m, c, o, started in p.systems[1:])
     young = [n for n, _sub, _m, c, _o, _st in p.systems[1:-1] if c is None]
     dash = mw.column_note(f"Since {common}", f"{mw.SYSTEM_TOO_YOUNG} ({_and(young)})") if young else ""
@@ -1243,7 +1232,7 @@ def render(prices: pd.DataFrame, rank_df: pd.DataFrame) -> None:
     from src.ui import system_param
     from src.ui.book_series import book_series
     from src.ui.canonical_book import current_book
-    from src.ui.views.portfolio_view import PORTFOLIO_STARTING_CAPITAL
+    from src.core.config import MODEL_BOOK_CAPITAL
 
     system = system_param.current() or SYSTEM_750
     prices = prices if prices is not None else pd.DataFrame()
@@ -1271,7 +1260,7 @@ def render(prices: pd.DataFrame, rank_df: pd.DataFrame) -> None:
         kit.note("The track record could not be read just now.",
                  "The model book is unchanged. Reload the page in a few minutes.", kind="warning")
         return
-    series = book_series(book, record, ledger, rank_df, prices, benchmark_close, PORTFOLIO_STARTING_CAPITAL)
+    series = book_series(book, record, ledger, rank_df, prices, benchmark_close, MODEL_BOOK_CAPITAL)
     if series is None:
         kit.note("The model book’s holdings could not be valued just now.", "Reload the page in a few minutes.", kind="warning")
         return

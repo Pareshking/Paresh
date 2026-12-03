@@ -181,7 +181,7 @@ def title(row, uni: Universe, held: bool) -> str:
     """'Sansera Engineering is 12th of 750, passes both filters and is in the model book.'"""
     name = short_name(row.get("Company Name"), str(row["Symbol"]))
     book = "is in the model book" if held else "is not in the model book"
-    return f"{name} is {wl.fmt_ordinal(int(row['Rank']))} {uni.of}, {filters_state(row)} and {book}."
+    return f"{name} is {formats.ordinal(int(row['Rank']))} {uni.of}, {filters_state(row)} and {book}."
 
 
 def lede(row, as_of: pd.Timestamp, market12: float | None, late: bool = False) -> str:
@@ -224,7 +224,7 @@ def tiles(row, uni: Universe, q: int | None, n_qualified: int, as_of: pd.Timesta
     out.append(Tile(uni.rank_label, str(int(row["Rank"])),
                     f"{int(r3)} three months ago" if r3 is not None else "not ranked three months ago"))
     if q is not None:
-        out.append(Tile("Place among the qualified", f"{wl.fmt_ordinal(q)} of {n_qualified:,}",
+        out.append(Tile("Place among the qualified", f"{formats.ordinal(q)} of {n_qualified:,}",
                         f"the book buys the top {ln.buy}"))
     else:
         out.append(Tile("Place among the qualified", "Out", f"fails {failed_filters(row)}"))
@@ -261,18 +261,18 @@ def trail(row, dates: list, past_places: list, q_now: int | None) -> Trail:
 
 
 def place_text(p) -> str:
-    return "Out" if p is None else wl.fmt_ordinal(int(p))
+    return "Out" if p is None else formats.ordinal(int(p))
 
 
 def rank_heading(row, uni: Universe, q: int | None, n_qualified: int, ln: wl.Lines) -> tuple[str, str, str]:
     """(plain, coloured, plain) parts of the heading: '12th of the 290 that pass both filters, '
     + 'inside the book's buy line' + '.' (S203 st.rank.1: ordinals in figures, rule 8)."""
     if q is None:
-        return (f"{wl.fmt_ordinal(int(row['Rank']))} {uni.of}, but ", f"it fails {failed_filters(row, sentence=True)}",
+        return (f"{formats.ordinal(int(row['Rank']))} {uni.of}, but ", f"it fails {failed_filters(row, sentence=True)}",
                 f", so it is not among the {n_qualified:,} the book picks from.")
     where = ("inside the book’s buy line" if q <= ln.buy else
              "between the book’s buy and keep lines" if q <= ln.keep else "past the book’s keep line")
-    return f"{wl.fmt_ordinal(q)} of the {n_qualified:,} that pass both filters, ", where, "."
+    return f"{formats.ordinal(q)} of the {n_qualified:,} that pass both filters, ", where, "."
 
 
 def rank_note(row, uni: Universe, ln: wl.Lines) -> str:
@@ -379,7 +379,7 @@ def rules(row, a: dict | None, q: int | None, ln: wl.Lines, high_pct: float) -> 
         Rule(f"Within {gap}% of its 52W high", "filter and sell rule",
              formats.price(None if hi_level is None else hi_level * high_pct),
              fall(hi_c, hi_ok, hi_pct is not None, "No 52W high yet" if short else DASH), h_today, hi_ok),
-        Rule(f"In the top {ln.keep} of the qualified", "sell rule", wl.fmt_ordinal(ln.keep),
+        Rule(f"In the top {ln.keep} of the qualified", "sell rule", formats.ordinal(ln.keep),
              ("Out" if q is None else wl.fmt_count(int(room), "place") if room is not None and room >= 0 else "Past it"),
              place_text(q), q is not None and q <= ln.keep),
     ]
@@ -695,7 +695,7 @@ def industry_heading(row, in_ind: pd.DataFrame) -> str:
     q = pd.to_numeric(in_ind.get("Qualified Rank"), errors="coerce").notna().sum() if "Qualified Rank" in in_ind else 0
     ind = short_industry(row.get("Industry"))
     # S203 st.ind.1: the ordinal in figures (rule 8); counts as figures, "none" for 0 (rule 11).
-    head = (f"{wl.fmt_ordinal(pos)} of the {len(in_ind):,} {ind} stocks" if pos else f"{len(in_ind):,} {ind} stocks")
+    head = (f"{formats.ordinal(pos)} of the {len(in_ind):,} {ind} stocks" if pos else f"{len(in_ind):,} {ind} stocks")
     k = int(q)
     return f"{head}; {'none' if k == 0 else f'{k:,}'} of them pass{'es' if k <= 1 else ''} both filters."
 

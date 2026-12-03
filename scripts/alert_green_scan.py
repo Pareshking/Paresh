@@ -110,13 +110,18 @@ def latest_unattended(runs: list[dict], names: list[str]) -> dict[str, dict]:
 
 # GitHub's passing 5xx (25 Nov 2026: "502 Bad Gateway" on an issue comment failed the watchdog; S263 B7).
 _RETRY_DELAYS = (5, 15)
+# One gh call's limit. There was none, so a hung call held the scan until the job's own timeout (S264 C10-007).
+GH_TIMEOUT_S = 120
 
 
 def _gh(*args: str, check: bool = True, sleep=None) -> str:
     import time
     sleep = sleep or time.sleep
     for delay in (*_RETRY_DELAYS, None):
-        done = subprocess.run(["gh", *args], capture_output=True, text=True)
+        try:
+            done = subprocess.run(["gh", *args], capture_output=True, text=True, timeout=GH_TIMEOUT_S)
+        except subprocess.TimeoutExpired:
+            done = subprocess.CompletedProcess(["gh", *args], 124, "", f"timed out after {GH_TIMEOUT_S}s")
         transient = done.returncode != 0 and re.search(r"\b50[0234]\b", done.stderr or "") is not None
         if not transient or delay is None:
             break
@@ -132,14 +137,19 @@ HELD_BY = {"NSE long price file (backtests from 2010)": "nse_long_hold.json"}
 
 
 def _held(repo: str, name: str) -> bool:
+    """Whether a hold keeps this workflow's green run from publishing.
+
+    A lookup that fails counts as held, so the failure issue stays open: it read as "not held", and a failed call
+    closed the issue as "Recovered" (S264 C10-007). The next scan asks again."""
     asset = HELD_BY.get(name)
     if not asset:
         return False
-    out = _gh("api", f"repos/{repo}/releases/tags/data-latest", "--jq", "[.assets[].name]", check=False)
     try:
+        out = _gh("api", f"repos/{repo}/releases/tags/data-latest", "--jq", "[.assets[].name]")
         return asset in json.loads(out or "[]")
-    except ValueError:
-        return False
+    except (RuntimeError, ValueError) as exc:
+        print(f"{name}: could not read whether {asset} is on the release, so its issue stays open: {exc}")
+        return True
 
 
 def _runs(repo: str, names: list[str]) -> list[dict]:
@@ -175,11 +185,11 @@ def _warnings(repo: str, run_id: int) -> list[str]:
     jobs = json.loads(_gh("api", f"repos/{repo}/actions/runs/{run_id}/jobs?per_page=100"))
     found: set[str] = set()
     for job in jobs.get("jobs", []):
-        out = _gh("api", f"repos/{repo}/check-runs/{job['id']}/annotations", check=False)
+        # A failed call printed nothing and read as "no warnings" (S264 C10-007); it is named now.
         try:
-            rows = json.loads(out or "[]")
-        except json.JSONDecodeError:
-            print(f"could not read annotations of job {job['id']}")
+            rows = json.loads(_gh("api", f"repos/{repo}/check-runs/{job['id']}/annotations") or "[]")
+        except (RuntimeError, json.JSONDecodeError) as exc:
+            print(f"could not read annotations of job {job['id']}: {exc}")
             continue
         found |= {r["message"] for r in rows if r.get("annotation_level") == "warning" and r.get("message")}
     return sorted(found)

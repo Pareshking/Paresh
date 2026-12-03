@@ -89,8 +89,15 @@ def _get_json(s: requests.Session, url: str, params: dict, tries: int = 4):
             last = f"HTTP {r.status_code}, {len(r.content)} bytes"
         except (requests.RequestException, ValueError) as exc:
             last = repr(exc)
+        if attempt == tries:
+            break
         time.sleep(attempt * 3)
-        s.get(_url(s, HOME_PATH), timeout=30)
+        # The cookie refresh sat outside the try, so a dropped connection here ended the retries with a raw
+        # RequestException, and it ran after the last attempt too (S264 C11-009).
+        try:
+            s.get(_url(s, HOME_PATH), timeout=30)
+        except requests.RequestException as exc:
+            last = f"{last}; cookie refresh: {exc!r}"
     raise CalendarError(f"{url}: {last}")
 
 

@@ -58,6 +58,8 @@ check). `tests/test_css_classes_have_a_producer.py` fails on a rule whose class 
 
 **Removed in group 3 (units and formats, 3 Dec):** the two local `_mb` helpers in `scripts/r2_inventory.py` and `scripts/r2_retention.py`, which printed binary megabytes (n / 1024²) beside decimal gigabytes. Both scripts now import `src.storage.r2.megabytes`, which prints decimal MB, the unit R2 bills in (C12-011). Also removed: an unused `turn` line in `scripts/research/residual_momentum.py` (C14-020).
 
+**Removed in round 19 (3 Dec, S266):** `actions_page.page_parts`, which nothing called (`render` draws the same sections itself, with widgets between). After the freeze: `membership_history.record_snapshot` and `india_today` in `src/core/membership_history.py` (X00-011; every live `record_snapshot` call is `src.engine.membership`'s); tests pin them until then.
+
 **Not yet done:** `--with-nifty-1000` in `daily_sync.yml` (C10-036: a workflow edit, after the 1-5 Dec freeze). `fill_from_backup`'s NSE-session branch (C02-030) is not dead: measured 2 Dec, 745 of
 Total Market's 751 stocks are within 1% of Screener, so the 2 Dec session cleared its 98% gate at 99.2%. Kept.
 
@@ -69,6 +71,15 @@ Total Market's 751 stocks are within 1% of Screener, so the 2 Dec session cleare
 - `weekly_full_sync.yml` (T04-018): runs only by hand since 24 Nov 2026, and its `FORCE_FULL` went with Yahoo. Retiring it takes its tests with it.
 - The ATR columns (T04-013, with C09-041): no source the app ranks on has an intraday high or low since Yahoo went, so no ranking carries ATR; `ATR_DERIVED_COLUMNS` and the tests that pin them would go.
 - `scripts/owner_cleanup.py` and `owner_cleanup.yml` (T02-015), once the clean-up they plan is done.
+- `scripts/r2_screener_history.py` (C12-022): written for one September 2026 question (the observed-session archive
+  held 1000 dates on 21 Sep and 720 on 25 Sep; its docstring), and answered. It still runs after every overnight
+  Screener sync (`r2_observed_trading_sessions.yml`, step "Screener store history across R2 revisions"), downloading
+  and parsing every retained `prices/screener` revision in full (14 dates, 122 MiB on 2 Dec, `RESOURCES.md`; a
+  number that grows by 12 month-ends a year) and printing a table to the log. Nothing reads its output: the next
+  step builds from the release file and `check_observed_sessions.py` does the check. Its readers in code are its own
+  test and a comment in `r2_session_continuity_audit.py` that cites `describe_store`. Recommend taking the step out
+  of the workflow (a .github change, after the 1-5 Dec freeze) and keeping the script for a hand run; or delete it
+  with its test, `RESOURCES.md:447` and the workflow's path trigger.
 - Evidence files no code reads (X00-005): `reports/**` (16 CSVs, Oct 2026), `nse_index_rebuild/current/*.csv`,
   `rules/ambiguities.csv`, `reference/scribd_*.txt`, `docs/archive/S237/*.jpg`. Recommend keeping them: they
   are the record behind decisions already taken.

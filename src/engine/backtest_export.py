@@ -27,7 +27,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from src.core.config import MOMENTUM_WINDOWS
+from src.core.config import DEFAULT_SECTOR_CAP, DEFAULT_STOCK_CAP, MOMENTUM_WINDOWS
 from src.engine import rebalance_calendar
 from src.engine.backtester import SESSIONS_PER_MONTH, run_backtest, sector_slots
 
@@ -108,6 +108,19 @@ class RunSpec:
 def _engine_default(name: str):
     """A run_backtest default the tab does not set, read from the engine itself."""
     return inspect.signature(run_backtest).parameters[name].default
+
+
+def research_kwargs() -> dict[str, Any]:
+    """A research run's settings: the record's (track_record.run_backtest_kwargs) with the research caps, which the
+    Backtest reads from Configuration (risk_settings). scripts/canonical_parity_check.py's check 6 runs on them,
+    scripts/audit_baseline.py on BASELINE_SETTINGS of them (S264 C10-039: both typed them)."""
+    from src.engine.track_record import TRACK_RECORD_CONFIG, run_backtest_kwargs
+    return {**run_backtest_kwargs(TRACK_RECORD_CONFIG), "stock_cap": DEFAULT_STOCK_CAP, "sector_cap": DEFAULT_SECTOR_CAP}
+
+
+# The settings scripts/audit_baseline.py's fixed run was first recorded with; the rest stay at the engine's defaults.
+BASELINE_SETTINGS = ("top_n", "rebal_freq", "weight_method", "config_weights", "stock_cap", "sector_cap", "cost_bps",
+                     "buffer_n")
 
 
 def _pct(x: float, digits: int = 0) -> str:

@@ -46,13 +46,6 @@ def fmt_date(t) -> str:
     return formats.date(pd.Timestamp(t))
 
 
-def fmt_ordinal(n: int) -> str:
-    """1st, 2nd, 3rd, 11th, 21st, 697th."""
-    n = int(n)
-    tail = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
-    return f"{n}{tail}"
-
-
 def fmt_count(n: int, word: str, plural: str | None = None) -> str:
     """1 place, 16 places."""
     n = int(n)
@@ -104,28 +97,39 @@ def group_heading(key: str, ln: Lines) -> tuple[str, str]:
     """(title, what it means) of a heading row."""
     return {
         TOP: (f"Top {ln.buy} qualified", "the book buys from these"),
-        KEEP: (f"{fmt_ordinal(ln.buy + 1)} to {fmt_ordinal(ln.keep)} qualified", "kept if held, not bought"),
-        PAST: (f"Qualified, past the {fmt_ordinal(ln.keep)}", "a holding here is sold"),
+        KEEP: (f"{formats.ordinal(ln.buy + 1)} to {formats.ordinal(ln.keep)} qualified", "kept if held, not bought"),
+        PAST: (f"Qualified, past the {formats.ordinal(ln.keep)}", "a holding here is sold"),
         FAILS: ("Fails a filter", "not bought; a holding is sold"),
     }[key]
+
+
+def fail_words(above_ema: bool, near_high: bool) -> str:
+    """Why a stock has no qualified place, from its two ticks: the Watchlist's row and the sentence for a renamed
+    symbol read the same (S264 C07-013: a row with both ticks missing read "fails the 52W-high filter" in one and
+    "fails both filters" in the other). Both ticks passing with no place names no filter."""
+    if not above_ema and not near_high:
+        return "fails both filters"
+    if not above_ema:
+        return "fails the 50D EMA filter"
+    if not near_high:
+        return "fails the 52W-high filter"
+    return "has no qualified place"
 
 
 def place_note(q, held: bool, above_ema: bool, near_high: bool, ln: Lines) -> str:
     """How far a stock is from its line, in words that repeat no column's figure."""
     g = group_of(q, ln)
     if g == FAILS:
-        if not above_ema and not near_high:
-            return "fails both filters"
-        return "fails the 50D EMA filter" if not above_ema else "fails the 52W-high filter"
+        return fail_words(above_ema, near_high)
     q = int(q)
     if g == TOP:
-        text = (f"the {fmt_ordinal(q)}, the last place the book buys" if q == ln.buy
+        text = (f"the {formats.ordinal(q)}, the last place the book buys" if q == ln.buy
                 else f"{fmt_count(ln.buy - q, 'place')} inside the top {ln.buy}")
         return text if held else text + "; not held"
     if g == KEEP:
-        return (f"the {fmt_ordinal(q)}, the last place a holding is kept" if q == ln.keep
+        return (f"the {formats.ordinal(q)}, the last place a holding is kept" if q == ln.keep
                 else f"{fmt_count(q - ln.buy, 'place')} short of the top {ln.buy}")
-    return f"{fmt_count(q - ln.keep, 'place')} past the {fmt_ordinal(ln.keep)}"
+    return f"{fmt_count(q - ln.keep, 'place')} past the {formats.ordinal(ln.keep)}"
 
 
 # ── The plan ─────────────────────────────────────────────────────────────────
@@ -182,7 +186,7 @@ def book_plan(rank_df: pd.DataFrame, prices: pd.DataFrame | None, benchmark_clos
 # ── The grouped table ────────────────────────────────────────────────────────
 
 def _tick(v) -> bool:
-    from src.ui.theme import is_tick_true
+    from src.core.ticks import is_tick_true
     return bool(is_tick_true(v))
 
 
@@ -203,8 +207,9 @@ def grouped(view: pd.DataFrame, plan: BookPlan | None, ln: Lines) -> tuple[pd.Da
 
     qcol = pd.to_numeric(col("Qualified Rank", float("nan")), errors="coerce")
     v["_g"] = [group_of(q, ln) for q in qcol]
+    # A missing tick column is a failed filter, as qualified_ranks reads it (S264 C07-013: it defaulted to a pass).
     v["Place Note"] = [place_note(q, bool(h), _tick(a), _tick(n), ln) for q, h, a, n in zip(
-        qcol, col("Held", False), col("Above 50 EMA", True), col("Near 52W High", True))]
+        qcol, col("Held", False), col("Above 50 EMA", False), col("Near 52W High", False))]
     v["Plan"] = [plan.word(str(s)) if plan is not None else MISSING for s in v["Symbol"]]
     # The index cell shows the first tag; the systems' own tags get their names here.
     v["Index Name"] = [SYSTEM_TAGS.get(str(x).split(",")[0].strip(), "") for x in col("Indices", "")]
@@ -324,12 +329,10 @@ def _ranked_words(sym: str, rank_df: pd.DataFrame, universe: str, ln: Lines) -> 
     row = rank_df[rank_df["Symbol"] == sym].iloc[0]
     q = qualified_ranks(rank_df).get(sym)
     if q is None or pd.isna(q):
-        a, n = _tick(row.get("Above 50 EMA")), _tick(row.get("Near 52W High"))
-        tail = ("fails both filters" if not a and not n else
-                "fails the 50D EMA filter" if not a else "fails the 52W-high filter")
+        tail = fail_words(_tick(row.get("Above 50 EMA")), _tick(row.get("Near 52W High")))
     else:
-        tail = f"is {fmt_ordinal(int(q))} among the qualified"
-    return f"{sym} ranks {fmt_ordinal(int(row['Rank']))} of the {len(rank_df):,} and {tail}."
+        tail = f"is {formats.ordinal(int(q))} among the qualified"
+    return f"{sym} ranks {formats.ordinal(int(row['Rank']))} of the {len(rank_df):,} and {tail}."
 
 
 def ranks_elsewhere(symbol: str, others: dict | None) -> list[tuple[str, int, int]]:
@@ -347,7 +350,7 @@ def ranks_elsewhere(symbol: str, others: dict | None) -> list[tuple[str, int, in
 
 def ranks_elsewhere_words(hits: list[tuple[str, int, int]]) -> str:
     """'12th of 750 in the Nifty 750 and 17th of 1,000 in the Nifty 1000'."""
-    parts = [f"{fmt_ordinal(r)} of {n:,} in {fmt_system(name)}" for name, r, n in hits]
+    parts = [f"{formats.ordinal(r)} of {n:,} in {fmt_system(name)}" for name, r, n in hits]
     if len(parts) < 2:
         return "".join(parts)
     return ", ".join(parts[:-1]) + " and " + parts[-1]
@@ -393,12 +396,13 @@ def not_ranked(symbols: list, rank_df: pd.DataFrame, *, universe: str, members=(
     for sym in symbols:
         if sym in ranked:
             continue
-        new, seen = sym, set()
+        new, seen, last = sym, set(), sym
         while new in step and new not in seen and sym not in listed:
             seen.add(new)
-            new = step[new]
+            last, new = new, step[new]
         if new != sym:
-            when = dates.get(sym)
+            # The date of the step to the ticker named, not of the first rename (S264 C07-012).
+            when = dates.get(last)
             name = ""
             if new in ranked and "Company Name" in rank_df.columns:
                 nm = str(rank_df.loc[rank_df["Symbol"] == new, "Company Name"].iloc[0] or "").strip()
@@ -413,7 +417,7 @@ def not_ranked(symbols: list, rank_df: pd.DataFrame, *, universe: str, members=(
                 where = _ranked_words(new, rank_df, universe, ln)
             elif there is not None:
                 r = int(there[1].loc[there[1]["Symbol"].astype(str) == new, "Rank"].iloc[0])
-                where = (f"{new} is not in {fmt_system(universe)}; it ranks {fmt_ordinal(r)} of "
+                where = (f"{new} is not in {fmt_system(universe)}; it ranks {formats.ordinal(r)} of "
                          f"{len(there[1]):,} in {fmt_system(there[0])}.")
             else:
                 where = f"{new} is not ranked in {fmt_system(universe)} either."

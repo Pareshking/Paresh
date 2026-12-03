@@ -528,7 +528,9 @@ def tested_items(s: dict, h: dict) -> list[str]:
     if s["weight_method"] != "Equal Weight":
         items.append(s["weight_method"].lower())
     if not np.allclose(s["weights"], TRACK_RECORD_CONFIG["config_weights"]):
-        items.append("lookback weights " + " / ".join(f"{w:.2f}".lstrip("0") for w in s["weights"]))
+        # Two places, half up, with the leading zero the page's other ratios carry: 0 read ".00" beside ".25" and
+        # "1.00" (S264 C08-028).
+        items.append("lookback weights " + " / ".join(_fmt.fixed(w, 2) for w in s["weights"]))
     if h["floor"]:
         items.append(f"traded value ₹{h['floor']:g} Cr or more")
     items.append(f"{s['cost_bps']:g} bps a round trip")
@@ -585,6 +587,24 @@ def head(f: dict) -> list:
     return out
 
 
+def _dividend_gap(f: dict, bm: str, dy: float) -> str:
+    """The index's yield over the run's months, and what it takes off the lead (S264 C08-024).
+
+    The book's 0.5% was measured on the record's own rules, 2020-25: it is subtracted only on the default run. On any
+    other run the rule's yield was not measured; it is not below zero, so the index's yield is the most the gap can be."""
+    to = f.get("div_yield_to")
+    span = (f"from {f['div_yield_from']:%b %Y} to {to:%b %Y}" if to is not None and f["h"].get("to_latest") is False
+            else f"since {f['div_yield_from']:%b %Y}")
+    head = f". NSE’s file puts the {bm}’s dividend yield at {dy:.1f}% a year on average {span}"
+    if f.get("default"):
+        return (head + f"; in a test of {BOOK_YIELD_TEST} the book’s was about {BOOK_YIELD:.1f}%, measured 2020–25 "
+                f"only. Against the index with every dividend, the lead is about {dy - BOOK_YIELD:.1f} points a year "
+                "smaller than shown.")
+    return (head + f". Against the index with every dividend, the lead is up to {dy:.1f} points a year smaller than "
+            f"shown: these rules’ own dividends were not measured (the record’s were about {BOOK_YIELD:.1f}% a year, "
+            f"2020–25).")
+
+
 def section_lead(f: dict) -> list:
     sm, st_ = f["summary"], f["stats"]
     bm, bc = _bm(f), f.get("bm_col") or "n500"
@@ -625,11 +645,7 @@ def section_lead(f: dict) -> list:
         "<b>Price returns, both sides.</b> The rule’s figure includes a dividend only where it was 10% of the price or "
         f"more (the long file takes those out as an adjustment); the {bm} figure is NSE’s price index, which takes "
         "out only special dividends, 2% of the price or more (NSE’s index methodology, Nov 2022), not ordinary ones"
-        + (f". NSE’s file puts the {bm}’s dividend yield at {dy:.1f}% a year on average since "
-           f"{f['div_yield_from']:%b %Y}; in a test of {BOOK_YIELD_TEST} the book’s was about {BOOK_YIELD:.1f}%, measured "
-           f"2020–25 only. Against the index with every dividend, the lead is about {dy - BOOK_YIELD:.1f} points a year "
-           "smaller than shown."
-           if dy is not None and f.get("div_yield_from") is not None else "."),
+        + (_dividend_gap(f, bm, dy) if dy is not None and f.get("div_yield_from") is not None else "."),
         f"<b>A year, compounded</b> is measured over calendar time, {sm.years:.1f} years from the first fill. "
         f"<b>pts</b>: {_fmt.PTS_NOTE}",
         _why_benchmark(f, sm),
@@ -695,7 +711,10 @@ def section_falls(f: dict) -> list:
     rule_falls, n500_falls, now, bnow = f["falls"], f["bench_falls"], f["below_now"], f["bench_below_now"]
     bm = _bm(f)
     big = rule_falls[0] if rule_falls else None
-    if now < -0.005:
+    # One test for the heading and the tiles, on the figure as shown (S203 rule 4): the heading said "at its peak"
+    # down to −0.5% while the tiles beside it read "Below its peak now −0.3%", "Not yet" (S264 C08-020).
+    below = now < 0 and not _fmt.reads_zero(now, 1, fraction=True)
+    if below:
         peak = f["current_peak"]
         # One verb for one event, "made back" (S203 bt.fall.1, dash.mom.6); the open case gives its depth too.
         h2 = f'The rule is <span class="dh-down">{e(_pc(-now))} below its {peak:%B %Y} peak</span>.'
@@ -709,15 +728,15 @@ def section_falls(f: dict) -> list:
             h2 += (f" Its max drawdown was {e(_pc(abs(big.depth)))}, made back by {e(_d(big.recovered))}." if big.recovered is not None
                    else f" Its max drawdown was {e(_pc(abs(big.depth)))}.")
     cur_days = f["current_days"]
-    needs = (1 / (1 + now) - 1) if now < 0 else 0.0
+    needs = (1 / (1 + now) - 1) if below else 0.0
     tiles = _kpis([
-        ("Below its peak now", _pcs(now), "dh-down" if now < 0 else "", f"{bm} {_pcs(bnow)}"),
+        ("Below its peak now", _pcs(now), "dh-down" if below else "", f"{bm} {_pcs(bnow)}"),
         ("Max DD", _pcs(big.depth) if big else "–", "dh-down",
          f"{bm} {_pcs(n500_falls[0].depth)}" if n500_falls else ""),
-        ("Days below its peak", f"{cur_days:,}" if now < 0 else "0", "dh-watch" if now < 0 else "",
-         f"since {_d(f['current_peak'])}" if now < 0 else "at its peak"),
-        ("Recovered", "Not yet" if now < 0 else "Yes", "dh-watch" if now < 0 else "dh-up",
-         f"needs {_pcs(needs)}" if now < 0 else ""),
+        ("Days below its peak", f"{cur_days:,}" if below else "0", "dh-watch" if below else "",
+         f"since {_d(f['current_peak'])}" if below else "at its peak"),
+        ("Recovered", "Not yet" if below else "Yes", "dh-watch" if below else "dh-up",
+         f"needs {_pcs(needs)}" if below else ""),
     ])
 
     def row(name, fl):
@@ -1034,17 +1053,23 @@ def section_trades_head(f: dict) -> list:
         return ['<div class="dh-sec">', _kick("6", "Trades"), '<h2 id="s-trades" class="dh-h2">No trade closed in this run.</h2></div>']
     won = ts["won"]
     pf = ts.get("profit_factor")
-    h2 = (f'{ts["closed"]:,} trades closed; ' + (f'<span class="dh-down">fewer than half won ({won:.0%})</span>.'
-                                                if won < 0.5 else f'<span class="dh-up">{won:.0%} won</span>.'))
+    pf_ok = _fmt._finite(pf) is not None
+    # Half up and compared as shown (glossary 12; S203 rule 4): `:.0%` rounded half to even, and 49.6% read "fewer
+    # than half won (50%)". A NaN median holding read "nan days", a NaN profit factor "nan×" (S264 C08-021).
+    won_s = _pc(won, 0)
+    half = _fmt._finite(won) is not None and _fmt.half_up(_fmt._percent(won, True), 0) < 50
+    h2 = (f'{ts["closed"]:,} trades closed; ' + (f'<span class="dh-down">fewer than half won ({won_s})</span>.'
+                                                if half else f'<span class="dh-up">{won_s} won</span>.'))
     # Only when it is true (S203 bt.trd.2): it was printed whatever the profit factor.
-    if pf is not None and np.isfinite(pf) and pf > 1:
-        h2 += f" The winners paid for the losers: gains were {pf:.2f} times the losses."
+    if pf_ok and pf > 1:
+        h2 += f" The winners paid for the losers: gains were {_ratio(pf)} times the losses."
+    md = ts.get("median_days")
     tiles = _kpis([
         ("Trades closed", f"{ts['closed']:,}", "", f"{ts['open']} still held"),
-        ("Won", f"{won:.0%}", "", "of closed trades"),
-        ("Median holding", f"{ts['median_days']:.0f} days", "", "entry fill to exit fill"),
+        ("Won", won_s, "", "of closed trades"),
+        ("Median holding", "–" if _fmt._finite(md) is None else f"{_fmt.fixed(md, 0)} days", "", "entry fill to exit fill"),
         ("Median trade", _pcs(ts["median_return"]), _t(ts["median_return"]), f"mean {_pcs(ts['mean_return'])}"),
-        ("Gains over losses", f"{pf:.2f}×" if pf else "–", "", "each trade weighted by its size at entry"),
+        ("Gains over losses", f"{_ratio(pf)}×" if pf_ok and pf else "–", "", "each trade weighted by its size at entry"),
     ])
     # Restored S239 item 8 (owner, 28 Nov 2026: "Restore the 9"): a row of four, as Portfolio's trade tiles.
     tiles += _kpis([
@@ -1194,12 +1219,16 @@ def gather(res: dict, s: dict, h: dict, bench: pd.Series, default: bool) -> dict
         if per == pd.Period(sm.last, "M") + 1:
             mtd = {"label": per.strftime("%B"), "as_of": meta.get("as_of"), "rule": float(meta["strategy_mtd"]),
                    "bench": None if meta.get("benchmark_mtd") is None else float(meta["benchmark_mtd"])}
-    dy = dy_from = None
+    dy = dy_from = dy_to = None
     dy_key = bp.UNIVERSE_INDEX[key][0] if bm_col == "uidx" else "nifty_500"
     if store is not None and dy_key in store.dy:
         v = store.dy[dy_key].dropna()
+        # The run's own months, not the file's whole history (S264 C08-024): a run of 2020-25 was given the
+        # mean of 2012-26. The default run (Dec 2009 - Oct 2026) reads 1.25% either way.
+        v = v[(v.index >= sm.first) & (v.index <= sm.last)]
         dy = float(v.mean()) if len(v) else None
         dy_from = pd.Timestamp(v.index[0]) if len(v) else None
+        dy_to = pd.Timestamp(v.index[-1]) if len(v) else None
     # Keyed by column: a Nifty 500 run's chart is exactly as before; another universe adds its own index first.
     chart = bp.weekly_chart(eq, {"n500": bench} if bm_col == "n500" else {"uidx": primary, "n500": bench})
     return {
@@ -1210,7 +1239,8 @@ def gather(res: dict, s: dict, h: dict, bench: pd.Series, default: bool) -> dict
         "years": years, "monthly": bp.months(eq, primary), "alternatives": alts, "reference": ref,
         "uidx_name": uidx_name, "uidx_short": uidx_short, "bm_col": bm_col, "bm_name": bm_name, "bm_late": bm_late,
         "uidx_missing": uidx_missing,
-        "summary_n500": sm500, "bm_risk": bm_risk, "mtd": mtd, "div_yield": dy, "div_yield_from": dy_from, "chart": chart,
+        "summary_n500": sm500, "bm_risk": bm_risk, "mtd": mtd, "div_yield": dy, "div_yield_from": dy_from, "div_yield_to": dy_to,
+        "chart": chart,
         "tm_from": pd.Timestamp(tm.index[0]) if len(tm) else None, "windows_from": windows_from,
         "tm_window_from": tm_window_from,
         "stale": bp.stale_exits(res.get("closed_trades"), h["close"]),

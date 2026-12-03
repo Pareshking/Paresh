@@ -44,6 +44,12 @@ def stats(r: pd.Series) -> dict:
             "months": len(r)}
 
 
+def turnover(res: dict) -> float | None:
+    """The backtest's average monthly turnover, in per cent (its stats' avg_turnover)."""
+    v = (res.get("stats") or {}).get("avg_turnover")
+    return None if v is None else float(v)
+
+
 def run(close: pd.DataFrame, bench: pd.Series, skip: int) -> dict:
     membership = iu.index_history("nifty_500")
     cols = sorted(iu.ever_members(membership) & set(close.columns))
@@ -68,7 +74,8 @@ def run(close: pd.DataFrame, bench: pd.Series, skip: int) -> dict:
     r = me.pct_change().dropna()
     r.index = r.index.to_period("M")
     out = {"skip": skip, "first": str(r.index.min()), "last": str(r.index.max()),
-           "turnover": res.get("metrics", {}).get("Avg Turnover") if isinstance(res.get("metrics"), dict) else None}
+           # There is no "metrics" key: the stats are under "stats", so this was always null (S264 C14-018).
+           "turnover": turnover(res)}
     for name, (lo, hi) in PERIODS.items():
         out[name] = stats(r[(r.index >= pd.Period(lo, "M")) & (r.index <= pd.Period(hi, "M"))])
     ye = eq.resample("YE").last()
