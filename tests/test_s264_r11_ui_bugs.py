@@ -430,10 +430,12 @@ def test_c08_028_lookback_weights_keep_their_leading_zero():
 # ── Dashboard (C08-038, C08-045, C08-048, C06-023) ──────────────────────────
 
 def test_c08_038_ordinals_read_1st_2nd_3rd_half_up():
-    from src.ui.views import dashboard_home_view as dh
-    assert [dh._ordinal(v) for v in (1, 2, 3, 11, 12, 13, 21, 22, 23, 52, 2.5, 0.5)] == [
+    # The Dashboard's copy became formats.ordinal (S264 C09-031); the split table calls it.
+    from src.ui import formats
+    assert [formats.ordinal(v) for v in (1, 2, 3, 11, 12, 13, 21, 22, 23, 52, 2.5, 0.5)] == [
         "1st", "2nd", "3rd", "11th", "12th", "13th", "21st", "22nd", "23rd", "52nd", "3rd", "1st"]
-    assert dh._ordinal(float("nan")) == "–"
+    assert formats.ordinal(float("nan")) == "–" and formats.ordinal(None) == "–"
+    assert '{e(_fmt.ordinal(r["pct"]))}' in _src("src/ui/views/dashboard_home_view.py")
     src = _src("src/ui/views/dashboard_home_view.py")
     assert '))}th</td>' not in src                            # the split table glued "th" to every number
 

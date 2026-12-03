@@ -23,6 +23,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from research_common import beats, gains  # noqa: E402
 from rs_daily_exit_cash import replay  # noqa: E402
 from rs_supertrend import run, stats  # noqa: E402
 from src.engine import index_universe as iu  # noqa: E402
@@ -37,8 +38,8 @@ def bull(px: pd.DataFrame, fast: int, slow: int) -> pd.DataFrame:
 
 
 def verdict(x: dict, base: dict) -> str:
-    d = {k: x[k] - base[k] for k in ("a year %", "2010-17 %", "2018-26 %")}
-    ok = all(v >= 0.5 for v in d.values()) and x["worst fall %"] >= base["worst fall %"]
+    d = gains(x, base)
+    ok = beats(x, base)
     return (f"run {d['a year %']:+.2f}  2010-17 {d['2010-17 %']:+.2f}  2018-26 {d['2018-26 %']:+.2f} pts;"
             f" worst fall {x['worst fall %']:.1f}% (base {base['worst fall %']:.1f}%)  {'PASS' if ok else 'fail'}")
 

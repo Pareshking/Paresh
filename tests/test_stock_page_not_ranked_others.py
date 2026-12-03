@@ -10,10 +10,10 @@ from src.ui.views import stock_view
 
 def _render(monkeypatch, **kw):
     out = []
-    monkeypatch.setattr(stock_view, "_emit", lambda parts: out.extend(parts))
+    monkeypatch.setattr(stock_view, "emit", lambda parts: out.extend(parts))
     monkeypatch.setattr(stock_view, "_render_actions", lambda *a, **k: None)
     import src.ui.views.watchlist_view as wv
-    monkeypatch.setattr(wv, "_nse_lists", lambda: (None, {"SANSERA", "OTHER"}))
+    monkeypatch.setattr(wv, "nse_lists", lambda: (None, {"SANSERA", "OTHER"}))
     nano = pd.DataFrame({"Symbol": ["AAA", "BBB"], "Rank": [1, 2]})
     stock_view._render_not_ranked("SANSERA", nano, sl.universe(SYSTEM_NANO, 2), pd.Timestamp("2026-11-20"),
                                   None, **kw)

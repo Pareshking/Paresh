@@ -136,9 +136,8 @@ def compute(inputs: Path, out: Path) -> dict:
 
     t = time.perf_counter()
     from scripts import sync_data
-    from src.core.config import DEFAULT_SECTOR_CAP, DEFAULT_STOCK_CAP, DEFAULT_TRANSACTION_COST_BPS
+    from src.engine.backtest_export import BASELINE_SETTINGS, research_kwargs
     from src.engine.backtester import run_backtest
-    from src.engine.track_record import TRACK_RECORD_CONFIG
     from src.loaders import nse_prices, price_source, screener_loader
     from src.loaders.price_loader import fetch_benchmark_history
     stage("imports", t)
@@ -164,14 +163,12 @@ def compute(inputs: Path, out: Path) -> dict:
     bench = fetch_benchmark_history(period="5y")
     rank = pd.read_parquet(ranking_path)
     sec = rank.set_index("Symbol")["Industry"].to_dict() if "Industry" in rank else {}
-    top_n = 20
+    # The research run's first eight settings; the record's later rules (hold cap, buy size, weight resets, the
+    # calendar high) stay off, so the baseline is the run it was first recorded on (S264 C10-039).
+    kw = research_kwargs()
     r = run_backtest(
-        "audit_baseline", src.adj_close, _benchmark_close=bench, top_n=top_n,
-        rebal_freq=21, weight_method="Equal Weight",
-        config_weights=TRACK_RECORD_CONFIG["config_weights"],
-        stock_cap=DEFAULT_STOCK_CAP, sector_cap=DEFAULT_SECTOR_CAP, sector_map=sec,
-        cost_bps=float(DEFAULT_TRANSACTION_COST_BPS), buffer_n=int(top_n * 2.0),
-        backtest_months=12,
+        "audit_baseline", src.adj_close, _benchmark_close=bench, sector_map=sec, backtest_months=12,
+        **{k: kw[k] for k in BASELINE_SETTINGS},
     )
     eq = pd.DataFrame({"equity": r["equity_curve"], "benchmark": r["benchmark"]})
     eq.to_csv(out / "backtest_equity.csv")

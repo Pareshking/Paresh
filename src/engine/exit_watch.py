@@ -21,7 +21,9 @@ import numpy as np
 import pandas as pd
 
 from src.core.config import HIGH_52W_MIN_OBSERVATIONS
+from src.core.ticks import is_tick_true
 from src.ui.formats import fixed as _fixed   # half away from zero (glossary 12); formats has no streamlit import
+from src.ui.formats import ordinal
 
 # A holding is flagged "watch" inside these margins.
 WATCH_RANK_PLACES = 9      # within 9 places of the buffer
@@ -46,8 +48,7 @@ class Rules:
 def _flag(series: pd.Series | None, index) -> pd.Series:
     if series is None:
         return pd.Series(False, index=index)
-    return series.map(lambda v: str(v).strip().lower() in ("true", "1", "yes", "✓", "✅", "y")
-                      if not isinstance(v, (bool, np.bool_)) else bool(v)).astype(bool)
+    return series.map(is_tick_true).astype(bool)
 
 
 def qualified_ranks(rank_df: pd.DataFrame) -> pd.Series:
@@ -61,11 +62,6 @@ def qualified_ranks(rank_df: pd.DataFrame) -> pd.Series:
 
 
 HIGH_SESSIONS = HIGH_52W_MIN_OBSERVATIONS   # closes the 52W high needs, from the rule (S264 C04-042)
-
-
-def _ord(n) -> str:
-    n = int(n)
-    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
 
 
 def no_high_reason(short_history, sessions: int | None = None) -> str:
@@ -118,15 +114,15 @@ def assess(rank_df: pd.DataFrame, symbols: list[str], rules: Rules = Rules(),
                           else no_high_reason(r.get("Short History"), (sessions or {}).get(sym)))
         if e_ok and n_ok and room is not None and room < 0:
             # A phrase that reads after "it is", as the other two (S203 cm.rule.3: "it is ranks #45").
-            broken.append(f"{_ord(q)} among the qualified, past the top {rules.buffer_n}")
+            broken.append(f"{ordinal(q)} among the qualified, past the top {rules.buffer_n}")
         if broken:
             status, why = SELL, "; ".join(broken)
         else:
             if room is not None and room <= WATCH_RANK_PLACES:
                 # A verb phrase, the room left inside the kept places (S203 cm.rule.4: "it #38 · 2 places
                 # from the buffer" had no verb, and "from the buffer" read as the distance to it).
-                close.append(f"is {_ord(q)} among the qualified, the last place kept" if room == 0 else
-                             f"is {_ord(q)} among the qualified, {room} place{'s' if room != 1 else ''} "
+                close.append(f"is {ordinal(q)} among the qualified, the last place kept" if room == 0 else
+                             f"is {ordinal(q)} among the qualified, {room} place{'s' if room != 1 else ''} "
                              f"inside the top {rules.buffer_n}")
             if pd.notna(ema_c) and ema_c < WATCH_EMA_CUSHION:
                 # The fall that reaches the EMA, the same figure as the cushion

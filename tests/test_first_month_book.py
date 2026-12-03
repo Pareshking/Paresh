@@ -10,15 +10,7 @@ import pandas as pd
 
 import src.engine.pipeline  # noqa: F401  (imported before momentum: they import each other)
 from src.engine.backtester import run_backtest
-
-
-def _prices(last="2026-10-01", n_sessions=420, n_stocks=40):
-    idx = pd.bdate_range(end=last, periods=n_sessions)
-    rng = np.random.default_rng(7)
-    drift = np.linspace(0.0002, 0.0012, n_stocks)
-    steps = rng.normal(drift, 0.01, size=(n_sessions, n_stocks))
-    return pd.DataFrame(100 * np.exp(np.cumsum(steps, axis=0)), index=idx,
-                        columns=[f"S{i:02d}" for i in range(n_stocks)])
+from tests._synthetic import walk
 
 
 def _run(prices, history_start):
@@ -32,7 +24,7 @@ def _run(prices, history_start):
 
 
 def test_the_first_fill_is_a_book_even_with_no_completed_month():
-    prices = _prices()
+    prices = walk(420, 40, 7, end="2026-10-01", drift=np.linspace(0.0002, 0.0012, 40), vol=0.01, width=2)
     res = _run(prices, pd.Timestamp("2026-10-01"))
     assert res is not None
     book = res["live_book"]
@@ -43,7 +35,7 @@ def test_the_first_fill_is_a_book_even_with_no_completed_month():
 
 
 def test_no_signal_after_inception_still_means_no_result():
-    prices = _prices(last="2026-09-30")
+    prices = walk(420, 40, 7, end="2026-09-30", drift=np.linspace(0.0002, 0.0012, 40), vol=0.01, width=2)
     assert _run(prices, pd.Timestamp("2026-10-01")) is None
 
 
@@ -59,7 +51,7 @@ def test_record_run_asks_for_one_month_in_a_systems_first_month(monkeypatch):
         seen["months"] = kwargs["backtest_months"]
         return {}
 
-    prices = _prices(last="2026-10-07")
+    prices = walk(420, 40, 7, end="2026-10-07", drift=np.linspace(0.0002, 0.0012, 40), vol=0.01, width=2)
     bench = pd.Series(1.0, index=prices.index)
     monkeypatch.setattr(mr, "run_backtest", fake_run)
     monkeypatch.setattr(mr, "inception", lambda system: pd.Period("2026-10", freq="M"))

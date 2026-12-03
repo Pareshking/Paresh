@@ -27,16 +27,11 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from indicator_screen import months_ret  # noqa: E402
+from research_common import curve  # noqa: E402
 from rs_supertrend import run, stats  # noqa: E402
 from src.engine import index_universe as iu  # noqa: E402
 
 NO_1M = [0.0, 0.30, 0.30, 0.20, 0.10]
-
-
-def curve(res) -> pd.Series:
-    e = pd.Series(res["equity_curve"]).dropna()
-    e.index = pd.DatetimeIndex(e.index)
-    return e
 
 
 def pct_b(pf: pd.DataFrame) -> pd.DataFrame:

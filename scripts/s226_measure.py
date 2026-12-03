@@ -46,7 +46,6 @@ if ROOT not in sys.path:
 
 from src.engine import extra_universe as xu  # noqa: E402
 
-TV_FILE = os.path.join(ROOT, "data", "nse_tv_classification.csv")
 STATS = ("ann_return", "total_return", "max_drawdown", "sharpe", "alpha")
 
 
@@ -81,22 +80,24 @@ def coverage(symbols: Iterable[str], sectors: dict[str, str]) -> tuple[int, int]
 
 
 def live_plan_labels(rank_df: pd.DataFrame, system: str, tv: dict[str, str] | None = None) -> dict[str, str]:
-    """The sector cap's labels in today's live plan (app.py): TradingView's sector on Nano and
-    Combined where it has one, the ranking's Industry otherwise."""
+    """The sector cap's labels in today's live plan: the app's rule (actions.system_industry) on the app's
+    TradingView map (tv_loader), so the measurement cannot drift from what the app applies."""
+    from src.engine.actions import system_industry
     frame = rank_df.drop_duplicates("Symbol").set_index("Symbol")
-    ind = frame["Industry"].astype(str).to_dict() if "Industry" in frame else {}
+    if "Industry" not in frame:
+        return {}
+    ind = frame["Industry"].astype(str)
     if system in (xu.SYSTEM_NANO, xu.SYSTEM_COMBINED):
         tv = _tv_sectors() if tv is None else tv
-        return {s: (tv.get(s) or ind.get(s, "")) for s in frame.index}
-    return ind
+        ind = system_industry(ind, pd.Series([tv.get(s) for s in frame.index], index=frame.index, dtype=object),
+                              system)
+    return ind.to_dict()
 
 
 def _tv_sectors() -> dict[str, str]:
-    try:
-        tv = pd.read_csv(TV_FILE, dtype=str).dropna(subset=["TV_Sector"]).drop_duplicates("Symbol")
-    except (OSError, ValueError, KeyError):
-        return {}
-    return dict(zip(tv["Symbol"].str.strip().str.upper(), tv["TV_Sector"]))
+    """TradingView's sector by symbol, as the app loads it."""
+    from src.loaders.tv_loader import load_tv_classification
+    return {s: v["TV_Sector"] for s, v in load_tv_classification().items()}
 
 
 # ── 2. The plan ───────────────────────────────────────────────────────────────

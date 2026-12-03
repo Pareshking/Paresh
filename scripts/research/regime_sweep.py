@@ -91,7 +91,8 @@ EDGE_HOLDINGS = (30, 40, 50)
 EDGE_KEEP = (3.0, 4.0)
 EDGE_EMAS = (200, 250, 300)
 VARIABLES = ("weights", "top_n", "keep", "ema", "high", "score")
-LIVE_COMBO = {"weights": "live", "top_n": 20, "keep": 2.0, "ema": 50, "high": 0.8, "score": "sharpe"}
+LIVE_COMBO = {"weights": "live", "top_n": LIVE["top_n"], "keep": LIVE["buffer_n"] / LIVE["top_n"],
+              "ema": LIVE["ema_period"], "high": LIVE["high_pct"], "score": LIVE["score_method"]}   # S264 C12-026
 
 
 def grid(name: str = "full") -> list[dict]:

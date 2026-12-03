@@ -10,6 +10,7 @@ import re
 from pathlib import Path
 
 import pytest
+from tests._colour import contrast
 
 ROOT = Path(__file__).resolve().parents[1]
 UI = ROOT / "src" / "ui"
@@ -63,17 +64,6 @@ def test_block_gaps_read_the_ladder():
 
 # ── J2: text contrast ───────────────────────────────────────────────────────
 
-def _lum(h: str) -> float:
-    c = [int(h.lstrip("#")[i:i + 2], 16) / 255 for i in (0, 2, 4)]
-    c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
-    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
-
-
-def _contrast(a: str, b: str) -> float:
-    x, y = sorted((_lum(a), _lum(b)), reverse=True)
-    return (x + 0.05) / (y + 0.05)
-
-
 TEXT_TOKENS = ("ink", "ink_2", "text_2", "muted", "muted_2", "faint", "up", "up_dark", "down", "down_dark",
                "caution", "caution_ink", "violet")
 
@@ -83,7 +73,7 @@ TEXT_TOKENS = ("ink", "ink_2", "text_2", "muted", "muted_2", "faint", "up", "up_
 def test_every_text_colour_is_4_5_to_1_on_every_ground(name, ground):
     """WCAG 1.4.3, no exemption for secondary text (S193 J2). `faint` was #70706B, 4.44:1 on fill."""
     from src.ui.tokens import PALETTE
-    assert _contrast(PALETTE[name], PALETTE[ground]) >= 4.5, (name, ground, round(_contrast(PALETTE[name], PALETTE[ground]), 2))
+    assert contrast(PALETTE[name], PALETTE[ground]) >= 4.5, (name, ground, round(contrast(PALETTE[name], PALETTE[ground]), 2))
 
 
 def test_teal_and_quiet_are_never_text_in_these_files():

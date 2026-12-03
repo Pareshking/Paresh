@@ -12,9 +12,9 @@ def test_reconciliation_drops_the_same_placeholders_the_universe_loader_does():
 
 
 def test_risk_defaults_come_from_config():
-    from src.ui.views import config_view
+    from src.ui import risk_settings
 
-    risk = config_view._RISK_SETTINGS
+    risk = risk_settings.RISK          # S264 C01-006: the one table app.py and Configuration read
     assert risk["cfg_sc"][0] == round(config.DEFAULT_SECTOR_CAP * 100)
     assert risk["cfg_stc"][0] == round(config.DEFAULT_STOCK_CAP * 100)
     # Volatility targeting was removed (owner, 12 Oct 2026): no page used it.

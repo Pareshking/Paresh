@@ -154,17 +154,7 @@ def drop_caches_for_new_revision(clear_fns) -> dict:
     """Run each cache clear, collect garbage, give pages back; resident MB before/after."""
     import gc
 
-    def _rss_mb() -> int | None:
-        try:
-            with open("/proc/self/status", encoding="utf-8") as fh:
-                for line in fh:
-                    if line.startswith("VmRSS:"):
-                        return int(line.split()[1]) // 1024
-        except (OSError, ValueError, IndexError):
-            return None
-        return None
-
-    before = _rss_mb()
+    before = resident_mb()
     errors = []
     for fn in clear_fns:
         try:
@@ -173,7 +163,7 @@ def drop_caches_for_new_revision(clear_fns) -> dict:
             errors.append(f"{getattr(fn, '__qualname__', fn)}: {type(exc).__name__}")
     gc.collect()
     release_freed_memory()
-    return {"before_mb": before, "after_mb": _rss_mb(), "errors": errors}
+    return {"before_mb": before, "after_mb": resident_mb(), "errors": errors}
 
 
 # Module-level memos that hold frames. Streamlit's cache registry keeps every

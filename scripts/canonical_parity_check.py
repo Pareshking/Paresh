@@ -64,11 +64,11 @@ LOGGED = _KeptWarnings()
 logging.getLogger().addHandler(LOGGED)
 
 from src.core.config import (  # noqa: E402
-    DEFAULT_SECTOR_CAP, DEFAULT_STOCK_CAP, DEFAULT_TRANSACTION_COST_BPS,
     RANKINGS_SNAPSHOT_URL, SCREENER_STORE_URL,
 )
 from src.engine import freeze_bundle, systems  # noqa: E402
 from src.engine.actions import plan_rebalance  # noqa: E402
+from src.engine.backtest_export import research_kwargs  # noqa: E402
 from src.engine.backtester import _hold_cap_on, run_backtest  # noqa: E402
 from src.engine.extra_universe import SYSTEM_750  # noqa: E402
 
@@ -379,26 +379,17 @@ def main() -> int:
                and weights_ok, buys=sorted(plan.buys), expected_buys=exp_buys,
                sells=sorted(plan.sells), expected_sells=exp_sells, max_weight_diff_pp=wdiff)
 
-    # 6. Research defaults reproduce the account on the account's prices.
+    # 6. Research defaults reproduce the account on the account's prices: the record's settings with the
+    # research caps (backtest_export.research_kwargs), read from where they are set, not typed here.
     if basis is None:
         record("research_default", False, reason=info.get("why"))
     else:
         sec = rank.set_index("Symbol")["Industry"].to_dict()
         sec.update(record_sector_map([c for c in basis.columns if c not in sec]))
-        top_n = 20
         r = run_backtest(
-            "parity_research_default", basis, _benchmark_close=bench, top_n=top_n,
-            rebal_freq=21, weight_method="Equal Weight",
-            config_weights=TRACK_RECORD_CONFIG["config_weights"],
-            stock_cap=DEFAULT_STOCK_CAP, sector_cap=DEFAULT_SECTOR_CAP, sector_map=sec,
-            cost_bps=float(DEFAULT_TRANSACTION_COST_BPS), buffer_n=int(top_n * 2.0),
+            "parity_research_default", basis, _benchmark_close=bench, sector_map=sec, **research_kwargs(),
             _membership=membership, backtest_months=months_to_cover(basis.index[-1], start),
             stateful_history=True, history_start=start.start_time, _actions=[],
-            hold_cap=TRACK_RECORD_CONFIG.get("hold_cap"), hold_cap_from=TRACK_RECORD_CONFIG.get("hold_cap_from"),
-            buy_size=TRACK_RECORD_CONFIG.get("buy_size"),
-            weight_reset_months=tuple(TRACK_RECORD_CONFIG.get("weight_reset_months") or ()) or None,
-            # The record's months before the calendar 52-week high's go-live were struck on 252 rows.
-            high_rule_from=TRACK_RECORD_CONFIG.get("high_rule_from"),
         )
         rr = compare_monthly_ledger(ledger, r["equity_curve"], r["benchmark"], accepted=accepted)
         record("research_default", bool(rr["passed"]), counts=rr["counts"])

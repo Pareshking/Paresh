@@ -4,37 +4,21 @@ Small made-up frames, one rule each: fill in raw space, every factor reaches a
 filled day, NSE's own days never touched, an ISIN that names another company
 refused, the junction guard, a suspension left empty.
 """
+from functools import partial
+
 import numpy as np
 import pandas as pd
 import pytest
 
 from scripts import build_nse_long_prices as long
 from src.loaders import bse_fill
+from tests._synthetic import DAYS, GAP, bse_rows, nse_close
 
-DAYS = pd.bdate_range("2023-10-02", "2023-11-24")       # 40 sessions
-GAP = DAYS[10:25]                                        # NSE has no row for these 15
-
-
-def _nse_close(level: float = 100.0, step: float = 1.01) -> pd.Series:
-    s = pd.Series(level * step ** np.arange(len(DAYS)), index=DAYS)
-    s[GAP] = np.nan
-    return s
-
-
-def _bse(code: int = 500001, close: pd.Series | None = None, isin=None, offset: float = 1.0,
-         shares: float = 100.0, days=DAYS, after_offset: float | None = None) -> pd.DataFrame:
-    """BSE rows for one code: NSE's level x offset every session (BSE also trades NSE's days)."""
-    full = pd.Series(100.0 * 1.01 ** np.arange(len(DAYS)), index=DAYS) if close is None else close
-    rows = []
-    for d in days:
-        f = offset if after_offset is None or d < GAP[-1] else after_offset
-        rows.append({"date": d, "code": code, "name": "X", "close": round(float(full[d]) * f, 4),
-                     "shares": shares, "isin": isin})
-    return pd.DataFrame(rows)
+_bse = partial(bse_rows, name="X")   # the name stays (eighteen calls); this file's rows are named "X"
 
 
 def test_a_gap_is_filled_with_bses_raw_close_and_every_cell_recorded():
-    close = pd.DataFrame({"ABC": _nse_close()})
+    close = pd.DataFrame({"ABC": nse_close()})
     out, cells, gaps = bse_fill.fill(close, _bse())
     assert out["ABC"].notna().all()
     assert out.loc[GAP, "ABC"].tolist() == pytest.approx((100.0 * 1.01 ** np.arange(10, 25)).round(4).tolist())
@@ -45,7 +29,7 @@ def test_a_gap_is_filled_with_bses_raw_close_and_every_cell_recorded():
 
 
 def test_a_day_nse_has_a_close_for_is_never_overwritten():
-    nse = _nse_close()
+    nse = nse_close()
     close = pd.DataFrame({"ABC": nse})
     # BSE 1% off NSE on every day (inside the junction guard): NSE's days must stay NSE's.
     out, cells, _ = bse_fill.fill(close, _bse(offset=1.01))
@@ -55,7 +39,7 @@ def test_a_day_nse_has_a_close_for_is_never_overwritten():
 
 
 def test_a_suspension_bse_shows_too_is_not_filled():
-    close = pd.DataFrame({"ABC": _nse_close()})
+    close = pd.DataFrame({"ABC": nse_close()})
     bse = _bse()
     bse.loc[bse["date"].isin(GAP), "shares"] = 0          # BSE did not trade it either
     out, cells, gaps = bse_fill.fill(close, bse)
@@ -64,7 +48,7 @@ def test_a_suspension_bse_shows_too_is_not_filled():
 
 
 def test_a_gap_bse_traded_only_partly_is_refused():
-    close = pd.DataFrame({"ABC": _nse_close()})
+    close = pd.DataFrame({"ABC": nse_close()})
     bse = _bse()
     other = _bse(509999, offset=0.07)                      # BSE's file exists every day
     bse = pd.concat([bse[~bse["date"].isin(GAP[:10])], other])   # ABC traded on 5 of 15 sessions
@@ -74,7 +58,7 @@ def test_a_gap_bse_traded_only_partly_is_refused():
 
 
 def test_only_sessions_bse_traded_are_filled_the_rest_stay_empty():
-    close = pd.DataFrame({"ABC": _nse_close()})
+    close = pd.DataFrame({"ABC": nse_close()})
     bse = _bse()
     bse = bse[bse["date"] != GAP[3]]                       # one session BSE did not trade
     out, cells, gaps = bse_fill.fill(close, bse)
@@ -90,7 +74,7 @@ def test_a_short_gap_is_left_alone():
 
 
 def test_the_junction_guard_refuses_a_gap_whose_bse_level_does_not_meet_nses():
-    close = pd.DataFrame({"ABC": _nse_close()})
+    close = pd.DataFrame({"ABC": nse_close()})
     # Fine at the start, 5% off NSE from the gap's last session on: not the same price line.
     out, cells, gaps = bse_fill.fill(close, _bse(after_offset=1.05))
     assert out.loc[GAP, "ABC"].isna().all() and cells.empty
@@ -100,7 +84,7 @@ def test_the_junction_guard_refuses_a_gap_whose_bse_level_does_not_meet_nses():
 
 
 def test_an_isin_naming_another_company_is_refused():
-    close = pd.DataFrame({"ABC": _nse_close()})
+    close = pd.DataFrame({"ABC": nse_close()})
     history = pd.DataFrame({"symbol": ["ABC"], "isin": ["INE111A01011"],
                             "first": [pd.Timestamp("2011-06-22")], "last": [pd.Timestamp("2025-06-04")]})
     # The price fits, but BSE's file says the code is another issuer's.
@@ -111,7 +95,7 @@ def test_an_isin_naming_another_company_is_refused():
 
 
 def test_the_code_is_found_by_isin_when_both_sides_carry_one():
-    close = pd.DataFrame({"ABC": _nse_close()})
+    close = pd.DataFrame({"ABC": nse_close()})
     history = pd.DataFrame({"symbol": ["ABC"], "isin": ["INE111A01011"],
                             "first": [pd.Timestamp("2011-06-22")], "last": [pd.Timestamp("2025-06-04")]})
     # Two codes with the same prices: by price this is ambiguous, by ISIN it is not.
@@ -124,7 +108,7 @@ def test_the_code_is_found_by_isin_when_both_sides_carry_one():
 def test_an_isin_from_another_period_finds_the_code_and_refuses_a_lookalike():
     """BHARATRAS 2008: NSE's ISIN is known only for 2011 - 2021 and BSE's only from 2024,
     and another company's BSE price fitted; the symbol's own ISIN, any period, decides."""
-    close = pd.DataFrame({"ABC": _nse_close()})
+    close = pd.DataFrame({"ABC": nse_close()})
     history = pd.DataFrame({"symbol": ["ABC"], "isin": ["INE111A01011"],
                             "first": [pd.Timestamp("2011-06-22")], "last": [pd.Timestamp("2021-06-04")]})
     lookalike = _bse(500009, isin="INE999Z01016")
@@ -136,7 +120,7 @@ def test_an_isin_from_another_period_finds_the_code_and_refuses_a_lookalike():
 
 
 def test_an_ambiguous_price_match_is_refused():
-    close = pd.DataFrame({"ABC": _nse_close()})
+    close = pd.DataFrame({"ABC": nse_close()})
     bse = pd.concat([_bse(500001), _bse(500002)])          # no ISIN (BSE's old format)
     out, cells, gaps = bse_fill.fill(close, bse)
     assert out.loc[GAP, "ABC"].isna().all() and cells.empty
@@ -229,7 +213,7 @@ def test_the_bse_dataset_on_r2_is_protected_from_clean_up():
 def test_the_verification_compares_filled_days_with_each_reference():
     from scripts.verify_bse_fill import verify
 
-    close = pd.DataFrame({"ABC": _nse_close()})
+    close = pd.DataFrame({"ABC": nse_close()})
     out, cells, _ = bse_fill.fill(close, _bse())
     ref_good = pd.DataFrame({"ABC": out["ABC"] * 0.97})          # another basis: 3% lower throughout
     ref_bad = pd.DataFrame({"ABC": out["ABC"].where(~out.index.isin(GAP), out["ABC"] * 1.10)})

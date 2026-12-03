@@ -11,13 +11,7 @@ import pandas as pd
 import pytest
 
 from src.engine.momentum import MomentumEngine, time_ordered
-
-
-def _frame(rows: int = 400, cols: int = 6, seed: int = 3) -> pd.DataFrame:
-    rng = np.random.default_rng(seed)
-    idx = pd.bdate_range("2025-01-01", periods=rows)
-    return pd.DataFrame(100 * np.exp(np.cumsum(rng.normal(0.0006, 0.012, (rows, cols)), 0)),
-                        index=idx, columns=[f"S{i}" for i in range(cols)])
+from tests._synthetic import walk
 
 
 def _rank(px: pd.DataFrame, industries=None) -> pd.DataFrame:
@@ -28,7 +22,7 @@ def _rank(px: pd.DataFrame, industries=None) -> pd.DataFrame:
 
 @pytest.fixture(scope="module")
 def base():
-    return _frame()
+    return walk(400, 6, 3, start="2025-01-01", vol=0.012)
 
 
 @pytest.fixture(scope="module")

@@ -221,6 +221,24 @@ def pts(x, digits: int = 1, fraction: bool = True) -> str:
     return f"{signed(_percent(v, fraction), digits)} pts"
 
 
+def ordinal(n) -> str:
+    """1st, 2nd, 3rd, 11th, 21st, 697th. A place is a whole number already; a percentile is rounded half up first,
+    like every other figure (glossary 12): 79.5 -> "80th". One rule for every page (S264 C09-031: five copies,
+    two of them rounding half to even and two truncating). "–" when missing (S264 C08-038: the Dashboard's split
+    table reads a percentile that can be blank)."""
+    if _finite(n) is None:
+        return DASH
+    k = int(half_up(n))
+    return f"{k}{'th' if 10 <= k % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(k % 10, 'th')}"
+
+
+def tone(x) -> str:
+    """The colour class of a signed figure: "dh-up" above zero, "dh-down" below, "" at zero or when missing.
+    One rule for every page (S264 C08-012: Portfolio's treated NaN, the Dashboard's did not)."""
+    v = _finite(x)
+    return "" if v is None else "dh-up" if v > 0 else "dh-down" if v < 0 else ""
+
+
 def pct(x, signed_: bool = True, digits: int = 1, fraction: bool = True) -> str:
     """A return as a percentage: 0.023 -> "+2.3%" (fraction=False takes 2.3)."""
     v = _finite(x)
@@ -257,9 +275,10 @@ def size(key) -> str:
     return SIZE_NAMES.get(str(key), str(key))
 
 
-def since(start) -> str:
-    """The start of a system's record, as the glossary writes it (glossary 7): "Since 1 Jan 2026"."""
-    return f"Since {date(start)}"
+def since(start, capital: bool = True) -> str:
+    """The start of a system's record, as the glossary writes it (glossary 7): "Since 1 Jan 2026"
+    ("since 1 Jan 2026" inside a sentence, capital=False)."""
+    return f"{'Since' if capital else 'since'} {date(start)}"
 
 
 PTS_NOTE = "pts = percentage points: 12% − 8% = 4 pts."   # where a reader first meets pts on a page (glossary 4)

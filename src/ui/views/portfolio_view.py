@@ -13,8 +13,6 @@ from src.core.config import MODEL_BOOK_CAPITAL
 from src.core.market_time import ist_now
 from src.engine import book_accounting as ba
 
-PORTFOLIO_STARTING_CAPITAL = MODEL_BOOK_CAPITAL
-
 
 def live_month_state(live_period: str | None, today: pd.Timestamp | None = None) -> str:
     """Is the latest marked month still running, or closed but not yet frozen?
@@ -309,7 +307,6 @@ def _from_the_fill(table: pd.DataFrame, prices: pd.DataFrame | None, fill, bench
         eq.iloc[-1] = float(value)
     # The money put in on the session before the fill, as a frozen record starts (₹1 Cr at the
     # month-end before its first fill), so the book's return is after its buying costs.
-    from src.core.config import MODEL_BOOK_CAPITAL
     before = prices.index[prices.index < px.index[0]]
     if len(before):
         eq = pd.concat([pd.Series([float(MODEL_BOOK_CAPITAL)], index=[before[-1]]), eq])

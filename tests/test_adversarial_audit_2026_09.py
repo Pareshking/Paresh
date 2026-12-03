@@ -32,19 +32,14 @@ from src.engine.calendar_momentum import (
     winsorised_z,
 )
 from src.engine.portfolio import apply_caps
+from tests._synthetic import walk
 
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Fixtures
 # ─────────────────────────────────────────────────────────────────────────────
-def _universe(seed: int = 42, n: int = 60, t: int = 800) -> pd.DataFrame:
-    rng = np.random.default_rng(seed)
-    dates = pd.bdate_range("2023-06-01", periods=t)
-    drift = np.linspace(0.0012, -0.0004, n)
-    return pd.DataFrame(
-        {f"S{i}": 100 * np.exp(np.cumsum(rng.normal(drift[i], 0.018, t))) for i in range(n)},
-        index=dates,
-    )
+def _universe(n: int = 60, t: int = 800) -> pd.DataFrame:   # the name stays (six tests); drift falls across stocks
+    return walk(t, n, 42, start="2023-06-01", drift=np.linspace(0.0012, -0.0004, n), vol=0.018, by_stock=True)
 
 
 def _benchmark(px: pd.DataFrame, seed: int = 7) -> pd.Series:

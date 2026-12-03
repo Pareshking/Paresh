@@ -122,8 +122,6 @@ with app_import_guard():
     from src.core import startup_metrics as metrics
     from src.core.config import (
         DEFAULT_LOOKBACK_WEIGHTS,
-        DEFAULT_SECTOR_CAP,
-        DEFAULT_STOCK_CAP,
         DATA_DIR,
         MCAP_PR_FILE,
         REPO_MCAP_FILE,
@@ -166,8 +164,7 @@ with app_import_guard():
         render_header_kpi_bar,
     )
     from src.ui import page_kit as kit
-    from src.engine import liquidity
-    from src.ui import system_param, watchlist_store
+    from src.ui import risk_settings, system_param, watchlist_store
     from src.ui.theme import inject_custom_css
     from src.ui.widget_state import resolve
     from src.ui.views.backtest_view import render_backtest_view
@@ -251,8 +248,8 @@ if "cfg_indices" not in st.session_state:
 # settings, silently, on the next run. See src/ui/widget_state.py.
 selected_indices = st.session_state["cfg_indices"]
 raw_w = [
-    resolve(f"cfg_w{i}", float(DEFAULT_LOOKBACK_WEIGHTS[i - 1]), lo=0.0, hi=1.0)
-    for i in range(1, 6)
+    resolve(f"cfg_w{i}", float(default), lo=0.0, hi=1.0)
+    for i, default in enumerate(DEFAULT_LOOKBACK_WEIGHTS, start=1)
 ]
 total_w = sum(raw_w)
 if total_w <= 0:
@@ -274,12 +271,11 @@ weights = tuple(w / total_w for w in raw_w)
 # can describe one vector while a session-state fault hands the engine another.
 metrics.note("ranking_weights", [round(w, 6) for w in weights])
 
-# Defaults from config, the same constants the Configuration tab renders with.
-sector_cap = resolve("cfg_sc", round(DEFAULT_SECTOR_CAP * 100), lo=15, hi=50) / 100.0
-stock_cap = resolve("cfg_stc", round(DEFAULT_STOCK_CAP * 100), lo=2, hi=15) / 100.0
+# The Configuration tab's own table of defaults and ranges (risk_settings.RISK).
+sector_cap = risk_settings.risk("cfg_sc") / 100.0
+stock_cap = risk_settings.risk("cfg_stc") / 100.0
 # The liquidity floor, ₹ Cr of 20-day average traded value; 0 when off.
-liquidity_floor_cr = (float(resolve("cfg_lfv", liquidity.DEFAULT_FLOOR_CR, lo=1, hi=500))
-                      if resolve("cfg_lf", False) else 0.0)
+liquidity_floor_cr = float(risk_settings.risk("cfg_lfv")) if risk_settings.risk("cfg_lf") else 0.0
 
 
 # ── Cached Data Pipeline ─────────────────────────────────────────────────────
@@ -1181,14 +1177,10 @@ rank_df = _with_tv(rank_df)
 # Owner, 2026-09-27: three systems in one app, chosen in Configuration, and
 # every page follows the choice. The data above is the chosen system's.
 if system in (SYSTEM_NANO, SYSTEM_COMBINED):
-    # The Nifty 1000 keeps NSE's industry: NSE's list names one for all 1,000 (S175).
-    # One taxonomy per system. NSE's industry names exist only for the 750, so
-    # Combined would mix two (37 "industries" where there are ~20): Nano Cap
-    # and Combined group every stock by its TradingView sector, falling back
-    # to the list's industry where TradingView has none.
-    _blank = rank_df["TV_Sector"].fillna("") == ""
-    rank_df.loc[_blank, "TV_Sector"] = rank_df.loc[_blank, "Industry"]
-    rank_df["Industry"] = rank_df["TV_Sector"]
+    # One taxonomy per system (actions.system_industry): Nano Cap and Combined group every stock by its
+    # TradingView sector, the list's industry where TradingView has none; the 1000 keeps NSE's industry (S175).
+    from src.engine.actions import system_industry
+    rank_df["Industry"] = rank_df["TV_Sector"] = system_industry(rank_df["Industry"], rank_df["TV_Sector"], system)
 system_name = SYSTEM_NAMES[system]
 
 

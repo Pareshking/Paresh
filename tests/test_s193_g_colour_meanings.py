@@ -13,6 +13,7 @@ from pathlib import Path
 
 from src.ui import tokens
 from src.ui.tokens import C, PALETTE, SERIES, LINE_CYCLE, series_colour, series_var
+from tests._colour import luminance
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -95,15 +96,9 @@ def test_every_series_is_a_palette_colour_away_from_up_down_and_caution():
         assert series_colour(name) == hexv and series_var(name) == f"var(--c-{key})"
 
 
-def _lum(h: str) -> float:
-    c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
-    c = [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
-    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
-
-
 def test_every_series_line_is_at_least_3_to_1_on_white():
     for name, key in SERIES.items():
-        ratio = 1.05 / (_lum(PALETTE[key]) + 0.05)
+        ratio = 1.05 / (luminance(PALETTE[key]) + 0.05)
         assert ratio >= 3.0, (name, PALETTE[key], round(ratio, 2))
 
 
@@ -137,7 +132,7 @@ def test_turning_and_sizes_are_neutral():
     sizes = re.findall(r"\.dh-sz-[a-z-]+\{[^}]*\}", src)
     assert sizes and all("caution" not in r for r in sizes)
     ramp = [PALETTE[f"size_{i}"] for i in range(1, 7)]
-    assert [_lum(h) for h in ramp] == sorted(_lum(h) for h in ramp), "the size ramp runs dark to light"
+    assert [luminance(h) for h in ramp] == sorted(luminance(h) for h in ramp), "the size ramp runs dark to light"
 
 
 def test_the_chart_kit_and_chart_modules_write_no_hex():

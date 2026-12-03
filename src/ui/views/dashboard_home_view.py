@@ -26,6 +26,7 @@ from src.core.logger import logger
 import streamlit as st
 
 from src.ui import formats as _fmt
+from src.ui.formats import tone
 
 from src.core.market_time import ist_now
 from src.engine import dashboard_insights as di
@@ -208,10 +209,6 @@ def cr(v: float | None) -> str:
     """₹ crore in Indian words: +₹1.15 lakh Cr, −₹38,000 Cr (formats.crore, glossary 5). The lakh-crore form
     stays (owner, 22 Nov 2026: the whole-crore "₹1,15,000 Cr" was "completely opposite to what I asked")."""
     return _fmt.crore(v)
-
-
-def tone(v: float | None) -> str:
-    return "" if v is None else ("dh-up" if v > 0 else "dh-down" if v < 0 else "")
 
 
 # ── Inputs (cached on the price frame's fingerprint) ────────────────────────
@@ -782,7 +779,7 @@ def split_parts(split: dict | None) -> list:
     body = "".join(
         f'<tr><th scope="row">{e(r["label"])}</th><td class="dh-num dh-muted">{e(sg(r["ago"]))}</td>'
         f'<td class="dh-num dh-b {tone(r["now"])}">{e(sg(r["now"]))}</td>'
-        f'<td class="dh-num dh-muted">{e(_ordinal(r["pct"]))}</td></tr>' for r in rows)
+        f'<td class="dh-num dh-muted">{e(_fmt.ordinal(r["pct"]))}</td></tr>' for r in rows)
     out = [f'<div class="dh-sec dh-sec-cont"><div class="dh-cap"><b>{split_head(rows)}</b><span>12 months to the '
            f'{month:%b %Y} month-end, each against the Nifty 500, points</span></div>'
            '<div class="dh-scroll"><table class="dh-tab dh-tab-s"><thead><tr><th scope="col">Against the Nifty 500</th>'
@@ -2012,6 +2009,7 @@ def _signals(spreads, n500: pd.Series, as_of: pd.Timestamp, flows, n500_breadth:
     if spreads is not None and "qualified" in spreads:
         q = pd.Series(pd.to_numeric(spreads["qualified"], errors="coerce").values * 100,
                       index=pd.to_datetime(spreads["date"])).dropna()
+        cut = sgt.qualify_cut(q)   # the month-ends the test read, before today's reading joins the history
         try:
             latest = json.loads(Path(_pack(FILES["latest_q"])).read_text())
             q.loc[pd.Timestamp(latest["date"])] = float(latest["qualified"]) * 100
@@ -2019,7 +2017,6 @@ def _signals(spreads, n500: pd.Series, as_of: pd.Timestamp, flows, n500_breadth:
             pass
         q = q.sort_index()
         me_tr = di.month_end_trail(q, as_of)
-        cut = float(q.quantile(0.25))
         me_on = None if me_tr[2] is None else me_tr[2] <= cut
         live = [v * 100 for _, v in sorted((qualify_now or {}).items())]
         # Without today's reading the row keeps the month-ends under 3M and 1M ago and reads "–" under Now:
@@ -2085,15 +2082,6 @@ def _book_sizes(risk) -> dict[str, float]:
     return m
 
 
-def _ordinal(v: float) -> str:
-    """"1st", "22nd", "13th", half up as every figure (glossary 12; S264 C08-038: the split table printed "1th",
-    "22th", and `round()` here went half to even); "–" when missing."""
-    if _fmt._finite(v) is None:
-        return _fmt.DASH
-    n = int(_fmt.half_up(v, 0))
-    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
-
-
 def indices_glance_rows(f) -> list[tuple[str, str, str]]:
     """The Indices page in three lines (S170, requirement 17): the Nifty 500's P/E percentile now with 1M and 3M,
     and the styles leading and trailing their parents over 12 months."""
@@ -2102,7 +2090,7 @@ def indices_glance_rows(f) -> list[tuple[str, str, str]]:
     v = next((x for x in ip.valuation(f, ("nifty_500",))), None)
     if v is not None:
         rows.append(("Nifty 500 P/E, percentile since 2021",
-                     f"{_ordinal(v.pct_now)} · 1M {_ordinal(v.pct_1m)} · 3M {_ordinal(v.pct_3m)}", ""))
+                     f"{_fmt.ordinal(v.pct_now)} · 1M {_fmt.ordinal(v.pct_1m)} · 3M {_fmt.ordinal(v.pct_3m)}", ""))
     st_ = sorted((s for s in ip.styles(f) if s.lead_now is not None), key=lambda s: -s.lead_now)
     if st_:
         for word, x in (("Leading", st_[0]), ("Trailing", st_[-1])):

@@ -45,16 +45,44 @@ def _app_tabs() -> list[str]:
 
 
 def _script_tabs(path: str) -> list[str]:
+    """The pages a probe walks: its TABS, taken from src.ui.page_titles (S264 C11-002: no list of its own)."""
     tree = ast.parse((ROOT / path).read_text(encoding="utf-8"))
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Assign) and any(
-            isinstance(t, ast.Name) and t.id == "TABS" for t in node.targets
-        ):
-            return [
-                e.value for e in node.value.elts
-                if isinstance(e, ast.Constant) and isinstance(e.value, str)
-            ]
-    raise AssertionError(f"no TABS assignment found in {path}")
+    imported = [a for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module == "src.ui.page_titles"
+                for a in n.names if a.name == "PAGE_TITLES" and a.asname == "TABS"]
+    assigned = [n.lineno for n in ast.walk(tree) if isinstance(n, ast.Assign)
+                and any(isinstance(t, ast.Name) and t.id == "TABS" for t in n.targets)]
+    assert imported and not assigned, f"{path} keeps its own TABS list instead of importing PAGE_TITLES"
+    from src.ui.page_titles import PAGE_TITLES
+    return list(PAGE_TITLES)
+
+
+def _title_tuples(path: str) -> list[int]:
+    """Lines holding a literal list or tuple of page titles (a copy of PAGE_TITLES)."""
+    tree = ast.parse((ROOT / path).read_text(encoding="utf-8"))
+    return [n.lineno for n in ast.walk(tree) if isinstance(n, (ast.List, ast.Tuple))
+            and {"Dashboard", "Screener", "Guide"} <= {e.value for e in n.elts if isinstance(e, ast.Constant)}]
+
+
+@pytest.mark.parametrize("path", QA_SCRIPTS + ["src/ui/components.py", "scripts/headless_smoke.py"])
+def test_no_copy_of_the_page_titles_outside_page_titles(path):
+    assert not _title_tuples(path), f"{path} retypes the page titles: lines {_title_tuples(path)}"
+    assert _title_tuples("src/ui/page_titles.py"), "the guard reads no titles in the one definition"
+
+
+def test_the_menu_reads_the_one_list_and_it_imports_nothing_the_probes_lack():
+    import subprocess
+    import sys
+
+    from src.ui import components
+    from src.ui.page_titles import PAGE_TITLES
+    assert components.PAGE_TITLES is PAGE_TITLES and components._QUICK_PAGES is PAGE_TITLES
+    assert list(PAGE_TITLES) == _app_tabs()
+    # The probes' workflows install requests and playwright only: the import must pull in no app dependency.
+    code = ("import sys; import src.ui.page_titles as p; "
+            "bad = sorted(m for m in ('streamlit', 'pandas', 'numpy') if m in sys.modules); "
+            "assert not bad, bad; print(len(p.PAGE_TITLES))")
+    out = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, timeout=60)
+    assert out.returncode == 0 and out.stdout.strip() == "11", out.stderr
 
 
 def test_the_app_still_declares_its_tabs_somewhere_we_can_read():

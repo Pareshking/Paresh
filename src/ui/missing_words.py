@@ -17,6 +17,8 @@ from __future__ import annotations
 
 import pandas as pd
 
+from src.ui import formats as _fmt
+
 DASH = "–"
 OUT = "Out"            # failed the filters that day (rank None in `rank_trails`)
 NOT_APPLICABLE = ""    # a blank cell: the figure does not apply to that row
@@ -26,17 +28,13 @@ SYSTEM_TOO_YOUNG = "the system is too young"
 TOO_NEW = "too new"            # a stock or an index
 NOT_PUBLISHED = "not published yet"
 NO_SUCH_INDEX = "no NSE index"
-def _day(d) -> str:
-    return pd.Timestamp(d).strftime("%-d %b %Y")
-
-
 def _mon(d) -> str:
     return pd.Timestamp(d).strftime("%b %Y")
 
 
 def book_just_bought(fill=None) -> str:
     """Why the book's month so far reads "–" on the night it was bought (S263 D-F4): it has no move yet."""
-    return "the book was bought at the latest close" + (f" ({_day(fill)})" if fill is not None else "") + "; its first move is the next session's"
+    return "the book was bought at the latest close" + (f" ({_fmt.date(pd.Timestamp(fill))})" if fill is not None else "") + "; its first move is the next session's"
 
 
 def month_not_frozen() -> str:
@@ -59,7 +57,7 @@ def stock_too_new(listed=None, sessions: int | None = None) -> str:
     """Why a stock's long window reads "–"."""
     bits = []
     if listed is not None:
-        bits.append(f"listed {_day(listed)}")
+        bits.append(f"listed {_fmt.date(pd.Timestamp(listed))}")
     if sessions is not None:
         bits.append(f"{sessions} sessions")
     return f"the stock is {TOO_NEW}" + (f" ({', '.join(bits)})" if bits else "")
@@ -67,23 +65,24 @@ def stock_too_new(listed=None, sessions: int | None = None) -> str:
 
 def index_too_new(launch=None) -> str:
     """Why an index's window before its launch reads "–"."""
-    return f"the index is {TOO_NEW}" + (f" (since {_day(launch)})" if launch is not None else "")
+    return f"the index is {TOO_NEW}" + (f" (since {_fmt.date(pd.Timestamp(launch))})" if launch is not None else "")
 
 
 def since(launch) -> str:
     """A young index's own window: "since 28 Jan 2026", one date form, with the year."""
-    return f"since {_day(launch)}"
+    return _fmt.since(pd.Timestamp(launch), capital=False)   # kept: pages read the fixed words from here
 
 
 def not_published(what: str = "", until=None) -> str:
     """Why a figure after the source's last date reads "–"."""
-    tail = f" ({what} ends {pd.Timestamp(until):%-d %b})" if what and until is not None else ""
+    tail = f" ({what} ends {_fmt.date(pd.Timestamp(until), short=True)})" if what and until is not None else ""
     return f"{NOT_PUBLISHED}{tail}"
 
 
 def not_in_yet(name: str, have, due) -> str:
     """The one sentence for a source a session behind the page (R3): Portfolio's words."""
-    return (f"{name} to {pd.Timestamp(have):%-d %b}: NSE’s closes for {pd.Timestamp(due):%-d %b} "
+    return (f"{name} to {_fmt.date(pd.Timestamp(have), short=True)}: NSE’s closes for "
+            f"{_fmt.date(pd.Timestamp(due), short=True)} "
             "are not in yet")
 
 
@@ -118,7 +117,7 @@ NO_MODEL_BOOK_WHY = "It forms once the system has about 18 months of prices."
 
 def no_events(who: str, fill=None) -> str:
     """The board-meeting check, one sentence on Actions and Watchlist (R5)."""
-    when = f" before the {pd.Timestamp(fill):%-d %b} fill" if fill is not None else ""
+    when = f" before the {_fmt.date(pd.Timestamp(fill), short=True)} fill" if fill is not None else ""
     return f"No board meeting or ex-date is announced for {who}{when}."
 
 

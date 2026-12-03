@@ -7,7 +7,6 @@ the partial figure changes every session until the month closes.
 The formation history BEFORE the window is untouched: a rebalance inside the
 window still scores on a full 12-month lookback. Only the reported span is cut.
 """
-import numpy as np
 import pandas as pd
 import pytest
 
@@ -16,16 +15,7 @@ from src.engine.backtester import (
     completed_month_window,
     run_backtest,
 )
-
-
-def _prices(end: str, periods: int = 760, cols: int = 40, seed: int = 7):
-    rng = np.random.default_rng(seed)
-    idx = pd.bdate_range(end=end, periods=periods)
-    return pd.DataFrame(
-        100 + np.cumsum(rng.normal(0, 1, (periods, cols)), axis=0),
-        index=idx,
-        columns=[f"S{i}" for i in range(cols)],
-    )
+from tests._synthetic import walk
 
 
 def _run(prices, tag, **kw):
@@ -60,20 +50,20 @@ def test_first_of_month_still_excludes_that_month():
 
 
 def test_backtest_reports_exactly_six_monthly_periods():
-    result = _run(_prices("2026-08-18"), "six")
+    result = _run(walk(760, 40, 7, end="2026-08-18", drift=0, vol=1, additive=True), "six")
     assert result is not None
     assert len(result["monthly"]) == 6
 
 
 def test_backtest_stops_at_the_last_completed_month():
-    result = _run(_prices("2026-08-18"), "stops")
+    result = _run(walk(760, 40, 7, end="2026-08-18", drift=0, vol=1, additive=True), "stops")
     eq = result["equity_curve"]
     assert eq.index[-1] <= pd.Timestamp("2026-07-31")
     assert eq.index[0] >= pd.Timestamp("2026-02-01")
 
 
 def test_window_length_is_configurable_and_honoured():
-    prices = _prices("2026-08-18")
+    prices = walk(760, 40, 7, end="2026-08-18", drift=0, vol=1, additive=True)
     assert len(_run(prices, "m3", backtest_months=3)["monthly"]) == 3
     assert len(_run(prices, "m12", backtest_months=12)["monthly"]) == 12
 
@@ -81,8 +71,8 @@ def test_window_length_is_configurable_and_honoured():
 def test_formation_history_is_not_shortened_by_the_window():
     """Cutting the report must not cut the lookback: too little history -> None."""
     # 18 months of sessions is roughly 12 formation + 6 reported.
-    assert _run(_prices("2026-08-18", periods=200), "short") is None
-    assert _run(_prices("2026-08-18", periods=760), "long") is not None
+    assert _run(walk(200, 40, 7, end="2026-08-18", drift=0, vol=1, additive=True), "short") is None
+    assert _run(walk(760, 40, 7, end="2026-08-18", drift=0, vol=1, additive=True), "long") is not None
 
 
 @pytest.mark.parametrize("bad", [0, -1])

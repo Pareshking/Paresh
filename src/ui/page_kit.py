@@ -229,6 +229,12 @@ body .gd p,body .gd li,body .gd dd{font-size: var(--fs-15)!important}
 </style>"""
 
 
+def kick(text: str) -> str:
+    """A section's kicker, the small line above its heading. "kicker" is the class the requirements check reads
+    (stock page rows 22, 41); the Stock and Watchlist pages share this one (S264 C09-031)."""
+    return f'<p class="dh-kick kicker">{html.escape(text)}</p>'
+
+
 def editorial_style() -> None:
     # The serif's @font-face rules come with theme.inject_custom_css, the
     # page's first element; importing fonts.css here as well declared the
