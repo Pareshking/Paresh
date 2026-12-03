@@ -1,8 +1,10 @@
-From bd9ee1ac063bc38a8a2c78365b8869c42c631cdf Mon Sep 17 00:00:00 2001
+From d9f1e02f82fdc6adde7f4942656735efe8bb4c69 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 3 Dec 2026 12:08:40 +0000
+Date: Thu, 3 Dec 2026 18:58:09 +0000
 Subject: [PATCH] S264 round 12, group 7 (after the freeze): unread audit
  sessions, the R2 skip check, the Screener store's atomic write
+
+Refreshed onto be48dfb (3 Dec: #770 moved the R2 test stub to tests/_r2_stub.py; the test name conflict and the round 12 test's import of _Client follow it).
 
 Three findings whose fix is in a file the 1-5 Dec freeze locks. Hold this
 commit until the freeze ends; it does not depend on anything after
@@ -33,8 +35,8 @@ Claude-Session: https://claude.ai/code/session_016X4g5WqGFf6gwUwN5oBxeu
  scripts/r2_publish.py                      |  19 ++-
  src/loaders/screener_loader.py             |  11 +-
  tests/test_r2_publish_call_budget.py       |  10 +-
- tests/test_s264_r12_group7_after_freeze.py | 142 +++++++++++++++++++++
- 5 files changed, 214 insertions(+), 17 deletions(-)
+ tests/test_s264_r12_group7_after_freeze.py | 143 +++++++++++++++++++++
+ 5 files changed, 215 insertions(+), 17 deletions(-)
  create mode 100644 tests/test_s264_r12_group7_after_freeze.py
 
 diff --git a/scripts/nse_history_audit.py b/scripts/nse_history_audit.py
@@ -222,7 +224,7 @@ index 06e6e0f..be74a93 100644
      metrics.note("screener_store_new_rows", int(new_rows))
      metrics.note("screener_cells_preserved", int(repaired))
 diff --git a/tests/test_r2_publish_call_budget.py b/tests/test_r2_publish_call_budget.py
-index 4427310..c7b6188 100644
+index b74eec4..531067a 100644
 --- a/tests/test_r2_publish_call_budget.py
 +++ b/tests/test_r2_publish_call_budget.py
 @@ -8,8 +8,9 @@ that: the budget, and that the surviving check still fails a byte-wrong
@@ -237,16 +239,16 @@ index 4427310..c7b6188 100644
  
  Every test here drives the real ``R2Archive`` over a stub S3 client, so the
  counted calls are the calls boto3 would have made.
-@@ -158,7 +159,7 @@ def test_the_surviving_check_fails_a_corrupted_upload(monkeypatch, tmp_path):
+@@ -92,7 +93,7 @@ def test_the_surviving_check_fails_a_corrupted_upload(monkeypatch, tmp_path):
      assert not [key for key in client.store if key.endswith(".json")]
  
  
 -def test_a_publication_already_in_r2_is_skipped_for_two_calls(monkeypatch, tmp_path):
 +def test_a_publication_already_in_r2_is_skipped_for_four_calls(monkeypatch, tmp_path):
-     client = _Client()
+     client = stub.Client()
      _wire(monkeypatch, client)
      path = _payload(tmp_path)
-@@ -170,7 +171,8 @@ def test_a_publication_already_in_r2_is_skipped_for_two_calls(monkeypatch, tmp_p
+@@ -104,7 +105,8 @@ def test_a_publication_already_in_r2_is_skipped_for_two_calls(monkeypatch, tmp_p
  
      _publish(path, skip_if_published=True)
  
@@ -258,10 +260,10 @@ index 4427310..c7b6188 100644
  
 diff --git a/tests/test_s264_r12_group7_after_freeze.py b/tests/test_s264_r12_group7_after_freeze.py
 new file mode 100644
-index 0000000..cd2332a
+index 0000000..4575997
 --- /dev/null
 +++ b/tests/test_s264_r12_group7_after_freeze.py
-@@ -0,0 +1,142 @@
+@@ -0,0 +1,143 @@
 +"""S264 round 12, group 7: the three fixes in files the 1-5 Dec freeze locks (held to its end).
 +
 +C11-034 the NSE history audit names the sessions R2 could not serve and stops counting them as held;
@@ -280,7 +282,8 @@ index 0000000..cd2332a
 +
 +from scripts import nse_history_audit as audit
 +from src.loaders import screener_loader as sl
-+from tests.test_r2_publish_call_budget import _Client, _payload, _publish, _wire
++from tests import _r2_stub as stub
++from tests.test_r2_publish_call_budget import _payload, _publish, _wire
 +
 +DAYS = [d.date() for d in pd.bdate_range("2010-01-04", "2010-01-29")]
 +UNREAD = date(2010, 1, 13)
@@ -357,7 +360,7 @@ index 0000000..cd2332a
 +
 +@pytest.mark.parametrize("gone", ["object", "manifest"])
 +def test_c12_017_a_pointer_whose_object_or_manifest_was_deleted_is_repaired(monkeypatch, tmp_path, capsys, gone):
-+    client = _Client()
++    client = stub.Client()
 +    _wire(monkeypatch, client)
 +    path = _payload(tmp_path)
 +    _publish(path, skip_if_published=True)

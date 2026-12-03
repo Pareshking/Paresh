@@ -60,17 +60,17 @@ index 0000000..0bd3ef6
 +from tests.test_freeze_bundle import _load_script, frozen  # noqa: F401  (the fixture)
 +
 +
-+def _ledger(frozen, revision):
-+    s, b = frozen["strategy"], frozen["benchmark"]
++def _ledger(bundle, revision):
++    s, b = bundle["strategy"], bundle["benchmark"]
 +    row = {"strategy": round(s, 6), "benchmark": round(b, 6), "alpha": round(s - b, 6)}
 +    if revision is not None:
 +        row["freeze_revision"] = revision
-+    return {"months": {frozen["month"]: row}}
++    return {"months": {bundle["month"]: row}}
 +
 +
-+def _book(frozen):
++def _book(bundle):
 +    from src.engine import freeze_bundle as fb
-+    return {"750": {frozen["month"]: {"book": fb.read(frozen["data"])["meta"]["book"]}}}
++    return {"750": {bundle["month"]: {"book": fb.read(bundle["data"])["meta"]["book"]}}}
 +
 +
 +def test_a_ledger_row_without_a_freeze_revision_is_not_a_pass(frozen):  # noqa: F811
