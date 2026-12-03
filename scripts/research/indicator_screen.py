@@ -30,6 +30,8 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from research_common import months_back  # noqa: E402
 from src.core.config import MOMENTUM_WINDOWS  # noqa: E402
 from src.engine import index_universe as iu  # noqa: E402
 from src.engine.backtester import _index_mask, _rolling_high_at, _signal_scores  # noqa: E402
@@ -73,14 +75,13 @@ SPEC = {
 }
 
 
-def back(idx: pd.DatetimeIndex, months: int) -> np.ndarray:
-    """Row of the last session on or before the same date `months` earlier (0 where none)."""
-    pos = idx.searchsorted(idx - pd.DateOffset(months=months), side="right") - 1
-    return np.where(pos < 0, 0, pos)
-
-
 def months_ret(pf: pd.DataFrame, months: int) -> pd.DataFrame:
-    return pd.DataFrame(pf.to_numpy() / pf.to_numpy()[back(pf.index, months)] - 1, index=pf.index, columns=pf.columns)
+    """Return over `months` calendar months; blank where the file has no session that far back (it used to divide
+    by the file's first row there, S264 C14-006; no signal reads those rows)."""
+    pos = months_back(pf.index, months)
+    a = pf.to_numpy()
+    base = np.where((pos >= 0)[:, None], a[np.maximum(pos, 0)], np.nan)
+    return pd.DataFrame(a / base - 1, index=pf.index, columns=pf.columns)
 
 
 def build(pf: pd.DataFrame, bench: pd.Series, val: pd.DataFrame, sector: dict[str, str]) -> dict[str, pd.DataFrame]:

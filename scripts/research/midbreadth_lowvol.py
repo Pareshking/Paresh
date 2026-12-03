@@ -23,7 +23,8 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from combos_factorial import curve, pct_b  # noqa: E402
+from combos_factorial import pct_b  # noqa: E402
+from research_common import beats, curve, gains  # noqa: E402
 from rs_supertrend import run, stats  # noqa: E402
 from src.engine import index_universe as iu  # noqa: E402
 
@@ -46,8 +47,8 @@ def main(close_path: str, regime_dir: str, seeds: int = 20) -> None:
         b = stats(curve(run(close, bench, base_gate, "entry", score_skip=skip)))
         g = gate if base_gate is None else (gate & base_gate)
         x = stats(curve(run(close, bench, g, "entry", score_skip=skip)))
-        d = {k: x[k] - b[k] for k in ("a year %", "2010-17 %", "2018-26 %")}
-        ok = all(v >= 0.5 for v in d.values()) and x["worst fall %"] >= b["worst fall %"]
+        d = gains(x, b)
+        ok = beats(x, b)
         print(f"  {label:16s} {b['a year %']:.2f}% -> {x['a year %']:.2f}%  adds {d['a year %']:+.2f} "
               f"(2010-17 {d['2010-17 %']:+.2f}, 2018-26 {d['2018-26 %']:+.2f}); worst {b['worst fall %']:.1f} -> "
               f"{x['worst fall %']:.1f}  {'meets the halves rule' if ok else 'fails'}", flush=True)

@@ -27,6 +27,8 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from research_common import months_back  # noqa: E402
 from src.engine import index_universe as iu  # noqa: E402
 from src.engine.backtester import run_backtest  # noqa: E402
 from src.engine.metrics import drawdown  # noqa: E402
@@ -66,12 +68,6 @@ def supertrend_bull(rs: pd.DataFrame, period: int, mult: float) -> pd.DataFrame:
         prev = np.where(np.isfinite(xt), xt, prev)
         out[t] = ok & (trend == 1)
     return pd.DataFrame(out, index=rs.index, columns=rs.columns)
-
-
-def months_back(idx: pd.DatetimeIndex, months: int) -> np.ndarray:
-    """Position of the last session on or before each date's calendar-month-back date (-1 if none)."""
-    tgt = idx - pd.DateOffset(months=months)
-    return idx.searchsorted(tgt, side="right") - 1
 
 
 def build_gates(close: pd.DataFrame, bench: pd.Series) -> dict[str, pd.DataFrame]:

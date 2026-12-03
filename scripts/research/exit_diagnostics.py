@@ -21,6 +21,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from research_common import curve, period_bounds  # noqa: E402
 from rs_supertrend import run  # noqa: E402
 from src.engine import index_universe as iu  # noqa: E402
 from src.engine.metrics import drawdown  # noqa: E402
@@ -59,11 +60,9 @@ def main(close_path: str) -> None:
     pf = close.loc[:, cols].astype("float64").ffill()
     b = bench.reindex(pf.index).ffill()
     res = run(close, bench)
-    eq = pd.Series(res["equity_curve"]).dropna()
-    eq.index = pd.DatetimeIndex(eq.index)
+    eq = curve(res)
     tb = res["tradebook"].copy()
-    tb["s"] = pd.to_datetime(tb["Period Start"])
-    tb["e"] = pd.to_datetime(tb["Period"].str.split("→").str[1].str.strip(), format="%d %b %Y")
+    tb["s"], tb["e"] = period_bounds(tb)
     dates = pf.index
 
     print("D1. FALLS OF 15% OR MORE: the book against the Nifty 500 over the same days")
