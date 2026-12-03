@@ -587,6 +587,24 @@ def head(f: dict) -> list:
     return out
 
 
+def _dividend_gap(f: dict, bm: str, dy: float) -> str:
+    """The index's yield over the run's months, and what it takes off the lead (S264 C08-024).
+
+    The book's 0.5% was measured on the record's own rules, 2020-25: it is subtracted only on the default run. On any
+    other run the rule's yield was not measured; it is not below zero, so the index's yield is the most the gap can be."""
+    to = f.get("div_yield_to")
+    span = (f"from {f['div_yield_from']:%b %Y} to {to:%b %Y}" if to is not None and f["h"].get("to_latest") is False
+            else f"since {f['div_yield_from']:%b %Y}")
+    head = f". NSE’s file puts the {bm}’s dividend yield at {dy:.1f}% a year on average {span}"
+    if f.get("default"):
+        return (head + f"; in a test of {BOOK_YIELD_TEST} the book’s was about {BOOK_YIELD:.1f}%, measured 2020–25 "
+                f"only. Against the index with every dividend, the lead is about {dy - BOOK_YIELD:.1f} points a year "
+                "smaller than shown.")
+    return (head + f". Against the index with every dividend, the lead is up to {dy:.1f} points a year smaller than "
+            f"shown: these rules’ own dividends were not measured (the record’s were about {BOOK_YIELD:.1f}% a year, "
+            f"2020–25).")
+
+
 def section_lead(f: dict) -> list:
     sm, st_ = f["summary"], f["stats"]
     bm, bc = _bm(f), f.get("bm_col") or "n500"
@@ -627,11 +645,7 @@ def section_lead(f: dict) -> list:
         "<b>Price returns, both sides.</b> The rule’s figure includes a dividend only where it was 10% of the price or "
         f"more (the long file takes those out as an adjustment); the {bm} figure is NSE’s price index, which takes "
         "out only special dividends, 2% of the price or more (NSE’s index methodology, Nov 2022), not ordinary ones"
-        + (f". NSE’s file puts the {bm}’s dividend yield at {dy:.1f}% a year on average since "
-           f"{f['div_yield_from']:%b %Y}; in a test of {BOOK_YIELD_TEST} the book’s was about {BOOK_YIELD:.1f}%, measured "
-           f"2020–25 only. Against the index with every dividend, the lead is about {dy - BOOK_YIELD:.1f} points a year "
-           "smaller than shown."
-           if dy is not None and f.get("div_yield_from") is not None else "."),
+        + (_dividend_gap(f, bm, dy) if dy is not None and f.get("div_yield_from") is not None else "."),
         f"<b>A year, compounded</b> is measured over calendar time, {sm.years:.1f} years from the first fill. "
         f"<b>pts</b>: {_fmt.PTS_NOTE}",
         _why_benchmark(f, sm),
@@ -1205,12 +1219,16 @@ def gather(res: dict, s: dict, h: dict, bench: pd.Series, default: bool) -> dict
         if per == pd.Period(sm.last, "M") + 1:
             mtd = {"label": per.strftime("%B"), "as_of": meta.get("as_of"), "rule": float(meta["strategy_mtd"]),
                    "bench": None if meta.get("benchmark_mtd") is None else float(meta["benchmark_mtd"])}
-    dy = dy_from = None
+    dy = dy_from = dy_to = None
     dy_key = bp.UNIVERSE_INDEX[key][0] if bm_col == "uidx" else "nifty_500"
     if store is not None and dy_key in store.dy:
         v = store.dy[dy_key].dropna()
+        # The run's own months, not the file's whole history (S264 C08-024): a run of 2020-25 was given the
+        # mean of 2012-26. The default run (Dec 2009 - Oct 2026) reads 1.25% either way.
+        v = v[(v.index >= sm.first) & (v.index <= sm.last)]
         dy = float(v.mean()) if len(v) else None
         dy_from = pd.Timestamp(v.index[0]) if len(v) else None
+        dy_to = pd.Timestamp(v.index[-1]) if len(v) else None
     # Keyed by column: a Nifty 500 run's chart is exactly as before; another universe adds its own index first.
     chart = bp.weekly_chart(eq, {"n500": bench} if bm_col == "n500" else {"uidx": primary, "n500": bench})
     return {
@@ -1221,7 +1239,8 @@ def gather(res: dict, s: dict, h: dict, bench: pd.Series, default: bool) -> dict
         "years": years, "monthly": bp.months(eq, primary), "alternatives": alts, "reference": ref,
         "uidx_name": uidx_name, "uidx_short": uidx_short, "bm_col": bm_col, "bm_name": bm_name, "bm_late": bm_late,
         "uidx_missing": uidx_missing,
-        "summary_n500": sm500, "bm_risk": bm_risk, "mtd": mtd, "div_yield": dy, "div_yield_from": dy_from, "chart": chart,
+        "summary_n500": sm500, "bm_risk": bm_risk, "mtd": mtd, "div_yield": dy, "div_yield_from": dy_from, "div_yield_to": dy_to,
+        "chart": chart,
         "tm_from": pd.Timestamp(tm.index[0]) if len(tm) else None, "windows_from": windows_from,
         "tm_window_from": tm_window_from,
         "stale": bp.stale_exits(res.get("closed_trades"), h["close"]),

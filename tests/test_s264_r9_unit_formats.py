@@ -249,7 +249,7 @@ def test_the_flows_table_and_bars_use_indian_grouping_and_half_up():
 # figure a reader sees, and is left out.
 MOVED = {
     "src/ui/components.py": ["render_header_kpi_bar"],
-    "src/ui/theme.py": ["render_saas_table"],
+    "src/ui/theme.py": ["render_saas_table", "_body_cell"],   # the cells moved to _body_cell (S264 C07-007)
     "src/ui/stock_lines.py": ["holding_sentence", "tiles", "market_cap", "lede"],
     "src/ui/views/actions_page.py": ["section_after", "section_buy"],
     "src/ui/views/backtest_view.py": ["_ratio", "_rupees", "_pc", "_pcs", "_pts", "_count", "periods_parts"],

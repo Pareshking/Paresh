@@ -184,6 +184,9 @@ def _is_pct_text_column(col: pd.Series) -> bool:
 # A wrapped prose cell's width (em of the 13.5 px table font, TYPE "13") and its note's (12 px), and about how many
 # characters a line of each holds: they size the frame, which cannot grow with its rows (st.iframe takes a fixed height).
 _WRAP_EM, _WRAP_CHARS = 22, 43
+# A body row's height, as the stylesheet draws it and the frame is sized by (S264 C07-007: the frame counted 44 px
+# a row after F44 made rows 40, and left 4 px of blank space a row under each table).
+_ROW_PX = 40
 _NOTE_EM, _NOTE_CHARS = 22, 42
 
 
@@ -197,6 +200,518 @@ def _tall_rows_height(df: pd.DataFrame, wrap: tuple[str, ...], note_under: dict[
         lines += [19 + math.ceil((len(n) + 2 + len(str(row.get(n, "")))) / _NOTE_CHARS) * 16 for n in note_under.values()]
         total += max([20] + lines) + 22
     return total
+
+
+def _header_cell(col, series: pd.Series) -> str:
+    """A column heading, aligned as its cells are: counts and states centred, names left, figures right."""
+    c_str = str(col).upper()
+    if any(
+        w in c_str
+        for w in [
+            "RANK",
+            "DELTA",
+            "Δ",
+            "GAP",
+            "STATUS",
+            "STOCKS",
+            "COUNT",
+            "HOLDINGS",
+            "TRADES",
+            "IN ALL TOP",
+            "QUADRANT",
+            "ACTION",
+        ]
+    ):
+        return f'<th class="th-center">{_esc(str(col))}</th>'
+    elif any(
+        w in c_str
+        for w in [
+            "SYMBOL",
+            "INDUSTRY",
+            "SECTOR",
+            "STRATEGY",
+            "TAXONOMY",
+            "DESCRIPTION",
+            "NAME",
+            "COMPANY",
+            "PERIOD",
+            "MODEL",
+            "OBJECTIVE",
+            "REGIME",
+            "WINDOW",
+            "REASON",
+            "MONTH",
+        ]
+    ):
+        return f'<th class="th-left">{_esc(str(col))}</th>'
+    elif _is_pct_text_column(series):
+        return f'<th class="th-right">{_esc(str(col))}</th>'
+    elif not pd.api.types.is_numeric_dtype(series):
+        # A text column's cells sit left (the generic cell below), so its
+        # heading does too; it sat right over left-aligned text (F44).
+        return f'<th class="th-left">{_esc(str(col))}</th>'
+    else:
+        return f'<th class="th-right">{_esc(str(col))}</th>'
+
+
+def _body_cell(col, val, row: dict, note_under: dict[str, str], wrap: tuple[str, ...], pct_text_cols: set) -> str:
+    """One body cell: its alignment, tone and format from the column's name and the value's type (S264 C07-007).
+
+    The value branches test (int, np.integer) and (float, np.floating): a frame that is all numbers hands
+    numpy scalars to the row dicts, so keep those numpy arms."""
+    if col in note_under:
+        note = row.get(note_under[col])
+        return (f'<td class="td-left"><div class="cell-main">{_esc(str(val))}</div>'
+                f'<div class="cell-note">{_esc(note_under[col])}: {_esc(str(note))}</div></td>'
+                if note not in (None, "") else f'<td class="td-left">{_esc(str(val))}</td>')
+    if col in wrap and isinstance(val, str):
+        return f'<td class="td-left td-wrap"><div>{_esc(val)}</div></td>'
+    c_str = str(col).upper()
+
+    if pd.isna(val) or val is None or str(val).strip() in ("", "nan", "None"):
+        return '<td class="td-center text-muted">–</td>'
+    if col in pct_text_cols and str(val).strip() in ("–", "-"):
+        return '<td class="td-right text-muted">–</td>'
+
+    # Special column formatting
+    if "SYMBOL" in c_str:
+        return (
+            f'<td class="td-left"><span class="stock-ticker">{_esc(str(val))}</span></td>'
+        )
+    elif "QUADRANT" in c_str:
+        q_val = str(val).capitalize()
+        q_badge = {
+            "Leading": "badge-green",
+            "Weakening": "badge-yellow",
+            "Lagging": "badge-red",
+            "Improving": "badge-blue",
+        }.get(q_val, "badge-neutral")
+        return (
+            f'<td class="td-center"><span class="badge-pill {q_badge}">{_esc(q_val)}</span></td>'
+        )
+    elif "STATUS" in c_str:
+        status_str = str(val).strip()
+        status_class = (
+            "badge-green" if status_str.upper() in {"HELD", "OPEN", "ACTIVE"}
+            else ("badge-red" if status_str.upper() in {"CLOSED", "SOLD"}
+                  else "badge-neutral")
+        )
+        return (
+            f'<td class="td-center"><span class="badge-pill {status_class}">{_esc(status_str)}</span></td>'
+        )
+    elif "ACTION" in c_str:
+        # Every Action column is a record of trades, so it says what
+        # happened: Bought / Sold / Held (owner, 12 Oct 2026). Plans
+        # (the Actions page, filters) say Buy / Sell / Hold. The
+        # engine's own codes ("🟢 BUY (Entry)", "⚪ HELD") are unchanged.
+        act_str = str(val).upper()
+        if "BUY" in act_str or "BOUGHT" in act_str:
+            return (
+                '<td class="td-center"><span class="badge-pill badge-green">Bought</span></td>'
+            )
+        elif "SELL" in act_str or "SOLD" in act_str:
+            return (
+                '<td class="td-center"><span class="badge-pill badge-red">Sold</span></td>'
+            )
+        elif any(w in act_str for w in ("HOLD", "HELD", "RETAINED")):
+            return (
+                '<td class="td-center"><span class="badge-pill badge-neutral">Held</span></td>'
+            )
+        else:
+            return (
+                f'<td class="td-center"><span class="badge-pill badge-neutral">{_esc(str(val))}</span></td>'
+            )
+    elif isinstance(val, (int, np.integer)) and not isinstance(val, bool):
+        if any(w in c_str for w in ["DELTA", "Δ"]):
+            clr = (
+                "badge-green"
+                if val > 0
+                else ("badge-red" if val < 0 else "badge-neutral")
+            )
+            symbol = "▲" if val > 0 else ("▼" if val < 0 else "–")
+            return (
+                f'<td class="td-center"><span class="badge-pill {clr}">{symbol} {abs(int(val))}</span></td>'
+            )
+        elif any(
+            w in c_str
+            for w in ["RANK", "STOCKS", "COUNT", "HOLDINGS", "TRADES"]
+        ):
+            return (
+                f'<td class="td-center"><strong>{int(val)}</strong></td>'
+            )
+        else:
+            return f'<td class="td-right">{int(val):,}</td>'
+    elif isinstance(val, (float, np.floating)):
+        if any(w in c_str for w in ["DELTA", "Δ"]):
+            # Rounded half away from zero first, and the arrow from the rounded figure (glossary 12,
+            # S264 C07-006): 0.4 is "– 0", not "▲ 0", and 2.5 is 3, not 2.
+            r = _fmt.half_up(val)
+            clr = "badge-green" if r > 0 else ("badge-red" if r < 0 else "badge-neutral")
+            symbol = "▲" if r > 0 else ("▼" if r < 0 else "–")
+            return (
+                f'<td class="td-center"><span class="badge-pill {clr}">{symbol} {abs(int(r))}</span></td>'
+            )
+        elif any(
+            w in c_str
+            for w in ["RANK", "STOCKS", "COUNT", "HOLDINGS", "TRADES"]
+        ):
+            return (
+                f'<td class="td-center"><strong>{_fmt.fixed(val, 0)}</strong></td>'
+            )
+        # Whole-number counts that arrive as float (a NaN anywhere in
+        # the column makes pandas store it that way): "3.00 buys" and
+        # "42.00 days" read as measurements, not counts.
+        elif any(w in c_str for w in ["BUYS", "SELLS", "(DAYS)", "SHARES"]) and float(val).is_integer():
+            return f'<td class="td-right">{int(val):,}</td>'
+        # 1. Returns & Alphas & Monthly returns (e.g. M-1, M-2, Strategy Net, Benchmark)
+        elif (
+            any(
+                w in c_str
+                for w in [
+                    "RETURN",
+                    "RET",
+                    "P&L %",
+                    "MTD",
+                    "ALPHA",
+                    "CAGR",
+                    "DAY CHG",
+                    "NET",
+                    "BENCHMARK",
+                ]
+            )
+            or c_str.startswith("M-")
+            or "MONTH" in c_str
+        ):
+            clr = (
+                "ret-pos"
+                if val > 0
+                else ("ret-neg" if val < 0 else "text-muted")
+            )
+            unit = percent_unit(col)
+            if unit is None:
+                raise ValueError(
+                    f"Undeclared percentage unit for column {col!r}; "
+                    "add it to FRACTION_PERCENT_COLUMNS or SCALED_PERCENT_COLUMNS."
+                )
+            as_fraction = unit == "fraction"
+            return (
+                f'<td class="td-right {clr}"><strong>{_fmt.pct(val, fraction=as_fraction)}</strong></td>'
+            )
+        # 2. Percentages (e.g. Del %, Win Rate, Turnover %, Cost Drag %, ATR %, Weight %)
+        elif any(
+            w in c_str
+            for w in [
+                "%",
+                "DD",
+                "DRAWDOWN",
+                "WIN RATE",
+                "TURNOVER",
+                "DEL",
+                "DRAG",
+                "FFILL",
+                "HIGH",
+                "EMA",
+                "WEIGHT",
+            ]
+        ):
+            clr = (
+                "ret-neg"
+                if any(w in c_str for w in ["DD", "DRAWDOWN", "DRAG"])
+                else ""
+            )
+            unit = percent_unit(col)
+            if unit is None:
+                raise ValueError(
+                    f"Undeclared percentage unit for column {col!r}; "
+                    "add it to FRACTION_PERCENT_COLUMNS or SCALED_PERCENT_COLUMNS."
+                )
+            as_fraction = unit == "fraction"
+            # A level or a share (weight, turnover, % of the 52W high)
+            # takes no "+"; a change or a distance (drift, vs EMA) does.
+            # A minus always shows (audit F11/F64: "+5.0%" weights).
+            signed_ = any(w in c_str for w in ("DRIFT", "EMA", "VS ", "ALPHA", "CHG", "Δ"))
+            return (f'<td class="td-right {clr}">'
+                    f'{_fmt.pct(val, signed_=signed_, fraction=as_fraction)}</td>')
+        # 3. Currency / Prices (e.g. CMP, Entry Price, Exit Price, Value, Capital)
+        elif any(
+            w in c_str for w in _PER_SHARE_PRICE_KEYS + _AGGREGATE_MONEY_KEYS
+        ):
+            if any(w in c_str for w in _PER_SHARE_PRICE_KEYS):
+                return (
+                    f'<td class="td-right">{_fmt.price(val)}</td>'
+                )
+            else:
+                return (
+                    f'<td class="td-right">{_fmt.inr(val)}</td>'
+                )
+        # 4. Multipliers & Ratios (e.g. Sharpe, Sortino, Calmar, Beta, Surge, Multiplier, Profit Factor, RS_Ratio, RS_Momentum)
+        elif any(
+            w in c_str
+            for w in [
+                "SHARPE",
+                "SORTINO",
+                "CALMAR",
+                                        "RATIO",
+                "BETA",
+                "SURGE",
+                "MULTIPLIER",
+                "FACTOR",
+                "PERSISTENCE",
+                "RS_RATIO",
+                "RS_MOMENTUM",
+            ]
+        ):
+            # Ratios keep the two places they had; the rounding is half up with a true minus (S264 C07-006).
+            if any(w in c_str for w in ["SURGE", "MULTIPLIER", "FACTOR"]):
+                return (
+                    f'<td class="td-right td-sharpe">{_fmt.fixed(val, 2)}×</td>'
+                )
+            else:
+                return (
+                    f'<td class="td-right td-sharpe">{_fmt.fixed(val, 2)}</td>'
+                )
+        # 5. Any other figure: two places, half up, with a true minus
+        else:
+            return f'<td class="td-right">{_fmt.fixed(val, 2)}</td>'
+    elif any(w in c_str for w in ["INDUSTRY", "SECTOR"]):
+        return f'<td class="td-left td-sector">{_esc(str(val))}</td>'
+    elif isinstance(val, bool):
+        return (
+            f'<td class="td-center">{"Yes" if val else "No"}</td>'
+        )
+    elif isinstance(val, str) and _PCT_TEXT.fullmatch(val.strip()):
+        # A percentage formatted upstream ("+3.4%", "−1.2%"): a figure,
+        # so right-aligned and toned by its sign like any other return.
+        t = val.strip()
+        tone = "ret-pos" if t.startswith("+") else "ret-neg" if t.startswith(("−", "-")) else ""
+        return f'<td class="td-right {tone}">{_esc(t)}</td>'
+    else:
+        return f'<td class="td-left">{_esc(str(val))}</td>'
+
+
+def _saas_css(table_h: int) -> str:
+    """The table's stylesheet; `table_h` caps the scroll box.
+
+    One table style (audit F44), as the Screener's: no box, a rule above, the header on white under a darker rule,
+    40 px rows on hairlines, a state as a coloured word rather than a filled pill, weights 500 and 600. The F44
+    overrides were merged into the rules they overrode (S264 C07-007), so each property is set once."""
+    return f"""<style>
+* {{ box-sizing: border-box; margin: 0; padding: 0; }}
+body {{
+    background: transparent;
+    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--c-ink);
+    -webkit-font-smoothing: antialiased;
+    padding: 2px;
+}}
+.saas-table-wrapper {{
+    width: 100%;
+    max-height: {table_h}px;
+    overflow: auto;
+    border: 0;
+    border-top: 1px solid var(--c-rule_strong);
+    background: transparent;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x pan-y;
+}}
+.saas-table-wrapper::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {{
+    width: 0px !important;
+    height: 0px !important;
+    display: none !important;
+    background: transparent !important;
+}}
+.saas-table {{
+    width: max-content;
+    min-width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: var(--fs-13);
+    color: var(--c-ink);
+    white-space: nowrap;
+}}
+.saas-table thead tr th {{
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--c-white);
+    color: var(--c-muted);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: var(--fs-12);
+    font-weight: 500;
+    height: 36px;
+    padding: 0 10px;
+    border-bottom: 1px solid var(--c-rule_strong);
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.15s ease;
+}}
+.saas-table thead tr th:hover {{ color: var(--c-ink); }}
+.saas-table thead tr th.th-left {{ text-align: left; }}
+.saas-table thead tr th.th-center {{ text-align: center; }}
+.saas-table thead tr th.th-right {{ text-align: right; }}
+.sort-indicator {{
+    display: inline-block;
+    margin-left: 4px;
+    font-size: var(--fs-12);
+    color: var(--c-ink);
+    vertical-align: middle;
+}}
+.saas-table tbody tr.screener-row:hover td {{
+    background-color: var(--c-subtle) !important;
+}}
+.saas-table td {{
+    height: {_ROW_PX}px;
+    padding: 0 10px;
+    vertical-align: middle;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: var(--fs-13);
+    border-bottom: 1px solid var(--c-rule);
+}}
+.saas-table th:first-child, .saas-table td:first-child {{ padding-left: 0; }}
+.saas-table td.td-left {{ text-align: left; }}
+.saas-table-wrapper.tall td {{ height: auto; padding-top: 11px; padding-bottom: 11px; vertical-align: top; }}
+.saas-table td .cell-note {{ white-space: normal; max-width: {_NOTE_EM}em; margin-top: 3px; font-size: var(--fs-12);
+    line-height: 1.35; color: var(--c-muted); }}
+.saas-table td.td-wrap > div {{ white-space: normal; max-width: {_WRAP_EM}em; line-height: 1.45; }}
+.saas-table td.td-center {{ text-align: center; }}
+.saas-table td.td-right {{ text-align: right; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }}
+.saas-table td.td-sector {{
+    font-family: 'IBM Plex Sans', sans-serif;
+    color: var(--c-text_2);
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}}
+/* After the cells' own padding, so a phone's 8 px applies to cells as to headings (S264 C07-007: the cells kept
+   10 px, as this block sat before the rule it narrowed, and headings stood 2 px off the figures under them). */
+@media (max-width: 640px) {{
+    .saas-table thead tr th {{ padding: 0 8px; }}
+    .saas-table td {{ padding: 0 8px; }}
+    .saas-table th:first-child,
+    .saas-table td:first-child {{
+        position: sticky;
+        left: 0;
+        z-index: 12;
+        background: var(--c-white);
+        box-shadow: 6px 0 8px -8px rgba(14, 23, 38, 0.35);
+    }}
+}}
+.stock-ticker {{
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-weight: 600;
+    font-size: var(--fs-13);
+    color: var(--c-ink);
+}}
+.badge-pill {{
+    display: inline-block;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: var(--fs-12);
+    font-weight: 600;
+}}
+.badge-green {{ color: var(--c-up); }}
+.badge-yellow {{ color: var(--c-caution); }}
+.badge-red {{ color: var(--c-down_dark); }}
+.badge-blue {{ color: var(--c-up_dark); }}
+.badge-neutral {{ color: var(--c-muted); }}
+.ret-pos {{ color: var(--c-up); font-weight: 600; }}
+.ret-neg {{ color: var(--c-down_dark); font-weight: 600; }}
+.td-sharpe {{ color: var(--c-up); font-weight: 600; }}
+.text-muted {{ color: var(--c-muted); }}
+{WARN_ICON_CSS}
+</style>"""
+
+
+# The click-to-sort script: blanks sink, dates sort as dates, the house minus reads as a minus.
+_SORT_SCRIPT = """<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const table = document.querySelector('.saas-table');
+    if (!table) return;
+    const thList = table.querySelectorAll('thead tr th');
+    const tbody = table.querySelector('tbody');
+    // S264 C07-001. The house minus (U+2212, formats.MINUS) is not a minus to parseFloat: "−3.0" read NaN and every
+    // pair with a negative cell fell to text order. A date ("28 Oct 2026", "28 Oct", ISO) sorts as a date, not as
+    // the number 28.
+    const minus = t => t.replace(/−/g, '-');
+    const MONS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const asDate = t => {
+        let m = /^(\\d{1,2}) ([A-Z][a-z]{2})(?: (\\d{4}))?$/.exec(t);
+        if (m && MONS.includes(m[2])) return (+(m[3] || 0)) * 10000 + (MONS.indexOf(m[2]) + 1) * 100 + (+m[1]);
+        m = /^(\\d{4})-(\\d{2})-(\\d{2})(?:[ T][\\d:.]+)?$/.exec(t);
+        return m ? (+m[1]) * 10000 + (+m[2]) * 100 + (+m[3]) : null;
+    };
+
+    thList.forEach((th, colIdx) => {
+        let currentDir = 'none';
+
+        th.addEventListener('click', function() {
+            currentDir = (currentDir === 'asc') ? 'desc' : 'asc';
+
+            thList.forEach(otherTh => {
+                const icon = otherTh.querySelector('.sort-indicator');
+                if (icon) icon.remove();
+                if (otherTh !== th) otherTh.removeAttribute('data-sort-dir');
+            });
+
+            th.setAttribute('data-sort-dir', currentDir);
+            const ind = document.createElement('span');
+            ind.className = 'sort-indicator';
+            ind.textContent = currentDir === 'asc' ? ' ▲' : ' ▼';
+            th.appendChild(ind);
+
+            const rows = Array.from(tbody.querySelectorAll('tr.screener-row'));
+            rows.sort((rowA, rowB) => {
+                const cellA = rowA.children[colIdx];
+                const cellB = rowB.children[colIdx];
+                if (!cellA || !cellB) return 0;
+
+                let txtA = cellA.innerText.trim();
+                let txtB = cellB.innerText.trim();
+
+                // Blanks sink to the bottom in both directions. Two blanks
+                // compare EQUAL: returning 1 for both orders made the
+                // comparator inconsistent, and the browser's sort may then
+                // scramble the rows.
+                const blankA = (txtA === '–' || txtA === '');
+                const blankB = (txtB === '–' || txtB === '');
+                if (blankA || blankB) return (blankA === blankB) ? 0 : (blankA ? 1 : -1);
+
+                const dateA = asDate(txtA), dateB = asDate(txtB);
+                if (dateA !== null && dateB !== null) {
+                    return currentDir === 'asc' ? (dateA - dateB) : (dateB - dateA);
+                }
+
+                // "– 0" is the level cell: its en dash is stripped with the arrows (the em dash stripped before is in no cell).
+                if (txtA.startsWith('▲') || txtA.startsWith('▼') || txtA.startsWith('–')) {
+                    let numA = parseFloat(txtA.replace(/[▲▼–—\\s]/g, '')) * (txtA.startsWith('▼') ? -1 : 1);
+                    let numB = parseFloat(txtB.replace(/[▲▼–—\\s]/g, '')) * (txtB.startsWith('▼') ? -1 : 1);
+                    if (!isNaN(numA) && !isNaN(numB)) {
+                        return currentDir === 'asc' ? (numA - numB) : (numB - numA);
+                    }
+                }
+
+                let cleanA = minus(txtA.replace(/[₹,×%+#]/g, '')).trim();
+                let cleanB = minus(txtB.replace(/[₹,×%+#]/g, '')).trim();
+                let valA = parseFloat(cleanA);
+                let valB = parseFloat(cleanB);
+
+                if (!isNaN(valA) && !isNaN(valB) && cleanA !== '' && cleanB !== '') {
+                    return currentDir === 'asc' ? (valA - valB) : (valB - valA);
+                }
+
+                return currentDir === 'asc' ? txtA.localeCompare(txtB) : txtB.localeCompare(txtA);
+            });
+
+            rows.forEach(r => tbody.appendChild(r));
+        });
+    });
+});
+</script>"""
 
 
 def render_saas_table(
@@ -224,313 +739,20 @@ def render_saas_table(
     n_rows = len(df)
     tall = bool(wrap or note_under)
     if max_height is None:
-        table_h = _tall_rows_height(df, wrap, note_under) if tall else min(600, (n_rows * 44) + 48)
+        table_h = _tall_rows_height(df, wrap, note_under) if tall else min(600, n_rows * _ROW_PX + 48)
     else:
         table_h = max_height
 
-    headers_html = []
-    for col in df.columns:
-        if col in notes:
-            continue
-        c_str = str(col).upper()
-        if any(
-            w in c_str
-            for w in [
-                "RANK",
-                "DELTA",
-                "Δ",
-                "GAP",
-                "STATUS",
-                "STOCKS",
-                "COUNT",
-                "HOLDINGS",
-                "TRADES",
-                "IN ALL TOP",
-                "QUADRANT",
-                "ACTION",
-            ]
-        ):
-            headers_html.append(f'<th class="th-center">{_esc(str(col))}</th>')
-        elif any(
-            w in c_str
-            for w in [
-                "SYMBOL",
-                "INDUSTRY",
-                "SECTOR",
-                "STRATEGY",
-                "TAXONOMY",
-                "DESCRIPTION",
-                "NAME",
-                "COMPANY",
-                "PERIOD",
-                "MODEL",
-                "OBJECTIVE",
-                "REGIME",
-                "WINDOW",
-                "REASON",
-                "MONTH",
-            ]
-        ):
-            headers_html.append(f'<th class="th-left">{_esc(str(col))}</th>')
-        elif _is_pct_text_column(df[col]):
-            headers_html.append(f'<th class="th-right">{_esc(str(col))}</th>')
-        elif not pd.api.types.is_numeric_dtype(df[col]):
-            # A text column's cells sit left (the generic cell below), so its
-            # heading does too; it sat right over left-aligned text (F44).
-            headers_html.append(f'<th class="th-left">{_esc(str(col))}</th>')
-        else:
-            headers_html.append(f'<th class="th-right">{_esc(str(col))}</th>')
+    headers_html = [_header_cell(col, df[col]) for col in df.columns if col not in notes]
 
     tall_class = "tall" if tall else ""
     rows_html = []
     pct_text_cols = {c for c in df.columns if _is_pct_text_column(df[c])}
-    # Plain dicts rather than iterrows(): a Series per row is ~3.4x the cost
-    # over a large frame and nothing here needs one. Unlike the screener table
-    # this renderer takes arbitrary frames, some of which are homogeneously
-    # numeric -- where iterrows() hands back numpy scalars rather than boxing
-    # to native Python. That is safe here only because the value branches below
-    # test (int, np.integer) and (float, np.floating), so a native int and a
-    # numpy int64 land in the same branch either way. Keep those numpy arms if
-    # this loop is ever rewritten.
+    # Plain dicts rather than iterrows(): a Series per row is ~3.4x the cost over a large frame. An all-number frame
+    # hands numpy scalars to the dicts, which _body_cell's numpy arms take.
     for row in df.to_dict("records"):
-        cells_html = []
-        for col in df.columns:
-            val = row[col]
-            if col in notes:
-                continue
-            if col in note_under:
-                note = row.get(note_under[col])
-                cells_html.append(f'<td class="td-left"><div class="cell-main">{_esc(str(val))}</div>'
-                                  f'<div class="cell-note">{_esc(note_under[col])}: {_esc(str(note))}</div></td>'
-                                  if note not in (None, "") else f'<td class="td-left">{_esc(str(val))}</td>')
-                continue
-            if col in wrap and isinstance(val, str):
-                cells_html.append(f'<td class="td-left td-wrap"><div>{_esc(val)}</div></td>')
-                continue
-            c_str = str(col).upper()
-
-            if pd.isna(val) or val is None or str(val).strip() in ("", "nan", "None"):
-                cells_html.append('<td class="td-center text-muted">–</td>')
-                continue
-            if col in pct_text_cols and str(val).strip() in ("–", "-"):
-                cells_html.append('<td class="td-right text-muted">–</td>')
-                continue
-
-            # Special column formatting
-            if "SYMBOL" in c_str:
-                cells_html.append(
-                    f'<td class="td-left"><span class="stock-ticker">{_esc(str(val))}</span></td>'
-                )
-            elif "QUADRANT" in c_str:
-                q_val = str(val).capitalize()
-                q_badge = {
-                    "Leading": "badge-green",
-                    "Weakening": "badge-yellow",
-                    "Lagging": "badge-red",
-                    "Improving": "badge-blue",
-                }.get(q_val, "badge-neutral")
-                cells_html.append(
-                    f'<td class="td-center"><span class="badge-pill {q_badge}">{_esc(q_val)}</span></td>'
-                )
-            elif "STATUS" in c_str:
-                status_str = str(val).strip()
-                status_class = (
-                    "badge-green" if status_str.upper() in {"HELD", "OPEN", "ACTIVE"}
-                    else ("badge-red" if status_str.upper() in {"CLOSED", "SOLD"}
-                          else "badge-neutral")
-                )
-                cells_html.append(
-                    f'<td class="td-center"><span class="badge-pill {status_class}">{_esc(status_str)}</span></td>'
-                )
-            elif "ACTION" in c_str:
-                # Every Action column is a record of trades, so it says what
-                # happened: Bought / Sold / Held (owner, 12 Oct 2026). Plans
-                # (the Actions page, filters) say Buy / Sell / Hold. The
-                # engine's own codes ("🟢 BUY (Entry)", "⚪ HELD") are unchanged.
-                act_str = str(val).upper()
-                if "BUY" in act_str or "BOUGHT" in act_str:
-                    cells_html.append(
-                        '<td class="td-center"><span class="badge-pill badge-green">Bought</span></td>'
-                    )
-                elif "SELL" in act_str or "SOLD" in act_str:
-                    cells_html.append(
-                        '<td class="td-center"><span class="badge-pill badge-red">Sold</span></td>'
-                    )
-                elif any(w in act_str for w in ("HOLD", "HELD", "RETAINED")):
-                    cells_html.append(
-                        '<td class="td-center"><span class="badge-pill badge-neutral">Held</span></td>'
-                    )
-                else:
-                    cells_html.append(
-                        f'<td class="td-center"><span class="badge-pill badge-neutral">{_esc(str(val))}</span></td>'
-                    )
-            elif isinstance(val, (int, np.integer)) and not isinstance(val, bool):
-                if any(w in c_str for w in ["DELTA", "Δ"]):
-                    clr = (
-                        "badge-green"
-                        if val > 0
-                        else ("badge-red" if val < 0 else "badge-neutral")
-                    )
-                    symbol = "▲" if val > 0 else ("▼" if val < 0 else "–")
-                    cells_html.append(
-                        f'<td class="td-center"><span class="badge-pill {clr}">{symbol} {abs(int(val))}</span></td>'
-                    )
-                elif any(
-                    w in c_str
-                    for w in ["RANK", "STOCKS", "COUNT", "HOLDINGS", "TRADES"]
-                ):
-                    cells_html.append(
-                        f'<td class="td-center"><strong>{int(val)}</strong></td>'
-                    )
-                else:
-                    cells_html.append(f'<td class="td-right">{int(val):,}</td>')
-            elif isinstance(val, (float, np.floating)):
-                if any(w in c_str for w in ["DELTA", "Δ"]):
-                    # Rounded half away from zero first, and the arrow from the rounded figure (glossary 12,
-                    # S264 C07-006): 0.4 is "– 0", not "▲ 0", and 2.5 is 3, not 2.
-                    r = _fmt.half_up(val)
-                    clr = "badge-green" if r > 0 else ("badge-red" if r < 0 else "badge-neutral")
-                    symbol = "▲" if r > 0 else ("▼" if r < 0 else "–")
-                    cells_html.append(
-                        f'<td class="td-center"><span class="badge-pill {clr}">{symbol} {abs(int(r))}</span></td>'
-                    )
-                elif any(
-                    w in c_str
-                    for w in ["RANK", "STOCKS", "COUNT", "HOLDINGS", "TRADES"]
-                ):
-                    cells_html.append(
-                        f'<td class="td-center"><strong>{_fmt.fixed(val, 0)}</strong></td>'
-                    )
-                # Whole-number counts that arrive as float (a NaN anywhere in
-                # the column makes pandas store it that way): "3.00 buys" and
-                # "42.00 days" read as measurements, not counts.
-                elif any(w in c_str for w in ["BUYS", "SELLS", "(DAYS)", "SHARES"]) and float(val).is_integer():
-                    cells_html.append(f'<td class="td-right">{int(val):,}</td>')
-                # 1. Returns & Alphas & Monthly returns (e.g. M-1, M-2, Strategy Net, Benchmark)
-                elif (
-                    any(
-                        w in c_str
-                        for w in [
-                            "RETURN",
-                            "RET",
-                            "P&L %",
-                            "MTD",
-                            "ALPHA",
-                            "CAGR",
-                            "DAY CHG",
-                            "NET",
-                            "BENCHMARK",
-                        ]
-                    )
-                    or c_str.startswith("M-")
-                    or "MONTH" in c_str
-                ):
-                    clr = (
-                        "ret-pos"
-                        if val > 0
-                        else ("ret-neg" if val < 0 else "text-muted")
-                    )
-                    unit = percent_unit(col)
-                    if unit is None:
-                        raise ValueError(
-                            f"Undeclared percentage unit for column {col!r}; "
-                            "add it to FRACTION_PERCENT_COLUMNS or SCALED_PERCENT_COLUMNS."
-                        )
-                    as_fraction = unit == "fraction"
-                    cells_html.append(
-                        f'<td class="td-right {clr}"><strong>{_fmt.pct(val, fraction=as_fraction)}</strong></td>'
-                    )
-                # 2. Percentages (e.g. Del %, Win Rate, Turnover %, Cost Drag %, ATR %, Weight %)
-                elif any(
-                    w in c_str
-                    for w in [
-                        "%",
-                        "DD",
-                        "DRAWDOWN",
-                        "WIN RATE",
-                        "TURNOVER",
-                        "DEL",
-                        "DRAG",
-                        "FFILL",
-                        "HIGH",
-                        "EMA",
-                        "WEIGHT",
-                    ]
-                ):
-                    clr = (
-                        "ret-neg"
-                        if any(w in c_str for w in ["DD", "DRAWDOWN", "DRAG"])
-                        else ""
-                    )
-                    unit = percent_unit(col)
-                    if unit is None:
-                        raise ValueError(
-                            f"Undeclared percentage unit for column {col!r}; "
-                            "add it to FRACTION_PERCENT_COLUMNS or SCALED_PERCENT_COLUMNS."
-                        )
-                    as_fraction = unit == "fraction"
-                    # A level or a share (weight, turnover, % of the 52W high)
-                    # takes no "+"; a change or a distance (drift, vs EMA) does.
-                    # A minus always shows (audit F11/F64: "+5.0%" weights).
-                    signed_ = any(w in c_str for w in ("DRIFT", "EMA", "VS ", "ALPHA", "CHG", "Δ"))
-                    cells_html.append(f'<td class="td-right {clr}">'
-                                      f'{_fmt.pct(val, signed_=signed_, fraction=as_fraction)}</td>')
-                # 3. Currency / Prices (e.g. CMP, Entry Price, Exit Price, Value, Capital)
-                elif any(
-                    w in c_str for w in _PER_SHARE_PRICE_KEYS + _AGGREGATE_MONEY_KEYS
-                ):
-                    if any(w in c_str for w in _PER_SHARE_PRICE_KEYS):
-                        cells_html.append(
-                            f'<td class="td-right">{_fmt.price(val)}</td>'
-                        )
-                    else:
-                        cells_html.append(
-                            f'<td class="td-right">{_fmt.inr(val)}</td>'
-                        )
-                # 4. Multipliers & Ratios (e.g. Sharpe, Sortino, Calmar, Beta, Surge, Multiplier, Profit Factor, RS_Ratio, RS_Momentum)
-                elif any(
-                    w in c_str
-                    for w in [
-                        "SHARPE",
-                        "SORTINO",
-                        "CALMAR",
-                                                "RATIO",
-                        "BETA",
-                        "SURGE",
-                        "MULTIPLIER",
-                        "FACTOR",
-                        "PERSISTENCE",
-                        "RS_RATIO",
-                        "RS_MOMENTUM",
-                    ]
-                ):
-                    # Ratios keep the two places they had; the rounding is half up with a true minus (S264 C07-006).
-                    if any(w in c_str for w in ["SURGE", "MULTIPLIER", "FACTOR"]):
-                        cells_html.append(
-                            f'<td class="td-right td-sharpe">{_fmt.fixed(val, 2)}×</td>'
-                        )
-                    else:
-                        cells_html.append(
-                            f'<td class="td-right td-sharpe">{_fmt.fixed(val, 2)}</td>'
-                        )
-                # 5. Any other figure: two places, half up, with a true minus
-                else:
-                    cells_html.append(f'<td class="td-right">{_fmt.fixed(val, 2)}</td>')
-            elif any(w in c_str for w in ["INDUSTRY", "SECTOR"]):
-                cells_html.append(f'<td class="td-left td-sector">{_esc(str(val))}</td>')
-            elif isinstance(val, bool):
-                cells_html.append(
-                    f'<td class="td-center">{"Yes" if val else "No"}</td>'
-                )
-            elif isinstance(val, str) and _PCT_TEXT.fullmatch(val.strip()):
-                # A percentage formatted upstream ("+3.4%", "−1.2%"): a figure,
-                # so right-aligned and toned by its sign like any other return.
-                t = val.strip()
-                tone = "ret-pos" if t.startswith("+") else "ret-neg" if t.startswith(("−", "-")) else ""
-                cells_html.append(f'<td class="td-right {tone}">{_esc(t)}</td>')
-            else:
-                cells_html.append(f'<td class="td-left">{_esc(str(val))}</td>')
-
+        cells_html = [_body_cell(col, row[col], row, note_under, wrap, pct_text_cols) for col in df.columns
+                      if col not in notes]
         rows_html.append(f'<tr class="screener-row">{"".join(cells_html)}</tr>')
 
     saas_page_html = f"""<!DOCTYPE html>
@@ -538,172 +760,7 @@ def render_saas_table(
 <head>
 <meta charset="utf-8">
 <link href="{FONTS["font_css"]}" rel="stylesheet">
-<style>
-* {{ box-sizing: border-box; margin: 0; padding: 0; }}
-body {{
-    background: transparent;
-    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    color: var(--c-ink);
-    -webkit-font-smoothing: antialiased;
-    padding: 2px;
-}}
-.saas-table-wrapper {{
-    width: 100%;
-    max-height: {table_h}px;
-    overflow: auto;
-    border: 1px solid var(--c-rule);
-    border-radius: 4px;
-    background: var(--c-white);
-    box-shadow: none;
-    scrollbar-width: none !important;
-    -ms-overflow-style: none !important;
-}}
-.saas-table-wrapper::-webkit-scrollbar,
-body::-webkit-scrollbar,
-*::-webkit-scrollbar {{
-    width: 0px !important;
-    height: 0px !important;
-    display: none !important;
-    background: transparent !important;
-}}
-.saas-table {{
-    width: max-content;
-    min-width: 100%;
-    border-collapse: separate;
-    border-spacing: 0;
-    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    font-size: var(--fs-13);
-    color: var(--c-ink);
-    white-space: nowrap;
-}}
-.saas-table thead tr th {{
-    position: sticky;
-    top: 0;
-    z-index: 10;
-    background: var(--c-subtle);
-    color: var(--c-muted);
-    font-family: 'IBM Plex Sans', sans-serif;
-    font-size: var(--fs-12);
-    font-weight: 600;
-    height: 42px;
-    padding: 0 10px;
-    border-bottom: 1px solid var(--c-rule);
-    border-left: none;
-    border-right: none;
-    cursor: pointer;
-    user-select: none;
-    transition: background-color 0.15s ease, color 0.15s ease;
-}}
-.saas-table thead tr th:hover {{
-    background-color: var(--c-rule) !important;
-    color: var(--c-ink) !important;
-}}
-.saas-table thead tr th.th-left {{ text-align: left; }}
-.saas-table thead tr th.th-center {{ text-align: center; }}
-.saas-table thead tr th.th-right {{ text-align: right; }}
-.sort-indicator {{
-    display: inline-block;
-    margin-left: 4px;
-    font-size: var(--fs-12);
-    color: var(--c-ink);
-    vertical-align: middle;
-}}
-
-.saas-table-wrapper {{
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior-x: contain;
-    touch-action: pan-x pan-y;
-}}
-
-@media (max-width: 640px) {{
-    .saas-table thead tr th {{
-        padding: 0 8px;
-    }}
-    .saas-table td {{
-        padding: 0 8px;
-    }}
-    .saas-table th:first-child,
-    .saas-table td:first-child {{
-        position: sticky;
-        left: 0;
-        z-index: 12;
-        background: var(--c-white);
-        box-shadow: 6px 0 8px -8px rgba(14, 23, 38, 0.35);
-    }}
-    .saas-table thead th:first-child {{
-        background: var(--c-subtle);
-    }}
-}}
-.saas-table tbody tr.screener-row {{
-    border-bottom: 1px solid var(--c-fill);
-    transition: background-color 0.12s ease;
-}}
-.saas-table tbody tr.screener-row:hover td {{
-    background-color: var(--c-subtle) !important;
-}}
-.saas-table td {{
-    height: 44px;
-    padding: 0 10px;
-    vertical-align: middle;
-    font-family: 'IBM Plex Sans', sans-serif;
-    font-size: var(--fs-13);
-    border-bottom: 1px solid var(--c-rule_soft);
-    border-left: none;
-    border-right: none;
-    background: var(--c-white);
-}}
-.saas-table td.td-left {{ text-align: left; }}
-.saas-table-wrapper.tall td {{ height: auto; padding-top: 11px; padding-bottom: 11px; vertical-align: top; }}
-.saas-table td .cell-note {{ white-space: normal; max-width: {_NOTE_EM}em; margin-top: 3px; font-size: var(--fs-12);
-    line-height: 1.35; color: var(--c-muted); }}
-.saas-table td.td-wrap > div {{ white-space: normal; max-width: {_WRAP_EM}em; line-height: 1.45; }}
-.saas-table td.td-center {{ text-align: center; }}
-.saas-table td.td-right {{ text-align: right; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }}
-.saas-table td.td-sector {{
-    font-family: 'IBM Plex Sans', sans-serif;
-    color: var(--c-text_2);
-    max-width: 180px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}}
-.stock-ticker {{
-    font-family: 'IBM Plex Sans', sans-serif;
-    font-weight: 600;
-    font-size: var(--fs-13);
-    color: var(--c-ink);
-}}
-.badge-pill {{
-    display: inline-block;
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: var(--fs-12);
-    font-weight: 600;
-    padding: 2px 7px;
-    border-radius: 4px;
-}}
-.badge-green {{ background: var(--c-up_tint); color: var(--c-up); border: 1px solid var(--c-up_line_2); }}
-.badge-yellow {{ background: var(--c-caution_tint); color: var(--c-caution); border: 1px solid var(--c-caution_line); }}
-.badge-red {{ background: var(--c-down_tint); color: var(--c-down_dark); border: 1px solid var(--c-down_line_3); }}
-.badge-blue {{ background: var(--c-up_tint_2); color: var(--c-up_dark); border: 1px solid var(--c-up_line_2); }}
-.badge-neutral {{ background: var(--c-subtle); color: var(--c-muted); border: 1px solid var(--c-rule); }}
-.ret-pos {{ color: var(--c-up); font-weight: 700; }}
-.ret-neg {{ color: var(--c-down_dark); font-weight: 700; }}
-.td-sharpe {{ color: var(--c-up); font-weight: 600; }}
-.text-muted {{ color: var(--c-muted); }}
-/* One table style (audit F44): as the Screener's. No box: a rule above, the
-   header on white under a darker rule, 40px rows on hairlines, status as a
-   coloured word rather than a filled pill, weights 500/600. */
-.saas-table-wrapper {{ border: 0; border-top: 1px solid var(--c-rule_strong); border-radius: 0; background: transparent; padding: 0; }}
-.saas-table thead tr th {{ background: var(--c-white); font-weight: 500; height: 36px; border-bottom: 1px solid var(--c-rule_strong); }}
-.saas-table thead tr th:hover {{ background-color: var(--c-white) !important; color: var(--c-ink) !important; }}
-@media (max-width: 640px) {{ .saas-table thead th:first-child {{ background: var(--c-white); }} }}
-.saas-table td {{ height: 40px; border-bottom: 1px solid var(--c-rule); background: transparent; }}
-.saas-table th:first-child, .saas-table td:first-child {{ padding-left: 0; }}
-.stock-ticker {{ font-weight: 600; }}
-.badge-pill {{ font-family: 'IBM Plex Sans', sans-serif; padding: 0; border: 0 !important; background: transparent !important; font-weight: 600; }}
-.badge-yellow {{ color: var(--c-caution); }}
-{WARN_ICON_CSS}
-.ret-pos, .ret-neg {{ font-weight: 600; }}
-</style>
+{_saas_css(table_h)}
 </head>
 <body>
 <div class="saas-table-wrapper {tall_class}">
@@ -716,90 +773,7 @@ body::-webkit-scrollbar,
         </tbody>
     </table>
 </div>
-<script>
-document.addEventListener('DOMContentLoaded', function() {{
-    const table = document.querySelector('.saas-table');
-    if (!table) return;
-    const thList = table.querySelectorAll('thead tr th');
-    const tbody = table.querySelector('tbody');
-    // S264 C07-001. The house minus (U+2212, formats.MINUS) is not a minus to parseFloat: "−3.0" read NaN and every
-    // pair with a negative cell fell to text order. A date ("28 Oct 2026", "28 Oct", ISO) sorts as a date, not as
-    // the number 28.
-    const minus = t => t.replace(/−/g, '-');
-    const MONS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    const asDate = t => {{
-        let m = /^(\\d{{1,2}}) ([A-Z][a-z]{{2}})(?: (\\d{{4}}))?$/.exec(t);
-        if (m && MONS.includes(m[2])) return (+(m[3] || 0)) * 10000 + (MONS.indexOf(m[2]) + 1) * 100 + (+m[1]);
-        m = /^(\\d{{4}})-(\\d{{2}})-(\\d{{2}})(?:[ T][\\d:.]+)?$/.exec(t);
-        return m ? (+m[1]) * 10000 + (+m[2]) * 100 + (+m[3]) : null;
-    }};
-
-    thList.forEach((th, colIdx) => {{
-        let currentDir = 'none';
-
-        th.addEventListener('click', function() {{
-            currentDir = (currentDir === 'asc') ? 'desc' : 'asc';
-
-            thList.forEach(otherTh => {{
-                const icon = otherTh.querySelector('.sort-indicator');
-                if (icon) icon.remove();
-                if (otherTh !== th) otherTh.removeAttribute('data-sort-dir');
-            }});
-
-            th.setAttribute('data-sort-dir', currentDir);
-            const ind = document.createElement('span');
-            ind.className = 'sort-indicator';
-            ind.textContent = currentDir === 'asc' ? ' ▲' : ' ▼';
-            th.appendChild(ind);
-
-            const rows = Array.from(tbody.querySelectorAll('tr.screener-row'));
-            rows.sort((rowA, rowB) => {{
-                const cellA = rowA.children[colIdx];
-                const cellB = rowB.children[colIdx];
-                if (!cellA || !cellB) return 0;
-
-                let txtA = cellA.innerText.trim();
-                let txtB = cellB.innerText.trim();
-
-                // Blanks sink to the bottom in both directions. Two blanks
-                // compare EQUAL: returning 1 for both orders made the
-                // comparator inconsistent, and the browser's sort may then
-                // scramble the rows.
-                const blankA = (txtA === '–' || txtA === '');
-                const blankB = (txtB === '–' || txtB === '');
-                if (blankA || blankB) return (blankA === blankB) ? 0 : (blankA ? 1 : -1);
-
-                const dateA = asDate(txtA), dateB = asDate(txtB);
-                if (dateA !== null && dateB !== null) {{
-                    return currentDir === 'asc' ? (dateA - dateB) : (dateB - dateA);
-                }}
-
-                // "– 0" is the level cell: its en dash is stripped with the arrows (the em dash stripped before is in no cell).
-                if (txtA.startsWith('▲') || txtA.startsWith('▼') || txtA.startsWith('–')) {{
-                    let numA = parseFloat(txtA.replace(/[▲▼–—\\s]/g, '')) * (txtA.startsWith('▼') ? -1 : 1);
-                    let numB = parseFloat(txtB.replace(/[▲▼–—\\s]/g, '')) * (txtB.startsWith('▼') ? -1 : 1);
-                    if (!isNaN(numA) && !isNaN(numB)) {{
-                        return currentDir === 'asc' ? (numA - numB) : (numB - numA);
-                    }}
-                }}
-
-                let cleanA = minus(txtA.replace(/[₹,×%+#]/g, '')).trim();
-                let cleanB = minus(txtB.replace(/[₹,×%+#]/g, '')).trim();
-                let valA = parseFloat(cleanA);
-                let valB = parseFloat(cleanB);
-
-                if (!isNaN(valA) && !isNaN(valB) && cleanA !== '' && cleanB !== '') {{
-                    return currentDir === 'asc' ? (valA - valB) : (valB - valA);
-                }}
-
-                return currentDir === 'asc' ? txtA.localeCompare(txtB) : txtB.localeCompare(txtA);
-            }});
-
-            rows.forEach(r => tbody.appendChild(r));
-        }});
-    }});
-}});
-</script>
+{_SORT_SCRIPT}
 </body>
 </html>"""
     st.iframe(resolve(saas_page_html), height=table_h + 10)

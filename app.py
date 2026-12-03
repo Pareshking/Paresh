@@ -146,6 +146,7 @@ with app_import_guard():
         fetch_benchmark_history,
         get_market_regime,
         TOTAL_MARKET_REGIME,
+        warm_regime,
     )
     from src.loaders.tv_loader import load_tv_classification
     from src.loaders.screener_cache import fetch_screener_store as _fetch_screener_store
@@ -873,11 +874,13 @@ def load_all_data(indices: list[str], system: str = SYSTEM_750):
         # stood beside 27 Nov prices, JLHL ₹8,430 Cr against NSE's ₹11,320 Cr (S236).
         return pd.concat([caps, extra_loader.system_market_caps(extra_syms)]) if extra_syms else caps
 
-    # mcaps + regime have no dependency on price_history — submit them to
-    # background threads so the three fetches overlap on cold start.
+    # mcaps + the regime's closes have no dependency on price_history — submit them to
+    # background threads so the three fetches overlap on cold start. The regime itself is
+    # computed after the prices, bounded by their last session (S216); the pool only reads its
+    # closes into the cache (S264 C01-003: it computed an unbounded regime that was always replaced).
     with concurrent.futures.ThreadPoolExecutor(max_workers=3) as _pool:
         _fut_mcaps = _pool.submit(_mcaps_for_system)
-        _fut_regime = _pool.submit(get_market_regime, TOTAL_MARKET_REGIME)
+        _fut_regime = _pool.submit(warm_regime, TOTAL_MARKET_REGIME)
         # Nothing about the download depends on the prices below, only the
         # CHECK does -- so it overlaps the price work instead of following it.
         # Each system has its own table (scripts/precompute_systems.py).
@@ -979,7 +982,7 @@ def load_all_data(indices: list[str], system: str = SYSTEM_750):
         with metrics.stage("market_caps"):
             mcaps = _fut_mcaps.result()
         with metrics.stage("market_regime"):
-            regime = _fut_regime.result()
+            _fut_regime.result()
         with metrics.stage("ranking_snapshot_fetch"):
             _fetched_ranking = _fut_ranking.result()
 
@@ -1055,7 +1058,6 @@ def load_all_data(indices: list[str], system: str = SYSTEM_750):
         "low_prices": low_p,
         "volume_data": vol_p,
         "open_prices": open_p,
-        "regime_data": regime,
         "idx_info": idx_info,
     }
 
@@ -1130,13 +1132,13 @@ if deep_adj_close is None or deep_adj_close.empty:
 high_prices = data["high_prices"]
 low_prices = data["low_prices"]
 volume_data = data["volume_data"]
-regime_data = data["regime_data"]
-# One session for the header and the page under it (S216): the regime was computed before the prices
-# were known, so read it again up to their last session when the index has a later close.
+# One session for the header and the page under it (S216): Nifty Total Market (S165), the line the Market
+# page reads, bounded by the prices' last session when there are prices.
 if adj_close is not None and not adj_close.empty:
     _last_px = adj_close.index.max()
-    # Nifty Total Market (S165), the line the Market page reads; always bounded by the prices' session.
     regime_data = get_market_regime(TOTAL_MARKET_REGIME, end=f"{_last_px:%Y-%m-%d}")
+else:
+    regime_data = get_market_regime(TOTAL_MARKET_REGIME)
 
 
 # An empty ranking is a pipeline failure, not a view to render. Twelve tabs of
