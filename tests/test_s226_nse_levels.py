@@ -204,12 +204,14 @@ def _function_source(path: str, name: str) -> str:
 
 def test_dashboard_and_watchlist_strike_the_plan_from_rank_df():
     import ast
-    home = _function_source("src/ui/views/dashboard_home_view.py", "render_home_view")
+    # The Dashboard reads its inputs in `gather` (S264 C08-044); render_home_view only hands rank_df on to it.
+    home = _function_source("src/ui/views/dashboard_home_view.py", "gather")
     assert "model_plan(book, record, rank_df," in home and "shown = display_labels(rank_df, system)" in home
     assert "assess(shown," in home and 'industry = shown.set_index("Symbol")["Industry"]' in home
+    render = _function_source("src/ui/views/dashboard_home_view.py", "render_home_view")
     wl = _function_source("src/ui/views/watchlist_view.py", "render_watchlist_view")
     assert "wl.book_plan(rank_df," in wl and "with_book_columns(with_nse_levels(rank_df, system)" in wl
-    for body in (home, wl):     # rank_df is never rebound or written to in either function
+    for body in (home, render, wl):     # rank_df is never rebound or written to in any of them
         for node in ast.walk(ast.parse(body)):
             targets = (node.targets if isinstance(node, ast.Assign)
                        else [node.target] if isinstance(node, (ast.AugAssign, ast.AnnAssign)) else [])

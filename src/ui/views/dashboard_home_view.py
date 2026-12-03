@@ -6,12 +6,18 @@ size, where the book is strong and weak, where leadership is moving; an
 "At a glance" band keeps the reference figures the main sections left out.
 
 Every inference comes from src/engine/dashboard_insights.py; this module only
-gathers inputs (the same functions Portfolio, Actions, Sectors and RRG use)
-and formats. The market is Nifty Total Market; the track record's frozen
-months stay against the Nifty 500 and are compared beside, never rewritten.
+gathers inputs (the same functions Portfolio, Actions and Sectors use) and
+formats. The market is Nifty Total Market; the track record's frozen months
+stay against the Nifty 500 and are compared beside, never rewritten.
+
+As Actions (S264 C08-044): `gather` reads every input into a `HomePlan` and
+draws nothing; `page_parts` lays the sections out from the plan alone, one
+`home_*` function a section (HOME_SECTIONS); `render_home_view` only wires
+the two and draws.
 """
 from __future__ import annotations
 
+import contextlib
 import html
 import json
 import re
@@ -977,9 +983,14 @@ def flows_record_parts(r: pd.DataFrame | None) -> list:
                  for d in r.index[::-1]])]
 
 
+_READ = object()   # section_flows' `later` not given: read NSE's provisional days itself
+
+
 def section_flows(f: di.Flows, ev: di.FlowEvidence | None, dii, share: tuple[float, float] | None = None,
                   bars: dict | None = None, compare: tuple[float, float, int] | None = None,
-                  universe: str = "750", as_of: pd.Timestamp | None = None) -> list:
+                  universe: str = "750", as_of: pd.Timestamp | None = None, later=_READ) -> list:
+    """4. Money flows. `later`: the domestic institutions' provisional days after NSE's own file (_dii_later),
+    as the plan holds them; read here when not given."""
     rec = f.month_rank == 1
     head = flows_head(f, dii)
     # NSDL publishes a day's foreign flows the next day, so the night's figures can end a session before the prices
@@ -1003,7 +1014,7 @@ def section_flows(f: di.Flows, ev: di.FlowEvidence | None, dii, share: tuple[flo
                       f"The 11 months before: {'sold' if share[1] < 0 else 'bought'} {_fmt.fixed(abs(share[1]), 1)}% of it"))
     if dii:
         note = "Taking the other side of foreign buying" if dii[2] < 0 and f.mtd > 0 else ""
-        later = _dii_provisional_after(dii[1]) if (dii[5] if len(dii) > 5 else "on NSE") == "on NSE" else None
+        later = _dii_later(dii) if later is _READ else later
         if later:   # NSE's own file is a few sessions behind; its provisional all-exchange report is not (S164)
             net, days = later
             when = " and ".join(f"{d:%-d}" for d in days) if len(days) <= 2 else f"{days[0]:%-d} to {days[-1]:%-d}"
@@ -1327,32 +1338,112 @@ def first_month_of(ledger: dict, system: str) -> pd.Period:
     return pd.Period(str(ledger.get("inception") or inception(system)), freq="M")
 
 
-def render_home_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmark_close: pd.Series | None,
-                     system: str = "750", volume: pd.DataFrame | None = None) -> None:
+def page_session(adj_close: pd.DataFrame | None) -> pd.Timestamp:
+    """The session the header shows, not the frame's last row (S193 E); today without prices."""
+    return _fmt.session_of(adj_close) if adj_close is not None and len(adj_close) else pd.Timestamp(ist_now().date())
+
+
+def foot_html(as_of: pd.Timestamp) -> str:
+    """The page's last line. Owner, 20 Nov 2026: the data date only; sources are not shown on the page."""
+    return f'<p class="dh-foot">{_fmt.data_to_html(as_of)}.</p>'
+
+
+@dataclass
+class HomePlan:
+    """Everything the Dashboard draws, gathered once by `gather` without drawing (S264 C08-044, as Actions' `Plan`);
+    `page_parts` lays the sections out from it and reads nothing else."""
+    system: str
+    uni: str                            # the system's universe in words (UNIVERSE_SHORT): "750", "Nano Cap"
+    as_of: pd.Timestamp                 # the page's session, the header's
+    idx_end: pd.Timestamp               # the index figures' last session: as_of, or earlier while NSE's close is late
+    rules: Rules
+    symbols: list                       # the book's holdings
+    ledger: dict                        # the system's track record (frozen months)
+    # 1. The book this month
+    bm: di.BookMonth
+    since: float | None                 # the record after costs, %
+    since_mkt: float | None             # Nifty Total Market over the same span, from the first fill, %
+    begun: pd.Timestamp                 # the record's first day
+    prev: dict | None                   # the last finished month (_last_month)
+    first_fill: pd.Timestamp | None     # the fill, in the system's first month only
+    filled_today: pd.Timestamp | None   # this month's fill, when it is the page's session
+    # 2. The next rebalance
+    assess: pd.DataFrame                # each holding against the exit rules (exit_watch.assess)
+    plan: object                        # src/ui/model_plan's plan, the one Actions shows: sells, buys, holds, next in line
+    check: pd.Timestamp
+    fill: pd.Timestamp
+    n_sess: int                         # sessions to the check
+    hist: dict                          # _history_inputs: breadth series, rank trails and their dates, the rank table
+    industry: pd.Series                 # symbol -> the sector the page labels it with (display_labels)
+    sectors: pd.DataFrame               # each sector against the market, 6M and 1M (market_questions.leaders_answer)
+    bought: list                        # (month, buys) for each month's book after the first
+    calendar: object                    # results_calendar.for_book: board meetings ahead, or None
+    turnover: di.Turnover | None
+    # 3. Is momentum working
+    signals: list[dict]                 # one row per signal with its test (_signals)
+    average: float | None               # the tests' average month for momentum
+    lead: list                          # system_momentum.tiles: momentum's lead over 12, 6 and 3 months
+    borrowed: bool                      # the tiles read another system's record (Combined keeps none)
+    streak: int
+    own: pd.DataFrame | None            # the system's own momentum record
+    mtd: float | None                   # momentum's lead this month so far
+    lead_bars: dict | None
+    lag: di.MomentumLag | None
+    long: di.MomentumLag | None         # the Nifty 500's record since 2010, by the same rule
+    short: str | None                   # why the system's own record is too short to read, or None
+    month_end: pd.Timestamp | None      # the last month-end before the page's session
+    split: dict | None                  # the top fifth's 12-month lead, last month and the one before (mh.top_fifth_split)
+    # 4. Money flows
+    flows: di.Flows | None
+    ev: di.FlowEvidence | None
+    dii: tuple | None                   # domestic institutions this month (_dii_now)
+    dii_later: tuple | None             # their provisional all-exchange days after NSE's own file (_dii_later)
+    share: tuple[float, float] | None   # foreign flows against the universe's market value
+    fpi_bars: dict | None
+    compare: tuple[float, float, int] | None
+    flow_record: pd.DataFrame | None    # 12-month sums since 2016 (flows_record)
+    # 5. Size
+    sizes: list
+    book_sizes: dict[str, float]
+    by_size: list | None
+    typical: dict | None
+    gap12: dict[str, float]
+    # 6. Strong and weak
+    weights: pd.DataFrame               # the book's weight and holdings by sector, today's weights
+    # At a glance
+    closes: dict                        # every index's closes to idx_end
+    n500: pd.Series
+    risk: object                        # book_risk.BookRisk
+    record_risk: object                 # portfolio_report.Risk on the book's daily series, or None
+    book_sessions: int
+    indices_card: list                  # valuation and styles from the Indices page (_indices_glance)
+    breadth: dict | None                # the index and the share above the 200D EMA (_breadth_spec)
+
+
+def gather(rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmark_close: pd.Series | None,
+           system: str = "750", volume: pd.DataFrame | None = None, spinner=None) -> HomePlan | None:
+    """Every input and figure the Dashboard draws, read into a `HomePlan`; None without a model book.
+    It draws nothing: `spinner(text)` is a context manager around the two slow reads, nothing by default
+    (render_home_view passes st.spinner)."""
     from src.core.config import MODEL_BOOK_CAPITAL
     from src.engine import market_questions as mq
     from src.engine.pipeline import known_fingerprint
     from src.engine.systems import inception, ledger_path
     from src.engine.track_record import load_ledger
-    from src.ui import page_kit as kit
     from src.ui.canonical_book import current_book
     from src.ui.views.actions_view import _sessions_between, next_rebalance
     from src.ui.views.portfolio_view import build_portfolio_history
 
+    wait = spinner or (lambda _text: contextlib.nullcontext())
     cfg = TRACK_RECORD_CONFIG
     rules = Rules(buffer_n=int(cfg["buffer_n"]), high_pct=float(cfg["high_pct"]))
-    # The session the header shows, not the frame's last row (S193 E).
-    as_of = _fmt.session_of(adj_close) if adj_close is not None and len(adj_close) else pd.Timestamp(ist_now().date())
-    st.html(f"<style>{HOME_CSS}</style>")
+    as_of = page_session(adj_close)
 
-    with st.spinner("Loading the model book…"):
+    with wait("Loading the model book…"):
         book, record = current_book(adj_close, benchmark_close, system)
     symbols = [] if book is None or book.empty else book["Symbol"].tolist()
     if not symbols:
-        # The page with no data: h1, one lede, the footer (S193 E, R4); the sentence Actions and Portfolio use (R5).
-        kit.page_head(mw.NO_MODEL_BOOK, mw.NO_MODEL_BOOK_WHY, kicker="Dashboard")
-        st.html(f'<p class="dh-foot">{_fmt.data_to_html(as_of)}.</p>')
-        return
+        return None
     meta = (record or {}).get("live_meta") or {}
     ledger = load_ledger(ledger_path(system), inception(system))
     history = build_portfolio_history(record, MODEL_BOOK_CAPITAL, ledger, meta)
@@ -1369,7 +1460,6 @@ def render_home_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmark_c
     # yet, the index figures end on the index's last session (`idx_end`) and a sentence says so, as on
     # Portfolio (S193 E, owner 23 Nov 2026). An index without a close for that session reads "–" (S148).
     idx_end = min(as_of, market.index[-1]) if len(market) else as_of
-    idx_late = index_late_note(idx_end, as_of)
     closes = {k: di.as_of(v, idx_end) for k, v in closes.items()}
     market = closes[bi.TOTAL_MARKET]
     momentum = {k: closes[k] for k in MOMENTUM_NAMES}
@@ -1390,7 +1480,7 @@ def render_home_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmark_c
     n_sess = _sessions_between(as_of, check)
 
     key = known_fingerprint(adj_close)  # computed once in app.py's loader (S208)
-    with st.spinner("Reading the trails…"):
+    with wait("Reading the trails…"):
         hist = _history_inputs(key, adj_close, rank_df, tuple(symbols), system == SYSTEM_750)
     bench = _read_csv(FILES["bench"], parse_dates=["date"])
     bench = bench.set_index("date").sort_index() if bench is not None else None
@@ -1402,26 +1492,14 @@ def render_home_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmark_c
     mkt_line, mkt_name = mq.join_market(n500, bi.series(bi.TOTAL_MARKET))
     leaders = mq.leaders_answer(adj_close, industry, mkt_line, None, market_name=mkt_name)
     sectors = leaders.sectors if leaders is not None else pd.DataFrame(columns=["Industry", "rel_6m", "rel_1m"])
-    ind_state = {}
-    for _, r in sectors.iterrows():
-        b = di.industry_bucket(float(r["rel_6m"]), float(r["rel_1m"]))
-        word = {"strong": "ahead on both", "weak": "behind on both"}.get(
-            b, "gaining" if float(r["rel_1m"]) > 0 else "fading")
-        ind_state[str(r["Industry"])] = (word, {"strong": "dh-up", "weak": "dh-down"}.get(b, "dh-up" if word == "gaining" else "dh-watch"))
 
     # 2. churn and results
     from src.engine import results_calendar as rc
     books = (record or {}).get("month_books") or {}
     bought = [(k, int((b["Action"] == "Bought").sum())) for k, b in sorted(books.items())[1:]
               if hasattr(b, "columns") and "Action" in b.columns]
-    churn = churn_line(len(plan.buys), len(symbols), bought)
     bc = rc.for_book(rc.load(), symbols, list(plan.buys), pd.Timestamp(ist_now().date()), fetched=rc.fetched_on())
-    results_line = ""
-    if bc is not None:
-        due = bc.upcoming[pd.to_datetime(bc.upcoming["date"]) <= check] if len(bc.upcoming) else bc.upcoming
-        results_line = results_due_line(list(due["symbol"].astype(str).unique()) if len(due) else [], check)
-
-    turnover = _turnover_html(di.leadership_turnover(hist.get("rank_table")), industry)
+    turnover = di.leadership_turnover(hist.get("rank_table"))
 
     # 3. signals, each with its test (S150)
     # The signal tests and the flow evidence keep the Nifty 500's record since 2010, the history they were
@@ -1432,11 +1510,8 @@ def render_home_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmark_c
     own = sm.for_tiles(sm.read(system if system in sm.SYSTEMS else SYSTEM_750))
     mtd = _month_so_far(key, adj_close, tuple(rank_df["Symbol"].drop_duplicates()), as_of)
     lead = sm.tiles(own, mtd)
-    if system not in sm.SYSTEMS and lead:
-        # Combined has no record of its own; the tiles read the 750's and say so (S224 (e), data audit 24 Nov).
-        label, value, note = lead[0]
-        lead[0] = (label, value, (note + "; " if note else "") + "the Nifty 750's record (Combined keeps none)")
     streak = di.losing_streak(own, mtd) if own is not None else 0
+    short = sm.record_note(own, system)
     # Flows are read to the page's session: NSDL's file can run ahead of the prices (S193 E).
     nsdl = di.cut_at(_read_csv(FILES["nsdl"]), as_of)
     flows = di.flows_summary(nsdl, as_of)
@@ -1510,44 +1585,152 @@ def render_home_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmark_c
                .sort_values("Weight", ascending=False).reset_index())
 
     # v8 chart inputs (S151)
+    uni = UNIVERSE_SHORT.get(system, "750")
     prev = _last_month(ledger, market, momentum, as_of, first_month=(inc + pd.Timedelta(days=1)).to_period("M"))
     lead_bars = _lead_bars(own)
     fpi_bars = _fpi_bars(nsdl, ev, flows, nse_dii)
     compare = _flow_compare(di.cut_at(_read_csv(FILES["nse_flows"]), as_of), nsdl)
-    breadth = _breadth_spec(mkt_line, hist.get("above_200"), idx_end, UNIVERSE_SHORT.get(system, "750"))
+    breadth = _breadth_spec(mkt_line, hist.get("above_200"), idx_end, uni)
     if breadth:
         breadth = {**breadth, "idx": mkt_name, "idxc": "--s-market" if mkt_name == mq.MARKET else "--s-n500"}
 
-    uni = UNIVERSE_SHORT.get(system, "750")
     first_fill = fill0 if fill0 is not None and first_month == as_of.to_period("M") else None
     month_fill = di.first_fill(market, as_of.to_period("M"))
     filled_today = month_fill if month_fill is not None and month_fill.normalize() == as_of.normalize() else None
-    parts = [_brief(bm, len(plan.sells), check, signals, average, typical, flows, f"{as_of:%B}", uni, fill=first_fill,
-                    as_of=as_of, filled_today=filled_today)]
-    parts += section_book(bm, since, since_mkt, as_of, prev, inc + pd.Timedelta(days=1), frozen=_frozen_span(ledger),
-                          fill=first_fill, late=idx_late)
-    parts += section_rebalance(a, plan, hist["ranks"], ind_state, check, fill, n_sess, rules, len(symbols), churn,
-                               results_line, turnover, hist.get("dates"))
-    parts += coming_up_parts(bc, check)
-    own_since = pd.Period(own["month"].iloc[0], "M").strftime("%B %Y") if own is not None else ""
-    short = sm.record_note(own, system)
-    parts += section_momentum(lead, streak, signals, average, lead_bars,
-                              None if short or own is None else di.momentum_lag(own), uni, own_since,
-                              long=_long_record(spreads), short=short,
-                              so_far=f"{as_of:%B}" if mtd is not None and mtd < 0 else None,
-                              last_month=f"{as_of.to_period('M') - 1:%B}", month_end=di.month_end_before(adj_close.index, as_of),
-                              borrowed=system not in sm.SYSTEMS, split=mh.top_fifth_split(spreads))
-    if flows is not None:
-        parts += section_flows(flows, ev, dii, share, fpi_bars, compare, uni, as_of=as_of)
-        parts += flows_record_parts(flows_record(nsdl, nse_dii))
-    parts += section_size(sizes, book_sizes, by_size, typical, UNIVERSE_SHORT.get(system, "750"), f"{as_of:%B}",
-                          gap12=di.momentum_gap(closes, idx_end, 12))
-    parts += section_strong_weak(weights, sectors)
-    parts += section_glance(_glance(closes, idx_end, hist, risk, n500, record_risk, book_sessions) + _indices_glance(idx_end), breadth,
-                            UNIVERSE_SHORT.get(system, "750"), system == SYSTEM_750)
-    # Owner, 20 Nov 2026: the data date only; sources are not shown on the page.
-    parts.append(f'<p class="dh-foot">{_fmt.data_to_html(as_of)}.</p>')
-    emit(parts)
+    return HomePlan(
+        system=system, uni=uni, as_of=as_of, idx_end=idx_end, rules=rules, symbols=symbols, ledger=ledger,
+        bm=bm, since=since, since_mkt=since_mkt, begun=inc + pd.Timedelta(days=1), prev=prev, first_fill=first_fill,
+        filled_today=filled_today,
+        assess=a, plan=plan, check=check, fill=fill, n_sess=n_sess, hist=hist, industry=industry, sectors=sectors,
+        bought=bought, calendar=bc, turnover=turnover,
+        signals=signals, average=average, lead=lead, borrowed=system not in sm.SYSTEMS, streak=streak, own=own,
+        mtd=mtd, lead_bars=lead_bars, lag=None if short or own is None else di.momentum_lag(own),
+        long=_long_record(spreads), short=short, month_end=di.month_end_before(adj_close.index, as_of),
+        split=mh.top_fifth_split(spreads),
+        flows=flows, ev=ev, dii=dii, dii_later=_dii_later(dii) if flows is not None else None, share=share,
+        fpi_bars=fpi_bars, compare=compare, flow_record=flows_record(nsdl, nse_dii) if flows is not None else None,
+        sizes=sizes, book_sizes=book_sizes, by_size=by_size, typical=typical, gap12=di.momentum_gap(closes, idx_end, 12),
+        weights=weights,
+        closes=closes, n500=n500, risk=risk, record_risk=record_risk, book_sessions=book_sessions,
+        indices_card=_indices_glance(idx_end), breadth=breadth)
+
+
+# ── The layout: one function a section, each reading the plan alone ─────────
+
+
+def _sector_states(sectors: pd.DataFrame) -> dict[str, tuple[str, str]]:
+    """{sector: (word, class)} under each holding in section 2: ahead or behind the market on both 6M and 1M,
+    else gaining or fading this month (di.industry_bucket)."""
+    ind_state = {}
+    for _, r in sectors.iterrows():
+        b = di.industry_bucket(float(r["rel_6m"]), float(r["rel_1m"]))
+        word = {"strong": "ahead on both", "weak": "behind on both"}.get(
+            b, "gaining" if float(r["rel_1m"]) > 0 else "fading")
+        ind_state[str(r["Industry"])] = (word, {"strong": "dh-up", "weak": "dh-down"}.get(b, "dh-up" if word == "gaining" else "dh-watch"))
+    return ind_state
+
+
+def _results_line(bc, check) -> str:
+    """The results due before the check, from the book's calendar; "" without one."""
+    if bc is None:
+        return ""
+    due = bc.upcoming[pd.to_datetime(bc.upcoming["date"]) <= check] if len(bc.upcoming) else bc.upcoming
+    return results_due_line(list(due["symbol"].astype(str).unique()) if len(due) else [], check)
+
+
+def _lead_tiles(lead: list, borrowed: bool) -> list:
+    """The momentum tiles. Combined has no record of its own; the tiles read the 750's and say so (S224 (e),
+    data audit 24 Nov)."""
+    if not (borrowed and lead):
+        return lead
+    label, value, note = lead[0]
+    return [(label, value, (note + "; " if note else "") + "the Nifty 750's record (Combined keeps none)"), *lead[1:]]
+
+
+def home_brief(p: HomePlan) -> list:
+    """Today in brief: the date, the book's month in one line, the lede and the section pills (S237 G1)."""
+    return [_brief(p.bm, len(p.plan.sells), p.check, p.signals, p.average, p.typical, p.flows, f"{p.as_of:%B}", p.uni,
+                   fill=p.first_fill, as_of=p.as_of, filled_today=p.filled_today)]
+
+
+def home_book(p: HomePlan) -> list:
+    """1. The book this month, against Nifty Total Market and NSE's momentum indices."""
+    return section_book(p.bm, p.since, p.since_mkt, p.as_of, p.prev, p.begun, frozen=_frozen_span(p.ledger),
+                        fill=p.first_fill, late=index_late_note(p.idx_end, p.as_of))
+
+
+def home_rebalance(p: HomePlan) -> list:
+    """2. What happens at the next check: the holdings with least room, the buys, churn, results and turnover."""
+    churn = churn_line(len(p.plan.buys), len(p.symbols), p.bought)
+    return section_rebalance(p.assess, p.plan, p.hist["ranks"], _sector_states(p.sectors), p.check, p.fill, p.n_sess,
+                             p.rules, len(p.symbols), churn, _results_line(p.calendar, p.check),
+                             _turnover_html(p.turnover, p.industry), p.hist.get("dates"))
+
+
+def home_coming_up(p: HomePlan) -> list:
+    """2, continued. The board meetings before and around the check."""
+    return coming_up_parts(p.calendar, p.check)
+
+
+def home_momentum(p: HomePlan) -> list:
+    """3. Is momentum working: its lead, the signals and their tests, the split."""
+    own_since = pd.Period(p.own["month"].iloc[0], "M").strftime("%B %Y") if p.own is not None else ""
+    return section_momentum(_lead_tiles(p.lead, p.borrowed), p.streak, p.signals, p.average, p.lead_bars, p.lag, p.uni,
+                            own_since, long=p.long, short=p.short,
+                            so_far=f"{p.as_of:%B}" if p.mtd is not None and p.mtd < 0 else None,
+                            last_month=f"{p.as_of.to_period('M') - 1:%B}", month_end=p.month_end,
+                            borrowed=p.borrowed, split=p.split)
+
+
+def home_flows(p: HomePlan) -> list:
+    """4. Money flows and their 12-month record; nothing without NSDL's file."""
+    if p.flows is None:
+        return []
+    return (section_flows(p.flows, p.ev, p.dii, p.share, p.fpi_bars, p.compare, p.uni, as_of=p.as_of, later=p.dii_later)
+            + flows_record_parts(p.flow_record))
+
+
+def home_size(p: HomePlan) -> list:
+    """5. Size: each size list against the market, the book by size, breadth by size and the typical stock."""
+    return section_size(p.sizes, p.book_sizes, p.by_size, p.typical, p.uni, f"{p.as_of:%B}", gap12=p.gap12)
+
+
+def home_strong_weak(p: HomePlan) -> list:
+    """6. Where the book is strong and weak, by sector."""
+    return section_strong_weak(p.weights, p.sectors)
+
+
+def home_glance(p: HomePlan) -> list:
+    """At a glance: the indices, breadth, the book's risk, valuation and styles."""
+    cards = _glance(p.closes, p.idx_end, p.hist, p.risk, p.n500, p.record_risk, p.book_sessions) + p.indices_card
+    return section_glance(cards, p.breadth, p.uni, p.system == SYSTEM_750)
+
+
+def home_foot(p: HomePlan) -> list:
+    return [foot_html(p.as_of)]
+
+
+# The page, top to bottom: the order an owner asks in (the module's docstring).
+HOME_SECTIONS = (home_brief, home_book, home_rebalance, home_coming_up, home_momentum, home_flows, home_size,
+                 home_strong_weak, home_glance, home_foot)
+
+
+def page_parts(p: HomePlan) -> list:
+    """The whole page from its plan, as parts for `emit`; reads and draws nothing."""
+    return [part for section in HOME_SECTIONS for part in section(p)]
+
+
+def render_home_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmark_close: pd.Series | None,
+                     system: str = "750", volume: pd.DataFrame | None = None) -> None:
+    st.html(f"<style>{HOME_CSS}</style>")
+    p = gather(rank_df, adj_close, benchmark_close, system, volume, spinner=st.spinner)
+    if p is None:
+        # The page with no data: h1, one lede, the footer (S193 E, R4); the sentence Actions and Portfolio use (R5).
+        from src.ui import page_kit as kit
+        kit.page_head(mw.NO_MODEL_BOOK, mw.NO_MODEL_BOOK_WHY, kicker="Dashboard")
+        st.html(foot_html(page_session(adj_close)))
+        return
+    emit(page_parts(p))
 
 
 # ── v8 chart inputs ─────────────────────────────────────────────────────────
@@ -1644,6 +1827,14 @@ def _dii_months(nse: pd.DataFrame | None) -> dict:
     for p, v in allx.items():
         out[p] = v
     return out
+
+
+def _dii_later(dii) -> tuple[float, list[pd.Timestamp]] | None:
+    """The domestic institutions' provisional all-exchange days after NSE's own file, when the month's figure is NSE's
+    own (S164); None without the month's figure."""
+    if not dii:
+        return None
+    return _dii_provisional_after(dii[1]) if (dii[5] if len(dii) > 5 else "on NSE") == "on NSE" else None
 
 
 def _dii_provisional_after(last: pd.Timestamp) -> tuple[float, list[pd.Timestamp]] | None:
