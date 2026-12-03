@@ -238,19 +238,6 @@ def month_end_trail(monthly: pd.Series, as_of: pd.Timestamp) -> list[float | Non
     return out
 
 
-def direction(trail: list[float | None], higher_is_better: bool = True, tol: float = 0.5) -> str:
-    """'up', 'down', 'v' (fell then recovered), 'flat' on the 1m→now step."""
-    a, b, c = trail
-    if b is None or c is None:
-        return "flat"
-    if abs(c - b) < tol:
-        return "flat"
-    rising = c > b
-    if a is not None and rising and b < a and abs(c - a) <= max(tol * 4, abs(a) * 0.1):
-        return "v"
-    return "up" if rising == higher_is_better else "down"
-
-
 # ── 4. Money flows ───────────────────────────────────────────────────────────
 
 
