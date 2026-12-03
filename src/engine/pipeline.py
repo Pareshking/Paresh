@@ -357,6 +357,43 @@ def _trim_to_ranked_session(*frames):
     return out, cutoff
 
 
+def ranked_close(adj_close: pd.DataFrame | None) -> pd.DataFrame | None:
+    """The adjusted closes as `build_engine` ranks them: stragglers carried, the unranked tail cut.
+
+    The same two steps, in the same order, as `_prepared_frames` takes on `adj_close`
+    (`tests/test_s265_ranked_session_fingerprint.py` holds them equal). The very same object
+    comes back when neither step changes anything, so `ranked_close(f) is f` means "f is
+    already the frame it ranks".
+    """
+    carried = carried_symbols(adj_close)
+    if carried:
+        adj_close = carry_last_prints(adj_close, carried)
+    (adj_close,), _ = _trim_to_ranked_session(adj_close)
+    return adj_close
+
+
+def ranked_session_fingerprint(adj_close: pd.DataFrame | None) -> str | None:
+    """The price fingerprint of the frame the engine ranks, when a table published from that
+    frame must hold the same ranking; None when that cannot be said (S265).
+
+    The nightly table is stamped with `price_fingerprint` of the WHOLE frame it ranked. NSE's
+    two-year closes can gain a session after it ran (the monthly freeze publishes them, 1 Dec
+    17:58 and 2 Dec 15:25 UTC, after that day's sync), and a session Screener lacks reaches
+    only the stocks NSE fills (745 of 751 on 2 Dec): the app's frame grows a row it does not
+    rank, and its whole-frame fingerprint stops matching a table for the same answer.
+
+    A published frame equal to `ranked_close(adj_close)` was itself ranked as
+    `ranked_close` of that frame. The two rank the same prices only when that frame is its
+    own ranked frame (nothing carried, nothing cut); otherwise None, and the caller keeps
+    its whole-frame comparison. Also None when nothing is cut or carried: the whole-frame
+    fingerprint already says it.
+    """
+    ranked = ranked_close(adj_close)
+    if ranked is adj_close or ranked is None or ranked_close(ranked) is not ranked:
+        return None
+    return price_fingerprint(ranked)
+
+
 def _prepared_frames(
     adj_close: pd.DataFrame,
     high_prices: pd.DataFrame,

@@ -1565,8 +1565,10 @@ def main() -> None:
                 _facts = _tele.get("facts") or {}
                 report["ranking_precompute"] = _facts.get("ranking_precompute")
                 report["ranking_precompute_rows"] = _facts.get("ranking_precompute_rows")
-                # On a miss, the published table's session and fingerprint beside the app's (S264).
-                for _k in ("published_as_of", "expected_as_of", "published_fp", "expected_fp"):
+                # On a miss, the published table's session and fingerprint beside the app's (S264), and
+                # the app's frame cut to its ranked session; on a hit, which of the two matched (S265).
+                for _k in ("published_as_of", "expected_as_of", "published_fp", "expected_fp",
+                           "ranked_fp", "basis"):
                     if _facts.get(f"ranking_precompute_{_k}") is not None:
                         report[f"ranking_precompute_{_k}"] = _facts.get(f"ranking_precompute_{_k}")
                 stale = _stale_modules(loaded, served)
@@ -1825,12 +1827,16 @@ def main() -> None:
         print(f"data loaded from      : {_src or 'not shown'}", flush=True)
     if "ranking_precompute" in report:
         print(f"precomputed ranking   : {report.get('ranking_precompute') or 'not shown'}"
-              + (f" ({report['ranking_precompute_rows']} rows)" if report.get("ranking_precompute_rows") else ""), flush=True)
+              + (f" ({report['ranking_precompute_rows']} rows)" if report.get("ranking_precompute_rows") else "")
+              + (" on the frame cut to its ranked session"
+                 if report.get("ranking_precompute_basis") == "ranked_session" else ""), flush=True)
         if "ranking_precompute_published_fp" in report:
             print(f"  published table     : {report.get('ranking_precompute_published_as_of') or '?'}"
                   f" {report.get('ranking_precompute_published_fp') or '?'}; this app:"
                   f" {report.get('ranking_precompute_expected_as_of') or '?'}"
-                  f" {report.get('ranking_precompute_expected_fp') or '?'}", flush=True)
+                  f" {report.get('ranking_precompute_expected_fp') or '?'}"
+                  + (f", cut to its ranked session {report['ranking_precompute_ranked_fp']}"
+                     if report.get("ranking_precompute_ranked_fp") else ""), flush=True)
     print(f"websocket established : {report['websocket_established']}", flush=True)
     print(f"page errors           : {len(page_errors)}", flush=True)
     for e in page_errors[:5]:

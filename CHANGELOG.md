@@ -1,6 +1,9 @@
 # Changelog
 
 
+## 2026-12-03
+- Speed: the app keeps using the nightly ranking when NSE's closes add a session the ranking does not use yet (S265). On the 1st to 5th of each month NSE's closes are published after the day's ranking. A new session that only NSE has (2 Dec: 745 of 751 stocks) made the app rank everything itself until the next sync. The ranking is the same either way; only the first load was slower.
+
 ## 2026-12-02
 - Prices: the long history read by the stock page and the page-level statistics gets the same corporate-action pass as the last 400 days. Screener has already restated every logged split and bonus, so no figure changes today; a split it has not yet restated no longer shows as a fall there (S264 C01-005).
 - Stock page: the screen-reader name of the line below the 52-week high gives its real depth (for example "−25% line"); it said "−20% line" whatever the setting (S264 C09-033).

@@ -429,6 +429,19 @@ def _validate_precomputed_contract(
     return ranking_store.matches(published, expected)
 
 
+_RANKED_SESSION_HASHES: dict[str, str | None] = {}
+
+
+def _ranked_session_hash(adj_close: pd.DataFrame, frame_hash: str) -> str | None:
+    """pipeline.ranked_session_fingerprint, once per frame: Streamlit reruns the ranking stage on
+    every interaction, and the frame's own fingerprint already names the frame (S208)."""
+    if frame_hash not in _RANKED_SESSION_HASHES:
+        if len(_RANKED_SESSION_HASHES) >= 8:
+            _RANKED_SESSION_HASHES.clear()
+        _RANKED_SESSION_HASHES[frame_hash] = pipeline.ranked_session_fingerprint(adj_close)
+    return _RANKED_SESSION_HASHES[frame_hash]
+
+
 def _precomputed_ranking(
     fetched: tuple,
     price_hash: str,
@@ -439,6 +452,7 @@ def _precomputed_ranking(
     price_source: str | None = None,
     price_as_of: str | None = None,
     too_new=None,
+    ranked_price_hash=None,
 ) -> pd.DataFrame | None:
     """The nightly job's ranking, but only if it describes exactly this state.
 
@@ -511,6 +525,22 @@ def _precomputed_ranking(
     ok, reason = _validate_precomputed_contract(
         published_contract_json, expected_contract_json
     )
+    ranked_fp, basis = None, "frame"
+    if not ok and reason == "price_fingerprint differs" and callable(ranked_price_hash):
+        # S265: the frame may only have grown a session it does not rank (NSE's closes published
+        # after the nightly job ran). Compare again on the frame the engine ranks, which
+        # pipeline.ranked_session_fingerprint gives only when a match is the same answer.
+        ranked_fp = ranked_price_hash()
+        if ranked_fp and ranked_fp != price_hash:
+            ranked_ok, ranked_reason = _validate_precomputed_contract(
+                published_contract_json,
+                json.dumps({**expected, "price_fingerprint": ranked_fp},
+                           sort_keys=True, separators=(",", ":")),
+            )
+            if ranked_ok:
+                ok, basis = True, "ranked_session"
+            elif ranked_reason != "price_fingerprint differs":
+                reason = ranked_reason  # the ranked frame matched; this term is what differs
     if not ok:
         # Logged, not silent: "the precompute did not hit" and "the precompute
         # does not exist" need very different fixes, and only this line tells
@@ -530,8 +560,12 @@ def _precomputed_ranking(
         # "fingerprint differs" alone could not say whether the table or the app's prices were the older.
         metrics.note("ranking_precompute_published_as_of", str((published or {}).get("price_as_of", "")))
         metrics.note("ranking_precompute_expected_as_of", str(price_as_of or ""))
-        metrics.note("ranking_precompute_published_fp", str((published or {}).get("price_fingerprint", ""))[:12])
-        metrics.note("ranking_precompute_expected_fp", str(price_hash or "")[:12])
+        # Whole, not cut: the first 12 characters are only the date ("2026-12-01 0"), all
+        # that the 2 Dec miss showed of either side (S265).
+        metrics.note("ranking_precompute_published_fp", str((published or {}).get("price_fingerprint", "")))
+        metrics.note("ranking_precompute_expected_fp", str(price_hash or ""))
+        metrics.note("ranking_precompute_ranked_fp", str(ranked_fp or ""))
+        metrics.note("ranking_precompute_basis", "")  # a hit's basis must not outlive it
         # A contract miss must still tell us whether the published table
         # actually describes the current universe. Do this for EVERY rejection
         # reason, not only a symbols_fingerprint miss: price_fingerprint and
@@ -581,16 +615,20 @@ def _precomputed_ranking(
 
     metrics.note("ranking_precompute", "hit")
     metrics.note("ranking_precompute_rows", int(len(frame)))
+    # "frame": the whole frame matched; "ranked_session": the frame cut to the session it ranks (S265).
+    metrics.note("ranking_precompute_basis", basis)
     acceptance_key = "|".join([
         str((published or {}).get("price_as_of", "")),
         str(len(frame)),
         str((published or {}).get("price_fingerprint", "")),
         str((published or {}).get("pipeline_version", "")),
+        basis,
     ])
     if metrics.note_if_changed("ranking_precompute_acceptance_key", acceptance_key):
         logger.info(
-            "Precomputed ranking accepted: %d rows, as of %s -- engine skipped.",
+            "Precomputed ranking accepted: %d rows, as of %s, matched on the %s -- engine skipped.",
             len(frame), str((published or {}).get("price_as_of", "?")),
+            "frame cut to its ranked session" if basis == "ranked_session" else "whole frame",
         )
     return frame
 
@@ -991,6 +1029,7 @@ def load_all_data(indices: list[str], system: str = SYSTEM_750):
             # scripts/sync_data.py makes, so the two sides are comparable.
             price_as_of=pipeline.ranking_as_of(adj_close),
             too_new=lambda: too_new_to_rank(adj_close),
+            ranked_price_hash=lambda: _ranked_session_hash(adj_close, p_hash),
         )
 
     if rank_df is None:
