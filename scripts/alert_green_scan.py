@@ -106,6 +106,20 @@ def unreported_failure(run: dict) -> str | None:
     return f"cancelled after {took}s (likely its timeout)" if took >= CANCELLED_RAN_S else None
 
 
+def ran(run: dict) -> bool:
+    """False for a run that never ran: skipped by its job's `if:`, or cancelled in the queue (under 5 minutes).
+
+    Such a run says nothing either way, so the latest run is the one before it, as the watchdog's `ran()` reads.
+    The scan took it as the latest: on 3 Dec the skipped chained run 47180485462 of "NSE long price file" hid
+    its green run 47153102444, and a red catch-up run before a skipped one went unreported (S271)."""
+    if run.get("conclusion") == "skipped":
+        return False
+    if run.get("conclusion") == "cancelled":
+        took = _seconds(run)
+        return took is None or took >= CANCELLED_RAN_S
+    return True
+
+
 def green_since(runs: list[dict], names: list[str], since: str) -> dict[str, list[dict]]:
     """Every green unattended main run of each watched name created at or after `since`, oldest first.
 
@@ -128,14 +142,15 @@ def green_since(runs: list[dict], names: list[str], since: str) -> dict[str, lis
 
 
 def latest_unattended(runs: list[dict], names: list[str]) -> dict[str, dict]:
-    """Newest completed unattended run of each watched name (schedule, workflow_run, push of PUSH_WATCHED, catch-up)."""
+    """Newest completed unattended run that ran, of each watched name (schedule, workflow_run, push of PUSH_WATCHED,
+    catch-up)."""
     out: dict[str, dict] = {}
     wanted = set(names)
     for run in runs:
         name = run.get("name")
         if name not in wanted or not unattended(run):
             continue
-        if run.get("status") != "completed" or run.get("head_branch") != "main":
+        if run.get("status") != "completed" or run.get("head_branch") != "main" or not ran(run):
             continue
         best = out.get(name)
         if best is None or run["created_at"] > best["created_at"]:
@@ -303,7 +318,7 @@ def main() -> int:
         for one in todo:
             warned |= _report_warnings(repo, name, one)
         if run is None:
-            print(f"{name}: no unattended run among its last 30 on main")
+            print(f"{name}: no unattended run that ran among its last 30 on main")
             continue
         if run.get("conclusion") != "success":
             why = unreported_failure(run)
