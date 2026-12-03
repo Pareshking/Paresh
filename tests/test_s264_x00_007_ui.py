@@ -296,6 +296,21 @@ def test_index_files_dialog_counts_rows_and_names_nse_placeholders(monkeypatch, 
     assert len(lines) == 4 and lines[3].startswith("A list can hold more rows than its name:")
 
 
+def test_index_files_dialog_reads_a_quoted_name_with_a_comma_as_one_field(monkeypatch, tmp_path):
+    """S264 X00-010: split on bare commas, "Heg, Ltd." pushed the Symbol to the fourth column, so the DUMMY row went
+    unnamed. Read as CSV it is named. None of NSE's six files on 3 Dec has a quoted field, so no count moves today."""
+    from src.ui.views import config_view as cv
+
+    f = tmp_path / "ind_nifty50list.csv"
+    f.write_text('Company Name,Industry,Symbol,Series,ISIN Code\n"Dummy Heg, Ltd.",Capital Goods,DUMMYHEG,EQ,DUM1\n'
+                 'Alpha Ltd.,Banks,ALPHA,EQ,INE000A01011\n', encoding="utf-8")
+    monkeypatch.setattr(cv, "INDICES_LOCAL", {"NIFTY 50": str(f)})
+    page = _St()
+    monkeypatch.setattr(cv, "st", page)
+    cv._index_files_dialog.__wrapped__()
+    assert "`2` rows in NSE's file (one is NSE's placeholder DUMMYHEG)" in page.said("caption")[0][0][0]
+
+
 def test_spike_sessions_dialog_says_how_each_is_handled_and_lists_every_row(monkeypatch):
     """config_view._spike_sessions_dialog (the "All sessions, by date" button): two captions on how a flagged session
     is handled, then every row in the order Data health passed them (newest first)."""

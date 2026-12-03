@@ -2,6 +2,7 @@
 drawn on every run, under an index of links to each.
 """
 
+import csv
 import html
 import os
 import threading
@@ -110,8 +111,9 @@ def _index_files_dialog() -> None:
             # The file's time in IST, labelled: the server's own clock is UTC (S264 C08-030).
             stamp = datetime.fromtimestamp(os.path.getmtime(path), tz=INDIA_TZ)
             mtime = f"{_fmt.date(stamp)}, {stamp:%H:%M} IST"
-            with open(path, encoding="utf-8") as f:
-                rows = [ln.split(",") for ln in f.read().splitlines()[1:] if ln.strip()]
+            # As CSV, so a quoted name with a comma in it keeps the Symbol in the third column (S264 X00-010).
+            with open(path, encoding="utf-8", newline="") as f:
+                rows = list(csv.reader(ln for ln in f.read().splitlines()[1:] if ln.strip()))
             dummies = [r[2] for r in rows if len(r) > 2 and r[2].upper().startswith("DUMMY")]
             held = f" (one is NSE's placeholder {', '.join(dummies)})" if len(dummies) == 1 else (
                 f" ({len(dummies)} are NSE's placeholders)" if dummies else "")

@@ -60,8 +60,9 @@ export const ALLOW = [
       '<month> month-end" and the chart’s label "at each month-end"; the chart itself does not say it, as momentum’s lead' },
   { where: null, re: /What heavy foreign buying has meant · \w+ 20\d\d to \w+ 20\d\d/, todo: 'S164',
     why: 'rule shown: a study of finished months (audit: RULE, SHOWN); the month so far is in the tiles above it' },
-  { where: /\/portfolio/, re: /were worked out from the rules on \d{1,2} \w+ 20\d\d/, todo: 'S164',
-    why: 'not a figure: which months of the record were replayed and which recorded live' },
+  { where: /\/(portfolio|track-record)/, re: /were worked out from the rules on \d{1,2} \w+ 20\d\d/, todo: 'S164',
+    why: 'not a figure: which months of the record were replayed and which recorded live (/track-record, the old ' +
+      'address, draws the Portfolio page)' },
 ];
 
 const monthIndex = m => MONTHS.indexOf(m.slice(0, 3).toLowerCase());

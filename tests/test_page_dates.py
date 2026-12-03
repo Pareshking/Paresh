@@ -86,6 +86,15 @@ def test_a_stated_rule_passes_and_names_its_rule():
 
 
 @needs_node
+def test_the_replayed_months_sentence_is_allowed_on_the_old_track_record_address_too():
+    # S264 round 19: /track-record draws the Portfolio page; the allowance was keyed to /portfolio alone.
+    main = "The months January to September 2026 were worked out from the rules on 1 Oct 2026."
+    found = [[f["shown"] for f in r["findings"]] for r in _judge(
+        [_page(main, url=f"http://x/{path}") for path in ("portfolio", "track-record", "market")])]
+    assert found[0] == [] and found[1] == [] and found[2] == ["to September 2026"]
+
+
+@needs_node
 def test_a_rule_in_another_sentence_does_not_count():
     r = _judge([_page("Each line is a month-end reading. Domestic flows, 2 to 18 Nov 2026, −₹50,000 Cr.")])[0]
     assert [f["shown"] for f in r["findings"]] == ["to 18 Nov 2026"]

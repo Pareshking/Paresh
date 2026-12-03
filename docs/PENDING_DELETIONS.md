@@ -58,6 +58,8 @@ check). `tests/test_css_classes_have_a_producer.py` fails on a rule whose class 
 
 **Removed in group 3 (units and formats, 3 Dec):** the two local `_mb` helpers in `scripts/r2_inventory.py` and `scripts/r2_retention.py`, which printed binary megabytes (n / 1024²) beside decimal gigabytes. Both scripts now import `src.storage.r2.megabytes`, which prints decimal MB, the unit R2 bills in (C12-011). Also removed: an unused `turn` line in `scripts/research/residual_momentum.py` (C14-020).
 
+**Removed in round 19 (3 Dec, S266):** `actions_page.page_parts`, which nothing called (`render` draws the same sections itself, with widgets between). After the freeze: `membership_history.record_snapshot` and `india_today` in `src/core/membership_history.py` (X00-011; every live `record_snapshot` call is `src.engine.membership`'s); tests pin them until then.
+
 **Not yet done:** `--with-nifty-1000` in `daily_sync.yml` (C10-036: a workflow edit, after the 1-5 Dec freeze). `fill_from_backup`'s NSE-session branch (C02-030) is not dead: measured 2 Dec, 745 of
 Total Market's 751 stocks are within 1% of Screener, so the 2 Dec session cleared its 98% gate at 99.2%. Kept.
 

@@ -1,0 +1,71 @@
+file	function	line	ran in (3 Dec, 8bac771)	round 19
+src/ui/missing_words.py	_mon	31	none of the suite, headless_smoke, the page reads	tested
+src/ui/missing_words.py	no_groups	135	none of the suite, headless_smoke, the page reads	tested
+src/ui/page_kit.py	_series_of	59	none of the suite, headless_smoke, the page reads	tested
+src/ui/page_kit.py	page_empty	112	none of the suite, headless_smoke, the page reads	tested
+src/ui/views/actions_page.py	page_parts	422	none of the suite, headless_smoke, the page reads	removed
+src/ui/views/actions_view.py	_edit_holdings	69	none of the suite, headless_smoke, the page reads	tested
+src/ui/views/actions_view.py	_edit_holdings._save_text	70	none of the suite, headless_smoke, the page reads	tested
+src/ui/views/backtest_view.py	_remember_open	336	none of the suite, headless_smoke, the page reads	tested
+src/ui/views/config_view.py	_refused_refresh	68	none of the suite, headless_smoke, the page reads	tested
+src/ui/views/config_view.py	_index_files_dialog	105	none of the suite, headless_smoke, the page reads	tested
+src/ui/views/config_view.py	_spike_sessions_dialog	130	none of the suite, headless_smoke, the page reads	tested
+src/ui/views/config_view.py	_sync_all_row	392	none of the suite, headless_smoke, the page reads	tested
+src/ui/views/watchlist_view.py	_save_from_input	42	none of the suite, headless_smoke, the page reads	tested
+src/ui/views/watchlist_view.py	_remove_picked	73	none of the suite, headless_smoke, the page reads	tested
+src/ui/views/watchlist_view.py	_replace	79	none of the suite, headless_smoke, the page reads	tested
+src/core/membership_history.py	india_today	26	none of the suite, headless_smoke, the page reads	dead-after-freeze
+src/core/membership_history.py	_clean	30	none of the suite, headless_smoke, the page reads	tested
+src/core/membership_history.py	record_snapshot	72	none of the suite, headless_smoke, the page reads	dead-after-freeze
+src/storage/reader.py	R2DatasetReader.read_parquet	203	none of the suite, headless_smoke, the page reads	tested
+src/ui/page_kit.py	_name_class	79	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/page_kit.py	readings	84	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/page_kit.py	card	141	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/actions_page.py	basket	94	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/actions_page.py	_sizes	557	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/actions_page.py	render	612	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/actions_view.py	render_actions_view	102	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/backtest_view.py	_num	152	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/backtest_view.py	_derived	1280	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/backtest_view.py	_sections	1295	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/backtest_view.py	_draw	1304	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/backtest_view.py	_snapshot_key	1314	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/backtest_view.py	_export_name	1381	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/backtest_view.py	_download	1386	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/backtest_view.py	render_backtest_view	1420	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/backtest_view.py	render_backtest_view.mark	1428	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/config_view.py	_freshness_table	146	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/config_view.py	_section_data_sync	259	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/config_view.py	owner_mode	422	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/config_view.py	_section_data_health	728	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/market_questions_view.py	_readings	111	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/market_questions_view.py	_answers	116	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/market_questions_view.py	size_closes	181	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/market_questions_view.py	_chart_series	424	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/market_questions_view.py	highs_today_html	507	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/market_questions_view.py	_highs_lows	525	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/market_questions_view.py	_highs_today	529	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/market_questions_view.py	feature_html	686	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/market_questions_view.py	_long_breadth	714	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/market_view.py	render_market_view	185	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/portfolio_page.py	gather	126	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/portfolio_page.py	_market_weights	177	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/portfolio_page.py	_frozen_note	310	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/portfolio_page.py	header	371	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/portfolio_page.py	section_book	512	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/portfolio_page.py	corr_parts	549	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/portfolio_page.py	section_exposure	573	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/portfolio_page.py	provenance_parts	645	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/portfolio_page.py	provenance_parts.day	665	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/portfolio_page.py	section_equity	812	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/portfolio_page.py	month_bars_spec	969	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/portfolio_page.py	day_section	984	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/portfolio_page.py	section_trades_top	1068	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/portfolio_page.py	section_trades_top.held	1089	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/portfolio_page.py	section_systems	1162	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/portfolio_page.py	render	1226	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/portfolio_view.py	render_portfolio_view	358	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/qualified_view.py	render_qualified_view	72	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/sector_view.py	render_sector_view	828	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/track_record_view.py	_record_mtd	104	headless_smoke or the page reads only	no unit test (CI's page checks run it)
+src/ui/views/watchlist_view.py	_not_ranked_section	267	headless_smoke or the page reads only	no unit test (CI's page checks run it)
