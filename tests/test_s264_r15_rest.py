@@ -124,3 +124,47 @@ def test_c07_007_a_phones_cell_padding_comes_after_the_rule_it_narrows():
     phone = css.index("@media (max-width: 640px)")
     assert phone > base
     assert ".saas-table td { padding: 0 8px; }" in css[phone:]
+
+
+# ── C09-015: the book's accounting is the engine's, the page lays it out ──
+
+def test_c09_015_shares_are_sized_on_the_account_at_the_fill():
+    from src.engine import book_accounting as ba
+    # The curve's last point (30 Nov, after the 2 Nov fill) is ₹11 lakh; at 50/50 the book grew 12.5% since the fill
+    # (A +10%, B +15%), so the account at the fill was ₹9,77,778: 4,888 and 2,444 whole shares, not ₹20 lakh's.
+    # (Off the integer boundary on purpose: 1.1e6 / 1.1 floors to 4,999 shares, not 5,000; S264 C09-015b, owner.)
+    curve = ba.account_curve(pd.Series([1.0e6, 1.1e6], index=pd.to_datetime(["2026-10-30", "2026-11-30"])))
+    fill = pd.Timestamp("2026-11-02")
+    w = pd.Series([50.0, 50.0])
+    shares, basis = ba.size_shares(w, w, pd.Series([90.0, 180.0]), pd.Series([110.0, 230.0]),
+                                   pd.Series([1e6, 1e6]), pd.Series([100.0, 200.0]), curve, 2e6, fill)
+    assert shares.tolist() == [4888, 2444] and basis.tolist() == [100.0, 200.0]
+    # No fill price: sized at entry, on the account before entry.
+    shares, basis = ba.size_shares(w, pd.Series([10.0, 5.0]), pd.Series([90.0, 0.0]), pd.Series([110.0, 220.0]),
+                                   pd.Series([1e6, 1e6]), pd.Series([np.nan, np.nan]), curve, 2e6, fill)
+    assert shares.tolist() == [1111, 0] and basis.tolist() == [90.0, 0.0]
+
+
+def test_c09_015_the_days_pnl_is_todays_shares_across_the_last_two_sessions():
+    from src.engine import book_accounting as ba
+    days = pd.to_datetime(["2026-12-01", "2026-12-02"])
+    prices = pd.DataFrame({"A": [100.0, 103.0], "B": [50.0, np.nan], "C": [20.0, 21.0]}, index=days)
+    entry = pd.to_datetime(pd.Series(["2026-11-02", "2026-11-02", "2026-12-02", "2026-11-02"]))
+    d = ba.day_pnl(pd.Series(["A", "B", "C", "D"]), pd.Series([10, 4, 7, 3]), entry, days[-1], prices)
+    assert d.loc[0, "Day P&L (₹)"] == 30.0 and d.loc[0, "Day P&L %"] == 3.0
+    assert d.loc[1, "Day P&L (₹)"] == 0.0 and d.loc[1, "Previous Value (₹)"] == 200.0   # no close today: carried
+    assert d.loc[2, "Day P&L (₹)"] == 0.0 and d.loc[2, "Day P&L %"] == 0.0             # bought at today's close
+    assert d.loc[2, "Previous Value (₹)"] == 140.0
+    assert d.loc[3].isna().all()                                                       # no prices at all
+    one = ba.day_pnl(pd.Series(["A"]), pd.Series([10]), entry[:1], days[-1], prices.iloc[-1:])
+    assert one.isna().all().all()
+
+
+def test_c09_015_the_tracker_draws_its_figures_from_the_engine():
+    import inspect
+
+    from src.ui.views import portfolio_view as pv
+    src = inspect.getsource(pv.build_portfolio_tracker)
+    for call in ("ba.size_shares(", "ba.valuation(", "ba.account_weights(", "ba.day_pnl("):
+        assert call in src
+    assert ".apply(lambda" not in src and "np.floor" not in src

@@ -11,6 +11,7 @@ import pandas as pd
 
 from src.core.config import MODEL_BOOK_CAPITAL
 from src.core.market_time import ist_now
+from src.engine import book_accounting as ba
 
 PORTFOLIO_STARTING_CAPITAL = MODEL_BOOK_CAPITAL
 
@@ -94,94 +95,17 @@ def build_portfolio_tracker(
     out["Current Price"] = pd.to_numeric(out["Price Now"], errors="coerce")
     entry = pd.to_datetime(out["Entry Date"], errors="coerce")
 
-    # The account compounds between rebalances. Size a position from account
-    # equity immediately before its fill, rather than repeatedly pretending
-    # every month's holdings were bought with the original starting capital.
-    # The baseline point before inception ensures the first book starts at the
-    # configured starting capital. Keep the fixed-capital fallback for callers
-    # that only use this helper in isolated presentation tests.
-    curve = pd.Series(dtype=float)
-    if isinstance(equity_curve, pd.Series) and not equity_curve.empty:
-        curve = pd.to_numeric(equity_curve, errors="coerce").dropna().sort_index()
-
-    def _capital_before_fill(fill_date) -> float:
-        if pd.isna(fill_date) or curve.empty:
-            return float(capital)
-        prior = curve.loc[curve.index < pd.Timestamp(fill_date)]
-        return float(prior.iloc[-1]) if not prior.empty else float(capital)
-
-    out["Capital at Entry (₹)"] = entry.map(_capital_before_fill).astype(float)
-    # At every rebalance the model sets each holding to the weight it struck (back to the
-    # target until the 30 Nov 2026 signal; from then a kept name keeps its drifted weight up
-    # to 15%), so the shares held today are those the latest fill left: account value before
-    # that fill x the struck weight / price at that fill. Sizing a retained name from its first entry would
-    # let winners outgrow the account (holdings above 100% of it, negative cash).
+    # Sizing, valuation and weights are the book's accounting, in src/engine/book_accounting (S264 C09-015).
+    curve = ba.account_curve(equity_curve)
+    out["Capital at Entry (₹)"] = entry.map(lambda d: ba.capital_before(curve, capital, d)).astype(float)
     fill = pd.to_datetime(book.attrs.get("fill_date"), errors="coerce")
-    fill_px = pd.Series(np.nan, index=out.index)
-    if pd.notna(fill) and prices is not None and not prices.empty:
-        hist = prices.reindex(columns=out["Symbol"].tolist()).ffill().loc[:fill]
-        if not hist.empty:
-            fill_px = out["Symbol"].map(pd.to_numeric(hist.iloc[-1], errors="coerce"))
-    if fill_px.notna().any():
-        base = _capital_before_fill(fill)
-        size_px = fill_px.where(fill_px.notna(), out["Entry Price"])
-        # The curve holds month-ends, so `base` is the account before the last
-        # close of the old book and before the fill's trading costs. Sized on
-        # it, the book held more than the ledger's account (at ₹1 crore, cash
-        # read -₹34,041; at ₹20 lakh, rounding down to whole shares hid it).
-        # The account at the fill is today's ledger value over the book's
-        # growth since the fill at its target weights.
-        w = out["Target Weight %"] / 100.0
-        now_px = out["Current Price"]
-        ok = size_px.gt(0) & now_px.gt(0)
-        # Only when the curve's last point is today's value (after the fill).
-        if (not curve.empty and curve.index[-1] >= fill and ok.all()
-                and 0 < w.sum() <= 1.0 + 1e-9):
-            growth = float((w * now_px / size_px).sum()) + (1.0 - float(w.sum()))
-            if growth > 0:
-                base = float(curve.iloc[-1]) / growth
-        out["Shares"] = (
-            (base * out["Target Weight %"] / 100.0) / size_px.replace(0, np.nan)
-        ).fillna(0.0).apply(np.floor).astype(int)
-    else:
-        out["Shares"] = (
-            (out["Capital at Entry (₹)"] * out["Entry Weight %"] / 100.0)
-            / out["Entry Price"].replace(0, np.nan)
-        ).fillna(0.0).apply(np.floor).astype(int)
-    # Today's shares were set at the latest fill, so their honest base is the value
-    # at that fill (owner, 8 Nov 2026: shares x the FIRST entry price made a trimmed
-    # winner look small, CUPID Rs 2.56 lakh while it held Rs 6.85 lakh). Without a
-    # fill price the shares were sized at entry and the two bases agree.
-    basis_px = (size_px if fill_px.notna().any() else out["Entry Price"])
-    out["Value at Rebalance (₹)"] = (out["Shares"] * basis_px).round(0)
-    out["Current Value (₹)"] = (out["Shares"] * out["Current Price"]).round(0)
-    out["P&L since Rebalance (₹)"] = (out["Current Value (₹)"] - out["Value at Rebalance (₹)"]).round(0)
-    # No rupee cost basis is carried for a holding's whole life, and none is
-    # invented here (S111, owner 8 Nov 2026). The ledger stores monthly returns
-    # only; the replay stores a weight and a price per rebalance, never shares or
-    # rupees. Until 30 Nov 2026 every rebalance reset each holding to 5%, so a
-    # name trimmed month after month has several lots at several prices and
-    # "shares today x the first entry price" is neither its cost nor the money the
-    # account has in it (CUPID: Rs 2.56 lakh against the Rs 6.88 lakh it was struck
-    # at on 2 Nov). The two honest rupee figures are the value at the latest fill,
-    # where today's shares were set, and the move since. The one honest return is
-    # the price's rise per share, which needs no basis at all.
-    out["Return since Entry %"] = np.where(
-        out["Entry Price"] > 0,
-        (out["Current Price"] / out["Entry Price"] - 1.0) * 100.0,
-        np.nan,
-    )
-
-    total_rebalance = float(out["Value at Rebalance (₹)"].sum())
-    total_current = float(out["Current Value (₹)"].sum())
-    total_value = (
-        float(curve.iloc[-1])
-        if not curve.empty and float(curve.iloc[-1]) > 0
-        else total_current + max(float(capital) - total_rebalance, 0.0)
-    )
-    out["Weight %"] = np.where(
-        total_value > 0, out["Current Value (₹)"] / total_value * 100.0, 0.0
-    )
+    fill_px = ba.prices_at(out["Symbol"], prices, fill)
+    out["Shares"], basis_px = ba.size_shares(
+        out["Target Weight %"], out["Entry Weight %"], out["Entry Price"], out["Current Price"],
+        out["Capital at Entry (₹)"], fill_px, curve, capital, fill)
+    for col, values in ba.valuation(out["Shares"], basis_px, out["Current Price"], out["Entry Price"]).items():
+        out[col] = values
+    out["Weight %"] = ba.account_weights(out["Current Value (₹)"], out["Value at Rebalance (₹)"], curve, capital)
     out["Weight Drift %"] = out["Weight %"] - out["Target Weight %"]
 
     as_of = pd.to_datetime(book.attrs.get("as_of"), errors="coerce")
@@ -191,39 +115,8 @@ def build_portfolio_tracker(
         as_of = pd.Timestamp(ist_now().date())
     out["Holding Days"] = (as_of - entry).dt.days.fillna(0).astype(int)
 
-    if prices is not None and not prices.empty and len(prices.index) >= 2:
-        p = prices.reindex(columns=out["Symbol"].tolist()).ffill()
-        prev = pd.to_numeric(p.iloc[-2], errors="coerce")
-        curr = pd.to_numeric(p.iloc[-1], errors="coerce")
-        out["Day P&L (₹)"] = out.apply(
-            lambda r: float(r["Shares"]) * (
-                float(curr.get(r["Symbol"], np.nan))
-                - float(prev.get(r["Symbol"], np.nan))
-            )
-            if pd.notna(curr.get(r["Symbol"], np.nan))
-            and pd.notna(prev.get(r["Symbol"], np.nan))
-            else np.nan,
-            axis=1,
-        )
-        out["Previous Value (₹)"] = out.apply(
-            lambda r: float(r["Shares"]) * float(prev.get(r["Symbol"], np.nan))
-            if pd.notna(prev.get(r["Symbol"], np.nan)) else np.nan,
-            axis=1,
-        )
-        out["Day P&L %"] = np.where(
-            out["Previous Value (₹)"] > 0,
-            out["Day P&L (₹)"] / out["Previous Value (₹)"] * 100.0,
-            np.nan,
-        )
-        # A holding bought at today's close has no day's move: a broker shows 0 for it, not yesterday-to-today
-        # of a stock it did not hold (1 Dec 2026, every system read "0.0% +₹1,76,776"; S263 D-F6).
-        bought_today = entry.dt.normalize() == pd.Timestamp(as_of).normalize()
-        out.loc[bought_today, "Day P&L (₹)"] = 0.0
-        out.loc[bought_today, "Day P&L %"] = 0.0
-    else:
-        out["Day P&L (₹)"] = np.nan
-        out["Previous Value (₹)"] = np.nan
-        out["Day P&L %"] = np.nan
+    for col, values in ba.day_pnl(out["Symbol"], out["Shares"], entry, as_of, prices).items():
+        out[col] = values
 
     out["Status"] = "Held"
     # Current Book is presented by return since entry: strongest first.
