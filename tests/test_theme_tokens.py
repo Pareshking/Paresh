@@ -3,11 +3,13 @@ from __future__ import annotations
 
 import re
 import tomllib
+from functools import cache
 from pathlib import Path
 
 import pytest
 
 from src.ui.tokens import PALETTE, C, css_root, resolve
+from tests._colour import contrast
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -18,17 +20,39 @@ def _code(d):
 
 
 UI = [p for p in _code(ROOT / "src" / "ui") if p.name != "tokens.py"] + [ROOT / "app.py"]
+SRC = _code(ROOT / "src") + [ROOT / "app.py"]
+
+
+# One reading of the code per rule (S264 T04-015: four tests scanned the same files for the same two things, over
+# different file sets, two of them in the locale's encoding). Each test below asks its question of one of these.
+
+@cache
+def _lines(paths: tuple[Path, ...]) -> tuple[tuple[Path, int, str], ...]:
+    """Every line of `paths`, read as UTF-8."""
+    return tuple((p, n, line) for p in paths for n, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1))
+
+
+@cache
+def _theme_vars() -> tuple[tuple[Path, int, str, str], ...]:
+    """Every `var(--<kind>-<name>)` the app's code writes (src/ and app.py): (file, line, kind, name)."""
+    return tuple((p, n, kind, name) for p, n, line in _lines(tuple(SRC))
+                 for kind, name in re.findall(r"var\(--(c|fs|sp|r|sh)-([A-Za-z0-9_-]+)", line))
+
+
+@cache
+def _hex_literals() -> tuple[tuple[Path, int, str, str], ...]:
+    """Every six-digit hex colour written in the UI outside tokens.py: (file, line, colour, the line)."""
+    return tuple((p, n, h.upper(), line) for p, n, line in _lines(tuple(UI))
+                 for h in re.findall(r"#[0-9A-Fa-f]{6}\b", line))
 
 
 def test_every_colour_name_the_ui_uses_is_in_the_palette():
-    names = set()
-    for p in UI:
-        names |= set(re.findall(r"var\(--c-([a-z0-9_]+)\)", p.read_text(encoding="utf-8")))
+    names = {name for p, _, kind, name in _theme_vars() if kind == "c" and p in UI}
     # --c-bg, --c-text-primary and the like are aliases defined in theme.py's own :root.
     unknown = {n for n in names - set(PALETTE) if "-" not in n}
     assert not unknown, unknown
-    for p in UI:
-        for n in re.findall(r"\bC\.([a-z0-9_]+)\b", p.read_text(encoding="utf-8")):
+    for p, _, line in _lines(tuple(UI)):
+        for n in re.findall(r"\bC\.([a-z0-9_]+)\b", line):
             assert n in PALETTE, (p.name, n)
 
 
@@ -42,10 +66,10 @@ def test_no_theme_variable_is_defined_as_itself():
 
 
 def test_no_palette_colour_is_written_out_by_hand_in_the_ui():
+    # Even on a line marked "noqa: colour" (the next test's one exception): a palette colour is its token.
     by_hex = {v.upper() for v in PALETTE.values()}
-    for p in UI:
-        found = {h.upper() for h in re.findall(r"#[0-9A-Fa-f]{6}\b", p.read_text(encoding="utf-8"))}
-        assert not (found & by_hex), (p.name, sorted(found & by_hex))
+    found = sorted(f"{p.name}:{n} {h}" for p, n, h, _ in _hex_literals() if h in by_hex)
+    assert not found, found
 
 
 def test_resolve_writes_colours_in_and_refuses_an_unknown_name():
@@ -73,37 +97,17 @@ def test_framed_documents_are_sent_resolved(module):
     assert calls and all(c.startswith("resolve(") for c in calls), calls
 
 
-def _lum(h: str) -> float:
-    c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
-    c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
-    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
-
-
-def _contrast(a: str, b: str) -> float:
-    x, y = sorted((_lum(a), _lum(b)), reverse=True)
-    return (x + 0.05) / (y + 0.05)
-
-
 def test_every_text_grey_is_readable_on_white_and_the_subtle_fill():
     """WCAG AA for small text, 4.5:1 (audit F29): the faint grey was 3.5:1."""
     from src.ui.tokens import PALETTE
     for name in ("ink", "ink_2", "text_2", "muted", "muted_2", "faint", "up", "down", "caution"):
         for ground in ("white", "subtle"):
-            assert _contrast(PALETTE[name], PALETTE[ground]) >= 4.5, (name, ground)
+            assert contrast(PALETTE[name], PALETTE[ground]) >= 4.5, (name, ground)
 
 
 def test_no_colour_literals_outside_the_tokens():
     """Audit F77: every colour is a token, so one file changes the theme."""
-    import re
-    from pathlib import Path
-    ui = Path(__file__).resolve().parent.parent / "src" / "ui"
-    offenders = []
-    for f in _code(ui):
-        if f.name == "tokens.py":
-            continue
-        for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
-            if re.search(r"#[0-9A-Fa-f]{6}\b", line) and "noqa: colour" not in line:
-                offenders.append(f"{f.name}:{n}")
+    offenders = sorted({f"{p.name}:{n}" for p, n, _, line in _hex_literals() if "noqa: colour" not in line})
     assert not offenders, offenders
 
 
@@ -112,17 +116,10 @@ def test_every_colour_variable_used_is_a_palette_token():
     alias layer inside the stylesheet (design audit, 8 Nov 2026). It resolved on
     the page but not in a chart or a framed table, where tokens.resolve() reads
     PALETTE and raises KeyError on an unknown name. One naming now."""
-    import re
-    from pathlib import Path
-
-    from src.ui.tokens import PALETTE
-
-    root = Path(__file__).resolve().parents[1] / "src"
     used = {}
-    for f in _code(root):
-        for n, line in enumerate(f.read_text().splitlines(), 1):
-            for name in re.findall(r"var\(--c-([A-Za-z0-9_-]+)", line):
-                used.setdefault(name, f"{f.relative_to(root)}:{n}")
+    for p, n, kind, name in _theme_vars():
+        if kind == "c":
+            used.setdefault(name, f"{p.relative_to(ROOT)}:{n}")
     unknown = {k: v for k, v in used.items() if k not in PALETTE}
     assert not unknown, f"colour variables that PALETTE does not define: {unknown}"
 
@@ -141,11 +138,11 @@ def test_the_theme_file_is_the_only_place_sizes_are_set():
         "theme.py": 0, "page.css": 0, "page_kit.py": 0, "components.py": 0, "screener_table.py": 0,
     }
     for name, allowed in budget.items():
-        found = re.findall(r"font-size:\s*[\d.]+px", (ui / name).read_text())
+        found = re.findall(r"font-size:\s*[\d.]+px", (ui / name).read_text(encoding="utf-8"))
         assert len(found) <= allowed, (
             f"{name}: {len(found)} literal font sizes, budget {allowed}. "
             f"Use var(--fs-…) from src/ui/tokens.py: {found[allowed:]}")
-    views = sum(len(re.findall(r"font-size:\s*[\d.]+px", f.read_text()))
+    views = sum(len(re.findall(r"font-size:\s*[\d.]+px", f.read_text(encoding="utf-8")))
                 for f in (ui / "views").glob("*.py"))
     assert views <= 39, f"views carry {views} literal font sizes, budget 39"
 
@@ -153,18 +150,12 @@ def test_the_theme_file_is_the_only_place_sizes_are_set():
 def test_every_theme_variable_used_is_defined():
     """A size, space, corner or shadow variable that PALETTE's siblings do not
     define would resolve to nothing in a framed table or a chart."""
-    import re
-    from pathlib import Path
-
     from src.ui import tokens
 
     groups = {"c": tokens.PALETTE, "fs": tokens.TYPE, "sp": tokens.SPACE,
               "r": tokens.RADIUS, "sh": tokens.SHADOW}
-    root = Path(__file__).resolve().parents[1] / "src"
     unknown = {}
-    for f in _code(root):
-        for n, line in enumerate(f.read_text().splitlines(), 1):
-            for kind, name in re.findall(r"var\(--(c|fs|sp|r|sh)-([A-Za-z0-9_]+)", line):
-                if name not in groups[kind]:
-                    unknown[f"--{kind}-{name}"] = f"{f.relative_to(root)}:{n}"
+    for p, n, kind, name in _theme_vars():
+        if name not in groups[kind]:
+            unknown[f"--{kind}-{name}"] = f"{p.relative_to(ROOT)}:{n}"
     assert not unknown, f"theme variables that tokens.py does not define: {unknown}"

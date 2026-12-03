@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 
 from src.ui import screener_table, tokens
+from tests._colour import contrast
 
 ROOT = Path(__file__).resolve().parents[1]
 THEME = (ROOT / "src" / "ui" / "theme.py").read_text(encoding="utf-8") + (ROOT / "src" / "ui" / "page.css").read_text(encoding="utf-8")
@@ -43,18 +44,6 @@ def test_no_redesigned_text_is_smaller_than_11px(name):
     assert not small, f"{name}: font sizes under 11px: {small}"
 
 
-def _luminance(hex_colour: str) -> float:
-    h = hex_colour.lstrip("#")
-    chans = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
-    lin = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in chans]
-    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
-
-
-def _contrast(fg: str, bg: str) -> float:
-    a, b = sorted((_luminance(fg), _luminance(bg)), reverse=True)
-    return (a + 0.05) / (b + 0.05)
-
-
 # Every colour the redesign sets text in, and the surfaces it sets it on, read from the palette
 # (src/ui/tokens.py), so a token change is what gets measured (S264 T03-014: these were retyped hex
 # values, which stayed green when a token moved). Paper B · Ledger, white ground (owner, 7 Nov 2026).
@@ -69,11 +58,11 @@ CHIPS = (("up", "up_tint"), ("down", "down_tint"), ("ink", "fill"),
 @pytest.mark.parametrize("fg", TEXT_COLOURS)
 @pytest.mark.parametrize("bg", SURFACES)
 def test_every_text_colour_meets_4_5_to_1(fg, bg):
-    ratio = _contrast(tokens.PALETTE[fg], tokens.PALETTE[bg])
+    ratio = contrast(tokens.PALETTE[fg], tokens.PALETTE[bg])
     assert ratio >= 4.5, f"{fg} on {bg}: {ratio:.2f}:1"
 
 
 @pytest.mark.parametrize("fg,bg", CHIPS)
 def test_the_chips_keep_their_contrast_on_their_tints(fg, bg):
-    ratio = _contrast(tokens.PALETTE[fg], tokens.PALETTE[bg])
+    ratio = contrast(tokens.PALETTE[fg], tokens.PALETTE[bg])
     assert ratio >= 4.5, f"{fg} on {bg}: {ratio:.2f}:1"
