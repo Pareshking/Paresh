@@ -19,7 +19,7 @@ def model_plan(book: pd.DataFrame, record: dict | None, rank_df: pd.DataFrame, a
     weights it strikes. Between the six-monthly resets the kept names keep their drift up
     to the hold cap and each buy gets the record's buy size (owner, 8 Nov 2026)."""
     from src.engine.backtester import _hold_cap_on
-    from src.ui.views.actions_view import _book_equity
+    from src.ui.book_series import book_equity
 
     cfg = TRACK_RECORD_CONFIG
     symbols = [] if book is None or book.empty else book["Symbol"].tolist()
@@ -30,8 +30,9 @@ def model_plan(book: pd.DataFrame, record: dict | None, rank_df: pd.DataFrame, a
     if held and standing is None:
         raise ValueError("The model book has no fill date, so its held weights cannot be read; "
                          "the plan would fall back to equal weight (current_book sets book.attrs['fill_date'])")
-    buy_w = (fixed_buy_weight(_book_equity(book, record, rank_df, adj_close, benchmark_close, system),
-                              resets, float(cfg.get("buy_size") or 0.05)) if held else None)
+    # The record's buy size as set: `or 0.05` turned a size of 0 into 5% (S264 C06-021).
+    buy_w = (fixed_buy_weight(book_equity(book, record, rank_df, adj_close, benchmark_close, system),
+                              resets, float(cfg["buy_size"])) if held else None)
     return plan_rebalance(rank_df, symbols, top_n=int(cfg["top_n"]), buffer_n=int(cfg["buffer_n"]),
                           stock_cap=float(cfg["stock_cap"]), sector_cap=float(cfg["sector_cap"]),
                           standing=standing, hold_cap=cfg.get("hold_cap") if held else None, buy_weight=buy_w)
