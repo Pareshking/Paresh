@@ -21,6 +21,7 @@ import numpy as np
 import pandas as pd
 
 from src.core.config import HIGH_52W_MIN_OBSERVATIONS
+from src.core.ticks import is_tick_true
 from src.ui.formats import fixed as _fixed   # half away from zero (glossary 12); formats has no streamlit import
 
 # A holding is flagged "watch" inside these margins.
@@ -46,8 +47,7 @@ class Rules:
 def _flag(series: pd.Series | None, index) -> pd.Series:
     if series is None:
         return pd.Series(False, index=index)
-    return series.map(lambda v: str(v).strip().lower() in ("true", "1", "yes", "✓", "✅", "y")
-                      if not isinstance(v, (bool, np.bool_)) else bool(v)).astype(bool)
+    return series.map(is_tick_true).astype(bool)
 
 
 def qualified_ranks(rank_df: pd.DataFrame) -> pd.Series:

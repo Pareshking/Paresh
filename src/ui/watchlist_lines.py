@@ -182,7 +182,7 @@ def book_plan(rank_df: pd.DataFrame, prices: pd.DataFrame | None, benchmark_clos
 # ── The grouped table ────────────────────────────────────────────────────────
 
 def _tick(v) -> bool:
-    from src.ui.theme import is_tick_true
+    from src.core.ticks import is_tick_true
     return bool(is_tick_true(v))
 
 

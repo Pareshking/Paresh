@@ -35,7 +35,8 @@ from src.ui.tokens import resolve
 
 from src.ui.system_param import stock_href
 from src.ui.system_param import suffix as system_suffix
-from src.ui.theme import _spark_window_key, is_tick_true
+from src.core.ticks import is_tick_true
+from src.ui.theme import _spark_window_key
 from src.ui import formats as _fmt
 from src.ui.industry_names import short_industry
 

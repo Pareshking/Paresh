@@ -13,7 +13,7 @@ import streamlit as st
 from src.core.market_time import PRICES_DUE
 from src.core.types import MarketRegime, RegimeData, SignalAlert
 from src.engine.momentum import NEAR_HIGH_GAP_PCT
-from src.ui.theme import is_tick_true
+from src.core.ticks import is_tick_true
 from src.loaders.app_pack import resolve as _pack
 
 

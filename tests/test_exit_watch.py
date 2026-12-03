@@ -134,3 +134,43 @@ def test_s264_c04_042_one_cushion_one_rounding_and_the_rules_session_count():
     rooms = ew._rooms({"EMA cushion": 0.0125, "High cushion": 0.0125}, ew.Rules())
     assert [r[2] for r in rooms] == ["1.3%", "1.3%"]
     assert ew.HIGH_SESSIONS == stock_lines.HIGH_SESSIONS == HIGH_52W_MIN_OBSERVATIONS
+
+
+def _old_flag(v) -> bool:
+    """exit_watch._flag's own copy of the tick set, as it was before S264 C07-008."""
+    import numpy as np
+    if isinstance(v, (bool, np.bool_)):
+        return bool(v)
+    return str(v).strip().lower() in ("true", "1", "yes", "✓", "✅", "y")
+
+
+def test_exit_watch_decodes_ticks_with_the_one_decoder():
+    # S264 C07-008: exit_watch kept its own copy of the tick set; it now uses src.core.ticks.
+    import ast
+    from pathlib import Path
+
+    from src.core.ticks import is_tick_true
+    from src.engine import exit_watch as ew
+
+    assert ew.is_tick_true is is_tick_true
+    tree = ast.parse(Path(ew.__file__).read_text(encoding="utf-8"))
+    literals = {n.value for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, str)}
+    assert not {"✓", "✅"} & literals, "exit_watch keeps its own tick set"
+    root = Path(ew.__file__).resolve().parents[2]
+    homes = [p.relative_to(root).as_posix() for p in sorted((root / "src").rglob("*.py"))
+             if any(isinstance(n, ast.FunctionDef) and n.name == "is_tick_true"
+                    for n in ast.parse(p.read_text(encoding="utf-8")).body)]
+    assert homes == ["src/core/ticks.py"]
+
+
+def test_the_one_decoder_reads_every_cell_as_the_old_copy_did():
+    import numpy as np
+
+    from src.engine.exit_watch import _flag
+
+    cells = [True, False, np.True_, np.False_, "✅", " ✓ ", "true", "TRUE", "Yes", "y", "Y ", "1", 1, 0,
+             None, np.nan, "", "❌", "False", 1.0, "no"]
+    got = _flag(pd.Series(cells, dtype=object), range(len(cells)))
+    assert got.dtype == bool
+    assert got.tolist() == [_old_flag(v) for v in cells]
+    assert _flag(pd.Series([], dtype=str), []).dtype == bool        # an empty frame gives a bool mask

@@ -14,24 +14,6 @@ from src.ui import formats as _fmt
 
 
 
-TICK_TRUE = frozenset({"✅", "✓", "TRUE", "1", "YES", "Y"})  # the same set as exit_watch._flag (S154)
-
-
-def is_tick_true(value) -> bool:
-    """Whether a qualification cell means "yes".
-
-    "Above 50 EMA" and "Near 52W High" carry tick marks, not booleans, so every
-    consumer has to decode them. Defined once here -- the leaf module both the
-    components layer and the row renderers can import -- because the copies
-    drifted apart before: one of them omitted .strip(), and the vectorised
-    copies used .map(), which preserves the source dtype on an empty frame and
-    produced a str-dtype mask that crashed the Qualified tab.
-    """
-    return value is True or (
-        value is not None and str(value).strip().upper() in TICK_TRUE
-    )
-
-
 # The serif's @font-face rules, read once from static/fonts.css (see
 # tokens.serif_face_css for why they are inline rather than imported).
 _SERIF_FACES = serif_face_css(

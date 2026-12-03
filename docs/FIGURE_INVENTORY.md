@@ -122,7 +122,7 @@ names saved, so every column is the Screener's; its plan lines are `ui.model_pla
 Dashboard reads the calendar year too (`_from_high_series`, owner 24 Nov: "Use calendar date
 everywhere"). 2: Sectors prints with `formats` (glossary 12). 3: "All ranked stocks" counts every
 ranked stock (`test_a_ranked_stock_without_an_industry_counts_on_every_page`). 4: `exit_watch._flag`
-and `theme.is_tick_true` read the same ticks, "✓" and "✅" (the test runs both). The text below is
+and the pages read the ticks with one decoder, `src/core/ticks.py` (`is_tick_true`: "✓" and "✅"; S264 C07-008). The text below is
 the finding as written on 24 Nov.
 
 1. **Nifty 500 from its 52W high, Dashboard against Market.** The Dashboard's "Sharp rebound" row
