@@ -419,10 +419,6 @@ def footer(p: Plan) -> list:
     return [f'<p class="dh-foot">{e(_fmt.foot_line(p.rank_df, p.as_of))}</p>']   # one function (S203 cm.foot.1)
 
 
-def page_parts(p: Plan) -> list:
-    return header(p) + section_change(p) + section_sell(p) + section_buy(p) + section_after(p) + section_hold(p) + footer(p)
-
-
 AC_CSS = """
 .ac-sym{font-family:var(--font-mono);font-weight:600;color:var(--c-ink);text-decoration:none}
 .ac-ind{font-weight:400;color:var(--c-muted)}
@@ -665,4 +661,4 @@ def render(rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmark_close, syst
     emit(footer(p))
 
 
-__all__ = ["render", "gather", "page_parts", "basket", "Plan", "html_of"]
+__all__ = ["render", "gather", "basket", "Plan", "html_of"]
