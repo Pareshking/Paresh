@@ -21,11 +21,14 @@ import pandas as pd
 import streamlit as st
 
 from src.core.market_time import ist_now
+from src.engine.extra_universe import SYSTEM_NAMES
 from src.ui import formats, watchlist_store
+from src.ui import page_kit as kit
 from src.ui import watchlist_lines as wl
 from src.ui.components import gap_count, render_data_quality_footer
 from src.ui.export import csv_bytes
 from src.ui.screener_table import render_screener_table
+from src.ui.views.dashboard_home_view import emit
 
 e = html.escape
 
@@ -79,7 +82,7 @@ def _replace(old: str, new: str) -> None:
 
 
 @st.cache_data(show_spinner=False, ttl=3600)
-def _nse_lists() -> tuple[pd.DataFrame, set]:
+def nse_lists() -> tuple[pd.DataFrame, set]:
     """NSE's ticker changes and the symbols it lists today (data/reference/nse)."""
     from src.loaders import nse_identity
     return nse_identity.symbol_changes(), set(nse_identity.current_isins().values())
@@ -104,15 +107,6 @@ WL_CSS = """
 .wl-list{margin:0;padding-left:18px;font-size:var(--fs-13)}
 @media (max-width:640px){.wl-phone{display:block}.wl-tab td,.wl-tab th{padding:6px 4px}}
 """
-
-
-def _emit(parts: list) -> None:
-    from src.ui.views.dashboard_home_view import emit
-    emit(parts)
-
-
-def _kick(text: str) -> str:
-    return f'<p class="dh-kick">{e(text)}</p>'
 
 
 def _universe(system_name: str, ranked_name: str | None) -> str:
@@ -170,7 +164,7 @@ def render_watchlist_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame | None 
     else:
         title = wl.title(matched, len(user_symbols), plan, ln)
         lede = f"{when} {wl.plan_sentence(matched, plan)}"
-    _emit([f'<div class="wl-head"><p class="qp-kick">Watchlist</p>'
+    emit([f'<div class="wl-head"><p class="qp-kick">Watchlist</p>'
            f'<h1 class="dh-h1 wl-title">{title}</h1><p class="dh-lede">{e(lede)}</p></div>'])
 
     current = ", ".join(user_symbols)
@@ -208,7 +202,7 @@ def render_watchlist_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame | None 
                                f"watchlist_momentum_{ist_now():%Y%m%d}.csv", "text/csv",
                                key="dl_wl_csv", icon=":material/download:")
     if user_symbols:
-        _emit(['<p class="wl-kept">Kept in this browser only. Search a stock by name, or press “Add to watchlist” on its page, to add it; '
+        emit(['<p class="wl-kept">Kept in this browser only. Search a stock by name, or press “Add to watchlist” on its page, to add it; '
                'clear the box and save to empty the list.</p>'])
 
     # The empty list used to `return` here, which is why Watchlist was the only
@@ -216,7 +210,7 @@ def render_watchlist_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame | None 
     # page ends the same way, the empty state too.
     if user_symbols:
         if matched.empty:
-            _emit(_sec_lines_empty(universe))
+            emit(_sec_lines_empty(universe))
         else:
             _lines_section(matched, prices, plan, ln, len(rank_df))
         missing = [s for s in user_symbols if s not in set(rank_df["Symbol"])]
@@ -225,27 +219,27 @@ def render_watchlist_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame | None 
         if not matched.empty and plan is not None:
             _fill_section(matched, plan)
 
-    _emit([f'<p class="dh-foot">{e(_foot(as_of, user_symbols, matched, rank_df))}</p>'])
+    emit([f'<p class="dh-foot">{e(_foot(as_of, user_symbols, matched, rank_df))}</p>'])
     # No `as_of`: the page's own foot line above carries "Data to <date> · NSE" (S173 rule 7).
     render_data_quality_footer()
 
 
 def _sec_lines_empty(universe: str) -> list:
-    return ['<section class="dh-sec">', _kick("Against the book's lines"),
+    return ['<section class="dh-sec">', kit.kick("Against the book's lines"),
             f'<h2 class="dh-h2">None of your symbols is ranked in {e(wl.fmt_system(universe))}.</h2>', "</section>"]
 
 
 def _lines_section(matched: pd.DataFrame, prices, plan, ln, n_ranked: int) -> None:
-    from src.ui.views.ranking_view import _month_ago
+    from src.ui.views.ranking_view import month_ago
     table, heads = wl.grouped(matched, plan, ln)
     plan_label = wl.fmt_day(plan.check) if plan is not None else "Plan"
-    _emit(['<section class="dh-sec">', _kick("Against the book's lines"),
+    emit(['<section class="dh-sec">', kit.kick("Against the book's lines"),
            f'<h2 class="dh-h2">{e(wl.lines_heading(table, plan, ln))}</h2>',
            f'<p class="dh-note">Your stocks in rank order, grouped by where they sit against the book\'s lines: '
            f'it buys the top {ln.buy} qualified and keeps a holding while it is in the top {ln.keep}.</p>',
            "</section>"])
     render_screener_table(table, prices, "Watchlist", groups=heads, plan_label=plan_label)
-    d3, d1 = _month_ago(prices, 3), _month_ago(prices, 1)
+    d3, d1 = month_ago(prices, 3), month_ago(prices, 1)
     trail = (f"on {wl.fmt_day(d3)} and {wl.fmt_day(d1)}" if d3 is not None and d1 is not None
              else "3 months and a month ago")
     n = len(table)
@@ -261,7 +255,7 @@ def _lines_section(matched: pd.DataFrame, prices, plan, ln, n_ranked: int) -> No
          "<b>Held:</b> in the model book."),
         "A click on a heading sorts every stock and drops the groups; Rank brings them back.",
     ]
-    _emit([f'<p class="dh-note wl-phone">On a wider screen: rank among the {n_ranked:,} ranked stocks, the trail 3M and 1M ago, '
+    emit([f'<p class="dh-note wl-phone">On a wider screen: rank among the {n_ranked:,} ranked stocks, the trail 3M and 1M ago, '
            'returns, filters and the 60-day line.</p>',
            '<div class="wl-keys">' + "".join(f"<p>{k}</p>" for k in keys) + "</div>"
            if n else ""])
@@ -271,7 +265,7 @@ def _not_ranked_section(missing: list, full: pd.DataFrame, universe: str, member
     from urllib.parse import quote
 
     from src.ui.system_param import suffix
-    changes, listed = _nse_lists()
+    changes, listed = nse_lists()
     others = {}
     try:
         others = other_rankings() if callable(other_rankings) else (other_rankings or {})
@@ -285,12 +279,12 @@ def _not_ranked_section(missing: list, full: pd.DataFrame, universe: str, member
     for r in rows:
         where = e(r.where)
         if r.kind == wl.ELSEWHERE and r.system:
-            sys_key = {v: k for k, v in _system_names().items()}.get(r.system)
+            sys_key = {v: k for k, v in dict(SYSTEM_NAMES).items()}.get(r.system)
             if sys_key:
                 href = f"screener?stock={quote(r.symbol, safe='')}{suffix(sys_key)}"
                 where += f' <a href="{e(href)}" target="_self">{e(r.link_label)}</a>'
         body.append(f'<tr><th scope="row">{e(r.symbol)}</th><td>{e(r.why)}</td><td>{where}</td></tr>')
-    _emit(['<section class="dh-sec">', _kick("Not ranked"),
+    emit(['<section class="dh-sec">', kit.kick("Not ranked"),
            f'<h2 class="dh-h2">{e(wl.not_ranked_heading(rows, universe))}</h2>',
            '<div class="wl-wrap"><table class="wl-tab"><thead><tr><th scope="col">Symbol</th>'
            '<th scope="col">Why it is not here</th><th scope="col">Where it is</th></tr></thead>'
@@ -304,18 +298,13 @@ def _not_ranked_section(missing: list, full: pd.DataFrame, universe: str, member
                           help=f"Puts {r.replace_with} in place of {r.symbol} on your list.")
 
 
-def _system_names() -> dict:
-    from src.engine.extra_universe import SYSTEM_NAMES
-    return dict(SYSTEM_NAMES)
-
-
 def _fill_section(matched: pd.DataFrame, plan) -> None:
     """Actions row 28's check, run for the listed stocks: board meetings and ex-dates
     from the day after the data to the fill, in Actions' own words for its limits."""
     from src.engine import results_calendar as rc
-    from src.ui.views.actions_page import _events
+    from src.ui.views.actions_page import events_before_fill
     syms = matched["Symbol"].astype(str).tolist()
-    events, note = _events(syms, set(plan.sells), set(plan.buys), plan.as_of, plan.fill)
+    events, note = events_before_fill(syms, set(plan.sells), set(plan.buys), plan.as_of, plan.fill)
     role = {wl.BUY: "to buy", wl.SELL: "to sell", wl.HOLD: "held", wl.NEXT: "next in line"}
     items = "".join(
         f"<li><b>{e(str(sym))}</b>"
@@ -324,7 +313,7 @@ def _fill_section(matched: pd.DataFrame, plan) -> None:
     cal = rc.load()
     rep = rc.for_book(cal, syms, [], plan.as_of + pd.Timedelta(days=1)) if cal is not None else None
     past = wl.reported_sentence(rep.reported if rep is not None else None, len(syms))
-    _emit(['<section class="dh-sec">', _kick("Before the fill"),
+    emit(['<section class="dh-sec">', kit.kick("Before the fill"),
            f'<h2 class="dh-h2">{e(wl.fill_heading(events, plan.fill))}</h2>',
            f'<ul class="wl-list">{items}</ul>' if items else "",
            f'<p class="dh-note">{e((past + " ") if past else "")}{e(note)}</p>', "</section>"])

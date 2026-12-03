@@ -49,13 +49,6 @@ IX_CSS = """
 """
 
 
-def _d(day: pd.Timestamp) -> str:
-    return f"{day:%-d %b}"
-
-
-def _dy(day: pd.Timestamp) -> str:
-    return f"{day:%-d %b %Y}"
-
 
 # NSE's P/B basis changes (DATA_CORRECTNESS); the P/E's is ip.PE_FROM. The page's dates are read from these and from
 # the earnings file's rules (er.PARTIAL_SHARE, er.COMPLETE_SHARE, er.EX_TATA), never typed (S264 C08-054).
@@ -82,13 +75,6 @@ def _quarter_list(quarters, last_join: str) -> str:
 
 def _short(name: str) -> str:
     return name.replace("Nifty India Corporate Group Index - ", "").replace("NIFTY", "Nifty")
-
-
-def _ord(v: float) -> str:
-    """A percentile as an ordinal, half up like every other percentile on the page (glossary 12): 79.5 -> "80th"."""
-    n = int(_fmt.half_up(v))
-    suf = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
-    return f"{n}{suf}"
 
 
 def _kt(v: float | None) -> str:
@@ -119,7 +105,7 @@ def head_lede(n50: ip.Valuation | None, s250: ip.Valuation | None) -> str:
     if not (n50 and s250):
         return "NSE's index P/Es are not in yet."
     return (f"The Nifty 50 trades at {_fmt.fixed(n50.pe_now, 1)} times trailing earnings, {_pct_word(n50)} since "
-            f"{_dy(n50.since)}; the Nifty Smallcap 250, at {_fmt.fixed(s250.pe_now, 1)}, is {_pct_word(s250, True)}. "
+            f"{_fmt.date(n50.since)}; the Nifty Smallcap 250, at {_fmt.fixed(s250.pe_now, 1)}, is {_pct_word(s250, True)}. "
             "A P/E says what you are paying, not what happens next.")
 
 
@@ -149,7 +135,7 @@ def section_pe_feature(f: ip.Frames) -> list:
     if x is None:
         return []
     f1 = lambda v: _fmt.fixed(v, 1)  # noqa: E731
-    since = _dy(x["since"])
+    since = _fmt.date(x["since"])
     left = [f'<div class="dh-sec ix-feat">{KICK.format("Nifty 50 P/E")}<p class="ix-big">{f1(x["now"])}</p>'
             f'<p class="dh-note">times earnings, {_fmt.date(x["day"])}</p>'
             f'<p class="ix-feat-t">{e(record_line.words(x, f1, since))}</p></div>']
@@ -171,12 +157,12 @@ def _young_row(y: ip.YoungValuation) -> tuple[dict, list, str]:
     """A chart row, a table row and the one sentence for an index whose P/E record is too short."""
     pb = "–" if y.pb_now is None else _fmt.fixed(y.pb_now, 2)
     dy = "–" if y.dy_now is None else f"{_fmt.fixed(y.dy_now, 1)}%"
-    row = {"name": y.name, "sub": f"P/E in NSE’s files from {_dy(y.first)}", "bar": None, "ago": None,
+    row = {"name": y.name, "sub": f"P/E in NSE’s files from {_fmt.date(y.first)}", "bar": None, "ago": None,
            "vals": [mw.DASH, mw.DASH, _fmt.fixed(y.pe_now, 2), mw.DASH], "cls": ["muted", "muted", "b", "muted"],
            "read": [[_fmt.fixed(y.pe_now, 2), "P/E now"], [pb, "P/B"], [dy, "dividend yield"]]}
     table = [y.name, _fmt.fixed(y.pe_now, 2), pb, dy, mw.DASH, mw.DASH, mw.DASH]
     note = (f" {mw.DASH} for the {y.name}: {mw.index_too_new()} for a percentile or a past reading (NSE’s daily files "
-            f"carry its P/E from {_dy(y.first)}).")
+            f"carry its P/E from {_fmt.date(y.first)}).")
     return row, table, note
 
 
@@ -197,9 +183,9 @@ def valuation_headline(n50: ip.Valuation | None, s250: ip.Valuation | None) -> s
     from the data."""
     since = (n50 or s250).since if (n50 or s250) else ip.PE_FROM
     if not (n50 and s250):
-        return f"Each index's P/E against its own past since {_dy(since)}."
+        return f"Each index's P/E against its own past since {_fmt.date(since)}."
     small = _against_past(s250.pct_now).replace(" of days", "")
-    return (f"At {_fmt.fixed(n50.pe_now, 1)} times earnings, the Nifty 50 is {_against_past(n50.pct_now)} since {_dy(since)}. "
+    return (f"At {_fmt.fixed(n50.pe_now, 1)} times earnings, the Nifty 50 is {_against_past(n50.pct_now)} since {_fmt.date(since)}. "
             f"The Nifty Smallcap 250 is {small}.")
 
 
@@ -209,8 +195,8 @@ def spread_headline(vals: list[ip.Valuation]) -> str:
     if len(vals) < 3:
         return ""
     lo, hi = min(vals, key=lambda v: v.pct_now), max(vals, key=lambda v: v.pct_now)
-    return (f"Against its own past, the {lo.name} is the cheapest, at the {_ord(lo.pct_now)} percentile; "
-            f"the {hi.name} the dearest, at the {_ord(hi.pct_now)}.")
+    return (f"Against its own past, the {lo.name} is the cheapest, at the {_fmt.ordinal(lo.pct_now)} percentile; "
+            f"the {hi.name} the dearest, at the {_fmt.ordinal(hi.pct_now)}.")
 
 
 def _pe_card(f: ip.Frames, v: ip.Valuation) -> str:
@@ -227,7 +213,7 @@ def _pe_card(f: ip.Frames, v: ip.Valuation) -> str:
     words = ("at its median" if _fmt.half_up(v.pct_now) == 50
              else f'{side} than on <b class="{cls}">{share}%</b> of days' if cls else f"{side} than on {share}% of days")
     svg = record_line.spark_svg([round(float(x), 2) for x in wk], (q25, q75), now_cls=cls.replace("dh-", ""),
-                                aria=f"{v.name} P/E each week since {_dy(v.since)}")
+                                aria=f"{v.name} P/E each week since {_fmt.date(v.since)}")
     return (f'<div class="ix-card"><p class="ix-card-n">{e(v.name)}</p><p class="ix-card-v">{_fmt.fixed(v.pe_now, 1)}'
             f'<span> P/E</span></p><p class="ix-card-s">{words} since {v.since:%b %Y}; usual {_fmt.fixed(q25, 1)} to '
             f'{_fmt.fixed(q75, 1)}</p>{svg}</div>')
@@ -238,11 +224,11 @@ def section_valuation(f: ip.Frames, vals: list[ip.Valuation], m1: pd.Timestamp, 
     by = {v.key: v for v in vals}
     n50, s250 = by.get("nifty_50"), by.get("nifty_smallcap_250")
     h2 = spread_headline(vals) or valuation_headline(n50, s250)
-    rows = [{"name": v.name, "sub": f"percentile since {_dy(v.since)}", "bar": round(v.pct_now, 1), "ago": round(v.pct_1m, 1),
+    rows = [{"name": v.name, "sub": f"percentile since {_fmt.date(v.since)}", "bar": round(v.pct_now, 1), "ago": round(v.pct_1m, 1),
              "vals": [_fmt.fixed(v.pe_3m, 2), _fmt.fixed(v.pe_1m, 2), _fmt.fixed(v.pe_now, 2), _share(v.pct_now)],
              "cls": ["muted", "muted", "b", ""],
-             "read": [[_fmt.fixed(v.pe_now, 2), "P/E now"], [_ord(v.pct_now), "percentile"],
-                      [_ord(v.pct_1m), "a month ago"], [_fmt.fixed(v.pb_now, 2), "P/B"], [f"{_fmt.fixed(v.dy_now, 1)}%", "dividend yield"]]}
+             "read": [[_fmt.fixed(v.pe_now, 2), "P/E now"], [_fmt.ordinal(v.pct_now), "percentile"],
+                      [_fmt.ordinal(v.pct_1m), "a month ago"], [_fmt.fixed(v.pb_now, 2), "P/B"], [f"{_fmt.fixed(v.dy_now, 1)}%", "dividend yield"]]}
             for v in vals]
     young_table, young_note = None, ""
     if young is not None and young.key not in by:
@@ -250,14 +236,14 @@ def section_valuation(f: ip.Frames, vals: list[ip.Valuation], m1: pd.Timestamp, 
         # After the broad market rows (Nifty 50, Nifty 500, Nifty Total Market), before the sizes.
         at = next((i + 1 for i, v in enumerate(vals) if v.key == "nifty_total_market"), len(rows))
         rows.insert(at, yrow)
-    spec = {"label": "Index", "barHead": f"Percentile of P/E since {ip.PE_FROM.year}", "head": [_d(m3), _d(m1), "Now", "Pctile"],
+    spec = {"label": "Index", "barHead": f"Percentile of P/E since {ip.PE_FROM.year}", "head": [_fmt.date(m3, short=True), _fmt.date(m1, short=True), "Now", "Pctile"],
             "rows": rows, "lo": 0, "hi": 100, "step": 2, "lines": [25, 75], "rest": "Latest · the first row"}
     parts = [f'<div class="dh-sec">{KICK.format("Valuation")}<h2 id="s-valuation" class="dh-h2">{e(h2)}</h2>'
-             f'<p class="dh-note">P/E is NSE\'s trailing price to earnings. The percentile counts days from {_dy(ip.PE_FROM)}, when '
+             f'<p class="dh-note">P/E is NSE\'s trailing price to earnings. The percentile counts days from {_fmt.date(ip.PE_FROM)}, when '
              'NSE changed the earnings basis (the Nifty 50 went from 40.4 to 33.2 overnight with the price flat), so older '
              'readings are a different measure. Dashed lines mark the middle half; the triangle is a month ago. Each line is '
              '2 percentile points. Describing is not forecasting: this is not a forecast of returns. P/B gets no percentile: '
-             f'its basis changed on {_dy(PB_BREAKS[0])} and again on {_dy(PB_BREAKS[1])}.{e(young_note)}</p></div>',
+             f'its basis changed on {_fmt.date(PB_BREAKS[0])} and again on {_fmt.date(PB_BREAKS[1])}.{e(young_note)}</p></div>',
              Chart("trows", spec, {"label": f"P/E of {_WORDS.get(len(rows), len(rows))} broad indices",
                                    "note": "Each line is 2 percentile points"}),
              f'<div class="dh-sec dh-sec-cont"><p class="dh-note">Each index\'s weekly P/E since the basis change, the shaded band '
@@ -265,7 +251,7 @@ def section_valuation(f: ip.Frames, vals: list[ip.Valuation], m1: pd.Timestamp, 
     # The Nifty 500's P/E since 2012 moved to "Valuation, the whole record" below, where it is the first index picked
     # (S237 full page: one chart, not two of the same line). The six indices' figures stay here, folded.
     parts += [how("Each of the six indices: NSE's trailing P/E, P/B and dividend yield now, and where its P/E sits among "
-                  f"days since {_dy(ip.PE_FROM)} now, a month ago and 3 months ago.",
+                  f"days since {_fmt.date(ip.PE_FROM)} now, a month ago and 3 months ago.",
                   f"The percentile is the share of days since the {ip.PE_FROM.year} change of basis with a lower P/E: "
                   "above 75, dearer than three days in four. P/B has no percentile, as its basis changed in "
                   f"{PB_BREAKS[0].year} and {PB_BREAKS[1].year}.",
@@ -290,19 +276,14 @@ def earnings_headline(lt: er.Latest, scope: str = "all") -> str:
         return f"Profit growth in {q}."
     verb = "rose" if agg >= 0 else "fell"
     tail = ("" if med is None else
-            f"; the median company's profit {'rose' if med >= 0 else 'fell'} {_pc(abs(med))}")
+            f"; the median company's profit {'rose' if med >= 0 else 'fell'} {_fmt.pct(abs(med), signed_=False, fraction=False)}")
     who = "the Nifty 500's profit" + (" without financials" if scope == "ex_financials" else "")
-    return f"In {q} {who} {verb} {_pc(abs(agg))} from a year earlier{tail}."
-
-
-def _pc(v: float) -> str:
-    """One decimal, rounded half up as every table cell is (30.25 reads 30.3% in the heading and the table alike)."""
-    return f"{_fmt.half_up(v, 1)}%"
+    return f"In {q} {who} {verb} {_fmt.pct(abs(agg), signed_=False, fraction=False)} from a year earlier{tail}."
 
 
 def _source_note(q: str, as_of) -> str:
     return (f"Our calculation from companies' reported results: each company's quarterly results, added up over the "
-            f"companies in the index at the quarter end; last updated {_dy(as_of)}. Profit is "
+            f"companies in the index at the quarter end; last updated {_fmt.date(as_of)}. Profit is "
             f"{PROFIT_WORDS[er.PROFIT]}. Tata Motors, demerged on 1 Oct 2025, is left out of the quarters it would "
             f"distort ({_quarter_list(er.EX_TATA, ', ')}), and Rajesh Exports from every index: its reported revenue, about a third "
             "of the Nifty Microcap 250's, would alone set that index's growth.")
@@ -483,14 +464,14 @@ def styles_headline(sts: list[ip.Style]) -> str:
 
 def section_styles(sts: list[ip.Style], m1: pd.Timestamp, m3: pd.Timestamp) -> list:
     h2 = styles_headline(sts)
-    rows =[{"name": s.style, "sub": f"{s.name} against {s.parent_name} · live since {_dy(s.live)}",
+    rows =[{"name": s.style, "sub": f"{s.name} against {s.parent_name} · live since {_fmt.date(s.live)}",
              "bar": None if s.lead_now is None else round(s.lead_now, 2), "ago": None if s.lead_1m is None else round(s.lead_1m, 2),
              "vals": [sg(s.lead_3m), sg(s.lead_1m), sg(s.lead_now), sg(s.dy_gap)],
              "cls": [_kt(s.lead_3m), _kt(s.lead_1m), _kt(s.lead_now) + " b", "muted"],
              "read": [[sg(s.lead_now) + " pts", "12M lead now", _kt(s.lead_now)], [sg(s.lead_1m) + " pts", "a month ago"],
                       [sg(s.dy_gap) + " pts", "dividend-yield gap, 12M"]]}
             for s in sts]
-    spec = {"label": "Style", "barHead": "Lead over parent, 12 months, pts", "head": [_d(m3), _d(m1), "Now", "Yield gap"],
+    spec = {"label": "Style", "barHead": "Lead over parent, 12 months, pts", "head": [_fmt.date(m3, short=True), _fmt.date(m1, short=True), "Now", "Yield gap"],
             "rows": rows, "lo": -15, "hi": 15, "step": 0.5, "rest": "Latest · the first row"}
     return [f'<div class="dh-sec">{KICK.format("Styles")}<h2 id="s-styles" class="dh-h2">{h2}</h2>'
             '<p class="dh-note">Each style index against the index it picks from: its price return over 12 months minus the '
@@ -541,8 +522,8 @@ def section_lag(sts: list[ip.Style]) -> list:
     body = "".join(
         f'<tr><th scope="row">{e(s.style)}</th>{_num(s.from_peak.iloc[-1], 1, "%")}'
         f'<td class="dh-num">{e(sg(s.worst, 1, "%"))}</td>'
-        f'<td class="dh-num dh-muted">{s.worst_peak:%-d %b %Y} → {s.worst_low:%-d %b %Y}</td>'
-        f'<td class="dh-num dh-muted">{e(_dy(s.recovered)) if s.recovered is not None else "not yet"}</td></tr>' for s in sts)
+        f'<td class="dh-num dh-muted">{e(_fmt.date(s.worst_peak))} → {e(_fmt.date(s.worst_low))}</td>'
+        f'<td class="dh-num dh-muted">{e(_fmt.date(s.recovered)) if s.recovered is not None else "not yet"}</td></tr>' for s in sts)
     table = ('<div class="dh-scroll"><table class="dh-tab dh-tab-s"><thead><tr><th scope="col">Style</th>'
              '<th scope="col" class="dh-num">Now</th><th scope="col" class="dh-num">Max DD, relative</th>'
              '<th scope="col" class="dh-num">Worst, peak → low</th><th scope="col" class="dh-num">Recovered</th></tr></thead>'
@@ -661,7 +642,7 @@ def every_headline(f: ip.Frames, rows: dict[str, list[ip.IndexRow]], as_of: pd.T
     out = []
     tm_close = f.close["nifty_total_market"].dropna() if "nifty_total_market" in f.close else pd.Series(dtype=float)
     if len(tm_close) and tm_close.index[-1] != as_of:
-        out.append(f"Nifty Total Market’s {_d(as_of)} close is not in yet.")
+        out.append(f"Nifty Total Market’s {_fmt.date(as_of, short=True)} close is not in yet.")
     elif len(tm_close):
         tm = ip.ret(tm_close, 12, as_of)
         if tm is not None:
@@ -708,7 +689,7 @@ def section_every(f: ip.Frames, rows: dict[str, list[ip.IndexRow]], as_of: pd.Ti
     h2 = every_headline(f, rows, as_of)
     parts = [f'<div class="dh-sec">{KICK.format("Every index")}<h2 id="s-every" class="dh-h2">{e(h2)}</h2>'
              f'<p class="dh-note">NSE\'s {n} broad, theme and strategy indices, in three families, each sorted by its '
-             f'price return over 12 months. Each window ends on {_dy(as_of)} and starts on the last session on or before the same '
+             f'price return over 12 months. Each window ends on {_fmt.date(as_of)} and starts on the last session on or before the same '
              'date 1, 3, 6, 9 and 12 months back. Indices younger than 12 months are listed last, with their launch date in the 12M column. '
              "NSE's sector indices are on Sectors, beside the sectors they match. Bond, rate, leveraged and inverse "
              f'indices, India VIX and the dollar Nifty are left out.{e(late_txt)}</p></div>']
@@ -763,7 +744,7 @@ def value_history_head(name: str, pe: float | None, pe_pct: float | None, pb: fl
     """The answer first (PAGE_DESIGN §2b): the three readings now and where the P/E sits on its own basis."""
     bits = [b for b in (None if pe is None else f"P/E {_fmt.fixed(pe, 1)}", None if pb is None else f"P/B {_fmt.fixed(pb, 2)}",
                         None if dy is None else f"dividend yield {_fmt.fixed(dy, 1)}%") if b]
-    tail = "" if pe_pct is None else f"; its P/E is higher than on {_share(pe_pct)}% of days since {_dy(ip.PE_FROM)}"
+    tail = "" if pe_pct is None else f"; its P/E is higher than on {_share(pe_pct)}% of days since {_fmt.date(ip.PE_FROM)}"
     return f"{name}: " + ", ".join(bits) + tail
 
 
@@ -773,7 +754,7 @@ VALUE_KICK = f'<div class="dh-sec">{KICK.format("Valuation, the whole record")}<
 def _tm_from(f: ip.Frames) -> str:
     """", 15 Oct 2021": the first P/E in NSE's file for Nifty Total Market (as mk.size.2; S203 ix.val.4)."""
     tm = f.pe["nifty_total_market"].dropna() if "nifty_total_market" in f.pe else pd.Series(dtype=float)
-    return f", {_dy(tm.index[0])}" if len(tm) else ""
+    return f", {_fmt.date(tm.index[0])}" if len(tm) else ""
 
 
 def section_value_history(f: ip.Frames, key: str, kicker: bool = True) -> list:
@@ -786,7 +767,9 @@ def section_value_history(f: ip.Frames, key: str, kicker: bool = True) -> list:
     name = f.names.get(key, key)
     pe_w, pb_w, dy_w = ip.weekly(pe), ip.weekly(pb), ip.weekly(dy)
     pe_new = pe[pe.index >= ip.PE_FROM]
-    pe_pct = float((pe_new < pe_new.iloc[-1]).mean() * 100) if len(pe_new) > 250 else None
+    # The engine's percentile (strictly below today's, as in the table); the heading still waits for a year of
+    # sessions on the current basis before it says one.
+    pe_pct = ip.percentile(pe_new, float(pe_new.iloc[-1])) if len(pe_new) > 250 else None
     parts = [f'<div class="dh-sec{"" if kicker else " dh-sec-cont"}">{KICK.format("Valuation, the whole record") if kicker else ""}<h2 id="s-value-history" class="dh-h2">'
              f'{e(value_history_head(name, pe.iloc[-1] if len(pe) else None, pe_pct, pb.iloc[-1] if len(pb) else None, dy.iloc[-1] if len(dy) else None))}'
              '</h2></div>']
@@ -796,18 +779,18 @@ def section_value_history(f: ip.Frames, key: str, kicker: bool = True) -> list:
         return [] if len(r) < 50 else [{"from": round(float(r.quantile(.25)), 2), "to": round(float(r.quantile(.75)), 2),
                                         "color": "fill", "start": f"{r.index[0]:%Y-%m-%d}"}]
     if len(pe_w):
-        parts += [f'<div class="dh-cap"><b>P/E</b><span>weekly; NSE changed the earnings basis on {_dy(ip.PE_FROM)}</span></div>',
+        parts += [f'<div class="dh-cap"><b>P/E</b><span>weekly; NSE changed the earnings basis on {_fmt.date(ip.PE_FROM)}</span></div>',
                   Chart("lines", {"dates": [f"{d:%Y-%m-%d}" for d in pe_w.index], "yfmt": "num",
-                                  "series": _segments(pe_w, (ip.PE_FROM,), ["P/E, old basis", f"P/E since {_dy(ip.PE_FROM)}"]),
+                                  "series": _segments(pe_w, (ip.PE_FROM,), ["P/E, old basis", f"P/E since {_fmt.date(ip.PE_FROM)}"]),
                                   "bands": band(pe_w, ip.PE_FROM), "levels": [], "range": VALUE_RANGE},
                         {"label": f"{name} P/E, weekly, the {ip.PE_FROM.year} basis change a break"})]
     if len(pb_w):
-        parts += [f'<div class="dh-cap"><b>P/B</b><span>weekly; NSE changed the basis on {_dy(PB_BREAKS[0])} and '
-                  f'{_dy(PB_BREAKS[1])}</span></div>',
+        parts += [f'<div class="dh-cap"><b>P/B</b><span>weekly; NSE changed the basis on {_fmt.date(PB_BREAKS[0])} and '
+                  f'{_fmt.date(PB_BREAKS[1])}</span></div>',
                   Chart("lines", {"dates": [f"{d:%Y-%m-%d}" for d in pb_w.index], "yfmt": "num",
                                   "series": _segments(pb_w, PB_BREAKS, [f"P/B to {PB_BREAKS[0]:%b %Y}",
                                                                          f"P/B {PB_BREAKS[0]:%b %Y} to {PB_BREAKS[1]:%b %Y}",
-                                                                         f"P/B since {_dy(PB_BREAKS[1])}"]),
+                                                                         f"P/B since {_fmt.date(PB_BREAKS[1])}"]),
                                   "bands": band(pb_w, PB_BREAKS[-1]), "levels": [], "range": VALUE_RANGE},
                         {"label": f"{name} P/B, weekly, the {PB_BREAKS[0].year} and {PB_BREAKS[1].year} basis changes breaks"})]
     x = record_line.facts(dy_w, min_days=50) if len(dy_w) else None
@@ -819,8 +802,8 @@ def section_value_history(f: ip.Frames, key: str, kicker: bool = True) -> list:
     parts += [how("NSE's own trailing P/E, price to book and dividend yield for the index, each week. Where NSE changed how "
                   "a measure is worked out, the line breaks and the older stretch is grey: those readings are a different "
                   "measure, and the drop at the change is not a fall in price.",
-                  f"The shaded band is the middle half of weeks on the current basis only (P/E since {_dy(ip.PE_FROM)}, P/B since "
-                  f"{_dy(PB_BREAKS[1])}, dividend yield since Feb 2012). Above the band is dearer than three weeks in four. "
+                  f"The shaded band is the middle half of weeks on the current basis only (P/E since {_fmt.date(ip.PE_FROM)}, P/B since "
+                  f"{_fmt.date(PB_BREAKS[1])}, dividend yield since Feb 2012). Above the band is dearer than three weeks in four. "
                   "The Nifty 500 is picked first, not Nifty Total Market, because NSE's P/E for Nifty Total Market starts "
                   f"at its launch{_tm_from(f)}, and the Nifty 500's line shows the years before the {ip.PE_FROM.year} change of basis.",
                   ["Week", "P/E", "P/B", "Dividend yield, %"],

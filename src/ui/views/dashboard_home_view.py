@@ -2077,11 +2077,6 @@ def _book_sizes(risk) -> dict[str, float]:
     return m
 
 
-def _ordinal(v: float) -> str:
-    n = int(round(v))
-    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
-
-
 def indices_glance_rows(f) -> list[tuple[str, str, str]]:
     """The Indices page in three lines (S170, requirement 17): the Nifty 500's P/E percentile now with 1M and 3M,
     and the styles leading and trailing their parents over 12 months."""
@@ -2090,7 +2085,7 @@ def indices_glance_rows(f) -> list[tuple[str, str, str]]:
     v = next((x for x in ip.valuation(f, ("nifty_500",))), None)
     if v is not None:
         rows.append(("Nifty 500 P/E, percentile since 2021",
-                     f"{_ordinal(v.pct_now)} · 1M {_ordinal(v.pct_1m)} · 3M {_ordinal(v.pct_3m)}", ""))
+                     f"{_fmt.ordinal(v.pct_now)} · 1M {_fmt.ordinal(v.pct_1m)} · 3M {_fmt.ordinal(v.pct_3m)}", ""))
     st_ = sorted((s for s in ip.styles(f) if s.lead_now is not None), key=lambda s: -s.lead_now)
     if st_:
         for word, x in (("Leading", st_[0]), ("Trailing", st_[-1])):

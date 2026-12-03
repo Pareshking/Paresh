@@ -301,12 +301,6 @@ def _range_html(m: mq.Measure) -> str:
             f'<i class="d {m.vote}" style="left:{x(m.now):.1f}%"></i></span>')
 
 
-def _ordinal(n: float) -> str:
-    k = int(round(n))
-    suf = "th" if 10 <= k % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(k % 10, "th")
-    return f"{k}{suf}"
-
-
 # The note's two cut-offs, from `word_for`'s own constants (S203 mk.q.8).
 VERDICT_CUTOFFS = (f"The verdict is at an end when the weighted vote is {mq.END_AT:g} or more either way, "
                    f"leaning at {mq.LEAN_AT:g}.")
@@ -322,7 +316,7 @@ def _glance_card(m: mq.Measure, words: dict) -> str:
         step = max(1, len(ser) // 260)
         line = record_line.spark_svg([round(float(v), 2) for v in ser.iloc[::-1][::step][::-1]], (m.history[1], m.history[2]),
                                      now_cls=tone, aria=f"{m.name}, its record")
-    sub = (f"{_ordinal(m.history[4])} percentile" + (f" since {m.history[5]:%b %Y}" if m.history[5] is not None else "")
+    sub = (f"{_fmt.ordinal(m.history[4])} percentile" + (f" since {m.history[5]:%b %Y}" if m.history[5] is not None else "")
            if m.history else TOO_SHORT)
     vote = f'<span class="qp-g-vote {tone}">{html.escape(words[m.vote])}</span>'
     return (f'<div class="qp-g{" qp-g-p" if m.primary else ""}"><p class="qp-g-n">{html.escape(m.name)}</p>'
@@ -338,7 +332,7 @@ def question_section_html(a: mq.Answer, kind: str, anchor: str) -> str:
         sub = []
         if m.history:
             since = m.history[5]
-            sub.append(f"{_ordinal(m.history[4])} percentile" + (f" since {since:%b %Y}" if since is not None else ""))
+            sub.append(f"{_fmt.ordinal(m.history[4])} percentile" + (f" since {since:%b %Y}" if since is not None else ""))
         sub.append(f"12 months ago {_num(m.year_ago, m.unit)}")
         rows.append(
             f'<tr><td>{html.escape(m.name)}<br><span class="qp-note" style="margin:0">'

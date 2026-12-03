@@ -504,7 +504,7 @@ def gather(source: str, rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmar
         swaps = None
     q = qualified_ranks(rank_df)
     every = sorted(set(symbols) | set(plan.buys))
-    sizes, events, events_note = _sizes(every, as_of), *_events(every, set(plan.sells), set(plan.buys), as_of, fill)
+    sizes, events, events_note = _sizes(every, as_of), *events_before_fill(every, set(plan.sells), set(plan.buys), as_of, fill)
     px = adj_close if adj_close is not None else pd.DataFrame()
     _, trails = di.rank_trails(px, [s for s in symbols if s in px.columns], now=q) if len(px) else ({}, {})
     caveat = " · NSE holidays not yet published" if holiday_caveat(check, fill) else ""
@@ -554,7 +554,7 @@ def _sizes(symbols: list, on: pd.Timestamp) -> dict:
         return {}
 
 
-def _events(symbols: list, sells: set, buys: set, as_of: pd.Timestamp, fill: pd.Timestamp) -> tuple[list, str]:
+def events_before_fill(symbols: list, sells: set, buys: set, as_of: pd.Timestamp, fill: pd.Timestamp) -> tuple[list, str]:
     """Board meetings (NSE's calendar) and ex-dates (NSE's corporate actions) from tomorrow to the fill."""
     import json
     from pathlib import Path

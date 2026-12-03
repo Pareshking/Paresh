@@ -746,7 +746,7 @@ def system_note(system_name: str, ranked, members, *, nano: bool,
     return head, body
 
 
-def _month_ago(adj_close: pd.DataFrame | None, months: int = 1) -> pd.Timestamp | None:
+def month_ago(adj_close: pd.DataFrame | None, months: int = 1) -> pd.Timestamp | None:
     """The session a rank N months ago is read on (the engine's own rule)."""
     if adj_close is None or len(adj_close.index) == 0:
         return None
@@ -760,13 +760,13 @@ def _day(ts: pd.Timestamp | None) -> str:
 
 
 def _trail_words(adj_close: pd.DataFrame | None) -> str:
-    d3, d1 = _month_ago(adj_close, 3), _month_ago(adj_close, 1)
+    d3, d1 = month_ago(adj_close, 3), month_ago(adj_close, 1)
     return f"on {_day(d3)} and {_day(d1)}" if d3 is not None and d1 is not None else "3 months and a month ago"
 
 
 def _movers_heading(adj_close: pd.DataFrame | None) -> str:
     """ "What moved since 19 Oct": the session the 1M rank change counts from."""
-    d = _month_ago(adj_close, 1)
+    d = month_ago(adj_close, 1)
     return "What moved in the last month" if d is None else f"What moved since {_day(d)}"
 
 
@@ -782,7 +782,7 @@ def _top_n() -> tuple[int, int]:
 def screener_title(rank_df: pd.DataFrame, adj_close: pd.DataFrame | None = None) -> str:
     """The answer to "which stocks lead, and which pass the filters?" (S203 sc.head.1): "49 of the top 50 pass
     both filters. 23 of them were not in the top 50 on 19 Oct." Not "can be bought": the book buys only the top
-    {buy} qualified. The date is the session the 1M rank is read on (`_month_ago`), as in the movers section."""
+    {buy} qualified. The date is the session the 1M rank is read on (`month_ago`), as in the movers section."""
     if rank_df is None or rank_df.empty or "Rank" not in rank_df.columns:
         return "No stock is ranked yet."
     now = pd.to_numeric(rank_df["Rank"], errors="coerce")
@@ -801,7 +801,7 @@ def screener_title(rank_df: pd.DataFrame, adj_close: pd.DataFrame | None = None)
     if prev is None or prev.isna().all():
         return head
     new = int((~(prev <= 50)).sum())     # no rank a month ago counts as outside (S193 B5)
-    d1 = _month_ago(adj_close, 1)
+    d1 = month_ago(adj_close, 1)
     when = f"on {_day(d1)}" if d1 is not None else "a month ago"     # not the running month (glossary 9)
     if new == 0:
         return f"{head} All of them were in the top {n_top} {when}."
@@ -855,7 +855,7 @@ _KEY_BODY = (
 def _key_numbers(adj_close: pd.DataFrame | None = None) -> dict:
     """The key's numbers from the rules themselves, not typed (S203 rule 9); "since 19 Oct", the session the
     1M rank change counts from (sc.key.1), or "in a month" without the prices."""
-    d1 = _month_ago(adj_close, 1)
+    d1 = month_ago(adj_close, 1)
     from src.engine.momentum import VOLUME_SPIKE, VOLUME_WINDOW
     from src.engine.track_record import TRACK_RECORD_CONFIG as cfg
     return {"gap": f"{1 - cfg['high_pct']:.0%}", "buy": cfg["top_n"], "keep": cfg["buffer_n"],
@@ -1007,7 +1007,7 @@ def render_top50_changes(rank_df: pd.DataFrame, adj_close: pd.DataFrame | None =
         return
     jumps = biggest_jumps(rank_df)
     held = held or set()
-    d1 = _month_ago(adj_close, 1)
+    d1 = month_ago(adj_close, 1)
     was_head = f"Rank {_day(d1)}" if d1 is not None else "Rank 1M ago"
 
     def esc(value) -> str:
@@ -1051,7 +1051,6 @@ def render_top50_changes(rank_df: pd.DataFrame, adj_close: pd.DataFrame | None =
     # S203 sc.mv.2 (owner, 24 Nov 2026: "…furthest into it"): two sentences, the date named, ordinals; the
     # example is the biggest climb INTO the top 50, the section's subject: the ten biggest jumps land anywhere in
     # the ranking (S189 item 2, 24 Nov 2026: all ten at #118 to #376 that day).
-    from src.ui.screener_table import _ord
     since = f" since {_day(d1)}" if d1 is not None else ""
     if n_in == 0:
         first = f'<span class="up">No stock entered the top 50</span>{since}'
@@ -1073,7 +1072,7 @@ def render_top50_changes(rank_df: pd.DataFrame, adj_close: pd.DataFrame | None =
         else:
             j = rows[0]
             finding += (f" {esc(j['Symbol'])} climbed furthest into it, {k} place{'s' if k != 1 else ''}, "
-                        f"from {_ord(int(j['Rank_last_month']))} to {_ord(int(j['Rank']))}.")
+                        f"from {_fmt.ordinal(int(j['Rank_last_month']))} to {_fmt.ordinal(int(j['Rank']))}.")
     when = (f"Ranks among the ranked stocks on {_day(d1)}, the last session on or before the same date a month "
             "back, against today. Every row shown.") if d1 is not None else "Every row shown."
     # One footnote for the "–" in the rank-a-month-ago and places columns (S193 E, R1).

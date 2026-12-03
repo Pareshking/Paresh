@@ -149,7 +149,9 @@ def test_a_broken_rule_says_a_holding_would_be_sold_at_the_check():
 def test_the_rank_rule_reads_as_a_sentence():
     """S203 cm.rule.3-4: "it #38 · 2 places from the buffer" had no verb; "it is ranks #45" read wrong."""
     from src.engine import exit_watch as ew
-    assert ew._ord(38) == "38th" and ew._ord(41) == "41st" and ew._ord(12) == "12th"
+    from src.ui import formats
+    assert ew.ordinal is formats.ordinal         # S264 C09-031: exit_watch's own copy went
+    assert ew.ordinal(38) == "38th" and ew.ordinal(41) == "41st" and ew.ordinal(12) == "12th"
 
 
 def test_the_holding_is_portfolios_own_row():

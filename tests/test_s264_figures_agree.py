@@ -148,7 +148,7 @@ def test_actions_takes_the_session_the_header_shows(monkeypatch):
     monkeypatch.setattr(bs, "book_series", lambda *a, **k: None)
     monkeypatch.setattr(pv, "build_portfolio_history", lambda *a, **k: (_ for _ in ()).throw(ValueError()))
     monkeypatch.setattr(actions_page, "_sizes", lambda *a: {})
-    monkeypatch.setattr(actions_page, "_events", lambda *a: ([], ""))
+    monkeypatch.setattr(actions_page, "events_before_fill", lambda *a: ([], ""))
     monkeypatch.setattr(di, "rank_trails", lambda *a, **k: ({}, {}))
 
     plan = actions_page.gather("Model book", rank_df, prices, None, "750")

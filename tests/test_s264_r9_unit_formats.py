@@ -217,8 +217,11 @@ def test_a_session_with_no_count_draws_no_bar_and_is_not_zero(monkeypatch):
 # ── The Indices page (C08-053, the rounding half) ────────────────────────────
 
 def test_every_index_percentile_and_ratio_rounds_half_up():
+    from src.ui import formats as _fmt
     from src.ui.views import indices_view as iv
-    assert iv._ord(80.5) == "81st" and iv._ord(11.5) == "12th" and iv._ord(2.4) == "2nd"
+    # The page's one ordinal, formats.ordinal (S264 C09-031, C08-055: indices_view's own copy went).
+    assert iv._fmt.ordinal is _fmt.ordinal
+    assert _fmt.ordinal(80.5) == "81st" and _fmt.ordinal(11.5) == "12th" and _fmt.ordinal(2.4) == "2nd"
     head = iv.value_history_head("Nifty 50", 21.25, 80.5, 3.125, 1.25)
     assert head.startswith("Nifty 50: P/E 21.3, P/B 3.13, dividend yield 1.3%; its P/E is higher than on 81% of days")
 
@@ -254,7 +257,8 @@ MOVED = {
     "src/ui/views/actions_page.py": ["section_after", "section_buy"],
     "src/ui/views/backtest_view.py": ["_ratio", "_rupees", "_pc", "_pcs", "_pts", "_count", "periods_parts"],
     "src/ui/views/dashboard_home_view.py": ["cr", "section_flows"],
-    "src/ui/views/indices_view.py": ["_ord", "_young_row", "section_every", "value_history_head"],
+    "src/ui/views/indices_view.py": ["_young_row", "section_every", "value_history_head"],
+    "src/ui/formats.py": ["ordinal"],          # indices_view._ord, moved here (S264 C09-031)
     "src/ui/views/market_view.py": ["_by_index_rows", "_highs_lows_chart", "today_sentence"],
     "src/ui/views/portfolio_page.py": ["_days", "capture_word", "corr_parts", "section_equity", "section_exposure",
                                        "section_trades_top"],

@@ -131,10 +131,10 @@ def _render(monkeypatch, symbols, rank_df, plan=None, system_name="Nifty 750"):
     out = []
     monkeypatch.setattr(wv, "st", _FakeSt())
     monkeypatch.setattr(wv.watchlist_store, "symbols", lambda: list(symbols))
-    monkeypatch.setattr(wv, "_emit", lambda parts: out.extend(p for p in parts if p))
+    monkeypatch.setattr(wv, "emit", lambda parts: out.extend(p for p in parts if p))
     monkeypatch.setattr(wv, "render_screener_table", lambda *a, **k: None)
     monkeypatch.setattr(wv, "render_data_quality_footer", lambda **k: None)
-    monkeypatch.setattr(wv, "_nse_lists", lambda: (pd.DataFrame({"old": [], "new": [], "date": []}), set()))
+    monkeypatch.setattr(wv, "nse_lists", lambda: (pd.DataFrame({"old": [], "new": [], "date": []}), set()))
     monkeypatch.setattr(wv, "_fill_section", lambda *a, **k: None)
     monkeypatch.setattr(wl, "book_plan", lambda *a, **k: plan)
     monkeypatch.setattr(wv.formats, "session_of", lambda *_: AS_OF)
@@ -198,10 +198,10 @@ def test_wl_lines_2(ranks, plan, want):
 
 def _lines_doc(monkeypatch, plan):
     out = []
-    monkeypatch.setattr(wv, "_emit", lambda parts: out.extend(p for p in parts if p))
+    monkeypatch.setattr(wv, "emit", lambda parts: out.extend(p for p in parts if p))
     monkeypatch.setattr(wv, "render_screener_table", lambda *a, **k: None)
     from src.ui.views import ranking_view
-    monkeypatch.setattr(ranking_view, "_month_ago", lambda prices, m: pd.Timestamp({3: "2026-08-19", 1: "2026-10-19"}[m]))
+    monkeypatch.setattr(ranking_view, "month_ago", lambda prices, m: pd.Timestamp({3: "2026-08-19", 1: "2026-10-19"}[m]))
     table = _table({"A": 3, "B": 25})
     table["Rank"] = [4, 30]
     wv._lines_section(table, None, plan, LN, 750)
@@ -349,8 +349,8 @@ def test_wl_fill_3(monkeypatch):
     out = []
     from src.engine import results_calendar as rc
     from src.ui.views import actions_page
-    monkeypatch.setattr(wv, "_emit", lambda parts: out.extend(p for p in parts if p))
-    monkeypatch.setattr(actions_page, "_events", lambda *a: ([(pd.Timestamp("2026-11-26"), "A", "to buy", "board meeting")],
+    monkeypatch.setattr(wv, "emit", lambda parts: out.extend(p for p in parts if p))
+    monkeypatch.setattr(actions_page, "events_before_fill", lambda *a: ([(pd.Timestamp("2026-11-26"), "A", "to buy", "board meeting")],
                                                              "Board meetings from NSE's calendar."))
     monkeypatch.setattr(rc, "load", lambda: None)
     wv._fill_section(pd.DataFrame({"Symbol": ["A"]}), _plan(buys=["A"]))

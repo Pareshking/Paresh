@@ -61,10 +61,6 @@ from src.engine.track_record import TRACK_RECORD_CONFIG as _TR_CFG  # noqa: E402
 
 BUY_CUT, KEEP_CUT = int(_TR_CFG["top_n"]), int(_TR_CFG["buffer_n"])
 NEAR_HIGH_GAP_PCT = int(_fmt.half_up((1 - float(_TR_CFG["high_pct"])) * 100))
-def _ord(n: int) -> str:
-    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
-
-
 def cell_title_ema(em: float) -> str:
     """S203 sc.cell.1: "3.2% below its 50D EMA", half up."""
     return f"{_fmt.fixed(abs(em), 1)}% below its 50D EMA"
@@ -336,8 +332,8 @@ def _row_html(row: dict, cols: list, paths: dict, highlight: str = "") -> str:
     # stock is from its line) names the lines there instead.
     place_note = str(row.get("Place Note") or "").strip()
     cut_txt = "" if place_note else (
-        f"The book buys to here: the {_ord(BUY_CUT)} qualified" if qr == BUY_CUT else
-        f"A holding is kept to here: the {_ord(KEEP_CUT)} qualified" if qr == KEEP_CUT else "")
+        f"The book buys to here: the {_fmt.ordinal(BUY_CUT)} qualified" if qr == BUY_CUT else
+        f"A holding is kept to here: the {_fmt.ordinal(KEEP_CUT)} qualified" if qr == KEEP_CUT else "")
     sc = _num(row.get("Score"))
     cells["score"] = (f'<td class="n" data-v="{"" if sc is None else sc}">'
                       f'{"–" if sc is None else _fmt.fixed(sc, 2)}</td>')

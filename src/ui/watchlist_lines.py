@@ -46,13 +46,6 @@ def fmt_date(t) -> str:
     return formats.date(pd.Timestamp(t))
 
 
-def fmt_ordinal(n: int) -> str:
-    """1st, 2nd, 3rd, 11th, 21st, 697th."""
-    n = int(n)
-    tail = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
-    return f"{n}{tail}"
-
-
 def fmt_count(n: int, word: str, plural: str | None = None) -> str:
     """1 place, 16 places."""
     n = int(n)
@@ -104,8 +97,8 @@ def group_heading(key: str, ln: Lines) -> tuple[str, str]:
     """(title, what it means) of a heading row."""
     return {
         TOP: (f"Top {ln.buy} qualified", "the book buys from these"),
-        KEEP: (f"{fmt_ordinal(ln.buy + 1)} to {fmt_ordinal(ln.keep)} qualified", "kept if held, not bought"),
-        PAST: (f"Qualified, past the {fmt_ordinal(ln.keep)}", "a holding here is sold"),
+        KEEP: (f"{formats.ordinal(ln.buy + 1)} to {formats.ordinal(ln.keep)} qualified", "kept if held, not bought"),
+        PAST: (f"Qualified, past the {formats.ordinal(ln.keep)}", "a holding here is sold"),
         FAILS: ("Fails a filter", "not bought; a holding is sold"),
     }[key]
 
@@ -119,13 +112,13 @@ def place_note(q, held: bool, above_ema: bool, near_high: bool, ln: Lines) -> st
         return "fails the 50D EMA filter" if not above_ema else "fails the 52W-high filter"
     q = int(q)
     if g == TOP:
-        text = (f"the {fmt_ordinal(q)}, the last place the book buys" if q == ln.buy
+        text = (f"the {formats.ordinal(q)}, the last place the book buys" if q == ln.buy
                 else f"{fmt_count(ln.buy - q, 'place')} inside the top {ln.buy}")
         return text if held else text + "; not held"
     if g == KEEP:
-        return (f"the {fmt_ordinal(q)}, the last place a holding is kept" if q == ln.keep
+        return (f"the {formats.ordinal(q)}, the last place a holding is kept" if q == ln.keep
                 else f"{fmt_count(q - ln.buy, 'place')} short of the top {ln.buy}")
-    return f"{fmt_count(q - ln.keep, 'place')} past the {fmt_ordinal(ln.keep)}"
+    return f"{fmt_count(q - ln.keep, 'place')} past the {formats.ordinal(ln.keep)}"
 
 
 # ── The plan ─────────────────────────────────────────────────────────────────
@@ -328,8 +321,8 @@ def _ranked_words(sym: str, rank_df: pd.DataFrame, universe: str, ln: Lines) -> 
         tail = ("fails both filters" if not a and not n else
                 "fails the 50D EMA filter" if not a else "fails the 52W-high filter")
     else:
-        tail = f"is {fmt_ordinal(int(q))} among the qualified"
-    return f"{sym} ranks {fmt_ordinal(int(row['Rank']))} of the {len(rank_df):,} and {tail}."
+        tail = f"is {formats.ordinal(int(q))} among the qualified"
+    return f"{sym} ranks {formats.ordinal(int(row['Rank']))} of the {len(rank_df):,} and {tail}."
 
 
 def ranks_elsewhere(symbol: str, others: dict | None) -> list[tuple[str, int, int]]:
@@ -347,7 +340,7 @@ def ranks_elsewhere(symbol: str, others: dict | None) -> list[tuple[str, int, in
 
 def ranks_elsewhere_words(hits: list[tuple[str, int, int]]) -> str:
     """'12th of 750 in the Nifty 750 and 17th of 1,000 in the Nifty 1000'."""
-    parts = [f"{fmt_ordinal(r)} of {n:,} in {fmt_system(name)}" for name, r, n in hits]
+    parts = [f"{formats.ordinal(r)} of {n:,} in {fmt_system(name)}" for name, r, n in hits]
     if len(parts) < 2:
         return "".join(parts)
     return ", ".join(parts[:-1]) + " and " + parts[-1]
@@ -413,7 +406,7 @@ def not_ranked(symbols: list, rank_df: pd.DataFrame, *, universe: str, members=(
                 where = _ranked_words(new, rank_df, universe, ln)
             elif there is not None:
                 r = int(there[1].loc[there[1]["Symbol"].astype(str) == new, "Rank"].iloc[0])
-                where = (f"{new} is not in {fmt_system(universe)}; it ranks {fmt_ordinal(r)} of "
+                where = (f"{new} is not in {fmt_system(universe)}; it ranks {formats.ordinal(r)} of "
                          f"{len(there[1]):,} in {fmt_system(there[0])}.")
             else:
                 where = f"{new} is not ranked in {fmt_system(universe)} either."
