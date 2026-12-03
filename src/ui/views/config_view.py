@@ -110,7 +110,8 @@ def _index_files_dialog() -> None:
         if os.path.exists(path):
             size = os.path.getsize(path)
             # The file's time in IST, labelled: the server's own clock is UTC (S264 C08-030).
-            mtime = datetime.fromtimestamp(os.path.getmtime(path), tz=INDIA_TZ).strftime("%-d %b %Y, %H:%M IST")
+            stamp = datetime.fromtimestamp(os.path.getmtime(path), tz=INDIA_TZ)
+            mtime = f"{_fmt.date(stamp)}, {stamp:%H:%M} IST"
             with open(path, encoding="utf-8") as f:
                 rows = [ln.split(",") for ln in f.read().splitlines()[1:] if ln.strip()]
             dummies = [r[2] for r in rows if len(r) > 2 and r[2].upper().startswith("DUMMY")]
@@ -263,13 +264,13 @@ def _sync_time_ist(iso, text) -> datetime | None:
 def _section_data_sync(sync_meta: dict, tot_stk: int, engine_stocks: int) -> None:
     sync_ok = sync_meta.get("last_attempt_ok")
     attempt_at = _sync_time_ist(sync_meta.get("last_attempt_timestamp"), sync_meta.get("last_attempt"))
-    last_attempt = None if attempt_at is None else f"{attempt_at:%-d %b %Y, %H:%M} IST"
+    last_attempt = None if attempt_at is None else f"{_fmt.date(attempt_at)}, {attempt_at:%H:%M} IST"
     attempt_fetched = sync_meta.get("last_attempt_fetched")
     attempt_errors = sync_meta.get("last_attempt_errors") or {}
 
     synced_at = _sync_time_ist(sync_meta.get("timestamp"), sync_meta.get("last_synced"))
     # "2 Dec 2026" at "20:03 IST": the site writes "7 Nov 2026", not the stored "07 Nov 2026" (F5).
-    sync_day = "Never synced" if synced_at is None else f"{synced_at:%-d %b %Y}"
+    sync_day = "Never synced" if synced_at is None else _fmt.date(synced_at)
     sync_time = "" if synced_at is None else f"{synced_at:%H:%M} IST"
     tiles = [
         kit.Reading("Last synced", sync_day, f"at {sync_time}" if sync_time else ""),
@@ -736,7 +737,7 @@ def _section_rules() -> None:
 def _day(value) -> str:
     """The log's ISO date as 1 Oct 2026; a dash when it is missing or unreadable."""
     try:
-        return pd.Timestamp(value).strftime("%-d %b %Y")
+        return _fmt.date(pd.Timestamp(value))
     except (TypeError, ValueError):
         return "–"
 
@@ -763,7 +764,7 @@ def _section_data_health(rank_df: pd.DataFrame) -> None:
                 {
                     "Date": _day(e.get("date")),
                     "Symbol": e.get("symbol", "–"),
-                    "Move": f"{_fmt.pct(_move * 100, fraction=False)}" if _move is not None else "–",
+                    "Move": _fmt.pct(_move) if _move is not None else "–",
                     # A null ratio in the log raised TypeError on the format
                     # and took the Configuration page down.
                     "Ratio": (

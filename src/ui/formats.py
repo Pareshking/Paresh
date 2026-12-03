@@ -229,9 +229,10 @@ def size(key) -> str:
     return SIZE_NAMES.get(str(key), str(key))
 
 
-def since(start) -> str:
-    """The start of a system's record, as the glossary writes it (glossary 7): "Since 1 Jan 2026"."""
-    return f"Since {date(start)}"
+def since(start, capital: bool = True) -> str:
+    """The start of a system's record, as the glossary writes it (glossary 7): "Since 1 Jan 2026"
+    ("since 1 Jan 2026" inside a sentence, capital=False)."""
+    return f"{'Since' if capital else 'since'} {date(start)}"
 
 
 PTS_NOTE = "pts = percentage points: 12% − 8% = 4 pts."   # where a reader first meets pts on a page (glossary 4)

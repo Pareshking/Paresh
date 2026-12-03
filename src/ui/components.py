@@ -324,6 +324,7 @@ def data_freshness() -> list[dict]:
 
     from src.core import startup_metrics as _metrics
     from src.core.market_time import ist_today, trading_days_behind
+    from src.ui import formats as _fmt     # lazily: formats imports this module
 
     facts = _metrics.snapshot().get("facts", {})
     items: list[dict] = []
@@ -366,7 +367,7 @@ def data_freshness() -> list[dict]:
         stale = behind is None or behind > tolerance
         items.append({
             "label": label,
-            "as_of": as_of.strftime("%-d %b"),
+            "as_of": _fmt.date(as_of, short=True),
             # The date itself, for callers that need a different format or the
             # year. Re-parsing "28 Aug" to get it back is how a second, subtly
             # different notion of the as-of date gets born.
@@ -436,7 +437,7 @@ def data_freshness() -> list[dict]:
             cov = str(facts.get("price_deferred_coverage") or "").strip()
             items.append({
                 "label": "Latest session",
-                "as_of": _d.strftime("%-d %b"),
+                "as_of": _fmt.date(_d, short=True),
                 "date": _d,
                 "behind": 0,
                 "is_today": _d == ist_today(),
@@ -476,6 +477,8 @@ def pending_history_notice(path=None) -> str:
     from datetime import date as _date
     from pathlib import Path
 
+    from src.ui import formats as _fmt     # lazily: formats imports this module
+
     target = Path(path) if path else Path(__file__).resolve().parents[2] / "data" / "screener_pending_history.json"
     try:
         pending = json.loads(Path(_pack(target)).read_text(encoding="utf-8")).get("symbols") or {}
@@ -486,7 +489,7 @@ def pending_history_notice(path=None) -> str:
     parts = []
     for sym, since in sorted(pending.items()):
         try:
-            parts.append(f"{sym} (since {_date.fromisoformat(str(since)).strftime('%-d %b')})")
+            parts.append(f"{sym} (since {_fmt.date(_date.fromisoformat(str(since)), short=True)})")
         except ValueError:
             parts.append(str(sym))
     return "No price history for new index member" + ("s " if len(parts) > 1 else " ") + ", ".join(parts)
@@ -494,18 +497,20 @@ def pending_history_notice(path=None) -> str:
 
 def stale_prices_notice() -> str:
     """One line naming the session the prices lack, or "" when they are current."""
+    from src.ui import formats as _fmt     # lazily: formats imports this module
+
     try:
         prices = next((i for i in data_freshness() if i.get("label") == "Prices"), None)
     except Exception:
         return ""
     if not prices or not prices.get("stale") or prices.get("date") is None:
         return ""
-    have = prices["date"].strftime("%-d %b")
+    have = _fmt.date(prices["date"], short=True)
     due = prices.get("due")
     if due is None:
         return f"Prices stop at {have} and are behind. A background price update has failed or is late."
-    return (f"Prices stop at {have}; {due.strftime('%-d %b')}'s closes were due by "
-            f"{(due + timedelta(days=1)).strftime('%-d %b')}, {PRICES_DUE:%H:%M} IST. "
+    return (f"Prices stop at {have}; {_fmt.date(due, short=True)}'s closes were due by "
+            f"{_fmt.date(due + timedelta(days=1), short=True)}, {PRICES_DUE:%H:%M} IST. "
             "The nightly price update has failed or is late, so rankings use the older prices.")
 
 
