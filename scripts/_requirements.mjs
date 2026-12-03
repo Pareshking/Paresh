@@ -21,11 +21,18 @@ export function parseRows(docText) {
   return rows;
 }
 
-const DATE = /\b\d{1,2} (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec) \d{4}\b/i;
+const DATE = String.raw`\d{1,2} (?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec) \d{4}`;
+const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-// Whether one alternative is on the text read; an empty one never is.
+// Whether one alternative is on the text read; an empty one never is. {date} stands for any date as the pages
+// write it ("30 Nov 2026"), alone or inside words ("since {date}"), so a row does not pin a date the data moves:
+// Sectors row 4 named "since 15 Jun 2026" and failed on 3 Dec, when both indices launched that day had no
+// 3 Dec close and read "–" (S264).
 export const seen = (m, where) => {
   const want = m.trim();
   if (!want) return false;
-  return want === '{date}' ? DATE.test(where) : where.toLowerCase().includes(want.toLowerCase());
+  if (!want.includes('{date}')) return where.toLowerCase().includes(want.toLowerCase());
+  const re = (want.startsWith('{date}') ? '\\b' : '') + want.split('{date}').map(esc).join(DATE)
+    + (want.endsWith('{date}') ? '\\b' : '');
+  return new RegExp(re, 'i').test(where);
 };

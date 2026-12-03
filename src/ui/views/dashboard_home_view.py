@@ -53,7 +53,6 @@ FILES = {
     "nsdl": ROOT / "data" / "nsdl_fpi_daily.csv",
     "nse_flows": ROOT / "data" / "fii_dii_flows.csv",
     "nse_dii": ROOT / "data" / "nse_dii.csv",
-    "bench": ROOT / "data" / "benchmarks.csv",
     "tests": ROOT / "data" / "signal_tests.json",
     "mcap": ROOT / "data" / "nse_market_caps.csv",
     "lists": ROOT / "data" / "indices",
@@ -1431,7 +1430,8 @@ def gather(rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmark_close: pd.S
     from src.engine.systems import inception, ledger_path
     from src.engine.track_record import load_ledger
     from src.ui.canonical_book import current_book
-    from src.ui.views.actions_view import _sessions_between, next_rebalance
+    from src.core.datasets import sessions_between
+    from src.ui.views.actions_view import next_rebalance
     from src.ui.views.portfolio_view import build_portfolio_history
 
     wait = spinner or (lambda _text: contextlib.nullcontext())
@@ -1477,13 +1477,17 @@ def gather(rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmark_close: pd.S
     check, fill = next_rebalance(as_of)
     from src.ui.model_plan import model_plan
     plan = model_plan(book, record, rank_df, adj_close, benchmark_close, system, check)   # the same plan as Actions (S154)
-    n_sess = _sessions_between(as_of, check)
+    n_sess = sessions_between(as_of, check)
 
     key = known_fingerprint(adj_close)  # computed once in app.py's loader (S208)
     with wait("Reading the trails…"):
         hist = _history_inputs(key, adj_close, rank_df, tuple(symbols), system == SYSTEM_750)
-    bench = _read_csv(FILES["bench"], parse_dates=["date"])
-    bench = bench.set_index("date").sort_index() if bench is not None else None
+    # data/benchmarks.csv through its one reader, behind the pack, with its cut-off-file guard (S264 C02-001).
+    from src.loaders import benchmark_store
+    bench = benchmark_store.read()
+    if bench.empty:
+        logger.warning("Dashboard: benchmarks.csv not read (missing, empty or without usable dates)")
+        bench = None
     n500 = (pd.to_numeric(bench["nifty500"], errors="coerce").dropna() if bench is not None
             else pd.Series(dtype=float))
     industry = shown.set_index("Symbol")["Industry"] if "Industry" in shown else pd.Series(dtype=str)

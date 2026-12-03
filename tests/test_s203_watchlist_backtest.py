@@ -620,9 +620,9 @@ def test_bt_yr_1(rows, want):
 @pytest.mark.parametrize("mtd, tail", [
     (None, ""),
     ({"label": "November", "as_of": pd.Timestamp("2026-11-20"), "rule": 0.012, "bench": -0.004},
-     " November so far, to 20 Nov 2026, is not in the table: this rule is up 1.2%, the Nifty 500 down 0.4%."),
+     " November so far, to 20 Nov 2026, the latest day published in NSE’s long price file, is not in the table: this rule is up 1.2%, the Nifty 500 down 0.4%."),
     ({"label": "November", "as_of": pd.Timestamp("2026-11-20"), "rule": -0.012, "bench": None},
-     " November so far, to 20 Nov 2026, is not in the table: this rule is down 1.2%."),
+     " November so far, to 20 Nov 2026, the latest day published in NSE’s long price file, is not in the table: this rule is down 1.2%."),
 ])
 def test_bt_yr_2(mtd, tail):
     doc = html_of(bv.section_years(_f(years=_years(YEARS), monthly=_monthly(), mtd=mtd)))

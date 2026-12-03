@@ -94,7 +94,11 @@ def test_check_refuses_a_download_that_loses_what_the_last_file_knew():
 
 def test_today_is_nse_date_not_the_runners():
     import inspect
-    assert "Asia/Kolkata" in inspect.getsource(crc.ist_today)
+
+    from src.core import market_time
+    # The app's own IST date (S264 C11-008), not a copy of it.
+    assert crc.ist_today is market_time.ist_today
+    assert str(market_time.INDIA_TZ) == "Asia/Kolkata"
     assert "today = ist_today()" in inspect.getsource(crc.main)
 
 
