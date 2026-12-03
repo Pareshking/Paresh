@@ -13,10 +13,16 @@
 //      sentence (for a chart, anywhere in its frame), or an ALLOW entry, each with its reason and TODO id.
 //   Text ranges that end more than a year before the session are history ("its deepest fall, December 2024 to
 //   September 2025"), not a figure that stops early, and are left alone. A future end ("board meetings to 5 Dec")
-//   passes.
+//   passes, and so does a readout a session ahead of the prices (NSE's index file has the day's closes before the
+//   price sync moves the session), but a readout at rest dated after today in India ("Latest · 4 Dec 2026" on
+//   Thursday 3 Dec) is a finding: no reading exists for a day still to come. `read.today` (YYYY-MM-DD) sets today
+//   for the tests.
 // Not checkable from the text and so not checked: the owner's stricter half, that a rule's figure also shows today's
 // reading beside it (tests/test_staleness_verdicts_2026_11_21.py checks the two verdicts it applies to); dates in
 // a figure's hover readouts away from rest; an element with no date at all (S193 E: it ends on the session).
+
+// Today's date in India, at 00:00 UTC like the dates read from the page.
+const istToday = () => { const d = new Date(Date.now() + 5.5 * 3600e3); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())); };
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 const MON = '(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*';
@@ -122,12 +128,13 @@ function endsIn(text, session) {
     out.push({ end: endOf(m[1], m[2], m[3], null, null, session), shown: m[0], at: m.index, kind: 'to' });
   }
   for (const m of text.matchAll(/Latest · ([^\n]{0,48})/g)) {
-    let last = null;
+    let last = null, ahead = null;
     for (const d of m[1].matchAll(new RegExp(DATE, 'g'))) {
       const e = endOf(d[1], d[2], d[3], d[4], d[5], session);
       if (!last || e > last) last = e;
+      if (d[1] && e > session && (!ahead || e > ahead)) ahead = e;     // a day, not a month: a reading, dated ahead
     }
-    if (last) out.push({ end: last, shown: m[0].trim(), at: m.index, kind: 'readout' });
+    if (last) out.push({ end: last, shown: m[0].trim(), at: m.index, kind: 'readout', ahead });
   }
   return out;
 }
@@ -146,7 +153,8 @@ export function pageDateFindings(url, read) {
   const frames = read.frames && read.frames.length ? read.frames : [{ text: read.raw || '', specEnd: null }];
   const all = frames.map(f => f.text).join('\n');
   const session = pageSession(all);
-  const res = { session: session && iso(session), findings: [], ruled: [], allowed: [] };
+  const today = read.today ? new Date(`${read.today}T00:00:00Z`) : istToday();
+  const res = { session: session && iso(session), today: iso(today), findings: [], ruled: [], allowed: [] };
   if (!session) {
     if (!/\/guide\b/.test(url)) res.findings.push({ shown: 'no session', end: null, context: 'no "closes of D Mon" pill and no "Data to D Mon YYYY" footer' });
     return res;
@@ -177,6 +185,17 @@ export function pageDateFindings(url, read) {
       res.findings.push({ shown, end: iso(end), context: context.slice(0, 160) });
     };
     for (const e of endsIn(f.text, session)) {
+      // A reading at rest dated after today is a day no close exists for, whatever rule its frame states (S267:
+      // Indices' weekly charts read "Latest · 4 Dec 2026" on 2 Dec's closes, each week dated by its Friday). One
+      // dated after the session but not after today is a file a session ahead of the prices (3 Dec: NSE's index
+      // closes in, the price session still 2 Dec), and passes.
+      if (e.ahead) {
+        const key = `${e.shown}|ahead`;
+        if (e.ahead > today && !seen.has(key)) {
+          seen.add(key); res.findings.push({ shown: e.shown, end: iso(e.ahead), ahead: true, context: `dated after today, ${iso(today)}` });
+        }
+        continue;
+      }
       if (e.end >= session) continue;
       if (e.kind === 'to' && e.end < yearAgo) continue;                // history, not a figure that stops early
       judge(e.shown, e.end, sentenceAt(f.text, e.at));
@@ -192,9 +211,12 @@ export function pageDateFindings(url, read) {
 // The report lines for one page, and the number of findings.
 export function reportPageDates(name, read, verbose = false) {
   const r = pageDateFindings(name, read);
-  const lines = [`${name}: session ${r.session || '–'}; ${r.findings.length ? r.findings.length + ' ending early without a rule' : 'every end on the session or ruled'}`
+  const early = r.findings.filter(x => !x.ahead).length, ahead = r.findings.length - early;
+  const said = [early ? `${early} ending early without a rule` : '', ahead ? `${ahead} dated after today` : ''].filter(Boolean).join(', ');
+  const lines = [`${name}: session ${r.session || '–'}; ${said || 'every end on the session or ruled'}`
     + (r.ruled.length || r.allowed.length ? ` (${r.ruled.length} by a stated rule, ${r.allowed.length} allowed)` : '')];
-  for (const x of r.findings) lines.push(`  S164 ends ${x.end || '?'} with no rule: "${x.shown}" in "${x.context}"`);
+  for (const x of r.findings) lines.push(x.ahead ? `  S164 dated ${x.end}, after today (${r.today}): "${x.shown}"`
+    : `  S164 ends ${x.end || '?'} with no rule: "${x.shown}" in "${x.context}"`);
   if (verbose) {
     for (const x of r.ruled) lines.push(`  by rule (${x.rule}): "${x.shown}"`);
     for (const x of r.allowed) lines.push(`  allowed (${x.todo}): "${x.shown}": ${x.why}`);
