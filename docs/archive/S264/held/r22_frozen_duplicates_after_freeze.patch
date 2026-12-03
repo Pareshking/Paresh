@@ -1,0 +1,2063 @@
+From ae409566f16faf14eae29130d1e0083f7ec16fd2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 3 Dec 2026 21:27:38 +0000
+Subject: [PATCH] S264 round 22: duplicates in the frozen-record modules made
+ one (held for 6 Dec)
+
+Fifteen P2 "duplicates / missing centralisation" findings fixed, each in a
+module the monthly track-record freeze imports. Nothing published moves. The
+old tree (292d8cb) and this tree were run on the committed data and the long
+file, and the outputs were compared exactly (NaN equals NaN, types strict):
+
+  end to end (momentum health, portfolio_months and the record run it
+  captures, a default run_backtest)    221,551 comparisons, 0 differ
+  unit grid (defaults, tiers, Guide text, index_risk, period_sharpe_at,
+  weekdays, membership replays, clean)  6,445,104 comparisons, 515 differ:
+    1 is the intended apply_caps default (below); 510 and 1 were the
+    comparison script's own faults (the market months were called through
+    the wrong function; NaN dict keys), rerun below; 3 are the key order of
+    a dict built from a set, which also changes between two runs of the old
+    tree with different PYTHONHASHSEED (equal as dicts, 8 of 8)
+  C05-042 rerun (market months of every benchmark_indices series, every
+  5th session from 2011; BookMonth on 4 ledgers; rights_factor grid)
+                                        633,707 comparisons, 0 differ
+  r2_publish / freeze_bundle publish over the R2 stub
+                                        243 comparisons, 0 differ
+  update_membership_history.main(), 5 histories x 2 clocks
+                                        20 comparisons, 0 differ
+  stored month fingerprints, 4 ledgers  16 of 16 equal the recomputed one
+
+Fixed:
+- C01-010: run_backtest, plan_rebalance and apply_caps take their weights,
+  caps and cost defaults from config; the Screener's PERIOD_WINDOWS is
+  tuple(MOMENTUM_MONTHS). apply_caps' stock_cap default moves from 0.10 to
+  config's 0.05. An AST scan finds 15 apply_caps calls, all passing both caps
+  by keyword (keyword-only parameters), so no caller reads the default. The
+  126 and crore items were already done in base.
+- C05-023: momentum_health's two signatures read DEFAULT_LOOKBACK_WEIGHTS.
+- C05-014 (the defaults part): rank_history.snapshots defaults to
+  TRACK_RECORD_CONFIG's ema_period, high_pct and weights.
+- C05-004: calendar_years, cagr, annual_volatility, annual_excess, sharpe,
+  sortino and MIN_DOWNSIDE_OBS move unchanged into metrics.py. The backtest's
+  book metrics and index_risk call them.
+- C05-032: portfolio_months passes **run_backtest_kwargs(cfg) in place of a
+  third hand-typed copy (its rebal_freq=21 is cfg["rebal_freq"]; score_skip 0
+  and exit_ema_period None are the defaults).
+- C04-030: period_sharpe_at masks an infinite log return, as the matrix path
+  does. The committed long file has no zero, negative or infinite close, so
+  nothing on it moves (6,134,000 comparisons).
+- C02-017 (the weekdays part): nse_collect, nse_history_audit and
+  build_benchmarks use nse_history.weekdays.
+- C02-023: nse_long reads its R2 keys through app_source.r2_config(), as every
+  other loader does, and the docstring now names rights issues and large
+  dividends. The flag stays, because dropping it would switch the CI builds
+  of published files from the release copy to R2's.
+- C08-050: the Guide's "at most N from one sector" is sector_slots(), the
+  limit the engine enforces (8 today either way).
+- C04-026: one SIZE_TIERS table in book_exposure; book_risk derives TIERS and
+  NIFTY_1000_FILE from it and takes VALUE_WINDOW from liquidity.WINDOW.
+- C05-042: dashboard_insights uses track_record.calendar_month_returns (not
+  re-exported under its old name, whose copy gave percent);
+  reconcile.rights_factor calls nse_adjusted.rights_factor.
+- C10-042 / C11-023: check_index_anchor and index_symbol_map replay the ledger
+  with membership.members_on. They differ from the old replays only for a
+  change that both adds and removes one symbol; the committed history has
+  none.
+- C12-016: publish() and its helpers move to src/storage/publish.py.
+  freeze_bundle imports the library; scripts/r2_publish.py keeps main() and
+  re-exports.
+- C01-021: update_membership_history uses membership_history's _clean and
+  india_today.
+
+Left out for the owner: C04-016, C05-006, D2-002 and the rule parts of
+C02-017, C02-024, C04-023, C04-026 (MIN_SESSIONS), C05-014 (tie-break),
+C05-017 and C10-042 (is_tradeable_symbol). Finding wrong: C02-006. Already in
+base: C04-043, C05-047.
+
+Tests: tests/test_s264_r22_frozen_duplicates.py has 15 tests; all fail on
+292d8cb and pass here. Six existing tests follow the moves without being
+weakened (the publish monkeypatches, the long file's R2 fake, the volatility
+scan's REQUIRED_FILES, the risk-free-rate patch).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_016X4g5WqGFf6gwUwN5oBxeu
+---
+ scripts/build_benchmarks.py              |  11 +-
+ scripts/check_index_anchor.py            |  10 +-
+ scripts/index_symbol_map.py              |  18 +-
+ scripts/nse_collect.py                   |  15 +-
+ scripts/nse_history_audit.py             |   8 +-
+ scripts/r2_publish.py                    | 331 +---------------------
+ scripts/update_membership_history.py     |  11 +-
+ src/engine/actions.py                    |   5 +-
+ src/engine/backtester.py                 |  59 ++--
+ src/engine/book_exposure.py              |  12 +-
+ src/engine/book_risk.py                  |  19 +-
+ src/engine/calendar_momentum.py          |   6 +
+ src/engine/dashboard_insights.py         |  15 +-
+ src/engine/freeze_bundle.py              |   2 +-
+ src/engine/metrics.py                    |  62 ++++-
+ src/engine/momentum_health.py            |   6 +-
+ src/engine/portfolio.py                  |   5 +-
+ src/engine/portfolio_history.py          |  17 +-
+ src/engine/rank_history.py               |   7 +-
+ src/engine/reconcile.py                  |  10 +-
+ src/loaders/nse_long.py                  |  24 +-
+ src/storage/publish.py                   | 338 +++++++++++++++++++++++
+ src/ui/screener_table.py                 |   3 +-
+ src/ui/views/guide_view.py               |   4 +-
+ tests/test_adversarial_audit_2026_09.py  |   3 +
+ tests/test_nse_long_prices.py            |   3 +
+ tests/test_r2_dual_publication.py        |  25 +-
+ tests/test_r2_publish_call_budget.py     |   6 +-
+ tests/test_s264_r22_frozen_duplicates.py | 260 +++++++++++++++++
+ tests/test_s264_x00_007_engine.py        |   2 +-
+ tests/test_s264_x00_007_ui.py            |   5 +-
+ tests/test_volatility_convention.py      |   2 +-
+ 32 files changed, 823 insertions(+), 481 deletions(-)
+ create mode 100644 src/storage/publish.py
+ create mode 100644 tests/test_s264_r22_frozen_duplicates.py
+
+diff --git a/scripts/build_benchmarks.py b/scripts/build_benchmarks.py
+index dfe7d90..dcbeade 100644
+--- a/scripts/build_benchmarks.py
++++ b/scripts/build_benchmarks.py
+@@ -37,6 +37,7 @@ import requests
+ from src.core.market_time import ist_now
+ from src.loaders import benchmark_store as bs
+ from src.loaders import nse_bundle
++from src.loaders.nse_history import weekdays as nse_weekdays
+ 
+ DELAY_S = 1.5
+ SEED_DAYS = 1825  # Screener's chart window for the seed (weekly beyond a year)
+@@ -163,14 +164,8 @@ def bundle_reader(directory, fetch=nse_bundle.fetch_bundle):
+     return _fetch
+ 
+ 
+-def weekdays_between(start: date, end: date) -> list[date]:
+-    """Every weekday from `start` to `end` inclusive."""
+-    out, d = [], start
+-    while d <= end:
+-        if d.weekday() < 5:
+-            out.append(d)
+-        d += timedelta(days=1)
+-    return out
++# Every weekday from `start` to `end` inclusive: nse_history's, one copy (S264 C02-017).
++weekdays_between = nse_weekdays
+ 
+ 
+ def settled_only(frame: pd.DataFrame, now=None) -> pd.DataFrame:
+diff --git a/scripts/check_index_anchor.py b/scripts/check_index_anchor.py
+index 1c82dc0..c5546b4 100644
+--- a/scripts/check_index_anchor.py
++++ b/scripts/check_index_anchor.py
+@@ -37,6 +37,7 @@ FILES = {"nifty_50": "ind_nifty50list.csv", "nifty_next_50": "ind_niftynext50lis
+ NOT_ON = {"nifty_1000": ("nsearchives",)}
+ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # src/ (http_headers), however the script is started
+ from src.core.http_headers import GENERIC as UA  # noqa: E402
++from src.engine.membership import coverage, members_on  # noqa: E402
+ 
+ 
+ class AnchorError(RuntimeError):
+@@ -44,10 +45,13 @@ class AnchorError(RuntimeError):
+ 
+ 
+ def current_members(history: dict, index: str) -> set[str]:
++    """The history's latest members, replayed by `membership.members_on` (S264 C10-042).
++
++    The raw record, as the daily sync diffs it (members_on's default), on the last date the
++    history answers for, so every recorded change is applied, as before.
++    """
+     entry = history["indices"][index]
+-    state = set(entry["baseline"]["symbols"])
+-    for change in entry["changes"]:
+-        state = (state - set(change["removed"])) | set(change["added"])
++    state = members_on(entry, coverage(entry)[1])
+     return {s for s in state if not s.startswith("DUMMY")}
+ 
+ 
+diff --git a/scripts/index_symbol_map.py b/scripts/index_symbol_map.py
+index 099f6d1..705d669 100644
+--- a/scripts/index_symbol_map.py
++++ b/scripts/index_symbol_map.py
+@@ -28,6 +28,9 @@ import sys
+ from datetime import datetime, timedelta
+ from pathlib import Path
+ 
++sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # src/ (membership), however the script is started
++from src.engine.membership import members_on  # noqa: E402
++
+ HISTORY = Path(__file__).resolve().parents[1] / "data" / "membership_history.json"
+ SYMBOLCHANGE = Path(__file__).resolve().parents[1] / "data" / "reference" / "nse" / "symbolchange.csv"
+ 
+@@ -92,17 +95,12 @@ def _entry(history: dict, index: str) -> dict:
+ 
+ 
+ def members(history: dict, index: str, on: str) -> set[str] | None:
+-    """Members on `on` (YYYY-MM-DD), in the history's symbols; None before the index's first recorded date."""
++    """Members on `on` (YYYY-MM-DD), in the history's symbols; None before the index's first recorded date.
++
++    The one replay of the ledger, `membership.members_on`, as the backtest's (S264 C11-023).
++    """
+     entry = _entry(history, index)
+-    base = entry["baseline"]
+-    if on < base["date"]:
+-        return None
+-    state = set(base["symbols"])
+-    for change in entry["changes"]:
+-        if change["date"] > on:
+-            break
+-        state = (state - set(change["removed"])) | set(change["added"])
+-    return state
++    return members_on({"baseline": entry["baseline"], "changes": entry["changes"]}, on)
+ 
+ 
+ def symbol_on(history: dict, symbol: str, on: str) -> str:
+diff --git a/scripts/nse_collect.py b/scripts/nse_collect.py
+index e5c2cc8..cd85564 100644
+--- a/scripts/nse_collect.py
++++ b/scripts/nse_collect.py
+@@ -44,6 +44,7 @@ from src.core.market_time import ist_now
+ from src.engine import source_check
+ from src.loaders import nse_bundle, nse_calendar
+ from src.loaders.nse_history import r2_days
++from src.loaders.nse_history import weekdays as nse_weekdays
+ 
+ DATASETS = {
+     "prices": ("nse/prices_daily", "archive/nse/prices_daily"),
+@@ -135,17 +136,9 @@ def load_calendar(path: str | None) -> list[date]:
+     return sorted(d.date() for d in idx)
+ 
+ 
+-def weekdays(start: date, end: date) -> list[date]:
+-    """Every weekday from `start` to `end`: the calendar when none is given.
+-
+-    A holiday costs one request, once: it is then recorded in nse/closed_days.
+-    """
+-    out, d = [], start
+-    while d <= end:
+-        if d.weekday() < 5:
+-            out.append(d)
+-        d += timedelta(days=1)
+-    return out
++# Every weekday from `start` to `end` (nse_history.weekdays, one copy: S264 C02-017): the calendar
++# when none is given. A holiday costs one request, once: it is then recorded in nse/closed_days.
++weekdays = nse_weekdays
+ 
+ 
+ def backfill_dates(calendar: list[date], have: set[date], n: int,
+diff --git a/scripts/nse_history_audit.py b/scripts/nse_history_audit.py
+index 849005d..a2f0b75 100644
+--- a/scripts/nse_history_audit.py
++++ b/scripts/nse_history_audit.py
+@@ -52,13 +52,7 @@ CLOSED = "nse/closed_days"
+ SETTLE_DAYS = 7
+ 
+ 
+-def weekdays(start: date, end: date) -> list[date]:
+-    out, d = [], start
+-    while d <= end:
+-        if d.weekday() < 5:
+-            out.append(d)
+-        d += timedelta(days=1)
+-    return out
++weekdays = nh.weekdays     # every Monday to Friday, one copy (S264 C02-017)
+ 
+ 
+ def missing_weekdays(held: set[date], closed: set[date], start: date, end: date) -> list[date]:
+diff --git a/scripts/r2_publish.py b/scripts/r2_publish.py
+index 6b1dde6..e161cb1 100644
+--- a/scripts/r2_publish.py
++++ b/scripts/r2_publish.py
+@@ -1,4 +1,4 @@
+-"""Publish a validated production artifact to the canonical R2 archive.
++"""Publish a validated production artifact to the canonical R2 archive (command line).
+ 
+ Same-date source data can legitimately change (for example when a vendor
+ restates corporate-action-adjusted history). Therefore the archive is
+@@ -10,329 +10,16 @@ validated revision for each dataset/date.
+ from __future__ import annotations
+ 
+ import argparse
+-import json
+ from pathlib import Path
+-from typing import Any
+ 
+-import pandas as pd
+-import pyarrow.parquet as pq
+-
+-from src.storage.manifest import build_manifest, canonical_json, sha256_file as _sha256_file
+-from src.storage.r2 import R2Archive, R2Config, R2ImmutableObjectExists
+-
+-
+-def _ranking_contract(path: Path) -> dict[str, Any] | None:
+-    metadata = pq.read_schema(path).metadata or {}
+-    raw = metadata.get(b"umiya_ranking_contract")
+-    if not raw:
+-        return None
+-    try:
+-        value = json.loads(raw.decode("utf-8"))
+-    except (ValueError, UnicodeDecodeError):
+-        return None
+-    return value if isinstance(value, dict) else None
+-
+-
+-def describe_parquet(path: Path) -> dict[str, Any]:
+-    frame = pd.read_parquet(path)
+-    row_count = int(len(frame))
+-    symbol_count: int | None = None
+-
+-    if "Symbol" in frame.columns:
+-        symbol_count = int(frame["Symbol"].astype(str).str.strip().nunique())
+-    elif isinstance(frame.columns, pd.MultiIndex):
+-        symbol_count = int(
+-            pd.Index(frame.columns.get_level_values(0).astype(str)).nunique()
+-        )
+-
+-    min_date = max_date = None
+-    if isinstance(frame.index, pd.DatetimeIndex) and len(frame.index):
+-        dates = pd.DatetimeIndex(frame.index).normalize()
+-        min_date = str(dates.min().date())
+-        max_date = str(dates.max().date())
+-    elif "date" in frame.columns:
+-        dates = pd.to_datetime(frame["date"], errors="coerce").dropna()
+-        if not dates.empty:
+-            min_date = str(dates.min().date())
+-            max_date = str(dates.max().date())
+-    elif "as_of" in frame.columns:
+-        dates = pd.to_datetime(frame["as_of"], errors="coerce").dropna()
+-        if not dates.empty:
+-            max_date = str(dates.max().date())
+-
+-    contract = _ranking_contract(path)
+-    if contract:
+-        symbol_count = symbol_count or len(contract.get("universe", []))
+-        max_date = max_date or str(contract.get("price_as_of") or "") or None
+-
+-    if not max_date:
+-        raise RuntimeError(f"Cannot establish archive as_of for {path}")
+-
+-    return {
+-        "as_of": max_date,
+-        "row_count": row_count,
+-        "symbol_count": symbol_count,
+-        "min_date": min_date,
+-        "max_date": max_date,
+-        "ranking_contract": contract,
+-    }
+-
+-
+-def _immutable_manifest_contract(manifest: dict[str, Any]) -> dict[str, Any]:
+-    """Return manifest metadata that must remain stable for a revision."""
+-    return {key: value for key, value in manifest.items() if key != "created_at"}
+-
+-
+-def _publish_manifest(
+-    archive: R2Archive,
+-    manifest: dict[str, Any],
+-    key: str,
+-) -> dict[str, Any]:
+-    body = canonical_json(manifest)
+-    try:
+-        archive.put_bytes(key, body, content_type="application/json", immutable=True)
+-        print(f"MANIFEST PUBLISHED {key}")
+-        return manifest
+-    except R2ImmutableObjectExists as exc:
+-        existing = json.loads(archive.get_bytes(key).decode("utf-8"))
+-        existing_contract = _immutable_manifest_contract(existing)
+-        candidate_contract = _immutable_manifest_contract(manifest)
+-        differing = sorted(
+-            field
+-            for field in set(existing_contract) | set(candidate_contract)
+-            if existing_contract.get(field) != candidate_contract.get(field)
+-        )
+-        material = [field for field in differing if field != "pipeline_version"]
+-        if material:
+-            raise RuntimeError(
+-                f"Existing R2 manifest differs for {key}: {', '.join(material)}"
+-            ) from exc
+-        print(
+-            f"MANIFEST ALREADY PRESENT + VERIFIED {key}"
+-            + (f"; preserving immutable metadata: {', '.join(differing)}" if differing else "")
+-        )
+-        return existing
+-
+-
+-def _publish_current(
+-    archive: R2Archive,
+-    *,
+-    dataset: str,
+-    as_of: str,
+-    revision_sha256: str,
+-    object_key: str,
+-    manifest_key: str,
+-    source: str,
+-    pipeline_version: str,
+-) -> None:
+-    key = f"archive/manifests/{dataset}/{as_of}/current.json"
+-    pointer = {
+-        "dataset": dataset,
+-        "as_of": as_of,
+-        "source": source,
+-        "revision_sha256": revision_sha256,
+-        "object_key": object_key,
+-        "manifest_key": manifest_key,
+-        "pipeline_version": pipeline_version,
+-    }
+-    # This pointer is intentionally mutable. The immutable revision and its
+-    # manifest are the historical evidence; current.json is only convenience
+-    # metadata identifying the latest accepted revision.
+-    archive.put_bytes(
+-        key,
+-        canonical_json(pointer),
+-        content_type="application/json",
+-        immutable=False,
+-    )
+-    print(f"CURRENT POINTER UPDATED {key} -> {revision_sha256}")
+-
+-
+-def _verify_publication(
+-    archive: R2Archive,
+-    *,
+-    manifest: dict[str, Any],
+-    manifest_key: str,
+-    current_key: str,
+-) -> None:
+-    """Re-read the complete publication contract from R2 and verify it.
+-
+-    The payload itself is read back and hashed once, by
+-    ``put_file(verify=True)`` (or by ``verify_file`` on the
+-    already-present branch) *before* the manifest and the current pointer are
+-    written, so a byte-wrong upload never gets a pointer. This function
+-    therefore checks the metadata contract only; it used to call
+-    ``verify_file`` on the same key a second time, which downloaded every
+-    payload back twice (docs/CALL_AND_STORAGE_AUDIT.md, C4).
+-    """
+-    remote_manifest = json.loads(archive.get_bytes(manifest_key).decode("utf-8"))
+-    for field in (
+-        "dataset", "as_of", "source", "schema_version", "row_count",
+-        "symbol_count", "min_date", "max_date", "size_bytes", "sha256",
+-        "object_key", "release_tag", "source_asset", "source_asset_sha256",
+-        "revision_sha256", "pipeline_version", "ranking_contract",
+-    ):
+-        if remote_manifest.get(field) != manifest.get(field):
+-            raise RuntimeError(
+-                f"R2 manifest verification failed for {manifest_key}: {field}"
+-            )
+-
+-    object_key = str(remote_manifest["object_key"])
+-
+-    current = json.loads(archive.get_bytes(current_key).decode("utf-8"))
+-    expected_pointer = {
+-        "dataset": manifest["dataset"],
+-        "as_of": manifest["as_of"],
+-        "source": manifest["source"],
+-        "revision_sha256": manifest["revision_sha256"],
+-        "object_key": manifest["object_key"],
+-        "manifest_key": manifest_key,
+-    }
+-    for field, expected in expected_pointer.items():
+-        if current.get(field) != expected:
+-            raise RuntimeError(
+-                f"R2 current pointer verification failed for {current_key}: {field}"
+-            )
+-
+-    print(
+-        f"R2 PUBLICATION VERIFIED: object={object_key} "
+-        f"manifest={manifest_key} pointer={current_key}"
+-    )
+-
+-
+-def _already_published(
+-    archive: R2Archive,
+-    *,
+-    current_key: str,
+-    revision_sha256: str,
+-    object_key: str,
+-    manifest_key: str,
+-) -> bool:
+-    """True when this dataset/as_of already points at these exact bytes, and both
+-    the object and the revision manifest the pointer names are still in R2.
+-
+-    Four cheap calls (three HEADs and a small GET) in place of the nine a
+-    publication costs. Jobs that fire several times a day on unchanged data
+-    (`r2-historical-evidence-bootstrap`: 3.5 runs x 17 datasets, ~425 R2
+-    operations a day that store nothing - docs/CALL_AND_STORAGE_AUDIT.md, C1)
+-    pass ``--skip-if-published``. A genuine re-run after a data fix changes
+-    the bytes, so the revision SHA changes and nothing is skipped.
+-    """
+-    if not archive.exists(current_key):
+-        return False
+-    pointer = json.loads(archive.get_bytes(current_key).decode("utf-8"))
+-    if not (
+-        pointer.get("revision_sha256") == revision_sha256
+-        and pointer.get("object_key") == object_key
+-    ):
+-        return False
+-    # The pointer alone is not the publication: retention or a manual clean can
+-    # take the object or its manifest and leave current.json naming them, and a
+-    # skip then never repaired it (S264 C12-017). A missing one is published again.
+-    return archive.exists(object_key) and archive.exists(manifest_key)
+-
+-
+-def publish(
+-    path: Path,
+-    *,
+-    dataset: str,
+-    source: str,
+-    key_root: str,
+-    pipeline_version: str,
+-    release_tag: str,
+-    skip_if_published: bool = False,
+-    as_of: str | None = None,
+-) -> str:
+-    """Publish one immutable revision; returns its sha256.
+-
+-    `as_of` names the archive date explicitly instead of reading it from a
+-    parquet's dates: a non-parquet artifact (the monthly freeze bundle, S185, a
+-    zip filed under its month "YYYY-MM") needs it. Unset, behaviour is unchanged.
+-    """
+-    if not path.is_file():
+-        raise FileNotFoundError(path)
+-
+-    if as_of is None:
+-        description = describe_parquet(path)
+-        as_of = description["as_of"]
+-    else:
+-        description = {"as_of": as_of, "row_count": None, "symbol_count": None,
+-                       "min_date": None, "max_date": None, "ranking_contract": None}
+-    revision_sha256 = _sha256_file(path)
+-    object_key = (
+-        f"{key_root}/{as_of}/revisions/{revision_sha256}/{path.name}"
+-    )
+-    manifest_key = (
+-        f"archive/manifests/{dataset}/{as_of}/revisions/{revision_sha256}.json"
+-    )
+-
+-    archive = R2Archive(R2Config.from_env())
+-    current_key = f"archive/manifests/{dataset}/{as_of}/current.json"
+-
+-    if skip_if_published and _already_published(
+-        archive,
+-        current_key=current_key,
+-        revision_sha256=revision_sha256,
+-        object_key=object_key,
+-        manifest_key=manifest_key,
+-    ):
+-        print(
+-            f"ALREADY PUBLISHED, NOTHING TO DO {dataset} as_of={as_of} "
+-            f"revision={revision_sha256}"
+-        )
+-        return revision_sha256
+-
+-    try:
+-        archive.put_file(
+-            object_key,
+-            path,
+-            content_type="application/octet-stream",
+-            immutable=True,
+-            verify=True,
+-        )
+-        print(f"PUBLISHED {object_key}")
+-    except R2ImmutableObjectExists:
+-        archive.verify_file(object_key, path)
+-        print(f"REVISION ALREADY PRESENT + VERIFIED {object_key}")
+-
+-    manifest = build_manifest(
+-        path,
+-        dataset=dataset,
+-        as_of=as_of,
+-        source=source,
+-        pipeline_version=pipeline_version,
+-        row_count=description["row_count"],
+-        symbol_count=description["symbol_count"],
+-        min_date=description["min_date"],
+-        max_date=description["max_date"],
+-        extra={
+-            "object_key": object_key,
+-            "release_tag": release_tag,
+-            "source_asset": path.name,
+-            "source_asset_sha256": revision_sha256,
+-            "revision_sha256": revision_sha256,
+-        },
+-    )
+-    if description["ranking_contract"] is not None:
+-        manifest["ranking_contract"] = description["ranking_contract"]
+-
+-    manifest = _publish_manifest(archive, manifest, manifest_key)
+-    _publish_current(
+-        archive,
+-        dataset=dataset,
+-        as_of=as_of,
+-        revision_sha256=revision_sha256,
+-        object_key=object_key,
+-        manifest_key=manifest_key,
+-        source=source,
+-        pipeline_version=manifest["pipeline_version"],
+-    )
+-    _verify_publication(
+-        archive,
+-        manifest=manifest,
+-        manifest_key=manifest_key,
+-        current_key=current_key,
+-    )
+-    return revision_sha256
++# The publisher itself is src/storage/publish.py (S264 C12-016); this script is its command line.
++# The names below are re-exported for the scripts and tests that import them from here.
++from src.storage.publish import (  # noqa: F401
++    _immutable_manifest_contract,
++    _publish_manifest,
++    describe_parquet,
++    publish,
++)
+ 
+ 
+ def main() -> int:
+diff --git a/scripts/update_membership_history.py b/scripts/update_membership_history.py
+index c688a1b..1e8220b 100644
+--- a/scripts/update_membership_history.py
++++ b/scripts/update_membership_history.py
+@@ -1,18 +1,16 @@
+ """Refresh point-in-time membership history from synchronized NSE CSVs."""
+ from __future__ import annotations
+ import os
+-from datetime import datetime
+-from zoneinfo import ZoneInfo
+ import pandas as pd
+ from src.core.config import INDICES_LOCAL, RECORDED_INDICES_LOCAL
+ from src.core.tickers import is_tradeable_symbol
+-from src.core.membership_history import load_history, save_history
++# The module's own symbol cleaning and India's date, not a second copy of each (S264 C01-021).
++from src.core.membership_history import _clean as clean, india_today, load_history, save_history
+ from src.engine import nifty1000_backfill
+ 
+ # The ranked lists and the recorded-only ones (Nifty 1000, S175): both are point in time from here.
+ RECORDED = {**INDICES_LOCAL, **RECORDED_INDICES_LOCAL}
+ INDEX_KEYS = {name: name.lower().replace(" ", "_") for name in RECORDED}
+-INDIA = ZoneInfo("Asia/Kolkata")
+ # Indices whose record starts before the first list we hold (owner, 21 Nov 2026: Nifty 1000 from 1 Nov).
+ BACKFILL = {"nifty_1000": nifty1000_backfill.reconstruct}
+ 
+@@ -39,12 +37,9 @@ def size_warning(key, entry, listed, observed):
+     return msg
+ 
+ 
+-def clean(values):
+-    return sorted({str(v).strip().upper() for v in values if is_tradeable_symbol(v)})
+-
+ def main():
+     history = load_history()
+-    observed = datetime.now(INDIA).date().isoformat()
++    observed = india_today()
+     changes = {}
+     for index_name, path in RECORDED.items():
+         if not os.path.exists(path):
+diff --git a/src/engine/actions.py b/src/engine/actions.py
+index 1cf3537..508e34c 100644
+--- a/src/engine/actions.py
++++ b/src/engine/actions.py
+@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
+ 
+ import pandas as pd
+ 
++from src.core.config import DEFAULT_SECTOR_CAP, DEFAULT_STOCK_CAP
+ from src.engine.backtester import _select_holdings, sector_slots
+ from src.engine.exit_watch import qualified_ranks
+ from src.engine.portfolio import apply_caps
+@@ -46,8 +47,8 @@ def plan_rebalance(
+     *,
+     top_n: int = 20,
+     buffer_n: int = 40,
+-    stock_cap: float = 0.05,
+-    sector_cap: float = 0.40,
++    stock_cap: float = DEFAULT_STOCK_CAP,
++    sector_cap: float = DEFAULT_SECTOR_CAP,
+     spare: int = 4,
+     standing: pd.Series | None = None,
+     hold_cap: float | None = None,
+diff --git a/src/engine/backtester.py b/src/engine/backtester.py
+index 0b2ec6f..1b2fa21 100644
+--- a/src/engine/backtester.py
++++ b/src/engine/backtester.py
+@@ -20,9 +20,11 @@ import numpy as np
+ import pandas as pd
+ import streamlit as st
+ 
+-from src.core.config import (DAYS_PER_YEAR, HIGH_52W_MIN_OBSERVATIONS, MOMENTUM_WINDOWS, RISK_FREE_RATE,
+-                              SESSIONS_PER_YEAR)
+-from src.engine.metrics import drawdown, hit_rate
++from src.core.config import (DAYS_PER_YEAR, DEFAULT_LOOKBACK_WEIGHTS, DEFAULT_SECTOR_CAP, DEFAULT_STOCK_CAP,
++                              DEFAULT_TRANSACTION_COST_BPS, HIGH_52W_MIN_OBSERVATIONS, MOMENTUM_WINDOWS,
++                              RISK_FREE_RATE, SESSIONS_PER_YEAR)
++from src.engine.metrics import (annual_volatility, cagr, calendar_years, drawdown, hit_rate, sharpe,
++                                sortino)
+ from src.engine.calendar_momentum import anchor_frame, period_sharpe_at, winsorised_z
+ from src.engine.corporate_actions import adjust_prices
+ from src.engine import compute_gate, liquidity, rebalance_calendar
+@@ -768,15 +770,9 @@ def index_risk(level: pd.Series) -> tuple[float, float, float]:
+     """An index's volatility, Sharpe and Sortino a year from its daily levels, by the formulas the
+     engine uses for the book (population SD, MAR-aligned downside, at least 6 days below the MAR).
+     One place, so the Backtest's universe index reads exactly as the Nifty 500 does (owner, 28 Nov 2026)."""
+-    rf_daily = RISK_FREE_RATE / SESSIONS_PER_YEAR
+     daily = pd.Series(level).astype(float).pct_change().dropna()
+-    vol = float(daily.std(ddof=0) * np.sqrt(SESSIONS_PER_YEAR)) if len(daily) > 1 else float("nan")
+-    excess = float(daily.mean() * SESSIONS_PER_YEAR) - RISK_FREE_RATE if len(daily) else float("nan")
+-    sharpe = float(excess / vol) if vol and np.isfinite(vol) and vol > 0 else float("nan")
+-    msd = float((np.minimum(daily - rf_daily, 0.0) ** 2).mean()) if len(daily) else 0.0
+-    sortino = (float(excess / (np.sqrt(msd) * np.sqrt(SESSIONS_PER_YEAR)))
+-               if int((daily < rf_daily).sum()) >= 6 and msd > 0.0 else float("nan"))
+-    return vol, sharpe, sortino
++    vol = annual_volatility(daily) if len(daily) > 1 else float("nan")
++    return vol, sharpe(daily), sortino(daily)       # src/engine/metrics.py, as the book's (S264 C05-004)
+ 
+ 
+ def _calculate_backtest_metrics(
+@@ -814,30 +810,23 @@ def _calculate_backtest_metrics(
+     # 2010 run's "a year" read 18.87% where the Guide, from calendar time, said
+     # 18.56% for the same run. Under a year the figure still scales a part-year up;
+     # `window_years` travels beside it so no caller shows it without knowing that.
+-    _span_days = (pd.Timestamp(eq_strat_net.index[-1]) - pd.Timestamp(eq_strat_net.index[0])).days
+-    window_years = max(_span_days, 1) / DAYS_PER_YEAR
+-    ann_factor = 1.0 / window_years
+-    cagr_net = float((1 + total_s_net) ** ann_factor - 1) if (1 + total_s_net) > 0 else -1.0
+-    cagr_gross = (
+-        float((1 + total_s_gross) ** ann_factor - 1) if (1 + total_s_gross) > 0 else -1.0
+-    )
+-    cagr_bench = (
+-        float((1 + total_b) ** ann_factor - 1) if (1 + total_b) > 0 else -1.0
+-    ) if has_benchmark else float("nan")
++    window_years = calendar_years(eq_strat_net.index[0], eq_strat_net.index[-1])
++    cagr_net = cagr(total_s_net, window_years)
++    cagr_gross = cagr(total_s_gross, window_years)
++    cagr_bench = cagr(total_b, window_years) if has_benchmark else float("nan")
+ 
+     strat_daily_s = pd.Series(strat_net_daily)
+     # Population SD (ddof=0), as everywhere else on the site: one convention
+     # for every volatility, sizing and reported alike (owner, 11 Nov 2026:
+     # "OK, match everything"; docs/TRACK_RECORD.md, TODO S119).
+-    strat_vol = float(strat_daily_s.std(ddof=0) * np.sqrt(SESSIONS_PER_YEAR))
++    strat_vol = annual_volatility(strat_daily_s)
+ 
+     # Sharpe from the MEAN excess return, which is what a Sharpe ratio is.
+     # It used to divide the annualised CAGR by annualised volatility -- a
+     # geometric numerator over an arithmetic denominator, and a numerator
+     # extrapolated from half a year at that, so the compounding of one strong
+     # month leaked into a statistic that is supposed to describe the average.
+-    ann_mean_excess = float(strat_daily_s.mean() * SESSIONS_PER_YEAR) - RISK_FREE_RATE
+-    strat_sharpe = float(ann_mean_excess / strat_vol) if strat_vol > 0 else float("nan")
++    strat_sharpe = sharpe(strat_daily_s)
+     # How much of that ratio is sample noise, per Lo (2002):
+     #     SE(S) = sqrt((1 + S^2/2) / n)
+     # where S is the PER-PERIOD Sharpe and n the number of those periods. The
+@@ -916,11 +905,6 @@ def _calculate_backtest_metrics(
+     # the denominator measures shortfall against the same target. Measuring the
+     # numerator against rf and the denominator against zero is two different
+     # MARs in one ratio, and matches no published Sortino.
+-    _rf_daily = RISK_FREE_RATE / SESSIONS_PER_YEAR
+-    _downside_excess = np.minimum(strat_daily_s - _rf_daily, 0.0)
+-    _n_below_mar = int((strat_daily_s < _rf_daily).sum())
+-    _msd = float((_downside_excess**2).mean()) if len(strat_daily_s) else 0.0
+-
+     # NO FALLBACK TO TOTAL VOLATILITY. The old code substituted total vol below
+     # six losing days, which is a materially different and much larger
+     # denominator -- measured at ~1.9x the semideviation on a sample series, so
+@@ -929,13 +913,8 @@ def _calculate_backtest_metrics(
+     # worse than an absent one. Too few observations, or no shortfall at all,
+     # now reports NaN: not computable is a fact, 0.0 was a verdict, and it was
+     # the worst possible verdict on the best possible outcome.
+-    _MIN_DOWNSIDE_OBS = 6
+-    if _n_below_mar >= _MIN_DOWNSIDE_OBS and _msd > 0.0:
+-        downside_vol = float(np.sqrt(_msd) * np.sqrt(SESSIONS_PER_YEAR))
+-        strat_sortino = float(ann_mean_excess / downside_vol)
+-    else:
+-        downside_vol = float("nan")
+-        strat_sortino = float("nan")
++    # (metrics.sortino, at metrics.MIN_DOWNSIDE_OBS.)
++    strat_sortino = sortino(strat_daily_s)
+ 
+     # The index's own volatility, Sharpe and Sortino, by the same formulas, so
+     # the Backtest's Nifty 500 column shows them instead of "–" (S193 E, item 1.10).
+@@ -1062,11 +1041,11 @@ def run_backtest(
+     ema_period: int = 50,
+     high_pct: float = 0.80,
+     weight_method: str = "Equal Weight",
+-    config_weights: Sequence[float] = (0.10, 0.30, 0.30, 0.20, 0.10),
+-    stock_cap: float = 0.05,
+-    sector_cap: float = 0.40,
++    config_weights: Sequence[float] = tuple(DEFAULT_LOOKBACK_WEIGHTS),
++    stock_cap: float = DEFAULT_STOCK_CAP,
++    sector_cap: float = DEFAULT_SECTOR_CAP,
+     sector_map: dict[str, str] | None = None,
+-    cost_bps: float = 30.0,
++    cost_bps: float = DEFAULT_TRANSACTION_COST_BPS,
+     buffer_n: int | None = None,
+     _benchmark_close: pd.Series | None = None,
+     backtest_months: int = DEFAULT_BACKTEST_MONTHS,
+diff --git a/src/engine/book_exposure.py b/src/engine/book_exposure.py
+index f517c9c..f3d585a 100644
+--- a/src/engine/book_exposure.py
++++ b/src/engine/book_exposure.py
+@@ -30,8 +30,16 @@ SIZES = ("Large", "Mid", "Small", "Micro", "Nano Cap", "Ultra Nano Cap", "Other"
+ # Nifty 1000's other 250 and "Ultra Nano Cap" everything outside the 1000 (owner, 23 Nov 2026),
+ # from the index's history, which starts 30 Oct 2026: before it, outside the four lists is
+ # "Other", as the kept rows say. Last, so a name in an NSE size list keeps that size.
+-SIZE_INDICES = (("Large", "nifty_50"), ("Large", "nifty_next_50"), ("Mid", "nifty_midcap_150"),
+-                ("Small", "nifty_smallcap_250"), ("Micro", "nifty_microcap_250"), ("Nano Cap", "nifty_1000"))
++# The one tier table (S264 C04-026): this file's size label, the Dashboard's "Book by size" label
++# (src/engine/book_risk.py), NSE's list file of today in data/indices, and the index's key in
++# data/membership_history.json. The two label sets are page wording and stay as they are.
++SIZE_TIERS = (("Large", "Nifty 100", "ind_nifty50list.csv", "nifty_50"),
++              ("Large", "Nifty 100", "ind_niftynext50list.csv", "nifty_next_50"),
++              ("Mid", "Midcap 150", "ind_niftymidcap150list.csv", "nifty_midcap_150"),
++              ("Small", "Smallcap 250", "ind_niftysmallcap250list.csv", "nifty_smallcap_250"),
++              ("Micro", "Microcap 250", "ind_niftymicrocap250_list.csv", "nifty_microcap_250"),
++              ("Nano Cap", "Nano Cap", "ind_nifty1000_list.csv", "nifty_1000"))
++SIZE_INDICES = tuple((size, key) for size, _label, _file, key in SIZE_TIERS)
+ 
+ 
+ def books(tradebook: pd.DataFrame) -> dict[pd.Timestamp, pd.Series]:
+diff --git a/src/engine/book_risk.py b/src/engine/book_risk.py
+index adb1742..94c61ab 100644
+--- a/src/engine/book_risk.py
++++ b/src/engine/book_risk.py
+@@ -31,23 +31,22 @@ import numpy as np
+ import pandas as pd
+ 
+ from src.core.config import MODEL_BOOK_CAPITAL, SESSIONS_PER_YEAR
++from src.engine.book_exposure import SIZE_TIERS
++from src.engine.liquidity import WINDOW as VALUE_WINDOW   # the liquidity floor's 20 sessions (S264 C04-026)
+ from src.engine.metrics import drawdown
+ from src.loaders.app_pack import resolve as _pack
+ 
+ WINDOW = 126
+ MIN_SESSIONS = 60
+ PARTICIPATION = 0.10
+-VALUE_WINDOW = 20
+ INDEX_DIR = Path(__file__).resolve().parents[2] / "data" / "indices"
+-TIERS = (("Nifty 100", ("ind_nifty50list.csv", "ind_niftynext50list.csv")),
+-         ("Midcap 150", ("ind_niftymidcap150list.csv",)),
+-         ("Smallcap 250", ("ind_niftysmallcap250list.csv",)),
+-         ("Microcap 250", ("ind_niftymicrocap250_list.csv",)),
+-         # S194 L3 (owner, 23 Nov 2026): the Nifty 1000's other 250 are "Nano Cap", our own
+-         # group (not an NSE index), last so a name in the four NSE lists keeps its NSE tier;
+-         # a name outside the 1000 is "Ultra Nano Cap" (tier_of).
+-         ("Nano Cap", ("ind_nifty1000_list.csv",)))
+-NIFTY_1000_FILE = "ind_nifty1000_list.csv"
++# S194 L3 (owner, 23 Nov 2026): the Nifty 1000's other 250 are "Nano Cap", our own
++# group (not an NSE index), last so a name in the four NSE lists keeps its NSE tier;
++# a name outside the 1000 is "Ultra Nano Cap" (tier_of). The tiers, their files and their
++# order come from book_exposure's one table (S264 C04-026).
++TIERS = tuple((label, tuple(f for _s, lab, f, _k in SIZE_TIERS if lab == label))
++              for label in dict.fromkeys(lab for _s, lab, _f, _k in SIZE_TIERS))
++NIFTY_1000_FILE = next(f for _s, _lab, f, key in SIZE_TIERS if key == "nifty_1000")
+ 
+ 
+ @dataclass(frozen=True)
+diff --git a/src/engine/calendar_momentum.py b/src/engine/calendar_momentum.py
+index 50b91fd..c87ad06 100644
+--- a/src/engine/calendar_momentum.py
++++ b/src/engine/calendar_momentum.py
+@@ -310,6 +310,12 @@ def period_sharpe_at(
+     log_return = np.log(ratio)
+ 
+     window_lr = log_returns.iloc[start_idx + 1 : end_idx + 1]
++    # A non-finite log return (log of a zero close is -inf) is not an observation, as the matrix
++    # path's `valid_r = np.isfinite(r)` has it; counted here, it made pandas' std NaN and the stock
++    # scored NaN in the backtest and a real Sharpe on the Screener (S264 C04-030). Only an infinity
++    # is masked, so a window of finite returns reaches std and the count untouched.
++    if np.isinf(window_lr.to_numpy(dtype=float)).any():
++        window_lr = window_lr.where(np.isfinite(window_lr))
+     n = window_lr.notna().sum().to_numpy()
+     # Population SD (ddof=0), matching the matrix path. Sample SD would rescale
+     # each stock by sqrt(n/(n-1)), and because n differs per stock that is not
+diff --git a/src/engine/dashboard_insights.py b/src/engine/dashboard_insights.py
+index d9cc32f..77879f2 100644
+--- a/src/engine/dashboard_insights.py
++++ b/src/engine/dashboard_insights.py
+@@ -27,6 +27,10 @@ import pandas as pd
+ 
+ # The one window return (S264 C02-004); every call here asks for a percent.
+ from src.engine.peer_index import window_return
++# The one calendar-month return, the track record's (S264 C05-042). It gives fractions and
++# measures the first month from the series' first close, so it is not re-exported under this
++# module's old name, whose copy gave percent without that month.
++from src.engine.track_record import calendar_month_returns as _track_record_months
+ 
+ # ── Dates and returns ────────────────────────────────────────────────────────
+ 
+@@ -97,13 +101,6 @@ def first_fill(close: pd.Series | None, month: pd.Period | None) -> pd.Timestamp
+     return pd.Timestamp(days[0]) if len(days) else None
+ 
+ 
+-def calendar_month_returns(close: pd.Series) -> pd.Series:
+-    """Percent per calendar month, by month-end closes, indexed by Period."""
+-    s = close.dropna().sort_index()
+-    me = s.groupby(s.index.to_period("M")).last()
+-    return me.pct_change().dropna() * 100
+-
+-
+ # ── 1. The book this month ───────────────────────────────────────────────────
+ 
+ 
+@@ -131,7 +128,9 @@ def book_month(ledger_months: dict, book_mtd: float | None, market: pd.Series,
+     as it does for the book (S193 A12)."""
+     as_of = pd.Timestamp(as_of)
+     year = year or as_of.year
+-    mkt_m = calendar_month_returns(market[market.index <= as_of])
++    # Percent per calendar month, month-end close over month-end close: the track record's
++    # calendar_month_returns, without its first month (measured from the series' first close).
++    mkt_m = _track_record_months(market[market.index <= as_of].sort_index()).iloc[1:] * 100
+     start = pd.Timestamp(f"{year - 1}-12-31")
+     month_open = as_of.to_period("M").to_timestamp() - pd.Timedelta(days=1)
+     fill = first_fill(market, first_month)
+diff --git a/src/engine/freeze_bundle.py b/src/engine/freeze_bundle.py
+index 013fe12..257f801 100644
+--- a/src/engine/freeze_bundle.py
++++ b/src/engine/freeze_bundle.py
+@@ -240,7 +240,7 @@ def replay(bundle: dict[str, Any]) -> dict[str, Any]:
+ 
+ def publish(data: bytes, *, system: str, month: str, code_sha: str, workdir: Path) -> str:
+     """Publish the bundle to R2 as an immutable revision; returns its sha256. Raises on failure."""
+-    from scripts.r2_publish import publish as r2_publish
++    from src.storage.publish import publish as r2_publish      # the library, not the script (S264 C12-016)
+ 
+     path = Path(workdir) / f"freeze_{system}_{month}.zip"
+     path.write_bytes(data)
+diff --git a/src/engine/metrics.py b/src/engine/metrics.py
+index 347519d..4cf0118 100644
+--- a/src/engine/metrics.py
++++ b/src/engine/metrics.py
+@@ -16,18 +16,33 @@ Portfolio's "Max drawdown, daily" on daily closes, which is why the same book
+ reads -9.9% in one place and -13.5% in the other (both correct; each names its
+ basis). Nothing here resamples, re-bases or windows a curve.
+ 
+-Volatility is not here either, but the two conventions it used to have are
+-gone: every volatility on the site is now the POPULATION standard deviation
++Every volatility on the site is the POPULATION standard deviation
+ (``std(ddof=0)``), sizing and reported alike (owner, 11 Nov 2026: "OK, match
+ everything"). What still differs between callers is the window and the return
+ basis -- 63 sessions of log returns for sizing, 126 daily simple returns for
+-the book's risk panel -- which is why it stays with the caller. See
++the book's risk panel -- which is why the window stays with the caller. See
+ docs/TRACK_RECORD.md and docs/TODO.md S119.
++
++The backtest's annual figures (S264 C05-004) are here too, moved unchanged from
++backtester.py, which struck them for the book and, by the same formulas, for its
++index: `calendar_years` and `cagr` (365.25-day years from the curve's base
++point), and on daily simple returns `annual_volatility`, `sharpe` and
++`sortino` (MAR-aligned at the risk-free rate, NaN below MIN_DOWNSIDE_OBS
++sessions under it). The other pages' copies use other bases and stay theirs
++(C05-005).
+ """
+ from __future__ import annotations
+ 
++import numpy as np
+ import pandas as pd
+ 
++from src.core.config import DAYS_PER_YEAR, RISK_FREE_RATE, SESSIONS_PER_YEAR
++
++# A semideviation from five sessions below the risk-free rate is not a risk estimate: the
++# Sortino is NaN below this many (backtester._calculate_backtest_metrics says why there is
++# no fallback to total volatility).
++MIN_DOWNSIDE_OBS = 6
++
+ 
+ def drawdown(curve: pd.Series) -> pd.Series:
+     """Fall from the running peak, as a fraction (-0.12 is 12% below the peak).
+@@ -57,3 +72,44 @@ def hit_rate(returns, against=None) -> float | None:
+     r, b = r.align(pd.Series(against, dtype=float), join="inner")
+     ok = r.notna() & b.notna()
+     return float((r[ok] > b[ok]).mean()) if ok.any() else None
++
++
++def calendar_years(start, end) -> float:
++    """Calendar time from `start` to `end` in 365.25-day years, never less than one day
++    (owner, 21 Nov 2026, Backtest decision D: calendar time, not sessions / 252)."""
++    return max((pd.Timestamp(end) - pd.Timestamp(start)).days, 1) / DAYS_PER_YEAR
++
++
++def cagr(total_return: float, years: float) -> float:
++    """A total return (0.25 is 25%) as a compound rate a year over `years`; -1.0 when
++    nothing is left. Under a year it scales the part-year up, so a caller showing it
++    says over how long."""
++    return float((1 + total_return) ** (1.0 / years) - 1) if (1 + total_return) > 0 else -1.0
++
++
++def annual_volatility(daily: pd.Series) -> float:
++    """Population SD (ddof=0) of daily simple returns, annualised by sqrt(SESSIONS_PER_YEAR)."""
++    return float(daily.std(ddof=0) * np.sqrt(SESSIONS_PER_YEAR))
++
++
++def annual_excess(daily: pd.Series) -> float:
++    """The mean daily return a year (x SESSIONS_PER_YEAR) less RISK_FREE_RATE: the Sharpe's
++    and the Sortino's numerator, an arithmetic mean, not the CAGR."""
++    return float(daily.mean() * SESSIONS_PER_YEAR) - RISK_FREE_RATE
++
++
++def sharpe(daily: pd.Series) -> float:
++    """annual_excess / annual_volatility; NaN with no volatility."""
++    vol = annual_volatility(daily)
++    return float(annual_excess(daily) / vol) if vol > 0 else float("nan")
++
++
++def sortino(daily: pd.Series) -> float:
++    """annual_excess over the target semideviation at the same rate,
++    sqrt(mean(min(r - rf_daily, 0)^2)) over every session, annualised; NaN with fewer
++    than MIN_DOWNSIDE_OBS sessions below rf_daily or no shortfall at all."""
++    rf_daily = RISK_FREE_RATE / SESSIONS_PER_YEAR
++    msd = float((np.minimum(daily - rf_daily, 0.0) ** 2).mean()) if len(daily) else 0.0
++    if int((daily < rf_daily).sum()) >= MIN_DOWNSIDE_OBS and msd > 0.0:
++        return float(annual_excess(daily) / float(np.sqrt(msd) * np.sqrt(SESSIONS_PER_YEAR)))
++    return float("nan")
+diff --git a/src/engine/momentum_health.py b/src/engine/momentum_health.py
+index 1135586..d67d968 100644
+--- a/src/engine/momentum_health.py
++++ b/src/engine/momentum_health.py
+@@ -28,6 +28,8 @@ from collections.abc import Sequence
+ import numpy as np
+ import pandas as pd
+ 
++from src.core.config import DEFAULT_LOOKBACK_WEIGHTS
++
+ from src.engine.rank_history import snapshots
+ 
+ TOP_FRACTION = 0.2
+@@ -55,7 +57,7 @@ def _complete(day: pd.Timestamp) -> bool:
+ 
+ 
+ def monthly_spreads(prices: pd.DataFrame, membership=None, *, first_month: pd.Period | None = None,
+-                    config_weights: Sequence[float] = (0.10, 0.30, 0.30, 0.20, 0.10)) -> pd.DataFrame:
++                    config_weights: Sequence[float] = tuple(DEFAULT_LOOKBACK_WEIGHTS)) -> pd.DataFrame:
+     """One row per month: `month` (the month the return is earned in), `date`
+     (the formation month-end before it), the top and bottom fifth returns (%),
+     the spread (points) and the count of stocks scored.
+@@ -106,7 +108,7 @@ def monthly_spreads(prices: pd.DataFrame, membership=None, *, first_month: pd.Pe
+ 
+ def latest_qualified(prices: pd.DataFrame, membership=None, *,
+                      first_month: pd.Period | None = None,
+-                     config_weights: Sequence[float] = (0.10, 0.30, 0.30, 0.20, 0.10)) -> dict | None:
++                     config_weights: Sequence[float] = tuple(DEFAULT_LOOKBACK_WEIGHTS)) -> dict | None:
+     """The newest month-end's qualified share, with no next month needed.
+ 
+     `monthly_spreads` can only write a month once the following month has
+diff --git a/src/engine/portfolio.py b/src/engine/portfolio.py
+index 3d583cc..a749336 100644
+--- a/src/engine/portfolio.py
++++ b/src/engine/portfolio.py
+@@ -15,6 +15,7 @@ from collections.abc import Sequence
+ import numpy as np
+ import pandas as pd
+ 
++from src.core.config import DEFAULT_SECTOR_CAP, DEFAULT_STOCK_CAP
+ from src.core.logger import logger
+ 
+ 
+@@ -22,8 +23,8 @@ def apply_caps(
+     weights: pd.Series,
+     sector_map: dict[str, str] | None,
+     *,
+-    sector_cap: float = 0.40,
+-    stock_cap: float = 0.10,
++    sector_cap: float = DEFAULT_SECTOR_CAP,
++    stock_cap: float = DEFAULT_STOCK_CAP,
+     hard: bool = True,
+ ) -> pd.Series:
+     """Project weights onto the stock and sector caps. Both are actually binding.
+diff --git a/src/engine/portfolio_history.py b/src/engine/portfolio_history.py
+index b1ffd8a..2b19bad 100644
+--- a/src/engine/portfolio_history.py
++++ b/src/engine/portfolio_history.py
+@@ -29,23 +29,18 @@ def portfolio_months(close: pd.DataFrame, bench: pd.Series, index_key: str = "ni
+     from src.engine.backtester import run_backtest
+     from src.engine.model_record import record_sector_map
+     from src.engine.track_record import TRACK_RECORD_CONFIG as cfg
++    from src.engine.track_record import run_backtest_kwargs
+ 
+     membership = iu.index_history(index_key)
+     cols = sorted(iu.ever_members(membership) & set(close.columns))
+     frame = close.loc[:, cols].astype("float64")
+     months = (pd.Period(frame.index[-1], "M") - START).n
++    # The record's rule set from the one place that spells it out (S264 C05-032: this was a third
++    # hand-typed copy, with rebal_freq typed as 21); the rest is this caller's own.
+     res = run_backtest(
+-        "portfolio_history", frame, top_n=cfg["top_n"], rebal_freq=21, ema_period=cfg["ema_period"],
+-        high_pct=cfg["high_pct"], weight_method=cfg["weight_method"], config_weights=cfg["config_weights"],
+-        cost_bps=cfg["cost_bps"], buffer_n=cfg["buffer_n"], stock_cap=cfg["stock_cap"],
+-        sector_cap=cfg["sector_cap"], sector_map=record_sector_map(cols), _benchmark_close=bench,
+-        backtest_months=months, _membership=membership, stateful_history=True,
+-        history_start=START.start_time, _actions=[],
+-        members_only_scoring_from=cfg.get("members_only_scoring_from"),
+-        ema_warmup_from=cfg.get("ema_warmup_from"), high_rule_from=cfg.get("high_rule_from"),
+-        hold_cap=cfg.get("hold_cap"), hold_cap_from=cfg.get("hold_cap_from"),
+-        buy_size=cfg.get("buy_size"),
+-        weight_reset_months=tuple(cfg.get("weight_reset_months") or ()) or None)
++        "portfolio_history", frame, **run_backtest_kwargs(cfg), sector_map=record_sector_map(cols),
++        _benchmark_close=bench, backtest_months=months, _membership=membership, stateful_history=True,
++        history_start=START.start_time, _actions=[])
+     eq = pd.Series((res or {}).get("equity_curve")).dropna()
+     if eq.empty:
+         return pd.DataFrame(columns=["month", "portfolio", "nifty500"])
+diff --git a/src/engine/rank_history.py b/src/engine/rank_history.py
+index a659810..996b555 100644
+--- a/src/engine/rank_history.py
++++ b/src/engine/rank_history.py
+@@ -24,13 +24,15 @@ from src.core.config import MOMENTUM_WINDOWS
+ from src.engine.backtester import EMA_MIN_PRINTS, EMA_WARMUP_FROM, _warmup_cutoff_rows
+ from src.engine.backtester import _composite_z_score, _index_mask
+ from src.engine.calendar_momentum import anchor_frame
++from src.engine.track_record import TRACK_RECORD_CONFIG
+ 
+ COLUMNS = ["date", "symbol", "rank", "score", "above_ema", "pct_of_high", "in_index", "qualifies"]
+ 
+ 
+ def snapshots(prices: pd.DataFrame, dates: Sequence[pd.Timestamp], *, membership=None,
+-              ema_period: int = 50, high_pct: float = 0.80,
+-              config_weights: Sequence[float] = (0.10, 0.30, 0.30, 0.20, 0.10)) -> pd.DataFrame:
++              ema_period: int = TRACK_RECORD_CONFIG["ema_period"],
++              high_pct: float = TRACK_RECORD_CONFIG["high_pct"],
++              config_weights: Sequence[float] = tuple(TRACK_RECORD_CONFIG["config_weights"])) -> pd.DataFrame:
+     """One row per (signal date, stock): rank among qualifiers, score, gates.
+ 
+     `rank` is NaN for a stock that fails a gate (it is not in the ranking that day).
+@@ -54,7 +56,6 @@ def snapshots(prices: pd.DataFrame, dates: Sequence[pd.Timestamp], *, membership
+     # The 52-week high as the book read it on each date: the calendar year (owner, 24 Nov 2026), or the
+     # last 252 rows for a date before the record's go-live (TRACK_RECORD_CONFIG["high_rule_from"]).
+     from src.engine.backtester import _rolling_high_at
+-    from src.engine.track_record import TRACK_RECORD_CONFIG
+     _hf = TRACK_RECORD_CONFIG.get("high_rule_from")
+     high_from = pd.Timestamp(_hf).normalize() if _hf else None
+     out = []
+diff --git a/src/engine/reconcile.py b/src/engine/reconcile.py
+index 8377742..3a759be 100644
+--- a/src/engine/reconcile.py
++++ b/src/engine/reconcile.py
+@@ -47,6 +47,8 @@ from dataclasses import dataclass, field
+ import numpy as np
+ import pandas as pd
+ 
++from src.loaders.nse_adjusted import rights_factor as long_file_rights_factor
++
+ VOTE_TOLERANCE = 0.005      # one-day moves within half a percentage point agree
+ DRIFT_TOLERANCE = 0.005     # a level ratio that moves this much is a basis change
+ DEFAULT_FACE_VALUE = 1.0
+@@ -83,10 +85,14 @@ def parse_rights(purpose: str) -> dict | None:
+ 
+ 
+ def rights_factor(new: float, held: float, issue_price: float, cum_close: float) -> float:
+-    """The multiplier for every price before the ex-date (1.0: nothing to adjust)."""
++    """The multiplier for every price before the ex-date (1.0: nothing to adjust).
++
++    The factor is the long file's own, `nse_adjusted.rights_factor` (S264 C05-042); this keeps
++    reconcile's argument order and its 1.0 for an issue priced at or over the market.
++    """
+     if cum_close <= 0 or issue_price >= cum_close:
+         return 1.0
+-    return (held * cum_close + new * issue_price) / ((held + new) * cum_close)
++    return long_file_rights_factor(cum_close, issue_price, new, held)
+ 
+ 
+ # How SS's ex-date move sits against NSE's raw move (log gap), per rights issue.
+diff --git a/src/loaders/nse_long.py b/src/loaders/nse_long.py
+index 843613b..2f1a183 100644
+--- a/src/loaders/nse_long.py
++++ b/src/loaders/nse_long.py
+@@ -3,9 +3,10 @@
+ scripts/build_nse_long_prices.py writes it from R2's NSE bhavcopy (2008 to date)
+ and nse_long_prices.yml uploads it weekly:
+ 
+-    nse_long_close.parquet   closes adjusted for splits, bonuses, consolidations
+-                             and demergers (price-confirmed), renames joined;
+-                             no dividends, no rights issues
++    nse_long_close.parquet   closes adjusted for splits, bonuses, consolidations,
++                             demergers (price-confirmed), rights issues priced under
++                             the market and dividends of 10% or more
++                             (docs/DATA_CORRECTNESS.md §2a), renames joined
+     nse_long_value.parquet   traded value per session, Rs crore
+     nse_long_report.json     what the build found
+ 
+@@ -20,6 +21,10 @@ raises: anything unreachable returns None and the page says so.
+ Where they come from (S142, owner 17 Nov 2026: "Yes weekly"): R2 first, the
+ same weekly build published as R2_DATASETS, each revision checked against its
+ SHA-256 by the reader; the release only when R2 is off or cannot serve them.
++"Off" is R2_STREAMLIT_READER_ENABLED unset, or no keys where every loader
++looks for them, app_source.r2_config(): the environment, then Streamlit's [r2]
++secrets (S264 C02-023). The flag is the long file's alone: the other loaders
++read R2 whenever the keys are there.
+ The release links stop working for the app if the repository goes private.
+ The value and report files are taken from the same build date as the closes
+ (as_of = the last session), so one read never mixes two weeks.
+@@ -131,17 +136,24 @@ def _note_source(name: str, path: Path | None, how: str) -> None:
+ def _from_r2(name: str, cache: Path, as_of: str | None = None) -> tuple[Path | None, str | None]:
+     """(cached path, as_of) of `name` at R2's current revision, or (None, None) when R2 is off or fails.
+ 
++    Off is the flag unset or `app_source.r2_config()` answering None; the keys are read as the NSE
++    closes, the app pack, the ranking store and the price source read them (S264 C02-023). The flag
++    is kept: without it every job holding R2 keys (the CI builds of published files) would read R2's
++    copy of the long file where it reads the release's today.
++
+     The copy on disk is kept when it was saved as that revision; otherwise the
+     revision is read (size and SHA-256 checked against the manifest)."""
+     try:
+         from r2.consumers import r2_streamlit
++        from src.loaders.app_source import r2_config
+ 
+-        if not r2_streamlit.enabled():
++        config = r2_config() if r2_streamlit.enabled() else None
++        if config is None:
+             return None, None
+-        from src.storage.r2 import R2Archive, R2Config
++        from src.storage.r2 import R2Archive
+         from src.storage.reader import R2DatasetReader
+ 
+-        reader = R2DatasetReader(R2Archive(R2Config.from_env()))
++        reader = R2DatasetReader(R2Archive(config))
+         ref = reader.resolve_current(R2_DATASETS[name], as_of=as_of)
+         revision = f"r2:{ref.revision_sha256}"
+         path = cache / name
+diff --git a/src/storage/publish.py b/src/storage/publish.py
+new file mode 100644
+index 0000000..4049535
+--- /dev/null
++++ b/src/storage/publish.py
+@@ -0,0 +1,338 @@
++"""Publish a validated production artifact to the canonical R2 archive.
++
++Same-date source data can legitimately change (for example when a vendor
++restates corporate-action-adjusted history). Therefore the archive is
++content-addressed: every distinct byte-level source snapshot is immutable and
++preserved as a revision. A mutable current pointer identifies the latest
++validated revision for each dataset/date.
++
++The library half of scripts/r2_publish.py, moved here so that a library module
++(src/engine/freeze_bundle.py, the monthly freeze) does not import a script
++(S264 C12-016); the script keeps the command line.
++"""
++
++from __future__ import annotations
++
++import json
++from pathlib import Path
++from typing import Any
++
++import pandas as pd
++import pyarrow.parquet as pq
++
++from src.storage.manifest import build_manifest, canonical_json, sha256_file as _sha256_file
++from src.storage.r2 import R2Archive, R2Config, R2ImmutableObjectExists
++
++
++def _ranking_contract(path: Path) -> dict[str, Any] | None:
++    metadata = pq.read_schema(path).metadata or {}
++    raw = metadata.get(b"umiya_ranking_contract")
++    if not raw:
++        return None
++    try:
++        value = json.loads(raw.decode("utf-8"))
++    except (ValueError, UnicodeDecodeError):
++        return None
++    return value if isinstance(value, dict) else None
++
++
++def describe_parquet(path: Path) -> dict[str, Any]:
++    frame = pd.read_parquet(path)
++    row_count = int(len(frame))
++    symbol_count: int | None = None
++
++    if "Symbol" in frame.columns:
++        symbol_count = int(frame["Symbol"].astype(str).str.strip().nunique())
++    elif isinstance(frame.columns, pd.MultiIndex):
++        symbol_count = int(
++            pd.Index(frame.columns.get_level_values(0).astype(str)).nunique()
++        )
++
++    min_date = max_date = None
++    if isinstance(frame.index, pd.DatetimeIndex) and len(frame.index):
++        dates = pd.DatetimeIndex(frame.index).normalize()
++        min_date = str(dates.min().date())
++        max_date = str(dates.max().date())
++    elif "date" in frame.columns:
++        dates = pd.to_datetime(frame["date"], errors="coerce").dropna()
++        if not dates.empty:
++            min_date = str(dates.min().date())
++            max_date = str(dates.max().date())
++    elif "as_of" in frame.columns:
++        dates = pd.to_datetime(frame["as_of"], errors="coerce").dropna()
++        if not dates.empty:
++            max_date = str(dates.max().date())
++
++    contract = _ranking_contract(path)
++    if contract:
++        symbol_count = symbol_count or len(contract.get("universe", []))
++        max_date = max_date or str(contract.get("price_as_of") or "") or None
++
++    if not max_date:
++        raise RuntimeError(f"Cannot establish archive as_of for {path}")
++
++    return {
++        "as_of": max_date,
++        "row_count": row_count,
++        "symbol_count": symbol_count,
++        "min_date": min_date,
++        "max_date": max_date,
++        "ranking_contract": contract,
++    }
++
++
++def _immutable_manifest_contract(manifest: dict[str, Any]) -> dict[str, Any]:
++    """Return manifest metadata that must remain stable for a revision."""
++    return {key: value for key, value in manifest.items() if key != "created_at"}
++
++
++def _publish_manifest(
++    archive: R2Archive,
++    manifest: dict[str, Any],
++    key: str,
++) -> dict[str, Any]:
++    body = canonical_json(manifest)
++    try:
++        archive.put_bytes(key, body, content_type="application/json", immutable=True)
++        print(f"MANIFEST PUBLISHED {key}")
++        return manifest
++    except R2ImmutableObjectExists as exc:
++        existing = json.loads(archive.get_bytes(key).decode("utf-8"))
++        existing_contract = _immutable_manifest_contract(existing)
++        candidate_contract = _immutable_manifest_contract(manifest)
++        differing = sorted(
++            field
++            for field in set(existing_contract) | set(candidate_contract)
++            if existing_contract.get(field) != candidate_contract.get(field)
++        )
++        material = [field for field in differing if field != "pipeline_version"]
++        if material:
++            raise RuntimeError(
++                f"Existing R2 manifest differs for {key}: {', '.join(material)}"
++            ) from exc
++        print(
++            f"MANIFEST ALREADY PRESENT + VERIFIED {key}"
++            + (f"; preserving immutable metadata: {', '.join(differing)}" if differing else "")
++        )
++        return existing
++
++
++def _publish_current(
++    archive: R2Archive,
++    *,
++    dataset: str,
++    as_of: str,
++    revision_sha256: str,
++    object_key: str,
++    manifest_key: str,
++    source: str,
++    pipeline_version: str,
++) -> None:
++    key = f"archive/manifests/{dataset}/{as_of}/current.json"
++    pointer = {
++        "dataset": dataset,
++        "as_of": as_of,
++        "source": source,
++        "revision_sha256": revision_sha256,
++        "object_key": object_key,
++        "manifest_key": manifest_key,
++        "pipeline_version": pipeline_version,
++    }
++    # This pointer is intentionally mutable. The immutable revision and its
++    # manifest are the historical evidence; current.json is only convenience
++    # metadata identifying the latest accepted revision.
++    archive.put_bytes(
++        key,
++        canonical_json(pointer),
++        content_type="application/json",
++        immutable=False,
++    )
++    print(f"CURRENT POINTER UPDATED {key} -> {revision_sha256}")
++
++
++def _verify_publication(
++    archive: R2Archive,
++    *,
++    manifest: dict[str, Any],
++    manifest_key: str,
++    current_key: str,
++) -> None:
++    """Re-read the complete publication contract from R2 and verify it.
++
++    The payload itself is read back and hashed once, by
++    ``put_file(verify=True)`` (or by ``verify_file`` on the
++    already-present branch) *before* the manifest and the current pointer are
++    written, so a byte-wrong upload never gets a pointer. This function
++    therefore checks the metadata contract only; it used to call
++    ``verify_file`` on the same key a second time, which downloaded every
++    payload back twice (docs/CALL_AND_STORAGE_AUDIT.md, C4).
++    """
++    remote_manifest = json.loads(archive.get_bytes(manifest_key).decode("utf-8"))
++    for field in (
++        "dataset", "as_of", "source", "schema_version", "row_count",
++        "symbol_count", "min_date", "max_date", "size_bytes", "sha256",
++        "object_key", "release_tag", "source_asset", "source_asset_sha256",
++        "revision_sha256", "pipeline_version", "ranking_contract",
++    ):
++        if remote_manifest.get(field) != manifest.get(field):
++            raise RuntimeError(
++                f"R2 manifest verification failed for {manifest_key}: {field}"
++            )
++
++    object_key = str(remote_manifest["object_key"])
++
++    current = json.loads(archive.get_bytes(current_key).decode("utf-8"))
++    expected_pointer = {
++        "dataset": manifest["dataset"],
++        "as_of": manifest["as_of"],
++        "source": manifest["source"],
++        "revision_sha256": manifest["revision_sha256"],
++        "object_key": manifest["object_key"],
++        "manifest_key": manifest_key,
++    }
++    for field, expected in expected_pointer.items():
++        if current.get(field) != expected:
++            raise RuntimeError(
++                f"R2 current pointer verification failed for {current_key}: {field}"
++            )
++
++    print(
++        f"R2 PUBLICATION VERIFIED: object={object_key} "
++        f"manifest={manifest_key} pointer={current_key}"
++    )
++
++
++def _already_published(
++    archive: R2Archive,
++    *,
++    current_key: str,
++    revision_sha256: str,
++    object_key: str,
++    manifest_key: str,
++) -> bool:
++    """True when this dataset/as_of already points at these exact bytes, and both
++    the object and the revision manifest the pointer names are still in R2.
++
++    Four cheap calls (three HEADs and a small GET) in place of the nine a
++    publication costs. Jobs that fire several times a day on unchanged data
++    (`r2-historical-evidence-bootstrap`: 3.5 runs x 17 datasets, ~425 R2
++    operations a day that store nothing - docs/CALL_AND_STORAGE_AUDIT.md, C1)
++    pass ``--skip-if-published``. A genuine re-run after a data fix changes
++    the bytes, so the revision SHA changes and nothing is skipped.
++    """
++    if not archive.exists(current_key):
++        return False
++    pointer = json.loads(archive.get_bytes(current_key).decode("utf-8"))
++    if not (
++        pointer.get("revision_sha256") == revision_sha256
++        and pointer.get("object_key") == object_key
++    ):
++        return False
++    # The pointer alone is not the publication: retention or a manual clean can
++    # take the object or its manifest and leave current.json naming them, and a
++    # skip then never repaired it (S264 C12-017). A missing one is published again.
++    return archive.exists(object_key) and archive.exists(manifest_key)
++
++
++def publish(
++    path: Path,
++    *,
++    dataset: str,
++    source: str,
++    key_root: str,
++    pipeline_version: str,
++    release_tag: str,
++    skip_if_published: bool = False,
++    as_of: str | None = None,
++) -> str:
++    """Publish one immutable revision; returns its sha256.
++
++    `as_of` names the archive date explicitly instead of reading it from a
++    parquet's dates: a non-parquet artifact (the monthly freeze bundle, S185, a
++    zip filed under its month "YYYY-MM") needs it. Unset, behaviour is unchanged.
++    """
++    if not path.is_file():
++        raise FileNotFoundError(path)
++
++    if as_of is None:
++        description = describe_parquet(path)
++        as_of = description["as_of"]
++    else:
++        description = {"as_of": as_of, "row_count": None, "symbol_count": None,
++                       "min_date": None, "max_date": None, "ranking_contract": None}
++    revision_sha256 = _sha256_file(path)
++    object_key = (
++        f"{key_root}/{as_of}/revisions/{revision_sha256}/{path.name}"
++    )
++    manifest_key = (
++        f"archive/manifests/{dataset}/{as_of}/revisions/{revision_sha256}.json"
++    )
++
++    archive = R2Archive(R2Config.from_env())
++    current_key = f"archive/manifests/{dataset}/{as_of}/current.json"
++
++    if skip_if_published and _already_published(
++        archive,
++        current_key=current_key,
++        revision_sha256=revision_sha256,
++        object_key=object_key,
++        manifest_key=manifest_key,
++    ):
++        print(
++            f"ALREADY PUBLISHED, NOTHING TO DO {dataset} as_of={as_of} "
++            f"revision={revision_sha256}"
++        )
++        return revision_sha256
++
++    try:
++        archive.put_file(
++            object_key,
++            path,
++            content_type="application/octet-stream",
++            immutable=True,
++            verify=True,
++        )
++        print(f"PUBLISHED {object_key}")
++    except R2ImmutableObjectExists:
++        archive.verify_file(object_key, path)
++        print(f"REVISION ALREADY PRESENT + VERIFIED {object_key}")
++
++    manifest = build_manifest(
++        path,
++        dataset=dataset,
++        as_of=as_of,
++        source=source,
++        pipeline_version=pipeline_version,
++        row_count=description["row_count"],
++        symbol_count=description["symbol_count"],
++        min_date=description["min_date"],
++        max_date=description["max_date"],
++        extra={
++            "object_key": object_key,
++            "release_tag": release_tag,
++            "source_asset": path.name,
++            "source_asset_sha256": revision_sha256,
++            "revision_sha256": revision_sha256,
++        },
++    )
++    if description["ranking_contract"] is not None:
++        manifest["ranking_contract"] = description["ranking_contract"]
++
++    manifest = _publish_manifest(archive, manifest, manifest_key)
++    _publish_current(
++        archive,
++        dataset=dataset,
++        as_of=as_of,
++        revision_sha256=revision_sha256,
++        object_key=object_key,
++        manifest_key=manifest_key,
++        source=source,
++        pipeline_version=manifest["pipeline_version"],
++    )
++    _verify_publication(
++        archive,
++        manifest=manifest,
++        manifest_key=manifest_key,
++        current_key=current_key,
++    )
++    return revision_sha256
+diff --git a/src/ui/screener_table.py b/src/ui/screener_table.py
+index 238997a..e05bf83 100644
+--- a/src/ui/screener_table.py
++++ b/src/ui/screener_table.py
+@@ -35,6 +35,7 @@ from src.ui.tokens import resolve
+ 
+ from src.ui.system_param import stock_href
+ from src.ui.system_param import suffix as system_suffix
++from src.core.config import MOMENTUM_MONTHS
+ from src.core.ticks import is_tick_true
+ from src.ui.theme import _spark_window_key
+ from src.ui import formats as _fmt
+@@ -53,7 +54,7 @@ _SYSTEM_TAGS = {"NANO250", "NANO"}
+ # sets drawn from it, so a column looks and sorts the same in every view. The
+ # phone list keeps only rank, stock, path and the price cell, which carries the
+ # 3M return under the price.
+-PERIOD_WINDOWS = (1, 3, 6, 9, 12)
++PERIOD_WINDOWS = tuple(MOMENTUM_MONTHS)          # the ranking's own windows (config)
+ # The model book's lines (TRACK_RECORD_CONFIG: top_n 20, buffer_n 40,
+ # high_pct 0.80), drawn under those qualified places in rank order. Read from the
+ # rules, not typed (S203 rule 9).
+diff --git a/src/ui/views/guide_view.py b/src/ui/views/guide_view.py
+index 30e995c..1371c2a 100644
+--- a/src/ui/views/guide_view.py
++++ b/src/ui/views/guide_view.py
+@@ -15,7 +15,7 @@ import pandas as pd
+ import streamlit as st
+ 
+ from src.engine import rebalance_calendar
+-from src.engine.backtester import EMA_MIN_PRINTS
++from src.engine.backtester import EMA_MIN_PRINTS, sector_slots
+ from src.engine.track_record import TRACK_RECORD_CONFIG
+ from src.ui import page_kit as kit
+ from src.ui.components import render_data_quality_footer
+@@ -61,7 +61,7 @@ def _body() -> str:
+     top_n, buffer_n, cost = int(cfg["top_n"]), int(cfg["buffer_n"]), float(cfg["cost_bps"])
+     w = dict(zip(("1M", "3M", "6M", "9M", "12M"), cfg["config_weights"]))
+     stock_cap, sector_cap = float(cfg["stock_cap"]), float(cfg["sector_cap"])
+-    per_industry = int(sector_cap * top_n)
++    per_industry = sector_slots(top_n, stock_cap, sector_cap)   # the slots the engine enforces (S264 C08-050)
+     ema_period, high_pct = int(cfg["ema_period"]), float(cfg["high_pct"])
+     # Dates and counts for the two forward-dated rules and the warm-up come
+     # from the pinned config and the code, never typed here: the Guide once
+diff --git a/tests/test_adversarial_audit_2026_09.py b/tests/test_adversarial_audit_2026_09.py
+index 18ff9aa..e213eb9 100644
+--- a/tests/test_adversarial_audit_2026_09.py
++++ b/tests/test_adversarial_audit_2026_09.py
+@@ -313,6 +313,9 @@ def test_risk_free_rate_is_configuration_not_a_number_buried_in_a_ratio(monkeypa
+     base = _stats("adv_rf")["stats"]
+     assert base["risk_free_rate"] == RISK_FREE_RATE
+     monkeypatch.setattr(bt, "RISK_FREE_RATE", RISK_FREE_RATE + 0.05)
++    # The ratios themselves are struck in src/engine/metrics.py, from the same config rate (S264 C05-004).
++    from src.engine import metrics
++    monkeypatch.setattr(metrics, "RISK_FREE_RATE", RISK_FREE_RATE + 0.05)
+     moved = _stats("adv_rf_moved")["stats"]
+     assert moved["risk_free_rate"] == pytest.approx(RISK_FREE_RATE + 0.05)
+     # Sharpe's numerator is the mean excess over the rate, so it falls by 0.05 / volatility.
+diff --git a/tests/test_nse_long_prices.py b/tests/test_nse_long_prices.py
+index 7b4bfdf..a3c9f6f 100644
+--- a/tests/test_nse_long_prices.py
++++ b/tests/test_nse_long_prices.py
+@@ -229,6 +229,9 @@ def _fake_r2(monkeypatch, objects, calls):
+     monkeypatch.setattr(readmod, "R2DatasetReader", Reader)
+     monkeypatch.setattr(r2mod, "R2Archive", lambda cfg: None)
+     monkeypatch.setattr(r2mod.R2Config, "from_env", classmethod(lambda cls: None))
++    # The loader reads its R2 keys through app_source.r2_config(), as every loader does (S264 C02-023).
++    from src.loaders import app_source
++    monkeypatch.setattr(app_source, "r2_config", lambda: object())
+ 
+ 
+ def _build_bytes(tmp_path, nse_long):
+diff --git a/tests/test_r2_dual_publication.py b/tests/test_r2_dual_publication.py
+index f8cbd61..38ca353 100644
+--- a/tests/test_r2_dual_publication.py
++++ b/tests/test_r2_dual_publication.py
+@@ -77,6 +77,7 @@ def test_screener_sync_keeps_source_identity_and_r2_credentials():
+ 
+ def test_publisher_uses_content_identity_for_same_date_conflict(tmp_path, monkeypatch):
+     from scripts import r2_publish
++    from src.storage import publish as storage_publish   # publish() lives here (S264 C12-016)
+ 
+     frame = pd.DataFrame(
+         {"Symbol": ["AAA", "BBB"], "Close": [100.0, 200.0]},
+@@ -103,8 +104,8 @@ def test_publisher_uses_content_identity_for_same_date_conflict(tmp_path, monkey
+             return self.keys[key]
+ 
+     archive = FakeArchive(None)
+-    monkeypatch.setattr(r2_publish, "R2Archive", lambda _config: archive)
+-    monkeypatch.setattr(r2_publish.R2Config, "from_env", classmethod(lambda cls: None))
++    monkeypatch.setattr(storage_publish, "R2Archive", lambda _config: archive)
++    monkeypatch.setattr(storage_publish.R2Config, "from_env", classmethod(lambda cls: None))
+ 
+     r2_publish.publish(
+         path,
+@@ -133,6 +134,7 @@ def test_publisher_preserves_same_date_different_bytes_as_new_revision(tmp_path,
+     import json
+ 
+     from scripts import r2_publish
++    from src.storage import publish as storage_publish   # publish() lives here (S264 C12-016)
+ 
+     path = tmp_path / "prices.parquet"
+ 
+@@ -163,8 +165,8 @@ def test_publisher_preserves_same_date_different_bytes_as_new_revision(tmp_path,
+             assert self.keys[key] == Path(path).read_bytes()
+ 
+     archive = FakeArchive(None)
+-    monkeypatch.setattr(r2_publish, "R2Archive", lambda _config: archive)
+-    monkeypatch.setattr(r2_publish.R2Config, "from_env", classmethod(lambda cls: None))
++    monkeypatch.setattr(storage_publish, "R2Archive", lambda _config: archive)
++    monkeypatch.setattr(storage_publish.R2Config, "from_env", classmethod(lambda cls: None))
+ 
+     r2_publish.publish(
+         path,
+@@ -206,6 +208,7 @@ def test_publisher_preserves_same_date_different_bytes_as_new_revision(tmp_path,
+ 
+ def test_publisher_retries_identical_revision_idempotently(tmp_path, monkeypatch):
+     from scripts import r2_publish
++    from src.storage import publish as storage_publish   # publish() lives here (S264 C12-016)
+ 
+     path = tmp_path / "prices.parquet"
+     pd.DataFrame(
+@@ -233,8 +236,8 @@ def test_publisher_retries_identical_revision_idempotently(tmp_path, monkeypatch
+             assert self.keys[key] == Path(path).read_bytes()
+ 
+     archive = FakeArchive(None)
+-    monkeypatch.setattr(r2_publish, "R2Archive", lambda _config: archive)
+-    monkeypatch.setattr(r2_publish.R2Config, "from_env", classmethod(lambda cls: None))
++    monkeypatch.setattr(storage_publish, "R2Archive", lambda _config: archive)
++    monkeypatch.setattr(storage_publish.R2Config, "from_env", classmethod(lambda cls: None))
+ 
+     r2_publish.publish(
+         path, dataset="prices/screener", source="screener",
+@@ -252,6 +255,7 @@ def test_publisher_retries_identical_revision_idempotently(tmp_path, monkeypatch
+ 
+ def test_r2_publisher_performs_post_publication_readback(monkeypatch, tmp_path):
+     from scripts import r2_publish
++    from src.storage import publish as storage_publish   # publish() lives here (S264 C12-016)
+ 
+     path = tmp_path / "prices.parquet"
+     pd.DataFrame(
+@@ -280,8 +284,8 @@ def test_r2_publisher_performs_post_publication_readback(monkeypatch, tmp_path):
+             assert self.keys[key] == Path(path).read_bytes()
+ 
+     archive = FakeArchive(None)
+-    monkeypatch.setattr(r2_publish, "R2Archive", lambda _config: archive)
+-    monkeypatch.setattr(r2_publish.R2Config, "from_env", classmethod(lambda cls: None))
++    monkeypatch.setattr(storage_publish, "R2Archive", lambda _config: archive)
++    monkeypatch.setattr(storage_publish.R2Config, "from_env", classmethod(lambda cls: None))
+ 
+     r2_publish.publish(
+         path, dataset="prices/screener", source="screener",
+@@ -298,6 +302,7 @@ def test_r2_publisher_performs_post_publication_readback(monkeypatch, tmp_path):
+ 
+ def test_r2_publisher_fails_on_pointer_mismatch(monkeypatch, tmp_path):
+     from scripts import r2_publish
++    from src.storage import publish as storage_publish   # publish() lives here (S264 C12-016)
+ 
+     path = tmp_path / "prices.parquet"
+     pd.DataFrame(
+@@ -324,8 +329,8 @@ def test_r2_publisher_fails_on_pointer_mismatch(monkeypatch, tmp_path):
+             assert self.keys[key] == Path(path).read_bytes()
+ 
+     archive = FakeArchive(None)
+-    monkeypatch.setattr(r2_publish, "R2Archive", lambda _config: archive)
+-    monkeypatch.setattr(r2_publish.R2Config, "from_env", classmethod(lambda cls: None))
++    monkeypatch.setattr(storage_publish, "R2Archive", lambda _config: archive)
++    monkeypatch.setattr(storage_publish.R2Config, "from_env", classmethod(lambda cls: None))
+ 
+     with pytest.raises(RuntimeError, match="current pointer verification failed"):
+         r2_publish.publish(
+diff --git a/tests/test_r2_publish_call_budget.py b/tests/test_r2_publish_call_budget.py
+index 531067a..f6addd8 100644
+--- a/tests/test_r2_publish_call_budget.py
++++ b/tests/test_r2_publish_call_budget.py
+@@ -30,11 +30,11 @@ from tests._r2_stub import clean_counter  # noqa: F401  (an autouse fixture)
+ 
+ 
+ def _wire(monkeypatch, client: stub.Client) -> R2Archive:
+-    from scripts import r2_publish
++    from src.storage import publish as storage_publish   # publish() lives here (S264 C12-016)
+ 
+     adapter = stub.archive(client)
+-    monkeypatch.setattr(r2_publish, "R2Archive", lambda _config: adapter)
+-    monkeypatch.setattr(r2_publish.R2Config, "from_env", classmethod(lambda cls: None))
++    monkeypatch.setattr(storage_publish, "R2Archive", lambda _config: adapter)
++    monkeypatch.setattr(storage_publish.R2Config, "from_env", classmethod(lambda cls: None))
+     monkeypatch.setenv("R2_CALL_LOG", "1")
+     return adapter
+ 
+diff --git a/tests/test_s264_r22_frozen_duplicates.py b/tests/test_s264_r22_frozen_duplicates.py
+new file mode 100644
+index 0000000..7d8c9c0
+--- /dev/null
++++ b/tests/test_s264_r22_frozen_duplicates.py
+@@ -0,0 +1,260 @@
++"""S264 round 22: duplicates in the modules the monthly track-record freeze imports, made one.
++
++C01-010, C01-021, C02-017, C02-023, C04-026, C04-030, C05-004, C05-014, C05-023, C05-032, C05-042,
++C08-050, C10-042, C11-023 and C12-016. Each test fails on the code before the round
++(292d8cb) and passes after it. None of these changes moves a published figure: the old and new trees
++were run on the committed data and compared exactly (the commit message has the counts)."""
++from __future__ import annotations
++
++import inspect
++
++import numpy as np
++import pandas as pd
++import pytest
++
++
++def _defaults(fn) -> dict:
++    return {k: p.default for k, p in inspect.signature(inspect.unwrap(fn)).parameters.items()
++            if p.default is not inspect.Parameter.empty}
++
++
++# ---- C01-010: config's defaults are imported, not retyped -------------------------------------------------------
++def test_signature_defaults_are_configs_own():
++    from src.core.config import (DEFAULT_LOOKBACK_WEIGHTS, DEFAULT_SECTOR_CAP, DEFAULT_STOCK_CAP,
++                                 DEFAULT_TRANSACTION_COST_BPS, MOMENTUM_MONTHS)
++    from src.engine.actions import plan_rebalance
++    from src.engine.backtester import run_backtest
++    from src.engine.portfolio import apply_caps
++    from src.ui.screener_table import PERIOD_WINDOWS
++
++    run = _defaults(run_backtest)
++    assert tuple(run["config_weights"]) == tuple(DEFAULT_LOOKBACK_WEIGHTS)
++    assert (run["stock_cap"], run["sector_cap"], run["cost_bps"]) == (
++        DEFAULT_STOCK_CAP, DEFAULT_SECTOR_CAP, DEFAULT_TRANSACTION_COST_BPS)
++    plan = _defaults(plan_rebalance)
++    assert (plan["stock_cap"], plan["sector_cap"]) == (DEFAULT_STOCK_CAP, DEFAULT_SECTOR_CAP)
++    # apply_caps' stock cap read 0.10 against config's 0.05; every caller passes both caps by keyword.
++    caps = _defaults(apply_caps)
++    assert (caps["stock_cap"], caps["sector_cap"]) == (DEFAULT_STOCK_CAP, DEFAULT_SECTOR_CAP)
++    assert tuple(MOMENTUM_MONTHS) == PERIOD_WINDOWS
++    from src.engine import actions, backtester, portfolio
++    from src.ui import screener_table
++    for mod, typed in ((backtester, "(0.10, 0.30, 0.30, 0.20, 0.10)"), (actions, "stock_cap: float = 0.05"),
++                       (portfolio, "stock_cap: float = 0.10"), (screener_table, "(1, 3, 6, 9, 12)")):
++        assert typed not in inspect.getsource(mod), mod.__name__
++
++
++# ---- C05-023: the momentum-health check reads the live weights from config --------------------------------------
++def test_momentum_health_weights_are_configs():
++    from src.core.config import DEFAULT_LOOKBACK_WEIGHTS
++    from src.engine import momentum_health as mh
++
++    for fn in (mh.monthly_spreads, mh.latest_qualified):
++        assert tuple(_defaults(fn)["config_weights"]) == tuple(DEFAULT_LOOKBACK_WEIGHTS)
++    assert "(0.10, 0.30, 0.30, 0.20, 0.10)" not in inspect.getsource(mh)
++
++
++# ---- C05-014: the rank history's defaults are the record's -------------------------------------------------------
++def test_rank_history_defaults_follow_the_record():
++    from src.engine import rank_history
++    from src.engine.track_record import TRACK_RECORD_CONFIG as cfg
++
++    d = _defaults(rank_history.snapshots)
++    assert (d["ema_period"], d["high_pct"]) == (cfg["ema_period"], cfg["high_pct"])
++    assert tuple(d["config_weights"]) == tuple(cfg["config_weights"])
++    head = inspect.getsource(rank_history.snapshots).split('"""')[0]
++    assert 'TRACK_RECORD_CONFIG["ema_period"]' in head and "0.80" not in head
++
++
++# ---- C05-004: one CAGR, volatility, Sharpe and Sortino for the backtest's book and its index --------------------
++def test_backtest_annual_figures_live_in_metrics():
++    from src.engine import backtester, metrics
++
++    rng = np.random.default_rng(7)
++    level = pd.Series(100 * np.cumprod(1 + rng.normal(0.0004, 0.011, 400)),
++                      index=pd.bdate_range("2024-01-01", periods=400))
++    daily = level.pct_change().dropna()
++    vol, shp, sor = backtester.index_risk(level)
++    assert (vol, shp, sor) == (metrics.annual_volatility(daily), metrics.sharpe(daily), metrics.sortino(daily))
++    # 731 calendar days are 731 / 365.25 years (owner, 21 Nov 2026: calendar time, not sessions / 252).
++    assert metrics.cagr(0.21, metrics.calendar_years("2024-01-01", "2026-01-01")) == 1.21 ** (365.25 / 731) - 1
++    assert metrics.cagr(-1.0, 1.0) == -1.0
++    # Five sessions under the risk-free rate are too few for a semideviation.
++    assert np.isnan(metrics.sortino(pd.Series([0.01] * 30 + [-0.01] * (metrics.MIN_DOWNSIDE_OBS - 1))))
++    src = inspect.getsource(backtester)
++    assert "_MIN_DOWNSIDE_OBS" not in src and "ann_factor" not in src
++
++
++# ---- C05-032: the portfolio history takes the record's arguments from run_backtest_kwargs -----------------------
++def test_portfolio_history_uses_the_records_kwargs():
++    from src.engine import portfolio_history
++
++    src = inspect.getsource(portfolio_history.portfolio_months)
++    assert "**run_backtest_kwargs(cfg)" in src
++    for typed in ("rebal_freq=21", 'top_n=cfg["top_n"]', "weight_reset_months="):
++        assert typed not in src
++
++
++# ---- C04-030: the row path drops a non-finite log return, as the matrix path does --------------------------------
++def test_a_zero_close_scores_the_same_in_the_backtest_and_the_screener():
++    from src.engine.calendar_momentum import _calendar_period_metrics, period_sharpe_at
++
++    idx = pd.bdate_range("2025-01-01", periods=140)
++    rng = np.random.default_rng(3)
++    prices = pd.DataFrame({s: 100 * np.cumprod(1 + rng.normal(0.001, 0.01, len(idx))) for s in "AB"}, index=idx)
++    prices.iloc[120, 1] = 0.0          # one zero close inside B's 3-month window: log(0) = -inf
++    with np.errstate(divide="ignore", invalid="ignore"):
++        log_ret = np.log(prices / prices.shift(1).replace(0, np.nan))
++    assert np.isneginf(log_ret.iloc[120, 1])
++    row, _ = period_sharpe_at(prices, log_ret, len(idx) - 1, 3, latest_as_of=idx[-1])
++    matrix = _calendar_period_metrics(prices, log_ret, 3, latest_as_of=idx[-1])[0].iloc[-1]
++    assert np.isfinite(row["B"])
++    assert row.to_numpy() == pytest.approx(matrix.to_numpy(), rel=1e-9)
++
++
++# ---- C02-017: one weekday list -------------------------------------------------------------------------------------
++def test_one_weekday_list():
++    from scripts import build_benchmarks, nse_collect, nse_history_audit
++    from src.loaders import nse_history
++
++    assert nse_collect.weekdays is nse_history.weekdays
++    assert nse_history_audit.weekdays is nse_history.weekdays
++    assert build_benchmarks.weekdays_between is nse_history.weekdays
++    for mod, name in ((build_benchmarks, "weekdays_between"), (nse_collect, "weekdays"),
++                      (nse_history_audit, "weekdays")):
++        assert f"def {name}(" not in inspect.getsource(mod), mod.__name__
++
++
++# ---- C02-023: the long file finds its R2 keys where every loader does -------------------------------------------
++def test_long_file_reads_r2_keys_through_app_source(monkeypatch, tmp_path):
++    from r2.consumers import r2_streamlit
++    from src.loaders import app_source, nse_long
++    from src.storage import r2 as r2mod
++    from src.storage import reader as readmod
++
++    seen = []
++    sentinel = object()
++
++    class Reader:
++        def __init__(self, archive):
++            seen.append(archive)
++
++        def resolve_current(self, dataset, as_of=None):
++            raise FileNotFoundError(dataset)
++
++    monkeypatch.setattr(r2_streamlit, "enabled", lambda: True)
++    monkeypatch.setattr(app_source, "r2_config", lambda: sentinel)      # keys from Streamlit's [r2] secrets
++    monkeypatch.setattr(r2mod.R2Config, "from_env",
++                        classmethod(lambda cls: (_ for _ in ()).throw(r2mod.R2ConfigurationError("no env"))))
++    monkeypatch.setattr(r2mod, "R2Archive", lambda cfg: ("archive", cfg))
++    monkeypatch.setattr(readmod, "R2DatasetReader", Reader)
++    assert nse_long._from_r2("nse_long_close.parquet", tmp_path) == (None, None)
++    assert seen == [("archive", sentinel)]
++    # No keys anywhere: R2 is off and nothing is built.
++    seen.clear()
++    monkeypatch.setattr(app_source, "r2_config", lambda: None)
++    assert nse_long._from_r2("nse_long_close.parquet", tmp_path) == (None, None) and seen == []
++    assert "no dividends, no rights issues" not in nse_long.__doc__
++
++
++# ---- C08-050: the Guide's sector limit is the one the engine enforces ---------------------------------------------
++def test_guide_states_the_engines_sector_slots(monkeypatch):
++    from src.engine.backtester import sector_slots
++    from src.engine.track_record import TRACK_RECORD_CONFIG
++    from src.ui.views import guide_view
++
++    # 20 names at a 4% stock cap: each targets 4%, so 40% holds 10 of one sector, not int(0.40 * 20) = 8.
++    cfg = dict(TRACK_RECORD_CONFIG, stock_cap=0.04)
++    monkeypatch.setattr(guide_view, "TRACK_RECORD_CONFIG", cfg)
++    assert sector_slots(cfg["top_n"], cfg["stock_cap"], cfg["sector_cap"]) == 10
++    assert "at most 10 from one sector" in guide_view._body()
++
++
++# ---- C04-026: one size-tier table for the two size views of the book ---------------------------------------------
++def test_one_size_tier_table():
++    from src.engine import book_exposure, book_risk, liquidity
++
++    tiers = book_exposure.SIZE_TIERS
++    assert tuple((size, key) for size, _l, _f, key in tiers) == book_exposure.SIZE_INDICES
++    assert tuple((label, tuple(f for _s, lab, f, _k in tiers if lab == label))
++                                    for label in dict.fromkeys(lab for _s, lab, _f, _k in tiers)) == book_risk.TIERS
++    assert book_risk.NIFTY_1000_FILE == "ind_nifty1000_list.csv"
++    assert book_risk.VALUE_WINDOW == liquidity.WINDOW
++    src = inspect.getsource(book_risk)
++    assert "VALUE_WINDOW = 20" not in src and '("ind_niftymidcap150list.csv",)' not in src
++
++
++# ---- C05-042: one calendar-month return and one rights factor ------------------------------------------------------
++def test_one_calendar_month_return_and_one_rights_factor():
++    from src.engine import dashboard_insights as di
++    from src.engine import reconcile
++    from src.engine.track_record import calendar_month_returns
++    from src.loaders.nse_adjusted import rights_factor
++
++    assert "def calendar_month_returns" not in inspect.getsource(di)
++    assert not hasattr(di, "calendar_month_returns")     # not re-exported under the old name and basis
++    idx = pd.bdate_range("2025-11-03", "2026-03-31")
++    market = pd.Series(np.linspace(100.0, 130.0, len(idx)), index=idx).iloc[::-1]     # unsorted on purpose
++    months = calendar_month_returns(market.sort_index()) * 100
++    assert 2 < months[pd.Period("2026-01", "M")] < 10 and 2 < months[pd.Period("2026-02", "M")] < 10
++    bm = di.book_month({"2026-01": {"strategy": 0.10}, "2026-02": {"strategy": 0.01}}, None, market, {},
++                       pd.Timestamp("2026-03-31"))
++    assert (bm.months, bm.months_ahead, bm.behind_months) == (2, 1, ["Feb"])
++    # The series' first month has no month-end before it, so it is not compared (Nov 2025 here).
++    bm = di.book_month({"2025-11": {"strategy": 0.5}, "2025-12": {"strategy": 0.5}}, None, market, {},
++                       pd.Timestamp("2025-12-31"))
++    assert (bm.months, bm.months_ahead) == (1, 1)
++    # reconcile's factor is the long file's: 1 for 4 at 120 on a 165 close.
++    assert reconcile.rights_factor(1, 4, 120.0, 165.0) == rights_factor(165.0, 120.0, 1, 4)
++    assert reconcile.rights_factor(1, 4, 170.0, 165.0) == 1.0
++    assert "(held * cum_close + new * issue_price)" not in inspect.getsource(reconcile)
++
++
++# ---- C10-042 / C11-023: the scripts replay the ledger with membership.members_on ----------------------------------
++_LEDGER = {"baseline": {"date": "2026-01-01", "symbols": ["A", "B", "DUMMY1"]},
++           # A change that both adds and removes C: the two old replays read C in, members_on reads it out.
++           "changes": [{"date": "2026-02-02", "added": ["C"], "removed": ["A", "C"]}]}
++
++
++def test_anchor_check_replays_the_ledger_as_the_backtest_does():
++    from scripts import check_index_anchor
++    from src.engine.membership import members_on
++
++    history = {"indices": {"x": _LEDGER}}
++    assert check_index_anchor.current_members(history, "x") == {"B"}
++    assert check_index_anchor.current_members(history, "x") == members_on(_LEDGER, "2026-02-02") - {"DUMMY1"}
++
++
++def test_symbol_map_replays_the_ledger_as_the_backtest_does():
++    from scripts import index_symbol_map
++    from src.engine.membership import members_on
++
++    history = {"indices": {"x": _LEDGER}, "aliases": {}}
++    for on in ("2025-12-31", "2026-01-01", "2026-02-01", "2026-02-02", "2027-01-01"):
++        assert index_symbol_map.members(history, "x", on) == members_on(_LEDGER, on), on
++    assert index_symbol_map.members(history, "x", "2026-02-02") == {"B", "DUMMY1"}
++
++
++# ---- C12-016: freeze_bundle publishes through a library, not a script ---------------------------------------------
++def test_publish_lives_in_the_library():
++    from scripts import r2_publish
++    from src.engine import freeze_bundle
++    from src.storage import publish
++
++    assert r2_publish.publish is publish.publish
++    assert r2_publish.describe_parquet is publish.describe_parquet
++    assert "def publish(" not in inspect.getsource(r2_publish)
++    assert "from src.storage.publish import publish" in inspect.getsource(freeze_bundle)
++    assert "scripts.r2_publish" not in inspect.getsource(freeze_bundle)
++
++
++# ---- C01-021: the membership script uses the history module's cleaning and date -----------------------------------
++def test_membership_script_uses_the_history_modules_helpers():
++    from scripts import update_membership_history as umh
++    from src.core import membership_history as mh
++
++    assert umh.clean is mh._clean
++    assert umh.india_today is mh.india_today
++    src = inspect.getsource(umh)
++    assert "ZoneInfo" not in src and "def clean" not in src
++    assert umh.clean([" abc ", "ABC", "DUMMY1", "x", "M&M"]) == ["ABC", "M&M"]
+diff --git a/tests/test_s264_x00_007_engine.py b/tests/test_s264_x00_007_engine.py
+index dd2f077..69cf268 100644
+--- a/tests/test_s264_x00_007_engine.py
++++ b/tests/test_s264_x00_007_engine.py
+@@ -253,7 +253,7 @@ def test_exit_watch_least_room_on_the_common_scale():
+ def test_freeze_bundle_publish_files_the_zip_under_its_protected_key(monkeypatch, tmp_path):
+     """freeze_bundle.publish (and key_root): the zip is written to the workdir and published as an immutable
+     revision of record/freezes/<system> under archive/record/freezes/<system>, a prefix R2 retention protects."""
+-    import scripts.r2_publish as r2_publish
++    import src.storage.publish as r2_publish      # freeze_bundle publishes through the library (S264 C12-016)
+     from scripts.r2_retention import PROTECTED_DATASETS
+     from src.engine import freeze_bundle
+ 
+diff --git a/tests/test_s264_x00_007_ui.py b/tests/test_s264_x00_007_ui.py
+index ee5db8f..212dad4 100644
+--- a/tests/test_s264_x00_007_ui.py
++++ b/tests/test_s264_x00_007_ui.py
+@@ -529,11 +529,12 @@ def test_record_snapshot_sets_a_baseline_then_appends_real_changes(history_file,
+ def _published(monkeypatch, tmp_path):
+     """One parquet published by scripts/r2_publish.py over the shared stub S3 client (tests/_r2_stub.py)."""
+     from scripts import r2_publish
++    from src.storage import publish as storage_publish   # publish() lives here (S264 C12-016)
+ 
+     client = stub.Client()
+     adapter = stub.archive(client)
+-    monkeypatch.setattr(r2_publish, "R2Archive", lambda _config: adapter)
+-    monkeypatch.setattr(r2_publish.R2Config, "from_env", classmethod(lambda cls: None))
++    monkeypatch.setattr(storage_publish, "R2Archive", lambda _config: adapter)
++    monkeypatch.setattr(storage_publish.R2Config, "from_env", classmethod(lambda cls: None))
+     frame = pd.DataFrame({"Symbol": ["AAA", "BBB"], "Close": [100.5, 2001.25]},
+                          index=pd.to_datetime(["2026-12-01", "2026-12-01"]))
+     path = tmp_path / "prices.parquet"
+diff --git a/tests/test_volatility_convention.py b/tests/test_volatility_convention.py
+index 46b989b..2deb1f7 100644
+--- a/tests/test_volatility_convention.py
++++ b/tests/test_volatility_convention.py
+@@ -55,7 +55,7 @@ EXEMPT = {
+ # volatility of one of these moves house, this test should be the thing that
+ # notices, not a reader.
+ REQUIRED_FILES = (
+-    "src/engine/backtester.py",
++    "src/engine/metrics.py",        # the backtest's volatility, moved from backtester.py (S264 C05-004)
+     "src/engine/book_risk.py",
+     "scripts/research/momentum_crash.py",
+     "src/engine/portfolio.py",
+-- 
+2.43.0
+

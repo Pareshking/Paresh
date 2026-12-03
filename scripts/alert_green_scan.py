@@ -11,7 +11,11 @@ workflow's `alert` job. What moved here is the other half:
     "Scheduled workflow failing: <name>" issue commented and closed;
   - a successful run that printed `::warning::` annotations is reported on
     "Scheduled workflow warning: <name>" (once per run: a run already named on
-    the issue is not reported again).
+    the issue is not reported again);
+  - a red run the catch-up dispatched is reported on "Scheduled workflow failing:
+    <name>" (S271): GitHub starts no workflow_run event for a run made with a
+    workflow's own token, so the `alert` job never sees it, and the daily
+    schedule watchdog used to be the first to say so, up to a day later.
 
 Unattended means a schedule or workflow_run run, a push run of PUSH_WATCHED, or a
 run the catch-up dispatched (MACHINE_ACTOR, S264 K01-012). The latest unattended
@@ -69,6 +73,37 @@ def unattended(run: dict) -> bool:
     closes an issue on is one the watchdog reads too."""
     return (run.get("event") in UNATTENDED or (run.get("event") == "push" and run.get("name") in PUSH_WATCHED)
             or machine_dispatched(run))
+
+
+# The alert job's gate: a cancelled run alerts only when it ran this long, so a queued run replaced by a newer one
+# (which never ran) is not reported. The schedule watchdog's ran() reads past the same runs.
+CANCELLED_RAN_S = 300
+RED = ("failure", "timed_out", "cancelled")
+
+
+def _seconds(run: dict) -> int | None:
+    start, end = run.get("run_started_at"), run.get("updated_at")
+    if not start or not end:
+        return None
+    took = dt.datetime.fromisoformat(end.replace("Z", "+00:00")) - dt.datetime.fromisoformat(start.replace("Z", "+00:00"))
+    return int(took.total_seconds())
+
+
+def unreported_failure(run: dict) -> str | None:
+    """What to report for a red run the catch-up dispatched, or None (S271).
+
+    No alert run follows such a run: GitHub starts no workflow_run event for one made with a workflow's own token
+    (3 Dec 2026: fii_dii 47199061122 and results_calendar 47199065547 failed at 20:43 UTC with no alert run). Only
+    these: a red scheduled, chained or watched push run has the `alert` job's report already. The wording is the
+    alert job's, cancelled included."""
+    if not machine_dispatched(run) or run.get("conclusion") not in RED:
+        return None
+    if run["conclusion"] != "cancelled":
+        return run["conclusion"]
+    took = _seconds(run)
+    if took is None:
+        return "cancelled"
+    return f"cancelled after {took}s (likely its timeout)" if took >= CANCELLED_RAN_S else None
 
 
 def green_since(runs: list[dict], names: list[str], since: str) -> dict[str, list[dict]]:
@@ -227,6 +262,27 @@ def _report_warnings(repo: str, name: str, run: dict) -> bool:
     return True
 
 
+def _report_failure(repo: str, name: str, run: dict, conclusion: str) -> bool:
+    """Put a red catch-up run on its workflow's failure issue, once per run (S271). True when it wrote."""
+    url, sha = run["html_url"], run["head_sha"][:7]
+    title = f"Scheduled workflow failing: {name}"
+    number = _open_issue(repo, title)
+    if number is not None and _mentions(repo, number, url):
+        print(f"{name}: {conclusion}, already on #{number} ({url})")
+        return False
+    # The first line is the alert job's, so the issue reads the same whoever wrote it.
+    body = (f"**{name}** {conclusion} on `{sha}`: {url}\n\n"
+            "The catch-up dispatched this run, so no alert run followed it; the green scan reports it (S271).")
+    if number is not None:
+        _gh("issue", "comment", str(number), "--repo", repo, "--body", body)
+        print(f"{name}: {conclusion}, reported on #{number}")
+    else:
+        _gh("issue", "create", "--repo", repo, "--title", title, "--label", "scheduled-failure",
+            "--body", body + "\n\nClose this issue once the workflow is green again.")
+        print(f"{name}: {conclusion}, opened \"{title}\"")
+    return True
+
+
 def main() -> int:
     repo = os.environ["GH_REPO"]
     _gh("label", "create", "scheduled-failure", "--repo", repo, "--color", "B60205",
@@ -250,7 +306,11 @@ def main() -> int:
             print(f"{name}: no unattended run among its last 30 on main")
             continue
         if run.get("conclusion") != "success":
-            print(f"{name}: latest unattended run {run.get('conclusion')} -- the alert job reports failures")
+            why = unreported_failure(run)
+            if why:
+                _report_failure(repo, name, run, why)
+            else:
+                print(f"{name}: latest unattended run {run.get('conclusion')} -- the alert job reports failures")
             continue
         url, sha, when = run["html_url"], run["head_sha"][:7], run["updated_at"]
         number = _open_issue(repo, f"Scheduled workflow failing: {name}")
