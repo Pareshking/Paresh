@@ -1,0 +1,92 @@
+diff --git a/scripts/replay_frozen_month.py b/scripts/replay_frozen_month.py
+index af32c24..0f4f112 100644
+--- a/scripts/replay_frozen_month.py
++++ b/scripts/replay_frozen_month.py
+@@ -68,7 +68,9 @@ def check(data: bytes, *, ledger: dict | None, books: dict) -> list[str]:
+     row = (ledger or {}).get("months", {}).get(month)
+     if row is None:
+         failures.append(f"{system} {month}: no ledger row")
+-    elif row.get("freeze_revision") not in (None, revision):
++    elif row.get("freeze_revision") is None:
++        failures.append(f"{system} {month}: the ledger row names no freeze_revision")
++    elif row.get("freeze_revision") != revision:
+         failures.append(f"{system} {month}: ledger names revision {row.get('freeze_revision')}, "
+                         f"bundle is {revision}")
+     got = freeze_bundle.replay(bundle)
+@@ -82,8 +84,10 @@ def check(data: bytes, *, ledger: dict | None, books: dict) -> list[str]:
+             if got["ledger"][name] != row.get(name):
+                 failures.append(f"{system} {month}: ledger {name} {row.get(name)!r}, "
+                                 f"replay {got['ledger'][name]!r}")
+-    stored = books.get(system, {}).get(month, {}).get("book", meta["book"])
+-    diff = freeze_bundle.book_differences(stored, got["book"])
++    stored = books.get(system, {}).get(month, {}).get("book")
++    if stored is None:
++        failures.append(f"{system} {month}: no stored book in data/record_books.json")
++    diff = freeze_bundle.book_differences(meta["book"] if stored is None else stored, got["book"])
+     if diff:
+         failures.append(f"{system} {month}: book differs {json.dumps(diff)}")
+     return failures
+diff --git a/tests/test_freeze_bundle.py b/tests/test_freeze_bundle.py
+index 45e18b8..321b5f7 100644
+--- a/tests/test_freeze_bundle.py
++++ b/tests/test_freeze_bundle.py
+@@ -105,9 +105,11 @@ def test_the_replay_script_passes_on_the_bundle_and_its_ledger_row(frozen):
+     s, b = frozen["strategy"], frozen["benchmark"]
+     ledger = {"months": {frozen["month"]: {"strategy": round(s, 6), "benchmark": round(b, 6),
+                                            "alpha": round(s - b, 6), "freeze_revision": revision}}}
+-    assert mod.check(frozen["data"], ledger=ledger, books={}) == []
++    meta = fb.read(frozen["data"])["meta"]
++    books = {meta["system"]: {frozen["month"]: {"book": meta["book"]}}}
++    assert mod.check(frozen["data"], ledger=ledger, books=books) == []
+     ledger["months"][frozen["month"]]["strategy"] = round(s, 6) + 0.001
+-    assert any("ledger strategy" in f for f in mod.check(frozen["data"], ledger=ledger, books={}))
++    assert any("ledger strategy" in f for f in mod.check(frozen["data"], ledger=ledger, books=books))
+ 
+ 
+ # (b) no month is frozen without its evidence.
+diff --git a/tests/test_s264_c12_023_replay_refuses.py b/tests/test_s264_c12_023_replay_refuses.py
+new file mode 100644
+index 0000000..0bd3ef6
+--- /dev/null
++++ b/tests/test_s264_c12_023_replay_refuses.py
+@@ -0,0 +1,40 @@
++"""C12-023, the stronger test (not committed: scripts/replay_frozen_month.py is a freeze-run script).
++
++A replay whose ledger row names no freeze_revision, or whose month has no stored book in
++data/record_books.json, must not report a clean pass: check 2 and check 4 then test nothing.
++"""
++import hashlib
++
++from tests.test_freeze_bundle import _load_script, frozen  # noqa: F401  (the fixture)
++
++
++def _ledger(frozen, revision):
++    s, b = frozen["strategy"], frozen["benchmark"]
++    row = {"strategy": round(s, 6), "benchmark": round(b, 6), "alpha": round(s - b, 6)}
++    if revision is not None:
++        row["freeze_revision"] = revision
++    return {"months": {frozen["month"]: row}}
++
++
++def _book(frozen):
++    from src.engine import freeze_bundle as fb
++    return {"750": {frozen["month"]: {"book": fb.read(frozen["data"])["meta"]["book"]}}}
++
++
++def test_a_ledger_row_without_a_freeze_revision_is_not_a_pass(frozen):  # noqa: F811
++    mod = _load_script("replay_frozen_month")
++    failures = mod.check(frozen["data"], ledger=_ledger(frozen, None), books=_book(frozen))
++    assert any("freeze_revision" in f for f in failures), failures
++
++
++def test_a_month_without_a_stored_book_is_not_a_pass(frozen):  # noqa: F811
++    mod = _load_script("replay_frozen_month")
++    revision = hashlib.sha256(frozen["data"]).hexdigest()
++    failures = mod.check(frozen["data"], ledger=_ledger(frozen, revision), books={})
++    assert any("stored book" in f for f in failures), failures
++
++
++def test_the_complete_case_still_passes(frozen):  # noqa: F811
++    mod = _load_script("replay_frozen_month")
++    revision = hashlib.sha256(frozen["data"]).hexdigest()
++    assert mod.check(frozen["data"], ledger=_ledger(frozen, revision), books=_book(frozen)) == []

@@ -1,0 +1,2717 @@
+From 8156dd481e06ba78f06ac7acb87d5eaf82ac0712 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 3 Dec 2026 04:37:18 +0000
+Subject: [PATCH] S264 r10 (after the freeze): group 7 silent failures on the
+ freeze and sync path
+
+Modules the freeze or daily-sync scripts import, so held back from the main
+commit until the freeze (1-5 Dec) is over. Ranks of the four systems, the
+default backtest and the four track records measured before and after on the
+offline harness: identical (log lines, every CSV and JSON byte for byte, the
+rank parquets with check_exact).
+
+core
+- C01-014 build_info: a relative `gitdir:` is read from the checkout, not the cwd.
+- C01-016 datasets.read_date: a blank or unreadable date is None, as promised.
+- C01-018 market_time: an aware `now` is read on India's clock.
+- C01-022 tickers: None, NA, "NONE" and "<NA>" are not tickers.
+- C01-025 nse_web: a failed cookie page no longer skips the API; a 200 that is
+  not JSON (a block page) is not data.
+- C01-027 startup_metrics: the public snapshot names no vendor in stages or counters.
+- C01-028 r2: one client built under a lock, with its own timeouts and retries.
+
+loaders
+- C02-007 indices_loader: every downloaded list passes one check before it is
+  memoised, written or read: a symbol and an industry column, the recorded
+  floor, and 90% of the rows of the file it replaces. The sync's error says
+  why a list was refused. `_has_symbol_column` removed (PENDING_DELETIONS).
+- C02-018 indices_loader, trading_days: writers read the file itself, not the
+  R2 pack's older copy, before writing it back.
+- C02-002 app_source: UNREACHED survives a code reload and is cleared by a
+  served read.
+- C02-003 app_pack: a failed refresh keeps the pack it holds; a page does not
+  wait on another session's refresh.
+- C02-015 nse_backfill, nse_bundle: an unreadable date refuses the file; a
+  server error is not a holiday.
+- C02-021 nse_history: no "none" flag unless NSE answered 404.
+- C02-025 nse_prices.middle_close: a failure is logged.
+- C02-028 price_loader: too few closes for the average is UNKNOWN, not a regime.
+- C02-031 screener_cache: a failed store fetch is not cached for the hour.
+- C02-032 screener_loader: an unreadable store raises instead of being written over.
+- C02-035 benchmark_store, benchmark_indices, nse_identity: unreadable files said.
+
+engine
+- C04-003 backtester._exit_reason: a sale inside the buffer no longer reads
+  "#rk > Buffer N"; it says the buffer held and why (other share line,
+  industry cap full, book full), keeping the "Rank Dropped" lead the
+  Portfolio page counts by. No such sale in today's backtest or records.
+- C04-006 backtester: Sharpe and Calmar without volatility or drawdown, and
+  every index figure of a run without an index, are NaN, not 0.
+- C04-010 backtester: the research gate binds the pending book too.
+- C04-014 liquidity: a stale or late value file is said.
+- C04-024 book_exposure, C04-036(b) corporate_actions: the pack's copy is
+  resolved before the existence check.
+- C04-029 breadth, C05-030 pit_breadth: no data reads as NaN, not 0%; an
+  unknown average raises; the year's extremes are walked once.
+- C04-032 calendar_momentum: no process-wide warning filters; scores identical.
+- C04-033 compute_gate: a long wait is logged.
+- C04-044 extra_universe: funds matched as words, not substrings.
+- C04-047 index_universe: a baseline on the 1st steps back to the last session.
+- C05-009 momentum: stops read from the last day with closes.
+- C05-021 membership: changes read in date order.
+- C05-039 reconcile: the odd source is the farthest from the median.
+- C05-044 source_check: a Screener store without NSE's day is flagged.
+- C05-049 membership, track_record: history and ledger written atomically.
+
+Tests: tests/test_s264_r10_group7_after_freeze.py, 45 tests; all 45 fail on
+070fdf6 and pass here.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_016X4g5WqGFf6gwUwN5oBxeu
+---
+ docs/PENDING_DELETIONS.md                  |   2 +
+ src/core/build_info.py                     |   5 +-
+ src/core/datasets.py                       |  24 +-
+ src/core/market_time.py                    |  19 +-
+ src/core/nse_web.py                        |  37 +-
+ src/core/startup_metrics.py                |  32 +-
+ src/core/tickers.py                        |  14 +-
+ src/engine/backtester.py                   |  80 ++-
+ src/engine/book_exposure.py                |  11 +-
+ src/engine/breadth.py                      |  36 +-
+ src/engine/calendar_momentum.py            |  47 +-
+ src/engine/compute_gate.py                 |  13 +-
+ src/engine/corporate_actions.py            |   6 +-
+ src/engine/extra_universe.py               |  16 +-
+ src/engine/index_universe.py               |  12 +-
+ src/engine/liquidity.py                    |  19 +-
+ src/engine/membership.py                   |  37 +-
+ src/engine/momentum.py                     |  29 +-
+ src/engine/pit_breadth.py                  |  10 +-
+ src/engine/reconcile.py                    |  19 +-
+ src/engine/source_check.py                 |  13 +-
+ src/engine/track_record.py                 |  18 +-
+ src/loaders/app_pack.py                    |  20 +-
+ src/loaders/app_source.py                  |   7 +-
+ src/loaders/benchmark_indices.py           |   5 +-
+ src/loaders/benchmark_store.py             |   5 +-
+ src/loaders/indices_loader.py              | 143 +++--
+ src/loaders/nse_backfill.py                |   5 +
+ src/loaders/nse_bundle.py                  |  37 +-
+ src/loaders/nse_history.py                 |  15 +-
+ src/loaders/nse_identity.py                |  14 +-
+ src/loaders/nse_prices.py                  |   6 +-
+ src/loaders/price_loader.py                |   6 +
+ src/loaders/screener_cache.py              |  14 +-
+ src/loaders/screener_loader.py             |  11 +-
+ src/loaders/trading_days.py                |  24 +-
+ src/storage/r2.py                          |  32 +-
+ tests/test_s264_r10_group7_after_freeze.py | 693 +++++++++++++++++++++
+ 38 files changed, 1344 insertions(+), 192 deletions(-)
+ create mode 100644 tests/test_s264_r10_group7_after_freeze.py
+
+diff --git a/docs/PENDING_DELETIONS.md b/docs/PENDING_DELETIONS.md
+index 657ede5..56dd774 100644
+--- a/docs/PENDING_DELETIONS.md
++++ b/docs/PENDING_DELETIONS.md
+@@ -56,6 +56,8 @@ check). `tests/test_css_classes_have_a_producer.py` fails on a rule whose class
+ 
+ **Removed in group 6 (remnants, 2 Dec):** `config.PRICE_HISTORY_PERIOD` and `PRICE_ARCHIVE_PERIOD` (the Yahoo download windows; only their own test read them, removed with them); `nse_sample_check --yahoo` and its Yahoo columns; the Screener table's twin price spans and their `.px-d`/`.px-m` rules (both held the same figure); the unused `s_ema20` colour token; `MomentumEngine._precompute_signals`' two unread arguments; unused parameters in the Market page's questions; the mock-ups of 16-20 Nov moved to `docs/archive/mockups/`. `PRICES_FILE` and `MCAPS_FILE` are kept: `sync_data.py` and the Configuration page still read them.
+ 
++**Removed in group 7 (silent failures, 3 Dec):** `indices_loader._has_symbol_column`, replaced by `_list_problem`, which also asks for an industry column and enough rows (C02-007); nothing else read it.
++
+ **Not yet done:** `--with-nifty-1000` in `daily_sync.yml` (C10-036: a workflow edit, after the 1-5 Dec freeze). `fill_from_backup`'s NSE-session branch (C02-030) is not dead: measured 2 Dec, 745 of
+ Total Market's 751 stocks are within 1% of Screener, so the 2 Dec session cleared its 98% gate at 99.2%. Kept.
+ 
+diff --git a/src/core/build_info.py b/src/core/build_info.py
+index 5cf5050..e7447f4 100644
+--- a/src/core/build_info.py
++++ b/src/core/build_info.py
+@@ -42,7 +42,10 @@ def deployed_revision(base_dir: str | None = None) -> str | None:
+     if os.path.isfile(git_dir):
+         pointer = _read(git_dir) or ""
+         if pointer.startswith("gitdir:"):
+-            git_dir = pointer.split(":", 1)[1].strip()
++            # Git writes a relative path when asked to (`worktree.useRelativePaths`, a moved
++            # submodule); it is relative to the folder holding the pointer, not to the process's
++            # working directory (S264 C01-014).
++            git_dir = os.path.normpath(os.path.join(root, pointer.split(":", 1)[1].strip()))
+ 
+     head = _read(os.path.join(git_dir, "HEAD"))
+     if not head:
+diff --git a/src/core/datasets.py b/src/core/datasets.py
+index 17dc5ce..1b41ab1 100644
+--- a/src/core/datasets.py
++++ b/src/core/datasets.py
+@@ -208,34 +208,46 @@ DATASETS: tuple[Dataset, ...] = (
+ BY_FILE: dict[str, Dataset] = {d.file: d for d in DATASETS}
+ 
+ 
++def _day(value) -> pd.Timestamp | None:
++    """A normalised Timestamp, or None for a missing or blank date. NaT used to be returned as a
++    date (an empty JSON value, a file with no day rows), and NaT compares False with every day, so
++    a caller could read an empty file as current (S264 C01-016)."""
++    if value is None:
++        return None
++    ts = pd.Timestamp(value)
++    return None if pd.isna(ts) else ts.normalize()
++
++
+ def read_date(path: str, how: str):
+     """The last date a file holds (a normalised Timestamp), or None when it is missing or unreadable.
+ 
+     how: "parquet" (the index), "dii_day" (nse_dii.csv's day rows), "month" (a month column), "book_month"
+     (a fill's book month: the `date` column, the last ten days of a month counting as the next), a JSON key
+-    (a date, or a list or mapping of dates: the newest), or a CSV column of dates."""
++    (a date, or a list or mapping of dates: the newest), or a CSV column of dates. A file that holds no
++    date answers None, as a missing one does."""
+     try:
+         if how == "parquet":
+             idx = pd.read_parquet(path, columns=[]).index
+-            return pd.Timestamp(idx.max()).normalize() if len(idx) else None
++            return _day(idx.max()) if len(idx) else None
+         if str(path).endswith(".json"):
+             with open(path, encoding="utf-8") as fh:
+                 value = json.load(fh)[how]
+             if isinstance(value, (list, dict)):
+                 value = max(value) if value else None
+-            return None if value is None else pd.Timestamp(value).normalize()
++            return _day(value)
+         if how == "dii_day":
+             d = pd.read_csv(path, usecols=["kind", "period"])
+-            return pd.to_datetime(d.loc[d["kind"] == "day", "period"]).max().normalize()
++            return _day(pd.to_datetime(d.loc[d["kind"] == "day", "period"]).max())
+         if how == "book_month":
+             # The month a fill buys for: its own, or the next for a fill in a month's last ten days (S245).
+             last = pd.to_datetime(pd.read_csv(path, usecols=["date"])["date"], errors="coerce").max()
+             return None if pd.isna(last) else (last + pd.Timedelta(days=10)).normalize()
+         if how == "month":
+-            return pd.Period(pd.read_csv(path, usecols=["month"])["month"].astype(str).max(), "M").end_time.normalize()
++            months = pd.read_csv(path, usecols=["month"], dtype=str)["month"].dropna()
++            return pd.Period(months.max(), "M").end_time.normalize() if len(months) else None
+         last = pd.to_datetime(pd.read_csv(path, usecols=[how])[how], errors="coerce").max()
+         return None if pd.isna(last) else last.normalize()
+-    except (OSError, ValueError, KeyError, TypeError):
++    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+         return None
+ 
+ 
+diff --git a/src/core/market_time.py b/src/core/market_time.py
+index ae75ae9..c111873 100644
+--- a/src/core/market_time.py
++++ b/src/core/market_time.py
+@@ -34,6 +34,19 @@ def ist_now() -> datetime:
+     return datetime.now(INDIA_TZ)
+ 
+ 
++def _ist(now: datetime | None) -> datetime:
++    """`now` on India's clock: None is now; an aware time is converted; a naive one is read as IST.
++
++    The session checks used to read an aware time's own date and clock, so 20:00 UTC (01:30 IST the
++    next day) was judged as 20:00 of the UTC day, and a naive time raised a TypeError in
++    last_due_session's comparison with an aware one (S264 C01-018)."""
++    if now is None:
++        return ist_now()
++    if now.tzinfo is None:
++        return now.replace(tzinfo=INDIA_TZ)
++    return now.astimezone(INDIA_TZ)
++
++
+ def ist_today() -> date:
+     """Today's date as the Indian market sees it."""
+     return ist_now().date()
+@@ -158,7 +171,7 @@ def session_is_complete(day: date, *, now: datetime | None = None) -> bool:
+     09:20 price at 15:20 and the header dated it today, which is true of the
+     row and false of the number.
+     """
+-    reference = now or ist_now()
++    reference = _ist(now)
+     today = reference.date()
+     if day < today:
+         return True
+@@ -196,7 +209,7 @@ def session_is_downloadable(day: date, *, now: datetime | None = None) -> bool:
+     one guards how a row already in hand may be DESCRIBED; this one guards
+     whether a network request is made at all.
+     """
+-    reference = now or ist_now()
++    reference = _ist(now)
+     today = reference.date()
+     if day > today:
+         return False
+@@ -230,7 +243,7 @@ def last_due_session(*, now: datetime | None = None) -> date | None:
+     """
+     from src.loaders.nse_calendar import covers, not_a_session
+ 
+-    reference = now or ist_now()
++    reference = _ist(now)
+     for day in recent_trading_days(count=10, as_of=reference.date(), max_lookback_days=30):
+         if not_a_session(day):
+             continue
+diff --git a/src/core/nse_web.py b/src/core/nse_web.py
+index 033a285..60d06b9 100644
+--- a/src/core/nse_web.py
++++ b/src/core/nse_web.py
+@@ -13,6 +13,8 @@ and are not handled here.
+ """
+ from __future__ import annotations
+ 
++import json
++
+ import requests
+ 
+ from src.core.http_headers import BROWSER_UA as UA
+@@ -45,28 +47,51 @@ def session_for(page: str, *, factory=requests.Session, timeout: int = 30) -> tu
+     return first
+ 
+ 
++def _is_json(body: bytes) -> bool:
++    try:
++        json.loads(body)
++    except ValueError:
++        return False
++    return True
++
++
+ def get(api_path: str, *, page: str, params: dict | None = None, factory=requests.Session,
+         timeout: int = 60) -> tuple[requests.Response, str]:
+-    """(response, base): the first host that answers `api_path` with HTTP 200 and a body.
++    """(response, base): the first host that answers `api_path` with HTTP 200 and a JSON body.
++
++    Each host gets its own session, its page visited first for the cookies. A page that fails is
++    not the end of that host: NSE's API has answered without the page's cookies, so the call is
++    still made. When no host answers with data, the last host's response is returned for the
++    caller's own status handling; when none answered at all, the last error is raised.
+ 
+-    Each host gets its own session, its page visited first for the cookies.
+-    When none does, the last host's response is returned for the caller's own
+-    status handling; when none answered at all, the last error is raised.
++    S264 C01-025: a page that timed out skipped its host's API call, and a 200 carrying a block
++    page's HTML was returned as data, so the caller's `r.json()` failed with .com never asked.
+     """
+     last_resp, last_exc = None, None
+     for base in WWW_HOSTS:
+         s = factory()
+         s.headers.update(headers(base, page))
++        page_failed = None
+         try:
+             s.get(base + page, timeout=30)
++        except requests.RequestException as exc:
++            page_failed = exc
++        try:
+             r = s.get(base + api_path, params=params, timeout=timeout)
+         except requests.RequestException as exc:
+             last_exc = exc
+             continue
+-        if r.status_code == 200 and r.content:
++        if r.status_code == 200 and r.content and _is_json(r.content):
+             print(f"NSE {api_path}: answered by {base}", flush=True)
+             return r, base
+-        print(f"NSE {api_path}: {base} answered HTTP {r.status_code}; trying the next host", flush=True)
++        if page_failed is not None:
++            # Neither the page nor the call gave anything: the host was not reached.
++            print(f"NSE {api_path}: {base} page failed ({type(page_failed).__name__}) and the call "
++                  f"answered HTTP {r.status_code} without data; trying the next host", flush=True)
++            last_exc = page_failed
++            continue
++        what = "without JSON" if r.status_code == 200 else f"HTTP {r.status_code}"
++        print(f"NSE {api_path}: {base} answered {what}; trying the next host", flush=True)
+         last_resp = (r, base)
+     if last_resp is not None:
+         return last_resp
+diff --git a/src/core/startup_metrics.py b/src/core/startup_metrics.py
+index 4021fb2..a422716 100644
+--- a/src/core/startup_metrics.py
++++ b/src/core/startup_metrics.py
+@@ -17,6 +17,7 @@ cost.
+ from __future__ import annotations
+ 
+ import os
++import re
+ import threading
+ import time
+ from contextlib import contextmanager
+@@ -307,19 +308,40 @@ _VENDOR_FACTS: frozenset[str] = frozenset({
+ _VENDOR_PREFIXES: tuple[str, ...] = ("screener_", "yfinance_", "vendor_")
+ 
+ 
++# A vendor's name anywhere else in what is served: a counter's name (app.py's
++# "memo_miss_screener_shape"), a memory checkpoint's label ("...:before_screener"),
++# a fact's value. Said as "store", so the timings keep their meaning (S264 C01-027).
++_VENDOR_WORDS = re.compile(r"screener|yfinance|yahoo", re.IGNORECASE)
++
++
++def _scrub(value):
++    if isinstance(value, str):
++        return _VENDOR_WORDS.sub("store", value)
++    if isinstance(value, dict):
++        return {_scrub(k): _scrub(v) for k, v in value.items()}
++    if isinstance(value, (list, tuple)):
++        return type(value)(_scrub(v) for v in value)
++    return value
++
++
+ def public_snapshot() -> dict:
+     """snapshot() with vendor-identifying facts removed, for the served page.
+ 
+-    Everything else is untouched: stage timings, counters and the rest are the
+-    whole reason the div exists, and a probe that lost them would be measuring
+-    nothing.
++    The facts that name a vendor are dropped; every other name and text in the
++    stages, counters and facts has a vendor's name replaced by "store". The
++    timings and counts are untouched: they are the whole reason the div exists,
++    and a probe that lost them would be measuring nothing. It used to filter
++    the facts' keys alone, so counter names and fact values still carried the
++    vendor into view-source (S264 C01-027).
+     """
+     snap = snapshot()
+     facts = snap.get("facts", {})
+-    snap["facts"] = {
++    snap["facts"] = _scrub({
+         k: v for k, v in facts.items()
+         if k not in _VENDOR_FACTS and not k.startswith(_VENDOR_PREFIXES)
+-    }
++    })
++    snap["counters"] = _scrub(snap.get("counters", {}))
++    snap["stages"] = _scrub(snap.get("stages", {}))
+     return snap
+ 
+ 
+diff --git a/src/core/tickers.py b/src/core/tickers.py
+index aa212e8..a059e2d 100644
+--- a/src/core/tickers.py
++++ b/src/core/tickers.py
+@@ -46,7 +46,19 @@ def is_tradeable_symbol(value: object) -> bool:
+     disagreed, membership diffs would show phantom additions and removals every
+     time a placeholder came or went.
+     """
++    # A missing value is not a ticker: str(None) is "NONE" and str(pd.NA) is "<NA>", which passed
++    # as four-letter symbols (S264 C01-022). The text "NAT" is left alone: it could be a real ticker.
++    if value is None or (not isinstance(value, str) and _is_missing(value)):
++        return False
+     symbol = str(value).strip().upper()
+     return bool(symbol) and not (
+-        symbol.startswith("DUMMY") or len(symbol) < 2 or symbol == "NAN"
++        symbol.startswith("DUMMY") or len(symbol) < 2 or symbol in ("NAN", "NONE", "<NA>")
+     )
++
++
++def _is_missing(value: object) -> bool:
++    try:
++        import pandas as pd
++        return bool(pd.isna(value)) if pd.api.types.is_scalar(value) else False
++    except (TypeError, ValueError):
++        return False
+diff --git a/src/engine/backtester.py b/src/engine/backtester.py
+index d9e28f2..6627c68 100644
+--- a/src/engine/backtester.py
++++ b/src/engine/backtester.py
+@@ -348,9 +348,20 @@ def _exit_reason(
+     signal_date: Any = None,
+     near_ath: pd.Series | None = None,
+     ath_pct: float | None = None,
++    new_book: Sequence[str] = (),
++    sector_map: dict[str, str] | None = None,
++    max_per_sector: int | None = None,
+ ) -> str:
+     """Why a held name is being sold, in the order the filters actually bind.
+ 
++    A name still ranked reads "Rank Dropped" either way; the bracket says which
++    case it is. Past the buffer, "#rk > Buffer N". Inside it, _select_holdings
++    held the name back: another share line of the company is in `new_book`, its
++    industry already has `max_per_sector` names there, or the book was full.
++    The text used to state "#rk > Buffer N" for all three, which was false
++    (S264 C04-003). The "Rank Dropped" lead stays, as the Portfolio page and the
++    research scripts count exits by it.
++
+     The last two gates are the ones a name can fail with its price filters
+     intact: it is not in the index on the signal date, or it trades below the
+     liquidity floor. Without them such a sale read "Rebalance Exit", which
+@@ -358,7 +369,17 @@ def _exit_reason(
+     """
+     if symbol in full_ranked.index:
+         rk = full_ranked.index.get_loc(symbol) + 1
+-        return f"Rank Dropped (#{rk} > Buffer {effective_buffer})"
++        if rk > effective_buffer:
++            return f"Rank Dropped (#{rk} > Buffer {effective_buffer})"
++        within = f"#{rk}, within Buffer {effective_buffer}"
++        company = SAME_COMPANY.get(symbol)
++        if company is not None and any(SAME_COMPANY.get(s) == company for s in new_book):
++            return f"Rank Dropped ({within}; other share line held)"
++        if sector_map and max_per_sector:
++            industry = sector_map.get(symbol, "Other")
++            if sum(sector_map.get(s, "Other") == industry for s in new_book) >= max_per_sector:
++                return f"Rank Dropped ({within}; industry cap: {industry} full)"
++        return f"Rank Dropped ({within}; book full)"
+     if not above_ema.get(symbol, False):
+         return f"Trend Breakdown (< {ema_period} EMA)"
+     if not near_high.get(symbol, False):
+@@ -373,6 +394,30 @@ def _exit_reason(
+     return "Rebalance Exit"
+ 
+ 
++def _gate_mask(
++    gate: pd.DataFrame,
++    mode: str,
++    columns: pd.Index,
++    on: Any,
++    held: Sequence[str],
++) -> pd.Series:
++    """The research gate (run_backtest's `extra_gate`) as a keep-mask for one signal.
++
++    "both" drops a failing name, held or not; "entry" lets a held name stay;
++    "exit" lets any name be bought and drops a held one that fails. A name
++    the frame lacks reads as failing, as a False would; a signal day it lacks
++    is an error, not a month in cash.
++    """
++    day = pd.Timestamp(on)
++    if day not in gate.index:
++        raise KeyError(f"extra_gate has no row for the signal of {day:%d %b %Y}")
++    g = gate.reindex(columns=columns).loc[day].fillna(False).astype(bool)
++    is_held = columns.isin(list(held))
++    if mode == "both":
++        return g
++    return (g | is_held) if mode == "entry" else (g | ~is_held)
++
++
+ def _index_mask(
+     membership: dict[str, Any] | None,
+     columns: pd.Index,
+@@ -740,14 +785,19 @@ def _calculate_backtest_metrics(
+     current_universe_periods: int,
+     actions_applied: list[dict[str, Any]],
+     scheme_neutralised_seen: bool,
++    *,
++    has_benchmark: bool = True,
+ ) -> dict[str, Any]:
+     """Total and annualised returns, risk ratios, drawdown and run provenance.
+ 
+     Every number the `stats` key carries is computed here and nowhere else.
++    A ratio that cannot be computed (no volatility, no drawdown) is NaN, as the
++    Sortino already was; so are the index's figures when the run had no index,
++    whose flat 0% curve used to read as a real benchmark (S264 C04-006).
+     """
+     total_s_net = float(eq_strat_net.iloc[-1] / eq_strat_net.iloc[0] - 1)
+     total_s_gross = float(eq_strat_gross.iloc[-1] / eq_strat_gross.iloc[0] - 1)
+-    total_b = float(eq_bench.iloc[-1] / eq_bench.iloc[0] - 1)
++    total_b = float(eq_bench.iloc[-1] / eq_bench.iloc[0] - 1) if has_benchmark else float("nan")
+ 
+     n_days = len(dates)  # accrual sessions; the base point is not one of them
+     # Calendar time, 365.25-day years, from the first fill (the curve's base point)
+@@ -763,7 +813,9 @@ def _calculate_backtest_metrics(
+     cagr_gross = (
+         float((1 + total_s_gross) ** ann_factor - 1) if (1 + total_s_gross) > 0 else -1.0
+     )
+-    cagr_bench = float((1 + total_b) ** ann_factor - 1) if (1 + total_b) > 0 else -1.0
++    cagr_bench = (
++        float((1 + total_b) ** ann_factor - 1) if (1 + total_b) > 0 else -1.0
++    ) if has_benchmark else float("nan")
+ 
+     strat_daily_s = pd.Series(strat_net_daily)
+     # Population SD (ddof=0), as everywhere else on the site: one convention
+@@ -777,7 +829,7 @@ def _calculate_backtest_metrics(
+     # extrapolated from half a year at that, so the compounding of one strong
+     # month leaked into a statistic that is supposed to describe the average.
+     ann_mean_excess = float(strat_daily_s.mean() * SESSIONS_PER_YEAR) - RISK_FREE_RATE
+-    strat_sharpe = float(ann_mean_excess / strat_vol) if strat_vol > 0 else 0.0
++    strat_sharpe = float(ann_mean_excess / strat_vol) if strat_vol > 0 else float("nan")
+     # How much of that ratio is sample noise, per Lo (2002):
+     #     SE(S) = sqrt((1 + S^2/2) / n)
+     # where S is the PER-PERIOD Sharpe and n the number of those periods. The
+@@ -876,13 +928,15 @@ def _calculate_backtest_metrics(
+ 
+     # The index's own volatility, Sharpe and Sortino, by the same formulas, so
+     # the Backtest's Nifty 500 column shows them instead of "–" (S193 E, item 1.10).
+-    bench_vol, bench_sharpe, bench_sortino = index_risk(eq_bench)
++    bench_vol, bench_sharpe, bench_sortino = (
++        index_risk(eq_bench) if has_benchmark else (float("nan"),) * 3
++    )
+ 
+     # Numerator annualised, denominator observed over `window_years`. Over a
+     # six-month window that is not a Calmar ratio in the sense anyone quotes,
+     # because a half-year cannot contain a year's worth of drawdown. Reported
+     # with the window attached so it is read as what it is.
+-    calmar_ratio = float(cagr_net / abs(max_dd)) if abs(max_dd) > 0 else 0.0
++    calmar_ratio = float(cagr_net / abs(max_dd)) if abs(max_dd) > 0 else float("nan")
+     avg_turnover = float(monthly_df["Turnover %"].mean()) if not monthly_df.empty else 0.0
+     tot_cost_drag = total_s_gross - total_s_net
+ 
+@@ -1356,9 +1410,7 @@ def run_backtest(
+         if liq_mask is not None:
+             valid &= liq_mask
+         if extra_gate is not None:
+-            _g = extra_gate.reindex(columns=prices.columns).loc[dates[start_idx]].fillna(False).astype(bool)
+-            _held = prices.columns.isin(prev_holdings)
+-            valid &= _g if extra_gate_mode == "both" else (_g | _held) if extra_gate_mode == "entry" else (_g | ~_held)
++            valid &= _gate_mask(extra_gate, extra_gate_mode, prices.columns, dates[start_idx], prev_holdings)
+ 
+         # ── Compute Causal Signal at Day T ───────────────────────────────────
+         # One signal, the composite that drives every rank on screen. The
+@@ -1465,6 +1517,8 @@ def run_backtest(
+                 exit_ema_period or ema_period, exit_high_pct or high_pct, effective_buffer,
+                 index_mask=idx_mask, liq_mask=liq_mask, signal_date=dates[start_idx],
+                 near_ath=keep_ath, ath_pct=exit_ath_pct or ath_pct,
++                new_book=holdings, sector_map=sec_map or None,
++                max_per_sector=sector_slots(top_n, stock_cap, sector_cap) if sec_map else None,
+             )
+ 
+             pos = open_positions.pop(s, None)
+@@ -1820,6 +1874,11 @@ def run_backtest(
+                                  liquidity_floor_cr)
+         if p_liq is not None:
+             p_valid &= p_liq
++        if extra_gate is not None:
++            # The research gate binds the pending book as it bound every book
++            # before it (S264 C04-010: the current book was struck without it).
++            p_valid &= _gate_mask(extra_gate, extra_gate_mode, prices.columns,
++                                  prices.index[rebal_idx], prev_holdings)
+ 
+         p_score = _signal_scores(
+             prices, log_ret, max(rebal_idx - score_skip, 0), WINDOWS, norm_w,
+@@ -1891,6 +1950,8 @@ def run_backtest(
+                         index_mask=p_idx_mask, liq_mask=p_liq,
+                         signal_date=prices.index[rebal_idx],
+                         near_ath=p_keep_ath, ath_pct=exit_ath_pct or ath_pct,
++                        new_book=new_holdings, sector_map=sec_map or None,
++                        max_per_sector=sector_slots(top_n, stock_cap, sector_cap) if sec_map else None,
+                     ),
+                 }
+             )
+@@ -2199,5 +2260,6 @@ def run_backtest(
+             eq_strat_net, eq_strat_gross, eq_bench, dates, strat_net_daily,
+             monthly_df, prices, rebal_dates, _membership, pit_periods,
+             current_universe_periods, actions_applied, scheme_neutralised_seen,
++            has_benchmark=benchmark_level is not None,
+         )) | {"cap_cash_max": cap_cash_max},
+     }
+diff --git a/src/engine/book_exposure.py b/src/engine/book_exposure.py
+index 8ca2bd4..f517c9c 100644
+--- a/src/engine/book_exposure.py
++++ b/src/engine/book_exposure.py
+@@ -76,9 +76,16 @@ def exposure(tradebook: pd.DataFrame, industry: dict[str, str], membership: dict
+ 
+ 
+ def load(path: Path = PATH) -> pd.DataFrame:
+-    if not Path(path).exists():
++    """The kept exposure history, empty when there is none.
++
++    The app-pack copy is resolved before the file is looked for: a checkout
++    without the file but a pack holding it used to read as no history, and
++    the page then rebuilt every past book from today's labels (S264 C04-024).
++    """
++    p = Path(_pack(path))
++    if not p.exists():
+         return pd.DataFrame(columns=FIELDS)
+-    f = pd.read_csv(_pack(path), parse_dates=["date"])
++    f = pd.read_csv(p, parse_dates=["date"])
+     return f[FIELDS]
+ 
+ 
+diff --git a/src/engine/breadth.py b/src/engine/breadth.py
+index 578efb1..d1c0071 100644
+--- a/src/engine/breadth.py
++++ b/src/engine/breadth.py
+@@ -62,16 +62,19 @@ def compute_ma_breadth(
+ ) -> pd.DataFrame:
+     """Computes the % of stocks above specified moving averages over time. `_members` (sessions x symbols, bool)
+     counts a stock only on the days it was in the index; its average still reads its whole history (S263 C-F6).
+-    The caller folds the mask into `prices_hash`."""
+-    members = None if _members is None else _members.reindex_like(_prices).fillna(False).astype(bool)
++    The caller folds the mask into `prices_hash`. An average it does not know is an error, not 50 days."""
+     if _prices is None or _prices.empty:
+         return pd.DataFrame()
++    members = None if _members is None else _members.reindex_like(_prices).fillna(False).astype(bool)
+ 
+     ma_periods = {"10D": 10, "20D": 20, "50D": 50, "100D": 100, "200D": 200}
++    unknown = [label for label in sel_mas if label not in ma_periods]
++    if unknown:
++        raise ValueError(f"Unknown moving average {', '.join(map(str, unknown))}; known: {', '.join(ma_periods)}")
+     results: dict[str, pd.Series] = {}
+ 
+     for label in sel_mas:
+-        period = ma_periods.get(label, 50)
++        period = ma_periods[label]
+         mp = ma_warmup(period)
+         if ma_type == "EMA":
+             ma = _prices.ewm(span=period, min_periods=mp).mean()
+@@ -143,16 +146,23 @@ def compute_hl_timeseries(
+             "New Highs": daily_highs,
+             "New Lows": daily_lows,
+             "Total Stocks": n_stocks,
+-            "% New Highs": (daily_highs / n_stocks.replace(0, np.nan) * 100).round(2).fillna(0),
+-            "% New Lows": (daily_lows / n_stocks.replace(0, np.nan) * 100).round(2).fillna(0),
++            # No stock able to register (a session with no prices) is no reading, not 0% (S264 C04-029).
++            "% New Highs": (daily_highs / n_stocks.replace(0, np.nan) * 100).round(2),
++            "% New Lows": (daily_lows / n_stocks.replace(0, np.nan) * 100).round(2),
+             "Net New Highs": daily_highs - daily_lows,
+         }
+     )
+     return df.iloc[-lookback:]
+ 
+ 
++def _three_month_rows(index: pd.Index, end: pd.Timestamp) -> int:
++    """Rows new_extreme_counts reads: the sessions in the three months to `end`, plus one."""
++    return int((index > end - pd.DateOffset(months=3)).sum()) + 1
++
++
+ def new_extreme_counts(
+-    prices_df: pd.DataFrame, window: int = 252, as_of: pd.Timestamp | None = None
++    prices_df: pd.DataFrame, window: int = 252, as_of: pd.Timestamp | None = None,
++    _extremes: tuple[pd.DataFrame, pd.DataFrame] | None = None,
+ ) -> dict[str, pd.DataFrame]:
+     """How many sessions each stock printed a new 52-week high, or low, in the last
+     calendar month and the last three.
+@@ -162,15 +172,18 @@ def new_extreme_counts(
+     on 15 Aug and 19 Aug scores 2 for August. Repeated highs are strength.
+ 
+     Returns {"high": df, "low": df}, each indexed by symbol with columns "1M" and "3M".
++    `_extremes` is (high, low) already computed over at least the last three
++    months (get_recent_hl_events passes its own, so the year is not walked twice).
+     """
+     empty = pd.DataFrame(columns=["1M", "3M"], dtype=float)
+     if prices_df is None or prices_df.empty:
+         return {"high": empty, "low": empty.copy()}
+-    min_p = max(int(window * 0.6), 20)
+     tol = prices_df * 0.001
+     end = pd.Timestamp(as_of if as_of is not None else prices_df.index[-1])
+-    _tail = int((prices_df.index > end - pd.DateOffset(months=3)).sum()) + 1
+-    high_w, low_w = _rolling_extremes(prices_df, window, min_p, tail=_tail)
++    if _extremes is None:
++        _extremes = _rolling_extremes(prices_df, window, max(int(window * 0.6), 20),
++                                      tail=_three_month_rows(prices_df.index, end))
++    high_w, low_w = _extremes
+     is_high = prices_df >= high_w - tol
+     is_low = prices_df <= low_w + tol
+     out = {}
+@@ -194,7 +207,8 @@ def get_recent_hl_events(
+         return pd.DataFrame()
+ 
+     min_p = max(int(window * 0.6), 20)
+-    high_w, low_w = _rolling_extremes(prices_df, window, min_p, tail=lookback)
++    tail = max(lookback, _three_month_rows(prices_df.index, pd.Timestamp(prices_df.index[-1])))
++    high_w, low_w = _rolling_extremes(prices_df, window, min_p, tail=tail)
+ 
+     tol = prices_df * 0.001
+     is_high = prices_df >= high_w - tol
+@@ -219,7 +233,7 @@ def get_recent_hl_events(
+         else {}
+     )
+ 
+-    counts = new_extreme_counts(prices_df, window)
++    counts = new_extreme_counts(prices_df, window, _extremes=(high_w, low_w))
+     # The window the reader picked, not always 52 weeks.
+     span = "52W" if window == 252 else f"{window}D"
+     records: list[dict[str, Any]] = []
+diff --git a/src/engine/calendar_momentum.py b/src/engine/calendar_momentum.py
+index 22012d9..50b91fd 100644
+--- a/src/engine/calendar_momentum.py
++++ b/src/engine/calendar_momentum.py
+@@ -8,8 +8,6 @@ first available market date on or after that target.
+ 
+ from __future__ import annotations
+ 
+-import warnings
+-
+ import numpy as np
+ import pandas as pd
+ 
+@@ -341,25 +339,32 @@ def _winsorise_z_matrix(A: np.ndarray) -> np.ndarray:
+     """
+     valid = np.isfinite(A)
+     n = valid.sum(axis=1)
+-
+-    # A date with no observations at all is normal (the warmup rows), and
+-    # nanmean/nanstd emit a RuntimeWarning per such row rather than going
+-    # through errstate. Those rows are set to NaN below, which is the intended
+-    # answer -- so the warning is noise, not signal.
+-    with np.errstate(invalid="ignore", divide="ignore"), warnings.catch_warnings():
+-        warnings.filterwarnings("ignore", message="Mean of empty slice")
+-        warnings.filterwarnings("ignore", message="Degrees of freedom <= 0")
+-        mean = np.nanmean(A, axis=1, keepdims=True)
+-        sd = np.nanstd(A, axis=1, ddof=0, keepdims=True)
+-        clipped = np.clip(A, mean - 3.0 * sd, mean + 3.0 * sd)
+-        c_mean = np.nanmean(clipped, axis=1, keepdims=True)
+-        c_sd = np.nanstd(clipped, axis=1, ddof=0, keepdims=True)
+-        z = (clipped - c_mean) / (c_sd + 1e-12)
+-
+-    # Guard against both the pre-clip and post-clip standard deviations being
+-    # zero. z-scores are computed from c_sd (post-clip); a guard on sd alone
+-    # misses the case where sd > 0 but winsorization collapses c_sd to 0.
+-    z[(n < 3) | (sd.ravel() == 0.0) | (c_sd.ravel() == 0.0), :] = np.nan
++    z = np.full(A.shape, np.nan, dtype=A.dtype if np.issubdtype(A.dtype, np.floating) else float)
++
++    # A date with no observations at all is normal (the warmup rows) and is
++    # NaN. Only the other rows are computed: nanmean/nanstd warn on an empty
++    # row, and the warnings.catch_warnings() that silenced them changed the
++    # process-wide filters, which is not safe with Streamlit's session threads
++    # (S264 C04-032).
++    rows = n >= 1
++    if rows.any():
++        # In A's own memory order: a row's sums then add in the same order as on
++        # the whole matrix, so every z is the same to the last bit.
++        B = A[rows]
++        if A.flags.f_contiguous and not A.flags.c_contiguous:
++            B = np.asfortranarray(B)
++        with np.errstate(invalid="ignore", divide="ignore"):
++            mean = np.nanmean(B, axis=1, keepdims=True)
++            sd = np.nanstd(B, axis=1, ddof=0, keepdims=True)
++            clipped = np.clip(B, mean - 3.0 * sd, mean + 3.0 * sd)
++            c_mean = np.nanmean(clipped, axis=1, keepdims=True)
++            c_sd = np.nanstd(clipped, axis=1, ddof=0, keepdims=True)
++            zb = (clipped - c_mean) / (c_sd + 1e-12)
++        # Guard against both the pre-clip and post-clip standard deviations being
++        # zero. z-scores are computed from c_sd (post-clip); a guard on sd alone
++        # misses the case where sd > 0 but winsorization collapses c_sd to 0.
++        zb[(n[rows] < 3) | (sd.ravel() == 0.0) | (c_sd.ravel() == 0.0), :] = np.nan
++        z[rows] = zb
+     # Winsorisation shifts the post-clip mean/std, so z-scores can slightly
+     # exceed +-3 even after the +-3 sigma input clip. Clamp the final result.
+     return z.clip(-3.0, 3.0)
+diff --git a/src/engine/compute_gate.py b/src/engine/compute_gate.py
+index e743536..88ac298 100644
+--- a/src/engine/compute_gate.py
++++ b/src/engine/compute_gate.py
+@@ -23,6 +23,7 @@ import threading
+ import time
+ 
+ from src.core import startup_metrics as metrics
++from src.core.logger import logger
+ 
+ # Re-entrant: a gated computation that calls another (nested backtests) must
+ # not deadlock on its own thread.
+@@ -35,6 +36,10 @@ _count_lock = threading.Lock()
+ # a backtest mid-calculation, so with ONE reader the gate is often held by that
+ # reader's own earlier settings (seen on production, 9 Oct 2026).
+ _holder: str | None = None
++# A computation waiting this long for the gate says so in the log, and again
++# each time this passes, so a hung holder shows while it hangs instead of
++# only after it ends (S264 C04-033). The wait itself is unchanged.
++WAIT_NOTE_S = 30.0
+ 
+ 
+ def busy() -> bool:
+@@ -61,7 +66,11 @@ def serialised(func):
+     def wrapper(*args, **kwargs):
+         global _running, _holder
+         waited = time.perf_counter()
+-        with _GATE:
++        while not _GATE.acquire(timeout=WAIT_NOTE_S):
++            logger.warning("%s has waited %.0f s for the compute gate (held by session %s).",
++                           getattr(func, "__qualname__", "A computation"),
++                           time.perf_counter() - waited, _holder or "outside a session")
++        try:
+             waited = time.perf_counter() - waited
+             if waited > 0.5:
+                 metrics.incr("compute_gate_waits")
+@@ -76,4 +85,6 @@ def serialised(func):
+                 with _count_lock:
+                     _running -= 1
+                     _holder = outer_holder
++        finally:
++            _GATE.release()
+     return wrapper
+diff --git a/src/engine/corporate_actions.py b/src/engine/corporate_actions.py
+index 81f0b11..38373a7 100644
+--- a/src/engine/corporate_actions.py
++++ b/src/engine/corporate_actions.py
+@@ -291,7 +291,9 @@ def load_events(path: str | Path = LOG_PATH,
+     """
+     import json
+ 
+-    p = Path(path)
++    # The app-pack copy first, then the check: a pack holding the log where the
++    # checkout does not used to read as no log at all (S264 C04-036 b).
++    p = Path(_pack(path))
+     if not p.exists():
+         # Not an error -- a repo with no flagged actions is legitimate -- but it
+         # must never be indistinguishable from the log failing to resolve.
+@@ -301,7 +303,7 @@ def load_events(path: str | Path = LOG_PATH,
+         )
+         return []
+     try:
+-        with Path(_pack(p)).open(encoding="utf-8") as fh:
++        with p.open(encoding="utf-8") as fh:
+             log = json.load(fh)
+     except (ValueError, OSError) as exc:
+         # Same stakes as the missing-file case above, and it used to be silent:
+diff --git a/src/engine/extra_universe.py b/src/engine/extra_universe.py
+index 488c927..5936c57 100644
+--- a/src/engine/extra_universe.py
++++ b/src/engine/extra_universe.py
+@@ -15,11 +15,13 @@ Pure functions only; scripts/build_extra_universe.py does the I/O.
+ 
+ from __future__ import annotations
+ 
++import re
+ from datetime import date, timedelta
+ 
+ import pandas as pd
+ 
+ from src.core.config import CRORE
++from src.core.logger import logger
+ from src.core.tickers import is_tradeable_symbol
+ 
+ NAME = "NANO CAP"
+@@ -59,13 +61,15 @@ SERIES = ("EQ", "BE")                     # main board; SME (SM/ST) is excluded
+ LIST_COLUMNS = ["Company Name", "Industry", "Symbol", "Series", "ISIN Code"]
+ UNCLASSIFIED = "Unclassified"
+ 
+-# Exchange-traded products share the equity series in NSE's files.
+-_FUND_WORDS = ("ETF", "BEES", "EXCHANGE TRADED", "MUTUAL FUND", "INDEX FUND")
++# Exchange-traded products share the equity series in NSE's files. The words
++# are matched whole: as letters anywhere they dropped a company whose name
++# holds them, as "Brainbees Solutions" (FIRSTCRY) does (S264 C04-044).
++_FUND_WORDS = re.compile(r"\b(?:ETFS?|BEES|EXCHANGE TRADED|MUTUAL FUND|INDEX FUND)\b")
+ 
+ 
+ def _is_fund(symbol: str, security: str) -> bool:
+     s, name = symbol.upper(), str(security).upper()
+-    return (s.endswith(("BEES", "ETF", "IETF")) or any(w in name for w in _FUND_WORDS))
++    return s.endswith(("BEES", "ETF", "IETF")) or bool(_FUND_WORDS.search(name))
+ 
+ 
+ def members(market_caps: pd.DataFrame, exclude: set[str],
+@@ -85,7 +89,11 @@ def members(market_caps: pd.DataFrame, exclude: set[str],
+         m = m[(cat == "") | (cat == "listed")]
+     m = m[~m["symbol"].isin(exclude)]
+     m = m[m["symbol"].map(is_tradeable_symbol)]
+-    m = m[~m.apply(lambda r: _is_fund(r["symbol"], r["security"]), axis=1)]
++    funds = pd.Series([_is_fund(sym, sec) for sym, sec in zip(m["symbol"], m["security"])],
++                      index=m.index, dtype=bool)
++    if funds.any():
++        logger.info("Left out of the list as funds: %s", ", ".join(sorted(m.loc[funds, "symbol"].astype(str))))
++    m = m[~funds]
+     # EQ before BE when a symbol has both.
+     m = (m.assign(_r=(m["series"] != "EQ").astype(int))
+           .sort_values(["_r", "mcap"], ascending=[True, False])
+diff --git a/src/engine/index_universe.py b/src/engine/index_universe.py
+index 2515d87..e2c448f 100644
+--- a/src/engine/index_universe.py
++++ b/src/engine/index_universe.py
+@@ -22,6 +22,7 @@ import pandas as pd
+ 
+ from src.engine.membership import load_history_or_none, members_on  # noqa: F401  (members_on is read as iu.members_on by scripts/check_nifty500_against_wayback.py)
+ from src.engine.systems import combined_history
++from src.loaders.nse_calendar import not_a_session
+ 
+ # key -> display name, in the order the picker lists them.
+ INDICES: dict[str, str] = {
+@@ -50,10 +51,17 @@ def _stored(full: dict[str, Any], key: str) -> dict[str, Any] | None:
+     # A list that starts on the 1st (2010-01-01, 2016-04-01) also answers for the
+     # month-end close before it: that close signals the first month's book, and
+     # NSE announces index changes about four weeks before they take effect, so
+-    # the list was public on the signal date.
++    # the list was public on the signal date. The close is the previous month's
++    # last SESSION: a 31st on a weekend or holiday used to leave the 29th or
++    # 30th before the list, and that month was scored on today's (S264 C04-047).
+     start = pd.Timestamp(baseline["date"])
+     if start.day == 1:
+-        baseline["date"] = (start - pd.Timedelta(days=1)).date().isoformat()
++        day = start - pd.Timedelta(days=1)
++        for _ in range(10):
++            if not not_a_session(day):
++                break
++            day -= pd.Timedelta(days=1)
++        baseline["date"] = day.date().isoformat()
+     return {"schema_version": full.get("schema_version", 2), "index": key,
+             "baseline": baseline, "changes": list(sub.get("changes") or []),
+             "aliases": full.get("aliases") or {}}
+diff --git a/src/engine/liquidity.py b/src/engine/liquidity.py
+index dcc9db5..6c34b7e 100644
+--- a/src/engine/liquidity.py
++++ b/src/engine/liquidity.py
+@@ -15,10 +15,15 @@ from __future__ import annotations
+ 
+ import pandas as pd
+ 
++from src.core.logger import logger
++
+ 
+ WINDOW = 20
+ MIN_SESSIONS = 15
+ DEFAULT_FLOOR_CR = 5
++# A traded-value row more than this many calendar days before the signal is
++# stale: the value file has stopped while prices went on (S264 C04-014).
++STALE_DAYS = 7
+ 
+ 
+ def average_traded_value(value_cr: pd.DataFrame | None) -> pd.DataFrame | None:
+@@ -39,11 +44,23 @@ def passes(traded_value: pd.DataFrame | None, columns: pd.Index, on,
+ 
+     None when the floor is off or there is no traded-value record at all --
+     the caller then applies no liquidity condition.
++
++    A signal before the record starts has no known liquidity, so no stock
++    passes (the rule above), and a row read from more than STALE_DAYS before
++    the signal is an old average. Both are kept as they were and now said in
++    the log, since either can empty or skew a book unseen (S264 C04-014).
+     """
+     if not floor_cr or floor_cr <= 0 or traded_value is None or traded_value.empty:
+         return None
+-    upto = traded_value.loc[:pd.Timestamp(on)]
++    day = pd.Timestamp(on)
++    upto = traded_value.loc[:day]
+     if upto.empty:
++        logger.warning("Liquidity floor on %s: the traded-value record starts on %s, so no stock passes.",
++                       f"{day:%d %b %Y}", f"{pd.Timestamp(traded_value.index[0]):%d %b %Y}")
+         return pd.Series(False, index=columns)
++    last = pd.Timestamp(upto.index[-1])
++    if (day - last).days > STALE_DAYS:
++        logger.warning("Liquidity floor on %s: the latest traded value is from %s.",
++                       f"{day:%d %b %Y}", f"{last:%d %b %Y}")
+     row = upto.iloc[-1].reindex(columns)
+     return (row >= floor_cr).fillna(False)
+diff --git a/src/engine/membership.py b/src/engine/membership.py
+index fd1953e..add23c4 100644
+--- a/src/engine/membership.py
++++ b/src/engine/membership.py
+@@ -24,6 +24,7 @@ list is precisely the bias this module exists to remove.
+ from __future__ import annotations
+ 
+ import json
++import os
+ from datetime import date, datetime
+ from pathlib import Path
+ from typing import Any
+@@ -85,15 +86,45 @@ def load_history(path: Path | str = HISTORY_PATH) -> dict[str, Any]:
+         history = json.load(fh)
+     if not isinstance(history, dict) or "changes" not in history:
+         raise ValueError(f"{p} is not a membership history")
++    _date_order(history, str(p))
++    for key, sub in (history.get("indices") or {}).items():
++        if isinstance(sub, dict):
++            _date_order(sub, f"{p} [{key}]")
+     return history
+ 
+ 
++def _date_order(timeline: dict[str, Any], where: str) -> None:
++    """Put a timeline's changes in date order, in place, and say so if they were not.
++
++    members_on stops at the first change dated after its target, so it reads
++    the changes in date order. record_snapshot keeps that order, but scripts
++    write the file too (S264 C05-021). The sort is stable: changes on one date
++    keep their order.
++    """
++    changes = timeline.get("changes") or []
++    ordered = sorted(changes, key=lambda c: _as_date(c["date"]))
++    if ordered != changes:
++        logger.warning("Membership history %s: changes were out of date order; read in date order.", where)
++        timeline["changes"] = ordered
++
++
+ def save_history(history: dict[str, Any], path: Path | str = HISTORY_PATH) -> None:
++    """Write the timeline whole or not at all.
++
++    The file is written beside the target and then moved over it, so a failure
++    mid-write (a value json cannot write, a kill, a full disk) leaves the old
++    file in place, not a truncated one (S264 C05-049).
++    """
+     p = Path(path)
+     p.parent.mkdir(parents=True, exist_ok=True)
+-    with p.open("w", encoding="utf-8") as fh:
+-        json.dump(history, fh, indent=2)
+-        fh.write("\n")
++    tmp = p.with_name(p.name + ".tmp")
++    try:
++        with tmp.open("w", encoding="utf-8") as fh:
++            json.dump(history, fh, indent=2)
++            fh.write("\n")
++        os.replace(tmp, p)
++    finally:
++        tmp.unlink(missing_ok=True)
+ 
+ 
+ def coverage(history: dict[str, Any]) -> tuple[date | None, date | None]:
+diff --git a/src/engine/momentum.py b/src/engine/momentum.py
+index ed5ad9b..31a165b 100644
+--- a/src/engine/momentum.py
++++ b/src/engine/momentum.py
+@@ -244,26 +244,31 @@ class MomentumEngine:
+         atr_mult: float = 2.0,
+         chand_mult: float = 3.0,
+     ) -> pd.DataFrame:
+-        """Vectorized ATR, 2xATR Stop Loss, and 3xATR Chandelier Exits."""
+-        prev_close = self.close.shift(1)
+-        idx = self.high.index.intersection(self.low.index).intersection(prev_close.index)
+-        h = self.high.reindex(idx)
+-        lo = self.low.reindex(idx)
++        """Vectorized ATR, 2xATR Stop Loss, and 3xATR Chandelier Exits.
++
++        Every frame is cut at the last row with at least one real close. On a
++        partial trading day the last close row may be all-NaN (data pulled
++        before the close); the close was already read from the row before it,
++        but the ATR and the 22-row high were read from the partial row, so the
++        three figures came from two different days (S264 C05-009).
++        """
++        last = self.close.dropna(how="all").index[-1]
++        close, high, low = self.close.loc[:last], self.high.loc[:last], self.low.loc[:last]
++        prev_close = close.shift(1)
++        idx = high.index.intersection(low.index).intersection(prev_close.index)
++        h = high.reindex(idx)
++        lo = low.reindex(idx)
+         pc = prev_close.reindex(idx)
+         tr = np.maximum(np.maximum((h - lo).values, (h - pc).abs().values), (lo - pc).abs().values)
+-        tr = pd.DataFrame(tr, index=idx, columns=self.high.columns)
++        tr = pd.DataFrame(tr, index=idx, columns=high.columns)
+ 
+         atr = tr.rolling(period, min_periods=max(period - 2, 5)).mean()
+         latest_atr = atr.iloc[-1]
+-        # Use the last row that has at least one real close. On a partial trading
+-        # day self.close.iloc[-1] may be all-NaN (data pulled before the close),
+-        # which turns ATR%, Stop Loss, and Chandelier Exit all NaN even though
+-        # the prior day's data is complete and usable.
+-        latest_close = self.close.dropna(how="all").iloc[-1]
++        latest_close = close.iloc[-1]
+         atr_pct = (latest_atr / latest_close.replace(0, np.nan)) * 100
+ 
+         stop_loss = (latest_close - atr_mult * latest_atr).clip(lower=0)
+-        hi_22 = self.high.iloc[-22:].max()
++        hi_22 = high.iloc[-22:].max()
+         chand_exit = (hi_22 - chand_mult * latest_atr).clip(lower=0)
+ 
+         return pd.DataFrame(
+diff --git a/src/engine/pit_breadth.py b/src/engine/pit_breadth.py
+index 7d2fdbf..486a90a 100644
+--- a/src/engine/pit_breadth.py
++++ b/src/engine/pit_breadth.py
+@@ -21,6 +21,7 @@ from typing import Any
+ import numpy as np
+ import pandas as pd
+ 
++from src.core.logger import logger
+ from src.engine import membership
+ from src.loaders.app_pack import resolve as _pack
+ 
+@@ -55,7 +56,10 @@ def load(universe: str, path=FILE) -> pd.DataFrame | None:
+     """One universe's readings by date (scripts/build_breadth_history.py), or None."""
+     try:
+         f = pd.read_csv(_pack(path), parse_dates=["date"])
+-    except (OSError, ValueError):
++    except (OSError, ValueError) as exc:
++        # A warning even when absent: without the file the past is read from today's members, the
++        # bias this module exists to remove (S264 C05-030: it fell back without a word).
++        logger.warning("%s not read (%s: %s); breadth uses today's members for the past.", path, type(exc).__name__, exc)
+         return None
+     f = f[f["universe"] == universe].drop(columns="universe").set_index("date").sort_index()
+     return f if len(f) else None
+@@ -89,7 +93,7 @@ def splice_highs_lows(live: pd.DataFrame, history: pd.DataFrame | None, window:
+     hi, lo, n = past[keys["highs"]], past[keys["lows"]], past[keys["total"]]
+     den = n.replace(0, np.nan)
+     old = pd.DataFrame({"New Highs": hi, "New Lows": lo, "Total Stocks": n,
+-                        "% New Highs": (hi / den * 100).round(2).fillna(0),
+-                        "% New Lows": (lo / den * 100).round(2).fillna(0),
++                        "% New Highs": (hi / den * 100).round(2),
++                        "% New Lows": (lo / den * 100).round(2),
+                         "Net New Highs": hi - lo})
+     return pd.concat([old, live[live.index > old.index[-1]]]).sort_index()[list(live.columns)]
+diff --git a/src/engine/reconcile.py b/src/engine/reconcile.py
+index 1357134..8377742 100644
+--- a/src/engine/reconcile.py
++++ b/src/engine/reconcile.py
+@@ -298,11 +298,20 @@ def vote(sources: dict[str, pd.DataFrame], tolerance: float = VOTE_TOLERANCE) ->
+         have = {n: float(r[n]) for n in names if pd.notna(r[n])}
+         verdict, used, odd = "unresolved", have.get(JUDGE, np.nan), ""
+         if len(have) >= 3:
+-            for n in have:
+-                rest = [v for k, v in have.items() if k != n]
+-                if max(rest) - min(rest) <= tolerance:
+-                    verdict, used, odd = "majority", float(np.median(rest)), n
+-                    break
++            # Each source whose removal leaves the others agreeing. With more than one (a chain: every
++            # neighbour close, the two ends not), the one outvoted is the farthest from the median, not
++            # the first in dict order; equally far, no source is outvoted (S264 C05-039).
++            fits = [n for n in have
++                    if max(v for k, v in have.items() if k != n) - min(v for k, v in have.items() if k != n)
++                    <= tolerance]
++            if len(fits) > 1:
++                mid = float(np.median(list(have.values())))
++                far = {n: abs(have[n] - mid) for n in fits}
++                top = max(far.values())
++                fits = [n for n in fits if far[n] == top]
++            if len(fits) == 1:
++                n = fits[0]
++                verdict, used, odd = "majority", float(np.median([v for k, v in have.items() if k != n])), n
+         if verdict == "unresolved" and JUDGE in have:
+             verdict = "judge" if len(have) == 2 else "unresolved"
+         elif verdict == "unresolved" and max(have.values()) - min(have.values()) > GROSS_DISAGREEMENT:
+diff --git a/src/engine/source_check.py b/src/engine/source_check.py
+index ea9820e..8e4be08 100644
+--- a/src/engine/source_check.py
++++ b/src/engine/source_check.py
+@@ -19,8 +19,9 @@ scripts/nse_collect.py passes None, and scripts/nse_sample_check.py passes a
+ frame only when run with --yahoo. With None the column is empty and no Yahoo
+ row is flagged.
+ 
+-Nothing here decides a price. It lists where the sources disagree, for the
+-page to show and for a person to judge.
++Nothing here decides a price. It lists where the sources disagree, for a
++person to judge: scripts/nse_collect.py prints the list in the sync log (its
++R2 copy, which no page read, was retired, S224 (d)).
+ """
+ 
+ from __future__ import annotations
+@@ -82,6 +83,14 @@ def compare(nse_prices: pd.DataFrame, screener_close: pd.DataFrame | None,
+     y_ret = (y_today / y_prev - 1).reindex(symbols)
+ 
+     rows = []
++    if screener_close is not None and not len(s_today):
++        # Screener's store has no row for NSE's day at all (a stale store). One
++        # row says so; without it the check reported no flags, which read as
++        # full agreement (S264 C05-044).
++        rows.append({"date": day, "symbol": "", "check": "screener_missing_day",
++                     "nse_close": float("nan"), "nse_return": float("nan"),
++                     "screener_close": float("nan"), "screener_return": float("nan"),
++                     "yahoo_return": float("nan"), "gap": float("nan")})
+ 
+     def add(sym, check, gap):
+         rows.append({"date": day, "symbol": sym, "check": check,
+diff --git a/src/engine/track_record.py b/src/engine/track_record.py
+index 0fa7f19..75c883e 100644
+--- a/src/engine/track_record.py
++++ b/src/engine/track_record.py
+@@ -24,6 +24,7 @@ from __future__ import annotations
+ 
+ import hashlib
+ import json
++import os
+ from datetime import datetime, UTC
+ from pathlib import Path
+ from typing import Any
+@@ -345,13 +346,24 @@ def load_ledger(path: Path | str = LEDGER_PATH,
+ 
+ 
+ def save_ledger(ledger: dict[str, Any], path: Path | str = LEDGER_PATH) -> None:
++    """Write the ledger whole or not at all, months in order.
++
++    The file is written beside the target and then moved over it, so a failure
++    mid-write (a value json cannot write, a kill, a full disk) leaves the frozen
++    record as it was, not truncated (S264 C05-049).
++    """
+     p = Path(path)
+     p.parent.mkdir(parents=True, exist_ok=True)
+     payload = dict(ledger)
+     payload["months"] = dict(sorted(payload.get("months", {}).items()))
+-    with p.open("w", encoding="utf-8") as fh:
+-        json.dump(payload, fh, indent=2, sort_keys=False)
+-        fh.write("\n")
++    tmp = p.with_name(p.name + ".tmp")
++    try:
++        with tmp.open("w", encoding="utf-8") as fh:
++            json.dump(payload, fh, indent=2, sort_keys=False)
++            fh.write("\n")
++        os.replace(tmp, p)
++    finally:
++        tmp.unlink(missing_ok=True)
+ 
+ 
+ def run_backtest_kwargs(cfg: dict[str, Any]) -> dict[str, Any]:
+diff --git a/src/loaders/app_pack.py b/src/loaders/app_pack.py
+index 0fa72ac..39dfb08 100644
+--- a/src/loaders/app_pack.py
++++ b/src/loaders/app_pack.py
+@@ -162,10 +162,19 @@ def refresh(reader=None, *, force: bool = False) -> str | None:
+ 
+     Never raises. No keys, or no pack published yet: the committed files serve, with no note. R2
+     configured but failing, or a pack that fails its check: the committed files serve and the
+-    pages' foot line names the backup copy (app_source.UNREACHED, S174 D3)."""
++    pages' foot line names the backup copy (app_source.UNREACHED, S174 D3) -- unless a pack is
++    already held, which then keeps serving and is said to (S264 C02-003: the foot line named the
++    committed files while the pages read the earlier pack).
++
++    Once a pack is held, one thread asks R2 at a time and the others carry on with the held pack
++    rather than wait on that network call (S264 C02-003: every page thread waited on the lock).
++    """
+     from src.loaders import app_source
+ 
+-    with _LOCK:
++    held = _STATE["dir"] is not None
++    if not _LOCK.acquire(blocking=not held):
++        return _STATE["revision"]
++    try:
+         now = time.monotonic()
+         if not force and _STATE["checked"] and now - _STATE["checked"] < REFRESH_S:
+             return _STATE["revision"]
+@@ -191,10 +200,17 @@ def refresh(reader=None, *, force: bool = False) -> str | None:
+             app_source.UNREACHED.discard(LABEL)
+             return _STATE["revision"]
+         except Exception as exc:  # noqa: BLE001 - a page must never fail on the pack
++            if _STATE["dir"] is not None:
++                logger.warning("App pack refresh failed (%s: %s); keeping pack %s.",
++                               type(exc).__name__, exc, str(_STATE["revision"])[:16])
++                app_source.record(LABEL, "r2")
++                return _STATE["revision"]
+             logger.info("App pack unavailable (%s: %s); using the committed files.", type(exc).__name__, exc)
+             app_source.UNREACHED.add(LABEL)
+             app_source.record(LABEL, "release")
+             return _STATE["revision"]
++    finally:
++        _LOCK.release()
+ 
+ 
+ def _rel(path) -> str | None:
+diff --git a/src/loaders/app_source.py b/src/loaders/app_source.py
+index e487ac2..7b903c3 100644
+--- a/src/loaders/app_source.py
++++ b/src/loaders/app_source.py
+@@ -111,6 +111,8 @@ def fetch_latest(dataset: str, label: str, *, archive=None) -> bytes | None:
+         UNREACHED.add(label)
+         metrics.note(f"r2_{label}", type(exc).__name__)
+         return None
++    # Served: a one-off failure earlier in the process no longer calls this the backup copy (S264 C02-002).
++    UNREACHED.discard(label)
+     metrics.note(f"r2_{label}", "ok")
+     metrics.note(f"r2_{label}_as_of", ref.as_of)
+     metrics.note(f"r2_{label}_s", round(time.perf_counter() - started, 2))
+@@ -119,8 +121,9 @@ def fetch_latest(dataset: str, label: str, *, archive=None) -> bytes | None:
+ 
+ # Labels R2 was configured for but did not serve (unreachable, or a failed integrity check): the pages'
+ # foot lines say the data is the backup copy (owner, 22 Nov 2026, S174 "1 a"). No keys is not counted:
+-# a local or CI run never asks R2.
+-UNREACHED: set[str] = set()
++# a local or CI run never asks R2. Kept across a code reload as SOURCES is: the cached loaders keep
++# serving what they read, so the note must outlive a reload too (S264 C02-002).
++UNREACHED: set[str] = _PERSISTENT.setdefault("app_source.UNREACHED", set())
+ 
+ 
+ def unreachable() -> bool:
+diff --git a/src/loaders/benchmark_indices.py b/src/loaders/benchmark_indices.py
+index 2f1d1a5..3c84a49 100644
+--- a/src/loaders/benchmark_indices.py
++++ b/src/loaders/benchmark_indices.py
+@@ -36,7 +36,7 @@ from pathlib import Path
+ 
+ import pandas as pd
+ 
+-from src.core.logger import logger
++from src.core.logger import logger, read_failed
+ from src.loaders.app_pack import resolve as _pack
+ 
+ FILE = Path(__file__).resolve().parents[2] / "data" / "benchmark_indices.csv"
+@@ -71,7 +71,8 @@ def read(path: Path = FILE) -> pd.DataFrame:
+     """The long table, or an empty one with its columns when the file is absent."""
+     try:
+         frame = pd.read_csv(_pack(path), parse_dates=["date"])
+-    except (OSError, ValueError):
++    except (OSError, ValueError) as exc:
++        read_failed(path, exc, "the index table reads as empty")    # S264 C02-035
+         return pd.DataFrame(columns=FIELDS)
+     if not pd.api.types.is_datetime64_any_dtype(frame["date"]):
+         logger.warning("benchmark_indices.csv has no usable dates; treating it as empty.")
+diff --git a/src/loaders/benchmark_store.py b/src/loaders/benchmark_store.py
+index 05470c5..51f6437 100644
+--- a/src/loaders/benchmark_store.py
++++ b/src/loaders/benchmark_store.py
+@@ -24,7 +24,7 @@ from pathlib import Path
+ import pandas as pd
+ 
+ from src.core.config import BENCHMARK_SYMBOL, BENCHMARK_SYMBOL_N50
+-from src.core.logger import logger
++from src.core.logger import logger, read_failed
+ from src.loaders.app_pack import resolve as _pack
+ 
+ FILE = Path(__file__).resolve().parents[2] / "data" / "benchmarks.csv"
+@@ -46,7 +46,8 @@ def read(path: Path = FILE) -> pd.DataFrame:
+     """The whole file, indexed by date; empty (with the columns) when absent."""
+     try:
+         frame = pd.read_csv(_pack(path), parse_dates=["date"])
+-    except (OSError, ValueError):
++    except (OSError, ValueError) as exc:
++        read_failed(path, exc, "the benchmark reads as empty")      # S264 C02-035: absent and broken were alike
+         return pd.DataFrame(columns=FIELDS[1:], index=pd.DatetimeIndex([], name="date"))
+     frame = frame.set_index("date").sort_index()
+     # The same guard the other reader of this file applies (index_levels.
+diff --git a/src/loaders/indices_loader.py b/src/loaders/indices_loader.py
+index b228893..8282d68 100644
+--- a/src/loaders/indices_loader.py
++++ b/src/loaders/indices_loader.py
+@@ -6,6 +6,7 @@ from __future__ import annotations
+ 
+ import io
+ import json
++import math
+ import os
+ import time
+ from datetime import datetime
+@@ -66,6 +67,9 @@ def _download_memo_s() -> float:
+ # this process just fetched, but the Configuration tab's "sync now" button
+ # (sync_official_nse_indices(force=True)) must always really ask.
+ _DOWNLOAD_MEMO: dict[str, tuple[float, str]] = {}
++# Why the last download of a URL that returned None had its body refused, so the
++# sync's error names the reason ("40 rows, fewer than 135"), not "fetch failed".
++_REFUSED: dict[str, str] = {}
+ 
+ 
+ def _memoised(url: str) -> str | None:
+@@ -87,28 +91,34 @@ def _download_index_csv(
+     idx_name: str,
+     url: str,
+     delays: Sequence[float],
+-    accept=None,
++    check=None,
+     use_memo: bool = False,
+ ) -> str | None:
+     """Download one constituent CSV, at most once per URL per process.
+ 
+     `delays` is how long to wait after each failed attempt (0 for none), so
+-    each caller keeps its own retry rhythm. `accept` lets a caller reject a
+-    200 whose body it cannot use and try again, as it did before.
++    each caller keeps its own retry rhythm. `check(text)` returns why a 200's
++    body cannot be used ("" when it can): a refused body is logged, tried
++    again, and never memoised, so no reader is handed it later.
+     """
+     if use_memo:
+         memo = _memoised(url)
+         if memo is not None:
+             logger.debug("%s: reusing the copy this process already downloaded.", idx_name)
+             return memo
++    _REFUSED.pop(url, None)
+     for attempt, delay in enumerate(delays):
+         try:
+             resp = requests.get(url, headers=HTTP_HEADERS, timeout=15)
+             if resp.status_code == 200 and len(resp.content) > 200:
+                 text = resp.content.decode("utf-8-sig", errors="replace")
+-                if accept is None or accept(text):
++                problem = check(text) if check is not None else ""
++                if not problem:
++                    _REFUSED.pop(url, None)
+                     _DOWNLOAD_MEMO[url] = (time.monotonic(), text)
+                     return text
++                _REFUSED[url] = problem
++                logger.warning(f"{idx_name}: download refused, {problem} (attempt {attempt+1}/{len(delays)})")
+             else:
+                 logger.warning(
+                     f"{idx_name}: HTTP {resp.status_code} (attempt {attempt+1}/{len(delays)})"
+@@ -125,6 +135,50 @@ def _download_index_csv(
+ # mass exit (Nifty 1000 has 1,000 members by construction).
+ _RECORDED_MIN_ROWS = {"NIFTY 1000": 950}
+ 
++# Every list is refused when it is shorter than this share of the copy it would replace. NSE's lists
++# keep their size through a reconstitution (the Nifty 50 is 50 names, the Midcap 150 is 150), so a
++# short one is a broken download, not an index event (S264 C02-007: a 40-name NIFTY NEXT 50 once
++# reached main, and the universe lost 50 real stocks without a word).
++_MIN_SHARE_OF_PREVIOUS = 0.9
++
++
++def _rows_in(path: str | None) -> int | None:
++    """Rows in the file at `path` itself (not the R2 pack's copy: this is the file a download replaces)."""
++    if not path or not os.path.exists(path):
++        return None
++    try:
++        return len(pd.read_csv(path))
++    except (OSError, ValueError):
++        return None
++
++
++def _list_problem(idx_name: str, text: str | None, replaces: str | None = None) -> str:
++    """Why a downloaded constituent list cannot be used, or "" when it can (S264 C02-007).
++
++    The one check every download passes before it is memoised, written or read. It needs a symbol
++    and an industry column (the reader skips a list without either, which dropped the whole index
++    from the universe), and at least the name's floor (_RECORDED_MIN_ROWS) and 90% of the rows in
++    the file at `replaces`, when there is one. It used to be a 200 of more than 200 bytes with a
++    symbol column."""
++    if text is None:
++        return "no body"
++    try:
++        df = pd.read_csv(io.StringIO(text))
++    except Exception as exc:  # noqa: BLE001 - any parse failure is a refusal, said
++        return f"unreadable ({type(exc).__name__})"
++    cols = {str(c).strip().lower() for c in df.columns}
++    if not cols & {"symbol", "ticker"}:
++        return "no symbol column"
++    if not cols & {"industry", "sector", "macro economic sector"}:
++        return "no industry column"
++    floor = _RECORDED_MIN_ROWS.get(idx_name, 1)
++    before = _rows_in(replaces)
++    if before:
++        floor = max(floor, math.ceil(before * _MIN_SHARE_OF_PREVIOUS))
++    if len(df) < floor:
++        return f"{len(df)} rows, fewer than {floor}"
++    return ""
++
+ 
+ def _sync_recorded_indices(results: dict[str, Any]) -> None:
+     """Download the lists that are recorded but not ranked (RECORDED_INDICES_URLS).
+@@ -136,22 +190,20 @@ def _sync_recorded_indices(results: dict[str, Any]) -> None:
+     results.setdefault("recorded", {})
+     results.setdefault("recorded_errors", {})
+     for idx_name, url in RECORDED_INDICES_URLS.items():
+-        text = _download_index_csv(idx_name, url, delays=(1, 1, 1), accept=_has_symbol_column)
++        path = RECORDED_INDICES_LOCAL[idx_name]
++        text = _download_index_csv(idx_name, url, delays=(1, 1, 1),
++                                   check=lambda t, _n=idx_name, _p=path: _list_problem(_n, t, _p))
+         if text is None:
+-            results["recorded_errors"][idx_name] = "download failed; keeping the committed list"
+-            logger.warning(f"[SYNC] {idx_name}: download failed; keeping the committed list")
++            why = f"{_REFUSED.get(url) or 'download failed'}; keeping the committed list"
++            results["recorded_errors"][idx_name] = why
++            logger.warning(f"[SYNC] {idx_name}: {why}")
+             continue
+-        try:
+-            df = pd.read_csv(io.StringIO(text))
+-        except Exception as e:
+-            results["recorded_errors"][idx_name] = f"unreadable: {e}"
+-            continue
+-        floor = _RECORDED_MIN_ROWS.get(idx_name, 1)
+-        if len(df) < floor:
+-            results["recorded_errors"][idx_name] = f"{len(df)} rows, fewer than {floor}; keeping the committed list"
+-            logger.warning(f"[SYNC] {idx_name}: only {len(df)} rows; keeping the committed list")
++        problem = _list_problem(idx_name, text, path)
++        if problem:
++            results["recorded_errors"][idx_name] = f"{problem}; keeping the committed list"
++            logger.warning(f"[SYNC] {idx_name}: {problem}; keeping the committed list")
+             continue
+-        path = RECORDED_INDICES_LOCAL[idx_name]
++        df = pd.read_csv(io.StringIO(text))
+         os.makedirs(os.path.dirname(path), exist_ok=True)
+         with open(path, "w", encoding="utf-8") as f:
+             f.write(text)
+@@ -159,16 +211,6 @@ def _sync_recorded_indices(results: dict[str, Any]) -> None:
+         logger.info(f"[SYNC] Recorded {idx_name} ({len(df)} constituents) -> {path}")
+ 
+ 
+-def _has_symbol_column(text: str) -> bool:
+-    try:
+-        df = pd.read_csv(io.StringIO(text))
+-    except Exception:
+-        return False
+-    df.columns = [c.strip() for c in df.columns]
+-    sym_col = next((c for c in df.columns if c.lower() in ("symbol", "ticker")), None)
+-    return bool(sym_col) and len(df) > 0
+-
+-
+ def committed_copy_age_s(idx_name: str, meta: dict[str, Any] | None = None) -> float | None:
+     """Seconds since data/indices/<idx>.csv was last written from a download.
+ 
+@@ -198,18 +240,20 @@ def _record_local_fetches(fetched: dict[str, str], meta: dict[str, Any] | None =
+     """Stamp the CSVs just written from a download, keeping every other key."""
+     if not fetched:
+         return
+-    meta = get_sync_metadata() if meta is None else meta
++    meta = get_sync_metadata(packed=False) if meta is None else meta
+     stamps = dict(meta.get(LOCAL_FETCH_KEY) or {})
+     stamps.update(fetched)
+     meta[LOCAL_FETCH_KEY] = stamps
+     _save_sync_metadata(meta)
+ 
+ 
+-def get_sync_metadata() -> dict[str, Any]:
+-    """Reads index sync metadata from disk."""
++def get_sync_metadata(*, packed: bool = True) -> dict[str, Any]:
++    """Reads index sync metadata from disk: the R2 pack's copy for a reader, the file itself for a
++    writer (`packed=False`), which would otherwise write back a pack's older copy over stamps
++    committed since (S264 C02-018)."""
+     if os.path.exists(SYNC_META_FILE):
+         try:
+-            with open(_pack(SYNC_META_FILE), encoding="utf-8") as f:
++            with open(_pack(SYNC_META_FILE) if packed else SYNC_META_FILE, encoding="utf-8") as f:
+                 return json.load(f)
+         except Exception as exc:
+             logger.warning("Unreadable %s (%s); treating as absent.", SYNC_META_FILE, type(exc).__name__)
+@@ -253,14 +297,20 @@ def sync_official_nse_indices(force: bool = True) -> dict[str, Any]:
+             continue  # Total Market is maintained as the canonical master CSV.
+ 
+         downloaded_ok = False
+-        # Three attempts, a second apart, each rejecting a 200 whose body has
+-        # no symbol column -- as before. The memo is deliberately NOT read
+-        # here: this is also the Configuration tab's "sync now", and a forced
+-        # sync must really ask niftyindices.
++        local_path = INDICES_LOCAL.get(idx_name)
++        # Three attempts, a second apart, each refusing a 200 whose body fails
++        # _list_problem. The memo is deliberately NOT read here: this is also
++        # the Configuration tab's "sync now", and a forced sync must really
++        # ask niftyindices.
+         text_content = _download_index_csv(
+-            idx_name, url, delays=(1, 1, 1), accept=_has_symbol_column
++            idx_name, url, delays=(1, 1, 1),
++            check=lambda t, _n=idx_name, _p=local_path: _list_problem(_n, t, _p),
+         )
+-        if text_content is not None:
++        problem = (_REFUSED.get(url, "") if text_content is None
++                   else _list_problem(idx_name, text_content, local_path))
++        if problem:
++            logger.warning(f"[SYNC] {idx_name}: {problem}; keeping the committed list")
++        if text_content is not None and not problem:
+             try:
+                 df = pd.read_csv(io.StringIO(text_content))
+                 df.columns = [c.strip() for c in df.columns]
+@@ -268,8 +318,7 @@ def sync_official_nse_indices(force: bool = True) -> dict[str, Any]:
+                     (c for c in df.columns if c.lower() in ("symbol", "ticker")),
+                     None,
+                 )
+-                local_path = INDICES_LOCAL.get(idx_name)
+-                if sym_col and len(df) > 0 and local_path:
++                if sym_col and local_path:
+                     os.makedirs(os.path.dirname(local_path), exist_ok=True)
+                     with open(local_path, "w", encoding="utf-8") as f:
+                         f.write(text_content)
+@@ -290,7 +339,8 @@ def sync_official_nse_indices(force: bool = True) -> dict[str, Any]:
+                 logger.warning(f"Could not store {idx_name}: {e}")
+ 
+         if not downloaded_ok:
+-            results["errors"][idx_name] = "Live fetch failed; using existing fallback"
++            results["errors"][idx_name] = (f"Download refused ({problem}); using existing fallback" if problem
++                                           else "Live fetch failed; using existing fallback")
+             results["success"] = False
+ 
+     _sync_recorded_indices(results)
+@@ -312,7 +362,7 @@ def sync_official_nse_indices(force: bool = True) -> dict[str, Any]:
+     # undercount, and publishing an undercount as the universe size is how a
+     # partial failure comes to look like a shrinking market.
+     now = datetime.now()
+-    meta = get_sync_metadata()
++    meta = get_sync_metadata(packed=False)
+     complete = bool(results["downloaded"]) and not results["errors"]
+ 
+     if complete:
+@@ -380,10 +430,13 @@ def _fetch_indices_impl(
+                 logger.warning(f"{idx_name}: committed copy unreadable: {e}")
+                 csv_text = None
+ 
+-        # Layer 1: Live NSE download (3 attempts with exponential backoff)
++        # Layer 1: Live NSE download (3 attempts with exponential backoff),
++        # checked as the sync's are before it is persisted or read (C02-007).
+         if csv_text is None:
++            local_path = INDICES_LOCAL.get(idx_name)
+             csv_text = _download_index_csv(
+-                idx_name, url, delays=(1, 2, 0), use_memo=True
++                idx_name, url, delays=(1, 2, 0), use_memo=True,
++                check=lambda t, _n=idx_name, _p=local_path: _list_problem(_n, t, _p),
+             )
+             if csv_text is not None:
+                 is_live = True
+@@ -496,8 +549,8 @@ def _fetch_indices_impl(
+         f"Loaded total universe: {len(full)} unique stocks from {len(INDICES_URLS)} indices"
+     )
+ 
+-    # Update metadata if not recorded
+-    meta = get_sync_metadata()
++    # Update metadata if not recorded (read as the file stands: it is written back)
++    meta = get_sync_metadata(packed=False)
+     if not meta.get("last_synced") and not full.empty:
+         stamps = dict(meta.get(LOCAL_FETCH_KEY) or {})
+         stamps.update(local_fetched)
+diff --git a/src/loaders/nse_backfill.py b/src/loaders/nse_backfill.py
+index 0387684..69b9fa4 100644
+--- a/src/loaders/nse_backfill.py
++++ b/src/loaders/nse_backfill.py
+@@ -100,6 +100,11 @@ def mirror_prices(path: Path, day: date) -> pd.DataFrame:
+     raw = pd.read_csv(path, skipinitialspace=True, dtype=str)
+     raw.columns = [c.strip().upper() for c in raw.columns]
+     stated = file_dates(raw)
++    # Dated rows that do not parse leave the holiday-copy check nothing to compare: refused, not
++    # passed (S264 C02-015: the check used to be skipped without a word).
++    col = "DATE1" if "DATE1" in raw.columns else "TIMESTAMP" if "TIMESTAMP" in raw.columns else None
++    if col is not None and not stated and raw[col].astype(str).str.strip().replace("nan", "").ne("").any():
++        raise NotThatDay(f"{path.name}: its {col} does not read as a date (DD-Mon-YYYY); cannot check it is {day}")
+     if stated and stated != {day}:
+         raise NotThatDay(f"{path.name} is dated {', '.join(sorted(map(str, stated)))}, not {day}")
+     if "TOTTRDQTY" in raw.columns:           # the classic layout: value in rupees, no 52-week range
+diff --git a/src/loaders/nse_bundle.py b/src/loaders/nse_bundle.py
+index 65ea481..92906bd 100644
+--- a/src/loaders/nse_bundle.py
++++ b/src/loaders/nse_bundle.py
+@@ -45,26 +45,41 @@ def bundle_url(day: date) -> str:
+     return BUNDLE_URL.format(ddmmyy=day.strftime("%d%m%y"))
+ 
+ 
+-def fetch_bundle(day: date, session: requests.Session | None = None,
+-                 timeout: float = 20.0) -> dict[str, bytes] | None:
+-    """The bundle's files for `day`, by name, or None when NSE has none.
+-
+-    A 404 means no bundle (a holiday, or not published yet). A refusal raises
+-    NSEBlocked. Anything else unexpected also returns None and is the
+-    caller's to report: one bad day must not end a run.
+-    """
++def fetch_bundle_status(day: date, session: requests.Session | None = None,
++                        timeout: float = 20.0) -> tuple[dict[str, bytes] | None, str]:
++    """(the bundle's files for `day` by name, or None; why): "ok", "none" (HTTP 404: a holiday, or
++    not published yet), "http <code>" for any other answer, or "bad zip".
++
++    A refusal (401/403/429) raises NSEBlocked; a request that gets no answer (a timeout, a dropped
++    connection) raises requests.RequestException. Only "none" says NSE has no bundle for the day:
++    the others are worth asking again (S264 C02-021)."""
+     get = (session or requests).get
+     resp = get(bundle_url(day), headers=HTTP_HEADERS, timeout=timeout)
+     if resp.status_code in (401, 403, 429):
+         raise NSEBlocked(f"HTTP {resp.status_code} for {day.isoformat()}")
++    if resp.status_code == 404:
++        return None, "none"
+     if resp.status_code != 200:
+-        return None
++        return None, f"http {resp.status_code}"
+     try:
+         with zipfile.ZipFile(io.BytesIO(resp.content)) as zf:
+             return {info.filename: zf.read(info) for info in zf.infolist()
+-                    if not info.is_dir()}
++                    if not info.is_dir()}, "ok"
+     except zipfile.BadZipFile:
+-        return None
++        return None, "bad zip"
++
++
++def fetch_bundle(day: date, session: requests.Session | None = None,
++                 timeout: float = 20.0) -> dict[str, bytes] | None:
++    """The bundle's files for `day`, by name, or None when NSE served none.
++
++    None covers a 404 (a holiday, or not published yet) and any other answer
++    that is not a readable zip; fetch_bundle_status says which. A refusal
++    raises NSEBlocked, and a request that gets no answer (a timeout, a dropped
++    connection) raises requests.RequestException (S264 C02-015: this said it
++    returned None).
++    """
++    return fetch_bundle_status(day, session, timeout)[0]
+ 
+ 
+ def member(files: dict[str, bytes], prefix: str) -> bytes | None:
+diff --git a/src/loaders/nse_history.py b/src/loaders/nse_history.py
+index 89ceef5..66bad53 100644
+--- a/src/loaders/nse_history.py
++++ b/src/loaders/nse_history.py
+@@ -46,9 +46,13 @@ def _paths(cache: Path, day: date) -> tuple[Path, Path, Path]:
+ def fetch_days(days: Iterable[date], cache: Path, *, pause: float = 1.0,
+                log: Callable[[str], None] = print) -> dict[str, int]:
+     """Download and cache every day not already held. Stops cleanly if NSE
+-    refuses (every later day would be refused too) and returns a tally."""
++    refuses (every later day would be refused too) and returns a tally.
++
++    A day is flagged "no bundle" only on NSE's 404. Any other answer (a 5xx, a corrupt zip) is
++    counted under "failed" and left unflagged, so read_cache lists it as missing and a later run
++    asks again; it used to be flagged as a holiday (S264 C02-021)."""
+     cache.mkdir(parents=True, exist_ok=True)
+-    tally = {"cached": 0, "fetched": 0, "no_bundle": 0, "blocked": 0}
++    tally = {"cached": 0, "fetched": 0, "no_bundle": 0, "blocked": 0, "failed": 0}
+     session = requests.Session()
+     for day in days:
+         prices_p, actions_p, none_p = _paths(cache, day)
+@@ -56,7 +60,7 @@ def fetch_days(days: Iterable[date], cache: Path, *, pause: float = 1.0,
+             tally["cached"] += 1
+             continue
+         try:
+-            files = nb.fetch_bundle(day, session=session)
++            files, why = nb.fetch_bundle_status(day, session=session)
+         except nb.NSEBlocked as exc:
+             tally["blocked"] += 1
+             log(f"blocked: {exc}")
+@@ -65,7 +69,10 @@ def fetch_days(days: Iterable[date], cache: Path, *, pause: float = 1.0,
+             log(f"{day}: {type(exc).__name__}; will retry on the next run")
+             time.sleep(pause * 3)
+             continue
+-        if files is None:
++        if files is None and why != "none":
++            tally["failed"] += 1
++            log(f"{day}: {why}; will retry on the next run")
++        elif files is None:
+             none_p.write_text("holiday or not published\n")
+             tally["no_bundle"] += 1
+         else:
+diff --git a/src/loaders/nse_identity.py b/src/loaders/nse_identity.py
+index d40fa22..2a03b09 100644
+--- a/src/loaders/nse_identity.py
++++ b/src/loaders/nse_identity.py
+@@ -32,6 +32,8 @@ from pathlib import Path
+ 
+ import pandas as pd
+ 
++from src.core.logger import read_failed
++
+ REFERENCE = Path(__file__).resolve().parents[2] / "data" / "reference" / "nse"
+ SYMBOLCHANGE = REFERENCE / "symbolchange.csv"
+ ISIN_HISTORY = REFERENCE / "isin_history.csv"
+@@ -48,7 +50,8 @@ def symbol_changes(path: Path = SYMBOLCHANGE) -> pd.DataFrame:
+     try:
+         raw = pd.read_csv(path, header=None, encoding="latin1",
+                           names=["company", "old", "new", "date"], dtype=str)
+-    except (OSError, ValueError):
++    except (OSError, ValueError) as exc:
++        read_failed(path, exc, "no NSE ticker change is joined")    # S264 C02-035: absent and broken were alike
+         return pd.DataFrame(columns=["old", "new", "date"])
+     out = pd.DataFrame({
+         "old": raw["old"].str.strip().str.upper(),
+@@ -62,7 +65,8 @@ def current_isins(path: Path = EQUITY_L) -> dict[str, str]:
+     """{ISIN: symbol} for every equity listed today."""
+     try:
+         raw = pd.read_csv(path, dtype=str)
+-    except (OSError, ValueError):
++    except (OSError, ValueError) as exc:
++        read_failed(path, exc, "no rename is matched by ISIN")
+         return {}
+     raw.columns = [c.strip().upper() for c in raw.columns]
+     return dict(zip(raw["ISIN NUMBER"].str.strip(), raw["SYMBOL"].str.strip().str.upper()))
+@@ -73,7 +77,8 @@ def recent_listings(since: pd.Timestamp, path: Path = EQUITY_L) -> dict[str, pd.
+     Screener's search finds a stock too new to rank)."""
+     try:
+         raw = pd.read_csv(path, dtype=str)
+-    except (OSError, ValueError):
++    except (OSError, ValueError) as exc:
++        read_failed(path, exc, "no recent listing is named")
+         return {}
+     raw.columns = [c.strip().upper() for c in raw.columns]
+     if "DATE OF LISTING" not in raw.columns:
+@@ -87,7 +92,8 @@ def isin_history(path: Path = ISIN_HISTORY) -> pd.DataFrame:
+     """symbol, isin, first, last: each pair the bhavcopy carried."""
+     try:
+         return pd.read_csv(path, parse_dates=["first", "last"])
+-    except (OSError, ValueError):
++    except (OSError, ValueError) as exc:
++        read_failed(path, exc, "no rename is matched by ISIN history")
+         return pd.DataFrame(columns=["symbol", "isin", "first", "last"])
+ 
+ 
+diff --git a/src/loaders/nse_prices.py b/src/loaders/nse_prices.py
+index 763ecd7..988ad27 100644
+--- a/src/loaders/nse_prices.py
++++ b/src/loaders/nse_prices.py
+@@ -799,6 +799,10 @@ def middle_close(symbols: Iterable[str]) -> pd.DataFrame | None:
+             return None
+         out, _report = adjusted_close(data["closes"], data["actions"], symbols,
+                                       notes=data["notes"])
+-    except Exception:
++    except Exception as exc:  # noqa: BLE001 - a middle source must never take the app down
++        # Said, so a broken middle source (a schema change in actions.parquet, a bad notes.json)
++        # is not a silent fall to Screener alone (S264 C02-025).
++        from src.core.logger import logger
++        logger.warning("NSE middle source unusable (%s: %s); ranking on Screener alone.", type(exc).__name__, exc)
+         return None
+     return out if not out.empty else None
+diff --git a/src/loaders/price_loader.py b/src/loaders/price_loader.py
+index b0aeaa8..2035988 100644
+--- a/src/loaders/price_loader.py
++++ b/src/loaders/price_loader.py
+@@ -12,6 +12,7 @@ the two research scripts that read the retired prices.parquet.
+ 
+ from __future__ import annotations
+ 
++import math
+ 
+ import pandas as pd
+ import streamlit as st
+@@ -112,6 +113,11 @@ def _market_regime(benchmark_symbol: str = BENCHMARK_SYMBOL, end: str | None = N
+         # header said "3.1% above 200D average" from a simple average (2.97% on
+         # the EMA) while Breadth counted stocks above their 200D EMA.
+         dma = float(close_s.ewm(span=200, min_periods=160).mean().iloc[-1])
++        # Under 160 closes the average is NaN, and `price >= NaN` is False: the header read BEARISH
++        # against no average at all (S264 C02-028).
++        if not math.isfinite(dma):
++            return RegimeData(status=MarketRegime.UNKNOWN, current_price=price, dma_200=0.0, distance_pct=0.0,
++                              index_name=name)
+         dist = ((price - dma) / dma * 100) if dma > 0 else 0.0
+         status = MarketRegime.BULLISH if price >= dma else MarketRegime.BEARISH
+ 
+diff --git a/src/loaders/screener_cache.py b/src/loaders/screener_cache.py
+index ca1cd4b..4cb3983 100644
+--- a/src/loaders/screener_cache.py
++++ b/src/loaders/screener_cache.py
+@@ -49,7 +49,14 @@ def fetch_screener_store(source_key: str):
+         metrics.note("screener_store_as_of", pin.as_of)
+         metrics.note("screener_store_revision", pin.revision_sha256)
+         return frame, pin.revision_sha256
+-    return _fetch_https_store(source_key)
++    try:
++        return _fetch_https_store(source_key)
++    except _NoStore:
++        return None, "published_screener_https:none"
++
++
++class _NoStore(RuntimeError):
++    """Raised inside the cached read, so a failed fetch is not cached (S264 C02-031)."""
+ 
+ 
+ # The freshness boundary: a new nightly revision is picked up within an hour,
+@@ -94,8 +101,11 @@ def _fetch_https_store(source_key: str):
+     # The HTTPS file has no immutable revision, so derive one from its content.
+     # A constant here let the shaped frames (_resolved_prices_shared) pair a re-fetched store with
+     # the shape of the previous one for up to an hour (two independent TTLs).
++    # A failure raises rather than return: st.cache_resource keeps a returned (None, ...) for the
++    # hour like a success, so one transient error left the app without the store until it expired
++    # (S264 C02-031). An exception is not cached, and the next run asks again.
+     if frame is None:
+-        return None, "published_screener_https:none"
++        raise _NoStore("the published store could not be fetched")
+     digest = (
+         int(pd.util.hash_pandas_object(frame, index=True).sum())
+         + int(pd.util.hash_pandas_object(frame.columns.to_frame(index=False), index=False).sum())
+diff --git a/src/loaders/screener_loader.py b/src/loaders/screener_loader.py
+index 06e6e0f..39e193a 100644
+--- a/src/loaders/screener_loader.py
++++ b/src/loaders/screener_loader.py
+@@ -234,6 +234,10 @@ def fetch_universe(
+ # ── Accumulation: the whole point ────────────────────────────────────────────
+ 
+ 
++class StoreUnreadable(RuntimeError):
++    """The stored history exists but cannot be read: nothing is written over it (S264 C02-032)."""
++
++
+ def merge_into_store(
+     fresh: pd.DataFrame, path: str | None = None, rebased: dict | None = None
+ ) -> tuple[pd.DataFrame, int, int]:
+@@ -252,6 +256,10 @@ def merge_into_store(
+ 
+     Nothing here ever shortens the stored history. That is what makes a rolling
+     one-year window accumulate into an archive instead of sliding along.
++
++    Raises StoreUnreadable when the stored file exists but cannot be read. It used to be "starting
++    fresh": tonight's one year was written over the archive, and the shrink guard below never ran
++    because there was nothing to compare with (S264 C02-032). Only a missing file starts fresh.
+     """
+     target = path or SCREENER_PRICES_FILE
+     if fresh is None or fresh.empty:
+@@ -262,7 +270,8 @@ def merge_into_store(
+         try:
+             previous = pd.read_parquet(target)
+         except Exception as exc:
+-            logger.warning("Screener store unreadable (%s); starting fresh.", type(exc).__name__)
++            logger.error("Screener store %s unreadable (%s); refusing to write over it.", target, type(exc).__name__)
++            raise StoreUnreadable(f"{target} exists but cannot be read ({type(exc).__name__}: {exc})") from exc
+ 
+     if previous is None or previous.empty:
+         merged, new_rows, repaired = fresh, len(fresh), 0
+diff --git a/src/loaders/trading_days.py b/src/loaders/trading_days.py
+index e0969bb..79aafb5 100644
+--- a/src/loaders/trading_days.py
++++ b/src/loaders/trading_days.py
+@@ -46,13 +46,20 @@ from src.loaders.app_pack import resolve as _pack
+ SCHEMA_VERSION: int = 1
+ 
+ 
+-def load_confirmed(path: str | None = None) -> set[str]:
++def _source(target: str, packed: bool) -> str:
++    """The file to read: the R2 pack's copy for a page, the target itself for a writer. A writer
++    that read the pack's copy and wrote the target dropped any date committed after the last pack
++    was published, which "append-only" forbids (S264 C02-018)."""
++    return _pack(target) if packed else target
++
++
++def load_confirmed(path: str | None = None, *, packed: bool = True) -> set[str]:
+     """ISO dates NSE has confirmed as trading days. Never raises."""
+     target = path or REPO_TRADING_DAYS_FILE
+     if not os.path.exists(target):
+         return set()
+     try:
+-        with open(_pack(target), encoding="utf-8") as fh:
++        with open(_source(target, packed), encoding="utf-8") as fh:
+             payload = json.load(fh)
+     except (ValueError, OSError) as exc:
+         logger.warning(
+@@ -67,10 +74,11 @@ def load_confirmed(path: str | None = None) -> set[str]:
+ 
+ 
+ def _read_payload(target: str) -> dict:
++    """The record as on disk at `target`, for a writer (never the pack's copy)."""
+     if not os.path.exists(target):
+         return {}
+     try:
+-        with open(_pack(target), encoding="utf-8") as fh:
++        with open(target, encoding="utf-8") as fh:
+             payload = json.load(fh)
+         return payload if isinstance(payload, dict) else {}
+     except (ValueError, OSError):
+@@ -106,7 +114,7 @@ def record_confirmed(
+     history.
+     """
+     target = path or REPO_TRADING_DAYS_FILE
+-    existing = load_confirmed(target)
++    existing = load_confirmed(target, packed=False)
+     incoming = {str(d) for d in days if d}
+     added = incoming - existing
+     if not added:
+@@ -128,7 +136,7 @@ def record_confirmed(
+     return len(added), len(merged)
+ 
+ 
+-def load_closed(path: str | None = None) -> set[str]:
++def load_closed(path: str | None = None, *, packed: bool = True) -> set[str]:
+     """Dates established as NON-trading, from evidence rather than inference.
+ 
+     Separate from the confirmations above because it carries the opposite
+@@ -146,7 +154,7 @@ def load_closed(path: str | None = None) -> set[str]:
+     if not os.path.exists(target):
+         return set()
+     try:
+-        with open(_pack(target), encoding="utf-8") as fh:
++        with open(_source(target, packed), encoding="utf-8") as fh:
+             payload = json.load(fh)
+     except (ValueError, OSError):
+         return set()
+@@ -161,13 +169,13 @@ def record_closed(
+ ) -> tuple[int, int]:
+     """Record dates the market was shut. ``source`` says who established it."""
+     target = path or REPO_TRADING_DAYS_FILE
+-    existing = load_closed(target)
++    existing = load_closed(target, packed=False)
+     incoming = {str(d) for d in days if d}
+     added = incoming - existing
+     if not added:
+         return 0, len(existing)
+ 
+-    confirmed = load_confirmed(target)
++    confirmed = load_confirmed(target, packed=False)
+     clash = incoming & confirmed
+     if clash:
+         # NSE publishing a bhavcopy outranks anything else. Refuse rather than
+diff --git a/src/storage/r2.py b/src/storage/r2.py
+index 87861d5..a228ac2 100644
+--- a/src/storage/r2.py
++++ b/src/storage/r2.py
+@@ -17,12 +17,15 @@ from __future__ import annotations
+ 
+ import hashlib
+ import os
++import threading
+ from collections import Counter
+ from dataclasses import dataclass
+ from pathlib import Path
+ from collections.abc import Iterator
+ 
+ import boto3
++import boto3.session
++from botocore.config import Config as BotoConfig
+ from botocore.exceptions import ClientError
+ 
+ from .manifest import sha256_file as _sha256_file
+@@ -109,19 +112,38 @@ class R2Config:
+         }
+ 
+ 
+-class R2Archive:
+-    """Small S3-compatible adapter for the canonical R2 archive."""
++# One boto3 session for the process, its clients made under a lock: boto3's sessions are not
++# thread-safe, and every R2Archive used to build its client from boto3's DEFAULT session, so the
++# app's script thread and its pool thread could build two at once on a cold start (S264 C01-028).
++# The client says its own timeouts: 10 s to connect, not botocore's 60, with three attempts, so a
++# page waiting on R2 waits at most about half a minute to connect before the fallback.
++_SESSION_LOCK = threading.Lock()
++_SESSION: list = []
++CLIENT_CONFIG = BotoConfig(connect_timeout=10, read_timeout=60,
++                           retries={"mode": "standard", "total_max_attempts": 3})
+ 
+-    def __init__(self, config: R2Config, client=None):
+-        self.config = config
+-        self.client = client or boto3.client(
++
++def _new_client(config: R2Config):
++    with _SESSION_LOCK:
++        if not _SESSION:
++            _SESSION.append(boto3.session.Session())
++        return _SESSION[0].client(
+             "s3",
+             endpoint_url=config.endpoint,
+             aws_access_key_id=config.access_key_id,
+             aws_secret_access_key=config.secret_access_key,
+             region_name="auto",
++            config=CLIENT_CONFIG,
+         )
+ 
++
++class R2Archive:
++    """Small S3-compatible adapter for the canonical R2 archive."""
++
++    def __init__(self, config: R2Config, client=None):
++        self.config = config
++        self.client = client or _new_client(config)
++
+     def head(self, key: str) -> dict:
+         _count("head_object")
+         return self.client.head_object(Bucket=self.config.bucket, Key=_key(key))
+diff --git a/tests/test_s264_r10_group7_after_freeze.py b/tests/test_s264_r10_group7_after_freeze.py
+new file mode 100644
+index 0000000..1a922cd
+--- /dev/null
++++ b/tests/test_s264_r10_group7_after_freeze.py
+@@ -0,0 +1,693 @@
++"""S264 r10, group 7 (2 Dec 2026 code audit): silent failures on the freeze and daily-sync path.
++
++Shipped after the 1-5 Dec freeze. Each test fails on the code before this change (main at 070fdf6).
++The rankings, the default backtest and the track record were measured before and after: identical.
++"""
++
++from __future__ import annotations
++
++import json
++import os
++import threading
++import warnings
++from datetime import UTC, date, datetime
++
++import numpy as np
++import pandas as pd
++import pytest
++
++from src.core import logger as log_mod
++
++
++def _capture(monkeypatch, level: str) -> list[str]:
++    said: list[str] = []
++    monkeypatch.setattr(log_mod.logger, level, lambda msg, *a, **k: said.append(msg % a if a else msg))
++    return said
++
++
++# ══ src/core ════════════════════════════════════════════════════════════════
++
++
++def test_a_relative_gitdir_pointer_is_read_from_the_checkout(tmp_path, monkeypatch):
++    """C01-014: `gitdir: ../x/.git` is relative to the pointer's folder, not to the working directory."""
++    from src.core.build_info import deployed_revision
++    sha = "a" * 40
++    (tmp_path / "r10_store" / ".git").mkdir(parents=True)
++    (tmp_path / "r10_store" / ".git" / "HEAD").write_text(sha + "\n")
++    checkout = tmp_path / "app"
++    checkout.mkdir()
++    (checkout / ".git").write_text("gitdir: ../r10_store/.git\n")
++    monkeypatch.chdir(tmp_path)                          # not the checkout, nor a sibling of the store
++    assert deployed_revision(str(checkout)) == sha
++
++
++def test_a_blank_json_date_reads_as_no_date(tmp_path):
++    """C01-016: an empty value used to come back as NaT, which compares False with every day."""
++    from src.core.datasets import read_date
++    p = tmp_path / "state.json"
++    p.write_text(json.dumps({"d": ""}))
++    assert read_date(str(p), "d") is None
++
++
++def test_session_checks_read_an_aware_time_on_india_s_clock():
++    """C01-018: 11:00 UTC is 16:30 IST, after the session settles; a naive time is read as IST."""
++    from src.core import market_time as mt
++    day = date(2026, 12, 2)
++    assert mt.session_is_complete(day, now=datetime(2026, 12, 2, 11, 0, tzinfo=UTC))
++    assert not mt.session_is_complete(day, now=datetime(2026, 12, 2, 10, 0, tzinfo=UTC))
++    mt.last_due_session(now=datetime(2026, 12, 2, 20, 0))    # raised TypeError (naive against aware)
++
++
++def test_a_missing_value_is_not_a_ticker():
++    """C01-022: str(None) is "NONE" and str(pd.NA) is "<NA>", which passed as symbols."""
++    from src.core.tickers import is_tradeable_symbol
++    assert not is_tradeable_symbol(None)
++    assert not is_tradeable_symbol(pd.NA)
++    assert not is_tradeable_symbol("NONE")
++    assert is_tradeable_symbol("TCS") and is_tradeable_symbol("NAT")
++
++
++def _nse_factory(answers):
++    """answers: {url: (status, body) or an exception}; anything else is a 404."""
++    class Resp:
++        def __init__(self, code, body):
++            self.status_code, self.content = code, body
++
++    class S:
++        def __init__(self):
++            self.headers = {}
++
++        def get(self, url, params=None, timeout=None):
++            a = answers.get(url, (404, b""))
++            if isinstance(a, Exception):
++                raise a
++            return Resp(*a)
++    return S
++
++
++def test_nse_api_is_asked_when_its_page_fails():
++    """C01-025: a page that timed out skipped its host's API call."""
++    import requests
++
++    from src.core import nse_web
++    _, base = nse_web.get("/api/x", page="/p", factory=_nse_factory({
++        "https://www.nseindia.in/p": requests.Timeout("slow"),
++        "https://www.nseindia.in/api/x": (200, b'{"ok": 1}'),
++    }))
++    assert base == "https://www.nseindia.in"
++
++
++def test_a_200_block_page_is_not_data():
++    """C01-025: a 200 carrying HTML was returned as data, and .com was never asked."""
++    from src.core import nse_web
++    r, base = nse_web.get("/api/x", page="/p", factory=_nse_factory({
++        "https://www.nseindia.in/p": (200, b"<html>"),
++        "https://www.nseindia.in/api/x": (200, b"<html>Access Denied</html>"),
++        "https://www.nseindia.com/p": (200, b"<html>"),
++        "https://www.nseindia.com/api/x": (200, b"[1, 2]"),
++    }))
++    assert base == "https://www.nseindia.com" and r.content == b"[1, 2]"
++
++
++def test_the_served_snapshot_names_no_vendor():
++    """C01-027: counter names and fact values carried the vendor into view-source."""
++    from src.core import startup_metrics as sm
++    sm.reset_for_tests()
++    try:
++        sm.incr("memo_miss_screener_shape")
++        sm.note("store_label", "yfinance fallback")
++        snap = json.dumps(sm.public_snapshot()).lower()
++        assert "screener" not in snap and "yfinance" not in snap
++        assert "memo_miss_store_shape" in snap
++    finally:
++        sm.reset_for_tests()
++
++
++def test_the_r2_client_says_its_own_timeouts():
++    """C01-028: botocore's 60 s connect timeout, from boto3's shared default session."""
++    from src.storage.r2 import R2Archive, R2Config
++    cfg = R2Config.from_values({"account_id": "a", "access_key_id": "k", "secret_access_key": "s",
++                                "endpoint": "https://a.r2.cloudflarestorage.com", "bucket": "b"})
++    conf = R2Archive(cfg).client.meta.config
++    assert conf.connect_timeout == 10
++    assert conf.retries["total_max_attempts"] == 3
++
++
++# ══ src/loaders ═════════════════════════════════════════════════════════════
++
++
++def test_a_served_read_clears_an_earlier_r2_failure(monkeypatch):
++    """C02-002: one failure early in the process called every later page the backup copy."""
++    from src.loaders import app_source
++
++    class Ref:
++        as_of = "2026-12-01"
++
++    class Reader:
++        def __init__(self, archive):
++            pass
++
++        def resolve_current(self, dataset):
++            return Ref()
++
++        def read_bytes(self, ref):
++            return b"body"
++
++    monkeypatch.setattr(app_source, "R2DatasetReader", Reader)
++    app_source.UNREACHED.add("r10_label")
++    try:
++        assert app_source.fetch_latest("ds", "r10_label", archive=object()) == b"body"
++        assert "r10_label" not in app_source.UNREACHED
++    finally:
++        app_source.UNREACHED.discard("r10_label")
++    # and the note outlives a code reload, as SOURCES does: it sits in the store the
++    # module took from code_reload (another test may have reloaded code_reload since).
++    assert app_source.UNREACHED is app_source._PERSISTENT.get("app_source.UNREACHED")
++
++
++class _PackR2:
++    def __init__(self, body):
++        self.body = body
++
++    def resolve_current(self, dataset):
++        from src.loaders import app_pack as ap
++
++        class Ref:
++            revision_sha256 = ap.sha256(self.body)
++        return Ref()
++
++    def read_bytes(self, ref):
++        return self.body
++
++
++@pytest.fixture
++def _held_pack(monkeypatch, tmp_path):
++    from src.loaders import app_pack as ap
++    from src.loaders import app_source
++    monkeypatch.setitem(ap.__dict__, "_STATE", {"dir": None, "revision": None, "checked": 0.0, "files": {}})
++    monkeypatch.setenv("APP_PACK_DIR", str(tmp_path / "packdir"))
++    (tmp_path / "data").mkdir()
++    (tmp_path / "data/benchmarks.csv").write_text("from the pack\n")
++    body = ap.build(tmp_path, files=("data/benchmarks.csv",))
++    assert ap.refresh(_PackR2(body), force=True) == ap.sha256(body)
++    yield ap.sha256(body)
++    app_source.UNREACHED.discard(ap.LABEL)
++
++
++def test_a_failed_pack_refresh_keeps_the_pack_it_holds(_held_pack):
++    """C02-003: the foot line named the committed files while the pages read the earlier pack."""
++    from src.loaders import app_pack as ap
++    from src.loaders import app_source
++    assert ap.refresh(_PackR2(b"not a zip"), force=True) == _held_pack
++    assert ap.LABEL not in app_source.UNREACHED
++    assert app_source.SOURCES[ap.LABEL] == "r2"
++
++
++def test_a_page_does_not_wait_on_another_s_pack_refresh(_held_pack):
++    """C02-003: with a pack held, every page thread waited on the one asking R2."""
++    from src.loaders import app_pack as ap
++    got: list = []
++    ap._LOCK.acquire()
++    try:
++        t = threading.Thread(target=lambda: got.append(ap.refresh(force=True)), daemon=True)
++        t.start()
++        t.join(2)
++        assert got == [_held_pack]
++    finally:
++        ap._LOCK.release()
++        t.join(5)
++
++
++# ── C02-007: a short or broken constituent list is refused before it is written ──
++
++
++_HEADER = "Company Name,Industry,Symbol,Series,ISIN Code\n"
++
++
++def _rows(n, prefix="SYM"):
++    return "".join(f"Co {i},Financial Services,{prefix}{i},EQ,INE{i:09d}\n" for i in range(n))
++
++
++class _Resp:
++    status_code = 200
++
++    def __init__(self, body):
++        self.content = body.encode()
++
++
++@pytest.fixture
++def _indices(tmp_path, monkeypatch):
++    from src.loaders import indices_loader as il
++    idx_dir = tmp_path / "indices"
++    idx_dir.mkdir()
++    monkeypatch.setattr(il, "SYNC_META_FILE", str(tmp_path / "meta.json"))
++    monkeypatch.setattr(il, "INDICES_LOCAL",
++                        {n: str(idx_dir / os.path.basename(p)) for n, p in il.INDICES_LOCAL.items()})
++    monkeypatch.setattr(il, "RECORDED_INDICES_LOCAL",
++                        {n: str(idx_dir / os.path.basename(p)) for n, p in il.RECORDED_INDICES_LOCAL.items()})
++    monkeypatch.setattr(il.time, "sleep", lambda *_: None)
++    il.reset_download_memo()
++    yield il
++    il.reset_download_memo()
++
++
++def _commit(il, name, text):
++    path = il.INDICES_LOCAL[name]
++    with open(path, "w", encoding="utf-8") as f:
++        f.write(text)
++    return path
++
++
++def test_a_short_list_does_not_replace_the_committed_one(_indices, monkeypatch):
++    il = _indices
++    committed = _HEADER + _rows(150, "MID")
++    path = _commit(il, "NIFTY MIDCAP 150", committed)
++    monkeypatch.setattr(il.requests, "get", lambda *a, **k: _Resp(_HEADER + _rows(40)))
++    meta = il.sync_official_nse_indices()
++    assert open(path, encoding="utf-8").read() == committed
++    assert "NIFTY MIDCAP 150" in meta["last_attempt_errors"]
++    assert "40 rows" in meta["last_attempt_errors"]["NIFTY MIDCAP 150"]
++
++
++def test_a_list_without_an_industry_column_is_refused(_indices, monkeypatch):
++    il = _indices
++    committed = _HEADER + _rows(50, "BIG")
++    path = _commit(il, "NIFTY 50", committed)
++    body = "Company Name,Symbol,Series\n" + "".join(f"Co {i},S{i},EQ\n" for i in range(300))
++    monkeypatch.setattr(il.requests, "get", lambda *a, **k: _Resp(body))
++    meta = il.sync_official_nse_indices()
++    assert open(path, encoding="utf-8").read() == committed
++    assert "industry" in meta["last_attempt_errors"]["NIFTY 50"]
++
++
++def test_a_reader_neither_writes_nor_memoises_a_short_list(_indices, monkeypatch):
++    il = _indices
++    committed = _HEADER + _rows(150, "MID")
++    path = _commit(il, "NIFTY MIDCAP 150", committed)
++    monkeypatch.setattr(il.requests, "get", lambda *a, **k: _Resp(_HEADER + _rows(40)))
++    il._fetch_indices_impl(prefer_local=False)
++    assert open(path, encoding="utf-8").read() == committed
++    assert il.INDICES_URLS["NIFTY MIDCAP 150"] not in il._DOWNLOAD_MEMO
++
++
++def test_the_sync_stamps_are_written_back_from_the_file_not_the_pack(_indices, monkeypatch, tmp_path):
++    """C02-018: a writer that read the pack's older copy wrote it back over stamps committed since."""
++    il = _indices
++    with open(il.SYNC_META_FILE, "w", encoding="utf-8") as f:
++        json.dump({"last_synced": "now", il.LOCAL_FETCH_KEY: {"NIFTY 50": "2026-12-02T01:00:00"}}, f)
++    stale = tmp_path / "pack_meta.json"
++    stale.write_text(json.dumps({"last_synced": "old"}))
++    monkeypatch.setattr(il, "_pack", lambda p: str(stale) if str(p) == il.SYNC_META_FILE else p)
++    il._record_local_fetches({"NIFTY NEXT 50": "2026-12-02T01:05:00"})
++    meta = json.load(open(il.SYNC_META_FILE, encoding="utf-8"))
++    assert meta["last_synced"] == "now"
++    assert set(meta[il.LOCAL_FETCH_KEY]) == {"NIFTY 50", "NIFTY NEXT 50"}
++
++
++def test_a_trading_day_writer_keeps_dates_the_pack_lacks(tmp_path, monkeypatch):
++    """C02-018: record_confirmed read the pack's copy and dropped dates committed after it."""
++    from src.loaders import trading_days as td
++    target = tmp_path / "trading_days.json"
++    target.write_text(json.dumps({"schema_version": 1, "trading_days": ["2026-11-30", "2026-12-01"]}))
++    stale = tmp_path / "pack.json"
++    stale.write_text(json.dumps({"schema_version": 1, "trading_days": ["2026-11-30"]}))
++    monkeypatch.setattr(td, "_pack", lambda p: str(stale))
++    td.record_confirmed(["2026-12-02"], str(target))
++    kept = json.loads(target.read_text())["trading_days"]
++    assert kept == ["2026-11-30", "2026-12-01", "2026-12-02"]
++
++
++_MIRROR = """SYMBOL, SERIES, DATE1, PREV_CLOSE, OPEN_PRICE, HIGH_PRICE, LOW_PRICE, LAST_PRICE, CLOSE_PRICE, AVG_PRICE, TTL_TRD_QNTY, TURNOVER_LACS, NO_OF_TRADES, DELIV_QTY, DELIV_PER
++TIL, EQ, 10-Aug-2026, 232.10, 233.00, 236.00, 231.00, 232.40, 232.50, 233.10, 51234, 119.43, 1500, 30000, 58.55
++"""
++
++
++def test_a_mirror_file_with_an_unreadable_date_is_refused(tmp_path):
++    """C02-015: dates that did not parse skipped the holiday-copy check without a word."""
++    from src.loaders import nse_backfill as bf
++    p = tmp_path / "sec_bhavdata_full_10082026.csv"
++    p.write_text(_MIRROR.replace("10-Aug-2026", "2026/08/10"))
++    with pytest.raises(bf.NotThatDay):
++        bf.mirror_prices(p, date(2026, 8, 10))
++
++
++class _Answer:
++    def __init__(self, code):
++        self.status_code, self.content = code, b""
++
++
++def test_a_bundle_server_error_is_not_a_holiday(tmp_path, monkeypatch):
++    """C02-021: a 503 was flagged "no bundle" like a 404, and the day was never asked again."""
++    from src.loaders import nse_bundle as nb
++    from src.loaders import nse_history as nh
++
++    class Session:
++        def get(self, *a, **k):
++            return _Answer(503)
++
++    monkeypatch.setattr(nh.requests, "Session", Session)
++    tally = nh.fetch_days([date(2026, 12, 1)], tmp_path, pause=0, log=lambda _m: None)
++    assert not nh._paths(tmp_path, date(2026, 12, 1))[2].exists()
++    assert tally["failed"] == 1 and tally["no_bundle"] == 0
++    assert nb.fetch_bundle_status(date(2026, 12, 1), session=Session()) == (None, "http 503")
++
++
++def test_a_broken_nse_middle_source_is_said(monkeypatch):
++    """C02-025: an exception fell to Screener alone without a word."""
++    from src.loaders import nse_prices
++    said = _capture(monkeypatch, "warning")
++    monkeypatch.setattr(nse_prices, "load", lambda *a, **k: (_ for _ in ()).throw(KeyError("factor")))
++    assert nse_prices.middle_close(["TCS"]) is None
++    assert any("middle source" in s for s in said)
++
++
++def test_the_regime_is_unknown_without_enough_closes_for_its_average(monkeypatch):
++    """C02-028: under 160 closes the 200D EMA is NaN, and the header read BEARISH."""
++    from src.core.types import MarketRegime
++    from src.loaders import price_loader as pl
++    closes = pd.Series(np.linspace(100, 120, 100), index=pd.bdate_range("2026-06-01", periods=100))
++    monkeypatch.setattr(pl, "_regime_close", lambda sym: (closes, "Nifty 500"))
++    assert pl._market_regime("^CRSLDX").status == MarketRegime.UNKNOWN
++
++
++def test_a_failed_store_fetch_is_not_kept_for_the_hour(monkeypatch):
++    """C02-031: st.cache_resource kept a returned (None, ...) like a success."""
++    from r2.consumers import r2_streamlit
++
++    from src.loaders import price_source
++    from src.loaders import screener_cache as sc
++    monkeypatch.setattr(r2_streamlit, "enabled", lambda: False)
++    answers = [None, pd.DataFrame({"A": [1.0]}, index=pd.DatetimeIndex(["2026-12-01"]))]
++    monkeypatch.setattr(price_source, "fetch_screener_store", lambda: answers.pop(0))
++    sc._fetch_https_store.clear()
++    try:
++        frame, rev = sc.fetch_screener_store("r10-test")
++        assert frame is None and rev == "published_screener_https:none"
++        frame, rev = sc.fetch_screener_store("r10-test")
++        assert frame is not None and rev != "published_screener_https:none"
++    finally:
++        sc._fetch_https_store.clear()
++
++
++def test_an_unreadable_store_is_not_written_over(tmp_path):
++    """C02-032: "starting fresh" wrote tonight's one year over the archive."""
++    from src.loaders import screener_loader as sl
++    p = tmp_path / "screener_prices.parquet"
++    p.write_bytes(b"not a parquet file")
++    fresh = pd.DataFrame({"TCS": [1.0]}, index=pd.DatetimeIndex(["2026-12-01"], name="Date"))
++    with pytest.raises(Exception) as caught:
++        sl.merge_into_store(fresh, str(p))
++    assert type(caught.value).__name__ == "StoreUnreadable"
++    assert p.read_bytes() == b"not a parquet file"
++
++
++@pytest.mark.parametrize("reader", ["benchmark_store", "benchmark_indices", "nse_identity"])
++def test_an_unreadable_reference_file_is_said(monkeypatch, tmp_path, reader):
++    """C02-035: absent and broken read alike, as empty, without a word."""
++    import importlib
++    mod = importlib.import_module(f"src.loaders.{reader}")
++    read = mod.symbol_changes if reader == "nse_identity" else mod.read
++    said = _capture(monkeypatch, "warning")
++    broken = tmp_path / "file.csv"
++    broken.mkdir()                                        # read_csv raises IsADirectoryError
++    assert read(broken).empty
++    assert any("could not be read" in s for s in said)
++
++
++# ══ src/engine ══════════════════════════════════════════════════════════════
++
++
++def test_a_sale_inside_the_buffer_does_not_claim_a_rank_past_it():
++    """C04-003: "#3 > Buffer 8" was written for a name held back by the industry cap."""
++    from src.engine.backtester import _exit_reason
++    ranked = pd.Series([3.0, 2.0, 1.0], index=["A", "B", "C"])
++    yes = pd.Series(True, index=ranked.index)
++    assert _exit_reason("C", ranked, yes, yes, 50, 0.8, 8) == "Rank Dropped (#3, within Buffer 8; book full)"
++    banks = {"A": "Banks", "B": "Banks", "C": "Banks"}
++    why = _exit_reason("C", ranked, yes, yes, 50, 0.8, 8, new_book=["A", "B"], sector_map=banks, max_per_sector=2)
++    assert why == "Rank Dropped (#3, within Buffer 8; industry cap: Banks full)"
++    # One other bank in the book is not a full industry when it may hold two.
++    why = _exit_reason("C", ranked, yes, yes, 50, 0.8, 8, new_book=["A"], sector_map=banks, max_per_sector=2)
++    assert why == "Rank Dropped (#3, within Buffer 8; book full)"
++    tata = pd.Series([2.0, 1.0], index=["TATAMOTORS", "TMPV"])
++    yes2 = pd.Series(True, index=tata.index)
++    why = _exit_reason("TMPV", tata, yes2, yes2, 50, 0.8, 8, new_book=["TATAMOTORS"])
++    assert why == "Rank Dropped (#2, within Buffer 8; other share line held)"
++    # Past the buffer the old wording stands, and every case keeps the lead the Portfolio page counts by.
++    assert _exit_reason("C", ranked, yes, yes, 50, 0.8, 2) == "Rank Dropped (#3 > Buffer 2)"
++
++
++def _bt_prices(n_days=700, n=40, seed=5):
++    idx = pd.bdate_range("2022-01-03", periods=n_days)
++    rng = np.random.default_rng(seed)
++    lr = rng.normal(rng.normal(0.0004, 0.0006, n), rng.uniform(0.008, 0.03, n), (n_days, n))
++    return pd.DataFrame(100 * np.exp(np.cumsum(lr, axis=0)), index=idx, columns=[f"S{i:02d}" for i in range(n)])
++
++
++def _bt(**kw):
++    from src.engine.backtester import run_backtest
++    run = run_backtest
++    while hasattr(run, "__wrapped__"):
++        run = run.__wrapped__
++    return run("t", _bt_prices(), backtest_months=12, stateful_history=True, **kw)
++
++
++def test_a_run_without_an_index_reports_no_index_figures():
++    """C04-006: a flat 0% index curve read as a real benchmark, and alpha as the whole return."""
++    s = _bt()["stats"]
++    for k in ("bench_return", "ann_bench", "alpha", "bench_volatility", "bench_sortino"):
++        assert np.isnan(s[k]), k
++    assert np.isfinite(s["sharpe"]) and np.isfinite(s["calmar"])
++
++
++def test_the_research_gate_binds_the_pending_book():
++    """C04-010: the current book was struck without the gate every earlier book obeyed."""
++    prices = _bt_prices()
++    fail_all = pd.DataFrame(False, index=prices.index, columns=prices.columns)
++    r = _bt(extra_gate=fail_all, extra_gate_mode="both")
++    assert r["live_book"].empty and r["live_meta"]["n_bought"] == 0
++
++
++def test_a_stale_or_late_liquidity_record_is_said(monkeypatch):
++    """C04-014: a signal before the record emptied the book, and a stopped file was read as current."""
++    from src.engine import liquidity
++    said = _capture(monkeypatch, "warning")
++    days = pd.bdate_range("2026-01-01", periods=20)
++    tv = pd.DataFrame({"A": 10.0, "B": 1.0}, index=days)
++    cols = pd.Index(["A", "B"])
++    assert not liquidity.passes(tv, cols, "2025-12-01", 5).any()
++    assert list(liquidity.passes(tv, cols, "2026-03-02", 5)) == [True, False]
++    assert any("starts on" in s for s in said) and any("latest traded value" in s for s in said)
++
++
++def test_book_exposure_reads_the_pack_s_copy_when_the_checkout_lacks_the_file(monkeypatch, tmp_path):
++    """C04-024: the pack's copy was never read, because the missing checkout file was looked for first."""
++    from src.engine import book_exposure as be
++    packed = tmp_path / "packed.csv"
++    packed.write_text("date,kind,name,weight\n2026-11-30,industry,Banks,0.2\n")
++    monkeypatch.setattr(be, "_pack", lambda p: packed)
++    assert len(be.load(tmp_path / "absent.csv")) == 1
++
++
++def test_the_corporate_action_log_is_read_from_the_pack(monkeypatch, tmp_path):
++    """C04-036 (b): the same order: a checkout without the log read as no log."""
++    from src.engine import corporate_actions as ca
++    packed = tmp_path / "packed.json"
++    packed.write_text(json.dumps({"events": {"X:2026-11-02": {"symbol": "X", "kind": "split/bonus"}}}))
++    monkeypatch.setattr(ca, "_pack", lambda p: packed)
++    assert [e["symbol"] for e in ca.load_events(tmp_path / "absent.json", fo_symbols=set())] == ["X"]
++
++
++def _walk(n_days, n=5, seed=3):
++    idx = pd.bdate_range("2025-01-01", periods=n_days)
++    rng = np.random.default_rng(seed)
++    return pd.DataFrame(100 * np.exp(np.cumsum(rng.normal(0, 0.02, (n_days, n)), axis=0)), index=idx,
++                        columns=[f"S{i}" for i in range(n)])
++
++
++def test_breadth_refuses_an_unknown_average_and_reads_no_prices_as_none(monkeypatch):
++    """C04-029: an unknown label was read as 50 days, a mask with no prices raised, a priceless day read 0%."""
++    from src.engine import breadth
++    prices = _walk(80)
++    with pytest.raises(ValueError, match="7D"):
++        breadth.compute_ma_breadth("r10-ma", prices, ("7D",))
++    assert breadth.compute_ma_breadth("r10-none", None, ("50D",),
++                                      _members=pd.DataFrame(True, index=prices.index, columns=prices.columns)).empty
++    prices.iloc[-1] = np.nan
++    hl = breadth.compute_hl_timeseries("r10-hl", prices, window=20, lookback=10)
++    assert hl["Total Stocks"].iloc[-1] == 0
++    assert np.isnan(hl["% New Highs"].iloc[-1]) and np.isnan(hl["% New Lows"].iloc[-1])
++
++
++def test_spliced_highs_and_lows_read_no_stocks_as_none():
++    """C04-029: the same for the members-of-the-day history."""
++    from src.engine.pit_breadth import splice_highs_lows
++    days = pd.bdate_range("2026-11-02", periods=3)
++    live = pd.DataFrame({"New Highs": 1.0, "New Lows": 0.0, "Total Stocks": 10.0, "% New Highs": 10.0,
++                         "% New Lows": 0.0, "Net New Highs": 1.0}, index=days)
++    history = pd.DataFrame({"hl252_highs": [0, 2], "hl252_lows": [0, 1], "hl252_total": [0, 20]}, index=days[:2])
++    out = splice_highs_lows(live, history, 252)
++    assert np.isnan(out["% New Highs"].iloc[0]) and out["% New Highs"].iloc[1] == 10.0
++
++
++def test_new_high_events_walk_the_year_once(monkeypatch):
++    """C04-029 (d): the 52-week extremes were computed twice per call; the counts are unchanged."""
++    from src.engine import breadth
++    prices = _walk(420)
++    expected = breadth.new_extreme_counts(prices, 252)["high"]
++    calls = []
++    real = breadth._rolling_extremes
++    monkeypatch.setattr(breadth, "_rolling_extremes", lambda *a, **k: calls.append(1) or real(*a, **k))
++    ev = breadth.get_recent_hl_events(prices, pd.DataFrame({"Symbol": prices.columns}), 252, lookback=20)
++    assert len(calls) == 1
++    for _, r in ev[ev["Event"].str.contains("high")].iterrows():
++        assert r["Count 3M"] == expected.at[r["Symbol"], "3M"]
++
++
++def test_the_score_matrix_leaves_the_process_warning_filters_alone():
++    """C04-032: warnings.catch_warnings() changed the process-wide filters from a session thread."""
++    from src.engine.calendar_momentum import _winsorise_z_matrix
++
++    def refuse(*a, **k):
++        raise AssertionError("the process-wide warning filters were touched")
++    rng = np.random.default_rng(1)
++    a = rng.normal(0, 1, (6, 30))
++    a[:2] = np.nan                                     # warm-up rows: no observation at all
++    real = warnings.catch_warnings
++    with real():
++        warnings.simplefilter("error")                 # and no warning is raised either
++        warnings.catch_warnings = refuse
++        try:
++            z = _winsorise_z_matrix(a)
++        finally:                                       # before pytest reports: it uses them too
++            warnings.catch_warnings = real
++    assert np.isnan(z[:2]).all() and np.isfinite(z[2:]).all()
++
++
++def test_a_long_wait_for_the_compute_gate_is_logged(monkeypatch):
++    """C04-033: a hung holder showed only after it ended, if ever."""
++    from src.engine import compute_gate as cg
++    monkeypatch.setattr(cg, "WAIT_NOTE_S", 0.05, raising=False)
++    said = _capture(monkeypatch, "warning")
++    held, release = threading.Event(), threading.Event()
++
++    def hold():
++        with cg._GATE:
++            held.set()
++            release.wait(5)
++    t = threading.Thread(target=hold, daemon=True)
++    t.start()
++    held.wait(5)
++    threading.Timer(0.3, release.set).start()
++
++    @cg.serialised
++    def job():
++        return 7
++    try:
++        assert job() == 7
++    finally:
++        release.set()
++        t.join(5)
++    assert any("waited" in s and "compute gate" in s for s in said)
++
++
++def test_a_company_whose_name_holds_bees_is_not_a_fund():
++    """C04-044: "Brainbees Solutions" (FIRSTCRY) was dropped as a fund."""
++    from src.engine.extra_universe import _is_fund
++    assert not _is_fund("FIRSTCRY", "Brainbees Solutions Limited")
++    assert not _is_fund("LETFX", "Aletfin Industries Limited")
++    assert _is_fund("NIFTYBEES", "Nippon India ETF Nifty BeES")
++    assert _is_fund("ABC", "ABC Nifty 50 ETF")
++    assert _is_fund("XYZ", "XYZ Mutual Fund - Gold")
++
++
++def test_a_baseline_on_the_first_answers_for_the_last_session_before_it():
++    """C04-047: a list from 1 May 2022 stood for 30 Apr, a Saturday; the signal was the 29th's close."""
++    from src.engine.index_universe import _stored
++    full = {"indices": {"nifty_50": {"baseline": {"date": "2022-05-01", "symbols": ["A"]}, "changes": []}}}
++    assert _stored(full, "nifty_50")["baseline"]["date"] == "2022-04-29"
++    full = {"indices": {"nifty_50": {"baseline": {"date": "2010-01-01", "symbols": ["A"]}, "changes": []}}}
++    assert _stored(full, "nifty_50")["baseline"]["date"] == "2009-12-31"
++
++
++def test_stops_are_read_from_the_last_day_with_closes():
++    """C05-009: on a partial day the close came from the day before, the ATR and 22-day high from the partial row."""
++    from src.engine.momentum import MomentumEngine
++    days = pd.bdate_range("2026-09-01", periods=41)
++    rng = np.random.default_rng(4)
++    close = pd.DataFrame(100 + np.cumsum(rng.normal(0, 1, (41, 3)), axis=0), index=days, columns=["A", "B", "C"])
++    high, low = close + 1.0, close - 1.0
++
++    def engine(c, h, lo):
++        e = object.__new__(MomentumEngine)
++        e.close, e.high, e.low = c, h, lo
++        return e
++    whole = engine(close.iloc[:-1], high.iloc[:-1], low.iloc[:-1]).compute_atr_and_stops()
++    partial_close = close.copy()
++    partial_close.iloc[-1] = np.nan
++    partial_high = high.copy()
++    partial_high.iloc[-1] = close.iloc[-2] * 1.5            # a stray high on the partial row
++    got = engine(partial_close, partial_high, low).compute_atr_and_stops()
++    pd.testing.assert_frame_equal(got, whole)
++
++
++def test_membership_changes_are_read_in_date_order(tmp_path, monkeypatch):
++    """C05-021: members_on stops at the first change after its date, so an unsorted file lost changes."""
++    from src.engine import membership as m
++    said = _capture(monkeypatch, "warning")
++    p = tmp_path / "membership.json"
++    p.write_text(json.dumps({"baseline": {"date": "2020-01-01", "symbols": ["A"]},
++                             "changes": [{"date": "2021-06-01", "added": ["C"], "removed": []},
++                                         {"date": "2021-01-01", "added": ["B"], "removed": []}]}))
++    h = m.load_history(p)
++    assert m.members_on(h, "2021-03-01") == {"A", "B"}
++    assert any("out of date order" in s for s in said)
++
++
++def test_the_breadth_history_s_absence_is_said(monkeypatch, tmp_path):
++    """C05-030: without the file the past is read from today's members, and it fell back silently."""
++    from src.engine import pit_breadth
++    said = _capture(monkeypatch, "warning")
++    assert pit_breadth.load("nifty_500", tmp_path / "absent.csv") is None
++    assert any("today's members" in s for s in said)
++
++
++def test_the_odd_source_in_a_chain_is_the_farthest_not_the_first():
++    """C05-039: with every neighbour close, the source outvoted was the first in dict order."""
++    from src.engine.reconcile import vote
++    days = pd.bdate_range("2026-11-02", periods=2)
++    moves = {"nse": 0.0, "a": 0.001, "b": 0.004, "c": 0.0055}
++    sources = {n: pd.DataFrame({"X": [100.0, 100.0 * (1 + mv)]}, index=days) for n, mv in moves.items()}
++    row = vote(sources).iloc[0]
++    assert row["verdict"] == "majority" and row["odd"] == "c"
++    assert row["used"] == pytest.approx(0.001)
++
++
++def test_a_screener_store_without_nse_s_day_is_flagged():
++    """C05-044: a stale store gave no flags, which read as full agreement."""
++    from src.engine.source_check import compare
++    nse = pd.DataFrame({"date": ["2026-12-02"] * 2, "series": ["EQ", "EQ"], "mkt": ["N", "N"],
++                        "symbol": ["A", "B"], "close": [100.0, 50.0], "prev_close": [99.0, 50.0]})
++    stale = pd.DataFrame({"A": [99.0], "B": [50.0]}, index=pd.DatetimeIndex(["2026-12-01"]))
++    out = compare(nse, stale, None, ["A", "B"])
++    assert list(out["check"]) == ["screener_missing_day"]
++
++
++@pytest.mark.parametrize("which", ["membership", "ledger"])
++def test_a_failed_write_leaves_the_old_file_whole(tmp_path, which):
++    """C05-049: the file was opened for writing first, so a failed dump left it truncated."""
++    if which == "membership":
++        from src.engine.membership import save_history as save
++        good = {"baseline": {"date": "2020-01-01", "symbols": ["A"]}, "changes": []}
++        bad = {"baseline": good["baseline"], "changes": [{"date": object()}]}
++    else:
++        from src.engine.track_record import save_ledger as save
++        good = {"months": {"2026-10": {"strategy": 0.01}}}
++        bad = {"months": {"2026-11": {"strategy": object()}}}
++    p = tmp_path / "file.json"
++    save(good, p)
++    before = p.read_text()
++    with pytest.raises(TypeError):
++        save(bad, p)
++    assert p.read_text() == before
++    assert [f.name for f in tmp_path.iterdir()] == ["file.json"]
+-- 
+2.43.0
+

@@ -73,7 +73,6 @@ _REVIEWED_FORWARD_FILLS = {
     "src/engine/calendar_momentum.py": 2,    # the anchor price, limit=ANCHOR_STALENESS_LIMIT
     "src/engine/market_questions.py": 1,     # a stock's last close in the week
     "src/engine/pipeline.py": 1,             # carry_last_prints, within CARRY_MAX_AGE
-    "src/engine/portfolio_report.py": 2,     # the market series on the book's dates
     "src/engine/track_record.py": 1,         # limit=5
     "src/loaders/nse_adjusted.py": 2,        # the previous close a day's move is measured from
     "src/loaders/nse_prices.py": 1,          # a scaling ratio between the dates it is known on

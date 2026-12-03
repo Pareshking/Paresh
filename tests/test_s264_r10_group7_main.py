@@ -85,6 +85,20 @@ def test_book_risk_reads_a_nearly_all_cash_percent_book(tmp_path):
     assert guessed.cash == pytest.approx(0.0)
 
 
+def test_the_dashboard_says_its_weights_are_percent():
+    # Its weights are Portfolio's Weight % column; left to the guess, a book nearly all in cash
+    # would read as fully invested on the Dashboard while Portfolio read it right.
+    import ast
+    from pathlib import Path
+    tree = ast.parse(Path("src/ui/views/dashboard_home_view.py").read_text(encoding="utf-8"))
+    calls = [n for n in ast.walk(tree) if isinstance(n, ast.Call)
+             and isinstance(n.func, ast.Attribute) and n.func.attr == "book_risk"]
+    assert calls
+    for call in calls:
+        said = {k.arg: k.value for k in call.keywords}
+        assert isinstance(said.get("percent"), ast.Constant) and said["percent"].value is True
+
+
 # ── C04-040: the earnings tables ────────────────────────────────────────────
 
 
