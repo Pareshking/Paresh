@@ -15,9 +15,7 @@ from typing import Any
 
 import streamlit as st
 
-from src.core.config import DEFAULT_SECTOR_CAP, DEFAULT_STOCK_CAP
 from src.engine.backtester import ATH_MIN_YEARS_RANGE, run_backtest
-from src.engine.liquidity import DEFAULT_FLOOR_CR
 from src.engine.track_record import TRACK_RECORD_CONFIG
 from src.ui.widget_state import forget, mirror_key, remember, resolve
 
@@ -48,22 +46,6 @@ RULES: dict[str, tuple[Any, Any, Any]] = {
 }
 BLANK = ("cfg_r_exit_ema", "cfg_r_exit_52w", "cfg_r_ath", "cfg_r_exit_ath")
 _INTS = ("cfg_r_exit_ema",)
-
-# The Backtest's caps and liquidity floor: key -> (default, lowest, highest). One table, read by app.py (which hands
-# them to the Backtest), by the Configuration widgets' ranges and by their resolver, so a stored value out of range is
-# rejected the same way everywhere (S264 C01-006: app.py kept its own copy of the bounds).
-RISK: dict[str, tuple[Any, Any, Any]] = {
-    "cfg_sc": (round(DEFAULT_SECTOR_CAP * 100), 15, 50),
-    "cfg_stc": (round(DEFAULT_STOCK_CAP * 100), 2, 15),
-    "cfg_lf": (False, None, None),
-    "cfg_lfv": (DEFAULT_FLOOR_CR, 1, 500),
-}
-
-
-def risk(key: str) -> Any:
-    """The live value of one cap or floor setting, resolved before it is rendered."""
-    default, lo, hi = RISK[key]
-    return resolve(key, default, lo=lo, hi=hi)
 
 # The record's settings that map onto a rule here, and how. A shadow book whose settings differ from the live record
 # only in these becomes a one-click set below, so the sets cannot drift from the books being recorded.

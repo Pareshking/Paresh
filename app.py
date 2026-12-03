@@ -161,7 +161,7 @@ with app_import_guard():
         render_header_kpi_bar,
     )
     from src.ui import page_kit as kit
-    from src.ui import rule_settings, system_param, watchlist_store
+    from src.ui import risk_settings, system_param, watchlist_store
     from src.ui.theme import inject_custom_css
     from src.ui.widget_state import resolve
     from src.ui.views.backtest_view import render_backtest_view
@@ -268,11 +268,11 @@ weights = tuple(w / total_w for w in raw_w)
 # can describe one vector while a session-state fault hands the engine another.
 metrics.note("ranking_weights", [round(w, 6) for w in weights])
 
-# The Configuration tab's own table of defaults and ranges (rule_settings.RISK).
-sector_cap = rule_settings.risk("cfg_sc") / 100.0
-stock_cap = rule_settings.risk("cfg_stc") / 100.0
+# The Configuration tab's own table of defaults and ranges (risk_settings.RISK).
+sector_cap = risk_settings.risk("cfg_sc") / 100.0
+stock_cap = risk_settings.risk("cfg_stc") / 100.0
 # The liquidity floor, ₹ Cr of 20-day average traded value; 0 when off.
-liquidity_floor_cr = float(rule_settings.risk("cfg_lfv")) if rule_settings.risk("cfg_lf") else 0.0
+liquidity_floor_cr = float(risk_settings.risk("cfg_lfv")) if risk_settings.risk("cfg_lf") else 0.0
 
 
 # ── Cached Data Pipeline ─────────────────────────────────────────────────────

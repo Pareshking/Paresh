@@ -35,6 +35,7 @@ from src.loaders.extra_universe_loader import NIFTY_1000_PATH, membership_summar
 from src.loaders.indices_loader import get_sync_metadata, sync_official_nse_indices
 from src.ui.components import age_phrase, data_freshness, render_data_quality_footer
 from src.ui.widget_state import forget, remember, resolve
+from src.ui import risk_settings
 from src.ui import rule_settings as rs
 from src.ui.theme import render_saas_table
 from src.engine.momentum import MIN_OBSERVATIONS
@@ -535,7 +536,7 @@ def _section_momentum_signal() -> None:
 
 
 # The Portfolio limits widgets (the Backtest's caps and floor) read their defaults
-# and ranges from rule_settings.RISK. Same reason as the weight sliders: Streamlit
+# and ranges from risk_settings.RISK. Same reason as the weight sliders: Streamlit
 # evicts the state of a widget a run did not draw (a run of another page), and a
 # slider with a key but no value then falls back to its `min_value`. Here that is
 # silently DESTRUCTIVE rather than merely visible -- a 30% sector cap would come
@@ -543,8 +544,8 @@ def _section_momentum_signal() -> None:
 # genuinely bind the backtest. (The model book on Portfolio and Actions is pinned
 # to the record's limits and reads none of these.)
 # Volatility targeting was removed (owner, 12 Oct 2026): no page used it.
-_risk = rs.risk
-_SC, _STC, _LFV = (rs.RISK[k][1:] for k in ("cfg_sc", "cfg_stc", "cfg_lfv"))
+_risk = risk_settings.risk
+_SC, _STC, _LFV = (risk_settings.RISK[k][1:] for k in ("cfg_sc", "cfg_stc", "cfg_lfv"))
 
 
 def _section_portfolio_risk() -> None:
