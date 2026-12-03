@@ -19,7 +19,8 @@ from src.engine import earnings_review as er
 from src.engine import indices_page as ip
 from src.ui import indices_data
 from src.ui import record_line
-from src.ui.views.dashboard_home_view import HOME_CSS, Chart, Cols, emit, how, html_of, sg, tone
+from src.ui.formats import tone
+from src.ui.views.dashboard_home_view import HOME_CSS, Chart, Cols, emit, how, html_of, sg
 
 e = __import__("html").escape
 KICK = '<p class="dh-kick">{}</p>'

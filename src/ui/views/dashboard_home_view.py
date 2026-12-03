@@ -26,6 +26,7 @@ from src.core.logger import logger
 import streamlit as st
 
 from src.ui import formats as _fmt
+from src.ui.formats import tone
 
 from src.core.market_time import ist_now
 from src.engine import dashboard_insights as di
@@ -205,10 +206,6 @@ def cr(v: float | None) -> str:
     """₹ crore in Indian words: +₹1.15 lakh Cr, −₹38,000 Cr (formats.crore, glossary 5). The lakh-crore form
     stays (owner, 22 Nov 2026: the whole-crore "₹1,15,000 Cr" was "completely opposite to what I asked")."""
     return _fmt.crore(v)
-
-
-def tone(v: float | None) -> str:
-    return "" if v is None else ("dh-up" if v > 0 else "dh-down" if v < 0 else "")
 
 
 # ── Inputs (cached on the price frame's fingerprint) ────────────────────────

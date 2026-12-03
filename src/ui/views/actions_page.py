@@ -24,8 +24,9 @@ from src.ui import missing_words as mw
 from src.ui import page_kit as kit
 from src.core.config import CRORE
 from src.ui.formats import price as _fmt_price
-from src.ui.views.dashboard_home_view import HOME_CSS, emit, html_of, sg
-from src.ui.views.portfolio_page import PF_CSS, _head, _kpis, _sec, dshort, inr, pct, short, tone
+from src.ui.formats import tone
+from src.ui.views.dashboard_home_view import HOME_CSS, emit, html_of
+from src.ui.views.portfolio_page import PF_CSS, _head, _kpis, _sec, dshort, short
 from src.engine.exit_watch import WATCH_EMA_CUSHION, WATCH_HIGH_CUSHION   # the Watch margins, not retyped (S264 C08-001)
 from src.loaders.app_pack import resolve as _pack
 
@@ -102,10 +103,6 @@ def basket(p: Plan) -> pd.DataFrame:
             rows.append({"Instrument": r["s"], "Exchange": "NSE", "Order Type": "MARKET", "Action": "BUY",
                          "Quantity": int(r["qty"]), "Price": 0, "ProductType": "CNC", "TriggerPrice": 0})
     return pd.DataFrame(rows)
-
-
-def sg_pts(v: float) -> str:
-    return "0.0" if abs(v) < 0.05 else sg(v)
 
 
 def _lakh(v: float) -> str:
@@ -211,11 +208,11 @@ def section_after(p: Plan) -> list:
     aft = p.weights.groupby(p.weights.index.map(ind)).sum() * 100
     names = sorted(set(now.index) | set(aft.index), key=lambda k: (-max(now.get(k, 0), aft.get(k, 0)), k))
     rows = "".join(f'<tr><th scope="row">{e(k)}</th><td class="dh-num">{_fmt.fixed(now.get(k, 0), 1)}%</td><td class="dh-num dh-b">{_fmt.fixed(aft.get(k, 0), 1)}%</td>'
-                   f'<td class="dh-num {tone(aft.get(k, 0) - now.get(k, 0))}">{sg_pts(aft.get(k, 0) - now.get(k, 0))}</td></tr>' for k in names)
+                   f'<td class="dh-num {tone(aft.get(k, 0) - now.get(k, 0))}">{_fmt.signed(aft.get(k, 0) - now.get(k, 0))}</td></tr>' for k in names)
     sz = lambda w: w.groupby(w.index.map(lambda s: p.sizes.get(s, "Other"))).sum() * 100   # noqa: E731
     sn, sa = sz(p.now_weights), sz(p.weights)
     srows = "".join(f'<tr><th scope="row">{e(_fmt.size(k))}</th><td class="dh-num">{_fmt.fixed(sn.get(k, 0), 1)}%</td><td class="dh-num dh-b">{_fmt.fixed(sa.get(k, 0), 1)}%</td>'
-                    f'<td class="dh-num {tone(sa.get(k, 0) - sn.get(k, 0))}">{sg_pts(sa.get(k, 0) - sn.get(k, 0))}</td></tr>'
+                    f'<td class="dh-num {tone(sa.get(k, 0) - sn.get(k, 0))}">{_fmt.signed(sa.get(k, 0) - sn.get(k, 0))}</td></tr>'
                     for k in bx.SIZES if sn.get(k, 0) or sa.get(k, 0))
     # Cash in rupees, the figure Portfolio shows: uninvested now; after, plus the sells and less the buys (whole shares).
     if p.value and p.uninvested is not None:
@@ -230,7 +227,7 @@ def section_after(p: Plan) -> list:
                  f'<div class="dh-pair"><div class="dh-scroll"><table class="dh-tab dh-tab-s ac-tab">{head.format("Sector")}<tbody>{rows}</tbody></table></div>'
                  f'<div class="dh-scroll"><table class="dh-tab dh-tab-s ac-tab">{head.format("Size")}<tbody>{srows}'
                  f'<tr><th scope="row">Cash</th><td class="dh-num">{_fmt.fixed(cash_now, 1)}%</td><td class="dh-num dh-b">{_fmt.fixed(cash_after, 1)}%</td>'
-                 f'<td class="dh-num">{sg_pts(cash_after - cash_now)}</td></tr></tbody></table></div></div>',
+                 f'<td class="dh-num">{_fmt.signed(cash_after - cash_now)}</td></tr></tbody></table></div></div>',
                  '<p class="dh-note">Now: each stock at its weight today, after it has moved since the last fill. After: the weights the '
                  'record strikes at the rebalance. Size by NSE’s index lists today: Large Cap is the Nifty 100, Mid Cap the Nifty Midcap 150, '
                  'Small Cap the Nifty Smallcap 250, Micro Cap the Nifty Microcap 250; Nano Cap the Nifty 1000’s other 250 and Ultra Nano Cap '
@@ -248,9 +245,9 @@ def section_sell(p: Plan) -> list:
         ret = p.since.get(s)
         rows += (f'<tr>{_name(p, s)}<td>{e(str(a.loc[s, "why"] if s in a.index else ""))}</td>'
                  f'<td class="dh-num ac-wide">{e(p.held_since.get(s, "–"))}</td>'
-                 f'<td class="dh-num {tone(None if ret is None else ret)}">{pct(None if ret is None else ret * 100)}</td>'
+                 f'<td class="dh-num {tone(None if ret is None else ret)}">{_fmt.pct(None if ret is None else ret * 100, fraction=False)}</td>'
                  f'<td class="dh-num">{"–" if r["qty"] is None else f"{r['qty']:,}"}</td>'
-                 f'<td class="dh-num">{"–" if r["amount"] is None else inr(r["amount"])}</td></tr>')
+                 f'<td class="dh-num">{"–" if r["amount"] is None else _fmt.inr(r["amount"])}</td></tr>')
     note = ("Sell in full. The basket carries these sells with the model book's share counts."
             if p.source == "Model book" else "Sell in full. Your share counts are not known, so the basket has no sells.")
     return _sec([_head("ac-sell", "Sell", f"{len(p.sells)} at today's close"),
@@ -275,8 +272,8 @@ def amounts_line(p: Plan) -> str:
     for the same figure (S154, one form per figure; number audit rule 1), not the draft's "₹1.02 Cr"."""
     if p.source == "Model book":
         return ("Amounts are the record's target weight of the model book's value today"
-                + ("." if p.value is None else f", {inr(p.value)}."))
-    return ("Amounts are each buy's target weight" + ("" if p.value is None else f" of {inr(p.value)}")
+                + ("." if p.value is None else f", {_fmt.inr(p.value)}."))
+    return ("Amounts are each buy's target weight" + ("" if p.value is None else f" of {_fmt.inr(p.value)}")
             + ", the capital in the Kite basket box.")
 
 
@@ -285,7 +282,7 @@ def kite_caption(p: Plan) -> str:
     if p.source == "My holdings":
         return "Buy orders only, each at its target weight of the capital above; your share counts are not known."
     return ("The model book's sell orders, with its share counts, and its buy orders, each at the record's "
-            "target weight of the book's value today" + ("." if p.value is None else f", {inr(p.value)}."))
+            "target weight of the book's value today" + ("." if p.value is None else f", {_fmt.inr(p.value)}."))
 
 
 def _gap_phrase(v: float, what: str) -> str:
@@ -305,7 +302,7 @@ def swaps_sentences(ev) -> list[str]:
     sold = f"{ev.sold} stock{'' if ev.sold == 1 else 's'} it sold {'was' if ev.sold == 1 else 'were'}"
     out.append(f"The {sold} {_gap_phrase(ev.sold_1m, tm)} in the month after the sale.")
     if ev.buy_3m is not None and ev.sold_3m is not None:
-        out.append(f"Over 3 months: {sg(ev.buy_3m)} against {sg(ev.sold_3m)} points.")
+        out.append(f"Over 3 months: {_fmt.signed(ev.buy_3m)} against {_fmt.signed(ev.sold_3m)} points.")
     k = int(ev.rebought)
     out.append(f"None of the {ev.sold} sold was bought back within 2 months." if k == 0 else
                f"{k} of the {ev.sold} sold {'was' if k == 1 else 'were'} bought back within 2 months.")
@@ -338,11 +335,11 @@ def section_buy(p: Plan) -> list:
         m6 = pd.to_numeric(r["6M Return"].get(s), errors="coerce") * 100 if "6M Return" in r else np.nan
         rows += (f'<tr>{_name(p, s)}<td class="dh-num">#{int(p.qrank.get(s, 0))}</td>'
                  f'<td class="dh-num">{"–" if b["price"] is None or pd.isna(b["price"]) else _fmt_price(b['price'])}</td>'
-                 f'<td class="dh-num ac-wide {tone(m3)}">{pct(None if pd.isna(m3) else m3)}</td>'
-                 f'<td class="dh-num ac-wide {tone(m6)}">{pct(None if pd.isna(m6) else m6)}</td>'
-                 f'<td class="dh-num ac-wide">{"–" if pd.isna(hi) else ("at the high" if hi > -0.05 else pct(hi))}</td>'
+                 f'<td class="dh-num ac-wide {tone(m3)}">{_fmt.pct(None if pd.isna(m3) else m3, fraction=False)}</td>'
+                 f'<td class="dh-num ac-wide {tone(m6)}">{_fmt.pct(None if pd.isna(m6) else m6, fraction=False)}</td>'
+                 f'<td class="dh-num ac-wide">{"–" if pd.isna(hi) else ("at the high" if hi > -0.05 else _fmt.pct(hi, fraction=False))}</td>'
                  f'<td class="dh-num ac-wide">{_fmt.fixed(b["w"], 1, fraction=True)}%</td>'
-                 f'<td class="dh-num dh-b">{"–" if b["amount"] is None else inr(b["amount"])}</td>'
+                 f'<td class="dh-num dh-b">{"–" if b["amount"] is None else _fmt.inr(b["amount"])}</td>'
                  f'<td class="dh-num">{"–" if b["qty"] is None else f"{b['qty']:,}"}</td></tr>')
     nxt = "".join(f'<a class="dh-pill" href="{stock_href(s)}" target="_self">#{int(p.qrank.get(s, 0))} {e(s)}</a>'
                   for s in p.next_in_line[:4])
@@ -400,7 +397,7 @@ def section_hold(p: Plan) -> list:
                  f'<td class="dh-num {"dh-watch" if pd.notna(ema) and ema < WATCH_EMA_CUSHION else ""}">{"–" if pd.isna(ema) else f"{_fmt.fixed(ema, 1, fraction=True)}%"}</td>'
                  f'<td class="dh-num {"dh-watch" if pd.notna(hi) and hi < WATCH_HIGH_CUSHION else ""}">{"–" if pd.isna(hi) else f"{_fmt.fixed(hi, 1, fraction=True)}%"}</td>'
                  f'<td class="ac-wide">{e(r["why"] or nearest_rule(r, p.rules))}</td>'
-                 f'<td class="dh-num {tone(None if ret is None else ret)}">{pct(None if ret is None else ret * 100)}</td></tr>')
+                 f'<td class="dh-num {tone(None if ret is None else ret)}">{_fmt.pct(None if ret is None else ret * 100, fraction=False)}</td></tr>')
     return _sec([_head("ac-hold", "Hold", "closest to a sale first"),
                  '<div class="dh-scroll"><table class="dh-tab dh-tab-s ac-tab"><thead><tr><th scope="col">Holding</th>'
                  '<th scope="col">Status</th><th scope="col" class="dh-num">Rank 3M</th><th scope="col" class="dh-num">1M</th><th scope="col" class="dh-num">Now</th>'

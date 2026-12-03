@@ -193,6 +193,13 @@ def pts(x, digits: int = 1, fraction: bool = True) -> str:
     return f"{signed(_percent(v, fraction), digits)} pts"
 
 
+def tone(x) -> str:
+    """The colour class of a signed figure: "dh-up" above zero, "dh-down" below, "" at zero or when missing.
+    One rule for every page (S264 C08-012: Portfolio's treated NaN, the Dashboard's did not)."""
+    v = _finite(x)
+    return "" if v is None else "dh-up" if v > 0 else "dh-down" if v < 0 else ""
+
+
 def pct(x, signed_: bool = True, digits: int = 1, fraction: bool = True) -> str:
     """A return as a percentage: 0.023 -> "+2.3%" (fraction=False takes 2.3)."""
     v = _finite(x)
