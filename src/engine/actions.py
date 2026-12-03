@@ -28,6 +28,18 @@ class Plan:
     weights: pd.Series = field(default_factory=lambda: pd.Series(dtype=float))
 
 
+def system_industry(industry: pd.Series, tv_sector: pd.Series, system: str) -> pd.Series:
+    """The group each stock is read under on a system's pages and in its sector cap. Nano Cap and Combined group by
+    TradingView's sector, the list's industry where TradingView has none: NSE's industry names exist only for the
+    750, so Combined would mix two taxonomies. The 750 and the 1000 keep NSE's industry (S175). app.py and
+    scripts/s226_measure.py both read it here (S264 C12-031)."""
+    from src.engine.extra_universe import SYSTEM_COMBINED, SYSTEM_NANO
+    if system not in (SYSTEM_NANO, SYSTEM_COMBINED):
+        return industry
+    tv = tv_sector.fillna("")
+    return tv.where(tv != "", industry)
+
+
 def plan_rebalance(
     rank_df: pd.DataFrame,
     holdings: list[str],

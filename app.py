@@ -1163,14 +1163,10 @@ rank_df = _with_tv(rank_df)
 # Owner, 2026-09-27: three systems in one app, chosen in Configuration, and
 # every page follows the choice. The data above is the chosen system's.
 if system in (SYSTEM_NANO, SYSTEM_COMBINED):
-    # The Nifty 1000 keeps NSE's industry: NSE's list names one for all 1,000 (S175).
-    # One taxonomy per system. NSE's industry names exist only for the 750, so
-    # Combined would mix two (37 "industries" where there are ~20): Nano Cap
-    # and Combined group every stock by its TradingView sector, falling back
-    # to the list's industry where TradingView has none.
-    _blank = rank_df["TV_Sector"].fillna("") == ""
-    rank_df.loc[_blank, "TV_Sector"] = rank_df.loc[_blank, "Industry"]
-    rank_df["Industry"] = rank_df["TV_Sector"]
+    # One taxonomy per system (actions.system_industry): Nano Cap and Combined group every stock by its
+    # TradingView sector, the list's industry where TradingView has none; the 1000 keeps NSE's industry (S175).
+    from src.engine.actions import system_industry
+    rank_df["Industry"] = rank_df["TV_Sector"] = system_industry(rank_df["Industry"], rank_df["TV_Sector"], system)
 system_name = SYSTEM_NAMES[system]
 
 
