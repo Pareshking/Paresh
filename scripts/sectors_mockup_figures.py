@@ -38,6 +38,11 @@ sys.path.insert(0, str(ROOT))
 from src.engine import indices_page as ip  # noqa: E402
 from src.engine import market_questions as mq  # noqa: E402
 from src.engine import peer_index as pi  # noqa: E402
+from src.engine.breadth import ma_warmup  # noqa: E402
+# The Sectors page's own helpers (S264 C07-028: copies here had drifted: no guard before the first session, a
+# strict calendar year for the high, a typed warm-up).
+from src.engine.dashboard_insights import on_or_before  # noqa: E402
+from src.engine.sectors_page import ew_return, from_high  # noqa: E402
 from src.loaders import nse_indices as ni  # noqa: E402
 
 # PROPOSED map: NSE sector (the "Industry" column of NSE's index lists) -> the NSE sector
@@ -89,25 +94,6 @@ def r2(v, nd=1):
     if v is None or (isinstance(v, float) and (math.isnan(v) or math.isinf(v))):
         return None
     return round(float(v), nd)
-
-
-def on_or_before(idx: pd.DatetimeIndex, day: pd.Timestamp) -> pd.Timestamp:
-    return pd.Timestamp(idx[idx.searchsorted(day, side="right") - 1])
-
-
-def ew_return(level: pd.Series, months: int, end: pd.Timestamp) -> float | None:
-    """The equal-weighted level's return in %, with the Indices page's date rule."""
-    v = pi.window_return(level, end - pd.DateOffset(months=months), end)
-    return None if v is None else v * 100
-
-
-def from_high(s: pd.Series, end: pd.Timestamp) -> float | None:
-    s = s.dropna()
-    s = s[s.index <= end]
-    year = s[s.index > end - pd.DateOffset(months=12)]
-    if s.empty or s.index[0] > end - pd.DateOffset(months=12):
-        return None
-    return float(s.iloc[-1] / year.max() - 1) * 100
 
 
 def main() -> None:
@@ -236,7 +222,7 @@ def main() -> None:
 
     # Breadth: share of each sector's stocks above their 200-day EMA, 3M ago, 1M ago, now
     # (today's members; the EMA as Breadth and sector_breadth compute it).
-    ema = px.ewm(span=200, min_periods=160).mean()
+    ema = px.ewm(span=200, min_periods=ma_warmup(200)).mean()
     breadth = []
     names = list(levels) + ["All ranked stocks"]
     for name in names:
