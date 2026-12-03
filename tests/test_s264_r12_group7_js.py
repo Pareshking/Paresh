@@ -186,10 +186,14 @@ def test_an_empty_alternative_is_refused_not_passed():
     js = (f"let err = ''; try {{ m.parseRows({json.dumps(doc)}); }} catch (e) {{ err = e.message; }}\n"
           f"const good = m.parseRows({json.dumps(doc.splitlines()[1] + chr(10))});\n"
           "console.log(JSON.stringify({err, good: good.map(r => r.marker), empty: m.seen('', 'any page'), "
-          "date: m.seen('{date}', 'Data to 30 Nov 2026'), word: m.seen(' Book ', 'the model book')}));")
+          "date: m.seen('{date}', 'Data to 30 Nov 2026'), word: m.seen(' Book ', 'the model book'), "
+          "inside: [m.seen('since {date}', 'nifty telecom since 15 jun 2026 –'), m.seen('since {date}', 'since jun 2026'), "
+          "m.seen('since {date}', 'since 2 dec'), m.seen('{date}', 'no date here'), m.seen('{date}', 'row 130 nov 20261')]}));")
     out = json.loads(_module("_requirements.mjs", js))
     assert "empty alternative" in out["err"] and ": 1" in out["err"]
     assert out["good"] == ["{date}"] and out["empty"] is False and out["date"] is True and out["word"] is True
+    # {date} inside words (Sectors row 4, "since {date}"): any date the pages write, and only a whole one.
+    assert out["inside"] == [True, False, False, False, False]
 
 
 @needs_node
