@@ -1,0 +1,66 @@
+"""BSE's weekly table never skips a session for good (scripts/bse_bhavcopy.py, S264 C10-016).
+
+The weekly refresh (bse_daily.yml) downloads only the sessions after the published table's last day, so a day
+left out of a run is never asked again: a file that does not parse, and a run where BSE served a page for every day
+(read as "no file"), must stop the run instead of publishing a table that is short or unchanged.
+"""
+from __future__ import annotations
+
+import argparse
+
+import pandas as pd
+import pytest
+
+from scripts import bse_bhavcopy as bb
+
+UDIFF = ("FinInstrmId,FinInstrmNm,SctySrs,OpnPric,HghPric,LwPric,ClsPric,PrvsClsgPric,TtlNbOfTxsExctd,"
+         "TtlTradgVol,TtlTrfVal,ISIN\n500325,RELIANCE INDUSTRIES LTD.,A,1500,1510,1490,1505,1498,100,1000,1505000,"
+         "INE002A01018\n")
+
+
+def test_a_file_that_does_not_parse_stops_the_build_and_nothing_is_written(tmp_path):
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    (raw / "U20261123.csv").write_text(UDIFF)
+    (raw / "U20261124.csv").write_text("<html><body>Access denied</body></html>\n")
+    args = argparse.Namespace(raw=str(raw), out=str(tmp_path / "bse_daily.parquet"), base=None)
+    with pytest.raises(SystemExit) as stop:
+        bb.build(args)
+    assert stop.value.code == 1
+    assert not (tmp_path / "bse_daily.parquet").exists()
+
+    (raw / "U20261124.csv").unlink()            # every file parses: the table is built
+    bb.build(args)
+    assert list(pd.read_parquet(args.out)["date"].dt.strftime("%Y-%m-%d").unique()) == ["2026-11-23"]
+
+
+def _download(monkeypatch, tmp_path, answer, start, end):
+    monkeypatch.setattr(bb, "fetch_day", lambda day, out: answer(day))
+    bb.download(argparse.Namespace(out=str(tmp_path), start=start, end=end, calendar=None, workers=2))
+
+
+def test_a_week_with_no_file_on_every_day_is_bse_refusing_us(monkeypatch, tmp_path):
+    with pytest.raises(SystemExit) as stop:
+        _download(monkeypatch, tmp_path, lambda day: "none", "2026-11-28", "2026-12-04")
+    assert stop.value.code == 1
+
+
+def test_four_sessions_in_a_row_with_no_file_stop_the_run_holidays_not_counted(monkeypatch, tmp_path):
+    # 24 Nov 2026 is an NSE holiday (Guru Nanak): 23, 25 and 26 Nov are three sessions in a row, not four.
+    three = {pd.Timestamp(d) for d in ("2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26")}
+    _download(monkeypatch, tmp_path, lambda day: "none" if day in three else "udiff", "2026-11-20", "2026-11-30")
+    four = three | {pd.Timestamp("2026-11-27")}
+    with pytest.raises(SystemExit):
+        _download(monkeypatch, tmp_path, lambda day: "none" if day in four else "udiff", "2026-11-20", "2026-11-30")
+
+
+def test_what_bse_really_lacks_still_passes(monkeypatch, tmp_path):
+    # 2, 3 and 6 Oct 2014: three weekday holidays in a row, the longest run since 2008 (data/benchmarks.csv), in a
+    # year NSE's holiday list does not cover (2 Oct is a fixed holiday, so the check sees two); and a last day whose
+    # file is not out yet.
+    no_file = {pd.Timestamp(d) for d in ("2014-10-02", "2014-10-03", "2014-10-06", "2014-10-10")}
+    _download(monkeypatch, tmp_path, lambda day: "none" if day in no_file else "udiff", "2014-09-29", "2014-10-10")
+    # BSE's own 20 no-file sessions, June 2008 - January 2010, are not judged.
+    _download(monkeypatch, tmp_path, lambda day: "none", "2009-06-01", "2009-06-30")
+    status = pd.read_csv(tmp_path / "status.csv", index_col=0)
+    assert len(status) == len(pd.bdate_range("2009-06-01", "2009-06-30"))

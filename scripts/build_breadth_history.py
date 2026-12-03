@@ -19,7 +19,10 @@ stocks that have since left the index. Run by the NSE long price file workflow
 (nse_long_prices.yml) straight after it publishes the long file; that workflow
 follows the daily sync's night run, so the membership record is updated by then.
 Exit 0 with a warning when the long file is unreachable: the committed files are
-kept.
+kept. Exit 1, writing nothing, when Nifty Total Market's series is empty or a
+universe has no membership timeline (S264 C10-023): the 750's readings are never
+measured against the Nifty 500 instead, and a universe's rows are never dropped
+from the file.
 """
 
 from __future__ import annotations
@@ -130,19 +133,22 @@ def main() -> int:
     # after its first session (Nov 2022). The Nifty 500 universe keeps the Nifty 500 (the signal tests, from 2010).
     from src.ui.views.market_questions_view import total_market
     benches = {"total_market": total_market(), "nifty500": bench}
+    histories = {name: index_history(key, full) for name, key in UNIVERSES.items()}
+    labels = {"total_market": "Nifty Total Market's closes (nse_total_market.csv, benchmark_indices.csv)",
+              "nifty500": "the Nifty 500's closes (benchmarks.csv)"}
+    missing = [f"{labels[name]} are empty" for name, b in benches.items() if not len(b)]
+    missing += [f"no membership timeline for {UNIVERSES[name]}" for name, h in histories.items() if not h]
+    if missing:
+        print(f"::error::Breadth not built: {'; '.join(missing)}. "
+              f"{OUT.name}, {TESTS.name} and {QUALIFIED.name} kept as committed.")
+        return 1
     parts = {}
-    for name, key in UNIVERSES.items():
-        h = index_history(key, full)
-        if not h:
-            print(f"::warning::No membership timeline for {key}")
-            continue
-        r = readings(close, h, benches[name] if len(benches[name]) else bench)
+    for name, h in histories.items():
+        r = readings(close, h, benches[name])
         if name == "total_market":
             r = r.join(chart_readings(close, h), how="left")
         parts[name] = r
         print(f"{name}: {len(r)} sessions, {r.index[0]:%d %b %Y} to {r.index[-1]:%d %b %Y}")
-    if not parts:
-        return 0
     rows = pd.concat([p.assign(universe=k).rename_axis("date").reset_index() for k, p in parts.items()])
     rows.reindex(columns=FIELDS + CHART_FIELDS).to_csv(OUT, index=False, float_format="%.2f", date_format="%Y-%m-%d")
 
