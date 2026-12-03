@@ -68,9 +68,13 @@ def test_a_copy_that_does_not_read_back_fails(tmp_path):
 
 
 def test_every_ledger_file_is_in_git_and_kept_by_retention():
+    # In git, as the name says, not only on disk; the Nifty 1000's exemption went with its first freeze
+    # (0839e8f, 1 Dec 2026; S264 T04-016).
+    import subprocess
+    tracked = set(subprocess.run(["git", "ls-files", "--", *trc.LEDGER_FILES], cwd=ROOT, capture_output=True,
+                                 text=True, check=True).stdout.split())
     for rel in trc.LEDGER_FILES:
-        # The Nifty 1000's is first written at its first freeze (1-5 Dec 2026), the others already are.
-        assert (ROOT / rel).exists() or rel == "data/track_record_1000.json", rel
+        assert (ROOT / rel).exists() and rel in tracked, rel
     assert "record/ledger/" in (ROOT / "scripts/r2_retention.py").read_text()
 
 

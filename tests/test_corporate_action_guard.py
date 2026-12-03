@@ -232,12 +232,24 @@ def test_adjustment_is_never_written_to_the_input():
     pd.testing.assert_frame_equal(frame, original)
 
 
+@pytest.mark.live_data
 def test_the_shipped_log_loads_and_clears_its_own_flags():
-    """Every event on record must actually neutralise what it describes."""
+    """Every event on record must actually neutralise what it describes.
+
+    S264 T01-021: each event is now applied to a series that carries its own step (flat, then
+    `ratio` times lower from its date), and the result must be flat with nothing left to flag.
+    It used to adjust a frame none of the events named and check only that four keys existed.
+    """
     events = load_events()
     if not events:
         pytest.skip("no corporate actions on record")
-    idx = pd.bdate_range("2026-01-01", periods=5)
-    _ = adjust_prices(pd.DataFrame({"AAA": [1.0] * 5}, index=idx), events)
     for e in events:
         assert {"symbol", "date", "ratio", "kind"} <= set(e)
+        when, ratio = pd.Timestamp(e["date"]), float(e["ratio"])
+        idx = pd.bdate_range(when - pd.Timedelta(days=21), when + pd.Timedelta(days=21))
+        frame = pd.DataFrame({e["symbol"]: np.where(idx < when, 100.0, 100.0 * ratio)}, index=idx)
+        fixed, applied = adjust_prices(frame, [e])
+        label = f'{e["symbol"]} {e["date"]} x{ratio}'
+        assert len(applied) == 1, f"{label}: not applied to its own step"
+        assert fixed[e["symbol"]].max() == pytest.approx(fixed[e["symbol"]].min()), f"{label}: a step is left"
+        assert detect(fixed).empty, label

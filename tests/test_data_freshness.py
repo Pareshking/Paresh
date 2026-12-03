@@ -69,12 +69,9 @@ def test_every_source_is_reported_together(monkeypatch):
     assert all(i["stale"] is False for i in got.values())
 
 
-def test_prices_appear_in_the_footer_sources(monkeypatch):
+def test_prices_appear_in_the_footer_sources():
     from src.ui import components
 
-    monkeypatch.setattr(
-        components, "_FRESHNESS_SOURCES", components._FRESHNESS_SOURCES
-    )
     keys = [entry[0] for entry in components._FRESHNESS_SOURCES]
     assert "price_as_of" in keys
     assert "mcap_as_of" in keys

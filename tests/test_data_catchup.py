@@ -13,6 +13,13 @@ dc = importlib.util.module_from_spec(_spec)
 sys.modules["data_catchup"] = dc  # its dataclasses look themselves up there
 _spec.loader.exec_module(dc)
 
+# Loaded by its path too (S264 T01-026: `import screener_catchup` worked only when an earlier test had put
+# scripts/ on sys.path).
+_sc_spec = importlib.util.spec_from_file_location(
+    "screener_catchup_under_test", Path(__file__).resolve().parents[1] / "scripts/screener_catchup.py")
+sc = importlib.util.module_from_spec(_sc_spec)
+_sc_spec.loader.exec_module(sc)
+
 MORNING = date(2026, 12, 1)          # 05:07 IST on 1 Dec 2026
 DUE = date(2026, 11, 30)
 
@@ -164,13 +171,12 @@ def test_the_holiday_list_for_next_year_is_asked_for_from_15_december():
     assert "2027" in dc.CALENDAR_TITLE.format(year=2027) and dc.CALENDAR_TITLE.startswith(dc.ISSUE_PREFIX)
 
 
-def test_weekdays_stand_in_when_the_list_does_not_reach_the_year():
-    # The committed list ends with 2026. At 05:07 IST on Tue 5 Jan 2027 the due session is Mon 4 Jan, not "cannot tell".
+def test_weekdays_stand_in_when_the_list_does_not_reach_the_year(monkeypatch):
+    # At 05:07 IST on Tue 5 Jan 2027, with no holiday list for 2027, the due session is Mon 4 Jan, not "cannot tell".
+    # The list is made not to reach 2027 here (S264 T01-026: the test returned early once the 2027 list was committed).
     from src.core.market_time import INDIA_TZ
-    from src.loaders.nse_calendar import covers
-    import screener_catchup as sc
-    if covers(2027):
-        return  # the 2027 list is loaded: nothing to stand in for
+    from src.loaders import nse_calendar
+    monkeypatch.setattr(nse_calendar, "covers", lambda year: year <= 2026)
     at = datetime(2027, 1, 5, 5, 7, tzinfo=INDIA_TZ)
     assert sc.target_session(at) is None
     assert sc.target_session(at, weekdays_if_unknown=True) == date(2027, 1, 4)

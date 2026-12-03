@@ -8,7 +8,11 @@
 //   a) the link opens: no "Page not found", no exception or error box, not an empty page;
 //   b) ?sys= is kept when the source had it, and none is added on the 750 (the default);
 //   c) a #section link's id exists on the target page, on that system;
-//   d) Back returns to the source page (not the target, not a redirect loop); scroll kept is informational.
+//   d) Back returns to the source page (not the target, not a redirect loop); scroll kept is informational;
+//   e) the page was read and clicked in full: a frame whose links could not be read, or a link over --cap
+//      that was not clicked, is a failure (S264 C11-022: both were dropped silently until 3 Dec 2026).
+// The pages are app.py's: one there and not in PAGES, or at another address, stops the run before it starts.
+// Systems: the 750, the 1000 and the > ₹2,000 Cr list; Combined only when --systems names it.
 // Links are deduped by (source page, system, href pattern: symbol, industry and list values masked),
 // and capped per page. Trimmed for CI (about 5 min, S193 K2): the header and menu links are the same on every
 // page and carry the system in the session, so they are clicked once in all (the first system's Dashboard)
@@ -18,7 +22,7 @@
 // Writes DIR/links.json (every link seen) and DIR/results.json (every check); exit 1 on a failure: a dead link,
 // a lost ?sys=, a missing #section, or Back that does not return.
 import { createRequire } from 'node:module';
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -40,6 +44,19 @@ const PAGES = [
   ['Market', 'market'], ['Sectors', 'sectors'], ['Indices', 'indices'], ['Backtest', 'backtest'],
   ['Guide', 'guide'], ['Watchlist', 'watchlist?wl=TCS,RELIANCE'], ['Configuration', 'configuration'],
 ];
+// Checked against app.py's _PAGES (title and url_path; the default page is served at "/").
+{
+  const app = readFileSync(resolve(here, '..', 'app.py'), 'utf8');
+  const block = (app.match(/^_PAGES = \[([\s\S]*?)^\]/m) || [])[1] || '';
+  const appPages = [...block.matchAll(/st\.Page\(([^)]*)\)/g)].map(([, a]) => [(a.match(/title="([^"]+)"/) || [])[1],
+    /default=True/.test(a) ? '' : (a.match(/url_path="([^"]+)"/) || [])[1]]);
+  const ours = new Map(PAGES.map(([n, path]) => [n, path.split('?')[0]]));
+  const off = appPages.filter(([t, path]) => ours.get(t) !== path).map(([t, path]) => `${t} (/${path})`);
+  if (!appPages.length || off.length || ours.size !== appPages.length) {
+    console.error(`PAGES differs from app.py's _PAGES: ${off.join(', ') || `${ours.size} here, ${appPages.length} there`}`);
+    process.exit(1);
+  }
+}
 const pageFilter = opt('pages', '');
 const NAV_IDS = new Set(['stPageLink-NavLink']);
 mkdirSync(OUT, { recursive: true });
@@ -105,7 +122,9 @@ const opens = s => !s.err && !s.notFound && !s.exceptions?.length && !s.errors?.
 const whyNot = s => s.err ? 'page error ' + s.err : s.notFound ? '"Page not found"' : s.exceptions?.length ? 'exception: ' + s.exceptions[0]
   : s.errors?.length ? 'error box: ' + s.errors[0] : 'empty page';
 
-async function collect(p) {
+// Every link in every frame. A frame whose links cannot be read goes in `unread`, with the error and whether the
+// frame went away meanwhile; readAll reads the page again once when any could not be.
+async function collect(p, unread = []) {
   const out = [];
   const frames = p.frames();
   for (let fi = 0; fi < frames.length; fi++) {
@@ -124,11 +143,18 @@ async function collect(p) {
         text: `table row ${rows[0].getAttribute('data-stock')} (${rows.length} rows)`, sym: rows[0].getAttribute('data-stock'),
         testid: '', visible: true, symbols: rows.map(x => x.getAttribute('data-stock')) });
       return r;
-    }).catch(() => []);
+    }).catch(e => { unread.push({ frame: fi === 0 ? 'main' : f.url(), gone: f.isDetached(), why: String(e).split('\n')[0].slice(0, 160) });
+      return []; });
     const furl = f.url();
     for (const it of items) out.push({ ...it, frame: fi === 0 ? 'main' : (furl.startsWith('about:srcdoc') ? 'srcdoc' : 'iframe'), fi });
   }
   return out;
+}
+
+async function readAll(p) {
+  let unread = [], links = await collect(p, unread);
+  if (unread.length) { await settle(p); unread = []; links = await collect(p, unread); }
+  return { links, unread };
 }
 
 // Click one recorded link on the open page, by href + text, in whichever frame holds it now.
@@ -254,9 +280,13 @@ async function worker() {
       await load(p, src.url);
       src.url = p.url();    // what the page settled on (the app may write ?sys= or a filter)
       const st0 = await state(p);
-      const links = await collect(p);
+      const { links, unread } = await readAll(p);
       const srcRes = { source: src.name, system: src.system, text: '(the page itself)', href: rel(src.url), checks: { a: opens(st0) ? { ok: true } : { ok: false, why: whyNot(st0) } } };
       results.push(srcRes);
+      // e) A frame read twice without its links: still on the page, its links were never checked; gone, the page
+      // redrew under the crawl and what replaced it was not read either.
+      for (const u of unread) results.push({ source: src.name, system: src.system, text: '(links in a frame)', href: rel(u.frame), frame: u.frame,
+        checks: { e: { ok: false, why: `links not read${u.gone ? ' (the frame went away while it was read)' : ''}: ${u.why}` } } });
       const seen = new Map();
       for (const l of links) {
         const pat = l.kind === 'row' ? `row:${l.frame}` : pattern(l.href);
@@ -265,7 +295,7 @@ async function worker() {
         // b) on the link itself: a hand-built href must carry the source's ?sys= (page links rely on the session).
         if (!seen.has(pat)) seen.set(pat, l);
       }
-      let clicks = 0;
+      let clicks = 0; const notClicked = [];
       for (const [pat, l] of seen) {
         if (l.href.startsWith('#') && l.kind === 'a') {           // c) a section link on this page
           const id = l.href.slice(1);
@@ -287,11 +317,16 @@ async function worker() {
           if (stockClicked.has(`${src.system}|${pat}`)) continue;
           stockClicked.add(`${src.system}|${pat}`);
         }
-        if (clicks++ >= CAP) continue;
+        if (clicks++ >= CAP) { notClicked.push(pat); continue; }
         results.push(await checkClick(p, src, l).catch(e => ({ source: src.name, system: src.system, text: l.text, href: l.href, checks: { a: { ok: false, why: 'crawler: ' + String(e).slice(0, 160) } } })));
       }
-      sourceLog.push({ ...src, links: links.length, patterns: seen.size, clicks: Math.min(clicks, CAP), s: Math.round((Date.now() - ts) / 1000) });
-      console.error(`${src.name} [${src.system}] ${links.length} links, ${seen.size} patterns, ${Math.round((Date.now() - ts) / 1000)} s`);
+      // e) Links over the cap: named, and a failure, so a page that outgrew --cap is not reported as checked.
+      if (notClicked.length) results.push({ source: src.name, system: src.system, text: `(${notClicked.length} links over --cap ${CAP})`, href: rel(src.url),
+        checks: { e: { ok: false, why: `not clicked, over --cap ${CAP}: ${notClicked.join(', ').slice(0, 300)}` } } });
+      sourceLog.push({ ...src, links: links.length, patterns: seen.size, clicks: Math.min(clicks, CAP), notClicked: notClicked.length,
+        unread: unread.length, s: Math.round((Date.now() - ts) / 1000) });
+      console.error(`${src.name} [${src.system}] ${links.length} links, ${seen.size} patterns, ${Math.round((Date.now() - ts) / 1000)} s`
+        + (notClicked.length ? `, ${notClicked.length} over --cap ${CAP}` : '') + (unread.length ? `, ${unread.length} frames not read` : ''));
     } catch (e) {
       results.push({ source: src.name, system: src.system, text: '(the page itself)', href: rel(src.url), checks: { a: { ok: false, why: 'crawler: ' + String(e).slice(0, 160) } } });
     }

@@ -19,6 +19,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SESSIONS = pd.bdate_range("2025-01-06", periods=120)
 WEEKLY = SESSIONS[:80:5]
 DAILY = SESSIONS[80:]
+# The last session of the 300-session frames below: a fixed day, not the clock (S264 T04-006).
+END = pd.Timestamp("2026-11-20")
 
 
 def _nse(seed=1, cols=("A",)):
@@ -133,8 +135,7 @@ def _old_keep_and_fill(close, middle):
 
 
 def test_flag_off_is_the_old_frame_exactly():
-    end = pd.Timestamp.today().normalize()
-    sessions = pd.bdate_range(end=end, periods=300)
+    sessions = pd.bdate_range(end=END, periods=300)
     rng = np.random.default_rng(7)
     nse = pd.DataFrame({c: 100 * np.exp(np.cumsum(rng.normal(0, 0.01, 300)))
                         for c in ("A", "B")}, index=sessions)
@@ -155,7 +156,7 @@ def test_flag_off_is_the_old_frame_exactly():
 def test_the_flag_defaults_to_the_config(monkeypatch):
     import src.core.config as cfg
 
-    sessions = pd.bdate_range(end=pd.Timestamp.today().normalize(), periods=300)
+    sessions = pd.bdate_range(end=END, periods=300)
     nse = pd.DataFrame({"A": np.linspace(100, 130, 300)}, index=sessions)
     scr = nse.reindex(sessions[:200:5].append(sessions[200:]))
     monkeypatch.setattr(cfg, "SCREENER_WEEKLY_NSE_FILL", False)
@@ -229,11 +230,13 @@ def test_extra_files_are_read_in_order_and_never_replace_nse(tmp_path):
 
 
 def test_the_committed_nano_file_holds_the_nano_cap_list_and_not_the_750():
+    """A data check on the committed files (data/, rewritten nightly)."""
+    from scripts import build_weekly_fill_extra as b
     from scripts.build_weekly_fill_extra import NANO_START, fill_symbols
     from src.loaders import price_source as ps
 
     nano = pd.read_parquet(ps.WEEKLY_FILL_NANO)
-    tm = pd.read_csv("data/indices/ind_niftytotalmarket_list.csv")
+    tm = pd.read_csv(ROOT / "data" / "indices" / "ind_niftytotalmarket_list.csv")
     tm.columns = [c.strip() for c in tm.columns]
     assert not set(nano.columns) & set(tm["Symbol"].str.strip().str.upper())
     # Every stock on the list now or at a month-end on file; the daily sync
@@ -245,6 +248,7 @@ def test_the_committed_nano_file_holds_the_nano_cap_list_and_not_the_750():
     lacking -= listed_after(lacking, nano.index.max())   # listed after the file ends: nothing to fill yet
     assert not lacking, f"weekly fill lacks {sorted(lacking)}"
     assert nano.index.min() >= NANO_START and nano.notna().sum().min() > 0
+    assert b.main(["--nano", "--if-missing"]) == 0          # the daily sync's own check, on the committed file
 
 
 def test_bse_closes_before_nse_listing_take_the_adjustment_at_the_first_nse_session():
@@ -265,12 +269,18 @@ def test_bse_closes_before_nse_listing_take_the_adjustment_at_the_first_nse_sess
     assert out["NEW"].isna().sum() == 2 and "not filled" in notes[0]["bse"]
 
 
-def test_nano_check_names_the_missing_and_exits_3_without_packs(tmp_path, capsys):
+def test_nano_check_names_the_missing_and_exits_3_without_packs(tmp_path, capsys, monkeypatch):
+    # On tmp files and a stubbed list (S264 T04-006: the exit-0 case ran on the committed file, so a stock
+    # missing from it failed this code test; that check is in test_the_committed_nano_file_... now).
     from scripts import build_weekly_fill_extra as b
 
+    monkeypatch.setattr(b, "fill_symbols", lambda *a: {"AAA", "BBB"})
     assert b.main(["--nano", "--if-missing", "--out", str(tmp_path / "none.parquet")]) == 3
-    assert "Nano Cap stocks not on file" in capsys.readouterr().out
-    assert b.main(["--nano", "--if-missing"]) == 0
+    assert "2 Nano Cap stocks not on file: AAA, BBB" in capsys.readouterr().out
+    held = tmp_path / "held.parquet"
+    pd.DataFrame({"AAA": [1.0, 2.0], "BBB": [3.0, 4.0]}, index=pd.bdate_range("2026-11-19", periods=2)).to_parquet(held)
+    assert b.main(["--nano", "--if-missing", "--out", str(held)]) == 0
+    assert "all 2 Nano Cap stocks on file" in capsys.readouterr().out
 
 
 def test_the_fill_covers_the_nifty_1000_outside_the_750(tmp_path):
@@ -285,9 +295,7 @@ def test_the_fill_covers_the_nifty_1000_outside_the_750(tmp_path):
 
 
 def test_the_daily_sync_asks_for_the_nifty_1000_in_both_calls():
-    from pathlib import Path
-
-    wf = Path(".github/workflows/daily_sync.yml").read_text()
+    wf = (ROOT / ".github" / "workflows" / "daily_sync.yml").read_text(encoding="utf-8")
     assert wf.count("build_weekly_fill_extra.py --nano --with-nifty-1000") == 2
 
 

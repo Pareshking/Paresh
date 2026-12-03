@@ -22,7 +22,10 @@ def test_index_matching_is_case_and_whitespace_tolerant():
     frame["index"] = " NIFTY_TOTAL_MARKET "
     assert membership_from_frame(frame, index="nifty_total_market", as_of="2026-07-01") == {"BBB","CCC"}
 
-def test_unknown_index_fails_closed_to_empty_set():
+def test_unknown_index_fails_closed_to_none():
+    """None, not set(): an empty set would read as a valid universe with no members (the function says
+    "Never turn missing evidence into a valid empty universe"). It answers None whenever no evidence covers the index and
+    date (an unknown index here, a date before coverage below), and never returns an empty set."""
     assert membership_from_frame(_frame(), index="nifty50", as_of="2026-07-01") is None
 
 def test_missing_columns_fail_closed():

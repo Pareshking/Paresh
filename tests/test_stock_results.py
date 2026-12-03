@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pandas as pd
+import pytest
 
 from src.engine import earnings_review as er
 from src.ui.views import stock_view as sv
@@ -57,14 +58,18 @@ def test_a_basis_change_is_not_compared_and_no_file_no_section():
     assert er.company("NONE", _frame(rows)) is None and sv.results_html(None) == []
 
 
+@pytest.mark.live_data
 def test_sansera_matches_its_own_page():
-    # screener.in/company/SANSERA/consolidated/, read 25 Nov 2026: Sep 2026 sales 1,091, net profit 109, EPS 17.31
+    # screener.in/company/SANSERA/consolidated/, read 25 Nov 2026: Sep 2026 sales 1,091, net profit 109, EPS 17.31.
+    # The Sep 2026 quarter by its label, wherever it sits (S264 T04-011: this read the first row only and returned
+    # early without SANSERA, so from the next quarter on it checked nothing). It reads the committed quarters file;
+    # the page's eight quarters hold Q2 FY27 until the Sep 2028 quarter comes in (about Nov 2028), when this fails
+    # and the check moves to a newer quarter read from the page.
     r = er.company("SANSERA")
-    if r is None:
-        return
-    q = r.quarters[0]
-    if q.label == "Q2 FY27":
-        assert q.values["sales"] == 1091 and q.values["net_profit"] == 109 and q.values["eps"] == 17.31
+    assert r is not None, "SANSERA is not in the committed quarters file"
+    q = next((q for q in r.quarters if q.label == "Q2 FY27"), None)
+    assert q is not None, [q.label for q in r.quarters]
+    assert q.values["sales"] == 1091 and q.values["net_profit"] == 109 and q.values["eps"] == 17.31
 
 
 def test_a_new_listing_shows_its_quarters_with_growth_dashed():

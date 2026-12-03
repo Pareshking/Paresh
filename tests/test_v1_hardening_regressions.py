@@ -1,3 +1,4 @@
+import ast
 from pathlib import Path
 
 import numpy as np
@@ -28,36 +29,89 @@ def test_calendar_cross_section_missing_factor_is_not_synthetic_zero() -> None:
     assert latest.isna().all()
 
 
-def test_runtime_contains_no_removed_quantitative_r2_tokens() -> None:
-    root = Path(__file__).resolve().parents[1]
-    # R2 is now a deliberate infrastructure boundary. This legacy guard is
-    # about removed quantitative/UI terminology, so storage infrastructure is
-    # outside its scope.
-    paths = [
-        root / "app.py",
-        *sorted(p for p in (root / "src").rglob("*.py") if "src/storage" not in str(p.relative_to(root))),
-    ]
-    forbidden = ("R²", "R^2", "Sharpe × R")
+ROOT = Path(__file__).resolve().parents[1]
+
+# The engine and view files that described the removed Sharpe x R² method. Cloudflare R2 storage has no place in
+# them, so a bare "R2" there is the method's residue; elsewhere "R2" is the storage (src/storage, the loaders).
+_R2_METHOD_FILES = (
+    "src/engine/momentum.py",
+    "src/engine/calendar_momentum.py",
+    "src/engine/backtester.py",
+    "src/ui/views/ranking_view.py",
+    "src/ui/views/backtest_view.py",
+)
+
+
+def test_runtime_contains_no_removed_r2_methodology_text() -> None:
+    """The R² scoring was removed, and no runtime text may still describe it.
+
+    One test for what two guarded with different file lists and tokens (S264 T04-017; the other was
+    tests/test_v1_r2_removed.py): "R²", "R^2" and "Sharpe ×" in app.py and every src/ file, and "R2" as well in the
+    five files that described the method. Identifiers such as cs_r2 are lower case and not matched."""
+    for rel in _R2_METHOD_FILES:
+        assert (ROOT / rel).is_file(), f"{rel} moved: point _R2_METHOD_FILES at its new place"
     offenders = []
-    for path in paths:
+    for path in [ROOT / "app.py", *sorted((ROOT / "src").rglob("*.py"))]:
+        rel = path.relative_to(ROOT).as_posix()
         text = path.read_text(encoding="utf-8")
-        if any(token in text for token in forbidden):
-            offenders.append(str(path.relative_to(root)))
+        tokens = ("R²", "R^2", "Sharpe ×") + (("R2",) if rel in _R2_METHOD_FILES else ())
+        hits = [t for t in tokens if t in text]
+        if hits:
+            offenders.append((rel, hits))
     assert offenders == []
 
 
-def test_known_price_paths_do_not_forward_fill_prices_or_benchmark_returns() -> None:
-    root = Path(__file__).resolve().parents[1]
-    paths = [
-        root / "src/loaders/price_loader.py",
-        root / "src/ui/views/qualified_view.py",
-    ]
-    offenders = [
-        str(p.relative_to(root))
-        for p in paths
-        if ".ffill(" in p.read_text(encoding="utf-8")
-    ]
-    assert offenders == []
+# Every forward fill in the app, src/ and the sync scripts, by file, with what it fills (3 Dec 2026). None fills a
+# price the ranking reads beyond its bound: the two engine ones are capped (ANCHOR_STALENESS_LIMIT, CARRY_MAX_AGE),
+# the rest value a holding on its last print or line a second series up with a chart's or a book's dates.
+_REVIEWED_FORWARD_FILLS = {
+    "src/engine/actions.py": 1,              # the book valued on each holding's last print
+    "src/engine/after_tax.py": 1,            # each holding's last price at the end of the replay
+    "src/engine/backtest_page.py": 1,        # a series put on the chart's dates
+    "src/engine/backtester.py": 2,           # holdings on their last print; the benchmark on the price calendar
+    "src/engine/book_risk.py": 1,            # returns on the last print, as the backtester values holdings
+    "src/engine/calendar_momentum.py": 2,    # the anchor price, limit=ANCHOR_STALENESS_LIMIT
+    "src/engine/market_questions.py": 1,     # a stock's last close in the week
+    "src/engine/pipeline.py": 1,             # carry_last_prints, within CARRY_MAX_AGE
+    "src/engine/portfolio_report.py": 2,     # the market series on the book's dates
+    "src/engine/track_record.py": 1,         # limit=5
+    "src/loaders/nse_adjusted.py": 2,        # the previous close a day's move is measured from
+    "src/loaders/nse_prices.py": 1,          # a scaling ratio between the dates it is known on
+    "src/ui/stock_chart.py": 1,              # an overlay on the chart's dates
+    "src/ui/views/dashboard_home_view.py": 1,    # a breadth line on the chart's dates
+    "src/ui/views/market_questions_view.py": 2,  # chart series on one index
+    "src/ui/views/portfolio_page.py": 3,     # the market series on the equity curve's dates
+    "src/ui/views/portfolio_view.py": 6,     # prices at the fill, and the benchmark on the equity dates
+}
+
+
+def _forward_fills(text: str) -> int:
+    """Calls of .ffill() or .pad(), and calls with method="ffill" or "pad" (reindex, fillna), from the syntax tree:
+    a comment that names one is not counted."""
+    count = 0
+    for n in ast.walk(ast.parse(text)):
+        if not isinstance(n, ast.Call):
+            continue
+        named = isinstance(n.func, ast.Attribute) and n.func.attr in ("ffill", "pad")
+        by_method = any(k.arg == "method" and isinstance(k.value, ast.Constant) and k.value.value in ("ffill", "pad")
+                        for k in n.keywords)
+        count += named or by_method
+    return count
+
+
+def test_every_forward_fill_in_the_app_and_the_sync_is_a_reviewed_one() -> None:
+    """A forward fill invents a price for a day a stock did not trade. The price loader and the qualified view hold
+    none, and every other one is listed above with what it fills; a new one anywhere in app.py, src/ or
+    scripts/sync_*.py fails here until it is reviewed and listed (S264 T04-017: this read two files for ".ffill(",
+    so one added in the engine or the sync went unseen)."""
+    files = [ROOT / "app.py", *sorted((ROOT / "src").rglob("*.py")), *sorted((ROOT / "scripts").glob("sync_*.py"))]
+    found = {}
+    for path in files:
+        n = _forward_fills(path.read_text(encoding="utf-8"))
+        if n:
+            found[path.relative_to(ROOT).as_posix()] = n
+    assert "src/loaders/price_loader.py" not in found and "src/ui/views/qualified_view.py" not in found
+    assert found == _REVIEWED_FORWARD_FILLS
 
 
 def test_cross_section_z_fewer_than_3_obs_is_nan() -> None:

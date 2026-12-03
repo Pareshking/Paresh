@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pandas as pd
+import pytest
 
 from src.ui import stock_lines as sl
 
@@ -37,7 +38,10 @@ def test_a_missing_reference_file_gives_no_redirect(monkeypatch):
     assert sl.renamed_on_nse(frozenset({"SHUKRAPHAR"})) == {}
 
 
+@pytest.mark.live_data
 def test_the_committed_files_redirect_shukramed():
+    # Reads the committed list and NSE's symbol-change file (data/); goes red on purpose at the January rename
+    # (S227: test_s227_price_ticker.JAN_RENAME).
     sl.renamed_on_nse.cache_clear()
     # The ranking's list (since the 30 Nov 2026 list names SHUKRAMED, read under the ticker its
     # prices are filed under: test_s227_price_ticker.py).

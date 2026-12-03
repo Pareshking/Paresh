@@ -1,12 +1,15 @@
 """Nifty 1000 as the fourth system (owner, 21 Nov 2026; S175)."""
+import importlib
 import importlib.util
 import pathlib
+import sys
 
 import pandas as pd
 
 from src.engine import extra_universe as xu
 from src.engine import nifty1000_backfill as nb
 from src.engine import systems
+from src.engine.extra_universe import SYSTEM_1000, SYSTEM_COMBINED, SYSTEM_NANO
 from src.loaders import extra_universe_loader as xl
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -78,14 +81,19 @@ def test_a_freeze_is_refused_while_a_member_has_no_close_on_the_signal_day():
     assert utr.unpriced_members(prices, h, pd.Period("2026-11", "M"), 1) == {}
 
 
-def test_the_nightly_jobs_carry_the_fourth_system():
+def test_the_nightly_jobs_carry_the_fourth_system(monkeypatch):
     daily = (ROOT / ".github" / "workflows" / "daily_sync.yml").read_text()
     monthly = (ROOT / ".github" / "workflows" / "monthly_track_record.yml").read_text()
     assert daily.count("for SYS in nano combined 1000; do") == 2      # release upload and R2 publish
     assert "for SYSTEM in nano combined 1000; do" in monthly
-    spec = importlib.util.spec_from_file_location("pcs", ROOT / "scripts" / "precompute_systems.py")
-    src = (ROOT / "scripts" / "precompute_systems.py").read_text()
-    assert "[SYSTEM_NANO, SYSTEM_COMBINED, SYSTEM_1000]" in src and spec is not None
+    # The precompute run with no --system ranks all three (S264 T02-011: this grepped the source and
+    # asserted `spec is not None`, which any existing path gives).
+    pcs = importlib.import_module("scripts.precompute_systems")
+    ran: list[str] = []
+    monkeypatch.setattr(pcs, "run", ran.append)
+    monkeypatch.setattr(sys, "argv", ["precompute_systems.py"])
+    assert pcs.main() == 0
+    assert ran == [SYSTEM_NANO, SYSTEM_COMBINED, SYSTEM_1000]
 
 
 def test_the_750s_nightly_ranking_gets_only_the_750s_caps():

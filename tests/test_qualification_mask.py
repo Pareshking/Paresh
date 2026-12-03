@@ -4,6 +4,11 @@
 pandas 3 those land in the string dtype, where sum() concatenates rather than
 counts -- and an EMPTY column sums to '', so int(col.sum()) raised
 ``ValueError: invalid literal for int() with base 10: ''``.
+
+The tests hold to_bool_mask only (S264 T03-001): they also asserted pandas' own
+behaviour (str sum() concatenating, .map() keeping the source dtype on an empty
+frame), which a pandas upgrade could change while our code stayed right. That
+behaviour is kept here as the history: pandas 3.1.2, 2 Dec 2026.
 """
 import pandas as pd
 import pytest
@@ -12,18 +17,17 @@ from src.ui.components import to_bool_mask
 
 
 def test_empty_string_column_counts_zero_not_valueerror():
-    """The exact production failure: empty str-dtype column summed to ''."""
+    """The exact production failure: an empty str-dtype column summed to '' (int('') raised)."""
     empty = pd.Series([], dtype="str")
-    with pytest.raises(ValueError):
-        int(empty.sum())          # what the code used to do
-    assert int(to_bool_mask(empty).sum()) == 0
+    mask = to_bool_mask(empty)
+    assert mask.dtype == bool and int(mask.sum()) == 0
 
 
 def test_tick_column_counts_rather_than_concatenates():
+    """A str column's sum() concatenated the ticks ('✅❌✅✅'); the mask counts them."""
     ticks = pd.Series(["✅", "❌", "✅", "✅"], dtype="str")
-    with pytest.raises(ValueError):
-        int(ticks.sum())          # concatenates to '✅❌✅✅'
-    assert int(to_bool_mask(ticks).sum()) == 3
+    mask = to_bool_mask(ticks)
+    assert mask.dtype == bool and mask.tolist() == [True, False, True, True] and int(mask.sum()) == 3
 
 
 @pytest.mark.parametrize("dtype", ["str", "object"])
@@ -60,26 +64,20 @@ def test_mask_preserves_index_for_alignment():
     assert to_bool_mask(s).index.tolist() == [7, 9]
 
 
-def test_empty_frame_map_produces_unusable_mask_but_to_bool_mask_does_not():
+def test_an_empty_frames_masks_are_boolean_and_combine_with_and():
     """The second production crash, on the Qualified tab.
 
-    .map() has no rows to infer a dtype from on an empty frame, so it hands
+    .map() has no rows to infer a dtype from on an empty frame, so it handed
     back the SOURCE dtype -- str for one column, float64 for the other -- and
     "ab_ema & nr_hi" reached Arrow's and_kleene with no matching kernel:
     ``TypeError: operation 'and_' not supported for dtype 'str' with dtype
-    'float64'``.
+    'float64'``. to_bool_mask's masks are bool on an empty frame too.
     """
     df = pd.DataFrame({
         "Rank": pd.Series([], dtype="int64"),
         "Above 50 EMA": pd.Series([], dtype="str"),
         "Near 52W High": pd.Series([], dtype="float64"),
     })
-    decode = lambda x: x is True or str(x).strip() in ["✅", "True", "1"]  # noqa: E731
-
-    # What the views used to do: the mask dtypes do not survive the empty frame.
-    assert df["Above 50 EMA"].map(decode).dtype != bool
-    assert df["Near 52W High"].map(decode).dtype != bool
-
     ab_ema = to_bool_mask(df["Above 50 EMA"])
     nr_hi = to_bool_mask(df["Near 52W High"])
     assert ab_ema.dtype == bool and nr_hi.dtype == bool

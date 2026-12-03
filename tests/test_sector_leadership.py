@@ -76,10 +76,6 @@ def test_short_history_returns_empty():
     assert out.empty
 
 
-
-
-
-
 def test_three_month_period_and_the_two_heavy_lifters():
     prices, groups, bench = _frame()
     one = sector_leadership(prices, groups, bench, span=20).set_index("Sector")

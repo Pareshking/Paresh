@@ -180,7 +180,7 @@ def test_the_nifty_1000s_former_members_are_priced_too(tmp_path, monkeypatch):
 
     import pandas as pd
 
-    spec = importlib.util.spec_from_file_location("sfm", "scripts/sync_former_member_prices.py")
+    spec = importlib.util.spec_from_file_location("sfm", ROOT / "scripts" / "sync_former_member_prices.py")
     sfm = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(sfm)
     listed = tmp_path / "ind_nifty1000_list.csv"

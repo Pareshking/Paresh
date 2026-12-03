@@ -72,11 +72,11 @@ def _archive():
 def test_plan_drops_only_the_retained_datasets_and_only_unkept_dates():
     a = _archive()
     plans = {p.dataset: p for p in rr.make_plan(a)}
-    yahoo = plans["prices/screener"]
+    screener = plans["prices/screener"]
     dropped = set(AUG + SEP) - ({"2026-08-31"} | set(SEP[-7:]))
-    assert set(yahoo.drop) == dropped
+    assert set(screener.drop) == dropped
     # pointer + manifest + payload per dropped date
-    assert len(yahoo.delete_keys) == 3 * len(dropped)
+    assert len(screener.delete_keys) == 3 * len(dropped)
     assert set(plans) == {"prices/screener", "bse/daily",
                           "prices/nse_long_close", "prices/nse_long_value", "prices/nse_long_report",
                           "snapshots/rankings", "snapshots/rankings_nano", "snapshots/rankings_combined",
@@ -88,14 +88,16 @@ def test_plan_drops_only_the_retained_datasets_and_only_unkept_dates():
                           # retired 24 Nov 2026 (owner, S224 (d)): R2 copies nothing reads
                           "market_caps/nse_history", "market_caps/nse_snapshot", "prices/ss", "nse/source_checks"}
     assert set(plans["market_caps/nse_history"].drop) == set(AUG + SEP)
-    # Every Yahoo dataset goes whole, each key planned once.
-    assert set(plans["prices/yahoo"].drop) == set(AUG + SEP)
+    # Each retired dataset in the fixture goes whole (Yahoo's two, retired 2 Oct 2026, and the
+    # application snapshot); each key is planned once.
+    for retired in ("prices/yahoo", "prices/yahoo/raw", "snapshots/application"):
+        assert set(plans[retired].drop) == set(AUG + SEP), retired
     every = [k for p in plans.values() for k in p.delete_keys]
     assert len(every) == len(set(every))
     assert not [k for k in every if "screener/bootstrap" in k]
     # Pointers go first, payloads last.
-    assert yahoo.delete_keys[0].endswith("/current.json")
-    assert not yahoo.delete_keys[-1].startswith("archive/manifests/")
+    assert screener.delete_keys[0].endswith("/current.json")
+    assert not screener.delete_keys[-1].startswith("archive/manifests/")
 
 
 def test_apply_deletes_exactly_the_plan_and_keeps_readers_whole():
@@ -107,35 +109,39 @@ def test_apply_deletes_exactly_the_plan_and_keeps_readers_whole():
     assert set(a.deleted) == planned
     assert set(a.objects) == before - planned
     # The newest date of each retained dataset still resolves end to end.
+    checked = []
     for ds, _root in rr.RETAINED_DATASETS.items():
-        if f"archive/manifests/{ds}/2026-09-24/current.json" not in before:
+        newest = f"archive/manifests/{ds}/2026-09-25/current.json"
+        if newest not in before:
             continue  # not in this fixture
-        ptr = json.loads(a.objects[f"archive/manifests/{ds}/2026-09-25/current.json"])
+        ptr = json.loads(a.objects[newest])
         assert ptr["object_key"] in a.objects
+        checked.append(ds)
+    assert checked == ["prices/screener"]
 
 
 def test_a_payload_still_named_by_a_kept_date_is_not_deleted():
     """A kept manifest naming a dropped date's payload keeps that payload."""
     a = FakeArchive()
     for i, d in enumerate(SEP[:-1]):
-        publish(a, "prices/yahoo", "archive/prices/yahoo", d, i)
-    dropped_obj = "archive/prices/yahoo/2026-09-01/revisions/%s/file.parquet" % SHA.format(0)
+        publish(a, "prices/screener", "archive/prices/screener", d, i)
+    dropped_obj = "archive/prices/screener/2026-09-01/revisions/%s/file.parquet" % SHA.format(0)
     # The newest date (always kept) re-publishes the very same payload.
-    publish(a, "prices/yahoo", "archive/prices/yahoo", SEP[-1], 0, object_key=dropped_obj)
-    plan = rr.plan_dataset(a, "prices/yahoo", "archive/prices/yahoo", dict(a.list_objects("")))
+    publish(a, "prices/screener", "archive/prices/screener", SEP[-1], 0, object_key=dropped_obj)
+    plan = rr.plan_dataset(a, "prices/screener", "archive/prices/screener", dict(a.list_objects("")))
     assert "2026-09-01" in plan.drop
     assert dropped_obj not in plan.delete_keys
     # Its pointer and manifest still go.
-    assert "archive/manifests/prices/yahoo/2026-09-01/current.json" in plan.delete_keys
+    assert "archive/manifests/prices/screener/2026-09-01/current.json" in plan.delete_keys
 
 
 def test_a_manifest_pointing_outside_its_dataset_is_refused():
     a = FakeArchive()
     for i, d in enumerate(SEP):
-        publish(a, "prices/yahoo", "archive/prices/yahoo", d, i)
-    stray = "archive/prices/screener/2026-09-01/revisions/x/file.parquet"
-    publish(a, "prices/yahoo", "archive/prices/yahoo", "2026-09-01", 77, object_key=stray)
-    plan = rr.plan_dataset(a, "prices/yahoo", "archive/prices/yahoo", dict(a.list_objects("")))
+        publish(a, "prices/screener", "archive/prices/screener", d, i)
+    stray = "archive/prices/nse_long_close/2026-09-01/revisions/x/file.parquet"
+    publish(a, "prices/screener", "archive/prices/screener", "2026-09-01", 77, object_key=stray)
+    plan = rr.plan_dataset(a, "prices/screener", "archive/prices/screener", dict(a.list_objects("")))
     assert plan.refused and stray not in plan.delete_keys
 
 
@@ -161,52 +167,53 @@ def _revisions(a, dataset, as_of):
 
 
 def _republished_archive():
-    """Every date published once, then the newest date republished twice."""
+    """Every date published once, then the newest date republished twice, on prices/screener: the
+    kept-date rules are for retained datasets (S264 T03-009: these used retired prices/yahoo's name)."""
     a = FakeArchive()
     for i, d in enumerate(SEP):
-        publish(a, "prices/yahoo", "archive/prices/yahoo", d, i, size=1000,
+        publish(a, "prices/screener", "archive/prices/screener", d, i, size=1000,
                 created_at=f"{d}T10:00:00+00:00")
     for n, hour in ((101, 11), (102, 12)):
-        publish(a, "prices/yahoo", "archive/prices/yahoo", "2026-09-25", n, size=1000,
+        publish(a, "prices/screener", "archive/prices/screener", "2026-09-25", n, size=1000,
                 created_at=f"2026-09-25T{hour}:00:00+00:00")
     return a
 
 
 def test_a_kept_date_keeps_only_its_newest_revision():
     a = _republished_archive()
-    plan = rr.plan_dataset(a, "prices/yahoo", "archive/prices/yahoo", dict(a.list_objects("")))
-    root = "archive/prices/yahoo/2026-09-25/revisions"
-    old = [f"archive/manifests/prices/yahoo/2026-09-25/revisions/{SHA.format(n)}.json"
+    plan = rr.plan_dataset(a, "prices/screener", "archive/prices/screener", dict(a.list_objects("")))
+    root = "archive/prices/screener/2026-09-25/revisions"
+    old = [f"archive/manifests/prices/screener/2026-09-25/revisions/{SHA.format(n)}.json"
            for n in (len(SEP) - 1, 101)]
     assert sorted(plan.superseded) == old
     for n in (len(SEP) - 1, 101):
         assert f"{root}/{SHA.format(n)}/file.parquet" in plan.delete_keys
     newest = f"{root}/{SHA.format(102)}/file.parquet"
     assert newest not in plan.delete_keys
-    assert "archive/manifests/prices/yahoo/2026-09-25/current.json" not in plan.delete_keys
+    assert "archive/manifests/prices/screener/2026-09-25/current.json" not in plan.delete_keys
 
     # After applying, both ways of reading the date give the same revision.
     rr.apply_plan(a, [plan])
-    assert _revisions(a, "prices/yahoo", "2026-09-25") == [
-        f"archive/manifests/prices/yahoo/2026-09-25/revisions/{SHA.format(102)}.json"]
-    ptr = json.loads(a.objects["archive/manifests/prices/yahoo/2026-09-25/current.json"])
+    assert _revisions(a, "prices/screener", "2026-09-25") == [
+        f"archive/manifests/prices/screener/2026-09-25/revisions/{SHA.format(102)}.json"]
+    ptr = json.loads(a.objects["archive/manifests/prices/screener/2026-09-25/current.json"])
     assert ptr["object_key"] == newest and newest in a.objects
 
 
 def test_the_revision_current_json_names_is_kept_even_if_not_newest():
     """A newer manifest whose pointer was never moved (a failed publish): keep both."""
     a = _republished_archive()
-    publish(a, "prices/yahoo", "archive/prices/yahoo", "2026-09-25", 103,
+    publish(a, "prices/screener", "archive/prices/screener", "2026-09-25", 103,
             created_at="2026-09-25T13:00:00+00:00", move_pointer=False)
-    plan = rr.plan_dataset(a, "prices/yahoo", "archive/prices/yahoo", dict(a.list_objects("")))
-    kept = set(_revisions(a, "prices/yahoo", "2026-09-25")) - set(plan.superseded)
+    plan = rr.plan_dataset(a, "prices/screener", "archive/prices/screener", dict(a.list_objects("")))
+    kept = set(_revisions(a, "prices/screener", "2026-09-25")) - set(plan.superseded)
     assert {k.rsplit("/", 1)[-1][:-5] for k in kept} == {SHA.format(102), SHA.format(103)}
 
 
 def test_a_kept_date_that_cannot_be_ordered_is_left_whole():
     a = _republished_archive()
-    publish(a, "prices/yahoo", "archive/prices/yahoo", "2026-09-25", 104, created_at=None)
-    plan = rr.plan_dataset(a, "prices/yahoo", "archive/prices/yahoo", dict(a.list_objects("")))
+    publish(a, "prices/screener", "archive/prices/screener", "2026-09-25", 104, created_at=None)
+    plan = rr.plan_dataset(a, "prices/screener", "archive/prices/screener", dict(a.list_objects("")))
     assert plan.superseded == []
     assert not [k for k in plan.delete_keys if "/2026-09-25/" in k]
     assert plan.skipped and "created_at" in plan.skipped[0]
@@ -216,11 +223,11 @@ def test_a_kept_date_that_cannot_be_ordered_is_left_whole():
 
 def test_a_pointer_without_manifest_key_is_resolved_by_revision_sha():
     a = _republished_archive()
-    ptr_key = "archive/manifests/prices/yahoo/2026-09-25/current.json"
+    ptr_key = "archive/manifests/prices/screener/2026-09-25/current.json"
     ptr = json.loads(a.objects[ptr_key])
     del ptr["manifest_key"]
     a.put(ptr_key, json.dumps(ptr).encode())
-    plan = rr.plan_dataset(a, "prices/yahoo", "archive/prices/yahoo", dict(a.list_objects("")))
+    plan = rr.plan_dataset(a, "prices/screener", "archive/prices/screener", dict(a.list_objects("")))
     assert len(plan.superseded) == 2 and not plan.skipped
 
 

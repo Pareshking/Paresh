@@ -305,4 +305,4 @@ def test_mtd_runs_from_last_month_end_or_from_this_months_fill():
             assert row["MTD %"] == pytest.approx(now / px.loc[prior, row["Symbol"]] - 1)
             seen_carried = True
     assert seen_carried, "fixture must carry a name into the month"
-    assert seen_new or seen_carried
+    assert seen_new, "fixture must buy a name at this month's fill"

@@ -1,11 +1,14 @@
 """Changed src/ or r2/ code is reloaded without restarting the process."""
 
 import os
+from pathlib import Path
 import time
 import threading
 import types
 
 from src.core import code_reload as cr
+
+APP = Path(__file__).resolve().parents[1] / "app.py"
 
 
 def _module(name, path):
@@ -61,7 +64,7 @@ def test_a_module_first_seen_after_its_file_changed_is_not_missed(tmp_path, monk
 
 
 def test_app_py_calls_the_reloader_before_and_after_its_imports():
-    src = open("app.py", encoding="utf-8").read()
+    src = APP.read_text(encoding="utf-8")
     first_src_import = src.index("from src.core import startup_metrics")
     assert src.index("reload_if_changed()") < first_src_import
     assert src.index("mark_loaded()") > src.rindex("from src.ui.views")
@@ -70,7 +73,7 @@ def test_app_py_calls_the_reloader_before_and_after_its_imports():
 def test_app_py_marks_the_baseline_in_the_code_reload_now_loaded():
     """A reload drops code_reload too; app_source and app_pack import it afresh, so the
     baseline must go into that copy, not the dropped one bound at the top (S264 C01-015)."""
-    src = open("app.py", encoding="utf-8").read()
+    src = APP.read_text(encoding="utf-8")
     rebind = 'mark_loaded = getattr(sys.modules.get("src.core.code_reload"), "mark_loaded", mark_loaded)'
     assert src.index("_code_reloaded = reload_if_changed()") < src.index(rebind)
     assert src.index(rebind) < src.index("mark_loaded()  # the baseline")
@@ -80,7 +83,7 @@ def test_app_py_declares_its_code_current_only_after_the_reload_check():
     """QA run 580: a push that only ADDED src/core/code_reload.py reloaded
     nothing, so loaded_revision kept naming the start build and QA reported
     a new, running file as stale."""
-    src = open("app.py", encoding="utf-8").read()
+    src = APP.read_text(encoding="utf-8")
     assert src.index("metrics.mark_code_current()") > src.index("mark_loaded()")
 
 

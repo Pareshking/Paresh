@@ -3,7 +3,8 @@
 Every repair before this one was guarded on the key being ABSENT. That cannot
 fix a key which is PRESENT and wrong -- and a phone left open on this app for a
 week is exactly a session with present, wrong keys. This runs the real
-`app.py`, not a probe.
+`app.py`, not a probe, on the committed data/ like the other AppTest runs of
+it: a failure can come from that data, so read `at.exception` first.
 
 These assert BEHAVIOUR, not storage. An earlier version of this file asserted
 that `st.session_state["cfg_w1"]` equalled the default, which pinned the

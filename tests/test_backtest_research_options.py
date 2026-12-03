@@ -7,6 +7,8 @@ the last trade (checked on the real 2010 history before merge: equity curve
 and all 5,800 trades identical).
 """
 
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -82,18 +84,42 @@ def test_a_sale_on_the_ath_gate_says_so():
 
 # ── The page ─────────────────────────────────────────────────────────────────
 
+VIEW = Path(__file__).resolve().parents[1] / "src" / "ui" / "views" / "backtest_view.py"
+FORM_PROBE = Path(__file__).with_name("_backtest_form_probe_app.py")
+
+SETTING_KEYS = ("bt_top_n", "bt_keep_rank", "bt_rebal_days", "bt_weight_scheme", "bt_cost", "bt_ema_period",
+                "bt_exit_ema", "bt_52w_off", "bt_exit_52w", "bt_ath_off", "bt_exit_ath", "bt_score",
+                "btw_1", "btw_2", "btw_3", "btw_4", "btw_5", "bt_hist_index", "bt_hist_months", "bt_hist_floor",
+                "bt_rebalance_rule", "bt_hold_cap", "bt_ath_years", "bt_score_skip")
+
+
 def _view():
-    return open("src/ui/views/backtest_view.py", encoding="utf-8").read()
+    return VIEW.read_text(encoding="utf-8")
+
+
+def _form(session: dict | None = None):
+    """The settings form rendered alone in AppTest (S264 T01-014: the checks read the widgets, not the source)."""
+    from streamlit.testing.v1 import AppTest
+    at = AppTest.from_file(str(FORM_PROBE), default_timeout=60)
+    for k, v in (session or {}).items():
+        at.session_state[k] = v
+    at.run()
+    assert not at.exception, at.exception
+    return at
+
+
+def _form_ids(at) -> dict:
+    """Each input widget's key and the form it sits in ("" = outside every form)."""
+    return {w.key: w.proto.form_id for kind in ("number_input", "selectbox", "select_slider", "slider", "radio")
+            for w in getattr(at, kind)}
 
 
 def test_every_setting_sits_inside_the_apply_form():
+    ids = _form_ids(_form())
+    for key in SETTING_KEYS:
+        assert ids.get(key) == "bt_settings", key
+    assert set(ids.values()) == {"bt_settings"}, "a setting outside the form reruns on every change"
     src = _view()
-    form = src[src.index("def _settings_form("):src.index("def is_default(")]
-    body = form[form.index('with st.form("bt_settings"'):form.index("st.form_submit_button(")]
-    for key in ("bt_top_n", "bt_keep_rank", "bt_rebal_days", "bt_weight_scheme", "bt_cost",
-                "bt_ema_period", "bt_exit_ema", "bt_52w_off", "bt_exit_52w", "bt_ath_off",
-                "bt_exit_ath", "bt_score", "btw_", "bt_hist_index", "bt_hist_months", "bt_hist_floor"):
-        assert key in body, key
     page = src[src.index("def render_backtest_view("):]
     assert "st.popover(" not in page, "a setting outside the form reruns on every change"
 
@@ -115,16 +141,36 @@ def test_no_in_sample_recommendation_and_the_defaults_stay():
     assert "r = rule_settings.rules()" in form or "r = rule_settings.rules()" in _view()
 
 
-def test_the_options_reach_the_backtest():
-    src = _view()
-    call = src[src.index("res = run_backtest("):]
-    call = call[:call.index("queued.empty()")]
-    assert "**engine_kwargs(s)" in call
-    kw = src[src.index("def engine_kwargs("):src.index("SCORE_LABELS")]
-    for arg in ('ema_period=s["ema_period"]', 'high_pct=s["high_pct"]', 'score_method=s["score_method"]',
-                'ath_pct=s["ath_pct"]', 'exit_ema_period=s["exit_ema_period"]', 'exit_high_pct=s["exit_high_pct"]',
-                'score_skip=int(s.get("score_skip") or 0)'):
-        assert arg in kw
+# Settings with a distinct value each, so a keyword wired to the wrong setting shows.
+_SETTINGS = dict(top_n=23, rebal_freq=17, weight_method="Inverse Volatility", weights=(0.1, 0.2, 0.3, 0.25, 0.15),
+                 cost_bps=12.0, buffer_n=77, ema_period=33, high_pct=0.71, score_method="return", ath_pct=0.66,
+                 ath_min_years=2.5, exit_ema_period=44, exit_high_pct=0.61, exit_ath_pct=0.55, score_skip=5,
+                 rule="live", hold_cap=0.20)
+_TO_ENGINE = dict(top_n="top_n", rebal_freq="rebal_freq", weight_method="weight_method", config_weights="weights",
+                  cost_bps="cost_bps", buffer_n="buffer_n", ema_period="ema_period", high_pct="high_pct",
+                  score_method="score_method", ath_pct="ath_pct", ath_min_years="ath_min_years",
+                  exit_ema_period="exit_ema_period", exit_high_pct="exit_high_pct", exit_ath_pct="exit_ath_pct",
+                  score_skip="score_skip", hold_cap="hold_cap")
+
+
+def _page_run_keywords(monkeypatch, settings: dict) -> dict:
+    """The keywords the page's own run (backtest_view._run) hands run_backtest, captured."""
+    from src.ui.views import backtest_view as bv
+
+    seen: dict = {}
+    monkeypatch.setattr(bv, "run_backtest", lambda *a, **k: seen.update(k) or {})
+    monkeypatch.setattr(bv.compute_gate, "busy", lambda: False)
+    h = {"close": _prices(30, 3), "close_fingerprint": "probe", "traded_value": None, "membership": {},
+         "sector_map": {}, "months": None, "start": pd.Period("2022-01", "M"), "floor": 0.0}
+    bv._run(settings, h, pd.Series(dtype=float), 0.10, 0.30)
+    return seen
+
+
+def test_the_options_reach_the_backtest(monkeypatch):
+    """S264 T01-014: the page's run is called and what reaches run_backtest is read, not the source text."""
+    seen = _page_run_keywords(monkeypatch, _SETTINGS)
+    for engine_kw, setting in _TO_ENGINE.items():
+        assert seen.get(engine_kw) == _SETTINGS[setting], engine_kw
 
 
 # ── S219-6: the new settings, and the default run unchanged ─────────────────
@@ -178,12 +224,16 @@ def test_a_new_setting_changes_the_run_and_the_settings_line():
 
 
 def test_change_the_test_remembers_whether_it_is_open():
+    from src.ui.views.backtest_view import OPEN_MIRROR
+
     src = _view()
     assert 'key="bt_change_open"' in src and "on_change=_remember_open" in src
-    assert "expanded=bool(st.session_state.get(OPEN_MIRROR))" in src
-    for key in ("bt_score_skip", "bt_hold_cap"):
-        form = src[src.index('with st.form("bt_settings"'):src.index("st.form_submit_button(")]
-        assert f'key="{key}"' in form
+    # The expander opens as the session left it (rendered, S264 T01-014).
+    assert _form().expander[0].proto.expanded is False
+    reopened = _form({OPEN_MIRROR: True})
+    assert reopened.expander[0].proto.expanded is True
+    ids = _form_ids(reopened)
+    assert ids["bt_score_skip"] == ids["bt_hold_cap"] == "bt_settings"
 
 
 # ── Separate rules for keeping a holding ─────────────────────────────────────
@@ -221,14 +271,10 @@ def test_any_number_of_holdings_and_any_keep_rank():
     assert res is not None and not res["equity_curve"].empty
 
 
-def test_the_page_passes_the_keep_rules_and_rank_to_the_backtest():
-    src = _view()
-    call = src[src.index("res = run_backtest("):src.index("queued.empty()")]
-    assert "**engine_kwargs(s)" in call
-    call = src[src.index("def engine_kwargs("):src.index("SCORE_LABELS")]
-    for arg in ('exit_ema_period=s["exit_ema_period"]', 'exit_high_pct=s["exit_high_pct"]',
-                'exit_ath_pct=s["exit_ath_pct"]', 'buffer_n=s["buffer_n"]'):
-        assert arg in call, arg
+def test_the_page_passes_the_keep_rules_and_rank_to_the_backtest(monkeypatch):
+    seen = _page_run_keywords(monkeypatch, _SETTINGS)
+    for key in ("exit_ema_period", "exit_high_pct", "exit_ath_pct", "buffer_n"):
+        assert seen.get(key) == _SETTINGS[key], key
 
 
 # ── The ATH rule waits for enough history on file (owner, 9 Oct 2026) ───────

@@ -13,6 +13,7 @@ both column sets, and the export. Run from the repo root:
 
 from __future__ import annotations
 
+import ast
 import html
 import json
 import re
@@ -22,8 +23,11 @@ from pathlib import Path
 from streamlit.testing.v1 import AppTest
 
 APP = str(Path(__file__).resolve().parents[1] / "app.py")
-MIN_NAV_LINKS = 10    # 11 pages today
-MIN_TABLE_ROWS = 500  # the table shows the full 750-name universe
+# The share of a system's members that may be unranked: a stock listed fewer than 63 sessions ago is not ranked
+# yet (momentum.MIN_OBSERVATIONS, S215; the Screener's "under 3 months of prices"), and NSE adds only a few at a
+# reconstitution. 2% is 15 of the 750 and 20 of the 1000; CI ranked 750 of 750 and 1,000 of 1,000 on 3 Dec 2026
+# (run 47028957692). Floors of 500 and 900 rows passed a ranking that had lost a third of the 750 (S264 C11-021).
+MAX_UNRANKED_SHARE = 0.02
 
 
 def _fail(msg: str) -> None:
@@ -51,6 +55,54 @@ def _startup_facts(at: AppTest) -> dict:
 
 def _elements(at: AppTest, kind: str) -> list:
     return [e for e in at.main if getattr(e, "type", "") == kind]
+
+
+def _app_page_titles(source: str | None = None) -> list[str]:
+    """The titles of app.py's `_PAGES`, read from its syntax tree: the pages the menu must offer."""
+    tree = ast.parse(source if source is not None else Path(APP).read_text(encoding="utf-8"))
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(getattr(t, "id", "") == "_PAGES" for t in node.targets):
+            return [kw.value.value for call in getattr(node.value, "elts", []) for kw in getattr(call, "keywords", [])
+                    if kw.arg == "title" and isinstance(kw.value, ast.Constant)]
+    _fail("app.py has no _PAGES list to check the menu against")
+    return []
+
+
+def _check_menu(at: AppTest, pages: list[str]) -> None:
+    """The menu lists every page of the app once (S264 C11-021: at least 10 of all page links passed a menu that
+    lost a page, since the desktop row repeats most of them)."""
+    menus = [b for b in at.main if getattr(b, "type", "") == "popover"
+             and any(getattr(e, "type", "") == "page_link" for e in b)]
+    if len(menus) != 1:
+        _fail(f"{len(menus)} menus of page links, expected one")
+    links = [e.proto.label for e in menus[0] if getattr(e, "type", "") == "page_link"]
+    print(f"Menu links: {len(links)} for the app's {len(pages)} pages")
+    if sorted(links) != sorted(pages):
+        _fail(f"the menu lists {links}, the app's pages are {pages}")
+
+
+def _ranked_on_page(at: AppTest) -> int:
+    """The Screener's own count, "N stocks ranked; ..." (ranking_view.data_line, the length of the ranking)."""
+    for e in _elements(at, "html"):
+        found = re.search(r"([\d,]+) stocks? ranked;", html.unescape(str(getattr(e.proto, "body", ""))))
+        if found:
+            return int(found.group(1).replace(",", ""))
+    _fail("the Screener does not say how many stocks it ranked")
+    return 0
+
+
+def _check_ranked(table: str, rows: int, ranked: int, universe: object) -> None:
+    """Every ranked stock is a row of the table, and the ranking covers the system's members (the app's own
+    universe_symbols fact) less at most MAX_UNRANKED_SHARE of them."""
+    print(f"{table} rows: {rows}; ranked: {ranked} of {universe} members")
+    if not isinstance(universe, int) or universe <= 0:
+        _fail(f"the app did not record its universe size (universe_symbols={universe!r})")
+    if rows != ranked:
+        _fail(f"{rows} {table} rows, but the page says {ranked} stocks are ranked")
+    if ranked > universe:
+        _fail(f"{ranked} stocks ranked, more than the {universe} members")
+    if universe - ranked > int(universe * MAX_UNRANKED_SHARE):
+        _fail(f"{ranked} of {universe} members ranked; at most {int(universe * MAX_UNRANKED_SHARE)} may be unranked")
 
 
 def _open_stock(symbol: str, page_hash: str | None) -> tuple[AppTest, list[dict]]:
@@ -118,10 +170,11 @@ def _check_requirements(text: str, doc_name: str = "DASHBOARD_REQUIREMENTS.md", 
         if not all(any(m.strip().lower() in low for m in part.split("|")) for part in cells[4].split(" + ")):
             missing.append(f"{cells[0]}: {cells[1]}")
     order_line = next((ln for ln in doc.splitlines() if ln.startswith("Order:")), None)
-    order = ([o.strip().lower() for o in order_line[6:].split("→")] if order_line else
-             ["1 · the book this month", "2 · what happens on", "3 · is momentum still working?", "4 · money flows",
-              "5 · size, and where momentum works", "6 · where the book is strong and weak",
-              "at a glance"])
+    if order_line is None:
+        # The approved order lives in the doc; the Dashboard titles once held here as a fallback went stale
+        # unread (S264 C11-021).
+        _fail(f"{doc_name} has no Order: line, so the {page}'s section order cannot be checked")
+    order = [o.strip().lower() for o in order_line[6:].split("→")]
     pos = 0
     for o in order:
         i = low.find(o, pos)
@@ -155,15 +208,17 @@ def _check_portfolio(at: AppTest, nav: list) -> None:
     _check_requirements(_page_text(at), "PORTFOLIO_REQUIREMENTS.md", "Portfolio")
 
 
-MIN_1000_ROWS = 900  # the Nifty 1000, less members still being priced (S175): more than the 750's
-
-
-def _check_nifty_1000() -> None:
+def _check_nifty_1000(members_750: object) -> None:
     """The Screener with ?sys=1000 ranks the Nifty 1000, not the 750 (S194 L5: no check opened it)."""
     at = AppTest.from_file(APP, default_timeout=900)
     at.query_params["sys"] = "1000"
     at.run(timeout=900)
     _check_clean(at, "first load, ?sys=1000")
+    # The facts are process-wide, so universe_symbols is this run's last load: the 1000's members, or the 750's
+    # when the 1000 failed and the app fell back to it with a warning only.
+    universe = _startup_facts(at).get("universe_symbols")
+    if not isinstance(universe, int) or not isinstance(members_750, int) or universe <= members_750:
+        _fail(f"?sys=1000 loaded {universe!r} members, not more than the 750's {members_750!r}")
     screener = [e for e in _elements(at, "page_link") if e.proto.label == "Screener"]
     if not screener:
         _fail("no Screener link in the navigation (?sys=1000)")
@@ -171,9 +226,7 @@ def _check_nifty_1000() -> None:
     at.run(timeout=900)
     _check_clean(at, "Screener, ?sys=1000")
     rows = max((f.proto.srcdoc.count("<tr data-stock=") for f in _elements(at, "iframe")), default=0)
-    print(f"Nifty 1000 ranking table rows: {rows}")
-    if rows < MIN_1000_ROWS:
-        _fail(f"{rows} Nifty 1000 ranking rows, expected at least {MIN_1000_ROWS}")
+    _check_ranked("Nifty 1000 ranking table", rows, _ranked_on_page(at), universe)
 
 
 def main() -> int:
@@ -187,8 +240,7 @@ def main() -> int:
 
     nav = _elements(at, "page_link")
     print(f"Navigation links: {len(nav)}")
-    if len(nav) < MIN_NAV_LINKS:
-        _fail(f"{len(nav)} navigation links, expected at least {MIN_NAV_LINKS}")
+    _check_menu(at, _app_page_titles())
 
     # The first page is the Dashboard since 7 Nov 2026 (owner), rebuilt on
     # 20 Nov (S149): check it drew the book's month and the rebalance plan,
@@ -211,9 +263,8 @@ def main() -> int:
     # it, so column sorting sees all of them.
     frames = _elements(at, "iframe")
     rows = max((f.proto.srcdoc.count("<tr data-stock=") for f in frames), default=0)
-    print(f"Ranking table rows: {rows}")
-    if rows < MIN_TABLE_ROWS:
-        _fail(f"{rows} ranking table rows, expected at least {MIN_TABLE_ROWS}")
+    ranked = _ranked_on_page(at)
+    _check_ranked("Ranking table", rows, ranked, facts.get("universe_symbols"))
 
     downloads = [b.label for b in at.get("download_button")]
     if not any(label.startswith("Export CSV") for label in downloads):
@@ -224,12 +275,10 @@ def main() -> int:
     _check_clean(at, "Full Quant table")
     frames = _elements(at, "iframe")
     wide = max((f.proto.srcdoc.count('<tr data-stock=') for f in frames), default=0)
-    print(f"Full Quant table rows: {wide}")
-    if wide < MIN_TABLE_ROWS:
-        _fail(f"{wide} Full Quant rows, expected at least {MIN_TABLE_ROWS}")
+    _check_ranked("Full Quant table", wide, ranked, facts.get("universe_symbols"))
 
     _check_stock_links(at)
-    _check_nifty_1000()
+    _check_nifty_1000(facts.get("universe_symbols"))
 
     print("HEADLESS_STREAMLIT_SMOKE=PASS")
     return 0

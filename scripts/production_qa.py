@@ -92,6 +92,16 @@ def _stale_modules(loaded: str | None, served: str | None) -> list[str]:
     Only src/ counts: app.py is re-read every run, scripts/ and docs/ never
     reach the process, and a requirements.txt change restarts it anyway.
     Empty when there is nothing to compare or git cannot answer.
+
+    This is a wiring check, not a check of what is running (S264 C12-007).
+    `loaded` is startup_metrics.LOADED_REVISION, which app.py's module-level
+    `metrics.mark_code_current()` moves to disk's revision on every run, after
+    src.core.code_reload has checked the loaded modules. So the two differ
+    only when app.py no longer calls it (or the reloader before it), or the
+    page was drawn by a process that has not rerun app.py since the pull. A
+    module the reloader failed to reload is not seen here: that is covered by
+    tests/test_code_reload.py, and comparing what code_reload actually holds
+    (its per-file stamps) would need code_reload to publish them.
     """
     loaded = (loaded or "").strip().lower()
     served = (served or "").strip().lower()

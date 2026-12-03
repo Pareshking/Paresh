@@ -3,6 +3,7 @@ import re
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from src.engine import market_questions as mq
 from src.ui import record_line as rl
@@ -24,7 +25,12 @@ def test_facts_find_the_extremes_and_the_middle_half():
     x = rl.facts(_series())
     assert x["hi"] == 35.0 and x["hi_d"] == _series().index[100]
     assert x["lo"] == 12.0 and x["lo_d"] == _series().index[400]
-    assert x["q25"] < x["now"] or x["now"] <= x["q25"]
+    # The middle half is the record's own quartiles, recomputed with numpy (S264 T03-024: this line
+    # read "q25 < now or now <= q25", true for any two numbers).
+    s = _series()
+    assert x["q25"] == pytest.approx(np.percentile(s.to_numpy(), 25))
+    assert x["q75"] == pytest.approx(np.percentile(s.to_numpy(), 75))
+    assert x["q25"] < x["q75"] and x["now"] == s.iloc[-1]
     assert x["ago"] is not None
 
 

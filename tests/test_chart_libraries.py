@@ -1,5 +1,9 @@
 """Chart libraries are served once from ./static, not copied into each frame (audit F60)."""
+from pathlib import Path
+
 from src.ui import lw_chart
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_libraries_are_in_the_static_folder():
@@ -16,5 +20,5 @@ def test_frames_load_the_library_by_address_with_a_pinned_fallback():
 
 def test_streamlit_serves_the_static_folder():
     import tomllib
-    with open(".streamlit/config.toml", "rb") as f:
+    with open(ROOT / ".streamlit" / "config.toml", "rb") as f:
         assert tomllib.load(f)["server"]["enableStaticServing"] is True

@@ -12,11 +12,27 @@ import subprocess
 from src.core.build_info import deployed_revision
 
 
-def test_revision_matches_git():
-    expected = subprocess.run(
-        ["git", "rev-parse", "HEAD"], capture_output=True, text=True
-    ).stdout.strip()
-    assert deployed_revision() == expected
+def _git(repo, *args: str) -> str:
+    env = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid", "GIT_COMMITTER_NAME": "t",
+           "GIT_COMMITTER_EMAIL": "t@example.invalid", "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1",
+           "PATH": __import__("os").environ.get("PATH", "")}
+    return subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True, check=True, env=env).stdout.strip()
+
+
+def test_revision_matches_git(tmp_path):
+    """Against a repository git itself wrote, not this checkout (S264 T01-019: a tarball, a shallow or
+    detached clone made this test about the machine, and a failed `git` call compared against "")."""
+    _git(tmp_path, "init", "-q", "-b", "main")
+    (tmp_path / "f.txt").write_text("one")
+    _git(tmp_path, "add", "f.txt")
+    _git(tmp_path, "commit", "-q", "-m", "one")
+    assert deployed_revision(str(tmp_path)) == _git(tmp_path, "rev-parse", "HEAD")
+    (tmp_path / "f.txt").write_text("two")
+    _git(tmp_path, "commit", "-q", "-am", "two")
+    _git(tmp_path, "pack-refs", "--all")          # as a fresh clone stores them
+    assert deployed_revision(str(tmp_path)) == _git(tmp_path, "rev-parse", "HEAD")
+    _git(tmp_path, "checkout", "-q", "--detach", "HEAD~1")
+    assert deployed_revision(str(tmp_path)) == _git(tmp_path, "rev-parse", "HEAD")
 
 
 def test_detached_head_sha_is_read_directly(tmp_path):

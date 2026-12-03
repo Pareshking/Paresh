@@ -213,7 +213,16 @@ def test_index_closes_read_the_bundle_index_rows():
     assert bs.index_closes(prices) == {"nifty500": 21857.75, "nifty50": 22421.95}
 
 
-def test_the_committed_benchmark_file_is_daily_and_recent():
+@pytest.mark.live_data
+def test_the_committed_benchmark_file_is_daily():
+    """An audit of the committed data/benchmarks.csv (the nightly sync rewrites it), not of the code.
+
+    Its recency is not asserted here (S264 T02-012: the name said "recent" and nothing checked it).
+    A test cannot: it runs on every commit, old ones too, and conftest's rule for data/ tests is
+    "never the latest value". The file's age is checked where it is acted on:
+    scripts/data_catchup.check against src/core/datasets.py (data/benchmarks.csv, daily, the session
+    due by 22:30 IST), twice a day, dispatching daily_sync or naming the file in an issue, and the
+    Configuration page's "Files the pages read" table."""
     frame = bs.read()
     assert not frame.empty, "data/benchmarks.csv is missing"
     n500 = frame["nifty500"].dropna()
@@ -241,7 +250,9 @@ def test_source_rank_nse_then_ss_then_screener():
     assert bs.merge(row("ss", 2.0), row("nse", 3.0)).iloc[0]["source"] == "nse"
 
 
+@pytest.mark.live_data
 def test_the_benchmark_is_daily_for_the_whole_backtest_window():
+    """An audit of the committed file: no gap longer than a long weekend in its last five years."""
     s = bs.read()["nifty500"].dropna()
     recent = s[s.index >= s.index[-1] - pd.DateOffset(years=5)]
     assert recent.index.to_series().diff().dt.days.max() <= 6, "a gap longer than a long weekend"
@@ -258,7 +269,9 @@ def test_kaggle_rows_rank_below_nse_and_ss_but_above_screener():
     assert bs.merge(row("screener", 1.0), row("kaggle", 2.0)).iloc[0]["source"] == "kaggle"
 
 
+@pytest.mark.live_data
 def test_the_benchmark_reaches_back_before_the_2010_ranking():
+    """An audit of the committed file: daily from 2009, before the first 2010 ranking."""
     s = bs.read()["nifty500"].dropna()
     assert s.index[0] <= pd.Timestamp("2009-01-02")
     assert (s.index.year == 2009).sum() >= 240        # daily through 2009

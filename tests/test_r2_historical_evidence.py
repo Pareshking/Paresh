@@ -4,7 +4,9 @@ import json
 from pathlib import Path
 
 import pandas as pd
+import pytest
 
+from scripts import r2_historical_evidence_bootstrap as boot
 from scripts.r2_publish import describe_parquet
 from scripts.r2_historical_evidence_bootstrap import (
     INDEX_FILES,
@@ -103,6 +105,51 @@ def test_confirmed_trading_sessions_preserve_sparse_source_contract(tmp_path):
     assert frame["date"].dt.strftime("%Y-%m-%d").tolist() == expected_dates
 
 
+def _small_repo(tmp_path, monkeypatch, files: dict) -> Path:
+    """A repository of a few hand-written data files, which the builders read instead of data/ (S264 T03-005)."""
+    root = tmp_path / "repo"
+    files = {"data/indices_sync_meta.json": {"timestamp": "2026-11-21T03:05:00+05:30"}, **files}
+    for rel, payload in files.items():
+        path = root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(payload), encoding="utf-8")
+    monkeypatch.setattr(boot, "ROOT", root)
+    out = tmp_path / "out"
+    out.mkdir()
+    return out
+
+
+def test_trading_sessions_from_a_small_file_are_sorted_unique_and_stamped(tmp_path, monkeypatch):
+    out = _small_repo(tmp_path, monkeypatch, {"data/nse_trading_days.json": {
+        "source": "NSE bhavcopy", "trading_days": ["2026-11-20", "2026-11-18", "2026-11-20"]}})
+    frame = pd.read_parquet(boot.build_trading_sessions(out))
+    assert frame["date"].dt.strftime("%Y-%m-%d").tolist() == ["2026-11-18", "2026-11-20"]
+    assert set(frame["source"]) == {"NSE bhavcopy"} and set(frame["market"]) == {"NSE"}
+    assert set(frame["evidence_date"]) == {"2026-11-21"}       # the sync date, not the last session
+
+
+def test_no_confirmed_trading_session_stops_the_build(tmp_path, monkeypatch):
+    out = _small_repo(tmp_path, monkeypatch, {"data/nse_trading_days.json": {"trading_days": []}})
+    with pytest.raises(RuntimeError, match="no confirmed NSE trading sessions"):
+        boot.build_trading_sessions(out)
+
+
+def test_corporate_actions_from_a_small_log_keep_when_each_was_seen(tmp_path, monkeypatch):
+    out = _small_repo(tmp_path, monkeypatch, {"data/corporate_actions_log.json": {"events": {
+        "AAA|2026-10-01": {"symbol": "AAA", "date": "2026-10-01", "first_seen": "2026-10-03"},
+        "BBB|2026-10-05": {"symbol": "BBB", "date": "2026-10-05", "first_seen": "2026-10-05"}}}})
+    frame = pd.read_parquet(boot.build_corporate_actions(out)).set_index("symbol")
+    assert frame["event_date"].dt.strftime("%Y-%m-%d").to_dict() == {"AAA": "2026-10-01", "BBB": "2026-10-05"}
+    assert frame["evidence_date"].dt.strftime("%Y-%m-%d").to_dict() == {"AAA": "2026-10-03", "BBB": "2026-10-05"}
+    assert set(frame["evidence_uri"]) == {"repo://Pareshking/Paresh/data/corporate_actions_log.json"}
+
+
+def test_an_empty_corporate_action_log_stops_the_build(tmp_path, monkeypatch):
+    out = _small_repo(tmp_path, monkeypatch, {"data/corporate_actions_log.json": {"events": {}}})
+    with pytest.raises(RuntimeError, match="corporate-action log is empty"):
+        boot.build_corporate_actions(out)
+
+
 def test_corporate_action_evidence_has_provenance(tmp_path):
     out = tmp_path / "out"
     out.mkdir()
@@ -118,7 +165,8 @@ def test_corporate_action_evidence_has_provenance(tmp_path):
     assert frame["evidence_date"].notna().all()
 
 
-def test_build_membership_produces_all_five_research_index_histories(tmp_path):
+def test_build_membership_writes_the_five_research_indices_and_the_total_market(tmp_path):
+    """Six files: the five research indices and the legacy Total Market timeline its V1 readers use."""
     paths = build_membership(tmp_path)
     names = {path.name for path in paths}
     expected = {
@@ -129,7 +177,7 @@ def test_build_membership_produces_all_five_research_index_histories(tmp_path):
         "membership_nifty_microcap250.parquet",
         "membership_nifty_total_market.parquet",
     }
-    assert expected <= names
+    assert names == expected
     for name in expected:
         frame = pd.read_parquet(tmp_path / name)
         assert not frame.empty
@@ -139,14 +187,14 @@ def test_build_membership_produces_all_five_research_index_histories(tmp_path):
 
 
 
-def test_point_in_time_universe_contains_all_five_research_indices(tmp_path):
+def test_point_in_time_universe_holds_the_five_research_indices_and_the_total_market(tmp_path):
     build_membership(tmp_path)
     path = build_point_in_time_universe(tmp_path)
     frame = pd.read_parquet(path)
     expected = {
         "nifty50", "nifty_next50", "nifty_midcap150",
-        "nifty_smallcap250", "nifty_microcap250",
+        "nifty_smallcap250", "nifty_microcap250", "nifty_total_market",
     }
-    assert expected <= set(frame["index"])
+    assert set(frame["index"]) == expected
     assert frame["symbol"].map(lambda s: not str(s).upper().startswith("DUMMY")).all()
     assert frame[["index", "symbol", "effective_from"]].duplicated().sum() == 0

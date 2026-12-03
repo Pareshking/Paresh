@@ -3,6 +3,8 @@ import re
 import tomllib
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -56,9 +58,7 @@ def test_config_declares_the_theme_faces_that_fonts_css_holds():
 
 
 def test_serif_rules_ride_in_the_first_style_element():
-    from src.ui import theme as th
     from src.ui.tokens import FONTS, serif_face_css
-    from streamlit.elements.html import _html_only_style_tags
     css = serif_face_css((ROOT / "static" / "fonts.css").read_text())
     urls = re.findall(r"url\(([^)]+)\)", css)
     assert urls and all(u.startswith("app/static/fonts/source-serif-4-") for u in urls)
@@ -66,11 +66,27 @@ def test_serif_rules_ride_in_the_first_style_element():
     for name in ("SS4 fallback Noto", "SS4 fallback Times"):
         assert f"font-family: '{name}'" in css and f"'{name}'" in FONTS["serif"]
     assert FONTS["serif"].startswith("'Source Serif 4', 'SS4 fallback")
-    # st.html with style tags only goes to the event container: no block, and
-    # no wait for the Markdown renderer.
-    assert _html_only_style_tags("<style>x</style>" + th._PAGE_CSS)
     src = (ROOT / "src" / "ui" / "theme.py").read_text() + (ROOT / "src" / "ui" / "page_kit.py").read_text()
     assert "@import url('\"\"\" + FONTS" not in src and "EDITORIAL_FONT" not in src
+
+
+def test_the_page_css_goes_to_the_event_container():
+    """st.html of style tags alone goes to the event container: no block, and no wait for the Markdown renderer.
+
+    Read through Streamlit's private helper, as of streamlit==1.67.0 (requirements.txt). Kept apart from the font
+    tests (S264 T04-008) so an upgrade that moves the helper fails here, by name, and not the fonts; it fails
+    rather than skips, because the page's first paint depends on it: re-check the behaviour on the new version,
+    then point this at what replaced the helper."""
+    import streamlit
+
+    from src.ui import theme as th
+    try:
+        from streamlit.elements.html import _html_only_style_tags
+    except ImportError:
+        pytest.fail(f"streamlit {streamlit.__version__} has no streamlit.elements.html._html_only_style_tags "
+                    "(written against 1.67.0): check st.html of <style> alone still adds no block")
+    assert _html_only_style_tags("<style>x</style>" + th._PAGE_CSS)
+    assert not _html_only_style_tags("<style>x</style><div>y</div>")
 
 
 def test_fallback_overrides_keep_the_target_line_box():

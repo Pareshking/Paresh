@@ -1,4 +1,8 @@
+from pathlib import Path
+
 from scripts import r2_recovery_audit
+
+ROOT = Path(__file__).resolve().parents[1]
 
 def test_recovery_revalidates_every_current_pointer():
     class FakeArchive:
@@ -212,8 +216,7 @@ def test_an_old_revision_is_resolved_and_size_checked_but_not_downloaded():
 
 def test_the_weekly_run_is_bounded_and_a_full_run_can_still_be_asked_for():
     import yaml
-    from pathlib import Path
-    wf = yaml.safe_load(Path(".github/workflows/r2_recovery_audit.yml").read_text(encoding="utf-8"))
+    wf = yaml.safe_load((ROOT / ".github" / "workflows" / "r2_recovery_audit.yml").read_text(encoding="utf-8"))
     on = wf.get("on", wf.get(True))
     assert "full" in on["workflow_dispatch"]["inputs"]
     run = wf["jobs"]["recovery"]["steps"][-1]["run"]

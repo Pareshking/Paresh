@@ -11,13 +11,12 @@ with counterexamples; they do not certify anything beyond them.
 
 from __future__ import annotations
 
-import inspect
-
-
 import numpy as np
 import pandas as pd
 import pytest
 
+# The engine's own year length: the ratio pins below keep the formula but not a retyped 252 (S264 T01-010).
+from src.core.config import SESSIONS_PER_YEAR
 from src.engine import backtester as bt
 from src.engine.backtester import (
     _calendar_period_sharpe,
@@ -123,7 +122,15 @@ def test_composite_uses_winsorise_then_z_not_z_then_clip():
 
 
 def test_backtest_composite_matches_the_screener_composite():
-    """End to end: one price frame, one date, one set of scores."""
+    """End to end: one price frame, one date, one set of scores.
+
+    The screener side is the screener's own engine (MomentumEngine and
+    apply_calendar_momentum, which the ranking runs), not a composite rebuilt in
+    the test (S264 T01-006).
+    """
+    from src.engine.calendar_momentum import apply_calendar_momentum
+    from src.engine.momentum import MomentumEngine
+
     px = _universe(n=40, t=500)
     lr = np.log(px / px.shift(1))
     end = len(px) - 1
@@ -131,18 +138,12 @@ def test_backtest_composite_matches_the_screener_composite():
 
     engine = _composite_z_score(px, lr, end, windows, weights)
 
-    composite = pd.Series(0.0, index=px.columns)
-    available = pd.Series(0.0, index=px.columns)
-    for months, w in zip(windows, weights):
-        raw, _, _, _ = _calendar_period_metrics(
-            px, lr, months, latest_as_of=pd.Timestamp(px.index[-1])
-        )
-        z = _winsorised_cross_section_z(raw).iloc[end]
-        composite += z.fillna(0.0) * w
-        available += z.notna().astype(float) * w
-    expected = composite.div(available.replace(0.0, np.nan))
+    calc = MomentumEngine(px, weights=weights)
+    apply_calendar_momentum(calc)
+    assert len(calc.prices) == len(px), "the screener must score the same sessions"
+    screener = calc.momentum_scores.iloc[end]
 
-    pd.testing.assert_series_equal(engine, expected, check_names=False, rtol=1e-9)
+    pd.testing.assert_series_equal(engine, screener, check_names=False, rtol=1e-9)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -255,18 +256,14 @@ def test_sharpe_is_mean_excess_over_volatility_not_extrapolated_cagr():
     """
     res = _stats("adv_sharpe")
     stats = res["stats"]
-    daily = pd.Series(np.diff(res["equity_gross"].to_numpy()) / res["equity_gross"].to_numpy()[:-1])
-    del daily  # the net series is the one the ratio uses; recomputed below
-
     curve = res["equity_curve"].to_numpy()
     net_daily = pd.Series(curve[1:] / curve[:-1] - 1.0)
     # ddof=0: the site has one volatility convention, the population SD
     # (owner, 11 Nov 2026; docs/TRACK_RECORD.md, TODO S119). This mirrors the
     # engine deliberately -- tests/test_volatility_convention.py is what pins
     # the convention itself.
-    from src.core.config import SESSIONS_PER_YEAR as N   # the annualising base (S264 T01-017)
-    expected = (net_daily.mean() * N - stats["risk_free_rate"]) / (
-        net_daily.std(ddof=0) * np.sqrt(N)
+    expected = (net_daily.mean() * SESSIONS_PER_YEAR - stats["risk_free_rate"]) / (
+        net_daily.std(ddof=0) * np.sqrt(SESSIONS_PER_YEAR)
     )
 
     assert stats["sharpe"] == pytest.approx(expected, rel=1e-6)
@@ -289,14 +286,14 @@ def test_sortino_uses_target_semideviation_not_the_sd_of_losing_days():
     # MAR-aligned: shortfall is measured against the SAME risk-free rate the
     # numerator uses, not against zero. Two MARs in one ratio matched no
     # published Sortino.
-    rf_daily = stats["risk_free_rate"] / 252.0
+    rf_daily = stats["risk_free_rate"] / SESSIONS_PER_YEAR
     semidev = (
-        np.sqrt((np.minimum(net_daily - rf_daily, 0.0) ** 2).mean()) * np.sqrt(252)
+        np.sqrt((np.minimum(net_daily - rf_daily, 0.0) ** 2).mean()) * np.sqrt(SESSIONS_PER_YEAR)
     )
-    ann_excess = net_daily.mean() * 252 - stats["risk_free_rate"]
+    ann_excess = net_daily.mean() * SESSIONS_PER_YEAR - stats["risk_free_rate"]
     assert stats["sortino"] == pytest.approx(ann_excess / semidev, rel=1e-6)
 
-    sd_of_losers = net_daily[net_daily < 0].std() * np.sqrt(252)
+    sd_of_losers = net_daily[net_daily < 0].std() * np.sqrt(SESSIONS_PER_YEAR)
     assert semidev != pytest.approx(sd_of_losers, rel=1e-4)
 
 
@@ -311,11 +308,20 @@ def test_annualised_return_ships_the_window_it_was_extrapolated_from():
     assert np.isfinite(stats["sharpe_stderr_iid"]) and stats["sharpe_stderr_iid"] > 0
 
 
-def test_risk_free_rate_is_configuration_not_a_number_buried_in_a_ratio():
+def test_risk_free_rate_is_configuration_not_a_number_buried_in_a_ratio(monkeypatch):
+    """The ratios follow the configured rate: a changed rate moves the reported rate and the Sharpe.
+
+    A text search for "0.065" passed with 0.0650 or a new local constant (S264 T01-007).
+    """
     from src.core.config import RISK_FREE_RATE
 
-    assert _stats("adv_rf")["stats"]["risk_free_rate"] == RISK_FREE_RATE
-    assert "0.065" not in inspect.getsource(bt.run_backtest)
+    base = _stats("adv_rf")["stats"]
+    assert base["risk_free_rate"] == RISK_FREE_RATE
+    monkeypatch.setattr(bt, "RISK_FREE_RATE", RISK_FREE_RATE + 0.05)
+    moved = _stats("adv_rf_moved")["stats"]
+    assert moved["risk_free_rate"] == pytest.approx(RISK_FREE_RATE + 0.05)
+    # Sharpe's numerator is the mean excess over the rate, so it falls by 0.05 / volatility.
+    assert moved["sharpe"] == pytest.approx(base["sharpe"] - 0.05 / base["volatility"], rel=1e-6)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -418,13 +424,21 @@ def test_every_in_app_backtest_call_site_passes_point_in_time_membership():
     src/engine/membership.py exists to remove, reintroduced not by a fallback
     but by an argument nobody passed.
     """
-    from src.engine import model_record
-    from src.ui.views import backtest_view
+    import ast
+    from pathlib import Path
 
-    for module in (backtest_view, model_record):
-        source = inspect.getsource(module)
-        assert "run_backtest(" in source
-        assert "_membership=" in source, f"{module.__name__} scores against today's universe"
+    # Every call, read as syntax: a text search passed when any one call in a module (or a
+    # comment) named _membership, while the bug was three of four calls without it (S264 T01-007).
+    root = Path(__file__).resolve().parents[1]
+    calls = []
+    for path in [root / "app.py", *sorted((root / "src").rglob("*.py"))]:
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.Call) and getattr(node.func, "id", getattr(node.func, "attr", None)) == "run_backtest":
+                calls.append((path.relative_to(root).as_posix() + f":{node.lineno}", {k.arg for k in node.keywords}))
+    assert any(where.startswith("src/ui/views/backtest_view.py") for where, _ in calls), calls
+    assert any(where.startswith("src/engine/model_record.py") for where, _ in calls), calls
+    missing = [where for where, kw in calls if "_membership" not in kw]
+    assert not missing, f"run_backtest called without _membership (scores against today's universe): {missing}"
 
 
 def test_survivorship_coverage_is_counted_and_available_to_the_ui():
@@ -432,7 +446,7 @@ def test_survivorship_coverage_is_counted_and_available_to_the_ui():
     res = run_backtest("adv_pit", px, top_n=20, _benchmark_close=_benchmark(px))
     stats = res["stats"]
     covered = stats["pit_periods"] + stats["current_universe_periods"]
-    assert covered == stats["n_periods"] or covered >= 1
+    assert covered == stats["n_periods"] and covered >= 1
     # With no membership history supplied, every period must be counted as
     # current-universe rather than quietly presented as point-in-time.
     assert stats["pit_periods"] == 0
@@ -467,9 +481,8 @@ def test_a_52_week_high_needs_52_weeks_of_history():
     ranked #1 -- while the backtester, which has always used
     rolling(252, min_periods=126), refused to compute one and excluded it.
     Two definitions of one filter, disagreeing precisely on recent listings.
+    (The backtester's window is the calendar year now, `_rolling_high_at`.)
     """
-    from src.core.config import HIGH_52W_MIN_OBSERVATIONS
-
     T = 500
     idx = pd.bdate_range("2024-06-03", periods=T)
     rng = np.random.default_rng(3)
@@ -495,7 +508,7 @@ def test_a_52_week_high_needs_52_weeks_of_history():
 
     # And the screener now agrees with the backtester's own definition.
     # The backtester's own high today (the calendar year, at least HIGH_52W_MIN_OBSERVATIONS closes), not a retyped
-    # rolling(252) (S264 T01-017).
+    # rolling(252) (S264 T01-010, T01-017).
     bt_high = bt._rolling_high_at(px, len(px) - 1)
     assert HIGH_52W_MIN_OBSERVATIONS > 70      # the IPO's 70 sessions are short of it
     assert pd.isna(bt_high["IPO"])
@@ -551,6 +564,24 @@ def test_rank_delta_is_measured_against_the_same_population():
     assert r["Rank (-1M)"].max() <= r["Rank"].max()
 
 
+def _screener_rows(at) -> list[str]:
+    """The symbols the Screener's table draws, in its frame."""
+    import re
+
+    frames = [e for e in at.main if getattr(e, "type", "") == "iframe"]
+    return sorted({s for f in frames for s in re.findall(r'<tr data-stock="([^"]+)"', f.proto.srcdoc)})
+
+
+def _screener_probe():
+    from pathlib import Path
+
+    from streamlit.testing.v1 import AppTest
+
+    at = AppTest.from_file(str(Path(__file__).parent / "_screener_probe_app.py"), default_timeout=120).run()
+    assert not at.exception, [e.value[:300] for e in at.exception]
+    return at
+
+
 def test_every_index_filter_option_matches_something():
     """6 of 11 options returned an empty screener.
 
@@ -559,44 +590,34 @@ def test_every_index_filter_option_matches_something():
     "NIFTY 500" the app does not load as a constituent index at all -- and the
     filter matched by substring, so selecting "NIFTY 50" filtered for a string
     that appears nowhere in the data.
+
+    Driven through the real render_ranking_view (tests/_screener_probe_app.py):
+    the test re-implemented the view's label map and match until 3 Dec 2026
+    (S264 T01-005).
     """
-    from src.core.config import SHORT_FORMS
-
-    tag_to_name = {short: long for long, short in SHORT_FORMS.items() if short}
-    universe = pd.DataFrame({
-        "Symbol": ["A", "B", "C", "D"],
-        "Indices": ["N50", "NN50", "MID150", "N50, MID150"],
-    })
-    present = {t.strip() for v in universe["Indices"] for t in v.split(",") if t.strip()}
-    labels = {f"[INDEX] {tag_to_name.get(t, t)}": t for t in present}
-
-    assert "[INDEX] NIFTY 50" in labels and labels["[INDEX] NIFTY 50"] == "N50"
-    assert "[INDEX] NIFTY 500" not in labels, "the app loads no NIFTY 500 constituent file"
-    for label, tag in labels.items():
-        hit = universe["Indices"].apply(
-            lambda v: tag.upper() in [x.strip().upper() for x in v.split(",")]  # noqa: B023
-        )
-        assert hit.any(), f"{label} matches nothing"
+    at = _screener_probe()
+    search = at.selectbox(key="rank_search_predictive")
+    labels = [o.removesuffix(" · index") for o in search.options if o.endswith(" · index")]
+    assert "NIFTY 50" in labels and "NIFTY NEXT 50" in labels, labels
+    assert "NIFTY 500" not in labels, "the app loads no NIFTY 500 constituent file"
+    for label in labels:
+        search.set_value(f"[INDEX] {label}").run()
+        assert not at.exception, [e.value[:300] for e in at.exception]
+        assert _screener_rows(at), f"[INDEX] {label} matches nothing"
 
 
 def test_nifty_50_filter_does_not_leak_nifty_next_50():
     """"NN50" contains "N50", so substring matching returned both indices.
 
-    On the shipped universe the Nifty 50 filter returned 100 stocks.
+    On the shipped universe the Nifty 50 filter returned 100 stocks. The probe's
+    names: S0 N50, S1 and S6 NN50, S3 "N50, MID150", S4 "N50, NN50".
     """
-    universe = pd.DataFrame({
-        "Symbol": ["IN_N50", "IN_NN50", "IN_BOTH"],
-        "Indices": ["N50", "NN50", "N50, NN50"],
-    })
-
-    substring = universe[universe["Indices"].str.contains("N50", case=False, na=False)]
-    assert len(substring) == 3, "fixture must reproduce the collision"
-
-    tag = "N50"
-    exact = universe[universe["Indices"].apply(
-        lambda v: tag in [x.strip().upper() for x in v.split(",")]
-    )]
-    assert sorted(exact["Symbol"]) == ["IN_BOTH", "IN_N50"]
+    at = _screener_probe()
+    assert len(_screener_rows(at)) == 8, "the unfiltered table draws every name"
+    at.selectbox(key="rank_search_predictive").set_value("[INDEX] NIFTY 50").run()
+    assert _screener_rows(at) == ["S0", "S3", "S4"]
+    at.selectbox(key="rank_search_predictive").set_value("[INDEX] NIFTY NEXT 50").run()
+    assert _screener_rows(at) == ["S1", "S4", "S6"]
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -714,7 +735,7 @@ def test_sharpe_standard_error_matches_lo_2002():
     res = _stats("adv_se")
     stats = res["stats"]
     n, s_ann = stats["n_days"], stats["sharpe"]
-    expected = np.sqrt(252) * np.sqrt((1 + 0.5 * (s_ann / np.sqrt(252)) ** 2) / n)
+    expected = np.sqrt(SESSIONS_PER_YEAR) * np.sqrt((1 + 0.5 * (s_ann / np.sqrt(SESSIONS_PER_YEAR)) ** 2) / n)
     assert stats["sharpe_stderr_iid"] == pytest.approx(expected, rel=1e-9)
 
     naive = np.sqrt((1 + 0.5 * s_ann**2) / n)
@@ -822,14 +843,16 @@ def test_neutralisation_is_observed_not_inferred_from_the_raw_cap():
     inv = 1.0 / pd.Series(rng.uniform(0.15, 0.60, 20), index=syms)
     inv /= inv.sum()
 
-    # Many small sectors: capacity binds, the effective stock cap is raised, and
-    # the resulting book keeps real dispersion.
-    many = {s: f"IND{i}" for i, s in enumerate(syms)}
-    w = apply_caps(inv, many, sector_cap=0.30, stock_cap=0.05)
-    if float(w.max() - w.min()) > 1e-4 * float(w.mean()):
-        assert w.attrs["scheme_neutralised"] is False, (
-            "a book with real dispersion must not be called neutralised"
-        )
+    # stock_cap is exactly 1/n, but four sectors at a 10% cap bind first, so the
+    # book keeps real dispersion. Until 3 Dec 2026 the fixture was twenty one-name
+    # sectors at 30%, which no longer relaxes anything: the book came out equal
+    # weight, the dispersion `if` was false and its assertion never ran (S264 T01-008).
+    four = {s: f"IND{i % 4}" for i, s in enumerate(syms)}
+    w = apply_caps(inv, four, sector_cap=0.10, stock_cap=0.05)
+    assert float(w.max() - w.min()) > 1e-4 * float(w.mean()), "fixture no longer exercises the relaxed cap"
+    assert w.attrs["scheme_neutralised"] is False, (
+        "a book with real dispersion must not be called neutralised"
+    )
 
     # A cap that genuinely admits one portfolio is still caught.
     flat = apply_caps(inv, {s: "ONE" for s in syms}, sector_cap=1.0, stock_cap=0.05)
@@ -838,11 +861,31 @@ def test_neutralisation_is_observed_not_inferred_from_the_raw_cap():
 
 def test_scheme_neutralised_is_not_shared_between_concurrent_runs():
     """It lived on a function attribute -- process-global, and Streamlit serves
-    concurrent sessions as threads in one process on a public deployment."""
-    import inspect
+    concurrent sessions as threads in one process on a public deployment.
 
-    src = inspect.getsource(bt)
-    assert "last_scheme_neutralised" not in src, (
-        "process-global weighting state is back"
-    )
-    assert "scheme_neutralised_seen" in src, "the flag must be run-local"
+    Checked by behaviour: two runs in threads, one whose cap makes every book equal
+    weight and one whose cap cannot, each report their own flag. A text search for
+    "scheme_neutralised_seen" passed on a comment and ran nothing (S264 T01-007).
+    """
+    import threading
+
+    px = _universe()
+    bench = _benchmark(px)
+    out: dict[str, bool] = {}
+
+    def run(tag, **caps):
+        res = bt.run_backtest.__wrapped__(tag, px, top_n=20, _benchmark_close=bench,
+                                          weight_method="Inverse Volatility", **caps)
+        out[tag] = res["stats"]["scheme_neutralised"]
+
+    # 20 names at a 5% cap admit one book, equal weight; at 50% inverse volatility survives.
+    # A flat run first, so a flag left in the process by it is seen by the runs after.
+    run("adv_conc_flat0", stock_cap=0.05)
+    jobs = [threading.Thread(target=run, args=("adv_conc_flat",), kwargs={"stock_cap": 0.05}),
+            threading.Thread(target=run, args=("adv_conc_free",), kwargs={"stock_cap": 0.50})]
+    for j in jobs:
+        j.start()
+    for j in jobs:
+        j.join()
+    assert out == {"adv_conc_flat0": True, "adv_conc_flat": True, "adv_conc_free": False}, out
+    assert not hasattr(bt.run_backtest, "last_scheme_neutralised"), "process-global weighting state is back"

@@ -204,35 +204,42 @@ def test_size_against_the_index_uses_the_same_dates_for_both():
     assert mq._rel(weekly, bench, daily[-1], 6) == pytest.approx(0.0)
 
 
-def test_header_and_the_uptrend_card_measure_the_200d_ema_the_same_way():
+def test_header_and_the_uptrend_card_measure_the_200d_ema_the_same_way(monkeypatch):
     """The header said 2.9% above the 200D EMA while the uptrend card said
     +3.0 (audit, 8 Nov 2026): the header's EMA ran on a two-year window, which
-    has not converged. Both read the whole series now."""
-    import inspect
+    has not converged. Both read the whole series now.
 
+    On synthetic series (S264 T02-007: this read the committed benchmark file and
+    returned, passing, when it was empty; its first half grepped the source for
+    period="max"). The stand-in loader serves two years unless asked for the whole
+    series, so a header that asks for less reads another EMA and fails here."""
     from src.engine.market_questions import ema_gap
+    from src.loaders import benchmark_indices as bi
     from src.loaders import price_loader
+    from src.ui.views.market_questions_view import market_close
 
-    # The regime's closes come from _regime_close (S165: Nifty Total Market joined to the Nifty 500, or one
-    # benchmark): every branch reads the whole series.
-    assert "_regime_close(benchmark_symbol)" in inspect.getsource(price_loader._market_regime)
-    src = inspect.getsource(price_loader._regime_close)
-    assert src.count('period="max"') == 2, "the header's regime must read the whole benchmark series"
+    idx = pd.bdate_range("2012-01-02", periods=3000)
+    rng = np.random.default_rng(7)
+    n500 = pd.Series(100 * np.exp(np.cumsum(rng.normal(0.0004, 0.012, len(idx)))), index=idx)
+    tm_idx = idx[idx >= "2020-01-01"]
+    tm = pd.Series(900 * np.exp(np.cumsum(rng.normal(0.0003, 0.011, len(tm_idx)))), index=tm_idx)
+    asked = []
 
-    s = price_loader.fetch_benchmark_history(period="max").dropna()
-    if s.empty:
-        return
-    ema = s.ewm(span=200, min_periods=160).mean()
-    header = (float(s.iloc[-1]) - float(ema.iloc[-1])) / float(ema.iloc[-1]) * 100
-    assert round(header, 1) == round(ema_gap(s, s.index[-1]), 1)
+    def fetch(period="2y", symbol=price_loader.BENCHMARK_SYMBOL):
+        asked.append(period)
+        return n500 if period == "max" else n500.iloc[-504:]
+
+    monkeypatch.setattr(price_loader, "fetch_benchmark_history", fetch)
+    monkeypatch.setattr(bi, "series", lambda key: tm if key == bi.TOTAL_MARKET else pd.Series(dtype=float))
+
+    header = price_loader._market_regime(price_loader.BENCHMARK_SYMBOL)
+    assert header.distance_pct == pytest.approx(ema_gap(n500, n500.index[-1]), rel=1e-9)
     # And the Total Market line the header can read is the one the Market page's trend reads.
-    price_loader.get_market_regime.clear()
-    r = price_loader.get_market_regime(price_loader.TOTAL_MARKET_REGIME)
-    if r.index_name == "Nifty Total Market":
-        from src.ui.views.market_questions_view import market_close
-        m, _ = market_close(s)
-        assert round(r.distance_pct, 1) == round(ema_gap(m, m.index[-1]), 1)
-    price_loader.get_market_regime.clear()
+    total = price_loader._market_regime(price_loader.TOTAL_MARKET_REGIME)
+    m, name = market_close(n500)
+    assert total.index_name == name == "Nifty Total Market"
+    assert total.distance_pct == pytest.approx(ema_gap(m, m.index[-1]), rel=1e-9)
+    assert asked and set(asked) == {"max"}
 
 
 def test_a_half_written_benchmarks_file_degrades_instead_of_crashing(tmp_path, monkeypatch):
@@ -270,16 +277,19 @@ def test_an_unknown_regime_reads_as_unknown_not_as_zero():
     from src.core.types import MarketRegime, RegimeData
     from src.ui import components
 
+    import streamlit as st
+
     unknown = RegimeData(status=MarketRegime.UNKNOWN, current_price=0.0,
                          dma_200=0.0, distance_pct=0.0)
-    html = components.market_snapshot_html(unknown) if hasattr(
-        components, "market_snapshot_html") else None
-    if html is None:          # rendered inside render_header_kpi_bar
-        import inspect
-        src = inspect.getsource(components)
-        assert '"— no reading"' in src and 'level_text = "–"' in src
-    else:
-        assert "no reading" in html and "0.0%" not in html
+    # The header itself is rendered and its market line read (S264 T02-007: with no
+    # market_snapshot_html the test only grepped the module source).
+    shown: list[str] = []
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(st, "html", lambda body, *a, **k: shown.append(str(body)))
+        components.render_header_kpi_bar(unknown, 750, 400, 53.3)
+    line = next(h for h in shown if "mkt-snapshot" in h)
+    assert "Nifty 500 — no reading" in line and "0.0%" not in line and "its 200D EMA" not in line
+    assert "<strong>–</strong>" in line and "<strong>0</strong>" not in line
 
 
 def test_a_month_end_bar_is_labelled_the_session_that_closed_the_month():

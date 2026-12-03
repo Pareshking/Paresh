@@ -90,16 +90,29 @@ def test_summary_names_the_source():
     app_source.SOURCES.clear()
 
 
-def test_the_record_survives_a_code_reload():
+def _drop_for_this_test(monkeypatch):
+    """Drop app_source from sys.modules as a code reload does, and put this module back afterwards.
+
+    The re-imported module used to stay in sys.modules (and on src.loaders), so later tests that had
+    imported app_source held a different module from the one the footer reads; the footer tests needed
+    a helper to find the live one (S264 T03-017)."""
+    import sys
+
+    import src.loaders
+
+    monkeypatch.delitem(sys.modules, "src.loaders.app_source")
+    monkeypatch.setattr(src.loaders, "app_source", app_source)
+
+
+def test_the_record_survives_a_code_reload(monkeypatch):
     # The loaders that fill SOURCES are cached, so after src/core/code_reload
     # drops and re-imports this module they do not run again; the footer
     # must still say where the data came from.
     import importlib
-    import sys
 
     app_source.SOURCES.clear()
     app_source.record("rankings", "r2")
-    del sys.modules["src.loaders.app_source"]
+    _drop_for_this_test(monkeypatch)
     fresh = importlib.import_module("src.loaders.app_source")
     try:
         assert fresh.summary() == "R2"
@@ -107,24 +120,21 @@ def test_the_record_survives_a_code_reload():
         fresh.SOURCES.clear()
 
 
-def test_an_older_code_reload_without_persistent_still_imports():
+def test_an_older_code_reload_without_persistent_still_imports(monkeypatch):
     # A process can hold a copy of code_reload that predates PERSISTENT while
     # this module is re-imported (production, 27 Sep 2026: an ImportError).
     import importlib
-    import sys
 
     from src.core import code_reload
 
     saved = code_reload.__dict__.pop("PERSISTENT")
-    del sys.modules["src.loaders.app_source"]
+    _drop_for_this_test(monkeypatch)
     try:
         fresh = importlib.import_module("src.loaders.app_source")
         fresh.record("rankings", "r2")
         assert fresh.summary() == "R2"
     finally:
         code_reload.PERSISTENT = saved
-        del sys.modules["src.loaders.app_source"]
-        importlib.import_module("src.loaders.app_source")
 
 
 def test_the_r2_reader_is_imported_with_the_module_not_inside_a_thread():

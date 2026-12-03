@@ -128,16 +128,29 @@ def test_every_page_is_reachable_from_the_rendered_navigation(offline_market_dat
 
 
 def test_the_navigation_survives_being_on_a_different_page(offline_market_data):
-    """The nav is drawn by the entrypoint, so it must not depend on the page."""
+    """The nav is drawn by the entrypoint, so it must not depend on the page.
+
+    The app is moved to the Guide and the menu read there (S264 T02-011: this ran the
+    Dashboard only and counted at least five links). AppTest.switch_page takes file pages
+    only and this app's pages are functions, so the run is pointed at the Guide's page hash,
+    which is what switch_page itself sets; the Guide's own active marker then proves the
+    switch happened, so a Streamlit that ignored the hash fails here rather than passing."""
     at = AppTest.from_file(APP, default_timeout=120).run()
     assert not at.exception, [e.value[:300] for e in at.exception]
-    count = sum(
-        1 for e in at.main
-        if getattr(e, "proto", None) is not None
-        and e.proto.__class__.__name__ == "PageLink"
-    )
-    # Every page in the menu, plus the desktop link row's shortcuts.
-    assert count >= len(_page_titles()) >= 5
+    guide = [h for h, info in at._registered_pages.items() if info.get("url_pathname") == "guide"]
+    assert len(guide) == 1, at._registered_pages
+    at._page_hash = guide[0]
+    at.run()
+    assert not at.exception, [e.value[:300] for e in at.exception]
+
+    keys = [e.proto.id for e in at.main if e.proto.__class__.__name__ == "Block" and e.proto.id]
+    active = [k.rsplit("-", 1)[-1] for k in keys if "-navon_" in k]
+    assert active == ["navon_quick_guide", "navon_menu_guide"], active
+    assert any(k.endswith("-app_nav_menu_guide") for k in keys), "the menu is not the Guide page's"
+    labels = [e.proto.label for e in at.main if e.proto.__class__.__name__ == "PageLink"]
+    expected = _page_titles()
+    assert labels[-len(expected):] == expected, labels
+    assert labels[0] == "Paresh Patel" and set(labels[1:-len(expected)]) <= set(expected), labels
 
 
 def test_navigation_marks_the_current_page_inside_the_popover():

@@ -20,10 +20,15 @@ What differs, measured on the live universe rather than assumed:
     whose 12M column is NaN for every symbol.
 """
 
+import ast
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 
 from src.loaders import price_source as ps
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def _store(start="2025-09-18", end="2026-09-18", cols=("AAA", "BBB")):
@@ -139,16 +144,70 @@ def test_dropping_is_driven_by_the_flag_not_the_frame():
 
     The engine happily computes ATR from a close standing in for a high and
     returns a number that looks entirely normal. Only the explicit flag can
-    tell the difference.
+    tell the difference: the same close-only frames, ranked with each value of
+    it, lose the ATR columns only when it says there is no intraday data.
+    (S264 T04-014: this read the signature's default, and said the default
+    kept Yahoo's behaviour, a source retired on 2 Oct 2026.)
     """
-    import inspect
     from src.engine import pipeline
+    from src.engine.momentum import ATR_DERIVED_COLUMNS
 
-    sig = inspect.signature(pipeline.rank_with_weights)
-    assert "intraday" in sig.parameters
-    assert sig.parameters["intraday"].default is True, (
-        "the default must keep Yahoo behaviour unchanged"
-    )
+    idx = pd.bdate_range("2024-01-01", periods=420)
+    cols = [f"S{i:02d}" for i in range(30)]
+    rng = np.random.default_rng(7)
+    close = pd.DataFrame(100 * np.exp(np.cumsum(rng.normal(0.0005, 0.02, (len(idx), len(cols))), axis=0)),
+                         index=idx, columns=cols)
+    volume = pd.DataFrame(1e5, index=idx, columns=cols)
+    info = pd.DataFrame({"Symbol": cols, "Company Name": cols, "Industry": ["A", "B", "C"] * 10})
+    caps = pd.Series(1e4, index=cols)
+    ranked = {}
+    for flag in (False, True):
+        calc = pipeline.build_engine(close, close, close, close, volume, info, caps)
+        _, ranked[flag] = pipeline.rank_with_weights(calc, (0.10, 0.30, 0.30, 0.20, 0.10), info, caps,
+                                                     close, close, intraday=flag)
+        assert len(ranked[flag]) == 30, flag
+    assert set(ATR_DERIVED_COLUMNS) <= set(ranked[True].columns), "the close-only frame dropped them on its own"
+    assert not set(ATR_DERIVED_COLUMNS) & set(ranked[False].columns)
+
+
+def _intraday_true_functions_and_calls(read=lambda p: p.read_text(encoding="utf-8")):
+    """The functions of app.py, src/ and scripts/ whose ``intraday`` defaults to True, and every call to them."""
+    files = [ROOT / "app.py", *sorted((ROOT / "src").rglob("*.py")), *sorted((ROOT / "scripts").rglob("*.py"))]
+    trees = {p.relative_to(ROOT).as_posix(): ast.parse(read(p)) for p in files}
+    names = set()
+    for tree in trees.values():
+        for n in ast.walk(tree):
+            if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                a = n.args
+                positional = a.posonlyargs + a.args
+                pairs = list(zip(positional[len(positional) - len(a.defaults):], a.defaults))
+                pairs += [(k, d) for k, d in zip(a.kwonlyargs, a.kw_defaults) if d is not None]
+                if any(k.arg == "intraday" and isinstance(d, ast.Constant) and d.value is True for k, d in pairs):
+                    names.add(n.name)
+    calls = []
+    for rel, tree in trees.items():
+        for n in ast.walk(tree):
+            if isinstance(n, ast.Call):
+                f = n.func
+                name = f.attr if isinstance(f, ast.Attribute) else getattr(f, "id", None)
+                if name in names:
+                    calls.append((rel, n.lineno, name, any(k.arg == "intraday" for k in n.keywords)))
+    return names, calls
+
+
+def test_every_call_names_the_intraday_flag():
+    """rank_with_weights keeps ATR, Stop Loss and Chand Exit unless told there is no intraday data, and app.py's two
+    wrappers default the same way. Every price source is close-only now, so a call that left the flag out would
+    publish those columns from closes, 0.47x the true width (the docstring above). Each call outside the tests names
+    it (S264 T04-014).
+
+    Suggestion, not done: make ``intraday`` a required keyword in src/engine/pipeline.py and app.py, so a new call
+    cannot leave it out. No call does today, so it would change no figure; it is a production change with no fault
+    behind it, left for a change that touches the engine."""
+    names, calls = _intraday_true_functions_and_calls()
+    assert {"rank_with_weights", "_ranked_shared", "run_momentum_pipeline"} <= names, names
+    assert len(calls) >= 4, calls
+    assert [c[:3] for c in calls if not c[3]] == []
 
 
 # ── The contract ─────────────────────────────────────────────────────────────

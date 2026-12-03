@@ -9,6 +9,9 @@ from src.ui.views.portfolio_view import build_portfolio_history, build_portfolio
 
 
 def _book() -> pd.DataFrame:
+    """Two holdings at 50% each, fully invested. Weight % in percent points, as the engine writes it
+    (backtester: ``book_wts[s] * 100``); Return % and MTD % are fractions, as _round_trip_return gives them.
+    S264 T04-016: the weights read 0.50, so a test of the unit passed on the wrong one."""
     frame = pd.DataFrame(
         [
             {
@@ -20,7 +23,7 @@ def _book() -> pd.DataFrame:
                 "Return %": 0.20,
                 "MTD %": 0.10,
                 "Holding (Days)": 55,
-                "Weight %": 0.50,
+                "Weight %": 50.0,
                 "Rank at Entry": 3,
                 "Rank at Rebalance": 2,
             },
@@ -33,7 +36,7 @@ def _book() -> pd.DataFrame:
                 "Return %": -0.10,
                 "MTD %": -0.05,
                 "Holding (Days)": 26,
-                "Weight %": 0.50,
+                "Weight %": 50.0,
                 "Rank at Entry": 5,
                 "Rank at Rebalance": 4,
             },
@@ -140,9 +143,12 @@ def test_portfolio_tracker_uses_recorded_entry_data_and_target_weights():
 
     assert aaa["Entry Date"] == pd.Timestamp("2026-08-03")
     assert aaa["Entry Price"] == 100.0
-    assert aaa["Target Weight %"] == pytest.approx(0.50)
+    assert aaa["Target Weight %"] == pytest.approx(50.0)
     assert bbb["Entry Date"] == pd.Timestamp("2026-09-01")
     assert bbb["Entry Price"] == 200.0
+    assert bbb["Target Weight %"] == pytest.approx(50.0)
+    # 1,000,000 x 50% at the entry prices: 500,000 / 100 and 500,000 / 200.
+    assert aaa["Shares"] == 5_000 and bbb["Shares"] == 2_500
 
 
 def test_portfolio_tracker_capital_changes_sizing_not_membership():
@@ -151,7 +157,8 @@ def test_portfolio_tracker_capital_changes_sizing_not_membership():
     b = build_portfolio_tracker(book, _ranking(), 2_000_000)
 
     assert a["Symbol"].tolist() == b["Symbol"].tolist()
-    assert (b["Shares"] >= a["Shares"]).all()
+    assert a["Shares"].tolist() == [5_000, 2_500]
+    assert b["Shares"].tolist() == [10_000, 5_000]
     assert b["Target Weight %"].tolist() == a["Target Weight %"].tolist()
 
 
@@ -181,7 +188,11 @@ def test_portfolio_tracker_current_weight_and_pnl_are_accounting_fields():
     assert out["P&L since Rebalance (₹)"].sum() == pytest.approx(
         out["Current Value (₹)"].sum() - out["Value at Rebalance (₹)"].sum()
     )
-    assert out["Weight %"].sum() <= 100.0 + 1e-9
+    # Fully invested at 1,000,000: AAA 5,000 x 120 = 600,000 and BBB 2,500 x 180 = 450,000 of 1,050,000.
+    by_symbol = out.set_index("Symbol")
+    assert by_symbol.loc["AAA", "Weight %"] == pytest.approx(600_000 / 1_050_000 * 100)
+    assert by_symbol.loc["BBB", "Weight %"] == pytest.approx(450_000 / 1_050_000 * 100)
+    assert out["Weight %"].sum() == pytest.approx(100.0)
     assert set(out["Status"]) == {"Held"}
 
 
@@ -367,8 +378,9 @@ def test_portfolio_tracker_calculates_day_pnl_percentage_from_previous_value():
     )
     out = build_portfolio_tracker(_book(), _ranking(), 1_000_000, prices)
     by_symbol = out.set_index("Symbol")
-    assert by_symbol.loc["AAA", "Previous Value (₹)"] == pytest.approx(5000.0)
-    assert by_symbol.loc["AAA", "Day P&L (₹)"] == pytest.approx(250.0)
+    # 5,000 shares (1,000,000 x 50% / 100): 500,000 yesterday, +5 a share today.
+    assert by_symbol.loc["AAA", "Previous Value (₹)"] == pytest.approx(500_000.0)
+    assert by_symbol.loc["AAA", "Day P&L (₹)"] == pytest.approx(25_000.0)
     assert by_symbol.loc["AAA", "Day P&L %"] == pytest.approx(5.0)
 
 
@@ -530,8 +542,10 @@ def test_portfolio_shares_follow_the_latest_rebalance_so_holdings_never_exceed_t
     prices = pd.DataFrame({s: [100.0, 300.0] for s in syms}, index=idx)
     equity = pd.Series([1_000_000.0], index=[pd.Timestamp("2026-02-28")])
     out = build_portfolio_tracker(book, _ranking(), 1_000_000, prices, equity_curve=equity)
-    expect = (1_000_000 * out["Target Weight %"] / 100.0 / 100.0).apply(np.floor)
-    assert out["Shares"].tolist() == expect.astype(int).tolist()
+    # Both names filled at 100 on 2 Mar, at 50% of the 1,000,000 before the fill: 5,000 shares each, though BBB
+    # entered at 200 and AAA has since risen to 120 (sized from the latest fill, not the first entry).
+    assert out["Shares"].tolist() == [5_000, 5_000]
+    assert out["Value at Rebalance (₹)"].sum() == pytest.approx(1_000_000)
 
 
 def test_daily_path_ends_on_each_ledger_month_and_keeps_the_days_between():
@@ -568,9 +582,8 @@ def test_shares_are_sized_on_the_account_at_the_fill_so_cash_is_never_negative()
     ranking = _ranking()
     equity = pd.Series([1_000_000.0, 1_188_000.0], index=pd.to_datetime(["2026-02-28", "2026-03-31"]))
     out = build_portfolio_tracker(book, ranking, 1_000_000, prices, equity_curve=equity)
-    w = out["Target Weight %"] / 100.0
-    expect = (990_000 * w / 100.0).apply(np.floor).astype(int)
-    assert out["Shares"].tolist() == expect.tolist()
+    # 990,000 x 50% / 100 at the fill.
+    assert out["Shares"].tolist() == [4_950, 4_950]
     assert 1_188_000 - float(out["Current Value (₹)"].sum()) >= 0
 
 

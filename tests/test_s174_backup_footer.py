@@ -8,17 +8,13 @@ from src.loaders import app_source
 from src.ui import formats as fmt
 
 
-def _live():
-    """The module the footer reads now: another test may have reloaded it."""
-    from src.loaders import app_source as current
-    return current
-
-
 @pytest.fixture
 def unreached():
-    _live().UNREACHED.add("rankings")
+    # The module imported above is the one the footer reads: test_app_source's re-imports put the
+    # original back (S264 T03-017; a _live() helper here used to look the current one up).
+    app_source.UNREACHED.add("rankings")
     yield
-    _live().UNREACHED.discard("rankings")
+    app_source.UNREACHED.discard("rankings")
 
 
 def test_a_normal_run_reads_as_before():

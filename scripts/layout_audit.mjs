@@ -11,6 +11,9 @@
 //   6. (S193 H5) a time-range chart that opens off the range its spec states (the pressed chip, or the first
 //      date drawn), a chart with no readout at rest, and a Streamlit period picker (3M / 12M / 3Y / All
 //      buttons on the page: one period picker, and it is in the chart).
+// A probe that throws in a frame still on the page is a finding ("probe could not run"), not a clean frame (S264
+// C11-022: until 3 Dec 2026 it was counted as no findings). A frame that went away before it was measured is named
+// on stderr and counted on the page's last line.
 // Usage: node scripts/layout_audit.mjs <url> [widths=412,1400] [--open]   exit 1 when anything is found.
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -114,13 +117,16 @@ for (const w of widths) {
   if (process.argv.includes('--open')) { for (const s of await p.locator('[data-testid="stExpander"] summary').all()) await s.click(); await settle(p); }
   const H = await p.evaluate(() => (document.querySelector('[data-testid="stMain"]') || document.scrollingElement).scrollHeight);
   await p.setViewportSize({ width: w, height: Math.min(H + 50, 16000) }); await framesStill(p);
-  const found = [];
+  const found = []; let gone = 0;
   for (const f of p.frames()) {
     const html = f === p.mainFrame() ? '' : await f.content().catch(() => '');
     const where = f === p.mainFrame() ? 'page' : ((html.match(/render\("(\w+)"/) || [])[1] || (/const ONE_LINE=/.test(html) ? 'lw' : null));
     if (!where) continue;
-    if (where !== 'lw') for (const [k, d] of await f.evaluate(probe).catch(() => [])) found.push([where, k, d]);
-    for (const [k, d] of await f.evaluate(where === 'page' ? pickers : chartProbe, where).catch(() => [])) found.push([where, k, d]);
+    const run = (fn, arg) => f.evaluate(fn, arg).catch(e => {
+      if (f.isDetached()) { gone++; console.error(`${w} ${where}: frame went away before it was measured`); return []; }
+      return [['probe could not run', String(e).split('\n')[0].slice(0, 160)]]; });
+    if (where !== 'lw') for (const [k, d] of await run(probe)) found.push([where, k, d]);
+    for (const [k, d] of await run(where === 'page' ? pickers : chartProbe, where)) found.push([where, k, d]);
     if (where === 'lw') continue;
     if (f !== p.mainFrame()) { const fe = await f.frameElement();
       // A frame is sized by Streamlit from its first drawing, which can be in the fallback font; it shrinks
@@ -146,7 +152,8 @@ for (const w of widths) {
   for (const g of gaps) found.push(['page', 'empty band', g]);
   const seen = new Set();
   for (const f of found) { const k = f.join('|'); if (seen.has(k)) continue; seen.add(k); console.log(w, ...f); bad++; }
-  console.log(w, found.length ? `${seen.size} layout findings` : 'clean');
+  console.log(w, (found.length ? `${seen.size} layout findings` : 'clean')
+    + (gone ? `; ${gone} frame probes not run, the frame went away` : ''));
   await p.close();
 }
 await b.close(); process.exit(bad ? 1 : 0);

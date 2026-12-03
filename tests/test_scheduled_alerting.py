@@ -17,7 +17,9 @@ import pathlib
 
 import pytest
 
-yaml = pytest.importorskip("yaml")
+# Imported, not importorskip: PyYAML is pinned in requirements.txt (pyyaml==6.0.4), so a skip would only
+# hide a missing dependency (S264 T04-020).
+import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 WORKFLOWS = sorted((ROOT / ".github/workflows").glob("*.yml"))
@@ -121,7 +123,10 @@ def test_the_watchdog_watches_the_alert_itself():
     # failure half: a
     # failed latest scheduled run with no open issue is reported from outside.
     assert "unreported" in text
-    assert alert_name  # named here so a rename of the alert shows up in review
+    assert 'if not isinstance(on, dict) or "schedule" not in on:' in text
+    # The alert is one of the workflows that loop takes: it has a schedule of its own (S264 T03-025: this
+    # line read `assert alert_name`, true for any non-empty name).
+    assert _scheduled()[ALERT.name] == alert_name
 
 
 def _watchdog_module():

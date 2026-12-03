@@ -13,15 +13,27 @@ copy-on-write; a pandas without it fails here before it can silently let one
 reader's edit show up in another reader's prices.
 """
 
+import ast
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import pytest
 
+ROOT = Path(__file__).resolve().parents[1]
 
-def _shared(frame):
-    # The same one-liner as app.py's _shared, which cannot be imported
-    # without running the app script.
-    return None if frame is None else frame.copy(deep=False)
+
+def _app_function(name: str):
+    """One function of app.py, compiled from app.py's own source (importing app.py runs the app). S264 T04-009:
+    the copy-on-write tests ran on a retyped copy of _shared, so a change to app.py's reached none of them."""
+    tree = ast.parse((ROOT / "app.py").read_text(encoding="utf-8"))
+    node = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == name)
+    space: dict = {}
+    exec(compile(ast.Module(body=[node], type_ignores=[]), str(ROOT / "app.py"), "exec"), space)
+    return space[name]
+
+
+_shared = _app_function("_shared")
 
 
 @pytest.fixture
@@ -66,7 +78,11 @@ def test_none_passes_through():
 # ── What app.py must keep doing ──────────────────────────────────────────────
 
 def _app():
-    return open("app.py", encoding="utf-8").read()
+    return (ROOT / "app.py").read_text(encoding="utf-8")
+
+
+def _read(rel: str) -> str:
+    return (ROOT / rel).read_text(encoding="utf-8")
 
 
 def _decorator_of(src: str, name: str) -> str:
@@ -86,7 +102,7 @@ def _decorator_of(src: str, name: str) -> str:
     ("src/ui/views/backtest_view.py", "_long_value"),
 ])
 def test_the_price_frames_are_one_shared_object(path, name):
-    deco = _decorator_of(open(path, encoding="utf-8").read(), name)
+    deco = _decorator_of(_read(path), name)
     assert deco.startswith("@st.cache_resource"), (
         f"{name} is back on cache_data: every rerun of every session unpickles "
         "its own copy of the price frames again"
@@ -142,7 +158,7 @@ def test_the_engine_is_handed_out_as_a_view():
 
 
 def test_the_backtest_cache_is_bounded():
-    src = open("src/engine/backtester.py", encoding="utf-8").read()
+    src = _read("src/engine/backtester.py")
     assert "max_entries=" in _decorator_of(src, "run_backtest")
 
 
@@ -166,12 +182,11 @@ def test_r2_reader_is_imported_before_the_thread_pool():
     assert eager < pool
 
 
-
 def test_every_refresh_drops_the_shared_frames_too():
     """Force Refresh, Sync and Clear cached files used to clear st.cache_data,
     which no longer holds the price frames."""
     for path in ("app.py", "src/ui/views/config_view.py"):
-        src = open(path, encoding="utf-8").read()
+        src = _read(path)
         assert src.count("st.cache_data.clear()") == src.count("st.cache_resource.clear()"), path
 
 
@@ -263,7 +278,7 @@ def test_two_sessions_with_different_weights_do_not_see_each_other(engine_inputs
 # ── Track Record comparison (TODO S63) ───────────────────────────────────────
 
 def test_the_comparison_prices_from_the_shared_store_not_a_second_download():
-    src = open("src/ui/views/track_record_view.py", encoding="utf-8").read()
+    src = _read("src/ui/views/track_record_view.py")
     fn = src[src.index("def _comparison_price_frame("):src.index("def _record_mtd(")]
     assert "fetch_screener_store(" not in fn
     assert "screener_cache.configured()" in fn
@@ -271,7 +286,7 @@ def test_the_comparison_prices_from_the_shared_store_not_a_second_download():
 
 def test_the_selected_systems_prices_are_never_cached():
     """Its frame is the live one; a cache keyed on system names served it stale."""
-    src = open("src/ui/views/track_record_view.py", encoding="utf-8").read()
+    src = _read("src/ui/views/track_record_view.py")
     at = src.index("def _comparison_price_frame(")
     line_above = src[:at].rstrip().splitlines()[-1]
     assert not line_above.startswith("@st.cache"), line_above

@@ -191,7 +191,7 @@ def test_retention_protects_every_freeze_bundle():
 
 # (e) every freeze step can publish, and the book is committed with the ledger.
 def test_every_freeze_step_has_r2_and_the_books_are_committed():
-    yaml = pytest.importorskip("yaml")
+    import yaml  # pinned in requirements.txt; a skip would hide its loss
     wf = yaml.safe_load((ROOT / ".github" / "workflows" / "monthly_track_record.yml").read_text())
     steps = wf["jobs"]["freeze"]["steps"]
     freezes = [s for s in steps if "update_track_record.py" in str(s.get("run", ""))]
@@ -217,7 +217,7 @@ def _archive(mod, frozen, ledger, *, publisher, books_path):
 
 
 def test_the_monthly_workflow_replays_what_it_froze_after_the_commit():
-    yaml = pytest.importorskip("yaml")
+    import yaml  # pinned in requirements.txt; a skip would hide its loss
     wf = yaml.safe_load((ROOT / ".github" / "workflows" / "monthly_track_record.yml").read_text())
     steps = wf["jobs"]["freeze"]["steps"]
     names = [s.get("name", "") for s in steps]

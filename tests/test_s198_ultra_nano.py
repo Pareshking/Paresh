@@ -159,8 +159,11 @@ def test_measure_lists_month_by_month_and_the_engine_timeline_sells_below_1000()
 def test_measure_lists_tracks_and_sells_with_a_small_proxy(monkeypatch):
     from scripts import s198_measure as sm
 
-    monkeypatch.setattr(un, "NIFTY_1000_SIZE", 3)
-    monkeypatch.setattr(un.nifty_1000_proxy, "__defaults__", (3,))
+    # A three-name "Nifty 1000" proxy. measure_lists calls un.nifty_1000_proxy(caps, members) with its
+    # default size, which was bound to NIFTY_1000_SIZE when the function was defined: patching the
+    # constant changed nothing, and the test rewrote __defaults__ instead (S264 T03-019).
+    real_proxy = un.nifty_1000_proxy
+    monkeypatch.setattr(un, "nifty_1000_proxy", lambda caps, members, size=3: real_proxy(caps, members, size))
     d1, d2, d3 = date(2026, 7, 31), date(2026, 8, 31), date(2026, 9, 30)
     big = {f"L{i}": 50_000.0 - i for i in range(3)}
     days = {

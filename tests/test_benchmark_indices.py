@@ -1,4 +1,6 @@
 """data/benchmark_indices.csv: Nifty Total Market and NSE's momentum indices (S148, S149)."""
+from pathlib import Path
+
 import pandas as pd
 import pytest
 
@@ -63,7 +65,7 @@ def test_the_committed_file_covers_the_live_record_daily():
 def test_a_row_for_a_session_that_has_not_closed_is_dropped():
     import sys
     from datetime import datetime
-    sys.path.insert(0, "scripts")
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
     import build_benchmark_indices as bb
     from src.core import market_time as mt
     real = mt.ist_now
