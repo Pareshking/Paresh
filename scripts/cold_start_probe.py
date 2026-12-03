@@ -35,6 +35,9 @@ import requests
 # One navigation implementation for both probes; see scripts/_streamlit_nav.py.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _streamlit_nav import missing_pages, nav_count, open_page  # noqa: E402
+# The pages to find: the app's one list of titles (it imports nothing, so no app dependency is needed here).
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+from src.ui.page_titles import PAGE_TITLES as TABS  # noqa: E402
 from playwright.sync_api import sync_playwright
 
 URL = os.getenv("UMIYA_PRODUCTION_URL", "https://paresh.streamlit.app/").rstrip("/") + "/"
@@ -48,10 +51,6 @@ READY_BUDGET_S = int(os.getenv("UMIYA_READY_BUDGET_S", "1500"))
 POLL_S = 5
 # The telemetry element lands only after the whole script run finishes.
 METRICS_WAIT_S = int(os.getenv("UMIYA_METRICS_WAIT_S", "600"))
-TABS = [
-    "Dashboard", "Actions", "Screener", "Portfolio", "Market", "Indices", "Sectors",
-    "Watchlist", "Backtest", "Configuration", "Guide",
-]
 
 
 # Printed in the header already.

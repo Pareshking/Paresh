@@ -42,6 +42,9 @@ from _streamlit_nav import (  # noqa: E402
     LAST_OPEN_DIAGNOSIS, MENU_DID_NOT_OPEN, _close_custom_popover, _open_custom_popover,
     missing_pages, nav_count, nav_diagnostics, open_page,
 )
+# The pages to walk: the app's one list of titles (it imports nothing, so no app dependency is needed here).
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+from src.ui.page_titles import PAGE_TITLES as TABS  # noqa: E402
 # Imported inside main(), not at module scope. The state classifier below is
 # pure logic and is unit-tested by tests/test_qa_state_classifier.py, which runs
 # in the ordinary validation job where playwright is NOT installed -- it is a QA
@@ -234,10 +237,6 @@ def correspondence(served: str) -> tuple[str, dict | None, str | None]:
 # st.tabs). Wait for the element the way cold_start_probe.py does.
 METRICS_WAIT_S = int(os.getenv("UMIYA_METRICS_WAIT_S", "180"))
 
-TABS = [
-    "Dashboard", "Actions", "Screener", "Portfolio", "Market", "Indices", "Sectors",
-    "Watchlist", "Backtest", "Configuration", "Guide",
-]
 VIEWPORTS = {
     "desktop_1920x1080": (1920, 1080),
     "desktop_1440x900": (1440, 900),

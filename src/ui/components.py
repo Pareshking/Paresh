@@ -14,6 +14,7 @@ from src.core.market_time import PRICES_DUE
 from src.core.types import MarketRegime, RegimeData, SignalAlert
 from src.engine.momentum import NEAR_HIGH_GAP_PCT
 from src.core.ticks import is_tick_true
+from src.ui.page_titles import PAGE_TITLES
 from src.loaders.app_pack import resolve as _pack
 
 
@@ -124,15 +125,13 @@ def _status_pill_html() -> str:
 
 
 # One flat list, no group headings (owner, 21 Nov 2026: "do we need such sections in
-# the menu? remove them"). The menu lists every page in this order.
-_MENU_ORDER = ("Dashboard", "Actions", "Screener", "Portfolio", "Market", "Indices", "Sectors",
-               "Watchlist", "Backtest", "Configuration", "Guide")
+# the menu? remove them"). The menu lists every page in PAGE_TITLES' order.
 # On a desktop the top bar links every page and the menu button is hidden
 # (owner, 21 Nov 2026: "entire menu will be there on desktop site, mobile site
 # will continue to serve hamburger menu"); the prices date sits at the right end
 # of that row (S219 1, owner 23 Nov 2026: "to save space"). Below 1024 px the
 # menu is the only navigation and the date stays beside it.
-_QUICK_PAGES = _MENU_ORDER
+_QUICK_PAGES = PAGE_TITLES
 
 
 # The header says what it measures (owner, 8 Nov 2026): "Nifty Total Market 2.9% above
@@ -259,7 +258,7 @@ def render_header_kpi_bar(
                     # reorder the menu.
                     _by_title = {getattr(x, "title", ""): x for x in nav_pages}
                     _placed = set()
-                    for _p in (_by_title[t] for t in _MENU_ORDER if t in _by_title):
+                    for _p in (_by_title[t] for t in PAGE_TITLES if t in _by_title):
                         _placed.add(id(_p))
                         _state = "navon" if _p is active_page else "navoff"
                         with st.container(key=f"{_state}_menu_{getattr(_p, 'url_path', '') or 'home'}",
