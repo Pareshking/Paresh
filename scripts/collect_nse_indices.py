@@ -20,9 +20,19 @@ skipped; an answer that is not that session's CSV (an HTML page, or a file
 dated another day) is reported and skipped. But a session NSE's calendar
 expects (src/loaders/nse_calendar.py, in a year its holiday list covers, and not
 in data/reference/nse_index_missing_sessions.csv) that has no file while a later
-day does is refused (exit 1, nothing written): the next run asks only for days
-after the store's last, so storing the later day made the gap permanent
+day does is refused (exit 1, nothing written): the next run asks only from the
+store's last day, so storing the later day made the gap permanent
 (S264 C11-006). The next run asks for it again.
+
+The store's last day is asked for again on every run, and so is every day from
+a short session among its last ten (S269). NSE's file for a session can be short
+when the nightly run reads it: on 3 Dec 2026 it held 146 rows at 22:03 IST (run
+47151847076) and 169 later, and the 23 it lacked, among them Nifty Capital Goods
+and Nifty Telecommunications, would never have been asked for again. A session
+is short when it lacks an index the session before it listed; the ten-session
+window means a later run that stored the next day does not end the retry. The
+merge keeps every stored row and refuses a changed close, so a second read adds
+only the indices the store lacks; each short session left is a warning.
 
 Prints one summary line, `NSE_INDICES rows=... keys=... first=... last=... added=...`,
 and the rename seams with whether each is continuous (points change equals the
@@ -51,6 +61,7 @@ from src.loaders import nse_indices as ni  # noqa: E402
 # with no refusal (0.12 s a day); one at a time 0.52 s. The first backfill ran one
 # at a time with a 1.2 s pause and needed about three hours for 2012-2026.
 WORKERS = 4
+SHORT_WINDOW = 10   # sessions back in which a short one is asked for again (S269)
 DELAY_S = 0.1
 
 
@@ -124,6 +135,28 @@ def fetch_since(last: pd.Timestamp | None, aliases: dict, until: pd.Timestamp,
     return (pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=ni.STORE_COLUMNS)), skipped
 
 
+def short_days(store: pd.DataFrame | None) -> list[tuple[pd.Timestamp, pd.Timestamp, list[str]]]:
+    """(session, the session before it, the keys it lacks) for each of the store's last SHORT_WINDOW sessions
+    that lacks an index the session before it listed (S269). Derived rows do not count."""
+    if store is None or store.empty:
+        return []
+    real = store[~store["derived"].astype(bool)] if "derived" in store.columns else store
+    days = sorted(real["date"].unique())[-(SHORT_WINDOW + 1):]
+    keys = {d: set(real.loc[real["date"] == d, "key"]) for d in days}
+    return [(pd.Timestamp(day), pd.Timestamp(before), sorted(keys[before] - keys[day]))
+            for before, day in zip(days, days[1:]) if keys[before] - keys[day]]
+
+
+def short_sessions(store: pd.DataFrame) -> list[str]:
+    """A warning line for each short session short_days finds."""
+    lines = []
+    for day, before, lacking in short_days(store):
+        shown = ", ".join(lacking[:6]) + (f" and {len(lacking) - 6} more" if len(lacking) > 6 else "")
+        lines.append(f"NSE's file for {day:%d %b %Y} lacks {len(lacking)} of the indices it listed on {before:%d %b %Y} "
+                     f"({shown}); the next run asks for {day:%d %b %Y} again and adds any NSE has posted since.")
+    return lines
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--store", type=Path, required=True)
@@ -160,7 +193,14 @@ def main() -> int:
         last = None if stored is None or stored.empty else pd.Timestamp(stored["date"].max())
         until = pd.Timestamp(args.until) if args.until else pd.Timestamp.now().normalize()
         gaps: list[pd.Timestamp] = []
-        new, skipped = fetch_since(last, aliases, until, args.workers, gaps=gaps)
+        # From the store's last day, or its earliest recent short session, not the day after the last: NSE adds to
+        # a session's file after the nightly run has read it (S269, above).
+        short = short_days(stored)
+        first = last if not short else min(last, short[0][0])
+        again = None if last is None else first - pd.Timedelta(days=1)
+        new, skipped = fetch_since(again, aliases, until, args.workers, gaps=gaps)
+        # A day the store already holds is not a gap, whatever NSE answers for it now.
+        gaps = [d for d in gaps if last is None or d > last]
     for line in skipped:
         print(f"::warning::not an index file, skipped: {line}")
     if not args.raw_dir and gaps:
@@ -180,6 +220,8 @@ def main() -> int:
     out.to_parquet(args.store, index=False)
     print(f"NSE_INDICES rows={len(out)} keys={out['key'].nunique()} first={out['date'].min():%Y-%m-%d} "
           f"last={out['date'].max():%Y-%m-%d} added={added} derived={int(out['derived'].sum())}")
+    for line in short_sessions(out):
+        print(f"::warning::{line}")
     sm = ni.seams(out)
     for r in sm.itertuples():
         print(f"SEAM {r.key} {r.date:%Y-%m-%d} {r.old!r} -> {r.new!r} continuous={r.continuous}")
