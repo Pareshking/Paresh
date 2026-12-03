@@ -1,0 +1,1410 @@
+From fa607f4eaa26be6865417a87648b24fba5c08757 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 3 Dec 2026 15:05:13 +0000
+Subject: [PATCH] S264 round 16 (after the freeze): workflow findings K01 and
+ C11-010, C11-020
+
+Held to 6 Dec (no workflow edits during the 1-5 Dec freeze); kept as
+docs/archive/S264/held/r16_workflows_after_freeze.patch.
+
+- One pin file for CI tools (requirements-ci.txt); every name==version in
+  .github/workflows held to it and requirements.txt by test (K01-015,
+  K01-004, C11-010).
+- scripts/resolve_rebase_conflict.sh: a sync job's rebase takes its own
+  side only for the paths it writes, origin/main's for the paths it
+  names, and stops on anything else or a leftover marker; the daily,
+  Screener, results, earnings, weekly, backfill, reference and
+  track-record jobs call it (K01-002, K01-013).
+- Dispatch inputs reach the shell through env, never spliced into the
+  script (K01-010).
+- fii_dii: the probe step removed, the commit only when a file changed
+  (K01-005, K01-006).
+- The number audit reads the glossary audit's pages (C11-020; its dropped
+  frames are named since C10-001).
+- Header and cadence comments brought up to what the jobs do; the R2
+  evidence bootstrap accepts a dispatched daily sync (K01-020).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_016X4g5WqGFf6gwUwN5oBxeu
+---
+ .github/workflows/actions_minutes.yml         |   4 +-
+ .github/workflows/daily_sync.yml              |  35 +++--
+ .github/workflows/decile_research.yml         |   3 +
+ .github/workflows/fii_dii.yml                 |  24 ++--
+ .github/workflows/monthly_track_record.yml    |  17 ++-
+ .github/workflows/nsdl_fpi.yml                |   7 +-
+ .../nse-index-membership-rebuild.yml          |   4 +-
+ .github/workflows/nse_classification.yml      |  13 +-
+ .github/workflows/nse_collect.yml             |   2 +-
+ .github/workflows/nse_compare.yml             |   2 +-
+ .github/workflows/nse_indices.yml             |   8 +-
+ .github/workflows/nse_long_prices.yml         |  32 +++--
+ .github/workflows/nse_prices_backfill.yml     |   8 +-
+ .github/workflows/nse_reference_sync.yml      |  11 +-
+ .github/workflows/nse_sample_check.yml        |   2 +-
+ .github/workflows/owner_cleanup.yml           |   6 +-
+ .github/workflows/r2-focused-validation.yml   |   2 +-
+ .../r2-historical-evidence-bootstrap.yml      |  35 +++--
+ .../r2-streamlit-production-gate.yml          |   2 +-
+ .github/workflows/r2_archive_inventory.yml    |   2 +-
+ .github/workflows/r2_final_acceptance.yml     |   2 +-
+ .../r2_membership_consumer_acceptance.yml     |   2 +-
+ .github/workflows/r2_recovery_audit.yml       |   5 +-
+ .github/workflows/r2_research_consumer.yml    |   2 +-
+ .github/workflows/r2_retention.yml            |   2 +-
+ .../workflows/r2_session_continuity_audit.yml |   2 +-
+ .github/workflows/results_calendar.yml        |  10 +-
+ .github/workflows/schedule_watchdog.yml       |   2 +-
+ .github/workflows/scheduled_failure_alert.yml |   2 +-
+ .github/workflows/screener_catchup.yml        |   2 +-
+ .github/workflows/screener_earnings.yml       |   9 +-
+ .github/workflows/screener_sync.yml           |  57 ++++----
+ .github/workflows/ss_sync.yml                 |   3 +-
+ .github/workflows/v1-cold-start-probe.yml     |   2 +-
+ .github/workflows/v1-full-validation.yml      |  22 +--
+ .github/workflows/v1-production-qa.yml        |   2 +-
+ .github/workflows/weekly_full_sync.yml        |  13 +-
+ .gitignore                                    |   2 +
+ requirements-ci.txt                           |   9 ++
+ scripts/resolve_rebase_conflict.sh            |  67 +++++++++
+ tests/test_owner_cleanup.py                   |   6 +-
+ tests/test_r2_recovery_audit.py               |   6 +-
+ tests/test_s264_rebase_conflict.py            | 112 +++++++++++++++
+ tests/test_s264_workflow_pins.py              | 135 ++++++++++++++++++
+ 44 files changed, 545 insertions(+), 150 deletions(-)
+ create mode 100644 requirements-ci.txt
+ create mode 100755 scripts/resolve_rebase_conflict.sh
+ create mode 100644 tests/test_s264_rebase_conflict.py
+ create mode 100644 tests/test_s264_workflow_pins.py
+
+diff --git a/.github/workflows/actions_minutes.yml b/.github/workflows/actions_minutes.yml
+index 5ea94d9..ef1b7a7 100644
+--- a/.github/workflows/actions_minutes.yml
++++ b/.github/workflows/actions_minutes.yml
+@@ -25,8 +25,8 @@ jobs:
+       - uses: actions/checkout@v7
+       - uses: actions/setup-python@v7
+         with:
+-          python-version: "3.13"
+-      - run: pip install requests
++          python-version-file: .python-version
++      - run: pip install requests==2.34.2
+       - name: Count minutes
+         env:
+           GITHUB_TOKEN: ${{ github.token }}
+diff --git a/.github/workflows/daily_sync.yml b/.github/workflows/daily_sync.yml
+index 68bc84b..08f681a 100644
+--- a/.github/workflows/daily_sync.yml
++++ b/.github/workflows/daily_sync.yml
+@@ -446,25 +446,30 @@ jobs:
+             echo "Push rejected on attempt $attempt; rebasing onto origin/main."
+             git fetch origin main
+             git rebase origin/main || {
+-              echo "Rebase hit a conflict in generated data; keeping this run's copy."
++              echo "Rebase hit a conflict in generated data; keeping this run's copy (main's former-member prices)."
+               # Named as a warning (S225 (3)), so the green scan puts each file on the
+-              # warning issue: this run's copy replaced a newer one on main.
++              # warning issue: one side's copy replaced the other's.
+               for f in $(git diff --name-only --diff-filter=U); do
+-                echo "::warning::Push conflict on ${f}: this run's copy replaced the one on main (attempt $attempt)."
++                case "$f" in
++                  data/former_member_prices.*) echo "::warning::Push conflict on ${f}: main's copy kept, this run's rebuild dropped (attempt $attempt)." ;;
++                  *) echo "::warning::Push conflict on ${f}: this run's copy replaced the one on main (attempt $attempt)." ;;
++                esac
+               done
+-              # In a REBASE the sides are swapped: --ours is origin/main and
+-              # --theirs is the commit being replayed, i.e. this run's data.
+-              # --ours here silently dropped the whole sync commit, and the
+-              # next push then "succeeded" with nothing in it.
+-              git checkout --theirs -- data/ 2>/dev/null || true
+-              # The corporate-actions log is append-only and both daily_sync and
+-              # screener_sync add to it: keep every event from both sides (audit,
+-              # 8 Nov 2026), not one run's whole copy.
+-              if git show origin/main:data/corporate_actions_log.json > /tmp/ca_main.json 2>/dev/null; then
+-                python scripts/merge_actions_log.py /tmp/ca_main.json data/corporate_actions_log.json data/corporate_actions_log.json || echo "::warning::Corporate-actions log not merged with main's copy; this run's copy is kept and main's newer events may be dropped (S263 B11)."
++              # This run's copy of each file under data/ (the script says why per path), except the
++              # former-member prices: the monthly freeze commits the copy its months were priced on, and
++              # this nightly rebuild must not replace it (S264 K01-013; S263 B12). The next night rebuilds it.
++              if ! bash scripts/resolve_rebase_conflict.sh --main data/former_member_prices.parquet --main data/former_member_prices.json data/; then
++                git rebase --abort
++              else
++                # The corporate-actions log is append-only and both daily_sync and
++                # screener_sync add to it: keep every event from both sides (audit,
++                # 8 Nov 2026), not one run's whole copy.
++                if git show origin/main:data/corporate_actions_log.json > /tmp/ca_main.json 2>/dev/null; then
++                  python scripts/merge_actions_log.py /tmp/ca_main.json data/corporate_actions_log.json data/corporate_actions_log.json || echo "::warning::Corporate-actions log not merged with main's copy; this run's copy is kept and main's newer events may be dropped (S263 B11)."
++                  git add data/corporate_actions_log.json
++                fi
++                GIT_EDITOR=true git rebase --continue || git rebase --abort
+               fi
+-              git add -A data/
+-              GIT_EDITOR=true git rebase --continue || git rebase --abort
+             }
+             sleep $((attempt * 3))
+           done
+diff --git a/.github/workflows/decile_research.yml b/.github/workflows/decile_research.yml
+index 2bc6567..eb9a438 100644
+--- a/.github/workflows/decile_research.yml
++++ b/.github/workflows/decile_research.yml
+@@ -30,7 +30,10 @@ jobs:
+           python -m pip install --upgrade pip
+           pip install -r requirements.txt
+ 
++      # `shell: bash` runs with -o pipefail: under the default `bash -e` the step's status was tee's, and a crash
++      # in the script read green (S264 K01-011).
+       - name: Compare the slices of the ranking
++        shell: bash
+         env:
+           PYTHONPATH: .
+         run: python scripts/research/decile_split.py | tee decile_split.txt
+diff --git a/.github/workflows/fii_dii.yml b/.github/workflows/fii_dii.yml
+index c459d61..9f67f30 100644
+--- a/.github/workflows/fii_dii.yml
++++ b/.github/workflows/fii_dii.yml
+@@ -31,34 +31,32 @@ jobs:
+           python -m pip install --upgrade pip
+           pip install -r requirements.txt
+       - name: Build and check
++        id: build
+         env:
+           PYTHONPATH: .
+         run: python scripts/collect_fii_dii.py
+       # NSE's category-wise turnover: DII monthly from 2021 and each day, two sessions behind
+       # (S153, 21 Nov 2026). Refuses to write when its daily and monthly figures disagree.
+       - name: NSE DII history (category-wise turnover)
++        id: dii
+         env:
+           PYTHONPATH: .
+         run: |
+           pip install xlrd==2.0.2
+           python scripts/collect_nse_dii.py
+-      # Owner, 8 Nov: one day's flow is misleading; the panel needs history.
+-      # NSE and MSEI publish only the latest day. NSDL's FPI reports go back
+-      # years but refused the Claude session that built this; record whether
+-      # GitHub's runner reaches them (never fails the job).
+-      - name: Can this runner reach NSDL's FPI reports?
+-        continue-on-error: true
+-        run: |
+-          for u in https://www.fpi.nsdl.co.in/web/Reports/Latest.aspx https://www.fpi.nsdl.co.in/web/Reports/Archive.aspx; do
+-            code=$(curl -sS -m 30 -A "$(python -c 'from src.core.http_headers import BROWSER_UA; print(BROWSER_UA)')" -o /tmp/nsdl.html -w '%{http_code} %{size_download}' "$u" 2>&1 || true)
+-            echo "NSDL $u -> $code"
+-            grep -o '<title>[^<]*' /tmp/nsdl.html 2>/dev/null | head -1 || true
+-          done
++      # (The NSDL reachability probe that stood here was answered by nsdl_fpi.yml, which fetches NSDL each
++      # weekday since S106; removed, S264 K01-005.)
++      # The FII/DII file is committed when its own build passed, even if NSE's DII history failed after it
++      # (S264 K01-006): that failure still turns the run red, and its file is staged only when it succeeded.
+       - name: Commit
++        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
++        env:
++          DII_OK: ${{ steps.dii.outcome == 'success' }}
+         run: |
+           git config --global user.name 'github-actions[bot]'
+           git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+-          git add data/fii_dii_flows.csv data/nse_dii.csv
++          git add data/fii_dii_flows.csv
++          if [ "$DII_OK" = "true" ]; then git add data/nse_dii.csv; fi
+           if git diff --staged --quiet; then
+             echo "Unchanged."
+             exit 0
+diff --git a/.github/workflows/monthly_track_record.yml b/.github/workflows/monthly_track_record.yml
+index c39d5c3..6edc377 100644
+--- a/.github/workflows/monthly_track_record.yml
++++ b/.github/workflows/monthly_track_record.yml
+@@ -2,11 +2,12 @@ name: Monthly Track Record Freeze
+ 
+ on:
+   schedule:
+-    # 19:00 UTC = 00:30 IST, on the 1st through 5th of each month. The 1st is the first
+-    # try: NSE's closes for that day are on R2 by then, and a month closes the day
+-    # the first session of the next one is on file.
++    # 19:00 UTC = 00:30 IST, on the 1st through 5th of each month in UTC (the 2nd
++    # to the 6th in IST). The 1st is the first try: NSE's closes for that day are
++    # on R2 by then, and a month closes the day the first session of the next one
++    # is on file.
+     #
+-    # It runs on FOUR days, not one, and that is deliberate. The job needs the
++    # It runs on FIVE days, not one, and that is deliberate. The job needs the
+     # previous month's final session to be present in the price history, and
+     # the 1st can fall on a weekend, a holiday, or a day the daily sync missed.
+     # Re-running is free: finalize_months only ever ADDS months it has not
+@@ -253,9 +254,11 @@ jobs:
+               # rebase that is --theirs (--ours is origin/main).
+               # The former-member prices too (S263 B12): the daily sync rebuilds the same file in another group, and
+               # the freeze keeps the copy its months were priced on, so the record and the file agree.
+-              git checkout --theirs -- data/track_record*.json data/record_books.json data/former_member_prices.parquet data/former_member_prices.json 2>/dev/null || true
+-              git add data/track_record*.json data/record_books.json data/former_member_prices.parquet data/former_member_prices.json
+-              GIT_EDITOR=true git rebase --continue || git rebase --abort
++              if bash scripts/resolve_rebase_conflict.sh 'data/track_record*.json' data/record_books.json data/former_member_prices.parquet data/former_member_prices.json; then
++                GIT_EDITOR=true git rebase --continue || git rebase --abort
++              else
++                git rebase --abort
++              fi
+             }
+             sleep $((i * 5))
+           done
+diff --git a/.github/workflows/nsdl_fpi.yml b/.github/workflows/nsdl_fpi.yml
+index b1dba5c..4ca9e3c 100644
+--- a/.github/workflows/nsdl_fpi.yml
++++ b/.github/workflows/nsdl_fpi.yml
+@@ -4,8 +4,9 @@ name: NSDL FPI daily (official FII history)
+ # NSDL's FPI reports are the official record of foreign portfolio flows, from
+ # custodians (T+1); NSE and MSEI publish only the latest provisional day.
+ # NSDL refuses the Claude session but answers GitHub's runners.
+-#   pull_request: backfill every month from Jan 2016 and commit the file to
+-#                 the PR branch (once; later runs only add what is missing)
++#   pull_request: a smoke test: from the committed file's last month (Jan 2016
++#                 if there is none) to the newest date; nothing is committed
++#                 on a pull request (audit, 8 Nov 2026)
+ #   schedule:     each weekday, the newest reporting dates
+ #   dispatch:     a backfill from a chosen month
+ on:
+@@ -40,7 +41,7 @@ jobs:
+       - uses: actions/setup-python@v7
+         with:
+           python-version-file: .python-version
+-      - run: pip install requests
++      - run: pip install requests==2.34.2
+       - name: Backfill (pull request or dispatch)
+         if: github.event_name != 'schedule'
+         env:
+diff --git a/.github/workflows/nse-index-membership-rebuild.yml b/.github/workflows/nse-index-membership-rebuild.yml
+index 4ebee70..c49b22c 100644
+--- a/.github/workflows/nse-index-membership-rebuild.yml
++++ b/.github/workflows/nse-index-membership-rebuild.yml
+@@ -20,7 +20,7 @@ jobs:
+       - uses: actions/checkout@v7
+       - uses: actions/setup-python@v7
+         with:
+-          python-version: "3.12"
++          python-version-file: .python-version
+       - name: Parse official announcement text
+         working-directory: nse_index_rebuild
+         run: python parse_events.py
+@@ -31,7 +31,7 @@ jobs:
+         working-directory: nse_index_rebuild
+         run: python validate_history.py
+       - name: Install the workbook reader
+-        run: pip install pandas==3.1.1 xlrd   # pandas pinned as in requirements.txt
++        run: pip install pandas==3.1.2 xlrd==2.0.2   # the pins in requirements.txt and requirements-ci.txt
+       - name: Cross-check events against NSE's own IndexInclExcl.xls
+         working-directory: nse_index_rebuild
+         run: python crosscheck_inclexcl.py --assert
+diff --git a/.github/workflows/nse_classification.yml b/.github/workflows/nse_classification.yml
+index 61355b0..3d6a311 100644
+--- a/.github/workflows/nse_classification.yml
++++ b/.github/workflows/nse_classification.yml
+@@ -46,8 +46,9 @@ jobs:
+       - name: Read NSE's classification from Screener.in
+         env:
+           PYTHONPATH: .
++          IN_ALL: ${{ inputs.all }}
+         run: |
+-          if [ "${{ inputs.all }}" = "true" ]; then
++          if [ "$IN_ALL" = "true" ]; then
+             python scripts/nse_classification.py --all
+           else
+             python scripts/nse_classification.py --limit 900
+@@ -72,10 +73,12 @@ jobs:
+             echo "Push rejected on attempt $attempt; rebasing onto origin/main."
+             git fetch origin main
+             git rebase origin/main || {
+-              # In a rebase --theirs is the commit being replayed, i.e. this run's file.
+-              git checkout --theirs -- data/reference/nse_classification.csv 2>/dev/null || true
+-              git add data/reference/nse_classification.csv
+-              GIT_EDITOR=true git rebase --continue || git rebase --abort
++              # This run's file (scripts/resolve_rebase_conflict.sh).
++              if bash scripts/resolve_rebase_conflict.sh data/reference/nse_classification.csv; then
++                GIT_EDITOR=true git rebase --continue || git rebase --abort
++              else
++                git rebase --abort
++              fi
+             }
+             sleep $((attempt * 3))
+           done
+diff --git a/.github/workflows/nse_collect.yml b/.github/workflows/nse_collect.yml
+index f3d602c..4ceda86 100644
+--- a/.github/workflows/nse_collect.yml
++++ b/.github/workflows/nse_collect.yml
+@@ -70,7 +70,7 @@ jobs:
+           python-version-file: .python-version
+           cache: pip
+       - name: Install dependencies
+-        run: pip install -r requirements.txt pytest
++        run: pip install -r requirements.txt pytest==9.2.0
+       - name: Unit tests
+         run: python -m pytest -q tests/test_nse_bundle.py
+       # On a pull request: fetch real bundles and show how they parse. No R2.
+diff --git a/.github/workflows/nse_compare.yml b/.github/workflows/nse_compare.yml
+index 9d186da..5bffb88 100644
+--- a/.github/workflows/nse_compare.yml
++++ b/.github/workflows/nse_compare.yml
+@@ -31,7 +31,7 @@ jobs:
+           python-version-file: .python-version
+           cache: pip
+       - name: Install dependencies
+-        run: pip install -r requirements.txt pytest
++        run: pip install -r requirements.txt pytest==9.2.0
+       - name: Unit tests
+         run: python -m pytest -q tests/test_nse_adjusted.py tests/test_nse_bundle.py
+       - name: Fetch Screener and the published rankings
+diff --git a/.github/workflows/nse_indices.yml b/.github/workflows/nse_indices.yml
+index 567b3ba..f171a05 100644
+--- a/.github/workflows/nse_indices.yml
++++ b/.github/workflows/nse_indices.yml
+@@ -48,13 +48,17 @@ jobs:
+         with:
+           python-version-file: .python-version
+           cache: pip
+-      - run: pip install -r requirements.txt pytest
++      - run: pip install -r requirements.txt pytest==9.2.0
+       - name: Collector tests
+         run: pytest -q tests/test_nse_indices.py
++      # Manual inputs reach the shell through env, never pasted into the script (S264 K01-010; bse_daily.yml).
+       - name: Add the new sessions (refuses to change a stored close)
++        env:
++          IN_BACKFILL: ${{ inputs.backfill && '--backfill' || '' }}
++          IN_UNTIL: ${{ inputs.until }}
+         run: |
+           python scripts/collect_nse_indices.py --store nse_indices.parquet --fetch --from-r2 \
+-            ${{ inputs.backfill && '--backfill' || '' }} --until "${{ inputs.until }}"
++            $IN_BACKFILL --until "$IN_UNTIL"
+       - name: Publish to R2
+         run: |
+           python scripts/r2_publish.py \
+diff --git a/.github/workflows/nse_long_prices.yml b/.github/workflows/nse_long_prices.yml
+index e7f128c..6d53612 100644
+--- a/.github/workflows/nse_long_prices.yml
++++ b/.github/workflows/nse_long_prices.yml
+@@ -45,7 +45,8 @@ on:
+     workflows: ["Daily NSE Momentum Data Sync"]
+     types: [completed]
+   schedule:
+-    # Saturdays 03:30 UTC (09:00 IST): the week's sessions are on R2 (nse_collect, every 4 h).
++    # Saturdays 03:30 UTC (09:00 IST): the week's sessions are on R2 (nse_collect runs
++    # three times a weekday and once a night).
+     - cron: '30 3 * * 6'
+   workflow_dispatch:
+     inputs:
+@@ -147,8 +148,11 @@ jobs:
+             exit 1
+           fi
+           mkdir -p published
+-          gh release download data-latest --repo "$GITHUB_REPOSITORY" --dir published             --pattern nse_long_close.parquet || echo "No published close file yet."
+-          [ -f pack/nse_raw_pack.parquet ] && cp pack/nse_raw_pack.parquet published/ ||             gh release download data-latest --repo "$GITHUB_REPOSITORY" --dir published               --pattern nse_raw_pack.parquet || echo "No published pack yet."
++          gh release download data-latest --repo "$GITHUB_REPOSITORY" --dir published \
++            --pattern nse_long_close.parquet || echo "No published close file yet."
++          [ -f pack/nse_raw_pack.parquet ] && cp pack/nse_raw_pack.parquet published/ || \
++            gh release download data-latest --repo "$GITHUB_REPOSITORY" --dir published \
++            --pattern nse_raw_pack.parquet || echo "No published pack yet."
+           python scripts/check_long_publish.py --new data_cache/nse_long --old published
+       # The audits (docs/PRICE_PIPELINE.md, "Audit"): the new file against every
+       # reference on the release, against Screener point by point, and NSE's raw
+@@ -164,15 +168,27 @@ jobs:
+           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+         run: |
+           mkdir -p refs audit
+-          gh release download data-latest --repo "$GITHUB_REPOSITORY" --dir refs             --pattern ref_yahoo_close.parquet --pattern ref_eod2_close.parquet --pattern ref_tijori_close_verified.parquet --pattern ref_ss_close.parquet --pattern ref_marketlens_close.parquet --pattern ref_tejhq_adjusted_close.parquet --pattern screener_max_history.parquet             --pattern ref_nse_action_list_api_2008_2026.zip
++          gh release download data-latest --repo "$GITHUB_REPOSITORY" --dir refs \
++            --pattern ref_yahoo_close.parquet --pattern ref_eod2_close.parquet --pattern ref_tijori_close_verified.parquet --pattern ref_ss_close.parquet --pattern ref_marketlens_close.parquet --pattern ref_tejhq_adjusted_close.parquet --pattern screener_max_history.parquet \
++            --pattern ref_nse_action_list_api_2008_2026.zip
+           unzip -q -o -j refs/ref_nse_action_list_api_2008_2026.zip -d refs/actions
+-          python scripts/audit_long_prices.py --ours data_cache/nse_long/nse_long_close.parquet             --ref yahoo=refs/ref_yahoo_close.parquet --ref eod2=refs/ref_eod2_close.parquet             --ref tijori=refs/ref_tijori_close_verified.parquet --ref ss=refs/ref_ss_close.parquet             --ref marketlens=refs/ref_marketlens_close.parquet --ref tejhq=refs/ref_tejhq_adjusted_close.parquet             --no-confirm marketlens --no-confirm tejhq --out audit
+-          python scripts/audit_against_screener.py --ours data_cache/nse_long/nse_long_close.parquet             --screener refs/screener_max_history.parquet --out audit
+-          python scripts/audit_raw_bars.py --pack data_cache/nse_long/nse_raw_pack.parquet --ours data_cache/nse_long/nse_long_close.parquet             --actions refs/actions --out audit
++          python scripts/audit_long_prices.py --ours data_cache/nse_long/nse_long_close.parquet \
++            --ref yahoo=refs/ref_yahoo_close.parquet --ref eod2=refs/ref_eod2_close.parquet \
++            --ref tijori=refs/ref_tijori_close_verified.parquet --ref ss=refs/ref_ss_close.parquet \
++            --ref marketlens=refs/ref_marketlens_close.parquet --ref tejhq=refs/ref_tejhq_adjusted_close.parquet \
++            --no-confirm marketlens --no-confirm tejhq --out audit
++          python scripts/audit_against_screener.py --ours data_cache/nse_long/nse_long_close.parquet \
++            --screener refs/screener_max_history.parquet --out audit
++          python scripts/audit_raw_bars.py --pack data_cache/nse_long/nse_raw_pack.parquet --ours data_cache/nse_long/nse_long_close.parquet \
++            --actions refs/actions --out audit
+           # The days taken from BSE: every cell, every gap's verdict, and their
+           # agreement with the independent references (scripts/verify_bse_fill.py).
+           cp data_cache/nse_long/bse_fill_cells.csv data_cache/nse_long/bse_fill_gaps.csv audit/
+-          python scripts/verify_bse_fill.py --long data_cache/nse_long/nse_long_close.parquet             --cells data_cache/nse_long/bse_fill_cells.csv --report data_cache/nse_long/nse_long_report.json             --ref tijori=refs/ref_tijori_close_verified.parquet --ref eod2=refs/ref_eod2_close.parquet             --ref ss=refs/ref_ss_close.parquet --ref yahoo=refs/ref_yahoo_close.parquet             --ref screener=refs/screener_max_history.parquet --out audit
++          python scripts/verify_bse_fill.py --long data_cache/nse_long/nse_long_close.parquet \
++            --cells data_cache/nse_long/bse_fill_cells.csv --report data_cache/nse_long/nse_long_report.json \
++            --ref tijori=refs/ref_tijori_close_verified.parquet --ref eod2=refs/ref_eod2_close.parquet \
++            --ref ss=refs/ref_ss_close.parquet --ref yahoo=refs/ref_yahoo_close.parquet \
++            --ref screener=refs/screener_max_history.parquet --out audit
+           (cd audit && zip -q ../long_price_audit_latest.zip ./*)
+           gh release upload data-latest long_price_audit_latest.zip --repo "$GITHUB_REPOSITORY" --clobber
+           {
+diff --git a/.github/workflows/nse_prices_backfill.yml b/.github/workflows/nse_prices_backfill.yml
+index 16d90b3..b2f666b 100644
+--- a/.github/workflows/nse_prices_backfill.yml
++++ b/.github/workflows/nse_prices_backfill.yml
+@@ -94,7 +94,13 @@ jobs:
+               exit 0
+             fi
+             git fetch origin main
+-            git rebase origin/main || { git checkout --theirs -- data/nse_prices/actions.parquet; git add data/nse_prices/actions.parquet; GIT_EDITOR=true git rebase --continue || git rebase --abort; }
++            git rebase origin/main || {
++              if bash scripts/resolve_rebase_conflict.sh data/nse_prices/actions.parquet; then
++                GIT_EDITOR=true git rebase --continue || git rebase --abort
++              else
++                git rebase --abort
++              fi
++            }
+             sleep $((i * 5))
+           done
+           echo "::error::Could not push the corporate actions after 5 attempts."
+diff --git a/.github/workflows/nse_reference_sync.yml b/.github/workflows/nse_reference_sync.yml
+index bea049b..3228867 100644
+--- a/.github/workflows/nse_reference_sync.yml
++++ b/.github/workflows/nse_reference_sync.yml
+@@ -52,6 +52,7 @@ jobs:
+       # data/reference/nse/nifty1000_notices.json, committed with the snapshot below.
+       - name: Read NSE's notices for the Nifty 1000
+         run: |
++          sudo apt-get update -qq
+           sudo apt-get install -y -qq poppler-utils >/dev/null
+           python scripts/nifty1000_notices.py
+ 
+@@ -74,10 +75,12 @@ jobs:
+             echo "Push rejected on attempt $attempt; rebasing onto origin/main."
+             git fetch origin main
+             git rebase origin/main || {
+-              # In a rebase --theirs is the commit being replayed, i.e. this run's snapshot.
+-              git checkout --theirs -- data/reference/nse/ 2>/dev/null || true
+-              git add -A data/reference/nse/
+-              GIT_EDITOR=true git rebase --continue || git rebase --abort
++              # This run's snapshot (scripts/resolve_rebase_conflict.sh).
++              if bash scripts/resolve_rebase_conflict.sh data/reference/nse/; then
++                GIT_EDITOR=true git rebase --continue || git rebase --abort
++              else
++                git rebase --abort
++              fi
+             }
+             sleep $((attempt * 3))
+           done
+diff --git a/.github/workflows/nse_sample_check.yml b/.github/workflows/nse_sample_check.yml
+index 92d1777..ffc8f03 100644
+--- a/.github/workflows/nse_sample_check.yml
++++ b/.github/workflows/nse_sample_check.yml
+@@ -33,7 +33,7 @@ jobs:
+           python-version-file: .python-version
+           cache: pip
+       - name: Install dependencies
+-        run: pip install -r requirements.txt pytest
++        run: pip install -r requirements.txt pytest==9.2.0
+       - name: Unit tests
+         run: python -m pytest -q tests/test_nse_sample_check.py tests/test_nse_bundle.py
+       - name: Fetch the calendar and the sources to check against
+diff --git a/.github/workflows/owner_cleanup.yml b/.github/workflows/owner_cleanup.yml
+index 9ee5936..7778f19 100644
+--- a/.github/workflows/owner_cleanup.yml
++++ b/.github/workflows/owner_cleanup.yml
+@@ -40,7 +40,7 @@ jobs:
+       - uses: actions/setup-python@v7
+         with:
+           python-version-file: .python-version
+-      - run: pip install "boto3>=1.35.0,<2"   # the pin in requirements.txt
++      - run: pip install boto3==1.44.16   # the pin in requirements.txt
+       # Every listed branch, bundled before a delete run: work that never reached main
+       # (owner, 15 Nov 2026) stays restorable for 90 days. A branch already gone is skipped.
+       - name: Back up the listed branches
+@@ -66,8 +66,10 @@ jobs:
+           retention-days: 90
+           if-no-files-found: error
+       - name: Clean up (${{ inputs.mode }})
++        env:
++          IN_MODE: ${{ inputs.mode }}
+         run: |
+-          if [ "${{ inputs.mode }}" = "delete" ]; then
++          if [ "$IN_MODE" = "delete" ]; then
+             python scripts/owner_cleanup.py --delete
+           else
+             python scripts/owner_cleanup.py
+diff --git a/.github/workflows/r2-focused-validation.yml b/.github/workflows/r2-focused-validation.yml
+index a1e5593..4888783 100644
+--- a/.github/workflows/r2-focused-validation.yml
++++ b/.github/workflows/r2-focused-validation.yml
+@@ -67,7 +67,7 @@ jobs:
+           python-version-file: .python-version
+           cache: pip
+       - name: Install test dependencies
+-        run: pip install -r requirements.txt pytest
++        run: pip install -r requirements.txt pytest==9.2.0
+ 
+       - name: R2-focused regression
+         run: |
+diff --git a/.github/workflows/r2-historical-evidence-bootstrap.yml b/.github/workflows/r2-historical-evidence-bootstrap.yml
+index af32cc1..43da42a 100644
+--- a/.github/workflows/r2-historical-evidence-bootstrap.yml
++++ b/.github/workflows/r2-historical-evidence-bootstrap.yml
+@@ -1,10 +1,11 @@
+ name: R2 historical evidence bootstrap
+ 
+-# Three triggers mean ~3.5 runs a day, and the 2nd and 3rd write the same
+-# `as_of` and the same bytes: ~425 R2 operations a day that store nothing
+-# (docs/CALL_AND_STORAGE_AUDIT.md, C1). The triggers are kept - the chain off
+-# the daily sync is a contract (tests/test_workflow_sequence.py) and the push
+-# trigger catches a hand-edited index file - and every publish below passes
++# It runs once a night, after the daily sync that carries the night's data, plus a
++# push that changes a file it reads, a dispatch and a weekly fallback. Runs that
++# repeated the same `as_of` and the same bytes once cost ~425 R2 operations a day
++# that stored nothing (docs/CALL_AND_STORAGE_AUDIT.md, C1). The chain off the
++# daily sync is a contract (tests/test_workflow_sequence.py) and the push trigger
++# catches a hand-edited index file; every publish below passes
+ # `--skip-if-published`, so a run whose datasets are already in R2 under the
+ # same `as_of` with the same content hash writes nothing. A re-run after a data
+ # fix changes the bytes, so it still publishes.
+@@ -45,14 +46,17 @@ concurrency:
+ jobs:
+   bootstrap:
+     # Chained runs only after a successful upstream run: a failed one published nothing new.
+-    # Once a night (S141, 17 Nov 2026): the daily sync runs about three times a
+-    # day, but only its run chained after the Screener night carries new data;
+-    # the other two only re-published the same bytes (skip-if-published). A
+-    # skipped job is not billed.
++    # Once a night (S141, 17 Nov 2026): only the daily sync that carries the night's
++    # data, the one chained after the Screener night or, when GitHub drops that chain,
++    # the one screener_catchup.yml dispatches (S221). Its scheduled slot re-publishes
++    # the same bytes (skip-if-published). The same condition as nse_long_prices.yml
++    # (S264 K01-020: the dispatched catch-up night was skipped here). A skipped job is
++    # not billed.
+     if: >-
+       github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+-       github.event.workflow_run.event == 'workflow_run')
++       (github.event.workflow_run.event == 'workflow_run' ||
++        github.event.workflow_run.event == 'workflow_dispatch'))
+     runs-on: ubuntu-latest
+     timeout-minutes: 30
+     env:
+@@ -73,7 +77,7 @@ jobs:
+           python-version-file: .python-version
+           cache: pip
+       - name: Install dependencies
+-        run: pip install -r requirements.txt pytest
++        run: pip install -r requirements.txt pytest==9.2.0
+       - name: Build historical evidence datasets
+         run: python scripts/r2_historical_evidence_bootstrap.py --output-dir /tmp/r2-evidence
+       - name: Run historical evidence tests
+@@ -101,7 +105,14 @@ jobs:
+           for f in /tmp/r2-evidence/membership_*.parquet; do
+             name="$(basename "$f" .parquet)"
+             index="$(echo "$name" | sed 's/^membership_//')"
+-            python scripts/r2_publish.py               --path "$f"               --dataset "indices/membership/$index"               --source repository_membership_history               --key-root "archive/indices/membership/$index"               --pipeline-version r2_historical_evidence_v1               --release-tag data-latest               --skip-if-published
++            python scripts/r2_publish.py \
++              --path "$f" \
++              --dataset "indices/membership/$index" \
++              --source repository_membership_history \
++              --key-root "archive/indices/membership/$index" \
++              --pipeline-version r2_historical_evidence_v1 \
++              --release-tag data-latest \
++              --skip-if-published
+           done
+ 
+       - name: Publish point-in-time combined universe
+diff --git a/.github/workflows/r2-streamlit-production-gate.yml b/.github/workflows/r2-streamlit-production-gate.yml
+index 9d00993..a7ce0b9 100644
+--- a/.github/workflows/r2-streamlit-production-gate.yml
++++ b/.github/workflows/r2-streamlit-production-gate.yml
+@@ -62,7 +62,7 @@ jobs:
+         with:
+           python-version-file: .python-version
+           cache: pip
+-      - run: pip install -r requirements.txt pytest
++      - run: pip install -r requirements.txt pytest==9.2.0
+       - name: Download canonical release artifact
+         env:
+           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+diff --git a/.github/workflows/r2_archive_inventory.yml b/.github/workflows/r2_archive_inventory.yml
+index b13a129..ba46daa 100644
+--- a/.github/workflows/r2_archive_inventory.yml
++++ b/.github/workflows/r2_archive_inventory.yml
+@@ -30,7 +30,7 @@ jobs:
+           python-version-file: .python-version
+           cache: pip
+       - name: Install dependencies
+-        run: pip install -r requirements.txt pytest
++        run: pip install -r requirements.txt pytest==9.2.0
+       - name: Unit tests
+         run: python -m pytest -q tests/test_r2_inventory.py
+       - name: Live R2 inventory
+diff --git a/.github/workflows/r2_final_acceptance.yml b/.github/workflows/r2_final_acceptance.yml
+index 94b91cc..4be2604 100644
+--- a/.github/workflows/r2_final_acceptance.yml
++++ b/.github/workflows/r2_final_acceptance.yml
+@@ -48,7 +48,7 @@ jobs:
+         with:
+           python-version-file: .python-version
+           cache: pip
+-      - run: pip install -r requirements.txt pytest
++      - run: pip install -r requirements.txt pytest==9.2.0
+       - name: R2 regression
+         run: python -m pytest -q tests/test_r2_*.py tests/test_build_trading_sessions.py
+       - name: Live PIT membership acceptance
+diff --git a/.github/workflows/r2_membership_consumer_acceptance.yml b/.github/workflows/r2_membership_consumer_acceptance.yml
+index 1934d6b..e3c0847 100644
+--- a/.github/workflows/r2_membership_consumer_acceptance.yml
++++ b/.github/workflows/r2_membership_consumer_acceptance.yml
+@@ -34,7 +34,7 @@ jobs:
+           python-version-file: .python-version
+           cache: pip
+       - name: Install dependencies
+-        run: pip install -r requirements.txt pytest
++        run: pip install -r requirements.txt pytest==9.2.0
+       - name: Consumer unit tests
+         run: python -m pytest -q tests/test_r2_historical_consumer.py tests/test_r2_membership_live_validation.py
+       - name: Live manifest-pinned membership acceptance
+diff --git a/.github/workflows/r2_recovery_audit.yml b/.github/workflows/r2_recovery_audit.yml
+index e71ef08..c260522 100644
+--- a/.github/workflows/r2_recovery_audit.yml
++++ b/.github/workflows/r2_recovery_audit.yml
+@@ -42,7 +42,7 @@ jobs:
+           python-version-file: .python-version
+           cache: pip
+       - name: Install dependencies
+-        run: pip install -r requirements.txt pytest
++        run: pip install -r requirements.txt pytest==9.2.0
+       - name: Unit tests
+         run: python -m pytest -q tests/test_r2_recovery_audit.py
+       - name: Live R2 recovery audit
+@@ -53,8 +53,9 @@ jobs:
+           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+           R2_BUCKET: ${{ secrets.R2_BUCKET }}
+           PYTHONPATH: .
++          IN_FULL: ${{ inputs.full }}
+         run: |
+-          if [ "${{ inputs.full }}" = "true" ]; then
++          if [ "$IN_FULL" = "true" ]; then
+             python scripts/r2_recovery_audit.py --json --full
+           else
+             python scripts/r2_recovery_audit.py --json
+diff --git a/.github/workflows/r2_research_consumer.yml b/.github/workflows/r2_research_consumer.yml
+index 183206e..3358169 100644
+--- a/.github/workflows/r2_research_consumer.yml
++++ b/.github/workflows/r2_research_consumer.yml
+@@ -31,7 +31,7 @@ jobs:
+           python-version-file: .python-version
+           cache: pip
+       - name: Install dependencies
+-        run: pip install -r requirements.txt pytest
++        run: pip install -r requirements.txt pytest==9.2.0
+       - name: R2 research consumer tests
+         env:
+           PYTHONPATH: .
+diff --git a/.github/workflows/r2_retention.yml b/.github/workflows/r2_retention.yml
+index 28422de..9c1e3e0 100644
+--- a/.github/workflows/r2_retention.yml
++++ b/.github/workflows/r2_retention.yml
+@@ -59,7 +59,7 @@ jobs:
+           python-version-file: .python-version
+           cache: pip
+       - name: Install dependencies
+-        run: pip install -r requirements.txt pytest
++        run: pip install -r requirements.txt pytest==9.2.0
+       - name: Unit tests
+         run: python -m pytest -q tests/test_r2_retention.py
+       - name: Plan (dry run)
+diff --git a/.github/workflows/r2_session_continuity_audit.yml b/.github/workflows/r2_session_continuity_audit.yml
+index c4bca70..b61e98e 100644
+--- a/.github/workflows/r2_session_continuity_audit.yml
++++ b/.github/workflows/r2_session_continuity_audit.yml
+@@ -30,7 +30,7 @@ jobs:
+           python-version-file: .python-version
+           cache: pip
+       - name: Install dependencies
+-        run: pip install -r requirements.txt pytest
++        run: pip install -r requirements.txt pytest==9.2.0
+       - name: Unit tests
+         run: python -m pytest -q tests/test_r2_session_continuity_audit.py
+       - name: Build observed sessions from canonical release
+diff --git a/.github/workflows/results_calendar.yml b/.github/workflows/results_calendar.yml
+index fa3181f..f5aa844 100644
+--- a/.github/workflows/results_calendar.yml
++++ b/.github/workflows/results_calendar.yml
+@@ -27,7 +27,7 @@ jobs:
+       - uses: actions/setup-python@v7
+         with:
+           python-version-file: .python-version
+-      - run: pip install requests==2.34.2 pandas==3.1.1   # the pins in requirements.txt
++      - run: pip install requests==2.34.2 pandas==3.1.2   # the pins in requirements.txt
+ 
+       - name: Fetch NSE's board-meeting calendar
+         run: python scripts/collect_results_calendar.py
+@@ -50,9 +50,11 @@ jobs:
+             echo "Push rejected on attempt $attempt; rebasing onto origin/main."
+             git fetch origin main
+             git rebase origin/main || {
+-              git checkout --theirs -- data/results_calendar.csv data/results_calendar_meta.json 2>/dev/null || true
+-              git add data/results_calendar.csv data/results_calendar_meta.json
+-              GIT_EDITOR=true git rebase --continue || git rebase --abort
++              if bash scripts/resolve_rebase_conflict.sh data/results_calendar.csv data/results_calendar_meta.json; then
++                GIT_EDITOR=true git rebase --continue || git rebase --abort
++              else
++                git rebase --abort
++              fi
+             }
+             sleep $((attempt * 3))
+           done
+diff --git a/.github/workflows/schedule_watchdog.yml b/.github/workflows/schedule_watchdog.yml
+index d94516a..91e6ee6 100644
+--- a/.github/workflows/schedule_watchdog.yml
++++ b/.github/workflows/schedule_watchdog.yml
+@@ -57,7 +57,7 @@ jobs:
+         with:
+           python-version-file: .python-version
+       - name: Install PyYAML
+-        run: pip install pyyaml
++        run: pip install pyyaml==6.0.4
+       - name: Find schedules that have not fired, and failures nobody reported
+         run: |
+           python - <<'PY'
+diff --git a/.github/workflows/scheduled_failure_alert.yml b/.github/workflows/scheduled_failure_alert.yml
+index b8695cf..73d832b 100644
+--- a/.github/workflows/scheduled_failure_alert.yml
++++ b/.github/workflows/scheduled_failure_alert.yml
+@@ -170,6 +170,6 @@ jobs:
+       - uses: actions/setup-python@v7
+         with:
+           python-version-file: .python-version
+-      - run: pip install pyyaml
++      - run: pip install pyyaml==6.0.4
+       - name: Close recovered workflows' issues and report warnings on green runs
+         run: python scripts/alert_green_scan.py
+diff --git a/.github/workflows/screener_catchup.yml b/.github/workflows/screener_catchup.yml
+index 8691a43..b6dea68 100644
+--- a/.github/workflows/screener_catchup.yml
++++ b/.github/workflows/screener_catchup.yml
+@@ -67,7 +67,7 @@ jobs:
+           # full installs restore, and they would download everything again.
+           cache-dependency-path: .github/workflows/screener_catchup.yml
+       - name: Install what the check reads
+-        run: pip install pandas pyarrow
++        run: pip install pandas==3.1.2 pyarrow==24.0.0
+       - name: Decide and act
+         id: price
+         run: |
+diff --git a/.github/workflows/screener_earnings.yml b/.github/workflows/screener_earnings.yml
+index fef2dbb..00f8647 100644
+--- a/.github/workflows/screener_earnings.yml
++++ b/.github/workflows/screener_earnings.yml
+@@ -96,9 +96,12 @@ jobs:
+             echo "Push rejected on attempt $attempt; rebasing onto origin/main."
+             git fetch origin main
+             git rebase origin/main || {
+-              git checkout --theirs -- $files 2>/dev/null || true
+-              git add $files
+-              GIT_EDITOR=true git rebase --continue || git rebase --abort
++              # shellcheck disable=SC2086   # $files is a list of paths
++              if bash scripts/resolve_rebase_conflict.sh $files; then
++                GIT_EDITOR=true git rebase --continue || git rebase --abort
++              else
++                git rebase --abort
++              fi
+             }
+             sleep $((attempt * 3))
+           done
+diff --git a/.github/workflows/screener_sync.yml b/.github/workflows/screener_sync.yml
+index 482edd8..b9ebd29 100644
+--- a/.github/workflows/screener_sync.yml
++++ b/.github/workflows/screener_sync.yml
+@@ -1,11 +1,11 @@
+ name: Screener daily price sync (overnight)
+ 
+-# A SECOND price history, built in parallel with the Yahoo one and not yet
+-# consumed by anything. It has to accumulate before it can be useful: screener
+-# serves daily bars for about a year and weekly beyond that, so depth comes one
+-# night at a time and every night missed is a day of daily history that cannot
+-# be bought back later. That is why this runs now rather than after the engine
+-# is wired to it.
++# The production price store: the app ranks on Screener first and NSE for what
++# Screener lacks (src/loaders/price_source.ranking_frames; owner, 2 Oct 2026,
++# docs/PRICE_PIPELINE.md). This job builds it, publishes it to the rolling
++# release and to R2 prices/screener, and chains the daily sync after it.
++# Screener serves daily bars for about a year and weekly beyond that, so a night
++# missed is a day of daily history that cannot be bought back later.
+ 
+ on:
+   schedule:
+@@ -38,10 +38,10 @@ on:
+         type: boolean
+         default: false
+ 
+-# NOT in the daily-sync group. This job must never delay or be delayed by the
+-# pipeline production actually ranks off -- it writes a different file, touches
+-# no Yahoo artifact, and a screener outage has to be incapable of failing the
+-# run that feeds the live screener.
++# NOT in the daily-sync group. The daily sync's night run is chained on this
++# job's success, so the two do not hold the same files at once. A Screener
++# outage skips that chained run only: the daily sync's own slot and the
++# catch-up (screener_catchup.yml) still run it on NSE's closes.
+ concurrency:
+   group: screener-sync
+   cancel-in-progress: false
+@@ -73,9 +73,9 @@ jobs:
+       - name: Install dependencies
+         run: pip install -r requirements.txt
+ 
+-      # Its own cache namespace. Sharing the Yahoo one would let either job
+-      # restore the other's frame, and the two must never meet: they do not
+-      # share an adjustment basis. See SCREENER_PRICES_FILE.
++      # Its own cache namespace. Sharing another price frame's would let either
++      # job restore the other's, and they must never meet: they do not share an
++      # adjustment basis. See SCREENER_PRICES_FILE.
+       - name: Restore screener store
+         id: restore-screener
+         uses: actions/cache/restore@v6
+@@ -117,7 +117,7 @@ jobs:
+       # the lag is not fixed. Until it does, the event is a step in this
+       # series; logging it lets adjust_ohlc neutralise it before ranking, and
+       # the adjustment switches itself off once the restated history arrives.
+-      # Non-blocking, like the Yahoo check in daily_sync.yml.
++      # Non-blocking, like the corporate-action check in daily_sync.yml.
+       - name: Check the Screener store for corporate actions
+         env:
+           PYTHONPATH: .
+@@ -240,7 +240,7 @@ jobs:
+ 
+       # Dual-publish the exact store that just went to the rolling GitHub
+       # Release. This keeps Screener as a distinct source dataset; it is never
+-      # merged with Yahoo values.
++      # merged with another source's values.
+       - name: Publish validated Screener dataset to R2
+         env:
+           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+@@ -290,21 +290,20 @@ jobs:
+             echo "Push rejected on attempt $attempt; rebasing onto origin/main."
+             git fetch origin main
+             git rebase origin/main || {
+-              # In a REBASE the sides are swapped: --ours is origin/main and
+-              # --theirs is the commit being replayed, i.e. this run's data.
+-              # --ours here silently dropped the whole sync commit, and the
+-              # next push then "succeeded" with nothing in it.
+-              git checkout --theirs -- data/screener_company_ids.json data/corporate_actions_log.json data/screener_pending_history.json 2>/dev/null || true
+-              # The corporate-actions log is append-only and both daily_sync and
+-              # screener_sync add to it: keep every event from both sides (audit,
+-              # 8 Nov 2026), not one run's whole copy.
+-              if git show origin/main:data/corporate_actions_log.json > /tmp/ca_main.json 2>/dev/null; then
+-                python scripts/merge_actions_log.py /tmp/ca_main.json data/corporate_actions_log.json data/corporate_actions_log.json || echo "::warning::Corporate-actions log not merged with main's copy; this run's copy is kept and main's newer events may be dropped (S263 B11)."
++              # This run's copy of only this step's files (scripts/resolve_rebase_conflict.sh; audit: `git add
++              # -A data/` could commit anything under data/).
++              if ! bash scripts/resolve_rebase_conflict.sh data/screener_company_ids.json data/corporate_actions_log.json data/screener_pending_history.json; then
++                git rebase --abort
++              else
++                # The corporate-actions log is append-only and both daily_sync and
++                # screener_sync add to it: keep every event from both sides (audit,
++                # 8 Nov 2026), not one run's whole copy.
++                if git show origin/main:data/corporate_actions_log.json > /tmp/ca_main.json 2>/dev/null; then
++                  python scripts/merge_actions_log.py /tmp/ca_main.json data/corporate_actions_log.json data/corporate_actions_log.json || echo "::warning::Corporate-actions log not merged with main's copy; this run's copy is kept and main's newer events may be dropped (S263 B11)."
++                  git add data/corporate_actions_log.json
++                fi
++                GIT_EDITOR=true git rebase --continue || git rebase --abort
+               fi
+-              # Only this step's files (audit: `git add -A data/` could commit anything under data/).
+-              git add data/screener_company_ids.json data/corporate_actions_log.json
+-              if [ -f data/screener_pending_history.json ]; then git add data/screener_pending_history.json; fi
+-              GIT_EDITOR=true git rebase --continue || git rebase --abort
+             }
+             sleep $((attempt * 3))
+           done
+diff --git a/.github/workflows/ss_sync.yml b/.github/workflows/ss_sync.yml
+index 024dea1..e023c99 100644
+--- a/.github/workflows/ss_sync.yml
++++ b/.github/workflows/ss_sync.yml
+@@ -77,7 +77,8 @@ jobs:
+           # A store on the release that cannot be restored stops the run: starting
+           # fresh would save a near-empty store over it (owner, 2026-10-07).
+           if gh release view data-latest --json assets --jq '.assets[].name' | grep -qx ss_manifest.json; then
+-            gh release download data-latest --pattern 'ss_*' --dir data_cache/ss               || { echo "::error::the saved SS store could not be downloaded; stopping"; exit 1; }
++            gh release download data-latest --pattern 'ss_*' --dir data_cache/ss \
++              || { echo "::error::the saved SS store could not be downloaded; stopping"; exit 1; }
+           else
+             echo "Nothing saved yet; starting fresh."
+           fi
+diff --git a/.github/workflows/v1-cold-start-probe.yml b/.github/workflows/v1-cold-start-probe.yml
+index 8e390a8..350db15 100644
+--- a/.github/workflows/v1-cold-start-probe.yml
++++ b/.github/workflows/v1-cold-start-probe.yml
+@@ -32,7 +32,7 @@ jobs:
+       - name: Install probe dependencies
+         run: |
+           python -m pip install --upgrade pip
+-          pip install requests playwright
++          pip install requests==2.34.2 playwright==1.63.0
+           python -m playwright install --with-deps chromium
+       # The input reaches the shell through the environment, never through
+       # ${{ }} interpolation into the script body: a dispatch input is
+diff --git a/.github/workflows/v1-full-validation.yml b/.github/workflows/v1-full-validation.yml
+index 1d7a359..3e0581a 100644
+--- a/.github/workflows/v1-full-validation.yml
++++ b/.github/workflows/v1-full-validation.yml
+@@ -99,12 +99,12 @@ jobs:
+         with:
+           python-version-file: .python-version
+           cache: pip
+-      # pyyaml is a TEST-only dependency, deliberately not in requirements.txt:
+-      # the app never parses YAML. Without it here, tests/test_daily_sync_workflow.py
+-      # module-skips and the guards on the sync workflow -- the ones that catch a
+-      # step declaring both `uses` and `run`, which invalidated the file and cost
+-      # 200 consecutive runs -- silently do not run in the only place that matters.
+-      - run: pip install -r requirements.txt pytest pytest-xdist pyyaml
++      # pyyaml comes from requirements.txt (PyYAML, S121). Without it,
++      # tests/test_daily_sync_workflow.py module-skips and the guards on the sync
++      # workflow -- the ones that catch a step declaring both `uses` and `run`,
++      # which invalidated the file and cost 200 consecutive runs -- silently do
++      # not run in the only place that matters.
++      - run: pip install -r requirements.txt pytest==9.2.0 pytest-xdist==3.8.0
+ 
+       - name: Markdown-reading tests (Markdown-only PR, or a merge already validated on its PR)
+         if: ${{ steps.scope.outputs.light == 'true' }}
+@@ -186,10 +186,16 @@ jobs:
+           node scripts/layout_audit.mjs http://localhost:8501/backtest 412,1400 --open
+           node scripts/check_dashboard_requirements.mjs http://localhost:8501/backtest docs/BACKTEST_REQUIREMENTS.md
+           # The 8-rule numbers-and-words sheet on every page, 412 and 1400 px (S173; owner, 22 Nov 2026; PAGE_DESIGN §3a).
+-          # --save / --cache: the nine pages both audits read are loaded once (S205 step 2).
++          # --save / --cache: each page is loaded once, and the number rules read every page the glossary reads
++          # (S205 step 2; S264 C11-020: Configuration, the saved Watchlist, SANSERA and the Nano Cap and Nifty 1000
++          # pages had the date check only).
+           node scripts/number_format_audit.mjs --save "$RUNNER_TEMP/page_text" http://localhost:8501/ http://localhost:8501/actions http://localhost:8501/screener \
+             http://localhost:8501/portfolio http://localhost:8501/market http://localhost:8501/indices http://localhost:8501/sectors \
+-            http://localhost:8501/backtest http://localhost:8501/guide http://localhost:8501/watchlist "http://localhost:8501/stock?stock=RELIANCE"
++            http://localhost:8501/backtest http://localhost:8501/guide http://localhost:8501/watchlist "http://localhost:8501/stock?stock=RELIANCE" \
++            http://localhost:8501/configuration \
++            "http://localhost:8501/watchlist?wl=CUPID,KOTAKBANK,GLAND,EMCURE,AUROPHARMA,DIACABS,SYRMA,TCS,SPECTRUM,TATAMOTORS" \
++            "http://localhost:8501/stock?stock=SANSERA" "http://localhost:8501/?sys=nano" "http://localhost:8501/portfolio?sys=nano" \
++            "http://localhost:8501/actions?sys=nano" "http://localhost:8501/?sys=1000"
+           # The glossary's "Not" forms on every page, 412 and 1400 px (S193 item D, docs/GLOSSARY.md); Nano Cap's
+           # Dashboard, Portfolio and Actions as well, the pages whose sentences change most with the system.
+           node scripts/glossary_audit.mjs --cache "$RUNNER_TEMP/page_text" http://localhost:8501/ http://localhost:8501/actions http://localhost:8501/screener \
+diff --git a/.github/workflows/v1-production-qa.yml b/.github/workflows/v1-production-qa.yml
+index bdc58e6..fe96fdd 100644
+--- a/.github/workflows/v1-production-qa.yml
++++ b/.github/workflows/v1-production-qa.yml
+@@ -54,7 +54,7 @@ jobs:
+       - name: Install QA dependencies
+         run: |
+           python -m pip install --upgrade pip
+-          pip install requests playwright
++          pip install requests==2.34.2 playwright==1.63.0
+           python -m playwright install --with-deps chromium
+       # The previous run's page load times (S193 L): a page fails only when it is over its budget
+       # on two runs in a row. Kept in the Actions cache, not the repository: the next Production QA
+diff --git a/.github/workflows/weekly_full_sync.yml b/.github/workflows/weekly_full_sync.yml
+index f97ce4f..eff8911 100644
+--- a/.github/workflows/weekly_full_sync.yml
++++ b/.github/workflows/weekly_full_sync.yml
+@@ -127,13 +127,12 @@ jobs:
+             echo "Push rejected on attempt $attempt; rebasing onto origin/main."
+             git fetch origin main
+             git rebase origin/main || {
+-              # In a REBASE the sides are swapped: --ours is origin/main and
+-              # --theirs is the commit being replayed, i.e. this run's data.
+-              # --ours here silently dropped the whole sync commit, and the
+-              # next push then "succeeded" with nothing in it.
+-              git checkout --theirs -- data/ 2>/dev/null || true
+-              git add -A data/
+-              GIT_EDITOR=true git rebase --continue || git rebase --abort
++              # This run's copy of each file under data/ (scripts/resolve_rebase_conflict.sh).
++              if bash scripts/resolve_rebase_conflict.sh data/; then
++                GIT_EDITOR=true git rebase --continue || git rebase --abort
++              else
++                git rebase --abort
++              fi
+             }
+             sleep $((attempt * 3))
+           done
+diff --git a/.gitignore b/.gitignore
+index 3ae4056..375a7b2 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -88,6 +88,8 @@ Thumbs.db
+ # by background subagents, not project content.
+ .claude/*
+ !.claude/skills/
++# Tracked: the project's shared permissions (S264 K01-023: the rule above ignored a tracked file).
++!.claude/settings.json
+ 
+ # Download logs from the announcements fetch (two empty ones were tracked).
+ *.log
+diff --git a/requirements-ci.txt b/requirements-ci.txt
+new file mode 100644
+index 0000000..941e436
+--- /dev/null
++++ b/requirements-ci.txt
+@@ -0,0 +1,9 @@
++# The tools CI jobs install beside (or instead of) requirements.txt: test runners, the browser driver, the
++# workbook reader and the linter (S264 K01-015). A workflow names these as `name==version`;
++# tests/test_s264_workflow_pins.py holds every pin in .github/workflows to this file and requirements.txt.
++# Versions are the ones CI resolved on 3 Dec 2026 (pytest, pytest-xdist) or already pinned (playwright, xlrd, ruff).
++pytest==9.2.0
++pytest-xdist==3.8.0
++playwright==1.63.0
++xlrd==2.0.2
++ruff==0.17.6
+diff --git a/scripts/resolve_rebase_conflict.sh b/scripts/resolve_rebase_conflict.sh
+new file mode 100755
+index 0000000..14330c5
+--- /dev/null
++++ b/scripts/resolve_rebase_conflict.sh
+@@ -0,0 +1,67 @@
++#!/usr/bin/env bash
++# Resolve a rebase conflict in the files a sync step writes: this run's copy wins (S264 K01-002, K01-013).
++#
++#   bash scripts/resolve_rebase_conflict.sh [--main PATH]... PATHSPEC...
++#
++# In a rebase the sides are swapped: --theirs is the commit being replayed (this run's data) and --ours is
++# origin/main. Each conflicted path under a PATHSPEC (a file, a directory, or a quoted glob) takes this run's
++# copy; a path given with --main keeps origin/main's copy instead. Where the chosen side has no copy (a
++# modify/delete conflict: that side deleted the file) the file is removed. Every resolved path is staged.
++#
++# Before this, each workflow ran `git checkout --theirs -- data/ 2>/dev/null || true` and `git add -A data/`:
++# on a modify/delete conflict git refused the whole checkout, the error was hidden, and `git add` marked every
++# conflicted file resolved WITH its conflict markers, which the push then landed on main.
++#
++# Exits 1 when a conflicted path lies outside every PATHSPEC (this step does not write it, so it is not this
++# step's to resolve) or a staged file still carries conflict markers; the caller then aborts the rebase.
++set -uo pipefail
++
++main=()
++specs=()
++while [ $# -gt 0 ]; do
++  case "$1" in
++    --main) main+=("$2"); shift 2 ;;
++    *) specs+=("$1"); shift ;;
++  esac
++done
++if [ ${#specs[@]} -eq 0 ] && [ ${#main[@]} -eq 0 ]; then
++  echo "::error::resolve_rebase_conflict.sh: no paths given"
++  exit 2
++fi
++
++under() {   # under FILE PATTERN...: FILE is one of the patterns, or inside a directory one names
++  local f=$1 s
++  shift
++  for s in "$@"; do
++    # shellcheck disable=SC2254   # the pattern is a glob on purpose
++    case "$f" in $s|${s%/}/*) return 0 ;; esac
++  done
++  return 1
++}
++
++status=0
++while IFS= read -r f; do
++  [ -n "$f" ] || continue
++  if under "$f" "${main[@]}"; then
++    side=--ours; who="origin/main's"
++  elif under "$f" "${specs[@]}"; then
++    side=--theirs; who="this run's"
++  else
++    echo "::warning::Rebase conflict on ${f}, which this step does not write: left unresolved."
++    status=1
++    continue
++  fi
++  if git checkout "$side" -- "$f" 2>/dev/null; then
++    git add -- "$f"
++    echo "Rebase conflict on ${f}: kept ${who} copy."
++  else
++    git rm -q -- "$f" >/dev/null
++    echo "::warning::Rebase conflict on ${f}: ${who} side deleted it, so it is removed."
++  fi
++done < <(git diff --name-only --diff-filter=U)
++
++if git diff --cached | grep -qE '^\+(<<<<<<<|>>>>>>>) '; then
++  echo "::error::A staged file still carries conflict markers; not continuing the rebase."
++  status=1
++fi
++exit $status
+diff --git a/tests/test_owner_cleanup.py b/tests/test_owner_cleanup.py
+index 356e504..5823d59 100644
+--- a/tests/test_owner_cleanup.py
++++ b/tests/test_owner_cleanup.py
+@@ -86,8 +86,10 @@ def test_the_job_never_runs_by_itself_and_defaults_to_a_dry_run():
+     on = wf.get("on", wf.get(True))
+     assert set(on) == {"workflow_dispatch"}
+     assert on["workflow_dispatch"]["inputs"]["mode"]["default"] == "dry-run"
+-    run = wf["jobs"]["cleanup"]["steps"][-1]["run"]
+-    assert "--delete" in run and 'inputs.mode }}" = "delete"' in run
++    step = wf["jobs"]["cleanup"]["steps"][-1]
++    # The input reaches the shell through env, never spliced into the script (S264 K01-010).
++    assert step["env"]["IN_MODE"] == "${{ inputs.mode }}" and "inputs." not in step["run"]
++    assert '"$IN_MODE" = "delete" ]; then\n  python scripts/owner_cleanup.py --delete\n' in step["run"]
+ 
+ 
+ def _art(i, days, name="v1-production-qa", expired=False, size=1_000_000):
+diff --git a/tests/test_r2_recovery_audit.py b/tests/test_r2_recovery_audit.py
+index f2e7f31..1517711 100644
+--- a/tests/test_r2_recovery_audit.py
++++ b/tests/test_r2_recovery_audit.py
+@@ -219,8 +219,10 @@ def test_the_weekly_run_is_bounded_and_a_full_run_can_still_be_asked_for():
+     wf = yaml.safe_load((ROOT / ".github" / "workflows" / "r2_recovery_audit.yml").read_text(encoding="utf-8"))
+     on = wf.get("on", wf.get(True))
+     assert "full" in on["workflow_dispatch"]["inputs"]
+-    run = wf["jobs"]["recovery"]["steps"][-1]["run"]
+-    assert "--full" in run and "inputs.full" in run
++    step = wf["jobs"]["recovery"]["steps"][-1]
++    # The input reaches the shell through env, never spliced into the script (S264 K01-010).
++    assert step["env"]["IN_FULL"] == "${{ inputs.full }}" and "inputs." not in step["run"]
++    assert '"$IN_FULL" = "true" ]; then\n  python scripts/r2_recovery_audit.py --json --full\n' in step["run"]
+ 
+ 
+ def test_a_pointer_whose_revision_was_downloaded_is_not_downloaded_again():
+diff --git a/tests/test_s264_rebase_conflict.py b/tests/test_s264_rebase_conflict.py
+new file mode 100644
+index 0000000..0a6bcf3
+--- /dev/null
++++ b/tests/test_s264_rebase_conflict.py
+@@ -0,0 +1,112 @@
++"""S264 K01-002 and K01-013: a rebase conflict in generated data is resolved per file, never with markers.
++
++The workflows ran `git checkout --theirs -- data/ 2>/dev/null || true` then `git add -A data/`. On a modify/delete
++conflict git refuses the whole checkout, the error was hidden, and `git add` staged every conflicted file WITH its
++conflict markers, which the push landed on main. scripts/resolve_rebase_conflict.sh resolves each path.
++"""
++from __future__ import annotations
++
++import re
++import subprocess
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[1]
++SCRIPT = ROOT / "scripts/resolve_rebase_conflict.sh"
++
++
++def _git(repo: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess:
++    return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, check=check)
++
++
++def _conflicted_rebase(tmp_path: Path) -> Path:
++    """main and this run both touched data/: a both-modified file, a file this run deleted while main changed it, a
++    file main deleted while this run changed it, and a former-member file both rebuilt. Left mid-rebase."""
++    repo = tmp_path / "r"
++    repo.mkdir()
++    _git(repo, "init", "-q", "-b", "main")
++    _git(repo, "config", "user.email", "t@example.invalid")
++    _git(repo, "config", "user.name", "t")
++    (repo / "data").mkdir()
++    for name in ("both.json", "run_deleted.json", "main_deleted.json", "former_member_prices.json", "other.txt"):
++        (repo / "data" / name).write_text("base\n")
++    (repo / "notes.md").write_text("base\n")
++    _git(repo, "add", "-A")
++    _git(repo, "commit", "-qm", "base")
++    _git(repo, "checkout", "-qb", "run")
++    (repo / "data/both.json").write_text("run\n")
++    (repo / "data/run_deleted.json").unlink()
++    (repo / "data/main_deleted.json").write_text("run\n")
++    (repo / "data/former_member_prices.json").write_text("run\n")
++    _git(repo, "add", "-A")
++    _git(repo, "commit", "-qm", "run")
++    _git(repo, "checkout", "-q", "main")
++    (repo / "data/both.json").write_text("main\n")
++    (repo / "data/run_deleted.json").write_text("main\n")
++    (repo / "data/main_deleted.json").unlink()
++    (repo / "data/former_member_prices.json").write_text("freeze\n")
++    _git(repo, "add", "-A")
++    _git(repo, "commit", "-qm", "main")
++    _git(repo, "checkout", "-q", "run")
++    assert _git(repo, "rebase", "main", check=False).returncode != 0
++    return repo
++
++
++def _resolve(repo: Path, *args: str) -> subprocess.CompletedProcess:
++    return subprocess.run(["bash", str(SCRIPT), *args], cwd=repo, capture_output=True, text=True)
++
++
++def test_the_old_resolution_lands_conflict_markers(tmp_path):
++    repo = _conflicted_rebase(tmp_path)
++    assert _git(repo, "checkout", "--theirs", "--", "data/", check=False).returncode != 0   # refused, then hidden
++    _git(repo, "add", "-A", "data/")
++    assert "<<<<<<<" in _git(repo, "diff", "--cached").stdout
++
++
++def test_each_path_takes_this_runs_copy_or_its_deletion(tmp_path):
++    repo = _conflicted_rebase(tmp_path)
++    out = _resolve(repo, "data/")
++    assert out.returncode == 0, out.stdout + out.stderr
++    assert _git(repo, "diff", "--name-only", "--diff-filter=U").stdout == ""
++    assert (repo / "data/both.json").read_text() == "run\n"
++    assert not (repo / "data/run_deleted.json").exists()
++    assert (repo / "data/main_deleted.json").read_text() == "run\n"
++    assert "<<<<<<<" not in _git(repo, "diff", "--cached").stdout
++    assert _git(repo, "-c", "core.editor=true", "rebase", "--continue", check=False).returncode == 0
++    assert "<<<<<<<" not in _git(repo, "show", "HEAD").stdout
++
++
++def test_a_main_path_keeps_main_copy(tmp_path):
++    # K01-013: the daily sync keeps main's former-member file, which may be the one a frozen month was priced on.
++    repo = _conflicted_rebase(tmp_path)
++    out = _resolve(repo, "--main", "data/former_member_prices.json", "data/")
++    assert out.returncode == 0, out.stdout + out.stderr
++    assert (repo / "data/former_member_prices.json").read_text() == "freeze\n"
++    assert (repo / "data/both.json").read_text() == "run\n"
++
++
++def test_a_conflict_outside_the_steps_files_is_left_for_the_caller_to_abort(tmp_path):
++    repo = _conflicted_rebase(tmp_path)
++    out = _resolve(repo, "data/both.json", "data/former_member_prices.json")
++    assert out.returncode == 1
++    assert "data/run_deleted.json, which this step does not write" in out.stdout
++    assert (repo / "data/both.json").read_text() == "run\n"
++
++
++def test_a_glob_names_files(tmp_path):
++    repo = _conflicted_rebase(tmp_path)
++    out = _resolve(repo, "data/*.json")
++    assert out.returncode == 0, out.stdout + out.stderr
++
++
++def test_no_workflow_hides_a_failed_checkout_of_this_runs_copy():
++    for wf in sorted((ROOT / ".github/workflows").glob("*.yml")):
++        text = wf.read_text()
++        assert not re.search(r"git checkout --theirs", text), wf.name
++        if "git rebase --continue" in text:
++            assert "scripts/resolve_rebase_conflict.sh" in text, wf.name
++
++
++def test_the_daily_sync_keeps_mains_former_member_file():
++    text = (ROOT / ".github/workflows/daily_sync.yml").read_text()
++    assert ("resolve_rebase_conflict.sh --main data/former_member_prices.parquet "
++            "--main data/former_member_prices.json data/") in text
+diff --git a/tests/test_s264_workflow_pins.py b/tests/test_s264_workflow_pins.py
+new file mode 100644
+index 0000000..665cfc5
+--- /dev/null
++++ b/tests/test_s264_workflow_pins.py
+@@ -0,0 +1,135 @@
++"""S264 K01-004, K01-015, C11-010: every package a workflow installs is pinned to the version the files pin.
++
++Jobs that do not install requirements.txt named their own versions, and those drifted: `pandas==3.1.1 # the pins in
++requirements.txt` while requirements.txt pinned 3.1.2, unpinned pyarrow (which resolves to the versions
++requirements.in pins away from), playwright 1.63.0 in two jobs and whatever was newest in two others. The pins now come
++from requirements.txt and requirements-ci.txt, and this test holds every workflow to them.
++"""
++from __future__ import annotations
++
++import re
++import shlex
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[1]
++WORKFLOWS = sorted((ROOT / ".github/workflows").glob("*.yml"))
++
++
++def _norm(name: str) -> str:
++    return re.sub(r"[-_.]+", "-", name).lower()
++
++
++def _pins() -> dict[str, str]:
++    pins: dict[str, str] = {}
++    for f in ("requirements.txt", "requirements-ci.txt"):
++        for line in (ROOT / f).read_text().splitlines():
++            m = re.match(r"^([A-Za-z0-9_.\-]+)==([^\s;#]+)", line)
++            if m:
++                pins[_norm(m.group(1))] = m.group(2)
++    return pins
++
++
++def _specs(text: str):
++    """Each package spec a `pip install` line in `text` names; -r files, flags and `--upgrade pip` are skipped."""
++    for line in text.splitlines():
++        m = re.search(r"\bpip install (.*)$", line.split(" #")[0])
++        if not m:
++            continue
++        words = shlex.split(m.group(1))
++        skip = False
++        for i, w in enumerate(words):
++            if skip:
++                skip = False
++            elif w in ("-r", "--requirement", "-c"):
++                skip = True
++            elif w.startswith("-") or w.startswith(">"):
++                continue
++            elif w == "pip" and "--upgrade" in words[:i]:
++                continue       # `python -m pip install --upgrade pip`
++            else:
++                yield w
++
++
++def _unpinned(specs, pins: dict[str, str]) -> list[str]:
++    bad = []
++    for spec in specs:
++        name, _, version = spec.partition("==")
++        want = pins.get(_norm(name))
++        if not version or want is None or version != want:
++            bad.append(f"{spec} (files pin {want})")
++    return bad
++
++
++def test_every_installed_package_is_pinned_to_the_files_version():
++    pins = _pins()
++    bad = {wf.name: _unpinned(_specs(wf.read_text()), pins) for wf in WORKFLOWS}
++    assert {k: v for k, v in bad.items() if v} == {}
++
++
++def test_the_browser_driver_has_one_version():
++    want = _pins()["playwright"]
++    for wf in WORKFLOWS:
++        for v in re.findall(r"\bplaywright@([0-9.]+)", wf.read_text()):
++            assert v == want, wf.name
++
++
++def test_every_job_runs_the_repositorys_python():
++    # actions_minutes ran on 3.13 and the membership rebuild on 3.12, while everything else reads .python-version.
++    for wf in WORKFLOWS:
++        assert not re.search(r"^\s*python-version:", wf.read_text(), flags=re.M), wf.name
++
++
++def test_the_check_flags_the_lines_the_audit_quoted():
++    old = """
++      - run: pip install requests==2.34.2 pandas==3.1.1   # the pins in requirements.txt
++        run: pip install pandas==3.1.1 xlrd   # pandas pinned as in requirements.txt
++      - run: pip install "boto3>=1.35.0,<2"   # the pin in requirements.txt
++        run: pip install pandas pyarrow
++          pip install requests playwright
++      - run: pip install -r requirements.txt pytest pytest-xdist pyyaml
++          python -m pip install --upgrade pip
++"""
++    flagged = [b.split(" (")[0] for b in _unpinned(_specs(old), _pins())]
++    assert flagged == ["pandas==3.1.1", "pandas==3.1.1", "xlrd", "boto3>=1.35.0,<2", "pandas", "pyarrow", "requests",
++                       "playwright", "pytest", "pytest-xdist", "pyyaml"]
++
++
++def test_no_dispatch_input_is_pasted_into_a_script():
++    # S264 K01-010: `--until "${{ inputs.until }}"` put free text into the shell; the rule (bse_daily.yml, audit 8 Nov
++    # 2026) is that manual inputs reach the shell through env.
++    import yaml
++
++    pasted = []
++    for wf in WORKFLOWS:
++        for name, job in (yaml.safe_load(wf.read_text()).get("jobs") or {}).items():
++            for step in job.get("steps") or []:
++                if re.search(r"\$\{\{\s*(github\.event\.)?inputs\.", str(step.get("run", ""))):
++                    pasted.append(f"{wf.name}:{name}:{step.get('name', '')}")
++    assert pasted == []
++
++
++def test_the_night_chains_take_the_dispatched_catch_up_night_too():
++    # S264 K01-020: the evidence bootstrap accepted only a daily sync chained after the Screener night; the night
++    # screener_catchup.yml dispatches (S221) carried the same data and was skipped. Both chains read one condition.
++    import yaml
++
++    def cond(name, job):
++        return " ".join(yaml.safe_load((ROOT / ".github/workflows" / name).read_text())["jobs"][job]["if"].split())
++
++    assert cond("r2-historical-evidence-bootstrap.yml", "bootstrap") == cond("nse_long_prices.yml", "build")
++    assert "workflow_run.event == 'workflow_dispatch'" in cond("nse_long_prices.yml", "build")
++
++
++def test_the_number_rules_read_every_page_the_glossary_reads():
++    # S264 C11-020: the glossary audit read 17 pages, the number audit 11; six got the date check only.
++    import yaml
++
++    job = yaml.safe_load((ROOT / ".github/workflows/v1-full-validation.yml").read_text())["jobs"]
++    run = "\n".join(str(s.get("run", "")) for j in job.values() for s in j.get("steps") or [])
++    run = re.sub(r"\\\n\s*", " ", run)
++
++    def urls(script):
++        line = next(x for x in run.splitlines() if f"scripts/{script}" in x)
++        return {u.strip('"') for u in re.findall(r'"?http://localhost:8501/\S*', line)}
++
++    assert urls("glossary_audit.mjs") <= urls("number_format_audit.mjs")
+-- 
+2.43.0
+
