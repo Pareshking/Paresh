@@ -19,6 +19,10 @@ lists). Refuses to write (exit 1) when, for a month the Historical sheet has and
 rows cover in full, banks + insurance + mutual funds disagree by more than Rs 1 crore:
 checked 21 Nov 2026 on October 2026, 20 sessions, net +43,634 both ways.
 Scope: NSE trades only (BSE and MSEI are not in these files).
+
+Sessions are NSE's calendar (src/loaders/nse_calendar.py, as scripts/nse_collect.py walks it): every weekday is
+asked for, and so is every session NSE announced on a weekend or holiday (Muhurat, Sunday 8 Nov 2026), which a
+weekday walk never reaches; a month's sessions are its weekdays less NSE's holidays plus those sessions (S264 C11-003).
 """
 from __future__ import annotations
 
@@ -34,6 +38,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))  # src/ (http_headers), however the script is started
 from src.core.http_headers import NSE as NSE_HEADERS  # noqa: E402
+from src.loaders import nse_calendar  # noqa: E402
 
 OUT = ROOT / "data" / "nse_dii.csv"
 URL = "https://nsearchives.nseindia.com/archives/equities/cat/cat_turnover_{d:%d%m%y}.xls"
@@ -96,6 +101,17 @@ def parse_history(sheet: pd.DataFrame) -> pd.DataFrame:
     return frame
 
 
+def days_to_ask(start: date, end: date) -> list[pd.Timestamp]:
+    """Every weekday from `start` to `end`, and every session NSE announced on a weekend or holiday between them."""
+    announced = {pd.Timestamp(d) for d in nse_calendar.announced_sessions() if start <= d <= end}
+    return sorted(set(pd.bdate_range(start, end)) | announced)
+
+
+def session_count(month: pd.Period) -> int:
+    """NSE's sessions in `month`: the days nse_calendar.not_a_session() does not rule out."""
+    return sum(not nse_calendar.not_a_session(d) for d in pd.date_range(month.start_time, month.end_time, freq="D"))
+
+
 def build(history: pd.DataFrame, days: pd.DataFrame, sessions: dict[str, int]) -> pd.DataFrame:
     """The file's rows, after the check that the daily rows and the history agree."""
     for _, h in history.iterrows():
@@ -115,7 +131,7 @@ def main() -> int:
     have = set(kept.loc[kept["kind"] == "day", "period"])
     start = date(today.year, today.month, 1) - timedelta(days=45)       # this month and last, for the check
     days, newest = [], None
-    for d in pd.bdate_range(start, today):
+    for d in days_to_ask(start, today):
         if d.strftime("%Y-%m-%d") in have:
             continue
         raw = _get(d.date())
@@ -131,10 +147,7 @@ def main() -> int:
         return 0
     old_days = kept[kept["kind"] == "day"][["period", "buy", "sell"]]
     all_days = pd.concat([old_days, pd.DataFrame(days)]).drop_duplicates("period", keep="last").sort_values("period")
-    from src.loaders.nse_calendar import published_holidays
-    cal = pd.offsets.CustomBusinessDay(holidays=published_holidays())
-    sessions = {str(p): len(pd.date_range(p.start_time, p.end_time, freq=cal))
-                for p in pd.PeriodIndex(all_days["period"].str[:7], freq="M").unique()}
+    sessions = {str(p): session_count(p) for p in pd.PeriodIndex(all_days["period"].str[:7], freq="M").unique()}
     try:
         frame = build(parse_history(newest["Historical"]), all_days, sessions)
     except Refused as exc:

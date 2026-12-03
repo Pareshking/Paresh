@@ -62,3 +62,53 @@ def test_a_month_collected_from_its_first_session_on_all_exchanges_replaces_nse(
     # November started on 6 Nov in the file, so it is not taken
     pd.DataFrame({"date": ["2026-11-06"], "category": "DII", "buy": 0, "sell": 0, "net": [-1.0], "fetched_at": ""}).to_csv(f, index=False)
     assert h._all_exchange_months() == {}
+
+
+# S264 C11-003: NSE's announced weekend sessions are asked for and counted (Muhurat, Sunday 8 Nov 2026).
+NOV_WEEKDAYS = [d.strftime("%Y-%m-%d") for d in pd.bdate_range("2026-11-01", "2026-11-30")
+                if d.strftime("%Y-%m-%d") not in ("2026-11-10", "2026-11-24")]   # NSE's two November holidays
+
+
+def _collect(monkeypatch, tmp_path, held: dict[str, float], published: dict[str, float]):
+    """main() on 2 Dec 2026 with `held` day rows (period -> net) in the file and NSE answering `published`.
+    The Historical sheet's November: banks + insurance + mutual funds net 60. Returns (exit code, file, asked)."""
+    from datetime import date, datetime
+    out = tmp_path / "nse_dii.csv"
+    pd.DataFrame({"kind": "day", "period": list(held), "buy": list(held.values()), "sell": 0.0,
+                  "net": list(held.values()), "scope": ""}).to_csv(out, index=False)
+    monkeypatch.setattr(cd, "OUT", out)
+    asked = []
+
+    def get(d: date):
+        asked.append(d)
+        return d.isoformat().encode() if d.isoformat() in published else None
+
+    class Now(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime(2026, 12, 2, 12, 0, tzinfo=tz)
+
+    monkeypatch.setattr(cd, "_get", get)
+    monkeypatch.setattr(cd, "datetime", Now)
+    monkeypatch.setattr(cd.time, "sleep", lambda s: None)
+    monkeypatch.setattr(cd.pd, "read_excel", lambda raw, **k: {"Daily": raw.getvalue().decode(),
+                                                               "Historical": _history(["November'26"])})
+    monkeypatch.setattr(cd, "parse_daily", lambda sheet: (pd.Timestamp(sheet), published[sheet], 0.0))
+    code = cd.main()
+    return code, pd.read_csv(out, dtype={"period": str}), asked
+
+
+def test_the_muhurat_session_is_asked_for_and_the_month_then_checks(monkeypatch, tmp_path):
+    from datetime import date
+    # 19 weekday sessions held at net 3 (57); the Muhurat day's 3 makes the month's 60.
+    code, f, asked = _collect(monkeypatch, tmp_path, {d: 3.0 for d in NOV_WEEKDAYS}, {"2026-11-08": 3.0})
+    assert date(2026, 11, 8) in asked
+    assert code == 0 and "2026-11-08" in set(f["period"])
+    assert (f["kind"] == "month").sum() == 1
+
+
+def test_november_2026_has_20_sessions_so_a_disagreeing_month_is_refused(monkeypatch, tmp_path):
+    # All 20 held, summing to 87 against the month's 60: the check must run, and refuse.
+    held = {**{d: 3.0 for d in NOV_WEEKDAYS}, "2026-11-08": 30.0}
+    code, f, _ = _collect(monkeypatch, tmp_path, held, {"2026-12-01": 1.0})
+    assert code == 1 and len(f) == 20 and "2026-12-01" not in set(f["period"])

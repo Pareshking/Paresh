@@ -1,6 +1,11 @@
 # Changelog
 
 
+## 2026-12-03
+- Speed: the app keeps using the nightly ranking when NSE's closes add a session the ranking does not use yet (S265). On the 1st to 5th of each month NSE's closes are published after the day's ranking. A new session that only NSE has (2 Dec: 745 of 751 stocks) made the app rank everything itself until the next sync. The ranking is the same either way; only the first load was slower.
+- Data: domestic institutions' daily flows now include NSE's weekend and holiday sessions, such as the Muhurat session of Sunday 8 Nov 2026, and a month is checked against NSE's total over all of its sessions (S264 C11-003). NSE's month totals count the Muhurat session: October 2025's matches its daily files to within ₹1 crore only with it. Without this fix, November 2026 would have been refused once NSE published its total.
+- Data: the breadth history and the BSE price table stop with an error, and write nothing, when their inputs are missing or BSE serves a page instead of its files. Until now they wrote a partial or substitute result (S264 C10-016, C10-023). No reading changes today.
+
 ## 2026-12-02
 - Prices: the long history read by the stock page and the page-level statistics gets the same corporate-action pass as the last 400 days. Screener has already restated every logged split and bonus, so no figure changes today; a split it has not yet restated no longer shows as a fall there (S264 C01-005).
 - Stock page: the screen-reader name of the line below the 52-week high gives its real depth (for example "−25% line"); it said "−20% line" whatever the setting (S264 C09-033).

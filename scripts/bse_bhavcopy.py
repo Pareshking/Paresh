@@ -19,6 +19,14 @@ them); the audit treats them as unknown, not as "BSE closed". The old format
 carries no ISIN (the UDiFF one does, from 2024); the BSE scrip code (SC_CODE,
 FinInstrmId) is the key that is stable throughout.
 
+Two refusals (exit 1), because the weekly refresh (bse_daily.yml) starts after
+the published table's last day, so a session left out is never asked again
+(S264 C10-016):
+  download  more than MAX_NO_FILE_RUN days in a row, from February 2010, that
+            NSE could have traded and BSE answered with no file: that is BSE
+            serving a block page, not BSE having no file;
+  build     a downloaded file that does not parse: nothing is written.
+
 Columns of the table: date, code, name, group, open, high, low, close,
 prev_close, trades, shares, value (rupees), isin (2024 onward only).
 """
@@ -40,10 +48,16 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # src/ (http_headers), however the script is started
 from src.core.http_headers import BSE_REFERER, curl_args  # noqa: E402
+from src.loaders.nse_calendar import not_a_session  # noqa: E402
 
 HEADERS = curl_args(BSE_REFERER)
 BASE = "https://www.bseindia.com/download/BhavCopy/Equity/"
 LAST_LEGACY_DAY = pd.Timestamp("2024-07-05")
+# BSE's own no-file days end in January 2010. Since then the longest run of weekdays with no NSE session is three
+# (2, 3 and 6 Oct 2014: Gandhi Jayanti, Dussehra, Bakri Id; data/benchmarks.csv), so a longer run with no file is
+# BSE refusing us.
+NO_FILE_CHECK_FROM = pd.Timestamp("2010-02-01")
+MAX_NO_FILE_RUN = 3
 
 
 def _get(url: str, dest: str) -> bool | None:
@@ -85,6 +99,21 @@ def sessions(start: str, end: str, calendar: str | None) -> list[pd.Timestamp]:
     return days
 
 
+def no_file_runs(status: pd.Series) -> list[list[pd.Timestamp]]:
+    """Runs of days, from NO_FILE_CHECK_FROM, that NSE could have traded (src/loaders/nse_calendar.py) and BSE
+    answered with no file; a day NSE cannot have traded neither counts nor breaks a run."""
+    runs, run = [], []
+    for d, s in status.sort_index().items():
+        if d < NO_FILE_CHECK_FROM or not_a_session(d):
+            continue
+        if s == "none":
+            run.append(d)
+        elif run:
+            runs.append(run)
+            run = []
+    return runs + [run] if run else runs
+
+
 def download(args: argparse.Namespace) -> None:
     os.makedirs(args.out, exist_ok=True)
     days = sessions(args.start, args.end, args.calendar)
@@ -94,6 +123,12 @@ def download(args: argparse.Namespace) -> None:
     s.to_csv(os.path.join(args.out, "status.csv"))
     print(s.value_counts().to_dict())
     print("days with no BSE file:", ", ".join(f"{d:%Y-%m-%d}" for d in s[s == "none"].index) or "none")
+    long_runs = [r for r in no_file_runs(s) if len(r) > MAX_NO_FILE_RUN]
+    if long_runs:
+        print("::error::BSE answered with no file on " + "; ".join(
+            f"{len(r)} sessions in a row, {r[0]:%d %b %Y} to {r[-1]:%d %b %Y}" for r in long_runs)
+            + f" (more than {MAX_NO_FILE_RUN} means BSE served a page instead of the files); nothing to publish")
+        raise SystemExit(1)
 
 
 def read_file(path: str) -> pd.DataFrame:
@@ -148,8 +183,12 @@ def build(args: argparse.Namespace) -> None:
             continue
         try:
             frames.append(read_file(path))
-        except Exception as exc:   # one bad day must not lose the other 4,600
+        except Exception as exc:   # read every file, so the refusal below names all the bad ones at once
             failed.append((os.path.basename(path), str(exc)[:80]))
+    if failed:
+        # A day left out is never asked again (the next run starts after the table's last day), so write nothing.
+        print(f"::error::{len(failed)} BSE files did not parse, nothing written: {failed}")
+        raise SystemExit(1)
     table = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
     if args.base:
         base = pd.read_parquet(args.base)
@@ -159,7 +198,7 @@ def build(args: argparse.Namespace) -> None:
     table["group"] = table["group"].astype(str).astype("category")
     table.to_parquet(args.out, index=False, compression="zstd")
     print(f"{len(table):,} rows, {table.date.nunique()} days, {table.code.nunique()} codes, "
-          f"{table.date.min():%Y-%m-%d} to {table.date.max():%Y-%m-%d}; failed to parse: {failed or 'none'}")
+          f"{table.date.min():%Y-%m-%d} to {table.date.max():%Y-%m-%d}")
 
 
 def main() -> None:

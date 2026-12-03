@@ -21,7 +21,7 @@ Only this repository's sessions are listed; work in other repositories is not tr
 | **"Handover and session setup"** (session_016X4g5Y1bsnhgFzzKddp8Wc), coordinating | It runs four work loops (:05 :20 :35 :50 UTC) and every dated check below. It also owns #638, S247, S253 and the TODO queue. | `claude/handover-session-setup-7bd5zk` (at main) | The owner's yes on #638 after the 1 Dec fill |
 | ~~"December 2026 investment indices"~~ (session_016X4g5aU88KkMc61YP1YNy2) | Archived 1 Dec ~17:20 IST (owner: "you will lead everything"); nothing unpushed. Its data-sync stream (S246, S248-S254) moved to the coordinating session | - | - |
 | **"Relative strength index Supertrend strategy"** (session_016X4g5ayNmCauwL71Ww8YBu) | S243, indicator research. Its Portfolio shadow-returns table is 3 commits not on main. | `ccr-225af36f-uukjt8` | The owner's approval of its Portfolio preview |
-| **"Codebase forensic audit"** (session_016X4g5WqGFf6gwUwN5oBxeu) | S264: the line-by-line code audit (report `docs/archive/CODE_AUDIT_2026-12-02.md`) and its live-fault fixes (#757, merged). | `claude/codebase-forensic-audit-mwytwp` | Merged: P1 round 1 and package 3 (#763), X00-001's shared headers and group 5's dead code (#764). Dead CSS (C06-022, C08-040, #765). Group 6 remnants, C01-005 and S265's diagnostics in the S264 group 6 PR. Next: package 1 and C10-036 after the 1-5 Dec freeze; the owner's round in the pending approvals below. Check-ins every 30 minutes (owner, 2 Dec) |
+| **"Codebase forensic audit"** (session_016X4g5WqGFf6gwUwN5oBxeu) | S264: the line-by-line code audit (report `docs/archive/CODE_AUDIT_2026-12-02.md`) and its live-fault fixes (#757, merged). | `claude/codebase-forensic-audit-mwytwp` | Merged: P1 round 1 and package 3 (#763), X00-001's shared headers and group 5's dead code (#764). Dead CSS (C06-022, C08-040, #765). Group 6 remnants, C01-005 and S265's diagnostics (#766). S265's cause found (the freeze publishes NSE's closes after the day's sync) and fixed for an added unranked session in the round 7 PR, with the BSE, breadth and NSE DII writers' loud failures (C10-016, C10-023, C11-003). In worktrees, for the next PRs: group 8 tests, group 2 constants, group 3 formatting, group 7 engine and core (its freeze-path changes held to after 5 Dec). Next: package 1 and C10-036 after the 1-5 Dec freeze; the owner's round in the pending approvals below. Check-ins every 30 minutes (owner, 2 Dec) |
 | **"Audit planning and checklist"** (session_016X4g5XH6mcx5sgL5PKWDa9) | `docs/FULL_AUDIT_PLAN.md` (never on main). Idle since 25 Nov. | `ccr-f4456fda-j3oyd5` | The owner's yes or no on each of the 7 groups |
 
 An owner's answer to another session counts only when it is typed in that session. Words relayed by a different
@@ -208,6 +208,10 @@ The coordinating session's scheduled tasks:
 - **Dependabot PRs fail validate** at the R2 step until the owner sets the Dependabot secrets (S209).
 - **Production QA races a data-only commit that lands right after a merge** ("Unexpected served revision" or
   `deploy_correspondence: mismatch`). Re-run QA on main; it passes.
+- **Production QA's desktop Configuration probe once missed its panel** (run 47001669337, after #766, 3 Dec 00:14
+  UTC): "could not reach the Momentum Signal panel", the screenshot still on the Dashboard; mobile passed, and #766
+  changed no Configuration or navigation code. The rerun of the failed job passed. If it recurs, look at the click
+  that opens Configuration, not at the page.
 - **Local CI writes `data/`.** The live smoke refreshes NSE's lists into `data/indices/`. Restore with
   `git checkout -- data/` and merge main before committing.
 - **Screenshots of a table in an iframe:** frames off screen are not painted. Use a viewport tall enough (2400 px) to
