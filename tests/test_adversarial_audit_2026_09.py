@@ -16,7 +16,7 @@ import pandas as pd
 import pytest
 
 # The engine's own year length: the ratio pins below keep the formula but not a retyped 252 (S264 T01-010).
-from src.core.config import SESSIONS_PER_YEAR
+from src.core.config import HIGH_52W_MIN_OBSERVATIONS, SESSIONS_PER_YEAR
 from src.engine import backtester as bt
 from src.engine.backtester import (
     _calendar_period_sharpe,
