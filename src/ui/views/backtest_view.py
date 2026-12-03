@@ -844,8 +844,10 @@ def section_years(f: dict) -> list:
             f"the first fill, {_d(f['summary'].first)}. Nifty Total Market is NSE’s index{live} so it starts in "
             f"{bp.TOTAL_MARKET_FROM}.")
     if mtd:
-        # The sign in words (rule 2): "this rule is up 1.2%", not "this rule +1.2%".
-        note += (f" {mtd['label']} so far, to {_d(mtd['as_of'])}, is not in the table: this rule is {_updown(mtd['rule'])}"
+        # The sign in words (rule 2): "this rule is up 1.2%", not "this rule +1.2%". The day is the long file's
+        # last, which can be a session before the page's closes on an evening (S270): the sentence says so (S164).
+        note += (f" {mtd['label']} so far, to {_d(mtd['as_of'])}, the latest day published in NSE’s long price file, "
+                 f"is not in the table: this rule is {_updown(mtd['rule'])}"
                  + (f", the Nifty 500 {_updown(mtd['bench'])}." if mtd.get("bench") is not None else "."))
     grid = months_grid(f["monthly"], bm, years=yt, bench_col=bc)
     return ['<div class="dh-sec">', _kick("3", "Year by year"), f'<h2 id="s-years" class="dh-h2">{h2}</h2>', "</div>",

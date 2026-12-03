@@ -711,15 +711,34 @@ def long_breadth_head(x: dict) -> str:
             f'higher than on {_fmt.fixed(pct, 0)}% of days')
 
 
-def _long_breadth() -> None:
+def long_breadth_share(prices: pd.DataFrame | None, end: pd.Timestamp | None) -> pd.Series | None:
+    """The long record's share above the 200D EMA (`data/breadth_history.csv`), with the sessions after its last day
+    to `end` from `prices` when it ends before `end` (S270; _long_breadth below). None without the file."""
+    from src.engine import pit_breadth
+    h = pit_breadth.load("nifty500")
+    if h is None or "above_200" not in h:
+        return None
+    share = pd.to_numeric(h["above_200"], errors="coerce")
+    last = share.dropna().index.max() if share.notna().any() else None
+    if prices is None or end is None or last is None or last >= end:
+        return share
+    from src.ui.views.dashboard_home_view import nifty500_breadth
+    return nifty500_breadth(prices[prices.index <= end], end)["above_200"]
+
+
+def _long_breadth(prices: pd.DataFrame | None = None, end: pd.Timestamp | None = None) -> None:
     """The Nifty 500's share above the 200D EMA, members of each day, since Dec 2009 (S241 (3), owner 28 Nov 2026:
     "Longer breadth record"; `data/breadth_history.csv`, scripts/build_breadth_history.py). Its own section, so the
-    full-page redesign places it (PAGE_DESIGN §2b)."""
-    from src.engine import pit_breadth
+    full-page redesign places it (PAGE_DESIGN §2b).
+
+    The sessions after the file's last day come from `prices`, that session's members, as on the Dashboard
+    (nifty500_breadth; the file's rule in src/core/datasets.py: "the pages add the sessions since from today's
+    prices"). The file is rebuilt once NSE's close settles at 22:30 IST, so on an evening it can end a session
+    before the page (S270: 3 Dec 2026, the chart read "Latest · 2 Dec" on 3 Dec's closes)."""
     from src.ui import dash_charts as dc
     from src.ui import record_line
-    h = pit_breadth.load("nifty500")
-    x = None if h is None or "above_200" not in h else record_line.facts(pd.to_numeric(h["above_200"], errors="coerce"))
+    share = long_breadth_share(prices, end)
+    x = None if share is None else record_line.facts(share)
     if x is None:
         return
     pc = lambda v: f"{_fmt.fixed(v, 0)}%"  # noqa: E731
@@ -783,7 +802,7 @@ def render_market_page_questions(rank_df: pd.DataFrame, prices: pd.DataFrame, be
                           label=f"Share of the {universe} above their 200D EMA, each day since {x['since']:%b %Y}")
                 st.html('<p class="qp-note">The share of the ranked stocks closing above their own 200D EMA, '
                         'each trading day; the shaded band is the middle half of those days.</p>')
-        _long_breadth()
+        _long_breadth(prices, end)
         st.html(question_section_html(breadth, "breadth", "q-breadth")
                 + '<p class="qp-behind">Behind the answer</p>')
         _breadth_charts(bench.dropna(), share200, weekly, nnh, pit, universe, name)
