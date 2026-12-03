@@ -1231,7 +1231,7 @@ def render(prices: pd.DataFrame, rank_df: pd.DataFrame) -> None:
     from src.ui import system_param
     from src.ui.book_series import book_series
     from src.ui.canonical_book import current_book
-    from src.ui.views.portfolio_view import PORTFOLIO_STARTING_CAPITAL
+    from src.core.config import MODEL_BOOK_CAPITAL
 
     system = system_param.current() or SYSTEM_750
     prices = prices if prices is not None else pd.DataFrame()
@@ -1259,7 +1259,7 @@ def render(prices: pd.DataFrame, rank_df: pd.DataFrame) -> None:
         kit.note("The track record could not be read just now.",
                  "The model book is unchanged. Reload the page in a few minutes.", kind="warning")
         return
-    series = book_series(book, record, ledger, rank_df, prices, benchmark_close, PORTFOLIO_STARTING_CAPITAL)
+    series = book_series(book, record, ledger, rank_df, prices, benchmark_close, MODEL_BOOK_CAPITAL)
     if series is None:
         kit.note("The model book’s holdings could not be valued just now.", "Reload the page in a few minutes.", kind="warning")
         return

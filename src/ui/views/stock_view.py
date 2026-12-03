@@ -196,13 +196,13 @@ def _holding(sym: str, prices: pd.DataFrame, rank_df: pd.DataFrame, system: str)
         from src.loaders.price_loader import fetch_benchmark_history
         from src.ui.book_series import book_series
         from src.ui.canonical_book import current_book
-        from src.ui.views.portfolio_view import PORTFOLIO_STARTING_CAPITAL
+        from src.core.config import MODEL_BOOK_CAPITAL
         bench = fetch_benchmark_history(period="5y")
         book, record = current_book(prices, bench, system)
         if book is None or book.empty:
             return None
         ledger = load_ledger(ledger_path(system), inception(system))
-        series = book_series(book, record, ledger, rank_df, prices, bench, PORTFOLIO_STARTING_CAPITAL)
+        series = book_series(book, record, ledger, rank_df, prices, bench, MODEL_BOOK_CAPITAL)
         return sl.holding_from_table(series.table if series is not None else None, sym)
     except Exception:  # noqa: BLE001 -- the holding's detail is a sentence, never a reason to fail
         return None
