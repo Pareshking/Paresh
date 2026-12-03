@@ -61,7 +61,7 @@ def test_a_stale_report_does_not_undo_a_fresh_save(session, monkeypatch):
         def __init__(self):
             self.stored = next(reports)
 
-    monkeypatch.setattr(watchlist_store, "_bridge", lambda: (lambda **k: _Result()))
+    monkeypatch.setattr(watchlist_store._STORE, "bridge", lambda: (lambda **k: _Result()))
     monkeypatch.setattr(watchlist_store.st, "query_params", {})
     session["_wl_seen"] = "OLD"
     watchlist_store.save(["NEW"])
@@ -81,13 +81,13 @@ def test_a_shared_link_is_merged_by_the_browser_and_leaves_the_address(session, 
         return type("R", (), {"stored": None})()
 
     qp = {"wl": "tcs, infy"}
-    monkeypatch.setattr(watchlist_store, "_bridge", lambda: bridge)
+    monkeypatch.setattr(watchlist_store._STORE, "bridge", lambda: bridge)
     monkeypatch.setattr(watchlist_store.st, "query_params", qp)
     watchlist_store.sync()
     assert sent["merge"] == "TCS,INFY"
     assert "wl" not in qp
     # The union with what the browser saved is taken in the browser.
-    assert "stored + ',' + merge" in watchlist_store._JS
+    assert "stored + ',' + merge" in watchlist_store._STORE.js
 
 
 def test_the_stock_page_offers_watchlist_and_share():
