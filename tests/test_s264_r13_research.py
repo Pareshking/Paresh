@@ -83,7 +83,7 @@ def test_an_industry_mean_leaves_out_stale_and_non_member_names():
     members = pd.Series({"LIVE": True, "GONE": True, "OUT": False, "OTHER": True})
     sector = {"LIVE": "Banks", "GONE": "Banks", "OUT": "Banks", "OTHER": "Power"}
     got = ind.industry_at(pf, counts, i, members, sector)
-    j3 = int(ind.back(pf.index, 3)[i])
+    j3 = int(ind.months_back(pf.index, 3)[i])
     live_3m = pf["LIVE"].iloc[i] / pf["LIVE"].iloc[j3] - 1
     assert got["industry_3m"]["LIVE"] == pytest.approx(live_3m)   # not pulled toward GONE's 0% or OUT's gain
     assert got["vs_industry_6m"]["LIVE"] == pytest.approx(0.0)

@@ -85,14 +85,15 @@ def test_c08_011_a_name_with_no_qualified_place_reads_a_dash_not_hash_zero():
 
 
 def test_c08_009_the_ex_dates_are_read_through_the_pack_resolver(tmp_path, monkeypatch):
-    """`_sizes` read through `_pack`, `_events` straight from the repository path: a pack copy was never seen."""
+    """`_sizes` read through `_pack`, `events_before_fill` (once `_events`) straight from the repository path: a pack
+    copy was never seen."""
     from src.ui.views import actions_page as ap
     from src.engine import results_calendar as rc
     f = tmp_path / "corporate_actions_recent.json"
     f.write_text(json.dumps([{"symbol": "AAA", "exDate": "03-Dec-2026", "subject": "Dividend - Rs 2 Per Share"}]))
     monkeypatch.setattr(ap, "_pack", lambda p: f if str(p).endswith("corporate_actions_recent.json") else p)
     monkeypatch.setattr(rc, "load", lambda *a, **k: None)
-    out, _ = ap._events(["AAA"], set(), {"AAA"}, pd.Timestamp("2026-12-01"), pd.Timestamp("2026-12-05"))
+    out, _ = ap.events_before_fill(["AAA"], set(), {"AAA"}, pd.Timestamp("2026-12-01"), pd.Timestamp("2026-12-05"))
     assert out == [(pd.Timestamp("2026-12-03"), "AAA", "to buy", "Dividend - Rs 2 Per Share")]
 
 
@@ -557,7 +558,7 @@ def test_c09_034_the_stock_page_logs_what_it_drops(monkeypatch, logs):
     for what in ("Nifty Total Market not read", "holding for AAA not built", "calendar for AAA not read"):
         assert what in logs.text
     src = _src("src/ui/views/stock_view.py")
-    i = src.index("changes, listed = _nse_lists()")
+    i = src.index("changes, listed = nse_lists()")
     assert "Stock page: NSE's lists not read" in src[i:i + 300]
 
 
