@@ -384,6 +384,11 @@ are `nse_index_rebuild/wayback_check.py` and NSE's `IndexInclExcl.xls`.
   disguise, User Agents etc"); the data-check skill says the same. Every fetcher
   takes them from `src/core/http_headers.py` (one browser User-Agent, one set per
   source family); SS and our own site's checks are sent our name, as that file says.
+  Going beyond headers (another network, a CAPTCHA service) is the owner's choice.
+- From 3 Dec 2026 16:54 UTC, www.nseindia.in and .com answered 403 to GitHub's runners, on
+  pages and API alike (FII/DII, results calendar; S268). It was not #764's User-Agent: the same
+  job sent the old one and was refused the same way (run 47183364608). nsearchives was not
+  affected. Our Claude sandbox was refused too that day, so it cannot tell the two apart.
 - The pack and the long file are not in the repo: `data-latest` release.
 - Pandas in this repo is the 3.x line: string columns are not `object`. And
   `concat` with an empty frame makes float columns `object`, after which

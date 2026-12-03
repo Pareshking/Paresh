@@ -1,8 +1,15 @@
-From 8156dd481e06ba78f06ac7acb87d5eaf82ac0712 Mon Sep 17 00:00:00 2001
+From 013677a081a166ae23bc97c0a10902e4d04a8fc2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 3 Dec 2026 04:37:18 +0000
+Date: Thu, 3 Dec 2026 18:57:20 +0000
 Subject: [PATCH] S264 r10 (after the freeze): group 7 silent failures on the
  freeze and sync path
+
+Refreshed onto be48dfb (3 Dec): #770 renamed 252 to YEAR_WINDOW and the
+warm-up to extremes_warmup in breadth.py, and the conflicts keep both,
+r10's new call included; #770's test_pull_memory now lists r10's
+_REFUSED and _SESSION, which hold no frame; and its X00-007 test of
+nse_history.fetch_days stubs fetch_bundle_status, which r10 makes that
+function call.
 
 Modules the freeze or daily-sync scripts import, so held back from the main
 commit until the freeze (1-5 Dec) is over. Ranks of the four systems, the
@@ -106,17 +113,19 @@ Claude-Session: https://claude.ai/code/session_016X4g5WqGFf6gwUwN5oBxeu
  src/loaders/screener_loader.py             |  11 +-
  src/loaders/trading_days.py                |  24 +-
  src/storage/r2.py                          |  32 +-
+ tests/test_pull_memory.py                  |   2 +
  tests/test_s264_r10_group7_after_freeze.py | 693 +++++++++++++++++++++
- 38 files changed, 1344 insertions(+), 192 deletions(-)
+ tests/test_s264_x00_007_loaders.py         |  10 +-
+ 40 files changed, 1351 insertions(+), 197 deletions(-)
  create mode 100644 tests/test_s264_r10_group7_after_freeze.py
 
 diff --git a/docs/PENDING_DELETIONS.md b/docs/PENDING_DELETIONS.md
-index 657ede5..56dd774 100644
+index 24c74f4..19ce4f0 100644
 --- a/docs/PENDING_DELETIONS.md
 +++ b/docs/PENDING_DELETIONS.md
-@@ -56,6 +56,8 @@ check). `tests/test_css_classes_have_a_producer.py` fails on a rule whose class
+@@ -60,6 +60,8 @@ check). `tests/test_css_classes_have_a_producer.py` fails on a rule whose class
  
- **Removed in group 6 (remnants, 2 Dec):** `config.PRICE_HISTORY_PERIOD` and `PRICE_ARCHIVE_PERIOD` (the Yahoo download windows; only their own test read them, removed with them); `nse_sample_check --yahoo` and its Yahoo columns; the Screener table's twin price spans and their `.px-d`/`.px-m` rules (both held the same figure); the unused `s_ema20` colour token; `MomentumEngine._precompute_signals`' two unread arguments; unused parameters in the Market page's questions; the mock-ups of 16-20 Nov moved to `docs/archive/mockups/`. `PRICES_FILE` and `MCAPS_FILE` are kept: `sync_data.py` and the Configuration page still read them.
+ **Removed in round 19 (3 Dec, S266):** `actions_page.page_parts`, which nothing called (`render` draws the same sections itself, with widgets between). After the freeze: `membership_history.record_snapshot` and `india_today` in `src/core/membership_history.py` (X00-011; every live `record_snapshot` call is `src.engine.membership`'s); tests pin them until then.
  
 +**Removed in group 7 (silent failures, 3 Dec):** `indices_loader._has_symbol_column`, replaced by `_list_problem`, which also asks for an industry column and enough rows (C02-007); nothing else read it.
 +
@@ -402,10 +411,10 @@ index aa212e8..a059e2d 100644
 +    except (TypeError, ValueError):
 +        return False
 diff --git a/src/engine/backtester.py b/src/engine/backtester.py
-index d9e28f2..6627c68 100644
+index 0886cc7..8679b90 100644
 --- a/src/engine/backtester.py
 +++ b/src/engine/backtester.py
-@@ -348,9 +348,20 @@ def _exit_reason(
+@@ -353,9 +353,20 @@ def _exit_reason(
      signal_date: Any = None,
      near_ath: pd.Series | None = None,
      ath_pct: float | None = None,
@@ -426,7 +435,7 @@ index d9e28f2..6627c68 100644
      The last two gates are the ones a name can fail with its price filters
      intact: it is not in the index on the signal date, or it trades below the
      liquidity floor. Without them such a sale read "Rebalance Exit", which
-@@ -358,7 +369,17 @@ def _exit_reason(
+@@ -363,7 +374,17 @@ def _exit_reason(
      """
      if symbol in full_ranked.index:
          rk = full_ranked.index.get_loc(symbol) + 1
@@ -445,7 +454,7 @@ index d9e28f2..6627c68 100644
      if not above_ema.get(symbol, False):
          return f"Trend Breakdown (< {ema_period} EMA)"
      if not near_high.get(symbol, False):
-@@ -373,6 +394,30 @@ def _exit_reason(
+@@ -378,6 +399,30 @@ def _exit_reason(
      return "Rebalance Exit"
  
  
@@ -476,7 +485,7 @@ index d9e28f2..6627c68 100644
  def _index_mask(
      membership: dict[str, Any] | None,
      columns: pd.Index,
-@@ -740,14 +785,19 @@ def _calculate_backtest_metrics(
+@@ -745,14 +790,19 @@ def _calculate_backtest_metrics(
      current_universe_periods: int,
      actions_applied: list[dict[str, Any]],
      scheme_neutralised_seen: bool,
@@ -497,7 +506,7 @@ index d9e28f2..6627c68 100644
  
      n_days = len(dates)  # accrual sessions; the base point is not one of them
      # Calendar time, 365.25-day years, from the first fill (the curve's base point)
-@@ -763,7 +813,9 @@ def _calculate_backtest_metrics(
+@@ -768,7 +818,9 @@ def _calculate_backtest_metrics(
      cagr_gross = (
          float((1 + total_s_gross) ** ann_factor - 1) if (1 + total_s_gross) > 0 else -1.0
      )
@@ -508,7 +517,7 @@ index d9e28f2..6627c68 100644
  
      strat_daily_s = pd.Series(strat_net_daily)
      # Population SD (ddof=0), as everywhere else on the site: one convention
-@@ -777,7 +829,7 @@ def _calculate_backtest_metrics(
+@@ -782,7 +834,7 @@ def _calculate_backtest_metrics(
      # extrapolated from half a year at that, so the compounding of one strong
      # month leaked into a statistic that is supposed to describe the average.
      ann_mean_excess = float(strat_daily_s.mean() * SESSIONS_PER_YEAR) - RISK_FREE_RATE
@@ -517,7 +526,7 @@ index d9e28f2..6627c68 100644
      # How much of that ratio is sample noise, per Lo (2002):
      #     SE(S) = sqrt((1 + S^2/2) / n)
      # where S is the PER-PERIOD Sharpe and n the number of those periods. The
-@@ -876,13 +928,15 @@ def _calculate_backtest_metrics(
+@@ -881,13 +933,15 @@ def _calculate_backtest_metrics(
  
      # The index's own volatility, Sharpe and Sortino, by the same formulas, so
      # the Backtest's Nifty 500 column shows them instead of "–" (S193 E, item 1.10).
@@ -535,7 +544,7 @@ index d9e28f2..6627c68 100644
      avg_turnover = float(monthly_df["Turnover %"].mean()) if not monthly_df.empty else 0.0
      tot_cost_drag = total_s_gross - total_s_net
  
-@@ -1356,9 +1410,7 @@ def run_backtest(
+@@ -1362,9 +1416,7 @@ def run_backtest(
          if liq_mask is not None:
              valid &= liq_mask
          if extra_gate is not None:
@@ -546,7 +555,7 @@ index d9e28f2..6627c68 100644
  
          # ── Compute Causal Signal at Day T ───────────────────────────────────
          # One signal, the composite that drives every rank on screen. The
-@@ -1465,6 +1517,8 @@ def run_backtest(
+@@ -1471,6 +1523,8 @@ def run_backtest(
                  exit_ema_period or ema_period, exit_high_pct or high_pct, effective_buffer,
                  index_mask=idx_mask, liq_mask=liq_mask, signal_date=dates[start_idx],
                  near_ath=keep_ath, ath_pct=exit_ath_pct or ath_pct,
@@ -555,7 +564,7 @@ index d9e28f2..6627c68 100644
              )
  
              pos = open_positions.pop(s, None)
-@@ -1820,6 +1874,11 @@ def run_backtest(
+@@ -1826,6 +1880,11 @@ def run_backtest(
                                   liquidity_floor_cr)
          if p_liq is not None:
              p_valid &= p_liq
@@ -567,7 +576,7 @@ index d9e28f2..6627c68 100644
  
          p_score = _signal_scores(
              prices, log_ret, max(rebal_idx - score_skip, 0), WINDOWS, norm_w,
-@@ -1891,6 +1950,8 @@ def run_backtest(
+@@ -1897,6 +1956,8 @@ def run_backtest(
                          index_mask=p_idx_mask, liq_mask=p_liq,
                          signal_date=prices.index[rebal_idx],
                          near_ath=p_keep_ath, ath_pct=exit_ath_pct or ath_pct,
@@ -576,7 +585,7 @@ index d9e28f2..6627c68 100644
                      ),
                  }
              )
-@@ -2199,5 +2260,6 @@ def run_backtest(
+@@ -2205,5 +2266,6 @@ def run_backtest(
              eq_strat_net, eq_strat_gross, eq_bench, dates, strat_net_daily,
              monthly_df, prices, rebal_dates, _membership, pit_periods,
              current_universe_periods, actions_applied, scheme_neutralised_seen,
@@ -607,10 +616,10 @@ index 8ca2bd4..f517c9c 100644
  
  
 diff --git a/src/engine/breadth.py b/src/engine/breadth.py
-index 578efb1..d1c0071 100644
+index e0709b7..bd4b76d 100644
 --- a/src/engine/breadth.py
 +++ b/src/engine/breadth.py
-@@ -62,16 +62,19 @@ def compute_ma_breadth(
+@@ -70,16 +70,19 @@ def compute_ma_breadth(
  ) -> pd.DataFrame:
      """Computes the % of stocks above specified moving averages over time. `_members` (sessions x symbols, bool)
      counts a stock only on the days it was in the index; its average still reads its whole history (S263 C-F6).
@@ -633,7 +642,7 @@ index 578efb1..d1c0071 100644
          mp = ma_warmup(period)
          if ma_type == "EMA":
              ma = _prices.ewm(span=period, min_periods=mp).mean()
-@@ -143,16 +146,23 @@ def compute_hl_timeseries(
+@@ -151,16 +154,23 @@ def compute_hl_timeseries(
              "New Highs": daily_highs,
              "New Lows": daily_lows,
              "Total Stocks": n_stocks,
@@ -654,13 +663,13 @@ index 578efb1..d1c0071 100644
 +
 +
  def new_extreme_counts(
--    prices_df: pd.DataFrame, window: int = 252, as_of: pd.Timestamp | None = None
-+    prices_df: pd.DataFrame, window: int = 252, as_of: pd.Timestamp | None = None,
+-    prices_df: pd.DataFrame, window: int = YEAR_WINDOW, as_of: pd.Timestamp | None = None
++    prices_df: pd.DataFrame, window: int = YEAR_WINDOW, as_of: pd.Timestamp | None = None,
 +    _extremes: tuple[pd.DataFrame, pd.DataFrame] | None = None,
  ) -> dict[str, pd.DataFrame]:
      """How many sessions each stock printed a new 52-week high, or low, in the last
      calendar month and the last three.
-@@ -162,15 +172,18 @@ def new_extreme_counts(
+@@ -170,15 +180,18 @@ def new_extreme_counts(
      on 15 Aug and 19 Aug scores 2 for August. Repeated highs are strength.
  
      Returns {"high": df, "low": df}, each indexed by symbol with columns "1M" and "3M".
@@ -670,36 +679,36 @@ index 578efb1..d1c0071 100644
      empty = pd.DataFrame(columns=["1M", "3M"], dtype=float)
      if prices_df is None or prices_df.empty:
          return {"high": empty, "low": empty.copy()}
--    min_p = max(int(window * 0.6), 20)
+-    min_p = extremes_warmup(window)
      tol = prices_df * 0.001
      end = pd.Timestamp(as_of if as_of is not None else prices_df.index[-1])
 -    _tail = int((prices_df.index > end - pd.DateOffset(months=3)).sum()) + 1
 -    high_w, low_w = _rolling_extremes(prices_df, window, min_p, tail=_tail)
 +    if _extremes is None:
-+        _extremes = _rolling_extremes(prices_df, window, max(int(window * 0.6), 20),
++        _extremes = _rolling_extremes(prices_df, window, extremes_warmup(window),
 +                                      tail=_three_month_rows(prices_df.index, end))
 +    high_w, low_w = _extremes
      is_high = prices_df >= high_w - tol
      is_low = prices_df <= low_w + tol
      out = {}
-@@ -194,7 +207,8 @@ def get_recent_hl_events(
+@@ -202,7 +215,8 @@ def get_recent_hl_events(
          return pd.DataFrame()
  
-     min_p = max(int(window * 0.6), 20)
+     min_p = extremes_warmup(window)
 -    high_w, low_w = _rolling_extremes(prices_df, window, min_p, tail=lookback)
 +    tail = max(lookback, _three_month_rows(prices_df.index, pd.Timestamp(prices_df.index[-1])))
 +    high_w, low_w = _rolling_extremes(prices_df, window, min_p, tail=tail)
  
      tol = prices_df * 0.001
      is_high = prices_df >= high_w - tol
-@@ -219,7 +233,7 @@ def get_recent_hl_events(
+@@ -227,7 +241,7 @@ def get_recent_hl_events(
          else {}
      )
  
 -    counts = new_extreme_counts(prices_df, window)
 +    counts = new_extreme_counts(prices_df, window, _extremes=(high_w, low_w))
      # The window the reader picked, not always 52 weeks.
-     span = "52W" if window == 252 else f"{window}D"
+     span = "52W" if window == YEAR_WINDOW else f"{window}D"
      records: list[dict[str, Any]] = []
 diff --git a/src/engine/calendar_momentum.py b/src/engine/calendar_momentum.py
 index 22012d9..50b91fd 100644
@@ -1022,10 +1031,10 @@ index fd1953e..add23c4 100644
  
  def coverage(history: dict[str, Any]) -> tuple[date | None, date | None]:
 diff --git a/src/engine/momentum.py b/src/engine/momentum.py
-index ed5ad9b..31a165b 100644
+index e1ba44f..e124ae6 100644
 --- a/src/engine/momentum.py
 +++ b/src/engine/momentum.py
-@@ -244,26 +244,31 @@ class MomentumEngine:
+@@ -253,26 +253,31 @@ class MomentumEngine:
          atr_mult: float = 2.0,
          chand_mult: float = 3.0,
      ) -> pd.DataFrame:
@@ -1165,7 +1174,7 @@ index ea9820e..8e4be08 100644
      def add(sym, check, gap):
          rows.append({"date": day, "symbol": sym, "check": check,
 diff --git a/src/engine/track_record.py b/src/engine/track_record.py
-index 0fa7f19..75c883e 100644
+index aacfa17..e9730aa 100644
 --- a/src/engine/track_record.py
 +++ b/src/engine/track_record.py
 @@ -24,6 +24,7 @@ from __future__ import annotations
@@ -1774,7 +1783,7 @@ index 763ecd7..988ad27 100644
          return None
      return out if not out.empty else None
 diff --git a/src/loaders/price_loader.py b/src/loaders/price_loader.py
-index b0aeaa8..2035988 100644
+index 195dcd1..0c46fd1 100644
 --- a/src/loaders/price_loader.py
 +++ b/src/loaders/price_loader.py
 @@ -12,6 +12,7 @@ the two research scripts that read the retired prices.parquet.
@@ -1785,7 +1794,7 @@ index b0aeaa8..2035988 100644
  
  import pandas as pd
  import streamlit as st
-@@ -112,6 +113,11 @@ def _market_regime(benchmark_symbol: str = BENCHMARK_SYMBOL, end: str | None = N
+@@ -124,6 +125,11 @@ def _market_regime(benchmark_symbol: str = BENCHMARK_SYMBOL, end: str | None = N
          # header said "3.1% above 200D average" from a simple average (2.97% on
          # the EMA) while Breadth counted stocks above their 200D EMA.
          dma = float(close_s.ewm(span=200, min_periods=160).mean().iloc[-1])
@@ -1950,7 +1959,7 @@ index e0969bb..79aafb5 100644
      if clash:
          # NSE publishing a bhavcopy outranks anything else. Refuse rather than
 diff --git a/src/storage/r2.py b/src/storage/r2.py
-index 87861d5..a228ac2 100644
+index f61bca1..7e18f2b 100644
 --- a/src/storage/r2.py
 +++ b/src/storage/r2.py
 @@ -17,12 +17,15 @@ from __future__ import annotations
@@ -1969,7 +1978,7 @@ index 87861d5..a228ac2 100644
  from botocore.exceptions import ClientError
  
  from .manifest import sha256_file as _sha256_file
-@@ -109,19 +112,38 @@ class R2Config:
+@@ -116,19 +119,38 @@ class R2Config:
          }
  
  
@@ -2013,6 +2022,19 @@ index 87861d5..a228ac2 100644
      def head(self, key: str) -> dict:
          _count("head_object")
          return self.client.head_object(Bucket=self.config.bucket, Key=_key(key))
+diff --git a/tests/test_pull_memory.py b/tests/test_pull_memory.py
+index ab7abf9..ade2317 100644
+--- a/tests/test_pull_memory.py
++++ b/tests/test_pull_memory.py
+@@ -70,6 +70,8 @@ _NOT_FRAME_MEMOS = {
+     "UNREACHED",             # app_source: unreachable source names
+     "_UNMATCHED",            # extra_universe_loader: unmatched symbols
+     "_CLOSES_CHECKED",       # nse_prices: cache path -> (checked at, revision string)
++    "_REFUSED",              # indices_loader: url -> why its body was refused (a string; S264 C02-007)
++    "_SESSION",              # r2: the process's one boto3 session (S264 C01-028)
+ }
+ 
+ 
 diff --git a/tests/test_s264_r10_group7_after_freeze.py b/tests/test_s264_r10_group7_after_freeze.py
 new file mode 100644
 index 0000000..1a922cd
@@ -2712,6 +2734,38 @@ index 0000000..1a922cd
 +        save(bad, p)
 +    assert p.read_text() == before
 +    assert [f.name for f in tmp_path.iterdir()] == ["file.json"]
+diff --git a/tests/test_s264_x00_007_loaders.py b/tests/test_s264_x00_007_loaders.py
+index a66a9ca..9f88a76 100644
+--- a/tests/test_s264_x00_007_loaders.py
++++ b/tests/test_s264_x00_007_loaders.py
+@@ -212,22 +212,22 @@ def test_nse_history_fetch_days_tally_and_files(monkeypatch, tmp_path):
+                            "trades": 3.0, "security": "x"})
+     actions = pd.DataFrame({"symbol": ["AAA"], "purpose": ["Bonus 1:1"]})
+ 
+-    def fetch_bundle(day, session=None):
++    def fetch_bundle_status(day, session=None):
+         asked.append(day)
+         if day.day == 2:
+-            return None
++            return None, "none"
+         if day.day == 4:
+             raise requests.ConnectionError("reset")
+         if day.day == 5:
+             raise nh.nb.NSEBlocked("HTTP 403")
+-        return {"files": True}
++        return {"files": True}, "ok"
+ 
+-    monkeypatch.setattr(nh.nb, "fetch_bundle", fetch_bundle)
++    monkeypatch.setattr(nh.nb, "fetch_bundle_status", fetch_bundle_status)
+     monkeypatch.setattr(nh.nb, "parse_bundle", lambda files, day: {"prices": prices.copy(),
+                                                                   "corporate_actions": actions})
+     log: list[str] = []
+     tally = nh.fetch_days(days, cache, pause=0, log=log.append)
+-    assert tally == {"cached": 1, "fetched": 1, "no_bundle": 1, "blocked": 1}
++    assert tally == {"cached": 1, "fetched": 1, "no_bundle": 1, "blocked": 1, "failed": 0}
+     assert asked == days[1:5]                                   # 1 Jan held; 8 Jan never asked
+     assert (cache / "none_2024-01-02.flag").exists()
+     kept = pd.read_parquet(cache / "prices_2024-01-03.parquet")
 -- 
 2.43.0
 
