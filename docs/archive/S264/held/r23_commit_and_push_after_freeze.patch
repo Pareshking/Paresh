@@ -1,0 +1,1252 @@
+From 01464c6cde8387fc8430c8ec6a34400e10b31219 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 3 Dec 2026 21:25:52 +0000
+Subject: [PATCH] S264 round 23 (after the freeze): one commit-and-push for the
+ data workflows; a dead flag dropped
+
+- K01-014: scripts/commit_and_push.sh commits what a step staged and pushes it, rebasing and retrying
+  five times when the branch moved. The fifteen workflows that each carried their own loop call it.
+  One conflict rule for all: this run's copy of the files the step writes wins (resolve_rebase_conflict.sh,
+  the K01-002 guard), a --main path keeps main's copy (daily_sync's former-member prices, K01-013), and
+  --merge-actions-log merges data/corporate_actions_log.json event by event (daily_sync, screener_sync).
+  A conflict on any other file aborts the rebase and fails at once, naming it.
+  Changes in behaviour, each tested on a real bare remote:
+  - backtest_reference, fii_dii, momentum_health, nse_indices, nse_long_prices and nsdl_fpi aborted on any
+    conflict; they now keep this run's copy of their own files, as the other nine did.
+  - One back-off (5, 10, 15, 20 s), taken before the fetch, so the push follows the rebase at once.
+  - --autostash: a tracked file changed but not staged no longer stops the rebase from starting.
+  - The rebase is onto the branch the push goes to (nsdl_fpi's git pull --rebase did this; the others
+    rebased a dispatched branch onto main).
+  - A rebase that drops the commit (main holds the same files) ends "nothing left to push", exit 0.
+  - resolve_rebase_conflict.sh's "kept X's copy" lines are ::warning:: lines (S225 (3)), in every job.
+- scripts/data_dictionary.py reads a workflow's bot commit subject from its commit_and_push.sh call as well as
+  from a git commit, so the data dictionary still names each dataset's writer.
+- C10-036: --with-nifty-1000 went from daily_sync.yml's two calls and from build_weekly_fill_extra.py.
+  It did nothing since 23 Nov 2026, when the Nifty 1000's members outside the 750 became the default set.
+
+Tests: tests/test_s264_r23_commit_and_push.py (15); test_workflow_push_retry and test_s264_rebase_conflict
+read the script; test_screener_weekly_fill checks both calls and that the flag is refused.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_016X4g5WqGFf6gwUwN5oBxeu
+---
+ .github/workflows/backtest_reference.yml   |  18 +-
+ .github/workflows/daily_sync.yml           |  65 ++----
+ .github/workflows/fii_dii.yml              |  18 +-
+ .github/workflows/momentum_health.yml      |  18 +-
+ .github/workflows/monthly_track_record.yml |  39 +---
+ .github/workflows/nsdl_fpi.yml             |  13 +-
+ .github/workflows/nse_classification.yml   |  29 +--
+ .github/workflows/nse_indices.yml          |  18 +-
+ .github/workflows/nse_long_prices.yml      |  19 +-
+ .github/workflows/nse_prices_backfill.yml  |  27 +--
+ .github/workflows/nse_reference_sync.yml   |  29 +--
+ .github/workflows/results_calendar.yml     |  28 +--
+ .github/workflows/screener_earnings.yml    |  30 +--
+ .github/workflows/screener_sync.yml        |  41 +---
+ .github/workflows/weekly_full_sync.yml     |  30 +--
+ docs/PENDING_DELETIONS.md                  |   4 +-
+ docs/PRICE_PIPELINE.md                     |   2 +-
+ docs/RESOURCES.md                          |   4 +-
+ scripts/build_weekly_fill_extra.py         |   3 -
+ scripts/commit_and_push.sh                 | 117 ++++++++++
+ scripts/data_dictionary.py                 |   6 +-
+ scripts/resolve_rebase_conflict.sh         |   3 +-
+ tests/test_s264_r23_commit_and_push.py     | 254 +++++++++++++++++++++
+ tests/test_s264_rebase_conflict.py         |  16 +-
+ tests/test_screener_weekly_fill.py         |  10 +-
+ tests/test_workflow_push_retry.py          |  16 +-
+ 26 files changed, 477 insertions(+), 380 deletions(-)
+ create mode 100755 scripts/commit_and_push.sh
+ create mode 100644 tests/test_s264_r23_commit_and_push.py
+
+diff --git a/.github/workflows/backtest_reference.yml b/.github/workflows/backtest_reference.yml
+index e95502c..29df478 100644
+--- a/.github/workflows/backtest_reference.yml
++++ b/.github/workflows/backtest_reference.yml
+@@ -42,19 +42,7 @@ jobs:
+         run: python scripts/build_backtest_reference.py
+       - name: Commit
+         run: |
+-          git config --global user.name 'github-actions[bot]'
+-          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+           git add data/backtest_reference.json
+-          if git diff --staged --quiet; then
+-            echo "Unchanged."
+-            exit 0
+-          fi
+-          git commit -m "chore(data): backtest reference [skip ci]"
+-          for i in 1 2 3 4 5; do
+-            if git push; then echo "Pushed."; exit 0; fi
+-            echo "Push failed (attempt $i); rebasing onto origin/main."
+-            git fetch origin main
+-            git rebase origin/main || { git rebase --abort; exit 1; }
+-            sleep $((i * 5))
+-          done
+-          exit 1
++          bash scripts/commit_and_push.sh -m "chore(data): backtest reference [skip ci]" \
++            --what "the backtest reference" \
++            data/backtest_reference.json
+diff --git a/.github/workflows/daily_sync.yml b/.github/workflows/daily_sync.yml
+index 08f681a..add2b14 100644
+--- a/.github/workflows/daily_sync.yml
++++ b/.github/workflows/daily_sync.yml
+@@ -186,7 +186,7 @@ jobs:
+         run: python scripts/build_extra_universe.py || echo "::warning::Extra universe refresh failed; keeping the committed list."
+ 
+       # Daily closes over Screener's weekly stretch for the Nano Cap stocks and, from
+-      # 22 Nov 2026, the Nifty 1000's members outside the 750 (--with-nifty-1000)
++      # 22 Nov 2026, the Nifty 1000's members outside the 750 (the script's default set)
+       # (data/reference/weekly_fill_nano.parquet, TODO S57): rebuilt from the
+       # long file's NSE packs on the release only when a stock on the Nano Cap
+       # list (now or any month-end) is not on file, else a no-op. Committed with
+@@ -202,14 +202,14 @@ jobs:
+           R2_BUCKET: ${{ secrets.R2_BUCKET }}
+         run: |
+           set +e
+-          python scripts/build_weekly_fill_extra.py --nano --with-nifty-1000 --if-missing
++          python scripts/build_weekly_fill_extra.py --nano --if-missing
+           rc=$?
+           set -e
+           if [ "$rc" = "3" ]; then
+             mkdir -p packs
+             gh release download data-latest --repo "$GITHUB_REPOSITORY" --dir packs \
+               --pattern nse_raw_pack.parquet --pattern nse_actions_pack.parquet --pattern bse_daily.parquet --clobber \
+-              && python scripts/build_weekly_fill_extra.py --nano --with-nifty-1000 \
++              && python scripts/build_weekly_fill_extra.py --nano \
+                    --raw-pack packs/nse_raw_pack.parquet --actions-pack packs/nse_actions_pack.parquet \
+                    --actions-list r2 --bse packs/bse_daily.parquet \
+               || echo "::warning::Nano Cap weekly-fill closes not rebuilt; the committed file is kept."
+@@ -425,56 +425,17 @@ jobs:
+ 
+       - name: Commit and Push Updated Index & Classification Files
+         run: |
+-          git config --global user.name 'github-actions[bot]'
+-          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+           git add -A data/
+-          if git diff --staged --quiet; then
+-            echo "No data changes to commit."
+-            exit 0
+-          fi
+-          git commit -m "chore(data): automated daily NSE index & classification sync [skip ci]"
+-          # Rebase before pushing, and retry. A plain push loses the ENTIRE
+-          # sync when anyone lands a commit on main during the two minutes this
+-          # job runs -- which happened on 2026-08-18: the run computed the
+-          # all-time-high snapshot, then died on "! [rejected] main -> main
+-          # (fetch first)" and threw the whole thing away.
+-          for attempt in 1 2 3 4 5; do
+-            if git push; then
+-              echo "Pushed on attempt $attempt."
+-              exit 0
+-            fi
+-            echo "Push rejected on attempt $attempt; rebasing onto origin/main."
+-            git fetch origin main
+-            git rebase origin/main || {
+-              echo "Rebase hit a conflict in generated data; keeping this run's copy (main's former-member prices)."
+-              # Named as a warning (S225 (3)), so the green scan puts each file on the
+-              # warning issue: one side's copy replaced the other's.
+-              for f in $(git diff --name-only --diff-filter=U); do
+-                case "$f" in
+-                  data/former_member_prices.*) echo "::warning::Push conflict on ${f}: main's copy kept, this run's rebuild dropped (attempt $attempt)." ;;
+-                  *) echo "::warning::Push conflict on ${f}: this run's copy replaced the one on main (attempt $attempt)." ;;
+-                esac
+-              done
+-              # This run's copy of each file under data/ (the script says why per path), except the
+-              # former-member prices: the monthly freeze commits the copy its months were priced on, and
+-              # this nightly rebuild must not replace it (S264 K01-013; S263 B12). The next night rebuilds it.
+-              if ! bash scripts/resolve_rebase_conflict.sh --main data/former_member_prices.parquet --main data/former_member_prices.json data/; then
+-                git rebase --abort
+-              else
+-                # The corporate-actions log is append-only and both daily_sync and
+-                # screener_sync add to it: keep every event from both sides (audit,
+-                # 8 Nov 2026), not one run's whole copy.
+-                if git show origin/main:data/corporate_actions_log.json > /tmp/ca_main.json 2>/dev/null; then
+-                  python scripts/merge_actions_log.py /tmp/ca_main.json data/corporate_actions_log.json data/corporate_actions_log.json || echo "::warning::Corporate-actions log not merged with main's copy; this run's copy is kept and main's newer events may be dropped (S263 B11)."
+-                  git add data/corporate_actions_log.json
+-                fi
+-                GIT_EDITOR=true git rebase --continue || git rebase --abort
+-              fi
+-            }
+-            sleep $((attempt * 3))
+-          done
+-          echo "::error::Could not push the data sync after 5 attempts."
+-          exit 1
++          # Rebase and retry when main moved: a plain push lost the whole sync on 2026-08-18, when a commit
++          # landed on main during the two minutes this job runs. On a conflict, this run's copy of each file
++          # under data/, except the former-member prices: the monthly freeze commits the copy its months were
++          # priced on, and this rebuild must not replace it (S264 K01-013; S263 B12). The corporate-actions log,
++          # which screener_sync appends to as well, is merged with main's event by event (audit, 8 Nov 2026).
++          bash scripts/commit_and_push.sh -m "chore(data): automated daily NSE index & classification sync [skip ci]" \
++            --what "the data sync" \
++            --merge-actions-log \
++            --main data/former_member_prices.parquet --main data/former_member_prices.json \
++            data/
+ 
+       # The track-record ledger stays in git; R2 keeps a copy, written only when
+       # git's bytes changed, read back and compared every night (owner, 22 Nov
+diff --git a/.github/workflows/fii_dii.yml b/.github/workflows/fii_dii.yml
+index 9f67f30..1d37d9e 100644
+--- a/.github/workflows/fii_dii.yml
++++ b/.github/workflows/fii_dii.yml
+@@ -53,20 +53,8 @@ jobs:
+         env:
+           DII_OK: ${{ steps.dii.outcome == 'success' }}
+         run: |
+-          git config --global user.name 'github-actions[bot]'
+-          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+           git add data/fii_dii_flows.csv
+           if [ "$DII_OK" = "true" ]; then git add data/nse_dii.csv; fi
+-          if git diff --staged --quiet; then
+-            echo "Unchanged."
+-            exit 0
+-          fi
+-          git commit -m "chore(data): FII/DII flows [skip ci]"
+-          for i in 1 2 3 4 5; do
+-            if git push; then echo "Pushed."; exit 0; fi
+-            echo "Push failed (attempt $i); rebasing onto origin/main."
+-            git fetch origin main
+-            git rebase origin/main || { git rebase --abort; exit 1; }
+-            sleep $((i * 5))
+-          done
+-          exit 1
++          bash scripts/commit_and_push.sh -m "chore(data): FII/DII flows [skip ci]" \
++            --what "the FII/DII flows" \
++            data/fii_dii_flows.csv data/nse_dii.csv
+diff --git a/.github/workflows/momentum_health.yml b/.github/workflows/momentum_health.yml
+index c04cb30..b050701 100644
+--- a/.github/workflows/momentum_health.yml
++++ b/.github/workflows/momentum_health.yml
+@@ -35,19 +35,7 @@ jobs:
+         run: python scripts/build_momentum_health.py
+       - name: Commit
+         run: |
+-          git config --global user.name 'github-actions[bot]'
+-          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+           git add data/momentum_health.csv data/momentum_health_latest.json data/momentum_health_*.csv
+-          if git diff --staged --quiet; then
+-            echo "Unchanged."
+-            exit 0
+-          fi
+-          git commit -m "chore(data): momentum health [skip ci]"
+-          for i in 1 2 3 4 5; do
+-            if git push; then echo "Pushed."; exit 0; fi
+-            echo "Push failed (attempt $i); rebasing onto origin/main."
+-            git fetch origin main
+-            git rebase origin/main || { git rebase --abort; exit 1; }
+-            sleep $((i * 5))
+-          done
+-          exit 1
++          bash scripts/commit_and_push.sh -m "chore(data): momentum health [skip ci]" \
++            --what "momentum health" \
++            data/momentum_health.csv data/momentum_health_latest.json 'data/momentum_health_*.csv'
+diff --git a/.github/workflows/monthly_track_record.yml b/.github/workflows/monthly_track_record.yml
+index 6edc377..c8b5bb5 100644
+--- a/.github/workflows/monthly_track_record.yml
++++ b/.github/workflows/monthly_track_record.yml
+@@ -230,40 +230,15 @@ jobs:
+ 
+       - name: Commit the ledger
+         run: |
+-          git config --global user.name 'github-actions[bot]'
+-          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+           # data/nse_prices/closes.parquet is not in git (.gitignore): it is published above.
+           git add data/track_record*.json data/record_books.json data/book_exposure.csv data/former_member_prices.parquet data/former_member_prices.json data/nse_prices/actions.parquet data/nse_prices/notes.json
+-          if git diff --staged --quiet; then
+-            echo "No new closed months; ledger unchanged."
+-            exit 0
+-          fi
+-          git commit -m "chore(track-record): freeze closed month(s) [skip ci]"
+-          # Same rebase-and-retry as the daily sync: a plain push loses the
+-          # whole update if anything lands on main while this runs.
+-          for i in 1 2 3 4 5; do
+-            if git push; then
+-              echo "Pushed."
+-              exit 0
+-            fi
+-            echo "Push failed (attempt $i); rebasing onto origin/main."
+-            git fetch origin main
+-            git rebase origin/main || {
+-              # The ledger is append-only, so on a conflict this run's version
+-              # is the one carrying the new month. Keep it and continue. In a
+-              # rebase that is --theirs (--ours is origin/main).
+-              # The former-member prices too (S263 B12): the daily sync rebuilds the same file in another group, and
+-              # the freeze keeps the copy its months were priced on, so the record and the file agree.
+-              if bash scripts/resolve_rebase_conflict.sh 'data/track_record*.json' data/record_books.json data/former_member_prices.parquet data/former_member_prices.json; then
+-                GIT_EDITOR=true git rebase --continue || git rebase --abort
+-              else
+-                git rebase --abort
+-              fi
+-            }
+-            sleep $((i * 5))
+-          done
+-          echo "::error::Could not push the track record after 5 attempts."
+-          exit 1
++          # On a rebase conflict, this run's copy of the ledger, which is append-only, so this run's carries
++          # the new month; and of the former-member prices (S263 B12): the daily sync rebuilds the same file,
++          # and the freeze keeps the copy its months were priced on, so the record and the file agree. A
++          # conflict on any other file it commits stops the push.
++          bash scripts/commit_and_push.sh -m "chore(track-record): freeze closed month(s) [skip ci]" \
++            --what "the track record" \
++            'data/track_record*.json' data/record_books.json data/former_member_prices.parquet data/former_member_prices.json
+ 
+       # S185: every month this run froze is replayed from the bundle it published
+       # (record/freezes/<system> on R2) and checked against its ledger row and
+diff --git a/.github/workflows/nsdl_fpi.yml b/.github/workflows/nsdl_fpi.yml
+index 4ca9e3c..e56a418 100644
+--- a/.github/workflows/nsdl_fpi.yml
++++ b/.github/workflows/nsdl_fpi.yml
+@@ -61,14 +61,7 @@ jobs:
+         # PR's head without CI, against the "green on the current head" rule.
+         if: github.event_name != 'pull_request'
+         run: |
+-          git config --global user.name 'github-actions[bot]'
+-          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+           git add data/nsdl_fpi_daily.csv
+-          if git diff --staged --quiet; then echo "Unchanged."; exit 0; fi
+-          git commit -m "chore(data): NSDL FPI daily [skip ci]"
+-          for i in 1 2 3 4 5; do
+-            if git push; then echo "Pushed."; exit 0; fi
+-            git pull --rebase || { git rebase --abort; exit 1; }
+-            sleep $((i * 5))
+-          done
+-          exit 1
++          bash scripts/commit_and_push.sh -m "chore(data): NSDL FPI daily [skip ci]" \
++            --what "the NSDL FPI file" \
++            data/nsdl_fpi_daily.csv
+diff --git a/.github/workflows/nse_classification.yml b/.github/workflows/nse_classification.yml
+index 3d6a311..7fa21a2 100644
+--- a/.github/workflows/nse_classification.yml
++++ b/.github/workflows/nse_classification.yml
+@@ -57,30 +57,7 @@ jobs:
+       - name: Commit and push the classification
+         if: ${{ !cancelled() }}
+         run: |
+-          git config --global user.name 'github-actions[bot]'
+-          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+           git add data/reference/nse_classification.csv
+-          if git diff --staged --quiet; then
+-            echo "No classification changes to commit."
+-            exit 0
+-          fi
+-          git commit -m "chore(data): NSE classification from Screener.in [skip ci]"
+-          for attempt in 1 2 3 4 5; do
+-            if git push; then
+-              echo "Pushed on attempt $attempt."
+-              exit 0
+-            fi
+-            echo "Push rejected on attempt $attempt; rebasing onto origin/main."
+-            git fetch origin main
+-            git rebase origin/main || {
+-              # This run's file (scripts/resolve_rebase_conflict.sh).
+-              if bash scripts/resolve_rebase_conflict.sh data/reference/nse_classification.csv; then
+-                GIT_EDITOR=true git rebase --continue || git rebase --abort
+-              else
+-                git rebase --abort
+-              fi
+-            }
+-            sleep $((attempt * 3))
+-          done
+-          echo "::error::Could not push the classification after 5 attempts."
+-          exit 1
++          bash scripts/commit_and_push.sh -m "chore(data): NSE classification from Screener.in [skip ci]" \
++            --what "the classification" \
++            data/reference/nse_classification.csv
+diff --git a/.github/workflows/nse_indices.yml b/.github/workflows/nse_indices.yml
+index f171a05..55c59d7 100644
+--- a/.github/workflows/nse_indices.yml
++++ b/.github/workflows/nse_indices.yml
+@@ -81,19 +81,7 @@ jobs:
+       - name: Commit the app's copy
+         if: ${{ !inputs.until }}
+         run: |
+-          git config --global user.name 'github-actions[bot]'
+-          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+           git add data/nse_indices_recent.csv
+-          if git diff --staged --quiet; then
+-            echo "Unchanged."
+-            exit 0
+-          fi
+-          git commit -m "chore(data): NSE indices, latest sessions [skip ci]"
+-          for i in 1 2 3 4 5; do
+-            if git push; then echo "Pushed."; exit 0; fi
+-            echo "Push failed (attempt $i); rebasing onto origin/main."
+-            git fetch origin main
+-            git rebase origin/main || { git rebase --abort; exit 1; }
+-            sleep $((i * 5))
+-          done
+-          exit 1
++          bash scripts/commit_and_push.sh -m "chore(data): NSE indices, latest sessions [skip ci]" \
++            --what "the NSE indices" \
++            data/nse_indices_recent.csv
+diff --git a/.github/workflows/nse_long_prices.yml b/.github/workflows/nse_long_prices.yml
+index 6d53612..464e048 100644
+--- a/.github/workflows/nse_long_prices.yml
++++ b/.github/workflows/nse_long_prices.yml
+@@ -310,25 +310,12 @@ jobs:
+       - name: Commit breadth
+         if: ${{ !cancelled() && steps.breadth.outcome == 'success' }}
+         run: |
+-          git config --global user.name 'github-actions[bot]'
+-          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+           git add data/breadth_history.csv data/signal_tests.json
+           # Read by every system's Dashboard (S193 A6); absent until its first good run.
+           if [ -f data/qualified_now.json ]; then git add data/qualified_now.json; fi
+-          if git diff --staged --quiet; then
+-            echo "Breadth unchanged."
+-            exit 0
+-          fi
+-          git commit -m "chore(data): breadth from the long NSE file [skip ci]"
+-          for i in 1 2 3 4 5; do
+-            if git push; then echo "Pushed."; exit 0; fi
+-            echo "Push failed (attempt $i); rebasing onto origin/main."
+-            git fetch origin main
+-            git rebase origin/main || { git rebase --abort; exit 1; }
+-            sleep $((i * 5))
+-          done
+-          echo "::error::Could not push breadth after 5 attempts."
+-          exit 1
++          bash scripts/commit_and_push.sh -m "chore(data): breadth from the long NSE file [skip ci]" \
++            --what "breadth" \
++            data/breadth_history.csv data/signal_tests.json data/qualified_now.json
+       # The breadth step may fail without stopping the publish above (continue-on-error), but not silently
+       # (S263 B11): a red run opens the failure issue, so stale breadth, signal tests and qualified list show.
+       - name: Fail the run when breadth did not build
+diff --git a/.github/workflows/nse_prices_backfill.yml b/.github/workflows/nse_prices_backfill.yml
+index b2f666b..42e7edd 100644
+--- a/.github/workflows/nse_prices_backfill.yml
++++ b/.github/workflows/nse_prices_backfill.yml
+@@ -79,29 +79,8 @@ jobs:
+ 
+       - name: Commit the corporate actions
+         run: |
+-          git config --global user.name 'github-actions[bot]'
+-          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+           # data/nse_prices/closes.parquet is not in git (.gitignore): it is published above.
+           git add data/nse_prices/actions.parquet
+-          if git diff --staged --quiet; then
+-            echo "No new corporate actions."
+-            exit 0
+-          fi
+-          git commit -m "chore(data): NSE closes backfill, corporate actions [skip ci]"
+-          for i in 1 2 3 4 5; do
+-            if git push; then
+-              echo "Pushed."
+-              exit 0
+-            fi
+-            git fetch origin main
+-            git rebase origin/main || {
+-              if bash scripts/resolve_rebase_conflict.sh data/nse_prices/actions.parquet; then
+-                GIT_EDITOR=true git rebase --continue || git rebase --abort
+-              else
+-                git rebase --abort
+-              fi
+-            }
+-            sleep $((i * 5))
+-          done
+-          echo "::error::Could not push the corporate actions after 5 attempts."
+-          exit 1
++          bash scripts/commit_and_push.sh -m "chore(data): NSE closes backfill, corporate actions [skip ci]" \
++            --what "the corporate actions" \
++            data/nse_prices/actions.parquet
+diff --git a/.github/workflows/nse_reference_sync.yml b/.github/workflows/nse_reference_sync.yml
+index 3228867..49ca6cd 100644
+--- a/.github/workflows/nse_reference_sync.yml
++++ b/.github/workflows/nse_reference_sync.yml
+@@ -59,30 +59,7 @@ jobs:
+       - name: Commit and push the snapshot
+         if: ${{ !cancelled() }}
+         run: |
+-          git config --global user.name 'github-actions[bot]'
+-          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+           git add -A data/reference/nse/
+-          if git diff --staged --quiet; then
+-            echo "No reference-feed changes to commit."
+-            exit 0
+-          fi
+-          git commit -m "chore(data): NSE reference feeds sync [skip ci]"
+-          for attempt in 1 2 3 4 5; do
+-            if git push; then
+-              echo "Pushed on attempt $attempt."
+-              exit 0
+-            fi
+-            echo "Push rejected on attempt $attempt; rebasing onto origin/main."
+-            git fetch origin main
+-            git rebase origin/main || {
+-              # This run's snapshot (scripts/resolve_rebase_conflict.sh).
+-              if bash scripts/resolve_rebase_conflict.sh data/reference/nse/; then
+-                GIT_EDITOR=true git rebase --continue || git rebase --abort
+-              else
+-                git rebase --abort
+-              fi
+-            }
+-            sleep $((attempt * 3))
+-          done
+-          echo "::error::Could not push the reference-feed snapshot after 5 attempts."
+-          exit 1
++          bash scripts/commit_and_push.sh -m "chore(data): NSE reference feeds sync [skip ci]" \
++            --what "the reference-feed snapshot" \
++            data/reference/nse/
+diff --git a/.github/workflows/results_calendar.yml b/.github/workflows/results_calendar.yml
+index f5aa844..9011207 100644
+--- a/.github/workflows/results_calendar.yml
++++ b/.github/workflows/results_calendar.yml
+@@ -34,29 +34,7 @@ jobs:
+ 
+       - name: Commit and push
+         run: |
+-          git config --global user.name 'github-actions[bot]'
+-          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+           git add data/results_calendar.csv data/results_calendar_meta.json
+-          if git diff --staged --quiet; then
+-            echo "No calendar changes to commit."
+-            exit 0
+-          fi
+-          git commit -m "chore(data): results calendar [skip ci]"
+-          for attempt in 1 2 3 4 5; do
+-            if git push; then
+-              echo "Pushed on attempt $attempt."
+-              exit 0
+-            fi
+-            echo "Push rejected on attempt $attempt; rebasing onto origin/main."
+-            git fetch origin main
+-            git rebase origin/main || {
+-              if bash scripts/resolve_rebase_conflict.sh data/results_calendar.csv data/results_calendar_meta.json; then
+-                GIT_EDITOR=true git rebase --continue || git rebase --abort
+-              else
+-                git rebase --abort
+-              fi
+-            }
+-            sleep $((attempt * 3))
+-          done
+-          echo "::error::Could not push the results calendar after 5 attempts."
+-          exit 1
++          bash scripts/commit_and_push.sh -m "chore(data): results calendar [skip ci]" \
++            --what "the results calendar" \
++            data/results_calendar.csv data/results_calendar_meta.json
+diff --git a/.github/workflows/screener_earnings.yml b/.github/workflows/screener_earnings.yml
+index 00f8647..062c5c0 100644
+--- a/.github/workflows/screener_earnings.yml
++++ b/.github/workflows/screener_earnings.yml
+@@ -79,31 +79,9 @@ jobs:
+ 
+       - name: Commit and push the earnings files
+         run: |
+-          git config --global user.name 'github-actions[bot]'
+-          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+           files="data/reference/screener_quarters.csv data/reference/screener_earnings.csv"
+           git add $files
+-          if git diff --staged --quiet; then
+-            echo "No earnings changes to commit."
+-            exit 0
+-          fi
+-          git commit -m "chore(data): Screener earnings, weekly [skip ci]"
+-          for attempt in 1 2 3 4 5; do
+-            if git push; then
+-              echo "Pushed on attempt $attempt."
+-              exit 0
+-            fi
+-            echo "Push rejected on attempt $attempt; rebasing onto origin/main."
+-            git fetch origin main
+-            git rebase origin/main || {
+-              # shellcheck disable=SC2086   # $files is a list of paths
+-              if bash scripts/resolve_rebase_conflict.sh $files; then
+-                GIT_EDITOR=true git rebase --continue || git rebase --abort
+-              else
+-                git rebase --abort
+-              fi
+-            }
+-            sleep $((attempt * 3))
+-          done
+-          echo "::error::Could not push the earnings files after 5 attempts."
+-          exit 1
++          # shellcheck disable=SC2086   # $files is a list of paths
++          bash scripts/commit_and_push.sh -m "chore(data): Screener earnings, weekly [skip ci]" \
++            --what "the earnings files" \
++            $files
+diff --git a/.github/workflows/screener_sync.yml b/.github/workflows/screener_sync.yml
+index b9ebd29..ac5948d 100644
+--- a/.github/workflows/screener_sync.yml
++++ b/.github/workflows/screener_sync.yml
+@@ -272,43 +272,16 @@ jobs:
+       - name: Commit the company id map and corporate-actions log
+         if: always()
+         run: |
+-          git config --global user.name 'github-actions[bot]'
+-          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+           git add -A data/screener_company_ids.json data/corporate_actions_log.json
+           # Absent on a night that stopped before writing it; git add of a missing path is fatal.
+           if [ -f data/screener_pending_history.json ]; then git add data/screener_pending_history.json; fi
+-          if git diff --staged --quiet; then
+-            echo "No new company ids or corporate actions."
+-            exit 0
+-          fi
+-          git commit -m "chore(data): screener company id map and corporate actions [skip ci]"
+-          for attempt in 1 2 3 4 5; do
+-            if git push; then
+-              echo "Pushed on attempt $attempt."
+-              exit 0
+-            fi
+-            echo "Push rejected on attempt $attempt; rebasing onto origin/main."
+-            git fetch origin main
+-            git rebase origin/main || {
+-              # This run's copy of only this step's files (scripts/resolve_rebase_conflict.sh; audit: `git add
+-              # -A data/` could commit anything under data/).
+-              if ! bash scripts/resolve_rebase_conflict.sh data/screener_company_ids.json data/corporate_actions_log.json data/screener_pending_history.json; then
+-                git rebase --abort
+-              else
+-                # The corporate-actions log is append-only and both daily_sync and
+-                # screener_sync add to it: keep every event from both sides (audit,
+-                # 8 Nov 2026), not one run's whole copy.
+-                if git show origin/main:data/corporate_actions_log.json > /tmp/ca_main.json 2>/dev/null; then
+-                  python scripts/merge_actions_log.py /tmp/ca_main.json data/corporate_actions_log.json data/corporate_actions_log.json || echo "::warning::Corporate-actions log not merged with main's copy; this run's copy is kept and main's newer events may be dropped (S263 B11)."
+-                  git add data/corporate_actions_log.json
+-                fi
+-                GIT_EDITOR=true git rebase --continue || git rebase --abort
+-              fi
+-            }
+-            sleep $((attempt * 3))
+-          done
+-          echo "::error::Could not push the company id map after 5 attempts."
+-          exit 1
++          # On a rebase conflict, this run's copy of only this step's files (audit: `git add -A data/` could
++          # commit anything under data/); the corporate-actions log, which daily_sync appends to as well, is
++          # merged with main's event by event (audit, 8 Nov 2026).
++          bash scripts/commit_and_push.sh -m "chore(data): screener company id map and corporate actions [skip ci]" \
++            --what "the company id map" \
++            --merge-actions-log \
++            data/screener_company_ids.json data/corporate_actions_log.json data/screener_pending_history.json
+ 
+       # Last, after everyone else's prices are published: a new index member
+       # Screener has no history for yet fails the run, so the failure alert
+diff --git a/.github/workflows/weekly_full_sync.yml b/.github/workflows/weekly_full_sync.yml
+index eff8911..6ebf450 100644
+--- a/.github/workflows/weekly_full_sync.yml
++++ b/.github/workflows/weekly_full_sync.yml
+@@ -110,31 +110,7 @@ jobs:
+       - name: Commit what this run learned
+         if: always()
+         run: |
+-          git config --global user.name 'github-actions[bot]'
+-          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+           git add -A data/
+-          if git diff --staged --quiet; then
+-            echo "Nothing new learned."
+-            exit 0
+-          fi
+-          git diff --staged --stat
+-          git commit -m "chore(data): weekly full sync findings [skip ci]"
+-          for attempt in 1 2 3 4 5; do
+-            if git push; then
+-              echo "Pushed on attempt $attempt."
+-              exit 0
+-            fi
+-            echo "Push rejected on attempt $attempt; rebasing onto origin/main."
+-            git fetch origin main
+-            git rebase origin/main || {
+-              # This run's copy of each file under data/ (scripts/resolve_rebase_conflict.sh).
+-              if bash scripts/resolve_rebase_conflict.sh data/; then
+-                GIT_EDITOR=true git rebase --continue || git rebase --abort
+-              else
+-                git rebase --abort
+-              fi
+-            }
+-            sleep $((attempt * 3))
+-          done
+-          echo "::error::Could not push the weekly findings after 5 attempts."
+-          exit 1
++          bash scripts/commit_and_push.sh -m "chore(data): weekly full sync findings [skip ci]" \
++            --what "the weekly findings" \
++            data/
+diff --git a/docs/PENDING_DELETIONS.md b/docs/PENDING_DELETIONS.md
+index d65fc63..0571e7e 100644
+--- a/docs/PENDING_DELETIONS.md
++++ b/docs/PENDING_DELETIONS.md
+@@ -62,7 +62,9 @@ check). `tests/test_css_classes_have_a_producer.py` fails on a rule whose class
+ 
+ **Removed in group 7 (silent failures, 3 Dec):** `indices_loader._has_symbol_column`, replaced by `_list_problem`, which also asks for an industry column and enough rows (C02-007); nothing else read it.
+ 
+-**Not yet done:** `--with-nifty-1000` in `daily_sync.yml` (C10-036: a workflow edit, after the 1-5 Dec freeze). `fill_from_backup`'s NSE-session branch (C02-030) is not dead: measured 2 Dec, 745 of
++**Removed in round 23 (after the 1-5 Dec freeze):** `--with-nifty-1000` (C10-036), from `daily_sync.yml`'s two calls and from `build_weekly_fill_extra.py`: it did nothing since 23 Nov, when the Nifty 1000's members outside the 750 became the default set. Each workflow's own commit-and-push loop, 15 of them, for `scripts/commit_and_push.sh` (K01-014).
++
++**Not dead:** `fill_from_backup`'s NSE-session branch (C02-030) is not dead: measured 2 Dec, 745 of
+ Total Market's 751 stocks are within 1% of Screener, so the 2 Dec session cleared its 98% gate at 99.2%. Kept.
+ 
+ **Removed in round 21 (3 Dec, duplicates):** `src/loaders/index_levels.py` (`nse_benchmarks`, a second reader of `data/benchmarks.csv` that skipped the pack; Market and the Dashboard read `benchmark_store` now, C02-001); `actions_view._session` and `_sessions_between` (`datasets.sessions_between` does the same count, C08-015).
+diff --git a/docs/PRICE_PIPELINE.md b/docs/PRICE_PIPELINE.md
+index d30abea..5f13d84 100644
+--- a/docs/PRICE_PIPELINE.md
++++ b/docs/PRICE_PIPELINE.md
+@@ -44,7 +44,7 @@ is NSE's exactly.
+   cannot serve is recorded as pending (the run fails after publishing), and one that
+   loses its history blocks publication. The same holds in every other step the 750
+   goes through: SS weekly (already, by the membership record), the weekly fill
+-  (`build_weekly_fill_extra.py --with-nifty-1000`), the long file
++  (`build_weekly_fill_extra.py`, whose default set holds them), the long file
+   (`index_universe.RECORDED_ONLY` emptied), former-member prices
+   (`sync_former_member_prices.nifty_1000_former`) and NSE's two-year closes (joined
+   only by `sync_nse_prices.py --backfill`, run by hand from `nse_prices_backfill.yml`,
+diff --git a/docs/RESOURCES.md b/docs/RESOURCES.md
+index d1c5497..61b26c7 100644
+--- a/docs/RESOURCES.md
++++ b/docs/RESOURCES.md
+@@ -206,7 +206,7 @@ read by the Backtest page.
+ |---|---|---|---|
+ | `data/nse_prices/closes.parquet` | 5 | 6.1 MB | **out of git since #602 (S178)**: no further growth |
+ | `data/nse_indices_history.parquet` | 1 | 2.2 MB | one-off history file (S170); rewritten only by a manual `--freeze` |
+-| `data/reference/weekly_fill_nano.parquet` | 2 | 1.5 MB | rebuilt when a member outside the 750 is missing; with `--with-nifty-1000` (#615) the 23 Nov run adds the Nifty 1000's 30 |
++| `data/reference/weekly_fill_nano.parquet` | 2 | 1.5 MB | rebuilt when a member outside the 750 is missing; since #615 the 23 Nov run added the Nifty 1000's 30, now the default set |
+ | `data/former_member_prices.parquet` | 6 | 0.4 MB | rebuilt when the index loses a name |
+ | everything else | | about 1.3 MB | daily CSV and JSON rewrites, which delta-compress well |
+ 
+@@ -250,7 +250,7 @@ location, size and what S172 says.
+ | Track Record ledgers | `track_record*.json` | | no | | 9 KB | S172 / S185 (each frozen month's book on R2) |
+ | Nifty 1000 list and history | `indices/ind_nifty1000_list.csv` 66 KB; `membership_history.json` → `indices.nifty_1000` | | no | | | page data in git, as the other index lists (S172 (b)) |
+ | Nifty 1000 notices ledger | `reference/nse/nifty1000_notices.json` 3 KB (#617, S196) | | no | | | a record with each notice's SHA-256; stays in git |
+-| Weekly fill for stocks outside the 750 | `reference/weekly_fill_nano.parquet` 1.1 MB | | no | | | grows once by the Nifty 1000's 30 missing members (`--with-nifty-1000`, first nightly run 23 Nov); a parquet, so each rebuild adds its full size to git's history |
++| Weekly fill for stocks outside the 750 | `reference/weekly_fill_nano.parquet` 1.1 MB | | no | | | grew once by the Nifty 1000's 30 missing members (#615, first nightly run 23 Nov); a parquet, so each rebuild adds its full size to git's history |
+ 
+ The Nifty 1000 is not in the historical-evidence set (4.5): the set's builder lists six indices by hand
+ (`scripts/r2_historical_evidence_bootstrap.py:23-29`). Nothing reads the set, so this is noted, not proposed.
+diff --git a/scripts/build_weekly_fill_extra.py b/scripts/build_weekly_fill_extra.py
+index bfa016e..56fafa0 100644
+--- a/scripts/build_weekly_fill_extra.py
++++ b/scripts/build_weekly_fill_extra.py
+@@ -307,9 +307,6 @@ def main(argv=None) -> int:
+     ap.add_argument("--if-missing", action="store_true",
+                     help="--nano: exit 0 when every Nano Cap stock is on file; else, with no packs "
+                          "given, name the missing ones and exit 3")
+-    ap.add_argument("--with-nifty-1000", action="store_true",
+-                    help="--nano: kept so older calls still work; the Nifty 1000's members outside the 750 "
+-                         "are the default since 23 Nov 2026, when the committed file first held all 30")
+     ap.add_argument("--nano-only", action="store_true",
+                     help="--nano: only the Nano Cap list (nano_symbols), the set before 23 Nov 2026")
+     ap.add_argument("--allow-drop", action="store_true",
+diff --git a/scripts/commit_and_push.sh b/scripts/commit_and_push.sh
+new file mode 100755
+index 0000000..6ae6788
+--- /dev/null
++++ b/scripts/commit_and_push.sh
+@@ -0,0 +1,117 @@
++#!/usr/bin/env bash
++# Commit what a data step staged and push it to main, rebasing and retrying when main moved (S264 K01-014).
++#
++#   git add <the files this step writes>
++#   bash scripts/commit_and_push.sh -m MESSAGE --what WHAT [--main PATH]... [--merge-actions-log] PATHSPEC...
++#
++#   -m MESSAGE           the commit message (end it with [skip ci]).
++#   --what WHAT          what is pushed, for the log: "the results calendar".
++#   PATHSPEC...          the files this step writes (a file, a directory or a quoted glob). On a rebase conflict
++#                        in one of them, this run's copy wins (scripts/resolve_rebase_conflict.sh).
++#   --main PATH          a file this step writes but whose copy on main wins a conflict (the daily sync and the
++#                        former-member prices the freeze priced its months on: K01-013).
++#   --merge-actions-log  on a conflict, merge data/corporate_actions_log.json with main's copy event by event: the
++#                        daily sync and the Screener sync both append to it.
++#
++# A conflict on a file outside the PATHSPECs is not this step's to settle: the rebase is aborted and the step
++# fails at once, naming the file. Retrying cannot clear a conflict, so it does not try again.
++#
++# Before this, fifteen workflows each carried their own copy of this loop, with four conflict policies (abort,
++# keep this run's copy, git pull --rebase, keep this run's copy and merge the log), two back-offs and the K01-002
++# fault in seven of them.
++#
++# PUSH_BACKOFF_SECONDS (default 5) sets the wait before attempt n+1 to n times it; the tests set it to 0.
++set -uo pipefail
++
++message=""
++what="the data"
++merge_log=0
++main=()
++specs=()
++while [ $# -gt 0 ]; do
++  case "$1" in
++    -m) message=$2; shift 2 ;;
++    --what) what=$2; shift 2 ;;
++    --main) main+=("$2"); shift 2 ;;
++    --merge-actions-log) merge_log=1; shift ;;
++    --) shift; specs+=("$@"); break ;;
++    -*) echo "::error::commit_and_push.sh: unknown option $1"; exit 2 ;;
++    *) specs+=("$1"); shift ;;
++  esac
++done
++if [ -z "$message" ] || [ ${#specs[@]} -eq 0 ]; then
++  echo "::error::commit_and_push.sh: give -m MESSAGE and the paths this step writes"
++  exit 2
++fi
++backoff=${PUSH_BACKOFF_SECONDS:-5}
++
++# The runner has no identity; a developer's own is kept.
++git config user.name >/dev/null || git config user.name 'github-actions[bot]'
++git config user.email >/dev/null || git config user.email 'github-actions[bot]@users.noreply.github.com'
++
++if git diff --cached --quiet; then
++  echo "Nothing to commit: ${what} unchanged."
++  exit 0
++fi
++git diff --cached --stat
++git commit -q -m "$message" || { echo "::error::Could not commit ${what}."; exit 1; }
++
++# The branch the push goes to: main on a schedule, the dispatched branch otherwise (nsdl_fpi's `git pull --rebase`
++# did this; the others rebased a dispatched branch onto main, and the push was refused whenever that branch held
++# commits main did not).
++upstream=$(git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null || echo origin/main)
++
++resolve_args=()
++for m in "${main[@]}"; do resolve_args+=(--main "$m"); done
++resolve_args+=("${specs[@]}")
++
++for attempt in 1 2 3 4 5; do
++  if [ "$(git rev-list --count "${upstream}..HEAD" 2>/dev/null || echo 1)" = 0 ]; then
++    # The rebase dropped this run's commit: main already holds the same files.
++    echo "Main already holds ${what}; nothing left to push."
++    exit 0
++  fi
++  if git push; then
++    echo "Pushed ${what} on attempt ${attempt}."
++    exit 0
++  fi
++  [ "$attempt" -lt 5 ] || break
++  echo "Push rejected on attempt ${attempt}; rebasing onto ${upstream}."
++  # Wait first, then fetch: the push follows the rebase at once, so main has the least time to move again.
++  sleep $((attempt * backoff))
++  git fetch -q "${upstream%%/*}" "${upstream#*/}" || continue
++  # --autostash: a tracked file the step changed but did not stage (fii_dii stages data/nse_dii.csv only when its
++  # step succeeded) would otherwise stop the rebase before it starts.
++  if git rebase --autostash "$upstream"; then
++    continue
++  fi
++  if [ ! -d "$(git rev-parse --git-path rebase-merge)" ] && [ ! -d "$(git rev-parse --git-path rebase-apply)" ]; then
++    echo "::error::Could not push ${what}: the rebase onto ${upstream} did not start (git's reason above)."
++    exit 1
++  fi
++  echo "Rebase onto ${upstream} hit a conflict (attempt ${attempt})."
++  if ! bash scripts/resolve_rebase_conflict.sh "${resolve_args[@]}"; then
++    git rebase --abort
++    echo "::error::Could not push ${what}: a rebase conflict on a file this step does not write (named above). Main's copy was not touched."
++    exit 1
++  fi
++  if [ "$merge_log" = 1 ] && [ -f data/corporate_actions_log.json ]; then
++    main_log=$(mktemp)
++    if git show "${upstream}:data/corporate_actions_log.json" > "$main_log" 2>/dev/null; then
++      python scripts/merge_actions_log.py "$main_log" data/corporate_actions_log.json data/corporate_actions_log.json \
++        || echo "::warning::Corporate-actions log not merged with main's copy; this run's copy is kept and main's newer events may be lost."
++      git add data/corporate_actions_log.json
++    fi
++    rm -f "$main_log"
++  fi
++  if ! GIT_EDITOR=true git rebase --continue; then
++    if git diff --cached --quiet; then
++      # Resolved to main's own copy: this run adds nothing, and the commit is dropped (the check above then stops).
++      GIT_EDITOR=true git rebase --skip || git rebase --abort
++    else
++      git rebase --abort
++    fi
++  fi
++done
++echo "::error::Could not push ${what} after 5 attempts."
++exit 1
+diff --git a/scripts/data_dictionary.py b/scripts/data_dictionary.py
+index 3719d4f..bde6f5b 100644
+--- a/scripts/data_dictionary.py
++++ b/scripts/data_dictionary.py
+@@ -34,10 +34,12 @@ def writers() -> dict[str, list[str]]:
+ 
+ 
+ def bot_subjects() -> dict[str, str]:
+-    """Each workflow's bot commit subject (its `git commit -m "chore(...): <subject> [skip ci]"`) -> the workflow."""
++    """Each workflow's bot commit subject -> the workflow. The subject is the `-m "chore(...): <subject> [skip ci]"`
++    of its `git commit`, or of its `scripts/commit_and_push.sh` call (S264 K01-014)."""
+     out = {}
+     for wf in sorted((ROOT / ".github" / "workflows").glob("*.yml")):
+-        for m in re.finditer(r'git commit[^"\n]*-m "[^:"]*:\s*([^"\[]+?)\s*(?:\[skip ci\])?"', wf.read_text()):
++        for m in re.finditer(r'(?:git commit|scripts/commit_and_push\.sh)[^"\n]*-m "[^:"]*:\s*([^"\[]+?)\s*(?:\[skip ci\])?"',
++                             wf.read_text()):
+             out[m.group(1)] = wf.stem
+     return out
+ 
+diff --git a/scripts/resolve_rebase_conflict.sh b/scripts/resolve_rebase_conflict.sh
+index 14330c5..a47742c 100755
+--- a/scripts/resolve_rebase_conflict.sh
++++ b/scripts/resolve_rebase_conflict.sh
+@@ -53,7 +53,8 @@ while IFS= read -r f; do
+   fi
+   if git checkout "$side" -- "$f" 2>/dev/null; then
+     git add -- "$f"
+-    echo "Rebase conflict on ${f}: kept ${who} copy."
++    # A warning (S225 (3)): the green scan puts it on the warning issue, as one side's copy replaced the other's.
++    echo "::warning::Rebase conflict on ${f}: kept ${who} copy."
+   else
+     git rm -q -- "$f" >/dev/null
+     echo "::warning::Rebase conflict on ${f}: ${who} side deleted it, so it is removed."
+diff --git a/tests/test_s264_r23_commit_and_push.py b/tests/test_s264_r23_commit_and_push.py
+new file mode 100644
+index 0000000..5ec29f4
+--- /dev/null
++++ b/tests/test_s264_r23_commit_and_push.py
+@@ -0,0 +1,254 @@
++"""S264 K01-014: one commit-and-push for every data workflow (scripts/commit_and_push.sh).
++
++Fifteen workflows each carried their own loop: commit, push, on a rejection fetch and rebase, retry five times. Four
++conflict policies (abort; keep this run's copy; `git pull --rebase`; keep this run's copy and merge the actions log),
++two back-offs and the K01-002 fault in seven. Each case below runs the script against a real bare remote that another
++clone pushes to between this run's checkout and its push, as a sync landing on main does."""
++from __future__ import annotations
++
++import json
++import re
++import shutil
++import subprocess
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[1]
++SCRIPTS = ("commit_and_push.sh", "resolve_rebase_conflict.sh", "merge_actions_log.py")
++WORKFLOWS = ROOT / ".github" / "workflows"
++CALLERS = ["backtest_reference", "daily_sync", "fii_dii", "momentum_health", "monthly_track_record", "nsdl_fpi",
++           "nse_classification", "nse_indices", "nse_long_prices", "nse_prices_backfill", "nse_reference_sync",
++           "results_calendar", "screener_earnings", "screener_sync", "weekly_full_sync"]
++
++
++def _git(repo: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess:
++    return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, check=check)
++
++
++def _clone(remote: Path, to: Path) -> Path:
++    subprocess.run(["git", "clone", "-q", str(remote), str(to)], check=True, capture_output=True)
++    _git(to, "config", "user.email", "t@example.invalid")
++    _git(to, "config", "user.name", "t")
++    return to
++
++
++def _log(*keys: str) -> str:
++    return json.dumps({"events": {k: {"first_seen": "2026-12-01"} for k in keys}}, indent=2) + "\n"
++
++
++def _world(tmp_path: Path) -> tuple[Path, Path, Path]:
++    """(remote, this run's checkout, another job's checkout), both cloned from the same main."""
++    remote = tmp_path / "remote.git"
++    subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(remote)], check=True)
++    seed = _clone(remote, tmp_path / "seed")
++    (seed / "scripts").mkdir()
++    for name in SCRIPTS:
++        shutil.copy(ROOT / "scripts" / name, seed / "scripts" / name)
++    (seed / "data").mkdir()
++    for name in ("calendar.csv", "meta.json", "former_member_prices.json", "elsewhere.csv"):
++        (seed / "data" / name).write_text("base\n")
++    (seed / "data" / "corporate_actions_log.json").write_text(_log("2026-11-30:AAA"))
++    _git(seed, "add", "-A")
++    _git(seed, "commit", "-qm", "base")
++    _git(seed, "push", "-q", "-u", "origin", "main")
++    return remote, _clone(remote, tmp_path / "run"), _clone(remote, tmp_path / "other")
++
++
++def _land(repo: Path, files: dict[str, str], message: str = "another job") -> None:
++    for name, text in files.items():
++        (repo / name).write_text(text)
++    _git(repo, "add", "-A")
++    _git(repo, "commit", "-qm", message)
++    _git(repo, "push", "-q")
++
++
++def _stage(repo: Path, files: dict[str, str]) -> None:
++    for name, text in files.items():
++        (repo / name).write_text(text)
++    _git(repo, "add", *files)
++
++
++def _push(repo: Path, *args: str) -> subprocess.CompletedProcess:
++    return subprocess.run(["bash", "scripts/commit_and_push.sh", *args], cwd=repo, capture_output=True, text=True,
++                          env={"PATH": "/usr/bin:/bin:/usr/local/bin", "HOME": str(repo.parent),
++                               "PUSH_BACKOFF_SECONDS": "0"})
++
++
++def _on_main(remote: Path, path: str) -> str:
++    return _git(remote, "show", f"main:{path}").stdout
++
++
++def _subjects(remote: Path) -> list[str]:
++    return _git(remote, "log", "--format=%s", "main").stdout.split("\n")[:-1]
++
++
++ARGS = ("-m", "chore(data): results calendar [skip ci]", "--what", "the results calendar",
++        "data/calendar.csv", "data/meta.json")
++
++
++def test_nothing_staged_commits_nothing(tmp_path):
++    remote, run, _ = _world(tmp_path)
++    out = _push(run, *ARGS)
++    assert out.returncode == 0, out.stdout + out.stderr
++    assert "Nothing to commit: the results calendar unchanged." in out.stdout
++    assert _subjects(remote) == ["base"]
++
++
++def test_a_clean_push_lands_on_the_first_attempt(tmp_path):
++    remote, run, _ = _world(tmp_path)
++    _stage(run, {"data/calendar.csv": "run\n"})
++    out = _push(run, *ARGS)
++    assert out.returncode == 0, out.stdout + out.stderr
++    assert "Pushed the results calendar on attempt 1." in out.stdout
++    assert _subjects(remote) == ["chore(data): results calendar [skip ci]", "base"]
++
++
++def test_main_moved_elsewhere_rebase_and_push(tmp_path):
++    remote, run, other = _world(tmp_path)
++    _land(other, {"data/elsewhere.csv": "other\n"})
++    _stage(run, {"data/calendar.csv": "run\n"})
++    out = _push(run, *ARGS)
++    assert out.returncode == 0, out.stdout + out.stderr
++    assert "Push rejected on attempt 1" in out.stdout and "Pushed the results calendar on attempt 2." in out.stdout
++    assert _on_main(remote, "data/calendar.csv") == "run\n" and _on_main(remote, "data/elsewhere.csv") == "other\n"
++
++
++def test_a_changed_file_left_unstaged_does_not_stop_the_rebase(tmp_path):
++    # fii_dii stages data/nse_dii.csv only when its step succeeded; a rebase refuses to start over unstaged changes.
++    remote, run, other = _world(tmp_path)
++    _land(other, {"data/elsewhere.csv": "other\n"})
++    _stage(run, {"data/calendar.csv": "run\n"})
++    (run / "data/meta.json").write_text("half written\n")
++    out = _push(run, *ARGS)
++    assert out.returncode == 0, out.stdout + out.stderr
++    assert _on_main(remote, "data/calendar.csv") == "run\n" and _on_main(remote, "data/meta.json") == "base\n"
++    assert (run / "data/meta.json").read_text() == "half written\n"
++
++
++def test_a_conflict_in_this_steps_file_keeps_this_runs_copy_with_a_warning(tmp_path):
++    remote, run, other = _world(tmp_path)
++    _land(other, {"data/calendar.csv": "other\n"})
++    _stage(run, {"data/calendar.csv": "run\n", "data/meta.json": "run\n"})
++    out = _push(run, *ARGS)
++    assert out.returncode == 0, out.stdout + out.stderr
++    assert "::warning::Rebase conflict on data/calendar.csv: kept this run's copy." in out.stdout
++    assert _on_main(remote, "data/calendar.csv") == "run\n"
++    assert "<<<<<<<" not in _on_main(remote, "data/calendar.csv")
++    assert _subjects(remote)[:2] == ["chore(data): results calendar [skip ci]", "another job"]
++
++
++def test_a_conflict_outside_this_steps_files_stops_at_once_and_leaves_main_alone(tmp_path):
++    remote, run, other = _world(tmp_path)
++    _land(other, {"data/elsewhere.csv": "other\n"})
++    _stage(run, {"data/calendar.csv": "run\n", "data/elsewhere.csv": "run\n"})
++    out = _push(run, *ARGS)
++    assert out.returncode == 1
++    assert "data/elsewhere.csv, which this step does not write" in out.stdout
++    assert "::error::Could not push the results calendar: a rebase conflict on a file this step does not write" \
++        in out.stdout
++    assert out.stdout.count("Push rejected") == 1                      # retrying cannot clear a conflict
++    assert _subjects(remote) == ["another job", "base"]
++    assert not (run / ".git" / "rebase-merge").exists() and not (run / ".git" / "rebase-apply").exists()
++
++
++def test_a_main_path_keeps_mains_copy_and_pushes_the_rest(tmp_path):
++    # K01-013: the daily sync keeps the former-member file the freeze priced its months on.
++    remote, run, other = _world(tmp_path)
++    _land(other, {"data/former_member_prices.json": "freeze\n"}, "freeze")
++    _stage(run, {"data/former_member_prices.json": "nightly\n", "data/calendar.csv": "run\n"})
++    out = _push(run, "-m", "chore(data): sync [skip ci]", "--main", "data/former_member_prices.json", "data/")
++    assert out.returncode == 0, out.stdout + out.stderr
++    assert _on_main(remote, "data/former_member_prices.json") == "freeze\n"
++    assert _on_main(remote, "data/calendar.csv") == "run\n"
++
++
++def test_nothing_left_after_keeping_mains_copy_is_not_a_failure(tmp_path):
++    remote, run, other = _world(tmp_path)
++    _land(other, {"data/former_member_prices.json": "freeze\n"}, "freeze")
++    _stage(run, {"data/former_member_prices.json": "nightly\n"})
++    out = _push(run, "-m", "chore(data): sync [skip ci]", "--what", "the data sync",
++                "--main", "data/former_member_prices.json", "data/")
++    assert out.returncode == 0, out.stdout + out.stderr
++    assert "Main already holds the data sync; nothing left to push." in out.stdout
++    assert _subjects(remote) == ["freeze", "base"]
++
++
++def test_the_actions_log_keeps_every_event_from_both_sides(tmp_path):
++    remote, run, other = _world(tmp_path)
++    _land(other, {"data/corporate_actions_log.json": _log("2026-11-30:AAA", "2026-12-02:MAIN")})
++    _stage(run, {"data/corporate_actions_log.json": _log("2026-11-30:AAA", "2026-12-03:RUN")})
++    out = _push(run, "-m", "chore(data): sync [skip ci]", "--merge-actions-log", "data/")
++    assert out.returncode == 0, out.stdout + out.stderr
++    events = json.loads(_on_main(remote, "data/corporate_actions_log.json"))["events"]
++    assert sorted(events) == ["2026-11-30:AAA", "2026-12-02:MAIN", "2026-12-03:RUN"]
++
++
++def test_a_dispatch_on_a_branch_rebases_onto_that_branch_not_main(tmp_path):
++    remote, run, other = _world(tmp_path)
++    _git(other, "checkout", "-qb", "try")
++    _git(other, "push", "-q", "-u", "origin", "try")
++    _land(other, {"data/elsewhere.csv": "branch only\n"}, "a commit main lacks")
++    _git(run, "fetch", "-q")
++    _git(run, "checkout", "-q", "-b", "try", "--track", "origin/try")
++    _land(other, {"data/meta.json": "moved\n"}, "the branch moved")
++    _stage(run, {"data/calendar.csv": "run\n"})
++    out = _push(run, *ARGS)
++    assert out.returncode == 0, out.stdout + out.stderr
++    assert "rebasing onto origin/try" in out.stdout
++    assert _git(remote, "log", "--format=%s", "try").stdout.split("\n")[:3] == [
++        "chore(data): results calendar [skip ci]", "the branch moved", "a commit main lacks"]
++    assert _subjects(remote) == ["base"]
++
++
++def test_a_remote_that_refuses_every_push_fails_after_five_attempts(tmp_path):
++    remote, run, _ = _world(tmp_path)
++    hook = remote / "hooks" / "pre-receive"
++    hook.write_text("#!/bin/sh\nexit 1\n")
++    hook.chmod(0o755)
++    _stage(run, {"data/calendar.csv": "run\n"})
++    out = _push(run, *ARGS)
++    assert out.returncode == 1
++    assert out.stdout.count("Push rejected on attempt") == 4
++    assert "::error::Could not push the results calendar after 5 attempts." in out.stdout
++
++
++def test_bad_arguments_are_refused():
++    out = subprocess.run(["bash", str(ROOT / "scripts/commit_and_push.sh"), "-m", "x"], capture_output=True, text=True)
++    assert out.returncode == 2 and "give -m MESSAGE and the paths this step writes" in out.stdout
++
++
++# ---- the workflows -------------------------------------------------------------------------------------------------
++def _steps_calling(text: str) -> list[str]:
++    """Each `run: |` block that calls the script."""
++    blocks = re.split(r"\n\s*- (?:name|uses):", text)
++    return [b for b in blocks if "scripts/commit_and_push.sh" in b]
++
++
++def test_every_data_workflow_pushes_through_the_one_script():
++    pushing = sorted(p.stem for p in WORKFLOWS.glob("*.yml") if "scripts/commit_and_push.sh" in p.read_text())
++    assert pushing == sorted(CALLERS)
++    for wf in WORKFLOWS.glob("*.yml"):
++        text = wf.read_text()
++        # No loop of its own: no push, rebase, pull, or identity lines outside the script.
++        for pattern in (r"\bgit push\b", r"\bgit rebase\b", r"\bgit pull\b", r"git config --global user"):
++            assert not re.search(pattern, text), (wf.name, pattern)
++
++
++def test_each_call_stages_first_and_names_what_it_pushes():
++    for name in CALLERS:
++        text = (WORKFLOWS / f"{name}.yml").read_text()
++        steps = _steps_calling(text)
++        assert len(steps) == 1, name
++        step = steps[0]
++        call = step[step.index("scripts/commit_and_push.sh"):]
++        assert "git add" in step[:step.index("scripts/commit_and_push.sh")], name
++        assert re.search(r'-m "chore\([a-z-]+\): [^"]+\[skip ci\]"', call), name
++        assert re.search(r'--what "[^"]+"', call), name
++
++
++def test_the_two_writers_of_the_actions_log_merge_it_and_the_daily_sync_keeps_mains_former_member_file():
++    daily = (WORKFLOWS / "daily_sync.yml").read_text()
++    assert "--main data/former_member_prices.parquet --main data/former_member_prices.json" in daily
++    for name in ("daily_sync", "screener_sync"):
++        assert "--merge-actions-log" in (WORKFLOWS / f"{name}.yml").read_text(), name
++    for name in set(CALLERS) - {"daily_sync", "screener_sync"}:
++        assert "--merge-actions-log" not in (WORKFLOWS / f"{name}.yml").read_text(), name
+diff --git a/tests/test_s264_rebase_conflict.py b/tests/test_s264_rebase_conflict.py
+index 0a6bcf3..d85eb0a 100644
+--- a/tests/test_s264_rebase_conflict.py
++++ b/tests/test_s264_rebase_conflict.py
+@@ -99,14 +99,18 @@ def test_a_glob_names_files(tmp_path):
+ 
+ 
+ def test_no_workflow_hides_a_failed_checkout_of_this_runs_copy():
+-    for wf in sorted((ROOT / ".github/workflows").glob("*.yml")):
+-        text = wf.read_text()
+-        assert not re.search(r"git checkout --theirs", text), wf.name
++    # The workflows push through scripts/commit_and_push.sh (S264 K01-014), which resolves through this script.
++    for f in [*sorted((ROOT / ".github/workflows").glob("*.yml")), ROOT / "scripts/commit_and_push.sh"]:
++        text = f.read_text()
++        assert not re.search(r"git checkout --theirs", text), f.name
+         if "git rebase --continue" in text:
+-            assert "scripts/resolve_rebase_conflict.sh" in text, wf.name
++            assert "scripts/resolve_rebase_conflict.sh" in text, f.name
++    assert "git rebase --continue" in (ROOT / "scripts/commit_and_push.sh").read_text()
+ 
+ 
+ def test_the_daily_sync_keeps_mains_former_member_file():
+     text = (ROOT / ".github/workflows/daily_sync.yml").read_text()
+-    assert ("resolve_rebase_conflict.sh --main data/former_member_prices.parquet "
+-            "--main data/former_member_prices.json data/") in text
++    call = text[text.index("bash scripts/commit_and_push.sh"):]
++    call = call[:call.index("\n\n")]
++    assert "--main data/former_member_prices.parquet --main data/former_member_prices.json" in call
++    assert call.rstrip().endswith("data/")
+diff --git a/tests/test_screener_weekly_fill.py b/tests/test_screener_weekly_fill.py
+index 332fb18..49a3a61 100644
+--- a/tests/test_screener_weekly_fill.py
++++ b/tests/test_screener_weekly_fill.py
+@@ -5,10 +5,12 @@ Screener has it, the sessions between two of them follow NSE's daily path from
+ the left one, and an interval where NSE's move disagrees with Screener's by
+ more than the tolerance is not filled.
+ """
++import re
+ from pathlib import Path
+ 
+ import numpy as np
+ import pandas as pd
++import pytest
+ 
+ from src.loaders import price_source as ps
+ 
+@@ -295,8 +297,14 @@ def test_the_fill_covers_the_nifty_1000_outside_the_750(tmp_path):
+ 
+ 
+ def test_the_daily_sync_asks_for_the_nifty_1000_in_both_calls():
++    # The Nifty 1000's members outside the 750 are the default set (fill_symbols); --nano-only would drop them.
++    # --with-nifty-1000 did nothing since 23 Nov 2026 and went with S264 C10-036.
+     wf = (ROOT / ".github" / "workflows" / "daily_sync.yml").read_text(encoding="utf-8")
+-    assert wf.count("build_weekly_fill_extra.py --nano --with-nifty-1000") == 2
++    calls = re.findall(r"build_weekly_fill_extra\.py --nano[^\n]*", wf)
++    assert len(calls) == 2 and not any("--nano-only" in c or "--with-nifty-1000" in c for c in calls), calls
++    from scripts import build_weekly_fill_extra as b
++    with pytest.raises(SystemExit):
++        b.main(["--nano", "--with-nifty-1000", "--if-missing"])
+ 
+ 
+ def test_the_nifty_1000_is_the_default_and_nano_only_is_the_old_set(monkeypatch, tmp_path):
+diff --git a/tests/test_workflow_push_retry.py b/tests/test_workflow_push_retry.py
+index 100a273..783b2ba 100644
+--- a/tests/test_workflow_push_retry.py
++++ b/tests/test_workflow_push_retry.py
+@@ -8,32 +8,38 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
+ WORKFLOWS = sorted((ROOT / ".github" / "workflows").glob("*.yml"))
+ 
+ 
++# Since S264 K01-014 the workflows push through one script; its rebase is read here with theirs.
++PUSHERS = WORKFLOWS + [ROOT / "scripts" / "commit_and_push.sh", ROOT / "scripts" / "resolve_rebase_conflict.sh"]
++
++
+ def test_rebase_conflicts_keep_the_replayed_commit():
+     """In a rebase, --ours is origin/main. Taking it dropped the sync commit.
+ 
+     Reproduced: the commit vanished, the next `git push` reported
+     "Everything up-to-date" and the step printed "Pushed" with nothing pushed.
++    A path named with --main keeps main's copy on purpose (K01-013); that is
++    resolve_rebase_conflict.sh's `side=--ours`, never a bare checkout.
+     """
+     rebasing, offenders = [], []
+-    for path in WORKFLOWS:
++    for path in PUSHERS:
+         text = path.read_text(encoding="utf-8")
+         if "git rebase" in text:
+             rebasing.append(path.name)
+             if re.search(r"git checkout --ours\b", text):
+                 offenders.append(path.name)
+-    assert rebasing, f"no workflow rebases ({len(WORKFLOWS)} read from {ROOT / '.github' / 'workflows'})"
++    assert "commit_and_push.sh" in rebasing, f"nothing rebases ({len(PUSHERS)} read from {ROOT})"
+     assert offenders == []
+ 
+ 
+ def test_rebase_continue_never_waits_for_an_editor():
+     seen = []
+-    for path in WORKFLOWS:
++    for path in PUSHERS:
+         for line in path.read_text(encoding="utf-8").splitlines():
+-            if "git rebase --continue" in line:
++            if re.search(r"git rebase --(continue|skip)", line):
+                 seen.append(path.name)
+                 assert "GIT_EDITOR=true" in line, path.name
+     # Without this, renaming the step (or the glob finding nothing) would pass.
+-    assert seen, "no workflow runs `git rebase --continue`; is this test stale?"
++    assert "commit_and_push.sh" in seen, "nothing runs `git rebase --continue`; is this test stale?"
+ 
+ 
+ def test_every_writer_of_the_screener_store_shares_one_queue():
+-- 
+2.43.0
+
