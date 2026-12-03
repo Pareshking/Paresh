@@ -17,8 +17,13 @@ Coverage: the actions pack is NSE's daily Bc files only, complete from 2020; the
 summary is 2020-2025. Even there some dividends are missing (INFY shows one a year,
 not two), so both yields read low; the gap between them is what this measures.
 
-Dividends of 10% of the price or more are already in the strategy's prices
-(nse_adjusted.LARGE_DIVIDEND), so they are counted separately. Weights are each
+A dividend is "in prices" when the adjuster applied it (nse_adjusted.action_factors,
+verdict "large dividend": 10% of the last close or more, LARGE_DIVIDEND, and the
+ex-date close fell by at least half the payout). A large dividend the adjuster
+did not apply is in no price, so it is counted on its own and in the gap; one
+the adjuster marked a duplicate of a payout already counted is left out. Each
+dividend is booked to its ex-date's year (S264 C14-015: every 10%+ dividend was
+put "in prices", and booked to its period's start year). Weights are each
 period's starting weights (drift inside a period is ignored).
 
 Renamed stocks: dividends and raw closes are filed under the ticker of their day;
@@ -40,25 +45,52 @@ sys.path.insert(0, str(ROOT / "scripts" / "research"))
 import rebalance_rules_after_tax as rr  # noqa: E402
 from src.engine import index_universe as iu  # noqa: E402
 from src.engine.membership import members_on  # noqa: E402
-from src.loaders.nse_adjusted import LARGE_DIVIDEND, _dividends  # noqa: E402
+from src.loaders.nse_adjusted import LARGE_DIVIDEND, _dividends, action_factors  # noqa: E402
 
 RULE = "4 semi_reset"
+# Where each dividend's income is: not in any price (small, or large and not applied), or in the prices.
+BUCKETS = ("small", "large, not applied", "large, in prices")
 
 
 def dividend_yields(actions: pd.DataFrame, raw: pd.DataFrame) -> pd.DataFrame:
+    """(symbol, ex-date, yield on the last raw close, bucket), one row per payout."""
     raw = raw[(raw["mkt"] == "N")].sort_values("date")
     close = raw.pivot_table(index="date", columns="symbol", values="close", aggfunc="last")
     close.index = pd.DatetimeIndex(close.index)
+    return classify(_dividends(actions), close, action_factors(close, actions)[1])
+
+
+def classify(divs: pd.DataFrame, close: pd.DataFrame, verdicts: pd.DataFrame) -> pd.DataFrame:
+    """Each dividend's yield and bucket, from the adjuster's own verdicts (`action_factors`' rows)."""
+    v = verdicts[verdicts["kind"] == "dividend"]
+    verdict = {(str(r.symbol), pd.Timestamp(r.date)): r.verdict for r in v.itertuples(index=False)}
     rows = []
-    for r in _dividends(actions).itertuples(index=False):
+    for r in divs.itertuples(index=False):
         if r.symbol not in close.columns or not (r.amount > 0):
             continue
         s = close[r.symbol]
-        before = s[s.index < pd.Timestamp(r.date)].dropna()
-        if before.empty or (pd.Timestamp(r.date) - before.index[-1]).days > 10:
+        when = pd.Timestamp(r.date)
+        before = s[s.index < when].dropna()
+        if before.empty or (when - before.index[-1]).days > 10:
             continue
-        rows.append({"symbol": r.symbol, "date": pd.Timestamp(r.date), "y": float(r.amount) / float(before.iloc[-1])})
-    return pd.DataFrame(rows)
+        said = verdict.get((str(r.symbol), when))
+        if said == "duplicate":
+            continue                      # the same payout, read on another date for the same session
+        y = float(r.amount) / float(before.iloc[-1])
+        bucket = ("large, in prices" if said == "large dividend" else
+                  "large, not applied" if y >= LARGE_DIVIDEND else "small")
+        rows.append({"symbol": r.symbol, "date": when, "y": y, "bucket": bucket})
+    return pd.DataFrame(rows, columns=["symbol", "date", "y", "bucket"])
+
+
+def book_by_year(divs: pd.DataFrame, weights: pd.Series, into: dict[int, dict[str, float]]) -> None:
+    """Add each dividend's weighted yield to its ex-date's year and bucket."""
+    if divs.empty:
+        return
+    w = weights.reindex(divs["symbol"]).fillna(0.0).to_numpy()
+    part = pd.Series(divs["y"].to_numpy() * w, index=divs.index)
+    for (yr, bucket), v in part.groupby([divs["date"].dt.year, divs["bucket"]]).sum().items():
+        into.setdefault(int(yr), dict.fromkeys(BUCKETS, 0.0))[bucket] += float(v)
 
 
 def main(long_path: str, actions_path: str, raw_path: str, report_path: str) -> None:
@@ -86,34 +118,28 @@ def main(long_path: str, actions_path: str, raw_path: str, report_path: str) -> 
         en = end_of[st]
         held = tb[tb["start"] == st].set_index("Symbol")["Weight %"].astype(float) / 100
         d = divs[(divs["date"] > st) & (divs["date"] <= en)]
-        yr = st.year
-        small = d[d["y"] < LARGE_DIVIDEND]
-        large = d[d["y"] >= LARGE_DIVIDEND]
-        b = book.setdefault(yr, {"small": 0.0, "large": 0.0})
-        b["small"] += float((small.set_index("symbol")["y"] * held.reindex(small["symbol"]).fillna(0).values).sum())
-        b["large"] += float((large.set_index("symbol")["y"] * held.reindex(large["symbol"]).fillna(0).values).sum())
+        book_by_year(d, held, book)
         mem = members_on(membership, st, canonical=True) or set()
         if mem:
-            w = 1.0 / len(mem)
-            m = members.setdefault(yr, {"small": 0.0, "large": 0.0})
-            m["small"] += float(small[small["symbol"].isin(mem)]["y"].sum() * w)
-            m["large"] += float(large[large["symbol"].isin(mem)]["y"].sum() * w)
+            book_by_year(d[d["symbol"].isin(mem)], pd.Series(1.0 / len(mem), index=sorted(mem)), members)
 
-    out = pd.DataFrame({
-        "book small %": {y: v["small"] * 100 for y, v in book.items()},
-        "book large %": {y: v["large"] * 100 for y, v in book.items()},
-        "members small %": {y: v["small"] * 100 for y, v in members.items()},
-        "members large %": {y: v["large"] * 100 for y, v in members.items()},
-    }).sort_index()
-    out["gap, small only, pts"] = out["members small %"] - out["book small %"]
+    out = pd.DataFrame({f"{who} {b} %": {y: v[b] * 100 for y, v in got.items()}
+                        for who, got in (("book", book), ("members", members)) for b in BUCKETS}).sort_index()
+    out = out.fillna(0.0)
+    for who in ("book", "members"):
+        out[f"{who} not in prices %"] = out[f"{who} small %"] + out[f"{who} large, not applied %"]
+    out["gap, not in prices, pts"] = out["members not in prices %"] - out["book not in prices %"]
     print(out.round(2).to_string())
     # The pack holds NSE's daily Bc files only; they cover every session from 2020
     # (2010 and 2019 in part, 2011-18 hardly at all). The yearly lists that fill
     # 2011-18 are on R2. So the full years are 2020-2025.
     full = out.loc[2020:2025]
-    print("\n2020-2025 a year: book", round(full["book small %"].mean(), 2), "% (+", round(full["book large %"].mean(), 2),
-          "% large, already in prices); members", round(full["members small %"].mean(), 2), "%; gap",
-          round(full["gap, small only, pts"].mean(), 2), "pts")
+    print("\n2020-2025 a year: book", round(full["book not in prices %"].mean(), 2), "% not in prices (of it",
+          round(full["book large, not applied %"].mean(), 2), "% large, not applied; +",
+          round(full["book large, in prices %"].mean(), 2), "% large, in prices); members",
+          round(full["members not in prices %"].mean(), 2), "%; gap", round(full["gap, not in prices, pts"].mean(), 2), "pts")
+    print("large dividends not applied (in no price):", int((divs["bucket"] == "large, not applied").sum()),
+          "; applied:", int((divs["bucket"] == "large, in prices").sum()), "; small:", int((divs["bucket"] == "small").sum()))
 
 
 if __name__ == "__main__":

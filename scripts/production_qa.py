@@ -535,6 +535,35 @@ def read_revision(page, wait_s: int = 0) -> tuple[str | None, str]:
     return rev, "ok"
 
 
+def wait_for_deploy(page, served: str | None, why: str, deadline: float,
+                    started: float) -> tuple[str | None, str]:
+    """Reload until the app serves the triggering commit, or until `deadline` (a perf_counter time).
+
+    Every wait inside a pass is cut to the time left: the readiness poll after the
+    reload (at most READY_BUDGET_S) and the telemetry read (at most METRICS_WAIT_S).
+    Checking the deadline only at the top of a pass let one pass run about 10 minutes
+    against the 300 s DEPLOY_WAIT_S the report names (C12-005). What can still run past
+    the deadline is one pass's fixed steps: a reload (its own 120 s timeout), one state
+    read and one telemetry read.
+    """
+    def left() -> float:
+        return max(0.0, deadline - time.perf_counter())
+
+    while served and not _serves_expected(served) and left() > 0:
+        print(json.dumps({
+            "waiting_for_deploy": EXPECTED_SHA[:7],
+            "currently_served": served[:7],
+            "t_s": round(time.perf_counter() - started, 1),
+        }), flush=True)
+        time.sleep(min(POLL_S, left()))
+        page.reload(wait_until="domcontentloaded", timeout=120_000)
+        ready_by = time.perf_counter() + min(READY_BUDGET_S, left())
+        while read_state(page)["state"] != "ready" and time.perf_counter() < ready_by:
+            time.sleep(min(POLL_S, max(0.0, ready_by - time.perf_counter())))
+        served, why = read_revision(page, wait_s=min(METRICS_WAIT_S, left()))
+    return served, why
+
+
 NAV_WAIT_S = 20.0
 _NAV_CONTROLS = ('[data-testid="stPageLink"], [data-testid="stTopNavLink"], '
                  '[data-testid="stSidebarNavLink"], [data-testid="stPopover"] button')
@@ -1596,23 +1625,7 @@ def main() -> None:
             if state["state"] == "ready" and EXPECTED_SHA:
                 deadline_dep = time.perf_counter() + DEPLOY_WAIT_S
                 served, why = read_revision(page, wait_s=METRICS_WAIT_S)
-                while (
-                    served
-                    and not _serves_expected(served)
-                    and time.perf_counter() < deadline_dep
-                ):
-                    print(json.dumps({
-                        "waiting_for_deploy": EXPECTED_SHA[:7],
-                        "currently_served": served[:7],
-                        "t_s": round(time.perf_counter() - started, 1),
-                    }), flush=True)
-                    time.sleep(POLL_S)
-                    page.reload(wait_until="domcontentloaded", timeout=120_000)
-                    for _ in range(int(READY_BUDGET_S / POLL_S)):
-                        if read_state(page)["state"] == "ready":
-                            break
-                        time.sleep(POLL_S)
-                    served, why = read_revision(page, wait_s=METRICS_WAIT_S)
+                served, why = wait_for_deploy(page, served, why, deadline_dep, started)
 
                 report["expected_revision"] = EXPECTED_SHA[:7]
                 report["served_revision"] = (served or "unknown")[:7]

@@ -12,7 +12,8 @@ flat. Three checks:
    and within 5% (dividends are not in either; a reference that adjusts for
    them drifts slowly, never steps).
 2. BREAKS. Days the log ratio steps by more than 5% and stays there (the
-   median of the next 10 common days against the previous 10). Whichever
+   median of the next 10 common days against the previous 10), one per event
+   (a step within 10 common days of the last is the same one). Whichever
    series moved that day is the one at fault: ours jumping while the
    reference is flat is an action we missed, or applied wrongly.
 3. BIG MOVES. Every day our close moved more than 21% either way. Each
@@ -70,6 +71,12 @@ def levels(ours: pd.DataFrame, ref: pd.DataFrame) -> pd.DataFrame:
     ratio and named in `after_reference` (the ratio's label), so the share measures
     the level, not the snapshot's age. A wrong action after the snapshot would sit
     on a clean ratio too: the Screener audit, on today's data, is the check for it.
+
+    Only a reference whose last close for the stock is before ours can be a snapshot
+    taken before an action: one that runs to our last close and sits on a clean ratio
+    is a level fault and is scored as one (S264 C10-013). The report has no action
+    list, so an older snapshot is still given the ratio whether or not an action fell
+    after it.
     """
     cols = ours.columns.intersection(ref.columns)
     a, b = ours[cols].align(ref[cols], join="inner")
@@ -80,6 +87,9 @@ def levels(ours: pd.DataFrame, ref: pd.DataFrame) -> pd.DataFrame:
     for c in lr.columns:
         m = med[c]
         if not np.isfinite(m) or abs(m) <= np.log(1.02) or n[c] == 0:
+            continue
+        ref_last, our_last = ref[c].last_valid_index(), ours[c].last_valid_index()
+        if ref_last is None or our_last is None or ref_last >= our_last:
             continue
         label = ratio_name(float(np.exp(m)))
         if label and ((lr[c] - m).abs() <= np.log(1.02)).sum() / n[c] >= 0.99:
@@ -106,11 +116,15 @@ def breaks(ours: pd.DataFrame, ref: pd.DataFrame, name: str) -> pd.DataFrame:
             continue
         lr = np.log(both["o"] / both["r"]).to_numpy()
         step = np.abs(np.diff(lr))
+        last = None
         for i in np.flatnonzero(step > STEP) + 1:
             before = np.median(lr[max(0, i - WINDOW):i])
             after = np.median(lr[i:i + WINDOW])
             if abs(after - before) <= STEP or i < 3 or i + 3 > len(lr):
                 continue
+            if last is not None and i - last <= WINDOW:
+                continue  # one event, not every day around it (S264 C10-013; audit_against_screener does the same)
+            last = i
             mo = both["o"].iloc[i] / both["o"].iloc[i - 1]
             mr = both["r"].iloc[i] / both["r"].iloc[i - 1]
             rows.append({"symbol": sym, "ref": name, "date": both.index[i].date(),

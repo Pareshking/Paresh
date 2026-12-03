@@ -32,11 +32,18 @@ def test_the_grid_is_every_split_of_four_quarters_plus_live_and_equal():
     assert (1.0, 0.0, 0.0, 0.0, 0.0) in g and (0.0, 0.0, 0.0, 0.0, 1.0) in g
 
 
-def test_sharpe_matches_the_backtester_definition():
-    r = _returns(n_mix=1)
-    x = r.iloc[:, 0]
-    expected = (x.mean() * 252 - 0.065) / (x.std() * np.sqrt(252))
-    assert rs.sharpe(r, 0.065)[0] == pytest.approx(expected)
+@pytest.mark.parametrize("n_days", [2520, 40])
+def test_sharpe_matches_the_backtester_definition(n_days):
+    """Against the engine's own function, not a copy of the script's formula (S264 T03-013): the copy
+    used the sample SD, so the two agreed with each other and not with the page. On 40 days the
+    sample SD's sqrt(n/(n-1)) is 1.3%."""
+    from src.core.config import RISK_FREE_RATE
+    from src.engine.backtester import index_risk
+
+    r = _returns(n_days=n_days, n_mix=1)
+    level = pd.concat([pd.Series([1.0]), (1 + r.iloc[:, 0]).cumprod()], ignore_index=True)
+    _, expected, _ = index_risk(level)
+    assert rs.sharpe(r, RISK_FREE_RATE)[0] == pytest.approx(expected)
 
 
 def test_a_mix_against_itself_differs_by_nothing():

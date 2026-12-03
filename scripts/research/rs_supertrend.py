@@ -109,13 +109,22 @@ def run(close, bench, gate=None, mode="both", index_key="nifty_500", start=START
     return fn("rs-test", frame, **kw)
 
 
+def halves(eq: pd.Series) -> tuple[pd.Series, pd.Series]:
+    """2010-17 and 2018-26. The second starts at the last close before HALF, so the move from the
+    last 2017 session to the first 2018 session is in it and the two halves chain to the whole
+    (S264 C14-005: it was in neither)."""
+    first = eq[eq.index < HALF]
+    return first, (eq[eq.index >= first.index[-1]] if len(first) else eq[eq.index >= HALF])
+
+
 def stats(eq: pd.Series) -> dict:
     def cagr(s):
         if len(s) < 2:
             return float("nan")
         y = (s.index[-1] - s.index[0]).days / 365.25
         return ((s.iloc[-1] / s.iloc[0]) ** (1 / y) - 1) * 100
-    return {"a year %": cagr(eq), "2010-17 %": cagr(eq[eq.index < HALF]), "2018-26 %": cagr(eq[eq.index >= HALF]),
+    h1, h2 = halves(eq)
+    return {"a year %": cagr(eq), "2010-17 %": cagr(h1), "2018-26 %": cagr(h2),
             "worst fall %": drawdown(eq).min() * 100}
 
 

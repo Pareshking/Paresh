@@ -68,16 +68,18 @@ def monthly_slices() -> pd.DataFrame:
         ends = [d for d in ends if pd.Period(d, freq="M") >= first]
     snaps = snapshots(prices, ends[:-1], membership=membership)
 
+    # Ranked on t0 alone, then priced: a name with no close on t1 (suspended, delisted) is held at its
+    # last close, as the engine's fill does. Filtering on t1's price first dropped it from its slice and
+    # moved the next name up, so a slice depended on the month ahead (S264 C14-012).
+    filled = prices.ffill()
     rows = []
     for t0, t1 in zip(ends[:-1], ends[1:]):
         day = snaps[snaps["date"] == t0]
         day = day[day["in_index"] & day["score"].notna()]
         if len(day) < MIN_STOCKS:
             continue
-        ret = (prices.loc[t1] / prices.loc[t0] - 1.0).reindex(day["symbol"].to_numpy())
-        scored = pd.Series(day["score"].to_numpy(), index=day["symbol"].to_numpy())[ret.notna()]
-        if len(scored) < MIN_STOCKS:
-            continue
+        scored = pd.Series(day["score"].to_numpy(), index=day["symbol"].to_numpy())
+        ret = (filled.loc[t1] / filled.loc[t0] - 1.0).reindex(scored.index)
         order = scored.sort_values(ascending=False).index
         row = {"month": str(pd.Period(t1, freq="M")), "n": len(scored)}
         for name, (lo, hi) in SLICES.items():

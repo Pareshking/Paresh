@@ -33,6 +33,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import src.engine.backtester as bt  # noqa: E402
 from rebalance_rules_after_tax import CAPITAL, Replay  # noqa: E402
+from rs_supertrend import halves  # noqa: E402  (the two halves chain to the whole, S264 C14-005)
 from src.engine import index_universe as iu  # noqa: E402
 from src.engine.after_tax import fill_hooks  # noqa: E402
 from src.engine.metrics import drawdown  # noqa: E402
@@ -40,7 +41,6 @@ from src.engine.model_record import record_sector_map  # noqa: E402
 from src.engine.track_record import TRACK_RECORD_CONFIG as cfg  # noqa: E402
 
 START = pd.Timestamp("2010-01-01")
-HALF = pd.Timestamp("2018-01-01")
 BOOKS = {"today": {}, "loose": {"buffer_n": 90, "exit_ema_period": 200}, "skip 5": {"score_skip": 5},
          "loose+s5": {"buffer_n": 90, "exit_ema_period": 200, "score_skip": 5}}
 RULES = {"monthly reset": {},
@@ -97,7 +97,8 @@ def run(close, bench, rule: dict, book: dict, sector_cap: float = cfg["sector_ca
     eq = pd.Series(res["equity_curve"]).dropna()
     eq.index = pd.DatetimeIndex(eq.index)
     yrs = (eq.index[-1] - eq.index[0]).days / 365.25
-    row = {"a year %": cagr(eq), "2010-17 %": cagr(eq[eq.index < HALF]), "2018-26 %": cagr(eq[eq.index >= HALF]),
+    h1, h2 = halves(eq)
+    row = {"a year %": cagr(eq), "2010-17 %": cagr(h1), "2018-26 %": cagr(h2),
            "2010-12 %": cagr(eq[eq.index < pd.Timestamp("2013-01-01")]),
            "max drawdown %": drawdown(eq).min() * 100, "turnover %/mo": res["stats"]["avg_turnover"],
            "replay pre-tax %": ((pre["value"] / CAPITAL) ** (1 / yrs) - 1) * 100,

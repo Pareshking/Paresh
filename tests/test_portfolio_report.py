@@ -42,15 +42,39 @@ def test_drawdown_terms():
 
 
 def test_calendar_rows_by_year_with_quarters():
-    s = {"book": {pd.Period("2026-01", "M"): 10.0, pd.Period("2026-02", "M"): -10.0, pd.Period("2026-04", "M"): 5.0,
-                  pd.Period("2027-01", "M"): 1.0}}
+    # A record from Feb 2026 to Jan 2027, every month present: Q1 2026 and FY 2025-26 compound from the
+    # record's start, 2027's year and quarter to date (S264 C05-035 kept that rule for the two ends).
+    months = pd.period_range("2026-02", "2027-01", freq="M")
+    vals = [10.0, -10.0, 5.0] + [0.0] * 8 + [1.0]
+    s = {"book": dict(zip(months, vals))}
     cal = pr.calendar(s)
     assert sorted(cal) == [2026, 2027]
     q = cal[2026]["book"]["quarters"]
-    assert q[0] == pytest.approx(-1.0) and q[1] == pytest.approx(5.0) and q[2] is None
+    assert q[0] == pytest.approx(-1.0) and q[1] == pytest.approx(5.0) and q[2] == pytest.approx(0.0)
     assert cal[2026]["book"]["year"] == pytest.approx((1.1 * 0.9 * 1.05 - 1) * 100)
+    assert cal[2027]["book"]["quarters"][0] == pytest.approx(1.0) and cal[2027]["book"]["year"] == pytest.approx(1.0)
     fy = pr.financial_years(s)
     assert [x[0] for x in fy] == ["FY 2025-26", "FY 2026-27"]
+    assert fy[0][1]["book"] == pytest.approx(-1.0) and fy[1][1]["book"] == pytest.approx((1.05 * 1.01 - 1) * 100)
+
+
+def test_a_period_with_a_missing_month_has_no_figure():
+    # S264 C05-035: this record skips March and May to December 2026. Q1, Q2 and 2026 read the months
+    # either side of the holes (-1.0%, +5.0%) as if they were the quarter's and the year's.
+    s = {"book": {pd.Period("2026-01", "M"): 10.0, pd.Period("2026-02", "M"): -10.0, pd.Period("2026-04", "M"): 5.0,
+                  pd.Period("2027-01", "M"): 1.0}}
+    cal = pr.calendar(s)
+    assert cal[2026]["book"]["quarters"] == [None, None, None, None]
+    assert cal[2026]["book"]["year"] is None
+    assert cal[2026]["book"]["months"][:4] == [10.0, -10.0, None, 5.0]
+    assert cal[2027]["book"]["year"] == pytest.approx(1.0)       # the year in progress, to date
+    fy = dict((lab, v) for lab, v, _ in pr.financial_years(s))
+    assert fy["FY 2025-26"]["book"] is None and fy["FY 2026-27"]["book"] is None
+    # A month that is in the series with no figure (an index with no close for it) is a hole too.
+    s2 = {"market": {pd.Period("2026-01", "M"): 1.0, pd.Period("2026-02", "M"): None, pd.Period("2026-03", "M"): 2.0}}
+    assert pr.calendar(s2)[2026]["market"]["quarters"][0] is None
+    assert pr.chain([1.0, float("nan")]) is None and pr.chain([]) is None
+    assert pr.chain([10.0, -10.0]) == pytest.approx(-1.0)
 
 
 def test_open_trades_get_their_rank_signal_and_weight_from_the_rebalance_line():

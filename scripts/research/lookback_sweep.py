@@ -50,7 +50,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from src.core.config import BENCHMARK_SYMBOL, BENCHMARK_SYMBOL_N50  # noqa: E402
+from src.core.config import BENCHMARK_SYMBOL, BENCHMARK_SYMBOL_N50, SESSIONS_PER_YEAR  # noqa: E402
 
 WINDOWS = (1, 3, 6, 9, 12)
 LIVE_WEIGHTS = (0.10, 0.30, 0.30, 0.20, 0.10)
@@ -186,7 +186,7 @@ def cmd_run(args: argparse.Namespace) -> None:
 
 
 # ── report ───────────────────────────────────────────────────────────────────
-TRADING_DAYS = 252
+TRADING_DAYS = SESSIONS_PER_YEAR
 
 
 def load_runs(out: Path) -> tuple[pd.DataFrame, pd.DataFrame, pd.Series, dict]:
@@ -203,9 +203,11 @@ def load_runs(out: Path) -> tuple[pd.DataFrame, pd.DataFrame, pd.Series, dict]:
 
 
 def sharpe(r: np.ndarray | pd.DataFrame, rf: float) -> np.ndarray:
-    """The page's Sharpe: annualised mean daily return less rf, over annualised volatility."""
+    """The page's Sharpe: annualised mean daily return less rf, over annualised volatility, the
+    volatility a population SD as the engine's (backtester.index_risk; S119). It was the sample SD
+    (ddof=1), a factor sqrt(n/(n-1)) off: 1.0002 at 2,520 days (S264 T03-013)."""
     r = np.asarray(r)
-    return (r.mean(axis=0) * TRADING_DAYS - rf) / (r.std(axis=0, ddof=1) * math.sqrt(TRADING_DAYS))
+    return (r.mean(axis=0) * TRADING_DAYS - rf) / (r.std(axis=0, ddof=0) * math.sqrt(TRADING_DAYS))
 
 
 def paired_bootstrap(r: pd.DataFrame, base: str, rf: float, n: int = 2000, block: int = 63,
@@ -248,7 +250,7 @@ def pbo_cscv(r: pd.DataFrame, rf: float, blocks: int = 16) -> tuple[float, np.nd
         def sr(sel):
             k = m[sel].sum()
             mean = s1[sel].sum(axis=0) / k
-            var = (s2[sel].sum(axis=0) - k * mean ** 2) / (k - 1)
+            var = (s2[sel].sum(axis=0) - k * mean ** 2) / k     # population, as sharpe()
             return (mean * TRADING_DAYS - rf) / np.sqrt(var * TRADING_DAYS)
 
         best = int(np.argmax(sr(mask)))

@@ -15,7 +15,8 @@ Book: point-in-time Nifty 500, month-end signal, top 20 equal weight among stock
 passing the live gates (above 50-day EMA, within 20% of 52-week high), kept while in
 the top 40; buy-and-hold inside the month; 30 bps on each rupee bought and each rupee sold, so 60 bps a round trip: twice the engine's 30 bps round trip
 (S264 C14-020).
-Cash = arbitrage-fund proxy: IIMA T-bill RF - 0.5% a year (0% as sensitivity).
+Cash = arbitrage-fund proxy: IIMA T-bill RF - 0.5% a year, month by month (0% as sensitivity).
+Until S264 C14-022 it was the 2010-26 mean RF on every day, known only at the end.
 """
 from __future__ import annotations
 
@@ -62,7 +63,10 @@ def residual_daily(close, bench, dates, skip):
 
 
 def run(close, dates, score, elig, gated, breadth, cash_d, *, vol_target=None, breadth_cut=None):
-    """Daily simulation. Returns daily equity (net) and per-rebalance log."""
+    """Daily simulation. Returns daily equity (net) and per-rebalance log.
+
+    `cash_d` is the cash sleeve's daily rate: a number, or a function of the month a holding
+    period earns (a pd.Period) giving that month's rate, as cash_rates() builds (S264 C14-022)."""
     px = close.ffill(limit=22)
     idx = close.index
     held, eq_path, unscaled = [], [], []      # unscaled: the equity sleeve's own daily returns
@@ -92,7 +96,8 @@ def run(close, dates, score, elig, gated, breadth, cash_d, *, vol_target=None, b
         rel = np.where(np.isfinite(rel), rel, np.nan)
         rel = pd.DataFrame(rel).ffill().fillna(1.0).to_numpy()  # a name with no print stays flat
         cash_w = 1 - sum(target.values())
-        cr = (1 + cash_d) ** np.arange(b - a + 1)
+        c = cash_d(pd.Period(d1, "M")) if callable(cash_d) else cash_d
+        cr = (1 + c) ** np.arange(b - a + 1)
         port = (rel * (w_eq / TOPN)).sum(1) + cash_w * cr
         sleeve = rel.mean(1) if new else np.ones(b - a + 1)
         unscaled.extend(list(sleeve[1:] / sleeve[:-1] - 1))
@@ -106,6 +111,28 @@ def run(close, dates, score, elig, gated, breadth, cash_d, *, vol_target=None, b
     return e, pd.DataFrame(log)
 
 
+def with_base(q):
+    """The window's growth of 1 with its starting 1.0 in front, so a loss in the window's first
+    month is a fall from that 1.0 and counts in the max drawdown (S264 C14-021; the C05-001 case)."""
+    return pd.concat([pd.Series([1.0]), pd.Series(q).reset_index(drop=True)], ignore_index=True)
+
+
+def cash_rates(rf_m, arb_spread=0.005):
+    """The cash sleeve's daily rate for each month earned: that month's IIMA T-bill rate (RF, a
+    month's return) a year, less the arbitrage spread, over 252 sessions. A month IIMA does not
+    have yet takes the last month it has, never a later one.
+
+    It was the full-sample mean of RF on every day from 2010, a figure known only at the end of
+    the sample (S264 C14-022); stats() already takes RF month by month for the Sharpe."""
+    rf = rf_m.dropna().sort_index()
+
+    def rate(month):
+        known = rf[rf.index <= month]
+        r = known.iloc[-1] if len(known) else rf.iloc[0]
+        return (1 + r * 12 - arb_spread) ** (1 / 252) - 1
+    return rate
+
+
 def stats(eq, rf_m, lo, hi):
     m = eq.resample("ME").last()
     m = pd.concat([pd.Series([1.0], index=[m.index[0] - pd.offsets.MonthEnd(1)]), m])
@@ -115,7 +142,7 @@ def stats(eq, rf_m, lo, hi):
     q = (1 + r).cumprod()
     rf = rf_m.reindex(r.index).fillna(rf_m.dropna().iloc[-1])
     return {"cagr": q.iloc[-1] ** (12 / len(r)) - 1, "vol": r.std(ddof=0) * np.sqrt(12),
-            "sharpe": (r - rf).mean() / r.std(ddof=0) * np.sqrt(12), "maxdd": max_drawdown(q),
+            "sharpe": (r - rf).mean() / r.std(ddof=0) * np.sqrt(12), "maxdd": max_drawdown(with_base(q)),
             "worst12": ((1 + r).rolling(12).apply(np.prod, raw=True) - 1).min(), "n": len(r)}
 
 
@@ -144,15 +171,13 @@ def main():
         print("signals skip", skip, flush=True)
     common = [d for d in dates if all(d in s for s in signals.values())]
     rf_m = ff["RF"].copy()
-    def cash_daily(arb_spread=0.005, zero=False):
-        return 0.0 if zero else ((1 + rf_m.dropna().mean() * 12 - arb_spread) ** (1 / 252) - 1)
     overlays = {"none": {}, "C1 vol 22.5%": {"vol_target": 0.225}, "C2 breadth<30% halt": {"breadth_cut": 0.30},
                 "C1+C2": {"vol_target": 0.225, "breadth_cut": 0.30},
                 "C1 vol 20%": {"vol_target": 0.20}, "C1 vol 25%": {"vol_target": 0.25},
                 "C2 breadth<25%": {"breadth_cut": 0.25}, "C2 breadth<35%": {"breadth_cut": 0.35},
                 "C1+C2 20%/25%": {"vol_target": 0.20, "breadth_cut": 0.25},
                 "C1+C2 25%/35%": {"vol_target": 0.25, "breadth_cut": 0.35}}
-    cd = cash_daily()
+    cd = cash_rates(rf_m)
     rows, logs = [], {}
     for (sig, skip), sc in signals.items():
         for oname, kw in overlays.items():
@@ -174,7 +199,8 @@ def main():
     br = pd.Series(breadth)
     info = {"first": str(common[0].date()), "last": str(common[-1].date()), "months": len(common) - 1,
             "breadth_below_30": [str(d.date()) for d, v in br.items() if v < 0.30 and d in common],
-            "cash_daily_arb": cd}
+            "cash_daily_arb": {"first": cd(pd.Period(common[1], "M")),
+                               "last": cd(pd.Period(common[-1], "M"))}}
     (HERE / "summary2.json").write_text(json.dumps(info, indent=1))
     print(json.dumps(info, indent=1))
 

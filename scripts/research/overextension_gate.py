@@ -49,7 +49,7 @@ def main(close_path: str, value_path: str, seeds: int = 30) -> None:
     ind = build(pf, bench.reindex(pf.index).ffill(), value.reindex(columns=cols), record_sector_map(cols))
     gates = {
         "pctb_1": (ind["boll_b"] <= 1.0),
-        "rsi_70": (ind["rsi14"] <= 70),
+        "rsi_70": (ind["rsi14_pct"] <= 70),   # RSI of % returns (indicator_screen.SPEC)
         "pctb_q80": (ind["boll_b"].rank(axis=1, pct=True) <= 0.80),
     }
     base_res = run(close, bench)
