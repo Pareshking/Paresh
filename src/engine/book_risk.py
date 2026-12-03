@@ -90,8 +90,14 @@ def _drawdown(curve: pd.Series) -> tuple[float, float]:
 
 def book_risk(weights: pd.Series, prices: pd.DataFrame, bench: pd.Series | None,
               equity: pd.Series | None = None, volume: pd.DataFrame | None = None,
-              capital: float = MODEL_BOOK_CAPITAL, index_dir: Path = INDEX_DIR) -> BookRisk:
+              capital: float = MODEL_BOOK_CAPITAL, index_dir: Path = INDEX_DIR,
+              percent: bool | None = None) -> BookRisk:
     """`weights`: symbol -> weight, as fractions or percent of the book.
+
+    `percent` says which: True for percent, False for fractions. Left as None, the unit is
+    guessed from the sum (above 1.5 means percent), which misreads a percent book that is
+    nearly all cash -- one 1% name read as 100% invested (S264 C04-027). A caller that knows
+    its unit should say it.
 
     Cash is kept (audit C-L2, 8 Nov 2026). The weights used to be divided by
     their own sum, so a book 75% invested was measured as if fully invested:
@@ -104,7 +110,7 @@ def book_risk(weights: pd.Series, prices: pd.DataFrame, bench: pd.Series | None,
     w = pd.to_numeric(weights, errors="coerce").dropna()
     w = w[w > 0]
     total = float(w.sum())
-    if total > 1.5:                 # percent, not fractions
+    if (total > 1.5) if percent is None else percent:
         w = w / 100.0
         total = float(w.sum())
     cash = max(0.0, 1.0 - total)

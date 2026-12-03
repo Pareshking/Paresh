@@ -53,7 +53,10 @@ def plan_rebalance(
     full_ranked = pd.Series(range(len(q), 0, -1), index=q.index, dtype=float)
     ranked = set(rank_df["Symbol"])
     known = [s for s in holdings if s in ranked]
-    sector_map = (rank_df.drop_duplicates("Symbol").set_index("Symbol")["Industry"].to_dict()
+    # A stock with no industry is "Other", as everywhere else: a NaN value is not an absent key, so
+    # `.get(s, "Other")` returned NaN and the stock missed the "Other" bucket (S264 C04-018).
+    sector_map = (rank_df.drop_duplicates("Symbol").set_index("Symbol")["Industry"]
+                  .map(lambda v: "Other" if pd.isna(v) or not str(v).strip() else v).to_dict()
                   if "Industry" in rank_df.columns else {})
     # The same hard industry limit the backtest's selection applies.
     slots = sector_slots(top_n, stock_cap, sector_cap) if sector_map else None
@@ -91,8 +94,12 @@ def plan_rebalance(
 def standing_weights(book: pd.DataFrame, prices: pd.DataFrame | None) -> pd.Series | None:
     """The model book as it stands today: each name's struck weight carried from
     the last fill by its price, cash at 0% (the record's `_drift_holdings`)."""
+    # The book is checked before its attrs are read: a None book raised AttributeError here, and
+    # model_plan's own "no fill date" message never showed (S264 C04-015).
+    if book is None or book.empty or prices is None or prices.empty:
+        return None
     fill = pd.to_datetime(book.attrs.get("fill_date"), errors="coerce")
-    if book is None or book.empty or prices is None or prices.empty or pd.isna(fill):
+    if pd.isna(fill):
         return None
     w = pd.to_numeric(book.set_index("Symbol")["Weight %"], errors="coerce").fillna(0.0) / 100.0
     px = prices.reindex(columns=w.index).ffill()

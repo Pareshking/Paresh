@@ -43,8 +43,15 @@ def month_ends(prices: pd.DataFrame) -> list[pd.Timestamp]:
 
 
 def _complete(day: pd.Timestamp) -> bool:
-    """A month counts only once its last weekday has traded (3 days' grace for holidays)."""
-    return day >= pd.offsets.BMonthEnd().rollforward(day) - pd.Timedelta(days=3)
+    """A month counts only once its last session has traded: no day after `day` in its month is an NSE
+    session by NSE's calendar (src/loaders/nse_calendar.py; a year its list does not cover counts every
+    weekday). The rule was "within 3 days of the last weekday", so a frame ending on Friday 27 Nov 2026
+    counted November as finished with Monday 30 Nov still to trade (S264 C05-025)."""
+    from src.loaders import nse_calendar
+
+    day = pd.Timestamp(day).normalize()
+    rest = pd.date_range(day + pd.Timedelta(days=1), day.to_period("M").end_time.normalize(), freq="D")
+    return all(nse_calendar.not_a_session(d.date()) for d in rest)
 
 
 def monthly_spreads(prices: pd.DataFrame, membership=None, *, first_month: pd.Period | None = None,

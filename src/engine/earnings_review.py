@@ -12,6 +12,8 @@ from functools import lru_cache
 from pathlib import Path
 
 import pandas as pd
+
+from src.core.logger import logger
 from src.loaders.app_pack import resolve as _pack
 
 PATH = Path(__file__).resolve().parents[2] / "data" / "reference" / "nse_earnings_review.csv"
@@ -50,7 +52,9 @@ def load(path: Path = PATH) -> pd.DataFrame | None:
     read = Path(_pack(path))
     if not read.exists():
         return None
-    return _read(str(read), read.stat().st_mtime)
+    # A copy: the cached frame is shared by every session, so a caller that changed it in place
+    # would change what every later reader sees until the file changes (S264 C04-040).
+    return _read(str(read), read.stat().st_mtime).copy()
 
 
 def latest(df: pd.DataFrame | None = None) -> Latest | None:
@@ -85,6 +89,13 @@ def history(index: str, measure: str, df: pd.DataFrame | None = None) -> pd.Seri
     if df is None or df.empty:
         return pd.Series(dtype=float)
     rows = df[(df["index"] == index) & (df["measure"] == measure)].dropna(subset=["value_pct"])
+    # One figure per quarter. Two rows for one quarter used to keep the later one in file order without
+    # a word; neither is known to be right, so the quarter is left out and the log says so (S264 C04-040;
+    # no quarter has two in either file on 3 Dec 2026).
+    twice = sorted(rows.loc[rows["quarter"].duplicated(), "quarter"].unique())
+    if twice:
+        logger.warning("%s %s: more than one figure for %s; left out.", index, measure, ", ".join(twice))
+        rows = rows[~rows["quarter"].isin(twice)]
     out = pd.Series({quarter_end(q): float(v) for q, v in zip(rows["quarter"], rows["value_pct"])}, dtype=float)
     return out.sort_index()
 

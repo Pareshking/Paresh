@@ -142,13 +142,19 @@ def book_month(ledger_months: dict, book_mtd: float | None, market: pd.Series,
     fill = first_fill(market, first_month)
     if fill is not None and as_of.to_period("M") == first_month:
         month_open = fill
-    rows = []
+    # The book's year to date compounds every ledger month; the months compared with the market are
+    # those the market has a return for. One list for both dropped a book month from its own year to
+    # date whenever the market file lacked that month (S264 C04-038).
+    rows, book = [], []
     for key in sorted(ledger_months):
         p = pd.Period(key, freq="M")
         if p.year != year:
             continue
         s = ledger_months[key].get("strategy")
-        if s is None or p not in mkt_m.index:
+        if s is None:
+            continue
+        book.append(float(s) * 100)
+        if p not in mkt_m.index:
             continue
         m = float(mkt_m.loc[p])
         if fill is not None and p == first_month:
@@ -157,12 +163,13 @@ def book_month(ledger_months: dict, book_mtd: float | None, market: pd.Series,
                 continue
         rows.append((p, float(s) * 100, m))
     if book_mtd is not None:
+        book.append(float(book_mtd))
         m_mtd = window_return(market, month_open, as_of)
         if m_mtd is not None:
             rows.append((as_of.to_period("M"), float(book_mtd), m_mtd))
     ahead = sum(1 for _, b, m in rows if b > m)
     behind = [p.strftime("%b") for p, b, m in rows if b <= m]
-    book_ytd = (float(np.prod([1 + b / 100 for _, b, _ in rows])) - 1) * 100 if rows else None
+    book_ytd = (float(np.prod([1 + b / 100 for b in book])) - 1) * 100 if book else None
     mom_mtd = {k: v for k, s in momentum.items() if (v := window_return(s, month_open, as_of)) is not None}
     mom_ytd = {k: v for k, s in momentum.items() if (v := window_return(s, start, as_of)) is not None}
     ahead_m = sum(1 for v in mom_mtd.values() if book_mtd is not None and round(book_mtd - v, 1) >= 0.1)
@@ -579,9 +586,12 @@ def momentum_lag(spreads: pd.DataFrame, min_depth: float = 10.0) -> MomentumLag 
     d = spreads.dropna(subset=["top", "nifty500"]).sort_values("month")
     if len(d) < 13:
         return None
-    when = pd.to_datetime(d["month"]) + pd.offsets.MonthEnd(0)
+    when = pd.DatetimeIndex(pd.to_datetime(d["month"]) + pd.offsets.MonthEnd(0))
     rel = pd.Series(((1 + d["top"].to_numpy() / 100).cumprod() / (1 + d["nifty500"].to_numpy() / 100).cumprod()),
-                    index=pd.DatetimeIndex(when))
+                    index=when)
+    # The line starts at 1.0 on the month-end before its first month, so a fall in that first month
+    # is a fall from a peak too (S264 C04-038; the line started at the first month's end).
+    rel = pd.concat([pd.Series([1.0], index=[when[0] - pd.offsets.MonthEnd(1)]), rel])
     dd = metrics.drawdown(rel) * 100
     eps, i, n = [], 0, len(rel)
     while i < n:
