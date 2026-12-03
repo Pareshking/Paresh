@@ -844,10 +844,12 @@ def section_years(f: dict) -> list:
             f"the first fill, {_d(f['summary'].first)}. Nifty Total Market is NSE’s index{live} so it starts in "
             f"{bp.TOTAL_MARKET_FROM}.")
     if mtd:
-        # The sign in words (rule 2): "this rule is up 1.2%", not "this rule +1.2%".
-        note += (f" {mtd['label']} so far, to {_d(mtd['as_of'])}, is not in the table: this rule is {_updown(mtd['rule'])}"
+        # The sign in words (rule 2): "this rule is up 1.2%", not "this rule +1.2%". The day is the long file's
+        # last, which can be a session before the page's closes on an evening (S270): the sentence says so (S164).
+        note += (f" {mtd['label']} so far, to {_d(mtd['as_of'])}, the latest day published in NSE’s long price file, "
+                 f"is not in the table: this rule is {_updown(mtd['rule'])}"
                  + (f", the Nifty 500 {_updown(mtd['bench'])}." if mtd.get("bench") is not None else "."))
-    grid = months_grid(f["monthly"], bm)
+    grid = months_grid(f["monthly"], bm, years=yt, bench_col=bc)
     return ['<div class="dh-sec">', _kick("3", "Year by year"), f'<h2 id="s-years" class="dh-h2">{h2}</h2>', "</div>",
             Chart("trows", spec, {"label": f"Each calendar year: this rule, the {bm} and the lead",
                                   "note": f"Each line is {step:g} pts"}),
@@ -868,13 +870,19 @@ def _ratio(v) -> str:
     return "–" if _fmt._finite(v) is None else _fmt.fixed(float(v), 2)
 
 
-def months_grid(m: pd.DataFrame, bm: str = "Nifty 500") -> str:
-    """Month by month, Portfolio's layout: this rule, the benchmark and the lead in pts, a block a year."""
+def months_grid(m: pd.DataFrame, bm: str = "Nifty 500", *, years: pd.DataFrame | None = None,
+                bench_col: str = "n500") -> str:
+    """Month by month, Portfolio's layout: this rule, the benchmark and the lead in pts, a block a year.
+
+    The Year cells are section 3's figures, `years` (backtest_page.years_table) with the benchmark in its `bench_col`,
+    so a year reads the same in the chart and in this table (S264 C08-023). They were compounded here from the
+    months, which skip a month the benchmark has no close for; a year `years` does not hold reads "–"."""
     if m.empty:
         return ""
     head = "".join(f'<th scope="col" class="dh-num">{x}</th>' for x in MON + ["Year"])
     body = ""
     last = m.index.max()
+    by_year = {} if years is None or not len(years) else {int(r["year"]): r for _, r in years.iterrows()}
     for y, g in m.groupby(m.index.year):
         by = {d.month: r for d, r in g.iterrows()}
 
@@ -882,8 +890,9 @@ def months_grid(m: pd.DataFrame, bm: str = "Nifty 500") -> str:
             # Before the first fill: "–", said in the note; after the last month tested: blank (owner's answer 8).
             return '<td class="dh-num"></td>' if (y, k) > (last.year, last.month) else '<td class="dh-num dh-muted">–</td>'
 
-        yr_rule = float((1 + g["rule"]).prod() - 1)
-        yr_b = float((1 + g["bench"]).prod() - 1)
+        yr = by_year.get(int(y))
+        yr_rule = np.nan if yr is None else float(yr["rule"])
+        yr_b = np.nan if yr is None else float(yr.get(bench_col, np.nan))
         body += f'<tr class="bt-y"><th scope="rowgroup" colspan="14">{y}</th></tr>'
         for label, fn, yv in (("This rule", lambda r: _pcs(r["rule"]), _pcs(yr_rule)),
                               (bm, lambda r: _pcs(r["bench"]), _pcs(yr_b)),

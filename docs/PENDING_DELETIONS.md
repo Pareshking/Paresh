@@ -63,6 +63,8 @@ check). `tests/test_css_classes_have_a_producer.py` fails on a rule whose class 
 **Not yet done:** `--with-nifty-1000` in `daily_sync.yml` (C10-036: a workflow edit, after the 1-5 Dec freeze). `fill_from_backup`'s NSE-session branch (C02-030) is not dead: measured 2 Dec, 745 of
 Total Market's 751 stocks are within 1% of Screener, so the 2 Dec session cleared its 98% gate at 99.2%. Kept.
 
+**Removed in round 21 (3 Dec, duplicates):** `src/loaders/index_levels.py` (`nse_benchmarks`, a second reader of `data/benchmarks.csv` that skipped the pack; Market and the Dashboard read `benchmark_store` now, C02-001); `actions_view._session` and `_sessions_between` (`datasets.sessions_between` does the same count, C08-015).
+
 **For the owner (keep or delete):**
 - `scripts/fetch_nse_history.py` (C11-018): no workflow runs it, and `nse_collect.py` fills R2 with the same bundles.
   Recommend deleting it (with `NSE_PRICE_BASIS.md:55`).

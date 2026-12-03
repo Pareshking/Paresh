@@ -16,7 +16,6 @@ import pandas as pd
 import streamlit as st
 
 from src.engine import rebalance_calendar
-from src.loaders.nse_calendar import published_holidays
 from src.engine.exit_watch import (
     holdings_from_kite_csv,
     parse_holdings,
@@ -37,23 +36,12 @@ def kite_capital() -> int:
     return resolve(KITE_CAPITAL_KEY, int(MODEL_BOOK_CAPITAL), lo=KITE_MIN_CAPITAL, hi=KITE_MAX_CAPITAL)
 
 
-def _session() -> pd.offsets.CustomBusinessDay:
-    # NSE's published holidays (data/reference/nse/holidays.csv, its holiday-master API).
-    return pd.offsets.CustomBusinessDay(holidays=published_holidays())
-
-
 def next_rebalance(as_of: pd.Timestamp) -> tuple[pd.Timestamp, pd.Timestamp]:
     """The next check (the signal session) and fill on or after `as_of`, by NSE's
     calendar: to the December 2026 book the month's last session and the first of
     the next; from the January 2027 book its second-last and last (S245,
     src/engine/rebalance_calendar.py)."""
     return rebalance_calendar.next_rebalance(as_of)
-
-
-def _sessions_between(a: pd.Timestamp, b: pd.Timestamp) -> int:
-    """NSE sessions after `a` up to and including `b` (Dussehra, 20 Oct 2026,
-    made the weekday count one too many, 13 Oct)."""
-    return max(0, len(pd.date_range(a.normalize() + pd.Timedelta(days=1), b.normalize(), freq=_session())))
 
 
 def _my_holdings(rank_df: pd.DataFrame) -> tuple[list[str], dict[str, float]]:

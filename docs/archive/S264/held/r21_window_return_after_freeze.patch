@@ -1,0 +1,420 @@
+From a6c8da397f9759b0353d767ba0497b8317e588eb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 3 Dec 2026 20:17:49 +0000
+Subject: [PATCH] S264 C02-004 (held to after the 1-5 Dec freeze): one window
+ return
+
+Three window_return functions had the same signature and two units: dashboard_insights and benchmark_indices
+returned a percent, peer_index a fraction. Now there is one, peer_index.window_return(close, start, end, *,
+as_percent=False): it drops holes and sorts, reads the last value on or before each date, and returns None
+before the first value or from a zero. dashboard_insights and benchmark_indices import it and every caller
+names its unit (as_percent=True on the Dashboard and the ETF check).
+
+Held because peer_index and benchmark_indices are in the monthly freeze's import closure (price_loader.
+_regime_close reaches them). benchmark_store.read's comment is updated here too (it names the reader C02-001
+removed); a comment only, but the file is frozen.
+
+Apply after r20 (c12_023, r10, r12, r13, r16, r20, then this). Built on 172c129 plus round 21's free fixes;
+the import line in benchmark_indices.py is merged with r10's read_failed.
+
+Checked when written (3 Dec, on 172c129 plus this change, before the six held patches): the three old
+functions against the new one on the committed index closes, 192,024 comparisons, 0 differ (exact ==); and
+each caller's output (size_table, momentum_gap, book_month, etf_check, typical_stock, sector leads,
+relative_points, size_gap) printed byte for byte the same in the old tree and the new. Not re-run after the
+six held patches; the suite is.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_016X4g5WqGFf6gwUwN5oBxeu
+---
+ docs/PAGE_DESIGN.md                 |  8 ++++---
+ src/engine/dashboard_insights.py    | 37 +++++++++++++----------------
+ src/engine/peer_index.py            | 26 +++++++++++++-------
+ src/loaders/benchmark_indices.py    | 12 ++--------
+ src/loaders/benchmark_store.py      | 12 +++++-----
+ src/ui/views/dashboard_home_view.py |  6 ++---
+ tests/test_dashboard_insights.py    | 10 ++++----
+ tests/test_first_month_from_fill.py |  2 +-
+ tests/test_s264_r21_duplicates.py   | 31 ++++++++++++++++++++----
+ tests/test_same_label_every_page.py |  6 ++---
+ tests/test_same_label_same_value.py |  2 +-
+ 11 files changed, 87 insertions(+), 65 deletions(-)
+
+diff --git a/docs/PAGE_DESIGN.md b/docs/PAGE_DESIGN.md
+index f468bbf..b1ed6a8 100644
+--- a/docs/PAGE_DESIGN.md
++++ b/docs/PAGE_DESIGN.md
+@@ -255,9 +255,11 @@ every page.
+    look about 5 points broader and flipped two signal tests (S150, 20 Nov).
+    A list that cannot be point-in-time is labelled ("size lists are NSE's as
+    of today").
+-2. **Units.** `peer_index.window_return` returns a fraction,
+-   `dashboard_insights.window_return` a percent; a first EW-vs-market figure
+-   mixed them (20 Nov). Check the unit at every boundary.
++2. **Units.** A first EW-vs-market figure set a fraction beside a percent
++   (20 Nov). There is one window return, `peer_index.window_return`: a
++   fraction, or a percent when the call says `as_percent=True` (S264 C02-004);
++   the Dashboard and the ETF check ask for the percent. Check the unit at
++   every boundary.
+ 3. **One source, one date.** Every index figure on a page ends on the same
+    session from one source; the old strip mixed 18 and 19 Nov (S148). Drop
+    rows for a session that has not closed (`session_is_complete`; Screener
+diff --git a/src/engine/dashboard_insights.py b/src/engine/dashboard_insights.py
+index 5224637..d9cc32f 100644
+--- a/src/engine/dashboard_insights.py
++++ b/src/engine/dashboard_insights.py
+@@ -25,6 +25,9 @@ from dataclasses import dataclass, field
+ import numpy as np
+ import pandas as pd
+ 
++# The one window return (S264 C02-004); every call here asks for a percent.
++from src.engine.peer_index import window_return
++
+ # ── Dates and returns ────────────────────────────────────────────────────────
+ 
+ 
+@@ -55,14 +58,6 @@ def as_of(close: pd.Series | None, end: pd.Timestamp) -> pd.Series:
+     return s if len(s) and s.index.max() >= pd.Timestamp(end) else s.iloc[0:0]
+ 
+ 
+-def window_return(close: pd.Series | None, start: pd.Timestamp, end: pd.Timestamp) -> float | None:
+-    """Percent from the close on or before `start` to the close on or before `end`."""
+-    a, b = value_at(close, start), value_at(close, end)
+-    if a is None or b is None or a == 0:
+-        return None
+-    return (b / a - 1) * 100
+-
+-
+ def trail_dates(end: pd.Timestamp) -> dict[str, pd.Timestamp]:
+     end = pd.Timestamp(end)
+     return {"3m": end - pd.DateOffset(months=3), "1m": end - pd.DateOffset(months=1), "now": end}
+@@ -158,24 +153,24 @@ def book_month(ledger_months: dict, book_mtd: float | None, market: pd.Series,
+             continue
+         m = float(mkt_m.loc[p])
+         if fill is not None and p == first_month:
+-            m = window_return(market, fill, p.end_time)
++            m = window_return(market, fill, p.end_time, as_percent=True)
+             if m is None:
+                 continue
+         rows.append((p, float(s) * 100, m))
+     if book_mtd is not None:
+         book.append(float(book_mtd))
+-        m_mtd = window_return(market, month_open, as_of)
++        m_mtd = window_return(market, month_open, as_of, as_percent=True)
+         if m_mtd is not None:
+             rows.append((as_of.to_period("M"), float(book_mtd), m_mtd))
+     ahead = sum(1 for _, b, m in rows if b > m)
+     behind = [p.strftime("%b") for p, b, m in rows if b <= m]
+     book_ytd = (float(np.prod([1 + b / 100 for b in book])) - 1) * 100 if book else None
+-    mom_mtd = {k: v for k, s in momentum.items() if (v := window_return(s, month_open, as_of)) is not None}
+-    mom_ytd = {k: v for k, s in momentum.items() if (v := window_return(s, start, as_of)) is not None}
++    mom_mtd = {k: v for k, s in momentum.items() if (v := window_return(s, month_open, as_of, as_percent=True)) is not None}
++    mom_ytd = {k: v for k, s in momentum.items() if (v := window_return(s, start, as_of, as_percent=True)) is not None}
+     ahead_m = sum(1 for v in mom_mtd.values() if book_mtd is not None and round(book_mtd - v, 1) >= 0.1)
+     level_m = sum(1 for v in mom_mtd.values() if book_mtd is not None and abs(round(book_mtd - v, 1)) < 0.1)
+-    return BookMonth(book_mtd, window_return(market, month_open, as_of), book_ytd,
+-                     window_return(market, start, as_of), ahead, len(rows), behind,
++    return BookMonth(book_mtd, window_return(market, month_open, as_of, as_percent=True), book_ytd,
++                     window_return(market, start, as_of, as_percent=True), ahead, len(rows), behind,
+                      mom_mtd, mom_ytd, ahead_m, level_m)
+ 
+ 
+@@ -389,10 +384,10 @@ def size_table(closes: dict[str, pd.Series], market: pd.Series, as_of: pd.Timest
+         vs, prem = [], []
+         for m in WINDOWS:
+             start = as_of - pd.DateOffset(months=m)
+-            p, mk = window_return(closes.get(parent), start, as_of), window_return(market, start, as_of)
++            p, mk = window_return(closes.get(parent), start, as_of, as_percent=True), window_return(market, start, as_of, as_percent=True)
+             vs.append(None if p is None or mk is None else p - mk)
+-            q = window_return(closes.get(mom), start, as_of) if mom else None
+-            mp = window_return(closes.get(mom_parent), start, as_of)
++            q = window_return(closes.get(mom), start, as_of, as_percent=True) if mom else None
++            mp = window_return(closes.get(mom_parent), start, as_of, as_percent=True)
+             prem.append(None if q is None or mp is None else q - mp)
+         out.append((size, vs, prem))
+     return out
+@@ -404,8 +399,8 @@ def momentum_gap(closes: dict[str, pd.Series], as_of: pd.Timestamp, months: int
+     start = as_of - pd.DateOffset(months=months)
+     out = {}
+     for size, _parent, mom, mom_parent in SIZES:
+-        q = window_return(closes.get(mom), start, as_of) if mom else None
+-        mp = window_return(closes.get(mom_parent), start, as_of)
++        q = window_return(closes.get(mom), start, as_of, as_percent=True) if mom else None
++        mp = window_return(closes.get(mom_parent), start, as_of, as_percent=True)
+         if q is not None and mp is not None:
+             out[size] = q - mp
+     return out
+@@ -485,8 +480,8 @@ def typical_stock(prices: pd.DataFrame, market: pd.Series, as_of: pd.Timestamp,
+     out = {"market": [], "equal_weight": [], "median": [], "beat_share": []}
+     for m in windows:
+         start = as_of - pd.DateOffset(months=m)
+-        mk = window_return(market, start, as_of)
+-        e_ = window_return(ew, start, as_of)   # percent, as the market's beside it (S264 C04-037)
++        mk = window_return(market, start, as_of, as_percent=True)
++        e_ = window_return(ew, start, as_of, as_percent=True)   # percent, as the market's beside it (S264 C04-037)
+         d0, d1 = on_or_before(px.index, start), on_or_before(px.index, as_of)
+         # Each stock's last close in the week to each date, as Market reads it (S193 A11, owner 25 Nov 2026).
+         r = ((mq.last_close_in_week(px, d1) / mq.last_close_in_week(px, d0) - 1) * 100).dropna() \
+diff --git a/src/engine/peer_index.py b/src/engine/peer_index.py
+index c1036fc..26244b9 100644
+--- a/src/engine/peer_index.py
++++ b/src/engine/peer_index.py
+@@ -48,19 +48,29 @@ def equal_weight_level(prices: pd.DataFrame) -> pd.Series:
+     return level
+ 
+ 
+-def _on_or_before(level: pd.Series, when: pd.Timestamp) -> float | None:
+-    s = level.dropna()
+-    pos = s.index.searchsorted(when, side="right") - 1
++def _on_or_before(s: pd.Series, when: pd.Timestamp) -> float | None:
++    """The value at the last date on or before `when` of a series already without holes and sorted; None before
++    its first date (the same date rule as dashboard_insights.on_or_before)."""
++    pos = s.index.searchsorted(pd.Timestamp(when), side="right") - 1
+     return float(s.iloc[pos]) if pos >= 0 else None
+ 
+ 
+-def window_return(level: pd.Series, start: pd.Timestamp, end: pd.Timestamp) -> float | None:
+-    """Return of an index level from the session on or before `start` to the one
+-    on or before `end`, as a fraction."""
+-    a, b = _on_or_before(level, start), _on_or_before(level, end)
++def window_return(close: pd.Series | None, start: pd.Timestamp, end: pd.Timestamp, *,
++                  as_percent: bool = False) -> float | None:
++    """Return of a close or level series from the last value on or before `start` to the last on or before `end`:
++    a fraction, or with `as_percent` a percent. None without a value on or before either date, or from a zero.
++
++    The one window return (S264 C02-004). The Dashboard and the ETF check read it as a percent, the industry
++    tables as a fraction; each caller names its unit, so a fraction is never set beside a percent (PAGE_DESIGN
++    "Units")."""
++    if close is None:
++        return None
++    s = close.dropna().sort_index()
++    a, b = _on_or_before(s, start), _on_or_before(s, end)
+     if a is None or b is None or a == 0:
+         return None
+-    return b / a - 1
++    r = b / a - 1
++    return r * 100 if as_percent else r
+ 
+ 
+ def industry_levels(prices: pd.DataFrame, groups: pd.Series, min_stocks: int = 2
+diff --git a/src/loaders/benchmark_indices.py b/src/loaders/benchmark_indices.py
+index 3c84a49..a322f9c 100644
+--- a/src/loaders/benchmark_indices.py
++++ b/src/loaders/benchmark_indices.py
+@@ -37,6 +37,7 @@ from pathlib import Path
+ import pandas as pd
+ 
+ from src.core.logger import logger, read_failed
++from src.engine.peer_index import window_return
+ from src.loaders.app_pack import resolve as _pack
+ 
+ FILE = Path(__file__).resolve().parents[2] / "data" / "benchmark_indices.csv"
+@@ -160,15 +161,6 @@ def write(frame: pd.DataFrame, path: Path = FILE) -> None:
+     out.to_csv(path, index=False, date_format="%Y-%m-%d", float_format="%.2f")
+ 
+ 
+-def window_return(close: pd.Series, start: pd.Timestamp, end: pd.Timestamp) -> float | None:
+-    """Percent from the last close on or before `start` to the last on or before `end`."""
+-    s = close.dropna().sort_index()
+-    a, b = s[s.index <= start], s[s.index <= end]
+-    if a.empty or b.empty or a.iloc[-1] == 0:
+-        return None
+-    return (float(b.iloc[-1]) / float(a.iloc[-1]) - 1) * 100
+-
+-
+ def etf_check(index_close: pd.Series, etf_close: pd.Series, end: pd.Timestamp,
+               months: int = 1) -> tuple[float | None, float | None, bool]:
+     """(index %, ETF %, agree) over the same calendar window, on shared sessions only."""
+@@ -177,7 +169,7 @@ def etf_check(index_close: pd.Series, etf_close: pd.Series, end: pd.Timestamp,
+         return None, None, False
+     i, e = index_close.loc[shared], etf_close.loc[shared]
+     start = end - pd.DateOffset(months=months)
+-    ri, re_ = window_return(i, start, end), window_return(e, start, end)
++    ri, re_ = window_return(i, start, end, as_percent=True), window_return(e, start, end, as_percent=True)
+     if ri is None or re_ is None:
+         return ri, re_, False
+     return ri, re_, abs(ri - re_) <= ETF_TOLERANCE_PTS
+diff --git a/src/loaders/benchmark_store.py b/src/loaders/benchmark_store.py
+index 51f6437..e91f8c5 100644
+--- a/src/loaders/benchmark_store.py
++++ b/src/loaders/benchmark_store.py
+@@ -50,12 +50,12 @@ def read(path: Path = FILE) -> pd.DataFrame:
+         read_failed(path, exc, "the benchmark reads as empty")      # S264 C02-035: absent and broken were alike
+         return pd.DataFrame(columns=FIELDS[1:], index=pd.DatetimeIndex([], name="date"))
+     frame = frame.set_index("date").sort_index()
+-    # The same guard the other reader of this file applies (index_levels.
+-    # nse_benchmarks): a file cut off mid-row parses, but its dates come back
+-    # as strings and `asof` then raises "'<' not supported between instances
+-    # of 'Timestamp' and 'str'" -- which took the Sectors page down in launch
+-    # slot 5, 10 Nov 2026. One file, two readers, so the guard belongs in both
+-    # until they are one reader.
++    # A file cut off mid-row parses, but its dates come back as strings and
++    # `asof` then raises "'<' not supported between instances of 'Timestamp'
++    # and 'str'" -- which took the Sectors page down in launch slot 5, 10 Nov
++    # 2026. This is the app's one reader of the file since S264 C02-001
++    # (Market's direct read, index_levels.nse_benchmarks, and the Dashboard's
++    # own read went), so the guard is here only.
+     if not isinstance(frame.index, pd.DatetimeIndex):
+         logger.warning("benchmarks.csv has no usable dates (index is %s); treating it as empty.",
+                        type(frame.index).__name__)
+diff --git a/src/ui/views/dashboard_home_view.py b/src/ui/views/dashboard_home_view.py
+index cddb58b..5df7cdd 100644
+--- a/src/ui/views/dashboard_home_view.py
++++ b/src/ui/views/dashboard_home_view.py
+@@ -1468,7 +1468,7 @@ def gather(rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmark_close: pd.S
+     inc = first_month.to_timestamp() - pd.Timedelta(days=1)
+     # The market from the first fill's close, where the book starts (owner, 23 Nov 2026: "2: from the fill").
+     fill0 = di.first_fill(market, first_month)
+-    since_mkt = di.window_return(market, fill0 if fill0 is not None else inc, as_of)
++    since_mkt = di.window_return(market, fill0 if fill0 is not None else inc, as_of, as_percent=True)
+ 
+     # The labels under each holding and the book by sector read NSE's sector (S226 (A)) from a copy;
+     # the plan reads rank_df itself, whose Industry is the sector cap (switched with S198, January 2027).
+@@ -1779,9 +1779,9 @@ def _last_month(ledger: dict, market: pd.Series, momentum: dict, as_of: pd.Times
+         start = fill if fill is not None else start
+     rec = (ledger.get("months") or {}).get(str(p)) or {}
+     book = rec.get("strategy")
+-    out = {"label": f"{p:%B}", "market": di.window_return(market, start, end),
++    out = {"label": f"{p:%B}", "market": di.window_return(market, start, end, as_percent=True),
+            "book": None if book is None else float(book) * 100,
+-           "momentum": {k: di.window_return(v, start, end) for k, v in momentum.items()}}
++           "momentum": {k: di.window_return(v, start, end, as_percent=True) for k, v in momentum.items()}}
+     return out if out["market"] is not None else None
+ 
+ 
+diff --git a/tests/test_dashboard_insights.py b/tests/test_dashboard_insights.py
+index 40e877f..9099473 100644
+--- a/tests/test_dashboard_insights.py
++++ b/tests/test_dashboard_insights.py
+@@ -13,8 +13,8 @@ def _line(start, end, a, b):
+ 
+ def test_window_return_reads_the_session_on_or_before_each_date():
+     s = pd.Series([100.0, 110.0, 121.0], index=pd.to_datetime(["2026-10-30", "2026-11-18", "2026-11-19"]))
+-    assert di.window_return(s, pd.Timestamp("2026-10-31"), pd.Timestamp("2026-11-19")) == pytest.approx(21.0)
+-    assert di.window_return(s, pd.Timestamp("2026-01-01"), pd.Timestamp("2026-11-19")) is None
++    assert di.window_return(s, pd.Timestamp("2026-10-31"), pd.Timestamp("2026-11-19"), as_percent=True) == pytest.approx(21.0)
++    assert di.window_return(s, pd.Timestamp("2026-01-01"), pd.Timestamp("2026-11-19"), as_percent=True) is None
+ 
+ 
+ def test_book_month_counts_months_ahead_and_compounds_the_year():
+@@ -71,9 +71,9 @@ def test_size_table_reads_size_against_market_and_momentum_against_its_size():
+               "midcap150": mk, "midcap150_mom50": mk, "smallcap250": mk, "smallcap250_mq100": mk, "microcap250": mk}
+     rows = dict((s, (v, p)) for s, v, p in di.size_table(closes, mk, end))
+     six = end - pd.DateOffset(months=6)
+-    assert rows["Large"][0][2] == pytest.approx(di.window_return(closes["nifty100"], six, end) - di.window_return(mk, six, end))
+-    assert rows["Large"][1][2] == pytest.approx(di.window_return(closes["nifty200_mom30"], six, end)
+-                                                - di.window_return(closes["nifty200"], six, end)) and rows["Large"][1][2] < 0
++    assert rows["Large"][0][2] == pytest.approx(di.window_return(closes["nifty100"], six, end, as_percent=True) - di.window_return(mk, six, end, as_percent=True))
++    assert rows["Large"][1][2] == pytest.approx(di.window_return(closes["nifty200_mom30"], six, end, as_percent=True)
++                                                - di.window_return(closes["nifty200"], six, end, as_percent=True)) and rows["Large"][1][2] < 0
+     assert rows["Micro"][1] == [None, None, None]
+ 
+ 
+diff --git a/tests/test_first_month_from_fill.py b/tests/test_first_month_from_fill.py
+index dfab849..a79b669 100644
+--- a/tests/test_first_month_from_fill.py
++++ b/tests/test_first_month_from_fill.py
+@@ -99,7 +99,7 @@ def test_since_start_market_starts_at_the_fill():
+     g = pr.daily_gaps(book, market, pd.Timestamp("2026-10-01"))
+     assert list(g.index) == list(idx[2:])                     # the fill session (cash until the close) is left out
+     src = (ROOT / "src" / "ui" / "views" / "dashboard_home_view.py").read_text(encoding="utf-8")
+-    assert "since_mkt = di.window_return(market, fill0 if fill0 is not None else inc, as_of)" in src   # the book's session; the index reads on or before it (S193 E)
++    assert "since_mkt = di.window_return(market, fill0 if fill0 is not None else inc, as_of, as_percent=True)" in src   # the book's session; the index reads on or before it (S193 E)
+     psrc = (ROOT / "src" / "ui" / "views" / "portfolio_page.py").read_text(encoding="utf-8")
+     assert "rows = pr.periods(p.equity, p.market, p.mom, p.as_of, first_fill(p)[1])" in psrc
+ 
+diff --git a/tests/test_s264_r21_duplicates.py b/tests/test_s264_r21_duplicates.py
+index 1290eec..a4d2916 100644
+--- a/tests/test_s264_r21_duplicates.py
++++ b/tests/test_s264_r21_duplicates.py
+@@ -1,8 +1,6 @@
+-"""S264 round 21: five duplicates made one (C02-001, C08-015, C08-023, C11-007, C11-008).
++"""S264 round 21: six duplicates made one (C02-001, C02-004, C08-015, C08-023, C11-007, C11-008).
+ 
+-Each test fails on the code before the round and passes after it. C02-004 (one window return) touches
+-peer_index and benchmark_indices, which the 1-5 Dec freeze imports; it is held in
+-docs/archive/S264/held/r21_window_return_after_freeze.patch with its two tests."""
++Each test fails on the code before the round and passes after it."""
+ from __future__ import annotations
+ 
+ import importlib.util
+@@ -12,6 +10,7 @@ from datetime import date, datetime
+ from pathlib import Path
+ from zoneinfo import ZoneInfo
+ 
++import numpy as np
+ import pandas as pd
+ import pytest
+ 
+@@ -41,6 +40,30 @@ def test_benchmarks_csv_has_one_reader_behind_the_pack():
+     assert "benchmark_store.read()" in inspect.getsource(dashboard_home_view)
+ 
+ 
++# ---- C02-004: one window return ----------------------------------------------------------------------------------
++def test_one_window_return_in_one_module():
++    from src.engine import dashboard_insights as di
++    from src.engine import peer_index as pi
++    from src.loaders import benchmark_indices as bi
++    assert di.window_return is pi.window_return and bi.window_return is pi.window_return
++    for mod in (di, bi):
++        assert "def window_return" not in inspect.getsource(mod)
++
++
++def test_window_return_reads_an_unsorted_series_with_holes():
++    from src.engine.peer_index import window_return
++    s = pd.Series([100.0, np.nan, 110.0, 121.0],
++                  index=pd.to_datetime(["2026-01-02", "2026-01-05", "2026-01-06", "2026-01-07"]))
++    shuffled = s.iloc[[3, 0, 2, 1]]
++    start, end = pd.Timestamp("2026-01-05"), pd.Timestamp("2026-01-07")
++    # On or before 5 Jan is 2 Jan's 100 (5 Jan has no close); 7 Jan is 121.
++    assert window_return(shuffled, start, end) == pytest.approx(0.21)
++    assert window_return(shuffled, start, end, as_percent=True) == pytest.approx(21.0)
++    assert window_return(None, start, end) is None
++    assert window_return(s, pd.Timestamp("2025-12-31"), end) is None            # before the first close
++    assert window_return(s * 0, start, end) is None                              # a zero start
++
++
+ # ---- C08-015: Actions and the Dashboard count sessions with datasets.sessions_between ------------------------------
+ @pytest.mark.parametrize("a, b, n", [
+     ("2026-10-12", "2026-10-30", 13),          # over Dussehra, 20 Oct
+diff --git a/tests/test_same_label_every_page.py b/tests/test_same_label_every_page.py
+index 02fc09a..b02a7f1 100644
+--- a/tests/test_same_label_every_page.py
++++ b/tests/test_same_label_every_page.py
+@@ -77,7 +77,7 @@ def test_total_market_window_returns_agree_on_indices_dashboard_portfolio_and_se
+     for i, m in enumerate((1, 3, 6, 12)):
+         indices = ip.ret(tm, m, AS_OF)
+         dashboard = typical["market"][i]
+-        size_table = di.window_return(tm, AS_OF - pd.DateOffset(months=m), AS_OF)
++        size_table = di.window_return(tm, AS_OF - pd.DateOffset(months=m), AS_OF, as_percent=True)
+         portfolio = periods[{1: "1 month", 3: "3 months", 6: "6 months", 12: "1 year"}[m]]
+         sectors = ld.market_ret[m] - ld.gap[str(m)]               # sector_view.head: m1 - tm1
+         _one([indices, dashboard, size_table, portfolio, sectors])
+@@ -97,10 +97,10 @@ def test_the_stock_page_starts_its_market_window_on_or_after_the_date_as_decided
+     assert ws[1].start == pd.Timestamp("2026-10-21")                # on or after
+     others = ip.ret(tm, 1, AS_OF)                                    # from 19 Oct, on or before
+     assert ws[1].market * 100 != pytest.approx(others, abs=1e-6)
+-    assert ws[1].market * 100 == pytest.approx(di.window_return(tm, pd.Timestamp("2026-10-21"), AS_OF))
++    assert ws[1].market * 100 == pytest.approx(di.window_return(tm, pd.Timestamp("2026-10-21"), AS_OF, as_percent=True))
+     for m in (3, 6, 12):                                             # 20 Aug, 20 May, 20 Nov: sessions
+         assert AS_OF - pd.DateOffset(months=m) in idx
+-        _one([ws[m].market * 100, ip.ret(tm, m, AS_OF), di.window_return(tm, AS_OF - pd.DateOffset(months=m), AS_OF)])
++        _one([ws[m].market * 100, ip.ret(tm, m, AS_OF), di.window_return(tm, AS_OF - pd.DateOffset(months=m), AS_OF, as_percent=True)])
+ 
+ 
+ def test_total_market_month_so_far_and_this_year_agree_on_dashboard_and_portfolio():
+diff --git a/tests/test_same_label_same_value.py b/tests/test_same_label_same_value.py
+index f9d8d19..88f5fec 100644
+--- a/tests/test_same_label_same_value.py
++++ b/tests/test_same_label_same_value.py
+@@ -62,7 +62,7 @@ def test_an_index_without_the_pages_session_reads_as_missing_not_yesterday():
+     idx = pd.bdate_range("2026-11-02", "2026-11-19")
+     behind = pd.Series(range(len(idx)), index=idx, dtype=float).iloc[:-1]
+     assert di.as_of(behind, idx[-1]).empty
+-    assert di.window_return(di.as_of(behind, idx[-1]), idx[0], idx[-1]) is None
++    assert di.window_return(di.as_of(behind, idx[-1]), idx[0], idx[-1], as_percent=True) is None
+     level = pd.Series(range(1, len(idx) + 1), index=idx, dtype=float)
+     assert len(di.as_of(level, idx[-1])) == len(idx)
+     home = (ROOT / "src/ui/views/dashboard_home_view.py").read_text(encoding="utf-8")
+-- 
+2.43.0
+

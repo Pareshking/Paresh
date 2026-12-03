@@ -34,13 +34,15 @@ import argparse
 import json
 import sys
 import time
-from datetime import date, datetime, timedelta
-from zoneinfo import ZoneInfo
+from datetime import date, timedelta
 from pathlib import Path
 
 import pandas as pd
 import requests
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # src/ (nse_web), however the script is started
+# NSE's date, the app's one rule (S264 C11-008). The job is due 21:53 IST but GitHub's queue often runs it after
+# midnight IST, when the runner's UTC date is still the day before.
+from src.core.market_time import ist_today  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "results_calendar.csv"
@@ -177,12 +179,6 @@ def lost_meetings(new: pd.DataFrame, old: pd.DataFrame | None, today: date) -> p
     moved = set(new.loc[pd.to_datetime(new["date"]).dt.date >= today - timedelta(days=EDGE_DAYS), "symbol"])
     keep = [(s, d) not in have and s not in moved for s, d in zip(checked["symbol"], checked["date"])]
     return checked[keep]
-
-
-def ist_today() -> date:
-    """NSE's date. The job is due 21:53 IST but GitHub's queue often runs it after
-    midnight IST, when the runner's UTC date is still the day before."""
-    return datetime.now(ZoneInfo("Asia/Kolkata")).date()
 
 
 def main() -> int:

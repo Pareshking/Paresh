@@ -444,7 +444,8 @@ def gather(source: str, rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmar
     from src.engine import dashboard_insights as di
     from src.engine.actions import plan_rebalance
     from src.loaders.nse_calendar import holiday_caveat
-    from src.ui.views.actions_view import _sessions_between, next_rebalance
+    from src.core.datasets import sessions_between
+    from src.ui.views.actions_view import next_rebalance
 
     cfg = TRACK_RECORD_CONFIG
     rules = Rules(buffer_n=int(cfg["buffer_n"]), high_pct=float(cfg["high_pct"]))
@@ -515,7 +516,7 @@ def gather(source: str, rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmar
     px = adj_close if adj_close is not None else pd.DataFrame()
     _, trails = di.rank_trails(px, [s for s in symbols if s in px.columns], now=q) if len(px) else ({}, {})
     caveat = " · NSE holidays not yet published" if holiday_caveat(check, fill) else ""
-    return Plan(source=source, as_of=as_of, check=check, fill=fill, sessions=_sessions_between(as_of, check),
+    return Plan(source=source, as_of=as_of, check=check, fill=fill, sessions=sessions_between(as_of, check),
                 holiday_note=caveat.strip(" ·"), sells=list(plan.sells), buys=list(plan.buys), holds=list(plan.holds),
                 next_in_line=list(plan.next_in_line), weights=plan.weights, assess=assess(rank_df, symbols, rules),
                 trails=trails, qrank=q, rank_df=rank_df, value=value, shares=shares, since=since, held_since=held,

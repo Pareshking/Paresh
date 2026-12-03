@@ -94,7 +94,7 @@ def test_series_of_gives_a_column_or_none_and_never_asks_a_frame_if_it_is_true()
     pd.testing.assert_series_equal(kit._series_of(frame, "nifty500"), s, check_names=False)
     assert kit._series_of(frame, "nifty_tm") is None              # no such column
     assert kit._series_of(frame.iloc[:0], "nifty500") is None     # the column, no rows
-    assert kit._series_of(None, "nifty500") is None               # nse_benchmarks() found no file
+    assert kit._series_of(None, "nifty500") is None               # no frame at all
     assert kit._series_of({"nifty500": s}, "nifty500") is s
     assert kit._series_of([24000.5], "nifty500") is None          # no .get: AttributeError
 
