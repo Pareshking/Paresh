@@ -7,11 +7,16 @@ parameter sweep a web reader can start.
 
 import threading
 import time
+from pathlib import Path
 
+import pandas as pd
 import pytest
 
 from src.core import startup_metrics as metrics
 from src.engine import compute_gate
+
+# Files are read from the repository, not the directory pytest was started in (S264 T02-010).
+ROOT = Path(__file__).resolve().parents[1]
 
 
 # ── Memory checkpoints ───────────────────────────────────────────────────────
@@ -130,7 +135,11 @@ def test_the_gate_is_reentrant():
 
 
 def test_a_cache_hit_is_not_queued_behind_a_running_backtest():
-    """The gate sits UNDER st.cache_data, so it is taken only on a miss."""
+    """The gate sits UNDER st.cache_data, so it is taken only on a miss.
+
+    The hit must return while the other run still holds the gate (S264 T02-010: a
+    0.5 s wall-clock bound stood for this). A queued hit could only return after the
+    long run let go, so the long run being alive and the gate busy prove it was not."""
     import streamlit as st
 
     calls = []
@@ -147,24 +156,33 @@ def test_a_cache_hit_is_not_queued_behind_a_running_backtest():
     @compute_gate.serialised
     def long_run():
         started.set()
-        release.wait(2)
+        release.wait(10)
 
     t = threading.Thread(target=long_run)
     t.start()
-    started.wait(2)
-    t0 = time.perf_counter()
-    assert work("a") == "a"
-    waited = time.perf_counter() - t0
-    release.set()
-    t.join()
-    assert waited < 0.5 and calls == ["a"]
+    assert started.wait(10)
+    try:
+        assert work("a") == "a"
+        held = t.is_alive() and compute_gate.busy()
+    finally:
+        release.set()
+        t.join()
+    assert held, "the cache hit waited for the running computation"
+    assert calls == ["a"]
 
 
 def test_run_backtest_is_gated_under_its_cache():
-    src = open("src/engine/backtester.py", encoding="utf-8").read()
-    at = src.index("def run_backtest(")
-    decorators = src[src.rindex("@st.cache_data", 0, at):at]
-    assert decorators.index("@st.cache_data") < decorators.index("@compute_gate.serialised")
+    """The cache is the outer wrapper and the gate the one inside it (read from the
+    function, S264 T02-010: this sliced the decorator lines out of the source)."""
+    from src.engine.backtester import run_backtest
+
+    def _gated():
+        return None
+
+    gate_code = compute_gate.serialised(_gated).__code__
+    assert type(run_backtest).__name__ == "CachedFunc", "run_backtest is not cached at the top"
+    assert run_backtest.__wrapped__.__code__ is gate_code, "the gate is not directly under the cache"
+    assert run_backtest.__wrapped__.__wrapped__.__name__ == "run_backtest"
 
 
 def test_the_cache_key_still_follows_run_backtests_own_code():
@@ -183,7 +201,7 @@ def test_the_cache_key_still_follows_run_backtests_own_code():
 def test_the_backtest_page_runs_no_parameter_sweep():
     """Removed from the web app: heavy on the shared server and easy to fit to
     noise. The engine itself was deleted in S212 (owner, 23 Nov 2026)."""
-    src = open("src/ui/views/backtest_view.py", encoding="utf-8").read()
+    src = (ROOT / "src" / "ui" / "views" / "backtest_view.py").read_text(encoding="utf-8")
     assert "run_parameter_sweep" not in src and "parameter_sweep" not in src.split("\n# The parameter sweep was removed")[0]
 
 
@@ -227,14 +245,31 @@ def test_the_rolling_high_values_are_unchanged():
 
 # ── Freed memory goes back to the system (src/core/memory.py) ────────────────
 
-def test_release_freed_memory_never_raises_and_is_fast():
+def test_release_freed_memory_never_raises_and_reports_its_time(monkeypatch):
+    """It calls malloc_trim(0) and returns the seconds taken; a trim that raises gives None, and a
+    platform without malloc_trim gives None (S264 T02-010: "never raises" was not exercised and a
+    1 s wall-clock bound stood for "fast"; the bound kept on the real call is a hang guard)."""
     import platform
 
     from src.core import memory
 
+    trimmed = []
+    monkeypatch.setattr(memory, "_malloc_trim", lambda: trimmed.append)
+    took = memory.release_freed_memory()
+    assert trimmed == [0] and isinstance(took, float) and took >= 0
+
+    def refuses(_pad):
+        raise OSError("no trim here")
+
+    monkeypatch.setattr(memory, "_malloc_trim", lambda: refuses)
+    assert memory.release_freed_memory() is None
+    monkeypatch.setattr(memory, "_malloc_trim", lambda: None)
+    assert memory.release_freed_memory() is None
+    monkeypatch.undo()
+
     took = memory.release_freed_memory()
     if platform.system() == "Linux" and platform.libc_ver()[0] == "glibc":
-        assert took is not None and took < 1.0
+        assert took is not None and took < 5.0
     else:
         assert took is None
 
@@ -259,19 +294,38 @@ def test_release_freed_memory_returns_what_a_thread_freed():
         blocks = [np.ones(8_000) for _ in range(4_000)]  # 4k x 64 KB = ~256 MB
         del blocks
 
+    # Start from trimmed arenas, so what the thread leaves behind is its own (S264 T02-010: the test
+    # asserted only that resident memory did not grow, which a release that returned nothing meets).
+    memory.release_freed_memory()
+    base = rss_mb()
     t = threading.Thread(target=small_work)
     t.start()
     t.join()
     before = rss_mb()
     memory.release_freed_memory()
     after = rss_mb()
-    assert after <= before
+    left = before - base
+    # Measured 3 Dec 2026 (glibc, Linux): the thread leaves ~110 MB resident and the release returns ~108.
+    assert left >= 50, f"the thread left {left} MB in its arena: the premise of this test is gone"
+    assert before - after >= left / 2, f"left {left} MB, the release returned {before - after} MB"
 
 
-def test_every_page_run_ends_with_a_release():
-    src = open("app.py", encoding="utf-8").read()
-    page = src.index('metrics.memory_checkpoint(f"page:')
-    assert src.index("release_freed_memory()", page) > page
+def test_every_page_run_ends_with_a_release(offline_market_data, monkeypatch):
+    """The real app is run and the order of its calls read (S264 T02-010: this compared
+    two offsets in app.py's text)."""
+    from streamlit.testing.v1 import AppTest
+
+    from src.core import memory
+
+    events: list[str] = []
+    checkpoint = metrics.memory_checkpoint
+    monkeypatch.setattr(metrics, "memory_checkpoint", lambda label: events.append(label) or checkpoint(label))
+    monkeypatch.setattr(memory, "release_freed_memory", lambda: events.append("release") or 0.0)
+    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=120).run()
+    assert not at.exception, [e.value[:300] for e in at.exception]
+    pages = [i for i, e in enumerate(events) if e.startswith("page:")]
+    assert pages, events
+    assert "release" in events[pages[-1] + 1:], events
 
 
 def test_the_gate_knows_whose_computation_holds_it(monkeypatch):
@@ -295,18 +349,55 @@ def test_the_gate_knows_whose_computation_holds_it(monkeypatch):
     assert compute_gate.holder() is None
 
 
-def test_the_queued_message_is_amber_and_names_whose_run_it_is():
-    src = open("src/ui/views/backtest_view.py", encoding="utf-8").read()
-    block = src[src.index("if compute_gate.busy():"):src.index("with st.spinner(\"Running the backtest")]
-    assert "queued.warning(" in block and "queued.info(" not in block
-    assert "Your previous settings are still computing" in block
-    assert "Another reader's backtest is computing" in block
+class _Slot:
+    """Stands in for the st.empty() the page shows its queued message in."""
+
+    def __init__(self):
+        self.shown: list[tuple[str, str]] = []
+
+    def warning(self, body, **_):
+        self.shown.append(("warning", body))
+
+    def info(self, body, **_):
+        self.shown.append(("info", body))
+
+    def empty(self):
+        self.shown.append(("empty", ""))
+
+
+def _queued_message(monkeypatch, *, busy, holder, me):
+    """What the page's own run (backtest_view._run) shows while the gate is in the given state."""
+    import streamlit as st
+
+    from src.ui.views import backtest_view as bv
+
+    slot = _Slot()
+    monkeypatch.setattr(st, "empty", lambda: slot)
+    monkeypatch.setattr(bv, "run_backtest", lambda *a, **k: {"ran": True})
+    monkeypatch.setattr(bv, "engine_kwargs", lambda s: {})
+    monkeypatch.setattr(bv.compute_gate, "busy", lambda: busy)
+    monkeypatch.setattr(bv.compute_gate, "holder", lambda: holder)
+    monkeypatch.setattr(bv.compute_gate, "current_session", lambda: me)
+    close = pd.DataFrame({"A": [1.0, 2.0]}, index=pd.bdate_range("2026-01-01", periods=2))
+    h = {"close": close, "close_fingerprint": "probe", "traded_value": None, "membership": {},
+         "sector_map": {}, "months": None, "start": pd.Period("2026-01", "M"), "floor": 0.0}
+    assert bv._run({}, h, pd.Series(dtype=float), 0.10, 0.30) == {"ran": True}
+    return slot.shown
+
+
+def test_the_queued_message_is_amber_and_names_whose_run_it_is(monkeypatch):
+    """The page's run is called with the gate held (S264 T02-010: this grepped the view's source)."""
+    mine = _queued_message(monkeypatch, busy=True, holder="session-A", me="session-A")
+    theirs = _queued_message(monkeypatch, busy=True, holder="session-B", me="session-A")
+    idle = _queued_message(monkeypatch, busy=False, holder=None, me="session-A")
+    assert [k for k, _ in mine] == [k for k, _ in theirs] == ["warning", "empty"]      # amber, then cleared
+    assert "Your previous settings are still computing" in mine[0][1]
+    assert "Another reader's backtest is computing" in theirs[0][1]
+    assert idle == [("empty", "")]
 
 
 def test_app_puts_pyarrow_on_the_system_allocator_at_import():
     # TODO S64 (13 Oct 2026): ~85 MB lower peaks with 4 readers, output identical.
-    from pathlib import Path
-
     import pyarrow as pa
 
     from src.core.memory import use_system_arrow_pool
@@ -317,5 +408,5 @@ def test_app_puts_pyarrow_on_the_system_allocator_at_import():
         assert pa.default_memory_pool().backend_name == "system"
     finally:
         pa.set_memory_pool(before)
-    src = Path("app.py").read_text()
+    src = (ROOT / "app.py").read_text(encoding="utf-8")
     assert src.index("use_system_arrow_pool()") < src.index("from src.engine")

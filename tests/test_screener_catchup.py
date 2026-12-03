@@ -10,7 +10,7 @@ _spec = importlib.util.spec_from_file_location("screener_catchup", Path(__file__
 sc = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(sc)
 
-IST = UTC  # the times below are only compared with each other
+TZ = UTC  # the times below are only compared with each other (S264 T03-025: this was named IST)
 
 
 def test_holiday_is_not_a_due_session():
@@ -23,12 +23,12 @@ def test_holiday_is_not_a_due_session():
 
 def test_decisions():
     t = date(2026, 11, 23)
-    pub = datetime(2026, 11, 23, 23, 0, tzinfo=IST)
+    pub = datetime(2026, 11, 23, 23, 0, tzinfo=TZ)
     assert sc.decide(t, date(2026, 11, 20), pub, None)[0] == "screener"
     assert sc.decide(t, None, None, None)[0] == "screener"
     assert sc.decide(None, t, pub, pub)[0] == "screener"
-    assert sc.decide(t, t, pub, datetime(2026, 11, 23, 10, 0, tzinfo=IST))[0] == "daily"
-    assert sc.decide(t, t, pub, datetime(2026, 11, 23, 23, 30, tzinfo=IST))[0] == "none"
+    assert sc.decide(t, t, pub, datetime(2026, 11, 23, 10, 0, tzinfo=TZ))[0] == "daily"
+    assert sc.decide(t, t, pub, datetime(2026, 11, 23, 23, 30, tzinfo=TZ))[0] == "none"
 
 
 def test_store_last_session_reads_the_index(tmp_path):

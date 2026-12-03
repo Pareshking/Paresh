@@ -127,7 +127,9 @@ def test_latest_revision_is_the_latest_instant_whatever_the_runner_zone(monkeypa
         ref = R2DatasetReader(archive).resolve_latest_revision(dataset, as_of)
         assert ref.revision_sha256 == r2
     finally:
-        monkeypatch.delenv("TZ")
+        # Put $TZ back first, then re-read it: deleting TZ and calling tzset() before monkeypatch's
+        # teardown restored the runner's TZ left the C library on UTC for later tests (S264 T03-007).
+        monkeypatch.undo()
         time.tzset()
 
 

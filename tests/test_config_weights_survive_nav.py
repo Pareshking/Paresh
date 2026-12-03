@@ -102,7 +102,17 @@ def test_a_zero_weight_vector_is_repaired_and_reported_never_silently_equal_weig
     assert "else [0.2] * 5" not in src, (
         "the silent equal-weight fallback is back"
     )
-    assert "st.warning(" in src and "were zero" in src, (
+    # The behaviour, through app.py's own weight block (the probe executes it, S264 T01-002).
+    at = AppTest.from_file(APP, default_timeout=30)
+    for k in WEIGHT_KEYS:
+        at.session_state[k] = 0.0
+    at.run()
+    engine = next(t.value for t in at.text if t.value.startswith("ENGINE_WEIGHTS="))
+    total = sum(DEFAULT_LOOKBACK_WEIGHTS)
+    assert engine == f"ENGINE_WEIGHTS={[round(w / total, 4) for w in DEFAULT_LOOKBACK_WEIGHTS]}", (
+        f"a zeroed vector must rank on the documented defaults, not {engine}"
+    )
+    assert any("were zero" in w.value for w in at.warning), (
         "a zeroed weight vector must be reported to the user"
     )
 

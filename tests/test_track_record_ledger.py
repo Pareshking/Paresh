@@ -32,9 +32,6 @@ def _curve(monthly: dict[str, float], start="2025-12-31") -> pd.Series:
     idx = pd.bdate_range(start=start, end="2026-12-31")
     s = pd.Series(1.0, index=idx, dtype=float)
     level = 1.0
-    for d in idx:
-        p = str(d.to_period("M"))
-        s.loc[d] = level
     # Walk month by month, setting the month-end level.
     for period_str, ret in monthly.items():
         p = pd.Period(period_str, freq="M")

@@ -31,6 +31,9 @@ class SwapEvidence:
     first: pd.Timestamp
     last: pd.Timestamp
     unpriced: tuple[str, ...] = ()   # traded, but no price to measure (named on the page, S193 B)
+    # Trades whose 21 sessions are over by the market's last close but whose price stops before they
+    # end (sold and delisted soon after): left out of the means, counted here (S264 C05-045).
+    unmeasured: tuple[str, ...] = ()
 
 
 def _ahead(prices: pd.Series, market: pd.Series, start: pd.Timestamp, n: int) -> float | None:
@@ -46,6 +49,12 @@ def _ahead(prices: pd.Series, market: pd.Series, start: pd.Timestamp, n: int) ->
     if m0 is None or m1 is None:
         return None
     return float(p.iloc[n] / p.iloc[0] - 1) - (m1 / m0 - 1)
+
+
+def _window_over(market: pd.Series, start: pd.Timestamp, n: int) -> bool:
+    """Whether `n` market sessions have passed since `start`: a trade still inside its window is
+    not missing a measure, only waiting for one."""
+    return int((market.index >= start).sum()) > n
 
 
 def _market_on(market: pd.Series, day: pd.Timestamp) -> float | None:
@@ -71,12 +80,17 @@ def evidence(buys: list[tuple[str, pd.Timestamp]], sells: list[tuple[str, pd.Tim
     extra = fallback.sort_index() if fallback is not None and not fallback.empty else None
 
     def close_of(sym: str) -> pd.Series | None:
-        for frame in (px, extra):
-            if frame is not None and sym in frame.columns and frame[sym].notna().any():
-                return pd.to_numeric(frame[sym], errors="coerce")
-        return None
+        # Both frames, per symbol: a name whose closes in `prices` stop when it left the list has its
+        # later ones in `fallback`. Taking the first frame that had the symbol at all cut its window
+        # short, and the trade fell out of the means unnamed (S264 C05-045).
+        parts = [pd.to_numeric(f[sym], errors="coerce") for f in (px, extra)
+                 if f is not None and sym in f.columns and f[sym].notna().any()]
+        if not parts:
+            return None
+        return parts[0] if len(parts) == 1 else parts[0].combine_first(parts[1])
 
     unpriced: list[str] = []
+    unmeasured: list[str] = []
 
     def run(rows, n):
         out = []
@@ -86,7 +100,10 @@ def evidence(buys: list[tuple[str, pd.Timestamp]], sells: list[tuple[str, pd.Tim
                 if s not in unpriced:
                     unpriced.append(s)
                 continue
-            out.append(_ahead(c, market, d, n))
+            got = _ahead(c, market, d, n)
+            if got is None and n == MONTH and _window_over(market, d, n) and s not in unmeasured:
+                unmeasured.append(s)
+            out.append(got)
         return [x for x in out if x is not None]
     b1, s1 = run(buys, MONTH), run(sells, MONTH)
     if not b1 or not s1:
@@ -97,7 +114,7 @@ def evidence(buys: list[tuple[str, pd.Timestamp]], sells: list[tuple[str, pd.Tim
     dates = [d for _, d in buys] + [d for _, d in sells]
     return SwapEvidence(len(b1), len(s1), float(np.mean(b1)) * 100, float(np.mean(s1)) * 100,
                         float(np.mean(b3)) * 100 if b3 else None, float(np.mean(s3)) * 100 if s3 else None,
-                        rebought, min(dates), max(dates), tuple(sorted(unpriced)))
+                        rebought, min(dates), max(dates), tuple(sorted(unpriced)), tuple(sorted(unmeasured)))
 
 
 def from_record(history: dict, prices: pd.DataFrame, market: pd.Series,

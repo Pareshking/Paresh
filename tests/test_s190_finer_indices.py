@@ -1,10 +1,14 @@
 """S190: each finer NSE index is paired with the ranked stocks of its NSE industry or basic industry."""
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 
 from src.engine import sectors_page as sp
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def _prices(n_syms: int, days: int = 400) -> pd.DataFrame:
@@ -54,7 +58,7 @@ def test_the_committed_pairing_names_finer_indices_of_the_sector_map_only():
 
 
 def test_the_pairing_labels_exist_in_the_classification_file():
-    cls = pd.read_csv("data/reference/nse_classification.csv", dtype=str)
+    cls = pd.read_csv(ROOT / "data" / "reference" / "nse_classification.csv", dtype=str)
     col = {"NSE_Industry": "Industry", "NSE_Basic_Industry": "Basic_Industry"}
     for r in sp.finer_map().itertuples():
         for lab in r.labels.split(";"):

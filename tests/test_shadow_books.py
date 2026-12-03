@@ -6,6 +6,7 @@ traded. The live records and the Recommendation must not move because of them.
 from __future__ import annotations
 
 import importlib.util
+import re
 from pathlib import Path
 
 import numpy as np
@@ -122,7 +123,57 @@ def test_the_monthly_job_freezes_both_books_after_the_live_records():
     i = names.index("Freeze the near-high and breadth shadow records")
     assert names.index("Freeze the shadow record") < i < names.index("Commit the ledger")
     run = steps[i]["run"]
-    assert "--shadow \"$BOOK\"" in run and "high90 breadth_long" in run and "|| echo" in run
+    assert "--shadow \"$BOOK\"" in run and "high90 breadth_long" in run and '|| echo "::warning::Shadow record $BOOK' in run
+
+
+# ── Every book, from SHADOWS itself (S264 T04-007) ──
+# The step tests above read the workflow's text for the books they name; these take the books from SHADOWS, so a
+# book added there and left out of the monthly job, or set up from another book's settings, fails here. A shadow
+# step that fails does not fail the job (the live records are committed after it), by design: it leaves a
+# ::warning:: annotation naming the book on the run's summary page.
+
+def _shadow_steps() -> dict[str, tuple[str, str]]:
+    """{book key: (step name, run)} for each monthly-job step that freezes a shadow book."""
+    wf = yaml.safe_load((ROOT / ".github" / "workflows" / "monthly_track_record.yml").read_text(encoding="utf-8"))
+    out: dict[str, tuple[str, str]] = {}
+    for step in wf["jobs"]["freeze"]["steps"]:
+        run = step.get("run", "")
+        if "update_track_record.py --shadow" not in run:
+            continue
+        loop = re.search(r"for BOOK in ([\w ]+); do", run)
+        keys = loop.group(1).split() if loop else (re.findall(r"--shadow ([a-z0-9_]+)", run) or ["recommendation"])
+        out.update({k: (step["name"], run) for k in keys})
+    return out
+
+
+def _closes_and_members():
+    idx = pd.bdate_range("2026-01-01", "2026-12-31")
+    px = pd.DataFrame({f"S{i}": np.linspace(100, 90 + i, len(idx)) for i in range(150)}, index=idx)
+    members = {"schema_version": 2, "index": "nifty_500",
+               "baseline": {"date": "2025-12-31", "symbols": list(px.columns)}, "changes": [], "aliases": {}}
+    return px, members, pd.Series(np.linspace(100, 120, len(idx)), index=idx)
+
+
+@pytest.mark.parametrize("key", sorted(SHADOWS))
+def test_every_book_is_set_up_from_its_own_settings_and_frozen_by_the_monthly_job(key):
+    book, mod = SHADOWS[key], _updater()
+    system, ledger, start, cfg = mod.record_setup(SYSTEM_750, shadow=True if key == "recommendation" else key)
+    assert (system, Path(ledger), start, cfg) == (SYSTEM_750, book.ledger_path, book.inception, book.config)
+    cfg["prices"] = "changed"                                      # a copy: the run writes its price basis into it
+    assert book.config.get("prices") != "changed"
+    px, members, curve = _closes_and_members()
+    ledger_doc = {"months": {"2026-12": {"strategy": 0.05}}}
+    lines = mod.add_overlay(ledger_doc, ["2026-12"], book, curve, px, members)
+    assert bool(lines) == bool(book.breadth_rule)
+    assert ("overlay" in ledger_doc["months"]["2026-12"]) == bool(book.breadth_rule)
+    assert ledger_doc["months"]["2026-12"]["strategy"] == 0.05      # the engine's month is never touched
+    steps = _shadow_steps()
+    assert key in steps, f"no step of the monthly job freezes the {key} book"
+    name, run = steps[key]
+    assert re.search(r'\|\| echo "::warning::Shadow record[^"]*freeze failed', run), name
+    wf = yaml.safe_load((ROOT / ".github" / "workflows" / "monthly_track_record.yml").read_text(encoding="utf-8"))
+    names = [s.get("name", "") for s in wf["jobs"]["freeze"]["steps"]]
+    assert names.index("Freeze newly closed months") < names.index(name) < names.index("Commit the ledger")
 
 
 def test_at_full_exposure_the_overlay_is_the_engines_own_month_first_month_included():
@@ -170,7 +221,7 @@ def test_the_monthly_job_freezes_skip5_after_the_other_shadows():
     i = names.index("Freeze the skip-5 shadow record")
     assert names.index("Freeze the near-high and breadth shadow records") < i < names.index("Commit the ledger")
     run = steps[i]["run"]
-    assert "--shadow skip5" in run and "|| echo" in run
+    assert "--shadow skip5" in run and '|| echo "::warning::Shadow record skip5' in run
 
 
 # ── Loose exits (owner, 28 Nov 2026: "Both (a) and (b) as separate shadows"; TODO S243) ──
@@ -207,6 +258,6 @@ def test_the_monthly_workflow_freezes_the_loose_exit_books_without_failing_the_j
     text = (Path(__file__).resolve().parents[1] / ".github/workflows/monthly_track_record.yml").read_text()
     step = text[text.index("Freeze the loose-exit shadow records"):]
     step = step[: step.index("- name:", 10)] if "- name:" in step[10:] else step
-    assert "loose_exit loose_exit_skip5" in step and "--shadow" in step and "|| echo" in step
+    assert "loose_exit loose_exit_skip5" in step and "--shadow" in step and '|| echo "::warning::Shadow record $BOOK' in step
     assert text.index("Freeze the skip-5 shadow record") < text.index("Freeze the loose-exit shadow records") \
         < text.index("Commit the ledger")

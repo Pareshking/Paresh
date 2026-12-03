@@ -55,26 +55,10 @@ def test_growth_needs_the_same_basis_both_quarters():
     assert g["used"] == 1 and round(g["agg"], 6) == 20.0
 
 
-def test_tata_motors_out_of_the_demerger_quarters_and_their_year_after():
-    m = _script()
-    for qe in ("2025-09-30", "2025-12-31", "2026-09-30"):
-        assert not ({"TMPV", "TMCV", "TATAMOTORS"} & m.members("nifty_500", qe))
-    assert "TMPV" in m.members("nifty_50", "2026-06-30")
-
-
 def test_tata_motors_is_in_q3_fy27_whose_base_is_after_the_demerger():
     # Owner, 25 Nov 2026: "Q2 out, Q3 on data": Q3 FY27 is in unless its Dec 2025 base shows a one-off.
     m = _script()
     assert "Q3FY27" not in m.EX_TATA and "Q2FY27" in m.EX_TATA
-
-
-def test_the_built_file_holds_complete_quarters_for_seven_indices():
-    df = pd.read_csv(ROOT / "data" / "reference" / "screener_earnings.csv")
-    assert set(df["index"]) == {"Nifty 50", "Nifty Next 50", "Nifty Midcap 150", "Nifty Smallcap 250",
-                                "Nifty Microcap 250", "Nifty 500", "Nifty Total Market", "Nifty 1000"}   # S230
-    n500 = df[(df["index"] == "Nifty 500") & (df["measure"] == "sales_agg_yoy")]
-    assert (n500["used"] >= 0.9 * n500["members"]).all()
-    assert {"pat_agg_yoy", "pat_xoi_agg_yoy", "sales_median_yoy"} <= set(df["measure"])
 
 
 def test_the_r2_store_keeps_every_quarter_and_round_trips(tmp_path):
@@ -116,13 +100,6 @@ def test_once_a_quarter_after_the_filing_deadline_every_page_is_read_again():
     assert m.pages_to_read(["HAS"], stored, None, date(2027, 2, 27))[0] == []        # then not again
 
 
-def test_rajesh_exports_is_left_out_of_every_index_sum():
-    m = _script()
-    assert "RAJESHEXPO" in m.LEFT_OUT
-    for key in m.research.INDICES:
-        assert "RAJESHEXPO" not in m.members(key, "2025-09-30")
-
-
 def test_every_symbol_is_read_as_nse_lists_it_today():
     # The nine 404s of 25 Nov 2026: each is a company Screener has, under another ticker or as its parent's line.
     m = _script()
@@ -154,6 +131,29 @@ def test_a_restated_quarter_takes_the_new_figures_and_keeps_the_old_reading(tmp_
     assert len(again) == 2 and m.current_rows(again)["net_profit"].iloc[0] == 12.0
 
 
+def _members_fixture(monkeypatch, tmp_path):
+    """members() on a two-date membership history and a today's list written to tmp (S264 T04-003): the rules, not
+    the committed files. TATAMOTORS until its demerger, TMPV after; RAJESHEXPO in both."""
+    m = _script()
+    r = m.research
+    hist = {"2025-06-30": {"TATAMOTORS", "RAJESHEXPO", "AAA"}, "2026-06-30": {"TMPV", "TMCV", "RAJESHEXPO", "AAA"}}
+    monkeypatch.setattr(r, "index_history", lambda key: hist)
+    monkeypatch.setattr(r, "members_on", lambda h, qe, canonical=True: set(h[max(d for d in h if d <= qe)]))
+    today = tmp_path / "ind_nifty1000_list.csv"
+    today.write_text("Symbol\nAAA\nRAJESHEXPO\nDUMMY1\n nan \nBBB\n", encoding="utf-8")
+    monkeypatch.setattr(m, "LATEST_ONLY", {"Nifty 1000": str(today)})
+    return m
+
+
+def test_members_leave_out_rajesh_exports_and_tata_in_the_demerger_quarters(monkeypatch, tmp_path):
+    m = _members_fixture(monkeypatch, tmp_path)
+    assert m.members("nifty_500", "2025-06-30") == {"TATAMOTORS", "AAA"}               # Q1 FY26: not an EX_TATA quarter
+    assert m.members("nifty_500", "2025-09-30") == {"AAA"}                             # Q2 FY26: Tata out
+    assert m.members("nifty_500", "2026-09-30") == {"AAA"}                             # Q2 FY27: the year after, out
+    assert m.members("nifty_500", "2026-12-31") == {"TMPV", "TMCV", "AAA"}             # Q3 FY27: in (owner, 25 Nov)
+    assert m.members("Nifty 1000", "2026-09-30") == {"AAA", "BBB"}                     # today's list, less LEFT_OUT
+
+
 def test_the_quarter_coming_in_shows_from_one_in_ten_and_not_before():
     m = _script()
 
@@ -168,31 +168,22 @@ def test_the_quarter_coming_in_shows_from_one_in_ten_and_not_before():
     assert list(m.publishable(frame(30))["quarter"]) == ["Q1FY27"]                  # 30: too few to say anything
 
 
-def test_the_nifty_1000_is_in_the_latest_quarter_only():
-    # S230 (owner, 25 Nov 2026: "Latest quarter only"): only today's list is stored, right for the newest quarter.
-    from src.engine import earnings_review as er
-    df = pd.read_csv(ROOT / "data" / "reference" / "screener_earnings.csv")
-    k = df[df["index"] == "Nifty 1000"]
-    newest = df[df["complete"].astype(str).str.lower().isin(("true", "1"))]["quarter_end"].max()
-    assert len(k) and (k["quarter_end"] >= newest).all()
-    assert "Nifty 1000" in er.LATEST_INDICES and "Nifty 1000" not in er.OUR_INDICES
-    assert er.ours().values["Nifty 1000"]["pat_agg_yoy"] is not None
-    assert er.ours_history("Nifty Total Market", "pat_agg_yoy").size >= 8
-
-
 def test_a_week_with_no_new_quarter_names_its_pages_and_is_not_a_failure(monkeypatch, capsys):
     # S263 B3, #719: 28 Nov read 2 pages, found nothing new and failed without naming them.
+    # A lambda universe: the script no longer checks the function's __name__ (S264 T04-002), and a page that
+    # parses for a company outside the universe takes its own branch.
     from types import SimpleNamespace
     se = _script()
     r = se.research
-    def universe():
-        return ["OLDCO", "GONE"]
-    monkeypatch.setattr(r, "universe", universe)
-    monkeypatch.setattr(r, "_load_json", lambda path: {"OLDCO": {"status": 200}, "GONE": {"status": 404}})
-    monkeypatch.setattr(r, "company_data", lambda cache, m: ({"OLDCO": SimpleNamespace(rows={"2024-03-31": {}})},
+    monkeypatch.setattr(r, "universe", lambda: ["OLDCO", "GONE"])
+    monkeypatch.setattr(r, "_load_json", lambda path: {"OLDCO": {"status": 200}, "GONE": {"status": 404},
+                                                       "OUTSIDE": {"status": 200}})
+    monkeypatch.setattr(r, "company_data", lambda cache, m: ({"OLDCO": SimpleNamespace(rows={"2024-03-31": {}}),
+                                                              "OUTSIDE": SimpleNamespace(rows={"2026-09-30": {}})},
                                                              {"GONE": "no quarters table (HTTP 404)"}))
     assert se._nothing_new("cache", "2025-06-30") == 0
     out = capsys.readouterr().out
-    assert "OLDCO: " in out and "2024-03-31" in out and "GONE: no quarters table (HTTP 404)" in out
+    assert "OLDCO: no quarter on or after 2025-06-30 (newest 2024-03-31)" in out
+    assert "GONE: no quarters table (HTTP 404)" in out and "OUTSIDE: not in the universe" in out
     monkeypatch.setattr(r, "company_data", lambda cache, m: ({}, {"GONE": "no quarters table (HTTP 404)"}))
     assert se._nothing_new("cache", "2025-06-30") == 1

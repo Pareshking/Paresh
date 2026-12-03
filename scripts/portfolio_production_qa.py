@@ -4,10 +4,15 @@ Runs after the general V1 production QA against the same deployed Streamlit app.
 Captures the Portfolio page at the two viewports that matter most for the UX
 review and records simple, deterministic contract checks:
 - page renders without runtime exception
-- canonical Portfolio history does not expose pre-inception 2022 records
-- grouped Performance/Activity history navigation is present
+- the record starts at the 750's inception in data/track_record.json: the header's "Since <date>" is its first day
+  and the Calendar returns grid's first year is its year, so no pre-inception month is shown
+- the history cards (Equity, drawdown & risk; Calendar returns; Trades; Trade history) are present
 - the canonical Current Book table is present
 - mobile has no material horizontal overflow
+
+(S264 C11-037: the record check was `"2022" in body`, which failed on any 2022 on the page, such as a year in a note, and passed
+a pre-inception month dated otherwise; a check that "+42.4%" was absent would have failed a real +42.4%. The
+Performance/Activity navigation this listed was replaced by the cards in #304.)
 
 This is intentionally a visual-evidence supplement, not a second accounting engine.
 """
@@ -18,6 +23,7 @@ import re
 import os
 import sys
 import time
+from datetime import date
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -35,6 +41,33 @@ VIEWPORTS = {
 }
 READY_TIMEOUT_S = 420
 POLL_S = 5
+# The page opens on the Nifty 750, whose record this is. Read with the standard library: the QA job installs no pandas.
+TRACK_RECORD = Path(__file__).resolve().parents[1] / "data" / "track_record.json"
+_MON = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
+
+def record_start(path: Path = TRACK_RECORD) -> date:
+    """The first day of the record: its inception month ("2026-01")."""
+    year, month = json.loads(path.read_text(encoding="utf-8"))["inception"].split("-")
+    return date(int(year), int(month), 1)
+
+
+def record_checks(body_folded: str, years: list[int], start: date) -> dict:
+    """The page's record starts where the track record does: "Since 1 Jan 2026" (glossary 7, the header and its
+    tile, formats.since) and a Calendar returns grid whose first year is the inception's, so none before it."""
+    shown = f"{start.day} {_MON[start.month - 1]} {start.year}"
+    return {
+        "record_start": shown,
+        "record_start_stated": f"since {shown}".casefold() in body_folded,
+        "calendar_years": years,
+        "calendar_starts_at_inception": bool(years) and min(years) == start.year,
+    }
+
+
+def calendar_years(frame) -> list[int]:
+    """The year rows of the Calendar returns grid (portfolio_page.calendar_html); the ghost row for next year left out."""
+    texts = frame.locator("table.pf-grid tr.pf-yr:not(.pf-ghost) > th").all_inner_texts()
+    return [int(m.group(0)) for t in texts if (m := re.match(r"\d{4}", t.strip()))]
 
 
 def wait_ready(page):
@@ -182,11 +215,11 @@ def main() -> int:
                         # always-visible cards.
                         "history_cards_present": all(c in body_folded for c in (
                             "equity, drawdown & risk", "calendar returns", "trades", "trade history")),
-                        "pre_inception_2022_visible": "2022" in body,
                         "runtime_exception": bool(exception),
                         "horizontal_overflow_px": overflow,
                         "body_chars": len(body),
                     }
+                    checks.update(record_checks(body_folded, calendar_years(frame), record_start()))
                     report["viewports"][name] = checks
 
                     if not checks["current_book_present"]:
@@ -201,9 +234,14 @@ def main() -> int:
                         report["failures"].append(
                             f"{name}: Equity / Calendar / Trades / Trade history sections missing"
                         )
-                    if checks["pre_inception_2022_visible"]:
+                    if not checks["record_start_stated"]:
                         report["failures"].append(
-                            f"{name}: visible Portfolio content contains 2022"
+                            f"{name}: the page does not say the record starts on {checks['record_start']}"
+                        )
+                    if not checks["calendar_starts_at_inception"]:
+                        report["failures"].append(
+                            f"{name}: Calendar returns years {checks['calendar_years']}, expected the first to be "
+                            f"{checks['record_start'][-4:]}"
                         )
                     if checks["runtime_exception"]:
                         report["failures"].append(
@@ -229,7 +267,6 @@ def main() -> int:
                         "equity_mtd_gap_present": bool(GAP_LINE.search(body_folded)),
                         "calendar_grid_present": "calendar returns" in body_folded,
                         "calendar_live_month_marked": bool(re.search(r"\b[a-z]{3} so far\b", body_folded)),
-                        "cumulative_42pct_visible": "+42.4%" in body,
                     }
                     # The night the month's book is bought it has no figure yet, and the tile says so (S263,
                     # 2 Dec 2026: run 46784270346 read that night as an incomplete summary).
@@ -243,8 +280,6 @@ def main() -> int:
                         report["failures"].append(f"{name}: Equity card MTD summary is incomplete")
                     if not (mtd_checks["calendar_grid_present"] and mtd_checks["calendar_live_month_marked"]):
                         report["failures"].append(f"{name}: Calendar card live-month evidence is incomplete")
-                    if mtd_checks["cumulative_42pct_visible"]:
-                        report["failures"].append(f"{name}: page still exposes the old cumulative +42.4% headline")
 
                     page.screenshot(
                         path=str(OUT / f"{name}.png"),

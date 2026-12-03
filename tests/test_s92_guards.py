@@ -263,7 +263,29 @@ def test_the_freeze_uses_the_per_month_fingerprint_function_correctly():
     rebuild log stored the function itself (unwritable JSON) and the price-basis test
     compared strings with it (always False, so price_basis was always dropped)."""
     from pathlib import Path
-    src = (Path(__file__).resolve().parents[1] / "scripts" / "update_track_record.py").read_text()
-    assert '"config": fingerprint,' not in src
-    assert "configs <= {fingerprint}" not in src
-    assert 'fingerprint(pd.Period(k, freq="M"))' in src
+    src = (Path(__file__).resolve().parents[1] / "scripts" / "update_track_record.py").read_text(encoding="utf-8")
+    loose, calls = _fingerprint_uses(src)
+    assert not loose, f"fingerprint used as a value, not called, on lines {loose}"
+    assert calls >= 3          # the per-month freeze, the rebuild log and the price-basis check
+
+
+def _fingerprint_uses(src: str) -> tuple[list[int], int]:
+    """(lines where `fingerprint` is read but not called, number of calls), from the syntax tree.
+
+    Handing the function on by keyword (`fingerprint=fingerprint`) is how it reaches the archive step.
+    Any other bare read (a dict value, a set member, a comparison) stores or compares the function,
+    the 8 Nov 2026 fault (S264 T03-025: this was three greps for two spellings of it)."""
+    import ast
+
+    tree = ast.parse(src)
+    allowed = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call):
+            if isinstance(node.func, ast.Name) and node.func.id == "fingerprint":
+                allowed.add(id(node.func))
+            allowed.update(id(k.value) for k in node.keywords if k.arg == "fingerprint")
+    names = [n for n in ast.walk(tree) if isinstance(n, ast.Name) and n.id == "fingerprint"
+             and isinstance(n.ctx, ast.Load)]
+    calls = sum(1 for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)
+                and n.func.id == "fingerprint")
+    return sorted(n.lineno for n in names if id(n) not in allowed), calls

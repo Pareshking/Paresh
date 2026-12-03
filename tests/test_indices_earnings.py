@@ -4,12 +4,45 @@ from __future__ import annotations
 
 import pandas as pd
 
+import pytest
+
 from src.engine import earnings_review as er
 from src.ui.views import indices_view as iv
 
 
+def _nse_upto(quarter_end: str) -> pd.DataFrame:
+    """NSE's review file cut at a quarter, so the hand-checked figures stay checked when NSE's next issue is added
+    (S264 T02-003: these tests read "the latest" quarter and pinned it)."""
+    df = er.load()
+    assert df is not None and not df.empty
+    return df[df["quarter"].map(er.quarter_end) <= pd.Timestamp(quarter_end)]
+
+
+def _ours_frame() -> pd.DataFrame:
+    """A small file in our calculation's shape (scripts/screener_earnings.py): two complete quarters for every
+    index, each index with values of its own (profit 10 + k, revenue 20 + k, k its place), reported k + 40 of 50."""
+    rows = []
+    for q, qe in (("Q1FY27", "2026-06-30"), ("Q2FY27", "2026-09-30")):
+        for k, name in enumerate(er.LATEST_INDICES):
+            for m, v in ((f"{er.PROFIT}_agg_yoy", 10.0 + k), (f"{er.PROFIT}_median_yoy", 5.0 + k),
+                         ("sales_agg_yoy", 20.0 + k), ("sales_median_yoy", 3.0 + k)):
+                rows.append({"quarter": q, "quarter_end": qe, "index": name, "measure": m, "value_pct": v,
+                             "members": 50, "size": 50, "used": 40 + k, "complete": True, "scope": "all",
+                             "as_of": "2026-11-28"})
+    return pd.DataFrame(rows)
+
+
+@pytest.fixture
+def ours_file(monkeypatch):
+    """er.ours() and the page's quarter tables read the fixture instead of the weekly-rewritten file."""
+    frame = _ours_frame()
+    real = er.load
+    monkeypatch.setattr(er, "load", lambda path=er.PATH: frame if path == er.OURS_PATH else real(path))
+    return frame
+
+
 def test_latest_is_the_newest_quarter_with_its_own_issue():
-    lt = er.latest()
+    lt = er.latest(_nse_upto("2026-06-30"))
     assert lt is not None
     assert lt.quarter == "Q1FY27" and lt.published == pd.Timestamp("2026-09-16")
     v = lt.values
@@ -29,10 +62,14 @@ def test_a_quarter_filled_from_a_later_issue_is_not_the_latest():
     assert er.latest(df).quarter == "Q1FY27"
 
 
-def test_the_section_shows_our_calculation_for_six_indices_and_names_its_source():
+def test_the_section_shows_our_calculation_for_every_index_and_names_its_source(ours_file):
     lt = er.ours()
-    assert lt is not None and set(lt.values) == set(er.LATEST_INDICES)
+    assert lt is not None and lt.quarter == "Q2FY27" and set(lt.values) == set(er.LATEST_INDICES)
     html = iv.section_earnings(lt)[0]
+    # Each index's row carries its own figures (all eight, S264 T02-003: the name said six).
+    for k, name in enumerate(er.LATEST_INDICES):
+        row = html.split(f'<th scope="row">{iv._short(name)}</th>')[1].split("</tr>")[0]
+        assert f">+{10 + k:.1f}%<" in row and f">+{20 + k:.1f}%<" in row and f">{40 + k} of 50<" in row, name
     q = er.quarter_label(lt.quarter)
     assert q in html and "Our calculation from companies&#x27; reported results" in html and "last updated" in html
     assert "Screener" not in html and "Saturday" not in html          # owner, 25 Nov 2026: no source, no schedule
@@ -56,10 +93,11 @@ def test_no_file_no_section():
 
 
 def test_history_runs_every_quarter_from_q1_fy22_with_q3_fy26_ex_tata_motors():
-    h = er.history("Nifty 500", "pat_agg_yoy")
+    upto = _nse_upto("2026-06-30")
+    h = er.history("Nifty 500", "pat_agg_yoy", upto)
     assert len(h) == 21 and h.index[0] == pd.Timestamp("2021-06-30") and h.index[-1] == pd.Timestamp("2026-06-30")
     assert h[pd.Timestamp("2025-12-31")] == 18.2                     # ex-Tata Motors (owner, 25 Nov 2026); 15.9 with it
-    assert er.history("Nifty 50", "pat_agg_yoy")[pd.Timestamp("2025-12-31")] == 12.8
+    assert er.history("Nifty 50", "pat_agg_yoy", upto)[pd.Timestamp("2025-12-31")] == 12.8
     assert er.quarter_end("Q4FY26") == pd.Timestamp("2026-03-31") and er.quarter_end("Q3FY26") == pd.Timestamp("2025-12-31")
 
 
@@ -80,14 +118,23 @@ def test_the_heading_rounds_as_the_table_does():
                                                  "the median company's profit rose 21.0%.")
 
 
-def test_the_latest_table_counts_companies_reported_against_the_index_size():
+def test_the_latest_table_counts_companies_reported_against_the_index_size(ours_file):
     # Owner, 25 Nov 2026: "we can show how many companies out of universe reported".
     lt = er.ours()
     assert set(lt.reported) == set(er.LATEST_INDICES)
-    used, size = lt.reported["Nifty 50"]
-    assert size == 50 and 0 < used <= 50                              # the index's size, before Tata Motors is left out
+    assert lt.reported["Nifty 50"] == (40, 50)
     html = iv.section_earnings(lt)[0]
-    assert "Companies reported" in html and f"{used} of 50" in html
+    assert "Companies reported" in html and "40 of 50" in html
+
+
+@pytest.mark.live_data
+def test_the_shipped_file_counts_the_nifty_50_against_its_size():
+    """A check of data/reference/screener_earnings.csv (rewritten weekly), not of the code: the Nifty 50 is
+    counted against its 50, before Tata Motors is left out."""
+    lt = er.ours()
+    assert lt is not None and set(lt.reported) == set(er.LATEST_INDICES)
+    used, size = lt.reported["Nifty 50"]
+    assert size == 50 and 0 < used <= 50
 
 
 def test_the_quarter_coming_in_has_its_own_block_and_stays_out_of_the_finished_tables():

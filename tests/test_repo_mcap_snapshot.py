@@ -5,7 +5,7 @@ archive itself. The repo-side file is the only fallback: the yfinance layers
 were removed with Yahoo (owner, 2026-10-02). The sync runs on GitHub Actions, where NSE is
 reachable, and leaves its result in the repository.
 """
-import importlib
+from pathlib import Path
 
 import pandas as pd
 import pytest
@@ -15,10 +15,13 @@ from src.core.config import REPO_MCAP_FILE
 
 @pytest.fixture
 def loader(tmp_path, monkeypatch):
-    """mcap_loader with every on-disk cache pointed at an empty tmp dir."""
+    """mcap_loader with every on-disk cache pointed at an empty tmp dir.
+
+    Patched, not reloaded: a reload left modules that had imported a name from mcap_loader holding the
+    old function while sys.modules held a new module, so a later monkeypatch could miss the caller's
+    object (S264 T03-015). The loader keeps no module-level cache that a reload would clear."""
     import src.loaders.mcap_loader as ml
 
-    importlib.reload(ml)
     monkeypatch.setattr(ml, "MCAP_PR_FILE", str(tmp_path / "pr.parquet"))
     # No network in tests: the live PR walk must find nothing.
     monkeypatch.setattr(ml, "_fetch_mcap_from_pr_zip", lambda *a, **k: {})
@@ -86,7 +89,7 @@ def test_there_is_no_yahoo_layer():
 
     assert not hasattr(ml, "_fetch_mcaps_yfinance")
     assert not hasattr(ml, "fetch_mcaps_from_yfinance")
-    assert "yfinance" not in open(ml.__file__, encoding="utf-8").read()
+    assert "yfinance" not in Path(ml.__file__).read_text(encoding="utf-8")
 
 
 def test_the_packs_newer_copy_is_read_as_on_dashboard_and_portfolio(loader, tmp_path, monkeypatch):

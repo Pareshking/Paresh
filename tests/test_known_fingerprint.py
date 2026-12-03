@@ -73,15 +73,33 @@ def test_market_questions_key_names_the_columns_taken():
     assert _columns_key(other, ["A", "B"]) != _columns_key(df, ["A", "B"])
 
 
+def _called(path) -> set[str]:
+    """The names a module calls (f(...) or x.f(...)), read from its syntax tree: an import alone is not a call."""
+    import ast
+    out = set()
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+        if isinstance(node, ast.Call):
+            f = node.func
+            out.add(f.id if isinstance(f, ast.Name) else getattr(f, "attr", ""))
+    return out
+
+
 def test_the_five_pages_read_the_recorded_fingerprint():
+    """Wiring checks on the source (S264 T02-004): what the recorded fingerprint does is tested above
+    (test_market_questions_key_names_the_columns_taken and the remember/known tests); these say only
+    that each page calls known_fingerprint and none calls price_fingerprint. A call in a dead branch
+    would still pass."""
     views = ["dashboard_home_view", "market_view", "sector_view", "ranking_view", "market_questions_view"]
     for name in views:
-        src = (ROOT / "src" / "ui" / "views" / f"{name}.py").read_text(encoding="utf-8")
-        assert not re.search(r"\bprice_fingerprint\(", src), f"{name} hashes a price frame itself"
-        assert "known_fingerprint(" in src, name
+        path = ROOT / "src" / "ui" / "views" / f"{name}.py"
+        calls = _called(path)
+        assert "price_fingerprint" not in calls, f"{name} hashes a price frame itself"
+        assert "known_fingerprint" in calls, name
+        assert not re.search(r"\bprice_fingerprint\(", path.read_text(encoding="utf-8")), name
 
 
 def test_app_records_both_frames_it_hashes_once():
+    """A wiring check on app.py's text (S264 T02-004): the behaviour of remember_fingerprint is tested above."""
     src = (ROOT / "app.py").read_text(encoding="utf-8")
     assert "pipeline.remember_fingerprint(adj_close, _adj_close_hash)" in src
     assert "pipeline.remember_fingerprint(deep_view, deep_fingerprint)" in src

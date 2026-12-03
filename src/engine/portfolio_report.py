@@ -168,7 +168,7 @@ class Risk:
 
 
 def _risk(b: pd.Series, m: pd.Series, label: str) -> Risk | None:
-    x = pd.concat([b.pct_change(), m.pct_change()], axis=1, join="inner").dropna()
+    x = pd.concat([b.pct_change(fill_method=None), m.pct_change(fill_method=None)], axis=1, join="inner").dropna()
     if len(x) < 20:
         return None
     x.columns = ["b", "m"]
@@ -183,8 +183,15 @@ RISK_MIN_SESSIONS = 21
 
 
 def risk(book: pd.Series, market: pd.Series) -> list[Risk]:
-    """Since start; from the record's second year also the last 12 months and each calendar year."""
-    b, m = _clean(book), _clean(market).reindex(_clean(book).index).ffill()
+    """Since start; from the record's second year also the last 12 months and each calendar year.
+
+    The market is read on the book's sessions without filling: a session whose index close is not
+    published yet is left out of both sides. Carried forward, it counted as a 0% market day, which
+    lowered the market's volatility and beta and raised the tracking error -- the stale close
+    `periods` refuses for "Today" (S264 C05-034: with the index one session behind on 3 Dec 2026,
+    the record read beta 0.981 for 0.983)."""
+    b = _clean(book)
+    m = _clean(market).reindex(b.index)
     if len(b) < RISK_MIN_SESSIONS:
         return []
     start, end = b.index[0], b.index[-1]
@@ -195,7 +202,7 @@ def risk(book: pd.Series, market: pd.Series) -> list[Risk]:
         for y in sorted(set(b.index.year)):
             yb = b.loc[pd.Timestamp(year=y - 1, month=12, day=31):pd.Timestamp(year=y, month=12, day=31)]
             if yb.index[-1].year == y and len(yb) > 21:
-                out.append(_risk(yb, m.reindex(yb.index).ffill(), str(y) + ("" if y < end.year else ", so far")))
+                out.append(_risk(yb, m.reindex(yb.index), str(y) + ("" if y < end.year else ", so far")))
     return [r for r in out if r is not None]
 
 
@@ -349,11 +356,13 @@ def trades_table(trades: pd.DataFrame, tradebook: pd.DataFrame, sessions: pd.Dat
         eout = None if open_ else _date(t.get("Exit Date"))
         xs = None if open_ else (_date(t.get("Exit Signal Date")) or before(eout))
         xr = t.get("Exit Rank")
+        # None for a live-month row without an entry date (model_record.with_live_month), which int() refused (S264 C05-036).
+        held = pd.to_numeric(t.get("Holding (Days)"), errors="coerce")
         sec = t.get("Sector")
         rows.append([sym, sec if isinstance(sec, str) and sec else (industry or {}).get(sym, ""),
                      es, ein, float(t["Entry Price"]), er, ew,
                      xs, eout, float(t["Exit Price"]) if pd.notna(t.get("Exit Price")) else None,
-                     int(xr) if pd.notna(xr) else None, float(t["Return %"]) * 100, int(t["Holding (Days)"]),
+                     int(xr) if pd.notna(xr) else None, float(t["Return %"]) * 100, int(held) if pd.notna(held) else None,
                      "Still held" if open_ else str(t.get("Reason for Exit", "")), "Open" if open_ else "Closed"])
     out = pd.DataFrame(rows, columns=TRADE_FIELDS)
     return out.sort_values(["Status", "Exit date", "Entry date"], ascending=[False, False, False], na_position="first").reset_index(drop=True)

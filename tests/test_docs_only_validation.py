@@ -10,7 +10,6 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 WF = ROOT / ".github" / "workflows" / "v1-full-validation.yml"
@@ -18,7 +17,7 @@ GATE = "steps.scope.outputs.light != 'true'"
 
 
 def _steps():
-    yaml = pytest.importorskip("yaml")
+    import yaml  # pinned in requirements.txt; a skip would hide its loss
     return yaml.safe_load(WF.read_text(encoding="utf-8"))["jobs"]["validate"]["steps"]
 
 

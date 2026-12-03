@@ -8,10 +8,12 @@ import src.engine.pipeline  # noqa: F401  (pipeline first: it and momentum impor
 from src.engine.rank_history import month_books, snapshots
 
 IDX = pd.bdate_range("2024-10-01", "2026-03-31")
-rng = np.random.default_rng(3)
 
 
 def _prices():
+    """The same prices on every call: a module-level generator gave each test a different draw
+    depending on which tests ran first (-k, xdist, order; S264 T03-012)."""
+    rng = np.random.default_rng(3)
     n, cols = len(IDX), [f"S{c}" for c in "ABCDEFGH"]
     drift = np.linspace(0.0012, 0.0002, len(cols))          # SA strongest, SH weakest
     r = rng.normal(0, 0.004, (n, len(cols))) + drift

@@ -1489,8 +1489,9 @@ def render_home_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmark_c
     # Today's weights, Portfolio's Weight column, so "the book by size" is the same "now" as Portfolio and Actions (S154).
     w_now = (series.table.set_index("Symbol")["Weight %"] if series is not None and "Weight %" in series.table
              else book.set_index("Symbol")["Weight %"])
+    # Weight % is in percent: said, not guessed from the sum, which misreads a book nearly all in cash (S264 C04-027).
     risk = br.book_risk(w_now, adj_close, mkt_line, eq, volume,
-                        float(series.value) if series is not None else MODEL_BOOK_CAPITAL)
+                        float(series.value) if series is not None else MODEL_BOOK_CAPITAL, percent=True)
     # Volatility and beta as Portfolio shows them: the book's daily series against Nifty Total Market,
     # the same function (S154; the card showed 16.7% and 0.77 from today's weights against the Nifty 500
     # while Portfolio showed 22.7% and 1.0 under the same label, found 21 Nov 2026).

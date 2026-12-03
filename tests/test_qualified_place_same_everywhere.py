@@ -77,11 +77,30 @@ def test_the_stock_pages_peers_read_the_screeners_place():
     assert "5th" in html and "this stock" in html
 
 
-def test_the_stock_page_hands_its_peers_the_book_columns():
-    # The page must build the peers from with_book_columns, not the bare ranking.
-    import inspect
-    src = inspect.getsource(stock_view.render_stock_view)
-    assert "with_book_columns(" in src
+def test_the_stock_page_hands_its_peers_the_book_columns(monkeypatch):
+    """The page must build the peers from with_book_columns, not the bare ranking.
+
+    The real stock page is rendered (tests/_stock_page_probe_app.py, ?stock=S3) and the frame it
+    hands sl.peers is read (S264 T03-002: this checked only that "with_book_columns(" appeared in
+    render_stock_view's source, which a page passing the bare rank_df to peers also meets)."""
+    from pathlib import Path
+
+    from streamlit.testing.v1 import AppTest
+
+    from src.loaders import nse_long
+    from src.ui import stock_lines as sl
+
+    # The page's chart reads the long NSE file; the suite is offline, so it answers "no file" here.
+    monkeypatch.setattr(nse_long, "load_columns", lambda *a, **k: None)
+    seen: list[pd.DataFrame] = []
+    real = sl.peers
+    monkeypatch.setattr(sl, "peers", lambda frame, row, *a, **k: (seen.append(frame.copy()), real(frame, row, *a, **k))[1])
+    at = AppTest.from_file(str(Path(__file__).parent / "_stock_page_probe_app.py"), default_timeout=180)
+    at.query_params["stock"] = "S3"
+    at.run()
+    assert not at.exception, [e.value[:300] for e in at.exception]
+    assert len(seen) == 1, "the stock page did not build its peers table"
+    assert {"Qualified Rank", "Held"} <= set(seen[0].columns), sorted(seen[0].columns)
 
 
 # ── The stock page's corporate actions: NSE's own list (S184, STOCK_REQUIREMENTS row 38) ──

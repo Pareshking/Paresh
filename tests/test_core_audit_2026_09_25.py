@@ -26,7 +26,7 @@ def test_engine_memo_is_keyed_on_the_applied_corporate_actions():
     import ast
     import pathlib
 
-    tree = ast.parse(pathlib.Path("app.py").read_text(encoding="utf-8"))
+    tree = ast.parse((pathlib.Path(__file__).resolve().parents[1] / "app.py").read_text(encoding="utf-8"))
     fn = next(
         n for n in ast.walk(tree)
         if isinstance(n, ast.FunctionDef) and n.name == "_run_engine_base"

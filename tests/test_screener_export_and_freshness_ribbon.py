@@ -1,4 +1,5 @@
-"""Screener CSV exports every column; the freshness ribbon reports every source.
+"""Screener CSV exports every column. (The footer's freshness ribbon and its tests went with #764, S264 group 5:
+docs/PENDING_DELETIONS.md.)
 
 The CSV previously exported only DISPLAY_COLS -- a screen-layout list -- so the
 file silently omitted Score, the raw composite the entire ranking is sorted by,
@@ -43,12 +44,22 @@ _export_cols = export_columns
 
 
 def test_the_view_exports_through_export_columns():
-    import inspect
+    """The frame the real Screener hands its Export button (tests/_screener_probe_app.py records what goes to the
+    CSV): every ranking column, the screen's columns first, each once. S264 T04-005: this read the view's source
+    for `export_cols = export_columns(view)`, which stays true if another frame goes into the file."""
+    from pathlib import Path
 
-    from src.ui.views import ranking_view
+    from streamlit.testing.v1 import AppTest
 
-    src = inspect.getsource(ranking_view.render_ranking_view)
-    assert "export_cols = export_columns(view)" in src
+    at = AppTest.from_file(str(Path(__file__).parent / "_screener_probe_app.py"), default_timeout=120).run()
+    assert not at.exception, [e.value[:300] for e in at.exception]
+    exported, ranking = at.session_state["probe_export_columns"], at.session_state["probe_rank_columns"]
+    assert set(ranking) <= set(exported), sorted(set(ranking) - set(exported))
+    assert {"Score", "Composite Rank", "ATR", "Persistence"} <= set(exported)
+    assert len(exported) == len(set(exported))
+    shown = [c for c in DISPLAY_COLS if c in exported]
+    assert exported[: len(shown)] == shown
+    assert sorted(at.session_state["probe_export_symbols"]) == [f"S{i}" for i in range(8)]   # the 8 shown
 
 
 def test_export_includes_every_ranking_column(ranked):
@@ -65,8 +76,8 @@ def test_export_is_strictly_wider_than_the_display_list(ranked):
     "52W High", "ATR", "ATR %", "Persistence",
 ])
 def test_previously_dropped_columns_are_exported(ranked, col):
-    if col not in ranked.columns:
-        pytest.skip(f"{col} not produced by this fixture")
+    # A column the engine stops producing fails here (S264 T04-005: it was skipped).
+    assert col in ranked.columns, f"{col}: the ranking no longer produces it"
     assert col in _export_cols(ranked)
 
 

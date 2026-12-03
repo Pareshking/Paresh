@@ -7,7 +7,10 @@ wrote to the real INDICES_LOCAL paths replaced NIFTY NEXT 50 with 40 rows of
 "Co 0,Financial Services,SYM0,EQ,INE000000000", and it reached main.
 
 These assertions are cheap and they fail loudly the moment placeholder data
-lands in a shipped list again.
+lands in a shipped list again. Every list the app or a sync reads is checked: the
+constituent lists, the recorded ones (the Nifty 1000, read by the Screener sync and
+the weekly fill) and the Nano Cap list; a list that is missing fails (S264 T04-009:
+only INDICES_LOCAL was read, and a missing file was left out quietly).
 """
 import csv
 import re
@@ -15,23 +18,26 @@ from pathlib import Path
 
 import pytest
 
-from src.core.config import INDICES_LOCAL
+from src.core.config import INDICES_LOCAL, RECORDED_INDICES_LOCAL
+from src.loaders.extra_universe_loader import LIST_PATH as NANO_LIST
+
+pytestmark = pytest.mark.live_data          # the committed lists under data/indices, rewritten by the syncs
 
 PLACEHOLDER_SYMBOL = re.compile(r"^SYM\d+$")
 PLACEHOLDER_ISIN = re.compile(r"^INE0{6,}\d*$")
 
-_SHIPPED = [
-    (name, Path(path)) for name, path in sorted(INDICES_LOCAL.items())
-    if Path(path).exists()
-]
+_SHIPPED = [(name, Path(path)) for name, path in
+            sorted({**INDICES_LOCAL, **RECORDED_INDICES_LOCAL, "NANO CAP": NANO_LIST}.items())]
 
 
-def test_some_index_lists_are_shipped():
-    assert _SHIPPED, "no constituent files found; the universe cannot be built"
+@pytest.mark.parametrize("name,path", _SHIPPED, ids=[n for n, _ in _SHIPPED])
+def test_every_shipped_index_list_is_on_disk(name, path):
+    assert path.exists(), f"{name}: {path} is missing; the universe cannot be built from it"
 
 
 @pytest.mark.parametrize("name,path", _SHIPPED, ids=[n for n, _ in _SHIPPED])
 def test_no_placeholder_rows_in_a_shipped_index(name, path):
+    assert path.exists(), f"{name}: {path} is missing"
     with path.open(newline="", encoding="utf-8-sig") as fh:
         rows = list(csv.DictReader(fh))
 
@@ -63,6 +69,8 @@ def test_a_shipped_index_is_not_implausibly_small(name, path):
         "NIFTY SMALLCAP 250": 230,
         "NIFTY MICROCAP 250": 230,
         "NIFTY TOTAL MARKET": 700,
+        "NIFTY 1000": 950,
+        "NANO CAP": 300,          # 426 rows on 3 Dec 2026; the list's size moves with its market-cap line
     }.get(name, 1)
     with path.open(newline="", encoding="utf-8-sig") as fh:
         n = sum(1 for _ in csv.DictReader(fh))

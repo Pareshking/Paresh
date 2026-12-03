@@ -49,8 +49,14 @@ def test_symbols_the_store_lacks_are_left_out():
 
 
 def test_the_high_is_the_maximum_over_the_history():
-    snap = build_ath_snapshot(["RELIANCE"], _store({"RELIANCE": 900.0}))
-    assert snap.loc[0, "ATH"] == pytest.approx(900.0)
+    """A peak in the middle of the history, not the last or first close (S264 T01-013: the
+    rising fixture made "the maximum" and "the latest close" the same number)."""
+    store = _store({"RELIANCE": 900.0})
+    close = pd.Series(np.r_[np.linspace(400, 1000, 20), np.linspace(980, 700, 20)], index=IDX)
+    store[("RELIANCE", "Close")] = close
+    snap = build_ath_snapshot(["RELIANCE"], store)
+    assert snap.loc[0, "ATH"] == pytest.approx(1000.0)
+    assert snap.loc[0, "ATHDate"] == str(IDX[19].date())
 
 
 def test_snapshot_records_when_the_peak_happened_and_how_current_it_is():

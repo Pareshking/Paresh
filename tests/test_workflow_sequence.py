@@ -86,17 +86,9 @@ def test_the_sunday_retention_run_applies_its_own_plan_then_audits():
 
 
 def test_the_evidence_bootstrap_passes_the_skip_on_every_publish():
-    """Lives here, not beside the R2 call-budget tests, because it needs yaml.
-
-    PyYAML is NOT in requirements.txt -- it is only ever present as an optional
-    extra of something else -- and the r2-focused job installs requirements.txt
-    alone while running every tests/test_r2_*.py. The assertion is about a
-    workflow anyway, so it belongs with the other workflow tests.
-    """
-    from pathlib import Path
-
-    import yaml
-
+    """Every R2 publish of the evidence bootstrap skips what is already published. It is about a workflow, so it
+    lives with the other workflow tests. (Its old note that PyYAML was not in requirements.txt went stale when
+    pyyaml==6.0.4 was pinned there; S264 T04-020.)"""
     root = Path(__file__).resolve().parents[1]
     doc = yaml.safe_load(
         (root / ".github/workflows/r2-historical-evidence-bootstrap.yml")

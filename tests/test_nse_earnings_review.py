@@ -207,6 +207,12 @@ def test_a_second_statement_that_differs_is_a_conflict():
 
 @pytest.mark.skipif(not os.environ.get("NSE_EARNINGS_PDFS"), reason="the PDFs are not in the repository")
 def test_the_csv_is_what_the_pdfs_give(tmp_path):
+    """A manual audit, not run in CI (S264 T02-014): NSE's review PDFs are not in the repository, so
+    the CSV's end-to-end check against them runs only where they are downloaded:
+
+        NSE_EARNINGS_PDFS=<folder of NSE's review PDFs> python -m pytest tests/test_nse_earnings_review.py
+
+    In CI the CSV is held by the hand-read figures above (KNOWN) and the parser tests on fixtures."""
     # in a child process with -I: the PDFs are downloaded files
     out = tmp_path / "rebuilt.csv"
     subprocess.run([sys.executable, "-I", str(ROOT / "scripts" / "nse_earnings_review.py"), "--mode", "build",

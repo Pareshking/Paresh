@@ -28,6 +28,7 @@ import pandas as pd
 import streamlit as st
 
 from src.core.config import REPO_DATA_DIR
+from src.core.logger import read_failed
 from src.engine import extra_universe as xu
 from src.loaders.app_pack import resolve as _pack
 
@@ -47,14 +48,16 @@ def _historical(level: str, path: str = HISTORICAL_PATH) -> dict[str, str]:
         col = _HISTORICAL_LEVELS[level]
         return {str(s).strip().upper(): " ".join(str(v).split())
                 for s, v in zip(frame["NSE_SYMBOL"], frame[col]) if str(v).strip()}
-    except (OSError, KeyError, ValueError):
+    except (OSError, KeyError, ValueError) as exc:
+        read_failed(path, exc, "former members get no NSE level from it")
         return {}
 
 
 def _list_sectors(path: str) -> dict[str, str]:
     try:
         frame = pd.read_csv(_pack(path))
-    except (OSError, ValueError):
+    except (OSError, ValueError) as exc:
+        read_failed(path, exc, "its sectors are not used")
         return {}
     frame.columns = [str(c).strip() for c in frame.columns]
     if "Symbol" not in frame or "Industry" not in frame:
@@ -73,8 +76,8 @@ def sector_map(classification_path: str = CLASSIFICATION_PATH,
     try:
         cls = pd.read_csv(classification_path, dtype=str, keep_default_na=False)
         out.update({str(s).strip().upper(): v for s, v in zip(cls["Symbol"], cls["Sector"]) if str(v).strip()})
-    except (OSError, KeyError, ValueError):
-        pass
+    except (OSError, KeyError, ValueError) as exc:
+        read_failed(classification_path, exc, "sectors come from NSE's lists alone")
     out.update(_list_sectors(nifty_1000_path or NIFTY_1000_PATH))
     out.update(_list_sectors(total_market_path))
     return {s: nse_industry(v) for s, v in out.items() if str(v).strip() and v != xu.UNCLASSIFIED}
@@ -127,7 +130,8 @@ def levels_map(classification_path: str = CLASSIFICATION_PATH) -> dict[str, dict
     """{column: {symbol: label}} for NSE_Macro, NSE_Industry and NSE_Basic_Industry; {} without the file."""
     try:
         cls = pd.read_csv(classification_path, dtype=str, keep_default_na=False)
-    except (OSError, ValueError):
+    except (OSError, ValueError) as exc:
+        read_failed(classification_path, exc, "no NSE levels are shown")
         return {}
     if "Symbol" not in cls:
         return {}

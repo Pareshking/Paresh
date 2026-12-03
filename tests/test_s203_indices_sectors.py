@@ -366,7 +366,11 @@ def _leads(rows, *, gap=None, mret=None, left=None):
                     {"1": 1.0, "3": 0.5, "6": 2.0, "12": 1.0, "6_1m": 1.5, "6_3m": 1.0} if gap is None else gap, left or {})
 
 
-SH = staticmethod(lambda n: n)
+def SH(n):
+    """The sector-name shortener the views take, as the identity."""
+    return n
+
+
 ALL = [_lead("Healthcare", 5.1, 1.0), _lead("Capital Goods", 4.0, 2.0), _lead("Financials", 3.0, 0.5),
        _lead("Auto", 2.0, 0.1), _lead("Metals", -3.0, 1.0), _lead("IT", -6.4, -1.0), _lead("Chemicals", -8.0, -2.0)]
 
@@ -751,7 +755,9 @@ def test_s229_a_click_on_the_map_picks_a_sector_out():
     """S229 (owner, 25 Nov 2026): a click faded the others before the 22 Nov rebuild; the rebuild kept only the list."""
     js = (Path(__file__).resolve().parents[1] / "static" / "dash_charts.js").read_text(encoding="utf-8")
     lmap = js[js.index("R.lmap ="):js.index("R.stable =")]
-    assert "el.addEventListener('pointerup'" in lmap and "el.addEventListener('click', pickAt)" in lmap   # mouse and touch and "pick.value = focus" in lmap
+    assert "el.addEventListener('pointerup'" in lmap and "el.addEventListener('click', pickAt)" in lmap   # mouse and touch
+    # The click sets the picker to the sector, which is what picks it out (S264 T03-020: this sat in the comment above).
+    assert "pick.value = focus" in lmap
     assert "opacity: on(r) ? 1 : .22" in lmap
 
 

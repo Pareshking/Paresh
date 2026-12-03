@@ -198,10 +198,15 @@ def test_sc_data_1(monkeypatch):
                          "two years’; Sector tags carry no date, so they may be old.")
 
 
+# The Ultra Nano list's name on the Screener, as ranking_view.system_note writes it. "until January" is
+# the owner's dated wording (S227: the list is renamed in January); when it changes, this one line does.
+NANO_LIST = "the Ultra Nano Cap list (> ₹2,000 Cr until January)"
+
+
 @pytest.mark.parametrize("name, nano, ranked, members, head, body", [
     ("Nifty 1000", False, ["A", "B"], ["A", "B", "C"], "2 of the Nifty 1000's 3 stocks are ranked, as one list.",
      "1 is not ranked yet: under 3 months of prices with us; their history is being collected. C."),
-    ("> ₹2,000 Cr", True, ["A"], ["A", "B", "C"], "1 of the 3 stocks in the Ultra Nano Cap list (> ₹2,000 Cr until January) is ranked, among themselves.",
+    ("> ₹2,000 Cr", True, ["A"], ["A", "B", "C"], f"1 of the 3 stocks in {NANO_LIST} is ranked, among themselves.",
      "2 are not ranked yet: under 3 months of prices. B, C."),
     ("Combined", False, ["A"], ["A"], "1 of the 1 stock in the combined universe is ranked, as one list.", ""),
 ])
@@ -463,11 +468,23 @@ def test_mk_ch_6():
                                            "no history of the line crossing the average, so it opens on three years")
 
 
-def test_mk_pit_1():
-    src = _src("src/ui/views/market_questions_view.py")
-    assert ("In a test of 20 Nov 2026, counting today’s members back in "
-            "'\n            'time made the past look about 5 points broader than it was.") in src   # a dated quote (rule 14)
-    assert "a members-of-the-day history is kept for the Nifty 750 only, so the past may read a few" in src
+def test_mk_pit_1(monkeypatch):
+    """The Market page's foot note, read from what the page writes, with and without a members-of-the-day history
+    (S264 T03-021: this read the view's source, its line wrapping included, and passed if the note was not shown)."""
+    idx = pd.bdate_range("2026-01-01", "2026-11-20")
+    prices = pd.DataFrame({"A": range(len(idx))}, index=idx, dtype=float) + 100
+    bench = pd.Series(range(len(idx)), index=idx, dtype=float) + 100
+    monkeypatch.setattr(mqv, "_answers", lambda *a, **k: (None, None, None))
+    for pit, want in (
+        (True, "In a test of 20 Nov 2026, counting today’s members back in time made the past look about 5 points "
+               "broader than it was."),                                                  # a dated quote (rule 14)
+        (False, "a members-of-the-day history is kept for the Nifty 750 only, so the past may read a few points "
+                "broader than it was."),
+    ):
+        shown: list[str] = []
+        monkeypatch.setattr(mqv.st, "html", lambda h, *a, _shown=shown, **k: _shown.append(h))
+        mqv.render_market_page_questions(pd.DataFrame({"Symbol": ["A"], "Industry": ["X"]}), prices, bench, {}, pit=pit)
+        assert want in _text(shown[-1]), (pit, _text(shown[-1]))
 
 
 def test_mk_today_1():
@@ -485,7 +502,7 @@ def test_mk_dead_1():
 def test_sc_sys_1_a_list_takes_no_possessive():
     from src.ui.views.ranking_view import system_note
     head, _ = system_note("> ₹2,000 Cr", ["A", "B"], ["A", "B", "C"], nano=True)
-    assert head == "2 of the 3 stocks in the Ultra Nano Cap list (> ₹2,000 Cr until January) are ranked, among themselves."
+    assert head == f"2 of the 3 stocks in {NANO_LIST} are ranked, among themselves."
     head, _ = system_note("Combined", ["A"], ["A", "B"], nano=False)
     assert head == "1 of the 2 stocks in the combined universe is ranked, as one list."
 

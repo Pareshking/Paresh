@@ -55,24 +55,25 @@ def _contrast(fg: str, bg: str) -> float:
     return (a + 0.05) / (b + 0.05)
 
 
-# Every colour the redesign sets text in, and the surfaces it sets it on.
-# Paper B · Ledger, white ground (owner, 7 Nov 2026).
-TEXT_COLOURS = {
-    "ink": "#1C1B19", "secondary": "#3A3A37", "muted": "#5F5F5B",
-    "gain": "#1D5FA6", "loss": "#A4441A", "caution": "#B54708",
-}
-SURFACES = {"page": "#FFFFFF", "subtle": "#F7F7F5", "fill": "#F2F2EF"}
+# Every colour the redesign sets text in, and the surfaces it sets it on, read from the palette
+# (src/ui/tokens.py), so a token change is what gets measured (S264 T03-014: these were retyped hex
+# values, which stayed green when a token moved). Paper B · Ledger, white ground (owner, 7 Nov 2026).
+TEXT_COLOURS = ("ink", "ink_2", "text_2", "muted", "muted_2", "faint",
+                "up", "up_dark", "down", "down_dark", "caution", "caution_ink")
+SURFACES = ("ground", "subtle", "fill", "fill_soft")
+# A chip's text on its own tint.
+CHIPS = (("up", "up_tint"), ("down", "down_tint"), ("ink", "fill"),
+         ("up_dark", "up_tint"), ("caution_ink", "caution_tint"))
 
 
 @pytest.mark.parametrize("fg", TEXT_COLOURS)
 @pytest.mark.parametrize("bg", SURFACES)
 def test_every_text_colour_meets_4_5_to_1(fg, bg):
-    ratio = _contrast(TEXT_COLOURS[fg], SURFACES[bg])
+    ratio = _contrast(tokens.PALETTE[fg], tokens.PALETTE[bg])
     assert ratio >= 4.5, f"{fg} on {bg}: {ratio:.2f}:1"
 
 
-def test_the_chips_keep_their_contrast_on_their_tints():
-    pairs = [("#1D5FA6", "#EAF1F8"), ("#A4441A", "#F8ECE5"), ("#1C1B19", "#F2F2EF"),
-             ("#154A82", "#EAF1F8"), ("#7A2E0E", "#FEF6EA")]
-    for fg, bg in pairs:
-        assert _contrast(fg, bg) >= 4.5, f"{fg} on {bg}: {_contrast(fg, bg):.2f}:1"
+@pytest.mark.parametrize("fg,bg", CHIPS)
+def test_the_chips_keep_their_contrast_on_their_tints(fg, bg):
+    ratio = _contrast(tokens.PALETTE[fg], tokens.PALETTE[bg])
+    assert ratio >= 4.5, f"{fg} on {bg}: {ratio:.2f}:1"

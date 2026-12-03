@@ -64,6 +64,6 @@ def test_the_page_rounds_once_as_actions_does():
 def test_the_guides_pts_example_is_not_the_live_books_figures():
     src = (ROOT / "src" / "ui" / "views" / "guide_view.py").read_text(encoding="utf-8")
     assert "+46.3% against +1.3%" not in src
-    # The example's own arithmetic holds: 20 - 5 = 15 pts; 1.20 / 1.05 - 1 = 14.3% relative.
+    # The example's own arithmetic: 20 - 5 = 15 pts; 1.20 / 1.05 - 1 = 14.3% relative. (An assert that
+    # recomputed it from these literals was dropped, S264 T03-016: it could not fail.)
     assert "+20.0% against +5.0% is 15.0 pts" in src and "(14.3%)" in src
-    assert round((1.20 / 1.05 - 1) * 100, 1) == 14.3

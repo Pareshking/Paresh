@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 
 import pandas as pd
+import pytest
 
 from scripts import s226_measure as m
 from src.engine import extra_universe as xu
@@ -60,11 +61,48 @@ def test_the_750_keeps_its_industry_and_gains_the_levels():
     assert [c for c in nc.LEVEL_COLUMNS if c in out] == ["NSE_Macro", "NSE_Industry", "NSE_Basic_Industry"]
 
 
-def test_levels_map_reads_the_committed_file():
-    got = nc.levels_map()
+def _historical_from(monkeypatch, path):
+    """nc._historical reading `path`: its default argument is bound when the module loads, so the function is
+    wrapped rather than its __defaults__ rewritten (S264 T03-019, T03-023)."""
+    real = nc._historical
+    monkeypatch.setattr(nc, "_historical", lambda level, p=str(path): real(level, p))
+
+
+def test_levels_map_reads_each_level_and_the_file_sector(tmp_path, monkeypatch):
+    # ABSLAMC's row as the classification file held it on 24 Nov 2026 (screener.in/company/ABSLAMC/), its labels
+    # padded; OLDCO only in the historical file (S18), the fallback for a level the sweep's file leaves empty.
+    cls = tmp_path / "cls.csv"
+    cls.write_text("Symbol,Macro,Sector,Industry,Basic_Industry,Source,Checked\n"
+                   " abslamc ,Financial Services,Financial Services,Capital  Markets,Asset Management Company,u,2026-11-24\n"
+                   "NEWCO,Industrials,Capital Goods,Electrical Equipment,,u,2026-11-24\n", encoding="utf-8")
+    hist = tmp_path / "hist.csv"
+    hist.write_text("ISIN,NSE_SYMBOL,COMPANY_NAME,MACRO_SECTOR,SECTOR,INDUSTRY,BASIC_INDUSTRY,CONFIDENCE,SOURCE_URL,NOTES\n"
+                    "X,OLDCO,Old Co,Industrials,Capital Goods,Industrial Products,Castings & Forgings,high,u,\n"
+                    "Y,NEWCO,New Co,Old,Old,Old,Heavy Electrical Equipment,high,u,\n", encoding="utf-8")
+    _historical_from(monkeypatch, hist)
+    got = nc.levels_map(str(cls))
     assert set(got) == set(nc.LEVEL_COLUMNS) | {nc.FILE_SECTOR}
     assert got["NSE_Basic_Industry"]["ABSLAMC"] == "Asset Management Company"
-    assert got["NSE_Industry"]["ABSLAMC"] == "Capital Markets"
+    assert got["NSE_Industry"]["ABSLAMC"] == "Capital Markets"                  # spaces collapsed, symbol upper-cased
+    assert got["NSE_Industry"]["NEWCO"] == "Electrical Equipment"               # the sweep's file wins
+    assert got["NSE_Basic_Industry"]["NEWCO"] == "Heavy Electrical Equipment"   # its blank left to the historical file
+    assert got["NSE_Macro"]["OLDCO"] == "Industrials" and "OLDCO" not in got[nc.FILE_SECTOR]
+    assert got[nc.FILE_SECTOR]["ABSLAMC"] == "Financial Services"
+    assert nc.levels_map(str(tmp_path / "none.csv")) == {}
+
+
+@pytest.mark.live_data
+def test_the_committed_classification_file_names_each_stock_once():
+    """An invariant of the committed file, not its labels (the nightly sweep rewrites them): one row a symbol,
+    so no stock maps to two sectors, and every level read back for every row."""
+    cls = pd.read_csv(nc.CLASSIFICATION_PATH, dtype=str, keep_default_na=False)
+    syms = cls["Symbol"].str.strip().str.upper()
+    assert len(syms) and not syms.duplicated().any()
+    got = nc.levels_map()
+    assert set(got) == set(nc.LEVEL_COLUMNS) | {nc.FILE_SECTOR}
+    for col, level in nc.LEVEL_COLUMNS.items():
+        named = syms[cls[level].str.strip() != ""]
+        assert named.map(got[col]).notna().all(), col
 
 
 # ── The Screener's search ─────────────────────────────────────────────────────
@@ -256,8 +294,7 @@ def test_a_former_member_falls_back_to_the_historical_file(tmp_path, monkeypatch
     cls.write_text("Symbol,Macro,Sector,Industry,Basic_Industry,Source,Checked\n"
                    "SANSERA,Consumer Discretionary,Automobile and Auto Components,Auto Components,"
                    "Auto Components & Equipments,SANSERA,2026-11-24\n", encoding="utf-8")
-    monkeypatch.setattr(nc, "HISTORICAL_PATH", str(hist))
-    monkeypatch.setattr(nc._historical, "__defaults__", (str(hist),))
+    _historical_from(monkeypatch, hist)
     m = nc.sector_map(str(cls), str(tmp_path / "none.csv"), str(tmp_path / "none.csv"))
     assert m["ANDHRABANK"] == "Financial Services"
     assert m["SANSERA"] == "Automobile and Auto Components"
@@ -275,12 +312,22 @@ def test_a_row_whose_sector_and_levels_disagree_shows_no_levels():
     assert out.attrs["nse_level_conflicts"] == ["S0"]
 
 
-def test_the_committed_file_conflicts_only_where_found():
-    rank = pd.DataFrame({"Symbol": ["CMPDI", "INA", "SUDEEPPHRM", "BUILDPRO", "RELIANCE"]})
-    rank["Industry"] = rank["Symbol"].map(nc.sector_map())
-    out = nc.with_nse_levels(rank, xu.SYSTEM_750, nc.sector_map(), nc.levels_map(), min_coverage=0.0)
-    assert out.attrs["nse_level_conflicts"] == ["BUILDPRO", "CMPDI", "INA", "SUDEEPPHRM"]
-    assert out.loc[4, "NSE_Industry"] != nc.UNCLASSIFIED
+@pytest.mark.live_data
+def test_the_committed_file_conflicts_only_where_its_sector_differs():
+    """Every stock in the committed classification file, against the sectors NSE's lists give: a conflict is named
+    only where the two sectors differ, and they are few (4 of 2,385 on 24 Nov 2026, BUILDPRO, CMPDI, INA and
+    SUDEEPPHRM, all listed in the last 12 months: S189). Not the four names: NSE relabelling one is no fault
+    (S264 T03-023); the rule itself is test_a_row_whose_sector_and_levels_disagree_shows_no_levels."""
+    sectors, levels = nc.sector_map(), nc.levels_map()
+    theirs = levels[nc.FILE_SECTOR]
+    rank = pd.DataFrame({"Symbol": sorted(theirs)})
+    rank["Industry"] = rank["Symbol"].map(sectors)
+    out = nc.with_nse_levels(rank, xu.SYSTEM_750, sectors, levels, min_coverage=0.0)
+    found = out.attrs["nse_level_conflicts"]
+    assert found == sorted(s for s in theirs if s in sectors and sectors[s] != theirs[s])
+    assert len(found) <= 0.01 * len(rank), found
+    agree = out[~out["Symbol"].isin(found) & out["Symbol"].isin(levels["NSE_Industry"])]
+    assert len(agree) and agree["NSE_Industry"].ne(nc.UNCLASSIFIED).all()
 
 
 def test_a_frame_without_a_sector_column_still_gets_its_levels():

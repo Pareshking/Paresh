@@ -86,9 +86,16 @@ def test_new_high_share_is_measured_over_stocks_that_can_have_one():
     assert (hl["% New Highs"] == 100.0).all()
 
 
-def test_windows_count_back_from_the_last_price_not_from_today():
+def test_windows_count_back_from_the_last_price_not_from_today(monkeypatch):
     """Decision 1B: one unchanged file must rank identically on any day."""
+    from datetime import datetime
+
+    from src.core import market_time
     from src.engine.calendar_momentum import latest_as_of_date
 
-    recent = pd.bdate_range(end=pd.Timestamp.today().normalize() - pd.Timedelta(days=2), periods=30)
-    assert latest_as_of_date(recent) == recent[-1].normalize()
+    # A fixed file ending Friday 14 Aug 2026, read on the Saturday and on the Sunday (S264 T01-025: the
+    # index ended "today minus two days", so the test's result depended on the day it ran).
+    recent = pd.bdate_range(end="2026-08-14", periods=30)
+    for day in (15, 16):
+        monkeypatch.setattr(market_time, "ist_now", lambda d=day: datetime(2026, 8, d, 20, 0))
+        assert latest_as_of_date(recent) == pd.Timestamp("2026-08-14")

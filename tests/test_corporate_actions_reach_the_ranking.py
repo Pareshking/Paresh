@@ -138,8 +138,13 @@ def test_adjust_ohlc_with_no_events_is_a_faithful_passthrough():
 
 # ── The real log, against the real shipped data ──────────────────────────────
 
+@pytest.mark.live_data
 def test_every_logged_event_carries_a_usable_ratio():
-    """adjust_prices silently skips an event it cannot read. Catch that here."""
+    """adjust_prices silently skips an event it cannot read. Catch that here.
+
+    A check of the committed log (data/corporate_actions_log.json), not of the code: an event the
+    nightly sync or an owner correction adds with a ratio past 20 fails it until it is looked at.
+    """
     from src.engine.corporate_actions import load_events
 
     events = load_events()
@@ -277,7 +282,10 @@ def test_a_confirmed_price_move_stays_on_record_but_is_never_neutralised(tmp_pat
     pd.testing.assert_series_equal(out["AAA"], prices["AAA"])   # the real fall stays
 
 
+@pytest.mark.live_data
 def test_the_live_log_keeps_policybzr_as_a_real_move():
+    """A check of the committed log: the owner's "real price move" verdicts stay on these three
+    sessions, so none of them is neutralised (an edit that drops a verdict fails here)."""
     from src.engine.corporate_actions import load_events
 
     real = {("POLICYBZR", "2026-09-24"), ("PATANJALI", "2020-01-27"), ("IDEA", "2020-03-18")}

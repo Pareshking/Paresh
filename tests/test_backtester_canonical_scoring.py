@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 
 from src.engine.backtester import _calendar_period_sharpe, _composite_z_score
-from src.engine.calendar_momentum import _calendar_period_metrics
+from src.engine.calendar_momentum import _calendar_period_metrics, _winsorised_cross_section_z
 
 
 def _series(seed: int, n: int, cols: list[str]) -> pd.DataFrame:
@@ -55,9 +55,14 @@ def test_composite_z_score_renormalizes_missing_windows():
     cross-sectional average for the window and never rescales, so a stock
     missing 10% of the weight has its score shrunk by 10%.
     """
-    px = _series(5, 420, ["A", "B", "C", "D"])
+    cols = [f"S{i:02d}" for i in range(11)] + ["D"]
+    px = _series(5, 420, cols)
     # D has only ~4 months of history, so its longer windows are unavailable.
     px.iloc[:-85, px.columns.get_loc("D")] = np.nan
+    # One outlier beyond 3 sigma (a smooth climb: a very high Sharpe in every window), so the
+    # reference below must winsorise before it z-scores (S264 T01-016: with four stocks no value
+    # can lie beyond 3 sigma, and z-then-clip agreed with the engine by accident).
+    px["S00"] = 100 * np.exp(np.linspace(0, 0.8, len(px)) + np.sin(np.arange(len(px))) * 1e-3)
     lr = np.log(px / px.shift(1))
     end = len(px) - 1
     windows = [1, 3, 6, 9, 12]
@@ -65,23 +70,23 @@ def test_composite_z_score_renormalizes_missing_windows():
 
     composite = _composite_z_score(px, lr, end, windows, weights)
 
-    # Recompute D's score from only the windows actually available to it and
-    # confirm the engine renormalised rather than diluted.
-    contrib, avail = 0.0, 0.0
+    # Recompute D's score from only the windows actually available to it, through the screener's own
+    # winsorise-then-z (the documented pipeline), and confirm the engine renormalised rather than diluted.
+    contrib, avail, clipped = 0.0, 0.0, 0.0
     for w, cw in zip(windows, weights):
         raw, _ = _calendar_period_sharpe(px, lr, end, w)
-        sig = float(raw.std(ddof=0))
-        if not np.isfinite(sig) or sig <= 0:
-            continue
-        z = ((raw - float(raw.mean())) / sig).clip(-3.0, 3.0)
+        z = _winsorised_cross_section_z(raw.to_frame().T).iloc[0]
         if np.isfinite(z.get("D", np.nan)):
             contrib += float(z["D"]) * cw
             avail += cw
+            clipped += float(((raw - raw.mean()) / raw.std(ddof=0)).clip(-3.0, 3.0)["D"]) * cw
     assert avail > 0, "fixture must leave at least one window available"
     assert avail < sum(weights), "fixture must leave at least one window missing"
     assert np.isclose(float(composite["D"]), contrib / avail)
     # Dilution (a missing window counted as z=0) would give contrib / 1.0.
     assert not np.isclose(float(composite["D"]), contrib / sum(weights))
+    # The fixture tells the two pipelines apart: z-then-clip gives D another score.
+    assert not np.isclose(float(composite["D"]), clipped / avail)
 
 
 def test_composite_z_score_degenerate_cross_section_yields_nan():

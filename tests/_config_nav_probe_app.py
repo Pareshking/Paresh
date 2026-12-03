@@ -11,14 +11,21 @@ left open).
 always rendered and never evicted. Streamlit discards widget state for keys whose
 widget was not rendered on the previous run.
 
-This probe reproduces app.py faithfully in the respects that matter:
+This probe reproduces app.py in the respects that matter:
   1. nothing is seeded into session state -- app.py resolves each setting
      through src/ui/widget_state.py rather than writing it, because writing a
      widget key is what evicts, warns, and in one branch crashed the tab;
-  2. the weights are read at the TOP of the script, before any section renders;
+  2. the weights are read at the TOP of the script, before any section renders,
+     by app.py's own statements: the block from `raw_w = [` to `weights = ...` is
+     read out of app.py and executed here. Until 3 Dec 2026 it was a retyped copy
+     that had drifted (it still labelled the removed equal-weight fallback and had
+     no warning; S264 T01-002);
   3. exactly ONE section renders per run, chosen by session state (unlike the
      page today, which renders all five).
 """
+
+import ast
+from pathlib import Path
 
 import streamlit as st
 
@@ -29,17 +36,25 @@ from src.ui.views.config_view import (
 )
 from src.ui.widget_state import resolve
 
+APP = Path(__file__).resolve().parents[1] / "app.py"
+
+
+def _app_weight_block() -> ast.Module:
+    """app.py's module-level statements from the first `raw_w = ...` to `weights = ...`."""
+    body = ast.parse(APP.read_text(encoding="utf-8")).body
+
+    def assigns(node: ast.stmt, name: str) -> bool:
+        return isinstance(node, ast.Assign) and any(getattr(t, "id", None) == name for t in node.targets)
+
+    start = next(i for i, n in enumerate(body) if assigns(n, "raw_w"))
+    end = next(i for i, n in enumerate(body) if i > start and assigns(n, "weights"))
+    return ast.Module(body=body[start:end + 1], type_ignores=[])
+
+
 # ── what the ENGINE is handed, read before any section body runs ─────────────
-raw_w = [
-    resolve(f"cfg_w{i}", float(DEFAULT_LOOKBACK_WEIGHTS[i - 1]), lo=0.0, hi=1.0)
-    for i in range(1, 6)
-]
-total_w = sum(raw_w)
-weights = list([w / total_w for w in raw_w] if total_w > 0
-               else list(DEFAULT_LOOKBACK_WEIGHTS))
-st.text(f"RAW={raw_w}")
-st.text(f"ENGINE_WEIGHTS={[round(w, 4) for w in weights]}")
-st.text(f"FELL_BACK_TO_EQUAL={total_w <= 0}")
+ns = {"st": st, "resolve": resolve, "DEFAULT_LOOKBACK_WEIGHTS": DEFAULT_LOOKBACK_WEIGHTS}
+exec(compile(_app_weight_block(), str(APP), "exec"), ns)
+st.text(f"ENGINE_WEIGHTS={[round(w, 4) for w in ns['weights']]}")
 
 # ── one section per run, as config_view's old left-nav did it ────────────────
 section = st.session_state.get("probe_section", "Momentum Signal")

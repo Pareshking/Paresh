@@ -82,7 +82,9 @@ def test_the_monthly_workflow_freezes_the_shadow_after_the_live_records():
     i = steps.index("Freeze the shadow record")
     assert steps.index("Freeze newly closed months") < i < steps.index("Commit the ledger")
     run = wf["jobs"]["freeze"]["steps"][i]["run"]
-    assert "update_track_record.py --shadow" in run and "|| echo" in run  # never fails the job
+    # A failure leaves a warning on the run's page and does not fail the job (S264 T04-007: every book's step is
+    # checked from SHADOWS in test_shadow_books.test_every_book_is_set_up_...).
+    assert "update_track_record.py --shadow" in run and '|| echo "::warning::Shadow record freeze failed' in run
 
 
 def test_a_missing_shadow_ledger_before_its_start_reads_empty(tmp_path):

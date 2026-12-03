@@ -5,7 +5,9 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-yaml = pytest.importorskip("yaml")
+# Imported, not importorskip: PyYAML is pinned in requirements.txt (pyyaml==6.0.4), so a skip would only
+# hide a missing dependency (S264 T04-020).
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 

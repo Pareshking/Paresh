@@ -24,25 +24,32 @@ def test_pinned_config_carries_the_caps():
     assert TRACK_RECORD_CONFIG["sector_cap"] == 0.40
 
 
-def test_current_members_keep_their_nse_index_industry():
-    # industry_for re-labels current members from TradingView; for these three
-    # it disagreed with the index file the ranking and Actions read.
-    idx = pd.read_csv(former_members.INDEX_FILE)
-    nse = dict(zip(idx["Symbol"], idx["Industry"]))
-    names = [s for s in ("CPPLUS", "SIGMAADV", "STLTECH") if s in nse]
-    assert names, "fixture names left the index; pick current members"
-    got = record_sector_map(names)
-    assert all(got[s] == nse[s] for s in names)
-    every = record_sector_map(list(nse))
-    assert every == {s: str(nse[s]) for s in nse}
+def _index_file(tmp_path, monkeypatch, rows: dict[str, str]) -> None:
+    """A small index file in place of the shipped one, so membership changes cannot move these tests
+    (S264 T01-004: they read the live list and failed, or passed doing nothing, as names came and went)."""
+    path = tmp_path / "ind_niftytotalmarket_list.csv"
+    pd.DataFrame({"Symbol": list(rows), "Industry": list(rows.values())}).to_csv(path, index=False)
+    monkeypatch.setattr(former_members, "INDEX_FILE", path)
 
 
-def test_former_members_still_get_a_label():
-    idx = pd.read_csv(former_members.INDEX_FILE)
+def test_current_members_keep_their_nse_index_industry(tmp_path, monkeypatch):
+    # industry_for re-labels current members from TradingView; for CPPLUS, SIGMAADV and
+    # STLTECH it disagreed with the index file the ranking and Actions read. A label
+    # TradingView cannot produce shows which of the two won.
+    nse = {"RELIANCE": "Index label A", "TCS": "Index label B", "INFY": "Index label B"}
+    _index_file(tmp_path, monkeypatch, nse)
+    assert record_sector_map(["RELIANCE", "TCS"]) == {"RELIANCE": "Index label A", "TCS": "Index label B"}
+    assert record_sector_map(list(nse)) == nse
+
+
+def test_former_members_still_get_a_label(tmp_path, monkeypatch):
+    """A name off the index is placed by NSE's past sector or TradingView, not left as its own group."""
+    _index_file(tmp_path, monkeypatch, {"RELIANCE": "Oil Gas & Consumable Fuels", "TCS": "Information Technology"})
     gone = "CIGNITITEC"
-    if gone in set(idx["Symbol"]):
-        return
-    assert record_sector_map([gone])[gone]
+    label = record_sector_map([gone])[gone]
+    # industry_map names an unplaced stock "Unlabelled · <symbol>", which is never empty: the old
+    # `assert label` could not fail.
+    assert label and not label.startswith("Unlabelled"), label
 
 
 def _run_backtest_call(func):
@@ -102,7 +109,7 @@ def test_the_freeze_script_and_the_live_replay_run_one_configuration():
 def test_ledger_months_are_struck_under_the_capped_config():
     import json
     from src.engine.track_record import LEDGER_PATH
-    ledger = json.loads(open(LEDGER_PATH, encoding="utf-8").read())
+    ledger = json.loads(pathlib.Path(LEDGER_PATH).read_text(encoding="utf-8"))
     # The latest STRATEGY rebuild; a benchmark-only correction re-strikes no month.
     last = [r for r in ledger["rebuilds"] if r.get("kind") != "benchmark_correction"][-1]
     # The months it struck carry its config; a month frozen since carries the config that governs
@@ -111,4 +118,6 @@ def test_ledger_months_are_struck_under_the_capped_config():
     assert {ledger["months"][k]["config"] for k in last["months"]} == {last["config"]}
     assert all(m["config"] == config_fingerprint_for_month(dict(TRACK_RECORD_CONFIG), k)
                for k, m in ledger["months"].items())
-    assert "40%" in last["note"]
+    # The cap is in the fingerprint, so no month was struck under the old 30% (a note's text proved nothing).
+    assert all(m["config"] != config_fingerprint_for_month({**TRACK_RECORD_CONFIG, "sector_cap": 0.30}, k)
+               for k, m in ledger["months"].items())

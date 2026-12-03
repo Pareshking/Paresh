@@ -45,10 +45,23 @@ def claim(now: float | None = None) -> float:
         return 0.0
 
 
+def release() -> None:
+    """Give back the press `claim` recorded: nothing started, so the owner may try again at once (S264 C01-026).
+    A refused or unreachable dispatch used to hold the button for the full ten minutes."""
+    with _lock:
+        _last[0] = float("-inf")
+
+
+def _failed(message: str) -> tuple[bool, str]:
+    release()
+    return False, message
+
+
 def start(token: str, repo: str, post=None) -> tuple[bool, str]:
-    """Dispatch the catch-up on main with page=true. (started, what to tell the owner). Never raises."""
+    """Dispatch the catch-up on main with page=true. (started, what to tell the owner). Never raises.
+    When nothing started, the press `claim` recorded is given back."""
     if not token:
-        return False, "Needs GITHUB_DISPATCH_TOKEN in the app's secrets (this repository, Actions read and write)."
+        return _failed("Needs GITHUB_DISPATCH_TOKEN in the app's secrets (this repository, Actions read and write).")
     if post is None:
         import requests
         post = requests.post
@@ -58,7 +71,7 @@ def start(token: str, repo: str, post=None) -> tuple[bool, str]:
                           "X-GitHub-Api-Version": "2022-11-28"},
                  json={"ref": "main", "inputs": {"page": "true"}}, timeout=15)
     except Exception as exc:  # noqa: BLE001 - a page must never fail on the button
-        return False, f"GitHub could not be reached ({type(exc).__name__})."
+        return _failed(f"GitHub could not be reached ({type(exc).__name__}).")
     if r.status_code == 204:
         return True, "Each job whose files are behind runs in turn; a page shows its new data about 15 minutes after its job ends."
     try:
@@ -66,4 +79,4 @@ def start(token: str, repo: str, post=None) -> tuple[bool, str]:
     except Exception:  # noqa: BLE001
         said = ""
     hint = " The token lacks Actions write on this repository." if r.status_code in (401, 403, 404) else ""
-    return False, f"GitHub refused ({r.status_code}{': ' + said if said else ''}).{hint}"
+    return _failed(f"GitHub refused ({r.status_code}{': ' + said if said else ''}).{hint}")

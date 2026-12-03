@@ -2,7 +2,10 @@
 import pathlib
 import re
 
-WORKFLOWS = sorted(pathlib.Path(".github/workflows").glob("*.yml"))
+# From the repository root, not the working directory: run from anywhere else the glob found nothing and the
+# first test passed on no workflow at all (S264 T04-020).
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+WORKFLOWS = sorted((ROOT / ".github" / "workflows").glob("*.yml"))
 
 
 def test_rebase_conflicts_keep_the_replayed_commit():
@@ -11,11 +14,14 @@ def test_rebase_conflicts_keep_the_replayed_commit():
     Reproduced: the commit vanished, the next `git push` reported
     "Everything up-to-date" and the step printed "Pushed" with nothing pushed.
     """
-    offenders = []
+    rebasing, offenders = [], []
     for path in WORKFLOWS:
         text = path.read_text(encoding="utf-8")
-        if "git rebase" in text and re.search(r"git checkout --ours\b", text):
-            offenders.append(path.name)
+        if "git rebase" in text:
+            rebasing.append(path.name)
+            if re.search(r"git checkout --ours\b", text):
+                offenders.append(path.name)
+    assert rebasing, f"no workflow rebases ({len(WORKFLOWS)} read from {ROOT / '.github' / 'workflows'})"
     assert offenders == []
 
 
