@@ -57,9 +57,8 @@ PALETTE: dict[str, str] = {
     "s_market": "#5F5F5B",    # Nifty Total Market: grey, dashed
     "s_n500": "#6E5A9E",      # Nifty 500: violet
     "s_mom50": "#6A7F14",     # Nifty500 Momentum 50: olive
-    "s_ema20": "#8F3A84",     # 20 EMA on the stock chart: plum
-    "s_ema50": "#3E8A83",     # 50 EMA / 50D EMA on the stock chart: teal
-    "s_sma200": "#833F51",    # 200 SMA on the stock chart: wine
+    "s_ema50": "#3E8A83",     # 50D EMA on the stock chart: teal
+    "s_ema200": "#833F51",    # 200D EMA on the stock chart: wine
     "s_dii": "#968670",       # domestic institutions' flows (Dashboard flows bars): warm grey
     # Turning (Strong / Turning / Weak): the neutral middle of a diverging scale
     "mid": "#A9A9A4",
@@ -75,9 +74,8 @@ SERIES: dict[str, str] = {
     "Nifty Total Market": "s_market",
     "Nifty 500": "s_n500",
     "Nifty500 Momentum 50": "s_mom50", "Momentum 50": "s_mom50",
-    "20 EMA": "s_ema20",
-    "50 EMA": "s_ema50", "50D EMA": "s_ema50",
-    "200 SMA": "s_sma200", "200D EMA": "s_sma200",
+    "50D EMA": "s_ema50",
+    "200D EMA": "s_ema200",
     "Domestic flows": "s_dii",
 }
 

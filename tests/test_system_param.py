@@ -61,3 +61,18 @@ def test_sync_and_back_keep_only_the_system(fake):
     st.session_state["cfg_system"] = "750"
     sp.sync_url("750")
     assert "sys" not in st.query_params
+
+
+def test_a_value_that_is_not_a_system_never_reaches_a_link(fake):
+    """S264 C06-025: suffix() read the session's value without current()'s check, so a stale value went into links."""
+    st = fake()
+    st.session_state["cfg_system"] = "bogus"
+    assert sp.stock_href("ABB") == "screener?stock=ABB"
+    assert sp.page_href("actions") == "actions"
+    assert sp.url_params() == {}
+
+
+def test_page_links_carry_sys_not_system(fake):
+    st = fake()
+    st.session_state["cfg_system"] = "nano"
+    assert sp.page_href("actions") == "actions?sys=nano"

@@ -28,9 +28,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from indicator_screen import build  # noqa: E402
-from rs_supertrend import HALF, run, stats, supertrend_bull  # noqa: E402
+from rs_supertrend import run, stats, supertrend_bull  # noqa: E402
 from src.engine import index_universe as iu  # noqa: E402
-from src.engine.metrics import drawdown  # noqa: E402
 from src.engine.model_record import record_sector_map  # noqa: E402
 
 COST = 0.003
@@ -90,7 +89,7 @@ def main(close_path: str, value_path: str) -> None:
     print("1. DAILY EXIT ON AN RS FLIP (replay; read the difference only)")
     plain = replay(tb, pf, None)
     ps = stats(plain)
-    print(f"   replay without exits: {ps['a year %']:.2f}% a year (engine 18.81% with monthly costs) worst {ps['worst fall %']:.1f}%")
+    print(f"   replay without exits: {ps['a year %']:.2f}% a year (engine {base['a year %']:.2f}% with monthly costs) worst {ps['worst fall %']:.1f}%")
     exits = {f"st{p}_{m:g}": supertrend_bull(rs, p, m) for p, m in ((10, 3.0), (14, 3.0), (20, 3.0))}
     exits["rs_ema50"] = rs > rs.ewm(span=50, adjust=False, min_periods=30).mean()
     for name, bull in exits.items():
@@ -103,6 +102,8 @@ def main(close_path: str, value_path: str) -> None:
     print("\n2. COMBINATIONS, ONCE (in-sample, descriptive), against the baseline")
     ind = build(pf, b, value.reindex(columns=cols), record_sector_map(cols))
     rs50 = rs > rs.ewm(span=50, adjust=False, min_periods=30).mean()
+    # The "top fifth" is ranked over every column of pf (every stock ever in the Nifty 500, forward-filled), not over
+    # that day's members only (S264 C14-023).
     q80 = ind["boll_b"].rank(axis=1, pct=True) <= 0.80
     p1 = ind["boll_b"] <= 1.0
     cells = {
@@ -133,7 +134,6 @@ def main(close_path: str, value_path: str) -> None:
         gain = (stats(eq)["a year %"] - base["a year %"])
         yrs = (2 * sd_y / gain) ** 2 if gain > 0 else np.inf
         print(f"   {name:38s} spread {sd_y:.1f} pts a year; gain {gain:+.2f}; years needed ~{yrs:.0f}")
-    _ = (drawdown, HALF)
 
 
 if __name__ == "__main__":

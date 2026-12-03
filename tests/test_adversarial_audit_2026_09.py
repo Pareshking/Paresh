@@ -718,14 +718,14 @@ def test_sharpe_standard_error_matches_lo_2002():
 
 
 def test_row_and_matrix_paths_agree_on_the_as_of_rule():
-    """The matrix path replaces the FINAL row's as-of with latest_as_of_date();
-    the row path always used the last observation. On the shipped tape that made
-    750 of 750 symbols disagree at 3M."""
+    """The matrix path replaced the FINAL row's as-of with latest_as_of_date(),
+    which was then today's India date for a recent file; the row path always used
+    the last observation. On the shipped tape that made 750 of 750 symbols
+    disagree at 3M. latest_as_of_date() is now the last observation, so the frame
+    ends on a fixed date (S264 T01-009)."""
     rng = np.random.default_rng(3)
     n, t = 60, 501
-    idx = pd.bdate_range(
-        end=pd.Timestamp.today().normalize() - pd.Timedelta(days=1), periods=t
-    )
+    idx = pd.bdate_range(end="2026-09-25", periods=t)
     px = pd.DataFrame(
         {f"S{i}": 100 * np.exp(np.cumsum(rng.normal(0.0004, 0.02, t))) for i in range(n)},
         index=idx,
@@ -745,7 +745,7 @@ def test_both_paths_refuse_a_window_the_data_cannot_cover():
     from whatever few sessions existed. The guard was only in the row path."""
     rng = np.random.default_rng(5)
     t = 170
-    idx = pd.bdate_range(end=pd.Timestamp.today().normalize() - pd.Timedelta(days=1), periods=t)
+    idx = pd.bdate_range(end="2026-09-25", periods=t)
     px = pd.DataFrame(
         {f"S{i}": 100 * np.exp(np.cumsum(rng.normal(0.0004, 0.02, t))) for i in range(10)},
         index=idx,

@@ -18,10 +18,13 @@ low, volume, value -- no open. Four checks, each its own CSV:
    R2 (the build scales them back by the day's median), so value is judged on
    the same scaled basis.
 2. large_dividends.csv -- dividends of 5% of the last close or more, for the
-   stocks in the long file. The long file does not adjust dividends (nor do
-   Screener and the app's live data), so a stock's ex-date fall here is a
-   payout, not a loss: PFIZER's Rs 360 on 5 Dec 2013 (21% of the price) reads
-   as -25% that day. Listed for the owner's decision, not adjusted.
+   stocks in the long file. Ordinary dividends are not adjusted (nor by
+   Screener or the app's live data), so on those an ex-date fall is a payout,
+   not a loss. A payout of LARGE_DIVIDEND (10%) of the last close or more is
+   adjusted in the long file when the price fell by at least half the payout
+   (owner, 3 Oct 2026, option 1; nse_adjusted.py): PFIZER's Rs 360 on 5 Dec
+   2013 (21% of the price, -25% that day unadjusted) is one. Only the 5-10%
+   band is left for the owner's decision.
 3. isin_lineage.csv -- every symbol change NSE lists (symbolchange.csv) for a
    stock in the long file, with the ISIN either side (isin_history.csv, 2011 -
    2021; today's equity_l.csv for the new symbol after that): the same ISIN is
@@ -235,7 +238,7 @@ def main(argv=None) -> int:
     divs = large_dividends(pack, read_actions(args.actions), symbols)
     divs.to_csv(args.out / "large_dividends.csv", index=False)
     summary["dividends_5pct_or_more"] = int(len(divs))
-    summary["dividends_10pct_or_more"] = int((divs["yield"] >= 0.10).sum())
+    summary["dividends_10pct_or_more"] = int((divs["yield"] >= na.LARGE_DIVIDEND).sum())
 
     lin = isin_lineage(symbols)
     lin.to_csv(args.out / "isin_lineage.csv", index=False)

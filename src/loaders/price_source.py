@@ -1,37 +1,40 @@
 """Which price history the ranking is computed from, decided in one place.
 
-Two sources now exist and they are NOT interchangeable. Choosing between them
-per caller would let the app and the nightly precompute rank different data
-while every field of the ranking contract still matched -- a wrong answer
-served fast, which is worse than no artifact at all. So both ask here.
+The app and the nightly precompute both ask here. Choosing per caller would
+let them rank different data while every field of the ranking contract still
+matched -- a wrong answer served fast, which is worse than no artifact at all.
 
-SCREENER finishes a session. Yahoo publishes an Indian session over a day and a
-half and sometimes stalls outright: 2026-09-17 reached 378 of 750 symbols and
-had not moved 44 hours later, while screener had all 750 the next morning.
+The order (owner, 2 Oct 2026): Screener's closes first, NSE's adjusted closes
+for the gaps (ranking_frames); NSE's closes alone, as source "nse", on a night
+Screener cannot serve. Yahoo was a source until it was retired on 2 Oct 2026.
+Screener replaced it because it finishes a session: Yahoo published an Indian
+session over a day and a half and sometimes stalled outright (2026-09-17
+reached 378 of 750 symbols and had not moved 44 hours later, while Screener
+had all 750 the next morning).
 
-WHAT CHANGES WHEN SCREENER DRIVES THE RANKING, because it is not a drop-in:
+WHAT CHANGED WHEN SCREENER TOOK OVER THE RANKING, because it is not a drop-in:
 
   * No intraday high or low exists in that source at all. The engine already
     falls back to closes when high_df is absent, so the 52-week high becomes a
     high of CLOSES. That is a DIFFERENT QUANTITY, not a worse estimate of the
-    same one: on the live universe it moves the "within 5% of the 52-week high"
-    gate from 22 names to 50, with 28 names crossing in or out.
+    same one: on the live universe, at the switch, it moved the "within 5% of
+    the 52-week high" gate from 22 names to 50, with 28 names crossing in or out.
 
   * ATR and everything derived from it are dropped rather than computed. True
     range collapses to |close - prev close| without a high and a low, measured
-    at 0.47x the real ATR across 750 symbols -- so a 2xATR stop would sit 53%
-    tighter than the same column shows today. A stop loss that is silently half
+    at 0.47x the real ATR across 750 symbols. A stop loss that is silently half
     the intended width is more dangerous than an absent one.
 
-  * Corporate actions are already applied by screener. Our own adjustment is a
-    no-op there and must stay one: measured, 0 events applied to the screener
-    frame against 38 to the Yahoo frame, because _step_is_still_present sees
-    the step is already gone. Never force it.
+  * Corporate actions are already applied by Screener. Our own adjustment is a
+    no-op there and must stay one: measured before the switch, 0 events applied
+    to the Screener frame against 38 to the Yahoo frame, because
+    _step_is_still_present sees the step is already gone. Never force it.
 
 FALLING BACK. A source that cannot cover the longest lookback is not usable,
 and quietly ranking anyway would publish a table whose 12-month column is NaN
 for every symbol. The reach test below is the same one calendar_momentum makes
-internally, so this decides in advance what the engine would decide silently.
+internally, so this decides in advance what the engine would decide silently;
+a Screener store that fails it hands the ranking to NSE's closes (frames_from).
 """
 
 from __future__ import annotations
@@ -206,7 +209,7 @@ def from_screener(store: pd.DataFrame) -> PriceFrames | None:
         last = pd.DatetimeIndex(close.index)[-1].date()
         logger.info(
             "Screener history reaches %s-%s, short of the %d-month lookback; "
-            "ranking on what it has. One more collection night closes this.",
+            "falling back to NSE's closes.",
             first, last, max(MOMENTUM_MONTHS),
         )
         metrics.note("price_source_rejected", "screener_too_short")
@@ -313,18 +316,21 @@ def fill_from_backup(primary: pd.DataFrame, backup: pd.DataFrame | None,
     """Primary closes with their gaps filled from the backup's daily MOVES.
 
     A missing primary price is the last primary price carried forward by the
-    backup's one-day return, never the backup's own level: Yahoo adjusts for
-    dividends, so its level drifts a few percent from Screener's while its
-    daily move matches. Only gaps after a stock's first primary price are
-    filled -- before it, there is nothing to chain from.
+    backup's one-day return, never the backup's own level: two sources need not
+    share an adjustment basis, so their levels can drift apart while their
+    daily moves match (Yahoo's dividend adjustment did exactly that when it was
+    the backup; since 2 Oct 2026 the backup is NSE's adjusted closes). Only gaps
+    after a stock's first primary price are filled -- before it, there is
+    nothing to chain from.
 
     A session newer than the primary's last is added only when the backup has
     it for at least BACKUP_SESSION_COVERAGE of the stocks: a half-published
     day is not a session to rank on.
 
     Only the last `window_days` are filled: the ranking reads no further back,
-    and the nightly precompute and the app hold slightly different Yahoo
-    copies of older history, which would make their fingerprints disagree.
+    and filling older history would let any difference between the nightly
+    precompute's copy of it and the app's make their fingerprints disagree (the
+    reason given when the backup was Yahoo, whose two copies did differ).
 
     Returns (filled frame, cells filled, sessions added).
     """

@@ -4,7 +4,8 @@ A route of the Screener (`/?stock=SYMBOL`, `ranking_view.py`), for every system.
 It answers what a reader comes with (docs/STOCK_REQUIREMENTS.md):
 
   Head      kicker, a serif title answering rank / filters / held, a lede, four tiles
-  1 Rank    3M ago · 1M ago · now: the rank of the universe and the place among the qualified
+  1 Rank    6M, 3M, 2M and 1M ago, and now (stock_lines.TRAIL_MONTHS): the rank of the universe
+            and the place among the qualified
   2 Filters and sell rules: the ladder, each rule's line and the fall that reaches it,
             the model book's holding (Portfolio's own function), the calendar before the check
   3 Returns and falls: line bars on one scale against Nifty Total Market over the same sessions
@@ -28,6 +29,7 @@ from urllib.parse import quote
 import pandas as pd
 import streamlit as st
 
+from src.core.market_time import ist_today
 from src.ui import formats
 from src.ui import stock_lines as sl
 from src.ui import watchlist_lines as wl
@@ -278,7 +280,7 @@ def rank_html(row, uni, q, n_q, ln, tr: sl.Trail) -> list:
     pl = "".join(f'<td class="n{" past" if i < last else (" up" if p is not None and p <= ln.buy else "")}">{e(sl.place_text(p))}</td>'
                  for i, p in enumerate(tr.places))
     ys = sl.trail_points(tr.places, ln.keep)
-    # x by months back on one scale (6M at 20, now at 200), so the gaps read as time
+    # x = 200 less 30 for each month back (6M at 20, now at 200), so the gaps read as time
     xs = tuple(round(200 - m * 30) for m in sl.TRAIL_MONTHS) + (200,)
     pts = " ".join(f"{x},{y}" for x, y in zip(xs, ys))
     dots = "".join(f'<circle cx="{x}" cy="{y}" r="{5 if i == last else 4}" style="fill:var(--c-{"ink" if i == last else "white"})" '
@@ -323,11 +325,12 @@ def rules_html(row, a: dict | None, q, ln, high_pct, ladder: sl.Ladder, held, ho
             + ('' if at_high else '<span class="dot" style="left:100%"></span>')
             + f'<span class="dot now" style="left:{now_x}%"></span>')
     hi_label = "52W high · close" if at_high else "52W high"
+    line_name = f"−{round((1 - high_pct) * 100)}% line"   # the label beside the ladder and its aria text
     labels = (f'<div>52W low<b>{formats.price(ladder.low)}</b>{e(formats.date(ladder.low_date)) if ladder.low_date is not None else ""}</div>'
-              f'<div>−{round((1 - high_pct) * 100)}% line<b>{formats.price(ladder.line)}</b>filter line</div>'
+              f'<div>{line_name}<b>{formats.price(ladder.line)}</b>filter line</div>'
               f'<div>50D EMA<b>{formats.price(ladder.ema)}</b>trend line</div>'
               f'<div>{hi_label}<b>{formats.price(ladder.high)}</b>{e(formats.date(ladder.high_date)) if ladder.high_date is not None else ""}</div>')
-    aria = (f"52W low {formats.price(ladder.low)}, −20% line {formats.price(ladder.line)}, 50D EMA "
+    aria = (f"52W low {formats.price(ladder.low)}, {line_name} {formats.price(ladder.line)}, 50D EMA "
             f"{formats.price(ladder.ema)}, 52W high {formats.price(ladder.high)}, close {formats.price(ladder.close)}")
     rows = "".join(
         f'<tr><th scope="row">{e(r.name)}<span class="sub">{e(r.kind)}</span></th><td class="n sp-pline">{e(r.line)}</td>'
@@ -572,7 +575,7 @@ def render_stock_view(
     uni = sl.universe(system, len(rank_df))
     # The session the header shows, not the frame's last row (S193 E).
     as_of = (formats.session_of(adj_close) if adj_close is not None and len(adj_close.index)
-             else pd.Timestamp.today().normalize())
+             else pd.Timestamp(ist_today()))
     st.html(f"<style>{HOME_CSS}{SP_CSS}</style>")
 
     match = rank_df[rank_df["Symbol"].astype(str).str.upper() == str(symbol).upper()]

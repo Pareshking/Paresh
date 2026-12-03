@@ -177,3 +177,13 @@ def test_only_the_shown_rows_get_their_sparkline_and_a_sort_draws_the_new_ones()
     sort_block = _JS[_JS.index("rows.forEach(function(r){tbody.appendChild(r);});"):]
     assert sort_block.index("drawShown()") < sort_block.index("byrank"), "a sort redraws the rows it brings up"
     assert "querySelectorAll('td.c-path[data-p]'));\n  cells.slice(0,60)" not in _JS
+
+
+def test_the_price_is_written_once_and_the_frame_ends_on_the_table():
+    """S264 C06-028: the price cell carried the same whole-rupee figure twice (.px-d and .px-m) since S173, and an
+    always-empty `more` followed the table."""
+    html = _html("Core (17)")
+    cell = re.search(r'<td class="n c-price"[^>]*>(.*?)</td>', html).group(1)
+    assert cell.count("₹237") == 1, cell
+    assert "px-d" not in html and "px-m" not in html
+    assert "</table></div><script>" in html

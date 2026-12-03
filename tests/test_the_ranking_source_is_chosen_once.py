@@ -456,7 +456,7 @@ def test_the_deep_frame_falls_back_rather_than_vanishing():
 
 def test_eighteen_months_is_what_the_backtest_actually_needs():
     """Pin the arithmetic the split is based on: 12 formation + 6 reported."""
-    from src.ui.views.backtest_view import DEFAULT_BACKTEST_MONTHS
+    from src.engine.backtester import DEFAULT_BACKTEST_MONTHS
 
     assert DEFAULT_BACKTEST_MONTHS == 6
     assert 12 + DEFAULT_BACKTEST_MONTHS == 18

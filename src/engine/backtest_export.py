@@ -16,6 +16,7 @@ describe a different run from the one the trades came from.
 
 from __future__ import annotations
 
+import calendar
 import inspect
 import io
 import re
@@ -92,6 +93,11 @@ class RunSpec:
     score_method: str = "sharpe"
     score_skip: int = 0                  # sessions the score is read before the signal day (S219-6)
     hold_cap: float | None = None        # a kept holding cut back only above this (the live rule)
+    # The live rule's buys and resets (run_backtest's buy_size and weight_reset_months): each new
+    # buy a fixed share of the account, and every holding back to its target at a signal in one of
+    # these months. None and () are the monthly reset (S264 C04-019).
+    buy_size: float | None = None
+    weight_reset_months: tuple[int, ...] = ()
     # The first book month filled at the month's last session (S245). The Backtest applies
     # it throughout; the record's rule starts with the January 2027 book (S264 C08-016).
     fill_rule_from: str = rebalance_calendar.THROUGHOUT
@@ -265,6 +271,16 @@ def rules_table(spec: RunSpec, trades: pd.DataFrame) -> pd.DataFrame:
     if spec.hold_cap is not None:
         add("Sizing", "Holding cap", _pct(spec.hold_cap, 1),
             "A kept holding keeps its drifted weight and is cut back only above this")
+    if spec.weight_reset_months:
+        months = " and ".join(calendar.month_name[int(m)] for m in sorted(spec.weight_reset_months))
+        add("Sizing", "Weight reset", f"At the {months} signals",
+            "Every holding goes back to its target weight")
+    if spec.buy_size is not None:
+        add("Sizing", "New buys",
+            f"{_pct(spec.buy_size, 1)} of the account at the last "
+            + ("reset (or the first fill)" if spec.weight_reset_months else "31 March (or the first fill)"),
+            "A fixed amount between resets, paid from cash; when cash is short the buys share it. "
+            "A kept holding is never sold to fund a buy")
     add("Sizing", "Industry cap", _pct(spec.sector_cap, 1) if spec.has_industry_map else "Not applied",
         "A hard limit: never raised" if spec.has_industry_map else "No industry map for this run")
     cash = float(s.get("cap_cash_max", 0.0) or 0.0)

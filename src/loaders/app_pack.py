@@ -80,8 +80,9 @@ _SET = frozenset(FILES)
 # How often a running process asks R2 whether a newer pack was published.
 REFRESH_S = 15 * 60
 
-# Kept across code reloads (code_reload drops this module on a pull; the extracted pack need not
-# be fetched again for that).
+# Kept in code_reload.PERSISTENT so that a reload of this module need not fetch the pack again.
+# code_reload is dropped on a pull as well, so a pull still starts this empty and refetches the
+# pack (S264 C01-015; see PERSISTENT there).
 _STATE: dict = code_reload.__dict__.setdefault("PERSISTENT", {}).setdefault(
     "app_pack", {"dir": None, "revision": None, "checked": 0.0, "files": {}})
 _LOCK = threading.Lock()

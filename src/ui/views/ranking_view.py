@@ -146,7 +146,7 @@ def search_filter(view: pd.DataFrame, value: str) -> pd.DataFrame | None:
 @st.cache_data(ttl=3600, show_spinner=False)
 def _new_listings() -> dict:
     from src.loaders import nse_identity
-    return nse_identity.recent_listings(pd.Timestamp.today().normalize() - pd.DateOffset(years=1))
+    return nse_identity.recent_listings(pd.Timestamp(ist_now().date()) - pd.DateOffset(years=1))
 
 
 def search_label(value: str) -> str:
@@ -890,7 +890,8 @@ def _qualified_trail(key: str, _prices: pd.DataFrame, symbols: tuple) -> dict:
 def with_book_columns(rank_df: pd.DataFrame, book_symbols=None,
                       history_prices: pd.DataFrame | None = None) -> pd.DataFrame:
     """A copy of the ranking with the columns the Screener table reads beside
-    the rank: "Qualified Rank", the qualified place 3M and 1M ago, and "Held".
+    the rank: "Qualified Rank", the qualified place 6M, 3M, 2M and 1M ago
+    ("Qualified (-6M)" and so on), and "Held".
 
     S87 (owner, 7 Nov): the place among the qualified (the list the book buys
     from, as on Actions) and the model book's holdings, marked "Held". The trail
@@ -914,9 +915,9 @@ def with_book_columns(rank_df: pd.DataFrame, book_symbols=None,
 
 
 def qualified_trail(prices: pd.DataFrame | None, rank_df: pd.DataFrame) -> dict | None:
-    """{"3m": {symbol: place}, "1m": {...}}: the Dashboard's rank trail for every
-    ranked stock (`dashboard_insights.rank_trails`, S154). None when it cannot
-    be worked out; the table then leaves the two columns out."""
+    """{"6m": {symbol: place}, "3m": ..., "2m": ..., "1m": ...}: the Dashboard's rank trail
+    for every ranked stock (`dashboard_insights.rank_trails`, S154). None when it cannot
+    be worked out; the Screener then leaves its two trail columns (3M and 1M) out."""
     if prices is None or prices.empty or rank_df is None or rank_df.empty:
         return None
     try:

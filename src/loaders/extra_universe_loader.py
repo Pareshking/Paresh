@@ -199,8 +199,9 @@ def split_symbols(system: str, idx_info: pd.DataFrame) -> tuple[list[str], list[
 def list_market_caps(symbols: list[str], path: str = LIST_PATH) -> pd.Series:
     """The extra universe's market caps from its month-end list, in rupees.
 
-    Not fetch_market_caps: production cannot reach NSE, its repo snapshot
-    holds only the 750, and the fallback is one Yahoo request per stock.
+    Not fetch_market_caps: production cannot reach NSE, and its repo snapshot
+    holds only the 750. (Its third fallback, one Yahoo request per stock, went
+    with Yahoo on 2 Oct 2026.)
     """
     listed = pd.read_csv(_pack(path)) if os.path.exists(path) else None
     if listed is None or "MarketCapCr" not in listed.columns:

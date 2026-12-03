@@ -35,7 +35,7 @@ from src.engine import compute_gate
 from src.engine import rebalance_calendar
 from src.engine import portfolio_report as pr
 from src.engine.backtest_export import RunSpec, export_zip, rules_table, trades_table
-from src.engine.backtester import DEFAULT_BACKTEST_MONTHS, index_risk, run_backtest  # noqa: F401  (run_backtest kept for the 18-month rule's test)
+from src.engine.backtester import index_risk, run_backtest
 from src.engine.pipeline import price_fingerprint
 from src.engine.track_record import SHADOWS, TRACK_RECORD_CONFIG
 from src.loaders.price_loader import fetch_benchmark_history
@@ -1308,6 +1308,7 @@ def _export(res: dict, s: dict, h: dict, stock_cap: float, sector_cap: float) ->
     """The download's ZIP: the rules this run followed and every trade it made."""
     eq = pd.Series(res.get("equity_curve")).dropna()
     trades = trades_table(res.get("closed_trades"))
+    rule_kw = rebalance_rule_kwargs(s["rule"], s.get("hold_cap"))
     rules = rules_table(RunSpec(
         mode="Research run on NSE's long price file", universe=h["name"], benchmark="Nifty 500",
         first_fill=eq.index[0] if len(eq) else None, last_session=eq.index[-1] if len(eq) else None,
@@ -1320,7 +1321,8 @@ def _export(res: dict, s: dict, h: dict, stock_cap: float, sector_cap: float) ->
         high_pct=s["high_pct"], ath_pct=s["ath_pct"], ath_min_years=s["ath_min_years"], score_method=s["score_method"],
         exit_ema_period=s["exit_ema_period"], exit_high_pct=s["exit_high_pct"], exit_ath_pct=s["exit_ath_pct"],
         score_skip=int(s.get("score_skip") or 0),
-        hold_cap=rebalance_rule_kwargs(s["rule"], s.get("hold_cap")).get("hold_cap"),
+        hold_cap=rule_kw.get("hold_cap"), buy_size=rule_kw.get("buy_size"),
+        weight_reset_months=tuple(rule_kw.get("weight_reset_months") or ()),
         fill_rule_from=rebalance_calendar.THROUGHOUT,
         generated=f"{ist_now():%Y-%m-%d %H:%M}"), trades)
     return export_zip(rules, trades)

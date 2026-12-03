@@ -15,8 +15,8 @@ workflow's `alert` job. What moved here is the other half:
 
 Unattended means a schedule or workflow_run run, a push run of PUSH_WATCHED, or a
 run the catch-up dispatched (MACHINE_ACTOR, S264 K01-012). The latest unattended
-run of each watched workflow on main is read, and every green one since the last
-scan (S225 (4)).
+run of each watched workflow on main is read, and every green one of the last
+WINDOW_HOURS (9 hours, one more than the 8 between scans; S225 (4)).
 
     python scripts/alert_green_scan.py            # needs GH_TOKEN, GH_REPO
 """

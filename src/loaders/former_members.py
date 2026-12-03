@@ -11,8 +11,8 @@ was a member at any recorded date and is not in the current universe, filed unde
 its current ticker. scripts/sync_former_member_prices.py maintains it; this module
 only reads it and joins it onto a price frame.
 
-Names with no usable history (merged out of existence, so Yahoo has nothing) are
-listed in the sidecar JSON rather than hidden.
+Names with no usable history (merged out of existence, so neither Screener nor NSE's
+committed closes have them) are listed in the sidecar JSON rather than hidden.
 """
 from __future__ import annotations
 

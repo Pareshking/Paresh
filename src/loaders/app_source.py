@@ -1,8 +1,8 @@
 """Where the app gets its published data: R2 first, the release files second.
 
 The nightly jobs publish the ranking table and the Screener price history to
-both R2 and the GitHub release. Yahoo price files (the two-year snapshot and
-the extra universe's) are on the release only. R2 is the canonical archive (owner, 2026-09-27:
+both R2 and the GitHub release. (The Yahoo price files once kept on the release
+went with Yahoo, retired on 2 Oct 2026.) R2 is the canonical archive (owner, 2026-09-27:
 "the app should use R2"), so the app asks it first, through the same
 manifest-checked reader every other consumer uses: the pointer names a
 revision, the manifest names the object, and the object's size and SHA-256
@@ -46,9 +46,10 @@ _KEYS = ("R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY",
 # file label -> "r2" or "release", for the footer.
 # Kept in code_reload.PERSISTENT: the loaders that fill it are cached, so after
 # a code reload they are not run again and a fresh dict would stay empty.
-# code_reload never reloads itself, so a running process can hold a copy older
-# than this file: create PERSISTENT on it rather than importing the name
-# (importing it took production down with an ImportError on 2026-09-27).
+# (code_reload is dropped on a pull too, so a pull still starts it empty; see
+# PERSISTENT there.) A running process can hold a copy of code_reload older than
+# this file: create PERSISTENT on it rather than importing the name (importing
+# it took production down with an ImportError on 2026-09-27).
 _PERSISTENT = code_reload.__dict__.setdefault("PERSISTENT", {})
 SOURCES: dict[str, str] = _PERSISTENT.setdefault("app_source.SOURCES", {})
 

@@ -8,6 +8,7 @@ Membership on day d: from_date <= d and (to_date == "" or d <= to_date).
 Verifies the export by replaying it against every reconstructed snapshot and against today's lists.
 """
 import csv, datetime as dt, os, sys
+from zoneinfo import ZoneInfo
 import reverse2
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pit_export.csv")
@@ -38,7 +39,7 @@ def day_before(d):
     return (dt.date.fromisoformat(d) - dt.timedelta(days=1)).isoformat()
 
 def main():
-    res, problems = reverse2.run(verbose=False) if "verbose" in reverse2.run.__code__.co_varnames else reverse2.run()
+    res, problems = reverse2.run()
     if problems: sys.exit(f"refusing to export: {len(problems)} unresolved chain problems")
     rows = []
     for idx, (initial, snaps) in res.items():
@@ -76,7 +77,10 @@ def verify(rows, res):
             got = members_on(rows, idx, d)
             if got != members: sys.exit(f"replay mismatch {idx} {d}: {sorted(got ^ members)[:5]}")
             n += 1
-        if members_on(rows, idx, dt.date.today().isoformat()) != reverse2.cur[idx]:
+        # Today in India, as src/core/market_time.ist_today gives it: the effective dates are IST, and
+        # a runner's own clock is UTC, a day behind from 00:00 to 05:30 IST (S264 C14-030).
+        today = dt.datetime.now(ZoneInfo("Asia/Kolkata")).date()
+        if members_on(rows, idx, today.isoformat()) != reverse2.cur[idx]:
             sys.exit(f"{idx}: export does not equal today's NSE list")
     print(f"verified {n} snapshots + today's lists")
 

@@ -1,4 +1,9 @@
-"""Hard guard: R2 infrastructure must remain independent from V1/Stage-4B research."""
+"""Hard guard: R2 infrastructure must remain independent from the app and from research.
+
+src/storage may import only itself, the standard library and third-party packages: never the
+app's engine, UI, loaders or core, nor streamlit. The Stage-4B marker checks below keep a
+research workload that no workflow runs any more from coming back into the R2 or V1 workflows.
+"""
 
 from __future__ import annotations
 
@@ -9,14 +14,20 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
+# Until 2 Dec 2026 this listed "agent" (no such package) and "loaders.ranking_store" /
+# "loaders.price_loader" without the src. prefix, so `from src.loaders.price_loader import x`
+# passed (S264 T03-010).
 FORBIDDEN_IMPORT_PREFIXES = (
-    "agent",
+    "src.core",
     "src.engine",
+    "src.loaders",
     "src.ui",
     "streamlit",
-    "loaders.ranking_store",
-    "loaders.price_loader",
 )
+
+
+def _forbidden(module: str) -> bool:
+    return any(module == prefix or module.startswith(prefix + ".") for prefix in FORBIDDEN_IMPORT_PREFIXES)
 
 
 def _imports(path: Path) -> list[str]:
@@ -37,15 +48,23 @@ def test_r2_storage_does_not_import_stock_research_runtime():
         for module in _imports(path):
             if module == "src.storage" or module.startswith("src.storage."):
                 continue
-            if any(
-                module == prefix or module.startswith(prefix + ".")
-                for prefix in FORBIDDEN_IMPORT_PREFIXES
-            ):
+            if _forbidden(module):
                 violations.append(f"{path.relative_to(ROOT)} -> {module}")
     assert not violations, (
         "R2 storage must not depend on V1/Stage-4B/application runtime: "
         + ", ".join(violations)
     )
+
+
+def test_the_guard_catches_the_app_modules_by_their_real_names():
+    for module in ("src.loaders.price_loader", "src.loaders.ranking_store", "src.core.config",
+                   "src.engine.momentum", "streamlit"):
+        assert _forbidden(module), module
+    for module in ("boto3", "pandas", "src.storage.r2", "srcx.loaders"):
+        assert not _forbidden(module), module
+    for prefix in FORBIDDEN_IMPORT_PREFIXES:
+        if prefix.startswith("src."):
+            assert (ROOT / prefix.replace(".", "/")).is_dir(), f"{prefix} names no package"
 
 
 def test_r2_focused_workflows_do_not_execute_stage4b():

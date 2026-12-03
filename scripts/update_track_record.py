@@ -221,7 +221,8 @@ def main() -> int:
     ap.add_argument("--ledger", default=None,
                     help="defaults to the system's own ledger")
     ap.add_argument("--extra-prices", default=None,
-                    help="ignored; kept so older workflow calls still parse")
+                    help="ignored; no workflow passes it (checked 2 Dec 2026), kept only so "
+                         "an older call still parses")
     ap.add_argument("--indices", nargs="+", default=["NIFTY TOTAL MARKET"])
     ap.add_argument(
         "--period",
@@ -338,13 +339,14 @@ def main() -> int:
     if basis in ("screener", "nse"):
         # Screener's closes, as on the live ranking (owner, 2026-10-01); NSE's closes as
         # published, adjusted only for splits, bonuses and demergers, fill what Screener
-        # lacks, and Yahoo's frame only what neither has. Yahoo's corporate-action log
-        # corrects Yahoo, so it is not applied to these series.
+        # lacks. No Yahoo tier since 2 Oct 2026, and the corporate-action log is not
+        # applied to these series (actions = [] below).
         nse, info = nse_prices.basis_frame(adj_close, membership, months=months,
                                            screener=store if basis == "screener" else None)
         if nse is None:
             print(f"✗ price basis unavailable ({info.get('why')}); refusing to freeze "
-                  "months on a different basis under the NSE fingerprint (use --prices yahoo)")
+                  "months on a different basis under the NSE fingerprint (there is no other "
+                  "basis: Yahoo was retired on 2 Oct 2026)")
             return 1
         if basis == "screener" and info["basis"] != nse_prices.BASIS_SCREENER:
             print("✗ Screener's store is unavailable; refusing to freeze months on another basis "

@@ -334,7 +334,12 @@ def main() -> int:
     parser.add_argument("--source", required=True)
     parser.add_argument("--key-root", required=True)
     parser.add_argument("--pipeline-version", required=True)
-    parser.add_argument("--release-tag", default="data-latest")
+    parser.add_argument(
+        "--release-tag",
+        default="data-latest",
+        help="written to the manifest as given, with source_asset set to the local file's name; "
+        "nothing is uploaded to or checked against a GitHub release here (S264 C12-015)",
+    )
     parser.add_argument(
         "--skip-if-published",
         action="store_true",

@@ -1,6 +1,6 @@
 """The market questions, drawn for the pages that own them (engine: src/engine/market_questions.py).
 
-The Market page's breadth and trend sections (`render_breadth_questions`): each answer, a five-band
+The Market page's breadth and trend sections (`render_market_page_questions`): each answer, a five-band
 scale with today, a month ago and a year ago marked, the measures that vote, and what changed.
 (The Sectors leaders section, which had no caller, was removed 24 Nov 2026, S173 K-7.)
 """
@@ -99,12 +99,6 @@ def _tone(a: mq.Answer) -> str:
     return "up" if a.score >= mq.LEAN_AT else "down" if a.score <= -mq.LEAN_AT else ""
 
 
-# Anchors for the Dashboard's "On this page" line (owner, 8 Nov 2026: the
-# Breadth page's section links, on the Dashboard too).
-def _t(v: float | None) -> str:
-    return "" if v is None else ("up" if v > 0 else "down" if v < 0 else "")
-
-
 @st.cache_data(show_spinner=False, ttl=3600)
 def _past_stamp() -> str:
     """The breadth history file's revision, for cache keys."""
@@ -165,15 +159,17 @@ def joined_note(close: pd.Series, name: str) -> str:
             "NSE publishes no Nifty Total Market closes before its launch.")
 
 
+TOTAL_MARKET_CSV = Path(__file__).resolve().parents[3] / "data" / "nse_total_market.csv"
+
+
 def total_market() -> pd.Series:
     """Nifty Total Market's daily close: NSE's archive (data/nse_total_market.csv, from its first session) joined
     with data/benchmark_indices.csv for the latest sessions."""
-    from pathlib import Path
     from src.loaders import benchmark_indices as bi
-    f = Path(__file__).resolve().parents[3] / "data" / "nse_total_market.csv"
+    f = Path(_pack(TOTAL_MARKET_CSV))   # the pack's copy when it has one, as it is read
     nse = pd.Series(dtype=float)
     if f.exists():
-        t = pd.read_csv(_pack(f), parse_dates=["date"])
+        t = pd.read_csv(f, parse_dates=["date"])
         nse = pd.Series(pd.to_numeric(t["close"], errors="coerce").values, index=t["date"]).dropna()
     ours = bi.series(bi.TOTAL_MARKET).dropna()
     # The archive's close wins where it has one; every other session comes from the index file, not only those
@@ -182,7 +178,7 @@ def total_market() -> pd.Series:
     return nse.combine_first(ours).sort_index()
 
 
-def size_closes(levels: pd.DataFrame | None = None, ok: bool = True) -> dict[str, pd.Series]:
+def size_closes() -> dict[str, pd.Series]:
     """The size indices from data/benchmark_indices.csv, the file the Dashboard reads (S154; the R2 index file this
     read before was not reachable everywhere, and the Breadth page then showed only the market index, found 21 Nov 2026)."""
     from src.loaders import benchmark_indices as bi
@@ -821,6 +817,3 @@ def render_market_page_questions(rank_df: pd.DataFrame, prices: pd.DataFrame, be
             'back in time: a members-of-the-day history is kept for the Nifty 750 only, so the past may read a few '
             'points broader than it was.</p>')
     return breadth is not None or trend is not None
-
-
-# ── The market strip: each index's day, its last three months, its month ────

@@ -54,6 +54,8 @@ Kept, though no page drew them on 2 Dec: states a page shows only sometimes (the
 the empty states, the Watchlist's list (empty in the local data), Sectors' one-sector note, the Dashboard's calendar
 check). `tests/test_css_classes_have_a_producer.py` fails on a rule whose class nothing draws.
 
+**Removed in group 6 (remnants, 2 Dec):** `config.PRICE_HISTORY_PERIOD` and `PRICE_ARCHIVE_PERIOD` (the Yahoo download windows; only their own test read them, removed with them); `nse_sample_check --yahoo` and its Yahoo columns; the Screener table's twin price spans and their `.px-d`/`.px-m` rules (both held the same figure); the unused `s_ema20` colour token; `MomentumEngine._precompute_signals`' two unread arguments; unused parameters in the Market page's questions; the mock-ups of 16-20 Nov moved to `docs/archive/mockups/`. `PRICES_FILE` and `MCAPS_FILE` are kept: `sync_data.py` and the Configuration page still read them.
+
 **Not yet done:** `--with-nifty-1000` in `daily_sync.yml` (C10-036: a workflow edit, after the 1-5 Dec freeze). `fill_from_backup`'s NSE-session branch (C02-030) is not dead: measured 2 Dec, 745 of
 Total Market's 751 stocks are within 1% of Screener, so the 2 Dec session cleared its 98% gate at 99.2%. Kept.
 
@@ -62,6 +64,9 @@ Total Market's 751 stocks are within 1% of Screener, so the 2 Dec session cleare
   Recommend deleting it (with `NSE_PRICE_BASIS.md:55`).
 - The R2 historical-evidence job (C12-010): it publishes six datasets after each sync, and only the freshness check
   and the manual final acceptance read one of them. Recommend stopping it, unless a reader is planned.
+- `weekly_full_sync.yml` (T04-018): runs only by hand since 24 Nov 2026, and its `FORCE_FULL` went with Yahoo. Retiring it takes its tests with it.
+- The ATR columns (T04-013, with C09-041): no source the app ranks on has an intraday high or low since Yahoo went, so no ranking carries ATR; `ATR_DERIVED_COLUMNS` and the tests that pin them would go.
+- `scripts/owner_cleanup.py` and `owner_cleanup.yml` (T02-015), once the clean-up they plan is done.
 - Evidence files no code reads (X00-005): `reports/**` (16 CSVs, Oct 2026), `nse_index_rebuild/current/*.csv`,
   `rules/ambiguities.csv`, `reference/scribd_*.txt`, `docs/archive/S237/*.jpg`. Recommend keeping them: they
   are the record behind decisions already taken.

@@ -148,34 +148,35 @@ def _objects_for(dataset, as_of, body):
 
 
 def test_reader_ignores_a_nested_datasets_pointers():
-    """prices/yahoo must not resolve to a pointer of prices/yahoo/raw.
+    """prices/screener must not resolve to a pointer of prices/screener/bootstrap.
 
-    The manifest listing is a prefix match and "raw/..." sorts after every
+    The manifest listing is a prefix match and a nested name sorts after every
     date, so the nested dataset's pointer used to win and fail the dataset
-    check -- which is why the app was moved onto the frozen raw archive.
+    check. Found on prices/yahoo and prices/yahoo/raw (retired 2 Oct 2026); the
+    live nested pair is the one used here (S264 T03-003).
     """
     objects = {}
-    objects.update(_objects_for("prices/yahoo", "2026-09-24", b"adjusted"))
-    objects.update(_objects_for("prices/yahoo/raw", "2026-09-21", b"raw"))
+    objects.update(_objects_for("prices/screener", "2026-09-24", b"adjusted"))
+    objects.update(_objects_for("prices/screener/bootstrap", "2026-09-21", b"raw"))
     reader = R2DatasetReader(FakeArchive(objects))
 
-    parent = reader.resolve_current("prices/yahoo")
-    assert (parent.dataset, parent.as_of) == ("prices/yahoo", "2026-09-24")
+    parent = reader.resolve_current("prices/screener")
+    assert (parent.dataset, parent.as_of) == ("prices/screener", "2026-09-24")
     assert reader.read_bytes(parent) == b"adjusted"
 
-    nested = reader.resolve_current("prices/yahoo/raw")
-    assert (nested.dataset, nested.as_of) == ("prices/yahoo/raw", "2026-09-21")
+    nested = reader.resolve_current("prices/screener/bootstrap")
+    assert (nested.dataset, nested.as_of) == ("prices/screener/bootstrap", "2026-09-21")
 
 
 def test_reader_rejects_a_pointer_that_disagrees_with_its_manifest():
-    objects = _objects_for("prices/yahoo", "2026-09-24", b"adjusted")
-    key = "archive/manifests/prices/yahoo/2026-09-24/current.json"
+    objects = _objects_for("prices/screener", "2026-09-24", b"adjusted")
+    key = "archive/manifests/prices/screener/2026-09-24/current.json"
     pointer = json.loads(objects[key])
     pointer["object_key"] = "archive/somewhere/else.parquet"
     objects[key] = json.dumps(pointer).encode()
     objects["archive/somewhere/else.parquet"] = b"adjusted"
     with pytest.raises(R2DatasetIntegrityError, match="object_key mismatch"):
-        R2DatasetReader(FakeArchive(objects)).resolve_current("prices/yahoo")
+        R2DatasetReader(FakeArchive(objects)).resolve_current("prices/screener")
 
 
 def _month_archive(as_of: str, body=b"zip-bytes"):

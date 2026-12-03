@@ -1,20 +1,22 @@
 """The publisher and the app must agree, built exactly the way each builds it.
 
 Every existing contract test constructs BOTH sides from one fixture, so the two
-call sites can drift apart and the suite stays green. They do not pass the same
-arguments:
+call sites can drift apart and the suite stays green. They pass their terms
+separately:
 
-    scripts/sync_data.py   contract(..., price_as_of=as_of, price_source=...)
-    app.py                 contract(...)          # no price_as_of
+    scripts/sync_data.py   contract(..., price_as_of=as_of, price_source=src.source, ...)
+    app.py                 ranking_store.contract(..., price_source=..., price_as_of=..., ...)
 
-so any field the publisher fills and the reader leaves at its default must not
+and any field the publisher fills and the reader leaves at its default must not
 be compared in `matches`, or the precompute misses on every page load and the
 app rebuilds the engine every cold start -- a silent ~60s regression that no
-test here would have caught and no log line would call an error.
+log line would call an error. (app.py once left price_as_of out; it passes it
+now.)
 
 This pins the round trip itself: publisher terms in, reader terms in, accepted
-out. It is written from the two call sites, not from a shared fixture, on
-purpose.
+out. The two keyword lists below are copied from the two call sites by hand, so
+a drift between the real call sites is NOT seen here; building both from one
+shared helper is left open (S264 T01-020).
 """
 from __future__ import annotations
 
@@ -76,9 +78,11 @@ def test_the_app_accepts_what_the_publisher_wrote():
 
 
 def test_this_holds_for_either_price_source():
-    """The producer may fall back to Yahoo; the reader must still accept it."""
+    """The producer may rank NSE's closes alone ("nse") on a night Screener
+    cannot serve; the reader must still accept it. (Until Yahoo was retired on
+    2 Oct 2026 the other source was "yahoo".)"""
     frame = _frame()
-    for source in ("screener", "yahoo"):
+    for source in ("screener", "nse"):
         ok, why = matches(
             _publisher_terms(frame, as_of="2026-09-16", source=source),
             _reader_terms(frame, as_of="2026-09-16", source=source),

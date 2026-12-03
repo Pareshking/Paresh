@@ -295,7 +295,7 @@ def test_the_version_still_carries_a_readable_tag():
 # price_fingerprint returns the same string with the adjustment and without it.
 #
 # The event set is therefore an input every other contract field is blind to.
-# Not hypothetically: the daily sync publishes the ranking at step 5d and
+# Not hypothetically: the daily sync publishes the ranking at its precompute step and
 # re-scans for corporate actions afterwards, so the 2026-09-16 run precomputed
 # with 12 applied events and then appended a thirteenth (PGIL, 2026-08-03) to
 # the log the app reads. One run, two event sets, one fingerprint.

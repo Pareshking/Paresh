@@ -17,7 +17,7 @@ Scope: Nifty 50, Nifty Next 50, Nifty Midcap 150, Nifty Smallcap 250, Nifty Micr
 |---|---|---|
 | G1 Source integrity | Every document used is archived with URL, fetch time (UTC) and SHA-256. A second fetch on a different day returns identical bytes for historical PDFs. | `current/MANIFEST.csv`, `announcements/` |
 | G2 Event traceability | Every membership change cites a document and section. Parsed rows come from `events_raw.csv`. Every hand-made rule in `rules/overrides.csv` cites a document. Rows marked `INFERRED_*` are not allowed in a production range. | `rules/*.csv` evidence column |
-| G3 Chain closure | Replaying all events backward from the anchor gives exactly N members (plus dummy placeholders, listed) at every effective date. No event adds a symbol already present or removes one that is absent. | `reverse2.py`, `open_issues.csv` empty for the range |
+| G3 Chain closure | Replaying all events backward from the anchor gives exactly N members (plus dummy placeholders, listed) at every effective date. No event adds a symbol already present or removes one that is absent. | `reverse2.py`, `open_issues.csv` empty for the range; `gate_check.py` for every snapshot's size |
 | G4 Anchor independence | The current list matches a second source with zero diff: NSE's website view and the index factsheet. Fetched on two different days. | `scripts/check_index_anchor.py` compares www.niftyindices.com and nsearchives.nseindia.com with the history daily; first run 2026-10-02 agreed on all 7 indices; log in `data/reference/nse/anchor_checks.jsonl` |
 | G5 Independent checkpoints | At least 5 historical dates per index are compared with a source outside the press releases (archived constituent files, factsheets, fund holdings disclosures). A single symbol mismatch fails that date and sends the range back to G3. | `crosscheck_inclexcl.py` against NSE's own IndexInclExcl.xls: every event 2010 to 2020 for Nifty 50, Next 50 and Nifty 500; not available for Midcap 150, Smallcap 250, Microcap 250, Total Market |
 | G6 Corporate-action ledger | Renames, mergers, demergers, dummy placeholders, trading-segment shifts (BE/BZ/RR series), deferments and revocations each appear in the ledger with a document. | `rules/` |
@@ -37,7 +37,7 @@ Scope: Nifty 50, Nifty Next 50, Nifty Midcap 150, Nifty Smallcap 250, Nifty Micr
 
 A date range is `PRODUCTION` only if G1 to G8 all pass. A range with open items is `RESEARCH_ONLY`. A range contradicted by an independent source is `REJECTED`.
 
-## Status as of 2026-10-02 (computed by `gate_check.py`)
+## Status as of 2 Dec 2026 (computed by `gate_check.py`, which exits 1 if a gate fails)
 
 | Index | Snapshots reconstructed | Sizes wrong | Open chain breaks | Latest break |
 |---|---|---|---|---|
@@ -47,6 +47,7 @@ A date range is `PRODUCTION` only if G1 to G8 all pass. A range with open items 
 | Nifty Smallcap 250 | 61 | 0 | 0 | none |
 | Nifty Microcap 250 | 32 | 0 | 0 | none |
 | Nifty 500 | 133 | 0 | 0 | none |
+| Nifty Total Market | 40 | 0 | 0 | none |
 
 
 Coverage: Nifty 50, Next 50 and Nifty 500 from 2010-01-01; Midcap 150 and Smallcap 250 from their launch, 2016-04-01; Microcap 250 from 2021-09-30; Total Market from 2021-10-29 (its first reconstructed snapshot). The history is `data/membership_history.json`; the open-item list is `OPEN_ITEMS.md`.

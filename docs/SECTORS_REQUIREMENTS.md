@@ -92,7 +92,7 @@ Numbered P1-P3 until built, so the requirements check does not read them yet; ea
 
 # The makeover, 21 Nov 2026: proposed (v1), decided item by item, approved (v2) and built
 
-Mock-up: `docs/mockups/sectors_v2.html` (v2, with the owner's 13 decisions; v1 `docs/mockups/sectors_v1.html` was the proposal) (desktop and phone, light and dark; real figures, closes of 20 Nov 2026).
+Mock-up: `docs/archive/mockups/sectors_v2.html` (v2, with the owner's 13 decisions; v1 `docs/archive/mockups/sectors_v1.html` was the proposal; both frozen, kept for history) (desktop and phone, light and dark; real figures, closes of 20 Nov 2026).
 Figures: `scripts/sectors_mockup_figures.py`, run on the ranking table and the Screener price store (the release
 files `rankings.parquet` and `screener_prices.parquet`; the app reads the same from R2) and the app's committed
 copy of NSE's daily index files. The map, to be read first: `docs/SECTORS_INDEX_MAP_PROPOSAL.md`.
@@ -213,7 +213,7 @@ Each item was put to the owner with a recommendation, an example and the counter
 Not put to a vote: MQ7 (NSE's finer indices against the 750's own banks, NBFCs and so on) waits for each stock's basic
 industry, a TODO; I (Total Market from NSE's daily files, and the collector's date fix) is a data repair, S181.
 
-Next: mock-up v2 with items 10 and 12, shown to the owner before the build. **Done:** `docs/mockups/sectors_v2.html` (rows M1-M21 above updated to match; M13 now excepts the grouping control's TradingView labels).
+Next: mock-up v2 with items 10 and 12, shown to the owner before the build. **Done:** `docs/archive/mockups/sectors_v2.html` (rows M1-M21 above updated to match; M13 now excepts the grouping control's TradingView labels).
 
 ## Decisions for the owner (as proposed)
 

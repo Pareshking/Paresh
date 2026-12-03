@@ -16,8 +16,10 @@ House style (pre-launch audit F5/F6, owner 7 Nov 2026):
 * Prices, moving averages and any ₹ level are whole rupees, below ₹100 too (owner,
   22 Nov 2026: "price etc, Moving averages etc should be in round numbers, return
   only with Max one decimal values like 11.1% not 11.11%", and the same day: whole
-  rupees "including below ₹100"; S173). Display only: stored data, exports, the
-  Kite basket and every calculation keep their exact values.
+  rupees "including below ₹100"; S173). Display only: stored data, the Kite basket
+  and every calculation keep their exact values. The CSV exports give two decimals
+  (four for the score) through pandas' round, which does not round half up: 0.125
+  gives 0.12 there (S236 F19, src/ui/export.py).
 
 No streamlit import, so the theme, the page kit and framed tables can all use it.
 """
@@ -60,7 +62,7 @@ def half_up(v: float, digits: int = 0) -> Decimal:
 
 
 def _percent(v: float, fraction: bool):
-    """v as a percent, exactly: 0.0245 -> Decimal("2.45"), where 0.0245 * 100 is 2.4499999999999997."""
+    """v as a percent, exactly: 0.0705 gives the Decimal 7.05, where 0.0705 * 100 is 7.049999999999999."""
     return Decimal(repr(float(v))) * 100 if fraction else v
 
 

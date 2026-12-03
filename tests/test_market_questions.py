@@ -334,3 +334,15 @@ def test_the_regime_cache_keeps_plain_values_not_our_classes():
         assert b"src." not in pickle.dumps(fields)
         f = indices_data.frames()
         assert isinstance(f.close, pd.DataFrame) and f.as_of == pd.Timestamp(fields["close"].index[-1])
+
+
+def test_total_market_reads_the_packs_copy_when_the_repo_has_none(tmp_path, monkeypatch):
+    """S264 C09-026: total_market() tested the repository's file but read the pack's, so a pack-only copy was
+    skipped."""
+    from pathlib import Path
+    from src.ui.views import market_questions_view as mqv
+    missing, pack = tmp_path / "data" / "nse_total_market.csv", tmp_path / "pack.csv"
+    pack.write_text("date,close\n1990-01-01,123.0\n", encoding="utf-8")
+    monkeypatch.setattr(mqv, "TOTAL_MARKET_CSV", missing)
+    monkeypatch.setattr(mqv, "_pack", lambda p: pack if Path(p) == missing else p)
+    assert mqv.total_market().loc[pd.Timestamp("1990-01-01")] == 123.0

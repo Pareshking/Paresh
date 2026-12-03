@@ -108,8 +108,8 @@ def test_the_record_survives_a_code_reload():
 
 
 def test_an_older_code_reload_without_persistent_still_imports():
-    # code_reload is exempt from reloading, so production can hold a copy
-    # that predates PERSISTENT while this module is re-imported.
+    # A process can hold a copy of code_reload that predates PERSISTENT while
+    # this module is re-imported (production, 27 Sep 2026: an ImportError).
     import importlib
     import sys
 

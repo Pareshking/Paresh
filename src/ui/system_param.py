@@ -39,12 +39,14 @@ def sync_url(system: str) -> None:
 
 
 def suffix(system: str | None = None) -> str:
-    system = st.session_state.get(KEY, SYSTEM_750) if system is None else system
+    """"&sys=<system>" for a link, or "" for the default; by default the session's system, read through
+    current() so a value that is not a system never reaches a link."""
+    system = current() if system is None else system
     return "" if system == SYSTEM_750 else f"&{PARAM}={quote(system, safe='')}"
 
 
 def page_href(path: str) -> str:
-    """A page's relative address, keeping the system ("actions", "actions?system=nano")."""
+    """A page's relative address, keeping the system ("actions", "actions?sys=nano")."""
     tail = suffix()
     return path + (f"?{tail[1:]}" if tail else "")
 
@@ -63,7 +65,7 @@ def stock_href(sym: str) -> str:
 
 def url_params() -> dict[str, str]:
     """{sys: ...} for a non-default system, else nothing."""
-    system = st.session_state.get(KEY, SYSTEM_750)
+    system = current()
     return {} if system == SYSTEM_750 else {PARAM: system}
 
 

@@ -9,11 +9,11 @@ Markdown (stdout, the job summary, and --out):
                   row counts per day, days with far fewer rows, days without
                   a market-cap file
   3. sources      the cross-source check over EVERY day, not just the newest:
-                  Screener's close within 1% of NSE's, Screener's and Yahoo's
-                  one-day moves within 7% of NSE's
+                  Screener's close within 1% of NSE's, and its one-day move
+                  within 7% of NSE's
   4. corporate    every split and bonus with its ex-date in the sample: does
      actions      NSE's own previous close on the ex-date carry the factor,
-                  did Screener and Yahoo restate the day before by it, and is
+                  did Screener restate the day before by it, and is
                   it in data/corporate_actions_log.json; and the reverse, log
                   events NSE has no split or bonus for
   5. storage      bytes per day per dataset, projected to ten years
@@ -24,8 +24,11 @@ Read only: writes nothing to R2.
         --calendar prices_full.parquet --screener screener_prices.parquet \\
         --out nse_sample_report.md --flags-csv flags.csv
 
---yahoo is optional: the Yahoo-era snapshot it read (release prices.parquet) is
-retired (owner, 22 Nov 2026, C6); without it the Yahoo columns are empty.
+--calendar is a price archive whose dates are the sessions to expect; the
+workflow passes prices_full.parquet, the Yahoo-era archive (Yahoo was retired
+on 2 Oct 2026). The --yahoo option and the Yahoo columns went on 2 Dec 2026
+(S264 C11-035): the snapshot they read was retired on 22 Nov 2026 (owner, C6),
+and the workflow did not pass it.
 """
 
 from __future__ import annotations
@@ -76,7 +79,7 @@ def _prev_session(sessions: pd.DatetimeIndex, day: pd.Timestamp) -> pd.Timestamp
 
 
 def action_steps(actions: pd.DataFrame, nse_close: pd.DataFrame, nse_prev: pd.DataFrame,
-                 screener: pd.DataFrame | None, yahoo: pd.DataFrame | None,
+                 screener: pd.DataFrame | None,
                  log_keys: set[tuple[str, str]]) -> pd.DataFrame:
     """One row per split or bonus: the factor against what each source shows.
 
@@ -86,7 +89,6 @@ def action_steps(actions: pd.DataFrame, nse_close: pd.DataFrame, nse_prev: pd.Da
     raw_move       close on the ex-date / close the session before.
     screener_step  Screener's close the session before / NSE's. Screener
                    restates history, so this should equal the factor too.
-    yahoo_step     the same for Yahoo.
     """
     sessions = nse_close.index
     rows = []
@@ -101,17 +103,16 @@ def action_steps(actions: pd.DataFrame, nse_close: pd.DataFrame, nse_prev: pd.Da
             return float(frame.at[day, sym])  # noqa: B023
 
         c_prev, c_ex, p_ex = at(nse_close, prev), at(nse_close, ex), at(nse_prev, ex)
-        s_prev, y_prev = at(screener, prev), at(yahoo, prev)
+        s_prev = at(screener, prev)
         row = {
             "symbol": sym, "ex_date": ex.date(), "kind": a.kind, "purpose": a.purpose,
             "factor": a.price_factor,
             "nse_step": p_ex / c_prev if c_prev else np.nan,
             "raw_move": c_ex / c_prev if c_prev else np.nan,
             "screener_step": s_prev / c_prev if c_prev else np.nan,
-            "yahoo_step": y_prev / c_prev if c_prev else np.nan,
             "in_log": (ex.date().isoformat(), sym) in log_keys,
         }
-        for col in ("nse_step", "screener_step", "yahoo_step"):
+        for col in ("nse_step", "screener_step"):
             v = row[col]
             row[col + "_ok"] = (bool(abs(v / row["factor"] - 1) <= FACTOR_TOL)
                                 if pd.notna(v) and pd.notna(row["factor"]) else None)
@@ -168,7 +169,6 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--since", default="2025-04-01")
     ap.add_argument("--calendar")
     ap.add_argument("--screener")
-    ap.add_argument("--yahoo")
     ap.add_argument("--out", default="nse_sample_report.md")
     ap.add_argument("--flags-csv", default="nse_sample_flags.csv")
     ap.add_argument("--actions-csv", default="nse_sample_actions.csv")
@@ -193,7 +193,7 @@ def main(argv: list[str] | None = None) -> int:
         f"({min(have) if have else '-'} → {max(have) if have else '-'})",
         f"- Missing, and a known NSE holiday: {_dates(cov['missing_closed'])}",
         f"- **Missing, not a known holiday: {_dates(cov['missing_open'])}**",
-        f"- Held but not in the Yahoo calendar: {_dates(cov['not_in_calendar'])}\n",
+        f"- Held but not in the calendar file (--calendar): {_dates(cov['not_in_calendar'])}\n",
     ]
 
     # 2. Parsing: read every day back
@@ -245,10 +245,8 @@ def main(argv: list[str] | None = None) -> int:
 
     # 3. Cross-source check over every day
     screener = _closes(args.screener)
-    yahoo = _closes(args.yahoo)
-    symbols = sorted(screener.columns) if screener is not None else (
-        sorted(yahoo.columns) if yahoo is not None else [])
-    flags = [source_check.compare(prices_by_day[d], screener, yahoo, symbols)
+    symbols = sorted(screener.columns) if screener is not None else []
+    flags = [source_check.compare(prices_by_day[d], screener, None, symbols)
              for d in sorted(prices_by_day)]
     flags = pd.concat(flags, ignore_index=True) if flags else pd.DataFrame(
         columns=source_check.CHECK_COLUMNS)
@@ -303,7 +301,7 @@ def main(argv: list[str] | None = None) -> int:
         steps_in = acts[acts["kind"].isin(["split", "bonus"]) & acts["price_factor"].notna()
                         & (acts["ex_date"] >= pd.Timestamp(since)) & (acts["ex_date"] <= pd.Timestamp(end))]
         steps = action_steps(combine_same_day(steps_in), nse_close, nse_prev, screener,
-                             yahoo, log_keys)
+                             log_keys)
         steps.to_csv(args.actions_csv, index=False)
         if not steps.empty:
             def rate(col):
@@ -315,11 +313,9 @@ def main(argv: list[str] | None = None) -> int:
                 f"({len(ours)} in our universe)",
                 f"- NSE's previous close carries the factor: {rate('nse_step_ok')}",
                 f"- Screener restated the day before by the factor: {rate('screener_step_ok')}",
-                f"- Yahoo restated the day before by the factor: {rate('yahoo_step_ok')}",
                 f"- In data/corporate_actions_log.json: {int(steps['in_log'].sum())}/{len(steps)}\n",
                 "Where a source does not match the factor (our universe first):\n",
-                _table(steps[(steps["nse_step_ok"] == False) | (steps["screener_step_ok"] == False)  # noqa: E712
-                             | (steps["yahoo_step_ok"] == False)]  # noqa: E712
+                _table(steps[(steps["nse_step_ok"] == False) | (steps["screener_step_ok"] == False)]  # noqa: E712
                        .assign(_ours=lambda f: ~f["symbol"].isin(symbols))
                        .sort_values(["_ours", "ex_date"]).drop(columns=["_ours", "purpose"]), 40),
             ]
@@ -337,7 +333,7 @@ def main(argv: list[str] | None = None) -> int:
     out.append("## 5. Storage\n")
     total_day = 0.0
     lines = []
-    for key, (dataset, _root) in DATASETS.items():
+    for dataset, _root in DATASETS.values():
         sizes = []
         for d in days:
             try:
@@ -348,8 +344,7 @@ def main(argv: list[str] | None = None) -> int:
         if not sizes:
             continue
         avg = float(np.mean(sizes))
-        if key != "source_checks":
-            total_day += avg
+        total_day += avg
         lines.append(f"| {dataset} | {len(sizes)} | {sum(sizes) / 1e6:.1f} MB | "
                      f"{avg / 1e3:.0f} KB | {avg * TEN_YEARS_SESSIONS / 1e6:.0f} MB |")
     out += ["| dataset | days | held | per day | ten years |", "|---|---|---|---|---|", *lines,

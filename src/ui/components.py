@@ -1,6 +1,5 @@
-"""
-Reusable UI Components and Widgets for NSE Momentum Dashboard.
-Inspired by Investrack, Stockin.id, and Tickerboom financial terminal designs.
+"""Pieces several pages share: the header and its page menu, the Screener's signal chips, the data-freshness
+items and notices, the gap count and the foot line every page ends with.
 """
 from src.ui.tokens import C
 

@@ -1,8 +1,13 @@
-"""S171 part (2), research only: can an aggregate of Screener.in's company "Quarters" tables
-reproduce NSE's published earnings growth for the broad indices?
+"""S171 part (2): can an aggregate of Screener.in's company "Quarters" tables reproduce NSE's
+published earnings growth for the broad indices?
 
-Nothing here writes to data/, feeds a page, or runs in a workflow. Pages are cached outside the
-repo (the scratch directory) and treated as untrusted: run this script with ``python -I``.
+Run alone, this script writes nothing to data/. It is not research only, though:
+scripts/screener_earnings.py, the weekly builder of data/reference/screener_quarters.csv and
+screener_earnings.csv (the Indices page's Earnings section, the Stock page's results table),
+imports it and uses its members, page reading, basis rule, quarter labels and Tata exclusion
+(members_on, index_history, universe, fetch, company_data with its stale rule, quarter_label,
+year_before, TATA, nse_figures). A change made here changes those published files. Pages are cached outside the repo (the scratch
+directory) and treated as untrusted: run this script with ``python -I``.
 
     python -I scripts/screener_earnings_measure.py fetch   --cache DIR        # pages, >= 1.5 s apart
     python -I scripts/screener_earnings_measure.py measure --cache DIR --out FILE.csv

@@ -112,7 +112,7 @@ def test_an_unreadable_revision_fails_the_audit_instead_of_passing():
         def read_bytes(self, ref):
             raise FileNotFoundError("payload missing")
 
-    key = "archive/manifests/prices/yahoo/2026-09-21/revisions/" + "c" * 64 + ".json"
+    key = "archive/manifests/prices/screener/2026-09-21/revisions/" + "c" * 64 + ".json"
     with pytest.raises(FileNotFoundError):
         _run_with(Reader, [key])
 
@@ -120,13 +120,13 @@ def test_an_unreadable_revision_fails_the_audit_instead_of_passing():
 def test_a_malformed_revision_key_fails_the_audit():
     import pytest
 
-    key = "archive/manifests/prices/yahoo/2026-09-21/revisions/short.json"
+    key = "archive/manifests/prices/screener/2026-09-21/revisions/short.json"
     with pytest.raises(RuntimeError, match="Invalid immutable manifest"):
         _run_with(lambda archive: None, [key])
 
 
 def test_nested_dataset_names_are_resolved_whole():
-    """prices/yahoo/raw must not be read as prices/yahoo (or prices)."""
+    """prices/screener/bootstrap must not be read as prices/screener (or prices)."""
     seen = []
 
     class Reader:
@@ -140,18 +140,18 @@ def test_nested_dataset_names_are_resolved_whole():
         def read_bytes(self, ref):
             return b"x"
 
-    key = "archive/manifests/prices/yahoo/raw/2026-09-21/revisions/" + "d" * 64 + ".json"
+    key = "archive/manifests/prices/screener/bootstrap/2026-09-21/revisions/" + "d" * 64 + ".json"
     result = _run_with(Reader, [key])
-    assert seen == [("prices/yahoo/raw", "2026-09-21")]
+    assert seen == [("prices/screener/bootstrap", "2026-09-21")]
     assert result["status"] == "PASS"
 
 
 def test_scope_keeps_only_the_named_datasets_not_their_nested_ones():
     k = "archive/manifests/{}/2026-09-25/current.json".format
-    scope = ("prices/yahoo", "app/prices_extra")
-    assert r2_recovery_audit._in_scope(k("prices/yahoo"), scope)
+    scope = ("prices/screener", "app/prices_extra")
+    assert r2_recovery_audit._in_scope(k("prices/screener"), scope)
     assert r2_recovery_audit._in_scope(k("app/prices_extra"), scope)
-    assert not r2_recovery_audit._in_scope(k("prices/yahoo/raw"), scope)
+    assert not r2_recovery_audit._in_scope(k("prices/screener/bootstrap"), scope)
     assert not r2_recovery_audit._in_scope(k("nse/prices_daily"), scope)
     assert r2_recovery_audit._in_scope(k("nse/prices_daily"), None)
 

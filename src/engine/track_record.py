@@ -116,8 +116,9 @@ TRACK_RECORD_CONFIG: dict[str, Any] = {
     "accrual": "buy_and_hold",
     # The price basis, also not a run_backtest argument. From 2026-10-01 the 750's record
     # is struck on Screener's closes, as the live ranking is, with NSE's closes as
-    # published (then Yahoo's) only where Screener has none (src/loaders/nse_prices.py).
-    # Not Yahoo's restated adjusted closes: a rebuilt month ranks on what was published,
+    # published only where Screener has none (src/loaders/nse_prices.py; Yahoo's
+    # filled what neither had until Yahoo was retired on 2 Oct 2026).
+    # Not a vendor's restated adjusted closes: a rebuilt month ranks on what was published,
     # and a stock that has since merged away keeps its prices.
     # scripts/update_track_record.py records the basis it actually used.
     "prices": "screener_primary",

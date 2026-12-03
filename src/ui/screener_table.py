@@ -158,8 +158,8 @@ _RISK_KEYS = ("stop", "chand")
 # an em dash on every row; they are dropped with their headers.
 _ATR_COLUMNS = ("ATR", "ATR %", "Stop Loss", "Chand Exit")
 
-ROW_PX = 36   # Ledger density (owner, 7 Nov); the phone list keeps 44 for touch
-PHONE_ROW_PX = 36   # Ledger density (owner, 7 Nov); the phone list keeps 44 for touch
+ROW_PX = 36   # Ledger density (owner, 7 Nov)
+PHONE_ROW_PX = 36   # the phone list's rows, the same density
 VISIBLE_ROWS = 25
 GROUP_ROW_PX = 40   # a heading row of the Watchlist's groups (14 + 20 + 6 px)
 
@@ -265,15 +265,6 @@ def _signed(v: float, digits: int = 1, plus: bool = True) -> str:
     return _fmt.signed(v, digits, plus=plus)
 
 
-def _price_html(v: float | None) -> str:
-    """The price with paise, and beside it the price rounded to the rupee for
-    the phone's compact list (rounded, not cut: ₹2,373.50 reads ₹2,374)."""
-    if v is None:
-        return "–"
-    return (f'<span class="px-d">{_fmt.price(v)}</span>'
-            f'<span class="px-m">{_fmt.price(v)}</span>')
-
-
 def _peak_cell(v: float | None, title: str = "") -> str:
     """% below a peak: plain, never coloured; "New high" at the peak itself."""
     if v is None:
@@ -367,9 +358,8 @@ def _row_html(row: dict, cols: list, paths: dict, highlight: str = "") -> str:
     r3_cls = "" if r3 is None else ("pos" if r3 > 0 else "neg" if r3 < 0 else "")
     cells["price"] = (
         f'<td class="n c-price" data-v="{cmp_v if cmp_v is not None else ""}">'
-        # Paise on a desktop (audit F66); the phone's compact list hides them,
-        # where the extra three characters pushed the trend line off.
-        f'{_price_html(cmp_v)}'
+        # Whole rupees on every width (S173), so one figure serves the desktop and the phone list.
+        f'{_fmt.price(cmp_v)}'
         f'<span class="m-only {r3_cls}">{r3_txt} 3M</span></td>'
     )
     d = _num(row.get("Rank Δ 1M"))
@@ -567,8 +557,6 @@ td.c-flt{text-align:left}
 .pass{font-size: var(--fs-12);font-weight:600;color:var(--c-up)}.fail{font-size: var(--fs-12);font-weight:600;color:var(--c-muted)}
 .ath{margin-left:6px;font-size: var(--fs-12);font-weight:700;padding:2px 6px;border-radius:6px;background:var(--c-fill);color:var(--c-ink)}
 .m-only{display:none}
-.px-m{display:none}
-@media (max-width:640px){.wrap:not(.wide) .px-d{display:none}.wrap:not(.wide) .px-m{display:inline}}
 tbody tr.hl td{background:var(--c-subtle)}
 .me{margin-left:6px;font-style:normal;font-size: var(--fs-12);font-weight:700;padding:2px 6px;border-radius:6px;background:var(--c-fill);color:var(--c-ink)}
 @media (max-width:640px){
@@ -776,7 +764,6 @@ def table_html(view: pd.DataFrame, prices_df: pd.DataFrame | None, density: str,
     # in-frame "Show all" turned the table into a ~1,900px box scrolling
     # inside the scrolling page, and on a phone a swipe moved the page, not
     # the box (owner, 8 Nov: blank space after row 750).
-    more = ""
     paged_css = (f".paged tbody tr:nth-child(n+{int(page_rows) + 1}){{display:none}}"
                  ".wrap.paged{height:auto;overflow-y:visible}") if paged else ""
     if full:
@@ -794,7 +781,7 @@ def table_html(view: pd.DataFrame, prices_df: pd.DataFrame | None, density: str,
         "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>Ranking table</title>"
         "<link href='app/static/fonts.css' rel='stylesheet'>"
         f"<style>{_CSS}@media (min-width:641px){{table{{min-width:{max(1180, len(cols) * 92)}px}}}}{extra}{paged_css}</style></head><body><div class='edge' aria-hidden='true'></div><div class='edge-n' aria-hidden='true'>more columns \u2192</div><div class='wrap{wide_cls}'><table{by_rank}>"
-        f"<thead>{group_row}<tr class=\"hdr\">{head}</tr></thead><tbody>{body_html}</tbody></table></div>{more}"
+        f"<thead>{group_row}<tr class=\"hdr\">{head}</tr></thead><tbody>{body_html}</tbody></table></div>"
         f"<script>const SYS={json.dumps(system_suffix())};{_JS}</script></body></html>"
     )
 

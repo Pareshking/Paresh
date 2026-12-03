@@ -9,7 +9,7 @@ Every string those tables interpolate arrives from a third party: `Symbol`,
 `Industry` and `Indices` come from the niftyindices.com constituent CSVs (the
 loader writes the response body straight to disk and reads it back with no
 character validation), `ATH Date` and `Market Cap` from the NSE PR bhavcopy,
-prices from Yahoo. "NSE symbols are alphanumeric today" is an observation
+prices from Screener and NSE. "NSE symbols are alphanumeric today" is an observation
 about the feed, not a property the app enforces -- so the escaping lives here.
 """
 

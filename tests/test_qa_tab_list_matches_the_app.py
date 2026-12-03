@@ -19,13 +19,13 @@ QA_SCRIPTS = ["scripts/production_qa.py", "scripts/cold_start_probe.py"]
 
 
 def _app_tabs() -> list[str]:
-    """The page titles the app renders, in order.
+    """The page titles the app renders, in order: its st.Page(title=...) calls.
 
-    The app moved from `st.tabs([...])` to `st.navigation`/`st.Page` so that
-    only the active page executes; both shapes are read here because the names
-    are the app's public surface either way -- the probes click them by name --
-    and a migration should not be able to silently drop the check. Whichever
-    shape app.py uses, these titles and the probes' TABS lists must agree.
+    The names are the app's public surface -- the probes click them by name --
+    so these titles and the probes' TABS lists must agree. (The app moved from
+    `st.tabs([...])` to `st.navigation`/`st.Page` so that only the active page
+    executes; the st.tabs reading kept here for the migration could no longer
+    run and went on 2 Dec 2026, S264 T02-019.)
     """
     tree = ast.parse((ROOT / "app.py").read_text(encoding="utf-8"))
 
@@ -40,24 +40,8 @@ def _app_tabs() -> list[str]:
         and isinstance(kw.value, ast.Constant)
         and isinstance(kw.value.value, str)
     ]
-    if pages:
-        return pages
-
-    for node in ast.walk(tree):
-        if (
-            isinstance(node, ast.Call)
-            and isinstance(node.func, ast.Attribute)
-            and node.func.attr == "tabs"
-            and node.args
-            and isinstance(node.args[0], ast.List)
-        ):
-            return [
-                e.value for e in node.args[0].elts
-                if isinstance(e, ast.Constant) and isinstance(e.value, str)
-            ]
-    raise AssertionError(
-        "app.py declares no st.Page(title=...) pages and no st.tabs([...]) call"
-    )
+    assert pages, "app.py declares no st.Page(title=...) pages"
+    return pages
 
 
 def _script_tabs(path: str) -> list[str]:
@@ -92,8 +76,8 @@ def test_every_page_is_declared_with_an_explicit_title_and_url_path():
         and isinstance(node.func, ast.Attribute)
         and node.func.attr == "Page"
     ]
-    if not pages:
-        pytest.skip("app.py is not using st.navigation")
+    # An assert, not a skip: a skip would drop this check silently if the pages went.
+    assert pages, "app.py declares no st.Page(...) pages"
     # The default page is served at "/" whatever url_path it declares: a
     # declared "home" was ignored and /home showed "Page not found" (8 Nov 2026),
     # so it declares none and /home is a redirect. Every other page needs one.

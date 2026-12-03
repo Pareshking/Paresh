@@ -152,3 +152,11 @@ def test_the_app_is_light_only():
     assert theme.get("base") == "light"
     assert "prefers-color-scheme: dark" not in ((ROOT / "src" / "ui" / "theme.py").read_text(encoding="utf-8") + (ROOT / "src" / "ui" / "page.css").read_text(encoding="utf-8"))
     assert tokens.SERIES  # imported for the module's side of the contract
+
+
+def test_the_stock_chart_names_only_the_lines_it_draws():
+    """S264 C07-009: the series map kept "20 EMA", "50 EMA" and "200 SMA" after the chart came to draw only the 50D
+    and 200D EMAs, and the 200D EMA took a token named for an SMA."""
+    from src.ui import stock_chart
+    assert SERIES["200D EMA"] == "s_ema200" and "s_sma200" not in PALETTE
+    assert not {"20 EMA", "50 EMA", "200 SMA"}.intersection(set(SERIES) | set(stock_chart.MA_COLOURS))

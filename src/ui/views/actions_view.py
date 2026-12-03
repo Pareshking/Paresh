@@ -56,13 +56,14 @@ def _sessions_between(a: pd.Timestamp, b: pd.Timestamp) -> int:
     return max(0, len(pd.date_range(a.normalize() + pd.Timedelta(days=1), b.normalize(), freq=_session())))
 
 
-def _my_holdings(rank_df: pd.DataFrame) -> tuple[list[str], dict[str, float], str]:
+def _my_holdings(rank_df: pd.DataFrame) -> tuple[list[str], dict[str, float]]:
+    """Your holdings' symbols, and each one's return since the buy price you gave (fraction), where it has one."""
     entries = holdings_store.items()
     cmp = pd.to_numeric(rank_df.drop_duplicates("Symbol").set_index("Symbol").get("CMP"),
                         errors="coerce")
     since = {s: (float(cmp.get(s)) / p - 1) for s, p in entries
              if p and cmp is not None and pd.notna(cmp.get(s))}
-    return [s for s, _p in entries], since, "your buy price"
+    return [s for s, _p in entries], since
 
 
 def _edit_holdings() -> None:

@@ -300,16 +300,17 @@ class MomentumEngine:
 
     def _precompute_signals(
         self,
-        index_info: pd.DataFrame,
         market_caps: pd.Series,
         close_prices_df: pd.DataFrame | None = None,
-        high_prices_df: pd.DataFrame | None = None,
     ) -> None:
         """Pre-compute weight-independent signal columns; store in self._static_signals.
 
-        Called once per price-data snapshot from _run_engine_base. The result
-        travels with calc through the Streamlit cache so weight-slider changes
-        in run_momentum_pipeline skip the expensive ATR/EMA/drawdown recomputation.
+        Called once per price-data snapshot from build_engine (pipeline.py). The
+        result travels with calc through the Streamlit cache so weight-slider
+        changes in run_momentum_pipeline skip the expensive EMA/drawdown
+        recomputation. It takes no intraday high: the high gates read the close
+        (below). `index_info` and `high_prices_df`, which it took and never read,
+        were dropped on 2 Dec 2026 (S264 C05-010).
         """
         close_src = (close_prices_df if close_prices_df is not None else self.close).copy()
         # The 52-week and all-time high gates read the DAY CLOSE, not the
@@ -508,7 +509,11 @@ class MomentumEngine:
         close_prices_df: pd.DataFrame | None = None,
         high_prices_df: pd.DataFrame | None = None,
     ) -> pd.DataFrame:
-        """Constructs comprehensive production master rankings."""
+        """Constructs comprehensive production master rankings.
+
+        `high_prices_df` is accepted and not read: the 52-week and all-time high
+        gates read the day close (_precompute_signals).
+        """
         if self.momentum_scores is None:
             from src.engine.calendar_momentum import apply_calendar_momentum
             apply_calendar_momentum(self)
@@ -640,9 +645,7 @@ class MomentumEngine:
             # had already drifted twice (the 52-week-high minimum and the ATH
             # date format). One definition now: compute the static frame, then
             # take the same join as the fast path.
-            self._precompute_signals(
-                index_info, market_caps, close_prices_df, high_prices_df
-            )
+            self._precompute_signals(market_caps, close_prices_df)
         # Signal columns are weight-independent; join them by Symbol.
         rank_df = rank_df.join(self._static_signals, on="Symbol", how="left")
         rank_df["FFill %"] = rank_df["FFill %"].fillna(0.0)

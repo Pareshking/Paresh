@@ -95,8 +95,9 @@ def rank_history_position(
 
 
 # How stale a window's opening price may be. Five sessions is one trading
-# week: long enough to bridge the holes Yahoo leaves, short enough that a
-# genuinely suspended stock still scores NaN instead of a stale number.
+# week: long enough to bridge a source's holes (set for Yahoo's, the source
+# until 2 Oct 2026), short enough that a genuinely suspended stock still scores
+# NaN instead of a stale number.
 ANCHOR_STALENESS_LIMIT: int = 5
 
 
@@ -119,9 +120,10 @@ def _calendar_period_metrics(
     n_rows, n_cols = prices.shape
     starts = calendar_start_positions(index, months, latest_as_of=latest_as_of)
 
-    # The window's OPENING price is looked up on one exact session, and Yahoo
-    # holes sessions routinely -- a median of 33 symbols per session in the
-    # published snapshot, and 135 on 2026-07-21. When the anchor lands on a
+    # The window's OPENING price is looked up on one exact session, and a
+    # source can hole sessions: Yahoo, the source until 2 Oct 2026, holed a
+    # median of 33 symbols per session in its published snapshot, and 135 on
+    # 2026-07-21. When the anchor lands on a
     # holed session the whole horizon goes NaN for those symbols even though
     # they have a full price history, which is why the 1M column showed "–"
     # for 18% of the universe while 3M and 6M were complete: those two happen

@@ -17,17 +17,20 @@ slow cold start, never a wrong number and never an outage.
 
 WHAT MAKES IT SAFE IS THE FINGERPRINT, NOT THE FRESHNESS. A precomputed table
 is a cache of a pure function, so it is valid only if every input matches:
-the price frame it was ranked from, the universe, the weights, and the pipeline
-version. All four are written into the parquet's own metadata and all four are
-re-checked before a single row is used. Serving a ranking that does not match
+the price frame it was ranked from and the session it ends on, the price
+source, the corporate actions applied, the universe, the weights and the
+pipeline version (contract() below). All of them are written into the parquet's
+own metadata and re-checked before a single row is used. Serving a ranking that does not match
 the reader's configuration would be a wrong answer delivered fast, which is
 worse than the spinner it replaces -- so the check is exact, and anything it
 cannot verify is discarded.
 
-The published price snapshot is what makes the fingerprint match in practice.
-Production seeds from it and, now that requests are gated on DOWNLOAD_SETTLES,
-leaves it untouched until the vendor's bar settles at 22:30 IST -- so for the
-whole trading day production's frame IS the frame the job ranked.
+What makes the fingerprint match in practice: the app and the job build the
+frame in one place (price_source.ranking_frames) from the same published
+Screener store, and the store keeps a session only once its close is final
+(DOWNLOAD_SETTLES, 22:30 IST; scripts/sync_screener.py). Until Oct 2026 this
+rested on a published Yahoo price snapshot that production seeded from; that
+snapshot is retired.
 """
 
 from __future__ import annotations
@@ -76,7 +79,7 @@ def actions_digest(applied: list[dict[str, Any]] | None) -> str:
     passing: exactly the hit-that-should-have-been-a-miss the rest of this
     module exists to prevent.
 
-    Not hypothetical. The daily sync publishes the ranking at step 5d and
+    Not hypothetical. The daily sync publishes the ranking at its precompute step and
     re-scans for corporate actions afterwards, so the run of 2026-09-16
     precomputed with 12 applied events and then appended a thirteenth (PGIL,
     2026-08-03) to the log the app reads. One run, two event sets, one
@@ -109,13 +112,13 @@ def contract(
     """Everything that must match before a precomputed table may be used."""
     return {
         "actions_digest": actions_digest(applied_actions),
-        # WHICH history produced this table. Two sources now exist and they are
-        # not interchangeable: screener has no intraday high, so its 52-week
-        # high is measured on closes and its ATR columns are absent. A table
-        # built from one and served to an app configured for the other would
-        # differ in exactly those columns while every other field here still
-        # matched -- undetectable downstream, which is why it is a contract
-        # term rather than a note.
+        # WHICH history produced this table: "screener" (Screener's closes,
+        # NSE's for the gaps) or "nse" (NSE's closes alone, on a night Screener
+        # cannot serve). They are not interchangeable (NSE's file carries no
+        # volume, so the liquidity columns differ), and a table built from one
+        # must not be served for the other, which is why it is a contract term
+        # rather than a note. Written when the other source was Yahoo, retired
+        # 2 Oct 2026, whose intraday highs gave a different 52-week high.
         "price_source": str(price_source or "").strip().lower(),
         "price_fingerprint": price_fingerprint,
         "symbols_fingerprint": symbols_fingerprint,
@@ -138,9 +141,8 @@ def matches(published: dict[str, Any] | None, expected: dict[str, Any]) -> tuple
     """
     if not published:
         return False, "no contract recorded"
-    # price_source is compared like the rest. A table built from Yahoo and one
-    # built from screener differ in the 52-week high and in whether the ATR
-    # columns exist at all, while every other field here can match exactly.
+    # price_source is compared like the rest: a table ranked on NSE's closes
+    # alone must not stand in for one ranked on Screener's (see contract()).
     #
     # A snapshot written before this field existed carries "", so it will not
     # satisfy a configured source -- the precompute misses once and the app

@@ -73,7 +73,11 @@ def test_no_risk_column_survives_without_atr(monkeypatch, density):
 
 
 def test_risk_columns_still_render_when_atr_is_present(monkeypatch):
-    """The drop is conditional, not a deletion: Yahoo's ranking still shows them."""
+    """The drop is conditional, not a deletion: a frame that carries ATR still shows them.
+
+    Yahoo's ranking did until Yahoo was retired on 2 Oct 2026; no source the app ranks on
+    carries ATR now. Whether the columns go is the owner's call (S264 C09-041, T04-013).
+    """
     html = _render(monkeypatch, _frame(with_risk=True), "Full Quant (35)")
     assert "Stop loss" in html and "₹210" in html
     assert "Chandelier exit" in html and "₹224" in html

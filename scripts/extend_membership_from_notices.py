@@ -15,6 +15,13 @@ Nothing is guessed. Rewinding one change requires every symbol it included to be
 in the list after it and every symbol it excluded to be absent, and the rewound
 list must agree with the independent notices on its own side of --start. Any
 disagreement stops the run, except the names the ledger records as unexplained.
+
+Superseded as the rewind: nse_index_rebuild/ now carries the history back to
+29 Oct 2021, the baseline of data/membership_history.json
+(docs/MEMBERSHIP_FROM_NOTICES.md). With the default --start (31 Dec 2025),
+`apply` therefore reports "already covers" and writes only the symbol aliases
+from the ledger, which is what scripts/check_symbol_changes.py asks an operator
+to run it for. `check` verifies only the notices effective after --start.
 """
 
 from __future__ import annotations

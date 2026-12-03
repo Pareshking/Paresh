@@ -65,6 +65,18 @@ def test_cold_container_when_nothing_cached(tmp_path):
     assert metrics.snapshot()["facts"]["cold_container"] is True
 
 
+def test_the_app_records_the_caches_it_keeps():
+    """The two files the app writes to disk, not the Yahoo-era prices.parquet and
+    market_caps.parquet that nothing writes (S264 C01-011)."""
+    import pathlib
+
+    src = (pathlib.Path(__file__).resolve().parents[1] / "app.py").read_text(encoding="utf-8")
+    start = src.index("metrics.record_cache_presence({")
+    block = src[start:src.index("})", start)]
+    assert "CLOSES_CACHE_NAME" in block and "MCAP_PR_FILE" in block
+    assert "PRICES_FILE" not in block and "MCAPS_FILE" not in block
+
+
 def test_cache_presence_is_recorded_once(tmp_path):
     """A later rerun must not overwrite the pre-fetch snapshot."""
     metrics.record_cache_presence({"prices": str(tmp_path / "nope.parquet")})

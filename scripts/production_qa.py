@@ -218,9 +218,10 @@ def correspondence(served: str) -> tuple[str, dict | None, str | None]:
         f"describe the triggering commit.",
         "INFRASTRUCTURE"), None
 # The app emits its telemetry element as the LAST thing the script run does,
-# after all twelve tab bodies. Reading it the instant stTabs appears loses that
-# race every time and reports the deploy check unverifiable, which is what run
-# 32127263814 did. Wait for the element the way cold_start_probe.py does.
+# after the page's body (_nav.run() in app.py). Reading it the instant the
+# navigation appears loses that race every time and reports the deploy check
+# unverifiable, which is what run 32127263814 did (when the pages were still
+# st.tabs). Wait for the element the way cold_start_probe.py does.
 METRICS_WAIT_S = int(os.getenv("UMIYA_METRICS_WAIT_S", "180"))
 
 TABS = [
@@ -1564,6 +1565,10 @@ def main() -> None:
                 _facts = _tele.get("facts") or {}
                 report["ranking_precompute"] = _facts.get("ranking_precompute")
                 report["ranking_precompute_rows"] = _facts.get("ranking_precompute_rows")
+                # On a miss, the published table's session and fingerprint beside the app's (S264).
+                for _k in ("published_as_of", "expected_as_of", "published_fp", "expected_fp"):
+                    if _facts.get(f"ranking_precompute_{_k}") is not None:
+                        report[f"ranking_precompute_{_k}"] = _facts.get(f"ranking_precompute_{_k}")
                 stale = _stale_modules(loaded, served)
                 if stale:
                     report["stale_modules"] = stale
@@ -1821,6 +1826,11 @@ def main() -> None:
     if "ranking_precompute" in report:
         print(f"precomputed ranking   : {report.get('ranking_precompute') or 'not shown'}"
               + (f" ({report['ranking_precompute_rows']} rows)" if report.get("ranking_precompute_rows") else ""), flush=True)
+        if "ranking_precompute_published_fp" in report:
+            print(f"  published table     : {report.get('ranking_precompute_published_as_of') or '?'}"
+                  f" {report.get('ranking_precompute_published_fp') or '?'}; this app:"
+                  f" {report.get('ranking_precompute_expected_as_of') or '?'}"
+                  f" {report.get('ranking_precompute_expected_fp') or '?'}", flush=True)
     print(f"websocket established : {report['websocket_established']}", flush=True)
     print(f"page errors           : {len(page_errors)}", flush=True)
     for e in page_errors[:5]:

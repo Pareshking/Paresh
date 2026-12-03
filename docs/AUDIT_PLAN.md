@@ -133,8 +133,8 @@ server memory sampled every 100 ms.
 | Stock page (RELIANCE) | 1.2 | 1.2 | 615 / 695 |
 
 - Pages since this run (22 Nov 2026): the home page is the Dashboard (Screener at `/screener`), Indices is new,
-  RRG is gone and Breadth is Market at `/market`. `scripts/audit_page_bench.py` now opens `/` (Dashboard),
-  `/market` and `/indices`, but not `/screener`, so a rerun has no Screener row unless it is added.
+  RRG is gone and Breadth is Market at `/market`. Since 2 Dec 2026 `scripts/audit_page_bench.py` reads its pages
+  from `app.py`'s menu, so a rerun times every page, `/screener` included (S264 C10-014).
 - Cold Screener: the precomputed ranking was accepted ("engine skipped").
 - **Portfolio is the slow page, and stays slow when warm** (8 s): something
   on it is recomputed on every visit.

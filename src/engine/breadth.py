@@ -81,8 +81,9 @@ def compute_ma_breadth(
         # A stock that did not print is not a stock below its moving average.
         # `_prices > ma` is False wherever either side is NaN, and mean(axis=1)
         # then divided by the FULL column count -- so every missing print was
-        # counted as a failure. Yahoo holes a median of 33 symbols per session
-        # in this universe and 135 on 2026-07-21, so the reading was biased
+        # counted as a failure. Yahoo (the source until 2 Oct 2026) holed a
+        # median of 33 symbols per session in this universe and 135 on
+        # 2026-07-21, so the reading was biased
         # down by roughly 4% on an ordinary day and 18% on a bad one, on a
         # number read as a market-regime signal.
         #

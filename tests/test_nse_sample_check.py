@@ -1,7 +1,6 @@
 """The sample-year checks: coverage and corporate-action steps."""
 from datetime import date
 
-import numpy as np
 import pandas as pd
 
 from scripts import nse_sample_check as sc
@@ -27,13 +26,14 @@ def test_a_bonus_shows_in_nse_prev_close_and_in_a_restated_screener():
         "symbol": ["ABC", "XYZ"], "ex_date": pd.to_datetime(["2026-09-25", "2026-09-25"]),
         "kind": ["bonus", "split"], "purpose": ["BONUS 1:1", "SPLIT"],
         "price_factor": [0.5, 0.5]})
-    steps = sc.action_steps(actions, nse_close, nse_prev, screener, None,
+    steps = sc.action_steps(actions, nse_close, nse_prev, screener,
                             log_keys={("2026-09-25", "ABC")}).set_index("symbol")
     assert steps.at["ABC", "nse_step"] == 0.5 and steps.at["ABC", "nse_step_ok"]
     assert steps.at["ABC", "screener_step_ok"] and steps.at["ABC", "in_log"]
     assert not steps.at["XYZ", "screener_step_ok"]
     assert steps.at["XYZ", "raw_move"] == 26 / 50
-    assert np.isnan(steps.at["ABC", "yahoo_step"]) and steps.at["ABC", "yahoo_step_ok"] is None
+    # S264 C11-035: no Yahoo columns since Yahoo was retired (2 Oct 2026).
+    assert not [c for c in steps.columns if c.startswith("yahoo")]
 
 
 def test_table_renders_without_tabulate():

@@ -1,6 +1,9 @@
-"""
-Automated Data Synchronization Script for NSE Momentum Terminal.
-Executed locally or via GitHub Actions at 9:00 PM IST.
+"""The daily sync of the NSE Momentum Terminal: index lists, sectors, market caps, all-time highs
+and the precomputed ranking.
+
+Run by .github/workflows/daily_sync.yml, scheduled at 17:30 UTC (11:00 PM IST) on weekdays, or
+locally. Prices are not fetched here: Screener's store (scripts/sync_screener.py) and NSE's
+committed file are read as they stand.
 """
 
 import os
@@ -240,25 +243,15 @@ def run_daily_sync() -> None:
     print("\n--- 3. Reconciling TradingView Taxonomy ---")
     reconcile_and_update_tv_classification(universe_df)
 
-    # ORDER MATTERS: market caps BEFORE prices.
-    #
-    # The market-cap fetch is what asks NSE for a bhavcopy, and a 200 is the
-    # exchange confirming the market traded that day. Running it after the
-    # price fetch meant the newest session -- the only one the vendor has not
-    # finished publishing, and so the only one at risk -- was judged on
-    # coverage alone and dropped before the confirmation existed. The run of
-    # 2026-09-17 did exactly that, seconds apart:
-    #
-    #   20:27:22  Dropping 1 session(s) ... (2026-09-17 at 20%)
-    #             Trading days confirmed by NSE: +1 new, 4 on record.
-    #
-    # Same shape as the 2026-09-16 failure this record was added to fix, one
-    # day later, because writing the answer down is useless if it is written
-    # after the decision it was meant to inform. Market caps do not depend on
-    # prices, so the swap costs nothing.
+    # Until 2 Oct 2026 this job also downloaded Yahoo's prices, after the
+    # market caps on purpose: the market-cap fetch is what asks NSE for a
+    # bhavcopy, and its 200 confirms that the market traded that day. With the
+    # price step first, the run of 17 Sep 2026 dropped the newest session
+    # seconds before that confirmation came. The price download went with
+    # Yahoo; the confirmation is still recorded (step 5).
 
-    # 5. Fetch market caps
-    print("\n--- 5. Fetching Market Capitalizations ---")
+    # 4. Fetch market caps
+    print("\n--- 4. Fetching Market Capitalizations ---")
     # Always fetch, never read the disk cache. The cache window used to be 30
     # hours against a 24-hour cadence, so the cache was ALWAYS "fresh" and this
     # job committed yesterday's market caps every single day, refreshing them
@@ -266,8 +259,7 @@ def run_daily_sync() -> None:
     # (MCAP_CACHE_MAX_AGE_S) which fixes that on its own, but this job does not
     # rely on it: a run whose entire purpose is a current snapshot should fetch,
     # not consult a heuristic sized for interactive sessions -- and it stays
-    # correct if the cadence or the window ever changes. Prices stay incremental by
-    # design: a daily full 2y re-download would be both slow and rude.
+    # correct if the cadence or the window ever changes.
     # The Nifty 1000's 250 beyond the 750 too (S175): the same NSE file carries them,
     # so this costs no request, and the Nifty 1000 system reads their caps from the
     # committed snapshot like the 750's.
@@ -285,7 +277,7 @@ def run_daily_sync() -> None:
     mcaps = fetch_market_caps(cap_symbols, force_refresh=True)
     print(f"Market cap cache updated for {len(mcaps)} tickers.")
 
-    # 5a. Write down which date NSE just confirmed.
+    # 5. Write down which date NSE just confirmed.
     #
     # The fetch above downloads a bhavcopy for a specific date and walks back
     # until one answers with 200. That answer IS the exchange saying the market
@@ -309,12 +301,12 @@ def run_daily_sync() -> None:
     except Exception as exc:
         print(f"Trading-day record skipped: {type(exc).__name__}: {exc}")
 
-    # 4. (Removed 2026-10-02.) The Yahoo price download and the zero-volume
-    # calendar learning that read it. Prices come from Screener's store
-    # (scripts/sync_screener.py, its own workflow) and NSE's committed file;
-    # the owner retired Yahoo as a source.
+    # (The Yahoo price download and the zero-volume calendar learning that read
+    # it stood here until 2 Oct 2026, when the owner retired Yahoo as a source.
+    # Prices come from Screener's store, scripts/sync_screener.py in its own
+    # workflow, and NSE's committed file.)
 
-    # 5b. Commit the result to the repository.
+    # 6. Write the market caps to the repository's snapshot.
     # This job runs on GitHub Actions, where NSE is reachable. Whether
     # production on Streamlit Cloud can reach it too is NOT established -- the
     # claim that NSE refuses that host traces back to the same silent failure
@@ -351,9 +343,9 @@ def run_daily_sync() -> None:
         # Stamp the trade date this snapshot represents, so production can say
         # how old its market caps are instead of presenting them undated.
         snapshot["AsOf"] = _as_of or ""
-        # Which door the number came in through. NSE publishes the official
-        # figure; Yahoo derives it from price x its own share count, and a
-        # reader comparing the two deserves to know which they are looking at.
+        # Which door the number came in through (mcap_loader: NSE's live file,
+        # its disk cache, or this repository's snapshot). Until 2 Oct 2026 a
+        # Yahoo figure (price x its own share count) could stand here too.
         snapshot["Source"] = _mcap_path
         snapshot = carry_forward_gap_fill(
             snapshot, REPO_MCAP_FILE, str(_facts.get("mcap_repo_gap_fill_list") or ""))
@@ -365,14 +357,14 @@ def run_daily_sync() -> None:
     else:
         print("No market caps resolved; leaving the repository snapshot untouched.")
 
-    # 5b. All-time highs from Screener's whole history (about ten years).
+    # 7. All-time highs from Screener's whole history (about ten years).
     #
     # Production ranks on a shorter window because every calendar-momentum
     # pass walks that frame row by row. This job has no such constraint, so it
     # takes the high once a day from the store and commits one row per symbol.
     # The store's weekly years are filled from NSE's long daily file first
     # (S193 B): a high between two weekly closes was missed.
-    print("\n--- 5b. Computing All-Time Highs ---")
+    print("\n--- 7. Computing All-Time Highs ---")
     try:
         from src.core.config import REPO_ATH_FILE
         from src.loaders import screener_loader
@@ -400,7 +392,7 @@ def run_daily_sync() -> None:
         # back to its in-memory window and labels the column accordingly.
         print(f"All-time-high snapshot skipped: {type(exc).__name__}: {exc}")
 
-    # 5d. Precompute the ranking.
+    # 8. Precompute the ranking.
     #
     # Thirty of the eighty-nine seconds of a production cold start were spent
     # here, deriving five calendar-period passes and every signal column over
@@ -408,7 +400,7 @@ def run_daily_sync() -> None:
     # on the same frame every time, and this job holds that frame on a runner
     # where nobody is waiting. The frame is price_source.ranking_frames -- the
     # same call the app makes -- so production's fingerprint check matches.
-    print("\n--- 5d. Precomputing the Ranking ---")
+    print("\n--- 8. Precomputing the Ranking ---")
     clear_precompute_failures()
     try:
         # The 750's caps only: the snapshot above also holds the Nifty 1000's other 250.

@@ -127,10 +127,11 @@ def ath_series(path: str | None = None) -> pd.Series:
 def ath_date_series(path: str | None = None) -> pd.Series:
     """When each all-time high was printed, indexed by symbol.
 
-    Shown on hover over % ATH. Over a long window Yahoo's old NSE history
-    carries bad ticks, and one spurious print sets a permanent phantom high; a
-    stock reading -90% from a peak dated 2007 is a very different claim from
-    one dated last month, and the reader should be able to tell them apart.
+    Shown on hover over % ATH. One spurious print in a long history sets a
+    permanent phantom high (Yahoo's old NSE history, the source until 2 Oct
+    2026, carried such ticks); a stock reading -90% from a peak dated 2007 is a
+    very different claim from one dated last month, and the reader should be
+    able to tell them apart.
     """
     df = load_ath_snapshot(path)
     if df.empty or "ATHDate" not in df.columns:

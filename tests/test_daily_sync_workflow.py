@@ -98,13 +98,13 @@ def test_the_cache_is_saved_even_when_the_sync_fails():
     assert _cache_step(steps, "save").get("if") == "always()"
 
 
-# ── The two scheduled slots ──────────────────────────────────────────────────
+# ── The schedule ─────────────────────────────────────────────────────────────
 #
-# Yahoo publishes an Indian session over about a day and a half, largest names
-# first. Measured on 2026-09-17: 20% of the universe ~10h after the close, 50%
-# at ~15h, 100% at ~34h. The night slot therefore always ranks the PREVIOUS
-# session, and the morning slot exists for recovery -- a second attempt when
-# the night run is delayed, throttled or fails -- not for freshness.
+# One scheduled slot, 23:00 IST on weekdays. The 02:00 UTC recovery slot was
+# dropped on 24 Nov 2026 (S225 (8)): recovery is the run chained after the
+# Screener sync and screener_catchup.yml's dispatch. (The note that stood here
+# described Yahoo's day-and-a-half publication; Yahoo was retired as a price
+# source on 2 Oct 2026.)
 
 @pytest.fixture(scope="module")
 def spec():
@@ -131,32 +131,35 @@ def test_the_night_slot_is_present_and_the_morning_slot_is_gone(spec):
     assert "daily_sync" in catchup
 
 
-def test_the_slots_land_where_they_are_meant_to_in_india():
-    """Both are written in UTC; the market they serve is not.
+def test_the_night_slot_lands_at_23_00_in_india(spec):
+    """The cron is written in UTC; the market it serves is not. Read from the
+    workflow itself, so a changed cron is caught here (S264 T01-022).
 
-    GitHub queues scheduled workflows on a best-effort basis and has run this
-    repo consistently ~28 minutes late, which both slots are positioned for.
+    23:00 IST is after NSE's PR bhavcopy (published after 21:00 IST) and on the
+    same IST day as the session. GitHub's queue can fire it hours late; the
+    workflow's own comment gives the measurements.
     """
     from datetime import datetime, timedelta, timezone
 
     IST = timezone(timedelta(hours=5, minutes=30))
-    observed_delay = timedelta(minutes=28)
+    crons = _crons(spec)
+    assert len(crons) == 1, f"one scheduled slot since S225 (8), found {crons}"
+    minute, hour, _dom, _month, weekdays = crons[0].split()
+    t = datetime(2026, 9, 22, int(hour), int(minute), tzinfo=UTC).astimezone(IST)
+    assert t.strftime("%H:%M") == "23:00", f"{crons[0]!r} runs at {t:%H:%M} IST, not 23:00"
+    assert t.date() == datetime(2026, 9, 22).date(), "the slot moved to the next IST day"
+    assert weekdays == "1-5"
 
-    def ist_hhmm(hour, minute):
-        t = datetime(2026, 9, 22, hour, minute, tzinfo=UTC) + observed_delay
-        return t.astimezone(IST).strftime("%H:%M")
 
-    assert ist_hhmm(17, 30) == "23:28", "the night slot drifted off 23:00 IST"
-
-
-def test_the_two_slots_cannot_run_over_each_other(spec):
-    """Both write the same rotating cache and both commit to main.
+def test_two_runs_cannot_run_over_each_other(spec):
+    """The scheduled run and the chained or dispatched one write the same
+    rotating cache and both commit to main.
 
     A second runner starting mid-commit would race the rebase-and-retry push.
     Queued, not cancelled: a run already fetching prices is worth finishing.
     """
     conc = spec.get("concurrency")
-    assert conc, "two scheduled slots with no concurrency guard"
+    assert conc, "two triggers with no concurrency guard"
     assert conc.get("cancel-in-progress") is False, (
         "cancelling in progress would kill a run mid-fetch and lose its cache"
     )

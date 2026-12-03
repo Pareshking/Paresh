@@ -37,7 +37,7 @@ def test_12m_return_is_nan_when_the_frame_is_shorter_than_twelve_months():
 def test_max_dd_is_nan_for_a_horizon_the_frame_cannot_cover():
     px = _frame(170)
     calc = MomentumEngine(px)
-    calc._precompute_signals(pd.DataFrame({"Symbol": px.columns}), pd.Series(dtype=float))
+    calc._precompute_signals(pd.Series(dtype=float))
     signals = calc._static_signals
     assert signals["Max DD 12M"].isna().all()
     assert signals["Max DD 3M"].notna().all()

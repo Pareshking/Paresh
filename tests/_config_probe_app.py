@@ -3,10 +3,10 @@
 Mirrors app.py's structure in the one respect that matters: the configuration
 values are read at the TOP of the script, before any tab body renders.
 
-With the Windows 11-style left-nav layout, sliders live inside conditionally
-rendered sections. The probe bypasses the nav and calls the section functions
-directly so that all widgets are always visible to AppTest, which probes the
-rendered widget tree rather than clicking through the UI.
+The probe calls the section functions directly, as render_config_view does (it
+renders all five sections every run), so that all widgets are always visible to
+AppTest, which probes the rendered widget tree rather than clicking through the
+UI. (Written when the page had a left-nav that rendered one section per run.)
 """
 import streamlit as st
 

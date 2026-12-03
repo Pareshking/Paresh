@@ -6,7 +6,10 @@ Fixed BEFORE the engine was run:
   gates (True = may be bought / kept), at the month-end signal close:
     pctb_1     Bollinger %B(20,2) <= 1.0  (close not above the upper band)
     rsi_70     RSI(14) <= 70
-    pctb_q80   %B within the lowest 80% of that day's Nifty 500 members (blocks the most stretched fifth)
+    pctb_q80   %B within the lowest 80% of the day's ranks (blocks the most stretched fifth). The rank runs over
+               every column of the frame (every stock ever in the Nifty 500, forward-filled), not over that day's
+               members only, so the fifth is not exactly a fifth of the day's members (S264 C14-023, 2 Dec
+               2026; not re-run)
   modes: entry (a held name may stay) and both (a held name that is stretched is sold).
   pass rule: >= +0.5 pts a year in the whole run AND in 2010-17 AND in 2018-26 against the baseline, worst fall no
     deeper, AND the whole-run gain above the 90th percentile of a NULL: a random gate that blocks the same share

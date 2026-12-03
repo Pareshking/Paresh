@@ -122,14 +122,14 @@ with app_import_guard():
         DEFAULT_LOOKBACK_WEIGHTS,
         DEFAULT_SECTOR_CAP,
         DEFAULT_STOCK_CAP,
+        DATA_DIR,
         MCAP_PR_FILE,
-        MCAPS_FILE,
-        PRICES_FILE,
         REPO_MCAP_FILE,
         REPO_ATH_FILE,
     )
     from src.core.logger import logger
-    
+    from src.core.market_time import ist_today
+
     from src.engine import pipeline
     from src.engine.corporate_actions import adjust_ohlc, load_events
     from src.loaders.indices_loader import fetch_indices_data
@@ -188,6 +188,9 @@ with app_import_guard():
         initial_sidebar_state="collapsed",
     )
     
+    # Through the code_reload loaded NOW: a reload above drops code_reload too, and the
+    # name bound at the top would record into the dropped copy (S264 C01-015).
+    mark_loaded = getattr(sys.modules.get("src.core.code_reload"), "mark_loaded", mark_loaded)
     mark_loaded()  # the baseline reload_if_changed() compares against next run
 metrics.mark_code_current()  # loaded_revision: the src/ now running is disk's
 if _revision_pulled or _memory_guard:
@@ -342,6 +345,28 @@ def _adjusted_frames_shared(
             ", ".join(sorted({str(e.get("symbol")) for e in applied})),
         )
     return adjusted, applied, _price_hash(adjusted.get("adj_close"))
+
+
+@st.cache_resource(show_spinner=False, ttl=3600, max_entries=4)
+def _adjusted_deep_shared(
+    deep_hash: str, events_key: str, _deep: pd.DataFrame, _events: list
+) -> tuple[pd.DataFrame | None, int, str]:
+    """The deep history (Screener's whole store) through the same corporate-action pass (S264 C01-005).
+
+    The Portfolio's periods, drawdown and risk and the Dashboard's book risk read these closes
+    directly. Before this they skipped the pass the ranking gets, so a split Screener had not yet
+    restated would have read there as a real loss. run_backtest runs the pass again on what it is
+    given; that does nothing a second time, since a neutralised step is no longer in the prices.
+
+    Kept apart from _adjusted_frames_shared so the events applied to the ranking's frames, which
+    key the ranking cache, stay what they were. Returns (None, 0, deep_hash) when nothing applies,
+    so the caller keeps its own frame and fingerprint.
+    """
+    adjusted, applied = adjust_ohlc({"close": _deep}, _events)
+    if not applied:
+        return None, 0, deep_hash
+    out = adjusted["close"]
+    return out, len(applied), _price_hash(out)
 
 
 def _adjust_for_corporate_actions(
@@ -500,6 +525,13 @@ def _precomputed_ranking(
         if log_rejection:
             logger.info("Precomputed ranking rejected (%s); computing instead.", reason)
         metrics.note("ranking_precompute", f"miss_{reason.replace(' ', '_')}")
+        # Which side moved: the published table's session and price fingerprint beside this frame's, read by
+        # Production QA. On 1-2 Dec 2026 the precompute missed for hours after some price writes, and
+        # "fingerprint differs" alone could not say whether the table or the app's prices were the older.
+        metrics.note("ranking_precompute_published_as_of", str((published or {}).get("price_as_of", "")))
+        metrics.note("ranking_precompute_expected_as_of", str(price_as_of or ""))
+        metrics.note("ranking_precompute_published_fp", str((published or {}).get("price_fingerprint", ""))[:12])
+        metrics.note("ranking_precompute_expected_fp", str(price_hash or "")[:12])
         # A contract miss must still tell us whether the published table
         # actually describes the current universe. Do this for EVERY rejection
         # reason, not only a symbols_fingerprint miss: price_fingerprint and
@@ -773,9 +805,13 @@ def load_all_data(indices: list[str], system: str = SYSTEM_750):
 
     # Snapshot cache presence BEFORE any fetch, so "was this container cold?"
     # is answered with evidence rather than inferred from a deploy happening.
+    # The two files the app keeps on disk: NSE's closes (nse_prices) and NSE's
+    # market caps. prices.parquet and market_caps.parquet, listed here until
+    # 2 Dec 2026, were Yahoo-era caches nothing writes (S264 C01-011).
+    from src.loaders.nse_prices import CLOSES_CACHE_NAME
+
     metrics.record_cache_presence({
-        "prices": PRICES_FILE,
-        "market_caps": MCAPS_FILE,
+        "nse_closes": f"{DATA_DIR}/{CLOSES_CACHE_NAME}",
         "mcap_pr": MCAP_PR_FILE,
     })
 
@@ -888,6 +924,15 @@ def load_all_data(indices: list[str], system: str = SYSTEM_750):
             _ca_key = actions_digest(_ca_applied)
             adj_close, close_p = _adj["adj_close"], _adj["close"]
             pipeline.remember_fingerprint(adj_close, _adj_close_hash)  # read by the pages (S208)
+            if _deep_adj_close is not None:
+                _deep_out, _deep_n, _deep_hash = _adjusted_deep_shared(
+                    pipeline.known_fingerprint(_deep_adj_close), actions_digest(_ca_events),
+                    _deep_adj_close, _ca_events,
+                )
+                metrics.note("corporate_actions_applied_deep", _deep_n)
+                if _deep_out is not None:
+                    _deep_adj_close = _shared(_deep_out)
+                    pipeline.remember_fingerprint(_deep_adj_close, _deep_hash)  # read by the pages (S208)
             if _src.intraday:
                 high_p, low_p = _adj["high"], _adj["low"]
 
@@ -1028,6 +1073,7 @@ calc = data["calc"]
 rank_df = data["rank_df"]
 adj_close = data["adj_close"]
 deep_adj_close = data.get("deep_adj_close")
+# Both are past the corporate-action pass, so the fallback reads the same basis (S264 C01-005).
 if deep_adj_close is None or deep_adj_close.empty:
     deep_adj_close = adj_close
 high_prices = data["high_prices"]
@@ -1107,15 +1153,16 @@ def _system_line() -> None:
 
 
 def _before_inception() -> bool:
-    """Nano Cap and Combined before their first book (the 30 Sep 2026 close)."""
+    """A system other than the Nifty 750 before the month its record starts (SYSTEM_INCEPTION:
+    Nano Cap and Combined Oct 2026, the Nifty 1000 Nov 2026)."""
     if system == SYSTEM_750:
         return False
-    as_of = pd.Timestamp(adj_close.index[-1]) if adj_close is not None and len(adj_close) else pd.Timestamp.now()
+    as_of = pd.Timestamp(adj_close.index[-1]) if adj_close is not None and len(adj_close) else pd.Timestamp(ist_today())
     return pd.Period(as_of, freq="M") < pd.Period(SYSTEM_INCEPTION[system], freq="M")
 
 
 def _record_start() -> str:
-    """For Nano Cap and Combined: when their book and record begin, the day named (S203 ac.empty.2)."""
+    """For a system other than the Nifty 750: when its book and record begin, the day named (S203 ac.empty.2)."""
     return record_start_line(system_name, SYSTEM_INCEPTION[system])
 
 
