@@ -157,8 +157,10 @@ def _h2(plain_a: str, coloured: str = "", plain_b: str = "", tone: str = "up") -
     return f'<h2 class="dh-h2">{e(plain_a)}{mid}{e(plain_b)}</h2>'
 
 
-def _num_cls(v) -> str:
-    return "" if v is None or round(v, 3) == 0 else ("up" if v > 0 else "down")
+def _num_cls(v, fraction: bool = True) -> str:
+    """The up/down colour of a figure, decided at the place it shows (one decimal of a percent): a +0.04% that
+    reads "0.0%" is not green (S264 C09-032). fraction=False for a figure already in percent."""
+    return "" if v is None or formats.reads_zero(v, 1, fraction=fraction) else ("up" if v > 0 else "down")
 
 
 # ── Data the page reads from the app's own functions ─────────────────────────
@@ -279,7 +281,7 @@ def rank_html(row, uni, q, n_q, ln, tr: sl.Trail) -> list:
     rk = "".join(f'<td class="n{" past" if i < last else ""}">{"–" if r is None else r}</td>' for i, r in enumerate(tr.ranks))
     pl = "".join(f'<td class="n{" past" if i < last else (" up" if p is not None and p <= ln.buy else "")}">{e(sl.place_text(p))}</td>'
                  for i, p in enumerate(tr.places))
-    ys = sl.trail_points(tr.places, ln.keep)
+    ys = sl.trail_points(tr.places, ln.keep, ln.buy)
     # x = 200 less 30 for each month back (6M at 20, now at 200), so the gaps read as time
     xs = tuple(round(200 - m * 30) for m in sl.TRAIL_MONTHS) + (200,)
     pts = " ".join(f"{x},{y}" for x, y in zip(xs, ys))
@@ -396,21 +398,19 @@ def results_html(res) -> list:
     sales = "Revenue" if res.lender else "Sales"
     if g.get("net_profit") is not None:
         verb = "rose" if g["net_profit"] >= 0 else "fell"
-        tail = f" on {sales.lower()} {'up' if (g.get('sales') or 0) >= 0 else 'down'} {abs(g['sales']):.1f}%." \
-            if g.get("sales") is not None else "."
+        tail = f" on {sales.lower()} {formats.moved(g['sales'])}." if g.get("sales") is not None else "."
         head = _h2(f"In {q0.label} net profit {verb} ", formats.pct(abs(g["net_profit"]), signed_=False, fraction=False),
                    f" from a year earlier{tail}", "up" if g["net_profit"] >= 0 else "down")
     else:
         head = _h2(f"{sales} and profit in the last {len(res.quarters)} quarters.")
 
-    def cr(v):
-        return formats.DASH if v is None else ("−" if v < 0 else "") + formats.indian_group(round(abs(v)))
+    cr = formats.grouped    # ₹ crore in Indian grouping, half up, no minus on a figure that reads 0 (S264 C09-032)
 
     def eps(v):
         return formats.DASH if v is None else formats.signed(v, 2, plus=False)
 
     def yoy(v, wide=""):
-        return f'<td class="n {wide} {_num_cls(v)}">{formats.pct(v, fraction=False)}</td>'
+        return f'<td class="n {wide} {_num_cls(v, fraction=False)}">{formats.pct(v, fraction=False)}</td>'
 
     body = []
     for q in res.quarters:
@@ -456,7 +456,7 @@ def industry_html(row, shown: pd.DataFrame, in_ind: pd.DataFrame, as_of) -> list
             f'<th scope="row"><a href="{e(stock_href(s))}" target="_self"><b>{e(s)}</b></a><span class="sub">{e(name)}</span></th>'
             f'<td class="n">{formats.price(r.get("CMP"))}</td>{cells}'
             f'<td class="n">{e(sl.from_high(r, as_of))}</td>'
-            f'<td class="n {_num_cls(ema)}">{formats.pct(ema, fraction=False)}</td></tr>')
+            f'<td class="n {_num_cls(ema, fraction=False)}">{formats.pct(ema, fraction=False)}</td></tr>')
     ind_full = str(row.get("Industry") or "")
     ind = short_industry(ind_full)
     href = f"screener?ind={quote(ind_full, safe='')}{suffix()}"

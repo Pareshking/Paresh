@@ -30,6 +30,7 @@ from src.ui import formats as _fmt
 from src.core.market_time import ist_now
 from src.engine import dashboard_insights as di
 from src.engine import momentum_health as mh
+from src.engine import signal_tests as sgt
 from src.engine.extra_universe import SYSTEM_750, UNIVERSE_SHORT
 from src.engine.exit_watch import SELL, UNKNOWN, WATCH, Rules, assess, least_room, nearest_rule
 from src.engine.track_record import TRACK_RECORD_CONFIG
@@ -72,6 +73,12 @@ FLOWS_RANGE = {"default": "12M", "why": "lately"}
 from src.ui.industry_names import INDUSTRY_SHORT as SHORT  # noqa: E402  one map for every page
 from src.ui import missing_words as mw  # noqa: E402  the fixed words for "–" and empty states (S193 E)
 from src.loaders.app_pack import resolve as _pack
+
+# The share of the universe beating Nifty Total Market over the past month below which the rally reads
+# narrow (the brief, the fallback brief and the typical-stock sentence; S264 C08-041). The typical-stock
+# table colours a share red below BEAT_SHARE_RED instead: two lines, the owner's to make one.
+NARROW_BEAT_SHARE = 40
+BEAT_SHARE_RED = 30
 TONE = {"up": "dh-up", "down": "dh-down", "watch": "dh-watch", "flat": "dh-muted", "for": "dh-up",
         "against": "dh-down", "neutral": "dh-muted"}
 
@@ -186,24 +193,18 @@ def _read_csv(path: Path, **kw) -> pd.DataFrame | None:
         return None
 
 
-def sg(v: float | None, digits: int = 1, unit: str = "") -> str:
+def sg(v: float | None, digits: int = 1, unit: str = "", fraction: bool = False) -> str:
+    """A signed figure, half away from zero (glossary 12): "+2.3", "−1.9". fraction=True takes a share
+    (0.0185 gives "+1.9") through formats' exact ×100, where 0.0185 * 100 would give "+1.8"."""
     if v is None or (isinstance(v, float) and not np.isfinite(v)):
         return "–"
-    return f"{_fmt.signed(float(v), digits)}{unit}"   # half away from zero (glossary 12)
+    return f"{_fmt.signed(_fmt._percent(float(v), fraction), digits)}{unit}"
 
 
 def cr(v: float | None) -> str:
-    """₹ crore in Indian words: ₹1.15 lakh Cr, ₹38,000 Cr. The lakh-crore form stays (owner, 22 Nov 2026: the
-    whole-crore "₹1,15,000 Cr" was "completely opposite to what I asked")."""
-    if v is None:
-        return "–"
-    sign = "+" if v > 0 else "−" if v < 0 else ""
-    a = abs(float(v))
-    if a >= 100000:
-        return f"{sign}₹{a / 100000:.2f} lakh Cr"
-    if a >= 1000:
-        return f"{sign}₹{round(a / 1000) * 1000:,.0f} Cr"
-    return f"{sign}₹{a:,.0f} Cr"
+    """₹ crore in Indian words: +₹1.15 lakh Cr, −₹38,000 Cr (formats.crore, glossary 5). The lakh-crore form
+    stays (owner, 22 Nov 2026: the whole-crore "₹1,15,000 Cr" was "completely opposite to what I asked")."""
+    return _fmt.crore(v)
 
 
 def tone(v: float | None) -> str:
@@ -841,7 +842,7 @@ def section_momentum(lead, streak: int, signals: list[dict], average: float | No
         else:
             badge = '<span class="dh-ev dh-ev-c">Not confirmed</span>'
             why = f'{sg(t["on"])} on vs {sg(t["off"])} off, {t["n_on"]} of {t["n"]} months; ' + (
-                "the halves disagree" if t["halves"][0] * t["halves"][1] < 0 else "under the 1-point bar")
+                "the halves disagree" if t["halves"][0] * t["halves"][1] < 0 else f"under the {sgt.PASS_PTS:g}-point bar")
         rows.append(
             f'<tr class="{"dh-faint" if d is None else ""}"><th scope="row">{e(x["name"])}<span class="dh-sub">{e(x["sub"])}</span></th>'
             + "".join(f'<td class="dh-num{" dh-muted" if k < 2 else " dh-b"}">{e(v)}</td>' for k, v in enumerate(x["cells"]))
@@ -886,7 +887,7 @@ def section_momentum(lead, streak: int, signals: list[dict], average: float | No
         + (f'<p class="dh-note">{e(mw.column_note("Now", mw.NOT_PUBLISHED + " (today’s share is worked out each night)"))}</p>'
            if any(x.get("now_note") for x in signals) else '')
         + '<p class="dh-note"><b>The test, fixed before looking:</b> a signal passes if momentum’s next-month lead (the '
-        'Nifty 500’s top 100 by this site’s score, less the Nifty 500) differs by at least 1 point between months when it is on and off, '
+        f'Nifty 500’s top 100 by this site’s score, less the Nifty 500) differs by at least {sgt.PASS_PTS:g} point between months when it is on and off, '
         'in the direction it claims, and in both halves of the record. Failures stay on the page. The signals overlap, '
         'so their bars are not added into one score. Breadth and participation count the Nifty 500’s members on each '
         'date, leavers included. In-sample: the thresholds were set on the record they are tested on. '
@@ -1045,7 +1046,7 @@ def section_flows(f: di.Flows, ev: di.FlowEvidence | None, dii, share: tuple[flo
                     "Above the line is net buying. The dashed line starts the top quarter of months since 2016; after such months "
                     "momentum has led the Nifty 500 by more the next month than after the rest.",
                     ["Month", "FPI net, ₹ Cr", "DII net, ₹ Cr"],
-                    [[m, f"{v:,.0f}", "–" if not a else f"{a[1]:,.0f}"] for m, v, a in
+                    [[m, _fmt.grouped(v), "–" if not a else _fmt.grouped(a[1])] for m, v, a in
                      zip(bars["full"][::-1], bars["values"][::-1], (bars.get("also") or [None] * len(bars["values"]))[::-1])])]
     right = (f'<div class="dh-col1"><div class="dh-sub"><b>What heavy foreign buying has meant</b> · {e(ev.first) if ev else ""} to '
              f'{e(ev.last) if ev else ""}</div>{evid}</div>')
@@ -1069,12 +1070,12 @@ def _typical_html(typical, universe: str = "750") -> str:
     lines = [("Nifty Total Market", typical["market"], f1, None), (f"Equal-weighted {universe}", typical["equal_weight"], f1, None),
              ("Median stock", typical["median"], f1, None), ("Share beating Nifty Total Market", typical["beat_share"], pc, 50)]
     body = "".join(f'<tr><th scope="row">{e(n)}</th>' + "".join(
-        f'<td class="dh-num{" dh-b dh-down" if cut is not None and v is not None and v < 30 else ""}">{e(fmt(v))}</td>' for v in vals)
+        f'<td class="dh-num{" dh-b dh-down" if cut is not None and v is not None and v < BEAT_SHARE_RED else ""}">{e(fmt(v))}</td>' for v in vals)
         + '</tr>' for n, vals, fmt, cut in lines)
     b1, ew12, mk12, med12 = (typical["beat_share"][0], typical["equal_weight"][-1], typical["market"][-1], typical["median"][-1])
     say = ""
     if b1 is not None:
-        say = (f"Only {_fmt.fixed(b1, 0)}% of the {universe} beat Nifty Total Market over the past month." if b1 < 40
+        say = (f"Only {_fmt.fixed(b1, 0)}% of the {universe} beat Nifty Total Market over the past month." if b1 < NARROW_BEAT_SHARE
                else f"{_fmt.fixed(b1, 0)}% of the {universe} beat Nifty Total Market over the past month.")
     if None not in (ew12, mk12, med12) and ew12 > mk12 and med12 < 0:
         say += (f" Over 12 months the equal-weighted {universe} beat Nifty Total Market by {_fmt.fixed(ew12 - mk12, 1)} points, "
@@ -1319,6 +1320,13 @@ def display_labels(rank_df: pd.DataFrame, system: str) -> pd.DataFrame:
     return with_nse_sectors(rank_df, system)
 
 
+def first_month_of(ledger: dict, system: str) -> pd.Period:
+    """The record's first month: the ledger's own inception, else its system's (S264 C08-046: the fallback was
+    the 750's 2026-01 for every system; every ledger on disk carries the key, so no page moved)."""
+    from src.engine.systems import inception
+    return pd.Period(str(ledger.get("inception") or inception(system)), freq="M")
+
+
 def render_home_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmark_close: pd.Series | None,
                      system: str = "750", volume: pd.DataFrame | None = None) -> None:
     from src.core.config import MODEL_BOOK_CAPITAL
@@ -1365,7 +1373,7 @@ def render_home_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmark_c
     closes = {k: di.as_of(v, idx_end) for k, v in closes.items()}
     market = closes[bi.TOTAL_MARKET]
     momentum = {k: closes[k] for k in MOMENTUM_NAMES}
-    first_month = pd.Period(str(ledger.get("inception", "2026-01")), freq="M")
+    first_month = first_month_of(ledger, system)
     bm = di.book_month(ledger.get("months", {}), book_mtd, market, momentum, as_of, first_month=first_month)
     inc = first_month.to_timestamp() - pd.Timedelta(days=1)
     # The market from the first fill's close, where the book starts (owner, 23 Nov 2026: "2: from the fill").
@@ -1693,7 +1701,7 @@ def _fpi_bars(nsdl: pd.DataFrame | None, ev, flows, nse: pd.DataFrame | None = N
     done = allm.iloc[:-1]                       # finished months only: the month so far would pull the range
     q1, q3 = float(done.quantile(0.25)), float(done.quantile(0.75))
     mo = allm.iloc[-12:]
-    out = {"values": [round(float(v)) for v in mo.values], "labels": [f"{p:%b}" for p in mo.index],
+    out = {"values": [int(_fmt.half_up(float(v))) for v in mo.values], "labels": [f"{p:%b}" for p in mo.index],
            "full": [f"{p:%b %Y}" for p in mo.index], "dates": [f"{p.end_time:%Y-%m-%d}" for p in mo.index], "unit": "foreign", "money": True, "axisDiv": 1000,
            "valueLabels": True, "xn": 12, "height": 240, "lastNote": f", to {flows.as_of:%-d %b}",
            # Short zone words: the readout keeps one line per series at 412 px in any fallback font. "a heavy-buying
@@ -1712,7 +1720,7 @@ def _fpi_bars(nsdl: pd.DataFrame | None, ev, flows, nse: pd.DataFrame | None = N
                        [("domestic" + (", all exchanges" if len(dii[p]) > 6 else "") if dii[p][5]
                          else f"domestic, {dii[p][1]:%-d}–{dii[p][2]:%-d %b}"
                          + (", all exchanges" if len(dii[p]) > 6 else "")),
-                        round(dii[p][0])] for p in mo.index]
+                        int(_fmt.half_up(float(dii[p][0])))] for p in mo.index]
     return out
 
 
@@ -1801,7 +1809,7 @@ def brief_lede(n_sells: int, check, signals: list[dict], average, typical, unive
         second.append(f"<b class=\"dh-down\">{n_sells}</b> holding{'s' if n_sells != 1 else ''} would be sold at the "
                       f"{check:%-d %b} check")
     b1 = typical["beat_share"][0] if typical else None
-    if b1 is not None and b1 < 40:
+    if b1 is not None and b1 < NARROW_BEAT_SHARE:
         second.append(f"the rally is narrow, with only <b class=\"dh-down\">{_fmt.fixed(b1, 0)}%</b> of the {universe} "
                       "ahead of Nifty Total Market over the past month")
     if second:
@@ -1822,7 +1830,7 @@ def _brief(bm: di.BookMonth, n_sells: int, check, signals: list[dict], average, 
     if sig := brief_signals(signals, average, flows):
         bits.append(sig)
     b1 = typical["beat_share"][0] if typical else None
-    if b1 is not None and b1 < 40:
+    if b1 is not None and b1 < NARROW_BEAT_SHARE:
         # The 1M window (from the same date a month back), not the month so far (S193 A8).
         bits.append(f'<span class="dh-watch">The rally is narrow: only {_fmt.fixed(b1, 0)}% of the {universe} beat Nifty Total Market over the past month.</span>')
     nav = "".join(f'<a href="#{a}" class="dh-pill">{e(t)}</a>' for a, t in (
@@ -2024,25 +2032,27 @@ def _signals(spreads, n500: pd.Series, as_of: pd.Timestamp, flows, n500_breadth:
     a200, a50 = n500_breadth.get("above_200"), n500_breadth.get("above_50")
     if a200 is not None and len(a200.dropna()):
         tr = di.trail_of(a200, as_of)
-        on = tr[2] is not None and tr[2] <= 40
+        thin = sgt.THIN_SHARE
+        on = tr[2] is not None and tr[2] <= thin
         me_b = _last_month_end(a200, as_of)
-        row("breadth_thin", "Breadth thin", "Nifty 500 above the 200D EMA · 40% or fewer: on", [pct(v) for v in tr],
-            None if tr[2] is None else on, "Above 40%" if on else "Back to 40% or below", where(a200, tr[2]),
-            me_on=None if me_b is None else me_b <= 40)
+        row("breadth_thin", "Breadth thin", f"Nifty 500 above the 200D EMA · {thin}% or fewer: on", [pct(v) for v in tr],
+            None if tr[2] is None else on, f"Above {thin}%" if on else f"Back to {thin}% or below", where(a200, tr[2]),
+            me_on=None if me_b is None else me_b <= thin)
     if a50 is not None and len(a50.dropna()):
         tr = di.trail_of(a50, as_of)
         jump = _since_month_end(a50, as_of)
-        row("participation_jump", "Participation jump", "Nifty 500 above the 50D EMA · up 15+ pts in a month: on",
-            [pct(v) for v in tr], None if jump is None else jump >= 15, "A month without a jump", where(a50, tr[2]),
-            me_on=_month_end_change(a50, as_of, lambda v, ch: ch >= 15))
+        row("participation_jump", "Participation jump", f"Nifty 500 above the 50D EMA · up {sgt.JUMP_PTS}+ pts in a month: on",
+            [pct(v) for v in tr], None if jump is None else jump >= sgt.JUMP_PTS, "A month without a jump", where(a50, tr[2]),
+            me_on=_month_end_change(a50, as_of, lambda v, ch: ch >= sgt.JUMP_PTS))
     if len(n500):
         fh = mq._from_high_series(n500)
         tr = di.trail_of(fh, as_of)
         up = _since_month_end(fh, as_of)
-        on = None if up is None or tr[2] is None else (up >= 5 and tr[2] >= -3)
-        row("rebound", "Sharp rebound", "Nifty 500 from its 52W high · within 3% after a 5-pt jump: on",
+        jmp, near = sgt.REBOUND_JUMP_PTS, sgt.REBOUND_WITHIN_PCT
+        on = None if up is None or tr[2] is None else (up >= jmp and tr[2] >= -near)
+        row("rebound", "Sharp rebound", f"Nifty 500 from its 52W high · within {near}% after a {jmp}-pt jump: on",
             [gap(v) for v in tr], on, "", where(fh, tr[2]),
-            me_on=_month_end_change(fh, as_of, lambda v, ch: ch >= 5 and v >= -3))
+            me_on=_month_end_change(fh, as_of, lambda v, ch: ch >= jmp and v >= -near))
     return out
 
 
@@ -2136,7 +2146,7 @@ def _glance(closes, as_of, hist, risk, n500, record_risk=None, book_sessions: in
         rows_r.append((f"Slowest exit, {risk.exit_days.index[0]}", f"{float(risk.exit_days.iloc[0]):.2f} days",
                        "dh-up" if float(risk.exit_days.iloc[0]) < 1 else "dh-watch"))
     if risk.drawdown is not None:
-        rows_r.append(("Below its peak", sg(risk.drawdown * 100, unit="%"), ""))
+        rows_r.append(("Below its peak", sg(risk.drawdown, unit="%", fraction=True), ""))
     return [
         (f"Indices, {as_of:%-d %b}", (page_href("indices"), "Indices"), [(n, sg(v, unit="%"), tone(v)) for n, v in idx]),
         ("Breadth, ranked stocks", (page_href("market"), "Market"), rows_b),

@@ -57,11 +57,13 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
 from scripts import screener_earnings_measure as research  # noqa: E402
+from src.engine import earnings_review as _rules  # noqa: E402
 
 QUARTERS_CSV = os.path.join(ROOT, "data", "reference", "screener_quarters.csv")
 EARNINGS_CSV = os.path.join(ROOT, "data", "reference", "screener_earnings.csv")
-COMPLETE_SHARE = 0.90
-PARTIAL_SHARE = 0.10      # the quarter still coming in shows "so far" from one in ten Nifty 500 companies (owner, 25 Nov 2026)
+# The file's rules, defined once in src/engine/earnings_review.py, where the Indices page reads them too (S264 C08-054).
+COMPLETE_SHARE = _rules.COMPLETE_SHARE
+PARTIAL_SHARE = _rules.PARTIAL_SHARE      # the quarter still coming in shows "so far" from one in ten Nifty 500 companies
 GROSS_PTS = 5.0
 FIELDS = ("sales", "pat", "pat_xoi")
 # Without financials (owner, 25 Nov 2026, S231; decided by benchmark, owner to confirm): NSE's own Corporate Earnings
@@ -89,7 +91,7 @@ def quarter_ends(today: date, years: int = 3) -> list[str]:
     return out[-(4 * years + 1):]
 
 
-EX_TATA = {"Q2FY26", "Q3FY26", "Q2FY27"}
+EX_TATA = _rules.EX_TATA
 
 
 # Left out of every index sum, with the owner's reason; the company's own Stock page still shows what it reported.

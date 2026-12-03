@@ -210,11 +210,11 @@ def section_after(p: Plan) -> list:
     now = p.now_weights.groupby(p.now_weights.index.map(ind)).sum() * 100
     aft = p.weights.groupby(p.weights.index.map(ind)).sum() * 100
     names = sorted(set(now.index) | set(aft.index), key=lambda k: (-max(now.get(k, 0), aft.get(k, 0)), k))
-    rows = "".join(f'<tr><th scope="row">{e(k)}</th><td class="dh-num">{now.get(k, 0):.1f}%</td><td class="dh-num dh-b">{aft.get(k, 0):.1f}%</td>'
+    rows = "".join(f'<tr><th scope="row">{e(k)}</th><td class="dh-num">{_fmt.fixed(now.get(k, 0), 1)}%</td><td class="dh-num dh-b">{_fmt.fixed(aft.get(k, 0), 1)}%</td>'
                    f'<td class="dh-num {tone(aft.get(k, 0) - now.get(k, 0))}">{sg_pts(aft.get(k, 0) - now.get(k, 0))}</td></tr>' for k in names)
     sz = lambda w: w.groupby(w.index.map(lambda s: p.sizes.get(s, "Other"))).sum() * 100   # noqa: E731
     sn, sa = sz(p.now_weights), sz(p.weights)
-    srows = "".join(f'<tr><th scope="row">{e(_fmt.size(k))}</th><td class="dh-num">{sn.get(k, 0):.1f}%</td><td class="dh-num dh-b">{sa.get(k, 0):.1f}%</td>'
+    srows = "".join(f'<tr><th scope="row">{e(_fmt.size(k))}</th><td class="dh-num">{_fmt.fixed(sn.get(k, 0), 1)}%</td><td class="dh-num dh-b">{_fmt.fixed(sa.get(k, 0), 1)}%</td>'
                     f'<td class="dh-num {tone(sa.get(k, 0) - sn.get(k, 0))}">{sg_pts(sa.get(k, 0) - sn.get(k, 0))}</td></tr>'
                     for k in bx.SIZES if sn.get(k, 0) or sa.get(k, 0))
     # Cash in rupees, the figure Portfolio shows: uninvested now; after, plus the sells and less the buys (whole shares).
@@ -229,7 +229,7 @@ def section_after(p: Plan) -> list:
     return _sec([_head("ac-after", "The book after the trades", "sector and size, now and after the trades"),
                  f'<div class="dh-pair"><div class="dh-scroll"><table class="dh-tab dh-tab-s ac-tab">{head.format("Sector")}<tbody>{rows}</tbody></table></div>'
                  f'<div class="dh-scroll"><table class="dh-tab dh-tab-s ac-tab">{head.format("Size")}<tbody>{srows}'
-                 f'<tr><th scope="row">Cash</th><td class="dh-num">{cash_now:.1f}%</td><td class="dh-num dh-b">{cash_after:.1f}%</td>'
+                 f'<tr><th scope="row">Cash</th><td class="dh-num">{_fmt.fixed(cash_now, 1)}%</td><td class="dh-num dh-b">{_fmt.fixed(cash_after, 1)}%</td>'
                  f'<td class="dh-num">{sg_pts(cash_after - cash_now)}</td></tr></tbody></table></div></div>',
                  '<p class="dh-note">Now: each stock at its weight today, after it has moved since the last fill. After: the weights the '
                  'record strikes at the rebalance. Size by NSE’s index lists today: Large Cap is the Nifty 100, Mid Cap the Nifty Midcap 150, '
@@ -341,7 +341,7 @@ def section_buy(p: Plan) -> list:
                  f'<td class="dh-num ac-wide {tone(m3)}">{pct(None if pd.isna(m3) else m3)}</td>'
                  f'<td class="dh-num ac-wide {tone(m6)}">{pct(None if pd.isna(m6) else m6)}</td>'
                  f'<td class="dh-num ac-wide">{"–" if pd.isna(hi) else ("at the high" if hi > -0.05 else pct(hi))}</td>'
-                 f'<td class="dh-num ac-wide">{b["w"] * 100:.1f}%</td>'
+                 f'<td class="dh-num ac-wide">{_fmt.fixed(b["w"], 1, fraction=True)}%</td>'
                  f'<td class="dh-num dh-b">{"–" if b["amount"] is None else inr(b["amount"])}</td>'
                  f'<td class="dh-num">{"–" if b["qty"] is None else f"{b['qty']:,}"}</td></tr>')
     nxt = "".join(f'<a class="dh-pill" href="{stock_href(s)}" target="_self">#{int(p.qrank.get(s, 0))} {e(s)}</a>'
@@ -397,8 +397,8 @@ def section_hold(p: Plan) -> list:
                  f'<td class="dh-num ac-trail">{_rk(tr[0])}</td><td class="dh-num ac-trail">{_rk(tr[1])}</td>'
                  f'<td class="dh-num"><b>{_rk(tr[2])}</b></td>'
                  f'<td class="dh-num">{e(buf)}</td>'
-                 f'<td class="dh-num {"dh-watch" if pd.notna(ema) and ema < WATCH_EMA_CUSHION else ""}">{"–" if pd.isna(ema) else f"{_fmt.fixed(ema * 100, 1)}%"}</td>'
-                 f'<td class="dh-num {"dh-watch" if pd.notna(hi) and hi < WATCH_HIGH_CUSHION else ""}">{"–" if pd.isna(hi) else f"{_fmt.fixed(hi * 100, 1)}%"}</td>'
+                 f'<td class="dh-num {"dh-watch" if pd.notna(ema) and ema < WATCH_EMA_CUSHION else ""}">{"–" if pd.isna(ema) else f"{_fmt.fixed(ema, 1, fraction=True)}%"}</td>'
+                 f'<td class="dh-num {"dh-watch" if pd.notna(hi) and hi < WATCH_HIGH_CUSHION else ""}">{"–" if pd.isna(hi) else f"{_fmt.fixed(hi, 1, fraction=True)}%"}</td>'
                  f'<td class="ac-wide">{e(r["why"] or nearest_rule(r, p.rules))}</td>'
                  f'<td class="dh-num {tone(None if ret is None else ret)}">{pct(None if ret is None else ret * 100)}</td></tr>')
     return _sec([_head("ac-hold", "Hold", "closest to a sale first"),

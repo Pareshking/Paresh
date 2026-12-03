@@ -6,7 +6,8 @@
    a new buy must be above its 50D EMA, within 20% of its 52-week high and ranked within 20; a kept name above its
    exit EMA, within 20% of the high and ranked within the keep band; a "Trend Breakdown" sale below its exit EMA.
 2. SECOND IMPLEMENTATION: a book written here from scratch (scores from `rank_history.snapshots`, the app's rank
-   history, not the backtester; gates computed here; equal weight, no industry cap, 30 bps on rupees traded,
+   history, not the backtester; gates computed here; equal weight, no industry cap, 30 bps on each rupee bought and each sold
+   (60 bps a round trip, twice the engine's 30 bps; S264 C14-020),
    bought at the next close). Runs: today's exits, exit EMA 200 alone, keep in top 90 alone, both. The levels
    will differ from the engine (no cap, its own rounding); the question is whether the same pattern appears.
 

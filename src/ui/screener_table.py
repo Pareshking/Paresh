@@ -339,7 +339,7 @@ def _row_html(row: dict, cols: list, paths: dict, highlight: str = "") -> str:
         f"A holding is kept to here: the {_ord(KEEP_CUT)} qualified" if qr == KEEP_CUT else "")
     sc = _num(row.get("Score"))
     cells["score"] = (f'<td class="n" data-v="{"" if sc is None else sc}">'
-                      f'{"–" if sc is None else f"{sc:.2f}"}</td>')
+                      f'{"–" if sc is None else _fmt.fixed(sc, 2)}</td>')
     held = bool(row.get("Held"))
     cells["stock"] = (
         f'<td class="c-stock" data-v="{sym_s}"><a href="{stock_href(sym)}" '
@@ -437,14 +437,15 @@ def _row_html(row: dict, cols: list, paths: dict, highlight: str = "") -> str:
     ind_txt = ind_short if len(ind_short) <= 24 else ind_short[:23] + "…"
     cells["ind"] = f'<td data-v="{_esc(ind_full)}" title="{_esc(ind_full)}">{_esc(ind_txt) or "–"}</td>'
     # A failed filter says by how much (S87 item 6): the distance below the
-    # 50D EMA, and below the 52W high against the within-20% rule.
+    # 50D EMA, and below the 52W high against the within-20% rule. Half away from zero, as the tooltip
+    # beside it (glossary 12, S264 C06-027); the 52W high keeps its whole percent until the owner chooses.
     hi_v = _num(row.get("% High"))
     miss = {
         "above": (None if em is None or em >= 0 else
-                  (cell_title_ema(em), f"−{abs(em):.1f}%")),
+                  (cell_title_ema(em), _fmt.pct(-abs(em), fraction=False))),
         "near": (None if hi_v is None else
                  (cell_title_high(hi_v),
-                  f"−{abs(hi_v):.0f}%")),
+                  _fmt.pct(-abs(hi_v), digits=0, fraction=False))),
     }
     for key, col in (("above", "Above 50 EMA"), ("near", "Near 52W High"), ("athf", "At ATH")):
         on = is_tick_true(row.get(col))

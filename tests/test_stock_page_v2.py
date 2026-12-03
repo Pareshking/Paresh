@@ -108,7 +108,9 @@ def test_the_rank_heading_places_the_stock_against_the_books_lines():
 
 
 def test_the_trail_drawing_puts_the_lines_where_it_says():
-    assert sl.trail_points([20, 40, None], 40) == [52.0, 110.0, 150.0]
+    assert sl.trail_points([20, 40, None], 40, 20) == [52.0, 110.0, 150.0]
+    # The buy line is the place it is given, not a typed 20 (S264 C06-031): a top 30 puts the 30th on it.
+    assert sl.trail_points([30, 40], 40, 30)[0] == 52.0
 
 
 # ── 2 · Filters and sell rules (rows 26-28, 42) ──────────────────────────────

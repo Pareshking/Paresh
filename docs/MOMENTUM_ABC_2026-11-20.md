@@ -22,7 +22,8 @@ live system changed. TODO S160.
 - **Simplified book** (`scripts/research/momentum_abc_overlays.py`, used to screen
   A x B x C): month-end signal, top 20 equal weight among stocks passing the live
   gates (above 50-day EMA, within 20% of the 52-week high), kept while in the top 40,
-  30 bps on every rupee traded, buy-and-hold within the month, filled at the signal
+  30 bps on each rupee bought and each rupee sold (60 bps a round trip, twice the
+  engine's 30 bps round trip; S264 C14-020), buy-and-hold within the month, filled at the signal
   close. Cash: IIMA T-bill average minus 0.5% a year (about 6.2%) as an arbitrage-fund
   proxy. No stock/sector caps.
 - **Engine** (`scripts/research/score_skip_engine.py`): the Backtest page's "History

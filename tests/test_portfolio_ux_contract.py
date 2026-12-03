@@ -59,7 +59,8 @@ def test_portfolio_growth_chart_is_100_at_the_start_with_both_drawdowns():
     # (owner, 20 Nov: "Showing only portfolio DD, not index benchmark ... overlay ??").
     source = PAGE.read_text(encoding="utf-8")
     spec = source[source.index("def growth_spec("):source.index("def section_equity(")]
-    assert '"book": [round(float(v) / base * 100, 2)' in spec and '"ddm":' in spec and '"dd":' in spec
+    assert '"book": [two(float(v) / base * 100)' in spec and '"ddm":' in spec and '"dd":' in spec
+    assert "round(float(v), 2)" in spec      # two places in the chart's JSON; the table under it rounds once
 
 
 def test_portfolio_monthly_view_is_calendar_grid_with_live_mtd():

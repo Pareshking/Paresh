@@ -95,10 +95,17 @@ def _body() -> str:
     gap = f"{1 - high_pct:.0%}"
     rule_from = pd.Timestamp(cfg["hold_cap_from"]).strftime("%-d %b %Y")
     buy_size, hold_cap = f"{float(cfg['buy_size']):.0%}", f"{float(cfg['hold_cap']):.0%}"
+    # One source for each size (S264 C08-051): a new buy is buy_size of the account at the last reset (the
+    # engine's buy_size * base_acct / acct), and at a reset every holding goes back to its target,
+    # min(1/top_n, stock_cap) (backtester.per_name, portfolio's equal weight).
+    buy_frac = f"1/{round(1 / float(cfg['buy_size']))}"
+    target = f"{min(1 / top_n, stock_cap):.0%}"
+    from src.core.config import STATUTORY_COST_BPS
+    from src.engine.backtester import SESSIONS_PER_MONTH
     reset = " and ".join(calendar.month_name[int(m)] for m in cfg["weight_reset_months"])
     # Counts in figures (S203 rule 11): "up to 5 sessions", "about 6 months".
     stale = int(ANCHOR_STALENESS_LIMIT)
-    wait = round(min_high / 21)
+    wait = round(min_high / SESSIONS_PER_MONTH)
     n_members = _members_now()
     universe = (f"The {n_members:,} stocks of Nifty Total Market" if n_members
                 else "The stocks of Nifty Total Market")
@@ -119,10 +126,10 @@ consolidations, rights issues and demergers; the history from 2010 also takes ou
 The {others} follow the same steps on their own lists.</li>
 <li><b>Score.</b> Each stock's return over 1, 3, 6, 9 and 12 months, divided by its volatility over
 the same window; each window ranked against the other stocks; the five blended ({weights}).</li>
-<li><b>Filters.</b> Above its 50D EMA and within {gap} of its 52-week high.</li>
+<li><b>Filters.</b> Above its {ema_period}D EMA and within {gap} of its 52-week high.</li>
 <li><b>Book.</b> The top {top_n} stocks that pass both filters, at most {per_industry} from one sector.
 A holding stays while it ranks within the top {buffer_n} and passes both filters. From the {rule_from}
-rebalance every holding goes back to {buy_size} twice a year ({reset}); in between, winners run
+rebalance every holding goes back to {target} twice a year ({reset}); in between, winners run
 (see Weighting).</li>
 <li><b>Trades.</b> Once a month the book is {rebalance_calendar.TIMING}. Nothing is sold in
 between.</li>
@@ -186,13 +193,13 @@ figure only lines up with another measured the same way.</p>
 <h2 id="book">The book</h2>
 <ul>
 <li><b>Size:</b> {top_n} stocks, each 1/{top_n} of the account at a reset (the {reset}
-rebalances); in between, a holding that stays is held as it moves, and a new buy is 1/{top_n} of the
+rebalances); in between, a holding that stays is held as it moves, and a new buy is {buy_frac} of the
 account as it stood at the last reset (see Weighting).</li>
-<li><b>Caps:</b> a new buy is {stock_cap:.0%} of the account as it stood at the last reset (a little more
-than {stock_cap:.0%} of today's if the book has fallen since) and no NSE sector is above
+<li><b>Caps:</b> a new buy is {buy_size} of the account as it stood at the last reset (a little more
+than {buy_size} of today's if the book has fallen since) and no NSE sector is above
 {sector_cap:.0%} of the book at a rebalance, so at most {per_industry} of the {top_n} from one sector; the
 next-ranked stock from another sector takes the place. From the {rule_from} rebalance a holding that
-is kept is trimmed only above {hold_cap}, not back to {stock_cap:.0%} (see Weighting), so a holding whose price
+is kept is trimmed only above {hold_cap}, not back to {target} (see Weighting), so a holding whose price
 has risen sits above the buy size until a reset. Between rebalances prices can carry a sector past
 its cap until the next rebalance trims it.</li>
 <li><b>Buffer:</b> a holding is kept while its rank among stocks passing both filters stays within
@@ -266,7 +273,7 @@ is below its peak today.</dd>
 <dt>What do the costs cover?</dt>
 <dd>{cost:.0f} basis points a round trip, meant to cover brokerage, exchange and SEBI fees, GST on them,
 stamp duty, STT and the bid-ask spread. STT (0.1% on the buy and on the sell) and stamp duty (0.015% on
-the buy) take about 22 bps of it; what is left pays the spread, which has not been measured. The
+the buy) take about {STATUTORY_COST_BPS} bps of it; what is left pays the spread, which has not been measured. The
 Backtest page re-runs the record's rules from 2010 at 60 and 100 bps every week (section 4). Capital-gains
 tax is not included.</dd>
 </dl>

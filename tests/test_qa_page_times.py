@@ -8,18 +8,21 @@ _spec = importlib.util.spec_from_file_location(
 qa = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(qa)
 
-# Reset 1 Dec 2026 by the owner's 24 Nov rule: the week's slowest live reading x 1.5, up to 0.5 s
-# (69 Production QA runs); Backtest kept until S220. Before: 8, 9, 8, 9, 6.5, 10.5, 7.5, 31, 6, 7.
-BUDGETS = {"Dashboard": 6, "Portfolio": 11, "Actions": 5, "Sectors": 14, "Watchlist": 3.5, "Market": 11,
-           "Indices": 6, "Backtest": 31, "Guide": 3.5, "Stock": 5}
+# The owner's decision, pinned on purpose (S264 T02-020): reset 1 Dec 2026 by his 24 Nov rule, the week's slowest
+# live reading x 1.5, up to 0.5 s (69 Production QA runs), Backtest kept until S220 (docs/HANDOVER.md). Before: 8, 9,
+# 8, 9, 6.5, 10.5, 7.5, 31, 6, 7. A re-tune changes both on purpose; reading this from the script would test nothing.
+OWNER_BUDGETS = {"Dashboard": 6, "Portfolio": 11, "Actions": 5, "Sectors": 14, "Watchlist": 3.5, "Market": 11,
+                 "Indices": 6, "Backtest": 31, "Guide": 3.5, "Stock": 5}
+# The behaviour tests below read the script's own budgets, so a re-tune needs no edit there.
+BUDGETS = {k: b for k, (_p, b) in qa.PAGE_BUDGETS_S.items()}
 
 
 def _all(v):
     return {k: v for k in BUDGETS}
 
 
-def test_the_budgets_are_the_reports():
-    assert {k: b for k, (_p, b) in qa.PAGE_BUDGETS_S.items()} == BUDGETS
+def test_the_budgets_are_the_owners():
+    assert BUDGETS == OWNER_BUDGETS
 
 
 def test_once_over_is_a_warning_twice_fails():

@@ -5,10 +5,13 @@
 //
 // Reads each page's text at 412 and 1400 px, chart frames included and collapsed sections opened, and checks
 // what can be read off a page:
-//   1/2/8  a ₹ figure with decimals (prices and ₹ Cr are whole rupees), a % with two or more decimals
-//   3      a date written otherwise than "20 Nov 2026" / "20 Nov" (ISO, slashes, "Nov 20, 2026")
-//   4      a hyphen-minus used as a minus sign ("-3.2%" for "−3.2%")
-//   5      a missing value written "nan", "None", "NaN", or "—" alone in a table cell (the rule is "–")
+//   1/2/8  a ₹ figure with decimals (prices and ₹ Cr are whole rupees), a % with two or more decimals, a ₹ figure
+//          grouped in threes ("₹123,456" for "₹1,23,456": rupees take Indian grouping; index levels keep NSE's own)
+//   3      a date written otherwise than "20 Nov 2026" / "20 Nov" (ISO, slashes, "Nov 20, 2026", "20-Nov-2026",
+//          "20 November 2026")
+//   4      a hyphen-minus or a dash used as a minus sign ("-3.2%" or "–3.2%" for "−3.2%"; a range such as "2010–17"
+//          is not one), and a sign on a figure that reads zero ("−0.0%", "+0.0 pts")
+//   5      a missing value written "nan", "None", "NaN", "N/A" or "-" alone, or "—" alone in a table cell (the rule is "–")
 //   6      a second word for one thing (see SYNONYMS)
 //   7      no footer "Data to <date> · <source>"
 //   9      a figure that ends before the page's session without a stated rule (S164; _page_dates.mjs, read at 1400 px
@@ -33,12 +36,17 @@ if (!urls.length) { console.error('usage: number_format_audit.mjs [--report] [--
 // "pts = percentage points: …" is the glossary's own explainer (glossary 4), the one place the long form is right.
 const ALLOWED = [/Each line is [\d.]+%/g, /stamp duty \(?[\d.]+%/gi, /pts = percentage points/g];
 const MON = '(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)';
+const LONG = '(?:January|February|March|April|June|July|August|September|October|November|December)';   // May is both
 const RULES = {
   '1 ₹ with decimals': t => t.match(/₹\s?[\d,]*\d\.\d+(?!\d|\s?(?:lakh|crore))/g),   // ₹1.22 lakh Cr, ₹34.1 lakh are units, not paise
   '1 % with 2+ decimals': t => t.match(/[+−-]?\d+\.\d{2,}\s?%/g),
-  '3 date format': t => t.match(new RegExp(`\\b20\\d\\d-\\d\\d-\\d\\d\\b|\\b\\d{1,2}/\\d{1,2}/20\\d\\d\\b|\\b${MON}[a-z]* \\d{1,2}, 20\\d\\d\\b`, 'g')),
+  '1 ₹ grouped in threes': t => t.match(/₹\s?(?:\d{1,3}(?:,\d{3}){2,}|\d{3},\d{3})(?![\d,])/g),   // S264 C11-019
+  '3 date format': t => t.match(new RegExp(`\\b20\\d\\d-\\d\\d-\\d\\d\\b|\\b\\d{1,2}/\\d{1,2}/20\\d\\d\\b|\\b${MON}[a-z]* \\d{1,2}, 20\\d\\d\\b`
+    + `|\\b\\d{1,2}-${MON}-20\\d\\d\\b|\\b\\d{1,2} ${LONG} 20\\d\\d\\b|\\b${LONG} \\d{1,2} 20\\d\\d\\b`, 'g')),
   '4 hyphen as minus': t => t.match(/(?<![\w\d.])-(?=₹?\d)[₹\d][\d,.]*\s?(?:%|pts)?/g),
-  '5 missing as nan/None': t => t.match(/(?:^|\t)(?:nan|NaN|None|null)(?=\t|$)|\bnan%/gm),   // a bare value, not the English word
+  '4 dash as minus': t => t.match(/(?<![\w.%)\]])[–—](?=₹?\d)[₹\d][\d,.]*\s?(?:%|pts)?/g),   // S264 C11-019
+  '4 sign on a zero': t => t.match(/(?<![\d.,])[−+-]0(?:\.0+)?\s?(?:%|pts)(?!\w)/g),            // S264 C11-019
+  '5 missing as nan/None': t => t.match(/(?:^|\t)(?:nan|NaN|None|null|N\/A|n\/a|-)(?=\t|$)|\bnan%/gm),   // a bare value, not the English word
   '6 synonym': t => t.match(/\b\d+ ?DMA\b|\bDMA\b|\bppts?\b|\bpercentage points\b|(?<!Nifty )\bTotal Market\b|\b(?:50|200)[- ]day (?:EMA|moving average)\b/g),
 };
 const SIZES = [412, 1400];

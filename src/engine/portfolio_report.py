@@ -22,7 +22,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from src.core.config import SESSIONS_PER_YEAR
+from src.core.config import DAYS_PER_YEAR, SESSIONS_PER_YEAR
 from src.engine.metrics import drawdown
 
 YEAR = SESSIONS_PER_YEAR  # sessions in a year, for annualising, as the backtester (S211, owner 24 Nov 2026; S259)
@@ -88,7 +88,7 @@ def periods(book: pd.Series, market: pd.Series, mom: pd.Series, as_of: pd.Timest
         ti = fill if fill is not None and t <= start < fill else t
         out.append((label, ret(b, t, end), None if today and not m_today else ret(market, ti, end),
                     None if today and not o_today else ret(mom, ti, end)))
-    yrs = (end - start).days / 365.25
+    yrs = (end - start).days / DAYS_PER_YEAR
     if yrs > 1:
         total = b.iloc[-1] / b.iloc[0]
         m = _clean(market)

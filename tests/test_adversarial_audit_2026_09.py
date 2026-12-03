@@ -264,8 +264,9 @@ def test_sharpe_is_mean_excess_over_volatility_not_extrapolated_cagr():
     # (owner, 11 Nov 2026; docs/TRACK_RECORD.md, TODO S119). This mirrors the
     # engine deliberately -- tests/test_volatility_convention.py is what pins
     # the convention itself.
-    expected = (net_daily.mean() * 252 - stats["risk_free_rate"]) / (
-        net_daily.std(ddof=0) * np.sqrt(252)
+    from src.core.config import SESSIONS_PER_YEAR as N   # the annualising base (S264 T01-017)
+    expected = (net_daily.mean() * N - stats["risk_free_rate"]) / (
+        net_daily.std(ddof=0) * np.sqrt(N)
     )
 
     assert stats["sharpe"] == pytest.approx(expected, rel=1e-6)
@@ -493,7 +494,10 @@ def test_a_52_week_high_needs_52_weeks_of_history():
     assert not bool(r.loc["SEASONED", "Near 52W High"])
 
     # And the screener now agrees with the backtester's own definition.
-    bt_high = px.rolling(252, min_periods=HIGH_52W_MIN_OBSERVATIONS).max().iloc[-1]
+    # The backtester's own high today (the calendar year, at least HIGH_52W_MIN_OBSERVATIONS closes), not a retyped
+    # rolling(252) (S264 T01-017).
+    bt_high = bt._rolling_high_at(px, len(px) - 1)
+    assert HIGH_52W_MIN_OBSERVATIONS > 70      # the IPO's 70 sessions are short of it
     assert pd.isna(bt_high["IPO"])
     assert bt_high["SEASONED"] == pytest.approx(r.loc["SEASONED", "52W High"])
 

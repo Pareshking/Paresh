@@ -250,7 +250,7 @@ def test_rank_turnover_says_out_for_a_failed_filter():
 def test_backtest_index_column_blank_where_it_does_not_apply():
     src = (UI / "views" / "backtest_view.py").read_text(encoding="utf-8")
     assert '["A year before costs", _pc(st_.get("cagr_gross")), mw.NOT_APPLICABLE]' in src
-    assert '["Turnover, one way, a month", f"{st_.get(\'avg_turnover\', 0):.0f}%", mw.NOT_APPLICABLE]' in src
+    assert '["Turnover, one way, a month", f"{_fmt.fixed(st_.get(\'avg_turnover\', 0), 0)}%", mw.NOT_APPLICABLE]' in src
 
 
 def test_backtest_months_grid_footnotes_its_dash():

@@ -13,7 +13,8 @@ Pass rule fixed BEFORE results:
 
 Book: point-in-time Nifty 500, month-end signal, top 20 equal weight among stocks
 passing the live gates (above 50-day EMA, within 20% of 52-week high), kept while in
-the top 40; buy-and-hold inside the month; 30 bps on every rupee traded.
+the top 40; buy-and-hold inside the month; 30 bps on each rupee bought and each rupee sold, so 60 bps a round trip: twice the engine's 30 bps round trip
+(S264 C14-020).
 Cash = arbitrage-fund proxy: IIMA T-bill RF - 0.5% a year (0% as sensitivity).
 """
 from __future__ import annotations

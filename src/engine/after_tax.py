@@ -23,7 +23,7 @@ from collections.abc import Callable, Mapping
 import numpy as np
 import pandas as pd
 
-from src.core.config import CRORE
+from src.core.config import CRORE, DAYS_PER_YEAR
 from src.engine import index_universe as iu
 from src.engine.track_record import TRACK_RECORD_CONFIG
 
@@ -226,4 +226,4 @@ def index_after_tax(bench: pd.Series, start, end) -> tuple[float, float, float]:
     held_long = (b.index[-1] - b.index[0]).days > LONG_TERM_DAYS
     gain = v - CAPITAL
     tax = (LT_RATE * max(gain - LT_EXEMPT, 0.0) if held_long else ST_RATE * max(gain, 0.0))
-    return v, v - tax, (b.index[-1] - b.index[0]).days / 365.25
+    return v, v - tax, (b.index[-1] - b.index[0]).days / DAYS_PER_YEAR

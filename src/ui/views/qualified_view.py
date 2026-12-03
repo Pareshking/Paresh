@@ -54,12 +54,12 @@ def industry_rows(df: pd.DataFrame) -> list[tuple[str, float, str, bool]]:
     """Top industries by count, the rest folded into one row."""
     counts = _sector_counts(df)
     n = len(df)
-    rows = [(str(k), float(v), f"{v} · {v / n * 100:.0f}%", False)
+    rows = [(str(k), float(v), f"{v} · {_fmt.fixed(v / n, 0, fraction=True)}%", False)
             for k, v in counts.iloc[:TOP_INDUSTRIES].items()]
     rest = counts.iloc[TOP_INDUSTRIES:]
     if len(rest):
         v = int(rest.sum())
-        rows.append((f"{len(rest)} others", float(v), f"{v} · {v / n * 100:.0f}%", False))
+        rows.append((f"{len(rest)} others", float(v), f"{v} · {_fmt.fixed(v / n, 0, fraction=True)}%", False))
     return rows
 
 
@@ -115,4 +115,4 @@ def concentration_line(df: pd.DataFrame) -> str:
     named = [str(k) for k, v in counts.items() if v >= counts.iloc[1]]
     share = counts.iloc[:len(named)].sum() / len(df)
     who = ", ".join(named[:-1]) + " and " + named[-1]
-    return f"{who} hold {_fmt.fixed(share * 100, 0)}% of the list."
+    return f"{who} hold {_fmt.fixed(share, 0, fraction=True)}% of the list."

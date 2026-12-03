@@ -37,6 +37,13 @@ _CALL_LOG_ENV = "R2_CALL_LOG"
 _CALLS: Counter[str] = Counter()
 
 
+def megabytes(n: int) -> str:
+    """A byte count in decimal megabytes, the unit Cloudflare bills R2 storage in (1 MB = 10**6 bytes, so
+    1,000 MB = 1 GB of the 10 GB allowance): 1_500_000 -> "1.5 MB". One helper for every R2 report
+    (S264 C12-011: the reports printed binary megabytes, n / 1024**2, beside decimal gigabytes)."""
+    return f"{n / 10**6:,.1f} MB"
+
+
 def _count(operation: str) -> None:
     if os.getenv(_CALL_LOG_ENV):
         _CALLS[operation] += 1

@@ -92,6 +92,11 @@ def history(index: str, measure: str, df: pd.DataFrame | None = None) -> pd.Seri
 # ── Ours: Screener's company results added up (S171 (2); owner, 25 Nov 2026: "We will use Screener data only") ──
 
 OURS_PATH = PATH.parent / "screener_earnings.csv"     # built weekly by scripts/screener_earnings.py
+# The rules that file is built by, read by the script and by the Indices page's words (S264 C08-054).
+COMPLETE_SHARE = 0.90     # a quarter is complete, and joins the tables, once this share of the Nifty 500 has reported
+PARTIAL_SHARE = 0.10      # the quarter still coming in shows "so far" from this share of an index (owner, 25 Nov 2026)
+# Quarters Tata Motors is left out of: its demerger (1 Oct 2025) would distort them (owner, 25 Nov 2026; TODO S171).
+EX_TATA = frozenset({"Q2FY26", "Q3FY26", "Q2FY27"})
 OUR_INDICES = INDICES[:4] + ("Nifty Microcap 250", "Nifty 500", "Nifty Total Market")   # the 750: S230
 # In the latest-quarter tables only: today's members (owner, 25 Nov 2026: "Latest quarter only"; S230).
 LATEST_INDICES = OUR_INDICES + ("Nifty 1000",)
@@ -106,7 +111,7 @@ def _measure(m: str) -> str:
 
 
 def _done(df: pd.DataFrame, complete: bool = True) -> pd.DataFrame:
-    """Complete quarters (nine in ten Nifty 500 companies reported), or the one still coming in."""
+    """Complete quarters (COMPLETE_SHARE, nine in ten Nifty 500 companies, reported), or the one still coming in."""
     if "complete" not in df.columns:
         return df if complete else df.iloc[0:0]
     flag = df["complete"].astype(str).str.lower().isin(("true", "1"))

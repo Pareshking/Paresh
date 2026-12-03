@@ -69,3 +69,29 @@ def test_javascript_matches_python():
         kit = [("−₹" + js["kit"][0][2:]) if js["kit"][0].startswith("₹−") else js["kit"][0]] + js["kit"][1:]
         assert kit == py, (v, kit, py)
         assert js["lw"] == [formats.price(v), formats.pct(v, fraction=False), formats.fixed(v, 2)], (v, js["lw"])
+
+
+@pytest.mark.skipif(node is None, reason="node is not installed")
+def test_every_chart_format_matches_its_python_twin():
+    """S264 C06-018: the chart's screen-reader summary (lw_chart._value) and its legend (the JS fmts) write each
+    value the same way, for every format; "lvl" wrote 26,172.4 with a hyphen in Python, 26,172.5 in the legend."""
+    from src.ui.lw_chart import _value
+    names = ["pct", "num", "int", "rupee", "price", "share", "share1", "lvl"]
+    values = VALUES + [26172.45, -1234567.85]
+    script = ("const lw = (function(){" + _lw_source() + "\nreturn fmts;})();\n"
+              + f"const V = {json.dumps(values)}, F = {json.dumps(names)};\n"
+              + "console.log(JSON.stringify(V.map(v => F.map(f => lw[f](v)))));\n")
+    out = json.loads(subprocess.run([node, "-e", script], capture_output=True, text=True, check=True).stdout)
+    for v, js in zip(values, out):
+        assert js == [_value(v, f) for f in names], (v, js)
+
+
+def test_grouped_and_crore_round_half_up_with_a_true_minus():
+    """S264 C08-037, C06-018: the shared helpers behind the FPI table, the chart summary and the ₹ crore words."""
+    assert formats.grouped(-122000) == "−1,22,000"
+    assert formats.grouped(26172.45, 1) == "26,172.5"
+    assert formats.grouped(-0.4) == "0" and formats.grouped(float("nan")) == "–"
+    assert formats.crore(2500) == "+₹3,000 Cr" and formats.crore(-954, plus=False) == "−₹954 Cr"
+    assert formats.fixed(0.0705, 1, fraction=True) == "7.1"          # 0.0705 * 100 is 7.049999999999999
+    assert formats.moved(0.0705, fraction=True) == "up 7.1%"
+    assert formats.reads_zero(-0.0004, fraction=True) and not formats.reads_zero(0.0005, fraction=True)

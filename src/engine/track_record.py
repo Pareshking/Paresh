@@ -33,7 +33,7 @@ import numpy as np
 import pandas as pd
 
 from src.core.logger import logger
-from src.core.config import BENCHMARK_SYMBOL, SESSIONS_PER_YEAR
+from src.core.config import BENCHMARK_SYMBOL, RISK_FREE_RATE, SESSIONS_PER_YEAR
 from src.engine.metrics import max_drawdown
 
 # Nothing before this month is ever recorded. The strategy's live history
@@ -154,7 +154,7 @@ SHADOW_NAME = "Recommendation (shadow)"
 # 200-day average; the rest earns SHADOW_CASH_YIELD; a change of exposure pays
 # SHADOW_SWITCH_COST on the share moved. As in the study (scratchpad
 # overlays.apply): the mix is kept daily at that exposure.
-SHADOW_CASH_YIELD = 0.065
+SHADOW_CASH_YIELD = RISK_FREE_RATE   # the site's one 6.5% a year (S264 C05-015)
 SHADOW_SWITCH_COST = 0.003
 BREADTH_INDEX = "nifty_500"
 BREADTH_DMA = 200
@@ -578,6 +578,10 @@ def drift_report(
     a large drift means the recomputed backtest and the record have parted
     company, which is worth knowing even though the record does not move.
     """
+    # The parity audit's tolerance, one definition (S264 C05-026); imported here because that module
+    # imports this one.
+    from src.engine.parity_audit import DEFAULT_TOLERANCE
+
     recomputed = calendar_month_returns(strategy_curve)
     out: list[dict[str, Any]] = []
     for key, entry in sorted(ledger.get("months", {}).items()):
@@ -588,7 +592,7 @@ def drift_report(
         was = entry.get("strategy")
         if was is None:
             continue
-        if abs(now - float(was)) > 5e-4:
+        if abs(now - float(was)) > DEFAULT_TOLERANCE:
             out.append(
                 {"month": key, "stored": float(was), "recomputed": now,
                  "drift": now - float(was)}

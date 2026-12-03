@@ -42,7 +42,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from datetime import UTC, date, datetime, timedelta
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -272,6 +272,13 @@ def committed_check(rows_caps: dict[str, pd.Series], h750: dict) -> list[dict]:
 
 # ── Prices ──────────────────────────────────────────────────────────────────
 
+def window_end() -> date:
+    """The last day of the corporate-action window: yesterday in India. One clock for the whole run, the
+    same as the month-end list and the "built" date (S264 C12-028: the runner's UTC date was a day behind
+    India's from midnight to 05:30 IST)."""
+    return ist_today() - timedelta(days=1)
+
+
 def build_extra_prices(pack: Path, actions_pack: Path | None, bse: Path | None, symbols: set[str],
                        since: date) -> tuple[pd.DataFrame, pd.DataFrame, dict, dict[str, str]]:
     """(adjusted closes, traded value ₹ Cr, report, renames) for `symbols` from NSE's raw rows.
@@ -290,7 +297,7 @@ def build_extra_prices(pack: Path, actions_pack: Path | None, bse: Path | None, 
 
     archive = R2Archive(R2Config.from_env())
     reader = R2DatasetReader(archive)
-    until = date.today() - timedelta(days=1)
+    until = window_end()
     notes = json.loads((npx.DIR / "notes.json").read_text(encoding="utf-8"))
     prices = pd.read_parquet(pack)
     prices["date"] = pd.to_datetime(prices["date"])
@@ -600,7 +607,7 @@ def main(argv=None) -> int:
     shown = {k: cov[k] for k in sorted({keys[0], keys[len(keys) // 2], keys[-1]})} if keys else {}
 
     out: dict[str, Any] = {
-        "built": f"{datetime.now(UTC):%Y-%m-%d}",
+        "built": f"{ist_today():%Y-%m-%d}",
         "rule": {"buy_floor_cr": un.BUY_FLOOR_CR, "track_floor_cr": un.TRACK_FLOOR_CR,
                  "price_floor_cr": un.PRICE_FLOOR_CR, "today_floor_cr": un.TODAY_FLOOR_CR},
         "caps": {"sessions": len(held), "first": days[0].isoformat(), "last": days[-1].isoformat(),

@@ -351,14 +351,17 @@ def leadership_views(prices: pd.DataFrame, groups: pd.Series, bench: pd.Series) 
                 continue
             out[f"{span}-{months}"] = [{
                 "name": r.Sector, "stocks": int(r.Stocks), "then": f"{pd.Timestamp(r.Then):%-d %b}", "now": f"{pd.Timestamp(r.Now):%-d %b}",
-                "x0": _r(r.x_then * 100), "x1": _r(r.x_now * 100), "y0": _r(r.y_then * 100), "y1": _r(r.y_now * 100),
+                "x0": _r(r.x_then), "x1": _r(r.x_now), "y0": _r(r.y_then), "y1": _r(r.y_now),
                 "a0": int(r.above_then), "o0": int(r.obs_then), "a1": int(r.above_now), "o1": int(r.obs_now),
-                "ret": _r(r.ret_now * 100, 2), "bench": _r(r.market_now * 100, 2),
-                "leaders": [[str(s), _r(v * 100)] for s, v in r.Leaders]} for r in b.itertuples()]
+                "ret": _r(r.ret_now, 2), "bench": _r(r.market_now, 2),
+                "leaders": [[str(s), _r(v)] for s, v in r.Leaders]} for r in b.itertuples()]
     return out
 
 
 def _r(v, nd: int = 1):
+    """A share (0.0705) as its percent figure for the page (7.1), half away from zero on the decimal value
+    (glossary 12, S264 C05-041); None when missing. Python's round(0.0705 * 100, 1) gave 7.0."""
+    from src.ui import formats as _fmt
     if v is None or (isinstance(v, float) and not np.isfinite(v)):
         return None
-    return round(float(v), nd)
+    return float(_fmt.half_up(_fmt._percent(float(v), True), nd))

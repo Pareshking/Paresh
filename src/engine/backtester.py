@@ -20,7 +20,8 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from src.core.config import HIGH_52W_MIN_OBSERVATIONS, MOMENTUM_WINDOWS, RISK_FREE_RATE, SESSIONS_PER_YEAR
+from src.core.config import (DAYS_PER_YEAR, HIGH_52W_MIN_OBSERVATIONS, MOMENTUM_WINDOWS, RISK_FREE_RATE,
+                              SESSIONS_PER_YEAR)
 from src.engine.metrics import drawdown
 from src.engine.calendar_momentum import anchor_frame, period_sharpe_at, winsorised_z
 from src.engine.corporate_actions import adjust_prices
@@ -28,8 +29,12 @@ from src.engine import compute_gate, liquidity, rebalance_calendar
 from src.engine.membership import members_on
 from src.engine.portfolio import INV_VOL_WINDOW, apply_caps, inverse_volatility
 
-# MOMENTUM_WINDOWS are calendar months; warmup arithmetic needs trading sessions.
+# MOMENTUM_WINDOWS are calendar months; warmup arithmetic needs trading sessions. Also the rebalance
+# frequency that means "monthly" (rebal_freq == SESSIONS_PER_MONTH; S264 C08-022).
 SESSIONS_PER_MONTH: int = 21
+# The years of prices on file the all-time-high rule may wait for: the engine's check, the Backtest form's
+# and Configuration's range, one definition (S264 C06-024).
+ATH_MIN_YEARS_RANGE: tuple[float, float] = (0.0, 30.0)
 
 
 DEFAULT_BACKTEST_MONTHS: int = 6
@@ -88,7 +93,7 @@ def ath_trusted(history: tuple[pd.Series, pd.Series], on, min_years: float) -> p
     """Which columns the all-time-high rule applies to on `on` (owner, 9 Oct 2026)."""
     full, first = history
     age_days = (pd.Timestamp(on) - first).dt.days
-    return full | (age_days >= float(min_years) * 365.25)
+    return full | (age_days >= float(min_years) * DAYS_PER_YEAR)
 
 
 def completed_month_window(
@@ -416,7 +421,7 @@ def _build_rebalance_schedule(
     end -- is precisely the one both filters throw away.
     """
     dates = pd.DatetimeIndex(prices.index)
-    if rebal_freq == 21:
+    if rebal_freq == SESSIONS_PER_MONTH:
         # Monthly convention (S245, src/engine/rebalance_calendar.py): a book is
         # signalled at the last session of the month before (to the December
         # 2026 book) or at its second-last (from the January 2027 book), and
@@ -447,7 +452,7 @@ def _build_rebalance_schedule(
         # The S245 timing belongs to the monthly calendar only: a signal every N sessions holds from
         # its own fill. Read as a month's, a 3 March signal was "April's book", held from 1 April and
         # ranked on April's index list, four weeks early (S264 C04-001).
-        if rebal_freq == 21 and rebalance_calendar.last_session_fill(
+        if rebal_freq == SESSIONS_PER_MONTH and rebalance_calendar.last_session_fill(
                 rebalance_calendar.book_month(dates[i]), fill_rule_from):
             return rebalance_calendar.book_month(dates[i]).start_time
         return dates[i + 1]
@@ -757,7 +762,7 @@ def _calculate_backtest_metrics(
     # 18.56% for the same run. Under a year the figure still scales a part-year up;
     # `window_years` travels beside it so no caller shows it without knowing that.
     _span_days = (pd.Timestamp(eq_strat_net.index[-1]) - pd.Timestamp(eq_strat_net.index[0])).days
-    window_years = max(_span_days, 1) / 365.25
+    window_years = max(_span_days, 1) / DAYS_PER_YEAR
     ann_factor = 1.0 / window_years
     cagr_net = float((1 + total_s_net) ** ann_factor - 1) if (1 + total_s_net) > 0 else -1.0
     cagr_gross = (
@@ -1081,8 +1086,9 @@ def run_backtest(
     for _name, _v in (("exit_high_pct", exit_high_pct), ("exit_ath_pct", exit_ath_pct)):
         if _v is not None and not (0.0 < float(_v) <= 1.0):
             raise ValueError(f"{_name} must be in (0, 1], not {_v!r}")
-    if not (0.0 <= float(ath_min_years) <= 30.0):
-        raise ValueError(f"ath_min_years must be between 0 and 30, not {ath_min_years!r}")
+    _lo, _hi = ATH_MIN_YEARS_RANGE
+    if not (_lo <= float(ath_min_years) <= _hi):
+        raise ValueError(f"ath_min_years must be between {_lo:g} and {_hi:g}, not {ath_min_years!r}")
     if exit_ema_period is not None and int(exit_ema_period) < 2:
         raise ValueError(f"exit_ema_period must be at least 2, not {exit_ema_period!r}")
     # Separate rules for KEEPING a holding (owner, 9 Oct 2026). A stock not held
@@ -1249,7 +1255,7 @@ def run_backtest(
 
     def _held_from(i: int) -> pd.Timestamp:
         # The first day a book signalled at row i is held (S245; as in the schedule, monthly only).
-        if rebal_freq == 21 and rebalance_calendar.last_session_fill(
+        if rebal_freq == SESSIONS_PER_MONTH and rebalance_calendar.last_session_fill(
                 rebalance_calendar.book_month(_sessions[i]), fill_rule_from):
             return rebalance_calendar.book_month(_sessions[i]).start_time
         return _sessions[i + 1]
@@ -1262,7 +1268,7 @@ def run_backtest(
         # NSE announces index changes about four weeks before they take effect,
         # so the list the book will hold under is public on the signal day. Monthly only: a
         # signal every N sessions is ranked on its own day's list (S264 C04-001).
-        if rebal_freq == 21 and rebalance_calendar.last_session_fill(
+        if rebal_freq == SESSIONS_PER_MONTH and rebalance_calendar.last_session_fill(
                 rebalance_calendar.book_month(_sessions[i]), fill_rule_from):
             return rebalance_calendar.book_month(_sessions[i]).start_time
         return _sessions[i]

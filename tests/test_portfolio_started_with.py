@@ -15,8 +15,11 @@ def test_capital_is_the_money_put_in_not_the_first_equity_point():
 
 
 def test_the_heading_names_the_same_money():
+    # The words are built from the capital now (S264 C09-010); they read as they did when typed.
+    from src.ui.views.portfolio_page import capital_words
     assert MODEL_BOOK_CAPITAL == 10_000_000.0
-    assert "₹1 Cr was put in" in SRC.read_text()
+    assert capital_words(MODEL_BOOK_CAPITAL) == "₹1 Cr"
+    assert 'f"{capital_words(p.capital)} was put in on' in SRC.read_text()
 
 
 def test_the_index_line_never_names_a_date_after_the_prices():

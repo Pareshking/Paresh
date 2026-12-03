@@ -32,6 +32,7 @@ from src.engine.calendar_momentum import (
     horizons_scored,
     latest_as_of_date,
 )
+from src.engine.track_record import TRACK_RECORD_CONFIG
 
 
 
@@ -39,6 +40,14 @@ from src.engine.calendar_momentum import (
 # Screener's key and chip read the rule, not a typed copy (S203 rule 9).
 VOLUME_SPIKE = 1.5
 VOLUME_WINDOW = 20
+VOLUME_LOW = 0.7            # under this multiple of the average: "Low" volume
+# The Screener's other flags, one name each, so the pages that quote them read the rule (S264 C05-007).
+# Near the 52-week high: within the record's own gap, (1 - high_pct) x 100 = 20.0 (rounded to undo the float's
+# 19.999999999999996, so the test is the same x >= -20.0 it always was).
+NEAR_HIGH_GAP_PCT = round((1 - float(TRACK_RECORD_CONFIG["high_pct"])) * 100, 9)
+ATH_NEAR_PCT = 5.0          # "At ATH": within this many percent of the all-time high
+SHORT_HISTORY_SESSIONS = HIGH_52W_MIN_OBSERVATIONS   # fewer closes than the 52-week high needs: short history
+GAP_FLAG_PCT = 10.0         # more than this share of the closes carried forward: the data-gap flag
 
 def time_ordered(df: pd.DataFrame | None, name: str = "prices") -> pd.DataFrame | None:
     """`df` with its dates ascending and each date once (the last copy kept), logged when it was not.
@@ -366,7 +375,7 @@ class MomentumEngine:
         pct_high = ((latest_close - high_52w) / high_52w.replace(0, np.nan)) * 100
         # NaN -> False, so a stock without enough history fails the gate rather
         # than passing it on a high computed from a fortnight.
-        near_high_s = pct_high.map(lambda x: x >= -20.0 if pd.notna(x) else False)
+        near_high_s = pct_high.map(lambda x: x >= -NEAR_HIGH_GAP_PCT if pd.notna(x) else False)
 
         # All-time high
         from src.loaders.ath_loader import ath_series, ath_date_series
@@ -387,7 +396,7 @@ class MomentumEngine:
             ath = window_ath
             ath_source = "in_memory_window"
         pct_ath = ((latest_close - ath) / ath.replace(0, np.nan)) * 100
-        at_ath_s = pct_ath.map(lambda x: x >= -5.0 if pd.notna(x) else False)
+        at_ath_s = pct_ath.map(lambda x: x >= -ATH_NEAR_PCT if pd.notna(x) else False)
         peak_dates = ath_date_series()
         if not peak_dates.empty:
             _pd_d = peak_dates.to_dict()
@@ -451,7 +460,7 @@ class MomentumEngine:
             vol_latest = vol_df.iloc[-1]
             vol_ratio = vol_latest / vol_20_avg.replace(0, np.nan)
             vol_label = vol_ratio.map(
-                lambda r: "High" if r >= VOLUME_SPIKE else ("Low" if r < 0.7 else "Normal")
+                lambda r: "High" if r >= VOLUME_SPIKE else ("Low" if r < VOLUME_LOW else "Normal")
             )
         else:
             vol_label = pd.Series("Normal", index=latest_close.index)
@@ -463,11 +472,11 @@ class MomentumEngine:
              for s in latest_close.index},
             index=latest_close.index,
         )
-        short_hist_s = self._valid_counts.map(lambda v: "Yes" if v < 126 else "No")
+        short_hist_s = self._valid_counts.map(lambda v: "Yes" if v < SHORT_HISTORY_SESSIONS else "No")
         # Weight-independent, so it survives a slider tick untouched.
         horizons_s = horizons_scored(self)
         ffill_s = self.ffill_pct
-        data_gap_s = ffill_s.map(lambda p: "🔴" if p > 10.0 else "")
+        data_gap_s = ffill_s.map(lambda p: "🔴" if p > GAP_FLAG_PCT else "")
         for sym in self.carried_symbols:
             if sym in data_gap_s.index:
                 data_gap_s[sym] = (data_gap_s[sym] + CARRIED_MARK).strip()

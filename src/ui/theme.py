@@ -386,21 +386,20 @@ def render_saas_table(
                     cells_html.append(f'<td class="td-right">{int(val):,}</td>')
             elif isinstance(val, (float, np.floating)):
                 if any(w in c_str for w in ["DELTA", "Δ"]):
-                    clr = (
-                        "badge-green"
-                        if val > 0
-                        else ("badge-red" if val < 0 else "badge-neutral")
-                    )
-                    symbol = "▲" if val > 0 else ("▼" if val < 0 else "–")
+                    # Rounded half away from zero first, and the arrow from the rounded figure (glossary 12,
+                    # S264 C07-006): 0.4 is "– 0", not "▲ 0", and 2.5 is 3, not 2.
+                    r = _fmt.half_up(val)
+                    clr = "badge-green" if r > 0 else ("badge-red" if r < 0 else "badge-neutral")
+                    symbol = "▲" if r > 0 else ("▼" if r < 0 else "–")
                     cells_html.append(
-                        f'<td class="td-center"><span class="badge-pill {clr}">{symbol} {abs(round(val))}</span></td>'
+                        f'<td class="td-center"><span class="badge-pill {clr}">{symbol} {abs(int(r))}</span></td>'
                     )
                 elif any(
                     w in c_str
                     for w in ["RANK", "STOCKS", "COUNT", "HOLDINGS", "TRADES"]
                 ):
                     cells_html.append(
-                        f'<td class="td-center"><strong>{round(val)}</strong></td>'
+                        f'<td class="td-center"><strong>{_fmt.fixed(val, 0)}</strong></td>'
                     )
                 # Whole-number counts that arrive as float (a NaN anywhere in
                 # the column makes pandas store it that way): "3.00 buys" and
@@ -505,17 +504,18 @@ def render_saas_table(
                         "RS_MOMENTUM",
                     ]
                 ):
+                    # Ratios keep the two places they had; the rounding is half up with a true minus (S264 C07-006).
                     if any(w in c_str for w in ["SURGE", "MULTIPLIER", "FACTOR"]):
                         cells_html.append(
-                            f'<td class="td-right td-sharpe">{float(val):.2f}×</td>'
+                            f'<td class="td-right td-sharpe">{_fmt.fixed(val, 2)}×</td>'
                         )
                     else:
                         cells_html.append(
-                            f'<td class="td-right td-sharpe">{float(val):.2f}</td>'
+                            f'<td class="td-right td-sharpe">{_fmt.fixed(val, 2)}</td>'
                         )
-                # 5. Generic Float Fallback (Guarantees clean 2 decimals max!)
+                # 5. Any other figure: two places, half up, with a true minus
                 else:
-                    cells_html.append(f'<td class="td-right">{val:.2f}</td>')
+                    cells_html.append(f'<td class="td-right">{_fmt.fixed(val, 2)}</td>')
             elif any(w in c_str for w in ["INDUSTRY", "SECTOR"]):
                 cells_html.append(f'<td class="td-left td-sector">{_esc(str(val))}</td>')
             elif isinstance(val, bool):

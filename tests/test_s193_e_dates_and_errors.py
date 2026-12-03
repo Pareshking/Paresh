@@ -164,13 +164,31 @@ def test_flow_readout_writes_crore_in_words_as_python_does():
     from src.ui.views.dashboard_home_view import cr
     s = (ROOT / "static" / "dash_charts.js").read_text(encoding="utf-8")
     rnd = s[s.index("const rnd = "):s.index("const fx = ")]
-    inr = s[s.index("const inr = "):s.index("Cr'; };", s.index("const inr = ")) + len("Cr'; };")]
+    inr = s[s.index("const inr = "):s.index("const NS = ")]
     vals = [134230, -122000, 11965, -954, 0, 38000.4, 250000]
     out = subprocess.run([shutil.which("node"), "-e", rnd + inr + f"console.log(JSON.stringify({json.dumps(vals)}.map(inr)))"],
                          capture_output=True, text=True, check=True).stdout
     js = json.loads(out)
     assert js[0] == "+₹1.34 lakh Cr"
     assert js == [cr(v) for v in vals]
+
+
+def test_crore_band_and_sign_follow_the_rounded_figure():
+    """S264 C08-037: the band is chosen on the rounded figure and the sign after rounding, halves go up
+    (glossary 12), and a missing value reads "–"; Python and the chart readout agree."""
+    from src.ui.views.dashboard_home_view import cr
+    want = {2500: "+₹3,000 Cr", -2500: "−₹3,000 Cr", 99600: "+₹1.00 lakh Cr", 99999.6: "+₹1.00 lakh Cr",
+            999.6: "+₹1,000 Cr", 0.3: "₹0 Cr", -0.3: "₹0 Cr", 123450: "+₹1.23 lakh Cr", 1234500: "+₹12.35 lakh Cr"}
+    assert {v: cr(v) for v in want} == want
+    assert cr(float("nan")) == "–" and cr(None) == "–"
+    s = (ROOT / "static" / "dash_charts.js").read_text(encoding="utf-8")
+    rnd = s[s.index("const rnd = "):s.index("const fx = ")]
+    inr = s[s.index("const inr = "):s.index("const NS = ")]
+    vals = list(want)
+    out = subprocess.run([shutil.which("node"), "-e", rnd + inr
+                          + f"console.log(JSON.stringify([...{json.dumps(vals)}, NaN, null].map(inr)))"],
+                         capture_output=True, text=True, check=True).stdout
+    assert json.loads(out) == [*want.values(), "–", "–"]
 
 
 # ── 4. The qualify row ──────────────────────────────────────────────────────

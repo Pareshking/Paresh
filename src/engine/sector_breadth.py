@@ -26,6 +26,7 @@ from __future__ import annotations
 import pandas as pd
 
 from src.engine import peer_index as pi
+from src.engine.breadth import ma_warmup
 
 EMA_SPANS: tuple[int, ...] = (20, 50, 100, 200)
 # A group of one is a stock, not a sector.
@@ -91,7 +92,7 @@ def sector_leadership(
     if market_then is None or market_now is None:
         return pd.DataFrame(columns=cols)
 
-    ema = prices.ewm(span=span, min_periods=max(int(span * 0.8), 5)).mean()
+    ema = prices.ewm(span=span, min_periods=ma_warmup(span)).mean()   # the one warm-up (S264 C07-021)
     snap = {}
     for d in (then, now):
         p, e = prices.loc[d], ema.loc[d]

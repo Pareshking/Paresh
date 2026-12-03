@@ -429,13 +429,32 @@ def header(p: Page) -> list:
     nav = "".join(f'<a class="dh-pill" href="#{a}">{e(t)}</a>' for a, t in NAV)
     # Each system's own start and rules: the 750 from 1 Jan 2026, the others from their
     # inception (Nifty 1000 1 Nov, > ₹2,000 Cr and Combined 1 Oct 2026).
-    sub = (f"₹1 Cr was put in on {_fmt.date(begun)}. The book follows the {SYSTEM_NAMES.get(p.system, 'Nifty 750')} rules "
+    sub = (f"{capital_words(p.capital)} was put in on {_fmt.date(begun)}. The book follows the {SYSTEM_NAMES.get(p.system, 'Nifty 750')} rules "
            f"and holds {len(tab)} stocks. Returns are after costs.{_provenance(p)}")
     answer = header_title(since, mkt_since, begun)
     # The title answers the reader's first question; the page's name is the kicker (tipsheet benchmark, 21 Nov 2026).
     return [f'<div class="pf-head"><p class="pf-kick">Portfolio</p><h1 class="pf-title">{answer}</h1><p class="pf-sub">{e(sub)}</p>',
             _kpis(cells, "pf-five"), f'<div class="dh-pills pf-nav" role="navigation" aria-label="On this page">{nav}</div></div>']
 
+
+def sell_lines(cfg: dict) -> tuple[int, int, float]:
+    """(hc, cut, high_pct): the 52W-high line in whole % below the high, the rank buffer and the rule's share of the
+    high, from the page's rules; a key not there falls back to the record's own (S264 C09-010: not a typed 0.8 or 40)."""
+    from src.engine.track_record import TRACK_RECORD_CONFIG
+    high = float(cfg.get("high_pct", TRACK_RECORD_CONFIG["high_pct"]))
+    return int(round((1 - high) * 100)), int(cfg.get("buffer_n", TRACK_RECORD_CONFIG["buffer_n"])), high
+
+
+def capital_words(capital: float) -> str:
+    """The money put in, as the sub-heading says it: ₹1 Cr (S264 C09-010: from MODEL_BOOK_CAPITAL, not typed)."""
+    from src.core.config import CRORE
+    return f"₹{capital / CRORE:g} Cr"
+
+
+# The holdings table's amber band: a stock this many % or more below its 52W high, before the rule's line, is
+# marked "watch" (S264 C07-021: one definition, sent to the page as the spec's watch_cut). Actions' own watch list
+# reads exit_watch.WATCH_HIGH_CUSHION instead, a different line: the owner's to make one.
+HIGH_WATCH_PCT = 12
 
 NAV = (("pf-book", "Current book"), ("pf-exp", "Sector & size"), ("pf-ret", "Returns"), ("pf-eq", "Equity, drawdown & risk"),
        ("pf-cal", "Calendar returns"), ("pf-day", "Day by day"), ("pf-trades", "Trades"), ("pf-sys", "Systems side by side"))
@@ -444,15 +463,14 @@ NAV = (("pf-book", "Current book"), ("pf-exp", "Sector & size"), ("pf-ret", "Ret
 def holdings_spec(p: Page) -> dict:
     t = p.table
     r = p.rank_df.drop_duplicates("Symbol").set_index("Symbol")
-    hc = int(round((1 - float(p.cfg.get("high_pct", 0.8))) * 100))
-    cut = int(p.cfg.get("buffer_n", 40))
+    hc, cut, high = sell_lines(p.cfg)
     word = {"strong": ("Strong", "up"), "turning": ("Turning", "turning"), "weak": ("Weak", "down")}
     # Past a sell rule's line or not: exit_watch's own test on the unrounded figures, as Actions reads it. The
     # figures go to the page unrounded and are rounded there for display only (S264 C09-003: rounded to 1 dp first,
     # 19.96% below the high counted as past −20%, which the engine keeps, and 0.04% below the 50D EMA did not count
     # as below it, which the engine sells).
     from src.engine.exit_watch import Rules, assess
-    ok = assess(p.rank_df, [str(s) for s in t["Symbol"]], Rules(buffer_n=cut, high_pct=float(p.cfg.get("high_pct", 0.8))))
+    ok = assess(p.rank_df, [str(s) for s in t["Symbol"]], Rules(buffer_n=cut, high_pct=high))
     ok = ok.set_index("Symbol") if len(ok) else pd.DataFrame(columns=["EMA ok", "High ok"])
     ema_ok, high_ok = ok.get("EMA ok", pd.Series(dtype=object)), ok.get("High ok", pd.Series(dtype=object))
     rows = []
@@ -484,8 +502,10 @@ def holdings_spec(p: Page) -> dict:
     prev = float(pd.to_numeric(t["Previous Value (₹)"], errors="coerce").sum())
     rebal = float(pd.to_numeric(t["Value at Rebalance (₹)"], errors="coerce").sum())
     dayr = float(pd.to_numeric(t["Day P&L (₹)"], errors="coerce").sum())
-    foot = {"val": val, "w": float(sum(x["w"] for x in rows)), "day": (val / prev - 1) * 100 if prev else 0.0, "dayr": dayr,
-            "pnl": float(sum(x["pnl"] for x in rows)), "since_fill": (val / rebal - 1) * 100 if rebal else 0.0,
+    # No previous value or no value at the fill: the figure is missing and reads "–", not a flat 0.0% day
+    # (PAGE_DESIGN 3a rule 5, S264 C09-006).
+    foot = {"val": val, "w": float(sum(x["w"] for x in rows)), "day": (val / prev - 1) * 100 if prev else None, "dayr": dayr,
+            "pnl": float(sum(x["pnl"] for x in rows)), "since_fill": (val / rebal - 1) * 100 if rebal else None,
             "below_ema": sum(1 for x in rows if x["ema_out"]),
             "past_high": sum(1 for x in rows if x["hi_out"]),
             "past_rank": sum(1 for x in rows if x["rn"] is None or x["rn"] > cut)}
@@ -497,7 +517,8 @@ def holdings_spec(p: Page) -> dict:
             ["ret", "Since entry", 1], ["ema", "vs 50D EMA", 1], ["hi", "From 52W high", 1], ["rn", "Rank 3M · 1M · now", 0]]
     text = {"holdings": f"{len(rows)} holdings", "before": "before costs", "below": "below", "past_high": f"past −{hc}%",
             "past_rank": f"past #{cut}"}
-    return {"rows": rows, "foot": foot, "high_cut": hc, "rank_cut": cut, "fill": fill_s, "cols": cols, "text": text}
+    return {"rows": rows, "foot": foot, "high_cut": hc, "watch_cut": HIGH_WATCH_PCT, "rank_cut": cut, "fill": fill_s,
+            "cols": cols, "text": text}
 
 
 def section_book(p: Page) -> list:
@@ -546,15 +567,16 @@ def corr_parts(p: Page) -> list:
     syms = list(m.columns)
     pairs = sorted(((float(m.iloc[i, j]), syms[i], syms[j]) for i in range(len(syms)) for j in range(i + 1, len(syms))
                     if pd.notna(m.iloc[i, j])), reverse=True)
-    top = "; ".join(f"{a} and {b}, {v:.2f}" for v, a, b in pairs[:3])
+    # Correlations to two places, half up, with a true minus in the sentence as in the grid (S264 C09-005).
+    top = "; ".join(f"{a} and {b}, {_fmt.fixed(v, 2)}" for v, a, b in pairs[:3])
     cell = lambda v: ("<td></td>" if pd.isna(v) else  # noqa: E731
                       f'<td class="dh-num pf-hc" style="background:color-mix(in srgb,var(--c-ink) {max(0.0, v) * 70:.0f}%,var(--c-white));'
-                      f'color:{"var(--c-white)" if v >= 0.6 else "var(--c-ink)"}">{f"{round(float(v), 2) + 0.0:.2f}".replace("-", "−")}</td>')
+                      f'color:{"var(--c-white)" if v >= 0.6 else "var(--c-ink)"}">{_fmt.fixed(float(v), 2)}</td>')
     grid = ('<table class="dh-tab pf-heat pf-corr"><thead><tr><th scope="col"></th>'
             + "".join(f'<th scope="col" class="dh-num">{e(c)}</th>' for c in syms) + "</tr></thead><tbody>"
             + "".join(f'<tr><th scope="row">{e(r)}</th>' + "".join(cell(m.loc[r, c]) if r != c else "<td></td>" for c in syms)
                       + "</tr>" for r in syms) + "</tbody></table>")
-    avg = "" if p.correlation is None else f" · average {p.correlation:.2f}"
+    avg = "" if p.correlation is None else f" · average {_fmt.fixed(p.correlation, 2)}"
     return [f'<details class="pf-corrbox"><summary>How they move together{avg}</summary>'
             f'<p class="dh-note">Each cell is the correlation of two holdings’ daily returns over the last 90 sessions: 1 moves '
             f'as one, 0 unrelated. The most alike: {e(top)}.</p><div class="dh-scroll">{grid}</div></details>']
@@ -579,7 +601,7 @@ def section_exposure(p: Page) -> list:
         d = v - m
         body += (f'<div class="pf-irow"><span class="pf-nm">{e(short(n))}<small>{f"{k} holding" + ("s" if k > 1 else "") if k else "none held"}</small></span>'
                  f'<span class="pf-ibar"><i style="width:{v / top * 100:.1f}%"></i><b style="left:{m / top * 100:.1f}%"></b></span>'
-                 f'<span class="dh-num dh-b">{f"{v:.1f}%" if v else "–"}</span><span class="dh-num dh-muted">{m:.1f}%</span>'
+                 f'<span class="dh-num dh-b">{f"{_fmt.fixed(v, 1)}%" if v else "–"}</span><span class="dh-num dh-muted">{_fmt.fixed(m, 1)}%</span>'
                  f'<span class="dh-num {tone(d)}">{sg(d)}</span><span class="{c}">{e(st_)}</span></div>')
     ex = p.exposure
     size = ex[ex["kind"] == "size"].pivot_table(index="date", columns="name", values="weight").sort_index() if len(ex) else pd.DataFrame()
@@ -588,8 +610,8 @@ def section_exposure(p: Page) -> list:
     # lists before the 1000's history) are drawn only when a book held them.
     drawn = [k for k in bx.SIZES if k in ("Large", "Mid", "Small", "Micro") or (k in size and size[k].fillna(0).gt(0).any())]
     for d, r in size.iterrows():
-        segs = "".join(f'<i class="{size_class(k)}" style="width:{float(r.get(k, 0)):.1f}%" title="{_fmt.size(k)} {float(r.get(k, 0)):.0f}%">'
-                       f'{f"{float(r.get(k, 0)):.0f}" if float(r.get(k, 0)) >= 15 else ""}</i>' for k in drawn)
+        segs = "".join(f'<i class="{size_class(k)}" style="width:{float(r.get(k, 0)):.1f}%" title="{_fmt.size(k)} {_fmt.fixed(float(r.get(k, 0)), 0)}%">'
+                       f'{_fmt.fixed(float(r.get(k, 0)), 0) if float(r.get(k, 0)) >= 15 else ""}</i>' for k in drawn)
         srows += f'<div class="pf-srow"><span class="dh-mono">{MON[d.month - 1]}</span><div class="dh-sizebar pf-thin">{segs}</div></div>'
     key = '<div class="pf-key">' + "".join(f'<span><i class="{size_class(k)}"></i>{_fmt.size(k)}</span>' for k in drawn) + '</div>'
     ind = ex[ex["kind"] == "industry"].pivot_table(index="name", columns="date", values="weight").fillna(0) if len(ex) else pd.DataFrame()
@@ -603,7 +625,7 @@ def section_exposure(p: Page) -> list:
                 + "".join(f'<th scope="col" class="dh-num">{MON[c.month - 1]}</th>' for c in big.columns) + "</tr></thead><tbody>"
                 + "".join(f'<tr><th scope="row">{e(short(n))}</th>' + "".join(
                     f'<td class="dh-num pf-hc" style="background:color-mix(in srgb,var(--c-ink) {min(100, v * 1.6):.0f}%,var(--c-white));'
-                    f'color:{"var(--c-white)" if v >= 30 else "var(--c-ink)"}">{f"{v:.0f}" if v else ""}</td>' for v in r.values) + "</tr>"
+                    f'color:{"var(--c-white)" if v >= 30 else "var(--c-ink)"}">{_fmt.fixed(v, 0) if v else ""}</td>' for v in r.values) + "</tr>"
                     for n, r in big.iterrows()) + "</tbody></table>")
     first = size.iloc[0] if len(size) else None
     last = size.iloc[-1] if len(size) else None
@@ -758,21 +780,26 @@ def yardstick_line(p: Page) -> str:
     return f"The book’s largest size {which} {words}, so Nifty Total Market is not its only fair yardstick. "
 
 
-def growth_spec(p: Page) -> dict:
+def growth_spec(p: Page, raw: bool = False) -> dict:
+    """The growth chart: ₹100 at the start for the book, Nifty500 Momentum 50 and Nifty Total Market, and each
+    one's drawdown in %, to two places for the chart's JSON. raw=True keeps the figures unrounded for the table
+    under the chart, which rounds them once, half up (S193 A13; S264 C09-005: the chart's two-place 99.25, from
+    99.2463, read 99.3 when rounded a second time)."""
     eq = pr._clean(p.equity)
     base = float(eq.iloc[0])
     m = pr._clean(p.market).reindex(eq.index).ffill()
     mo = pr._clean(p.mom).reindex(eq.index).ffill()
+    two = (lambda v: float(v)) if raw else (lambda v: round(float(v), 2))   # noqa: E731
 
     def norm(s):
         s0 = s.dropna()
         b = float(s0.iloc[0]) if len(s0) else np.nan
-        return [None if pd.isna(v) else round(float(v) / b * 100, 2) for v in s]
+        return [None if pd.isna(v) else two(float(v) / b * 100) for v in s]
     dd = pr.drawdown_series(eq)
     ddm = pr.drawdown_series(m.dropna()).reindex(eq.index)
-    return {"dates": [f"{d:%Y-%m-%d}" for d in eq.index], "book": [round(float(v) / base * 100, 2) for v in eq],
-            "market": norm(m), "mom": norm(mo), "dd": [round(float(v), 2) for v in dd],
-            "ddm": [None if pd.isna(v) else round(float(v), 2) for v in ddm]}
+    return {"dates": [f"{d:%Y-%m-%d}" for d in eq.index], "book": [two(float(v) / base * 100) for v in eq],
+            "market": norm(m), "mom": norm(mo), "dd": [two(v) for v in dd],
+            "ddm": [None if pd.isna(v) else two(v) for v in ddm]}
 
 
 def _start(p: Page) -> pd.Timestamp:
@@ -783,7 +810,7 @@ def _start(p: Page) -> pd.Timestamp:
 
 def capture_word(v: float, verb: str, days: str) -> str:
     """"Falls less on bad days", "Rises as much on good days" at 100% as shown (S203 pf.eq.6)."""
-    shown = f"{v:.0f}"     # as the tile shows it
+    shown = _fmt.fixed(v, 0)     # as the tile shows it, half up (glossary 12)
     return f"{verb} {'as much' if shown == '100' else 'less' if v < 100 else 'more'} on {days} days"
 
 
@@ -795,7 +822,7 @@ def tracking_line(te: float) -> str:
 
 
 def section_equity(p: Page) -> list:
-    spec = growth_spec(p)
+    spec, exact = growth_spec(p), growth_spec(p, raw=True)
     f, fm = pr.falls(p.equity), pr.falls(pr._clean(p.market).loc[p.equity.index[0]:p.as_of])
     m = months_of(p)
     wme = pr.worst_month_end(list(m["book"].values()))
@@ -818,17 +845,17 @@ def section_equity(p: Page) -> list:
     risk_cells = []
     if rk:
         ratio = rk.vol / rk.market_vol
-        risk_cells = [("Volatility, a year", f"{rk.vol:.1f}%", "", f"Nifty Total Market {rk.market_vol:.1f}%", "",
+        risk_cells = [("Volatility, a year", f"{_fmt.fixed(rk.vol, 1)}%", "", f"Nifty Total Market {_fmt.fixed(rk.market_vol, 1)}%", "",
                        "Swings about as much as the index" if _fmt.fixed(ratio, 1) == "1.0"
                        else f"Swings about {_fmt.fixed(ratio, 1)} times as much as the index"),
-                      ("Beta", f"{rk.beta:.1f}", "", "How much it moves with Nifty Total Market", "",
-                       f"On average, a 1% day for the index is a {rk.beta:.1f}% book day"),
-                      ("Tracking error", f"{rk.tracking:.1f}%", "", "How far it strays from Nifty Total Market", "",
+                      ("Beta", _fmt.fixed(rk.beta, 1), "", "How much it moves with Nifty Total Market", "",
+                       f"On average, a 1% day for the index is a {_fmt.fixed(rk.beta, 1)}% book day"),
+                      ("Tracking error", f"{_fmt.fixed(rk.tracking, 1)}%", "", "How far it strays from Nifty Total Market", "",
                        f"About {_fmt.fixed(rk.tracking / np.sqrt(pr.YEAR), 1)} points on a typical day"),
-                      ("Up / down capture, 60 sessions", f"{cap[0]:.0f}% / {cap[1]:.0f}%" if cap else "–", "",
+                      ("Up / down capture, 60 sessions", f"{_fmt.fixed(cap[0], 0)}% / {_fmt.fixed(cap[1], 0)}%" if cap else "–", "",
                        capture_word(cap[1], "Falls", "bad") if cap else "", "dh-up" if cap and cap[1] < 100 else "dh-down",
                        capture_word(cap[0], "Rises", "good") if cap else ""),
-                      ("How they move together, 90 sessions", "–" if p.correlation is None else f"{p.correlation:.2f}", "",
+                      ("How they move together, 90 sessions", "–" if p.correlation is None else _fmt.fixed(p.correlation, 2), "",
                        "Average correlation of the holdings", "", "Low: the list is well spread" if p.correlation is not None and p.correlation < 0.3 else "")]
     windows = " · ".join(f"{r.label}, {r.sessions} sessions" for r in risks[:1])
     # A year of the book: from its first fill (the 1000: 2 Nov 2026), not the money-put-in point before it.
@@ -840,8 +867,9 @@ def section_equity(p: Page) -> list:
         rtable = ('<div class="dh-scroll"><table class="dh-tab dh-tab-s"><thead><tr><th scope="col">Window</th><th scope="col" class="dh-num">Sessions</th>'
                   '<th scope="col" class="dh-num">Volatility</th><th scope="col" class="dh-num">Nifty Total Market</th><th scope="col" class="dh-num">Beta</th>'
                   '<th scope="col" class="dh-num">Tracking error</th></tr></thead><tbody>'
-                  + "".join(f'<tr><th scope="row">{e(r.label)}</th><td class="dh-num">{r.sessions}</td><td class="dh-num">{r.vol:.1f}%</td>'
-                            f'<td class="dh-num">{r.market_vol:.1f}%</td><td class="dh-num">{r.beta:.2f}</td><td class="dh-num">{r.tracking:.1f}%</td></tr>'
+                  + "".join(f'<tr><th scope="row">{e(r.label)}</th><td class="dh-num">{r.sessions}</td><td class="dh-num">{_fmt.fixed(r.vol, 1)}%</td>'
+                            f'<td class="dh-num">{_fmt.fixed(r.market_vol, 1)}%</td><td class="dh-num">{_fmt.fixed(r.beta, 2)}</td>'
+                            f'<td class="dh-num">{_fmt.fixed(r.tracking, 1)}%</td></tr>'
                             for r in risks) + "</tbody></table></div>")
     return _sec([_head("pf-eq", "Equity, drawdown & risk", f"₹100 on {_start(p):%-d %b}, daily"),
                  (Chart("growth", spec, {"label": "Growth of ₹100: the book, Nifty500 Momentum 50 and Nifty Total Market"})
@@ -853,9 +881,10 @@ def section_equity(p: Page) -> list:
                      "deepest point; the worst day is a different measure, the biggest drop from one close to the "
                      "next; the worst month-end counts month-end values only.",
                      ["Date", "The book", "Momentum 50", "Nifty Total Market", "Book below peak", "Nifty Total Market below peak"],
-                     [[d, f"{b:.1f}", "–" if mo is None else f"{mo:.1f}", "–" if mk is None else f"{mk:.1f}", f"{dd:.1f}%",
-                       "–" if dm is None else f"{dm:.1f}%"]
-                      for d, b, mo, mk, dd, dm in list(zip(spec["dates"], spec["book"], spec["mom"], spec["market"], spec["dd"], spec["ddm"]))[::-5]]),
+                     [[d, _fmt.fixed(b, 1), "–" if mo is None else _fmt.fixed(mo, 1), "–" if mk is None else _fmt.fixed(mk, 1),
+                       f"{_fmt.fixed(dd, 1)}%", "–" if dm is None else f"{_fmt.fixed(dm, 1)}%"]
+                      for d, b, mo, mk, dd, dm in list(zip(exact["dates"], exact["book"], exact["mom"], exact["market"], exact["dd"],
+                                                           exact["ddm"]))[::-5]]),
                  _kpis(falls, "pf-four"),
                  f'<div class="dh-cap"><b>Risk</b><span>{e(windows + more)}</span></div>', _kpis(risk_cells, "pf-five"), rtable,
                  how("Volatility: how much the book’s daily returns swing, scaled to a year. Beta: how much the book moves, on average, for a 1% "
@@ -867,8 +896,9 @@ def section_equity(p: Page) -> list:
                       + tracking_line(rk.tracking))
                      if rk else f"No risk figures yet: {mw.book_too_short(pr.RISK_MIN_SESSIONS, len(pr._clean(p.equity)))}.",   # S193 B7: read 0.0%
                      ["Measure", "The book", "Nifty Total Market"],
-                     [["Volatility, a year", f"{rk.vol:.1f}%", f"{rk.market_vol:.1f}%"], ["Beta", f"{rk.beta:.2f}", "1.00"],
-                      ["Tracking error", f"{rk.tracking:.1f}%", mw.NOT_APPLICABLE], ["Sessions", str(rk.sessions), str(rk.sessions)]] if rk else [])])
+                     [["Volatility, a year", f"{_fmt.fixed(rk.vol, 1)}%", f"{_fmt.fixed(rk.market_vol, 1)}%"],
+                      ["Beta", _fmt.fixed(rk.beta, 2), "1.00"],
+                      ["Tracking error", f"{_fmt.fixed(rk.tracking, 1)}%", mw.NOT_APPLICABLE], ["Sessions", str(rk.sessions), str(rk.sessions)]] if rk else [])])
 
 
 def calendar_html(p: Page, show: str = "All") -> tuple[str, str, str]:
@@ -1005,8 +1035,7 @@ def trade_stats(p: Page) -> dict:
         v = k.get(key)
         return None if v is None else float(v) * 100
     exits = []
-    hc = int(round((1 - float(p.cfg.get("high_pct", 0.8))) * 100))
-    cut = int(p.cfg.get("buffer_n", 40))
+    hc, cut, _ = sell_lines(p.cfg)
     for key, name, sub in EXIT_NAMES:
         g = closed[closed["Reason for Exit"].astype(str).str.contains(key, case=False)]
         if len(g):
@@ -1027,7 +1056,7 @@ def trade_stats(p: Page) -> dict:
 
 def _days(v) -> str:
     """A median holding period, or a dash when there is none to take."""
-    return "–" if v is None or pd.isna(v) else f"{v:.0f}"
+    return "–" if v is None or pd.isna(v) else _fmt.fixed(v, 0)
 
 
 def _rebalances(n: int) -> str:
@@ -1057,7 +1086,7 @@ def section_trades_top(p: Page, s: dict) -> list:
                 _head("pf-trades", "Trades", f"0 closed · {s.get('open', 0)} open · {_rebalances(len(s.get('rebal') or []))}"),
                 '<p class="dh-note">No trade has closed yet; these figures start with the first exit.</p>']
     reb = s["rebal"]
-    cells = [("Trades won", f"{s['wins'] / s['closed'] * 100:.0f}%", "dh-watch" if s["wins"] / s["closed"] < 0.5 else "dh-up",
+    cells = [("Trades won", f"{_fmt.fixed(s['wins'] / s['closed'], 0, fraction=True)}%", "dh-watch" if s["wins"] / s["closed"] < 0.5 else "dh-up",
               f"{s['wins']} of {s['closed']} closed", "", ""),
              ("Average win", pct(s["avg_win"]), "dh-up", f"Median {pct(s['med_win'])}", "", "A few large winners carry it"
               if s["avg_win"] and s["med_win"] and s["avg_win"] > 2 * s["med_win"] else ""),

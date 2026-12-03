@@ -66,6 +66,7 @@ from datetime import datetime
 from typing import Any
 
 from src.storage.r2 import R2Archive, R2Config
+from src.storage.r2 import megabytes as _mb
 
 KEEP_DAILY = 7
 
@@ -450,10 +451,6 @@ def apply_plan(archive: R2Archive, plans: list[DatasetPlan]) -> int:
             archive.delete(key)
             deleted += 1
     return deleted
-
-
-def _mb(n: int) -> str:
-    return f"{n / 1024**2:,.1f} MB"
 
 
 def report(plans: list[DatasetPlan]) -> dict[str, Any]:
