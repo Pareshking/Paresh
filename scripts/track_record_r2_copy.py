@@ -15,7 +15,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import sys
-from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -43,13 +42,11 @@ def r2_sha(reader, dataset: str) -> str | None:
     return sha(reader.read_bytes(ref))
 
 
-def ist_today() -> str:
-    return (datetime.now(UTC) + timedelta(hours=5, minutes=30)).date().isoformat()
-
-
 def run(reader, publish, files=LEDGER_FILES, root: Path = ROOT, check_only: bool = False,
         today: str | None = None) -> list[str]:
     """The files whose R2 copy does not match git after the run ([] when every one matches)."""
+    from src.core.market_time import ist_today  # main() puts ROOT on the path first
+
     bad = []
     for rel in files:
         path = root / rel
@@ -60,7 +57,7 @@ def run(reader, publish, files=LEDGER_FILES, root: Path = ROOT, check_only: bool
         have = r2_sha(reader, ds)
         if have != want and not check_only:
             publish(path, dataset=ds, source="git", key_root=ds, pipeline_version="track-record-r2-copy",
-                    release_tag="none", as_of=today or ist_today())
+                    release_tag="none", as_of=today or ist_today().isoformat())
             print(f"{rel}: R2 copy was {'missing' if have is None else have[:12]}; published {want[:12]}")
             have = r2_sha(reader, ds)
         if have == want:

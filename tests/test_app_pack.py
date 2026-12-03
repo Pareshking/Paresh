@@ -126,3 +126,24 @@ def test_the_writer_fails_when_r2_holds_other_bytes(tmp_path):
     stale = FakeR2(ap.build(tmp_path, files=("data/benchmarks.csv",)))
     bad = writer.run(stale, lambda *a, **k: None, root=ROOT, check_only=True)
     assert "data/benchmarks.csv" in bad
+
+
+def test_an_undated_publish_is_stamped_with_market_time_s_ist_today(monkeypatch):
+    # S264 C10-008: the writer kept its own fixed +5:30 ist_today; it now imports market_time's.
+    import ast
+    from datetime import date
+
+    from src.core import market_time
+
+    tree = ast.parse((ROOT / "scripts/app_pack.py").read_text(encoding="utf-8"))
+    assert "ist_today" not in {n.name for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}
+    assert writer.ist_today is market_time.ist_today
+    monkeypatch.setattr(writer, "ist_today", lambda: date(2026, 11, 27))
+    store, published = FakeR2(None), []
+
+    def publish(path, **kw):
+        published.append(kw)
+        store.body = Path(path).read_bytes()
+
+    assert writer.run(store, publish, root=ROOT) == []
+    assert published[0]["as_of"] == "2026-11-27"

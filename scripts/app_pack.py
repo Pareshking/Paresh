@@ -14,20 +14,16 @@ from __future__ import annotations
 import argparse
 import sys
 import tempfile
-from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
+from src.core.market_time import ist_today  # noqa: E402
 from src.loaders import app_pack as ap  # noqa: E402
 
 KEY_ROOT = "archive/app/pack"
-
-
-def ist_today() -> str:
-    return (datetime.now(UTC) + timedelta(hours=5, minutes=30)).date().isoformat()
 
 
 def current(reader) -> bytes | None:
@@ -57,7 +53,7 @@ def run(reader, publish, root: Path = ROOT, check_only: bool = False, today: str
             path = Path(tmp) / "app_pack.zip"
             path.write_bytes(body)
             publish(path, dataset=ap.DATASET, source="git", key_root=KEY_ROOT, pipeline_version="app-pack",
-                    release_tag="none", as_of=today or ist_today())
+                    release_tag="none", as_of=today or ist_today().isoformat())
         print(f"Published app pack {ap.sha256(body)[:12]} ({len(body):,} bytes, {len(ap.unpack(body))} files).")
         have = current(reader)
     elif have == body:
