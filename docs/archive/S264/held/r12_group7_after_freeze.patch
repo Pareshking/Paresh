@@ -1,0 +1,409 @@
+From bd9ee1ac063bc38a8a2c78365b8869c42c631cdf Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 3 Dec 2026 12:08:40 +0000
+Subject: [PATCH] S264 round 12, group 7 (after the freeze): unread audit
+ sessions, the R2 skip check, the Screener store's atomic write
+
+Three findings whose fix is in a file the 1-5 Dec freeze locks. Hold this
+commit until the freeze ends; it does not depend on anything after
+the round 12 group 7 commit before it.
+
+- C11-034, scripts/nse_history_audit.py: a session R2 holds that read_history
+  still cannot read after its retries is named in the report and summary
+  (`unread_sessions`), not counted as a session held, a missing weekday or (for
+  the session after it) a gap day, and the run exits 1 after the report is
+  written, as build_nse_long_prices does after the same read. read_history is
+  unchanged.
+- C12-017, scripts/r2_publish.py: --skip-if-published also HEADs the object and
+  the revision manifest the pointer names; a pointer whose object or manifest
+  was deleted is published again instead of "ALREADY PUBLISHED". A skip now
+  costs four calls, not two (tests/test_r2_publish_call_budget.py's pinned
+  count changes from one HEAD to three).
+- C07-036 (its write half), src/loaders/screener_loader.merge_into_store: the
+  store is written to <store>.tmp and renamed over it, so a write that fails
+  halfway leaves the old store. The deep-night daily fetch is not in this commit.
+
+Tests: tests/test_s264_r12_group7_after_freeze.py (7; 6 fail on the commit
+before, the seventh pins a good write).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_016X4g5WqGFf6gwUwN5oBxeu
+---
+ scripts/nse_history_audit.py               |  49 ++++++-
+ scripts/r2_publish.py                      |  19 ++-
+ src/loaders/screener_loader.py             |  11 +-
+ tests/test_r2_publish_call_budget.py       |  10 +-
+ tests/test_s264_r12_group7_after_freeze.py | 142 +++++++++++++++++++++
+ 5 files changed, 214 insertions(+), 17 deletions(-)
+ create mode 100644 tests/test_s264_r12_group7_after_freeze.py
+
+diff --git a/scripts/nse_history_audit.py b/scripts/nse_history_audit.py
+index 897582e..849005d 100644
+--- a/scripts/nse_history_audit.py
++++ b/scripts/nse_history_audit.py
+@@ -23,7 +23,9 @@ then reports:
+ Writes report.md (also the job summary), summary.json and CSV detail to --out.
+ With --fail-on-limits the exit code is 1 when a count is worse than its known
+ baseline (scripts/audit_limits.py, HISTORY_LIMITS; S47), after the report is
+-written, so the job still publishes it.
++written, so the job still publishes it. It is 1 as well, flag or not, when a
++session R2 holds could not be read after the retries: the report names them
++and counts them apart (S264 C11-034).
+ """
+ 
+ from __future__ import annotations
+@@ -155,8 +157,21 @@ def read_actions(reader, archive, since: date, until: date, *,
+     return nh.merge_actions(bc_rows, lists)
+ 
+ 
++def unread_sessions(held: set[date], prices: pd.DataFrame) -> list[date]:
++    """Sessions R2 holds whose price rows read_history could not read (after its retries)."""
++    read = set(pd.to_datetime(prices["date"]).dt.date) if len(prices) else set()
++    return sorted(set(held) - read)
++
++
+ def audit(prices: pd.DataFrame, actions: pd.DataFrame, held: set[date], closed: set[date],
+-          since: date, until: date) -> dict:
++          since: date, until: date, unread: list[date] | tuple = ()) -> dict:
++    """The four sections of the report.
++
++    `unread` are sessions R2 holds that could not be read. They are counted apart
++    (S264 C11-034): not in the sessions per year, not as missing weekdays (R2 has
++    them), and the session after one is not called a gap day, which its previous
++    close would otherwise make it.
++    """
+     from src.loaders import nse_prices as npx
+     from src.loaders.nse_identity import auto_renames
+ 
+@@ -167,6 +182,11 @@ def audit(prices: pd.DataFrame, actions: pd.DataFrame, held: set[date], closed:
+     factors.index = close.index
+     jumps = na.unexplained_jumps(close, factors)
+     gaps = na.gap_days(close, w["prev_close"].set_axis(close.index))
++    unread = sorted(set(unread))
++    if unread and len(gaps):
++        idx = close.index
++        after = {idx[i] for i in idx.searchsorted([pd.Timestamp(u) for u in unread], side="right") if i < len(idx)}
++        gaps = gaps[~gaps.index.isin(list(after))]
+     copies = na.copied_sessions(close, w["volume"].set_axis(close.index))
+     from src.loaders.nse_calendar import impossible_sessions
+ 
+@@ -175,7 +195,8 @@ def audit(prices: pd.DataFrame, actions: pd.DataFrame, held: set[date], closed:
+     refused: list[str] = []
+     npx.chain_raw(close, factors, renames, refused)   # raw closes: the join is checked before adjusting
+     return {
+-        "per_year": pd.Series([d.year for d in held]).value_counts().sort_index(),
++        "per_year": pd.Series([d.year for d in set(held) - set(unread)]).value_counts().sort_index(),
++        "unread": unread,
+         "missing": missing_weekdays(held, closed, since, until),
+         "gap_days": gaps,
+         "copies": copies,
+@@ -199,8 +220,13 @@ def write(result: dict, out: Path, since: date, until: date) -> str:
+ 
+     lines = [f"# NSE history audit {since} → {until}", "",
+              f"{sum(result['per_year'])} sessions, {result['stocks']} stocks.", "",
+-             "## 1. Coverage", "",
+-             "| Year | Sessions |", "|---|---|"]
++             "## 1. Coverage", ""]
++    unread = result.get("unread", [])
++    if unread:
++        lines += [f"**Sessions on R2 that could not be read: {len(unread)}** — "
++                  f"{', '.join(str(d) for d in unread[:15])}. They are not counted as sessions, missing "
++                  "weekdays or gap days; this audit is incomplete until they are read.", ""]
++    lines += ["| Year | Sessions |", "|---|---|"]
+     lines += [f"| {y} | {n} |" for y, n in result["per_year"].items()]
+     lines += ["", f"**Weekdays neither held nor a known closed day: {len(result['missing'])}**"
+               + (f" — first {', '.join(str(d) for d in result['missing'][:15])}" if result["missing"] else ""),
+@@ -242,6 +268,7 @@ def write(result: dict, out: Path, since: date, until: date) -> str:
+                                          if d <= until - timedelta(days=SETTLE_DAYS)]),
+         "gap_days": int(len(result["gap_days"])),
+         "copied_sessions": int(len(result.get("copies", ()))),
++        "unread_sessions": len(result.get("unread", [])),
+         "calendar_flags": int(len(result.get("calendar", {}))),
+         "actions": {k: int(n) for k, n in v["verdict"].value_counts().items()} if len(v) else {},
+         "unexplained_jumps": int(len(j)), "renames": result["renames"],
+@@ -270,12 +297,20 @@ def main(argv=None) -> int:
+     closed = nh.r2_days(archive, CLOSED)
+     print(f"R2 holds {len(held)} sessions in [{args.since}, {until}], {len(closed)} known closed days")
+     prices = read_history(reader, sorted(held), args.workers)
++    unread = unread_sessions(held, prices)
+     actions = read_actions(reader, archive, args.since, until)
+     print(f"prices {len(prices):,} rows, actions {len(actions):,}")
+-    result = audit(prices, actions, held, closed, args.since, until)
++    result = audit(prices, actions, held, closed, args.since, until, unread=unread)
+     text = write(result, args.out, args.since, until)
+     print(text)
+-    return check_limits(args.out) if args.fail_on_limits else 0
++    limits = check_limits(args.out) if args.fail_on_limits else 0
++    if unread:
++        # As build_nse_long_prices does after the same read: an audit that could not read
++        # every session is not a clean one (S264 C11-034). The report is written first.
++        print(f"::error::{len(unread)} sessions on R2 could not be read "
++              f"({', '.join(map(str, unread[:5]))}); the audit is incomplete")
++        return 1
++    return limits
+ 
+ 
+ def check_limits(out: Path, log=print) -> int:
+diff --git a/scripts/r2_publish.py b/scripts/r2_publish.py
+index 050e498..6b1dde6 100644
+--- a/scripts/r2_publish.py
++++ b/scripts/r2_publish.py
+@@ -205,10 +205,12 @@ def _already_published(
+     current_key: str,
+     revision_sha256: str,
+     object_key: str,
++    manifest_key: str,
+ ) -> bool:
+-    """True when this dataset/as_of already points at these exact bytes.
++    """True when this dataset/as_of already points at these exact bytes, and both
++    the object and the revision manifest the pointer names are still in R2.
+ 
+-    Two cheap calls (a HEAD and a small GET) in place of the nine a
++    Four cheap calls (three HEADs and a small GET) in place of the nine a
+     publication costs. Jobs that fire several times a day on unchanged data
+     (`r2-historical-evidence-bootstrap`: 3.5 runs x 17 datasets, ~425 R2
+     operations a day that store nothing - docs/CALL_AND_STORAGE_AUDIT.md, C1)
+@@ -218,10 +220,15 @@ def _already_published(
+     if not archive.exists(current_key):
+         return False
+     pointer = json.loads(archive.get_bytes(current_key).decode("utf-8"))
+-    return (
++    if not (
+         pointer.get("revision_sha256") == revision_sha256
+         and pointer.get("object_key") == object_key
+-    )
++    ):
++        return False
++    # The pointer alone is not the publication: retention or a manual clean can
++    # take the object or its manifest and leave current.json naming them, and a
++    # skip then never repaired it (S264 C12-017). A missing one is published again.
++    return archive.exists(object_key) and archive.exists(manifest_key)
+ 
+ 
+ def publish(
+@@ -266,6 +273,7 @@ def publish(
+         current_key=current_key,
+         revision_sha256=revision_sha256,
+         object_key=object_key,
++        manifest_key=manifest_key,
+     ):
+         print(
+             f"ALREADY PUBLISHED, NOTHING TO DO {dataset} as_of={as_of} "
+@@ -345,7 +353,8 @@ def main() -> int:
+         action="store_true",
+         help=(
+             "Exit cleanly when this dataset's as_of already points at these "
+-            "exact bytes, instead of re-writing and re-verifying them."
++            "exact bytes and the object and manifest it names exist, instead "
++            "of re-writing and re-verifying them."
+         ),
+     )
+     args = parser.parse_args()
+diff --git a/src/loaders/screener_loader.py b/src/loaders/screener_loader.py
+index 06e6e0f..be74a93 100644
+--- a/src/loaders/screener_loader.py
++++ b/src/loaders/screener_loader.py
+@@ -299,7 +299,16 @@ def merge_into_store(
+             return previous, 0, 0
+ 
+     os.makedirs(os.path.dirname(target) or ".", exist_ok=True)
+-    merged.to_parquet(target, compression="zstd")
++    # Written beside the store and renamed over it: a run killed or failing mid-write
++    # used to leave half a parquet in the store's place, which merge_into_store and
++    # load_store read as no store at all (S264 C07-036).
++    tmp = target + ".tmp"
++    try:
++        merged.to_parquet(tmp, compression="zstd")
++        os.replace(tmp, target)
++    finally:
++        if os.path.exists(tmp):
++            os.remove(tmp)
+     metrics.note("screener_store_rows", len(merged))
+     metrics.note("screener_store_new_rows", int(new_rows))
+     metrics.note("screener_cells_preserved", int(repaired))
+diff --git a/tests/test_r2_publish_call_budget.py b/tests/test_r2_publish_call_budget.py
+index 4427310..c7b6188 100644
+--- a/tests/test_r2_publish_call_budget.py
++++ b/tests/test_r2_publish_call_budget.py
+@@ -8,8 +8,9 @@ that: the budget, and that the surviving check still fails a byte-wrong
+ upload *before* a manifest or a current pointer names it.
+ 
+ C1: ``--skip-if-published`` lets a job that fires several times a day on
+-unchanged data cost two cheap calls instead of nine, while a re-run after a
+-real data fix still publishes.
++unchanged data cost four cheap calls instead of nine, while a re-run after a
++real data fix still publishes. Two of the four check that the object and the
++manifest the pointer names are still there (S264 C12-017).
+ 
+ Every test here drives the real ``R2Archive`` over a stub S3 client, so the
+ counted calls are the calls boto3 would have made.
+@@ -158,7 +159,7 @@ def test_the_surviving_check_fails_a_corrupted_upload(monkeypatch, tmp_path):
+     assert not [key for key in client.store if key.endswith(".json")]
+ 
+ 
+-def test_a_publication_already_in_r2_is_skipped_for_two_calls(monkeypatch, tmp_path):
++def test_a_publication_already_in_r2_is_skipped_for_four_calls(monkeypatch, tmp_path):
+     client = _Client()
+     _wire(monkeypatch, client)
+     path = _payload(tmp_path)
+@@ -170,7 +171,8 @@ def test_a_publication_already_in_r2_is_skipped_for_two_calls(monkeypatch, tmp_p
+ 
+     _publish(path, skip_if_published=True)
+ 
+-    assert r2_mod.call_counts() == {"head_object": 1, "get_object": 1}
++    # The pointer's HEAD and GET, then a HEAD each for the object and the manifest it names.
++    assert r2_mod.call_counts() == {"head_object": 3, "get_object": 1}
+     assert client.store == keys_after_first
+ 
+ 
+diff --git a/tests/test_s264_r12_group7_after_freeze.py b/tests/test_s264_r12_group7_after_freeze.py
+new file mode 100644
+index 0000000..cd2332a
+--- /dev/null
++++ b/tests/test_s264_r12_group7_after_freeze.py
+@@ -0,0 +1,142 @@
++"""S264 round 12, group 7: the three fixes in files the 1-5 Dec freeze locks (held to its end).
++
++C11-034 the NSE history audit names the sessions R2 could not serve and stops counting them as held;
++C12-017 `--skip-if-published` checks that the object and manifest its pointer names still exist;
++C07-036 the Screener store is written beside itself and renamed over it.
++
++Nothing here touches the network or R2.
++"""
++from __future__ import annotations
++
++import json
++from datetime import date
++
++import pandas as pd
++import pytest
++
++from scripts import nse_history_audit as audit
++from src.loaders import screener_loader as sl
++from tests.test_r2_publish_call_budget import _Client, _payload, _publish, _wire
++
++DAYS = [d.date() for d in pd.bdate_range("2010-01-04", "2010-01-29")]
++UNREAD = date(2010, 1, 13)
++
++
++def _prices(days, symbols=("AAA", "BBB")):
++    rows = []
++    for s in symbols:
++        last = 100.0
++        for d in days:
++            close = last * 1.01
++            rows.append({"date": pd.Timestamp(d), "mkt": "N", "series": "EQ", "symbol": s,
++                         "close": close, "prev_close": last, "high": close, "low": close,
++                         "volume": 1.0, "value": close})
++            last = close
++    return pd.DataFrame(rows)
++
++
++NO_ACTIONS = pd.DataFrame(columns=["symbol", "ex_date", "kind", "price_factor", "purpose"])
++
++
++def _read_all_but_one():
++    """R2 holds every day of DAYS; the 13 Jan file never reads (throttled after the retries)."""
++    p = _prices(DAYS)
++    return p[p["date"] != pd.Timestamp(UNREAD)]
++
++
++# ── C11-034 ─────────────────────────────────────────────────────────────────
++
++def test_c11_034_an_unread_session_is_named_not_held_and_not_a_gap_day(tmp_path):
++    prices = _read_all_but_one()
++    unread = audit.unread_sessions(set(DAYS), prices)
++    assert unread == [UNREAD]
++    r = audit.audit(prices, NO_ACTIONS, set(DAYS), set(), DAYS[0], DAYS[-1], unread=unread)
++    # Not counted as a session held, nor as a missing weekday (R2 has it) ...
++    assert r["per_year"].loc[2010] == len(DAYS) - 1
++    assert r["missing"] == []
++    # ... and 14 Jan, whose previous close is 13 Jan's, is not reported as a session missing before it.
++    assert pd.Timestamp("2010-01-14") not in set(pd.to_datetime(r["gap_days"].index))
++    text = audit.write(r, tmp_path, DAYS[0], DAYS[-1])
++    assert "Sessions on R2 that could not be read: 1" in text and "2010-01-13" in text
++    assert json.loads((tmp_path / "summary.json").read_text())["unread_sessions"] == 1
++
++
++def test_c11_034_the_audit_exits_1_when_a_session_could_not_be_read(tmp_path, monkeypatch, capsys):
++    import src.storage.r2 as r2
++    import src.storage.reader as rd
++
++    monkeypatch.setattr(r2.R2Config, "from_env", classmethod(lambda cls: None))
++    monkeypatch.setattr(r2, "R2Archive", lambda config: object())
++    monkeypatch.setattr(rd, "R2DatasetReader", lambda archive: object())
++    monkeypatch.setattr(audit.nh, "r2_days",
++                        lambda archive, dataset: set(DAYS) if dataset == audit.nh.R2_PRICES else set())
++    monkeypatch.setattr(audit, "read_history", lambda reader, days, workers=16, log=print: _read_all_but_one())
++    monkeypatch.setattr(audit, "read_actions", lambda reader, archive, since, until: NO_ACTIONS)
++    rc = audit.main(["--since", "2010-01-04", "--until", "2010-01-29", "--out", str(tmp_path)])
++    assert rc == 1, "an audit that could not read a session R2 holds passed as a clean one"
++    assert "::error::1 sessions on R2 could not be read (2010-01-13)" in capsys.readouterr().out
++    assert (tmp_path / "report.md").exists(), "the report is written before the exit"
++
++
++def test_c11_034_a_full_read_is_unchanged(tmp_path):
++    prices = _prices(DAYS)
++    r = audit.audit(prices, NO_ACTIONS, set(DAYS), set(), DAYS[0], DAYS[-1],
++                    unread=audit.unread_sessions(set(DAYS), prices))
++    assert r["unread"] == [] and r["per_year"].loc[2010] == len(DAYS)
++    assert "could not be read" not in audit.write(r, tmp_path, DAYS[0], DAYS[-1])
++
++
++# ── C12-017 ─────────────────────────────────────────────────────────────────
++
++POINTER = "archive/manifests/prices/screener/2026-09-19/current.json"
++
++
++@pytest.mark.parametrize("gone", ["object", "manifest"])
++def test_c12_017_a_pointer_whose_object_or_manifest_was_deleted_is_repaired(monkeypatch, tmp_path, capsys, gone):
++    client = _Client()
++    _wire(monkeypatch, client)
++    path = _payload(tmp_path)
++    _publish(path, skip_if_published=True)
++    pointer = json.loads(client.store[POINTER])
++    key = pointer["object_key"] if gone == "object" else pointer["manifest_key"]
++    del client.store[key]                       # retention, or a manual clean
++    capsys.readouterr()
++
++    _publish(path, skip_if_published=True)
++
++    assert "ALREADY PUBLISHED" not in capsys.readouterr().out
++    assert key in client.store, f"the re-run left the deleted {gone} missing behind a pointer that names it"
++
++
++# ── C07-036 ─────────────────────────────────────────────────────────────────
++
++def _frame(dates, closes, sym="AAA"):
++    idx = pd.to_datetime(dates)
++    return pd.concat({sym: pd.DataFrame({"Close": closes, "Volume": [1.0] * len(closes)}, index=idx)}, axis=1)
++
++
++def test_c07_036_a_write_that_fails_halfway_leaves_the_store_as_it_was(tmp_path, monkeypatch):
++    p = str(tmp_path / "store.parquet")
++    sl.merge_into_store(_frame(["2026-01-02", "2026-02-02"], [10.0, 11.0]), path=p)
++    before = pd.read_parquet(p)
++
++    def half_written(self, target, *args, **kwargs):
++        with open(target, "wb") as fh:
++            fh.write(b"PAR1 half a file")
++        raise OSError("No space left on device")
++
++    monkeypatch.setattr(pd.DataFrame, "to_parquet", half_written)
++    with pytest.raises(OSError):
++        sl.merge_into_store(_frame(["2026-03-02"], [12.0]), path=p)
++    monkeypatch.undo()
++
++    pd.testing.assert_frame_equal(pd.read_parquet(p), before)
++    assert not (tmp_path / "store.parquet.tmp").exists(), "the half-written file is cleaned up"
++
++
++def test_c07_036_a_good_write_still_lands_on_the_store(tmp_path):
++    p = str(tmp_path / "store.parquet")
++    sl.merge_into_store(_frame(["2026-01-02"], [10.0]), path=p)
++    merged, new_rows, _ = sl.merge_into_store(_frame(["2026-02-02"], [11.0]), path=p)
++    assert new_rows == 1 and len(sl.closes(pd.read_parquet(p))["AAA"]) == 2
++    assert sorted(x.name for x in tmp_path.iterdir()) == ["store.parquet"]
+-- 
+2.43.0
+
