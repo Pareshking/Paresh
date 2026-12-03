@@ -1,15 +1,8 @@
-import csv, bisect
+import bisect
+from common import aliases, canon
 from reverse2 import run
 res, prob = run()
-al = list(csv.DictReader(open("rules/aliases.csv")))
-def canon(sym, date):
-    ch = True
-    while ch:
-        ch = False
-        for a in al:
-            if sym == a["new_symbol"] and date < a["first_new_date"]: sym = a["old_symbol"]; ch = True
-            elif sym == a["old_symbol"] and date >= a["first_new_date"]: sym = a["new_symbol"]; ch = True
-    return sym
+al = aliases()
 steps = {}
 for k, (st, sn) in res.items():
     seen = {}
@@ -24,9 +17,9 @@ def check(name, whole, parts, start, label):
     ds = sorted({d for k in [whole] + parts for d in steps[k][0] if d >= start})
     bad = []; dvr = []
     for d in ds:
-        a = {canon(s, d) for s in state_at(whole, d)}
+        a = {canon(s, d, al) for s in state_at(whole, d)}
         b = set()
-        for p in parts: b |= {canon(s, d) for s in state_at(p, d)}
+        for p in parts: b |= {canon(s, d, al) for s in state_at(p, d)}
         if a ^ b == {"TATAMTRDVR"} and "2016-04-01" <= d < "2024-08-30" and "TATAMTRDVR" in a: dvr.append(d); continue
         if a != b: bad.append((d, len(a), len(b), sorted(a - b)[:4], sorted(b - a)[:4]))
     print(f"{label}: dates compared {len(ds)}, identical {len(ds) - len(bad) - len(dvr)}, explained only by the Tata Motors DVR additional security {len(dvr)}, mismatching {len(bad)}")
