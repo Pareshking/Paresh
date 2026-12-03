@@ -71,6 +71,31 @@ def test_the_last_stored_day_is_asked_again_and_the_indices_it_lacked_are_added(
     assert "lacks" not in capsys.readouterr().out          # the day is whole now: no warning
 
 
+def test_a_short_session_is_asked_again_after_a_later_day_was_stored(tmp_path, monkeypatch, capsys):
+    # The nightly run before the fix stored 4 Dec whole on top of a short 3 Dec: the next run still asks for 3 Dec.
+    c = _collector()
+    path = tmp_path / "nse_indices.parquet"
+    _store(c, path, {"2026-12-02": FULL_2, "2026-12-03": SHORT_3, "2026-12-04": FULL_3 | {"Nifty 50": 25700.25}})
+    assert _run(c, monkeypatch, path, {"2026-12-03": FULL_3, "2026-12-04": FULL_3 | {"Nifty 50": 25700.25}},
+                "2026-12-04") == 0
+    assert c.asked == [pd.Timestamp("2026-12-03"), pd.Timestamp("2026-12-04")]
+    got = pd.read_parquet(path).set_index(["date", "key"])["close"]
+    assert got[(pd.Timestamp("2026-12-03"), "nifty_capital_goods")] == 16154.4 and len(got) == 9
+    assert "lacks" not in capsys.readouterr().out
+
+
+def test_a_short_session_older_than_the_window_is_not_asked_again(tmp_path, monkeypatch):
+    c = _collector()
+    path = tmp_path / "nse_indices.parquet"
+    days = [d for d in pd.bdate_range("2026-11-02", "2026-11-20")]      # 15 sessions
+    files = {f"{d:%Y-%m-%d}": (SHORT_3 if i == 1 else FULL_2) for i, d in enumerate(days)}
+    _store(c, path, files)
+    assert len(days) > c.SHORT_WINDOW + 2
+    _run(c, monkeypatch, path, {}, "2026-11-20")
+    # 3 Nov is short against 2 Nov, but 4 Nov listed them all again: no session in the window lacks one.
+    assert c.asked == [pd.Timestamp("2026-11-20")]
+
+
 def test_a_day_still_short_after_the_second_read_is_a_warning(tmp_path, monkeypatch, capsys):
     c = _collector()
     path = tmp_path / "nse_indices.parquet"
