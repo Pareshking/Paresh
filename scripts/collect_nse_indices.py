@@ -20,9 +20,17 @@ skipped; an answer that is not that session's CSV (an HTML page, or a file
 dated another day) is reported and skipped. But a session NSE's calendar
 expects (src/loaders/nse_calendar.py, in a year its holiday list covers, and not
 in data/reference/nse_index_missing_sessions.csv) that has no file while a later
-day does is refused (exit 1, nothing written): the next run asks only for days
-after the store's last, so storing the later day made the gap permanent
+day does is refused (exit 1, nothing written): the next run asks only from the
+store's last day, so storing the later day made the gap permanent
 (S264 C11-006). The next run asks for it again.
+
+The store's last day is asked for again on every run (S269). NSE's file for a
+session can be short when the nightly run reads it: on 3 Dec 2026 it held 146
+rows at 22:03 IST (run 47151847076) and 169 later, and the 23 it lacked, among
+them Nifty Capital Goods and Nifty Telecommunications, would never have been
+asked for again. The merge keeps every stored row and refuses a changed close,
+so the second read adds only the indices the store lacks; a day that ends with
+fewer indices than the session before is a warning.
 
 Prints one summary line, `NSE_INDICES rows=... keys=... first=... last=... added=...`,
 and the rename seams with whether each is continuous (points change equals the
@@ -124,6 +132,21 @@ def fetch_since(last: pd.Timestamp | None, aliases: dict, until: pd.Timestamp,
     return (pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=ni.STORE_COLUMNS)), skipped
 
 
+def short_sessions(store: pd.DataFrame) -> list[str]:
+    """The store's last session when NSE's file listed fewer indices for it than for the session before (S269)."""
+    real = store[~store["derived"].astype(bool)] if "derived" in store.columns else store
+    days = sorted(real["date"].unique())
+    if len(days) < 2:
+        return []
+    last, before = pd.Timestamp(days[-1]), pd.Timestamp(days[-2])
+    lacking = sorted(set(real.loc[real["date"] == before, "key"]) - set(real.loc[real["date"] == last, "key"]))
+    if not lacking:
+        return []
+    shown = ", ".join(lacking[:6]) + (f" and {len(lacking) - 6} more" if len(lacking) > 6 else "")
+    return [f"NSE's file for {last:%d %b %Y} lacks {len(lacking)} of the indices it listed on {before:%d %b %Y} "
+            f"({shown}); the next run asks for {last:%d %b %Y} again and adds any NSE has posted since."]
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--store", type=Path, required=True)
@@ -160,7 +183,12 @@ def main() -> int:
         last = None if stored is None or stored.empty else pd.Timestamp(stored["date"].max())
         until = pd.Timestamp(args.until) if args.until else pd.Timestamp.now().normalize()
         gaps: list[pd.Timestamp] = []
-        new, skipped = fetch_since(last, aliases, until, args.workers, gaps=gaps)
+        # From the store's last day, not the day after: NSE adds to a session's file after the nightly run has
+        # read it (S269, above).
+        again = None if last is None else last - pd.Timedelta(days=1)
+        new, skipped = fetch_since(again, aliases, until, args.workers, gaps=gaps)
+        # A day the store already holds is not a gap, whatever NSE answers for it now.
+        gaps = [d for d in gaps if last is None or d > last]
     for line in skipped:
         print(f"::warning::not an index file, skipped: {line}")
     if not args.raw_dir and gaps:
@@ -180,6 +208,8 @@ def main() -> int:
     out.to_parquet(args.store, index=False)
     print(f"NSE_INDICES rows={len(out)} keys={out['key'].nunique()} first={out['date'].min():%Y-%m-%d} "
           f"last={out['date'].max():%Y-%m-%d} added={added} derived={int(out['derived'].sum())}")
+    for line in short_sessions(out):
+        print(f"::warning::{line}")
     sm = ni.seams(out)
     for r in sm.itertuples():
         print(f"SEAM {r.key} {r.date:%Y-%m-%d} {r.old!r} -> {r.new!r} continuous={r.continuous}")
