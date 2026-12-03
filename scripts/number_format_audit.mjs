@@ -72,7 +72,7 @@ for (const url of urls) {
     let dates = null;
     if (width === 1400) {
       dates = reportPageDates(url, read);
-      if (dates.n) found['9 ends before the session with no rule (S164)'] = dates.lines.slice(1).map(l => l.trim());
+      if (dates.n) found['9 ends before the session with no rule, or is dated after it (S164)'] = dates.lines.slice(1).map(l => l.trim());
     }
     const n = Object.values(found).reduce((a, m) => a + m.length, 0);
     bad += n;

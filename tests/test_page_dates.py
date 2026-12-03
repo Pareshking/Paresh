@@ -67,6 +67,20 @@ def test_the_triggering_case_fails_a_chart_ending_on_the_last_month_end_with_no_
 
 
 @needs_node
+def test_a_readout_dated_after_the_session_fails_even_with_a_rule():
+    """3 Dec 2026: Indices' weekly charts read "Latest · 4 Dec 2026" on 2 Dec's closes (each week dated by its
+    Friday). A day after the session has no reading, so no rule (here "weekly") excuses it; a month readout that
+    runs to the month's end and a future end in a sentence still pass."""
+    page = {"url": "http://x/indices", "frames": [
+        {"text": "Dashboard\nPrices · closes of 2 Dec\nBoard meetings to 5 Dec.\nData to 2 Dec 2026 · NSE.", "specEnd": None},
+        {"text": "Latest · 4 Dec 2026\nDividend yield\nweekly, one basis throughout", "specEnd": "2026-12-04"},
+        {"text": "Latest · Dec 2026, to 2 Dec\nforeign flows", "specEnd": "2026-12-31"},
+        {"text": "Latest · 2 Dec 2026\nNifty 50 P/E", "specEnd": "2026-12-02"}]}
+    r = _judge([page])[0]
+    assert [(f["shown"], f["end"]) for f in r["findings"]] == [("Latest · 4 Dec 2026", "2026-12-04")]
+
+
+@needs_node
 def test_a_chart_whose_spec_stops_early_fails_even_without_a_dated_readout():
     r = _judge([_page("", ("Latest · the broadest 65% now\n", "2026-11-13"))])[0]
     assert [f["shown"] for f in r["findings"]] == ["chart data to 13 Nov 2026"]
