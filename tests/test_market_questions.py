@@ -242,26 +242,23 @@ def test_header_and_the_uptrend_card_measure_the_200d_ema_the_same_way(monkeypat
     assert asked and set(asked) == {"max"}
 
 
-def test_a_half_written_benchmarks_file_degrades_instead_of_crashing(tmp_path, monkeypatch):
+def test_a_half_written_benchmarks_file_degrades_instead_of_crashing(tmp_path):
     """Launch slot 5, 10 Nov 2026: a benchmarks.csv cut off mid-row still
     parses, but its dates come back as STRINGS. Three pages then died inside
     pandas -- "'<' not supported between instances of 'str' and 'Timestamp'"
     on searchsorted and asof -- and served Streamlit's redacted error page.
 
-    One file, two readers, so both reject an undated file; and the comparison
-    on the market-questions path returns None rather than raising, wherever
-    its index came from.
+    The file's one reader (benchmark_store, S264 C02-001) rejects an undated
+    file; and the comparison on the market-questions path returns None rather
+    than raising, wherever its index came from.
     """
     import pandas as pd
 
     from src.engine.market_questions import _on_or_before
-    from src.loaders import benchmark_store, index_levels
+    from src.loaders import benchmark_store
 
     half = tmp_path / "benchmarks.csv"
     half.write_text("date,nifty500,nifty50,source\n2026-11-0")   # cut mid-row
-
-    monkeypatch.setattr(index_levels, "BENCHMARKS_FILE", str(half))
-    assert index_levels.nse_benchmarks() is None, "an undated file is not usable"
 
     empty = benchmark_store.read(half)
     assert isinstance(empty.index, pd.DatetimeIndex) and empty.empty

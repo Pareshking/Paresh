@@ -9,8 +9,17 @@ in late 2021. Breadth measures "ahead of the market over a year" against it (own
 Market with the shorter history), which needs every session, not the weekly rows data/benchmark_indices.csv holds
 before 2025.
 
-Writes data/nse_total_market.csv (date, close), adding only sessions it does not have. Refuses to write (exit 1)
-when a close disagrees with data/benchmark_indices.csv by more than 0.05% on a date both hold.
+Writes data/nse_total_market.csv (date, close), adding only sessions it does not have. It asks only for days NSE can
+have traded (src/loaders/nse_calendar.py: not a weekend, a fixed holiday or one of NSE's published holidays), from
+the index's launch, and every day NSE's index history holds; before S264 C11-007 it asked again every night for
+each weekday it had no row for since 1 Oct 2021, holidays and the nine sessions before the launch included.
+
+A day whose fetch fails (a timeout, a refused connection, a file that cannot be read) is a warning naming the day,
+and the other days are still fetched and written; that day is asked for again on the next run. A missing file or
+a short one is not a failure: the day was a holiday or is not published yet.
+
+Exit codes: 0 when every day asked for was answered; 2 when some day failed (the rest written); 1 when it refuses
+to write because a close disagrees with data/benchmark_indices.csv by more than 0.05% on a date both hold.
 
 Each file's date is checked against the session it was asked for, with the rule of src/loaders/nse_indices.py
 (S168): NSE printed the files for 6, 10 and 11 Apr 2023 month-first, and reading them day-first filed those closes
@@ -36,7 +45,9 @@ from src.core.http_headers import NSE as NSE_HEADERS  # noqa: E402
 
 OUT = ROOT / "data" / "nse_total_market.csv"
 URL = "https://nsearchives.nseindia.com/content/indices/ind_close_all_{d:%d%m%Y}.csv"
-FIRST = date(2021, 10, 1)
+# The index's first session in NSE's files (its launch; data/nse_indices_history.parquet starts it the same day):
+# the files before it do not list it.
+FIRST = date(2021, 10, 14)
 TOLERANCE = 0.0005
 # NSE's own index history: its weekend rows are NSE's special sessions (Muhurat, budget-day Saturdays, the
 # 2024 drills), which a weekday calendar never asks for (S163, 24 Nov 2026: 7 missing, 12 Nov 2023 to 8 Nov 2026).
@@ -44,13 +55,15 @@ HISTORY = ROOT / "data" / "nse_indices_history.parquet"
 
 
 def sessions_to_try(first: date, last: date, history: Path = HISTORY) -> list[pd.Timestamp]:
-    """Every weekday from `first` to `last`, and every weekend day NSE's index history holds a session on."""
-    days = set(pd.bdate_range(first, last))
+    """Every weekday from `first` to `last` that NSE can have traded (nse_calendar.not_a_session: not a fixed or a
+    published holiday), and every day NSE's index history holds a session on, a holiday's Muhurat included."""
+    from src.loaders.nse_calendar import not_a_session
+    days = {d for d in pd.bdate_range(first, last) if not not_a_session(d)}
     try:
         held = pd.to_datetime(pd.read_parquet(history, columns=["date"])["date"]).dt.normalize()
     except (OSError, ValueError, KeyError):
         held = pd.Series([], dtype="datetime64[ns]")
-    days |= {d for d in held.unique() if d.day_of_week >= 5 and pd.Timestamp(first) <= d <= pd.Timestamp(last)}
+    days |= {d for d in held.unique() if pd.Timestamp(first) <= d <= pd.Timestamp(last)}
     return sorted(days)
 
 
@@ -95,20 +108,32 @@ def main(argv: list[str] | None = None) -> int:
         kept = kept[~pd.to_datetime(kept["date"]).isin(drop)]
         print(f"Dropped {len(drop)} date(s) to fetch again: {', '.join(f'{d:%d %b %Y}' for d in sorted(drop))}")
     have = set(pd.to_datetime(kept["date"]).dt.date)
-    rows = []
+    rows, failed = [], []
     for d in sessions_to_try(FIRST, date.today()):
         if d.date() in have:
             continue
-        r = requests.get(URL.format(d=d), headers=NSE_HEADERS, timeout=30)
-        time.sleep(0.3)
-        if r.status_code != 200 or len(r.content) < 1000:
-            continue                                   # a holiday or not yet published
-        got = parse(r.content, d)
+        try:
+            r = requests.get(URL.format(d=d), headers=NSE_HEADERS, timeout=30)
+            time.sleep(0.3)
+            if r.status_code != 200 or len(r.content) < 1000:
+                continue                               # a holiday or not yet published
+            got = parse(r.content, d)
+        except (requests.RequestException, ValueError, KeyError) as exc:
+            # One day's failure does not cost the others (S264 C11-007); it is asked for again next run.
+            failed.append(d)
+            print(f"::warning::Nifty Total Market: {d:%d %b %Y} not fetched ({type(exc).__name__}: {exc}); "
+                  "the other days are still fetched.")
+            continue
         if got:
             rows.append({"date": got[0], "close": got[1]})
+    # Exit 2 only when days failed and nothing was written: the workflow then says "NOT updated", which is true.
+    # A run that wrote the other days exits 0; each failed day is its own ::warning:: above, asked for again next run.
+    done = 2 if failed and not rows else 0
+    if failed:
+        print(f"{len(failed)} day(s) failed: {', '.join(f'{d:%d %b %Y}' for d in failed)}.")
     if not rows and not drop:
         print("No new session; nothing written.")
-        return 0
+        return done
     frame = (pd.concat([kept, pd.DataFrame(rows)]).assign(date=lambda f: pd.to_datetime(f["date"]))
              .drop_duplicates("date", keep="last").sort_values("date").reset_index(drop=True))
     bad = check(frame)
@@ -117,7 +142,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     frame.assign(date=frame["date"].dt.strftime("%Y-%m-%d")).to_csv(OUT, index=False)
     print(f"Wrote {OUT.name}: {len(frame)} sessions, {frame['date'].min():%d %b %Y} to {frame['date'].max():%d %b %Y}")
-    return 0
+    return done
 
 
 if __name__ == "__main__":

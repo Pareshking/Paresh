@@ -21,7 +21,7 @@ Rule (S148, S154 (c)): an index figure ends on the page's session or reads "—"
 | Distance from the 50D EMA and from the 52W high | Portfolio, Actions, Dashboard (rule text) | ranking columns `% 50 EMA`, `% High` (`exit_watch.assess`) | the published ranking | `tests/test_same_label_same_value.py` |
 | Return since entry | Portfolio, Actions | entry price and today's price (`build_portfolio_tracker`; the record's `Return %`) | same daily prices | 21 Nov check: all 20 holdings agree |
 | Sells, buys, holds, next in line, target weights | Dashboard, Actions | `ui.model_plan.model_plan` | the published ranking, the book with its fill date | `tests/test_model_plan_one_source.py` |
-| Next rebalance, sessions away, fill day | Dashboard, Actions | `actions_view.next_rebalance`, `_sessions_between` | NSE's published holidays | `tests/test_exit_watch.py` and the Actions tests |
+| Next rebalance, sessions away, fill day | Dashboard, Actions | `actions_view.next_rebalance`, `datasets.sessions_between` (S264 C08-015) | NSE's published holidays | `tests/test_exit_watch.py` and the Actions tests |
 | Domestic institutions this month | Dashboard (tile, headline, chart) | `dashboard_home_view._dii_months` | `data/nse_dii.csv` | `tests/test_nse_dii.py` |
 | Foreign investors this month | Dashboard | `flows_summary` | `data/nsdl_fpi_daily.csv` | existing flows tests |
 

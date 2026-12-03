@@ -60,7 +60,7 @@ def _series_of(frame, column: str):
     """One column of a benchmark frame, or None, without asking a DataFrame
     whether it is true.
 
-    `nse_benchmarks()` returns a DataFrame or None, and three views wrote
+    A benchmark frame may be a DataFrame or None, and three views wrote
     `(bench or {}).get("nifty500")`. Python evaluates that branch only when
     the primary series is empty -- the degraded case -- so on a short or
     half-written benchmarks.csv the Dashboard, Breadth and Sectors each died

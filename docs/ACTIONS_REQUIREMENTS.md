@@ -88,7 +88,7 @@ which applied.
 | 50D EMA cushion, 52W-high cushion | `assess` (`EMA cushion`, `High cushion`) | Portfolio "vs 50D EMA", "From 52W high"; Dashboard §2 "below its 50D EMA" | **To check**: Portfolio reads its own columns; same-value test |
 | Return since entry | `book["Return %"]` (model book) | Portfolio "Since entry" | **To check**: Portfolio computes from entry price and today's price |
 | Held since | `book["Entry Date"]` | Portfolio "Entry date" | Same column |
-| Next rebalance, sessions away, fill day | `actions_view.next_rebalance`, `_sessions_between` | Dashboard §2 heading | Yes (Dashboard imports them) |
+| Next rebalance, sessions away, fill day | `actions_view.next_rebalance`, `datasets.sessions_between` | Dashboard §2 heading | Yes (Dashboard imports them) |
 | Buy row: price, 3M, 6M, from 52W high | `rank_df` columns `CMP`, `3M Return`, `6M Return`, `% High` | Screener | Same ranking frame |
 
 The three **To check** rows become one test before the build: for every holding, the
