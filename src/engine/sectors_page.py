@@ -23,6 +23,7 @@ from src.engine import indices_page as ip
 from src.engine import market_questions as mq
 from src.engine import peer_index as pi
 from src.engine.breadth import ma_warmup
+from src.engine.dashboard_insights import on_or_before
 
 MAP_FILE = Path(__file__).resolve().parents[2] / "data" / "reference" / "nse_sector_index_map.csv"
 # Each finer NSE index paired with the ranked stocks of its NSE industry or basic industry (S190).
@@ -42,10 +43,6 @@ def sector_map(path: Path | None = None) -> pd.DataFrame:
 def headline_of(m: pd.DataFrame) -> dict[str, str]:
     h = m[m["role"] == "headline"]
     return dict(zip(h["sector"], h["index_key"]))
-
-
-def on_or_before(idx: pd.DatetimeIndex, day: pd.Timestamp) -> pd.Timestamp:
-    return pd.Timestamp(idx[max(0, idx.searchsorted(day, side="right") - 1)])
 
 
 def ew_return(level: pd.Series, months: int, end: pd.Timestamp) -> float | None:
@@ -118,6 +115,10 @@ def leads(prices: pd.DataFrame, groups: pd.Series, total_market: pd.Series | Non
         return None
     when = pd.Timestamp(px.index[-1])
     d1, d3 = on_or_before(px.index, when - pd.DateOffset(months=1)), on_or_before(px.index, when - pd.DateOffset(months=3))
+    if d1 is None or d3 is None:
+        # Under three months of prices: no 6-month lead now or then. The copy here read the first close for a date
+        # before the prices (S264 C04-037); every row then had no lead and the page showed none, as it does now.
+        return None
     levels, market, counts = pi.industry_levels(px, g, min_stocks=MIN_STOCKS)
 
     def lead(level, months, end):
