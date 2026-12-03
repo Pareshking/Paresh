@@ -2004,6 +2004,7 @@ def _signals(spreads, n500: pd.Series, as_of: pd.Timestamp, flows, n500_breadth:
     if spreads is not None and "qualified" in spreads:
         q = pd.Series(pd.to_numeric(spreads["qualified"], errors="coerce").values * 100,
                       index=pd.to_datetime(spreads["date"])).dropna()
+        cut = sgt.qualify_cut(q)   # the month-ends the test read, before today's reading joins the history
         try:
             latest = json.loads(Path(_pack(FILES["latest_q"])).read_text())
             q.loc[pd.Timestamp(latest["date"])] = float(latest["qualified"]) * 100
@@ -2011,7 +2012,6 @@ def _signals(spreads, n500: pd.Series, as_of: pd.Timestamp, flows, n500_breadth:
             pass
         q = q.sort_index()
         me_tr = di.month_end_trail(q, as_of)
-        cut = float(q.quantile(0.25))
         me_on = None if me_tr[2] is None else me_tr[2] <= cut
         live = [v * 100 for _, v in sorted((qualify_now or {}).items())]
         # Without today's reading the row keeps the month-ends under 3M and 1M ago and reads "–" under Now:
