@@ -1,14 +1,4 @@
 symbol,date,purpose,results,detail,source
-ADROITINFO,2026-10-03,Other business matters,0,"To consider other business matters : Consider Appointment of Trustees, Constitution and Registration of Adroit Infotech Employees Welfare Tr",held
-BCG,2026-10-03,Other business matters,0,"BCG : 03-Oct-2026 : The Company has informed the Exchange that a Board meeting to be held on September 29, 2026 has been re-scheduled. Furth",held
-MUTHOOTCAP,2026-10-03,Board meeting,0,Muthoot Capital Services Limited has informed the Exchange about Board Meeting to be held on 03-Oct-2026 to consider Fund raising.,held
-PASHUPATI,2026-10-03,Bonus/Other business matters,0,To consider bonus and other business matters,held
-TIL,2026-10-03,Alteration of form or nature or rights of securities,0,To consider alteration of form or nature or rights of securities,held
-DPABHUSHAN,2026-10-05,Fund Raising/Other business matters,0,"Board Meeting Intimation for Considering Raising Of Funds By Issuance Of Equity Shares And/Or Warrants, By Way Of A Private Placement Throug",held
-LCCPROJECT,2026-10-05,Financial Results,1,To consider and approve the Standalone and Consolidated un-audited financial results along with the Limited Review Report for the quarter en,held
-OLAELEC,2026-10-05,Board meeting Rescheduled,0,Ola Electric Mobility Limited has informed the Exchange that the meeting of the Board of Directors of the Company scheduled to be held on Oc,held
-RENTOMOJO,2026-10-05,Financial Results,1,"To consider and approve the financial results for the period ended Jun 30, 2026",held
-STEAMHOUSE,2026-10-05,Financial Results,1,"To consider and approve the financial results for the period ended Jun 30, 2026",held
 ARCIL,2026-10-06,Financial Results,1,"To consider and approve the financial results for the period ended Jun 30, 2026",held
 CAPITALSFB,2026-10-06,Board meeting,0,CAPITAL SMALL FINANCE BANK LIMITED has informed the Exchange about Board Meeting to be held on 06-Oct-2026 to consider ESOP.,held
 CUBEINVIT,2026-10-06,Board meeting,0,Cube Highways Trust has informed the Exchange about Board Meeting to be held on 06-Oct-2026 to consider Fund raising.,held
@@ -2638,26 +2628,36 @@ PATELENG,2026-12-02,Fund Raising,0,To consider Fund Raising,held
 SHUKRAMED,2026-12-02,Fund Raising,0,To consider Fund Raising,held
 SUKHJITS,2026-12-02,Buyback,0,"SUKHJITS : 02-Dec-2026 : The Company has informed the Exchange that a Board meeting to be held on November 20, 2026 has been re-scheduled. F",held
 SUPRIYA,2026-12-02,Buyback,0,To consider buyback for equity shares,held
-ANNAPURNA,2026-12-03,Fund Raising/Other business matters,0,To consider Fund Raising and other business matters,calendar
-ATALREAL,2026-12-03,Fund Raising/Other business matters,0,To consider Fund Raising and other business matters,calendar
-JKSHAH,2026-12-03,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",calendar
-MELSTAR,2026-12-03,Fund Raising,0,"The company has informed the exchange that the meeting of the Board of Directors of the Company is scheduled on 03/12/2026, inter alia, to c",calendar
-PANAMAPET,2026-12-03,Buyback,0,To consider buyback for equity shares,calendar
-VIPIND,2026-12-03,Fund Raising,0,"In continuation to our letter dated September 18, 2026 wherein the Board of Directors of the Company approved the proposal for raising fund ",calendar
-AQYLON,2026-12-04,Other business matters,0,"To consider other business matters to propose alteration, addition, replacement, or deletion of the main object clause of the Company and to",calendar
-DSSL,2026-12-04,Other business matters,0,To consider other business matters,calendar
-IDFCFIRSTB,2026-12-04,Fund Raising,0,To consider Fund Raising by way of issue of eligible securities of the Bank.,calendar
-INDIGOPNTS,2026-12-04,Buyback,0,To consider buyback for equity shares,calendar
-IREDA,2026-12-04,Fund Raising,0,To consider and approve the proposal for raising of funds through the issuance of equity shares by way of a qualified institutions placement,calendar
-LATTEYS,2026-12-05,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",calendar
-PROZONER,2026-12-05,Buyback,0,To consider buyback for equity shares,calendar
-RNBDENIMS,2026-12-05,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",calendar
-STEAMHOUSE,2026-12-05,Other business matters,0,"Steamhouse India Ltd has informed that the meeting of the Board of Directors of the Company is scheduled on 05/12/2026, inter alia, to consi",calendar
+ANNAPURNA,2026-12-03,Fund Raising/Other business matters,0,To consider Fund Raising and other business matters,held
+ATALREAL,2026-12-03,Fund Raising/Other business matters,0,To consider Fund Raising and other business matters,held
+JKSHAH,2026-12-03,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",held
+MELSTAR,2026-12-03,Fund Raising,0,"The company has informed the exchange that the meeting of the Board of Directors of the Company is scheduled on 03/12/2026, inter alia, to c",held
+MUTHOOTCAP,2026-12-03,Board meeting,0,Muthoot Capital Services Limited has informed the Exchange about Board Meeting to be held on 03-Dec-2026 to consider Fund raising.,held
+PANAMAPET,2026-12-03,Buyback,0,To consider buyback for equity shares,held
+VIPIND,2026-12-03,Fund Raising,0,"In continuation to our letter dated September 18, 2026 wherein the Board of Directors of the Company approved the proposal for raising fund ",held
+AQYLON,2026-12-04,Other business matters,0,"To consider other business matters to propose alteration, addition, replacement, or deletion of the main object clause of the Company and to",held
+DSSL,2026-12-04,Other business matters,0,To consider other business matters,held
+IDFCFIRSTB,2026-12-04,Fund Raising,0,To consider Fund Raising by way of issue of eligible securities of the Bank.,held
+INDIGOPNTS,2026-12-04,Buyback,0,To consider buyback for equity shares,held
+IREDA,2026-12-04,Fund Raising,0,To consider and approve the proposal for raising of funds through the issuance of equity shares by way of a qualified institutions placement,held
+KPIGREEN,2026-12-05,Fund Raising/Other business matters,0,To consider Fund Raising and other business matters,held
+LATTEYS,2026-12-05,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",held
+PROZONER,2026-12-05,Buyback,0,To consider buyback for equity shares,held
+RNBDENIMS,2026-12-05,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",held
+STEAMHOUSE,2026-12-05,Other business matters,0,"Steamhouse India Ltd has informed that the meeting of the Board of Directors of the Company is scheduled on 05/12/2026, inter alia, to consi",held
+THOMASCOTT,2026-12-05,Fund Raising,0,To consider Fund Raising,held
 CAMLINFINE,2026-12-07,Fund Raising,0,"To consider Fund Raising by way of issue of any debt securities of the Company subject to regulatory/ statutory and other approvals, as may ",calendar
 FORTIS,2026-12-07,Fund Raising/Other business matters,0,To consider and approve the Proposal(s) for raising of funds and Issuance of Postal Ballot Notice.,calendar
 HILTON,2026-12-07,Fund Raising,0,To consider Fund Raising,calendar
 MUFIN,2026-12-07,Fund Raising,0,"To consider Fund Raising by issuance of listed, secured/unsecured, non-convertible debentures on private placement basis or any other eligib",calendar
 TIPSFILMS,2026-12-07,Voluntary Delisting,0,To consider the proposal of Voluntary Delisting of Equity Shares of the Company and other incidental matters.,calendar
+CRYSTALCP,2026-12-08,Financial Results,1,Crystal Crop Protection Limited has informed the stock exchange that the meeting of the Board of Directors of the Company is scheduled to be,calendar
+IXIGO,2026-12-08,Other business matters,0,"Meeting of the Board of Directors to, inter alia, consider, discuss and approve the formulation of an Employees Stock Option Scheme for the ",calendar
+UPL,2026-12-08,Fund Raising,0,"Board Meeting Intimation for UPL Limited to be held on, Tuesday, December 8, 2026 for issuance of equity shares or any other eligible securi",calendar
 LEMERITE,2026-12-09,Fund Raising/Other business matters,0,To consider Fund Raising and other business matters,calendar
+GALAXYSURF,2026-12-10,Stock Split,0,To consider stock split of equity shares,calendar
+NAVKARURB,2026-12-10,Other business matters,0,Material Related Party Transaction,calendar
+ORICONENT,2026-12-10,Buyback,0,To consider buyback for equity shares,calendar
+PICCADIL,2026-12-11,Other business matters,0,"Prior Intimation regarding Board Meeting to consider and approve allotment of 44,114 equity shares of Rs.10/-each to the Eligible Employees/",calendar
 INDIACEM,2027-01-16,Financial Results/Other business matters,1,"To consider and approve the financial results for the period ended December 31, 2026 and other business matters",calendar
 ULTRACEMCO,2027-01-18,Financial Results,1,"To consider and approve the financial results for the period ended December 31, 2026",calendar
