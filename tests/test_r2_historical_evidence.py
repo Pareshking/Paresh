@@ -10,6 +10,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
+from src.core.market_time import ist_today
 from scripts import r2_historical_evidence_bootstrap as boot
 from scripts.r2_publish import describe_parquet
 from scripts.r2_historical_evidence_bootstrap import (
@@ -69,14 +70,19 @@ def test_the_committed_files_build_and_keep_their_invariants(tmp_path):
     for change in history["changes"]:
         assert not set(change.get("added", [])) & set(change.get("removed", []))
 
-    # Membership: six timelines, each stamped with the sync date, every interval well formed.
+    # Membership: six timelines, each stamped with the sync date, every interval well formed. Total Market's comes
+    # from the committed JSON, so it starts no later than the sync. The five research timelines are rebuilt from the
+    # git snapshots of their lists plus the working tree (stamped `ist_today()`), so a start can be any day up to today:
+    # on CI's one-commit checkout every member starts on the merge commit's day, after the sync (#787's first run).
+    latest_start = {"membership_nifty_total_market.parquet": sync_date}
     paths = build_membership(tmp_path)
     assert {path.name for path in paths} == {f"membership_{index}.parquet" for index in ALL_INDEXES}
     for path in paths:
         frame = pd.read_parquet(path)
         assert not frame.empty and frame["symbol"].notna().all(), path.name
         starts, ends = pd.to_datetime(frame["effective_from"]), pd.to_datetime(frame["effective_to"])
-        assert starts.notna().all() and (starts <= sync_date).all(), path.name
+        bound = latest_start.get(path.name, pd.Timestamp(ist_today()))
+        assert starts.notna().all() and (starts <= bound).all(), path.name
         assert (ends.isna() | (ends >= starts)).all(), path.name
         assert frame["as_of"].eq(sync).all(), path.name
     legacy = tmp_path / "membership_nifty_total_market.parquet"
