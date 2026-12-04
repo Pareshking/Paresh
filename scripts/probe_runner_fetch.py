@@ -9,7 +9,8 @@ further request to a host by a way once that host refused it:
 
   plain     python requests, the project's headers, the owning page first for its cookies (today's fetchers)
   tls       curl_cffi impersonating Chrome's TLS and HTTP/2 fingerprint (a refusal by fingerprint, not address)
-  headless  Playwright's Chromium, headless, the API fetched from inside the owning page (src/core/nse_web, r28)
+  headless  Playwright's Chromium (headless shell), the API fetched from inside the owning page (src/core/nse_web, r28)
+  headless-chrome  Google Chrome in its new headless mode, the same in-page fetch
   headed    Google Chrome in a virtual display (xvfb), the same in-page fetch (a headless browser is detectable)
 
 Verdicts: data (HTTP 200 and the body parses), reached (404: the host answered, the file is not there),
@@ -119,7 +120,7 @@ def _browser(channel, headless):
         if exe:
             kw["executable_path"] = exe
         b = pw.chromium.launch(headless=headless, args=["--no-sandbox", "--disable-blink-features=AutomationControlled"], **kw)
-        ctx = b.new_context(user_agent=BROWSER_UA if headless else None, locale="en-IN", timezone_id="Asia/Kolkata",
+        ctx = b.new_context(user_agent=BROWSER_UA if (headless and not channel) else None, locale="en-IN", timezone_id="Asia/Kolkata",
                             viewport={"width": 1366, "height": 768})
         page = ctx.new_page()
         script = ("async ([u]) => { const r = await fetch(u, {credentials: 'same-origin'}); "
@@ -154,7 +155,8 @@ def _browser(channel, headless):
     return make
 
 
-WAYS = [("plain", way_plain), ("tls", way_tls), ("headless", _browser(None, True)), ("headed", _browser("chrome", False))]
+WAYS = [("plain", way_plain), ("tls", way_tls), ("headless", _browser(None, True)),
+        ("headless-chrome", _browser("chrome", True)), ("headed", _browser("chrome", False))]
 
 
 def main() -> int:
@@ -185,6 +187,7 @@ def main() -> int:
             except Exception as exc:   # noqa: BLE001
                 v = "failed"
                 table[name][way] = f"failed {type(exc).__name__}"
+                notes.append(f"{way} / {name}: {type(exc).__name__}: {' '.join(str(exc).split())[:160]}")
             if v == "refused":
                 refused_hosts.add(host)
             print(f"{way:9s} {name:28s} {table[name][way]}", flush=True)
