@@ -308,6 +308,12 @@
    "before": "2010-02-23",
    "factor": 0.879044,
    "evidence": "Rights issue of Andhra Pradesh Paper Mills (APPAPER in 2010): 3 new shares for every 11 held at Rs 50 (Rs 10 + Rs 40 premium), record date 24 Feb 2010, ex 23 Feb 2010, per the final letter of offer filed with the exchanges on 18 Mar 2010 (SEBI filings, sebi.gov.in/filings/rights-issues/mar-2010/andhra-paper-mills-ltd_2418.html). NSE's Bc file: 'RIGHTS-EQ3:11 & 1WRNT:1EQ' under APPAPER, no price, so the pipeline could not price it ('no terms'). NSE's raw closes (R2, GitHub job investigate_raw run 42413718298, 7 Nov 2026): 114.80 on 22 Feb, 91.40 on 23 Feb (prev_close 114.80, unadjusted). Factor = rights_factor(114.80, 50, 3, 11) = (11 x 114.80 + 3 x 50) / (14 x 114.80) = 0.879044 (TERP 100.91). Not adjusted: the 1 detachable warrant per new share, which a rights formula does not value; the rest of the day's fall (about 8 pts) stays as a price move. S44"
+  },
+  {
+   "symbol": "SHILCTECH",
+   "before": "2025-06-06",
+   "factor": 0.6666666666666666,
+   "evidence": "1:2 bonus, record date 6 Jun 2025 (Business Standard 29 May 2025, 'Shilchar Technologies fixes record date for bonus issue'); shares 76,26,800 -> 1,14,40,200; BSE close 8287.75 -> 6007.75, Screener and Tijori adjusted by 2/3. Shilchar traded only on BSE until NSE listed it on 24 Nov 2025, so no NSE list carries the bonus and NSE's file holds no close before it: the factor applies to the BSE closes in data/reference/weekly_fill_extra.parquet (scripts/build_weekly_fill_extra.py reads it from here; it was typed in that script until S264 C10-037, owner 4 Dec 2026)."
   }
  ],
  "special_sessions": {

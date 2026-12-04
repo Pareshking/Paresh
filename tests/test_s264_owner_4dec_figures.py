@@ -109,3 +109,50 @@ def test_after_tax_takes_the_callers_fill_rule_over_the_records():
     assert '**({} if fill_rule_from is None else {"fill_rule_from": fill_rule_from})}' in src
     call = src.split("res = fn(", 1)[1].split(")\n", 1)[0]
     assert "fill_rule_from" not in call
+
+
+# C10-037 (b) (owner, 4 Dec 2026: "move the factor to notes.json", the weekly-fill file byte-identical).
+
+def test_the_shilctech_bonus_is_a_notes_correction_read_by_the_weekly_fill():
+    import json
+    from pathlib import Path
+
+    from scripts import build_weekly_fill_extra as b
+    root = Path(b.__file__).resolve().parents[1]
+    notes = json.loads((root / "data/nse_prices/notes.json").read_text(encoding="utf-8"))
+    (c,) = [c for c in notes["corrections"] if c["symbol"] == "SHILCTECH"]
+    # 2/3 exactly, not a rounded 0.666667: the committed file was built on 2/3 (byte-identical rebuild, 4 Dec).
+    assert c["before"] == "2025-06-06" and c["factor"] == 2 / 3 and "Business Standard" in c["evidence"]
+    assert [(a["symbol"], a["ex_date"], a["factor"]) for a in b.ACTIONS] == [("SHILCTECH", "2025-06-06", 2 / 3)]
+    # No factor is typed in the script any more.
+    src = (root / "scripts/build_weekly_fill_extra.py").read_text(encoding="utf-8")
+    assert '"factor": 2 / 3' not in src and "bse_actions()" in src
+
+
+def test_a_correction_outside_the_stretch_or_for_another_stock_is_not_the_weekly_fills(tmp_path):
+    import json
+
+    from scripts import build_weekly_fill_extra as b
+    notes = {"corrections": [
+        {"symbol": "TIMEX", "before": "2026-05-01", "factor": 0.5, "evidence": "after the stretch: NSE's file's own"},
+        {"symbol": "SHRIRAMFIN", "before": "2025-01-10", "factor": 0.2, "evidence": "not a BSE-only stock"},
+        {"symbol": "SGMART", "before": "2025-03-03", "factor": 0.1, "evidence": "inside the stretch"},
+    ]}
+    path = tmp_path / "notes.json"
+    path.write_text(json.dumps(notes), encoding="utf-8")
+    assert [(a["symbol"], a["factor"]) for a in b.bse_actions(path)] == [("SGMART", 0.1)]
+
+
+def test_the_build_applies_the_notes_factor_before_the_ex_date():
+    import pandas as pd
+
+    from scripts import build_weekly_fill_extra as b
+    days = pd.bdate_range("2025-06-02", "2025-06-10")
+    long_close = pd.DataFrame({s: 100.0 for s in b.FROM_LONG}, index=days)
+    isin_of = {s: f"INE{i:09d}" for i, s in enumerate(b.FROM_BSE)}
+    bse = pd.DataFrame([{"date": d, "code": 500000 + i, "isin": isin_of[s], "close": 90.0, "shares": 1}
+                        for i, s in enumerate(b.FROM_BSE) for d in days])
+    out, _ = b.build(long_close, bse, isin_of)
+    shil = out["SHILCTECH"]
+    assert (shil[shil.index < "2025-06-06"] == 90.0 * 2 / 3).all() and (shil[shil.index >= "2025-06-06"] == 90.0).all()
+    assert (out["TIMEX"] == 90.0).all()
