@@ -73,8 +73,9 @@ def _snapshot_case():
     rng = np.random.default_rng(8)
     px = pd.Series(100 * np.exp(np.cumsum(rng.normal(0, 0.01, len(DAYS)))), index=DAYS)
     ours = _frame(WRONG=px * 0.5, REAL=px * 0.5, RENAMED=px * 0.5)
-    raw = _frame(WRONG=px * 0.5, REAL=px.where(DAYS < DAYS[280], px * 0.5), RENAMED=px * 0.5)
-    raw.loc[DAYS < DAYS[270], "RENAMED"] = np.nan
+    day = np.arange(len(DAYS))
+    raw = _frame(WRONG=px * 0.5, REAL=px.where(day < 280, px * 0.5), RENAMED=px * 0.5)
+    raw.loc[day < 270, "RENAMED"] = np.nan
     ref = _frame(WRONG=px, REAL=px, RENAMED=px).iloc[:250]
     return ours, raw, ref
 
