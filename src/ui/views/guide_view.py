@@ -104,6 +104,7 @@ def _body() -> str:
     # The same target where the page says it as a fraction: 1/top_n unless the stock cap is below it.
     target_frac = f"1/{top_n}" if 1 / top_n <= stock_cap else target
     from src.core.config import STATUTORY_COST_BPS
+    from src.ui.formats import STATUTORY_CHARGES
     from src.engine.backtester import SESSIONS_PER_MONTH
     reset = " and ".join(calendar.month_name[int(m)] for m in cfg["weight_reset_months"])
     # Counts in figures (S203 rule 11): "up to 5 sessions", "about 6 months".
@@ -275,8 +276,7 @@ last 6 months. Tables and tiles write it "Max DD" ("6M max DD"). Plain "drawdown
 is below its peak today.</dd>
 <dt>What do the costs cover?</dt>
 <dd>{cost:.0f} basis points a round trip, meant to cover brokerage, exchange and SEBI fees, GST on them,
-stamp duty, STT and the bid-ask spread. STT (0.1% on the buy and on the sell) and stamp duty (0.015% on
-the buy) take about {STATUTORY_COST_BPS} bps of it; what is left pays the spread, which has not been measured. The
+stamp duty, STT and the bid-ask spread. {STATUTORY_CHARGES} take about {STATUTORY_COST_BPS} bps of it; what is left pays the spread, which has not been measured. The
 Backtest page re-runs the record's rules from 2010 at 60 and 100 bps every week (section 4). Capital-gains
 tax is not included.</dd>
 <dt>What draws the charts?</dt>

@@ -506,7 +506,7 @@ def section_indices(ld: sp.Leads, nse: dict, sh, uni: str = "750") -> list:
     def cells(ret, hi, pe, young_since=None, has_pe=True):
         out = "".join(_num(ret.get(m), "%") for m in (1, 3, 6, 9))
         out += (f'<td class="dh-num dh-muted">since {young_since}</td>' if young_since else _num(ret.get(12), "%"))
-        hi_t = "–" if hi is None else ("at high" if abs(hi) < 0.05 else sg(hi, 1, "%"))
+        hi_t = _fmt.from_high(hi)   # one word at the high on every page (S264 C08-056)
         # An equal-weighted group of our stocks has no P/E: the figure does not apply, a blank cell (R2).
         pe_t = mw.NOT_APPLICABLE if not has_pe else (mw.DASH if pe is None else f"{pe:.1f}")
         return out + f'<td class="dh-num dh-muted">{e(hi_t)}</td><td class="dh-num dh-muted">{pe_t}</td>'

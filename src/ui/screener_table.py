@@ -266,7 +266,7 @@ def _peak_cell(v: float | None, title: str = "") -> str:
     """% below a peak: plain, never coloured; "New high" at the peak itself."""
     if v is None:
         return '<td class="n muted" data-v="">–</td>'
-    txt = "New high" if v >= 0 else f"{_signed(v, plus=False)}%"
+    txt = _fmt.from_high(v)
     return f'<td class="n" data-v="{v}"{title}>{txt}</td>'
 
 
@@ -411,7 +411,9 @@ def _row_html(row: dict, cols: list, paths: dict, highlight: str = "") -> str:
     cells["gap"] = (f'<td class="c-tick" data-v="{1 if has_gap else 0}"{gap_title}>'
                     f'{_tick(not has_gap, "No gap", "Gap")}{CARRIED_MARK if carried else ""}</td>')
     ff = _num(row.get("FFill %"))
-    cells["ffill"] = f'<td class="n" data-v="{0 if ff is None else ff}">{0 if ff is None else ff:.1f}%</td>'
+    # Not measured reads "–", never a clean 0.0% (S264 C06-028, as the stock page's checks, C06-031).
+    cells["ffill"] = ('<td class="n muted" data-v="">–</td>' if ff is None else
+                      f'<td class="n" data-v="{ff}">{_fmt.fixed(ff, 1)}%</td>')
     hz = _num(row.get("Horizons Scored"))
     n_w = len(PERIOD_WINDOWS)
     cells["hz"] = (f'<td class="n{" muted" if hz is None else "" if hz >= n_w else " neg"}" '

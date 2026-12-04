@@ -858,8 +858,7 @@ def section_momentum(lead, streak: int, signals: list[dict], average: float | No
             why = f'{sg(t["on"])} on vs {sg(t["off"])} off; both halves; on in {t["n_on"]} of {t["n"]} months'
         else:
             badge = '<span class="dh-ev dh-ev-c">Not confirmed</span>'
-            why = f'{sg(t["on"])} on vs {sg(t["off"])} off, {t["n_on"]} of {t["n"]} months; ' + (
-                "the halves disagree" if t["halves"][0] * t["halves"][1] < 0 else f"under the {sgt.PASS_PTS:g}-point bar")
+            why = f'{sg(t["on"])} on vs {sg(t["off"])} off, {t["n_on"]} of {t["n"]} months; {sgt.fail_reason(t)}'
         rows.append(
             f'<tr class="{"dh-faint" if d is None else ""}"><th scope="row">{e(x["name"])}<span class="dh-sub">{e(x["sub"])}</span></th>'
             + "".join(f'<td class="dh-num{" dh-muted" if k < 2 else " dh-b"}">{e(v)}</td>' for k, v in enumerate(x["cells"]))
@@ -2210,7 +2209,9 @@ def _signals(spreads, n500: pd.Series, as_of: pd.Timestamp, flows, n500_breadth:
         fpi = t["fpi"]
         cut = fpi.get("threshold")
         on = cut is not None and flows.mtd >= cut
-        row("fpi", "Heavy foreign buying", "FPI net, last 20 sessions, ₹ thousand Cr · top quarter of months: on",
+        # The cells are 20-session totals; the state is the month so far against the monthly cut, and the label
+        # says so (S264 C08-043 (a); noted in S193 B's findings, row 18).
+        row("fpi", "Heavy foreign buying", "FPI net, last 20 sessions, ₹ thousand Cr · month so far in the top quarter of months: on",
             ["–" if v is None else sg(v / 1000, 0) for v in flows.trail20], on if cut is not None else None,
             "Settled for the month" if on else (f"₹{_fmt.fixed(cut / 1000, 0)} thousand Cr in a month" if cut else ""),
             f"Highest 20-session total since {flows.since:%Y}" if flows.last20_is_record else "",
