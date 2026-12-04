@@ -14,13 +14,17 @@ and later recomputes them again so a change can be compared exactly.
 Inputs pinned in <dir>/inputs (sha256 in manifest.json):
   screener_prices.parquet   the release store the 750 is ranked from
   rankings.parquet          the nightly's published ranking (for comparison)
-  universe.parquet          the Nifty Total Market list at capture (from 2 Dec 2026;
-                            an older capture without it reads today's list, and says so)
+  universe.parquet          the Nifty Total Market list at capture (from 2 Dec 2026)
   market_caps.parquet       what fetch_market_caps returned at capture
-NSE's closes (data/nse_prices) and the benchmark (data/benchmarks.csv; the
-5-year window counts back from its last row) are read from data/, which is
-pinned by the commit in the manifest: check on a branch whose data/ differs and
-the comparison says so.
+  middle_close.parquet      NSE's adjusted closes for that list, as nse_prices.middle_close
+                            served them (R2's or the release's current closes: they are not
+                            in git); empty when none were served (from 4 Dec 2026)
+  benchmark.parquet         the 5-year benchmark series fetch_benchmark_history returned
+                            (benchmarks.csv, or R2's pack when keys are set; from 4 Dec 2026)
+A capture made before a file was pinned reads that input live at check time and
+says so. Still read at check time: the corporate-actions log the ranking
+neutralises (data/corporate_actions_log.json), pinned by the commit in the
+manifest: check on a branch whose data/ differs and the comparison says so.
 
 Outputs (<dir>/outputs, or <dir>/check for a check):
   ranking_750.parquet       sync_data._precompute_rankings, the nightly's own function
@@ -32,6 +36,7 @@ Diagnostic only: writes nothing under data/ and nothing to the release.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import json
 import resource
@@ -50,6 +55,9 @@ sys.path.insert(0, str(ROOT))
 from src.core.config import RANKINGS_SNAPSHOT_URL, SCREENER_STORE_URL  # noqa: E402
 
 TOL = 1e-9  # numeric tolerance for "identical"; float noise only
+MIDDLE_FILE = "middle_close.parquet"
+BENCHMARK_FILE = "benchmark.parquet"
+BENCHMARK_PERIOD = "5y"
 
 
 def _sha256(path: Path) -> str:
@@ -109,7 +117,67 @@ def capture_inputs(inputs: Path) -> dict:
         inputs / "market_caps.parquet", index=False)
     files["market_caps.parquet"] = {"sha256": _sha256(inputs / "market_caps.parquet"),
                                     "symbols": int(len(mcaps))}
+    files.update(capture_prices(inputs, symbols))
     return files
+
+
+def capture_prices(inputs: Path, symbols: list[str]) -> dict:
+    """Pin NSE's middle closes for `symbols` and the benchmark as they are read now (S264 C10-010: `check`
+    read both live, so a later revision of R2's closes or the benchmark pack changed the recomputed outputs)."""
+    from src.loaders import nse_prices
+    from src.loaders.price_loader import fetch_benchmark_history
+
+    middle = nse_prices.middle_close(symbols)
+    (middle if middle is not None else pd.DataFrame()).to_parquet(inputs / MIDDLE_FILE)
+    bench = fetch_benchmark_history(period=BENCHMARK_PERIOD)
+    bench.to_frame().to_parquet(inputs / BENCHMARK_FILE)
+    return {MIDDLE_FILE: {"sha256": _sha256(inputs / MIDDLE_FILE),
+                          "shape": list(middle.shape) if middle is not None else [0, 0]},
+            BENCHMARK_FILE: {"sha256": _sha256(inputs / BENCHMARK_FILE), "rows": int(len(bench)),
+                             "last": str(bench.index[-1].date()) if len(bench) else None}}
+
+
+def _subset(frame: pd.DataFrame | None, symbols) -> pd.DataFrame | None:
+    """`frame`'s columns for `symbols`, in their order, as middle_close returns them; None when there are none."""
+    if frame is None:
+        return None
+    cols = [s for s in dict.fromkeys(symbols) if s in frame.columns]
+    return frame[cols] if cols and len(frame) else None
+
+
+def pinned_middle_close(inputs: Path, symbols) -> pd.DataFrame | None:
+    """NSE's middle closes the capture read (<inputs>/middle_close.parquet; an empty file means none were served,
+    so the ranking ran on Screener alone), or today's for a capture made before they were pinned."""
+    path = inputs / MIDDLE_FILE
+    if path.exists():
+        return _subset(pd.read_parquet(path), symbols)
+    from src.loaders import nse_prices
+    print(f"  {path.name} is not in this capture: reading today's NSE closes instead")
+    return nse_prices.middle_close(symbols)
+
+
+def pinned_benchmark(inputs: Path) -> pd.Series:
+    """The benchmark series the capture read (<inputs>/benchmark.parquet), or today's for an older capture."""
+    path = inputs / BENCHMARK_FILE
+    if path.exists():
+        return pd.read_parquet(path).iloc[:, 0]
+    from src.loaders.price_loader import fetch_benchmark_history
+    print(f"  {path.name} is not in this capture: reading today's benchmark instead")
+    return fetch_benchmark_history(period=BENCHMARK_PERIOD)
+
+
+@contextlib.contextmanager
+def serving_middle_close(middle: pd.DataFrame | None):
+    """nse_prices.middle_close answers from `middle` inside the block: the nightly's _precompute_rankings reads
+    it by name, and must rank the pinned closes too."""
+    from src.loaders import nse_prices
+
+    live = nse_prices.middle_close
+    nse_prices.middle_close = lambda symbols: _subset(middle, symbols)
+    try:
+        yield
+    finally:
+        nse_prices.middle_close = live
 
 
 def pinned_universe(inputs: Path) -> pd.DataFrame:
@@ -138,8 +206,7 @@ def compute(inputs: Path, out: Path) -> dict:
     from scripts import sync_data
     from src.engine.backtest_export import BASELINE_SETTINGS, research_kwargs
     from src.engine.backtester import run_backtest
-    from src.loaders import nse_prices, price_source, screener_loader
-    from src.loaders.price_loader import fetch_benchmark_history
+    from src.loaders import price_source, screener_loader
     stage("imports", t)
 
     t = time.perf_counter()
@@ -147,20 +214,22 @@ def compute(inputs: Path, out: Path) -> dict:
     symbols = universe["Symbol"].unique().tolist()
     mc = pd.read_parquet(inputs / "market_caps.parquet")
     mcaps = pd.Series(mc["MarketCap"].values, index=mc["Symbol"].values)
+    middle = pinned_middle_close(inputs, symbols)
     stage("universe_and_caps", t)
 
     # 1. The 750 ranking, by the nightly's own function, from the pinned store.
     t = time.perf_counter()
     screener_loader.SCREENER_PRICES_FILE = str(inputs / "screener_prices.parquet")
     ranking_path = out / "ranking_750.parquet"
-    sync_data._precompute_rankings(symbols, universe, mcaps, out_name=str(ranking_path))
+    with serving_middle_close(middle):
+        sync_data._precompute_rankings(symbols, universe, mcaps, out_name=str(ranking_path))
     stage("ranking_750", t)
 
     # 2. A fixed backtest on the same frame: the research defaults, 12 months.
     t = time.perf_counter()
     store = screener_loader.load_store(str(inputs / "screener_prices.parquet"))
-    src = price_source.ranking_frames(store, symbols, nse_prices.middle_close(symbols))
-    bench = fetch_benchmark_history(period="5y")
+    src = price_source.ranking_frames(store, symbols, middle)
+    bench = pinned_benchmark(inputs)
     rank = pd.read_parquet(ranking_path)
     sec = rank.set_index("Symbol")["Industry"].to_dict() if "Industry" in rank else {}
     # The research run's first eight settings; the record's later rules (hold cap, buy size, weight resets, the
