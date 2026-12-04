@@ -2,8 +2,9 @@
 40-60% of the Nifty 500 above its 200D EMA, the less volatile names in the book's pool did better (126-session
 volatility, downside volatility and idiosyncratic volatility, t 3.0-3.6 over 61 months).
 
-Fixed before running: at a mid-breadth signal, no NEW buy among the most volatile fifth of that day's names
-(126-session volatility); other months unchanged. Tested alone, on top of skip 5, and on top of skip 5 + the Bollinger
+Fixed before running: at a mid-breadth signal, no NEW buy among the most volatile fifth of the frame's columns
+(126-session volatility ranked over every stock ever in the Nifty 500, not over that day's members: see the note
+below); other months unchanged. Tested alone, on top of skip 5, and on top of skip 5 + the Bollinger
 entry block. Pass: >= +0.5 pts a year in the run and in both halves against the book it is added to, worst fall no
 deeper, above the 90th percentile of a null (the same months, a random fifth blocked, 20 seeds).
 
