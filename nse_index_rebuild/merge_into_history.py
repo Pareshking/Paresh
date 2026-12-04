@@ -12,7 +12,7 @@ Unproven rows are listed under the top-level "caveats" key.
 import csv, json, os, sys
 import reverse2
 import export_pit
-from common import KEY
+from common import KEY, kept_old, resolve
 
 PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "membership_history.json")
 TITLE = {"nifty_500": "NIFTY 500"}
@@ -24,19 +24,11 @@ def main(write=True):
     if problems: sys.exit("unresolved chain problems; refusing to merge")
     explicit = {}  # per index: old tickers the file already uses, kept as they are so the junction matches
     for key, ix in hist["indices"].items():
-        named = set(ix["baseline"]["symbols"])
-        for c in ix["changes"]: named |= set(c["added"]) | set(c["removed"])
-        explicit[key] = {o for o in export_pit.aliases if o in named}
-    def cur(s, key):
-        out = s
-        seen = set()
-        while out in export_pit.aliases and out not in seen and out not in explicit.get(key, ()):
-            seen.add(out); out = export_pit.aliases[out]["new_symbol"]
-        return out
+        explicit[key] = kept_old(ix, export_pit.aliases)
     report = {}
     for idx, (_initial, _snaps, timeline) in export_all(res).items():
         key = KEY[idx]
-        states = [(d, {cur(s, key) for s in m}, f) for d, m, f in timeline]
+        states = [(d, {resolve(s, export_pit.aliases, explicit.get(key, ())) for s in m}, f) for d, m, f in timeline]
         old = hist["indices"].get(key)
         if old:
             bdate = old["baseline"]["date"]

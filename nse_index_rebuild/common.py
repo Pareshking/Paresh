@@ -13,6 +13,31 @@ def aliases(path="rules/aliases.csv"):
         return list(csv.DictReader(f))
 
 
+def alias_map(path="rules/aliases.csv"):
+    """old_symbol -> its alias row (the later row wins if an old symbol is listed twice)."""
+    return {r["old_symbol"]: r for r in aliases(path)}
+
+
+def kept_old(ix, al):
+    """The old tickers in `al` that one index of data/membership_history.json names (baseline or any change):
+    the file records these under their old name, so resolve() stops at them and the junction still matches."""
+    named = set(ix["baseline"]["symbols"])
+    for c in ix["changes"]:
+        named |= set(c["added"]) | set(c["removed"])
+    return {o for o in al if o in named}
+
+
+def resolve(sym, al, keep_old=()):
+    """Today's ticker for `sym`: follow old -> new through `al` (an alias_map) until the ticker has no newer
+    name, comes round again, or is in `keep_old`. export_pit follows every alias (keep_old empty); the
+    history's checks stop at kept_old() (S264 C14-029: three copies of this loop before)."""
+    seen = set()
+    while sym in al and sym not in seen and sym not in keep_old:
+        seen.add(sym)
+        sym = al[sym]["new_symbol"]
+    return sym
+
+
 def canon(sym, date, al):
     """The symbol a stock traded under on `date`, following every alias in `al` both ways."""
     ch = True

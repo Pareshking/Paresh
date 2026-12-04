@@ -10,20 +10,15 @@ Verifies the export by replaying it against every reconstructed snapshot and aga
 import csv, datetime as dt, os, sys
 from zoneinfo import ZoneInfo
 import reverse2
+from common import alias_map, resolve
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pit_export.csv")
 # Coverage start per index. None = start at the first reconstructed snapshot (launch state not documented).
 START = {"NIFTY_50": "2010-01-01", "NIFTY_NEXT_50": "2010-01-01", "NIFTY_500": "2010-01-01",
          "NIFTY_MIDCAP_150": "2016-04-01", "NIFTY_SMALLCAP_250": "2016-04-01",
          "NIFTY_MICROCAP_250": None, "NIFTY_TOTAL_MARKET": None}
-aliases = {r["old_symbol"]: r for r in csv.DictReader(open("rules/aliases.csv"))}
+aliases = alias_map()
 web_symbols = {r["symbol"] for r in csv.DictReader(open("rules/name_symbol_map.csv")) if r["status"] == "WEB_SECONDARY"}
-
-def current_symbol(s):
-    seen = set()
-    while s in aliases and s not in seen:
-        seen.add(s); s = aliases[s]["new_symbol"]
-    return s
 
 def caveats(index, sym, a, b):
     """a, b = from_date, to_date ('' = open). Return caveat codes touching this interval."""
@@ -59,7 +54,7 @@ def main():
                 open_.setdefault(s, d)
         for s, a in open_.items(): rows.append((idx, s, a, ""))
         res[idx] = (initial, snaps, timeline)
-    out = [(i, s, current_symbol(s), a, b, caveats(i, s, a, b)) for i, s, a, b in rows]
+    out = [(i, s, resolve(s, aliases), a, b, caveats(i, s, a, b)) for i, s, a, b in rows]
     out.sort(key=lambda r: (r[0], r[3], r[1]))
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", newline="") as fh:

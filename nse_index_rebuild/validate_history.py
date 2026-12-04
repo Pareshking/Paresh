@@ -5,7 +5,7 @@ Fails on any difference. This is the guard against the class of bug where a chan
 """
 import json, os, sys
 import reverse2, export_pit
-from common import KEY
+from common import KEY, kept_old, resolve
 
 PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "membership_history.json")
 
@@ -18,14 +18,7 @@ def main():
         ix = hist["indices"][KEY[idx]]
         dates = [c["date"] for c in ix["changes"]]
         if dates != sorted(dates): sys.exit(f"{idx}: changes not in date order")
-        named = set(ix["baseline"]["symbols"])
-        for c in ix["changes"]: named |= set(c["added"]) | set(c["removed"])
-        keep_old = {o for o in export_pit.aliases if o in named}  # tickers the file records under their old name
-        def cur(s):
-            seen = set()
-            while s in export_pit.aliases and s not in seen and s not in keep_old:  # noqa: B023
-                seen.add(s); s = export_pit.aliases[s]["new_symbol"]
-            return s
+        keep_old = kept_old(ix, export_pit.aliases)  # tickers the file records under their old name
         eod = {}
         for dt, _f, m in sorted(reversed(snaps), key=lambda x: x[0]): eod[dt] = m
         for dt, m in sorted(eod.items()):
@@ -34,7 +27,7 @@ def main():
             for c in ix["changes"]:
                 if c["date"] <= dt: state = (state - set(c["removed"])) | set(c["added"])
             checked += 1
-            want = {cur(s) for s in m}
+            want = {resolve(s, export_pit.aliases, keep_old) for s in m}
             if state != want:
                 bad += 1; print(f"MISMATCH {idx} {dt}: {sorted(state ^ want)[:6]}")
     print(f"{checked} end-of-day states checked, {bad} mismatches")
