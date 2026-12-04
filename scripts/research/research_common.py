@@ -33,9 +33,14 @@ def gains(x: dict, base: dict) -> dict[str, float]:
     return {k: x[k] - base[k] for k in SPANS}
 
 
+def clears(x: dict, base: dict) -> bool:
+    """The gain half of the pass rule: +PASS_GAIN points or more in the run and both halves."""
+    return all(v >= PASS_GAIN for v in gains(x, base).values())
+
+
 def beats(x: dict, base: dict) -> bool:
     """The pass rule: +PASS_GAIN points in the run and both halves, and a worst fall no deeper."""
-    return all(v >= PASS_GAIN for v in gains(x, base).values()) and x["worst fall %"] >= base["worst fall %"]
+    return clears(x, base) and x["worst fall %"] >= base["worst fall %"]
 
 
 def months_back(idx: pd.DatetimeIndex, months: int) -> np.ndarray:
