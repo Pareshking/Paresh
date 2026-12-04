@@ -48,13 +48,17 @@ jobs:
         with:
           python-version-file: .python-version
           cache: pip
-      - run: pip install -r requirements.txt pytest
+      - run: pip install -r requirements.txt pytest==9.2.0
       - name: Collector tests
         run: pytest -q tests/test_nse_indices.py
+      # Manual inputs reach the shell through env, never pasted into the script (S264 K01-010; bse_daily.yml).
       - name: Add the new sessions (refuses to change a stored close)
+        env:
+          IN_BACKFILL: ${{ inputs.backfill && '--backfill' || '' }}
+          IN_UNTIL: ${{ inputs.until }}
         run: |
           python scripts/collect_nse_indices.py --store nse_indices.parquet --fetch --from-r2 \
-            ${{ inputs.backfill && '--backfill' || '' }} --until "${{ inputs.until }}"
+            $IN_BACKFILL --until "$IN_UNTIL"
       - name: Publish to R2
         run: |
           python scripts/r2_publish.py \
@@ -77,19 +81,7 @@ jobs:
       - name: Commit the app's copy
         if: ${{ !inputs.until }}
         run: |
-          git config --global user.name 'github-actions[bot]'
-          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
           git add data/nse_indices_recent.csv
-          if git diff --staged --quiet; then
-            echo "Unchanged."
-            exit 0
-          fi
-          git commit -m "chore(data): NSE indices, latest sessions [skip ci]"
-          for i in 1 2 3 4 5; do
-            if git push; then echo "Pushed."; exit 0; fi
-            echo "Push failed (attempt $i); rebasing onto origin/main."
-            git fetch origin main
-            git rebase origin/main || { git rebase --abort; exit 1; }
-            sleep $((i * 5))
-          done
-          exit 1
+          bash scripts/commit_and_push.sh -m "chore(data): NSE indices, latest sessions [skip ci]" \
+            --what "the NSE indices" \
+            data/nse_indices_recent.csv

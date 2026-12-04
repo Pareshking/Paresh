@@ -24,6 +24,7 @@ list is precisely the bias this module exists to remove.
 from __future__ import annotations
 
 import json
+import os
 from datetime import date, datetime
 from pathlib import Path
 from typing import Any
@@ -85,15 +86,45 @@ def load_history(path: Path | str = HISTORY_PATH) -> dict[str, Any]:
         history = json.load(fh)
     if not isinstance(history, dict) or "changes" not in history:
         raise ValueError(f"{p} is not a membership history")
+    _date_order(history, str(p))
+    for key, sub in (history.get("indices") or {}).items():
+        if isinstance(sub, dict):
+            _date_order(sub, f"{p} [{key}]")
     return history
 
 
+def _date_order(timeline: dict[str, Any], where: str) -> None:
+    """Put a timeline's changes in date order, in place, and say so if they were not.
+
+    members_on stops at the first change dated after its target, so it reads
+    the changes in date order. record_snapshot keeps that order, but scripts
+    write the file too (S264 C05-021). The sort is stable: changes on one date
+    keep their order.
+    """
+    changes = timeline.get("changes") or []
+    ordered = sorted(changes, key=lambda c: _as_date(c["date"]))
+    if ordered != changes:
+        logger.warning("Membership history %s: changes were out of date order; read in date order.", where)
+        timeline["changes"] = ordered
+
+
 def save_history(history: dict[str, Any], path: Path | str = HISTORY_PATH) -> None:
+    """Write the timeline whole or not at all.
+
+    The file is written beside the target and then moved over it, so a failure
+    mid-write (a value json cannot write, a kill, a full disk) leaves the old
+    file in place, not a truncated one (S264 C05-049).
+    """
     p = Path(path)
     p.parent.mkdir(parents=True, exist_ok=True)
-    with p.open("w", encoding="utf-8") as fh:
-        json.dump(history, fh, indent=2)
-        fh.write("\n")
+    tmp = p.with_name(p.name + ".tmp")
+    try:
+        with tmp.open("w", encoding="utf-8") as fh:
+            json.dump(history, fh, indent=2)
+            fh.write("\n")
+        os.replace(tmp, p)
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 def coverage(history: dict[str, Any]) -> tuple[date | None, date | None]:

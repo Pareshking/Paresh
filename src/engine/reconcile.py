@@ -47,6 +47,8 @@ from dataclasses import dataclass, field
 import numpy as np
 import pandas as pd
 
+from src.loaders.nse_adjusted import rights_factor as long_file_rights_factor
+
 VOTE_TOLERANCE = 0.005      # one-day moves within half a percentage point agree
 DRIFT_TOLERANCE = 0.005     # a level ratio that moves this much is a basis change
 DEFAULT_FACE_VALUE = 1.0
@@ -83,10 +85,14 @@ def parse_rights(purpose: str) -> dict | None:
 
 
 def rights_factor(new: float, held: float, issue_price: float, cum_close: float) -> float:
-    """The multiplier for every price before the ex-date (1.0: nothing to adjust)."""
+    """The multiplier for every price before the ex-date (1.0: nothing to adjust).
+
+    The factor is the long file's own, `nse_adjusted.rights_factor` (S264 C05-042); this keeps
+    reconcile's argument order and its 1.0 for an issue priced at or over the market.
+    """
     if cum_close <= 0 or issue_price >= cum_close:
         return 1.0
-    return (held * cum_close + new * issue_price) / ((held + new) * cum_close)
+    return long_file_rights_factor(cum_close, issue_price, new, held)
 
 
 # How SS's ex-date move sits against NSE's raw move (log gap), per rights issue.
@@ -298,11 +304,20 @@ def vote(sources: dict[str, pd.DataFrame], tolerance: float = VOTE_TOLERANCE) ->
         have = {n: float(r[n]) for n in names if pd.notna(r[n])}
         verdict, used, odd = "unresolved", have.get(JUDGE, np.nan), ""
         if len(have) >= 3:
-            for n in have:
-                rest = [v for k, v in have.items() if k != n]
-                if max(rest) - min(rest) <= tolerance:
-                    verdict, used, odd = "majority", float(np.median(rest)), n
-                    break
+            # Each source whose removal leaves the others agreeing. With more than one (a chain: every
+            # neighbour close, the two ends not), the one outvoted is the farthest from the median, not
+            # the first in dict order; equally far, no source is outvoted (S264 C05-039).
+            fits = [n for n in have
+                    if max(v for k, v in have.items() if k != n) - min(v for k, v in have.items() if k != n)
+                    <= tolerance]
+            if len(fits) > 1:
+                mid = float(np.median(list(have.values())))
+                far = {n: abs(have[n] - mid) for n in fits}
+                top = max(far.values())
+                fits = [n for n in fits if far[n] == top]
+            if len(fits) == 1:
+                n = fits[0]
+                verdict, used, odd = "majority", float(np.median([v for k, v in have.items() if k != n])), n
         if verdict == "unresolved" and JUDGE in have:
             verdict = "judge" if len(have) == 2 else "unresolved"
         elif verdict == "unresolved" and max(have.values()) - min(have.values()) > GROSS_DISAGREEMENT:

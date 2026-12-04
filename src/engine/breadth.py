@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-YEAR_WINDOW = 252   # the picker's "52W" choice: read as the calendar year, not 252 rows
+YEAR_WINDOW = 252   # the picker's "52W" choice: read as the last 365 days, rolling, not 252 rows
 
 
 def ma_warmup(period: int) -> int:
@@ -30,9 +30,11 @@ def extremes_warmup(window: int) -> int:
 
 def _rolling_extremes(prices: pd.DataFrame, window: int, min_p: int, tail: int | None = None
                       ) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """(high, low) over each session's window. The 52-week window is the calendar year, from the last
-    session on or before the date a year back (owner, 24 Nov 2026: "Use calendar date everywhere"); any
-    other window is that many sessions. Only the last `tail` rows are filled for the calendar year (the
+    """(high, low) over each session's window. The 52-week window is the last 365 days, rolling (never a
+    calendar or financial year), from the last session on or before the date a year back (owner, 24 Nov
+    2026: "Use calendar date everywhere"; 4 Dec 2026: "52 week high is rolling week never a calendar or
+    financial year"); any
+    other window is that many sessions. Only the last `tail` rows are filled for the 365-day window (the
     tables read no more), the rest are NaN."""
     if window != YEAR_WINDOW:
         return (prices.rolling(window, min_periods=min_p).max(),
@@ -70,16 +72,19 @@ def compute_ma_breadth(
 ) -> pd.DataFrame:
     """Computes the % of stocks above specified moving averages over time. `_members` (sessions x symbols, bool)
     counts a stock only on the days it was in the index; its average still reads its whole history (S263 C-F6).
-    The caller folds the mask into `prices_hash`."""
-    members = None if _members is None else _members.reindex_like(_prices).fillna(False).astype(bool)
+    The caller folds the mask into `prices_hash`. An average it does not know is an error, not 50 days."""
     if _prices is None or _prices.empty:
         return pd.DataFrame()
+    members = None if _members is None else _members.reindex_like(_prices).fillna(False).astype(bool)
 
     ma_periods = {"10D": 10, "20D": 20, "50D": 50, "100D": 100, "200D": 200}
+    unknown = [label for label in sel_mas if label not in ma_periods]
+    if unknown:
+        raise ValueError(f"Unknown moving average {', '.join(map(str, unknown))}; known: {', '.join(ma_periods)}")
     results: dict[str, pd.Series] = {}
 
     for label in sel_mas:
-        period = ma_periods.get(label, 50)
+        period = ma_periods[label]
         mp = ma_warmup(period)
         if ma_type == "EMA":
             ma = _prices.ewm(span=period, min_periods=mp).mean()
@@ -151,16 +156,23 @@ def compute_hl_timeseries(
             "New Highs": daily_highs,
             "New Lows": daily_lows,
             "Total Stocks": n_stocks,
-            "% New Highs": (daily_highs / n_stocks.replace(0, np.nan) * 100).round(2).fillna(0),
-            "% New Lows": (daily_lows / n_stocks.replace(0, np.nan) * 100).round(2).fillna(0),
+            # No stock able to register (a session with no prices) is no reading, not 0% (S264 C04-029).
+            "% New Highs": (daily_highs / n_stocks.replace(0, np.nan) * 100).round(2),
+            "% New Lows": (daily_lows / n_stocks.replace(0, np.nan) * 100).round(2),
             "Net New Highs": daily_highs - daily_lows,
         }
     )
     return df.iloc[-lookback:]
 
 
+def _three_month_rows(index: pd.Index, end: pd.Timestamp) -> int:
+    """Rows new_extreme_counts reads: the sessions in the three months to `end`, plus one."""
+    return int((index > end - pd.DateOffset(months=3)).sum()) + 1
+
+
 def new_extreme_counts(
-    prices_df: pd.DataFrame, window: int = YEAR_WINDOW, as_of: pd.Timestamp | None = None
+    prices_df: pd.DataFrame, window: int = YEAR_WINDOW, as_of: pd.Timestamp | None = None,
+    _extremes: tuple[pd.DataFrame, pd.DataFrame] | None = None,
 ) -> dict[str, pd.DataFrame]:
     """How many sessions each stock printed a new 52-week high, or low, in the last
     calendar month and the last three.
@@ -170,15 +182,18 @@ def new_extreme_counts(
     on 15 Aug and 19 Aug scores 2 for August. Repeated highs are strength.
 
     Returns {"high": df, "low": df}, each indexed by symbol with columns "1M" and "3M".
+    `_extremes` is (high, low) already computed over at least the last three
+    months (get_recent_hl_events passes its own, so the year is not walked twice).
     """
     empty = pd.DataFrame(columns=["1M", "3M"], dtype=float)
     if prices_df is None or prices_df.empty:
         return {"high": empty, "low": empty.copy()}
-    min_p = extremes_warmup(window)
     tol = prices_df * 0.001
     end = pd.Timestamp(as_of if as_of is not None else prices_df.index[-1])
-    _tail = int((prices_df.index > end - pd.DateOffset(months=3)).sum()) + 1
-    high_w, low_w = _rolling_extremes(prices_df, window, min_p, tail=_tail)
+    if _extremes is None:
+        _extremes = _rolling_extremes(prices_df, window, extremes_warmup(window),
+                                      tail=_three_month_rows(prices_df.index, end))
+    high_w, low_w = _extremes
     is_high = prices_df >= high_w - tol
     is_low = prices_df <= low_w + tol
     out = {}
@@ -202,7 +217,8 @@ def get_recent_hl_events(
         return pd.DataFrame()
 
     min_p = extremes_warmup(window)
-    high_w, low_w = _rolling_extremes(prices_df, window, min_p, tail=lookback)
+    tail = max(lookback, _three_month_rows(prices_df.index, pd.Timestamp(prices_df.index[-1])))
+    high_w, low_w = _rolling_extremes(prices_df, window, min_p, tail=tail)
 
     tol = prices_df * 0.001
     is_high = prices_df >= high_w - tol
@@ -227,7 +243,7 @@ def get_recent_hl_events(
         else {}
     )
 
-    counts = new_extreme_counts(prices_df, window)
+    counts = new_extreme_counts(prices_df, window, _extremes=(high_w, low_w))
     # The window the reader picked, not always 52 weeks.
     span = "52W" if window == YEAR_WINDOW else f"{window}D"
     records: list[dict[str, Any]] = []

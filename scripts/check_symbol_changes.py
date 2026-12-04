@@ -211,8 +211,12 @@ def main() -> int:
 
     path = closes_path(CLOSES.parent)      # the local file, else the published copy
     if path is None:
-        print("SKIP  the NSE closes are neither here nor reachable; nothing to check")
-        return 0
+        # 2, not 0 (S264 C10-046): a clean exit read as a clean check, and the workflow's warning on a
+        # non-zero exit already names "a failure". 2 also keeps it apart from a find (1), as
+        # check_corporate_actions.py does.
+        print("::warning::SKIP  the NSE closes are neither here nor reachable. The check did NOT run; "
+              "this is a failure, not a clean result.")
+        return 2
     close = pd.read_parquet(path)
     ledger = json.loads(NOTES.read_text(encoding="utf-8")).get("renames", {})
 

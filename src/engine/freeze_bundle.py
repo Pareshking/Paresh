@@ -41,6 +41,8 @@ from typing import Any
 
 import pandas as pd
 
+from src.engine import rebalance_calendar
+
 BUNDLE_VERSION = 1
 DATASET_ROOT = "record/freezes"
 FIXED_TIME = (1980, 1, 1, 0, 0, 0)  # zip timestamps: the same inputs give the same bytes
@@ -95,6 +97,12 @@ def month_book(tradebook: pd.DataFrame | None, month: str) -> list[dict[str, Any
     to the fill, and on the new book after it (docs/TRACK_RECORD.md): so the
     rows of the period in force on the month's first day, and of each period
     that starts inside the month, buys, holds and exits, with prices and weights.
+
+    A period that starts inside the month but holds a later book month is left
+    out (S264 C04-045). From the January 2027 book (S245) a book is bought at the
+    last close of the month before: its cost and every return fall in its own
+    month, so the month it was bought in earned nothing on it, and that month's
+    stored book (append-only, data/record_books.json) would list it a second time.
     """
     if tradebook is None or len(tradebook) == 0:
         return []
@@ -109,6 +117,8 @@ def month_book(tradebook: pd.DataFrame | None, month: str) -> list[dict[str, Any
     keep = set(s for s in starts if first <= s <= last)
     if before:
         keep.add(before[-1])
+    month_start = first.normalize()
+    keep = {s for s in keep if rebalance_calendar.fill_book(s) <= month_start}
     rows = tb[tb["Period Start"].isin(keep)]
     cols = [c for c in BOOK_COLUMNS if c in rows.columns]
     out = rows[cols].sort_values(["Period Start", "Symbol", "Action"]).reset_index(drop=True)
@@ -240,7 +250,7 @@ def replay(bundle: dict[str, Any]) -> dict[str, Any]:
 
 def publish(data: bytes, *, system: str, month: str, code_sha: str, workdir: Path) -> str:
     """Publish the bundle to R2 as an immutable revision; returns its sha256. Raises on failure."""
-    from scripts.r2_publish import publish as r2_publish
+    from src.storage.publish import publish as r2_publish      # the library, not the script (S264 C12-016)
 
     path = Path(workdir) / f"freeze_{system}_{month}.zip"
     path.write_bytes(data)

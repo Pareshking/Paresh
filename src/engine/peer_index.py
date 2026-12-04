@@ -48,19 +48,29 @@ def equal_weight_level(prices: pd.DataFrame) -> pd.Series:
     return level
 
 
-def _on_or_before(level: pd.Series, when: pd.Timestamp) -> float | None:
-    s = level.dropna()
-    pos = s.index.searchsorted(when, side="right") - 1
+def _on_or_before(s: pd.Series, when: pd.Timestamp) -> float | None:
+    """The value at the last date on or before `when` of a series already without holes and sorted; None before
+    its first date (the same date rule as dashboard_insights.on_or_before)."""
+    pos = s.index.searchsorted(pd.Timestamp(when), side="right") - 1
     return float(s.iloc[pos]) if pos >= 0 else None
 
 
-def window_return(level: pd.Series, start: pd.Timestamp, end: pd.Timestamp) -> float | None:
-    """Return of an index level from the session on or before `start` to the one
-    on or before `end`, as a fraction."""
-    a, b = _on_or_before(level, start), _on_or_before(level, end)
+def window_return(close: pd.Series | None, start: pd.Timestamp, end: pd.Timestamp, *,
+                  as_percent: bool = False) -> float | None:
+    """Return of a close or level series from the last value on or before `start` to the last on or before `end`:
+    a fraction, or with `as_percent` a percent. None without a value on or before either date, or from a zero.
+
+    The one window return (S264 C02-004). The Dashboard and the ETF check read it as a percent, the industry
+    tables as a fraction; each caller names its unit, so a fraction is never set beside a percent (PAGE_DESIGN
+    "Units")."""
+    if close is None:
+        return None
+    s = close.dropna().sort_index()
+    a, b = _on_or_before(s, start), _on_or_before(s, end)
     if a is None or b is None or a == 0:
         return None
-    return b / a - 1
+    r = b / a - 1
+    return r * 100 if as_percent else r
 
 
 def industry_levels(prices: pd.DataFrame, groups: pd.Series, min_stocks: int = 2
@@ -89,12 +99,34 @@ def relative_points(level: pd.Series, market: pd.Series, start: pd.Timestamp,
     return (r - m) * 100
 
 
+# How far the market's session may sit before the index's at an end of the window (market_questions._rel).
+SAME_DATES_DAYS = 4
+
+
+def _session_on_or_before(s: pd.Series, when: pd.Timestamp) -> pd.Timestamp | None:
+    pos = s.index.searchsorted(when, side="right") - 1
+    return s.index[pos] if pos >= 0 else None
+
+
 def size_gap(market: pd.Series, index_close: pd.Series, start: pd.Timestamp,
              end: pd.Timestamp) -> float | None:
     """Size leadership: the equal-weighted market's return less a cap-weighted
-    index's over the same window, in points. Below zero, large companies led."""
-    r = window_return(market, start, end)
-    b = window_return(pd.to_numeric(index_close, errors="coerce").dropna().sort_index(), start, end)
-    if r is None or b is None:
+    index's over the same window, in points. Below zero, large companies led.
+
+    Both are read on the index's own sessions, its close on or before `start` and
+    on or before `end`, the market on or before each within SAME_DATES_DAYS; None
+    when it has no reading that close. Each read on or before the window's ends in
+    its own series could end on different days (an index file a week behind the
+    prices) and mix two windows, the 7 Nov fault `_rel` was fixed for (S264 C05-028)."""
+    idx = pd.to_numeric(index_close, errors="coerce").dropna().sort_index()
+    mkt = market.dropna().sort_index()
+    t0, t1 = _session_on_or_before(idx, start), _session_on_or_before(idx, end)
+    if t0 is None or t1 is None:
         return None
-    return (r - b) * 100
+    m0, m1 = _session_on_or_before(mkt, t0), _session_on_or_before(mkt, t1)
+    if m0 is None or m1 is None or (t0 - m0).days > SAME_DATES_DAYS or (t1 - m1).days > SAME_DATES_DAYS:
+        return None
+    a0, a1, b0, b1 = float(mkt.loc[m0]), float(mkt.loc[m1]), float(idx.loc[t0]), float(idx.loc[t1])
+    if a0 == 0 or b0 == 0:
+        return None
+    return ((a1 / a0 - 1) - (b1 / b0 - 1)) * 100

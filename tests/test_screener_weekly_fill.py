@@ -5,10 +5,12 @@ Screener has it, the sessions between two of them follow NSE's daily path from
 the left one, and an interval where NSE's move disagrees with Screener's by
 more than the tolerance is not filled.
 """
+import re
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from src.loaders import price_source as ps
 
@@ -295,8 +297,14 @@ def test_the_fill_covers_the_nifty_1000_outside_the_750(tmp_path):
 
 
 def test_the_daily_sync_asks_for_the_nifty_1000_in_both_calls():
+    # The Nifty 1000's members outside the 750 are the default set (fill_symbols); --nano-only would drop them.
+    # --with-nifty-1000 did nothing since 23 Nov 2026 and went with S264 C10-036.
     wf = (ROOT / ".github" / "workflows" / "daily_sync.yml").read_text(encoding="utf-8")
-    assert wf.count("build_weekly_fill_extra.py --nano --with-nifty-1000") == 2
+    calls = re.findall(r"build_weekly_fill_extra\.py --nano[^\n]*", wf)
+    assert len(calls) == 2 and not any("--nano-only" in c or "--with-nifty-1000" in c for c in calls), calls
+    from scripts import build_weekly_fill_extra as b
+    with pytest.raises(SystemExit):
+        b.main(["--nano", "--with-nifty-1000", "--if-missing"])
 
 
 def test_the_nifty_1000_is_the_default_and_nano_only_is_the_old_set(monkeypatch, tmp_path):

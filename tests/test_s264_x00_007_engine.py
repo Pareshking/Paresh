@@ -253,7 +253,7 @@ def test_exit_watch_least_room_on_the_common_scale():
 def test_freeze_bundle_publish_files_the_zip_under_its_protected_key(monkeypatch, tmp_path):
     """freeze_bundle.publish (and key_root): the zip is written to the workdir and published as an immutable
     revision of record/freezes/<system> under archive/record/freezes/<system>, a prefix R2 retention protects."""
-    import scripts.r2_publish as r2_publish
+    import src.storage.publish as r2_publish      # freeze_bundle publishes through the library (S264 C12-016)
     from scripts.r2_retention import PROTECTED_DATASETS
     from src.engine import freeze_bundle
 

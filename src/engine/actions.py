@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 
 import pandas as pd
 
+from src.core.config import DEFAULT_SECTOR_CAP, DEFAULT_STOCK_CAP
 from src.engine.backtester import _select_holdings, sector_slots
 from src.engine.exit_watch import qualified_ranks
 from src.engine.portfolio import apply_caps
@@ -46,8 +47,8 @@ def plan_rebalance(
     *,
     top_n: int = 20,
     buffer_n: int = 40,
-    stock_cap: float = 0.05,
-    sector_cap: float = 0.40,
+    stock_cap: float = DEFAULT_STOCK_CAP,
+    sector_cap: float = DEFAULT_SECTOR_CAP,
     spare: int = 4,
     standing: pd.Series | None = None,
     hold_cap: float | None = None,

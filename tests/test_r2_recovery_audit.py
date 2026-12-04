@@ -219,8 +219,10 @@ def test_the_weekly_run_is_bounded_and_a_full_run_can_still_be_asked_for():
     wf = yaml.safe_load((ROOT / ".github" / "workflows" / "r2_recovery_audit.yml").read_text(encoding="utf-8"))
     on = wf.get("on", wf.get(True))
     assert "full" in on["workflow_dispatch"]["inputs"]
-    run = wf["jobs"]["recovery"]["steps"][-1]["run"]
-    assert "--full" in run and "inputs.full" in run
+    step = wf["jobs"]["recovery"]["steps"][-1]
+    # The input reaches the shell through env, never spliced into the script (S264 K01-010).
+    assert step["env"]["IN_FULL"] == "${{ inputs.full }}" and "inputs." not in step["run"]
+    assert '"$IN_FULL" = "true" ]; then\n  python scripts/r2_recovery_audit.py --json --full\n' in step["run"]
 
 
 def test_a_pointer_whose_revision_was_downloaded_is_not_downloaded_again():

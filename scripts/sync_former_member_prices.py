@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from datetime import datetime, UTC
 from pathlib import Path
@@ -183,12 +184,50 @@ def short_columns(frame: pd.DataFrame, newest) -> list[str]:
     return sorted(c for c, d in last.items() if d is not None and recent <= pd.Timestamp(d) < newest)
 
 
+def refused(old: pd.DataFrame, needed: list[str], usable: list[str], source: dict[str, str],
+            meta_file: Path = META_FILE) -> str:
+    """Why this rebuild must not replace the committed file, or "" (S264 C07-032).
+
+    The rebuild rewrites the whole file from what the sources return. With Screener's store unreachable, every
+    Screener-priced name fell back to NSE's closes or was dropped, and the dropped ones were written into the
+    meta file as unavailable, "cannot be selected", with no comparison against the committed file. So: a name
+    the committed file prices and the record still needs must stay priced, and a file that had Screener-priced
+    names is not rebuilt from a run where Screener priced none.
+    """
+    if old is None or old.empty:
+        return ""
+    lost = sorted((set(old.columns) & set(needed)) - set(usable))
+    if lost:
+        return (f"{len(lost)} former members the committed file prices would be dropped and listed unavailable: "
+                f"{', '.join(lost[:10])}")
+    try:
+        meta = json.loads(meta_file.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        meta = {}
+    by = meta.get("by_source") or {}
+    had = int(by.get("screener", 0)) + int(by.get("screener+nse", 0)) + len(meta.get("nse_not_carried") or [])
+    now = sum(1 for s in usable if str(source.get(s, "")).startswith("screener"))
+    if had and not now:
+        return (f"Screener priced none of them (unreachable?), where it priced {had} in the committed file: "
+                f"every one would be restated from NSE's closes or dropped")
+    return ""
+
+
+def _replace(write, path: Path) -> None:
+    """`write(tmp)` beside `path`, then put it in place: an interrupted run leaves the old file whole."""
+    tmp = path.with_name(path.name + ".tmp")
+    write(tmp)
+    os.replace(tmp, path)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--indices", nargs="+", default=["NIFTY TOTAL MARKET"])
     ap.add_argument("--only-if-out-of-date", action="store_true",
                     help="rebuild only when the file disagrees with the membership record")
+    ap.add_argument("--allow-drop", action="store_true",
+                    help="write a rebuild that drops names the committed file prices (once it is known why)")
     args = ap.parse_args()
 
     current = fetch_indices_data(args.indices)["Symbol"].unique().tolist()
@@ -236,8 +275,13 @@ def main() -> int:
         moved = ((b - a).abs() > 1e-3 * a.abs()) & a.notna() & b.notna()
         print(f"restated {int(moved.to_numpy().sum())} existing closes in "
               f"{int(moved.any().sum())} names: {', '.join(c for c in shared if moved[c].any()) or 'none'}")
-    adj.to_parquet(PRICES_FILE)
-    META_FILE.write_text(json.dumps({
+    why = refused(old, needed, usable, source)
+    if why and not args.allow_drop:
+        print(f"::error::Former-member prices not rebuilt: {why}. The committed {PRICES_FILE.name} and "
+              f"{META_FILE.name} are kept; --allow-drop writes the rebuild once the cause is known.")
+        return 1
+    _replace(adj.to_parquet, PRICES_FILE)
+    meta = json.dumps({
         "fetched_on": datetime.now(UTC).strftime("%Y-%m-%d"),
         "source": "Screener closes, carried on by NSE's adjusted closes after a Screener series stops; NSE closes where Screener has none",
         "by_source": {k: sum(1 for s in usable if source.get(s) == k) for k in ("screener", "screener+nse", "nse")},
@@ -249,7 +293,8 @@ def main() -> int:
         "note": ("No usable history on Screener or NSE (fewer than %d sessions): names merged "
                  "out of existence, or listed too recently to have that many. They stay "
                  "unpriceable and cannot be selected." % MIN_SESSIONS),
-    }, indent=2) + "\n", encoding="utf-8")
+    }, indent=2) + "\n"
+    _replace(lambda tmp: tmp.write_text(meta, encoding="utf-8"), META_FILE)
     print(f"wrote {PRICES_FILE.name}: {len(usable)} symbols, {len(adj)} sessions; "
           f"unavailable: {missing}")
     return 0

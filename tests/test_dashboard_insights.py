@@ -13,8 +13,8 @@ def _line(start, end, a, b):
 
 def test_window_return_reads_the_session_on_or_before_each_date():
     s = pd.Series([100.0, 110.0, 121.0], index=pd.to_datetime(["2026-10-30", "2026-11-18", "2026-11-19"]))
-    assert di.window_return(s, pd.Timestamp("2026-10-31"), pd.Timestamp("2026-11-19")) == pytest.approx(21.0)
-    assert di.window_return(s, pd.Timestamp("2026-01-01"), pd.Timestamp("2026-11-19")) is None
+    assert di.window_return(s, pd.Timestamp("2026-10-31"), pd.Timestamp("2026-11-19"), as_percent=True) == pytest.approx(21.0)
+    assert di.window_return(s, pd.Timestamp("2026-01-01"), pd.Timestamp("2026-11-19"), as_percent=True) is None
 
 
 def test_book_month_counts_months_ahead_and_compounds_the_year():
@@ -71,9 +71,9 @@ def test_size_table_reads_size_against_market_and_momentum_against_its_size():
               "midcap150": mk, "midcap150_mom50": mk, "smallcap250": mk, "smallcap250_mq100": mk, "microcap250": mk}
     rows = dict((s, (v, p)) for s, v, p in di.size_table(closes, mk, end))
     six = end - pd.DateOffset(months=6)
-    assert rows["Large"][0][2] == pytest.approx(di.window_return(closes["nifty100"], six, end) - di.window_return(mk, six, end))
-    assert rows["Large"][1][2] == pytest.approx(di.window_return(closes["nifty200_mom30"], six, end)
-                                                - di.window_return(closes["nifty200"], six, end)) and rows["Large"][1][2] < 0
+    assert rows["Large"][0][2] == pytest.approx(di.window_return(closes["nifty100"], six, end, as_percent=True) - di.window_return(mk, six, end, as_percent=True))
+    assert rows["Large"][1][2] == pytest.approx(di.window_return(closes["nifty200_mom30"], six, end, as_percent=True)
+                                                - di.window_return(closes["nifty200"], six, end, as_percent=True)) and rows["Large"][1][2] < 0
     assert rows["Micro"][1] == [None, None, None]
 
 

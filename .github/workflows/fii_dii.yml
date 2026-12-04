@@ -30,45 +30,41 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
+
+      # S268: since 3 Dec 2026 NSE's website has refused these runners (HTTP 403, until about 15:00 UTC on 4 Dec).
+      # After such a refusal src/core/nse_web asks again with Chrome's TLS fingerprint (curl_cffi), then from
+      # inside the page in a headed Chrome on a virtual display; never a headless browser, which NSE resets on a
+      # runner (probe, #791). A failed install leaves the plain refusal as it was, so the step never fails the job.
+      - name: Ways to ask NSE's website again (used only after a refusal)
+        continue-on-error: true
+        run: |
+          pip install curl_cffi==0.14.0 playwright==1.63.0
+          sudo apt-get install -y xvfb
       - name: Build and check
+        id: build
         env:
           PYTHONPATH: .
         run: python scripts/collect_fii_dii.py
       # NSE's category-wise turnover: DII monthly from 2021 and each day, two sessions behind
       # (S153, 21 Nov 2026). Refuses to write when its daily and monthly figures disagree.
       - name: NSE DII history (category-wise turnover)
+        id: dii
         env:
           PYTHONPATH: .
         run: |
           pip install xlrd==2.0.2
           python scripts/collect_nse_dii.py
-      # Owner, 8 Nov: one day's flow is misleading; the panel needs history.
-      # NSE and MSEI publish only the latest day. NSDL's FPI reports go back
-      # years but refused the Claude session that built this; record whether
-      # GitHub's runner reaches them (never fails the job).
-      - name: Can this runner reach NSDL's FPI reports?
-        continue-on-error: true
-        run: |
-          for u in https://www.fpi.nsdl.co.in/web/Reports/Latest.aspx https://www.fpi.nsdl.co.in/web/Reports/Archive.aspx; do
-            code=$(curl -sS -m 30 -A "$(python -c 'from src.core.http_headers import BROWSER_UA; print(BROWSER_UA)')" -o /tmp/nsdl.html -w '%{http_code} %{size_download}' "$u" 2>&1 || true)
-            echo "NSDL $u -> $code"
-            grep -o '<title>[^<]*' /tmp/nsdl.html 2>/dev/null | head -1 || true
-          done
+      # (The NSDL reachability probe that stood here was answered by nsdl_fpi.yml, which fetches NSDL each
+      # weekday since S106; removed, S264 K01-005.)
+      # The FII/DII file is committed when its own build passed, even if NSE's DII history failed after it
+      # (S264 K01-006): that failure still turns the run red, and its file is staged only when it succeeded.
       - name: Commit
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        env:
+          DII_OK: ${{ steps.dii.outcome == 'success' }}
         run: |
-          git config --global user.name 'github-actions[bot]'
-          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
-          git add data/fii_dii_flows.csv data/nse_dii.csv
-          if git diff --staged --quiet; then
-            echo "Unchanged."
-            exit 0
-          fi
-          git commit -m "chore(data): FII/DII flows [skip ci]"
-          for i in 1 2 3 4 5; do
-            if git push; then echo "Pushed."; exit 0; fi
-            echo "Push failed (attempt $i); rebasing onto origin/main."
-            git fetch origin main
-            git rebase origin/main || { git rebase --abort; exit 1; }
-            sleep $((i * 5))
-          done
-          exit 1
+          git add data/fii_dii_flows.csv
+          if [ "$DII_OK" = "true" ]; then git add data/nse_dii.csv; fi
+          bash scripts/commit_and_push.sh -m "chore(data): FII/DII flows [skip ci]" \
+            --what "the FII/DII flows" \
+            data/fii_dii_flows.csv data/nse_dii.csv

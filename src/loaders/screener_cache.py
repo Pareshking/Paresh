@@ -49,7 +49,14 @@ def fetch_screener_store(source_key: str):
         metrics.note("screener_store_as_of", pin.as_of)
         metrics.note("screener_store_revision", pin.revision_sha256)
         return frame, pin.revision_sha256
-    return _fetch_https_store(source_key)
+    try:
+        return _fetch_https_store(source_key)
+    except _NoStore:
+        return None, "published_screener_https:none"
+
+
+class _NoStore(RuntimeError):
+    """Raised inside the cached read, so a failed fetch is not cached (S264 C02-031)."""
 
 
 # The freshness boundary: a new nightly revision is picked up within an hour,
@@ -94,8 +101,11 @@ def _fetch_https_store(source_key: str):
     # The HTTPS file has no immutable revision, so derive one from its content.
     # A constant here let the shaped frames (_resolved_prices_shared) pair a re-fetched store with
     # the shape of the previous one for up to an hour (two independent TTLs).
+    # A failure raises rather than return: st.cache_resource keeps a returned (None, ...) for the
+    # hour like a success, so one transient error left the app without the store until it expired
+    # (S264 C02-031). An exception is not cached, and the next run asks again.
     if frame is None:
-        return None, "published_screener_https:none"
+        raise _NoStore("the published store could not be fetched")
     digest = (
         int(pd.util.hash_pandas_object(frame, index=True).sum())
         + int(pd.util.hash_pandas_object(frame.columns.to_frame(index=False), index=False).sum())

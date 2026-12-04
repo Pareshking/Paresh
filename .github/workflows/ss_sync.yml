@@ -77,7 +77,8 @@ jobs:
           # A store on the release that cannot be restored stops the run: starting
           # fresh would save a near-empty store over it (owner, 2026-10-07).
           if gh release view data-latest --json assets --jq '.assets[].name' | grep -qx ss_manifest.json; then
-            gh release download data-latest --pattern 'ss_*' --dir data_cache/ss               || { echo "::error::the saved SS store could not be downloaded; stopping"; exit 1; }
+            gh release download data-latest --pattern 'ss_*' --dir data_cache/ss \
+              || { echo "::error::the saved SS store could not be downloaded; stopping"; exit 1; }
           else
             echo "Nothing saved yet; starting fresh."
           fi

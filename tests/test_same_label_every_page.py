@@ -77,7 +77,7 @@ def test_total_market_window_returns_agree_on_indices_dashboard_portfolio_and_se
     for i, m in enumerate((1, 3, 6, 12)):
         indices = ip.ret(tm, m, AS_OF)
         dashboard = typical["market"][i]
-        size_table = di.window_return(tm, AS_OF - pd.DateOffset(months=m), AS_OF)
+        size_table = di.window_return(tm, AS_OF - pd.DateOffset(months=m), AS_OF, as_percent=True)
         portfolio = periods[{1: "1 month", 3: "3 months", 6: "6 months", 12: "1 year"}[m]]
         sectors = ld.market_ret[m] - ld.gap[str(m)]               # sector_view.head: m1 - tm1
         _one([indices, dashboard, size_table, portfolio, sectors])
@@ -97,10 +97,10 @@ def test_the_stock_page_starts_its_market_window_on_or_after_the_date_as_decided
     assert ws[1].start == pd.Timestamp("2026-10-21")                # on or after
     others = ip.ret(tm, 1, AS_OF)                                    # from 19 Oct, on or before
     assert ws[1].market * 100 != pytest.approx(others, abs=1e-6)
-    assert ws[1].market * 100 == pytest.approx(di.window_return(tm, pd.Timestamp("2026-10-21"), AS_OF))
+    assert ws[1].market * 100 == pytest.approx(di.window_return(tm, pd.Timestamp("2026-10-21"), AS_OF, as_percent=True))
     for m in (3, 6, 12):                                             # 20 Aug, 20 May, 20 Nov: sessions
         assert AS_OF - pd.DateOffset(months=m) in idx
-        _one([ws[m].market * 100, ip.ret(tm, m, AS_OF), di.window_return(tm, AS_OF - pd.DateOffset(months=m), AS_OF)])
+        _one([ws[m].market * 100, ip.ret(tm, m, AS_OF), di.window_return(tm, AS_OF - pd.DateOffset(months=m), AS_OF, as_percent=True)])
 
 
 def test_total_market_month_so_far_and_this_year_agree_on_dashboard_and_portfolio():

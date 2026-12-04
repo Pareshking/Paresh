@@ -21,6 +21,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from src.core.logger import logger
 from src.engine import membership
 from src.loaders.app_pack import resolve as _pack
 
@@ -55,7 +56,10 @@ def load(universe: str, path=FILE) -> pd.DataFrame | None:
     """One universe's readings by date (scripts/build_breadth_history.py), or None."""
     try:
         f = pd.read_csv(_pack(path), parse_dates=["date"])
-    except (OSError, ValueError):
+    except (OSError, ValueError) as exc:
+        # A warning even when absent: without the file the past is read from today's members, the
+        # bias this module exists to remove (S264 C05-030: it fell back without a word).
+        logger.warning("%s not read (%s: %s); breadth uses today's members for the past.", path, type(exc).__name__, exc)
         return None
     f = f[f["universe"] == universe].drop(columns="universe").set_index("date").sort_index()
     return f if len(f) else None
@@ -89,7 +93,7 @@ def splice_highs_lows(live: pd.DataFrame, history: pd.DataFrame | None, window: 
     hi, lo, n = past[keys["highs"]], past[keys["lows"]], past[keys["total"]]
     den = n.replace(0, np.nan)
     old = pd.DataFrame({"New Highs": hi, "New Lows": lo, "Total Stocks": n,
-                        "% New Highs": (hi / den * 100).round(2).fillna(0),
-                        "% New Lows": (lo / den * 100).round(2).fillna(0),
+                        "% New Highs": (hi / den * 100).round(2),
+                        "% New Lows": (lo / den * 100).round(2),
                         "Net New Highs": hi - lo})
     return pd.concat([old, live[live.index > old.index[-1]]]).sort_index()[list(live.columns)]

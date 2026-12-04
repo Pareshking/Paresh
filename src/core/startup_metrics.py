@@ -17,6 +17,7 @@ cost.
 from __future__ import annotations
 
 import os
+import re
 import threading
 import time
 from contextlib import contextmanager
@@ -307,19 +308,40 @@ _VENDOR_FACTS: frozenset[str] = frozenset({
 _VENDOR_PREFIXES: tuple[str, ...] = ("screener_", "yfinance_", "vendor_")
 
 
+# A vendor's name anywhere else in what is served: a counter's name (app.py's
+# "memo_miss_screener_shape"), a memory checkpoint's label ("...:before_screener"),
+# a fact's value. Said as "store", so the timings keep their meaning (S264 C01-027).
+_VENDOR_WORDS = re.compile(r"screener|yfinance|yahoo", re.IGNORECASE)
+
+
+def _scrub(value):
+    if isinstance(value, str):
+        return _VENDOR_WORDS.sub("store", value)
+    if isinstance(value, dict):
+        return {_scrub(k): _scrub(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return type(value)(_scrub(v) for v in value)
+    return value
+
+
 def public_snapshot() -> dict:
     """snapshot() with vendor-identifying facts removed, for the served page.
 
-    Everything else is untouched: stage timings, counters and the rest are the
-    whole reason the div exists, and a probe that lost them would be measuring
-    nothing.
+    The facts that name a vendor are dropped; every other name and text in the
+    stages, counters and facts has a vendor's name replaced by "store". The
+    timings and counts are untouched: they are the whole reason the div exists,
+    and a probe that lost them would be measuring nothing. It used to filter
+    the facts' keys alone, so counter names and fact values still carried the
+    vendor into view-source (S264 C01-027).
     """
     snap = snapshot()
     facts = snap.get("facts", {})
-    snap["facts"] = {
+    snap["facts"] = _scrub({
         k: v for k, v in facts.items()
         if k not in _VENDOR_FACTS and not k.startswith(_VENDOR_PREFIXES)
-    }
+    })
+    snap["counters"] = _scrub(snap.get("counters", {}))
+    snap["stages"] = _scrub(snap.get("stages", {}))
     return snap
 
 

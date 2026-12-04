@@ -1,11 +1,11 @@
 name: Screener daily price sync (overnight)
 
-# A SECOND price history, built in parallel with the Yahoo one and not yet
-# consumed by anything. It has to accumulate before it can be useful: screener
-# serves daily bars for about a year and weekly beyond that, so depth comes one
-# night at a time and every night missed is a day of daily history that cannot
-# be bought back later. That is why this runs now rather than after the engine
-# is wired to it.
+# The production price store: the app ranks on Screener first and NSE for what
+# Screener lacks (src/loaders/price_source.ranking_frames; owner, 2 Oct 2026,
+# docs/PRICE_PIPELINE.md). This job builds it, publishes it to the rolling
+# release and to R2 prices/screener, and chains the daily sync after it.
+# Screener serves daily bars for about a year and weekly beyond that, so a night
+# missed is a day of daily history that cannot be bought back later.
 
 on:
   schedule:
@@ -38,10 +38,10 @@ on:
         type: boolean
         default: false
 
-# NOT in the daily-sync group. This job must never delay or be delayed by the
-# pipeline production actually ranks off -- it writes a different file, touches
-# no Yahoo artifact, and a screener outage has to be incapable of failing the
-# run that feeds the live screener.
+# NOT in the daily-sync group. The daily sync's night run is chained on this
+# job's success, so the two do not hold the same files at once. A Screener
+# outage skips that chained run only: the daily sync's own slot and the
+# catch-up (screener_catchup.yml) still run it on NSE's closes.
 concurrency:
   group: screener-sync
   cancel-in-progress: false
@@ -73,9 +73,9 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      # Its own cache namespace. Sharing the Yahoo one would let either job
-      # restore the other's frame, and the two must never meet: they do not
-      # share an adjustment basis. See SCREENER_PRICES_FILE.
+      # Its own cache namespace. Sharing another price frame's would let either
+      # job restore the other's, and they must never meet: they do not share an
+      # adjustment basis. See SCREENER_PRICES_FILE.
       - name: Restore screener store
         id: restore-screener
         uses: actions/cache/restore@v6
@@ -117,7 +117,7 @@ jobs:
       # the lag is not fixed. Until it does, the event is a step in this
       # series; logging it lets adjust_ohlc neutralise it before ranking, and
       # the adjustment switches itself off once the restated history arrives.
-      # Non-blocking, like the Yahoo check in daily_sync.yml.
+      # Non-blocking, like the corporate-action check in daily_sync.yml.
       - name: Check the Screener store for corporate actions
         env:
           PYTHONPATH: .
@@ -240,7 +240,7 @@ jobs:
 
       # Dual-publish the exact store that just went to the rolling GitHub
       # Release. This keeps Screener as a distinct source dataset; it is never
-      # merged with Yahoo values.
+      # merged with another source's values.
       - name: Publish validated Screener dataset to R2
         env:
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
@@ -272,44 +272,16 @@ jobs:
       - name: Commit the company id map and corporate-actions log
         if: always()
         run: |
-          git config --global user.name 'github-actions[bot]'
-          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
           git add -A data/screener_company_ids.json data/corporate_actions_log.json
           # Absent on a night that stopped before writing it; git add of a missing path is fatal.
           if [ -f data/screener_pending_history.json ]; then git add data/screener_pending_history.json; fi
-          if git diff --staged --quiet; then
-            echo "No new company ids or corporate actions."
-            exit 0
-          fi
-          git commit -m "chore(data): screener company id map and corporate actions [skip ci]"
-          for attempt in 1 2 3 4 5; do
-            if git push; then
-              echo "Pushed on attempt $attempt."
-              exit 0
-            fi
-            echo "Push rejected on attempt $attempt; rebasing onto origin/main."
-            git fetch origin main
-            git rebase origin/main || {
-              # In a REBASE the sides are swapped: --ours is origin/main and
-              # --theirs is the commit being replayed, i.e. this run's data.
-              # --ours here silently dropped the whole sync commit, and the
-              # next push then "succeeded" with nothing in it.
-              git checkout --theirs -- data/screener_company_ids.json data/corporate_actions_log.json data/screener_pending_history.json 2>/dev/null || true
-              # The corporate-actions log is append-only and both daily_sync and
-              # screener_sync add to it: keep every event from both sides (audit,
-              # 8 Nov 2026), not one run's whole copy.
-              if git show origin/main:data/corporate_actions_log.json > /tmp/ca_main.json 2>/dev/null; then
-                python scripts/merge_actions_log.py /tmp/ca_main.json data/corporate_actions_log.json data/corporate_actions_log.json || echo "::warning::Corporate-actions log not merged with main's copy; this run's copy is kept and main's newer events may be dropped (S263 B11)."
-              fi
-              # Only this step's files (audit: `git add -A data/` could commit anything under data/).
-              git add data/screener_company_ids.json data/corporate_actions_log.json
-              if [ -f data/screener_pending_history.json ]; then git add data/screener_pending_history.json; fi
-              GIT_EDITOR=true git rebase --continue || git rebase --abort
-            }
-            sleep $((attempt * 3))
-          done
-          echo "::error::Could not push the company id map after 5 attempts."
-          exit 1
+          # On a rebase conflict, this run's copy of only this step's files (audit: `git add -A data/` could
+          # commit anything under data/); the corporate-actions log, which daily_sync appends to as well, is
+          # merged with main's event by event (audit, 8 Nov 2026).
+          bash scripts/commit_and_push.sh -m "chore(data): screener company id map and corporate actions [skip ci]" \
+            --what "the company id map" \
+            --merge-actions-log \
+            data/screener_company_ids.json data/corporate_actions_log.json data/screener_pending_history.json
 
       # Last, after everyone else's prices are published: a new index member
       # Screener has no history for yet fails the run, so the failure alert

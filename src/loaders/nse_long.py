@@ -3,9 +3,10 @@
 scripts/build_nse_long_prices.py writes it from R2's NSE bhavcopy (2008 to date)
 and nse_long_prices.yml uploads it weekly:
 
-    nse_long_close.parquet   closes adjusted for splits, bonuses, consolidations
-                             and demergers (price-confirmed), renames joined;
-                             no dividends, no rights issues
+    nse_long_close.parquet   closes adjusted for splits, bonuses, consolidations,
+                             demergers (price-confirmed), rights issues priced under
+                             the market and dividends of 10% or more
+                             (docs/DATA_CORRECTNESS.md §2a), renames joined
     nse_long_value.parquet   traded value per session, Rs crore
     nse_long_report.json     what the build found
 
@@ -20,6 +21,10 @@ raises: anything unreachable returns None and the page says so.
 Where they come from (S142, owner 17 Nov 2026: "Yes weekly"): R2 first, the
 same weekly build published as R2_DATASETS, each revision checked against its
 SHA-256 by the reader; the release only when R2 is off or cannot serve them.
+"Off" is R2_STREAMLIT_READER_ENABLED unset, or no keys where every loader
+looks for them, app_source.r2_config(): the environment, then Streamlit's [r2]
+secrets (S264 C02-023). The flag is the long file's alone: the other loaders
+read R2 whenever the keys are there.
 The release links stop working for the app if the repository goes private.
 The value and report files are taken from the same build date as the closes
 (as_of = the last session), so one read never mixes two weeks.
@@ -131,17 +136,24 @@ def _note_source(name: str, path: Path | None, how: str) -> None:
 def _from_r2(name: str, cache: Path, as_of: str | None = None) -> tuple[Path | None, str | None]:
     """(cached path, as_of) of `name` at R2's current revision, or (None, None) when R2 is off or fails.
 
+    Off is the flag unset or `app_source.r2_config()` answering None; the keys are read as the NSE
+    closes, the app pack, the ranking store and the price source read them (S264 C02-023). The flag
+    is kept: without it every job holding R2 keys (the CI builds of published files) would read R2's
+    copy of the long file where it reads the release's today.
+
     The copy on disk is kept when it was saved as that revision; otherwise the
     revision is read (size and SHA-256 checked against the manifest)."""
     try:
         from r2.consumers import r2_streamlit
+        from src.loaders.app_source import r2_config
 
-        if not r2_streamlit.enabled():
+        config = r2_config() if r2_streamlit.enabled() else None
+        if config is None:
             return None, None
-        from src.storage.r2 import R2Archive, R2Config
+        from src.storage.r2 import R2Archive
         from src.storage.reader import R2DatasetReader
 
-        reader = R2DatasetReader(R2Archive(R2Config.from_env()))
+        reader = R2DatasetReader(R2Archive(config))
         ref = reader.resolve_current(R2_DATASETS[name], as_of=as_of)
         revision = f"r2:{ref.revision_sha256}"
         path = cache / name

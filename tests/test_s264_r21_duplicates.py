@@ -1,8 +1,6 @@
-"""S264 round 21: five duplicates made one (C02-001, C08-015, C08-023, C11-007, C11-008).
+"""S264 round 21: six duplicates made one (C02-001, C02-004, C08-015, C08-023, C11-007, C11-008).
 
-Each test fails on the code before the round and passes after it. C02-004 (one window return) touches
-peer_index and benchmark_indices, which the 1-5 Dec freeze imports; it is held in
-docs/archive/S264/held/r21_window_return_after_freeze.patch with its two tests."""
+Each test fails on the code before the round and passes after it."""
 from __future__ import annotations
 
 import importlib.util
@@ -12,6 +10,7 @@ from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -39,6 +38,30 @@ def test_benchmarks_csv_has_one_reader_behind_the_pack():
     assert "fetch_benchmark_history(period=\"max\")" in inspect.getsource(market_view.render_market_view)
     assert "bench" not in dashboard_home_view.FILES
     assert "benchmark_store.read()" in inspect.getsource(dashboard_home_view)
+
+
+# ---- C02-004: one window return ----------------------------------------------------------------------------------
+def test_one_window_return_in_one_module():
+    from src.engine import dashboard_insights as di
+    from src.engine import peer_index as pi
+    from src.loaders import benchmark_indices as bi
+    assert di.window_return is pi.window_return and bi.window_return is pi.window_return
+    for mod in (di, bi):
+        assert "def window_return" not in inspect.getsource(mod)
+
+
+def test_window_return_reads_an_unsorted_series_with_holes():
+    from src.engine.peer_index import window_return
+    s = pd.Series([100.0, np.nan, 110.0, 121.0],
+                  index=pd.to_datetime(["2026-01-02", "2026-01-05", "2026-01-06", "2026-01-07"]))
+    shuffled = s.iloc[[3, 0, 2, 1]]
+    start, end = pd.Timestamp("2026-01-05"), pd.Timestamp("2026-01-07")
+    # On or before 5 Jan is 2 Jan's 100 (5 Jan has no close); 7 Jan is 121.
+    assert window_return(shuffled, start, end) == pytest.approx(0.21)
+    assert window_return(shuffled, start, end, as_percent=True) == pytest.approx(21.0)
+    assert window_return(None, start, end) is None
+    assert window_return(s, pd.Timestamp("2025-12-31"), end) is None            # before the first close
+    assert window_return(s * 0, start, end) is None                              # a zero start
 
 
 # ---- C08-015: Actions and the Dashboard count sessions with datasets.sessions_between ------------------------------

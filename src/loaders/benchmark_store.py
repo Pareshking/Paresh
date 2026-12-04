@@ -24,7 +24,7 @@ from pathlib import Path
 import pandas as pd
 
 from src.core.config import BENCHMARK_SYMBOL, BENCHMARK_SYMBOL_N50
-from src.core.logger import logger
+from src.core.logger import logger, read_failed
 from src.loaders.app_pack import resolve as _pack
 
 FILE = Path(__file__).resolve().parents[2] / "data" / "benchmarks.csv"
@@ -46,15 +46,16 @@ def read(path: Path = FILE) -> pd.DataFrame:
     """The whole file, indexed by date; empty (with the columns) when absent."""
     try:
         frame = pd.read_csv(_pack(path), parse_dates=["date"])
-    except (OSError, ValueError):
+    except (OSError, ValueError) as exc:
+        read_failed(path, exc, "the benchmark reads as empty")      # S264 C02-035: absent and broken were alike
         return pd.DataFrame(columns=FIELDS[1:], index=pd.DatetimeIndex([], name="date"))
     frame = frame.set_index("date").sort_index()
-    # The same guard the other reader of this file applies (index_levels.
-    # nse_benchmarks): a file cut off mid-row parses, but its dates come back
-    # as strings and `asof` then raises "'<' not supported between instances
-    # of 'Timestamp' and 'str'" -- which took the Sectors page down in launch
-    # slot 5, 10 Nov 2026. One file, two readers, so the guard belongs in both
-    # until they are one reader.
+    # A file cut off mid-row parses, but its dates come back as strings and
+    # `asof` then raises "'<' not supported between instances of 'Timestamp'
+    # and 'str'" -- which took the Sectors page down in launch slot 5, 10 Nov
+    # 2026. This is the app's one reader of the file since S264 C02-001
+    # (Market's direct read, index_levels.nse_benchmarks, and the Dashboard's
+    # own read went), so the guard is here only.
     if not isinstance(frame.index, pd.DatetimeIndex):
         logger.warning("benchmarks.csv has no usable dates (index is %s); treating it as empty.",
                        type(frame.index).__name__)

@@ -234,6 +234,10 @@ def fetch_universe(
 # ── Accumulation: the whole point ────────────────────────────────────────────
 
 
+class StoreUnreadable(RuntimeError):
+    """The stored history exists but cannot be read: nothing is written over it (S264 C02-032)."""
+
+
 def merge_into_store(
     fresh: pd.DataFrame, path: str | None = None, rebased: dict | None = None
 ) -> tuple[pd.DataFrame, int, int]:
@@ -252,6 +256,10 @@ def merge_into_store(
 
     Nothing here ever shortens the stored history. That is what makes a rolling
     one-year window accumulate into an archive instead of sliding along.
+
+    Raises StoreUnreadable when the stored file exists but cannot be read. It used to be "starting
+    fresh": tonight's one year was written over the archive, and the shrink guard below never ran
+    because there was nothing to compare with (S264 C02-032). Only a missing file starts fresh.
     """
     target = path or SCREENER_PRICES_FILE
     if fresh is None or fresh.empty:
@@ -262,7 +270,8 @@ def merge_into_store(
         try:
             previous = pd.read_parquet(target)
         except Exception as exc:
-            logger.warning("Screener store unreadable (%s); starting fresh.", type(exc).__name__)
+            logger.error("Screener store %s unreadable (%s); refusing to write over it.", target, type(exc).__name__)
+            raise StoreUnreadable(f"{target} exists but cannot be read ({type(exc).__name__}: {exc})") from exc
 
     if previous is None or previous.empty:
         merged, new_rows, repaired = fresh, len(fresh), 0
@@ -299,7 +308,16 @@ def merge_into_store(
             return previous, 0, 0
 
     os.makedirs(os.path.dirname(target) or ".", exist_ok=True)
-    merged.to_parquet(target, compression="zstd")
+    # Written beside the store and renamed over it: a run killed or failing mid-write
+    # used to leave half a parquet in the store's place, which merge_into_store and
+    # load_store read as no store at all (S264 C07-036).
+    tmp = target + ".tmp"
+    try:
+        merged.to_parquet(tmp, compression="zstd")
+        os.replace(tmp, target)
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
     metrics.note("screener_store_rows", len(merged))
     metrics.note("screener_store_new_rows", int(new_rows))
     metrics.note("screener_cells_preserved", int(repaired))

@@ -24,13 +24,15 @@ from src.core.config import MOMENTUM_WINDOWS
 from src.engine.backtester import EMA_MIN_PRINTS, EMA_WARMUP_FROM, _warmup_cutoff_rows
 from src.engine.backtester import _composite_z_score, _index_mask
 from src.engine.calendar_momentum import anchor_frame
+from src.engine.track_record import TRACK_RECORD_CONFIG
 
 COLUMNS = ["date", "symbol", "rank", "score", "above_ema", "pct_of_high", "in_index", "qualifies"]
 
 
 def snapshots(prices: pd.DataFrame, dates: Sequence[pd.Timestamp], *, membership=None,
-              ema_period: int = 50, high_pct: float = 0.80,
-              config_weights: Sequence[float] = (0.10, 0.30, 0.30, 0.20, 0.10)) -> pd.DataFrame:
+              ema_period: int = TRACK_RECORD_CONFIG["ema_period"],
+              high_pct: float = TRACK_RECORD_CONFIG["high_pct"],
+              config_weights: Sequence[float] = tuple(TRACK_RECORD_CONFIG["config_weights"])) -> pd.DataFrame:
     """One row per (signal date, stock): rank among qualifiers, score, gates.
 
     `rank` is NaN for a stock that fails a gate (it is not in the ranking that day).
@@ -51,10 +53,9 @@ def snapshots(prices: pd.DataFrame, dates: Sequence[pd.Timestamp], *, membership
     # 2026): it was hardcoded here and in the backtester while
     # config.HIGH_52W_MIN_OBSERVATIONS held the number, so a test that
     # moved the constant proved nothing about either.
-    # The 52-week high as the book read it on each date: the calendar year (owner, 24 Nov 2026), or the
+    # The 52-week high as the book read it on each date: the last 365 days, rolling (owner, 24 Nov 2026), or the
     # last 252 rows for a date before the record's go-live (TRACK_RECORD_CONFIG["high_rule_from"]).
     from src.engine.backtester import _rolling_high_at
-    from src.engine.track_record import TRACK_RECORD_CONFIG
     _hf = TRACK_RECORD_CONFIG.get("high_rule_from")
     high_from = pd.Timestamp(_hf).normalize() if _hf else None
     out = []

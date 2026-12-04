@@ -5,23 +5,43 @@ panel, the Portfolio page twice and three research scripts -- always as the
 same expression, `curve / curve.cummax() - 1`. One helper, so a reader can see
 that every "max drawdown" on the site is the same arithmetic.
 
+`hit_rate` is the one share-of-periods-won (S264 C05-003): the record's and the backtest's "win" and
+"beat" rates were four bases under two names (a count against a share; calendar months against fill
+periods; the month in progress in or out). The arithmetic is here; the basis is the caller's, named
+beside the figure.
+
 What differs between those six is the CURVE, not the formula, and that stays
 with the caller: the record's figure is struck on month-end values and
 Portfolio's "Max drawdown, daily" on daily closes, which is why the same book
 reads -9.9% in one place and -13.5% in the other (both correct; each names its
 basis). Nothing here resamples, re-bases or windows a curve.
 
-Volatility is not here either, but the two conventions it used to have are
-gone: every volatility on the site is now the POPULATION standard deviation
+Every volatility on the site is the POPULATION standard deviation
 (``std(ddof=0)``), sizing and reported alike (owner, 11 Nov 2026: "OK, match
 everything"). What still differs between callers is the window and the return
 basis -- 63 sessions of log returns for sizing, 126 daily simple returns for
-the book's risk panel -- which is why it stays with the caller. See
+the book's risk panel -- which is why the window stays with the caller. See
 docs/TRACK_RECORD.md and docs/TODO.md S119.
+
+The backtest's annual figures (S264 C05-004) are here too, moved unchanged from
+backtester.py, which struck them for the book and, by the same formulas, for its
+index: `calendar_years` and `cagr` (365.25-day years from the curve's base
+point), and on daily simple returns `annual_volatility`, `sharpe` and
+`sortino` (MAR-aligned at the risk-free rate, NaN below MIN_DOWNSIDE_OBS
+sessions under it). The other pages' copies use other bases and stay theirs
+(C05-005).
 """
 from __future__ import annotations
 
+import numpy as np
 import pandas as pd
+
+from src.core.config import DAYS_PER_YEAR, RISK_FREE_RATE, SESSIONS_PER_YEAR
+
+# A semideviation from five sessions below the risk-free rate is not a risk estimate: the
+# Sortino is NaN below this many (backtester._calculate_backtest_metrics says why there is
+# no fallback to total volatility).
+MIN_DOWNSIDE_OBS = 6
 
 
 def drawdown(curve: pd.Series) -> pd.Series:
@@ -38,3 +58,58 @@ def drawdown(curve: pd.Series) -> pd.Series:
 def max_drawdown(curve: pd.Series) -> float:
     """The deepest point of `drawdown(curve)`; NaN for an empty curve."""
     return float(drawdown(curve).min())
+
+
+def hit_rate(returns, against=None) -> float | None:
+    """The share of periods with a return above zero or, given `against`, above it in the same period,
+    as a fraction (0.6 is 60%). A period missing on either side is left out, not counted as a miss;
+    None when no period is left. Which periods (calendar months or fill to fill, the month in progress
+    or not) is the caller's to say."""
+    r = pd.Series(returns, dtype=float)
+    if against is None:
+        r = r.dropna()
+        return float((r > 0).mean()) if len(r) else None
+    r, b = r.align(pd.Series(against, dtype=float), join="inner")
+    ok = r.notna() & b.notna()
+    return float((r[ok] > b[ok]).mean()) if ok.any() else None
+
+
+def calendar_years(start, end) -> float:
+    """Calendar time from `start` to `end` in 365.25-day years, never less than one day
+    (owner, 21 Nov 2026, Backtest decision D: calendar time, not sessions / 252)."""
+    return max((pd.Timestamp(end) - pd.Timestamp(start)).days, 1) / DAYS_PER_YEAR
+
+
+def cagr(total_return: float, years: float) -> float:
+    """A total return (0.25 is 25%) as a compound rate a year over `years`; -1.0 when
+    nothing is left. Under a year it scales the part-year up, so a caller showing it
+    says over how long."""
+    return float((1 + total_return) ** (1.0 / years) - 1) if (1 + total_return) > 0 else -1.0
+
+
+def annual_volatility(daily: pd.Series) -> float:
+    """Population SD (ddof=0) of daily simple returns, annualised by sqrt(SESSIONS_PER_YEAR)."""
+    return float(daily.std(ddof=0) * np.sqrt(SESSIONS_PER_YEAR))
+
+
+def annual_excess(daily: pd.Series) -> float:
+    """The mean daily return a year (x SESSIONS_PER_YEAR) less RISK_FREE_RATE: the Sharpe's
+    and the Sortino's numerator, an arithmetic mean, not the CAGR."""
+    return float(daily.mean() * SESSIONS_PER_YEAR) - RISK_FREE_RATE
+
+
+def sharpe(daily: pd.Series) -> float:
+    """annual_excess / annual_volatility; NaN with no volatility."""
+    vol = annual_volatility(daily)
+    return float(annual_excess(daily) / vol) if vol > 0 else float("nan")
+
+
+def sortino(daily: pd.Series) -> float:
+    """annual_excess over the target semideviation at the same rate,
+    sqrt(mean(min(r - rf_daily, 0)^2)) over every session, annualised; NaN with fewer
+    than MIN_DOWNSIDE_OBS sessions below rf_daily or no shortfall at all."""
+    rf_daily = RISK_FREE_RATE / SESSIONS_PER_YEAR
+    msd = float((np.minimum(daily - rf_daily, 0.0) ** 2).mean()) if len(daily) else 0.0
+    if int((daily < rf_daily).sum()) >= MIN_DOWNSIDE_OBS and msd > 0.0:
+        return float(annual_excess(daily) / float(np.sqrt(msd) * np.sqrt(SESSIONS_PER_YEAR)))
+    return float("nan")

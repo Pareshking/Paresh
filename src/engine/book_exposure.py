@@ -30,8 +30,16 @@ SIZES = ("Large", "Mid", "Small", "Micro", "Nano Cap", "Ultra Nano Cap", "Other"
 # Nifty 1000's other 250 and "Ultra Nano Cap" everything outside the 1000 (owner, 23 Nov 2026),
 # from the index's history, which starts 30 Oct 2026: before it, outside the four lists is
 # "Other", as the kept rows say. Last, so a name in an NSE size list keeps that size.
-SIZE_INDICES = (("Large", "nifty_50"), ("Large", "nifty_next_50"), ("Mid", "nifty_midcap_150"),
-                ("Small", "nifty_smallcap_250"), ("Micro", "nifty_microcap_250"), ("Nano Cap", "nifty_1000"))
+# The one tier table (S264 C04-026): this file's size label, the Dashboard's "Book by size" label
+# (src/engine/book_risk.py), NSE's list file of today in data/indices, and the index's key in
+# data/membership_history.json. The two label sets are page wording and stay as they are.
+SIZE_TIERS = (("Large", "Nifty 100", "ind_nifty50list.csv", "nifty_50"),
+              ("Large", "Nifty 100", "ind_niftynext50list.csv", "nifty_next_50"),
+              ("Mid", "Midcap 150", "ind_niftymidcap150list.csv", "nifty_midcap_150"),
+              ("Small", "Smallcap 250", "ind_niftysmallcap250list.csv", "nifty_smallcap_250"),
+              ("Micro", "Microcap 250", "ind_niftymicrocap250_list.csv", "nifty_microcap_250"),
+              ("Nano Cap", "Nano Cap", "ind_nifty1000_list.csv", "nifty_1000"))
+SIZE_INDICES = tuple((size, key) for size, _label, _file, key in SIZE_TIERS)
 
 
 def books(tradebook: pd.DataFrame) -> dict[pd.Timestamp, pd.Series]:
@@ -76,9 +84,16 @@ def exposure(tradebook: pd.DataFrame, industry: dict[str, str], membership: dict
 
 
 def load(path: Path = PATH) -> pd.DataFrame:
-    if not Path(path).exists():
+    """The kept exposure history, empty when there is none.
+
+    The app-pack copy is resolved before the file is looked for: a checkout
+    without the file but a pack holding it used to read as no history, and
+    the page then rebuilt every past book from today's labels (S264 C04-024).
+    """
+    p = Path(_pack(path))
+    if not p.exists():
         return pd.DataFrame(columns=FIELDS)
-    f = pd.read_csv(_pack(path), parse_dates=["date"])
+    f = pd.read_csv(p, parse_dates=["date"])
     return f[FIELDS]
 
 

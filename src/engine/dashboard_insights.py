@@ -25,6 +25,13 @@ from dataclasses import dataclass, field
 import numpy as np
 import pandas as pd
 
+# The one window return (S264 C02-004); every call here asks for a percent.
+from src.engine.peer_index import window_return
+# The one calendar-month return, the track record's (S264 C05-042). It gives fractions and
+# measures the first month from the series' first close, so it is not re-exported under this
+# module's old name, whose copy gave percent without that month.
+from src.engine.track_record import calendar_month_returns as _track_record_months
+
 # ── Dates and returns ────────────────────────────────────────────────────────
 
 
@@ -53,14 +60,6 @@ def as_of(close: pd.Series | None, end: pd.Timestamp) -> pd.Series:
         return pd.Series(dtype=float)
     s = close.dropna()
     return s if len(s) and s.index.max() >= pd.Timestamp(end) else s.iloc[0:0]
-
-
-def window_return(close: pd.Series | None, start: pd.Timestamp, end: pd.Timestamp) -> float | None:
-    """Percent from the close on or before `start` to the close on or before `end`."""
-    a, b = value_at(close, start), value_at(close, end)
-    if a is None or b is None or a == 0:
-        return None
-    return (b / a - 1) * 100
 
 
 def trail_dates(end: pd.Timestamp) -> dict[str, pd.Timestamp]:
@@ -102,13 +101,6 @@ def first_fill(close: pd.Series | None, month: pd.Period | None) -> pd.Timestamp
     return pd.Timestamp(days[0]) if len(days) else None
 
 
-def calendar_month_returns(close: pd.Series) -> pd.Series:
-    """Percent per calendar month, by month-end closes, indexed by Period."""
-    s = close.dropna().sort_index()
-    me = s.groupby(s.index.to_period("M")).last()
-    return me.pct_change().dropna() * 100
-
-
 # ── 1. The book this month ───────────────────────────────────────────────────
 
 
@@ -137,7 +129,9 @@ def book_month(ledger_months: dict, book_mtd: float | None, market: pd.Series,
     as it does for the book (S193 A12)."""
     as_of = pd.Timestamp(as_of)
     year = year or as_of.year
-    mkt_m = calendar_month_returns(market[market.index <= as_of])
+    # Percent per calendar month, month-end close over month-end close: the track record's
+    # calendar_month_returns, without its first month (measured from the series' first close).
+    mkt_m = _track_record_months(market[market.index <= as_of].sort_index()).iloc[1:] * 100
     start = pd.Timestamp(f"{year - 1}-12-31")
     month_open = as_of.to_period("M").to_timestamp() - pd.Timedelta(days=1)
     fill = first_fill(market, first_month)
@@ -159,13 +153,13 @@ def book_month(ledger_months: dict, book_mtd: float | None, market: pd.Series,
             continue
         m = float(mkt_m.loc[p])
         if fill is not None and p == first_month:
-            m = window_return(market, fill, p.end_time)
+            m = window_return(market, fill, p.end_time, as_percent=True)
             if m is None:
                 continue
         rows.append((p, float(s) * 100, m))
     if book_mtd is not None:
         book.append(float(book_mtd))
-        m_mtd = window_return(market, month_open, as_of)
+        m_mtd = window_return(market, month_open, as_of, as_percent=True)
         if m_mtd is not None:
             rows.append((as_of.to_period("M"), float(book_mtd), m_mtd))
     # One tie rule for the market and the momentum indices: compared as the page prints them, to 0.1 pts, so a
@@ -174,12 +168,12 @@ def book_month(ledger_months: dict, book_mtd: float | None, market: pd.Series,
     behind = [p.strftime("%b") for p, b, m in rows if round(b - m, 1) <= -0.1]
     level = [p.strftime("%b") for p, b, m in rows if abs(round(b - m, 1)) < 0.1]
     book_ytd = (float(np.prod([1 + b / 100 for b in book])) - 1) * 100 if book else None
-    mom_mtd = {k: v for k, s in momentum.items() if (v := window_return(s, month_open, as_of)) is not None}
-    mom_ytd = {k: v for k, s in momentum.items() if (v := window_return(s, start, as_of)) is not None}
+    mom_mtd = {k: v for k, s in momentum.items() if (v := window_return(s, month_open, as_of, as_percent=True)) is not None}
+    mom_ytd = {k: v for k, s in momentum.items() if (v := window_return(s, start, as_of, as_percent=True)) is not None}
     ahead_m = sum(1 for v in mom_mtd.values() if book_mtd is not None and round(book_mtd - v, 1) >= 0.1)
     level_m = sum(1 for v in mom_mtd.values() if book_mtd is not None and abs(round(book_mtd - v, 1)) < 0.1)
-    return BookMonth(book_mtd, window_return(market, month_open, as_of), book_ytd,
-                     window_return(market, start, as_of), ahead, len(rows), behind,
+    return BookMonth(book_mtd, window_return(market, month_open, as_of, as_percent=True), book_ytd,
+                     window_return(market, start, as_of, as_percent=True), ahead, len(rows), behind,
                      mom_mtd, mom_ytd, ahead_m, level_m, level)
 
 
@@ -393,10 +387,10 @@ def size_table(closes: dict[str, pd.Series], market: pd.Series, as_of: pd.Timest
         vs, prem = [], []
         for m in WINDOWS:
             start = as_of - pd.DateOffset(months=m)
-            p, mk = window_return(closes.get(parent), start, as_of), window_return(market, start, as_of)
+            p, mk = window_return(closes.get(parent), start, as_of, as_percent=True), window_return(market, start, as_of, as_percent=True)
             vs.append(None if p is None or mk is None else p - mk)
-            q = window_return(closes.get(mom), start, as_of) if mom else None
-            mp = window_return(closes.get(mom_parent), start, as_of)
+            q = window_return(closes.get(mom), start, as_of, as_percent=True) if mom else None
+            mp = window_return(closes.get(mom_parent), start, as_of, as_percent=True)
             prem.append(None if q is None or mp is None else q - mp)
         out.append((size, vs, prem))
     return out
@@ -408,8 +402,8 @@ def momentum_gap(closes: dict[str, pd.Series], as_of: pd.Timestamp, months: int 
     start = as_of - pd.DateOffset(months=months)
     out = {}
     for size, _parent, mom, mom_parent in SIZES:
-        q = window_return(closes.get(mom), start, as_of) if mom else None
-        mp = window_return(closes.get(mom_parent), start, as_of)
+        q = window_return(closes.get(mom), start, as_of, as_percent=True) if mom else None
+        mp = window_return(closes.get(mom_parent), start, as_of, as_percent=True)
         if q is not None and mp is not None:
             out[size] = q - mp
     return out
@@ -489,8 +483,8 @@ def typical_stock(prices: pd.DataFrame, market: pd.Series, as_of: pd.Timestamp,
     out = {"market": [], "equal_weight": [], "median": [], "beat_share": []}
     for m in windows:
         start = as_of - pd.DateOffset(months=m)
-        mk = window_return(market, start, as_of)
-        e_ = window_return(ew, start, as_of)   # percent, as the market's beside it (S264 C04-037)
+        mk = window_return(market, start, as_of, as_percent=True)
+        e_ = window_return(ew, start, as_of, as_percent=True)   # percent, as the market's beside it (S264 C04-037)
         d0, d1 = on_or_before(px.index, start), on_or_before(px.index, as_of)
         # Each stock's last close in the week to each date, as Market reads it (S193 A11, owner 25 Nov 2026).
         r = ((mq.last_close_in_week(px, d1) / mq.last_close_in_week(px, d0) - 1) * 100).dropna() \

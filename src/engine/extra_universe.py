@@ -15,11 +15,13 @@ Pure functions only; scripts/build_extra_universe.py does the I/O.
 
 from __future__ import annotations
 
+import re
 from datetime import date, timedelta
 
 import pandas as pd
 
 from src.core.config import CRORE
+from src.core.logger import logger
 from src.core.tickers import is_tradeable_symbol
 
 NAME = "NANO CAP"
@@ -59,13 +61,15 @@ SERIES = ("EQ", "BE")                     # main board; SME (SM/ST) is excluded
 LIST_COLUMNS = ["Company Name", "Industry", "Symbol", "Series", "ISIN Code"]
 UNCLASSIFIED = "Unclassified"
 
-# Exchange-traded products share the equity series in NSE's files.
-_FUND_WORDS = ("ETF", "BEES", "EXCHANGE TRADED", "MUTUAL FUND", "INDEX FUND")
+# Exchange-traded products share the equity series in NSE's files. The words
+# are matched whole: as letters anywhere they dropped a company whose name
+# holds them, as "Brainbees Solutions" (FIRSTCRY) does (S264 C04-044).
+_FUND_WORDS = re.compile(r"\b(?:ETFS?|BEES|EXCHANGE TRADED|MUTUAL FUND|INDEX FUND)\b")
 
 
 def _is_fund(symbol: str, security: str) -> bool:
     s, name = symbol.upper(), str(security).upper()
-    return (s.endswith(("BEES", "ETF", "IETF")) or any(w in name for w in _FUND_WORDS))
+    return s.endswith(("BEES", "ETF", "IETF")) or bool(_FUND_WORDS.search(name))
 
 
 def members(market_caps: pd.DataFrame, exclude: set[str],
@@ -85,7 +89,11 @@ def members(market_caps: pd.DataFrame, exclude: set[str],
         m = m[(cat == "") | (cat == "listed")]
     m = m[~m["symbol"].isin(exclude)]
     m = m[m["symbol"].map(is_tradeable_symbol)]
-    m = m[~m.apply(lambda r: _is_fund(r["symbol"], r["security"]), axis=1)]
+    funds = pd.Series([_is_fund(sym, sec) for sym, sec in zip(m["symbol"], m["security"])],
+                      index=m.index, dtype=bool)
+    if funds.any():
+        logger.info("Left out of the list as funds: %s", ", ".join(sorted(m.loc[funds, "symbol"].astype(str))))
+    m = m[~funds]
     # EQ before BE when a symbol has both.
     m = (m.assign(_r=(m["series"] != "EQ").astype(int))
           .sort_values(["_r", "mcap"], ascending=[True, False])

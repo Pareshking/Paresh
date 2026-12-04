@@ -35,6 +35,7 @@ from src.ui.tokens import resolve
 
 from src.ui.system_param import stock_href
 from src.ui.system_param import suffix as system_suffix
+from src.core.config import MOMENTUM_MONTHS
 from src.core.ticks import is_tick_true
 from src.ui.theme import _spark_window_key
 from src.ui import formats as _fmt
@@ -53,7 +54,7 @@ _SYSTEM_TAGS = {"NANO250", "NANO"}
 # sets drawn from it, so a column looks and sorts the same in every view. The
 # phone list keeps only rank, stock, path and the price cell, which carries the
 # 3M return under the price.
-PERIOD_WINDOWS = (1, 3, 6, 9, 12)
+PERIOD_WINDOWS = tuple(MOMENTUM_MONTHS)          # the ranking's own windows (config)
 # The model book's lines (TRACK_RECORD_CONFIG: top_n 20, buffer_n 40,
 # high_pct 0.80), drawn under those qualified places in rank order. Read from the
 # rules, not typed (S203 rule 9).

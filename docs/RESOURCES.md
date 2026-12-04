@@ -206,7 +206,7 @@ read by the Backtest page.
 |---|---|---|---|
 | `data/nse_prices/closes.parquet` | 5 | 6.1 MB | **out of git since #602 (S178)**: no further growth |
 | `data/nse_indices_history.parquet` | 1 | 2.2 MB | one-off history file (S170); rewritten only by a manual `--freeze` |
-| `data/reference/weekly_fill_nano.parquet` | 2 | 1.5 MB | rebuilt when a member outside the 750 is missing; with `--with-nifty-1000` (#615) the 23 Nov run adds the Nifty 1000's 30 |
+| `data/reference/weekly_fill_nano.parquet` | 2 | 1.5 MB | rebuilt when a member outside the 750 is missing; since #615 the 23 Nov run added the Nifty 1000's 30, now the default set |
 | `data/former_member_prices.parquet` | 6 | 0.4 MB | rebuilt when the index loses a name |
 | everything else | | about 1.3 MB | daily CSV and JSON rewrites, which delta-compress well |
 
@@ -250,7 +250,7 @@ location, size and what S172 says.
 | Track Record ledgers | `track_record*.json` | | no | | 9 KB | S172 / S185 (each frozen month's book on R2) |
 | Nifty 1000 list and history | `indices/ind_nifty1000_list.csv` 66 KB; `membership_history.json` → `indices.nifty_1000` | | no | | | page data in git, as the other index lists (S172 (b)) |
 | Nifty 1000 notices ledger | `reference/nse/nifty1000_notices.json` 3 KB (#617, S196) | | no | | | a record with each notice's SHA-256; stays in git |
-| Weekly fill for stocks outside the 750 | `reference/weekly_fill_nano.parquet` 1.1 MB | | no | | | grows once by the Nifty 1000's 30 missing members (`--with-nifty-1000`, first nightly run 23 Nov); a parquet, so each rebuild adds its full size to git's history |
+| Weekly fill for stocks outside the 750 | `reference/weekly_fill_nano.parquet` 1.1 MB | | no | | | grew once by the Nifty 1000's 30 missing members (#615, first nightly run 23 Nov); a parquet, so each rebuild adds its full size to git's history |
 
 The Nifty 1000 is not in the historical-evidence set (4.5): the set's builder lists six indices by hand
 (`scripts/r2_historical_evidence_bootstrap.py:23-29`). Nothing reads the set, so this is noted, not proposed.

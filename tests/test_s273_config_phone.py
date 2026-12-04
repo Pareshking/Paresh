@@ -145,3 +145,16 @@ def test_a_configuration_section_break_stays_under_the_white_space_rule():
 def test_the_two_risk_sliders_stack_with_the_medium_gap():
     src = (ROOT / "src/ui/views/config_view.py").read_text(encoding="utf-8")
     assert 'lc, rc = st.columns(2, gap="medium", vertical_alignment="top")\n    new_sc = lc.slider(' in src
+
+
+def test_every_page_in_the_menu_is_laid_out_in_ci():
+    """S273: Configuration's verdicts ran past the box on a phone for weeks because CI's layout audit never opened the
+    page (nor the Guide). Every page in the app's menu gets a layout_audit.mjs line in the full validation."""
+    import re
+
+    app = (ROOT / "app.py").read_text(encoding="utf-8")
+    pages = set(re.findall(r'st\.Page\(_page_\w+, title="[^"]+", url_path="([^"]+)"\)', app)) | {""}  # "" = Dashboard
+    assert {"configuration", "guide", "actions"} <= pages
+    wf = (ROOT / ".github/workflows/v1-full-validation.yml").read_text(encoding="utf-8")
+    audited = set(re.findall(r"node scripts/layout_audit\.mjs \"?http://localhost:8501/(\w*)", wf))
+    assert pages <= audited, f"pages with no layout audit in CI: {sorted(pages - audited)}"

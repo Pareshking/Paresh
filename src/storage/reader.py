@@ -91,6 +91,18 @@ class R2DatasetReader:
         # resolve_current("prices/yahoo") then picked the raw pointer and failed
         # the dataset check. That is why the app was moved onto the raw archive
         # on 2026-09-22 instead of this being fixed.
+        if hasattr(type(self.archive), "list_prefixes"):
+            # The as_of folders alone, newest first, and the first that holds a pointer: listing every key
+            # (each day's pointer and every revision manifest) grew with the archive on the app's cold-start
+            # path (S264 C01-029). A folder with revisions but no pointer is passed over, as before; a pointer
+            # that fails its checks still raises. Ordered by the pointer's key, as the full listing was.
+            folders = (p[len(prefix):] for p in self.archive.list_prefixes(prefix))
+            days = [f[:-1] for f in folders if f.endswith("/") and AS_OF.fullmatch(f[:-1])]
+            for day in sorted(days, key=lambda d: f"{d}/current.json", reverse=True):
+                key = f"{prefix}{day}/current.json"
+                if self.archive.exists(key):
+                    return self._resolve_pointer(key, expected_dataset=dataset)
+            raise FileNotFoundError(f"no current R2 pointer for dataset {dataset}")
         candidates = sorted(
             key for key in self.archive.list_keys(prefix)
             if _CURRENT_POINTER.fullmatch(key[len(prefix):])

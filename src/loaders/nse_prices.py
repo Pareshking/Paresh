@@ -799,6 +799,10 @@ def middle_close(symbols: Iterable[str]) -> pd.DataFrame | None:
             return None
         out, _report = adjusted_close(data["closes"], data["actions"], symbols,
                                       notes=data["notes"])
-    except Exception:
+    except Exception as exc:  # noqa: BLE001 - a middle source must never take the app down
+        # Said, so a broken middle source (a schema change in actions.parquet, a bad notes.json)
+        # is not a silent fall to Screener alone (S264 C02-025).
+        from src.core.logger import logger
+        logger.warning("NSE middle source unusable (%s: %s); ranking on Screener alone.", type(exc).__name__, exc)
         return None
     return out if not out.empty else None

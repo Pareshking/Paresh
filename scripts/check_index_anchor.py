@@ -37,6 +37,7 @@ FILES = {"nifty_50": "ind_nifty50list.csv", "nifty_next_50": "ind_niftynext50lis
 NOT_ON = {"nifty_1000": ("nsearchives",)}
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # src/ (http_headers), however the script is started
 from src.core.http_headers import GENERIC as UA  # noqa: E402
+from src.engine.membership import coverage, members_on  # noqa: E402
 
 
 class AnchorError(RuntimeError):
@@ -44,10 +45,13 @@ class AnchorError(RuntimeError):
 
 
 def current_members(history: dict, index: str) -> set[str]:
+    """The history's latest members, replayed by `membership.members_on` (S264 C10-042).
+
+    The raw record, as the daily sync diffs it (members_on's default), on the last date the
+    history answers for, so every recorded change is applied, as before.
+    """
     entry = history["indices"][index]
-    state = set(entry["baseline"]["symbols"])
-    for change in entry["changes"]:
-        state = (state - set(change["removed"])) | set(change["added"])
+    state = members_on(entry, coverage(entry)[1])
     return {s for s in state if not s.startswith("DUMMY")}
 
 

@@ -28,6 +28,9 @@ import sys
 from datetime import datetime, timedelta
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # src/ (membership), however the script is started
+from src.engine.membership import members_on  # noqa: E402
+
 HISTORY = Path(__file__).resolve().parents[1] / "data" / "membership_history.json"
 SYMBOLCHANGE = Path(__file__).resolve().parents[1] / "data" / "reference" / "nse" / "symbolchange.csv"
 
@@ -92,17 +95,12 @@ def _entry(history: dict, index: str) -> dict:
 
 
 def members(history: dict, index: str, on: str) -> set[str] | None:
-    """Members on `on` (YYYY-MM-DD), in the history's symbols; None before the index's first recorded date."""
+    """Members on `on` (YYYY-MM-DD), in the history's symbols; None before the index's first recorded date.
+
+    The one replay of the ledger, `membership.members_on`, as the backtest's (S264 C11-023).
+    """
     entry = _entry(history, index)
-    base = entry["baseline"]
-    if on < base["date"]:
-        return None
-    state = set(base["symbols"])
-    for change in entry["changes"]:
-        if change["date"] > on:
-            break
-        state = (state - set(change["removed"])) | set(change["added"])
-    return state
+    return members_on({"baseline": entry["baseline"], "changes": entry["changes"]}, on)
 
 
 def symbol_on(history: dict, symbol: str, on: str) -> str:

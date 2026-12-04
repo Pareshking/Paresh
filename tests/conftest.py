@@ -176,6 +176,13 @@ def _r2_reached():
 
 
 @pytest.fixture(autouse=True)
+def _no_real_browser_for_nse(monkeypatch):
+    """A test that simulates an NSE refusal never starts a real Chromium (src/core/nse_web, S268); the
+    tests of the browser fallback itself turn it on and pass a fake launcher."""
+    monkeypatch.setenv("NSE_BROWSER_FALLBACK", "0")
+
+
+@pytest.fixture(autouse=True)
 def _fresh_record_memo():
     """record_run's per-render memo (model_record._RUN_MEMO) starts empty in every test."""
     from src.engine import model_record

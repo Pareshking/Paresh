@@ -23,7 +23,9 @@ then reports:
 Writes report.md (also the job summary), summary.json and CSV detail to --out.
 With --fail-on-limits the exit code is 1 when a count is worse than its known
 baseline (scripts/audit_limits.py, HISTORY_LIMITS; S47), after the report is
-written, so the job still publishes it.
+written, so the job still publishes it. It is 1 as well, flag or not, when a
+session R2 holds could not be read after the retries: the report names them
+and counts them apart (S264 C11-034).
 """
 
 from __future__ import annotations
@@ -50,13 +52,7 @@ CLOSED = "nse/closed_days"
 SETTLE_DAYS = 7
 
 
-def weekdays(start: date, end: date) -> list[date]:
-    out, d = [], start
-    while d <= end:
-        if d.weekday() < 5:
-            out.append(d)
-        d += timedelta(days=1)
-    return out
+weekdays = nh.weekdays     # every Monday to Friday, one copy (S264 C02-017)
 
 
 def missing_weekdays(held: set[date], closed: set[date], start: date, end: date) -> list[date]:
@@ -155,8 +151,21 @@ def read_actions(reader, archive, since: date, until: date, *,
     return nh.merge_actions(bc_rows, lists)
 
 
+def unread_sessions(held: set[date], prices: pd.DataFrame) -> list[date]:
+    """Sessions R2 holds whose price rows read_history could not read (after its retries)."""
+    read = set(pd.to_datetime(prices["date"]).dt.date) if len(prices) else set()
+    return sorted(set(held) - read)
+
+
 def audit(prices: pd.DataFrame, actions: pd.DataFrame, held: set[date], closed: set[date],
-          since: date, until: date) -> dict:
+          since: date, until: date, unread: list[date] | tuple = ()) -> dict:
+    """The four sections of the report.
+
+    `unread` are sessions R2 holds that could not be read. They are counted apart
+    (S264 C11-034): not in the sessions per year, not as missing weekdays (R2 has
+    them), and the session after one is not called a gap day, which its previous
+    close would otherwise make it.
+    """
     from src.loaders import nse_prices as npx
     from src.loaders.nse_identity import auto_renames
 
@@ -167,6 +176,11 @@ def audit(prices: pd.DataFrame, actions: pd.DataFrame, held: set[date], closed: 
     factors.index = close.index
     jumps = na.unexplained_jumps(close, factors)
     gaps = na.gap_days(close, w["prev_close"].set_axis(close.index))
+    unread = sorted(set(unread))
+    if unread and len(gaps):
+        idx = close.index
+        after = {idx[i] for i in idx.searchsorted([pd.Timestamp(u) for u in unread], side="right") if i < len(idx)}
+        gaps = gaps[~gaps.index.isin(list(after))]
     copies = na.copied_sessions(close, w["volume"].set_axis(close.index))
     from src.loaders.nse_calendar import impossible_sessions
 
@@ -175,7 +189,8 @@ def audit(prices: pd.DataFrame, actions: pd.DataFrame, held: set[date], closed: 
     refused: list[str] = []
     npx.chain_raw(close, factors, renames, refused)   # raw closes: the join is checked before adjusting
     return {
-        "per_year": pd.Series([d.year for d in held]).value_counts().sort_index(),
+        "per_year": pd.Series([d.year for d in set(held) - set(unread)]).value_counts().sort_index(),
+        "unread": unread,
         "missing": missing_weekdays(held, closed, since, until),
         "gap_days": gaps,
         "copies": copies,
@@ -199,8 +214,13 @@ def write(result: dict, out: Path, since: date, until: date) -> str:
 
     lines = [f"# NSE history audit {since} → {until}", "",
              f"{sum(result['per_year'])} sessions, {result['stocks']} stocks.", "",
-             "## 1. Coverage", "",
-             "| Year | Sessions |", "|---|---|"]
+             "## 1. Coverage", ""]
+    unread = result.get("unread", [])
+    if unread:
+        lines += [f"**Sessions on R2 that could not be read: {len(unread)}** — "
+                  f"{', '.join(str(d) for d in unread[:15])}. They are not counted as sessions, missing "
+                  "weekdays or gap days; this audit is incomplete until they are read.", ""]
+    lines += ["| Year | Sessions |", "|---|---|"]
     lines += [f"| {y} | {n} |" for y, n in result["per_year"].items()]
     lines += ["", f"**Weekdays neither held nor a known closed day: {len(result['missing'])}**"
               + (f" — first {', '.join(str(d) for d in result['missing'][:15])}" if result["missing"] else ""),
@@ -242,6 +262,7 @@ def write(result: dict, out: Path, since: date, until: date) -> str:
                                          if d <= until - timedelta(days=SETTLE_DAYS)]),
         "gap_days": int(len(result["gap_days"])),
         "copied_sessions": int(len(result.get("copies", ()))),
+        "unread_sessions": len(result.get("unread", [])),
         "calendar_flags": int(len(result.get("calendar", {}))),
         "actions": {k: int(n) for k, n in v["verdict"].value_counts().items()} if len(v) else {},
         "unexplained_jumps": int(len(j)), "renames": result["renames"],
@@ -270,12 +291,20 @@ def main(argv=None) -> int:
     closed = nh.r2_days(archive, CLOSED)
     print(f"R2 holds {len(held)} sessions in [{args.since}, {until}], {len(closed)} known closed days")
     prices = read_history(reader, sorted(held), args.workers)
+    unread = unread_sessions(held, prices)
     actions = read_actions(reader, archive, args.since, until)
     print(f"prices {len(prices):,} rows, actions {len(actions):,}")
-    result = audit(prices, actions, held, closed, args.since, until)
+    result = audit(prices, actions, held, closed, args.since, until, unread=unread)
     text = write(result, args.out, args.since, until)
     print(text)
-    return check_limits(args.out) if args.fail_on_limits else 0
+    limits = check_limits(args.out) if args.fail_on_limits else 0
+    if unread:
+        # As build_nse_long_prices does after the same read: an audit that could not read
+        # every session is not a clean one (S264 C11-034). The report is written first.
+        print(f"::error::{len(unread)} sessions on R2 could not be read "
+              f"({', '.join(map(str, unread[:5]))}); the audit is incomplete")
+        return 1
+    return limits
 
 
 def check_limits(out: Path, log=print) -> int:

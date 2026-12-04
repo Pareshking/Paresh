@@ -11,12 +11,17 @@ that session, read from R2 (nse/market_caps, written by nse_collect.py).
 
     python scripts/build_extra_universe.py            # only if due
     python scripts/build_extra_universe.py --force    # rebuild the current month
+
+A list more than NANOCAP_SHRINK_LIMIT shorter than the month before is refused (S264 C10-026): a partial
+market-cap file for the month-end session gave a short list, recorded point in time. --allow-shrink writes it
+once a person has checked the fall is real.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -34,6 +39,12 @@ HISTORY_PATH = ROOT / "data" / "nanocap_membership.json"
 TOTAL_MARKET = ROOT / "data" / "indices" / "ind_niftytotalmarket_list.csv"
 TV_FILE = ROOT / "data" / "nse_tv_classification.csv"
 EQUITY_LIST = ROOT / "data" / "reference" / "nse" / "equity_l.csv"   # scripts/sync_nse_reference.py
+# Decided by rule, owner to confirm (S264 C10-026): the most a month's list may fall against the month before.
+# The repository's feed rule (scripts/sync_nse_reference.SHRINK_LIMIT, 10%) is too tight here: the list is
+# every stock above a fixed market-cap floor, so it moves with the market, and a month like March 2020 (the
+# Nifty 500 down 24%, data/benchmarks.csv) can take a real 10-20% off it. On file the largest fall is 4%
+# (429 to 411, Sep to Oct 2026).
+NANOCAP_SHRINK_LIMIT = 0.20
 
 
 def _total_market() -> set[str]:
@@ -52,10 +63,19 @@ def _classification() -> dict[str, dict[str, str]]:
         ["TV_Sector", "TV_Industry"]].to_dict("index")
 
 
+def _replace(write, path: Path) -> None:
+    """`write(tmp)` beside `path`, then put it in place: an interrupted run leaves the old file whole."""
+    tmp = path.with_name(path.name + ".tmp")
+    write(tmp)
+    os.replace(tmp, path)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--allow-shrink", action="store_true",
+                    help=f"write a list more than {NANOCAP_SHRINK_LIMIT * 100:.0f}%% shorter than last month's")
     args = ap.parse_args(argv)
 
     from src.storage.r2 import R2Archive, R2Config
@@ -85,10 +105,17 @@ def main(argv: list[str] | None = None) -> int:
         print(f"::error::NANOCAP the market caps for {day} gave an empty list; keeping the old one")
         return 1
 
-    LIST_PATH.parent.mkdir(parents=True, exist_ok=True)
-    listed.to_csv(LIST_PATH, index=False)
-
     previous = [v for k, v in sorted(months.items()) if k < day.isoformat()]
+    last_count = len(previous[-1]["symbols"]) if previous else 0
+    if last_count and len(listed) < last_count * (1 - NANOCAP_SHRINK_LIMIT) and not args.allow_shrink:
+        print(f"::error::NANOCAP the market caps for {day} gave {len(listed)} stocks against {last_count} the "
+              f"month before, more than {NANOCAP_SHRINK_LIMIT:.0%} fewer (a partial market-cap file?); keeping "
+              f"the old list. --allow-shrink writes it once the fall is checked.")
+        return 1
+
+    LIST_PATH.parent.mkdir(parents=True, exist_ok=True)
+    _replace(lambda tmp: listed.to_csv(tmp, index=False), LIST_PATH)
+
     before = set(previous[-1]["symbols"]) if previous else set()
     now = list(listed["Symbol"])
     unclassified = int((listed["Industry"] == xu.UNCLASSIFIED).sum())
@@ -98,7 +125,7 @@ def main(argv: list[str] | None = None) -> int:
         "unclassified": unclassified,
         "symbols": now,
     }
-    HISTORY_PATH.write_text(json.dumps(history, indent=1) + "\n", encoding="utf-8")
+    _replace(lambda tmp: tmp.write_text(json.dumps(history, indent=1) + "\n", encoding="utf-8"), HISTORY_PATH)
 
     joined, left = sorted(set(now) - before), sorted(before - set(now))
     print(f"NANOCAP built from {day} market caps: {len(now)} stocks "

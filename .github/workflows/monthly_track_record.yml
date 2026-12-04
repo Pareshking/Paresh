@@ -2,11 +2,12 @@ name: Monthly Track Record Freeze
 
 on:
   schedule:
-    # 19:00 UTC = 00:30 IST, on the 1st through 5th of each month. The 1st is the first
-    # try: NSE's closes for that day are on R2 by then, and a month closes the day
-    # the first session of the next one is on file.
+    # 19:00 UTC = 00:30 IST, on the 1st through 5th of each month in UTC (the 2nd
+    # to the 6th in IST). The 1st is the first try: NSE's closes for that day are
+    # on R2 by then, and a month closes the day the first session of the next one
+    # is on file.
     #
-    # It runs on FOUR days, not one, and that is deliberate. The job needs the
+    # It runs on FIVE days, not one, and that is deliberate. The job needs the
     # previous month's final session to be present in the price history, and
     # the 1st can fall on a weekend, a holiday, or a day the daily sync missed.
     # Re-running is free: finalize_months only ever ADDS months it has not
@@ -229,38 +230,15 @@ jobs:
 
       - name: Commit the ledger
         run: |
-          git config --global user.name 'github-actions[bot]'
-          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
           # data/nse_prices/closes.parquet is not in git (.gitignore): it is published above.
           git add data/track_record*.json data/record_books.json data/book_exposure.csv data/former_member_prices.parquet data/former_member_prices.json data/nse_prices/actions.parquet data/nse_prices/notes.json
-          if git diff --staged --quiet; then
-            echo "No new closed months; ledger unchanged."
-            exit 0
-          fi
-          git commit -m "chore(track-record): freeze closed month(s) [skip ci]"
-          # Same rebase-and-retry as the daily sync: a plain push loses the
-          # whole update if anything lands on main while this runs.
-          for i in 1 2 3 4 5; do
-            if git push; then
-              echo "Pushed."
-              exit 0
-            fi
-            echo "Push failed (attempt $i); rebasing onto origin/main."
-            git fetch origin main
-            git rebase origin/main || {
-              # The ledger is append-only, so on a conflict this run's version
-              # is the one carrying the new month. Keep it and continue. In a
-              # rebase that is --theirs (--ours is origin/main).
-              # The former-member prices too (S263 B12): the daily sync rebuilds the same file in another group, and
-              # the freeze keeps the copy its months were priced on, so the record and the file agree.
-              git checkout --theirs -- data/track_record*.json data/record_books.json data/former_member_prices.parquet data/former_member_prices.json 2>/dev/null || true
-              git add data/track_record*.json data/record_books.json data/former_member_prices.parquet data/former_member_prices.json
-              GIT_EDITOR=true git rebase --continue || git rebase --abort
-            }
-            sleep $((i * 5))
-          done
-          echo "::error::Could not push the track record after 5 attempts."
-          exit 1
+          # On a rebase conflict, this run's copy of the ledger, which is append-only, so this run's carries
+          # the new month; and of the former-member prices (S263 B12): the daily sync rebuilds the same file,
+          # and the freeze keeps the copy its months were priced on, so the record and the file agree. A
+          # conflict on any other file it commits stops the push.
+          bash scripts/commit_and_push.sh -m "chore(track-record): freeze closed month(s) [skip ci]" \
+            --what "the track record" \
+            'data/track_record*.json' data/record_books.json data/former_member_prices.parquet data/former_member_prices.json
 
       # S185: every month this run froze is replayed from the bundle it published
       # (record/freezes/<system> on R2) and checked against its ledger row and

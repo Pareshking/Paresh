@@ -28,6 +28,8 @@ from collections.abc import Sequence
 import numpy as np
 import pandas as pd
 
+from src.core.config import DEFAULT_LOOKBACK_WEIGHTS
+
 from src.engine.rank_history import snapshots
 
 TOP_FRACTION = 0.2
@@ -55,7 +57,7 @@ def _complete(day: pd.Timestamp) -> bool:
 
 
 def monthly_spreads(prices: pd.DataFrame, membership=None, *, first_month: pd.Period | None = None,
-                    config_weights: Sequence[float] = (0.10, 0.30, 0.30, 0.20, 0.10)) -> pd.DataFrame:
+                    config_weights: Sequence[float] = tuple(DEFAULT_LOOKBACK_WEIGHTS)) -> pd.DataFrame:
     """One row per month: `month` (the month the return is earned in), `date`
     (the formation month-end before it), the top and bottom fifth returns (%),
     the spread (points) and the count of stocks scored.
@@ -106,7 +108,7 @@ def monthly_spreads(prices: pd.DataFrame, membership=None, *, first_month: pd.Pe
 
 def latest_qualified(prices: pd.DataFrame, membership=None, *,
                      first_month: pd.Period | None = None,
-                     config_weights: Sequence[float] = (0.10, 0.30, 0.30, 0.20, 0.10)) -> dict | None:
+                     config_weights: Sequence[float] = tuple(DEFAULT_LOOKBACK_WEIGHTS)) -> dict | None:
     """The newest month-end's qualified share, with no next month needed.
 
     `monthly_spreads` can only write a month once the following month has

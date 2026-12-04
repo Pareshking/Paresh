@@ -77,6 +77,7 @@ def test_screener_sync_keeps_source_identity_and_r2_credentials():
 
 def test_publisher_uses_content_identity_for_same_date_conflict(tmp_path, monkeypatch):
     from scripts import r2_publish
+    from src.storage import publish as storage_publish   # publish() lives here (S264 C12-016)
 
     frame = pd.DataFrame(
         {"Symbol": ["AAA", "BBB"], "Close": [100.0, 200.0]},
@@ -103,8 +104,8 @@ def test_publisher_uses_content_identity_for_same_date_conflict(tmp_path, monkey
             return self.keys[key]
 
     archive = FakeArchive(None)
-    monkeypatch.setattr(r2_publish, "R2Archive", lambda _config: archive)
-    monkeypatch.setattr(r2_publish.R2Config, "from_env", classmethod(lambda cls: None))
+    monkeypatch.setattr(storage_publish, "R2Archive", lambda _config: archive)
+    monkeypatch.setattr(storage_publish.R2Config, "from_env", classmethod(lambda cls: None))
 
     r2_publish.publish(
         path,
@@ -133,6 +134,7 @@ def test_publisher_preserves_same_date_different_bytes_as_new_revision(tmp_path,
     import json
 
     from scripts import r2_publish
+    from src.storage import publish as storage_publish   # publish() lives here (S264 C12-016)
 
     path = tmp_path / "prices.parquet"
 
@@ -163,8 +165,8 @@ def test_publisher_preserves_same_date_different_bytes_as_new_revision(tmp_path,
             assert self.keys[key] == Path(path).read_bytes()
 
     archive = FakeArchive(None)
-    monkeypatch.setattr(r2_publish, "R2Archive", lambda _config: archive)
-    monkeypatch.setattr(r2_publish.R2Config, "from_env", classmethod(lambda cls: None))
+    monkeypatch.setattr(storage_publish, "R2Archive", lambda _config: archive)
+    monkeypatch.setattr(storage_publish.R2Config, "from_env", classmethod(lambda cls: None))
 
     r2_publish.publish(
         path,
@@ -206,6 +208,7 @@ def test_publisher_preserves_same_date_different_bytes_as_new_revision(tmp_path,
 
 def test_publisher_retries_identical_revision_idempotently(tmp_path, monkeypatch):
     from scripts import r2_publish
+    from src.storage import publish as storage_publish   # publish() lives here (S264 C12-016)
 
     path = tmp_path / "prices.parquet"
     pd.DataFrame(
@@ -233,8 +236,8 @@ def test_publisher_retries_identical_revision_idempotently(tmp_path, monkeypatch
             assert self.keys[key] == Path(path).read_bytes()
 
     archive = FakeArchive(None)
-    monkeypatch.setattr(r2_publish, "R2Archive", lambda _config: archive)
-    monkeypatch.setattr(r2_publish.R2Config, "from_env", classmethod(lambda cls: None))
+    monkeypatch.setattr(storage_publish, "R2Archive", lambda _config: archive)
+    monkeypatch.setattr(storage_publish.R2Config, "from_env", classmethod(lambda cls: None))
 
     r2_publish.publish(
         path, dataset="prices/screener", source="screener",
@@ -252,6 +255,7 @@ def test_publisher_retries_identical_revision_idempotently(tmp_path, monkeypatch
 
 def test_r2_publisher_performs_post_publication_readback(monkeypatch, tmp_path):
     from scripts import r2_publish
+    from src.storage import publish as storage_publish   # publish() lives here (S264 C12-016)
 
     path = tmp_path / "prices.parquet"
     pd.DataFrame(
@@ -280,8 +284,8 @@ def test_r2_publisher_performs_post_publication_readback(monkeypatch, tmp_path):
             assert self.keys[key] == Path(path).read_bytes()
 
     archive = FakeArchive(None)
-    monkeypatch.setattr(r2_publish, "R2Archive", lambda _config: archive)
-    monkeypatch.setattr(r2_publish.R2Config, "from_env", classmethod(lambda cls: None))
+    monkeypatch.setattr(storage_publish, "R2Archive", lambda _config: archive)
+    monkeypatch.setattr(storage_publish.R2Config, "from_env", classmethod(lambda cls: None))
 
     r2_publish.publish(
         path, dataset="prices/screener", source="screener",
@@ -298,6 +302,7 @@ def test_r2_publisher_performs_post_publication_readback(monkeypatch, tmp_path):
 
 def test_r2_publisher_fails_on_pointer_mismatch(monkeypatch, tmp_path):
     from scripts import r2_publish
+    from src.storage import publish as storage_publish   # publish() lives here (S264 C12-016)
 
     path = tmp_path / "prices.parquet"
     pd.DataFrame(
@@ -324,8 +329,8 @@ def test_r2_publisher_fails_on_pointer_mismatch(monkeypatch, tmp_path):
             assert self.keys[key] == Path(path).read_bytes()
 
     archive = FakeArchive(None)
-    monkeypatch.setattr(r2_publish, "R2Archive", lambda _config: archive)
-    monkeypatch.setattr(r2_publish.R2Config, "from_env", classmethod(lambda cls: None))
+    monkeypatch.setattr(storage_publish, "R2Archive", lambda _config: archive)
+    monkeypatch.setattr(storage_publish.R2Config, "from_env", classmethod(lambda cls: None))
 
     with pytest.raises(RuntimeError, match="current pointer verification failed"):
         r2_publish.publish(

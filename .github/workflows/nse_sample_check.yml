@@ -33,7 +33,7 @@ jobs:
           python-version-file: .python-version
           cache: pip
       - name: Install dependencies
-        run: pip install -r requirements.txt pytest
+        run: pip install -r requirements.txt pytest==9.2.0
       - name: Unit tests
         run: python -m pytest -q tests/test_nse_sample_check.py tests/test_nse_bundle.py
       - name: Fetch the calendar and the sources to check against

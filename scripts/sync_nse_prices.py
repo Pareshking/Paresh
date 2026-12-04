@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import tempfile
 from datetime import date, timedelta
@@ -180,14 +181,27 @@ def refresh(directory: Path = npx.DIR) -> int:
         return 1
     print(f"actions before: {tally(data['actions'])}")
     print(f"actions after:  {tally(acts)}")
-    acts.to_parquet(Path(directory) / "actions.parquet", compression="zstd")
+    _put({"actions.parquet": acts}, Path(directory))
     return 0
+
+
+def _put(frames: dict[str, pd.DataFrame], directory: Path) -> None:
+    """Write each frame beside its file, then put them all in place (S264 C07-033).
+
+    Written in place, an interrupted run left a cut-off parquet, or new closes beside old actions; actions
+    are applied on load, so a missed split moved raw closes, and the 750's record is struck on these files.
+    Every file is written in full before the first is replaced."""
+    tmp = {}
+    for name, frame in frames.items():
+        tmp[name] = directory / f".{name}.tmp"
+        frame.to_parquet(tmp[name], compression="zstd")
+    for name, path in tmp.items():
+        os.replace(path, directory / name)
 
 
 def write(closes: pd.DataFrame, actions: pd.DataFrame, directory: Path = npx.DIR) -> None:
     directory.mkdir(parents=True, exist_ok=True)
-    closes.sort_index().astype("float32").to_parquet(directory / "closes.parquet", compression="zstd")
-    actions.to_parquet(directory / "actions.parquet", compression="zstd")
+    _put({"closes.parquet": closes.sort_index().astype("float32"), "actions.parquet": actions}, directory)
 
 
 def special(notes: dict) -> list[date]:
@@ -220,9 +234,9 @@ def merge_sessions(closes: pd.DataFrame, actions: pd.DataFrame, prices: pd.DataF
     wide.index = pd.DatetimeIndex(wide.index)
     # A Nifty 1000 member joins only by --backfill (whole span); once on file it is extended.
     # A column already on file is never dropped, history included (S263 C-F2): a stock that leaves today's lists
-    # keeps the closes a past month's book or replay was priced on.
-    base = set(needed(notes))
-    cols = sorted(set(closes.columns) | {s for s in needed(notes, nifty_1000=True) if s in base and s in wide.columns})
+    # keeps the closes a past month's book or replay was priced on. needed() is read once: a second call with
+    # nifty_1000=True, intersected with this one, added nothing for two more index-list loads (S264 C07-033).
+    cols = sorted(set(closes.columns) | (set(needed(notes)) & set(wide.columns)))
     merged = pd.concat([closes.reindex(columns=cols), wide.reindex(columns=cols)]).sort_index()
     merged = merged[~merged.index.duplicated(keep="first")]
     acts = pd.concat([actions, keep_actions(new_actions, set(cols))], ignore_index=True)

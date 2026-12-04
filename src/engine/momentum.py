@@ -253,26 +253,31 @@ class MomentumEngine:
         atr_mult: float = 2.0,
         chand_mult: float = 3.0,
     ) -> pd.DataFrame:
-        """Vectorized ATR, 2xATR Stop Loss, and 3xATR Chandelier Exits."""
-        prev_close = self.close.shift(1)
-        idx = self.high.index.intersection(self.low.index).intersection(prev_close.index)
-        h = self.high.reindex(idx)
-        lo = self.low.reindex(idx)
+        """Vectorized ATR, 2xATR Stop Loss, and 3xATR Chandelier Exits.
+
+        Every frame is cut at the last row with at least one real close. On a
+        partial trading day the last close row may be all-NaN (data pulled
+        before the close); the close was already read from the row before it,
+        but the ATR and the 22-row high were read from the partial row, so the
+        three figures came from two different days (S264 C05-009).
+        """
+        last = self.close.dropna(how="all").index[-1]
+        close, high, low = self.close.loc[:last], self.high.loc[:last], self.low.loc[:last]
+        prev_close = close.shift(1)
+        idx = high.index.intersection(low.index).intersection(prev_close.index)
+        h = high.reindex(idx)
+        lo = low.reindex(idx)
         pc = prev_close.reindex(idx)
         tr = np.maximum(np.maximum((h - lo).values, (h - pc).abs().values), (lo - pc).abs().values)
-        tr = pd.DataFrame(tr, index=idx, columns=self.high.columns)
+        tr = pd.DataFrame(tr, index=idx, columns=high.columns)
 
         atr = tr.rolling(period, min_periods=max(period - 2, 5)).mean()
         latest_atr = atr.iloc[-1]
-        # Use the last row that has at least one real close. On a partial trading
-        # day self.close.iloc[-1] may be all-NaN (data pulled before the close),
-        # which turns ATR%, Stop Loss, and Chandelier Exit all NaN even though
-        # the prior day's data is complete and usable.
-        latest_close = self.close.dropna(how="all").iloc[-1]
+        latest_close = close.iloc[-1]
         atr_pct = (latest_atr / latest_close.replace(0, np.nan)) * 100
 
         stop_loss = (latest_close - atr_mult * latest_atr).clip(lower=0)
-        hi_22 = self.high.iloc[-22:].max()
+        hi_22 = high.iloc[-22:].max()
         chand_exit = (hi_22 - chand_mult * latest_atr).clip(lower=0)
 
         return pd.DataFrame(
@@ -356,7 +361,7 @@ class MomentumEngine:
         # those 70 sessions, sat 0.0% below it, ranked #1, and passed a gate the
         # backtest would have excluded it from. Fewer prints made the gate
         # EASIER, which points the bias at recent listings.
-        # The calendar year, from the last session on or before the date a year back (owner, 24 Nov
+        # The last 365 days, rolling, from the last session on or before the date a year back (owner, 24 Nov
         # 2026: "Use calendar date everywhere"; it was the last 252 rows).
         from src.engine.calendar_momentum import year_window_start
         _win = high_src.iloc[year_window_start(high_src.index, len(high_src) - 1):]

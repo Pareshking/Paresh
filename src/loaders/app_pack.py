@@ -162,10 +162,19 @@ def refresh(reader=None, *, force: bool = False) -> str | None:
 
     Never raises. No keys, or no pack published yet: the committed files serve, with no note. R2
     configured but failing, or a pack that fails its check: the committed files serve and the
-    pages' foot line names the backup copy (app_source.UNREACHED, S174 D3)."""
+    pages' foot line names the backup copy (app_source.UNREACHED, S174 D3) -- unless a pack is
+    already held, which then keeps serving and is said to (S264 C02-003: the foot line named the
+    committed files while the pages read the earlier pack).
+
+    Once a pack is held, one thread asks R2 at a time and the others carry on with the held pack
+    rather than wait on that network call (S264 C02-003: every page thread waited on the lock).
+    """
     from src.loaders import app_source
 
-    with _LOCK:
+    held = _STATE["dir"] is not None
+    if not _LOCK.acquire(blocking=not held):
+        return _STATE["revision"]
+    try:
         now = time.monotonic()
         if not force and _STATE["checked"] and now - _STATE["checked"] < REFRESH_S:
             return _STATE["revision"]
@@ -191,10 +200,17 @@ def refresh(reader=None, *, force: bool = False) -> str | None:
             app_source.UNREACHED.discard(LABEL)
             return _STATE["revision"]
         except Exception as exc:  # noqa: BLE001 - a page must never fail on the pack
+            if _STATE["dir"] is not None:
+                logger.warning("App pack refresh failed (%s: %s); keeping pack %s.",
+                               type(exc).__name__, exc, str(_STATE["revision"])[:16])
+                app_source.record(LABEL, "r2")
+                return _STATE["revision"]
             logger.info("App pack unavailable (%s: %s); using the committed files.", type(exc).__name__, exc)
             app_source.UNREACHED.add(LABEL)
             app_source.record(LABEL, "release")
             return _STATE["revision"]
+    finally:
+        _LOCK.release()
 
 
 def _rel(path) -> str | None:

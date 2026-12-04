@@ -291,7 +291,9 @@ def load_events(path: str | Path = LOG_PATH,
     """
     import json
 
-    p = Path(path)
+    # The app-pack copy first, then the check: a pack holding the log where the
+    # checkout does not used to read as no log at all (S264 C04-036 b).
+    p = Path(_pack(path))
     if not p.exists():
         # Not an error -- a repo with no flagged actions is legitimate -- but it
         # must never be indistinguishable from the log failing to resolve.
@@ -301,7 +303,7 @@ def load_events(path: str | Path = LOG_PATH,
         )
         return []
     try:
-        with Path(_pack(p)).open(encoding="utf-8") as fh:
+        with p.open(encoding="utf-8") as fh:
             log = json.load(fh)
     except (ValueError, OSError) as exc:
         # Same stakes as the missing-file case above, and it used to be silent:

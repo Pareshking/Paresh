@@ -214,6 +214,7 @@ def from_screener(store: pd.DataFrame) -> PriceFrames | None:
         )
         metrics.note("price_source_rejected", "screener_too_short")
         return None
+    drop_before_relisting(close, volume)
     read_renamed(close, volume)
 
     return PriceFrames(
@@ -224,6 +225,45 @@ def from_screener(store: pd.DataFrame) -> PriceFrames | None:
             "ATR, stop loss and chandelier exit unavailable without a high and low",
         ],
     )
+
+
+# A gap of more than a year between two of a stock's Screener prints is a new listing, not a halt
+# (S264 X00-013). Screener reuses a company page across a delisting or a resolution, so the prints
+# before such a gap are another listing's: PIRAMALFIN's 247 prints of 2016-2021 equal NSE's DHFL
+# closes to the paisa, HEXT's 215 equal HEXAWARE's, ORCHPHARMA's 148 ORCHIDPHAR's (before its
+# resolution) and SWANDEF's 355 RNAVAL's (store of 1 Dec 2026, 10 stocks with such a gap). No
+# ranking window reaches across a year, but the counts do: the 50D EMA's 30 prints, the short-history
+# flag and the stock page's All chart counted or drew the other listing.
+NEW_LISTING_GAP_DAYS = 365
+
+
+def drop_before_relisting(close: pd.DataFrame, volume: pd.DataFrame | None,
+                          gap_days: int = NEW_LISTING_GAP_DAYS) -> dict[str, pd.Timestamp]:
+    """Blank, in place, each stock's prints before its last gap of more than `gap_days` days.
+
+    `close` and `volume` are from_screener's own frames, never the shared store. Returns
+    {symbol: the first print kept}; a stock with no such gap is left as it is."""
+    if close is None or close.empty:
+        return {}
+    days = pd.DatetimeIndex(close.index).values.astype("datetime64[D]").astype(np.int64)
+    valid = close.notna().to_numpy()
+    cut: dict[str, pd.Timestamp] = {}
+    for j, sym in enumerate(close.columns):
+        pos = np.flatnonzero(valid[:, j])
+        if len(pos) < 2:
+            continue
+        jumps = np.flatnonzero(np.diff(days[pos]) > gap_days)
+        if len(jumps):
+            cut[sym] = pd.Timestamp(close.index[pos[jumps[-1] + 1]])
+    for sym, start in cut.items():
+        before = close.index < start
+        close.loc[before, sym] = np.nan
+        if volume is not None and sym in volume.columns:
+            volume.loc[before, sym] = np.nan
+    if cut:
+        logger.info("Screener prints before a gap of over a year dropped for %d stocks (another "
+                    "listing's history): %s", len(cut), ", ".join(sorted(map(str, cut))))
+    return cut
 
 
 # A renamed stock read across its two tickers (S272): the closes must agree on at least this many

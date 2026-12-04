@@ -46,9 +46,13 @@ def _paths(cache: Path, day: date) -> tuple[Path, Path, Path]:
 def fetch_days(days: Iterable[date], cache: Path, *, pause: float = 1.0,
                log: Callable[[str], None] = print) -> dict[str, int]:
     """Download and cache every day not already held. Stops cleanly if NSE
-    refuses (every later day would be refused too) and returns a tally."""
+    refuses (every later day would be refused too) and returns a tally.
+
+    A day is flagged "no bundle" only on NSE's 404. Any other answer (a 5xx, a corrupt zip) is
+    counted under "failed" and left unflagged, so read_cache lists it as missing and a later run
+    asks again; it used to be flagged as a holiday (S264 C02-021)."""
     cache.mkdir(parents=True, exist_ok=True)
-    tally = {"cached": 0, "fetched": 0, "no_bundle": 0, "blocked": 0}
+    tally = {"cached": 0, "fetched": 0, "no_bundle": 0, "blocked": 0, "failed": 0}
     session = requests.Session()
     for day in days:
         prices_p, actions_p, none_p = _paths(cache, day)
@@ -56,7 +60,7 @@ def fetch_days(days: Iterable[date], cache: Path, *, pause: float = 1.0,
             tally["cached"] += 1
             continue
         try:
-            files = nb.fetch_bundle(day, session=session)
+            files, why = nb.fetch_bundle_status(day, session=session)
         except nb.NSEBlocked as exc:
             tally["blocked"] += 1
             log(f"blocked: {exc}")
@@ -65,7 +69,10 @@ def fetch_days(days: Iterable[date], cache: Path, *, pause: float = 1.0,
             log(f"{day}: {type(exc).__name__}; will retry on the next run")
             time.sleep(pause * 3)
             continue
-        if files is None:
+        if files is None and why != "none":
+            tally["failed"] += 1
+            log(f"{day}: {why}; will retry on the next run")
+        elif files is None:
             none_p.write_text("holiday or not published\n")
             tally["no_bundle"] += 1
         else:

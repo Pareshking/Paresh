@@ -208,34 +208,46 @@ DATASETS: tuple[Dataset, ...] = (
 BY_FILE: dict[str, Dataset] = {d.file: d for d in DATASETS}
 
 
+def _day(value) -> pd.Timestamp | None:
+    """A normalised Timestamp, or None for a missing or blank date. NaT used to be returned as a
+    date (an empty JSON value, a file with no day rows), and NaT compares False with every day, so
+    a caller could read an empty file as current (S264 C01-016)."""
+    if value is None:
+        return None
+    ts = pd.Timestamp(value)
+    return None if pd.isna(ts) else ts.normalize()
+
+
 def read_date(path: str, how: str):
     """The last date a file holds (a normalised Timestamp), or None when it is missing or unreadable.
 
     how: "parquet" (the index), "dii_day" (nse_dii.csv's day rows), "month" (a month column), "book_month"
     (a fill's book month: the `date` column, the last ten days of a month counting as the next), a JSON key
-    (a date, or a list or mapping of dates: the newest), or a CSV column of dates."""
+    (a date, or a list or mapping of dates: the newest), or a CSV column of dates. A file that holds no
+    date answers None, as a missing one does."""
     try:
         if how == "parquet":
             idx = pd.read_parquet(path, columns=[]).index
-            return pd.Timestamp(idx.max()).normalize() if len(idx) else None
+            return _day(idx.max()) if len(idx) else None
         if str(path).endswith(".json"):
             with open(path, encoding="utf-8") as fh:
                 value = json.load(fh)[how]
             if isinstance(value, (list, dict)):
                 value = max(value) if value else None
-            return None if value is None else pd.Timestamp(value).normalize()
+            return _day(value)
         if how == "dii_day":
             d = pd.read_csv(path, usecols=["kind", "period"])
-            return pd.to_datetime(d.loc[d["kind"] == "day", "period"]).max().normalize()
+            return _day(pd.to_datetime(d.loc[d["kind"] == "day", "period"]).max())
         if how == "book_month":
             # The month a fill buys for: its own, or the next for a fill in a month's last ten days (S245).
             last = pd.to_datetime(pd.read_csv(path, usecols=["date"])["date"], errors="coerce").max()
             return None if pd.isna(last) else (last + pd.Timedelta(days=10)).normalize()
         if how == "month":
-            return pd.Period(pd.read_csv(path, usecols=["month"])["month"].astype(str).max(), "M").end_time.normalize()
+            months = pd.read_csv(path, usecols=["month"], dtype=str)["month"].dropna()
+            return pd.Period(months.max(), "M").end_time.normalize() if len(months) else None
         last = pd.to_datetime(pd.read_csv(path, usecols=[how])[how], errors="coerce").max()
         return None if pd.isna(last) else last.normalize()
-    except (OSError, ValueError, KeyError, TypeError):
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
         return None
 
 

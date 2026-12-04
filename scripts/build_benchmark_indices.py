@@ -22,8 +22,10 @@ NSE's bundle.
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 import time
+from pathlib import Path
 
 import pandas as pd
 import requests
@@ -72,8 +74,43 @@ def rows_for(key: str, slug: str, session: requests.Session, seed: bool) -> pd.D
     return bi.merge(*parts) if len(parts) == 2 else (parts[0] if parts else pd.DataFrame(columns=bi.FIELDS))
 
 
-def _finish(frame: pd.DataFrame, nse: pd.DataFrame, screener: pd.DataFrame | None = None) -> pd.DataFrame:
-    """Merge NSE's rows over everything, report disagreements, write the file."""
+def _keys(frame: pd.DataFrame) -> pd.MultiIndex:
+    return pd.MultiIndex.from_arrays([pd.to_datetime(frame["date"]).dt.normalize(), frame["index"].astype(str)])
+
+
+def unreadable(path: Path) -> bool:
+    """Whether `path` is on disk with rows that bi.read() could not use: cut off or corrupt, not absent."""
+    if not path.exists():
+        return False
+    try:
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            return sum(1 for line in fh if line.strip()) > 1
+    except OSError:
+        return True
+
+
+def write_guarded(frame: pd.DataFrame, start: pd.DataFrame | None, path: Path | None = None) -> bool:
+    """Write `frame` over the file unless it lacks a (date, index) row the file held (S264 C10-020).
+
+    `start` is what the file held when the run began, less the rows of sessions not yet closed. The file was
+    replaced with a plain write of whatever the run held, so a start read() could not use put Screener's last
+    400 days over the weekly seed. Written beside the file and then put in place.
+    """
+    path = path or bi.FILE
+    lost = _keys(start).difference(_keys(frame)) if start is not None and len(start) else []
+    if len(lost):
+        print(f"::error::{path.name} not written: this run's rows lack {len(lost)} of the {len(start)} "
+              f"(date, index) rows on file; the file is kept as it was.")
+        return False
+    tmp = path.with_name(path.name + ".tmp")
+    bi.write(frame, tmp)
+    os.replace(tmp, path)
+    return True
+
+
+def _finish(frame: pd.DataFrame, nse: pd.DataFrame, screener: pd.DataFrame | None = None,
+            start: pd.DataFrame | None = None) -> pd.DataFrame | None:
+    """Merge NSE's rows over everything, report disagreements, write the file (None: refused, not written)."""
     against = frame if screener is None else pd.concat([frame, screener], ignore_index=True)
     against = against[against["source"].astype(str).str.startswith("screener")]
     bad = bi.cross_check(nse, against) if not nse.empty else pd.DataFrame()
@@ -82,7 +119,8 @@ def _finish(frame: pd.DataFrame, nse: pd.DataFrame, screener: pd.DataFrame | Non
               f"({r.diff_pct:.2f}%); NSE's close is kept")
     print(f"NSE/Screener cross-check: {len(bad)} session(s) differ by more than {bi.CROSS_CHECK_PCT}%")
     frame = bi.merge(frame, nse)
-    bi.write(frame)
+    if not write_guarded(frame, start):
+        return None
     counts = frame["source"].value_counts()
     print("Rows by source: " + " ".join(f"{k}={int(counts.get(k, 0))}" for k in bi.SOURCE_RANK))
     return frame
@@ -96,15 +134,19 @@ def main(argv=None) -> int:
     mode.add_argument("--nse-only", action="store_true", help="merge NSE's store only; no Screener, no ETF check")
     args = ap.parse_args(argv)
 
-    frame = bi.read()
+    frame = bi.read(bi.FILE)
+    if frame.empty and unreadable(bi.FILE):
+        print(f"::error::{bi.FILE.name} has rows but none could be read (cut off or corrupt); nothing is "
+              f"written over it. Restore it from git and run again.")
+        return 1
     if not frame.empty:   # a row written before its session closed, by an earlier run
         frame = frame[[session_is_complete(pd.Timestamp(d).date()) for d in frame["date"]]]
+    start = frame                     # what the file held: no row of it may be lost (S264 C10-020)
     nse = bi.nse_rows(nse_indices.read_compact())
     if nse.empty:
         print("::warning::NSE's index store (data/nse_indices_history.parquet) is empty; Screener only.")
     if args.nse_only:
-        _finish(frame, nse)
-        return 0
+        return 0 if _finish(frame, nse, start=start) is not None else 1
 
     session = requests.Session()
     screener = []
@@ -123,7 +165,9 @@ def main(argv=None) -> int:
         frame = bi.merge(frame, new)
         last = new["date"].max()
         print(f"{name}: {len(new)} rows from Screener, last {pd.Timestamp(last):%d %b %Y}")
-    frame = _finish(frame, nse, pd.concat(screener, ignore_index=True) if screener else None)
+    frame = _finish(frame, nse, pd.concat(screener, ignore_index=True) if screener else None, start=start)
+    if frame is None:
+        return 1
 
     for key, (name, _slug, etf) in bi.SERIES.items():
         if not etf:

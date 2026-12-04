@@ -31,23 +31,22 @@ import numpy as np
 import pandas as pd
 
 from src.core.config import MODEL_BOOK_CAPITAL, SESSIONS_PER_YEAR
+from src.engine.book_exposure import SIZE_TIERS
+from src.engine.liquidity import WINDOW as VALUE_WINDOW   # the liquidity floor's 20 sessions (S264 C04-026)
 from src.engine.metrics import drawdown
 from src.loaders.app_pack import resolve as _pack
 
 WINDOW = 126
 MIN_SESSIONS = 60
 PARTICIPATION = 0.10
-VALUE_WINDOW = 20
 INDEX_DIR = Path(__file__).resolve().parents[2] / "data" / "indices"
-TIERS = (("Nifty 100", ("ind_nifty50list.csv", "ind_niftynext50list.csv")),
-         ("Midcap 150", ("ind_niftymidcap150list.csv",)),
-         ("Smallcap 250", ("ind_niftysmallcap250list.csv",)),
-         ("Microcap 250", ("ind_niftymicrocap250_list.csv",)),
-         # S194 L3 (owner, 23 Nov 2026): the Nifty 1000's other 250 are "Nano Cap", our own
-         # group (not an NSE index), last so a name in the four NSE lists keeps its NSE tier;
-         # a name outside the 1000 is "Ultra Nano Cap" (tier_of).
-         ("Nano Cap", ("ind_nifty1000_list.csv",)))
-NIFTY_1000_FILE = "ind_nifty1000_list.csv"
+# S194 L3 (owner, 23 Nov 2026): the Nifty 1000's other 250 are "Nano Cap", our own
+# group (not an NSE index), last so a name in the four NSE lists keeps its NSE tier;
+# a name outside the 1000 is "Ultra Nano Cap" (tier_of). The tiers, their files and their
+# order come from book_exposure's one table (S264 C04-026).
+TIERS = tuple((label, tuple(f for _s, lab, f, _k in SIZE_TIERS if lab == label))
+              for label in dict.fromkeys(lab for _s, lab, _f, _k in SIZE_TIERS))
+NIFTY_1000_FILE = next(f for _s, _lab, f, key in SIZE_TIERS if key == "nifty_1000")
 
 
 @dataclass(frozen=True)

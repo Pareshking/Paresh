@@ -68,7 +68,9 @@ def check(data: bytes, *, ledger: dict | None, books: dict) -> list[str]:
     row = (ledger or {}).get("months", {}).get(month)
     if row is None:
         failures.append(f"{system} {month}: no ledger row")
-    elif row.get("freeze_revision") not in (None, revision):
+    elif row.get("freeze_revision") is None:
+        failures.append(f"{system} {month}: the ledger row names no freeze_revision")
+    elif row.get("freeze_revision") != revision:
         failures.append(f"{system} {month}: ledger names revision {row.get('freeze_revision')}, "
                         f"bundle is {revision}")
     got = freeze_bundle.replay(bundle)
@@ -82,8 +84,10 @@ def check(data: bytes, *, ledger: dict | None, books: dict) -> list[str]:
             if got["ledger"][name] != row.get(name):
                 failures.append(f"{system} {month}: ledger {name} {row.get(name)!r}, "
                                 f"replay {got['ledger'][name]!r}")
-    stored = books.get(system, {}).get(month, {}).get("book", meta["book"])
-    diff = freeze_bundle.book_differences(stored, got["book"])
+    stored = books.get(system, {}).get(month, {}).get("book")
+    if stored is None:
+        failures.append(f"{system} {month}: no stored book in data/record_books.json")
+    diff = freeze_bundle.book_differences(meta["book"] if stored is None else stored, got["book"])
     if diff:
         failures.append(f"{system} {month}: book differs {json.dumps(diff)}")
     return failures

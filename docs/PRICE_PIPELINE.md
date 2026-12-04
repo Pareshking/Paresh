@@ -44,7 +44,7 @@ is NSE's exactly.
   cannot serve is recorded as pending (the run fails after publishing), and one that
   loses its history blocks publication. The same holds in every other step the 750
   goes through: SS weekly (already, by the membership record), the weekly fill
-  (`build_weekly_fill_extra.py --with-nifty-1000`), the long file
+  (`build_weekly_fill_extra.py`, whose default set holds them), the long file
   (`index_universe.RECORDED_ONLY` emptied), former-member prices
   (`sync_former_member_prices.nifty_1000_former`) and NSE's two-year closes (joined
   only by `sync_nse_prices.py --backfill`, run by hand from `nse_prices_backfill.yml`,

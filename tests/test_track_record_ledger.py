@@ -361,19 +361,87 @@ def test_a_partial_month_annualises_on_the_time_actually_elapsed():
     """Three days is 0.1 of a month, not a whole one.
 
     Counting it whole divides the return by more time than has passed and
-    understates the annualised figure.
+    understates the annualised figure. A year of closed months, so that there is
+    an annualised figure at all (S264 C05-002).
     """
+    year = {f"2026-{m:02d}": 0.01 for m in range(1, 13)}
+    led, _, _ = finalize_months(
+        empty_ledger(), _curve(year), _flat(), "cfg1", as_of=pd.Timestamp("2027-01-03"),
+    )
+    assert len(led["months"]) == 12
+    early = summary_stats(led, mtd=_mtd(period="2027-01", as_of="2027-01-03"))
+    late = summary_stats(led, mtd=_mtd(period="2027-01", as_of="2027-01-31"))
+
+    assert early["elapsed_months"] == pytest.approx(12 + 3 / 31)
+    assert late["elapsed_months"] == pytest.approx(13.0)
+    # Same return over less elapsed time annualises higher.
+    assert early["ann_return"] > late["ann_return"]
+    assert late["ann_return"] == pytest.approx((1.01 ** 12 * 1.02) ** (12 / 13) - 1)
+
+
+def test_under_a_year_there_is_no_annualised_figure():
+    """GIPS: a record shorter than a year is not annualised. One month of +8.2% is not "+157% a year"
+    (S264 C05-002); the figure appears once a year has elapsed, the running month's fraction included."""
     led, _, _ = finalize_months(
         empty_ledger(), _curve({"2026-01": 0.10, "2026-02": 0.05}), _flat(),
         "cfg1", as_of=pd.Timestamp("2026-03-03"),
     )
-    early = summary_stats(led, mtd=_mtd(as_of="2026-03-03"))
-    late = summary_stats(led, mtd=_mtd(as_of="2026-03-31"))
+    s = summary_stats(led, mtd=_mtd(as_of="2026-03-31"))
+    assert s["elapsed_months"] == pytest.approx(3.0)
+    assert s["ann_return"] is None and s["ann_bench"] is None
+    assert s["total_return"] == pytest.approx(1.10 * 1.05 * 1.02 - 1)   # the total still shows
 
-    assert early["elapsed_months"] == pytest.approx(2 + 3 / 31)
-    assert late["elapsed_months"] == pytest.approx(3.0)
-    # Same return over less elapsed time annualises higher.
-    assert early["ann_return"] > late["ann_return"]
+    eleven = {f"2026-{m:02d}": 0.01 for m in range(1, 12)}
+    led, _, _ = finalize_months(empty_ledger(), _curve(eleven), _flat(), "cfg1", as_of=pd.Timestamp("2026-12-03"))
+    assert summary_stats(led)["ann_return"] is None                                   # 11 months
+    assert summary_stats(led, mtd=_mtd(period="2026-12", as_of="2026-12-03"))["ann_return"] is None
+    whole = summary_stats(led, mtd=_mtd(period="2026-12", as_of="2026-12-31"))         # 12 months elapsed
+    assert whole["ann_return"] == pytest.approx(1.01 ** 11 * 1.02 - 1)
+
+
+def test_a_total_is_none_when_a_month_is_missing():
+    """A hole is no figure, not the months either side compounded (S264 C05-035)."""
+    assert compound([0.10, None]) is None
+    assert compound([0.10, float("nan")]) is None
+    assert compound([0.10, 0.05]) == pytest.approx(1.10 * 1.05 - 1)
+
+    led = {"months": {
+        "2026-01": {"strategy": 0.10, "benchmark": 0.02},
+        "2026-02": {"strategy": 0.05, "benchmark": None},
+        "2026-03": {"strategy": 0.01, "benchmark": 0.03},
+    }}
+    s = summary_stats(led)
+    assert s["total_return"] == pytest.approx(1.10 * 1.05 * 1.01 - 1)
+    assert s["bench_return"] is None and s["alpha"] is None
+
+    del led["months"]["2026-02"]                 # the ledger itself skips February
+    s = summary_stats(led)
+    assert s["total_return"] is None and s["bench_return"] is None
+
+
+def test_win_and_beat_rates_are_shares_of_the_months_both_sides_have():
+    """One hit rate (metrics.hit_rate), its basis named (S264 C05-003). A month with no strategy return
+    is left out of the beat rate, not counted as a month the benchmark won."""
+    from src.engine.metrics import hit_rate
+
+    assert hit_rate([0.1, -0.1, float("nan")]) == pytest.approx(0.5)
+    assert hit_rate([]) is None and hit_rate([float("nan")]) is None
+    assert hit_rate([0.02, None, -0.01], [0.01, 0.03, -0.02]) == pytest.approx(1.0)
+
+    led = {"months": {
+        "2026-01": {"strategy": 0.02, "benchmark": 0.01},
+        "2026-02": {"strategy": None, "benchmark": 0.03},
+        "2026-03": {"strategy": -0.01, "benchmark": -0.02},
+        "2026-04": {"strategy": 0.00, "benchmark": 0.01},
+    }}
+    s = summary_stats(led)
+    assert s["beat_rate"] == pytest.approx(2 / 3)       # Jan, Mar of Jan, Mar, Apr
+    assert s["win_rate"] == pytest.approx(1 / 3)        # Jan of Jan, Mar, Apr
+    assert s["positive_months"] == 1
+    assert s["rate_basis"] == "calendar months"
+    live = summary_stats(led, mtd=_mtd(period="2026-05", strategy=0.02, benchmark=0.01, as_of="2026-05-10"))
+    assert live["rate_basis"] == "calendar months, the month in progress included"
+    assert live["beat_rate"] == pytest.approx(3 / 4)
 
 
 def test_the_running_month_never_enters_the_ledger():

@@ -35,19 +35,7 @@ jobs:
         run: python scripts/build_momentum_health.py
       - name: Commit
         run: |
-          git config --global user.name 'github-actions[bot]'
-          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
           git add data/momentum_health.csv data/momentum_health_latest.json data/momentum_health_*.csv
-          if git diff --staged --quiet; then
-            echo "Unchanged."
-            exit 0
-          fi
-          git commit -m "chore(data): momentum health [skip ci]"
-          for i in 1 2 3 4 5; do
-            if git push; then echo "Pushed."; exit 0; fi
-            echo "Push failed (attempt $i); rebasing onto origin/main."
-            git fetch origin main
-            git rebase origin/main || { git rebase --abort; exit 1; }
-            sleep $((i * 5))
-          done
-          exit 1
+          bash scripts/commit_and_push.sh -m "chore(data): momentum health [skip ci]" \
+            --what "momentum health" \
+            data/momentum_health.csv data/momentum_health_latest.json 'data/momentum_health_*.csv'

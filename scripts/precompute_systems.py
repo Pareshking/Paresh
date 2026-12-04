@@ -47,8 +47,9 @@ def run(system: str) -> None:
     extra_list = xl.nifty_1000_members() if system == SYSTEM_1000 else xl.members()
     idx_info = xl.system_universe(system, base, extra_list)
     if idx_info.empty:
-        print(f"[{system}] no universe; skipping.")
-        return
+        # A failure, not a skip (S264 C11-032): a return left the table the cache step restored to be published
+        # as today's (the S85 pattern). main() notes it and drops that table.
+        raise RuntimeError("empty universe")
     symbols = idx_info["Symbol"].unique().tolist()
     core, extra = xl.split_symbols(system, idx_info)
 
@@ -61,8 +62,6 @@ def run(system: str) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--extra", default=None,
-                    help="ignored; kept so older workflow calls still parse")
     ap.add_argument("--system", action="append", choices=[SYSTEM_NANO, SYSTEM_COMBINED, SYSTEM_1000])
     args = ap.parse_args()
     for system in args.system or [SYSTEM_NANO, SYSTEM_COMBINED, SYSTEM_1000]:

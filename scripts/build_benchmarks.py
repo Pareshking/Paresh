@@ -25,9 +25,11 @@ See src/loaders/benchmark_store.py.
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 import time
 from datetime import date, timedelta
+from pathlib import Path
 
 import pandas as pd
 import requests
@@ -35,6 +37,7 @@ import requests
 from src.core.market_time import ist_now
 from src.loaders import benchmark_store as bs
 from src.loaders import nse_bundle
+from src.loaders.nse_history import weekdays as nse_weekdays
 
 DELAY_S = 1.5
 SEED_DAYS = 1825  # Screener's chart window for the seed (weekly beyond a year)
@@ -161,14 +164,8 @@ def bundle_reader(directory, fetch=nse_bundle.fetch_bundle):
     return _fetch
 
 
-def weekdays_between(start: date, end: date) -> list[date]:
-    """Every weekday from `start` to `end` inclusive."""
-    out, d = [], start
-    while d <= end:
-        if d.weekday() < 5:
-            out.append(d)
-        d += timedelta(days=1)
-    return out
+# Every weekday from `start` to `end` inclusive: nse_history's, one copy (S264 C02-017).
+weekdays_between = nse_weekdays
 
 
 def settled_only(frame: pd.DataFrame, now=None) -> pd.DataFrame:
@@ -189,15 +186,58 @@ def settled_only(frame: pd.DataFrame, now=None) -> pd.DataFrame:
     return frame[keep]
 
 
-def weekdays_after(last: date | None, today: date, limit: int) -> list[date]:
-    """Weekdays after `last` up to `today`, oldest first, at most `limit` (the newest)."""
-    start = (last + timedelta(days=1)) if last else today - timedelta(days=limit * 7 // 5 + 7)
-    out, d = [], start
-    while d <= today:
-        if d.weekday() < 5:
-            out.append(d)
-        d += timedelta(days=1)
-    return out[-limit:] if limit else []
+def days_to_ask(frame: pd.DataFrame, today: date, limit: int) -> list[date]:
+    """The NSE days this run asks for, oldest first, at most `limit` (S264 C10-021).
+
+    Every weekday after the newest NSE row, and every earlier weekday of the last `limit` weekdays' span that
+    has no row at all and NSE's holiday list does not rule out. Only the days after the newest NSE row were
+    asked: a weekday whose request raised was never asked again once a later day came in, and after a stall
+    longer than `limit` weekdays only the newest were asked, so the older ones were skipped for good. Oldest
+    first, a stall is filled a run at a time. A row from another source (Screener's daily year) is a close for
+    its date, as --backfill-from has it, so its date is not asked.
+    """
+    from src.loaders.nse_calendar import not_a_session
+
+    if not limit:
+        return []
+    last_nse = frame.index[frame["source"] == "nse"].max() if len(frame) else None
+    last = None if last_nse is None or pd.isna(last_nse) else last_nse.date()
+    since = today - timedelta(days=limit * 7 // 5 + 7)
+    after = weekdays_between(last + timedelta(days=1), today) if last else weekdays_between(since, today)
+    have = set(frame.index.date)
+    holes = [d for d in weekdays_between(since, last) if d not in have and not not_a_session(d)] if last else []
+    return sorted(set(after) | set(holes))[:limit]
+
+
+def unreadable(path: Path) -> bool:
+    """Whether `path` is on disk with rows that bs.read() could not use: cut off or corrupt, not absent."""
+    if not path.exists():
+        return False
+    try:
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            return sum(1 for line in fh if line.strip()) > 1
+    except OSError:
+        return True
+
+
+def write_guarded(frame: pd.DataFrame, start: pd.DataFrame, path: Path | None = None) -> bool:
+    """Write `frame` over the file unless it lacks a date the file held (S264 C10-020).
+
+    `start` is what the file held when the run began, less the rows the run rightly drops (an unsettled
+    Screener row). The file was replaced with a plain write of whatever the run held: from an empty start
+    (a file read() could not use) `--update` would put about a year of rows over daily history from 1999.
+    Written beside the file and then put in place, so an interrupted run leaves it whole.
+    """
+    path = path or bs.FILE
+    lost = start.index.difference(frame.index)
+    if len(lost):
+        print(f"::error::{path.name} not written: this run's rows lack {len(lost)} of the {len(start)} dates on "
+              f"file (from {lost.min():%Y-%m-%d} to {lost.max():%Y-%m-%d}); the file is kept as it was.")
+        return False
+    tmp = path.with_name(path.name + ".tmp")
+    bs.write(frame, tmp)
+    os.replace(tmp, path)
+    return True
 
 
 NSE_HISTORY = bs.FILE.parent / "nse_indices_history.parquet"
@@ -246,7 +286,12 @@ def main(argv=None) -> int:
     if not (args.seed or args.update or args.backfill_from or args.ss or args.kaggle or args.nse_history):
         ap.error("pass --seed, --update, --backfill-from, --ss, --kaggle and/or --nse-history")
 
-    frame = bs.read()
+    frame = bs.read(bs.FILE)
+    if frame.empty and unreadable(bs.FILE):
+        print(f"::error::{bs.FILE.name} has rows but none could be read (cut off or corrupt); nothing is "
+              f"written over it. Restore it from git and run again.")
+        return 1
+    start = frame                     # what the file held: no date of it may be lost (S264 C10-020)
     before = len(frame)
     if args.seed:
         frame = bs.merge(frame, screener_rows(SEED_DAYS))
@@ -261,9 +306,7 @@ def main(argv=None) -> int:
         except Exception as exc:  # noqa: BLE001  NSE and Screener still serve
             print(f"SS skipped: {type(exc).__name__}: {exc}")
     today = ist_now().date()
-    last_nse = frame.index[frame["source"] == "nse"].max() if len(frame) else None
-    last = None if last_nse is None or pd.isna(last_nse) else last_nse.date()
-    days = weekdays_after(last, today, args.nse_days)
+    days = days_to_ask(frame, today, args.nse_days)
     if days:
         frame = bs.merge(frame, nse_rows(days, fetch=nse_fetch))
     if args.backfill_from:
@@ -275,13 +318,16 @@ def main(argv=None) -> int:
         print(f"Backfill: {len(gaps)} weekdays with no row, newest first")
         if gaps:
             frame = bs.merge(frame, nse_rows(sorted(gaps), fetch=nse_fetch))
-            bs.write(frame)  # keep what was fetched even if a later step fails
+            if not write_guarded(frame, start):  # keep what was fetched even if a later step fails
+                return 1
     if args.update and not args.seed:
         # Anything NSE did not give (a refusal, a late bundle) from Screener's
         # last year; an NSE row for the same date still wins.
         try:
-            frame = settled_only(frame)
-            recent = settled_only(screener_rows(365))
+            now = ist_now()
+            frame = settled_only(frame, now=now)
+            start = settled_only(start, now=now)     # an unsettled row on file goes rightly
+            recent = settled_only(screener_rows(365), now=now)
             newest = frame.index.max() if len(frame) else None
             if newest is not None:
                 recent = recent[recent.index > newest]
@@ -291,7 +337,8 @@ def main(argv=None) -> int:
     if frame.empty:
         print("::error::no benchmark rows from NSE or Screener")
         return 1
-    bs.write(frame)
+    if not write_guarded(frame, start):
+        return 1
     counts = frame["source"].value_counts()
     print(f"BENCHMARKS rows={len(frame)} (+{len(frame) - before}) "
           + " ".join(f"{k}={int(counts.get(k, 0))}" for k in bs.SOURCE_RANK)

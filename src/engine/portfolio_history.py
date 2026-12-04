@@ -29,23 +29,18 @@ def portfolio_months(close: pd.DataFrame, bench: pd.Series, index_key: str = "ni
     from src.engine.backtester import run_backtest
     from src.engine.model_record import record_sector_map
     from src.engine.track_record import TRACK_RECORD_CONFIG as cfg
+    from src.engine.track_record import run_backtest_kwargs
 
     membership = iu.index_history(index_key)
     cols = sorted(iu.ever_members(membership) & set(close.columns))
     frame = close.loc[:, cols].astype("float64")
     months = (pd.Period(frame.index[-1], "M") - START).n
+    # The record's rule set from the one place that spells it out (S264 C05-032: this was a third
+    # hand-typed copy, with rebal_freq typed as 21); the rest is this caller's own.
     res = run_backtest(
-        "portfolio_history", frame, top_n=cfg["top_n"], rebal_freq=21, ema_period=cfg["ema_period"],
-        high_pct=cfg["high_pct"], weight_method=cfg["weight_method"], config_weights=cfg["config_weights"],
-        cost_bps=cfg["cost_bps"], buffer_n=cfg["buffer_n"], stock_cap=cfg["stock_cap"],
-        sector_cap=cfg["sector_cap"], sector_map=record_sector_map(cols), _benchmark_close=bench,
-        backtest_months=months, _membership=membership, stateful_history=True,
-        history_start=START.start_time, _actions=[],
-        members_only_scoring_from=cfg.get("members_only_scoring_from"),
-        ema_warmup_from=cfg.get("ema_warmup_from"), high_rule_from=cfg.get("high_rule_from"),
-        hold_cap=cfg.get("hold_cap"), hold_cap_from=cfg.get("hold_cap_from"),
-        buy_size=cfg.get("buy_size"),
-        weight_reset_months=tuple(cfg.get("weight_reset_months") or ()) or None)
+        "portfolio_history", frame, **run_backtest_kwargs(cfg), sector_map=record_sector_map(cols),
+        _benchmark_close=bench, backtest_months=months, _membership=membership, stateful_history=True,
+        history_start=START.start_time, _actions=[])
     eq = pd.Series((res or {}).get("equity_curve")).dropna()
     if eq.empty:
         return pd.DataFrame(columns=["month", "portfolio", "nifty500"])

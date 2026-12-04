@@ -186,7 +186,7 @@ jobs:
         run: python scripts/build_extra_universe.py || echo "::warning::Extra universe refresh failed; keeping the committed list."
 
       # Daily closes over Screener's weekly stretch for the Nano Cap stocks and, from
-      # 22 Nov 2026, the Nifty 1000's members outside the 750 (--with-nifty-1000)
+      # 22 Nov 2026, the Nifty 1000's members outside the 750 (the script's default set)
       # (data/reference/weekly_fill_nano.parquet, TODO S57): rebuilt from the
       # long file's NSE packs on the release only when a stock on the Nano Cap
       # list (now or any month-end) is not on file, else a no-op. Committed with
@@ -202,14 +202,14 @@ jobs:
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
         run: |
           set +e
-          python scripts/build_weekly_fill_extra.py --nano --with-nifty-1000 --if-missing
+          python scripts/build_weekly_fill_extra.py --nano --if-missing
           rc=$?
           set -e
           if [ "$rc" = "3" ]; then
             mkdir -p packs
             gh release download data-latest --repo "$GITHUB_REPOSITORY" --dir packs \
               --pattern nse_raw_pack.parquet --pattern nse_actions_pack.parquet --pattern bse_daily.parquet --clobber \
-              && python scripts/build_weekly_fill_extra.py --nano --with-nifty-1000 \
+              && python scripts/build_weekly_fill_extra.py --nano \
                    --raw-pack packs/nse_raw_pack.parquet --actions-pack packs/nse_actions_pack.parquet \
                    --actions-list r2 --bse packs/bse_daily.parquet \
               || echo "::warning::Nano Cap weekly-fill closes not rebuilt; the committed file is kept."
@@ -425,51 +425,17 @@ jobs:
 
       - name: Commit and Push Updated Index & Classification Files
         run: |
-          git config --global user.name 'github-actions[bot]'
-          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
           git add -A data/
-          if git diff --staged --quiet; then
-            echo "No data changes to commit."
-            exit 0
-          fi
-          git commit -m "chore(data): automated daily NSE index & classification sync [skip ci]"
-          # Rebase before pushing, and retry. A plain push loses the ENTIRE
-          # sync when anyone lands a commit on main during the two minutes this
-          # job runs -- which happened on 2026-08-18: the run computed the
-          # all-time-high snapshot, then died on "! [rejected] main -> main
-          # (fetch first)" and threw the whole thing away.
-          for attempt in 1 2 3 4 5; do
-            if git push; then
-              echo "Pushed on attempt $attempt."
-              exit 0
-            fi
-            echo "Push rejected on attempt $attempt; rebasing onto origin/main."
-            git fetch origin main
-            git rebase origin/main || {
-              echo "Rebase hit a conflict in generated data; keeping this run's copy."
-              # Named as a warning (S225 (3)), so the green scan puts each file on the
-              # warning issue: this run's copy replaced a newer one on main.
-              for f in $(git diff --name-only --diff-filter=U); do
-                echo "::warning::Push conflict on ${f}: this run's copy replaced the one on main (attempt $attempt)."
-              done
-              # In a REBASE the sides are swapped: --ours is origin/main and
-              # --theirs is the commit being replayed, i.e. this run's data.
-              # --ours here silently dropped the whole sync commit, and the
-              # next push then "succeeded" with nothing in it.
-              git checkout --theirs -- data/ 2>/dev/null || true
-              # The corporate-actions log is append-only and both daily_sync and
-              # screener_sync add to it: keep every event from both sides (audit,
-              # 8 Nov 2026), not one run's whole copy.
-              if git show origin/main:data/corporate_actions_log.json > /tmp/ca_main.json 2>/dev/null; then
-                python scripts/merge_actions_log.py /tmp/ca_main.json data/corporate_actions_log.json data/corporate_actions_log.json || echo "::warning::Corporate-actions log not merged with main's copy; this run's copy is kept and main's newer events may be dropped (S263 B11)."
-              fi
-              git add -A data/
-              GIT_EDITOR=true git rebase --continue || git rebase --abort
-            }
-            sleep $((attempt * 3))
-          done
-          echo "::error::Could not push the data sync after 5 attempts."
-          exit 1
+          # Rebase and retry when main moved: a plain push lost the whole sync on 2026-08-18, when a commit
+          # landed on main during the two minutes this job runs. On a conflict, this run's copy of each file
+          # under data/, except the former-member prices: the monthly freeze commits the copy its months were
+          # priced on, and this rebuild must not replace it (S264 K01-013; S263 B12). The corporate-actions log,
+          # which screener_sync appends to as well, is merged with main's event by event (audit, 8 Nov 2026).
+          bash scripts/commit_and_push.sh -m "chore(data): automated daily NSE index & classification sync [skip ci]" \
+            --what "the data sync" \
+            --merge-actions-log \
+            --main data/former_member_prices.parquet --main data/former_member_prices.json \
+            data/
 
       # The track-record ledger stays in git; R2 keeps a copy, written only when
       # git's bytes changed, read back and compared every night (owner, 22 Nov

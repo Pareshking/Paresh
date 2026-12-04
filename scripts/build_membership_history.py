@@ -9,6 +9,11 @@ existing V1 consumers.
 No current universe is inferred and no symbol alias is invented. DUMMY and
 other non-tradeable placeholders are filtered through the same central
 predicate used by the live index loader.
+
+A snapshot that adds or removes more than MEMBERSHIP_CHANGE_LIMIT of the members
+before it is refused (S264 C10-030): a cut-off index file would be recorded,
+append-only, as hundreds of dated exits. --force records it once a person has
+checked the change is real.
 """
 
 from __future__ import annotations
@@ -27,11 +32,18 @@ from src.engine.membership import (  # noqa: E402
     coverage,
     empty_history,
     load_history,
+    members_on,
     record_snapshot,
     save_history,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
+
+# Decided by rule, owner to confirm (S264 C10-030, the finding's figure): the largest share of the members before
+# it that one Total Market snapshot may add or remove. On file the largest real change is 59 of 750 (7.9%, 30 Mar
+# 2026, data/membership_history.json); a file cut off at 120 of 750 rows removes 84%. Only the nightly Total
+# Market record is held to it: a semi-annual review of a 50- or 250-stock index can rightly move more.
+MEMBERSHIP_CHANGE_LIMIT = 0.15
 
 TRACKED_INDEX_PATHS = {
     "nifty50": "data/indices/ind_nifty50list.csv",
@@ -70,6 +82,19 @@ def _symbols_at(commit: str, path: str) -> list[str]:
     return [row[key] for row in rows if row.get(key) and is_tradeable_symbol(row[key])]
 
 
+def too_large(before: dict, after: dict, limit: float | None) -> str:
+    """Why the change record_snapshot just appended moves too many members, or "" when it may stand."""
+    if limit is None or not before.get("baseline") or len(after["changes"]) == len(before.get("changes") or []):
+        return ""
+    change = after["changes"][-1]
+    previous = members_on(before, coverage(before)[1])
+    share = max(len(change["added"]), len(change["removed"])) / max(len(previous), 1)
+    if share <= limit:
+        return ""
+    return (f"{change['date']} adds {len(change['added'])} and removes {len(change['removed'])} of "
+            f"{len(previous)} members ({share:.0%}, more than {limit:.0%})")
+
+
 def build_history(
     path: str,
     history_path: str | Path,
@@ -77,8 +102,12 @@ def build_history(
     index_name: str,
     include_working_tree: bool = True,
     write: bool = True,
+    change_limit: float | None = None,
 ) -> dict:
-    """Reconstruct/append one index's membership history from Git snapshots."""
+    """Reconstruct/append one index's membership history from Git snapshots.
+
+    With `change_limit`, a snapshot moving more than that share of the members before it is not recorded and
+    is listed under "refused_snapshots"."""
     log = _git(
         "log",
         "--follow",
@@ -97,18 +126,29 @@ def build_history(
 
     added = 0
     skipped = 0
+    refused: list[str] = []
+
+    def take(day, symbols) -> None:
+        nonlocal history, added, skipped
+        try:
+            after, changed = record_snapshot(history, day, symbols)
+        except ValueError:
+            skipped += 1
+            return
+        why = too_large(history, after, change_limit)
+        if why:
+            refused.append(why)
+            return
+        history = after
+        if changed:
+            added += 1
+
     for line in log.splitlines():
         commit, day = line.split(None, 1)
         symbols = _symbols_at(commit, path)
         if not symbols:
             continue
-        try:
-            history, changed = record_snapshot(history, day, symbols)
-        except ValueError:
-            skipped += 1
-            continue
-        if changed:
-            added += 1
+        take(day, symbols)
 
     if include_working_tree:
         tree = ROOT / path
@@ -120,17 +160,7 @@ def build_history(
                 None,
             )
             if key:
-                try:
-                    history, changed = record_snapshot(
-                        history,
-                        ist_today(),
-                        [row[key] for row in rows if row.get(key) and is_tradeable_symbol(row[key])],
-                    )
-                except ValueError:
-                    skipped += 1
-                else:
-                    if changed:
-                        added += 1
+                take(ist_today(), [row[key] for row in rows if row.get(key) and is_tradeable_symbol(row[key])])
 
     first, last = coverage(history)
     if first is None:
@@ -148,17 +178,20 @@ def build_history(
         "snapshots_with_changes": len(history.get("changes") or []),
         "added_snapshots": added,
         "skipped_snapshots": skipped,
+        "refused_snapshots": refused,
         "history": history,
     }
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--history", default="data/membership_history.json")
     ap.add_argument("--path", default=TRACKED_INDEX_PATHS["nifty_total_market"])
     ap.add_argument("--all-research-indices", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
-    args = ap.parse_args()
+    ap.add_argument("--force", action="store_true",
+                    help=f"record a Total Market snapshot that moves more than {MEMBERSHIP_CHANGE_LIMIT * 100:.0f}%% of members")
+    args = ap.parse_args(argv)
 
     if args.all_research_indices:
         specs = [
@@ -168,6 +201,7 @@ def main() -> int:
     else:
         specs = [("nifty_total_market", args.path)]
 
+    failed = 0
     for name, path in specs:
         target = (
             Path(args.history)
@@ -180,16 +214,22 @@ def main() -> int:
             index_name=name,
             include_working_tree=not args.dry_run,
             write=not args.dry_run,
+            change_limit=None if args.force or name != "nifty_total_market" else MEMBERSHIP_CHANGE_LIMIT,
         )
         print(
             f"{name}: {summary['first']} -> {summary['last']} "
             f"changes={summary['snapshots_with_changes']} "
-            f"added={summary['added_snapshots']}"
+            f"added={summary['added_snapshots']} "
+            f"skipped={summary['skipped_snapshots']} (on or before the last date recorded, or empty)"
         )
+        for why in summary["refused_snapshots"]:
+            print(f"::error::{name} membership snapshot not recorded: {why}; a cut-off index file? "
+                  f"--force records it once the change is checked.")
+            failed = 1
 
     if args.dry_run:
         print("dry run; no files written")
-    return 0
+    return failed
 
 
 if __name__ == "__main__":

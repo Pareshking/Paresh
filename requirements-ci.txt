@@ -1,0 +1,11 @@
+# The tools CI jobs install beside (or instead of) requirements.txt: test runners, the browser driver, the
+# workbook reader and the linter (S264 K01-015). A workflow names these as `name==version`;
+# tests/test_s264_workflow_pins.py holds every pin in .github/workflows to this file and requirements.txt.
+# Versions are the ones CI resolved on 3 Dec 2026 (pytest, pytest-xdist) or already pinned (playwright, xlrd, ruff);
+# curl_cffi is the one nse_web uses after a refusal (S268, r28), the release the probe ran on 4 Dec.
+pytest==9.2.0
+pytest-xdist==3.8.0
+playwright==1.63.0
+xlrd==2.0.2
+ruff==0.17.6
+curl_cffi==0.14.0

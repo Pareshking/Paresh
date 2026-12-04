@@ -54,7 +54,7 @@ jobs:
       - name: Install QA dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install requests playwright
+          pip install requests==2.34.2 playwright==1.63.0
           python -m playwright install --with-deps chromium
       # The previous run's page load times (S193 L): a page fails only when it is over its budget
       # on two runs in a row. Kept in the Actions cache, not the repository: the next Production QA

@@ -111,6 +111,8 @@ def fetch_latest(dataset: str, label: str, *, archive=None) -> bytes | None:
         UNREACHED.add(label)
         metrics.note(f"r2_{label}", type(exc).__name__)
         return None
+    # Served: a one-off failure earlier in the process no longer calls this the backup copy (S264 C02-002).
+    UNREACHED.discard(label)
     metrics.note(f"r2_{label}", "ok")
     metrics.note(f"r2_{label}_as_of", ref.as_of)
     metrics.note(f"r2_{label}_s", round(time.perf_counter() - started, 2))
@@ -119,8 +121,9 @@ def fetch_latest(dataset: str, label: str, *, archive=None) -> bytes | None:
 
 # Labels R2 was configured for but did not serve (unreachable, or a failed integrity check): the pages'
 # foot lines say the data is the backup copy (owner, 22 Nov 2026, S174 "1 a"). No keys is not counted:
-# a local or CI run never asks R2.
-UNREACHED: set[str] = set()
+# a local or CI run never asks R2. Kept across a code reload as SOURCES is: the cached loaders keep
+# serving what they read, so the note must outlive a reload too (S264 C02-002).
+UNREACHED: set[str] = _PERSISTENT.setdefault("app_source.UNREACHED", set())
 
 
 def unreachable() -> bool:
