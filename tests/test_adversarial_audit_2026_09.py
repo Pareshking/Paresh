@@ -289,14 +289,16 @@ def test_sortino_uses_target_semideviation_not_the_sd_of_losing_days():
     assert semidev != pytest.approx(sd_of_losers, rel=1e-4)
 
 
-def test_annualised_return_ships_the_window_it_was_extrapolated_from():
-    """Six months raised to the power of two is not a CAGR, and must say so."""
+def test_a_run_under_a_year_gives_no_annualised_return():
+    """Six months raised to the power of two is not a CAGR. It used to ship with its window beside it; from
+    S264 C04-023 it is not given at all (GIPS: "Returns for periods of less than one year must not be
+    annualized"), and neither is the Calmar built on it."""
     res = _stats("adv_window")
     stats = res["stats"]
     assert 0.3 < stats["window_years"] < 0.75, "the reported window is ~6 months"
-    assert stats["ann_return"] == pytest.approx(
-        (1 + stats["total_return"]) ** (1 / stats["window_years"]) - 1, rel=1e-6
-    )
+    for k in ("ann_return", "cagr_gross", "ann_bench", "calmar"):
+        assert np.isnan(stats[k]), k
+    assert np.isfinite(stats["total_return"]) and np.isfinite(stats["sharpe"])
     assert np.isfinite(stats["sharpe_stderr_iid"]) and stats["sharpe_stderr_iid"] > 0
 
 

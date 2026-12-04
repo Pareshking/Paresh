@@ -103,9 +103,21 @@ def calendar_years(start, end) -> float:
 
 def cagr(total_return: float, years: float) -> float:
     """A total return (0.25 is 25%) as a compound rate a year over `years`; -1.0 when
-    nothing is left. Under a year it scales the part-year up, so a caller showing it
-    says over how long."""
+    nothing is left. Under a year it scales the part-year up: a figure the site shows
+    goes through `a_year_rate`, which gives none."""
     return float((1 + total_return) ** (1.0 / years) - 1) if (1 + total_return) > 0 else -1.0
+
+
+# GIPS: "Returns for periods of less than one year must not be annualized" (S264 C05-002, C04-023).
+MIN_YEARS_TO_ANNUALISE = 1.0
+
+
+def a_year_rate(total_return: float, years: float) -> float:
+    """`cagr` for a figure the site shows: NaN under a year of calendar time, or when there
+    is no return, so a part-year is never scaled up into a rate a year (S264 C04-023)."""
+    if total_return is None or not np.isfinite(total_return) or years < MIN_YEARS_TO_ANNUALISE:
+        return float("nan")
+    return cagr(total_return, years)
 
 
 def annual_volatility(daily: pd.Series) -> float:

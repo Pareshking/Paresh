@@ -231,7 +231,7 @@ def test_the_new_settings_default_to_the_run_before_them():
     assert {k: v for k, v in kw.items() if k not in ("score_skip", "fill_rule_from")} == before
     assert kw["score_skip"] == 0 and kw["fill_rule_from"] == "1990-01"
     old, new = _bt(**before, fill_rule_from="1990-01"), _bt(**kw)
-    assert new["stats"]["ann_return"] == old["stats"]["ann_return"]
+    np.testing.assert_equal(new["stats"]["ann_return"], old["stats"]["ann_return"])  # NaN under a year
     assert new["stats"]["total_return"] == old["stats"]["total_return"]
     pd.testing.assert_series_equal(old["equity_curve"], new["equity_curve"])
     pd.testing.assert_frame_equal(old["tradebook"], new["tradebook"])

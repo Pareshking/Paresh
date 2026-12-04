@@ -23,7 +23,7 @@ import streamlit as st
 from src.core.config import (DAYS_PER_YEAR, DEFAULT_LOOKBACK_WEIGHTS, DEFAULT_SECTOR_CAP, DEFAULT_STOCK_CAP,
                               DEFAULT_TRANSACTION_COST_BPS, HIGH_52W_MIN_OBSERVATIONS, MOMENTUM_WINDOWS,
                               RISK_FREE_RATE, SESSIONS_PER_YEAR)
-from src.engine.metrics import (annual_volatility, cagr, calendar_years, drawdown, hit_rate, sharpe,
+from src.engine.metrics import (a_year_rate, annual_volatility, calendar_years, drawdown, hit_rate, sharpe,
                                 sortino)
 from src.engine.calendar_momentum import (
     GAP_RETURNS_FROM, anchor_frame, daily_log_returns, gap_log_returns, period_sharpe_at, winsorised_z,
@@ -811,12 +811,14 @@ def _calculate_backtest_metrics(
     # to its last day (owner, 21 Nov 2026, Backtest decision D). It used to be
     # n_days / 252, but NSE averaged about 248 sessions a year over 2010-26, so the
     # 2010 run's "a year" read 18.87% where the Guide, from calendar time, said
-    # 18.56% for the same run. Under a year the figure still scales a part-year up;
-    # `window_years` travels beside it so no caller shows it without knowing that.
+    # 18.56% for the same run. Under a year there is no rate a year: GIPS, "Returns
+    # for periods of less than one year must not be annualized" (S264 C04-023, the
+    # rule C05-002 gave the record and `backtest_page.a_year` the page), so the three
+    # figures and the Calmar built on them are NaN and the page reads "–".
     window_years = calendar_years(eq_strat_net.index[0], eq_strat_net.index[-1])
-    cagr_net = cagr(total_s_net, window_years)
-    cagr_gross = cagr(total_s_gross, window_years)
-    cagr_bench = cagr(total_b, window_years) if has_benchmark else float("nan")
+    cagr_net = a_year_rate(total_s_net, window_years)
+    cagr_gross = a_year_rate(total_s_gross, window_years)
+    cagr_bench = a_year_rate(total_b, window_years) if has_benchmark else float("nan")
 
     strat_daily_s = pd.Series(strat_net_daily)
     # Population SD (ddof=0), as everywhere else on the site: one convention
@@ -925,10 +927,8 @@ def _calculate_backtest_metrics(
         index_risk(eq_bench) if has_benchmark else (float("nan"),) * 3
     )
 
-    # Numerator annualised, denominator observed over `window_years`. Over a
-    # six-month window that is not a Calmar ratio in the sense anyone quotes,
-    # because a half-year cannot contain a year's worth of drawdown. Reported
-    # with the window attached so it is read as what it is.
+    # Numerator annualised, denominator observed over `window_years`; under a year
+    # the numerator is NaN, so is the ratio (a half-year cannot hold a year's fall).
     calmar_ratio = float(cagr_net / abs(max_dd)) if abs(max_dd) > 0 else float("nan")
     avg_turnover = float(monthly_df["Turnover %"].mean()) if not monthly_df.empty else 0.0
     tot_cost_drag = total_s_gross - total_s_net

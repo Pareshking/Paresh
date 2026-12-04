@@ -457,7 +457,9 @@ def test_a_run_without_an_index_reports_no_index_figures():
     s = _bt()["stats"]
     for k in ("bench_return", "ann_bench", "alpha", "bench_volatility", "bench_sortino"):
         assert np.isnan(s[k]), k
-    assert np.isfinite(s["sharpe"]) and np.isfinite(s["calmar"])
+    assert np.isfinite(s["sharpe"]) and np.isfinite(s["max_drawdown"])
+    # C04-023: the Calmar is NaN only because a 12-month run is under a year of calendar time, not for the index.
+    assert np.isnan(s["calmar"]) == (s["window_years"] < 1)
 
 
 def test_the_research_gate_binds_the_pending_book():

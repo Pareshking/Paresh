@@ -20,7 +20,7 @@ import pandas as pd
 
 from src.core.config import DAYS_PER_YEAR
 from src.loaders.nse_indices import FIRST_SESSION as NSE_FILE_FROM
-from src.engine.metrics import drawdown, max_drawdown
+from src.engine.metrics import a_year_rate, drawdown, max_drawdown
 from src.loaders.app_pack import resolve as _pack
 
 # The run the page opens on, and the one the weekly reference re-runs: the record's
@@ -107,14 +107,12 @@ def calendar_years(curve: pd.Series) -> float:
 
 
 def a_year(curve: pd.Series) -> float | None:
-    """Compounded a year over calendar time; None under a year (the site does not scale a part-year up)."""
+    """Compounded a year over calendar time; None under a year (`metrics.a_year_rate`, the engine's rule too)."""
     curve = curve.dropna()
-    if len(curve) < 2:
+    if len(curve) < 2 or curve.iloc[0] <= 0:
         return None
-    yrs = calendar_years(curve)
-    if yrs < 1 or curve.iloc[0] <= 0:
-        return None
-    return float((curve.iloc[-1] / curve.iloc[0]) ** (1 / yrs) - 1)
+    rate = a_year_rate(float(curve.iloc[-1] / curve.iloc[0] - 1), calendar_years(curve))
+    return None if np.isnan(rate) else rate
 
 
 def on_calendar(series: pd.Series, index: pd.Index) -> pd.Series:
