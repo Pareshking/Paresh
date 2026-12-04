@@ -348,3 +348,18 @@ def test_the_release_copy_follows_the_assets_etag(tmp_path, monkeypatch):
     assert served["gets"] == 1                               # same ETag: kept
     served.update(etag='"v2"', body=b"two")
     assert nse_long._fetch(nse_long.REPORT_FILE, "http://x", tmp_path).read_bytes() == b"two"
+
+
+def test_the_report_is_stamped_with_the_ist_date(monkeypatch):
+    # S264 C10-033: `built` was the runner's UTC date (date.today()), a day behind the IST `until` after 00:00 IST.
+    import inspect
+    from datetime import date, datetime
+
+    from src.core import market_time
+    late = datetime(2030, 1, 2, 4, 30, tzinfo=market_time.INDIA_TZ)  # 23:00 UTC on 1 Jan
+    monkeypatch.setattr(market_time, "ist_now", lambda: late)
+    fields = long.run_fields(False, date(2010, 1, 1), date(2030, 1, 1), ["2030-01-01"])
+    assert fields == {"actions_from_tejhq": False, "built": "2030-01-02", "since": "2010-01-01",
+                      "until": "2030-01-01", "sessions_on_r2": 1,
+                      "basis": "nse_raw_adjusted_split_bonus_consolidation_demerger_rights_large_dividends"}
+    assert "date.today()" not in inspect.getsource(long)

@@ -190,6 +190,16 @@ def default_until(now=None) -> date:
     return today if session_is_downloadable(today, now=now) else today - timedelta(days=1)
 
 
+def run_fields(from_tejhq, since, until, days) -> dict:
+    """What nse_long_report.json says about the run. `built` is the IST date, as `until` is (S264 C10-033: it was the
+    runner's UTC date, a day behind `until` for a build started after 00:00 IST)."""
+    from src.core.market_time import ist_today
+
+    return {"actions_from_tejhq": from_tejhq, "built": ist_today().isoformat(), "since": str(since),
+            "until": str(until), "sessions_on_r2": len(days),
+            "basis": "nse_raw_adjusted_split_bonus_consolidation_demerger_rights_large_dividends"}
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -280,10 +290,7 @@ def main(argv=None) -> int:
     print("BSE fill:", json.dumps(report["bse_fill"]))
     close.to_parquet(args.out / CLOSE_FILE, compression="zstd")
     value.to_parquet(args.out / VALUE_FILE, compression="zstd")
-    report = {**report, "actions_from_tejhq": from_tejhq,
-              "built": date.today().isoformat(), "since": str(args.since),
-              "until": str(until), "sessions_on_r2": len(days),
-              "basis": "nse_raw_adjusted_split_bonus_consolidation_demerger_rights_large_dividends"}
+    report = {**report, **run_fields(from_tejhq, args.since, until, days)}
     (args.out / REPORT_FILE).write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
     sizes = {f: round((args.out / f).stat().st_size / 1e6, 1) for f in (CLOSE_FILE, VALUE_FILE)}
     print(f"wrote {close.shape[1]} symbols x {len(close)} sessions "
