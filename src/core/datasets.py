@@ -258,14 +258,13 @@ def read_date(path: str, how: str):
 
 
 def sessions_between(start, end) -> int:
-    """NSE sessions after `start` up to `end`: 0 when `start` is on or after `end`."""
-    from src.loaders.nse_calendar import published_holidays
+    """NSE sessions after `start` up to `end` (`nse_calendar.sessions`): 0 when `start` is on or after `end`."""
+    from src.loaders.nse_calendar import sessions
 
     start, end = pd.Timestamp(start).normalize(), pd.Timestamp(end).normalize()
     if start >= end:
         return 0
-    cal = pd.offsets.CustomBusinessDay(holidays=published_holidays())
-    return max(len(pd.date_range(start + pd.Timedelta(days=1), end, freq=cal)), 0)
+    return len(sessions(start + pd.Timedelta(days=1), end))
 
 
 def months_allowed(lag: int, day) -> int:

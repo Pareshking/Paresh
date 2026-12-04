@@ -1882,18 +1882,20 @@ def _dii_provisional_after(last: pd.Timestamp) -> tuple[float, list[pd.Timestamp
 def _all_exchange_months() -> dict:
     """{month: (net, first, last, sessions, selling sessions, whole)} from data/fii_dii_flows.csv, for months whose
     first session is in the file and with no session missing up to the last one collected."""
-    from src.loaders.nse_calendar import published_holidays
+    from src.loaders.nse_calendar import sessions
     f = _read_csv(FILES["nse_flows"])
     if f is None or f.empty or "category" not in f:
         return {}
     x = f[f["category"].astype(str).str.upper() == "DII"].assign(date=lambda d: pd.to_datetime(d["date"]),
                                                                   net=lambda d: pd.to_numeric(d["net"], errors="coerce"))
-    cal = pd.offsets.CustomBusinessDay(holidays=published_holidays())
     out = {}
     for p, g in x.groupby(x["date"].dt.to_period("M")):
-        want = pd.date_range(p.start_time, g["date"].max(), freq=cal)
+        # NSE's calendar (S264 C02-017): a Muhurat or announced weekend session is one the month must hold, as the
+        # collector asks for it (collect_nse_dii.days_to_ask). Whether NSE files FII/DII for a Muhurat evening is
+        # not checked; the file starts 6 Nov 2026, after the 2026 one.
+        want = sessions(p.start_time, g["date"].max())
         if len(want) and set(want) <= set(g["date"]):
-            whole = g["date"].max() >= pd.date_range(p.start_time, p.end_time, freq=cal)[-1]
+            whole = g["date"].max() >= sessions(p.start_time, p.end_time)[-1]
             out[p] = (float(g["net"].sum()), g["date"].min(), g["date"].max(), len(g), int((g["net"] < 0).sum()), bool(whole))
             out[p] = out[p] + ("all exchanges",)
     return out

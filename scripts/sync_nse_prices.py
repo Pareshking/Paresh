@@ -81,8 +81,9 @@ def face_values(path: Path = EQUITY_LIST) -> dict[str, float]:
 
 def keep_actions(actions: pd.DataFrame, symbols: set[str],
                  today_fv: dict[str, float] | None = None) -> pd.DataFrame:
-    """The rows that can move a price: splits, bonuses, consolidations, demergers,
-    and rights issues with the face value that prices them (nse_adjusted._rights).
+    """The rows that can move a price, the kinds nse_adjusted.BASIS_KINDS names (splits, bonuses, consolidations,
+    demergers, schemes, rights issues and dividends; the long file reads the same list, S264 C02-024), the rights
+    issues with the face value that prices them (nse_adjusted._rights).
 
     A daily Bc row carries no face value; NSE's yearly list does. A rights row
     without one takes the symbol's face value from another of its rows (the
@@ -91,7 +92,8 @@ def keep_actions(actions: pd.DataFrame, symbols: set[str],
     """
     if actions.empty:
         return pd.DataFrame(columns=npx.ACTION_COLS)
-    a = actions[actions["kind"].isin(na.ACTION_KINDS + ("demerger", "rights")) & actions["symbol"].isin(symbols)]
+    a = na.basis_actions(actions)
+    a = a[a["symbol"].isin(symbols)]
     a = nh.dedupe_actions(a.assign(record_date=a.get("record_date"), bc_start=a.get("bc_start"),
                                    bc_end=a.get("bc_end")))
     a = a.reindex(columns=list(dict.fromkeys([*npx.ACTION_COLS, *a.columns])))

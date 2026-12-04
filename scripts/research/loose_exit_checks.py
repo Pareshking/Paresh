@@ -37,6 +37,7 @@ from rebalance_rules_after_tax import CAPITAL, Replay  # noqa: E402
 from rs_supertrend import halves  # noqa: E402  (the two halves chain to the whole, S264 C14-005)
 from src.engine import after_tax  # noqa: E402
 from src.engine import index_universe as iu  # noqa: E402
+from src.engine import metrics  # noqa: E402
 from src.engine.after_tax import fill_hooks  # noqa: E402
 from src.engine.metrics import drawdown  # noqa: E402
 from src.engine.model_record import record_sector_map  # noqa: E402
@@ -55,8 +56,8 @@ RULES = {"monthly reset": hold_rule(),
 def cagr(s: pd.Series) -> float:
     if len(s) < 2:
         return float("nan")
-    y = (s.index[-1] - s.index[0]).days / 365.25
-    return ((s.iloc[-1] / s.iloc[0]) ** (1 / y) - 1) * 100
+    y = metrics.calendar_years(s.index[0], s.index[-1])
+    return metrics.cagr(s.iloc[-1] / s.iloc[0] - 1, y) * 100
 
 
 def run(close, bench, rule: dict, book: dict, sector_cap: float = cfg["sector_cap"]):
@@ -98,14 +99,14 @@ def run(close, bench, rule: dict, book: dict, sector_cap: float = cfg["sector_ca
     pre, post = (r.finish(end, last) for r in replays)
     eq = pd.Series(res["equity_curve"]).dropna()
     eq.index = pd.DatetimeIndex(eq.index)
-    yrs = (eq.index[-1] - eq.index[0]).days / 365.25
+    yrs = metrics.calendar_years(eq.index[0], eq.index[-1])
     h1, h2 = halves(eq)
     row = {"a year %": cagr(eq), "2010-17 %": cagr(h1), "2018-26 %": cagr(h2),
            "2010-12 %": cagr(eq[eq.index < pd.Timestamp("2013-01-01")]),
            "max drawdown %": drawdown(eq).min() * 100, "turnover %/mo": res["stats"]["avg_turnover"],
-           "replay pre-tax %": ((pre["value"] / CAPITAL) ** (1 / yrs) - 1) * 100,
-           "after tax paid %": ((post["value"] / CAPITAL) ** (1 / yrs) - 1) * 100,
-           "after tax, sold at end %": ((post["after_liquidation"] / CAPITAL) ** (1 / yrs) - 1) * 100,
+           "replay pre-tax %": metrics.cagr(pre["value"] / CAPITAL - 1, yrs) * 100,
+           "after tax paid %": metrics.cagr(post["value"] / CAPITAL - 1, yrs) * 100,
+           "after tax, sold at end %": metrics.cagr(post["after_liquidation"] / CAPITAL - 1, yrs) * 100,
            "tax paid, Rs lakh": post["tax_paid"] / 1e5}
     c = pd.DataFrame(conc).set_index("date")
     row.update({"largest industry %": c["largest %"].mean(), "top 3 industries %": c["top 3 %"].mean(),

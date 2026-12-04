@@ -25,6 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import src.engine.backtester as bt  # noqa: E402
 from _engine_run import hold_rule, record_kwargs  # noqa: E402
 from src.engine import index_universe as iu  # noqa: E402
+from src.engine import metrics  # noqa: E402
 from src.engine.metrics import max_drawdown  # noqa: E402
 from src.engine.model_record import record_sector_map  # noqa: E402
 
@@ -67,12 +68,12 @@ def _run(close, bench, key, start, hold_cap, buy_size):
 def stats(res):
     eq = pd.Series(res["equity_curve"]).dropna()
     eq.index = pd.DatetimeIndex(eq.index)
-    yrs = (eq.index[-1] - eq.index[0]).days / 365.25
+    yrs = metrics.calendar_years(eq.index[0], eq.index[-1])
     d = eq.pct_change().dropna()
     m = eq.resample("ME").last().pct_change().dropna()
     return {"total %": (eq.iloc[-1] / eq.iloc[0] - 1) * 100,
-            "a year %": ((eq.iloc[-1] / eq.iloc[0]) ** (1 / yrs) - 1) * 100,
-            "volatility %": d.std(ddof=0) * np.sqrt(252) * 100,
+            "a year %": metrics.cagr(eq.iloc[-1] / eq.iloc[0] - 1, yrs) * 100,
+            "volatility %": metrics.annual_volatility(d) * 100,
             "worst drawdown %": max_drawdown(eq) * 100}, m
 
 

@@ -68,10 +68,17 @@ def holiday_caveat(*days) -> str:
             "so this date assumes none falls in between.")
 
 
-def published_holidays() -> list[date]:
-    """NSE's published trading holidays (holidays.csv), for counting sessions
-    still to come; a future session cannot be told from prices."""
-    return sorted(_lists()[0])
+def sessions(start, end) -> list[pd.Timestamp]:
+    """NSE's sessions from `start` to `end`, both included: every day `not_a_session` does not rule out, so a
+    weekday that is not a holiday, and an announced weekend or Muhurat session. The one answer to "which days are
+    sessions" for counting them (S264 C02-017): two callers built a business-day calendar from the holiday list,
+    which counted a Muhurat evening (8 Nov 2026) as closed and an announced Sunday (the Budget, 1 Feb 2026) as no
+    session. A future session cannot be told from prices, so this reads NSE's lists, not the files.
+    For a year holidays.csv does not cover (`covers`), only weekends and the fixed holidays are ruled out.
+    The collectors' walks (`nse_history.weekdays`, `market_time.recent_trading_days`) are days to ask NSE for,
+    not sessions: a holiday there costs one failed request."""
+    days = pd.date_range(pd.Timestamp(start).normalize(), pd.Timestamp(end).normalize(), freq="D")
+    return [d for d in days if not not_a_session(d)]
 
 
 def announced_sessions() -> list[date]:

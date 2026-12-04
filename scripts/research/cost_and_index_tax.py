@@ -23,6 +23,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts" / "research"))
 import rebalance_rules_after_tax as rr  # noqa: E402
 from src.engine.after_tax import index_after_tax  # noqa: E402,F401  (S264 C10-018: one copy of the rates)
+from src.engine import metrics  # noqa: E402
 
 RULE = "4 semi_reset"     # the record's rule from the 30 Nov 2026 signal
 WINDOWS = (("Nifty 500 2010-26", "nifty_500", "2010-01-01"),
@@ -52,7 +53,7 @@ def main(path: str) -> None:
             res, (pre, post) = rr.run(close, bench, key, start, RULE, cost_bps=bps)
             eq = pd.Series(res["equity_curve"]).dropna()
             eq.index = pd.DatetimeIndex(eq.index)
-            yrs = (eq.index[-1] - eq.index[0]).days / 365.25
+            yrs = metrics.calendar_years(eq.index[0], eq.index[-1])
             v, v_tax, iyrs = index_after_tax(bench, eq.index[0], eq.index[-1])
             pre_s, unit = rate(eq.iloc[0], eq.iloc[-1], yrs)
             post_s, _ = rate(rr.CAPITAL, post["after_liquidation"], yrs)

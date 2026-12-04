@@ -29,6 +29,7 @@ Pure functions plus fetch(); scripts/sync_ss.py does the I/O.
 
 from __future__ import annotations
 
+import json
 import os
 import time
 from pathlib import Path
@@ -249,6 +250,25 @@ def write_store(frame: pd.DataFrame, directory: Path) -> dict[int, int]:
         tmp.replace(target)
         sizes[int(year)] = target.stat().st_size
     return sizes
+
+
+def store_mismatch(directory: Path) -> str:
+    """Why the store's parts are not the ones its manifest describes, "" when they are: each year's
+    prices_<year>.parquet must have the size the manifest's `bytes_by_year` records, and no year may be in one
+    and not the other. The release replaces its assets one at a time (`gh release upload --clobber`), so a
+    reader in the middle of ss_sync's upload can get one run's manifest with another run's parts (S264 K01-022).
+    A manifest that records no sizes cannot be checked and passes."""
+    directory = Path(directory)
+    try:
+        manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return "no manifest.json"
+    want = {str(k): int(v) for k, v in (manifest.get("bytes_by_year") or {}).items()}
+    if not want:
+        return ""
+    have = {p.stem.split("_", 1)[1]: p.stat().st_size for p in directory.glob("prices_*.parquet")}
+    off = sorted(y for y in set(want) | set(have) if want.get(y) != have.get(y))
+    return f"{len(off)} part(s) differ from the manifest ({', '.join(off[:5])})" if off else ""
 
 
 def read_store(directory: Path, symbols=None, start=None, end=None,

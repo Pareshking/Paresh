@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
+from pandas.api.indexers import BaseIndexer
 
 from src.core.config import MOMENTUM_MONTHS
 
@@ -66,6 +67,22 @@ def year_window_starts(index: pd.DatetimeIndex, months: int = 12) -> np.ndarray:
         return np.array([], dtype=int)
     targets = idx.normalize() - pd.DateOffset(months=months)
     return np.maximum(np.searchsorted(idx.values, targets.values, side="right") - 1, 0)
+
+
+class _YearWindows(BaseIndexer):
+    """Each row's window for `rolling`: from its `year_window_start` to the row itself."""
+
+    def get_window_bounds(self, num_values=0, min_periods=None, center=None, closed=None, step=None):
+        return np.asarray(self.starts, dtype=np.int64), np.arange(1, num_values + 1, dtype=np.int64)
+
+
+def rolling_year(frame: pd.DataFrame | pd.Series, min_periods: int):
+    """`frame.rolling` over each session's 52-week window: from the last session on or before the same date a year
+    back (`year_window_start`) to the session itself. `.max()` is the 52-week high the engine, the stock pages and
+    Market all read (S264 C05-017: Market's question panels read a 365-day rolling window, which left out the session a
+    year back). `min_periods` counts finite prints, as pandas does (+-inf count as missing). `frame` is in date
+    order."""
+    return frame.rolling(_YearWindows(starts=year_window_starts(frame.index)), min_periods=min_periods)
 
 
 def rank_history_position(

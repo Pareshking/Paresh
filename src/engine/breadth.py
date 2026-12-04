@@ -20,6 +20,17 @@ def ma_warmup(period: int) -> int:
     return max(int(period * 0.8), 5)
 
 
+def ema_warmup(span: int) -> int:
+    """Prints a stock needs before its EMA counts. The ranking's 50D EMA asks `EMA_MIN_PRINTS` (30; owner, 10 Nov
+    2026), and so does every page that counts a stock above its 50D EMA, so the Screener's "above the 50D EMA" and
+    the share Market and Sectors count are one test (S264 C05-017: the pages asked 40). Any other span asks
+    `ma_warmup`'s four fifths (S259)."""
+    from src.engine.backtester import EMA_MIN_PRINTS
+    from src.engine.track_record import TRACK_RECORD_CONFIG
+
+    return int(EMA_MIN_PRINTS) if span == int(TRACK_RECORD_CONFIG["ema_period"]) else ma_warmup(span)
+
+
 def extremes_warmup(window: int) -> int:
     """Closes a stock needs inside the window before a new high or low counts: three fifths of the window,
     at least 20. The one rule for the three high/low readings below (S264 C04-028). For the 52-week window
@@ -39,21 +50,13 @@ def _rolling_extremes(prices: pd.DataFrame, window: int, min_p: int, tail: int |
     if window != YEAR_WINDOW:
         return (prices.rolling(window, min_periods=min_p).max(),
                 prices.rolling(window, min_periods=min_p).min())
-    from src.engine.calendar_momentum import year_window_starts
-    v = prices.to_numpy(dtype="float64")
-    n = len(v)
-    hi = np.full(v.shape, np.nan)
-    lo = np.full(v.shape, np.nan)
-    starts = year_window_starts(prices.index)
-    first = 0 if tail is None else max(0, n - tail)
-    for i in range(first, n):
-        w = v[starts[i]:i + 1]
-        enough = np.isfinite(w).sum(axis=0) >= min_p
-        finite = np.where(np.isfinite(w), w, np.nan)
-        hi[i] = np.where(enough, np.fmax.reduce(finite, axis=0), np.nan)
-        lo[i] = np.where(enough, np.fmin.reduce(finite, axis=0), np.nan)
-    return (pd.DataFrame(hi, index=prices.index, columns=prices.columns),
-            pd.DataFrame(lo, index=prices.index, columns=prices.columns))
+    from src.engine.calendar_momentum import rolling_year
+    r = rolling_year(prices.astype("float64"), min_p)
+    hi, lo = r.max(), r.min()
+    if tail is not None and tail < len(prices):
+        hi.iloc[: len(prices) - tail] = np.nan
+        lo.iloc[: len(prices) - tail] = np.nan
+    return hi, lo
 
 
 
@@ -85,7 +88,7 @@ def compute_ma_breadth(
 
     for label in sel_mas:
         period = ma_periods[label]
-        mp = ma_warmup(period)
+        mp = ema_warmup(period) if ma_type == "EMA" else ma_warmup(period)
         if ma_type == "EMA":
             ma = _prices.ewm(span=period, min_periods=mp).mean()
         else:

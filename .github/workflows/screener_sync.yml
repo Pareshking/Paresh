@@ -49,6 +49,10 @@ concurrency:
 permissions:
   contents: write
 
+env:
+  # This job commits files the app pack carries: read the checkout, not the last published pack (S264 X00-014).
+  APP_PACK_OFF: "1"
+
 jobs:
   screener:
     runs-on: ubuntu-latest

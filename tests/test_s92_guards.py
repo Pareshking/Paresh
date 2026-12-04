@@ -247,6 +247,8 @@ def test_the_sync_check_exits_non_zero_and_names_the_stocks(monkeypatch, tmp_pat
     monkeypatch.setattr(mod.rr, "load_nse", lambda *_a: nse)
     monkeypatch.setattr(mod.rr, "read_r2", lambda *_a: None)
     monkeypatch.setattr(mod.rr, "load_actions", lambda *_a: None)
+    # One run's store: a manifest that records no part sizes passes ss_prices.store_mismatch (S264 K01-022).
+    (tmp_path / "manifest.json").write_text("{}")
     assert mod.main(["--store", str(tmp_path / "s.parquet"), "--ss", str(tmp_path)]) == code
     out = capsys.readouterr().out
     if code:

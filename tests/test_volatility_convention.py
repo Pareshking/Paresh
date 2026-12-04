@@ -56,10 +56,17 @@ EXEMPT = {
 # notices, not a reader.
 REQUIRED_FILES = (
     "src/engine/metrics.py",        # the backtest's volatility, moved from backtester.py (S264 C05-004)
-    "src/engine/book_risk.py",
     "scripts/research/momentum_crash.py",
     "src/engine/portfolio.py",
     "src/engine/calendar_momentum.py",
+)
+
+# Reader-visible sites whose volatility moved into `metrics.annual_volatility` (scanned above, ddof=0), so they hold
+# no `.std()` of their own. Each must still call it: a page whose volatility left `metrics.py` again would otherwise
+# drop out of this test unseen. book_risk and portfolio_report moved in S264 C05-005 (4 Dec 2026).
+DELEGATED_FILES = (
+    "src/engine/book_risk.py",
+    "src/engine/portfolio_report.py",
 )
 
 
@@ -104,6 +111,23 @@ def test_the_scan_actually_found_the_call_sites(sites):
         "move its entry in REQUIRED_FILES with it and check the new home passes "
         "ddof=0"
     )
+
+
+def _calls(path: Path, name: str) -> int:
+    """How many calls to `name` (bare or as an attribute) the file makes."""
+    tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+    return sum(1 for node in ast.walk(tree) if isinstance(node, ast.Call)
+               and (getattr(node.func, "id", None) == name or getattr(node.func, "attr", None) == name))
+
+
+@pytest.mark.parametrize("rel", DELEGATED_FILES)
+def test_a_delegated_volatility_still_reads_metrics(rel, sites):
+    """A file that gave its `.std()` to `metrics.annual_volatility` still calls it, and types no SD of its own."""
+    assert _calls(ROOT / rel, "annual_volatility") >= 1, (
+        f"{rel} no longer calls metrics.annual_volatility: its volatility moved again; find its new home and "
+        "list it in REQUIRED_FILES or here")
+    assert not any(s[0] == rel for s in sites), (
+        f"{rel} computes a standard deviation again: list it in REQUIRED_FILES, not DELEGATED_FILES")
 
 
 def test_every_standard_deviation_is_the_population_one(sites):

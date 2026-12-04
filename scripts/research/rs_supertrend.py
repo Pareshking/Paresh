@@ -34,6 +34,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _engine_run import record_kwargs  # noqa: E402
 from research_common import PASS_GAIN, clears, months_back  # noqa: E402
 from src.engine import index_universe as iu  # noqa: E402
+from src.engine import metrics  # noqa: E402
 from src.engine.backtester import run_backtest  # noqa: E402
 from src.engine.metrics import drawdown  # noqa: E402
 from src.engine.model_record import record_sector_map  # noqa: E402
@@ -117,8 +118,8 @@ def stats(eq: pd.Series) -> dict:
     def cagr(s):
         if len(s) < 2:
             return float("nan")
-        y = (s.index[-1] - s.index[0]).days / 365.25
-        return ((s.iloc[-1] / s.iloc[0]) ** (1 / y) - 1) * 100
+        y = metrics.calendar_years(s.index[0], s.index[-1])
+        return metrics.cagr(s.iloc[-1] / s.iloc[0] - 1, y) * 100
     h1, h2 = halves(eq)
     return {"a year %": cagr(eq), "2010-17 %": cagr(h1), "2018-26 %": cagr(h2),
             "worst fall %": drawdown(eq).min() * 100}

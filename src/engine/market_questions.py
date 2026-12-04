@@ -27,7 +27,8 @@ from src.engine import peer_index as pi
 # The one "on or before" rule (S264 C04-037): None, not an exception, for an index that is not dates (a truncated
 # benchmarks.csv gives a string index, and this is on the path of every market question, launch slot 5).
 from src.engine.peer_index import on_or_before
-from src.engine.breadth import ma_warmup
+from src.engine.breadth import ema_warmup
+from src.engine.calendar_momentum import rolling_year
 
 UP, MID, DOWN = "up", "mid", "down"
 
@@ -188,7 +189,7 @@ def _enough(counts: pd.Series) -> pd.Series:
 def _share_above_ema(prices: pd.DataFrame, span: int, members: pd.DataFrame | None = None) -> pd.Series:
     """Share above the EMA. `members` (same shape, bool) counts a stock only on
     the days it was in the index; its EMA still reads its whole history."""
-    ema = prices.ewm(span=span, min_periods=ma_warmup(span)).mean()
+    ema = prices.ewm(span=span, min_periods=ema_warmup(span)).mean()
     observed = prices.notna() & ema.notna()
     if members is not None:
         observed &= members.reindex_like(prices).fillna(False).astype(bool)
@@ -201,8 +202,11 @@ def _hl_flags(prices: pd.DataFrame, members: pd.DataFrame | None = None
     """(closed at a new 52W high, at a new 52W low, could make one) for each stock and session: the one rule
     `_net_new_highs` and `highs_lows` both count by."""
     prices = prices.sort_index()
-    hi = prices.rolling("365D", min_periods=20).max()
-    lo = prices.rolling("365D", min_periods=20).min()
+    # The engine's 52-week window (calendar_momentum.rolling_year, S264 C05-017): a 365-day rolling window
+    # leaves out the session a year back. The 20-print minimum and the 330 days listed are this reading's own
+    # (S264 C04-028: one 52W minimum is the owner's).
+    year = rolling_year(prices, 20)
+    hi, lo = year.max(), year.min()
     # a stock needs most of a year of prices before it can set a 52W extreme
     first = prices.apply(lambda c: c.first_valid_index())
     old_enough = pd.DataFrame({c: prices.index >= (first[c] + pd.Timedelta(days=330)) if pd.notna(first[c])
@@ -451,7 +455,7 @@ def ema_gap(close: pd.Series, when: pd.Timestamp | None, span: int = 200) -> flo
     if when is None:
         return None
     s = close.dropna()
-    ema = s.ewm(span=span, min_periods=ma_warmup(span)).mean()
+    ema = s.ewm(span=span, min_periods=ema_warmup(span)).mean()
     t = on_or_before(s.index, when)
     if t is None or not np.isfinite(ema.get(t, np.nan)):
         return None
@@ -493,7 +497,7 @@ def _ten_month_today_series(close: pd.Series) -> pd.Series:
 
 def _ema_gap_series(close: pd.Series, span: int = 200) -> pd.Series:
     s = close.dropna()
-    return ((s / s.ewm(span=span, min_periods=ma_warmup(span)).mean() - 1) * 100).dropna()
+    return ((s / s.ewm(span=span, min_periods=ema_warmup(span)).mean() - 1) * 100).dropna()
 
 
 def _from_high_series(close: pd.Series, min_sessions: int = 200) -> pd.Series:
@@ -503,14 +507,7 @@ def _from_high_series(close: pd.Series, min_sessions: int = 200) -> pd.Series:
     s = close.dropna().sort_index()
     if s.empty:
         return s
-    from src.engine.calendar_momentum import year_window_starts
-    idx, v = s.index, s.to_numpy(dtype=float)
-    starts = year_window_starts(idx)
-    out = np.full(len(v), np.nan)
-    for i, a in enumerate(starts):
-        if i + 1 - a >= min_sessions:
-            out[i] = (v[i] / v[a:i + 1].max() - 1) * 100
-    return pd.Series(out, index=idx).dropna()
+    return ((s / rolling_year(s.astype(float), min_sessions).max() - 1) * 100).dropna()
 
 
 def trend_answer(bench: pd.Series, size_closes: dict[str, pd.Series] | None,

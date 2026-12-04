@@ -129,21 +129,22 @@ def with_isins(listed: pd.DataFrame, equity_list: pd.DataFrame | None) -> pd.Dat
     return out
 
 
-def _last_weekday(year: int, month: int) -> date:
-    d = (date(year + (month == 12), month % 12 + 1, 1) - timedelta(days=1))
-    while d.weekday() >= 5:
-        d -= timedelta(days=1)
-    return d
+def _last_session(year: int, month: int) -> date:
+    """The month's last session by NSE's calendar (`nse_calendar.sessions`, S264 C02-017; it was the last weekday)."""
+    from src.loaders.nse_calendar import sessions
+
+    end = date(year + (month == 12), month % 12 + 1, 1) - timedelta(days=1)
+    return sessions(date(year, month, 1), end)[-1].date()
 
 
 def membership_day(held: set[date], today: date) -> date | None:
     """The session whose market caps set the current list.
 
     To the December 2026 book: the month's last session. The newest held
-    session when it is its month's last weekday (the list is built that
-    evening, ready for the 1st), or when its month is over; else the last held
-    session of the month before. A holiday on the last weekday therefore builds
-    on the 1st instead of the evening before.
+    session when it is its month's last session by NSE's calendar (the list is
+    built that evening, ready for the 1st), or when its month is over; else the
+    last held session of the month before. (It was the last weekday, so a
+    holiday on it built on the 1st instead: S264 C02-017.)
 
     From the January 2027 book (S245): the session that signals it, the
     month's second-last (rebalance_calendar), so the list is built that evening,
@@ -165,7 +166,7 @@ def membership_day(held: set[date], today: date) -> date | None:
         if sig is not None and sig.date() <= newest:
             return sig.date()
     month_over = (today.year, today.month) > (newest.year, newest.month)
-    if newest == _last_weekday(newest.year, newest.month) or month_over:
+    if newest == _last_session(newest.year, newest.month) or month_over:
         return newest
     first = newest.replace(day=1)
     earlier = [d for d in held if d < first]

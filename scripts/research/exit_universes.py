@@ -29,6 +29,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from rs_supertrend import run  # noqa: E402
 from src.engine import index_universe as iu  # noqa: E402
+from src.engine import metrics  # noqa: E402
 from src.engine.metrics import drawdown  # noqa: E402
 
 UNIVERSES = {"nifty_50": "2010-01-01", "nifty_100": "2010-01-01", "nifty_500": "2010-01-01",
@@ -39,7 +40,7 @@ UNIVERSES = {"nifty_50": "2010-01-01", "nifty_100": "2010-01-01", "nifty_500": "
 def cagr(e: pd.Series) -> float:
     if len(e) < 2:
         return np.nan
-    return ((e.iloc[-1] / e.iloc[0]) ** (365.25 / (e.index[-1] - e.index[0]).days) - 1) * 100
+    return metrics.cagr(e.iloc[-1] / e.iloc[0] - 1, metrics.calendar_years(e.index[0], e.index[-1])) * 100
 
 
 def summary(res) -> dict:

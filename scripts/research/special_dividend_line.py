@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "scripts" / "research"))
 import rebalance_rules_after_tax as rr
 from src.engine.metrics import max_drawdown  # noqa: E402
+from src.engine import metrics  # noqa: E402
 from src.loaders import nse_adjusted as na  # noqa: E402
 
 long_p, act_p, raw_p = sys.argv[1:4]
@@ -58,8 +59,8 @@ out = {}
 for name, c in (("10% (today)", close), ("2% (NSE's line)", close2)):
     res, _ = rr.run(c, bench, "nifty_500", "2010-01-01", "4 semi_reset")
     eq = res["equity_curve"]; eq = eq.iloc[:, 0] if isinstance(eq, pd.DataFrame) else eq
-    yrs = (eq.index[-1] - eq.index[0]).days / 365.25
-    cagr = (eq.iloc[-1] / eq.iloc[0]) ** (1 / yrs) - 1
+    yrs = metrics.calendar_years(eq.index[0], eq.index[-1])
+    cagr = metrics.cagr(eq.iloc[-1] / eq.iloc[0] - 1, yrs)
     dd = max_drawdown(eq)
     tb = res["tradebook"]
     last = tb[pd.to_datetime(tb["Period Start"]) == pd.to_datetime(tb["Period Start"]).max()]

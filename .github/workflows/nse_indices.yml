@@ -31,6 +31,10 @@ concurrency:
   group: r2-publish-nse-indices
   cancel-in-progress: false
 
+env:
+  # This job commits files the app pack carries: read the checkout, not the last published pack (S264 X00-014).
+  APP_PACK_OFF: "1"
+
 jobs:
   collect:
     runs-on: ubuntu-latest

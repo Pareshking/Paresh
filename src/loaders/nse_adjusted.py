@@ -25,7 +25,8 @@ where every split and bonus was missed). So:
      divided by it.
 
 Ordinary dividends are not adjusted (neither does Screener), which keeps the
-series comparable with Screener's. Price jumps beyond 1.8x either way with
+series comparable with Screener's; a dividend of LARGE_DIVIDEND of the close or
+more is (owner, 3 Oct 2026). Price jumps beyond 1.8x either way with
 no confirmed action are listed (demergers, special cases) but not adjusted.
 
 Pure functions; scripts/nse_compare.py does the I/O.
@@ -74,6 +75,18 @@ GAP_SHARE = 0.25              # more stocks than this stepping on one day: a mis
 CONFIRM_BAND = np.log(1.5)    # the session's move must be within 1.5x of the action's factor
 JUMP = np.log(1.8)            # an unexplained move beyond this either way is listed
 ACTION_KINDS = ("split", "bonus", "consolidation")
+# Every kind the price basis reads: one list, so the long file, the two-year store (scripts/sync_nse_prices.keep_actions)
+# and a former member's tail are adjusted for the same actions. The two-year store kept only splits, bonuses,
+# consolidations, demergers and rights, so a scheme NSE filed for a demerger and a dividend of 10% or more stayed in
+# its closes while the long file took them out (S264 C02-024).
+BASIS_KINDS = ACTION_KINDS + ("demerger", "scheme", "rights", "dividend")
+
+
+def basis_actions(actions: pd.DataFrame) -> pd.DataFrame:
+    """The rows of `actions` the price basis reads (BASIS_KINDS)."""
+    if actions is None or actions.empty or "kind" not in actions.columns:
+        return actions
+    return actions[actions["kind"].isin(BASIS_KINDS)]
 DEMERGER_FLOOR, DEMERGER_CAP = 0.05, 0.98   # a demerger's fall is applied only inside this
 # A scheme of arrangement is priced as a demerger only on a fall beyond 15%:
 # a merger or capital change under the same words leaves the price where it
