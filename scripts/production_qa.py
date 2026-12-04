@@ -39,7 +39,7 @@ import requests
 # whether the script is run directly or loaded by path from a test.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _streamlit_nav import (  # noqa: E402
-    LAST_OPEN_DIAGNOSIS, MENU_DID_NOT_OPEN, _close_custom_popover, _open_custom_popover,
+    LAST_OPEN_DIAGNOSIS, MENU_DID_NOT_OPEN, QA_USER_AGENT, _close_custom_popover, _open_custom_popover,
     missing_pages, nav_count, nav_diagnostics, open_page,
 )
 # The pages to walk: the app's one list of titles (it imports nothing, so no app dependency is needed here).
@@ -466,10 +466,7 @@ def http_probe() -> dict:
     so a Session (persistent cookie jar) is mandatory here.
     """
     session = requests.Session()
-    session.headers["User-Agent"] = (
-        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
-        "(KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36"
-    )
+    session.headers["User-Agent"] = QA_USER_AGENT
     result: dict = {}
     for name, target in (("app", URL), ("health", HEALTH_URL),
                          ("app_health", APP_HEALTH_URL)):
@@ -1577,10 +1574,7 @@ def main() -> None:
         browser = p.chromium.launch(**launch)
         context = browser.new_context(
             viewport={"width": 1920, "height": 1080},
-            user_agent=(
-                "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
-                "(KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36"
-            ),
+            user_agent=QA_USER_AGENT,
         )
         page = context.new_page()
 
