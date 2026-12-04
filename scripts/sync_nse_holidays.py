@@ -34,9 +34,10 @@ import argparse
 import csv
 import io
 import sys
-from datetime import date, datetime, timedelta, UTC
+from datetime import date, datetime
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # src/ (nse_web), however the script is started
+from src.core.market_time import ist_today  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "reference" / "nse" / "holidays.csv"
@@ -133,7 +134,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args(argv)
-    today = (datetime.now(UTC) + timedelta(hours=5, minutes=30)).date()   # IST
+    today = ist_today()
     new = parse(fetch(), today)
     rows, changes = merge(read(), new, today)
     years = sorted({r["date"][:4] for r in new})
