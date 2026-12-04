@@ -1,45 +1,45 @@
 {
-  "last_synced": "04 Dec 2026, 20:21",
-  "timestamp": "2026-12-04T20:21:52.321548",
+  "last_synced": "04 Dec 2026, 22:11",
+  "timestamp": "2026-12-04T22:11:54.203788+00:00",
   "total_stocks": 751,
   "indices": {
     "NIFTY 50": {
       "count": 50,
       "status": "Updated",
-      "time": "2026-12-04T20:21:50.521715"
+      "time": "2026-12-04T22:11:52.344874+00:00"
     },
     "NIFTY NEXT 50": {
       "count": 50,
       "status": "Updated",
-      "time": "2026-12-04T20:21:50.855632"
+      "time": "2026-12-04T22:11:52.740631+00:00"
     },
     "NIFTY MIDCAP 150": {
       "count": 150,
       "status": "Updated",
-      "time": "2026-12-04T20:21:51.177127"
+      "time": "2026-12-04T22:11:53.037664+00:00"
     },
     "NIFTY SMALLCAP 250": {
       "count": 250,
       "status": "Updated",
-      "time": "2026-12-04T20:21:51.536667"
+      "time": "2026-12-04T22:11:53.350077+00:00"
     },
     "NIFTY MICROCAP 250": {
       "count": 251,
       "status": "Updated",
-      "time": "2026-12-04T20:21:51.853330"
+      "time": "2026-12-04T22:11:53.732428+00:00"
     }
   },
-  "last_attempt": "04 Dec 2026, 20:21",
-  "last_attempt_timestamp": "2026-12-04T20:21:52.321548",
+  "last_attempt": "04 Dec 2026, 22:11",
+  "last_attempt_timestamp": "2026-12-04T22:11:54.203788+00:00",
   "last_attempt_fetched": 5,
   "last_attempt_errors": {},
   "last_attempt_ok": true,
   "local_csv_fetched": {
-    "NIFTY 50": "2026-12-04T20:21:52.401423",
-    "NIFTY NEXT 50": "2026-12-04T20:21:52.408975",
-    "NIFTY MIDCAP 150": "2026-12-04T20:21:52.415746",
-    "NIFTY SMALLCAP 250": "2026-12-04T20:21:52.432683",
-    "NIFTY MICROCAP 250": "2026-12-04T20:21:52.460020",
-    "NIFTY TOTAL MARKET": "2026-12-04T20:21:52.832216"
+    "NIFTY 50": "2026-12-04T22:11:54.286899+00:00",
+    "NIFTY NEXT 50": "2026-12-04T22:11:54.294455+00:00",
+    "NIFTY MIDCAP 150": "2026-12-04T22:11:54.301313+00:00",
+    "NIFTY SMALLCAP 250": "2026-12-04T22:11:54.318376+00:00",
+    "NIFTY MICROCAP 250": "2026-12-04T22:11:54.345821+00:00",
+    "NIFTY TOTAL MARKET": "2026-12-04T22:11:54.742007+00:00"
   }
 }
