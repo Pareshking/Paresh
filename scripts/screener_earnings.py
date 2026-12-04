@@ -82,9 +82,12 @@ QUARTER_COLS = ["symbol", "quarter_end", "basis", "sales_label", "sales", "opera
 
 
 def quarter_ends(today: date, years: int = 3) -> list[str]:
-    """Quarter ends from `years` back to the last one before today, oldest first."""
+    """The 4 * years + 1 quarter ends up to the last one before today, oldest first.
+
+    The loop starts a year further back than `years`: from January to March this year has no quarter end before
+    today yet, so starting at today.year - years gave only 12 (S264 X00-012)."""
     out = []
-    for y in range(today.year - years, today.year + 1):
+    for y in range(today.year - years - 1, today.year + 1):
         for m, d in ((3, 31), (6, 30), (9, 30), (12, 31)):
             if date(y, m, d) < today:
                 out.append(f"{y}-{m:02d}-{d:02d}")

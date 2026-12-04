@@ -23,6 +23,32 @@ def test_quarter_ends_are_the_13_before_today():
     assert len(q) == 13 and q[0] == "2023-09-30" and q[-1] == "2026-09-30"
 
 
+def test_quarter_ends_are_13_from_january_to_march_too():
+    """S264 X00-012: from 1 Jan to 31 Mar the loop found no quarter end in the current year yet, so the slice kept 12
+    and the weekly build read one quarter fewer. Every day 2000-2039: 13 consecutive quarter ends, the last before
+    today; outside January to March the same list as before."""
+    from datetime import timedelta
+    m = _script()
+    ends = [f"{y}-{md}" for y in range(1995, 2041) for md in ("03-31", "06-30", "09-30", "12-31")]
+
+    def old(today, years=3):
+        out = [f"{y}-{mo:02d}-{d:02d}" for y in range(today.year - years, today.year + 1)
+               for mo, d in ((3, 31), (6, 30), (9, 30), (12, 31)) if date(y, mo, d) < today]
+        return out[-(4 * years + 1):]
+
+    day = date(2000, 1, 1)
+    while day < date(2040, 1, 1):
+        q = m.quarter_ends(day)
+        last = max(e for e in ends if e < day.isoformat())
+        i = ends.index(last)
+        assert q == ends[i - 12:i + 1], day
+        if day.month > 3:
+            assert q == old(day), day
+        assert m.quarter_ends(day, years=1) == ends[i - 4:i + 1], day
+        day += timedelta(days=1)
+    assert len(old(date(2026, 2, 15))) == 12 and len(m.quarter_ends(date(2026, 2, 15))) == 13
+
+
 def test_profit_without_other_income():
     m = _script()
     # Vodafone Idea, Mar 2026 (screener.in/company/IDEA/consolidated/, read 25 Nov 2026): 51,970 profit, 57,595 other income, tax 0%
