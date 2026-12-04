@@ -251,7 +251,7 @@ def section_sell(p: Plan) -> list:
         ret = p.since.get(s)
         rows += (f'<tr>{_name(p, s)}<td>{e(str(a.loc[s, "why"] if s in a.index else ""))}</td>'
                  f'<td class="dh-num ac-wide">{e(p.held_since.get(s, "–"))}</td>'
-                 f'<td class="dh-num {tone(None if ret is None else ret)}">{_fmt.pct(None if ret is None else ret * 100, fraction=False)}</td>'
+                 f'<td class="dh-num {tone(None if ret is None else ret)}">{_fmt.pct(ret)}</td>'
                  f'<td class="dh-num">{"–" if r["qty"] is None else f"{r['qty']:,}"}</td>'
                  f'<td class="dh-num">{"–" if r["amount"] is None else _fmt.inr(r["amount"])}</td></tr>')
     note = ("Sell in full. The basket carries these sells with the model book's share counts."
@@ -316,6 +316,10 @@ def swaps_sentences(ev) -> list[str]:
     if un:
         out.append(f"{', '.join(un)} {'has' if len(un) == 1 else 'have'} no price here and "
                    f"{'is' if len(un) == 1 else 'are'} left out.")
+    # A trade whose month has passed but could not be measured left the averages unnamed (S264 C05-045).
+    if um := tuple(x for x in (getattr(ev, "unmeasured", ()) or ()) if x not in un):
+        out.append(f"{', '.join(um)} could not be measured over the month after the trade and "
+                   f"{'is' if len(um) == 1 else 'are'} left out.")
     return out
 
 
@@ -403,7 +407,7 @@ def section_hold(p: Plan) -> list:
                  f'<td class="dh-num {"dh-watch" if pd.notna(ema) and ema < WATCH_EMA_CUSHION else ""}">{"–" if pd.isna(ema) else f"{_fmt.fixed(ema, 1, fraction=True)}%"}</td>'
                  f'<td class="dh-num {"dh-watch" if pd.notna(hi) and hi < WATCH_HIGH_CUSHION else ""}">{"–" if pd.isna(hi) else f"{_fmt.fixed(hi, 1, fraction=True)}%"}</td>'
                  f'<td class="ac-wide">{e(r["why"] or nearest_rule(r, p.rules))}</td>'
-                 f'<td class="dh-num {tone(None if ret is None else ret)}">{_fmt.pct(None if ret is None else ret * 100, fraction=False)}</td></tr>')
+                 f'<td class="dh-num {tone(None if ret is None else ret)}">{_fmt.pct(ret)}</td></tr>')
     return _sec([_head("ac-hold", "Hold", "closest to a sale first"),
                  '<div class="dh-scroll"><table class="dh-tab dh-tab-s ac-tab"><thead><tr><th scope="col">Holding</th>'
                  '<th scope="col">Status</th><th scope="col" class="dh-num">Rank 3M</th><th scope="col" class="dh-num">1M</th><th scope="col" class="dh-num">Now</th>'

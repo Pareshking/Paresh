@@ -1448,9 +1448,10 @@ def gather(rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmark_close: pd.S
     ledger = load_ledger(ledger_path(system), inception(system))
     history = build_portfolio_history(record, MODEL_BOOK_CAPITAL, ledger, meta)
     book_mtd = history.get("strategy_mtd")
-    book_mtd = None if book_mtd is None or not np.isfinite(book_mtd) else float(book_mtd) * 100
+    # Percent exactly, as `sg(fraction=True)` reads a share: 0.0185 * 100 is 1.8499999999999999 (S264 C08-017).
+    book_mtd = None if book_mtd is None or not np.isfinite(book_mtd) else float(_fmt._percent(float(book_mtd), True))
     since = history.get("strategy_total_return")
-    since = None if since is None or not np.isfinite(since) else float(since) * 100
+    since = None if since is None or not np.isfinite(since) else float(_fmt._percent(float(since), True))
 
     frame = bi.read()
     closes = {k: bi.series(k, frame=frame) for k in bi.SERIES}

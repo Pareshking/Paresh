@@ -676,7 +676,7 @@ def provenance_parts(p: Page) -> list:
         return _fmt.date(pd.Timestamp(v)) if v else "–"
     body = "".join(
         f'<tr><th scope="row">{pd.Period(k, "M").strftime("%b %Y")}</th>'
-        f'<td class="dh-num {tone((v or {}).get("strategy"))}">{_fmt.pct(None if (v or {}).get("strategy") is None else v["strategy"] * 100, fraction=False)}</td>'
+        f'<td class="dh-num {tone((v or {}).get("strategy"))}">{_fmt.pct((v or {}).get("strategy"))}</td>'
         f'<td>{"Recorded" if (v or {}).get("origin") == "recorded" else "Worked out"}</td>'
         f'<td>{e(lists.get((v or {}).get("universe"), "–"))}</td><td class="dh-num">{e(day((v or {}).get("finalized_on")))}</td>'
         f'<td class="dh-num">{e(day(rebuilt.get(k)))}</td></tr>' for k, v in ((k, months[k]) for k in reversed(keys)))
@@ -1007,7 +1007,8 @@ def day_section(p: Page) -> list:
              ("Last 20 sessions", f"{beat20} of {len(last)}", "dh-up" if beat20 > len(last) / 2 else "dh-watch", "Sessions the book beat Nifty Total Market", "", ""),
              (f"Since {dshort(g.index[0])}", f"{beat} of {len(g)}", "dh-up" if beat > len(g) / 2 else "dh-watch",
               f"Sessions the book beat Nifty Total Market, {_fmt.fixed(beat / len(g) * 100, 0)}%", "", "")]
-    spec = {"values": [round(float(v), 2) for v in last["gap"]], "labels": [dshort(d) for d in last.index],
+    # 4 dp: the bars print 1 dp ("dp": 1) and round once (S264 C05-041).
+    spec = {"values": [round(float(v), 4) for v in last["gap"]], "labels": [dshort(d) for d in last.index],
             "full": [f"{d:%-d %b %Y}" for d in last.index], "dates": [f"{d:%Y-%m-%d}" for d in last.index],
             "unit": "pts against Nifty Total Market", "dp": 1, "xn": 5,
             "lastLabel": "Today", "height": 170}

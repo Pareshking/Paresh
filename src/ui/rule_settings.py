@@ -29,6 +29,9 @@ def _engine(name: str) -> Any:
     return inspect.signature(run_backtest).parameters[name].default
 
 
+# How far below a high a buy or keep rule may sit, in %: the Backtest form's limits, typed once (S264 C06-024).
+HIGH_OFF_RANGE = (0.5, 95.0)
+
 # key -> (live value, lowest, highest). None = blank: "same as buy" for a keep rule, "no rule" for the
 # all-time-high buy rule. Ranges are the Backtest form's own, so a value set here is one the form accepts.
 RULES: dict[str, tuple[Any, Any, Any]] = {
@@ -36,10 +39,10 @@ RULES: dict[str, tuple[Any, Any, Any]] = {
     "cfg_r_keep": (int(_CFG["buffer_n"]), 1, 750),
     "cfg_r_ema": (int(_CFG["ema_period"]), 2, 400),
     "cfg_r_exit_ema": (_CFG.get("exit_ema_period", _engine("exit_ema_period")), 2, 400),
-    "cfg_r_52w": (round((1 - float(_CFG["high_pct"])) * 100, 1), 0.5, 95.0),
-    "cfg_r_exit_52w": (None, 0.5, 95.0),
-    "cfg_r_ath": (None, 0.5, 95.0),
-    "cfg_r_exit_ath": (None, 0.5, 95.0),
+    "cfg_r_52w": (round((1 - float(_CFG["high_pct"])) * 100, 1), *HIGH_OFF_RANGE),
+    "cfg_r_exit_52w": (None, *HIGH_OFF_RANGE),
+    "cfg_r_ath": (None, *HIGH_OFF_RANGE),
+    "cfg_r_exit_ath": (None, *HIGH_OFF_RANGE),
     "cfg_r_ath_years": (float(_engine("ath_min_years")), *ATH_MIN_YEARS_RANGE),
     "cfg_r_score": (_engine("score_method"), None, None),
     "cfg_r_skip": (int(_CFG.get("score_skip", _engine("score_skip"))), 0, 63),

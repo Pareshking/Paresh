@@ -332,7 +332,7 @@ def test_st_data_1():
     clean = sl.data_checks(_row(), DAY, [], pd.Timestamp("2024-10-04"))
     assert texts(clean) == [
         "A close on every session of the last 12 months; none carried forward",
-        "More than 126 sessions of prices, so the 52-week high counts",
+        "At least 126 sessions of prices, so the 52-week high counts",
         "Ranked on all five horizons (1, 3, 6, 9 and 12 months)",
         "The price is the 20 Nov close, the ranking’s own day",
         "No split, bonus, rights issue or demerger in NSE’s lists since October 2024",

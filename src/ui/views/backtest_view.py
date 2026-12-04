@@ -58,17 +58,14 @@ MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "No
 
 # How a held stock's weight is set at each rebalance (owner, 11 Nov 2026; decision G of
 # 21 Nov 2026: the six-monthly reset is the default, applied from the first month).
-# The percentages are the record's own (S264 C08-022): hold_cap 15%, buy_size 5%, and the monthly reset's
-# target, an equal weight under the stock cap, min(1/20, 5%) = 5%.
+# The percentages are the record's own (S264 C08-022): hold_cap 15%, buy_size 5%.
 _HOLD_CAP = f"{float(TRACK_RECORD_CONFIG['hold_cap']):.0%}"
 _BUY_SIZE = f"{float(TRACK_RECORD_CONFIG['buy_size']):.0%}"
 _GAP = f"{1 - float(TRACK_RECORD_CONFIG['high_pct']):.0%}"     # the 52-week-high filter's gap, 20%
-_TARGET = f"{min(1 / int(TRACK_RECORD_CONFIG['top_n']), float(TRACK_RECORD_CONFIG['stock_cap'])):.0%}"
 REBALANCE_RULES = {
     "live": f"Six-monthly reset: winners run to {_HOLD_CAP}, new buys {_BUY_SIZE} (the live rule)",
     "monthly": "Reset every holding to its target weight at every rebalance",
 }
-RULE_WORDS = {"live": f"Six-monthly reset, winners run to {_HOLD_CAP}", "monthly": f"Monthly reset to {_TARGET}"}
 
 
 def rebalance_rule_kwargs(rule: str, hold_cap: float | None = None) -> dict:
@@ -344,6 +341,7 @@ def _settings_form(weights: tuple[float, ...], liquidity_floor_cr: float, bounds
 
     # Configuration's Buy and sell rules: the live rules unless the reader set others there (owner, 29 Nov 2026).
     r = rule_settings.rules()
+    lo, hi = rule_settings.HIGH_OFF_RANGE
 
     # Opens in place under the settings line; open or shut, it stays so for the session (S219-6).
     with st.expander("Change the test", icon=":material/tune:", expanded=bool(st.session_state.get(OPEN_MIRROR)),
@@ -419,19 +417,19 @@ def _settings_form(weights: tuple[float, ...], liquidity_floor_cr: float, bounds
                 help="The exit average: a holding is sold when its close falls below this average. Blank = the "
                      "buy rule's average (the live system).")
             off_52w = b_col.number_input(
-                "Within this % of its 52-week high", min_value=0.5, max_value=95.0, value=float(r["cfg_r_52w"]),
+                "Within this % of its 52-week high", min_value=lo, max_value=hi, value=float(r["cfg_r_52w"]),
                 step=0.5, key="bt_52w_off", help=f"The live system uses {_GAP}.")
             exit_52w = k_col.number_input(
-                "Within this % of its 52-week high ", min_value=0.5, max_value=95.0, value=r["cfg_r_exit_52w"],
+                "Within this % of its 52-week high ", min_value=lo, max_value=hi, value=r["cfg_r_exit_52w"],
                 step=0.5, key="bt_exit_52w", placeholder="same as buy",
                 help="A holding is sold when its close is further than this below its 52-week high. Blank = the "
                      f"buy rule's {_GAP} (the live system).")
             off_ath = b_col.number_input(
-                "Within this % of its all-time high (blank = no rule)", min_value=0.5,
-                max_value=95.0, value=r["cfg_r_ath"], step=0.5, key="bt_ath_off", placeholder="no rule",
+                "Within this % of its all-time high (blank = no rule)", min_value=lo,
+                max_value=hi, value=r["cfg_r_ath"], step=0.5, key="bt_ath_off", placeholder="no rule",
                 help=f"All-time high = the highest close on file up to each signal date, since {LONG_FILE_FROM.year}.")
             exit_ath = k_col.number_input(
-                "Within this % of its all-time high ", min_value=0.5, max_value=95.0, value=r["cfg_r_exit_ath"],
+                "Within this % of its all-time high ", min_value=lo, max_value=hi, value=r["cfg_r_exit_ath"],
                 step=0.5, key="bt_exit_ath", placeholder="same as buy")
             ath_years = st.number_input(
                 "All-time-high rule: years of prices on file before it applies", min_value=ATH_MIN_YEARS_RANGE[0],
@@ -524,7 +522,10 @@ def tested_items(s: dict, h: dict) -> list[str]:
         cap = TRACK_RECORD_CONFIG["hold_cap"] if cap is None else cap
         items.append(f"six-monthly reset, winners run to {cap * 100:g}%")
     else:
-        items.append(RULE_WORDS.get(s["rule"], s["rule"]).lower())
+        # The run's own weights, not the record's 5%: a 30-holding inverse-volatility run read "monthly reset to 5%"
+        # (S264 C08-022; decided by rule, owner to confirm). The holding count is said earlier in the line.
+        items.append("monthly reset to equal weights" if s["weight_method"] == "Equal Weight" else
+                     f"monthly reset to {s['weight_method'].lower()} weights")
     if s["weight_method"] != "Equal Weight":
         items.append(s["weight_method"].lower())
     if not np.allclose(s["weights"], TRACK_RECORD_CONFIG["config_weights"]):
@@ -535,6 +536,18 @@ def tested_items(s: dict, h: dict) -> list[str]:
         items.append(f"traded value ₹{h['floor']:g} Cr or more")
     items.append(f"{s['cost_bps']:g} bps a round trip")
     return items
+
+
+def cost_words(cost_bps: float) -> str:
+    """The trust table's costs row. A run charged less than the statutory charges alone says so: "10 bps a round
+    trip: about 22 statutory" read as if the 10 held them (S264 C08-022; decided by rule, owner to confirm)."""
+    if cost_bps >= STATUTORY_COST_BPS:
+        said = (f"{cost_bps:g} bps a round trip: about {STATUTORY_COST_BPS} statutory, the rest for the spread, which has not been "
+                "measured.")
+    else:
+        said = (f"{cost_bps:g} bps a round trip, less than the statutory charges alone (about {STATUTORY_COST_BPS} bps), so every "
+                "figure here is better than a real book would get.")
+    return said + " The last book’s sale is not charged."
 
 
 def tested_line(s: dict, h: dict) -> str:
@@ -1028,8 +1041,7 @@ def section_trust(f: dict) -> list:
          "Checked"),
         ("Stocks that stopped trading", "Valued at their last price. " + stale_txt, "Checked"),
         ("Cash", short_txt, "Checked"),
-        ("Costs", f"{f['s']['cost_bps']:g} bps a round trip: about {STATUTORY_COST_BPS} statutory, the rest for the spread, which has not been "
-                  "measured. The last book’s sale is not charged.", "Soft spot"),
+        ("Costs", cost_words(f["s"]["cost_bps"]), "Soft spot"),
         ("Tax", "Not in any figure above except the two after-tax rows. A monthly book realises most gains within a year.",
          "Soft spot"),
         ("Rules chosen after looking", "The record’s rules were settled while this history was on screen, and the 30-holding "

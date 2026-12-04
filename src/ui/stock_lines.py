@@ -761,11 +761,16 @@ class DataChecks:
 def data_checks(row, as_of: pd.Timestamp, actions: list[Action], actions_from: pd.Timestamp | None) -> DataChecks:
     from src.engine.momentum import CARRIED_MARK
     gap = str(row.get("Data Gap") or "")
-    ffill = num(row.get("FFill %")) or 0.0
+    ffill = num(row.get("FFill %"))
     short = str(row.get("Short History") or "No") == "Yes"
     hz = num(row.get("Horizons Scored"))
     items = []
-    if ffill <= 0 and "🔴" not in gap:
+    if ffill is None:
+        # Not measured is not "none carried forward" (S264 C06-031).
+        items.append((False, "Carried-forward closes in the last 12 months not checked"))
+        if "🔴" in gap:
+            items.append((False, "A data gap in the last 12 months"))
+    elif ffill <= 0 and "🔴" not in gap:
         items.append((True, "A close on every session of the last 12 months; none carried forward"))
     else:
         if ffill > 0:
@@ -773,7 +778,7 @@ def data_checks(row, as_of: pd.Timestamp, actions: list[Action], actions_from: p
                                        "sessions carry the previous close"))
         if "🔴" in gap:
             items.append((False, "A data gap in the last 12 months"))
-    items.append((not short, f"More than {HIGH_SESSIONS} sessions of prices, so the 52-week high counts" if not short else
+    items.append((not short, f"At least {HIGH_SESSIONS} sessions of prices, so the 52-week high counts" if not short else
                   f"Fewer than {HIGH_SESSIONS} sessions of prices, so the 52W-high filter cannot pass yet"))
     if hz is not None and hz >= len(PERIODS):
         items.append((True, f"Ranked on all {_n_horizons()} horizons ({_horizon_months()} months)"))
