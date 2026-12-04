@@ -58,6 +58,13 @@ def main(argv=None) -> int:
     end = pd.Timestamp(screener.index[-1])
     start = end - pd.Timedelta(days=args.days)
     screener = screener.loc[start:end]
+    from src.loaders.ss_prices import store_mismatch
+    mixed = store_mismatch(args.ss) if args.ss.is_dir() else ""
+    if mixed:
+        # Downloaded while ss_sync was replacing the assets (S264 K01-022): one run's manifest, another's parts.
+        print(f"::warning::SS's store is not one run's ({mixed}): the Screener store was NOT checked against it "
+              "tonight.")
+        return 0
     ss = rr.load_ss(args.ss, start, end) if args.ss.is_dir() else pd.DataFrame()
     if ss.empty:
         print("::warning::SS's store is unavailable: the vote needs three voices, so the "
