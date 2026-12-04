@@ -471,6 +471,9 @@ def holdings_spec(p: Page) -> dict:
     ok = assess(p.rank_df, [str(s) for s in t["Symbol"]], Rules(buffer_n=cut, high_pct=high))
     ok = ok.set_index("Symbol") if len(ok) else pd.DataFrame(columns=["EMA ok", "High ok"])
     ema_ok, high_ok = ok.get("EMA ok", pd.Series(dtype=object)), ok.get("High ok", pd.Series(dtype=object))
+    # A holding with no close on the page's day is priced at its last one (backtester._fill_price): ⏸ and its date
+    # (S272, owner 4 Dec 2026: "Mark + count").
+    old = _fmt.old_closes(getattr(p, "prices", None), t["Symbol"].astype(str), getattr(p, "as_of", None))
     rows = []
     for _, h in t.iterrows():
         s = str(h["Symbol"])
@@ -485,25 +488,29 @@ def holdings_spec(p: Page) -> dict:
                      "since": f"{pd.Timestamp(h['Entry Date']):%Y-%m-%d}", "days": int(h.get("Holding Days") or 0),
                      # Unrounded: the page rounds once, half up (S193 A13). Rounded here to 2 dp first,
                      # 188.549 became 188.55 and then +188.6% against Actions' +188.5%.
-                     "q": int(h["Shares"]), "ep": float(h["Entry Price"]), "px": float(h["Current Price"]),
-                     "val": round(float(h["Current Value (₹)"])), "w": float(h["Weight %"]),
+                     "q": int(h["Shares"]), "ep": float(h["Entry Price"]), "px": _opt(h["Current Price"]),
+                     # No price on file at all: "–" and left out of the total, never ₹0 (S264 C06-011; round(NaN)
+                     # stopped the page).
+                     "val": _opt(h["Current Value (₹)"], 0),
+                     "w": float(h["Weight %"]),
+                     "old": _fmt.old_close_title(p.as_of, old[s]) if s in old else "",
                      # No close the session before (a stock that did not trade then): "–", not NaN, which
                      # stopped the whole page (1 Dec 2026, Nano Cap: "Out of range float values ... nan").
-                     "dayp": None if pd.isna(h.get("Day P&L %")) else float(h.get("Day P&L %") or 0), "pnl": round(float(h["P&L since Rebalance (₹)"])),
-                     "ret": float(h["Return since Entry %"]),
+                     "dayp": None if pd.isna(h.get("Day P&L %")) else float(h.get("Day P&L %") or 0), "pnl": _opt(h["P&L since Rebalance (₹)"], 0),
+                     "ret": _opt(h["Return since Entry %"]),
                      "ema": None if pd.isna(ema) else float(ema), "hi": None if pd.isna(hi) else float(hi),
                      # A figure on file means the stock is ranked, so exit_watch has its flag.
                      "ema_out": bool(pd.notna(ema) and not ema_ok.get(s, True)),
                      "hi_out": bool(pd.notna(hi) and not high_ok.get(s, True)),
                      "r3": tr[0], "r1": tr[1], "rn": tr[2]})
-    val = sum(x["val"] for x in rows)
+    val = sum(x["val"] for x in rows if x["val"] is not None)
     prev = float(pd.to_numeric(t["Previous Value (₹)"], errors="coerce").sum())
     rebal = float(pd.to_numeric(t["Value at Rebalance (₹)"], errors="coerce").sum())
     dayr = float(pd.to_numeric(t["Day P&L (₹)"], errors="coerce").sum())
     # No previous value or no value at the fill: the figure is missing and reads "–", not a flat 0.0% day
     # (PAGE_DESIGN 3a rule 5, S264 C09-006).
     foot = {"val": val, "w": float(sum(x["w"] for x in rows)), "day": (val / prev - 1) * 100 if prev else None, "dayr": dayr,
-            "pnl": float(sum(x["pnl"] for x in rows)), "since_fill": (val / rebal - 1) * 100 if rebal else None,
+            "pnl": float(sum(x["pnl"] for x in rows if x["pnl"] is not None)), "since_fill": (val / rebal - 1) * 100 if rebal else None,
             "below_ema": sum(1 for x in rows if x["ema_out"]),
             "past_high": sum(1 for x in rows if x["hi_out"]),
             "past_rank": sum(1 for x in rows if x["rn"] is None or x["rn"] > cut)}
@@ -513,10 +520,24 @@ def holdings_spec(p: Page) -> dict:
     cols = [["s", "Stock", 0], ["ind", "Sector · size", 0], ["since", "Entry date", 0], ["q", "Qty", 1], ["ep", "Entry price", 1],
             ["px", "Price", 1], ["val", "Value", 1], ["w", "Weight", 1], ["dayp", "Today", 1], ["pnl", f"P&L from {fill_s}" if fill_s else "P&L from the fill", 1],
             ["ret", "Since entry", 1], ["ema", "vs 50D EMA", 1], ["hi", "From 52W high", 1], ["rn", "Rank 3M · 1M · now", 0]]
-    text = {"holdings": f"{len(rows)} holdings", "before": "before costs", "below": "below", "past_high": f"past −{hc}%",
+    text = {"holdings": holdings_count(rows), "before": "before costs", "below": "below", "past_high": f"past −{hc}%",
             "past_rank": f"past #{cut}"}
     return {"rows": rows, "foot": foot, "high_cut": hc, "watch_cut": HIGH_WATCH_PCT, "rank_cut": cut, "fill": fill_s,
             "cols": cols, "text": text}
+
+
+def _opt(v, digits: int | None = None):
+    """A figure for the page's JSON, or None ("–" there) when it is missing: NaN is refused by the encoder."""
+    x = pd.to_numeric(v, errors="coerce")
+    if pd.isna(x):
+        return None
+    return float(x) if digits is None else round(float(x), digits) if digits else round(float(x))
+
+
+def holdings_count(rows: list) -> str:
+    """"12 holdings", and how many are priced at an earlier close: "12 holdings, 1 on an old close" (S272)."""
+    n, k = len(rows), sum(1 for x in rows if x.get("old"))
+    return f"{n} holding{'' if n == 1 else 's'}" + (f", {k} on an old close" if k else "")
 
 
 def section_book(p: Page) -> list:
@@ -534,7 +555,7 @@ def section_book(p: Page) -> list:
             f"Sell rules, checked at each month-end: below its 50D EMA (trend breakdown), more than {hc}% below its 52-week high, "
             f"or out of the top {cut} by rank. Rank: where today’s rule puts the stock on {', '.join(dshort(d) for d in dates)} "
             "among the stocks that pass its filters; “Out” means it does not pass them. The plan for the next rebalance is on Actions.")
-    return pf_sec([pf_head("pf-book", "Current book", f"{len(spec['rows'])} holdings · tap a column to sort · red: past a sell "
+    return pf_sec([pf_head("pf-book", "Current book", f"{spec['text']['holdings']} · tap a column to sort · red: past a sell "
                                                   "rule’s line today (the rules are checked at month-end)"),
                  Chart("holdings", spec, {"label": "The book's holdings"}),
                  f'<p class="dh-note">{e(note)}</p>'])

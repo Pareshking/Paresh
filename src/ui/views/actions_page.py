@@ -63,6 +63,7 @@ class Plan:
     events_note: str = ""                            # how far ahead each source reaches
     swaps: object = None                             # engine.swap_evidence.SwapEvidence
     uninvested: float | None = None                  # model book: rupees not invested today (Portfolio's figure)
+    old: dict = field(default_factory=dict)          # symbol -> the date of its close, when the day has none (⏸, S272)
 
 
 def _price(rank_df: pd.DataFrame) -> pd.Series:
@@ -128,7 +129,9 @@ def _ind(p: Plan, s: str) -> str:
 
 
 def _name(p: Plan, s: str) -> str:
-    return (f'<th scope="row"><a class="ac-sym" href="{stock_href(s)}" target="_self">{e(s)}</a>'
+    # ⏸ beside a stock priced at an earlier close, the Screener's mark; its date on hover (S272, owner 4 Dec 2026).
+    mark = _fmt.old_close_mark(p.as_of, p.old[s]) if s in p.old else ""
+    return (f'<th scope="row"><a class="ac-sym" href="{stock_href(s)}" target="_self">{e(s)}</a>{mark}'
             f'<span class="dh-side ac-ind">{e(_ind(p, s))}</span></th>')
 
 
@@ -360,7 +363,7 @@ def section_buy(p: Plan) -> list:
                  f'<td class="dh-num ac-wide">{_fmt.fixed(b["w"], 1, fraction=True)}%</td>'
                  f'<td class="dh-num dh-b">{"–" if b["amount"] is None else _fmt.inr(b["amount"])}</td>'
                  f'<td class="dh-num">{"–" if b["qty"] is None else f"{b['qty']:,}"}</td></tr>')
-    nxt = "".join(f'<a class="dh-pill" href="{stock_href(s)}" target="_self">{_qplace(p, s)} {e(s)}</a>'
+    nxt = "".join(f'<a class="dh-pill" href="{stock_href(s)}" target="_self">{_qplace(p, s)} {e(s)}{_fmt.old_close_mark(p.as_of, p.old[s]) if s in p.old else ""}</a>'
                   for s in p.next_in_line[:4])
     base = amounts_line(p)
     evid = swaps_html(p.swaps)
@@ -435,6 +438,7 @@ def footer(p: Plan) -> list:
 AC_CSS = """
 .ac-sym{font-family:var(--font-mono);font-weight:600;color:var(--c-ink);text-decoration:none}
 .ac-ind{font-weight:400;color:var(--c-muted)}
+.old-close{margin-left:4px;font-weight:400;cursor:help}
 .ac-tab th[scope=row]{white-space:nowrap}.ac-tab thead th{vertical-align:bottom}
 .ac-trail{color:var(--c-muted)}.ac-trail b{color:var(--c-ink)}
 .ac-list{margin:0;padding-left:18px;font-size:var(--fs-13)}.ac-list li{margin:2px 0}
@@ -533,7 +537,8 @@ def gather(source: str, rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmar
                 holiday_note=caveat.strip(" ·"), sells=list(plan.sells), buys=list(plan.buys), holds=list(plan.holds),
                 next_in_line=list(plan.next_in_line), weights=plan.weights, assess=assess(rank_df, symbols, rules),
                 trails=trails, qrank=q, rank_df=rank_df, value=value, shares=shares, since=since, held_since=held,
-                buy_limit=limit, rules=rules, now_weights=now_w, sizes=sizes, events=events, events_note=events_note, swaps=swaps, uninvested=uninv)
+                buy_limit=limit, rules=rules, now_weights=now_w, sizes=sizes, events=events, events_note=events_note, swaps=swaps, uninvested=uninv,
+                old=_fmt.old_closes(px, every + list(plan.next_in_line), as_of))
 
 
 def buy_limit_line(w: float, n_buys: int, cfg: dict) -> str:

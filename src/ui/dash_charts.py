@@ -115,6 +115,7 @@ details summary{cursor:pointer;font-size:var(--fs-13);color:var(--text2)}.ptab,.
 .ht .num{width:1%;white-space:nowrap}.ht td.num{text-align:right}.ht .nw{white-space:nowrap}
 .ht .sym{font-family:'IBM Plex Mono',monospace;font-weight:600}.ht .ss{display:block;font-size:var(--fs-12);color:var(--muted);font-weight:400;white-space:nowrap}
 .ht .co{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ht .old-close{margin-left:4px;font-weight:400;cursor:help}
 .ht td.rk{white-space:nowrap;font-family:'IBM Plex Mono',monospace;font-size:var(--fs-12);color:var(--muted)}.ht .rk b{color:var(--ink)}.ht .rk b.down{color:var(--down)}
 .ht .rk{text-align:right!important}th.rk{position:relative}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.rk3{display:inline-grid;grid-template-columns:repeat(3,5ch);gap:0 8px;text-align:right}.rk3 i{font-style:normal}th.rk .rk3{display:grid;margin-top:2px}
 .ht tr.tot th,.ht tr.tot td{border-top:1px solid var(--ink);font-weight:600}

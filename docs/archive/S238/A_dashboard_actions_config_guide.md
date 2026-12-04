@@ -145,7 +145,7 @@ then the sections in `section_change → sell → buy → after → hold`, the e
 | A12.1 | Bar: caption "Best-ranked stocks passing both filters." + segmented "Top 10/15/20/25/30" + **"Export CSV"** | key `qual_pool_bar` | Caption + controls | `rank_df` (Above 50 EMA & Near 52W High) | qualified_view.py:79-104 | Fine |
 | A12.2 | Card "The list": the Screener table (iframe) in "Core" columns, with a 60D sparkline column and a show-all button | `qual_list` | Table | `render_screener_table(view, adj_close, "Core")` | qualified_view.py:110; screener_table.py:804 | Fine (the Screener's own table) |
 | A12.3 | Card "Where they come from": bar list of the top 6 sectors + "N others", then "A and B hold 45% of the list." | `qual_ind` | Horizontal bars (`kit.bar_list`) | `industry_rows` :66; `concentration_line` :120 | qualified_view.py:113-117 | **G4 open**: a chart with no source line (minor). Empty: "No stock passes both filters today." (`no_pass_lines` :51) |
-| A13 | Footer "Data to 27 Nov 2026 · NSE. 750 stocks ranked; none with a price gap, 5 with a short history." | `p.dh-foot` | Line | `_fmt.foot_line(rank_df, as_of)` | `footer` :411 | Fine |
+| A13 | Footer "Data to 27 Nov 2026 · NSE. 750 stocks ranked; none with a price gap, 5 with a short history." On a day with a stock priced at an earlier close: "…, 1 on an old close, …" (S272, owner 4 Dec). Such a stock also carries ⏸ beside its name in the tables and next-in-line pills, its close's date on hover. | `p.dh-foot` | Line | `_fmt.foot_line(rank_df, as_of)` | `footer` :411 | Fine |
 
 **Actions controls**
 - "Model book / My holdings" (`xw_source`): switches the whole plan (sells, buys, amounts, basket contents).

@@ -2,6 +2,8 @@
 
 
 ## 2026-12-04
+- Actions and Portfolio: a stock with no close on the page's day, priced at its last close, carries the Screener's ⏸ beside its name; hover for "No close on 3 Dec 2026; priced at its 30 Nov 2026 close.". The footers of Market, Sectors, the Screener and Actions add "1 on an old close", and Portfolio's table "20 holdings, 1 on an old close", on days with such a stock only (S272, owner 4 Dec "Mark + count"; the clause only when above 0 is decided by rule, owner to confirm).
+- Portfolio: a holding with no price on file reads "–" in Price, Value, P&L and Since entry and is left out of the totals; the page stopped before (S264 C06-011, decided by rule, owner to confirm).
 - Actions: the footer's counts read as on Market, Sectors and the Screener: "1,000 stocks ranked; 0 with a price gap, 1 with a short history." It read "1000 stocks ranked; none with a price gap" (S264 C09-023, decided by rule, owner to confirm). The other three pages read as before; the sentence is now built in one place.
 - Actions, on My holdings: the note says the Now weights are equal because your share counts are not known ("Now: your holdings at equal weight (your share counts are not known). After: the weights the rules set at the rebalance."). It read "each stock at its weight today, after it has moved since the last fill", which the page cannot know for your holdings (S264 C08-005, decided by rule, owner to confirm). The model book's note is unchanged.
 - Dashboard: a book month within 0.1 pts of the market is level, not behind, as a momentum index within 0.1 pts already is, and the tile names it ("Behind in Feb; level in Jan") (S264 C04-038, decided by rule, owner to confirm). No 2026 month is that close today, so the tile reads as before.
