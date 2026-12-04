@@ -156,15 +156,19 @@ def _freshness_table() -> None:
         "Age": age_phrase(i).strip(" ·()") or "current",
         "Status": "Behind" if i["stale"] else "Current",
     } for i in items]
-    render_saas_table(pd.DataFrame(rows))
-    session = next((i.get("date") for i in items if i.get("label") == "Prices" and i.get("date")), None)
+    # On a phone each verdict reads under its date: the Status column ended past a 412 px box (S273).
+    render_saas_table(pd.DataFrame(rows), narrow_under={"Latest": "Status"})
+    session =next((i.get("date") for i in items if i.get("label") == "Prices" and i.get("date")), None)
     files = file_dates(session)
     if files:
         st.html('<div class="cfg-sub">Files the pages read</div>')
         # Every column on a desktop screen (1 Dec 2026, the owner: "add the column fix"): on one line each the rows
         # ran to 1,738 px in an 871 px box, with no scrollbar, so Status was never seen. "Read by" goes under the
-        # file's name as a muted note and the rule wraps; every row stays in view (the frame is sized to them).
-        render_saas_table(pd.DataFrame(files), wrap=("Its rule",), note_under={"File": "Read by"})
+        # file's name as a muted note and the rule wraps; every row stays in view (the frame is sized to them). On a
+        # phone (owner's screenshot, 4 Dec 2026) the verdict reads under the date, so it is seen without a sideways
+        # drag; the rule stays to the right (S273).
+        render_saas_table(pd.DataFrame(files), wrap=("Its rule",), note_under={"File": "Read by"},
+                          narrow_under={"Latest": "Status"})
         st.caption("Each file against the prices’ session, by its own rule: how many sessions late it may be, and why. "
                    "A page that reads a late file says where its figure ends.")
 
@@ -570,7 +574,8 @@ def _section_portfolio_risk() -> None:
     # PLAUSIBLE number -- a 30% sector cap as 15%, a 5% stock cap as 2% -- and
     # both genuinely bind the backtest. Every widget below is handed an
     # explicit resolved value and mirrored afterwards.
-    lc, rc = st.columns(2, gap="large", vertical_alignment="top")
+    # The medium gap: on a phone the two sliders stack, and the large one left 63 px between them (PAGE_DESIGN, S273).
+    lc, rc = st.columns(2, gap="medium", vertical_alignment="top")
     new_sc = lc.slider(
         "Most in one sector (%)", min_value=_SC[0], max_value=_SC[1], step=5,
         value=_risk("cfg_sc"), key="cfg_sc",

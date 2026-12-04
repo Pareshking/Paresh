@@ -107,6 +107,21 @@ function chartProbe(kind) {
       out.push(['chart has no readout at rest', `${kind}: "${t.slice(0, 40)}"`]); }
   return out;
 }
+// S273: a table's verdict column, headed "Status", is read without a sideways drag. Tables may scroll inside their
+// own box (PAGE_DESIGN §3), so nothing above caught it: the owner's phone screenshot (4 Dec 2026) showed
+// Configuration's dates and never a Behind or Current.
+function tableProbe() {
+  const out = [];
+  for (const box of document.querySelectorAll('.saas-table-wrapper')) {
+    const b = box.getBoundingClientRect();
+    for (const th of box.querySelectorAll('thead th')) {
+      if (!/^status$/i.test(th.innerText.trim()) || getComputedStyle(th).display === 'none') continue;
+      const r = th.getBoundingClientRect();
+      if (r.right > b.right + 1) out.push(['status column out of view', `ends at ${Math.round(r.right - b.left)} px in a ${Math.round(b.width)} px box`]);
+    }
+  }
+  return out;
+}
 const pickers = () => [...document.querySelectorAll('[data-testid="stButtonGroup"]')].map(g => [...g.querySelectorAll('button')].map(b => b.innerText.trim()))
   .filter(t => t.length > 1 && t.every(x => /^(\d+[MY]|All)$/.test(x))).map(t => ['period picker outside the chart', t.join(' · ')]);
 
@@ -120,11 +135,13 @@ for (const w of widths) {
   const found = []; let gone = 0;
   for (const f of p.frames()) {
     const html = f === p.mainFrame() ? '' : await f.content().catch(() => '');
-    const where = f === p.mainFrame() ? 'page' : ((html.match(/render\("(\w+)"/) || [])[1] || (/const ONE_LINE=/.test(html) ? 'lw' : null));
+    const where = f === p.mainFrame() ? 'page' : ((html.match(/render\("(\w+)"/) || [])[1] || (/const ONE_LINE=/.test(html) ? 'lw' : null)
+      || (/class="saas-table"/.test(html) ? 'table' : null));
     if (!where) continue;
     const run = (fn, arg) => f.evaluate(fn, arg).catch(e => {
       if (f.isDetached()) { gone++; console.error(`${w} ${where}: frame went away before it was measured`); return []; }
       return [['probe could not run', String(e).split('\n')[0].slice(0, 160)]]; });
+    if (where === 'table') { for (const [k, d] of await run(tableProbe)) found.push([where, k, d]); continue; }
     if (where !== 'lw') for (const [k, d] of await run(probe)) found.push([where, k, d]);
     for (const [k, d] of await run(where === 'page' ? pickers : chartProbe, where)) found.push([where, k, d]);
     if (where === 'lw') continue;

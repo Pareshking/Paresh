@@ -168,16 +168,41 @@ _WRAP_EM, _WRAP_CHARS = 22, 43
 # a row after F44 made rows 40, and left 4 px of blank space a row under each table).
 _ROW_PX = 40
 _NOTE_EM, _NOTE_CHARS = 22, 42
+# A phone's line under another column's cell (`narrow_under`), and a phone's note under a name: narrow, so a table's
+# first two columns keep to a 412 px screen (S273: the longest file name is 217 px, its note was 254).
+_NARROW_EM, _NARROW_NOTE_EM, _NARROW_CHARS = 8.5, 18, 16
+# A state in a table whose prose wraps wraps too, so the last column stays in an 871 px box (S273: "3 sessions late,
+# behind its rule" ran the Files table 21 px past it on a desktop screen).
+_STATE_EM = 10
+
+_TD = re.compile(r"^(<td[^>]*>)(.*)(</td>)$", re.S)
 
 
-def _tall_rows_height(df: pd.DataFrame, wrap: tuple[str, ...], note_under: dict[str, str]) -> int:
+def _narrow_hide(cell: str) -> str:
+    """A heading or cell whose column hides on a phone, where its content shows under another column's (S273)."""
+    return re.sub(r'^<(t[dh]) class="', r'<\1 class="narrow-hide ', cell, count=1)
+
+
+def _with_narrow_line(cell: str, under: str) -> str:
+    """`cell` with `under` (another cell) as a line beneath it, shown on a phone only (S273). The cell's own value
+    goes in `cell-main`, the line the sort reads, so a date still sorts as a date with the line under it."""
+    head, inner, tail = _TD.match(cell).groups()
+    if 'class="cell-main"' not in inner:
+        inner = f'<div class="cell-main">{inner}</div>'
+    return f'{head}{inner}<div class="cell-narrow">{_TD.match(under).group(2)}</div>{tail}'
+
+
+def _tall_rows_height(df: pd.DataFrame, wrap: tuple[str, ...], note_under: dict[str, str],
+                      narrow_under: dict[str, str] | None = None) -> int:
     """Every row in view for a table whose prose wraps: each row's lines, counted generously (a frame too short
-    hides rows behind a scroll with no bar; one too tall only leaves a margin under the last row)."""
+    hides rows behind a scroll with no bar; one too tall only leaves a margin under the last row). A phone's line
+    under a cell (`narrow_under`) counts with the cell's own line, so a short row still fits it (S273)."""
     import math
     total = 48
     for row in df.to_dict("records"):
         lines = [math.ceil(len(str(row.get(c, ""))) / _WRAP_CHARS) * 19 for c in wrap]
         lines += [19 + math.ceil((len(n) + 2 + len(str(row.get(n, "")))) / _NOTE_CHARS) * 16 for n in note_under.values()]
+        lines += [19 + math.ceil(len(str(row.get(u, ""))) / _NARROW_CHARS) * 16 for u in (narrow_under or {}).values()]
         total += max([20] + lines) + 22
     return total
 
@@ -271,10 +296,11 @@ def _body_cell(col, val, row: dict, note_under: dict[str, str], wrap: tuple[str,
         )
     elif "STATUS" in c_str:
         status_str = str(val).strip()
+        # A file behind its rule is stale data, the caution colour's one use (tokens.py; owner, 23 Nov 2026).
         status_class = (
             "badge-green" if status_str.upper() in {"HELD", "OPEN", "ACTIVE"}
             else ("badge-red" if status_str.upper() in {"CLOSED", "SOLD"}
-                  else "badge-neutral")
+                  else ("badge-yellow" if "BEHIND" in status_str.upper() else "badge-neutral"))
         )
         return (
             f'<td class="td-center"><span class="badge-pill {status_class}">{_esc(status_str)}</span></td>'
@@ -559,6 +585,7 @@ body::-webkit-scrollbar,
 .saas-table td .cell-note {{ white-space: normal; max-width: {_NOTE_EM}em; margin-top: 3px; font-size: var(--fs-12);
     line-height: 1.35; color: var(--c-muted); }}
 .saas-table td.td-wrap > div {{ white-space: normal; max-width: {_WRAP_EM}em; line-height: 1.45; }}
+.saas-table-wrapper.tall td .badge-pill {{ white-space: normal; max-width: {_STATE_EM}em; line-height: 1.35; }}
 .saas-table td.td-center {{ text-align: center; }}
 .saas-table td.td-right {{ text-align: right; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }}
 .saas-table td.td-sector {{
@@ -568,6 +595,7 @@ body::-webkit-scrollbar,
     overflow: hidden;
     text-overflow: ellipsis;
 }}
+.saas-table td .cell-narrow {{ display: none; }}
 /* After the cells' own padding, so a phone's 8 px applies to cells as to headings (S264 C07-007: the cells kept
    10 px, as this block sat before the rule it narrowed, and headings stood 2 px off the figures under them). */
 @media (max-width: 640px) {{
@@ -581,6 +609,11 @@ body::-webkit-scrollbar,
         background: var(--c-white);
         box-shadow: 6px 0 8px -8px rgba(14, 23, 38, 0.35);
     }}
+    /* S273: a column whose content shows under another's cell hides on a phone (PAGE_DESIGN §3, owner 20 Nov). */
+    .saas-table .narrow-hide {{ display: none; }}
+    .saas-table td .cell-note {{ max-width: {_NARROW_NOTE_EM}em; }}
+    .saas-table td .cell-narrow {{ display: block; white-space: normal; max-width: {_NARROW_EM}em; margin-top: 3px;
+        font-size: var(--fs-12); line-height: 1.35; text-align: left; }}
 }}
 .stock-ticker {{
     font-family: 'IBM Plex Sans', sans-serif;
@@ -650,8 +683,10 @@ document.addEventListener('DOMContentLoaded', function() {
                 const cellB = rowB.children[colIdx];
                 if (!cellA || !cellB) return 0;
 
-                let txtA = cellA.innerText.trim();
-                let txtB = cellB.innerText.trim();
+                // A cell's own value, not the note or the phone's line under it (S273).
+                const main = c => (c.querySelector('.cell-main') || c).innerText.trim();
+                let txtA = main(cellA);
+                let txtB = main(cellB);
 
                 // Blanks sink to the bottom in both directions. Two blanks
                 // compare EQUAL: returning 1 for both orders made the
@@ -700,15 +735,21 @@ def render_saas_table(
     *,
     wrap: tuple[str, ...] = (),
     note_under: dict[str, str] | None = None,
+    narrow_under: dict[str, str] | None = None,
 ) -> None:
     """Render a borderless table (Configuration and Market use it).
 
     wrap: prose columns whose text wraps at about 22 em instead of widening the table past its box.
     note_under: {label column: note column}: the note column shows as a muted line under the label ("Read by:
     Dashboard, Portfolio"), not as a column of its own (PAGE_DESIGN §3: "a note under the name in small muted
-    text"). With either, the frame is sized to show every row."""
+    text"). With either, the frame is sized to show every row.
+    narrow_under: {column: column}: on a phone the second column's cell shows as a line under the first's and its
+    own column hides; on a wider screen nothing changes (S273: a 412 px screen never reached Configuration's
+    Status column)."""
     note_under = dict(note_under or {})
     notes = set(note_under.values())
+    narrow_under = dict(narrow_under or {})
+    narrow_hidden = set(narrow_under.values())
     if df.empty:
         # A filter with no match reads as a plain line with the way out, never st.info (S193 E, R4).
         from src.ui import page_kit as kit
@@ -719,11 +760,12 @@ def render_saas_table(
     n_rows = len(df)
     tall = bool(wrap or note_under)
     if max_height is None:
-        table_h = _tall_rows_height(df, wrap, note_under) if tall else min(600, n_rows * _ROW_PX + 48)
+        table_h = _tall_rows_height(df, wrap, note_under, narrow_under) if tall else min(600, n_rows * _ROW_PX + 48)
     else:
         table_h = max_height
 
-    headers_html = [_header_cell(col, df[col]) for col in df.columns if col not in notes]
+    headers_html = [_narrow_hide(_header_cell(col, df[col])) if col in narrow_hidden else _header_cell(col, df[col])
+                    for col in df.columns if col not in notes]
 
     tall_class = "tall" if tall else ""
     rows_html = []
@@ -731,8 +773,17 @@ def render_saas_table(
     # Plain dicts rather than iterrows(): a Series per row is ~3.4x the cost over a large frame. An all-number frame
     # hands numpy scalars to the dicts, which _body_cell's numpy arms take.
     for row in df.to_dict("records"):
-        cells_html = [_body_cell(col, row[col], row, note_under, wrap, pct_text_cols) for col in df.columns
-                      if col not in notes]
+        cells_html = []
+        for col in df.columns:
+            if col in notes:
+                continue
+            cell = _body_cell(col, row[col], row, note_under, wrap, pct_text_cols)
+            if col in narrow_hidden:
+                cell = _narrow_hide(cell)
+            if col in narrow_under:
+                under = narrow_under[col]
+                cell = _with_narrow_line(cell, _body_cell(under, row[under], row, note_under, wrap, pct_text_cols))
+            cells_html.append(cell)
         rows_html.append(f'<tr class="screener-row">{"".join(cells_html)}</tr>')
 
     saas_page_html = f"""<!DOCTYPE html>

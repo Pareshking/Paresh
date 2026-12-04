@@ -510,10 +510,12 @@
         }
         [class*="st-key-cfgsec_"] > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] { gap: 0 !important; align-items: stretch; }
         [class*="st-key-cfgsec_"] > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:first-child {
-            background: transparent; border-right: 0; padding: 16px 24px 20px 0;
+            background: transparent; border-right: 0; padding: 16px 24px 6px 0;
         }
+        /* A section ends 6 px above the next one's rule, so a break reads 38 px, under the white-space rule's 40
+           (PAGE_DESIGN, owner 20 Nov 2026: "Check for any extra white space"; S273: it read 56, 50 on a phone). */
         [class*="st-key-cfgsec_"] > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:last-child {
-            padding: 16px 0 24px;
+            padding: 16px 0 6px;
         }
         .cfg-intro { display: flex; flex-direction: column; gap: var(--sp-2); scroll-margin-top: 80px; }
         .cfg-intro span { font-size: var(--fs-12); font-weight: 500; color: var(--c-muted); font-variant-numeric: tabular-nums; }
@@ -542,7 +544,7 @@
             [class*="st-key-cfgsec_"] > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:first-child {
                 border-right: 0; padding: 14px 0 4px;
             }
-            [class*="st-key-cfgsec_"] > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:last-child { padding: 8px 0 20px; }
+            [class*="st-key-cfgsec_"] > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:last-child { padding: 8px 0 6px; }
         }
         @media (max-width: 640px) {
             [class*="st-key-pgcard_"] { padding: 14px 14px !important; border-radius: 4px; }
