@@ -40,6 +40,10 @@ CLAUDE.md first. In addition:
   which is taken (SHUKRAPHAR).
 - **Tests:** run `python scripts/fetch_nse_closes.py` first, then `python -m pytest tests -q -n 4 --dist worksteal`,
   then `ruff check`. Run CI's page audits before opening a PR for a page change.
+  - **On Python 3.14**, the version in `.python-version` that CI and Streamlit Cloud run: a session's own Python may
+    be older (3.13 on 4 Dec). `uv python install 3.14`, then a venv from `requirements.txt`. 3.14's argparse checks a
+    help string when the argument is added, so a bare `%` failed #794 on CI and passed on 3.13
+    (`tests/test_argparse_help_percent.py` now reads the source on any version).
 - **Never `git checkout` in a checkout another agent uses;** use `git worktree`.
 - **Secrets:** the repository is **public**. Never write the owner key, a token or the owner's email in the
   repository, a PR or chat.

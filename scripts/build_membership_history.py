@@ -190,7 +190,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--all-research-indices", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--force", action="store_true",
-                    help=f"record a Total Market snapshot that moves more than {MEMBERSHIP_CHANGE_LIMIT:.0%} of members")
+                    help=f"record a Total Market snapshot that moves more than {MEMBERSHIP_CHANGE_LIMIT * 100:.0f}%% of members")
     args = ap.parse_args(argv)
 
     if args.all_research_indices:

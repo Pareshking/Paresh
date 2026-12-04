@@ -75,7 +75,7 @@ def main(argv: list[str] | None = None) -> int:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--allow-shrink", action="store_true",
-                    help=f"write a list more than {NANOCAP_SHRINK_LIMIT:.0%} shorter than last month's")
+                    help=f"write a list more than {NANOCAP_SHRINK_LIMIT * 100:.0f}%% shorter than last month's")
     args = ap.parse_args(argv)
 
     from src.storage.r2 import R2Archive, R2Config
