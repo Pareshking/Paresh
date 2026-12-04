@@ -82,6 +82,23 @@ index 9011207..3ab25d8 100644
        - name: Fetch NSE's board-meeting calendar
          run: python scripts/collect_results_calendar.py
  
+diff --git a/requirements-ci.txt b/requirements-ci.txt
+index 941e436..1bc2d79 100644
+--- a/requirements-ci.txt
++++ b/requirements-ci.txt
+@@ -1,9 +1,11 @@
+ # The tools CI jobs install beside (or instead of) requirements.txt: test runners, the browser driver, the
+ # workbook reader and the linter (S264 K01-015). A workflow names these as `name==version`;
+ # tests/test_s264_workflow_pins.py holds every pin in .github/workflows to this file and requirements.txt.
+-# Versions are the ones CI resolved on 3 Dec 2026 (pytest, pytest-xdist) or already pinned (playwright, xlrd, ruff).
++# Versions are the ones CI resolved on 3 Dec 2026 (pytest, pytest-xdist) or already pinned (playwright, xlrd, ruff);
++# curl_cffi is the one nse_web uses after a refusal (S268, r28), the release the probe ran on 4 Dec.
+ pytest==9.2.0
+ pytest-xdist==3.8.0
+ playwright==1.63.0
+ xlrd==2.0.2
+ ruff==0.17.6
++curl_cffi==0.14.0
 diff --git a/src/core/nse_web.py b/src/core/nse_web.py
 index 60d06b9..f51aa10 100644
 --- a/src/core/nse_web.py
