@@ -108,3 +108,17 @@ def test_fpi_share_of_market_value():
     f = di.Flows(pd.Timestamp("2026-11-19"), 1000.0, 1, 10, None, 0.0, False, 0, -2000.0, 6, [], [None] * 3)
     assert di.fpi_share_of_value(f, 100000.0) == (1.0, -2.0)
     assert di.fpi_share_of_value(f, None) is None
+
+
+def test_s264_c04_038_a_month_level_to_a_tenth_is_neither_ahead_nor_behind():
+    from src.ui.views.dashboard_home_view import months_detail
+    idx = pd.to_datetime(["2025-12-31", "2026-01-30", "2026-02-27", "2026-03-31"])
+    market = pd.Series([100.0, 110.0, 99.0, 99.0], index=idx)        # Jan +10.0%, Feb -10.0%, Mar 0.0%
+    ledger = {"2026-01": {"strategy": 0.10004}, "2026-02": {"strategy": -0.12}, "2026-03": {"strategy": 0.02}}
+    r = di.book_month(ledger, None, market, {}, pd.Timestamp("2026-03-31"))
+    assert (r.months, r.months_ahead, r.behind_months, r.level_months) == (3, 1, ["Feb"], ["Jan"])
+    assert months_detail(r) == "Behind in Feb; level in Jan"
+    r.behind_months = []
+    assert months_detail(r) == "Level in Jan"
+    r.level_months = []
+    assert months_detail(r) == "Ahead every month"

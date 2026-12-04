@@ -125,6 +125,7 @@ class BookMonth:
     momentum_ytd: dict[str, float]
     ahead_of_momentum: int                     # momentum indices the book beat by 0.05 pts or more
     level_with_momentum: int
+    level_months: list[str] = field(default_factory=list)   # within 0.05 pts of the market: shown equal at 0.1
 
 
 def book_month(ledger_months: dict, book_mtd: float | None, market: pd.Series,
@@ -167,8 +168,11 @@ def book_month(ledger_months: dict, book_mtd: float | None, market: pd.Series,
         m_mtd = window_return(market, month_open, as_of)
         if m_mtd is not None:
             rows.append((as_of.to_period("M"), float(book_mtd), m_mtd))
-    ahead = sum(1 for _, b, m in rows if b > m)
-    behind = [p.strftime("%b") for p, b, m in rows if b <= m]
+    # One tie rule for the market and the momentum indices: compared as the page prints them, to 0.1 pts, so a
+    # month shown level is neither ahead nor behind (S264 C04-038 (b): a raw `b <= m` called it behind).
+    ahead = sum(1 for _, b, m in rows if round(b - m, 1) >= 0.1)
+    behind = [p.strftime("%b") for p, b, m in rows if round(b - m, 1) <= -0.1]
+    level = [p.strftime("%b") for p, b, m in rows if abs(round(b - m, 1)) < 0.1]
     book_ytd = (float(np.prod([1 + b / 100 for b in book])) - 1) * 100 if book else None
     mom_mtd = {k: v for k, s in momentum.items() if (v := window_return(s, month_open, as_of)) is not None}
     mom_ytd = {k: v for k, s in momentum.items() if (v := window_return(s, start, as_of)) is not None}
@@ -176,7 +180,7 @@ def book_month(ledger_months: dict, book_mtd: float | None, market: pd.Series,
     level_m = sum(1 for v in mom_mtd.values() if book_mtd is not None and abs(round(book_mtd - v, 1)) < 0.1)
     return BookMonth(book_mtd, window_return(market, month_open, as_of), book_ytd,
                      window_return(market, start, as_of), ahead, len(rows), behind,
-                     mom_mtd, mom_ytd, ahead_m, level_m)
+                     mom_mtd, mom_ytd, ahead_m, level_m, level)
 
 
 # ── 3. Momentum's losing streak ─────────────────────────────────────────────

@@ -422,14 +422,31 @@ def _sync_all_row() -> None:
 
 
 def owner_mode() -> bool:
-    """True when the page was opened with the owner's key (?owner=<OWNER_KEY>)."""
+    """True when the page was opened with the owner's key (?owner=<OWNER_KEY>).
+
+    The key is taken out of the address bar once read, and a match is kept for the session, so it does not stay
+    in the browser's history of later pages or go out in a copied link (S264 C08-034; OWASP: no secrets in URLs).
+    The first request still carries it; a sign-in in place of the key is the owner's call."""
     import hmac
+    if st.session_state.get(_OWNER_STATE):
+        return True
     try:
         key = str(st.secrets.get("OWNER_KEY", "") or "")
     except Exception:  # noqa: BLE001 - no secrets file: nobody is the owner
         key = ""
     given = str(st.query_params.get("owner", "") or "")
-    return bool(key) and hmac.compare_digest(given, key)
+    if given:
+        try:
+            del st.query_params["owner"]
+        except (KeyError, AttributeError):  # already gone, or no URL to edit (a bare script run)
+            pass
+    ok = bool(key) and hmac.compare_digest(given, key)
+    if ok:
+        st.session_state[_OWNER_STATE] = True
+    return ok
+
+
+_OWNER_STATE = "_cfg_owner_ok"
 
 
 # The five lookback windows, their canonical keys, and the documented default

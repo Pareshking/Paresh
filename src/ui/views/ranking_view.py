@@ -20,7 +20,6 @@ from src.core.market_time import ist_now
 from src.ui.components import (
     compute_signals,
     data_freshness,
-    gap_count,
     unchecked_freshness,
     signal_chips_html,
     to_bool_mask,
@@ -950,9 +949,7 @@ def data_line(rank_df: pd.DataFrame, adj_close: pd.DataFrame | None) -> str:
     """The data date and the counts; no source named (owner, 20 Nov 2026). A
     dataset that is behind is said, in the caution colour, by what it is."""
     when = "" if adj_close is None or not len(adj_close.index) else f"{_fmt.data_to(_fmt.session_of(adj_close))}. "
-    short_n = int((rank_df.get("Short History", pd.Series(dtype=str)) == "Yes").sum())
-    line = (f"{when}{len(rank_df):,} stocks ranked; {gap_count(rank_df)} with a price gap, "
-            f"{short_n} with a short history.")
+    line = f"{when}{_fmt.ranked_counts(rank_df)}"     # one sentence for every page (S264 C09-023)
     # A failed check reads "Prices carry no date, so they may be old", not as current (S264 C09-042).
     behind = []
     try:

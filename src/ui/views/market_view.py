@@ -20,7 +20,6 @@ from src.engine.breadth import (
 from src.core.config import SHORT_FORMS
 from src.engine.pipeline import known_fingerprint, symbols_fingerprint
 from src.ui import page_kit as kit
-from src.ui.components import gap_count
 from src.ui.theme import render_saas_table
 from src.engine.extra_universe import NANOCAP_250_NAME, NANOCAP_250_SHORT
 from src.ui.views.market_questions_view import market_close, render_market_page_questions, size_closes
@@ -297,6 +296,4 @@ def render_market_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame,
                 render_saas_table(disp.rename(columns={"Industry": "Sector"}), max_height=420)   # glossary 2
 
     # Data date and counts, no sources (owner, 20-21 Nov 2026).
-    short_n = int((rank_df.get("Short History", pd.Series(dtype=str)) == "Yes").sum())
-    st.html(f'<p class="qp-note" style="margin-top:18px">{_fmt.data_to_html(_fmt.session_of(adj_close))}. {len(rank_df):,} stocks ranked; '
-            f'{gap_count(rank_df)} with a price gap, {short_n} with a short history.</p>')
+    st.html(f'<p class="qp-note" style="margin-top:18px">{_fmt.foot_line_html(rank_df, _fmt.session_of(adj_close))}</p>')

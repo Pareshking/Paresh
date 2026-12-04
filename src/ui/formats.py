@@ -331,22 +331,31 @@ def data_to_html(as_of, source: str = PRICES_SOURCE) -> str:
     return text.replace(d, f'<span class="dh-down" style="color:var(--c-down)">{d}</span>', 1)
 
 
-def foot_line(rank_df, as_of) -> str:
-    """The ranked pages' footer, one sentence for every page (S203 cm.foot.1): "Data to 20 Nov 2026 · NSE. 750 stocks
-    ranked; 3 with a price gap, 1 with a short history." A count of 0 reads "none with a price gap", as the
-    Watchlist writes it."""
+def ranked_counts(rank_df) -> str:
+    """The ranked pages' counts, one sentence for every page (S203 cm.foot.1, S264 C09-023): "1,000 stocks ranked;
+    0 with a price gap, 1 with a short history." Counts grouped and in numerals, as the S237 previews of Market,
+    Sectors and the Screener (approved 28 Nov 2026) print them; Actions' "none with" went to this on 4 Dec 2026."""
     from src.ui.components import gap_count     # lazily: components imports streamlit, this module does not
 
     n = 0 if rank_df is None else len(rank_df)
     gaps = gap_count(rank_df) if rank_df is not None else 0
     col = rank_df.get("Short History") if rank_df is not None else None
     short = 0 if col is None else int((col == "Yes").sum())
+    return (f"{n:,} stock{'' if n == 1 else 's'} ranked; {gaps:,} with a price gap, "
+            f"{short:,} with a short history.")
 
-    def count(k: int, what: str) -> str:
-        return f"{'none' if k == 0 else k} with {what}"
 
-    return (f"{data_to(as_of)}. {n} stock{'' if n == 1 else 's'} ranked; {count(gaps, 'a price gap')}, "
-            f"{count(short, 'a short history')}.")
+def foot_line(rank_df, as_of) -> str:
+    """The ranked pages' footer: "Data to 20 Nov 2026 · NSE. 750 stocks ranked; 3 with a price gap, 1 with a
+    short history." (`data_to`, then `ranked_counts`)."""
+    return f"{data_to(as_of)}. {ranked_counts(rank_df)}"
+
+
+def foot_line_html(rank_df, as_of) -> str:
+    """`foot_line` for HTML: the date as `data_to_html` writes it (in red when the backup copy is old)."""
+    import html as _html
+
+    return f"{data_to_html(as_of)}. {_html.escape(ranked_counts(rank_df))}"
 
 
 def closes_not_in(names, day) -> str:

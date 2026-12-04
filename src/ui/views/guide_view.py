@@ -19,6 +19,7 @@ from src.engine.backtester import EMA_MIN_PRINTS
 from src.engine.track_record import TRACK_RECORD_CONFIG
 from src.ui import page_kit as kit
 from src.ui.components import render_data_quality_footer
+from src.ui.lw_chart import LW_VERSION   # the library's attribution notice (S264 C07-024; its licence asks for it)
 
 _CSS = """<style>
 .gd{max-width:760px;font-family:'IBM Plex Sans',system-ui,sans-serif;color:var(--c-text_2);
@@ -278,6 +279,10 @@ stamp duty, STT and the bid-ask spread. STT (0.1% on the buy and on the sell) an
 the buy) take about {STATUTORY_COST_BPS} bps of it; what is left pays the spread, which has not been measured. The
 Backtest page re-runs the record's rules from 2010 at 60 and 100 bps every week (section 4). Capital-gains
 tax is not included.</dd>
+<dt>What draws the charts?</dt>
+<dd>TradingView Lightweight Charts™ v{LW_VERSION}, Copyright © 2026 TradingView, Inc.
+(<a href="https://www.tradingview.com/" rel="noreferrer">tradingview.com</a>), used unchanged under the
+Apache License 2.0.</dd>
 </dl>
 </div>
 """
