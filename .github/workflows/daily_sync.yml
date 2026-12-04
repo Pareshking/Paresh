@@ -164,6 +164,22 @@ jobs:
         # requested here, so no session can go missing from the file.
         run: python scripts/build_benchmarks.py --update --bundles /tmp/nse-bundles || echo "::warning::Benchmark update failed; the committed file is used."
 
+      # The file as this run leaves it, audited (S264 T02-012; moved from the unit suite, which runs on old
+      # commits too): daily for the last year, the last five years and 2009, rows from NSE, and the last row
+      # within three NSE sessions of today in India (build_benchmarks.audit). Non-blocking: each problem is a
+      # warning on the run, which the green-run scan (scripts/alert_green_scan.py) puts on an issue.
+      - name: Audit the benchmark closes
+        env:
+          PYTHONPATH: .
+        run: |
+          set +e
+          python scripts/build_benchmarks.py --audit
+          rc=$?
+          set -e
+          if [ "$rc" != "0" ] && [ "$rc" != "1" ]; then
+            echo "::warning::The benchmark audit DID NOT RUN (exit $rc) -- read the step log."
+          fi
+
       # Nifty Total Market (the live benchmark from Jan 2026) and NSE's
       # momentum indices, from Screener's index chart: NSE's bundle does not
       # carry them (S148, S149). Each is checked against an ETF that tracks
@@ -357,7 +373,9 @@ jobs:
       # so anything past the threshold is a split, bonus or demerger -- and a
       # momentum backtest reads it as a catastrophic loss that never happened.
       # Non-blocking: the log is the deliverable, and a new find shows up as a
-      # warning on the run rather than stopping the sync.
+      # warning on the run rather than stopping the sync. Every run then audits
+      # the log (check_corporate_actions.log_problems, S264 T01-021): a ratio or
+      # date adjust_prices cannot use, or an owner's verdict dropped, is a warning.
       - name: Check for corporate actions
         # `|| true` alone also swallowed a CRASH, so a broken check looked
         # exactly like a clean one. The exit code now separates the two: 1 is a

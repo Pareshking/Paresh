@@ -23,6 +23,11 @@ then the event is a step in that series too, and it is logged here so
 adjust_ohlc neutralises it before ranking; once Screener restates, the step is
 gone and the adjustment switches itself off. Only the daily part is scanned:
 the older history is weekly, and five sessions can legitimately move 35%.
+
+Every run, whatever the scan found or could not do, then audits the log as it
+stands (log_problems): each event it applies has a usable ratio and date, and
+the owner's real-price-move verdicts are still there. A problem is a
+`::warning::` on the run, which the green-run scan puts on an issue.
 """
 
 from __future__ import annotations
@@ -153,6 +158,56 @@ def confirm_restated(events: dict, closes: pd.DataFrame, since: pd.Timestamp | N
     return confirmed
 
 
+# The sessions the owner confirmed as real price moves (verdict price_move): they stay on the log so the
+# detector never flags them again, and none may be neutralised (POLICYBZR fell 36% on a government
+# announcement; corporate_actions.load_events).
+OWNER_PRICE_MOVES = frozenset({("POLICYBZR", "2026-09-24"), ("PATANJALI", "2020-01-27"), ("IDEA", "2020-03-18")})
+# A ratio past this is not a split or bonus adjust_prices should apply unread.
+MAX_RATIO = 20.0
+
+
+def log_problems(path: str | Path = LOG_PATH) -> list[str]:
+    """What is wrong in the log `adjust_prices` applies, one line each; [] when nothing is.
+
+    An audit of the committed file, run with every scan (daily_sync.yml and screener_sync.yml), not a unit
+    test: the nightly sync and owner corrections change the file, and the unit suite runs on every commit
+    (S264 T01-021, moved from tests/test_corporate_actions_reach_the_ranking.py). `adjust_prices` skips an
+    event it cannot read, so each event it would apply needs a ratio in (0, MAX_RATIO) and a date that
+    parses; and an owner's "real price move" verdict may not be dropped. The verdicts are read from the log
+    itself, not from what `load_events` applies: an F&O move left without its verdict is not applied today
+    only while it waits for Screener's restatement (`needs_confirmation`)."""
+    import numpy as np
+
+    from src.engine.corporate_actions import PRICE_MOVE, load_events
+
+    events = load_events(path)
+    if not events:
+        return [f"{path}: no event to apply (the log is missing, unreadable or empty)"]
+    problems = []
+    try:
+        logged = _load(Path(path)).get("events", {}).values()
+    except (OSError, ValueError):
+        logged = []
+    for event in logged:
+        if (event.get("symbol"), event.get("date")) in OWNER_PRICE_MOVES and event.get("verdict") != PRICE_MOVE:
+            problems.append(f"{event.get('symbol')} {event.get('date')}: the owner's verdict (a real price move) "
+                            "is gone")
+    for event in events:
+        name = f"{event.get('symbol')} {event.get('date')}"
+        try:
+            ratio = float(event["ratio"])
+        except (KeyError, TypeError, ValueError):
+            problems.append(f"{name}: no usable ratio ({event.get('ratio')!r})")
+        else:
+            if not (np.isfinite(ratio) and 0 < ratio < MAX_RATIO):
+                problems.append(f"{name}: ratio {ratio} is outside (0, {MAX_RATIO:g})")
+        try:
+            pd.Timestamp(event["date"])
+        except (KeyError, TypeError, ValueError):
+            problems.append(f"{name}: the date does not parse")
+    return problems
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--log", default=str(LOG_PATH))
@@ -167,7 +222,15 @@ def main() -> int:
     ap.add_argument("--source", choices=("screener",), default="screener",
                     help="which price history to scan (only the Screener store since 2026-10-02)")
     args = ap.parse_args()
+    try:
+        return _scan(args)
+    finally:
+        # Whatever the scan did, and with the events it just added: the log as it stands is audited.
+        for problem in log_problems(Path(args.log)):
+            print(f"::warning::corporate_actions_log.json: {problem}")
 
+
+def _scan(args: argparse.Namespace) -> int:
     adj, since, where = _closes(args.source)
     if adj.empty:
         print(f"✗ no {args.source} closes to check: tried {where}. "
