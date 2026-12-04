@@ -1,0 +1,42 @@
+name: Probe NSE, BSE and NSDL from a runner
+
+# S268 (owner, 4 Dec 2026: "we must test using runner to confirm it is working"). Read-only: public GETs,
+# no secrets, nothing committed. Runs when this file or its script change (so a pull request that edits them
+# is the test) and by hand. Four ways of asking are tried on each endpoint; the table is in the job summary.
+# Nothing reads its output but the person who started it (S195 §4).
+on:
+  pull_request:
+    paths:
+      - .github/workflows/probe_runner_fetch.yml
+      - scripts/probe_runner_fetch.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: probe-runner-fetch-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+          cache: pip
+      - name: Install the ways of asking
+        run: |
+          pip install -r requirements.txt
+          pip install curl_cffi==0.14.0 playwright==1.63.0
+          python -m playwright install --with-deps chromium
+          sudo apt-get install -y xvfb
+        continue-on-error: true
+      - name: Probe
+        env:
+          PYTHONPATH: .
+        run: |
+          xvfb-run -a python scripts/probe_runner_fetch.py
