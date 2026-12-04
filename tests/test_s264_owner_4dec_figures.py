@@ -200,3 +200,31 @@ def test_no_market_reading_ranks_itself_inline():
     assert src.count("where_in_record(") >= 4            # the helper and its three readings
     engine = inspect.getsource(__import__("src.engine.market_questions", fromlist=["x"]).history_stats)
     assert "metrics.percentile(" in engine and "<= now" not in engine
+
+
+# X00-008 (owner, 4 Dec 2026: floor with a tolerance, "fills from the next rebalance on, no past fill restated").
+
+def test_a_whole_quotient_just_under_reads_whole_from_the_january_book():
+    from src.engine import book_accounting as ba
+    q = pd.Series([1.1e6 / 1.1 / 200, 12.9999, np.nan])         # 4999.999999999999..., a true 5,000
+    assert q.iloc[0] < 5000
+    assert ba.whole_shares(q, "2027-01-01").tolist() == [5000, 12, 0]
+    assert ba.whole_shares(q, "2027-02-02").tolist() == [5000, 12, 0]
+    # The books filled before January 2027 keep the plain floor: no past fill is restated.
+    assert ba.whole_shares(q, "2026-12-01").tolist() == [4999, 12, 0]
+    assert ba.whole_shares(q, None).tolist() == [4999, 12, 0]
+
+
+def test_size_shares_takes_the_tolerance_by_its_fill():
+    """The finding's case: the account reads ₹11 lakh today after its 50/50 book rose 10% since the fill, so the
+    account at the fill is 1.1e6 / 1.1 = 999,999.9999999999 and each half buys 4999.999999999999 shares at ₹100."""
+    from src.engine import book_accounting as ba
+    sym = pd.Index(["A", "B"])
+    target = pd.Series([50.0, 50.0], index=sym)
+    fill_px, now_px = pd.Series([100.0, 100.0], index=sym), pd.Series([110.0, 110.0], index=sym)
+    def shares(fill):
+        curve = pd.Series([1.1e6], index=[pd.Timestamp(fill) + pd.Timedelta(days=20)])     # today, after the fill
+        return ba.size_shares(target, target, fill_px, now_px, pd.Series([1e6] * 2, index=sym), fill_px, curve, 1e6,
+                              pd.Timestamp(fill))[0].tolist()
+    assert shares("2026-12-01") == [4999, 4999]          # the book held today: as it reads
+    assert shares("2027-01-01") == [5000, 5000]          # from the January 2027 book: the 5,000 bought
