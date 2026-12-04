@@ -53,6 +53,7 @@ def test_the_engine_holds_single_precision_frames():
         )
     # Log returns are a division and a log: both preserve the input dtype.
     assert all(d == np.float32 for d in e.log_ret.dtypes)
+    assert all(d == np.float32 for d in e.score_ret.dtypes)
 
 
 def test_corporate_action_adjustment_does_not_widen_the_frames():

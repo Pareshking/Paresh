@@ -71,7 +71,7 @@ def _settings_digest() -> str:
         MOMENTUM_MONTHS,
         SCREENER_WEEKLY_NSE_FILL,
     )
-    from src.engine.calendar_momentum import ANCHOR_STALENESS_LIMIT
+    from src.engine.calendar_momentum import ANCHOR_STALENESS_LIMIT, GAP_RETURNS_FROM
     from src.engine.momentum import MIN_OBSERVATIONS
 
     parts: list = [
@@ -79,6 +79,9 @@ def _settings_digest() -> str:
         HIGH_52W_MIN_OBSERVATIONS,
         MIN_OBSERVATIONS,
         ANCHOR_STALENESS_LIMIT,
+        # The date the Sharpe's volatility starts reading returns across a hole (S264 C04-031): a table
+        # ranked before the rule shipped is not this ranking, whatever its prices hash to.
+        f"gap_returns_from:{GAP_RETURNS_FROM}",
         RANKING_COVERAGE_FLOOR,
         list(RANK_HISTORY_MONTHS),
     ]

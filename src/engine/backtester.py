@@ -25,7 +25,9 @@ from src.core.config import (DAYS_PER_YEAR, DEFAULT_LOOKBACK_WEIGHTS, DEFAULT_SE
                               RISK_FREE_RATE, SESSIONS_PER_YEAR)
 from src.engine.metrics import (annual_volatility, cagr, calendar_years, drawdown, hit_rate, sharpe,
                                 sortino)
-from src.engine.calendar_momentum import anchor_frame, period_sharpe_at, winsorised_z
+from src.engine.calendar_momentum import (
+    GAP_RETURNS_FROM, anchor_frame, daily_log_returns, gap_log_returns, period_sharpe_at, winsorised_z,
+)
 from src.engine.corporate_actions import adjust_prices
 from src.engine import compute_gate, liquidity, rebalance_calendar
 from src.engine.membership import members_on
@@ -1018,9 +1020,13 @@ def _warmup_cutoff_rows(prices: pd.DataFrame, min_prints: int) -> np.ndarray:
 
 
 def _signal_scores(prices, log_ret, idx, windows, weights, *, anchor, metric, members,
-                   on, members_from):
+                   on, members_from, gap_ret=None, gap_from=None):
     """The composite z-score at one signal, among the day's members once the
-    members-only rule applies (MEMBERS_ONLY_SCORING_FROM), else the whole frame."""
+    members-only rule applies (MEMBERS_ONLY_SCORING_FROM), else the whole frame.
+    From `gap_from` (GAP_RETURNS_FROM) the volatility reads `gap_ret`, the returns
+    across a hole (S264 C04-031); before it, `log_ret`, so a frozen month replays."""
+    if gap_ret is not None and gap_from and pd.Timestamp(on).normalize() >= pd.Timestamp(gap_from):
+        log_ret = gap_ret
     if (members is not None and members_from
             and pd.Timestamp(on).normalize() >= pd.Timestamp(members_from)):
         cols = members[members.astype(bool)].index.intersection(prices.columns)
@@ -1064,6 +1070,7 @@ def run_backtest(
     ath_min_years: float = 3.0,
     members_only_scoring_from: str | None = MEMBERS_ONLY_SCORING_FROM,
     ema_warmup_from: str | None = EMA_WARMUP_FROM,
+    gap_returns_from: str | None = GAP_RETURNS_FROM,
     high_rule_from: str | None = None,
     hold_cap: float | None = None,
     hold_cap_from: str | None = None,
@@ -1196,7 +1203,11 @@ def run_backtest(
     # holed session made BOTH that day's and the next day's return NaN, so the
     # move across the hole was never booked at all.
     prices_ff = prices.ffill()
-    log_ret = np.log(prices / prices.shift(1).replace(0, np.nan))
+    log_ret = daily_log_returns(prices)
+    # The scorer's returns across a hole (S264 C04-031), for the signals from gap_returns_from on; built only when
+    # the run reaches that date. The weights (inverse volatility) keep the daily returns.
+    gap_ret = (gap_log_returns(prices) if gap_returns_from and len(prices.index)
+               and pd.Timestamp(prices.index[-1]).normalize() >= pd.Timestamp(gap_returns_from) else None)
 
     benchmark_level: pd.Series | None = None
     if benchmark_input is None or benchmark_input.empty:
@@ -1414,6 +1425,7 @@ def run_backtest(
             prices, log_ret, max(start_idx - score_skip, 0), WINDOWS, norm_w,
             anchor=prices_anchor, metric=score_method, members=idx_mask,
             on=dates[start_idx], members_from=members_only_scoring_from,
+            gap_ret=gap_ret, gap_from=gap_returns_from,
         )
         score = composite_score[valid & composite_score.notna()]
 
@@ -1876,6 +1888,7 @@ def run_backtest(
             prices, log_ret, max(rebal_idx - score_skip, 0), WINDOWS, norm_w,
             anchor=prices_anchor, metric=score_method, members=p_idx_mask,
             on=prices.index[rebal_idx], members_from=members_only_scoring_from,
+            gap_ret=gap_ret, gap_from=gap_returns_from,
         )
         p_ranked = p_score[p_valid & p_score.notna()].sort_values(ascending=False)
         live_ranks = {s: p_ranked.index.get_loc(s) + 1 for s in p_ranked.index}

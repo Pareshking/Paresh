@@ -29,8 +29,10 @@ from src.core.logger import logger
 from src.engine.calendar_momentum import (
     _calendar_period_metrics,
     calendar_start_positions,
+    daily_log_returns,
     horizons_scored,
     latest_as_of_date,
+    score_log_returns,
 )
 from src.engine import metrics
 from src.engine.track_record import TRACK_RECORD_CONFIG
@@ -231,8 +233,14 @@ class MomentumEngine:
         # Set by pipeline.build_engine: ranked on their last print (⏸).
         self.carried_symbols: list[str] = []
 
-        # Pre-calculate daily log returns
-        self.log_ret: pd.DataFrame = np.log(self.prices / self.prices.shift(1).replace(0, np.nan))
+        # Pre-calculate daily log returns. Persistence counts them; the Sharpe's volatility reads score_ret, which
+        # spans a hole of up to five sessions as its numerator does, for a frame that ends on or after
+        # GAP_RETURNS_FROM (S264 C04-031; owner, 4 Dec 2026: "rankings from then on").
+        self.log_ret: pd.DataFrame = daily_log_returns(self.prices)
+        self.score_ret: pd.DataFrame = (
+            score_log_returns(self.prices, latest_as_of_date(pd.DatetimeIndex(self.prices.index)))
+            if len(self.prices.index) else self.log_ret
+        )
         self._valid_counts: pd.Series = self.prices.notna().sum()
 
         self.momentum_scores: pd.DataFrame | None = None
@@ -423,7 +431,7 @@ class MomentumEngine:
             cal_sharpe = cached.get("sharpe")
             if not isinstance(cal_ret, pd.Series) or not isinstance(cal_sharpe, pd.Series):
                 _, cal_ret, cal_sharpe_df, _ = _calendar_period_metrics(
-                    self.prices, self.log_ret, months, latest_as_of=as_of_metrics
+                    self.prices, self.score_ret, months, latest_as_of=as_of_metrics
                 )
                 cal_sharpe = cal_sharpe_df.iloc[-1]
             period_cols[f"{label} Return"] = cal_ret

@@ -81,7 +81,7 @@ def test_reused_period_metrics_match_a_direct_recompute(ranked):
     as_of = latest_as_of_date(pd.DatetimeIndex(calc.prices.index))
     for months in MOMENTUM_WINDOWS:
         _, cal_ret, _, _ = _calendar_period_metrics(
-            calc.prices, calc.log_ret, months, latest_as_of=as_of
+            calc.prices, calc.score_ret, months, latest_as_of=as_of
         )
         # cal_ret is already a pd.Series indexed by symbol (the last-row return);
         # no .iloc[-1] needed — that would reduce a Series to a scalar.
