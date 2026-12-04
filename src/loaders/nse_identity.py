@@ -170,11 +170,8 @@ def price_tickers(listed: set[str], ids_path: Path | str | None = None,
     The membership reads it as an alias (members_on(canonical=True)), as the index lists'
     ticker changes are read; the owner's January rename (S227) moves the history and ends it.
     """
-    from src.core.config import SCREENER_IDS_FILE
-    import json
-    try:
-        ids = json.loads(Path(ids_path or SCREENER_IDS_FILE).read_text(encoding="utf-8")).get("ids") or {}
-    except (OSError, ValueError):
+    ids = _screener_ids(ids_path)
+    if not ids:
         return {}
     if renames is None:
         try:
@@ -187,4 +184,47 @@ def price_tickers(listed: set[str], ids_path: Path | str | None = None,
         if new and new in listed and old in ids and new != old:
             out[new] = {"new_symbol": old, "evidence": f"prices filed under {old} (Screener id {ids[old]})",
                         "auto": True}
+    return out
+
+
+def _screener_ids(ids_path: Path | str | None = None) -> dict[str, str]:
+    """{ticker: Screener company id} from data/screener_company_ids.json, or {} when unreadable."""
+    from src.core.config import SCREENER_IDS_FILE
+    import json
+    try:
+        ids = json.loads(Path(ids_path or SCREENER_IDS_FILE).read_text(encoding="utf-8")).get("ids") or {}
+    except (OSError, ValueError):
+        return {}
+    return {str(k): str(v) for k, v in ids.items()} if isinstance(ids, dict) else {}
+
+
+def screener_renames(present, ids_path: Path | str | None = None,
+                     renames: dict[str, dict] | None = None) -> dict[str, str]:
+    """{old ticker: new ticker} for a stock NSE renamed whose two tickers are both in `present`
+    (the Screener store's columns) under the same Screener company id.
+
+    Once the id map carries the new ticker too, the sync writes the company's prices under the new
+    one and the old ticker, which price_tickers still ranks, stops at its last print (S272:
+    SHUKRAPHAR stopped at its 30 Nov 2026 close while SHUKRAMED, Screener id 2733 as well, went
+    on). price_source.from_screener reads the old ticker's later rows from the new one.
+    The rename itself must be NSE's (auto_renames); a shared id alone is not enough.
+    """
+    present = {str(s) for s in present}
+    ids = _screener_ids(ids_path)
+    by_id: dict[str, int] = {}
+    for sym in present & set(ids):
+        by_id[ids[sym]] = by_id.get(ids[sym], 0) + 1
+    if not any(n > 1 for n in by_id.values()):
+        return {}   # no company under two tickers: the rename tables are not read
+    if renames is None:
+        try:
+            renames = auto_renames(present)
+        except Exception:  # noqa: BLE001  (no reference files: nothing read across)
+            return {}
+    out: dict[str, str] = {}
+    for old, rec in renames.items():
+        new = rec.get("new_symbol")
+        if (new and new != old and old in present and new in present
+                and old in ids and ids.get(new) == ids[old]):
+            out[old] = new
     return out

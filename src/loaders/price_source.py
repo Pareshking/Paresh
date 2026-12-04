@@ -214,6 +214,7 @@ def from_screener(store: pd.DataFrame) -> PriceFrames | None:
         )
         metrics.note("price_source_rejected", "screener_too_short")
         return None
+    read_renamed(close, volume)
 
     return PriceFrames(
         adj_close=close, close=close, high=None, low=None, volume=volume,
@@ -223,6 +224,78 @@ def from_screener(store: pd.DataFrame) -> PriceFrames | None:
             "ATR, stop loss and chandelier exit unavailable without a high and low",
         ],
     )
+
+
+# A renamed stock read across its two tickers (S272): the closes must agree on at least this many
+# sessions both carry, by no more than this share, before the old ticker's later rows are read
+# from the new one. Same company and same Screener id, so they agree exactly (SHUKRAPHAR and
+# SHUKRAMED: 692 common sessions, no difference, store of 3 Dec 2026); the room is for rounding.
+ALIAS_MIN_OVERLAP = 5
+ALIAS_MAX_DIFF = 0.005
+
+
+def _aliased_tickers() -> set[str]:
+    """The old tickers a list reads a renamed stock's prices under: nse_identity.price_tickers over
+    Nano Cap's month-end lists, the only lists it serves (S227). Empty when they cannot be read."""
+    try:
+        from src.engine import systems
+        history = systems.nano_history() or {}
+    except Exception as exc:  # noqa: BLE001  (no lists: nothing is read across)
+        logger.info("Nano Cap lists unreadable (%s); no renamed ticker read across.", type(exc).__name__)
+        return set()
+    return {a["new_symbol"] for a in (history.get("aliases") or {}).values() if a.get("new_symbol")}
+
+
+def read_renamed(close: pd.DataFrame, volume: pd.DataFrame | None, aliased=None) -> list[str]:
+    """Fill, in place, each renamed stock's old ticker after its last print from its new ticker.
+
+    The ranking, the book and the deep history read a renamed stock under its old ticker until
+    its rename (nse_identity.price_tickers, S227). When Screener's id map carries the new ticker
+    too, the sync writes the company's prices under the new one and the old ticker stops: SHUKRAPHAR
+    was ranked and valued at its 30 Nov 2026 close for three sessions while SHUKRAMED, the same
+    company, went on to 85.26 (S272; owner, 4 Dec 2026: "Alias now"). Only rows after the old
+    ticker's last print are read, and only when the two agree wherever both have a close; a pair
+    that disagrees is left as it is, so the stock is carried and flagged (pipeline.carried_symbols).
+    `close` and `volume` are from_screener's own frames, never the shared store. Returns the
+    old tickers filled.
+
+    Only a ticker a list still reads its stock under is filled (`aliased`, by default
+    _aliased_tickers). HEG (HEGAM from 22 Sep 2026) and ICICIPRULI (ICICILIFE from 23 Oct) stop
+    the same way in the store of 3 Dec, but no list reads the old tickers after the rename (the
+    index lists carry HEGAM and ICICILIFE; HEG left Nano at the 30 Sep list), and filling them
+    could move a backtest the owner has not seen.
+    """
+    from src.loaders import nse_identity
+
+    filled: list[str] = []
+    pairs = nse_identity.screener_renames(close.columns)
+    if pairs:
+        keep = _aliased_tickers() if aliased is None else set(aliased)
+        pairs = {old: new for old, new in pairs.items() if old in keep}
+    for old, new in pairs.items():
+        a, b = close[old], close[new]
+        last = a.last_valid_index()
+        both = a.notna() & b.notna()
+        if last is None or int(both.sum()) < ALIAS_MIN_OVERLAP:
+            continue
+        diff = float((a[both] / b[both] - 1.0).abs().max())
+        if not diff <= ALIAS_MAX_DIFF:
+            logger.warning("%s and %s disagree by up to %.2f%% on %d common sessions; %s not read from %s.",
+                           old, new, diff * 100, int(both.sum()), old, new)
+            metrics.note("price_alias_refused", f"{old}<-{new}")
+            continue
+        after = (close.index > last) & b.notna().to_numpy()
+        if not after.any():
+            continue
+        close.loc[after, old] = b[after]
+        if volume is not None and old in volume.columns and new in volume.columns:
+            volume.loc[after, old] = volume.loc[after, new]
+        filled.append(old)
+        logger.info("%s read from %s after %s: %d session(s), same Screener company.",
+                    old, new, pd.Timestamp(last).date(), int(after.sum()))
+    if filled:
+        metrics.note("price_alias_filled", ",".join(filled))
+    return filled
 
 
 # What a reader sees. The internal ids stay as they are -- they are the
