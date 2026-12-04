@@ -133,12 +133,13 @@ def _bundle(**extra) -> bytes:
 
 def test_a_bundle_stores_the_defaults_the_freeze_did_not_pass():
     from src.engine import freeze_bundle as fb
-    from src.engine import rebalance_calendar
+    from src.engine.calendar_momentum import GAP_RETURNS_FROM
 
     meta = fb.read(_bundle())["meta"]
     assert meta["bundle_version"] >= 2
     defaults = meta["run_backtest"]["defaults"]
-    assert defaults["fill_rule_from"] == rebalance_calendar.LAST_SESSION_FILL_FROM
+    # A setting the record does not pass (fill_rule_from was one until the record passed it, S245).
+    assert defaults["gap_returns_from"] == GAP_RETURNS_FROM
     assert not set(defaults) & set(meta["run_backtest"]["kwargs"])
     assert not {"prices_hash", "sector_map", "sector_before", "backtest_months"} & set(defaults)
     assert not any(k.startswith("_") for k in defaults)
@@ -150,7 +151,7 @@ def test_replay_uses_the_stored_defaults_and_an_old_bundle_its_arguments_only(mo
 
     bundle = fb.read(_bundle())
     meta = bundle["meta"]
-    meta["run_backtest"]["defaults"]["fill_rule_from"] = "2031-01"      # not the code's: the stored one wins
+    meta["run_backtest"]["defaults"]["gap_returns_from"] = "2031-01-01"  # not the code's: the stored one wins
     seen = {}
 
     class Seen(Exception):
@@ -163,7 +164,7 @@ def test_replay_uses_the_stored_defaults_and_an_old_bundle_its_arguments_only(mo
     monkeypatch.setattr(backtester, "run_backtest", spy)
     with pytest.raises(Seen):
         fb.replay(bundle)
-    assert seen["fill_rule_from"] == "2031-01"
+    assert seen["gap_returns_from"] == "2031-01-01"
     assert isinstance(seen["weight_reset_months"], tuple)          # passed as a tuple, restored as one
     # A version 1 bundle stored no defaults: its arguments alone, the code's defaults for the rest.
     old = {"run_backtest": {k: v for k, v in meta["run_backtest"].items()

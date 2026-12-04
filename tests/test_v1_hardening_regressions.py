@@ -72,7 +72,8 @@ _REVIEWED_FORWARD_FILLS = {
     "src/engine/book_accounting.py": 2,      # prices at the fill and the last two sessions (from portfolio_view,
                                              # S264 C09-015)
     "src/engine/book_risk.py": 1,            # returns on the last print, as the backtester values holdings
-    "src/engine/calendar_momentum.py": 2,    # the anchor price, limit=ANCHOR_STALENESS_LIMIT
+    "src/engine/calendar_momentum.py": 3,    # the anchor price, and the close across a hole for the
+                                             # volatility (C04-031), both limit=ANCHOR_STALENESS_LIMIT
     "src/engine/market_questions.py": 1,     # a stock's last close in the week
     "src/engine/pipeline.py": 1,             # carry_last_prints, within CARRY_MAX_AGE
     "src/engine/track_record.py": 1,         # limit=5

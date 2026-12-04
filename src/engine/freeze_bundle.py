@@ -145,8 +145,8 @@ def holdings(book: list[dict[str, Any]]) -> dict[str, list[str]]:
 def run_defaults(passed: dict[str, Any]) -> dict[str, Any]:
     """run_backtest's defaults for every setting the freeze did not pass.
 
-    A default the record does not pass (fill_rule_from, S245, read from
-    rebalance_calendar.LAST_SESSION_FILL_FROM; every research option) was not
+    A default the record does not pass (gap_returns_from, S264 C04-031; every
+    research option; fill_rule_from too until the record passed it, S245) was not
     stored, so changing it changed what a frozen month replayed to (S264 C04-046).
     """
     import inspect
