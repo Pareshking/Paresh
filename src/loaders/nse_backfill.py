@@ -100,6 +100,11 @@ def mirror_prices(path: Path, day: date) -> pd.DataFrame:
     raw = pd.read_csv(path, skipinitialspace=True, dtype=str)
     raw.columns = [c.strip().upper() for c in raw.columns]
     stated = file_dates(raw)
+    # Dated rows that do not parse leave the holiday-copy check nothing to compare: refused, not
+    # passed (S264 C02-015: the check used to be skipped without a word).
+    col = "DATE1" if "DATE1" in raw.columns else "TIMESTAMP" if "TIMESTAMP" in raw.columns else None
+    if col is not None and not stated and raw[col].astype(str).str.strip().replace("nan", "").ne("").any():
+        raise NotThatDay(f"{path.name}: its {col} does not read as a date (DD-Mon-YYYY); cannot check it is {day}")
     if stated and stated != {day}:
         raise NotThatDay(f"{path.name} is dated {', '.join(sorted(map(str, stated)))}, not {day}")
     if "TOTTRDQTY" in raw.columns:           # the classic layout: value in rupees, no 52-week range

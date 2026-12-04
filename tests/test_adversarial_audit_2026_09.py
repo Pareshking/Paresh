@@ -310,6 +310,9 @@ def test_risk_free_rate_is_configuration_not_a_number_buried_in_a_ratio(monkeypa
     base = _stats("adv_rf")["stats"]
     assert base["risk_free_rate"] == RISK_FREE_RATE
     monkeypatch.setattr(bt, "RISK_FREE_RATE", RISK_FREE_RATE + 0.05)
+    # The ratios themselves are struck in src/engine/metrics.py, from the same config rate (S264 C05-004).
+    from src.engine import metrics
+    monkeypatch.setattr(metrics, "RISK_FREE_RATE", RISK_FREE_RATE + 0.05)
     moved = _stats("adv_rf_moved")["stats"]
     assert moved["risk_free_rate"] == pytest.approx(RISK_FREE_RATE + 0.05)
     # Sharpe's numerator is the mean excess over the rate, so it falls by 0.05 / volatility.

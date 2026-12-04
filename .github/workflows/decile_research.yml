@@ -30,7 +30,10 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      # `shell: bash` runs with -o pipefail: under the default `bash -e` the step's status was tee's, and a crash
+      # in the script read green (S264 K01-011).
       - name: Compare the slices of the ranking
+        shell: bash
         env:
           PYTHONPATH: .
         run: python scripts/research/decile_split.py | tee decile_split.txt

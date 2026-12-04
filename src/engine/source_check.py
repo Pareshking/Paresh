@@ -19,8 +19,9 @@ scripts/nse_collect.py passes None, and scripts/nse_sample_check.py passes a
 frame only when run with --yahoo. With None the column is empty and no Yahoo
 row is flagged.
 
-Nothing here decides a price. It lists where the sources disagree, for the
-page to show and for a person to judge.
+Nothing here decides a price. It lists where the sources disagree, for a
+person to judge: scripts/nse_collect.py prints the list in the sync log (its
+R2 copy, which no page read, was retired, S224 (d)).
 """
 
 from __future__ import annotations
@@ -82,6 +83,14 @@ def compare(nse_prices: pd.DataFrame, screener_close: pd.DataFrame | None,
     y_ret = (y_today / y_prev - 1).reindex(symbols)
 
     rows = []
+    if screener_close is not None and not len(s_today):
+        # Screener's store has no row for NSE's day at all (a stale store). One
+        # row says so; without it the check reported no flags, which read as
+        # full agreement (S264 C05-044).
+        rows.append({"date": day, "symbol": "", "check": "screener_missing_day",
+                     "nse_close": float("nan"), "nse_return": float("nan"),
+                     "screener_close": float("nan"), "screener_return": float("nan"),
+                     "yahoo_return": float("nan"), "gap": float("nan")})
 
     def add(sym, check, gap):
         rows.append({"date": day, "symbol": sym, "check": check,

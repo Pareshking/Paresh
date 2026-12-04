@@ -15,7 +15,7 @@ import pandas as pd
 import streamlit as st
 
 from src.engine import rebalance_calendar
-from src.engine.backtester import EMA_MIN_PRINTS
+from src.engine.backtester import EMA_MIN_PRINTS, sector_slots
 from src.engine.track_record import TRACK_RECORD_CONFIG
 from src.ui import page_kit as kit
 from src.ui.components import render_data_quality_footer
@@ -62,7 +62,7 @@ def _body() -> str:
     top_n, buffer_n, cost = int(cfg["top_n"]), int(cfg["buffer_n"]), float(cfg["cost_bps"])
     w = dict(zip(("1M", "3M", "6M", "9M", "12M"), cfg["config_weights"]))
     stock_cap, sector_cap = float(cfg["stock_cap"]), float(cfg["sector_cap"])
-    per_industry = int(sector_cap * top_n)
+    per_industry = sector_slots(top_n, stock_cap, sector_cap)   # the slots the engine enforces (S264 C08-050)
     ema_period, high_pct = int(cfg["ema_period"]), float(cfg["high_pct"])
     # Dates and counts for the two forward-dated rules and the warm-up come
     # from the pinned config and the code, never typed here: the Guide once

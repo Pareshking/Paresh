@@ -15,6 +15,7 @@ from collections.abc import Sequence
 import numpy as np
 import pandas as pd
 
+from src.core.config import DEFAULT_SECTOR_CAP, DEFAULT_STOCK_CAP
 from src.core.logger import logger
 
 
@@ -22,8 +23,8 @@ def apply_caps(
     weights: pd.Series,
     sector_map: dict[str, str] | None,
     *,
-    sector_cap: float = 0.40,
-    stock_cap: float = 0.10,
+    sector_cap: float = DEFAULT_SECTOR_CAP,
+    stock_cap: float = DEFAULT_STOCK_CAP,
     hard: bool = True,
 ) -> pd.Series:
     """Project weights onto the stock and sector caps. Both are actually binding.

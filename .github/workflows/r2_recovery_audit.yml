@@ -42,7 +42,7 @@ jobs:
           python-version-file: .python-version
           cache: pip
       - name: Install dependencies
-        run: pip install -r requirements.txt pytest
+        run: pip install -r requirements.txt pytest==9.2.0
       - name: Unit tests
         run: python -m pytest -q tests/test_r2_recovery_audit.py
       - name: Live R2 recovery audit
@@ -53,8 +53,9 @@ jobs:
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
           PYTHONPATH: .
+          IN_FULL: ${{ inputs.full }}
         run: |
-          if [ "${{ inputs.full }}" = "true" ]; then
+          if [ "$IN_FULL" = "true" ]; then
             python scripts/r2_recovery_audit.py --json --full
           else
             python scripts/r2_recovery_audit.py --json

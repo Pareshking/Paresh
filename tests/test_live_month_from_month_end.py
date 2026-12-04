@@ -56,3 +56,23 @@ def test_a_systems_first_month_starts_at_its_first_fill():
     assert meta["mtd_from"] == fill and meta["mtd_pre_fill"] == 0.0
     o9 = pd.Timestamp("2026-10-09")
     assert meta["benchmark_mtd"] == pytest.approx(bench[o9] / bench[fill] - 1.0, rel=1e-9)
+
+
+def test_the_live_month_gross_is_the_net_chain_without_the_cost():
+    """(1 + gross) = (1 + pre-fill) x (1 + book), so gross - net = (1 + pre-fill) x cost; net + cost
+    was short by pre-fill x cost (S264 C04-009)."""
+    px, bench = _market()
+    live = _run(px, bench, "lm_gross", "2026-10-09")["live_meta"]
+    pre, cost = live["mtd_pre_fill"], live["mtd_cost"]
+    assert pre != 0.0 and cost > 0.0
+    assert live["strategy_mtd_gross"] - live["strategy_mtd"] == pytest.approx((1.0 + pre) * cost, rel=1e-9)
+
+
+def test_the_rebalance_schedule_is_not_cached_on_the_whole_price_frame():
+    """S264 C04-011: `_build_rebalance_schedule` reads only the price index, so a st.cache_data on it hashed
+    the whole frame each call for nothing; `run_backtest`'s own cache covers repeated runs."""
+    import inspect
+
+    import src.engine.backtester as bt
+
+    assert inspect.isfunction(bt._build_rebalance_schedule)

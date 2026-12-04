@@ -46,7 +46,19 @@ def is_tradeable_symbol(value: object) -> bool:
     disagreed, membership diffs would show phantom additions and removals every
     time a placeholder came or went.
     """
+    # A missing value is not a ticker: str(None) is "NONE" and str(pd.NA) is "<NA>", which passed
+    # as four-letter symbols (S264 C01-022). The text "NAT" is left alone: it could be a real ticker.
+    if value is None or (not isinstance(value, str) and _is_missing(value)):
+        return False
     symbol = str(value).strip().upper()
     return bool(symbol) and not (
-        symbol.startswith("DUMMY") or len(symbol) < 2 or symbol == "NAN"
+        symbol.startswith("DUMMY") or len(symbol) < 2 or symbol in ("NAN", "NONE", "<NA>")
     )
+
+
+def _is_missing(value: object) -> bool:
+    try:
+        import pandas as pd
+        return bool(pd.isna(value)) if pd.api.types.is_scalar(value) else False
+    except (TypeError, ValueError):
+        return False

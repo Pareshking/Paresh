@@ -8,8 +8,6 @@ first available market date on or after that target.
 
 from __future__ import annotations
 
-import warnings
-
 import numpy as np
 import pandas as pd
 
@@ -312,6 +310,12 @@ def period_sharpe_at(
     log_return = np.log(ratio)
 
     window_lr = log_returns.iloc[start_idx + 1 : end_idx + 1]
+    # A non-finite log return (log of a zero close is -inf) is not an observation, as the matrix
+    # path's `valid_r = np.isfinite(r)` has it; counted here, it made pandas' std NaN and the stock
+    # scored NaN in the backtest and a real Sharpe on the Screener (S264 C04-030). Only an infinity
+    # is masked, so a window of finite returns reaches std and the count untouched.
+    if np.isinf(window_lr.to_numpy(dtype=float)).any():
+        window_lr = window_lr.where(np.isfinite(window_lr))
     n = window_lr.notna().sum().to_numpy()
     # Population SD (ddof=0), matching the matrix path. Sample SD would rescale
     # each stock by sqrt(n/(n-1)), and because n differs per stock that is not
@@ -341,25 +345,32 @@ def _winsorise_z_matrix(A: np.ndarray) -> np.ndarray:
     """
     valid = np.isfinite(A)
     n = valid.sum(axis=1)
+    z = np.full(A.shape, np.nan, dtype=A.dtype if np.issubdtype(A.dtype, np.floating) else float)
 
-    # A date with no observations at all is normal (the warmup rows), and
-    # nanmean/nanstd emit a RuntimeWarning per such row rather than going
-    # through errstate. Those rows are set to NaN below, which is the intended
-    # answer -- so the warning is noise, not signal.
-    with np.errstate(invalid="ignore", divide="ignore"), warnings.catch_warnings():
-        warnings.filterwarnings("ignore", message="Mean of empty slice")
-        warnings.filterwarnings("ignore", message="Degrees of freedom <= 0")
-        mean = np.nanmean(A, axis=1, keepdims=True)
-        sd = np.nanstd(A, axis=1, ddof=0, keepdims=True)
-        clipped = np.clip(A, mean - 3.0 * sd, mean + 3.0 * sd)
-        c_mean = np.nanmean(clipped, axis=1, keepdims=True)
-        c_sd = np.nanstd(clipped, axis=1, ddof=0, keepdims=True)
-        z = (clipped - c_mean) / (c_sd + 1e-12)
-
-    # Guard against both the pre-clip and post-clip standard deviations being
-    # zero. z-scores are computed from c_sd (post-clip); a guard on sd alone
-    # misses the case where sd > 0 but winsorization collapses c_sd to 0.
-    z[(n < 3) | (sd.ravel() == 0.0) | (c_sd.ravel() == 0.0), :] = np.nan
+    # A date with no observations at all is normal (the warmup rows) and is
+    # NaN. Only the other rows are computed: nanmean/nanstd warn on an empty
+    # row, and the warnings.catch_warnings() that silenced them changed the
+    # process-wide filters, which is not safe with Streamlit's session threads
+    # (S264 C04-032).
+    rows = n >= 1
+    if rows.any():
+        # In A's own memory order: a row's sums then add in the same order as on
+        # the whole matrix, so every z is the same to the last bit.
+        B = A[rows]
+        if A.flags.f_contiguous and not A.flags.c_contiguous:
+            B = np.asfortranarray(B)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            mean = np.nanmean(B, axis=1, keepdims=True)
+            sd = np.nanstd(B, axis=1, ddof=0, keepdims=True)
+            clipped = np.clip(B, mean - 3.0 * sd, mean + 3.0 * sd)
+            c_mean = np.nanmean(clipped, axis=1, keepdims=True)
+            c_sd = np.nanstd(clipped, axis=1, ddof=0, keepdims=True)
+            zb = (clipped - c_mean) / (c_sd + 1e-12)
+        # Guard against both the pre-clip and post-clip standard deviations being
+        # zero. z-scores are computed from c_sd (post-clip); a guard on sd alone
+        # misses the case where sd > 0 but winsorization collapses c_sd to 0.
+        zb[(n[rows] < 3) | (sd.ravel() == 0.0) | (c_sd.ravel() == 0.0), :] = np.nan
+        z[rows] = zb
     # Winsorisation shifts the post-clip mean/std, so z-scores can slightly
     # exceed +-3 even after the +-3 sigma input clip. Clamp the final result.
     return z.clip(-3.0, 3.0)

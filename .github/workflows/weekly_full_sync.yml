@@ -110,32 +110,7 @@ jobs:
       - name: Commit what this run learned
         if: always()
         run: |
-          git config --global user.name 'github-actions[bot]'
-          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
           git add -A data/
-          if git diff --staged --quiet; then
-            echo "Nothing new learned."
-            exit 0
-          fi
-          git diff --staged --stat
-          git commit -m "chore(data): weekly full sync findings [skip ci]"
-          for attempt in 1 2 3 4 5; do
-            if git push; then
-              echo "Pushed on attempt $attempt."
-              exit 0
-            fi
-            echo "Push rejected on attempt $attempt; rebasing onto origin/main."
-            git fetch origin main
-            git rebase origin/main || {
-              # In a REBASE the sides are swapped: --ours is origin/main and
-              # --theirs is the commit being replayed, i.e. this run's data.
-              # --ours here silently dropped the whole sync commit, and the
-              # next push then "succeeded" with nothing in it.
-              git checkout --theirs -- data/ 2>/dev/null || true
-              git add -A data/
-              GIT_EDITOR=true git rebase --continue || git rebase --abort
-            }
-            sleep $((attempt * 3))
-          done
-          echo "::error::Could not push the weekly findings after 5 attempts."
-          exit 1
+          bash scripts/commit_and_push.sh -m "chore(data): weekly full sync findings [skip ci]" \
+            --what "the weekly findings" \
+            data/

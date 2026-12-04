@@ -212,22 +212,22 @@ def test_nse_history_fetch_days_tally_and_files(monkeypatch, tmp_path):
                            "trades": 3.0, "security": "x"})
     actions = pd.DataFrame({"symbol": ["AAA"], "purpose": ["Bonus 1:1"]})
 
-    def fetch_bundle(day, session=None):
+    def fetch_bundle_status(day, session=None):
         asked.append(day)
         if day.day == 2:
-            return None
+            return None, "none"
         if day.day == 4:
             raise requests.ConnectionError("reset")
         if day.day == 5:
             raise nh.nb.NSEBlocked("HTTP 403")
-        return {"files": True}
+        return {"files": True}, "ok"
 
-    monkeypatch.setattr(nh.nb, "fetch_bundle", fetch_bundle)
+    monkeypatch.setattr(nh.nb, "fetch_bundle_status", fetch_bundle_status)
     monkeypatch.setattr(nh.nb, "parse_bundle", lambda files, day: {"prices": prices.copy(),
                                                                   "corporate_actions": actions})
     log: list[str] = []
     tally = nh.fetch_days(days, cache, pause=0, log=log.append)
-    assert tally == {"cached": 1, "fetched": 1, "no_bundle": 1, "blocked": 1}
+    assert tally == {"cached": 1, "fetched": 1, "no_bundle": 1, "blocked": 1, "failed": 0}
     assert asked == days[1:5]                                   # 1 Jan held; 8 Jan never asked
     assert (cache / "none_2024-01-02.flag").exists()
     kept = pd.read_parquet(cache / "prices_2024-01-03.parquet")

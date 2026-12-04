@@ -4,8 +4,9 @@ name: NSDL FPI daily (official FII history)
 # NSDL's FPI reports are the official record of foreign portfolio flows, from
 # custodians (T+1); NSE and MSEI publish only the latest provisional day.
 # NSDL refuses the Claude session but answers GitHub's runners.
-#   pull_request: backfill every month from Jan 2016 and commit the file to
-#                 the PR branch (once; later runs only add what is missing)
+#   pull_request: a smoke test: from the committed file's last month (Jan 2016
+#                 if there is none) to the newest date; nothing is committed
+#                 on a pull request (audit, 8 Nov 2026)
 #   schedule:     each weekday, the newest reporting dates
 #   dispatch:     a backfill from a chosen month
 on:
@@ -40,7 +41,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version-file: .python-version
-      - run: pip install requests
+      - run: pip install requests==2.34.2
       - name: Backfill (pull request or dispatch)
         if: github.event_name != 'schedule'
         env:
@@ -60,14 +61,7 @@ jobs:
         # PR's head without CI, against the "green on the current head" rule.
         if: github.event_name != 'pull_request'
         run: |
-          git config --global user.name 'github-actions[bot]'
-          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
           git add data/nsdl_fpi_daily.csv
-          if git diff --staged --quiet; then echo "Unchanged."; exit 0; fi
-          git commit -m "chore(data): NSDL FPI daily [skip ci]"
-          for i in 1 2 3 4 5; do
-            if git push; then echo "Pushed."; exit 0; fi
-            git pull --rebase || { git rebase --abort; exit 1; }
-            sleep $((i * 5))
-          done
-          exit 1
+          bash scripts/commit_and_push.sh -m "chore(data): NSDL FPI daily [skip ci]" \
+            --what "the NSDL FPI file" \
+            data/nsdl_fpi_daily.csv

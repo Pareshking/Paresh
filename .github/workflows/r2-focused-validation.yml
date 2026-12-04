@@ -67,7 +67,7 @@ jobs:
           python-version-file: .python-version
           cache: pip
       - name: Install test dependencies
-        run: pip install -r requirements.txt pytest
+        run: pip install -r requirements.txt pytest==9.2.0
 
       - name: R2-focused regression
         run: |

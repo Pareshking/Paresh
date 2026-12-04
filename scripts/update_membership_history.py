@@ -1,18 +1,16 @@
 """Refresh point-in-time membership history from synchronized NSE CSVs."""
 from __future__ import annotations
 import os
-from datetime import datetime
-from zoneinfo import ZoneInfo
 import pandas as pd
 from src.core.config import INDICES_LOCAL, RECORDED_INDICES_LOCAL
 from src.core.tickers import is_tradeable_symbol
-from src.core.membership_history import load_history, save_history
+# The module's own symbol cleaning and India's date, not a second copy of each (S264 C01-021).
+from src.core.membership_history import _clean as clean, india_today, load_history, save_history
 from src.engine import nifty1000_backfill
 
 # The ranked lists and the recorded-only ones (Nifty 1000, S175): both are point in time from here.
 RECORDED = {**INDICES_LOCAL, **RECORDED_INDICES_LOCAL}
 INDEX_KEYS = {name: name.lower().replace(" ", "_") for name in RECORDED}
-INDIA = ZoneInfo("Asia/Kolkata")
 # Indices whose record starts before the first list we hold (owner, 21 Nov 2026: Nifty 1000 from 1 Nov).
 BACKFILL = {"nifty_1000": nifty1000_backfill.reconstruct}
 
@@ -39,12 +37,9 @@ def size_warning(key, entry, listed, observed):
     return msg
 
 
-def clean(values):
-    return sorted({str(v).strip().upper() for v in values if is_tradeable_symbol(v)})
-
 def main():
     history = load_history()
-    observed = datetime.now(INDIA).date().isoformat()
+    observed = india_today()
     changes = {}
     for index_name, path in RECORDED.items():
         if not os.path.exists(path):

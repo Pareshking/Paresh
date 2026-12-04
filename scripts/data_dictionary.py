@@ -38,10 +38,12 @@ def writers() -> dict[str, list[str]]:
 
 
 def bot_subjects() -> dict[str, str]:
-    """Each workflow's bot commit subject (its `git commit -m "chore(...): <subject> [skip ci]"`) -> the workflow."""
+    """Each workflow's bot commit subject -> the workflow. The subject is the `-m "chore(...): <subject> [skip ci]"`
+    of its `git commit`, or of its `scripts/commit_and_push.sh` call (S264 K01-014)."""
     out = {}
     for wf in sorted((ROOT / ".github" / "workflows").glob("*.yml")):
-        for m in re.finditer(r'git commit[^"\n]*-m "[^:"]*:\s*([^"\[]+?)\s*(?:\[skip ci\])?"', wf.read_text()):
+        for m in re.finditer(r'(?:git commit|scripts/commit_and_push\.sh)[^"\n]*-m "[^:"]*:\s*([^"\[]+?)\s*(?:\[skip ci\])?"',
+                             wf.read_text()):
             out[m.group(1)] = wf.stem
     return out
 

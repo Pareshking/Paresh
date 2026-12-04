@@ -31,7 +31,10 @@ rights, merged as the long file merges them); before a stock listed on NSE,
 BSE's closes (--bse), scaled to NSE's adjustment at the first NSE session. NSE's committed
 file holds most of these stocks only from Oct 2026. The daily sync runs it
 with `--if-missing`, so a stock that joins the list later is added without a
-hand step.
+hand step. A rebuild keeps every column the file held outside today's 750, and
+refuses to write one that lost any (S264 C10-037): a stock that left the Nifty
+1000 keeps the closes a past month was priced on. --allow-drop writes it once
+a person has checked the loss.
 """
 
 from __future__ import annotations
@@ -96,6 +99,20 @@ def build(long_close: pd.DataFrame, bse: pd.DataFrame, isin_of: dict[str, str]) 
     return out.astype("float64"), notes
 
 
+def the_750(root: Path = ROOT) -> set[str]:
+    """Today's Total Market list: the 750, whose frame is not this file's to fill."""
+    tm = pd.read_csv(root / "data" / "indices" / "ind_niftytotalmarket_list.csv")
+    tm.columns = [str(c).strip() for c in tm.columns]
+    return set(tm["Symbol"].astype(str).str.strip().str.upper())
+
+
+def on_file(path: Path, root: Path = ROOT) -> set[str]:
+    """The stocks `path` holds outside today's 750 (none without the file): a rebuild keeps them (S264 C10-037)."""
+    if not path.exists():
+        return set()
+    return set(pd.read_parquet(path).columns.astype(str)) - the_750(root)
+
+
 def nano_symbols(root: Path = ROOT) -> set[str]:
     """Every stock the Nano Cap list holds now or held at any month-end on file,
     less today's 750: the 750's frame is not this file's to change (S57 was asked
@@ -107,9 +124,7 @@ def nano_symbols(root: Path = ROOT) -> set[str]:
     if path.exists():
         for month in json.loads(path.read_text()).get("months", {}).values():
             syms |= {str(x).strip().upper() for x in month.get("symbols", [])}
-    tm = pd.read_csv(root / "data" / "indices" / "ind_niftytotalmarket_list.csv")
-    tm.columns = [str(c).strip() for c in tm.columns]
-    return syms - set(tm["Symbol"].astype(str).str.strip().str.upper())
+    return syms - the_750(root)
 
 
 def fill_symbols(root: Path = ROOT) -> set[str]:
@@ -124,10 +139,7 @@ def fill_symbols(root: Path = ROOT) -> set[str]:
     if path.exists():
         listed = pd.read_csv(path)
         listed.columns = [str(c).strip() for c in listed.columns]
-        tm = pd.read_csv(root / "data" / "indices" / "ind_niftytotalmarket_list.csv")
-        tm.columns = [str(c).strip() for c in tm.columns]
-        syms |= (set(listed["Symbol"].astype(str).str.strip().str.upper())
-                 - set(tm["Symbol"].astype(str).str.strip().str.upper()))
+        syms |= set(listed["Symbol"].astype(str).str.strip().str.upper()) - the_750(root)
     return syms
 
 
@@ -295,11 +307,10 @@ def main(argv=None) -> int:
     ap.add_argument("--if-missing", action="store_true",
                     help="--nano: exit 0 when every Nano Cap stock is on file; else, with no packs "
                          "given, name the missing ones and exit 3")
-    ap.add_argument("--with-nifty-1000", action="store_true",
-                    help="--nano: kept so older calls still work; the Nifty 1000's members outside the 750 "
-                         "are the default since 23 Nov 2026, when the committed file first held all 30")
     ap.add_argument("--nano-only", action="store_true",
                     help="--nano: only the Nano Cap list (nano_symbols), the set before 23 Nov 2026")
+    ap.add_argument("--allow-drop", action="store_true",
+                    help="--nano: write a rebuild that lost a column the file held outside the 750")
     ap.add_argument("--out", type=Path)
     args = ap.parse_args(argv)
     if args.nano:
@@ -329,8 +340,17 @@ def main(argv=None) -> int:
         print(f"actions: {len(actions):,} ({len(yearly):,} from the yearly list)")
         bse = (pd.read_parquet(args.bse, columns=["date", "code", "close", "shares", "isin"])
                if args.bse else None)
+        had = on_file(out)
+        if had - symbols:
+            print(f"kept from {out.name}, on no list now: {', '.join(sorted(had - symbols))}")
         frame, report = build_nano(pd.read_parquet(args.raw_pack), actions,
-                                   symbols, notes=data["notes"] if data else None, bse=bse)
+                                   symbols | had, notes=data["notes"] if data else None, bse=bse)
+        lost = had - set(frame.columns)
+        if lost and not args.allow_drop:
+            print(f"::error::{out.name} not written: the rebuild has no closes for {len(lost)} stocks the "
+                  f"file holds ({', '.join(sorted(lost)[:20])}); the committed file is kept. "
+                  f"--allow-drop writes it once the loss is checked.")
+            return 1
         out.parent.mkdir(parents=True, exist_ok=True)
         frame.to_parquet(out, compression="zstd")
         print({k: v for k, v in report.items() if k != "renames_landed"})

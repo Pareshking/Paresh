@@ -34,6 +34,19 @@ def ist_now() -> datetime:
     return datetime.now(INDIA_TZ)
 
 
+def _ist(now: datetime | None) -> datetime:
+    """`now` on India's clock: None is now; an aware time is converted; a naive one is read as IST.
+
+    The session checks used to read an aware time's own date and clock, so 20:00 UTC (01:30 IST the
+    next day) was judged as 20:00 of the UTC day, and a naive time raised a TypeError in
+    last_due_session's comparison with an aware one (S264 C01-018)."""
+    if now is None:
+        return ist_now()
+    if now.tzinfo is None:
+        return now.replace(tzinfo=INDIA_TZ)
+    return now.astimezone(INDIA_TZ)
+
+
 def ist_today() -> date:
     """Today's date as the Indian market sees it."""
     return ist_now().date()
@@ -158,7 +171,7 @@ def session_is_complete(day: date, *, now: datetime | None = None) -> bool:
     09:20 price at 15:20 and the header dated it today, which is true of the
     row and false of the number.
     """
-    reference = now or ist_now()
+    reference = _ist(now)
     today = reference.date()
     if day < today:
         return True
@@ -196,7 +209,7 @@ def session_is_downloadable(day: date, *, now: datetime | None = None) -> bool:
     one guards how a row already in hand may be DESCRIBED; this one guards
     whether a network request is made at all.
     """
-    reference = now or ist_now()
+    reference = _ist(now)
     today = reference.date()
     if day > today:
         return False
@@ -230,7 +243,7 @@ def last_due_session(*, now: datetime | None = None) -> date | None:
     """
     from src.loaders.nse_calendar import covers, not_a_session
 
-    reference = now or ist_now()
+    reference = _ist(now)
     for day in recent_trading_days(count=10, as_of=reference.date(), max_lookback_days=30):
         if not_a_session(day):
             continue

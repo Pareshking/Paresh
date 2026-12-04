@@ -79,28 +79,9 @@ jobs:
 
       - name: Commit and push the earnings files
         run: |
-          git config --global user.name 'github-actions[bot]'
-          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
           files="data/reference/screener_quarters.csv data/reference/screener_earnings.csv"
           git add $files
-          if git diff --staged --quiet; then
-            echo "No earnings changes to commit."
-            exit 0
-          fi
-          git commit -m "chore(data): Screener earnings, weekly [skip ci]"
-          for attempt in 1 2 3 4 5; do
-            if git push; then
-              echo "Pushed on attempt $attempt."
-              exit 0
-            fi
-            echo "Push rejected on attempt $attempt; rebasing onto origin/main."
-            git fetch origin main
-            git rebase origin/main || {
-              git checkout --theirs -- $files 2>/dev/null || true
-              git add $files
-              GIT_EDITOR=true git rebase --continue || git rebase --abort
-            }
-            sleep $((attempt * 3))
-          done
-          echo "::error::Could not push the earnings files after 5 attempts."
-          exit 1
+          # shellcheck disable=SC2086   # $files is a list of paths
+          bash scripts/commit_and_push.sh -m "chore(data): Screener earnings, weekly [skip ci]" \
+            --what "the earnings files" \
+            $files

@@ -31,6 +31,16 @@ jobs:
       # (src/loaders/nse_bundle.classify_purpose), which imports numpy and pandas.
       - run: pip install -r requirements.txt
 
+      # S268: since 3 Dec 2026 NSE's website has refused these runners (HTTP 403, until about 15:00 UTC on 4 Dec).
+      # After such a refusal src/core/nse_web asks again with Chrome's TLS fingerprint (curl_cffi), then from
+      # inside the page in a headed Chrome on a virtual display; never a headless browser, which NSE resets on a
+      # runner (probe, #791). A failed install leaves the plain refusal as it was, so the step never fails the job.
+      - name: Ways to ask NSE's website again (used only after a refusal)
+        continue-on-error: true
+        run: |
+          pip install curl_cffi==0.14.0 playwright==1.63.0
+          sudo apt-get install -y xvfb
+
       - name: Fetch NSE reference feeds
         run: python scripts/sync_nse_reference.py
 
@@ -52,34 +62,14 @@ jobs:
       # data/reference/nse/nifty1000_notices.json, committed with the snapshot below.
       - name: Read NSE's notices for the Nifty 1000
         run: |
+          sudo apt-get update -qq
           sudo apt-get install -y -qq poppler-utils >/dev/null
           python scripts/nifty1000_notices.py
 
       - name: Commit and push the snapshot
         if: ${{ !cancelled() }}
         run: |
-          git config --global user.name 'github-actions[bot]'
-          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
           git add -A data/reference/nse/
-          if git diff --staged --quiet; then
-            echo "No reference-feed changes to commit."
-            exit 0
-          fi
-          git commit -m "chore(data): NSE reference feeds sync [skip ci]"
-          for attempt in 1 2 3 4 5; do
-            if git push; then
-              echo "Pushed on attempt $attempt."
-              exit 0
-            fi
-            echo "Push rejected on attempt $attempt; rebasing onto origin/main."
-            git fetch origin main
-            git rebase origin/main || {
-              # In a rebase --theirs is the commit being replayed, i.e. this run's snapshot.
-              git checkout --theirs -- data/reference/nse/ 2>/dev/null || true
-              git add -A data/reference/nse/
-              GIT_EDITOR=true git rebase --continue || git rebase --abort
-            }
-            sleep $((attempt * 3))
-          done
-          echo "::error::Could not push the reference-feed snapshot after 5 attempts."
-          exit 1
+          bash scripts/commit_and_push.sh -m "chore(data): NSE reference feeds sync [skip ci]" \
+            --what "the reference-feed snapshot" \
+            data/reference/nse/

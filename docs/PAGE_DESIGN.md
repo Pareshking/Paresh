@@ -255,9 +255,11 @@ every page.
    look about 5 points broader and flipped two signal tests (S150, 20 Nov).
    A list that cannot be point-in-time is labelled ("size lists are NSE's as
    of today").
-2. **Units.** `peer_index.window_return` returns a fraction,
-   `dashboard_insights.window_return` a percent; a first EW-vs-market figure
-   mixed them (20 Nov). Check the unit at every boundary.
+2. **Units.** A first EW-vs-market figure set a fraction beside a percent
+   (20 Nov). There is one window return, `peer_index.window_return`: a
+   fraction, or a percent when the call says `as_percent=True` (S264 C02-004);
+   the Dashboard and the ETF check ask for the percent. Check the unit at
+   every boundary.
 3. **One source, one date.** Every index figure on a page ends on the same
    session from one source; the old strip mixed 18 and 19 Nov (S148). Drop
    rows for a session that has not closed (`session_is_complete`; Screener

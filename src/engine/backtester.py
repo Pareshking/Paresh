@@ -20,9 +20,11 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from src.core.config import (DAYS_PER_YEAR, HIGH_52W_MIN_OBSERVATIONS, MOMENTUM_WINDOWS, RISK_FREE_RATE,
-                              SESSIONS_PER_YEAR)
-from src.engine.metrics import drawdown
+from src.core.config import (DAYS_PER_YEAR, DEFAULT_LOOKBACK_WEIGHTS, DEFAULT_SECTOR_CAP, DEFAULT_STOCK_CAP,
+                              DEFAULT_TRANSACTION_COST_BPS, HIGH_52W_MIN_OBSERVATIONS, MOMENTUM_WINDOWS,
+                              RISK_FREE_RATE, SESSIONS_PER_YEAR)
+from src.engine.metrics import (annual_volatility, cagr, calendar_years, drawdown, hit_rate, sharpe,
+                                sortino)
 from src.engine.calendar_momentum import anchor_frame, period_sharpe_at, winsorised_z
 from src.engine.corporate_actions import adjust_prices
 from src.engine import compute_gate, liquidity, rebalance_calendar
@@ -43,7 +45,8 @@ DEFAULT_BACKTEST_MONTHS: int = 6
 def _rolling_high_at(prices: pd.DataFrame, idx: int, legacy: bool = False) -> pd.Series:
     """Return the canonical 52-week high at one row, equal to pandas rolling.
 
-    The window is the calendar year: from the last session on or before the date a year back
+    The window is the last 365 days, rolling (never a calendar or financial year): from the last
+    session on or before the date a year back
     (`calendar_momentum.year_window_start`; owner, 24 Nov 2026: "Use calendar date everywhere").
     ``legacy=True`` reads the last 252 rows, the rule before, only to replay record months
     signalled before ``TRACK_RECORD_CONFIG["high_rule_from"]``.
@@ -353,8 +356,19 @@ def _exit_reason(
     signal_date: Any = None,
     near_ath: pd.Series | None = None,
     ath_pct: float | None = None,
+    new_book: Sequence[str] = (),
+    sector_map: dict[str, str] | None = None,
+    max_per_sector: int | None = None,
 ) -> str:
     """Why a held name is being sold, in the order the filters actually bind.
+
+    A name still ranked reads "Rank Dropped" either way; the bracket says which
+    case it is. Past the buffer, "#rk > Buffer N". Inside it, _select_holdings
+    held the name back: another share line of the company is in `new_book`, its
+    industry already has `max_per_sector` names there, or the book was full.
+    The text used to state "#rk > Buffer N" for all three, which was false
+    (S264 C04-003). The "Rank Dropped" lead stays, as the Portfolio page and the
+    research scripts count exits by it.
 
     The last two gates are the ones a name can fail with its price filters
     intact: it is not in the index on the signal date, or it trades below the
@@ -363,7 +377,17 @@ def _exit_reason(
     """
     if symbol in full_ranked.index:
         rk = full_ranked.index.get_loc(symbol) + 1
-        return f"Rank Dropped (#{rk} > Buffer {effective_buffer})"
+        if rk > effective_buffer:
+            return f"Rank Dropped (#{rk} > Buffer {effective_buffer})"
+        within = f"#{rk}, within Buffer {effective_buffer}"
+        company = SAME_COMPANY.get(symbol)
+        if company is not None and any(SAME_COMPANY.get(s) == company for s in new_book):
+            return f"Rank Dropped ({within}; other share line held)"
+        if sector_map and max_per_sector:
+            industry = sector_map.get(symbol, "Other")
+            if sum(sector_map.get(s, "Other") == industry for s in new_book) >= max_per_sector:
+                return f"Rank Dropped ({within}; industry cap: {industry} full)"
+        return f"Rank Dropped ({within}; book full)"
     if not above_ema.get(symbol, False):
         return f"Trend Breakdown (< {ema_period} EMA)"
     if not near_high.get(symbol, False):
@@ -376,6 +400,30 @@ def _exit_reason(
     if liq_mask is not None and not bool(liq_mask.get(symbol, False)):
         return "Below the liquidity floor"
     return "Rebalance Exit"
+
+
+def _gate_mask(
+    gate: pd.DataFrame,
+    mode: str,
+    columns: pd.Index,
+    on: Any,
+    held: Sequence[str],
+) -> pd.Series:
+    """The research gate (run_backtest's `extra_gate`) as a keep-mask for one signal.
+
+    "both" drops a failing name, held or not; "entry" lets a held name stay;
+    "exit" lets any name be bought and drops a held one that fails. A name
+    the frame lacks reads as failing, as a False would; a signal day it lacks
+    is an error, not a month in cash.
+    """
+    day = pd.Timestamp(on)
+    if day not in gate.index:
+        raise KeyError(f"extra_gate has no row for the signal of {day:%d %b %Y}")
+    g = gate.reindex(columns=columns).loc[day].fillna(False).astype(bool)
+    is_held = columns.isin(list(held))
+    if mode == "both":
+        return g
+    return (g | is_held) if mode == "entry" else (g | ~is_held)
 
 
 def _index_mask(
@@ -399,7 +447,6 @@ def _index_mask(
     return pd.Series(columns.isin(members), index=columns)
 
 
-@st.cache_data(show_spinner=False, ttl=3600)
 def _build_rebalance_schedule(
     prices: pd.DataFrame,
     start_offset: int,
@@ -419,6 +466,10 @@ def _build_rebalance_schedule(
     it" guard and without the reported-window filter: the pending preview only
     needs the signal itself, and the signal it needs -- the most recent month
     end -- is precisely the one both filters throw away.
+
+    Not cached: it reads only `prices.index` and its length, and st.cache_data keyed on the whole
+    frame hashed 750+ columns of prices on every run_backtest cache miss to keep a few short lists,
+    with no max_entries (S264 C04-011). run_backtest's own cache covers repeated runs.
     """
     dates = pd.DatetimeIndex(prices.index)
     if rebal_freq == SESSIONS_PER_MONTH:
@@ -720,15 +771,9 @@ def index_risk(level: pd.Series) -> tuple[float, float, float]:
     """An index's volatility, Sharpe and Sortino a year from its daily levels, by the formulas the
     engine uses for the book (population SD, MAR-aligned downside, at least 6 days below the MAR).
     One place, so the Backtest's universe index reads exactly as the Nifty 500 does (owner, 28 Nov 2026)."""
-    rf_daily = RISK_FREE_RATE / SESSIONS_PER_YEAR
     daily = pd.Series(level).astype(float).pct_change().dropna()
-    vol = float(daily.std(ddof=0) * np.sqrt(SESSIONS_PER_YEAR)) if len(daily) > 1 else float("nan")
-    excess = float(daily.mean() * SESSIONS_PER_YEAR) - RISK_FREE_RATE if len(daily) else float("nan")
-    sharpe = float(excess / vol) if vol and np.isfinite(vol) and vol > 0 else float("nan")
-    msd = float((np.minimum(daily - rf_daily, 0.0) ** 2).mean()) if len(daily) else 0.0
-    sortino = (float(excess / (np.sqrt(msd) * np.sqrt(SESSIONS_PER_YEAR)))
-               if int((daily < rf_daily).sum()) >= 6 and msd > 0.0 else float("nan"))
-    return vol, sharpe, sortino
+    vol = annual_volatility(daily) if len(daily) > 1 else float("nan")
+    return vol, sharpe(daily), sortino(daily)       # src/engine/metrics.py, as the book's (S264 C05-004)
 
 
 def _calculate_backtest_metrics(
@@ -745,14 +790,19 @@ def _calculate_backtest_metrics(
     current_universe_periods: int,
     actions_applied: list[dict[str, Any]],
     scheme_neutralised_seen: bool,
+    *,
+    has_benchmark: bool = True,
 ) -> dict[str, Any]:
     """Total and annualised returns, risk ratios, drawdown and run provenance.
 
     Every number the `stats` key carries is computed here and nowhere else.
+    A ratio that cannot be computed (no volatility, no drawdown) is NaN, as the
+    Sortino already was; so are the index's figures when the run had no index,
+    whose flat 0% curve used to read as a real benchmark (S264 C04-006).
     """
     total_s_net = float(eq_strat_net.iloc[-1] / eq_strat_net.iloc[0] - 1)
     total_s_gross = float(eq_strat_gross.iloc[-1] / eq_strat_gross.iloc[0] - 1)
-    total_b = float(eq_bench.iloc[-1] / eq_bench.iloc[0] - 1)
+    total_b = float(eq_bench.iloc[-1] / eq_bench.iloc[0] - 1) if has_benchmark else float("nan")
 
     n_days = len(dates)  # accrual sessions; the base point is not one of them
     # Calendar time, 365.25-day years, from the first fill (the curve's base point)
@@ -761,28 +811,23 @@ def _calculate_backtest_metrics(
     # 2010 run's "a year" read 18.87% where the Guide, from calendar time, said
     # 18.56% for the same run. Under a year the figure still scales a part-year up;
     # `window_years` travels beside it so no caller shows it without knowing that.
-    _span_days = (pd.Timestamp(eq_strat_net.index[-1]) - pd.Timestamp(eq_strat_net.index[0])).days
-    window_years = max(_span_days, 1) / DAYS_PER_YEAR
-    ann_factor = 1.0 / window_years
-    cagr_net = float((1 + total_s_net) ** ann_factor - 1) if (1 + total_s_net) > 0 else -1.0
-    cagr_gross = (
-        float((1 + total_s_gross) ** ann_factor - 1) if (1 + total_s_gross) > 0 else -1.0
-    )
-    cagr_bench = float((1 + total_b) ** ann_factor - 1) if (1 + total_b) > 0 else -1.0
+    window_years = calendar_years(eq_strat_net.index[0], eq_strat_net.index[-1])
+    cagr_net = cagr(total_s_net, window_years)
+    cagr_gross = cagr(total_s_gross, window_years)
+    cagr_bench = cagr(total_b, window_years) if has_benchmark else float("nan")
 
     strat_daily_s = pd.Series(strat_net_daily)
     # Population SD (ddof=0), as everywhere else on the site: one convention
     # for every volatility, sizing and reported alike (owner, 11 Nov 2026:
     # "OK, match everything"; docs/TRACK_RECORD.md, TODO S119).
-    strat_vol = float(strat_daily_s.std(ddof=0) * np.sqrt(SESSIONS_PER_YEAR))
+    strat_vol = annual_volatility(strat_daily_s)
 
     # Sharpe from the MEAN excess return, which is what a Sharpe ratio is.
     # It used to divide the annualised CAGR by annualised volatility -- a
     # geometric numerator over an arithmetic denominator, and a numerator
     # extrapolated from half a year at that, so the compounding of one strong
     # month leaked into a statistic that is supposed to describe the average.
-    ann_mean_excess = float(strat_daily_s.mean() * SESSIONS_PER_YEAR) - RISK_FREE_RATE
-    strat_sharpe = float(ann_mean_excess / strat_vol) if strat_vol > 0 else 0.0
+    strat_sharpe = sharpe(strat_daily_s)
     # How much of that ratio is sample noise, per Lo (2002):
     #     SE(S) = sqrt((1 + S^2/2) / n)
     # where S is the PER-PERIOD Sharpe and n the number of those periods. The
@@ -836,16 +881,19 @@ def _calculate_backtest_metrics(
     # "Profitable Periods" and showed the share of months that BEAT THE
     # BENCHMARK -- 83% on a run where every month was profitable. They are
     # reported separately now and neither borrows the other's label.
+    # Shares of fill-to-fill periods (metrics.hit_rate; the record's are calendar months, S264 C05-003).
     win_rate = (
-        float((monthly_df["Strategy Net"] > 0).mean())
+        hit_rate(monthly_df["Strategy Net"])
         if not monthly_df.empty and "Strategy Net" in monthly_df.columns
-        else 0.0
+        else None
     )
     beat_rate = (
-        float((monthly_df["Alpha vs Benchmark"] > 0).mean())
+        hit_rate(monthly_df["Alpha vs Benchmark"])
         if not monthly_df.empty and "Alpha vs Benchmark" in monthly_df.columns
-        else 0.0
+        else None
     )
+    win_rate = 0.0 if win_rate is None else win_rate
+    beat_rate = 0.0 if beat_rate is None else beat_rate
 
     # Target semideviation: sqrt(mean(min(r, 0)^2)) over EVERY session, which is
     # the Sortino denominator. The previous code took the standard deviation of
@@ -858,11 +906,6 @@ def _calculate_backtest_metrics(
     # the denominator measures shortfall against the same target. Measuring the
     # numerator against rf and the denominator against zero is two different
     # MARs in one ratio, and matches no published Sortino.
-    _rf_daily = RISK_FREE_RATE / SESSIONS_PER_YEAR
-    _downside_excess = np.minimum(strat_daily_s - _rf_daily, 0.0)
-    _n_below_mar = int((strat_daily_s < _rf_daily).sum())
-    _msd = float((_downside_excess**2).mean()) if len(strat_daily_s) else 0.0
-
     # NO FALLBACK TO TOTAL VOLATILITY. The old code substituted total vol below
     # six losing days, which is a materially different and much larger
     # denominator -- measured at ~1.9x the semideviation on a sample series, so
@@ -871,23 +914,20 @@ def _calculate_backtest_metrics(
     # worse than an absent one. Too few observations, or no shortfall at all,
     # now reports NaN: not computable is a fact, 0.0 was a verdict, and it was
     # the worst possible verdict on the best possible outcome.
-    _MIN_DOWNSIDE_OBS = 6
-    if _n_below_mar >= _MIN_DOWNSIDE_OBS and _msd > 0.0:
-        downside_vol = float(np.sqrt(_msd) * np.sqrt(SESSIONS_PER_YEAR))
-        strat_sortino = float(ann_mean_excess / downside_vol)
-    else:
-        downside_vol = float("nan")
-        strat_sortino = float("nan")
+    # (metrics.sortino, at metrics.MIN_DOWNSIDE_OBS.)
+    strat_sortino = sortino(strat_daily_s)
 
     # The index's own volatility, Sharpe and Sortino, by the same formulas, so
     # the Backtest's Nifty 500 column shows them instead of "–" (S193 E, item 1.10).
-    bench_vol, bench_sharpe, bench_sortino = index_risk(eq_bench)
+    bench_vol, bench_sharpe, bench_sortino = (
+        index_risk(eq_bench) if has_benchmark else (float("nan"),) * 3
+    )
 
     # Numerator annualised, denominator observed over `window_years`. Over a
     # six-month window that is not a Calmar ratio in the sense anyone quotes,
     # because a half-year cannot contain a year's worth of drawdown. Reported
     # with the window attached so it is read as what it is.
-    calmar_ratio = float(cagr_net / abs(max_dd)) if abs(max_dd) > 0 else 0.0
+    calmar_ratio = float(cagr_net / abs(max_dd)) if abs(max_dd) > 0 else float("nan")
     avg_turnover = float(monthly_df["Turnover %"].mean()) if not monthly_df.empty else 0.0
     tot_cost_drag = total_s_gross - total_s_net
 
@@ -1002,11 +1042,11 @@ def run_backtest(
     ema_period: int = 50,
     high_pct: float = 0.80,
     weight_method: str = "Equal Weight",
-    config_weights: Sequence[float] = (0.10, 0.30, 0.30, 0.20, 0.10),
-    stock_cap: float = 0.05,
-    sector_cap: float = 0.40,
+    config_weights: Sequence[float] = tuple(DEFAULT_LOOKBACK_WEIGHTS),
+    stock_cap: float = DEFAULT_STOCK_CAP,
+    sector_cap: float = DEFAULT_SECTOR_CAP,
     sector_map: dict[str, str] | None = None,
-    cost_bps: float = 30.0,
+    cost_bps: float = DEFAULT_TRANSACTION_COST_BPS,
     buffer_n: int | None = None,
     _benchmark_close: pd.Series | None = None,
     backtest_months: int = DEFAULT_BACKTEST_MONTHS,
@@ -1362,9 +1402,7 @@ def run_backtest(
         if liq_mask is not None:
             valid &= liq_mask
         if extra_gate is not None:
-            _g = extra_gate.reindex(columns=prices.columns).loc[dates[start_idx]].fillna(False).astype(bool)
-            _held = prices.columns.isin(prev_holdings)
-            valid &= _g if extra_gate_mode == "both" else (_g | _held) if extra_gate_mode == "entry" else (_g | ~_held)
+            valid &= _gate_mask(extra_gate, extra_gate_mode, prices.columns, dates[start_idx], prev_holdings)
 
         # ── Compute Causal Signal at Day T ───────────────────────────────────
         # One signal, the composite that drives every rank on screen. The
@@ -1471,6 +1509,8 @@ def run_backtest(
                 exit_ema_period or ema_period, exit_high_pct or high_pct, effective_buffer,
                 index_mask=idx_mask, liq_mask=liq_mask, signal_date=dates[start_idx],
                 near_ath=keep_ath, ath_pct=exit_ath_pct or ath_pct,
+                new_book=holdings, sector_map=sec_map or None,
+                max_per_sector=sector_slots(top_n, stock_cap, sector_cap) if sec_map else None,
             )
 
             pos = open_positions.pop(s, None)
@@ -1826,6 +1866,11 @@ def run_backtest(
                                  liquidity_floor_cr)
         if p_liq is not None:
             p_valid &= p_liq
+        if extra_gate is not None:
+            # The research gate binds the pending book as it bound every book
+            # before it (S264 C04-010: the current book was struck without it).
+            p_valid &= _gate_mask(extra_gate, extra_gate_mode, prices.columns,
+                                  prices.index[rebal_idx], prev_holdings)
 
         p_score = _signal_scores(
             prices, log_ret, max(rebal_idx - score_skip, 0), WINDOWS, norm_w,
@@ -1897,6 +1942,8 @@ def run_backtest(
                         index_mask=p_idx_mask, liq_mask=p_liq,
                         signal_date=prices.index[rebal_idx],
                         near_ath=p_keep_ath, ath_pct=exit_ath_pct or ath_pct,
+                        new_book=new_holdings, sector_map=sec_map or None,
+                        max_per_sector=sector_slots(top_n, stock_cap, sector_cap) if sec_map else None,
                     ),
                 }
             )
@@ -2108,6 +2155,7 @@ def run_backtest(
         mtd_from_idx = prior_close_idx
 
     strategy_mtd: float | None = None
+    strategy_mtd_gross: float | None = None
     benchmark_mtd: float | None = None
     if mtd_base_idx is not None and mtd_base_idx < as_of_idx:
         # No renormalisation over names that failed to price: a missing leg
@@ -2125,6 +2173,9 @@ def run_backtest(
                 priced += w
         # Net, like every frozen month it will sit beside.
         strategy_mtd = ((1.0 + pre_fill) * (1.0 + acc - mtd_cost) - 1.0) if priced > 0 else None
+        # Gross is the same chain without the cost. Net plus the cost was off by pre_fill x cost in a
+        # month with a pre-fill leg, since the cost is charged on the fill-day value (S264 C04-009).
+        strategy_mtd_gross = ((1.0 + pre_fill) * (1.0 + acc) - 1.0) if priced > 0 else None
 
         if benchmark_level is not None:
             b0 = benchmark_level.iloc[mtd_from_idx]
@@ -2143,7 +2194,7 @@ def run_backtest(
         "mtd_basis": mtd_basis,
         "strategy_mtd": strategy_mtd,
         "mtd_cost": mtd_cost,
-        "strategy_mtd_gross": (strategy_mtd + mtd_cost) if strategy_mtd is not None else None,
+        "strategy_mtd_gross": strategy_mtd_gross,
         "benchmark_mtd": benchmark_mtd,
         "mtd_alpha": (
             strategy_mtd - benchmark_mtd
@@ -2205,5 +2256,6 @@ def run_backtest(
             eq_strat_net, eq_strat_gross, eq_bench, dates, strat_net_daily,
             monthly_df, prices, rebal_dates, _membership, pit_periods,
             current_universe_periods, actions_applied, scheme_neutralised_seen,
+            has_benchmark=benchmark_level is not None,
         )) | {"cap_cash_max": cap_cash_max},
     }

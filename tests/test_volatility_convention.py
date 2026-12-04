@@ -55,7 +55,7 @@ EXEMPT = {
 # volatility of one of these moves house, this test should be the thing that
 # notices, not a reader.
 REQUIRED_FILES = (
-    "src/engine/backtester.py",
+    "src/engine/metrics.py",        # the backtest's volatility, moved from backtester.py (S264 C05-004)
     "src/engine/book_risk.py",
     "scripts/research/momentum_crash.py",
     "src/engine/portfolio.py",

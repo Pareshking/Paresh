@@ -229,6 +229,9 @@ def _fake_r2(monkeypatch, objects, calls):
     monkeypatch.setattr(readmod, "R2DatasetReader", Reader)
     monkeypatch.setattr(r2mod, "R2Archive", lambda cfg: None)
     monkeypatch.setattr(r2mod.R2Config, "from_env", classmethod(lambda cls: None))
+    # The loader reads its R2 keys through app_source.r2_config(), as every loader does (S264 C02-023).
+    from src.loaders import app_source
+    monkeypatch.setattr(app_source, "r2_config", lambda: object())
 
 
 def _build_bytes(tmp_path, nse_long):

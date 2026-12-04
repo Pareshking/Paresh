@@ -8,32 +8,38 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 WORKFLOWS = sorted((ROOT / ".github" / "workflows").glob("*.yml"))
 
 
+# Since S264 K01-014 the workflows push through one script; its rebase is read here with theirs.
+PUSHERS = WORKFLOWS + [ROOT / "scripts" / "commit_and_push.sh", ROOT / "scripts" / "resolve_rebase_conflict.sh"]
+
+
 def test_rebase_conflicts_keep_the_replayed_commit():
     """In a rebase, --ours is origin/main. Taking it dropped the sync commit.
 
     Reproduced: the commit vanished, the next `git push` reported
     "Everything up-to-date" and the step printed "Pushed" with nothing pushed.
+    A path named with --main keeps main's copy on purpose (K01-013); that is
+    resolve_rebase_conflict.sh's `side=--ours`, never a bare checkout.
     """
     rebasing, offenders = [], []
-    for path in WORKFLOWS:
+    for path in PUSHERS:
         text = path.read_text(encoding="utf-8")
         if "git rebase" in text:
             rebasing.append(path.name)
             if re.search(r"git checkout --ours\b", text):
                 offenders.append(path.name)
-    assert rebasing, f"no workflow rebases ({len(WORKFLOWS)} read from {ROOT / '.github' / 'workflows'})"
+    assert "commit_and_push.sh" in rebasing, f"nothing rebases ({len(PUSHERS)} read from {ROOT})"
     assert offenders == []
 
 
 def test_rebase_continue_never_waits_for_an_editor():
     seen = []
-    for path in WORKFLOWS:
+    for path in PUSHERS:
         for line in path.read_text(encoding="utf-8").splitlines():
-            if "git rebase --continue" in line:
+            if re.search(r"git rebase --(continue|skip)", line):
                 seen.append(path.name)
                 assert "GIT_EDITOR=true" in line, path.name
     # Without this, renaming the step (or the glob finding nothing) would pass.
-    assert seen, "no workflow runs `git rebase --continue`; is this test stale?"
+    assert "commit_and_push.sh" in seen, "nothing runs `git rebase --continue`; is this test stale?"
 
 
 def test_every_writer_of_the_screener_store_shares_one_queue():

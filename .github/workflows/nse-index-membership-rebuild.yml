@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version-file: .python-version
       - name: Parse official announcement text
         working-directory: nse_index_rebuild
         run: python parse_events.py
@@ -31,7 +31,7 @@ jobs:
         working-directory: nse_index_rebuild
         run: python validate_history.py
       - name: Install the workbook reader
-        run: pip install pandas==3.1.1 xlrd   # pandas pinned as in requirements.txt
+        run: pip install pandas==3.1.2 xlrd==2.0.2   # the pins in requirements.txt and requirements-ci.txt
       - name: Cross-check events against NSE's own IndexInclExcl.xls
         working-directory: nse_index_rebuild
         run: python crosscheck_inclexcl.py --assert

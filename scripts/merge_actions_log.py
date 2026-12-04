@@ -17,6 +17,13 @@ hand on main; a sync run only ever adds one to an event that has none
 (check_corporate_actions.py:123-136). Without this, a run that checked out main
 before a verdict changed and pushed after would put the old one back
 (16 Nov 2026, after S132 rewrote nine notes and changed ALOKINDS's verdict).
+Main's fields win absent included: a note main does not hold is dropped.
+
+Where main holds no verdict, the run's stands only if it is one a run gives
+(its note starts RUN_VERDICT_NOTE); any other is a hand verdict a person has
+since cleared on main, and main's absence wins (S264 C11-025). Telling a
+cleared run-given verdict from a new one would need the copy the run started
+from, which the workflows do not pass.
 """
 from __future__ import annotations
 
@@ -26,6 +33,17 @@ from pathlib import Path
 
 
 VERDICT_FIELDS = ("verdict", "verdict_note")
+# How every verdict a sync run gives begins: check_corporate_actions.confirm_restated writes "Screener restated
+# the history (checked <date>): a corporate action." Every other verdict is given by hand on main.
+RUN_VERDICT_NOTE = "Screener restated the history"
+
+
+def mains_verdict(main_ev: dict, run_ev: dict) -> dict | None:
+    """Main's verdict fields when they win over the run's copy, or None when the run's stand."""
+    run_gave = str(run_ev.get("verdict_note") or "").startswith(RUN_VERDICT_NOTE)
+    if main_ev.get("verdict") or (run_ev.get("verdict") and not run_gave):
+        return {k: main_ev[k] for k in VERDICT_FIELDS if k in main_ev}
+    return None
 
 
 def _load(path: str) -> dict:
@@ -41,8 +59,12 @@ def merge(a: dict, b: dict) -> dict:
     for key, ev in (b.get("events") or {}).items():
         if key in events:
             first = min(filter(None, [events[key].get("first_seen"), ev.get("first_seen")]), default=None)
-            human = {k: events[key][k] for k in VERDICT_FIELDS if k in events[key]} if events[key].get("verdict") else {}
-            events[key] = {**events[key], **ev, **human}
+            human = mains_verdict(events[key], ev)
+            merged = {**events[key], **ev, **(human or {})}
+            if human is not None:
+                for k in set(VERDICT_FIELDS) - set(human):
+                    merged.pop(k, None)  # main holds none: the run's copy does not bring it back
+            events[key] = merged
             if first:
                 events[key]["first_seen"] = first
         else:

@@ -44,6 +44,7 @@ from src.core.market_time import ist_now
 from src.engine import source_check
 from src.loaders import nse_bundle, nse_calendar
 from src.loaders.nse_history import r2_days
+from src.loaders.nse_history import weekdays as nse_weekdays
 
 DATASETS = {
     "prices": ("nse/prices_daily", "archive/nse/prices_daily"),
@@ -57,6 +58,27 @@ DELAY_S = 2.5
 HISTORY_START = date(2023, 10, 1)
 ARCHIVE_START = date(2010, 1, 1)   # NSE's PR bundles exist from here (probed 2026-10-02)
 CLOSED_AFTER_DAYS = 7              # no bundle this long after the day: NSE was closed
+
+
+class NotABundle(Exception):
+    """NSE answered for a day with neither a bundle nor a 404: a 5xx, or a 200 that is not a zip (S264 C11-029).
+    Such a day is a failed fetch, asked again, never a closed day."""
+
+
+class _StatusSession:
+    """A requests session that keeps the status of its last answer.
+
+    nse_bundle.fetch_bundle returns None for a 404 and for a 500 or a 200 that is not a zip alike; this tells
+    them apart without changing it (its status-returning twin, S264 C02-021, is held for after the freeze)."""
+
+    def __init__(self, session):
+        self._session = session
+        self.status: int | None = None
+
+    def get(self, *args, **kwargs):
+        resp = self._session.get(*args, **kwargs)
+        self.status = resp.status_code
+        return resp
 
 
 # ── What R2 already holds ────────────────────────────────────────────────────
@@ -114,17 +136,9 @@ def load_calendar(path: str | None) -> list[date]:
     return sorted(d.date() for d in idx)
 
 
-def weekdays(start: date, end: date) -> list[date]:
-    """Every weekday from `start` to `end`: the calendar when none is given.
-
-    A holiday costs one request, once: it is then recorded in nse/closed_days.
-    """
-    out, d = [], start
-    while d <= end:
-        if d.weekday() < 5:
-            out.append(d)
-        d += timedelta(days=1)
-    return out
+# Every weekday from `start` to `end` (nse_history.weekdays, one copy: S264 C02-017): the calendar
+# when none is given. A holiday costs one request, once: it is then recorded in nse/closed_days.
+weekdays = nse_weekdays
 
 
 def backfill_dates(calendar: list[date], have: set[date], n: int,
@@ -192,13 +206,20 @@ def collect(days: list[date], *, fetch, publish, workdir: Path,
             log(f"NSE_BLOCKED at {day} ({exc}); stopping this run")
             stats["blocked"] = True
             break
-        except requests.RequestException as exc:
-            log(f"FETCH_ERROR {day}: {type(exc).__name__}")
+        except (requests.RequestException, NotABundle) as exc:
+            log(f"FETCH_ERROR {day}: {type(exc).__name__}" + (f": {exc}" if isinstance(exc, NotABundle) else ""))
             stats["failed"].append(day)
             continue
         if files is None:
             stats["absent"].append(day)
             if today is not None and (today - day).days >= CLOSED_AFTER_DAYS:
+                # A year NSE's holiday list covers says whether the day could have traded: a session day
+                # with no bundle is a question for a person, never recorded closed and skipped for good.
+                if nse_calendar.covers(day.year) and not nse_calendar.not_a_session(day):
+                    log(f"::warning::NSE has no bundle for {day}, {(today - day).days} days on, though its "
+                        f"holiday list names it a session; not recorded as closed, asked again next run.")
+                    stats.setdefault("unexplained", []).append(day)
+                    continue
                 closed = pd.DataFrame({"date": [day], "reason": ["no NSE bundle"]})
                 publish_tables({"closed_days": closed}, day, workdir, publish)
                 stats["closed"].append(day)
@@ -305,12 +326,19 @@ def main(argv: list[str] | None = None) -> int:
                          "(a Budget Sunday, a muhurat session)")
     args = ap.parse_args(argv)
 
-    session = requests.Session()
+    session = _StatusSession(requests.Session())
 
     def fetch(day):
         files = nse_bundle.fetch_bundle(day, session=session)
         if files and args.save_bundles:
             save_bundle(args.save_bundles, day, files)
+        return files
+
+    def fetch_checked(day):
+        """None only for NSE's 404; any other answer without a bundle is a failed fetch (S264 C11-029)."""
+        files = fetch(day)
+        if files is None and session.status != 404:
+            raise NotABundle(f"HTTP {session.status}" + (", not a zip" if session.status == 200 else ""))
         return files
 
     today = ist_now().date()
@@ -357,7 +385,7 @@ def main(argv: list[str] | None = None) -> int:
     blocked = False
     with tempfile.TemporaryDirectory() as tmp:
         deadline = time.monotonic() + args.max_minutes * 60 if args.max_minutes else None
-        stats = collect(days, fetch=fetch, publish=publish, workdir=Path(tmp),
+        stats = collect(days, fetch=fetch_checked, publish=publish, workdir=Path(tmp),
                         delay_s=args.delay, deadline=deadline, today=today)
         blocked = stats["blocked"]
         print(f"NSE_COLLECT published={len(stats['published'])} "

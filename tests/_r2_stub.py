@@ -66,8 +66,17 @@ class Client:
 
         class _Paginator:
             def paginate(self, **kw):
-                client.ops.append(("list_objects_v2", kw.get("Prefix", "")))
-                return [{"Contents": [{"Key": k, "Size": len(v)} for k, v in sorted(client.store.items())]}]
+                prefix, delimiter = kw.get("Prefix", ""), kw.get("Delimiter")
+                client.ops.append(("list_objects_v2", prefix))
+                keys = sorted(k for k in client.store if k.startswith(prefix))
+                # S3's delimiter listing: a key with the delimiter past the prefix is folded into its folder
+                # (CommonPrefixes); only the others are listed as objects. r13's list_prefixes reads the folders.
+                folded = {k for k in keys if delimiter and delimiter in k[len(prefix):]}
+                page = {"Contents": [{"Key": k, "Size": len(client.store[k])} for k in keys if k not in folded]}
+                if delimiter:
+                    folders = sorted({prefix + k[len(prefix):].split(delimiter)[0] + delimiter for k in folded})
+                    page["CommonPrefixes"] = [{"Prefix": f} for f in folders]
+                return [page]
 
         return _Paginator()
 

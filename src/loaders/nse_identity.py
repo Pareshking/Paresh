@@ -32,6 +32,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from src.core.logger import read_failed
+
 REFERENCE = Path(__file__).resolve().parents[2] / "data" / "reference" / "nse"
 SYMBOLCHANGE = REFERENCE / "symbolchange.csv"
 ISIN_HISTORY = REFERENCE / "isin_history.csv"
@@ -48,7 +50,8 @@ def symbol_changes(path: Path = SYMBOLCHANGE) -> pd.DataFrame:
     try:
         raw = pd.read_csv(path, header=None, encoding="latin1",
                           names=["company", "old", "new", "date"], dtype=str)
-    except (OSError, ValueError):
+    except (OSError, ValueError) as exc:
+        read_failed(path, exc, "no NSE ticker change is joined")    # S264 C02-035: absent and broken were alike
         return pd.DataFrame(columns=["old", "new", "date"])
     out = pd.DataFrame({
         "old": raw["old"].str.strip().str.upper(),
@@ -62,7 +65,8 @@ def current_isins(path: Path = EQUITY_L) -> dict[str, str]:
     """{ISIN: symbol} for every equity listed today."""
     try:
         raw = pd.read_csv(path, dtype=str)
-    except (OSError, ValueError):
+    except (OSError, ValueError) as exc:
+        read_failed(path, exc, "no rename is matched by ISIN")
         return {}
     raw.columns = [c.strip().upper() for c in raw.columns]
     return dict(zip(raw["ISIN NUMBER"].str.strip(), raw["SYMBOL"].str.strip().str.upper()))
@@ -73,7 +77,8 @@ def recent_listings(since: pd.Timestamp, path: Path = EQUITY_L) -> dict[str, pd.
     Screener's search finds a stock too new to rank)."""
     try:
         raw = pd.read_csv(path, dtype=str)
-    except (OSError, ValueError):
+    except (OSError, ValueError) as exc:
+        read_failed(path, exc, "no recent listing is named")
         return {}
     raw.columns = [c.strip().upper() for c in raw.columns]
     if "DATE OF LISTING" not in raw.columns:
@@ -87,7 +92,8 @@ def isin_history(path: Path = ISIN_HISTORY) -> pd.DataFrame:
     """symbol, isin, first, last: each pair the bhavcopy carried."""
     try:
         return pd.read_csv(path, parse_dates=["first", "last"])
-    except (OSError, ValueError):
+    except (OSError, ValueError) as exc:
+        read_failed(path, exc, "no rename is matched by ISIN history")
         return pd.DataFrame(columns=["symbol", "isin", "first", "last"])
 
 

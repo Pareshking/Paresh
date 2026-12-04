@@ -12,6 +12,7 @@ the two research scripts that read the retired prices.parquet.
 
 from __future__ import annotations
 
+import math
 
 import pandas as pd
 import streamlit as st
@@ -124,6 +125,11 @@ def _market_regime(benchmark_symbol: str = BENCHMARK_SYMBOL, end: str | None = N
         # header said "3.1% above 200D average" from a simple average (2.97% on
         # the EMA) while Breadth counted stocks above their 200D EMA.
         dma = float(close_s.ewm(span=200, min_periods=160).mean().iloc[-1])
+        # Under 160 closes the average is NaN, and `price >= NaN` is False: the header read BEARISH
+        # against no average at all (S264 C02-028).
+        if not math.isfinite(dma):
+            return RegimeData(status=MarketRegime.UNKNOWN, current_price=price, dma_200=0.0, distance_pct=0.0,
+                              index_name=name)
         dist = ((price - dma) / dma * 100) if dma > 0 else 0.0
         status = MarketRegime.BULLISH if price >= dma else MarketRegime.BEARISH
 

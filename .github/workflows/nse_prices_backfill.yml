@@ -79,23 +79,8 @@ jobs:
 
       - name: Commit the corporate actions
         run: |
-          git config --global user.name 'github-actions[bot]'
-          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
           # data/nse_prices/closes.parquet is not in git (.gitignore): it is published above.
           git add data/nse_prices/actions.parquet
-          if git diff --staged --quiet; then
-            echo "No new corporate actions."
-            exit 0
-          fi
-          git commit -m "chore(data): NSE closes backfill, corporate actions [skip ci]"
-          for i in 1 2 3 4 5; do
-            if git push; then
-              echo "Pushed."
-              exit 0
-            fi
-            git fetch origin main
-            git rebase origin/main || { git checkout --theirs -- data/nse_prices/actions.parquet; git add data/nse_prices/actions.parquet; GIT_EDITOR=true git rebase --continue || git rebase --abort; }
-            sleep $((i * 5))
-          done
-          echo "::error::Could not push the corporate actions after 5 attempts."
-          exit 1
+          bash scripts/commit_and_push.sh -m "chore(data): NSE closes backfill, corporate actions [skip ci]" \
+            --what "the corporate actions" \
+            data/nse_prices/actions.parquet

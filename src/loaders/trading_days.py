@@ -46,13 +46,20 @@ from src.loaders.app_pack import resolve as _pack
 SCHEMA_VERSION: int = 1
 
 
-def load_confirmed(path: str | None = None) -> set[str]:
+def _source(target: str, packed: bool) -> str:
+    """The file to read: the R2 pack's copy for a page, the target itself for a writer. A writer
+    that read the pack's copy and wrote the target dropped any date committed after the last pack
+    was published, which "append-only" forbids (S264 C02-018)."""
+    return _pack(target) if packed else target
+
+
+def load_confirmed(path: str | None = None, *, packed: bool = True) -> set[str]:
     """ISO dates NSE has confirmed as trading days. Never raises."""
     target = path or REPO_TRADING_DAYS_FILE
     if not os.path.exists(target):
         return set()
     try:
-        with open(_pack(target), encoding="utf-8") as fh:
+        with open(_source(target, packed), encoding="utf-8") as fh:
             payload = json.load(fh)
     except (ValueError, OSError) as exc:
         logger.warning(
@@ -67,10 +74,11 @@ def load_confirmed(path: str | None = None) -> set[str]:
 
 
 def _read_payload(target: str) -> dict:
+    """The record as on disk at `target`, for a writer (never the pack's copy)."""
     if not os.path.exists(target):
         return {}
     try:
-        with open(_pack(target), encoding="utf-8") as fh:
+        with open(target, encoding="utf-8") as fh:
             payload = json.load(fh)
         return payload if isinstance(payload, dict) else {}
     except (ValueError, OSError):
@@ -106,7 +114,7 @@ def record_confirmed(
     history.
     """
     target = path or REPO_TRADING_DAYS_FILE
-    existing = load_confirmed(target)
+    existing = load_confirmed(target, packed=False)
     incoming = {str(d) for d in days if d}
     added = incoming - existing
     if not added:
@@ -128,7 +136,7 @@ def record_confirmed(
     return len(added), len(merged)
 
 
-def load_closed(path: str | None = None) -> set[str]:
+def load_closed(path: str | None = None, *, packed: bool = True) -> set[str]:
     """Dates established as NON-trading, from evidence rather than inference.
 
     Separate from the confirmations above because it carries the opposite
@@ -146,7 +154,7 @@ def load_closed(path: str | None = None) -> set[str]:
     if not os.path.exists(target):
         return set()
     try:
-        with open(_pack(target), encoding="utf-8") as fh:
+        with open(_source(target, packed), encoding="utf-8") as fh:
             payload = json.load(fh)
     except (ValueError, OSError):
         return set()
@@ -161,13 +169,13 @@ def record_closed(
 ) -> tuple[int, int]:
     """Record dates the market was shut. ``source`` says who established it."""
     target = path or REPO_TRADING_DAYS_FILE
-    existing = load_closed(target)
+    existing = load_closed(target, packed=False)
     incoming = {str(d) for d in days if d}
     added = incoming - existing
     if not added:
         return 0, len(existing)
 
-    confirmed = load_confirmed(target)
+    confirmed = load_confirmed(target, packed=False)
     clash = incoming & confirmed
     if clash:
         # NSE publishing a bhavcopy outranks anything else. Refuse rather than

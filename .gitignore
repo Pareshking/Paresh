@@ -88,6 +88,8 @@ Thumbs.db
 # by background subagents, not project content.
 .claude/*
 !.claude/skills/
+# Tracked: the project's shared permissions (S264 K01-023: the rule above ignored a tracked file).
+!.claude/settings.json
 
 # Download logs from the announcements fetch (two empty ones were tracked).
 *.log
@@ -99,3 +101,7 @@ parity_report.json
 # not in git (owner, 21 Nov 2026; TODO S178). src/loaders/nse_prices.closes_path() reads them.
 data/nse_prices/closes.parquet
 .qa_page_times/
+
+# A file a script writes beside its target and then renames into place (S264 R20): a run cut off between
+# the two leaves it, and the sync commits data/ after its steps.
+*.tmp

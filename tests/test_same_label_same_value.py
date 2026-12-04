@@ -62,7 +62,7 @@ def test_an_index_without_the_pages_session_reads_as_missing_not_yesterday():
     idx = pd.bdate_range("2026-11-02", "2026-11-19")
     behind = pd.Series(range(len(idx)), index=idx, dtype=float).iloc[:-1]
     assert di.as_of(behind, idx[-1]).empty
-    assert di.window_return(di.as_of(behind, idx[-1]), idx[0], idx[-1]) is None
+    assert di.window_return(di.as_of(behind, idx[-1]), idx[0], idx[-1], as_percent=True) is None
     level = pd.Series(range(1, len(idx) + 1), index=idx, dtype=float)
     assert len(di.as_of(level, idx[-1])) == len(idx)
     home = (ROOT / "src/ui/views/dashboard_home_view.py").read_text(encoding="utf-8")

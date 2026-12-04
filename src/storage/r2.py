@@ -17,12 +17,15 @@ from __future__ import annotations
 
 import hashlib
 import os
+import threading
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 from collections.abc import Iterator
 
 import boto3
+import boto3.session
+from botocore.config import Config as BotoConfig
 from botocore.exceptions import ClientError
 
 from .manifest import sha256_file as _sha256_file
@@ -116,18 +119,37 @@ class R2Config:
         }
 
 
-class R2Archive:
-    """Small S3-compatible adapter for the canonical R2 archive."""
+# One boto3 session for the process, its clients made under a lock: boto3's sessions are not
+# thread-safe, and every R2Archive used to build its client from boto3's DEFAULT session, so the
+# app's script thread and its pool thread could build two at once on a cold start (S264 C01-028).
+# The client says its own timeouts: 10 s to connect, not botocore's 60, with three attempts, so a
+# page waiting on R2 waits at most about half a minute to connect before the fallback.
+_SESSION_LOCK = threading.Lock()
+_SESSION: list = []
+CLIENT_CONFIG = BotoConfig(connect_timeout=10, read_timeout=60,
+                           retries={"mode": "standard", "total_max_attempts": 3})
 
-    def __init__(self, config: R2Config, client=None):
-        self.config = config
-        self.client = client or boto3.client(
+
+def _new_client(config: R2Config):
+    with _SESSION_LOCK:
+        if not _SESSION:
+            _SESSION.append(boto3.session.Session())
+        return _SESSION[0].client(
             "s3",
             endpoint_url=config.endpoint,
             aws_access_key_id=config.access_key_id,
             aws_secret_access_key=config.secret_access_key,
             region_name="auto",
+            config=CLIENT_CONFIG,
         )
+
+
+class R2Archive:
+    """Small S3-compatible adapter for the canonical R2 archive."""
+
+    def __init__(self, config: R2Config, client=None):
+        self.config = config
+        self.client = client or _new_client(config)
 
     def head(self, key: str) -> dict:
         _count("head_object")
@@ -235,6 +257,17 @@ class R2Archive:
         ):
             for obj in page.get("Contents", []):
                 yield str(obj["Key"])
+
+    def list_prefixes(self, prefix: str = "") -> Iterator[str]:
+        """The "folders" directly under ``prefix``, each ending in "/": one Delimiter="/" listing, a page per
+        1,000 folders rather than one per 1,000 objects beneath them (S264 C01-029)."""
+        _count("list_objects_v2")
+        paginator = self.client.get_paginator("list_objects_v2")
+        for page in paginator.paginate(
+            Bucket=self.config.bucket, Prefix=_key(prefix) if prefix else "", Delimiter="/"
+        ):
+            for common in page.get("CommonPrefixes", []):
+                yield str(common["Prefix"])
 
     def list_objects(self, prefix: str = "") -> Iterator[tuple[str, int]]:
         """(key, size in bytes) for every object under ``prefix``."""

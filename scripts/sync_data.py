@@ -25,6 +25,42 @@ from src.loaders.tv_loader import reconcile_and_update_tv_classification
 PRECOMPUTE_FAILURES = "precompute_failures.txt"
 
 
+def _to_csv_replacing(frame, path: str) -> None:
+    """Write `frame` beside `path`, then put it in place: an interrupted run leaves the old file whole (S264 C07-030)."""
+    tmp = path + ".tmp"
+    frame.to_csv(tmp, index=False)
+    os.replace(tmp, path)
+
+
+def _rows_on_file(path: str) -> int | None:
+    """How many rows the committed CSV holds; None when it is absent or unreadable."""
+    import pandas as pd
+
+    try:
+        return len(pd.read_csv(path, usecols=[0]))
+    except (OSError, ValueError):
+        return None
+
+
+def write_ath_snapshot(snapshot, path: str) -> bool:
+    """Write the all-time-high snapshot unless it is much smaller than the one on file (S264 C07-030).
+
+    A partial Screener store gives a short snapshot, and it replaced the full one. The share is
+    scripts/sync_nse_reference.py's rule: a feed that loses more than SHRINK_LIMIT of its rows is a broken
+    download, not a real change. Refused, the committed snapshot stands and the run warns.
+    """
+    from scripts.sync_nse_reference import SHRINK_LIMIT
+
+    old_rows = _rows_on_file(path)
+    if old_rows and len(snapshot) < old_rows * (1 - SHRINK_LIMIT):
+        print(f"::warning::All-time-high snapshot not written: {len(snapshot)} symbols against {old_rows} "
+              f"on file, more than {SHRINK_LIMIT:.0%} fewer; the committed snapshot stands.")
+        return False
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    _to_csv_replacing(snapshot, path)
+    return True
+
+
 def carry_forward_gap_fill(snapshot, previous_path: str, gap_fill_list: str):
     """Keep the old AsOf/Source on caps that came from the previous snapshot.
 
@@ -120,8 +156,9 @@ def _precompute_rankings(symbols, universe_df, mcaps, out_name=None) -> None:
         store = price_source.fetch_screener_store()
     src = price_source.ranking_frames(store, list(symbols), nse_prices.middle_close(symbols))
     if src is None:
-        print("Neither Screener nor NSE can serve a ranking frame; skipping.")
-        return
+        # Raised, not returned (S264 C07-029): a quiet return left the table the cache step restored to be
+        # published as today's, the S85 failure. The callers note it and drop that table.
+        raise RuntimeError("neither Screener nor NSE can serve a ranking frame")
     print(f"Ranking source: {src.source} "
           f"({src.adj_close.shape[0]} sessions x {src.adj_close.shape[1]} symbols, "
           f"52-week high on {src.high_basis})")
@@ -160,8 +197,7 @@ def _precompute_rankings(symbols, universe_df, mcaps, out_name=None) -> None:
         intraday=src.intraday,
     )
     if rank_df is None or rank_df.empty:
-        print("Ranking came back empty; publishing nothing.")
-        return
+        raise RuntimeError("the ranking came back empty")          # S264 C07-029, as above
 
     # The date the ENGINE stopped on, not the frame's last row. The two differ
     # whenever the vendor is still publishing the newest session, and stamping
@@ -299,7 +335,8 @@ def run_daily_sync() -> None:
                 f"Trading days confirmed by NSE: +{_added} new, {_total} on record."
             )
     except Exception as exc:
-        print(f"Trading-day record skipped: {type(exc).__name__}: {exc}")
+        # A warning, not a print (S264 C07-030): the price sync reads this record so as not to drop a real session.
+        print(f"::warning::Trading-day record skipped: {type(exc).__name__}: {exc}")
 
     # (The Yahoo price download and the zero-volume calendar learning that read
     # it stood here until 2 Oct 2026, when the owner retired Yahoo as a source.
@@ -349,7 +386,7 @@ def run_daily_sync() -> None:
         snapshot["Source"] = _mcap_path
         snapshot = carry_forward_gap_fill(
             snapshot, REPO_MCAP_FILE, str(_facts.get("mcap_repo_gap_fill_list") or ""))
-        snapshot.to_csv(REPO_MCAP_FILE, index=False)
+        _to_csv_replacing(snapshot, REPO_MCAP_FILE)
         print(
             f"Repository market cap snapshot written: {len(snapshot)} symbols "
             f"(source={_mcap_path}, as of {_as_of or 'undated'}) -> {REPO_MCAP_FILE}"
@@ -380,9 +417,7 @@ def run_daily_sync() -> None:
                                       _long[0] if _long is not None else None)
         if snapshot.empty:
             print("No long-history highs returned; leaving the ATH snapshot untouched.")
-        else:
-            os.makedirs(os.path.dirname(REPO_ATH_FILE), exist_ok=True)
-            snapshot.to_csv(REPO_ATH_FILE, index=False)
+        elif write_ath_snapshot(snapshot, REPO_ATH_FILE):
             print(
                 f"All-time-high snapshot written: {len(snapshot)} symbols "
                 f"(Screener closes{', weekly years filled from NSE' if _long is not None else ''}) -> {REPO_ATH_FILE}"
@@ -390,7 +425,7 @@ def run_daily_sync() -> None:
     except Exception as exc:
         # A failure here must not cost the rest of the sync. Production falls
         # back to its in-memory window and labels the column accordingly.
-        print(f"All-time-high snapshot skipped: {type(exc).__name__}: {exc}")
+        print(f"::warning::All-time-high snapshot skipped: {type(exc).__name__}: {exc}")
 
     # 8. Precompute the ranking.
     #

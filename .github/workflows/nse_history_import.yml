@@ -67,6 +67,16 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
 
+      # S268: since 3 Dec 2026 NSE's website has refused these runners (HTTP 403, until about 15:00 UTC on 4 Dec).
+      # After such a refusal src/core/nse_web asks again with Chrome's TLS fingerprint (curl_cffi), then from
+      # inside the page in a headed Chrome on a virtual display; never a headless browser, which NSE resets on a
+      # runner (probe, #791). A failed install leaves the plain refusal as it was, so the step never fails the job.
+      - name: Ways to ask NSE's website again (used only after a refusal)
+        continue-on-error: true
+        run: |
+          pip install curl_cffi==0.14.0 playwright==1.63.0
+          sudo apt-get install -y xvfb
+
       - name: Corporate actions to date (NSE's list, one request a year)
         if: inputs.actions != 'no'
         run: |

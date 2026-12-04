@@ -22,6 +22,7 @@ import pandas as pd
 
 from src.engine.membership import load_history_or_none, members_on  # noqa: F401  (members_on is read as iu.members_on by scripts/check_nifty500_against_wayback.py)
 from src.engine.systems import combined_history
+from src.loaders.nse_calendar import not_a_session
 
 # key -> display name, in the order the picker lists them.
 INDICES: dict[str, str] = {
@@ -50,10 +51,17 @@ def _stored(full: dict[str, Any], key: str) -> dict[str, Any] | None:
     # A list that starts on the 1st (2010-01-01, 2016-04-01) also answers for the
     # month-end close before it: that close signals the first month's book, and
     # NSE announces index changes about four weeks before they take effect, so
-    # the list was public on the signal date.
+    # the list was public on the signal date. The close is the previous month's
+    # last SESSION: a 31st on a weekend or holiday used to leave the 29th or
+    # 30th before the list, and that month was scored on today's (S264 C04-047).
     start = pd.Timestamp(baseline["date"])
     if start.day == 1:
-        baseline["date"] = (start - pd.Timedelta(days=1)).date().isoformat()
+        day = start - pd.Timedelta(days=1)
+        for _ in range(10):
+            if not not_a_session(day):
+                break
+            day -= pd.Timedelta(days=1)
+        baseline["date"] = day.date().isoformat()
     return {"schema_version": full.get("schema_version", 2), "index": key,
             "baseline": baseline, "changes": list(sub.get("changes") or []),
             "aliases": full.get("aliases") or {}}

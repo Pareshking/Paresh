@@ -40,7 +40,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version-file: .python-version
-      - run: pip install "boto3>=1.35.0,<2"   # the pin in requirements.txt
+      - run: pip install boto3==1.44.16   # the pin in requirements.txt
       # Every listed branch, bundled before a delete run: work that never reached main
       # (owner, 15 Nov 2026) stays restorable for 90 days. A branch already gone is skipped.
       - name: Back up the listed branches
@@ -66,8 +66,10 @@ jobs:
           retention-days: 90
           if-no-files-found: error
       - name: Clean up (${{ inputs.mode }})
+        env:
+          IN_MODE: ${{ inputs.mode }}
         run: |
-          if [ "${{ inputs.mode }}" = "delete" ]; then
+          if [ "$IN_MODE" = "delete" ]; then
             python scripts/owner_cleanup.py --delete
           else
             python scripts/owner_cleanup.py

@@ -529,11 +529,12 @@ def test_record_snapshot_sets_a_baseline_then_appends_real_changes(history_file,
 def _published(monkeypatch, tmp_path):
     """One parquet published by scripts/r2_publish.py over the shared stub S3 client (tests/_r2_stub.py)."""
     from scripts import r2_publish
+    from src.storage import publish as storage_publish   # publish() lives here (S264 C12-016)
 
     client = stub.Client()
     adapter = stub.archive(client)
-    monkeypatch.setattr(r2_publish, "R2Archive", lambda _config: adapter)
-    monkeypatch.setattr(r2_publish.R2Config, "from_env", classmethod(lambda cls: None))
+    monkeypatch.setattr(storage_publish, "R2Archive", lambda _config: adapter)
+    monkeypatch.setattr(storage_publish.R2Config, "from_env", classmethod(lambda cls: None))
     frame = pd.DataFrame({"Symbol": ["AAA", "BBB"], "Close": [100.5, 2001.25]},
                          index=pd.to_datetime(["2026-12-01", "2026-12-01"]))
     path = tmp_path / "prices.parquet"

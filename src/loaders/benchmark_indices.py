@@ -36,7 +36,8 @@ from pathlib import Path
 
 import pandas as pd
 
-from src.core.logger import logger
+from src.core.logger import logger, read_failed
+from src.engine.peer_index import window_return
 from src.loaders.app_pack import resolve as _pack
 
 FILE = Path(__file__).resolve().parents[2] / "data" / "benchmark_indices.csv"
@@ -71,7 +72,8 @@ def read(path: Path = FILE) -> pd.DataFrame:
     """The long table, or an empty one with its columns when the file is absent."""
     try:
         frame = pd.read_csv(_pack(path), parse_dates=["date"])
-    except (OSError, ValueError):
+    except (OSError, ValueError) as exc:
+        read_failed(path, exc, "the index table reads as empty")    # S264 C02-035
         return pd.DataFrame(columns=FIELDS)
     if not pd.api.types.is_datetime64_any_dtype(frame["date"]):
         logger.warning("benchmark_indices.csv has no usable dates; treating it as empty.")
@@ -159,15 +161,6 @@ def write(frame: pd.DataFrame, path: Path = FILE) -> None:
     out.to_csv(path, index=False, date_format="%Y-%m-%d", float_format="%.2f")
 
 
-def window_return(close: pd.Series, start: pd.Timestamp, end: pd.Timestamp) -> float | None:
-    """Percent from the last close on or before `start` to the last on or before `end`."""
-    s = close.dropna().sort_index()
-    a, b = s[s.index <= start], s[s.index <= end]
-    if a.empty or b.empty or a.iloc[-1] == 0:
-        return None
-    return (float(b.iloc[-1]) / float(a.iloc[-1]) - 1) * 100
-
-
 def etf_check(index_close: pd.Series, etf_close: pd.Series, end: pd.Timestamp,
               months: int = 1) -> tuple[float | None, float | None, bool]:
     """(index %, ETF %, agree) over the same calendar window, on shared sessions only."""
@@ -176,7 +169,7 @@ def etf_check(index_close: pd.Series, etf_close: pd.Series, end: pd.Timestamp,
         return None, None, False
     i, e = index_close.loc[shared], etf_close.loc[shared]
     start = end - pd.DateOffset(months=months)
-    ri, re_ = window_return(i, start, end), window_return(e, start, end)
+    ri, re_ = window_return(i, start, end, as_percent=True), window_return(e, start, end, as_percent=True)
     if ri is None or re_ is None:
         return ri, re_, False
     return ri, re_, abs(ri - re_) <= ETF_TOLERANCE_PTS

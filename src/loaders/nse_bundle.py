@@ -45,26 +45,41 @@ def bundle_url(day: date) -> str:
     return BUNDLE_URL.format(ddmmyy=day.strftime("%d%m%y"))
 
 
-def fetch_bundle(day: date, session: requests.Session | None = None,
-                 timeout: float = 20.0) -> dict[str, bytes] | None:
-    """The bundle's files for `day`, by name, or None when NSE has none.
+def fetch_bundle_status(day: date, session: requests.Session | None = None,
+                        timeout: float = 20.0) -> tuple[dict[str, bytes] | None, str]:
+    """(the bundle's files for `day` by name, or None; why): "ok", "none" (HTTP 404: a holiday, or
+    not published yet), "http <code>" for any other answer, or "bad zip".
 
-    A 404 means no bundle (a holiday, or not published yet). A refusal raises
-    NSEBlocked. Anything else unexpected also returns None and is the
-    caller's to report: one bad day must not end a run.
-    """
+    A refusal (401/403/429) raises NSEBlocked; a request that gets no answer (a timeout, a dropped
+    connection) raises requests.RequestException. Only "none" says NSE has no bundle for the day:
+    the others are worth asking again (S264 C02-021)."""
     get = (session or requests).get
     resp = get(bundle_url(day), headers=HTTP_HEADERS, timeout=timeout)
     if resp.status_code in (401, 403, 429):
         raise NSEBlocked(f"HTTP {resp.status_code} for {day.isoformat()}")
+    if resp.status_code == 404:
+        return None, "none"
     if resp.status_code != 200:
-        return None
+        return None, f"http {resp.status_code}"
     try:
         with zipfile.ZipFile(io.BytesIO(resp.content)) as zf:
             return {info.filename: zf.read(info) for info in zf.infolist()
-                    if not info.is_dir()}
+                    if not info.is_dir()}, "ok"
     except zipfile.BadZipFile:
-        return None
+        return None, "bad zip"
+
+
+def fetch_bundle(day: date, session: requests.Session | None = None,
+                 timeout: float = 20.0) -> dict[str, bytes] | None:
+    """The bundle's files for `day`, by name, or None when NSE served none.
+
+    None covers a 404 (a holiday, or not published yet) and any other answer
+    that is not a readable zip; fetch_bundle_status says which. A refusal
+    raises NSEBlocked, and a request that gets no answer (a timeout, a dropped
+    connection) raises requests.RequestException (S264 C02-015: this said it
+    returned None).
+    """
+    return fetch_bundle_status(day, session, timeout)[0]
 
 
 def member(files: dict[str, bytes], prefix: str) -> bytes | None:

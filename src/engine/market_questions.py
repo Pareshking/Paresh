@@ -74,7 +74,7 @@ def _on_or_before(index: pd.DatetimeIndex, when: pd.Timestamp) -> pd.Timestamp |
 
 
 def anchor_dates(index: pd.DatetimeIndex) -> dict[str, pd.Timestamp | None]:
-    """Today, the session a calendar month back and a calendar year back."""
+    """Today, the session on or before the date a month back and the date a year back."""
     idx = pd.DatetimeIndex(index).sort_values()
     if idx.empty:
         return {"now": None, "month_ago": None, "year_ago": None}
@@ -485,13 +485,28 @@ def _ten_month_series(close: pd.Series) -> pd.Series:
     return ((m / m.rolling(10).mean() - 1) * 100).dropna()
 
 
+def _ten_month_today_series(close: pd.Series) -> pd.Series:
+    """`ten_month_today` at every session, in percent: the close against the average of the last ten
+    monthly closes, the month in progress counted at that session's close. Today's reading is ranked
+    among these, so an intra-month reading is not ranked among month-end readings only (S264 C05-019);
+    on each month's last session it is that month-end's reading."""
+    s = close.dropna().sort_index()
+    if s.empty:
+        return s
+    per = s.index.to_period("M")
+    month_ends = s.groupby(per).last()
+    nine_before = month_ends.shift(1).rolling(9).sum().reindex(per).to_numpy()   # positionally, as ten_month_today
+    v = s.to_numpy(dtype=float)
+    return pd.Series((v / ((nine_before + v) / 10) - 1) * 100, index=s.index).dropna()
+
+
 def _ema_gap_series(close: pd.Series, span: int = 200) -> pd.Series:
     s = close.dropna()
     return ((s / s.ewm(span=span, min_periods=ma_warmup(span)).mean() - 1) * 100).dropna()
 
 
 def _from_high_series(close: pd.Series, min_sessions: int = 200) -> pd.Series:
-    """The distance from the 52W high at each session, over the calendar year (from the last session on or before the date a year back), the window
+    """The distance from the 52W high at each session, over the last 365 days, rolling (from the last session on or before the date a year back), the window
     `from_high` reads (owner, 24 Nov 2026: "Use calendar date everywhere"; was 252 sessions, which parted from
     Market's reading on 9 of 750 sessions, S154). A session with fewer than `min_sessions` in its year is left out."""
     s = close.dropna().sort_index()
@@ -517,7 +532,7 @@ def trend_answer(bench: pd.Series, size_closes: dict[str, pd.Series] | None,
     keys = list(d)
     ms = [
         _measure(f"{index_name} against its 10-month average", "pts", [ten_month_today(b, d[k]) for k in keys],
-                 0.0001, -0.0001, _ten_month_rule_text(b, d["now"]), primary=True, history=_ten_month_series(b)),
+                 0.0001, -0.0001, _ten_month_rule_text(b, d["now"]), primary=True, history=_ten_month_today_series(b)),
         _measure(f"{index_name} against its 200D EMA", "pts", [ema_gap(b, d[k]) for k in keys],
                  0.0001, -0.0001, "above is up, below is down", primary=True, history=_ema_gap_series(b)),
         _measure(f"{index_name} from its 52W high", "pts", [from_high(b, d[k]) for k in keys],
@@ -529,7 +544,7 @@ def trend_answer(bench: pd.Series, size_closes: dict[str, pd.Series] | None,
             continue
         ms.append(_measure(f"{name} against its 10-month average", "pts",
                            [ten_month_today(s, d[k]) for k in keys], 0.0001, -0.0001,
-                           _ten_month_rule_text(s, d["now"]), history=_ten_month_series(s)))
+                           _ten_month_rule_text(s, d["now"]), history=_ten_month_today_series(s)))
     if share_above_200 is not None and not share_above_200.dropna().empty:
         s = share_above_200.dropna()
         ms.append(_measure("Stocks above their 200D EMA", "pct",

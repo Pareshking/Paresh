@@ -8,8 +8,9 @@ that: the budget, and that the surviving check still fails a byte-wrong
 upload *before* a manifest or a current pointer names it.
 
 C1: ``--skip-if-published`` lets a job that fires several times a day on
-unchanged data cost two cheap calls instead of nine, while a re-run after a
-real data fix still publishes.
+unchanged data cost four cheap calls instead of nine, while a re-run after a
+real data fix still publishes. Two of the four check that the object and the
+manifest the pointer names are still there (S264 C12-017).
 
 Every test here drives the real ``R2Archive`` over a stub S3 client, so the
 counted calls are the calls boto3 would have made.
@@ -29,11 +30,11 @@ from tests._r2_stub import clean_counter  # noqa: F401  (an autouse fixture)
 
 
 def _wire(monkeypatch, client: stub.Client) -> R2Archive:
-    from scripts import r2_publish
+    from src.storage import publish as storage_publish   # publish() lives here (S264 C12-016)
 
     adapter = stub.archive(client)
-    monkeypatch.setattr(r2_publish, "R2Archive", lambda _config: adapter)
-    monkeypatch.setattr(r2_publish.R2Config, "from_env", classmethod(lambda cls: None))
+    monkeypatch.setattr(storage_publish, "R2Archive", lambda _config: adapter)
+    monkeypatch.setattr(storage_publish.R2Config, "from_env", classmethod(lambda cls: None))
     monkeypatch.setenv("R2_CALL_LOG", "1")
     return adapter
 
@@ -92,7 +93,7 @@ def test_the_surviving_check_fails_a_corrupted_upload(monkeypatch, tmp_path):
     assert not [key for key in client.store if key.endswith(".json")]
 
 
-def test_a_publication_already_in_r2_is_skipped_for_two_calls(monkeypatch, tmp_path):
+def test_a_publication_already_in_r2_is_skipped_for_four_calls(monkeypatch, tmp_path):
     client = stub.Client()
     _wire(monkeypatch, client)
     path = _payload(tmp_path)
@@ -104,7 +105,8 @@ def test_a_publication_already_in_r2_is_skipped_for_two_calls(monkeypatch, tmp_p
 
     _publish(path, skip_if_published=True)
 
-    assert r2_mod.call_counts() == {"head_object": 1, "get_object": 1}
+    # The pointer's HEAD and GET, then a HEAD each for the object and the manifest it names.
+    assert r2_mod.call_counts() == {"head_object": 3, "get_object": 1}
     assert client.store == keys_after_first
 
 

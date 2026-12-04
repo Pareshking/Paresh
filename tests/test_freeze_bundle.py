@@ -96,9 +96,11 @@ def test_the_replay_script_passes_on_the_bundle_and_its_ledger_row(frozen):
     s, b = frozen["strategy"], frozen["benchmark"]
     ledger = {"months": {frozen["month"]: {"strategy": round(s, 6), "benchmark": round(b, 6),
                                            "alpha": round(s - b, 6), "freeze_revision": revision}}}
-    assert mod.check(frozen["data"], ledger=ledger, books={}) == []
+    meta = fb.read(frozen["data"])["meta"]
+    books = {meta["system"]: {frozen["month"]: {"book": meta["book"]}}}
+    assert mod.check(frozen["data"], ledger=ledger, books=books) == []
     ledger["months"][frozen["month"]]["strategy"] = round(s, 6) + 0.001
-    assert any("ledger strategy" in f for f in mod.check(frozen["data"], ledger=ledger, books={}))
+    assert any("ledger strategy" in f for f in mod.check(frozen["data"], ledger=ledger, books=books))
 
 
 # (b) no month is frozen without its evidence.
@@ -273,6 +275,23 @@ def test_a_month_whose_fill_is_its_first_day_keeps_the_book_held_into_it():
         "2026-09-01": ["AETHER", "SKYGOLD"], "2026-10-01": ["AKUMS"]}
     assert fb.holdings(fb.month_book(tb, "2026-11")) == {
         "2026-10-01": ["AKUMS"], "2026-11-02": ["ZZZ"]}
+
+
+def test_a_book_bought_at_the_months_last_close_is_stored_with_its_own_month():
+    # S264 C04-045, S245: the January 2027 book is bought at the 31 Dec close and earns from
+    # January's first session, so December lists the November and December books, not January's.
+    tb = pd.DataFrame({
+        "Period": ["Nov", "Dec", "Dec", "Jan", "Jan", "Feb"],
+        "Period Start": ["2026-11-02", "2026-12-01", "2026-12-01", "2026-12-31", "2026-12-31", "2027-01-29"],
+        "Action": ["🟢 BUY (Entry)", "🟢 BUY (Entry)", "🔴 SELL (Exit)", "🟢 BUY (Entry)",
+                   "⚪ HOLD (Retained)", "🟢 BUY (Entry)"],
+        "Symbol": ["AAA", "BBB", "AAA", "CCC", "BBB", "DDD"],
+        "Price": [1.0] * 6, "Weight %": [5.0] * 6, "Return %": [0.0] * 6,
+    })
+    assert fb.holdings(fb.month_book(tb, "2026-12")) == {
+        "2026-11-02": ["AAA"], "2026-12-01": ["BBB"]}
+    assert fb.holdings(fb.month_book(tb, "2027-01")) == {"2026-12-31": ["BBB", "CCC"]}
+    assert fb.holdings(fb.month_book(tb, "2027-02")) == {"2027-01-29": ["DDD"]}
 
 
 def test_the_same_inputs_build_the_same_bundle_bytes():

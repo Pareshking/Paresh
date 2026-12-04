@@ -70,6 +70,8 @@ _NOT_FRAME_MEMOS = {
     "UNREACHED",             # app_source: unreachable source names
     "_UNMATCHED",            # extra_universe_loader: unmatched symbols
     "_CLOSES_CHECKED",       # nse_prices: cache path -> (checked at, revision string)
+    "_REFUSED",              # indices_loader: url -> why its body was refused (a string; S264 C02-007)
+    "_SESSION",              # r2: the process's one boto3 session (S264 C01-028)
 }
 
 

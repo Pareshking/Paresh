@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import io
 import json
+import math
 import os
 import time
 from datetime import datetime
@@ -66,6 +67,9 @@ def _download_memo_s() -> float:
 # this process just fetched, but the Configuration tab's "sync now" button
 # (sync_official_nse_indices(force=True)) must always really ask.
 _DOWNLOAD_MEMO: dict[str, tuple[float, str]] = {}
+# Why the last download of a URL that returned None had its body refused, so the
+# sync's error names the reason ("40 rows, fewer than 135"), not "fetch failed".
+_REFUSED: dict[str, str] = {}
 
 
 def _memoised(url: str) -> str | None:
@@ -87,28 +91,34 @@ def _download_index_csv(
     idx_name: str,
     url: str,
     delays: Sequence[float],
-    accept=None,
+    check=None,
     use_memo: bool = False,
 ) -> str | None:
     """Download one constituent CSV, at most once per URL per process.
 
     `delays` is how long to wait after each failed attempt (0 for none), so
-    each caller keeps its own retry rhythm. `accept` lets a caller reject a
-    200 whose body it cannot use and try again, as it did before.
+    each caller keeps its own retry rhythm. `check(text)` returns why a 200's
+    body cannot be used ("" when it can): a refused body is logged, tried
+    again, and never memoised, so no reader is handed it later.
     """
     if use_memo:
         memo = _memoised(url)
         if memo is not None:
             logger.debug("%s: reusing the copy this process already downloaded.", idx_name)
             return memo
+    _REFUSED.pop(url, None)
     for attempt, delay in enumerate(delays):
         try:
             resp = requests.get(url, headers=HTTP_HEADERS, timeout=15)
             if resp.status_code == 200 and len(resp.content) > 200:
                 text = resp.content.decode("utf-8-sig", errors="replace")
-                if accept is None or accept(text):
+                problem = check(text) if check is not None else ""
+                if not problem:
+                    _REFUSED.pop(url, None)
                     _DOWNLOAD_MEMO[url] = (time.monotonic(), text)
                     return text
+                _REFUSED[url] = problem
+                logger.warning(f"{idx_name}: download refused, {problem} (attempt {attempt+1}/{len(delays)})")
             else:
                 logger.warning(
                     f"{idx_name}: HTTP {resp.status_code} (attempt {attempt+1}/{len(delays)})"
@@ -125,6 +135,50 @@ def _download_index_csv(
 # mass exit (Nifty 1000 has 1,000 members by construction).
 _RECORDED_MIN_ROWS = {"NIFTY 1000": 950}
 
+# Every list is refused when it is shorter than this share of the copy it would replace. NSE's lists
+# keep their size through a reconstitution (the Nifty 50 is 50 names, the Midcap 150 is 150), so a
+# short one is a broken download, not an index event (S264 C02-007: a 40-name NIFTY NEXT 50 once
+# reached main, and the universe lost 50 real stocks without a word).
+_MIN_SHARE_OF_PREVIOUS = 0.9
+
+
+def _rows_in(path: str | None) -> int | None:
+    """Rows in the file at `path` itself (not the R2 pack's copy: this is the file a download replaces)."""
+    if not path or not os.path.exists(path):
+        return None
+    try:
+        return len(pd.read_csv(path))
+    except (OSError, ValueError):
+        return None
+
+
+def _list_problem(idx_name: str, text: str | None, replaces: str | None = None) -> str:
+    """Why a downloaded constituent list cannot be used, or "" when it can (S264 C02-007).
+
+    The one check every download passes before it is memoised, written or read. It needs a symbol
+    and an industry column (the reader skips a list without either, which dropped the whole index
+    from the universe), and at least the name's floor (_RECORDED_MIN_ROWS) and 90% of the rows in
+    the file at `replaces`, when there is one. It used to be a 200 of more than 200 bytes with a
+    symbol column."""
+    if text is None:
+        return "no body"
+    try:
+        df = pd.read_csv(io.StringIO(text))
+    except Exception as exc:  # noqa: BLE001 - any parse failure is a refusal, said
+        return f"unreadable ({type(exc).__name__})"
+    cols = {str(c).strip().lower() for c in df.columns}
+    if not cols & {"symbol", "ticker"}:
+        return "no symbol column"
+    if not cols & {"industry", "sector", "macro economic sector"}:
+        return "no industry column"
+    floor = _RECORDED_MIN_ROWS.get(idx_name, 1)
+    before = _rows_in(replaces)
+    if before:
+        floor = max(floor, math.ceil(before * _MIN_SHARE_OF_PREVIOUS))
+    if len(df) < floor:
+        return f"{len(df)} rows, fewer than {floor}"
+    return ""
+
 
 def _sync_recorded_indices(results: dict[str, Any]) -> None:
     """Download the lists that are recorded but not ranked (RECORDED_INDICES_URLS).
@@ -136,37 +190,25 @@ def _sync_recorded_indices(results: dict[str, Any]) -> None:
     results.setdefault("recorded", {})
     results.setdefault("recorded_errors", {})
     for idx_name, url in RECORDED_INDICES_URLS.items():
-        text = _download_index_csv(idx_name, url, delays=(1, 1, 1), accept=_has_symbol_column)
-        if text is None:
-            results["recorded_errors"][idx_name] = "download failed; keeping the committed list"
-            logger.warning(f"[SYNC] {idx_name}: download failed; keeping the committed list")
-            continue
-        try:
-            df = pd.read_csv(io.StringIO(text))
-        except Exception as e:
-            results["recorded_errors"][idx_name] = f"unreadable: {e}"
-            continue
-        floor = _RECORDED_MIN_ROWS.get(idx_name, 1)
-        if len(df) < floor:
-            results["recorded_errors"][idx_name] = f"{len(df)} rows, fewer than {floor}; keeping the committed list"
-            logger.warning(f"[SYNC] {idx_name}: only {len(df)} rows; keeping the committed list")
-            continue
         path = RECORDED_INDICES_LOCAL[idx_name]
+        text = _download_index_csv(idx_name, url, delays=(1, 1, 1),
+                                   check=lambda t, _n=idx_name, _p=path: _list_problem(_n, t, _p))
+        if text is None:
+            why = f"{_REFUSED.get(url) or 'download failed'}; keeping the committed list"
+            results["recorded_errors"][idx_name] = why
+            logger.warning(f"[SYNC] {idx_name}: {why}")
+            continue
+        problem = _list_problem(idx_name, text, path)
+        if problem:
+            results["recorded_errors"][idx_name] = f"{problem}; keeping the committed list"
+            logger.warning(f"[SYNC] {idx_name}: {problem}; keeping the committed list")
+            continue
+        df = pd.read_csv(io.StringIO(text))
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w", encoding="utf-8") as f:
             f.write(text)
         results["recorded"][idx_name] = {"count": len(df), "time": datetime.now().isoformat()}
         logger.info(f"[SYNC] Recorded {idx_name} ({len(df)} constituents) -> {path}")
-
-
-def _has_symbol_column(text: str) -> bool:
-    try:
-        df = pd.read_csv(io.StringIO(text))
-    except Exception:
-        return False
-    df.columns = [c.strip() for c in df.columns]
-    sym_col = next((c for c in df.columns if c.lower() in ("symbol", "ticker")), None)
-    return bool(sym_col) and len(df) > 0
 
 
 def committed_copy_age_s(idx_name: str, meta: dict[str, Any] | None = None) -> float | None:
@@ -198,18 +240,20 @@ def _record_local_fetches(fetched: dict[str, str], meta: dict[str, Any] | None =
     """Stamp the CSVs just written from a download, keeping every other key."""
     if not fetched:
         return
-    meta = get_sync_metadata() if meta is None else meta
+    meta = get_sync_metadata(packed=False) if meta is None else meta
     stamps = dict(meta.get(LOCAL_FETCH_KEY) or {})
     stamps.update(fetched)
     meta[LOCAL_FETCH_KEY] = stamps
     _save_sync_metadata(meta)
 
 
-def get_sync_metadata() -> dict[str, Any]:
-    """Reads index sync metadata from disk."""
+def get_sync_metadata(*, packed: bool = True) -> dict[str, Any]:
+    """Reads index sync metadata from disk: the R2 pack's copy for a reader, the file itself for a
+    writer (`packed=False`), which would otherwise write back a pack's older copy over stamps
+    committed since (S264 C02-018)."""
     if os.path.exists(SYNC_META_FILE):
         try:
-            with open(_pack(SYNC_META_FILE), encoding="utf-8") as f:
+            with open(_pack(SYNC_META_FILE) if packed else SYNC_META_FILE, encoding="utf-8") as f:
                 return json.load(f)
         except Exception as exc:
             logger.warning("Unreadable %s (%s); treating as absent.", SYNC_META_FILE, type(exc).__name__)
@@ -253,14 +297,20 @@ def sync_official_nse_indices(force: bool = True) -> dict[str, Any]:
             continue  # Total Market is maintained as the canonical master CSV.
 
         downloaded_ok = False
-        # Three attempts, a second apart, each rejecting a 200 whose body has
-        # no symbol column -- as before. The memo is deliberately NOT read
-        # here: this is also the Configuration tab's "sync now", and a forced
-        # sync must really ask niftyindices.
+        local_path = INDICES_LOCAL.get(idx_name)
+        # Three attempts, a second apart, each refusing a 200 whose body fails
+        # _list_problem. The memo is deliberately NOT read here: this is also
+        # the Configuration tab's "sync now", and a forced sync must really
+        # ask niftyindices.
         text_content = _download_index_csv(
-            idx_name, url, delays=(1, 1, 1), accept=_has_symbol_column
+            idx_name, url, delays=(1, 1, 1),
+            check=lambda t, _n=idx_name, _p=local_path: _list_problem(_n, t, _p),
         )
-        if text_content is not None:
+        problem = (_REFUSED.get(url, "") if text_content is None
+                   else _list_problem(idx_name, text_content, local_path))
+        if problem:
+            logger.warning(f"[SYNC] {idx_name}: {problem}; keeping the committed list")
+        if text_content is not None and not problem:
             try:
                 df = pd.read_csv(io.StringIO(text_content))
                 df.columns = [c.strip() for c in df.columns]
@@ -268,8 +318,7 @@ def sync_official_nse_indices(force: bool = True) -> dict[str, Any]:
                     (c for c in df.columns if c.lower() in ("symbol", "ticker")),
                     None,
                 )
-                local_path = INDICES_LOCAL.get(idx_name)
-                if sym_col and len(df) > 0 and local_path:
+                if sym_col and local_path:
                     os.makedirs(os.path.dirname(local_path), exist_ok=True)
                     with open(local_path, "w", encoding="utf-8") as f:
                         f.write(text_content)
@@ -290,7 +339,8 @@ def sync_official_nse_indices(force: bool = True) -> dict[str, Any]:
                 logger.warning(f"Could not store {idx_name}: {e}")
 
         if not downloaded_ok:
-            results["errors"][idx_name] = "Live fetch failed; using existing fallback"
+            results["errors"][idx_name] = (f"Download refused ({problem}); using existing fallback" if problem
+                                           else "Live fetch failed; using existing fallback")
             results["success"] = False
 
     _sync_recorded_indices(results)
@@ -312,7 +362,7 @@ def sync_official_nse_indices(force: bool = True) -> dict[str, Any]:
     # undercount, and publishing an undercount as the universe size is how a
     # partial failure comes to look like a shrinking market.
     now = datetime.now()
-    meta = get_sync_metadata()
+    meta = get_sync_metadata(packed=False)
     complete = bool(results["downloaded"]) and not results["errors"]
 
     if complete:
@@ -380,10 +430,13 @@ def _fetch_indices_impl(
                 logger.warning(f"{idx_name}: committed copy unreadable: {e}")
                 csv_text = None
 
-        # Layer 1: Live NSE download (3 attempts with exponential backoff)
+        # Layer 1: Live NSE download (3 attempts with exponential backoff),
+        # checked as the sync's are before it is persisted or read (C02-007).
         if csv_text is None:
+            local_path = INDICES_LOCAL.get(idx_name)
             csv_text = _download_index_csv(
-                idx_name, url, delays=(1, 2, 0), use_memo=True
+                idx_name, url, delays=(1, 2, 0), use_memo=True,
+                check=lambda t, _n=idx_name, _p=local_path: _list_problem(_n, t, _p),
             )
             if csv_text is not None:
                 is_live = True
@@ -496,8 +549,8 @@ def _fetch_indices_impl(
         f"Loaded total universe: {len(full)} unique stocks from {len(INDICES_URLS)} indices"
     )
 
-    # Update metadata if not recorded
-    meta = get_sync_metadata()
+    # Update metadata if not recorded (read as the file stands: it is written back)
+    meta = get_sync_metadata(packed=False)
     if not meta.get("last_synced") and not full.empty:
         stamps = dict(meta.get(LOCAL_FETCH_KEY) or {})
         stamps.update(local_fetched)

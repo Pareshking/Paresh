@@ -23,6 +23,7 @@ import threading
 import time
 
 from src.core import startup_metrics as metrics
+from src.core.logger import logger
 
 # Re-entrant: a gated computation that calls another (nested backtests) must
 # not deadlock on its own thread.
@@ -35,6 +36,10 @@ _count_lock = threading.Lock()
 # a backtest mid-calculation, so with ONE reader the gate is often held by that
 # reader's own earlier settings (seen on production, 9 Oct 2026).
 _holder: str | None = None
+# A computation waiting this long for the gate says so in the log, and again
+# each time this passes, so a hung holder shows while it hangs instead of
+# only after it ends (S264 C04-033). The wait itself is unchanged.
+WAIT_NOTE_S = 30.0
 
 
 def busy() -> bool:
@@ -61,7 +66,11 @@ def serialised(func):
     def wrapper(*args, **kwargs):
         global _running, _holder
         waited = time.perf_counter()
-        with _GATE:
+        while not _GATE.acquire(timeout=WAIT_NOTE_S):
+            logger.warning("%s has waited %.0f s for the compute gate (held by session %s).",
+                           getattr(func, "__qualname__", "A computation"),
+                           time.perf_counter() - waited, _holder or "outside a session")
+        try:
             waited = time.perf_counter() - waited
             if waited > 0.5:
                 metrics.incr("compute_gate_waits")
@@ -76,4 +85,6 @@ def serialised(func):
                 with _count_lock:
                     _running -= 1
                     _holder = outer_holder
+        finally:
+            _GATE.release()
     return wrapper

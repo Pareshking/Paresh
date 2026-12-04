@@ -62,7 +62,7 @@ jobs:
         with:
           python-version-file: .python-version
           cache: pip
-      - run: pip install -r requirements.txt pytest
+      - run: pip install -r requirements.txt pytest==9.2.0
       - name: Download canonical release artifact
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

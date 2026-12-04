@@ -42,7 +42,10 @@ def deployed_revision(base_dir: str | None = None) -> str | None:
     if os.path.isfile(git_dir):
         pointer = _read(git_dir) or ""
         if pointer.startswith("gitdir:"):
-            git_dir = pointer.split(":", 1)[1].strip()
+            # Git writes a relative path when asked to (`worktree.useRelativePaths`, a moved
+            # submodule); it is relative to the folder holding the pointer, not to the process's
+            # working directory (S264 C01-014).
+            git_dir = os.path.normpath(os.path.join(root, pointer.split(":", 1)[1].strip()))
 
     head = _read(os.path.join(git_dir, "HEAD"))
     if not head:

@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from datetime import datetime, UTC
 from pathlib import Path
 from typing import Any
@@ -34,7 +35,7 @@ import pandas as pd
 
 from src.core.logger import logger
 from src.core.config import BENCHMARK_SYMBOL, RISK_FREE_RATE, SESSIONS_PER_YEAR
-from src.engine.metrics import max_drawdown
+from src.engine.metrics import hit_rate, max_drawdown
 
 # Nothing before this month is ever recorded. The strategy's live history
 # starts here; earlier "returns" would be pure hindsight simulation presented
@@ -71,10 +72,10 @@ TRACK_RECORD_CONFIG: dict[str, Any] = {
     # 10 Nov 2026). Forward-dated, so every frozen month keeps its
     # fingerprint and replays unchanged.
     "ema_warmup_from": "2026-11-30",
-    # The 52-week high over the calendar year (owner, 24 Nov 2026: "Use calendar date everywhere"; it was
+    # The 52-week high over the last 365 days, rolling (owner, 24 Nov 2026: "Use calendar date everywhere"; it was
     # the last 252 rows), for the record from this signal. Forward-dated: a replay of a month signalled
     # earlier keeps the 252-row high it was struck under, so frozen months replay unchanged. The live
-    # Screener and the research Backtest use the calendar year throughout.
+    # Screener and the research Backtest use the rolling 365 days throughout.
     "high_rule_from": "2026-11-30",
     # Six-monthly reset (owner, 8 Nov 2026: "6 monthly reset final", after TODO
     # S111's tests of four rules with a tax estimate: Nifty 500 2010-26 after
@@ -345,13 +346,24 @@ def load_ledger(path: Path | str = LEDGER_PATH,
 
 
 def save_ledger(ledger: dict[str, Any], path: Path | str = LEDGER_PATH) -> None:
+    """Write the ledger whole or not at all, months in order.
+
+    The file is written beside the target and then moved over it, so a failure
+    mid-write (a value json cannot write, a kill, a full disk) leaves the frozen
+    record as it was, not truncated (S264 C05-049).
+    """
     p = Path(path)
     p.parent.mkdir(parents=True, exist_ok=True)
     payload = dict(ledger)
     payload["months"] = dict(sorted(payload.get("months", {}).items()))
-    with p.open("w", encoding="utf-8") as fh:
-        json.dump(payload, fh, indent=2, sort_keys=False)
-        fh.write("\n")
+    tmp = p.with_name(p.name + ".tmp")
+    try:
+        with tmp.open("w", encoding="utf-8") as fh:
+            json.dump(payload, fh, indent=2, sort_keys=False)
+            fh.write("\n")
+        os.replace(tmp, p)
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 def run_backtest_kwargs(cfg: dict[str, Any]) -> dict[str, Any]:
@@ -473,11 +485,14 @@ def ledger_from_curves(strategy_curve: pd.Series, benchmark_curve: pd.Series | N
 
 
 def compound(returns: Iterable[float]) -> float | None:
-    """Chain-link a run of monthly returns. None when there is nothing to chain."""
-    vals = [float(r) for r in returns if r is not None and np.isfinite(r)]
-    if not vals:
+    """Chain-link a run of monthly returns. None when there is nothing to chain, or when a month in the
+    run is missing (None or NaN): a run with a hole has no figure, rather than the compounded return of
+    the months either side of it (S264 C05-035). A caller that means "to date" passes only the months
+    that have happened."""
+    vals = list(returns)
+    if not vals or any(r is None or not np.isfinite(r) for r in vals):
         return None
-    return float(np.prod([1.0 + v for v in vals]) - 1.0)
+    return float(np.prod([1.0 + float(v) for v in vals]) - 1.0)
 
 
 # ── Append-only finalisation ─────────────────────────────────────────────────
@@ -649,7 +664,14 @@ def summary_stats(
     For annualisation the running month counts as the FRACTION of it elapsed,
     not as a whole month. Treating three days as a full month would divide the
     return by more time than has actually passed and understate the annualised
-    figure.
+    figure. Under a year of elapsed time there is no annualised figure (None):
+    GIPS does not annualise a record shorter than a year, and one month of +8.2%
+    read as about +157% "a year" (S264 C05-002).
+
+    `positive_months` is a count; `win_rate` and `beat_rate` are shares
+    (metrics.hit_rate) of the calendar months both sides have, the running month
+    included when `mtd` is passed; `rate_basis` says which (S264 C05-003). The
+    backtest's rates of the same names are shares of fill-to-fill periods.
     """
     strat = _series_from(ledger, "strategy")
     bench = _series_from(ledger, "benchmark")
@@ -671,19 +693,20 @@ def summary_stats(
     if strat.empty:
         return {"months": 0, "frozen_months": 0, "includes_mtd": False}
 
-    total_s = compound(strat.values)
-    total_b = compound(bench.values) if not bench.empty else None
+    # Over every calendar month from the first to the last: a month the ledger lacks, on either side, is no
+    # total rather than the months either side of it compounded (S264 C05-035).
+    span = pd.period_range(strat.index.min(), strat.index.max(), freq="M")
+    total_s = compound(strat.reindex(span).values)
+    total_b = compound(bench.reindex(span).values) if not bench.empty else None
     n = frozen_months + partial
-    ann_s = (1 + total_s) ** (12.0 / n) - 1 if total_s is not None and n else None
-    ann_b = (1 + total_b) ** (12.0 / n) - 1 if total_b is not None and n else None
+    ann_s = (1 + total_s) ** (12.0 / n) - 1 if total_s is not None and n >= 12 else None
+    ann_b = (1 + total_b) ** (12.0 / n) - 1 if total_b is not None and n >= 12 else None
 
     # From the starting capital, as Portfolio counts it: a first month's loss is a drawdown too (S259 item 6;
     # Nano Cap's Oct -5.72% then Nov -1.86% read -1.86% without the start, -7.47% with it).
     equity = pd.concat([pd.Series([1.0]), (1 + strat).cumprod().reset_index(drop=True)], ignore_index=True)
     max_dd = max_drawdown(equity) if n else 0.0
-    beat = (
-        float((strat.reindex(bench.index) > bench).mean()) if not bench.empty else None
-    )
+    beat = hit_rate(strat, bench) if not bench.empty else None
     entries = list(ledger.get("months", {}).values())
     origins = [e.get("origin", "backfill") for e in entries]
     universes = [e.get("universe", "current") for e in entries]
@@ -708,7 +731,9 @@ def summary_stats(
         "best_month": float(strat.max()),
         "worst_month": float(strat.min()),
         "positive_months": int((strat > 0).sum()),
+        "win_rate": hit_rate(strat),
         "beat_rate": beat,
+        "rate_basis": "calendar months" + (", the month in progress included" if partial > 0 else ""),
         "configs": sorted(
             {e.get("config") for e in ledger.get("months", {}).values() if e.get("config")}
         ),

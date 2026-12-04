@@ -1,10 +1,11 @@
 name: R2 historical evidence bootstrap
 
-# Three triggers mean ~3.5 runs a day, and the 2nd and 3rd write the same
-# `as_of` and the same bytes: ~425 R2 operations a day that store nothing
-# (docs/CALL_AND_STORAGE_AUDIT.md, C1). The triggers are kept - the chain off
-# the daily sync is a contract (tests/test_workflow_sequence.py) and the push
-# trigger catches a hand-edited index file - and every publish below passes
+# It runs once a night, after the daily sync that carries the night's data, plus a
+# push that changes a file it reads, a dispatch and a weekly fallback. Runs that
+# repeated the same `as_of` and the same bytes once cost ~425 R2 operations a day
+# that stored nothing (docs/CALL_AND_STORAGE_AUDIT.md, C1). The chain off the
+# daily sync is a contract (tests/test_workflow_sequence.py) and the push trigger
+# catches a hand-edited index file; every publish below passes
 # `--skip-if-published`, so a run whose datasets are already in R2 under the
 # same `as_of` with the same content hash writes nothing. A re-run after a data
 # fix changes the bytes, so it still publishes.
@@ -45,14 +46,17 @@ concurrency:
 jobs:
   bootstrap:
     # Chained runs only after a successful upstream run: a failed one published nothing new.
-    # Once a night (S141, 17 Nov 2026): the daily sync runs about three times a
-    # day, but only its run chained after the Screener night carries new data;
-    # the other two only re-published the same bytes (skip-if-published). A
-    # skipped job is not billed.
+    # Once a night (S141, 17 Nov 2026): only the daily sync that carries the night's
+    # data, the one chained after the Screener night or, when GitHub drops that chain,
+    # the one screener_catchup.yml dispatches (S221). Its scheduled slot re-publishes
+    # the same bytes (skip-if-published). The same condition as nse_long_prices.yml
+    # (S264 K01-020: the dispatched catch-up night was skipped here). A skipped job is
+    # not billed.
     if: >-
       github.event_name != 'workflow_run' ||
       (github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.event == 'workflow_run')
+       (github.event.workflow_run.event == 'workflow_run' ||
+        github.event.workflow_run.event == 'workflow_dispatch'))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -73,7 +77,7 @@ jobs:
           python-version-file: .python-version
           cache: pip
       - name: Install dependencies
-        run: pip install -r requirements.txt pytest
+        run: pip install -r requirements.txt pytest==9.2.0
       - name: Build historical evidence datasets
         run: python scripts/r2_historical_evidence_bootstrap.py --output-dir /tmp/r2-evidence
       - name: Run historical evidence tests
@@ -101,7 +105,14 @@ jobs:
           for f in /tmp/r2-evidence/membership_*.parquet; do
             name="$(basename "$f" .parquet)"
             index="$(echo "$name" | sed 's/^membership_//')"
-            python scripts/r2_publish.py               --path "$f"               --dataset "indices/membership/$index"               --source repository_membership_history               --key-root "archive/indices/membership/$index"               --pipeline-version r2_historical_evidence_v1               --release-tag data-latest               --skip-if-published
+            python scripts/r2_publish.py \
+              --path "$f" \
+              --dataset "indices/membership/$index" \
+              --source repository_membership_history \
+              --key-root "archive/indices/membership/$index" \
+              --pipeline-version r2_historical_evidence_v1 \
+              --release-tag data-latest \
+              --skip-if-published
           done
 
       - name: Publish point-in-time combined universe

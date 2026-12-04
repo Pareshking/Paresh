@@ -59,6 +59,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from alert_green_scan import _gh as _gh_retrying  # noqa: E402
 from src.core import datasets as ds  # noqa: E402
 
 BUSY = {"queued", "in_progress", "waiting", "pending", "requested"}
@@ -215,10 +216,9 @@ def pack_action(last_commit: datetime | None, pack: RunState, dispatched: bool) 
 # --- GitHub (gh api, REST only) -------------------------------------------------------------------------------
 
 def _gh(*args: str, check: bool = True) -> str:
-    done = subprocess.run(["gh", "api", *args], capture_output=True, text=True)
-    if check and done.returncode != 0:
-        raise RuntimeError(f"gh api {' '.join(args[:3])}: {done.stderr.strip()[-300:]}")
-    return done.stdout
+    """`gh api` through scripts/alert_green_scan.py's helper (S264 C11-012): a transient 50x is asked again and a
+    hung call times out. Its own copy had neither, so one 502 stopped the run."""
+    return _gh_retrying("api", *args, check=check)
 
 
 def _when(text: str | None) -> datetime | None:
@@ -300,7 +300,7 @@ def issue_body(f: Finding, action: Action | None, run_url: str) -> str:
     return what + f"\n\nThis run: {run_url}" + FOOT
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY", ""))
     ap.add_argument("--root", default=str(ROOT))
@@ -310,7 +310,7 @@ def main() -> int:
     ap.add_argument("--retry", default="false", choices=("true", "false"),
                     help="true: also start a job the night found not published (Configuration's button, S249)")
     ap.add_argument("--dry-run", action="store_true", help="decide and print; start nothing, write no issue")
-    a = ap.parse_args()
+    a = ap.parse_args(argv)
     if not a.repo:
         ap.error("give --repo or set GITHUB_REPOSITORY")
 
@@ -330,6 +330,17 @@ def main() -> int:
     if pack is not None:
         actions.append(pack)
 
+    failed: list[str] = []
+
+    def write(*args: str) -> None:
+        """One dispatch or issue write. A failure is named and the run carries on: one refused dispatch stopped
+        every later writer and every issue in the slot (S264 C11-012). The run exits 1 at the end."""
+        try:
+            _gh(*args)
+        except RuntimeError as exc:
+            failed.append(str(exc))
+            print(f"::error::{exc}")
+
     run_url = (f"{os.environ.get('GITHUB_SERVER_URL', 'https://github.com')}/{a.repo}/actions/runs/"
                f"{os.environ.get('GITHUB_RUN_ID', '')}")
     lines = [f"Due session: {target or 'cannot tell'}; price step: {a.price_action or 'not run'}", ""]
@@ -339,7 +350,7 @@ def main() -> int:
     for x in actions:
         lines.append(f"{x.verb.upper():<14} {x.writer}: {x.reason}")
         if x.verb == "dispatch" and not a.dry_run:
-            _gh("-X", "POST", f"repos/{a.repo}/actions/workflows/{x.writer}/dispatches", "-f", "ref=main",
+            write("-X", "POST", f"repos/{a.repo}/actions/workflows/{x.writer}/dispatches", "-f", "ref=main",
                 *dispatch_inputs(x.writer))
     if not actions:
         lines.append("Every dated file is within its rule: nothing to catch up.")
@@ -358,12 +369,12 @@ def main() -> int:
             if title.startswith(ISSUE_PREFIX + "NSE's holiday list for "):
                 year = int(title.split(" for ")[1].split()[0])
                 if covers(year):
-                    _gh("-X", "POST", f"repos/{a.repo}/issues/{number}/comments",
+                    write("-X", "POST", f"repos/{a.repo}/issues/{number}/comments",
                         "-f", f"body=NSE's list now covers {year}. {run_url}")
-                    _gh("-X", "PATCH", f"repos/{a.repo}/issues/{number}", "-f", "state=closed",
+                    write("-X", "PATCH", f"repos/{a.repo}/issues/{number}", "-f", "state=closed",
                         "-f", "state_reason=completed")
         if gap is not None and a.escalate == "true" and CALENDAR_TITLE.format(year=gap) not in issues:
-            _gh("-X", "POST", f"repos/{a.repo}/issues", "-f", f"title={CALENDAR_TITLE.format(year=gap)}",
+            write("-X", "POST", f"repos/{a.repo}/issues", "-f", f"title={CALENDAR_TITLE.format(year=gap)}",
                 "-f", f"body=NSE's holiday list (`data/reference/nse/holidays.csv`) does not cover {gap}. Without it "
                       f"the night catch-up cannot tell which session is due: every slot dispatches every writer "
                       f"(the Screener sync twice a night) and no file is checked. `nse_reference_sync.yml` "
@@ -374,20 +385,23 @@ def main() -> int:
             title = issue_title(f.dataset)
             number = issues.get(title)
             if not f.behind and number:
-                _gh("-X", "POST", f"repos/{a.repo}/issues/{number}/comments",
+                write("-X", "POST", f"repos/{a.repo}/issues/{number}/comments",
                     "-f", f"body=Within its rule again: {f.detail}. {run_url}")
-                _gh("-X", "PATCH", f"repos/{a.repo}/issues/{number}", "-f", "state=closed", "-f", "state_reason=completed")
+                write("-X", "PATCH", f"repos/{a.repo}/issues/{number}", "-f", "state=closed", "-f", "state_reason=completed")
             elif should_open(f, by_writer.get(f.dataset.writer), a.escalate == "true"):
                 body = issue_body(f, by_writer.get(f.dataset.writer), run_url)
                 if number:
-                    _gh("-X", "POST", f"repos/{a.repo}/issues/{number}/comments", "-f", f"body={body}")
+                    write("-X", "POST", f"repos/{a.repo}/issues/{number}/comments", "-f", f"body={body}")
                 else:
-                    _gh("-X", "POST", f"repos/{a.repo}/issues", "-f", f"title={title}", "-f", f"body={body}",
+                    write("-X", "POST", f"repos/{a.repo}/issues", "-f", f"title={title}", "-f", f"body={body}",
                         "-f", f"labels[]={LABEL}")
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
         with open(summary, "a", encoding="utf-8") as fh:
             fh.write("### Files the pages read (S248)\n\n```\n" + "\n".join(lines) + "\n```\n")
+    if failed:
+        print(f"::error::{len(failed)} GitHub write(s) failed in this catch-up; the rest were made.")
+        return 1
     return 0
 
 

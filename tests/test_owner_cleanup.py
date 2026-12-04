@@ -86,8 +86,10 @@ def test_the_job_never_runs_by_itself_and_defaults_to_a_dry_run():
     on = wf.get("on", wf.get(True))
     assert set(on) == {"workflow_dispatch"}
     assert on["workflow_dispatch"]["inputs"]["mode"]["default"] == "dry-run"
-    run = wf["jobs"]["cleanup"]["steps"][-1]["run"]
-    assert "--delete" in run and 'inputs.mode }}" = "delete"' in run
+    step = wf["jobs"]["cleanup"]["steps"][-1]
+    # The input reaches the shell through env, never spliced into the script (S264 K01-010).
+    assert step["env"]["IN_MODE"] == "${{ inputs.mode }}" and "inputs." not in step["run"]
+    assert '"$IN_MODE" = "delete" ]; then\n  python scripts/owner_cleanup.py --delete\n' in step["run"]
 
 
 def _art(i, days, name="v1-production-qa", expired=False, size=1_000_000):

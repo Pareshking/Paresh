@@ -46,8 +46,9 @@ jobs:
       - name: Read NSE's classification from Screener.in
         env:
           PYTHONPATH: .
+          IN_ALL: ${{ inputs.all }}
         run: |
-          if [ "${{ inputs.all }}" = "true" ]; then
+          if [ "$IN_ALL" = "true" ]; then
             python scripts/nse_classification.py --all
           else
             python scripts/nse_classification.py --limit 900
@@ -56,28 +57,7 @@ jobs:
       - name: Commit and push the classification
         if: ${{ !cancelled() }}
         run: |
-          git config --global user.name 'github-actions[bot]'
-          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
           git add data/reference/nse_classification.csv
-          if git diff --staged --quiet; then
-            echo "No classification changes to commit."
-            exit 0
-          fi
-          git commit -m "chore(data): NSE classification from Screener.in [skip ci]"
-          for attempt in 1 2 3 4 5; do
-            if git push; then
-              echo "Pushed on attempt $attempt."
-              exit 0
-            fi
-            echo "Push rejected on attempt $attempt; rebasing onto origin/main."
-            git fetch origin main
-            git rebase origin/main || {
-              # In a rebase --theirs is the commit being replayed, i.e. this run's file.
-              git checkout --theirs -- data/reference/nse_classification.csv 2>/dev/null || true
-              git add data/reference/nse_classification.csv
-              GIT_EDITOR=true git rebase --continue || git rebase --abort
-            }
-            sleep $((attempt * 3))
-          done
-          echo "::error::Could not push the classification after 5 attempts."
-          exit 1
+          bash scripts/commit_and_push.sh -m "chore(data): NSE classification from Screener.in [skip ci]" \
+            --what "the classification" \
+            data/reference/nse_classification.csv

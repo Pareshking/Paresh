@@ -1480,7 +1480,7 @@ def gather(rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmark_close: pd.S
     inc = first_month.to_timestamp() - pd.Timedelta(days=1)
     # The market from the first fill's close, where the book starts (owner, 23 Nov 2026: "2: from the fill").
     fill0 = di.first_fill(market, first_month)
-    since_mkt = di.window_return(market, fill0 if fill0 is not None else inc, as_of)
+    since_mkt = di.window_return(market, fill0 if fill0 is not None else inc, as_of, as_percent=True)
 
     # The labels under each holding and the book by sector read NSE's sector (S226 (A)) from a copy;
     # the plan reads rank_df itself, whose Industry is the sector cap (switched with S198, January 2027).
@@ -1799,9 +1799,9 @@ def _last_month(ledger: dict, market: pd.Series, momentum: dict, as_of: pd.Times
         start = fill if fill is not None else start
     rec = (ledger.get("months") or {}).get(str(p)) or {}
     book = rec.get("strategy")
-    out = {"label": f"{p:%B}", "market": di.window_return(market, start, end),
+    out = {"label": f"{p:%B}", "market": di.window_return(market, start, end, as_percent=True),
            "book": None if book is None else float(book) * 100,
-           "momentum": {k: di.window_return(v, start, end) for k, v in momentum.items()}}
+           "momentum": {k: di.window_return(v, start, end, as_percent=True) for k, v in momentum.items()}}
     return out if out["market"] is not None else None
 
 

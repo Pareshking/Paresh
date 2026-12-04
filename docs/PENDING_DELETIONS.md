@@ -60,7 +60,11 @@ check). `tests/test_css_classes_have_a_producer.py` fails on a rule whose class 
 
 **Removed in round 19 (3 Dec, S266):** `actions_page.page_parts`, which nothing called (`render` draws the same sections itself, with widgets between). After the freeze: `membership_history.record_snapshot` and `india_today` in `src/core/membership_history.py` (X00-011; every live `record_snapshot` call is `src.engine.membership`'s); tests pin them until then.
 
-**Not yet done:** `--with-nifty-1000` in `daily_sync.yml` (C10-036: a workflow edit, after the 1-5 Dec freeze). `fill_from_backup`'s NSE-session branch (C02-030) is not dead: measured 2 Dec, 745 of
+**Removed in group 7 (silent failures, 3 Dec):** `indices_loader._has_symbol_column`, replaced by `_list_problem`, which also asks for an industry column and enough rows (C02-007); nothing else read it.
+
+**Removed in round 23 (after the 1-5 Dec freeze):** `--with-nifty-1000` (C10-036), from `daily_sync.yml`'s two calls and from `build_weekly_fill_extra.py`: it did nothing since 23 Nov, when the Nifty 1000's members outside the 750 became the default set. Each workflow's own commit-and-push loop, 15 of them, for `scripts/commit_and_push.sh` (K01-014).
+
+**Not dead:** `fill_from_backup`'s NSE-session branch (C02-030) is not dead: measured 2 Dec, 745 of
 Total Market's 751 stocks are within 1% of Screener, so the 2 Dec session cleared its 98% gate at 99.2%. Kept.
 
 **Removed in round 21 (3 Dec, duplicates):** `src/loaders/index_levels.py` (`nse_benchmarks`, a second reader of `data/benchmarks.csv` that skipped the pack; Market and the Dashboard read `benchmark_store` now, C02-001); `actions_view._session` and `_sessions_between` (`datasets.sessions_between` does the same count, C08-015).
