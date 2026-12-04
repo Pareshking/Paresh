@@ -1,4 +1,4 @@
-From ae409566f16faf14eae29130d1e0083f7ec16fd2 Mon Sep 17 00:00:00 2001
+From 55952894b2db027fa45fd92a48cd7a906b029318 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 3 Dec 2026 21:27:38 +0000
 Subject: [PATCH] S264 round 22: duplicates in the frozen-record modules made
@@ -653,7 +653,7 @@ index c688a1b..1e8220b 100644
      for index_name, path in RECORDED.items():
          if not os.path.exists(path):
 diff --git a/src/engine/actions.py b/src/engine/actions.py
-index 1cf3537..508e34c 100644
+index b6a168a..2819cdd 100644
 --- a/src/engine/actions.py
 +++ b/src/engine/actions.py
 @@ -14,6 +14,7 @@ from dataclasses import dataclass, field
@@ -871,7 +871,7 @@ index 50b91fd..c87ad06 100644
      # Population SD (ddof=0), matching the matrix path. Sample SD would rescale
      # each stock by sqrt(n/(n-1)), and because n differs per stock that is not
 diff --git a/src/engine/dashboard_insights.py b/src/engine/dashboard_insights.py
-index d9cc32f..77879f2 100644
+index 0588be9..f04b222 100644
 --- a/src/engine/dashboard_insights.py
 +++ b/src/engine/dashboard_insights.py
 @@ -27,6 +27,10 @@ import pandas as pd
@@ -899,7 +899,7 @@ index d9cc32f..77879f2 100644
  # ── 1. The book this month ───────────────────────────────────────────────────
  
  
-@@ -131,7 +128,9 @@ def book_month(ledger_months: dict, book_mtd: float | None, market: pd.Series,
+@@ -132,7 +129,9 @@ def book_month(ledger_months: dict, book_mtd: float | None, market: pd.Series,
      as it does for the book (S193 A12)."""
      as_of = pd.Timestamp(as_of)
      year = year or as_of.year
@@ -1580,7 +1580,7 @@ index 238997a..e05bf83 100644
  # high_pct 0.80), drawn under those qualified places in rank order. Read from the
  # rules, not typed (S203 rule 9).
 diff --git a/src/ui/views/guide_view.py b/src/ui/views/guide_view.py
-index 30e995c..1371c2a 100644
+index 2251f99..f0602ab 100644
 --- a/src/ui/views/guide_view.py
 +++ b/src/ui/views/guide_view.py
 @@ -15,7 +15,7 @@ import pandas as pd
@@ -1592,7 +1592,7 @@ index 30e995c..1371c2a 100644
  from src.engine.track_record import TRACK_RECORD_CONFIG
  from src.ui import page_kit as kit
  from src.ui.components import render_data_quality_footer
-@@ -61,7 +61,7 @@ def _body() -> str:
+@@ -62,7 +62,7 @@ def _body() -> str:
      top_n, buffer_n, cost = int(cfg["top_n"]), int(cfg["buffer_n"]), float(cfg["cost_bps"])
      w = dict(zip(("1M", "3M", "6M", "9M", "12M"), cfg["config_weights"]))
      stock_cap, sector_cap = float(cfg["stock_cap"]), float(cfg["sector_cap"])
@@ -1602,10 +1602,10 @@ index 30e995c..1371c2a 100644
      # Dates and counts for the two forward-dated rules and the warm-up come
      # from the pinned config and the code, never typed here: the Guide once
 diff --git a/tests/test_adversarial_audit_2026_09.py b/tests/test_adversarial_audit_2026_09.py
-index 18ff9aa..e213eb9 100644
+index de0fa52..d3389f4 100644
 --- a/tests/test_adversarial_audit_2026_09.py
 +++ b/tests/test_adversarial_audit_2026_09.py
-@@ -313,6 +313,9 @@ def test_risk_free_rate_is_configuration_not_a_number_buried_in_a_ratio(monkeypa
+@@ -310,6 +310,9 @@ def test_risk_free_rate_is_configuration_not_a_number_buried_in_a_ratio(monkeypa
      base = _stats("adv_rf")["stats"]
      assert base["risk_free_rate"] == RISK_FREE_RATE
      monkeypatch.setattr(bt, "RISK_FREE_RATE", RISK_FREE_RATE + 0.05)
@@ -1616,7 +1616,7 @@ index 18ff9aa..e213eb9 100644
      assert moved["risk_free_rate"] == pytest.approx(RISK_FREE_RATE + 0.05)
      # Sharpe's numerator is the mean excess over the rate, so it falls by 0.05 / volatility.
 diff --git a/tests/test_nse_long_prices.py b/tests/test_nse_long_prices.py
-index 7b4bfdf..a3c9f6f 100644
+index 5e7893f..889a92e 100644
 --- a/tests/test_nse_long_prices.py
 +++ b/tests/test_nse_long_prices.py
 @@ -229,6 +229,9 @@ def _fake_r2(monkeypatch, objects, calls):

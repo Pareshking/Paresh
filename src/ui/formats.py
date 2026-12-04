@@ -341,8 +341,58 @@ def ranked_counts(rank_df) -> str:
     gaps = gap_count(rank_df) if rank_df is not None else 0
     col = rank_df.get("Short History") if rank_df is not None else None
     short = 0 if col is None else int((col == "Yes").sum())
-    return (f"{n:,} stock{'' if n == 1 else 's'} ranked; {gaps:,} with a price gap, "
+    old = carried_count(rank_df)
+    # Ranked on an earlier close (⏸): said only when there is one, so the approved sentence reads as it did on
+    # every other day (S272, owner 4 Dec 2026: "Mark + count").
+    old_part = f"{old:,} on an old close, " if old else ""
+    return (f"{n:,} stock{'' if n == 1 else 's'} ranked; {gaps:,} with a price gap, {old_part}"
             f"{short:,} with a short history.")
+
+
+def carried_count(rank_df) -> int:
+    """Stocks the ranking priced at an earlier close because the day has none for them (⏸ in Data Gap)."""
+    from src.engine.momentum import CARRIED_MARK
+
+    col = rank_df.get("Data Gap") if rank_df is not None else None
+    return 0 if col is None else int(col.astype(str).str.contains(CARRIED_MARK, regex=False).sum())
+
+
+def old_closes(prices, symbols, day) -> dict:
+    """{symbol: the date of the close used} for each of `symbols` with no close on `day` in `prices`: the
+    ranking and the record both price such a stock at its last close before it (pipeline.carry_last_prints,
+    backtester._fill_price). A symbol with no close at all on or before `day` is left out (S272)."""
+    import pandas as pd
+
+    if prices is None or day is None or not len(getattr(prices, "index", ())):
+        return {}
+    day = pd.Timestamp(day)
+    upto = prices.loc[:day]
+    if upto.empty:
+        return {}
+    out = {}
+    for s in dict.fromkeys(str(x) for x in symbols):
+        if s not in upto.columns:
+            continue
+        col = upto[s]
+        last = col.last_valid_index()
+        if last is not None and pd.Timestamp(last) < day:
+            out[s] = pd.Timestamp(last)
+    return out
+
+
+def old_close_title(day, used) -> str:
+    """The ⏸ mark's words: "No close on 3 Dec 2026; priced at its 30 Nov 2026 close."."""
+    return f"No close on {date(day)}; priced at its {date(used)} close."
+
+
+def old_close_mark(day, used) -> str:
+    """The Screener's ⏸, beside a stock priced at an earlier close; its words on hover and for a screen reader
+    (S272, owner 4 Dec 2026: "Mark + count")."""
+    import html as _html
+    from src.engine.momentum import CARRIED_MARK
+
+    t = _html.escape(old_close_title(day, used))
+    return f'<span class="old-close dh-watch" role="img" aria-label="{t}" title="{t}">{CARRIED_MARK}</span>'
 
 
 def foot_line(rank_df, as_of) -> str:

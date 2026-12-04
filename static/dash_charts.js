@@ -387,7 +387,9 @@ R.holdings = (card, s) => {
       // read on the figure shown, as before.
       const emaC = h.ema_out ? 'down b' : '', hiC = h.hi_out ? 'down b' : h.hi != null && rnd(h.hi, 1) <= -s.watch_cut ? 'watch' : 'muted';
       const rC = h.rn == null || h.rn > s.rank_cut ? 'down' : '';
-      return `<tr><th scope="row" title="${esc(h.co)}"><span class="sym">${esc(h.s)}</span><span class="ss co">${esc(h.co_short)}</span></th>`
+      // ⏸ beside a holding priced at an earlier close, its date on hover and for a screen reader (S272).
+      const old = h.old ? `<span class="old-close watch" role="img" aria-label="${esc(h.old)}" title="${esc(h.old)}">⏸</span>` : '';
+      return `<tr><th scope="row" title="${esc(h.co)}"><span class="sym">${esc(h.s)}</span>${old}<span class="ss co">${esc(h.co_short)}</span></th>`
         + `<td>${esc(h.ind)}<span class="ss"><span class="${h.tone}">${esc(h.status)}</span>${h.size ? ' · ' + esc(h.size) : ''}</span></td>`
         + `<td class="nw">${ds(h.since)}<span class="ss">${h.days} days</span></td>`
         + `<td class="num">${h.q.toLocaleString('en-IN')}</td><td class="num">${pxf(h.ep)}</td><td class="num">${pxf(h.px)}</td>`

@@ -1,0 +1,138 @@
+diff --git a/src/loaders/price_source.py b/src/loaders/price_source.py
+index 6474943..3c9016a 100644
+--- a/src/loaders/price_source.py
++++ b/src/loaders/price_source.py
+@@ -214,6 +214,7 @@ def from_screener(store: pd.DataFrame) -> PriceFrames | None:
+         )
+         metrics.note("price_source_rejected", "screener_too_short")
+         return None
++    drop_before_relisting(close, volume)
+     read_renamed(close, volume)
+ 
+     return PriceFrames(
+@@ -226,6 +227,45 @@ def from_screener(store: pd.DataFrame) -> PriceFrames | None:
+     )
+ 
+ 
++# A gap of more than a year between two of a stock's Screener prints is a new listing, not a halt
++# (S264 X00-013). Screener reuses a company page across a delisting or a resolution, so the prints
++# before such a gap are another listing's: PIRAMALFIN's 247 prints of 2016-2021 equal NSE's DHFL
++# closes to the paisa, HEXT's 215 equal HEXAWARE's, ORCHPHARMA's 148 ORCHIDPHAR's (before its
++# resolution) and SWANDEF's 355 RNAVAL's (store of 1 Dec 2026, 10 stocks with such a gap). No
++# ranking window reaches across a year, but the counts do: the 50D EMA's 30 prints, the short-history
++# flag and the stock page's All chart counted or drew the other listing.
++NEW_LISTING_GAP_DAYS = 365
++
++
++def drop_before_relisting(close: pd.DataFrame, volume: pd.DataFrame | None,
++                          gap_days: int = NEW_LISTING_GAP_DAYS) -> dict[str, pd.Timestamp]:
++    """Blank, in place, each stock's prints before its last gap of more than `gap_days` days.
++
++    `close` and `volume` are from_screener's own frames, never the shared store. Returns
++    {symbol: the first print kept}; a stock with no such gap is left as it is."""
++    if close is None or close.empty:
++        return {}
++    days = pd.DatetimeIndex(close.index).values.astype("datetime64[D]").astype(np.int64)
++    valid = close.notna().to_numpy()
++    cut: dict[str, pd.Timestamp] = {}
++    for j, sym in enumerate(close.columns):
++        pos = np.flatnonzero(valid[:, j])
++        if len(pos) < 2:
++            continue
++        jumps = np.flatnonzero(np.diff(days[pos]) > gap_days)
++        if len(jumps):
++            cut[sym] = pd.Timestamp(close.index[pos[jumps[-1] + 1]])
++    for sym, start in cut.items():
++        before = close.index < start
++        close.loc[before, sym] = np.nan
++        if volume is not None and sym in volume.columns:
++            volume.loc[before, sym] = np.nan
++    if cut:
++        logger.info("Screener prints before a gap of over a year dropped for %d stocks (another "
++                    "listing's history): %s", len(cut), ", ".join(sorted(map(str, cut))))
++    return cut
++
++
+ # A renamed stock read across its two tickers (S272): the closes must agree on at least this many
+ # sessions both carry, by no more than this share, before the old ticker's later rows are read
+ # from the new one. Same company and same Screener id, so they agree exactly (SHUKRAPHAR and
+diff --git a/tests/test_x00_013_relisting_gap.py b/tests/test_x00_013_relisting_gap.py
+new file mode 100644
+index 0000000..360d276
+--- /dev/null
++++ b/tests/test_x00_013_relisting_gap.py
+@@ -0,0 +1,74 @@
++"""S264 X00-013: Screener's prints before a gap of more than a year are another listing's, and are
++dropped before the ranking, the counts and the stock page read them.
++
++Store of 1 Dec 2026: PIRAMALFIN's 247 prints of 2016-2021 equal NSE's DHFL closes to the paisa
++(median and largest difference 0.0), then nothing until Piramal Finance listed on 7 Nov 2025."""
++
++from __future__ import annotations
++
++import numpy as np
++import pandas as pd
++from src.loaders import price_source as ps
++
++DAYS = pd.bdate_range("2021-01-01", "2026-12-03")
++
++
++def _frame(**cols) -> pd.DataFrame:
++    return pd.DataFrame(cols, index=DAYS, dtype=float)
++
++
++def _gap(start: str, end: str, value: float = 100.0) -> np.ndarray:
++    """A close every day except from `start` to `end`."""
++    s = pd.Series(value, index=DAYS)
++    s.loc[start:end] = np.nan
++    return s.to_numpy()
++
++
++def test_prints_before_a_gap_of_over_a_year_are_dropped_with_their_volume():
++    close = _frame(OTHER=_gap("2021-06-12", "2025-11-06"), FULL=np.full(len(DAYS), 50.0))
++    volume = close.notna().astype(float) * 10
++    cut = ps.drop_before_relisting(close, volume)
++    assert cut == {"OTHER": pd.Timestamp("2025-11-07")}
++    assert close["OTHER"].first_valid_index() == pd.Timestamp("2025-11-07")
++    assert volume.loc[volume.index < "2025-11-07", "OTHER"].isna().all()
++    assert close["FULL"].notna().all() and volume["FULL"].eq(10).all()
++
++
++def test_a_halt_shorter_than_a_year_is_kept():
++    close = _frame(HALT=_gap("2024-01-01", "2024-11-30"))
++    assert ps.drop_before_relisting(close, None) == {}
++    assert close["HALT"].first_valid_index() == DAYS[0]
++
++
++def test_only_the_last_long_gap_starts_the_listing():
++    s = pd.Series(_gap("2021-03-01", "2022-06-30"), index=DAYS)
++    s.loc["2023-01-01":"2024-03-31"] = np.nan
++    close = _frame(TWICE=s.to_numpy())
++    assert ps.drop_before_relisting(close, None) == {"TWICE": pd.Timestamp("2024-04-01")}
++
++
++def test_a_column_with_one_print_or_none_and_an_empty_frame_are_left_alone():
++    one = np.full(len(DAYS), np.nan)
++    one[5] = 10.0
++    close = _frame(ONE=one, NONE=np.full(len(DAYS), np.nan))
++    assert ps.drop_before_relisting(close, None) == {}
++    assert ps.drop_before_relisting(pd.DataFrame(), None) == {}
++
++
++def test_from_screener_drops_them_and_leaves_the_shared_store_as_it_was(monkeypatch):
++    monkeypatch.setattr(ps, "_aliased_tickers", lambda: set())
++    old = _gap("2021-06-12", "2025-11-06")
++    store = pd.DataFrame({("PIRAMALFIN", "Close"): old, ("PIRAMALFIN", "Volume"): np.where(np.isnan(old), np.nan, 5.0),
++                          ("ANY", "Close"): np.linspace(50, 60, len(DAYS)), ("ANY", "Volume"): np.full(len(DAYS), 5.0)},
++                         index=DAYS)
++    before = store.copy()
++    frames = ps.from_screener(store)
++    assert frames is not None
++    assert frames.close["PIRAMALFIN"].first_valid_index() == pd.Timestamp("2025-11-07")
++    assert frames.volume["PIRAMALFIN"].first_valid_index() == pd.Timestamp("2025-11-07")
++    assert frames.close["ANY"].notna().all()
++    pd.testing.assert_frame_equal(store, before)
++
++
++def test_the_rule_is_more_than_a_year():
++    assert ps.NEW_LISTING_GAP_DAYS == 365

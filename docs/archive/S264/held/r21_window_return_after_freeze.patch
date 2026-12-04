@@ -1,4 +1,4 @@
-From a6c8da397f9759b0353d767ba0497b8317e588eb Mon Sep 17 00:00:00 2001
+From 5c262686741d47c683d604aa5200af7ada1563da Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 3 Dec 2026 20:17:49 +0000
 Subject: [PATCH] S264 C02-004 (held to after the 1-5 Dec freeze): one window
@@ -59,7 +59,7 @@ index f468bbf..b1ed6a8 100644
     session from one source; the old strip mixed 18 and 19 Nov (S148). Drop
     rows for a session that has not closed (`session_is_complete`; Screener
 diff --git a/src/engine/dashboard_insights.py b/src/engine/dashboard_insights.py
-index 5224637..d9cc32f 100644
+index d67aae2..0588be9 100644
 --- a/src/engine/dashboard_insights.py
 +++ b/src/engine/dashboard_insights.py
 @@ -25,6 +25,9 @@ from dataclasses import dataclass, field
@@ -87,7 +87,7 @@ index 5224637..d9cc32f 100644
  def trail_dates(end: pd.Timestamp) -> dict[str, pd.Timestamp]:
      end = pd.Timestamp(end)
      return {"3m": end - pd.DateOffset(months=3), "1m": end - pd.DateOffset(months=1), "now": end}
-@@ -158,24 +153,24 @@ def book_month(ledger_months: dict, book_mtd: float | None, market: pd.Series,
+@@ -159,13 +154,13 @@ def book_month(ledger_months: dict, book_mtd: float | None, market: pd.Series,
              continue
          m = float(mkt_m.loc[p])
          if fill is not None and p == first_month:
@@ -102,8 +102,10 @@ index 5224637..d9cc32f 100644
 +        m_mtd = window_return(market, month_open, as_of, as_percent=True)
          if m_mtd is not None:
              rows.append((as_of.to_period("M"), float(book_mtd), m_mtd))
-     ahead = sum(1 for _, b, m in rows if b > m)
-     behind = [p.strftime("%b") for p, b, m in rows if b <= m]
+     # One tie rule for the market and the momentum indices: compared as the page prints them, to 0.1 pts, so a
+@@ -174,12 +169,12 @@ def book_month(ledger_months: dict, book_mtd: float | None, market: pd.Series,
+     behind = [p.strftime("%b") for p, b, m in rows if round(b - m, 1) <= -0.1]
+     level = [p.strftime("%b") for p, b, m in rows if abs(round(b - m, 1)) < 0.1]
      book_ytd = (float(np.prod([1 + b / 100 for b in book])) - 1) * 100 if book else None
 -    mom_mtd = {k: v for k, s in momentum.items() if (v := window_return(s, month_open, as_of)) is not None}
 -    mom_ytd = {k: v for k, s in momentum.items() if (v := window_return(s, start, as_of)) is not None}
@@ -115,10 +117,10 @@ index 5224637..d9cc32f 100644
 -                     window_return(market, start, as_of), ahead, len(rows), behind,
 +    return BookMonth(book_mtd, window_return(market, month_open, as_of, as_percent=True), book_ytd,
 +                     window_return(market, start, as_of, as_percent=True), ahead, len(rows), behind,
-                      mom_mtd, mom_ytd, ahead_m, level_m)
+                      mom_mtd, mom_ytd, ahead_m, level_m, level)
  
  
-@@ -389,10 +384,10 @@ def size_table(closes: dict[str, pd.Series], market: pd.Series, as_of: pd.Timest
+@@ -393,10 +388,10 @@ def size_table(closes: dict[str, pd.Series], market: pd.Series, as_of: pd.Timest
          vs, prem = [], []
          for m in WINDOWS:
              start = as_of - pd.DateOffset(months=m)
@@ -132,7 +134,7 @@ index 5224637..d9cc32f 100644
              prem.append(None if q is None or mp is None else q - mp)
          out.append((size, vs, prem))
      return out
-@@ -404,8 +399,8 @@ def momentum_gap(closes: dict[str, pd.Series], as_of: pd.Timestamp, months: int
+@@ -408,8 +403,8 @@ def momentum_gap(closes: dict[str, pd.Series], as_of: pd.Timestamp, months: int
      start = as_of - pd.DateOffset(months=months)
      out = {}
      for size, _parent, mom, mom_parent in SIZES:
@@ -143,7 +145,7 @@ index 5224637..d9cc32f 100644
          if q is not None and mp is not None:
              out[size] = q - mp
      return out
-@@ -485,8 +480,8 @@ def typical_stock(prices: pd.DataFrame, market: pd.Series, as_of: pd.Timestamp,
+@@ -489,8 +484,8 @@ def typical_stock(prices: pd.DataFrame, market: pd.Series, as_of: pd.Timestamp,
      out = {"market": [], "equal_weight": [], "median": [], "beat_share": []}
      for m in windows:
          start = as_of - pd.DateOffset(months=m)
@@ -257,10 +259,10 @@ index 51f6437..e91f8c5 100644
          logger.warning("benchmarks.csv has no usable dates (index is %s); treating it as empty.",
                         type(frame.index).__name__)
 diff --git a/src/ui/views/dashboard_home_view.py b/src/ui/views/dashboard_home_view.py
-index cddb58b..5df7cdd 100644
+index 8e33f99..a2a91c9 100644
 --- a/src/ui/views/dashboard_home_view.py
 +++ b/src/ui/views/dashboard_home_view.py
-@@ -1468,7 +1468,7 @@ def gather(rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmark_close: pd.S
+@@ -1481,7 +1481,7 @@ def gather(rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmark_close: pd.S
      inc = first_month.to_timestamp() - pd.Timedelta(days=1)
      # The market from the first fill's close, where the book starts (owner, 23 Nov 2026: "2: from the fill").
      fill0 = di.first_fill(market, first_month)
@@ -269,7 +271,7 @@ index cddb58b..5df7cdd 100644
  
      # The labels under each holding and the book by sector read NSE's sector (S226 (A)) from a copy;
      # the plan reads rank_df itself, whose Industry is the sector cap (switched with S198, January 2027).
-@@ -1779,9 +1779,9 @@ def _last_month(ledger: dict, market: pd.Series, momentum: dict, as_of: pd.Times
+@@ -1800,9 +1800,9 @@ def _last_month(ledger: dict, market: pd.Series, momentum: dict, as_of: pd.Times
          start = fill if fill is not None else start
      rec = (ledger.get("months") or {}).get(str(p)) or {}
      book = rec.get("strategy")
@@ -282,7 +284,7 @@ index cddb58b..5df7cdd 100644
  
  
 diff --git a/tests/test_dashboard_insights.py b/tests/test_dashboard_insights.py
-index 40e877f..9099473 100644
+index f76720f..3d7be58 100644
 --- a/tests/test_dashboard_insights.py
 +++ b/tests/test_dashboard_insights.py
 @@ -13,8 +13,8 @@ def _line(start, end, a, b):
@@ -377,7 +379,7 @@ index 1290eec..a4d2916 100644
  @pytest.mark.parametrize("a, b, n", [
      ("2026-10-12", "2026-10-30", 13),          # over Dussehra, 20 Oct
 diff --git a/tests/test_same_label_every_page.py b/tests/test_same_label_every_page.py
-index 02fc09a..b02a7f1 100644
+index 14a0413..91bc870 100644
 --- a/tests/test_same_label_every_page.py
 +++ b/tests/test_same_label_every_page.py
 @@ -77,7 +77,7 @@ def test_total_market_window_returns_agree_on_indices_dashboard_portfolio_and_se
