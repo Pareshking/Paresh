@@ -212,3 +212,31 @@ def test_a_panel_that_never_renders_is_still_reported_missing():
     target, how = production_qa._find_section_control(page, page, "Momentum Signal")
     assert (target, how) == (None, "none")
     assert page.clock == production_qa.SECTION_CONTROL_WAIT_MS
+
+
+TRACK = ["0.00", "1.00"]
+
+
+def test_the_slider_fallback_reads_the_value_not_the_range():
+    """S264 C12-006: without the thumb's test id the reader took "the second
+    line" of the widget text, which is the track's min once Streamlit prints
+    the track first: a healthy 0.10 would read 0.00, the symptom under study."""
+    read = production_qa.slider_reading
+    # (widget text lines, track lines read from stSliderTickBar) -> thumb text
+    shapes = [
+        (["1M", "0.10", "0.00", "1.00"], TRACK, "0.10"),    # Streamlit 1.67: label, value, min, max
+        (["1M", "0.00", "1.00", "0.10"], TRACK, "0.10"),    # track printed first
+        (["1M", "0.00", "0.10", "1.00"], TRACK, "0.10"),    # value between min and max
+        (["1M", "0.00", "0.00", "1.00"], TRACK, "0.00"),    # value at the min
+        (["1M", "0.00", "1.00", "1.00"], TRACK, "1.00"),    # value at the max, track first
+        (["1M", "10%", "0%", "100%"], ["0%", "100%"], "10%"),  # a formatted slider
+        (["1M", "0.30"], [], "0.30"),                       # no track printed
+        (["1M", "0.00", "1.00", "0.10"], [], ""),           # track printed but unread: not guessed
+        (["Band", "0.20", "0.80", "0.00", "1.00"], TRACK, ""),  # a range slider's two thumbs
+        (["1M"], TRACK, ""),                                # no value printed
+    ]
+    for lines, track, want in shapes:
+        assert read(lines, lines[0], track) == want, lines
+    assert read(["1M", "0.00", "1.00", "0.10"], "1M", TRACK) != "0.00"   # what lines[1] gave
+    import inspect
+    assert "lines[1]" not in inspect.getsource(production_qa.audit_configuration)
