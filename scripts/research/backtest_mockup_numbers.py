@@ -19,12 +19,12 @@ Industry labels: model_record.record_sector_map, as the record and
 portfolio_history use (the page builds its own map from the screener's rows;
 the two can differ for a few former members).
 
-Two outputs carry dates typed in when the mock-up was drawn (Oct 2026), not
-read from the data: tm_years["2026_to_oct"] is Total Market from the last
-close on or before 31 Dec 2025 to the last on or before 30 Oct 2026, whatever
-later sessions the store holds; and nifty500_div_yield["mean_2012_2026"] is the
-mean over whatever span the store holds, whose start is its "first" field. A
-re-run after Oct 2026 must re-read both before quoting them.
+Two outputs are named from the data they cover: tm_years["<year>_to_<mon>"] is
+Total Market from the last close on or before the previous 31 Dec to the last
+on or before the end of the long file's last completed month (the month the
+runs end in; 2026_to_oct for the mock-up's file built to 16 Nov 2026), and
+nifty500_div_yield["mean_<first>_<last>"] is the mean over the years the index
+store holds, with its "first" and "last_date" fields.
 """
 from __future__ import annotations
 
@@ -219,8 +219,9 @@ def main() -> None:
         return s[~s.index.duplicated()]
 
     n500_dy = store[store["key"] == "nifty_500"].set_index("date")["div_yield"]
-    out["nifty500_div_yield"] = {"mean_2012_2026": float(n500_dy.mean()),
-                                 "first": str(n500_dy.index.min().date()), "last": float(n500_dy.iloc[-1])}
+    out["nifty500_div_yield"] = {span_label("mean", n500_dy.index): float(n500_dy.mean()),
+                                 "first": str(n500_dy.index.min().date()),
+                                 "last_date": str(n500_dy.index.max().date()), "last": float(n500_dy.iloc[-1])}
 
     def window(eqs: pd.Series, others: dict[str, pd.Series], start: str) -> dict:
         e = eqs.loc[start:]
@@ -256,10 +257,30 @@ def main() -> None:
     out["bench_dd_now"] = float(drawdown(n500.reindex(eq.index).ffill()).iloc[-1])
     tm_y = tm.resample("YE").last()
     out["tm_years"] = {str(d.year): float(v) for d, v in tm_y.pct_change().dropna().items()}
-    out["tm_years"]["2026_to_oct"] = float(tm.loc[:"2026-10-30"].iloc[-1] / tm.loc[:"2025-12-31"].iloc[-1] - 1)
+    key, value = year_to_month(tm, close.index[-1])
+    out["tm_years"][key] = value
     out["trades"]["median_days"] = float(closed["Holding (Days)"].median())
     out["trades"]["median_return"] = float(closed["Return %"].median())
     Path(a.out).write_text(json.dumps(out, indent=1, default=str))
+
+
+def span_label(prefix: str, index: pd.Index) -> str:
+    """`prefix_<first year>_<last year>` of the dates actually held (e.g. "mean_2012_2026")."""
+    idx = pd.DatetimeIndex(index)
+    return f"{prefix}_{idx.min().year}_{idx.max().year}"
+
+
+def year_to_month(s: pd.Series, last_session) -> tuple[str, float]:
+    """The series' return in the year of the last completed month before `last_session`, to that month's end.
+
+    The runs end at the long file's last completed month (`run`'s `end`); this reads the same month, so a file
+    built to 16 Nov 2026 gives ("2026_to_oct", last close on or before 31 Oct 2026 over the last on or before
+    31 Dec 2025)."""
+    month = pd.Period(pd.Timestamp(last_session), "M") - 1
+    end = month.end_time.normalize()
+    base = pd.Timestamp(year=month.year - 1, month=12, day=31)
+    return (f"{month.year}_to_{month.strftime('%b').lower()}",
+            float(s.loc[:end].iloc[-1] / s.loc[:base].iloc[-1] - 1))
 
 
 def episodes(eq: pd.Series, n: int = 3) -> list[dict]:
