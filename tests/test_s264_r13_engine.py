@@ -35,7 +35,8 @@ def test_the_ten_month_reading_is_ranked_among_daily_readings_of_the_same_rule()
     assert len(hist) > 200                              # sessions, not ~33 month-ends
     for t in list(hist.index[::97]) + [hist.index[-1]]:
         assert hist.loc[t] == pytest.approx(mq.ten_month_today(close, t), abs=1e-9)
-    assert m.history[4] == pytest.approx(float((hist <= m.now).mean() * 100))
+    # Strictly below, ties for neither side (S264 C09-028, owner 4 Dec 2026: "One rule: strictly higher").
+    assert m.history[4] == pytest.approx(float((hist < m.now).mean() * 100))
     # A month's last session reads that month-end's reading.
     me = mq._ten_month_series(close)
     last_sessions = close.groupby(close.index.to_period("M")).apply(lambda s: s.index[-1])

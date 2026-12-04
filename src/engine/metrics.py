@@ -30,6 +30,13 @@ point), and on daily simple returns `annual_volatility`, `sharpe` and
 `sortino` (MAR-aligned at the risk-free rate, NaN below MIN_DOWNSIDE_OBS
 sessions under it). The other pages' copies use other bases and stay theirs
 (C05-005).
+
+Where a reading sits in its own record is one rule (S264 C09-028, owner 4 Dec 2026: "One rule: strictly
+higher"): `percentile` is the share of the record strictly below the reading and `share_above` the share
+strictly above it. A day that ties with today counts for neither side, so "higher than on 62% of days" and
+"lower than on 30% of days" can both be true of one reading. Market, Indices and the Dashboard call these;
+until 4 Dec, Market's cards and its highs-and-lows line counted ties as lower and its breadth line, by
+100 less that, counted them as higher.
 """
 from __future__ import annotations
 
@@ -58,6 +65,20 @@ def drawdown(curve: pd.Series) -> pd.Series:
 def max_drawdown(curve: pd.Series) -> float:
     """The deepest point of `drawdown(curve)`; NaN for an empty curve."""
     return float(drawdown(curve).min())
+
+
+def percentile(history: pd.Series, value: float) -> float:
+    """The share of `history` strictly below `value`, in %: "higher than on this share of days". Ties count for
+    neither side (see `share_above`). NaN for an empty record."""
+    h = pd.to_numeric(pd.Series(history), errors="coerce").dropna()
+    return float((h < value).mean() * 100) if len(h) else float("nan")
+
+
+def share_above(history: pd.Series, value: float) -> float:
+    """The share of `history` strictly above `value`, in %: "lower than on this share of days". With
+    `percentile`, the two and the ties make 100."""
+    h = pd.to_numeric(pd.Series(history), errors="coerce").dropna()
+    return float((h > value).mean() * 100) if len(h) else float("nan")
 
 
 def hit_rate(returns, against=None) -> float | None:

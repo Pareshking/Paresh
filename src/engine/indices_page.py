@@ -94,9 +94,8 @@ def ret(s: pd.Series, months: int, end: pd.Timestamp, *, on_end: bool = True) ->
 
 
 def percentile(history: pd.Series, value: float) -> float:
-    """Share of `history` strictly below `value`, in %."""
-    h = history.dropna()
-    return float((h < value).mean() * 100) if len(h) else float("nan")
+    """Share of `history` strictly below `value`, in %: the site's one rule (`metrics.percentile`, S264 C09-028)."""
+    return metrics.percentile(history, value)
 
 
 # ── Valuation ────────────────────────────────────────────────────────────────

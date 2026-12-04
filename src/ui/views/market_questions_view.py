@@ -14,6 +14,7 @@ import pandas as pd
 import streamlit as st
 
 from src.engine import market_questions as mq
+from src.engine import metrics
 from src.engine.pipeline import known_fingerprint
 from src.ui import formats as _fmt
 from src.ui import record_line
@@ -487,6 +488,16 @@ def _vals(s: pd.Series, nd: int = 2) -> list:
     return [None if pd.isna(v) else round(float(v), nd) for v in s.to_numpy()]
 
 
+def where_in_record(below: float, above: float, unit: str) -> str:
+    """Where a reading sits in its own record, in the page's one wording (S264 C09-028, owner 4 Dec 2026: "One rule:
+    strictly higher"): "higher than on X% of days" from the share strictly below it, or, when more of the record lies
+    above it, "lower than on Y% of days" from the share strictly above it. A tie counts for neither side.
+    `below` and `above` are `metrics.percentile` and `metrics.share_above` of the same record."""
+    if below >= above:
+        return f"higher than on {_fmt.fixed(below, 0)}% of {unit}"
+    return f"lower than on {_fmt.fixed(above, 0)}% of {unit}"
+
+
 def highs_today_html(hl: pd.DataFrame, universe: str = "750") -> str:
     """S239 item 11, PAGE_DESIGN §2b: the heading answers (the day's highs and lows, figures coloured only), then
     the ratio and where today's net sits in its record. The line is drawn by `_highs_today`."""
@@ -496,11 +507,11 @@ def highs_today_html(hl: pd.DataFrame, universe: str = "750") -> str:
     h, lo, can = int(r["highs"]), int(r["lows"]), int(r["can"])
     ratio = ("no new lows" if lo == 0 else f"{h / lo:.1f} highs for each low" if h >= lo
              else f"{lo / h:.1f} lows for each high" if h else "no new highs")
-    pct = float((hl["net"] <= r["net"]).mean() * 100)
+    where = where_in_record(metrics.percentile(hl["net"], r["net"]), metrics.share_above(hl["net"], r["net"]), "sessions")
     return (f'<div class="qp-ch"><h3 class="qp-ch-h">On {hl.index[-1]:%-d %b}, <span class="qp-hl-up">{h:,}</span> of the '
             f'{can:,} that could closed at a new 52W high and <span class="qp-hl-down">{lo:,}</span> at a new 52W low</h3>'
             f'<p class="qp-note">{ratio[0].upper() + ratio[1:]}: a net of {_fmt.signed(float(r["net"]), 1)}% of the stocks, '
-            f'at or above {_fmt.fixed(pct, 0)}% of sessions since {hl.index[0]:%b %Y}. One session wide, the weekly '
+            f'{where} since {hl.index[0]:%b %Y}. One session wide, the weekly '
             'bars’ rule: a stock counts when its close is within 0.1% of its 52-week high or low, once it has most of '
             f'a year of prices. Today’s {html.escape(universe)} throughout, leavers not counted.</p></div>')
 
@@ -656,8 +667,9 @@ def head_lede(breadth, trend, universe: str, name: str = mq.MARKET) -> str:
         s = f"{fig} of the {html.escape(universe)} closed above their 200D EMA"
         if m.history:
             pct, since = m.history[4], m.history[5]
-            s += f", a reading higher than on {_fmt.fixed(pct, 0)}% of days since {since:%b %Y}" if pct >= 50 else \
-                 f", a reading lower than on {_fmt.fixed(100 - pct, 0)}% of days since {since:%b %Y}"
+            # m.series is the record history_stats ranks in; without it no tie is known, so above is 100 - pct.
+            above = metrics.share_above(m.series, m.now) if m.series is not None else 100 - pct
+            s += f", a reading {where_in_record(pct, above, 'days')} since {since:%b %Y}"
         out.append(s + f": participation is {html.escape(breadth.verdict.lower())}.")
     if trend is not None:
         from src.engine.market_questions import word_for
@@ -689,9 +701,9 @@ _FEAT_CSS = """<style>
 
 def long_breadth_head(x: dict) -> str:
     """S241 (3), PAGE_DESIGN §2b: the heading answers where the Nifty 500's share sits in its own record since 2009."""
-    pct = float((x["series"] < x["now"]).mean() * 100)
+    where = where_in_record(metrics.percentile(x["series"], x["now"]), metrics.share_above(x["series"], x["now"]), "days")
     return (f'The Nifty 500 since {x["since"]:%Y}: {_fmt.fixed(x["now"], 0)}% are above their 200D EMA, a reading '
-            f'higher than on {_fmt.fixed(pct, 0)}% of days')
+            f'{where}')
 
 
 def long_breadth_share(prices: pd.DataFrame | None, end: pd.Timestamp | None) -> pd.Series | None:

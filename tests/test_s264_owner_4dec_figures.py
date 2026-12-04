@@ -13,6 +13,7 @@ import inspect
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from src.engine import actions
 from src.engine.backtester import _drift_holdings
@@ -156,3 +157,46 @@ def test_the_build_applies_the_notes_factor_before_the_ex_date():
     shil = out["SHILCTECH"]
     assert (shil[shil.index < "2025-06-06"] == 90.0 * 2 / 3).all() and (shil[shil.index >= "2025-06-06"] == 90.0).all()
     assert (out["TIMEX"] == 90.0).all()
+
+
+# C09-028 (owner, 4 Dec 2026: "One rule: strictly higher": "higher than X% of days" / "lower than X%", ties counted
+# for neither side). Measured on the four systems' Market pages, 4 Dec: the two monthly records' cards (stocks ahead
+# of the market, the median stock's gap) read 2 points lower, today's own reading no longer counting as a day it
+# was at or above (1 of about 51 month-ends); the daily cards and Indices and the Dashboard read as before.
+
+def test_one_percentile_and_its_other_side_with_ties_for_neither():
+    from src.engine import metrics
+    rec = pd.Series([1.0, 2.0, 2.0, 2.0, 3.0, 4.0, np.nan])
+    assert metrics.percentile(rec, 2.0) == pytest.approx(100 / 6)
+    assert metrics.share_above(rec, 2.0) == pytest.approx(200 / 6)
+    assert np.isnan(metrics.percentile(pd.Series([], dtype=float), 1.0))
+    # The same rule wherever a page ranks a reading.
+    from src.engine import dashboard_insights as di
+    from src.engine import indices_page as ip
+    from src.engine import market_questions as mq
+    idx = pd.bdate_range("2025-01-01", periods=260)
+    s = pd.Series(np.round(np.sin(np.arange(260) / 9), 1), index=idx)
+    now = float(s.iloc[-1])
+    want = metrics.percentile(s, now)
+    assert ip.percentile(s, now) == di.percentile_of(s, now)[0] == mq.history_stats(s, now)[4] == want
+
+
+def test_the_market_page_words_a_reading_from_both_sides():
+    from src.ui.views import market_questions_view as mqv
+    assert mqv.where_in_record(62.0, 30.0, "days") == "higher than on 62% of days"
+    assert mqv.where_in_record(30.0, 62.0, "sessions") == "lower than on 62% of sessions"
+    hl = pd.DataFrame({"highs": [5, 9, 1, 3], "lows": [5, 1, 9, 3], "can": [100] * 4, "net": [0.0, 8.0, -8.0, 0.0]},
+                      index=pd.bdate_range("2026-11-25", periods=4))
+    # Today's net of 0 ties one past session: 1 of 4 below, 1 of 4 above; the tie and today count for neither side.
+    assert "higher than on 25% of sessions since Nov 2026" in mqv.highs_today_html(hl)
+    x = {"series": pd.Series([40.0, 50.0, 60.0, 70.0, 47.0]), "now": 47.0, "since": pd.Timestamp("2009-12-01")}
+    assert mqv.long_breadth_head(x).endswith("a reading lower than on 60% of days")
+
+
+def test_no_market_reading_ranks_itself_inline():
+    import re
+    src = inspect.getsource(__import__("src.ui.views.market_questions_view", fromlist=["x"]))
+    assert not re.search(r"\((?:hl|x|s)\[[^]]+\] *<=? *[^)]+\)\.mean\(\) \* 100", src)
+    assert src.count("where_in_record(") >= 4            # the helper and its three readings
+    engine = inspect.getsource(__import__("src.engine.market_questions", fromlist=["x"]).history_stats)
+    assert "metrics.percentile(" in engine and "<= now" not in engine
