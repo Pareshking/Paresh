@@ -52,7 +52,7 @@ listed in the run report. A file too short for the requested window is refused a
   if R2 is unreadable the file is kept, and the freeze refuses to record a month the file does not cover.
   (Superseded 2 Oct 2026: R2's `nse/prices_daily` now holds NSE's history from 10 Jun 2010, with
   `nse/corporate_actions_history` for 2010 – 2026, for long backtests; `docs/PRICE_PIPELINE.md`.)
-- `--build --cache DIR` rebuilds from `scripts/fetch_nse_history.py` output. A weekend session goes in
+- `--build --cache DIR` rebuilds from a local cache of NSE's daily bundles, as `src/loaders/nse_history.fetch_days` writes it. A weekend session goes in
   `notes.json` `special_sessions`.
 - The config fingerprint includes `prices: nse_as_published`; the ledger records `price_basis`.
   `data/track_record.json` was rebuilt with `--force` (logged in `rebuilds`): monthly returns moved by

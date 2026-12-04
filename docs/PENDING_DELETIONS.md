@@ -65,9 +65,12 @@ Total Market's 751 stocks are within 1% of Screener, so the 2 Dec session cleare
 
 **Removed in round 21 (3 Dec, duplicates):** `src/loaders/index_levels.py` (`nse_benchmarks`, a second reader of `data/benchmarks.csv` that skipped the pack; Market and the Dashboard read `benchmark_store` now, C02-001); `actions_view._session` and `_sessions_between` (`datasets.sessions_between` does the same count, C08-015).
 
+**Owner, 4 Dec 2026: retire the first, second, third and sixth items below.** `fetch_nse_history.py` deleted 4 Dec; the
+other three are workflow edits, after the 1-5 Dec freeze. Still the owner's: the ATR columns, `owner_cleanup`, the evidence files.
+
 **For the owner (keep or delete):**
 - `scripts/fetch_nse_history.py` (C11-018): no workflow runs it, and `nse_collect.py` fills R2 with the same bundles.
-  Recommend deleting it (with `NSE_PRICE_BASIS.md:55`).
+  **Deleted 4 Dec** (owner); `NSE_PRICE_BASIS.md:55` now names the cache `fetch_days` writes.
 - The R2 historical-evidence job (C12-010): it publishes six datasets after each sync, and only the freshness check
   and the manual final acceptance read one of them. Recommend stopping it, unless a reader is planned.
 - `weekly_full_sync.yml` (T04-018): runs only by hand since 24 Nov 2026, and its `FORCE_FULL` went with Yahoo. Retiring it takes its tests with it.
