@@ -35,7 +35,7 @@ from src.engine import backtest_page as bp
 from src.engine import compute_gate
 from src.engine import rebalance_calendar
 from src.engine import portfolio_report as pr
-from src.engine.backtest_export import RunSpec, export_zip, rules_table, trades_table
+from src.engine.backtest_export import RunSpec, export_zip, rules_table, trades_file
 from src.engine.backtester import ATH_MIN_YEARS_RANGE, SESSIONS_PER_MONTH, index_risk, run_backtest
 from src.engine.pipeline import price_fingerprint
 from src.engine.track_record import SHADOWS, TRACK_RECORD_CONFIG
@@ -1293,6 +1293,11 @@ def _derived_key(s: dict, h: dict, bench: pd.Series, stock_cap: float, sector_ca
     return hashlib.md5(repr(parts).encode()).hexdigest()
 
 
+def _trades(res: dict, h: dict) -> pd.DataFrame:
+    """The run's trade table: the one the page shows and the download writes (S264 C04-020, one builder)."""
+    return pr.trades_table(res.get("closed_trades"), res.get("tradebook"), h["close"].index, h["sector_map"])
+
+
 # S220: on a warm session the run itself is a cache hit (0.03 s), but the figures, the trade table and the
 # trade log were rebuilt from it for every reader: 4.6 of 6 s locally, ~3x that live. They are pure functions
 # of the run, so they are kept once per run, like the run. cache_data (a copy per reader), not cache_resource,
@@ -1300,7 +1305,7 @@ def _derived_key(s: dict, h: dict, bench: pd.Series, stock_cap: float, sector_ca
 @st.cache_data(show_spinner=False, ttl=3600, max_entries=8)
 def _derived(key: str, _res: dict, _s: dict, _h: dict, _bench: pd.Series, default: bool) -> tuple[dict, dict]:
     f = gather(_res, _s, _h, _bench, default)
-    trades = pr.trades_table(_res.get("closed_trades"), _res.get("tradebook"), _h["close"].index, _h["sector_map"])
+    trades = _trades(_res, _h)
     spec = history_spec(trades, _res.get("tradebook"), [])
     for line in spec["lines"]:
         line[5] = _reason(line[5])
@@ -1378,7 +1383,7 @@ def _run(s: dict, h: dict, bench: pd.Series, stock_cap: float, sector_cap: float
 def _export(res: dict, s: dict, h: dict, stock_cap: float, sector_cap: float) -> bytes:
     """The download's ZIP: the rules this run followed and every trade it made."""
     eq = pd.Series(res.get("equity_curve")).dropna()
-    trades = trades_table(res.get("closed_trades"))
+    trades = trades_file(_trades(res, h))
     rule_kw = rebalance_rule_kwargs(s["rule"], s.get("hold_cap"))
     rules = rules_table(RunSpec(
         mode="Research run on NSE's long price file", universe=h["name"], benchmark="Nifty 500",

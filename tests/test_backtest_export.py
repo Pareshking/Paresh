@@ -2,7 +2,8 @@
 
 The two files must describe the SAME run, so the trades are checked against the
 engine's independent records (the tradebook, the price frame) and the rules
-against the settings the run was given.
+against the settings the run was given. The trades file is the page's own trade
+table (portfolio_report.trades_table) under its names (S264 C04-020).
 """
 
 import io
@@ -12,13 +13,14 @@ import zipfile
 import pandas as pd
 import pytest
 
+from src.engine import portfolio_report as pr
 from src.engine.backtest_export import (
     COLUMN_NOTES,
     TRADE_COLUMNS,
     RunSpec,
     export_zip,
     rules_table,
-    trades_table,
+    trades_file,
 )
 from src.engine.backtester import run_backtest
 from tests._synthetic import walk
@@ -32,6 +34,11 @@ def _run(tag="exp", **kw):
                 sector_cap=0.6, cost_bps=30.0, buffer_n=6, sector_map=SECTORS)
     args.update(kw)
     return px, run_backtest(tag, px, **args)
+
+
+def _trades(px, res, sectors=SECTORS):
+    """The trades file as the page writes it: from the page's trade table (src/ui/views/backtest_view._trades)."""
+    return trades_file(pr.trades_table(res["closed_trades"], res["tradebook"], px.index, sectors))
 
 
 def _spec(res, **kw):
@@ -48,8 +55,8 @@ def _spec(res, **kw):
 
 def test_one_row_per_position_in_entry_order_with_the_agreed_columns():
     px, res = _run()
-    t = trades_table(res["closed_trades"])
-    assert list(t.columns) == TRADE_COLUMNS
+    t = _trades(px, res)
+    assert list(t.columns) == TRADE_COLUMNS == ["Trade #", *pr.TRADE_FIELDS, "Mark date"]
     assert len(t) == len(res["closed_trades"])
     assert t["Trade #"].tolist() == list(range(1, len(t) + 1))
     assert t["Entry date"].is_monotonic_increasing
@@ -58,34 +65,37 @@ def test_one_row_per_position_in_entry_order_with_the_agreed_columns():
 
 def test_prices_dates_and_returns_agree_with_the_price_frame():
     px, res = _run()
-    t = trades_table(res["closed_trades"])
+    t = _trades(px, res)
     for _, r in t.iterrows():
         entry = px.loc[r["Entry date"], r["Symbol"]]
         assert r["Entry price"] == pytest.approx(entry, abs=1e-3)
-        end_date, end_price = ((r["Mark date"], r["Mark price"]) if r["Status"] == "Open"
-                               else (r["Exit date"], r["Exit price"]))
+        # An open trade's exit price is its mark, as on the page (S264 C04-020; it had a Mark price column).
+        end_date = r["Mark date"] if r["Status"] == "Open" else r["Exit date"]
+        end_price = r["Exit price"]
         assert end_price == pytest.approx(px.loc[end_date, r["Symbol"]], abs=1e-3)
-        assert r["Price return %"] == pytest.approx((end_price / entry - 1) * 100, abs=0.011)
-        assert r["Holding days"] == (pd.Timestamp(end_date) - pd.Timestamp(r["Entry date"])).days
+        assert r["Return %"] == pytest.approx((end_price / entry - 1) * 100, abs=0.011)
+        assert r["Days held"] == (pd.Timestamp(end_date) - pd.Timestamp(r["Entry date"])).days
 
 
 def test_the_fill_is_the_session_after_the_signal_and_open_trades_have_no_exit():
     px, res = _run()
-    t = trades_table(res["closed_trades"])
+    t = _trades(px, res)
     sessions = list(px.index.strftime("%Y-%m-%d"))
     for _, r in t.iterrows():
         assert sessions.index(r["Entry date"]) == sessions.index(r["Entry signal date"]) + 1
         if r["Status"] == "Closed":
             assert sessions.index(r["Exit date"]) == sessions.index(r["Exit signal date"]) + 1
-            assert r["Mark date"] == "" and pd.isna(r["Mark price"])
+            assert r["Mark date"] == ""
         else:
-            assert r["Exit date"] == "" and pd.isna(r["Exit price"]) and r["Mark date"] != ""
+            # The exit price holds the mark, as on the page (S264 C04-020); no exit date or exit signal.
+            assert r["Exit date"] == "" and r["Exit signal date"] == "" and r["Mark date"] != ""
+            assert pd.notna(r["Exit price"])
     assert (t["Status"] == "Open").any() and (t["Status"] == "Closed").any()
 
 
 def test_entry_rank_and_weight_match_the_tradebook_the_engine_kept_separately():
     px, res = _run()
-    t = trades_table(res["closed_trades"])
+    t = _trades(px, res)
     buys = res["tradebook"][res["tradebook"]["Action"].str.contains("BUY")]
     assert len(buys) == len(t)
     for _, r in t.iterrows():
@@ -95,27 +105,27 @@ def test_entry_rank_and_weight_match_the_tradebook_the_engine_kept_separately():
         rank = int(re.search(r"Rank #(\d+)", b.iloc[0]["Reason / Signal"]).group(1))
         assert int(r["Entry rank"]) == rank
         assert r["Entry weight %"] == pytest.approx(b.iloc[0]["Weight %"], abs=1e-3)
-    assert set(t["Sector"]) <= set(SECTORS.values())
+    assert set(t["Industry"]) <= set(SECTORS.values())
 
 
 def test_every_exit_reason_is_one_the_rules_file_explains():
-    _px, res = _run(high_pct=0.8, ema_period=20)
-    t = trades_table(res["closed_trades"])
+    px, res = _run(high_pct=0.8, ema_period=20)
+    t = _trades(px, res)
     rules = rules_table(_spec(res, high_pct=0.8), t)
     explained = [r.split(": ", 1)[1] for r in rules.loc[rules.Section == "Exit rules", "Item"]
                  if r.startswith("Reason: ")]
-    reasons = t.loc[t.Status == "Closed", "Reason for exit"]
+    reasons = t.loc[t.Status == "Closed", "Exit rule"]
     assert len(reasons)
     for text in reasons:
         assert any(text.startswith(k) for k in explained), (text, explained)
     # an exit reason the engine gains tomorrow must be added to the rules file
-    open_reason = t.loc[t.Status == "Open", "Reason for exit"].iloc[0]
-    assert open_reason == "Still held at window close"
+    open_reason = t.loc[t.Status == "Open", "Exit rule"].iloc[0]
+    assert open_reason == "Still held"        # the page's words (S264 C04-020); it read "Still held at window close"
 
 
 def test_rules_state_the_settings_the_run_was_given_not_defaults():
-    _px, res = _run()
-    t = trades_table(res["closed_trades"])
+    px, res = _run()
+    t = _trades(px, res)
     r = rules_table(_spec(res, top_n=4, buffer_n=6, cost_bps=30.0, ema_period=20, high_pct=0.0), t)
     flat = {(a, b): c for a, b, c, _ in r.itertuples(index=False)}
     assert flat[("Entry rules", "2. Trend filter")] == "Close above its 20-session EMA"
@@ -129,8 +139,8 @@ def test_rules_state_the_settings_the_run_was_given_not_defaults():
 
 
 def test_membership_is_described_as_the_run_actually_used_it():
-    _px, res = _run()
-    t = trades_table(res["closed_trades"])
+    px, res = _run()
+    t = _trades(px, res)
     for pit, cur, expect in ((12, 0, "point in time"), (5, 7, "where on record"), (0, 12, "today's list")):
         spec = _spec(res, stats={**res["stats"], "pit_periods": pit, "current_universe_periods": cur})
         rule = rules_table(spec, t)
@@ -139,8 +149,8 @@ def test_membership_is_described_as_the_run_actually_used_it():
 
 
 def test_a_run_with_no_industry_map_and_a_liquidity_floor_says_so():
-    _px, res = _run(sector_map=None)
-    t = trades_table(res["closed_trades"])
+    px, res = _run(sector_map=None)
+    t = _trades(px, res, None)
     r = rules_table(_spec(res, has_industry_map=False, liquidity_floor_cr=5.0), t)
     items = r["Item"].tolist()
     assert "Industry cap on names" not in items
@@ -149,8 +159,8 @@ def test_a_run_with_no_industry_map_and_a_liquidity_floor_says_so():
 
 
 def test_the_zip_holds_two_csv_files_that_read_back_in_excel_encoding():
-    _px, res = _run()
-    t = trades_table(res["closed_trades"])
+    px, res = _run()
+    t = _trades(px, res)
     r = rules_table(_spec(res), t)
     z = zipfile.ZipFile(io.BytesIO(export_zip(r, t)))
     assert sorted(z.namelist()) == ["backtest_rules.csv", "backtest_trades.csv"]
@@ -166,8 +176,9 @@ def test_the_zip_holds_two_csv_files_that_read_back_in_excel_encoding():
 
 def test_no_trades_still_gives_the_rules_and_an_empty_trades_file():
     _px, res = _run()
-    empty = trades_table(pd.DataFrame())
+    empty = trades_file(pr.trades_table(pd.DataFrame(), None, pd.DatetimeIndex([])))
     assert list(empty.columns) == TRADE_COLUMNS and empty.empty
+    assert list(trades_file(None).columns) == TRADE_COLUMNS
     r = rules_table(_spec(res), empty)
     assert r.loc[r.Item == "Trades in trades file", "Value"].iloc[0] == "0"
     z = zipfile.ZipFile(io.BytesIO(export_zip(r, empty)))
@@ -180,7 +191,7 @@ def test_rules_follow_the_keep_rules_ath_rule_and_score_the_run_was_given():
     px, res = _run()
     spec = _spec(res, ema_period=50, high_pct=0.8, ath_pct=0.9, ath_min_years=5.0,
                  exit_ema_period=100, exit_high_pct=0.7, score_method="return")
-    r = rules_table(spec, trades_table(res["closed_trades"]))
+    r = rules_table(spec, _trades(px, res))
     text = {(a, b): c + " " + d for a, b, c, d in r[["Section", "Item", "Value", "Note"]].itertuples(index=False)}
     assert "50-session EMA" in text[("Entry rules", "2. Trend filter")]
     assert "100-session EMA" in text[("Exit rules", "Reason: Trend Breakdown")]
@@ -192,7 +203,7 @@ def test_rules_follow_the_keep_rules_ath_rule_and_score_the_run_was_given():
 
 def test_without_keep_rules_the_exit_rules_repeat_the_buy_rules():
     px, res = _run()
-    r = rules_table(_spec(res, ema_period=50, high_pct=0.8), trades_table(res["closed_trades"]))
+    r = rules_table(_spec(res, ema_period=50, high_pct=0.8), _trades(px, res))
     items = dict(zip(r["Item"], r["Value"]))
     assert "50-session EMA" in items["Reason: Trend Breakdown"]
     assert "80%" in items["Reason: Failed 52W High Filter"]
