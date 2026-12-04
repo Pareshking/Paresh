@@ -518,7 +518,8 @@ def section_lag(sts: list[ip.Style]) -> list:
         rel, dd = ip.weekly(s.rel), ip.weekly(s.from_peak)
         styles.append({"style": s.style, "label": f"{s.name} ÷ {s.parent_name}",
                        "dates": [f"{d:%Y-%m-%d}" for d in rel.index],
-                       "rel": [round(float(v), 2) for v in rel], "dd": [round(float(v), 2) for v in dd.reindex(rel.index)]})
+                       # 4 dp, as the Sectors pairs: the chart prints both to 1 dp and rounds once (S264 C05-041).
+                       "rel": [round(float(v), 4) for v in rel], "dd": [round(float(v), 4) for v in dd.reindex(rel.index)]})
     body = "".join(
         f'<tr><th scope="row">{e(s.style)}</th>{_num(s.from_peak.iloc[-1], 1, "%")}'
         f'<td class="dh-num">{e(sg(s.worst, 1, "%"))}</td>'

@@ -303,8 +303,10 @@ def pair_series(f: ip.Frames, ld: Leads, smap: pd.DataFrame) -> dict[str, dict]:
         if len(j) < 2:
             continue
         j = 100 * j / j.iloc[0]
+        # To 4 dp, which only clears float noise: the chart prints each level and their gap to 1 dp, so 2 dp here rounded
+        # twice (S264 C05-041: a gap of 5.046 read +5.1 from 105.05 against 100.00).
         out[sector] = {"index": f.names.get(key, key), "dates": [f"{d:%Y-%m-%d}" for d in j.index],
-                       "ours": [round(float(v), 2) for v in j["ours"]], "nse": [round(float(v), 2) for v in j["nse"]]}
+                       "ours": [round(float(v), 4) for v in j["ours"]], "nse": [round(float(v), 4) for v in j["nse"]]}
     return out
 
 

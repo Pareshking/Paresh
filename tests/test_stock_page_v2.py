@@ -322,7 +322,7 @@ def test_corporate_actions_come_from_nses_list_one_per_action():
 def test_a_clean_stock_says_nothing_to_correct():
     dc = sl.data_checks(_row(), DAY, [], pd.Timestamp("2024-10-04"))
     texts = [t for _, t in dc.items]
-    assert "More than 126 sessions of prices, so the 52-week high counts" in texts
+    assert "At least 126 sessions of prices, so the 52-week high counts" in texts
     assert "Ranked on all five horizons (1, 3, 6, 9 and 12 months)" in texts
     assert "No split, bonus, rights issue or demerger in NSE’s lists since October 2024" in texts
     assert sl.data_heading(dc).startswith("Nothing to correct")

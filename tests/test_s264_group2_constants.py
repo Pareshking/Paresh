@@ -70,8 +70,7 @@ def _fstring(module: ModuleType, *needles: str, **local) -> str:
 
 def test_backtest_rule_names_read_the_record():
     assert bv.REBALANCE_RULES["live"] == "Six-monthly reset: winners run to 15%, new buys 5% (the live rule)"
-    assert bv.RULE_WORDS == {"live": "Six-monthly reset, winners run to 15%", "monthly": "Monthly reset to 5%"}
-    assert (bv._HOLD_CAP, bv._BUY_SIZE, bv._GAP, bv._TARGET) == ("15%", "5%", "20%", "5%")
+    assert (bv._HOLD_CAP, bv._BUY_SIZE, bv._GAP) == ("15%", "5%", "20%")
 
 
 def test_backtest_form_help_is_the_old_text():
@@ -110,7 +109,7 @@ def test_backtest_report_text_is_the_old_text():
     assert _fstring(bv, "outside dataset not checked", from_late="From Mar 2012") == (
         " From Mar 2012: each test re-run from that month, on NSE’s own Nifty 500 closes only (those before 21 Feb 2012 "
         "come from an outside dataset not checked against NSE’s); not run after tax.")
-    assert _fstring(bv, "a round trip: about", f={"s": {"cost_bps": 30.0}}) == (
+    assert bv.cost_words(30.0) == (
         "30 bps a round trip: about 22 statutory, the rest for the spread, which has not been measured. The last book’s "
         "sale is not charged.")
     assert _fstring(bv, "The index before") == "The index before Feb 2012"

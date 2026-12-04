@@ -48,14 +48,15 @@ def _finite(x) -> float | None:
 
 
 def _missing(x) -> bool:
-    """None, NaN, NaT or an infinite number: a value that is not there."""
+    """None, NaN, NaT, pandas' NA or an infinite number: a value that is not there."""
     if x is None:
         return True
     try:
         if x != x:          # NaN and NaT are not equal to themselves
             return True
     except (TypeError, ValueError):
-        return False
+        # pandas' NA: `NA != NA` is NA, and its truth raises; it read "<NA>" (S264 C06-001).
+        return type(x).__name__ == "NAType"
     return isinstance(x, float) and math.isinf(x)
 
 
