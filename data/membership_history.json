@@ -2153,6 +2153,13 @@
             "HEGRAPHITE"
           ],
           "removed": []
+        },
+        {
+          "date": "2026-12-05",
+          "added": [],
+          "removed": [
+            "HEGRAPHITE"
+          ]
         }
       ]
     },
@@ -6613,6 +6620,13 @@
             "HEGRAPHITE"
           ],
           "removed": []
+        },
+        {
+          "date": "2026-12-05",
+          "added": [],
+          "removed": [
+            "HEGRAPHITE"
+          ]
         }
       ]
     },
@@ -14861,6 +14875,13 @@
         "HEGRAPHITE"
       ],
       "removed": []
+    },
+    {
+      "date": "2026-12-05",
+      "added": [],
+      "removed": [
+        "HEGRAPHITE"
+      ]
     }
   ],
   "aliases": {

@@ -1,45 +1,45 @@
 {
-  "last_synced": "03 Dec 2026, 20:45",
-  "timestamp": "2026-12-03T20:45:09.448537",
-  "total_stocks": 752,
+  "last_synced": "04 Dec 2026, 20:21",
+  "timestamp": "2026-12-04T20:21:52.321548",
+  "total_stocks": 751,
   "indices": {
     "NIFTY 50": {
       "count": 50,
       "status": "Updated",
-      "time": "2026-12-03T20:45:05.296667"
+      "time": "2026-12-04T20:21:50.521715"
     },
     "NIFTY NEXT 50": {
       "count": 50,
       "status": "Updated",
-      "time": "2026-12-03T20:45:05.814008"
+      "time": "2026-12-04T20:21:50.855632"
     },
     "NIFTY MIDCAP 150": {
       "count": 150,
       "status": "Updated",
-      "time": "2026-12-03T20:45:06.397342"
+      "time": "2026-12-04T20:21:51.177127"
     },
     "NIFTY SMALLCAP 250": {
-      "count": 251,
+      "count": 250,
       "status": "Updated",
-      "time": "2026-12-03T20:45:06.942629"
+      "time": "2026-12-04T20:21:51.536667"
     },
     "NIFTY MICROCAP 250": {
       "count": 251,
       "status": "Updated",
-      "time": "2026-12-03T20:45:08.256161"
+      "time": "2026-12-04T20:21:51.853330"
     }
   },
-  "last_attempt": "03 Dec 2026, 20:45",
-  "last_attempt_timestamp": "2026-12-03T20:45:09.448537",
+  "last_attempt": "04 Dec 2026, 20:21",
+  "last_attempt_timestamp": "2026-12-04T20:21:52.321548",
   "last_attempt_fetched": 5,
   "last_attempt_errors": {},
   "last_attempt_ok": true,
   "local_csv_fetched": {
-    "NIFTY 50": "2026-12-03T20:45:09.508462",
-    "NIFTY NEXT 50": "2026-12-03T20:45:09.512721",
-    "NIFTY MIDCAP 150": "2026-12-03T20:45:09.516410",
-    "NIFTY SMALLCAP 250": "2026-12-03T20:45:09.524958",
-    "NIFTY MICROCAP 250": "2026-12-03T20:45:09.538468",
-    "NIFTY TOTAL MARKET": "2026-12-03T20:45:10.396399"
+    "NIFTY 50": "2026-12-04T20:21:52.401423",
+    "NIFTY NEXT 50": "2026-12-04T20:21:52.408975",
+    "NIFTY MIDCAP 150": "2026-12-04T20:21:52.415746",
+    "NIFTY SMALLCAP 250": "2026-12-04T20:21:52.432683",
+    "NIFTY MICROCAP 250": "2026-12-04T20:21:52.460020",
+    "NIFTY TOTAL MARKET": "2026-12-04T20:21:52.832216"
   }
 }

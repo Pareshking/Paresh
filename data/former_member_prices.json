@@ -1,5 +1,5 @@
 {
-  "fetched_on": "2026-12-03",
+  "fetched_on": "2026-12-04",
   "source": "Screener closes, carried on by NSE's adjusted closes after a Screener series stops; NSE closes where Screener has none",
   "by_source": {
     "screener": 269,
@@ -11,7 +11,7 @@
   ],
   "symbols": 392,
   "first_session": "2024-09-30",
-  "last_session": "2026-12-03",
+  "last_session": "2026-12-04",
   "unavailable": [
     "CLNINDIA",
     "DFMFOODS",
