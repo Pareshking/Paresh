@@ -359,7 +359,7 @@ def section_buy(p: Plan) -> list:
                  f'<td class="dh-num">{"–" if b["price"] is None or pd.isna(b["price"]) else _fmt_price(b['price'])}</td>'
                  f'<td class="dh-num ac-wide {tone(m3)}">{_fmt.pct(None if pd.isna(m3) else m3, fraction=False)}</td>'
                  f'<td class="dh-num ac-wide {tone(m6)}">{_fmt.pct(None if pd.isna(m6) else m6, fraction=False)}</td>'
-                 f'<td class="dh-num ac-wide">{"–" if pd.isna(hi) else ("at the high" if hi > -0.05 else _fmt.pct(hi, fraction=False))}</td>'
+                 f'<td class="dh-num ac-wide">{_fmt.from_high(hi)}</td>'
                  f'<td class="dh-num ac-wide">{_fmt.fixed(b["w"], 1, fraction=True)}%</td>'
                  f'<td class="dh-num dh-b">{"–" if b["amount"] is None else _fmt.inr(b["amount"])}</td>'
                  f'<td class="dh-num">{"–" if b["qty"] is None else f"{b['qty']:,}"}</td></tr>')

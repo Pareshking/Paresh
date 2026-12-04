@@ -397,9 +397,8 @@ def _settings_form(weights: tuple[float, ...], liquidity_floor_cr: float, bounds
             cost = st.number_input(
                 "Trading cost (bps a round trip)", min_value=0.0, max_value=300.0,
                 value=float(DEFAULT_TRANSACTION_COST_BPS), step=1.0, key="bt_cost",
-                help=f"{DEFAULT_TRANSACTION_COST_BPS:g} bps: about {STATUTORY_COST_BPS} bps of it is statutory (STT 0.1% each side, stamp duty 0.015% on the "
-                     "buy, exchange and SEBI fees, GST); the rest pays the spread, which has not been "
-                     "measured (S123).")
+                help=f"{DEFAULT_TRANSACTION_COST_BPS:g} bps: about {STATUTORY_COST_BPS} bps of it is statutory: "
+                     f"{_fmt.STATUTORY_CHARGES}. The rest pays the spread, which has not been measured.")
 
             st.markdown("**Rules** · to buy, a stock must pass every buy rule; a holding is kept while it "
                         "passes every keep rule (blank = same as buy)")

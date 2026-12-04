@@ -87,9 +87,10 @@ def test_backtest_form_help_is_the_old_text():
         "Under the six-monthly reset a holding keeps the weight its price moves gave it and is cut back to this only when "
         "it grows past it. 15% is the live rule. The monthly reset puts every holding back to its target each month, so "
         "this setting does not apply to it.")
+    # One sentence on both pages since C08-052 (4 Dec), and no S-number on the page.
     assert _fstring(bv, "bps of it is statutory") == (
-        "30 bps: about 22 bps of it is statutory (STT 0.1% each side, stamp duty 0.015% on the buy, exchange and SEBI "
-        "fees, GST); the rest pays the spread, which has not been measured (S123).")
+        "30 bps: about 22 bps of it is statutory: STT (0.1% on the buy and on the sell), stamp duty (0.015% on the buy), "
+        "and the exchange and SEBI fees with GST on them. The rest pays the spread, which has not been measured.")
     assert _fstring(bv, "The live system uses {int") == "The live system uses 50."
     assert _fstring(bv, "The live system uses {_GAP}") == "The live system uses 20%."
     assert _fstring(bv, "buy rule's {_GAP}") == (
@@ -198,7 +199,7 @@ def test_dashboard_signal_rows_are_the_old_text():
     assert _fstring(dv, "Back to {thin}", thin=thin) == "Back to 40% or below"
     assert _fstring(dv, "50D EMA ·") == "Nifty 500 above the 50D EMA · up 15+ pts in a month: on"
     assert _fstring(dv, "52W high ·", jmp=jmp, near=near) == "Nifty 500 from its 52W high · within 3% after a 5-pt jump: on"
-    assert _fstring(dv, "-point bar") == "under the 1-point bar"
+    assert _fstring(sgt, "-point bar") == "under the 1-point bar"   # the reason moved to signal_tests (C08-043 (b))
     assert _fstring(dv, "differs by at least") == (
         '<p class="dh-note"><b>The test, fixed before looking:</b> a signal passes if momentum’s next-month lead (the '
         "Nifty 500’s top 100 by this site’s score, less the Nifty 500) differs by at least 1 point between months when it "
@@ -270,7 +271,8 @@ def test_indices_text_is_the_old_text():
         "The shaded band is the middle half of weeks on the current basis only (P/E since 31 Mar 2021, P/B since 23 Sep "
         "2024, dividend yield since Feb 2012). Above the band is dearer than three weeks in four. The Nifty 500 is picked "
         "first, not Nifty Total Market, because NSE's P/E for Nifty Total Market starts at its launch, and the Nifty 500's "
-        "line shows the years before the 2021 change of basis.")
+        "line shows the years before the 2021 change of basis. The table lists the latest 520 weeks, ten years; the "
+        "chart has every week.")   # the cap said since C08-056 (b), 4 Dec
 
 
 # ── Same text: Sectors, Market, the header, the Stock page (C09-036, C09-038, C09-025, C05-007, C06-031) ──
@@ -428,7 +430,7 @@ def test_guide_text_is_the_old_text():
                 "<li><b>Caps:</b> a new buy is 5% of the account as it stood at the last reset (a little more\n"
                 "than 5% of today's if the book has fallen since)",
                 "trimmed only above 15%, not back to 5% (see Weighting)",
-                "the buy) take about 22 bps of it;"):
+                "and the exchange and SEBI fees with GST on them take about 22 bps of it;"):   # C08-052, 4 Dec
         assert old in body, old
 
 

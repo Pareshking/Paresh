@@ -100,6 +100,25 @@ def signed(v: float | Decimal, digits: int = 1, plus: bool = True) -> str:
     return f"{sign}{abs(r):.{digits}f}"
 
 
+NEW_HIGH = "New high"
+# The statutory share of a round trip's cost, in one sentence for the Guide and the Backtest (S264 C08-052: the
+# Guide named STT and stamp duty only). With every part it is 22.2 bps at zerodha.com/charges' rates, read 4 Dec
+# 2026: STT 0.1% each side 20, stamp 0.015% 1.5, NSE 0.00307% each side 0.61, SEBI ₹10 a crore 0.02, GST 18% of
+# those fees 0.11; config.STATUTORY_COST_BPS rounds it to 22.
+STATUTORY_CHARGES = ("STT (0.1% on the buy and on the sell), stamp duty (0.015% on the buy), and the exchange and "
+                     "SEBI fees with GST on them")
+
+
+def from_high(v: float) -> str:
+    """How far a price is below its high, in percent: "−3.2%", and "New high" at the high itself (v >= 0).
+
+    The Screener's word and rule (owner, 7 Nov 2026, SCREENER_REQUIREMENTS row 8), one name on every page
+    (S264 C08-056 (a), glossary 14: Indices said "at high" and Actions "at the high", each within 0.05%)."""
+    if _finite(v) is None:
+        return DASH
+    return NEW_HIGH if v >= 0 else f"{signed(v, 1, plus=False)}%"
+
+
 def reads_zero(v: float, digits: int = 1, fraction: bool = False) -> bool:
     """True when v shows as 0.0 at ``digits`` places: the one test for "level" in a sentence (S203 rule 4).
     fraction=True reads v as a share (0.0004 shows as 0.0%). False for a missing value (None, NaN, pd.NA,

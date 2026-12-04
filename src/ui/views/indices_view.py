@@ -28,6 +28,7 @@ KICK = '<p class="dh-kick">{}</p>'
 # of it. The P/E keeps its 3Y and 5Y chips; the calendar years have none.
 PE_RANGE = {"default": "all", "why": "record", "chips": ["3Y", "5Y", "all"]}
 SIZE_RANGE = {"default": "all", "why": "record"}
+VALUE_TABLE_WEEKS = 520   # the value-history table: the latest ten years of weeks, said in its text (S264 C08-056 (b))
 
 IX_CSS = """
 .ix-yr .dh-num{min-width:58px}
@@ -710,7 +711,7 @@ def section_every(f: ip.Frames, rows: dict[str, list[ip.IndexRow]], as_of: pd.Ti
                 dash["From 52W high"] = (mw.not_published() if x.late is not None else mw.index_too_new())
             if x.pe is None:
                 dash["P/E"] = mw.no_pe()
-            hi = "–" if x.from_high is None else ("at high" if abs(x.from_high) < 0.05 else sg(x.from_high, 1, "%"))
+            hi = _fmt.from_high(x.from_high)   # one word at the high on every page (S264 C08-056)
             cells = "".join(_num(x.returns[m], 1, "%") for m in ip.WINDOWS[:-1])
             cells += (_num(x.returns[12], 1, "%") if x.returns[12] is not None or x.late is not None
                       else f'<td class="dh-num dh-muted">{e(mw.since(x.live))}</td>')
@@ -807,11 +808,12 @@ def section_value_history(f: ip.Frames, key: str, kicker: bool = True) -> list:
                   f"The shaded band is the middle half of weeks on the current basis only (P/E since {_fmt.date(ip.PE_FROM)}, P/B since "
                   f"{_fmt.date(PB_BREAKS[1])}, dividend yield since Feb 2012). Above the band is dearer than three weeks in four. "
                   "The Nifty 500 is picked first, not Nifty Total Market, because NSE's P/E for Nifty Total Market starts "
-                  f"at its launch{_tm_from(f)}, and the Nifty 500's line shows the years before the {ip.PE_FROM.year} change of basis.",
+                  f"at its launch{_tm_from(f)}, and the Nifty 500's line shows the years before the {ip.PE_FROM.year} change of basis. "
+                  f"The table lists the latest {VALUE_TABLE_WEEKS} weeks, ten years; the chart has every week.",
                   ["Week", "P/E", "P/B", "Dividend yield, %"],
                   [[f"{d:%Y-%m-%d}", "–" if pd.isna(pe_w.get(d)) else _fmt.fixed(pe_w.get(d), 2),
                     "–" if pd.isna(pb_w.get(d)) else _fmt.fixed(pb_w.get(d), 2), "–" if pd.isna(dy_w.get(d)) else _fmt.fixed(dy_w.get(d), 2)]
-                   for d in list(pe_w.index[::-1])[:520]])]
+                   for d in list(pe_w.index[::-1])[:VALUE_TABLE_WEEKS]])]
     return parts
 
 

@@ -2,6 +2,7 @@
 
 
 ## 2026-12-04
+- Wording (S264, decided by rule, owner to confirm): Indices, Sectors and Actions say "New high" at a 52-week high, as the Screener does, in place of "at high" and "at the high". The Dashboard's foreign-buying row says its state reads the month so far, and a failed signal test names the rule it failed. The Guide and the Backtest name the same statutory charges. Indices says its value table lists the latest 520 weeks. The Screener shows "–" for a missing FFill, not 0.0%.
 - Actions and Portfolio: a stock with no close on the page's day, priced at its last close, carries the Screener's ⏸ beside its name; hover for "No close on 3 Dec 2026; priced at its 30 Nov 2026 close.". The footers of Market, Sectors, the Screener and Actions add "1 on an old close", and Portfolio's table "20 holdings, 1 on an old close", on days with such a stock only (S272, owner 4 Dec "Mark + count"; the clause only when above 0 is decided by rule, owner to confirm).
 - Portfolio: a holding with no price on file reads "–" in Price, Value, P&L and Since entry and is left out of the totals; the page stopped before (S264 C06-011, decided by rule, owner to confirm).
 - Actions: the footer's counts read as on Market, Sectors and the Screener: "1,000 stocks ranked; 0 with a price gap, 1 with a short history." It read "1000 stocks ranked; none with a price gap" (S264 C09-023, decided by rule, owner to confirm). The other three pages read as before; the sentence is now built in one place.

@@ -83,6 +83,22 @@ def run(key: str, name: str, state: pd.Series, lead: pd.Series, claim: str) -> R
                   int(len(d)), (round(halves[0], 2), round(halves[1], 2)), str(d.index[0]), str(d.index[-1]), bool(ok))
 
 
+def fail_reason(test: dict) -> str:
+    """Why a stored test did not pass, as the Dashboard prints it: `run`'s rule read back, the halves first,
+    then the bar (S264 C08-043 (b): the view called every failure that was not a split "under the bar",
+    including two halves that both point against the claim, or a half with no months on or off)."""
+    sign = -1 if test.get("claim") == "weaker" else 1
+    halves = [np.nan if h is None else float(h) for h in (test.get("halves") or [np.nan, np.nan])]
+    if len(halves) != 2 or not all(np.isfinite(h) for h in halves):
+        return "a half of the record has no months on or none off"
+    first, second = (sign * h > 0 for h in halves)
+    if first != second:
+        return "the halves disagree"
+    if not first:
+        return "both halves point the other way"
+    return f"under the {PASS_PTS:g}-point bar"
+
+
 def qualify_cut(qualified: pd.Series) -> float:
     """The "few stocks qualify" line: the bottom quarter of every month-end share in data/momentum_health.csv, in
     the units given. The test and the Dashboard's row both read it here (S264 C08-042: the row once added today's
