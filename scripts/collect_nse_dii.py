@@ -4,8 +4,8 @@
     python scripts/collect_nse_dii.py
 
 NSE's archive publishes a "category-wise turnover" workbook for each session
-(https://nsearchives.nseindia.com/archives/equities/cat/cat_turnover_DDMMYY.xls, about
-two days after the session). Its "Daily" sheet has the day's buy and sell by client
+(/archives/equities/cat/cat_turnover_DDMMYY.xls on NSE's archive hosts, about two days
+after the session; HOSTS says which host is asked first, S274). Its "Daily" sheet has the day's buy and sell by client
 category (banks, insurance companies, mutual funds, AIF, PMS, retail, others); its
 "Historical" sheet has every month since January 2021 for domestic institutions: banks,
 other financial institutions, insurance, mutual funds, the National Pension System, and
@@ -44,7 +44,15 @@ from src.core.http_headers import NSE as NSE_HEADERS  # noqa: E402
 from src.loaders import nse_calendar  # noqa: E402
 
 OUT = ROOT / "data" / "nse_dii.csv"
-URL = "https://nsearchives.nseindia.com/archives/equities/cat/cat_turnover_{d:%d%m%y}.xls"
+# NSE's archive hosts, asked in this order for each workbook (S274). From 4 Dec 2026 nsearchives.nseindia.com answers
+# these workbooks with HTTP 200 and a "This site is not accessible in your region" page, to GitHub's runners and to
+# other US addresses; nsearchives.nseindia.in and archives.nseindia.com serve the file. Checked 4 Dec 2026: the two
+# serve the same bytes for 26 Nov to 2 Dec 2026, and 26, 27 and 30 Nov read the rows the file already held. .in is
+# asked first, as `src/core/nse_web.py` asks www.nseindia.in first (owner, 18 Nov 2026: NSE moved to .in).
+HOSTS = ("https://nsearchives.nseindia.in", "https://archives.nseindia.com", "https://nsearchives.nseindia.com")
+URL = "{host}/archives/equities/cat/cat_turnover_{d:%d%m%y}.xls"
+XLS = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"     # every .xls (an OLE2 file) starts with these eight bytes
+REGION_PAGE = b"not accessible in your region"
 DAILY_CATS = ("Bank", "Insurance Companies", "Mutual Funds")
 FIELDS = ["kind", "period", "buy", "sell", "net", "scope"]
 MONTHS = {m: i for i, m in enumerate(["january", "february", "march", "april", "may", "june", "july",
@@ -55,11 +63,39 @@ class Refused(Exception):
     pass
 
 
+class Unreachable(Exception):
+    """Every host was passed over for one session: the region page, another answer that is not a workbook or a 404, or
+    no answer."""
+
+
 def _get(d: date) -> bytes | None:
+    """The session's workbook from the first host that serves one; None when a host says it is not published.
+
+    A body is a workbook only if it starts with the .xls signature: the region page is HTTP 200 and 18,590 bytes,
+    and passed the old "200 and over 10,000 bytes" test, so pandas was handed HTML and the job stopped with a
+    traceback (4 Dec 2026, run 47435844242). A host that answers 404 has not published the session (or it was a
+    day off: checked 4 Dec on Saturday 29 Nov 2025 and on 3 and 4 Dec 2026, not yet posted, a 3,425-byte page from
+    both .in and archives). Any other answer (the region page, another status or page, no answer) is passed over for the next
+    host; when every host is passed over, Unreachable, so the run fails loudly instead of reading as "nothing
+    published"."""
     import requests
-    r = requests.get(URL.format(d=d), headers=NSE_HEADERS, timeout=30)
-    # A session not yet published (or a holiday) returns a short error page, not a workbook.
-    return r.content if r.status_code == 200 and len(r.content) > 10_000 else None
+    refused = []
+    for host in HOSTS:
+        try:
+            r = requests.get(URL.format(host=host, d=d), headers=NSE_HEADERS, timeout=30)
+        except requests.RequestException as exc:
+            refused.append(f"{host} did not answer ({type(exc).__name__})")
+            continue
+        if r.status_code == 200 and r.content.startswith(XLS):
+            if host != HOSTS[0]:
+                print(f"NSE DII {d:%d %b %Y}: answered by {host}")
+            return r.content
+        if r.status_code == 404:
+            return None
+        why = "its 'not accessible in your region' page" if REGION_PAGE in r.content else \
+            f"HTTP {r.status_code}, {len(r.content):,} bytes, not a workbook"
+        refused.append(f"{host} answered {why}")
+    raise Unreachable(f"{d:%d %b %Y}: " + "; ".join(refused))
 
 
 def parse_daily(sheet: pd.DataFrame) -> tuple[pd.Timestamp, float, float]:
@@ -158,7 +194,11 @@ def main() -> int:
     for d in days_to_ask(start, today):
         if d.strftime("%Y-%m-%d") in have:
             continue
-        raw = _get(d.date())
+        try:
+            raw = _get(d.date())
+        except Unreachable as exc:
+            print(f"::error::NSE DII: no archive host serves the workbook ({exc}); nothing written")
+            return 1
         time.sleep(0.5)
         if raw is None:
             continue
