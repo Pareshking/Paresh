@@ -29,12 +29,12 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _engine_run import record_kwargs  # noqa: E402
 from src.engine import index_universe as iu  # noqa: E402
 from src.engine.backtester import run_backtest  # noqa: E402
 from src.engine.membership import members_on  # noqa: E402
 from src.engine.model_record import record_sector_map  # noqa: E402
-from src.engine.track_record import TRACK_RECORD_CONFIG as cfg  # noqa: E402
-from src.engine.track_record import run_backtest_kwargs  # noqa: E402
 from src.loaders import nse_long  # noqa: E402
 
 INDICES = ["nifty_50", "nifty_next_50", "nifty_100", "nifty_midcap_150", "nifty_smallcap_250",
@@ -56,7 +56,7 @@ def run(close, bench, key: str, skip: int, cols: list[str] | None = None, start:
     frame = close.loc[:, cols].astype("float64")
     res = run_backtest(
         f"skipuni_{key}_{skip}_{len(cols)}_{hash(tuple(cols))}", frame,
-        **run_backtest_kwargs({**cfg, "score_skip": skip}),
+        **record_kwargs(score_skip=skip),
         sector_map=record_sector_map(cols), _benchmark_close=bench,
         backtest_months=(pd.Period(frame.index[-1], "M") - start).n, _membership=mem,
         stateful_history=True, history_start=start.start_time, _actions=[])

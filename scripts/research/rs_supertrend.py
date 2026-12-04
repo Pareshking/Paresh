@@ -6,8 +6,11 @@ RS = a stock's adjusted close / the Nifty 500 close. Supertrend on RS uses a CLO
 Supertrend a charting site draws. Bullish = trend +1 at the month-end signal close.
 
 Fixed BEFORE any result was read (so a good-looking variant cannot be picked afterwards):
-  baseline  the record's rules (TRACK_RECORD_CONFIG), Nifty 500 as it stood, Jan 2010 to date, monthly
-            reset, 30 bps: the same run as let_winners_run.py "history / reset to 5%".
+  baseline  the record's rules (track_record.run_backtest_kwargs, through _engine_run.record_kwargs), Nifty 500
+            as it stood, Jan 2010 to date, 30 bps: the monthly reset and the 52-week high over the last 252
+            sessions up to the 30 Nov 2026 signal, the six-monthly reset and the rolling 365 days from it
+            (S264 C14-003: it read the rolling 365 days for every month). Up to that signal it is the same run
+            as let_winners_run.py "history / reset to 5%".
   gates     read at the signal close only (the engine rebalances monthly):
             entry = a name can be BOUGHT only if bullish; exit = a held name is SOLD if it turns bearish;
             both  = entry and exit.
@@ -28,12 +31,12 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _engine_run import record_kwargs  # noqa: E402
 from research_common import PASS_GAIN, clears, months_back  # noqa: E402
 from src.engine import index_universe as iu  # noqa: E402
 from src.engine.backtester import run_backtest  # noqa: E402
 from src.engine.metrics import drawdown  # noqa: E402
 from src.engine.model_record import record_sector_map  # noqa: E402
-from src.engine.track_record import TRACK_RECORD_CONFIG as cfg  # noqa: E402
 
 START = "2010-01-01"
 HALF = pd.Timestamp("2018-01-01")
@@ -95,13 +98,10 @@ def run(close, bench, gate=None, mode="both", index_key="nifty_500", start=START
     while hasattr(fn, "__wrapped__"):
         fn = fn.__wrapped__
     g = gate.loc[:, [c for c in cols if c in gate.columns]] if gate is not None else None
-    kw = dict(top_n=cfg["top_n"], rebal_freq=21, ema_period=cfg["ema_period"],
-              high_pct=cfg["high_pct"], weight_method=cfg["weight_method"], config_weights=cfg["config_weights"],
-              cost_bps=cfg["cost_bps"], buffer_n=cfg["buffer_n"], stock_cap=cfg["stock_cap"],
-              sector_cap=cfg["sector_cap"], sector_map=record_sector_map(cols), _benchmark_close=bench,
+    kw = dict(record_kwargs(), sector_map=record_sector_map(cols), _benchmark_close=bench,
               backtest_months=months, _membership=membership, stateful_history=True,
               history_start=pd.Timestamp(start), _actions=[], extra_gate=g, extra_gate_mode=mode)
-    kw.update(extra)
+    kw.update(extra)     # a caller's research settings (top_n, buffer_n, exit_ema_period, score_skip, ...)
     return fn("rs-test", frame, **kw)
 
 

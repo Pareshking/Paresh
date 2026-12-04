@@ -11,7 +11,7 @@ import inspect
 from pathlib import Path
 
 from src.engine.backtester import run_backtest
-from src.engine.track_record import TRACK_RECORD_CONFIG
+from src.engine.track_record import TRACK_RECORD_CONFIG, run_backtest_kwargs
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -31,12 +31,14 @@ def test_no_live_setting_is_typed():
 
 
 def test_the_sweeps_live_settings_are_the_records():
+    """LIVE is the record's run_backtest arguments in full, the weights apart (S264 C14-003: nine picked by name
+    left out the record's forward-dated rules, high_rule_from among them)."""
     from scripts.research import lookback_sweep as ls
     from scripts.research import regime_sweep as rs
-    for k, v in ls.LIVE.items():
-        want = (inspect.signature(run_backtest).parameters["score_method"].default if k == "score_method"
-                else TRACK_RECORD_CONFIG[k])
-        assert v == want, k
+    want = {k: v for k, v in run_backtest_kwargs(TRACK_RECORD_CONFIG).items() if k != "config_weights"}
+    want["score_method"] = inspect.signature(run_backtest).parameters["score_method"].default
+    assert want == ls.LIVE
+    assert ls.LIVE["high_rule_from"] == TRACK_RECORD_CONFIG["high_rule_from"]
     assert tuple(TRACK_RECORD_CONFIG["config_weights"]) == ls.LIVE_WEIGHTS
     assert rs.settings(rs.LIVE_COMBO) == ls.LIVE
 

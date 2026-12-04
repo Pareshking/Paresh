@@ -23,11 +23,12 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _engine_run import record_kwargs  # noqa: E402
 from src.engine import index_universe as iu  # noqa: E402
 from src.engine.backtester import run_backtest  # noqa: E402
 from src.engine.metrics import max_drawdown  # noqa: E402
 from src.engine.model_record import record_sector_map  # noqa: E402
-from src.engine.track_record import TRACK_RECORD_CONFIG as cfg  # noqa: E402
 from src.loaders import nse_long  # noqa: E402
 
 START = pd.Period("2010-01", "M")
@@ -56,18 +57,9 @@ def run(close: pd.DataFrame, bench: pd.Series, skip: int) -> dict:
     frame = close.loc[:, cols].astype("float64")
     months = (pd.Period(frame.index[-1], "M") - START).n
     res = run_backtest(
-        f"score_skip_{skip}", frame, top_n=cfg["top_n"], rebal_freq=21, ema_period=cfg["ema_period"],
-        high_pct=cfg["high_pct"], weight_method=cfg["weight_method"], config_weights=cfg["config_weights"],
-        cost_bps=cfg["cost_bps"], buffer_n=cfg["buffer_n"], stock_cap=cfg["stock_cap"],
-        sector_cap=cfg["sector_cap"], sector_map=record_sector_map(cols), _benchmark_close=bench,
-        backtest_months=months, _membership=membership, stateful_history=True,
-        history_start=START.start_time, _actions=[],
-        members_only_scoring_from=cfg.get("members_only_scoring_from"), high_rule_from=cfg.get("high_rule_from"),
-        ema_warmup_from=cfg.get("ema_warmup_from"),
-        hold_cap=cfg.get("hold_cap"), hold_cap_from=cfg.get("hold_cap_from"),
-        buy_size=cfg.get("buy_size"),
-        weight_reset_months=tuple(cfg.get("weight_reset_months") or ()) or None,
-        score_skip=skip)
+        f"score_skip_{skip}", frame, **record_kwargs(score_skip=skip), sector_map=record_sector_map(cols),
+        _benchmark_close=bench, backtest_months=months, _membership=membership, stateful_history=True,
+        history_start=START.start_time, _actions=[])
     eq = pd.Series(res["equity_curve"]).dropna()
     eq.index = pd.DatetimeIndex(eq.index)
     me = eq.resample("ME").last()
