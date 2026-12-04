@@ -69,7 +69,7 @@ def test_window_return_reads_an_unsorted_series_with_holes():
     ("2026-10-12", "2026-10-30", 13),          # over Dussehra, 20 Oct
     ("2026-10-12 15:40", "2026-10-30", 13),    # an as_of with a time of day
     ("2026-10-19", "2026-10-21", 1),
-    ("2026-11-06", "2026-11-11", 2),           # Diwali-Balipratipada, 10 Nov, and a weekend
+    ("2026-11-06", "2026-11-11", 3),           # Diwali-Balipratipada, 10 Nov, and 8 Nov's Muhurat (S264 C02-017)
     ("2026-12-24", "2026-12-28", 1),           # Christmas and a weekend
     ("2026-12-03", "2026-12-03", 0),
     ("2026-12-30", "2026-12-03", 0),
