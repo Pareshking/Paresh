@@ -23,9 +23,11 @@ import streamlit as st
 from src.core.config import (DAYS_PER_YEAR, DEFAULT_LOOKBACK_WEIGHTS, DEFAULT_SECTOR_CAP, DEFAULT_STOCK_CAP,
                               DEFAULT_TRANSACTION_COST_BPS, HIGH_52W_MIN_OBSERVATIONS, MOMENTUM_WINDOWS,
                               RISK_FREE_RATE, SESSIONS_PER_YEAR)
-from src.engine.metrics import (annual_volatility, cagr, calendar_years, drawdown, hit_rate, sharpe,
+from src.engine.metrics import (a_year_rate, annual_volatility, calendar_years, drawdown, hit_rate, sharpe,
                                 sortino)
-from src.engine.calendar_momentum import anchor_frame, period_sharpe_at, winsorised_z
+from src.engine.calendar_momentum import (
+    GAP_RETURNS_FROM, anchor_frame, daily_log_returns, gap_log_returns, period_sharpe_at, winsorised_z,
+)
 from src.engine.corporate_actions import adjust_prices
 from src.engine import compute_gate, liquidity, rebalance_calendar
 from src.engine.membership import members_on
@@ -40,6 +42,24 @@ ATH_MIN_YEARS_RANGE: tuple[float, float] = (0.0, 30.0)
 
 
 DEFAULT_BACKTEST_MONTHS: int = 6
+
+# The unit of every percent-like column in the tables run_backtest returns (S264 C04-050; owner, round 8:
+# "keep the names, add a unit table", since frozen scripts read these tables by name). The words are
+# src.ui.theme.percent_unit's: "fraction" holds 0.052 for 5.2%; "scaled" already holds 5.2. A "%" in a
+# name does not say which: "Return %" is a fraction and "Weight %" is scaled.
+COLUMN_UNITS: dict[str, dict[str, str]] = {
+    "monthly": {
+        "Strategy Net": "fraction",
+        "Benchmark": "fraction",
+        "Alpha vs Benchmark": "fraction",
+        "Turnover %": "scaled",
+        "Cost Drag %": "scaled",
+    },
+    "tradebook": {"Return %": "fraction", "Weight %": "scaled"},
+    "closed_trades": {"Return %": "fraction", "Entry Weight %": "scaled"},
+    "live_book": {"Return %": "fraction", "MTD %": "fraction", "Weight %": "scaled", "Entry Weight %": "scaled"},
+    "month_changes": {"Return %": "fraction", "Weight %": "scaled"},
+}
 
 
 def _rolling_high_at(prices: pd.DataFrame, idx: int, legacy: bool = False) -> pd.Series:
@@ -579,7 +599,7 @@ def _step_portfolio_allocation(
     return full_w, turnover_period, friction_drag
 
 
-def _hold_cap_on(hold_cap: float | None, hold_cap_from: str | None, signal) -> bool:
+def hold_cap_on(hold_cap: float | None, hold_cap_from: str | None, signal) -> bool:
     """Whether the let-winners-run rule governs the rebalance struck at `signal`."""
     if hold_cap is None:
         return False
@@ -809,12 +829,14 @@ def _calculate_backtest_metrics(
     # to its last day (owner, 21 Nov 2026, Backtest decision D). It used to be
     # n_days / 252, but NSE averaged about 248 sessions a year over 2010-26, so the
     # 2010 run's "a year" read 18.87% where the Guide, from calendar time, said
-    # 18.56% for the same run. Under a year the figure still scales a part-year up;
-    # `window_years` travels beside it so no caller shows it without knowing that.
+    # 18.56% for the same run. Under a year there is no rate a year: GIPS, "Returns
+    # for periods of less than one year must not be annualized" (S264 C04-023, the
+    # rule C05-002 gave the record and `backtest_page.a_year` the page), so the three
+    # figures and the Calmar built on them are NaN and the page reads "–".
     window_years = calendar_years(eq_strat_net.index[0], eq_strat_net.index[-1])
-    cagr_net = cagr(total_s_net, window_years)
-    cagr_gross = cagr(total_s_gross, window_years)
-    cagr_bench = cagr(total_b, window_years) if has_benchmark else float("nan")
+    cagr_net = a_year_rate(total_s_net, window_years)
+    cagr_gross = a_year_rate(total_s_gross, window_years)
+    cagr_bench = a_year_rate(total_b, window_years) if has_benchmark else float("nan")
 
     strat_daily_s = pd.Series(strat_net_daily)
     # Population SD (ddof=0), as everywhere else on the site: one convention
@@ -923,10 +945,8 @@ def _calculate_backtest_metrics(
         index_risk(eq_bench) if has_benchmark else (float("nan"),) * 3
     )
 
-    # Numerator annualised, denominator observed over `window_years`. Over a
-    # six-month window that is not a Calmar ratio in the sense anyone quotes,
-    # because a half-year cannot contain a year's worth of drawdown. Reported
-    # with the window attached so it is read as what it is.
+    # Numerator annualised, denominator observed over `window_years`; under a year
+    # the numerator is NaN, so is the ratio (a half-year cannot hold a year's fall).
     calmar_ratio = float(cagr_net / abs(max_dd)) if abs(max_dd) > 0 else float("nan")
     avg_turnover = float(monthly_df["Turnover %"].mean()) if not monthly_df.empty else 0.0
     tot_cost_drag = total_s_gross - total_s_net
@@ -1018,9 +1038,13 @@ def _warmup_cutoff_rows(prices: pd.DataFrame, min_prints: int) -> np.ndarray:
 
 
 def _signal_scores(prices, log_ret, idx, windows, weights, *, anchor, metric, members,
-                   on, members_from):
+                   on, members_from, gap_ret=None, gap_from=None):
     """The composite z-score at one signal, among the day's members once the
-    members-only rule applies (MEMBERS_ONLY_SCORING_FROM), else the whole frame."""
+    members-only rule applies (MEMBERS_ONLY_SCORING_FROM), else the whole frame.
+    From `gap_from` (GAP_RETURNS_FROM) the volatility reads `gap_ret`, the returns
+    across a hole (S264 C04-031); before it, `log_ret`, so a frozen month replays."""
+    if gap_ret is not None and gap_from and pd.Timestamp(on).normalize() >= pd.Timestamp(gap_from):
+        log_ret = gap_ret
     if (members is not None and members_from
             and pd.Timestamp(on).normalize() >= pd.Timestamp(members_from)):
         cols = members[members.astype(bool)].index.intersection(prices.columns)
@@ -1046,6 +1070,7 @@ def run_backtest(
     stock_cap: float = DEFAULT_STOCK_CAP,
     sector_cap: float = DEFAULT_SECTOR_CAP,
     sector_map: dict[str, str] | None = None,
+    sector_before: dict[str, dict[str, str]] | None = None,
     cost_bps: float = DEFAULT_TRANSACTION_COST_BPS,
     buffer_n: int | None = None,
     _benchmark_close: pd.Series | None = None,
@@ -1064,6 +1089,7 @@ def run_backtest(
     ath_min_years: float = 3.0,
     members_only_scoring_from: str | None = MEMBERS_ONLY_SCORING_FROM,
     ema_warmup_from: str | None = EMA_WARMUP_FROM,
+    gap_returns_from: str | None = GAP_RETURNS_FROM,
     high_rule_from: str | None = None,
     hold_cap: float | None = None,
     hold_cap_from: str | None = None,
@@ -1077,6 +1103,13 @@ def run_backtest(
     """
     Executes a walk-forward momentum backtest with zero look-ahead bias and friction modeling.
 
+    The percent-like columns of the returned tables mix fractions and percents under "%" names;
+    COLUMN_UNITS says which is which.
+    ``sector_before``: {date: {symbol: the industry it was capped under before that date}}, for each
+    date a TradingView label changed (backtest_page.industry_history; S264 C10-047). The cap at a
+    signal dated before a change groups by the label in force then; ``sector_map`` (today's labels)
+    governs every other signal and every Sector/Industry column shown. None or {} is today's map
+    for every signal, as before.
     ``ath_min_years``: see _ath_trusted below.
     ``score_method`` "sharpe" (the live system) or "return" (each window's
     plain log return, same windows and anchors). ``ath_pct``, when set, also
@@ -1196,7 +1229,11 @@ def run_backtest(
     # holed session made BOTH that day's and the next day's return NaN, so the
     # move across the hole was never booked at all.
     prices_ff = prices.ffill()
-    log_ret = np.log(prices / prices.shift(1).replace(0, np.nan))
+    log_ret = daily_log_returns(prices)
+    # The scorer's returns across a hole (S264 C04-031), for the signals from gap_returns_from on; built only when
+    # the run reaches that date. The weights (inverse volatility) keep the daily returns.
+    gap_ret = (gap_log_returns(prices) if gap_returns_from and len(prices.index)
+               and pd.Timestamp(prices.index[-1]).normalize() >= pd.Timestamp(gap_returns_from) else None)
 
     benchmark_level: pd.Series | None = None
     if benchmark_input is None or benchmark_input.empty:
@@ -1322,6 +1359,17 @@ def run_backtest(
     closed_trades: list[dict[str, Any]] = []
     open_positions: dict[str, dict[str, Any]] = {}
     sec_map = sector_map or {}
+    # The map the industry cap reads at each signal (S264 C10-047): today's, or, before a recorded
+    # TradingView change, the labels in force then. Each change's map is whole (every name that
+    # differs from today's), so the earliest change after the signal answers alone.
+    _cap_before = sorted(((pd.Timestamp(k), {**sec_map, **v}) for k, v in (sector_before or {}).items()
+                          if sec_map and v), key=lambda kv: kv[0])
+
+    def _cap_map(day: pd.Timestamp) -> dict[str, str]:
+        for since, labels in _cap_before:
+            if pd.Timestamp(day) < since:
+                return labels
+        return sec_map
 
     prev_weights = pd.Series(0.0, index=prices.columns)
     # The fill `prev_weights` was struck at, so the next fill knows how far the
@@ -1388,6 +1436,7 @@ def run_backtest(
         # preferentially buys exactly those, so today's list applied to a past
         # month lets the strategy hold what it could not have known to hold.
         idx_mask = _index_mask(_membership, prices.columns, _member_day(start_idx))
+        cap_map = _cap_map(dates[start_idx])
         if idx_mask is not None:
             valid &= idx_mask
             if (not stateful_history) or _held_from(start_idx) >= window_start:
@@ -1414,6 +1463,7 @@ def run_backtest(
             prices, log_ret, max(start_idx - score_skip, 0), WINDOWS, norm_w,
             anchor=prices_anchor, metric=score_method, members=idx_mask,
             on=dates[start_idx], members_from=members_only_scoring_from,
+            gap_ret=gap_ret, gap_from=gap_returns_from,
         )
         score = composite_score[valid & composite_score.notna()]
 
@@ -1427,14 +1477,14 @@ def run_backtest(
         # ── Buffer Zone Selection (Turnover Reduction) ───────────────────────
         holdings = _select_holdings(
             full_ranked, prev_holdings, top_n, effective_buffer,
-            sector_map=sec_map or None,
-            max_per_sector=sector_slots(top_n, stock_cap, sector_cap) if sec_map else None,
+            sector_map=cap_map or None,
+            max_per_sector=sector_slots(top_n, stock_cap, sector_cap) if cap_map else None,
         )
 
         # ── Portfolio Weighting ──────────────────────────────────────────────
         wts = _compute_weights(
             holdings, log_ret, start_idx, weight_method,
-            sector_map=sec_map, stock_cap=stock_cap, sector_cap=sector_cap,
+            sector_map=cap_map, stock_cap=stock_cap, sector_cap=sector_cap,
         )
         if wts.attrs.get("scheme_neutralised") and (
             (not stateful_history) or _held_from(start_idx) >= window_start
@@ -1467,15 +1517,15 @@ def run_backtest(
                 fy = held_dt.year if held_dt.month >= 4 else held_dt.year - 1
                 if fy != base_fy:
                     base_acct, base_fy = acct, fy
-        if _hold_cap_on(hold_cap, hold_cap_from, dates[start_idx]):
+        if hold_cap_on(hold_cap, hold_cap_from, dates[start_idx]):
             if buy_size is not None and not reset_now:
                 wts = _fixed_buys(wts, standing_weights, prev_holdings, hold_cap,
-                                  buy_size * base_acct / acct, sec_map or None, sector_cap)
+                                  buy_size * base_acct / acct, cap_map or None, sector_cap)
             elif buy_size is not None:
                 pass                     # a scheduled reset: every holding back to its target
             else:
                 wts = _let_winners_run(wts, standing_weights, prev_holdings, hold_cap,
-                                       sec_map or None, sector_cap)
+                                       cap_map or None, sector_cap)
         full_w, turnover_period, friction_drag = _step_portfolio_allocation(
             wts, standing_weights, prices.columns, cost_bps
         )
@@ -1509,8 +1559,8 @@ def run_backtest(
                 exit_ema_period or ema_period, exit_high_pct or high_pct, effective_buffer,
                 index_mask=idx_mask, liq_mask=liq_mask, signal_date=dates[start_idx],
                 near_ath=keep_ath, ath_pct=exit_ath_pct or ath_pct,
-                new_book=holdings, sector_map=sec_map or None,
-                max_per_sector=sector_slots(top_n, stock_cap, sector_cap) if sec_map else None,
+                new_book=holdings, sector_map=cap_map or None,
+                max_per_sector=sector_slots(top_n, stock_cap, sector_cap) if cap_map else None,
             )
 
             pos = open_positions.pop(s, None)
@@ -1876,6 +1926,7 @@ def run_backtest(
             prices, log_ret, max(rebal_idx - score_skip, 0), WINDOWS, norm_w,
             anchor=prices_anchor, metric=score_method, members=p_idx_mask,
             on=prices.index[rebal_idx], members_from=members_only_scoring_from,
+            gap_ret=gap_ret, gap_from=gap_returns_from,
         )
         p_ranked = p_score[p_valid & p_score.notna()].sort_values(ascending=False)
         live_ranks = {s: p_ranked.index.get_loc(s) + 1 for s in p_ranked.index}
@@ -1887,19 +1938,20 @@ def run_backtest(
         rebal_signal_dt = prices.index[rebal_idx]
         fill_idx = rebal_idx + 1
         rebal_fill_dt = prices.index[fill_idx]
+        p_cap_map = _cap_map(rebal_signal_dt)
 
         new_holdings = _select_holdings(
             p_ranked, prev_holdings, top_n, effective_buffer,
-            sector_map=sec_map or None,
-            max_per_sector=sector_slots(top_n, stock_cap, sector_cap) if sec_map else None,
+            sector_map=p_cap_map or None,
+            max_per_sector=sector_slots(top_n, stock_cap, sector_cap) if p_cap_map else None,
         ) if not p_ranked.empty else []
         new_wts = _compute_weights(
             new_holdings, log_ret, rebal_idx, weight_method,
-            sector_map=sec_map, stock_cap=stock_cap, sector_cap=sector_cap,
+            sector_map=p_cap_map, stock_cap=stock_cap, sector_cap=sector_cap,
         )
         # The pending rebalance follows the same rule as the loop above, so
         # Actions and Portfolio show the weights the record will strike.
-        if _hold_cap_on(hold_cap, hold_cap_from, rebal_signal_dt):
+        if hold_cap_on(hold_cap, hold_cap_from, rebal_signal_dt):
             standing_p = _drift_holdings(prev_weights, prices_ff, prev_fill_idx, fill_idx)
             if buy_size is not None:
                 # The pending fill under the record's rule: a full reset at a
@@ -1911,10 +1963,10 @@ def run_backtest(
                 reset_p = bool(weight_reset_months) and rebal_signal_dt.month in weight_reset_months
                 if not reset_p:
                     new_wts = _fixed_buys(new_wts, standing_p, prev_holdings, hold_cap,
-                                          buy_size * base_acct / acct_p, sec_map or None, sector_cap)
+                                          buy_size * base_acct / acct_p, p_cap_map or None, sector_cap)
             else:
                 new_wts = _let_winners_run(new_wts, standing_p, prev_holdings, hold_cap,
-                                           sec_map or None, sector_cap)
+                                           p_cap_map or None, sector_cap)
 
         sold = [s for s in prev_holdings if s not in new_holdings]
         bought = [s for s in new_holdings if s not in prev_holdings]
@@ -1942,8 +1994,8 @@ def run_backtest(
                         index_mask=p_idx_mask, liq_mask=p_liq,
                         signal_date=prices.index[rebal_idx],
                         near_ath=p_keep_ath, ath_pct=exit_ath_pct or ath_pct,
-                        new_book=new_holdings, sector_map=sec_map or None,
-                        max_per_sector=sector_slots(top_n, stock_cap, sector_cap) if sec_map else None,
+                        new_book=new_holdings, sector_map=p_cap_map or None,
+                        max_per_sector=sector_slots(top_n, stock_cap, sector_cap) if p_cap_map else None,
                     ),
                 }
             )

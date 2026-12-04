@@ -47,7 +47,25 @@ def record_sector_map(symbols, system: str | None = None) -> dict[str, str]:
     backtest read: the NSE index file's industry, TradingView mapped onto it
     for names that have left the index.
     """
+    from src.engine.backtest_page import industry_map
+
     syms = [str(s) for s in symbols]
+    return industry_map(syms, _record_lists(syms, system))[0]
+
+
+def record_sector_history(symbols, system: str | None = None,
+                          now: dict[str, str] | None = None) -> dict[str, dict[str, str]]:
+    """run_backtest's `sector_before` for the record: the labels each month's signal capped under
+    before a recorded TradingView change (backtest_page.industry_history, S264 C10-047). `now` is
+    record_sector_map's answer when the caller holds it. {} until the first change is recorded."""
+    from src.engine.backtest_page import industry_history
+
+    syms = [str(s) for s in symbols]
+    return industry_history(syms, _record_lists(syms, system), now)
+
+
+def _record_lists(syms: list[str], system: str | None) -> dict[str, str]:
+    """The record's industries from today's lists, before the leavers' (industry_map adds those)."""
     idx = pd.read_csv(_pack(former_members.INDEX_FILE))
     idx.columns = [str(c).strip() for c in idx.columns]
     nse = dict(zip(idx["Symbol"].astype(str), idx["Industry"].astype(str)))
@@ -62,9 +80,8 @@ def record_sector_map(symbols, system: str | None = None) -> dict[str, str]:
         out.update({s: listed[s] for s in syms if s not in out and s in listed})
     # NSE's own past sector, then TradingView's vote, then a group of its own (owner, 2 Dec 2026, S263 C-F3/F4:
     # one map with the Backtest's; the vote was right for 65% of leavers, and 208 of the Nifty 500's 1,109 names
-    # since 2010 were capped together as one "Other").
-    from src.engine.backtest_page import industry_map
-    return industry_map(syms, out)[0]
+    # since 2010 were capped together as one "Other"): industry_map, in the two callers above.
+    return out
 
 
 def _benchmark_key(benchmark_close: pd.Series | None, start: pd.Period) -> str:
@@ -209,6 +226,9 @@ def record_run_uncached(adj_close: pd.DataFrame, benchmark_close: pd.Series | No
         prices,
         **run_backtest_kwargs(cfg),
         sector_map=record_sector_map(prices.columns, system),
+        # The labels in force at each signal before a recorded TradingView change, as the freeze
+        # passes them (S264 C10-047); {} until the first change, so every month as before.
+        sector_before=record_sector_history(prices.columns, system),
         _benchmark_close=benchmark_close,
         backtest_months=months,
         _membership=membership,

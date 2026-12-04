@@ -56,7 +56,7 @@ from src.engine.track_record import (  # noqa: E402
     summary_stats,
 )
 from src.engine import systems  # noqa: E402
-from src.engine.model_record import record_sector_map  # noqa: E402
+from src.engine.model_record import record_sector_history, record_sector_map  # noqa: E402
 from src.engine.extra_universe import SYSTEM_750, SYSTEM_1000, SYSTEM_NANO, SYSTEMS  # noqa: E402
 from src.engine.systems import unpriced_members  # noqa: E402,F401  (also read as utr.unpriced_members)
 from src.engine import membership as membership_mod  # noqa: E402
@@ -160,7 +160,7 @@ def _code_sha() -> str:
 def _archive_months(added, ledger, *, system_key, as_of, frame, benchmark, membership,
                     store_bytes, store_source, kwargs, sector_map, actions, backtest_months,
                     cfg, fingerprint, result, force, publish=True, publisher=None,
-                    books_path=None):
+                    books_path=None, sector_before=None):
     """Build and publish one evidence bundle per added month (S185); return the books.
 
     Raises on any failure, before anything is written. On success each added
@@ -189,7 +189,7 @@ def _archive_months(added, ledger, *, system_key, as_of, frame, benchmark, membe
             data = freeze_bundle.build(
                 system=system_key, month=month, as_of=as_of, frame=frame, benchmark=benchmark,
                 membership=membership, screener_store=store_bytes, screener_source=store_source,
-                kwargs=kwargs, sector_map=sector_map, actions=list(actions or []),
+                kwargs=kwargs, sector_map=sector_map, sector_before=sector_before, actions=list(actions or []),
                 backtest_months=backtest_months, cfg=cfg, fingerprint=fingerprint(period),
                 results={"strategy": float(strat.loc[period]),
                          "benchmark": float(bench.loc[period]) if period in bench.index else None,
@@ -220,9 +220,6 @@ def main() -> int:
                          f"(750, from Nov 2026); or one of: {', '.join(SHADOWS)}")
     ap.add_argument("--ledger", default=None,
                     help="defaults to the system's own ledger")
-    ap.add_argument("--extra-prices", default=None,
-                    help="ignored; no workflow passes it (checked 2 Dec 2026), kept only so "
-                         "an older call still parses")
     ap.add_argument("--indices", nargs="+", default=["NIFTY TOTAL MARKET"])
     ap.add_argument(
         "--period",
@@ -335,44 +332,43 @@ def main() -> int:
     # The index's former members need prices too, or the record is scored
     # against survivors only (data/former_member_prices.parquet, kept by
     # scripts/sync_former_member_prices.py).
-    basis = args.prices
-    if basis in ("screener", "nse"):
-        # Screener's closes, as on the live ranking (owner, 2026-10-01); NSE's closes as
-        # published, adjusted only for splits, bonuses and demergers, fill what Screener
-        # lacks. No Yahoo tier since 2 Oct 2026, and the corporate-action log is not
-        # applied to these series (actions = [] below).
-        nse, info = nse_prices.basis_frame(adj_close, membership, months=months,
-                                           screener=store if basis == "screener" else None)
-        if nse is None:
-            print(f"✗ price basis unavailable ({info.get('why')}); refusing to freeze "
-                  "months on a different basis under the NSE fingerprint (there is no other "
-                  "basis: Yahoo was retired on 2 Oct 2026)")
-            return 1
-        if basis == "screener" and info["basis"] != nse_prices.BASIS_SCREENER:
-            print("✗ Screener's store is unavailable; refusing to freeze months on another basis "
-                  "under the Screener fingerprint (use --prices nse to choose NSE deliberately)")
-            return 1
-        cfg["prices"] = info["basis"]
-        print(f"→ prices: {info['basis']}"
-              + (f" ({info.get('share_of_cells_from_screener', 0):.0%} of cells from Screener; NSE only: "
-                 f"{len(info.get('base_only_names', []))} names)" if info.get("screener") else "")
-              + f"; NSE file {info['symbols_priced']} of {info['symbols_wanted']} "
-              f"names, sessions to {info['last_session_on_file']} on file "
-              f"(frame to {info['frame_last_session']}); from the other source: "
-              f"{', '.join(info['other_source_names'] + info['other_source_history']) or 'none'}")
-        # A frozen month needs NSE's own closes through its last session, not the other
-        # source's moves carried over a gap: refuse a file that lags it by days.
-        if pd.Timestamp(info["last_session_on_file"]) < as_of - pd.Timedelta(days=3):
-            print(f"✗ the NSE file ends {info['last_session_on_file']}, behind the price data "
-                  f"({as_of:%Y-%m-%d}); run scripts/sync_nse_prices.py --update first")
-            return 1
-        # The window is counted back from the frame's end, and NSE's file can be
-        # the earlier to reach a new month: its first session of the month may be
-        # on file before Screener's store has that bar.
-        as_of = pd.Timestamp(nse.index[-1])
-        months = months_to_cover(as_of, start)
-        print(f"→ NSE sessions through {as_of:%d %b %Y}; covering {months} completed months")
-        adj_close, actions = nse, []
+    basis = args.prices   # screener or nse: argparse refuses any other (S264 C07-039)
+    # Screener's closes, as on the live ranking (owner, 2026-10-01); NSE's closes as
+    # published, adjusted only for splits, bonuses and demergers, fill what Screener
+    # lacks. No Yahoo tier since 2 Oct 2026, and the corporate-action log is not
+    # applied to these series (actions = [] below).
+    nse, info = nse_prices.basis_frame(adj_close, membership, months=months,
+                                       screener=store if basis == "screener" else None)
+    if nse is None:
+        print(f"✗ price basis unavailable ({info.get('why')}); refusing to freeze "
+              "months on a different basis under the NSE fingerprint (there is no other "
+              "basis: Yahoo was retired on 2 Oct 2026)")
+        return 1
+    if basis == "screener" and info["basis"] != nse_prices.BASIS_SCREENER:
+        print("✗ Screener's store is unavailable; refusing to freeze months on another basis "
+              "under the Screener fingerprint (use --prices nse to choose NSE deliberately)")
+        return 1
+    cfg["prices"] = info["basis"]
+    print(f"→ prices: {info['basis']}"
+          + (f" ({info.get('share_of_cells_from_screener', 0):.0%} of cells from Screener; NSE only: "
+             f"{len(info.get('base_only_names', []))} names)" if info.get("screener") else "")
+          + f"; NSE file {info['symbols_priced']} of {info['symbols_wanted']} "
+          f"names, sessions to {info['last_session_on_file']} on file "
+          f"(frame to {info['frame_last_session']}); from the other source: "
+          f"{', '.join(info['other_source_names'] + info['other_source_history']) or 'none'}")
+    # A frozen month needs NSE's own closes through its last session, not the other
+    # source's moves carried over a gap: refuse a file that lags it by days.
+    if pd.Timestamp(info["last_session_on_file"]) < as_of - pd.Timedelta(days=3):
+        print(f"✗ the NSE file ends {info['last_session_on_file']}, behind the price data "
+              f"({as_of:%Y-%m-%d}); run scripts/sync_nse_prices.py --update first")
+        return 1
+    # The window is counted back from the frame's end, and NSE's file can be
+    # the earlier to reach a new month: its first session of the month may be
+    # on file before Screener's store has that bar.
+    as_of = pd.Timestamp(nse.index[-1])
+    months = months_to_cover(as_of, start)
+    print(f"→ NSE sessions through {as_of:%d %b %Y}; covering {months} completed months")
+    adj_close, actions = nse, []
     n_before = adj_close.shape[1]
     adj_close = former_members.with_former_members(adj_close, membership)
     unpriceable = [s for s in former_members.unavailable() if s not in adj_close.columns]
@@ -404,11 +400,15 @@ def main() -> int:
     # Every argument of this call goes into the month's evidence bundle (S185).
     run_kwargs = run_backtest_kwargs(cfg)
     sector_map = record_sector_map(adj_close.columns, system)
+    # The labels in force at each month's signal, before a recorded TradingView change (S264 C10-047);
+    # {} until the first change is recorded, so every month caps under today's map as before.
+    sector_before = record_sector_history(adj_close.columns, system, sector_map)
     result = run_backtest(
         f"trackrecord_{system}{f'_shadow_{book.key}' if book else ''}_{as_of:%Y%m%d}_{months}",
         adj_close,
         **run_kwargs,
         sector_map=sector_map,
+        sector_before=sector_before,
         _benchmark_close=benchmark,
         backtest_months=months,
         _membership=membership,
@@ -533,7 +533,7 @@ def main() -> int:
                 added, ledger, system_key=freeze_bundle.system_key(ledger_file), as_of=as_of,
                 frame=adj_close, benchmark=benchmark, membership=membership,
                 store_bytes=store_bytes, store_source=store_source, kwargs=run_kwargs,
-                sector_map=sector_map, actions=actions, backtest_months=months, cfg=cfg,
+                sector_map=sector_map, sector_before=sector_before, actions=actions, backtest_months=months, cfg=cfg,
                 fingerprint=fingerprint, result=result, force=args.force,
                 publish=not args.no_archive, books_path=books_path,
             )

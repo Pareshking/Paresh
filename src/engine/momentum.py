@@ -29,8 +29,11 @@ from src.core.logger import logger
 from src.engine.calendar_momentum import (
     _calendar_period_metrics,
     calendar_start_positions,
+    daily_log_returns,
     horizons_scored,
     latest_as_of_date,
+    rank_by_score,
+    score_log_returns,
 )
 from src.engine import metrics
 from src.engine.track_record import TRACK_RECORD_CONFIG
@@ -143,14 +146,6 @@ def too_new_to_rank(adj_close: pd.DataFrame, min_rows: int = MIN_OBSERVATIONS) -
     return sorted(str(s) for s in rows_since_first[(rows_since_first > 0) & (rows_since_first < min_rows)].index)
 
 
-# Every column that needs a real intraday high and low, named here because
-# this module is what produces them. A second copy elsewhere is a typo waiting
-# to happen, and it did: the drop list in pipeline.py said "Chandelier Exit"
-# while the column has always been "Chand Exit", so on a close-only source the
-# stop kept rendering -- from an ATR measured at 0.47x its true width, which is
-# the one outcome worse than showing nothing.
-ATR_DERIVED_COLUMNS: tuple[str, ...] = ("ATR", "ATR %", "Stop Loss", "Chand Exit")
-
 # Appended to "Data Gap" for a stock ranked on its last print because it had no
 # price on the ranking session (pipeline.carried_symbols). Not ⏳: that already
 # means "short history" in the footer.
@@ -231,8 +226,14 @@ class MomentumEngine:
         # Set by pipeline.build_engine: ranked on their last print (⏸).
         self.carried_symbols: list[str] = []
 
-        # Pre-calculate daily log returns
-        self.log_ret: pd.DataFrame = np.log(self.prices / self.prices.shift(1).replace(0, np.nan))
+        # Pre-calculate daily log returns. Persistence counts them; the Sharpe's volatility reads score_ret, which
+        # spans a hole of up to five sessions as its numerator does, for a frame that ends on or after
+        # GAP_RETURNS_FROM (S264 C04-031; owner, 4 Dec 2026: "rankings from then on").
+        self.log_ret: pd.DataFrame = daily_log_returns(self.prices)
+        self.score_ret: pd.DataFrame = (
+            score_log_returns(self.prices, latest_as_of_date(pd.DatetimeIndex(self.prices.index)))
+            if len(self.prices.index) else self.log_ret
+        )
         self._valid_counts: pd.Series = self.prices.notna().sum()
 
         self.momentum_scores: pd.DataFrame | None = None
@@ -247,48 +248,6 @@ class MomentumEngine:
         from src.engine.calendar_momentum import apply_calendar_momentum
         return apply_calendar_momentum(self)
 
-
-    def compute_atr_and_stops(
-        self,
-        period: int = 14,
-        atr_mult: float = 2.0,
-        chand_mult: float = 3.0,
-    ) -> pd.DataFrame:
-        """Vectorized ATR, 2xATR Stop Loss, and 3xATR Chandelier Exits.
-
-        Every frame is cut at the last row with at least one real close. On a
-        partial trading day the last close row may be all-NaN (data pulled
-        before the close); the close was already read from the row before it,
-        but the ATR and the 22-row high were read from the partial row, so the
-        three figures came from two different days (S264 C05-009).
-        """
-        last = self.close.dropna(how="all").index[-1]
-        close, high, low = self.close.loc[:last], self.high.loc[:last], self.low.loc[:last]
-        prev_close = close.shift(1)
-        idx = high.index.intersection(low.index).intersection(prev_close.index)
-        h = high.reindex(idx)
-        lo = low.reindex(idx)
-        pc = prev_close.reindex(idx)
-        tr = np.maximum(np.maximum((h - lo).values, (h - pc).abs().values), (lo - pc).abs().values)
-        tr = pd.DataFrame(tr, index=idx, columns=high.columns)
-
-        atr = tr.rolling(period, min_periods=max(period - 2, 5)).mean()
-        latest_atr = atr.iloc[-1]
-        latest_close = close.iloc[-1]
-        atr_pct = (latest_atr / latest_close.replace(0, np.nan)) * 100
-
-        stop_loss = (latest_close - atr_mult * latest_atr).clip(lower=0)
-        hi_22 = high.iloc[-22:].max()
-        chand_exit = (hi_22 - chand_mult * latest_atr).clip(lower=0)
-
-        return pd.DataFrame(
-            {
-                "ATR": latest_atr.round(2),
-                "ATR %": atr_pct.round(1),
-                "Stop Loss": stop_loss.round(2),
-                "Chand Exit": chand_exit.round(2),
-            }
-        )
 
     # ── Frog-in-the-Pan Persistence ──────────────────────────────────────────
     def compute_persistence(self, months: int = 6) -> pd.Series:
@@ -423,7 +382,7 @@ class MomentumEngine:
             cal_sharpe = cached.get("sharpe")
             if not isinstance(cal_ret, pd.Series) or not isinstance(cal_sharpe, pd.Series):
                 _, cal_ret, cal_sharpe_df, _ = _calendar_period_metrics(
-                    self.prices, self.log_ret, months, latest_as_of=as_of_metrics
+                    self.prices, self.score_ret, months, latest_as_of=as_of_metrics
                 )
                 cal_sharpe = cal_sharpe_df.iloc[-1]
             period_cols[f"{label} Return"] = cal_ret
@@ -451,9 +410,6 @@ class MomentumEngine:
             # metrics.drawdown, the one formula (S264 C05-006; owner, 4 Dec 2026): a 0 peak reads NaN there too.
             dd = metrics.drawdown(period_close).min() * 100
             period_cols[f"Max DD {label}"] = dd
-
-        # ATR & stops
-        atr_df = self.compute_atr_and_stops()
 
         # Persistence
         pers = self.compute_persistence(months=6)
@@ -502,10 +458,6 @@ class MomentumEngine:
                 "ATH Source": ath_source,
                 "ATH Date": ath_date_str,
                 **period_cols,
-                "ATR": atr_df["ATR"],
-                "ATR %": atr_df["ATR %"],
-                "Stop Loss": atr_df["Stop Loss"],
-                "Chand Exit": atr_df["Chand Exit"],
                 "Persistence": pers,
                 "Volume": vol_label,
                 "Market Cap (Cr)": mcap_s,
@@ -522,12 +474,12 @@ class MomentumEngine:
         market_caps: pd.Series,
         *,
         close_prices_df: pd.DataFrame | None = None,
-        high_prices_df: pd.DataFrame | None = None,
     ) -> pd.DataFrame:
         """Constructs comprehensive production master rankings.
 
-        `high_prices_df` is accepted and not read: the 52-week and all-time high
-        gates read the day close (_precompute_signals).
+        It takes no high frame: the 52-week and all-time high gates read the day
+        close (_precompute_signals). `high_prices_df`, taken and never read, was
+        dropped under S264 C05-010.
         """
         if self.momentum_scores is None:
             from src.engine.calendar_momentum import apply_calendar_momentum
@@ -567,9 +519,9 @@ class MomentumEngine:
         }
 
         rank_df = rank_df.dropna(subset=["Score"]).copy()
-        rank_df["Rank"] = (
-            rank_df["Score"].rank(ascending=False, method="min").astype(int)
-        )
+        # One rank per stock, a tie ordered by symbol: the rank history's rule too (S264 C05-014).
+        by_symbol = pd.Series(rank_df["Score"].to_numpy(), index=rank_df["Symbol"].astype(str))
+        rank_df["Rank"] = rank_by_score(by_symbol).to_numpy().astype(int)
         rank_df["Composite Rank"] = rank_df["Rank"]
 
         # Historical ranks use calendar 1M/3M snapshots rather than fixed rows.
@@ -625,8 +577,8 @@ class MomentumEngine:
                 if paired.empty:
                     empty = pd.Series(dtype=float)
                     return empty, empty
-                then = past.reindex(paired).rank(ascending=False, method="min")
-                now = today_scores.reindex(paired).rank(ascending=False, method="min")
+                then = rank_by_score(past.reindex(paired))
+                now = rank_by_score(today_scores.reindex(paired))
                 return then, then - now
 
             # The stock-page path uses the same canonical composite score,

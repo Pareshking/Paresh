@@ -5,6 +5,8 @@ from __future__ import annotations
 import argparse
 import calendar
 import json
+import re
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, UTC
 from typing import Any
@@ -70,6 +72,42 @@ def full_read_set(keys: list[str], today: date, days: int | None) -> set[tuple[s
     return {(ds, a) for ds, a in pairs if _last_day(a) >= cutoff or newest[ds] == a}
 
 
+# A payload as src.storage.publish writes it: <key root>/<as_of>/revisions/<revision sha>/<file name>.
+_PAYLOAD = re.compile(rf"(?P<root>.+)/(?P<as_of>{AS_OF.pattern})/revisions/(?P<sha>[0-9a-f]{{64}})/[^/]+")
+_REVISION = re.compile(rf"/(?P<as_of>{AS_OF.pattern})/revisions/(?P<sha>[0-9a-f]{{64}})\.json$")
+
+
+def orphan_payloads(archive: R2Archive, named: set[str], manifest_keys: list[str]) -> list[str]:
+    """Payloads that no manifest names, under the key roots the audited manifests name (S264 C12-021).
+
+    Retention deletes pointers, then manifests, then payloads, and finds payloads only through
+    manifests, so a run stopped after a manifest went and before its payload did leaves a payload
+    nothing reads and no later plan sees; r2_retention.orphan_payloads takes such payloads only on
+    the dates a plan drops, so one on a kept date (a superseded revision's) stays. This finds them
+    all. It only reports: nothing is deleted here.
+
+    Left out: a payload on its root's newest date or later (a publish writes its payload before its
+    manifest), and one whose revision still has a manifest anywhere in the bucket (that manifest
+    names another key, or belongs to a dataset outside this audit's scope: not ours to judge).
+    """
+    revisions = {(m["as_of"], m["sha"]) for k in manifest_keys if (m := _REVISION.search(k))}
+    newest: dict[str, str] = {}
+    for key in named:
+        m = _PAYLOAD.fullmatch(key)
+        if m:
+            newest[m["root"]] = max(newest.get(m["root"], m["as_of"]), m["as_of"], key=_last_day)
+    out = []
+    for root, last in sorted(newest.items()):
+        for key in archive.list_keys(f"{root}/"):
+            m = _PAYLOAD.fullmatch(key)
+            if not m or m["root"] != root or key in named:
+                continue                      # not a payload of this root (a nested root's), or named
+            if _last_day(m["as_of"]) >= _last_day(last) or (m["as_of"], m["sha"]) in revisions:
+                continue
+            out.append(key)
+    return sorted(out)
+
+
 def audit_recovery(archive: R2Archive,
                    datasets: tuple[str, ...] | None = None,
                    workers: int = 10,
@@ -90,7 +128,9 @@ def audit_recovery(archive: R2Archive,
     downloads everything, as before.
     """
     reader = R2DatasetReader(archive)
-    keys = [k for k in archive.list_keys("archive/manifests/") if _in_scope(k, datasets)]
+    every_key = list(archive.list_keys("archive/manifests/"))
+    keys = [k for k in every_key if _in_scope(k, datasets)]
+    named: set[str] = set()   # the payload keys the audited manifests and pointers name
     full = full_read_set(keys, today or datetime.now(UTC).date(), full_days)
     manifest_keys = sorted(
         key for key in keys
@@ -107,6 +147,7 @@ def audit_recovery(archive: R2Archive,
         if len(revision_sha256) != 64:
             raise RuntimeError(f"Invalid immutable manifest revision key: {key}")
         ref = reader.resolve_revision(dataset, as_of, revision_sha256)
+        named.add(str(getattr(ref, "object_key", "") or ""))
         if (dataset, as_of) not in full:
             return {"dataset": dataset, "as_of": as_of, "revision_sha256": ref.revision_sha256,
                     "size_bytes": int(ref.manifest.get("size_bytes", -1)), "checked": "manifest+size"}
@@ -128,6 +169,7 @@ def audit_recovery(archive: R2Archive,
         dataset = "/".join(parts[2:-2])
         as_of = parts[-2]
         ref = reader.resolve_current(dataset, as_of=as_of)
+        named.add(str(getattr(ref, "object_key", "") or ""))
         if (dataset, as_of) not in full:
             return {"dataset": dataset, "as_of": as_of, "revision_sha256": ref.revision_sha256,
                     "size_bytes": int(getattr(ref, "manifest", {}).get("size_bytes", -1)),
@@ -148,8 +190,10 @@ def audit_recovery(archive: R2Archive,
     with ThreadPoolExecutor(max_workers=workers) as pool:
         immutable_verified = [r for r in pool.map(check_revision, manifest_keys) if r]
         verified = [r for r in pool.map(check_pointer, pointers) if r]
+    orphans = orphan_payloads(archive, named - {""}, every_key)
     return {
         "status": "PASS",
+        "orphan_payloads": orphans,
         "current_pointers": len(pointers),
         "immutable_revisions": len(manifest_keys),
         "verified": verified,
@@ -176,6 +220,7 @@ def main() -> int:
         datasets = deleted_from() + (datasets or ())
     result = audit_recovery(R2Archive(R2Config.from_env()), datasets,
                             full_days=None if args.full else FULL_READ_DAYS)
+    _warn_orphans(result["orphan_payloads"])
     if args.json:
         print(json.dumps(result, indent=2, sort_keys=True))
     else:
@@ -185,7 +230,16 @@ def main() -> int:
         print("IMMUTABLE_REVISIONS={}".format(result["immutable_revisions"]))
         print("IMMUTABLE_VERIFIED={}".format(len(result["immutable_verified"])))
         print("DOWNLOADED_IN_FULL={}".format(result["downloaded_in_full"]))
+        print("ORPHAN_PAYLOADS={}".format(len(result["orphan_payloads"])))
     return 0
+
+
+def _warn_orphans(orphans: list[str], shown: int = 20) -> None:
+    """A GitHub warning per orphan payload (the first `shown`), on stderr so --json stays one document."""
+    for key in orphans[:shown]:
+        print(f"::warning::R2 payload with no manifest (S264 C12-021): {key}", file=sys.stderr)
+    if len(orphans) > shown:
+        print(f"::warning::{len(orphans) - shown} more R2 payloads with no manifest", file=sys.stderr)
 
 
 if __name__ == "__main__":

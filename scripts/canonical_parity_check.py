@@ -69,7 +69,7 @@ from src.core.config import (  # noqa: E402
 from src.engine import freeze_bundle, systems  # noqa: E402
 from src.engine.actions import plan_rebalance  # noqa: E402
 from src.engine.backtest_export import research_kwargs  # noqa: E402
-from src.engine.backtester import _hold_cap_on, run_backtest  # noqa: E402
+from src.engine.backtester import hold_cap_on, run_backtest  # noqa: E402
 from src.engine.extra_universe import SYSTEM_750  # noqa: E402
 
 # The book is drawn from the top 20 and kept while inside the top 40, so a
@@ -372,7 +372,7 @@ def main() -> int:
         # Under let-winners-run the planner's equal targets are not the struck
         # weights (kept names keep their drift), so only the names must agree
         # and no weight may pass the 15% cap.
-        lwr = _hold_cap_on(TRACK_RECORD_CONFIG.get("hold_cap"), TRACK_RECORD_CONFIG.get("hold_cap_from"), signal)
+        lwr = hold_cap_on(TRACK_RECORD_CONFIG.get("hold_cap"), TRACK_RECORD_CONFIG.get("hold_cap_from"), signal)
         weights_ok = (float(pd.to_numeric(lb["Weight %"]).max()) <= TRACK_RECORD_CONFIG["hold_cap"] * 100 + TOL_PCT
                       if lwr else wdiff <= TOL_PCT)
         record("actions_plan", sorted(plan.buys) == exp_buys and sorted(plan.sells) == exp_sells

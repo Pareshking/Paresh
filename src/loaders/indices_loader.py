@@ -9,7 +9,7 @@ import json
 import math
 import os
 import time
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 from collections.abc import Sequence
 
@@ -207,8 +207,22 @@ def _sync_recorded_indices(results: dict[str, Any]) -> None:
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w", encoding="utf-8") as f:
             f.write(text)
-        results["recorded"][idx_name] = {"count": len(df), "time": datetime.now().isoformat()}
+        results["recorded"][idx_name] = {"count": len(df), "time": _stamp()}
         logger.info(f"[SYNC] Recorded {idx_name} ({len(df)} constituents) -> {path}")
+
+
+def _now() -> datetime:
+    """The sync stamps' clock: UTC, aware, so the zone is written with every stamp (S264 C01-020, C02-008).
+
+    They were `datetime.now()` with no zone, which on GitHub's runners and the app's container is UTC: the
+    same instants, now saying so. Configuration shows them in IST (config_view._sync_time_ist), and the
+    "Latest" date (datasets.read_date) stays the UTC date it always read. The "03 Dec 2026, 20:45" texts
+    keep their format, a UTC clock as before."""
+    return datetime.now(UTC)
+
+
+def _stamp() -> str:
+    return _now().isoformat()
 
 
 def committed_copy_age_s(idx_name: str, meta: dict[str, Any] | None = None) -> float | None:
@@ -228,7 +242,10 @@ def committed_copy_age_s(idx_name: str, meta: dict[str, Any] | None = None) -> f
         when = datetime.fromisoformat(str(stamp))
     except ValueError:
         return None
-    return (datetime.now() - when).total_seconds()
+    # The stamps are UTC with the zone written (S264 C01-020); one with no zone was written by datetime.now()
+    # before that and is read on this machine's clock, as it always was.
+    when = when if when.tzinfo is not None else when.astimezone()
+    return (datetime.now(UTC) - when).total_seconds()
 
 
 def _committed_copy_is_fresh(idx_name: str, meta: dict[str, Any] | None = None) -> bool:
@@ -328,12 +345,12 @@ def sync_official_nse_indices(force: bool = True) -> dict[str, Any]:
                     results["downloaded"][idx_name] = {
                         "count": len(df),
                         "status": "Updated",
-                        "time": datetime.now().isoformat(),
+                        "time": _stamp(),
                     }
                     total_unique_stocks.update(
                         df[sym_col].astype(str).str.strip().str.upper()
                     )
-                    local_fetched[idx_name] = datetime.now().isoformat()
+                    local_fetched[idx_name] = _stamp()
                     downloaded_ok = True
             except Exception as e:
                 logger.warning(f"Could not store {idx_name}: {e}")
@@ -361,7 +378,7 @@ def sync_official_nse_indices(force: bool = True) -> dict[str, Any]:
     # already done above -- but its constituent count would be a real
     # undercount, and publishing an undercount as the universe size is how a
     # partial failure comes to look like a shrinking market.
-    now = datetime.now()
+    now = _now()
     meta = get_sync_metadata(packed=False)
     complete = bool(results["downloaded"]) and not results["errors"]
 
@@ -414,6 +431,7 @@ def _fetch_indices_impl(
     nse_failed: list[str] = []
     meta_now = get_sync_metadata()
     local_fetched: dict[str, str] = {}
+    loaded: dict[str, int] = {}   # index -> members read, this call
 
     for idx_name, url in INDICES_URLS.items():
         csv_text: str | None = None
@@ -448,7 +466,7 @@ def _fetch_indices_impl(
                         with open(local_path, "w", encoding="utf-8") as f:
                             f.write(csv_text)
                         logger.debug(f"Persisted live {idx_name} to disk")
-                        local_fetched[idx_name] = datetime.now().isoformat()
+                        local_fetched[idx_name] = _stamp()
                     except Exception as e:
                         logger.debug(f"Could not persist {idx_name} to disk: {e}")
 
@@ -518,6 +536,7 @@ def _fetch_indices_impl(
                     }
                 stock_map[symbol]["indices"].add(idx_name)
                 count += 1
+            loaded[idx_name] = count
             logger.debug(f"{idx_name}: loaded {count} stocks (live={is_live})")
         except Exception as e:
             logger.error(f"{idx_name}: parse error: {e}")
@@ -549,22 +568,20 @@ def _fetch_indices_impl(
         f"Loaded total universe: {len(full)} unique stocks from {len(INDICES_URLS)} indices"
     )
 
-    # Update metadata if not recorded (read as the file stands: it is written back)
+    # Record what was loaded when nothing is recorded yet (read as the file stands: it is written back).
+    # A load is not a sync: it may have read the committed copies, so it writes no last_synced or timestamp
+    # ("Never synced" until a sync stamps one), and each index's own member count, not the universe's
+    # (S264 C02-008: Nifty 50 was recorded with 752).
     meta = get_sync_metadata(packed=False)
-    if not meta.get("last_synced") and not full.empty:
+    if not meta.get("last_synced") and not meta.get("indices") and not full.empty:
         stamps = dict(meta.get(LOCAL_FETCH_KEY) or {})
         stamps.update(local_fetched)
-        _save_sync_metadata(
-            {
-                "last_synced": datetime.now().strftime("%d %b %Y, %H:%M"),
-                "timestamp": datetime.now().isoformat(),
-                "total_stocks": len(full),
-                "indices": {
-                    k: {"count": len(full), "status": "Loaded"} for k in INDICES_URLS
-                },
-                LOCAL_FETCH_KEY: stamps,
-            }
-        )
+        meta.update({
+            "total_stocks": len(full),
+            "indices": {k: {"count": n, "status": "Loaded"} for k, n in loaded.items()},
+            LOCAL_FETCH_KEY: stamps,
+        })
+        _save_sync_metadata(meta)
     else:
         # Stamp whichever committed CSVs this call rewrote from a download, so
         # the next reader (precompute_systems; the app's next cold start) takes

@@ -61,9 +61,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from alert_green_scan import _gh as _gh_retrying  # noqa: E402
 from src.core import datasets as ds  # noqa: E402
+# 22:30 IST, when a session's files are settled (screener_catchup.target_session's window); and the one reading of a
+# GitHub or git time stamp, aware, a stamp with no zone read as UTC (S264 C11-011).
+from src.core.market_time import DOWNLOAD_SETTLES  # noqa: E402
+from src.core.market_time import parse_instant as _when  # noqa: E402
 
 BUSY = {"queued", "in_progress", "waiting", "pending", "requested"}
-SETTLE = time(22, 30)          # IST; scripts/screener_catchup.target_session
 ISSUE_PREFIX = "Data behind its rule: "
 LABEL = "scheduled-failure"
 HOLD_ASSET = "nse_long_hold.json"
@@ -113,10 +116,10 @@ def check(d: ds.Dataset, root: Path, target: date | None, today: date) -> Findin
             return Finding(d, last, True, None, "cannot tell which session is due (NSE's holiday list does not "
                                                 "cover the year)")
         if last is None:
-            return Finding(d, None, True, _ist(target, SETTLE), f"missing or unreadable; {_fmt(target)} is due")
+            return Finding(d, None, True, _ist(target, DOWNLOAD_SETTLES), f"missing or unreadable; {_fmt(target)} is due")
         if ds.sessions_between(last, pd.Timestamp(target)) > d.source_lag:
             posts = f" (its source posts {d.source_lag} sessions late)" if d.source_lag else ""
-            return Finding(d, last, True, _ist(target, SETTLE), f"ends {_fmt(last)}; {_fmt(target)} is due{posts}")
+            return Finding(d, last, True, _ist(target, DOWNLOAD_SETTLES), f"ends {_fmt(last)}; {_fmt(target)} is due{posts}")
         return Finding(d, last, False, None, f"ends {_fmt(last)}")
     if last is None:
         return Finding(d, None, True, _ist(today.replace(day=1), time(0, 0)), "missing or unreadable")
@@ -219,15 +222,6 @@ def _gh(*args: str, check: bool = True) -> str:
     """`gh api` through scripts/alert_green_scan.py's helper (S264 C11-012): a transient 50x is asked again and a
     hung call times out. Its own copy had neither, so one 502 stopped the run."""
     return _gh_retrying("api", *args, check=check)
-
-
-def _when(text: str | None) -> datetime | None:
-    if not text:
-        return None
-    try:
-        return datetime.fromisoformat(text.replace("Z", "+00:00"))
-    except ValueError:
-        return None
 
 
 def run_state(repo: str, workflow: str) -> RunState:

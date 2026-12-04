@@ -24,6 +24,9 @@ import pandas as pd
 
 from src.engine import metrics
 from src.engine import peer_index as pi
+# The one "on or before" rule (S264 C04-037): None, not an exception, for an index that is not dates (a truncated
+# benchmarks.csv gives a string index, and this is on the path of every market question, launch slot 5).
+from src.engine.peer_index import on_or_before
 from src.engine.breadth import ma_warmup
 
 UP, MID, DOWN = "up", "mid", "down"
@@ -61,19 +64,6 @@ class Answer:
     words: tuple[str, ...] = ()   # five words, lowest to highest
 
 
-def _on_or_before(index: pd.DatetimeIndex, when: pd.Timestamp) -> pd.Timestamp | None:
-    """The last index entry at or before `when`, or None.
-
-    None rather than an exception when the index cannot be compared with a
-    date at all: a truncated benchmarks.csv gives a string index, and this
-    function is on the path of every market question (launch slot 5)."""
-    try:
-        pos = index.searchsorted(when, side="right") - 1
-    except TypeError:
-        return None
-    return None if pos < 0 else index[pos]
-
-
 def anchor_dates(index: pd.DatetimeIndex) -> dict[str, pd.Timestamp | None]:
     """Today, the session on or before the date a month back and the date a year back."""
     idx = pd.DatetimeIndex(index).sort_values()
@@ -81,8 +71,8 @@ def anchor_dates(index: pd.DatetimeIndex) -> dict[str, pd.Timestamp | None]:
         return {"now": None, "month_ago": None, "year_ago": None}
     now = idx[-1]
     return {"now": now,
-            "month_ago": _on_or_before(idx, now - pd.DateOffset(months=1)),
-            "year_ago": _on_or_before(idx, now - pd.DateOffset(years=1))}
+            "month_ago": on_or_before(idx, now - pd.DateOffset(months=1)),
+            "year_ago": on_or_before(idx, now - pd.DateOffset(years=1))}
 
 
 # The market every live figure is read against (S165; owner, 21 Nov 2026: "use Nifty total market 750 as
@@ -104,7 +94,7 @@ def join_market(earlier: pd.Series | None, market: pd.Series | None) -> tuple[pd
     if m.empty:
         return e, EARLIER
     first = m.index[0]
-    at = _on_or_before(e.index, first) if len(e) else None
+    at = on_or_before(e.index, first) if len(e) else None
     if at is None:
         return m, MARKET
     before = e[e.index < first] * (float(m.iloc[0]) / float(e.loc[at]))
@@ -303,11 +293,11 @@ def _beat_index_12m(prices: pd.DataFrame, bench: pd.Series, when: pd.Timestamp |
             return None, None
         on = row.iloc[-1]
         prices = prices[[c for c in on.index[on.astype(bool)] if c in prices.columns]]
-    start = _on_or_before(prices.index, when - pd.DateOffset(years=1))
+    start = on_or_before(prices.index, when - pd.DateOffset(years=1))
     if start is None:
         return None, None
     b = bench.dropna()
-    b0, b1 = _on_or_before(b.index, start), _on_or_before(b.index, when)
+    b0, b1 = on_or_before(b.index, start), on_or_before(b.index, when)
     if b0 is None or b1 is None:
         return None, None
     rb = float(b.loc[b1] / b.loc[b0] - 1)
@@ -462,7 +452,7 @@ def ema_gap(close: pd.Series, when: pd.Timestamp | None, span: int = 200) -> flo
         return None
     s = close.dropna()
     ema = s.ewm(span=span, min_periods=ma_warmup(span)).mean()
-    t = _on_or_before(s.index, when)
+    t = on_or_before(s.index, when)
     if t is None or not np.isfinite(ema.get(t, np.nan)):
         return None
     return (float(s.loc[t]) / float(ema.loc[t]) - 1) * 100
@@ -549,8 +539,8 @@ def trend_answer(bench: pd.Series, size_closes: dict[str, pd.Series] | None,
     if share_above_200 is not None and not share_above_200.dropna().empty:
         s = share_above_200.dropna()
         ms.append(_measure("Stocks above their 200D EMA", "pct",
-                           [_f(s.get(_on_or_before(s.index, d[k]))) if d[k] is not None and
-                            _on_or_before(s.index, d[k]) is not None else None for k in keys],
+                           [_f(s.get(on_or_before(s.index, d[k]))) if d[k] is not None and
+                            on_or_before(s.index, d[k]) is not None else None for k in keys],
                            60, 40, "60% or more is up, 40% or less is down",
                            history=share_history(share_above_200, 200, past)))
     return _answer(f"Is {'the ' if index_name == EARLIER else ''}{index_name} in an uptrend?", ms,
@@ -590,13 +580,13 @@ def _rel(close: pd.Series, bench: pd.Series, when: pd.Timestamp, months: int) ->
     own last close mixed two windows (Microcap 250 read +7.0 pts, +3.7 on
     the same dates)."""
     s, b = close.dropna(), bench.dropna()
-    t1 = _on_or_before(s.index, when)
+    t1 = on_or_before(s.index, when)
     if t1 is None:
         return None
-    t0 = _on_or_before(s.index, t1 - pd.DateOffset(months=months))
+    t0 = on_or_before(s.index, t1 - pd.DateOffset(months=months))
     if t0 is None:
         return None
-    b1, b0 = _on_or_before(b.index, t1), _on_or_before(b.index, t0)
+    b1, b0 = on_or_before(b.index, t1), on_or_before(b.index, t0)
     if b1 is None or b0 is None or (t1 - b1).days > 4 or (t0 - b0).days > 4:
         return None
     return (float(s.loc[t1] / s.loc[t0]) - float(b.loc[b1] / b.loc[b0])) * 100

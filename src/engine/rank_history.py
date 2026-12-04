@@ -23,7 +23,8 @@ import pandas as pd
 from src.core.config import MOMENTUM_WINDOWS
 from src.engine.backtester import EMA_MIN_PRINTS, EMA_WARMUP_FROM, _warmup_cutoff_rows
 from src.engine.backtester import _composite_z_score, _index_mask
-from src.engine.calendar_momentum import anchor_frame
+from src.engine.calendar_momentum import (GAP_RETURNS_FROM, anchor_frame, daily_log_returns, gap_log_returns,
+                                         rank_by_score)
 from src.engine.track_record import TRACK_RECORD_CONFIG
 
 COLUMNS = ["date", "symbol", "rank", "score", "above_ema", "pct_of_high", "in_index", "qualifies"]
@@ -41,7 +42,11 @@ def snapshots(prices: pd.DataFrame, dates: Sequence[pd.Timestamp], *, membership
     total = float(sum(config_weights))
     weights = [w / total for w in config_weights] if total > 0 else [0.2] * len(config_weights)
     anchor = anchor_frame(prices)
-    log_ret = np.log(prices / prices.shift(1).replace(0, np.nan))
+    log_ret = daily_log_returns(prices)
+    # From GAP_RETURNS_FROM the scorer's volatility reads the move across a hole (S264 C04-031), as the backtester's
+    # and the Screener's do; an earlier date keeps the daily returns its book was struck on.
+    gap_from = pd.Timestamp(GAP_RETURNS_FROM).normalize() if GAP_RETURNS_FROM else None
+    gap_ret = gap_log_returns(prices) if gap_from is not None and len(prices.index) and prices.index[-1] >= gap_from else None
     ema = prices.ewm(span=ema_period).mean()
     # The screener's warm-up, from the date the rule takes effect (owner,
     # 10 Nov 2026). This module reports "the rank the book was struck on", so
@@ -79,15 +84,15 @@ def snapshots(prices: pd.DataFrame, dates: Sequence[pd.Timestamp], *, membership
         # have since left the index -- moved every z-score a little and swapped
         # neighbours: ACUTAAS ranked 44th of the qualified here and 45th on the
         # Screener on 6 Nov (62 adjacent swaps; same set of 239, same gates).
+        ret = gap_ret if gap_ret is not None and pd.Timestamp(day).normalize() >= gap_from else log_ret
         if idx_mask is not None:
             members = idx_mask[idx_mask.astype(bool)].index.intersection(prices.columns)
-            score = _composite_z_score(prices[members], log_ret[members], pos, MOMENTUM_WINDOWS,
+            score = _composite_z_score(prices[members], ret[members], pos, MOMENTUM_WINDOWS,
                                        weights, prices_anchor=anchor[members]).reindex(prices.columns)
         else:
-            score = _composite_z_score(prices, log_ret, pos, MOMENTUM_WINDOWS, weights,
+            score = _composite_z_score(prices, ret, pos, MOMENTUM_WINDOWS, weights,
                                        prices_anchor=anchor)
-        ranked = score[qualifies & score.notna()].sort_values(ascending=False)
-        rank = pd.Series(np.arange(1, len(ranked) + 1), index=ranked.index, dtype=float)
+        rank = rank_by_score(score[qualifies & score.notna()])     # a tie ordered by symbol (S264 C05-014)
         frame = pd.DataFrame({
             "date": day, "symbol": prices.columns,
             "rank": rank.reindex(prices.columns).to_numpy(),

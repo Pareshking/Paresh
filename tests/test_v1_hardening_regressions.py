@@ -72,7 +72,8 @@ _REVIEWED_FORWARD_FILLS = {
     "src/engine/book_accounting.py": 2,      # prices at the fill and the last two sessions (from portfolio_view,
                                              # S264 C09-015)
     "src/engine/book_risk.py": 1,            # returns on the last print, as the backtester values holdings
-    "src/engine/calendar_momentum.py": 2,    # the anchor price, limit=ANCHOR_STALENESS_LIMIT
+    "src/engine/calendar_momentum.py": 3,    # the anchor price, and the close across a hole for the
+                                             # volatility (C04-031), both limit=ANCHOR_STALENESS_LIMIT
     "src/engine/market_questions.py": 1,     # a stock's last close in the week
     "src/engine/pipeline.py": 1,             # carry_last_prints, within CARRY_MAX_AGE
     "src/engine/track_record.py": 1,         # limit=5
@@ -186,13 +187,13 @@ def test_precomputed_signals_match_inline_computation() -> None:
     # Inline path: no _static_signals
     calc_slow = MomentumEngine(prices, high_df=high_p, low_df=low_p, close_df=close_p, volume_df=vol_p, weights=[0.2]*5)
     apply_calendar_momentum(calc_slow)
-    rank_slow = calc_slow.get_rankings(index_info, mcaps, close_prices_df=close_p, high_prices_df=high_p)
+    rank_slow = calc_slow.get_rankings(index_info, mcaps, close_prices_df=close_p)
 
     # Fast path: _precompute_signals first
     calc_fast = MomentumEngine(prices, high_df=high_p, low_df=low_p, close_df=close_p, volume_df=vol_p, weights=[0.2]*5)
     apply_calendar_momentum(calc_fast)
     calc_fast._precompute_signals(mcaps, close_p)
-    rank_fast = calc_fast.get_rankings(index_info, mcaps, close_prices_df=close_p, high_prices_df=high_p)
+    rank_fast = calc_fast.get_rankings(index_info, mcaps, close_prices_df=close_p)
 
     # Both paths must produce the same set of symbols and the same column list
     assert set(rank_slow["Symbol"]) == set(rank_fast["Symbol"])
@@ -202,7 +203,6 @@ def test_precomputed_signals_match_inline_computation() -> None:
         "1M Return", "3M Return", "6M Return", "9M Return", "12M Return",
         "1M Sharpe", "3M Sharpe", "6M Sharpe", "9M Sharpe", "12M Sharpe",
         "Max DD 1M", "Max DD 3M", "Max DD 6M", "Max DD 9M", "Max DD 12M",
-        "ATR", "ATR %", "Stop Loss", "Chand Exit",
         "Persistence", "Volume", "Market Cap (Cr)", "Short History",
         "FFill %", "Data Gap",
     ]
@@ -244,7 +244,7 @@ def test_static_signals_not_recomputed_on_weight_change() -> None:
 
     # Apply new weights and call get_rankings — must hit the fast path
     _apply_weight_composite(calc, [0.5, 0.3, 0.1, 0.05, 0.05])
-    calc.get_rankings(index_info, mcaps, close_prices_df=close_p, high_prices_df=high_p)
+    calc.get_rankings(index_info, mcaps, close_prices_df=close_p)
 
     assert calc._static_signals is sig_before or calc._static_signals.equals(sig_before), (
         "_static_signals was mutated by get_rankings on a weight change"

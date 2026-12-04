@@ -359,3 +359,57 @@ def test_the_scope_takes_a_freeze_dataset_by_its_month():
     k = f"{_M}{_FREEZE}/2026-11/current.json"
     assert r2_recovery_audit._in_scope(k, (_FREEZE,))
     assert not r2_recovery_audit._in_scope(k, ("record/freezes",))   # a parent is not the dataset
+
+
+# --- S264 C12-021: a payload no manifest names is reported, never deleted here ---
+
+def _payload(root, as_of, c, name="data.parquet"):
+    return f"{root}/{as_of}/revisions/{c * 64}/{name}"
+
+
+def test_a_payload_whose_manifest_is_gone_is_reported_on_a_kept_date_too():
+    """Retention found orphans only on the dates it drops; a superseded revision's payload on a kept date, left by a
+    run stopped between its manifest and its payload, stayed unseen, and this audit read only archive/manifests/."""
+    root = "archive/nse/daily"
+    kept, newest = _payload(root, "2026-11-02", "a"), _payload(root, "2026-11-30", "c")
+    orphan = _payload(root, "2026-11-02", "b")            # its manifest was deleted, the payload was not
+    in_flight = _payload(root, "2026-12-01", "d")         # a publish writes its payload before its manifest
+    named_elsewhere = _payload(root, "2026-11-03", "e")   # a manifest outside the audit's scope names it
+    nested = _payload(root + "/bootstrap", "2026-11-02", "f")   # another dataset's root
+    manifests = [_rev("nse/daily", "2026-11-02", "a"), _rev("nse/daily", "2026-11-30", "c"),
+                 _rev("nse/other", "2026-11-03", "e")]
+    payloads = [kept, orphan, newest, in_flight, named_elsewhere, nested]
+    listed = []
+
+    class FakeArchive:
+        def list_keys(self, prefix):
+            listed.append(prefix)
+            return iter([k for k in manifests + payloads if k.startswith(prefix)])
+
+    class FakeReader:
+        def __init__(self, archive):
+            pass
+
+        def resolve_revision(self, dataset, as_of, sha):
+            ref = _Ref(sha)
+            ref.object_key, ref.manifest = _payload(root, as_of, sha[0]), {"size_bytes": 1}
+            return ref
+
+        def read_bytes(self, ref):
+            return b"x"
+
+    old = r2_recovery_audit.R2DatasetReader
+    r2_recovery_audit.R2DatasetReader = FakeReader
+    try:
+        result = r2_recovery_audit.audit_recovery(FakeArchive(), ("nse/daily",))
+    finally:
+        r2_recovery_audit.R2DatasetReader = old
+    assert result["orphan_payloads"] == [orphan]
+    assert result["status"] == "PASS"                     # reported, not judged: nothing is deleted here
+    assert f"{root}/" in listed
+
+
+def test_the_orphans_are_warned_on_stderr_so_the_json_stays_one_document(capsys):
+    r2_recovery_audit._warn_orphans([f"k{i}" for i in range(22)], shown=20)
+    err = capsys.readouterr().err.splitlines()
+    assert len(err) == 21 and err[0].startswith("::warning::") and "2 more" in err[-1]

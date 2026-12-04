@@ -71,7 +71,7 @@ Total Market's 751 stocks are within 1% of Screener, so the 2 Dec session cleare
 
 **Owner, 4 Dec 2026: retire the first, second, third and sixth items below.** `fetch_nse_history.py` deleted 4 Dec; the
 other three are workflow edits that go in after the 1-5 Dec freeze; they were made 4 Dec, with `decile_research.yml`
-(C14-013), and are listed below. Still the owner's: the ATR columns, `owner_cleanup`, the evidence files.
+(C14-013), and are listed below. Still the owner's: `owner_cleanup`, the evidence files (the ATR columns went in batch B, below).
 
 **Removed in S264 batch B (4 Dec 2026, owner's approval; restorable from git):** the workflows
 `.github/workflows/r2-historical-evidence-bootstrap.yml` (C12-010), `.github/workflows/weekly_full_sync.yml` with
@@ -87,7 +87,7 @@ test of the dual publication imports its `_membership_intervals`, and a hand run
 - The R2 historical-evidence job (C12-010): it publishes six datasets after each sync, and only the freshness check
   and the manual final acceptance read one of them. **Retired 4 Dec** (owner), with the freshness check's two entries.
 - `weekly_full_sync.yml` (T04-018): runs only by hand since 24 Nov 2026, and its `FORCE_FULL` went with Yahoo. **Retired 4 Dec** (owner), with its test.
-- The ATR columns (T04-013, with C09-041): no source the app ranks on has an intraday high or low since Yahoo went, so no ranking carries ATR; `ATR_DERIVED_COLUMNS` and the tests that pin them would go.
+- The ATR columns (T04-013, with C09-041): **removed 4 Dec** under the owner's 22 Nov 2026 "we don't have exit or SL so remove it": `ATR_DERIVED_COLUMNS`, the engine's ATR, Stop Loss and Chand Exit, the Screener's Exits group, the ranking's `intraday` flag and the tests that pinned them. No source the app ranks on had an intraday high or low since Yahoo went, so no published table carried them and no figure moved.
 - `scripts/owner_cleanup.py` and `owner_cleanup.yml` (T02-015), once the clean-up they plan is done.
 - `scripts/r2_screener_history.py` (C12-022): written for one September 2026 question (the observed-session archive
   held 1000 dates on 21 Sep and 720 on 25 Sep; its docstring), and answered. It still runs after every overnight

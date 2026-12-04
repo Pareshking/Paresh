@@ -15,7 +15,7 @@ from src.core import config, http_headers as hh
 
 ROOT = Path(__file__).resolve().parents[1]
 # Kept apart on purpose: SS, whose owner agreed our rate, is sent our own name; the two probes of our own site send
-# one Chrome 136 identity of their own (_streamlit_nav.QA_USER_AGENT), not our name as http_headers' docstring says.
+# one Chrome 136 identity of their own (_streamlit_nav.QA_USER_AGENT), as http_headers' docstring says.
 OWN_NAME = {"src/loaders/ss_prices.py", "scripts/_streamlit_nav.py"}
 
 

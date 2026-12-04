@@ -64,3 +64,62 @@ def test_what_bse_really_lacks_still_passes(monkeypatch, tmp_path):
     _download(monkeypatch, tmp_path, lambda day: "none", "2009-06-01", "2009-06-30")
     status = pd.read_csv(tmp_path / "status.csv", index_col=0)
     assert len(status) == len(pd.bdate_range("2009-06-01", "2009-06-30"))
+
+
+# --- the rest of C10-016: one to MAX_NO_FILE_RUN sessions with no file pass the download, and were lost for good ---
+
+def _sessions_csv(tmp_path, days):
+    path = tmp_path / "sessions.csv"
+    pd.DataFrame({"nifty50": 1.0}, index=pd.DatetimeIndex(days, name="date")).to_csv(path)
+    return str(path)
+
+
+def test_a_session_inside_the_run_with_no_file_stops_the_build(tmp_path):
+    """23 to 27 Nov 2026 (24 Nov a holiday): BSE served a page for 25 Nov, read as "no file", which the download
+    lets through (one day, not more than MAX_NO_FILE_RUN). The next run starts after 27 Nov, so 25 Nov would never
+    be asked again: the build writes nothing instead, and the next run asks for the week again."""
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    for d in ("20261123", "20261126", "20261127"):
+        (raw / f"U{d}.csv").write_text(UDIFF)
+    sessions = _sessions_csv(tmp_path, ["2026-11-20", "2026-11-23", "2026-11-25", "2026-11-26", "2026-11-27"])
+    args = argparse.Namespace(raw=str(raw), out=str(tmp_path / "bse_daily.parquet"), base=None, sessions=sessions)
+    with pytest.raises(SystemExit) as stop:
+        bb.build(args)
+    assert stop.value.code == 1
+    assert not (tmp_path / "bse_daily.parquet").exists()
+    (raw / "U20261125.csv").write_text(UDIFF)            # asked again: BSE's file this time
+    bb.build(args)
+    assert pd.read_parquet(args.out)["date"].nunique() == 4
+
+
+def test_a_session_between_the_table_and_the_first_file_counts_too(tmp_path):
+    base = tmp_path / "base.parquet"
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    (raw / "U20261120.csv").write_text(UDIFF)
+    bb.build(argparse.Namespace(raw=str(raw), out=str(base), base=None,
+                                sessions=_sessions_csv(tmp_path, ["2026-11-20"])))
+    (raw / "U20261120.csv").unlink()
+    (raw / "U20261126.csv").write_text(UDIFF)            # 23 and 25 Nov: a page each; 24 Nov a holiday
+    sessions = _sessions_csv(tmp_path, ["2026-11-20", "2026-11-23", "2026-11-25", "2026-11-26"])
+    with pytest.raises(SystemExit):
+        bb.build(argparse.Namespace(raw=str(raw), out=str(tmp_path / "new.parquet"), base=str(base),
+                                    sessions=sessions))
+    assert bb.lost_sessions([pd.Timestamp("2026-11-26")], pd.Timestamp("2026-11-21"), sessions) == [
+        pd.Timestamp("2026-11-23"), pd.Timestamp("2026-11-25")]
+
+
+def test_what_bse_has_never_had_is_not_called_lost(tmp_path):
+    """BSE's own no-file days end in January 2010, and the weekday walk never asks a weekend session (the Sunday
+    Muhurat of 8 Nov 2026): neither is a session lost by a run."""
+    sessions = _sessions_csv(tmp_path, ["2009-09-08", "2009-09-09", "2009-09-10", "2026-11-06", "2026-11-08",
+                                        "2026-11-09"])
+    assert bb.lost_sessions([pd.Timestamp("2009-09-07"), pd.Timestamp("2009-09-10")], None, sessions) == []
+    assert bb.lost_sessions([pd.Timestamp("2026-11-06"), pd.Timestamp("2026-11-09")], None, sessions) == []
+
+
+def test_after_the_session_file_ends_the_holiday_list_says_what_was_a_session(tmp_path):
+    sessions = _sessions_csv(tmp_path, ["2026-11-20"])
+    got = bb.lost_sessions([pd.Timestamp("2026-11-20"), pd.Timestamp("2026-11-27")], None, sessions)
+    assert got == [pd.Timestamp(d) for d in ("2026-11-23", "2026-11-25", "2026-11-26")]   # 24 Nov: Guru Nanak

@@ -110,8 +110,10 @@ TRACK_RECORD_CONFIG: dict[str, Any] = {
     # rebalances the book is held (accrual buy_and_hold), so price moves can
     # carry an industry past 40% until the next rebalance trims it.
     # Industry labels are the NSE index file's, with TradingView mapped onto them
-    # for former members (loaders/former_members.industry_for) -- today's labels,
-    # not point-in-time ones; no classification history is committed.
+    # for former members (loaders/former_members.industry_for) -- today's labels.
+    # From 4 Dec 2026 a TradingView change is kept with its date and a month's
+    # signal caps under the label in force then (S264 C10-047); the NSE file's
+    # own labels are still today's.
     "stock_cap": 0.05,
     "sector_cap": 0.40,
     "caps": "hard_at_rebalance",
@@ -455,14 +457,18 @@ def config_fingerprint_for_month(cfg: dict[str, Any], period) -> str:
 
 # ── Deriving calendar-month returns ──────────────────────────────────────────
 
-def calendar_month_returns(curve: pd.Series) -> pd.Series:
-    """Month-over-month returns of an equity curve, indexed by calendar month.
+def calendar_month_returns(curve: pd.Series, *, base: bool = True) -> pd.Series:
+    """Month-over-month returns of an equity curve, indexed by calendar month, as fractions.
 
     The backtest's own period table runs fill-to-fill (03 Aug -> 31 Aug), which
     is right for attributing a rebalance and wrong for a column headed AUG. A
     track record wants the calendar month, so take month-end closes off the
     curve. The first month is measured from the curve's base point -- the value
     it is indexed at, before any P&L -- so no partial period is dropped.
+
+    `base=False` leaves that first month out, for a price series whose first
+    close is only where the file starts, not a base (the Dashboard's market
+    months, S264 C04-037).
     """
     s = pd.Series(curve).dropna()
     if s.empty:
@@ -472,7 +478,7 @@ def calendar_month_returns(curve: pd.Series) -> pd.Series:
     if month_last.empty:
         return pd.Series(dtype=float)
     prev = month_last.shift(1)
-    prev.iloc[0] = s.iloc[0]
+    prev.iloc[0] = s.iloc[0] if base else np.nan
     rets = (month_last / prev.replace(0, np.nan)) - 1.0
     rets.index = month_last.index.to_period("M")
     return rets.dropna()

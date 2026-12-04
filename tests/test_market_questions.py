@@ -254,7 +254,7 @@ def test_a_half_written_benchmarks_file_degrades_instead_of_crashing(tmp_path):
     """
     import pandas as pd
 
-    from src.engine.market_questions import _on_or_before
+    from src.engine.market_questions import on_or_before
     from src.loaders import benchmark_store
 
     half = tmp_path / "benchmarks.csv"
@@ -264,7 +264,7 @@ def test_a_half_written_benchmarks_file_degrades_instead_of_crashing(tmp_path):
     assert isinstance(empty.index, pd.DatetimeIndex) and empty.empty
 
     # And the comparison refuses to raise on a string index.
-    assert _on_or_before(pd.Index(["2026-11-05", "2026-11-06"]), pd.Timestamp("2026-11-09")) is None
+    assert on_or_before(pd.Index(["2026-11-05", "2026-11-06"]), pd.Timestamp("2026-11-09")) is None
 
 
 def test_an_unknown_regime_reads_as_unknown_not_as_zero():

@@ -243,11 +243,12 @@ def file_dates(session, root: str | None = None) -> list[dict]:
 def _sync_time_ist(iso, text) -> datetime | None:
     """A sync stamp in IST, or None when there is none.
 
-    The writer (indices_loader.sync_official_nse_indices) stores `datetime.now()` with no zone, and every
-    run that writes the published file runs on UTC: the nightly sync on GitHub's runners and the Sync button
-    in the app's container, neither of which sets a zone. So a stamp with no zone is read as UTC and shown in
-    IST, labelled, as the rest of the site's times are (S264 C01-020, C02-008). A stamp with a zone is
-    converted as it stands. The ISO `timestamp` is read first; the "02 Dec 2026, 14:33" text is the fallback."""
+    The writer (indices_loader.sync_official_nse_indices) stores UTC with the zone written since S264 C01-020;
+    before that it stored `datetime.now()` with no zone, on UTC machines (GitHub's runners, the app's
+    container). So a stamp with a zone is converted as it stands, and one with no zone, as the published file
+    still holds until the next sync, is read as UTC; both are shown in IST, labelled, as the rest of the
+    site's times are (S264 C01-020, C02-008). The ISO `timestamp` is read first; the "02 Dec 2026, 14:33"
+    text is the fallback."""
     t = None
     for raw, fmt in ((iso, None), (text, "%d %b %Y, %H:%M")):
         if not raw:

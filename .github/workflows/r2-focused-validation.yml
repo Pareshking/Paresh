@@ -11,6 +11,7 @@ on:
       - 'scripts/build_trading_sessions.py'
       - 'scripts/build_classification_history.py'
       - 'scripts/build_membership_history.py'
+      - 'scripts/_git.py'
       - 'scripts/r2_historical_evidence_bootstrap.py'
       - 'tests/test_classification_history.py'
       - 'tests/test_r2_publish_manifest.py'
@@ -30,6 +31,7 @@ on:
       - 'r2/**/*.py'
       - 'scripts/build_classification_history.py'
       - 'scripts/build_membership_history.py'
+      - 'scripts/_git.py'
       - 'scripts/r2_historical_evidence_bootstrap.py'
       - 'tests/test_classification_history.py'
       - 'tests/test_r2_historical_evidence.py'
@@ -85,6 +87,7 @@ jobs:
             scripts/build_trading_sessions.py \
             scripts/build_classification_history.py \
             scripts/build_membership_history.py \
+            scripts/_git.py \
             scripts/r2_historical_evidence_bootstrap.py
 
       - name: Assert R2 / V1 separation contract

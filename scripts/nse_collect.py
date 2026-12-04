@@ -254,12 +254,10 @@ def _closes(path: str | None, field: str = "Close") -> pd.DataFrame | None:
     return out
 
 
-def run_check(nse_prices: pd.DataFrame, screener_path: str | None,
-              yahoo_path: str | None) -> pd.DataFrame:
+def run_check(nse_prices: pd.DataFrame, screener_path: str | None) -> pd.DataFrame:
     screener = _closes(screener_path)
-    yahoo = _closes(yahoo_path)
-    symbols = set(screener.columns) if screener is not None else set(yahoo.columns) if yahoo is not None else set()
-    return source_check.compare(nse_prices, screener, yahoo, sorted(symbols - renamed_twins(symbols)))
+    symbols = set(screener.columns) if screener is not None else set()
+    return source_check.compare(nse_prices, screener, sorted(symbols - renamed_twins(symbols)))
 
 
 def renamed_twins(symbols: set[str]) -> set[str]:
@@ -405,7 +403,7 @@ def main(argv: list[str] | None = None) -> int:
                 reader = R2DatasetReader(archive)
                 prices = reader.read_parquet(
                     reader.resolve_current(DATASETS["prices"][0], as_of=newest.isoformat()))
-                flags = run_check(prices, args.screener, None)
+                flags = run_check(prices, args.screener)
                 counts = flags["check"].value_counts().to_dict() if len(flags) else {}
                 print(f"NSE_CHECK {newest} flags={len(flags)} {counts}")
                 if len(flags):

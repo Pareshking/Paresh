@@ -30,13 +30,14 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from datetime import date
 from pathlib import Path
 
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+# The log's dates are India's (S264 C10-041): the nightly run is on UTC, a day behind IST after 18:30 UTC.
+from src.core.market_time import ist_today  # noqa: E402
 from src.engine.corporate_actions import IMPLAUSIBLE_MOVE, detect, summarise  # noqa: E402
 
 LOG_PATH = Path("data/corporate_actions_log.json")
@@ -147,7 +148,7 @@ def confirm_restated(events: dict, closes: pd.DataFrame, since: pd.Timestamp | N
             continue
         event["verdict"] = CORPORATE_ACTION
         event["verdict_note"] = (f"Screener restated the history (checked "
-                                 f"{date.today().isoformat()}): a corporate action.")
+                                 f"{ist_today().isoformat()}): a corporate action.")
         confirmed.append(key)
     return confirmed
 
@@ -202,13 +203,13 @@ def main() -> int:
         events[key] = {
             "date": f"{row['Date']:%Y-%m-%d}",
             "symbol": row["Symbol"],
-            "move": round(float(row["Move %"]), 6),
+            "move": round(float(row["Move"]), 6),
             "ratio": round(float(row["Ratio"]), 6),
             "prev_close": round(float(row["Prev Close"]), 4),
             "close": round(float(row["Close"]), 4),
             "looks_like": row["Looks Like"],
             "kind": row["Kind"],
-            "first_seen": date.today().isoformat(),
+            "first_seen": ist_today().isoformat(),
             "source": args.source,
         }
         if pd.notna(row.get("Last Print")):
@@ -224,7 +225,7 @@ def main() -> int:
         mark = "NEW " if f"{row['Date']:%Y-%m-%d}:{row['Symbol']}" in new_keys else "    "
         print(
             f"  {mark}{row['Date']:%Y-%m-%d}  {row['Symbol']:<12} "
-            f"{row['Move %']:+7.1%}  ratio {row['Ratio']:.4f}  {row['Looks Like']}"
+            f"{row['Move']:+7.1%}  ratio {row['Ratio']:.4f}  {row['Looks Like']}"
         )
 
     if info["unclassified"]:
@@ -240,7 +241,7 @@ def main() -> int:
 
     log["events"] = dict(sorted(events.items()))
     log["threshold"] = args.threshold
-    log["last_checked"] = date.today().isoformat()
+    log["last_checked"] = ist_today().isoformat()
 
     if args.dry_run:
         print("→ dry run; log not written")

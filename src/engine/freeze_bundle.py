@@ -10,7 +10,8 @@ corrected nothing could show which inputs had produced the frozen number
 At each freeze, for every month it adds, the job now writes one bundle: every
 input of the exact `run_backtest` call that struck the month, and its outputs.
 
-    meta.json            system, month, as_of, the run_backtest arguments, the
+    meta.json            system, month, as_of, the run_backtest arguments and its
+                         defaults for every setting not passed (since 4 Dec 2026), the
                          record config and the month's fingerprint, the code's
                          git SHA, the month's results at full precision, the
                          book (every tradebook row of the periods that cover the
@@ -43,7 +44,12 @@ import pandas as pd
 
 from src.engine import rebalance_calendar
 
-BUNDLE_VERSION = 1
+# 2 (4 Dec 2026, S264 C04-046): run_backtest's own defaults are stored beside the arguments the freeze
+# passed. A version 1 bundle holds none and replays under the code's defaults of the day, as before.
+BUNDLE_VERSION = 2
+# run_backtest's arguments that are not settings: the cache key, the frame, and the data the bundle
+# holds itself (sector_map, sector_before, backtest_months and the underscore-named inputs).
+_NOT_SETTINGS = frozenset({"prices_hash", "sector_map", "sector_before", "backtest_months"})
 DATASET_ROOT = "record/freezes"
 FIXED_TIME = (1980, 1, 1, 0, 0, 0)  # zip timestamps: the same inputs give the same bytes
 MEMBERS = ("frame.parquet", "benchmark.parquet", "membership.json", "screener_store.parquet")
@@ -136,19 +142,39 @@ def holdings(book: list[dict[str, Any]]) -> dict[str, list[str]]:
     return {k: sorted(v) for k, v in sorted(out.items())}
 
 
+def run_defaults(passed: dict[str, Any]) -> dict[str, Any]:
+    """run_backtest's defaults for every setting the freeze did not pass.
+
+    A default the record does not pass (gap_returns_from, S264 C04-031; every
+    research option; fill_rule_from too until the record passed it, S245) was not
+    stored, so changing it changed what a frozen month replayed to (S264 C04-046).
+    """
+    import inspect
+
+    from src.engine.backtester import run_backtest
+
+    return {name: p.default for name, p in inspect.signature(run_backtest).parameters.items()
+            if p.default is not inspect.Parameter.empty and not name.startswith("_")
+            and name not in _NOT_SETTINGS and name not in passed}
+
+
 def build(*, system: str, month: str, as_of: pd.Timestamp, frame: pd.DataFrame,
           benchmark: pd.Series, membership: dict | None, screener_store: bytes,
           screener_source: str, kwargs: dict[str, Any], sector_map: dict[str, str],
           actions: list, backtest_months: int, cfg: dict[str, Any], fingerprint: str,
           results: dict[str, float | None], book: list[dict[str, Any]],
-          code_sha: str) -> bytes:
-    """The bundle's bytes. Deterministic: the same inputs give the same sha256."""
+          code_sha: str, sector_before: dict[str, dict[str, str]] | None = None) -> bytes:
+    """The bundle's bytes. Deterministic: the same inputs give the same sha256.
+
+    `sector_before`: the labels the cap read before each recorded TradingView change (run_backtest's
+    argument, S264 C10-047), kept beside sector_map so the replay caps as the freeze did."""
     members = {
         "frame.parquet": _parquet_bytes(frame),
         "benchmark.parquet": _parquet_bytes(benchmark.rename("close").to_frame()),
         "membership.json": json.dumps(membership, sort_keys=True, default=str).encode(),
         "screener_store.parquet": bytes(screener_store),
     }
+    defaults = run_defaults(kwargs)
     meta = {
         "bundle_version": BUNDLE_VERSION,
         "system": system,
@@ -159,7 +185,11 @@ def build(*, system: str, month: str, as_of: pd.Timestamp, frame: pd.DataFrame,
             "kwargs": _jsonable(kwargs),
             # JSON has only lists: the arguments passed as tuples, so replay restores them.
             "tuple_kwargs": sorted(k for k, v in kwargs.items() if isinstance(v, tuple)),
+            # Every other setting, at the value the code gave it on the day (S264 C04-046).
+            "defaults": _jsonable(defaults),
+            "tuple_defaults": sorted(k for k, v in defaults.items() if isinstance(v, tuple)),
             "sector_map": _jsonable(sector_map),
+            "sector_before": _jsonable(sector_before or {}),
             "actions": _jsonable(actions),
             "backtest_months": int(backtest_months),
         },
@@ -201,17 +231,43 @@ def read(data: bytes) -> dict[str, Any]:
 
 
 def run_kwargs(meta: dict[str, Any]) -> dict[str, Any]:
-    """The stored run_backtest keyword arguments, with the tuples restored as passed."""
-    kw = dict(meta["run_backtest"]["kwargs"])
-    for name in meta["run_backtest"].get("tuple_kwargs", []):
+    """The stored run_backtest keyword arguments, with the tuples restored as passed: the
+    defaults of the freeze day under the arguments the freeze passed. A version 1 bundle
+    stored no defaults, so the code's own apply to it, as they always did. A setting the
+    code no longer takes raises on replay rather than being dropped: the month would not
+    be replayed as it was struck."""
+    rb = meta["run_backtest"]
+    kw = dict(rb.get("defaults") or {})
+    kw.update(rb["kwargs"])
+    for name in (*rb.get("tuple_defaults", []), *rb.get("tuple_kwargs", [])):
         if isinstance(kw.get(name), list):
             kw[name] = tuple(kw[name])
     return kw
 
 
-def replay(bundle: dict[str, Any]) -> dict[str, Any]:
-    """Re-run the month's run_backtest on the bundle's own inputs.
+def default_changes(meta: dict[str, Any]) -> list[str]:
+    """How today's run_backtest defaults differ from the ones the month was frozen with, one line each.
 
+    Printed under a failed replay (S264 C12-024), which can be a code change as well as a data change.
+    """
+    rb = meta["run_backtest"]
+    recorded = rb.get("defaults")
+    if recorded is None:
+        return ["the bundle records no defaults (built before 4 Dec 2026, S264 C04-046): the replay took today's"]
+    today = _jsonable(run_defaults(rb["kwargs"]))
+    lines = [f"{name}: frozen with {recorded[name]!r}, today's default is {today[name]!r}"
+             for name in sorted(today) if name in recorded and recorded[name] != today[name]]
+    lines += [f"{name}: new since the freeze, replayed with today's default {today[name]!r}"
+              for name in sorted(today) if name not in recorded]
+    lines += [f"{name}: frozen with {recorded[name]!r}, no longer a run_backtest argument"
+              for name in sorted(recorded) if name not in today]
+    return lines
+
+
+def replay(bundle: dict[str, Any]) -> dict[str, Any]:
+    """Re-run the month's run_backtest on the bundle's own inputs, with today's code.
+
+    The arguments are the caller's and, for a bundle that records them, the defaults the freeze ran with.
     Returns the month's strategy and benchmark returns at full precision, the
     ledger's rounded values, and the book, for comparison with what was frozen.
     """
@@ -226,6 +282,8 @@ def replay(bundle: dict[str, Any]) -> dict[str, Any]:
         bundle["frame"],
         **run_kwargs(meta),
         sector_map=rb["sector_map"],
+        # A bundle from before 4 Dec 2026 holds none: today's labels for every month, as it was struck.
+        sector_before=rb.get("sector_before") or None,
         _benchmark_close=bundle["benchmark"],
         backtest_months=rb["backtest_months"],
         _membership=bundle["membership"],

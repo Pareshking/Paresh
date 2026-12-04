@@ -40,7 +40,7 @@ def test_fraction_columns_are_declared(column):
 
 @pytest.mark.parametrize("column", [
     "Turnover %", "Cost Drag %", "Weight %", "Day P&L %", "% High", "% ATH", "% 50 EMA",
-    "% 20 EMA", "% 52W High", "ATR %", "FFill %", "Del %",
+    "% 20 EMA", "% 52W High", "FFill %", "Del %",
     "Max DD 1M", "Max DD 3M", "Max DD 12M",
 ])
 def test_scaled_columns_are_declared(column):

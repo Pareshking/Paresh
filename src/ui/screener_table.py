@@ -94,7 +94,6 @@ _ALL = {
     "vol": ("Volume", "text"),
     "above": ("Above 50D EMA", "num"), "near": ("Near 52W high", "num"), "athf": ("At all-time high", "num"),
     "nh1": ("New highs 1M", "num"), "nh3": ("New highs 3M", "num"),
-    "stop": ("Stop loss", "num"), "chand": ("Chandelier exit", "num"),
     "gap": ("Price gap", "text"), "ffill": ("Filled", "num"), "hz": ("Horizons", "num"),
     "spark": ("60D", None),
     # The Watchlist's plan column: what the model book does with the stock at the
@@ -121,7 +120,7 @@ _QUANT_KEYS = (
     ("rank", "stock", "price", "p3", "p1", "qrank", "score", "idx", "ind", "mcap",
      "hi", "ath", "ema", "vol", "above", "near", "athf", "nh1", "nh3")
     + tuple(f"{k}{w}" for w in PERIOD_WINDOWS for k in ("r", "sh", "dd"))
-    + ("stop", "chand", "gap", "ffill", "hz", "spark")
+    + ("gap", "ffill", "hz", "spark")
 )
 _CORE_KEYS = ("rank", "stock", "price", "p3", "p1", "qrank", "idx", "ind", "mcap",
               "r1", "r3", "r6", "r12", "dd3", "hi", "ema", "vol", "above", "near", "spark")
@@ -146,15 +145,10 @@ _QUANT_GROUPS = (
     ("Company", ("idx", "ind", "mcap")),
     ("Filters and highs", ("hi", "ath", "ema", "vol", "above", "near", "athf", "nh1", "nh3")),
     *((f"{w} month{'s' if w > 1 else ''}", (f"r{w}", f"sh{w}", f"dd{w}")) for w in PERIOD_WINDOWS),
-    ("Exits", ("stop", "chand")),
     ("Data health", ("gap", "ffill", "hz")),
     ("Trend", ("spark",)),
 )
 _WINDOW_GROUPS = {f"{w} month{'s' if w > 1 else ''}" for w in PERIOD_WINDOWS}
-_RISK_KEYS = ("stop", "chand")
-# A ranking built from closing prices carries no ATR, so those columns would be
-# an em dash on every row; they are dropped with their headers.
-_ATR_COLUMNS = ("ATR", "ATR %", "Stop Loss", "Chand Exit")
 
 ROW_PX = 36   # Ledger density (owner, 7 Nov)
 PHONE_ROW_PX = 36   # the phone list's rows, the same density
@@ -164,14 +158,16 @@ GROUP_ROW_PX = 40   # a heading row of the Watchlist's groups (14 + 20 + 6 px)
 
 def columns_for(density: str, available=None, movers: bool = False) -> list[tuple[str, str, str | None]]:
     """The columns of a view. `available` is the ranking's column names, used to
-    drop the ATR-derived ones when the ranking carries none. `movers` adds the
-    places moved in a month after the past ranks (Big movers sorts on it)."""
+    drop the past qualified places when the ranking carries none. `movers` adds the
+    places moved in a month after the past ranks (Big movers sorts on it).
+
+    No stop loss and no chandelier exit (owner, 22 Nov 2026: "we don't have exit or SL
+    so remove it"; S264 T04-013): the model has no exit or stop rule, and no source the
+    app ranks on has the intraday high and low they need."""
     d = str(density)
     keys = _EXEC_KEYS if d.startswith("Executive") else (
         _QUANT_KEYS if d.startswith(("Full", "Quant")) else
         _WATCH_KEYS if d.startswith("Watchlist") else _CORE_KEYS)
-    if available is not None and not any(c in available for c in _ATR_COLUMNS):
-        keys = tuple(k for k in keys if k not in _RISK_KEYS)
     if available is not None and "Qualified (-1M)" not in available:
         keys = tuple(k for k in keys if k not in ("q3", "q1"))
     if movers:
@@ -398,10 +394,6 @@ def _row_html(row: dict, cols: list, paths: dict, highlight: str = "") -> str:
     vchip = (f'<span class="vol" title="Today\'s volume {VOLUME_SPIKE:g}x or more its {VOLUME_WINDOW}-day average">Spike</span>'
              if vol == "High" else '<span class="muted">Normal</span>')
     cells["vol"] = f'<td data-v="{_esc(vol)}">{vchip}</td>'
-    for key, col in (("stop", "Stop Loss"), ("chand", "Chand Exit")):
-        v = _num(row.get(col))
-        cells[key] = (f'<td class="n" data-v="{"" if v is None else v}">'
-                      f'{"–" if v is None else _fmt.price(v)}</td>')
     from src.engine.momentum import CARRIED_MARK
 
     gap = str(row.get("Data Gap") or "🟢")

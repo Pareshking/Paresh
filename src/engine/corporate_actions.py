@@ -146,7 +146,7 @@ def _hole_steps(frame: pd.DataFrame, threshold: float, actions: pd.DataFrame | N
             continue
         ex_date, kind, purpose = s["acts"][-1]
         rows.append({
-            "Date": pd.Timestamp(ex_date), "Symbol": str(symbol), "Move %": float(observed - 1.0),
+            "Date": pd.Timestamp(ex_date), "Symbol": str(symbol), "Move": float(observed - 1.0),
             "Ratio": float(factor), "Prev Close": s["prev"], "Close": s["close"],
             "Looks Like": "NSE " + "; ".join(f"{k} {d:%d %b %Y}" + (f" ({p})" if p else "") for d, k, p in s["acts"]),
             "Match Gap": abs(observed - factor) / factor, "Kind": "split/bonus",
@@ -164,7 +164,7 @@ def detect(
     """Sessions whose move is too large to be a price move.
 
     `prices` is adjusted closes, dates by symbol. Returns one row per suspect
-    session, worst first, with the action it resembles ("Move %" holds a
+    session, worst first, with the action it resembles ("Move" holds a
     fraction: 0.5 is +50%). `actions`, NSE's own
     split/bonus/consolidation rows (symbol, kind, ex_date, price_factor), adds the
     steps that sit on the first print after a hole (`_hole_steps`); without it a
@@ -195,7 +195,7 @@ def detect(
             {
                 "Date": pd.Timestamp(d),
                 "Symbol": str(s),
-                "Move %": float(r - 1.0),
+                "Move": float(r - 1.0),
                 "Ratio": r,
                 "Prev Close": float(frame.iat[date - 1, symbol]),
                 "Close": float(frame.iat[date, symbol]),
@@ -213,7 +213,7 @@ def detect(
     if not rows:
         return pd.DataFrame()
     out = pd.DataFrame(rows)
-    return out.reindex(out["Move %"].abs().sort_values(ascending=False).index)
+    return out.reindex(out["Move"].abs().sort_values(ascending=False).index)
 
 
 def summarise(found: pd.DataFrame) -> dict[str, Any]:
@@ -227,7 +227,7 @@ def summarise(found: pd.DataFrame) -> dict[str, Any]:
         "worst": {
             "symbol": found.iloc[0]["Symbol"],
             "date": found.iloc[0]["Date"].strftime("%Y-%m-%d"),
-            "move": float(found.iloc[0]["Move %"]),
+            "move": float(found.iloc[0]["Move"]),
         },
     }
 

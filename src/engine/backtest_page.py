@@ -20,7 +20,7 @@ import pandas as pd
 
 from src.core.config import DAYS_PER_YEAR
 from src.loaders.nse_indices import FIRST_SESSION as NSE_FILE_FROM
-from src.engine.metrics import drawdown, max_drawdown
+from src.engine.metrics import a_year_rate, drawdown, max_drawdown
 from src.loaders.app_pack import resolve as _pack
 
 # The run the page opens on, and the one the weekly reference re-runs: the record's
@@ -60,7 +60,7 @@ def frame_for(close: pd.DataFrame, columns, end: pd.Period, to_latest: bool) -> 
     return close.loc[:cut, cols].astype("float64")
 
 
-def industry_map(columns, current: dict[str, str]) -> tuple[dict[str, str], int]:
+def industry_map(columns, current: dict[str, str], as_of=None) -> tuple[dict[str, str], int]:
     """The industry each stock is capped under, and how many no list places.
 
     The current lists (`current`), then data/reference/historical_industries.csv (NSE's
@@ -68,6 +68,7 @@ def industry_map(columns, current: dict[str, str]) -> tuple[dict[str, str], int]
     TradingView mapped to NSE's names. A stock nothing places is its own
     group, not one shared "Other" the cap would squeeze. The page and the weekly
     reference use this one map, so their "as tested" figures are the same run.
+    `as_of`: TradingView's labels as they stood that day (industry_history).
     """
     from src.loaders import former_members
 
@@ -77,10 +78,35 @@ def industry_map(columns, current: dict[str, str]) -> tuple[dict[str, str], int]
     # the names that left (82% on today's members), NSE's sector is the label the index carried.
     past = historical_sectors()
     sec.update({c: past[c] for c in cols if c not in sec and c in past})
-    sec.update(former_members.industry_for([c for c in cols if c not in sec]))
+    rest = [c for c in cols if c not in sec]
+    # Today's labels make the call they always made; a day asks for the labels then (S264 C10-047).
+    sec.update(former_members.industry_for(rest) if as_of is None else former_members.industry_for(rest, as_of=as_of))
     unlabelled = [c for c in cols if sec.get(c, "Other") == "Other"]
     sec.update({c: f"Unlabelled · {c}" for c in unlabelled})
     return sec, len(unlabelled)
+
+
+def industry_history(columns, current: dict[str, str],
+                     now: dict[str, str] | None = None) -> dict[str, dict[str, str]]:
+    """run_backtest's `sector_before`: {date: {symbol: its industry before that date}} for each date a
+    TradingView label changed (tv_loader.read_changes), naming only the stocks whose group then differs
+    from `now` (industry_map's today, computed when not given). So a replay caps each month under the
+    labels in force at its signal, not under a relabel made after it (S264 C10-047; decided by rule
+    4 Dec 2026, owner to confirm). {} until the first change is recorded: every month as before."""
+    from src.loaders import tv_loader
+
+    changes = tv_loader.read_changes(tv_loader.TV_CLASSIFICATION_CHANGES_FILE)
+    if changes.empty:
+        return {}
+    cols = list(columns)
+    now = industry_map(cols, current)[0] if now is None else now
+    out: dict[str, dict[str, str]] = {}
+    for day in sorted(set(changes["date"])):
+        before = industry_map(cols, current, as_of=pd.Timestamp(day) - pd.Timedelta(days=1))[0]
+        diff = {c: before[c] for c in cols if c in before and before[c] != now.get(c)}
+        if diff:
+            out[str(day)] = diff
+    return out
 
 
 def historical_sectors() -> dict[str, str]:
@@ -107,14 +133,12 @@ def calendar_years(curve: pd.Series) -> float:
 
 
 def a_year(curve: pd.Series) -> float | None:
-    """Compounded a year over calendar time; None under a year (the site does not scale a part-year up)."""
+    """Compounded a year over calendar time; None under a year (`metrics.a_year_rate`, the engine's rule too)."""
     curve = curve.dropna()
-    if len(curve) < 2:
+    if len(curve) < 2 or curve.iloc[0] <= 0:
         return None
-    yrs = calendar_years(curve)
-    if yrs < 1 or curve.iloc[0] <= 0:
-        return None
-    return float((curve.iloc[-1] / curve.iloc[0]) ** (1 / yrs) - 1)
+    rate = a_year_rate(float(curve.iloc[-1] / curve.iloc[0] - 1), calendar_years(curve))
+    return None if np.isnan(rate) else rate
 
 
 def on_calendar(series: pd.Series, index: pd.Index) -> pd.Series:

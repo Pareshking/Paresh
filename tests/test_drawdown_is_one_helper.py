@@ -166,7 +166,7 @@ def test_the_screeners_max_dd_is_the_helpers_drawdown_on_the_same_window():
     calc = MomentumEngine(px, high_df=px * 1.01, low_df=px * 0.99, close_df=px,
                           volume_df=pd.DataFrame(1e5, index=idx, columns=px.columns))
     rank = calc.get_rankings(info, pd.Series(1e4, index=px.columns),
-                             close_prices_df=px, high_prices_df=px * 1.01).set_index("Symbol")
+                             close_prices_df=px).set_index("Symbol")
     as_of = latest_as_of_date(idx)
     for months in MOMENTUM_WINDOWS:
         start = int(calendar_start_positions(idx, months, latest_as_of=as_of)[-1])

@@ -3,8 +3,8 @@ docs/PENDING_DELETIONS.md.)
 
 The CSV previously exported only DISPLAY_COLS -- a screen-layout list -- so the
 file silently omitted Score, the raw composite the entire ranking is sorted by,
-along with Composite Rank, Rank (-1M)/(-3M), 52W High, ATR, ATR %, Persistence
-and Exp Rank. A spreadsheet without the score behind the rank cannot be audited.
+along with Composite Rank, Rank (-1M)/(-3M), 52W High, Persistence and Exp
+Rank (and ATR and ATR %, removed with the stops, S264 T04-013). A spreadsheet without the score behind the rank cannot be audited.
 """
 import numpy as np
 import pandas as pd
@@ -34,7 +34,7 @@ def ranked():
     )
     return calc.get_rankings(
         info, pd.Series(1e4, index=px.columns),
-        close_prices_df=px, high_prices_df=px * 1.01,
+        close_prices_df=px,
     )
 
 
@@ -55,7 +55,7 @@ def test_the_view_exports_through_export_columns():
     assert not at.exception, [e.value[:300] for e in at.exception]
     exported, ranking = at.session_state["probe_export_columns"], at.session_state["probe_rank_columns"]
     assert set(ranking) <= set(exported), sorted(set(ranking) - set(exported))
-    assert {"Score", "Composite Rank", "ATR", "Persistence"} <= set(exported)
+    assert {"Score", "Composite Rank", "Persistence"} <= set(exported)
     assert len(exported) == len(set(exported))
     shown = [c for c in DISPLAY_COLS if c in exported]
     assert exported[: len(shown)] == shown
@@ -73,7 +73,7 @@ def test_export_is_strictly_wider_than_the_display_list(ranked):
 
 @pytest.mark.parametrize("col", [
     "Score", "Composite Rank", "Rank (-1M)", "Rank (-3M)",
-    "52W High", "ATR", "ATR %", "Persistence",
+    "52W High", "Persistence",
 ])
 def test_previously_dropped_columns_are_exported(ranked, col):
     # A column the engine stops producing fails here (S264 T04-005: it was skipped).

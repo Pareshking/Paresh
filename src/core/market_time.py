@@ -10,7 +10,7 @@ notions of "today" sat in the same module in one case.
 
 from __future__ import annotations
 
-from datetime import date, datetime, time, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
 INDIA_TZ = ZoneInfo("Asia/Kolkata")
@@ -45,6 +45,19 @@ def _ist(now: datetime | None) -> datetime:
     if now.tzinfo is None:
         return now.replace(tzinfo=INDIA_TZ)
     return now.astimezone(INDIA_TZ)
+
+
+def parse_instant(text: str | None) -> datetime | None:
+    """An ISO-8601 time stamp (GitHub's `2026-12-03T17:07:00Z`, git's `%cI`) as an aware datetime; None for no
+    text or text that is not a time. A stamp with no zone is read as UTC, the clock of GitHub and its runners,
+    so comparing it with an aware time cannot raise a TypeError (S264 C12-034). The catch-up scripts' one copy."""
+    if not text:
+        return None
+    try:
+        when = datetime.fromisoformat(str(text).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return when if when.tzinfo is not None else when.replace(tzinfo=UTC)
 
 
 def ist_today() -> date:

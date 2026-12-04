@@ -220,6 +220,53 @@ def anchor_frame(prices: pd.DataFrame) -> pd.DataFrame:
     return prices.ffill(limit=ANCHOR_STALENESS_LIMIT)
 
 
+# S264 C04-031 (owner, 4 Dec 2026: "rankings from then on"): from a signal on or after this date the Sharpe's
+# volatility reads the move across a hole, as its numerator does. Earlier signals keep the old returns, so every
+# frozen month replays unchanged (the record's last frozen signal is 30 Nov 2026; MEMBERS_ONLY_SCORING_FROM's rule).
+GAP_RETURNS_FROM = "2026-12-01"
+
+
+def daily_log_returns(prices: pd.DataFrame) -> pd.DataFrame:
+    """Each session's log return on the session before it. A holed session is NaN, and so is the session after it:
+    the move across the hole is in no return. The returns every signal before GAP_RETURNS_FROM scored on."""
+    return np.log(prices / prices.shift(1).replace(0, np.nan))
+
+
+def gap_log_returns(prices: pd.DataFrame) -> pd.DataFrame:
+    """Each real close's log return on the last real close before it, at most ANCHOR_STALENESS_LIMIT sessions back.
+
+    The Sharpe's numerator already spans a hole: its opening price is carried up to five sessions (anchor_frame).
+    With daily_log_returns the volatility lost both sessions at the hole, so the move across it was in the return and
+    missing from the risk, and a holed stock's Sharpe read too large (S264 C04-031). Here a hole of up to five
+    sessions gives one return, on the next real close, over the whole gap; the holed sessions are not observations.
+    A longer hole stays NaN on both sides, as the anchor does."""
+    filled = prices.ffill(limit=ANCHOR_STALENESS_LIMIT)
+    return np.log(filled / filled.shift(1).replace(0, np.nan)).where(prices.notna())
+
+
+def rank_by_score(score: pd.Series) -> pd.Series:
+    """Ranks 1, 2, 3 ... by score, highest first; NaN where there is no score.
+
+    One rank per stock: two equal scores are ordered by symbol, so a tie gets two ranks in a fixed order on
+    every run. The Screener gave a tie one shared rank (method="min") and the rank history two in the
+    order its sort happened to leave them (S264 C05-014; owner, 4 Dec 2026, after the freeze). Today's
+    rankings hold no tie in any system (4 Dec, all four), so no rank shown moves.
+    """
+    s = pd.to_numeric(pd.Series(score), errors="coerce")
+    order = pd.DataFrame({"neg": -s.to_numpy(dtype=float), "key": s.index.astype(str), "pos": np.arange(len(s))})
+    order = order[s.notna().to_numpy()].sort_values(["neg", "key", "pos"], kind="mergesort")
+    out = np.full(len(s), np.nan)
+    out[order["pos"].to_numpy()] = np.arange(1, len(order) + 1, dtype=float)
+    return pd.Series(out, index=s.index)
+
+
+def score_log_returns(prices: pd.DataFrame, on, gap_from: str | None = GAP_RETURNS_FROM) -> pd.DataFrame:
+    """The returns a signal on `on` scores with: gap_log_returns from `gap_from`, daily_log_returns before it."""
+    if gap_from and pd.Timestamp(on).normalize() >= pd.Timestamp(gap_from):
+        return gap_log_returns(prices)
+    return daily_log_returns(prices)
+
+
 def period_sharpe_at(
     prices: pd.DataFrame,
     log_returns: pd.DataFrame,
@@ -438,7 +485,7 @@ def _compute_period_z_scores(calc) -> None:
 
     for months in MOMENTUM_MONTHS:
         score, last_ret, sharpe, starts = _calendar_period_metrics(
-            calc.prices, calc.log_ret, months, latest_as_of=as_of
+            calc.prices, calc.score_ret, months, latest_as_of=as_of
         )
         z_score = _winsorised_cross_section_z(score)
         z_scores[months] = z_score

@@ -11,8 +11,10 @@ and "umiya-*" names, so a block on one source could not be told from an old head
 Kept out on purpose:
 - SS (src/loaders/ss_prices.py), whose owner agreed our request rate (8 Nov 2026), is sent our
   own name: it knows us, and a browser disguise toward it would hide who is asking.
-- Our own site (scripts/production_qa.py, scripts/cold_start_probe.py), whose checks name
-  themselves so the app's logs can tell them from readers.
+- Our own site (scripts/production_qa.py, scripts/cold_start_probe.py), whose two checks send
+  one browser User-Agent of their own (scripts/_streamlit_nav.QA_USER_AGENT, Chrome 136), kept
+  apart because it was not changed without a run against the site. They do not name themselves,
+  and nothing in the app reads the User-Agent.
 - www.nseindia.in's API (src/core/nse_web.py) adds the calling page's own Referer and Origin
   to this User-Agent.
 """

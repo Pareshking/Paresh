@@ -7,7 +7,7 @@ useless -- it is a WRONG answer served fast, and nothing downstream can tell.
 So neither of them owns the arithmetic. Both call these two functions.
 
 The split is not cosmetic. ``build_engine`` is the expensive half: five
-calendar-period passes plus every weight-independent signal column (ATR, EMA,
+calendar-period passes plus every weight-independent signal column (EMA,
 52-week high, ATH, drawdown, persistence), about 30 seconds over 750 symbols on
 a shared Streamlit Cloud core. ``rank_with_weights`` is the cheap half: a
 weighted sum of z-scores already computed, plus the final table. Keeping them
@@ -25,10 +25,7 @@ import numpy as np
 import pandas as pd
 
 from src.engine.calendar_momentum import _apply_weight_composite, _compute_period_z_scores
-from src.engine.momentum import (
-    ATR_DERIVED_COLUMNS,
-    MomentumEngine,
-)
+from src.engine.momentum import MomentumEngine
 
 # Bump when a change alters the numbers this pipeline produces. A precomputed
 # table recorded under a different version is discarded rather than trusted:
@@ -71,7 +68,7 @@ def _settings_digest() -> str:
         MOMENTUM_MONTHS,
         SCREENER_WEEKLY_NSE_FILL,
     )
-    from src.engine.calendar_momentum import ANCHOR_STALENESS_LIMIT
+    from src.engine.calendar_momentum import ANCHOR_STALENESS_LIMIT, GAP_RETURNS_FROM
     from src.engine.momentum import MIN_OBSERVATIONS
 
     parts: list = [
@@ -79,6 +76,9 @@ def _settings_digest() -> str:
         HIGH_52W_MIN_OBSERVATIONS,
         MIN_OBSERVATIONS,
         ANCHOR_STALENESS_LIMIT,
+        # The date the Sharpe's volatility starts reading returns across a hole (S264 C04-031): a table
+        # ranked before the rule shipped is not this ranking, whatever its prices hash to.
+        f"gap_returns_from:{GAP_RETURNS_FROM}",
         RANKING_COVERAGE_FLOOR,
         list(RANK_HISTORY_MONTHS),
     ]
@@ -331,13 +331,20 @@ def ranking_as_of(adj_close: pd.DataFrame) -> str:
     Callers must take the as-of date from here rather than from the frame's
     last row, or the label and the table disagree -- the snapshot would be
     stamped with a session the engine never scored.
+
+    A frame it cannot date gives "" as before, and the reason is logged (S264
+    C05-029): the empty label used to be the only trace.
     """
     try:
         pos = last_ranked_session(adj_close)
         if pos is None:
             pos = len(adj_close.index) - 1
         return str(pd.DatetimeIndex(adj_close.index)[pos].date())
-    except Exception:
+    except Exception as exc:  # noqa: BLE001
+        from src.core.logger import logger
+
+        logger.warning("ranking_as_of could not date a %s frame (%s: %s); the table goes unlabelled.",
+                       getattr(adj_close, "shape", "?"), type(exc).__name__, exc)
         return ""
 
 
@@ -467,18 +474,6 @@ def build_engine(
     return calc
 
 
-# Columns that need a real intraday high and low. Without them true range
-# collapses to |close - prev close|, measured at 0.47x true ATR across 750
-# symbols -- so a 2xATR stop would sit 53% tighter than the same column shows
-# on Yahoo data. A stop loss silently half its intended width is more dangerous
-# than an absent one, so these are dropped rather than approximated.
-# Imported, never restated. The first version of this list spelled one column
-# "Chandelier Exit" when the engine calls it "Chand Exit", so the column was
-# never dropped and a close-only source kept showing a stop at roughly half its
-# intended width. A test asserting the list equalled that same typo passed.
-_INTRADAY_ONLY_COLUMNS: tuple[str, ...] = ATR_DERIVED_COLUMNS
-
-
 def _isolated(value, depth: int = 0):
     """A copy of `value` that shares array data but no mutable container.
 
@@ -521,29 +516,20 @@ def rank_with_weights(
     idx_info: pd.DataFrame,
     market_caps: pd.Series,
     close_prices: pd.DataFrame,
-    high_prices: pd.DataFrame,
-    intraday: bool = True,
 ):
-    """The cheap half: apply weights to z-scores already computed, then rank."""
-    # The engine was built on the trimmed frames; these two are handed straight
-    # to get_rankings, so they have to stop on the same session or the table
-    # reads its prices one row past everything it scored.
-    carried = getattr(calc, "carried_symbols", [])
-    close_prices, high_prices = (
-        carry_last_prints(f, carried) for f in (close_prices, high_prices)
-    )
-    (close_prices, high_prices), _ = _trim_to_ranked_session(close_prices, high_prices)
+    """The cheap half: apply weights to z-scores already computed, then rank.
+
+    It takes no high frame and no `intraday` flag (S264 C05-010, T04-014): get_rankings never
+    read the high, as the 52-week and all-time high gates read the day close
+    (_precompute_signals), and the flag only chose whether to drop ATR, Stop Loss and Chand
+    Exit, which were removed (owner, 22 Nov 2026: "we don't have exit or SL so remove it").
+    """
+    # The engine was built on the trimmed frame; this one is handed straight to
+    # get_rankings, so it has to stop on the same session or the table reads its
+    # prices one row past everything it scored.
+    close_prices = carry_last_prints(close_prices, getattr(calc, "carried_symbols", []))
+    (close_prices,), _ = _trim_to_ranked_session(close_prices)
     calc.weights = list(weights)
     _apply_weight_composite(calc, list(weights))
-    rank_df = calc.get_rankings(
-        idx_info,
-        market_caps,
-        close_prices_df=close_prices,
-        high_prices_df=high_prices,
-    )
-    if not intraday and rank_df is not None and not rank_df.empty:
-        drop = [c for c in _INTRADAY_ONLY_COLUMNS if c in rank_df.columns]
-        if drop:
-            rank_df = rank_df.drop(columns=drop)
-
+    rank_df = calc.get_rankings(idx_info, market_caps, close_prices_df=close_prices)
     return calc, rank_df

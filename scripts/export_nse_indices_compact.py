@@ -9,7 +9,9 @@
 
 Stock indices only (data/reference/nse_index_groups.csv), from each index's launch,
 with close, P/E, P/B, dividend yield and the derived flag. Prints
-`NSE_INDICES_COMPACT history=... recent=... last=...`.
+`NSE_INDICES_COMPACT history=... recent=... last=...`, and a warning naming the rows
+dated within the frozen history that the store holds new or changed (they wait for a
+freeze).
 """
 from __future__ import annotations
 
@@ -31,8 +33,16 @@ def main() -> int:
     ap.add_argument("--freeze", action="store_true")
     args = ap.parse_args()
     store = pd.read_parquet(args.store)
+    # Rows for days the frozen history already covers (a derived day listed later, a corrected
+    # value) are not carried by a nightly run; they are named so a freeze is run (S264 C02-026).
+    # Measured before writing: a freeze leaves none.
+    stale = pd.DataFrame() if args.freeze else ni.unfrozen_changes(store)
     h, r = ni.write_compact(store, freeze=args.freeze)
     print(f"NSE_INDICES_COMPACT history={h} recent={r} last={store['date'].max():%Y-%m-%d}")
+    if len(stale):
+        first = ", ".join(f"{d:%Y-%m-%d} {k} ({w})" for d, k, w in stale.head(5).itertuples(index=False))
+        print(f"::warning::{len(stale)} row(s) dated within the frozen history are new or changed in the store "
+              f"and do not reach the app's copy until a --freeze run: {first}")
     return 0
 
 

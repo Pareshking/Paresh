@@ -64,7 +64,7 @@ def test_a_move_that_matches_no_split_is_reported_as_possible_demerger():
 def test_a_reverse_split_is_flagged_too():
     found = detect(_frame({"AAA": {20: 5.0}}))
     assert found.iloc[0]["Looks Like"] == "5:1 reverse split"
-    assert found.iloc[0]["Move %"] == pytest.approx(4.0)
+    assert found.iloc[0]["Move"] == pytest.approx(4.0)
 
 
 def test_results_are_worst_first():

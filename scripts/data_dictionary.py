@@ -11,6 +11,7 @@ import functools
 import json
 import re
 import subprocess
+import sys
 import time
 import warnings
 from pathlib import Path
@@ -18,6 +19,8 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from scripts._git import git  # noqa: E402
 OUT = ROOT / "docs" / "DATA_DICTIONARY.md"
 # A whole word of the column's name, so `days_held` and `monthly_return` are not taken for dates (S264 C11-013).
 DATE_HINT = re.compile(r"(^|[\s_])(date|as_of|quarter_end|day|month)s?($|[\s_])", re.I)
@@ -58,7 +61,7 @@ UNCHANGED = "not changed in 60 days"
 
 
 def _git(*args: str) -> str:
-    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+    return git(*args, cwd=ROOT).strip()
 
 
 @functools.lru_cache(maxsize=1)

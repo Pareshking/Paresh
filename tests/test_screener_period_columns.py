@@ -40,7 +40,7 @@ def ranked():
     )
     rank_df = calc.get_rankings(
         info, pd.Series(1e4, index=px.columns),
-        close_prices_df=px, high_prices_df=px * 1.01,
+        close_prices_df=px,
     )
     return rank_df, px
 
@@ -81,7 +81,7 @@ def test_reused_period_metrics_match_a_direct_recompute(ranked):
     as_of = latest_as_of_date(pd.DatetimeIndex(calc.prices.index))
     for months in MOMENTUM_WINDOWS:
         _, cal_ret, _, _ = _calendar_period_metrics(
-            calc.prices, calc.log_ret, months, latest_as_of=as_of
+            calc.prices, calc.score_ret, months, latest_as_of=as_of
         )
         # cal_ret is already a pd.Series indexed by symbol (the last-row return);
         # no .iloc[-1] needed — that would reduce a Series to a scalar.
@@ -168,14 +168,14 @@ def test_an_all_nan_column_does_not_break_the_52w_high_date():
     calc = MomentumEngine(px, high_df=px, low_df=px, close_df=px,
                           volume_df=pd.DataFrame(1e5, index=idx, columns=px.columns))
     rank_df = calc.get_rankings(info, pd.Series(dtype=float),
-                                close_prices_df=px, high_prices_df=px)
+                                close_prices_df=px)
     assert "52W High Date" in rank_df.columns          # must not raise
 
 
 def test_executive_and_core_are_quant_with_columns_hidden():
     from src.ui import screener_table as st_
 
-    quant = {c[0] for c in st_.columns_for("Full Quant (35)", ["ATR"])}
+    quant = {c[0] for c in st_.columns_for("Full Quant (35)", [])}
     for density in ("Executive (11)", "Core (17)"):
         assert {c[0] for c in st_.columns_for(density)} <= quant, density
 

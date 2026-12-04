@@ -447,9 +447,12 @@ def _precomputed_ranking(
     sym_key: str,
     weights: tuple[float, ...],
     universe: list[str],
-    applied_actions: list | None = None,
-    price_source: str | None = None,
-    price_as_of: str | None = None,
+    applied_actions: list | None,
+    *,
+    # Required, as in ranking_store.ranking_terms: a term left at a default here is the drift that
+    # rejects every valid table (S264 T01-020).
+    price_source: str | None,
+    price_as_of: str | None,
     too_new=None,
     ranked_price_hash=None,
 ) -> pd.DataFrame | None:
@@ -493,7 +496,7 @@ def _precomputed_ranking(
         metrics.note("ranking_precompute", "miss_missing_rank_history_columns")
         return None
 
-    expected = ranking_store.contract(
+    expected = ranking_store.ranking_terms(
         price_fingerprint=price_hash,
         price_source=price_source,
         # The session the engine would STOP on, which the fingerprint cannot
@@ -508,7 +511,6 @@ def _precomputed_ranking(
         price_as_of=price_as_of,
         symbols_fingerprint=sym_key,
         weights=weights,
-        pipeline_version=pipeline.PIPELINE_VERSION,
         universe=universe,
         # The price fingerprint is blind to these: an adjustment rewrites
         # history BEFORE its own date and leaves the last row alone. See
@@ -688,7 +690,7 @@ def _resolve_price_source(symbols):
     """(frames the engine scores, the deep close history) -- Screener, then NSE.
 
     No Yahoo (owner, 2026-10-02). Screener carries no intraday high, so the
-    52-week high is measured on closes and the ATR columns are dropped. A
+    52-week high is measured on closes. A
     store that cannot reach the 12-month lookback is refused, and NSE's own
     closes rank instead; (None, None) when neither can serve.
 
@@ -766,8 +768,8 @@ def _run_engine_base(
     _corporate_actions: list | None = None,
 ):
     # Expensive: constructs the engine, computes 5×_calendar_period_metrics,
-    # and pre-computes all weight-independent signal columns (ATR, EMA, 52W
-    # high, ATH, drawdowns, persistence) so weight-slider changes in
+    # and pre-computes all weight-independent signal columns (EMA, 52W high,
+    # ATH, drawdowns, persistence) so weight-slider changes in
     # run_momentum_pipeline skip the signal recomputation entirely.
     # _idx_info and _market_caps are underscore-prefixed (excluded from the
     # cache key); price_hash + index_hash already encode data state, and
@@ -788,16 +790,15 @@ def _ranked_shared(
     _index_info: pd.DataFrame,
     _market_caps: pd.Series,
     _close_prices: pd.DataFrame,
-    _high_prices: pd.DataFrame,
-    intraday: bool = True,
 ):
     # Cheap: weighted sum of the pre-computed z-scores + final ranking table.
     # Only re-runs when weights change; price/universe changes invalidate
-    # base_hash, which also misses _run_engine_base first.
+    # base_hash, which also misses _run_engine_base first. No high frame and no
+    # intraday flag (S264 C05-010, T04-014: rank_with_weights).
     metrics.incr("memo_miss_quant_engine")
     return pipeline.rank_with_weights(
         pipeline.engine_view(_calc), weights, _index_info, _market_caps,
-        _close_prices, _high_prices, intraday=intraday,
+        _close_prices,
     )
 
 
@@ -808,13 +809,11 @@ def run_momentum_pipeline(
     _index_info: pd.DataFrame,
     _market_caps: pd.Series,
     _close_prices: pd.DataFrame,
-    _high_prices: pd.DataFrame,
-    intraday: bool = True,
 ):
     """_ranked_shared, as this rerun's own engine view and ranking table."""
     calc, rank_df = _ranked_shared(
         base_hash, weights, _calc, _index_info, _market_caps,
-        _close_prices, _high_prices, intraday=intraday,
+        _close_prices,
     )
     return pipeline.engine_view(calc), _shared(rank_df)
 
@@ -1011,8 +1010,6 @@ def load_all_data(indices: list[str], system: str = SYSTEM_750):
                 idx_info,
                 mcaps,
                 close_p,
-                high_p if high_p is not None else close_p,
-                intraday=_src.intraday,
             )
 
     # The precomputed table, if the nightly job ranked exactly this frame under

@@ -94,8 +94,6 @@ def _screener_row(**overrides) -> pd.DataFrame:
         "Above 50 EMA": True,
         "Near 52W High": True,
         "At ATH": False,
-        "Stop Loss": 90.0,
-        "Chand Exit": 88.0,
         "Data Gap": "🟢",
         "FFill %": 0.0,
     }

@@ -204,7 +204,7 @@ def test_a_carried_stock_stays_in_the_table_flagged():
     vol = pd.DataFrame(1e6, index=idx, columns=syms)
 
     calc = build_engine(px, px, px, px, vol, info, mcaps)
-    _, ranked = rank_with_weights(calc, [0.2] * 5, info, mcaps, px, px)
+    _, ranked = rank_with_weights(calc, [0.2] * 5, info, mcaps, px)
 
     assert ranking_as_of(px) == str(idx[-1].date())
     assert set(ranked["Symbol"]) == set(syms)

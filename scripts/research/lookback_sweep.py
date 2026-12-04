@@ -54,6 +54,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _engine_run import record_kwargs  # noqa: E402
 from src.core.config import BENCHMARK_SYMBOL, BENCHMARK_SYMBOL_N50, SESSIONS_PER_YEAR  # noqa: E402
 from src.engine.backtester import run_backtest as _run_backtest  # noqa: E402
+from src.engine.metrics import sharpe_by_column  # noqa: E402
 from src.engine.track_record import TRACK_RECORD_CONFIG  # noqa: E402
 
 WINDOWS = (1, 3, 6, 9, 12)
@@ -208,11 +209,10 @@ def load_runs(out: Path) -> tuple[pd.DataFrame, pd.DataFrame, pd.Series, dict]:
 
 
 def sharpe(r: np.ndarray | pd.DataFrame, rf: float) -> np.ndarray:
-    """The page's Sharpe: annualised mean daily return less rf, over annualised volatility, the
-    volatility a population SD as the engine's (backtester.index_risk; S119). It was the sample SD
-    (ddof=1), a factor sqrt(n/(n-1)) off: 1.0002 at 2,520 days (S264 T03-013)."""
-    r = np.asarray(r)
-    return (r.mean(axis=0) * TRADING_DAYS - rf) / (r.std(axis=0, ddof=0) * math.sqrt(TRADING_DAYS))
+    """The page's Sharpe, column by column: metrics.sharpe's arithmetic (annualised mean daily return
+    less rf, over annualised population SD, S119) at this run's rate (S264 C12-026). It was a copy here,
+    and before that the sample SD (ddof=1), a factor sqrt(n/(n-1)) off (S264 T03-013)."""
+    return sharpe_by_column(r, rf)
 
 
 def paired_bootstrap(r: pd.DataFrame, base: str, rf: float, n: int = 2000, block: int = 63,

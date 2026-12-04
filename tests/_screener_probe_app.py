@@ -23,7 +23,7 @@ info = pd.DataFrame({"Symbol": [f"S{i}" for i in range(cols)],
 calc = MomentumEngine(px, high_df=px * 1.01, low_df=px * 0.99, close_df=px,
                       volume_df=pd.DataFrame(1e5, index=idx, columns=px.columns))
 rank_df = calc.get_rankings(info, pd.Series(1e4, index=px.columns),
-                            close_prices_df=px, high_prices_df=px * 1.01)
+                            close_prices_df=px)
 TAGS = {"S0": "N50", "S1": "NN50", "S2": "MID150", "S3": "N50, MID150",
         "S4": "N50, NN50", "S5": "SMALL250", "S6": "NN50", "S7": "MICRO250"}
 rank_df["Indices"] = rank_df["Symbol"].map(TAGS)

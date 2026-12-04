@@ -64,12 +64,15 @@ def test_a_constant_price_is_not_ranked(base):
     _no_infinities(r)
 
 
-def test_identical_series_share_a_rank(base):
+def test_identical_series_get_one_rank_each_in_symbol_order(base):
+    """Two stocks with one score get two ranks, the earlier symbol first (S264 C05-014, owner-approved 4 Dec). They
+    shared a rank before, and the next place was skipped."""
     twin = base.copy()
     twin["S1"] = twin["S2"]
     r = _rank(twin).set_index("Symbol")
     assert r.loc["S1", "Score"] == r.loc["S2", "Score"]
-    assert r.loc["S1", "Rank"] == r.loc["S2", "Rank"]
+    assert r.loc["S2", "Rank"] == r.loc["S1", "Rank"] + 1
+    assert sorted(r["Rank"]) == list(range(1, len(r) + 1)), "no shared and no skipped place"
 
 
 def test_holes_in_a_series_leave_finite_scores(base):

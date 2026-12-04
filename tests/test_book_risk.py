@@ -82,3 +82,22 @@ def test_cash_damps_the_book_and_shows_as_its_own_share():
     assert abs(sum(part.tiers.values()) - 1.0) < 1e-9
     assert abs(part.tiers.get("Cash", 0.0) - 0.4) < 1e-9
     assert "Cash" not in full.tiers
+
+
+def test_the_traded_value_takes_the_rankings_15_of_20_sessions():
+    """S264 C04-026: the book read a plain 20-day mean, the ranking's liquidity floor needs 15 of the 20 sessions."""
+    from src.engine import liquidity
+
+    assert (br.VALUE_WINDOW, br.VALUE_MIN_SESSIONS) == (liquidity.WINDOW, liquidity.MIN_SESSIONS) == (20, 15)
+    px, bench = _prices()
+    vol = pd.DataFrame({"AAA": 10_000.0, "BBB": 1_000.0}, index=px.index)
+    vol.iloc[-20:-6, vol.columns.get_loc("BBB")] = np.nan          # BBB traded on 6 of the last 20 sessions
+    res = br.book_risk(pd.Series({"AAA": 50, "BBB": 50}), px, bench, volume=vol, capital=1e7)
+    assert "BBB" not in res.exit_days.index and "AAA" in res.exit_days.index
+    assert any(g.startswith("fewer than 15 of the last 20 sessions traded") and "BBB" in g for g in res.gaps)
+    assert not any(g.startswith("no traded value") for g in res.gaps)
+    vol.iloc[-20:-5, vol.columns.get_loc("BBB")] = 1_000.0          # 15 of 20 again: measured, over what it traded
+    vol.iloc[-5:, vol.columns.get_loc("BBB")] = np.nan
+    ok = br.book_risk(pd.Series({"AAA": 50, "BBB": 50}), px, bench, volume=vol, capital=1e7)
+    value_b = (px["BBB"] * 1_000).iloc[-20:-5].mean()
+    assert np.isclose(ok.exit_days["BBB"], 0.5 * 1e7 / (value_b * br.PARTICIPATION)) and not ok.gaps

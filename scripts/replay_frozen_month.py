@@ -27,13 +27,15 @@ meta["book"] in check 4. `--frozen-since` picks only months with a
 freeze_revision; every month frozen so far has its stored book (3 Dec 2026).
 
 The replay runs TODAY's code (src/engine/backtester.run_backtest) on those
-inputs, not the code that froze the month. An argument the bundle does not
-record takes today's default: fill_rule_from, for one, is recorded only in
-bundles frozen after 4 Dec 2026 (S264 D2-002); an earlier bundle replays on
-rebalance_calendar.LAST_SESSION_FILL_FROM as the code stands. The bundle's
-code_sha is not compared with HEAD, and its `config` and `screener_store`
-members are kept as evidence but not read here. So a PASS says today's code
-reproduces the month; a FAIL can be a code change as well as a data change.
+inputs, not the code that froze the month. A bundle built since 4 Dec 2026
+(S264 C04-046) also records run_backtest's default for every setting the freeze
+did not pass, and the replay passes those; an older bundle replays on today's
+defaults (fill_rule_from, for one, is passed by the record only since S264
+D2-002). The bundle's `config` and `screener_store` members are kept as evidence
+but not read here. So a PASS says today's code reproduces the month; a FAIL can
+be a code change as well as a data change, and on a FAIL the script prints the
+commit that froze the month against HEAD and each default that has changed since
+(S264 C12-024).
 
 Exits 0 when every check holds, 1 otherwise. Reads only; writes nothing.
 `--system` takes the ledger's key: 750, nano, combined, 1000, shadow, shadow_high90...
@@ -50,6 +52,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from scripts._git import git, git_show  # noqa: E402
 from src.engine import freeze_bundle  # noqa: E402
 
 TOL = 1e-12
@@ -100,17 +103,17 @@ def _frozen(ledger: dict | None) -> set[str]:
 
 def frozen_since(ref: str, root: Path = ROOT) -> list[tuple[str, str]]:
     """(system, month) for each month frozen with a bundle in the working ledgers but not at `ref`."""
-    known = subprocess.run(["git", "cat-file", "-e", f"{ref}^{{commit}}"], cwd=root,
-                           capture_output=True)
-    if known.returncode != 0:  # else every ledger would look new and every month replay
-        raise SystemExit(f"Unknown commit {ref!r}: fetch it first.")
+    try:
+        git("cat-file", "-e", f"{ref}^{{commit}}", cwd=root)
+    except subprocess.CalledProcessError:  # else every ledger would look new and every month replay
+        raise SystemExit(f"Unknown commit {ref!r}: fetch it first.") from None
     out = []
     for path in sorted((root / "data").glob("track_record*.json")):
         now = json.loads(path.read_text(encoding="utf-8"))
-        rel = path.relative_to(root).as_posix()
-        shown = subprocess.run(["git", "show", f"{ref}:{rel}"], cwd=root,
-                               capture_output=True, text=True)
-        before = json.loads(shown.stdout) if shown.returncode == 0 else None
+        try:
+            before = json.loads(git_show(ref, path, root))
+        except subprocess.CalledProcessError:   # the ledger is new since `ref`
+            before = None
         system = freeze_bundle.system_key(path)
         out += [(system, m) for m in sorted(_frozen(now) - _frozen(before))]
     return out
@@ -123,12 +126,31 @@ def _report(data: bytes) -> int:
     failures = check(data, ledger=ledger, books=freeze_bundle.load_books())
     for line in failures:
         print(f"FAIL  {line}")
-    if failures:
-        return 1
     meta = freeze_bundle.read(data)["meta"]
+    if failures:
+        for line in code_changes(meta):
+            print(f"      {line}")
+        return 1
     print(f"PASS  {meta['system']} {meta['month']}: strategy {meta['results']['strategy']:+.6%}, "
           f"{book_sizes(meta['book'])} replay exactly from its bundle")
     return 0
+
+
+def _head(root: Path = ROOT) -> str:
+    try:
+        return git("rev-parse", "HEAD", cwd=root).strip()
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
+
+
+def code_changes(meta: dict, head: str | None = None) -> list[str]:
+    """What has changed in the code since the month was frozen (S264 C12-024): printed under a FAIL, which can
+    be a code change as well as a data change."""
+    head = _head() if head is None else head
+    frozen = str(meta.get("code_sha") or "unknown")
+    same = "the same commit" if frozen == head else "a different commit"
+    return [f"frozen by code {frozen[:12]}, replayed by HEAD {head[:12]} ({same})",
+            *freeze_bundle.default_changes(meta)]
 
 
 def book_sizes(book: list[dict]) -> str:

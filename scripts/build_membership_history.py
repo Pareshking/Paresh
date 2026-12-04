@@ -26,6 +26,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from scripts._git import git, show_spec  # noqa: E402
 from src.core.market_time import ist_today  # noqa: E402
 from src.core.tickers import is_tradeable_symbol  # noqa: E402
 from src.engine.membership import (  # noqa: E402
@@ -61,14 +62,12 @@ RESEARCH_INDEXES = tuple(
 
 
 def _git(*args: str) -> str:
-    return subprocess.run(
-        ["git", *args], capture_output=True, text=True, check=True, cwd=ROOT
-    ).stdout
+    return git(*args, cwd=ROOT)
 
 
 def _symbols_at(commit: str, path: str) -> list[str]:
     try:
-        blob = _git("show", f"{commit}:{path}")
+        blob = _git("show", show_spec(commit, path, ROOT))
     except subprocess.CalledProcessError:
         return []
     rows = list(csv.DictReader(blob.splitlines()))

@@ -346,6 +346,29 @@ def write_compact(store: pd.DataFrame, *, freeze: bool = False, history: Path | 
     return len(pd.read_parquet(h_path, columns=["date"])), len(r)
 
 
+def unfrozen_changes(store: pd.DataFrame, history: Path | None = None) -> pd.DataFrame:
+    """The app-copy rows dated on or before the history file's last session that the history
+    file lacks or holds with other values (S264 C02-026), one row per (date, key), with `what`
+    "new" or "changed". write_compact without `freeze` carries only later sessions, so these
+    never reach the app until a freeze. Empty when there is no history file."""
+    h_path = history or COMPACT_HISTORY
+    if not h_path.exists():
+        return pd.DataFrame(columns=["date", "key", "what"])
+    held = pd.read_parquet(h_path)
+    c = compact(store)
+    c = c[c["date"] <= held["date"].max()]
+    both = c.merge(held, on=["date", "key"], how="left", suffixes=("", "_held"), indicator=True)
+    new = both["_merge"] == "left_only"
+    changed = pd.Series(False, index=both.index)
+    for col in ("close", "pe", "pb", "div_yield"):
+        a, h = both[col].astype("float64"), both[f"{col}_held"].astype("float64")
+        same = (a - h).abs().le(1e-9 * h.abs().clip(lower=1.0)) | (a.isna() & h.isna())
+        changed |= ~same
+    changed |= both["derived"].astype(bool) != both["derived_held"].fillna(False).astype(bool)
+    out = both.loc[new | changed, ["date", "key"]].assign(what=["new" if n else "changed" for n in new[new | changed]])
+    return out.reset_index(drop=True)
+
+
 def read_compact(history: Path | None = None, recent: Path | None = None) -> pd.DataFrame:
     """The app's copy, history and recent sessions together; empty if absent."""
     h_path, r_path = history or COMPACT_HISTORY, recent or COMPACT_RECENT

@@ -148,8 +148,7 @@ def rank(src, symbols, idx_info, mcaps):
     """The nightly precompute's ranking code (scripts/sync_data.py) on closes only.
 
     Not exactly the nightly's run: that one passes the store's highs and lows when its source has them
-    (src.intraday), and this passes the close as high and low, no highs or lows to the engine, and
-    intraday=False.
+    (src.intraday), and this passes the close as high and low, and no highs or lows to the engine.
     """
     from src.core.config import DEFAULT_LOOKBACK_WEIGHTS
     from src.engine import pipeline
@@ -161,8 +160,7 @@ def rank(src, symbols, idx_info, mcaps):
     w = tuple(x / sum(w) for x in w)
     calc = pipeline.build_engine(frames["adj_close"], None, None, frames["close"], src.volume,
                                  idx_info, mcaps, corporate_actions=applied)
-    _c, table = pipeline.rank_with_weights(calc, w, idx_info, mcaps, frames["close"],
-                                           frames["close"], intraday=False)
+    _c, table = pipeline.rank_with_weights(calc, w, idx_info, mcaps, frames["close"])
     return table, pipeline.ranking_as_of(frames["adj_close"])
 
 

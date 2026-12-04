@@ -425,9 +425,8 @@ def data_freshness() -> list[dict]:
     source = str(facts.get("price_source") or "").strip()
     if source:
         # Which history produced the table, under its display name. The reader
-        # needs this to make sense of the 52-week-high chip below and of the
-        # ATR columns being present or absent -- those follow from the source,
-        # and without it they look arbitrary.
+        # needs this to make sense of the 52-week-high chip below, which follows
+        # from the source and without it looks arbitrary.
         from src.loaders.price_source import display_name
 
         items.append({

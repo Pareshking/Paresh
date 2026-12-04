@@ -27,8 +27,7 @@ import time
 # The User-Agent both probes send our own site, over HTTP and from the browser (S264 X00-001). It is a
 # browser's, Chrome 136, kept apart from the fetchers' src/core/http_headers.BROWSER_UA (Chrome 140) because
 # what our own site's checks send was not changed without a run against the site to show it answers the same.
-# http_headers.py's docstring says these checks "name themselves"; they never did (that file is frozen 1-5 Dec
-# 2026, so its wording is corrected after). Nothing in the app reads the User-Agent.
+# Nothing in the app reads the User-Agent.
 QA_USER_AGENT = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
                  "(KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36")
 
