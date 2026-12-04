@@ -234,10 +234,19 @@ def section_after(p: Plan) -> list:
                  f'<div class="dh-scroll"><table class="dh-tab dh-tab-s ac-tab">{head.format("Size")}<tbody>{srows}'
                  f'<tr><th scope="row">Cash</th><td class="dh-num">{_fmt.fixed(cash_now, 1)}%</td><td class="dh-num dh-b">{_fmt.fixed(cash_after, 1)}%</td>'
                  f'<td class="dh-num">{_fmt.signed(cash_after - cash_now)}</td></tr></tbody></table></div></div>',
-                 '<p class="dh-note">Now: each stock at its weight today, after it has moved since the last fill. After: the weights the '
-                 'record strikes at the rebalance. Size by NSE’s index lists today: Large Cap is the Nifty 100, Mid Cap the Nifty Midcap 150, '
+                 f'<p class="dh-note">{now_after_note(p.source)} Size by NSE’s index lists today: Large Cap is the Nifty 100, Mid Cap the Nifty Midcap 150, '
                  'Small Cap the Nifty Smallcap 250, Micro Cap the Nifty Microcap 250; Nano Cap the Nifty 1000’s other 250 and Ultra Nano Cap '
                  f'anything outside the Nifty 1000 (our own groups, not NSE indices). {_fmt.PTS_NOTE}</p>'])
+
+
+def now_after_note(source: str) -> str:
+    """What the Now and After columns hold. For My holdings the page knows the names, not the share counts, so Now is
+    an equal weight, and says so (S264 C08-005: it read "each stock at its weight today")."""
+    if source == "My holdings":
+        return ("Now: your holdings at equal weight (your share counts are not known). After: the weights the rules "
+                "set at the rebalance.")
+    return ("Now: each stock at its weight today, after it has moved since the last fill. After: the weights the "
+            "record strikes at the rebalance.")
 
 
 def section_sell(p: Plan) -> list:

@@ -40,7 +40,7 @@ from src.engine import market_questions as mq  # noqa: E402
 from src.engine import peer_index as pi  # noqa: E402
 from src.engine.breadth import ma_warmup  # noqa: E402
 # The Sectors page's own helpers (S264 C07-028: copies here had drifted: no guard before the first session, a
-# strict calendar year for the high, a typed warm-up).
+# strict 365 days for the high (only the sessions after the date a year back), a typed warm-up).
 from src.engine.dashboard_insights import on_or_before  # noqa: E402
 from src.engine.sectors_page import ew_return, from_high  # noqa: E402
 from src.loaders import nse_indices as ni  # noqa: E402

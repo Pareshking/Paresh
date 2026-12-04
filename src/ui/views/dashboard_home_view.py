@@ -345,6 +345,18 @@ def _momentum_range(mom: dict[str, float], tile: bool = False) -> str:
     return f"NSE’s {n} momentum indices range from {_fmt.signed(lo, 1)}% to {_fmt.signed(hi, 1)}%."
 
 
+
+def months_detail(bm) -> str:
+    """The months tile's line: "Behind in Mar, Jun", with any month level with the market to 0.1 pts named apart
+    ("Behind in Mar; level in Apr"), and "Ahead every month" only when there is neither (S264 C04-038)."""
+    level = list(getattr(bm, "level_months", []) or [])
+    if not bm.behind_months and not level:
+        return "Ahead every month"
+    parts = [f"Behind in {', '.join(bm.behind_months)}"] if bm.behind_months else []
+    if level:
+        parts.append(f"{'level' if parts else 'Level'} in {', '.join(level)}")
+    return "; ".join(parts)
+
 def section_book(bm: di.BookMonth, since: float | None, since_mkt: float | None, as_of: pd.Timestamp,
                  prev: dict | None = None, begun: pd.Timestamp | None = None, frozen: str = "",
                  fill: pd.Timestamp | None = None, late: str = "") -> list:
@@ -397,7 +409,7 @@ def section_book(bm: di.BookMonth, since: float | None, since_mkt: float | None,
          tone(None if since is None or since_mkt is None else since - since_mkt),
          f"Nifty Total Market {sg(since_mkt, unit='%')}"),
         ("Months ahead of Nifty Total Market", f"{bm.months_ahead} of {bm.months}", "dh-up" if bm.months_ahead * 2 > bm.months else "",
-         "Behind in " + ", ".join(bm.behind_months) if bm.behind_months else "Ahead every month", "dh-muted",
+         months_detail(bm), "dh-muted",
          "The month in progress counts as it stands"),
     ])
     order = sorted(mom, key=lambda k: -mom[k])

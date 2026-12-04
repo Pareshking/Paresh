@@ -25,7 +25,7 @@ from src.engine.pipeline import known_fingerprint
 from src.ui import formats as _fmt
 from src.ui import missing_words as mw
 from src.ui import page_kit as kit
-from src.ui.components import gap_count, render_data_quality_footer, to_bool_mask
+from src.ui.components import render_data_quality_footer, to_bool_mask
 from src.ui.industry_names import INDUSTRY_SHORT as SHORT_NAMES
 from src.engine.indices_page import weekly as ip_weekly
 from src.ui import record_line
@@ -874,9 +874,7 @@ def render_sector_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame,
     members = members.assign(**{"Qualified Rank": members["Symbol"].map(qualified_ranks(rank_df))})
     render_screener_table(members, adj_close, "Core")
 
-    short_n = int((rank_df.get("Short History", pd.Series(dtype=str)) == "Yes").sum())
-    st.html(f'<div class="dh"><p class="dh-foot">{_fmt.data_to_html(ld.when)}. {len(rank_df):,} stocks ranked; '
-            f'{gap_count(rank_df)} with a price gap, {short_n} with a short history.</p></div>')
+    st.html(f'<div class="dh"><p class="dh-foot">{_fmt.foot_line_html(rank_df, ld.when)}</p></div>')
     render_data_quality_footer()
 
 

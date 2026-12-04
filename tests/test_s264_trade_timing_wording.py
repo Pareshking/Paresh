@@ -91,7 +91,8 @@ def test_the_backtest_page_passes_its_rule_to_the_download():
     s = _form_defaults()
     idx = pd.to_datetime(["2026-01-30", "2026-02-27"])
     res = {"equity_curve": pd.Series([1.0, 1.1], index=idx), "closed_trades": None, "stats": {}}
-    h = {"name": "Nifty 500", "floor": 0.0, "sector_map": {"A": "Banks"}}
+    # The run's sessions too: the download's trades come from the page's trade table, which reads them (S264 C04-020).
+    h = {"name": "Nifty 500", "floor": 0.0, "sector_map": {"A": "Banks"}, "close": pd.DataFrame(index=idx)}
     with zipfile.ZipFile(io.BytesIO(bv._export(res, s, h, 0.05, 0.4))) as z:
         rules = pd.read_csv(io.BytesIO(z.read("backtest_rules.csv")), encoding="utf-8-sig")
     sizing = _sizing(rules)

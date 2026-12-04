@@ -49,7 +49,9 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from _engine_run import record_kwargs  # noqa: E402
 from src.core.config import BENCHMARK_SYMBOL, BENCHMARK_SYMBOL_N50, SESSIONS_PER_YEAR  # noqa: E402
 from src.engine.backtester import run_backtest as _run_backtest  # noqa: E402
 from src.engine.track_record import TRACK_RECORD_CONFIG  # noqa: E402
@@ -57,10 +59,11 @@ from src.engine.track_record import TRACK_RECORD_CONFIG  # noqa: E402
 WINDOWS = (1, 3, 6, 9, 12)
 LIVE_WEIGHTS = tuple(TRACK_RECORD_CONFIG["config_weights"])
 
-# The live system's settings, read from the track record (S264 C12-026: they were typed here); only the weights
-# vary. The record passes no score method, so it scores by run_backtest's default.
-LIVE = {k: TRACK_RECORD_CONFIG[k] for k in ("top_n", "rebal_freq", "ema_period", "high_pct", "weight_method",
-                                            "stock_cap", "sector_cap", "cost_bps", "buffer_n")}
+# The live system's settings, the record's run_backtest arguments (S264 C12-026: they were typed here; C14-003:
+# nine of them were picked by name, which left out the record's forward-dated rules, and the 52-week high read the
+# rolling 365 days for months the record reads the last 252 sessions); only the weights vary. The record passes
+# no score method, so it scores by run_backtest's default.
+LIVE = {k: v for k, v in record_kwargs().items() if k != "config_weights"}
 LIVE["score_method"] = inspect.signature(_run_backtest).parameters["score_method"].default
 
 

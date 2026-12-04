@@ -102,9 +102,12 @@ def test_cm_foot_1():
                                                   "2 with a short history.")
     one = rd.iloc[[0, 1]]
     assert formats.foot_line(one, NOV) == "Data to 20 Nov 2026 · NSE. 2 stocks ranked; 1 with a price gap, 1 with a short history."
-    assert formats.foot_line(rd.iloc[[1]], None) == ("Data from NSE. 1 stock ranked; none with a price gap, "
+    assert formats.foot_line(rd.iloc[[1]], None) == ("Data from NSE. 1 stock ranked; 0 with a price gap, "
                                                      "1 with a short history.")                     # date missing; g = 0
-    assert formats.foot_line(rd.iloc[[0]], NOV).endswith("1 with a price gap, none with a short history.")   # s = 0
+    assert formats.foot_line(rd.iloc[[0]], NOV).endswith("1 with a price gap, 0 with a short history.")   # s = 0
+    # Counts in numerals and grouped, as the S237 previews print them (S264 C09-023, 4 Dec 2026).
+    big = pd.DataFrame([_row(f"S{i}", i) for i in range(1, 1001)])
+    assert "1,000 stocks ranked; 0 with a price gap, 0 with a short history." in formats.foot_line(big, NOV)
     # The Actions page draws it from that one function.
     assert _sec(ap.footer(_plan(rank_df=rd, holds=["A"], sells=[]))) == formats.foot_line(rd, NOV)
 
@@ -427,3 +430,20 @@ def test_my_holdings_gives_the_symbols_and_their_return_since_the_buy_price(monk
     syms, since = av._my_holdings(rank_df)
     assert syms == ["ABB", "TCS"]
     assert since == pytest.approx({"ABB": 0.1})
+
+
+def test_s264_c09_023_every_ranked_page_reads_one_footer_sentence():
+    # Market, Sectors, the Screener and Actions print the counts from formats.ranked_counts, not their own copy.
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1] / "src" / "ui" / "views"
+    for name in ("market_view.py", "sector_view.py", "ranking_view.py", "actions_page.py"):
+        src = (root / name).read_text(encoding="utf-8")
+        assert "stocks ranked;" not in src, name
+        assert "foot_line" in src or "ranked_counts" in src, name
+
+
+def test_s264_c08_005_my_holdings_say_their_now_weights_are_equal():
+    from src.ui.views import actions_page as ap
+    assert "equal weight" in ap.now_after_note("My holdings")
+    assert "share counts are not known" in ap.now_after_note("My holdings")
+    assert ap.now_after_note("Model book").startswith("Now: each stock at its weight today")

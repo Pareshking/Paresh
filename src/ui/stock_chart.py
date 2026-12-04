@@ -137,17 +137,42 @@ RANGE_WORDS = {"6M": "6 months", "12M": "12 months", "3Y": "3 years", "All": "th
 RS_NAME = "RS against Nifty Total Market"
 
 
-def long_ema(close: pd.Series) -> pd.Series:
+def ema(close: pd.Series | pd.DataFrame, span: int, min_prints: int,
+        sessions: pd.Index | None = None) -> pd.Series | pd.DataFrame:
+    """The exponential moving average as the ranking takes it: `close.ewm(span, min_periods=min_prints)` on
+    the session calendar, a session without a close kept as a NaN row (the ranking's 50D EMA,
+    `momentum.py`, on the ranking frame).
+
+    pandas' default (`ignore_na=False`) counts that row: the older closes' weights decay across it as
+    they do across a session that traded. Dropping the holes before the average (this chart's way
+    until 4 Dec 2026) closes them up and weighs the older closes more, so the chart's line
+    and the "% 50 EMA" beside it were two numbers (S264 D2-003). `min_prints` counts closes, not rows.
+
+    `sessions` is the calendar, for a series that holds only the sessions it printed: the ranking
+    frame's index. The result is then on `close`'s dates joined with it. None takes `close` as already
+    on its calendar (a frame, or a frame's column with its NaNs). Here, not in `src/engine/metrics.py`,
+    while the engine is frozen (1-5 Dec 2026); it may move there after.
+    """
+    if sessions is not None:
+        close = close.reindex(pd.DatetimeIndex(close.index).union(pd.DatetimeIndex(sessions)))
+    return close.ewm(span=span, min_periods=int(min_prints)).mean()
+
+
+def long_ema(close: pd.Series, sessions: pd.Index | None = None) -> pd.Series:
     """The 200D EMA as the breadth readings count it (`market_questions._share_above_ema`: span 200, none before
-    160 prints), so the line on a stock's chart is the one Market's "above their 200D EMA" reads."""
-    return close.dropna().ewm(span=200, min_periods=160).mean()
+    160 prints, on the daily frame with a stock's missing sessions left in), so the line on a stock's chart is
+    the one Market's "above their 200D EMA" reads. `sessions`: the calendar, as for `ranking_ema`."""
+    from src.engine.breadth import ma_warmup
+    return ema(close, 200, ma_warmup(200), sessions)
 
 
-def ranking_ema(close: pd.Series) -> pd.Series:
-    """The 50D EMA the ranking reads: none before 30 prints (`EMA_MIN_PRINTS`;
-    owner 10 Nov 2026, DATA_CORRECTNESS §5). The chart used `min_periods=10`."""
+def ranking_ema(close: pd.Series, sessions: pd.Index | None = None) -> pd.Series:
+    """The 50D EMA the ranking reads: none before 30 prints (`EMA_MIN_PRINTS`; owner 10 Nov 2026,
+    DATA_CORRECTNESS §5), on the ranking frame's sessions (`sessions`) with the stock's missing ones kept,
+    as the ranking takes it (`ema`; owner, 4 Dec 2026: "the ranking's way", S264 D2-003). A stock's
+    own closes alone close its holes up, and the line then differed from the "% 50 EMA" above it."""
     from src.engine.backtester import EMA_MIN_PRINTS
-    return close.dropna().ewm(span=50, min_periods=int(EMA_MIN_PRINTS)).mean()
+    return ema(close, 50, EMA_MIN_PRINTS, sessions)
 
 
 def window(close: pd.Series, months: int | None) -> pd.Series:
@@ -174,10 +199,12 @@ def relative_strength(close: pd.Series, market: pd.Series | None) -> pd.Series:
 
 
 def price_chart_panes(close_full: pd.Series, volume: pd.Series | None, market: pd.Series | None,
-                      months: int | None) -> tuple[list[dict], bool]:
-    """The three panes for a range: price, its 50D EMA and 200D EMA, Volume, RS against the market."""
+                      months: int | None, sessions: pd.Index | None = None) -> tuple[list[dict], bool]:
+    """The three panes for a range: price, its 50D EMA and 200D EMA, Volume, RS against the market.
+    `sessions`: the ranking frame's index, the calendar both EMAs are taken on."""
     close = window(close_full, months)
-    return build_panes(close, volume=volume, overlays={"50D EMA": ranking_ema(close_full), "200D EMA": long_ema(close_full)},
+    overlays = {"50D EMA": ranking_ema(close_full, sessions), "200D EMA": long_ema(close_full, sessions)}
+    return build_panes(close, volume=volume, overlays=overlays,
                        rs=relative_strength(close, market), rs_name=RS_NAME,
                        height=320, volume_pane=90, rs_height=130)
 
@@ -192,11 +219,11 @@ def range_starts(close_full: pd.Series) -> list[list[str]]:
     return out
 
 
-def chart_panes_all(close_full: pd.Series, volume: pd.Series | None, market: pd.Series | None
-                    ) -> tuple[list[dict], bool, dict]:
+def chart_panes_all(close_full: pd.Series, volume: pd.Series | None, market: pd.Series | None,
+                    sessions: pd.Index | None = None) -> tuple[list[dict], bool, dict]:
     """The longest range's panes, sent once, and the chips that cut them (S193 H2). Relative strength is
     marked to be set to 100 again at each range's first session, so 6M and 12M read as they did."""
-    panes, has_volume = price_chart_panes(close_full, volume, market, None)
+    panes, has_volume = price_chart_panes(close_full, volume, market, None, sessions)
     for p in panes:
         for s in p["series"]:
             if s.get("name") == RS_NAME:
@@ -206,11 +233,12 @@ def chart_panes_all(close_full: pd.Series, volume: pd.Series | None, market: pd.
 
 
 def render_price_chart(symbol: str, close_full: pd.Series, volume: pd.Series | None,
-                       market: pd.Series | None, follow: dict | None = None) -> None:
+                       market: pd.Series | None, follow: dict | None = None,
+                       sessions: pd.Index | None = None) -> None:
     """The chart with its range chips, one line of readout per pane. `follow` ({"sel", "html": {range: ...}})
-    is the host heading the chips rewrite."""
+    is the host heading the chips rewrite; `sessions` the ranking frame's index, for the EMAs."""
     try:
-        panes, has_volume, ranges = chart_panes_all(close_full, volume, market)
+        panes, has_volume, ranges = chart_panes_all(close_full, volume, market, sessions)
         if follow:
             ranges["follow"] = follow
         lw_chart.render(panes, one_line=True, ranges=ranges,

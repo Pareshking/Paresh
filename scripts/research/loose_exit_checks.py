@@ -32,8 +32,10 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import src.engine.backtester as bt  # noqa: E402
+from _engine_run import hold_rule, record_kwargs  # noqa: E402
 from rebalance_rules_after_tax import CAPITAL, Replay  # noqa: E402
 from rs_supertrend import halves  # noqa: E402  (the two halves chain to the whole, S264 C14-005)
+from src.engine import after_tax  # noqa: E402
 from src.engine import index_universe as iu  # noqa: E402
 from src.engine.after_tax import fill_hooks  # noqa: E402
 from src.engine.metrics import drawdown  # noqa: E402
@@ -43,9 +45,11 @@ from src.engine.track_record import TRACK_RECORD_CONFIG as cfg  # noqa: E402
 START = pd.Timestamp("2010-01-01")
 BOOKS = {"today": {}, "loose": {"buffer_n": 90, "exit_ema_period": 200}, "skip 5": {"score_skip": 5},
          "loose+s5": {"buffer_n": 90, "exit_ema_period": 200, "score_skip": 5}}
-RULES = {"monthly reset": {},
-         "six-monthly reset": {"hold_cap": cfg["hold_cap"], "hold_cap_from": None, "buy_size": cfg["buy_size"],
-                               "weight_reset_months": tuple(cfg["weight_reset_months"])}}
+# Each rule for the whole run, all four of its settings given, so the record's forward-dated rule (from the
+# 30 Nov 2026 signal) cannot reach a rule tested throughout (S264 C14-003). The six-monthly reset is the record's
+# own rule, read from its config once (after_tax.LIVE_RULE), as rebalance_rules_after_tax reads it.
+RULES = {"monthly reset": hold_rule(),
+         "six-monthly reset": hold_rule(**after_tax.LIVE_RULE)}
 
 
 def cagr(s: pd.Series) -> float:
@@ -82,9 +86,7 @@ def run(close, bench, rule: dict, book: dict, sector_cap: float = cfg["sector_ca
     # The replay's hooks, checked against the backtester's call order (S264 C14-009).
     bt._drift_holdings, bt._step_portfolio_allocation = fill_hooks(orig_drift, orig_step, on_fill)
     try:
-        kw = dict(top_n=cfg["top_n"], rebal_freq=21, ema_period=cfg["ema_period"], high_pct=cfg["high_pct"],
-                  weight_method=cfg["weight_method"], config_weights=cfg["config_weights"], cost_bps=cfg["cost_bps"],
-                  buffer_n=cfg["buffer_n"], stock_cap=cfg["stock_cap"], sector_cap=sector_cap, sector_map=smap,
+        kw = dict(record_kwargs(sector_cap=sector_cap), sector_map=smap,
                   _benchmark_close=bench, backtest_months=months, _membership=membership, stateful_history=True,
                   history_start=START, _actions=[])
         kw.update(rule)
@@ -125,7 +127,8 @@ def main(path: str) -> None:
             rows[(rname, bname)] = run(close, bench, rule, book)
             print(rname, bname, {k: round(v, 2) for k, v in rows[(rname, bname)].items()}, flush=True)
     for bname in ("today", "loose"):
-        rows[("monthly, no industry cap", bname)] = run(close, bench, {}, BOOKS[bname], sector_cap=1.0)
+        rows[("monthly, no industry cap", bname)] = run(close, bench, RULES["monthly reset"], BOOKS[bname],
+                                                        sector_cap=1.0)
         print("no cap", bname, {k: round(v, 2) for k, v in rows[("monthly, no industry cap", bname)].items()}, flush=True)
     df = pd.DataFrame(rows).T
     print("\n" + df.round(2).to_string())

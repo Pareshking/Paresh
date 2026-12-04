@@ -20,7 +20,6 @@ from src.engine.breadth import (
 from src.core.config import SHORT_FORMS
 from src.engine.pipeline import known_fingerprint, symbols_fingerprint
 from src.ui import page_kit as kit
-from src.ui.components import gap_count
 from src.ui.theme import render_saas_table
 from src.engine.extra_universe import NANOCAP_250_NAME, NANOCAP_250_SHORT
 from src.ui.views.market_questions_view import market_close, render_market_page_questions, size_closes
@@ -66,8 +65,8 @@ def _by_index_rows(ph: str, adj_close: pd.DataFrame, rank_df: pd.DataFrame, ma_t
 # each changes what is measured, not the dates shown (PAGE_DESIGN 4.1, the exception stated there).
 PERIOD = {"default": "12M", "why": "lately", "chips": ["3M", "6M", "12M"]}
 def _lookback(index) -> int:
-    """Sessions sent for the longest chip: the calendar year to the last session, from the session on or before
-    the date a year back (owner, 24 Nov 2026: "365-day calendar window everywhere instead of 252")."""
+    """Sessions sent for the longest chip: the last 365 days to the last session (rolling, never a calendar or
+    financial year), from the session on or before the date a year back (owner, 24 Nov 2026: "365-day calendar window everywhere instead of 252")."""
     from src.engine.calendar_momentum import year_window_start
     n = len(index)
     return n - year_window_start(index, n - 1) if n else 0
@@ -75,7 +74,7 @@ def _lookback(index) -> int:
 
 def _usual_200(past: pd.DataFrame | None) -> tuple[float, float, pd.Timestamp] | None:
     """The middle half of the members-of-the-day 200D EMA share over its whole record (S237 G3: the usual range
-    behind today's line, as Market's first breadth chart). No band until the record covers a calendar year (owner,
+    behind today's line, as Market's first breadth chart). No band until the record covers a full 365 days (owner,
     24 Nov 2026: "365-day calendar window everywhere"; S264 C09-025: it counted 250 rows)."""
     if past is None or "above_200" not in past:
         return None
@@ -127,7 +126,7 @@ def _highs_lows_chart(hl_df: pd.DataFrame, is_pct: bool) -> None:
               label="New highs against new lows each session")
 
 
-# The high/low windows the picker offers, the year read as the calendar year (breadth.YEAR_WINDOW; S264 C09-025).
+# The high/low windows the picker offers, the year read as the last 365 days, rolling (breadth.YEAR_WINDOW; S264 C09-025).
 # The sentences call the year "52W" (the approved S237 preview) and the picker "52-week" (GLOSSARY entry 14's word for
 # sentences): two words, the owner's to make one (S264 C09-025, in TODO S264's owner list).
 HL_WINDOWS = (52, 126, YEAR_WINDOW)
@@ -297,6 +296,4 @@ def render_market_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame,
                 render_saas_table(disp.rename(columns={"Industry": "Sector"}), max_height=420)   # glossary 2
 
     # Data date and counts, no sources (owner, 20-21 Nov 2026).
-    short_n = int((rank_df.get("Short History", pd.Series(dtype=str)) == "Yes").sum())
-    st.html(f'<p class="qp-note" style="margin-top:18px">{_fmt.data_to_html(_fmt.session_of(adj_close))}. {len(rank_df):,} stocks ranked; '
-            f'{gap_count(rank_df)} with a price gap, {short_n} with a short history.</p>')
+    st.html(f'<p class="qp-note" style="margin-top:18px">{_fmt.foot_line_html(rank_df, _fmt.session_of(adj_close))}</p>')

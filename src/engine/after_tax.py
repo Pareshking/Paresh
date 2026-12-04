@@ -175,13 +175,18 @@ class Replay:
 
 def run(close: pd.DataFrame, bench: pd.Series, key: str, start, rule: Mapping, *,
         fill_rule_from: str | None = None, cfg: Mapping | None = None,
-        sector_map: Callable | None = None) -> tuple[dict, list[dict]]:
+        sector_map: Callable | None = None,
+        settings: Mapping | None = None) -> tuple[dict, list[dict]]:
     """One backtest of `rule` on index `key` from `start`, replayed without and with tax.
 
-    `cfg`: the selection settings (default the record's); its `cost_bps` is also what the
-    replay charges. `sector_map`: columns -> {symbol: sector}, default the record's map.
-    `fill_rule_from`: the backtester's fill rule (S245); give the caller's, so the replay
-    prices the same book. Returns the backtest's result and [before tax, after tax].
+    `cfg`: the selection settings (default the record's), passed as the Backtest page passes
+    them: no `high_rule_from`, so the 52-week high is the rolling 365 days for every month
+    (the weekly reference build, scripts/build_backtest_reference.py). `settings`: run_backtest's
+    settings in full instead, `cfg` unread (the research scripts give the record's own,
+    scripts/research/_engine_run.record_kwargs; S264 C14-003). `rule` goes on top of either, and
+    the replay charges the run's `cost_bps`. `sector_map`: columns -> {symbol: sector}, default
+    the record's map. `fill_rule_from`: the backtester's fill rule (S245); give the caller's, so
+    the replay prices the same book. Returns the backtest's result and [before tax, after tax].
     """
     import src.engine.backtester as bt
     if cfg is None:
@@ -195,19 +200,22 @@ def run(close: pd.DataFrame, bench: pd.Series, key: str, start, rule: Mapping, *
     fn = bt.run_backtest
     while hasattr(fn, "__wrapped__"):
         fn = fn.__wrapped__
-    cost = one_way_cost(cfg["cost_bps"])
+    if settings is None:
+        settings = dict(top_n=cfg["top_n"], rebal_freq=21, ema_period=cfg["ema_period"], high_pct=cfg["high_pct"],
+                        weight_method=cfg["weight_method"], config_weights=cfg["config_weights"],
+                        cost_bps=cfg["cost_bps"], buffer_n=cfg["buffer_n"], stock_cap=cfg["stock_cap"],
+                        sector_cap=cfg["sector_cap"])
+    kwargs = {**settings, **dict(rule)}
+    cost = one_way_cost(kwargs["cost_bps"])
     replays = [Replay(pd.Timestamp(start), taxed=False, cost=cost),
                Replay(pd.Timestamp(start), taxed=True, cost=cost)]
     orig_drift, orig_step = bt._drift_holdings, bt._step_portfolio_allocation
     drift, step = fill_hooks(orig_drift, orig_step, lambda d, px, w: [r.rebalance(d, px, w) for r in replays])
     bt._drift_holdings, bt._step_portfolio_allocation = drift, step
     try:
-        res = fn(f"rr-{key}-{sorted(rule.items())}", frame, top_n=cfg["top_n"], rebal_freq=21,
-                 ema_period=cfg["ema_period"], high_pct=cfg["high_pct"], weight_method=cfg["weight_method"],
-                 config_weights=cfg["config_weights"], cost_bps=cfg["cost_bps"], buffer_n=cfg["buffer_n"],
-                 stock_cap=cfg["stock_cap"], sector_cap=cfg["sector_cap"], sector_map=sector_map(cols),
+        res = fn(f"rr-{key}-{sorted(rule.items())}", frame, **kwargs, sector_map=sector_map(cols),
                  _benchmark_close=bench, backtest_months=months, _membership=membership,
-                 stateful_history=True, history_start=pd.Timestamp(start), _actions=[], **dict(rule),
+                 stateful_history=True, history_start=pd.Timestamp(start), _actions=[],
                  **({} if fill_rule_from is None else {"fill_rule_from": fill_rule_from}))
     finally:
         bt._drift_holdings, bt._step_portfolio_allocation = orig_drift, orig_step

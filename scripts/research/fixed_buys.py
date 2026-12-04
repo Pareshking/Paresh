@@ -21,11 +21,12 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import src.engine.backtester as bt  # noqa: E402
+from _engine_run import hold_rule, record_kwargs  # noqa: E402
 from src.engine import index_universe as iu  # noqa: E402
 from src.engine.metrics import max_drawdown  # noqa: E402
 from src.engine.model_record import record_sector_map  # noqa: E402
-from src.engine.track_record import TRACK_RECORD_CONFIG as cfg  # noqa: E402
 
 CASH: list[float] = []
 _orig = bt._fixed_buys
@@ -55,13 +56,12 @@ def _run(close, bench, key, start, hold_cap, buy_size):
     fn = bt.run_backtest
     while hasattr(fn, "__wrapped__"):
         fn = fn.__wrapped__
-    return fn(f"fb-{key}-{hold_cap}-{buy_size}", frame, top_n=cfg["top_n"], rebal_freq=21,
-              ema_period=cfg["ema_period"], high_pct=cfg["high_pct"], weight_method=cfg["weight_method"],
-              config_weights=cfg["config_weights"], cost_bps=cfg["cost_bps"], buffer_n=cfg["buffer_n"],
-              stock_cap=cfg["stock_cap"], sector_cap=cfg["sector_cap"], sector_map=record_sector_map(cols),
+    # The record's settings with the rule under test for the whole run (no forward date, no scheduled resets: the
+    # buy amount is set each 31 March).
+    return fn(f"fb-{key}-{hold_cap}-{buy_size}", frame,
+              **record_kwargs(**hold_rule(hold_cap=hold_cap, buy_size=buy_size)), sector_map=record_sector_map(cols),
               _benchmark_close=bench, backtest_months=months, _membership=membership,
-              stateful_history=True, history_start=pd.Timestamp(start), _actions=[],
-              hold_cap=hold_cap, buy_size=buy_size)
+              stateful_history=True, history_start=pd.Timestamp(start), _actions=[])
 
 
 def stats(res):

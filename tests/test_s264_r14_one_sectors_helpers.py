@@ -1,7 +1,7 @@
 """S264 C07-028: the Sectors mock-up script reads the page's helpers instead of keeping its own copies.
 
 Its copies had drifted: on_or_before had no guard before the first session (it read the last one), from_high took
-a strict calendar year where the page takes the session on or before a year back (owner, 24 Nov 2026), and the
+a strict 365 days where the page takes the session on or before a year back (owner, 24 Nov 2026), and the
 EMA's warm-up was typed.
 """
 from __future__ import annotations

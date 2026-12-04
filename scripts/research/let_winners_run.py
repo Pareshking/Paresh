@@ -24,11 +24,12 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _engine_run import hold_rule, record_kwargs  # noqa: E402
 from src.engine import index_universe as iu  # noqa: E402
 from src.engine.backtester import run_backtest  # noqa: E402
 from src.engine.metrics import drawdown  # noqa: E402
 from src.engine.model_record import record_sector_map  # noqa: E402
-from src.engine.track_record import TRACK_RECORD_CONFIG as cfg  # noqa: E402
 
 HOLD_CAP = 0.15
 
@@ -41,12 +42,12 @@ def run(close, bench, index_key, start, hold_cap):
     fn = getattr(run_backtest, "__wrapped__", run_backtest)
     while hasattr(fn, "__wrapped__"):
         fn = fn.__wrapped__
-    return fn(f"lwr-{index_key}-{hold_cap}", frame, top_n=cfg["top_n"], rebal_freq=21, ema_period=cfg["ema_period"],
-              high_pct=cfg["high_pct"], weight_method=cfg["weight_method"], config_weights=cfg["config_weights"],
-              cost_bps=cfg["cost_bps"], buffer_n=cfg["buffer_n"], stock_cap=cfg["stock_cap"],
-              sector_cap=cfg["sector_cap"], sector_map=record_sector_map(cols), _benchmark_close=bench,
+    # The record's settings with the rule under test for the whole run: hold_cap None is the monthly reset, a
+    # cap lets winners run to it, freed money to the new buys (no fixed buys, no scheduled resets).
+    return fn(f"lwr-{index_key}-{hold_cap}", frame, **record_kwargs(**hold_rule(hold_cap=hold_cap)),
+              sector_map=record_sector_map(cols), _benchmark_close=bench,
               backtest_months=months, _membership=membership, stateful_history=True,
-              history_start=pd.Timestamp(start), _actions=[], hold_cap=hold_cap)
+              history_start=pd.Timestamp(start), _actions=[])
 
 
 def turnover(res: dict) -> float | None:

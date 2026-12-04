@@ -209,7 +209,7 @@ def test_nifty500_against_its_10_month_average_agrees_on_market_and_dashboard():
 
 def _peak_just_over_a_year_back() -> tuple[pd.Series, pd.Timestamp]:
     """About 249 sessions a year, as NSE has (249 in 2024 and 2025): the high 251 sessions back is
-    more than a calendar year back, and still inside a 252-session window."""
+    more than 365 days back, and still inside a 252-session window."""
     idx = pd.bdate_range("2023-01-02", AS_OF)
     idx = idx[np.arange(len(idx)) % 20 != 7]                           # ~12 holidays a year
     s = pd.Series(np.linspace(100.0, 110.0, len(idx)), index=idx)
@@ -228,7 +228,7 @@ def test_from_the_52w_high_agrees_on_market_indices_and_sectors():
     _one([market, sectors, indices])
 
 
-# Fixed 24 Nov 2026 (owner: "Use calendar date everywhere"): both read the calendar year.
+# Fixed 24 Nov 2026 (owner: "Use calendar date everywhere"): both read the last 365 days.
 def test_the_dashboards_52w_high_is_markets():
     s, _ = _peak_just_over_a_year_back()
     dash = di.trail_of(mq._from_high_series(s), AS_OF)[2]

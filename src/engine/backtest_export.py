@@ -7,7 +7,8 @@ download is a ZIP of two CSV files that open side by side in Excel:
 
   backtest_rules.csv    Section, Item, Value, Note: what ran, how names were chosen,
                         sized, sold and costed, and what the trade columns mean
-  backtest_trades.csv   one row per position, closed or still open, in entry order
+  backtest_trades.csv   one row per position, closed or still open, in entry order: the
+                        page's own trade table (portfolio_report.trades_table), its names
 
 The rules are written from the settings of the run itself (and the engine's own
 defaults for the two it does not expose), never from fixed text, so they cannot
@@ -28,38 +29,42 @@ import numpy as np
 import pandas as pd
 
 from src.core.config import DEFAULT_SECTOR_CAP, DEFAULT_STOCK_CAP, MOMENTUM_WINDOWS
-from src.engine import rebalance_calendar
+from src.engine import portfolio_report, rebalance_calendar
 from src.engine.backtester import SESSIONS_PER_MONTH, run_backtest, sector_slots
 
-TRADE_COLUMNS = [
-    "Trade #", "Status", "Symbol", "Sector",
-    "Entry signal date", "Entry date", "Entry price", "Entry rank", "Entry weight %",
-    "Exit signal date", "Exit date", "Exit price", "Exit rank", "Reason for exit",
-    "Mark date", "Mark price", "Holding days", "Price return %",
-]
+# The trades file is the Backtest page's own trade table (portfolio_report.trades_table): its columns, in its order,
+# under its names (S264 C04-020, owner 4 Dec 2026: "One builder, screen's names"), numbered and sorted by entry date.
+# Two columns the page does not have: the trade's number, and the session an open trade is valued at.
+TRADE_COLUMNS = ["Trade #", *portfolio_report.TRADE_FIELDS, "Mark date"]
 
 # What each trades column is, written once so the rules file can carry it.
 COLUMN_NOTES = {
     "Trade #": "1, 2, 3 ... in order of entry date, then symbol",
-    "Status": "Closed = sold at an exit fill; Open = still held at the last session of the reported window",
     "Symbol": "NSE trading symbol (today's ticker where the stock was renamed)",
-    "Sector": "The industry the industry cap used for this stock; blank when none is on record",
-    "Entry signal date": "Session T the stock was ranked on; every filter and score reads T and nothing later",
+    "Industry": "The industry the industry cap used for this stock (from the run's industry map where the trade "
+                "has none); blank when none is on record",
+    "Entry signal date": "Session T the stock was ranked on; every filter and score reads T and nothing later. "
+                         "Where the trade has none, the session before the entry date",
     "Entry date": "Session T+1: the close the stock was bought at",
     "Entry price": "Close on the entry date, in the run's price basis",
-    "Entry rank": "Rank by composite momentum score among the stocks that passed every filter on T (1 = best)",
-    "Entry weight %": "Target weight of the book at entry, after the stock and industry caps",
-    "Exit signal date": "Session T the sale was decided on (closed trades only)",
+    "Entry rank": "Rank by composite momentum score among the stocks that passed every filter on T (1 = best). "
+                  "Where the trade has none, the rank on its buy line in the rebalance log",
+    "Entry weight %": "Target weight of the book at entry, after the stock and industry caps. Where the trade has "
+                      "none, the weight on its buy line in the rebalance log",
+    "Exit signal date": "Session T the sale was decided on (closed trades only). Where the trade has none, the "
+                        "session before the exit date",
     "Exit date": "Session T+1 after the exit signal: the close the stock was sold at (closed trades only)",
-    "Exit price": "Close on the exit date (closed trades only)",
+    "Exit price": "Closed trades: close on the exit date. Open trades: close on the mark date, where the position "
+                  "is valued",
     "Exit rank": "Rank on the exit signal date; blank when the stock no longer passed a filter",
-    "Reason for exit": "The first rule that bound, in the order listed under Exit rules",
+    "Return %": "Exit price over entry price, minus 1, in percent (for an open trade, to the mark date). Before "
+                "trading costs, which are charged on the portfolio's turnover, not on a trade; no dividends unless "
+                "the price basis says so",
+    "Days held": "Calendar days from the entry date to the exit date (or the mark date)",
+    "Exit rule": "Closed trades: the first rule that bound, in the order listed under Exit rules. Open trades: "
+                 "Still held",
+    "Status": "Closed = sold at an exit fill; Open = still held at the last session of the reported window",
     "Mark date": "Open trades: the last session of the reported window, where the position is valued",
-    "Mark price": "Open trades: close on the mark date",
-    "Holding days": "Calendar days from the entry date to the exit date (or the mark date)",
-    "Price return %": "Exit (or mark) price over entry price, minus 1, in percent. Before trading costs, which "
-                      "are charged on the portfolio's turnover, not on a trade; no dividends unless the price "
-                      "basis says so",
 }
 
 
@@ -128,54 +133,41 @@ def _pct(x: float, digits: int = 0) -> str:
 
 
 def _clean(text: Any) -> str:
-    """Drop the status emoji the tab puts in front of a reason."""
+    """Drop a status mark (an emoji) in front of a reason, so the file is plain text."""
     return re.sub(r"^[^\w(#]+", "", str(text)).strip() if pd.notna(text) else ""
 
 
-def _date(x: Any) -> str:
+def _iso(x: Any) -> str:
+    """A date as YYYY-MM-DD text, "" for none (portfolio_report._date reads one into a Timestamp)."""
     stamp = pd.to_datetime(x, errors="coerce")
     return "" if pd.isna(stamp) else f"{stamp:%Y-%m-%d}"
 
 
-def trades_table(closed_trades: pd.DataFrame) -> pd.DataFrame:
-    """Every position the run held, one row each, with dates as YYYY-MM-DD."""
-    if closed_trades is None or closed_trades.empty:
+def trades_file(table: pd.DataFrame) -> pd.DataFrame:
+    """The trades file from the page's trade table (portfolio_report.trades_table's output): the same rows and
+    values, numbered in order of entry date, then symbol, with dates as YYYY-MM-DD, prices to 4 places, weights to 3
+    and returns to 2. Nothing here builds a row (S264 C04-020)."""
+    if table is None or table.empty:
         return pd.DataFrame(columns=TRADE_COLUMNS)
-    t = closed_trades.copy()
-    for col in ("Sector", "Entry Signal Date", "Entry Rank", "Entry Weight %", "Exit Signal Date", "Exit Rank"):
-        if col not in t.columns:
-            t[col] = np.nan
-    is_open = t["Status"].eq("Open")
-    entry = pd.to_datetime(t["Entry Date"], format="%d %b %Y", errors="coerce")
-    exit_ = pd.to_datetime(t["Exit Date"], format="%d %b %Y", errors="coerce")
-    mark = pd.to_datetime(
-        t["Exit Date"].astype(str).str.extract(r"mark (\d{1,2} \w{3} \d{4})")[0],
-        format="%d %b %Y", errors="coerce")
-    out = pd.DataFrame({
-        "Status": t["Status"],
-        "Symbol": t["Symbol"],
-        "Sector": t["Sector"].fillna("").astype(str),
-        "Entry signal date": t["Entry Signal Date"].map(_date),
-        "Entry date": entry.map(_date),
-        "Entry price": t["Entry Price"].round(4),
-        "Entry rank": pd.to_numeric(t["Entry Rank"], errors="coerce"),
-        "Entry weight %": pd.to_numeric(t["Entry Weight %"], errors="coerce").round(3),
-        "Exit signal date": t["Exit Signal Date"].map(_date),
-        "Exit date": exit_.where(~is_open).map(_date),
-        "Exit price": t["Exit Price"].where(~is_open).round(4),
-        "Exit rank": pd.to_numeric(t["Exit Rank"], errors="coerce"),
-        "Reason for exit": t["Reason for Exit"].map(_clean),
-        "Mark date": mark.where(is_open).map(_date),
-        "Mark price": t["Exit Price"].where(is_open).round(4),
-        "Holding days": t["Holding (Days)"],
-        "Price return %": (pd.to_numeric(t["Return %"], errors="coerce") * 100).round(2),
-    })
-    out["_e"] = entry
-    out = out.sort_values(["_e", "Symbol"], kind="stable").drop(columns="_e").reset_index(drop=True)
-    out.insert(0, "Trade #", np.arange(1, len(out) + 1))
+    t = table.copy()
+    entry = pd.to_datetime(t["Entry date"], errors="coerce")
+    held = pd.to_numeric(t["Days held"], errors="coerce")
+    # An open trade's days held run to the session it is valued at (the engine counts them so), so that is its mark.
+    mark = (entry + pd.to_timedelta(held, unit="D")).where(t["Status"].eq("Open"))
+    t["Industry"] = t["Industry"].fillna("").astype(str)
+    for col in ("Entry signal date", "Entry date", "Exit signal date", "Exit date"):
+        t[col] = t[col].map(_iso)
+    for col, places in (("Entry price", 4), ("Entry weight %", 3), ("Exit price", 4), ("Return %", 2)):
+        t[col] = pd.to_numeric(t[col], errors="coerce").round(places)
     for col in ("Entry rank", "Exit rank"):
-        out[col] = out[col].astype("Int64")
-    return out[TRADE_COLUMNS]
+        t[col] = pd.to_numeric(t[col], errors="coerce").astype("Int64")
+    t["Days held"] = held.astype("Int64")
+    t["Exit rule"] = t["Exit rule"].map(_clean)
+    t["Mark date"] = mark.map(_iso)
+    t["_e"] = entry
+    t = t.sort_values(["_e", "Symbol"], kind="stable").drop(columns="_e").reset_index(drop=True)
+    t.insert(0, "Trade #", np.arange(1, len(t) + 1))
+    return t[TRADE_COLUMNS]
 
 
 def rules_table(spec: RunSpec, trades: pd.DataFrame) -> pd.DataFrame:
@@ -204,8 +196,8 @@ def rules_table(spec: RunSpec, trades: pd.DataFrame) -> pd.DataFrame:
     add("Run", "Mode", spec.mode)
     add("Run", "Universe", spec.universe)
     add("Run", "Benchmark", spec.benchmark)
-    add("Run", "First fill date", _date(spec.first_fill))
-    add("Run", "Last session reported", _date(spec.last_session),
+    add("Run", "First fill date", _iso(spec.first_fill))
+    add("Run", "Last session reported", _iso(spec.last_session),
         "Only completed calendar months are reported; the month in progress is left out")
     add("Run", "Trades in trades file", f"{len(trades)}", f"{n_closed} closed, {n_open} still open")
     add("Run", "Generated (IST)", spec.generated)
@@ -303,7 +295,7 @@ def rules_table(spec: RunSpec, trades: pd.DataFrame) -> pd.DataFrame:
     add("Costs", "Trading cost", f"{spec.cost_bps:g} bps a round trip, on one-way turnover",
         "Turnover is half the sum of the weight changes at a rebalance, so establishing a book costs half of this")
     add("Costs", "Where it is charged", "On the portfolio return at each rebalance, not per trade",
-        "Price return % in the trades file is before costs")
+        "Return % in the trades file is before costs")
     add("Costs", "Closing book", "Not liquidated", "Its exit leg is never charged")
 
     add("Data", "Price basis", spec.price_basis)

@@ -1,0 +1,113 @@
+S264 held patch r25 (4 Dec 2026), apply after the 1-5 Dec freeze: comments and docstrings only.
+The 52-week window is reworded from "the calendar year" to "the last 365 days, rolling" in six
+frozen engine files (owner, 4 Dec 2026: "52 week high is rolling week never a calendar or financial
+year"). No code changes. The same wording outside frozen files went in with this batch.
+Apply: git apply docs/archive/S264/held/r25_52w_wording_after_freeze.patch (after r24; cut on the stack to r24)
+
+diff --git a/src/engine/backtester.py b/src/engine/backtester.py
+index 1b2fa21..26c92ec 100644
+--- a/src/engine/backtester.py
++++ b/src/engine/backtester.py
+@@ -45,7 +45,8 @@ DEFAULT_BACKTEST_MONTHS: int = 6
+ def _rolling_high_at(prices: pd.DataFrame, idx: int, legacy: bool = False) -> pd.Series:
+     """Return the canonical 52-week high at one row, equal to pandas rolling.
+ 
+-    The window is the calendar year: from the last session on or before the date a year back
++    The window is the last 365 days, rolling (never a calendar or financial year): from the last
++    session on or before the date a year back
+     (`calendar_momentum.year_window_start`; owner, 24 Nov 2026: "Use calendar date everywhere").
+     ``legacy=True`` reads the last 252 rows, the rule before, only to replay record months
+     signalled before ``TRACK_RECORD_CONFIG["high_rule_from"]``.
+diff --git a/src/engine/breadth.py b/src/engine/breadth.py
+index bd4b76d..19f6e51 100644
+--- a/src/engine/breadth.py
++++ b/src/engine/breadth.py
+@@ -11,7 +11,7 @@ import numpy as np
+ import pandas as pd
+ import streamlit as st
+ 
+-YEAR_WINDOW = 252   # the picker's "52W" choice: read as the calendar year, not 252 rows
++YEAR_WINDOW = 252   # the picker's "52W" choice: read as the last 365 days, rolling, not 252 rows
+ 
+ 
+ def ma_warmup(period: int) -> int:
+@@ -30,9 +30,11 @@ def extremes_warmup(window: int) -> int:
+ 
+ def _rolling_extremes(prices: pd.DataFrame, window: int, min_p: int, tail: int | None = None
+                       ) -> tuple[pd.DataFrame, pd.DataFrame]:
+-    """(high, low) over each session's window. The 52-week window is the calendar year, from the last
+-    session on or before the date a year back (owner, 24 Nov 2026: "Use calendar date everywhere"); any
+-    other window is that many sessions. Only the last `tail` rows are filled for the calendar year (the
++    """(high, low) over each session's window. The 52-week window is the last 365 days, rolling (never a
++    calendar or financial year), from the last session on or before the date a year back (owner, 24 Nov
++    2026: "Use calendar date everywhere"; 4 Dec 2026: "52 week high is rolling week never a calendar or
++    financial year"); any
++    other window is that many sessions. Only the last `tail` rows are filled for the 365-day window (the
+     tables read no more), the rest are NaN."""
+     if window != YEAR_WINDOW:
+         return (prices.rolling(window, min_periods=min_p).max(),
+diff --git a/src/engine/market_questions.py b/src/engine/market_questions.py
+index 6f73a15..73af913 100644
+--- a/src/engine/market_questions.py
++++ b/src/engine/market_questions.py
+@@ -74,7 +74,7 @@ def _on_or_before(index: pd.DatetimeIndex, when: pd.Timestamp) -> pd.Timestamp |
+ 
+ 
+ def anchor_dates(index: pd.DatetimeIndex) -> dict[str, pd.Timestamp | None]:
+-    """Today, the session a calendar month back and a calendar year back."""
++    """Today, the session on or before the date a month back and the date a year back."""
+     idx = pd.DatetimeIndex(index).sort_values()
+     if idx.empty:
+         return {"now": None, "month_ago": None, "year_ago": None}
+@@ -506,7 +506,7 @@ def _ema_gap_series(close: pd.Series, span: int = 200) -> pd.Series:
+ 
+ 
+ def _from_high_series(close: pd.Series, min_sessions: int = 200) -> pd.Series:
+-    """The distance from the 52W high at each session, over the calendar year (from the last session on or before the date a year back), the window
++    """The distance from the 52W high at each session, over the last 365 days, rolling (from the last session on or before the date a year back), the window
+     `from_high` reads (owner, 24 Nov 2026: "Use calendar date everywhere"; was 252 sessions, which parted from
+     Market's reading on 9 of 750 sessions, S154). A session with fewer than `min_sessions` in its year is left out."""
+     s = close.dropna().sort_index()
+diff --git a/src/engine/momentum.py b/src/engine/momentum.py
+index e124ae6..e3d1730 100644
+--- a/src/engine/momentum.py
++++ b/src/engine/momentum.py
+@@ -361,7 +361,7 @@ class MomentumEngine:
+         # those 70 sessions, sat 0.0% below it, ranked #1, and passed a gate the
+         # backtest would have excluded it from. Fewer prints made the gate
+         # EASIER, which points the bias at recent listings.
+-        # The calendar year, from the last session on or before the date a year back (owner, 24 Nov
++        # The last 365 days, rolling, from the last session on or before the date a year back (owner, 24 Nov
+         # 2026: "Use calendar date everywhere"; it was the last 252 rows).
+         from src.engine.calendar_momentum import year_window_start
+         _win = high_src.iloc[year_window_start(high_src.index, len(high_src) - 1):]
+diff --git a/src/engine/rank_history.py b/src/engine/rank_history.py
+index 996b555..d2f50ca 100644
+--- a/src/engine/rank_history.py
++++ b/src/engine/rank_history.py
+@@ -53,7 +53,7 @@ def snapshots(prices: pd.DataFrame, dates: Sequence[pd.Timestamp], *, membership
+     # 2026): it was hardcoded here and in the backtester while
+     # config.HIGH_52W_MIN_OBSERVATIONS held the number, so a test that
+     # moved the constant proved nothing about either.
+-    # The 52-week high as the book read it on each date: the calendar year (owner, 24 Nov 2026), or the
++    # The 52-week high as the book read it on each date: the last 365 days, rolling (owner, 24 Nov 2026), or the
+     # last 252 rows for a date before the record's go-live (TRACK_RECORD_CONFIG["high_rule_from"]).
+     from src.engine.backtester import _rolling_high_at
+     _hf = TRACK_RECORD_CONFIG.get("high_rule_from")
+diff --git a/src/engine/track_record.py b/src/engine/track_record.py
+index 2a4228b..1d39f80 100644
+--- a/src/engine/track_record.py
++++ b/src/engine/track_record.py
+@@ -72,10 +72,10 @@ TRACK_RECORD_CONFIG: dict[str, Any] = {
+     # 10 Nov 2026). Forward-dated, so every frozen month keeps its
+     # fingerprint and replays unchanged.
+     "ema_warmup_from": "2026-11-30",
+-    # The 52-week high over the calendar year (owner, 24 Nov 2026: "Use calendar date everywhere"; it was
++    # The 52-week high over the last 365 days, rolling (owner, 24 Nov 2026: "Use calendar date everywhere"; it was
+     # the last 252 rows), for the record from this signal. Forward-dated: a replay of a month signalled
+     # earlier keeps the 252-row high it was struck under, so frozen months replay unchanged. The live
+-    # Screener and the research Backtest use the calendar year throughout.
++    # Screener and the research Backtest use the rolling 365 days throughout.
+     "high_rule_from": "2026-11-30",
+     # Six-monthly reset (owner, 8 Nov 2026: "6 monthly reset final", after TODO
+     # S111's tests of four rules with a tax estimate: Nifty 500 2010-26 after

@@ -473,7 +473,7 @@ def test_a_52_week_high_needs_52_weeks_of_history():
     ranked #1 -- while the backtester, which has always used
     rolling(252, min_periods=126), refused to compute one and excluded it.
     Two definitions of one filter, disagreeing precisely on recent listings.
-    (The backtester's window is the calendar year now, `_rolling_high_at`.)
+    (The backtester's window is the last 365 days now, `_rolling_high_at`.)
     """
     T = 500
     idx = pd.bdate_range("2024-06-03", periods=T)
@@ -499,7 +499,7 @@ def test_a_52_week_high_needs_52_weeks_of_history():
     assert not bool(r.loc["SEASONED", "Near 52W High"])
 
     # And the screener now agrees with the backtester's own definition.
-    # The backtester's own high today (the calendar year, at least HIGH_52W_MIN_OBSERVATIONS closes), not a retyped
+    # The backtester's own high today (the last 365 days, at least HIGH_52W_MIN_OBSERVATIONS closes), not a retyped
     # rolling(252) (S264 T01-010, T01-017).
     bt_high = bt._rolling_high_at(px, len(px) - 1)
     assert HIGH_52W_MIN_OBSERVATIONS > 70      # the IPO's 70 sessions are short of it

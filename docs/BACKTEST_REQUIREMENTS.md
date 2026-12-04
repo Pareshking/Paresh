@@ -105,7 +105,7 @@ The owner runs a monthly momentum book. He opens this page to ask:
 | 23 | The rules-chosen-after-looking line names the 12 Oct sweep and the shadow records that test it forward | Audit A10 | §5 | Rules chosen after looking |
 | 24 | Cash held because too few stocks passed the rules is said as that (April 2020: 10 names when bought on 1 Apr; 7 since S245 ranks it at the 30 Mar close), not as "the caps left cash" | Audit A6 | §5 | April 2020 |
 | 25 | **Section 6.** Tiles: trades closed (and still held), share won, median holding in days, median trade | Current "Every trade" tiles, reworded | §6 | Trades closed + Median trade |
-| 26 | One download: the rules and every trade, a ZIP of two CSV files (as now); every trade and the rebalance log under "Show the table", filters kept | Owner 8 Oct 2026 | §6 | Download the rules and every trade |
+| 26 | One download: the rules and every trade, a ZIP of two CSV files (as now); every trade and the rebalance log under "Show the table", filters kept. The trades file is the page's trade table, with its names, in entry order (S264 C04-020, owner 4 Dec 2026) | Owner 8 Oct 2026 | §6 | Download the rules and every trade |
 | 27 | No "Live system" tab: the live record is Portfolio's, linked (decision B) | Owner decision 5, 7 Nov; audit A12 | §6 / removed | Portfolio |
 | 28 | The month in progress, when shown, is dated to the long file's last session and kept out of every whole-month figure (S126 rule kept) | S126; PAGE_DESIGN §5.3 | §3, foot | prices to |
 | 29 | Footer: data to the last completed month, prices to the long file's last session, indices to their last session; no source named; the Screener's data-quality footer is not shown on this page | PAGE_DESIGN §2; audit A14 | Foot | Data to |
