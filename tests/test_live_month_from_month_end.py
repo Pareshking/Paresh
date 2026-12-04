@@ -12,17 +12,15 @@ import pandas as pd
 import pytest
 
 from src.engine.backtester import run_backtest
+from tests._synthetic import index_walk, walk
 
 DATES = pd.bdate_range("2023-01-02", "2026-11-04")
 
 
 def _market(seed: int = 11, cols: int = 40):
-    rng = np.random.default_rng(seed)
-    steps = rng.normal(0.0004, 0.02, (len(DATES), cols))
-    px = pd.DataFrame(100 * np.exp(np.cumsum(steps, axis=0)), index=DATES,
-                      columns=[f"S{i}" for i in range(cols)])
-    bench = pd.Series(1000 * np.exp(np.cumsum(rng.normal(0.0002, 0.01, len(DATES)))),
-                      index=DATES)
+    rng = np.random.default_rng(seed)    # one generator: the benchmark draws after the stocks
+    px = walk(len(DATES), cols, rng, index=DATES, drift=0.0004)
+    bench = index_walk(DATES, rng, drift=0.0002, vol=0.01, level=1000)
     return px, bench
 
 

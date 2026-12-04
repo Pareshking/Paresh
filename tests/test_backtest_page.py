@@ -11,6 +11,7 @@ import pytest
 
 from src.engine import backtest_page as bp
 from src.engine.metrics import max_drawdown
+from tests._synthetic import index_walk, walk
 
 ROOT = Path(__file__).resolve().parents[1]
 VIEW = ROOT / "src" / "ui" / "views" / "backtest_view.py"
@@ -34,10 +35,7 @@ def test_a_year_compounds_over_calendar_days():
 def test_the_engine_annualises_over_calendar_time_too():
     from src.engine.backtester import run_backtest
 
-    rng = np.random.default_rng(3)
-    idx = pd.bdate_range("2018-01-01", periods=900)
-    px = pd.DataFrame(100 * np.exp(np.cumsum(rng.normal(0.0004, 0.015, (900, 30)), axis=0)), index=idx,
-                      columns=[f"S{i}" for i in range(30)])
+    px = walk(900, 30, 3, start="2018-01-01", drift=0.0004, vol=0.015)
     bench = px.mean(axis=1)
     res = run_backtest("calendar_year_test", px, top_n=10, _benchmark_close=bench, backtest_months=24,
                        stateful_history=True)
@@ -149,10 +147,10 @@ def test_rebalance_line_reasons_in_plain_words():
 
 def _fake_run(n=900):
     idx = pd.bdate_range("2010-01-04", periods=n)
-    rng = np.random.default_rng(5)
-    eq = pd.Series(np.exp(np.cumsum(rng.normal(0.0006, 0.012, n))), index=idx)
+    rng = np.random.default_rng(5)          # one generator: the benchmark draws after the book
+    eq = index_walk(idx, rng, drift=0.0006, vol=0.012, level=1.0)
     eq.iloc[0] = 1.0
-    bench = pd.Series(np.exp(np.cumsum(rng.normal(0.0003, 0.01, n))) * 5000, index=idx)
+    bench = index_walk(idx, rng, drift=0.0003, vol=0.01, level=5000)
     monthly = pd.DataFrame({"Period Start": idx[::21], "Holdings": [20] * len(idx[::21])})
     monthly.loc[3, "Holdings"] = 10
     trades = pd.DataFrame({"Status": ["Closed"] * 3, "Symbol": ["A", "B", "C"], "Return %": [0.1, -0.02, 0.05],
@@ -214,8 +212,7 @@ def _universe_page(monkeypatch, key, name, index_from):
     res, bench = _fake_run()
     idx = res["equity_curve"].index
     ikey = bp.UNIVERSE_INDEX[key][0]
-    rng = np.random.default_rng(9)
-    u = pd.Series(np.exp(np.cumsum(rng.normal(0.0008, 0.011, len(idx)))) * 9000, index=idx)
+    u = index_walk(idx, 9, drift=0.0008, vol=0.011, level=9000)
     u = u[u.index >= pd.Timestamp(index_from)]
 
     class Store:

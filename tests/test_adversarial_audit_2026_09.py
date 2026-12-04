@@ -32,7 +32,7 @@ from src.engine.calendar_momentum import (
     winsorised_z,
 )
 from src.engine.portfolio import apply_caps
-from tests._synthetic import walk
+from tests._synthetic import index_walk, walk
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -43,10 +43,7 @@ def _universe(n: int = 60, t: int = 800) -> pd.DataFrame:   # the name stays (si
 
 
 def _benchmark(px: pd.DataFrame, seed: int = 7) -> pd.Series:
-    rng = np.random.default_rng(seed)
-    return pd.Series(
-        100 * np.exp(np.cumsum(rng.normal(0.0003, 0.009, len(px)))), index=px.index
-    )
+    return index_walk(px.index, seed, drift=0.0003, vol=0.009)
 
 
 # ─────────────────────────────────────────────────────────────────────────────

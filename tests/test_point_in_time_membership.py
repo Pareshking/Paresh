@@ -10,7 +10,6 @@ data/indices/*.csv all along; these tests cover turning those snapshots into a
 timeline and holding the backtest to it.
 """
 
-import numpy as np
 import pandas as pd
 import pytest
 
@@ -25,6 +24,7 @@ from src.engine.membership import (
     record_snapshot,
     save_history,
 )
+from tests._synthetic import walk
 
 
 # ── The store ────────────────────────────────────────────────────────────────
@@ -127,14 +127,8 @@ def test_the_shipped_history_is_readable():
 
 # ── The backtest ─────────────────────────────────────────────────────────────
 
-def _prices(cols=40, periods=760, end="2026-09-03", seed=7):
-    rng = np.random.default_rng(seed)
-    idx = pd.bdate_range(end=end, periods=periods)
-    names = [f"S{i}" for i in range(cols)]
-    return pd.DataFrame(
-        100 + np.cumsum(rng.normal(0, 1, (periods, cols)), axis=0),
-        index=idx, columns=names,
-    )
+def _prices(cols=40, periods=760, end="2026-09-03", seed=7):   # unit steps added to 100
+    return walk(periods, cols, seed, end=end, drift=0, vol=1, additive=True)
 
 
 def _run(px, tag, **kw):

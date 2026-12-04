@@ -20,6 +20,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from tests._synthetic import walk
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -194,11 +196,8 @@ def test_every_refresh_drops_the_shared_frames_too():
 
 @pytest.fixture(scope="module")
 def engine_inputs():
-    idx = pd.bdate_range("2024-01-01", periods=420)
-    rng = np.random.default_rng(7)
-    cols = [f"S{i:02d}" for i in range(30)]
-    close = pd.DataFrame(100 * np.exp(np.cumsum(rng.normal(0.0005, 0.02, (len(idx), len(cols))), axis=0)),
-                         index=idx, columns=cols)
+    close = walk(420, 30, 7, start="2024-01-01", drift=0.0005, width=2)
+    idx, cols = close.index, list(close.columns)
     volume = pd.DataFrame(1e5, index=idx, columns=cols)
     info = pd.DataFrame({"Symbol": cols, "Company Name": cols, "Industry": ["A", "B", "C"] * 10})
     caps = pd.Series(1e4, index=cols)

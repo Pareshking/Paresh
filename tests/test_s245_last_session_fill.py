@@ -9,12 +9,12 @@ from __future__ import annotations
 
 from datetime import date
 
-import numpy as np
 import pandas as pd
 import pytest
 
 from src.engine import rebalance_calendar as rc
 from src.engine.backtester import run_backtest
+from tests._synthetic import index_walk, walk
 
 
 @pytest.fixture
@@ -66,12 +66,9 @@ def test_an_uncovered_year_gives_no_signal_until_the_month_closes(monkeypatch):
 
 def _market(seed: int, end: str, cols: int = 30):
     days = _days("2025-06-02", end)
-    rng = np.random.default_rng(seed)
-    px = pd.DataFrame(100 * np.exp(np.cumsum(rng.normal(0.0005, 0.02, (len(days), cols)), axis=0)),
-                      index=days, columns=[f"S{i}" for i in range(cols)])
+    px = walk(len(days), cols, seed, index=days, drift=0.0005)
     # Its own generator, so a longer run keeps the shorter one's index path as its prefix.
-    bench = pd.Series(1000 * np.exp(np.cumsum(np.random.default_rng(seed + 1000).normal(0.0002, 0.01, len(days)))),
-                      index=days)
+    bench = index_walk(days, seed + 1000, drift=0.0002, vol=0.01, level=1000)
     return px, bench
 
 
