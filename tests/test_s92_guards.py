@@ -222,7 +222,11 @@ def test_the_screener_sync_votes_before_both_publishes():
     assert steps[vote]["id"] == "outvote_check"
     assert "scripts/check_screener_outvotes.py" in steps[vote]["run"]
     assert "steps.outvote_check.outcome != 'failure'" in steps[release]["if"]
-    assert "if" not in steps[r2]      # runs only when every step before it succeeded
+    # R2 follows the release (S264 K01-019, owner 4 Dec 2026: (a)): it runs exactly when the release step
+    # succeeded, so a failed vote, which skips the release, keeps the store off R2 too. It used to have no
+    # `if`, which also skipped it after a failed sync whose store the release still published.
+    assert steps[release]["id"] == "publish_release"
+    assert steps[r2]["if"] == "always() && steps.publish_release.outcome == 'success'"
 
 
 def _checker():

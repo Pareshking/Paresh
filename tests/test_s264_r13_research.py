@@ -91,6 +91,8 @@ def test_an_industry_mean_leaves_out_stale_and_non_member_names():
 
 
 # ── C14-012: a slice is ranked on t0 alone; a name with no close on t1 is held at its last ─────────
+# decile_split.py's own test went with the script, retired 4 Dec 2026 (S264 C14-013); the long-only
+# legs below still pin C14-012.
 
 def _one_month_frame(n: int = 120):
     idx = pd.bdate_range("2025-01-01", "2025-03-31")
@@ -108,27 +110,6 @@ def _one_month_frame(n: int = 120):
                 for d in dates for k, s in enumerate(names)]
         return pd.DataFrame(rows)
     return prices, names, fake_snapshots
-
-
-def test_decile_slices_do_not_depend_on_the_month_ahead(monkeypatch):
-    ds = _load("decile_split")
-    from src.engine import index_universe as iu
-    from src.engine import rank_history
-    from src.loaders import nse_long
-
-    prices, names, fake = _one_month_frame()
-    monkeypatch.setattr(nse_long, "load", lambda with_value=False: (prices,))
-    monkeypatch.setattr(iu, "index_history", lambda key: {})
-    monkeypatch.setattr(iu, "ever_members", lambda m: set(names))
-    monkeypatch.setattr(iu, "first_month", lambda m: None)
-    monkeypatch.setattr(rank_history, "snapshots", fake)
-    out = ds.monthly_slices().set_index("month")
-    feb = out.loc["2025-02"]
-    filled = prices.ffill()
-    t0, t1 = prices.index[prices.index.month == 1][-1], prices.index[prices.index.month == 2][-1]
-    ret = filled.loc[t1] / filled.loc[t0] - 1
-    assert feb["n"] == len(names)
-    assert feb["top20"] == pytest.approx(ret[names[:20]].mean() * 100)   # S000 in, at +5%
 
 
 def test_long_only_legs_rank_on_t0_alone(monkeypatch):

@@ -268,7 +268,7 @@ first Nifty 1000 freeze on 1-5 Dec (S175 / S194).
    said "Backtester (`former_members`), Track Record". Both read
    `data/membership_history.json`. Its only readers are the hand-run
    validations (`r2_membership_consumer_acceptance`, `r2_final_acceptance`).
-   Its writer is `r2-historical-evidence-bootstrap`, not `daily_sync`.
+   Its writer was `r2-historical-evidence-bootstrap`, not `daily_sync` (retired 4 Dec 2026, S264 C12-010).
 3. **`prices/ss`**: the R2 copy has no reader. The three-source check and
    `ss_sync` restore from the release's `ss_*` files.
 4. **Missing rows, now added:**
@@ -383,7 +383,8 @@ The datasets:
   `trading_sessions/confirmed`, `market_caps/nse_snapshot` and
   `corporate_actions/evidence`.
 
-- **Writer:** `r2-historical-evidence-bootstrap.yml`, after every daily sync.
+- **Writer:** `r2-historical-evidence-bootstrap.yml`, after every daily sync, until the owner retired it on
+  4 Dec 2026 (S264 C12-010); the stored revisions stay, and nothing publishes the set now.
   `--skip-if-published` keeps the writes cheap (CALL_AND_STORAGE_AUDIT, 10 Nov).
 - **Evidence:** no reader. Each name grepped on its own. The hits are the
   writer, `r2_retention.py` and `r2_inventory.py`'s freshness list (which

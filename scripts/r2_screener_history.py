@@ -11,6 +11,10 @@ smaller frame), so either something replaced the store wholesale, or the
 earlier count came from a differently built store. This answers which, from
 the evidence R2 already keeps.
 
+A hand-run tool: `r2_observed_trading_sessions.yml` ran it after every Screener
+sync until 4 Dec 2026, downloading every retained revision for a table nothing
+read (S264 C12-022; owner: the script stays for hand runs).
+
     python scripts/r2_screener_history.py            # table + JSON
 """
 

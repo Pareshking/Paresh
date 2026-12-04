@@ -70,14 +70,23 @@ Total Market's 751 stocks are within 1% of Screener, so the 2 Dec session cleare
 **Removed in round 21 (3 Dec, duplicates):** `src/loaders/index_levels.py` (`nse_benchmarks`, a second reader of `data/benchmarks.csv` that skipped the pack; Market and the Dashboard read `benchmark_store` now, C02-001); `actions_view._session` and `_sessions_between` (`datasets.sessions_between` does the same count, C08-015).
 
 **Owner, 4 Dec 2026: retire the first, second, third and sixth items below.** `fetch_nse_history.py` deleted 4 Dec; the
-other three are workflow edits, after the 1-5 Dec freeze. Still the owner's: the ATR columns, `owner_cleanup`, the evidence files.
+other three are workflow edits that go in after the 1-5 Dec freeze; they were made 4 Dec, with `decile_research.yml`
+(C14-013), and are listed below. Still the owner's: the ATR columns, `owner_cleanup`, the evidence files.
+
+**Removed in S264 batch B (4 Dec 2026, owner's approval; restorable from git):** the workflows
+`.github/workflows/r2-historical-evidence-bootstrap.yml` (C12-010), `.github/workflows/weekly_full_sync.yml` with
+`tests/test_weekly_full_sync_publishes.py` (T04-018) and `.github/workflows/decile_research.yml` with
+`scripts/research/decile_split.py` and its one test (C14-013), all retired; the step "Screener store history across R2
+revisions" of `r2_observed_trading_sessions.yml` (C12-022). Kept: `scripts/r2_historical_evidence_bootstrap.py` (a
+test of the dual publication imports its `_membership_intervals`, and a hand run can rebuild the set),
+`scripts/r2_screener_history.py` for hand runs, and every stored R2 revision.
 
 **For the owner (keep or delete):**
 - `scripts/fetch_nse_history.py` (C11-018): no workflow runs it, and `nse_collect.py` fills R2 with the same bundles.
   **Deleted 4 Dec** (owner); `NSE_PRICE_BASIS.md:55` now names the cache `fetch_days` writes.
 - The R2 historical-evidence job (C12-010): it publishes six datasets after each sync, and only the freshness check
-  and the manual final acceptance read one of them. Recommend stopping it, unless a reader is planned.
-- `weekly_full_sync.yml` (T04-018): runs only by hand since 24 Nov 2026, and its `FORCE_FULL` went with Yahoo. Retiring it takes its tests with it.
+  and the manual final acceptance read one of them. **Retired 4 Dec** (owner), with the freshness check's two entries.
+- `weekly_full_sync.yml` (T04-018): runs only by hand since 24 Nov 2026, and its `FORCE_FULL` went with Yahoo. **Retired 4 Dec** (owner), with its test.
 - The ATR columns (T04-013, with C09-041): no source the app ranks on has an intraday high or low since Yahoo went, so no ranking carries ATR; `ATR_DERIVED_COLUMNS` and the tests that pin them would go.
 - `scripts/owner_cleanup.py` and `owner_cleanup.yml` (T02-015), once the clean-up they plan is done.
 - `scripts/r2_screener_history.py` (C12-022): written for one September 2026 question (the observed-session archive
@@ -88,7 +97,7 @@ other three are workflow edits, after the 1-5 Dec freeze. Still the owner's: the
   step builds from the release file and `check_observed_sessions.py` does the check. Its readers in code are its own
   test and a comment in `r2_session_continuity_audit.py` that cites `describe_store`. Recommend taking the step out
   of the workflow (a .github change, after the 1-5 Dec freeze) and keeping the script for a hand run; or delete it
-  with its test, `RESOURCES.md:447` and the workflow's path trigger.
+  with its test, `RESOURCES.md:447` and the workflow's path trigger. **Step removed 4 Dec** (owner: the script stays).
 - Evidence files no code reads (X00-005): `reports/**` (16 CSVs, Oct 2026), `nse_index_rebuild/current/*.csv`,
   `rules/ambiguities.csv`, `reference/scribd_*.txt`, `docs/archive/S237/*.jpg`. Recommend keeping them: they
   are the record behind decisions already taken.

@@ -25,8 +25,10 @@ of months). That correlation is close to circular - a 20-name momentum basket ne
 the book - so it would turn the card into a second copy of the Track Record. It is also
 noisier (a full year behind the index 25% of the time against 19%) and today it would
 print +29.7 rather than +11.9, which flatters us by 18 points. The broad basket is the
-independent reading. Research: `scripts/research/decile_split.py`, run on a GitHub
-runner (`decile_research.yml`).
+independent reading.
+The study, `scripts/research/decile_split.py` with `decile_research.yml`, was retired on 4 Dec 2026
+(S264 C14-013): the split is built into `src/engine/momentum_health.py`, and the script repeated that
+loop on fixed ranks 1-50 and 51-100. Restore both from git to run the study again.
 
 Each leg is compounded over the 12 months and the legs are then subtracted, so the
 headline is the gap between two 12-month returns a reader can check against the index

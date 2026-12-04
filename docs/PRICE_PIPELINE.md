@@ -323,9 +323,11 @@ file stays live, and `nse_long_hold.json` on the release stops the nightly
 builds, which run no audits, from publishing the same breach the next night.
 The audit zip on the release then describes the held file. A build whose audits
 all pass (the next Saturday, or `workflow_dispatch` after the fix) lifts the
-hold. A manual build publishes even on a breach or a Screener step, so the owner can override
-(the catch-up's dispatches are nightly builds, so they cannot). A fix or explanation that lowers a count
-lowers its constant in the same change.
+hold. A manual build publishes even on an audit-limit breach, so the owner can override it (the
+catch-up's dispatches are nightly builds, so they cannot). A Screener step stops the publish of every
+build, manual ones included (S264 K01-003; decided by rule 4 Dec 2026, owner to confirm): a manual build
+publishes past one only when `steps_override` gives the reason, which the run's summary records. A fix or
+explanation that lowers a count lowers its constant in the same change.
 
 ### Gaps in the file, checked against BSE (3 Oct 2026)
 

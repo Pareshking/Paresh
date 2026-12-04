@@ -35,7 +35,6 @@ on:
       - NSE adjusted prices vs Screener
       - NSE classification (monthly)
       - NSE reference feeds sync
-      - R2 historical evidence bootstrap
       - R2 archive inventory
       - R2 observed trading-session publication
       - NSE indices (every index, daily)

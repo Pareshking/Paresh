@@ -94,7 +94,8 @@ def monthly_spreads(prices: pd.DataFrame, membership=None, *, first_month: pd.Pe
         # The top fifth split in two (owner, 8 Nov 2026: "give bifurcation of
         # top two deciles also"). Research over 201 months: the top decile led
         # the index by 1.01 pts a month against 0.59 for the second, and that
-        # order held in every five-year block (scripts/research/decile_split.py).
+        # order held in every five-year block (docs/MOMENTUM_HEALTH.md; the study's script,
+        # decile_split.py, was retired 4 Dec 2026 once its result was built in here, S264 C14-013).
         half = max(k // 2, 1)
         top50 = float(ret[order.index[:half]].mean()) * 100
         d2 = float(ret[order.index[half:k]].mean()) * 100 if k > half else float("nan")

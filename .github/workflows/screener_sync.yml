@@ -190,7 +190,10 @@ jobs:
           fi
           python scripts/check_screener_outvotes.py --store "$STORE" --ss /tmp/ss
 
+      # Runs after a failed sync too (`always()`): the store the sync left behind is published when it
+      # passes the checks above and holds no fewer rows than the published one.
       - name: Publish screener history
+        id: publish_release
         if: always() && steps.ranking_check.outcome != 'failure' && steps.outvote_check.outcome != 'failure'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -240,8 +243,13 @@ jobs:
 
       # Dual-publish the exact store that just went to the rolling GitHub
       # Release. This keeps Screener as a distinct source dataset; it is never
-      # merged with another source's values.
+      # merged with another source's values. R2 follows the release (S264 K01-019,
+      # owner 4 Dec 2026: (a)): with no condition of its own, this step was skipped
+      # whenever the sync step failed, while the release step above still uploaded,
+      # so the release and R2 prices/screener disagreed until the next green night.
+      # It runs exactly when the release step succeeded, and on no other night.
       - name: Publish validated Screener dataset to R2
+        if: always() && steps.publish_release.outcome == 'success'
         env:
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}

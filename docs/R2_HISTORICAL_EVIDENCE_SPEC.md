@@ -4,6 +4,10 @@
 **Last updated:** 2026-09-22 (historical evidence bootstrap and final acceptance live-verified)  
 **Scope:** Historical evidence required for point-in-time research and survivorship-bias-aware analysis.
 
+> **4 Dec 2026:** the nightly job that published this set, `r2-historical-evidence-bootstrap.yml`, was retired by
+> the owner (S264 C12-010): nothing in the app read the set. The stored revisions stay under the protected
+> prefixes, and `scripts/r2_historical_evidence_bootstrap.py` can still be run by hand to publish a new one.
+
 This document converts the original R2 architecture requirements into implementation boundaries. It does not start the parked Yahoo raw-price rebuild.
 
 ## R2 / stock-research boundary

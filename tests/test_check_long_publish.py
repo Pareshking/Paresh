@@ -4,13 +4,19 @@ import pandas as pd
 from scripts import check_long_publish as clp
 
 
-def _write(folder, sessions, symbols=3, pack_rows=None, start="2008-01-01"):
+def _write(folder, sessions, symbols=3, pack_rows=None, start="2008-01-01", action_rows=5, value=True):
+    """The four files a build writes and the publish replaces: closes, values, raw pack, actions pack."""
     folder.mkdir()
     idx = pd.bdate_range(start, periods=sessions, name="date")
-    pd.DataFrame(1.0, index=idx, columns=[f"S{i}" for i in range(symbols)]).to_parquet(folder / clp.CLOSE)
+    frame = pd.DataFrame(1.0, index=idx, columns=[f"S{i}" for i in range(symbols)])
+    frame.to_parquet(folder / clp.CLOSE)
+    if value:
+        frame.to_parquet(folder / clp.VALUE)
     rows = pack_rows or sessions
     days = list(idx) * (rows // sessions + 1)
     pd.DataFrame({"date": days[:rows], "close": 1.0}).to_parquet(folder / clp.PACK)
+    if action_rows:
+        pd.DataFrame({"r2_day": idx[:1].repeat(action_rows), "symbol": "S0"}).to_parquet(folder / clp.ACTIONS)
     return folder
 
 
@@ -50,8 +56,27 @@ def test_an_empty_old_folder_is_not_a_first_build(tmp_path):
     new = _write(tmp_path / "new", 10)
     (tmp_path / "none").mkdir()
     found = clp.problems(new, tmp_path / "none")
-    assert len(found) == 2 and all("not in" in p for p in found)
+    assert len(found) == len(clp.REQUIRED_OLD) == 4 and all("not in" in p for p in found)
     assert clp.main(["--new", str(new), "--old", str(tmp_path / "none")]) == 1
+
+
+def test_a_value_file_or_actions_pack_missing_from_old_is_refused(tmp_path):
+    """S264 C10-043: the size step downloaded only the close file and the raw pack, so the value
+    file and the actions pack were replaced without a comparison. Both must now be in --old."""
+    new = _write(tmp_path / "new", 100)
+    no_value = _write(tmp_path / "no_value", 100, value=False)
+    assert [p for p in clp.problems(new, no_value) if clp.VALUE in p and "not in" in p]
+    no_actions = _write(tmp_path / "no_actions", 100, action_rows=0)
+    assert [p for p in clp.problems(new, no_actions) if clp.ACTIONS in p and "not in" in p]
+    assert clp.main(["--new", str(new), "--old", str(no_actions)]) == 1
+
+
+def test_a_smaller_value_file_or_actions_pack_is_refused(tmp_path):
+    old = _write(tmp_path / "old", 100, action_rows=50)
+    thin = _write(tmp_path / "thin", 100, action_rows=20)
+    assert any("actions pack" in p for p in clp.problems(thin, old))
+    lost = _write(tmp_path / "lost", 100, value=False)
+    assert any(f"no {clp.VALUE} was built" in p for p in clp.problems(lost, old))
 
 
 def _workflow(name):
