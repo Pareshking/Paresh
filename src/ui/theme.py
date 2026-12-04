@@ -113,7 +113,7 @@ SCALED_PERCENT_COLUMNS: frozenset[str] = frozenset({
     # Already multiplied by 100 at source
     "TURNOVER", "TURNOVER %", "COST DRAG %", "WEIGHT %",
     "% HIGH", "% ATH", "% 50 EMA", "% 20 EMA", "% 52W HIGH",
-    "ATR %", "PERSISTENCE", "FFILL %",
+    "PERSISTENCE", "FFILL %",
     "DEL %", "DEL% 20D AVG", "DEL% PREV20D",
     "DAY CHG %", "PRICE_CHG_%", "P&L %", "DAY P&L %", "TARGET WEIGHT %", "WEIGHT DRIFT %",
     "RETURN SINCE ENTRY %",
@@ -146,7 +146,7 @@ def percent_unit(column: object) -> str | None:
 # is what "two decimals only below 100" did to every stock above 100 rupees --
 # means an entry of 157.65 and an exit of 168.40 print as 158 and 168, and the
 # +6.8% beside them looks wrong because, at the precision shown, it is.
-_PER_SHARE_PRICE_KEYS = ("CMP", "PRICE", "STOP LOSS", "CHAND", "ENTRY", "EXIT")
+_PER_SHARE_PRICE_KEYS = ("CMP", "PRICE", "ENTRY", "EXIT")
 _AGGREGATE_MONEY_KEYS = ("VALUE", "CAPITAL", "MCAP", "P&L", "DAY P&L")
 
 
@@ -403,7 +403,7 @@ def _body_cell(col, val, row: dict, note_under: dict[str, str], wrap: tuple[str,
             return (
                 f'<td class="td-right {clr}"><strong>{_fmt.pct(val, fraction=as_fraction)}</strong></td>'
             )
-        # 2. Percentages (e.g. Del %, Win Rate, Turnover %, Cost Drag %, ATR %, Weight %)
+        # 2. Percentages (e.g. Del %, Win Rate, Turnover %, Cost Drag %, Weight %)
         elif any(
             w in c_str
             for w in [

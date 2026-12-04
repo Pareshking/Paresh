@@ -7,7 +7,7 @@ useless -- it is a WRONG answer served fast, and nothing downstream can tell.
 So neither of them owns the arithmetic. Both call these two functions.
 
 The split is not cosmetic. ``build_engine`` is the expensive half: five
-calendar-period passes plus every weight-independent signal column (ATR, EMA,
+calendar-period passes plus every weight-independent signal column (EMA,
 52-week high, ATH, drawdown, persistence), about 30 seconds over 750 symbols on
 a shared Streamlit Cloud core. ``rank_with_weights`` is the cheap half: a
 weighted sum of z-scores already computed, plus the final table. Keeping them
@@ -25,10 +25,7 @@ import numpy as np
 import pandas as pd
 
 from src.engine.calendar_momentum import _apply_weight_composite, _compute_period_z_scores
-from src.engine.momentum import (
-    ATR_DERIVED_COLUMNS,
-    MomentumEngine,
-)
+from src.engine.momentum import MomentumEngine
 
 # Bump when a change alters the numbers this pipeline produces. A precomputed
 # table recorded under a different version is discarded rather than trusted:
@@ -470,18 +467,6 @@ def build_engine(
     return calc
 
 
-# Columns that need a real intraday high and low. Without them true range
-# collapses to |close - prev close|, measured at 0.47x true ATR across 750
-# symbols -- so a 2xATR stop would sit 53% tighter than the same column shows
-# on Yahoo data. A stop loss silently half its intended width is more dangerous
-# than an absent one, so these are dropped rather than approximated.
-# Imported, never restated. The first version of this list spelled one column
-# "Chandelier Exit" when the engine calls it "Chand Exit", so the column was
-# never dropped and a close-only source kept showing a stop at roughly half its
-# intended width. A test asserting the list equalled that same typo passed.
-_INTRADAY_ONLY_COLUMNS: tuple[str, ...] = ATR_DERIVED_COLUMNS
-
-
 def _isolated(value, depth: int = 0):
     """A copy of `value` that shares array data but no mutable container.
 
@@ -525,7 +510,6 @@ def rank_with_weights(
     market_caps: pd.Series,
     close_prices: pd.DataFrame,
     high_prices: pd.DataFrame,
-    intraday: bool = True,
 ):
     """The cheap half: apply weights to z-scores already computed, then rank."""
     # The engine was built on the trimmed frames; these two are handed straight
@@ -544,9 +528,4 @@ def rank_with_weights(
         close_prices_df=close_prices,
         high_prices_df=high_prices,
     )
-    if not intraday and rank_df is not None and not rank_df.empty:
-        drop = [c for c in _INTRADAY_ONLY_COLUMNS if c in rank_df.columns]
-        if drop:
-            rank_df = rank_df.drop(columns=drop)
-
     return calc, rank_df

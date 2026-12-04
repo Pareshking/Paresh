@@ -145,14 +145,6 @@ def too_new_to_rank(adj_close: pd.DataFrame, min_rows: int = MIN_OBSERVATIONS) -
     return sorted(str(s) for s in rows_since_first[(rows_since_first > 0) & (rows_since_first < min_rows)].index)
 
 
-# Every column that needs a real intraday high and low, named here because
-# this module is what produces them. A second copy elsewhere is a typo waiting
-# to happen, and it did: the drop list in pipeline.py said "Chandelier Exit"
-# while the column has always been "Chand Exit", so on a close-only source the
-# stop kept rendering -- from an ATR measured at 0.47x its true width, which is
-# the one outcome worse than showing nothing.
-ATR_DERIVED_COLUMNS: tuple[str, ...] = ("ATR", "ATR %", "Stop Loss", "Chand Exit")
-
 # Appended to "Data Gap" for a stock ranked on its last print because it had no
 # price on the ranking session (pipeline.carried_symbols). Not ⏳: that already
 # means "short history" in the footer.
@@ -255,48 +247,6 @@ class MomentumEngine:
         from src.engine.calendar_momentum import apply_calendar_momentum
         return apply_calendar_momentum(self)
 
-
-    def compute_atr_and_stops(
-        self,
-        period: int = 14,
-        atr_mult: float = 2.0,
-        chand_mult: float = 3.0,
-    ) -> pd.DataFrame:
-        """Vectorized ATR, 2xATR Stop Loss, and 3xATR Chandelier Exits.
-
-        Every frame is cut at the last row with at least one real close. On a
-        partial trading day the last close row may be all-NaN (data pulled
-        before the close); the close was already read from the row before it,
-        but the ATR and the 22-row high were read from the partial row, so the
-        three figures came from two different days (S264 C05-009).
-        """
-        last = self.close.dropna(how="all").index[-1]
-        close, high, low = self.close.loc[:last], self.high.loc[:last], self.low.loc[:last]
-        prev_close = close.shift(1)
-        idx = high.index.intersection(low.index).intersection(prev_close.index)
-        h = high.reindex(idx)
-        lo = low.reindex(idx)
-        pc = prev_close.reindex(idx)
-        tr = np.maximum(np.maximum((h - lo).values, (h - pc).abs().values), (lo - pc).abs().values)
-        tr = pd.DataFrame(tr, index=idx, columns=high.columns)
-
-        atr = tr.rolling(period, min_periods=max(period - 2, 5)).mean()
-        latest_atr = atr.iloc[-1]
-        latest_close = close.iloc[-1]
-        atr_pct = (latest_atr / latest_close.replace(0, np.nan)) * 100
-
-        stop_loss = (latest_close - atr_mult * latest_atr).clip(lower=0)
-        hi_22 = high.iloc[-22:].max()
-        chand_exit = (hi_22 - chand_mult * latest_atr).clip(lower=0)
-
-        return pd.DataFrame(
-            {
-                "ATR": latest_atr.round(2),
-                "ATR %": atr_pct.round(1),
-                "Stop Loss": stop_loss.round(2),
-                "Chand Exit": chand_exit.round(2),
-            }
-        )
 
     # ── Frog-in-the-Pan Persistence ──────────────────────────────────────────
     def compute_persistence(self, months: int = 6) -> pd.Series:
@@ -460,9 +410,6 @@ class MomentumEngine:
             dd = metrics.drawdown(period_close).min() * 100
             period_cols[f"Max DD {label}"] = dd
 
-        # ATR & stops
-        atr_df = self.compute_atr_and_stops()
-
         # Persistence
         pers = self.compute_persistence(months=6)
 
@@ -510,10 +457,6 @@ class MomentumEngine:
                 "ATH Source": ath_source,
                 "ATH Date": ath_date_str,
                 **period_cols,
-                "ATR": atr_df["ATR"],
-                "ATR %": atr_df["ATR %"],
-                "Stop Loss": atr_df["Stop Loss"],
-                "Chand Exit": atr_df["Chand Exit"],
                 "Persistence": pers,
                 "Volume": vol_label,
                 "Market Cap (Cr)": mcap_s,

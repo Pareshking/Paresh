@@ -100,7 +100,7 @@ or a reason (S195 §4). Part E also gives three corrections to `docs/DATA_CATALO
   - two-sentence headline, four-paragraph key above the table;
   - about 35 columns by default;
   - Score, Sharpe and Filled % are unexplained;
-  - Stop loss and Chandelier columns may still show in the Full Quant set.
+  - no stop loss or chandelier exit in any set: the columns and their "Exits" group were removed (S264 T04-013; owner, 22 Nov 2026: "we don't have exit or SL so remove it"). No ranking had carried them since Yahoo went.
 - **Stock page:**
   - returns bars, price ladder and rank trail are tick strips or single figures (G3); the line bars are the owner's own form (PAGE_DESIGN §4.2);
   - headings colour whole clauses (G2);

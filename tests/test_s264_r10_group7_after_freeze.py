@@ -612,27 +612,6 @@ def test_a_baseline_on_the_first_answers_for_the_last_session_before_it():
     assert _stored(full, "nifty_50")["baseline"]["date"] == "2009-12-31"
 
 
-def test_stops_are_read_from_the_last_day_with_closes():
-    """C05-009: on a partial day the close came from the day before, the ATR and 22-day high from the partial row."""
-    from src.engine.momentum import MomentumEngine
-    days = pd.bdate_range("2026-09-01", periods=41)
-    rng = np.random.default_rng(4)
-    close = pd.DataFrame(100 + np.cumsum(rng.normal(0, 1, (41, 3)), axis=0), index=days, columns=["A", "B", "C"])
-    high, low = close + 1.0, close - 1.0
-
-    def engine(c, h, lo):
-        e = object.__new__(MomentumEngine)
-        e.close, e.high, e.low = c, h, lo
-        return e
-    whole = engine(close.iloc[:-1], high.iloc[:-1], low.iloc[:-1]).compute_atr_and_stops()
-    partial_close = close.copy()
-    partial_close.iloc[-1] = np.nan
-    partial_high = high.copy()
-    partial_high.iloc[-1] = close.iloc[-2] * 1.5            # a stray high on the partial row
-    got = engine(partial_close, partial_high, low).compute_atr_and_stops()
-    pd.testing.assert_frame_equal(got, whole)
-
-
 def test_membership_changes_are_read_in_date_order(tmp_path, monkeypatch):
     """C05-021: members_on stops at the first change after its date, so an unsorted file lost changes."""
     from src.engine import membership as m

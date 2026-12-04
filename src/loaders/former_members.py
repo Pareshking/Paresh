@@ -108,7 +108,8 @@ def with_former_members(adj_close: pd.DataFrame, history: dict[str, Any] | None 
 
 
 def industry_for(symbols: Iterable[str], *, tv_file: Path | str = TV_CLASSIFICATION_FILE,
-                 index_file: Path | str = INDEX_FILE) -> dict[str, str]:
+                 index_file: Path | str = INDEX_FILE, as_of=None,
+                 changes_file: Path | str | None = None) -> dict[str, str]:
     """An NSE industry for each of `symbols`, for the sector cap.
 
     The index files label only the CURRENT members, so a former member has no NSE
@@ -116,19 +117,34 @@ def industry_for(symbols: Iterable[str], *, tv_file: Path | str = TV_CLASSIFICAT
     of the current members with that TradingView industry carry (leave-one-out
     accuracy 82% on the 750). A name nothing can place falls to "Other", which the
     cap treats as one group.
+
+    `as_of`: the TradingView labels in force at the end of that day, every recorded
+    change after it undone (tv_loader.labels_as_of, S264 C10-047), for the votes and
+    the names alike. None is the file as it is. The index file is today's either way.
     """
     idx = pd.read_csv(_pack(index_file))
     idx.columns = [str(c).strip() for c in idx.columns]
     tv = pd.read_csv(_pack(tv_file))
     tv.columns = [str(c).strip() for c in tv.columns]
+    if as_of is not None:
+        from src.loaders import tv_loader
+        changes = tv_loader.read_changes(str(changes_file or tv_loader.TV_CLASSIFICATION_CHANGES_FILE))
+        tv = tv_loader.labels_as_of(tv, changes, as_of)
     nse = dict(zip(idx["Symbol"], idx["Industry"]))
     votes: dict[str, Counter] = defaultdict(Counter)
     sector_votes: dict[str, Counter] = defaultdict(Counter)
+    # A blank label (a stock TradingView has not been asked about yet, tv_loader's reconcile) is no
+    # vote and places no one (S264 C02-034): NaN would otherwise pool every blank row under one key.
+    def label(v) -> str | None:
+        return None if pd.isna(v) or not str(v).strip() else v
+
     for sym, sector, industry in zip(tv["Symbol"], tv["TV_Sector"], tv["TV_Industry"]):
         if sym in nse:
-            votes[industry][nse[sym]] += 1
-            sector_votes[sector][nse[sym]] += 1
-    cls = {r.Symbol: (r.TV_Sector, r.TV_Industry) for r in tv.itertuples()}
+            if label(industry) is not None:
+                votes[industry][nse[sym]] += 1
+            if label(sector) is not None:
+                sector_votes[sector][nse[sym]] += 1
+    cls = {r.Symbol: (label(r.TV_Sector), label(r.TV_Industry)) for r in tv.itertuples()}
 
     def top(counter: Counter) -> str | None:
         return sorted(counter.items(), key=lambda kv: (-kv[1], kv[0]))[0][0] if counter else None

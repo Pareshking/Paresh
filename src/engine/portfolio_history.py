@@ -27,7 +27,7 @@ def portfolio_months(close: pd.DataFrame, bench: pd.Series, index_key: str = "ni
     """One row per month: `month` (str, YYYY-MM), `portfolio` and `nifty500` returns in %."""
     from src.engine import index_universe as iu
     from src.engine.backtester import run_backtest
-    from src.engine.model_record import record_sector_map
+    from src.engine.model_record import record_sector_history, record_sector_map
     from src.engine.track_record import TRACK_RECORD_CONFIG as cfg
     from src.engine.track_record import run_backtest_kwargs
 
@@ -39,7 +39,7 @@ def portfolio_months(close: pd.DataFrame, bench: pd.Series, index_key: str = "ni
     # hand-typed copy, with rebal_freq typed as 21); the rest is this caller's own.
     res = run_backtest(
         "portfolio_history", frame, **run_backtest_kwargs(cfg), sector_map=record_sector_map(cols),
-        _benchmark_close=bench, backtest_months=months, _membership=membership, stateful_history=True,
+        sector_before=record_sector_history(cols), _benchmark_close=bench, backtest_months=months, _membership=membership, stateful_history=True,
         history_start=START.start_time, _actions=[])
     eq = pd.Series((res or {}).get("equity_curve")).dropna()
     if eq.empty:

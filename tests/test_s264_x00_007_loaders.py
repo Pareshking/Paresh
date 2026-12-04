@@ -378,17 +378,20 @@ def test_tv_loader_load_tv_classification(_tv):
 
 def test_tv_loader_reconcile_appends_only_missing_symbols(_tv):
     """tv_loader.reconcile_and_update_tv_classification: a universe stock missing from the file is added once,
-    its NSE industry as both labels; rows already there are kept as written; junk symbols are skipped."""
+    with blank labels for classify_missing to fill, never NSE's industry in TradingView's columns (S264
+    C02-034); rows already there are kept as written; junk symbols are skipped."""
     tv, path = _tv
     universe = pd.DataFrame({"Symbol": [" newco ", "HDFCBANK", "nan", "X", "NEWCO", "OTHERCO"],
                              "Industry": ["Capital Goods", "Banks", "Banks", "Banks", "Banks", " Chemicals "]})
     tv.reconcile_and_update_tv_classification(universe)               # no file yet: it is created
-    first = pd.read_csv(path)
+    first = pd.read_csv(path, keep_default_na=False)
     assert first.to_dict("records") == [
-        {"Symbol": "NEWCO", "TV_Sector": "Capital Goods", "TV_Industry": "Capital Goods"},
-        {"Symbol": "HDFCBANK", "TV_Sector": "Banks", "TV_Industry": "Banks"},
-        {"Symbol": "OTHERCO", "TV_Sector": "Chemicals", "TV_Industry": "Chemicals"},
+        {"Symbol": "NEWCO", "TV_Sector": "", "TV_Industry": ""},
+        {"Symbol": "HDFCBANK", "TV_Sector": "", "TV_Industry": ""},
+        {"Symbol": "OTHERCO", "TV_Sector": "", "TV_Industry": ""},
     ]
+    tv.load_tv_classification.clear()
+    assert tv.load_tv_classification() == {}                           # blank rows read as unclassified
     path.write_text("Symbol,TV_Sector,TV_Industry\nHDFCBANK,Finance,Major Banks\n")
     tv.reconcile_and_update_tv_classification(universe)
     again = pd.read_csv(path).set_index("Symbol")

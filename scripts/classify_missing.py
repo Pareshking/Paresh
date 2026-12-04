@@ -27,6 +27,11 @@ a TradingView sector, so a stock TradingView later reclassified (or one the
 file got wrong) stayed wrong for ever. It asks TradingView only (Screener.in's
 mapped answer is a guess, not a refresh), changes a row only where TradingView
 answers with a valid sector, and leaves the 20-odd stocks it does not know alone.
+
+Every label either run changes is appended, with the day's date, to
+data/nse_tv_classification_changes.csv (tv_loader.record_changes; S264 C10-047): the
+backtest's industry cap reads these labels, and the replays read the label in force at
+each month's signal (backtest_page.industry_history), not a later relabel.
 """
 
 from __future__ import annotations
@@ -44,9 +49,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
-from src.core.config import TV_CLASSIFICATION_FILE  # noqa: E402
+from src.core.config import TV_CLASSIFICATION_CHANGES_FILE, TV_CLASSIFICATION_FILE  # noqa: E402
+from src.core.membership_history import india_today  # noqa: E402
 from src.engine.extra_universe import UNCLASSIFIED  # noqa: E402
 from src.loaders.extra_universe_loader import LIST_PATH  # noqa: E402
+from src.loaders.tv_loader import record_changes  # noqa: E402
 
 from src.core.http_headers import GENERIC as UA  # noqa: E402
 TV_SCAN = "https://scanner.tradingview.com/india/scan"
@@ -187,7 +194,8 @@ def main() -> int:
         print(f"Refreshed {len(cls)} rows; {len(changes)} changed")
         if not args.dry_run and changes:
             cls.sort_values("Symbol").to_csv(TV_CLASSIFICATION_FILE, index=False)
-            print(f"Wrote {TV_CLASSIFICATION_FILE}")
+            dated = record_changes(changes, india_today(), TV_CLASSIFICATION_CHANGES_FILE)
+            print(f"Wrote {TV_CLASSIFICATION_FILE}; {dated} change(s) dated")
         if not args.dry_run:
             nano_changed = apply_to_nano(cls)
             print(f"Nano Cap list: {nano_changed} Industry labels updated")
@@ -210,8 +218,11 @@ def main() -> int:
 
     new = pd.DataFrame([{"Symbol": s, "TV_Sector": sec, "TV_Industry": ind}
                         for s, (sec, ind) in found.items()])
+    before = {r.Symbol: (r.TV_Sector, r.TV_Industry) for r in cls.itertuples()}
+    filled = [(s, before.get(s, ("", "")), lab) for s, lab in found.items()]
     cls = pd.concat([cls[~cls["Symbol"].isin(found)], new], ignore_index=True)
     cls.sort_values("Symbol").to_csv(TV_CLASSIFICATION_FILE, index=False)
+    print(f"{record_changes(filled, india_today(), TV_CLASSIFICATION_CHANGES_FILE)} label change(s) dated")
     if not nano.empty:
         nano["Industry"] = [found[s][0] if s in found else ind
                             for s, ind in zip(nano["Symbol"], nano["Industry"])]

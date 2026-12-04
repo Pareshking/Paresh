@@ -20,10 +20,11 @@ WHAT CHANGED WHEN SCREENER TOOK OVER THE RANKING, because it is not a drop-in:
     same one: on the live universe, at the switch, it moved the "within 5% of
     the 52-week high" gate from 22 names to 50, with 28 names crossing in or out.
 
-  * ATR and everything derived from it are dropped rather than computed. True
-    range collapses to |close - prev close| without a high and a low, measured
-    at 0.47x the real ATR across 750 symbols. A stop loss that is silently half
-    the intended width is more dangerous than an absent one.
+  * No ATR, stop loss or chandelier exit. Without a high and a low, true range
+    collapses to |close - prev close|, measured at 0.47x the real ATR across 750
+    symbols, so they were dropped; the model has no exit or stop rule, and the
+    columns were removed (owner, 22 Nov 2026: "we don't have exit or SL so
+    remove it"; S264 T04-013).
 
   * Corporate actions are already applied by Screener. Our own adjustment is a
     no-op there and must stay one: measured before the switch, 0 events applied
@@ -182,8 +183,7 @@ def from_screener(store: pd.DataFrame) -> PriceFrames | None:
     high and low are returned as None rather than as copies of the close.
     MomentumEngine reads that as "no intraday data" and uses closes itself,
     which is the same arithmetic -- but passing an explicit None is what keeps
-    `intraday` honest, and the ATR columns therefore dropped instead of
-    computed at half their true width.
+    `intraday` honest.
     """
     if store is None or store.empty:
         return None
@@ -222,7 +222,6 @@ def from_screener(store: pd.DataFrame) -> PriceFrames | None:
         source="screener", intraday=False,
         notes=[
             "52-week high measured on closing prices, not intraday highs",
-            "ATR, stop loss and chandelier exit unavailable without a high and low",
         ],
     )
 

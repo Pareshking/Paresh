@@ -56,7 +56,7 @@ from src.engine.track_record import (  # noqa: E402
     summary_stats,
 )
 from src.engine import systems  # noqa: E402
-from src.engine.model_record import record_sector_map  # noqa: E402
+from src.engine.model_record import record_sector_history, record_sector_map  # noqa: E402
 from src.engine.extra_universe import SYSTEM_750, SYSTEM_1000, SYSTEM_NANO, SYSTEMS  # noqa: E402
 from src.engine.systems import unpriced_members  # noqa: E402,F401  (also read as utr.unpriced_members)
 from src.engine import membership as membership_mod  # noqa: E402
@@ -160,7 +160,7 @@ def _code_sha() -> str:
 def _archive_months(added, ledger, *, system_key, as_of, frame, benchmark, membership,
                     store_bytes, store_source, kwargs, sector_map, actions, backtest_months,
                     cfg, fingerprint, result, force, publish=True, publisher=None,
-                    books_path=None):
+                    books_path=None, sector_before=None):
     """Build and publish one evidence bundle per added month (S185); return the books.
 
     Raises on any failure, before anything is written. On success each added
@@ -189,7 +189,7 @@ def _archive_months(added, ledger, *, system_key, as_of, frame, benchmark, membe
             data = freeze_bundle.build(
                 system=system_key, month=month, as_of=as_of, frame=frame, benchmark=benchmark,
                 membership=membership, screener_store=store_bytes, screener_source=store_source,
-                kwargs=kwargs, sector_map=sector_map, actions=list(actions or []),
+                kwargs=kwargs, sector_map=sector_map, sector_before=sector_before, actions=list(actions or []),
                 backtest_months=backtest_months, cfg=cfg, fingerprint=fingerprint(period),
                 results={"strategy": float(strat.loc[period]),
                          "benchmark": float(bench.loc[period]) if period in bench.index else None,
@@ -404,11 +404,15 @@ def main() -> int:
     # Every argument of this call goes into the month's evidence bundle (S185).
     run_kwargs = run_backtest_kwargs(cfg)
     sector_map = record_sector_map(adj_close.columns, system)
+    # The labels in force at each month's signal, before a recorded TradingView change (S264 C10-047);
+    # {} until the first change is recorded, so every month caps under today's map as before.
+    sector_before = record_sector_history(adj_close.columns, system, sector_map)
     result = run_backtest(
         f"trackrecord_{system}{f'_shadow_{book.key}' if book else ''}_{as_of:%Y%m%d}_{months}",
         adj_close,
         **run_kwargs,
         sector_map=sector_map,
+        sector_before=sector_before,
         _benchmark_close=benchmark,
         backtest_months=months,
         _membership=membership,
@@ -533,7 +537,7 @@ def main() -> int:
                 added, ledger, system_key=freeze_bundle.system_key(ledger_file), as_of=as_of,
                 frame=adj_close, benchmark=benchmark, membership=membership,
                 store_bytes=store_bytes, store_source=store_source, kwargs=run_kwargs,
-                sector_map=sector_map, actions=actions, backtest_months=months, cfg=cfg,
+                sector_map=sector_map, sector_before=sector_before, actions=actions, backtest_months=months, cfg=cfg,
                 fingerprint=fingerprint, result=result, force=args.force,
                 publish=not args.no_archive, books_path=books_path,
             )

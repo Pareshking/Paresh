@@ -248,6 +248,7 @@ def fetch_market_caps(symbols: Sequence[str], force_refresh: bool = False) -> pd
                             for k, v in nse_map.items()
                         ]
                     )
+                    os.makedirs(os.path.dirname(MCAP_PR_FILE) or ".", exist_ok=True)
                     cache_df.to_parquet(MCAP_PR_FILE, compression="snappy")
                 except Exception as exc:
                     logger.warning("NSE PR market-cap cache write failed (%s).", type(exc).__name__)

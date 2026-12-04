@@ -21,7 +21,8 @@ BASE_DIR: Final[str] = os.path.abspath(os.path.join(os.path.dirname(__file__), "
 # directory (tests/conftest.py, S138 I7) so a run never reads or writes the working tree's cache.
 DATA_DIR: Final[str] = os.getenv("UMIYA_DATA_DIR") or (
     "/tmp/data_cache" if IS_STREAMLIT_CLOUD else os.path.join(BASE_DIR, "data_cache"))
-os.makedirs(DATA_DIR, exist_ok=True)
+# Not created here: importing the settings used to make the folder in every script and test (S264
+# C01-013). Each writer makes the folder it writes into.
 
 # prices.parquet and market_caps.parquet were the Yahoo-era caches. Nothing has written
 # them since Yahoo was retired on 2 Oct 2026: scripts/sync_data.py reads PRICES_FILE only
@@ -33,6 +34,9 @@ MCAP_PR_FILE: Final[str] = os.path.join(DATA_DIR, "mcap_nse.parquet")
 REPO_DATA_DIR: Final[str] = os.path.join(BASE_DIR, "data")
 INDICES_DIR: Final[str] = os.path.join(REPO_DATA_DIR, "indices")
 TV_CLASSIFICATION_FILE: Final[str] = os.path.join(REPO_DATA_DIR, "nse_tv_classification.csv")
+# Every label change scripts/classify_missing.py makes in that file, with its date, so a replay caps each
+# month under the labels in force at its signal (S264 C10-047). Written by the daily sync at the first change.
+TV_CLASSIFICATION_CHANGES_FILE: Final[str] = os.path.join(REPO_DATA_DIR, "nse_tv_classification_changes.csv")
 # Market caps committed to the repository by the daily sync. NSE blocks the
 # production host's IP, so production cannot fetch the NSE PR archive itself;
 # the sync runs on GitHub Actions, where NSE is reachable, and leaves the
@@ -76,7 +80,7 @@ REPO_TRADING_DAYS_FILE: Final[str] = os.path.join(REPO_DATA_DIR, "nse_trading_da
 #
 # The screener frame is CLOSE AND VOLUME ONLY. The API serves Price, DMA50,
 # DMA200 and Volume; every OHLC variant 404s. Anything needing a real intraday
-# high -- ATR, a true 52-week high -- cannot be computed from this source, and
+# high -- a true 52-week high -- cannot be computed from this source, and
 # the caller has to decide what that means rather than silently getting a
 # close-based answer.
 SCREENER_PRICES_FILE: Final[str] = os.path.join(DATA_DIR, "screener_prices.parquet")

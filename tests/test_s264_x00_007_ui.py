@@ -435,7 +435,7 @@ def test_replace_swaps_a_renamed_symbol_in_place(session):
     assert watchlist_store.symbols() == ["NEWCO", "TCS"]
 
 
-# ── core.membership_history (frozen 1-5 Dec: tests only) ────────────────────
+# ── core.membership_history ─────────────────────────────────────────────────
 
 
 @pytest.fixture
@@ -489,38 +489,16 @@ def test_load_history_migrates_the_single_index_shape_through_clean(history_file
         "baseline": {"date": "2021-10-29", "symbols": ["ABB", "TCS"]}, "changes": changes}}}
 
 
-def test_record_snapshot_sets_a_baseline_then_appends_real_changes(history_file, monkeypatch):
-    """membership_history.record_snapshot: first sight of an index sets its baseline from the previous list; a change
-    is (added, removed) without placeholders; a second change the same day joins that day's entry; no change adds
-    nothing; with no date given, the day is India's."""
+def test_the_dead_record_snapshot_is_gone_and_the_live_one_stays():
+    """S264 X00-011: core.membership_history.record_snapshot had no caller (every call is src.engine.membership's,
+    which writes the history the systems read), so it was removed after the 1-5 Dec freeze. india_today, _clean,
+    load_history and save_history stay: scripts/update_membership_history.py imports them."""
     from src.core import membership_history as mh
+    from src.engine import membership
 
-    def saved():
-        return json.loads(history_file.read_text(encoding="utf-8"))
-
-    assert mh.record_snapshot("NIFTY 50", ["AAA", "bbb", "DUMMYZ"], ["BBB", "CCC"], observed_on="2026-11-02") == (
-        ["CCC"], ["AAA"])
-    assert saved() == {"schema_version": 2, "indices": {"NIFTY 50": {
-        "baseline": {"date": "2026-11-02", "symbols": ["AAA", "BBB"]},
-        "changes": [{"date": "2026-11-02", "added": ["CCC"], "removed": ["AAA"]}]}}}
-    assert history_file.read_text(encoding="utf-8").endswith("}\n")
-
-    assert mh.record_snapshot("NIFTY 50", ["BBB", "CCC"], ["BBB", "CCC", "DDD"], observed_on="2026-11-02") == (
-        ["DDD"], [])
-    assert mh.record_snapshot("NIFTY 50", ["BBB", "CCC", "DDD"], ["DDD", "CCC", "BBB"], observed_on="2026-11-03") == (
-        [], [])
-    assert mh.record_snapshot("NIFTY 50", ["BBB", "CCC", "DDD"], ["BBB", "DDD"], observed_on="2026-11-04") == (
-        [], ["CCC"])
-    assert saved()["indices"]["NIFTY 50"]["changes"] == [
-        {"date": "2026-11-02", "added": ["CCC", "DDD"], "removed": ["AAA"]},
-        {"date": "2026-11-04", "added": [], "removed": ["CCC"]}]
-
-    _clock(monkeypatch, datetime(2026, 11, 30, 20, 0, tzinfo=UTC))
-    assert mh.record_snapshot("NIFTY NEXT 50", ["AAA"], ["AAA", "EEE"]) == (["EEE"], [])
-    nxt = saved()["indices"]["NIFTY NEXT 50"]
-    assert nxt == {"baseline": {"date": "2026-12-01", "symbols": ["AAA"]},
-                   "changes": [{"date": "2026-12-01", "added": ["EEE"], "removed": []}]}
-    assert set(saved()["indices"]) == {"NIFTY 50", "NIFTY NEXT 50"}
+    assert not hasattr(mh, "record_snapshot")
+    assert callable(membership.record_snapshot)
+    assert all(callable(getattr(mh, n)) for n in ("india_today", "_clean", "load_history", "save_history"))
 
 
 # ── storage.reader (frozen 1-5 Dec: tests only) ─────────────────────────────

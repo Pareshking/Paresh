@@ -1,14 +1,15 @@
-"""The screener table must not print a column of em dashes, or lose alignment.
+"""The screener table shows no stop loss or chandelier exit, and stays aligned.
 
-A ranking built from closing prices carries no ATR, so `Stop Loss` and
-`Chand Exit` are removed from the frame upstream. The table's headers and cells
-are three pairs of hand-written HTML strings, so dropping a cell without
-dropping its `<th>` -- or dropping a `<th>` without dropping the group label
-above it -- shifts every column to its right by one and is invisible to any
-test that only asks whether the page rendered.
+The model has no exit or stop rule, and no source the app ranks on has the
+intraday high and low they need, so the columns and their "Exits" group were
+removed (owner, 22 Nov 2026: "we don't have exit or SL so remove it"; S264
+T04-013, with C09-041). The table's headers and cells are hand-written HTML
+strings, so dropping a cell without dropping its `<th>` -- or a `<th>` without
+the group label above it -- shifts every column to its right by one and is
+invisible to any test that only asks whether the page rendered.
 
-This counts them: sub-header `<th>`s, data-row `<td>`s and the summed colspans
-of the group row must agree, with the risk columns present and absent.
+This counts them: sub-header `<th>`s and data-row `<td>`s must agree, for a
+frame without the old columns and for one that still carries them.
 """
 from __future__ import annotations
 
@@ -17,7 +18,6 @@ import re
 import pandas as pd
 import pytest
 
-from src.engine.momentum import ATR_DERIVED_COLUMNS
 from src.ui import screener_table
 
 DENSITIES = ("Executive (11)", "Core (17)", "Full Quant (35)")
@@ -65,28 +65,12 @@ def test_headers_and_cells_stay_aligned(monkeypatch, density, with_risk):
 
 
 @pytest.mark.parametrize("density", DENSITIES)
-def test_no_risk_column_survives_without_atr(monkeypatch, density):
-    """Absent ATR must take the LABELS with it, not leave a column of dashes."""
-    html = _render(monkeypatch, _frame(with_risk=False), density)
-    for label in ("Stop loss", "Chandelier exit"):
-        assert label not in html, f"{density}: '{label}' survived without ATR"
-
-
-def test_risk_columns_still_render_when_atr_is_present(monkeypatch):
-    """The drop is conditional, not a deletion: a frame that carries ATR still shows them.
-
-    Yahoo's ranking did until Yahoo was retired on 2 Oct 2026; no source the app ranks on
-    carries ATR now. Whether the columns go is the owner's call (S264 C09-041, T04-013).
-    """
-    html = _render(monkeypatch, _frame(with_risk=True), "Full Quant (35)")
-    assert "Stop loss" in html and "₹210" in html
-    assert "Chandelier exit" in html and "₹224" in html
-
-
-def test_the_drop_is_keyed_to_the_canonical_column_names():
-    """Guards the typo that let 'Chandelier Exit' ship as a live stop."""
-    assert "Chand Exit" in ATR_DERIVED_COLUMNS
-    assert "Stop Loss" in ATR_DERIVED_COLUMNS
+@pytest.mark.parametrize("with_risk", [True, False])
+def test_no_stop_or_chandelier_column_in_any_view(monkeypatch, density, with_risk):
+    """Not even when a frame carries the old columns (S264 T04-013): the levels and the "Exits" group are gone."""
+    html = _render(monkeypatch, _frame(with_risk), density)
+    for label in ("Stop loss", "Chandelier exit", ">Exits<", "₹210", "₹224"):
+        assert label not in html, f"{density}: '{label}' is shown"
 
 
 # ── The single-stock page renders the same three values as tiles ─────────────

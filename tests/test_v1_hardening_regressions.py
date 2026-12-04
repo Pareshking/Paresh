@@ -202,7 +202,6 @@ def test_precomputed_signals_match_inline_computation() -> None:
         "1M Return", "3M Return", "6M Return", "9M Return", "12M Return",
         "1M Sharpe", "3M Sharpe", "6M Sharpe", "9M Sharpe", "12M Sharpe",
         "Max DD 1M", "Max DD 3M", "Max DD 6M", "Max DD 9M", "Max DD 12M",
-        "ATR", "ATR %", "Stop Loss", "Chand Exit",
         "Persistence", "Volume", "Market Cap (Cr)", "Short History",
         "FFill %", "Data Gap",
     ]

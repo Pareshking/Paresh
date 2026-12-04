@@ -227,8 +227,6 @@ DISPLAY_COLS = [
     "Max DD 12M",
     "% 50 EMA",
     "Volume",
-    "Stop Loss",
-    "Chand Exit",
     "Market Cap (Cr)",
     "Above 50 EMA",
     "Near 52W High",
@@ -642,7 +640,7 @@ def render_ranking_view(
     # Export EVERY column the ranking carries, not just the ones on screen.
     # DISPLAY_COLS is a screen-layout decision -- it drops Score, the raw
     # composite the whole ranking is sorted by, along with Composite Rank,
-    # Rank (-1M)/(-3M), 52W High, ATR, ATR %, Persistence and Exp Rank. Anyone
+    # Rank (-1M)/(-3M), 52W High, Persistence and Exp Rank. Anyone
     # exporting to a spreadsheet wants the underlying numbers, and silently
     # withholding the score behind the rank makes the file impossible to audit.
     # Display order first so the familiar columns lead, then the rest.

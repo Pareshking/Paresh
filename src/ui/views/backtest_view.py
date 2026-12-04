@@ -308,6 +308,8 @@ def _history_inputs(rank_df: pd.DataFrame, choice: dict, bounds: dict) -> dict |
     # Today's list's industries, then the leavers' (bp.industry_map): the same map the weekly
     # reference uses, so the stored tests re-run exactly this page's default.
     sec, unlabelled = bp.industry_map(cols, bp.index_file_industries())
+    # The labels in force at each month's signal before a recorded TradingView change (S264 C10-047).
+    sec_before = bp.industry_history(cols, bp.index_file_industries(), sec)
 
     traded = traded_fingerprint = None
     if floor:
@@ -321,7 +323,7 @@ def _history_inputs(rank_df: pd.DataFrame, choice: dict, bounds: dict) -> dict |
     return {"key": key, "close": frame, "close_fingerprint": close_fingerprint, "membership": membership, "start": start, "end": end,
             "months": (end - start).n + 1, "floor": floor, "traded_value": traded,
             "traded_fingerprint": traded_fingerprint, "moved": moved,
-            "sector_map": sec, "unlabelled": unlabelled, "name": iu.INDICES[key],
+            "sector_map": sec, "sector_before": sec_before, "unlabelled": unlabelled, "name": iu.INDICES[key],
             "built": report.get("built"), "last_session": report.get("last_session"),
             "priced": report.get("symbols_priced"), "to_latest": to_latest, "first": first,
             "latest": bounds["months"][-1]}
@@ -1372,7 +1374,8 @@ def _run(s: dict, h: dict, bench: pd.Series, stock_cap: float, sector_cap: float
     with st.spinner("Running the backtest…"):
         res = run_backtest(
             ph, h["close"], _benchmark_close=bench, stock_cap=stock_cap, sector_cap=sector_cap,
-            sector_map=h["sector_map"], _membership=h["membership"], backtest_months=h["months"],
+            sector_map=h["sector_map"], sector_before=h.get("sector_before"),
+            _membership=h["membership"], backtest_months=h["months"],
             stateful_history=True, history_start=h["start"].start_time, _actions=[],
             liquidity_floor_cr=h["floor"], _traded_value=h["traded_value"], **engine_kwargs(s))
     queued.empty()

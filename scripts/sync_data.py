@@ -194,7 +194,6 @@ def _precompute_rankings(symbols, universe_df, mcaps, out_name=None) -> None:
     _calc, rank_df = pipeline.rank_with_weights(
         calc, weights, idx_info, mcaps, close_p,
         high_p if high_p is not None else close_p,
-        intraday=src.intraday,
     )
     if rank_df is None or rank_df.empty:
         raise RuntimeError("the ranking came back empty")          # S264 C07-029, as above

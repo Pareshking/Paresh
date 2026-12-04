@@ -175,7 +175,7 @@ def test_an_all_nan_column_does_not_break_the_52w_high_date():
 def test_executive_and_core_are_quant_with_columns_hidden():
     from src.ui import screener_table as st_
 
-    quant = {c[0] for c in st_.columns_for("Full Quant (35)", ["ATR"])}
+    quant = {c[0] for c in st_.columns_for("Full Quant (35)", [])}
     for density in ("Executive (11)", "Core (17)"):
         assert {c[0] for c in st_.columns_for(density)} <= quant, density
 

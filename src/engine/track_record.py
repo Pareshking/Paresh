@@ -110,8 +110,10 @@ TRACK_RECORD_CONFIG: dict[str, Any] = {
     # rebalances the book is held (accrual buy_and_hold), so price moves can
     # carry an industry past 40% until the next rebalance trims it.
     # Industry labels are the NSE index file's, with TradingView mapped onto them
-    # for former members (loaders/former_members.industry_for) -- today's labels,
-    # not point-in-time ones; no classification history is committed.
+    # for former members (loaders/former_members.industry_for) -- today's labels.
+    # From 4 Dec 2026 a TradingView change is kept with its date and a month's
+    # signal caps under the label in force then (S264 C10-047); the NSE file's
+    # own labels are still today's.
     "stock_cap": 0.05,
     "sector_cap": 0.40,
     "caps": "hard_at_rebalance",

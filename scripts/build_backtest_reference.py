@@ -59,6 +59,7 @@ def _run(close: pd.DataFrame, key: str, bench: pd.Series, start: pd.Period, rule
         ema_period=CFG["ema_period"], high_pct=CFG["high_pct"], weight_method=CFG["weight_method"],
         config_weights=tuple(CFG["config_weights"]), stock_cap=CFG["stock_cap"], sector_cap=CFG["sector_cap"],
         sector_map=_industries(frame.columns), cost_bps=cost, buffer_n=CFG["buffer_n"],
+        sector_before=bp.industry_history(frame.columns, bp.index_file_industries()),   # as the page (S264 C10-047)
         _benchmark_close=bench, backtest_months=(end - start).n + 1, _membership=membership,
         stateful_history=True, history_start=start.start_time, _actions=[],
         fill_rule_from=rebalance_calendar.THROUGHOUT, **rule)   # the page's own fill day (S245)
