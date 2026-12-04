@@ -37,6 +37,7 @@
 - Backtest: a run with other weights says how it resets ("monthly reset to equal weights"), not the record's "to 5%"; a run charged less than the statutory costs says its figures are better than a real book would get (S264 C08-022). The default run reads as before.
 - Stock page: a stock with exactly 126 sessions reads "At least 126 sessions of prices", not "More than"; a stock without a carried-forward share reads "not checked", not "none carried forward" (S264 C06-031).
 - Actions: a trade whose month is over but could not be measured is named, as a trade with no price already is (S264 C05-045).
+- Market, domestic institutions: the DII history updates again. NSE's main archive host began refusing its workbooks to our jobs on 4 Dec ("not accessible in your region"), so the history stopped at 30 Nov; the job now asks NSE's other archive hosts, which serve the same files (S274). The next run adds 1 Dec onwards, November's month and the 8 Nov Muhurat session.
 
 ## 2026-12-03
 - Alerts: a failed run that the price catch-up started is named on its workflow's failure issue by the next alert scan, three times a day (S271). GitHub starts no alert run for a run another workflow dispatched, so on 3 Dec the FII/DII and results-calendar runs of 20:43 UTC were on no issue; the daily watchdog spoke only when no issue was open. The scan also reads past a run that never ran (skipped, or cancelled while queued), so such a run no longer hides a failure or a recovery before it.
