@@ -43,7 +43,7 @@ def test_portfolio_curve_ends_on_the_account_value_shown_above_it():
     prices = pd.DataFrame({"A": [10.0] * len(days)}, index=days)
     prices.iloc[-1, 0] = 10.004                       # the store's close, paise off the table's CMP
     table = pd.DataFrame({"Symbol": ["A"], "Shares": [100.0]})
-    out, _ = pv._daily_with_live(history, table, prices, {"fill_date": "2026-10-26"}, None,
+    out, _ = pv.daily_with_live(history, table, prices, {"fill_date": "2026-10-26"}, None,
                                  value=1_050.0, current=1_000.0)
     assert out.iloc[-1] == 1_050.0
     assert out.iloc[-2] == 10.0 * 100 + 50.0

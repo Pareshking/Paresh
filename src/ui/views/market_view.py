@@ -75,11 +75,12 @@ def _lookback(index) -> int:
 
 def _usual_200(past: pd.DataFrame | None) -> tuple[float, float, pd.Timestamp] | None:
     """The middle half of the members-of-the-day 200D EMA share over its whole record (S237 G3: the usual range
-    behind today's line, as Market's first breadth chart)."""
+    behind today's line, as Market's first breadth chart). No band until the record covers a calendar year (owner,
+    24 Nov 2026: "365-day calendar window everywhere"; S264 C09-025: it counted 250 rows)."""
     if past is None or "above_200" not in past:
         return None
     s = pd.to_numeric(past["above_200"], errors="coerce").dropna()
-    if len(s) < 250:
+    if s.empty or pd.Timestamp(s.index[0]) > pd.Timestamp(s.index[-1]) - pd.DateOffset(years=1):
         return None
     return float(s.quantile(.25)), float(s.quantile(.75)), pd.Timestamp(s.index[0])
 
@@ -127,7 +128,8 @@ def _highs_lows_chart(hl_df: pd.DataFrame, is_pct: bool) -> None:
 
 
 # The high/low windows the picker offers, the year read as the calendar year (breadth.YEAR_WINDOW; S264 C09-025).
-# The sentences call the year "52W" (glossary: "52W high") and the picker "52-week": two words, the owner's to make one.
+# The sentences call the year "52W" (the approved S237 preview) and the picker "52-week" (GLOSSARY entry 14's word for
+# sentences): two words, the owner's to make one (S264 C09-025, in TODO S264's owner list).
 HL_WINDOWS = (52, 126, YEAR_WINDOW)
 _WINDOW_WORD = {52: "52-day", 126: "126-day", YEAR_WINDOW: "52W"}
 _PICKER_WORD = {52: "52-day", 126: "126-day", YEAR_WINDOW: "52-week"}

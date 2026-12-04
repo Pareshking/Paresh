@@ -548,7 +548,7 @@ def _breadth_charts(bench: pd.Series, share200: pd.Series, weekly: pd.Series,
     """The index above the share above the 200D EMA (the Dashboard's chart, one spec), and net new highs
     week by week with its usual range: the site's chart kit (Breadth, 21 Nov 2026)."""
     from src.ui import dash_charts as dc
-    from src.ui.views.dashboard_home_view import _breadth_spec
+    from src.ui.views.dashboard_home_view import breadth_spec
     if share200.empty:
         return
     end = share200.index[-1]
@@ -565,7 +565,7 @@ def _breadth_charts(bench: pd.Series, share200: pd.Series, weekly: pd.Series,
                         "on one time axis. When the index rises while the lower line falls, fewer stocks "
                         "are carrying it. " + ("Members of each date, leavers included." if pit else
                                                "Today\u2019s members throughout."))
-        spec = _breadth_spec(bench.dropna(), share200, end, universe)
+        spec = breadth_spec(bench.dropna(), share200, end, universe)
         if spec:
             # 12M of three years, as on the Dashboard (S193 H); the index named and coloured as it is (S165).
             spec = {**spec, "range": dc.RANGE_BY_KIND["breadth"], "idx": name,

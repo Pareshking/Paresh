@@ -271,6 +271,7 @@ class Gap:
     ours1: float
     nse1: float
     gap1: float
+    young: bool = False                  # no 1-year return yet: IndexLine.young's rule (S264 C09-038)
 
 
 def broad_or_narrow(f: ip.Frames, ld: Leads, smap: pd.DataFrame) -> list[Gap]:
@@ -286,7 +287,8 @@ def broad_or_narrow(f: ip.Frames, ld: Leads, smap: pd.DataFrame) -> list[Gap]:
         o3, o1 = r.returns.get(3), r.returns.get(1)
         if None in (n3, n1, o3, o1):
             continue
-        out.append(Gap(sector, f.names.get(key, key), pd.Timestamp(s.index[0]), o3, n3, o3 - n3, o1, n1, o1 - n1))
+        out.append(Gap(sector, f.names.get(key, key), pd.Timestamp(s.index[0]), o3, n3, o3 - n3, o1, n1, o1 - n1,
+                       young=ip.ret(s, 12, ld.when) is None))
     out.sort(key=lambda g: g.gap3)
     return out
 

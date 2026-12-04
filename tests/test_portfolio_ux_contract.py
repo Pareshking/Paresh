@@ -47,7 +47,7 @@ def test_portfolio_sections_in_order_and_the_trade_history_hidden_in_one_place()
     # render is the one place the order is written (page_parts, a hand-kept copy no caller read, went: S264 C09-011).
     body = source[source.index("def render("):]
     calls = ["header(p)", "section_book(p)", "section_exposure(p)", "section_returns(p)", "section_equity(p)",
-             '_head("pf-cal", "Calendar returns"', "day_section(p)", "section_trades_top(p, s)", "section_systems(p)"]
+             'pf_head("pf-cal", "Calendar returns"', "day_section(p)", "section_trades_top(p, s)", "section_systems(p)"]
     at = [body.index(c) for c in calls]
     assert at == sorted(at)
     assert "def page_parts(" not in source

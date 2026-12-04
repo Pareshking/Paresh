@@ -76,7 +76,7 @@ the owner approves the section order.
 
 | Figure | Also on | Made by | Same function? |
 |---|---|---|---|
-| Share above the 200D EMA (now, a month ago) | Dashboard (At a glance, section 5) | `pit_breadth.splice(mq._share_above_ema)`; the chart is the Dashboard's `_breadth_spec` | Yes: 47% on both, 21 Nov |
+| Share above the 200D EMA (now, a month ago) | Dashboard (At a glance, section 5) | `pit_breadth.splice(mq._share_above_ema)`; the chart is the Dashboard's `breadth_spec` | Yes: 47% on both, 21 Nov |
 | Share above the 50D EMA | Header strip, Dashboard | header 366 of 750 = 49%; Breadth 49% (21% a month ago), Dashboard 49% (21% a month ago) | Yes, 21 Nov |
 | Near 52W high | Header strip | header count | Not on the page body |
 | Size indices against their 200D EMA / 52W high | Dashboard section 5 (size against the market) | `data/benchmark_indices.csv` on both, cut at one session (`dashboard_insights.as_of`) | Yes, since 21 Nov |

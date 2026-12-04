@@ -211,7 +211,7 @@ def _json(obj) -> str:
 # off its stated range.
 RANGE_WHY = {"lately": "12M", "record": "all", "fixed": None}
 # Kinds that are always one kind of question carry their range here, so every page that draws them agrees:
-# the breadth chart is one spec on the Dashboard and Market (dashboard_home_view._breadth_spec).
+# the breadth chart is one spec on the Dashboard and Market (dashboard_home_view.breadth_spec).
 RANGE_BY_KIND = {
     "breadth": {"default": "12M", "why": "lately", "chips": ["6M", "12M", "3Y"]},
     "growth": {"default": "all", "why": "record"},

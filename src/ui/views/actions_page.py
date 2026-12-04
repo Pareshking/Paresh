@@ -25,7 +25,7 @@ from src.ui import page_kit as kit
 from src.ui.formats import price as _fmt_price
 from src.ui.formats import tone
 from src.ui.views.dashboard_home_view import HOME_CSS, emit, html_of
-from src.ui.views.portfolio_page import PF_CSS, _head, _kpis, _sec, dshort, short
+from src.ui.views.portfolio_page import PF_CSS, pf_head, pf_kpis, pf_sec, dshort, short
 from src.engine.exit_watch import WATCH_EMA_CUSHION, WATCH_HIGH_CUSHION   # the Watch margins, not retyped (S264 C08-001)
 from src.loaders.app_pack import resolve as _pack
 from src.core.logger import logger
@@ -153,7 +153,7 @@ def header(p: Plan) -> list:
               p.holiday_note)]
     return [f'<div class="pf-head"><p class="pf-kick">Actions</p><h1 class="pf-title">{title(p, sell_amt, buy_amt)}</h1>'
             f'<p class="pf-sub">{e(subtitle(p))}</p>',
-            _kpis(cells, "pf-four"), "</div>"]
+            pf_kpis(cells, "pf-four"), "</div>"]
 
 
 def _count(n: int, word: str, first: bool = False) -> str:
@@ -189,7 +189,7 @@ def section_change(p: Plan) -> list:
     # cm.rule.4-6 are sentences now: each item ends with a full stop (S203 ac.chg.1).
     items = "".join(f'<li><b>{e(s)}</b> {e(str(w))}.</li>' for s, w in close) or "<li>No holding is close to a sell rule.</li>"
     nxt = " · ".join(e(s) for s in p.next_in_line[:4]) or "–"
-    return _sec([_head("ac-change", "What could still change", f"before the {dshort(p.check)} close"),
+    return pf_sec([pf_head("ac-change", "What could still change", f"before the {dshort(p.check)} close"),
                  f'<div class="dh-pair"><div><div class="dh-cap ac-cap"><b>Holdings close to a sell rule</b><span>could still change to a sale</span></div>'
                  f'<ul class="ac-list">{items}</ul></div>'
                  f'<div><div class="dh-cap ac-cap"><b>Next in line</b><span>would come in if a buy drops out or another holding breaks a rule</span></div>'
@@ -229,7 +229,7 @@ def section_after(p: Plan) -> list:
         cash_now, cash_after = max(0.0, 100 - float(p.now_weights.sum()) * 100), max(0.0, 100 - float(p.weights.sum()) * 100)
     head = ('<thead><tr><th scope="col">{0}</th><th scope="col" class="dh-num">Now</th><th scope="col" class="dh-num">After</th>'
             '<th scope="col" class="dh-num">Change, pts</th></tr></thead>')
-    return _sec([_head("ac-after", "The book after the trades", "sector and size, now and after the trades"),
+    return pf_sec([pf_head("ac-after", "The book after the trades", "sector and size, now and after the trades"),
                  f'<div class="dh-pair"><div class="dh-scroll"><table class="dh-tab dh-tab-s ac-tab">{head.format("Sector")}<tbody>{rows}</tbody></table></div>'
                  f'<div class="dh-scroll"><table class="dh-tab dh-tab-s ac-tab">{head.format("Size")}<tbody>{srows}'
                  f'<tr><th scope="row">Cash</th><td class="dh-num">{_fmt.fixed(cash_now, 1)}%</td><td class="dh-num dh-b">{_fmt.fixed(cash_after, 1)}%</td>'
@@ -243,7 +243,7 @@ def section_after(p: Plan) -> list:
 def section_sell(p: Plan) -> list:
     if not p.sells:
         # The head says it; the note repeated the tile's "none breaks a sell rule" (S203 ac.sell.1, §2).
-        return _sec([_head("ac-sell", "Sell", "none at today's close")])
+        return pf_sec([pf_head("ac-sell", "Sell", "none at today's close")])
     a = p.assess.set_index("Symbol")
     rows = ""
     for r in sell_rows(p):
@@ -256,7 +256,7 @@ def section_sell(p: Plan) -> list:
                  f'<td class="dh-num">{"–" if r["amount"] is None else _fmt.inr(r["amount"])}</td></tr>')
     note = ("Sell in full. The basket carries these sells with the model book's share counts."
             if p.source == "Model book" else "Sell in full. Your share counts are not known, so the basket has no sells.")
-    return _sec([_head("ac-sell", "Sell", f"{len(p.sells)} at today's close"),
+    return pf_sec([pf_head("ac-sell", "Sell", f"{len(p.sells)} at today's close"),
                  '<div class="dh-scroll"><table class="dh-tab dh-tab-s ac-tab"><thead><tr><th scope="col">Holding</th>'
                  '<th scope="col">The rule it broke</th><th scope="col" class="dh-num ac-wide">Held since</th>'
                  '<th scope="col" class="dh-num">Since entry</th><th scope="col" class="dh-num">Shares</th>'
@@ -335,7 +335,7 @@ def section_buy(p: Plan) -> list:
     if not p.buys:
         # The evidence is the record's, not tonight's buys: it stays when there is nothing to buy (1 Dec 2026,
         # a book with no trade dropped it and ACTIONS_REQUIREMENTS row 29 failed).
-        return _sec([_head("ac-buy", "Buy", "none"), f'<p class="dh-note">{e(no_buy_line(p))}</p>', swaps_html(p.swaps)])
+        return pf_sec([pf_head("ac-buy", "Buy", "none"), f'<p class="dh-note">{e(no_buy_line(p))}</p>', swaps_html(p.swaps)])
     r = p.rank_df.drop_duplicates("Symbol").set_index("Symbol")
     rows = ""
     for b in buy_rows(p):
@@ -355,7 +355,7 @@ def section_buy(p: Plan) -> list:
                   for s in p.next_in_line[:4])
     base = amounts_line(p)
     evid = swaps_html(p.swaps)
-    return _sec([_head("ac-buy", "Buy", "best qualified, not held"), evid,
+    return pf_sec([pf_head("ac-buy", "Buy", "best qualified, not held"), evid,
                  '<div class="dh-scroll"><table class="dh-tab dh-tab-s ac-tab"><thead><tr><th scope="col">Stock</th>'
                  '<th scope="col" class="dh-num">Qualified</th><th scope="col" class="dh-num">Price</th>'
                  '<th scope="col" class="dh-num ac-wide">3M</th><th scope="col" class="dh-num ac-wide">6M</th>'
@@ -408,7 +408,7 @@ def section_hold(p: Plan) -> list:
                  f'<td class="dh-num {"dh-watch" if pd.notna(hi) and hi < WATCH_HIGH_CUSHION else ""}">{"–" if pd.isna(hi) else f"{_fmt.fixed(hi, 1, fraction=True)}%"}</td>'
                  f'<td class="ac-wide">{e(r["why"] or nearest_rule(r, p.rules))}</td>'
                  f'<td class="dh-num {tone(None if ret is None else ret)}">{_fmt.pct(ret)}</td></tr>')
-    return _sec([_head("ac-hold", "Hold", "closest to a sale first"),
+    return pf_sec([pf_head("ac-hold", "Hold", "closest to a sale first"),
                  '<div class="dh-scroll"><table class="dh-tab dh-tab-s ac-tab"><thead><tr><th scope="col">Holding</th>'
                  '<th scope="col">Status</th><th scope="col" class="dh-num">Rank 3M</th><th scope="col" class="dh-num">1M</th><th scope="col" class="dh-num">Now</th>'
                  f'<th scope="col" class="dh-num">Rank buffer (top {p.rules.buffer_n})</th>'

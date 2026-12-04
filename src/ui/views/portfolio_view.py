@@ -318,7 +318,7 @@ def _from_the_fill(table: pd.DataFrame, prices: pd.DataFrame | None, fill, bench
     return eq, bm
 
 
-def _daily_with_live(history: dict, table: pd.DataFrame, prices: pd.DataFrame | None, meta: dict,
+def daily_with_live(history: dict, table: pd.DataFrame, prices: pd.DataFrame | None, meta: dict,
                      benchmark_close: pd.Series | None, value: float, current: float):
     """The daily curves: frozen months, then the live month from today's holdings.
 

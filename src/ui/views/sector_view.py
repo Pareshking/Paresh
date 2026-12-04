@@ -464,8 +464,7 @@ def section_broad(ld: sp.Leads, nse: dict, sh, uni: str = "750") -> list:
                      "cls": [_kt(o3), _kt(t3), _kt(m3) + " b", _kt(ld.gap.get("1"))],
                      "read": [[sg(m3) + " pts", "gap over 3M", _kt(m3)], [sg(ld.gap.get("1")) + " pts", "gap over 1M"]]})
     for g in gaps:
-        young = g.live.year >= ld.when.year and (ld.when - g.live).days < 365
-        rows.append({"name": sh(g.sector), "sub": g.index + (f", since {g.live:%-d %b %Y}" if young else ""), "bar": _r(g.gap3),
+        rows.append({"name": sh(g.sector), "sub": g.index + (f", since {g.live:%-d %b %Y}" if g.young else ""), "bar": _r(g.gap3),
                      "vals": [sg(g.ours3, 1, "%"), sg(g.nse3, 1, "%"), sg(g.gap3), sg(g.gap1)],
                      "cls": [_kt(g.ours3), _kt(g.nse3), _kt(g.gap3) + " b", _kt(g.gap1)],
                      "read": [[sg(g.ours3, 1, "%"), "the sector’s stocks, 3M"], [sg(g.nse3, 1, "%"), g.index + ", 3M"],

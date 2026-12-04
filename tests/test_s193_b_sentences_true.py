@@ -50,9 +50,14 @@ def test_b4_month_end_state_is_the_month_end_reading():
     assert _last_month_end(gap, pd.Timestamp("2026-11-20")) == -3.9
     jump = pd.Series([30.0, 46.0, 40.0, 20.0], index=idx)     # +16 pts from 30 Sep to 30 Oct
     assert _month_end_change(jump, pd.Timestamp("2026-11-20"), lambda v, ch: ch >= 15) is True
-    src = (ROOT / "src" / "ui" / "views" / "dashboard_home_view.py").read_text(encoding="utf-8")
-    body = src[src.index("def _signals("):src.index("BREADTH_TIER =")]
-    assert body.count('row("') == body.count("me_on=") - 1 == 7   # every row states its month-end reading
+    # Every row states its month-end reading: each row(...) call in _signals passes me_on=. Per call, not a count,
+    # so a new row that states it passes and one that does not fails (S264 T03-018: "== 7" failed on any new row).
+    import ast
+    tree = ast.parse((ROOT / "src" / "ui" / "views" / "dashboard_home_view.py").read_text(encoding="utf-8"))
+    sig = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "_signals")
+    calls = [n for n in ast.walk(sig) if isinstance(n, ast.Call) and getattr(n.func, "id", None) == "row"]
+    assert len(calls) >= 7
+    assert [c.lineno for c in calls if "me_on" not in {k.arg for k in c.keywords}] == []
 
 
 def test_b5_a_stock_with_no_rank_a_month_ago_entered():
@@ -65,7 +70,7 @@ def test_b5_a_stock_with_no_rank_a_month_ago_entered():
 
 def test_b6_b9_portfolio_labels():
     src = (ROOT / "src" / "ui" / "views" / "portfolio_page.py").read_text(encoding="utf-8")
-    assert '_head("pf-exp", "Sector & size", f"now, against the {uni}' not in src   # escaped twice: "&gt;"
+    assert 'pf_head("pf-exp", "Sector & size", f"now, against the {uni}' not in src   # escaped twice: "&gt;"
     assert '"this book" if sid == system' in src
 
 

@@ -279,7 +279,7 @@ def test_two_sessions_with_different_weights_do_not_see_each_other(engine_inputs
 
 def test_the_comparison_prices_from_the_shared_store_not_a_second_download():
     src = _read("src/ui/views/track_record_view.py")
-    fn = src[src.index("def _comparison_price_frame("):src.index("def _record_mtd(")]
+    fn = src[src.index("def comparison_price_frame("):src.index("def record_mtd(")]
     assert "fetch_screener_store(" not in fn
     assert "screener_cache.configured()" in fn
 
@@ -287,6 +287,6 @@ def test_the_comparison_prices_from_the_shared_store_not_a_second_download():
 def test_the_selected_systems_prices_are_never_cached():
     """Its frame is the live one; a cache keyed on system names served it stale."""
     src = _read("src/ui/views/track_record_view.py")
-    at = src.index("def _comparison_price_frame(")
+    at = src.index("def comparison_price_frame(")
     line_above = src[:at].rstrip().splitlines()[-1]
     assert not line_above.startswith("@st.cache"), line_above

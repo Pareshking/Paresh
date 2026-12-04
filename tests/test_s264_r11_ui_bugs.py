@@ -573,10 +573,10 @@ def test_c09_017_a_coding_fault_in_the_records_prices_is_logged_apart_from_a_mis
         raise OSError("no store")
     monkeypatch.setattr(screener_cache, "configured", fault)
     with logs.at_level(logging.WARNING):
-        assert tv._comparison_price_frame("nano", "nifty750", pd.DataFrame()).empty
+        assert tv.comparison_price_frame("nano", "nifty750", pd.DataFrame()).empty
     assert any(r.levelno == logging.ERROR and "prices failed" in r.getMessage() for r in logs.records)
     logs.clear()
     monkeypatch.setattr(screener_cache, "configured", missing)
     with logs.at_level(logging.WARNING):
-        assert tv._comparison_price_frame("nano", "nifty750", pd.DataFrame()).empty
+        assert tv.comparison_price_frame("nano", "nifty750", pd.DataFrame()).empty
     assert any(r.levelno == logging.WARNING and "prices not read" in r.getMessage() for r in logs.records)

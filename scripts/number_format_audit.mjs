@@ -17,7 +17,10 @@
 //   9      a figure that ends before the page's session without a stated rule (S164; _page_dates.mjs, read at 1400 px
 //          only: the dates do not change with the width)
 // Not checkable from the text and so not checked: the explicit + on a change (rule 4), that a missing value's
-// reason is in a footnote (rule 5), ranks and counts being whole (rule 8).
+// reason is in a footnote (rule 5), ranks and counts being whole (rule 8). Not read at all: text a chart draws on a
+// canvas (the stock page's price chart, src/ui/lw_chart.py: its axis and price-scale labels) and a readout's values
+// at points other than the latest, shown only under the pointer (S264 C11-019). Chart text drawn as SVG
+// (static/dash_charts.js) is read with the page.
 // Allowed, with the reason: a chart's scale note ("Each line is 0.25%"), statutory rates as the law writes them
 // (stamp duty 0.015%). Ratios (beta 1.02, P/B 3.17), correlations and index levels (196.4) are not ₹ or %.
 // Exit 1 on any finding, unless --report.

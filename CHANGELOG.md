@@ -2,6 +2,9 @@
 
 
 ## 2026-12-04
+- Indices, on the Nifty 1000 system: the valuation table's line reads "Each of the seven indices", as the table shows the young Nifty 1000 with the six (S264 C08-054). It said six. Nothing else read differently on 3 Dec's data, at desktop and phone width: the Dashboard and seven pages on the default system, and Indices and Sectors on Nano and the Nifty 1000.
+- Dashboard: if NSDL's foreign-flow file cannot be read, section 4 keeps its heading and says so ("NSDL’s file is not in."), as the house rule for a section with no data asks, and the brief's "4 Money flows" link still lands on it (S264 C08-045). The section was left out without a word.
+- Sectors: an index less than a year old is marked young by the same rule as on Indices, its missing 1-year return, so one launched late in the previous calendar year is marked too (S264 C09-038). No index changes today.
 - Nano: SHUKRAPHAR is priced at its real close again (₹85 on 3 Dec, not its 30 Nov ₹100), and the ranking and the model book move with it (S272). Since 1 Dec Screener files the stock under SHUKRAMED, its NSE ticker since 20 Nov, and the price under SHUKRAPHAR had stopped; until the January rename the app reads it from SHUKRAMED, the same company. On 3 Dec's data it ranks 16th, not 3rd, and the book's holding is ₹86,245 lower.
 - Actions: a stock with no industry is its own group when the plan applies the industry cap, as the track record and the Backtest already place it (S264 C04-002). The plan put all such stocks in one "Other" group, so the cap could stop it buying a name the record would buy. No plan changes today: the four rankings of 2 Dec have no stock without an industry.
 - Portfolio, the systems table: a system whose record skips a month shows no figure for a period across the gap, as the calendar already does, instead of compounding the months either side (S264 C05-035). No figure changes today.

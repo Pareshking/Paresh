@@ -466,8 +466,14 @@ def test_gd_step_4(monkeypatch):
     # C08-051: the engine's scheduled reset keeps the weighting's targets; buy_size sizes the buys in between).
     assert "From the 29 Jan 2027 rebalance every holding goes back to 5% twice a year (January and July)" in _guide()
     assert "a new buy is 4% of the account as it stood at the last reset" in _clean(_guide(), signs=False)
+    assert "each 1/20 of the account at a reset" in _guide()
+    assert "holding back to 1/20, selling some of a winner" in _guide()
     monkeypatch.setitem(TRACK_RECORD_CONFIG, "stock_cap", 0.04)
-    assert "every holding goes back to 4% twice a year" in _guide()
+    g = _guide()
+    assert "every holding goes back to 4% twice a year" in g
+    # The other three places quote the same target, not 1/top_n (S264 C08-051, 4 Dec check).
+    assert "each 4% of the account at a reset" in g and "targets: 4% of the account a holding" in g
+    assert "holding back to 4%, selling some of a winner" in g and "1/20" not in g
 
 
 @pytest.mark.parametrize("limit", [5, 7])

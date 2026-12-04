@@ -100,6 +100,8 @@ def _body() -> str:
     # min(1/top_n, stock_cap) (backtester.per_name, portfolio's equal weight).
     buy_frac = f"1/{round(1 / float(cfg['buy_size']))}"
     target = f"{min(1 / top_n, stock_cap):.0%}"
+    # The same target where the page says it as a fraction: 1/top_n unless the stock cap is below it.
+    target_frac = f"1/{top_n}" if 1 / top_n <= stock_cap else target
     from src.core.config import STATUTORY_COST_BPS
     from src.engine.backtester import SESSIONS_PER_MONTH
     reset = " and ".join(calendar.month_name[int(m)] for m in cfg["weight_reset_months"])
@@ -192,7 +194,7 @@ figure only lines up with another measured the same way.</p>
 
 <h2 id="book">The book</h2>
 <ul>
-<li><b>Size:</b> {top_n} stocks, each 1/{top_n} of the account at a reset (the {reset}
+<li><b>Size:</b> {top_n} stocks, each {target_frac} of the account at a reset (the {reset}
 rebalances); in between, a holding that stays is held as it moves, and a new buy is {buy_frac} of the
 account as it stood at the last reset (see Weighting).</li>
 <li><b>Caps:</b> a new buy is {buy_size} of the account as it stood at the last reset (a little more
@@ -211,9 +213,9 @@ test quoted under Weighting.</li>
 </ul>
 
 <h2 id="weights">Weighting</h2>
-<p><b>Equal weight</b> sets each new book's targets: 1/{top_n} of the account a holding.</p>
+<p><b>Equal weight</b> sets each new book's targets: {target_frac} of the account a holding.</p>
 <p><b>Six-monthly reset</b> (from the {rule_from} rebalance). Until then every rebalance put each
-holding back to 1/{top_n}, selling some of a winner and topping up a laggard. From then that happens
+holding back to {target_frac}, selling some of a winner and topping up a laggard. From then that happens
 twice a year, at the {reset} rebalances. In between, a holding that stays is left as its
 price moved it unless it is above {hold_cap}, when it is cut to {hold_cap}, and each new buy is {buy_size} of the account
 as it stood at the last reset, paid from cash; when cash is short the new names get fewer shares, and

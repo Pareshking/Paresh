@@ -249,8 +249,9 @@ def section_valuation(f: ip.Frames, vals: list[ip.Valuation], m1: pd.Timestamp, 
              f'<div class="dh-sec dh-sec-cont"><p class="dh-note">Each index\'s weekly P/E since the basis change, the shaded band '
              f'the middle half of its days.</p><div class="ix-grid">{"".join(_pe_card(f, v) for v in vals)}</div></div>']
     # The Nifty 500's P/E since 2012 moved to "Valuation, the whole record" below, where it is the first index picked
-    # (S237 full page: one chart, not two of the same line). The six indices' figures stay here, folded.
-    parts += [how("Each of the six indices: NSE's trailing P/E, P/B and dividend yield now, and where its P/E sits among "
+    # (S237 full page: one chart, not two of the same line). Each index's figures stay here, folded, the young one too.
+    shown = len(vals) + (1 if young_table else 0)
+    parts += [how(f"Each of the {_WORDS.get(shown, shown)} indices: NSE's trailing P/E, P/B and dividend yield now, and where its P/E sits among "
                   f"days since {_fmt.date(ip.PE_FROM)} now, a month ago and 3 months ago.",
                   f"The percentile is the share of days since the {ip.PE_FROM.year} change of basis with a lower P/E: "
                   "above 75, dearer than three days in four. P/B has no percentile, as its basis changed in "

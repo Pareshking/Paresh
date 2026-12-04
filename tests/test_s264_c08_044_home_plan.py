@@ -117,3 +117,15 @@ def test_render_only_wires_gather_and_the_layout():
     # gather draws nothing: no st.* call and no section function in it.
     named = {ast.unparse(n.func) for n in ast.walk(gather) if isinstance(n, ast.Call)}
     assert not {c for c in named if c.startswith("st.") or c.startswith("section_") or c.startswith("home_")}
+
+
+def test_money_flows_without_nsdl_keep_their_heading_and_say_why():
+    """S264 C08-045: with no NSDL file the section was dropped without a word and the brief's "4 Money flows" pill
+    pointed at nothing. S193 E rule R4 (owner, 23 Nov 2026): an h2 sentence and one note in place of the section."""
+    from types import SimpleNamespace
+
+    from src.ui.views import dashboard_home_view as dv
+    out = "".join(dv.home_flows(SimpleNamespace(flows=None)))
+    assert 'id="s-flow"' in out and "4 · Money flows" in out
+    assert '<h2 id="s-flow" class="dh-h2">NSDL’s file is not in.</h2>' in out
+    assert out.count('<p class="dh-note">') == 1 and "return with it" in out

@@ -34,7 +34,8 @@ def test_today_sentence_window_word():
     br = pd.DataFrame({"50D": [30.0]}, index=d)
     hl = pd.DataFrame({"New Highs": [1], "New Lows": [2]}, index=d)
     assert "new 52-day high" in mv.today_sentence(br, hl, 52)
-    assert "52-week" not in mv.today_sentence(br, hl, 252)   # glossary: "52W"
+    # The approved S237 preview (30 Nov) says "52W" here; GLOSSARY entry 14 asks "52-week" in sentences. Owner to decide (S264 C09-025).
+    assert "52-week" not in mv.today_sentence(br, hl, 252)
 
 
 def test_usual_200_middle_half_and_short_record():
@@ -43,6 +44,13 @@ def test_usual_200_middle_half_and_short_record():
     lo, hi, start = mv._usual_200(past)
     assert round(lo) == 25 and round(hi) == 75 and start == d[0]
     assert mv._usual_200(past.iloc[:100]) is None            # under a year: no band
+    # S264 C09-025: a calendar year, not 250 rows. 250 sessions with gaps can cover more than a year; 260 rows
+    # packed into ten months cannot.
+    sparse = pd.DataFrame({"above_200": np.linspace(0, 100, 200)}, index=pd.date_range("2024-01-01", periods=200, freq="2B"))
+    assert mv._usual_200(sparse) is not None                  # 200 rows over ~19 months: a band
+    dense = pd.DataFrame({"above_200": np.linspace(0, 100, 260)},
+                         index=pd.date_range("2024-01-01", "2024-10-31", periods=260))
+    assert mv._usual_200(dense) is None                       # 260 rows inside ten months: no band
     assert mv._usual_200(None) is None
 
 
