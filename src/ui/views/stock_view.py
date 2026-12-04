@@ -643,7 +643,10 @@ def render_stock_view(
           + returns_html(ws, as_of, uni, late))
 
     # 4 · Price: the chart is a widget (the range control), so the section is drawn in pieces.
-    ema = ranking_ema(chart_close) if not chart_close.empty else pd.Series(dtype=float)
+    # The EMAs on the ranking frame's sessions, a session the stock has no close for kept: the ranking's 50D EMA
+    # ages its older weights across it, and the line is the one the "% 50 EMA" above reads (S264 D2-003).
+    sessions = adj_close.index[adj_close.index <= as_of] if adj_close is not None else None
+    ema = ranking_ema(chart_close, sessions) if not chart_close.empty else pd.Series(dtype=float)
     above, of = sl.sessions_above(chart_close, ema)
     # The heading's relative strength over the range the chart shows: each chip rewrites it (S193 H2; at 3Y the
     # pane read 85.4 while the heading read the 12M figure, item H C16).
@@ -660,7 +663,7 @@ def render_stock_view(
            f'<div class="sp-cap"><b>Price and relative strength</b><span>against {sl.MARKET}</span></div>', "</section>"])
     vol = volume_data[sym] if volume_data is not None and sym in volume_data.columns else None
     if not chart_close.empty:
-        render_price_chart(sym, chart_close, vol, market, follow=follow)
+        render_price_chart(sym, chart_close, vol, market, follow=follow, sessions=sessions)
     emit([f'<div class="sp-sec"><p class="dh-note">{e(sl.PRICE_NOTE)}</p></div>'])
 
     shown, in_ind = sl.peers(full, row)
