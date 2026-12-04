@@ -26,6 +26,17 @@ def test_key_changes_with_every_input():
 
 
 def test_render_reads_the_figures_through_the_cache():
-    import inspect
-    src = inspect.getsource(bv.render_backtest_view)
-    assert "_derived(" in src and "gather(" not in src and "history_spec(" not in src
+    """S264 T01-014: the whole page is drawn twice on one run (tests/_backtest_page_probe_app.py counts the
+    calls); the figures and the trade log are cut from the run once, then read from the cache."""
+    from pathlib import Path
+
+    from streamlit.testing.v1 import AppTest
+
+    bv._derived.clear()
+    at = AppTest.from_file(str(Path(__file__).with_name("_backtest_page_probe_app.py")), default_timeout=120)
+    at.run()
+    assert not at.exception, at.exception
+    assert at.session_state["probe_calls"] == {"gather": 1, "history_spec": 1}
+    at.run()
+    assert not at.exception, at.exception
+    assert at.session_state["probe_calls"] == {"gather": 1, "history_spec": 1}

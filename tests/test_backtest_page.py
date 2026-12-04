@@ -59,6 +59,8 @@ def test_falls_are_separate_and_dated():
 
 
 def test_no_drawdown_formula_is_written_out_on_the_page():
+    """A ban on writing the formula anywhere in the two files, so it stays a scan of their source; the falls'
+    figures themselves are checked against metrics.max_drawdown above."""
     for path in (VIEW, ROOT / "src" / "engine" / "backtest_page.py"):
         assert "cummax" not in path.read_text(encoding="utf-8")
 
@@ -123,18 +125,19 @@ def test_short_books_are_counted_as_too_few_stocks_not_caps():
 
 # ── The page ──────────────────────────────────────────────────────────────────
 
+_BANNED = ("Largest fall", "largest fall", "Annualised", '"Alpha', "Alpha vs", "CAGR", "Strategy Net", "Ahead of the index",
+           "Worst fall", "Calmar", "Live system", "Personal closes", "Recommendation: 30", "@st.fragment",
+           "render_data_quality_footer", "Zero Look-Ahead")
+
+
 def test_one_name_one_unit_on_the_page():
-    """S173: the names the page used to mix are gone from its source; glossary 8 (owner, 23 Nov 2026): "Max drawdown", not "largest fall"."""
+    """S173: the names the page used to mix are gone from its source; glossary 8 (owner, 23 Nov 2026): "Max drawdown",
+    not "largest fall". A ban covers every branch of the page and two entries are code (a fragment, the old footer),
+    so it stays a scan of the source; the rendered pages are checked for the words too (the markers tests). The names
+    the page uses instead are read from the rendered page (S264 T01-014), not from the source."""
     src = VIEW.read_text(encoding="utf-8")
-    for banned in ("Largest fall", "largest fall", "Annualised", '"Alpha', "Alpha vs", "CAGR", "Strategy Net", "Ahead of the index",
-                   "Worst fall", "Calmar", "Live system", "Personal closes", "Recommendation: 30", "@st.fragment",
-                   "render_data_quality_footer", "Zero Look-Ahead"):
+    for banned in _BANNED:
         assert banned not in src, banned
-    # The two benchmark labels name the headline index (the Nifty 500, or the universe's own since 28 Nov 2026);
-    # the rendered default page still reads "Lead over the Nifty 500" (the markers test).
-    for name in ('"A year, compounded"', 'f"Lead over the {bm}"', '"Max DD"',
-                 '"Below its peak now"', 'f"Months ahead of the {bm}"', '"Days below its peak"'):
-        assert name in src, name
 
 
 def test_rebalance_line_reasons_in_plain_words():
@@ -183,12 +186,15 @@ def test_the_page_parts_carry_the_requirements_markers(monkeypatch):
     # Inline spans (the headline's verdict colour, S219 2) join their text; other tags break it.
     text = re.sub(r"<[^>]+>", " ", re.sub(r"</?span[^>]*>", "", html_of(bv.page_parts(f))))
     for marker in ("Backtest", "for the Nifty 500, before tax", "Price returns on both sides", "What was tested",
-                   "A year, compounded", "Lead over the Nifty 500", "points a year", "calendar time",
+                   "A year, compounded", "Lead over the Nifty 500", "Months ahead of the Nifty 500",
+                   "points a year", "calendar time",
                    "Why the Nifty 500 and not Nifty Total Market", "The two halves", "Show the table",
                    "Below its peak now", "Max DD", "Days below its peak", "Back at the peak",
                    "Month by month", "Survivorship", "Look-ahead", "Not checked", "Rules chosen after looking",
                    "only 10 stocks passed the rules", "Trades closed", "Median trade", "Portfolio", "Data to", "prices to"):
         assert marker.lower() in text.lower(), marker
+    for banned in _BANNED:
+        assert banned.strip('"') not in text, banned
     kinds = [p.kind for p in bv.page_parts(f) if hasattr(p, "kind")]
     assert kinds[:2] == ["btgrowth", "trows"]
 
@@ -244,6 +250,8 @@ def test_a_universe_run_is_measured_against_its_own_index_with_the_nifty_500_bes
                    "Nifty 500"):
         assert marker.lower() in text.lower(), marker
     assert "Lead over the Nifty 500" not in text
+    for banned in _BANNED:
+        assert banned.strip('"') not in text, banned
     # The figures are the universe index's, not the Nifty 500's.
     eq = f["summary"]
     want = bp.summary(pd.Series(_fake_run()[0]["equity_curve"]), u)

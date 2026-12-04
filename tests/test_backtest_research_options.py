@@ -77,11 +77,16 @@ def test_a_sale_on_the_ath_gate_says_so():
 
 VIEW = Path(__file__).resolve().parents[1] / "src" / "ui" / "views" / "backtest_view.py"
 FORM_PROBE = Path(__file__).with_name("_backtest_form_probe_app.py")
+PAGE_PROBE = Path(__file__).with_name("_backtest_page_probe_app.py")
 
 SETTING_KEYS = ("bt_top_n", "bt_keep_rank", "bt_rebal_days", "bt_weight_scheme", "bt_cost", "bt_ema_period",
                 "bt_exit_ema", "bt_52w_off", "bt_exit_52w", "bt_ath_off", "bt_exit_ath", "bt_score",
                 "btw_1", "btw_2", "btw_3", "btw_4", "btw_5", "bt_hist_index", "bt_hist_months", "bt_hist_floor",
                 "bt_rebalance_rule", "bt_hold_cap", "bt_ath_years", "bt_score_skip")
+# Every kind of input AppTest reads; a button is not a setting.
+_INPUT_KINDS = ("number_input", "selectbox", "select_slider", "slider", "radio", "checkbox", "toggle", "text_input",
+                "text_area", "multiselect", "date_input", "time_input", "datetime_input", "color_picker",
+                "button_group", "file_uploader")
 
 
 def _view():
@@ -99,37 +104,72 @@ def _form(session: dict | None = None):
     return at
 
 
+def _page():
+    """The whole Backtest page drawing a canned run in AppTest (tests/_backtest_page_probe_app.py)."""
+    from streamlit.testing.v1 import AppTest
+
+    from src.ui.views import backtest_view as bv
+    bv._derived.clear()
+    at = AppTest.from_file(str(PAGE_PROBE), default_timeout=120)
+    at.run()
+    assert not at.exception, at.exception
+    return at
+
+
+def _apply(at, **values):
+    """Set form widgets by key and press Apply, as a reader does; returns the settings the form gave."""
+    for key, value in values.items():
+        next(w for kind in _INPUT_KINDS for w in getattr(at, kind) if w.key == key).set_value(value)
+    at.button(key="FormSubmitter:bt_settings-Apply").click().run()
+    assert not at.exception, at.exception
+    return at.session_state["_probe_settings"]
+
+
 def _form_ids(at) -> dict:
     """Each input widget's key and the form it sits in ("" = outside every form)."""
-    return {w.key: w.proto.form_id for kind in ("number_input", "selectbox", "select_slider", "slider", "radio")
-            for w in getattr(at, kind)}
+    return {w.key: w.proto.form_id for kind in _INPUT_KINDS for w in getattr(at, kind)}
 
 
 def test_every_setting_sits_inside_the_apply_form():
-    ids = _form_ids(_form())
+    """Read on the whole page as it draws a run (S264 T01-014): an input anywhere on it outside the
+    form (in a popover, in the sidebar, under the figures) reruns the page on every change."""
+    ids = _form_ids(_page())
     for key in SETTING_KEYS:
         assert ids.get(key) == "bt_settings", key
-    assert set(ids.values()) == {"bt_settings"}, "a setting outside the form reruns on every change"
-    src = _view()
-    page = src[src.index("def render_backtest_view("):]
-    assert "st.popover(" not in page, "a setting outside the form reruns on every change"
+    assert set(ids.values()) == {"bt_settings"}, {k: v for k, v in ids.items() if v != "bt_settings"}
 
+
+# Configuration's Buy and sell rules (rule_settings) and the form field each opens.
+_RULE_FIELDS = {"cfg_r_top_n": "bt_top_n", "cfg_r_keep": "bt_keep_rank", "cfg_r_ema": "bt_ema_period",
+                "cfg_r_exit_ema": "bt_exit_ema", "cfg_r_52w": "bt_52w_off", "cfg_r_exit_52w": "bt_exit_52w",
+                "cfg_r_ath": "bt_ath_off", "cfg_r_exit_ath": "bt_exit_ath", "cfg_r_ath_years": "bt_ath_years",
+                "cfg_r_score": "bt_score", "cfg_r_skip": "bt_score_skip"}
+# A distinct value for each, none of them the live rule's, so a field opened on the wrong rule shows.
+_SET_RULES = {"cfg_r_top_n": 23, "cfg_r_keep": 77, "cfg_r_ema": 33, "cfg_r_exit_ema": 44, "cfg_r_52w": 12.5,
+              "cfg_r_exit_52w": 31.0, "cfg_r_ath": 7.5, "cfg_r_exit_ath": 9.5, "cfg_r_ath_years": 4.5,
+              "cfg_r_score": "return", "cfg_r_skip": 5}
+
+
+def _rule_fields(at) -> dict:
+    return {cfg: (at.radio(key=key) if key == "bt_score" else at.number_input(key=key)).value
+            for cfg, key in _RULE_FIELDS.items()}
 
 
 def test_no_in_sample_recommendation_and_the_defaults_stay():
     """Owner, 12 Oct 2026: the defaults stay the record's. Owner, 21 Nov 2026 (Backtest
     decision F): the sweep's "Recommendation" caption is gone; the shadow book is named."""
-    src = _view()
-    form = src[src.index('with st.form("bt_settings"'):src.index("st.form_submit_button(")]
-    assert "Recommendation: 30 holdings" not in src
-    assert "shadow book" in form and "flatters the result" in form
-    flat = " ".join(form.split())
-    # The form opens on Configuration's Buy and sell rules (owner, 29 Nov 2026), whose defaults are the live rules.
-    for default in ('value=r["cfg_r_top_n"], step=1, key="bt_top_n"', 'value=r["cfg_r_keep"], step=1, key="bt_keep_rank"',
-                    'value=r["cfg_r_ema"], step=1, key="bt_ema_period"',
-                    'value=float(r["cfg_r_52w"]), step=0.5, key="bt_52w_off"', 'value=r["cfg_r_skip"], step=1'):
-        assert default in flat, default
-    assert "r = rule_settings.rules()" in form or "r = rule_settings.rules()" in _view()
+    from src.ui import rule_settings
+
+    # A ban on the words in any branch of the page, so it reads the whole file (a render shows one branch).
+    assert "Recommendation: 30 holdings" not in _view()
+    at = _form()
+    words = " ".join(c.value for c in at.get("form")[0].caption)
+    assert "shadow book" in words and "flatters the result" in words
+    assert "Recommendation" not in " ".join(e.value for e in [*at.caption, *at.markdown])
+    # The form opens on Configuration's Buy and sell rules (owner, 29 Nov 2026): the live rules when the
+    # reader set none, and the reader's own when they did.
+    assert _rule_fields(at) == {cfg: rule_settings.live()[cfg] for cfg in _RULE_FIELDS}
+    assert _rule_fields(_form(_SET_RULES)) == _SET_RULES
 
 
 # Settings with a distinct value each, so a keyword wired to the wrong setting shows.
@@ -214,13 +254,31 @@ def test_a_new_setting_changes_the_run_and_the_settings_line():
     assert "skip 5 days" in bv.tested_items({**s, "score_skip": 5}, h)
 
 
+def _open_or_shut(at, opened: bool):
+    """What the browser sends when the reader opens or shuts "Change the test": AppTest's own run with the
+    expander's state added (AppTest 1.67 has no call that clicks an expander, so its on_change would not fire).
+    It uses AppTest's private _run and _tree: a Streamlit upgrade that renames them makes this error, not pass."""
+    from streamlit.proto.WidgetStates_pb2 import WidgetState
+
+    states = at._tree.get_widget_states()
+    states.widgets.append(WidgetState(id=at.expander[0].proto.id, bool_value=opened))
+    at._run(states)
+    assert not at.exception, at.exception
+    return at
+
+
 def test_change_the_test_remembers_whether_it_is_open():
     from src.ui.views.backtest_view import OPEN_MIRROR
 
-    src = _view()
-    assert 'key="bt_change_open"' in src and "on_change=_remember_open" in src
+    at = _form()
+    assert at.expander[0].label == "Change the test" and at.expander[0].proto.expanded is False
+    assert at.expander[0].proto.id.endswith("-bt_change_open")
+    # Opening it records the state in the session (on_change) and the run draws it open; shutting it is recorded too.
+    _open_or_shut(at, True)
+    assert at.session_state[OPEN_MIRROR] is True and at.expander[0].proto.expanded is True
+    _open_or_shut(at, False)
+    assert at.session_state[OPEN_MIRROR] is False and at.expander[0].proto.expanded is False
     # The expander opens as the session left it (rendered, S264 T01-014).
-    assert _form().expander[0].proto.expanded is False
     reopened = _form({OPEN_MIRROR: True})
     assert reopened.expander[0].proto.expanded is True
     ids = _form_ids(reopened)
@@ -302,28 +360,41 @@ def test_the_minimum_history_is_validated():
         _bt(ath_pct=0.8, ath_min_years=-1)
 
 
-def test_the_page_labels_the_ath_with_where_the_history_starts():
-    src = _view()
-    assert "all-time high: the highest close since" in src
-    assert 'key="bt_ath_years"' in src and 'ath_min_years=s["ath_min_years"]' in src
+def test_the_page_labels_the_ath_with_where_the_history_starts(monkeypatch):
+    """The settings line dates the all-time high from the first close on file, and the form's years field
+    reaches the run (S264 T01-014: the label and the run are read, not the source)."""
+    from src.ui.views import backtest_view as bv
+
+    h = {"name": "Nifty 500", "start": pd.Period("2010-01", "M"), "end": pd.Period("2026-10", "M"),
+         "floor": 0.0, "close": pd.DataFrame(index=pd.to_datetime(["2008-01-01", "2009-06-01"]))}
+    items = bv.tested_items({**_form_defaults(), "ath_pct": 0.9, "ath_min_years": 5.5}, h)
+    assert "all-time high: the highest close since Jan 2008, applied after 5.5 years on file" in items
+    s = _apply(_form(), bt_ath_off=10.0, bt_ath_years=5.5)
+    assert s["ath_min_years"] == 5.5 and s["ath_pct"] == pytest.approx(0.9)
+    seen = _page_run_keywords(monkeypatch, s)
+    assert seen["ath_min_years"] == 5.5 and seen["ath_pct"] == pytest.approx(0.9)
 
 
-def test_rebalance_rule_defaults_to_the_live_rule():
+def test_rebalance_rule_defaults_to_the_live_rule(monkeypatch):
     """Owner, 11 Nov 2026: the Backtest page must not reset every holding monthly
     by default when the record follows the six-monthly rule (TODO S111)."""
     from src.engine.track_record import TRACK_RECORD_CONFIG
     from src.ui.views.backtest_view import REBALANCE_RULES, rebalance_rule_kwargs
 
     assert list(REBALANCE_RULES)[0] == "live"
-    src = _view()
-    body = src[src.index('with st.form("bt_settings"'):src.index("st.form_submit_button(")]
-    assert 'key="bt_rebalance_rule"' in body
     assert rebalance_rule_kwargs("live") == {
         "hold_cap": TRACK_RECORD_CONFIG["hold_cap"], "hold_cap_from": None,
         "buy_size": TRACK_RECORD_CONFIG["buy_size"],
         "weight_reset_months": tuple(TRACK_RECORD_CONFIG["weight_reset_months"])}
     assert rebalance_rule_kwargs("monthly") == {}
-    assert "**rebalance_rule_kwargs(s[\"rule\"], s.get(\"hold_cap\")))" in src and "**engine_kwargs(s)" in src
+    # The form opens on the live rule and the page's run is handed its keywords; the monthly reset hands none.
+    at = _form()
+    assert at.selectbox(key="bt_rebalance_rule").value == "live"
+    assert at.session_state["_probe_settings"]["rule"] == "live"
+    seen = _page_run_keywords(monkeypatch, at.session_state["_probe_settings"])
+    assert {k: seen.get(k) for k in rebalance_rule_kwargs("live")} == rebalance_rule_kwargs("live")
+    monthly = _page_run_keywords(monkeypatch, _apply(at, bt_rebalance_rule="monthly"))
+    assert not {"buy_size", "weight_reset_months", "hold_cap"} & set(monthly)
 
 
 # ── score_skip (owner, 20 Nov 2026; TODO S160) ──────────────────────────────
