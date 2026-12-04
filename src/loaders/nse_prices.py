@@ -501,6 +501,8 @@ def adjusted_close(closes: pd.DataFrame, actions: pd.DataFrame, symbols: Iterabl
     from src.loaders.nse_identity import auto_renames
 
     renames = {**auto_renames(set(closes.columns)), **(notes.get("renames") or {})}
+    # One basis for every caller (S264 C02-024): the kinds are chosen here, not by what the caller kept.
+    actions = na.basis_actions(actions)
     moved = on_trading_symbol(actions, closes, renames)
     actions_moved = int((moved["symbol"] != actions["symbol"]).sum()) if len(actions) else 0
     factors, verdicts = na.action_factors(closes, moved)

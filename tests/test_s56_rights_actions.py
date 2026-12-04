@@ -47,8 +47,10 @@ def test_a_daily_rights_row_takes_the_face_value_of_the_yearly_list():
          "face_value": 1.0},
     ])
     kept = sync.keep_actions(acts, {"HCC"}, today_fv={})
-    assert list(kept["kind"]) == ["rights"]                # the dividend row is not kept
-    assert kept["face_value"].iloc[0] == 1.0
+    # The dividend row is kept too since S264 C02-024 (one basis with the long file); the price basis applies it
+    # only at 10% of the close or more.
+    assert sorted(kept["kind"]) == ["dividend", "rights"]
+    assert kept.loc[kept["kind"] == "rights", "face_value"].iloc[0] == 1.0
 
 
 def test_today_s_face_value_is_used_only_when_no_split_since():
