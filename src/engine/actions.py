@@ -118,13 +118,14 @@ def standing_weights(book: pd.DataFrame, prices: pd.DataFrame | None) -> pd.Seri
         return None
     w = pd.to_numeric(book.set_index("Symbol")["Weight %"], errors="coerce").fillna(0.0) / 100.0
     px = prices.reindex(columns=w.index).ffill()
-    at_fill, now = px.loc[:fill], px
-    if at_fill.empty or now.empty:
+    # The record's own drift, not a copy of it (S264 C04-016; owner, 4 Dec 2026): the copy kept an inf
+    # growth from a 0 fill price, so one bad close made every weight NaN. From the last session on or
+    # before the fill to the latest.
+    from_idx = int(px.index.searchsorted(fill, side="right")) - 1
+    if from_idx < 0:
         return None
-    growth = (now.iloc[-1] / at_fill.iloc[-1]).where(lambda g: g.notna() & (g > 0), 1.0)
-    value = w * growth
-    total = float(value.sum()) + max(1.0 - float(w.sum()), 0.0)
-    return value / total if total > 0 else None
+    from src.engine.backtester import _drift_holdings
+    return _drift_holdings(w, px, from_idx, len(px) - 1)
 
 
 def fixed_buy_weight(equity: pd.Series | None, reset_months, buy_size: float) -> float | None:

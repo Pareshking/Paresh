@@ -32,6 +32,7 @@ from src.engine.calendar_momentum import (
     horizons_scored,
     latest_as_of_date,
 )
+from src.engine import metrics
 from src.engine.track_record import TRACK_RECORD_CONFIG
 
 
@@ -447,8 +448,8 @@ class MomentumEngine:
                 continue
             start = int(starts_by_month[months][-1])
             period_close = close_src.iloc[start:]
-            roll_max = period_close.cummax()
-            dd = ((period_close - roll_max) / roll_max.replace(0, np.nan)).min() * 100
+            # metrics.drawdown, the one formula (S264 C05-006; owner, 4 Dec 2026): a 0 peak reads NaN there too.
+            dd = metrics.drawdown(period_close).min() * 100
             period_cols[f"Max DD {label}"] = dd
 
         # ATR & stops
