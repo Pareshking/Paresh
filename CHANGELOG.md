@@ -1,6 +1,11 @@
 # Changelog
 
 
+## 2026-12-04
+- Actions: a stock with no industry is its own group when the plan applies the industry cap, as the track record and the Backtest already place it (S264 C04-002). The plan put all such stocks in one "Other" group, so the cap could stop it buying a name the record would buy. No plan changes today: the four rankings of 2 Dec have no stock without an industry.
+- Portfolio, the systems table: a system whose record skips a month shows no figure for a period across the gap, as the calendar already does, instead of compounding the months either side (S264 C05-035). No figure changes today.
+- Dashboard: the momentum-lead bars and their table round each month once, as the tiles do (S264 C08-035). They rounded to two places first, so on the 750's record December 2024's lead of 2.0494 pts became 2.05 and read +2.1; it now reads +2.0.
+
 ## 2026-12-03
 - Alerts: a failed run that the price catch-up started is named on its workflow's failure issue by the next alert scan, three times a day (S271). GitHub starts no alert run for a run another workflow dispatched, so on 3 Dec the FII/DII and results-calendar runs of 20:43 UTC were on no issue; the daily watchdog spoke only when no issue was open. The scan also reads past a run that never ran (skipped, or cancelled while queued), so such a run no longer hides a failure or a recovery before it.
 - Backtest, Dashboard and Actions: figures that two pieces of code each worked out are now worked out once (S264 round 21). No page reads differently on 3 Dec's data. The Backtest month grid's Year cells are section 3's years, so a year with a month the index has no close for keeps that month; Actions and the Dashboard count the sessions to the next rebalance with Configuration's rule; the Dashboard reads the index closes through the reader every other page uses, which refuses a file cut off mid-row. The Nifty Total Market collector no longer asks NSE for the 9 days before the index existed or for this year's holidays, and keeps the days it got when one day fails.
