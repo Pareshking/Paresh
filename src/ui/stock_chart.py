@@ -137,22 +137,41 @@ RANGE_WORDS = {"6M": "6 months", "12M": "12 months", "3Y": "3 years", "All": "th
 RS_NAME = "RS against Nifty Total Market"
 
 
+def ema(close: pd.Series | pd.DataFrame, span: int, min_prints: int,
+        sessions: pd.Index | None = None) -> pd.Series | pd.DataFrame:
+    """The exponential moving average as the ranking takes it: `close.ewm(span, min_periods=min_prints)` on
+    the session calendar, a session without a close kept as a NaN row (the ranking's 50D EMA,
+    `momentum.py`, on the ranking frame).
+
+    pandas' default (`ignore_na=False`) counts that row: the older closes' weights decay across it as
+    they do across a session that traded. Dropping the holes before the average (this chart's way
+    until 4 Dec 2026) closes them up and weighs the older closes more, so the chart's line
+    and the "% 50 EMA" beside it were two numbers (S264 D2-003). `min_prints` counts closes, not rows.
+
+    `sessions` is the calendar, for a series that holds only the sessions it printed: the ranking
+    frame's index. The result is then on `close`'s dates joined with it. None takes `close` as already
+    on its calendar (a frame, or a frame's column with its NaNs). Here, not in `src/engine/metrics.py`,
+    while the engine is frozen (1-5 Dec 2026); it may move there after.
+    """
+    if sessions is not None:
+        close = close.reindex(pd.DatetimeIndex(close.index).union(pd.DatetimeIndex(sessions)))
+    return close.ewm(span=span, min_periods=int(min_prints)).mean()
+
+
 def long_ema(close: pd.Series, sessions: pd.Index | None = None) -> pd.Series:
     """The 200D EMA as the breadth readings count it (`market_questions._share_above_ema`: span 200, none before
     160 prints, on the daily frame with a stock's missing sessions left in), so the line on a stock's chart is
     the one Market's "above their 200D EMA" reads. `sessions`: the calendar, as for `ranking_ema`."""
     from src.engine.breadth import ma_warmup
-    from src.engine.metrics import ema
     return ema(close, 200, ma_warmup(200), sessions)
 
 
 def ranking_ema(close: pd.Series, sessions: pd.Index | None = None) -> pd.Series:
     """The 50D EMA the ranking reads: none before 30 prints (`EMA_MIN_PRINTS`; owner 10 Nov 2026,
     DATA_CORRECTNESS §5), on the ranking frame's sessions (`sessions`) with the stock's missing ones kept,
-    as the ranking takes it (`metrics.ema`; owner, 4 Dec 2026: "the ranking's way", S264 D2-003). A stock's
+    as the ranking takes it (`ema`; owner, 4 Dec 2026: "the ranking's way", S264 D2-003). A stock's
     own closes alone close its holes up, and the line then differed from the "% 50 EMA" above it."""
     from src.engine.backtester import EMA_MIN_PRINTS
-    from src.engine.metrics import ema
     return ema(close, 50, EMA_MIN_PRINTS, sessions)
 
 

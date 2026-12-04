@@ -4,7 +4,7 @@ The ranking takes its 50D EMA on the ranking frame with a stock's missing sessio
 (`momentum.py`, pandas' `ignore_na=False`: the older weights decay across the hole). The chart took it on the
 stock's own closes, which closes the hole up, so for a stock with a hole the line and the "% 50 EMA" above it
 were two numbers. Market's "above their 200D EMA" (`market_questions._share_above_ema`) reads the daily frame
-the same way. Both lines now come from one helper, `metrics.ema`, on the ranking frame's sessions.
+the same way. Both lines now come from one helper, `stock_chart.ema`, on the ranking frame's sessions.
 """
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ import pandas as pd
 import pytest
 
 from src.engine import market_questions as mq
-from src.engine import metrics, pipeline
+from src.engine import pipeline
 from src.ui import stock_chart
 from src.ui import stock_lines as sl
 from tests._synthetic import walk
@@ -86,11 +86,11 @@ def test_the_charts_200d_ema_is_the_one_market_counts_across_a_hole():
 
 def test_one_ema_helper_on_a_frame_or_a_series_with_its_calendar():
     px = _holed_frame()
-    whole = metrics.ema(px, 50, 30)                     # a frame: its own rows are the calendar
-    one = metrics.ema(px["S0"].dropna(), 50, 30, px.index)
+    whole = stock_chart.ema(px, 50, 30)                     # a frame: its own rows are the calendar
+    one = stock_chart.ema(px["S0"].dropna(), 50, 30, px.index)
     pd.testing.assert_series_equal(one, whole["S0"], check_names=False, rtol=1e-12)
     # No calendar: the series as it is, a NaN row kept, the same as on the frame.
-    pd.testing.assert_series_equal(metrics.ema(px["S0"], 50, 30), whole["S0"], rtol=1e-12)
+    pd.testing.assert_series_equal(stock_chart.ema(px["S0"], 50, 30), whole["S0"], rtol=1e-12)
 
 
 def test_the_stock_page_hands_the_ranking_frames_sessions_to_both_lines():
