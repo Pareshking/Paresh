@@ -1,0 +1,441 @@
+diff --git a/.github/workflows/fii_dii.yml b/.github/workflows/fii_dii.yml
+index 1d37d9e..ea62f89 100644
+--- a/.github/workflows/fii_dii.yml
++++ b/.github/workflows/fii_dii.yml
+@@ -30,6 +30,15 @@ jobs:
+         run: |
+           python -m pip install --upgrade pip
+           pip install -r requirements.txt
++
++      # S268: since 3 Dec 2026 NSE's website answers these runners HTTP 403. src/core/nse_web asks again from
++      # inside the page in a headless browser after such a refusal; it needs this. A failed install leaves the
++      # plain refusal as it was, so the step never fails the job.
++      - name: Browser for NSE's website (used only after a refusal)
++        continue-on-error: true
++        run: |
++          pip install playwright==1.63.0
++          python -m playwright install --with-deps chromium
+       - name: Build and check
+         id: build
+         env:
+diff --git a/.github/workflows/nse_history_import.yml b/.github/workflows/nse_history_import.yml
+index 998169b..1b8109f 100644
+--- a/.github/workflows/nse_history_import.yml
++++ b/.github/workflows/nse_history_import.yml
+@@ -67,6 +67,15 @@ jobs:
+           cache: pip
+       - run: pip install -r requirements.txt
+ 
++      # S268: since 3 Dec 2026 NSE's website answers these runners HTTP 403. src/core/nse_web asks again from
++      # inside the page in a headless browser after such a refusal; it needs this. A failed install leaves the
++      # plain refusal as it was, so the step never fails the job.
++      - name: Browser for NSE's website (used only after a refusal)
++        continue-on-error: true
++        run: |
++          pip install playwright==1.63.0
++          python -m playwright install --with-deps chromium
++
+       - name: Corporate actions to date (NSE's list, one request a year)
+         if: inputs.actions != 'no'
+         run: |
+diff --git a/.github/workflows/nse_reference_sync.yml b/.github/workflows/nse_reference_sync.yml
+index 49ca6cd..336132d 100644
+--- a/.github/workflows/nse_reference_sync.yml
++++ b/.github/workflows/nse_reference_sync.yml
+@@ -31,6 +31,15 @@ jobs:
+       # (src/loaders/nse_bundle.classify_purpose), which imports numpy and pandas.
+       - run: pip install -r requirements.txt
+ 
++      # S268: since 3 Dec 2026 NSE's website answers these runners HTTP 403. src/core/nse_web asks again from
++      # inside the page in a headless browser after such a refusal; it needs this. A failed install leaves the
++      # plain refusal as it was, so the step never fails the job.
++      - name: Browser for NSE's website (used only after a refusal)
++        continue-on-error: true
++        run: |
++          pip install playwright==1.63.0
++          python -m playwright install --with-deps chromium
++
+       - name: Fetch NSE reference feeds
+         run: python scripts/sync_nse_reference.py
+ 
+diff --git a/.github/workflows/results_calendar.yml b/.github/workflows/results_calendar.yml
+index 9011207..5a21cfb 100644
+--- a/.github/workflows/results_calendar.yml
++++ b/.github/workflows/results_calendar.yml
+@@ -29,6 +29,15 @@ jobs:
+           python-version-file: .python-version
+       - run: pip install requests==2.34.2 pandas==3.1.2   # the pins in requirements.txt
+ 
++      # S268: since 3 Dec 2026 NSE's website answers these runners HTTP 403. src/core/nse_web asks again from
++      # inside the page in a headless browser after such a refusal; it needs this. A failed install leaves the
++      # plain refusal as it was, so the step never fails the job.
++      - name: Browser for NSE's website (used only after a refusal)
++        continue-on-error: true
++        run: |
++          pip install playwright==1.63.0
++          python -m playwright install --with-deps chromium
++
+       - name: Fetch NSE's board-meeting calendar
+         run: python scripts/collect_results_calendar.py
+ 
+diff --git a/src/core/nse_web.py b/src/core/nse_web.py
+index 60d06b9..b7f5812 100644
+--- a/src/core/nse_web.py
++++ b/src/core/nse_web.py
+@@ -10,16 +10,30 @@ only when .in does not answer with data.
+ 
+ The archives (nsearchives.nseindia.com, archives.nseindia.com) did not move
+ and are not handled here.
++
++A browser as the last resort (S268, owner, 4 Dec 2026: "find ways which looks like real visit"). From
++3 Dec 16:54 UTC NSE's website answered GitHub's runners HTTP 403 on every page and API call. When
++both hosts refuse a plain request, the call is made again from inside the page, in headless Chromium:
++the page is loaded (its scripts and cookies run), then the API is fetched by the page itself, the way NSE's
++own pages call it (the BSE client of the sibling repo does the same for api.bseindia.com). It is tried
++only after a refusal (401, 403, 429), never first, so a day NSE answers plain requests costs no browser.
++It needs `playwright` and its Chromium; where they are not installed the refusal comes back as before.
++`NSE_BROWSER_FALLBACK=0` turns it off. Whether it passes an address-level refusal is not known; the
++log line "NSE <path>: answered by <base> in the browser" says when it did.
+ """
+ from __future__ import annotations
+ 
++import atexit
+ import json
++import os
++from urllib.parse import urlencode
+ 
+ import requests
+ 
+ from src.core.http_headers import BROWSER_UA as UA
+ 
+ WWW_HOSTS = ("https://www.nseindia.in", "https://www.nseindia.com")
++REFUSED = (401, 403, 429)
+ 
+ 
+ def headers(base: str, page: str, accept: str = "application/json") -> dict[str, str]:
+@@ -27,23 +41,131 @@ def headers(base: str, page: str, accept: str = "application/json") -> dict[str,
+     return {"User-Agent": UA, "Accept": accept, "Referer": base + page, "Origin": base}
+ 
+ 
+-def session_for(page: str, *, factory=requests.Session, timeout: int = 30) -> tuple[requests.Session, str]:
++def browser_fallback_on() -> bool:
++    return os.environ.get("NSE_BROWSER_FALLBACK", "1") != "0"
++
++
++class PageResponse:
++    """What a page's own fetch answered, shaped like the parts of requests.Response the callers read."""
++
++    def __init__(self, status_code: int, text: str, url: str = ""):
++        self.status_code, self.text, self.url = status_code, text, url
++        self.content = text.encode("utf-8")
++        self.headers: dict[str, str] = {}
++
++    def json(self):
++        return json.loads(self.text)
++
++
++class BrowserSession:
++    """One headless Chromium on one NSE page; `get` is the page's own fetch (same origin, its cookies).
++
++    `launcher` is a test seam: a callable returning (page, close) in place of Playwright.
++    """
++
++    SCRIPT = ("async ([u, h]) => { const r = await fetch(u, {credentials: 'same-origin', headers: h}); "
++              "return [r.status, await r.text()]; }")
++
++    def __init__(self, base: str, page: str, *, launcher=None, timeout: int = 60):
++        self.base, self.page_path, self.timeout = base, page, timeout
++        self.nse_base = base
++        self._launcher = launcher or self._playwright
++        self._page = self._close = None
++
++    @staticmethod
++    def _playwright():
++        from playwright.sync_api import sync_playwright   # imported here: not installed on most runners
++
++        pw = sync_playwright().start()
++        browser = pw.chromium.launch(headless=True, args=["--disable-blink-features=AutomationControlled"])
++        ctx = browser.new_context(user_agent=UA, locale="en-IN", timezone_id="Asia/Kolkata",
++                                  viewport={"width": 1366, "height": 768})
++        page = ctx.new_page()
++
++        def close():
++            try:
++                browser.close()
++            finally:
++                pw.stop()
++        return page, close
++
++    def open(self, path: str | None = None):
++        path = path or self.page_path
++        if self._page is None:
++            self._page, self._close = self._launcher()
++            atexit.register(self.close)
++        self._page.goto(self.base + path, wait_until="domcontentloaded", timeout=self.timeout * 1000)
++        self._page.wait_for_timeout(2500)   # the page's scripts set their cookies
++
++    def get(self, url: str, params: dict | None = None, timeout=None, headers=None):
++        if self._page is None or not self._page.url.startswith(self.base):
++            self.open()
++        if not url.startswith("http"):
++            url = self.base + url
++        if params:
++            url += ("&" if "?" in url else "?") + urlencode(params)
++        status, text = self._page.evaluate(self.SCRIPT, [url, {"Accept": "application/json, text/plain, */*",
++                                                               **(headers or {})}])
++        return PageResponse(int(status), text, url)
++
++    def close(self):
++        close, self._page, self._close = self._close, None, None
++        if close:
++            try:
++                close()
++            except Exception:   # noqa: BLE001 -- shutting down
++                pass
++
++
++def _browser_get(api_path, *, page, params, timeout, launcher=None):
++    """(PageResponse, base) when the page's own fetch is answered 200 with a body by either host, else None."""
++    for base in WWW_HOSTS:
++        s = BrowserSession(base, page, launcher=launcher, timeout=timeout)
++        try:
++            r = s.get(api_path, params=params)
++        except Exception as exc:   # noqa: BLE001 -- no playwright or Chromium, a timeout: the plain refusal stands
++            print(f"NSE {api_path}: the browser could not ask {base} ({type(exc).__name__}: {str(exc)[:120]})", flush=True)
++            s.close()
++            if isinstance(exc, ImportError):
++                return None
++            continue
++        s.close()
++        if r.status_code == 200 and r.content and _is_json(r.content):
++            print(f"NSE {api_path}: answered by {base} in the browser", flush=True)
++            return r, base
++        print(f"NSE {api_path}: {base} answered the browser HTTP {r.status_code}", flush=True)
++    return None
++
++
++def session_for(page: str, *, factory=requests.Session, timeout: int = 30, launcher=None) -> tuple[requests.Session, str]:
+     """(session with the page's cookies, base) for the first host whose page answers.
+ 
+     When no page answers, the session for the first host: NSE's API has also
+     answered without the page's cookies, so the call itself decides.
+     """
+-    first = None
++    first, refused = None, True
+     for base in WWW_HOSTS:
+         s = factory()
+         s.headers.update(headers(base, page))
+         first = first or (s, base)
+         try:
+-            if s.get(base + page, timeout=timeout).status_code < 400:
++            code = s.get(base + page, timeout=timeout).status_code
++            if code < 400:
+                 print(f"NSE {page}: session on {base}", flush=True)
+                 return s, base
++            refused = refused and code in REFUSED
+         except requests.RequestException:
++            refused = False
+             continue
++    if refused and browser_fallback_on():
++        b = BrowserSession(WWW_HOSTS[0], page, launcher=launcher, timeout=timeout)
++        try:
++            b.open()   # the page loads, or the call raises
++            print(f"NSE {page}: session in the browser on {WWW_HOSTS[0]}", flush=True)
++            return b, WWW_HOSTS[0]
++        except Exception as exc:   # noqa: BLE001 -- no playwright or Chromium: the plain session stands
++            print(f"NSE {page}: the browser could not open it ({type(exc).__name__}: {str(exc)[:120]})", flush=True)
++            b.close()
+     return first
+ 
+ 
+@@ -56,7 +178,7 @@ def _is_json(body: bytes) -> bool:
+ 
+ 
+ def get(api_path: str, *, page: str, params: dict | None = None, factory=requests.Session,
+-        timeout: int = 60) -> tuple[requests.Response, str]:
++        timeout: int = 60, launcher=None) -> tuple[requests.Response, str]:
+     """(response, base): the first host that answers `api_path` with HTTP 200 and a JSON body.
+ 
+     Each host gets its own session, its page visited first for the cookies. A page that fails is
+@@ -94,5 +216,9 @@ def get(api_path: str, *, page: str, params: dict | None = None, factory=request
+         print(f"NSE {api_path}: {base} answered {what}; trying the next host", flush=True)
+         last_resp = (r, base)
+     if last_resp is not None:
++        if last_resp[0].status_code in REFUSED and browser_fallback_on():
++            got = _browser_get(api_path, page=page, params=params, timeout=timeout, launcher=launcher)
++            if got is not None:
++                return got
+         return last_resp
+     raise last_exc
+diff --git a/tests/conftest.py b/tests/conftest.py
+index e869741..db2e22a 100644
+--- a/tests/conftest.py
++++ b/tests/conftest.py
+@@ -175,6 +175,13 @@ def _r2_reached():
+     app_source.UNREACHED.clear()
+ 
+ 
++@pytest.fixture(autouse=True)
++def _no_real_browser_for_nse(monkeypatch):
++    """A test that simulates an NSE refusal never starts a real Chromium (src/core/nse_web, S268); the
++    tests of the browser fallback itself turn it on and pass a fake launcher."""
++    monkeypatch.setenv("NSE_BROWSER_FALLBACK", "0")
++
++
+ @pytest.fixture(autouse=True)
+ def _fresh_record_memo():
+     """record_run's per-render memo (model_record._RUN_MEMO) starts empty in every test."""
+diff --git a/tests/test_s268_nse_browser.py b/tests/test_s268_nse_browser.py
+new file mode 100644
+index 0000000..bfb2353
+--- /dev/null
++++ b/tests/test_s268_nse_browser.py
+@@ -0,0 +1,148 @@
++"""S268 (owner, 4 Dec 2026: "find ways which looks like real visit"): when NSE refuses a plain request on both
++hosts, src/core/nse_web asks again from inside the page in a browser. Every test passes a fake launcher: no
++Chromium starts here."""
++from __future__ import annotations
++
++import json
++
++import pytest
++
++from src.core import nse_web
++
++
++class Resp:
++    def __init__(self, code, body=b"[]"):
++        self.status_code, self.content = code, body
++
++
++def _factory(answers):
++    class S:
++        def __init__(self):
++            self.headers = {}
++
++        def get(self, url, params=None, timeout=None):
++            return Resp(answers.get(url, 404))
++    return S
++
++
++class FakePage:
++    def __init__(self, status=200, body='[{"category": "DII"}]'):
++        self.url, self.status, self.body, self.visits, self.fetched = "about:blank", status, body, [], []
++
++    def goto(self, url, **kw):
++        self.url = url
++        self.visits.append(url)
++
++    def wait_for_timeout(self, ms):
++        pass
++
++    def evaluate(self, script, args):
++        self.fetched.append(args[0])
++        return [self.status, self.body]
++
++
++def _launcher(page, opened=None):
++    def launch():
++        if opened is not None:
++            opened.append(1)
++        return page, lambda: None
++    return launch
++
++
++REFUSED_EVERYWHERE = {f"{h}{p}": 403 for h in nse_web.WWW_HOSTS for p in ("/p", "/api/x")}
++
++
++@pytest.fixture
++def on(monkeypatch):
++    monkeypatch.setenv("NSE_BROWSER_FALLBACK", "1")
++
++
++def test_a_refusal_on_both_hosts_is_asked_again_from_the_page(on):
++    page, opened = FakePage(), []
++    r, base = nse_web.get("/api/x", page="/p", factory=_factory(REFUSED_EVERYWHERE), launcher=_launcher(page, opened))
++    assert r.status_code == 200 and r.json() == [{"category": "DII"}] and base == "https://www.nseindia.in"
++    assert page.visits == ["https://www.nseindia.in/p"]                 # the page first: its scripts and cookies
++    assert page.fetched == ["https://www.nseindia.in/api/x"]            # then the API, by the page itself
++
++
++def test_a_plain_answer_never_starts_a_browser(on):
++    opened = []
++    r, base = nse_web.get("/api/x", page="/p", factory=_factory(
++        {"https://www.nseindia.in/p": 200, "https://www.nseindia.in/api/x": 200}), launcher=_launcher(FakePage(), opened))
++    assert r.status_code == 200 and opened == []
++
++
++def test_a_missing_page_is_not_a_refusal_and_starts_no_browser(on):
++    opened = []
++    r, _ = nse_web.get("/api/x", page="/p", factory=_factory({}), launcher=_launcher(FakePage(), opened))
++    assert r.status_code == 404 and opened == []
++
++
++def test_the_switch_turns_it_off(monkeypatch):
++    monkeypatch.setenv("NSE_BROWSER_FALLBACK", "0")
++    opened = []
++    r, _ = nse_web.get("/api/x", page="/p", factory=_factory(REFUSED_EVERYWHERE), launcher=_launcher(FakePage(), opened))
++    assert r.status_code == 403 and opened == []
++
++
++def test_a_browser_refused_too_leaves_the_plain_refusal_for_the_caller(on):
++    r, base = nse_web.get("/api/x", page="/p", factory=_factory(REFUSED_EVERYWHERE),
++                          launcher=_launcher(FakePage(status=403, body="Access Denied")))
++    assert r.status_code == 403 and base == "https://www.nseindia.com"
++
++
++def test_a_block_page_the_browser_got_with_status_200_is_not_data(on):
++    r, _ = nse_web.get("/api/x", page="/p", factory=_factory(REFUSED_EVERYWHERE),
++                       launcher=_launcher(FakePage(status=200, body="<html>Access Denied</html>")))
++    assert r.status_code == 403
++
++
++def test_no_playwright_leaves_the_plain_refusal_for_the_caller(on):
++    def launch():
++        raise ImportError("No module named 'playwright'")
++    r, _ = nse_web.get("/api/x", page="/p", factory=_factory(REFUSED_EVERYWHERE), launcher=launch)
++    assert r.status_code == 403
++
++
++def test_a_browser_that_will_not_start_does_not_stop_the_caller(on):
++    def launch():
++        raise RuntimeError("Executable doesn't exist")
++    r, _ = nse_web.get("/api/x", page="/p", factory=_factory(REFUSED_EVERYWHERE), launcher=launch)
++    assert r.status_code == 403
++
++
++def test_params_are_encoded_into_the_page_fetch(on):
++    page = FakePage(body=json.dumps({"ok": 1}))
++    r, _ = nse_web.get("/api/x", page="/p", params={"type": "trading", "d": "04-12-2026"},
++                       factory=_factory(REFUSED_EVERYWHERE), launcher=_launcher(page))
++    assert page.fetched == ["https://www.nseindia.in/api/x?type=trading&d=04-12-2026"] and r.json() == {"ok": 1}
++
++
++def test_a_session_opens_in_the_browser_when_every_page_is_refused(on):
++    page = FakePage(body='{"a": 1}')
++    s, base = nse_web.session_for("/p", factory=_factory(REFUSED_EVERYWHERE), launcher=_launcher(page))
++    assert base == "https://www.nseindia.in" and s.nse_base == base
++    assert s.get(base + "/api/x", params={"k": "v"}, timeout=60).json() == {"a": 1}   # the calendar's own call shape
++    assert page.fetched == ["https://www.nseindia.in/api/x?k=v"]
++
++
++def test_a_session_stays_plain_when_a_page_answers(on):
++    opened = []
++    s, base = nse_web.session_for("/p", factory=_factory({"https://www.nseindia.in/p": 200}),
++                                  launcher=_launcher(FakePage(), opened))
++    assert not isinstance(s, nse_web.BrowserSession) and opened == []
++
++
++def test_a_session_does_not_go_to_a_browser_on_a_network_error(on):
++    import requests
++    boom = requests.ConnectionError("down")
++    opened = []
++
++    class S:
++        def __init__(self):
++            self.headers = {}
++
++        def get(self, url, **k):
++            raise boom
++    s, _ = nse_web.session_for("/p", factory=S, launcher=_launcher(FakePage(), opened))
++    assert opened == [] and isinstance(s, S)
