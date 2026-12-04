@@ -112,3 +112,41 @@ def test_the_issue_title_is_the_one_the_alert_job_and_the_watchdog_use():
     wf = yaml.safe_load(alert)
     assert "python scripts/alert_green_scan.py" in str(wf["jobs"]["green"]["steps"])
     assert "python scripts/alert_green_scan.py" in watchdog
+
+
+def test_a_run_that_never_ran_does_not_hide_the_run_before_it(monkeypatch):
+    """3 Dec 2026: the skipped chained run 47180485462 of "NSE long price file" (19:02 UTC, 1 s) was taken as the
+    latest, so the scan printed "latest unattended run skipped" and read past its green run 47153102444."""
+    scan = _scan()
+    green = _run(47153102444, conclusion="success", event="workflow_run", by=OWNER, at="2026-12-03T16:39:06Z", took=197)
+    skipped = _run(47180485462, conclusion="skipped", event="workflow_run", by=OWNER, at="2026-12-03T19:02:01Z", took=1)
+    queued = _run(3, conclusion="cancelled", event="schedule", by=OWNER, at="2026-12-03T19:30:00Z", took=4)
+    assert scan.latest_unattended([green, skipped, queued], [NAME])[NAME]["id"] == 47153102444
+    # A green run behind a skipped one still closes the issue.
+    wrote = _main(monkeypatch, scan, [green, skipped], issue=780)
+    assert [c[:3] for c in wrote] == [("issue", "comment", "780"), ("issue", "close", "780")]
+    # A red catch-up run behind a skipped one is still reported (S271).
+    red = _run(47199061122, at="2026-12-03T20:43:56Z")
+    later_skip = _run(5, conclusion="skipped", event="workflow_run", by=OWNER, at="2026-12-03T21:00:00Z", took=1)
+    wrote = _main(monkeypatch, scan, [green, red, later_skip], issue=772)
+    assert [c[:3] for c in wrote] == [("issue", "comment", "772")]
+    # A cancelled run that ran (its timeout) is still the latest one.
+    timed_out = _run(6, conclusion="cancelled", event="schedule", by=OWNER, at="2026-12-03T22:00:00Z", took=3600)
+    assert scan.latest_unattended([green, timed_out], [NAME])[NAME]["id"] == 6
+
+
+def test_the_scan_and_the_watchdog_agree_on_which_runs_ran(monkeypatch):
+    wf = ROOT / ".github/workflows/schedule_watchdog.yml"
+    code = next(s["run"] for s in yaml.safe_load(wf.read_text(encoding="utf-8"))["jobs"]["watch"]["steps"]
+                if s.get("id") == "scan").split("<<'PY'\n", 1)[1].rsplit("\nPY", 1)[0]
+    monkeypatch.setenv("GITHUB_WORKSPACE", str(ROOT))
+    namespace = {"__name__": "schedule_watchdog"}
+    exec(compile(code, str(wf), "exec"), namespace)  # noqa: S102
+    watchdog_ran = namespace["ran"]
+    scan = _scan()
+    cases = [_run(1), _run(2, conclusion="success"), _run(3, conclusion="skipped", took=1),
+             _run(4, conclusion="cancelled", took=4), _run(5, conclusion="cancelled", took=299),
+             _run(6, conclusion="cancelled", took=300), _run(7, conclusion="cancelled", took=7200),
+             dict(_run(8, conclusion="cancelled"), run_started_at=None), _run(9, conclusion="timed_out")]
+    assert [scan.ran(r) for r in cases] == [watchdog_ran(r) for r in cases]
+    assert [scan.ran(r) for r in cases] == [True, True, False, False, False, True, True, True, True]

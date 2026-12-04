@@ -1794,7 +1794,9 @@ def _lead_bars(spreads: pd.DataFrame | None) -> dict | None:
         return None
     sp = spreads
     months = [pd.Period(m, "M") for m in sp["month"]]
-    vals = [round(float(t) - float(n), 2) for t, n in zip(sp["top"], sp["nifty500"])]
+    # To the record's own 4 dp, which only clears float noise: the chart and its table round once, half up, as
+    # the tiles do (S264 C08-035: at 2 dp first, a lead of 1.245 read +1.3 here and +1.2 on a tile).
+    vals = [round(float(t) - float(n), 4) for t, n in zip(sp["top"], sp["nifty500"])]
     if len(vals) < 6:
         return None
     allv = (pd.to_numeric(spreads["top"], errors="coerce") - pd.to_numeric(spreads["nifty500"], errors="coerce")).dropna()

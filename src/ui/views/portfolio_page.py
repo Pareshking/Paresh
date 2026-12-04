@@ -219,6 +219,15 @@ def common_window(starts: dict[str, pd.Period], this: pd.Period,
     return max(starts[sid] for sid in joined), joined
 
 
+def since(months: dict[pd.Period, float | None], lo: pd.Period | None, this: pd.Period) -> float | None:
+    """A system's months compounded from `lo` (its own first month when None) to this month: None when a
+    month in between is skipped or empty, not the months either side of it chained together (S264
+    C05-035, the Portfolio calendar's rule; the comparison table dropped such a month before `chain`)."""
+    if not months:
+        return None
+    return pr.chain(pr.in_record(months, min(months) if lo is None else lo, this))
+
+
 def _systems(prices, benchmark_close, system, market, as_of) -> list[tuple]:
     """("common", "1 Oct", systems in the window), then (name, this month %, since the common start %,
     since its own start %, started) for each live system, then the market."""
@@ -237,8 +246,9 @@ def _systems(prices, benchmark_close, system, market, as_of) -> list[tuple]:
             lm = _record_mtd(_comparison_price_frame(sid, system, prices), benchmark_close, sid) if prices is not None else {}
         except (ValueError, KeyError, TypeError, IndexError):
             lm = {}
-        months = {pd.Period(k, "M"): float(v["strategy"]) * 100 for k, v in (led.get("months") or {}).items()
-                  if v.get("strategy") is not None}
+        # A frozen month with no strategy figure stays in as None, so `since` reads it as a hole.
+        months = {pd.Period(k, "M"): float(v["strategy"]) * 100 if v.get("strategy") is not None else None
+                  for k, v in (led.get("months") or {}).items()}
         # The re-run's month in progress only after the ledger's last frozen month: on a month's first session a
         # lagging price file can leave the re-run in the month the ledger has just frozen, and a frozen month is
         # read from the ledger, never recomputed (S264 C09-016; the guard build_portfolio_history has).
@@ -246,7 +256,7 @@ def _systems(prices, benchmark_close, system, market, as_of) -> list[tuple]:
         if (lm.get("mtd_period") and lm.get("strategy_mtd") is not None
                 and (last_frozen is None or pd.Period(lm["mtd_period"], "M") > last_frozen)):
             months[pd.Period(lm["mtd_period"], "M")] = float(lm["strategy_mtd"]) * 100
-        if months:
+        if any(v is not None for v in months.values()):
             got[sid] = (inception(sid), months, {pd.Period(k, "M") for k in (led.get("months") or {})})
     if not got:
         return []
@@ -259,11 +269,11 @@ def _systems(prices, benchmark_close, system, market, as_of) -> list[tuple]:
     for sid, (start, months, fz) in got.items():
         n, sub = names.get(sid, (sid, ""))
         if sid in joined:
-            rows.append((n, sub, months.get(this), pr.chain([v for p, v in months.items() if p >= common]),
-                         pr.chain(months.values()), start.strftime("%b %Y")))
+            rows.append((n, sub, months.get(this), since(months, common, this),
+                         since(months, None, this), start.strftime("%b %Y")))
         else:
             gap = waiting_for(start, this, fz)
-            rows.append((n, sub, months.get(this), None, pr.chain(months.values()),
+            rows.append((n, sub, months.get(this), None, since(months, None, this),
                          f"{start:%b %Y} · joins once {gap:%B} is frozen" if gap is not None
                          else f"{start:%b %Y} · joins from {(pd.Period(start, 'M') + 1).to_timestamp():%b}"))
     rows.append(("Nifty Total Market", "", pr.ret(market, (this - 1).to_timestamp(how="end").normalize(), as_of),

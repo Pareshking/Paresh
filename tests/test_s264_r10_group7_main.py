@@ -62,14 +62,24 @@ def test_standing_weights_without_a_book_is_none():
     assert standing_weights(pd.DataFrame(), prices) is None
 
 
-def test_a_stock_without_an_industry_is_capped_with_other():
-    """Industry blank is "Other" for the cap: NaN names used to escape it (two 'Other', two NaN all bought)."""
+def test_a_stock_without_an_industry_is_a_group_of_its_own_as_in_the_record():
+    """Blank, NaN or "Other" is the stock's own group, as `backtest_page.industry_map` places it for the
+    record (S263 C-F3/F4; S264 C04-002): the cap does not bind on unlabelled names jointly, so the four
+    best are bought. Before, the plan pooled them in one "Other" (S0, S1, S5, S6) while the record did not."""
     from src.engine.actions import plan_rebalance
+    from src.engine.backtest_page import industry_map
     rk = pd.DataFrame({"Symbol": [f"S{i}" for i in range(10)], "Rank": range(1, 11),
                        "Above 50 EMA": [True] * 10, "Near 52W High": [True] * 10,
                        "Industry": [np.nan, "Other", np.nan, "Other", np.nan] + ["A"] * 5})
     plan = plan_rebalance(rk, [], top_n=4, buffer_n=8, stock_cap=0.25, sector_cap=0.5)
-    assert sorted(plan.buys) == ["S0", "S1", "S5", "S6"]
+    assert sorted(plan.buys) == ["S0", "S1", "S2", "S3"]
+    # A labelled industry still binds: with four "A" names at the top, only two are bought.
+    rk2 = rk.assign(Industry=["A"] * 4 + [np.nan] * 6)
+    assert sorted(plan_rebalance(rk2, [], top_n=4, buffer_n=8, stock_cap=0.25, sector_cap=0.5).buys) == [
+        "S0", "S1", "S4", "S5"]
+    # The record's map gives the same groups for the names no list places.
+    groups, unplaced = industry_map(["S0", "S1"], {"S0": "Other"})
+    assert groups["S0"] == "Unlabelled · S0" and groups["S1"] == "Unlabelled · S1" and unplaced == 2
 
 
 # ── C04-027: the book's unit is said, not guessed ───────────────────────────

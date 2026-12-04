@@ -65,10 +65,12 @@ def plan_rebalance(
     full_ranked = pd.Series(range(len(q), 0, -1), index=q.index, dtype=float)
     ranked = set(rank_df["Symbol"])
     known = [s for s in holdings if s in ranked]
-    # A stock with no industry is "Other", as everywhere else: a NaN value is not an absent key, so
-    # `.get(s, "Other")` returned NaN and the stock missed the "Other" bucket (S264 C04-018).
-    sector_map = (rank_df.drop_duplicates("Symbol").set_index("Symbol")["Industry"]
-                  .map(lambda v: "Other" if pd.isna(v) or not str(v).strip() else v).to_dict()
+    # A stock with no industry (blank, NaN or "Other") is a group of its own, as the record's
+    # `backtest_page.industry_map` places it (owner, 2 Dec 2026, S263 C-F3/F4), so the plan
+    # buys what the record buys; one shared "Other" made the cap bind on them jointly here only
+    # (S264 C04-002). NaN is not an absent key, so it is mapped, not left to `.get` (C04-018).
+    sector_map = ({s: v if not pd.isna(v) and str(v).strip() not in ("", "Other") else f"Unlabelled · {s}"
+                   for s, v in rank_df.drop_duplicates("Symbol").set_index("Symbol")["Industry"].items()}
                   if "Industry" in rank_df.columns else {})
     # The same hard industry limit the backtest's selection applies.
     slots = sector_slots(top_n, stock_cap, sector_cap) if sector_map else None
@@ -78,9 +80,9 @@ def plan_rebalance(
     buys = [s for s in new_book if s not in known]
     holds = [s for s in known if s in new_book]
     in_book = set(new_book)
-    filled = Counter(sector_map.get(s, "Other") for s in new_book)
+    filled = Counter(sector_map.get(s, f"Unlabelled · {s}") for s in new_book)
     nxt = [s for s in q.index if s not in in_book
-           and (slots is None or filled[sector_map.get(s, "Other")] < slots)][:spare]
+           and (slots is None or filled[sector_map.get(s, f"Unlabelled · {s}")] < slots)][:spare]
 
     weights = pd.Series(dtype=float)
     if new_book:
