@@ -35,13 +35,13 @@ import sys
 import tempfile
 import time
 import warnings
+from collections import Counter
 from pathlib import Path
 
 import pandas as pd
 import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-warnings.filterwarnings("ignore")
 
 
 class _KeptWarnings(logging.Handler):
@@ -62,6 +62,27 @@ class _KeptWarnings(logging.Handler):
 logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
 LOGGED = _KeptWarnings()
 logging.getLogger().addHandler(LOGGED)
+
+
+class RaisedWarnings:
+    """Every Python warning the real code paths raise, counted, for the end of the run.
+
+    The gate used to run under `warnings.filterwarnings("ignore")`, so a pandas or numpy warning raised on the
+    checked paths (a FutureWarning before a behaviour change, a RuntimeWarning from an empty mean) never reached its
+    log (S264 C10-038). Installed as `warnings.showwarning` under `catch_warnings` with every warning let through;
+    each distinct one is counted (not stored, so a warning raised in a loop costs a count) and printed under the
+    report. They do not fail the gate."""
+
+    ROOT = str(Path(__file__).resolve().parents[1]) + "/"
+
+    def __init__(self) -> None:
+        self.counts: Counter[str] = Counter()
+
+    def __call__(self, message, category, filename, lineno, file=None, line=None) -> None:
+        self.counts[f"{category.__name__} {str(filename).replace(self.ROOT, '')}:{lineno}: {message}"] += 1
+
+    def lines(self) -> list[str]:
+        return [f"{n}x {text}" for text, n in self.counts.most_common()]
 
 from src.core.config import (  # noqa: E402
     RANKINGS_SNAPSHOT_URL, SCREENER_STORE_URL,
@@ -124,6 +145,44 @@ def main() -> int:
     ap.add_argument("--report", default="parity_report.json")
     args = ap.parse_args()
     checks: dict[str, dict] = {}
+    kept = RaisedWarnings()
+    with warnings.catch_warnings():
+        warnings.simplefilter("always")       # every one, so each line can say how often it was raised
+        warnings.showwarning = kept
+        try:
+            stopped = _run_checks(checks)
+        except BaseException:                 # a crash: the warnings before it may say why
+            _print_raised(kept.lines())
+            raise
+    raised = kept.lines()
+    if stopped is not None:                   # a check that could not start; nothing was compared
+        _print_raised(raised)
+        return stopped
+
+    failed = [k for k, v in checks.items() if v["status"] == "FAIL"]
+    if LOGGED.lines:
+        print(f"\n{len(LOGGED.lines)} warning(s) logged by the code paths under test:")
+        for line in LOGGED.lines[:50]:
+            print(f"  {line[:300]}")
+        checks["logged_warnings"] = {"status": "info", "count": len(LOGGED.lines), "lines": LOGGED.lines[:200]}
+    if raised:
+        _print_raised(raised)
+        checks["python_warnings"] = {"status": "info", "count": sum(kept.counts.values()), "lines": raised[:200]}
+    Path(args.report).write_text(json.dumps(checks, indent=1, default=str), encoding="utf-8")
+    print(f"\n{'FAILED: ' + ', '.join(failed) if failed else 'all parity checks passed'}"
+          f" -> {args.report}")
+    return 1 if failed else 0
+
+
+def _print_raised(raised: list[str]) -> None:
+    if raised:
+        print(f"\n{len(raised)} distinct Python warning(s) raised by the code paths under test:")
+        for line in raised[:50]:
+            print(f"  {line[:300]}")
+
+
+def _run_checks(checks: dict[str, dict]) -> int | None:
+    """Run every check into `checks`. Returns 1 when the checks could not start (no data to compare), else None."""
 
     def record(name: str, ok: bool | None, **detail) -> None:
         checks[name] = {"status": "skipped" if ok is None else ("pass" if ok else "FAIL"), **detail}
@@ -393,17 +452,7 @@ def main() -> int:
         )
         rr = compare_monthly_ledger(ledger, r["equity_curve"], r["benchmark"], accepted=accepted)
         record("research_default", bool(rr["passed"]), counts=rr["counts"])
-
-    failed = [k for k, v in checks.items() if v["status"] == "FAIL"]
-    if LOGGED.lines:
-        print(f"\n{len(LOGGED.lines)} warning(s) logged by the code paths under test:")
-        for line in LOGGED.lines[:50]:
-            print(f"  {line[:300]}")
-        checks["logged_warnings"] = {"status": "info", "count": len(LOGGED.lines), "lines": LOGGED.lines[:200]}
-    Path(args.report).write_text(json.dumps(checks, indent=1, default=str), encoding="utf-8")
-    print(f"\n{'FAILED: ' + ', '.join(failed) if failed else 'all parity checks passed'}"
-          f" -> {args.report}")
-    return 1 if failed else 0
+    return None
 
 
 if __name__ == "__main__":
