@@ -23,7 +23,8 @@ import pandas as pd
 from src.core.config import MOMENTUM_WINDOWS
 from src.engine.backtester import EMA_MIN_PRINTS, EMA_WARMUP_FROM, _warmup_cutoff_rows
 from src.engine.backtester import _composite_z_score, _index_mask
-from src.engine.calendar_momentum import GAP_RETURNS_FROM, anchor_frame, daily_log_returns, gap_log_returns
+from src.engine.calendar_momentum import (GAP_RETURNS_FROM, anchor_frame, daily_log_returns, gap_log_returns,
+                                         rank_by_score)
 from src.engine.track_record import TRACK_RECORD_CONFIG
 
 COLUMNS = ["date", "symbol", "rank", "score", "above_ema", "pct_of_high", "in_index", "qualifies"]
@@ -91,8 +92,7 @@ def snapshots(prices: pd.DataFrame, dates: Sequence[pd.Timestamp], *, membership
         else:
             score = _composite_z_score(prices, ret, pos, MOMENTUM_WINDOWS, weights,
                                        prices_anchor=anchor)
-        ranked = score[qualifies & score.notna()].sort_values(ascending=False)
-        rank = pd.Series(np.arange(1, len(ranked) + 1), index=ranked.index, dtype=float)
+        rank = rank_by_score(score[qualifies & score.notna()])     # a tie ordered by symbol (S264 C05-014)
         frame = pd.DataFrame({
             "date": day, "symbol": prices.columns,
             "rank": rank.reindex(prices.columns).to_numpy(),

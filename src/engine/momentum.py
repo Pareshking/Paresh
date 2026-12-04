@@ -32,6 +32,7 @@ from src.engine.calendar_momentum import (
     daily_log_returns,
     horizons_scored,
     latest_as_of_date,
+    rank_by_score,
     score_log_returns,
 )
 from src.engine import metrics
@@ -518,9 +519,9 @@ class MomentumEngine:
         }
 
         rank_df = rank_df.dropna(subset=["Score"]).copy()
-        rank_df["Rank"] = (
-            rank_df["Score"].rank(ascending=False, method="min").astype(int)
-        )
+        # One rank per stock, a tie ordered by symbol: the rank history's rule too (S264 C05-014).
+        by_symbol = pd.Series(rank_df["Score"].to_numpy(), index=rank_df["Symbol"].astype(str))
+        rank_df["Rank"] = rank_by_score(by_symbol).to_numpy().astype(int)
         rank_df["Composite Rank"] = rank_df["Rank"]
 
         # Historical ranks use calendar 1M/3M snapshots rather than fixed rows.
@@ -576,8 +577,8 @@ class MomentumEngine:
                 if paired.empty:
                     empty = pd.Series(dtype=float)
                     return empty, empty
-                then = past.reindex(paired).rank(ascending=False, method="min")
-                now = today_scores.reindex(paired).rank(ascending=False, method="min")
+                then = rank_by_score(past.reindex(paired))
+                now = rank_by_score(today_scores.reindex(paired))
                 return then, then - now
 
             # The stock-page path uses the same canonical composite score,

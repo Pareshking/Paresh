@@ -244,6 +244,22 @@ def gap_log_returns(prices: pd.DataFrame) -> pd.DataFrame:
     return np.log(filled / filled.shift(1).replace(0, np.nan)).where(prices.notna())
 
 
+def rank_by_score(score: pd.Series) -> pd.Series:
+    """Ranks 1, 2, 3 ... by score, highest first; NaN where there is no score.
+
+    One rank per stock: two equal scores are ordered by symbol, so a tie gets two ranks in a fixed order on
+    every run. The Screener gave a tie one shared rank (method="min") and the rank history two in the
+    order its sort happened to leave them (S264 C05-014; owner, 4 Dec 2026, after the freeze). Today's
+    rankings hold no tie in any system (4 Dec, all four), so no rank shown moves.
+    """
+    s = pd.to_numeric(pd.Series(score), errors="coerce")
+    order = pd.DataFrame({"neg": -s.to_numpy(dtype=float), "key": s.index.astype(str), "pos": np.arange(len(s))})
+    order = order[s.notna().to_numpy()].sort_values(["neg", "key", "pos"], kind="mergesort")
+    out = np.full(len(s), np.nan)
+    out[order["pos"].to_numpy()] = np.arange(1, len(order) + 1, dtype=float)
+    return pd.Series(out, index=s.index)
+
+
 def score_log_returns(prices: pd.DataFrame, on, gap_from: str | None = GAP_RETURNS_FROM) -> pd.DataFrame:
     """The returns a signal on `on` scores with: gap_log_returns from `gap_from`, daily_log_returns before it."""
     if gap_from and pd.Timestamp(on).normalize() >= pd.Timestamp(gap_from):
