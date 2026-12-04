@@ -19,7 +19,9 @@ the holdings nearest a rule; this describes the whole book's exposure.
   the page says so.
 
 Data checks, not silent drops: a holding with fewer than MIN_SESSIONS of
-returns in the window, or no traded value, is named in `gaps`.
+returns in the window, fewer than the ranking's 15 of 20 sessions of traded
+value (liquidity.MIN_SESSIONS, S264 C04-026), or no traded value, is named in
+`gaps`.
 """
 
 from __future__ import annotations
@@ -32,6 +34,7 @@ import pandas as pd
 
 from src.core.config import MODEL_BOOK_CAPITAL, SESSIONS_PER_YEAR
 from src.engine.book_exposure import SIZE_TIERS
+from src.engine.liquidity import MIN_SESSIONS as VALUE_MIN_SESSIONS   # the liquidity floor's 15 of 20 (S264 C04-026)
 from src.engine.liquidity import WINDOW as VALUE_WINDOW   # the liquidity floor's 20 sessions (S264 C04-026)
 from src.engine.metrics import drawdown
 from src.loaders.app_pack import resolve as _pack
@@ -169,10 +172,15 @@ def book_risk(weights: pd.Series, prices: pd.DataFrame, bench: pd.Series | None,
     exit_days = pd.Series(dtype=float)
     if volume is not None:
         vol_frame = volume.reindex(columns=w.index)
-        value = (px * vol_frame.reindex(index=px.index)).iloc[-VALUE_WINDOW:].mean()
+        traded = (px * vol_frame.reindex(index=px.index)).iloc[-VALUE_WINDOW:]
+        # The ranking's own 20-day average: 15 of the 20 sessions or none (liquidity.average_traded_value).
+        value = traded.mean().where(traded.notna().sum() >= VALUE_MIN_SESSIONS)
+        thin = [s for s in w.index if 0 < int(traded[s].notna().sum() if s in traded else 0) < VALUE_MIN_SESSIONS]
+        if thin:
+            gaps.append(f"fewer than {VALUE_MIN_SESSIONS} of the last {VALUE_WINDOW} sessions traded: " + ", ".join(thin))
         no_value = [s for s in w.index if not (value.get(s, np.nan) > 0)]
-        if no_value:
-            gaps.append("no traded value: " + ", ".join(no_value))
+        if [s for s in no_value if s not in thin]:
+            gaps.append("no traded value: " + ", ".join(s for s in no_value if s not in thin))
         ok = value.drop(no_value, errors="ignore")
         exit_days = (w.reindex(ok.index) * capital / (ok * PARTICIPATION)).sort_values(ascending=False)
     return BookRisk(beta, vol, bench_vol, tiers, dd, mdd, bdd, exit_days, gaps,
