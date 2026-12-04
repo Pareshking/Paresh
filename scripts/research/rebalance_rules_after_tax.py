@@ -21,7 +21,6 @@ built with the page's own settings, the rolling 365 days for every month.
 import sys
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -32,6 +31,7 @@ from src.engine.after_tax import (  # noqa: E402,F401  (re-exported for the rese
     CAPITAL, LT_EXEMPT, LT_RATE, ST_RATE, Replay, cagr, fy)
 from src.engine import after_tax  # noqa: E402
 from src.engine.metrics import max_drawdown  # noqa: E402
+from src.engine import metrics  # noqa: E402
 
 # Each rule for the whole run, all four of its settings given, so the record's forward-dated rule (from the
 # 30 Nov 2026 signal) cannot reach a rule tested throughout.
@@ -63,7 +63,7 @@ def main(path: str) -> None:
             res, (pre, post) = run(close, bench, key, start, rule)
             eq = pd.Series(res["equity_curve"]).dropna()
             eq.index = pd.DatetimeIndex(eq.index)
-            yrs = (eq.index[-1] - eq.index[0]).days / 365.25
+            yrs = metrics.calendar_years(eq.index[0], eq.index[-1])
             row = {
                 "backtest a year %": cagr(eq.iloc[0], eq.iloc[-1], yrs),
                 "replay pre-tax a year %": cagr(CAPITAL, pre["value"], yrs),
@@ -71,7 +71,7 @@ def main(path: str) -> None:
                 "after tax if sold at end a year %": cagr(CAPITAL, post["after_liquidation"], yrs),
                 "tax paid, Rs lakh": post["tax_paid"] / 1e5,
                 "worst drawdown %": max_drawdown(eq) * 100,
-                "volatility %": eq.pct_change().dropna().std(ddof=0) * np.sqrt(252) * 100,
+                "volatility %": metrics.annual_volatility(eq.pct_change().dropna()) * 100,
             }
             rows[(label, rule)] = row
             print(label, rule, {k: round(v, 2) for k, v in row.items()}, flush=True)

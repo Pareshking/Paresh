@@ -19,7 +19,6 @@ import json
 import sys
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -27,6 +26,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _engine_run import hold_rule, record_kwargs  # noqa: E402
 from src.engine import index_universe as iu  # noqa: E402
+from src.engine import metrics  # noqa: E402
 from src.engine.backtester import run_backtest  # noqa: E402
 from src.engine.metrics import drawdown  # noqa: E402
 from src.engine.model_record import record_sector_map  # noqa: E402
@@ -59,13 +59,13 @@ def turnover(res: dict) -> float | None:
 def summary(res, bench) -> dict:
     eq = pd.Series(res["equity_curve"]).dropna()
     eq.index = pd.DatetimeIndex(eq.index)
-    yrs = (eq.index[-1] - eq.index[0]).days / 365.25
+    yrs = metrics.calendar_years(eq.index[0], eq.index[-1])
     daily = eq.pct_change().dropna()
     dd = drawdown(eq)
     m = eq.resample("ME").last().pct_change().dropna()
     b = bench.reindex(eq.index, method="ffill")
-    out = {"total %": (eq.iloc[-1] / eq.iloc[0] - 1) * 100, "a year %": ((eq.iloc[-1] / eq.iloc[0]) ** (1 / yrs) - 1) * 100,
-           "volatility %": daily.std(ddof=0) * np.sqrt(252) * 100, "worst drawdown %": dd.min() * 100,
+    out = {"total %": (eq.iloc[-1] / eq.iloc[0] - 1) * 100, "a year %": metrics.cagr(eq.iloc[-1] / eq.iloc[0] - 1, yrs) * 100,
+           "volatility %": metrics.annual_volatility(daily) * 100, "worst drawdown %": dd.min() * 100,
            "Nifty 500 total %": (b.iloc[-1] / b.iloc[0] - 1) * 100,
            # run_backtest returns no "monthly_df" or "periods": the column was always NaN (S264 C14-018).
            "turnover / month %": float("nan") if turnover(res) is None else turnover(res)}

@@ -25,6 +25,7 @@ import pandas as pd
 
 from src.core.config import CRORE, DAYS_PER_YEAR
 from src.engine import index_universe as iu
+from src.engine import metrics
 from src.engine.track_record import TRACK_RECORD_CONFIG
 
 CAPITAL = 1.0 * CRORE           # Rs 1 crore
@@ -63,8 +64,8 @@ def long_term(sold: pd.Timestamp, bought: pd.Timestamp) -> bool:
 
 
 def cagr(v0: float, v1: float, years: float) -> float:
-    """A year, compounded, in per cent."""
-    return ((v1 / v0) ** (1 / years) - 1) * 100
+    """A year, compounded, in per cent: `metrics.cagr` of the value from `v0` to `v1` (S264 C05-005)."""
+    return metrics.cagr(v1 / v0 - 1, years) * 100
 
 
 class Replay:

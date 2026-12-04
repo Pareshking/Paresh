@@ -32,11 +32,11 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from src.core.config import MODEL_BOOK_CAPITAL, SESSIONS_PER_YEAR
+from src.core.config import MODEL_BOOK_CAPITAL
 from src.engine.book_exposure import SIZE_TIERS
 from src.engine.liquidity import MIN_SESSIONS as VALUE_MIN_SESSIONS   # the liquidity floor's 15 of 20 (S264 C04-026)
 from src.engine.liquidity import WINDOW as VALUE_WINDOW   # the liquidity floor's 20 sessions (S264 C04-026)
-from src.engine.metrics import drawdown
+from src.engine.metrics import annual_volatility, drawdown
 from src.loaders.app_pack import resolve as _pack
 
 WINDOW = 126
@@ -148,10 +148,10 @@ def book_risk(weights: pd.Series, prices: pd.DataFrame, bench: pd.Series | None,
         # pandas' default.
         if len(both) >= MIN_SESSIONS and both["b"].var() > 0:
             beta = float(both["p"].cov(both["b"]) / both["b"].var())
-            # Population SD (ddof=0): the one volatility convention on the
-            # site (owner, 11 Nov 2026; docs/TRACK_RECORD.md, TODO S119).
-            vol = float(both["p"].std(ddof=0) * np.sqrt(SESSIONS_PER_YEAR))
-            bench_vol = float(both["b"].std(ddof=0) * np.sqrt(SESSIONS_PER_YEAR))
+            # metrics.annual_volatility: population SD (ddof=0), the one volatility convention on the
+            # site (owner, 11 Nov 2026; docs/TRACK_RECORD.md, TODO S119; S264 C05-005).
+            vol = annual_volatility(both["p"])
+            bench_vol = annual_volatility(both["b"])
     tiers_map = tier_of(w.index, index_dir)
     tiers: dict[str, float] = {}
     for s, t in tiers_map.items():

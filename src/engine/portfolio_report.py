@@ -23,7 +23,7 @@ import numpy as np
 import pandas as pd
 
 from src.core.config import DAYS_PER_YEAR, SESSIONS_PER_YEAR
-from src.engine.metrics import drawdown
+from src.engine.metrics import MIN_YEARS_TO_ANNUALISE, annual_volatility, cagr, drawdown
 
 YEAR = SESSIONS_PER_YEAR  # sessions in a year, for annualising, as the backtester (S211, owner 24 Nov 2026; S259)
 
@@ -89,12 +89,13 @@ def periods(book: pd.Series, market: pd.Series, mom: pd.Series, as_of: pd.Timest
         out.append((label, ret(b, t, end), None if today and not m_today else ret(market, ti, end),
                     None if today and not o_today else ret(mom, ti, end)))
     yrs = (end - start).days / DAYS_PER_YEAR
-    if yrs > 1:
-        total = b.iloc[-1] / b.iloc[0]
+    # A part-year is not scaled up into a rate a year (metrics.MIN_YEARS_TO_ANNUALISE; S264 C05-005).
+    if yrs > MIN_YEARS_TO_ANNUALISE:
+        total = b.iloc[-1] / b.iloc[0] - 1
         m = _clean(market)
         mt = ret(m, fill if fill is not None and start < fill else start, end)
-        out.append(("A year, since start", float((total ** (1 / yrs) - 1) * 100),
-                    None if mt is None else float(((1 + mt / 100) ** (1 / yrs) - 1) * 100), None))
+        out.append(("A year, since start", cagr(total, yrs) * 100,
+                    None if mt is None else cagr(mt / 100, yrs) * 100, None))
     return out
 
 
@@ -172,10 +173,10 @@ def _risk(b: pd.Series, m: pd.Series, label: str) -> Risk | None:
     if len(x) < 20:
         return None
     x.columns = ["b", "m"]
-    # Population SDs, ddof=0, as everywhere on the site (TODO S119).
+    # Population SDs, ddof=0, as everywhere on the site (TODO S119); volatility is metrics' (S264 C05-005).
     beta = float(((x.b - x.b.mean()) * (x.m - x.m.mean())).mean() / x.m.var(ddof=0))
-    return Risk(label, len(x), float(x.b.std(ddof=0) * np.sqrt(YEAR) * 100), float(x.m.std(ddof=0) * np.sqrt(YEAR) * 100),
-                beta, float((x.b - x.m).std(ddof=0) * np.sqrt(YEAR) * 100))
+    return Risk(label, len(x), annual_volatility(x.b) * 100, annual_volatility(x.m) * 100,
+                beta, annual_volatility(x.b - x.m) * 100)
 
 
 # The fewest sessions of the book a risk figure is worked out from (the pages say so beside a "–").

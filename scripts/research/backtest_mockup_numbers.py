@@ -37,6 +37,7 @@ import pandas as pd
 
 from src.core import config
 from src.engine import index_universe as iu
+from src.engine import metrics
 from src.engine.backtester import run_backtest
 from src.engine.metrics import drawdown, max_drawdown
 from src.engine.model_record import record_sector_map
@@ -81,12 +82,12 @@ def curve_stats(eq: pd.Series, bm: pd.Series) -> dict:
     blow = bdd.idxmin()
     bpeak = bm.loc[:blow].idxmax()
     brec = bm.loc[blow:][bm.loc[blow:] >= bm.loc[bpeak]]
-    yrs = (eq.index[-1] - eq.index[0]).days / 365.25
+    yrs = metrics.calendar_years(eq.index[0], eq.index[-1])
     return {
         "first": str(eq.index[0].date()), "last": str(eq.index[-1].date()), "years": yrs,
         "total": float(eq.iloc[-1] / eq.iloc[0] - 1), "bench_total": float(bm.iloc[-1] / bm.iloc[0] - 1),
-        "cagr_calendar": float((eq.iloc[-1] / eq.iloc[0]) ** (1 / yrs) - 1),
-        "bench_cagr_calendar": float((bm.iloc[-1] / bm.iloc[0]) ** (1 / yrs) - 1),
+        "cagr_calendar": metrics.cagr(float(eq.iloc[-1] / eq.iloc[0]) - 1, yrs),
+        "bench_cagr_calendar": metrics.cagr(float(bm.iloc[-1] / bm.iloc[0]) - 1, yrs),
         "max_dd": max_drawdown(eq), "dd_peak": str(peak.date()), "dd_low": str(low.date()),
         "dd_recovered": str(rec.index[0].date()) if len(rec) else None,
         "dd_now": float(dd.iloc[-1]),
@@ -226,13 +227,13 @@ def main() -> None:
     def window(eqs: pd.Series, others: dict[str, pd.Series], start: str) -> dict:
         e = eqs.loc[start:]
         res_ = {"from": str(e.index[0].date()), "to": str(e.index[-1].date())}
-        yrs = (e.index[-1] - e.index[0]).days / 365.25
+        yrs = metrics.calendar_years(e.index[0], e.index[-1])
         res_["years"] = yrs
-        res_["strategy"] = float((e.iloc[-1] / e.iloc[0]) ** (1 / yrs) - 1)
+        res_["strategy"] = metrics.cagr(float(e.iloc[-1] / e.iloc[0]) - 1, yrs)
         res_["strategy_max_dd"] = max_drawdown(e)
         for name, s in others.items():
             s = s.reindex(e.index).ffill()
-            res_[name] = float((s.iloc[-1] / s.iloc[0]) ** (1 / yrs) - 1)
+            res_[name] = metrics.cagr(float(s.iloc[-1] / s.iloc[0]) - 1, yrs)
             res_[name + "_max_dd"] = max_drawdown(s)
         return res_
 
