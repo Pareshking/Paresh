@@ -1,4 +1,4 @@
-"""One 52-week high everywhere: the calendar year, opening on the last session on or before the date a
+"""One 52-week high everywhere: the last 365 days, rolling (never a calendar year), opening on the last session on or before the date a
 year back (owner, 24 Nov 2026: "Use calendar date everywhere"). Frozen record months keep the 252-row
 high they were struck under (TRACK_RECORD_CONFIG["high_rule_from"])."""
 import re

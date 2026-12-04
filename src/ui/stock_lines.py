@@ -333,7 +333,7 @@ def ema_level(row) -> float | None:
 
 
 def ladder(row, closes: pd.Series | None, high_pct: float) -> Ladder:
-    """52W low (the calendar year of closes, as the 52W high is), the −20% line, 50D EMA, 52W high."""
+    """52W low (the last 365 days of closes, rolling, as the 52W high is), the −20% line, 50D EMA, 52W high."""
     low = low_date = None
     if closes is not None:
         from src.engine.calendar_momentum import year_window_start

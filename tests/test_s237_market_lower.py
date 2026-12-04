@@ -44,7 +44,7 @@ def test_usual_200_middle_half_and_short_record():
     lo, hi, start = mv._usual_200(past)
     assert round(lo) == 25 and round(hi) == 75 and start == d[0]
     assert mv._usual_200(past.iloc[:100]) is None            # under a year: no band
-    # S264 C09-025: a calendar year, not 250 rows. 250 sessions with gaps can cover more than a year; 260 rows
+    # S264 C09-025: the last 365 days, not 250 rows. 250 sessions with gaps can cover more than a year; 260 rows
     # packed into ten months cannot.
     sparse = pd.DataFrame({"above_200": np.linspace(0, 100, 200)}, index=pd.date_range("2024-01-01", periods=200, freq="2B"))
     assert mv._usual_200(sparse) is not None                  # 200 rows over ~19 months: a band

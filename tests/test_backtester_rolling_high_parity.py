@@ -115,7 +115,7 @@ def test_non_finite_values_count_as_missing_as_pandas_rolling_treats_them() -> N
     prices.iloc[:, 5] = 10.0
     prices.iloc[7, 5] = 99.0                       # an ordinary high inside the window
 
-    # The frame (252 sessions) is shorter than a calendar year, so the window is every row of it.
+    # The frame (252 sessions) is shorter than 365 days, so the window is every row of it.
     expected = prices.rolling(rows, min_periods=MIN_OBS).max().iloc[rows - 1]
     actual = _rolling_high_at(prices, rows - 1)
     pd.testing.assert_series_equal(actual, expected, check_exact=True)
@@ -127,6 +127,6 @@ def test_float32_input_gives_the_float64_high_pandas_gives() -> None:
         np.random.default_rng(5).uniform(1, 9, size=(300, 4)).astype("float32"),
         index=pd.bdate_range("2023-01-02", periods=300),
     )
-    expected = _reference(prices, 299)       # the calendar year's high, as every other test here
+    expected = _reference(prices, 299)       # the 365-day high, as every other test here
     assert expected.dtype == "float64"
     pd.testing.assert_series_equal(_rolling_high_at(prices, 299), expected, check_exact=True)

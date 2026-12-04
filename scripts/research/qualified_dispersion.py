@@ -35,10 +35,10 @@ def monthly_readings(close: pd.DataFrame) -> pd.DataFrame:
     # them. `> 0` is the engine's third condition.
     # The 52-week high below is the last 252 rows, which is no longer the
     # engine's only rule: since the owner's 24 Nov 2026 decision the engine
-    # takes the calendar year (backtester._rolling_high_at) and keeps the 252
+    # takes the last 365 days, rolling (backtester._rolling_high_at), and keeps the 252
     # rows only to replay record months signalled before
     # TRACK_RECORD_CONFIG["high_rule_from"] (30 Nov 2026). The live Screener and
-    # the Backtest page use the calendar year throughout. This study's readings
+    # the Backtest page use the rolling 365 days throughout. This study's readings
     # match the record's months before that date, not the page (S264 C14-024;
     # not re-run).
     cfg = TRACK_RECORD_CONFIG

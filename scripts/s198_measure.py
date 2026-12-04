@@ -507,7 +507,7 @@ def write_md(out: dict) -> str:
     L += ["", "## Backtest", "",
           "Engine: `src/engine/backtester.run_backtest`, the record's rules (`TRACK_RECORD_CONFIG`), the "
           "rules of the 30 Nov 2026 signal applied throughout (members-only scoring, 30-print EMA, "
-          "calendar-year high, six-monthly reset with 15% cap and 5% buys). Benchmark: Nifty Total Market.", "",
+          "365-day high, six-monthly reset with 15% cap and 5% buys). Benchmark: Nifty Total Market.", "",
           "| System | Cost bps | From | To | A year | Nifty TM a year | Lead pts | Max DD | Months ahead | "
           "Avg turnover % |", "|---|---|---|---|---|---|---|---|---|---|"]
     for r in out["backtest"]:
