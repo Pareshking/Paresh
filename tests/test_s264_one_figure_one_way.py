@@ -258,7 +258,7 @@ def _saas_script(monkeypatch, df: pd.DataFrame) -> tuple[str, list[str]]:
 def _sorted_asc(script: str, texts: list[str]) -> list[str]:
     """Click the first heading once (ascending) on a stub page; the cell texts in the order the rows come back."""
     stub = ("let ready; const out = [];\n"
-            f"const rows = {json.dumps(texts)}.map(t => ({{t, children: [{{innerText: t}}]}}));\n"
+            f"const rows = {json.dumps(texts)}.map(t => ({{t, children: [{{innerText: t, querySelector: () => null}}]}}));\n"
             "const th = {addEventListener: (e, f) => { th.click = f; }, querySelector: () => null, setAttribute() {},"
             " removeAttribute() {}, appendChild() {}};\n"
             "const tbody = {querySelectorAll: () => rows, appendChild: r => out.push(r.t)};\n"
