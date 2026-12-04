@@ -205,7 +205,9 @@ def run(close: pd.DataFrame, bench: pd.Series, key: str, start, rule: Mapping, *
                         weight_method=cfg["weight_method"], config_weights=cfg["config_weights"],
                         cost_bps=cfg["cost_bps"], buffer_n=cfg["buffer_n"], stock_cap=cfg["stock_cap"],
                         sector_cap=cfg["sector_cap"])
-    kwargs = {**settings, **dict(rule)}
+    # The caller's fill rule over the settings' own: the record's settings carry one since S264 D2-002, and
+    # passing both raised "got multiple values for fill_rule_from".
+    kwargs = {**settings, **dict(rule), **({} if fill_rule_from is None else {"fill_rule_from": fill_rule_from})}
     cost = one_way_cost(kwargs["cost_bps"])
     replays = [Replay(pd.Timestamp(start), taxed=False, cost=cost),
                Replay(pd.Timestamp(start), taxed=True, cost=cost)]
@@ -215,8 +217,7 @@ def run(close: pd.DataFrame, bench: pd.Series, key: str, start, rule: Mapping, *
     try:
         res = fn(f"rr-{key}-{sorted(rule.items())}", frame, **kwargs, sector_map=sector_map(cols),
                  _benchmark_close=bench, backtest_months=months, _membership=membership,
-                 stateful_history=True, history_start=pd.Timestamp(start), _actions=[],
-                 **({} if fill_rule_from is None else {"fill_rule_from": fill_rule_from}))
+                 stateful_history=True, history_start=pd.Timestamp(start), _actions=[])
     finally:
         bt._drift_holdings, bt._step_portfolio_allocation = orig_drift, orig_step
     last = frame.ffill().iloc[-1]

@@ -68,3 +68,44 @@ def test_standing_weights_calls_the_record_and_takes_no_growth_of_its_own():
     assert "_drift_holdings" in called
     divisions = [n for n in ast.walk(tree) if isinstance(n, ast.BinOp) and isinstance(n.op, ast.Div)]
     assert len(divisions) == 1, "only the Weight % to fraction division; the growth is _drift_holdings' own"
+
+
+# D2-002 (owner, 4 Dec 2026: "fill_rule_from 2027-01 in TRACK_RECORD_CONFIG", no frozen month changes).
+
+def test_the_record_carries_its_fill_rule_and_passes_it_to_the_engine():
+    import inspect as _inspect
+
+    from src.engine import rebalance_calendar
+    from src.engine.backtester import run_backtest
+    from src.engine.track_record import TRACK_RECORD_CONFIG, run_backtest_kwargs
+    assert TRACK_RECORD_CONFIG["fill_rule_from"] == rebalance_calendar.LAST_SESSION_FILL_FROM == "2027-01"
+    assert run_backtest_kwargs(TRACK_RECORD_CONFIG)["fill_rule_from"] == "2027-01"
+    # The engine's own default is the same rule, so nothing the record runs moves today.
+    fn = run_backtest
+    while hasattr(fn, "__wrapped__"):
+        fn = fn.__wrapped__
+    assert _inspect.signature(fn).parameters["fill_rule_from"].default == "2027-01"
+    # A config typed without it runs on that default.
+    bare = {k: v for k, v in TRACK_RECORD_CONFIG.items() if k != "fill_rule_from"}
+    assert run_backtest_kwargs(bare)["fill_rule_from"] == "2027-01"
+
+
+def test_january_2027_has_a_fingerprint_of_its_own_and_no_earlier_month_moves():
+    import pandas as pd
+
+    from src.engine.track_record import TRACK_RECORD_CONFIG as cfg, config_fingerprint_for_month as fp
+    bare = {k: v for k, v in cfg.items() if k != "fill_rule_from"}
+    for month in pd.period_range("2024-01", "2026-12", freq="M"):
+        assert fp(cfg, month) == fp(bare, month), month
+    # Measured 4 Dec 2026: November 4cc739e503d7 and December 5970eb248f0e as before; January on cafa9ea7e08c.
+    assert (fp(cfg, "2026-11"), fp(cfg, "2026-12")) == ("4cc739e503d7", "5970eb248f0e")
+    assert fp(cfg, "2027-01") == fp(cfg, "2027-02") == "cafa9ea7e08c" != fp(bare, "2027-01")
+
+
+def test_after_tax_takes_the_callers_fill_rule_over_the_records():
+    """The research scripts pass the record's settings and a fill rule of their own: with the record's
+    settings carrying one, both reached run_backtest ("got multiple values")."""
+    src = inspect.getsource(__import__("src.engine.after_tax", fromlist=["run"]).run)
+    assert '**({} if fill_rule_from is None else {"fill_rule_from": fill_rule_from})}' in src
+    call = src.split("res = fn(", 1)[1].split(")\n", 1)[0]
+    assert "fill_rule_from" not in call
