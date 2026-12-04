@@ -1,8 +1,8 @@
 """Month-to-date prices and figures for the Portfolio page's record (portfolio_page.py).
 
 What is left of the old Track Record tab: each system's own price frame
-(`_comparison_price_frame`) and the running month under the record's pinned
-configuration (`_record_mtd`). The frozen months are read from the ledgers in
+(`comparison_price_frame`) and the running month under the record's pinned
+configuration (`record_mtd`). The frozen months are read from the ledgers in
 data/ and never recomputed here.
 """
 
@@ -17,7 +17,7 @@ from src.engine.model_record import record_run
 from src.engine.systems import membership_for
 
 
-def _comparison_price_frame(system: str, selected_system: str, _fallback: pd.DataFrame) -> pd.DataFrame:
+def comparison_price_frame(system: str, selected_system: str, _fallback: pd.DataFrame) -> pd.DataFrame:
     """Build the MTD price frame from the system's own canonical universe.
 
     The Portfolio page normally loads the selected system's prices. That frame
@@ -101,7 +101,7 @@ def _system_prices(system: str, store_revision: str, _store: pd.DataFrame) -> pd
     return chosen.close.loc[:, available] if available else pd.DataFrame()
 
 
-def _record_mtd(
+def record_mtd(
     adj_close: pd.DataFrame, benchmark_close: pd.Series | None, system: str = SYSTEM_750
 ) -> dict:
     """Month-to-date under the RECORD's configuration, not the Backtest tab's.

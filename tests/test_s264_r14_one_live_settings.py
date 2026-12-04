@@ -39,3 +39,21 @@ def test_the_sweeps_live_settings_are_the_records():
         assert v == want, k
     assert tuple(TRACK_RECORD_CONFIG["config_weights"]) == ls.LIVE_WEIGHTS
     assert rs.settings(rs.LIVE_COMBO) == ls.LIVE
+
+
+def test_the_edge_grid_holds_the_others_at_live():
+    """The edge grid varies holdings, keep and EMA; weights, high and score are LIVE_COMBO's, not typed."""
+    tree = ast.parse((ROOT / "scripts/research/regime_sweep.py").read_text(encoding="utf-8"))
+    fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "grid")
+    edge = next(n for n in ast.walk(fn) if isinstance(n, ast.If))
+    product = next(n for n in ast.walk(edge) if isinstance(n, ast.Call) and ast.unparse(n.func).endswith("product"))
+    keys = {id(s.slice) for a in product.args for s in ast.walk(a) if isinstance(s, ast.Subscript)}
+    typed = [ast.unparse(c) for a in product.args for c in ast.walk(a)
+             if isinstance(c, ast.Constant) and id(c) not in keys]
+    assert not typed, f"the edge grid types {typed}"
+    from scripts.research import regime_sweep as rs
+    rows = rs.grid("edge")
+    assert rows[-1] == rs.LIVE_COMBO
+    for c in rows:
+        assert {k: c[k] for k in ("weights", "high", "score")} == {k: rs.LIVE_COMBO[k] for k in
+                                                                   ("weights", "high", "score")}

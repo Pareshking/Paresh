@@ -105,8 +105,11 @@ def test_c07_034_a_reply_that_drops_the_windows_actions_is_refused():
 
 
 def test_c07_034_the_window_is_india_dated():
+    # S264 C01-020: India's clock is market_time's (Asia/Kolkata), not the UTC clock plus a typed 5:30.
     from scripts import sync_nse_reference as s
-    gap = s.ist_now() - datetime.now(UTC)
+    from src.core import market_time
+    assert s.ist_now is market_time.ist_now
+    gap = s.ist_now().replace(tzinfo=None) - datetime.now(UTC).replace(tzinfo=None)
     assert abs(gap - timedelta(hours=5, minutes=30)) < timedelta(seconds=5)
 
 

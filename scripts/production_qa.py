@@ -39,7 +39,7 @@ import requests
 # whether the script is run directly or loaded by path from a test.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _streamlit_nav import (  # noqa: E402
-    LAST_OPEN_DIAGNOSIS, MENU_DID_NOT_OPEN, _close_custom_popover, _open_custom_popover,
+    LAST_OPEN_DIAGNOSIS, MENU_DID_NOT_OPEN, QA_USER_AGENT, _close_custom_popover, _open_custom_popover,
     missing_pages, nav_count, nav_diagnostics, open_page,
 )
 # The pages to walk: the app's one list of titles (it imports nothing, so no app dependency is needed here).
@@ -466,10 +466,7 @@ def http_probe() -> dict:
     so a Session (persistent cookie jar) is mandatory here.
     """
     session = requests.Session()
-    session.headers["User-Agent"] = (
-        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
-        "(KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36"
-    )
+    session.headers["User-Agent"] = QA_USER_AGENT
     result: dict = {}
     for name, target in (("app", URL), ("health", HEALTH_URL),
                          ("app_health", APP_HEALTH_URL)):
@@ -1081,6 +1078,22 @@ def _find_section_control(page, frame, section: str,
         waited += 500
 
 
+def slider_reading(lines: list[str], label: str, track: list[str]) -> str:
+    """The thumb's text from a slider's widget text, for when its thumb test id is not found ("" = unread).
+
+    The widget prints its label, the thumb's value and the track's min and max (Streamlit 1.67: label, value,
+    min, max). The fallback took "the second line", which is the min once Streamlit puts the track first
+    (S264 C12-006). This drops the label and one copy each of the track's lines (`track`, read from
+    stSliderTickBar) and returns the one line left. Anything else stays unread rather than guessed: an unread
+    track with min and max still in the text, or a range slider's two thumbs.
+    """
+    rest = list(lines)
+    for known in ([label] if label else []) + list(track):
+        if known in rest:
+            rest.remove(known)
+    return rest[0] if len(rest) == 1 else ""
+
+
 def audit_configuration(page, frame) -> dict:
     """Read the momentum weight panel off the LIVE app, and try to repair it.
 
@@ -1137,7 +1150,9 @@ def audit_configuration(page, frame) -> dict:
         text: the track also prints its min and max, and a parser that trusts
         "the second line" would report the range instead of the value the
         moment Streamlit reorders that markup -- reading 0.00 for a healthy
-        slider, which is the very symptom under investigation.
+        slider, which is the very symptom under investigation. Without the
+        thumb's test id, slider_reading takes the line left once the label and
+        the track's own min and max are set aside, or leaves the slider unread.
 
         Every read is individually guarded. Streamlit re-renders while this
         runs, so a handle resolved a moment ago can be detached by the time it
@@ -1168,8 +1183,11 @@ def audit_configuration(page, frame) -> dict:
                              node.inner_text(timeout=2_000).splitlines() if ln.strip()]
                     if not label and lines:
                         label = lines[0]
-                    if not raw and len(lines) > 1:
-                        raw = lines[1]
+                    if not raw:
+                        bar = node.locator('[data-testid="stSliderTickBar"]').first
+                        track = [ln.strip() for ln in bar.inner_text(timeout=2_000).splitlines()
+                                 if ln.strip()] if bar.count() else []
+                        raw = slider_reading(lines, label, track)
                 m = re.search(r"-?\d+(?:\.\d+)?", raw)
                 if label and m:
                     vals[label] = float(m.group())
@@ -1556,10 +1574,7 @@ def main() -> None:
         browser = p.chromium.launch(**launch)
         context = browser.new_context(
             viewport={"width": 1920, "height": 1080},
-            user_agent=(
-                "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
-                "(KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36"
-            ),
+            user_agent=QA_USER_AGENT,
         )
         page = context.new_page()
 

@@ -200,7 +200,16 @@ def test_sc_data_1(monkeypatch):
 
 # The Ultra Nano list's name on the Screener, as ranking_view.system_note writes it. "until January" is
 # the owner's dated wording (S227: the list is renamed in January); when it changes, this one line does.
-NANO_LIST = "the Ultra Nano Cap list (> ₹2,000 Cr until January)"
+NANO_LIST = "the Ultra Nano Cap list (> ₹2,000 Cr until January)"   # the month of ultra_nano.SWITCH_BOOK (S264 T03-021)
+
+
+def test_the_bracket_names_the_switch_month_from_its_constant(monkeypatch):
+    """S264 T03-021: "until January" is read from ultra_nano.SWITCH_BOOK, not typed; S198's switch removes the bracket."""
+    from src.engine import ultra_nano
+    assert f"{ultra_nano.SWITCH_BOOK:%B}" == "January"
+    monkeypatch.setattr(ultra_nano, "SWITCH_BOOK", pd.Timestamp("2027-02-01"))
+    head, _ = rv.system_note("> ₹2,000 Cr", ["A"], ["A", "B"], nano=True)
+    assert "(> ₹2,000 Cr until February)" in head
 
 
 @pytest.mark.parametrize("name, nano, ranked, members, head, body", [
@@ -413,7 +422,7 @@ def _charts(monkeypatch, fn, *args):
     monkeypatch.setattr(mqv.st, "columns", lambda *a, **k: (contextlib.nullcontext(), contextlib.nullcontext()))
     monkeypatch.setattr(mqv.st, "html", html.append)
     monkeypatch.setattr(dc, "render", lambda *a, **k: None)
-    monkeypatch.setattr(dv, "_breadth_spec", lambda *a, **k: None)
+    monkeypatch.setattr(dv, "breadth_spec", lambda *a, **k: None)
     fn(*args)
     return heads, html
 

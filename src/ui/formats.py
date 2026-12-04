@@ -28,6 +28,8 @@ from __future__ import annotations
 import math
 from decimal import ROUND_HALF_UP, Decimal
 
+from src.core.config import CRORE
+
 MINUS = "−"
 DASH = "–"
 _NUMBER_WORDS = ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
@@ -184,7 +186,7 @@ def lakh(x) -> str:
     if r < 100:
         body = f"{r:.1f} lakh"
     else:
-        r = half_up(a / 10000000, 2)
+        r = half_up(a / Decimal(int(CRORE)), 2)
         body = f"{r:.2f} Cr"
     return f"{MINUS if v < 0 and r != 0 else ''}₹{body}"
 

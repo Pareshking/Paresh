@@ -25,8 +25,8 @@ def _run(monkeypatch, tmp_path, *, total_market, histories):
     monkeypatch.setattr(bbh, "QUALIFIED", tmp_path / "qualified_now.json")
     close = pd.DataFrame({"AAA": [1.0, 1.1]}, index=pd.to_datetime(["2026-12-01", "2026-12-02"]))
     monkeypatch.setattr(bbh.nse_long, "load", lambda with_value=False: (close,))
-    import src.ui.views.market_questions_view as mqv
-    monkeypatch.setattr(mqv, "total_market", lambda: total_market)
+    import src.loaders.total_market as tmk
+    monkeypatch.setattr(tmk, "total_market", lambda: total_market)
     monkeypatch.setattr(bbh, "index_history", lambda key, full=None: histories.get(key))
     read = {}
 
@@ -62,3 +62,27 @@ def test_with_both_the_750_is_measured_against_total_market(monkeypatch, tmp_pat
     assert benches[0] is TOTAL_MARKET and benches[1].index.max() >= pd.Timestamp("2026-12-01")
     written = pd.read_csv(tmp_path / "breadth_history.csv")
     assert sorted(written["universe"].unique()) == ["nifty500", "total_market"]
+
+
+def test_the_builder_reads_total_market_from_a_loader_not_a_page_view():
+    """S264 C10-024: the data builder imported Nifty Total Market's closes from a Streamlit page view."""
+    import ast
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    tree = ast.parse((root / "scripts" / "build_breadth_history.py").read_text(encoding="utf-8"))
+    imported = {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module}
+    assert "src.loaders.total_market" in imported
+    assert not any(m.startswith("src.ui") for m in imported), sorted(imported)
+    # The pages keep their import, and it is the one function.
+    from src.loaders import total_market as tmk
+    from src.ui.views.market_questions_view import TOTAL_MARKET_CSV, total_market
+    assert total_market is tmk.total_market and TOTAL_MARKET_CSV == tmk.TOTAL_MARKET_CSV
+    assert root / "data" / "nse_total_market.csv" == TOTAL_MARKET_CSV
+    # Reading the series loads no page view.
+    code = ("import sys; import src.loaders.total_market; "
+            "print(sorted(m for m in sys.modules if m.startswith('src.ui')))")
+    r = subprocess.run([sys.executable, "-c", code], cwd=root, capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0 and r.stdout.strip() == "[]", (r.stdout, r.stderr[-500:])

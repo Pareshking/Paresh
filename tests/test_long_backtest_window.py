@@ -5,16 +5,15 @@ import pandas as pd
 import src.engine.pipeline  # noqa: F401  (import order, as the app has it)
 from src.engine.backtester import run_backtest
 from src.engine import index_universe as iu
+from tests._synthetic import walk
 
 DAYS = pd.bdate_range("2008-01-01", "2011-02-15")
 SYMS = [f"S{i:02d}" for i in range(30)]
 
 
-def _prices() -> pd.DataFrame:
-    rng = np.random.default_rng(7)
-    drift = np.linspace(0.0002, 0.0012, len(SYMS))
-    steps = rng.normal(drift, 0.012, size=(len(DAYS), len(SYMS)))
-    return pd.DataFrame(100 * np.exp(np.cumsum(steps, axis=0)), index=DAYS, columns=SYMS)
+def _prices() -> pd.DataFrame:   # drift rises across the stocks
+    return walk(len(DAYS), len(SYMS), 7, index=DAYS, drift=np.linspace(0.0002, 0.0012, len(SYMS)), vol=0.012,
+                names=SYMS)
 
 
 FULL = {

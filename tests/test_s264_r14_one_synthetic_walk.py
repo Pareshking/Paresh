@@ -1,7 +1,7 @@
 """S264 T01-015, T01-018: the tests' made-up prices and BSE-gap frames are typed once, in tests/_synthetic.py.
 
-Thirteen files each had their own random walk and two their own BSE-gap fixtures. A copy coming back, or the shared
-walk drawing differently, fails here.
+Twenty-two files each had their own random walk (thirteen moved in the first round, the nine other backtest files in
+the second) and two their own BSE-gap fixtures. A copy coming back, or the shared walk drawing differently, fails here.
 """
 from __future__ import annotations
 
@@ -17,11 +17,11 @@ TESTS = Path(__file__).resolve().parent
 
 
 def _generators(tree: ast.AST) -> list[str]:
-    """Module helpers (not tests) that draw from a seeded generator and build a frame from the draws."""
+    """Module helpers (not tests) that draw from a seeded generator and build a frame or a series from the draws."""
     out = []
     for fn in (n for n in tree.body if isinstance(n, ast.FunctionDef) and not n.name.startswith("test_")):
         src = ast.unparse(fn)
-        if "default_rng(" in src and "cumsum(" in src and "DataFrame(" in src:
+        if "default_rng(" in src and "cumsum(" in src and ("DataFrame(" in src or "Series(" in src):
             out.append(fn.name)
     return out
 
@@ -29,8 +29,11 @@ def _generators(tree: ast.AST) -> list[str]:
 def test_no_test_file_types_its_own_random_walk():
     homes = {p.name: names for p in sorted(TESTS.glob("test_*.py"))
              if (names := _generators(ast.parse(p.read_text(encoding="utf-8"))))}
-    # Files the round did not reach keep theirs for now; none of the thirteen may grow one back.
-    moved = {"test_backtest_buy_and_hold_accrual.py", "test_backtest_export.py", "test_backtest_research_options.py",
+    # Files the rounds did not reach keep theirs for now; none of these may grow one back.
+    moved = {"test_backtest_warmup_units.py", "test_long_backtest_window.py", "test_let_winners_run.py",
+             "test_point_in_time_membership.py", "test_engines.py", "test_shared_price_cache.py",
+             "test_live_month_from_month_end.py", "test_s245_last_session_fill.py", "test_backtest_page.py",
+             "test_backtest_buy_and_hold_accrual.py", "test_backtest_export.py", "test_backtest_research_options.py",
              "test_freeze_bundle.py", "test_adversarial_audit_2026_09.py", "test_backtest_trade_returns.py",
              "test_benchmark_consistency.py", "test_benchmark_holes_and_footer.py",
              "test_completed_month_backtest_window.py", "test_current_book_and_month_changes.py",
@@ -64,6 +67,30 @@ def test_the_walk_draws_what_the_files_drew():
     old = 100 + np.cumsum(rng.normal(0, 1, (200, 40)), axis=0)
     assert np.array_equal(sy.walk(200, 40, 7, end="2026-08-18", drift=0, vol=1, additive=True).to_numpy(), old)
     assert list(sy.walk(3, 12, 1, end="2026-08-18", width=2).columns)[:2] == ["S00", "S01"]
+
+
+def test_the_index_walk_and_a_shared_generator_draw_what_the_files_drew():
+    # A frame at another level, named stocks, from a given index (tests/test_engines.py's fixture before T01-015).
+    rng = np.random.default_rng(20260818)
+    names = ["TCS", "INFY", "RELIANCE"]
+    drift = np.linspace(0.0008, -0.0002, 3)
+    days = pd.date_range("2022-01-01", periods=300, freq="B")
+    old = pd.DataFrame(50.0 * np.exp(np.cumsum(rng.normal(drift, 0.012, (300, 3)), axis=0)), index=days, columns=names)
+    got = sy.walk(300, 3, 20260818, index=days, drift=drift, vol=0.012, level=50.0, names=names)
+    pd.testing.assert_frame_equal(got, old, check_exact=True)
+    # Stocks then the index from one generator (tests/test_live_month_from_month_end.py's _market).
+    rng = np.random.default_rng(11)
+    old_px = pd.DataFrame(100 * np.exp(np.cumsum(rng.normal(0.0004, 0.02, (300, 8)), axis=0)), index=days,
+                          columns=[f"S{i}" for i in range(8)])
+    old_bench = pd.Series(1000 * np.exp(np.cumsum(rng.normal(0.0002, 0.01, 300))), index=days)
+    rng = np.random.default_rng(11)
+    pd.testing.assert_frame_equal(sy.walk(300, 8, rng, index=days, drift=0.0004), old_px, check_exact=True)
+    pd.testing.assert_series_equal(sy.index_walk(days, rng, drift=0.0002, vol=0.01, level=1000), old_bench,
+                                   check_exact=True)
+    # An index's own walk, the level written after (tests/test_backtest_page.py's _universe_page).
+    rng = np.random.default_rng(9)
+    old = pd.Series(np.exp(np.cumsum(rng.normal(0.0008, 0.011, 300))) * 9000, index=days)
+    pd.testing.assert_series_equal(sy.index_walk(days, 9, drift=0.0008, vol=0.011, level=9000), old, check_exact=True)
 
 
 def test_the_bse_rows_keep_each_files_rule():

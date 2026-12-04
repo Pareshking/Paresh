@@ -41,7 +41,7 @@ class BookSeries:
 def book_series(book: pd.DataFrame, record: dict, ledger: dict, rank_df: pd.DataFrame,
                 prices: pd.DataFrame, benchmark_close: pd.Series | None, capital: float) -> BookSeries | None:
     """The book's value each session to the record's own as-of date."""
-    from src.ui.views.portfolio_view import _daily_with_live, build_portfolio_history, build_portfolio_tracker
+    from src.ui.views.portfolio_view import daily_with_live, build_portfolio_history, build_portfolio_tracker
 
     if book is None or book.empty:
         return None
@@ -71,7 +71,7 @@ def book_series(book: pd.DataFrame, record: dict, ledger: dict, rank_df: pd.Data
         unpriced = table.loc[current.isna(), "Symbol"].astype(str).tolist()
         logger.warning("Book value: %d holding(s) with no current price counted as ₹0: %s",
                        len(unpriced), ", ".join(unpriced))
-    eq, bm = _daily_with_live(history, table, px, meta, bc, value, holdings)
+    eq, bm = daily_with_live(history, table, px, meta, bc, value, holdings)
     return BookSeries(equity=eq, benchmark=bm, value=value, holdings=holdings, table=table, history=history,
                       prices=px, benchmark_close=bc, as_of=None if pd.isna(as_of) else pd.Timestamp(as_of))
 

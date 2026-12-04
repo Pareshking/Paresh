@@ -1,8 +1,8 @@
 """Made-up prices for the engine and backtest tests, and the BSE-gap fixtures (S264 T01-015, T01-018).
 
-Thirteen test files each typed their own random walk, and two the same BSE-gap frames; here there is one of each, and a
-file states only what makes its frame its own (seed, size, drift, dates). The draws are the ones the files made before,
-frame for frame.
+The backtest test files each typed their own random walk, and two the same BSE-gap frames; here there is one of each,
+and a file states only what makes its frame its own (seed, size, drift, dates). The draws are the ones the files made
+before, frame for frame: `walk` for a frame of stocks, `index_walk` for one index's closes (a benchmark).
 """
 from __future__ import annotations
 
@@ -10,20 +10,32 @@ import numpy as np
 import pandas as pd
 
 
-def walk(n: int, cols: int, seed: int, *, end: str | None = None, start: str | None = None, drift=0.0006,
-         vol: float = 0.02, width: int = 0, additive: bool = False, by_stock: bool = False) -> pd.DataFrame:
-    """`n` business days of `cols` stocks named S0, S1, ... (S00, S01, ... with `width` 2), ending on `end` or starting
-    on `start`. Each day's step is `rng.normal(drift, vol)`, `drift` a number or one per stock; the price is 100
-    compounded by the steps, or 100 plus their sum with `additive`. `by_stock` draws a stock's whole history before
-    the next stock's, as a frame built column by column does."""
+def walk(n: int, cols: int, seed, *, end: str | None = None, start: str | None = None, index=None, drift=0.0006,
+         vol: float = 0.02, level: float = 100.0, width: int = 0, names=None, additive: bool = False,
+         by_stock: bool = False) -> pd.DataFrame:
+    """`n` business days of `cols` stocks named S0, S1, ... (S00, S01, ... with `width` 2, or `names`), ending on `end`
+    or starting on `start`, or on `index` (`n` long). Each day's step is `rng.normal(drift, vol)`, `drift` a number or
+    one per stock; the price is `level` (100) compounded by the steps, or `level` plus their sum with `additive`.
+    `by_stock` draws a stock's whole history before the next stock's, as a frame built column by column does. `seed`
+    may be a generator already drawn from (default_rng hands it back as it is), so a frame and a benchmark drawn one
+    after the other from one generator come out as they did."""
     rng = np.random.default_rng(seed)
-    idx = pd.bdate_range(start, periods=n) if start is not None else pd.bdate_range(end=end, periods=n)
+    if index is None:
+        index = pd.bdate_range(start, periods=n) if start is not None else pd.bdate_range(end=end, periods=n)
     if by_stock:
         steps = rng.normal(np.asarray(drift, dtype=float).reshape(-1, 1), vol, (cols, n)).T
     else:
         steps = rng.normal(drift, vol, (n, cols))
-    level = 100 + np.cumsum(steps, axis=0) if additive else 100 * np.exp(np.cumsum(steps, axis=0))
-    return pd.DataFrame(level, index=idx, columns=[f"S{i:0{width}d}" if width else f"S{i}" for i in range(cols)])
+    prices = level + np.cumsum(steps, axis=0) if additive else level * np.exp(np.cumsum(steps, axis=0))
+    columns = list(names) if names is not None else [f"S{i:0{width}d}" if width else f"S{i}" for i in range(cols)]
+    return pd.DataFrame(prices, index=index, columns=columns)
+
+
+def index_walk(index, seed, *, drift: float, vol: float, level: float = 100.0) -> pd.Series:
+    """One index's closes on `index` (a benchmark): `level` compounded by `rng.normal(drift, vol)` a session. `seed`
+    may be a generator already drawn from, as in `walk`."""
+    rng = np.random.default_rng(seed)
+    return pd.Series(level * np.exp(np.cumsum(rng.normal(drift, vol, len(index)))), index=index)
 
 
 def mixed_walk(n_days: int = 700, n: int = 40, seed: int = 5) -> pd.DataFrame:

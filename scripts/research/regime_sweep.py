@@ -102,9 +102,10 @@ def grid(name: str = "full") -> list[dict]:
     largest values on all three, so the edge grid asks whether more of each
     does better, with the other settings at the live values.
     """
-    if name == "edge":
+    if name == "edge":   # S264 C12-026: weights, high and score read from LIVE_COMBO, not typed
         return [dict(zip(VARIABLES, v)) for v in itertools.product(
-            ["live"], EDGE_HOLDINGS, EDGE_KEEP, EDGE_EMAS, [0.8], ["sharpe"])] + [dict(LIVE_COMBO)]
+            [LIVE_COMBO["weights"]], EDGE_HOLDINGS, EDGE_KEEP, EDGE_EMAS, [LIVE_COMBO["high"]],
+            [LIVE_COMBO["score"]])] + [dict(LIVE_COMBO)]
     return [dict(zip(VARIABLES, v))
             for v in itertools.product(WEIGHTS, HOLDINGS, KEEP, EMAS, HIGHS, SCORES)]
 

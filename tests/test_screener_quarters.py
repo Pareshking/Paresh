@@ -115,3 +115,24 @@ def test_a_consolidated_table_that_stopped_gives_way_to_the_standalone_one(tmp_p
     assert not m.stale(parse_quarters(page(["2025-09-30", "2026-09-30"])))
     data, basis = m.company_data(str(tmp_path), {"X": {"status": 200}})
     assert list(data["X"].rows) == ["2025-09-30", "2026-09-30"] and basis["X"] == "standalone (consolidated table stopped)"
+
+
+def test_stale_has_no_arm_for_an_empty_list_of_quarter_ends():
+    """S264 C07-026: `QUARTER_ENDS[-1] if QUARTER_ENDS else max(q.rows)` had an arm nothing reaches. The list is
+    the constant in the script or, in the builder, quarter_ends(today), which is never empty (13 ends; 12 from
+    1 Jan to 31 Mar, when it starts at the March three years back)."""
+    import ast
+    import inspect
+    from datetime import date, timedelta
+
+    m = _script()
+    assert m.QUARTER_ENDS
+    spec = importlib.util.spec_from_file_location("screener_earnings", ROOT / "scripts" / "screener_earnings.py")
+    builder = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(builder)
+    day = date(2000, 1, 1)
+    while day < date(2040, 1, 1):
+        assert len(builder.quarter_ends(day)) >= 12, day
+        day += timedelta(days=1)
+    tree = ast.parse(inspect.getsource(m.stale))
+    assert not [n for n in ast.walk(tree) if isinstance(n, ast.IfExp)]

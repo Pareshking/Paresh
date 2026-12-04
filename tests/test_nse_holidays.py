@@ -102,6 +102,26 @@ def test_the_rebalance_caveat_appears_only_for_an_uncovered_year(monkeypatch):
     assert nse_calendar.covers(2026) and not nse_calendar.covers(2027)
 
 
+def test_the_sync_dates_its_run_by_indias_clock(monkeypatch, capsys):
+    # S264 C01-020: today was the UTC clock plus a typed 5:30; it is market_time's Asia/Kolkata date.
+    late = datetime(2030, 1, 1, 2, 0, tzinfo=INDIA_TZ)          # 20:30 UTC on 31 Dec 2029
+    monkeypatch.setattr(market_time, "ist_now", lambda: late)
+    monkeypatch.setattr(sh, "fetch", lambda: _api(("26-Jan-2030", "Republic Day")))
+    monkeypatch.setattr(sh, "read", lambda path=sh.OUT: [])
+
+    def write(*_a, **_k):
+        raise AssertionError("a dry run writes nothing")
+
+    monkeypatch.setattr(sh, "write", write)
+    seen, parse = [], sh.parse
+    monkeypatch.setattr(sh, "parse", lambda payload, today: seen.append(today) or parse(payload, today))
+    assert sh.main(["--dry-run"]) == 0
+    assert seen == [date(2030, 1, 1)]
+    assert "1 days for 2030" in capsys.readouterr().out
+    for name in ("sync_nse_holidays.py", "sync_nse_reference.py"):
+        assert "minutes=30" not in (ROOT / "scripts" / name).read_text(encoding="utf-8"), name
+
+
 def test_the_nightly_reference_sync_fetches_the_list_without_going_red():
     wf = (ROOT / ".github" / "workflows" / "nse_reference_sync.yml").read_text(encoding="utf-8")
     assert "python scripts/sync_nse_holidays.py || echo" in wf

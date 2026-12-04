@@ -23,9 +23,9 @@ def one_system(monkeypatch):
     monkeypatch.setattr(sy, "inception", lambda sid: pd.Period("2026-10", "M"))
     monkeypatch.setattr(sy, "ledger_path", lambda sid: "x.json")
     monkeypatch.setattr(tr, "load_ledger", lambda path, start: ledger)
-    monkeypatch.setattr(trv, "_comparison_price_frame", lambda sid, system, prices: prices)
+    monkeypatch.setattr(trv, "comparison_price_frame", lambda sid, system, prices: prices)
     live = {}
-    monkeypatch.setattr(trv, "_record_mtd", lambda frame, bench, sid: dict(live))
+    monkeypatch.setattr(trv, "record_mtd", lambda frame, bench, sid: dict(live))
     return live
 
 

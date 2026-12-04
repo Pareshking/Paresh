@@ -28,7 +28,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from research_common import months_back  # noqa: E402
+from research_common import PASS_GAIN, clears, months_back  # noqa: E402
 from src.engine import index_universe as iu  # noqa: E402
 from src.engine.backtester import run_backtest  # noqa: E402
 from src.engine.metrics import drawdown  # noqa: E402
@@ -192,18 +192,19 @@ def controls(path: str, seeds: int = 40) -> None:
     # all stock-days it fails.
     rng = np.random.default_rng(7)
     for p_pass in (0.99, 0.95):
-        diffs = []
+        diffs, cleared = [], 0
         for _ in range(seeds):
             rg = pd.DataFrame(rng.random(g.shape) < p_pass, index=g.index, columns=g.columns)
             e = pd.Series(run(close, bench, rg, "both")["equity_curve"]).dropna()
             e.index = pd.DatetimeIndex(e.index)
             st = stats(e)
+            cleared += clears(st, bstat)
             diffs.append([st["a year %"] - bstat["a year %"], st["2010-17 %"] - bstat["2010-17 %"],
                           st["2018-26 %"] - bstat["2018-26 %"], st["worst fall %"]])
         d = pd.DataFrame(diffs, columns=["a year", "2010-17", "2018-26", "worst fall"])
         print(f"\nNULL: random gate failing {100 * (1 - p_pass):.0f}% of candidates, {seeds} seeds, change against the baseline (pts):")
         print(d.describe(percentiles=[.05, .5, .95]).round(2).to_string())
-        print(f"seeds with +0.5 pts in the run and both halves: {int(((d['a year'] >= .5) & (d['2010-17'] >= .5) & (d['2018-26'] >= .5)).sum())} of {seeds}")
+        print(f"seeds with +{PASS_GAIN} pts in the run and both halves: {cleared} of {seeds}")
         print(f"seeds at or above +1.3 pts in the run: {int((d['a year'] >= 1.3).sum())} of {seeds}")
 
 

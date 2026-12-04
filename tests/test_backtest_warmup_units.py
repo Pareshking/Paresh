@@ -20,16 +20,11 @@ from src.engine.backtester import (
     _calendar_period_sharpe,
     run_backtest,
 )
+from tests._synthetic import walk
 
 
-def _prices(n: int, cols: int = 20, seed: int = 1) -> pd.DataFrame:
-    rng = np.random.default_rng(seed)
-    idx = pd.bdate_range("2023-01-01", periods=n)
-    return pd.DataFrame(
-        100 + np.cumsum(rng.normal(0, 1, (n, cols)), axis=0),
-        index=idx,
-        columns=[f"S{i}" for i in range(cols)],
-    )
+def _prices(n: int, cols: int = 20, seed: int = 1) -> pd.DataFrame:   # the name stays (four tests): unit steps added to 100
+    return walk(n, cols, seed, start="2023-01-01", drift=0, vol=1, additive=True)
 
 
 def _composite(prices):

@@ -1416,7 +1416,7 @@ class HomePlan:
     record_risk: object                 # portfolio_report.Risk on the book's daily series, or None
     book_sessions: int
     indices_card: list                  # valuation and styles from the Indices page (_indices_glance)
-    breadth: dict | None                # the index and the share above the 200D EMA (_breadth_spec)
+    breadth: dict | None                # the index and the share above the 200D EMA (breadth_spec)
 
 
 def gather(rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmark_close: pd.Series | None,
@@ -1595,7 +1595,7 @@ def gather(rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmark_close: pd.S
     lead_bars = _lead_bars(own)
     fpi_bars = _fpi_bars(nsdl, ev, flows, nse_dii)
     compare = _flow_compare(di.cut_at(_read_csv(FILES["nse_flows"]), as_of), nsdl)
-    breadth = _breadth_spec(mkt_line, hist.get("above_200"), idx_end, uni)
+    breadth = breadth_spec(mkt_line, hist.get("above_200"), idx_end, uni)
     if breadth:
         breadth = {**breadth, "idx": mkt_name, "idxc": "--s-market" if mkt_name == mq.MARKET else "--s-n500"}
 
@@ -1687,10 +1687,18 @@ def home_momentum(p: HomePlan) -> list:
                             borrowed=p.borrowed, split=p.split)
 
 
+# Section 4 without NSDL's figures: S193 E rule R4's own example (owner, 23 Nov 2026), an h2 sentence and one note in
+# place of the section, never a silent gap; the brief's "4 Money flows" pill still lands on it (S264 C08-045).
+FLOWS_NOT_IN = ("NSDL’s file is not in.",
+                "Foreign investors’ and domestic institutions’ flows, and their record over 12 months, return with it.")
+
+
 def home_flows(p: HomePlan) -> list:
-    """4. Money flows and their 12-month record; nothing without NSDL's file."""
+    """4. Money flows and their 12-month record; without NSDL's file, its heading and one note."""
     if p.flows is None:
-        return []
+        h2, note = FLOWS_NOT_IN
+        return [f'<div class="dh-sec">{_kicker("4", "Money flows")}<h2 id="s-flow" class="dh-h2">{e(h2)}</h2>'
+                f'<p class="dh-note">{e(note)}</p></div>' + END]
     return (section_flows(p.flows, p.ev, p.dii, p.share, p.fpi_bars, p.compare, p.uni, as_of=p.as_of, later=p.dii_later)
             + flows_record_parts(p.flow_record))
 
@@ -1936,7 +1944,7 @@ def _flow_compare(nse: pd.DataFrame | None, nsdl: pd.DataFrame | None) -> tuple[
     return float(pd.to_numeric(f["net"], errors="coerce").sum()), nsdl_sum, int(dates.nunique())
 
 
-def _breadth_spec(n500: pd.Series, above_200: pd.Series | None, as_of: pd.Timestamp,
+def breadth_spec(n500: pd.Series, above_200: pd.Series | None, as_of: pd.Timestamp,
                   universe: str = "750") -> dict | None:
     """Three years of the index (Nifty Total Market, S165) and the share of the system's ranked stocks above the
     200D EMA, on the index's sessions. `universe` names them in the chart's readout (UNIVERSE_SHORT; S193 C)."""

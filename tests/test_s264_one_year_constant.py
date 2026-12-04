@@ -43,9 +43,29 @@ def test_no_annualiser_typed_in_src():
     assert found == []
 
 
+def _crore_numbers(path: Path):
+    """Each number literal worth a crore, however it is spelt: 1e7, 10000000, 10_000_000, 1_00_00_000."""
+    with tokenize.open(path) as fh:
+        for tok in tokenize.generate_tokens(fh.readline):
+            if tok.type == tokenize.NUMBER:
+                try:
+                    if float(tok.string.replace("_", "")) == 1e7:
+                        yield tok.start[0], tok.string
+                except ValueError:
+                    continue
+
+
 def test_no_crore_typed_in_ui():
     found = [f"{p.relative_to(ROOT)}:{n}" for p in sorted((ROOT / "src/ui").rglob("*.py"))
              for n, code in _code_lines(p) if CRORE_LITERAL.search(code)]
+    assert found == []
+
+
+def test_no_crore_typed_in_src_in_any_spelling():
+    """S264 X00-002, 4 Dec check: formats.lakh() divided by a typed 10000000, which the 1e7 pattern missed. Only config
+    holds a crore: CRORE, and MODEL_BOOK_CAPITAL, the book's ₹1 crore of capital (a sum, not the unit)."""
+    found = [f"{p.relative_to(ROOT)}:{n} {lit}" for p in sorted((ROOT / "src").rglob("*.py"))
+             if p.relative_to(ROOT).as_posix() != "src/core/config.py" for n, lit in _crore_numbers(p)]
     assert found == []
 
 

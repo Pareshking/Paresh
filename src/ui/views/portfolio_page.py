@@ -74,7 +74,7 @@ def dshort(t) -> str:
     return f"{t.day} {MON[t.month - 1]}"
 
 
-def _kpis(cells, cls: str = "") -> str:
+def pf_kpis(cells, cls: str = "") -> str:
     """(label, value, value tone, status, status tone, sub)."""
     out = "".join(f'<div class="dh-kpi"><span class="dh-k-l">{e(a)}</span><span class="dh-k-v {vt}">{e(v)}</span>'
                   f'<span class="dh-k-s {stt}">{e(s)}</span><span class="dh-k-sub">{e(sub)}</span></div>'
@@ -82,12 +82,12 @@ def _kpis(cells, cls: str = "") -> str:
     return f'<div class="dh-kpis pf-kpis {cls}">{out}</div>'
 
 
-def _head(anchor: str, title: str, sub: str) -> str:
+def pf_head(anchor: str, title: str, sub: str) -> str:
     return (f'<div class="pf-shead" id="{anchor}"><h2 class="pf-h2">{e(title)}</h2>'
             f'<span class="pf-sc">{e(sub)}</span></div>')
 
 
-def _sec(parts: list) -> list:
+def pf_sec(parts: list) -> list:
     return ['<section class="dh-sec pf-sec">'] + parts + ["</section>", END]
 
 
@@ -234,7 +234,7 @@ def _systems(prices, benchmark_close, system, market, as_of) -> list[tuple]:
     from src.engine.extra_universe import SYSTEM_NAMES, SYSTEMS
     from src.engine.systems import inception, ledger_path
     from src.engine.track_record import load_ledger
-    from src.ui.views.track_record_view import _comparison_price_frame, _record_mtd
+    from src.ui.views.track_record_view import comparison_price_frame, record_mtd
     names = {sid: (n, "this book" if sid == system else "") for sid, n in SYSTEM_NAMES.items()}   # S193 B9
     got = {}
     for sid in SYSTEMS:
@@ -243,7 +243,7 @@ def _systems(prices, benchmark_close, system, market, as_of) -> list[tuple]:
         except (ValueError, OSError):
             continue
         try:
-            lm = _record_mtd(_comparison_price_frame(sid, system, prices), benchmark_close, sid) if prices is not None else {}
+            lm = record_mtd(comparison_price_frame(sid, system, prices), benchmark_close, sid) if prices is not None else {}
         except (ValueError, KeyError, TypeError, IndexError):
             lm = {}
         # A frozen month with no strategy figure stays in as None, so `since` reads it as a hole.
@@ -432,7 +432,7 @@ def header(p: Page) -> list:
     answer = header_title(since, mkt_since, begun)
     # The title answers the reader's first question; the page's name is the kicker (tipsheet benchmark, 21 Nov 2026).
     return [f'<div class="pf-head"><p class="pf-kick">Portfolio</p><h1 class="pf-title">{answer}</h1><p class="pf-sub">{e(sub)}</p>',
-            _kpis(cells, "pf-five"), f'<div class="dh-pills pf-nav" role="navigation" aria-label="On this page">{nav}</div></div>']
+            pf_kpis(cells, "pf-five"), f'<div class="dh-pills pf-nav" role="navigation" aria-label="On this page">{nav}</div></div>']
 
 
 def sell_lines(cfg: dict) -> tuple[int, int, float]:
@@ -534,7 +534,7 @@ def section_book(p: Page) -> list:
             f"Sell rules, checked at each month-end: below its 50D EMA (trend breakdown), more than {hc}% below its 52-week high, "
             f"or out of the top {cut} by rank. Rank: where today’s rule puts the stock on {', '.join(dshort(d) for d in dates)} "
             "among the stocks that pass its filters; “Out” means it does not pass them. The plan for the next rebalance is on Actions.")
-    return _sec([_head("pf-book", "Current book", f"{len(spec['rows'])} holdings · tap a column to sort · red: past a sell "
+    return pf_sec([pf_head("pf-book", "Current book", f"{len(spec['rows'])} holdings · tap a column to sort · red: past a sell "
                                                   "rule’s line today (the rules are checked at month-end)"),
                  Chart("holdings", spec, {"label": "The book's holdings"}),
                  f'<p class="dh-note">{e(note)}</p>'])
@@ -631,8 +631,8 @@ def section_exposure(p: Page) -> list:
     note = (shift + "Each rebalance’s sector and size weights are worked out from that month’s book and kept, so the history "
             "stays as it was when later lists change. Size is by NSE’s index lists on each date; sectors are the record’s own.")
     since = f"since {_fmt.date(_start(p))}"
-    # _head escapes its own text; `uni` is already escaped for the HTML below (S193 B6: "&gt;" showed).
-    return _sec([_head("pf-exp", "Sector & size", f"now, against the {UNIVERSE_SHORT.get(p.system, '750')}, and at every rebalance {since}"),
+    # pf_head escapes its own text; `uni` is already escaped for the HTML below (S193 B6: "&gt;" showed).
+    return pf_sec([pf_head("pf-exp", "Sector & size", f"now, against the {UNIVERSE_SHORT.get(p.system, '750')}, and at every rebalance {since}"),
                  f'<div class="dh-cap"><b>Sector exposure now</b><span>bar: the book’s weight · mark: the sector’s weight in the {uni} '
                  'by market cap</span></div>', '<div class="pf-ilist">' + head + body + '</div>',
                  '<div class="dh-pair"><div><div class="dh-cap"><b>The book by size, each rebalance</b>'
@@ -734,7 +734,7 @@ def section_returns(p: Page) -> list:
         # The Dashboard's sentence for the same cause (S193 E, S203 pf.ret.3).
         grows = (index_late_note(mlast, p.as_of, "Nifty Total Market and Momentum 50")
                  + " Today shows no Nifty Total Market figure. " + grows)
-    return _sec([_head("pf-ret", "Returns", "the book after costs · price returns on both sides"),
+    return pf_sec([pf_head("pf-ret", "Returns", "the book after costs · price returns on both sides"),
                  '<div class="dh-pair"><div><div class="dh-cap"><b>By period</b><span>to ' + f"{p.as_of:%-d %b}" + '</span></div>'
                  '<div class="dh-scroll"><table class="dh-tab dh-tab-s"><thead><tr><th scope="col">Period</th><th scope="col" class="dh-num">The book</th>'
                  '<th scope="col" class="dh-num">Nifty Total Market</th><th scope="col" class="dh-num">Lead, pts</th><th scope="col" class="dh-num">Momentum 50</th>'
@@ -869,7 +869,7 @@ def section_equity(p: Page) -> list:
                             f'<td class="dh-num">{_fmt.fixed(r.market_vol, 1)}%</td><td class="dh-num">{_fmt.fixed(r.beta, 2)}</td>'
                             f'<td class="dh-num">{_fmt.fixed(r.tracking, 1)}%</td></tr>'
                             for r in risks) + "</tbody></table></div>")
-    return _sec([_head("pf-eq", "Equity, drawdown & risk", f"₹100 on {_start(p):%-d %b}, daily"),
+    return pf_sec([pf_head("pf-eq", "Equity, drawdown & risk", f"₹100 on {_start(p):%-d %b}, daily"),
                  (Chart("growth", spec, {"label": "Growth of ₹100: the book, Nifty500 Momentum 50 and Nifty Total Market"})
                   if len(spec["dates"]) > 1 else   # a system's first days (Nifty 1000, Nov 2026): one point draws no line
                   f'<p class="dh-note">The growth chart starts once the book has two sessions; it has {len(spec["dates"])}.</p>'),
@@ -883,8 +883,8 @@ def section_equity(p: Page) -> list:
                        f"{_fmt.fixed(dd, 1)}%", "–" if dm is None else f"{_fmt.fixed(dm, 1)}%"]
                       for d, b, mo, mk, dd, dm in list(zip(exact["dates"], exact["book"], exact["mom"], exact["market"], exact["dd"],
                                                            exact["ddm"]))[::-5]]),
-                 _kpis(falls, "pf-four"),
-                 f'<div class="dh-cap"><b>Risk</b><span>{e(windows + more)}</span></div>', _kpis(risk_cells, "pf-five"), rtable,
+                 pf_kpis(falls, "pf-four"),
+                 f'<div class="dh-cap"><b>Risk</b><span>{e(windows + more)}</span></div>', pf_kpis(risk_cells, "pf-five"), rtable,
                  how("Volatility: how much the book’s daily returns swing, scaled to a year. Beta: how much the book moves, on average, for a 1% "
                      "move in Nifty Total Market. Tracking error: how much the book’s return differs from Nifty Total Market’s, scaled to a year "
                      "(the spread of the daily gaps). Capture: on Nifty Total Market’s up days and down days, the book’s average move as a share "
@@ -995,7 +995,7 @@ def day_section(p: Page) -> list:
     g = pr.daily_gaps(p.equity, p.market, first_fill(p)[1])
     if len(g) < 6:
         # A system's first week (Nifty 1000 from Nov 2026, S175): five sessions back is not there yet.
-        return _sec([_head("pf-day", "Day by day against Nifty Total Market", "Day P&L in context"),
+        return pf_sec([pf_head("pf-day", "Day by day against Nifty Total Market", "Day P&L in context"),
                      f'<p class="dh-note">Day by day starts once the book has six sessions; it has {len(g)}.</p>'])
     last = g.tail(20)
     five = (pr.ret(p.equity, g.index[-6], g.index[-1]), pr.ret(pr._clean(p.market).reindex(p.equity.index).ffill(), g.index[-6], g.index[-1]))
@@ -1012,7 +1012,7 @@ def day_section(p: Page) -> list:
             "full": [f"{d:%-d %b %Y}" for d in last.index], "dates": [f"{d:%Y-%m-%d}" for d in last.index],
             "unit": "pts against Nifty Total Market", "dp": 1, "xn": 5,
             "lastLabel": "Today", "height": 170}
-    return _sec([_head("pf-day", "Day by day against Nifty Total Market", "Day P&L in context"), _kpis(cells, "pf-four"),
+    return pf_sec([pf_head("pf-day", "Day by day against Nifty Total Market", "Day P&L in context"), pf_kpis(cells, "pf-four"),
                  '<div class="dh-cap"><b>The book against Nifty Total Market, last 20 sessions</b><span>points</span></div>',
                  Chart("bars", {**spec, "range": DAY_RANGE}, {"label": "The book's daily lead over Nifty Total Market, last 20 sessions"}),
                  how("Each session, the book’s day less Nifty Total Market’s day, in points.",
@@ -1078,12 +1078,12 @@ def changed_tile(reb: list, n_hold: int) -> tuple:
 
 def section_trades_top(p: Page, s: dict) -> list:
     if not s:
-        return _sec([_head("pf-trades", "Trades", "no trades yet")])
+        return pf_sec([pf_head("pf-trades", "Trades", "no trades yet")])
     if not s.get("closed"):
         # A system's first month (Nifty 1000 from Nov 2026, S175): trades are open, none closed.
         # Left open like the full section below: render() closes it.
         return ['<section class="dh-sec pf-sec">',
-                _head("pf-trades", "Trades", f"0 closed · {s.get('open', 0)} open · {_rebalances(len(s.get('rebal') or []))}"),
+                pf_head("pf-trades", "Trades", f"0 closed · {s.get('open', 0)} open · {_rebalances(len(s.get('rebal') or []))}"),
                 '<p class="dh-note">No trade has closed yet; these figures start with the first exit.</p>']
     reb = s["rebal"]
     cells = [("Trades won", f"{_fmt.fixed(s['wins'] / s['closed'], 0, fraction=True)}%", "dh-watch" if s["wins"] / s["closed"] < 0.5 else "dh-up",
@@ -1103,8 +1103,8 @@ def section_trades_top(p: Page, s: dict) -> list:
         return f"{dshort(a)} → {dshort(b)}" if pd.notna(a) and pd.notna(b) else ""
     bw = "".join(f'<tr><th scope="row">{e(str(r.Symbol))}</th><td>{held(r)}</td><td class="dh-num {tone(r.r)}">{_fmt.pct(r.r, fraction=False)}</td></tr>'
                  for df in (s["best"], s["worst"]) for _, r in df.iterrows())
-    return ['<section class="dh-sec pf-sec">', _head("pf-trades", "Trades", f"{s['closed']} closed · {s['open']} open · {_rebalances(len(reb))}"),
-            _kpis(cells, "pf-five"),
+    return ['<section class="dh-sec pf-sec">', pf_head("pf-trades", "Trades", f"{s['closed']} closed · {s['open']} open · {_rebalances(len(reb))}"),
+            pf_kpis(cells, "pf-five"),
             '<div class="dh-pair"><div><div class="dh-cap"><b>Which rule closed each trade</b><span>' + f"{s['closed']} closed" + '</span></div>'
             '<div class="dh-scroll"><table class="dh-tab dh-tab-s"><thead><tr><th scope="col">Sell rule</th><th scope="col" class="dh-num">Trades</th>'
             f'<th scope="col" class="dh-num">Average</th><th scope="col" class="dh-num">Median</th></tr></thead><tbody>{ex}</tbody></table></div></div>'
@@ -1186,7 +1186,7 @@ def section_systems(p: Page) -> list:
     dash = mw.column_note(f"Since {common}", f"{mw.SYSTEM_TOO_YOUNG} ({_and(young)})") if young else ""
     from src.engine.track_record import SHADOWS
     shadows = ", ".join(f"{b.name.replace(' (shadow)', '')} (from {b.inception.strftime('%b %Y')})" for b in SHADOWS.values())
-    return _sec([_head("pf-sys", f"{_NUMBER_WORDS.get(total, str(total)).capitalize()} systems, side by side",
+    return pf_sec([pf_head("pf-sys", f"{_NUMBER_WORDS.get(total, str(total)).capitalize()} systems, side by side",
                        "compared over the same window"),
                  f'<div class="dh-scroll"><table class="dh-tab dh-tab-s pf-sys"><thead><tr><th scope="col">System</th><th scope="col" class="dh-num">Month so far · {p.as_of:%b}</th>'
                  f'<th scope="col" class="dh-num">Since {e(common)}, all {word}</th><th scope="col" class="dh-num">Since it started</th><th scope="col">Started</th>'
@@ -1282,7 +1282,7 @@ def render(prices: pd.DataFrame, rank_df: pd.DataFrame) -> None:
     emit(header(p) + section_book(p) + section_exposure(p) + section_returns(p) + section_equity(p))
 
     # Calendar returns: the series switch is a widget, so the section is drawn in pieces.
-    emit(['<section class="dh-sec pf-sec">', _head("pf-cal", "Calendar returns", "every month, quarter and year; each new year adds a row"),
+    emit(['<section class="dh-sec pf-sec">', pf_head("pf-cal", "Calendar returns", "every month, quarter and year; each new year adds a row"),
           '<div class="dh-cap"><b>Month by month</b><span>the book’s lead over Nifty Total Market, points</span></div>',
           Chart("bars", {**month_bars_spec(p), "range": MONTH_RANGE}, {"label": "The book's lead over Nifty Total Market by month"})])
     show = st.pills("Show", ["All", "The book", "Nifty Total Market", "Lead", "Momentum 50"], default="All", key="pf_cal_show",

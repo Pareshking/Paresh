@@ -384,7 +384,9 @@ are `nse_index_rebuild/wayback_check.py` and NSE's `IndexInclExcl.xls`.
   send them (owner, 2 Dec 2026, S264 X00-001: "We must use all the tricks including
   disguise, User Agents etc"); the data-check skill says the same. Every fetcher
   takes them from `src/core/http_headers.py` (one browser User-Agent, one set per
-  source family); SS and our own site's checks are sent our name, as that file says.
+  source family). SS is sent our name. Our own site's two checks send one Chrome 136
+  User-Agent of their own (`scripts/_streamlit_nav.py` `QA_USER_AGENT`), not our name
+  as that file's docstring says; the docstring is corrected after the 1 - 5 Dec freeze.
   Going beyond headers (another network, a CAPTCHA service) is the owner's choice.
 - From 3 Dec 2026 16:54 UTC, www.nseindia.in and .com answered 403 to GitHub's runners, on
   pages and API alike (FII/DII, results calendar; S268). It was not #764's User-Agent: the same

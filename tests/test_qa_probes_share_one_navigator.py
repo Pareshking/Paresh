@@ -150,3 +150,57 @@ def test_navigator_handles_mounted_frame_replacement():
     src = (ROOT / "scripts" / "production_qa.py").read_text(encoding="utf-8")
     assert src.count("frame = app_frame(page)") >= 2
     assert "settle_after_nav(page, frame)" in src
+
+
+# What the three sites typed before S264 X00-001 moved them onto one constant: the bytes sent must not change.
+SENT_BEFORE = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+               "(KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36")
+
+
+class _Sent(Exception):
+    pass
+
+
+class _Session:
+    def __init__(self):
+        self.headers = {}
+
+    def get(self, *_a, **_k):
+        raise _Sent(dict(self.headers))
+
+
+def test_both_probes_send_our_site_one_user_agent_unchanged(monkeypatch, tmp_path):
+    """S264 X00-001: production QA (twice) and the cold-start probe typed the same Chrome 136 string apiece."""
+    import importlib.util
+
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    import _streamlit_nav
+    assert _streamlit_nav.QA_USER_AGENT == SENT_BEFORE
+
+    spec = importlib.util.spec_from_file_location("production_qa", ROOT / "scripts" / "production_qa.py")
+    qa = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(qa)
+    monkeypatch.setattr(qa.requests, "Session", _Session)
+    probes = qa.http_probe()
+    assert {p["error"] for p in probes.values()} == {f"_Sent: {{'User-Agent': '{SENT_BEFORE}'}}"}
+
+    pytest.importorskip("playwright")
+    from scripts import cold_start_probe as cold
+    monkeypatch.setattr(cold, "OUT", tmp_path)
+    monkeypatch.setattr(cold.requests, "Session", _Session)
+
+    def reach(session):
+        raise _Sent(dict(session.headers))
+
+    monkeypatch.setattr(cold, "wait_until_reachable", reach)
+    with pytest.raises(_Sent) as sent:
+        cold.main()
+    assert sent.value.args[0] == {"User-Agent": SENT_BEFORE}
+
+    # The browser context production QA opens: the same constant, no string of its own.
+    tree = ast.parse(_source("scripts/production_qa.py"))
+    agents = [kw.value for node in ast.walk(tree) if isinstance(node, ast.Call)
+              for kw in node.keywords if kw.arg == "user_agent"]
+    assert [ast.unparse(v) for v in agents] == ["QA_USER_AGENT"]
+    for probe in PROBES:
+        assert "Mozilla/5.0" not in _source(probe), probe

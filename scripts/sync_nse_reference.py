@@ -26,6 +26,9 @@ from pathlib import Path
 import requests
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # src/ (nse_web), however the script is started
 from src.core.http_headers import NSE as NSE_HEADERS  # noqa: E402
+# Now in India: the corporate-actions window is NSE's dates, not UTC's (S264 C07-034; C01-020: the IST clock is
+# market_time's, not a +5:30 typed here).
+from src.core.market_time import ist_now  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "reference" / "nse"
@@ -147,11 +150,6 @@ def guard_window(new: list[dict], old: list[dict], today: datetime, days: int = 
         eg = ", ".join(f"{r.get('symbol')} {r.get('exDate')}" for r in lost[:5])
         raise SyncError(f"corporate_actions_recent.json: the reply lacks {len(lost)} of the {len(due)} actions the last "
                         f"copy holds inside the window (for example {eg}); refusing to overwrite")
-
-
-def ist_now() -> datetime:
-    """Now in India: the window is NSE's dates, not UTC's (S264 C07-034)."""
-    return datetime.now(UTC) + timedelta(hours=5, minutes=30)
 
 
 def membership_symbols(path: Path | None = None) -> set[str]:

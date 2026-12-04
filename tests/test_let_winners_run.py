@@ -148,11 +148,8 @@ def test_fixed_buys_short_of_cash_buy_fewer_shares_and_never_sell_kept_names():
 
 
 def _px(seed=7, n=900, cols=12):
-    import numpy as np
-    rng = np.random.default_rng(seed)
-    idx = pd.bdate_range(end="2026-08-18", periods=n)
-    return pd.DataFrame(100 * np.exp(np.cumsum(rng.normal(0.0006, 0.02, (n, cols)), axis=0)),
-                        index=idx, columns=[f"S{i}" for i in range(cols)])
+    from tests._synthetic import walk
+    return walk(n, cols, seed, end="2026-08-18")
 
 
 def test_a_scheduled_reset_puts_every_holding_back_to_target_in_its_month():

@@ -9,19 +9,15 @@ benchmark return -- and since the strategy's own days were untouched, every
 deleted day landed in the alpha the dashboard reports.
 """
 import numpy as np
-import pandas as pd
 import pytest
 
 from src.engine.backtester import run_backtest
 from src.ui import components
-from tests._synthetic import walk
+from tests._synthetic import index_walk, walk
 
 
 def _benchmark(index, seed=4):
-    rng = np.random.default_rng(seed)
-    return pd.Series(
-        100 * np.exp(np.cumsum(rng.normal(0.0009, 0.009, len(index)))), index=index
-    )
+    return index_walk(index, seed, drift=0.0009, vol=0.009)
 
 
 def test_a_holed_benchmark_still_reports_its_true_return():

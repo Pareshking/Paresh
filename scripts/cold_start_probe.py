@@ -34,7 +34,7 @@ import requests
 
 # One navigation implementation for both probes; see scripts/_streamlit_nav.py.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _streamlit_nav import missing_pages, nav_count, open_page  # noqa: E402
+from _streamlit_nav import QA_USER_AGENT, missing_pages, nav_count, open_page  # noqa: E402
 # The pages to find: the app's one list of titles (it imports nothing, so no app dependency is needed here).
 sys.path.append(str(Path(__file__).resolve().parents[1]))
 from src.ui.page_titles import PAGE_TITLES as TABS  # noqa: E402
@@ -139,10 +139,7 @@ def main() -> None:
     }
 
     session = requests.Session()
-    session.headers["User-Agent"] = (
-        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
-        "(KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36"
-    )
+    session.headers["User-Agent"] = QA_USER_AGENT
     report["reachability"] = reach = wait_until_reachable(session)
     print("reachability:", json.dumps(reach), flush=True)
     if not reach["reachable"]:

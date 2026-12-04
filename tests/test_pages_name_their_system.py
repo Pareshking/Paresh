@@ -27,11 +27,11 @@ def test_no_page_label_names_the_750_for_every_system():
 
 
 def test_breadth_chart_readout_carries_the_systems_universe():
-    from src.ui.views.dashboard_home_view import _breadth_spec
+    from src.ui.views.dashboard_home_view import breadth_spec
 
     idx = pd.bdate_range("2026-01-01", periods=30)
     n500 = pd.Series(range(30), index=idx, dtype=float) + 100
-    spec = _breadth_spec(n500, pd.Series(50.0, index=idx), idx[-1], "> ₹2,000 Cr list")
+    spec = breadth_spec(n500, pd.Series(50.0, index=idx), idx[-1], "> ₹2,000 Cr list")
     assert spec["uni"] == "> ₹2,000 Cr list"
     assert "of the ${esc(s.uni || '750')} above their 200D EMA" in _src("static/dash_charts.js")
 

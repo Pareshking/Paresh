@@ -121,3 +121,23 @@ def test_the_gap_is_the_sectors_stocks_less_its_index_over_the_same_sessions():
     fin = gaps["Financial Services"]
     assert abs(fin.ours3 - fin.nse3 - fin.gap3) < 1e-9 and -13 < fin.gap1 < -9 and fin.gap3 < -9
     assert sp.broad_or_narrow(f, ld, m)[0].sector == "Financial Services"
+
+
+def test_an_index_younger_than_a_year_is_young_across_a_new_year():
+    """S264 C09-038: a gap's index is young when it has no 1-year return, IndexLine.young's rule. The view's own rule
+    also asked for a launch in the page's calendar year, so an index 300 days old on a January session was not marked."""
+    px = _prices()
+    groups = pd.Series({c: ("Financial Services" if c.startswith("S") else "Healthcare") for c in px.columns})
+    ld = sp.leads(px, groups, None)
+    launch = ld.when - pd.Timedelta(days=300)
+    assert launch.year < ld.when.year
+    hc = ld.levels["Healthcare"] * 500
+    close = pd.DataFrame({"nifty_financial_services": ld.levels["Financial Services"] * 1000,
+                          "nifty_healthcare_index": hc.where(hc.index >= launch)})
+    f = ip.Frames(close, close * np.nan, close * np.nan, close * np.nan,
+                  {"nifty_financial_services": "Nifty Financial Services", "nifty_healthcare_index": "Nifty Healthcare Index"},
+                  {"nifty_financial_services": "Sector", "nifty_healthcare_index": "Sector"})
+    m = pd.DataFrame({"sector": ["Financial Services", "Healthcare"], "index_key": list(close.columns),
+                      "role": ["headline", "headline"], "reason": ["x", "y"]})
+    gaps = {g.sector: g for g in sp.broad_or_narrow(f, ld, m)}
+    assert gaps["Healthcare"].young and not gaps["Financial Services"].young

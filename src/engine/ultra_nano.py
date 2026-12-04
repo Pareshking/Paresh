@@ -32,6 +32,7 @@ BUY_FLOOR_CR = 1_000.0      # eligible: ranked and buyable
 TRACK_FLOOR_CR = 500.0      # a former eligible member stays tracked down to here
 PRICE_FLOOR_CR = 800.0      # prices collected from here
 TODAY_FLOOR_CR = xu.FLOOR_RUPEES / CRORE   # today's "> ₹2,000 Cr" list, outside the 750
+SWITCH_BOOK = pd.Timestamp("2027-01-01")   # the first book on the Ultra Nano Cap rule (S198); pages name its month
 
 ELIGIBLE, TRACKED, PRICED = "eligible", "tracked", "priced"
 MEMBER_STATES = (ELIGIBLE, TRACKED)

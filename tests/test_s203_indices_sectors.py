@@ -141,6 +141,19 @@ def test_ix_val_3():
                          "for a percentile or a past reading (NSE’s daily files carry its P/E from 16 Nov 2026).")
 
 
+def test_ix_val_3_counts_the_young_index():
+    """S264 C08-054: the folded table names as many indices as it has rows, the young Nifty 1000 included."""
+    f = _frames()
+    vals = ip.valuation(f)
+    young = ip.YoungValuation("nifty_1000", "Nifty 1000", pd.Timestamp("2026-11-16"), 23.4, 3.1, 1.1)
+    words = {6: "six", 7: "seven"}
+    without = html_of(iv.section_valuation(f, vals, NOV, NOV))
+    with_young = html_of(iv.section_valuation(f, vals, NOV, NOV, young))
+    assert f"Each of the {words[len(vals)]} indices:" in without
+    assert f"Each of the {words[len(vals) + 1]} indices:" in with_young
+    assert with_young.count("<tr>") == without.count("<tr>") + 1
+
+
 @pytest.mark.parametrize("tm_from, want", [
     ("2021-10-14", "NSE's P/E for Nifty Total Market starts at its launch, 15 Oct 2021, and the Nifty 500's line "
                    "shows the years before the 2021 change of basis."),   # the file's first weekly row after 14 Oct
@@ -496,6 +509,16 @@ def test_se_lead_6(uni):
     gaps = [_gap("Healthcare", 1.0, 2.0)]
     broad = next(p for p in sv.section_broad(_leads(ALL), _nse(gaps), SH, uni) if isinstance(p, Chart)).spec
     assert broad["rows"][0]["name"] == f"The {uni} against Nifty Total Market"
+
+
+def test_se_broad_young_index_named_with_its_launch():
+    """S264 C09-038: the row reads the engine's young flag, so a launch in the previous calendar year still shows."""
+    import dataclasses
+    young = dataclasses.replace(_gap("Healthcare", 1.0, 2.0), live=pd.Timestamp("2025-12-15"), young=True)
+    rows = next(p for p in sv.section_broad(_leads(ALL), _nse([young, _gap("IT", 1.0, 0.5)]), SH)
+                if isinstance(p, Chart)).spec["rows"]
+    subs = {r["name"]: r["sub"] for r in rows}
+    assert subs[SH("Healthcare")] == "Nifty Healthcare, since 15 Dec 2025" and subs[SH("IT")] == "Nifty IT"
 
 
 # ── se.broad.1, se.broad.2 ──

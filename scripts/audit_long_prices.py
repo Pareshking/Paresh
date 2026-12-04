@@ -26,6 +26,11 @@ flat. Three checks:
 A reference is wide (dates x symbols), or a (symbol, field) frame with a Close
 field. Nothing here reaches the network.
 
+--raw-pack is the build's raw-history pack (nse_raw_pack.parquet, written next
+to the long file, which is where it is looked for when not given). Our close
+over NSE's raw close is the factor the build applied, so the day it last
+changes is the stock's last action; LEVELS uses it (see `levels`).
+
 --no-confirm names references that leave some older actions unadjusted (NSE's
 MarketLens keeps BHARTIARTL's 2009 and TATACONSUM's 2010 splits as raw falls;
 TejHQ adjusts only within an ISIN, and a split changes it). Such a reference
@@ -50,6 +55,7 @@ STEP = np.log(1.05)      # a break in the level against a reference
 SAME = np.log(1.05)      # a reference "moved the same way" within 5%
 FLAT = np.log(1.10)      # a reference that moved less than 10% did not see the move
 WINDOW = 10              # common days either side of a break
+ACTION_STEP = np.log(1.005)  # ours / NSE's raw close changing by more than 0.5%: an action applied that day
 
 
 def closes(path: Path) -> pd.DataFrame:
@@ -61,7 +67,25 @@ def closes(path: Path) -> pd.DataFrame:
     return frame.apply(pd.to_numeric, errors="coerce").where(lambda x: x > 0).astype("float64")
 
 
-def levels(ours: pd.DataFrame, ref: pd.DataFrame) -> pd.DataFrame:
+def last_actions(ours: pd.DataFrame, raw: pd.DataFrame) -> pd.DataFrame:
+    """Per stock: the last day the build's factor (our close / NSE's raw close) changes, i.e. the stock's last
+    action applied (NaT if none), and the first and last days NSE's raw close covers it.
+
+    A day NSE did not deal in the stock (a BSE-filled cell, a gap) has no factor and is skipped; a change is dated
+    to the next day both are held. A hand correction (notes.json) moves the factor for its day too.
+    """
+    cols = ours.columns.intersection(raw.columns)
+    f = np.log(ours[cols].astype("float64") / raw[cols].reindex(ours.index))
+    f = f.where(np.isfinite(f))
+    step = f.ffill().diff().abs() > ACTION_STEP
+    return pd.DataFrame({
+        "last_action": step.apply(lambda s: s.index[s.to_numpy()].max() if s.any() else pd.NaT),
+        "raw_first": f.apply(lambda s: s.first_valid_index()),
+        "raw_last": f.apply(lambda s: s.last_valid_index()),
+    })
+
+
+def levels(ours: pd.DataFrame, ref: pd.DataFrame, actions: pd.DataFrame | None = None) -> pd.DataFrame:
     """Per stock: common days, and the share within 2% and 5% of the reference.
 
     A reference is a snapshot: a split, bonus or consolidation after its last day
@@ -74,9 +98,13 @@ def levels(ours: pd.DataFrame, ref: pd.DataFrame) -> pd.DataFrame:
 
     Only a reference whose last close for the stock is before ours can be a snapshot
     taken before an action: one that runs to our last close and sits on a clean ratio
-    is a level fault and is scored as one (S264 C10-013). The report has no action
-    list, so an older snapshot is still given the ratio whether or not an action fell
-    after it.
+    is a level fault and is scored as one (S264 C10-013). With `actions` (last_actions
+    on the build's raw pack), the ratio is given only where the reference's last close
+    is before the stock's last action: a stock whose whole history sits on a clean ratio
+    with no action after the snapshot is a level fault (a wrong split applied to all of
+    it). Where the raw closes do not cover the stock from the reference's last close to
+    ours (a rename, a BSE-filled end), or no `actions` are given, the action is not
+    checked and the ratio is given as before; `action_checked` says which.
     """
     cols = ours.columns.intersection(ref.columns)
     a, b = ours[cols].align(ref[cols], join="inner")
@@ -84,6 +112,7 @@ def levels(ours: pd.DataFrame, ref: pd.DataFrame) -> pd.DataFrame:
     n = lr.notna().sum()
     med = lr.median()
     after = pd.Series("", index=lr.columns, dtype=object)
+    checked = pd.Series(False, index=lr.columns)
     for c in lr.columns:
         m = med[c]
         if not np.isfinite(m) or abs(m) <= np.log(1.02) or n[c] == 0:
@@ -91,6 +120,12 @@ def levels(ours: pd.DataFrame, ref: pd.DataFrame) -> pd.DataFrame:
         ref_last, our_last = ref[c].last_valid_index(), ours[c].last_valid_index()
         if ref_last is None or our_last is None or ref_last >= our_last:
             continue
+        if actions is not None and c in actions.index:
+            act = actions.loc[c]
+            if pd.notna(act["raw_first"]) and act["raw_first"] <= ref_last and act["raw_last"] >= our_last:
+                checked[c] = True
+                if pd.isna(act["last_action"]) or act["last_action"] <= ref_last:
+                    continue   # no action after the snapshot: the ratio is ours, a level fault
         label = ratio_name(float(np.exp(m)))
         if label and ((lr[c] - m).abs() <= np.log(1.02)).sum() / n[c] >= 0.99:
             after[c] = label
@@ -104,6 +139,7 @@ def levels(ours: pd.DataFrame, ref: pd.DataFrame) -> pd.DataFrame:
         "first": lr.apply(lambda s: s.first_valid_index()),
         "last": lr.apply(lambda s: s.last_valid_index()),
         "after_reference": after,
+        "action_checked": checked,
     })
 
 
@@ -196,6 +232,8 @@ def main(argv=None) -> int:
     ap.add_argument("--no-confirm", action="append", default=[],
                     help="a reference whose own big moves never confirm ours (repeatable)")
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--raw-pack", type=Path, default=None,
+                    help="the build's nse_raw_pack.parquet (default: next to --ours, if there)")
     args = ap.parse_args(argv)
     args.out.mkdir(parents=True, exist_ok=True)
 
@@ -203,10 +241,20 @@ def main(argv=None) -> int:
     refs = {n: closes(Path(p)) for n, p in (r.split("=", 1) for r in args.ref)}
     summary: dict = {"stocks": int(ours.shape[1]), "sessions": int(ours.shape[0]),
                      "first": str(ours.index[0].date()), "last": str(ours.index[-1].date())}
+    raw_pack = args.raw_pack or args.ours.parent / "nse_raw_pack.parquet"
+    actions = None
+    if raw_pack.exists():
+        from src.loaders import nse_adjusted as na
+
+        pack = pd.read_parquet(raw_pack)
+        raw = na.wide(pack.assign(date=pd.to_datetime(pack["date"])))["close"]
+        raw.index = pd.DatetimeIndex(raw.index).normalize()
+        actions = last_actions(ours, raw)
+    summary["raw_pack"] = str(raw_pack) if actions is not None else None
 
     lv = []
     for name, ref in refs.items():
-        t = levels(ours, ref).assign(ref=name)
+        t = levels(ours, ref, actions).assign(ref=name)
         lv.append(t)
         good = t[t["days"] >= 60]
         days = int(good["days"].sum())
@@ -217,6 +265,9 @@ def main(argv=None) -> int:
             if days else None,
             "stocks_99pct_within_2pct": int((good["within_2pct"] >= 0.99).sum()),
             "after_reference": {k: v for k, v in good["after_reference"].items() if v},
+            # given the ratio without the action check (no raw pack, or raw closes not covering the span)
+            "after_reference_unchecked": sorted(k for k, v in good["after_reference"].items()
+                                                if v and not good.at[k, "action_checked"]),
         }
     pd.concat(lv).rename_axis("symbol").reset_index().to_csv(args.out / "levels.csv", index=False)
 

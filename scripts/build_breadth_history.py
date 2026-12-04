@@ -131,7 +131,7 @@ def main() -> int:
     bench = pd.to_numeric(bench, errors="coerce").dropna()
     # The 750's "ahead of the market" readings against Nifty Total Market (owner, 21 Nov 2026); they start a year
     # after its first session (Nov 2022). The Nifty 500 universe keeps the Nifty 500 (the signal tests, from 2010).
-    from src.ui.views.market_questions_view import total_market
+    from src.loaders.total_market import total_market
     benches = {"total_market": total_market(), "nifty500": bench}
     histories = {name: index_history(key, full) for name, key in UNIVERSES.items()}
     labels = {"total_market": "Nifty Total Market's closes (nse_total_market.csv, benchmark_indices.csv)",

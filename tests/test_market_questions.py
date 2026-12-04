@@ -347,9 +347,9 @@ def test_total_market_reads_the_packs_copy_when_the_repo_has_none(tmp_path, monk
     """S264 C09-026: total_market() tested the repository's file but read the pack's, so a pack-only copy was
     skipped."""
     from pathlib import Path
-    from src.ui.views import market_questions_view as mqv
+    from src.loaders import total_market as tmk   # its home since S264 C10-024; the view re-exports it
     missing, pack = tmp_path / "data" / "nse_total_market.csv", tmp_path / "pack.csv"
     pack.write_text("date,close\n1990-01-01,123.0\n", encoding="utf-8")
-    monkeypatch.setattr(mqv, "TOTAL_MARKET_CSV", missing)
-    monkeypatch.setattr(mqv, "_pack", lambda p: pack if Path(p) == missing else p)
-    assert mqv.total_market().loc[pd.Timestamp("1990-01-01")] == 123.0
+    monkeypatch.setattr(tmk, "TOTAL_MARKET_CSV", missing)
+    monkeypatch.setattr(tmk, "_pack", lambda p: pack if Path(p) == missing else p)
+    assert tmk.total_market().loc[pd.Timestamp("1990-01-01")] == 123.0

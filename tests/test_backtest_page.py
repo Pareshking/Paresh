@@ -11,6 +11,7 @@ import pytest
 
 from src.engine import backtest_page as bp
 from src.engine.metrics import max_drawdown
+from tests._synthetic import index_walk, walk
 
 ROOT = Path(__file__).resolve().parents[1]
 VIEW = ROOT / "src" / "ui" / "views" / "backtest_view.py"
@@ -34,10 +35,7 @@ def test_a_year_compounds_over_calendar_days():
 def test_the_engine_annualises_over_calendar_time_too():
     from src.engine.backtester import run_backtest
 
-    rng = np.random.default_rng(3)
-    idx = pd.bdate_range("2018-01-01", periods=900)
-    px = pd.DataFrame(100 * np.exp(np.cumsum(rng.normal(0.0004, 0.015, (900, 30)), axis=0)), index=idx,
-                      columns=[f"S{i}" for i in range(30)])
+    px = walk(900, 30, 3, start="2018-01-01", drift=0.0004, vol=0.015)
     bench = px.mean(axis=1)
     res = run_backtest("calendar_year_test", px, top_n=10, _benchmark_close=bench, backtest_months=24,
                        stateful_history=True)
@@ -61,6 +59,8 @@ def test_falls_are_separate_and_dated():
 
 
 def test_no_drawdown_formula_is_written_out_on_the_page():
+    """A ban on writing the formula anywhere in the two files, so it stays a scan of their source; the falls'
+    figures themselves are checked against metrics.max_drawdown above."""
     for path in (VIEW, ROOT / "src" / "engine" / "backtest_page.py"):
         assert "cummax" not in path.read_text(encoding="utf-8")
 
@@ -125,18 +125,19 @@ def test_short_books_are_counted_as_too_few_stocks_not_caps():
 
 # ── The page ──────────────────────────────────────────────────────────────────
 
+_BANNED = ("Largest fall", "largest fall", "Annualised", '"Alpha', "Alpha vs", "CAGR", "Strategy Net", "Ahead of the index",
+           "Worst fall", "Calmar", "Live system", "Personal closes", "Recommendation: 30", "@st.fragment",
+           "render_data_quality_footer", "Zero Look-Ahead")
+
+
 def test_one_name_one_unit_on_the_page():
-    """S173: the names the page used to mix are gone from its source; glossary 8 (owner, 23 Nov 2026): "Max drawdown", not "largest fall"."""
+    """S173: the names the page used to mix are gone from its source; glossary 8 (owner, 23 Nov 2026): "Max drawdown",
+    not "largest fall". A ban covers every branch of the page and two entries are code (a fragment, the old footer),
+    so it stays a scan of the source; the rendered pages are checked for the words too (the markers tests). The names
+    the page uses instead are read from the rendered page (S264 T01-014), not from the source."""
     src = VIEW.read_text(encoding="utf-8")
-    for banned in ("Largest fall", "largest fall", "Annualised", '"Alpha', "Alpha vs", "CAGR", "Strategy Net", "Ahead of the index",
-                   "Worst fall", "Calmar", "Live system", "Personal closes", "Recommendation: 30", "@st.fragment",
-                   "render_data_quality_footer", "Zero Look-Ahead"):
+    for banned in _BANNED:
         assert banned not in src, banned
-    # The two benchmark labels name the headline index (the Nifty 500, or the universe's own since 28 Nov 2026);
-    # the rendered default page still reads "Lead over the Nifty 500" (the markers test).
-    for name in ('"A year, compounded"', 'f"Lead over the {bm}"', '"Max DD"',
-                 '"Below its peak now"', 'f"Months ahead of the {bm}"', '"Days below its peak"'):
-        assert name in src, name
 
 
 def test_rebalance_line_reasons_in_plain_words():
@@ -149,10 +150,10 @@ def test_rebalance_line_reasons_in_plain_words():
 
 def _fake_run(n=900):
     idx = pd.bdate_range("2010-01-04", periods=n)
-    rng = np.random.default_rng(5)
-    eq = pd.Series(np.exp(np.cumsum(rng.normal(0.0006, 0.012, n))), index=idx)
+    rng = np.random.default_rng(5)          # one generator: the benchmark draws after the book
+    eq = index_walk(idx, rng, drift=0.0006, vol=0.012, level=1.0)
     eq.iloc[0] = 1.0
-    bench = pd.Series(np.exp(np.cumsum(rng.normal(0.0003, 0.01, n))) * 5000, index=idx)
+    bench = index_walk(idx, rng, drift=0.0003, vol=0.01, level=5000)
     monthly = pd.DataFrame({"Period Start": idx[::21], "Holdings": [20] * len(idx[::21])})
     monthly.loc[3, "Holdings"] = 10
     trades = pd.DataFrame({"Status": ["Closed"] * 3, "Symbol": ["A", "B", "C"], "Return %": [0.1, -0.02, 0.05],
@@ -185,12 +186,15 @@ def test_the_page_parts_carry_the_requirements_markers(monkeypatch):
     # Inline spans (the headline's verdict colour, S219 2) join their text; other tags break it.
     text = re.sub(r"<[^>]+>", " ", re.sub(r"</?span[^>]*>", "", html_of(bv.page_parts(f))))
     for marker in ("Backtest", "for the Nifty 500, before tax", "Price returns on both sides", "What was tested",
-                   "A year, compounded", "Lead over the Nifty 500", "points a year", "calendar time",
+                   "A year, compounded", "Lead over the Nifty 500", "Months ahead of the Nifty 500",
+                   "points a year", "calendar time",
                    "Why the Nifty 500 and not Nifty Total Market", "The two halves", "Show the table",
                    "Below its peak now", "Max DD", "Days below its peak", "Back at the peak",
                    "Month by month", "Survivorship", "Look-ahead", "Not checked", "Rules chosen after looking",
                    "only 10 stocks passed the rules", "Trades closed", "Median trade", "Portfolio", "Data to", "prices to"):
         assert marker.lower() in text.lower(), marker
+    for banned in _BANNED:
+        assert banned.strip('"') not in text, banned
     kinds = [p.kind for p in bv.page_parts(f) if hasattr(p, "kind")]
     assert kinds[:2] == ["btgrowth", "trows"]
 
@@ -214,8 +218,7 @@ def _universe_page(monkeypatch, key, name, index_from):
     res, bench = _fake_run()
     idx = res["equity_curve"].index
     ikey = bp.UNIVERSE_INDEX[key][0]
-    rng = np.random.default_rng(9)
-    u = pd.Series(np.exp(np.cumsum(rng.normal(0.0008, 0.011, len(idx)))) * 9000, index=idx)
+    u = index_walk(idx, 9, drift=0.0008, vol=0.011, level=9000)
     u = u[u.index >= pd.Timestamp(index_from)]
 
     class Store:
@@ -247,6 +250,8 @@ def test_a_universe_run_is_measured_against_its_own_index_with_the_nifty_500_bes
                    "Nifty 500"):
         assert marker.lower() in text.lower(), marker
     assert "Lead over the Nifty 500" not in text
+    for banned in _BANNED:
+        assert banned.strip('"') not in text, banned
     # The figures are the universe index's, not the Nifty 500's.
     eq = f["summary"]
     want = bp.summary(pd.Series(_fake_run()[0]["equity_curve"]), u)

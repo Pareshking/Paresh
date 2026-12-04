@@ -2,6 +2,11 @@
 
 This is read-only research. Nothing in the repo was edited.
 
+> **Later (4 Dec 2026, S264 X00-004):** this note describes the repo as it stood on 21 Nov.
+> `scripts/build_nse_index_prices.py` and its `r2_nse_index_prices.yml` job were retired on 22 Nov (#604, S168 c); `src/loaders/index_levels.py` was removed on 4 Dec (#776).
+> Every index's close, P/E, P/B and dividend yield now comes from NSE's daily all-indices file through `src/loaders/nse_indices.py` and `nse_indices.yml` (S168).
+> Where the sections below name those files as live, read them as history.
+
 Evidence used. Each item was fetched on 21 Nov 2026 unless another date is given:
 - **NSE Indices equity methodology** at niftyindices.com `/Methodology/Method_NIFTY_Equity_Indices.pdf`. The cover reads "November 2026" and the footer reads "20260821". It is cited below as **MD**.
 - **40 NSE Indices factsheets**, each dated "October 30, 2026", fetched from `/Factsheet/...`. Cited as **FS**. The list came from `/reports/index-factsheet`.

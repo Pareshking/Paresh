@@ -15,6 +15,7 @@ if PROJECT_ROOT not in sys.path:
 from src.engine.momentum import MomentumEngine
 from src.engine.portfolio import INV_VOL_WINDOW, apply_caps, inverse_volatility
 from src.engine.backtester import run_backtest
+from tests._synthetic import walk
 
 
 @pytest.fixture
@@ -27,15 +28,11 @@ def sample_market_data():
     #
     # 760 sessions because the backtest reports the last 6 COMPLETED months and
     # reserves a full 12-month formation window before them.
-    n_periods = 760
-    dates = pd.date_range("2022-01-01", periods=n_periods, freq="B")
     symbols = ["TCS", "INFY", "RELIANCE", "HDFCBANK", "ICICIBANK", "ITC"]
-    rng = np.random.default_rng(20260818)
-    drifts = np.linspace(0.0008, -0.0002, len(symbols))  # dispersion to rank on
-    steps = rng.normal(drifts, 0.012, (n_periods, len(symbols)))
-    prices = pd.DataFrame(
-        50.0 * np.exp(np.cumsum(steps, axis=0)), index=dates, columns=symbols
-    )
+    prices = walk(760, len(symbols), 20260818, start="2022-01-01",
+                  drift=np.linspace(0.0008, -0.0002, len(symbols)),  # dispersion to rank on
+                  vol=0.012, level=50.0, names=symbols)
+    dates = prices.index
     highs = prices * 1.01
     lows = prices * 0.99
     vols = pd.DataFrame(100000, index=dates, columns=symbols)

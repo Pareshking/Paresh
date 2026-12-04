@@ -227,7 +227,7 @@ def stale(q: Quarters | None) -> bool:
     consolidating (TATAELXSI's ends in Mar 2015, 3MINDIA's in Jun 2024) and reports standalone only."""
     if q is None or not q.rows:
         return False
-    newest = QUARTER_ENDS[-1] if QUARTER_ENDS else max(q.rows)
+    newest = QUARTER_ENDS[-1]   # never empty: the constant above, or the builder's quarter_ends(today) (12 or 13)
     return max(q.rows) < f"{int(newest[:4]) - 1}{newest[4:]}"
 
 
