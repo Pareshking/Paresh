@@ -37,6 +37,7 @@ FILES = {"nifty_50": "ind_nifty50list.csv", "nifty_next_50": "ind_niftynext50lis
 NOT_ON = {"nifty_1000": ("nsearchives",)}
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # src/ (http_headers), however the script is started
 from src.core.http_headers import GENERIC as UA  # noqa: E402
+from src.core.tickers import is_tradeable_symbol  # noqa: E402
 from src.engine.membership import coverage, members_on  # noqa: E402
 
 
@@ -52,13 +53,14 @@ def current_members(history: dict, index: str) -> set[str]:
     """
     entry = history["indices"][index]
     state = members_on(entry, coverage(entry)[1])
-    return {s for s in state if not s.startswith("DUMMY")}
+    # The live loader's and the membership store's filter (src/core/tickers.py), not a DUMMY test of its own.
+    return {s for s in state if is_tradeable_symbol(s)}
 
 
 def parse_symbols(raw: bytes) -> set[str]:
     rows = csv.DictReader(io.StringIO(raw.decode("utf-8-sig", errors="replace")))
     out = {(r.get("Symbol") or "").strip() for r in rows}
-    return {s for s in out if s and not s.startswith("DUMMY")}
+    return {s for s in out if is_tradeable_symbol(s)}
 
 
 def fetch(url: str, tries: int = 4, session=requests) -> bytes:

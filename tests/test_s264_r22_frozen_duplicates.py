@@ -211,9 +211,9 @@ def test_one_calendar_month_return_and_one_rights_factor():
 
 
 # ---- C10-042 / C11-023: the scripts replay the ledger with membership.members_on ----------------------------------
-_LEDGER = {"baseline": {"date": "2026-01-01", "symbols": ["A", "B", "DUMMY1"]},
-           # A change that both adds and removes C: the two old replays read C in, members_on reads it out.
-           "changes": [{"date": "2026-02-02", "added": ["C"], "removed": ["A", "C"]}]}
+_LEDGER = {"baseline": {"date": "2026-01-01", "symbols": ["AAA", "BBB", "DUMMY1"]},
+           # A change that both adds and removes CCC: the two old replays read CCC in, members_on reads it out.
+           "changes": [{"date": "2026-02-02", "added": ["CCC"], "removed": ["AAA", "CCC"]}]}
 
 
 def test_anchor_check_replays_the_ledger_as_the_backtest_does():
@@ -221,7 +221,7 @@ def test_anchor_check_replays_the_ledger_as_the_backtest_does():
     from src.engine.membership import members_on
 
     history = {"indices": {"x": _LEDGER}}
-    assert check_index_anchor.current_members(history, "x") == {"B"}
+    assert check_index_anchor.current_members(history, "x") == {"BBB"}
     assert check_index_anchor.current_members(history, "x") == members_on(_LEDGER, "2026-02-02") - {"DUMMY1"}
 
 
@@ -232,7 +232,7 @@ def test_symbol_map_replays_the_ledger_as_the_backtest_does():
     history = {"indices": {"x": _LEDGER}, "aliases": {}}
     for on in ("2025-12-31", "2026-01-01", "2026-02-01", "2026-02-02", "2027-01-01"):
         assert index_symbol_map.members(history, "x", on) == members_on(_LEDGER, on), on
-    assert index_symbol_map.members(history, "x", "2026-02-02") == {"B", "DUMMY1"}
+    assert index_symbol_map.members(history, "x", "2026-02-02") == {"BBB", "DUMMY1"}
 
 
 # ---- C12-016: freeze_bundle publishes through a library, not a script ---------------------------------------------
