@@ -292,9 +292,11 @@ def _map_need() -> dict:
 
 
 def test_the_map_sends_the_warm_up_it_uses(monkeypatch):
-    # The same as the page's old Math.round(span * 0.8) for every span it offers.
-    assert _map_need() == {n: round(n * 0.8) for n in sector_breadth.EMA_SPANS} == {20: 16, 50: 40, 100: 80, 200: 160}
-    monkeypatch.setattr(sv.sp, "ma_warmup", lambda n: n + 1)
+    # The page's old Math.round(span * 0.8) for every span but the 50D, which asks the ranking's 30 prints
+    # (breadth.ema_warmup, S264 C05-017).
+    assert _map_need() == {20: 16, 50: 30, 100: 80, 200: 160}
+    assert {n: round(n * 0.8) for n in sector_breadth.EMA_SPANS if n != 50} == {20: 16, 100: 80, 200: 160}
+    monkeypatch.setattr(sv.sp, "ema_warmup", lambda n: n + 1)
     assert _map_need() == {20: 21, 50: 51, 100: 101, 200: 201}     # the page follows the warm-up the share uses
     lmap = (ROOT / "static" / "dash_charts.js").read_text(encoding="utf-8")
     lmap = lmap[lmap.index("R.lmap ="):lmap.index("R.stable =")]
@@ -461,5 +463,6 @@ def test_drift_report_follows_the_parity_audits_tolerance(monkeypatch):
 
 def test_sector_leadership_warm_up_is_breadths():
     src = (ROOT / "src" / "engine" / "sector_breadth.py").read_text(encoding="utf-8")
-    assert "min_periods=ma_warmup(span)" in src and "span * 0.8" not in src
+    assert "min_periods=ema_warmup(span)" in src and "span * 0.8" not in src
     assert [breadth.ma_warmup(n) for n in (4, 20, 50)] == [5, 16, 40]
+    assert [breadth.ema_warmup(n) for n in (20, 50, 200)] == [16, 30, 160], "the 50D asks the ranking's 30 (C05-017)"
