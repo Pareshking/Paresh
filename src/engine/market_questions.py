@@ -22,6 +22,7 @@ from dataclasses import dataclass, field
 import numpy as np
 import pandas as pd
 
+from src.engine import metrics
 from src.engine import peer_index as pi
 from src.engine.breadth import ma_warmup
 
@@ -143,7 +144,7 @@ def history_stats(series: pd.Series | None, now: float | None) -> tuple | None:
     if len(s) < 200 and not (len(s) >= 12 and isinstance(s.index, pd.DatetimeIndex)
                              and (s.index[-1] - s.index[0]).days >= 330):
         return None
-    pct = float((s <= now).mean() * 100)
+    pct = metrics.percentile(s, now)        # strictly below; ties count for neither side (S264 C09-028)
     return (float(s.min()), float(s.quantile(0.25)), float(s.quantile(0.75)), float(s.max()),
             pct, pd.Timestamp(s.index[0]) if isinstance(s.index, pd.DatetimeIndex) else None)
 

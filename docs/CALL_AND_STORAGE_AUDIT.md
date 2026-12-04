@@ -41,7 +41,7 @@ another workflow, so the cron alone is not the number.
 | Workflow | Cron (UTC) | Cron says /day | Measured runs/day | External resources it fetches |
 |---|---|---|---|---|
 | `daily_sync` | `30 17 * * 1-5`, + after `screener_sync` (02:00 dropped 24 Nov 2026, S225 (8)) | 1.71 | **2.57** | niftyindices 6 constituent CSVs (**×17 requests**, below; one each since C5, 11 Nov), and since 21 Nov the Nifty 1000 list (recorded, not ranked; one request); NSE PR bundle (`--recent 3`) and again in `build_benchmarks --update`; screener.in (`classify_missing`); TradingView scanner; R2 (publish ×2, `nse_collect`); release `rankings*.parquet` upload; release packs **only** when a Nano Cap member is missing (exit 3) |
-| `r2-historical-evidence-bootstrap` | `15 20 * * *` + after `daily_sync` + push on `data/indices/**` | 1 | **3.50** | R2 only: **17 `r2_publish.py` invocations per run** |
+| `r2-historical-evidence-bootstrap` (retired 4 Dec 2026, S264 C12-010) | `15 20 * * *` + after `daily_sync` + push on `data/indices/**` | 1 | **3.50** | R2 only: **17 `r2_publish.py` invocations per run** |
 | `r2_ranking_archive` | `45 20 * * *` + after `daily_sync` + push | 1 | **3.79** | release `rankings.parquet`; R2 publish + audit |
 | `r2_market_cap_history` | `00 20 * * *` + after `daily_sync` | 1 | **3.50** | R2 only (publish ×2, audit) |
 | `nse_collect` | `41 12`, `41 14`, `11 16` (Mon–Fri), `41 3` daily | 2.14 | **3.57** (2.64 scheduled) | release `screener_prices.parquet` **every run**; NSE PR bundle per day R2 lacks; R2 (full pointer listing ×2–3, publish per table) |
@@ -63,7 +63,7 @@ another workflow, so the cron alone is not the number.
 | `bse_daily` | `30 20 * * 5` | 0.14 | **0.14** | bseindia bhavcopy per new session; release `bse_daily.parquet`; R2 |
 | `r2_retention` | `17 3 * * 0` | 0.14 | **0.14** | R2 only |
 | `r2_recovery_audit` | `47 3 * * 1` | 0.14 | **0.14** | R2 only (whole bucket; 31–38 min, TODO A3) |
-| `weekly_full_sync` | manual only (schedule dropped 24 Nov 2026, S225 (2)) | 0.14 | **0.14** | as `daily_sync` step 1–2: niftyindices ×11 |
+| `weekly_full_sync` (retired 4 Dec 2026, S264 T04-018) | manual only (schedule dropped 24 Nov 2026, S225 (2)) | 0.14 | **0.14** | as `daily_sync` step 1–2: niftyindices ×11 |
 | `nse_history_import` | `13 21 2 * *` | 0.03 | 0.07 | NSE corporate-action list (one request a year per board); R2 |
 | `nse_history_audit` | `37 22 3 * *` | 0.03 | 0.07 | R2 |
 | `momentum_health` | `23 6 2-6 * *` | 0.16 | 0 scheduled | release assets |
@@ -181,7 +181,7 @@ two bookkeeping objects per revision, 9.5 MB in all.
 
 1. `scratch/bse_bhavcopy_2026-10-03/` — 1,221.8 MiB, 39% of the bucket, already
    decided (S34), waiting only on "NSE and BSE are aligned".
-2. The **daily evidence bootstrap**. `r2-historical-evidence-bootstrap` fires
+2. The **daily evidence bootstrap** (retired 4 Dec 2026, S264 C12-010; its stored revisions stay). `r2-historical-evidence-bootstrap` fired
    3.5× a day and publishes 17 datasets each time: 6 `indices/constituents/*`,
    6 `indices/membership/*`, `universes/point_in_time`,
    `classifications/tv_history`, `trading_sessions/confirmed`,
@@ -226,7 +226,7 @@ Release assets with no live reader, or only a stale one:
   PR), and only as a trading-day **calendar**; `data/nse_trading_days.json`
   holds the same fact.
 
-Artifact retention is unset in `canonical_parity`, `decile_research`,
+Artifact retention is unset in `canonical_parity`, `decile_research` (retired 4 Dec 2026),
 `nse_compare`, `nse_sample_check`, `stage4b-independent-validation`,
 `v1-cold-start-probe`, `v1-full-validation` and `v1-production-qa` (90-day
 default); it is set in `bse_bhavcopy_r2` (14), `nse_long_prices` (14),
@@ -237,7 +237,7 @@ default); it is set in `bse_bhavcopy_r2` (14), `nse_long_prices` (14),
 
 | # | Change | Saves per day | Where |
 |---|---|---|---|
-| 1 | **Done, 10 Nov.** Every publish in `r2-historical-evidence-bootstrap` passes `--skip-if-published`: the dataset's `as_of` pointer is read (a HEAD and a small GET) and a run whose content hash is already there writes nothing. The triggers are kept — the chain off `daily_sync` is a contract (`tests/test_workflow_sequence.py`) — and a re-run after a data fix still publishes | **~380 of the ~425 R2 operations** (two cheap calls per skipped dataset remain); the 2.5 extra runs still start, so the runner minutes are unchanged | `.github/workflows/r2-historical-evidence-bootstrap.yml`, `scripts/r2_publish.py`, `tests/test_r2_publish_call_budget.py` |
+| 1 | **Done, 10 Nov.** Every publish in `r2-historical-evidence-bootstrap` passes `--skip-if-published`: the dataset's `as_of` pointer is read (a HEAD and a small GET) and a run whose content hash is already there writes nothing. The triggers are kept — the chain off `daily_sync` is a contract (`tests/test_workflow_sequence.py`) — and a re-run after a data fix still publishes | **~380 of the ~425 R2 operations** (two cheap calls per skipped dataset remain); the 2.5 extra runs still start, so the runner minutes are unchanged | `.github/workflows/r2-historical-evidence-bootstrap.yml` (retired 4 Dec 2026, S264 C12-010), `scripts/r2_publish.py`, `tests/test_r2_publish_call_budget.py` |
 | 2 | Delete `scratch/bse_bhavcopy_2026-10-03/` once NSE and BSE are aligned (S34) | one-off **1,221.8 MiB, 39% of the bucket** | by hand / `r2_retention` |
 | 3 | **Done, 10 Nov.** `retention-days: 14` on `v1-production-qa`'s evidence upload | holds ~1,062 MB → ~100 MB after it settles; no daily call change | `.github/workflows/v1-production-qa.yml` |
 | 4 | **Done, 10 Nov.** `_verify_publication` checks the manifest and pointer contract only; the payload's read-back is `put_file(verify=True)`'s, which runs *before* a manifest or pointer names the object. One publish: 9 calls → **7** (`PutObject x3 GetObject x3 HeadObject x1`), one whole-payload GET | **~162 R2 calls**, and a second full read-back of every payload (350.7 MB on the monthly BSE publish, 36.8 MB a night on SS) | `scripts/r2_publish.py`, `tests/test_r2_publish_call_budget.py` |

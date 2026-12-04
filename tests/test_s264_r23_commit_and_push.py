@@ -17,7 +17,7 @@ SCRIPTS = ("commit_and_push.sh", "resolve_rebase_conflict.sh", "merge_actions_lo
 WORKFLOWS = ROOT / ".github" / "workflows"
 CALLERS = ["backtest_reference", "daily_sync", "fii_dii", "momentum_health", "monthly_track_record", "nsdl_fpi",
            "nse_classification", "nse_indices", "nse_long_prices", "nse_prices_backfill", "nse_reference_sync",
-           "results_calendar", "screener_earnings", "screener_sync", "weekly_full_sync"]
+           "results_calendar", "screener_earnings", "screener_sync"]   # weekly_full_sync retired 4 Dec 2026 (T04-018)
 
 
 def _git(repo: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess:

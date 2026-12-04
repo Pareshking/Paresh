@@ -28,8 +28,9 @@ freeze_revision; every month frozen so far has its stored book (3 Dec 2026).
 
 The replay runs TODAY's code (src/engine/backtester.run_backtest) on those
 inputs, not the code that froze the month. An argument the bundle does not
-record takes today's default: fill_rule_from, for one, is not recorded, so it
-is rebalance_calendar.LAST_SESSION_FILL_FROM as the code stands. The bundle's
+record takes today's default: fill_rule_from, for one, is recorded only in
+bundles frozen after 4 Dec 2026 (S264 D2-002); an earlier bundle replays on
+rebalance_calendar.LAST_SESSION_FILL_FROM as the code stands. The bundle's
 code_sha is not compared with HEAD, and its `config` and `screener_store`
 members are kept as evidence but not read here. So a PASS says today's code
 reproduces the month; a FAIL can be a code change as well as a data change.

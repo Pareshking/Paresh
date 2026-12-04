@@ -27,7 +27,6 @@ def _on(doc: dict) -> dict:
 CHAINS = {
     "daily_sync.yml": "Screener daily price sync (overnight)",          # re-rank the new store
     "r2_observed_trading_sessions.yml": "Screener daily price sync (overnight)",
-    "r2-historical-evidence-bootstrap.yml": "Daily NSE Momentum Data Sync",
     "nse_long_prices.yml": "Daily NSE Momentum Data Sync",              # tonight's session, then breadth
 }
 
@@ -83,25 +82,6 @@ def test_the_sunday_retention_run_applies_its_own_plan_then_audits():
     assert "steps.plan.outputs.count" in apply["env"]["EXPECT"]
     assert "--expect-deletes" in apply["run"]
     assert audit["if"] == "${{ steps.apply.outcome == 'success' }}"
-
-
-def test_the_evidence_bootstrap_passes_the_skip_on_every_publish():
-    """Every R2 publish of the evidence bootstrap skips what is already published. It is about a workflow, so it
-    lives with the other workflow tests. (Its old note that PyYAML was not in requirements.txt went stale when
-    pyyaml==6.0.4 was pinned there; S264 T04-020.)"""
-    root = Path(__file__).resolve().parents[1]
-    doc = yaml.safe_load(
-        (root / ".github/workflows/r2-historical-evidence-bootstrap.yml")
-        .read_text(encoding="utf-8")
-    )
-    runs = [
-        str(step.get("run", ""))
-        for step in doc["jobs"]["bootstrap"]["steps"]
-        if "scripts/r2_publish.py" in str(step.get("run", ""))
-    ]
-    assert len(runs) == 6   # market_caps/nse_snapshot retired 24 Nov 2026 (S224 (d))
-    for run in runs:
-        assert run.count("scripts/r2_publish.py") == run.count("--skip-if-published")
 
 
 def test_the_nightly_long_build_is_the_cheap_one():

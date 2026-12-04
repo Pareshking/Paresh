@@ -20,7 +20,6 @@ on:
       - Screener earnings (weekly, Saturday)
       - Screener daily price sync (overnight)
       - NSE reference feeds sync
-      - Weekly Full Sync (Friday night)
     types: [completed]
   push:
     branches: [main]

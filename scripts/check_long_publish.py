@@ -8,16 +8,18 @@ Owner, 2026-10-07: the data built over weeks must not be lost to a bad run.
 sessions (an R2 read failing, a dispatch with a later `since`) would replace
 the full file. Run before the upload; exit 1 refuses it.
 
-The close file and the raw pack must be in --old, unless --first-build says
-there is nothing published yet. The workflow fills --old with
-`gh release download ... || echo`, so a failed download used to leave --old
-empty, and an empty --old passed (S264 C10-043).
+All four files the publish replaces must be in --old (the close and value
+files, the raw and actions packs), unless --first-build says there is nothing
+published yet. The workflow fills --old with `gh release download ... || echo`,
+so a failed download used to leave --old without the file, and the check on it
+passed; the value file and the actions pack were not downloaded at all
+(S264 C10-043; owner, 4 Dec 2026: the size step downloads them too).
 
 Checks, new against old:
   the close file starts on the same first session or earlier, and ends no earlier;
   it holds at least as many sessions, and symbols to within SYMBOL_SLACK;
   the raw pack holds at least as many rows and sessions;
-  the value file and the actions pack, when --old holds them, are no smaller.
+  the value file holds as many sessions and symbols, the actions pack as many rows.
 """
 
 from __future__ import annotations
@@ -31,7 +33,7 @@ import pyarrow.parquet as pq
 
 CLOSE, PACK = "nse_long_close.parquet", "nse_raw_pack.parquet"
 VALUE, ACTIONS = "nse_long_value.parquet", "nse_actions_pack.parquet"
-REQUIRED_OLD = (CLOSE, PACK)
+REQUIRED_OLD = (CLOSE, PACK, VALUE, ACTIONS)
 SYMBOL_SLACK = 0.01          # a few symbols may leave when a rename is joined
 
 
@@ -68,7 +70,7 @@ def problems(new: Path, old: Path, first_build: bool = False) -> list[str]:
         if n["rows"] < o["rows"] or n["sessions"] < o["sessions"]:
             out.append(f"raw pack has {n['rows']:,} rows / {n['sessions']} sessions, "
                        f"the published one {o['rows']:,} / {o['sessions']}")
-    # Uploaded with the close file and replaced with it, so held to the same rule when --old has them.
+    # Uploaded with the close file and replaced with it, so held to the same rule.
     if (old / VALUE).exists():
         if not (new / VALUE).exists():
             out.append(f"no {VALUE} was built, and one is published")

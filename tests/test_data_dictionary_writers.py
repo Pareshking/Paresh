@@ -25,7 +25,7 @@ def test_the_subjects_are_read_from_the_workflows():
     assert dd.BOT_SUBJECTS["automated daily NSE index & classification sync"] == "daily_sync"
     assert dd.BOT_SUBJECTS["Screener earnings, weekly"] == "screener_earnings"
     assert dd.BOT_SUBJECTS["freeze closed month(s)"] == "monthly_track_record"
-    assert len(dd.BOT_SUBJECTS) >= 15
+    assert len(dd.BOT_SUBJECTS) >= 14       # 15 until weekly_full_sync.yml was retired, 4 Dec 2026 (S264 T04-018)
 
 
 def test_every_bot_subject_is_one_a_workflow_commits():
@@ -116,3 +116,10 @@ def test_every_committed_data_file_has_a_row_and_every_row_a_file():
 def test_the_listing_reads_the_dictionarys_rows():
     text = "| File | Rows |\n|---|---|\n| `data/a.csv` | 3 |\n| `data/b/c.json` | 2 keys |\nnot `data/d.csv`\n"
     assert dd.listed_files(text) == {"data/a.csv", "data/b/c.json"}
+
+
+def test_a_retired_workflows_commits_keep_its_name():
+    """S264 T04-018 (4 Dec): weekly_full_sync.yml is gone, but its commits are still in the 60-day window."""
+    assert "weekly_full_sync" not in dd.BOT_SUBJECTS.values()
+    log = "github-actions[bot]|chore(data): weekly full sync findings [skip ci]\n"
+    assert dd.history_writer("data/indices_sync_meta.json", log) == "the retired weekly_full_sync (1 commits)"

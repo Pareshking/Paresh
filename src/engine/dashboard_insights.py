@@ -26,6 +26,7 @@ import numpy as np
 import pandas as pd
 
 # The one window return (S264 C02-004); every call here asks for a percent.
+from src.engine import metrics
 from src.engine.peer_index import window_return
 # The one calendar-month return, the track record's (S264 C05-042). It gives fractions and
 # measures the first month from the series' first close, so it is not re-exported under this
@@ -210,10 +211,11 @@ class Signal:
 
 
 def percentile_of(history: pd.Series, value: float | None) -> tuple[float | None, str | None]:
+    """Today's percentile in its record (`metrics.percentile`, strictly below) and the month the record starts."""
     h = history.dropna()
     if value is None or h.empty:
         return None, None
-    return float((h < value).mean() * 100), f"{h.index[0]:%b %Y}"
+    return metrics.percentile(h, value), f"{h.index[0]:%b %Y}"
 
 
 def trail_of(series: pd.Series, as_of: pd.Timestamp) -> list[float | None]:
@@ -567,7 +569,6 @@ class MomentumLag:
 def momentum_lag(spreads: pd.DataFrame, min_depth: float = 10.0) -> MomentumLag | None:
     """The relative line top 100 / Nifty 500 from momentum_health.csv's monthly returns, and
     every fall from a peak deeper than `min_depth` %, with the month it got back."""
-    from src.engine import metrics
     d = spreads.dropna(subset=["top", "nifty500"]).sort_values("month")
     if len(d) < 13:
         return None

@@ -214,10 +214,10 @@ def _already_published(
     the object and the revision manifest the pointer names are still in R2.
 
     Four cheap calls (three HEADs and a small GET) in place of the nine a
-    publication costs. Jobs that fire several times a day on unchanged data
-    (`r2-historical-evidence-bootstrap`: 3.5 runs x 17 datasets, ~425 R2
-    operations a day that store nothing - docs/CALL_AND_STORAGE_AUDIT.md, C1)
-    pass ``--skip-if-published``. A genuine re-run after a data fix changes
+    publication costs. Jobs that fire on unchanged data pass
+    ``--skip-if-published`` (it was written for the evidence bootstrap, retired
+    4 Dec 2026: 3.5 runs x 17 datasets, ~425 R2 operations a day that stored
+    nothing - docs/CALL_AND_STORAGE_AUDIT.md, C1). A genuine re-run after a data fix changes
     the bytes, so the revision SHA changes and nothing is skipped.
     """
     if not archive.exists(current_key):

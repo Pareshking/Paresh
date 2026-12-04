@@ -6,9 +6,10 @@ scripts -- always as `curve / curve.cummax() - 1`. src/engine/metrics.py now
 holds it once. These tests pin the formula and check that no module takes a
 running peak (`.cummax`, numpy's `maximum.accumulate`) outside it, except the
 uses listed in RUNNING_PEAKS_ALLOWED, each with its reason, so another copy
-with a different peak basis cannot creep in unnoticed. One listed use is a
-drawdown: the Screener's Max DD 1M-12M in momentum.py, kept as written (it is
-not bit-identical to the helper) and pinned to the helper's value instead.
+with a different peak basis cannot creep in unnoticed. The Screener's Max DD
+1M-12M in momentum.py was the last copy; it calls the helper since 4 Dec 2026
+(S264 C05-006, owner-approved: 52,479 figures compared, the largest change
+7.63e-6 points).
 
 They do NOT claim those figures are equal: the record's is struck on
 month-end values and Portfolio's "Max drawdown, daily" on daily closes, which
@@ -77,14 +78,6 @@ RUNNING_PEAKS_ALLOWED = {
         "research (S243 D3): a holding's fall from its high since the fill, the trailing-stop trigger studied",
     ("scripts/research/exit_rules.py", "replay", "np.maximum.accumulate"):
         "research: a trailing stop's reference, the high since the fill",
-    # A drawdown written out on purpose.
-    ("src/engine/momentum.py", "MomentumEngine._precompute_signals", "period_close.cummax"):
-        "the Screener's Max DD 1M-12M, in percent per stock, as (close - peak) / peak with a peak "
-        "of 0 read as no value. metrics.drawdown's close / peak - 1 is the same statistic but not "
-        "the same bits: on 2 Dec 2026 it differed in the last place for 30-80% of stocks "
-        "(data/former_member_prices.parquet, the index levels, a simulated panel; at most "
-        "1.4e-14 points). Not provably identical, so the published figure stays as it is "
-        "unless the owner decides (S264 T01-024); its value is pinned to the helper below",
 }
 
 # Where code that could take a running peak lives (tests excluded: they may write one out).
@@ -157,9 +150,8 @@ def test_the_guard_finds_a_copy_however_it_is_written(tmp_path, planted):
 
 
 def test_the_screeners_max_dd_is_the_helpers_drawdown_on_the_same_window():
-    """The listed copy in momentum.py is the same statistic as metrics.drawdown: the
-    fall from the window's own running peak, in percent. Equal to 1e-9 points, so a
-    change of peak basis or window there fails here."""
+    """momentum.py's Max DD is metrics.drawdown on the window's closes, in percent: the fall from the
+    window's own running peak. Equal to 1e-9 points, so a change of peak basis or window there fails here."""
     from src.core.config import MOMENTUM_WINDOWS
     from src.engine.calendar_momentum import calendar_start_positions, latest_as_of_date
     from src.engine.momentum import MomentumEngine
@@ -185,7 +177,10 @@ def test_the_screeners_max_dd_is_the_helpers_drawdown_on_the_same_window():
 
 
 def test_the_engine_calls_the_helper():
-    for func in (track_record.summary_stats, book_risk._drawdown):
-        names = {n.func.id for n in ast.walk(ast.parse(inspect.getsource(func).lstrip()))
-                 if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)}
+    from src.engine.momentum import MomentumEngine
+    for func in (track_record.summary_stats, book_risk._drawdown, MomentumEngine._precompute_signals):
+        # `drawdown(...)` or `metrics.drawdown(...)`
+        names = {n.func.id if isinstance(n.func, ast.Name) else n.func.attr
+                 for n in ast.walk(ast.parse(inspect.getsource(func).lstrip()))
+                 if isinstance(n, ast.Call) and isinstance(n.func, (ast.Name, ast.Attribute))}
         assert names & {"drawdown", "max_drawdown"}, func.__name__

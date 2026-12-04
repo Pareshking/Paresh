@@ -124,7 +124,8 @@ def test_the_benchmark_loader_reads_the_committed_file_not_yahoo():
     assert callable(price_loader.fetch_benchmark_history)
 
 
-@pytest.mark.parametrize("workflow", ["daily_sync.yml", "weekly_full_sync.yml"])
+# weekly_full_sync.yml was the second sync workflow until it was retired on 4 Dec 2026 (S264 T04-018).
+@pytest.mark.parametrize("workflow", ["daily_sync.yml"])
 def test_the_sync_workflows_publish_no_yahoo_price_file(workflow):
     text = (ROOT / ".github" / "workflows" / workflow).read_text(encoding="utf-8")
     for asset in ("prices_full.parquet", "prices_snapshot.parquet", "prices_extra.parquet",

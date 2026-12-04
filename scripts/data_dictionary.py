@@ -49,6 +49,9 @@ def bot_subjects() -> dict[str, str]:
 
 
 BOT_SUBJECTS = bot_subjects()
+# A retired workflow's commits stay in the 60-day window after its file is gone, so its subject is kept
+# here to name it; without it the dictionary read "a job (chore(data): weekly full sync findings [)".
+RETIRED_SUBJECTS = {"weekly full sync findings": "the retired weekly_full_sync"}   # S264 T04-018, 4 Dec 2026
 HISTORY_SINCE = "60 days ago"
 HISTORY_DAYS = 60
 UNCHANGED = "not changed in 60 days"
@@ -99,7 +102,8 @@ def history_writer(path: str, log: str | None = None) -> str | None:
     for line in filter(None, log.splitlines()):
         author, _, subject = line.partition("|")
         if author.startswith("github-actions"):
-            job = next((j for k, j in BOT_SUBJECTS.items() if k in subject), "a job (" + subject[:40] + ")")
+            job = next((j for k, j in (*BOT_SUBJECTS.items(), *RETIRED_SUBJECTS.items()) if k in subject),
+                       "a job (" + subject[:40] + ")")
             jobs[job] = jobs.get(job, 0) + 1
         else:
             prs += 1

@@ -802,6 +802,9 @@ immutable R2 publisher. It includes constituent snapshots, point-in-time
 membership, sparse confirmed-session evidence, an initial NSE market-cap snapshot,
 and corporate-action evidence with provenance.
 
+Its nightly job (`r2-historical-evidence-bootstrap.yml`) was retired by the owner on 4 Dec 2026 (S264 C12-010):
+nothing in the app read the set. The stored revisions stay, and the script can still be run by hand.
+
 The 10Y Screener price archive is also published and has passed a real production
 R2 verification gate.
 

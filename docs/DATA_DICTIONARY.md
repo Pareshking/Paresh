@@ -20,14 +20,14 @@ change, from a clone with that history; do not edit by hand. What each dataset m
 | `data/former_member_prices.parquet` | 540 | wide: 392 columns (3MINDIA, AARTIDRUGS, ACCELYA, ...) | `index` 2024-09-30 to 2026-12-03 | monthly_track_record |
 | `data/indices/ind_nanocap_list.csv` | 426 | Company Name, Industry, Symbol, Series, ISIN Code, MarketCapCr |  | daily_sync (2 commits) |
 | `data/indices/ind_nifty1000_list.csv` | 1,000 | Company Name, Industry, Symbol, Series, ISIN Code |  | daily_sync (1 commits) |
-| `data/indices/ind_nifty50list.csv` | 50 | Company Name, Industry, Symbol, Series, ISIN Code |  | not changed in 60 days (daily_sync, weekly_full_sync stage all of `data/`) |
+| `data/indices/ind_nifty50list.csv` | 50 | Company Name, Industry, Symbol, Series, ISIN Code |  | not changed in 60 days (daily_sync stage all of `data/`) |
 | `data/indices/ind_niftymicrocap250_list.csv` | 251 | Company Name, Industry, Symbol, Series, ISIN Code |  | daily_sync (9 commits) |
 | `data/indices/ind_niftymidcap150list.csv` | 150 | Company Name, Industry, Symbol, Series, ISIN Code |  | daily_sync (1 commits) |
-| `data/indices/ind_niftynext50list.csv` | 50 | Company Name, Industry, Symbol, Series, ISIN Code |  | not changed in 60 days (daily_sync, weekly_full_sync stage all of `data/`) |
+| `data/indices/ind_niftynext50list.csv` | 50 | Company Name, Industry, Symbol, Series, ISIN Code |  | not changed in 60 days (daily_sync stage all of `data/`) |
 | `data/indices/ind_niftysmallcap250list.csv` | 251 | Company Name, Industry, Symbol, Series, ISIN Code |  | daily_sync (2 commits) |
 | `data/indices/ind_niftytotalmarket_list.csv` | 752 | Company Name, Industry, Symbol, Series, ISIN Code |  | daily_sync (11 commits) |
-| `data/indices_sync_meta.json` | 10 keys | last_synced, timestamp, total_stocks, indices, last_attempt, last_attempt_timestamp, last_attempt_fetched, last_attempt_errors, last_attempt_ok, local_csv_fetched |  | daily_sync (157 commits), weekly_full_sync (7 commits); also 1 by pull request |
-| `data/membership_history.freeze.json` | 5 keys | frozen_through, sha256, indices, changelog, note |  | not changed in 60 days (daily_sync, weekly_full_sync stage all of `data/`) |
+| `data/indices_sync_meta.json` | 10 keys | last_synced, timestamp, total_stocks, indices, last_attempt, last_attempt_timestamp, last_attempt_fetched, last_attempt_errors, last_attempt_ok, local_csv_fetched |  | daily_sync (157 commits), the retired weekly_full_sync (7 commits); also 1 by pull request |
+| `data/membership_history.freeze.json` | 5 keys | frozen_through, sha256, indices, changelog, note |  | not changed in 60 days (daily_sync stage all of `data/`) |
 | `data/membership_history.json` | 9 keys | schema_version, indices, index, baseline, changes, aliases, caveats, symbol_changes, adjustments_applied |  | daily_sync (9 commits); also 3 by pull request |
 | `data/membership_notices.json` | 7 keys | index, source, note, known_unexplained, symbol_aliases, notices, placeholder_notices |  | pull requests only (1 in 60 days; kept by hand) |
 | `data/momentum_health.csv` | 202 | month, date, top, bottom, spread, n, qualified, ew, top50, d2, portfolio, nifty500 | `month` 2010-02-01 to 2026-11-01 | momentum_health |
@@ -49,7 +49,7 @@ change, from a clone with that history; do not edit by hand. What each dataset m
 | `data/nse_tv_classification.csv` | 2,411 | Symbol, TV_Sector, TV_Industry |  | daily_sync (12 commits) |
 | `data/qualified_now.json` | 2 keys | as_of, nifty500 |  | nse_long_prices |
 | `data/record_books.json` | 5 keys | 1000, 750, combined, nano, shadow |  | monthly_track_record |
-| `data/reference/historical_industries.csv` | 217 | ISIN, NSE_SYMBOL, COMPANY_NAME, MACRO_SECTOR, SECTOR, INDUSTRY, BASIC_INDUSTRY, CONFIDENCE, SOURCE_URL, NOTES |  | not changed in 60 days (daily_sync, weekly_full_sync stage all of `data/`) |
+| `data/reference/historical_industries.csv` | 217 | ISIN, NSE_SYMBOL, COMPANY_NAME, MACRO_SECTOR, SECTOR, INDUSTRY, BASIC_INDUSTRY, CONFIDENCE, SOURCE_URL, NOTES |  | not changed in 60 days (daily_sync stage all of `data/`) |
 | `data/reference/nse/CHANGES.json` | 3 keys | fetched_at_utc, new, touching_members |  | nse_reference_sync |
 | `data/reference/nse/MANIFEST.json` | 2 keys | fetched_at_utc, files |  | nse_reference_sync |
 | `data/reference/nse/anchor_checks.jsonl` | 437 | agrees, date_utc, history, index, niftyindices, nsearchives, only_history_vs_niftyindices, only_history_vs_nsearchives, only_niftyindices, only_nsearchives, not_published_on | `date_utc` 2026-10-02 to 2026-12-03 | nse_reference_sync |
@@ -71,7 +71,7 @@ change, from a clone with that history; do not edit by hand. What each dataset m
 | `data/reference/nse_sector_index_map.csv` | 37 | sector, index_key, role, reason |  | pull requests only (1 in 60 days; kept by hand) |
 | `data/reference/screener_earnings.csv` | 768 | quarter, quarter_end, index, measure, value_pct, members, size, used, complete, scope, unclassified, as_of | `quarter_end` 2024-09-30 to 2026-09-30 | screener_earnings (1 commits); also 5 by pull request |
 | `data/reference/screener_quarters.csv` | 15,457 | symbol, quarter_end, basis, sales_label, sales, operating_profit, pbt, net_profit, other_income, tax_pct, eps, fetched | `quarter_end` 2023-09-30 to 2026-09-30 | screener_earnings (1 commits); also 2 by pull request |
-| `data/reference/tejhq_actions.csv` | 1,353 | symbol, isin, ex_date, kind, price_factor, purpose | `ex_date` 2010-01-04 to 2026-09-22 | not changed in 60 days (daily_sync, weekly_full_sync stage all of `data/`) |
+| `data/reference/tejhq_actions.csv` | 1,353 | symbol, isin, ex_date, kind, price_factor, purpose | `ex_date` 2010-01-04 to 2026-09-22 | not changed in 60 days (daily_sync stage all of `data/`) |
 | `data/reference/weekly_fill_extra.parquet` | 250 | BIRET, EMBASSY, JSLL, SGMART, SHILCTECH, TIMEX, PICCADIL | `index` 2024-10-01 to 2025-10-01 | pull requests only (1 in 60 days; kept by hand) |
 | `data/reference/weekly_fill_nano.parquet` | 559 | wide: 510 columns (3MINDIA, 63MOONS, AARTIDRUGS, ...) | `index` 2024-10-01 to 2026-11-20 | daily_sync (4 commits); also 1 by pull request |
 | `data/results_calendar.csv` | 2,662 | symbol, date, purpose, results, detail, source | `date` 2026-10-03 to 2027-01-18 | results_calendar |

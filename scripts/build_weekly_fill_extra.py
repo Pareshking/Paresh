@@ -57,15 +57,22 @@ FROM_LONG = ("BIRET", "EMBASSY", "JSLL")
 FROM_BSE = ("SGMART", "SHILCTECH", "TIMEX", "PICCADIL")
 START, END = pd.Timestamp("2024-10-01"), pd.Timestamp("2025-10-01")
 
-# BSE's closes are raw. An action inside the stretch, before the stock listed on
-# NSE, is in no NSE list, so it is applied here with its evidence: each close
-# before the ex-date times the factor (the long file's rule).
-ACTIONS = [
-    {"symbol": "SHILCTECH", "ex_date": "2025-06-06", "factor": 2 / 3,
-     "evidence": "1:2 bonus, record date 6 Jun 2025 (Business Standard 29 May 2025, 'Shilchar "
-                 "Technologies fixes record date for bonus issue'); shares 76,26,800 -> 1,14,40,200; "
-                 "BSE close 8287.75 -> 6007.75, Screener and Tijori adjusted by 2/3"},
-]
+NOTES = ROOT / "data" / "nse_prices" / "notes.json"
+
+
+def bse_actions(path: Path = NOTES) -> list[dict]:
+    """The actions applied to BSE's raw closes: data/nse_prices/notes.json's corrections for the BSE-only
+    stocks dated inside the stretch. Such an action, before the stock listed on NSE, is in no NSE list, so
+    each close before its date is multiplied by its factor (the long file's rule). The SHILCTECH bonus was
+    typed here until S264 C10-037 (owner, 4 Dec 2026: a price correction lives in notes.json with its
+    evidence); a correction dated outside the stretch is NSE's file's own, not this one's."""
+    notes = json.loads(path.read_text(encoding="utf-8"))
+    return [{"symbol": c["symbol"], "ex_date": c["before"], "factor": float(c["factor"]), "evidence": c["evidence"]}
+            for c in notes.get("corrections") or []
+            if c["symbol"] in FROM_BSE and START < pd.Timestamp(c["before"]) <= END]
+
+
+ACTIONS = bse_actions()
 
 
 def isins(path: Path = ROOT / "data" / "reference" / "nse" / "equity_l.csv") -> dict[str, str]:

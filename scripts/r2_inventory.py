@@ -186,8 +186,9 @@ DAILY_DATASETS = (
     "snapshots/rankings_combined",
     # market_caps/nse_history left on 25 Nov 2026: retired by the owner 24 Nov (S224 (d)),
     # its R2 copy deleted by r2_retention.yml, so checking it failed every run.
-    "indices/membership/nifty_total_market",
-    "universes/point_in_time",
+    # indices/membership/nifty_total_market and universes/point_in_time left on 4 Dec 2026: their writer,
+    # r2-historical-evidence-bootstrap.yml, was retired by the owner (S264 C12-010), so checking them would fail
+    # every run from the seventh day. Their stored revisions stay on R2 (protected `indices/`, `universes/`).
     # Every NSE index, daily (S168): backfilled 21 Nov 2026, extended each evening by nse_indices.yml.
     "indices/nse_close_all",
 )

@@ -325,22 +325,30 @@ _BUILDS = {
 }
 
 
-def test_a_screener_step_stops_the_publish_of_every_build_but_a_manual_one():
+def test_a_screener_step_stops_the_publish_of_every_build_unless_a_manual_one_gives_a_reason():
     # S264 K01-003: a one-day move of 50%+ that Screener lacks (a missed split) published on a
     # nightly build; the gate read steps_check only on `schedule`. In 20 runs from 24 Nov to
-    # 2 Dec 2026 the check never failed, so the gate costs no night of today's record. A manual
-    # build keeps the owner's override (S225 (1)): if Screener is the one wrong, nothing else
-    # would publish until the day leaves the check's 60 sessions.
+    # 2 Dec 2026 the check never failed, so the gate costs no night of today's record. Since
+    # 4 Dec (decided by rule, owner to confirm) a manual build stops on a step too, and passes
+    # one only with a reason in `steps_override`, which the override step writes to the run's
+    # summary: if Screener is the one wrong, nothing else would publish until the day leaves the
+    # check's 60 sessions.
     evaluate = _expr()
     doc, _ = _wf("nse_long_prices.yml")
     by = {s.get("name"): s for s in doc["jobs"]["build"]["steps"]}
     publish = by["Publish to the data-latest release"]["if"]
     hold = by["Hold the file back after a Saturday breach"]["if"]
+    override = by["Override a failed Screener step check"]["if"]
     for kind, build in _BUILDS.items():
         ok = {"steps.size.outcome": "success", "steps.steps_check.outcome": "success", **build}
         assert evaluate(publish, ok), f"{kind}: a clean build must publish"
         stepped = {**ok, "steps.steps_check.outcome": "failure"}
-        assert evaluate(publish, stepped) == (kind == "manual"), f"{kind}: the gate on a Screener step"
+        assert not evaluate(publish, stepped), f"{kind}: a Screener step must stop the publish"
+        # Only a manual build may be overridden, and only through the step that records the reason.
+        assert evaluate(override, stepped) == (kind == "manual"), f"{kind}: who may override"
+        assert not evaluate(override, ok), f"{kind}: nothing to override on a clean check"
+        if kind == "manual":
+            assert evaluate(publish, {**stepped, "steps.steps_override.outputs.override": "yes"})
         # The Saturday hold is unchanged (S225 (1), owner: "Hold back on Saturday"): only the
         # scheduled build writes nse_long_hold.json; a nightly or manual step is held by the
         # gate alone, and the next build checks again.

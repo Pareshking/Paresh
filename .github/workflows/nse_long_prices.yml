@@ -22,9 +22,10 @@ name: NSE long price file (backtests from 2010)
 # failure also holds the file back, so last week's stays live (S225 (1); owner,
 # 24 Nov 2026: "Hold back on Saturday") and nse_long_hold.json on the release
 # holds the nightly builds until a build passes the audits again; a manual
-# build publishes all the same, and the audit uploads either way. A step
-# check_long_against_screener.py finds also stops the nightly builds, chained or
-# dispatched by the catch-up (S264 K01-003); only a manual build publishes past it.
+# build publishes past an audit limit all the same, and the audit uploads either
+# way. A step check_long_against_screener.py finds stops the publish of every
+# build (S264 K01-003): a manual build publishes past one only when it is given
+# a reason in `steps_override`, which goes to the run's summary.
 #
 # Every night as well (owner, 21 Nov 2026: "breadth daily"): after the nightly
 # daily sync, a build from the packs adds the new session (~2.5 min) and
@@ -59,6 +60,9 @@ on:
       nightly:
         description: "Run as a nightly build: publishes nothing while nse_long_hold.json holds the file, never lifts the hold (yes/no; S247)"
         default: "no"
+      steps_override:
+        description: "Publish past a failed Screener step check: the reason, written to the run's summary (empty: a step stops the publish; not on a nightly build)"
+        default: ""
 
 permissions:
   contents: write
@@ -137,6 +141,12 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
       # Never replace the published file with a smaller one (owner, 2026-10-07):
       # a dispatch with a later "since", or sessions R2 failed to serve, stops here.
+      # All four files the publish replaces are compared: the close and value files
+      # and both packs (S264 C10-043, owner 4 Dec 2026). A file missing from
+      # published/ fails the check (check_long_publish.py), so a failed download is
+      # never read as "nothing published yet". The packs downloaded at the top of
+      # this run are the published ones: nothing republishes them in between (the
+      # nse-long-prices group), so they are copied rather than downloaded again.
       - name: Check the new file is no smaller than the published one
         id: size
         env:
@@ -148,11 +158,16 @@ jobs:
             exit 1
           fi
           mkdir -p published
-          gh release download data-latest --repo "$GITHUB_REPOSITORY" --dir published \
-            --pattern nse_long_close.parquet || echo "No published close file yet."
-          [ -f pack/nse_raw_pack.parquet ] && cp pack/nse_raw_pack.parquet published/ || \
+          for f in nse_long_close.parquet nse_long_value.parquet; do
             gh release download data-latest --repo "$GITHUB_REPOSITORY" --dir published \
-            --pattern nse_raw_pack.parquet || echo "No published pack yet."
+              --pattern "$f" || echo "No published $f could be downloaded."
+          done
+          for f in nse_raw_pack.parquet nse_actions_pack.parquet; do
+            [ -f "pack/$f" ] && cp "pack/$f" published/ || \
+              gh release download data-latest --repo "$GITHUB_REPOSITORY" --dir published \
+              --pattern "$f" || echo "No published $f could be downloaded."
+          done
+          ls -lh published
           python scripts/check_long_publish.py --new data_cache/nse_long --old published
       # The audits (docs/PRICE_PIPELINE.md, "Audit"): the new file against every
       # reference on the release, against Screener point by point, and NSE's raw
@@ -206,8 +221,9 @@ jobs:
         run: python scripts/audit_limits.py long --audit audit --report data_cache/nse_long/nse_long_report.json
       # Every night, against the live Screener store (S213): a one-day move of 50% or more in one
       # and not the other is an action one of them missed (CCAVENUE's 10:1 consolidation, 19 Oct
-      # 2026, read +840% here for a month). This fails the job and stops the publish of every build
-      # but a manual one, nightly ones included (S264 K01-003); on a Saturday it also writes the hold.
+      # 2026, read +840% here for a month). This fails the job and stops the publish of every build,
+      # manual ones included, unless a manual build gives a reason in `steps_override` (S264 K01-003);
+      # on a Saturday it also writes the hold.
       - name: Steps Screener does not have
         id: steps_check
         if: ${{ !cancelled() && steps.size.outcome == 'success' }}
@@ -222,11 +238,11 @@ jobs:
       # nse_long_hold.json on the release holds the nightly builds too (they run no
       # audits, so without it the next night would publish the same breach). A build
       # whose audits all pass (Saturday's, or a manual one) lifts the hold.
-      # A Screener step stops a nightly build's publish too (S264 K01-003): a missed split
-      # is wrong on the next night as well, and every build runs the check again, so no hold
-      # file is needed for it. A manual build (not nightly=yes, which the catch-up sends) is the
-      # owner's override, for a limit or a step: if Screener is the one wrong, nothing else
-      # publishes until the day leaves the check's 60 sessions.
+      # A Screener step stops every build's publish (S264 K01-003): a missed split is wrong on
+      # the next night as well, and every build runs the check again, so no hold file is needed
+      # for it. A manual build (not nightly=yes, which the catch-up sends) still publishes past
+      # an audit limit; past a step only with a reason (the next step). If Screener is the one
+      # wrong, that is the way to publish before the day leaves the check's 60 sessions.
       - name: Hold the file back after a Saturday breach
         if: ${{ !cancelled() && github.event_name == 'schedule' && steps.size.outcome == 'success' && (steps.limits.outcome != 'success' || steps.steps_check.outcome != 'success') }}
         env:
@@ -255,9 +271,32 @@ jobs:
           else
             echo "held=no" >> "$GITHUB_OUTPUT"
           fi
+      # S264 K01-003 (decided by rule, 4 Dec 2026, owner to confirm): until then a manual build
+      # published past a failed step check without a word. Now it takes a reason: a manual
+      # build (not nightly=yes) with `steps_override` set writes it to the run's summary and
+      # publishes; the run stays red, so the failure issue still opens. The reason reaches
+      # the shell as a variable, never pasted into the script.
+      - name: Override a failed Screener step check
+        id: steps_override
+        if: ${{ !cancelled() && steps.steps_check.outcome == 'failure' && github.event_name == 'workflow_dispatch' && env.NIGHTLY != 'yes' }}
+        env:
+          REASON: ${{ inputs.steps_override }}
+        run: |
+          REASON="$(printf '%s' "$REASON" | tr '\r\n' '  ')"
+          if [ -z "${REASON//[[:space:]]/}" ]; then
+            echo "A Screener step stops the publish. To publish past it, run again with steps_override set to the reason."
+            exit 0
+          fi
+          {
+            echo "## Published past a failed Screener step check"
+            echo
+            printf 'Reason given (steps_override), by %s: %s\n' "$GITHUB_ACTOR" "$REASON"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "override=yes" >> "$GITHUB_OUTPUT"
+          echo "::warning::This build publishes past a failed Screener step check; the reason is in the run's summary."
       - name: Publish to the data-latest release
         id: release
-        if: ${{ !cancelled() && steps.size.outcome == 'success' && (steps.steps_check.outcome == 'success' || (github.event_name == 'workflow_dispatch' && env.NIGHTLY != 'yes')) && steps.hold.outputs.held != 'yes' && (github.event_name != 'schedule' || steps.limits.outcome == 'success') }}
+        if: ${{ !cancelled() && steps.size.outcome == 'success' && (steps.steps_check.outcome == 'success' || steps.steps_override.outputs.override == 'yes') && steps.hold.outputs.held != 'yes' && (github.event_name != 'schedule' || steps.limits.outcome == 'success') }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -300,8 +339,8 @@ jobs:
           done
       # Breadth reads this file (R2 first, through src/loaders/nse_long.py), so it is
       # rebuilt straight after the publish, and not when nothing was published: a
-      # breach on a manual build fails the job but does not hold back the file it
-      # published, nor what is built on it.
+      # limit breach on a manual build, or a step it was told to pass, fails the job
+      # but does not hold back the file it published, nor what is built on it.
       - name: Breadth on the members of each date, and the signal tests (S150)
         id: breadth
         if: ${{ !cancelled() && steps.r2.outcome == 'success' }}

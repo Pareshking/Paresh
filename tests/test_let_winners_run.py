@@ -63,7 +63,8 @@ def test_the_rule_starts_at_the_30_nov_signal_and_frozen_months_keep_their_finge
     assert cfg["ema_warmup_from"] == "2026-11-30"
     rule = ("hold_cap", "hold_cap_from", "buy_size", "weight_reset_months",
             "members_only_scoring_from", "ema_warmup_from",
-            "high_rule_from")   # the calendar 52-week high, from the record's go-live signal
+            "high_rule_from",   # the calendar 52-week high, from the record's go-live signal
+            "fill_rule_from")   # the January 2027 book's fill day, left out before it too (S264 D2-002)
     old = {k: v for k, v in cfg.items() if k not in rule}
     for month in ("2026-01", "2026-10", "2026-11"):                # governed by signals before 30 Nov
         assert config_for_month(cfg, month) == old
@@ -117,12 +118,28 @@ def test_drift_keeps_cash_in_the_book():
 def test_forward_dated_rules_fall_on_a_month_end_signal():
     """Audit, 8 Nov 2026 (C-L1): config_for_month switches a rule on for months that
     start after its date, the engine at signals on or after it; they agree only if the
-    date is a month's last business day (the signal date). Not a holiday check."""
+    date is its month's signal session: the last business day up to the December 2026
+    book (not a holiday check), the second-last session from the January 2027 book
+    (S245; S264 D2-002 settled the rule), read off NSE's calendar."""
+    from src.engine import rebalance_calendar as rc
     from src.engine.track_record import FORWARD_DATED_KEYS, TRACK_RECORD_CONFIG as cfg
     for key in FORWARD_DATED_KEYS:
         d = pd.Timestamp(cfg[key])
         assert d.weekday() < 5, (key, d)
-        assert d == d + pd.offsets.BMonthEnd(0), (key, d, "not the month's last business day")
+        if rc.last_session_fill(rc.book_month(d), cfg["fill_rule_from"]):
+            assert d == rc.signal_day(d.to_period("M"), pd.DatetimeIndex([]), cfg["fill_rule_from"]), (key, d)
+        else:
+            assert d == d + pd.offsets.BMonthEnd(0), (key, d, "not the month's last business day")
+
+
+def test_a_book_month_rule_governs_the_months_the_engine_applies_it_to():
+    """S264 D2-002: fill_rule_from is a book month, so config_for_month carries it for that month and
+    the ones after, exactly the books rebalance_calendar.last_session_fill buys on the new rule."""
+    from src.engine import rebalance_calendar as rc
+    from src.engine.track_record import BOOK_MONTH_KEYS, TRACK_RECORD_CONFIG as cfg, config_for_month
+    assert BOOK_MONTH_KEYS == ("fill_rule_from",)
+    for month in pd.period_range("2026-06", "2027-12", freq="M"):
+        assert ("fill_rule_from" in config_for_month(cfg, month)) == rc.last_session_fill(month, cfg["fill_rule_from"])
 
 
 def test_fixed_buys_are_the_fixed_amount_and_share_cash_when_short():

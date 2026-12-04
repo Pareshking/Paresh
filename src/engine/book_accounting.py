@@ -11,6 +11,23 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+# Whole shares are the floor of a float quotient, and a quotient that is a whole number can fall just under it:
+# ₹11 lakh grown 10% at 50/50 is 1.1e6 / 1.1 = 999,999.9999999999, so 4,999 shares where 5,000 are bought (S264
+# X00-008). The floor takes this tolerance from the January 2027 book's fill on (owner, 4 Dec 2026: "fills from the
+# next rebalance on, no past fill restated"). Measured 4 Dec on the four systems' books filled 1 Dec 2026: no
+# quotient of the 80 holdings was whole, the nearest 0.039 of a share under one, so none would have moved.
+WHOLE_SHARE_TOLERANCE = 1e-9
+WHOLE_SHARE_TOLERANCE_FROM = "2027-01"     # the first book month it applies to
+
+
+def whole_shares(quotient: pd.Series, fill) -> pd.Series:
+    """Whole shares from a quotient of shares: the floor, with WHOLE_SHARE_TOLERANCE for a fill on or after
+    WHOLE_SHARE_TOLERANCE_FROM's month. 0 where there is no quotient."""
+    fill = pd.to_datetime(fill, errors="coerce")
+    tol = (WHOLE_SHARE_TOLERANCE if pd.notna(fill)
+           and fill.to_period("M") >= pd.Period(WHOLE_SHARE_TOLERANCE_FROM, freq="M") else 0.0)
+    return (quotient.fillna(0.0) + tol).apply(np.floor).astype(int)
+
 
 def account_curve(equity_curve: pd.Series | None) -> pd.Series:
     """The account's value by date, numeric and sorted; empty without a curve."""
@@ -65,9 +82,9 @@ def size_shares(target_pct: pd.Series, entry_pct: pd.Series, entry_px: pd.Series
             growth = float((w * now_px / size_px).sum()) + (1.0 - float(w.sum()))
             if growth > 0:
                 base = float(curve.iloc[-1]) / growth
-        shares = ((base * target_pct / 100.0) / size_px.replace(0, np.nan)).fillna(0.0).apply(np.floor).astype(int)
+        shares = whole_shares((base * target_pct / 100.0) / size_px.replace(0, np.nan), fill)
         return shares, size_px
-    shares = ((capital_at_entry * entry_pct / 100.0) / entry_px.replace(0, np.nan)).fillna(0.0).apply(np.floor).astype(int)
+    shares = whole_shares((capital_at_entry * entry_pct / 100.0) / entry_px.replace(0, np.nan), fill)
     return shares, entry_px
 
 

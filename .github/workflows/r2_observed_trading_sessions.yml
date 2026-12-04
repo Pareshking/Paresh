@@ -6,7 +6,6 @@ on:
     paths:
       - "scripts/build_trading_sessions.py"
       - "tests/test_build_trading_sessions.py"
-      - "scripts/r2_screener_history.py"
       - "scripts/check_observed_sessions.py"
       - ".github/workflows/r2_observed_trading_sessions.yml"
   workflow_dispatch:
@@ -60,12 +59,9 @@ jobs:
             --clobber
           test -s /tmp/r2-observed/screener_prices.parquet
 
-      # Read-only: every prices/screener revision in R2 -- dates, where the
-      # daily history starts, symbols. Runs before the coverage check so its
-      # evidence is in the log whether or not that check passes.
-      - name: Screener store history across R2 revisions
-        run: python scripts/r2_screener_history.py
-
+      # No survey of every prices/screener revision here since 4 Dec 2026 (S264 C12-022, owner: "drop the step;
+      # the script stays for hand runs"): scripts/r2_screener_history.py answered one September 2026 question
+      # and downloaded every retained revision in full each night, for a table nothing read. Run it by hand.
       - name: Build observed trading-session archive
         run: |
           python scripts/build_trading_sessions.py \

@@ -110,13 +110,13 @@ def test_no_dispatch_input_is_pasted_into_a_script():
 
 def test_the_night_chains_take_the_dispatched_catch_up_night_too():
     # S264 K01-020: the evidence bootstrap accepted only a daily sync chained after the Screener night; the night
-    # screener_catchup.yml dispatches (S221) carried the same data and was skipped. Both chains read one condition.
+    # screener_catchup.yml dispatches (S221) carried the same data and was skipped. The bootstrap was retired on
+    # 4 Dec 2026 (C12-010); the long file's build, the chain left, keeps the dispatched night.
     import yaml
 
     def cond(name, job):
         return " ".join(yaml.safe_load((ROOT / ".github/workflows" / name).read_text())["jobs"][job]["if"].split())
 
-    assert cond("r2-historical-evidence-bootstrap.yml", "bootstrap") == cond("nse_long_prices.yml", "build")
     assert "workflow_run.event == 'workflow_dispatch'" in cond("nse_long_prices.yml", "build")
 
 
