@@ -2,6 +2,7 @@
 
 
 ## 2026-12-04
+- Nano: SHUKRAPHAR is priced at its real close again (₹85 on 3 Dec, not its 30 Nov ₹100), and the ranking and the model book move with it (S272). Since 1 Dec Screener files the stock under SHUKRAMED, its NSE ticker since 20 Nov, and the price under SHUKRAPHAR had stopped; until the January rename the app reads it from SHUKRAMED, the same company. On 3 Dec's data it ranks 16th, not 3rd, and the book's holding is ₹86,245 lower.
 - Actions: a stock with no industry is its own group when the plan applies the industry cap, as the track record and the Backtest already place it (S264 C04-002). The plan put all such stocks in one "Other" group, so the cap could stop it buying a name the record would buy. No plan changes today: the four rankings of 2 Dec have no stock without an industry.
 - Portfolio, the systems table: a system whose record skips a month shows no figure for a period across the gap, as the calendar already does, instead of compounding the months either side (S264 C05-035). No figure changes today.
 - Dashboard: the momentum-lead bars and their table round each month once, as the tiles do (S264 C08-035). They rounded to two places first, so on the 750's record December 2024's lead of 2.0494 pts became 2.05 and read +2.1; it now reads +2.0.
