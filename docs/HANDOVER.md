@@ -174,7 +174,8 @@ The open items only. Each is typed in the session named.
      - Sources table, phone: Status past the 412 px screen, unseen → under each Latest date; the Status column hidden under 640 px only. Desktop: kept.
      - Files the pages read, phone: Its rule and Status past the screen → the verdict under each date; Its rule still to the right; Status hidden under 640 px only. Desktop: Status ran 7-21 px past the 871 px box → wraps at 10em, every column in view.
      - "… behind its rule": grey → amber with the caution "!" (`WARN_ICON_SELECTORS`), as stale data reads elsewhere.
-     - Kept: every row, column, caption and the Local copies table. Lost on a phone: sorting by Status. Not met: 360 px (the verdict cut by 13-21 px); the Local copies table's File column past the box at 412.
+     - The space between sections: 56 px (desktop), 50 (phone) → 38 and 36, under PAGE_DESIGN's 40 px rule (owner, 20 Nov); the two portfolio-limit sliders on a phone: 63 px apart → 31 (the medium column gap, as PAGE_DESIGN asks for stacked columns).
+     - Kept: every row, column, caption and the Local copies table. Lost on a phone: sorting by Status. Not met: 360 px (the verdict cut by 13-21 px); the Local copies table's Size and File scroll to the right at 412, its state in view (one frame height serves both screens, so a phone line there leaves about 90 px empty on a desktop screen).
 
 ## Dated checks
 
@@ -258,7 +259,7 @@ The coordinating session's scheduled tasks:
   hours.
 - **Layout audit, Dashboard at 412 px:** the segbar frame once measured taller than its drawing on a docs-only change.
   If it recurs, wait for `document.fonts.ready` inside the frame.
-- **Configuration's three 56 px "empty bands"** at 1400 px are its section breaks, not a fault.
+- **Configuration's section breaks** were 56 px at 1400 (50 at 412), over PAGE_DESIGN's 40 px white-space rule (owner, 20 Nov); S273 brought them to 38 and 36. `tests/test_s273_config_phone.py` adds the padding up.
 - **`audit_page_bench.py`** needs the Python `playwright==1.63.0`, which uses the pre-installed browser. Do not run
   `playwright install`. Bench in a worktree nobody commits to.
 

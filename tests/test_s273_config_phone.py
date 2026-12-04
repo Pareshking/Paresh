@@ -121,3 +121,27 @@ def test_the_layout_audit_reads_a_status_column_in_table_frames():
     src = (ROOT / "scripts/layout_audit.mjs").read_text(encoding="utf-8")
     assert "function tableProbe()" in src and "'status column out of view'" in src
     assert """(/class="saas-table"/.test(html) ? 'table' : null)""" in src
+
+
+def test_a_configuration_section_break_stays_under_the_white_space_rule():
+    """PAGE_DESIGN (owner, 20 Nov 2026: "Check for any extra white space"): no empty band of 40 px or more between
+    blocks. A break is the section's bottom padding, Streamlit's 16 px block gap and the next section's top padding:
+    56 px on a desktop screen and 50 on a phone until S273, measured on the running app (now 38 and 36)."""
+    import re
+
+    css = (ROOT / "src/ui/page.css").read_text(encoding="utf-8")
+    sel = r'\[class\*="st-key-cfgsec_"\] > \[data-testid="stLayoutWrapper"\] > \[data-testid="stHorizontalBlock"\] > \[data-testid="stColumn"\]'
+    # padding: top right bottom [left], each "0" or "<n>px"
+    pads = [[int(x.removesuffix("px")) for x in re.search(r"padding: ([^;]+);", m.group(1)).group(1).split()]
+            for m in re.finditer(sel + r":(?:first|last)-child \{\s*([^}]*)\}", css)]
+    assert len(pads) == 4, pads   # first and last column, desktop and phone
+    desk_first, desk_last, ph_first, ph_last = pads
+    def bottom(p):
+        return p[2] if len(p) >= 3 else p[0]
+    assert max(bottom(desk_first), bottom(desk_last)) + 16 + desk_first[0] < 40
+    assert max(bottom(ph_first), bottom(ph_last)) + 16 + ph_first[0] < 40
+
+
+def test_the_two_risk_sliders_stack_with_the_medium_gap():
+    src = (ROOT / "src/ui/views/config_view.py").read_text(encoding="utf-8")
+    assert 'lc, rc = st.columns(2, gap="medium", vertical_alignment="top")\n    new_sc = lc.slider(' in src

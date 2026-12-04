@@ -574,7 +574,8 @@ def _section_portfolio_risk() -> None:
     # PLAUSIBLE number -- a 30% sector cap as 15%, a 5% stock cap as 2% -- and
     # both genuinely bind the backtest. Every widget below is handed an
     # explicit resolved value and mirrored afterwards.
-    lc, rc = st.columns(2, gap="large", vertical_alignment="top")
+    # The medium gap: on a phone the two sliders stack, and the large one left 63 px between them (PAGE_DESIGN, S273).
+    lc, rc = st.columns(2, gap="medium", vertical_alignment="top")
     new_sc = lc.slider(
         "Most in one sector (%)", min_value=_SC[0], max_value=_SC[1], step=5,
         value=_risk("cfg_sc"), key="cfg_sc",
