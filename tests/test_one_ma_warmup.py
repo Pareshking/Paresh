@@ -18,6 +18,6 @@ def test_no_page_reading_sets_its_own_moving_average_warmup():
     for p in PAGES:
         src = (ROOT / p).read_text(encoding="utf-8")
         for call in re.findall(r"\.ewm\(span=[^)]*\)", src):
-            assert "min_periods=ma_warmup(" in call or "min_periods=mp" in call, f"{p}: {call}"
+            assert "min_periods=ema_warmup(" in call or "min_periods=mp" in call, f"{p}: {call}"
         body = src.split("def ma_warmup", 1)[-1].split("\n\n\n", 1)[-1] if p.endswith("breadth.py") else src
         assert "* 0.8" not in body, p

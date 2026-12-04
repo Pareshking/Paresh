@@ -687,8 +687,8 @@ def section_map(views: dict, sh, noun: str, uni: str = "750") -> list:
             'filled dot today. The leader is blue, the laggard rust, the rest grey; click one, or choose it in the list, to fade the rest, and click it again to show all. Today’s members, '
             f'{_MIN_WORD} or more stocks each.</p></div>',
             Chart("lmap", {"views": views, "spans": list(sp.EMA_SPANS), "periods": list(sp.MAP_PERIODS), "start": [200, 1],
-                           # The warm-up each span's share uses (breadth.ma_warmup), for the worked example (S264 C07-021).
-                           "need": {n: sp.ma_warmup(n) for n in sp.EMA_SPANS},
+                           # The warm-up each span's share uses (breadth.ema_warmup), for the worked example (S264 C07-021).
+                           "need": {n: sp.ema_warmup(n) for n in sp.EMA_SPANS},
                            "short": short, "text": text},
                   {"label": f"Sector leadership map: the lead over the {uni} against the share above the EMA",
                    "pick": f"Pick out a {noun}", "table": "Show the table"})]

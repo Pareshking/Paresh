@@ -162,8 +162,8 @@ def long_ema(close: pd.Series, sessions: pd.Index | None = None) -> pd.Series:
     """The 200D EMA as the breadth readings count it (`market_questions._share_above_ema`: span 200, none before
     160 prints, on the daily frame with a stock's missing sessions left in), so the line on a stock's chart is
     the one Market's "above their 200D EMA" reads. `sessions`: the calendar, as for `ranking_ema`."""
-    from src.engine.breadth import ma_warmup
-    return ema(close, 200, ma_warmup(200), sessions)
+    from src.engine.breadth import ema_warmup
+    return ema(close, 200, ema_warmup(200), sessions)
 
 
 def ranking_ema(close: pd.Series, sessions: pd.Index | None = None) -> pd.Series:

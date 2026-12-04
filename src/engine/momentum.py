@@ -305,7 +305,9 @@ class MomentumEngine:
             high_src = high_src.loc[: valid_close_idx[-1]]
 
         latest_close = close_src.iloc[-1]
-        ema_50 = close_src.ewm(span=50, min_periods=30).mean().iloc[-1]
+        # The one EMA warm-up (breadth.ema_warmup: EMA_MIN_PRINTS for the 50D, S264 C05-017).
+        from src.engine.breadth import ema_warmup
+        ema_50 = close_src.ewm(span=50, min_periods=ema_warmup(50)).mean().iloc[-1]
 
         # Vectorized EMA signals (avoids per-symbol Python lambdas)
         both_valid = ema_50.notna() & latest_close.notna()
