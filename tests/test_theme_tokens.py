@@ -46,14 +46,13 @@ def _hex_literals() -> tuple[tuple[Path, int, str, str], ...]:
                  for h in re.findall(r"#[0-9A-Fa-f]{6}\b", line))
 
 
-def test_every_colour_name_the_ui_uses_is_in_the_palette():
-    names = {name for p, _, kind, name in _theme_vars() if kind == "c" and p in UI}
-    # --c-bg, --c-text-primary and the like are aliases defined in theme.py's own :root.
-    unknown = {n for n in names - set(PALETTE) if "-" not in n}
+def test_every_colour_the_ui_reads_from_c_is_in_the_palette():
+    # The var(--c-…) names are test_every_colour_variable_used_is_a_palette_token's, over all of src/ (S264 T04-015:
+    # this test also asked it of the UI alone, with an exemption for hyphenated aliases that the alias layer's
+    # removal on 8 Nov had already ended).
+    unknown = sorted({(p.name, n) for p, _, line in _lines(tuple(UI))
+                      for n in re.findall(r"\bC\.([a-z0-9_]+)\b", line) if n not in PALETTE})
     assert not unknown, unknown
-    for p, _, line in _lines(tuple(UI)):
-        for n in re.findall(r"\bC\.([a-z0-9_]+)\b", line):
-            assert n in PALETTE, (p.name, n)
 
 
 def test_no_theme_variable_is_defined_as_itself():
@@ -152,13 +151,14 @@ def test_the_theme_file_is_the_only_place_sizes_are_set():
 
 def test_every_theme_variable_used_is_defined():
     """A size, space, corner or shadow variable that PALETTE's siblings do not
-    define would resolve to nothing in a framed table or a chart."""
+    define would resolve to nothing in a framed table or a chart. The colours
+    are test_every_colour_variable_used_is_a_palette_token's (S264 T04-015:
+    one test per rule)."""
     from src.ui import tokens
 
-    groups = {"c": tokens.PALETTE, "fs": tokens.TYPE, "sp": tokens.SPACE,
-              "r": tokens.RADIUS, "sh": tokens.SHADOW}
+    groups = {"fs": tokens.TYPE, "sp": tokens.SPACE, "r": tokens.RADIUS, "sh": tokens.SHADOW}
     unknown = {}
     for p, n, kind, name in _theme_vars():
-        if name not in groups[kind]:
+        if kind in groups and name not in groups[kind]:
             unknown[f"--{kind}-{name}"] = f"{p.relative_to(ROOT)}:{n}"
     assert not unknown, f"theme variables that tokens.py does not define: {unknown}"
