@@ -38,6 +38,7 @@ class FakeR2:
 def _fresh(monkeypatch, tmp_path):
     monkeypatch.setitem(ap.__dict__, "_STATE", {"dir": None, "revision": None, "checked": 0.0, "files": {}})
     monkeypatch.setenv("APP_PACK_DIR", str(tmp_path / "packdir"))
+    monkeypatch.delenv(ap.OFF_ENV, raising=False)       # a job's switch (X00-014) must not reach these tests
     app_source.UNREACHED.discard(ap.LABEL)
 
 

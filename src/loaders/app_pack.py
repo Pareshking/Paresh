@@ -80,6 +80,12 @@ _SET = frozenset(FILES)
 # How often a running process asks R2 whether a newer pack was published.
 REFRESH_S = 15 * 60
 
+# Set to "1" by every workflow that commits files: the job reads its own checkout, never the pack (S264 X00-014).
+# With R2 keys in a step's environment, `resolve` gave the last published pack, which is older than the files the
+# job had just written: on 4 Dec 2026 the former-member rebuild read a Smallcap 250 list that still had HEGRAPHITE,
+# which the same job had taken out, so the leaver was neither priced nor listed unavailable.
+OFF_ENV = "APP_PACK_OFF"
+
 # Kept in code_reload.PERSISTENT so that a reload of this module need not fetch the pack again.
 # code_reload is dropped on a pull as well, so a pull still starts this empty and refetches the
 # pack (S264 C01-015; see PERSISTENT there).
@@ -225,7 +231,10 @@ def _rel(path) -> str | None:
 def resolve(path):
     """The pack's copy of `path` when it is one of FILES and the pack holds it; else `path` as given.
 
-    Returns the same type it was given (str or Path) so callers need no other change."""
+    Returns the same type it was given (str or Path) so callers need no other change. In a job that commits files
+    (`OFF_ENV` set) it is always `path`: the job reads the checkout it writes."""
+    if os.environ.get(OFF_ENV) == "1":
+        return path
     rel = _rel(path)
     if rel is None or rel not in _SET:
         return path
