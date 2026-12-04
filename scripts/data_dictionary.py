@@ -7,9 +7,11 @@ Units are not inferred; DATA_CATALOGUE.md says what each dataset is.
 from __future__ import annotations
 
 import fnmatch
+import functools
 import json
 import re
 import subprocess
+import time
 import warnings
 from pathlib import Path
 
@@ -19,6 +21,8 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "DATA_DICTIONARY.md"
 # A whole word of the column's name, so `days_held` and `monthly_return` are not taken for dates (S264 C11-013).
 DATE_HINT = re.compile(r"(^|[\s_])(date|as_of|quarter_end|day|month)s?($|[\s_])", re.I)
+# ... or its last capitalised word (`ATHDate`, `ListingDate`); `Holiday` is not one.
+CAMEL_DATE = re.compile(r"[A-Za-z0-9](Date|Day|Month)s?$")
 
 
 def writers() -> dict[str, list[str]]:
@@ -44,18 +48,51 @@ def bot_subjects() -> dict[str, str]:
 
 BOT_SUBJECTS = bot_subjects()
 HISTORY_SINCE = "60 days ago"
+HISTORY_DAYS = 60
+UNCHANGED = "not changed in 60 days"
+
+
+def _git(*args: str) -> str:
+    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+
+
+@functools.lru_cache(maxsize=1)
+def history_covers_window() -> bool:
+    """False in a shallow clone whose history stops inside the 60-day window (CI's depth-1 checkout, a
+    fresh session's clone): its first commit would read as having written every file (S264 C11-013,
+    4 Dec: a depth-94 clone credited 40 files to one nse_reference_sync commit)."""
+    try:
+        if _git("rev-parse", "--is-shallow-repository") != "true":
+            return True
+        shallow = Path(_git("rev-parse", "--git-path", "shallow"))
+        shallow = shallow if shallow.is_absolute() else ROOT / shallow
+        cut = time.time() - HISTORY_DAYS * 86400
+        for sha in shallow.read_text().split():
+            try:
+                when = int(_git("log", "-1", "--format=%ct", sha))
+            except subprocess.CalledProcessError:
+                continue            # a boundary the clone no longer holds cannot appear in a log
+            if when >= cut:
+                return False
+        return True
+    except (OSError, subprocess.CalledProcessError, ValueError):
+        return False
 
 
 def history_writer(path: str, log: str | None = None) -> str | None:
     """Who committed `path` in the last 60 days, from git: the bot workflows named by their commit
-    subject, or "pull requests only" for a file no job touched. None when git has no history for it
-    (a shallow clone), so the caller keeps the workflow-level answer."""
+    subject, or "pull requests only" for a file no job touched; UNCHANGED when the window holds no
+    commit of it. None when git cannot answer (a clone too shallow, or a log given empty), so the
+    caller keeps the workflow-level answer."""
     if log is None:
+        if not history_covers_window():
+            return None
         try:
-            log = subprocess.run(["git", "log", f"--since={HISTORY_SINCE}", "--format=%an|%s", "--", path],
-                                 cwd=ROOT, capture_output=True, text=True, check=True).stdout
+            log = _git("log", f"--since={HISTORY_SINCE}", "--format=%an|%s", "--", path)
         except (OSError, subprocess.CalledProcessError):
             return None
+        if not log:
+            return UNCHANGED
     jobs, prs = {}, 0
     for line in filter(None, log.splitlines()):
         author, _, subject = line.partition("|")
@@ -84,13 +121,16 @@ def writer_of(path: str, table: dict[str, list[str]]) -> str:
     jobs = ", ".join(sorted(set(table[best])))
     # `git add -A data/` stages anything under data/ and names no file: ask git who committed it.
     if best == "data":
-        return history_writer(path) or f"{jobs} (stages all of `data/`; writer not named)"
+        found = history_writer(path)
+        if found == UNCHANGED:
+            return f"{UNCHANGED} ({jobs} stage all of `data/`)"
+        return found or f"{jobs} (stages all of `data/`; writer not named)"
     return jobs
 
 
 def span_of(df: pd.DataFrame, cols: list[str]) -> str:
     """The first date-like column's first and last date, or the index's when it holds dates."""
-    candidates = [(c, df[c]) for c in cols if DATE_HINT.search(c)]
+    candidates = [(c, df[c]) for c in cols if DATE_HINT.search(c) or CAMEL_DATE.search(c)]
     if isinstance(df.index, pd.DatetimeIndex):
         candidates.insert(0, ("index", df.index.to_series()))
     for name, values in candidates:
@@ -132,19 +172,40 @@ def describe(path: Path) -> tuple[str, str, str]:
     return (f"{len(df):,}", shown, span)
 
 
+SUFFIXES = {".csv", ".parquet", ".json", ".jsonl"}
+
+
+def data_files() -> list[Path]:
+    """The committed data files the dictionary lists: git's, so a file a run left in data/ is not one;
+    the folder's own when git cannot answer."""
+    try:
+        names = _git("ls-files", "data").splitlines()
+        found = [ROOT / n for n in names]
+    except (OSError, subprocess.CalledProcessError):
+        found = [p for p in (ROOT / "data").rglob("*") if p.is_file()]
+    return sorted(p for p in found if p.suffix in SUFFIXES and "__pycache__" not in p.parts and p.is_file())
+
+
+def listed_files(text: str | None = None) -> set[str]:
+    """The files docs/DATA_DICTIONARY.md has a row for."""
+    text = OUT.read_text() if text is None else text
+    return set(re.findall(r"^\| `(data/[^`]+)` \|", text, re.M))
+
+
 def main() -> None:
     table = writers()
-    files = sorted(p for p in (ROOT / "data").rglob("*")
-                   if p.is_file() and p.suffix in {".csv", ".parquet", ".json", ".jsonl"}
-                   and "__pycache__" not in p.parts)
+    if not history_covers_window():
+        print("warning: this clone's history stops inside the last 60 days, so files staged with all of "
+              "data/ get the workflow answer; deepen it first (git fetch --shallow-since=<a date 70 days back>)")
+    files = data_files()
     lines = [
         "# Data dictionary (S163, generated by `scripts/data_dictionary.py`)",
         "",
         "Each committed data file: rows, columns, the first date column's range, and the workflow whose",
         "`git add` writes it. Where that workflow stages all of `data/`, the writer is read from git instead:",
-        "the jobs that committed the file in the last 60 days (by their commit subject), or \"pull requests",
-        "only\" for a file kept by hand. Run the script again after a data change, from a clone with that",
-        "history; do not edit by hand. What each dataset means, its R2 copy and its readers are in",
+        "the jobs that committed the file in the last 60 days (by their commit subject), \"pull requests",
+        "only\" for a file kept by hand, or \"not changed in 60 days\". Run the script again after a data",
+        "change, from a clone with that history; do not edit by hand. What each dataset means, its R2 copy and its readers are in",
         "`docs/DATA_CATALOGUE.md`. Units are not inferred.",
         "",
         "| File | Rows | Columns | Dates | Written by |",
