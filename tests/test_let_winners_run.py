@@ -51,7 +51,7 @@ def test_the_industry_cap_stays_hard_at_the_rebalance():
 
 
 def test_the_rule_starts_at_the_30_nov_signal_and_frozen_months_keep_their_fingerprints():
-    from src.engine.backtester import _hold_cap_on
+    from src.engine.backtester import hold_cap_on
     from src.engine.track_record import TRACK_RECORD_CONFIG as cfg
     from src.engine.track_record import config_fingerprint, config_for_month
 
@@ -74,9 +74,9 @@ def test_the_rule_starts_at_the_30_nov_signal_and_frozen_months_keep_their_finge
     assert dec["buy_size"] == 0.05 and list(dec["weight_reset_months"]) == [3, 9]
     assert dec["ema_warmup_from"] == "2026-11-30"
     assert "high_rule_from" not in dec or dec["high_rule_from"] <= "2026-11-30"
-    assert not _hold_cap_on(0.15, "2026-11-30", "2026-10-30")
-    assert _hold_cap_on(0.15, "2026-11-30", "2026-11-30")
-    assert not _hold_cap_on(None, "2026-11-30", "2027-01-29")
+    assert not hold_cap_on(0.15, "2026-11-30", "2026-10-30")
+    assert hold_cap_on(0.15, "2026-11-30", "2026-11-30")
+    assert not hold_cap_on(None, "2026-11-30", "2027-01-29")
 
 
 def _ranking():

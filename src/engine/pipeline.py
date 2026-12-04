@@ -331,13 +331,20 @@ def ranking_as_of(adj_close: pd.DataFrame) -> str:
     Callers must take the as-of date from here rather than from the frame's
     last row, or the label and the table disagree -- the snapshot would be
     stamped with a session the engine never scored.
+
+    A frame it cannot date gives "" as before, and the reason is logged (S264
+    C05-029): the empty label used to be the only trace.
     """
     try:
         pos = last_ranked_session(adj_close)
         if pos is None:
             pos = len(adj_close.index) - 1
         return str(pd.DatetimeIndex(adj_close.index)[pos].date())
-    except Exception:
+    except Exception as exc:  # noqa: BLE001
+        from src.core.logger import logger
+
+        logger.warning("ranking_as_of could not date a %s frame (%s: %s); the table goes unlabelled.",
+                       getattr(adj_close, "shape", "?"), type(exc).__name__, exc)
         return ""
 
 
@@ -509,23 +516,20 @@ def rank_with_weights(
     idx_info: pd.DataFrame,
     market_caps: pd.Series,
     close_prices: pd.DataFrame,
-    high_prices: pd.DataFrame,
 ):
-    """The cheap half: apply weights to z-scores already computed, then rank."""
-    # The engine was built on the trimmed frames; these two are handed straight
-    # to get_rankings, so they have to stop on the same session or the table
-    # reads its prices one row past everything it scored.
-    carried = getattr(calc, "carried_symbols", [])
-    close_prices, high_prices = (
-        carry_last_prints(f, carried) for f in (close_prices, high_prices)
-    )
-    (close_prices, high_prices), _ = _trim_to_ranked_session(close_prices, high_prices)
+    """The cheap half: apply weights to z-scores already computed, then rank.
+
+    It takes no high frame and no `intraday` flag (S264 C05-010, T04-014): get_rankings never
+    read the high, as the 52-week and all-time high gates read the day close
+    (_precompute_signals), and the flag only chose whether to drop ATR, Stop Loss and Chand
+    Exit, which were removed (owner, 22 Nov 2026: "we don't have exit or SL so remove it").
+    """
+    # The engine was built on the trimmed frame; this one is handed straight to
+    # get_rankings, so it has to stop on the same session or the table reads its
+    # prices one row past everything it scored.
+    close_prices = carry_last_prints(close_prices, getattr(calc, "carried_symbols", []))
+    (close_prices,), _ = _trim_to_ranked_session(close_prices)
     calc.weights = list(weights)
     _apply_weight_composite(calc, list(weights))
-    rank_df = calc.get_rankings(
-        idx_info,
-        market_caps,
-        close_prices_df=close_prices,
-        high_prices_df=high_prices,
-    )
+    rank_df = calc.get_rankings(idx_info, market_caps, close_prices_df=close_prices)
     return calc, rank_df

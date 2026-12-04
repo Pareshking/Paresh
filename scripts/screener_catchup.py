@@ -79,20 +79,16 @@ def store_last_session(path: str) -> date | None:
 
 
 def _when(text: str | None) -> datetime | None:
-    if not text:
-        return None
-    try:
-        return datetime.fromisoformat(text.replace("Z", "+00:00"))
-    except ValueError:
-        return None
+    """`text` as an aware time, or None: market_time.parse_instant, shared with data_catchup (S264 C12-034)."""
+    from src.core.market_time import parse_instant
+    return parse_instant(text)
 
 
 def settled_at(day: date) -> datetime:
-    """When `day`'s session is settled: 22:30 IST that evening (session_is_downloadable's window)."""
-    from datetime import time as _time
-
-    from src.core.market_time import INDIA_TZ
-    return datetime.combine(day, _time(22, 30), tzinfo=INDIA_TZ)
+    """When `day`'s session is settled: DOWNLOAD_SETTLES (22:30 IST) that evening, session_is_downloadable's
+    window, read from market_time rather than typed again (S264 C12-034)."""
+    from src.core.market_time import DOWNLOAD_SETTLES, INDIA_TZ
+    return datetime.combine(day, DOWNLOAD_SETTLES, tzinfo=INDIA_TZ)
 
 
 def decide(target: date | None, store_last: date | None, store_published: datetime | None,

@@ -650,7 +650,7 @@ def test_a_screener_store_without_nse_s_day_is_flagged():
     nse = pd.DataFrame({"date": ["2026-12-02"] * 2, "series": ["EQ", "EQ"], "mkt": ["N", "N"],
                         "symbol": ["A", "B"], "close": [100.0, 50.0], "prev_close": [99.0, 50.0]})
     stale = pd.DataFrame({"A": [99.0], "B": [50.0]}, index=pd.DatetimeIndex(["2026-12-01"]))
-    out = compare(nse, stale, None, ["A", "B"])
+    out = compare(nse, stale, ["A", "B"])
     assert list(out["check"]) == ["screener_missing_day"]
 
 

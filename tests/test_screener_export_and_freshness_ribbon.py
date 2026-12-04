@@ -34,7 +34,7 @@ def ranked():
     )
     return calc.get_rankings(
         info, pd.Series(1e4, index=px.columns),
-        close_prices_df=px, high_prices_df=px * 1.01,
+        close_prices_df=px,
     )
 
 

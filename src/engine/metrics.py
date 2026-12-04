@@ -137,6 +137,17 @@ def sharpe(daily: pd.Series) -> float:
     return float(annual_excess(daily) / vol) if vol > 0 else float("nan")
 
 
+def sharpe_by_column(daily, rf: float = RISK_FREE_RATE) -> np.ndarray:
+    """`sharpe` of each column of a sessions-by-series matrix of daily simple returns, at the rate `rf`
+    (the research sweeps score a whole grid at once and take the rate from their own run, S264 C12-026);
+    NaN for a column with no volatility."""
+    r = np.asarray(daily, dtype=float)
+    vol = r.std(axis=0, ddof=0) * np.sqrt(SESSIONS_PER_YEAR)
+    excess = r.mean(axis=0) * SESSIONS_PER_YEAR - rf
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return np.where(vol > 0, excess / vol, np.nan)
+
+
 def sortino(daily: pd.Series) -> float:
     """annual_excess over the target semideviation at the same rate,
     sqrt(mean(min(r - rf_daily, 0)^2)) over every session, annualised; NaN with fewer

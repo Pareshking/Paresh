@@ -474,12 +474,12 @@ class MomentumEngine:
         market_caps: pd.Series,
         *,
         close_prices_df: pd.DataFrame | None = None,
-        high_prices_df: pd.DataFrame | None = None,
     ) -> pd.DataFrame:
         """Constructs comprehensive production master rankings.
 
-        `high_prices_df` is accepted and not read: the 52-week and all-time high
-        gates read the day close (_precompute_signals).
+        It takes no high frame: the 52-week and all-time high gates read the day
+        close (_precompute_signals). `high_prices_df`, taken and never read, was
+        dropped under S264 C05-010.
         """
         if self.momentum_scores is None:
             from src.engine.calendar_momentum import apply_calendar_momentum

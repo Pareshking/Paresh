@@ -13,7 +13,7 @@ info = pd.DataFrame({"Symbol":[f"S{i}" for i in range(cols)],
 calc = MomentumEngine(px, high_df=px*1.01, low_df=px*0.99, close_df=px,
                       volume_df=pd.DataFrame(1e5, index=idx, columns=px.columns))
 rank_df = calc.get_rankings(info, pd.Series(1e4, index=px.columns),
-                            close_prices_df=px, high_prices_df=px*1.01)
+                            close_prices_df=px)
 rank_df["TV_Sector"] = "Tech"
 render_ranking_view(rank_df, px, high_prices=px*1.01, low_prices=px*0.99,
                     volume_data=pd.DataFrame(1e5, index=idx, columns=px.columns))

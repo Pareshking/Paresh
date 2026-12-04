@@ -132,6 +132,34 @@ def contract(
     }
 
 
+def ranking_terms(
+    *,
+    price_fingerprint: str,
+    symbols_fingerprint: str,
+    weights,
+    universe: list[str],
+    price_as_of: str,
+    applied_actions: list[dict[str, Any]] | None,
+    price_source: str | None,
+) -> dict[str, Any]:
+    """The contract as both call sites build it: the publisher (scripts/sync_data._precompute_rankings)
+    and the reader (app._precomputed_ranking). One function, every term required, so a term one side
+    fills and the other leaves at contract()'s default cannot reject every valid table again (app.py
+    once left price_as_of out; S264 T01-020). The pipeline version is the running code's."""
+    from src.engine import pipeline
+
+    return contract(
+        price_fingerprint=price_fingerprint,
+        symbols_fingerprint=symbols_fingerprint,
+        weights=weights,
+        pipeline_version=pipeline.PIPELINE_VERSION,
+        universe=universe,
+        price_as_of=price_as_of,
+        applied_actions=applied_actions,
+        price_source=price_source,
+    )
+
+
 def matches(published: dict[str, Any] | None, expected: dict[str, Any]) -> tuple[bool, str]:
     """Does a published contract satisfy the one the caller needs?
 

@@ -33,7 +33,7 @@ def test_current_book_carries_the_fill_date(monkeypatch):
 def test_a_book_without_its_fill_date_is_refused_not_planned_at_equal_weight(monkeypatch):
     from src.ui import model_plan as mp
     import src.engine.backtester as bt
-    monkeypatch.setattr(bt, "_hold_cap_on", lambda *a: True)
+    monkeypatch.setattr(bt, "hold_cap_on", lambda *a: True)
     book = pd.DataFrame({"Symbol": ["A"], "Weight %": [5.0]})          # no attrs
     with pytest.raises(ValueError, match="fill date"):
         mp.model_plan(book, {}, pd.DataFrame(), pd.DataFrame({"A": [1.0]}), None, "750", pd.Timestamp("2026-11-30"))

@@ -547,9 +547,9 @@ def _breadth_charts(bench: pd.Series, share200: pd.Series, weekly: pd.Series,
         return
     end = share200.index[-1]
     since = end - pd.DateOffset(years=3)
-    y0 = mq._on_or_before(bench.dropna().index, end - pd.DateOffset(years=1))
-    b1 = mq._on_or_before(bench.dropna().index, end)
-    s0 = mq._on_or_before(share200.index, end - pd.DateOffset(years=1))
+    y0 = mq.on_or_before(bench.dropna().index, end - pd.DateOffset(years=1))
+    b1 = mq.on_or_before(bench.dropna().index, end)
+    s0 = mq.on_or_before(share200.index, end - pd.DateOffset(years=1))
     left, right = st.columns(2, gap="medium")
     with left:
         if y0 is not None and b1 is not None and s0 is not None:
@@ -570,7 +570,7 @@ def _breadth_charts(bench: pd.Series, share200: pd.Series, weekly: pd.Series,
         if not weekly.empty:
             w = weekly.loc[since:].dropna()
             daily = nnh if nnh is not None and len(nnh) else weekly
-            a = mq._on_or_before(daily.index, end - pd.DateOffset(years=1))
+            a = mq.on_or_before(daily.index, end - pd.DateOffset(years=1))
             _chart_head(highs_head(float(daily.iloc[-1]), float(daily.loc[a]) if a is not None else None),
                         "Each week, the stocks that made a new 52-week high in the seven days to its last session "
                         "less those that made a new low, each counted once, as a share of the stocks that could "
@@ -622,8 +622,8 @@ def _trend_charts(bench: pd.Series, size: dict[str, pd.Series], name: str = mq.M
         for size_name, s in size.items():
             s = s.dropna()
             start = s.index[-1] - pd.DateOffset(years=1)
-            s0 = mq._on_or_before(s.index, start)
-            b0 = mq._on_or_before(b.index, start)
+            s0 = mq.on_or_before(s.index, start)
+            b0 = mq.on_or_before(b.index, start)
             if s0 is None or b0 is None:
                 continue
             bb = b.reindex(s.loc[s0:].index, method="ffill")

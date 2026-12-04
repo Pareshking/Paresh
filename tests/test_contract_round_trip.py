@@ -14,16 +14,22 @@ log line would call an error. (app.py once left price_as_of out; it passes it
 now.)
 
 This pins the round trip itself: publisher terms in, reader terms in, accepted
-out. The two keyword lists below are copied from the two call sites by hand, so
-a drift between the real call sites is NOT seen here; building both from one
-shared helper is left open (S264 T01-020).
+out. Both call sites build their terms with ranking_store.ranking_terms, every
+term required (S264 T01-020); `test_both_call_sites_build_their_terms_one_way`
+pins that, so the two sides below are the real function, not copies of it.
 """
 from __future__ import annotations
+
+import ast
+import inspect
+from pathlib import Path
 
 import pandas as pd
 
 from src.engine import pipeline
-from src.loaders.ranking_store import contract, matches
+from src.loaders.ranking_store import matches, ranking_terms
+
+ROOT = Path(__file__).resolve().parents[1]
 
 WEIGHTS = (0.10, 0.30, 0.30, 0.20, 0.10)
 UNIVERSE = ["RELIANCE", "TCS", "HEG"]
@@ -37,11 +43,10 @@ def _frame() -> pd.DataFrame:
 
 def _publisher_terms(frame: pd.DataFrame, *, as_of: str, source: str) -> dict:
     """scripts/sync_data.py::_precompute_rankings -- note price_as_of."""
-    return contract(
+    return ranking_terms(
         price_fingerprint=pipeline.price_fingerprint(frame),
         symbols_fingerprint=pipeline.symbols_fingerprint(UNIVERSE),
         weights=WEIGHTS,
-        pipeline_version=pipeline.PIPELINE_VERSION,
         universe=UNIVERSE,
         price_as_of=as_of,
         price_source=source,
@@ -51,16 +56,31 @@ def _publisher_terms(frame: pd.DataFrame, *, as_of: str, source: str) -> dict:
 
 def _reader_terms(frame: pd.DataFrame, *, as_of: str, source: str) -> dict:
     """app.py::_precomputed_ranking -- it supplies its OWN as-of."""
-    return contract(
+    return ranking_terms(
         price_fingerprint=pipeline.price_fingerprint(frame),
         price_source=source,
         symbols_fingerprint=pipeline.symbols_fingerprint(UNIVERSE),
         weights=WEIGHTS,
-        pipeline_version=pipeline.PIPELINE_VERSION,
         universe=UNIVERSE,
         price_as_of=as_of,
         applied_actions=ACTIONS,
     )
+
+
+def _calls_in(path: Path, function: str) -> set[str]:
+    tree = ast.parse((ROOT / path).read_text(encoding="utf-8"))
+    fn = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == function)
+    return {ast.unparse(c.func).rsplit(".", 1)[-1] for c in ast.walk(fn) if isinstance(c, ast.Call)}
+
+
+def test_both_call_sites_build_their_terms_one_way():
+    """S264 T01-020: the publisher and the reader call ranking_terms, not contract() with a keyword list
+    each, and ranking_terms leaves no term to a default."""
+    for path, function in (("scripts/sync_data.py", "_precompute_rankings"), ("app.py", "_precomputed_ranking")):
+        calls = _calls_in(Path(path), function)
+        assert "ranking_terms" in calls and "contract" not in calls, (path, sorted(calls))
+    params = inspect.signature(ranking_terms).parameters.values()
+    assert all(p.kind is p.KEYWORD_ONLY and p.default is p.empty for p in params)
 
 
 def test_the_app_accepts_what_the_publisher_wrote():

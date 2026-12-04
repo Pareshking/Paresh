@@ -465,7 +465,7 @@ def _screener(px: pd.DataFrame) -> pd.DataFrame:
     )
     return calc.get_rankings(
         info, pd.Series(1e4, index=px.columns),
-        close_prices_df=px, high_prices_df=px,
+        close_prices_df=px,
     )
 
 

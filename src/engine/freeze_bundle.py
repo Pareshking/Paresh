@@ -245,9 +245,29 @@ def run_kwargs(meta: dict[str, Any]) -> dict[str, Any]:
     return kw
 
 
-def replay(bundle: dict[str, Any]) -> dict[str, Any]:
-    """Re-run the month's run_backtest on the bundle's own inputs.
+def default_changes(meta: dict[str, Any]) -> list[str]:
+    """How today's run_backtest defaults differ from the ones the month was frozen with, one line each.
 
+    Printed under a failed replay (S264 C12-024), which can be a code change as well as a data change.
+    """
+    rb = meta["run_backtest"]
+    recorded = rb.get("defaults")
+    if recorded is None:
+        return ["the bundle records no defaults (built before 4 Dec 2026, S264 C04-046): the replay took today's"]
+    today = _jsonable(run_defaults(rb["kwargs"]))
+    lines = [f"{name}: frozen with {recorded[name]!r}, today's default is {today[name]!r}"
+             for name in sorted(today) if name in recorded and recorded[name] != today[name]]
+    lines += [f"{name}: new since the freeze, replayed with today's default {today[name]!r}"
+              for name in sorted(today) if name not in recorded]
+    lines += [f"{name}: frozen with {recorded[name]!r}, no longer a run_backtest argument"
+              for name in sorted(recorded) if name not in today]
+    return lines
+
+
+def replay(bundle: dict[str, Any]) -> dict[str, Any]:
+    """Re-run the month's run_backtest on the bundle's own inputs, with today's code.
+
+    The arguments are the caller's and, for a bundle that records them, the defaults the freeze ran with.
     Returns the month's strategy and benchmark returns at full precision, the
     ledger's rounded values, and the book, for comparison with what was frozen.
     """

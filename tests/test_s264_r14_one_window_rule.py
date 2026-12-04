@@ -1,8 +1,9 @@
 """S264 C04-037: one "on or before" date rule and one percent window return on the Dashboard and Sectors.
 
 Sectors had its own on_or_before that read the first close for a date before the prices; the Dashboard's typical
-stock put peer_index's fraction (x 100) beside its own percent. The copies left are in files frozen 1-5 Dec
-(market_questions, peer_index, benchmark_indices, track_record): they are listed here, and a new one fails.
+stock put peer_index's fraction (x 100) beside its own percent. The copies left in files frozen 1-5 Dec
+(dashboard_insights, market_questions, peer_index, sector_breadth) became peer_index.on_or_before after the
+freeze (S264 batch b): the two homes are listed here, and a new one fails.
 """
 from __future__ import annotations
 
@@ -17,9 +18,10 @@ from src.engine import peer_index as pi
 from src.engine import sectors_page as sp
 
 ROOT = Path(__file__).resolve().parents[1]
-# Where a date-on-or-before helper may be defined. indices_page's takes a series with holes (same None rule).
-HOMES = {"src/engine/dashboard_insights.py:on_or_before", "src/engine/indices_page.py:on_or_before",
-         "src/engine/market_questions.py:_on_or_before", "src/engine/peer_index.py:_on_or_before"}
+# Where a date-on-or-before helper may be defined. indices_page's takes a series with holes (same None rule);
+# peer_index's _on_or_before is the value at peer_index.on_or_before, on the same position.
+HOMES = {"src/engine/peer_index.py:on_or_before", "src/engine/indices_page.py:on_or_before",
+         "src/engine/peer_index.py:_on_or_before"}
 
 
 def test_no_new_home_for_the_on_or_before_rule():

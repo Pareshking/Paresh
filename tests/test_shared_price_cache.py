@@ -228,7 +228,7 @@ def test_ranking_on_a_view_leaves_the_shared_engine_untouched(engine_inputs):
     base = _build(engine_inputs)
     before = _snapshot(base)
     for w in (W_A, W_B):
-        pipeline.rank_with_weights(pipeline.engine_view(base), w, info, caps, close, close)
+        pipeline.rank_with_weights(pipeline.engine_view(base), w, info, caps, close)
     assert _snapshot(base) == before, "rank_with_weights wrote through a view onto the shared engine"
 
 
@@ -241,8 +241,8 @@ def test_a_view_ranks_exactly_as_a_private_copy_did(engine_inputs):
     close, _, info, caps = engine_inputs
     base = _build(engine_inputs)
     for w in (W_A, W_B, W_A):
-        _, got = pipeline.rank_with_weights(pipeline.engine_view(base), w, info, caps, close, close)
-        _, want = pipeline.rank_with_weights(copy.deepcopy(base), w, info, caps, close, close)
+        _, got = pipeline.rank_with_weights(pipeline.engine_view(base), w, info, caps, close)
+        _, want = pipeline.rank_with_weights(copy.deepcopy(base), w, info, caps, close)
         assert len(want) == 30 and want["Score"].notna().all()
         pd.testing.assert_frame_equal(got, want)
 
@@ -252,8 +252,8 @@ def test_two_sessions_with_different_weights_do_not_see_each_other(engine_inputs
 
     close, _, info, caps = engine_inputs
     base = _build(engine_inputs)
-    a, rank_a = pipeline.rank_with_weights(pipeline.engine_view(base), W_A, info, caps, close, close)
-    b, _ = pipeline.rank_with_weights(pipeline.engine_view(base), W_B, info, caps, close, close)
+    a, rank_a = pipeline.rank_with_weights(pipeline.engine_view(base), W_A, info, caps, close)
+    b, _ = pipeline.rank_with_weights(pipeline.engine_view(base), W_B, info, caps, close)
     assert a.weights == list(W_A) and b.weights == list(W_B)
     assert not a.momentum_scores.equals(b.momentum_scores)
     # A page writing into its view's frames and nested dicts reaches nobody else.

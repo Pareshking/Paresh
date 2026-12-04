@@ -255,11 +255,9 @@ def _closes(path: str | None, field: str = "Close") -> pd.DataFrame | None:
 
 
 def run_check(nse_prices: pd.DataFrame, screener_path: str | None) -> pd.DataFrame:
-    """NSE's closes against Screener's. The Yahoo argument, which main always passed as None,
-    is gone (S264 C11-030)."""
     screener = _closes(screener_path)
     symbols = set(screener.columns) if screener is not None else set()
-    return source_check.compare(nse_prices, screener, None, sorted(symbols - renamed_twins(symbols)))
+    return source_check.compare(nse_prices, screener, sorted(symbols - renamed_twins(symbols)))
 
 
 def renamed_twins(symbols: set[str]) -> set[str]:

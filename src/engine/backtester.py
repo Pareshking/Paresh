@@ -599,7 +599,7 @@ def _step_portfolio_allocation(
     return full_w, turnover_period, friction_drag
 
 
-def _hold_cap_on(hold_cap: float | None, hold_cap_from: str | None, signal) -> bool:
+def hold_cap_on(hold_cap: float | None, hold_cap_from: str | None, signal) -> bool:
     """Whether the let-winners-run rule governs the rebalance struck at `signal`."""
     if hold_cap is None:
         return False
@@ -1517,7 +1517,7 @@ def run_backtest(
                 fy = held_dt.year if held_dt.month >= 4 else held_dt.year - 1
                 if fy != base_fy:
                     base_acct, base_fy = acct, fy
-        if _hold_cap_on(hold_cap, hold_cap_from, dates[start_idx]):
+        if hold_cap_on(hold_cap, hold_cap_from, dates[start_idx]):
             if buy_size is not None and not reset_now:
                 wts = _fixed_buys(wts, standing_weights, prev_holdings, hold_cap,
                                   buy_size * base_acct / acct, cap_map or None, sector_cap)
@@ -1951,7 +1951,7 @@ def run_backtest(
         )
         # The pending rebalance follows the same rule as the loop above, so
         # Actions and Portfolio show the weights the record will strike.
-        if _hold_cap_on(hold_cap, hold_cap_from, rebal_signal_dt):
+        if hold_cap_on(hold_cap, hold_cap_from, rebal_signal_dt):
             standing_p = _drift_holdings(prev_weights, prices_ff, prev_fill_idx, fill_idx)
             if buy_size is not None:
                 # The pending fill under the record's rule: a full reset at a

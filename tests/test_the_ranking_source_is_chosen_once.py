@@ -113,7 +113,7 @@ def _ranked(high, low, close):
     info = pd.DataFrame({"Symbol": cols, "Company Name": cols, "Industry": ["A", "B", "C"] * (len(cols) // 3)})
     caps = pd.Series(1e4, index=cols)
     calc = pipeline.build_engine(close, high, low, close, volume, info, caps)
-    _, ranked = pipeline.rank_with_weights(calc, (0.10, 0.30, 0.30, 0.20, 0.10), info, caps, close, high)
+    _, ranked = pipeline.rank_with_weights(calc, (0.10, 0.30, 0.30, 0.20, 0.10), info, caps, close)
     return ranked
 
 

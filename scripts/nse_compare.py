@@ -160,7 +160,7 @@ def rank(src, symbols, idx_info, mcaps):
     w = tuple(x / sum(w) for x in w)
     calc = pipeline.build_engine(frames["adj_close"], None, None, frames["close"], src.volume,
                                  idx_info, mcaps, corporate_actions=applied)
-    _c, table = pipeline.rank_with_weights(calc, w, idx_info, mcaps, frames["close"], frames["close"])
+    _c, table = pipeline.rank_with_weights(calc, w, idx_info, mcaps, frames["close"])
     return table, pipeline.ranking_as_of(frames["adj_close"])
 
 

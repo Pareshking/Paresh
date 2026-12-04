@@ -40,7 +40,7 @@ def ranked():
     )
     rank_df = calc.get_rankings(
         info, pd.Series(1e4, index=px.columns),
-        close_prices_df=px, high_prices_df=px * 1.01,
+        close_prices_df=px,
     )
     return rank_df, px
 
@@ -168,7 +168,7 @@ def test_an_all_nan_column_does_not_break_the_52w_high_date():
     calc = MomentumEngine(px, high_df=px, low_df=px, close_df=px,
                           volume_df=pd.DataFrame(1e5, index=idx, columns=px.columns))
     rank_df = calc.get_rankings(info, pd.Series(dtype=float),
-                                close_prices_df=px, high_prices_df=px)
+                                close_prices_df=px)
     assert "52W High Date" in rank_df.columns          # must not raise
 
 

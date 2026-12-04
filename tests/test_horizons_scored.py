@@ -122,11 +122,11 @@ def test_both_ranking_paths_publish_the_same_integer_column():
 
     _, fast = rank_with_weights(
         build_engine(px, px, px, px, vol, info, mcaps),
-        [0.2] * 5, info, mcaps, px, px,
+        [0.2] * 5, info, mcaps, px,
     )
     slow = MomentumEngine(
         px, high_df=px, low_df=px, close_df=px, volume_df=vol, weights=[0.2] * 5
-    ).get_rankings(info, mcaps, close_prices_df=px, high_prices_df=px)
+    ).get_rankings(info, mcaps, close_prices_df=px)
 
     a = fast.set_index("Symbol")["Horizons Scored"].sort_index()
     b = slow.set_index("Symbol")["Horizons Scored"].sort_index()
@@ -148,7 +148,7 @@ def test_it_flags_stocks_short_history_calls_long_enough():
 
     _, ranked = rank_with_weights(
         build_engine(px, px, px, px, vol, info, mcaps),
-        [0.2] * 5, info, mcaps, px, px,
+        [0.2] * 5, info, mcaps, px,
     )
     ranked = ranked.set_index("Symbol")
     missed = [

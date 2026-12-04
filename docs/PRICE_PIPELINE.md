@@ -333,7 +333,8 @@ explanation that lowers a count lowers its constant in the same change.
 
 The price audits compare only days both sources have, so a stretch NSE has no
 rows for is invisible to them. `scripts/bse_bhavcopy.py` downloads BSE's bhavcopy
-2008 - today into one table and `scripts/audit_gaps_against_bse.py` checks every gap
+2008 - today into one table (a weekly run that adds a range with an NSE session and
+no BSE file in it writes nothing, so the next run asks for it again: S264 C10-016) and `scripts/audit_gaps_against_bse.py` checks every gap
 of 5 or more sessions against it: 147 are NSE-only (BSE traded the stock), 79 are
 suspensions BSE shows too, 18 partly, 182 could not be matched. The largest, 26 Oct
 2023 - 17 Apr 2026 (GOODYEAR, NOVARTIND, KENNAMET, KIRLFER, GRAUWEIL; FORCEMOT to

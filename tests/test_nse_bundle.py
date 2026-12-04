@@ -190,13 +190,12 @@ def test_source_check_flags_level_and_return_gaps_only():
     prev, day = pd.Timestamp("2026-09-24"), pd.Timestamp("2026-09-25")
     # IRCTC: NSE 455 -> 459 (+0.9%). J&KBANK: 100 -> 102 (+2%).
     screener = _frame(prev, day, {"IRCTC": (455, 459), "J&KBANK": (100, 112)})
-    # A dividend-shifted level (as Yahoo's was, the source until 2 Oct 2026) drifts,
-    # but its move matches: no flag. compare() still takes this frame (S264 T02-013).
-    yahoo = _frame(prev, day, {"IRCTC": (400, 403.5), "J&KBANK": (90, 91.8)})
-    flags = source_check.compare(nse, screener, yahoo, ["IRCTC", "J&KBANK", "GONE"])
+    # Yahoo, the third source until 2 Oct 2026, is no longer an argument (S264 T02-013).
+    flags = source_check.compare(nse, screener, ["IRCTC", "J&KBANK", "GONE"])
     got = {(r.symbol, r.check) for r in flags.itertuples()}
     assert got == {("J&KBANK", "screener_level"), ("J&KBANK", "screener_return"),
                    ("GONE", "missing_at_nse")}
+    assert not [c for c in flags.columns if c.startswith("yahoo")]
 
 
 def test_source_check_uses_eq_before_be_and_keeps_index_members():

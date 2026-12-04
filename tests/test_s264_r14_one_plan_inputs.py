@@ -1,7 +1,7 @@
 """S264 C06-021: the model book's plan reads its buy size as set and its equity from the ui layer, not a view.
 
 `float(cfg.get("buy_size") or 0.05)` turned a buy size of 0 into 5%; `_book_equity` lived in actions_view, so the
-plan every page calls reached into a view. backtester._hold_cap_on stays private: backtester.py is frozen 1-5 Dec.
+plan every page calls reached into a view. backtester.hold_cap_on is public since the freeze (S264 batch b).
 """
 from __future__ import annotations
 

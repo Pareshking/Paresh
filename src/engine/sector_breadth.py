@@ -26,16 +26,12 @@ from __future__ import annotations
 import pandas as pd
 
 from src.engine import peer_index as pi
+from src.engine.peer_index import on_or_before
 from src.engine.breadth import ma_warmup
 
 EMA_SPANS: tuple[int, ...] = (20, 50, 100, 200)
 # A group of one is a stock, not a sector.
 MIN_STOCKS = 2
-
-
-def _session_on_or_before(index: pd.DatetimeIndex, when: pd.Timestamp) -> pd.Timestamp | None:
-    pos = index.searchsorted(when, side="right") - 1
-    return index[pos] if pos >= 0 else None
 
 
 def _ret(frame: pd.DataFrame | pd.Series, a: pd.Timestamp, b: pd.Timestamp):
@@ -48,10 +44,10 @@ def leadership_dates(index: pd.DatetimeIndex, months: int = 1
     if len(index) == 0:
         return None
     now = index[-1]
-    then = _session_on_or_before(index, now - pd.DateOffset(months=months))
+    then = on_or_before(index, now - pd.DateOffset(months=months))
     if then is None:
         return None
-    before = _session_on_or_before(index, then - pd.DateOffset(months=months))
+    before = on_or_before(index, then - pd.DateOffset(months=months))
     if before is None:
         return None
     return before, then, now

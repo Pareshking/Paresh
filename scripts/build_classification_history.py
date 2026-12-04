@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from scripts._git import git, repo_path, show_spec
 from src.core.tickers import is_tradeable_symbol
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -17,13 +18,11 @@ REQUIRED = {"Symbol", "TV_Sector", "TV_Industry"}
 
 
 def _git(*args: str) -> str:
-    return subprocess.run(
-        ["git", *args], cwd=ROOT, capture_output=True, text=True, check=True
-    ).stdout
+    return git(*args, cwd=ROOT)
 
 
 def _snapshot(commit: str, path: str) -> pd.DataFrame:
-    raw = _git("show", f"{commit}:{path}")
+    raw = _git("show", show_spec(commit, path, ROOT))
     frame = pd.read_csv(io.StringIO(raw))
     missing = REQUIRED - set(frame.columns)
     if missing:
@@ -44,7 +43,7 @@ def _snapshot(commit: str, path: str) -> pd.DataFrame:
 
 
 def build(output: Path, path: Path = DEFAULT_PATH) -> dict:
-    rel = path.relative_to(ROOT).as_posix()   # git's <commit>:<path> takes forward slashes
+    rel = repo_path(path, ROOT)
     commits = _git(
         "log", "--follow", "--reverse", "--date=short", "--format=%H %ad", "--", rel
     ).strip()

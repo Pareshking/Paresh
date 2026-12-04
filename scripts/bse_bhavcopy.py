@@ -19,13 +19,17 @@ them); the audit treats them as unknown, not as "BSE closed". The old format
 carries no ISIN (the UDiFF one does, from 2024); the BSE scrip code (SC_CODE,
 FinInstrmId) is the key that is stable throughout.
 
-Two refusals (exit 1), because the weekly refresh (bse_daily.yml) starts after
+Three refusals (exit 1), because the weekly refresh (bse_daily.yml) starts after
 the published table's last day, so a session left out is never asked again
 (S264 C10-016):
   download  more than MAX_NO_FILE_RUN days in a row, from February 2010, that
             NSE could have traded and BSE answered with no file: that is BSE
             serving a block page, not BSE having no file;
-  build     a downloaded file that does not parse: nothing is written.
+  build     a downloaded file that does not parse: nothing is written;
+  build     a weekday NSE traded, from February 2010, inside the range the run
+            adds, with no BSE file (lost_sessions): BSE served a page for it
+            (1 to MAX_NO_FILE_RUN in a row pass the download), and the next run
+            would start after it. Nothing is written, so the next run asks again.
 
 Columns of the table: date, code, name, group, open, high, low, close,
 prev_close, trades, shares, value (rupees), isin (2024 onward only).
@@ -46,9 +50,10 @@ from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # src/ (http_headers), however the script is started
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))  # src/ (http_headers), however the script is started
 from src.core.http_headers import BSE_REFERER, curl_args  # noqa: E402
-from src.loaders.nse_calendar import not_a_session  # noqa: E402
+from src.loaders.nse_calendar import covers, not_a_session  # noqa: E402
 
 HEADERS = curl_args(BSE_REFERER)
 BASE = "https://www.bseindia.com/download/BhavCopy/Equity/"
@@ -58,6 +63,8 @@ LAST_LEGACY_DAY = pd.Timestamp("2024-07-05")
 # BSE refusing us.
 NO_FILE_CHECK_FROM = pd.Timestamp("2010-02-01")
 MAX_NO_FILE_RUN = 3
+# NSE's own record of the days it traded: its index levels, one row a session.
+NSE_SESSIONS = ROOT / "data" / "benchmarks.csv"
 
 
 def _get(url: str, dest: str) -> bool | None:
@@ -112,6 +119,31 @@ def no_file_runs(status: pd.Series) -> list[list[pd.Timestamp]]:
             runs.append(run)
             run = []
     return runs + [run] if run else runs
+
+
+def nse_weekday_sessions(start: pd.Timestamp, end: pd.Timestamp, path: Path | str = NSE_SESSIONS) -> list[pd.Timestamp]:
+    """The weekdays from `start` to `end` that NSE traded: the days of `path` (data/benchmarks.csv) up to its last
+    one, then the weekdays NSE's holiday list calls sessions (none in a year it does not cover). Weekend sessions
+    are left out: the download walks weekdays only."""
+    held = pd.DatetimeIndex(pd.read_csv(path, usecols=[0], index_col=0, parse_dates=True).index).normalize()
+    last = held.max()
+    known = {d for d in held if start <= d <= end and d.weekday() < 5}
+    after = {d for d in pd.bdate_range(max(start, last + pd.Timedelta(days=1)), end)
+             if covers(d.year) and not not_a_session(d)}
+    return sorted(known | after)
+
+
+def lost_sessions(new_days, start: pd.Timestamp | None, path: Path | str = NSE_SESSIONS) -> list[pd.Timestamp]:
+    """NSE weekday sessions, from NO_FILE_CHECK_FROM, between `start` (the day after the table being extended, or
+    the first day read) and the last day read, that no file read covers. The next run starts after the last day
+    read, so each would be left out for good (S264 C10-016). Every NSE session from February 2010 to 27 Nov 2026
+    is in BSE's table but the Sunday Muhurat session of 8 Nov 2026, which the weekday walk never asks."""
+    days = pd.DatetimeIndex(sorted(set(pd.to_datetime(list(new_days))))).normalize()
+    if days.empty:
+        return []
+    first = max(start if start is not None else days.min(), NO_FILE_CHECK_FROM)
+    have = set(days)
+    return [d for d in nse_weekday_sessions(first, days.max(), path) if d not in have]
 
 
 def download(args: argparse.Namespace) -> None:
@@ -190,8 +222,16 @@ def build(args: argparse.Namespace) -> None:
         print(f"::error::{len(failed)} BSE files did not parse, nothing written: {failed}")
         raise SystemExit(1)
     table = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
-    if args.base:
-        base = pd.read_parquet(args.base)
+    base = pd.read_parquet(args.base) if args.base else None
+    if not table.empty:
+        start = None if base is None or base.empty else pd.to_datetime(base["date"]).max() + pd.Timedelta(days=1)
+        lost = lost_sessions(table["date"].unique(), start, getattr(args, "sessions", None) or NSE_SESSIONS)
+        if lost:
+            print(f"::error::{len(lost)} NSE sessions have no BSE file, nothing written: "
+                  + ", ".join(f"{d:%Y-%m-%d}" for d in lost)
+                  + " (BSE served a page; the next run starts after the last day read, so it would never ask again)")
+            raise SystemExit(1)
+    if base is not None:
         before = base["date"].nunique()
         table = extend(base, table)
         print(f"extended {args.base}: {before} sessions -> {table['date'].nunique()}")
@@ -207,6 +247,8 @@ def main() -> None:
     ap.add_argument("--out", required=True, help="download: the folder for the raw files; build: the parquet file")
     ap.add_argument("--raw", help="build: the folder the download wrote")
     ap.add_argument("--base", help="build: an earlier table to extend with the sessions in --raw")
+    ap.add_argument("--sessions", default=str(NSE_SESSIONS),
+                    help="build: NSE's sessions (a CSV indexed by date), to find a session with no BSE file")
     ap.add_argument("--start", default="2008-01-01")
     ap.add_argument("--end", default=str(pd.Timestamp.today().date()))
     ap.add_argument("--calendar", help="nse_long_close.parquet: use its sessions instead of every weekday")

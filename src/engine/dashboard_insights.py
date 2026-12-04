@@ -25,20 +25,16 @@ from dataclasses import dataclass, field
 import numpy as np
 import pandas as pd
 
-# The one window return (S264 C02-004); every call here asks for a percent.
+# The one window return (S264 C02-004); every call here asks for a percent. And the one
+# "on or before" date rule (S264 C04-037), read from here by Sectors and the pages.
 from src.engine import metrics
-from src.engine.peer_index import window_return
+from src.engine.peer_index import on_or_before, window_return
 # The one calendar-month return, the track record's (S264 C05-042). It gives fractions and
-# measures the first month from the series' first close, so it is not re-exported under this
-# module's old name, whose copy gave percent without that month.
+# measures the first month from the series' first close unless asked not to (base=False), so
+# it is not re-exported under this module's old name, whose copy gave percent without that month.
 from src.engine.track_record import calendar_month_returns as _track_record_months
 
 # ── Dates and returns ────────────────────────────────────────────────────────
-
-
-def on_or_before(index: pd.DatetimeIndex, when: pd.Timestamp) -> pd.Timestamp | None:
-    pos = index.searchsorted(pd.Timestamp(when), side="right") - 1
-    return index[pos] if pos >= 0 else None
 
 
 def value_at(series: pd.Series | None, when: pd.Timestamp) -> float | None:
@@ -131,8 +127,8 @@ def book_month(ledger_months: dict, book_mtd: float | None, market: pd.Series,
     as_of = pd.Timestamp(as_of)
     year = year or as_of.year
     # Percent per calendar month, month-end close over month-end close: the track record's
-    # calendar_month_returns, without its first month (measured from the series' first close).
-    mkt_m = _track_record_months(market[market.index <= as_of].sort_index()).iloc[1:] * 100
+    # calendar_month_returns, without its first month (which it would measure from the series' first close).
+    mkt_m = _track_record_months(market[market.index <= as_of].sort_index(), base=False) * 100
     start = pd.Timestamp(f"{year - 1}-12-31")
     month_open = as_of.to_period("M").to_timestamp() - pd.Timedelta(days=1)
     fill = first_fill(market, first_month)

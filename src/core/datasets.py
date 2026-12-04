@@ -211,11 +211,17 @@ BY_FILE: dict[str, Dataset] = {d.file: d for d in DATASETS}
 def _day(value) -> pd.Timestamp | None:
     """A normalised Timestamp, or None for a missing or blank date. NaT used to be returned as a
     date (an empty JSON value, a file with no day rows), and NaT compares False with every day, so
-    a caller could read an empty file as current (S264 C01-016)."""
+    a caller could read an empty file as current (S264 C01-016).
+
+    A stamp with a zone gives the date on its own clock, without the zone: the index sync's
+    `timestamp` is UTC with "+00:00" since S264 C01-020, and reads as the UTC date it read before,
+    not as an aware Timestamp that every comparison with a session would refuse."""
     if value is None:
         return None
     ts = pd.Timestamp(value)
-    return None if pd.isna(ts) else ts.normalize()
+    if pd.isna(ts):
+        return None
+    return (ts.tz_localize(None) if ts.tzinfo is not None else ts).normalize()
 
 
 def read_date(path: str, how: str):

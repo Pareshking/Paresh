@@ -91,7 +91,12 @@ How it is applied (`scripts/r2_retention.py`, workflow `R2 retention`):
      kept manifest names it.
    - A manifest pointing anywhere else makes the whole run refuse.
 5. **Order:** the pointer first, then the manifests, then the payloads.
-6. **The recovery audit runs after every apply.**
+6. **The recovery audit runs after every apply.** It also lists, under each
+   key root its manifests name, every payload no manifest names
+   (`orphan_payloads`, a `::warning::` each): a run stopped between a manifest
+   and its payload leaves one, and on a kept date no plan finds it (S264
+   C12-021). It only reports; a payload on a root's newest date is left out,
+   since a publish writes its payload before its manifest.
 7. **Newest revision per kept date** (owner, item 7). A date can be
    republished several times a day, which is about 5 revisions per date today.
    On each kept date, every revision goes except two:

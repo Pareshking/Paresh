@@ -138,7 +138,7 @@ def _precompute_rankings(symbols, universe_df, mcaps, out_name=None) -> None:
     from src.engine.corporate_actions import adjust_ohlc, load_events
     from src.engine import pipeline
     from src.loaders import price_source, screener_loader
-    from src.loaders.ranking_store import contract, write_snapshot
+    from src.loaders.ranking_store import ranking_terms, write_snapshot
 
     here = os.path.dirname(PRICES_FILE)
 
@@ -193,7 +193,6 @@ def _precompute_rankings(symbols, universe_df, mcaps, out_name=None) -> None:
     )
     _calc, rank_df = pipeline.rank_with_weights(
         calc, weights, idx_info, mcaps, close_p,
-        high_p if high_p is not None else close_p,
     )
     if rank_df is None or rank_df.empty:
         raise RuntimeError("the ranking came back empty")          # S264 C07-029, as above
@@ -203,11 +202,10 @@ def _precompute_rankings(symbols, universe_df, mcaps, out_name=None) -> None:
     # the later one would label this table with a session it never scored.
     as_of = pipeline.ranking_as_of(adj_close)
 
-    terms = contract(
+    terms = ranking_terms(
         price_fingerprint=pipeline.price_fingerprint(adj_close),
         symbols_fingerprint=pipeline.symbols_fingerprint(symbols),
         weights=weights,
-        pipeline_version=pipeline.PIPELINE_VERSION,
         universe=list(universe_df["Symbol"].unique()) if "Symbol" in universe_df else [],
         price_as_of=as_of,
         price_source=src.source,

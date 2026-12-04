@@ -18,13 +18,13 @@ def model_plan(book: pd.DataFrame, record: dict | None, rank_df: pd.DataFrame, a
     """What the record would do at `check` on today's closes: sells, buys, holds and the
     weights it strikes. Between the six-monthly resets the kept names keep their drift up
     to the hold cap and each buy gets the record's buy size (owner, 8 Nov 2026)."""
-    from src.engine.backtester import _hold_cap_on
+    from src.engine.backtester import hold_cap_on
     from src.ui.book_series import book_equity
 
     cfg = TRACK_RECORD_CONFIG
     symbols = [] if book is None or book.empty else book["Symbol"].tolist()
     resets = tuple(cfg.get("weight_reset_months") or ())
-    held = (_hold_cap_on(cfg.get("hold_cap"), cfg.get("hold_cap_from"), check)
+    held = (hold_cap_on(cfg.get("hold_cap"), cfg.get("hold_cap_from"), check)
             and pd.Timestamp(check).month not in resets)
     standing = standing_weights(book, adj_close) if held else None
     if held and standing is None:

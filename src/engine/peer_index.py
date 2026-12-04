@@ -48,10 +48,30 @@ def equal_weight_level(prices: pd.DataFrame) -> pd.Series:
     return level
 
 
+def _position(index: pd.Index, when: pd.Timestamp) -> int:
+    """Where the last entry on or before `when` sits in a sorted index; -1 before its first date, or when the
+    index cannot be compared with a date at all (a truncated benchmarks.csv gives a string index)."""
+    try:
+        return int(index.searchsorted(pd.Timestamp(when), side="right")) - 1
+    except TypeError:
+        return -1
+
+
+def on_or_before(index: pd.Index, when: pd.Timestamp) -> pd.Timestamp | None:
+    """The last date of a sorted index on or before `when`; None before its first date, never the first date in
+    its place, and None for an index that is not dates.
+
+    The one "on or before" rule (S264 C04-037): the Dashboard, Sectors, the market questions, the industry tables
+    and sector breadth had a copy each, and Sectors' had read the first close for a date before the prices.
+    indices_page.on_or_before takes a series with holes and keeps the same None rule."""
+    pos = _position(index, when)
+    return index[pos] if pos >= 0 else None
+
+
 def _on_or_before(s: pd.Series, when: pd.Timestamp) -> float | None:
-    """The value at the last date on or before `when` of a series already without holes and sorted; None before
-    its first date (the same date rule as dashboard_insights.on_or_before)."""
-    pos = s.index.searchsorted(pd.Timestamp(when), side="right") - 1
+    """The value at on_or_before(s.index, when) of a series already without holes and sorted; None before its
+    first date."""
+    pos = _position(s.index, when)
     return float(s.iloc[pos]) if pos >= 0 else None
 
 
@@ -103,11 +123,6 @@ def relative_points(level: pd.Series, market: pd.Series, start: pd.Timestamp,
 SAME_DATES_DAYS = 4
 
 
-def _session_on_or_before(s: pd.Series, when: pd.Timestamp) -> pd.Timestamp | None:
-    pos = s.index.searchsorted(when, side="right") - 1
-    return s.index[pos] if pos >= 0 else None
-
-
 def size_gap(market: pd.Series, index_close: pd.Series, start: pd.Timestamp,
              end: pd.Timestamp) -> float | None:
     """Size leadership: the equal-weighted market's return less a cap-weighted
@@ -120,10 +135,10 @@ def size_gap(market: pd.Series, index_close: pd.Series, start: pd.Timestamp,
     prices) and mix two windows, the 7 Nov fault `_rel` was fixed for (S264 C05-028)."""
     idx = pd.to_numeric(index_close, errors="coerce").dropna().sort_index()
     mkt = market.dropna().sort_index()
-    t0, t1 = _session_on_or_before(idx, start), _session_on_or_before(idx, end)
+    t0, t1 = on_or_before(idx.index, start), on_or_before(idx.index, end)
     if t0 is None or t1 is None:
         return None
-    m0, m1 = _session_on_or_before(mkt, t0), _session_on_or_before(mkt, t1)
+    m0, m1 = on_or_before(mkt.index, t0), on_or_before(mkt.index, t1)
     if m0 is None or m1 is None or (t0 - m0).days > SAME_DATES_DAYS or (t1 - m1).days > SAME_DATES_DAYS:
         return None
     a0, a1, b0, b1 = float(mkt.loc[m0]), float(mkt.loc[m1]), float(idx.loc[t0]), float(idx.loc[t1])

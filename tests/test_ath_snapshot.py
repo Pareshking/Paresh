@@ -133,7 +133,7 @@ def test_a_new_high_today_beats_a_day_old_snapshot(monkeypatch, tmp_path):
                               close_df=prices,
                               volume_df=pd.DataFrame(1e5, index=idx, columns=prices.columns))
     rank_df = calc.get_rankings(info, pd.Series(dtype=float),
-                                close_prices_df=prices, high_prices_df=prices)
+                                close_prices_df=prices)
     # The in-window high must win, so a stock at a new high is not shown below one.
     assert (rank_df["ATH"] > 300.0).all()
     assert (rank_df["% ATH"] <= 0.01).all()
@@ -153,7 +153,7 @@ def test_source_is_labelled_so_a_two_year_high_is_never_called_all_time(monkeypa
     calc = mom.MomentumEngine(prices, high_df=prices, low_df=prices, close_df=prices,
                               volume_df=pd.DataFrame(1e5, index=idx, columns=prices.columns))
     rank_df = calc.get_rankings(info, pd.Series(dtype=float),
-                                close_prices_df=prices, high_prices_df=prices)
+                                close_prices_df=prices)
     assert (rank_df["ATH Source"] == "in_memory_window").all()
 
 
@@ -191,7 +191,7 @@ def test_peak_date_reaches_the_ranking(monkeypatch, tmp_path):
     calc = mom.MomentumEngine(prices, high_df=prices, low_df=prices, close_df=prices,
                               volume_df=pd.DataFrame(1e5, index=idx, columns=prices.columns))
     rank_df = calc.get_rankings(info, pd.Series(dtype=float),
-                                close_prices_df=prices, high_prices_df=prices)
+                                close_prices_df=prices)
 
     assert "ATH Date" in rank_df.columns
     assert (rank_df["ATH Date"] == "2007-01-08").all()
@@ -213,5 +213,5 @@ def test_missing_peak_dates_do_not_break_the_ranking(monkeypatch):
     calc = mom.MomentumEngine(prices, high_df=prices, low_df=prices, close_df=prices,
                               volume_df=pd.DataFrame(1e5, index=idx, columns=prices.columns))
     rank_df = calc.get_rankings(info, pd.Series(dtype=float),
-                                close_prices_df=prices, high_prices_df=prices)
+                                close_prices_df=prices)
     assert (rank_df["ATH Date"] == "").all()
