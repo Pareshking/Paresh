@@ -17,15 +17,28 @@ from src.engine.extra_universe import SYSTEM_750, SYSTEMS
 
 PARAM = "sys"
 KEY = "cfg_system"
+RETIRED_KEY = "cfg_system_retired"   # the ended system the address or session asked for, read once by app.py
 
 
 def current() -> str:
-    """The session's system, adopting ?sys= when the session has none yet."""
+    """The session's system, adopting ?sys= when the session has none yet. A system that has ended (Combined from
+    January 2027, S198 (e) D4) gives the 750, and RETIRED_KEY keeps which one was asked for, for one line."""
     if KEY not in st.session_state:
         from_url = str(st.query_params.get(PARAM) or "")
         st.session_state[KEY] = from_url if from_url in SYSTEMS else SYSTEM_750
     system = st.session_state[KEY]
-    return system if system in SYSTEMS else SYSTEM_750
+    system = system if system in SYSTEMS else SYSTEM_750
+    from src.engine.systems import retired   # systems reads the ledgers' paths; imported when asked
+    if system != SYSTEM_750 and retired(system):
+        st.session_state[KEY] = SYSTEM_750
+        st.session_state[RETIRED_KEY] = system
+        return SYSTEM_750
+    return system
+
+
+def retired_choice() -> str:
+    """The ended system the session asked for, once ("" after it is read or when none was)."""
+    return str(st.session_state.pop(RETIRED_KEY, "") or "")
 
 
 def sync_url(system: str) -> None:

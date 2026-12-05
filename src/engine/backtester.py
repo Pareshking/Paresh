@@ -1390,16 +1390,11 @@ def run_backtest(
         return _sessions[i + 1]
 
     def _member_day(i: int) -> pd.Timestamp:
-        # The day whose index list a book signalled at row i is ranked on. On the
-        # old rule the signal day (a list effective the 1st answers for the close
-        # before it, index_universe._stored). From the January 2027 book (S245)
-        # the first day of its book month: the signal is a session earlier, and
-        # NSE announces index changes about four weeks before they take effect,
-        # so the list the book will hold under is public on the signal day. Monthly only: a
-        # signal every N sessions is ranked on its own day's list (S264 C04-001).
-        if rebal_freq == SESSIONS_PER_MONTH and rebalance_calendar.last_session_fill(
-                rebalance_calendar.book_month(_sessions[i]), fill_rule_from):
-            return rebalance_calendar.book_month(_sessions[i]).start_time
+        # The day whose index list a book signalled at row i is ranked on (rebalance_calendar.member_day,
+        # which Actions' sells read too, S198 (e) D6). Monthly only: a signal every N sessions is ranked on
+        # its own day's list (S264 C04-001).
+        if rebal_freq == SESSIONS_PER_MONTH:
+            return rebalance_calendar.member_day(_sessions[i], fill_rule_from)
         return _sessions[i]
 
     strat_net_daily: list[float] = []

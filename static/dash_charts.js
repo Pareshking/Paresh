@@ -390,20 +390,22 @@ R.holdings = (card, s) => {
       // Red: past the sell rule's line, the engine's own flag on the unrounded figure (S264 C09-003); the amber band is
       // read on the figure shown, as before.
       const emaC = h.ema_out ? 'down b' : '', hiC = h.hi_out ? 'down b' : h.hi != null && rnd(h.hi, 1) <= -s.watch_cut ? 'watch' : 'muted';
-      const rC = h.rn == null || h.rn > s.rank_cut ? 'down' : '';
+      // Off the list: no rank to show, "Left" where today's rank goes, in red as the record sells it (S198 (e) D6).
+      const rC = h.off || h.rn == null || h.rn > s.rank_cut ? 'down' : '';
+      const rkh = r => h.off ? '' : rk(r);
       // ⏸ beside a holding priced at an earlier close, its date on hover and for a screen reader (S272).
       const old = h.old ? `<span class="old-close watch" role="img" aria-label="${esc(h.old)}" title="${esc(h.old)}">⏸</span>` : '';
       return `<tr><th scope="row" title="${esc(h.co)}"><span class="sym">${esc(h.s)}</span>${old}<span class="ss co">${esc(h.co_short)}</span></th>`
-        + `<td>${esc(h.ind)}<span class="ss"><span class="${h.tone}">${esc(h.status)}</span>${h.size ? ' · ' + esc(h.size) : ''}</span></td>`
+        + `<td>${esc(h.ind)}<span class="ss"><span class="${h.tone}">${esc(h.status)}</span>${h.status && h.size ? ' · ' : ''}${h.size ? esc(h.size) : ''}</span></td>`
         + `<td class="nw">${ds(h.since)}<span class="ss">${h.days} days</span></td>`
         + `<td class="num">${h.q.toLocaleString('en-IN')}</td><td class="num">${pxf(h.ep)}</td><td class="num">${pxf(h.px)}</td>`
         + `<td class="num">${inrf(h.val)}</td><td class="num">${pc(h.w, 1)}</td><td class="num ${tone(h.dayp)}">${h.dayp == null ? '–' : sg(h.dayp) + '%'}</td>`
         + `<td class="num ${tone(h.pnl)}">${h.pnl > 0 ? '+' : ''}${inrf(h.pnl)}</td><td class="num b ${tone(h.ret)}">${spc(h.ret)}</td>`
         + `<td class="num ${emaC}">${h.ema == null ? '–' : sg(h.ema) + '%'}</td><td class="num ${hiC}">${h.hi == null ? '–' : sg(h.hi) + '%'}</td>`
-        + `<td class="rk"><span class="rk3"><i>${rk(h.r3)}</i><i>${rk(h.r1)}</i><b class="${rC}">${rk(h.rn)}</b></span></td></tr>`; }).join('');
+        + `<td class="rk"><span class="rk3"><i>${rkh(h.r3)}</i><i>${rkh(h.r1)}</i><b class="${rC}">${h.off ? esc(s.text.left) : rk(h.rn)}</b></span></td></tr>`; }).join('');
     const F = s.foot;
     const L = s.text;
-    const foot = `<tr class="tot"><th scope="row">${esc(L.holdings)}</th><td></td><td></td><td></td><td></td><td></td><td class="num">${inrf(F.val)}</td><td class="num">${pc(F.w, 1)}</td>`
+    const foot = `<tr class="tot"><th scope="row">${esc(L.holdings)}${F.left ? `<span class="ss">${F.left} ${esc(L.left_n)}</span>` : ''}</th><td></td><td></td><td></td><td></td><td></td><td class="num">${inrf(F.val)}</td><td class="num">${pc(F.w, 1)}</td>`
       + `<td class="num ${tone(F.day)}">${F.day == null ? '–' : sg(F.day) + '%'}<span class="ss">${F.dayr > 0 ? '+' : ''}${inrf(F.dayr)}</span></td><td class="num ${tone(F.pnl)}">${F.pnl > 0 ? '+' : ''}${inrf(F.pnl)}<span class="ss">${F.since_fill == null ? '–' : sg(F.since_fill) + '%'} ${esc(L.before)}</span></td>`
       + `<td></td><td class="num ${F.below_ema ? 'down' : ''}">${F.below_ema} ${esc(L.below)}</td><td class="num ${F.past_high ? 'down' : ''}">${F.past_high} ${esc(L.past_high)}</td><td class="${F.past_rank ? 'down' : ''}">${F.past_rank} ${esc(L.past_rank)}</td></tr>`;
     el.innerHTML = `<table class="ht"><thead><tr>${head}</tr></thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table>`;

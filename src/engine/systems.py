@@ -32,6 +32,7 @@ from src.engine.extra_universe import (
     SYSTEM_1000,
     SYSTEM_COMBINED,
     SYSTEM_INCEPTION,
+    SYSTEM_NAMES,
     SYSTEM_NANO,
 )
 from src.engine.ultra_nano import SWITCH_BOOK
@@ -67,6 +68,36 @@ def ledger_path(system: str) -> Path:
 def last_month(system: str) -> pd.Period | None:
     """The last month a system's record may hold, or None while it runs."""
     return LAST_MONTH.get(system)
+
+
+def retired(system: str, today=None) -> bool:
+    """Has the system's record ended, its last month behind today's (IST)? Combined from January 2027 (S198 (e) D4)."""
+    last = last_month(system)
+    if last is None:
+        return False
+    if today is None:
+        from src.core.market_time import ist_now
+        today = ist_now().date()
+    return pd.Period(pd.Timestamp(today), freq="M") > last
+
+
+def retired_line(system: str) -> str:
+    """The one line a page shows when the address asks for a system that has ended (S198 (e) D4)."""
+    return (f"{SYSTEM_NAMES[system]} ended with {last_month(system):%B %Y}; its record stays on Portfolio. "
+            f"The pages show the {SYSTEM_NAMES[SYSTEM_750]}.")
+
+
+def no_rebalance_line(system: str, check) -> str:
+    """The plan's line when the book signalled at `check` falls after the system's last month: Combined at the 30 Dec
+    2026 check has no January book (S198 (e) D4). "" while the system trades."""
+    from src.engine.rebalance_calendar import book_month
+    last = last_month(system)
+    if last is None or book_month(check) <= last:
+        return ""
+    day = pd.Timestamp(check)
+    return (f"{SYSTEM_NAMES[system]} ends with {last:%B %Y}, so there is no rebalance on {day.day} {day:%b}. "
+            f"From {(last + 1).start_time:%-d %b} the pages show the {SYSTEM_NAMES[SYSTEM_750]}; "
+            "its record stays on Portfolio.")
 
 
 def inception(system: str) -> pd.Period:

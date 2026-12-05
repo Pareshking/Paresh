@@ -34,6 +34,15 @@ def live_month_state(live_period: str | None, today: pd.Timestamp | None = None)
 # _month_labels, tile_labels and basis_note were removed 24 Nov 2026 (S203 pf.view.1: nothing called them).
 
 
+def _first_known(*cols: pd.Series) -> pd.Series:
+    """Per row, the first value that is not missing. Filled as objects, so pandas never has to cast one column's
+    dtype into another's (a str column filled from a mapped object column warns now and will raise)."""
+    out = cols[0].astype(object)
+    for col in cols[1:]:
+        out = out.where(out.notna(), col.astype(object))
+    return out
+
+
 def build_portfolio_tracker(
     book: pd.DataFrame,
     rank_df: pd.DataFrame,
@@ -64,13 +73,27 @@ def build_portfolio_tracker(
             return out["Symbol"].map(lookup[column])
         return pd.Series(default, index=out.index)
 
-    out["Company"] = mapped("Company Name", "").replace("", np.nan).fillna(
-        mapped("Company", "").replace("", np.nan)
-    ).fillna(out["Symbol"])
+    company = mapped("Company Name", "").replace("", np.nan).fillna(mapped("Company", "").replace("", np.nan))
+    if company.isna().any():
+        # Not in today's ranking (it left the list): the name from NSE's lists, then the symbol (S198 (e) D6).
+        from src.loaders.extra_universe_loader import fetch_company_names
+
+        company = _first_known(company, out["Symbol"].astype(str).map(fetch_company_names()))
+    out["Company"] = _first_known(company, out["Symbol"])
     # For Nifty 750, Industry is the canonical NSE industry taxonomy.  The
     # app may also carry TradingView sector/industry fields for other systems,
     # but Portfolio exposure must not silently replace the NSE taxonomy here.
-    out["Sector / Industry"] = mapped("Industry", "–").replace("", np.nan).fillna("–")
+    # A holding the ranking no longer lists (it left the system's list) reads NSE's sector, as the ranked names do,
+    # then the record's own group, which the book carries, rather than "–" (S198 (e) D6: on the switched preview 11
+    # holdings, 54.7% of Sector exposure, read "–").
+    sector = mapped("Industry", "–").replace("", np.nan)
+    if sector.isna().any():
+        from src.loaders.nse_classification import fetch_sector_map
+
+        nse = fetch_sector_map()
+        own = out.get("Industry", pd.Series(np.nan, index=out.index)).replace({"": np.nan, "–": np.nan})
+        sector = _first_known(sector, out["Symbol"].astype(str).str.upper().map(nse), own)
+    out["Sector / Industry"] = _first_known(sector, pd.Series("–", index=out.index))
     out["Current Rank"] = pd.to_numeric(mapped("Rank"), errors="coerce")
     out["Market Cap (Cr)"] = pd.to_numeric(mapped("Market Cap (Cr)"), errors="coerce")
 

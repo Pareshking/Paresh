@@ -31,7 +31,7 @@ import streamlit as st
 
 from src.core.logger import logger
 from src.core.market_time import ist_today
-from src.engine.extra_universe import SYSTEM_NAMES
+from src.engine.extra_universe import SYSTEM_NAMES, NanoWords
 from src.ui import formats
 from src.ui import page_kit as kit
 from src.ui import stock_lines as sl
@@ -41,11 +41,12 @@ from src.ui.views.dashboard_home_view import emit
 
 e = html.escape
 
-INDEX_NAMES = {   # NSE indices by their full names in the kicker (glossary 3)
+INDEX_NAMES = NanoWords({   # NSE indices by their full names in the kicker (glossary 3)
     "N50": "Nifty 50", "NN50": "Nifty Next 50", "MID150": "Nifty Midcap 150",
     "SMALL250": "Nifty Smallcap 250", "MICRO250": "Nifty Microcap 250",
-    "NANO250": "Nano Cap", "NANO": "> ₹2,000 Cr",   # S175 / S194: our own groups, not NSE indices
-}
+    # S175 / S194: our own groups, not NSE indices; NANO is named by its list's rule (S198 (e)).
+    "NANO250": "Nano Cap", "NANO": None,
+}, "tag", "NANO")
 
 SP_CSS = """
 .sp-head{display:flex;flex-direction:column;gap:10px;padding-top:8px;padding-bottom:16px;border-bottom:1px solid var(--c-rule)}

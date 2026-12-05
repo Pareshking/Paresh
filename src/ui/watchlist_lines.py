@@ -27,6 +27,7 @@ from dataclasses import dataclass, field
 
 import pandas as pd
 
+from src.engine.extra_universe import SYSTEM_NAMES, SYSTEM_NANO, NanoWords, nano_terms
 from src.engine.track_record import TRACK_RECORD_CONFIG
 from src.ui import formats
 
@@ -200,7 +201,7 @@ def _tick(v) -> bool:
 # Index tags the ranking stores for the systems beyond the 750, in the words the
 # page uses for them (PAGE_DESIGN §2: no internal names). The shared table maps
 # only the 750's five tags (screener_table.INDEX_NAMES).
-SYSTEM_TAGS = {"NANO": "> ₹2,000 Cr", "NANO250": "Nifty 1000"}
+SYSTEM_TAGS = NanoWords({"NANO": None, "NANO250": "Nifty 1000"}, "tag", "NANO")   # NANO by its list's rule (S198 (e))
 
 
 def grouped(view: pd.DataFrame, plan: BookPlan | None, ln: Lines) -> tuple[pd.DataFrame, list]:
@@ -456,12 +457,15 @@ def not_ranked(symbols: list, rank_df: pd.DataFrame, *, universe: str, members=(
         hits = ranks_elsewhere(sym, others)
         if hits:
             name = hits[0][0]
-            # The list is every stock of ₹2,000 Cr or more OUTSIDE the 750 (docs/THREE_SYSTEMS.md): a ₹18 lakh Cr
-            # 750 stock read "Not a member of > ₹2,000 Cr list" with no reason (S193 B).
+            # The list is every stock above its floor OUTSIDE the 750, from the January 2027 book outside the Nifty
+            # 1000 (docs/THREE_SYSTEMS.md, S198 (e)): a ₹18 lakh Cr 750 stock read "Not a member of > ₹2,000 Cr
+            # list" with no reason (S193 B).
             the = fmt_system(universe)
             the = the if the.startswith("the ") else f"the {the}"
-            why = (" It leaves out the Nifty 750’s stocks." if str(universe).startswith(">")
-                   and any(str(h[0]) == "Nifty 750" for h in hits) else "")
+            outside = nano_terms()["outside"]
+            left_out = {"Nifty 750"} if outside == "Nifty 750" else {"Nifty 750", outside}
+            why = (f" It leaves out the {outside}’s stocks." if str(universe) == SYSTEM_NAMES[SYSTEM_NANO]
+                   and any(str(h[0]) in left_out for h in hits) else "")
             out.append(Unranked(sym, ELSEWHERE, f"Not a member of {the}.{why}",
                                 f"Ranks {ranks_elsewhere_words(hits)}.", system=name,
                                 link_label=f"See it in {fmt_system(name)}"))

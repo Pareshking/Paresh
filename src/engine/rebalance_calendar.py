@@ -103,6 +103,19 @@ def book_month(signal) -> pd.Period:
     return pd.Timestamp(signal).to_period("M") + 1
 
 
+def member_day(signal, rule_from=LAST_SESSION_FILL_FROM) -> pd.Timestamp:
+    """The day whose index list a monthly book signalled at `signal` is ranked on.
+
+    On the old rule the signal day (a list effective the 1st answers for the close before it,
+    index_universe._stored). From the January 2027 book (S245) the first day of its book month: the
+    signal is a session earlier, and NSE announces index changes about four weeks before they take
+    effect, so the list the book will hold under is public on the signal day. The record
+    (backtester._member_day) and Actions' sells (S198 (e) D6) both read it here.
+    """
+    month = book_month(signal)
+    return month.start_time if last_session_fill(month, rule_from) else pd.Timestamp(signal)
+
+
 def fill_book(fill) -> pd.Timestamp:
     """The first day of the book month a fill buys, under either rule: a fill in a month's first half is
     the old rule's first session (that month's book), one in its second half the new rule's last session

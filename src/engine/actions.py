@@ -27,6 +27,37 @@ class Plan:
     holds: list[str]
     next_in_line: list[str]
     weights: pd.Series = field(default_factory=lambda: pd.Series(dtype=float))
+    off_list: dict[str, str] = field(default_factory=dict)   # sells by the list rule: {holding: why} (S198 (e) D6)
+    ended: str = ""   # the system ends before the book this plan would buy: no trade, and why (S198 (e) D4)
+
+
+def off_list_reasons(off: list[str], system: str, day, *, list_name: str, rule: str = "",
+                     larger: set[str] | frozenset = frozenset(),
+                     states: dict[str, str] | None = None) -> dict[str, str]:
+    """{holding: why} for model-book holdings that are not on the list their next book is ranked on.
+
+    The record ranks a system's members only (backtester._index_mask, on rebalance_calendar.member_day), so such a
+    holding is sold at that rebalance whatever its rank (S198 (e) D6). Each reason reads after "it is", as
+    exit_watch's sell reasons do. `larger` is the index the stock may have moved into (the Nifty 1000 for Ultra Nano
+    Cap); `states` the Ultra Nano list's stocks as ultra_nano states, for its own reasons (ultra_nano.sell_at_rebalance).
+    """
+    from src.engine import extra_universe as xu
+    from src.engine import ultra_nano as un
+
+    when = f"from {pd.Timestamp(day).day} {pd.Timestamp(day):%b %Y}"
+    if system == xu.SYSTEM_750:
+        return {s: f"not in Nifty Total Market {when}" for s in off}
+    if system == xu.SYSTEM_1000:
+        return {s: f"not in the Nifty 1000 {when}" for s in off}
+    if system != xu.SYSTEM_NANO:
+        return {s: f"not in the {list_name} {when}" for s in off}
+    if rule == "ultra_nano":
+        why = un.sell_at_rebalance(off, states or {}, set(larger))
+        cause = {un.SOLD_INTO_1000: "in the Nifty 1000", un.SOLD_BELOW_FLOOR: un.SOLD_BELOW_FLOOR,
+                 un.SOLD_NO_CAP: un.SOLD_NO_CAP}
+        return {s: f"{cause.get(why.get(s), un.SOLD_BELOW_FLOOR)}, so off the {list_name} {when}" for s in off}
+    return {s: (f"in the 750, so off the {list_name} {when}" if s in larger else f"off the {list_name} {when}")
+            for s in off}
 
 
 def system_industry(industry: pd.Series, tv_sector: pd.Series, system: str,

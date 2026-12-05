@@ -1062,6 +1062,11 @@ with st.spinner("Loading market data…"):
     with metrics.stage("data_pipeline_total"):
         # ?sys= keeps the choice across a stock link's reload (system_param).
         system = system_param.current()
+        _ended = system_param.retired_choice()
+        if _ended:
+            # Combined from January 2027 (S198 (e) D4): a shared ?sys=combined link opens the 750, saying why.
+            from src.engine.systems import retired_line
+            st.info(retired_line(_ended))
         data = None
         # A raise here showed Streamlit's exception box, not the page's own message, and the start-up metrics
         # were never published (S264 C01-032): it is caught, logged with its traceback, and reported below.

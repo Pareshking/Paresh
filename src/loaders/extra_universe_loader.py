@@ -11,6 +11,7 @@ used to sit here was removed (TODO S10, 13 Oct 2026).
 
 from __future__ import annotations
 
+import functools
 import os
 
 import pandas as pd
@@ -121,6 +122,23 @@ def nse_industry(label) -> str:
 @st.cache_data(show_spinner=False, ttl=3600)
 def fetch_nifty_1000_members() -> pd.DataFrame:
     return nifty_1000_members()
+
+
+def company_names(list_path: str = LIST_PATH, nifty_1000_path: str = NIFTY_1000_PATH) -> dict[str, str]:
+    """{symbol: company name} from NSE's Nifty 1000 list and the system list, the system list last.
+
+    A holding that has left the list it was bought from is not in today's ranking, which is where Portfolio reads
+    names; it is in one of these, so it keeps its name (S198 (e) D6)."""
+    out: dict[str, str] = {}
+    for frame in (nifty_1000_members(nifty_1000_path), members(list_path)):
+        out.update({str(s): str(n) for s, n in zip(frame["Symbol"], frame["Company Name"])
+                    if str(n).strip() and str(n) != str(s)})
+    return out
+
+
+@st.cache_data(show_spinner=False, ttl=3600)
+def fetch_company_names() -> dict[str, str]:
+    return company_names()
 
 
 def extra_members(system: str) -> pd.DataFrame:
@@ -280,22 +298,52 @@ ULTRA_NANO = "ultra_nano"   # scripts/build_extra_universe.ULTRA_NANO: the month
 
 
 def list_rule(path: str = HISTORY_PATH) -> str:
-    """The rule the current list was built by: "ultra_nano" from the 30 Dec 2026 list (S198 (e)), else ""."""
+    """The rule the current list was built by: "ultra_nano" from the 30 Dec 2026 list (S198 (e)), else "".
+
+    Pages name the system by it (extra_universe.nano_terms), so the names change the night the first Ultra Nano Cap
+    list is written, with no code change after the 24 Dec freeze (S278)."""
     return membership_summary(path).get("rule", "")
+
+
+def list_states(path: str = HISTORY_PATH) -> dict[str, str]:
+    """The newest list's stocks as ultra_nano states: its symbols eligible, its tracked names tracked (S198 (e))."""
+    from src.engine import ultra_nano as un
+
+    entry = _newest(path)[1]
+    states = {str(s): un.TRACKED for s in entry.get("tracked") or []}
+    states.update({str(s): un.ELIGIBLE for s in entry.get("symbols") or []})
+    return states
+
+
+def _newest(path: str) -> tuple[str, dict]:
+    """(the newest month's session, its entry), read once per change of the file: pages ask for the system's name
+    many times a run."""
+    try:
+        st_ = os.stat(_pack(path))
+    except OSError:
+        return "", {}
+    return _newest_at(_pack(path), (st_.st_mtime_ns, st_.st_size))
+
+
+@functools.lru_cache(maxsize=4)
+def _newest_at(path: str, _stamp: tuple[int, int]) -> tuple[str, dict]:
+    import json
+
+    try:
+        with open(path, encoding="utf-8") as fh:
+            months = json.load(fh).get("months", {})
+    except (OSError, ValueError):
+        return "", {}
+    if not months:
+        return "", {}
+    as_of = max(months)
+    return as_of, months[as_of]
 
 
 def membership_summary(path: str = HISTORY_PATH) -> dict:
     """The newest month's list: count, the session it came from, its first day in use, and its rule."""
-    import json
-
-    try:
-        with open(_pack(path), encoding="utf-8") as fh:
-            months = json.load(fh).get("months", {})
-    except (OSError, ValueError):
+    as_of, entry = _newest(path)
+    if not as_of:
         return {}
-    if not months:
-        return {}
-    as_of = max(months)
-    entry = months[as_of]
     return {"as_of": as_of, "effective_from": entry.get("effective_from"),
             "count": entry.get("count", len(entry.get("symbols", []))), "rule": entry.get("rule", "")}

@@ -739,9 +739,12 @@ def system_note(system_name: str, ranked, members, *, nano: bool,
     # An index takes the possessive ("the Nifty 1000's 3 stocks"); a list does not ("the > ₹2,000 Cr's" read badly).
     # The footnote uses the January name already (owner, 24 Nov 2026: "Ultra Nano Cap now"); until S198's switch the
     # list is still > ₹2,000 Cr outside the 750, so the bracket says so, naming the switch's month from its one constant.
+    # From the first Ultra Nano Cap list the system carries that name and the bracket goes (S198 (e)).
+    from src.engine.extra_universe import NANO_TERMS
     from src.engine.ultra_nano import SWITCH_BOOK
-    lists = {"> ₹2,000 Cr": f"the Ultra Nano Cap list (> ₹2,000 Cr until {SWITCH_BOOK:%B})",
-             "Combined": "the combined universe"}
+    today, ultra = NANO_TERMS[""], NANO_TERMS["ultra_nano"]
+    lists = {today["name"]: f"the {ultra['short']} ({today['name']} until {SWITCH_BOOK:%B})",
+             ultra["name"]: f"the {ultra['short']}", "Combined": "the combined universe"}
     m = len(members)
     stocks = "stock" if m == 1 else "stocks"
     whose = (f"of the {m:,} {stocks} in {lists[system_name]}" if system_name in lists
