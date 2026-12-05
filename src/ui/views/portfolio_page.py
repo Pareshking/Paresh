@@ -1230,8 +1230,10 @@ PF_CSS = """
 .pf-five{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
 .pf-four{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
 .pf-ihead,.pf-irow{display:grid;grid-template-columns:minmax(150px,230px) minmax(0,340px) 64px 64px 84px 76px;justify-content:start;gap:6px 16px;align-items:center}
-.pf-ihead{font-size:var(--fs-12);color:var(--c-muted);border-bottom:1px solid var(--c-ink);padding:4px 0}
-.pf-ihead .dh-num{font-family:var(--font-ui)}
+.pf-ihead{font-size:var(--fs-12);color:var(--c-muted);border-bottom:1px solid var(--c-ink);padding:4px 0;align-items:end}
+/* Heading cells wrap (S281): .dh-num keeps figures on one line, and a heading held to one line ran past its column -
+   "Over / under" 17px past the phone's edge, "The > ₹2,000 Cr list" into the next heading on a computer. */
+.pf-ihead .dh-num{font-family:var(--font-ui);white-space:normal}
 .pf-irow{padding:5px 0;border-bottom:1px solid var(--c-rule_soft);font-size:var(--fs-13)}
 .pf-nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pf-nm small{font-weight:400;font-size:var(--fs-12);color:var(--c-muted);margin-left:6px}
 .pf-ibar{position:relative;height:14px;background:var(--c-rule_soft);border-radius:2px;display:block}
