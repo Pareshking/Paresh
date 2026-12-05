@@ -100,6 +100,17 @@ def no_rebalance_line(system: str, check) -> str:
             "its record stays on Portfolio.")
 
 
+def successor_line(system: str, check) -> str:
+    """With no_rebalance_line: the Nifty 750, which the pages show once the system has ended, does trade at `check`,
+    from its own book (owner, 5 Dec 2026, Combined at the 30 Dec check: "Leave out + 750 link"). "" while the system
+    trades."""
+    if not no_rebalance_line(system, check):
+        return ""
+    day, new = pd.Timestamp(check), SYSTEM_NAMES[SYSTEM_750]
+    return (f"The {new} does trade at the {day.day} {day:%b} check. Its sells and buys are worked from the {new}'s "
+            f"own book, not {SYSTEM_NAMES[system]}'s.")
+
+
 def inception(system: str) -> pd.Period:
     """The first month a system's live record may hold."""
     return (INCEPTION if system == SYSTEM_750

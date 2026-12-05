@@ -17,8 +17,9 @@ Each change happens on one of three triggers, with no code change after the 24 D
 
 1. **Five Actions sections are not drawn on Combined at the 30 Dec check** (A7, A7.1-A7.3, A8, A9 with A9.1-A9.4,
    A10): they describe a rebalance Combined will not make. The preview showed them promising "could still change to
-   a sale" and a fill on 31 Dec. Left out for that one state only, **owner to decide**; every other system and month
-   draws them as before.
+   a sale" and a fill on 31 Dec. Left out for that one state only; every other system and month draws them as before.
+   **Owner decided, 5 Dec 2026: "Leave out + 750 link"**: under the subtitle, one line says the Nifty 750 does trade at
+   the 30 Dec check, from its own book, not Combined's, and links to the 750's Actions page.
 2. **Joiners and leavers that are not held are not handled.** Before the 30 Dec sync the page ranks December's list;
    a stock that joins on 30 Dec is not a planned buy until that night's list. The record does the same (it ranks on
    the list written that night), so the plan and the record agree after the sync; checked in rehearsal 1.
@@ -60,9 +61,9 @@ Each change happens on one of three triggers, with no code change after the 24 D
 | Row | Before | After |
 |---|---|---|
 | A1 h1 | "N sells and N buys at the 30 Dec check…" | **Changed** on Combined at the 30 Dec check only: "No trade at the 30 Dec check: the system's record ends with December 2026." Sell counts include off-list holdings |
-| A2 sub | "What the model book would trade…" | **Changed** on Combined at the 30 Dec check only: the line in D11 |
+| A2 sub | "What the model book would trade…" | **Changed** on Combined at the 30 Dec check only: the line in D11, then "The Nifty 750 does trade at the 30 Dec check. Its sells and buys are worked from the Nifty 750's own book, not Combined's." and the link "The Nifty 750's trades at this check, on Actions →" (opens the 750; owner, 5 Dec) |
 | A3 tiles | Sell count, "break a sell rule at today's close" | **Changed**: the Sell count and amount include off-list holdings; with any, the words say how many: "6 leave the list" or "1 breaks a sell rule, 6 leave the list" (with none, unchanged). On Combined at the 30 Dec check, "Next rebalance" is blank with "the record ends with Dec 2026" |
-| A7-A10 | Drawn on every system | **Left out on Combined at the 30 Dec check only (owner to decide, weak point 1)**: What could still change (A7-A7.3), Sell (A8), Buy (A9-A9.4), The book after the trades (A10). Hold (A11) and the qualified list (A12) stay |
+| A7-A10 | Drawn on every system | **Left out on Combined at the 30 Dec check only (owner decided 5 Dec: left out, with the 750 link in A2)**: What could still change (A7-A7.3), Sell (A8), Buy (A9-A9.4), The book after the trades (A10). Hold (A11) and the qualified list (A12) stay |
 | A8 Sell table | Rule breaks only | **Changed**: an off-list holding is a row, "The rule it broke" = its reason, Amount = the book's value (Portfolio's figure), as it is not in today's ranking; NSE's sector under its name |
 | A10 The book after the trades | Would count an off-list holding as "Other" (53.4% on the preview) and so read Capital Goods +4.9 pts for what is a fall | **Changed**: NSE's sector, as on Portfolio. Preview: Capital Goods 32.6% → 22.2%, −10.4 pts; no "Other" row. Size table unchanged |
 | A11 Hold table | An unranked holding read "Not ranked · No sell rule can be checked: the stock is not ranked today." | **Changed**: an off-list holding moves to Sell; any other unranked holding keeps that line |

@@ -251,6 +251,25 @@ def test_actions_draws_only_the_holdings_when_there_is_no_rebalance():
     assert "if p.ended:" in src and "emit(section_hold(p))" in src
 
 
+def test_combined_at_the_30_dec_check_links_to_the_750s_trades():
+    # Owner, 5 Dec 2026, on Combined's Actions page at the 30 Dec check: "Leave out + 750 link". The trade sections
+    # stay out; one line under the subtitle says the 750 trades there from its own book and links to its plan.
+    from src.ui.views import actions_page as ap
+    line = systems.successor_line(SYSTEM_COMBINED, CHECK_DEC)
+    assert line == ("The Nifty 750 does trade at the 30 Dec check. Its sells and buys are worked from the Nifty 750's "
+                    "own book, not Combined's.")
+    assert systems.successor_line(SYSTEM_COMBINED, CHECK_NOV) == ""
+    assert systems.successor_line(SYSTEM_750, CHECK_DEC) == "" and systems.successor_line(SYSTEM_NANO, CHECK_DEC) == ""
+    p = _actions_plan(sells=[], buys=[], holds=["H1"], off_list={},
+                      ended=systems.no_rebalance_line(SYSTEM_COMBINED, CHECK_DEC), successor=line)
+    head = "".join(ap.header(p))
+    # the 750 is the default system: the bare address opens it, where page_href would keep ?sys=combined
+    assert '<a class="dh-link" href="actions" target="_self">' in head
+    assert f"{line} The Nifty 750's trades at this check, on Actions →" in _text(head)
+    assert ap.successor(_actions_plan()) == "" and "dh-link" not in "".join(ap.header(_actions_plan()))
+    assert "successor=successor_line(system, check) if getattr(plan, \"ended\", \"\") else \"\"" in inspect.getsource(ap.gather)
+
+
 def test_the_dashboard_drops_the_check_and_fill_when_there_is_no_rebalance():
     from src.ui.views import dashboard_home_view as dh
     rank_df = pd.DataFrame([_row("H1", 1)])

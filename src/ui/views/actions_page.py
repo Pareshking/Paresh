@@ -18,6 +18,7 @@ import streamlit as st
 from src.engine import book_exposure as bx
 from src.engine.exit_watch import RANK_SCALE, CLEAR, SELL, STATUS_LABEL, UNKNOWN, WATCH, Rules, assess, nearest_rule, qualified_ranks
 from src.engine.track_record import TRACK_RECORD_CONFIG
+from src.engine.extra_universe import SYSTEM_750, SYSTEM_NAMES
 from src.ui.system_param import stock_href
 from src.ui import formats as _fmt
 from src.ui import missing_words as mw
@@ -67,6 +68,7 @@ class Plan:
     off_list: dict = field(default_factory=dict)     # model book: holdings off the next book's list -> why (S198 (e) D6)
     values: dict = field(default_factory=dict)       # model book: each holding's value today, ₹ (Portfolio's figure)
     ended: str = ""                                  # model book: the system ends before this book (S198 (e) D4)
+    successor: str = ""                              # with ended: the 750 trades at this check, from its own book
 
 
 def _price(rank_df: pd.DataFrame) -> pd.Series:
@@ -176,8 +178,18 @@ def header(p: Plan) -> list:
     if p.ended:                                       # Combined at the 30 Dec 2026 check: no January book (S198 (e) D4)
         cells[-1] = ("Next rebalance", mw.NOT_APPLICABLE, "", f"the record ends with {p.check:%b %Y}", "dh-muted", "")
     return [f'<div class="pf-head"><p class="pf-kick">Actions</p><h1 class="pf-title">{title(p, sell_amt, buy_amt)}</h1>'
-            f'<p class="pf-sub">{e(subtitle(p))}</p>',
+            f'<p class="pf-sub">{e(subtitle(p))}</p>{successor(p)}',
             pf_kpis(cells, "pf-four"), "</div>"]
+
+
+def successor(p: Plan) -> str:
+    """Combined at the 30 Dec 2026 check (S198 (e) D4) draws no trade; the line under the subtitle says the Nifty 750
+    does trade there, from its own book, and links to its plan (owner, 5 Dec 2026: "Leave out + 750 link"). The 750
+    is the default system, so the bare address opens it: page_href would keep Combined."""
+    if not p.successor:
+        return ""
+    link = f"The {SYSTEM_NAMES[SYSTEM_750]}'s trades at this check, on Actions"
+    return f'<p class="pf-sub">{e(p.successor)}</p><a class="dh-link" href="actions" target="_self">{e(link)} →</a>'
 
 
 def _count(n: int, word: str, first: bool = False) -> str:
@@ -523,6 +535,7 @@ def gather(source: str, rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmar
            my_symbols: list | None = None, my_since: dict | None = None, capital: float | None = None) -> Plan | None:
     from src.core.market_time import ist_now
     from src.engine import dashboard_insights as di
+    from src.engine.systems import successor_line
     from src.engine.actions import plan_rebalance
     from src.loaders.nse_calendar import holiday_caveat
     from src.core.datasets import sessions_between
@@ -606,7 +619,8 @@ def gather(source: str, rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmar
                 trails=trails, qrank=q, rank_df=rank_df, value=value, shares=shares, since=since, held_since=held,
                 buy_limit=limit, rules=rules, now_weights=now_w, sizes=sizes, events=events, events_note=events_note, swaps=swaps, uninvested=uninv,
                 old=_fmt.old_closes(px, every + list(plan.next_in_line), as_of),
-                off_list=dict(getattr(plan, "off_list", {}) or {}), values=values, ended=str(getattr(plan, "ended", "") or ""))
+                off_list=dict(getattr(plan, "off_list", {}) or {}), values=values, ended=str(getattr(plan, "ended", "") or ""),
+                successor=successor_line(system, check) if getattr(plan, "ended", "") else "")
 
 
 def buy_limit_line(w: float, n_buys: int, cfg: dict) -> str:
