@@ -189,7 +189,8 @@ no combination beats skip 5 alone.
 - Tax (each exit realises gains), dividends (price-only closes), a total-return benchmark.
 - The 750 and Nano Cap universes; only the Nifty 500 as it stood.
 - Historical industry labels (today's are used for sector caps and concentration).
-- The simplified book fills at the signal close; the engine fills the next session.
+- The simplified book's figures here fill at the signal close; the engine fills the next session. The
+  script fills the next session since 5 Dec 2026 (S264 C14-022); these figures were not rerun.
 - Skip 5 was picked on the same history the engine then tested, and the strategy's
   other settings were chosen on it too: the engine run confirms the simplified one, it
   is not an out-of-sample test.

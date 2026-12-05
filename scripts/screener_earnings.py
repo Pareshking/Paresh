@@ -4,10 +4,18 @@ Owner, 25 Nov 2026: "We will use Screener data only"; weekly, on Saturday; past 
 data/membership_history.json. Each company's "Quarterly Results" table on its Screener.in page
 (src/loaders/screener_quarters.py) is added up over each index's members at each quarter end.
 
-    python -I scripts/screener_earnings.py fetch --cache DIR     # every member's page, >= 1.5 s apart
+Everything the published files depend on is here or in src/: the fetch (``fetch``, below); the basis
+each company is read on and the quarter labels (``company_data``, ``stale``, ``quarter_label`` in
+src/loaders/screener_quarters.py); the Tata Motors symbols and quarters (src/engine/earnings_review.py).
+Nothing is imported from scripts/screener_earnings_measure.py, the research script; it imports from
+here instead (S264 C07-026: it used to lend this script its fetch and basis rule, so a change made
+for research changed the published files).
+
+    python -I scripts/screener_earnings.py fetch --cache DIR     # the pages due (--all: every one), >= 1.5 s apart
     python -I scripts/screener_earnings.py build --cache DIR     # the two files below, and the NSE check
 
-Pages are read for every index member on those quarter ends and every stock the site lists (~1,250, NSE's lists only).
+Pages are read for every member of INDICES on the 13 quarter ends before today and every stock the site lists
+(~1,250, NSE's lists only); a weekly fetch reads only the pages that have something new (pages_to_read).
 
 Keeps (owner, 25 Nov 2026: "storing in R2 so we can have own history getting build up, use correct R2 format to save
 a space"): every quarter ever read, in R2 dataset fundamentals/screener_quarters (parquet, zstd), one immutable
@@ -19,7 +27,7 @@ Writes (readers: the Indices page's Earnings section and the Stock page's result
 - data/reference/screener_earnings.csv: per quarter, index and measure, the growth from a year
   earlier, with members, companies used and coverage.
 
-Measures (as scripts/screener_earnings_measure.py, which measured them against NSE on 25 Nov):
+Measures (as the research script measured them against NSE on 25 Nov):
 aggregate growth = sum(x_q) / sum(x_{q-4}) - 1 over members with both quarters on the same basis;
 median growth = the median member's growth, leaving out a zero or negative base. x is sales
 (Screener's "Revenue" for banks and lenders), net profit as reported ("pat"), or net profit
@@ -44,20 +52,34 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import os
 import re
 import statistics
 import sys
+import time
 from datetime import date
+from urllib.parse import quote
 
 import pandas as pd
+import requests
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
-from scripts import screener_earnings_measure as research  # noqa: E402
+from scripts.nse_classification import BASE, Blocked, _get, load_ids, pick_hit, search_text  # noqa: E402
 from src.engine import earnings_review as _rules  # noqa: E402
+from src.engine.index_universe import index_history  # noqa: E402
+from src.engine.membership import members_on  # noqa: E402
+from src.loaders.screener_quarters import (  # noqa: E402
+    company_data,
+    parse_quarters,
+    quarter_label,
+    read_manifest,
+    stale,
+    year_before,
+)
 
 QUARTERS_CSV = os.path.join(ROOT, "data", "reference", "screener_quarters.csv")
 EARNINGS_CSV = os.path.join(ROOT, "data", "reference", "screener_earnings.csv")
@@ -65,6 +87,20 @@ EARNINGS_CSV = os.path.join(ROOT, "data", "reference", "screener_earnings.csv")
 COMPLETE_SHARE = _rules.COMPLETE_SHARE
 PARTIAL_SHARE = _rules.PARTIAL_SHARE      # the quarter still coming in shows "so far" from one in ten Nifty 500 companies
 GROSS_PTS = 5.0
+GATED = ("Nifty 50", "Nifty 500")       # the NSE check prints these two indices' aggregates when GROSS_PTS apart
+NSE_CSV = os.path.join(ROOT, "data", "reference", "nse_earnings_review.csv")
+# The indices added up, each from its point-in-time members; the labels are the Indices page's (earnings_review.OUR_INDICES).
+INDICES = {
+    "nifty_50": "Nifty 50",
+    "nifty_next_50": "Nifty Next 50",
+    "nifty_midcap_150": "Nifty Midcap 150",
+    "nifty_smallcap_250": "Nifty Smallcap 250",
+    "nifty_microcap_250": "Nifty Microcap 250",
+    "nifty_500": "Nifty 500",
+    # The 750 the site ranks (owner, 25 Nov 2026: "No Nifty 750 ... in earnings"; S230). Point-in-time members.
+    "nifty_total_market": "Nifty Total Market",
+}
+LIST_FILES = [os.path.join(ROOT, "data", "indices", f) for f in sorted(os.listdir(os.path.join(ROOT, "data", "indices")))]
 FIELDS = ("sales", "pat", "pat_xoi")
 # Without financials (owner, 25 Nov 2026, S231; decided by benchmark, owner to confirm): NSE's own Corporate Earnings
 # Review reports figures "ex-Financials". A financial is a stock in NSE's macro sector "Financial Services" (banks,
@@ -122,8 +158,112 @@ def members(key: str, qe: str) -> set[str]:
     if key in LATEST_ONLY:
         out = today_list(LATEST_ONLY[key]) - set(LEFT_OUT)
     else:
-        out = (research.members_on(research.index_history(key), qe, canonical=True) or set()) - set(LEFT_OUT)
-    return out - research.TATA if research.quarter_label(qe) in EX_TATA else out
+        out = (members_on(index_history(key), qe, canonical=True) or set()) - set(LEFT_OUT)
+    return out - _rules.TATA if quarter_label(qe) in EX_TATA else out
+
+
+def index_members(keys, quarters: list[str]) -> list[str]:
+    """Every member of the indices `keys` on any of `quarters`: the pages the index sums need."""
+    syms: set[str] = set()
+    for key in keys:
+        for qe in quarters:
+            syms |= members_on(index_history(key), qe, canonical=True) or set()
+    return sorted(syms)
+
+
+def list_names() -> dict[str, str]:
+    """Symbol -> company name from NSE's index lists in data/indices/, for Screener's name search."""
+    out: dict[str, str] = {}
+    for path in LIST_FILES:
+        if path.endswith(".csv"):
+            with open(path, encoding="utf-8") as fh:
+                for row in csv.DictReader(fh):
+                    if row.get("Symbol") and row.get("Company Name"):
+                        out.setdefault(row["Symbol"].strip(), row["Company Name"].strip())
+    return out
+
+
+def nse_figures() -> dict[tuple[str, str, str], float]:
+    """(quarter, index, measure) -> NSE's published growth, from NSE_CSV, for the NSE check."""
+    with open(NSE_CSV, encoding="utf-8") as fh:
+        return {(r["quarter"], r["index"], r["measure"]): float(r["value_pct"])
+                for r in csv.DictReader(fh) if r["value_pct"] not in ("", None)}
+
+
+# ── Fetch: each company's pages into a cache outside the repository, >= 1.5 s apart ───────────────────────────────
+
+
+def _dump_json(obj: dict, path: str) -> None:
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(obj, fh, indent=1, sort_keys=True)
+
+
+def _save(cache: str, symbol: str, kind: str, text: str) -> None:
+    with open(os.path.join(cache, f"{symbol}__{kind}.html"), "w", encoding="utf-8") as fh:
+        fh.write(text)
+
+
+def _consolidated_path(symbol: str, name: str, ids: dict[str, str], pause: float) -> tuple[str, requests.Response | None]:
+    """The consolidated page, found by symbol, then the id map's other ticker, then a name search."""
+    path = f"/company/{quote(symbol, safe='')}/consolidated/"
+    resp = _get(BASE + path, requests.get, pause)
+    if resp is not None and resp.status_code == 404:
+        twins = sorted(s for s, i in ids.items() if ids.get(symbol) and i == ids[symbol] and s != symbol)
+        found = None
+        if twins:
+            found = f"/company/{quote(twins[0], safe='')}/"
+        elif name:
+            time.sleep(pause)
+            hit = _get(BASE + f"/api/company/search/?q={quote(search_text(name))}&v=3", requests.get, pause)
+            try:
+                hits = hit.json() if hit is not None and hit.status_code == 200 else []
+            except ValueError:
+                hits = []
+            found = pick_hit(hits if isinstance(hits, list) else [], ids.get(symbol), name)
+        if found:
+            path = found.rstrip("/").removesuffix("/consolidated") + "/consolidated/"
+            time.sleep(pause)
+            resp = _get(BASE + path, requests.get, pause)
+    return path, resp
+
+
+def fetch(cache: str, pause: float, limit: int | None, symbols: list[str], labels: dict[str, str], newest: str) -> None:
+    """Each of `symbols` not yet in the cache's manifest: its consolidated page, and its standalone page when the
+    consolidated one has no table, mixes in standalone quarters or stopped before `newest` (``stale``). `labels`
+    (symbol -> company name) is for the name search when the symbol finds no page."""
+    os.makedirs(cache, exist_ok=True)
+    manifest_path = os.path.join(cache, "manifest.json")
+    manifest = read_manifest(cache) if os.path.exists(manifest_path) else {}
+    ids = load_ids()
+    todo = [s for s in symbols if s not in manifest]
+    if limit:
+        todo = todo[:limit]
+    print(f"{len(todo)} to fetch, {len(manifest)} cached", flush=True)
+    try:
+        for n, sym in enumerate(todo, 1):
+            path, resp = _consolidated_path(sym, labels.get(sym, ""), ids, pause)
+            entry = {"consolidated_url": BASE + path, "status": resp.status_code if resp is not None else None}
+            parsed = None
+            if resp is not None and resp.status_code == 200:
+                _save(cache, sym, "consolidated", resp.text)
+                entry["consolidated_url"] = resp.url
+                parsed = parse_quarters(resp.text)
+            if resp is not None and resp.status_code == 200 and (parsed is None or parsed.mixed() or stale(parsed, newest)):
+                time.sleep(pause)
+                url = resp.url.replace("/consolidated/", "/")
+                alone = _get(url, requests.get, pause)
+                entry["standalone_url"] = url
+                entry["standalone_status"] = alone.status_code if alone is not None else None
+                if alone is not None and alone.status_code == 200:
+                    _save(cache, sym, "standalone", alone.text)
+            manifest[sym] = entry
+            if n % 25 == 0:
+                print(f"{n}/{len(todo)} {sym}", flush=True)
+                _dump_json(manifest, manifest_path)
+            time.sleep(pause)
+    except Blocked as err:
+        print(f"stopped: {err}", flush=True)
+    _dump_json(manifest, manifest_path)
 
 
 def pat_xoi(row: dict) -> float | None:
@@ -139,11 +279,11 @@ def pat_xoi(row: dict) -> float | None:
     return float(np_) - float(oi) * (1 - rate)
 
 
-def page_rows(cache: str, fetched: str, since: str = "") -> list[dict]:
-    """This week's rows on or after `since`, one basis per company (the research script's rule). A page
-    whose company stopped reporting shows its last 13 quarters, years old; those are not kept."""
-    manifest = research._load_json(os.path.join(cache, "manifest.json"))
-    data, _ = research.company_data(cache, manifest)
+def page_rows(cache: str, fetched: str, since: str, newest: str) -> list[dict]:
+    """This week's rows on or after `since`, one basis per company (company_data, against `newest`, the newest
+    quarter end read). A page whose company stopped reporting shows its last 13 quarters, years old; those are
+    not kept."""
+    data, _ = company_data(cache, read_manifest(cache), newest)
     out = []
     for sym, q in data.items():
         for qe, r in q.rows.items():
@@ -212,7 +352,7 @@ def _values(quarters: pd.DataFrame) -> dict[tuple[str, str], dict]:
 
 
 def growth(values: dict, syms: set[str], qe: str, field: str) -> dict:
-    base_q = research.year_before(qe)
+    base_q = year_before(qe)
     pairs = []
     for s in sorted(syms):
         now, base = values.get((s, qe)), values.get((s, base_q))
@@ -231,21 +371,21 @@ def earnings(quarters: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
     values = _values(quarters)
     have = set(quarters["quarter_end"])
     rows, notes = [], []
-    nse = research.nse_figures() if os.path.exists(research.NSE_CSV) else {}
+    nse = nse_figures() if os.path.exists(NSE_CSV) else {}
     fin = financials()
     from src.loaders.nse_classification import levels_map
     named = set(levels_map().get("NSE_Macro") or {})
-    for qe in sorted(q for q in have if research.year_before(q) in have):
-        q = research.quarter_label(qe)
+    for qe in sorted(q for q in have if year_before(q) in have):
+        q = quarter_label(qe)
         n500 = members("nifty_500", qe)
         used500 = growth(values, n500, qe, "sales")["used"] if n500 else 0
         complete = bool(n500) and used500 >= COMPLETE_SHARE * len(n500)
-        for key, label in [*research.INDICES.items(), *((k, k) for k in LATEST_ONLY)]:
+        for key, label in [*INDICES.items(), *((k, k) for k in LATEST_ONLY)]:
             syms = members(key, qe)
             if not syms:
                 continue
             size = (len(today_list(LATEST_ONLY[key])) if key in LATEST_ONLY else
-                    len(research.members_on(research.index_history(key), qe, canonical=True) or ()))
+                    len(members_on(index_history(key), qe, canonical=True) or ()))
             for field in FIELDS:
                 for scope in SCOPES:
                     these = syms if scope == "all" else syms - fin
@@ -258,7 +398,7 @@ def earnings(quarters: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
                                      "unclassified": len(syms - named)})
                 g = growth(values, syms, qe, field)
                 theirs = nse.get((q, label, f"{'pat' if field != 'sales' else 'sales'}_agg_yoy"))
-                if complete and label in research.GATED and theirs is not None and g["agg"] is not None \
+                if complete and label in GATED and theirs is not None and g["agg"] is not None \
                         and abs(g["agg"] - theirs) > GROSS_PTS:
                     notes.append(f"{q} {label} {field}: ours {g['agg']:.1f} NSE {theirs:.1f} | " +
                                  "; ".join(f"{s} {b:.0f}->{n:.0f} ({c:+.2f})" for s, n, b, c in g["top"]))
@@ -319,13 +459,12 @@ def publishable(out: pd.DataFrame) -> pd.DataFrame:
     return out[out["complete"]]
 
 
-def _nothing_new(cache: str, since: str) -> int:
+def _nothing_new(cache: str, since: str, newest: str, keep: set[str]) -> int:
     """No row to write (S263 B3, #719: 28 Nov read 2 pages and failed without naming them). Each page is named
     with why it gave nothing. Pages that parsed but hold no quarter since `since`, or a company outside the
-    universe, are a quiet week (a warning, exit 0); no page that parses at all is a fault (exit 1)."""
-    manifest = research._load_json(os.path.join(cache, "manifest.json")) or {}
-    data, basis = research.company_data(cache, manifest)
-    keep = set(research.universe())
+    universe (`keep`), are a quiet week (a warning, exit 0); no page that parses at all is a fault (exit 1)."""
+    manifest = read_manifest(cache) or {}
+    data, basis = company_data(cache, manifest, newest)
     pages = sorted(manifest)
     for sym in pages[:50]:
         if sym not in data:
@@ -344,20 +483,21 @@ def _nothing_new(cache: str, since: str) -> int:
 
 
 def build(cache: str, quarters_csv: str = QUARTERS_CSV, earnings_csv: str = EARNINGS_CSV, store: str | None = None,
-          from_r2: bool = False) -> int:
+          from_r2: bool = False, *, universe) -> int:
+    """`universe` gives the stocks kept: the site's own lists and the index members (widen_to_every_listed_stock)."""
     today = date.today().isoformat()
     stored = read_store(store, from_r2, quarters_csv)
     if stored is not None:
         stored = stored.assign(quarter_end=pd.to_datetime(stored["quarter_end"]).dt.strftime("%Y-%m-%d"))
-    since = quarter_ends(date.today())[0]
-    new = page_rows(cache, today, since=since)
-    # Keep the universe's stocks: the site's own lists and index members once widen_to_every_listed_stock has run.
-    # (A test of research.universe.__name__ stood here; both versions are named "universe", so it was always true:
-    # S264 C12-035.)
-    keep = set(research.universe())
+    ends = quarter_ends(date.today())
+    since = ends[0]
+    new = page_rows(cache, today, since, ends[-1])
+    # Keep the universe's stocks: the site's own lists and the index members (a test of the universe function's
+    # __name__ that stood here was always true, S264 C12-035).
+    keep = set(universe())
     new = [r for r in new if r["symbol"] in keep]
     if not new:
-        return _nothing_new(cache, since)
+        return _nothing_new(cache, since, ends[-1], keep)
     quarters = merge(stored, new, today)
     restated = quarters[quarters["superseded_on"].astype(str) == today]
     print(f"restated this run: {len(restated)} company-quarter(s)" + (" (" + ", ".join(
@@ -473,27 +613,26 @@ def site_lists() -> set[str]:
     return {s for s in out if s and s != "NAN" and not s.startswith("DUMMY")}
 
 
-def widen_to_every_listed_stock() -> None:
-    """Pages for every stock the site lists, not only the index members (owner, 25 Nov 2026: the Stock page's results
-    table, "Go ahead"): the indices still add up their own members only. Each symbol is read as NSE lists it today
-    (a past member renamed since, BARBEQUE -> UFBL), and names come from NSE's equity list for the name search."""
+def widen_to_every_listed_stock(quarters: list[str]):
+    """Pages for every stock the site lists, not only the index members on `quarters` (owner, 25 Nov 2026: the Stock
+    page's results table, "Go ahead"): the indices still add up their own members only. Each symbol is read as NSE
+    lists it today (a past member renamed since, BARBEQUE -> UFBL), and names come from NSE's equity list for the
+    name search. Returns the two functions: the symbols to read and keep, and symbol -> company name."""
     from src.loaders import nse_identity as ni
     equity = pd.read_csv(ni.EQUITY_L)
     equity.columns = [c.strip() for c in equity.columns]
     nse_names = dict(zip(equity["SYMBOL"].str.strip(), equity["NAME OF COMPANY"].str.strip()))
     res = ni.resolve()
     renames = dict(zip(res["old"], res["new"]))
-    members_only, names_only = research.universe, research.names
     shown = site_lists()
 
     def universe():
-        syms, why = canonical_symbols(set(members_only()) | shown, renames, set(nse_names))
+        syms, why = canonical_symbols(set(index_members(INDICES, quarters)) | shown, renames, set(nse_names))
         if why:
             print(f"{len(why)} symbol(s) read another way: " + "; ".join(f"{k} {v}" for k, v in sorted(why.items())))
         return syms
 
-    research.universe = universe
-    research.names = lambda: {**nse_names, **names_only()}
+    return universe, lambda: {**nse_names, **list_names()}
 
 
 def main(argv=None) -> int:
@@ -508,29 +647,29 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
     if os.path.abspath(args.cache).startswith(ROOT + os.sep):
         ap.error("--cache must be outside the repository")
-    research.QUARTER_ENDS = quarter_ends(date.today())
-    widen_to_every_listed_stock()
+    ends = quarter_ends(date.today())
+    universe, names = widen_to_every_listed_stock(ends)
     if args.step == "fetch":
+        symbols = universe()
         if not args.all:
             stored = pd.read_csv(QUARTERS_CSV) if os.path.exists(QUARTERS_CSV) else None
             cal = pd.read_csv(CALENDAR_CSV) if os.path.exists(CALENDAR_CSV) else None
-            every = research.universe()
-            chosen, why = pages_to_read(every, stored, cal, date.today())
+            chosen, why = pages_to_read(symbols, stored, cal, date.today())
             print(f"due quarter {due_quarter(date.today())[0]}, deadline {due_quarter(date.today())[1]}: "
-                  f"{len(chosen)} of {len(every)} pages to read; " + ", ".join(f"{k} {v}" for k, v in why.items()))
-            research.universe = lambda: chosen
-        research.fetch(args.cache, max(args.pause, 1.5), args.limit)
+                  f"{len(chosen)} of {len(symbols)} pages to read; " + ", ".join(f"{k} {v}" for k, v in why.items()))
+            symbols = chosen
+        fetch(args.cache, max(args.pause, 1.5), args.limit, symbols, names(), ends[-1])
         if args.limit:
             return 0
-        got = research._load_json(os.path.join(args.cache, "manifest.json"))
+        got = read_manifest(args.cache)
         ok = sum(1 for v in got.values() if v.get("status") == 200)
-        want = len(research.universe())
+        want = len(symbols)
         print(f"{ok} of {want} pages read")
         if want == 0:
             return 0
         # Screener stopped the run (403, or a 429 that did not clear): build nothing, show red.
         return 0 if ok >= COMPLETE_SHARE * want else 1
-    return build(args.cache, store=args.store, from_r2=args.from_r2)  # widen_to_every_listed_stock() ran above
+    return build(args.cache, store=args.store, from_r2=args.from_r2, universe=universe)
 
 
 if __name__ == "__main__":

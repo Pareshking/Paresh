@@ -214,22 +214,85 @@ def test_index_closes_read_the_bundle_index_rows():
     assert bs.index_closes(prices) == {"nifty500": 21857.75, "nifty50": 22421.95}
 
 
-@pytest.mark.live_data
-def test_the_committed_benchmark_file_is_daily():
-    """An audit of the committed data/benchmarks.csv (the nightly sync rewrites it), not of the code.
+# ── The committed file's audit (S264 T02-012) ─────────────────────────────────
+#
+# data/benchmarks.csv itself is audited on every sync (`build_benchmarks.py --audit`, daily_sync.yml), not here:
+# the sync rewrites it, and this suite runs on every commit, old ones too. These pin the audit, on frames made
+# for the test. Sessions are counted on NSE's holiday list (data/reference/nse/holidays.csv: 24 Nov 2026 is a
+# holiday).
 
-    Its recency is not asserted here (S264 T02-012: the name said "recent" and nothing checked it).
-    A test cannot: it runs on every commit, old ones too, and conftest's rule for data/ tests is
-    "never the latest value". The file's age is checked where it is acted on:
-    scripts/data_catchup.check against src/core/datasets.py (data/benchmarks.csv, daily, the session
-    due by 22:30 IST), twice a day, dispatching daily_sync or naming the file in an issue, and the
-    Configuration page's "Files the pages read" table."""
-    frame = bs.read()
-    assert not frame.empty, "data/benchmarks.csv is missing"
-    n500 = frame["nifty500"].dropna()
-    last_year = n500[n500.index >= n500.index[-1] - pd.DateOffset(years=1)]
-    assert len(last_year) >= 200, "the last year must be daily for the 200-day regime average"
-    assert (frame["source"] == "nse").any()
+def _daily(start="2009-01-01", end="2026-11-20", source="nse"):
+    idx = pd.bdate_range(start, end, name="date")
+    return pd.DataFrame({"nifty500": 100.0, "nifty50": 100.0, "source": source}, index=idx)
+
+
+def _audit(frame, today=(2026, 11, 26)):
+    from datetime import date
+
+    from scripts.build_benchmarks import audit
+
+    return audit(frame, date(*today))
+
+
+def test_the_audit_passes_a_daily_recent_file():
+    assert _audit(_daily()) == []
+
+
+def test_the_audit_counts_nse_sessions_to_today():
+    """Friday 20 Nov to Thursday 26 Nov is three sessions (the 24th is a holiday); to Friday the 27th, four."""
+    assert _audit(_daily(), today=(2026, 11, 26)) == []
+    assert _audit(_daily(), today=(2026, 11, 27)) == [
+        "ends 20 Nov 2026, 4 NSE sessions before 27 Nov 2026 (the audit allows 3)"]
+
+
+def test_the_audit_names_a_file_frozen_months_ago():
+    """The finding: a file frozen months ago, daily all the way to its last row, passed every check."""
+    problems = _audit(_daily(end="2026-06-30"), today=(2026, 11, 30))
+    assert len(problems) == 1 and problems[0].startswith("ends 30 Jun 2026, ")
+
+
+def test_the_audit_names_a_gap_longer_than_a_long_weekend():
+    frame = _daily()
+    frame = frame[(frame.index < "2024-03-04") | (frame.index > "2024-03-08")]
+    assert _audit(frame) == ["a gap of 10 days to 11 Mar 2024 in the last five years (longer than a long weekend)"]
+
+
+def test_the_audit_names_a_sparse_last_year():
+    frame = _daily()
+    year = frame.index >= frame.index[-1] - pd.DateOffset(years=1)
+    frame = frame[~year | (np.arange(len(frame)) % 2 == 0)]
+    problems = _audit(frame)
+    assert len(problems) == 1 and "the 200-day regime average" in problems[0]
+
+
+def test_the_audit_names_a_late_start_and_a_weekly_2009():
+    assert _audit(_daily(start="2009-01-05")) == ["starts 05 Jan 2009, after 02 Jan 2009"]
+    frame = _daily()
+    weekly = (frame.index.year == 2009) & (frame.index.day_of_week != 4)
+    assert _audit(frame[~weekly | (frame.index == "2009-01-01")]) == ["53 rows in 2009; daily is 240 or more"]
+
+
+def test_the_audit_names_a_file_with_no_nse_row_and_an_empty_one():
+    assert _audit(_daily(source="screener")) == ["no row from NSE"]
+    assert _audit(_daily().assign(nifty500=np.nan)) == ["no Nifty 500 close"]
+    assert _audit(_daily().iloc[0:0]) == ["the file is missing or unreadable"]
+    assert _audit(pd.DataFrame()) == ["the file is missing or unreadable"]
+
+
+def test_audit_mode_reads_the_file_and_exits_1_on_a_problem(tmp_path, monkeypatch, capsys):
+    from datetime import datetime
+
+    import scripts.build_benchmarks as bb
+
+    path = tmp_path / "benchmarks.csv"
+    bs.write(_daily(end="2026-06-30"), path)
+    monkeypatch.setattr(bs, "FILE", path)
+    monkeypatch.setattr(bb, "ist_now", lambda: datetime(2026, 11, 30, 23, 0))
+    assert bb.main(["--audit"]) == 1
+    assert "::warning::benchmarks.csv: ends 30 Jun 2026" in capsys.readouterr().out
+    bs.write(_daily(), path)
+    monkeypatch.setattr(bb, "ist_now", lambda: datetime(2026, 11, 23, 23, 0))
+    assert bb.main(["--audit"]) == 0
 
 
 def test_backfill_asks_only_for_weekdays():
@@ -251,14 +314,6 @@ def test_source_rank_nse_then_ss_then_screener():
     assert bs.merge(row("ss", 2.0), row("nse", 3.0)).iloc[0]["source"] == "nse"
 
 
-@pytest.mark.live_data
-def test_the_benchmark_is_daily_for_the_whole_backtest_window():
-    """An audit of the committed file: no gap longer than a long weekend in its last five years."""
-    s = bs.read()["nifty500"].dropna()
-    recent = s[s.index >= s.index[-1] - pd.DateOffset(years=5)]
-    assert recent.index.to_series().diff().dt.days.max() <= 6, "a gap longer than a long weekend"
-
-
 def test_kaggle_rows_rank_below_nse_and_ss_but_above_screener():
     day = pd.Timestamp("2015-10-08")
 
@@ -268,11 +323,3 @@ def test_kaggle_rows_rank_below_nse_and_ss_but_above_screener():
 
     assert bs.merge(row("kaggle", 1.0), row("ss", 2.0)).iloc[0]["source"] == "ss"
     assert bs.merge(row("screener", 1.0), row("kaggle", 2.0)).iloc[0]["source"] == "kaggle"
-
-
-@pytest.mark.live_data
-def test_the_benchmark_reaches_back_before_the_2010_ranking():
-    """An audit of the committed file: daily from 2009, before the first 2010 ranking."""
-    s = bs.read()["nifty500"].dropna()
-    assert s.index[0] <= pd.Timestamp("2009-01-02")
-    assert (s.index.year == 2009).sum() >= 240        # daily through 2009

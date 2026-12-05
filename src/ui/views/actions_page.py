@@ -321,6 +321,10 @@ def swaps_sentences(ev) -> list[str]:
     out.append(f"The {sold} {_gap_phrase(ev.sold_1m, tm)} in the month after the sale.")
     if ev.buy_3m is not None and ev.sold_3m is not None:
         out.append(f"Over 3 months: {_fmt.signed(ev.buy_3m)} against {_fmt.signed(ev.sold_3m)} points.")
+        # Measured over the month but not over 3 months: in the month's figures, not in these (S264 C05-045).
+        if um3 := tuple(getattr(ev, "unmeasured_3m", ()) or ()):
+            out.append(f"{', '.join(um3)} could not be measured over the 3 months after the trade and "
+                       f"{'is' if len(um3) == 1 else 'are'} left out of the figures over 3 months.")
     k = int(ev.rebought)
     out.append(f"None of the {ev.sold} sold was bought back within 2 months." if k == 0 else
                f"{k} of the {ev.sold} sold {'was' if k == 1 else 'were'} bought back within 2 months.")

@@ -10,6 +10,7 @@
                                                    # daily history back to 1999
     python scripts/build_benchmarks.py --nse-history --nse-days 0
                                                    # NSE's own closes from 21 Feb 2012 (S168)
+    python scripts/build_benchmarks.py --audit     # check the file (audit()); daily_sync runs it nightly
 
 NSE's daily bundle (the index rows of Pd<ddmmyy>.csv) is the record. SS'
 index chart (daily, back to the index's start) and Screener's fill what NSE
@@ -240,6 +241,50 @@ def write_guarded(frame: pd.DataFrame, start: pd.DataFrame, path: Path | None = 
     return True
 
 
+# The audit's rules (S264 T02-012, moved from tests/test_no_yahoo_price_source.py): the unit suite runs on every
+# commit, old ones too, so it can judge the code but not the file the sync has just written.
+FIRST_DAY = pd.Timestamp("2009-01-02")   # daily from here, before the first ranking (January 2010)
+STALE_SESSIONS = 3                       # data_catchup holds the file to the newest settled session; this is
+                                         # the backstop when neither the sync nor the catch-up has brought it
+
+
+def audit(frame: pd.DataFrame, today: date) -> list[str]:
+    """What is wrong with the benchmark file, one line each; [] when nothing is.
+
+    Daily for the last year (the 200-day regime average) and for the last five years (no gap longer than a
+    long weekend), daily through 2009 from its first session, some rows from NSE, and the last row within
+    STALE_SESSIONS NSE sessions of `today` (India's date; `datasets.sessions_between`, the count the catch-up
+    uses). Run on every sync by `--audit` (daily_sync.yml)."""
+    from src.core.datasets import sessions_between
+
+    if frame.empty or "nifty500" not in frame:
+        return ["the file is missing or unreadable"]
+    n500 = frame["nifty500"].dropna()
+    if n500.empty:
+        return ["no Nifty 500 close"]
+    last = n500.index[-1]
+    problems = []
+    last_year = n500[n500.index >= last - pd.DateOffset(years=1)]
+    if len(last_year) < 200:
+        problems.append(f"{len(last_year)} rows in the year to {last:%d %b %Y}; the 200-day regime average "
+                        "needs a daily year (200 or more)")
+    gaps = n500[n500.index >= last - pd.DateOffset(years=5)].index.to_series().diff().dt.days
+    if gaps.max() > 6:
+        problems.append(f"a gap of {int(gaps.max())} days to {gaps.idxmax():%d %b %Y} in the last five years "
+                        "(longer than a long weekend)")
+    if n500.index[0] > FIRST_DAY:
+        problems.append(f"starts {n500.index[0]:%d %b %Y}, after {FIRST_DAY:%d %b %Y}")
+    if (n500.index.year == 2009).sum() < 240:
+        problems.append(f"{int((n500.index.year == 2009).sum())} rows in 2009; daily is 240 or more")
+    if not (frame["source"] == "nse").any():
+        problems.append("no row from NSE")
+    behind = sessions_between(last, pd.Timestamp(today))
+    if behind > STALE_SESSIONS:
+        problems.append(f"ends {last:%d %b %Y}, {behind} NSE sessions before {today:%d %b %Y} "
+                        f"(the audit allows {STALE_SESSIONS})")
+    return problems
+
+
 NSE_HISTORY = bs.FILE.parent / "nse_indices_history.parquet"
 NSE_HISTORY_KEYS = {"nifty500": "nifty_500", "nifty50": "nifty_50"}
 
@@ -281,10 +326,19 @@ def main(argv=None) -> int:
                     help="directory of bundles already fetched by this job "
                          "(nse_collect --save-bundles): a day found there is not "
                          "downloaded again")
+    ap.add_argument("--audit", action="store_true",
+                    help="audit the file only (audit()): one ::warning:: per problem, exit 1 when there is one")
     args = ap.parse_args(argv)
+    if args.audit:
+        problems = audit(bs.read(bs.FILE), ist_now().date())
+        for problem in problems:
+            print(f"::warning::{bs.FILE.name}: {problem}")
+        if not problems:
+            print(f"{bs.FILE.name}: audit passed")
+        return 1 if problems else 0
     nse_fetch = bundle_reader(args.bundles) if args.bundles else nse_bundle.fetch_bundle
     if not (args.seed or args.update or args.backfill_from or args.ss or args.kaggle or args.nse_history):
-        ap.error("pass --seed, --update, --backfill-from, --ss, --kaggle and/or --nse-history")
+        ap.error("pass --seed, --update, --backfill-from, --ss, --kaggle, --nse-history or --audit")
 
     frame = bs.read(bs.FILE)
     if frame.empty and unreadable(bs.FILE):

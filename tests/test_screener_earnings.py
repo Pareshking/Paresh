@@ -161,10 +161,9 @@ def _members_fixture(monkeypatch, tmp_path):
     """members() on a two-date membership history and a today's list written to tmp (S264 T04-003): the rules, not
     the committed files. TATAMOTORS until its demerger, TMPV after; RAJESHEXPO in both."""
     m = _script()
-    r = m.research
     hist = {"2025-06-30": {"TATAMOTORS", "RAJESHEXPO", "AAA"}, "2026-06-30": {"TMPV", "TMCV", "RAJESHEXPO", "AAA"}}
-    monkeypatch.setattr(r, "index_history", lambda key: hist)
-    monkeypatch.setattr(r, "members_on", lambda h, qe, canonical=True: set(h[max(d for d in h if d <= qe)]))
+    monkeypatch.setattr(m, "index_history", lambda key: hist)
+    monkeypatch.setattr(m, "members_on", lambda h, qe, canonical=True: set(h[max(d for d in h if d <= qe)]))
     today = tmp_path / "ind_nifty1000_list.csv"
     today.write_text("Symbol\nAAA\nRAJESHEXPO\nDUMMY1\n nan \nBBB\n", encoding="utf-8")
     monkeypatch.setattr(m, "LATEST_ONLY", {"Nifty 1000": str(today)})
@@ -196,20 +195,19 @@ def test_the_quarter_coming_in_shows_from_one_in_ten_and_not_before():
 
 def test_a_week_with_no_new_quarter_names_its_pages_and_is_not_a_failure(monkeypatch, capsys):
     # S263 B3, #719: 28 Nov read 2 pages, found nothing new and failed without naming them.
-    # A lambda universe: the script no longer checks the function's __name__ (S264 T04-002), and a page that
-    # parses for a company outside the universe takes its own branch.
+    # The universe is passed in: the script no longer checks the function's __name__ (S264 T04-002), nor reads the
+    # research script's (S264 C07-026); a page that parses for a company outside it takes its own branch.
     from types import SimpleNamespace
     se = _script()
-    r = se.research
-    monkeypatch.setattr(r, "universe", lambda: ["OLDCO", "GONE"])
-    monkeypatch.setattr(r, "_load_json", lambda path: {"OLDCO": {"status": 200}, "GONE": {"status": 404},
-                                                       "OUTSIDE": {"status": 200}})
-    monkeypatch.setattr(r, "company_data", lambda cache, m: ({"OLDCO": SimpleNamespace(rows={"2024-03-31": {}}),
-                                                              "OUTSIDE": SimpleNamespace(rows={"2026-09-30": {}})},
-                                                             {"GONE": "no quarters table (HTTP 404)"}))
-    assert se._nothing_new("cache", "2025-06-30") == 0
+    keep = {"OLDCO", "GONE"}
+    monkeypatch.setattr(se, "read_manifest", lambda cache: {"OLDCO": {"status": 200}, "GONE": {"status": 404},
+                                                           "OUTSIDE": {"status": 200}})
+    monkeypatch.setattr(se, "company_data", lambda cache, m, newest: (
+        {"OLDCO": SimpleNamespace(rows={"2024-03-31": {}}), "OUTSIDE": SimpleNamespace(rows={"2026-09-30": {}})},
+        {"GONE": "no quarters table (HTTP 404)"}))
+    assert se._nothing_new("cache", "2025-06-30", "2026-09-30", keep) == 0
     out = capsys.readouterr().out
     assert "OLDCO: no quarter on or after 2025-06-30 (newest 2024-03-31)" in out
     assert "GONE: no quarters table (HTTP 404)" in out and "OUTSIDE: not in the universe" in out
-    monkeypatch.setattr(r, "company_data", lambda cache, m: ({}, {"GONE": "no quarters table (HTTP 404)"}))
-    assert se._nothing_new("cache", "2025-06-30") == 1
+    monkeypatch.setattr(se, "company_data", lambda cache, m, newest: ({}, {"GONE": "no quarters table (HTTP 404)"}))
+    assert se._nothing_new("cache", "2025-06-30", "2026-09-30", keep) == 1

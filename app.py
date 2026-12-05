@@ -189,8 +189,9 @@ with app_import_guard():
     )
     
     # Through the code_reload loaded NOW: a reload above drops code_reload too, and the
-    # name bound at the top would record into the dropped copy (S264 C01-015).
-    mark_loaded = getattr(sys.modules.get("src.core.code_reload"), "mark_loaded", mark_loaded)
+    # name bound at the top would record into the dropped copy (S264 C01-015). Imported
+    # here, not looked up, so the live copy exists even if no import above re-imported it.
+    mark_loaded = importlib.import_module("src.core.code_reload").mark_loaded
     mark_loaded()  # the baseline reload_if_changed() compares against next run
 metrics.mark_code_current()  # loaded_revision: the src/ now running is disk's
 if _revision_pulled or _memory_guard:
@@ -242,10 +243,11 @@ if "cfg_indices" not in st.session_state:
 # Every cfg_* setting is read through one resolver: the widget's own value
 # while it exists, then a mirror key that Streamlit's widget-state garbage
 # collection cannot evict, then the documented default. Seeding session state
-# from here is what these lines used to do, and it could not survive the
-# Configuration tab's left-nav -- opening another section evicted the weight
-# keys, and the absence guard then "restored" the DEFAULTS over a reader's own
-# settings, silently, on the next run. See src/ui/widget_state.py.
+# from here is what these lines used to do, and it could not survive a run that
+# does not draw the weight sliders (then another section of the Configuration
+# tab's left-nav; now any other page) -- that run evicted the weight keys, and
+# the absence guard then "restored" the DEFAULTS over a reader's own settings,
+# silently, on the next run. See src/ui/widget_state.py.
 selected_indices = st.session_state["cfg_indices"]
 raw_w = [
     resolve(f"cfg_w{i}", float(default), lo=0.0, hi=1.0)

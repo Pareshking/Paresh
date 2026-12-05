@@ -136,23 +136,70 @@ def test_adjust_ohlc_with_no_events_is_a_faithful_passthrough():
     pd.testing.assert_frame_equal(frames["close"], close)
 
 
-# ── The real log, against the real shipped data ──────────────────────────────
+# ── The log's audit (S264 T01-021) ───────────────────────────────────────────
+#
+# The committed log is audited on every sync (check_corporate_actions.log_problems, run by daily_sync.yml and
+# screener_sync.yml), not here: the nightly sync and owner corrections change it, and this suite runs on every
+# commit. These pin the audit itself, on logs written for the test.
 
-@pytest.mark.live_data
-def test_every_logged_event_carries_a_usable_ratio():
-    """adjust_prices silently skips an event it cannot read. Catch that here.
+def _audit(tmp_path, events):
+    import json
 
-    A check of the committed log (data/corporate_actions_log.json), not of the code: an event the
-    nightly sync or an owner correction adds with a ratio past 20 fails it until it is looked at.
-    """
-    from src.engine.corporate_actions import load_events
+    from scripts.check_corporate_actions import log_problems
 
-    events = load_events()
-    assert events, "the corporate action log is empty"
-    for event in events:
-        ratio = float(event["ratio"])
-        assert np.isfinite(ratio) and 0 < ratio < 20, f"{event['symbol']}: {ratio}"
-        pd.Timestamp(event["date"])  # raises if unparseable
+    log = tmp_path / "log.json"
+    log.write_text(json.dumps({"events": {str(i): e for i, e in enumerate(events)}}))
+    return log_problems(log)
+
+
+def test_the_log_audit_passes_a_usable_log(tmp_path):
+    assert _audit(tmp_path, [SPLIT, {"symbol": "POLICYBZR", "date": "2026-09-24", "ratio": 0.64,
+                                     "verdict": "price_move"}]) == []
+
+
+@pytest.mark.parametrize("ratio", [0.0, -0.5, 20.0, 25.0, float("nan"), float("inf"), "x", None])
+def test_the_log_audit_names_a_ratio_adjust_prices_cannot_use(tmp_path, ratio):
+    problems = _audit(tmp_path, [SPLIT, dict(SPLIT, symbol="BBB", ratio=ratio)])
+    assert len(problems) == 1 and problems[0].startswith("BBB ")
+
+
+def test_the_log_audit_names_a_date_that_does_not_parse(tmp_path):
+    problems = _audit(tmp_path, [dict(SPLIT, date="15 Junee 2026")])
+    assert problems == ["AAA 15 Junee 2026: the date does not parse"]
+
+
+@pytest.mark.parametrize("symbol,day", [("POLICYBZR", "2026-09-24"), ("PATANJALI", "2020-01-27"),
+                                        ("IDEA", "2020-03-18")])
+def test_the_log_audit_names_an_owner_verdict_dropped(tmp_path, symbol, day):
+    """The owner's "real price move" verdicts stay on these sessions, so none is neutralised: an edit that
+    drops one is named, whether or not the F&O rule keeps the move from being applied today."""
+    kept = {"symbol": symbol, "date": day, "ratio": 0.64, "verdict": "price_move"}
+    assert _audit(tmp_path, [SPLIT, kept]) == []
+    for kind in ("split/bonus", "unclassified"):
+        dropped = {"symbol": symbol, "date": day, "ratio": 0.64, "kind": kind}
+        assert _audit(tmp_path, [SPLIT, dropped]) == [
+            f"{symbol} {day}: the owner's verdict (a real price move) is gone"]
+
+
+def test_the_log_audit_names_an_empty_or_missing_log(tmp_path):
+    from scripts.check_corporate_actions import log_problems
+
+    assert _audit(tmp_path, []) and log_problems(tmp_path / "absent.json")
+
+
+def test_every_scan_audits_the_log_even_one_that_could_not_run(monkeypatch, tmp_path, capsys):
+    """The audit runs whatever the scan did: here the scan has no prices and exits 2."""
+    import json
+
+    import scripts.check_corporate_actions as cca
+
+    log = tmp_path / "log.json"
+    log.write_text(json.dumps({"events": {"a": dict(SPLIT, ratio=40.0)}}))
+    monkeypatch.setattr(cca, "_closes", lambda _source: (pd.DataFrame(), None, "nowhere"))
+    monkeypatch.setattr("sys.argv", ["check_corporate_actions.py", "--log", str(log), "--fail-on-new"])
+    assert cca.main() == 2
+    assert "::warning::corporate_actions_log.json: AAA 2026-06-15: ratio 40.0 is outside (0, 20)" \
+        in capsys.readouterr().out
 
 
 # ── The all-time high is a SEPARATE download and needs its own fix ───────────
@@ -280,13 +327,3 @@ def test_a_confirmed_price_move_stays_on_record_but_is_never_neutralised(tmp_pat
     out, applied = adjust_prices(prices, events)
     assert [e["symbol"] for e in applied] == ["BBB"]
     pd.testing.assert_series_equal(out["AAA"], prices["AAA"])   # the real fall stays
-
-
-@pytest.mark.live_data
-def test_the_live_log_keeps_policybzr_as_a_real_move():
-    """A check of the committed log: the owner's "real price move" verdicts stay on these three
-    sessions, so none of them is neutralised (an edit that drops a verdict fails here)."""
-    from src.engine.corporate_actions import load_events
-
-    real = {("POLICYBZR", "2026-09-24"), ("PATANJALI", "2020-01-27"), ("IDEA", "2020-03-18")}
-    assert not [e for e in load_events() if (e["symbol"], e["date"]) in real]

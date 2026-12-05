@@ -12,7 +12,8 @@ Fixed BEFORE running:
              skip 5     today's exits, score read 5 sessions early
              loose+s5   loose exits and skip 5
   read       each book against "today" for the same universe and size: a year, the two halves of the window
-             (split at its middle date), worst fall, turnover.
+             (split at its middle date; the second starts at the last close before it, so the two chain to
+             the whole), worst fall, turnover.
   the loose exits "hold" if they beat today's rules in at least two thirds of the 21 universe x size cells, and in
   both halves for the universes with a 2010 or 2016 start.
 
@@ -27,7 +28,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from rs_supertrend import run  # noqa: E402
+from rs_supertrend import halves, run  # noqa: E402
 from src.engine import index_universe as iu  # noqa: E402
 from src.engine import metrics  # noqa: E402
 from src.engine.metrics import drawdown  # noqa: E402
@@ -46,8 +47,8 @@ def cagr(e: pd.Series) -> float:
 def summary(res) -> dict:
     e = pd.Series(res["equity_curve"]).dropna()
     e.index = pd.DatetimeIndex(e.index)
-    mid = e.index[0] + (e.index[-1] - e.index[0]) / 2
-    return {"a year %": cagr(e), "first half %": cagr(e[e.index <= mid]), "second half %": cagr(e[e.index >= mid]),
+    h1, h2 = halves(e, at=e.index[0] + (e.index[-1] - e.index[0]) / 2)   # chained at the middle date (C14-005)
+    return {"a year %": cagr(e), "first half %": cagr(h1), "second half %": cagr(h2),
             "worst fall %": drawdown(e).min() * 100, "turnover %/mo": res["stats"]["avg_turnover"]}
 
 

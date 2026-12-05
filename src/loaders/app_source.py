@@ -46,10 +46,11 @@ _KEYS = ("R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY",
 # file label -> "r2" or "release", for the footer.
 # Kept in code_reload.PERSISTENT: the loaders that fill it are cached, so after
 # a code reload they are not run again and a fresh dict would stay empty.
-# (code_reload is dropped on a pull too, so a pull still starts it empty; see
-# PERSISTENT there.) A running process can hold a copy of code_reload older than
-# this file: create PERSISTENT on it rather than importing the name (importing
-# it took production down with an ImportError on 2026-09-27).
+# code_reload is dropped on a pull too, and keeps PERSISTENT on `sys` so that a
+# pull does not start it empty (S264 C01-015). A running process can hold a copy
+# of code_reload older than this file: create PERSISTENT on it rather than
+# importing the name (importing it took production down with an ImportError on
+# 2026-09-27).
 _PERSISTENT = code_reload.__dict__.setdefault("PERSISTENT", {})
 SOURCES: dict[str, str] = _PERSISTENT.setdefault("app_source.SOURCES", {})
 

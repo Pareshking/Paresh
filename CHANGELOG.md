@@ -1,6 +1,11 @@
 # Changelog
 
 
+## 2026-12-05
+- Backtest: when NSE's index closes cannot be read for a run, the page says so where each would have been: section 3 "Nifty Total Market’s closes could not be read for this run, so its column is not shown.", section 4 that the comparison with Nifty200 Momentum 30 and Nifty Total Market is not shown, and the dividend note that the benchmark's yield is not shown (S264 C08-025, wording decided by rule, owner to confirm). They dropped without a word.
+- Actions: a past trade with a close one month on but none three months on is named under the 3-month figures ("… could not be measured over the 3 months after the trade and is left out of the figures over 3 months.") (S264 C05-045, wording decided by rule, owner to confirm). It was left out of them silently.
+
+
 ## 2026-12-04
 - The nightly jobs read the files they have just written: a step that held the R2 keys read the last published copy instead, so on 4 Dec the former-member prices missed HEGRAPHITE, which left the Smallcap 250 that night (S264 X00-014). It is priced at the next nightly sync; it is in no model book.
 - Market and every page's breadth: the 50D EMA counts a stock from its 30th print, as the ranking does (it waited for 40), and a 52-week high or low reads the last 365 days, rolling, from the last session on or before the same date a year back, as the ranking's filter reads it; the pages' window started one session later (S264 C05-017, owner-approved 4 Dec; decided by rule, owner to confirm). On 2 Dec's data the latest readings are unchanged (above the 50D EMA 47.47%, net new highs 8.06); over the Total Market's 1,263 sessions the share above the 50D EMA moves on 6 sessions by at most 0.09 pts and net new highs on 250 by at most 1.08 pts. No rank moves.

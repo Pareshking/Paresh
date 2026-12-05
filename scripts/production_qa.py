@@ -1036,6 +1036,35 @@ SECTION_ANCHORS = {
 }
 
 
+RESET_BUTTON_WAIT_MS = 10_000
+
+
+def _find_reset_button(page, frame, wait_ms: int = RESET_BUTTON_WAIT_MS):
+    """Configuration's "Reset to defaults" button, waiting for it to render.
+
+    Looked once, with no wait, until 5 Dec: main's run 47450246445 (c59be16, a
+    docs-only merge) reported "reset button not found" on both viewports while
+    its pages loaded slowly (Portfolio 8.8 s against 5.0 s), and the re-run of
+    the same deploy found and clicked it. The button sits below the weight bar,
+    so it can arrive after the sliders a snapshot has already read.
+
+    Returns the locator, or None once `wait_ms` has passed without it.
+    """
+    waited = 0
+    while True:
+        try:
+            btn = frame.get_by_role(
+                "button", name=re.compile("Reset to defaults")).first
+            if btn.count():
+                return btn
+        except Exception:
+            pass  # re-rendering under us; look again
+        if waited >= wait_ms:
+            return None
+        page.wait_for_timeout(500)
+        waited += 500
+
+
 def _find_section_control(page, frame, section: str,
                           wait_ms: int = SECTION_CONTROL_WAIT_MS):
     """The Configuration left-nav control for `section`, waiting for it to render.
@@ -1298,8 +1327,8 @@ def audit_configuration(page, frame) -> dict:
     # floats and reruns, so if the sliders still read zero afterwards, no write
     # to session state reaches these widgets at all.
     try:
-        btn = frame.get_by_role("button", name=re.compile("Reset to defaults")).first
-        if btn.count():
+        btn = _find_reset_button(page, frame)
+        if btn is not None:
             btn.click(timeout=8_000)
             page.wait_for_timeout(2_500)
             after = snapshot()

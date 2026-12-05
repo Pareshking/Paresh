@@ -74,7 +74,7 @@ def test_app_py_marks_the_baseline_in_the_code_reload_now_loaded():
     """A reload drops code_reload too; app_source and app_pack import it afresh, so the
     baseline must go into that copy, not the dropped one bound at the top (S264 C01-015)."""
     src = APP.read_text(encoding="utf-8")
-    rebind = 'mark_loaded = getattr(sys.modules.get("src.core.code_reload"), "mark_loaded", mark_loaded)'
+    rebind = 'mark_loaded = importlib.import_module("src.core.code_reload").mark_loaded'
     assert src.index("_code_reloaded = reload_if_changed()") < src.index(rebind)
     assert src.index(rebind) < src.index("mark_loaded()  # the baseline")
 

@@ -108,6 +108,7 @@ COMPLETE_SHARE = 0.90     # a quarter is complete, and joins the tables, once th
 PARTIAL_SHARE = 0.10      # the quarter still coming in shows "so far" from this share of an index (owner, 25 Nov 2026)
 # Quarters Tata Motors is left out of: its demerger (1 Oct 2025) would distort them (owner, 25 Nov 2026; TODO S171).
 EX_TATA = frozenset({"Q2FY26", "Q3FY26", "Q2FY27"})
+TATA = frozenset({"TATAMOTORS", "TMPV", "TMCV"})     # Tata Motors before the demerger, and its two companies after
 OUR_INDICES = INDICES[:4] + ("Nifty Microcap 250", "Nifty 500", "Nifty Total Market")   # the 750: S230
 # In the latest-quarter tables only: today's members (owner, 25 Nov 2026: "Latest quarter only"; S230).
 LATEST_INDICES = OUR_INDICES + ("Nifty 1000",)

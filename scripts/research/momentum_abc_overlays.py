@@ -13,10 +13,12 @@ Pass rule fixed BEFORE results:
 
 Book: point-in-time Nifty 500, month-end signal, top 20 equal weight among stocks
 passing the live gates (above 50-day EMA, within 20% of 52-week high), kept while in
-the top 40; buy-and-hold inside the month; 30 bps on each rupee bought and each rupee sold, so 60 bps a round trip: twice the engine's 30 bps round trip
+the top 40; ranked at the month-end close and filled at the next session's close, as the engine
+(backtester: fill at T+1), then held to the next fill (until S264 C14-022 it filled at the signal
+close itself); 30 bps on each rupee bought and each rupee sold, so 60 bps a round trip: twice the engine's 30 bps round trip
 (S264 C14-020).
-Cash = arbitrage-fund proxy: IIMA T-bill RF - 0.5% a year, month by month (0% as sensitivity).
-Until S264 C14-022 it was the 2010-26 mean RF on every day, known only at the end.
+Cash = arbitrage-fund proxy: IIMA T-bill RF - 0.5% a year, each session at its month's rate (0% as
+sensitivity). Until S264 C14-022 it was the 2010-26 mean RF on every day, known only at the end.
 """
 from __future__ import annotations
 
@@ -65,8 +67,14 @@ def residual_daily(close, bench, dates, skip):
 def run(close, dates, score, elig, gated, breadth, cash_d, *, vol_target=None, breadth_cut=None):
     """Daily simulation. Returns daily equity (net) and per-rebalance log.
 
-    `cash_d` is the cash sleeve's daily rate: a number, or a function of the month a holding
-    period earns (a pd.Period) giving that month's rate, as cash_rates() builds (S264 C14-022)."""
+    Each book is ranked at its date's close and bought at the next session's close, as the engine
+    (backtester.py: `fwd_start = start_idx + 1`, held to the next rebalance's T+1), so the move from a
+    signal close to the next session belongs to the book held before. It bought at the signal close
+    itself (S264 C14-022).
+
+    `cash_d` is the cash sleeve's daily rate: a number, or a function of a month (a pd.Period) giving
+    that month's rate, as cash_rates() builds; each session earns its own month's rate (S264 C14-022).
+    A holding period runs from one fill to the next, so it crosses a month end."""
     px = close.ffill(limit=22)
     idx = close.index
     held, eq_path, unscaled = [], [], []      # unscaled: the equity sleeve's own daily returns
@@ -89,15 +97,20 @@ def run(close, dates, score, elig, gated, breadth, cash_d, *, vol_target=None, b
         target = {x: w_eq / TOPN for x in new}
         traded = sum(abs(target.get(k, 0) - w_prev.get(k, 0)) for k in set(target) | set(w_prev))
         nav *= 1 - COST * traded
-        # hold through the month, buy-and-hold
-        a, b = idx.get_loc(d), idx.get_loc(d1)
+        # bought at the session after d, held (buy-and-hold) to the session after d1: the engine's T+1 fills
+        a, b = idx.get_loc(d) + 1, min(idx.get_loc(d1) + 1, len(idx) - 1)
         seg = px.iloc[a: b + 1][new].to_numpy() if new else np.empty((b - a + 1, 0))
         rel = seg / seg[0] if new else seg
         rel = np.where(np.isfinite(rel), rel, np.nan)
         rel = pd.DataFrame(rel).ffill().fillna(1.0).to_numpy()  # a name with no print stays flat
         cash_w = 1 - sum(target.values())
-        c = cash_d(pd.Period(d1, "M")) if callable(cash_d) else cash_d
-        cr = (1 + c) ** np.arange(b - a + 1)
+        months = idx[a + 1: b + 1].to_period("M")
+        if callable(cash_d):
+            rate = {m: cash_d(m) for m in months.unique()}
+            c = np.array([rate[m] for m in months], dtype=float)
+        else:
+            c = np.full(len(months), float(cash_d))
+        cr = np.concatenate([[1.0], np.cumprod(1 + c)])
         port = (rel * (w_eq / TOPN)).sum(1) + cash_w * cr
         sleeve = rel.mean(1) if new else np.ones(b - a + 1)
         unscaled.extend(list(sleeve[1:] / sleeve[:-1] - 1))

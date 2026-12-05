@@ -217,9 +217,15 @@ jobs:
           node scripts/layout_audit.mjs "http://localhost:8501/stock?stock=SANSERA" 412,1400
           node scripts/check_dashboard_requirements.mjs "http://localhost:8501/stock?stock=SANSERA" docs/STOCK_REQUIREMENTS.md
           node scripts/chart_hover_audit.mjs "http://localhost:8501/stock?stock=SANSERA" 412,1400
-          # Every link on every page, on the three systems (S193 K): it opens, keeps ?sys=, its #section exists,
-          # and Back returns. The header once in all, a stock link once per system: about 5 minutes.
-          node scripts/link_crawl.mjs http://localhost:8501/ --out artifacts/links --jobs 4 --no-external
+          # Every link on every page, on each system (S193 K): it opens, keeps ?sys=, its #section exists,
+          # and Back returns. The header once in all, a stock link once per system: 253-338 s on three systems (2-4 Dec).
+          # Combined (?sys=combined) is crawled by the nightly and manual runs only (S264 C11-022): a fourth system
+          # adds about a third to every PR run, and a link that breaks on Combined alone is caught by the next night.
+          CRAWL_SYSTEMS=750,1000,nano
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            CRAWL_SYSTEMS=750,1000,nano,combined
+          fi
+          node scripts/link_crawl.mjs http://localhost:8501/ --out artifacts/links --jobs 4 --no-external --systems "$CRAWL_SYSTEMS"
 
       - name: Upload V1 validation artifacts
         if: ${{ steps.scope.outputs.light != 'true' }}

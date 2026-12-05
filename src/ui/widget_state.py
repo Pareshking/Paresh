@@ -1,16 +1,19 @@
 """Settings that survive Streamlit's widget-state garbage collection.
 
-Two independent faults met in the Configuration tab. Both are confirmed, and
-neither is reproducible in `AppTest`, which is why three rounds of repairs
-missed them.
+Two independent faults met in the Configuration tab. Both are confirmed. The
+AppTest probes of the time drew every section on every run, so they showed
+neither, which is why three rounds of repairs missed them; the tests now run
+the real app and leave the page and come back (tests/_config_page.py), which
+shows the first.
 
 1. EVICTION. Streamlit discards widget state for any key whose widget did not
-   render on the previous run. The Configuration tab rendered ONE section per
-   run from its left-nav (it renders all five every run now), so opening
-   Portfolio Risk evicted every `cfg_w*` key and a reader's custom weights
-   silently reverted to the documented defaults -- while the engine carried on
-   ranking, and the panel carried on describing the configuration the reader
-   chose. Any widget that skips a run is still evicted the same way.
+   render on the previous run. The Configuration tab then drew one section per
+   run from a left-nav, so opening Portfolio Risk evicted every `cfg_w*` key and
+   a reader's custom weights silently reverted to the documented defaults --
+   while the engine carried on ranking, and the panel carried on describing the
+   configuration the reader chose. The page draws all five sections on every
+   run now, but a run of any other page draws none of them (st.navigation draws
+   one page per run), so leaving Configuration evicts them just the same.
 
 2. NO EXPLICIT VALUE. A slider declared with `key=` and no `value=` renders at
    its MINIMUM on the deployed frontend even when session state holds the right

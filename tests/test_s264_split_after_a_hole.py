@@ -85,7 +85,7 @@ def test_two_actions_in_one_hole_take_their_product():
 
 
 def test_the_nightly_check_reads_nses_action_file_and_logs_the_hole():
-    src = inspect.getsource(cc.main)
+    src = inspect.getsource(cc._scan)      # the scan main runs, then audits the log (S264 T01-021)
     assert "actions=nse_actions()" in src and '"last_print"' in src and '"observed_ratio"' in src
     acts = cc.nse_actions()
     assert acts is not None and {"symbol", "kind", "ex_date", "price_factor"} <= set(acts.columns)

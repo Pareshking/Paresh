@@ -601,6 +601,17 @@ def head(f: dict) -> list:
     return out
 
 
+# What drops when the app's copy of NSE's index files cannot be read (S264 C08-025): each is said in one line where it
+# would have been, in the words of the missing-own-index sentence (#763), not left out without a word.
+TM_UNREAD = "Nifty Total Market’s closes could not be read for this run, so its column is not shown."
+WINDOWS_UNREAD = ("NSE’s index closes could not be read for this run, so the comparison with Nifty200 Momentum 30 and "
+                  "Nifty Total Market is not shown.")
+
+
+def _dividend_unread(bm: str) -> str:
+    return f". The {bm}’s dividend yield in NSE’s file could not be read for this run, so what it takes off the lead is not shown."
+
+
 def _dividend_gap(f: dict, bm: str, dy: float) -> str:
     """The index's yield over the run's months, and what it takes off the lead (S264 C08-024).
 
@@ -659,7 +670,8 @@ def section_lead(f: dict) -> list:
         "<b>Price returns, both sides.</b> The rule’s figure includes a dividend only where it was 10% of the price or "
         f"more (the long file takes those out as an adjustment); the {bm} figure is NSE’s price index, which takes "
         "out only special dividends, 2% of the price or more (NSE’s index methodology, Nov 2022), not ordinary ones"
-        + (_dividend_gap(f, bm, dy) if dy is not None and f.get("div_yield_from") is not None else "."),
+        + (_dividend_gap(f, bm, dy) if dy is not None and f.get("div_yield_from") is not None
+           else _dividend_unread(bm) if f.get("indices_unread") else "."),
         f"<b>A year, compounded</b> is measured over calendar time, {sm.years:.1f} years from the first fill. "
         f"<b>pts</b>: {_fmt.PTS_NOTE}",
         _why_benchmark(f, sm),
@@ -708,8 +720,11 @@ def _why_benchmark(f: dict, sm) -> str:
     out = ("<b>Why the Nifty 500 and not Nifty Total Market.</b> "
            + (f"Nifty Total Market starts on {_d(f['tm_from'])} and this history in {sm.first.year}" if f.get("tm_from") is not None
               else f"This history starts in {sm.first.year}, before Nifty Total Market")
-           + f" (owner, 21 Nov 2026). Nifty Total Market is beside it from {bp.TOTAL_MARKET_FROM} in section 3"
-           + (f" and from {f['tm_window_from']:%b %Y} in section 4." if f.get("tm_window_from") is not None else "."))
+           + " (owner, 21 Nov 2026). "
+           + ("Nifty Total Market’s closes could not be read for this run, so it is not shown in section 3 or 4."
+              if f.get("indices_unread") else
+              f"Nifty Total Market is beside it from {bp.TOTAL_MARKET_FROM} in section 3"
+              + (f" and from {f['tm_window_from']:%b %Y} in section 4." if f.get("tm_window_from") is not None else ".")))
     if f.get("bm_late") is not None and f.get("uidx_name"):
         out += (f" The {e(f['uidx_name'])}’s closes in NSE’s file start on {_d(f['bm_late'])}, after this run’s first fill, "
                 "so the headline is against the Nifty 500; the universe’s own index is beside it in section 3.")
@@ -855,8 +870,9 @@ def section_years(f: dict) -> list:
     mtd = f.get("mtd")
     live = f", live from {_d(f['tm_from'])}," if f.get("tm_from") is not None else ""
     note = (f"A dark zero line; a lead left of it is a year behind. The first year starts at "
-            f"the first fill, {_d(f['summary'].first)}. Nifty Total Market is NSE’s index{live} so it starts in "
-            f"{bp.TOTAL_MARKET_FROM}.")
+            f"the first fill, {_d(f['summary'].first)}. "
+            + (TM_UNREAD if f.get("indices_unread") and f["h"]["key"] != bp.TOTAL_MARKET else
+               f"Nifty Total Market is NSE’s index{live} so it starts in {bp.TOTAL_MARKET_FROM}."))
     if mtd:
         # The sign in words (rule 2): "this rule is up 1.2%", not "this rule +1.2%". The day is the long file's
         # last, which can be a session before the page's closes on an evening (S270): the sentence says so (S164).
@@ -1002,6 +1018,8 @@ def section_depends(f: dict) -> list:
                   '<p class="dh-note">NSE’s Nifty200 Momentum 30 is the nearest index a fund tracks; it is a price index too. '
                   + ("These windows are short and include this rule’s max drawdown." if _windows_cover_max_drawdown(f)
                      else "These windows are short.") + '</p>']
+    elif f.get("indices_unread"):
+        parts.append(f'<p class="dh-note">{e(WINDOWS_UNREAD)}</p>')
     return parts + ["</div>", END]
 
 
@@ -1260,7 +1278,7 @@ def gather(res: dict, s: dict, h: dict, bench: pd.Series, default: bool) -> dict
         "current_days": int((eq.index[-1] - pd.Timestamp(peak_at)).days),
         "years": years, "monthly": bp.months(eq, primary), "alternatives": alts, "reference": ref,
         "uidx_name": uidx_name, "uidx_short": uidx_short, "bm_col": bm_col, "bm_name": bm_name, "bm_late": bm_late,
-        "uidx_missing": uidx_missing,
+        "uidx_missing": uidx_missing, "indices_unread": store is None,
         "summary_n500": sm500, "bm_risk": bm_risk, "mtd": mtd, "div_yield": dy, "div_yield_from": dy_from, "div_yield_to": dy_to,
         "chart": chart,
         "tm_from": pd.Timestamp(tm.index[0]) if len(tm) else None, "windows_from": windows_from,
