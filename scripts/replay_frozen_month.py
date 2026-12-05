@@ -19,12 +19,10 @@ checks, against the frozen ledger row and data/record_books.json:
      and the ledger's rounded values exactly;
   4. the replay's book equals the stored book, name for name.
 
-Two of these hold only against the bundle in some cases, and the line still says
-PASS (S264 C12-023, to be fixed after the December freeze): a ledger row with no
-freeze_revision passes check 2, and a month with no entry in
-data/record_books.json compares the replay's book with the bundle's own
-meta["book"] in check 4. `--frozen-since` picks only months with a
-freeze_revision; every month frozen so far has its stored book (3 Dec 2026).
+A ledger row with no freeze_revision fails check 2, and a month with no entry in
+data/record_books.json fails check 4 (the replay's book is still compared with
+the bundle's own meta["book"], so the line says how far it differs). Both passed
+on the bundle alone until 4 Dec 2026 (S264 C12-023).
 
 The replay runs TODAY's code (src/engine/backtester.run_backtest) on those
 inputs, not the code that froze the month. A bundle built since 4 Dec 2026
