@@ -34,6 +34,9 @@ class SwapEvidence:
     # Trades whose 21 sessions are over by the market's last close but whose price stops before they
     # end (sold and delisted soon after): left out of the means, counted here (S264 C05-045).
     unmeasured: tuple[str, ...] = ()
+    # The same over 63 sessions, for trades measured over the month: in the 1-month means, left out of
+    # the 3-month ones (S264 C05-045, round 30). A name in `unpriced` or `unmeasured` is not repeated here.
+    unmeasured_3m: tuple[str, ...] = ()
 
 
 def _ahead(prices: pd.Series, market: pd.Series, start: pd.Timestamp, n: int) -> float | None:
@@ -91,6 +94,7 @@ def evidence(buys: list[tuple[str, pd.Timestamp]], sells: list[tuple[str, pd.Tim
 
     unpriced: list[str] = []
     unmeasured: list[str] = []
+    unmeasured_3m: list[str] = []
 
     def run(rows, n):
         out = []
@@ -101,8 +105,13 @@ def evidence(buys: list[tuple[str, pd.Timestamp]], sells: list[tuple[str, pd.Tim
                     unpriced.append(s)
                 continue
             got = _ahead(c, market, d, n)
-            if got is None and n == MONTH and _window_over(market, d, n) and s not in unmeasured:
-                unmeasured.append(s)
+            if got is None and _window_over(market, d, n):
+                # Named once, by the shorter window it missed: a trade the month could not measure
+                # cannot be measured over 3 months either.
+                if n == MONTH and s not in unmeasured:
+                    unmeasured.append(s)
+                elif n == QUARTER and s not in unmeasured and s not in unmeasured_3m:
+                    unmeasured_3m.append(s)
             out.append(got)
         return [x for x in out if x is not None]
     b1, s1 = run(buys, MONTH), run(sells, MONTH)
@@ -114,7 +123,8 @@ def evidence(buys: list[tuple[str, pd.Timestamp]], sells: list[tuple[str, pd.Tim
     dates = [d for _, d in buys] + [d for _, d in sells]
     return SwapEvidence(len(b1), len(s1), float(np.mean(b1)) * 100, float(np.mean(s1)) * 100,
                         float(np.mean(b3)) * 100 if b3 else None, float(np.mean(s3)) * 100 if s3 else None,
-                        rebought, min(dates), max(dates), tuple(sorted(unpriced)), tuple(sorted(unmeasured)))
+                        rebought, min(dates), max(dates), tuple(sorted(unpriced)), tuple(sorted(unmeasured)),
+                        tuple(sorted(unmeasured_3m)))
 
 
 def from_record(history: dict, prices: pd.DataFrame, market: pd.Series,
