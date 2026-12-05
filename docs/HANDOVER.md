@@ -244,7 +244,7 @@ The coordinating session's scheduled tasks:
 **Launch on 1 Jan 2027 (TODO S278, owner 5 Dec), before everything below:** S198 (a) 5 Dec; #638 shown, merged on yes by
 ~10 Dec; S198 (c), S197's daily part, S137 by 15 Dec; S198 (e) by 18 Dec; rehearsal 1 ~18 Dec; code freeze and rehearsal 2 on
 24 Dec; on 31 Dec ~20:00 IST the S264 session dispatches the sync and the signal. S245 (built #734): the January book is ranked at the 30 Dec close and bought at the 31 Dec close, so its buy list must be live
-before 15:30 IST on 31 Dec (my 5 Dec question on it was from a stale row; corrected and asked again). Research and
+before 15:30 IST on 31 Dec (my first 5 Dec question on it was from a stale row; asked again, owner 5 Dec: "Yes", keep the 1 Dec rule). Research and
 feature rows wait until after launch.
 
 **This stream, in order:**
