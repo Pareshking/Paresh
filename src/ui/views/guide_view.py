@@ -142,9 +142,11 @@ between.</li>
 
 <h2 id="score">The score</h2>
 <h3>Windows are calendar months</h3>
-<p>A window of <i>m</i> months opens on the first session on or after the same date <i>m</i> months
-earlier. If a stock did not trade that day, its last close up to {stale} sessions before stands in;
-older than that, the window has no value for that stock.</p>
+<p>A window of <i>m</i> months opens on the last session on or before the same date <i>m</i> months
+earlier: a month back from 20 Nov 2026 is 19 Oct, as 20 Oct was a holiday. If a stock did not trade that day, its
+last close up to {stale} sessions before stands in; older than that, the window has no value for that stock.
+Until 5 Dec 2026 a window opened on the first session on or after the date; the track record's months to
+December 2026 were ranked that way and keep it.</p>
 <h3>Return over volatility, per window</h3>
 <pre>return_m     = ln(P_today / P_open)
 volatility_m = SD of daily log returns in the window × √n     (population SD, n = sessions)

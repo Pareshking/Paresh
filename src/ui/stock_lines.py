@@ -634,7 +634,7 @@ def returns_tone(ws: list[Window]) -> str:
 
 
 def returns_note(as_of: pd.Timestamp, uni: Universe) -> str:
-    return ("Price returns, without dividends. Each window runs from its first session on or after the same date "
+    return ("Price returns, without dividends. Each window runs from the last session on or before the same date "
             f"back to {wl.fmt_day(as_of)}; {MARKET} over the same sessions. Lead is the stock’s return "
             f"less {MARKET}’s, in points ({formats.PTS_NOTE[:-1]}). The typical stock is the median of {uni.the}. Max drawdown "
             "is the deepest fall from a peak inside the window. Sharpe is the window’s return over its volatility, as the ranking "

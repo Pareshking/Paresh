@@ -263,7 +263,7 @@ def test_st_ret_1(ws, want):
 
 def test_st_ret_2():
     assert _clean(sl.returns_note(DAY, UNIS["nano"])) == (
-        "Price returns, without dividends. Each window runs from its first session on or after the same date back to "
+        "Price returns, without dividends. Each window runs from the last session on or before the same date back to "
         "20 Nov; Nifty Total Market over the same sessions. Lead is the stock’s return less Nifty Total Market’s, in "
         "points (pts = percentage points: 12% − 8% = 4 pts). The typical stock is the median of the > ₹2,000 Cr list. "
         "Max drawdown is the deepest fall from a peak inside the window. Sharpe is the window’s return over its "
