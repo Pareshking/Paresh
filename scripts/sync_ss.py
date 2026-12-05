@@ -3,7 +3,7 @@
     python scripts/sync_ss.py                       # page 1 (1,000 sessions) for everyone
     python scripts/sync_ss.py --symbols RELIANCE TCS --full
     python scripts/sync_ss.py --limit 20 --dry-run  # fetch and check, write nothing
-    python scripts/sync_ss.py --stale-hours 12 --limit 40   # nightly: the next 40 not yet updated
+    python scripts/sync_ss.py --stale-hours 12 --limit 40   # weekly: the next 40 not yet updated (weekly_order)
     python scripts/sync_ss.py --needs-history --limit 40    # back to listing, stocks held on page 1 only
 
 The universe is every symbol the app has ever needed: the Nifty Total Market
@@ -41,9 +41,50 @@ from src.loaders import ss_prices as ss  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUT = ROOT / "data_cache" / "ss"
+NIFTY_1000_LIST = ROOT / "data" / "indices" / "ind_nifty1000_list.csv"
 JITTER_S = 0.5
 MAX_CONSECUTIVE_FAILURES = 5
 PAUSE_S = 60.0
+
+
+def ranked_names() -> set[str]:
+    """The stocks the site ranks today (the 750, the Nifty 1000, the Nano Cap list) and the two indices: the ones
+    the pre-publish vote (scripts/check_screener_outvotes.py) guards, so the weekly run takes them first (S279).
+    A list that cannot be read is left out, and its stocks rotate with the rest."""
+    names: set[str] = set(ss.INDEX_SYMBOLS)
+    try:
+        from src.loaders.indices_loader import fetch_indices_data
+
+        names |= set(fetch_indices_data(["NIFTY TOTAL MARKET"])["Symbol"])
+    except Exception as exc:  # noqa: BLE001
+        print(f"  ranked first: index list unavailable ({type(exc).__name__})")
+    try:
+        from src.loaders import extra_universe_loader as xl
+
+        names |= set(xl.members()["Symbol"])
+    except Exception as exc:  # noqa: BLE001
+        print(f"  ranked first: Nano Cap list unavailable ({type(exc).__name__})")
+    try:
+        names |= set(pd.read_csv(NIFTY_1000_LIST)["Symbol"].dropna())
+    except Exception as exc:  # noqa: BLE001
+        print(f"  ranked first: Nifty 1000 list unavailable ({type(exc).__name__})")
+    return {str(s).strip().upper() for s in names}
+
+
+def weekly_order(symbols: list[str], held: dict, ranked: set[str]) -> list[str]:
+    """The order the weekly run takes stale stocks in (S279): the ranked stocks first, then the rest; in each, the
+    longest since SS last served them first (never served first of all), then by name.
+
+    The run stops at its rounds (35 of 40, 1,400 stocks a Friday) and the universe is larger (1,645 on 5 Dec 2026).
+    Taken A to Z, the run never reached the end of the alphabet: the 4 Dec run fetched none of 48 of the 750
+    (UNITDSPR to ZYDUSWELL); UPL and VEDL were last fetched on 21 Nov, WIPRO, YESBANK and ZYDUSLIFE on 7 Oct. The
+    vote had two voices on them and could outvote nothing. Ranked first, each ranked stock is fetched every Friday;
+    oldest first, the rest rotate.
+    """
+    def key(symbol: str) -> tuple:
+        return (symbol not in ranked, str((held.get(symbol) or {}).get("fetched_at") or ""), symbol)
+
+    return sorted(symbols, key=key)
 
 
 def universe() -> list[str]:
@@ -158,6 +199,7 @@ def main(argv=None) -> int:
         dead = {s for s, why in manifest.get("failed", {}).items() if "no prices" in str(why)}
         symbols = [s for s in symbols if s not in dead
                    and not fetched_within(manifest["symbols"].get(s), args.stale_hours)]
+        symbols = weekly_order(symbols, manifest["symbols"], set() if args.symbols else ranked_names())
     if args.limit:
         symbols = symbols[: args.limit]
     print(f"SS: {len(symbols)} symbols, {'full history' if args.full else f'{args.pages} page(s)'} "
