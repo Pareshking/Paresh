@@ -317,8 +317,11 @@ R.shared = (card, s) => {
 R.segbar = (card, s) => {
   const bar = $('.segbar', card), G = {strong: 'Strong', turning: 'Turning', weak: 'Weak'};
   bar.innerHTML = s.segs.map(([n, h, w, , , , g], i) => `<i role="listitem" class="seg-${g}${i % 2 ? ' alt' : ''}" style="flex:${w} 1 0" data-i="${i}" tabindex="0" aria-label="${esc(n)} ${w}%"><span>${esc(n)} ${rnd(w)}%</span></i>`).join('');
+  // The segments run Strong, Turning, Weak, so the first is the largest Strong sector only; "the largest" is the
+  // heaviest of all (S282: on Nano the readout named Textiles 15.0% while Capital Goods held 33%).
+  const big = s.segs.reduce((b, x, j) => x[2] > s.segs[b][2] ? j : b, 0);
   const show = i => { bar.querySelectorAll('i').forEach(t => t.classList.toggle('dim', i != null && +t.dataset.i !== i));
-    const [n, h, w, r6, r1, , g] = s.segs[i ?? 0];
+    const [n, h, w, r6, r1, , g] = s.segs[i ?? big];
     ro(card, i == null ? 'Latest · the largest' : G[g], [{v: pc(w, 1), name: `${n}, ${h} holding${h > 1 ? 's' : ''}`}, {v: sg(r6) + ' · ' + sg(r1), cls: tone(r1), name: '6M · 1M'}]); };
   bar.querySelectorAll('i').forEach(t => { const i = +t.dataset.i; t.addEventListener('pointerenter', () => show(i)); t.addEventListener('pointerdown', () => show(i)); t.addEventListener('focus', () => show(i)); });
   bar.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') show(null); });
