@@ -618,12 +618,15 @@
            area of at least 40px; padding with an equal negative margin leaves
            the layout as it is. */
         @media (pointer: coarse) {
-            [data-testid="stTooltipIcon"] { padding: 12px; margin: -12px; }
+            /* The hit area grows to the left only: a label's "?" sits at the
+               column's right edge, and an area reaching past it made the page
+               drag sideways on a phone (S281: Configuration 12px at 390px). */
+            [data-testid="stTooltipIcon"] { padding: 12px 0 12px 24px; margin: -12px 0 -12px -24px; }
             /* The clickable element is the button inside the icon, 16px
                square on its own (design audit, 8 Nov 2026). */
             [data-testid="stTooltipHoverTarget"], [data-testid="stTooltipHoverTarget"] button {
-                display: inline-flex; align-items: center; justify-content: center;
-                min-width: 44px !important; min-height: 44px !important; margin: -14px;
+                display: inline-flex; align-items: center; justify-content: flex-end;
+                min-width: 44px !important; min-height: 44px !important; margin: -14px 0 -14px -28px;
             }
             /* Every control a finger has to hit is at least 44px tall (design
                audit, 8 Nov 2026: pills and segmented controls measured 32px on
