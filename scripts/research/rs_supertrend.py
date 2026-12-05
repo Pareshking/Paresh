@@ -106,12 +106,13 @@ def run(close, bench, gate=None, mode="both", index_key="nifty_500", start=START
     return fn("rs-test", frame, **kw)
 
 
-def halves(eq: pd.Series) -> tuple[pd.Series, pd.Series]:
-    """2010-17 and 2018-26. The second starts at the last close before HALF, so the move from the
-    last 2017 session to the first 2018 session is in it and the two halves chain to the whole
-    (S264 C14-005: it was in neither)."""
-    first = eq[eq.index < HALF]
-    return first, (eq[eq.index >= first.index[-1]] if len(first) else eq[eq.index >= HALF])
+def halves(eq: pd.Series, at: pd.Timestamp = HALF) -> tuple[pd.Series, pd.Series]:
+    """Before `at` and from it: 2010-17 and 2018-26 by default. The second starts at the last close
+    before `at`, so the move from the last session before it to the first session on or after it is
+    in it and the two halves chain to the whole (S264 C14-005: it was in neither). `at` need not be
+    a session: exit_universes.py splits each run at its middle date."""
+    first = eq[eq.index < at]
+    return first, (eq[eq.index >= first.index[-1]] if len(first) else eq[eq.index >= at])
 
 
 def stats(eq: pd.Series) -> dict:
