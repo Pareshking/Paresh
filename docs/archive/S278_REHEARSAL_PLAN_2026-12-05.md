@@ -54,7 +54,7 @@ Build step 1 lists every input from the two workflows' steps. A missed input sho
 
 | Fake time (IST) | Step | Read |
 |---|---|---|
-| 30 Dec 20:00 | daily_sync steps with data to the 30 Dec close; precompute | Actions and Dashboard show the January buy list ranked at the 30 Dec close (S245) for all three systems; the Portfolio still shows December's book |
+| 30 Dec 20:00 | daily_sync's offline steps (step 1's result, below) with data to the 30 Dec close | Actions and Dashboard show the January buy list ranked at the 30 Dec close (S245) for all three systems; the Portfolio still shows December's book |
 | 31 Dec 20:00 | the same, with data to the 31 Dec close | January's book filled at the 31 Dec close; December's book sold at the same close |
 | 1 Jan 21:00 | the monthly_track_record steps: `update_track_record` for each system and shadow, then the replay | December frozen in all five ledgers, one bundle per system, replay PASS on each bundle |
 | 2 Jan 09:00 | every page, four systems, at 412 and 1400 px (`sweep.mjs`, `layout_audit.mjs`, the requirement, number and glossary audits) | no Traceback, nan, page error or sideways drag; dates read "Jan 2027" |
@@ -95,6 +95,34 @@ Move every switch date back one month (2027-01 to 2026-12) and run on November's
    It is committed, so rehearsal 2 runs the same thing on the frozen code. Its readers are the two rehearsals; it is deleted after the 1-5 Jan freeze read unless the owner keeps it for later rule switches.
 
 Nothing goes into `market_time` and nothing goes into a workflow. If an R2 input turns out to be needed fresh, a read-only `workflow_dispatch` mode like `s198_measure` (contents: read, R2 read only, an artifact) can fetch it. That is part of the agreed S278 rehearsal plan, not a data sync.
+
+## Step 1's result: what the cycle reads (5 Dec)
+
+**Read offline, so each one gets the synthetic rows:**
+
+| Input | Read by | Where the sandbox copy comes from |
+|---|---|---|
+| Screener's store (`screener_prices.parquet`) | `update_track_record` (`price_source.fetch_screener_store_bytes`, :291), the app, `precompute_systems` | The release asset, fetched through the REST asset ids. With no R2 keys, `app_source.fetch_latest` returns nothing and the code falls back to `UMIYA_SCREENER_URL` (`config.py:294`). That points at a local `http.server`, which needs no proxy because NO_PROXY covers 127.0.0.1. |
+| NSE's long file (`data/nse_prices/`) | the NSE-lag refusal (`nse_prices.basis_frame`, :349-372) | the sandbox checkout |
+| `data/benchmarks.csv` | `fetch_benchmark_history` | the sandbox checkout |
+| `data/indices/*.csv` (Nifty Total Market) | `fetch_indices_data` (`prefer_local`) | the sandbox checkout |
+| former-member prices | `former_members.with_former_members` (:382) | the sandbox checkout |
+| the Ultra Nano band store | S198 (e) PR 1, once merged | its release asset |
+
+**Fetched from the network each night, and replaced by the synthetic rows** (they run every night, so they are rehearsed every night):
+- `nse_collect`, `build_benchmarks --update`, `build_benchmark_indices`, `collect_nse_total_market`, `sync_data`;
+- the sector lookups (`classify_missing`, `nse_classification`), `sync_fo_symbols`;
+- monthly_track_record's `sync_nse_prices --verify-r2 / --rehearse-append / --update --source r2`.
+
+**R2 only, not rehearsed:** `build_extra_universe`, `build_ultra_nano_band`, `r2_publish`, `track_record_r2_copy`, and the bundle upload (replaced by `--archive-dir`).
+
+**Run in the sandbox, in the workflows' order:**
+1. `build_benchmarks --audit`;
+2. `precompute_systems`;
+3. `check_corporate_actions` on the copied store;
+4. `check_ranking_frames --published` against the local store;
+5. `update_track_record` for the three systems and every shadow, with `--archive-dir`;
+6. `replay_frozen_month --bundle` on each bundle. `--frozen-since` cannot be used here, because it compares with a git ref and the sandbox commits nothing.
 
 ## Steps for rehearsal 1 (~18 Dec)
 
