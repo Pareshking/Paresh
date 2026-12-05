@@ -257,3 +257,69 @@ console.log(JSON.stringify({{
     assert got["systems"] == ["750", "nano", "1000", "combined"] and got["widths"] == [412, 1400]
     assert got["urls"] == ["http://h:1/", "http://h:1/actions?sys=nano", "http://h:1/stock?stock=SANSERA&sys=combined"]
     assert got["found"] == [[], ["nan"], ["Late:"], ["Traceback", "undefined"]]
+
+
+def test_each_change_is_switched_off_on_its_one_line():
+    for rel, line in rj.CHANGES.values():
+        text = (ROOT / rel).read_text(encoding="utf-8")
+        assert text.count(line) == 1, f"{rel}: the off run edits {line!r}, which is not there exactly once"
+        off = rj.switch_off(text, line)
+        assert line.replace("2027", rj.OFF_YEAR) in off and line not in off
+        assert off.count("\n") == text.count("\n")
+
+
+def test_switching_off_a_line_that_is_missing_or_doubled_stops():
+    line = 'X_FROM = "2027-01"'
+    with pytest.raises(SystemExit, match="found 0"):
+        rj.switch_off("Y = 1\n", line)
+    with pytest.raises(SystemExit, match="found 2"):
+        rj.switch_off(f"{line}\n{line}\n", line)
+
+
+def test_readers_name_the_files_that_use_a_constant_its_own_when_it_reads_it_again(tmp_path):
+    (tmp_path / "src" / "engine").mkdir(parents=True)
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "src" / "engine" / "cal.py").write_text('FROM = "2027-01"\n')
+    (tmp_path / "src" / "engine" / "use.py").write_text("from src.engine.cal import FROM\n")
+    (tmp_path / "scripts" / "other.py").write_text("x = 1\n")
+    assert rj.readers(tmp_path, "FROM", "src/engine/cal.py") == ["src/engine/use.py"]
+    (tmp_path / "src" / "engine" / "cal.py").write_text('FROM = "2027-01"\n\ndef f(m, rule=FROM):\n    pass\n')
+    assert rj.readers(tmp_path, "FROM", "src/engine/cal.py") == ["src/engine/cal.py", "src/engine/use.py"]
+
+
+def _book(system, rows, fill):
+    return pd.DataFrame([{"system": system, "Symbol": s, "Weight %": w, "Shares": n, "fill_date": fill}
+                         for s, w, n in rows])
+
+
+def test_the_book_difference_names_entries_exits_and_moved_weights():
+    on = pd.concat([_book("750", [("A", 5.0, 100), ("B", 5.0, 50), ("C", 5.0, 10)], "2026-12-31"),
+                    _book("nano", [("N", 5.0, 7)], "2026-12-31")])
+    off = pd.concat([_book("750", [("A", 5.0, 100), ("B", 4.0, 50), ("D", 6.0, 9)], "2026-12-31"),
+                     _book("nano", [("N", 5.0, 8)], "2026-12-31")])
+    text = "\n".join(rj.book_diff(on, off))
+    assert "only on (1): C" in text and "only off (1): D" in text
+    assert "B: weight 5.00% on, 4.00% off" in text and "A:" not in text
+    assert "N: weight 5.00% on, 5.00% off; shares 7 on, 8 off" in text  # same weight, another whole share
+
+
+def test_across_fill_dates_the_difference_counts_weight_drift_and_does_not_compare_shares():
+    on = _book("750", [("A", 5.0, 100), ("B", 5.0, 10)], "2026-12-31")
+    off = _book("750", [("A", 5.0, 97), ("B", 5.3, 10)], "2027-01-01")
+    text = "\n".join(rj.book_diff(on, off))
+    assert "fill 2026-12-31" in text and "fill 2027-01-01" in text
+    assert "at another weight: 1 of 2, the largest gap 0.30 points" in text and "shares are not compared" in text
+    assert "B: weight" not in text  # drift between two fills is counted, not listed name by name
+
+
+def test_books_refuses_a_sandbox_whose_store_is_not_served(tmp_path):
+    (tmp_path / rj.MARKER).write_text("x")
+    with pytest.raises(SystemExit, match="nothing serves"):
+        rj.books(tmp_path, tmp_path / "cache", "http://127.0.0.1:9", tmp_path / "out.csv", ["750"])
+
+
+def test_the_books_step_is_python_that_reads_the_sandbox_it_runs_in():
+    import ast
+    ast.parse(rj.BOOKS)
+    assert "serve/screener_prices.parquet" in rj.BOOKS and "current_book(" in rj.BOOKS
+    assert "book_series(" in rj.BOOKS  # Portfolio's whole shares: the whole-share change shows there only

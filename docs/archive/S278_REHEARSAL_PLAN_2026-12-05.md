@@ -70,7 +70,7 @@ Build step 1 lists every input from the two workflows' steps. A missed input sho
 - S245's fill rule;
 - the whole-share tolerance.
 
-Only these "off" runs edit code, in the sandbox only. That edit is a key moved to 2099, or the constant (`ultra_nano.SWITCH_BOOK`, `book_accounting.WHOLE_SHARE_TOLERANCE_FROM`, `rebalance_calendar.LAST_SESSION_FILL_FROM`) patched in the sandbox.
+Only these "off" runs edit code, in a copy of the sandbox only. `rehearse_january.py off` makes the copy and moves the change's one line to 2099 (`CHANGES` in the script: `rebalance_calendar.LAST_SESSION_FILL_FROM`, `book_accounting.WHOLE_SHARE_TOLERANCE_FROM`, `ultra_nano.SWITCH_BOOK`). It stops if that line is not in the code exactly once, and a test checks each line against the code, so a moved switch cannot be left on unnoticed. The commands and the first results are under "The off runs" below.
 
 **Timing of the night.** Measured from past runs, with no dispatch. For example, `daily_sync` took 3.5 to 8.5 minutes on 1-4 Dec (runs 46550813206 to 47450974028). Rehearsal 2 adds:
 - the whole chain, from nse_collect to the end of precompute and r2_publish;
@@ -94,7 +94,7 @@ Move every switch date back one month (2027-01 to 2026-12) and run on November's
 2. `scripts/rehearse_january.py`. It does three jobs:
    - adds the synthetic sessions (**built 5 Dec**: `init` and `prepare`, `tests/test_s278_rehearsal.py`);
    - drives the night's offline writers (**built 5 Dec**: `night`, the 750's precompute as sync_data step 8 runs it, `precompute_systems`, `build_breadth_history`, `build_momentum_health` with `--momentum`, and the Backtest's weekly reference from the long file cut at the last Sunday) and checks every file the Configuration page dates against its rule (`status`);
-   - writes the book differences per change (to build).
+   - writes the book differences per change (**built 5 Dec**: `books`, `off` and `diff`; below, "The off runs").
 
    Two companions read the pages (**built 5 Dec**): `scripts/rehearse_pages.mjs` (every page × four systems × 412 and 1400 px, gaps 5 and 6) and `scripts/rehearse_ci.py` (the commands of v1-full-validation's page step, read from the workflow, against the sandbox, plus `headless_smoke.py` on the fake clock; gap 8).
 
@@ -135,7 +135,39 @@ What the harness still does not do:
   again. Harmless; left.
 - **The Backtest reference's date.** The Configuration page dates it by its build, so it reads the night's date (30
   Dec), where the real Sunday run builds it on 27 Dec. Its prices end at 24 Dec, as the Sunday run's would.
-- **The "off" runs** (the effect of each change) are still edits made by hand in the sandbox, per the section above.
+- **The off runs of S198 (e), #638 and S226's cap** wait for their code. Today `off --change s198e` moves a constant
+  only the Screener's list label reads. Once S198 (e) PR 2 is in, run `night` on that copy before `books`: the change
+  moves Nano's universe, which the copied ranking tables hold.
+
+### The off runs: the commands (tried on 5 Dec, 1 Jan sandbox)
+
+A 1 Jan sandbox, its night run as above (clock 1 Jan 21:00 IST, 15:30 UTC), its `serve/` served on port 8766:
+
+    faketime "2027-01-01 15:30:00" python scripts/rehearse_january.py books --sandbox $S/s01 --cache $S/cache01 \
+        --url http://127.0.0.1:8766 --out $S/books_on.csv
+    python scripts/rehearse_january.py off --sandbox $S/s01 --change s245 --dest $S/off_s245
+    faketime "2027-01-01 15:30:00" python scripts/rehearse_january.py books --sandbox $S/off_s245 \
+        --cache $S/cache_off_s245 --url http://127.0.0.1:8766 --out $S/books_off_s245.csv
+    python scripts/rehearse_january.py diff --on $S/books_on.csv --off $S/books_off_s245.csv
+
+`books` reads each system's book as Portfolio does: the record's book on the frame app.py passes, and Portfolio's whole
+shares. Checked first on the 30 Dec sandbox: shares × price matched each system's "Holdings ₹" line on its Portfolio
+page within ₹3 (the page rounds each holding). That shows the harness follows the page's path; it is our own figures,
+not outside evidence. `night` was not re-run on the copies: `books` reads only each table's universe, which none of
+these three changes moves.
+
+Results at 0581b03, against "all on" (January filled at the 31 Dec close on all four systems, 20 names each):
+- **S245 off.** January fills at the 1 Jan close, on the old rule (ranked at the month's last close, bought at the
+  next session). The 750 and the 1000 differ by one name: INDGN with the change (9th at the 30 Dec close), SUDEEPPHRM
+  without (10th at the 31 Dec close). Nano: none. Combined: three each way. With the change it buys INDGN, ORIENTHOT and
+  RUBICON; without, it keeps SPECTRUM (38th) and WELSPUNLIV (40th), both at the top-40 line, and buys SUDEEPPHRM. Each
+  is a name at a rank line moving with one more session of prices. The prices are made up, so these counts say nothing
+  about how far the real January will differ. The weights of kept names differ by up to 0.20 points, which is their
+  drift between the two fills.
+- **The whole-share tolerance off.** 0 of the 80 holdings change a share count. That matches the 4 Dec measurement on
+  the real 1 Dec books, where no share count was within the tolerance of a whole number. It shows the change runs and
+  moves nothing here, not that it never will.
+- **S198 (e) off.** No difference, as expected: the rule is not in the code yet.
 
 ## Step 1's result: what the cycle reads (5 Dec)
 

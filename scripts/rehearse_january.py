@@ -9,6 +9,10 @@ Plan, inputs and pass rules: docs/archive/S278_REHEARSAL_PLAN_2026-12-05.md.
     faketime "2026-12-30 16:30:00" python scripts/rehearse_january.py night --sandbox DIR \
         --cache CACHE --url http://127.0.0.1:8765 [--momentum]
     faketime "2026-12-30 16:30:00" python scripts/rehearse_january.py status --sandbox DIR --session 2026-12-30
+    faketime "2027-01-01 15:30:00" python scripts/rehearse_january.py books --sandbox DIR --cache CACHE \
+        --url http://127.0.0.1:8765 --out on.csv
+    python scripts/rehearse_january.py off --sandbox DIR --change s245 --dest OFF_DIR
+    python scripts/rehearse_january.py diff --on on.csv --off off.csv
 
 `init` makes DIR a detached git worktree of --ref and marks it as a sandbox.
 
@@ -53,6 +57,20 @@ and AWS keys are dropped from its environment: nothing is read from or written t
 
 `status` lists every file the Configuration page dates, against --session, by that page's
 rules (config_view.file_dates): which are behind after `prepare` and `night`.
+
+`books` writes each system's current model book as the pages show it: the record's book
+(`canonical_book.current_book`, on the deep frame the app passes, corporate actions applied) and
+Portfolio's whole shares (`book_series`). The frame is the sandbox's store for the universe of
+the system's ranking table in DIR/serve, so run `night` first.
+
+`off` makes OFF_DIR a sandbox at DIR's commit with DIR's data/ and serve/, and turns one launch
+change off there: its one line (CHANGES) moved to 2099, so the change starts after any book the
+rehearsal makes. It prints the files that use the constant: none means an off run cannot differ
+yet, and a file that only words a page with it cannot move a book. Run `books` on OFF_DIR too (the record
+is rebuilt there, on OFF_DIR's code; run `night` there first only when the change moves what the night
+writes, as S198 (e) PR 2's universe will), then `diff` lists, per system, the names only
+one book holds and the weights and share counts that differ (the plan's "The effect of each
+change on the book").
 
 The sessions are the weekdays NSE's holiday file does not name. A year the file
 does not cover yet counts every weekday, and the run says so.
@@ -109,6 +127,54 @@ PRECOMPUTE_750 = (
 # One index has a different name in each file; it must move the same in all of them, or the cross-checks
 # between them (benchmark_indices.cross_check, build_benchmarks --audit) refuse the made-up rows.
 BENCHMARK_COLUMNS = {"nifty500": "nifty_500", "nifty50": "nifty_50"}
+# The launch changes an "off" run turns off, one at a time: (file, the one line that switches it on from January
+# 2027). #638's window_rule_from and S226's cap join when they are in the code (the cap rides S198 (e) PR 2).
+CHANGES = {
+    "s245": ("src/engine/rebalance_calendar.py", 'LAST_SESSION_FILL_FROM = "2027-01"'),
+    "whole_share": ("src/engine/book_accounting.py", 'WHOLE_SHARE_TOLERANCE_FROM = "2027-01"'),
+    "s198e": ("src/engine/ultra_nano.py", 'SWITCH_BOOK = pd.Timestamp("2027-01-01")'),
+}
+OFF_YEAR = "2099"
+SYSTEM_KEYS = ("750", "nano", "1000", "combined")
+# Each system's current book as the pages show it, run inside a sandbox (its own code and data): the record's book
+# on the deep frame app.py passes (the store for the system's universe, corporate actions applied), and Portfolio's
+# whole shares from book_series. Arguments: the CSV to write, the systems.
+BOOKS = (
+    "import sys\n"
+    "import pandas as pd\n"
+    "from src.core.config import MODEL_BOOK_CAPITAL\n"
+    "from src.engine.corporate_actions import adjust_ohlc, load_events\n"
+    "from src.engine.systems import inception, ledger_path\n"
+    "from src.engine.track_record import load_ledger\n"
+    "from src.loaders import price_source as ps\n"
+    "from src.loaders.price_loader import fetch_benchmark_history\n"
+    "from src.loaders.ranking_store import asset_name, read_snapshot\n"
+    "from src.ui.book_series import book_series\n"
+    "from src.ui.canonical_book import current_book\n"
+    "out, systems = sys.argv[1], sys.argv[2].split(',')\n"
+    "close = ps.from_screener(pd.read_parquet('serve/screener_prices.parquet')).close\n"
+    "bench = fetch_benchmark_history(period='5y')\n"
+    "events = load_events()\n"
+    "rows = []\n"
+    "for system in systems:\n"
+    "    rank, meta = read_snapshot(f'serve/{asset_name(system)}')\n"
+    "    universe = set(map(str, meta['universe']))\n"
+    "    deep = close[[c for c in close.columns if c in universe]].copy()\n"
+    "    adjusted, applied = adjust_ohlc({'close': deep}, events)\n"
+    "    deep = adjusted['close'] if applied else deep\n"
+    "    book, record = current_book(deep, bench, system)\n"
+    "    ledger = load_ledger(ledger_path(system), inception(system))\n"
+    "    series = book_series(book, record, ledger, rank, deep, bench, MODEL_BOOK_CAPITAL)\n"
+    "    shares = series.table.set_index('Symbol')['Shares'] if series is not None else pd.Series(dtype=float)\n"
+    "    for _, r in book.iterrows():\n"
+    "        rows.append({'system': system, 'Symbol': r['Symbol'], 'Weight %': r['Weight %'],\n"
+    "                     'Shares': shares.get(r['Symbol']), 'Entry Date': r['Entry Date'],\n"
+    "                     'Entry Price': r['Entry Price'], 'Price Now': r['Price Now'],\n"
+    "                     'Rank at Rebalance': r['Rank at Rebalance'],\n"
+    "                     'fill_date': book.attrs.get('fill_date'), 'as_of': book.attrs.get('as_of')})\n"
+    "    print(f'{system}: {len(book)} names, fill {book.attrs.get(\"fill_date\")}, as of {book.attrs.get(\"as_of\")}')\n"
+    "pd.DataFrame(rows).to_csv(out, index=False)\n"
+)
 
 
 def benchmark_index_names() -> dict[str, str]:
@@ -504,6 +570,120 @@ def status(sandbox: Path, session: str) -> int:
     return 1 if behind else 0
 
 
+def switch_off(text: str, line: str) -> str:
+    """`text` with `line`'s 2027 moved to OFF_YEAR. Stops unless `line` occurs exactly once, so a change whose line
+    has moved or been copied is not silently left on."""
+    n = text.count(line)
+    if n != 1:
+        raise SystemExit(f"expected one {line!r}, found {n}: the change's line has moved; update CHANGES")
+    return text.replace(line, line.replace("2027", OFF_YEAR))
+
+
+def readers(root: Path, name: str, defined_in: str) -> list[str]:
+    """The Python files under src/ and scripts/ that use `name`: any that names it, and the file defining it when
+    it names it again past the definition (book_accounting reads its tolerance's month in the same module)."""
+    out = []
+    for folder in ("src", "scripts"):
+        for f in sorted((root / folder).rglob("*.py")):
+            rel = f.relative_to(root).as_posix()
+            if f.name == Path(__file__).name:  # this script names every change's constant in CHANGES
+                continue
+            n = f.read_text(encoding="utf-8", errors="replace").count(name)
+            if n > (1 if rel == defined_in else 0):
+                out.append(rel)
+    return out
+
+
+def off(sandbox: Path, change: str, dest: Path) -> int:
+    sandbox = _require_sandbox(sandbox)
+    rel, line = CHANGES[change]
+    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=sandbox, capture_output=True, text=True,
+                          check=True).stdout.strip()
+    init(dest, head)
+    dest = dest.resolve()
+    for folder in ("data", "serve"):
+        if (sandbox / folder).exists():
+            shutil.copytree(sandbox / folder, dest / folder, dirs_exist_ok=True)
+    p = dest / rel
+    p.write_text(switch_off(p.read_text(encoding="utf-8"), line), encoding="utf-8")
+    with (dest / MARKER).open("a", encoding="utf-8") as fh:
+        fh.write(f"off: {change}, {rel}: {line} moved to {OFF_YEAR}; data/ and serve/ copied from {sandbox}\n")
+    used = readers(dest, line.split(" = ")[0], rel)
+    print(f"  {change} off in {dest}: {rel}: {line.replace('2027', OFF_YEAR)}")
+    print(f"  used in {len(used)} file(s){': ' + ', '.join(used) if used else ''}"
+          + ("" if used else "; nothing uses it, so this off run cannot differ yet"))
+    return 0
+
+
+def _served(url: str) -> bool:
+    """Is the sandbox's store at `url`? The 750's record reads it there as well as from the file (its price
+    basis), so a book read with the file server down could take another path than the app's."""
+    import urllib.request
+    try:
+        with urllib.request.urlopen(urllib.request.Request(f"{url.rstrip('/')}/screener_prices.parquet",
+                                                           method="HEAD"), timeout=5) as r:
+            return r.status == 200
+    except OSError:
+        return False
+
+
+def books(sandbox: Path, cache: Path, url: str, out: Path, systems: list[str]) -> int:
+    sandbox = _require_sandbox(sandbox)
+    if not _served(url):
+        raise SystemExit(f"nothing serves {url}/screener_prices.parquet; serve {sandbox / 'serve'} there first")
+    cache.mkdir(parents=True, exist_ok=True)
+    run = subprocess.run([sys.executable, "-c", BOOKS, str(out.resolve()), ",".join(systems)], cwd=sandbox,
+                         env=night_env(cache.resolve(), url), capture_output=True, text=True)
+    log = cache / "books.log"
+    log.write_text(run.stdout + run.stderr, encoding="utf-8")
+    for line in run.stdout.splitlines():
+        print("  " + line)
+    print(f"  books -> {out} ({'ok' if run.returncode == 0 else 'FAILED'}, rc {run.returncode}; {log})")
+    return run.returncode
+
+
+def book_diff(on: pd.DataFrame, off_: pd.DataFrame) -> list[str]:
+    """Per system: the fill dates, the names only one book holds, and the names both hold at another weight
+    (0.01 point) or, when both fill on the same date, another share count.
+
+    The weight is the one struck at the fill, and a kept name's struck weight is its weight drifted to that fill
+    (backtester's live book). So when the two books fill on different dates every kept name differs by the drift
+    between them; then only the count and the largest gap are given, not each name."""
+    lines = []
+    for system in [s for s in SYSTEM_KEYS if s in set(on["system"]) | set(off_["system"])]:
+        a = on[on["system"] == system].set_index("Symbol")
+        b = off_[off_["system"] == system].set_index("Symbol")
+        fill_a = a["fill_date"].iloc[0] if len(a) else None
+        fill_b = b["fill_date"].iloc[0] if len(b) else None
+        only_a, only_b = sorted(set(a.index) - set(b.index)), sorted(set(b.index) - set(a.index))
+        both = sorted(set(a.index) & set(b.index))
+        same_fill = fill_a == fill_b
+        moved = [s for s in both
+                 if abs(float(a.at[s, "Weight %"]) - float(b.at[s, "Weight %"])) >= 0.01
+                 or (same_fill and a.at[s, "Shares"] != b.at[s, "Shares"])]
+        lines.append(f"{system}: on {len(a)} names, fill {fill_a}; off {len(b)} names, fill {fill_b}")
+        lines.append(f"  only on ({len(only_a)}): {', '.join(only_a) or 'none'}")
+        lines.append(f"  only off ({len(only_b)}): {', '.join(only_b) or 'none'}")
+        if not same_fill:
+            gap = max((abs(float(a.at[s, "Weight %"]) - float(b.at[s, "Weight %"])) for s in both), default=0.0)
+            lines.append(f"  held by both at another weight: {len(moved)} of {len(both)}, the largest gap "
+                         f"{gap:.2f} points (a kept name's weight drifts with its price between the two fills; "
+                         "shares are not compared)")
+            continue
+        lines.append(f"  held by both at another weight or share count: {len(moved)}")
+        for s in moved:
+            lines.append(f"    {s}: weight {float(a.at[s, 'Weight %']):.2f}% on, {float(b.at[s, 'Weight %']):.2f}% off"
+                         f"; shares {a.at[s, 'Shares']} on, {b.at[s, 'Shares']} off")
+    return lines
+
+
+def diff(on_csv: Path, off_csv: Path) -> int:
+    read = {"dtype": {"system": str, "Symbol": str}}
+    for line in book_diff(pd.read_csv(on_csv, **read), pd.read_csv(off_csv, **read)):
+        print(line)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -525,7 +705,26 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("status")
     s.add_argument("--sandbox", type=Path, required=True)
     s.add_argument("--session", required=True, help="the prices' date, e.g. 2026-12-30")
+    b = sub.add_parser("books")
+    b.add_argument("--sandbox", type=Path, required=True)
+    b.add_argument("--cache", type=Path, required=True, help="the sandbox's UMIYA_DATA_DIR")
+    b.add_argument("--url", required=True, help="where DIR/serve is served")
+    b.add_argument("--out", type=Path, required=True, help="the CSV to write")
+    b.add_argument("--system", action="append", choices=SYSTEM_KEYS, help="one system (repeat); default all four")
+    o = sub.add_parser("off")
+    o.add_argument("--sandbox", type=Path, required=True, help="the 'all on' sandbox, prepared")
+    o.add_argument("--change", required=True, choices=sorted(CHANGES))
+    o.add_argument("--dest", type=Path, required=True, help="a new folder for the copy")
+    d = sub.add_parser("diff")
+    d.add_argument("--on", type=Path, required=True)
+    d.add_argument("--off", type=Path, required=True)
     args = ap.parse_args(argv)
+    if args.cmd == "books":
+        return books(args.sandbox, args.cache, args.url, args.out, args.system or list(SYSTEM_KEYS))
+    if args.cmd == "off":
+        return off(args.sandbox, args.change, args.dest)
+    if args.cmd == "diff":
+        return diff(args.on, args.off)
     if args.cmd == "init":
         return init(args.sandbox, args.ref)
     if args.cmd == "night":
