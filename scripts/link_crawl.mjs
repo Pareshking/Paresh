@@ -12,9 +12,10 @@
 //   e) the page was read and clicked in full: a frame whose links could not be read, or a link over --cap
 //      that was not clicked, is a failure (S264 C11-022: both were dropped silently until 3 Dec 2026).
 // The pages are app.py's: one there and not in PAGES, or at another address, stops the run before it starts.
-// Systems: the 750, the 1000 and the > ₹2,000 Cr list; Combined only when --systems names it.
+// Systems: the 750, the 1000 and the > ₹2,000 Cr list; Combined only when --systems names it (v1-full-validation's
+// nightly and manual runs do, S264 C11-022; a PR run crawls the three).
 // Links are deduped by (source page, system, href pattern: symbol, industry and list values masked),
-// and capped per page. Trimmed for CI (about 5 min, S193 K2): the header and menu links are the same on every
+// and capped per page. Trimmed for CI (253-338 s on three systems, 2-4 Dec 2026; S193 K2): the header and menu links are the same on every
 // page and carry the system in the session, so they are clicked once in all (the first system's Dashboard)
 // and only read elsewhere; a link to a stock page is clicked once per system, not once per page (a page's
 // own table row is still clicked on each page: F1's Back loop was page by page). External links are listed
