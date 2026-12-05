@@ -126,7 +126,9 @@ def test_f1_the_comparison_prices_later_joiners(monkeypatch):
     monkeypatch.setattr(price_source, "from_screener", lambda store: _Chosen)
     frame = tv._system_prices.__wrapped__("1000", "rev", None) if hasattr(tv._system_prices, "__wrapped__") \
         else tv._system_prices("1000", "rev-f1", None)
-    assert {"AAA", "ENNATURE"} <= set(frame.columns) and "OTHER" not in frame.columns
+    # The joiner is priced (S194 F1); the leaver AAA is not taken from the store but from the former-member
+    # file inside record_run, as on the system's own page (S280: the store stops a leaver on its last day).
+    assert "ENNATURE" in frame.columns and "OTHER" not in frame.columns and "AAA" not in frame.columns
 
 
 def test_f2_the_nifty_1000_industries_use_the_750s_spelling(tmp_path):
