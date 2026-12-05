@@ -87,10 +87,12 @@ REFRESH_S = 15 * 60
 OFF_ENV = "APP_PACK_OFF"
 
 # Kept in code_reload.PERSISTENT so that a reload of this module need not fetch the pack again.
-# code_reload is dropped on a pull as well, so a pull still starts this empty and refetches the
-# pack (S264 C01-015; see PERSISTENT there).
+# code_reload is dropped on a pull as well and keeps PERSISTENT on `sys`, so a pull keeps the pack
+# too (S264 C01-015; see PERSISTENT there). A reload still asks R2 on the next read whether a newer
+# pack was published, as it did while a pull started this empty; an unchanged pack is not fetched.
 _STATE: dict = code_reload.__dict__.setdefault("PERSISTENT", {}).setdefault(
     "app_pack", {"dir": None, "revision": None, "checked": 0.0, "files": {}})
+_STATE["checked"] = 0.0
 _LOCK = threading.Lock()
 
 

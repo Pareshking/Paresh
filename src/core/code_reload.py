@@ -35,12 +35,17 @@ _PREFIXES = tuple(p + "." for p in _PACKAGES)
 # cached function records as a side effect (which source served a file) is
 # lost unless it is kept somewhere the reload does not touch.
 #
-# This dict is NOT that place today: this module is dropped on a pull too
-# (_is_app_module below), so a pull starts PERSISTENT empty. _LOCK was moved
-# onto `sys` for the same reason. Moving PERSISTENT there as well would also
-# carry state written by the old code into the new; that is left open
-# (S264 C01-015).
-PERSISTENT: dict[str, dict] = {}
+# Kept on `sys`, as _LOCK below is: this module is dropped on a pull too
+# (_is_app_module below), and a module-level dict started every pull empty
+# (S264 C01-015). What it carries from the old code into the new is the
+# record of what the cached loaders read (app_source.SOURCES, UNREACHED) and
+# the R2 pack already fetched (app_pack); a pull that clears the caches runs
+# those loaders again, and each overwrites its own entry.
+_PERSISTENT_NAME = "_paresh_persistent"
+PERSISTENT: dict[str, dict] = getattr(sys, _PERSISTENT_NAME, None)
+if PERSISTENT is None:
+    PERSISTENT = {}
+    setattr(sys, _PERSISTENT_NAME, PERSISTENT)
 
 # path -> (mtime_ns, size) as first seen after the module was loaded.
 _SEEN: dict[str, tuple[int, int]] = {}

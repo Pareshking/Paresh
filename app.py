@@ -189,8 +189,9 @@ with app_import_guard():
     )
     
     # Through the code_reload loaded NOW: a reload above drops code_reload too, and the
-    # name bound at the top would record into the dropped copy (S264 C01-015).
-    mark_loaded = getattr(sys.modules.get("src.core.code_reload"), "mark_loaded", mark_loaded)
+    # name bound at the top would record into the dropped copy (S264 C01-015). Imported
+    # here, not looked up, so the live copy exists even if no import above re-imported it.
+    mark_loaded = importlib.import_module("src.core.code_reload").mark_loaded
     mark_loaded()  # the baseline reload_if_changed() compares against next run
 metrics.mark_code_current()  # loaded_revision: the src/ now running is disk's
 if _revision_pulled or _memory_guard:
