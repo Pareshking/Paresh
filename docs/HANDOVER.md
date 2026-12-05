@@ -219,7 +219,7 @@ The coordinating session's scheduled tasks:
 | 2 Dec 15:00 | S175: the Nifty 1000 November freeze | `trig_01T13UvPhM7bXnjivKoNudi6` |
 | 2 Dec 18:00 | S95, S111, S154 rebalance checks | `trig_01NJgbbcXR4NpaYQ3pttbQFk` |
 | 5 Dec 11:30 | S171: did Saturday's earnings run fire | `trig_01K34KCFH7bi6g1cNtyvp6PW` |
-| 5 Dec 17:30 | S185: November bundle replays | `trig_01Ui6ohXqWkJFQgYrdEGXwS8` |
+| 5 Dec 17:30 | S185: November bundle replays (done 5 Dec from the 2 Dec log; S185 ticked) | `trig_01Ui6ohXqWkJFQgYrdEGXwS8` |
 | 8 Dec 11:07 | S198 (c): start the ₹800 Cr collection (by 15 Dec) | `trig_01WgA3QRFFJEBZWio4gmFkTv` |
 | 15 Dec 11:07 | S137: NSE's 2027 holidays | `trig_018zRKdbJGUanNUj6Mon9Mqm` |
 | 2 Jan 09:13 | Shadow books: first month | `trig_01VkbjLtSj5n5MJknR5MUaiC` |
