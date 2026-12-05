@@ -271,6 +271,10 @@ def run_daily_sync() -> None:
 
     symbols = universe_df["Symbol"].unique().tolist()
     print(f"Universe contains {len(symbols)} tickers.")
+    # A list not downloaded tonight is named on the run (S197), so the green-run alert reads it.
+    from src.loaders.indices_loader import list_failure_warnings
+    for line in list_failure_warnings(sync_res):
+        print(line)
 
     # 3. Reconcile TradingView taxonomy
     print("\n--- 3. Reconciling TradingView Taxonomy ---")

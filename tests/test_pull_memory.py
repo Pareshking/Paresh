@@ -71,6 +71,7 @@ _NOT_FRAME_MEMOS = {
     "_UNMATCHED",            # extra_universe_loader: unmatched symbols
     "_CLOSES_CHECKED",       # nse_prices: cache path -> (checked at, revision string)
     "_REFUSED",              # indices_loader: url -> why its body was refused (a string; S264 C02-007)
+    "FALLBACKS",             # indices_loader: list name -> why it was read from its committed copy (a string; S197)
     "_SESSION",              # r2: the process's one boto3 session (S264 C01-028)
 }
 

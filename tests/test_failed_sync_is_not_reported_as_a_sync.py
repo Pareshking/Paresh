@@ -196,3 +196,50 @@ def test_the_tab_reports_the_engines_real_universe_not_the_recorded_zero(
         config_view.render_config_view(rank_df)
 
     assert captured == {"tot_stk": 750, "engine_stocks": 750}
+
+
+# ── A list not downloaded is named on the run (S197) ─────────────────────────
+
+
+def test_every_list_not_downloaded_is_named_on_the_run(meta_file, monkeypatch):
+    """S197: a missed list is reported, not bridged in silence. The five ranked lists the sync fetches and the
+    recorded Nifty 1000 each get one `::warning::`, which the green-run alert (S116) reads; a log line it does not."""
+    monkeypatch.setattr(indices_loader, "FALLBACKS", {})
+    _all_downloads_fail(monkeypatch)
+    meta = indices_loader.sync_official_nse_indices()
+    assert set(meta["last_attempt_recorded_errors"]) == {"NIFTY 1000"}
+    lines = indices_loader.list_failure_warnings(meta)
+    named = {line.split("'s constituent list")[0].removeprefix("::warning::") for line in lines}
+    expected = {n for n in indices_loader.INDICES_URLS if n != "NIFTY TOTAL MARKET"} | {"NIFTY 1000"}
+    assert named == expected
+    assert all(line.startswith("::warning::") and "not downloaded tonight" in line for line in lines)
+
+
+def test_a_night_that_downloads_every_list_names_none(meta_file, monkeypatch):
+    monkeypatch.setattr(indices_loader, "FALLBACKS", {})
+    monkeypatch.setattr(indices_loader, "_DOWNLOAD_MEMO", {})
+    _all_downloads_succeed(monkeypatch, rows=1000)
+    meta = indices_loader.sync_official_nse_indices()
+    assert meta["last_attempt_recorded_errors"] == {}
+    assert indices_loader.list_failure_warnings(meta) == []
+
+
+def test_the_total_market_falling_back_to_its_committed_copy_is_named(meta_file, monkeypatch):
+    """The Total Market is downloaded in the job's second step (fetch_indices_data); a failed download there read
+    the committed copy with an info line only."""
+    monkeypatch.setattr(indices_loader, "FALLBACKS", {})
+    monkeypatch.setattr(indices_loader, "_DOWNLOAD_MEMO", {})
+    tm = indices_loader.INDICES_LOCAL["NIFTY TOTAL MARKET"]
+    with open(tm, "w", encoding="utf-8") as f:
+        f.write("Company Name,Industry,Symbol,Series,ISIN Code\nCo,Financial Services,SYM0,EQ,INE000000000\n")
+    monkeypatch.setattr(indices_loader, "_download_index_csv", lambda *a, **k: None)
+    monkeypatch.setattr(indices_loader, "_pack", lambda p: p)
+    indices_loader._fetch_indices_impl(["NIFTY TOTAL MARKET"], prefer_local=False)
+    assert "NIFTY TOTAL MARKET" in indices_loader.list_failures({})
+    assert any(line.startswith("::warning::NIFTY TOTAL MARKET's")
+               for line in indices_loader.list_failure_warnings({}))
+    # A later load in the same run that downloads it clears the name.
+    body = open(tm, encoding="utf-8").read()
+    monkeypatch.setattr(indices_loader, "_download_index_csv", lambda *a, **k: body)
+    indices_loader._fetch_indices_impl(["NIFTY TOTAL MARKET"], prefer_local=False)
+    assert "NIFTY TOTAL MARKET" not in indices_loader.list_failures({})

@@ -40,6 +40,7 @@ from src.core.config import (  # noqa: E402
     SCREENER_DEEP_CHECK_FILE,
     SCREENER_DEEP_HISTORY_DAYS,
     SCREENER_DELAY_S,
+    SCREENER_PRICES_FILE,
 )
 from src.core.market_time import session_is_downloadable  # noqa: E402
 from src.loaders import screener_loader as sl  # noqa: E402
@@ -224,6 +225,81 @@ def extra_symbols(core: list[str], path: str | None = None) -> list[str]:
     return sorted(out - set(core))
 
 
+# The Ultra Nano Cap price band (S198 (c)): stocks of ₹800 Cr or more outside the Nifty 1000, from
+# scripts/build_ultra_nano_band.py. Those not collected above go to a store of their own, which the app does not
+# load, so its memory and the corporate-action audit are unchanged until the January switch (S198 (e)) reads it.
+BAND_LIST = os.path.join(os.path.dirname(__file__), "..", "data", "indices", "ind_ultra_nano_band.csv")
+BAND_STORE = os.path.join(os.path.dirname(SCREENER_PRICES_FILE), "screener_ultra_nano.parquet")
+# The band starts no new group once the run is this old: the job's ceiling is 90 minutes, and the publish steps
+# after this script take about 4. A group not reached is fetched the next night (new stocks stay new).
+BAND_BUDGET_MIN = 70.0
+BAND_GROUP = 50
+
+
+def band_symbols(skip: list[str], path: str | None = None) -> tuple[list[str], str]:
+    """(the band's stocks not in `skip`, the date of the caps it was built from); ([], "") without a list."""
+    target = path or BAND_LIST
+    if not os.path.exists(target):
+        return [], ""
+    frame = pd.read_csv(target)
+    have = set(skip)
+    keep = set(_tradable_universe_symbols(frame["Symbol"].dropna().tolist())) - have
+    # The list's order, largest first, so a night cut short by the budget has the buyable stocks.
+    names = list(dict.fromkeys(s for s in frame["Symbol"].dropna().astype(str).str.strip().str.upper() if s in keep))
+    as_of = str(frame["AsOf"].dropna().iloc[0]) if "AsOf" in frame and frame["AsOf"].notna().any() else ""
+    return names, as_of
+
+
+def _site_stopped() -> bool:
+    return str(metrics.snapshot().get("facts", {}).get("screener_run_complete")) == "no"
+
+
+def collect_band(skip: list[str], ids: dict[str, str], started: datetime,
+                 path: str | None = None, store: str | None = None, now=datetime.now) -> dict[str, str]:
+    """Fetch the band into its own store; print what was served, not served and not reached. Returns the ids.
+
+    Best effort, like the extras: nothing here gates the night or touches the store the app loads. The daily
+    year every night, the deep check's weekly decade never: that check is about the store the app loads.
+    """
+    names, as_of = band_symbols(skip, path)
+    if not names:
+        print("Ultra Nano band (S198 c): no band list, or every stock in it is collected above; nothing fetched.")
+        return ids
+    target = store or BAND_STORE
+    stored = sl.closes(sl.load_store(target))
+    have = set(stored.columns.astype(str)) if not stored.empty else set()
+    new = [s for s in names if s not in have]
+    old = [s for s in names if s in have]
+    parts: list[pd.DataFrame] = []
+    reached = 0
+    for group, is_new in [(new[i:i + BAND_GROUP], True) for i in range(0, len(new), BAND_GROUP)] + \
+                         [(old[i:i + BAND_GROUP], False) for i in range(0, len(old), BAND_GROUP)]:
+        if _site_stopped() or (now() - started).total_seconds() / 60 >= BAND_BUDGET_MIN:
+            break
+        if is_new:
+            got, ids, _ = fetch_new_history(group, ids)
+        else:
+            got, ids, _ = sl.fetch_universe(group, days=SCREENER_DAYS, ids=ids, delay_s=SCREENER_DELAY_S)
+        parts.append(got)
+        reached += len(group)
+    frame = _concat_fresh(*parts)
+    served = sorted(set(sl.closes(frame).columns.astype(str))) if not frame.empty else []
+    if not frame.empty:
+        frame, dropped = _drop_unsettled(frame)
+        merged, new_rows, _ = sl.merge_into_store(frame, path=target)
+        c = sl.closes(merged)
+        print(f"  band store: {merged.shape[0]} sessions x {c.shape[1]} stocks, +{new_rows} new session(s)"
+              + (f"; dropped unsettled {dropped}" if dropped else ""))
+    not_served = sorted(set((new + old)[:reached]) - set(served))
+    print(f"Ultra Nano band (S198 c): {len(names)} stocks from ₹800 Cr outside the Nifty 1000 not collected above "
+          f"(caps of {as_of or 'an unknown date'}); served {len(served)} "
+          f"({len(set(served) & set(new))} new, ten years weekly plus the daily year); "
+          f"not served {len(not_served)}: {not_served[:30]}; not reached tonight {len(names) - reached}"
+          + (" (the site asked us to stop)" if _site_stopped() else
+             f" (the {BAND_BUDGET_MIN:.0f}-minute budget)" if reached < len(names) else ""))
+    return ids
+
+
 def _record_deep_check(today: date | None = None, path: str = SCREENER_DEEP_CHECK_FILE) -> None:
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     with open(path, "w", encoding="utf-8") as fh:
@@ -361,6 +437,14 @@ def run() -> int:
               f"{', volume too' if info['volume_rescaled'] else ''}")
     if deep and str(metrics.snapshot().get("facts", {}).get("screener_run_complete")) != "no":
         _record_deep_check()
+
+    # After the store the app loads is written, so the band can never cost it a price (S198 (c)).
+    try:
+        ids = collect_band(symbols + extras, ids, started)
+        sl.save_ids(ids)
+    except Exception as exc:   # best effort: the night's prices are already stored
+        print(f"::warning::Ultra Nano band collection failed ({type(exc).__name__}: {exc}); "
+              "the store the app loads is unaffected.")
 
     # Final universe-vs-store gate. Publication must never proceed with a
     # current tradable symbol absent from the merged Screener history.
