@@ -134,6 +134,44 @@
       "mentions": false,
       "included": [],
       "excluded": []
+    },
+    {
+      "issued": "2026-12-03",
+      "notice": "ind_prs03122026.pdf",
+      "title": "Exclusion of HEG Ltd. (formerly known as HEG Graphite Ltd.) w.e.f. December 07, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs03122026.pdf",
+      "sha256": "a27e7bd65117500ab2f0fd7fc6487a5711c09b5a880a61e64208065b6e6298ad",
+      "effective": "2026-09-07",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-12-03",
+      "notice": "ind_prs03122026_1.pdf",
+      "title": "Replacement in indices w.e.f. December 11, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs03122026_1.pdf",
+      "sha256": "4ec67e1abdc7df8cab4b321a3ed310b2045d4210fdd6e0f2e0a104d91ba47c63",
+      "effective": "2026-12-11",
+      "mentions": true,
+      "included": [
+        "MPIMANIPAL"
+      ],
+      "excluded": [
+        "HINDWAREAP"
+      ],
+      "kind": "table"
+    },
+    {
+      "issued": "2026-12-04",
+      "notice": "ind_prs04122026.pdf",
+      "title": "Inclusion in Nifty IPO index w.e.f. December 09, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs04122026.pdf",
+      "sha256": "31c22d90eb1cf8468d4ec9acb0e527375b7f35a5353693996aa1c8081b0257da",
+      "effective": "2026-12-09",
+      "mentions": false,
+      "included": [],
+      "excluded": []
     }
   ]
 }
