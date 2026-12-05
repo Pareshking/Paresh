@@ -33,7 +33,7 @@ def test_tata_motors_out_of_the_demerger_quarters_and_their_year_after():
 def test_rajesh_exports_is_left_out_of_every_index_sum():
     m = _script()
     assert "RAJESHEXPO" in m.LEFT_OUT
-    for key in m.research.INDICES:
+    for key in m.INDICES:
         assert "RAJESHEXPO" not in m.members(key, "2025-09-30")
 
 

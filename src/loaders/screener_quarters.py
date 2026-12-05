@@ -1,9 +1,14 @@
-"""Quarterly sales and net profit from a Screener.in company page (S171 part 2).
+"""Quarterly sales and net profit from a Screener.in company page (S171 part 2), and the rule that
+picks each company's basis from the pages a fetch saved.
 
-Not research only any more: scripts/screener_earnings.py (weekly, screener_earnings.yml) reads
-pages with it into data/reference/screener_quarters.csv and, added up over each index's members,
-data/reference/screener_earnings.csv; src/engine/earnings_review.py serves the first to the Stock
-page's results table and the second to the Indices page's Earnings section.
+Published figures depend on this module: scripts/screener_earnings.py (weekly, screener_earnings.yml)
+reads pages with it into data/reference/screener_quarters.csv and, added up over each index's members,
+data/reference/screener_earnings.csv; src/engine/earnings_review.py serves the first to the Stock page's
+results table and the second to the Indices page's Earnings section. The research script
+scripts/screener_earnings_measure.py reads pages with it too, so it measures what is published; nothing
+here is research only. ``company_data`` (which page's table a company is read from, with ``stale``),
+``quarter_label`` and ``year_before`` moved here from that research script (S264 C07-026), where a
+change made for research would have changed the published files.
 
 A company page (https://www.screener.in/company/TCS/consolidated/) carries a "Quarterly Results"
 card, ``<section id="quarters">``: one column per quarter (``data-date-key="2026-09-30"``, header
@@ -28,12 +33,16 @@ CSV is NaN, which the year-on-year pairing (`!=`) never matches.
 other income out after tax at the quarter's own rate.
 
 ``parse_quarters`` reads only that section and returns None when the page has none (a company
-with no consolidated accounts, a 404 page). Nothing here fetches; the page text is treated as
-untrusted input and only numbers and dates come out of it.
+with no consolidated accounts, a 404 page). Nothing here fetches (the builder's ``fetch`` saves the
+pages and ``manifest.json`` into a cache directory outside the repository; ``read_manifest`` and
+``company_data`` read them back); the page text is treated as untrusted input and only numbers and
+dates come out of it.
 """
 from __future__ import annotations
 
 import html
+import json
+import os
 import re
 from dataclasses import dataclass, field
 
@@ -137,3 +146,67 @@ def parse_quarters(page: str) -> Quarters | None:
                        "eps": _number(eps[i]) if eps else None,
                        "basis": "standalone" if marked.get(d) else (basis or "standalone")}
     return out
+
+
+# ── Quarters and the cache of pages (moved from scripts/screener_earnings_measure.py, S264 C07-026) ──────────────
+
+
+def quarter_label(qe: str) -> str:
+    """"2026-06-30" -> "Q1FY27"."""
+    y, m = int(qe[:4]), int(qe[5:7])
+    n = {6: 1, 9: 2, 12: 3, 3: 4}[m]
+    fy = y if m == 3 else y + 1
+    return f"Q{n}FY{fy % 100:02d}"
+
+
+def year_before(qe: str) -> str:
+    return f"{int(qe[:4]) - 1}{qe[4:]}"
+
+
+def read_manifest(cache: str) -> dict:
+    """The fetch's record of each page it asked for (symbol -> URL and HTTP status), ``manifest.json`` in the cache."""
+    with open(os.path.join(cache, "manifest.json"), encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def read_page(cache: str, sym: str, kind: str) -> Quarters | None:
+    """The saved ``consolidated`` or ``standalone`` page of a company, parsed; None when it was not saved."""
+    path = os.path.join(cache, f"{sym}__{kind}.html")
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as fh:
+        return parse_quarters(fh.read())
+
+
+def stale(q: Quarters | None, newest: str) -> bool:
+    """A consolidated table that ends more than a year before `newest`, the newest quarter end read: the company
+    stopped consolidating (TATAELXSI's ends in Mar 2015, 3MINDIA's in Jun 2024) and reports standalone only.
+    The builder passes the last of quarter_ends(today), the research script the last of its QUARTER_ENDS."""
+    if q is None or not q.rows:
+        return False
+    return max(q.rows) < year_before(newest)
+
+
+def company_data(cache: str, manifest: dict, newest: str) -> tuple[dict[str, Quarters], dict[str, str]]:
+    """symbol -> its quarters on one basis, and symbol -> basis or the reason it has none. A consolidated table that
+    stopped (``stale`` against `newest`) gives way to a standalone one that runs later; a consolidated page that
+    mixes in standalone quarters is read from the standalone page, so a quarter and its year-earlier one share a basis."""
+    data, basis = {}, {}
+    for sym in manifest:
+        cons = read_page(cache, sym, "consolidated")
+        if cons is not None and stale(cons, newest):
+            alone = read_page(cache, sym, "standalone")
+            if alone is not None and alone.rows and max(alone.rows) > max(cons.rows):
+                data[sym], basis[sym] = alone, "standalone (consolidated table stopped)"
+                continue
+        if cons is not None and not cons.mixed():
+            data[sym], basis[sym] = cons, next(iter(cons.rows.values()))["basis"]
+            continue
+        alone = read_page(cache, sym, "standalone")
+        if alone is not None:
+            data[sym], basis[sym] = alone, "standalone (consolidated page mixed)" if cons else "standalone (no consolidated table)"
+        elif cons is not None:
+            data[sym], basis[sym] = cons, "mixed (standalone page unreadable)"
+        else:
+            basis[sym] = f"no quarters table (HTTP {manifest[sym].get('status')})"
+    return data, basis

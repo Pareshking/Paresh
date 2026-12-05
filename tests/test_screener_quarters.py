@@ -99,10 +99,10 @@ def test_tata_motors_left_out_of_q2_and_q3_fy26():
     assert "TMPV" in m.members("nifty_50", "2026-06-30")
 
 
-def test_a_consolidated_table_that_stopped_gives_way_to_the_standalone_one(tmp_path, monkeypatch):
+def test_a_consolidated_table_that_stopped_gives_way_to_the_standalone_one(tmp_path):
     # TATAELXSI, 25 Nov 2026: its consolidated table ends in Mar 2015; its results are on the standalone page.
-    m = _script()
-    monkeypatch.setattr(m, "QUARTER_ENDS", ["2025-09-30", "2026-09-30"])
+    # The rule is src/loaders/screener_quarters.py's (S264 C07-026), against the newest quarter end read.
+    from src.loaders.screener_quarters import company_data, stale
 
     def page(dates):
         head = "".join(f'<th data-date-key="{d}">{d}</th>' for d in dates)
@@ -111,19 +111,21 @@ def test_a_consolidated_table_that_stopped_gives_way_to_the_standalone_one(tmp_p
 
     (tmp_path / "X__consolidated.html").write_text(page(["2014-03-31", "2015-03-31"]), encoding="utf-8")
     (tmp_path / "X__standalone.html").write_text(page(["2025-09-30", "2026-09-30"]), encoding="utf-8")
-    assert m.stale(parse_quarters(page(["2014-03-31", "2015-03-31"])))
-    assert not m.stale(parse_quarters(page(["2025-09-30", "2026-09-30"])))
-    data, basis = m.company_data(str(tmp_path), {"X": {"status": 200}})
+    assert stale(parse_quarters(page(["2014-03-31", "2015-03-31"])), "2026-09-30")
+    assert not stale(parse_quarters(page(["2025-09-30", "2026-09-30"])), "2026-09-30")
+    data, basis = company_data(str(tmp_path), {"X": {"status": 200}}, "2026-09-30")
     assert list(data["X"].rows) == ["2025-09-30", "2026-09-30"] and basis["X"] == "standalone (consolidated table stopped)"
 
 
 def test_stale_has_no_arm_for_an_empty_list_of_quarter_ends():
-    """S264 C07-026: `QUARTER_ENDS[-1] if QUARTER_ENDS else max(q.rows)` had an arm nothing reaches. The list is
-    the constant in the script or, in the builder, quarter_ends(today), which is never empty (13 ends; 12 from
-    1 Jan to 31 Mar, when it starts at the March three years back)."""
+    """S264 C07-026: `QUARTER_ENDS[-1] if QUARTER_ENDS else max(q.rows)` had an arm nothing reaches. The newest
+    quarter end now comes in as an argument: the last of the research script's constant or, from the builder, of
+    quarter_ends(today), which is never empty (13 ends; it was 12 from 1 Jan to 31 Mar before S264 X00-012)."""
     import ast
     import inspect
     from datetime import date, timedelta
+
+    from src.loaders import screener_quarters as sq
 
     m = _script()
     assert m.QUARTER_ENDS
@@ -134,5 +136,5 @@ def test_stale_has_no_arm_for_an_empty_list_of_quarter_ends():
     while day < date(2040, 1, 1):
         assert len(builder.quarter_ends(day)) >= 12, day
         day += timedelta(days=1)
-    tree = ast.parse(inspect.getsource(m.stale))
+    tree = ast.parse(inspect.getsource(sq.stale))
     assert not [n for n in ast.walk(tree) if isinstance(n, ast.IfExp)]
