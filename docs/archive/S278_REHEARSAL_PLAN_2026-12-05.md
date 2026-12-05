@@ -8,11 +8,13 @@
 - every page at 412 and 1400 px;
 - the effect of each change on the book, shown to the owner one change at a time.
 
-No rehearsal harness exists. Earlier rehearsals were temporary edits that nobody recorded. THREE_SYSTEMS.md:189 used synthetic sessions once.
+No rehearsal harness existed before this plan. Earlier rehearsals were temporary edits that nobody recorded. THREE_SYSTEMS.md:189 used synthetic sessions once.
+
+**Rehearsal 0 (5 Dec), a dry run of the harness on the 4 Dec data:** all ten ledgers froze December and replayed PASS. Every page read clean on 2 Jan. Four wording faults were found (TODO S284) and seven harness gaps, which rehearsal 1 closes. Record: [S278_REHEARSAL_0_2026-12-05.md](S278_REHEARSAL_0_2026-12-05.md). The corrections it made are in this file.
 
 ## Weak points first
 
-1. **The prices after the last real close are made up.** Each stock's close is carried forward flat from the last real close. That tests the mechanics only:
+1. **The prices after the last real close are made up.** Each price moves by a seeded random step a day (1.5% by default; `--sigma 0` carries it flat). Flat prices made the 31 Dec and 1 Jan closes equal, so a fill one session off would have passed (rehearsal 0). The index walks are independent of the stocks, so every figure against an index is noise. That tests the mechanics only:
    - which dates are used, which rules apply, the files, the freeze, the replay and the pages.
 
    It does not test the values. December's frozen return and the exact January names will differ on the night. Only the 31 Dec night and the 1-5 Jan freeze read test the values.
@@ -27,7 +29,7 @@ No rehearsal harness exists. Earlier rehearsals were temporary edits that nobody
 
 ## The approach (recommended)
 
-The rehearsal adds synthetic carried-forward sessions in a sandbox checkout and runs it under a fake clock.
+The rehearsal adds synthetic sessions in a sandbox checkout and runs it under a fake clock.
 
 **The sandbox.** A separate git worktree of main (the frozen code in rehearsal 2). Its own `data/` is the scratch area and is never committed.
 - `replay_frozen_month` reads the ledgers from `ROOT/data`, so it needs no extra flag there.
@@ -40,7 +42,8 @@ The rehearsal adds synthetic carried-forward sessions in a sandbox checkout and 
 The rows go to every price input the cycle reads:
 - the Screener store copy, which the record ranks on (`--prices screener`);
 - NSE's long file, needed by the NSE-lag refusal in `update_track_record.py:342-364`;
-- the benchmark (Nifty Total Market) and the index CSVs;
+- the benchmarks (`data/benchmarks.csv`, `data/benchmark_indices.csv`), `data/nse_total_market.csv` (the pages' Nifty Total Market) and `data/nse_indices_recent.csv`. `nse_indices_history.parquet` is left alone: `nse_indices.read_compact` joins it with the recent file;
+- NSE's long price file (`src/loaders/nse_long.py`, the Backtest's prices; not yet, rehearsal 0's gap 1);
 - once S198 (e) PR 1 is in, the Ultra Nano band store.
 
 Build step 1 lists every input from the two workflows' steps. A missed input shows up as a refusal or a stale date, not as a silent pass.
@@ -56,8 +59,8 @@ Build step 1 lists every input from the two workflows' steps. A missed input sho
 |---|---|---|
 | 30 Dec 20:00 | daily_sync's offline steps (step 1's result, below) with data to the 30 Dec close | Actions and Dashboard show the January buy list ranked at the 30 Dec close (S245) for all three systems; the Portfolio still shows December's book |
 | 31 Dec 20:00 | the same, with data to the 31 Dec close | January's book filled at the 31 Dec close; December's book sold at the same close |
-| 1 Jan 21:00 | the monthly_track_record steps: `update_track_record` for each system and shadow, then the replay | December frozen in all five ledgers, one bundle per system, replay PASS on each bundle |
-| 2 Jan 09:00 | every page, four systems, at 412 and 1400 px (`sweep.mjs`, `layout_audit.mjs`, the requirement, number and glossary audits) | no Traceback, nan, page error or sideways drag; dates read "Jan 2027" |
+| 1 Jan 21:00 | the monthly_track_record steps: `update_track_record` for each system and shadow, then the replay | December frozen in all ten ledgers (750, nano, combined, 1000, shadow and the five shadow books), one bundle each, replay PASS on each bundle |
+| 2 Jan 09:00 | `momentum_health` (momentum_health.yml runs on days 2-6) and `precompute_systems`; then every page, the stock page included, four systems, at 412 and 1400 px (`sweep.mjs`, `layout_audit.mjs`, the requirement, number and glossary audits; Backtest needs a wait for its run) | no Traceback, nan, page error or sideways drag; dates read "Jan 2027" |
 
 **The effect of each change on the book.** "All on" is the real code. For each launch change, one run turns that change off and lists the names that differ from "all on":
 - S198 (e), the Ultra Nano rule;
@@ -88,9 +91,9 @@ Move every switch date back one month (2027-01 to 2026-12) and run on November's
    - `--no-archive` is not enough: it leaves no `freeze_revision`, and the replay fails that row (`replay_frozen_month.py:75-76`).
    - A test checks that no workflow passes the flag.
 2. `scripts/rehearse_january.py`. It does three jobs:
-   - adds the synthetic sessions;
-   - drives the four steps above;
-   - writes the book differences per change.
+   - adds the synthetic sessions (**built 5 Dec**: `init` and `prepare`, `tests/test_s278_rehearsal.py`);
+   - drives the four steps above (run by hand in rehearsal 0; to script before rehearsal 1);
+   - writes the book differences per change (to build).
 
    It is committed, so rehearsal 2 runs the same thing on the frozen code. Its readers are the two rehearsals; it is deleted after the 1-5 Jan freeze read unless the owner keeps it for later rule switches.
 
@@ -105,7 +108,9 @@ Nothing goes into `market_time` and nothing goes into a workflow. If an R2 input
 | Screener's store (`screener_prices.parquet`) | `update_track_record` (`price_source.fetch_screener_store_bytes`, :291), the app, `precompute_systems` | The release asset, fetched through the REST asset ids. With no R2 keys, `app_source.fetch_latest` returns nothing and the code falls back to `UMIYA_SCREENER_URL` (`config.py:294`). That points at a local `http.server`, which needs no proxy because NO_PROXY covers 127.0.0.1. |
 | NSE's long file (`data/nse_prices/`) | the NSE-lag refusal (`nse_prices.basis_frame`, :349-372) | the sandbox checkout |
 | `data/benchmarks.csv` | `fetch_benchmark_history` | the sandbox checkout |
-| `data/indices/*.csv` (Nifty Total Market) | `fetch_indices_data` (`prefer_local`) | the sandbox checkout |
+| `data/nse_total_market.csv`, `data/benchmark_indices.csv`, `data/nse_indices_recent.csv` | the pages' Nifty Total Market (`market_questions_view.total_market`, `sector_view`), `benchmark_indices`, `nse_indices.read_compact` | the sandbox checkout |
+| NSE's long price file | the Backtest (`src/loaders/nse_long.py`) | to add (rehearsal 0's gap 1) |
+| `momentum_health*.csv` | the Dashboard's factor table | run `momentum_health` in the sandbox (gap 3) |
 | former-member prices | `former_members.with_former_members` (:382) | the sandbox checkout |
 | the Ultra Nano band store | S198 (e) PR 1, once merged | its release asset |
 
@@ -135,7 +140,7 @@ Nothing goes into `market_time` and nothing goes into a workflow. If an R2 input
 
 - **The signal.** It falls on 30 Dec (the second-last session) for all three systems; the buy is at the 31 Dec close.
 - **The books.** January's book is on the new rules: S198 (e) on the Nano system, `fill_rule_from` 2027-01 and the whole-share tolerance. December's book is on the old rules.
-- **The freeze.** All five ledgers gain exactly one month, 2026-12, with a `freeze_revision`. No earlier month moves (the parity gate's rule, C02-024). `replay_frozen_month --bundle` passes on each bundle.
+- **The freeze.** All ten ledgers gain exactly one month, 2026-12, with a `freeze_revision`. No earlier month moves (the parity gate's rule, C02-024). `replay_frozen_month --bundle` passes on each bundle.
 - **The pages.** Every page on four systems at 412 and 1400 px: scrollWidth equals clientWidth, with no Traceback, nan or page error, and the January book shown.
 - **The change differences.** Each change's book difference is listed, and every name in it is explained by that change's rule.
 
