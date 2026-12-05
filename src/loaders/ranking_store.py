@@ -47,8 +47,6 @@ import requests
 
 from src.core import startup_metrics as metrics
 from src.core.config import (
-    PRICE_SNAPSHOT_REPO,
-    PRICE_SNAPSHOT_TAG,
     RANKINGS_SNAPSHOT_ASSET,
     RANKINGS_SNAPSHOT_URL,
 )
@@ -229,6 +227,16 @@ def asset_name(system: str = "750") -> str:
     return RANKINGS_SNAPSHOT_ASSET if system == "750" else f"rankings_{system}.parquet"
 
 
+def snapshot_url(system: str = "750") -> str:
+    """Where a system's table is downloaded from when R2 does not serve it: beside the 750's.
+
+    Unset, UMIYA_RANKINGS_URL leaves the 750's on the release, so every system reads its release asset, as
+    before. Set (a staging copy, an end-to-end test, a rehearsal sandbox), it moves all four together: a
+    sandbox serves the tables its own night wrote, and the rehearsal checks that the pages use them (S278
+    gap 2). Before, it moved the 750's alone, and the other three systems always read production's tables."""
+    return f"{RANKINGS_SNAPSHOT_URL.rsplit('/', 1)[0]}/{asset_name(system)}"
+
+
 def dataset_name(system: str = "750") -> str:
     """The R2 dataset a system's precomputed ranking is archived under."""
     return app_source.RANKINGS if system == "750" else f"{app_source.RANKINGS}_{system}"
@@ -270,9 +278,7 @@ def fetch_snapshot(url: str | None = None,
         got = _snapshot_from_r2(system)
         if got[0] is not None:
             return got
-    target = url or (RANKINGS_SNAPSHOT_URL if system == "750" else (
-        f"https://github.com/{PRICE_SNAPSHOT_REPO}/releases/download/"
-        f"{PRICE_SNAPSHOT_TAG}/{asset_name(system)}"))
+    target = url or snapshot_url(system)
     started = time.perf_counter()
     tmp_path = None
     resp = None  # streamed: holds a pooled connection until closed
