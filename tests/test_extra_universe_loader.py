@@ -24,8 +24,9 @@ def test_membership_summary_names_the_newest_month(tmp_path):
     p.write_text(json.dumps({"months": {
         "2026-08-31": {"effective_from": "2026-09-01", "count": 417, "symbols": []},
         "2026-07-31": {"effective_from": "2026-08-01", "count": 400, "symbols": []}}}))
+    # "rule" names the rule the list was built by: "" before the January 2027 list (S198 (e), list_rule).
     assert xl.membership_summary(str(p)) == {
-        "as_of": "2026-08-31", "effective_from": "2026-09-01", "count": 417}
+        "as_of": "2026-08-31", "effective_from": "2026-09-01", "count": 417, "rule": ""}
     assert xl.membership_summary(str(tmp_path / "none.json")) == {}
 
 

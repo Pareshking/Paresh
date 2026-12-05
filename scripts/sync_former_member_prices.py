@@ -61,14 +61,20 @@ def nifty_1000_former(history: dict | None, current: list[str]) -> list[str]:
 
 
 def nano_former(current: list[str]) -> list[str]:
-    """Names Nano Cap's month-end lists ever held that neither it nor `current` holds today (S261).
+    """Names Nano Cap's month-end lists held from its record's first book that its list does not hold today (S261).
 
-    Nano Cap is scored on its own point-in-time list, and its prices come from the list of today: a stock
+    Nano Cap is scored on its own point-in-time list, and its pages price the list of today: a stock
     that left only the Nano list had no prices, so a replay of a month it was eligible for could not buy it.
     STLNETWORK (a 30 Sep member, out on 30 Oct, back on 30 Nov) was unpriced at the October freeze of 3 Nov
     and priced again from the 30 Nov list, and October's replay moved by a point. Empty without the list.
+
+    A former member the 750 holds today counts too (S198 (e), 5 Dec 2026): the Nano pages' frame is Nano's list
+    only, so PFIZER (30 Sep list, now in the 750) had no price there. Lists before the record's first book (the
+    31 Aug list) are left out: no replay reads them. `current` is the fallback when the list cannot be read.
     """
-    from src.engine.systems import nano_history
+    from src.engine.extra_universe import SYSTEM_NANO
+    from src.engine.membership import members_on
+    from src.engine.systems import inception, nano_history
     from src.loaders.extra_universe_loader import members
 
     h = nano_history()
@@ -78,7 +84,16 @@ def nano_former(current: list[str]) -> list[str]:
         listed = set(members()["Symbol"])
     except (OSError, ValueError, KeyError):
         listed = set()
-    return symbols_needed(h, set(current) | listed)
+    if not listed:
+        return symbols_needed(h, set(current))
+    dates = [h["baseline"]["date"]] + [c["date"] for c in h.get("changes") or []]
+    start = str(inception(SYSTEM_NANO).start_time.date())
+    first = max([d for d in dates if d < start], default=dates[0])
+    held: set[str] = set()
+    for d in dates:
+        if d >= first:
+            held |= members_on(h, d, canonical=True) or set()
+    return sorted(held - listed)
 
 
 def nse_tail(symbols: list[str], since, until=None, read=None) -> pd.DataFrame | None:

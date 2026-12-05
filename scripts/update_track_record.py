@@ -56,7 +56,7 @@ from src.engine.track_record import (  # noqa: E402
     summary_stats,
 )
 from src.engine import systems  # noqa: E402
-from src.engine.model_record import record_sector_history, record_sector_map  # noqa: E402
+from src.engine.model_record import record_cap, record_sector_map  # noqa: E402
 from src.engine.extra_universe import SYSTEM_750, SYSTEM_1000, SYSTEM_NANO, SYSTEMS  # noqa: E402
 from src.engine.systems import unpriced_members  # noqa: E402,F401  (also read as utr.unpriced_members)
 from src.engine import membership as membership_mod  # noqa: E402
@@ -408,10 +408,10 @@ def main() -> int:
 
     # Every argument of this call goes into the month's evidence bundle (S185).
     run_kwargs = run_backtest_kwargs(cfg)
-    sector_map = record_sector_map(adj_close.columns, system)
-    # The labels in force at each month's signal, before a recorded TradingView change (S264 C10-047);
-    # {} until the first change is recorded, so every month caps under today's map as before.
-    sector_before = record_sector_history(adj_close.columns, system, sector_map)
+    # The labels in force at each month's signal: today's, those before a recorded TradingView change (S264
+    # C10-047; {} until the first), and nano's NSE sector from the January 2027 book (S226), earlier books kept
+    # on the labels they were struck with (model_record.record_cap).
+    sector_map, sector_before = record_cap(adj_close.columns, system, cfg)
     result = run_backtest(
         f"trackrecord_{system}{f'_shadow_{book.key}' if book else ''}_{as_of:%Y%m%d}_{months}",
         adj_close,
@@ -478,6 +478,7 @@ def main() -> int:
         data_as_of=as_of,
         pit_from=pit_from,
         force=args.force,
+        until=systems.last_month(system),
     )
 
     if book is not None and book.breadth_rule:
@@ -522,6 +523,9 @@ def main() -> int:
         ledger.pop("price_basis", None)
     print(f"→ {before} months on file; {len(added)} added, {len(skipped)} "
           f"already frozen")
+    retired = systems.last_month(system)
+    if retired is not None and pd.Period(as_of, freq="M") > retired + 1:
+        print(f"→ {system} was retired after {retired}; no later month is frozen (S198 (e))")
     for key in added:
         e = ledger["months"][key]
         b = e["benchmark"]

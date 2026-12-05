@@ -29,16 +29,25 @@ class Plan:
     weights: pd.Series = field(default_factory=lambda: pd.Series(dtype=float))
 
 
-def system_industry(industry: pd.Series, tv_sector: pd.Series, system: str) -> pd.Series:
+def system_industry(industry: pd.Series, tv_sector: pd.Series, system: str,
+                    nse_sector: pd.Series | None = None) -> pd.Series:
     """The group each stock is read under on a system's pages and in its sector cap. Nano Cap and Combined group by
     TradingView's sector, the list's industry where TradingView has none: NSE's industry names exist only for the
     750, so Combined would mix two taxonomies. The 750 and the 1000 keep NSE's industry (S175). app.py and
-    scripts/s226_measure.py both read it here (S264 C12-031)."""
+    scripts/s226_measure.py both read it here (S264 C12-031).
+
+    `nse_sector`: NSE's sector by row (loaders/nse_classification.sector_map), given by app.py once the book the plan
+    previews caps on it (model_record.nse_cap_since: Nano Cap from the January 2027 book, S226). Nano Cap then groups
+    by it where it names one, as the record does (model_record.record_cap); Combined never does."""
     from src.engine.extra_universe import SYSTEM_COMBINED, SYSTEM_NANO
     if system not in (SYSTEM_NANO, SYSTEM_COMBINED):
         return industry
     tv = tv_sector.fillna("")
-    return tv.where(tv != "", industry)
+    out = tv.where(tv != "", industry)
+    if system == SYSTEM_NANO and nse_sector is not None:
+        nse = nse_sector.fillna("").astype(str)
+        out = nse.where(nse != "", out)
+    return out
 
 
 def plan_rebalance(

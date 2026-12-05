@@ -178,11 +178,27 @@ def system_universe(system: str, base: pd.DataFrame, extra: pd.DataFrame) -> pd.
         core = base[base["Symbol"].astype(str).str.upper().isin(listed)] if listed else base
         return pd.concat([core, nanocap_250(base, extra)], ignore_index=True)
     nano = effective_nano(base, extra)
+    if list_rule() == ULTRA_NANO:
+        nano = outside_nifty_1000(nano)
     if system == xu.SYSTEM_NANO:
         return nano
     if system != xu.SYSTEM_COMBINED:
         return base
     return pd.concat([base, nano], ignore_index=True)
+
+
+def outside_nifty_1000(nano: pd.DataFrame) -> pd.DataFrame:
+    """An Ultra Nano Cap list less the Nifty 1000 of today (S198 (e)).
+
+    The list is built outside the Nifty 1000 on its month-end session; a stock NSE adds to the Nifty 1000 before the
+    next list is ranked there, as the 750 keeps priority over the ₹2,000 Cr list (effective_nano). Without the
+    Nifty 1000 file the list is ranked as built.
+    """
+    n1000 = fetch_nifty_1000_members()
+    if n1000.empty or nano.empty:
+        return nano
+    inside = set(n1000["Symbol"].astype(str).str.upper())
+    return nano[~nano["Symbol"].astype(str).str.upper().isin(inside)].reset_index(drop=True)
 
 
 def split_symbols(system: str, idx_info: pd.DataFrame) -> tuple[list[str], list[str]]:
@@ -260,10 +276,16 @@ def system_market_caps(symbols, nse_path: str | None = None, list_path: str = LI
 
 
 HISTORY_PATH = os.path.join(REPO_DATA_DIR, "nanocap_membership.json")
+ULTRA_NANO = "ultra_nano"   # scripts/build_extra_universe.ULTRA_NANO: the month entry's "rule" from the January 2027 list
+
+
+def list_rule(path: str = HISTORY_PATH) -> str:
+    """The rule the current list was built by: "ultra_nano" from the 30 Dec 2026 list (S198 (e)), else ""."""
+    return membership_summary(path).get("rule", "")
 
 
 def membership_summary(path: str = HISTORY_PATH) -> dict:
-    """The newest month's list: count, the session it came from, and its first day in use."""
+    """The newest month's list: count, the session it came from, its first day in use, and its rule."""
     import json
 
     try:
@@ -276,4 +298,4 @@ def membership_summary(path: str = HISTORY_PATH) -> dict:
     as_of = max(months)
     entry = months[as_of]
     return {"as_of": as_of, "effective_from": entry.get("effective_from"),
-            "count": entry.get("count", len(entry.get("symbols", [])))}
+            "count": entry.get("count", len(entry.get("symbols", []))), "rule": entry.get("rule", "")}

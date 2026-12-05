@@ -65,7 +65,8 @@ def test_the_rule_starts_at_the_30_nov_signal_and_frozen_months_keep_their_finge
             "members_only_scoring_from", "ema_warmup_from",
             "high_rule_from",   # the calendar 52-week high, from the record's go-live signal
             "window_rule_from",  # S211's on-or-before window start, from the January 2027 book's signal
-            "fill_rule_from")   # the January 2027 book's fill day, left out before it too (S264 D2-002)
+            "fill_rule_from",   # the January 2027 book's fill day, left out before it too (S264 D2-002)
+            "nse_sector_cap_from")   # Nano Cap's cap on NSE's sector from the January 2027 book (S226/S198 (e))
     old = {k: v for k, v in cfg.items() if k not in rule}
     for month in ("2026-01", "2026-10", "2026-11"):                # governed by signals before 30 Nov
         assert config_for_month(cfg, month) == old
@@ -76,6 +77,8 @@ def test_the_rule_starts_at_the_30_nov_signal_and_frozen_months_keep_their_finge
     assert dec["ema_warmup_from"] == "2026-11-30"
     assert "window_rule_from" not in dec          # December is signalled on 30 Nov, before S211
     assert "high_rule_from" not in dec or dec["high_rule_from"] <= "2026-11-30"
+    assert "nse_sector_cap_from" not in dec and "fill_rule_from" not in dec       # the December book is frozen as is
+    assert config_for_month(cfg, "2027-01")["nse_sector_cap_from"] == "2027-01"
     assert not hold_cap_on(0.15, "2026-11-30", "2026-10-30")
     assert hold_cap_on(0.15, "2026-11-30", "2026-11-30")
     assert not hold_cap_on(None, "2026-11-30", "2027-01-29")
@@ -139,7 +142,9 @@ def test_a_book_month_rule_governs_the_months_the_engine_applies_it_to():
     the ones after, exactly the books rebalance_calendar.last_session_fill buys on the new rule."""
     from src.engine import rebalance_calendar as rc
     from src.engine.track_record import BOOK_MONTH_KEYS, TRACK_RECORD_CONFIG as cfg, config_for_month
-    assert BOOK_MONTH_KEYS == ("fill_rule_from",)
+    # nse_sector_cap_from is a book month too (S226/S198 (e), 5 Dec 2026): Nano Cap's cap on NSE's sector from the
+    # January 2027 book, so October to December keep the fingerprints they were frozen under.
+    assert set(BOOK_MONTH_KEYS) == {"fill_rule_from", "nse_sector_cap_from"}
     for month in pd.period_range("2026-06", "2027-12", freq="M"):
         assert ("fill_rule_from" in config_for_month(cfg, month)) == rc.last_session_fill(month, cfg["fill_rule_from"])
 
