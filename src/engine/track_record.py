@@ -84,6 +84,13 @@ TRACK_RECORD_CONFIG: dict[str, Any] = {
     # January 2027 carries a fingerprint of its own; from 2027-01, so no frozen month changes (S264 D2-002;
     # owner, 4 Dec 2026).
     "fill_rule_from": rebalance_calendar.LAST_SESSION_FILL_FROM,
+    # S211's window rule: a return window opens on the last session ON OR BEFORE the date it reaches back
+    # to (it was the first session on or after), for the record from the January 2027 book (owner, 23 Nov
+    # 2026: "from December we can monitor and from Jan onwards records are straight"). That book is ranked
+    # at the 30 Dec close under S245, so the rule starts at that signal. Forward-dated: a replay of a month
+    # signalled earlier keeps the rule it was struck under. The live Screener and the research Backtest use
+    # on or before throughout.
+    "window_rule_from": "2026-12-30",
     # Six-monthly reset (owner, 8 Nov 2026: "6 monthly reset final", after TODO
     # S111's tests of four rules with a tax estimate: Nifty 500 2010-26 after
     # tax, monthly reset 15.41% a year, six-monthly 15.30%, the owner's fixed
@@ -398,6 +405,7 @@ def run_backtest_kwargs(cfg: dict[str, Any]) -> dict[str, Any]:
         "members_only_scoring_from": cfg.get("members_only_scoring_from"),
         "ema_warmup_from": cfg.get("ema_warmup_from"),
         "high_rule_from": cfg.get("high_rule_from"),
+        "window_rule_from": cfg.get("window_rule_from"),
         # A config without the key (a shadow typed out, an old bundle's) runs on the engine's own default.
         "fill_rule_from": cfg.get("fill_rule_from", rebalance_calendar.LAST_SESSION_FILL_FROM),
         "hold_cap": cfg.get("hold_cap"),
@@ -428,7 +436,8 @@ def config_fingerprint(**params: Any) -> str:
 
 # Rules that start on a signal date. A month governed by an earlier signal was
 # not struck under them, so they are left out of that month's fingerprint.
-FORWARD_DATED_KEYS = ("members_only_scoring_from", "hold_cap_from", "ema_warmup_from", "high_rule_from")
+FORWARD_DATED_KEYS = ("members_only_scoring_from", "hold_cap_from", "ema_warmup_from", "high_rule_from",
+                      "window_rule_from")
 # Settings that exist only with a forward-dated rule: left out with it.
 FORWARD_DATED_COMPANIONS = {"hold_cap_from": ("hold_cap", "buy_size", "weight_reset_months")}
 # Rules that start with a book month ("2027-01": the January 2027 book and every one after it), as

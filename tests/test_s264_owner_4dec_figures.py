@@ -98,9 +98,10 @@ def test_january_2027_has_a_fingerprint_of_its_own_and_no_earlier_month_moves():
     bare = {k: v for k, v in cfg.items() if k != "fill_rule_from"}
     for month in pd.period_range("2024-01", "2026-12", freq="M"):
         assert fp(cfg, month) == fp(bare, month), month
-    # Measured 4 Dec 2026: November 4cc739e503d7 and December 5970eb248f0e as before; January on cafa9ea7e08c.
+    # Measured 4 Dec 2026: November 4cc739e503d7 and December 5970eb248f0e as before; January on cafa9ea7e08c,
+    # and on 9d5a0063b7a4 since S211's window rule joined it (window_rule_from, from the 30 Dec signal).
     assert (fp(cfg, "2026-11"), fp(cfg, "2026-12")) == ("4cc739e503d7", "5970eb248f0e")
-    assert fp(cfg, "2027-01") == fp(cfg, "2027-02") == "cafa9ea7e08c" != fp(bare, "2027-01")
+    assert fp(cfg, "2027-01") == fp(cfg, "2027-02") == "9d5a0063b7a4" != fp(bare, "2027-01")
 
 
 def test_after_tax_takes_the_callers_fill_rule_over_the_records():

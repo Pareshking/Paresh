@@ -60,7 +60,8 @@ def periods(book: pd.Series, market: pd.Series, mom: pd.Series, as_of: pd.Timest
     start, end = b.index[0], b.index[-1]
     days = b.index
     fy0 = pd.Timestamp(year=end.year if end.month >= 4 else end.year - 1, month=3, day=31)
-    rows = [("Today", days[-2]), ("1 week", days[max(0, len(days) - 6)]),
+    # "1 week" by the date, 7 days back, on or before, like every other window (S211; was 5 sessions).
+    rows = [("Today", days[-2]), ("1 week", end - pd.DateOffset(days=7)),
             ("Month so far", (end.to_period("M") - 1).to_timestamp(how="end").normalize()),
             ("1 month", end - pd.DateOffset(months=1)), ("3 months", end - pd.DateOffset(months=3)),
             ("6 months", end - pd.DateOffset(months=6)),
@@ -198,7 +199,8 @@ def risk(book: pd.Series, market: pd.Series) -> list[Risk]:
     start, end = b.index[0], b.index[-1]
     out = [_risk(b, m, f"Since {start + pd.Timedelta(days=1):%-d %b %Y}")]
     if has_year(b):
-        t = end - pd.DateOffset(years=1)
+        # Opens on the last session on or before the date a year back, as the returns do (S211).
+        t = b.index[b.index <= end - pd.DateOffset(years=1)][-1]
         out.append(_risk(b.loc[t:], m.loc[t:], "Last 12 months"))
         for y in sorted(set(b.index.year)):
             yb = b.loc[pd.Timestamp(year=y - 1, month=12, day=31):pd.Timestamp(year=y, month=12, day=31)]

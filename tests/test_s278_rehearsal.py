@@ -264,8 +264,16 @@ def test_each_change_is_switched_off_on_its_one_line():
         text = (ROOT / rel).read_text(encoding="utf-8")
         assert text.count(line) == 1, f"{rel}: the off run edits {line!r}, which is not there exactly once"
         off = rj.switch_off(text, line)
-        assert line.replace("2027", rj.OFF_YEAR) in off and line not in off
+        assert rj.moved(line) in off and line not in off and rj.OFF_YEAR in rj.moved(line)
         assert off.count("\n") == text.count("\n")
+
+
+def test_an_off_run_moves_the_year_and_names_the_constant_or_config_key():
+    assert rj.moved('X_FROM = "2027-01"') == 'X_FROM = "2099-01"'
+    assert rj.moved('    "window_rule_from": "2026-12-30",') == '    "window_rule_from": "2099-12-30",'
+    assert rj.constant('SWITCH_BOOK = pd.Timestamp("2027-01-01")') == "SWITCH_BOOK"
+    assert rj.constant('    "window_rule_from": "2026-12-30",') == "window_rule_from"
+    assert set(rj.CHANGES) == {"s245", "whole_share", "s198e", "s211"}
 
 
 def test_switching_off_a_line_that_is_missing_or_doubled_stops():

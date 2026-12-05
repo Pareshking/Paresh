@@ -87,6 +87,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -133,6 +134,7 @@ CHANGES = {
     "s245": ("src/engine/rebalance_calendar.py", 'LAST_SESSION_FILL_FROM = "2027-01"'),
     "whole_share": ("src/engine/book_accounting.py", 'WHOLE_SHARE_TOLERANCE_FROM = "2027-01"'),
     "s198e": ("src/engine/ultra_nano.py", 'SWITCH_BOOK = pd.Timestamp("2027-01-01")'),
+    "s211": ("src/engine/track_record.py", '"window_rule_from": "2026-12-30",'),
 }
 OFF_YEAR = "2099"
 SYSTEM_KEYS = ("750", "nano", "1000", "combined")
@@ -570,13 +572,23 @@ def status(sandbox: Path, session: str) -> int:
     return 1 if behind else 0
 
 
+def moved(line: str) -> str:
+    """`line` with its year (the first 20xx in it) moved to OFF_YEAR: S211's rule starts at the 30 Dec 2026 signal."""
+    return re.sub(r"\b20\d\d\b", OFF_YEAR, line, count=1)
+
+
+def constant(line: str) -> str:
+    """The name a CHANGES line sets: `NAME = ...`, or a config key `"key": ...`."""
+    return line.split(" = ")[0].strip() if " = " in line else line.split(":")[0].strip().strip('"')
+
+
 def switch_off(text: str, line: str) -> str:
-    """`text` with `line`'s 2027 moved to OFF_YEAR. Stops unless `line` occurs exactly once, so a change whose line
+    """`text` with `line`'s year moved to OFF_YEAR. Stops unless `line` occurs exactly once, so a change whose line
     has moved or been copied is not silently left on."""
     n = text.count(line)
     if n != 1:
         raise SystemExit(f"expected one {line!r}, found {n}: the change's line has moved; update CHANGES")
-    return text.replace(line, line.replace("2027", OFF_YEAR))
+    return text.replace(line, moved(line))
 
 
 def readers(root: Path, name: str, defined_in: str) -> list[str]:
@@ -608,8 +620,8 @@ def off(sandbox: Path, change: str, dest: Path) -> int:
     p.write_text(switch_off(p.read_text(encoding="utf-8"), line), encoding="utf-8")
     with (dest / MARKER).open("a", encoding="utf-8") as fh:
         fh.write(f"off: {change}, {rel}: {line} moved to {OFF_YEAR}; data/ and serve/ copied from {sandbox}\n")
-    used = readers(dest, line.split(" = ")[0], rel)
-    print(f"  {change} off in {dest}: {rel}: {line.replace('2027', OFF_YEAR)}")
+    used = readers(dest, constant(line), rel)
+    print(f"  {change} off in {dest}: {rel}: {moved(line)}")
     print(f"  used in {len(used)} file(s){': ' + ', '.join(used) if used else ''}"
           + ("" if used else "; nothing uses it, so this off run cannot differ yet"))
     return 0

@@ -79,8 +79,8 @@ CLAUDE.md first. In addition:
 - #747: S254, Configuration's file table.
 
 **Open PRs:**
-- **#638** (S211, draft; the coordinating session's): merge only after the 1 Dec fill **and** the owner's explicit
-  yes. 659 of 750 published ranks move.
+- **#638** (S211, draft; the coordinating session's): superseded by its rebuild on 5 Dec main, which rides the S264
+  batch PR (owner's typed "Yes", 5 Dec); close #638 once that PR merges.
 - **#607** (S187): parked by the owner.
 - **#746** (Dependabot: boto3 1.44.13, pyyaml): validate fails at the R2 step because Dependabot runs get no R2 keys
   (log: "Secret source: Dependabot", R2_* empty). The fix is the owner's Dependabot secrets (TODO S209).
@@ -114,8 +114,8 @@ this repository's scheduled runs 4-9 h late, in cron order.
 
 The open items only. Each is typed in the session named.
 
-1. **#638 (S211), in the S264 session** (owner, 5 Dec: "Yes, but show me first"): rebuilt on today's main, the rank changes
-   shown on live data, merged only after the owner's yes; target ~10 Dec (TODO S211, S278).
+1. **#638 (S211): answered 5 Dec**, typed in the S264 session: "Yes", after the rank changes on live data (the 750 moves on 16
+   of 24 sessions since 2 Nov; the January book is the same under either rule). Merged with the S264 batch (TODO S211).
 2. **Portfolio shadow-returns table (S243), in the RS session.** The owner asked "Wasn't it failed the back test?".
    - Answered 1 Dec: yes, RS and Supertrend failed.
      - The best Supertrend gate (10,3) gained +1.85 pts a year, but only +0.33 in 2018-26.
@@ -245,8 +245,8 @@ The coordinating session's scheduled tasks:
 
 ## Queue
 
-**Launch on 1 Jan 2027 (TODO S278, owner 5 Dec), before everything below:** S198 (a) 5 Dec; #638 shown, merged on yes by
-~10 Dec; S198 (c), S197's daily part, S137 by 15 Dec; S198 (e) by 18 Dec; rehearsal 1 ~18 Dec; code freeze and rehearsal 2 on
+**Launch on 1 Jan 2027 (TODO S278, owner 5 Dec), before everything below:** S198 (a) 5 Dec; #638 answered "Yes" 5 Dec, merged
+with the S264 batch; S198 (c), S197's daily part, S137 by 15 Dec; S198 (e) by 18 Dec; rehearsal 1 ~18 Dec; code freeze and rehearsal 2 on
 24 Dec; on 31 Dec ~20:00 IST the S264 session dispatches the sync and the signal. S245 (built #734): the January book is ranked at the 30 Dec close and bought at the 31 Dec close, so its buy list must be live
 before 15:30 IST on 31 Dec (my first 5 Dec question on it was from a stale row; asked again, owner 5 Dec: "Yes", keep the 1 Dec rule). Research and
 feature rows wait until after launch.

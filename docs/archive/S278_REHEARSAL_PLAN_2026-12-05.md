@@ -135,8 +135,10 @@ What the harness still does not do:
   again. Harmless; left.
 - **The Backtest reference's date.** The Configuration page dates it by its build, so it reads the night's date (30
   Dec), where the real Sunday run builds it on 27 Dec. Its prices end at 24 Dec, as the Sunday run's would.
-- **The off runs of S198 (e), #638 and S226's cap** wait for their code. Today `off --change s198e` moves a constant
-  only the Screener's list label reads. Once S198 (e) PR 2 is in, run `night` on that copy before `books`: the change
+- **The off runs of S198 (e) and S226's cap** wait for their code. Today `off --change s198e` moves a constant
+  only the Screener's list label reads. #638 is in (5 Dec): `off --change s211` moves `window_rule_from` to 2099, so
+  every month replays on the old window start; rehearsal 1 runs it, and it should change no January name (the 30 Dec
+  signal's five window dates are sessions). Once S198 (e) PR 2 is in, run `night` on that copy before `books`: the change
   moves Nano's universe, which the copied ranking tables hold.
 
 ### The off runs: the commands (tried on 5 Dec, 1 Jan sandbox)

@@ -83,21 +83,20 @@ def test_total_market_window_returns_agree_on_indices_dashboard_portfolio_and_se
         _one([indices, dashboard, size_table, portfolio, sectors])
 
 
-def test_the_stock_page_starts_its_market_window_on_or_after_the_date_as_decided():
-    """STOCK_REQUIREMENTS row 29 (approved 23 Nov 2026, mock-up v2) and S193 A9: the stock page's
-    Nifty Total Market covers the stock's own sessions, from the first session on or after the date
-    back (`calendar_start_positions`); every other page reads the close on or before it. The two
-    agree when the date back is a session and differ when it is a holiday (20 Oct 2026)."""
+def test_the_stock_page_starts_its_market_window_on_or_before_the_date_like_every_page():
+    """STOCK_REQUIREMENTS row 29 and S193 A9, under S211 (owner, 23 Nov 2026: "on or before, everywhere"): the
+    stock page's Nifty Total Market covers the stock's own sessions, which open on the last session on or before
+    the date back (`calendar_start_positions`), as every other page reads it. 1M back from 20 Nov is 20 Oct, a
+    holiday: the stock page opened on 21 Oct before S211 and on 19 Oct now, as Indices and the Dashboard do."""
     tm = _total_market()
     idx = tm.index
     assert pd.Timestamp("2026-10-20") not in idx                    # 1M back from 20 Nov: a holiday
     row = pd.Series({f"{m}M Return": 0.05 for m in sl.PERIODS})
     rank_df = pd.DataFrame([row])
     ws = {w.months: w for w in sl.windows(row, rank_df, idx, tm)}
-    assert ws[1].start == pd.Timestamp("2026-10-21")                # on or after
-    others = ip.ret(tm, 1, AS_OF)                                    # from 19 Oct, on or before
-    assert ws[1].market * 100 != pytest.approx(others, abs=1e-6)
-    assert ws[1].market * 100 == pytest.approx(di.window_return(tm, pd.Timestamp("2026-10-21"), AS_OF, as_percent=True))
+    assert ws[1].start == pd.Timestamp("2026-10-19")                # on or before
+    _one([ws[1].market * 100, ip.ret(tm, 1, AS_OF),
+          di.window_return(tm, pd.Timestamp("2026-10-19"), AS_OF, as_percent=True)])
     for m in (3, 6, 12):                                             # 20 Aug, 20 May, 20 Nov: sessions
         assert AS_OF - pd.DateOffset(months=m) in idx
         _one([ws[m].market * 100, ip.ret(tm, m, AS_OF), di.window_return(tm, AS_OF - pd.DateOffset(months=m), AS_OF, as_percent=True)])
