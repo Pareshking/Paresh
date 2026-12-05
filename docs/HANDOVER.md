@@ -226,6 +226,9 @@ The coordinating session's scheduled tasks:
 | 5 Dec 17:30 | S185: November bundle replays (done 5 Dec from the 2 Dec log; S185 ticked) | `trig_01Ui6ohXqWkJFQgYrdEGXwS8` |
 | 8 Dec 11:37 | S198 (c) and (e) PR 1: the band's first night (daily_sync "ULTRA NANO BAND built", screener_sync "Ultra Nano band (S198 c)"), then PR 1 measured on the store with that band folded in, and PR 1 + PR 2 opened as one PR if S198 (a) passed. Replaces `trig_01WgA3QRFFJEBZWio4gmFkTv` (paused 5 Dec: its prompt still said to build a separate store, and it can be edited only from its own session) | `trig_01PNRj8D69XnVGgutP8ufw8U` |
 | 15 Dec 11:07 | S137: NSE's 2027 holidays | `trig_018zRKdbJGUanNUj6Mon9Mqm` |
+| 24 Dec 10:07 | S278: code freeze, rehearsal 2, both nights' dispatch path dry-run (S264 session) | `trig_01AedwmvaVnfUqebdEYsJTkf` |
+| 30 Dec 22:35 | S278: the signal night: dispatch screener_sync (daily_sync follows), January list live by ~23:40 (S264 session; owner 5 Dec) | `trig_013tGKwz2BhbSotszDAKkkSz` |
+| 31 Dec 22:35 | S278: the launch night: the same dispatch, January's book filled at the 31 Dec close (S264 session) | `trig_012zpBJFKw7TFaqDMT6iphws` |
 | 2 Jan 09:13 | Shadow books: first month | `trig_01VkbjLtSj5n5MJknR5MUaiC` |
 | 4 Jan 11:13 | January: S227 rename, sector switch, Tata Q3 check | `trig_012ZMSZqoHeHrMubAN82ZnQf` |
 | 2 Feb 11:07 | S220: Backtest speed | `trig_011qUT53QeKWiBRVMtbdRUT3` |
@@ -247,7 +250,7 @@ The coordinating session's scheduled tasks:
 
 **Launch on 1 Jan 2027 (TODO S278, owner 5 Dec), before everything below:** S198 (a) 5 Dec; #638 answered "Yes" 5 Dec, merged
 with the S264 batch; S198 (c), S197's daily part, S137 by 15 Dec; S198 (e) by 18 Dec; rehearsal 1 ~18 Dec; code freeze and rehearsal 2 on
-24 Dec; on 31 Dec from 22:35 IST the S264 session dispatches the sync and the signal (not earlier: the Screener sync keeps no close of the day before 22:30 IST, `sync_screener._drop_unsettled`). S245 (built #734): the January book is ranked at the 30 Dec close and bought at the 31 Dec close, so its buy list must be live
+24 Dec; on 30 Dec and 31 Dec at 22:35 IST the S264 session dispatches the sync, from scheduled tasks (owner 5 Dec, on 30 Dec: "I would suggest implement it right now"; not earlier: the Screener sync keeps no close of the day before 22:30 IST, `sync_screener._drop_unsettled`). S245 (built #734): the January book is ranked at the 30 Dec close and bought at the 31 Dec close, so its buy list must be live
 before 15:30 IST on 31 Dec (my first 5 Dec question on it was from a stale row; asked again, owner 5 Dec: "Yes", keep the 1 Dec rule). Research and
 feature rows wait until after launch.
 
