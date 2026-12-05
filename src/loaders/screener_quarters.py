@@ -1,8 +1,9 @@
 """Quarterly sales and net profit from a Screener.in company page (S171 part 2).
 
 Not research only any more: scripts/screener_earnings.py (weekly, screener_earnings.yml) reads
-pages with it into data/reference/screener_quarters.csv, which src/engine/earnings_review.py
-serves to the Indices page's Earnings section and the Stock page's results table.
+pages with it into data/reference/screener_quarters.csv and, added up over each index's members,
+data/reference/screener_earnings.csv; src/engine/earnings_review.py serves the first to the Stock
+page's results table and the second to the Indices page's Earnings section.
 
 A company page (https://www.screener.in/company/TCS/consolidated/) carries a "Quarterly Results"
 card, ``<section id="quarters">``: one column per quarter (``data-date-key="2026-09-30"``, header
@@ -13,6 +14,14 @@ interest is taken out). The sub-heading under the title names the basis, "Consol
 "Standalone". A /consolidated/ page with no consolidated figure for a quarter shows the
 standalone one and marks its header "Sep 2024 (S)"; a page with only such columns has no
 "Consolidated" in its sub-heading. Each quarter therefore carries its own basis.
+
+A sub-heading that names no basis ("Figures in Rs. Crores") is the page of a company with no
+consolidated accounts: on /company/ABBOTINDIA/consolidated/ every column is marked (S), and on
+/company/ABBOTINDIA/ none is, both standalone figures (read 5 Dec 2026). The plain page of a company
+that has both says "Standalone Figures ... / View Consolidated" (TCS, the same day). An unmarked
+quarter on a page naming no basis is therefore filed as "standalone", not "" (S264 C02-033, round
+30): "" there would file known standalone figures as unknown, and a blank basis read back from the
+CSV is NaN, which the year-on-year pairing (`!=`) never matches.
 
 "Other Income +" and the tax row (Tax, in %) are read too, and for the Stock page's results table
 "Operating Profit" ("Financing Profit" for banks), "Profit before tax" and "EPS in Rs": the profit measure without other income (S171) takes
@@ -46,9 +55,9 @@ _NUMBER = re.compile(r"^-?\d+(\.\d+)?$")
 
 @dataclass
 class Quarters:
-    basis: str                                   # "consolidated" | "standalone" | "" (not stated)
+    basis: str                                   # the page's sub-heading: "consolidated" | "standalone" | "" (not stated)
     # Each row's own "basis" is never "": a quarter on a page that states no basis is filed as
-    # "standalone" (parse_quarters). Whether "" should be kept for it is open (S264 C02-033).
+    # "standalone" (parse_quarters), as such a page is a standalone-only company's (module docstring).
     sales_label: str                             # "Sales" or "Revenue", as the page names the row
     rows: dict[str, dict] = field(default_factory=dict)   # "2026-09-30" -> {sales, net_profit, basis}
 
