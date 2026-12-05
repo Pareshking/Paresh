@@ -84,7 +84,7 @@ Move every switch date back one month (2027-01 to 2026-12) and run on November's
 
 ## Code to add before the 24 Dec freeze
 
-1. `update_track_record --archive-dir DIR`. It writes each bundle to a local folder through the existing `_archive_months(publisher=...)` hook (`update_track_record.py:160`) and records its sha256 as `freeze_revision`. The replay can then check it with `--bundle`.
+1. **Built 5 Dec.** `update_track_record --archive-dir DIR` (`freeze_bundle.local_publisher`; three tests in `tests/test_freeze_bundle.py`, one of them a freeze into a folder that the replay then passes). It writes each bundle to a local folder through the existing `_archive_months(publisher=...)` hook (`update_track_record.py:160`) and records its sha256 as `freeze_revision`. The replay can then check it with `--bundle`.
    - `--no-archive` is not enough: it leaves no `freeze_revision`, and the replay fails that row (`replay_frozen_month.py:75-76`).
    - A test checks that no workflow passes the flag.
 2. `scripts/rehearse_january.py`. It does three jobs:

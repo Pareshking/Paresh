@@ -317,6 +317,23 @@ def publish(data: bytes, *, system: str, month: str, code_sha: str, workdir: Pat
                       release_tag="none", as_of=month)
 
 
+def local_publisher(directory: Path | str):
+    """A publisher that writes each bundle to `directory`, not R2 (S278's rehearsals, in a sandbox checkout).
+
+    It returns the bundle's sha256, as `publish` does, so the ledger row names it and
+    `replay_frozen_month --bundle <directory>/freeze_<system>_<month>.zip` checks it.
+    Never used by a scheduled job (tests/test_freeze_bundle.py reads every workflow).
+    """
+    directory = Path(directory)
+
+    def _publish(data: bytes, *, system: str, month: str, code_sha: str, workdir: Path) -> str:
+        directory.mkdir(parents=True, exist_ok=True)
+        (directory / f"freeze_{system}_{month}.zip").write_bytes(data)
+        return _sha(data)
+
+    return _publish
+
+
 def fetch(system: str, month: str) -> bytes:
     """The current bundle of `system`'s `month` from R2. Raises when there is none."""
     from src.storage.r2 import R2Archive, R2Config
