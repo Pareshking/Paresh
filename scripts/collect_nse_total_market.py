@@ -10,9 +10,11 @@ Market with the shorter history), which needs every session, not the weekly rows
 before 2025.
 
 Writes data/nse_total_market.csv (date, close), adding only sessions it does not have. It asks only for days NSE can
-have traded (src/loaders/nse_calendar.py: not a weekend, a fixed holiday or one of NSE's published holidays), from
-the index's launch, and every day NSE's index history holds; before S264 C11-007 it asked again every night for
-each weekday it had no row for since 1 Oct 2021, holidays and the nine sessions before the launch included.
+have traded (src/loaders/nse_calendar.py: not a weekend, a fixed holiday or one of NSE's published holidays; for the
+years before NSE's list, 2021-2025, not a weekday that neither NSE's index history nor data/benchmarks.csv holds),
+from the index's launch, and every day NSE's index history holds; before S264 C11-007 it asked again every night for
+each weekday it had no row for since 1 Oct 2021, holidays and the nine sessions before the launch included (84
+requests on 3 Dec 2026, 43 after round 21, none after round 30).
 
 A day whose fetch fails (a timeout, a refused connection, a file that cannot be read) is a warning naming the day,
 and the other days are still fetched and written; that day is asked for again on the next run. A missing file or
@@ -52,18 +54,43 @@ TOLERANCE = 0.0005
 # NSE's own index history: its weekend rows are NSE's special sessions (Muhurat, budget-day Saturdays, the
 # 2024 drills), which a weekday calendar never asks for (S163, 24 Nov 2026: 7 missing, 12 Nov 2023 to 8 Nov 2026).
 HISTORY = ROOT / "data" / "nse_indices_history.parquet"
+# The Nifty 500's closes from 1999, one row a session from NSE, SS, Kaggle or Screener (build_benchmarks.py).
+BENCHMARKS = ROOT / "data" / "benchmarks.csv"
 
 
-def sessions_to_try(first: date, last: date, history: Path = HISTORY) -> list[pd.Timestamp]:
-    """Every weekday from `first` to `last` that NSE can have traded (nse_calendar.not_a_session: not a fixed or a
-    published holiday), and every day NSE's index history holds a session on, a holiday's Muhurat included."""
-    from src.loaders.nse_calendar import not_a_session
-    days = {d for d in pd.bdate_range(first, last) if not not_a_session(d)}
+def _dates(read) -> set[pd.Timestamp]:
     try:
-        held = pd.to_datetime(pd.read_parquet(history, columns=["date"])["date"]).dt.normalize()
+        return set(pd.to_datetime(read()["date"]).dt.normalize())
     except (OSError, ValueError, KeyError):
-        held = pd.Series([], dtype="datetime64[ns]")
-    days |= {d for d in held.unique() if pd.Timestamp(first) <= d <= pd.Timestamp(last)}
+        return set()
+
+
+def closed_by_record(first: date, last: date, held: set[pd.Timestamp],
+                     benchmarks: Path = BENCHMARKS) -> set[pd.Timestamp]:
+    """Weekdays NSE's holiday list cannot rule out, because data/reference/nse/holidays.csv does not cover their year
+    (it lists 2026's only), that no record holds a session on: inside the span of NSE's index history (`held`),
+    neither that history nor data/benchmarks.csv has the day. NSE's archive has no file for such a day, so asking
+    again every night only cost a request: 43 a night on 4 Dec 2026, each a 2021-2025 holiday (Diwali, Holi,
+    Good Friday, the 2024 election days). A day another source holds (a gap in NSE's history on a real session) is
+    still asked for. Empty when either record cannot be read, so nothing is skipped on a guess."""
+    from src.loaders.nse_calendar import covers
+    bench = _dates(lambda: pd.read_csv(benchmarks, usecols=["date"]))
+    if not held or not bench:
+        return set()
+    start, end = max(pd.Timestamp(first), min(held)), min(pd.Timestamp(last), max(held))
+    return {d for d in pd.bdate_range(start, end) if not covers(d.year) and d not in held and d not in bench}
+
+
+def sessions_to_try(first: date, last: date, history: Path = HISTORY,
+                    benchmarks: Path = BENCHMARKS) -> list[pd.Timestamp]:
+    """Every weekday from `first` to `last` that NSE can have traded (nse_calendar.not_a_session: not a fixed or a
+    published holiday; for a year NSE's list does not cover, not a day no record holds, `closed_by_record`), and
+    every day NSE's index history holds a session on, a holiday's Muhurat included."""
+    from src.loaders.nse_calendar import not_a_session
+    held = _dates(lambda: pd.read_parquet(history, columns=["date"]))
+    closed = closed_by_record(first, last, held, benchmarks)
+    days = {d for d in pd.bdate_range(first, last) if not not_a_session(d) and d not in closed}
+    days |= {d for d in held if pd.Timestamp(first) <= d <= pd.Timestamp(last)}
     return sorted(days)
 
 
