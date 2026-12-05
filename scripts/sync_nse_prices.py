@@ -230,7 +230,8 @@ def merge_sessions(closes: pd.DataFrame, actions: pd.DataFrame, prices: pd.DataF
                    new_actions: pd.DataFrame, notes: dict) -> tuple[pd.DataFrame, pd.DataFrame, int]:
     """(closes, actions, sessions appended): the committed file plus newly read sessions.
 
-    Sessions already on file keep their stored closes; only dates not yet there are added.
+    Sessions already on file keep their stored closes; a blank on file is filled from the re-read, and dates not
+    yet there are added (S276).
     """
     wide = na.wide(prices)["close"]
     wide.index = pd.DatetimeIndex(wide.index)
@@ -239,8 +240,9 @@ def merge_sessions(closes: pd.DataFrame, actions: pd.DataFrame, prices: pd.DataF
     # keeps the closes a past month's book or replay was priced on. needed() is read once: a second call with
     # nifty_1000=True, intersected with this one, added nothing for two more index-list loads (S264 C07-033).
     cols = sorted(set(closes.columns) | (set(needed(notes)) & set(wide.columns)))
-    merged = pd.concat([closes.reindex(columns=cols), wide.reindex(columns=cols)]).sort_index()
-    merged = merged[~merged.index.duplicated(keep="first")]
+    # Stored closes win, whatever the order (S276): concat + sort_index + keep="first" left the winner to an unstable
+    # sort, which let the re-read replace a stored close on about half the overlapping dates.
+    merged = closes.reindex(columns=cols).combine_first(wide.reindex(columns=cols)).sort_index()
     acts = pd.concat([actions, keep_actions(new_actions, set(cols))], ignore_index=True)
     acts = acts.drop_duplicates(subset=["symbol", "series", "kind", "ex_date", "purpose"]).reset_index(drop=True)
     return merged, acts, int(len(merged) - len(closes))
@@ -411,6 +413,14 @@ def fill_short(raw_pack: Path) -> int:
     return refresh()
 
 
+def presence(read: pd.DataFrame, stored: pd.DataFrame) -> tuple[int, int]:
+    """(on file but blank in the read, blank on file but in the read): a value against a blank is a disagreement
+    too, which a difference of closes cannot see (S276)."""
+    read, stored = read.reindex_like(stored), stored
+    return (int((stored.notna() & read.isna()).to_numpy().sum()),
+            int((stored.isna() & read.notna()).to_numpy().sum()))
+
+
 def rehearse_append(sessions: int = 5) -> int:
     """Run the real append path on a copy of the file with its last sessions cut off.
 
@@ -444,11 +454,12 @@ def rehearse_append(sessions: int = 5) -> int:
     merged, _acts, added = merge_sessions(trimmed, actions, prices, new_actions, notes)
     back = merged.reindex(index=cut, columns=closes.columns)
     off = int(((back - closes.loc[cut]).abs().stack() > 0.01).sum())
+    lost, gained = presence(back, closes.loc[cut])
     behind = [str(d.date()) for d in closes.index[-3:] if d.date() not in r2]
     print(f"rehearsal: cut {len(cut)} sessions ({cut[0]:%Y-%m-%d} to {cut[-1]:%Y-%m-%d}), re-read from R2, "
-          f"{added} appended, {off} closes differ from the committed file; "
-          f"committed but not yet on R2: {behind or 'none'}")
-    return 0 if (added == len(cut) and off == 0) else 1
+          f"{added} appended, {off} closes differ from the committed file, {lost} on file but blank in the "
+          f"re-read, {gained} blank on file but in the re-read; committed but not yet on R2: {behind or 'none'}")
+    return 0 if (added == len(cut) and off == 0 and lost == 0 and gained == 0) else 1
 
 
 def verify_r2(days: int = 10) -> int:
@@ -475,10 +486,13 @@ def verify_r2(days: int = 10) -> int:
     diff = (both - closes.loc[tail, cols]).abs()
     off = int((diff.stack() > 0.01).sum()) if len(cols) else -1
     missing = [str(d.date()) for d in tail if d not in wide.index]
+    # Only the sessions R2 holds: a whole missing session is reported as such, not as blank cells.
+    on_r2 = [d for d in tail if d in wide.index]
+    lost, gained = presence(both.loc[on_r2], closes.loc[on_r2, cols]) if len(cols) else (0, 0)
     print(f"R2 read: {len(wide)} of the last {len(tail)} sessions on file, {len(cols)} symbols, "
-          f"{off} closes differ by more than 0.01; sessions missing on R2: {missing or 'none'}; "
-          f"unreadable: {bad or 'none'}")
-    return 0 if (off == 0 and not missing and not bad) else 1
+          f"{off} closes differ by more than 0.01, {lost} on file but not on R2, {gained} on R2 but blank on file; "
+          f"sessions missing on R2: {missing or 'none'}; unreadable: {bad or 'none'}")
+    return 0 if (off == 0 and lost == 0 and gained == 0 and not missing and not bad) else 1
 
 
 def main() -> int:
