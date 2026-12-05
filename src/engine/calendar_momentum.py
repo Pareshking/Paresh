@@ -3,7 +3,8 @@
 The screener's 1M/3M/6M/9M/12M horizons are calendar periods, not fixed
 trading-row windows. For each observation date, the start target is that date
 minus the requested calendar period and the actual start observation is the
-first available market date on or after that target.
+last market date on or before that target (S211; before 5 Dec 2026 the first
+on or after, which a replay of a month struck under it still uses).
 """
 
 from __future__ import annotations

@@ -183,14 +183,15 @@ const roHtml=(r,i)=>`<span class="d">${i==null?'Latest · ':''}${r.date}</span>`
 
 function chips(card, onPick){ card.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{ card.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b)); onPick(+b.dataset.range); })); }
 /* The range a chart opens on (S193 H): spec.range {default, why, chips}, written by dash_charts.with_range.
-   A label is "3M", "12M", "3Y" or "all"; its first session is the first on or after the date that many months
-   before the last (pandas' DateOffset: 31 Aug less 6 months is 28 Feb), as stock_chart.window. The frame is
+   A label is "3M", "12M", "3Y" or "all"; its first session is the last on or before the date that many months
+   before the last (pandas' DateOffset: 31 Aug less 6 months is 28 Feb), as stock_chart.window and every return
+   window (S211, GLOSSARY 15). A series shorter than the range draws from its first session. The frame is
    marked with what it drew, which scripts/layout_audit.mjs checks against the stated default. */
 const monthsOf = l => { const m = /^(\d+)([MY])$/i.exec(String(l)); return m ? (+m[1]) * (m[2].toUpperCase() === 'Y' ? 12 : 1) : 0; };
 const monthsBack = (iso, n) => { const [y, m, d] = iso.split('-').map(Number); let k = (m - 1) - n, yy = y + Math.floor(k / 12); k = ((k % 12) + 12) % 12;
   const dim = new Date(Date.UTC(yy, k + 1, 0)).getUTCDate(); return `${yy}-${String(k + 1).padStart(2, '0')}-${String(Math.min(d, dim)).padStart(2, '0')}`; };
 const startAt = (dates, label) => { const n = monthsOf(label); if (!n || !dates.length) return 0; const from = monthsBack(dates[dates.length - 1], n);
-  const i = dates.findIndex(d => d >= from); return i < 0 ? 0 : i; };
+  let i = 0; while (i + 1 < dates.length && dates[i + 1] <= from) i++; return i; };
 function markRange(card, s, dates, from, shown){
   const r = s.range; if (!r || Array.isArray(r) || !dates || !dates.length) return;
   Object.assign(card.dataset, {rangeDefault: r.default, rangeWhy: r.why, rangeFirst: dates[0], rangeTo: dates[dates.length - 1],

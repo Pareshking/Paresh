@@ -176,12 +176,14 @@ def ranking_ema(close: pd.Series, sessions: pd.Index | None = None) -> pd.Series
 
 
 def window(close: pd.Series, months: int | None) -> pd.Series:
-    """The sessions from the first on or after the date `months` back to the last; every session for None (All)."""
+    """The sessions from the last on or before the date `months` back to the last; every session for None (All).
+    The rule of every return window (S211, GLOSSARY 15), so the relative strength a range's heading prints starts on
+    the session the returns table's window opens on. A stock with less history than the range shows all of it."""
     c = close.dropna()
     if c.empty or months is None:
         return c
-    start = c.index[-1] - pd.DateOffset(months=months)
-    return c[c.index >= start]
+    before = c.index[c.index <= c.index[-1] - pd.DateOffset(months=months)]
+    return c[c.index >= before[-1]] if len(before) else c
 
 
 def relative_strength(close: pd.Series, market: pd.Series | None) -> pd.Series:

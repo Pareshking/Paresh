@@ -79,8 +79,6 @@ CLAUDE.md first. In addition:
 - #747: S254, Configuration's file table.
 
 **Open PRs:**
-- **#638** (S211, draft; the coordinating session's): superseded by its rebuild on 5 Dec main, which rides the S264
-  batch PR (owner's typed "Yes", 5 Dec); close #638 once that PR merges.
 - **#607** (S187): parked by the owner.
 - **#746** (Dependabot: boto3 1.44.13, pyyaml): validate fails at the R2 step because Dependabot runs get no R2 keys
   (log: "Secret source: Dependabot", R2_* empty). The fix is the owner's Dependabot secrets (TODO S209).
@@ -115,7 +113,9 @@ this repository's scheduled runs 4-9 h late, in cron order.
 The open items only. Each is typed in the session named.
 
 1. **#638 (S211): answered 5 Dec**, typed in the S264 session: "Yes", after the rank changes on live data (the 750 moves on 16
-   of 24 sessions since 2 Nov; the January book is the same under either rule). Merged with the S264 batch (TODO S211).
+   of 24 sessions since 2 Nov; the January book is the same under either rule). Merged 5 Dec as dcf726f (#812; Production QA
+   47541841386 and the parity gate green); #638 closed as superseded. Its wording fault (the Guide and the stock page still said
+   "on or after") was fixed alone the same evening (TODO S211).
 2. **Portfolio shadow-returns table (S243), in the RS session.** The owner asked "Wasn't it failed the back test?".
    - Answered 1 Dec: yes, RS and Supertrend failed.
      - The best Supertrend gate (10,3) gained +1.85 pts a year, but only +0.33 in 2018-26.
