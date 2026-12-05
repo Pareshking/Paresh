@@ -81,16 +81,64 @@ class Blocked(RuntimeError):
     """Screener asked us to stop (403, or a 429 that did not clear)."""
 
 
-def parse(page: str) -> dict[str, str] | None:
-    """NSE's four levels from a Screener.in company page; None without a Sector."""
+# From December 2026 the company page links the two industry levels only (S283: the 3 Dec run found none of 33).
+# The Broad Industry link's path still carries the macro and sector codes (/market/IN06/IN0601/IN060101/), and
+# that market page's breadcrumb names them.
+_BROAD = re.compile(r'<a href="(/market/[A-Z]+\d+/[A-Z]+\d+/[A-Z]+\d+/)"[^>]*title="Broad Industry"')
+_CRUMB = re.compile(r'<a href="/market/((?:[A-Z]+\d+/){1,2})">\s*([^<]+?)\s*</a>')
+
+
+def parse(page: str, sectors=None) -> dict[str, str] | None:
+    """NSE's four levels from a Screener.in company page; None without a Sector.
+
+    `sectors(path)` gives {"Macro", "Sector"} for the Broad Industry link's market page (sector_levels), read
+    when the page itself names no Sector."""
     out: dict[str, str] = {}
     for title, name in _LINK.findall(page):
         level = LEVELS.get(html.unescape(title).strip())
         if level and level not in out:
             out[level] = " ".join(html.unescape(name).split())
+    path = broad_industry_path(page) if not out.get("Sector") and sectors is not None else None
+    if path:
+        out = {**sectors(path), **out}
     if not out.get("Sector"):
         return None
     return {level: out.get(level, "") for level in LEVELS.values()}
+
+
+def broad_industry_path(page: str) -> str | None:
+    """The Broad Industry link's market page path on a company page, or None."""
+    found = _BROAD.search(page)
+    return found.group(1) if found else None
+
+
+def crumbs(page: str, path: str) -> dict[str, str]:
+    """{"Macro", "Sector"} from a market page's breadcrumb: only links on `path`'s own branch."""
+    start = page.find('class="breadcrumb')
+    end = page.find("</ul>", start) if start >= 0 else -1
+    if start < 0 or end < 0:
+        return {}
+    codes = path.strip("/").split("/")[1:]          # ["IN06", "IN0601", "IN060101"]
+    out: dict[str, str] = {}
+    for link, name in _CRUMB.findall(page[start:end]):
+        parts = link.strip("/").split("/")
+        level = {1: "Macro", 2: "Sector"}[len(parts)]
+        if parts == codes[:len(parts)] and level not in out:
+            out[level] = " ".join(html.unescape(name).split())
+    return out
+
+
+def sector_levels(path: str, get=requests.get, pause: float = 1.0, cache: dict | None = None) -> dict[str, str]:
+    """{"Macro", "Sector"} for a Broad Industry market page path, read once per sector code; {} when unread."""
+    key = "/".join(path.strip("/").split("/")[1:3])
+    if cache is not None and key in cache:
+        return cache[key]
+    time.sleep(pause)
+    resp = _get(BASE + path, get, pause)
+    out = crumbs(resp.text, path) if resp is not None and resp.status_code == 200 else {}
+    if cache is not None and out.get("Sector"):
+        cache[key] = out
+    return out
 
 
 # ── Who is asked ─────────────────────────────────────────────────────────────
@@ -111,6 +159,21 @@ def universe(lists: dict[str, str] = LISTS, tv_file: str = TV_FILE) -> dict[str,
     if os.path.exists(tv_file):
         for sym in pd.read_csv(tv_file)["Symbol"].astype(str):
             names.setdefault(sym.strip().upper(), "")
+    return names
+
+
+def list_symbols(lists: dict[str, str] = LISTS) -> dict[str, str]:
+    """{symbol: company name} for the momentum lists' stocks, and the ticker each one's prices are filed under
+    where NSE renamed it (nse_identity.price_tickers: SHUKRAMED's are under SHUKRAPHAR, S227). These are the
+    names a ranking, a book and its sector cap read."""
+    names = universe(lists, tv_file="")
+    try:
+        from src.loaders.nse_identity import price_tickers
+        aliases = price_tickers(set(names))
+    except Exception:  # noqa: BLE001  (no reference files: the lists alone)
+        aliases = {}
+    for listed, rec in aliases.items():
+        names.setdefault(str(rec["new_symbol"]).upper(), names.get(listed, ""))
     return names
 
 
@@ -201,8 +264,9 @@ def pick_hit(hits: list[dict], company_id: str | None, name: str) -> str | None:
 
 
 def fetch_one(symbol: str, name: str, ids: dict[str, str], get=requests.get, pause: float = 1.0,
-              today: date | None = None) -> dict | None:
-    """One stock's row, or None when Screener has no classification for it."""
+              today: date | None = None, cache: dict | None = None) -> dict | None:
+    """One stock's row, or None when Screener has no classification for it. `cache` keeps each sector
+    code's names across stocks (sector_levels)."""
     url = PAGE.format(quote(symbol, safe=""))
     resp = _get(url, get, pause)
     if resp is not None and resp.status_code == 404:
@@ -225,7 +289,7 @@ def fetch_one(symbol: str, name: str, ids: dict[str, str], get=requests.get, pau
             resp = _get(url, get, pause)
     if resp is None or resp.status_code != 200:
         return None
-    levels = parse(resp.text)
+    levels = parse(resp.text, lambda path: sector_levels(path, get, pause, cache))
     if not levels:
         return None
     source = url.replace("https://www.", "").replace("/consolidated/", "/")
@@ -289,9 +353,10 @@ def run(symbols: list[str], names: dict[str, str], existing: pd.DataFrame, get=r
     ids = load_ids() if ids is None else ids
     rows, missed, blocked = [], [], False
     frame = existing
+    cache: dict = {}
     for i, sym in enumerate(symbols, 1):
         try:
-            row = fetch_one(sym, names.get(sym, ""), ids, get=get, pause=pause, today=today)
+            row = fetch_one(sym, names.get(sym, ""), ids, get=get, pause=pause, today=today, cache=cache)
         except Blocked as exc:
             print(f"::warning::Screener stopped the run at {sym} ({exc}); keeping {len(rows)} fetched.")
             blocked = True
@@ -314,6 +379,8 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--all", action="store_true", help="ask about every symbol")
     ap.add_argument("--symbols", nargs="+", help="ask about these symbols only")
+    ap.add_argument("--lists-missing", action="store_true",
+                    help="ask only the lists' stocks with no row (nightly, so a joiner has its sector by the signal)")
     ap.add_argument("--max-age-days", type=int, default=MAX_AGE_DAYS)
     ap.add_argument("--limit", type=int, default=0, help="ask at most this many (missing first, then oldest)")
     ap.add_argument("--pause", type=float, default=1.0)
@@ -327,6 +394,10 @@ def main(argv=None) -> int:
     names = universe()
     if args.symbols:
         todo = sorted({s.strip().upper() for s in args.symbols})
+    elif args.lists_missing:
+        names = list_symbols()
+        on_file = set(existing["Symbol"])
+        todo = sorted(s for s in names if s not in on_file)[:args.limit or None]
     else:
         todo = due(existing, names, date.today(), args.max_age_days, everything=args.all, limit=args.limit)
     print(f"{len(names)} symbols listed, {len(existing)} on file, {len(todo)} to ask.")

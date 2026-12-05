@@ -92,6 +92,7 @@ SCREENER_TO_TV = {
     "Services": "Commercial Services",
     "Telecommunication": "Communications",
     "Textiles": "Process Industries",
+    "Utilities": "Utilities",
 }
 
 _SCREENER_FIELD = re.compile(
@@ -134,22 +135,34 @@ def refresh(classification: pd.DataFrame, post=requests.post, chunk: int = 400) 
     return out, changes
 
 
-def parse_screener(html: str) -> tuple[str, str] | None:
-    """(TradingView sector, industry) from a Screener.in company page."""
+def parse_screener(html: str, sectors=None) -> tuple[str, str] | None:
+    """(TradingView sector, industry) from a Screener.in company page.
+
+    The page has named no Sector since December 2026 (S283); `sectors(path)` reads it from the Broad
+    Industry link's market page (nse_classification.sector_levels)."""
+    from scripts.nse_classification import broad_industry_path
+
     fields = dict(_SCREENER_FIELD.findall(html))
-    tv = SCREENER_TO_TV.get((fields.get("Sector") or "").strip())
+    path = broad_industry_path(html) if not fields.get("Sector") and sectors is not None else None
+    if path:
+        fields = {**sectors(path), **fields}
+    # Screener writes "Oil, Gas & Consumable Fuels" and "Media, Entertainment & Publication" with commas.
+    tv = SCREENER_TO_TV.get(" ".join((fields.get("Sector") or "").replace(",", " ").split()))
     if not tv:
         return None
     return tv, (fields.get("Industry") or fields.get("Broad Industry") or tv).strip()
 
 
 def from_screener(symbols: list[str], get=requests.get, pause=1.0) -> dict[str, tuple[str, str]]:
-    out = {}
+    from scripts.nse_classification import Blocked, sector_levels
+
+    out, cache = {}, {}
     for sym in symbols:
         try:
             resp = get(SCREENER_PAGE.format(sym), timeout=30, headers=UA)
-            got = parse_screener(resp.text) if resp.status_code == 200 else None
-        except requests.RequestException:
+            got = parse_screener(resp.text, lambda path: sector_levels(path, get, pause, cache)) \
+                if resp.status_code == 200 else None
+        except (requests.RequestException, Blocked):
             got = None
         if got:
             out[sym] = got

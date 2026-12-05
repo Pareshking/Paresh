@@ -260,6 +260,15 @@ jobs:
           PYTHONPATH: .
         run: python scripts/classify_missing.py || echo "::warning::Sector lookup failed; unknown stocks stay Unclassified."
 
+      # NSE's four levels for a list stock with none on file (scripts/nse_classification.py, read by the Sector
+      # column and, from January 2027, by Ultra Nano's sector cap, S226): a stock that joined a list tonight has
+      # its sector before tonight's ranking. Usually nothing to ask; the monthly job refreshes the rest. S283.
+      - name: NSE sectors for list stocks without one
+        timeout-minutes: 10
+        env:
+          PYTHONPATH: .
+        run: python scripts/nse_classification.py --lists-missing --limit 60 || echo "::warning::NSE sector lookup failed; those stocks keep TradingView's group until the next run."
+
       # Re-ask TradingView about EVERY stock, not just the blank ones: a stock
       # it reclassified (or the file got wrong) was never corrected before.
       # Weekly (Friday UTC, the last scheduled run of the week) or on a manual
