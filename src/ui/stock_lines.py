@@ -750,6 +750,22 @@ def nse_actions(actions: pd.DataFrame | None, sym: str) -> list[Action]:
     return out
 
 
+def large_dividends(verdicts: pd.DataFrame | None, sym: str) -> list[Action]:
+    """The stock's dividends that NSE's adjuster took out of its history (verdict "large dividend" in
+    `nse_adjusted.action_factors`: 10% of the last close or more, and the price fell by at least half of it),
+    with NSE's wording (`purpose`).
+
+    `verdicts` holds only stocks priced on NSE's series (no Screener price), the only ones whose history the page
+    shows rescaled at a dividend: Screener leaves dividends in (DATA_CORRECTNESS, S213 FMGOETZE). Decided by rule
+    5 Dec 2026, owner to confirm (S277): JAGRAN's Rs 10 of 5 Jun 2026 scaled its history by 0.87 unnamed.
+    """
+    if verdicts is None or verdicts.empty:
+        return []
+    v = verdicts[(verdicts["symbol"].astype(str) == sym) & (verdicts["verdict"] == "large dividend")]
+    return [Action("dividend", " ".join(str(getattr(r, "purpose", "") or "").split()), pd.Timestamp(r.date),
+                   round(float(r.bc_factor), 4)) for r in v.itertuples(index=False)]
+
+
 def action_line(a: Action) -> str:
     """'Split, ex 3 Jul 2026: Face Value Split (Sub-Division) - From Rs 10/- To Rs 2/-; prices before it × 0.2.'"""
     kind = {"split": "Split", "bonus": "Bonus", "rights": "Rights issue", "demerger": "Demerger"}.get(a.kind, a.kind.title())

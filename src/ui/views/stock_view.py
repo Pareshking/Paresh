@@ -179,6 +179,37 @@ def _nse_action_list() -> tuple[pd.DataFrame | None, pd.Timestamp | None]:
     return a, (None if first is None or pd.isna(first) else pd.Timestamp(first))
 
 
+@st.cache_data(show_spinner=False, ttl=3600)
+def _nse_large_dividends() -> pd.DataFrame | None:
+    """The adjuster's own verdicts on the dividends of stocks priced on NSE's series alone (no Screener id: a stock
+    Screener never held stays on NSE's adjusted closes, `nse_prices.blend_screener`). The same function and inputs
+    as `nse_prices.adjusted_close`, so a dividend is named only where the history was rescaled at it (S277)."""
+    try:
+        from src.loaders import nse_adjusted as na
+        from src.loaders import nse_prices as npx
+        from src.loaders.nse_identity import _screener_ids
+        data = npx.load()
+        if data is None:
+            return None
+        acts = na.basis_actions(data["actions"])
+        ids = _screener_ids()
+        mine = acts[(acts["kind"] == "dividend") & ~acts["symbol"].astype(str).isin(ids)
+                    & acts["symbol"].isin(data["closes"].columns)]
+        if mine.empty:
+            return None
+        closes = data["closes"][sorted(set(mine["symbol"]))]
+        verdicts = na.action_factors(closes, mine)[1]
+        mine = mine.assign(date=pd.to_datetime(mine["ex_date"]).dt.normalize().astype("datetime64[ns]"))
+        eq_first = (mine["series"].astype(str) != "EQ") if "series" in mine.columns else pd.Series(False, mine.index)
+        words = mine.assign(_s=eq_first).sort_values(["date", "_s"], kind="stable")[["symbol", "date", "purpose"]] \
+            .drop_duplicates(["symbol", "date"])                          # EQ's wording before BE's
+        verdicts["date"] = pd.to_datetime(verdicts["date"]).astype("datetime64[ns]")
+        return verdicts.merge(words, on=["symbol", "date"], how="left")
+    except Exception:   # noqa: BLE001 - a missing middle source leaves the line out, never the page
+        logger.warning("Stock page: NSE's dividend verdicts not read", exc_info=True)
+        return None
+
+
 def _holding(sym: str, prices: pd.DataFrame, rank_df: pd.DataFrame, system: str) -> sl.Holding | None:
     """The holding as Portfolio shows it: Portfolio's own table (`book_series` ->
     `build_portfolio_tracker`) at Portfolio's starting capital (PAGE_DESIGN §5.4)."""
@@ -669,7 +700,9 @@ def render_stock_view(
 
     shown, in_ind = sl.peers(full, row)
     actions_df, actions_from = _nse_action_list()
-    dc = sl.data_checks(row, as_of, sl.nse_actions(actions_df, sym), actions_from)
+    named = sorted(sl.nse_actions(actions_df, sym) + sl.large_dividends(_nse_large_dividends(), sym),
+                   key=lambda a: a.ex)
+    dc = sl.data_checks(row, as_of, named, actions_from)
     from src.engine.earnings_review import company
     emit(results_html(company(sym)) + (industry_html(row, shown, in_ind, as_of) if len(in_ind) else [])
           + data_html(dc) + [f'<p class="dh-foot">{e(sl.foot(as_of))}</p>'])
