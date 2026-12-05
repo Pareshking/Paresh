@@ -397,7 +397,7 @@ def _f(**kw) -> dict:
          "chart": {"dates": ["2010-02-05", "2026-10-30"], "series": {"rule": [100, 1600], "n500": [100, 600]},
                    "dd": {"rule": [0, -5], "n500": [0, -8]}},
          "div_yield": 1.3, "div_yield_from": pd.Timestamp("2012-02-21"), "uidx_name": None, "uidx_short": None,
-         "tm_from": pd.Timestamp("2021-10-14"), "tm_window_from": pd.Timestamp("2021-11-01"),
+         "tm_from": pd.Timestamp("2021-10-14"), "tm_window_from": pd.Timestamp("2021-10-29"),
          "falls": [bp.Fall(-0.35, pd.Timestamp("2024-09-27"), pd.Timestamp("2025-03-03"), None, 400)],
          "bench_falls": [bp.Fall(-0.40, pd.Timestamp("2020-01-17"), pd.Timestamp("2020-03-23"), pd.Timestamp("2020-11-09"), 297)],
          "below_now": -0.12, "bench_below_now": -0.08, "current_peak": pd.Timestamp("2024-09-27"), "current_days": 400,
@@ -528,10 +528,10 @@ def test_bt_lead_4():
 
 @pytest.mark.parametrize("kw, want", [
     ({}, "Why the Nifty 500 and not Nifty Total Market. Nifty Total Market starts on 14 Oct 2021 and this history in "
-         "2010 (owner, 21 Nov 2026). Nifty Total Market is beside it from 2022 in section 3 and from Nov 2021 in section 4."),
+         "2010 (owner, 21 Nov 2026). Nifty Total Market is beside it from 2022 in section 3 and from 29 Oct 2021 in section 4."),
     ({"uidx_name": "Nifty Midcap 150"},
      "Why the Nifty 500 and not Nifty Total Market. Nifty Total Market starts on 14 Oct 2021 and this history in "
-     "2010 (owner, 21 Nov 2026). Nifty Total Market is beside it from 2022 in section 3 and from Nov 2021 in section 4. "
+     "2010 (owner, 21 Nov 2026). Nifty Total Market is beside it from 2022 in section 3 and from 29 Oct 2021 in section 4. "
      "For this universe its own index, the Nifty Midcap 150, is shown beside both."),
     ({"tm_from": None, "tm_window_from": None},
      "Why the Nifty 500 and not Nifty Total Market. This history starts in 2010, before Nifty Total Market "

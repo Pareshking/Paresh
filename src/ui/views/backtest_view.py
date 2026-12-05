@@ -724,7 +724,7 @@ def _why_benchmark(f: dict, sm) -> str:
            + ("Nifty Total Market’s closes could not be read for this run, so it is not shown in section 3 or 4."
               if f.get("indices_unread") else
               f"Nifty Total Market is beside it from {bp.TOTAL_MARKET_FROM} in section 3"
-              + (f" and from {f['tm_window_from']:%b %Y} in section 4." if f.get("tm_window_from") is not None else ".")))
+              + (f" and from {_d(f['tm_window_from'])} in section 4." if f.get("tm_window_from") is not None else ".")))
     if f.get("bm_late") is not None and f.get("uidx_name"):
         out += (f" The {e(f['uidx_name'])}’s closes in NSE’s file start on {_d(f['bm_late'])}, after this run’s first fill, "
                 "so the headline is against the Nifty 500; the universe’s own index is beside it in section 3.")

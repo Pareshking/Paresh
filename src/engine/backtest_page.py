@@ -268,9 +268,12 @@ def years_table(curve: pd.Series, others: dict[str, pd.Series], first_year: dict
 
 
 def window(curve: pd.Series, others: dict[str, pd.Series], start) -> dict:
-    """A year and the largest fall from `start` (the first session on or after it) for
-    the rule and each index, over the same days."""
-    e = curve.dropna().loc[pd.Timestamp(start):]
+    """A year and the largest fall from `start` for the rule and each index, over the same days. The window opens on
+    the last session on or before `start` (S211, GLOSSARY 15: a month-end price is the month's last session), or on
+    the curve's first session when `start` comes before it."""
+    e = curve.dropna()
+    at = e.index[e.index <= pd.Timestamp(start)]
+    e = e.loc[at[-1]:] if len(at) else e
     if len(e) < 2:
         return {}
     out = {"from": pd.Timestamp(e.index[0]), "to": pd.Timestamp(e.index[-1]), "years": calendar_years(e),
