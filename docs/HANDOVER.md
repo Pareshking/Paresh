@@ -115,7 +115,7 @@ The open items only. Each is typed in the session named.
 1. **#638 (S211): answered 5 Dec**, typed in the S264 session: "Yes", after the rank changes on live data (the 750 moves on 16
    of 24 sessions since 2 Nov; the January book is the same under either rule). Merged 5 Dec as dcf726f (#812; Production QA
    47541841386 and the parity gate green); #638 closed as superseded. Its wording fault (the Guide and the stock page still said
-   "on or after") was fixed alone the same evening (TODO S211).
+   "on or after") was fixed alone the same evening (TODO S211): #813, merged as 3772bc1, Production QA 47545657118 green. The Backtest's since-live windows follow on the working branch (0edd59e and after; rides the next PR).
 2. **Portfolio shadow-returns table (S243), in the RS session.** The owner asked "Wasn't it failed the back test?".
    - Answered 1 Dec: yes, RS and Supertrend failed.
      - The best Supertrend gate (10,3) gained +1.85 pts a year, but only +0.33 in 2018-26.

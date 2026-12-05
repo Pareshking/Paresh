@@ -668,3 +668,15 @@ def test_system_momentum_read(monkeypatch, tmp_path):
     assert sm.read("1000") is None
     assert sm.read("nano") is None
     assert sm.read("x") is None
+
+
+def test_the_reference_row_says_its_own_days_when_they_differ():
+    """The weekly reference ends a month behind the block for up to a week after a month's close (5 Dec 2026: to 30 Oct
+    under a block to 30 Nov); the row then names its days, and reads as before when they match."""
+    from src.ui.views import backtest_view as bv
+
+    tu = {"from": "2021-10-29", "to": "2026-10-30", "rule": [0.2349, -0.3798]}
+    lag = bv._reference_row(tu, pd.Timestamp("2021-10-29"), pd.Timestamp("2026-11-30"))
+    assert lag == ("This rule, Nifty Total Market (29 Oct 2021 – 30 Oct 2026)", 0.2349, -0.3798)
+    same = bv._reference_row(tu, pd.Timestamp("2021-10-29"), pd.Timestamp("2026-10-30"))
+    assert same[0] == "This rule, Nifty Total Market"

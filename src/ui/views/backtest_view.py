@@ -1023,6 +1023,14 @@ def section_depends(f: dict) -> list:
     return parts + ["</div>", END]
 
 
+def _reference_row(tu: dict, start, end) -> tuple:
+    """The rule on the Total Market universe, from the weekly reference file (rebuilt on Sundays). For up to a week after
+    a month's close it ends a month before the block's other rows; the row then says its own days (5 Dec 2026)."""
+    a, b = pd.Timestamp(tu["from"]), pd.Timestamp(tu["to"])
+    days = "" if (a, b) == (pd.Timestamp(start), pd.Timestamp(end)) else f" ({_d(a)} – {_d(b)})"
+    return (f"This rule, Nifty Total Market{days}", tu["rule"][0], tu["rule"][1])
+
+
 def _windows_cover_max_drawdown(f: dict) -> bool:
     """Whether every comparison window starts on or before the rule's max drawdown's peak (S203 bt.dep.4)."""
     falls, starts = f.get("falls") or [], f.get("windows_from") or []
@@ -1248,7 +1256,7 @@ def gather(res: dict, s: dict, h: dict, bench: pd.Series, default: bool) -> dict
             items = [(f"This rule, {h['name']}", *w["rule"])]
             tu = (ref or {}).get("total_market_universe")
             if tu and key != bp.TOTAL_MARKET:
-                items.append(("This rule, Nifty Total Market", tu["rule"][0], tu["rule"][1]))
+                items.append(_reference_row(tu, w["from"], w["to"]))
             items += [("Nifty Total Market", *w["tm"]), ("Nifty 500", *w["n500"])]
             alts.append(("Since Nifty Total Market went live", f"{_d(w['from'])} – {_d(w['to'])}", items))
 
