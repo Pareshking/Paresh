@@ -176,14 +176,29 @@ def _f(x) -> float | None:
 
 # ── Are most stocks taking part? ────────────────────────────────────────────
 
+# The fewest stocks a breadth reading rests on (S264 C05-016): one rule for every reading on this page. The early
+# years of the history hold a few dozen names, whose shares swing from 0% to 100% and are not the market.
+ENOUGH_STOCKS = 100
+# What each reading measures the floor against, and its share of it. The two shares are as they were set
+# (3d1651e, 7 Nov 2026); no owner rule names either. One share for both would move readings: measured 4 Dec 2026
+# on the long file, 0.2 for both adds about 480 sessions of the Nano system's 2008-10 shares, 0.4 for both blanks
+# 24 of its month ends of "ahead of the index" (Jan 2009 to Dec 2010); the 750's members-of-the-day file, neither.
+SHARE_OF_MOST_COUNTED = 0.4   # the daily shares (above an EMA, new highs and lows): of the most stocks ever counted
+SHARE_OF_MEMBERS = 0.2        # ahead of the index over a year: of the stocks in the list read (that day's members, or today's)
+
+
+def enough_stocks(of: float, share: float) -> float:
+    """The fewest stocks a reading needs, out of `of`: ENOUGH_STOCKS, or half of `of` while `of` is under twice
+    ENOUGH_STOCKS, and never under `share` of `of`. That is max(min(100, of / 2), share * of): with a share of 0.4,
+    a peak of 750 needs 300, 220 needs 100, 150 needs 75; with 0.2, 750 needs 150 and 500 needs 100."""
+    return max(min(float(ENOUGH_STOCKS), 0.5 * of), share * of)
+
+
 def _enough(counts: pd.Series) -> pd.Series:
-    """True where a reading rests on enough stocks: at least 40% of the most
-    ever counted and at least 100, or, while the most ever counted is under
-    200, at least half of it. The early years of the history hold a few dozen
-    names, whose shares swing from 0% to 100% and are not the market."""
-    peak = float(counts.max() or 0)
-    floor = max(min(100.0, 0.5 * peak), 0.4 * peak)
-    return counts >= floor
+    """True where a reading rests on enough stocks: `enough_stocks` of the most ever counted at the
+    SHARE_OF_MOST_COUNTED, so at least 40% of that peak and at least 100, or, while the peak is under 200, at
+    least half of it."""
+    return counts >= enough_stocks(float(counts.max() or 0), SHARE_OF_MOST_COUNTED)
 
 
 def _share_above_ema(prices: pd.DataFrame, span: int, members: pd.DataFrame | None = None) -> pd.Series:
@@ -307,7 +322,7 @@ def _beat_index_12m(prices: pd.DataFrame, bench: pd.Series, when: pd.Timestamp |
     rb = float(b.loc[b1] / b.loc[b0] - 1)
     p1, p0 = last_close_in_week(prices, when), last_close_in_week(prices, start)
     r = (p1 / p0 - 1).dropna()
-    if len(r) < max(min(100, 0.5 * prices.shape[1]), 0.2 * prices.shape[1]):
+    if len(r) < enough_stocks(prices.shape[1], SHARE_OF_MEMBERS):
         return None, None
     return float((r > rb).mean() * 100), float((r.median() - rb) * 100)
 
