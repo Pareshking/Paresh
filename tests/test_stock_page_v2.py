@@ -169,7 +169,7 @@ def test_the_holding_is_portfolios_own_row():
 def test_the_calendar_before_the_check():
     check = pd.Timestamp("2026-11-30")
     assert sl.calendar_sentence(check, [], pd.Timestamp("2026-11-05")) == (
-        "The rules are checked at the month-end close, next on 30 Nov 2026; no board meeting is announced "
+        "The rules are checked once a month, next at the 30 Nov 2026 close; no board meeting is announced "
         "before then (its last results meeting was on 5 Nov).")
     ev = [(pd.Timestamp("2026-11-25"), "X", "held", "Results, dividend")]
     assert "board meetings and ex-dates announced before then: Results, dividend on 25 Nov." in \

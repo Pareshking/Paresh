@@ -28,6 +28,7 @@ from src.engine import backtest_page as bp
 from src.engine import book_exposure as bx
 from src.engine import dashboard_insights as di
 from src.engine import portfolio_report as pr
+from src.engine import rebalance_calendar as rc
 from src.loaders import benchmark_indices as bi
 from src.loaders.app_pack import resolve as _pack
 from src.ui import formats as _fmt
@@ -412,7 +413,7 @@ def header(p: Page) -> list:
              ("Day P&L", _fmt.pct(day["book"], fraction=False), tone(day["book"]), _fmt.inr(dayr, plus=True), tone(dayr),
               f"Nifty Total Market {_fmt.pct(day['market'], fraction=False)}" if day["market"] is not None
               else f"Nifty Total Market for {dshort(last)} not in yet"),
-             (f"Month so far · {this:%b}", _fmt.pct(mtd, fraction=False), tone(mtd),
+             (_fmt.month_tile(p.as_of), _fmt.pct(mtd, fraction=False), tone(mtd),
               # The night the month's book is bought it has no move yet (S263, 2 Dec 2026: the tile read "–" with no
               # reason while the Dashboard gave one).
               # Both read "–" that night: the month's figures start at the book's first close (2 Dec, Production QA run
@@ -540,6 +541,20 @@ def holdings_count(rows: list) -> str:
     return f"{n} holding{'' if n == 1 else 's'}" + (f", {k} on an old close" if k else "")
 
 
+def rules_checked(as_of) -> tuple[str, str]:
+    """When the sell rules are checked, for the note and the table's head (S284 (b)): the next check's close by the
+    calendar, not "month-end", which is wrong from the January 2027 book (the check is the month's second-last session,
+    S245); once checked, the check's close by its date (on the fill day the data still ends there) and the fill."""
+    try:
+        check, fill = rc.next_rebalance(as_of)
+    except ValueError:
+        return "checked once a month", "the rules are checked once a month"
+    if check == pd.Timestamp(as_of).normalize():
+        return (f"checked at the {dshort(check)} close (the trades fill at the {dshort(fill)} close)",
+                f"the rules were checked at the {dshort(check)} close; Actions has the trades")
+    return f"next checked at the {dshort(check)} close", f"the rules are next checked at the {dshort(check)} close"
+
+
 def section_book(p: Page) -> list:
     spec = holdings_spec(p)
     hc, cut = spec["high_cut"], spec["rank_cut"]
@@ -548,15 +563,16 @@ def section_book(p: Page) -> list:
     px = p.prices.index if len(p.prices.index) else pd.DatetimeIndex([p.as_of])
     dates = [di.on_or_before(px, d) or d for d in di.trail_dates(p.as_of).values()]
     fill = f"the {spec['fill']} fill" if spec["fill"] else "the fill"
+    when, head_when = rules_checked(p.as_of)
     # One idea a sentence (S203 pf.book.2).
     note = (f"Entry price and since entry are from the day the stock was first bought. P&L in rupees starts at {fill}, "
             "where today’s share counts were set. The record keeps returns and weights, not costs, so rupee figures are a "
             f"mark. Holdings {_fmt.inr(p.holdings)} + {_fmt.inr(p.value - p.holdings)} not invested = portfolio value {_fmt.inr(p.value)}. "
-            f"Sell rules, checked at each month-end: below its 50D EMA (trend breakdown), more than {hc}% below its 52-week high, "
+            f"Sell rules, {when}: below its 50D EMA (trend breakdown), more than {hc}% below its 52-week high, "
             f"or out of the top {cut} by rank. Rank: where today’s rule puts the stock on {', '.join(dshort(d) for d in dates)} "
             "among the stocks that pass its filters; “Out” means it does not pass them. The plan for the next rebalance is on Actions.")
     return pf_sec([pf_head("pf-book", "Current book", f"{spec['text']['holdings']} · tap a column to sort · red: past a sell "
-                                                  "rule’s line today (the rules are checked at month-end)"),
+                                                  f"rule’s line today ({head_when})"),
                  Chart("holdings", spec, {"label": "The book's holdings"}),
                  f'<p class="dh-note">{e(note)}</p>'])
 
@@ -715,7 +731,7 @@ def provenance_parts(p: Page) -> list:
 def section_returns(p: Page) -> list:
     rows = pr.periods(p.equity, p.market, p.mom, p.as_of, first_fill(p)[1])
     begun = _start(p)
-    label = {"1 year": "12 months", "Since start": _fmt.since(begun), "Month so far": f"Month so far · {p.as_of:%b}"}
+    label = {"1 year": "12 months", "Since start": _fmt.since(begun), "Month so far": _fmt.month_tile(p.as_of)}
     shown = [(label.get(lab, lab.replace(", since start", f", since {_fmt.date(begun)}")), *v) for lab, *v in rows]
     per = "".join(f'<tr{" class=pf-hl" if lab.startswith("This year") else ""}><th scope="row">{e(lab)}</th>'
                   f'<td class="dh-num dh-b {tone(b)}">{_fmt.pct(b, fraction=False)}</td><td class="dh-num">{_fmt.pct(m, fraction=False)}</td>'
@@ -911,7 +927,7 @@ def section_equity(p: Page) -> list:
                      "(the spread of the daily gaps). Capture: on Nifty Total Market’s up days and down days, the book’s average move as a share "
                      "of the index’s.",
                      ((f"Worked out from {rk.sessions} sessions, so a rough guide until the book has a year. "
-                       if rk and rk.sessions < pr.YEAR else "")   # S193 B: the list's 22.9% rested on 34 sessions
+                       if rk and not pr.has_year(p.equity) else "")   # S193 B: the list's 22.9% rested on 34 sessions; S284 (d): a year by the calendar
                       + tracking_line(rk.tracking))
                      if rk else f"No risk figures yet: {mw.book_too_short(pr.RISK_MIN_SESSIONS, len(pr._clean(p.equity)))}.",   # S193 B7: read 0.0%
                      ["Measure", "The book", "Nifty Total Market"],
@@ -940,8 +956,12 @@ def calendar_html(p: Page, show: str = "All") -> tuple[str, str, str]:
             + '<th scope="col" class="dh-num pf-q">Year</th></tr></thead>')
     body = ""
     this = pd.Period(p.as_of, "M")
+    # S284 (c): the data ends on the month's last session, so that month is whole: a year closed in December reads
+    # without "so far" (the launch midnight shows 2026 to its last close).
+    closed = rc.closes_month(p.as_of)
     for y, row in cal.items():
-        note = f" · {this:%b} so far" if y == this.year else ""
+        note = ("" if closed and this.month == 12 else f" · to the end of {this:%b}" if closed else f" · {this:%b} so far") \
+            if y == this.year else ""
         body += f'<tr class="pf-yr"><th scope="rowgroup" colspan="18">{y}<span class="dh-muted">{e(note)}</span></th></tr>'
         for k in pick:
             r = row.get(k)
@@ -975,7 +995,7 @@ def calendar_html(p: Page, show: str = "All") -> tuple[str, str, str]:
         ahead = sum(1 for a, c in zip(bk["months"], mk["months"]) if a is not None and c is not None and a > c)
         nmon = sum(1 for a in bk["months"] if a is not None)
         lead = None if bk["year"] is None or mk["year"] is None else bk["year"] - mk["year"]
-        ys += (f'<tr><th scope="row">{y}{", so far" if y == this.year else ""}</th><td class="dh-num dh-b {tone(bk["year"])}">{_fmt.pct(bk["year"], fraction=False)}</td>'
+        ys += (f'<tr><th scope="row">{y}{", so far" if y == this.year and not (closed and this.month == 12) else ""}</th><td class="dh-num dh-b {tone(bk["year"])}">{_fmt.pct(bk["year"], fraction=False)}</td>'
                f'<td class="dh-num">{_fmt.pct(mk["year"], fraction=False)}</td><td class="dh-num dh-b {tone(lead)}">{sg(lead)}</td><td class="dh-num">{_fmt.pct(row["mom"]["year"], fraction=False)}</td>'
                f'<td class="dh-num">{ahead} of {nmon}</td><td class="dh-num dh-down">{_fmt.pct(fy.worst, fraction=False) if fy else "–"}'
                f'<span class="dh-sub">Nifty Total Market {_fmt.pct(fm.worst, fraction=False) if fm else "–"}</span></td></tr>')
@@ -985,7 +1005,8 @@ def calendar_html(p: Page, show: str = "All") -> tuple[str, str, str]:
     fys = ""
     first = min(m["book"]) if m["book"] else this
     for lab, vals, ps in pr.financial_years({k: m[k] for k in ("book", "market", "mom")}):
-        part = " so far" if this <= pd.Period(f"{lab[3:7]}-04", "M") + 11 and this >= pd.Period(f"{lab[3:7]}-04", "M") else ""
+        fy_end = pd.Period(f"{lab[3:7]}-04", "M") + 11
+        part = (" so far" if fy_end - 11 <= this <= fy_end and not (closed and this == fy_end) else "")
         partial = f"{MON[ps[0].month - 1]}–{MON[ps[-1].month - 1]} only, from the start" if ps and ps[0] == first and ps[0].month != 4 else ""
         lead = None if vals["book"] is None or vals["market"] is None else vals["book"] - vals["market"]
         fys += (f'<tr><th scope="row">{e(lab)}{"," + part if part else ""}<span class="dh-sub">{e(partial)}</span></th>'
@@ -1006,7 +1027,9 @@ def month_bars_spec(p: Page) -> dict:
             "labels": [f"{k:%b}" for k in ps],
             # The night a book is bought its month has no figure yet: the last bar is then a finished month, and says
             # so (1 Dec 2026, the chart ended at 30 Nov and the S164 date audit rightly asked why; S263).
-            "full": [f"{k:%B %Y}" + (", so far" if k == this else ", the last finished month" if i == len(ps) - 1 else "")
+            # On the month's last evening the month is whole: no "so far" (S284 (c)).
+            "full": [f"{k:%B %Y}" + ("" if k == this and rc.closes_month(p.as_of) else ", so far" if k == this
+                                     else ", the last finished month" if i == len(ps) - 1 else "")
                      for i, k in enumerate(ps)],
             "dates": [f"{min(p.as_of, k.end_time):%Y-%m-%d}" for k in ps],
             "unit": "pts against Nifty Total Market", "xn": 12, "valueLabels": True, "vdp": 1, "height": 170}
@@ -1209,7 +1232,7 @@ def section_systems(p: Page) -> list:
     shadows = ", ".join(f"{b.name.replace(' (shadow)', '')} (from {b.inception.strftime('%b %Y')})" for b in SHADOWS.values())
     return pf_sec([pf_head("pf-sys", f"{_NUMBER_WORDS.get(total, str(total)).capitalize()} systems, side by side",
                        "compared over the same window"),
-                 f'<div class="dh-scroll"><table class="dh-tab dh-tab-s pf-sys"><thead><tr><th scope="col">System</th><th scope="col" class="dh-num">Month so far · {p.as_of:%b}</th>'
+                 f'<div class="dh-scroll"><table class="dh-tab dh-tab-s pf-sys"><thead><tr><th scope="col">System</th><th scope="col" class="dh-num">{_fmt.month_tile(p.as_of)}</th>'
                  f'<th scope="col" class="dh-num">Since {e(common)}, all {word}</th><th scope="col" class="dh-num">Since it started</th><th scope="col">Started</th>'
                  f'</tr></thead><tbody>{rows}</tbody></table></div>',
                  f'<p class="dh-note">{e(window_line(common, [r[0] for r in p.systems[1:-1] if r[3] is not None]))}'

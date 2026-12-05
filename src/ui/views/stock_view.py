@@ -308,10 +308,10 @@ def rank_html(row, uni, q, n_q, ln, tr: sl.Trail) -> list:
 
 
 def rules_html(row, a: dict | None, q, ln, high_pct, ladder: sl.Ladder, held, holding, check, events, last_res,
-               fill=None) -> list:
+               fill=None, checked: bool = False) -> list:
     from src.ui.system_param import page_href
     from src.engine.exit_watch import SELL, WATCH
-    ca, cb = sl.rules_heading(a, check, high_pct, bool(held))
+    ca, cb = sl.rules_heading(a, check, high_pct, bool(held), checked_fill=fill if checked else None)
     status = (a or {}).get("status")
     tone = "down" if status == SELL else "watch" if status == WATCH else "up"
     at_high = ladder.close is not None and ladder.high is not None and round(ladder.close) >= round(ladder.high)
@@ -335,7 +335,7 @@ def rules_html(row, a: dict | None, q, ln, high_pct, ladder: sl.Ladder, held, ho
         f'<td class="n">{e(r.fall)}</td><td class="n {"up" if r.ok else "down"}">{e(r.today)}</td></tr>'
         for r in sl.rules(row, a, q, ln, high_pct))
     lead, rest = sl.holding_sentence(held, holding)
-    book = (f'<p class="dh-note"><b>{e(lead)}</b>{e(rest)} {e(sl.calendar_sentence(check, events, last_res, fill))} '
+    book = (f'<p class="dh-note"><b>{e(lead)}</b>{e(rest)} {e(sl.calendar_sentence(check, events, last_res, fill, checked))} '
             f'<a class="sp-go" href="{e(page_href("actions"))}" target="_self">The plan, share by share, on Actions →</a></p>')
     return ['<section class="dh-sec sp-sec">', kit.kick("2 · Filters and sell rules"), _h2("", ca, cb, tone),
             f'<div class="sp-ladder" role="img" aria-label="{e(aria)}"><div class="track">{dots}</div>'
@@ -640,7 +640,8 @@ def render_stock_view(
     emit(head_html(row, uni, held, as_of, m12, q, n_q, ln, holding, hits, late)
           + rank_html(row, uni, q, n_q, ln, tr)
           + rules_html(row, a_row, q, ln, high_pct, sl.ladder(row, closes, high_pct), held, holding, check,
-                       events, last_res, fill)
+                       events, last_res, fill,
+                       checked=check is not None and pd.Timestamp(as_of).normalize() == pd.Timestamp(check).normalize())
           + returns_html(ws, as_of, uni, late))
 
     # 4 · Price: the chart is a widget (the range control), so the section is drawn in pieces.

@@ -108,9 +108,11 @@ def month_so_far(close: pd.DataFrame, members: list[str], as_of: pd.Timestamp) -
     return float(ret[top].mean() - ret[scored.index].mean()) * 100
 
 
-def tiles(record: pd.DataFrame | None, mtd: float | None) -> list[tuple[str, float | None, str]]:
+def tiles(record: pd.DataFrame | None, mtd: float | None, closed: str | None = None) -> list[tuple[str, float | None, str]]:
     """The momentum tiles from the system's own record: 12 months, the last 3, the last month, then
-    the month so far. A window the record does not yet cover reads None ("–"), not a shorter window."""
+    the month so far. A window the record does not yet cover reads None ("–"), not a shorter window.
+    `closed`: the month's name once its last close is in, for the last tile ("December", not "Month so far";
+    S284 (c))."""
     import numpy as np
 
     d = record.dropna(subset=["top", BENCH_COLUMN]).sort_values("month") if record is not None else pd.DataFrame()
@@ -128,7 +130,7 @@ def tiles(record: pd.DataFrame | None, mtd: float | None) -> list[tuple[str, flo
             "Top fifth of the ranking" + (f", finished months {_span(d.tail(12))}" if len(d) >= 12 else "")),
            ("Last 3 months", lead(d.tail(3), 3), _span(d.tail(3)) if len(d) >= 3 else ""),
            (pd.Period(last, freq="M").strftime("%B") if last else "Last month", lead(d.tail(1), 1), "")]
-    out.append(("Month so far", mtd, "Top fifth, at the last month-end"))
+    out.append((closed or "Month so far", mtd, "Top fifth, at the last month-end"))
     return out
 
 

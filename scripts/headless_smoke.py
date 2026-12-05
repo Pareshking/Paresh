@@ -156,6 +156,15 @@ def _check_stock_links(at: AppTest) -> None:
         _fail("a ?stock= link clicked on Sectors did not open the stock page")
 
 
+def marker_found(marker: str, low: str) -> bool:
+    """A requirement row's marker on a page's lower-cased text. " + " joins texts that must all appear; "|"
+    separates alternatives within each, written "\\|" inside a markdown table cell. scripts/_requirements.mjs
+    reads the same syntax; the two must agree (S284: an escaped bar read here as part of the text failed the
+    everyday wording)."""
+    return all(any(m.strip().lower() in low for m in part.replace("\\|", "|").split("|"))
+               for part in marker.split(" + "))
+
+
 def _check_requirements(text: str, doc_name: str = "DASHBOARD_REQUIREMENTS.md", page: str = "Dashboard") -> None:
     """Every row of a page's requirements list, and its section order, on the built page
     (owner, 20 Nov 2026: nothing agreed may drop out between versions)."""
@@ -166,8 +175,7 @@ def _check_requirements(text: str, doc_name: str = "DASHBOARD_REQUIREMENTS.md", 
         if not re.match(r"^\| \d+ \|", line):
             continue
         cells = [c.strip() for c in line.strip().strip("|").split(" | ")]
-        # " + " joins texts that must all appear; "|" separates alternatives within each.
-        if not all(any(m.strip().lower() in low for m in part.split("|")) for part in cells[4].split(" + ")):
+        if not marker_found(cells[4], low):
             missing.append(f"{cells[0]}: {cells[1]}")
     order_line = next((ln for ln in doc.splitlines() if ln.startswith("Order:")), None)
     if order_line is None:

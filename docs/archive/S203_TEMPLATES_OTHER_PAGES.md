@@ -420,3 +420,21 @@ Answers (owner, 24 Nov 2026, one at a time): 1, the question title (recommended)
 - Line numbers are from the working tree on 24 Nov 2026 and will move.
 - The test for these pages should be built as `tests/test_s203_templates.py` is: one test per id, fake inputs, the
   `_clean` check on every branch, on the three systems.
+
+## S284 addendum (5 Dec 2026): the check evening, decided by rule, owner to confirm
+
+Rehearsal 0 (`S278_REHEARSAL_0_2026-12-05.md`) found that on the evening of a check (the data's last session is the check
+day) these pages read as if the check were still ahead. From that close until the fill, the list is set; only the fill's prices
+are open. The approved rows above stay as they are for every other day. The check is named by its date, never "today's close":
+on the fill-day morning the data still ends at the check (S245). Pinned in `tests/test_s284_check_evening.py`.
+
+| Row | Check evening (new) |
+|---|---|
+| ac.head.2 | "What the model book trades at the {fill:day} close, ranked at the {check:day} close." / "Your holdings under the record's rules, ranked at the {check:day} close." Header sub: "checked at the {check:day} close · fills {fill:wd day}" in place of "{n} sessions away". |
+| ac.chg.2 | Head "What could still change", sub "before the {fill:day} fill". One sentence in place of the near-rule holdings and the next in line: "The list is set: it was ranked at the {check:day} close. Only the prices change before the trades fill at the {fill:day} close. Results and corporate actions before then are below." The corporate-actions block stays. |
+| ac.buy (next row) | "Ranked next, not bought" in place of "Next in line". |
+| ac.sell | Tile and empty head: "at the {check:day} close" in place of "at today's close" (every day once checked). |
+| st.rule.1 | A sell: "It is sold" / "It would be sold if held", then " at the {fill:day} close: at the {check:day} check it was {why}." |
+| st.rule.4 | Every day: "The rules are checked once a month, next at the {check:date} close" (was "at the month-end close, next on {check}": stale from January under S245); no check known: "The rules are checked once a month." Check evening: "The rules were checked at the {check:date} close". The event tail is unchanged. |
+| wl.lines (title) | "{head}. The book holds it, and keeps it / sells it at the {fill:day} fill." / "The book holds {n} of them; none is sold / {k} is/are sold at the {fill:day} fill." |
+| wl.lines (plan) | "The model book buys {X} and sells {Y} at the {fill:day} fill, ranked at the {check:day} close." / "The model book does not trade any of your stocks at the {fill:day} fill, ranked at the {check:day} close." Then "{names} is/are ranked next, not bought." |

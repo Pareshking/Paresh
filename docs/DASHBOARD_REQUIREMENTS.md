@@ -16,7 +16,7 @@ the owner's word, and note it in the Source column.
 
 | # | Requirement | Source | Where | Marker |
 |---|---|---|---|---|
-| 1 | Everything visible; no "more questions" or clicks to reach content | Owner 19 Nov | Whole page | The book, month so far |
+| 1 | Everything visible; no "more questions" or clicks to reach content | Owner 19 Nov | Whole page | The book, month so far\|The book, whole month |
 | 2 | The answer first: a date line, one headline (the book's month against Nifty Total Market), two sentences (the signals' count, the sales at the check, a narrow rally), then the section links | Owner 19 Nov; tipsheet pattern; S237 G1, owner approved 28 Nov 2026 ("Approved, go ahead with the redesign"), replacing the one-paragraph verdict | Top | End of day |
 | 3 | Sections in the agreed order, numbered | Owner 20 Nov ("correct order"); §7 removed with RRG, owner 21 Nov | Page | 6 · Where the book is strong and weak |
 | 4 | Headline of each section states the finding, coloured by impact (section 1's finding is the page's headline since S237 G1; its own heading is a label unless the book trails because momentum does, or the market has no figure yet) | Owner 19 Nov; marker in S203's approved wording (owner, 24 Nov 2026) | Each section | points ahead|points behind|The book trails Nifty Total Market|is level with Nifty Total Market |
@@ -26,11 +26,11 @@ the owner's word, and note it in the Source column.
 | 8 | Month chart as straight-line bars, two colours, negatives leftward (October shown) | Owner 20 Nov | §1 | October |
 | 9 | No month-by-month portfolio returns (they are on Portfolio) | Owner 19 Nov | §1 note | month-by-month record is on Portfolio |
 | 10 | The record since its first day ("Since 1 Jan 2026") and months ahead, as figures (wording per docs/GLOSSARY.md, 23 Nov 2026) | v6, kept | §1 tiles | Months ahead of Nifty Total Market |
-| 11 | Buy and sell design: holdings with Sell / Watch / Clear badges | Owner liked, 20 Nov (#2, #5) | §2 | Would be bought |
+| 11 | Buy and sell design: holdings with Sell / Watch / Clear badges | Owner liked, 20 Nov (#2, #5) | §2 | Would be bought\|To be bought |
 | 12 | Rank 3M ago, 1M ago, now for each holding, with a trail | Owner 20 Nov | §2 | Rank trail |
 | 13 | Rank-trail caveat in plain words | Owner 20 Nov (option 1) | §2 note | how today’s rule ranks the stock on that day |
 | 14 | Each holding's industry status under its name | v4, kept | §2 | ahead on both |
-| 15 | Next in line, churn against an average month, results due | v4, kept | §2 | Next in line |
+| 15 | Next in line, churn against an average month, results due | v4, kept | §2 | Next in line\|Ranked next, not bought |
 | 16 | Leadership turnover in the top 40 | v7, agreed | §2 | Leadership turnover |
 | 17 | Momentum's lead over 12M, 3M, the last finished month, month so far | Owner 20 Nov | §3 tiles | Last 3 months |
 | 18 | Every signal tested: Pass / Not confirmed, failures kept | v7, approved | §3 | Not confirmed |
@@ -39,7 +39,7 @@ the owner's word, and note it in the Source column.
 | 21 | Each signal: what months like this meant, against the average | v7 | §3 | Months like this |
 | 22 | Each signal: what would flip it | v6 | §3 | What would flip it |
 | 23 | "Describing is not forecasting" | v6 (tipsheet) | §3 note | Describing is not forecasting |
-| 24 | FII data as its own section, with inference | Owner 20 Nov ("FII data is important") | §4 | Foreign investors have bought |
+| 24 | FII data as its own section, with inference | Owner 20 Nov ("FII data is important") | §4 | Foreign investors have bought\|Foreign investors have sold\|Foreign investors bought\|Foreign investors sold |
 | 25 | Foreign buying as a share of the 750's market cap | v7 (tipsheet) | §4 | Against the 750’s market cap |
 | 26 | Domestic institutions beside foreign | v6 | §4 | Domestic institutions |
 | 27 | What heavy foreign buying has meant, tested | v6 | §4 | Better months for momentum next |
@@ -74,7 +74,7 @@ the owner's word, and note it in the Source column.
 - 35 · Leadership lists with RS ratio · momentum and the path under each name (§7).
 - 36 · The book's holdings marked in leadership (§7). The space is kept for the Indices page (S170). Used 21 Nov: row 42 (the "Valuation and styles" card in At a glance).
 
-Order: 1 · The book, month so far → 2 · What happens on → 3 · Is momentum still working? → 4 · Money flows → 5 · Size, and where momentum works → 6 · Where the book is strong and weak → At a glance
+Order: 1 · The book, → 2 · What happens on → 3 · Is momentum still working? → 4 · Money flows → 5 · Size, and where momentum works → 6 · Where the book is strong and weak → At a glance
 
 ## Data pass decisions (owner, 22 Nov 2026, S174 "1 a")
 

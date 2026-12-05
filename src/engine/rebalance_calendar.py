@@ -129,6 +129,17 @@ def next_rebalance(as_of, rule_from=LAST_SESSION_FILL_FROM) -> tuple[pd.Timestam
     raise ValueError(f"no rebalance found after {as_of:%Y-%m-%d}")
 
 
+def closes_month(as_of) -> bool:
+    """`as_of` is its month's last session by NSE's calendar (weekdays for a year its list lacks), so a figure to
+    that close is the whole month's and "so far" reads wrong (S284 (c): "up 0.9% so far in December" on the
+    31 Dec evening, when December's book had been sold)."""
+    if as_of is None:
+        return False
+    day = pd.Timestamp(as_of).normalize()
+    sessions = _calendar_sessions(day.to_period("M"))
+    return bool(sessions) and day >= sessions[-1]
+
+
 def _calendar_sessions(month: pd.Period) -> list[pd.Timestamp]:
     """The days NSE's calendar says it trades in `month` (weekdays when its list lacks the year)."""
     return [pd.Timestamp(d) for d in pd.date_range(month.start_time, month.end_time.normalize(), freq="D")

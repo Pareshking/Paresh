@@ -57,8 +57,8 @@ Build step 1 lists every input from the two workflows' steps. A missed input sho
 
 | Fake time (IST) | Step | Read |
 |---|---|---|
-| 30 Dec 20:00 | daily_sync's offline steps (step 1's result, below) with data to the 30 Dec close | Actions and Dashboard show the January buy list ranked at the 30 Dec close (S245) for all three systems; the Portfolio still shows December's book |
-| 31 Dec 20:00 | the same, with data to the 31 Dec close | January's book filled at the 31 Dec close; December's book sold at the same close |
+| 30 Dec 20:00 | daily_sync's offline steps (step 1's result, below) with data to the 30 Dec close | Actions and Dashboard show the January buy list ranked at the 30 Dec close (S245) for all three systems; the Portfolio still shows December's book; CI's requirement, number and glossary checks pass (the 04:53 IST scheduled validation runs on 31 Dec's morning, S284) |
+| 31 Dec 20:00 | the same, with data to the 31 Dec close | January's book filled at the 31 Dec close; December's book sold at the same close; CI's checks pass on a closed month |
 | 1 Jan 21:00 | the monthly_track_record steps: `update_track_record` for each system and shadow, then the replay | December frozen in all ten ledgers (750, nano, combined, 1000, shadow and the five shadow books), one bundle each, replay PASS on each bundle |
 | 2 Jan 09:00 | `momentum_health` (momentum_health.yml runs on days 2-6) and `precompute_systems`; then every page, the stock page included, four systems, at 412 and 1400 px (`sweep.mjs`, `layout_audit.mjs`, the requirement, number and glossary audits; Backtest needs a wait for its run) | no Traceback, nan, page error or sideways drag; dates read "Jan 2027" |
 
@@ -141,7 +141,7 @@ Nothing goes into `market_time` and nothing goes into a workflow. If an R2 input
 - **The signal.** It falls on 30 Dec (the second-last session) for all three systems; the buy is at the 31 Dec close.
 - **The books.** January's book is on the new rules: S198 (e) on the Nano system, `fill_rule_from` 2027-01 and the whole-share tolerance. December's book is on the old rules.
 - **The freeze.** All ten ledgers gain exactly one month, 2026-12, with a `freeze_revision`. No earlier month moves (the parity gate's rule, C02-024). `replay_frozen_month --bundle` passes on each bundle.
-- **The pages.** Every page on four systems at 412 and 1400 px: scrollWidth equals clientWidth, with no Traceback, nan or page error, and the January book shown.
+- **The pages.** Every page on four systems at 412 and 1400 px: scrollWidth equals clientWidth, with no Traceback, nan or page error, and the January book shown. CI's requirement, number and glossary checks pass on the 30 Dec, 31 Dec and 2 Jan sandboxes.
 - **The change differences.** Each change's book difference is listed, and every name in it is explained by that change's rule.
 
 ## Not checked by a rehearsal
