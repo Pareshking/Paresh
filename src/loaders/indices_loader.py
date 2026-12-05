@@ -130,6 +130,36 @@ def _download_index_csv(
     return None
 
 
+# The lists this process read from the committed copy because the download failed or was refused
+# (Layer 2 of _fetch_indices_impl), with why. The nightly job names each one (list_failures).
+FALLBACKS: dict[str, str] = {}
+
+
+def list_failures(meta: dict[str, Any] | None) -> dict[str, str]:
+    """Every constituent list this process did not download, with why: the ranked lists the sync could not
+    fetch (`last_attempt_errors`), the recorded ones (`last_attempt_recorded_errors`, the Nifty 1000) and any
+    list a later load fell back to (FALLBACKS, the Total Market). Each is read from its committed copy, so a
+    change NSE made since that copy was written is in neither the night's rankings nor its membership record
+    (S197: a missed day is reported, not bridged in silence)."""
+    meta = meta or {}
+    out = dict(meta.get("last_attempt_errors") or {})
+    out.update(meta.get("last_attempt_recorded_errors") or {})
+    for name, why in FALLBACKS.items():
+        out.setdefault(name, why)
+    return out
+
+
+def list_failure_warnings(meta: dict[str, Any] | None) -> list[str]:
+    """One `::warning::` line per list in list_failures, for the nightly job (scripts/sync_data.py). A failed
+    list download was a log line only, which the alert on green runs (scripts/alert_green_scan.py, S116) does
+    not read: a night ranked and recorded on the previous list said nothing, and on a signal night that list
+    chooses the month's book."""
+    return [f"::warning::{name}'s constituent list was not downloaded tonight ({why}). Tonight's rankings and "
+            "membership record use the committed copy, so a change NSE made since it was last downloaded is in "
+            "neither; it is dated to the first night the list downloads (S197)."
+            for name, why in sorted(list_failures(meta).items())]
+
+
 # A recorded list shorter than this share of its name's count is a broken
 # download, not a reconstitution: keep yesterday's file rather than record a
 # mass exit (Nifty 1000 has 1,000 members by construction).
@@ -396,6 +426,7 @@ def sync_official_nse_indices(force: bool = True) -> dict[str, Any]:
     meta["last_attempt_timestamp"] = now.isoformat()
     meta["last_attempt_fetched"] = len(results["downloaded"])
     meta["last_attempt_errors"] = results["errors"]
+    meta["last_attempt_recorded_errors"] = results.get("recorded_errors") or {}
     meta["last_attempt_ok"] = complete
 
     # Which committed CSVs this run rewrote from a download, so the readers
@@ -458,6 +489,7 @@ def _fetch_indices_impl(
             )
             if csv_text is not None:
                 is_live = True
+                FALLBACKS.pop(idx_name, None)   # a later load in the same run downloaded it
                 # Auto-persist fresh content to disk so local offline copy is never stale
                 local_path = INDICES_LOCAL.get(idx_name)
                 if local_path:
@@ -478,6 +510,7 @@ def _fetch_indices_impl(
                     with open(_pack(local_path), encoding="utf-8-sig", errors="replace") as f:
                         csv_text = f.read()
                     logger.info(f"{idx_name}: using local fallback ({local_path})")
+                    FALLBACKS[idx_name] = f"{_REFUSED.get(url) or 'download failed'}; using the committed list"
                 except Exception as e:
                     logger.error(f"{idx_name}: local fallback read failed: {e}")
 
