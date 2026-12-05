@@ -222,7 +222,7 @@ The coordinating session's scheduled tasks:
 | 2 Dec 18:00 | S95, S111, S154 rebalance checks | `trig_01NJgbbcXR4NpaYQ3pttbQFk` |
 | 5 Dec 11:30 | S171: did Saturday's earnings run fire | `trig_01K34KCFH7bi6g1cNtyvp6PW` |
 | 5 Dec 17:30 | S185: November bundle replays (done 5 Dec from the 2 Dec log; S185 ticked) | `trig_01Ui6ohXqWkJFQgYrdEGXwS8` |
-| 8 Dec 11:07 | S198 (c): the ₹800 Cr collection (built 5 Dec, S278; check its first `screener_sync` log line "Ultra Nano band (S198 c)") | `trig_01WgA3QRFFJEBZWio4gmFkTv` |
+| 8 Dec 11:37 | S198 (c) and (e) PR 1: the band's first night (daily_sync "ULTRA NANO BAND built", screener_sync "Ultra Nano band (S198 c)"), then PR 1 measured on the store with that band folded in, and PR 1 + PR 2 opened as one PR if S198 (a) passed. Replaces `trig_01WgA3QRFFJEBZWio4gmFkTv` (paused 5 Dec: its prompt still said to build a separate store, and it can be edited only from its own session) | `trig_01PNRj8D69XnVGgutP8ufw8U` |
 | 15 Dec 11:07 | S137: NSE's 2027 holidays | `trig_018zRKdbJGUanNUj6Mon9Mqm` |
 | 2 Jan 09:13 | Shadow books: first month | `trig_01VkbjLtSj5n5MJknR5MUaiC` |
 | 4 Jan 11:13 | January: S227 rename, sector switch, Tata Q3 check | `trig_012ZMSZqoHeHrMubAN82ZnQf` |
