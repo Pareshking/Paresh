@@ -718,9 +718,23 @@ class Action:
     factor: float | None
 
 
+# The kinds the page names: those that rescale the history before them. The two-year store's action list also
+# carries dividends and schemes since 4 Dec 2026 (S264 C02-024: the adjuster's basis is named once); an ordinary
+# dividend rescales nothing, so naming it as "prices before it are rescaled" was false (S277).
+NAMED_KINDS = ("split", "bonus", "consolidation", "rights", "demerger")
+
+
+def named_actions(actions: pd.DataFrame | None) -> pd.DataFrame | None:
+    """The rows of NSE's action list whose kind the page names (NAMED_KINDS)."""
+    if actions is None or "kind" not in actions.columns:
+        return actions
+    return actions[actions["kind"].astype(str).isin(NAMED_KINDS)]
+
+
 def nse_actions(actions: pd.DataFrame | None, sym: str) -> list[Action]:
-    """The stock's splits, bonuses, rights issues and demergers in NSE's own action list
-    (`data/nse_prices/actions.parquet`), one per action (the EQ row before the BE one)."""
+    """The stock's splits, bonuses, consolidations, rights issues and demergers in NSE's own action list
+    (`data/nse_prices/actions.parquet`), one per action (the EQ row before the BE one). Dividends are left out."""
+    actions = named_actions(actions)
     if actions is None or actions.empty or "symbol" not in actions.columns:
         return []
     a = actions[actions["symbol"].astype(str) == sym].copy()
