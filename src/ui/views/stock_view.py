@@ -168,10 +168,11 @@ def _market() -> pd.Series | None:
 
 @st.cache_data(show_spinner=False, ttl=3600)
 def _nse_action_list() -> tuple[pd.DataFrame | None, pd.Timestamp | None]:
-    """NSE's own split/bonus/rights/demerger list (data/nse_prices/actions.parquet) and its first date."""
+    """NSE's own split/bonus/rights/demerger list (data/nse_prices/actions.parquet) and its first date, both over
+    the kinds the page names (dividends left out, S277)."""
     from src.loaders.nse_prices import DIR
     try:
-        a = pd.read_parquet(DIR / "actions.parquet")
+        a = sl.named_actions(pd.read_parquet(DIR / "actions.parquet"))
     except (OSError, ValueError):
         return None, None
     first = pd.to_datetime(a["ex_date"], errors="coerce").min() if "ex_date" in a else None
