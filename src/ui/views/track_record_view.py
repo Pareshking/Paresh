@@ -25,10 +25,12 @@ def comparison_price_frame(system: str, selected_system: str, _fallback: pd.Data
     is deliberately disjoint from the 750; Combined may contain both. The
     comparison must therefore resolve each system independently.
 
-    Another system's closes come from the shared Screener store. record_run()
-    then strikes the Nifty 750's month on NSE's closes as published, when
-    nse_prices.basis_frame can build them, and the other systems' on this
-    frame as given.
+    Another system's closes come from the shared Screener store, for its
+    current members only, as the page builds the selected system's frame; its
+    former members come from the former-member file inside record_run(), on
+    both paths (S280). record_run() then strikes the Nifty 750's month on
+    NSE's closes as published, when nse_prices.basis_frame can build them, and
+    the other systems' on this frame as given.
     Membership comes from the same point-in-time system timeline used by
     record_run(). No fallback to another system is allowed: doing so would
     silently report a wrong MTD portfolio under the right system name.
@@ -81,18 +83,18 @@ def _system_prices(system: str, store_revision: str, _store: pd.DataFrame) -> pd
     if chosen is None or chosen.close.empty:
         return pd.DataFrame()
 
-    # Keep every symbol appearing in the system's membership timeline.
-    # record_run() itself applies the point-in-time membership and former-
-    # member logic, so the price frame should not be narrowed to the
-    # currently selected Portfolio's symbols.
-    symbols = set()
-    baseline = history.get("baseline") or {}
-    symbols.update(str(s).upper() for s in (baseline.get("symbols") or []))
-    for change in history.get("changes") or []:
-        # The history writes "added"/"removed" (index_universe.ever_members); "add"/"remove"
-        # matched nothing, so later joiners (ENNATURE) had no prices here (S194 F1).
-        symbols.update(str(s).upper() for s in (change.get("added") or []))
-        symbols.update(str(s).upper() for s in (change.get("removed") or []))
+    # The system's current members, as the page's own frame holds them (app.load_all_data: today's list).
+    # record_run() adds each former member it needs from the former-member file, which carries a leaver
+    # on by NSE's closes after Screener stops it. Every member ever, as here until 5 Dec 2026, put the
+    # store's column in first, stopped on the leaver's last listed day, and with_former_members adds only
+    # the columns a frame lacks: viewed from the 750, the > ₹2,000 Cr row sold PASHUPATI at its 30 Nov
+    # close (34.60) where the page, the file and BSE's settlement have 1 Dec's (32.87; BSE 32.72), and
+    # read +1.4% for December against +1.3% on its own page (S280). Joiners are current members, so
+    # S194 F1 (ENNATURE unpriced) stays fixed.
+    from src.engine.membership import members_on
+
+    current = members_on(history, pd.Timestamp.max.normalize(), canonical=True) or set()
+    symbols = {str(s).upper() for s in current}
     if not symbols:
         return pd.DataFrame()
 
