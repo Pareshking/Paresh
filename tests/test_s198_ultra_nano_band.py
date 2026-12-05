@@ -7,6 +7,7 @@ screener_ultra_nano.parquet, never into the store the app loads, and stops start
 from __future__ import annotations
 
 from datetime import date, datetime, timedelta
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -122,3 +123,13 @@ def test_the_nightly_job_runs_the_band_after_the_app_store_is_written():
     run = src[src.index("def run()"):]
     assert run.index("sl.merge_into_store(frame, rebased=rebased)") < run.index("collect_band(")
     assert run.index("collect_band(") < run.index("_validate_current_price_coverage(symbols, c)")
+
+
+def test_no_band_step_can_hold_back_the_app_store():
+    """The band's fold runs inside the main fold step, under `set -e`: a failure there must be a warning, or the sync
+    step after it is skipped. Its publish has its own step that never fails the job."""
+    wf = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "screener_sync.yml").read_text(encoding="utf-8")
+    fold = wf[wf.index("--store data_cache/screener_ultra_nano.parquet"):]
+    assert fold[:fold.index("else")].rstrip().endswith('the band continues from the cache."')
+    publish = wf[wf.index("- name: Publish the Ultra Nano band store"):wf.index("- name: Commit the company id map")]
+    assert "exit 1" not in publish and "if: always()" in publish

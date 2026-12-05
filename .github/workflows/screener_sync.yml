@@ -110,12 +110,14 @@ jobs:
           else
             echo "::warning::No published Screener store to fold in; continuing from the cache."
           fi
-          # The Ultra Nano band's own store (S198 (c)), folded the same way; absent until its first night.
+          # The Ultra Nano band's own store (S198 (c)), folded the same way; absent until its first night. A failure
+          # here is a warning: under `set -e` it would skip the sync step and cost the app's store its night.
           if gh release download data-latest --repo "$GITHUB_REPOSITORY" \
                --pattern "screener_ultra_nano.parquet" --dir /tmp/screener-release --clobber; then
             python scripts/screener_backfill.py \
               --store data_cache/screener_ultra_nano.parquet \
-              --source-file /tmp/screener-release/screener_ultra_nano.parquet --apply
+              --source-file /tmp/screener-release/screener_ultra_nano.parquet --apply \
+              || echo "::warning::Ultra Nano band store fold failed; the band continues from the cache."
           else
             echo "No published Ultra Nano band store yet; the band starts from the cache or from nothing."
           fi
