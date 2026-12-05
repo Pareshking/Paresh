@@ -110,6 +110,15 @@ jobs:
           else
             echo "::warning::No published Screener store to fold in; continuing from the cache."
           fi
+          # The Ultra Nano band's own store (S198 (c)), folded the same way; absent until its first night.
+          if gh release download data-latest --repo "$GITHUB_REPOSITORY" \
+               --pattern "screener_ultra_nano.parquet" --dir /tmp/screener-release --clobber; then
+            python scripts/screener_backfill.py \
+              --store data_cache/screener_ultra_nano.parquet \
+              --source-file /tmp/screener-release/screener_ultra_nano.parquet --apply
+          else
+            echo "No published Ultra Nano band store yet; the band starts from the cache or from nothing."
+          fi
 
       - name: Run screener sync
         env:
@@ -276,6 +285,29 @@ jobs:
             --key-root archive/prices/screener \
             --pipeline-version "r2-screener-${GITHUB_SHA}" \
             --release-tag data-latest
+
+      # The Ultra Nano band's store (S198 (c)): read by the next night's fold above and, from the January switch,
+      # by S198 (e). Its own step and guard, so it never holds back the store the app loads. No R2 copy: nothing
+      # reads one yet (S195 §4), and Screener's first fetch of a stock returns its daily year, so a lost store
+      # costs one night's refetch, not history.
+      - name: Publish the Ultra Nano band store
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          STORE="data_cache/screener_ultra_nano.parquet"
+          if [ ! -f "$STORE" ]; then
+            echo "No Ultra Nano band store tonight; nothing to publish."
+            exit 0
+          fi
+          PUBLISHED=/tmp/screener-release/screener_ultra_nano.parquet
+          if [ -f "$PUBLISHED" ]; then
+            python -c "import sys, pyarrow.parquet as pq; n, o = (pq.ParquetFile(p).metadata.num_rows for p in sys.argv[1:3]); print(f'rows: new {n:,}, published {o:,}'); sys.exit(0 if n >= o else 1)" \
+              "$STORE" "$PUBLISHED" \
+              || { echo "::warning::the new Ultra Nano band store has fewer rows than the published one; not published"; exit 0; }
+          fi
+          gh release upload data-latest "$STORE" --repo "$GITHUB_REPOSITORY" --clobber
+          echo "Uploaded screener_ultra_nano.parquet."
 
       # The id map, the corporate-actions log and the pending-history list are
       # the only things that belong in the repo: small and stable. The log is

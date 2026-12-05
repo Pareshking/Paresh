@@ -205,6 +205,19 @@ jobs:
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
         run: python scripts/build_extra_universe.py || echo "::warning::Extra universe refresh failed; keeping the committed list."
 
+      # Every night, from the newest market caps the step above reads: the stocks of ₹800 Cr or more outside the
+      # Nifty 1000, which the Screener job collects in a store of their own before the January 2027 switch
+      # (S198 (c), scripts/build_ultra_nano_band.py). Non-blocking: a failure keeps the committed band.
+      - name: Refresh the Ultra Nano price band
+        env:
+          PYTHONPATH: .
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: python scripts/build_ultra_nano_band.py || echo "::warning::Ultra Nano band refresh failed; keeping the committed band."
+
       # Daily closes over Screener's weekly stretch for the Nano Cap stocks and, from
       # 22 Nov 2026, the Nifty 1000's members outside the 750 (the script's default set)
       # (data/reference/weekly_fill_nano.parquet, TODO S57): rebuilt from the
