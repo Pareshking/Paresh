@@ -1,0 +1,1211 @@
+From f3b642b147694c2f9ea3f777afabba31634009bb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 5 Dec 2026 06:51:56 +0000
+Subject: [PATCH] S198 (e) PR 2: the Ultra Nano Cap list, record and freeze
+ from the January 2027 book; Nano's cap on NSE's sector (S226)
+
+- build_extra_universe: the 30 Dec list by the Ultra Nano rule (>= Rs 1,000 Cr outside the Nifty 1000 with the
+  750), tracked names recorded, a Nifty 1000 file under 900 names refused, the first list's shrink check against
+  the nightly band; December and earlier lists unchanged.
+- extra_universe_loader: list_rule, outside_nifty_1000; systems: last_month, nano_history(before_switch=);
+  Combined's record stops at 2026-12 (finalize_months until=).
+- sync_former_member_prices: nano's former members counted against its own list (PFIZER).
+- model_record.record_cap + nse_sector_cap_from (a book month): Nano's January book caps on NSE's sector, books
+  signalled before 1 Dec keep the labels they were capped under; the Actions plan on Nano reads NSE's sector.
+- Tests: test_s198e_switch.py (18); rule changes in five pinned tests, each with its reason.
+- Docs: plan D7-D11 and not-checked list, TODO S198/S226, HANDOVER, CHANGELOG.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_016X4g5WqGFf6gwUwN5oBxeu
+---
+ CHANGELOG.md                          |   1 +
+ app.py                                |  13 +-
+ docs/HANDOVER.md                      |   2 +-
+ docs/TODO.md                          |   4 +-
+ docs/archive/S198E_PLAN_2026-12-05.md |  21 +-
+ scripts/build_extra_universe.py       | 109 ++++++++-
+ scripts/precompute_systems.py         |   3 +-
+ scripts/sync_former_member_prices.py  |  23 +-
+ scripts/update_track_record.py        |  14 +-
+ src/engine/actions.py                 |  15 +-
+ src/engine/model_record.py            |  66 +++++-
+ src/engine/systems.py                 |  34 ++-
+ src/engine/track_record.py            |  20 +-
+ src/loaders/extra_universe_loader.py  |  26 ++-
+ tests/test_account_sector_cap.py      |  10 +-
+ tests/test_extra_universe_loader.py   |   3 +-
+ tests/test_former_members.py          |   4 +-
+ tests/test_let_winners_run.py         |   9 +-
+ tests/test_s198e_switch.py            | 306 ++++++++++++++++++++++++++
+ tests/test_s226_nse_levels.py         |   6 +-
+ tests/test_s264_owner_4dec_figures.py |   5 +-
+ 21 files changed, 643 insertions(+), 51 deletions(-)
+ create mode 100644 tests/test_s198e_switch.py
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index feb2e06..b734c3c 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -2,6 +2,7 @@
+ 
+ 
+ ## 2026-12-05
++- Nano Cap from the January 2027 book (S198 (e), S226): the 30 Dec list is built by the Ultra Nano Cap rule (₹1,000 Cr or more outside the Nifty 1000; former members at ₹500-1,000 Cr recorded as tracked, not ranked), its model book's industry cap reads NSE's sector, and Combined's record ends with December 2026. The October, November and December books replay as frozen. Actions: Nano's plan groups the book by NSE's sector from now, as the January rebalance will; no sector passes the 40% cap on today's book either way.
+ - The nightly price sync names every index list it could not download (any of the six ranked lists or the Nifty 1000) as a warning on the run, which opens the scheduled-job warning issue (S197). It was a log line only, so a night ranked on the previous list said nothing. All seven lists downloaded on every run from 3 to 5 Dec; nothing on the pages changes.
+ - NSE's two-year closes: a close already on file always stays as it is, and a blank on file is filled when NSE's re-read of the last 14 days has the close (S264 S276). The update kept whichever of the two an unstable sort put first, so a re-read could replace a stored close, and a blank stayed blank. The two R2 checks of the monthly run now count a close against a blank, which they could not see. The file is written only on a run that adds a session, so the monthly run of 1 Jan 2027 fills RAJESHEXPO's 25 and 26 Nov and 1 Dec closes (series BZ); until then both checks warn on those three cells, which is correct. RAJESHEXPO is in no universe, so no rank moves.
+ - Backtest: when NSE's index closes cannot be read for a run, the page says so where each would have been: section 3 "Nifty Total Market’s closes could not be read for this run, so its column is not shown.", section 4 that the comparison with Nifty200 Momentum 30 and Nifty Total Market is not shown, and the dividend note that the benchmark's yield is not shown (S264 C08-025, wording decided by rule, owner to confirm). They dropped without a word.
+diff --git a/app.py b/app.py
+index f0ed3ed..3d0d78d 100644
+--- a/app.py
++++ b/app.py
+@@ -1178,8 +1178,19 @@ rank_df = _with_tv(rank_df)
+ if system in (SYSTEM_NANO, SYSTEM_COMBINED):
+     # One taxonomy per system (actions.system_industry): Nano Cap and Combined group every stock by its
+     # TradingView sector, the list's industry where TradingView has none; the 1000 keeps NSE's industry (S175).
++    # From the January 2027 book Nano Cap's plan reads NSE's sector instead, as its record's cap does.
+     from src.engine.actions import system_industry
+-    rank_df["Industry"] = rank_df["TV_Sector"] = system_industry(rank_df["Industry"], rank_df["TV_Sector"], system)
++    from src.engine.model_record import nse_cap_since
++    # From the January 2027 book Nano Cap's cap reads NSE's sector, as the record's does (S226,
++    # model_record.record_cap); the plan previews that book once the prices reach 1 Dec 2026.
++    _nse_since, _nse = nse_cap_since(system), None
++    if _nse_since is not None and adj_close is not None and not adj_close.empty and adj_close.index.max() >= _nse_since:
++        from src.loaders.nse_classification import fetch_sector_map
++        _nse = rank_df["Symbol"].astype(str).str.upper().map(fetch_sector_map())
++    rank_df["Industry"], rank_df["TV_Sector"] = (
++        system_industry(rank_df["Industry"], rank_df["TV_Sector"], system, _nse),
++        # TradingView's sector stays TradingView's, so a grouping named for it is.
++        system_industry(rank_df["Industry"], rank_df["TV_Sector"], system))
+ system_name = SYSTEM_NAMES[system]
+ 
+ 
+diff --git a/docs/HANDOVER.md b/docs/HANDOVER.md
+index d989a9d..c599767 100644
+--- a/docs/HANDOVER.md
++++ b/docs/HANDOVER.md
+@@ -205,7 +205,7 @@ The open items only. Each is typed in the session named.
+      - Yours, not changed: C14-012 (the momentum-health fix rewrites the committed `data/momentum_health*.csv` history and the inputs to `signal_tests.json`: 29 of 202 months move by 0.005 points or more, the latest 12 months from 5.02 to 5.21 points); C14-008 (no point-in-time industry source is stored; the Wayback crawls of NSE's Nifty 500 list are fetched, not kept); dropping the second Total Market collector (C11-007: `data/nse_total_market.csv` equals the store's series on all 1,275 dates; dropping it changes the readers, the app pack list and six tests).
+      - Trade-off taken: the corporate-action log's and `benchmarks.csv`'s checks moved from the unit suite to warnings on every sync (T01-021, T02-012), so a hand edit to the log in a PR is caught at the next sync, not on the PR.
+     - **S277 (5 Dec), decided by rule, owner to confirm** (owner, 5 Dec, on whether the page names them: "Ok"): the stock page names a dividend only where its history was rescaled at it. Today that is no page, so nothing is built: the Data section is drawn only for ranked stocks, every member of the three lists has a Screener id (1000 of 1000, 750 of 750, 426 of 426 on 5 Dec), and Screener's series keeps dividends in. The one large dividend NSE's adjuster took out (10% of the close or more), JAGRAN's Rs 10 ex 5 Jun 2026 (BSE: 78.20 to 66.81, open 67.80), is on a stock in none of the lists. A version that named it was built and taken out the same day: it read the two-year price file on every stock page for a line no page could show. Schemes: none in NSE's list today. Revisit if a ranked stock is ever priced on NSE's series.
+-    - **S198 (e), the Ultra Nano Cap switch (5 Dec), decided by rule, owner to confirm** (plan: `docs/archive/S198E_PLAN_2026-12-05.md`). D1: one Screener store; the band's names move into the store the app loads (about +27% names, measured before the merge), their first fetch kept on the band's time budget. D2: the rule is dated from 2027-01 through the three existing mechanisms (a `nano_history` month marked `ultra_nano`, `sector_before`, a `BOOK_MONTH` key), so October to December replay unchanged. D3: `nano`'s former-member prices are counted against its own list, not the 750's, so a past member now in the 750 (PFIZER) is priced on its pages (nothing moves today, measured). D4: Combined's last month is 2026-12, its record kept and marked retired. D5: the first Ultra Nano list counts December's list as former members (tracked to ₹500 Cr). D6: on Actions, a model-book holding off the month-end list reads Sell with its reason. Reversal: each is its own PR (PR 1 prices, PR 2 record and freeze, PR 3 pages), and rehearsal 1 (~18 Dec) shows you the January book before and after.
++    - **S198 (e), the Ultra Nano Cap switch (5 Dec), decided by rule, owner to confirm** (plan: `docs/archive/S198E_PLAN_2026-12-05.md`). D1: one Screener store; the band's names move into the store the app loads (about +27% names, measured before the merge), their first fetch kept on the band's time budget. D2: the rule is dated from 2027-01 through the three existing mechanisms (a `nano_history` month marked `ultra_nano`, `sector_before`, a `BOOK_MONTH` key), so October to December replay unchanged. D3: `nano`'s former-member prices are counted against its own list, not the 750's, so a past member now in the 750 (PFIZER) is priced on its pages (nothing moves today, measured). D4: Combined's last month is 2026-12, its record kept and marked retired. D5: the first Ultra Nano list counts December's list as former members (tracked to ₹500 Cr). D6: on Actions, a model-book holding off the month-end list reads Sell with its reason. Reversal: each is its own PR (PR 1 prices, PR 2 record and freeze, PR 3 pages), and rehearsal 1 (~18 Dec) shows you the January book before and after. Taken while building PR 2 (5 Dec): D7, Nano's record caps on NSE's sector from the January book, earlier books on the labels they were capped under (nothing frozen moves, measured); D8, the Actions plan on Nano groups by NSE's sector from the merge, as it previews January (no sector over 40% on today's book); D9, TradingView's sector column stays TradingView's; D10, the first Ultra Nano list is checked for shrinkage against the nightly band (466), not December's list (426); D11, a Nifty 1000 file under 900 names stops the 30 Dec build. PR 2 is held until S198 (a)'s result.
+ 
+ ## Dated checks
+ 
+diff --git a/docs/TODO.md b/docs/TODO.md
+index 56e5474..9d6827c 100644
+--- a/docs/TODO.md
++++ b/docs/TODO.md
+@@ -53,7 +53,7 @@ after the glossary audit (#631); Streamlit Cloud runs Python 3.14.10 and already
+ | S215 | The >₹2,000 Cr table published 377 of 411 stocks in the owner's 22-23 Nov Streamlit logs | The 34 missing named with their reason (no price, too few sessions, filter), from the nightly run's own counts; fixed or recorded in `DATA_CORRECTNESS.md` §5 | [x] 23 Nov: explained, no fault. All 34 are new NSE listings (24 Aug - 28 Oct 2026, NSE `EQUITY_L.csv` fetched 23 Nov) with 18-62 sessions to 20 Nov, under the engine's 63 (`momentum.MIN_OBSERVATIONS`); each enters as it reaches 63 (HORIZONIND, LALITHAA first). Recorded in `DATA_CORRECTNESS.md` §5. Owner, 23 Nov ("Let log shows"): the reconciliation log now prints `new_listings=N (under 63 sessions)` apart from `missing=` (`momentum.too_new_to_rank`, counted from the first price so an old stock with holes stays missing). On the 20 Nov frame: missing none, new listings 34 |
+ | S222 | `v1-full-validation` red on main since #666's merge (24 Nov 2026): push runs 45340114703 (9649964), 45345238935 (1fdd88d), scheduled 45344430295 (issue #668) and #669's PR run 45347358600 fail at the layout audit, Dashboard at 412 px: the flows chart's readout is 91 of 347 px, over the audit's quarter; #667's PR run passed in between. Locally the same readout is 69 of 325 px and the audit is clean (8 runs, CPU throttled x4 and x6, a CI-like cache) | The cause named from the runner's own output (the audit now prints each readout line and its width), fixed in the page or the audit by rule, not by loosening the limit; main's validation green and #668 closed | [x] 24 Nov: found by the owner's question, not by this session (its "no PR #668" was wrong: #668 is the bot's issue). Cause: the readout line "+₹1.34 lakh Cr foreign · a heavy-buying month" is 328 px in Inter (dev container) but fills all 360 px in DejaVu Sans, a runner fallback, so it wraps there (+22 px = 91). Fix by rule: short zone words (heavy / moderate buying, net selling; longest line 323 px in DejaVu), pinned by `tests/test_readout_zone_words.py`. Second half: the fonts are self-hosted IBM Plex (`font-display: swap`), and both readout holders (`interact`, `rowsInteract`) measured only on a width change, so a first fit in the fallback font kept its height; they now measure again on `document.fonts` `loadingdone` (a stale 200 px hold returns to 22/69/48 px, local probe). Main green again: validation 45352380590 on 91af345 (#669); Production QA 45352380424 served 91af345; #668 closed. The zone wording was confirmed by the owner, 24 Nov ("With your recommendation 1") |
+ | S223 | Methods review follow-ups (S166, 24 Nov 2026) | Each closed or put to the owner: (a) **owner**: special dividends at NSE's 2% line instead of 10% (measure first: backtest at 2% vs 10%; moves the backtest, possibly ranks); (b) risk-free rate: fixed 6.5% (`config.py:221`, "roughly the 10-year GOI yield") vs a short rate (MSCI: 3-month MIBOR), Backtest Sharpe/Sortino only; (c) a Guide line on how our score differs from NSE's Momentum 30 and MSCI (skip month, volatility window); (d) the Dashboard's sector lines say equal-weighted; (e) the 6 rows not checked | [x] 24 Nov: recorded from the review. Portfolio's 250-day year is in #638 (S211). **(e) closed** 24 Nov: the 6 rows sourced (GIPS 2020, StockCharts; Wikipedia for Calmar and beta/TE; drawdown on closes not found), no page change ([review §](METHODS_REVIEW_2026-11-24.md#the-six-not-checked-rows-sourced-s223-e-24-nov-2026)). **(b), (c), (d) done** 24 Nov (text only): the Backtest says "over a fixed 6.5% a year" and `config.py` no longer calls it the 10-year yield (a dated 3-month MIBOR would be a new dataset for two ratios; not built, S195 §4); the Guide says how the score differs from NSE's Momentum 30 and MSCI; the Dashboard's sector line says "equal-weighted". **(a) closed** 24 Nov, owner: keep 10% (recommended). Measured (read-only, record rules, Nifty 500 from 2010): NSE's line, special dividends of 2% or more, adds 1 dividend in 17 years (3 special rows in NSE's action pack, complete from 2020); CAGR 18.53% → 18.54%, max drawdown −38.8% both, the last book the same 20. Taking every dividend 2-10% (not NSE's rule) gave 18.11% |
+-| S226 | One classification: NSE's four levels from Screener.in replace TradingView's sector and industry everywhere (owner, 24 Nov 2026: "remove trading views sector or Industry and use Screener 4 level for any filtering") | Every filter, group, label and cap that reads `TV_Sector`/`TV_Industry` (`tv_loader.py`, `sector_view.py`, `ranking_view.py`, `former_members.py`, `extra_universe.py`, `build_extra_universe.py`, `config_view.py`, `sync_data.py`) reads `data/reference/nse_classification.csv` instead (Macro / Sector / Industry / Basic Industry); TradingView's file and `classify_missing.py` retired once nothing reads them; a stock Screener doesn't classify keeps its last NSE label or shows "Unclassified", counted. Done when `grep TV_Sector src` finds nothing, the pages' filters offer NSE's levels, and the sector cap's change is measured. **Not taken alone:** where the sector cap feeds ranks, backtests or the model book, the before/after (names and weights that move) goes to the owner first | [ ] 25 Nov 2026: (A) built on the worktree branch: the Screener's search and Sectors' grouping offer NSE's four levels through `with_nse_levels` (90% guard, TradingView only as the fallback); Configuration lists the file. (B) the plan's cap, the record, backtests: measured by `scripts/s226_measure.py`, not switched; survey and order of work in `docs/archive/S226_PLAN_2026-11-25.md`. Found: on Nano the live plan caps by TradingView's sector, the record by NSE-voted industries (387 of 411 labels differ). Next (25 Nov): the rest of TradingView's reads (the fallback, Nano's Industry) switch in January with S198 (e). Earlier: the full sweep, then the measure with a ranking and the book, to the owner. Wording "industry"/"basic industry" decided by benchmark, owner to confirm 24 Nov: (A) built (Screener search, Sectors grouping, `with_nse_levels`); (B) measured on the full file: the record's cap group changes for 0 of 750, 0 of 1000 and **121 of 411 Nano** stocks (e.g. 3MINDIA Capital Goods → Diversified); plan reading on the published 24 Nov Nano ranking (`rankings_nano.parquet`, empty book: no holdings file is stored): the same buys both ways (the cap does not bind on today's top names); backtest reading (24 months, the record's rules, `nse_long_close`; re-run 24 Nov above the guard: NSE's sector known for 1,500 of 1,532 priced stocks, 98%, with `historical_industries.csv` as the fallback for former members; the same result as the 84% trial): 1 period of 24 holds a different name (May 2026: HFCL for GVPIL), annual return 28.1% → 28.5%, max DD unchanged (−23.6%), Sharpe 0.95 → 0.96. **Owner, 24 Nov ("Ok"): the cap switches with S198's January change** (built in S198 (e)); the glossary's NSE level names approved. 24 Nov: (A) finished on display: Dashboard (labels under holdings, book by sector, from a copy, `display_labels`; the plan reads `rank_df`, test `test_dashboard_labels_are_nses_and_the_plan_is_unchanged`), Market and Watchlist show NSE's sector; Portfolio's "Sector / Industry" stays with the record's cap until the January switch. |
++| S226 | One classification: NSE's four levels from Screener.in replace TradingView's sector and industry everywhere (owner, 24 Nov 2026: "remove trading views sector or Industry and use Screener 4 level for any filtering") | Every filter, group, label and cap that reads `TV_Sector`/`TV_Industry` (`tv_loader.py`, `sector_view.py`, `ranking_view.py`, `former_members.py`, `extra_universe.py`, `build_extra_universe.py`, `config_view.py`, `sync_data.py`) reads `data/reference/nse_classification.csv` instead (Macro / Sector / Industry / Basic Industry); TradingView's file and `classify_missing.py` retired once nothing reads them; a stock Screener doesn't classify keeps its last NSE label or shows "Unclassified", counted. Done when `grep TV_Sector src` finds nothing, the pages' filters offer NSE's levels, and the sector cap's change is measured. **Not taken alone:** where the sector cap feeds ranks, backtests or the model book, the before/after (names and weights that move) goes to the owner first | [ ] 25 Nov 2026: (A) built on the worktree branch: the Screener's search and Sectors' grouping offer NSE's four levels through `with_nse_levels` (90% guard, TradingView only as the fallback); Configuration lists the file. (B) the plan's cap, the record, backtests: measured by `scripts/s226_measure.py`, not switched; survey and order of work in `docs/archive/S226_PLAN_2026-11-25.md`. Found: on Nano the live plan caps by TradingView's sector, the record by NSE-voted industries (387 of 411 labels differ). Next (25 Nov): the rest of TradingView's reads (the fallback, Nano's Industry) switch in January with S198 (e). Earlier: the full sweep, then the measure with a ranking and the book, to the owner. Wording "industry"/"basic industry" decided by benchmark, owner to confirm 24 Nov: (A) built (Screener search, Sectors grouping, `with_nse_levels`); (B) measured on the full file: the record's cap group changes for 0 of 750, 0 of 1000 and **121 of 411 Nano** stocks (e.g. 3MINDIA Capital Goods → Diversified); plan reading on the published 24 Nov Nano ranking (`rankings_nano.parquet`, empty book: no holdings file is stored): the same buys both ways (the cap does not bind on today's top names); backtest reading (24 months, the record's rules, `nse_long_close`; re-run 24 Nov above the guard: NSE's sector known for 1,500 of 1,532 priced stocks, 98%, with `historical_industries.csv` as the fallback for former members; the same result as the 84% trial): 1 period of 24 holds a different name (May 2026: HFCL for GVPIL), annual return 28.1% → 28.5%, max DD unchanged (−23.6%), Sharpe 0.95 → 0.96. **Owner, 24 Nov ("Ok"): the cap switches with S198's January change** (built in S198 (e)); the glossary's NSE level names approved. 24 Nov: (A) finished on display: Dashboard (labels under holdings, book by sector, from a copy, `display_labels`; the plan reads `rank_df`, test `test_dashboard_labels_are_nses_and_the_plan_is_unchanged`), Market and Watchlist show NSE's sector; Portfolio's "Sector / Industry" stays with the record's cap until the January switch. **5 Dec (S198 (e) PR 2, built):** Nano's record caps on NSE's sector from the January 2027 book (`model_record.record_cap`, key `nse_sector_cap_from`, a book month), books signalled before 1 Dec keeping the labels they were capped under (replay: Oct-Dec books and the end value unchanged); the Actions plan on Nano groups by NSE's sector from the merge; `TV_Sector` stays TradingView's (by rule, owner to confirm). Left for PR 3: Portfolio's exposure by industry and `_keep_exposure` read the labels each book was capped under |
+ | S225 | Pipeline follow-ups (S163 2 (c), 24 Nov 2026) | Each fixed or put to the owner: (1) hold the long file back when an audit limit is breached on Saturday (**owner, 24 Nov: "Hold back on Saturday"**); (2) retire `weekly_full_sync` (repeats the daily sync; **owner, 24 Nov: "Drop schedule only"**, done: no cron, manual run kept); (3) a whole-run check before daily_sync's commit and conflict handling per owned file; (4) the green scan reads every unattended run, not only the latest; (5) an alert for a push-to-main Production QA or Full Validation failure; (6) Screener's 365-day nightly window measured against 10 days; (8) drop daily_sync's 02:00 slot (**owner, 24 Nov: "Drop 02:00"**, done); (9) pip cache in the scheduled jobs; (10) the open failures explained (#612, results_calendar, r2_archive_inventory, 24 Nov validation). Done when each is merged, explained or answered | [x] 24 Nov, all ten (the hold's first live test is Saturday 28 Nov's build): (7) `--skip-if-published` on five R2 publishes, done; (1) built: audits before the publish, a Saturday breach keeps last week's file and holds the nightly builds through `nse_long_hold.json` until a build passes (the nightly hold is the consequence of the answer, owner to confirm); first live test is the next Saturday build; (9) built: `cache: pip` on the 15 scheduled or audit jobs that install requirements.txt; Production QA, the cold-start probe and the Screener catch-up get their own key (setup-python keys the cache on requirements.txt across workflows, so the catch-up's two-package cache could have been the one full installs restored); measured on their next runs; (5) built: a push-to-main run of V1 Production QA or V1 Full Validation that fails opens the failure issue, and the green scan closes it from the next green push run (`PUSH_WATCHED`); (4) built: the green scan reads the warnings of every green unattended run of the last 9 hours (scans are 8 h apart; a run already on the issue is skipped) and still the latest one; (3) the whole-run check is (4): each of the 14 fallbacks already ends in a `::warning`, which now reaches the warning issue from every run; a push conflict names each file whose copy on main this run replaced, as a warning. Per-file ownership on a conflict not built: no conflict on record to judge it by, and a wrong owner list would drop a day's data; (10) explained, none needs code: #612 R2 retention (22 Nov, run 45016455530) stopped at its 50-key cap for a scheduled run with 68 keys planned; the owner's dispatch with apply succeeded the same day (45051716173), and the issue closes on the next Sunday run (a dispatch is not read as unattended); results_calendar 22 Nov (45074686135), NSE's event calendar answered HTTP 403 for one night, green on 24 Nov; Full Validation 24 Nov 07:05 (45345238935) was S222, the 412 px bars readout, fixed in #669 and green on every push since; r2_archive_inventory's failures (11-14 Nov) were S136 (`classifications/tv_history` stale by as_of), fixed 15 Nov, scheduled runs green since; results_calendar's other three (12-14 Nov) were its forward-meeting checks (17-18 meetings against a floor of 50 on 13-14 Nov; 197 against 431 still ahead on 12 Nov), runs 43318489242, 43515831195, 43639331581; green since 15 Nov except the 403 night. Cause of the short reads not traced; (6) answered without a run, window kept at 365 days: the pause and jitter (1.2 + 0.4 s average) are ~75% of each request's ~2.1 s (`config.py` SCREENER_DELAY_S, JITTER_S, the 1.74 s measured), so a 10-day window saves at most part of the other ~0.5 s, mostly latency; and the rolling year is what restates a split Screener adjusts within the year every night (the deep check is every 30 days), so a shorter window would trade correctness for minutes; recorded from [the audit](DATA_AUDIT_2026-11-24.md#6-pipelines-section-2-c-of-the-plan-24-nov-2026) 1 Dec: the hold of 28 Nov (run 46143195231; issue #726) kept the long file at 27 Nov until a hand build (46562672541) published 30 Nov; the three breaches explained (DATA_CORRECTNESS, "The long file held back from 28 Nov"), the levels rule fixed, two limits moved with the evidence. Done when the next audited build passes and lifts the hold (nse_long_hold.json gone) |
+ | S224 | Data audit part 1 findings (S163, 24 Nov 2026) | Each fixed, or its own row, or put to the owner: (a) the track record (`track_record*.json`, `book_exposure.csv`) has no R2 copy (`monthly_track_record.yml:213`); (b) membership timelines other than Total Market and NSE's Nifty 1000 list have no R2 copy; (c) `fii_dii_flows.csv`, `results_calendar.csv` (overwritten nightly) only in git; (d) R2 datasets nothing reads (`market_caps/nse_history`, `market_caps/nse_snapshot`, `prices/ss`, `nse/source_checks`, the universe set): **deletions need the owner's yes**; (e) Combined's Dashboard momentum tiles show the 750's record without saying so (`dashboard_home_view.py:1228`); (f) Configuration lists the gitignored `nse_prices/closes.parquet`; (g) the header's market-cap date may come from the live NSE download (`mcap_loader.py:207-250`) | [~] 24 Nov: recorded; R2 items need a run with keys (no keys in this container). (e), (f) fixed in #671. **(g) fixed** 24 Nov: a live or cached NSE file topped up from the committed snapshot kept the snapshot's older AsOf as the header's date; now the snapshot dates the caps only when it is the source (test fails on the old code: 14 Aug against 18 Aug). Production reads the snapshot (NSE blocks the host), so its chip was not wrong there. 24 Nov: **(d) owner "Yes"**: four retired (writers stopped, `RETIRED_DATASETS`), **deleted 24 Nov** (dry run 45454590953, apply 45455963163: 331 keys of the four, 68 routine, 225.6 MB; recovery audit passed); the membership set kept (owner approved 24 Nov, `PENDING_DELETIONS.md`). Left: (a)-(c) with R2 keys (the S198 job reported them, by a script removed 2 Dec once they closed: S264 C12-030) 25 Nov: the R2 inventory failed (run 45605511334): its daily freshness list still held the retired `market_caps/nse_history`; removed, with a test that no retired dataset is checked. 28 Nov (S236 F14): (a)-(c) closed for every file the R2 pack carries (S172, 26 Nov): flows, results calendar, book exposure, membership history, both lists; the track records by the nightly ledger copy, the Nifty 1000's added 28 Nov |
+ | S221 | A missed nightly price sync is caught up the same night (owner, 24 Nov 2026: "add second screener run ... if first one is missed, second one can complete the job. If first already finished, second don't require to run and automatically it marks done"; on 23 Nov GitHub never started the Screener sync nor either daily-sync slot) | `screener_catchup.yml` at 05:07 and 07:07 IST (23:07 and 02:07 IST from 1 Dec, S252) runs `scripts/screener_catchup.py`: dispatches the Screener sync when the published store is behind the newest settled NSE session, the daily sync when only that is behind, nothing otherwise (green). Done when one night shows a catch-up run ending green with nothing to do and, on a missed night, one dispatching the sync, with run IDs here | [~] 24 Nov 2026: built (`tests/test_screener_catchup.py`); the 23 Nov prices were started by hand at 03:35 UTC. Not yet seen: whether a daily sync chains after a Screener run dispatched by the workflow's own token (the 07:07 slot covers it if not) |
+@@ -180,7 +180,7 @@ Measurements and reasons: `docs/archive/MEMORY_AUDIT_2026-10-08.md`.
+ | S194 | Independent audit of the Nifty 1000 integration (owner, 22 Nov 2026: "This needs seperate audit to find out any loopholes"); carries S175 PR 2b | Each finding fixed with a test or recorded, before the 1-5 Dec freeze. PR 2b done when: the 23 Nov sync commits `weekly_fill_nano.parquet` with the 30; `nse_long_prices` green with the 104; the backfill adds the 111; inventory green with the three new datasets; merged with CI green; the 1-5 Dec run freezes the Nifty 1000's November or names the unpriced | [x] **Done, checked 26 Nov:** PR 2b's conditions met on main: `RECORDED_ONLY` empty, the weekly fill runs `--with-nifty-1000` by default, NSE backfill 45033354454 and 45038280304, `nse_long_prices` 45737679102 green, R2 inventory checks `rankings_1000` (green 45615294472, 45809136919). The freeze outcome is S175's done-when (1-5 Dec). 22 Nov: F1-F7, L1, L6 fixed. 23 Nov (owner: "L3 yes"; names: the 250 are **Nano Cap**, outside the 1000 **Ultra Nano Cap**, NSE indices keep theirs): L3, L4 built in this PR (`tests/test_nifty1000_size_and_breadth_pages.py`; seen on a local app: Nifty 1000 Dashboard bar Small 36% · Micro 25% · Nano Cap 29%, which was missing before). **Owner: "We need to have price".** Runs 45033354454, 45038280304 green: all 31 have a 30 Oct close in NSE's two-year file; the Screener store (release, data to 20 Nov) still has none of them (checked 22 Nov night). **23 Nov night, done:** `screener_sync` 45077658093 green: 1,000/1,000 with usable Close history, 29/29 new members' history forced, extra 219/219 served (469 − the 250 now in the gated universe), 0 pending; release store **31/31 with a 30 Oct close**. `daily_sync` 45081696293: weekly fill holds the Nifty 1000's 30 (now the default). ENNATURE, IGLSPIRITS: listed unavailable, no book held them, S196 took them out of the 1000; no price needed. [notes](archive/TODO_NOTES_2026-11.md#s194) |
+ | S196 | Nifty 1000 constituent history tracked like the other indices (owner, 22 Nov 2026) | Done when merged and the first `nse_reference_sync` run after it is green with `nifty_1000` agreeing in `anchor_checks.jsonl` and the ledger committed; then at the March 2027 review the ledger's "Nifty 1000" table and the history agree | [~] 24 Nov: **first half done**: `nse_reference_sync` 45163769086 (23 Nov) wrote `nifty_1000` agreeing, history 1,000 = niftyindices 1,000 (`anchor_checks.jsonl`), and committed the ledger (f5583ea). Left: the March 2027 review. 22 Nov 2026: built; 1,000 names on every date. 23 Nov: no `nifty_1000` anchor line yet, as expected: the last `nse_reference_sync` (45011878984, 22 Nov 10:19 UTC) ran before #617; the first check is the 23 Nov run. [notes](archive/TODO_NOTES_2026-11.md#s196) |
+ | S197 | Index membership from NSE's daily CSVs, notice PDFs read monthly as a cross-check (owner, 22 Nov 2026: "no pdf read is required"; "we can have it at 25 of every month") | (a) the Nifty 1000 recorded from the daily CSV like the six, a missed day reported; (b) a notices reader on the **25th** for **all seven** indices, its daily step removed. Done when merged, the first daily run leaves the Nifty 1000 history unchanged (1,000 names every date), and the first 25th run is green with its ledger committed | [ ] 22 Nov 2026: recorded; after the handover queue, not before the 1-5 Dec freeze. [notes](archive/TODO_NOTES_2026-11.md#s197) **5 Dec, (a) on the launch path (S278):** the Nifty 1000 has been recorded nightly from niftyindices' file since 21 Nov (S175, `update_membership_history.py`; downloaded on all 6 runs 3-5 Dec). New: a list not downloaded, any of the seven, is a `::warning::` the green-run alert reads (`indices_loader.list_failure_warnings`, tests in `test_failed_sync_is_not_reported_as_a_sync.py`); it was a log line, so a signal night on the previous list said nothing. Lead, not checked: the 1000's file never carried a demerger placeholder or spin-off (the DUMMYHEG placeholder, HEGRAPHITE recorded 27 Nov-4 Dec, DUMMYINXGN now) where the Total Market's did; no rank can move (neither is rankable); whether NSE's own index carried them is not read (no notice since 12 Nov names the 1000). (a) done when merged and the first daily run after it leaves the Nifty 1000 at 1,000 names. (b) is after launch |
+-| S198 | **Three systems from the January 2027 book: Nifty 750 · Nifty 1000 · Ultra Nano Cap** (≥ ₹1,000 Cr outside the Nifty 1000; key `nano`); **Combined retired** (owner, 22 Nov 2026: "Jan 2027, outside 1000"; "No, we will now have N750, N1000, and Ultra Nano") | (a) **measured first, early Dec 2026**, and written up with a backtest; (b) point-in-time membership for all (S197; `data/nanocap_membership.json`); (c) **owner: "Tracked only"**: buyable from ₹1,000 Cr, tracked to ₹500 Cr, prices from ₹800 Cr; a holding below ₹1,000 Cr sold at the rebalance ("sell at rebalance"); (d) frozen months kept, Combined's ledger read-only; (e) the switch in code and pages. Done when merged before the 31 Dec signal, January 2027 frozen for three systems with S185 bundles, pages show the new name and markers | [ ] 22 Nov 2026: decided; the 1-5 Dec freeze runs on four systems. (a) not measured (no R2 keys here). **24 Nov: (a) built, not run:** `scripts/s198_measure.py` (rule in `src/engine/ultra_nano.py`, measurement only; `tests/test_s198_ultra_nano.py`), dispatch `s198_measure.yml` after the freeze, artifact `s198-measure`; run on a synthetic fixture only. Nifty 1000 before 30 Oct 2026 is a proxy (750 + 250 largest); pass rule approved by the owner 24 Nov ("Ok for all") (60 bps: beat Nifty TM, max DD within 5 pts of > ₹2,000 Cr). Not measured: ASM/GSM, price bands (no dataset). [notes](archive/TODO_NOTES_2026-11.md#s198) 24 Nov: (e) also switches the sector cap to NSE's sector (owner, S226), measured first on the full history. **26 Nov (owner asked about the ₹500 Cr cut-off):** (c) is coded for measurement only; nothing live collects prices below ₹2,000 Cr outside the Nifty 1000 (`extra_universe.FLOOR_RUPEES`; `ultra_nano.PRICE_FLOOR_CR` read only by `s198_measure.py`). Checked the same evening: no history is lost meanwhile and (a) does not need it (`s198_measure.py` prices the band from NSE's raw bhavcopy pack, adjusted by the long file's rules; Screener's first fetch of a stock brings ten years weekly plus the daily year). The only reader is the January switch, so the nightly collection from ₹800 Cr (its own store, `prices/screener_ultra_nano`, not the store the app loads, so app memory and the corporate-action audit are unchanged) starts with (e), **by 15 Dec 2026**, two weeks before the 31 Dec signal so unserved names surface early. Done when a `screener_sync` log names that band's served and unserved counts. **5 Dec (owner asked whether it is pending):** nothing run or built beyond (a)'s script; (a) is dispatched after the freeze's last run (monthly_track_record, after 19:00 UTC 5 Dec); its five release inputs are on data-latest (checked 03:55 UTC). Suggestion put to the owner, not decided: S197's 25th notices reader moves to January, so the switch does not wait on 25 Dec's first run (cost: the first Ultra Nano book has no notices cross-check). **5 Dec, (c) built (S278):** the daily sync writes the band nightly from the newest R2 market caps (`build_ultra_nano_band.py` → `data/indices/ind_ultra_nano_band.csv`, `ultra_nano.classify`'s states); `sync_screener.py` fetches the stocks it does not already collect into `screener_ultra_nano.parquet` (release only; no R2 copy, nothing reads one), after the app's store is written, largest first, starting no group after 70 minutes (tests `test_s198_ultra_nano_band.py`). On NSE's 4 Dec file: 565 stocks (466 from ₹1,000 Cr, 99 at ₹800-1,000 Cr), 334 not collected today, so about 19 more minutes on the first night and 10 after (the job takes 39 of its 90). Done when merged and a `screener_sync` log prints "Ultra Nano band (S198 c)" with served and not-served counts: the first daily sync after the merge builds the band, the Screener night after collects it **5 Dec, (c) merged** (#806, e4ac090). **(e) planned** ([archive/S198E_PLAN_2026-12-05.md](archive/S198E_PLAN_2026-12-05.md)): PR 1 prices (~9 Dec; the band into the main store, one store), PR 2 membership, record and freeze (~12 Dec), PR 3 Actions sells, pages and names, Combined retired (~15 Dec); decisions D1-D6 decided by rule, owner to confirm. Measured: the `nano` freeze already prices all 531 past and present members (dry run on the 4 Dec store: parity 1 match, 1 accepted, 0 drift, the same with every past member added), so the switch does not break the frozen months' replay. Checked the same day (the first note here was wrong): every page's live record, Portfolio's included, replays on today's list plus `former_member_prices.parquet`; 50 past `nano` members are in neither (49 before the record starts, and PFIZER, now in the 750), and with or without them the October, November and December books are the same. At the switch the 192 names moving into the Nifty 1000 reach that file by the nightly rebuild the night the list changes; rehearsal 1 checks it. Done when rehearsal 1 shows one January book on Actions, the Dashboard, Portfolio and the freeze |
++| S198 | **Three systems from the January 2027 book: Nifty 750 · Nifty 1000 · Ultra Nano Cap** (≥ ₹1,000 Cr outside the Nifty 1000; key `nano`); **Combined retired** (owner, 22 Nov 2026: "Jan 2027, outside 1000"; "No, we will now have N750, N1000, and Ultra Nano") | (a) **measured first, early Dec 2026**, and written up with a backtest; (b) point-in-time membership for all (S197; `data/nanocap_membership.json`); (c) **owner: "Tracked only"**: buyable from ₹1,000 Cr, tracked to ₹500 Cr, prices from ₹800 Cr; a holding below ₹1,000 Cr sold at the rebalance ("sell at rebalance"); (d) frozen months kept, Combined's ledger read-only; (e) the switch in code and pages. Done when merged before the 31 Dec signal, January 2027 frozen for three systems with S185 bundles, pages show the new name and markers | [ ] 22 Nov 2026: decided; the 1-5 Dec freeze runs on four systems. (a) not measured (no R2 keys here). **24 Nov: (a) built, not run:** `scripts/s198_measure.py` (rule in `src/engine/ultra_nano.py`, measurement only; `tests/test_s198_ultra_nano.py`), dispatch `s198_measure.yml` after the freeze, artifact `s198-measure`; run on a synthetic fixture only. Nifty 1000 before 30 Oct 2026 is a proxy (750 + 250 largest); pass rule approved by the owner 24 Nov ("Ok for all") (60 bps: beat Nifty TM, max DD within 5 pts of > ₹2,000 Cr). Not measured: ASM/GSM, price bands (no dataset). [notes](archive/TODO_NOTES_2026-11.md#s198) 24 Nov: (e) also switches the sector cap to NSE's sector (owner, S226), measured first on the full history. **26 Nov (owner asked about the ₹500 Cr cut-off):** (c) is coded for measurement only; nothing live collects prices below ₹2,000 Cr outside the Nifty 1000 (`extra_universe.FLOOR_RUPEES`; `ultra_nano.PRICE_FLOOR_CR` read only by `s198_measure.py`). Checked the same evening: no history is lost meanwhile and (a) does not need it (`s198_measure.py` prices the band from NSE's raw bhavcopy pack, adjusted by the long file's rules; Screener's first fetch of a stock brings ten years weekly plus the daily year). The only reader is the January switch, so the nightly collection from ₹800 Cr (its own store, `prices/screener_ultra_nano`, not the store the app loads, so app memory and the corporate-action audit are unchanged) starts with (e), **by 15 Dec 2026**, two weeks before the 31 Dec signal so unserved names surface early. Done when a `screener_sync` log names that band's served and unserved counts. **5 Dec (owner asked whether it is pending):** nothing run or built beyond (a)'s script; (a) is dispatched after the freeze's last run (monthly_track_record, after 19:00 UTC 5 Dec); its five release inputs are on data-latest (checked 03:55 UTC). Suggestion put to the owner, not decided: S197's 25th notices reader moves to January, so the switch does not wait on 25 Dec's first run (cost: the first Ultra Nano book has no notices cross-check). **5 Dec, (c) built (S278):** the daily sync writes the band nightly from the newest R2 market caps (`build_ultra_nano_band.py` → `data/indices/ind_ultra_nano_band.csv`, `ultra_nano.classify`'s states); `sync_screener.py` fetches the stocks it does not already collect into `screener_ultra_nano.parquet` (release only; no R2 copy, nothing reads one), after the app's store is written, largest first, starting no group after 70 minutes (tests `test_s198_ultra_nano_band.py`). On NSE's 4 Dec file: 565 stocks (466 from ₹1,000 Cr, 99 at ₹800-1,000 Cr), 334 not collected today, so about 19 more minutes on the first night and 10 after (the job takes 39 of its 90). Done when merged and a `screener_sync` log prints "Ultra Nano band (S198 c)" with served and not-served counts: the first daily sync after the merge builds the band, the Screener night after collects it **5 Dec, (c) merged** (#806, e4ac090). **(e) planned** ([archive/S198E_PLAN_2026-12-05.md](archive/S198E_PLAN_2026-12-05.md)): PR 1 prices (~9 Dec; the band into the main store, one store), PR 2 membership, record and freeze (~12 Dec), PR 3 Actions sells, pages and names, Combined retired (~15 Dec); decisions D1-D6 decided by rule, owner to confirm. Measured: the `nano` freeze already prices all 531 past and present members (dry run on the 4 Dec store: parity 1 match, 1 accepted, 0 drift, the same with every past member added), so the switch does not break the frozen months' replay. Checked the same day (the first note here was wrong): every page's live record, Portfolio's included, replays on today's list plus `former_member_prices.parquet`; 50 past `nano` members are in neither (49 before the record starts, and PFIZER, now in the 750), and with or without them the October, November and December books are the same. At the switch the 192 names moving into the Nifty 1000 reach that file by the nightly rebuild the night the list changes; rehearsal 1 checks it. Done when rehearsal 1 shows one January book on Actions, the Dashboard, Portfolio and the freeze. **5 Dec, PR 2 built, not pushed** (it waits for (a): a failed (a) puts the switch back to the owner): the 30 Dec list by the Ultra Nano rule (outside the Nifty 1000 with the 750; a Nifty 1000 file under 900 names refused; tracked names recorded, not ranked), Combined's record stops at 2026-12, `nano`'s former members counted against its own list, Nano's cap on NSE's sector from the January book (S226); decisions D7-D11 in the plan, by rule, owner to confirm; tests `test_s198e_switch.py` (Oct-Dec books replay unchanged on the engine). S227's rename moved to PR 3 |
+ | S201 | One living handover (owner, 22 Nov 2026). Three dated handovers were written on 22 Nov (`22`, `22b`, `23`), each ~150 lines and a full-CI PR, and their queues drifted (#623 updated the old one while #624 replaced it) | `docs/HANDOVER.md`, updated in place: standing rules, state, queue, dates, prompt; the dated files to `docs/archive/`. Done when the next handover is an edit to that file and the prompt names it | [~] 23 Nov: `docs/HANDOVER.md` merged (#625), both dated files in `docs/archive/`, CLAUDE.md names it. Left: the next handover edits it in place |
+ | S202 | Production QA cadence (owner, 22 Nov 2026). `v1-production-qa` runs on every push to main and every 6 h, about 128 min in 38 h (S195 §2), and fails on harmless deploy races (run 45038274440, #617) | First measure: in its last 30 days of runs, how many 6-hourly runs failed for a reason a push run had not already shown. If none, run it on push to main and once a day; if some, keep what catches them. Owner decides on the count. Done when the count is in this row and the schedule matches the decision | [~] 23 Nov 2026: measured: since push runs began (7 Nov) **0** of the 6-hourly runs found a fault a push run had not shown (9 scheduled failures: 8 repeats of the intermittent desktop MTD/Calendar check, 1 deploy race; 206 runs in 30 days, only 75 of ~120 scheduled slots ran). Owner: the schedule also keeps the app awake (Streamlit sleeps after 12 h without traffic); "S202 ok" to `keep_awake.yml` (one page load every 4 h, the runner's Chrome) and Production QA on push and once a day (this PR). First scheduled `keep_awake` run green: 45092780376 (00:41 UTC slot, started 01:07; the 20:41 slot was skipped by GitHub); 23 Nov's 04:41 and 08:41 slots were skipped too (one run in three slots by 11:38 UTC; Production QA on #650's merge loaded the pages at 11:37). Owner, 23 Nov: no external pinger ("not required, such failures are accepted for site uptime"): a skipped slot is accepted |
+ 
+diff --git a/docs/archive/S198E_PLAN_2026-12-05.md b/docs/archive/S198E_PLAN_2026-12-05.md
+index d2a678d..5de459d 100644
+--- a/docs/archive/S198E_PLAN_2026-12-05.md
++++ b/docs/archive/S198E_PLAN_2026-12-05.md
+@@ -48,6 +48,16 @@ The survey was by a second agent on 9a2ef3c. The claims below were checked again
+ | D5 | The first Ultra Nano list counts December's list as the former members (they may be tracked down to ₹500 Cr) | `ultra_nano.classify`: tracked = a former member | Display only: a tracked holding is sold either way |
+ | D6 | On Actions, a model-book holding that is off the month-end list reads **Sell** with its reason (below ₹1,000 Cr, moved into the Nifty 1000, left the index), as the record sells it, on every system. A member with no rank keeps today's line | 4 above: the page agrees with the record | None |
+ 
++### Taken while building PR 2 (5 Dec, decided by rule, owner to confirm)
++
++| # | Choice | Rule it follows | What it gives up |
++|---|---|---|---|
++| D7 | Nano Cap's record caps on NSE's sector from the January 2027 book: `model_record.record_cap` gives the labels and a dated history, and every book signalled before 1 Dec 2026 (December's, 30 Nov) keeps the labels it was capped under. Key `nse_sector_cap_from: "2027-01"`, a `BOOK_MONTH` key | Owner, 24 Nov (S226): "Ok", the cap switches with S198's January change; frozen months replay as struck | None measured: on the replay, the October, November and December books and the end value (0.9155383405694401) are the same before and after |
++| D8 | The Actions plan on Nano groups by NSE's sector from the merge, as it previews the January book (`app.py`, `actions.system_industry`) | The plan and the record cap one way (D6's rule) | The plan's groups change before 30 Dec. On today's book no sector passes 40% under NSE's labels (Capital Goods 31.1%, Healthcare 16.8%, Textiles 15.3%) |
++| D9 | `TV_Sector` stays TradingView's; only the plan's `Industry` reads NSE's sector | A grouping named "TradingView sector" shows TradingView's | None |
++| D10 | The first Ultra Nano list's shrink check counts the nightly band's eligible stocks, not December's ₹2,000 Cr list | The shrink check compares lists built by one rule | None. On 4 Dec the band held 466 and the ₹2,000 Cr list 426, so the old comparison would let a partial file through by 9 points more |
++| D11 | Outside means the Nifty 1000 file together with the 750. The list is refused if the Nifty 1000 file holds under 900 names (the feeds' 10% rule). The list holds the eligible stocks, the tracked ones in a `tracked` field. Combined's record stops at 2026-12 (`finalize_months(until=)`), and its membership reads Nano's lists before the switch only | NSE builds the Nifty 1000 as the Total Market plus the next 250 (HEGRAPHITE, 27 Nov); D4 | A Nifty 1000 file with 100 names missing stops the 30 Dec build, which then needs a rerun |
++
+ ## Order of work
+ 
+ **PR 1, ~9 Dec: prices (D1)**
+@@ -59,7 +69,8 @@ The survey was by a second agent on 9a2ef3c. The claims below were checked again
+   - every reader of all store columns (`check_ranking_frames.py:45`).
+ - No ranking reads the added names before January (2 above).
+ 
+-**PR 2, ~12 Dec: membership, record, freeze (D2, D3, D5, S227's rename)**
++**PR 2, ~12 Dec: membership, record, freeze (D2, D3, D5, D7-D11)**
++- Built 5 Dec, not pushed: it waits for S198 (a)'s measurement (dispatched 5 Dec after the freeze), since a failed (a) puts the switch back to the owner.
+ - `build_extra_universe` writes the 30 Dec list by the Ultra Nano rule.
+ - The loader's disjointness check is made against the Nifty 1000.
+ - Ever-member prices for the live record (D3); `sector_before`; the `BOOK_MONTH` key; Combined's last month; the workflow loop.
+@@ -70,6 +81,7 @@ The survey was by a second agent on 9a2ef3c. The claims below were checked again
+   - Combined refuses 2027-01.
+ 
+ **PR 3, ~15 Dec: Actions sells (D6), pages and names, Combined retired (D4)**
++- S227's rename (SHUKRAPHAR's history to SHUKRAMED), moved here from PR 2 on 5 Dec: it moves a held stock's prices in the store, so it goes with the pages it is checked on, live before and after. Until then `nse_identity.price_tickers` keeps it priced.
+ - "Ultra Nano Cap" everywhere `nano` is named (`UNIVERSE_SHORT` and the places that type it).
+ - Markers for tracked and priced names.
+ - Pinned tests updated; the page-redesign before/after list for every page touched.
+@@ -80,6 +92,13 @@ The survey was by a second agent on 9a2ef3c. The claims below were checked again
+ 
+ ## Not checked
+ 
++- **PR 2 (5 Dec):**
++  - The 30 Dec build reads the Nifty 1000 file the daily sync downloaded on 29 Dec. A change NSE makes on 30 Dec reaches the list a month later.
++  - The app's Nano universe (`_system_universe`) starts from an empty base, while `precompute_systems` starts from the Total Market. This is older than PR 2, and rehearsal 1 compares the two.
++  - The record's membership is the list as built. The live ranking also takes out today's Nifty 1000, so a stock that joins the Nifty 1000 mid-month leaves the page before it leaves the record.
++  - Portfolio's exposure by industry, and `update_track_record._keep_exposure` (750 only), still read `record_sector_map`. PR 3 makes them read the labels each book was capped under.
++  - Combined's `system_universe` after the switch has not been retired on the pages yet (PR 3).
++
+ - The backtester beyond `sector_before`.
+ - `parity_audit` and its accepted-drift file.
+ - `canonical_book`.
+diff --git a/scripts/build_extra_universe.py b/scripts/build_extra_universe.py
+index 6f33dcd..8d76e68 100644
+--- a/scripts/build_extra_universe.py
++++ b/scripts/build_extra_universe.py
+@@ -15,6 +15,11 @@ that session, read from R2 (nse/market_caps, written by nse_collect.py).
+ A list more than NANOCAP_SHRINK_LIMIT shorter than the month before is refused (S264 C10-026): a partial
+ market-cap file for the month-end session gave a short list, recorded point in time. --allow-shrink writes it
+ once a person has checked the fall is real.
++
++From the January 2027 book (S198 (e), owner 22 Nov 2026) the list is Ultra Nano Cap's: every main-board stock of
++₹1,000 Cr or more outside the Nifty 1000 (src/engine/ultra_nano.py). Its month entry says so ("rule":
++"ultra_nano") and names the tracked stocks, former members at ₹500-1,000 Cr that are recorded but not ranked or
++bought. The lists to December 2026 stay the ₹2,000 Cr list outside the 750, so the frozen months replay as struck.
+ """
+ 
+ from __future__ import annotations
+@@ -32,11 +37,14 @@ from src.core.config import CRORE
+ from src.core.market_time import ist_today
+ from src.core.tickers import is_tradeable_symbol
+ from src.engine import extra_universe as xu
++from src.engine import ultra_nano as un
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+ LIST_PATH = ROOT / "data" / "indices" / "ind_nanocap_list.csv"
+ HISTORY_PATH = ROOT / "data" / "nanocap_membership.json"
+ TOTAL_MARKET = ROOT / "data" / "indices" / "ind_niftytotalmarket_list.csv"
++NIFTY_1000 = ROOT / "data" / "indices" / "ind_nifty1000_list.csv"   # the daily sync's download (S175)
++BAND = ROOT / "data" / "indices" / "ind_ultra_nano_band.csv"         # scripts/build_ultra_nano_band.py, nightly
+ TV_FILE = ROOT / "data" / "nse_tv_classification.csv"
+ EQUITY_LIST = ROOT / "data" / "reference" / "nse" / "equity_l.csv"   # scripts/sync_nse_reference.py
+ # Decided by rule, owner to confirm (S264 C10-026): the most a month's list may fall against the month before.
+@@ -45,15 +53,76 @@ EQUITY_LIST = ROOT / "data" / "reference" / "nse" / "equity_l.csv"   # scripts/s
+ # Nifty 500 down 24%, data/benchmarks.csv) can take a real 10-20% off it. On file the largest fall is 4%
+ # (429 to 411, Sep to Oct 2026).
+ NANOCAP_SHRINK_LIMIT = 0.20
++# Decided by rule, owner to confirm (S198 (e)): the fewest names the Nifty 1000 file may hold before an Ultra Nano
++# list is built on it. A short file would put the missing Nifty 1000 stocks on the Ultra Nano list; the 10% is the
++# repository's feed rule (scripts/sync_nse_reference.SHRINK_LIMIT).
++NIFTY_1000_MIN = int(un.NIFTY_1000_SIZE * 0.90)
++ULTRA_NANO = "ultra_nano"
+ 
+ 
+-def _total_market() -> set[str]:
+-    frame = pd.read_csv(TOTAL_MARKET)
++def _symbols(path: Path) -> set[str]:
++    frame = pd.read_csv(path)
+     frame.columns = [c.strip() for c in frame.columns]
+     syms = frame["Symbol"].astype(str).str.strip().str.upper()
+     return {s for s in syms if is_tradeable_symbol(s)}
+ 
+ 
++def _total_market() -> set[str]:
++    return _symbols(TOTAL_MARKET)
++
++
++def _nifty_1000() -> set[str]:
++    return _symbols(NIFTY_1000) if NIFTY_1000.exists() else set()
++
++
++def band_eligible(path: Path | None = None) -> int:
++    """How many stocks the committed nightly band holds at ₹1,000 Cr and more (0 without it).
++
++    The first Ultra Nano Cap list is checked against this count, not December's ₹2,000 Cr list: that list follows
++    another rule, and on 4 Dec 2026 it held 426 stocks against the band's 466, so a partial market-cap file would
++    pass the shrink check by 9 points more (decided by rule, owner to confirm, S198 (e))."""
++    path = BAND if path is None else path
++    try:
++        return int((pd.read_csv(path)["State"].astype(str) == un.ELIGIBLE).sum())
++    except (OSError, KeyError, ValueError):
++        return 0
++
++
++def ultra_nano_rule(day) -> bool:
++    """Whether the list built on `day` is Ultra Nano Cap's: the book it signals is January 2027's or later."""
++    return pd.Timestamp(xu.effective_from(day)) >= un.SWITCH_BOOK
++
++
++def previous_states(previous: list[dict]) -> dict[str, str]:
++    """The last list's members as `ultra_nano` states, for the tracked band.
++
++    An Ultra Nano month gives its eligible and tracked stocks. December 2026's ₹2,000 Cr list counts as eligible
++    members, so a stock on it at ₹500-1,000 Cr on 30 Dec is tracked (decided by rule, owner to confirm, S198 (e)
++    D5; display only: a tracked stock is not ranked, and a tracked holding is sold at the rebalance either way).
++    """
++    if not previous:
++        return {}
++    last = previous[-1]
++    states = {s: un.ELIGIBLE for s in last.get("symbols") or []}
++    states.update({s: un.TRACKED for s in last.get("tracked") or []})
++    return states
++
++
++def ultra_nano_list(caps: pd.DataFrame, outside: set[str], previous: dict[str, str],
++                    classification: dict[str, dict[str, str]]) -> tuple[pd.DataFrame, list[str]]:
++    """(the eligible stocks in the list's columns, largest first; the tracked stocks, largest first).
++
++    `outside` is the Nifty 1000 with the 750: NSE builds the Nifty 1000 as the Total Market plus the next 250, so a
++    Total Market stock its file does not list yet (HEGRAPHITE, 27 Nov 2026) is still in the 750's system.
++    """
++    exact = un.screened_caps(caps, floor_cr=un.TRACK_FLOOR_CR)
++    states = un.classify(exact, outside, previous)
++    listed = xu.members(caps, outside, classification, floor=un.BUY_FLOOR_CR * CRORE)
++    listed = listed[listed["Symbol"].map(states.get) == un.ELIGIBLE].reset_index(drop=True)
++    tracked = sorted((s for s, v in states.items() if v == un.TRACKED), key=lambda s: -exact[s])
++    return listed, tracked
++
++
+ def _classification() -> dict[str, dict[str, str]]:
+     if not TV_FILE.exists():
+         return {}
+@@ -96,17 +165,32 @@ def main(argv: list[str] | None = None) -> int:
+               f"in use since {months[day.isoformat()]['effective_from']}")
+         return 0
+ 
++    previous = [v for k, v in sorted(months.items()) if k < day.isoformat()]
++    ultra = ultra_nano_rule(day)
++    if ultra:
++        n1000 = _nifty_1000()
++        if len(n1000) < NIFTY_1000_MIN:
++            print(f"::error::NANOCAP the Nifty 1000 file holds {len(n1000)} stocks, under {NIFTY_1000_MIN}; the "
++                  f"Ultra Nano Cap list for {day} is not built on it, and the old list is kept")
++            return 1
++
+     reader = R2DatasetReader(archive)
+     caps = reader.read_parquet(reader.resolve_current(dataset, as_of=day.isoformat()))
+-    listed = xu.members(caps, _total_market(), _classification())
++    tracked: list[str] = []
++    if ultra:
++        listed, tracked = ultra_nano_list(caps, _total_market() | n1000, previous_states(previous),
++                                          _classification())
++    else:
++        listed = xu.members(caps, _total_market(), _classification())
+     listed = xu.with_isins(listed, pd.read_csv(EQUITY_LIST) if EQUITY_LIST.exists() else None)
+     print(f"NANOCAP ISINs from NSE's equity list: {int((listed['ISIN Code'] != '').sum())} of {len(listed)}")
+     if listed.empty:
+         print(f"::error::NANOCAP the market caps for {day} gave an empty list; keeping the old one")
+         return 1
+ 
+-    previous = [v for k, v in sorted(months.items()) if k < day.isoformat()]
+     last_count = len(previous[-1]["symbols"]) if previous else 0
++    if ultra and previous and not previous[-1].get("rule"):
++        last_count = band_eligible() or last_count     # the first Ultra Nano Cap list: the band, by the same rule
+     if last_count and len(listed) < last_count * (1 - NANOCAP_SHRINK_LIMIT) and not args.allow_shrink:
+         print(f"::error::NANOCAP the market caps for {day} gave {len(listed)} stocks against {last_count} the "
+               f"month before, more than {NANOCAP_SHRINK_LIMIT:.0%} fewer (a partial market-cap file?); keeping "
+@@ -119,18 +203,27 @@ def main(argv: list[str] | None = None) -> int:
+     before = set(previous[-1]["symbols"]) if previous else set()
+     now = list(listed["Symbol"])
+     unclassified = int((listed["Industry"] == xu.UNCLASSIFIED).sum())
+-    months[day.isoformat()] = {
++    entry = {
+         "effective_from": xu.effective_from(day).isoformat(),
+         "count": len(now),
+         "unclassified": unclassified,
+         "symbols": now,
+     }
++    if ultra:
++        entry.update({"rule": ULTRA_NANO, "floor_cr": un.BUY_FLOOR_CR, "tracked": tracked})
++    months[day.isoformat()] = entry
+     _replace(lambda tmp: tmp.write_text(json.dumps(history, indent=1) + "\n", encoding="utf-8"), HISTORY_PATH)
+ 
+     joined, left = sorted(set(now) - before), sorted(before - set(now))
+-    print(f"NANOCAP built from {day} market caps: {len(now)} stocks "
+-          f"≥ ₹{xu.FLOOR_RUPEES / CRORE:,.0f} Cr outside the 750, in use from "
+-          f"{xu.effective_from(day)}; {unclassified} without a TradingView sector")
++    if ultra:
++        print(f"NANOCAP built by the Ultra Nano Cap rule from {day} market caps: {len(now)} stocks "
++              f"≥ ₹{un.BUY_FLOOR_CR:,.0f} Cr outside the Nifty 1000, {len(tracked)} tracked at "
++              f"₹{un.TRACK_FLOOR_CR:,.0f}-{un.BUY_FLOOR_CR:,.0f} Cr, in use from {xu.effective_from(day)}; "
++              f"{unclassified} without a TradingView sector")
++    else:
++        print(f"NANOCAP built from {day} market caps: {len(now)} stocks "
++              f"≥ ₹{xu.FLOOR_RUPEES / CRORE:,.0f} Cr outside the 750, in use from "
++              f"{xu.effective_from(day)}; {unclassified} without a TradingView sector")
+     print(f"  largest {listed['Symbol'].iloc[0]} ₹{listed['MarketCapCr'].iloc[0]:,.0f} Cr, "
+           f"smallest {listed['Symbol'].iloc[-1]} ₹{listed['MarketCapCr'].iloc[-1]:,.0f} Cr")
+     if previous:
+diff --git a/scripts/precompute_systems.py b/scripts/precompute_systems.py
+index 6cbf9c5..9d93d95 100644
+--- a/scripts/precompute_systems.py
++++ b/scripts/precompute_systems.py
+@@ -42,7 +42,8 @@ DEFAULT_INDICES = ["NIFTY TOTAL MARKET"]
+ 
+ 
+ def run(system: str) -> None:
+-    # The 750 has priority even for Nano: effective_nano() removes current 750 members.
++    # The 750 has priority even for Nano: effective_nano() removes current 750 members, and from the January 2027
++    # list (Ultra Nano Cap, S198 (e)) outside_nifty_1000() the current Nifty 1000's.
+     base = fetch_indices_data(DEFAULT_INDICES)
+     extra_list = xl.nifty_1000_members() if system == SYSTEM_1000 else xl.members()
+     idx_info = xl.system_universe(system, base, extra_list)
+diff --git a/scripts/sync_former_member_prices.py b/scripts/sync_former_member_prices.py
+index 598ace0..3abfa8b 100644
+--- a/scripts/sync_former_member_prices.py
++++ b/scripts/sync_former_member_prices.py
+@@ -61,14 +61,20 @@ def nifty_1000_former(history: dict | None, current: list[str]) -> list[str]:
+ 
+ 
+ def nano_former(current: list[str]) -> list[str]:
+-    """Names Nano Cap's month-end lists ever held that neither it nor `current` holds today (S261).
++    """Names Nano Cap's month-end lists held from its record's first book that its list does not hold today (S261).
+ 
+-    Nano Cap is scored on its own point-in-time list, and its prices come from the list of today: a stock
++    Nano Cap is scored on its own point-in-time list, and its pages price the list of today: a stock
+     that left only the Nano list had no prices, so a replay of a month it was eligible for could not buy it.
+     STLNETWORK (a 30 Sep member, out on 30 Oct, back on 30 Nov) was unpriced at the October freeze of 3 Nov
+     and priced again from the 30 Nov list, and October's replay moved by a point. Empty without the list.
++
++    A former member the 750 holds today counts too (S198 (e), 5 Dec 2026): the Nano pages' frame is Nano's list
++    only, so PFIZER (30 Sep list, now in the 750) had no price there. Lists before the record's first book (the
++    31 Aug list) are left out: no replay reads them. `current` is the fallback when the list cannot be read.
+     """
+-    from src.engine.systems import nano_history
++    from src.engine.extra_universe import SYSTEM_NANO
++    from src.engine.membership import members_on
++    from src.engine.systems import inception, nano_history
+     from src.loaders.extra_universe_loader import members
+ 
+     h = nano_history()
+@@ -78,7 +84,16 @@ def nano_former(current: list[str]) -> list[str]:
+         listed = set(members()["Symbol"])
+     except (OSError, ValueError, KeyError):
+         listed = set()
+-    return symbols_needed(h, set(current) | listed)
++    if not listed:
++        return symbols_needed(h, set(current))
++    dates = [h["baseline"]["date"]] + [c["date"] for c in h.get("changes") or []]
++    start = str(inception(SYSTEM_NANO).start_time.date())
++    first = max([d for d in dates if d < start], default=dates[0])
++    held: set[str] = set()
++    for d in dates:
++        if d >= first:
++            held |= members_on(h, d, canonical=True) or set()
++    return sorted(held - listed)
+ 
+ 
+ def nse_tail(symbols: list[str], since, until=None, read=None) -> pd.DataFrame | None:
+diff --git a/scripts/update_track_record.py b/scripts/update_track_record.py
+index 5975e15..63ad07a 100755
+--- a/scripts/update_track_record.py
++++ b/scripts/update_track_record.py
+@@ -56,7 +56,7 @@ from src.engine.track_record import (  # noqa: E402
+     summary_stats,
+ )
+ from src.engine import systems  # noqa: E402
+-from src.engine.model_record import record_sector_history, record_sector_map  # noqa: E402
++from src.engine.model_record import record_cap, record_sector_map  # noqa: E402
+ from src.engine.extra_universe import SYSTEM_750, SYSTEM_1000, SYSTEM_NANO, SYSTEMS  # noqa: E402
+ from src.engine.systems import unpriced_members  # noqa: E402,F401  (also read as utr.unpriced_members)
+ from src.engine import membership as membership_mod  # noqa: E402
+@@ -399,10 +399,10 @@ def main() -> int:
+ 
+     # Every argument of this call goes into the month's evidence bundle (S185).
+     run_kwargs = run_backtest_kwargs(cfg)
+-    sector_map = record_sector_map(adj_close.columns, system)
+-    # The labels in force at each month's signal, before a recorded TradingView change (S264 C10-047);
+-    # {} until the first change is recorded, so every month caps under today's map as before.
+-    sector_before = record_sector_history(adj_close.columns, system, sector_map)
++    # The labels in force at each month's signal: today's, those before a recorded TradingView change (S264
++    # C10-047; {} until the first), and nano's NSE sector from the January 2027 book (S226), earlier books kept
++    # on the labels they were struck with (model_record.record_cap).
++    sector_map, sector_before = record_cap(adj_close.columns, system, cfg)
+     result = run_backtest(
+         f"trackrecord_{system}{f'_shadow_{book.key}' if book else ''}_{as_of:%Y%m%d}_{months}",
+         adj_close,
+@@ -469,6 +469,7 @@ def main() -> int:
+         data_as_of=as_of,
+         pit_from=pit_from,
+         force=args.force,
++        until=systems.last_month(system),
+     )
+ 
+     if book is not None and book.breadth_rule:
+@@ -513,6 +514,9 @@ def main() -> int:
+         ledger.pop("price_basis", None)
+     print(f"→ {before} months on file; {len(added)} added, {len(skipped)} "
+           f"already frozen")
++    retired = systems.last_month(system)
++    if retired is not None and pd.Period(as_of, freq="M") > retired + 1:
++        print(f"→ {system} was retired after {retired}; no later month is frozen (S198 (e))")
+     for key in added:
+         e = ledger["months"][key]
+         b = e["benchmark"]
+diff --git a/src/engine/actions.py b/src/engine/actions.py
+index af72e65..781a573 100644
+--- a/src/engine/actions.py
++++ b/src/engine/actions.py
+@@ -29,16 +29,25 @@ class Plan:
+     weights: pd.Series = field(default_factory=lambda: pd.Series(dtype=float))
+ 
+ 
+-def system_industry(industry: pd.Series, tv_sector: pd.Series, system: str) -> pd.Series:
++def system_industry(industry: pd.Series, tv_sector: pd.Series, system: str,
++                    nse_sector: pd.Series | None = None) -> pd.Series:
+     """The group each stock is read under on a system's pages and in its sector cap. Nano Cap and Combined group by
+     TradingView's sector, the list's industry where TradingView has none: NSE's industry names exist only for the
+     750, so Combined would mix two taxonomies. The 750 and the 1000 keep NSE's industry (S175). app.py and
+-    scripts/s226_measure.py both read it here (S264 C12-031)."""
++    scripts/s226_measure.py both read it here (S264 C12-031).
++
++    `nse_sector`: NSE's sector by row (loaders/nse_classification.sector_map), given by app.py once the book the plan
++    previews caps on it (model_record.nse_cap_since: Nano Cap from the January 2027 book, S226). Nano Cap then groups
++    by it where it names one, as the record does (model_record.record_cap); Combined never does."""
+     from src.engine.extra_universe import SYSTEM_COMBINED, SYSTEM_NANO
+     if system not in (SYSTEM_NANO, SYSTEM_COMBINED):
+         return industry
+     tv = tv_sector.fillna("")
+-    return tv.where(tv != "", industry)
++    out = tv.where(tv != "", industry)
++    if system == SYSTEM_NANO and nse_sector is not None:
++        nse = nse_sector.fillna("").astype(str)
++        out = nse.where(nse != "", out)
++    return out
+ 
+ 
+ def plan_rebalance(
+diff --git a/src/engine/model_record.py b/src/engine/model_record.py
+index 72deaff..dc3539d 100644
+--- a/src/engine/model_record.py
++++ b/src/engine/model_record.py
+@@ -11,7 +11,7 @@ import streamlit as st
+ from src.core.disk_memo import value_fingerprint
+ from src.engine.backtester import run_backtest
+ from src.engine.corporate_actions import load_events
+-from src.engine.extra_universe import SYSTEM_750, SYSTEM_1000
++from src.engine.extra_universe import SYSTEM_750, SYSTEM_1000, SYSTEM_NANO
+ from src.engine.pipeline import known_fingerprint, price_fingerprint
+ from src.engine.rank_history import month_books
+ from src.engine.systems import inception, membership_for, unpriced_members
+@@ -64,6 +64,61 @@ def record_sector_history(symbols, system: str | None = None,
+     return industry_history(syms, _record_lists(syms, system), now)
+ 
+ 
++# The systems whose industry cap moves to NSE's sector at TRACK_RECORD_CONFIG["nse_sector_cap_from"] (S226 with
++# S198 (e)). The 750's and the Nifty 1000's labels are their lists' own, NSE's already.
++NSE_SECTOR_CAP_SYSTEMS = (SYSTEM_NANO,)
++
++
++def nse_cap_since(system: str | None, cfg: dict | None = None) -> pd.Timestamp | None:
++    """The first signal day whose book `system` caps on NSE's sector (S226), or None where it never does.
++
++    The 1st of the month before cfg["nse_sector_cap_from"]: 1 Dec 2026, as the December book was signalled on
++    30 Nov at the latest and the January book is signalled on 30 Dec (S245). Read by record_cap and by app.py, so
++    Actions' plan and the record switch together."""
++    cfg = TRACK_RECORD_CONFIG if cfg is None else cfg
++    switch = cfg.get("nse_sector_cap_from")
++    if system not in NSE_SECTOR_CAP_SYSTEMS or not switch:
++        return None
++    return (pd.Period(switch, freq="M") - 1).start_time.normalize()
++
++
++def record_cap(symbols, system: str | None = None,
++               cfg: dict | None = None) -> tuple[dict[str, str], dict[str, dict[str, str]]]:
++    """run_backtest's `sector_map` and `sector_before` for the record: the labels each book's cap reads.
++
++    The live replay and the monthly freeze both take these from here. For the 750 and the Nifty 1000, and for
++    `nano` before cfg["nse_sector_cap_from"], they are record_sector_map's labels with each recorded TradingView
++    change (record_sector_history). From that book month `nano` caps on NSE's sector: Screener's where it names
++    one (loaders/nse_classification.sector_map), today's label where it names none, as scripts/s226_measure.py
++    measured (owner, 24 Nov 2026: "Ok").
++
++    Every book signalled before the switch keeps the labels it was struck with: they go into `sector_before` as
++    whole maps, keyed by nse_cap_since (1 Dec 2026). So a frozen month replays unchanged and its fingerprint keeps
++    no trace of the key (track_record.config_for_month)."""
++    syms = [str(s) for s in symbols]
++    now = record_sector_map(syms, system)
++    before = record_sector_history(syms, system, now)
++    since = nse_cap_since(system, cfg)
++    if since is None:
++        return now, before
++    from src.loaders import nse_classification
++
++    sectors = nse_classification.sector_map()
++    known = {s for s in syms if s.upper() in sectors}
++    nse = {s: sectors[s.upper()] if s in known else now.get(s, "Other") for s in syms}
++    changes = sorted((pd.Timestamp(day).normalize(), diff) for day, diff in before.items())
++    # Just before `since` the old labels are today's, or those before the first recorded change after it.
++    first_after = next((diff for day, diff in changes if day >= since), {})
++    out = {str(since.date()): {**now, **first_after}}
++    for day, diff in changes:
++        if day < since:
++            out[str(day.date())] = {**now, **diff}
++        elif day > since:
++            # After the switch a TradingView change moves only the names NSE gives no sector.
++            out[str(day.date())] = {**nse, **{s: v for s, v in diff.items() if s not in known}}
++    return nse, out
++
++
+ def _record_lists(syms: list[str], system: str | None) -> dict[str, str]:
+     """The record's industries from today's lists, before the leavers' (industry_map adds those)."""
+     idx = pd.read_csv(_pack(former_members.INDEX_FILE))
+@@ -217,6 +272,9 @@ def record_run_uncached(adj_close: pd.DataFrame, benchmark_close: pd.Series | No
+     if months <= 0:
+         return {}
+ 
++    # The labels each book's cap reads, as the freeze passes them: today's, those in force before a recorded
++    # TradingView change (S264 C10-047), and nano's NSE sector from the January 2027 book (S226).
++    sector_map, sector_before = record_cap(prices.columns, system, cfg)
+     result = run_backtest(
+         # The membership too (S233): it is passed as _membership, which the cache does not hash, so a
+         # membership change with the same prices served the old run until a pull cleared the cache.
+@@ -225,10 +283,8 @@ def record_run_uncached(adj_close: pd.DataFrame, benchmark_close: pd.Series | No
+         f"_{_benchmark_key(benchmark_close, start)}",
+         prices,
+         **run_backtest_kwargs(cfg),
+-        sector_map=record_sector_map(prices.columns, system),
+-        # The labels in force at each signal before a recorded TradingView change, as the freeze
+-        # passes them (S264 C10-047); {} until the first change, so every month as before.
+-        sector_before=record_sector_history(prices.columns, system),
++        sector_map=sector_map,
++        sector_before=sector_before,
+         _benchmark_close=benchmark_close,
+         backtest_months=months,
+         _membership=membership,
+diff --git a/src/engine/systems.py b/src/engine/systems.py
+index 5fe96c9..c69eb59 100644
+--- a/src/engine/systems.py
++++ b/src/engine/systems.py
+@@ -11,7 +11,10 @@ Membership is point in time for every system:
+   Nano Cap   each month-end list (data/nanocap_membership.json), in force from
+              the session it was built on -- the close that signals the next
+              month's book -- until the next list
+-  Combined   the union of the two on every date both answer for
++  Combined   the union of the two on every date both answer for, Nano Cap's
++             lists to December 2026 only: Combined is retired with the
++             January 2027 switch (S198, owner 22 Nov 2026), its last month
++             December 2026
+   Nifty 1000 NSE's constituents, data/membership_history.json indices.nifty_1000,
+              reconstructed from 30 Oct 2026 until NSE's first list (S175)
+ """
+@@ -31,6 +34,7 @@ from src.engine.extra_universe import (
+     SYSTEM_INCEPTION,
+     SYSTEM_NANO,
+ )
++from src.engine.ultra_nano import SWITCH_BOOK
+ from src.engine.membership import (
+     load_history_or_none,
+     members_on,
+@@ -51,22 +55,39 @@ LEDGERS = {
+ }
+ 
+ 
++# The last month a retired system's record holds (S198 (e) D4): Combined ends with the
++# month before the Ultra Nano Cap switch. Its ledger stays, read-only.
++LAST_MONTH = {SYSTEM_COMBINED: pd.Period(SWITCH_BOOK, freq="M") - 1}
++
++
+ def ledger_path(system: str) -> Path:
+     return LEDGERS[system]
+ 
+ 
++def last_month(system: str) -> pd.Period | None:
++    """The last month a system's record may hold, or None while it runs."""
++    return LAST_MONTH.get(system)
++
++
+ def inception(system: str) -> pd.Period:
+     """The first month a system's live record may hold."""
+     return (INCEPTION if system == SYSTEM_750
+             else pd.Period(SYSTEM_INCEPTION[system], freq="M"))
+ 
+ 
+-def nano_history(path: Path | str = NANO_HISTORY_PATH) -> dict[str, Any] | None:
+-    """Nano Cap's month-end lists as a membership timeline, or None without any."""
++def nano_history(path: Path | str = NANO_HISTORY_PATH, *,
++                 before_switch: bool = False) -> dict[str, Any] | None:
++    """Nano Cap's month-end lists as a membership timeline, or None without any.
++
++    `before_switch`: the ₹2,000 Cr lists only, without the Ultra Nano Cap lists from 30 Dec 2026 (a month entry
++    with a "rule", scripts/build_extra_universe.py), for Combined, which ends with December 2026.
++    """
+     try:
+         months = json.loads(Path(_pack(path)).read_text(encoding="utf-8")).get("months", {})
+     except (OSError, ValueError):
+         return None
++    if before_switch:
++        months = {k: v for k, v in months.items() if not v.get("rule")}
+     history: dict[str, Any] = {"schema_version": 1, "index": "NANO CAP",
+                                "baseline": None, "changes": []}
+     for as_of in sorted(months):
+@@ -112,10 +133,11 @@ def membership_for(system: str) -> dict[str, Any] | None:
+         # index_universe imports this module.
+         from src.engine.index_universe import index_history
+         return index_history("nifty_1000", h750)
+-    hnano = nano_history()
+     if system == SYSTEM_NANO:
+-        return hnano
+-    return combined_history(h750, hnano)
++        return nano_history()
++    # Combined never takes an Ultra Nano Cap list: its December 2026 book is replayed, and its last rebalance
++    # costed, as the 750 with the ₹2,000 Cr list it was (S198 (e) D4).
++    return combined_history(h750, nano_history(before_switch=True))
+ 
+ 
+ def unpriced_members(adj_close: pd.DataFrame, membership: dict[str, Any] | None, start: pd.Period,
+diff --git a/src/engine/track_record.py b/src/engine/track_record.py
+index 5eb261e..438dc9c 100644
+--- a/src/engine/track_record.py
++++ b/src/engine/track_record.py
+@@ -118,6 +118,13 @@ TRACK_RECORD_CONFIG: dict[str, Any] = {
+     "sector_cap": 0.40,
+     "caps": "hard_at_rebalance",
+     "sector_labels": "nse_index_industry_tv_fallback",
++    # nano's industry cap on NSE's sector from the January 2027 book (S226; owner, 24 Nov 2026: "Ok", the cap
++    # switches with S198's January change): NSE's sector where Screener names one
++    # (loaders/nse_classification.sector_map), today's label where it names none, as scripts/s226_measure.py
++    # measured it. A BOOK MONTH (BOOK_MONTH_KEYS); model_record.record_cap keeps every book signalled before it on
++    # the labels it was struck with. The 750's and the Nifty 1000's labels are their lists' own, NSE's already,
++    # so only nano's move (121 of 411 stocks on 24 Nov).
++    "nse_sector_cap_from": "2027-01",
+     "benchmark": BENCHMARK_SYMBOL,
+     # Not a run_backtest argument: it names the ACCOUNTING, so the fingerprint
+     # changes with it. From 2026-09-25 the backtest holds each book between
+@@ -431,9 +438,10 @@ def config_fingerprint(**params: Any) -> str:
+ FORWARD_DATED_KEYS = ("members_only_scoring_from", "hold_cap_from", "ema_warmup_from", "high_rule_from")
+ # Settings that exist only with a forward-dated rule: left out with it.
+ FORWARD_DATED_COMPANIONS = {"hold_cap_from": ("hold_cap", "buy_size", "weight_reset_months")}
+-# Rules that start with a book month ("2027-01": the January 2027 book and every one after it), as
+-# run_backtest takes them. Left out of the fingerprint of every month before that one.
+-BOOK_MONTH_KEYS = ("fill_rule_from",)
++# Rules that start with a book month ("2027-01": the January 2027 book and every one after it): the fill rule,
++# as run_backtest takes it, and nano's NSE sector cap, which model_record.record_cap reads. Left out of the
++# fingerprint of every month before that one.
++BOOK_MONTH_KEYS = ("fill_rule_from", "nse_sector_cap_from")
+ 
+ 
+ def config_for_month(cfg: dict[str, Any], period) -> dict[str, Any]:
+@@ -528,9 +536,13 @@ def finalize_months(
+     data_as_of: pd.Timestamp | None = None,
+     pit_from: str | None = None,
+     force: bool = False,
++    until: pd.Period | None = None,
+ ) -> tuple[dict[str, Any], list[str], list[str]]:
+     """Write newly CLOSED months into the ledger. Never rewrite a stored one.
+ 
++    `until`: the last month a retired system's record holds (systems.last_month; Combined's is December 2026,
++    S198 (e)); no later month is written.
++
+     Returns (ledger, added, skipped). `skipped` names months that were eligible
+     but already recorded -- the normal case on a re-run, and the whole point:
+     running this twice must not change a single stored number.
+@@ -553,6 +565,8 @@ def finalize_months(
+             continue  # pre-inception is not this strategy's record
+         if period >= current_month:
+             continue  # the month in progress is not closed; MTD covers it
++        if until is not None and period > until:
++            continue  # the system was retired before this month
+         key = str(period)
+         if key in months and not force:
+             skipped.append(key)
+diff --git a/src/loaders/extra_universe_loader.py b/src/loaders/extra_universe_loader.py
+index 604c7a5..d18e54b 100644
+--- a/src/loaders/extra_universe_loader.py
++++ b/src/loaders/extra_universe_loader.py
+@@ -178,6 +178,8 @@ def system_universe(system: str, base: pd.DataFrame, extra: pd.DataFrame) -> pd.
+         core = base[base["Symbol"].astype(str).str.upper().isin(listed)] if listed else base
+         return pd.concat([core, nanocap_250(base, extra)], ignore_index=True)
+     nano = effective_nano(base, extra)
++    if list_rule() == ULTRA_NANO:
++        nano = outside_nifty_1000(nano)
+     if system == xu.SYSTEM_NANO:
+         return nano
+     if system != xu.SYSTEM_COMBINED:
+@@ -185,6 +187,20 @@ def system_universe(system: str, base: pd.DataFrame, extra: pd.DataFrame) -> pd.
+     return pd.concat([base, nano], ignore_index=True)
+ 
+ 
++def outside_nifty_1000(nano: pd.DataFrame) -> pd.DataFrame:
++    """An Ultra Nano Cap list less the Nifty 1000 of today (S198 (e)).
++
++    The list is built outside the Nifty 1000 on its month-end session; a stock NSE adds to the Nifty 1000 before the
++    next list is ranked there, as the 750 keeps priority over the ₹2,000 Cr list (effective_nano). Without the
++    Nifty 1000 file the list is ranked as built.
++    """
++    n1000 = fetch_nifty_1000_members()
++    if n1000.empty or nano.empty:
++        return nano
++    inside = set(n1000["Symbol"].astype(str).str.upper())
++    return nano[~nano["Symbol"].astype(str).str.upper().isin(inside)].reset_index(drop=True)
++
++
+ def split_symbols(system: str, idx_info: pd.DataFrame) -> tuple[list[str], list[str]]:
+     """(core, extra): the part the 750's price files serve, and the rest."""
+     symbols = idx_info["Symbol"].unique().tolist()
+@@ -259,10 +275,16 @@ def system_market_caps(symbols, nse_path: str | None = None, list_path: str = LI
+ 
+ 
+ HISTORY_PATH = os.path.join(REPO_DATA_DIR, "nanocap_membership.json")
++ULTRA_NANO = "ultra_nano"   # scripts/build_extra_universe.ULTRA_NANO: the month entry's "rule" from the January 2027 list
++
++
++def list_rule(path: str = HISTORY_PATH) -> str:
++    """The rule the current list was built by: "ultra_nano" from the 30 Dec 2026 list (S198 (e)), else ""."""
++    return membership_summary(path).get("rule", "")
+ 
+ 
+ def membership_summary(path: str = HISTORY_PATH) -> dict:
+-    """The newest month's list: count, the session it came from, and its first day in use."""
++    """The newest month's list: count, the session it came from, its first day in use, and its rule."""
+     import json
+ 
+     try:
+@@ -275,4 +297,4 @@ def membership_summary(path: str = HISTORY_PATH) -> dict:
+     as_of = max(months)
+     entry = months[as_of]
+     return {"as_of": as_of, "effective_from": entry.get("effective_from"),
+-            "count": entry.get("count", len(entry.get("symbols", [])))}
++            "count": entry.get("count", len(entry.get("symbols", []))), "rule": entry.get("rule", "")}
+diff --git a/tests/test_account_sector_cap.py b/tests/test_account_sector_cap.py
+index e457e1d..469a3f0 100644
+--- a/tests/test_account_sector_cap.py
++++ b/tests/test_account_sector_cap.py
+@@ -73,7 +73,15 @@ def test_record_run_passes_the_caps_and_a_sector_map():
+     starred = [ast.unparse(k.value) for k in call.keywords if k.arg is None]
+     named = {k.arg for k in call.keywords if k.arg}
+     assert "run_backtest_kwargs(cfg)" in starred
+-    assert any(k.arg == "sector_map" and ast.unparse(k.value).startswith("record_sector_map(")
++    # The map is bound first (S198 (e)): record_cap gives the labels and their history together, so Nano Cap's
++    # books before the January 2027 switch keep the labels they were capped under.
++    tree = ast.parse(textwrap.dedent(inspect.getsource(model_record.record_run_uncached)))
++    bound = {t.id for n in ast.walk(tree) if isinstance(n, ast.Assign)
++             and ast.unparse(n.value).startswith(("record_cap(", "record_sector_map("))
++             for tgt in n.targets for t in (tgt.elts if isinstance(tgt, ast.Tuple) else [tgt])
++             if isinstance(t, ast.Name)}
++    assert any(k.arg == "sector_map" and (ast.unparse(k.value).startswith("record_sector_map(")
++                                          or ast.unparse(k.value) in bound)
+                for k in call.keywords), named
+     # And the shared block really carries the caps through to the engine.
+     kw = run_backtest_kwargs(TRACK_RECORD_CONFIG)
+diff --git a/tests/test_extra_universe_loader.py b/tests/test_extra_universe_loader.py
+index e0320e9..a1850ab 100644
+--- a/tests/test_extra_universe_loader.py
++++ b/tests/test_extra_universe_loader.py
+@@ -24,8 +24,9 @@ def test_membership_summary_names_the_newest_month(tmp_path):
+     p.write_text(json.dumps({"months": {
+         "2026-08-31": {"effective_from": "2026-09-01", "count": 417, "symbols": []},
+         "2026-07-31": {"effective_from": "2026-08-01", "count": 400, "symbols": []}}}))
++    # "rule" names the rule the list was built by: "" before the January 2027 list (S198 (e), list_rule).
+     assert xl.membership_summary(str(p)) == {
+-        "as_of": "2026-08-31", "effective_from": "2026-09-01", "count": 417}
++        "as_of": "2026-08-31", "effective_from": "2026-09-01", "count": 417, "rule": ""}
+     assert xl.membership_summary(str(tmp_path / "none.json")) == {}
+ 
+ 
+diff --git a/tests/test_former_members.py b/tests/test_former_members.py
+index 83a170a..1af3b95 100644
+--- a/tests/test_former_members.py
++++ b/tests/test_former_members.py
+@@ -221,7 +221,9 @@ def test_a_stock_that_left_only_the_nano_list_is_a_former_member(monkeypatch):
+     h, _ = record_snapshot(h, "2026-10-30", ["KEEP", "HELD750"])
+     monkeypatch.setattr(systems, "nano_history", lambda *a, **k: h)
+     monkeypatch.setattr(extra_universe_loader, "members", lambda *a, **k: pd.DataFrame({"Symbol": ["KEEP"]}))
+-    assert sync.nano_former(["HELD750"]) == ["LEFT"]
++    # HELD750 counts too (S198 (e), 5 Dec 2026): the Nano pages' frame is Nano's list only, so a former Nano member
++    # the 750 holds today (PFIZER, 30 Sep list) had no price for a replay of a month it was eligible in.
++    assert sync.nano_former(["HELD750"]) == ["HELD750", "LEFT"]
+     monkeypatch.setattr(systems, "nano_history", lambda *a, **k: None)
+     assert sync.nano_former(["HELD750"]) == []
+ 
+diff --git a/tests/test_let_winners_run.py b/tests/test_let_winners_run.py
+index 7a93ae6..b60cb00 100644
+--- a/tests/test_let_winners_run.py
++++ b/tests/test_let_winners_run.py
+@@ -64,7 +64,8 @@ def test_the_rule_starts_at_the_30_nov_signal_and_frozen_months_keep_their_finge
+     rule = ("hold_cap", "hold_cap_from", "buy_size", "weight_reset_months",
+             "members_only_scoring_from", "ema_warmup_from",
+             "high_rule_from",   # the calendar 52-week high, from the record's go-live signal
+-            "fill_rule_from")   # the January 2027 book's fill day, left out before it too (S264 D2-002)
++            "fill_rule_from",   # the January 2027 book's fill day, left out before it too (S264 D2-002)
++            "nse_sector_cap_from")   # Nano Cap's cap on NSE's sector from the January 2027 book (S226/S198 (e))
+     old = {k: v for k, v in cfg.items() if k not in rule}
+     for month in ("2026-01", "2026-10", "2026-11"):                # governed by signals before 30 Nov
+         assert config_for_month(cfg, month) == old
+@@ -74,6 +75,8 @@ def test_the_rule_starts_at_the_30_nov_signal_and_frozen_months_keep_their_finge
+     assert dec["buy_size"] == 0.05 and list(dec["weight_reset_months"]) == [3, 9]
+     assert dec["ema_warmup_from"] == "2026-11-30"
+     assert "high_rule_from" not in dec or dec["high_rule_from"] <= "2026-11-30"
++    assert "nse_sector_cap_from" not in dec and "fill_rule_from" not in dec       # the December book is frozen as is
++    assert config_for_month(cfg, "2027-01")["nse_sector_cap_from"] == "2027-01"
+     assert not hold_cap_on(0.15, "2026-11-30", "2026-10-30")
+     assert hold_cap_on(0.15, "2026-11-30", "2026-11-30")
+     assert not hold_cap_on(None, "2026-11-30", "2027-01-29")
+@@ -137,7 +140,9 @@ def test_a_book_month_rule_governs_the_months_the_engine_applies_it_to():
+     the ones after, exactly the books rebalance_calendar.last_session_fill buys on the new rule."""
+     from src.engine import rebalance_calendar as rc
+     from src.engine.track_record import BOOK_MONTH_KEYS, TRACK_RECORD_CONFIG as cfg, config_for_month
+-    assert BOOK_MONTH_KEYS == ("fill_rule_from",)
++    # nse_sector_cap_from is a book month too (S226/S198 (e), 5 Dec 2026): Nano Cap's cap on NSE's sector from the
++    # January 2027 book, so October to December keep the fingerprints they were frozen under.
++    assert set(BOOK_MONTH_KEYS) == {"fill_rule_from", "nse_sector_cap_from"}
+     for month in pd.period_range("2026-06", "2027-12", freq="M"):
+         assert ("fill_rule_from" in config_for_month(cfg, month)) == rc.last_session_fill(month, cfg["fill_rule_from"])
+ 
+diff --git a/tests/test_s198e_switch.py b/tests/test_s198e_switch.py
+new file mode 100644
+index 0000000..54ecb22
+--- /dev/null
++++ b/tests/test_s198e_switch.py
+@@ -0,0 +1,306 @@
++"""S198 (e) PR 2: the January 2027 switch in the list, the membership, the record's cap and the freeze.
++
++- scripts/build_extra_universe.py builds the 30 Dec 2026 list by the Ultra Nano Cap rule (₹1,000 Cr and more
++  outside the Nifty 1000; tracked to ₹500 Cr), never on a short Nifty 1000 file; the lists to December stay the
++  ₹2,000 Cr list outside the 750 (plan: docs/archive/S198E_PLAN_2026-12-05.md, D1, D5).
++- nano's industry cap reads NSE's sector from the January 2027 book, in the record (model_record.record_cap) and in
++  Actions' plan (actions.system_industry); every earlier book keeps the labels it was struck with (S226, D2).
++- Combined ends with December 2026: it never takes an Ultra Nano Cap list, and no later month is frozen (D4).
++"""
++from __future__ import annotations
++
++import json
++from datetime import date
++from types import SimpleNamespace
++
++import pandas as pd
++import pytest
++
++import scripts.build_extra_universe as bxu
++from src.engine import model_record as mr
++from src.engine import systems
++from src.engine import ultra_nano as un
++from src.engine.extra_universe import SYSTEM_750, SYSTEM_1000, SYSTEM_COMBINED, SYSTEM_NANO
++
++CR = 1e7
++
++
++def _caps(rows):
++    return pd.DataFrame(rows, columns=["symbol", "series", "mcap", "category", "security"])
++
++
++# ── The list ──────────────────────────────────────────────────────────────────
++
++
++def test_the_ultra_nano_rule_starts_with_the_list_that_signals_january_2027():
++    assert not bxu.ultra_nano_rule(date(2026, 11, 30))     # the December book's list: ₹2,000 Cr outside the 750
++    assert bxu.ultra_nano_rule(date(2026, 12, 30))         # the January book's (S245: the second-last session)
++    assert bxu.ultra_nano_rule(date(2027, 1, 28))
++
++
++def test_the_last_lists_members_carry_into_the_tracked_band():
++    assert bxu.previous_states([]) == {}
++    # December's ₹2,000 Cr list: its members count as eligible, so one at ₹500-1,000 Cr on 30 Dec is tracked (D5).
++    assert bxu.previous_states([{"symbols": ["OLD"]}, {"symbols": ["A", "B"]}]) == {"A": un.ELIGIBLE, "B": un.ELIGIBLE}
++    assert bxu.previous_states([{"symbols": ["A"], "tracked": ["T"]}]) == {"A": un.ELIGIBLE, "T": un.TRACKED}
++
++
++def test_the_list_holds_the_eligible_stocks_and_names_the_tracked_ones():
++    caps = _caps([
++        ("IN1000", "EQ", 5_000 * CR, "Listed", "In 1000 Ltd"),     # its own system, whatever its size
++        ("BIG", "EQ", 3_000 * CR, "Listed", "Big Ltd"),
++        ("ELIG", "EQ", 1_200 * CR, "Listed", "Elig Ltd"),
++        ("PRICED", "EQ", 900 * CR, "Listed", "Priced Ltd"),        # priced, never listed
++        ("WAS", "EQ", 600 * CR, "Listed", "Was Ltd"),              # a member last month: tracked, not listed
++        ("NEVER", "EQ", 600 * CR, "Listed", "Never Ltd"),          # never a member, under ₹800 Cr: nothing
++        ("WASSMALL", "EQ", 400 * CR, "Listed", "Gone Ltd"),        # under ₹500 Cr: out
++    ])
++    listed, tracked = bxu.ultra_nano_list(caps, {"IN1000"}, {"WAS": un.ELIGIBLE, "WASSMALL": un.ELIGIBLE},
++                                          {"BIG": {"TV_Sector": "Finance"}})
++    assert list(listed["Symbol"]) == ["BIG", "ELIG"]
++    assert tracked == ["WAS"]
++    assert list(listed.columns) == list(bxu.xu.members(caps, set()).columns)
++
++
++def _wire_build(tmp_path, monkeypatch, *, day, n1000, caps, months=None):
++    listing = tmp_path / "ind_nanocap_list.csv"
++    listing.write_text("Symbol\nOLD\n")
++    history = tmp_path / "nanocap_membership.json"
++    history.write_text(json.dumps({"schema_version": 1, "months": months or {"2026-11-30": {
++        "effective_from": "2026-12-01", "count": 2, "unclassified": 0, "symbols": ["BIG", "WAS"]}}}))
++    n1000_file = tmp_path / "ind_nifty1000_list.csv"
++    n1000_file.write_text("Symbol\n" + "\n".join(n1000) + "\n")
++
++    class Reader:
++        def __init__(self, archive):
++            pass
++
++        def resolve_current(self, dataset, as_of):
++            return "key"
++
++        def read_parquet(self, key):
++            return caps
++
++    import src.storage.r2 as r2
++    import src.storage.reader as reader
++    monkeypatch.setattr(bxu, "LIST_PATH", listing)
++    monkeypatch.setattr(bxu, "HISTORY_PATH", history)
++    monkeypatch.setattr(bxu, "NIFTY_1000", n1000_file)
++    monkeypatch.setattr(bxu, "BAND", tmp_path / "no_band.csv")
++    monkeypatch.setattr(bxu, "EQUITY_LIST", tmp_path / "absent.csv")
++    monkeypatch.setattr(r2, "R2Config", SimpleNamespace(from_env=lambda: None))
++    monkeypatch.setattr(r2, "R2Archive", lambda config: None)
++    monkeypatch.setattr(reader, "R2DatasetReader", Reader)
++    monkeypatch.setattr(bxu, "present_dates", lambda archive, dataset: [])
++    monkeypatch.setattr(bxu, "_total_market", lambda: {"TM750"})
++    monkeypatch.setattr(bxu, "_classification", lambda: {})
++    monkeypatch.setattr(bxu.xu, "membership_day", lambda dates, today: day)
++    return listing, history
++
++
++_SWITCH_CAPS = _caps([
++    ("TM750", "EQ", 9_000 * CR, "Listed", "In the 750"),
++    ("NOWIN1000", "EQ", 4_000 * CR, "Listed", "Joins the Nifty 1000"),
++    ("BIG", "EQ", 3_000 * CR, "Listed", "Big Ltd"),
++    ("NEW", "EQ", 1_100 * CR, "Listed", "New Ltd"),
++    ("WAS", "EQ", 700 * CR, "Listed", "Was Ltd"),
++])
++_FULL_1000 = ["NOWIN1000"] + [f"N{i}" for i in range(bxu.NIFTY_1000_MIN)]
++
++
++def test_the_30_dec_list_is_built_by_the_ultra_nano_rule(tmp_path, monkeypatch, capsys):
++    listing, history = _wire_build(tmp_path, monkeypatch, day=date(2026, 12, 30), n1000=_FULL_1000,
++                                   caps=_SWITCH_CAPS)
++    assert bxu.main([]) == 0
++    entry = json.loads(history.read_text())["months"]["2026-12-30"]
++    assert entry["effective_from"] == "2027-01-01"
++    assert entry["symbols"] == ["BIG", "NEW"]                   # the 750 and the Nifty 1000 left out
++    assert entry["rule"] == bxu.ULTRA_NANO and entry["floor_cr"] == un.BUY_FLOOR_CR
++    assert entry["tracked"] == ["WAS"]                           # on December's list, ₹700 Cr on 30 Dec
++    assert list(pd.read_csv(listing)["Symbol"]) == ["BIG", "NEW"]
++    assert "by the Ultra Nano Cap rule" in capsys.readouterr().out
++
++
++def test_a_december_list_is_the_2000_cr_list_and_needs_no_nifty_1000(tmp_path, monkeypatch):
++    listing, history = _wire_build(tmp_path, monkeypatch, day=date(2026, 11, 30), n1000=[], caps=_SWITCH_CAPS,
++                                   months={"2026-10-30": {"effective_from": "2026-11-02", "count": 2,
++                                                          "unclassified": 0, "symbols": ["BIG", "NOWIN1000"]}})
++    assert bxu.main([]) == 0
++    entry = json.loads(history.read_text())["months"]["2026-11-30"]
++    assert entry["symbols"] == ["NOWIN1000", "BIG"]              # ₹2,000 Cr and more outside the 750 only
++    assert "rule" not in entry and "tracked" not in entry
++
++
++def test_the_first_ultra_nano_list_is_checked_against_the_band_not_decembers_list(tmp_path, monkeypatch, capsys):
++    """December's ₹2,000 Cr list follows another rule; the nightly band follows this one."""
++    listing, history = _wire_build(tmp_path, monkeypatch, day=date(2026, 12, 30), n1000=_FULL_1000,
++                                   caps=_SWITCH_CAPS)
++    band = tmp_path / "band.csv"
++    pd.DataFrame({"Symbol": ["B1", "B2", "B3", "P1"], "State": [un.ELIGIBLE] * 3 + [un.PRICED]}).to_csv(band, index=False)
++    assert bxu.band_eligible(band) == 3 and bxu.band_eligible(tmp_path / "none.csv") == 0
++    monkeypatch.setattr(bxu, "BAND", band)
++    assert bxu.main([]) == 1                                     # 2 against the band's 3: refused
++    assert "gave 2 stocks against 3" in capsys.readouterr().out
++    assert "2026-12-30" not in json.loads(history.read_text())["months"]
++
++
++def test_a_short_nifty_1000_file_builds_no_ultra_nano_list(tmp_path, monkeypatch, capsys):
++    listing, history = _wire_build(tmp_path, monkeypatch, day=date(2026, 12, 30), n1000=_FULL_1000[:500],
++                                   caps=_SWITCH_CAPS)
++    before = (listing.read_bytes(), history.read_bytes())
++    assert bxu.main([]) == 1
++    assert (listing.read_bytes(), history.read_bytes()) == before
++    assert f"holds 500 stocks, under {bxu.NIFTY_1000_MIN}" in capsys.readouterr().out
++
++
++# ── The ranking's list and the membership ─────────────────────────────────────
++
++
++def test_the_ranking_drops_a_list_member_now_in_the_nifty_1000_only_under_the_new_rule(tmp_path, monkeypatch):
++    from src.loaders import extra_universe_loader as xl
++    path = tmp_path / "nanocap_membership.json"
++    path.write_text(json.dumps({"months": {"2026-11-30": {"effective_from": "2026-12-01", "symbols": ["A"]}}}))
++    assert xl.list_rule(str(path)) == ""
++    path.write_text(json.dumps({"months": {"2026-12-30": {"effective_from": "2027-01-01", "symbols": ["A"],
++                                                          "rule": "ultra_nano"}}}))
++    assert xl.list_rule(str(path)) == xl.ULTRA_NANO == bxu.ULTRA_NANO
++    nano = pd.DataFrame({"Symbol": ["A", "JOINED", "B"]})
++    monkeypatch.setattr(xl, "fetch_nifty_1000_members", lambda: pd.DataFrame({"Symbol": ["JOINED", "X"]}))
++    assert list(xl.outside_nifty_1000(nano)["Symbol"]) == ["A", "B"]
++    monkeypatch.setattr(xl, "fetch_nifty_1000_members", lambda: pd.DataFrame(columns=["Symbol"]))
++    assert list(xl.outside_nifty_1000(nano)["Symbol"]) == ["A", "JOINED", "B"]   # no file: ranked as built
++
++
++def _nano_file(tmp_path):
++    path = tmp_path / "nanocap_membership.json"
++    path.write_text(json.dumps({"months": {
++        "2026-11-30": {"effective_from": "2026-12-01", "symbols": ["OLD1", "OLD2"]},
++        "2026-12-30": {"effective_from": "2027-01-01", "symbols": ["NEW1"], "rule": "ultra_nano",
++                       "tracked": ["OLD2"]},
++    }}))
++    return path
++
++
++def test_combined_never_takes_an_ultra_nano_list(tmp_path):
++    path = _nano_file(tmp_path)
++    full = systems.nano_history(path)
++    early = systems.nano_history(path, before_switch=True)
++    assert len(full["changes"]) > len(early["changes"]) or full != early
++    assert "NEW1" not in json.dumps(early)
++    assert "NEW1" in json.dumps(full)
++
++
++def test_combined_ends_with_december_2026_and_the_others_run_on():
++    assert systems.last_month(SYSTEM_COMBINED) == pd.Period("2026-12", freq="M")
++    assert all(systems.last_month(s) is None for s in (SYSTEM_750, SYSTEM_1000, SYSTEM_NANO))
++
++
++def test_no_month_after_a_systems_last_is_frozen():
++    from src.engine.track_record import finalize_months
++    days = pd.bdate_range("2026-11-02", "2027-02-26")
++    curve = pd.Series(1.0 + 0.001 * pd.RangeIndex(len(days)), index=days)
++    def ledger():
++        return {"schema_version": 1, "inception": "2026-11", "months": {}}
++    _, added, _ = finalize_months(ledger(), curve, curve, lambda p: "cfg", pd.Timestamp("2027-02-26"),
++                                  until=pd.Period("2026-12", freq="M"))
++    assert added == ["2026-11", "2026-12"]
++    _, added, _ = finalize_months(ledger(), curve, curve, lambda p: "cfg", pd.Timestamp("2027-02-26"))
++    assert added == ["2026-11", "2026-12", "2027-01"]
++
++
++# ── nano's cap on NSE's sector from the January 2027 book (S226) ──────────────
++
++
++@pytest.fixture
++def labels(monkeypatch):
++    """Today's record labels, a recorded TradingView change, and NSE's sectors, for four stocks."""
++    old = {"A": "Finance", "B": "Finance", "C": "Pharma", "D": "Unlabelled · D"}
++    monkeypatch.setattr(mr, "record_sector_map", lambda syms, system=None: {s: old[s] for s in syms})
++    history = {"2026-11-15": {"A": "Banks"}, "2026-12-10": {"C": "Chemicals", "D": "Old D"}}
++    monkeypatch.setattr(mr, "record_sector_history", lambda syms, system=None, now=None: history)
++    from src.loaders import nse_classification
++    monkeypatch.setattr(nse_classification, "sector_map", lambda: {"A": "Financial Services", "B": "Capital Goods",
++                                                                   "C": "Healthcare"})
++    return old
++
++
++def test_the_750_and_the_nifty_1000_cap_as_before(labels):
++    for system in (SYSTEM_750, SYSTEM_1000, SYSTEM_COMBINED, None):
++        now, before = mr.record_cap(list("ABCD"), system)
++        assert now == labels and before == mr.record_sector_history(list("ABCD"))
++        assert mr.nse_cap_since(system) is None
++
++
++def test_nano_caps_on_nses_sector_from_the_january_book_and_earlier_books_keep_their_labels(labels):
++    assert mr.nse_cap_since(SYSTEM_NANO) == pd.Timestamp("2026-12-01")
++    now, before = mr.record_cap(list("ABCD"), SYSTEM_NANO)
++    # From the January 2027 book: NSE's sector, today's label where NSE names none.
++    assert now == {"A": "Financial Services", "B": "Capital Goods", "C": "Healthcare", "D": "Unlabelled · D"}
++    # Every signal before 1 Dec 2026 caps under the old labels in force then, as whole maps.
++    assert before["2026-11-15"] == {**labels, "A": "Banks"}
++    assert before["2026-12-01"] == {**labels, "C": "Chemicals", "D": "Old D"}    # the old map just before 1 Dec
++    # After the switch a TradingView change moves only the names NSE gives no sector.
++    assert before["2026-12-10"] == {**now, "D": "Old D"}
++    assert set(before) == {"2026-11-15", "2026-12-01", "2026-12-10"}
++
++
++def test_without_the_key_nano_caps_as_before(labels):
++    from src.engine.track_record import TRACK_RECORD_CONFIG
++    cfg = {k: v for k, v in TRACK_RECORD_CONFIG.items() if k != "nse_sector_cap_from"}
++    assert mr.record_cap(list("ABCD"), SYSTEM_NANO, cfg) == (labels, mr.record_sector_history(list("ABCD")))
++
++
++def test_the_key_is_in_the_fingerprint_of_january_2027_and_no_earlier_month():
++    from src.engine.track_record import BOOK_MONTH_KEYS, TRACK_RECORD_CONFIG as cfg, config_for_month
++    assert "nse_sector_cap_from" in BOOK_MONTH_KEYS
++    assert "nse_sector_cap_from" not in config_for_month(cfg, "2026-12")
++    assert config_for_month(cfg, "2027-01")["nse_sector_cap_from"] == "2027-01"
++
++
++def test_the_december_book_caps_under_the_old_labels_and_the_january_book_under_nses():
++    """On the engine: a book signalled before 1 Dec 2026 (the December book, 30 Nov) replays exactly as under the
++    old labels; the January book (signalled 30 Dec, bought 31 Dec, S245) is capped under NSE's."""
++    from src.engine.backtester import run_backtest
++    from tests._synthetic import walk
++
++    # To February 2027: the reported window is the completed months, so January's book needs January's end.
++    px = walk(800, 40, 11, end="2027-02-26", drift=0, vol=1, additive=True)
++    cols = list(px.columns)
++    nse = {c: ("A" if i < 20 else f"G{i}") for i, c in enumerate(cols)}       # 20 names in one sector: 8 kept
++    old = {c: f"B{i}" for i, c in enumerate(cols)}                           # each its own group
++    kw = dict(top_n=20, rebal_freq=21, ema_period=20, high_pct=0.0, cost_bps=30.0, buffer_n=30)
++    was = run_backtest("s198e_cap_old", px, sector_map=old, **kw)["tradebook"]
++    now = run_backtest("s198e_cap_new", px, sector_map=nse, sector_before={"2026-12-01": old}, **kw)["tradebook"]
++
++    def books(tb):
++        held = tb[tb["Action"].str.contains("BUY|HOLD")]
++        return {pd.Timestamp(ps): sorted(g["Symbol"]) for ps, g in held.groupby("Period Start")}
++
++    plain = books(run_backtest("s198e_cap_plain", px, sector_map=nse, **kw)["tradebook"])
++    a, b = books(was), books(now)
++    early = [ps for ps in a if ps <= pd.Timestamp("2026-12-01")]
++    assert pd.Timestamp("2026-12-01") in early and len(early) >= 5
++    assert all(a[ps] == b[ps] for ps in early)
++    assert any(a[ps] != plain[ps] for ps in early)          # without the history the early books would move
++    jan = pd.Timestamp("2026-12-31")
++    assert sum(nse[s] == "A" for s in a[jan]) > 8 >= sum(nse[s] == "A" for s in b[jan])    # 11 uncapped, 8 capped
++
++
++def test_actions_plan_groups_nano_by_nses_sector_once_given():
++    from src.engine.actions import system_industry
++    ind = pd.Series(["Finance", "Pharma", "Metals"])
++    tv = pd.Series(["Banks", "", "Steel"])
++    nse = pd.Series(["Financial Services", None, ""])
++    assert list(system_industry(ind, tv, SYSTEM_NANO)) == ["Banks", "Pharma", "Steel"]
++    assert list(system_industry(ind, tv, SYSTEM_NANO, nse)) == ["Financial Services", "Pharma", "Steel"]
++    assert list(system_industry(ind, tv, SYSTEM_COMBINED, nse)) == ["Banks", "Pharma", "Steel"]
++    assert system_industry(ind, tv, SYSTEM_750, nse) is ind
++
++
++def test_the_app_switches_the_plan_with_the_record():
++    """app.py gives the plan NSE's sector from model_record.nse_cap_since, the date record_cap switches on."""
++    from pathlib import Path
++    app = (Path(__file__).resolve().parents[1] / "app.py").read_text(encoding="utf-8")
++    block = app[app.index("from src.engine.model_record import nse_cap_since"):app.index("system_name = SYSTEM_NAMES")]
++    assert "fetch_sector_map()" in block and "adj_close.index.max() >= _nse_since" in block
++    assert block.count("system_industry(") == 2       # Industry with NSE's sector; TV_Sector stays TradingView's
+diff --git a/tests/test_s226_nse_levels.py b/tests/test_s226_nse_levels.py
+index 1970b5b..762b2bf 100644
+--- a/tests/test_s226_nse_levels.py
++++ b/tests/test_s226_nse_levels.py
+@@ -159,8 +159,10 @@ def test_only_display_pages_get_the_nse_copy():
+     app = (ROOT / "app.py").read_text()
+     callers = [m_.group(1) for m_ in re.finditer(r"(render_\w+)\(\s*_nse_display\(\)", app)]
+     assert sorted(callers) == ["render_market_view", "render_ranking_view", "render_sector_view"]
+-    # The plan's labels: rank_df's Industry, set from TradingView on Nano and Combined (S226 (B), measured).
+-    assert 'rank_df["Industry"] = rank_df["TV_Sector"]' in app
++    # The plan's labels: rank_df's Industry, set from TradingView on Nano and Combined (S226 (B), measured), and on
++    # Nano from NSE's sector once the prices reach the January 2027 book's month (S198 (e); test_s198e_switch.py).
++    assert 'rank_df["Industry"], rank_df["TV_Sector"] = (' in app
++    assert 'system_industry(rank_df["Industry"], rank_df["TV_Sector"], system, _nse)' in app
+ 
+ 
+ # ── The Dashboard and the Watchlist: labels from a copy, the plan from rank_df (S226 (A)) ─────────────
+diff --git a/tests/test_s264_owner_4dec_figures.py b/tests/test_s264_owner_4dec_figures.py
+index 5fad320..2e50d53 100644
+--- a/tests/test_s264_owner_4dec_figures.py
++++ b/tests/test_s264_owner_4dec_figures.py
+@@ -98,9 +98,10 @@ def test_january_2027_has_a_fingerprint_of_its_own_and_no_earlier_month_moves():
+     bare = {k: v for k, v in cfg.items() if k != "fill_rule_from"}
+     for month in pd.period_range("2024-01", "2026-12", freq="M"):
+         assert fp(cfg, month) == fp(bare, month), month
+-    # Measured 4 Dec 2026: November 4cc739e503d7 and December 5970eb248f0e as before; January on cafa9ea7e08c.
++    # Measured 4 Dec 2026: November 4cc739e503d7 and December 5970eb248f0e as before; January on cafa9ea7e08c, and
++    # on 216a9b8602d6 from 5 Dec with Nano's NSE-sector cap (S198 (e), nse_sector_cap_from, another book month).
+     assert (fp(cfg, "2026-11"), fp(cfg, "2026-12")) == ("4cc739e503d7", "5970eb248f0e")
+-    assert fp(cfg, "2027-01") == fp(cfg, "2027-02") == "cafa9ea7e08c" != fp(bare, "2027-01")
++    assert fp(cfg, "2027-01") == fp(cfg, "2027-02") == "216a9b8602d6" != fp(bare, "2027-01")
+ 
+ 
+ def test_after_tax_takes_the_callers_fill_rule_over_the_records():
+-- 
+2.43.0
+

@@ -275,3 +275,20 @@ month for dash.flow.1).
    8. Months still to come in the calendar grid (pf.cal.2): a blank cell, not "–, not published yet".
 
 All eight answered: the draft is approved and can be built (TODO S203).
+
+## S284 addendum (5 Dec 2026): the check evening, closed months, the year test (decided by rule, owner to confirm)
+
+Rehearsal 0 (`S278_REHEARSAL_0_2026-12-05.md`) found four wording faults. The approved rows above stay for every other day.
+Pinned in `tests/test_s284_check_evening.py`. "Closed" means the day is the month's last NSE session or later
+(`rebalance_calendar.closes_month`).
+
+| Row | New |
+|---|---|
+| dash.next.1 | Check evening: "**{s} sells** and **{b} buys** at the {check:day} check; they fill at the {fill:day} close." No "on the edge" sentence (the list is set). No change: "No change at the {check:day} check." Kicker "What happens on {fill:day}"; "To be bought"; "Ranked next, not bought" for "Next in line". Results line: "before the {fill:day} fill". Churn: "{n} of {m} holdings change". |
+| dash.brief.2 | Check evening: "{n} holdings are sold at the {fill:day} close" in place of "would be sold at the {check:day} check". |
+| dash.brief.1 / dash.book.1-3 | Closed month: "The book was {up/down} {x} in {Month}" and "in {mon}" in place of "is … so far in {mon}"; "Nifty Total Market was …"; "NSE’s {n} momentum indices were up / ranged from …"; the kicker and tile "The book, whole month · {Mon}"; the months tile sub "{Month} counts at its close"; the chart period "{Month}". The momentum streak does not count a closed month as "so far". |
+| dash.mom.4 | Closed month: the last tile is "{Month}", not "Month so far", and the note "{Month} uses the ranks of the last month-end." |
+| dash.flow.1 / .2 / .5 / .6 | Closed month (the flows' last day closes it, or the prices are in a later month): "Foreign investors bought/sold {x} in {Month}."; "Domestic institutions were net sellers in {Month}."; "{Month} bought back {x}% of that selling"; tile "Bought/Sold in {Month}". |
+| pf.book.1 / pf.book.2 | "Sell rules, next checked at the {check:day} close: …" and the table head "(the rules are next checked at the {check:day} close)", in place of "checked at each month-end" (stale from January under S245). Check evening: "checked at the {check:day} close (the trades fill at the {fill:day} close)" / "the rules were checked at the {check:day} close; Actions has the trades". |
+| pf.eq.8 | Shown while the book spans less than a calendar year (was: fewer than 252 sessions; NSE has about 247 in a year, so the note stayed a week into the second year). The risk table's year label drops ", so far" once December closes. |
+| pf.cal.6 | Closed month or year: no ", so far" ("2026" on the 31 Dec evening; "{Month} {year}" for the month bars; FY likewise). The month tile, the returns row and the systems-table head read "Whole month · {Mon}" in place of "Month so far · {Mon}"; Production QA's pattern reads both. |

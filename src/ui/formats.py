@@ -297,6 +297,16 @@ def size(key) -> str:
     return SIZE_NAMES.get(str(key), str(key))
 
 
+def month_tile(as_of, lower: bool = False) -> str:
+    """The month figure's label: "Month so far · Dec" while the month is open, "Whole month · Dec" from its last
+    session's close, when the figure is the whole month's (S284 (c): the 31 Dec evening read "so far" for a December
+    whose book had been sold). `lower`: for use after a comma ("The book, month so far · Dec")."""
+    import pandas as pd
+    from src.engine.rebalance_calendar import closes_month
+    words = "Whole month" if closes_month(as_of) else "Month so far"
+    return f"{words.lower() if lower else words} · {pd.Timestamp(as_of):%b}"
+
+
 def since(start, capital: bool = True) -> str:
     """The start of a system's record, as the glossary writes it (glossary 7): "Since 1 Jan 2026"
     ("since 1 Jan 2026" inside a sentence, capital=False)."""

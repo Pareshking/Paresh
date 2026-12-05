@@ -64,6 +64,7 @@ def test_the_rule_starts_at_the_30_nov_signal_and_frozen_months_keep_their_finge
     rule = ("hold_cap", "hold_cap_from", "buy_size", "weight_reset_months",
             "members_only_scoring_from", "ema_warmup_from",
             "high_rule_from",   # the calendar 52-week high, from the record's go-live signal
+            "window_rule_from",  # S211's on-or-before window start, from the January 2027 book's signal
             "fill_rule_from")   # the January 2027 book's fill day, left out before it too (S264 D2-002)
     old = {k: v for k, v in cfg.items() if k not in rule}
     for month in ("2026-01", "2026-10", "2026-11"):                # governed by signals before 30 Nov
@@ -73,6 +74,7 @@ def test_the_rule_starts_at_the_30_nov_signal_and_frozen_months_keep_their_finge
     assert dec["hold_cap"] == 0.15 and dec["hold_cap_from"] == "2026-11-30"
     assert dec["buy_size"] == 0.05 and list(dec["weight_reset_months"]) == [3, 9]
     assert dec["ema_warmup_from"] == "2026-11-30"
+    assert "window_rule_from" not in dec          # December is signalled on 30 Nov, before S211
     assert "high_rule_from" not in dec or dec["high_rule_from"] <= "2026-11-30"
     assert not hold_cap_on(0.15, "2026-11-30", "2026-10-30")
     assert hold_cap_on(0.15, "2026-11-30", "2026-11-30")

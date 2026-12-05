@@ -60,7 +60,8 @@ def periods(book: pd.Series, market: pd.Series, mom: pd.Series, as_of: pd.Timest
     start, end = b.index[0], b.index[-1]
     days = b.index
     fy0 = pd.Timestamp(year=end.year if end.month >= 4 else end.year - 1, month=3, day=31)
-    rows = [("Today", days[-2]), ("1 week", days[max(0, len(days) - 6)]),
+    # "1 week" by the date, 7 days back, on or before, like every other window (S211; was 5 sessions).
+    rows = [("Today", days[-2]), ("1 week", end - pd.DateOffset(days=7)),
             ("Month so far", (end.to_period("M") - 1).to_timestamp(how="end").normalize()),
             ("1 month", end - pd.DateOffset(months=1)), ("3 months", end - pd.DateOffset(months=3)),
             ("6 months", end - pd.DateOffset(months=6)),
@@ -197,14 +198,30 @@ def risk(book: pd.Series, market: pd.Series) -> list[Risk]:
         return []
     start, end = b.index[0], b.index[-1]
     out = [_risk(b, m, f"Since {start + pd.Timedelta(days=1):%-d %b %Y}")]
-    if end - pd.DateOffset(years=1) >= start:
-        t = end - pd.DateOffset(years=1)
+    if has_year(b):
+        # Opens on the last session on or before the date a year back, as the returns do (S211).
+        t = b.index[b.index <= end - pd.DateOffset(years=1)][-1]
         out.append(_risk(b.loc[t:], m.loc[t:], "Last 12 months"))
         for y in sorted(set(b.index.year)):
             yb = b.loc[pd.Timestamp(year=y - 1, month=12, day=31):pd.Timestamp(year=y, month=12, day=31)]
             if yb.index[-1].year == y and len(yb) > 21:
-                out.append(_risk(yb, m.reindex(yb.index), str(y) + ("" if y < end.year else ", so far")))
+                out.append(_risk(yb, m.reindex(yb.index), str(y) + ("" if y < end.year or _closes_year(end) else ", so far")))
     return [r for r in out if r is not None]
+
+
+def has_year(book: pd.Series) -> bool:
+    """The book's record spans a calendar year: the test `risk` opens its 12-month window on, and the one the
+    page's "a rough guide until the book has a year" note uses. A count of SESSIONS_PER_YEAR (252) would keep the
+    note about a week into the second year, as NSE holds about 247 sessions a year (S284 (d): "Worked out from 248
+    sessions" on 1 Jan 2027, for a book held since 1 Jan 2026)."""
+    b = _clean(book)
+    return len(b) > 1 and b.index[-1] - pd.DateOffset(years=1) >= b.index[0]
+
+
+def _closes_year(day: pd.Timestamp) -> bool:
+    """`day` is December's last session, so the year's figures are whole: no "so far" (S284 (c))."""
+    from src.engine.rebalance_calendar import closes_month
+    return pd.Timestamp(day).month == 12 and closes_month(day)
 
 
 def capture(book: pd.Series, market: pd.Series, n: int = 60) -> tuple[float, float] | None:

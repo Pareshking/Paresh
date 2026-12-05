@@ -137,6 +137,33 @@ def test_a_published_month_names_its_revision_and_keeps_its_book(frozen, tmp_pat
     assert fb.holdings(books["750"][month]["book"])
 
 
+def test_a_rehearsal_freezes_into_a_local_folder_and_the_replay_checks_it(frozen, tmp_path):
+    """S278: `--archive-dir` writes the bundle locally and the ledger names its sha256, so the
+    replay's revision check (check 2) holds on the local file as it does on R2's."""
+    mod = _load_script("update_track_record")
+    replay = _load_script("replay_frozen_month")
+    month = frozen["month"]
+    s, b = frozen["strategy"], frozen["benchmark"]
+    ledger = {"months": {month: {"strategy": round(s, 6), "benchmark": round(b, 6), "alpha": round(s - b, 6)}}}
+    books = _archive(mod, frozen, ledger, publisher=fb.local_publisher(tmp_path / "bundles"),
+                     books_path=tmp_path / "record_books.json")
+    data = (tmp_path / "bundles" / f"freeze_750_{month}.zip").read_bytes()
+    assert ledger["months"][month]["freeze_revision"] == hashlib.sha256(data).hexdigest()
+    assert replay.check(data, ledger=ledger, books=books) == []
+
+
+def test_no_workflow_freezes_into_a_local_folder():
+    for path in sorted((ROOT / ".github" / "workflows").glob("*.y*ml")):
+        assert "--archive-dir" not in path.read_text(encoding="utf-8"), path.name
+
+
+def test_archive_dir_and_no_archive_are_refused_together():
+    import subprocess
+    r = subprocess.run([sys.executable, str(ROOT / "scripts" / "update_track_record.py"), "--archive-dir", "x",
+                        "--no-archive"], capture_output=True, text=True, cwd=ROOT)
+    assert r.returncode == 2 and "choose one" in r.stderr
+
+
 def test_the_freeze_publishes_before_it_writes_the_ledger():
     src = (ROOT / "scripts" / "update_track_record.py").read_text()
     main = src[src.index("def main()"):]

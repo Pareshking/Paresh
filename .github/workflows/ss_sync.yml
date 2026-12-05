@@ -13,9 +13,13 @@ name: SS price sync (gentle)
 #      less (SS's owner via the owner, 8 Nov 2026: "no rest is required, keep
 #      3 sec between requests"; until then 4 s apart with a 5-minute rest
 #      every 40 stocks). A stock whose history SS restated, or that jumped past
-#      the limit, re-downloads whole (sync_ss.py). Rounds of 40 remain only as
-#      checkpoints: each takes the next 40 not yet updated in this run, so a stopped
-#      run loses nothing. About 75 minutes for the universe.
+#      the limit, re-downloads whole (sync_ss.py). Rounds of 40 are checkpoints:
+#      each takes the next 40 not yet updated in this run, so a stopped run loses
+#      nothing. 35 rounds, 1,400 stocks, about 75 minutes; the universe is larger
+#      (1,645 on 5 Dec 2026), so the stocks the site ranks go first and the rest
+#      by longest since SS served them (sync_ss.weekly_order, S279). Until then
+#      they went A to Z and 48 of the 750 at the end of the alphabet were missed
+#      every Friday.
 #   2. Saved to the data-latest release (the store the next run resumes from)
 #      (R2's prices/ss copy retired 24 Nov 2026, S224 (d): nothing read it).
 #   3. The three-source check (scripts/reconcile_report.py): SS, Screener and

@@ -77,12 +77,13 @@ def for_book(cal: pd.DataFrame | None, holdings: list[str], buys: list[str], as_
     return BookCalendar(ahead, past, len(holdings), fetched)
 
 
-def lede(bc: BookCalendar, check: pd.Timestamp) -> str:
+def lede(bc: BookCalendar, check: pd.Timestamp, word: str = "check") -> str:
+    """The holdings reporting before `check` (on the check evening the fill, `word` "fill", S284), then the season."""
     held = bc.upcoming[bc.upcoming["role"] == "held"]
     before = held[(held["date"] <= pd.Timestamp(check)) & (held["results"] == 1)]
     n = before["symbol"].nunique()
     who = "No holding reports" if n == 0 else ("1 holding reports" if n == 1 else f"{n} holdings report")
-    parts = [f"{who} before the {pd.Timestamp(check):%-d %b} check"]
+    parts = [f"{who} before the {pd.Timestamp(check):%-d %b} {word}"]
     if len(bc.reported):
         parts.append(f"{len(bc.reported)} of {bc.holdings} have reported this season, "
                      f"the latest {bc.reported['symbol'].iloc[0]} on {bc.reported['date'].iloc[0]:%-d %b}")

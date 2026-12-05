@@ -66,6 +66,10 @@ export const ALLOW = [
       '<month> month-end" and the chart’s label "at each month-end"; the chart itself does not say it, as momentum’s lead' },
   { where: null, re: /What heavy foreign buying has meant · \w+ 20\d\d to \w+ 20\d\d/, todo: 'S164',
     why: 'rule shown: a study of finished months (audit: RULE, SHOWN); the month so far is in the tiles above it' },
+  { where: /\/actions/, re: /\w{3} 20\d\d to \w{3} 20\d\d: a short record, measured on the record itself/, todo: 'S284',
+    why: 'not a figure: the months of the trades the swaps line measures; the last is the last rebalance, which fills on '
+      + 'a month\u2019s last session (S245), so from the next session to the next fill the span ends in the month before '
+      + '(rehearsal 0, 2 Jan 2027: "Jan 2026 to Dec 2026"); each trade is measured to the session' },
   { where: /\/(portfolio|track-record)/, re: /were worked out from the rules on \d{1,2} \w+ 20\d\d/, todo: 'S164',
     why: 'not a figure: which months of the record were replayed and which recorded live (/track-record, the old ' +
       'address, draws the Portfolio page)' },

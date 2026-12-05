@@ -92,7 +92,8 @@ def wait_ready(page):
 # The Equity card's gap line, as portfolio_page.py writes it ("4.0 pts ahead of Nifty Total Market").
 GAP_LINE = re.compile(r"pts (ahead of|behind) nifty total market")
 
-MONTH_TILE = re.compile(r"(?=.*month so far · [a-z]{3})(?=.*data to \d)", re.S)
+# "Whole month · Dec" on a month's last evening, when the figure is the whole month's (S284 (c)).
+MONTH_TILE = re.compile(r"(?=.*(?:month so far|whole month) · [a-z]{3})(?=.*data to \d)", re.S)
 
 
 def settle_view(page, marker: str, timeout_s: int = 90, also=None) -> str:
@@ -258,7 +259,7 @@ def main() -> int:
                     # card notes a month that is closed but not yet frozen, or has no
                     # return yet. A month simply running has no note (owner, 7 Oct
                     # 2026, #397): the Equity card's month tiles are its evidence.
-                    equity_month = bool(re.search(r"month so far · [a-z]{3}", body_folded))
+                    equity_month = bool(re.search(r"(?:month so far|whole month) · [a-z]{3}", body_folded))
                     mtd_checks = {
                         "equity_mtd_strategy_present": equity_month,
                         "equity_mtd_benchmark_present": "nifty total market" in body_folded,

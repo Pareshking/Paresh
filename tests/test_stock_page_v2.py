@@ -169,7 +169,7 @@ def test_the_holding_is_portfolios_own_row():
 def test_the_calendar_before_the_check():
     check = pd.Timestamp("2026-11-30")
     assert sl.calendar_sentence(check, [], pd.Timestamp("2026-11-05")) == (
-        "The rules are checked at the month-end close, next on 30 Nov 2026; no board meeting is announced "
+        "The rules are checked once a month, next at the 30 Nov 2026 close; no board meeting is announced "
         "before then (its last results meeting was on 5 Nov).")
     ev = [(pd.Timestamp("2026-11-25"), "X", "held", "Results, dividend")]
     assert "board meetings and ex-dates announced before then: Results, dividend on 25 Nov." in \
@@ -196,11 +196,12 @@ def test_the_ladder_low_is_the_calendar_year_of_closes():
 # ── 3 · Returns and falls (rows 29-32; S182 d) ───────────────────────────────
 
 def test_the_market_window_starts_on_the_stocks_first_session():
-    """20 Oct 2026 was Dussehra: the stock's 1M window opens on 21 Oct, and so must the market's
-    (the live page started the market on 19 Oct)."""
+    """20 Oct 2026 was Dussehra: the stock's 1M window opens on 19 Oct, the last session on or before
+    (S211, owner 23 Nov 2026: one rule everywhere; it opened on 21 Oct before), and so does the market's."""
     idx = pd.DatetimeIndex(["2026-10-16", "2026-10-19", "2026-10-21", "2026-10-22", "2026-11-20"])
-    assert sl.window_start(idx, 1) == pd.Timestamp("2026-10-21")
+    assert sl.window_start(idx, 1) == pd.Timestamp("2026-10-19")
     market = pd.Series([90.0, 100.0, 110.0, 111.0, 121.0], index=idx)
+    assert sl.market_return(market, pd.Timestamp("2026-10-19"), DAY) == pytest.approx(0.21)
     assert sl.market_return(market, pd.Timestamp("2026-10-21"), DAY) == pytest.approx(0.1)
     # An index day missing: the last close on or before the stock's first session.
     assert sl.market_return(market.drop(pd.Timestamp("2026-10-21")), pd.Timestamp("2026-10-21"), DAY) == \

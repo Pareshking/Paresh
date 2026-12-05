@@ -218,17 +218,19 @@ def test_st_rule_3():
 
 def test_st_rule_4():
     """Not rebuilt: the proposed `mw.no_events("it", check)` writes "before the 30 Nov fill", and 30 Nov is the
-    check, not the fill (see the S203 report). Today's sentence is pinned until the owner decides."""
+    check, not the fill (see the S203 report). Today's sentence is pinned until the owner decides. S284 (b), 5 Dec 2026:
+    "once a month, next at the {day} close", not "at the month-end close": from the January 2027 book the check is the
+    month's second-last session (S245). Decided by rule, owner to confirm."""
     assert _clean(sl.calendar_sentence(CHECK, [], pd.Timestamp("2026-11-05"))) == (
-        "The rules are checked at the month-end close, next on 30 Nov 2026; no board meeting is announced "
+        "The rules are checked once a month, next at the 30 Nov 2026 close; no board meeting is announced "
         "before then (its last results meeting was on 5 Nov).")
     assert _clean(sl.calendar_sentence(CHECK, [], None)) == (
-        "The rules are checked at the month-end close, next on 30 Nov 2026; no board meeting is announced before then.")
+        "The rules are checked once a month, next at the 30 Nov 2026 close; no board meeting is announced before then.")
     ev = [(pd.Timestamp("2026-11-25"), "X", "held", "Results, dividend"), (pd.Timestamp("2026-11-27"), "X", "held", "Bonus")]
     assert _clean(sl.calendar_sentence(CHECK, ev, None)) == (
-        "The rules are checked at the month-end close, next on 30 Nov 2026; board meetings and ex-dates announced "
+        "The rules are checked once a month, next at the 30 Nov 2026 close; board meetings and ex-dates announced "
         "before then: Results, dividend on 25 Nov and Bonus on 27 Nov.")
-    assert sl.calendar_sentence(None, [], None) == "The rules are checked at the month-end close."
+    assert sl.calendar_sentence(None, [], None) == "The rules are checked once a month."
 
 
 def test_st_rule_5():
@@ -549,12 +551,12 @@ def test_st_rule_4_reads_to_the_fill():
     called the fill."""
     fill = pd.Timestamp("2026-12-01")
     assert sl.calendar_sentence(CHECK, [], None, fill) == (
-        "The rules are checked at the month-end close, next on 30 Nov 2026. "
+        "The rules are checked once a month, next at the 30 Nov 2026 close. "
         "No board meeting or ex-date is announced for it before the 1 Dec fill.")
     assert sl.calendar_sentence(CHECK, [], pd.Timestamp("2026-11-05"), fill) == (
-        "The rules are checked at the month-end close, next on 30 Nov 2026. No board meeting or ex-date is "
+        "The rules are checked once a month, next at the 30 Nov 2026 close. No board meeting or ex-date is "
         "announced for it before the 1 Dec fill (its last results meeting was on 5 Nov).")
     ev = [(pd.Timestamp("2026-12-01"), "TCS", "held", "board meeting")]
     assert sl.calendar_sentence(CHECK, ev, None, fill) == (
-        "The rules are checked at the month-end close, next on 30 Nov 2026. "
+        "The rules are checked once a month, next at the 30 Nov 2026 close. "
         "Announced before the 1 Dec fill: board meeting on 1 Dec.")

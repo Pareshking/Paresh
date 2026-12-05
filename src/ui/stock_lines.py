@@ -386,12 +386,17 @@ def rules(row, a: dict | None, q: int | None, ln: wl.Lines, high_pct: float) -> 
 
 
 def rules_heading(a: dict | None, check: pd.Timestamp | None, high_pct: float,
-                  held: bool = True) -> tuple[str, str]:
-    """(coloured, plain) halves: 'Clear of all three sell rules' + '; a 10.7% fall would reach the nearest, its 50D EMA.'"""
+                  held: bool = True, checked_fill: pd.Timestamp | None = None) -> tuple[str, str]:
+    """(coloured, plain) halves: 'Clear of all three sell rules' + '; a 10.7% fall would reach the nearest, its 50D EMA.'
+    On the check evening (`checked_fill`, S284) today's close was the check, so a sale is final: no "if today's
+    price holds"."""
     from src.engine.exit_watch import CLEAR, SELL, WATCH
     a = a or {}
     status = a.get("status")
     when = f"the {wl.fmt_day(check)} check" if check is not None else "the next check"
+    if status == SELL and checked_fill is not None:
+        return ("It is sold" if held else "It would be sold if held",
+                f" at the {wl.fmt_day(checked_fill)} close: at the {wl.fmt_day(check)} check it was {a.get('why') or 'past a rule'}.")
     if status == SELL:
         # S203 st.rule.1: "A holding would be sold" was said of stocks the book does not hold.
         return ("It would be sold" if held else "It would be sold if held",
@@ -453,14 +458,21 @@ def holding_sentence(held: bool, h: Holding | None) -> tuple[str, str]:
 
 
 def calendar_sentence(check: pd.Timestamp | None, events: list, last_results: pd.Timestamp | None,
-                      fill: pd.Timestamp | None = None) -> str:
+                      fill: pd.Timestamp | None = None, checked: bool = False) -> str:
     """The check day, and what is announced before the fill (the calendar Actions reads, row 28). S203 st.rule.4
     (owner, 24 Nov 2026: "Read to the fill"): the window runs to the fill, as on Actions, and the none case is
-    Actions' own sentence (`mw.no_events`), so the check is never called the fill."""
+    Actions' own sentence (`mw.no_events`), so the check is never called the fill.
+
+    S284 (b): "once a month, next at the {day} close", not "at the month-end close": from the January 2027 book the
+    check is the month's second-last session (S245). `checked`: the data's last session is the check day, so the
+    check is in and only the fill is ahead (S284 (a)). The check is named by its date, not "today": on the fill
+    day, before its close, the data still ends at the check and readers are placing orders (S245)."""
     if check is None:
-        return "The rules are checked at the month-end close."
+        return "The rules are checked once a month."
+    when = (f"The rules were checked at the {formats.date(check)} close" if checked
+            else f"The rules are checked once a month, next at the {formats.date(check)} close")
     if fill is None:   # no fill day known: the window is the check, said as such
-        text = f"The rules are checked at the month-end close, next on {formats.date(check)}; "
+        text = when + "; "
         if events:
             said = [f"{what} on {wl.fmt_day(d)}" for d, _sym, _role, what in events]
             return text + f"board meetings and ex-dates announced before then: {wl.fmt_names(said)}."
@@ -468,7 +480,7 @@ def calendar_sentence(check: pd.Timestamp | None, events: list, last_results: pd
         if last_results is not None:
             text += f" (its last results meeting was on {wl.fmt_day(last_results)})"
         return text + "."
-    text = f"The rules are checked at the month-end close, next on {formats.date(check)}. "
+    text = when + ". "
     if events:
         said = [f"{what} on {wl.fmt_day(d)}" for d, _sym, _role, what in events]
         return text + f"Announced before the {wl.fmt_day(fill)} fill: {wl.fmt_names(said)}."
@@ -512,8 +524,8 @@ class Window:
 
 
 def window_start(index: pd.DatetimeIndex, months: int) -> pd.Timestamp | None:
-    """The first session on or after the same date `months` back (`calendar_start_positions`,
-    the rule every return on the site uses)."""
+    """The last session on or before the same date `months` back (`calendar_start_positions`,
+    the rule every return on the site uses since S211)."""
     from src.engine.calendar_momentum import calendar_start_positions
     idx = pd.DatetimeIndex(index)
     if idx.empty:

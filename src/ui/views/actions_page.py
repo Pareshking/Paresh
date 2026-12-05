@@ -145,15 +145,15 @@ def header(p: Plan) -> list:
     buy_amt = sum(r["amount"] or 0 for r in buy_rows(p))
     breaks = "breaks" if len(p.sells) == 1 else "break"
     cells = [("Sell", str(len(p.sells)), "dh-down" if p.sells else "",
-              f"{breaks} a sell rule at today's close" if p.sells else "none breaks a sell rule", "dh-muted",
+              f"{breaks} a sell rule at {close_words(p)}" if p.sells else "none breaks a sell rule", "dh-muted",
               f"{_lakh(sell_amt)} to sell" if sell_amt else ""),
              ("Buy", str(len(p.buys)), "dh-up" if p.buys else "", "best qualified, not held", "dh-muted",
               f"{_lakh(buy_amt)} to buy" if buy_amt else ""),
              ("Hold", str(len(p.holds)), "", f"{n_watch} close to a rule" if n_watch else "all clear of the rules",
               "dh-watch" if n_watch else "dh-muted", ""),
              ("Next rebalance", f"{p.check:%a} {dshort(p.check)}", "",
-              f"{p.sessions} session{'s' if p.sessions != 1 else ''} away · fills {p.fill:%a} {dshort(p.fill)}", "dh-muted",
-              p.holiday_note)]
+              (f"checked at the {dshort(p.check)} close" if checked(p) else f"{p.sessions} session{'s' if p.sessions != 1 else ''} away")
+              + f" · fills {p.fill:%a} {dshort(p.fill)}", "dh-muted", p.holiday_note)]
     return [f'<div class="pf-head"><p class="pf-kick">Actions</p><h1 class="pf-title">{title(p, sell_amt, buy_amt)}</h1>'
             f'<p class="pf-sub">{e(subtitle(p))}</p>',
             pf_kpis(cells, "pf-four"), "</div>"]
@@ -179,14 +179,37 @@ def title(p: Plan, sell_amt: float = 0.0, buy_amt: float = 0.0) -> str:
             + (e(f" {' and '.join(money)}.") if money else ""))
 
 
+def checked(p: Plan) -> bool:
+    """The check evening (S284): the data's last close is the check's, so the list is final and only the fill
+    prices are still to come. "If today's prices hold" and "what could still change" read wrong until the fill."""
+    return p.sessions == 0
+
+
+def close_words(p: Plan) -> str:
+    """The close the sells are read at: "today's close", or once checked the check's by its date. On the fill day,
+    before its close, the data still ends at the check and readers are placing orders (S245), so "today's" is wrong."""
+    return f"the {dshort(p.check)} close" if checked(p) else "today's close"
+
+
 def subtitle(p: Plan) -> str:
-    """What the plan is and the condition it rests on, as one sentence (S203 ac.head.2)."""
+    """What the plan is and the condition it rests on, as one sentence (S203 ac.head.2; the check evening, S284)."""
+    if checked(p):
+        return (f"What the model book trades at the {dshort(p.fill)} close, ranked at the {dshort(p.check)} close."
+                if p.source == "Model book" else
+                f"Your holdings under the record's rules, ranked at the {dshort(p.check)} close.")
     return ("What the model book would trade at the next rebalance, if today's prices hold." if p.source == "Model book"
             else "Your holdings under the record's rules, if today's prices hold.")
 
 
 def section_change(p: Plan) -> list:
-    """Row 25: what could still change before the close that counts."""
+    """Row 25: what could still change before the close that counts. On the check evening (S284) that close is
+    in: the list is final, so the near-rule holdings and the next in line give way to one sentence, and the
+    corporate actions before the fill stay."""
+    events = [f'<div class="dh-cap ac-cap"><b>Results and corporate actions before the fill</b><span>to {dshort(p.fill)}</span></div>',
+              _events_html(p), f'<p class="dh-note">{e(p.events_note)}</p>']
+    if checked(p):
+        return pf_sec([pf_head("ac-change", "What could still change", f"before the {dshort(p.fill)} fill"),
+                       f'<p class="ac-none">{e(checked_line(p))}</p>', *events])
     a = p.assess.set_index("Symbol") if len(p.assess) else pd.DataFrame()
     close = [(s, a.loc[s, "why"]) for s in p.holds if s in a.index and a.loc[s, "status"] == WATCH]
     # cm.rule.4-6 are sentences now: each item ends with a full stop (S203 ac.chg.1).
@@ -196,9 +219,13 @@ def section_change(p: Plan) -> list:
                  f'<div class="dh-pair"><div><div class="dh-cap ac-cap"><b>Holdings close to a sell rule</b><span>could still change to a sale</span></div>'
                  f'<ul class="ac-list">{items}</ul></div>'
                  f'<div><div class="dh-cap ac-cap"><b>Next in line</b><span>would come in if a buy drops out or another holding breaks a rule</span></div>'
-                 f'<p class="ac-next">{nxt}</p></div></div>',
-                 f'<div class="dh-cap ac-cap"><b>Results and corporate actions before the fill</b><span>to {dshort(p.fill)}</span></div>',
-                 _events_html(p), f'<p class="dh-note">{e(p.events_note)}</p>'])
+                 f'<p class="ac-next">{nxt}</p></div></div>', *events])
+
+
+def checked_line(p: Plan) -> str:
+    """The check evening's sentences (S284): the list is set; only the fill's prices are still to come."""
+    return (f"The list is set: it was ranked at the {dshort(p.check)} close. Only the prices change before the trades "
+            f"fill at the {dshort(p.fill)} close. Results and corporate actions before then are below.")
 
 
 def _events_html(p: Plan) -> str:
@@ -255,7 +282,7 @@ def now_after_note(source: str) -> str:
 def section_sell(p: Plan) -> list:
     if not p.sells:
         # The head says it; the note repeated the tile's "none breaks a sell rule" (S203 ac.sell.1, §2).
-        return pf_sec([pf_head("ac-sell", "Sell", "none at today's close")])
+        return pf_sec([pf_head("ac-sell", "Sell", f"none at {close_words(p)}")])
     a = p.assess.set_index("Symbol")
     rows = ""
     for r in sell_rows(p):
@@ -268,7 +295,7 @@ def section_sell(p: Plan) -> list:
                  f'<td class="dh-num">{"–" if r["amount"] is None else _fmt.inr(r["amount"])}</td></tr>')
     note = ("Sell in full. The basket carries these sells with the model book's share counts."
             if p.source == "Model book" else "Sell in full. Your share counts are not known, so the basket has no sells.")
-    return pf_sec([pf_head("ac-sell", "Sell", f"{len(p.sells)} at today's close"),
+    return pf_sec([pf_head("ac-sell", "Sell", f"{len(p.sells)} at {close_words(p)}"),
                  '<div class="dh-scroll"><table class="dh-tab dh-tab-s ac-tab"><thead><tr><th scope="col">Holding</th>'
                  '<th scope="col">The rule it broke</th><th scope="col" class="dh-num ac-wide">Held since</th>'
                  '<th scope="col" class="dh-num">Since entry</th><th scope="col" class="dh-num">Shares</th>'
@@ -380,7 +407,12 @@ def section_buy(p: Plan) -> list:
                  f'</tr></thead><tbody>{rows}</tbody></table></div>',
                  f'<p class="dh-note">{e(base)} {e(p.buy_limit)} '
                  '<span class="ac-phone">On a wider screen each row also shows the weight, the 3- and 6-month returns and the distance from the 52-week high.</span></p>',
-                 f'<div class="ac-nextrow"><span class="dh-muted">Next in line</span>{nxt}</div>' if nxt else ""])
+                 f'<div class="ac-nextrow"><span class="dh-muted">{next_label(p)}</span>{nxt}</div>' if nxt else ""])
+
+
+def next_label(p: Plan) -> str:
+    """The names ranked below the buys: a queue while the list can still change, set once checked (S284)."""
+    return "Ranked next, not bought" if checked(p) else "Next in line"
 
 
 NOT_RANKED_LINE = "No sell rule can be checked: the stock is not ranked today."   # the cause (S203 ac.hold.2, R1)

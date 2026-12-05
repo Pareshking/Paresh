@@ -26,15 +26,15 @@ approves the design, and then added here as an `Order:` line.
 
 | # | Requirement | Source | Where | Marker |
 |---|---|---|---|---|
-| 1 | Plain title and the condition the plan rests on | Live page | Top | Actions + If today's prices hold |
+| 1 | Plain title and the condition the plan rests on | Live page | Top | Actions + If today's prices hold\|ranked at the |
 | 2 | Model book or my holdings, one switch | Live page | Top | Model book + My holdings |
 | 3 | My holdings: typed list with an optional buy price, or the Kite holdings CSV; kept in this browser only | Live page | Top, My holdings | [click My holdings] Upload from Kite |
 | 4 | Counts: sell, buy, hold, and how many holds are close to a rule | Live page | Figures | Sell + Buy + Hold + close to a rule\|all clear of the rules |
-| 5 | Next rebalance: the check day, sessions away (NSE holidays counted), the fill day; a caveat when NSE's holidays are not yet published | Owner 13 Oct (holidays), live page | Figures | Next rebalance + sessions away\|session away + fills |
+| 5 | Next rebalance: the check day, sessions away (NSE holidays counted), the fill day; a caveat when NSE's holidays are not yet published | Owner 13 Oct (holidays), live page | Figures | Next rebalance + sessions away\|session away\|checked at the + fills |
 | 6 | Kite basket: capital box starting at the model book's ₹1 crore, buy orders at target weight, CSV | Owner 12 Oct, 7 Nov | Top | Kite basket + [click Kite basket] Download basket CSV |
 | 7 | Sell: each holding, its industry, the rule it broke, held since, return since entry; "sell in full" | Live page | Sell | Sell in full\|none breaks a sell rule |
 | 8 | Buy: each stock, industry, qualified rank, price, 3M, 6M, distance from the 52W high | Live page | Buy | Qualified + From 52W high |
-| 9 | Next in line after the buys | Live page | Buy | Next in line |
+| 9 | Next in line after the buys | Live page | Buy | Next in line\|Ranked next, not bought |
 | 10 | Hold: status, rank buffer (place among the qualified, places to go), cushion to the 50D EMA, cushion to the 52W-high line, the closest rule, return since entry | Live page | Hold | Rank buffer + 50D EMA + from 52W high + Closest to |
 | 11 | Holds ordered by least room on any rule, a full rank buffer counted as a 20% fall, said on the page | Owner Nov (CHANGELOG, PVRINOX order) | Hold | least room on any sell rule |
 | 12 | A holding that cannot be ranked is said so, not hidden (today's book has none; the case is covered by `tests/test_actions_requirements.py` on the live `section_hold`) | Live page | Figures | Hold |

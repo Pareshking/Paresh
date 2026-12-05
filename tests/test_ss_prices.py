@@ -315,3 +315,40 @@ def test_no_gap_between_stocks_is_under_the_delay(monkeypatch, tmp_path):
 
 def test_the_default_page_delay_is_three_seconds():
     assert ss.DELAY_S == 3.0
+
+
+def test_the_weekly_run_takes_ranked_stocks_first_then_the_longest_unserved():
+    """S279: 35 rounds of 40 stop at 1,400 stocks and the universe held 1,645 on 5 Dec 2026. A to Z, the 4 Dec run
+    reached none of 48 of the 750 (UNITDSPR to ZYDUSWELL; WIPRO last fetched 7 Oct)."""
+    from scripts.sync_ss import weekly_order
+
+    held = {"AAA": {"fetched_at": "2026-12-04T23:30:00+00:00"},     # not ranked, served last week
+            "BBB": {"fetched_at": "2026-10-07T23:30:00+00:00"},     # not ranked, served in October
+            "WIPRO": {"fetched_at": "2026-10-07T23:30:00+00:00"},   # ranked, the longest unserved
+            "TCS": {"fetched_at": "2026-12-04T23:30:00+00:00"},
+            "VEDL": {"fetched_at": "2026-11-21T23:30:00+00:00"}}
+    order = weekly_order(["AAA", "BBB", "NEWX", "TCS", "VEDL", "WIPRO", "ZNEW"], held, {"TCS", "VEDL", "WIPRO", "ZNEW"})
+    assert order == ["ZNEW", "WIPRO", "VEDL", "TCS", "NEWX", "BBB", "AAA"]
+
+
+def test_a_capped_weekly_run_reaches_every_ranked_stock(monkeypatch, tmp_path):
+    import json
+
+    import scripts.sync_ss as sync
+
+    names = [f"S{i:02d}" for i in range(10)]
+    (tmp_path / "manifest.json").write_text(json.dumps({"failed": {}, "symbols": {
+        s: {"fetched_at": "2026-11-27T23:30:00+00:00"} for s in names}}))
+    asked = []
+
+    def fake_history(symbol, pages, **kw):
+        asked.append(symbol)
+        return _round2(_rows(symbol, [10.0, 11.0])), False
+
+    monkeypatch.setattr(sync.ss, "fetch_history", fake_history)
+    monkeypatch.setattr(sync.time, "sleep", lambda s: None)
+    monkeypatch.setattr(sync, "universe", lambda: names)
+    monkeypatch.setattr(sync, "ranked_names", lambda: {"S08", "S09"})
+    monkeypatch.setattr(sync.ss, "INDEX_SYMBOLS", {})
+    sync.main(["--stale-hours", "12", "--limit", "3", "--out", str(tmp_path), "--delay", "0"])
+    assert asked == ["S08", "S09", "S00"]          # A to Z it was S00, S01, S02, and S08, S09 waited

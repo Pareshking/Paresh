@@ -162,6 +162,13 @@ class BookPlan:
         return MISSING
 
 
+def is_checked(plan) -> bool:
+    """The check evening (S284): the plan's prices end on the check day, so the list is set until the fill. A plan
+    without `as_of` (a caller's stand-in) reads as before the check."""
+    as_of = getattr(plan, "as_of", None)
+    return as_of is not None and pd.Timestamp(as_of).normalize() == pd.Timestamp(plan.check).normalize()
+
+
 def book_plan(rank_df: pd.DataFrame, prices: pd.DataFrame | None, benchmark_close, system: str) -> BookPlan | None:
     """The plan Actions and the Dashboard show: the same book (`current_book`), the
     same check day (`next_rebalance` on the prices' last session) and the same
@@ -255,6 +262,8 @@ def title(table: pd.DataFrame, n_saved: int, plan: BookPlan | None, ln: Lines) -
     # The book's side as its own sentence, at the check, not "sold on 30 Nov": sales fill the next session
     # (S203 wl.head.1, dash.brief.2's form).
     at = f"at the {when} check"
+    if is_checked(plan):   # S284: the check is in, so the book's side is said as done, at the fill
+        return f"{head}. {_checked_tail(held, sold, n_saved, fmt_day(plan.fill))}"
     if len(held) == 1:
         it = "it," if n_saved == 1 else f"one of them, {held[0]},"
         tail = (f"The book holds {it} and would keep it {at}." if not sold else
@@ -263,6 +272,19 @@ def title(table: pd.DataFrame, n_saved: int, plan: BookPlan | None, ln: Lines) -
         tail = (f"The book holds {len(held)} of them; none would be sold {at}." if not sold else
                 f"The book holds {len(held)} of them; " + verdict(f"{len(sold)} would be sold", False) + f" {at}.")
     return f"{head}. {tail}"
+
+
+def _checked_tail(held: list, sold: list, n_saved: int, fill: str) -> str:
+    """The title's book sentence once the check is in (S284): what the book does at the fill, without "would"."""
+    from src.ui.page_kit import verdict
+    at = f"at the {fill} fill"
+    if len(held) == 1:
+        it = "it," if n_saved == 1 else f"one of them, {held[0]},"
+        return (f"The book holds {it} and keeps it {at}." if not sold else
+                f"The book holds {it} and " + verdict("sells it", False) + f" {at}.")
+    return (f"The book holds {len(held)} of them; none is sold {at}." if not sold else
+            f"The book holds {len(held)} of them; " + verdict(f"{len(sold)} {'is' if len(sold) == 1 else 'are'} sold", False)
+            + f" {at}.")
 
 
 def plan_sentence(table: pd.DataFrame, plan: BookPlan | None) -> str:
@@ -275,6 +297,14 @@ def plan_sentence(table: pd.DataFrame, plan: BookPlan | None) -> str:
     buys = [s for s in syms if s in plan.buys]
     sells = [s for s in syms if s in plan.sells]
     nxt = [s for s in syms if s in plan.next_in_line]
+    if is_checked(plan):   # S284: ranked at the check's close, so the trades are set until the fill
+        acts = ([f"buys {fmt_names(buys)}"] if buys else []) + ([f"sells {fmt_names(sells)}"] if sells else [])
+        at = f"at the {fmt_day(plan.fill)} fill, ranked at the {fmt_day(plan.check)} close"
+        text = (f"The model book {' and '.join(acts)} {at}." if acts else
+                f"The model book does not trade any of your stocks {at}.")
+        if nxt:
+            text += f" {fmt_names(nxt)} {'is' if len(nxt) == 1 else 'are'} ranked next, not bought."
+        return text
     at = f"at the {fmt_day(plan.check)} check"
     acts = ([f"buy {fmt_names(buys)}"] if buys else []) + ([f"sell {fmt_names(sells)}"] if sells else [])
     text = (f"If today's prices hold, the model book would {' and '.join(acts)} {at}." if acts else

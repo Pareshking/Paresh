@@ -273,3 +273,17 @@ def test_the_12_month_tile_names_the_month_it_ends():
     assert when == "12 months" and value is not None
     # The whole window, not just "Oct": any note naming an October passed the old check (S264 T02-016).
     assert note.endswith("finished months Nov 2025 to Oct 2026"), note
+
+
+@needs_node
+def test_the_swaps_span_names_trade_months_on_actions_only():
+    """S284: under S245 the last trade fills on a month's last session, so on the next month's sessions the swaps
+    line's span ends in the month before (rehearsal 0, 2 Jan 2027). It names trades, not a data end; elsewhere the
+    same words are not excused."""
+    line = ("Jan 2026 to Oct 2026: a short record, measured on the record itself, before costs, with overlapping "
+            "windows; evidence, not proof.")
+    on_actions, elsewhere = _judge([_page(line, url="http://x/actions"), _page(line, url="http://x/")])
+    assert on_actions["findings"] == [] and [a["todo"] for a in on_actions["allowed"]] == ["S284"]
+    assert [f["shown"] for f in elsewhere["findings"]] == ["to Oct 2026"]
+    data_end = _judge([_page("Prices to Oct 2026.", url="http://x/actions")])[0]
+    assert [f["shown"] for f in data_end["findings"]] == ["to Oct 2026"]

@@ -201,7 +201,7 @@ def _archive_months(added, ledger, *, system_key, as_of, frame, benchmark, membe
                                  workdir=Path(tmp)) if publish else None
             revisions[month] = (revision, book_rows)
             print(f"  evidence {month}: {len(data):,} bytes, "
-                  + (f"R2 revision {revision[:16]}" if revision else "NOT published (--no-archive)"))
+                  + (f"revision {revision[:16]}" if revision else "NOT published (--no-archive)"))
     for month, (revision, book_rows) in revisions.items():
         ledger["months"][month]["freeze_revision"] = revision
         ledger["months"][month]["screener_store_sha256"] = store_sha
@@ -250,7 +250,16 @@ def main() -> int:
         "run with no R2 credentials). The month is recorded with no freeze_revision. "
         "Never used by the scheduled job (S185).",
     )
+    ap.add_argument(
+        "--archive-dir",
+        default=None,
+        help="Freeze with each month's evidence bundle written to this folder, not R2 (S278's "
+        "rehearsals, in a sandbox checkout). The row names the bundle's sha256, so "
+        "replay_frozen_month --bundle checks it. Never used by a scheduled job.",
+    )
     args = ap.parse_args()
+    if args.archive_dir and args.no_archive:
+        ap.error("--archive-dir and --no-archive: choose one")
 
     system, ledger_file, start, cfg = record_setup(args.system, args.shadow, args.ledger)
     book = SHADOWS[_shadow_key(args.shadow)] if args.shadow else None
@@ -536,6 +545,7 @@ def main() -> int:
                 sector_map=sector_map, sector_before=sector_before, actions=actions, backtest_months=months, cfg=cfg,
                 fingerprint=fingerprint, result=result, force=args.force,
                 publish=not args.no_archive, books_path=books_path,
+                publisher=freeze_bundle.local_publisher(args.archive_dir) if args.archive_dir else None,
             )
         except Exception as exc:  # noqa: BLE001
             print(f"✗ refusing to freeze {', '.join(added)}: the evidence bundle was not "
