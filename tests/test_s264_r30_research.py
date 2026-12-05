@@ -1,11 +1,12 @@
 """Research scripts after the S264 group 1 audit (round 30).
 
 Each test pins the rule a finding asked for: exit_universes' halves chain to the whole at a middle date
-that is not a session (C14-005), and momentum_abc_overlays' book is bought at the session after its signal,
-as the engine's (C14-022).
+that is not a session (C14-005), momentum_abc_overlays' book is bought at the session after its signal, as
+the engine's (C14-022), and qualified_dispersion's gate is the engine's, 52-week high included (C14-024).
 """
 from __future__ import annotations
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -58,3 +59,40 @@ def test_the_overlay_book_fills_the_session_after_its_signal():
     assert eq[idx[i1 + 1]] == pytest.approx(held)
     w_a = w * 1.5 / (w * 1.5 + 1 - w)
     assert eq.iloc[-1] == pytest.approx(held * (1 - cost * (w_a + w)))
+
+
+# ── C14-024: qualified_dispersion's gate is the engine's, its 52-week high the last 365 days ───────
+
+def test_qualified_dispersion_gates_as_the_engine_across_a_year_end():
+    """The script's qualified names against rank_history.snapshots' (the engine's gate, read through
+    backtester._rolling_high_at) at each 2027 month end, on dates after the record's high_rule_from
+    (30 Nov 2026), so the engine reads the 365-day high and its EMA warm-up applies.
+
+    PEAK spiked 255 sessions before 30 Jul 2027: inside a year, outside 252 rows. LATE lists in
+    July 2027: no 52-week high yet, so the warm-up the script does not apply cannot differ."""
+    from src.engine.rank_history import snapshots
+
+    qd = _load("qualified_dispersion")
+    idx = pd.bdate_range("2026-01-01", "2027-12-31")
+    rng = np.random.default_rng(7)
+    walk = 100 * np.exp(np.cumsum(rng.normal(0.0005, 0.02, (len(idx), 6)), axis=0))
+    close = pd.DataFrame(walk, index=idx, columns=[f"S{k}" for k in range(6)])
+    t = pd.Timestamp("2027-07-30")
+    pos = idx.get_loc(t)
+    close["PEAK"] = np.linspace(90.0, 105.0, len(idx))
+    close.iloc[pos - 255, close.columns.get_loc("PEAK")] = 140.0
+    close["LATE"] = np.nan
+    close.loc["2027-07-15":, "LATE"] = np.linspace(50.0, 80.0, len(close.loc["2027-07-15":]))
+    ema = close.ewm(span=qd.TRACK_RECORD_CONFIG["ema_period"]).mean()
+    ends = [s.index[-1] for _, s in close.loc["2027"].groupby(close.loc["2027"].index.to_period("M"))]
+    snap = snapshots(close, ends)
+    for d in ends:
+        _, q = qd.gate(close, ema, idx.get_loc(d), list(close.columns))
+        engine = set(snap.loc[(snap["date"] == d) & snap["qualifies"], "symbol"])
+        assert set(q[q].index) == engine, d
+
+    _, q = qd.gate(close, ema, pos, list(close.columns))
+    assert not q["PEAK"]                                       # 140 is the year's high: 101 is under 80% of it
+    p = close["PEAK"].iloc[pos]
+    assert p > ema["PEAK"].iloc[pos] and p >= 0.8 * close["PEAK"].iloc[pos - 251: pos + 1].max()   # 252 rows: qualified
+    assert "LATE" not in q.index                               # 12 closes on 30 Jul: no 52-week high
