@@ -10,7 +10,7 @@
 
 No rehearsal harness existed before this plan. Earlier rehearsals were temporary edits that nobody recorded. THREE_SYSTEMS.md:189 used synthetic sessions once.
 
-**Rehearsal 0 (5 Dec), a dry run of the harness on the 4 Dec data:** all ten ledgers froze December and replayed PASS. Every page read clean on 2 Jan. Four wording faults were found (TODO S284) and seven harness gaps, which rehearsal 1 closes. Record: [S278_REHEARSAL_0_2026-12-05.md](S278_REHEARSAL_0_2026-12-05.md). The corrections it made are in this file.
+**Rehearsal 0 (5 Dec), a dry run of the harness on the 4 Dec data:** all ten ledgers froze December and replayed PASS. Every page read clean on 2 Jan. Four wording faults were found (TODO S284) and eight harness gaps. Seven were closed on 5 Dec and tried on a 30 Dec sandbox; gap 7 is left, named (the gap list in the record). Record: [S278_REHEARSAL_0_2026-12-05.md](S278_REHEARSAL_0_2026-12-05.md). The corrections it made are in this file.
 
 ## Weak points first
 
@@ -43,7 +43,8 @@ The rows go to every price input the cycle reads:
 - the Screener store copy, which the record ranks on (`--prices screener`);
 - NSE's long file, needed by the NSE-lag refusal in `update_track_record.py:342-364`;
 - the benchmarks (`data/benchmarks.csv`, `data/benchmark_indices.csv`), `data/nse_total_market.csv` (the pages' Nifty Total Market) and `data/nse_indices_recent.csv`. `nse_indices_history.parquet` is left alone: `nse_indices.read_compact` joins it with the recent file;
-- NSE's long price file (`src/loaders/nse_long.py`, the Backtest's prices; not yet, rehearsal 0's gap 1);
+- NSE's long price file (`src/loaders/nse_long.py`, the Backtest's prices, breadth and the all-time highs' years; `prepare --long`, gap 1);
+- market caps, all-time highs, NSE's sessions and the three flow files (gap 4); the four sync stamps the Configuration page reads are re-dated, not fetched;
 - once S198 (e) PR 1 is in, the Ultra Nano band store.
 
 Build step 1 lists every input from the two workflows' steps. A missed input shows up as a refusal or a stale date, not as a silent pass.
@@ -60,7 +61,7 @@ Build step 1 lists every input from the two workflows' steps. A missed input sho
 | 30 Dec 20:00 | daily_sync's offline steps (step 1's result, below) with data to the 30 Dec close | Actions and Dashboard show the January buy list ranked at the 30 Dec close (S245) for all three systems; the Portfolio still shows December's book; CI's requirement, number and glossary checks pass (the 04:53 IST scheduled validation runs on 31 Dec's morning, S284) |
 | 31 Dec 20:00 | the same, with data to the 31 Dec close | January's book filled at the 31 Dec close; December's book sold at the same close; CI's checks pass on a closed month |
 | 1 Jan 21:00 | the monthly_track_record steps: `update_track_record` for each system and shadow, then the replay | December frozen in all ten ledgers (750, nano, combined, 1000, shadow and the five shadow books), one bundle each, replay PASS on each bundle |
-| 2 Jan 09:00 | `momentum_health` (momentum_health.yml runs on days 2-6) and `precompute_systems`; then every page, the stock page included, four systems, at 412 and 1400 px (`sweep.mjs`, `layout_audit.mjs`, the requirement, number and glossary audits; Backtest needs a wait for its run) | no Traceback, nan, page error or sideways drag; dates read "Jan 2027" |
+| 2 Jan 09:00 | `momentum_health` (momentum_health.yml runs on days 2-6) and `precompute_systems`; then every page, the stock page included, four systems, at 412 and 1400 px (`rehearse_pages.mjs`, which waits out the Backtest's run; then `rehearse_ci.py`, CI's own page checks) | no Traceback, nan, page error or sideways drag; dates read "Jan 2027" |
 
 **The effect of each change on the book.** "All on" is the real code. For each launch change, one run turns that change off and lists the names that differ from "all on":
 - S198 (e), the Ultra Nano rule;
@@ -92,12 +93,49 @@ Move every switch date back one month (2027-01 to 2026-12) and run on November's
    - A test checks that no workflow passes the flag.
 2. `scripts/rehearse_january.py`. It does three jobs:
    - adds the synthetic sessions (**built 5 Dec**: `init` and `prepare`, `tests/test_s278_rehearsal.py`);
-   - drives the four steps above (run by hand in rehearsal 0; to script before rehearsal 1);
+   - drives the night's offline writers (**built 5 Dec**: `night`, the 750's precompute as sync_data step 8 runs it, `precompute_systems`, `build_breadth_history`, `build_momentum_health` with `--momentum`, and the Backtest's weekly reference from the long file cut at the last Sunday) and checks every file the Configuration page dates against its rule (`status`);
    - writes the book differences per change (to build).
+
+   Two companions read the pages (**built 5 Dec**): `scripts/rehearse_pages.mjs` (every page × four systems × 412 and 1400 px, gaps 5 and 6) and `scripts/rehearse_ci.py` (the commands of v1-full-validation's page step, read from the workflow, against the sandbox, plus `headless_smoke.py` on the fake clock; gap 8).
 
    It is committed, so rehearsal 2 runs the same thing on the frozen code. Its readers are the two rehearsals; it is deleted after the 1-5 Jan freeze read unless the owner keeps it for later rule switches.
 
 Nothing goes into `market_time` and nothing goes into a workflow. If an R2 input turns out to be needed fresh, a read-only `workflow_dispatch` mode like `s198_measure` (contents: read, R2 read only, an artifact) can fetch it. That is part of the agreed S278 rehearsal plan, not a data sync.
+
+## Running one sandbox: the commands (tried on 5 Dec, 30 Dec sandbox)
+
+`S` is a scratch folder; the release assets are fetched through the REST asset ids into `$S/assets` (the store and
+NSE's closes) and `$S/assets/long` (the long file's three files). Every command runs without the AWS or R2 keys.
+faketime takes UTC: 18:00 is 23:30 IST.
+
+    python scripts/rehearse_january.py init --sandbox $S/s30 --ref HEAD
+    python scripts/rehearse_january.py prepare --sandbox $S/s30 --store $S/assets/screener_prices.parquet \
+        --closes $S/assets/nse_closes.parquet --long $S/assets/long --through 2026-12-30
+    (cd $S/s30/serve && python -m http.server 8765 --bind 127.0.0.1) &
+    cd $S/s30
+    faketime "2026-12-30 17:30:00" python scripts/rehearse_january.py night --sandbox . --cache $S/cache30 \
+        --url http://127.0.0.1:8765            # add --momentum on the 2 Jan sandbox
+    faketime "2026-12-30 18:00:00" python scripts/rehearse_january.py status --sandbox . --session 2026-12-30
+    PYTHONPATH=. UMIYA_DATA_DIR=$S/cache30 UMIYA_SCREENER_URL=http://127.0.0.1:8765/screener_prices.parquet \
+        UMIYA_NSE_LONG_URL=http://127.0.0.1:8765 UMIYA_RANKINGS_URL=http://127.0.0.1:8765/rankings.parquet \
+        faketime "2026-12-30 18:00:00" streamlit run app.py --server.port 8611 --server.headless true &
+    node scripts/rehearse_pages.mjs http://127.0.0.1:8611 $S/pages30
+    python scripts/rehearse_ci.py --base http://127.0.0.1:8611 --out $S/ci30 \
+        --smoke-clock "2026-12-30 18:00:00" --cache $S/cache30 --url http://127.0.0.1:8765
+
+Results on the 30 Dec sandbox (5 Dec): `night` all steps ok; `status` 0 of 26 behind; the app accepted the night's
+table for all four systems ("as of 2026-12-30, matched on the whole frame"); `rehearse_pages.mjs` 0 of 40 reads failed
+(four pages on four systems at 1400 px, and every page on the 750 at both widths); `rehearse_ci.py` 0 of 26 checks
+failed (the link crawl read 4,997 links on four systems).
+
+What the harness still does not do:
+- **The NSE press-release archive (gap 7).** The app and the night ask NSE for the fake dates' market-cap zip, get
+  404s for about 5 s, and fall back to `data/nse_market_caps.csv`, which `prepare` carried forward. In the sandbox
+  the cached caps file always looks 25 days old (its file time is real, the clock is not), so every ranking asks
+  again. Harmless; left.
+- **The Backtest reference's date.** The Configuration page dates it by its build, so it reads the night's date (30
+  Dec), where the real Sunday run builds it on 27 Dec. Its prices end at 24 Dec, as the Sunday run's would.
+- **The "off" runs** (the effect of each change) are still edits made by hand in the sandbox, per the section above.
 
 ## Step 1's result: what the cycle reads (5 Dec)
 
@@ -109,8 +147,9 @@ Nothing goes into `market_time` and nothing goes into a workflow. If an R2 input
 | NSE's long file (`data/nse_prices/`) | the NSE-lag refusal (`nse_prices.basis_frame`, :349-372) | the sandbox checkout |
 | `data/benchmarks.csv` | `fetch_benchmark_history` | the sandbox checkout |
 | `data/nse_total_market.csv`, `data/benchmark_indices.csv`, `data/nse_indices_recent.csv` | the pages' Nifty Total Market (`market_questions_view.total_market`, `sector_view`), `benchmark_indices`, `nse_indices.read_compact` | the sandbox checkout |
-| NSE's long price file | the Backtest (`src/loaders/nse_long.py`) | to add (rehearsal 0's gap 1) |
-| `momentum_health*.csv` | the Dashboard's factor table | run `momentum_health` in the sandbox (gap 3) |
+| NSE's long price file | the Backtest (`src/loaders/nse_long.py`), breadth, the all-time highs' years | the release assets, extended by `prepare --long` into `serve/` (`UMIYA_NSE_LONG_URL`) |
+| `momentum_health*.csv` | the Dashboard's factor table | `night --momentum` in the 2 Jan step (gap 3) |
+| the four ranking tables | every page's ranks (`ranking_store`) | `night` writes them as the daily sync does; `UMIYA_RANKINGS_URL` now moves all four systems (gap 2) |
 | former-member prices | `former_members.with_former_members` (:382) | the sandbox checkout |
 | the Ultra Nano band store | S198 (e) PR 1, once merged | its release asset |
 
@@ -141,7 +180,8 @@ Nothing goes into `market_time` and nothing goes into a workflow. If an R2 input
 - **The signal.** It falls on 30 Dec (the second-last session) for all three systems; the buy is at the 31 Dec close.
 - **The books.** January's book is on the new rules: S198 (e) on the Nano system, `fill_rule_from` 2027-01 and the whole-share tolerance. December's book is on the old rules.
 - **The freeze.** All ten ledgers gain exactly one month, 2026-12, with a `freeze_revision`. No earlier month moves (the parity gate's rule, C02-024). `replay_frozen_month --bundle` passes on each bundle.
-- **The pages.** Every page on four systems at 412 and 1400 px: scrollWidth equals clientWidth, with no Traceback, nan or page error, and the January book shown. CI's requirement, number and glossary checks pass on the 30 Dec, 31 Dec and 2 Jan sandboxes.
+- **The night's files.** `status` shows 0 files behind their rule on each sandbox's session, and the app's log reads "Precomputed ranking accepted … as of <session>" for all four systems (not "rejected").
+- **The pages.** `rehearse_pages.mjs` exits 0: every page on four systems at 412 and 1400 px, scrollWidth equals clientWidth, no Traceback, nan, undefined, "Late:" or page error, every read settled, and the January book shown. `rehearse_ci.py` exits 0 on the 30 Dec, 31 Dec and 2 Jan sandboxes.
 - **The change differences.** Each change's book difference is listed, and every name in it is explained by that change's rule.
 
 ## Not checked by a rehearsal

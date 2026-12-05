@@ -224,7 +224,7 @@ def extend_highs(highs: pd.DataFrame, store: pd.DataFrame) -> tuple[pd.DataFrame
     store's last session. The store's closes are the highs' basis (ath_loader.build_ath_snapshot)."""
     as_of = pd.Timestamp(str(highs["AsOf"].iloc[0]))
     closes = store.xs("Close", axis=1, level=-1)
-    new = closes[closes.index > as_of].apply(pd.to_numeric, errors="coerce")
+    new = closes[closes.index > as_of].apply(pd.to_numeric, errors="coerce").dropna(axis=1, how="all")
     if new.empty:
         return highs, 0
     highs = highs.copy()
@@ -237,6 +237,13 @@ def extend_highs(highs: pd.DataFrame, store: pd.DataFrame) -> tuple[pd.DataFrame
     return highs, int(up.sum())
 
 
+def _spread(net: pd.Series) -> float:
+    """The made-up nets' scale (₹ Cr): the recent nets' standard deviation, or 1,000 when there are too few rows
+    to have one (one row gives 0; the sample SD gave NaN, which `or` did not catch)."""
+    sd = float(net.std(ddof=0))  # the site's convention (test_volatility_convention), on made-up nets
+    return sd if np.isfinite(sd) and sd > 0 else 1000.0
+
+
 def extend_flows(flows: pd.DataFrame, days: list[pd.Timestamp]) -> pd.DataFrame:
     """data/fii_dii_flows.csv with a row per category per day: the last 20 sessions' mean buying, and a net
     drawn around their spread, seeded by the category and the date."""
@@ -246,7 +253,7 @@ def extend_flows(flows: pd.DataFrame, days: list[pd.Timestamp]) -> pd.DataFrame:
     rows = []
     for cat in flows.loc[dates == dates.max(), "category"]:
         recent = flows[flows["category"] == cat].tail(20)
-        buy, spread = float(recent["buy"].mean()), float(recent["net"].std() or 1000.0)
+        buy, spread = float(recent["buy"].mean()), _spread(recent["net"])
         for d in days:
             net = round(spread * draw(f"flows|{cat}|{d:%Y-%m-%d}"), 2)
             rows.append({"date": f"{d:%Y-%m-%d}", "category": cat, "buy": round(buy, 2),
@@ -261,7 +268,7 @@ def extend_nsdl(nsdl: pd.DataFrame, days: list[pd.Timestamp]) -> pd.DataFrame:
     if not days:
         return nsdl
     recent = nsdl.tail(20)
-    buy, spread = float(recent["exchange_buy"].mean()), float(recent["exchange_net"].std() or 1000.0)
+    buy, spread = float(recent["exchange_buy"].mean()), _spread(recent["exchange_net"])
     big = recent.loc[recent["equity_net"].abs().idxmax()]
     rate = float(big["equity_net_usd_mn"]) / float(big["equity_net"]) if float(big["equity_net"]) else 0.11
     rows = []
@@ -278,7 +285,7 @@ def extend_dii(dii: pd.DataFrame, days: list[pd.Timestamp]) -> pd.DataFrame:
     if not days:
         return dii
     recent = dii[dii["kind"] == "day"].tail(20)
-    buy, spread = float(recent["buy"].mean()), float(recent["net"].std() or 1000.0)
+    buy, spread = float(recent["buy"].mean()), _spread(recent["net"])
     scope = recent["scope"].iloc[-1]
     rows = []
     for d in days:
@@ -430,23 +437,43 @@ def night_env(cache: Path, url: str) -> dict[str, str]:
     return env
 
 
-def night_steps(momentum: bool) -> list[tuple[str, list[str]]]:
+def night_steps(momentum: bool, reference_long: Path | None = None) -> list[tuple[str, list[str]]]:
     """(label, python arguments) in the night's order: the daily sync's precompute (the 750's, then the other
-    three), the long file's breadth, and momentum's record on days 2-6."""
+    three), the long file's breadth, momentum's record on days 2-6, and the Backtest's weekly reference from
+    `reference_long` (the long file as the last Sunday's run read it)."""
     steps = [("precompute 750", ["-c", PRECOMPUTE_750]),
              ("precompute nano, combined, 1000", ["scripts/precompute_systems.py"]),
              ("breadth, signal tests, qualified now", ["scripts/build_breadth_history.py"])]
     if momentum:
         steps.append(("momentum's record", ["scripts/build_momentum_health.py"]))
+    if reference_long is not None:
+        steps.append(("backtest reference", ["scripts/build_backtest_reference.py", "--long", str(reference_long)]))
     return steps
+
+
+def last_sunday_cut(close: pd.DataFrame, today) -> pd.DataFrame:
+    """The long file as backtest_reference.yml's Sunday run reads it: the sessions before the last Sunday on or
+    before `today`."""
+    today = pd.Timestamp(today).normalize()
+    sunday = today - pd.Timedelta(days=(today.day_of_week + 1) % 7)
+    return close[close.index < sunday]
 
 
 def night(sandbox: Path, cache: Path, url: str, momentum: bool = False) -> int:
     sandbox = _require_sandbox(sandbox)
     cache.mkdir(parents=True, exist_ok=True)
     env = night_env(cache.resolve(), url)
+    long_close = sandbox / "serve" / LONG_FILES[0]
+    reference_long = None
+    if long_close.exists():
+        reference_long = cache.resolve() / "backtest_reference_long.parquet"
+        cut = last_sunday_cut(pd.read_parquet(long_close), pd.Timestamp.today())
+        cut.to_parquet(reference_long)
+        print(f"  backtest reference from the long file to {cut.index.max():%Y-%m-%d} (the last Sunday's run)")
+    else:
+        print("  backtest reference: not run (no long file in serve/; prepare --long)")
     failed = []
-    for label, args in night_steps(momentum):
+    for label, args in night_steps(momentum, reference_long):
         run = subprocess.run([sys.executable, *args], cwd=sandbox, env=env, capture_output=True, text=True)
         log = cache / f"night_{label.split(',')[0].replace(' ', '_').replace(chr(39), '')}.log"
         log.write_text(run.stdout + run.stderr, encoding="utf-8")

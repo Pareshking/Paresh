@@ -2,6 +2,11 @@
 from __future__ import annotations
 
 import importlib.util
+import json
+import os
+import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -9,10 +14,18 @@ import pandas as pd
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-_spec = importlib.util.spec_from_file_location("s278_rehearse", ROOT / "scripts" / "rehearse_january.py")
-rj = importlib.util.module_from_spec(_spec)
-sys.modules.setdefault(_spec.name, rj)
-_spec.loader.exec_module(rj)
+
+
+def _load(name, file):
+    spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / file)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules.setdefault(spec.name, mod)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+rj = _load("s278_rehearse", "rehearse_january.py")
+rci = _load("s278_rehearse_ci", "rehearse_ci.py")
 
 
 def _holidays(tmp_path, rows):
@@ -79,4 +92,168 @@ def test_prepare_writes_only_into_a_marked_sandbox(tmp_path):
 
 def test_no_workflow_runs_the_rehearsal():
     for wf in (ROOT / ".github" / "workflows").glob("*.yml"):
-        assert "rehearse_january" not in wf.read_text(encoding="utf-8"), wf.name
+        text = wf.read_text(encoding="utf-8")
+        for script in ("rehearse_january", "rehearse_ci", "rehearse_pages"):
+            assert script not in text, (wf.name, script)
+
+
+# --- Rehearsal 0's harness gaps (S278): the inputs prepare now carries forward ---
+
+def _plan(days):
+    return lambda last: [d for d in days if d > last]
+
+
+def test_caps_on_the_last_date_move_with_their_price_and_older_rows_keep_theirs():
+    caps = pd.DataFrame({"Symbol": ["AAA", "BBB", "OLD"], "MarketCap": [100.0, 200.0, 50.0],
+                         "AsOf": ["2026-12-04", "2026-12-04", "2026-11-20"], "Source": ["nse", "nse", "nse"]})
+    days = [pd.Timestamp("2026-12-07"), pd.Timestamp("2026-12-08")]
+    out, moved = rj.extend_caps(caps, _plan(days), 0.015)
+    assert moved == 2
+    assert out.loc[0, "MarketCap"] == pytest.approx(100.0 * rj.path("AAA", days, 0.015)[-1])
+    assert list(out["AsOf"]) == ["2026-12-08", "2026-12-08", "2026-11-20"]
+    assert list(out["Source"]) == ["rehearsal", "rehearsal", "nse"]
+    assert out.loc[2, "MarketCap"] == 50.0 and caps.loc[0, "AsOf"] == "2026-12-04"  # the input is not changed
+
+
+def test_highs_rise_only_where_a_new_close_passes_them_and_a_delisted_stock_does_not_stop_the_run():
+    highs = pd.DataFrame({"Symbol": ["AAA", "BBB", "GONE"], "ATH": [110.0, 500.0, 90.0],
+                          "ATHDate": ["2025-01-02", "2024-06-03", "2023-03-01"], "AsOf": ["2026-12-04"] * 3})
+    idx = pd.DatetimeIndex(["2026-12-04", "2026-12-07", "2026-12-08"])
+    cols = pd.MultiIndex.from_tuples([("AAA", "Close"), ("BBB", "Close"), ("GONE", "Close")])
+    store = pd.DataFrame([[100.0, 400.0, float("nan")], [120.0, 410.0, float("nan")], [115.0, 420.0, float("nan")]],
+                         index=idx, columns=cols)
+    out, raised = rj.extend_highs(highs, store)
+    assert raised == 1
+    assert out.loc[0, ["ATH", "ATHDate"]].tolist() == [120.0, "2026-12-07"]
+    assert out.loc[1, "ATH"] == 500.0 and out.loc[2, "ATH"] == 90.0
+    assert set(out["AsOf"]) == {"2026-12-08"}
+
+
+def _balanced(frame, buy, sell, net):
+    assert (frame[buy] - frame[sell]).round(2).tolist() == frame[net].round(2).tolist()
+
+
+def test_the_flow_files_gain_a_balanced_seeded_row_per_day():
+    days = [pd.Timestamp("2026-12-07"), pd.Timestamp("2026-12-08")]
+    flows = pd.DataFrame({"date": ["2026-12-04"] * 2, "category": ["FII/FPI", "DII"], "buy": [1000.0, 900.0],
+                          "sell": [1100.0, 800.0], "net": [-100.0, 100.0], "fetched_at": ["x", "x"]})
+    f = rj.extend_flows(flows, days).iloc[2:]
+    assert len(f) == 4 and set(f["category"]) == {"FII/FPI", "DII"}
+    assert f["fetched_at"].iloc[0] == "2026-12-07T14:45:00Z"
+    _balanced(f, "buy", "sell", "net")
+    pd.testing.assert_frame_equal(rj.extend_flows(flows, days), rj.extend_flows(flows, days))
+    nsdl = pd.DataFrame({"date": ["2026-12-04"], "exchange_buy": [500.0], "exchange_sell": [600.0],
+                         "exchange_net": [-100.0], "primary_net": [5.0], "equity_net": [-95.0],
+                         "equity_net_usd_mn": [-11.4], "source": ["nsdl"]})
+    n = rj.extend_nsdl(nsdl, days).iloc[1:]
+    assert list(n["date"]) == ["2026-12-07", "2026-12-08"] and set(n["source"]) == {"rehearsal"}
+    _balanced(n, "exchange_buy", "exchange_sell", "exchange_net")
+    assert (n["equity_net_usd_mn"] / n["equity_net"]).round(3).tolist() == [0.12, 0.12]
+    dii = pd.DataFrame({"kind": ["month", "day"], "period": ["2026-11", "2026-12-04"], "buy": [9.0, 3.0],
+                        "sell": [8.0, 2.0], "net": [1.0, 1.0], "scope": ["NSE", "NSE"]})
+    d = rj.extend_dii(dii, days[:1]).iloc[2:]
+    assert d.iloc[0][["kind", "period", "scope"]].tolist() == ["day", "2026-12-07", "NSE"]
+    assert rj.extend_flows(flows, []) is flows and rj.extend_nsdl(nsdl, []) is nsdl and rj.extend_dii(dii, []) is dii
+
+
+def test_a_stamp_is_re_dated_in_the_form_it_holds():
+    meta = {"timestamp": "2026-12-04T15:02:11+00:00", "fetched_on": "2026-12-04", "last_synced": "04 Dec 2026, 20:32",
+            "last_attempt": "04 Dec 2026, 20:32", "other": "kept"}
+    out = rj.restamp(meta, ("timestamp", "fetched_on", "absent"), "2026-12-30")
+    assert out == {"timestamp": "2026-12-30T16:00:00+00:00", "fetched_on": "2026-12-30",
+                   "last_synced": "30 Dec 2026, 21:30", "last_attempt": "30 Dec 2026, 21:30", "other": "kept"}
+    assert meta["fetched_on"] == "2026-12-04"
+
+
+# --- The night step and the app's environment ---
+
+def test_the_backtest_reference_reads_the_long_file_as_the_last_sunday_run_did():
+    close = pd.DataFrame({"AAA": range(6)}, index=pd.DatetimeIndex(
+        ["2026-12-23", "2026-12-24", "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31"]))
+    assert rj.last_sunday_cut(close, "2026-12-30 23:00").index.max() == pd.Timestamp("2026-12-24")
+    assert rj.last_sunday_cut(close, "2026-12-27").index.max() == pd.Timestamp("2026-12-24")  # Sunday itself
+    assert rj.last_sunday_cut(close, "2027-01-04").index.max() == pd.Timestamp("2026-12-31")
+
+
+def test_the_night_runs_the_daily_syncs_writers_in_order():
+    labels = [s[0] for s in rj.night_steps(False)]
+    assert labels == ["precompute 750", "precompute nano, combined, 1000", "breadth, signal tests, qualified now"]
+    full = rj.night_steps(True, Path("/c/ref.parquet"))
+    assert [s[0] for s in full][3:] == ["momentum's record", "backtest reference"]
+    assert full[-1][1] == ["scripts/build_backtest_reference.py", "--long", "/c/ref.parquet"]
+    assert "fetch_market_caps" in rj.PRECOMPUTE_750 and "_precompute_rankings" in rj.PRECOMPUTE_750
+
+
+def test_the_sandbox_holds_no_storage_keys_and_reads_its_own_files(monkeypatch):
+    for k in ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "R2_BUCKET", "R2_ENDPOINT"):
+        monkeypatch.setenv(k, "secret")
+    env = rj.night_env(Path("/c"), "http://127.0.0.1:8765/")
+    assert not [k for k in env if k.startswith(("AWS_", "R2_"))]
+    assert env["UMIYA_DATA_DIR"] == "/c" and env["UMIYA_NSE_LONG_URL"] == "http://127.0.0.1:8765"
+    assert env["UMIYA_SCREENER_URL"] == "http://127.0.0.1:8765/screener_prices.parquet"
+    assert env["UMIYA_RANKINGS_URL"] == "http://127.0.0.1:8765/rankings.parquet"
+
+
+def test_the_rankings_url_moves_all_four_systems_and_unset_keeps_the_release(monkeypatch):
+    from src.core import config
+    from src.loaders import ranking_store
+
+    release = (f"https://github.com/{config.PRICE_SNAPSHOT_REPO}/releases/download/{config.PRICE_SNAPSHOT_TAG}")
+    monkeypatch.setattr(ranking_store, "RANKINGS_SNAPSHOT_URL", f"{release}/rankings.parquet")
+    assert ranking_store.snapshot_url() == f"{release}/rankings.parquet"
+    assert ranking_store.snapshot_url("nano") == f"{release}/rankings_nano.parquet"  # as before S278
+    monkeypatch.setattr(ranking_store, "RANKINGS_SNAPSHOT_URL", "http://127.0.0.1:8765/rankings.parquet")
+    assert [ranking_store.snapshot_url(s) for s in ("750", "nano", "combined", "1000")] == [
+        "http://127.0.0.1:8765/rankings.parquet", "http://127.0.0.1:8765/rankings_nano.parquet",
+        "http://127.0.0.1:8765/rankings_combined.parquet", "http://127.0.0.1:8765/rankings_1000.parquet"]
+
+
+# --- CI's page checks on the sandbox (gap 8) and the page reader (gaps 5 and 6) ---
+
+def test_ci_checks_are_read_from_the_workflow_and_point_at_the_sandbox(tmp_path):
+    run = rci.page_step()
+    commands = rci.ci_commands(run, "http://127.0.0.1:8611/", str(tmp_path))
+    flat = run.replace("\\\n", " ")
+    assert len(commands) == sum(1 for line in flat.splitlines() if line.strip().startswith("node scripts/"))
+    words = [w for c in commands for w in c]
+    assert not [w for w in words if "8501" in w or "$" in w]
+    scripts = {c[1] for c in commands}
+    assert {"scripts/check_dashboard_requirements.mjs", "scripts/number_format_audit.mjs",
+            "scripts/glossary_audit.mjs", "scripts/layout_audit.mjs", "scripts/link_crawl.mjs"} <= scripts
+    wl = [c for c in commands if "docs/WATCHLIST_REQUIREMENTS.md" in c][0]
+    assert wl[2].startswith("http://127.0.0.1:8611/watchlist?wl=CUPID,")
+    nf = [c for c in commands if c[1] == "scripts/number_format_audit.mjs"][0]
+    assert nf[2:4] == ["--save", f"{tmp_path}/page_text"]
+    crawl = [c for c in commands if c[1] == "scripts/link_crawl.mjs"][0]
+    assert crawl[crawl.index("--systems") + 1] == "750,1000,nano,combined"  # as the scheduled run
+    assert crawl[crawl.index("--out") + 1] == f"{tmp_path}/links"
+
+
+def test_a_ci_command_with_a_variable_the_replay_does_not_know_stops_it():
+    with pytest.raises(SystemExit, match="unknown variable"):
+        rci.ci_commands("node scripts/layout_audit.mjs $NEW_THING/ 412", "http://x", "/o")
+
+
+def test_the_page_reader_names_every_page_and_reads_the_words_a_page_must_not_show():
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("node is not installed")
+    js = f"""
+const m = await import({json.dumps((ROOT / "scripts" / "rehearse_pages.mjs").as_uri())});
+console.log(JSON.stringify({{
+  pages: m.PAGES, systems: m.SYSTEMS, widths: m.WIDTHS,
+  urls: [m.readUrl('http://h:1/', '', '750'), m.readUrl('http://h:1', 'actions', 'nano'),
+         m.readUrl('http://h:1', 'stock?stock=SANSERA', 'combined')],
+  found: [m.findings('Nano Cap, Ananth'), m.findings('P/E nan'), m.findings('Late: Market caps · 4 Dec'),
+          m.findings('Traceback (most recent call last) undefined')],
+}}));
+"""
+    done = subprocess.run([node, "--input-type=module", "-e", js], capture_output=True, text=True, check=True,
+                          timeout=60, cwd=ROOT,  # without the global modules: the reader's rules need no Playwright
+                          env={k: v for k, v in os.environ.items() if k != "NODE_PATH"})
+    got = json.loads(done.stdout.strip().splitlines()[-1])
+    menu = set(re.findall(r'st\.Page\(_page_\w+, title="[^"]+", url_path="(\w+)"\)', (ROOT / "app.py").read_text()))
+    assert len(menu) >= 10 and set(got["pages"]) == menu | {"", "stock?stock=SANSERA"}  # every page in the menu
+    assert got["systems"] == ["750", "nano", "1000", "combined"] and got["widths"] == [412, 1400]
+    assert got["urls"] == ["http://h:1/", "http://h:1/actions?sys=nano", "http://h:1/stock?stock=SANSERA&sys=combined"]
+    assert got["found"] == [[], ["nan"], ["Late:"], ["Traceback", "undefined"]]
