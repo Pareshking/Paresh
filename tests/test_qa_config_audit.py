@@ -240,3 +240,24 @@ def test_the_slider_fallback_reads_the_value_not_the_range():
     assert read(["1M", "0.00", "1.00", "0.10"], "1M", TRACK) != "0.00"   # what lines[1] gave
     import inspect
     assert "lines[1]" not in inspect.getsource(production_qa.audit_configuration)
+
+
+class _LateResetPage(_LateConfigPage):
+    """A Configuration page whose "Reset to defaults" button renders after `after_ms`."""
+
+    def get_by_role(self, role, name=None):
+        return _Loc(1 if role == "button" and self.clock >= self.after_ms else 0)
+
+
+def test_a_reset_button_still_rendering_is_waited_for_not_reported_missing():
+    """Main's run 47450246445 (5 Dec, c59be16): one look with no wait read
+    "reset button not found" on both viewports; the re-run clicked it."""
+    page = _LateResetPage(after_ms=3_000)
+    assert production_qa._find_reset_button(page, page) is not None
+    assert 3_000 <= page.clock < production_qa.RESET_BUTTON_WAIT_MS
+
+
+def test_a_reset_button_that_never_renders_is_still_reported_missing():
+    page = _LateResetPage(after_ms=10**9)
+    assert production_qa._find_reset_button(page, page) is None
+    assert page.clock == production_qa.RESET_BUTTON_WAIT_MS
