@@ -462,6 +462,7 @@ CRISIL,Financial Services,Financial Services,Finance,Other Financial Services,sc
 CRIZAC,Consumer Discretionary,Consumer Services,Retailing,Internet & Catalogue Retail,screener.in/company/CRIZAC/,2026-11-24
 CROMPTON,Consumer Discretionary,Consumer Durables,Consumer Durables,Household Appliances,screener.in/company/CROMPTON/,2026-11-24
 CROWN,Industrials,Capital Goods,Industrial Manufacturing,Industrial Products,screener.in/company/CROWN/,2026-11-24
+CRYSTALCP,Commodities,Chemicals,Fertilizers & Agrochemicals,Pesticides & Agrochemicals,screener.in/company/CRYSTALCP/,2026-12-05
 CSBBANK,Financial Services,Financial Services,Banks,Private Sector Bank,screener.in/company/CSBBANK/,2026-11-24
 CSLFINANCE,Financial Services,Financial Services,Finance,Non Banking Financial Company (NBFC),screener.in/company/CSLFINANCE/,2026-11-24
 CSSL,Services,Services,Commercial Services & Supplies,Diversified Commercial Services,screener.in/company/CSSL/,2026-11-24
@@ -578,6 +579,7 @@ EBGNG,Information Technology,Information Technology,IT - Hardware,Computers Hard
 ECLERX,Services,Services,Commercial Services & Supplies,Business Process Outsourcing (BPO)/ Knowledge Process Outsourcing (KPO),screener.in/company/ECLERX/,2026-11-24
 ECOLINE,Industrials,Capital Goods,Industrial Products,Packaging,screener.in/company/ECOLINE/,2026-11-24
 ECOSMOBLTY,Services,Services,Transport Services,Road Transport,screener.in/company/ECOSMOBLTY/,2026-11-24
+EDELALTS,Financial Services,Financial Services,Capital Markets,Asset Management Company,screener.in/company/EDELALTS/,2026-12-05
 EDELWEISS,Financial Services,Financial Services,Finance,Holding Company,screener.in/company/EDELWEISS/,2026-11-24
 EEPL,Industrials,Capital Goods,Electrical Equipment,Other Electrical Equipment,screener.in/company/EEPL/,2026-11-24
 EFACTOR,Consumer Discretionary,Consumer Services,Other Consumer Services,Other Consumer Services,screener.in/company/EFACTOR/,2026-11-24
@@ -1258,6 +1260,7 @@ MAGADSUGAR,Fast Moving Consumer Goods,Fast Moving Consumer Goods,Agricultural Fo
 MAGNUM,Commodities,Forest Materials,"Paper, Forest & Jute Products",Paper & Paper Products,screener.in/company/MAGNUM/,2026-11-24
 MAGSON,Fast Moving Consumer Goods,Fast Moving Consumer Goods,Food Products,Packaged Foods,screener.in/company/MAGSON/,2026-11-24
 MAHABANK,Financial Services,Financial Services,Banks,Public Sector Bank,screener.in/company/MAHABANK/,2026-11-24
+MAHACOAL,Energy,"Oil, Gas & Consumable Fuels",Consumable Fuels,Coal,screener.in/company/MAHACOAL/,2026-12-05
 MAHAPEXLTD,Financial Services,Financial Services,Finance,Other Financial Services,screener.in/company/MAHAPEXLTD/,2026-11-24
 MAHASTEEL,Industrials,Capital Goods,Industrial Products,Iron & Steel Products,screener.in/company/MAHASTEEL/,2026-11-24
 MAHEPC,Industrials,Capital Goods,Industrial Manufacturing,Industrial Products,screener.in/company/MAHEPC/,2026-11-24
@@ -1872,6 +1875,7 @@ SERVOTECH,Industrials,Capital Goods,Electrical Equipment,Other Electrical Equipm
 SESHAPAPER,Commodities,Forest Materials,"Paper, Forest & Jute Products",Paper & Paper Products,screener.in/company/SESHAPAPER/,2026-11-24
 SETCO,Consumer Discretionary,Automobile and Auto Components,Auto Components,Auto Components & Equipments,screener.in/company/SETCO/,2026-11-24
 SETL,Industrials,Capital Goods,Industrial Manufacturing,Industrial Products,screener.in/company/SETL/,2026-11-24
+SFCTECH,Utilities,Utilities,Other Utilities,Waste Management,screener.in/company/SFCTECH/,2026-12-05
 SFL,Consumer Discretionary,Consumer Durables,Consumer Durables,"Furniture, Home Furnishing",screener.in/company/SFL/,2026-11-24
 SGFIN,Financial Services,Financial Services,Finance,Non Banking Financial Company (NBFC),screener.in/company/SGFIN/,2026-11-24
 SGIL,Industrials,Capital Goods,Industrial Products,Castings & Forgings,screener.in/company/SGIL/,2026-11-24
@@ -1921,6 +1925,8 @@ SHRIRAMFIN,Financial Services,Financial Services,Finance,Non Banking Financial C
 SHRIRAMPPS,Consumer Discretionary,Realty,Realty,"Residential, Commercial Projects",screener.in/company/SHRIRAMPPS/,2026-11-24
 SHRITECH,Industrials,Capital Goods,Industrial Products,Plastic Products - Industrial,screener.in/company/SHRITECH/,2026-11-24
 SHUBHSHREE,Industrials,Capital Goods,Industrial Products,Other Industrial Products,screener.in/company/SHUBHSHREE/,2026-11-24
+SHUKRAMED,Healthcare,Healthcare,Pharmaceuticals & Biotechnology,Pharmaceuticals,screener.in/company/SHUKRAMED/,2026-12-05
+SHUKRAPHAR,Healthcare,Healthcare,Pharmaceuticals & Biotechnology,Pharmaceuticals,screener.in/company/SHUKRAMED/,2026-12-05
 SHYAMCENT,Commodities,Metals & Mining,Ferrous Metals,Ferro & Silica Manganese,screener.in/company/SHYAMCENT/,2026-11-24
 SHYAMDHANI,Fast Moving Consumer Goods,Fast Moving Consumer Goods,Food Products,Other Food Products,screener.in/company/SHYAMDHANI/,2026-11-24
 SHYAMMETL,Industrials,Capital Goods,Industrial Products,Iron & Steel Products,screener.in/company/SHYAMMETL/,2026-11-24
@@ -2122,6 +2128,7 @@ TECHD,Information Technology,Information Technology,IT - Services,IT Enabled Ser
 TECHERA,Industrials,Capital Goods,Aerospace & Defense,Aerospace & Defense,screener.in/company/TECHERA/,2026-11-24
 TECHLABS,Information Technology,Information Technology,IT - Software,Computers - Software & Consulting,screener.in/company/TECHLABS/,2026-11-24
 TECHM,Information Technology,Information Technology,IT - Software,Computers - Software & Consulting,screener.in/company/TECHM/,2026-11-24
+TECHNOCRAF,Utilities,Utilities,Other Utilities,Water Supply & Management,screener.in/company/TECHNOCRAF/,2026-12-05
 TECHNOE,Industrials,Construction,Construction,Civil Construction,screener.in/company/TECHNOE/,2026-11-24
 TEGA,Industrials,Capital Goods,Industrial Manufacturing,Industrial Products,screener.in/company/TEGA/,2026-11-24
 TEJASCARGO,Services,Services,Transport Services,Logistics Solution Provider,screener.in/company/TEJASCARGO/,2026-11-24
