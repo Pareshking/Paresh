@@ -1,6 +1,9 @@
 # Changelog
 
 
+## 2026-12-06
+- Portfolio, the risk table: when two or more of its windows cover the same sessions, one line under the table says so, for example "Today these windows cover the same sessions (1 Jan to 31 Dec 2026), so they read the same." (S284; owner, 6 Dec). On the 31 Dec 2026 close, "Since 1 Jan 2026", "Last 12 months" and "2026" are the same year, and the three rows read alike; the rows stay, and the line says why. Every 31 Dec after, "Last 12 months" and the year's row match, and the line names those two.
+
 ## 2026-12-05
 - Backtest, "Since Nifty Total Market went live": the window opens on 29 Oct 2021, the last session of the month the index went live, not on 1 Nov (S211). 31 Oct 2021 was a Sunday. Every row of the block now starts on the same day: "This rule, Nifty Total Market" already did. On the default run the rule reads 17.17% a year (was 16.75%), Nifty Total Market 10.19% (9.90%) and the Nifty 500 9.90% (9.61%); the largest falls do not move. The Nifty200 Momentum 30 window is unchanged: 31 Aug 2020 was a session. The "This rule, Nifty Total Market" row is rebuilt on Sundays, so for up to a week after a month's close it ends a month earlier than the other rows; it now says so, for example "(29 Oct 2021 – 30 Oct 2026)".
 - The Guide and the stock page say what the ranking does since S211 (above): each window opens on the last session on or before the same date back. Both still said "the first session on or after". The stock chart's ranges (1M to 3Y), the relative strength its heading prints, and the range every other chart opens on start on that session too, so on a day whose date back is a holiday or a weekend the chart and the returns table start together: a month back from 20 Nov 2026 is 19 Oct (20 Oct was Dussehra), not 21 Oct. No rank, book or frozen month moves.

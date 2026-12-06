@@ -10,7 +10,7 @@ weight or frozen month moves; every change is words. Templates: the S284 addenda
 - **The rehearsal prices are made up.** The reads below test which sentence a date picks, not any figure.
 - **The foreign-flows lines were checked in tests only.** In the sandbox the flows file stops at 4 Dec, so the pages
   showed only the month-turn case (2 Jan), not the 31 Dec case.
-- **The 750's risk table has three identical rows on the 31 Dec close (owner, 6 Dec: "A", left as it is, knowing it shows all launch day).** "Since 1 Jan 2026", "Last 12 months" and "2026" cover the same year that evening, so they read alike (sandbox: 226 sessions, 22.7%, beta 0.68 each). From the next session the three windows differ. The old 252-session test gave near-identical rows about a week later. Left as it is: the rows are true, and hiding one would be a drop.
+- **The 750's risk table has three identical rows on the 31 Dec close (owner, 6 Dec: "B", approved, replacing an earlier "A").** "Since 1 Jan 2026", "Last 12 months" and "2026" cover the same year that evening, so they read alike (sandbox: 226 sessions, 22.7%, beta 0.68 each). From the next session the three windows differ. The old 252-session test gave near-identical rows about a week later. The rows stay (they are true, and hiding one would be a drop), and a line under the table says why they match (row 20). The 226 sessions are S286 (a): the daily curve skips December that evening; with it fixed the rows read 247.
 - **Not read:** Watchlist with saved stocks (the sandbox has none; its sentences are covered by tests), and the 1000's
   and the list's stock pages.
 
@@ -43,6 +43,7 @@ weight or frozen month moves; every change is words. Templates: the S284 addenda
 | 17 | Dashboard, momentum tiles (closed month) | last tile "Month so far"; note "The month so far uses the ranks of the last month-end." | "December"; "December uses the ranks of the last month-end." | changed |
 | 18 | Dashboard, foreign flows (closed month) | "have bought … so far in December"; "are net sellers"; "Bought so far in December"; "December so far has bought back" | "bought … in December"; "were net sellers"; "Bought in December"; "December bought back" | changed |
 | 19 | Portfolio, month tile, returns row, systems-table head (closed month) | "Month so far · Dec" | "Whole month · Dec"; Production QA's pattern reads both | changed |
+| 20 | Portfolio, risk table (whenever two or more windows cover the same sessions: every 31 Dec, and the record's first year-end) | the three rows alike, nothing says why | the rows kept; under the table: "Today these windows cover the same sessions (1 Jan to 31 Dec 2026), so they read the same."; when only some match, "Today the rows “Last 12 months” and “2027” cover the same sessions (…)" | added (owner, 6 Dec: "B") |
 | 20 | Portfolio, calendar, years table, FY, month bars (closed month or year) | "2026, so far"; "2026 · Dec so far"; "December 2026, so far" | "2026"; "December 2026" (FY 2026-27 stays "so far" to March) | changed |
 | 21 | Portfolio, risk note (every day) | "Worked out from 248 sessions, so a rough guide until the book has a year" on 1 Jan 2027 (252-session test) | shown while the book spans less than a calendar year; gone from the 31 Dec 2026 close for the 750 | changed (S284 d) |
 
