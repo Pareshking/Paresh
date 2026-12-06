@@ -1,52 +1,52 @@
 {
- "long_last_session": "2026-11-30",
- "built": "2026-12-01",
+ "long_last_session": "2026-12-04",
+ "built": "2026-12-06",
  "rows": {
-  "as_tested": 0.204,
-  "nifty_500": 0.1011,
-  "monthly_reset": 0.2076,
-  "cost_60": 0.1882,
-  "cost_100": 0.1674
+  "as_tested": 0.2101,
+  "nifty_500": 0.1076,
+  "monthly_reset": 0.2145,
+  "cost_60": 0.1942,
+  "cost_100": 0.1733
  },
  "window": [
   "2009-12-31",
-  "2026-10-30"
+  "2026-11-30"
  ],
  "from_2012": {
-  "as_tested": 0.2168,
+  "as_tested": 0.2238,
   "window": [
    "2012-02-29",
-   "2026-10-30"
+   "2026-11-30"
   ],
-  "nifty_500": 0.1178,
-  "monthly_reset": 0.2198,
-  "cost_60": 0.201,
-  "cost_100": 0.1802
+  "nifty_500": 0.1253,
+  "monthly_reset": 0.2281,
+  "cost_60": 0.2079,
+  "cost_100": 0.1869
  },
  "total_market_universe": {
   "from": "2021-10-29",
-  "to": "2026-10-30",
+  "to": "2026-11-30",
   "rule": [
-   0.2349,
-   -0.3798
+   0.2429,
+   -0.3831
   ],
   "total_market": [
-   0.0807,
+   0.1019,
    -0.1904
   ],
   "nifty_500": [
-   0.0773,
+   0.099,
    -0.1884
   ]
  },
  "after_tax": {
-  "rule": 0.1652,
-  "nifty_500": 0.0939,
-  "replay_before_tax": 0.204,
+  "rule": 0.17,
+  "nifty_500": 0.1003,
+  "replay_before_tax": 0.2102,
   "rates": "STCG 20.8%, LTCG 13% above Rs 1.25 lakh, today's rates for every year",
-  "replay_gap_pts": 0.0
+  "replay_gap_pts": 0.01
  },
  "check": {
-  "as_tested_total": 21.7412
+  "as_tested_total": 24.184
  }
 }
