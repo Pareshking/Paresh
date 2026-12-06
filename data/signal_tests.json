@@ -6,13 +6,13 @@
    "key": "trend_fast",
    "name": "Nifty 500 above its 200D EMA",
    "claim": "stronger",
-   "on": 1.13,
-   "off": -0.2,
+   "on": 1.12,
+   "off": -0.17,
    "n_on": 149,
    "n": 202,
    "halves": [
-    1.72,
-    0.93
+    1.65,
+    0.92
    ],
    "first": "2010-01",
    "last": "2026-10",
@@ -23,13 +23,13 @@
    "key": "trend_slow",
    "name": "Nifty 500 above its 10-month average",
    "claim": "stronger",
-   "on": 1.14,
-   "off": -0.08,
+   "on": 1.13,
+   "off": -0.04,
    "n_on": 142,
    "n": 202,
    "halves": [
-    1.22,
-    1.22
+    1.15,
+    1.17
    ],
    "first": "2010-01",
    "last": "2026-10",
@@ -45,8 +45,8 @@
    "n_on": 4,
    "n": 202,
    "halves": [
-    3.37,
-    -1.73
+    3.36,
+    -1.71
    ],
    "first": "2010-01",
    "last": "2026-10",
@@ -57,13 +57,13 @@
    "key": "qualify",
    "name": "Few stocks qualify: bottom quarter of month-ends",
    "claim": "weaker",
-   "on": -0.43,
+   "on": -0.42,
    "off": 1.2,
    "n_on": 52,
    "n": 202,
    "halves": [
-    -2.31,
-    -1.01
+    -2.3,
+    -1.0
    ],
    "first": "2010-01",
    "last": "2026-10",
@@ -74,13 +74,13 @@
    "key": "fpi",
    "name": "Heavy foreign buying: top quarter of months",
    "claim": "stronger",
-   "on": 1.47,
-   "off": 0.31,
+   "on": 1.48,
+   "off": 0.3,
    "n_on": 32,
    "n": 130,
    "halves": [
-    0.72,
-    1.54
+    0.69,
+    1.6
    ],
    "first": "2016-01",
    "last": "2026-10",
@@ -91,13 +91,13 @@
    "key": "breadth_thin",
    "name": "Breadth thin: 40% or fewer above the 200D EMA",
    "claim": "weaker",
-   "on": -0.29,
-   "off": 1.16,
+   "on": -0.26,
+   "off": 1.15,
    "n_on": 53,
    "n": 202,
    "halves": [
-    -2.04,
-    -0.89
+    -2.01,
+    -0.86
    ],
    "first": "2010-01",
    "last": "2026-10",
@@ -108,13 +108,13 @@
    "key": "participation_jump",
    "name": "Participation jump: 50D share up 15 pts in a month",
    "claim": "stronger",
-   "on": 0.85,
-   "off": 0.76,
+   "on": 0.86,
+   "off": 0.75,
    "n_on": 46,
    "n": 202,
    "halves": [
-    0.71,
-    -0.59
+    0.72,
+    -0.56
    ],
    "first": "2010-01",
    "last": "2026-10",
