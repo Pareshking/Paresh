@@ -234,7 +234,7 @@ The coordinating session's scheduled tasks:
 | 30 Dec 22:35 | S278: the signal night: dispatch screener_sync (daily_sync follows), January list live by ~23:40 (S264 session; owner 5 Dec) | `trig_013tGKwz2BhbSotszDAKkkSz` |
 | 31 Dec 22:35 | S278: the launch night: the same dispatch, January's book filled at the 31 Dec close (S264 session) | `trig_012zpBJFKw7TFaqDMT6iphws` |
 | 2 Jan 09:13 | Shadow books: first month | `trig_01VkbjLtSj5n5MJknR5MUaiC` |
-| 4 Jan 11:13 | January: sector switch, Tata Q3 check (its S227 part was built early, 6 Dec) | `trig_012ZMSZqoHeHrMubAN82ZnQf` |
+| 4 Jan 11:13 | January: sector switch, Tata Q3 check (its S227 part was built early, 6 Dec; the task's prompt still says "rename" and only its own session can change it: check the rename held, do not redo it) | `trig_012ZMSZqoHeHrMubAN82ZnQf` |
 | 6 Jan 11:23 | S198: delete the old `screener_ultra_nano.parquet` release asset once the 1-5 Jan freeze read has passed and PR 1 stands (owner, 6 Dec: option B) | `trig_01JSEfErwJXmYFeiDHUUo2Rg` |
 | 2 Feb 11:07 | S220: Backtest speed | `trig_011qUT53QeKWiBRVMtbdRUT3` |
 
