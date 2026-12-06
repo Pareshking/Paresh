@@ -59,7 +59,8 @@ Build step 1 lists every input from the two workflows' steps. A missed input sho
 | Fake time (IST) | Step | Read |
 |---|---|---|
 | 30 Dec 20:00 | daily_sync's offline steps (step 1's result, below) with data to the 30 Dec close | Actions and Dashboard show the January buy list ranked at the 30 Dec close (S245) for all three systems; the Portfolio still shows December's book; CI's requirement, number and glossary checks pass (the 04:53 IST scheduled validation runs on 31 Dec's morning, S284) |
-| 31 Dec 20:00 | the same, with data to the 31 Dec close | January's book filled at the 31 Dec close; December's book sold at the same close; CI's checks pass on a closed month |
+| 31 Dec 20:00 | the same, with data to the 31 Dec close | January's book filled at the 31 Dec close; December's book sold at the same close; CI's checks pass on a closed month; Portfolio (S286): the risk table counts every 2026 session (247 on NSE's 2026 calendar), December reads off its sessions, and its figure equals the one the 1 Jan freeze writes |
+| 1 Jan 20:00 | daily_sync with data to the 1 Jan close, before the freeze | Portfolio (S286): a Dec 2026 row "Closed, awaiting freeze" with the figures and value the freeze leaves; the daily curve keeps December's sessions; "systems, side by side" is hidden until the freeze (S194 F5, unless the owner takes the S286 suggestion) |
 | 1 Jan 21:00 | the monthly_track_record steps: `update_track_record` for each system and shadow, then the replay | December frozen in all ten ledgers (750, nano, combined, 1000, shadow and the five shadow books), one bundle each, replay PASS on each bundle |
 | 2 Jan 09:00 | `momentum_health` (momentum_health.yml runs on days 2-6) and `precompute_systems`; then every page, the stock page included, four systems, at 412 and 1400 px (`rehearse_pages.mjs`, which waits out the Backtest's run; then `rehearse_ci.py`, CI's own page checks) | no Traceback, nan, page error or sideways drag; dates read "Jan 2027" |
 
@@ -213,6 +214,7 @@ Results at 0581b03, against "all on" (January filled at the 31 Dec close on all 
 
 - **The signal.** It falls on 30 Dec (the second-last session) for all three systems; the buy is at the 31 Dec close.
 - **The books.** January's book is on the new rules: S198 (e) on the Nano system, `fill_rule_from` 2027-01 and the whole-share tolerance. December's book is on the old rules.
+- **The month change-over (S286).** The 31 Dec and the 1 Jan pre-freeze Portfolio read December as the freeze writes it, to the 0.0001% shown, and the value does not move at the freeze.
 - **The freeze.** All ten ledgers gain exactly one month, 2026-12, with a `freeze_revision`. No earlier month moves (the parity gate's rule, C02-024). `replay_frozen_month --bundle` passes on each bundle.
 - **The night's files.** `status` shows 0 files behind their rule on each sandbox's session, and the app's log reads "Precomputed ranking accepted … as of <session>" for all four systems (not "rejected").
 - **The pages.** `rehearse_pages.mjs` exits 0: every page on four systems at 412 and 1400 px, scrollWidth equals clientWidth, no Traceback, nan, undefined, "Late:" or page error, every read settled, and the January book shown. `rehearse_ci.py` exits 0 on the 30 Dec, 31 Dec and 2 Jan sandboxes.

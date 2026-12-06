@@ -2,6 +2,7 @@
 
 
 ## 2026-12-06
+- Portfolio, the change of month (S286; owner, 6 Dec: "Read off curve"). A month's book is bought at its last close, and the month is frozen once the next month's first session is on file, a day or more later. In between, the page now reads the closed month from its own sessions. On the 31 Dec 2026 close, December reads +0.87% (the figure the freeze writes on the same prices), not +0.37% counted from the 1 Dec fill; the risk table counts all 247 sessions of 2026, not 226; and the chart draws December's sessions, not one step. If the 1 Jan prices arrive before the freeze, December stays in the month table as "Closed, awaiting freeze", with the value and January's sizes the freeze leaves; it no longer drops out of the table and the value. No frozen month, rank or holding changes.
 - Portfolio, the risk table: when two or more of its windows cover the same sessions, one line under the table says so, for example "Today these windows cover the same sessions (1 Jan to 31 Dec 2026), so they read the same." (S284; owner, 6 Dec). On the 31 Dec 2026 close, "Since 1 Jan 2026", "Last 12 months" and "2026" are the same year, and the three rows read alike; the rows stay, and the line says why. Every 31 Dec after, "Last 12 months" and the year's row match, and the line names those two.
 
 ## 2026-12-05

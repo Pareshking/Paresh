@@ -32,6 +32,7 @@ from src.engine.corporate_actions import adjust_prices
 from src.engine import compute_gate, liquidity, rebalance_calendar
 from src.engine.membership import members_on
 from src.engine.portfolio import INV_VOL_WINDOW, apply_caps, inverse_volatility
+from src.engine.track_record import calendar_month_returns
 
 # MOMENTUM_WINDOWS are calendar months; warmup arithmetic needs trading sessions. Also the rebalance
 # frequency that means "monthly" (rebal_freq == SESSIONS_PER_MONTH; S264 C08-022).
@@ -731,6 +732,44 @@ def _book_return(
 
     start = value(from_idx)
     return value(to_idx) / start - 1.0 if start > 0 else 0.0
+
+
+def _closed_month_leg(
+    prices_ff: pd.DataFrame,
+    bench_values: np.ndarray,
+    start_idx: int,
+    end_idx: int,
+    old_weights: pd.Series,
+    old_fill_idx: int | None,
+    book_weights: pd.Series,
+    book_fill_idx: int | None,
+    cost: float,
+) -> pd.DataFrame | None:
+    """Daily returns of a month whose last close bought next month's book (S286).
+
+    The record's curve stops at the last completed month, so on a month's last session
+    (S245: next month's book is bought at that close) the month just ended is in no curve
+    until the freeze. Its sessions are valued here as the accrual loop values them: the
+    book before `book_fill_idx` to that fill, then the month's book, its cost taken on its
+    first earning day; the index's daily return, 0 on a day it has none. Compounded, they
+    give the month the freeze will write from the curve. None if the old book is unknown.
+    """
+    if book_fill_idx is None or end_idx <= start_idx:
+        return None
+    if book_fill_idx > start_idx and (old_fill_idx is None or old_fill_idx > start_idx):
+        return None
+    rows = []
+    for j in range(start_idx + 1, end_idx + 1):
+        if j <= book_fill_idx:
+            gross = _book_return(old_weights, prices_ff, old_fill_idx, j - 1, j)
+            net = gross
+        else:
+            gross = _book_return(book_weights, prices_ff, book_fill_idx, j - 1, j)
+            net = gross - (cost if j == book_fill_idx + 1 else 0.0)
+        b = float(bench_values[j]) if j < len(bench_values) and not np.isnan(bench_values[j]) else 0.0
+        rows.append((net, gross, b))
+    return pd.DataFrame(rows, index=prices_ff.index[start_idx + 1:end_idx + 1],
+                        columns=["strategy", "gross", "benchmark"], dtype=float)
 
 
 def _drift_holdings(
@@ -1888,6 +1927,8 @@ def run_backtest(
     # start as the last in-window book and are updated by the fill below.
     book: list[str] = list(prev_holdings)
     book_wts = prev_weights
+    # The last in-window book, which a sold book's month holds up to that book's fill (S286).
+    outer_weights, outer_fill_idx = prev_weights, prev_fill_idx
     positions = dict(open_positions)
     acct_next = None
     fill_idx: int | None = None
@@ -2163,9 +2204,8 @@ def run_backtest(
         # Today's close bought NEXT month's book (a month's last session on the
         # last-session rule). This month is the book it sold, from the month's
         # start or its own fill, whichever is later; next month's cost is next
-        # month's. (The one-off 31 Dec 2026 change-over marks the December book
-        # from its 1 Dec fill that evening; the frozen month off the daily
-        # curve is complete.)
+        # month's. Read off the closed month's sessions below when they can be
+        # (S286), which also covers 31 Dec 2026, whose book was filled on 1 Dec.
         mtd_holdings = list(prev_holdings)
         mtd_wts = prev_weights
         mtd_basis = "sold book"
@@ -2250,6 +2290,42 @@ def run_backtest(
             if pd.notna(b0) and pd.notna(b1) and float(b0) > 0:
                 benchmark_mtd = float(b1) / float(b0) - 1.0
 
+    # S286 (owner, 6 Dec 2026: "A: Read off curve"). Today's close bought next month's
+    # book, so this month has closed but is in no curve until the freeze. Read it the way
+    # the freeze will: its sessions from the previous month's last close, valued as the
+    # accrual loop values them. On 31 Dec 2026 that adds the old book's 1 Dec session
+    # (+0.37% from the fill was +0.87% frozen), and the Portfolio page gets the month's
+    # sessions for its daily curve. Kept as before when the curve does not end at the
+    # previous month's last close.
+    closed_leg = None
+    if (
+        mtd_basis == "sold book"
+        and prior_close_idx >= 0
+        and len(eq_strat_net)
+        and pd.Timestamp(eq_strat_net.index[-1]) == prices.index[prior_close_idx]
+    ):
+        closed_leg = _closed_month_leg(
+            prices_ff, bench_values, prior_close_idx, as_of_idx,
+            outer_weights, outer_fill_idx, prev_weights, prev_fill_idx, sold_book_cost,
+        )
+    if closed_leg is not None:
+        strategy_mtd = float((1.0 + closed_leg["strategy"]).prod() - 1.0)
+        strategy_mtd_gross = float((1.0 + closed_leg["gross"]).prod() - 1.0)
+        if benchmark_level is not None:
+            benchmark_mtd = float((1.0 + closed_leg["benchmark"]).prod() - 1.0)
+        before_fill = closed_leg["gross"][closed_leg.index <= prices.index[prev_fill_idx]]
+        pre_fill = float((1.0 + before_fill).prod() - 1.0)
+        mtd_from_idx = prior_close_idx
+
+    # The curve's last three calendar months, as the freeze writes them off it: a month
+    # closed but not yet frozen is read from here, not dropped (S286).
+    curve_months: dict[str, dict[str, float | None]] = {}
+    if len(eq_strat_net):
+        s_m = calendar_month_returns(eq_strat_net)
+        b_m = calendar_month_returns(eq_bench) if benchmark_level is not None else pd.Series(dtype=float)
+        for per in s_m.index[-3:]:
+            curve_months[str(per)] = {"strategy": float(s_m[per]),
+                                      "benchmark": float(b_m[per]) if per in b_m.index else None}
 
     live_meta = {
         "as_of": as_of_dt,
@@ -2259,6 +2335,9 @@ def run_backtest(
         ),
         "mtd_pre_fill": pre_fill,
         "mtd_basis": mtd_basis,
+        # The closed month's daily returns on its last-session night, else None (S286).
+        "closed_leg": closed_leg,
+        "curve_months": curve_months,
         "strategy_mtd": strategy_mtd,
         "mtd_cost": mtd_cost,
         "strategy_mtd_gross": strategy_mtd_gross,

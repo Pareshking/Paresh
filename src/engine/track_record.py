@@ -300,6 +300,35 @@ def ledger_inception(ledger: dict[str, Any] | None) -> pd.Period:
     return pd.Period(raw, freq="M") if raw else INCEPTION
 
 
+def awaiting_freeze(ledger: dict[str, Any] | None, live_meta: dict[str, Any] | None) -> dict[str, dict]:
+    """Closed months the ledger does not hold yet, read off the record's daily curve (S286).
+
+    A month closes at its last session and is frozen once the next month's first session is on
+    file (`monthly_track_record.yml`). In between, the record's re-run has it in its curve
+    (`live_meta["curve_months"]`, the freeze's own `calendar_month_returns`), so pages chain it
+    instead of dropping it (owner, 6 Dec 2026: "A: Read off curve"). Only months after the
+    last frozen one, from inception, before the month in progress, and without a gap.
+    """
+    meta = live_meta or {}
+    got = meta.get("curve_months") or {}
+    if not got or not ledger:
+        return {}
+    frozen = [pd.Period(k, freq="M") for k in (ledger.get("months") or {})]
+    nxt = max(frozen) + 1 if frozen else ledger_inception(ledger)
+    live = pd.Period(meta["mtd_period"], freq="M") if meta.get("mtd_period") else None
+    out: dict[str, dict] = {}
+    while str(nxt) in got and (live is None or nxt < live):
+        entry = got[str(nxt)] or {}
+        if entry.get("strategy") is None or not np.isfinite(float(entry["strategy"])):
+            break
+        # Rounded as finalize_months stores them, so the freeze changes nothing on the same prices.
+        b = entry.get("benchmark")
+        out[str(nxt)] = {"strategy": round(float(entry["strategy"]), 6),
+                         "benchmark": round(float(b), 6) if b is not None and np.isfinite(float(b)) else None}
+        nxt += 1
+    return out
+
+
 def empty_ledger(inception: pd.Period = INCEPTION) -> dict[str, Any]:
     return {
         "schema_version": SCHEMA_VERSION,
