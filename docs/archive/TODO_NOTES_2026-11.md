@@ -598,6 +598,14 @@ Section: Later
 
 **What:** The price sources (NSE, Screener, SS) in before 06:00 IST. Screener's nightly run for 1,167 stocks takes about 37 minutes (Yahoo was dropped on 2 Oct, #328)
 
+## S227
+
+Section: Data (Nano list)
+
+**What:** Our Nano list held SHUKRAPHAR, renamed SHUKRAMED on 20 Nov 2026 (NSE's symbol-change file).
+
+**Status, 25 Nov to 5 Dec 2026** (moved here from TODO.md on 6 Dec, when the rename was built early): 25 Nov: owner said "Fix now", on my claim that its price was stale. **That claim was wrong** (checked on the live site after): it is current (23 Nov close, through Screener's company id 2733, unchanged by the rename), it is 1st of 379 in the > ₹2,000 Cr list and **in the model book** (5.7%, since 2 Nov). A fix built that afternoon (the list and the history under the new ticker) was reverted unshipped: the Screener store holds its prices under SHUKRAPHAR, so the new ticker would have had none until a sync, which risks dropping a held stock. Today's only fault: its stock page and search under SHUKRAMED say "not in the ranking". Asked again with the corrected facts; owner, 25 Nov: **"Redirect now, rename in Jan"**. Built: SHUKRAMED in the search and on `/stock` opens the SHUKRAPHAR page with a line saying NSE renamed it (`stock_lines.renamed_on_nse`, display only, ranks untouched; checked locally at 1400 and 412). 26 Nov, **seen live**: `/screener?stock=SHUKRAMED&sys=nano` opens SHUKRAPHAR with "NSE has listed SHUKRAPHAR as SHUKRAMED since 20 Nov 2026 ...", 2nd of 379, in the model book; on the 750 it reads "not in the current ranking of the 750", which is true. Left: the full rename at the January list rebuild, prices and the holding carried across, checked live before and after. 1 Dec, **found and fixed before the fill**: the 30 Nov list (daily sync ea0ff9b) names SHUKRAMED, prices still under SHUKRAPHAR (Screener id 2733), so the Nano ranking had no price for it and the 1 Dec fill would have sold the held stock as "left the list". `nse_identity.price_tickers` reads a renamed list ticker as the one its prices are filed under (NSE's rename record + the id map), in `systems.nano_history` (aliases) and the Screener list (`extra_universe_loader.members`); tests `test_s227_price_ticker.py`. The January rename (moving the history to SHUKRAMED) ends it. To check after tonight's run: SHUKRAPHAR still held in the Nano December book 3 Dec (S264 T03-023): the January rename replaces three checks, which say so (JAN_RENAME): `test_the_committed_nano_lists_keep_shukraphar_ranked`, `test_the_screener_list_reads_shukraphar`, `test_the_committed_files_redirect_shukramed`. 5 Dec: the January cap reads NSE's sector by the price ticker, and neither SHUKRAPHAR nor SHUKRAMED had one (S283); from S283 the nightly sync asks for both, so the rename is no longer needed for the cap
+
 ## Section prose
 
 Non-table text of the old file, verbatim (the September Done lists are in TODO_DONE.md).
