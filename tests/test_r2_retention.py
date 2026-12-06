@@ -470,11 +470,11 @@ def test_the_two_datasets_the_owner_let_go_are_retired_and_nothing_else_lost_pro
 
 
 def test_the_scheduled_delete_cap_is_one_number_in_the_script_and_the_workflow():
-    # S263 B4 (owner, 2 Dec 2026): 100 keys an unattended run, in both places.
+    # S287 (owner, 6 Dec 2026; 100 from 2 Dec, S263 B4): 250 keys an unattended run, in both places.
     import re
     from pathlib import Path
     root = Path(__file__).resolve().parents[1]
     mod = rr
     wf = (root / ".github" / "workflows" / "r2_retention.yml").read_text()
-    assert mod.SCHEDULED_MAX_DELETES == 100
+    assert mod.SCHEDULED_MAX_DELETES == 250
     assert re.search(r"github.event_name == 'schedule' && '(\d+)'", wf).group(1) == str(mod.SCHEDULED_MAX_DELETES)
