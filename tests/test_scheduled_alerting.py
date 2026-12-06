@@ -363,6 +363,21 @@ def test_the_watchdog_reconciles_the_newest_unattended_run(watchdog, monkeypatch
     assert pick(later, [catchup])["id"] == 4
 
 
+def test_a_green_push_run_of_the_recovery_audit_answers_its_failed_schedule(watchdog, monkeypatch):
+    """S288: the recovery audit's 1 Dec scheduled run 46754498505 failed on a month-filed freeze ('2026-11'),
+    fixed 2 Dec (S260); its push runs on main were green from then (46942878891, 47419148103), but a push run
+    did not count, so #679 named the failure every day until the next schedule, 1 Jan."""
+    monkeypatch.setenv("GITHUB_WORKSPACE", str(ROOT))
+    pick = watchdog["run_to_reconcile"]
+    name = "R2 recovery audit"
+    failed = _wd_run(46754498505, "2026-12-01T21:57:08Z", "schedule", "failure", name=name)
+    green = _wd_run(47419148103, "2026-12-04T20:29:45Z", "push", "success", name=name)
+    assert pick(failed, [green])["id"] == 47419148103
+    # A red push run of it is on the alert too: nobody watches a merge's runs (S225 (5)).
+    red = _wd_run(5, "2026-12-05T20:00:00Z", "push", "failure", name=name)
+    assert pick(failed, [red, green])["id"] == 5
+
+
 def test_the_watchdog_reads_the_runs_the_green_scan_reads(watchdog, monkeypatch):
     """S264: #718 was closed on 29 Nov by a green chained run; the watchdog read only scheduled (and, from c3a9d09,
     catch-up) runs, so 28 Nov's failed Saturday build 46143195231 stayed on #679 as "not reported"."""
