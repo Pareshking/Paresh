@@ -10,7 +10,7 @@ weight or frozen month moves; every change is words. Templates: the S284 addenda
 - **The rehearsal prices are made up.** The reads below test which sentence a date picks, not any figure.
 - **The foreign-flows lines were checked in tests only.** In the sandbox the flows file stops at 4 Dec, so the pages
   showed only the month-turn case (2 Jan), not the 31 Dec case.
-- **The 750's risk table has three identical rows on the 31 Dec close (owner to decide).** "Since 1 Jan 2026", "Last 12 months" and "2026" cover the same year that evening, so they read alike (sandbox: 226 sessions, 22.7%, beta 0.68 each). From the next session the three windows differ. The old 252-session test gave near-identical rows about a week later. Left as it is: the rows are true, and hiding one would be a drop.
+- **The 750's risk table has three identical rows on the 31 Dec close (owner, 6 Dec: "A", left as it is, knowing it shows all launch day).** "Since 1 Jan 2026", "Last 12 months" and "2026" cover the same year that evening, so they read alike (sandbox: 226 sessions, 22.7%, beta 0.68 each). From the next session the three windows differ. The old 252-session test gave near-identical rows about a week later. Left as it is: the rows are true, and hiding one would be a drop.
 - **Not read:** Watchlist with saved stocks (the sandbox has none; its sentences are covered by tests), and the 1000's
   and the list's stock pages.
 
