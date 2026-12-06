@@ -34,8 +34,8 @@ def members(path: str = LIST_PATH) -> pd.DataFrame:
     frame = pd.read_csv(_pack(path))
     frame["Symbol"] = frame["Symbol"].astype(str).str.strip().str.upper()
     frame = frame[frame["Symbol"].map(is_tradeable_symbol)].drop_duplicates("Symbol")
-    # A stock NSE renamed whose prices are still filed under its old ticker is listed
-    # under that ticker until the January rename (S227; nse_identity.price_tickers).
+    # A stock NSE renamed is listed under the ticker its prices are read under
+    # (nse_identity.price_tickers, S227): SHUKRAMED since 6 Dec 2026, as the list names it.
     renamed = {new: a["new_symbol"] for new, a in price_tickers(set(frame["Symbol"])).items()}
     if renamed:
         frame["Symbol"] = frame["Symbol"].replace(renamed)
@@ -214,9 +214,10 @@ def list_market_caps(symbols: list[str], path: str = LIST_PATH) -> pd.Series:
 def _list_tickers(symbols, path: str = LIST_PATH) -> dict[str, str]:
     """{price ticker: list ticker}: the inverse of the S227 rename members() applies.
 
-    members() ranks a renamed stock under the ticker its prices are filed under (SHUKRAPHAR), while
-    NSE's market-cap snapshot and the month-end list carry NSE's new ticker (SHUKRAMED). A cap is
-    looked up under the list ticker and reported under the ranked one (audit C02-005, 2 Dec 2026).
+    members() ranks a renamed stock under the ticker its prices are read under, which can differ from
+    the list's (SHUKRAPHAR from 1 to 6 Dec 2026, while NSE's market-cap snapshot and the month-end list
+    carried SHUKRAMED). A cap is looked up under the list ticker and reported under the ranked one
+    (audit C02-005, 2 Dec 2026). Empty when the two agree, as for SHUKRAMED since 6 Dec.
     """
     try:
         listed = set(pd.read_csv(_pack(path))["Symbol"].astype(str).str.strip().str.upper())

@@ -165,16 +165,23 @@ def auto_renames(present: set[str] | None = None, **kwargs) -> dict[str, dict]:
 
 def price_tickers(listed: set[str], ids_path: Path | str | None = None,
                   renames: dict[str, dict] | None = None) -> dict[str, dict]:
-    """{list ticker: {"new_symbol": the ticker its prices are filed under}} for a stock NSE
-    renamed whose price history is still filed under the old ticker.
+    """{list ticker: {"new_symbol": the ticker its prices are read under}} for a stock NSE renamed
+    while it was on Nano Cap's lists (both tickers appear in `listed`, or the new one alone).
 
-    Nano Cap's prices come from Screener by its company-id map (data/screener_company_ids.json),
-    keyed by the ticker first seen. When NSE renames a stock its month-end list carries the
-    new ticker while the history stays under the old one (S227: SHUKRAPHAR, NSE's SHUKRAMED
-    from 20 Nov 2026, first listed so on the 30 Nov 2026 list). Without this the ranking finds
-    no price under the new ticker and the book sells a holding as "left the list" (1 Dec 2026).
-    The membership reads it as an alias (members_on(canonical=True)), as the index lists'
-    ticker changes are read; the owner's January rename (S227) moves the history and ends it.
+    Nano Cap's prices come from Screener by its company-id map (data/screener_company_ids.json).
+    When NSE renames a stock its month-end list carries the new ticker. Two cases:
+
+    - The id map carries the new ticker too, under the same company id: the store holds the
+      company under both and price_source.read_renamed reads its whole history under the new
+      one. A list that names the old ticker is read under the new, as the index lists' ticker
+      changes are (S227, owner 6 Dec 2026: "let's do it now only": SHUKRAPHAR is read as
+      SHUKRAMED, NSE's ticker from 20 Nov 2026, in every month, so a book that held it keeps
+      it: one name, no sale and no buy).
+    - The id map carries only the old ticker: the history is filed under it, so the new
+      ticker is read under the old one (S227, 1 Dec 2026: without it the ranking found no
+      price under SHUKRAMED and the fill would have sold the holding as "left the list").
+
+    The membership reads either as an alias (members_on(canonical=True)).
     """
     ids = _screener_ids(ids_path)
     if not ids:
@@ -187,7 +194,13 @@ def price_tickers(listed: set[str], ids_path: Path | str | None = None,
     out: dict[str, dict] = {}
     for old, rec in renames.items():
         new = rec.get("new_symbol")
-        if new and new in listed and old in ids and new != old:
+        if not new or new == old or new not in listed or old not in ids:
+            continue
+        if ids.get(new) == ids[old]:
+            if old in listed:
+                out[old] = {"new_symbol": new, "evidence": f"NSE renamed {old} to {new}; prices read under "
+                                                           f"{new} (Screener id {ids[old]})", "auto": True}
+        else:
             out[new] = {"new_symbol": old, "evidence": f"prices filed under {old} (Screener id {ids[old]})",
                         "auto": True}
     return out
@@ -210,9 +223,9 @@ def screener_renames(present, ids_path: Path | str | None = None,
     (the Screener store's columns) under the same Screener company id.
 
     Once the id map carries the new ticker too, the sync writes the company's prices under the new
-    one and the old ticker, which price_tickers still ranks, stops at its last print (S272:
-    SHUKRAPHAR stopped at its 30 Nov 2026 close while SHUKRAMED, Screener id 2733 as well, went
-    on). price_source.from_screener reads the old ticker's later rows from the new one.
+    one and the old ticker stops at its last print (S272: SHUKRAPHAR stopped at its 30 Nov 2026
+    close while SHUKRAMED, Screener id 2733 as well, went on). price_source.read_renamed joins the
+    two under the ticker price_tickers reads the stock under.
     The rename itself must be NSE's (auto_renames); a shared id alone is not enough.
     """
     present = {str(s) for s in present}

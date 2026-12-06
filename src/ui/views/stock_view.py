@@ -496,10 +496,11 @@ def _render_not_ranked(symbol: str, rank_df: pd.DataFrame, uni: sl.Universe, as_
     new = rows[0].replace_with if rows else ""
     hits = wl.ranks_elsewhere(symbol, others) if rows and rows[0].kind == wl.ELSEWHERE else []
     moved = None if hits else sl.renamed_elsewhere(symbol, others)
-    if moved:   # another system ranks it under the ticker it had before NSE changed it (S236)
-        old, when, hits = moved
-        why = (f"NSE changed the symbol from {old} to {symbol}" + (f" on {when}" if when else "")
-               + f"; the ranking still files it as {old}. Not a member of {uni.the}. Ranks {wl.ranks_elsewhere_words(hits)}.")
+    if moved:   # another system ranks it under its other ticker (S236; S227)
+        old, new_t, when, hits = moved
+        filed = new_t if str(symbol).upper() == old else old
+        why = (f"{sl.rename_words(old, new_t, when, filed)} Not a member of {uni.the}. "
+               f"Ranks {wl.ranks_elsewhere_words(hits)}.")
     if hits:
         go = " " + _elsewhere_links(symbol, hits)
     elif new:
@@ -572,11 +573,11 @@ def render_stock_view(
 
     match = rank_df[rank_df["Symbol"].astype(str).str.upper() == str(symbol).upper()]
     renamed = None
-    if match.empty:   # a ticker NSE changed after the list was built opens the stock's page (S227)
-        hit = sl.renamed_on_nse(frozenset(rank_df["Symbol"].astype(str).str.upper())).get(str(symbol).upper())
-        if hit:
-            renamed = (str(symbol).upper(), *hit)
-            match = rank_df[rank_df["Symbol"].astype(str).str.upper() == hit[0]]
+    if match.empty:   # a ticker NSE changed opens the stock's page under the one the ranking holds (S227)
+        renamed = sl.renamed_to(symbol, frozenset(rank_df["Symbol"].astype(str).str.upper()))
+        if renamed:
+            filed = renamed[1] if str(symbol).upper() == renamed[0] else renamed[0]
+            match = rank_df[rank_df["Symbol"].astype(str).str.upper() == filed]
     if match.empty:
         _render_not_ranked(str(symbol).upper(), rank_df, uni, as_of, on_back,
                            members=members, other_rankings=other_rankings)
@@ -612,9 +613,7 @@ def render_stock_view(
     holding = _holding(sym, prices, rank_df, system) if held else None
 
     if renamed:
-        since = f" since {renamed[2]}" if renamed[2] else ""
-        st.html(f'<p class="dh-sub">NSE has listed {e(renamed[1])} as {e(renamed[0])}{e(since)}; '
-                f'the ranking files it under {e(renamed[1])} until the list is rebuilt in January.</p>')
+        st.html(f'<p class="dh-sub">{e(sl.rename_words(*renamed, sym))}</p>')
     market = _market()
     if market is not None:
         market = market[market.index <= as_of]     # one session for the whole page (S148)
