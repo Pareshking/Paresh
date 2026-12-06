@@ -1,6 +1,4 @@
 symbol,date,purpose,results,detail,source
-DCAL,2026-10-07,Fund Raising/Other business matters,0,To consider Fund Raising and other business matters,held
-OLAELEC,2026-10-07,Fund Raising/Other business matters,0,"The Company has informed the Exchange that a Board meeting to be held on October 05, 2026 has been re-scheduled. Further, the Company has in",held
 CUBEINVIT,2026-10-08,Board meeting,0,CUBE HIGHWAYS TRUST has informed the Exchange about Board Meeting to be held on 08-Oct-2026 to consider Fund raising.,held
 GMBREW,2026-10-08,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",held
 HILINFRA,2026-10-08,Fund Raising/Other business matters,0,To consider Fund Raising and other business matters,held
@@ -1606,6 +1604,7 @@ PRESTIGE,2026-11-05,Financial Results,1,"To consider and approve the financial r
 PRITIKAUTO,2026-11-05,Financial Results/Other business matters,1,"To consider and approve the financial results for the period ended September 30, 2026 and other business matters",held
 PROTEAN,2026-11-05,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026 along with the Limited Review Report of the Statutory ",held
 PROZONER,2026-11-05,Financial Results,1,PROZONE REALTY LIMITED has informed the Exchange about Board Meeting to be held on 05-Nov-2026 to inter-alia consider and approve the Unaudi,held
+RAJCC,2026-11-05,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",held
 RAMANEWS,2026-11-05,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",held
 RAMCOCEM,2026-11-05,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",held
 RATEGAIN,2026-11-05,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",held
@@ -1616,7 +1615,6 @@ RHL,2026-11-05,Financial Results,1,"To consider and approve the financial result
 RMCL,2026-11-05,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",held
 RNBDENIMS,2026-11-05,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",held
 ROADSTAR,2026-11-05,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",held
-ROML,2026-11-05,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",held
 RPSGVENT,2026-11-05,Financial Results,1,"To consider, approve and take on record the unaudited financial results for the 2nd quarter and half-year ended on September 30, 2026.",held
 RPTECH,2026-11-05,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026 along with other business matters as follows:1. Increa",held
 RUBICON,2026-11-05,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",held
@@ -2639,11 +2637,11 @@ PROZONER,2026-12-05,Buyback,0,To consider buyback for equity shares,held
 RNBDENIMS,2026-12-05,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",held
 STEAMHOUSE,2026-12-05,Other business matters,0,"Steamhouse India Ltd has informed that the meeting of the Board of Directors of the Company is scheduled on 05/12/2026, inter alia, to consi",held
 THOMASCOTT,2026-12-05,Fund Raising,0,To consider Fund Raising,held
-CAMLINFINE,2026-12-07,Fund Raising,0,"To consider Fund Raising by way of issue of any debt securities of the Company subject to regulatory/ statutory and other approvals, as may ",calendar
-FORTIS,2026-12-07,Fund Raising/Other business matters,0,To consider and approve the Proposal(s) for raising of funds and Issuance of Postal Ballot Notice.,calendar
-HILTON,2026-12-07,Fund Raising,0,To consider Fund Raising,calendar
-MUFIN,2026-12-07,Fund Raising,0,"To consider Fund Raising by issuance of listed, secured/unsecured, non-convertible debentures on private placement basis or any other eligib",calendar
-TIPSFILMS,2026-12-07,Voluntary Delisting,0,To consider the proposal of Voluntary Delisting of Equity Shares of the Company and other incidental matters.,calendar
+CAMLINFINE,2026-12-07,Fund Raising,0,"To consider Fund Raising by way of issue of any debt securities of the Company subject to regulatory/ statutory and other approvals, as may ",held
+FORTIS,2026-12-07,Fund Raising/Other business matters,0,To consider and approve the Proposal(s) for raising of funds and Issuance of Postal Ballot Notice.,held
+HILTON,2026-12-07,Fund Raising,0,To consider Fund Raising,held
+MUFIN,2026-12-07,Fund Raising,0,"To consider Fund Raising by issuance of listed, secured/unsecured, non-convertible debentures on private placement basis or any other eligib",held
+TIPSFILMS,2026-12-07,Voluntary Delisting,0,To consider the proposal of Voluntary Delisting of Equity Shares of the Company and other incidental matters.,held
 CRYSTALCP,2026-12-08,Financial Results,1,Crystal Crop Protection Limited has informed the stock exchange that the meeting of the Board of Directors of the Company is scheduled to be,calendar
 IXIGO,2026-12-08,Other business matters,0,"Meeting of the Board of Directors to, inter alia, consider, discuss and approve the formulation of an Employees Stock Option Scheme for the ",calendar
 UPL,2026-12-08,Fund Raising,0,"Board Meeting Intimation for UPL Limited to be held on, Tuesday, December 8, 2026 for issuance of equity shares or any other eligible securi",calendar
@@ -2653,6 +2651,7 @@ LEMERITE,2026-12-09,Fund Raising/Other business matters,0,To consider Fund Raisi
 GALAXYSURF,2026-12-10,Stock Split,0,To consider stock split of equity shares,calendar
 NAVKARURB,2026-12-10,Other business matters,0,Material Related Party Transaction,calendar
 ORICONENT,2026-12-10,Buyback,0,To consider buyback for equity shares,calendar
+HEGRAPHITE,2026-12-11,Other business matters,0,Intimation of Board Meeting to consider inter-alia the Employee Stock Option Plan 2026,calendar
 PICCADIL,2026-12-11,Other business matters,0,"Prior Intimation regarding Board Meeting to consider and approve allotment of 44,114 equity shares of Rs.10/-each to the Eligible Employees/",calendar
 SHAH,2026-12-14,Stock Split/Other business matters,0,To consider Consolidation of equity shares and other business matters,calendar
 INDIACEM,2027-01-16,Financial Results/Other business matters,1,"To consider and approve the financial results for the period ended December 31, 2026 and other business matters",calendar
