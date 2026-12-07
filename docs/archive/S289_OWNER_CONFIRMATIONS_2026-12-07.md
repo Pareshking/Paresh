@@ -247,7 +247,7 @@ BI's KPI visual show the measure that sets a state beside its target. The row's 
 beside the cut: "Dec so far +₹12.7 thousand Cr; ₹14.6 thousand Cr in the month turns it on". An "on" row in the month
 says what turns it off; "settled for the month" only once the month has ended. The "Now" cell is unchanged.
 
-**Written to rule 2 after the approval (7 Dec).** The preview printed "₹12.7 thousand Cr". Your number sheet's rule 2 (22 Nov) writes a sum under a lakh crore in whole crore, "₹38,000 Cr", and the number-format audit failed on the decimals. The row now reads "Dec so far +₹13,000 Cr; ₹15,000 Cr in the month turns it on"; within a thousand of the cut both are shown to the crore ("₹14,560 Cr" against "₹14,580 Cr"). What the row says is as approved; only the number form changed. Screenshot sent 7 Dec.
+**Written to rule 2 after the approval (7 Dec).** The preview printed "₹12.7 thousand Cr". Your number sheet's rule 2 (22 Nov) writes a sum under a lakh crore in whole crore, "₹38,000 Cr", and the number-format audit failed on the decimals. The row now reads "Dec so far +₹13,000 Cr; ₹15,000 Cr in the month turns it on"; within a thousand of the cut both are shown to the crore ("₹14,560 Cr" against "₹14,580 Cr"). What the row says is as approved; only the number form changed. Screenshot sent 7 Dec; the owner, 7 Dec: "Good, no approval required".
 
 ### 6. S263 and S270: "the latest day published"
 
