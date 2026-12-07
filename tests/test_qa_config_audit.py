@@ -214,6 +214,29 @@ def test_a_panel_that_never_renders_is_still_reported_missing():
     assert page.clock == production_qa.SECTION_CONTROL_WAIT_MS
 
 
+class _DetachedFrame:
+    """An app iframe Community Cloud has replaced: every read raises, as Playwright's does."""
+
+    def locator(self, sel):
+        raise RuntimeError("Frame was detached")
+
+    def get_by_role(self, role, name=None):
+        raise RuntimeError("Frame was detached")
+
+
+def test_a_replaced_app_frame_is_found_again_not_read_stale_for_the_whole_wait():
+    """Main's run 47808248204 (7 Dec, f0f22a3): desktop read "no control found" and no sliders for 20 s on the
+    first run after a deploy; the re-run reached the panel. The lookup asks for the app frame on each look."""
+    page, stale = _LateConfigPage(after_ms=0), _DetachedFrame()
+    assert production_qa._find_section_control(page, stale, "Momentum Signal") == (None, "none")   # the old way
+    page.clock = 0
+    target, how = production_qa._find_section_control(page, stale, "Momentum Signal", refind=lambda: page)
+    assert target is not None and how == "label" and page.clock == 0
+    import inspect
+    src = inspect.getsource(production_qa.audit_configuration)
+    assert "refind=lambda: app_frame(page)" in src and "nonlocal frame" in src   # goto reads the frame it found
+
+
 TRACK = ["0.00", "1.00"]
 
 
