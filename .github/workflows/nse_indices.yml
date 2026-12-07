@@ -57,6 +57,7 @@ jobs:
         run: pytest -q tests/test_nse_indices.py
       # Manual inputs reach the shell through env, never pasted into the script (S264 K01-010; bse_daily.yml).
       - name: Add the new sessions (refuses to change a stored close)
+        id: collect
         env:
           IN_BACKFILL: ${{ inputs.backfill && '--backfill' || '' }}
           IN_UNTIL: ${{ inputs.until }}
@@ -79,13 +80,24 @@ jobs:
             "$(python -c 'import pandas as pd; print(pd.read_parquet("nse_indices.parquet")["date"].max().date())')"
       # A batch that stops before today holds no session after the frozen history file,
       # and writing the app's copy from it would empty that copy.
+      # A night that re-keyed stored rows (a rename added to nse_index_aliases.csv, S290) moved
+      # rows dated inside the frozen history, so that night rolls everything into the history
+      # file (--freeze); any other night writes only the later sessions.
       - name: Write the app's copy (sessions after the frozen history file)
         if: ${{ !inputs.until }}
-        run: python scripts/export_nse_indices_compact.py --store nse_indices.parquet
+        env:
+          REKEYED: ${{ steps.collect.outputs.rekeyed }}
+        run: |
+          if [ "${REKEYED:-0}" != "0" ]; then
+            echo "Re-keyed ${REKEYED} stored rows: rolling the app's copy into its history file"
+            python scripts/export_nse_indices_compact.py --store nse_indices.parquet --freeze
+          else
+            python scripts/export_nse_indices_compact.py --store nse_indices.parquet
+          fi
       - name: Commit the app's copy
         if: ${{ !inputs.until }}
         run: |
-          git add data/nse_indices_recent.csv
+          git add data/nse_indices_recent.csv data/nse_indices_history.parquet
           bash scripts/commit_and_push.sh -m "chore(data): NSE indices, latest sessions [skip ci]" \
             --what "the NSE indices" \
-            data/nse_indices_recent.csv
+            data/nse_indices_recent.csv data/nse_indices_history.parquet
