@@ -164,6 +164,18 @@ def _daily_path(replay: pd.Series | None, months: dict, key: str, capital: float
     return pd.Series(values, index=pd.DatetimeIndex(dates), dtype=float)
 
 
+def _extend_curve(curve: pd.Series | None, daily: pd.Series | None) -> pd.Series | None:
+    """A curve carried on by daily returns after its last point (S286's closed month)."""
+    if curve is None or daily is None or len(curve) == 0 or len(daily) == 0:
+        return curve
+    c = pd.to_numeric(curve, errors="coerce").dropna().sort_index()
+    d = pd.to_numeric(daily, errors="coerce").fillna(0.0)
+    d = d[d.index > c.index[-1]]
+    if c.empty or d.empty:
+        return curve
+    return pd.concat([c, float(c.iloc[-1]) * (1.0 + d).cumprod()])
+
+
 def build_portfolio_history(
     record: dict,
     capital: float,
@@ -171,9 +183,18 @@ def build_portfolio_history(
     live_meta: dict | None = None,
     today: pd.Timestamp | None = None,
 ) -> dict:
-    """Build frozen history plus the current live month-to-date point."""
+    """Build frozen history plus the current live month-to-date point.
+
+    A month closed but not yet frozen is chained from the record's daily curve, as the freeze
+    will write it (S286), so the value, the month table and the daily path keep it.
+    """
+    from src.engine.track_record import awaiting_freeze
+
     months = (ledger or {}).get("months", {})
-    ordered = sorted(months)
+    # A Nifty 1000 month formed without some members is refused by the freeze (S175): it is not
+    # awaiting the freeze, so it is not chained as if it were.
+    pending = {} if (record or {}).get("unpriced") else awaiting_freeze(ledger, live_meta)
+    ordered = sorted(months) + sorted(pending)
     strategy_value = float(capital)
     benchmark_value = float(capital)
     equity_dates = []
@@ -190,7 +211,7 @@ def build_portfolio_history(
         benchmark_dates.append(base)
         benchmark_rows.append(benchmark_value)
         for key in ordered:
-            entry = months[key] or {}
+            entry = (months.get(key) if key in months else pending[key]) or {}
             s_ret = pd.to_numeric(entry.get("strategy"), errors="coerce")
             b_ret = pd.to_numeric(entry.get("benchmark"), errors="coerce")
             if pd.notna(s_ret):
@@ -202,6 +223,20 @@ def build_portfolio_history(
             equity_rows.append(strategy_value)
             benchmark_dates.append(period.end_time)
             benchmark_rows.append(benchmark_value)
+            if key in pending:
+                monthly_rows.append({
+                    "Month": period.strftime("%b %Y"),
+                    "Period": key,
+                    "Strategy Net": float(s_ret) if pd.notna(s_ret) else np.nan,
+                    "Benchmark": float(b_ret) if pd.notna(b_ret) else np.nan,
+                    "Alpha vs Benchmark": float(s_ret - b_ret) if pd.notna(s_ret) and pd.notna(b_ret) else np.nan,
+                    "Origin": "Closed, awaiting freeze",
+                    "Universe": "–",
+                    "Frozen On": "–",
+                    "Priced From": (live_meta or {}).get("as_of") or "–",
+                    "Config": "Closed month, not yet frozen",
+                })
+                continue
             monthly_rows.append({
                 "Month": period.strftime("%b %Y"),
                 "Period": key,
@@ -260,8 +295,19 @@ def build_portfolio_history(
                     "Priced From": live_meta.get("as_of") or "–",
                     "Config": "Live month-to-date" if live_state == "mtd" else "Closed month, not yet frozen",
                 })
-    equity_daily = _daily_path(record.get("equity_curve"), months, "strategy", capital)
-    benchmark_daily = _daily_path(record.get("benchmark"), months, "benchmark", capital)
+    # The daily path walks the frozen months, the closed ones awaiting the freeze, and a month
+    # that closed at today's close, whose sessions the record gives as `closed_leg` (S286):
+    # without them the 31 Dec 2026 night read December as one step and 226 sessions for 2026.
+    path_months = {**months, **pending}
+    replay_s, replay_b = record.get("equity_curve"), record.get("benchmark")
+    leg = live_meta.get("closed_leg")
+    if isinstance(leg, pd.DataFrame) and not leg.empty and live_period_key and pd.notna(live_s):
+        path_months[live_period_key] = {"strategy": float(live_s),
+                                        "benchmark": float(live_b) if pd.notna(live_b) else None}
+        replay_s = _extend_curve(replay_s, leg.get("strategy"))
+        replay_b = _extend_curve(replay_b, leg.get("benchmark"))
+    equity_daily = _daily_path(replay_s, path_months, "strategy", capital)
+    benchmark_daily = _daily_path(replay_b, path_months, "benchmark", capital)
     closed = record.get("closed_trades")
     tradebook = record.get("tradebook")
     return {

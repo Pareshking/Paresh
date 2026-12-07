@@ -1,4 +1,4 @@
-"""S272: a renamed stock's old ticker is read from its new one once Screener files it there.
+"""S272: a renamed stock's two tickers are joined once Screener files it under both.
 
 From 1 Dec 2026 Screener's id map carried SHUKRAMED as well as SHUKRAPHAR (one company, id
 2733), so the sync wrote the company's prices under SHUKRAMED and SHUKRAPHAR, which the Nano
@@ -85,6 +85,34 @@ def test_a_ticker_no_list_reads_is_not_filled(monkeypatch):
     old, new, _ = _series()
     frames = ps.from_screener(_store(old, new))
     assert frames.close["OLD"].iloc[-3:].isna().all()
+
+
+def test_the_new_ticker_is_the_old_ones_history_then_its_own(monkeypatch):
+    """S227, owner 6 Dec 2026 ("let's do it now only"): the list reads the stock under the new ticker. Its
+    series is the old ticker's rows up to that one's last print, then its own: the same splice as S272's,
+    so the rename moves no figure. On 28 Nov 2025 SHUKRAMED's row read 2,176,158 shares where BSE's
+    bhavcopy and SHUKRAPHAR read 291,105 (close 38.68 on all three)."""
+    monkeypatch.setattr(nse_identity, "screener_renames", lambda present, **_: {"OLD": "NEW"})
+    monkeypatch.setattr(ps, "_aliased_tickers", lambda: {"NEW"})
+    old, new, price = _series()
+    new[-30] = np.nan                     # a hole inside the new ticker's own run
+    store = _store(old, new)
+    store.loc[DAYS[-20], ("NEW", "Volume")] = 999.0      # a common session whose volume disagrees
+    before = store.copy()
+    frames = ps.from_screener(store)
+    assert frames.close["NEW"].tolist() == pytest.approx(price.tolist())
+    assert frames.volume["NEW"].iloc[:-3].eq(10.0).all()        # the old ticker's rows, the 999 included
+    assert frames.volume["NEW"].iloc[-3:].eq(20.0).all()        # its own after the old one's last print
+    assert frames.close["OLD"].iloc[-3:].isna().all()           # the old ticker is left as it is
+    pd.testing.assert_frame_equal(store, before)
+
+
+def test_the_new_ticker_is_not_filled_from_a_pair_that_disagrees(monkeypatch):
+    monkeypatch.setattr(nse_identity, "screener_renames", lambda present, **_: {"OLD": "NEW"})
+    monkeypatch.setattr(ps, "_aliased_tickers", lambda: {"NEW"})
+    old, new, _ = _series()
+    frames = ps.from_screener(_store(old, new * 1.05))
+    assert frames.close["NEW"].iloc[:-60].isna().all()
 
 
 def test_screener_renames_needs_nse_rename_and_one_screener_id(tmp_path, monkeypatch):

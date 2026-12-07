@@ -274,8 +274,9 @@ ALIAS_MAX_DIFF = 0.005
 
 
 def _aliased_tickers() -> set[str]:
-    """The old tickers a list reads a renamed stock's prices under: nse_identity.price_tickers over
-    Nano Cap's month-end lists, the only lists it serves (S227). Empty when they cannot be read."""
+    """The tickers a list reads a renamed stock's prices under: nse_identity.price_tickers over Nano
+    Cap's month-end lists, the only lists it serves (S227: SHUKRAMED from 6 Dec 2026, SHUKRAPHAR
+    before). Empty when they cannot be read."""
     try:
         from src.engine import systems
         history = systems.nano_history() or {}
@@ -286,17 +287,25 @@ def _aliased_tickers() -> set[str]:
 
 
 def read_renamed(close: pd.DataFrame, volume: pd.DataFrame | None, aliased=None) -> list[str]:
-    """Fill, in place, each renamed stock's old ticker after its last print from its new ticker.
+    """Join, in place, a renamed stock's two tickers under the one its list reads it under.
 
-    The ranking, the book and the deep history read a renamed stock under its old ticker until
-    its rename (nse_identity.price_tickers, S227). When Screener's id map carries the new ticker
-    too, the sync writes the company's prices under the new one and the old ticker stops: SHUKRAPHAR
-    was ranked and valued at its 30 Nov 2026 close for three sessions while SHUKRAMED, the same
-    company, went on to 85.26 (S272; owner, 4 Dec 2026: "Alias now"). Only rows after the old
-    ticker's last print are read, and only when the two agree wherever both have a close; a pair
-    that disagrees is left as it is, so the stock is carried and flagged (pipeline.carried_symbols).
-    `close` and `volume` are from_screener's own frames, never the shared store. Returns the
-    old tickers filled.
+    When Screener's id map carries NSE's new ticker too, the sync writes the company's prices under
+    the new one and the old ticker stops at its last print (S272: SHUKRAPHAR stopped at its 30 Nov
+    2026 close while SHUKRAMED, the same company, went on). nse_identity.price_tickers names the
+    ticker the lists read it under:
+
+    - the new one (S227, owner 6 Dec 2026: "let's do it now only");
+    - the old one (S272; owner, 4 Dec 2026: "Alias now").
+
+    Either way the joined series is the same splice: the old ticker's rows up to its last print, the
+    new ticker's after. SHUKRAMED's own rows miss 39 of SHUKRAPHAR's closes (store of 5 Dec 2026),
+    and on 28 Nov 2025, where the closes agree, its volume read 2,176,158 shares; BSE's bhavcopy
+    (Shukra, code 524632; NSE listed the stock only on 14 Aug 2026) and SHUKRAPHAR's row read
+    291,105. So the history Screener filed under the old ticker stands.
+
+    Only when the two agree wherever both have a close; a pair that disagrees is left as it is, so
+    the stock is carried and flagged (pipeline.carried_symbols). `close` and `volume` are
+    from_screener's own frames, never the shared store. Returns the tickers filled.
 
     Only a ticker a list still reads its stock under is filled (`aliased`, by default
     _aliased_tickers). HEG (HEGAM from 22 Sep 2026) and ICICIPRULI (ICICILIFE from 23 Oct) stop
@@ -310,9 +319,10 @@ def read_renamed(close: pd.DataFrame, volume: pd.DataFrame | None, aliased=None)
     pairs = nse_identity.screener_renames(close.columns)
     if pairs:
         keep = _aliased_tickers() if aliased is None else set(aliased)
-        pairs = {old: new for old, new in pairs.items() if old in keep}
+        pairs = {old: new for old, new in pairs.items() if old in keep or new in keep}
     for old, new in pairs.items():
-        a, b = close[old], close[new]
+        target, source = (new, old) if new in keep and old not in keep else (old, new)
+        a, b = close[target], close[source]
         last = a.last_valid_index()
         both = a.notna() & b.notna()
         if last is None or int(both.sum()) < ALIAS_MIN_OVERLAP:
@@ -320,18 +330,21 @@ def read_renamed(close: pd.DataFrame, volume: pd.DataFrame | None, aliased=None)
         diff = float((a[both] / b[both] - 1.0).abs().max())
         if not diff <= ALIAS_MAX_DIFF:
             logger.warning("%s and %s disagree by up to %.2f%% on %d common sessions; %s not read from %s.",
-                           old, new, diff * 100, int(both.sum()), old, new)
-            metrics.note("price_alias_refused", f"{old}<-{new}")
+                           target, source, diff * 100, int(both.sum()), target, source)
+            metrics.note("price_alias_refused", f"{target}<-{source}")
             continue
-        after = (close.index > last) & b.notna().to_numpy()
-        if not after.any():
+        # The splice: the old ticker's rows up to its last print, the new ticker's after.
+        if target == old:
+            rows = (a.isna() & b.notna() & (close.index > last)).to_numpy()
+        else:
+            rows = b.notna().to_numpy()
+        if not rows.any():
             continue
-        close.loc[after, old] = b[after]
-        if volume is not None and old in volume.columns and new in volume.columns:
-            volume.loc[after, old] = volume.loc[after, new]
-        filled.append(old)
-        logger.info("%s read from %s after %s: %d session(s), same Screener company.",
-                    old, new, pd.Timestamp(last).date(), int(after.sum()))
+        close.loc[rows, target] = b[rows]
+        if volume is not None and target in volume.columns and source in volume.columns:
+            volume.loc[rows, target] = volume.loc[rows, source]
+        filled.append(target)
+        logger.info("%s read from %s: %d session(s), same Screener company.", target, source, int(rows.sum()))
     if filled:
         metrics.note("price_alias_filled", ",".join(filled))
     return filled

@@ -47,41 +47,79 @@ def _horizon_months() -> str:
     return ", ".join(str(m) for m in PERIODS[:-1]) + f" and {PERIODS[-1]}"
 
 
+def _changed_on(changes: pd.DataFrame, old: str, new: str) -> str:
+    """The day NSE changed `old` to `new` ("20 Nov 2026"), from its symbol-change list; "" when not listed."""
+    hit = changes[(changes["old"] == old) & (changes["new"] == new)]
+    when = hit["date"].iloc[-1] if len(hit) and pd.notna(hit["date"].iloc[-1]) else None
+    return f"{when.day} {when:%b %Y}" if when is not None else ""
+
+
 @functools.lru_cache(maxsize=8)
 def renamed_on_nse(ranked: frozenset[str]) -> dict[str, tuple[str, str]]:
-    """{new ticker: (the ticker the ranking files it under, the day NSE changed it)} for ranked stocks NSE
-    has renamed since their list was built (S227: SHUKRAPHAR -> SHUKRAMED, 20 Nov 2026). Display only:
-    the ranking, its prices and the model book keep the old ticker until the list is rebuilt (owner,
-    25 Nov 2026: "Redirect now, rename in Jan")."""
+    """{new ticker: (the old ticker the ranking files it under, the day NSE changed it)} for ranked stocks NSE
+    has renamed while their prices are still filed under the old ticker (nse_identity.price_tickers' second
+    case; S227 read SHUKRAMED so from 1 to 6 Dec 2026). Display only."""
     from src.loaders import nse_identity as ni
     try:
         renames = ni.auto_renames(set(ranked))
         changes = ni.symbol_changes()
     except Exception:  # a missing reference file: no redirect, never an error on the page
         return {}
-    out = {}
-    for old, a in renames.items():
-        new = a["new_symbol"]
-        if new in ranked:
-            continue
-        hit = changes[(changes["old"] == old) & (changes["new"] == new)]
-        when = hit["date"].iloc[-1] if len(hit) and pd.notna(hit["date"].iloc[-1]) else None
-        out[new] = (old, f"{when.day} {when:%b %Y}" if when is not None else "")
-    return out
+    return {a["new_symbol"]: (old, _changed_on(changes, old, a["new_symbol"]))
+            for old, a in renames.items() if a["new_symbol"] not in ranked}
 
 
-def renamed_elsewhere(symbol: str, others: dict | None) -> tuple[str, str, list] | None:
-    """(the ticker another system files it under, the day NSE changed it, that system's hits) for a new
-    ticker that only another system's ranking holds, under the old one (S236: SHUKRAMED read "in none of
-    the systems' lists" on the 750 while the > ₹2,000 Cr list ranked it 1st as SHUKRAPHAR)."""
-    from src.ui import watchlist_lines as wl
+@functools.lru_cache(maxsize=8)
+def renamed_from_nse(ranked: frozenset[str], since: pd.Timestamp) -> dict[str, tuple[str, str]]:
+    """{old ticker: (the new ticker the ranking files it under, the day NSE changed it)} for ranked stocks NSE
+    renamed on or after `since` (S227, owner 6 Dec 2026: "let's do it now only": SHUKRAPHAR is ranked as
+    SHUKRAMED, and a search for the old ticker opens the stock). From NSE's dated symbol-change list only, so
+    a ranked stock's tickers of years ago are not offered. Display only."""
+    from src.loaders import nse_identity as ni
+    try:
+        changes = ni.symbol_changes()
+    except Exception:  # a missing reference file: no redirect, never an error on the page
+        return {}
+    recent = changes[(changes["date"] >= since) & changes["new"].isin(ranked) & ~changes["old"].isin(ranked)]
+    return {r.old: (r.new, _changed_on(changes, r.old, r.new)) for r in recent.itertuples()}
+
+
+def rename_window() -> pd.Timestamp:
+    """How far back renamed_from_nse looks: a year, as the search's recent listings do (S236 F18)."""
+    from src.core.market_time import ist_today
+    return pd.Timestamp(ist_today()) - pd.DateOffset(years=1)
+
+
+def renamed_to(symbol: str, ranked: frozenset[str]) -> tuple[str, str, str] | None:
+    """(old ticker, new ticker, the day NSE changed it) for a ticker the ranking holds under its other name,
+    either way round (S227), or None."""
+    key = str(symbol).upper()
+    hit = renamed_on_nse(ranked).get(key)
+    if hit:
+        return hit[0], key, hit[1]
+    hit = renamed_from_nse(ranked, rename_window()).get(key)
+    return (key, hit[0], hit[1]) if hit else None
+
+
+def rename_words(old: str, new: str, when: str, filed_under: str) -> str:
+    """The stock page's line for a ticker NSE changed: "NSE changed the symbol from SHUKRAPHAR to SHUKRAMED on
+    20 Nov 2026." It adds which ticker the ranking files it under only when that is the old one."""
+    line = f"NSE changed the symbol from {old} to {new}" + (f" on {when}" if when else "")
+    return line + ("." if filed_under == new else f"; the ranking files it under {old}.")
+
+
+def renamed_elsewhere(symbol: str, others: dict | None) -> tuple[str, str, str, list] | None:
+    """(old ticker, new ticker, the day NSE changed it, that system's hits) for a ticker that only another
+    system's ranking holds, under its other name (S236: SHUKRAMED read "in none of the systems' lists" on the
+    750 while the > ₹2,000 Cr list ranked it 1st as SHUKRAPHAR)."""
     pool = frozenset(str(x).upper() for f in (others or {}).values()
                      if f is not None and "Symbol" in f for x in f["Symbol"])
-    hit = renamed_on_nse(pool).get(str(symbol).upper()) if pool else None
+    hit = renamed_to(symbol, pool) if pool else None
     if not hit:
         return None
-    hits = wl.ranks_elsewhere(hit[0], others)
-    return (hit[0], hit[1], hits) if hits else None
+    old, new, when = hit
+    hits = wl.ranks_elsewhere(new if str(symbol).upper() == old else old, others)
+    return (old, new, when, hits) if hits else None
 
 
 def num(v) -> float | None:

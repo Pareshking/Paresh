@@ -401,11 +401,15 @@ def render_ranking_view(
         f"[STOCK] {sym} — {ind}" for sym, ind in zip(_symbols, _industries)
     ]
 
-    # A stock NSE has renamed since the list was built is found under its new ticker too (S227).
+    # A stock NSE renamed is found under its other ticker too (S227): the new one while the ranking files it
+    # under the old, the old one for a year once it files it under the new (SHUKRAPHAR, owner 6 Dec 2026).
     from src.ui import stock_lines as _sl
     _ind = dict(zip(_symbols, _industries))
+    _ranked = frozenset(map(str, _symbols))
     stock_opts += [f"[STOCK] {new} — {_ind.get(old, '')}"
-                   for new, (old, _d) in _sl.renamed_on_nse(frozenset(map(str, _symbols))).items()]
+                   for new, (old, _d) in _sl.renamed_on_nse(_ranked).items()]
+    stock_opts += [f"[STOCK] {old} — {_ind.get(new, '')}"
+                   for old, (new, _d) in _sl.renamed_from_nse(_ranked, _sl.rename_window()).items()]
     # A stock NSE listed in the last year and the ranking does not hold yet opens its page, which says it is too
     # new to rank (S236 F18: HEGRAPHITE, listed 27 Nov, gave "No results").
     stock_opts += [f"[STOCK] {sym} — listed {day:%-d %b %Y}" for sym, day in _new_listings().items()

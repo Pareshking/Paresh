@@ -346,8 +346,8 @@ method, the numbers and the explanation are in `docs/DATA_CORRECTNESS.md`
 
 ### NSE-only gaps filled from BSE (owner, 7 Oct 2026, S38)
 
-The build fills a stretch of 5+ sessions NSE has no row for with BSE's close
-where BSE traded the same company (`src/loaders/bse_fill.py`). The rule:
+The build fills a stretch of 1+ sessions NSE has no row for with BSE's close
+where BSE traded the same company (`src/loaders/bse_fill.py`; 5+ until 7 Dec 2026, S276). The rule:
 
 - **Raw space.** BSE's closes go into NSE's raw closes before any action is
   confirmed or applied, so every factor (and `notes.json` correction) reaches the
@@ -373,6 +373,21 @@ build writes `bse_fill_cells.csv` and `bse_fill_gaps.csv`; the audit step adds
 2023 - 17 Apr 2026 among them), 387 refused; 98.6% of the filled cells a
 reference covers are within 2% of one. Numbers and the refusals:
 `docs/DATA_CORRECTNESS.md` section 6.
+
+S276 (owner, 7 Dec 2026: "We should and we must fill all those holes, Now"):
+
+- **Short gaps.** Gaps of 1 to 4 sessions are filled by the same rule: 1,270 more cells, 2008 - 2025, none changed.
+  A reference that repeats its own previous close on a filled day, while ours moved more than 2%, is not counted
+  by `verify_bse_fill.py` (Yahoo carries a close forward on a day it had no trade).
+- **Stock-days Pd leaves out.** NSE's PR bundle (`Pd<ddmmyy>.csv`) can leave out a stock its full bhavcopy lists
+  traded (five Next 50 leavers on 28 Mar 2025). The collector reads the same day's full bhavcopy
+  (`nse_bundle.fetch_full_bhavcopy`, UDiFF) and adds those rows to `prices_daily` with mkt "F"; when the full file
+  cannot be read the day is published from Pd alone, with a warning. The seven past ones (2008 to Dec 2026) are in
+  `data/nse_prices/full_extra.parquet`, written by `scripts/nse_full_extra.py`; the long build adds them
+  (`nse_bundle.with_full_extra`, only on a session it holds and for a stock with no row that day), and
+  `sync_nse_prices.py --fill-holes` fills the two-year closes' empty cells inside each column from the raw pack and
+  this file, never changing a stored close. The fill runs by hand in `nse_prices_backfill.yml`, gated by the parity
+  check. Numbers: `docs/DATA_CORRECTNESS.md` sections 5 and 6.
 
 ### Dividends: only the large ones are adjusted
 

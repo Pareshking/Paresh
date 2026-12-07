@@ -133,11 +133,23 @@ PENDING_ALIASES: set = set()   # ICICIPRULI -> ICICILIFE aliased 24 Nov 2026 (ow
 
 
 def _known_renames() -> dict:
+    """The record the nightly script itself reads for id twins and membership (one function, so this test and
+    the script cannot disagree again: S227, 6 Dec 2026)."""
     import json
 
-    from src.loaders.nse_identity import auto_renames
+    from scripts.check_symbol_changes import _record_renames
     ledger = json.loads((_REPO / "data/nse_prices/notes.json").read_text()).get("renames", {})
-    return {**auto_renames(), **ledger}
+    return _record_renames(ledger)
+
+
+def test_an_id_twin_whose_old_ticker_is_not_in_nses_file_is_explained_by_nses_record():
+    """SHUKRAPHAR is priced by Screener only, so NSE's long file has no column for it; the nightly check
+    still finds NSE's rename to SHUKRAMED (20 Nov 2026) and reports the pair as explained."""
+    import json
+    ids = json.loads((_REPO / "data/screener_company_ids.json").read_text())["ids"]
+    if not (ids.get("SHUKRAPHAR") and ids.get("SHUKRAPHAR") == ids.get("SHUKRAMED")):
+        pytest.skip("the id map no longer carries both tickers")
+    assert _rename_between("SHUKRAMED", "SHUKRAPHAR", _known_renames()) == ("SHUKRAPHAR", "SHUKRAMED")
 
 
 def test_every_committed_screener_id_twin_is_a_joined_rename():

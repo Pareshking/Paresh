@@ -75,10 +75,11 @@ jobs:
   alert:
     # Scheduled runs, and runs chained off another workflow (workflow_run):
     # both happen with nobody watching. A dispatch by hand has a person looking
-    # at it. Pushes to main of Production QA and Full Validation alert too
-    # (S225 (5)): merges are made without the owner once CI is green (owner,
-    # 23 Nov 2026), and 33 Production QA push runs failed with no issue. The
-    # names match PUSH_WATCHED in scripts/alert_green_scan.py.
+    # at it. Pushes to main of Production QA, Full Validation and the R2
+    # recovery audit alert too (S225 (5), S288): merges are made without the
+    # owner once CI is green (owner, 23 Nov 2026), and 33 Production QA push
+    # runs failed with no issue. The names match PUSH_WATCHED in
+    # scripts/alert_green_scan.py.
     # A dispatch a workflow made alerts too (S264 K01-012): the catch-up
     # (screener_catchup.yml, scripts/data_catchup.py) starts the writers with
     # its own token while nobody watches, and GitHub names github-actions[bot]
@@ -92,7 +93,8 @@ jobs:
         github.event.workflow_run.triggering_actor.login == 'github-actions[bot]') ||
        (github.event.workflow_run.event == 'push' &&
         (github.event.workflow_run.name == 'V1 Production QA' ||
-         github.event.workflow_run.name == 'V1 Full Validation'))) &&
+         github.event.workflow_run.name == 'V1 Full Validation' ||
+         github.event.workflow_run.name == 'R2 recovery audit'))) &&
       (github.event.workflow_run.conclusion == 'failure' ||
        github.event.workflow_run.conclusion == 'timed_out' ||
        github.event.workflow_run.conclusion == 'cancelled')

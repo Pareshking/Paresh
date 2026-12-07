@@ -1,8 +1,10 @@
-"""S227, 1 Dec 2026: NSE's 30 Nov list names SHUKRAMED while its prices stay under SHUKRAPHAR.
+"""S227: a stock NSE renamed while on Nano Cap's lists is read under one ticker.
 
-Without the mapping the Nano ranking found no price for SHUKRAMED and the 1 Dec fill would have
-sold the held SHUKRAPHAR as "left the list". The list is read under the ticker its prices are
-filed under until the owner's January rename (S227: "Redirect now, rename in Jan").
+1 Dec 2026: NSE's 30 Nov list named SHUKRAMED while its prices stayed under SHUKRAPHAR, so the
+Nano ranking found no price for SHUKRAMED and the 1 Dec fill would have sold the held SHUKRAPHAR
+as "left the list"; the new ticker was read under the old. Once Screener's id map carried
+SHUKRAMED too (same company, S272), the owner had the rename done at once (6 Dec 2026: "let's do
+it now only"): every list, the old months' included, is read under SHUKRAMED.
 """
 from __future__ import annotations
 
@@ -32,22 +34,31 @@ def test_no_mapping_when_the_old_ticker_has_no_prices(tmp_path):
     assert ni.price_tickers({"NEWCO"}, ids_path=ids, renames=RENAMES) == {}
 
 
+def test_same_screener_company_reads_the_old_list_name_under_the_new_ticker(tmp_path):
+    ids = tmp_path / "ids.json"
+    ids.write_text(json.dumps({"ids": {"OLDCO": 1, "NEWCO": 1}}))
+    got = ni.price_tickers({"OLDCO", "NEWCO"}, ids_path=ids, renames=RENAMES)
+    assert list(got) == ["OLDCO"] and got["OLDCO"]["new_symbol"] == "NEWCO"
+    # Only the new ticker on the lists: it is read as itself, nothing to map.
+    assert ni.price_tickers({"NEWCO"}, ids_path=ids, renames=RENAMES) == {}
+
+
 # The two checks below read the committed Nano lists (data/, rewritten nightly), so they carry the live_data mark.
-# They go red on purpose at the January rename (S227, owner 25 Nov 2026: "Redirect now, rename in Jan").
-JAN_RENAME = "S227: read under SHUKRAPHAR, the ticker its prices are filed under, until the January rename moves its history to SHUKRAMED; at that rename this check is replaced, not loosened"
+RENAMED = "S227, owner 6 Dec 2026 (\"let's do it now only\"): SHUKRAPHAR is read as SHUKRAMED in every month"
 
 
 @pytest.mark.live_data
-def test_the_committed_nano_lists_keep_shukraphar_ranked():
+def test_the_committed_nano_lists_read_shukraphar_as_shukramed():
     h = systems.nano_history()
-    assert h["aliases"].get("SHUKRAMED", {}).get("new_symbol") == "SHUKRAPHAR", JAN_RENAME
+    assert h["aliases"].get("SHUKRAPHAR", {}).get("new_symbol") == "SHUKRAMED", RENAMED
+    assert "SHUKRAMED" not in h["aliases"], RENAMED
     for day in (dt.date(2026, 10, 30), dt.date(2026, 11, 30), dt.date(2026, 12, 1)):
         m = members_on(h, day, canonical=True)
-        assert "SHUKRAPHAR" in m and "SHUKRAMED" not in m, (day, JAN_RENAME)
+        assert "SHUKRAMED" in m and "SHUKRAPHAR" not in m, (day, RENAMED)
 
 
 @pytest.mark.live_data
-def test_the_screener_list_reads_shukraphar():
+def test_the_screener_list_reads_shukramed():
     from src.loaders import extra_universe_loader as eul
     syms = set(eul.members()["Symbol"])
-    assert "SHUKRAPHAR" in syms and "SHUKRAMED" not in syms, JAN_RENAME
+    assert "SHUKRAMED" in syms and "SHUKRAPHAR" not in syms, RENAMED

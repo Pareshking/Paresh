@@ -724,7 +724,7 @@ def _why_benchmark(f: dict, sm) -> str:
            + ("Nifty Total Market’s closes could not be read for this run, so it is not shown in section 3 or 4."
               if f.get("indices_unread") else
               f"Nifty Total Market is beside it from {bp.TOTAL_MARKET_FROM} in section 3"
-              + (f" and from {f['tm_window_from']:%b %Y} in section 4." if f.get("tm_window_from") is not None else ".")))
+              + (f" and from {_d(f['tm_window_from'])} in section 4." if f.get("tm_window_from") is not None else ".")))
     if f.get("bm_late") is not None and f.get("uidx_name"):
         out += (f" The {e(f['uidx_name'])}’s closes in NSE’s file start on {_d(f['bm_late'])}, after this run’s first fill, "
                 "so the headline is against the Nifty 500; the universe’s own index is beside it in section 3.")
@@ -1023,6 +1023,14 @@ def section_depends(f: dict) -> list:
     return parts + ["</div>", END]
 
 
+def _reference_row(tu: dict, start, end) -> tuple:
+    """The rule on the Total Market universe, from the weekly reference file (rebuilt on Sundays). For up to a week after
+    a month's close it ends a month before the block's other rows; the row then says its own days (5 Dec 2026)."""
+    a, b = pd.Timestamp(tu["from"]), pd.Timestamp(tu["to"])
+    days = "" if (a, b) == (pd.Timestamp(start), pd.Timestamp(end)) else f" ({_d(a)} – {_d(b)})"
+    return (f"This rule, Nifty Total Market{days}", tu["rule"][0], tu["rule"][1])
+
+
 def _windows_cover_max_drawdown(f: dict) -> bool:
     """Whether every comparison window starts on or before the rule's max drawdown's peak (S203 bt.dep.4)."""
     falls, starts = f.get("falls") or [], f.get("windows_from") or []
@@ -1248,7 +1256,7 @@ def gather(res: dict, s: dict, h: dict, bench: pd.Series, default: bool) -> dict
             items = [(f"This rule, {h['name']}", *w["rule"])]
             tu = (ref or {}).get("total_market_universe")
             if tu and key != bp.TOTAL_MARKET:
-                items.append(("This rule, Nifty Total Market", tu["rule"][0], tu["rule"][1]))
+                items.append(_reference_row(tu, w["from"], w["to"]))
             items += [("Nifty Total Market", *w["tm"]), ("Nifty 500", *w["n500"])]
             alts.append(("Since Nifty Total Market went live", f"{_d(w['from'])} – {_d(w['to'])}", items))
 

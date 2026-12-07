@@ -32,6 +32,8 @@ def test_nifty1000_is_recorded_but_not_in_the_ranked_lists():
 def test_recorded_list_is_written_and_kept_out_of_the_ranked_sync_result(tmp_path, monkeypatch):
     path = tmp_path / "ind_nifty1000_list.csv"
     monkeypatch.setattr(il, "RECORDED_INDICES_LOCAL", {"NIFTY 1000": str(path)})
+    # The Nifty 1000 alone: the Nifty 500 is recorded too since S290, and this test reads the 1000's write.
+    monkeypatch.setattr(il, "RECORDED_INDICES_URLS", {"NIFTY 1000": config.RECORDED_INDICES_URLS["NIFTY 1000"]})
     monkeypatch.setattr(il, "_download_index_csv", lambda *a, **k: _csv(1000))
     results = {"downloaded": {}, "errors": {}}
     il._sync_recorded_indices(results)
@@ -44,6 +46,8 @@ def test_a_short_or_failed_download_keeps_the_committed_list(tmp_path, monkeypat
     path = tmp_path / "ind_nifty1000_list.csv"
     path.write_text(_csv(1000))
     monkeypatch.setattr(il, "RECORDED_INDICES_LOCAL", {"NIFTY 1000": str(path)})
+    # The Nifty 1000 alone: the Nifty 500 is recorded too since S290, and this test reads the 1000's write.
+    monkeypatch.setattr(il, "RECORDED_INDICES_URLS", {"NIFTY 1000": config.RECORDED_INDICES_URLS["NIFTY 1000"]})
     for body in (_csv(400), None):
         monkeypatch.setattr(il, "_download_index_csv", lambda *a, _b=body, **k: _b)
         results = {"downloaded": {}, "errors": {}}

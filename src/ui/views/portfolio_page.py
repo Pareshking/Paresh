@@ -906,6 +906,9 @@ def section_equity(p: Page) -> list:
                             f'<td class="dh-num">{_fmt.fixed(r.market_vol, 1)}%</td><td class="dh-num">{_fmt.fixed(r.beta, 2)}</td>'
                             f'<td class="dh-num">{_fmt.fixed(r.tracking, 1)}%</td></tr>'
                             for r in risks) + "</tbody></table></div>")
+        same = pr.same_sessions(risks)   # S284 item 4 B (owner, 6 Dec 2026): identical rows say why
+        if same:
+            rtable += f'<p class="dh-note">{e(same)}</p>'
     return pf_sec([pf_head("pf-eq", "Equity, drawdown & risk", f"₹100 on {_start(p):%-d %b}, daily"),
                  (Chart("growth", spec, {"label": "Growth of ₹100: the book, Nifty500 Momentum 50 and Nifty Total Market"})
                   if len(spec["dates"]) > 1 else   # a system's first days (Nifty 1000, Nov 2026): one point draws no line

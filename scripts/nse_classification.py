@@ -164,7 +164,7 @@ def universe(lists: dict[str, str] = LISTS, tv_file: str = TV_FILE) -> dict[str,
 
 def list_symbols(lists: dict[str, str] = LISTS) -> dict[str, str]:
     """{symbol: company name} for the momentum lists' stocks, and the ticker each one's prices are filed under
-    where NSE renamed it (nse_identity.price_tickers: SHUKRAMED's are under SHUKRAPHAR, S227). These are the
+    where NSE renamed it (nse_identity.price_tickers, S227: SHUKRAPHAR's are read under SHUKRAMED). These are the
     names a ranking, a book and its sector cap read."""
     names = universe(lists, tv_file="")
     try:

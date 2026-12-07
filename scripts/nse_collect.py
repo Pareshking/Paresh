@@ -184,15 +184,43 @@ def publish_tables(tables: dict[str, pd.DataFrame], day: date, workdir: Path,
     return done
 
 
+def with_full_rows(prices: pd.DataFrame, day: date, fetch_full, log=print) -> tuple[pd.DataFrame, int | None]:
+    """(Pd's rows plus the rows NSE's full bhavcopy has and Pd left out, how many were added; None when the full
+    file could not be read). S276: Pd280325.csv left out ATGL, BHEL, IRCTC, NHPC and UNIONBANK, which traded that
+    day (BHEL closed at 216.43 in the full file). The added rows carry MKT "F" (nse_bundle.FULL_MKT); Pd's own rows
+    are never replaced. The full file is extra: when it cannot be read the day is still published from Pd alone,
+    with a warning naming it, and scripts/nse_full_extra.py can add it to the committed extras later."""
+    try:
+        body = fetch_full(day)
+        full = nse_bundle.parse_full_bhavcopy(body, day) if body is not None else None
+    except nse_bundle.NSEBlocked as exc:
+        log(f"::warning::NSE_FULL {day}: refused ({exc}); published from Pd alone")
+        return prices, None
+    except Exception as exc:                     # noqa: BLE001  the full file never fails the day
+        log(f"::warning::NSE_FULL {day}: {type(exc).__name__}: {exc}"[:300] + "; published from Pd alone")
+        return prices, None
+    if full is None or full.empty:
+        log(f"::warning::NSE_FULL {day}: no full bhavcopy; published from Pd alone")
+        return prices, None
+    extra = nse_bundle.missing_from_pd(prices, full)
+    if len(extra):
+        log(f"NSE_FULL {day}: {len(extra)} traded rows Pd left out, added as MKT F: "
+            + ", ".join(extra["symbol"].astype(str).head(12)) + (" ..." if len(extra) > 12 else ""))
+        prices = pd.concat([prices, extra.reindex(columns=prices.columns)], ignore_index=True)
+    return prices, int(len(extra))
+
+
 def collect(days: list[date], *, fetch, publish, workdir: Path,
             delay_s: float = DELAY_S, sleep=time.sleep, log=print,
             deadline: float | None = None, today: date | None = None,
-            clock=time.monotonic) -> dict:
+            clock=time.monotonic, fetch_full=None) -> dict:
     """Fetch, parse and publish each day. Stops at the first refusal, or once
     `deadline` (a `clock` reading) has passed. A day with no bundle a week or
-    more after it is published to nse/closed_days."""
+    more after it is published to nse/closed_days. With `fetch_full`, each day's
+    prices also get the traded rows NSE's full bhavcopy has and Pd left out
+    (with_full_rows, S276)."""
     stats = {"published": [], "absent": [], "failed": [], "blocked": False,
-             "closed": [], "out_of_time": False}
+             "closed": [], "out_of_time": False, "full_added": 0, "full_unread": []}
     for i, day in enumerate(days):
         if deadline is not None and clock() >= deadline:
             log(f"NSE_TIME budget spent; {len(days) - i} days left for the next run")
@@ -234,6 +262,13 @@ def collect(days: list[date], *, fetch, publish, workdir: Path,
             log(f"NO_PRICES {day}: bundle has {sorted(files)}")
             stats["failed"].append(day)
             continue
+        if fetch_full is not None:
+            sleep(delay_s)
+            tables["prices"], added = with_full_rows(tables["prices"], day, fetch_full, log)
+            if added is None:
+                stats["full_unread"].append(day)
+            else:
+                stats["full_added"] += added
         sent = publish_tables(tables, day, workdir, publish)
         log(f"NSE_DAY {day} " + " ".join(f"{k}={len(tables[k])}" for k in sorted(tables))
             + f" published={','.join(sent)}")
@@ -322,6 +357,8 @@ def main(argv: list[str] | None = None) -> int:
                     help="YYYY-MM-DD days to collect if R2 lacks them, space- or "
                          "comma-separated; weekend special sessions included "
                          "(a Budget Sunday, a muhurat session)")
+    ap.add_argument("--no-full", action="store_true",
+                    help="publish Pd's rows alone, without the full bhavcopy's (S276)")
     args = ap.parse_args(argv)
 
     session = _StatusSession(requests.Session())
@@ -384,12 +421,18 @@ def main(argv: list[str] | None = None) -> int:
     with tempfile.TemporaryDirectory() as tmp:
         deadline = time.monotonic() + args.max_minutes * 60 if args.max_minutes else None
         stats = collect(days, fetch=fetch_checked, publish=publish, workdir=Path(tmp),
-                        delay_s=args.delay, deadline=deadline, today=today)
+                        delay_s=args.delay, deadline=deadline, today=today,
+                        fetch_full=None if args.no_full else
+                        (lambda d: nse_bundle.fetch_full_bhavcopy(d, session=session)))
         blocked = stats["blocked"]
         print(f"NSE_COLLECT published={len(stats['published'])} "
               f"absent={len(stats['absent'])} closed={len(stats['closed'])} "
               f"failed={len(stats['failed'])} "
-              f"blocked={int(blocked)}")
+              f"blocked={int(blocked)} full_added={stats.get('full_added', 0)} "
+              f"full_unread={len(stats.get('full_unread', []))}")
+        if stats.get("full_unread"):
+            print("  full bhavcopy not read (add with scripts/nse_full_extra.py): "
+                  + ", ".join(d.isoformat() for d in stats["full_unread"][:20]))
         if stats["absent"]:
             print("  no bundle: " + ", ".join(d.isoformat() for d in stats["absent"][:20]))
 

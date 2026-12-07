@@ -149,6 +149,17 @@ def _id_twins(ids: dict[str, str]) -> list[tuple[str, str, str]]:
     return out
 
 
+def _record_renames(ledger: dict) -> dict:
+    """Every rename NSE's records join (old ticker listed in NSE's long file or not), with the ledger's.
+
+    The id-twin and membership checks read this one. Their tickers come from the Screener id map and the
+    index lists, not from NSE's long file, so a stock Screener prices under its old ticker is not in the
+    file: SHUKRAPHAR -> SHUKRAMED (NSE, 20 Nov 2026) was reported as "no rename joins them" every night
+    from 5 Dec 2026 while the test of the committed map, which read the whole record, passed."""
+    from src.loaders.nse_identity import auto_renames
+    return {**auto_renames(), **ledger}
+
+
 def _rename_between(a: str, b: str, known: dict) -> tuple[str, str] | None:
     """(old, new) when the rename record joins the two symbols either way, else None."""
     if (known.get(a) or {}).get("new_symbol") == b:
@@ -223,7 +234,8 @@ def main() -> int:
     sys.path.insert(0, str(ROOT))
     from src.loaders.nse_identity import auto_renames
     auto = auto_renames(set(close.columns))
-    known = {**auto, **ledger}
+    known = {**auto, **ledger}          # handovers and twins in NSE's own file
+    record = _record_renames(ledger)    # id twins and membership: tickers outside the file too
 
     def joined(old: str, new: str) -> str | None:
         """How `old` is joined to `new`, or None."""
@@ -280,7 +292,7 @@ def main() -> int:
     print(f"\n{len(id_twins)} symbol pair(s) sharing a Screener company id "
           f"({SCREENER_IDS.relative_to(ROOT)})")
     for a, b, cid in id_twins:
-        r = _rename_between(a, b, known)
+        r = _rename_between(a, b, record)
         if r:
             print(f"  EXPLAINED id {cid}: {r[0]} -> {r[1]} is a rename NSE's record "
                   f"joins; {r[0]} is the dead old ticker.")
@@ -292,7 +304,7 @@ def main() -> int:
     unaliased = []
     if MEMBERSHIP.exists():
         history = json.loads(MEMBERSHIP.read_text(encoding="utf-8"))
-        unaliased = _unaliased_renames(history, known)
+        unaliased = _unaliased_renames(history, record)
         print(f"\n{len(unaliased)} rename(s) the membership record files as an exit "
               f"and an entry without an alias")
     for day, old, new in unaliased:

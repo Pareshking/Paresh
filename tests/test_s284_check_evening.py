@@ -244,6 +244,39 @@ def test_a_closed_year_is_not_so_far():
     assert "2026, so far" in labels
 
 
+
+# ── item 4, option B (owner, 6 Dec 2026): identical risk rows say why ─────────
+
+def test_launch_day_risk_rows_say_they_cover_the_same_sessions():
+    # The 750's record: money in on 31 Dec 2025. On the 31 Dec 2026 close all three windows run 1 Jan to 31 Dec 2026.
+    book = _book("2025-12-31", "2026-12-31")
+    market = book * 0.99
+    risks = pr.risk(book, market)
+    assert [r.label for r in risks] == ["Since 1 Jan 2026", "Last 12 months", "2026"]
+    assert len({(r.sessions, r.vol, r.beta) for r in risks}) == 1
+    assert pr.same_sessions(risks) == "Today these windows cover the same sessions (1 Jan to 31 Dec 2026), so they read the same."
+
+
+def test_no_line_when_the_windows_differ():
+    book = _book("2025-12-31", "2027-01-01")      # the next session: "Since" and the 12 months move on, 2026 stays
+    assert pr.same_sessions(pr.risk(book, book * 0.99)) == ""
+    book = _book("2025-12-31", "2026-12-30")      # before the year: one row, no table
+    assert pr.same_sessions(pr.risk(book, book * 0.99)) == ""
+
+
+def test_a_later_year_end_names_the_two_rows_that_match():
+    book = _book("2025-12-31", "2027-12-31")
+    risks = pr.risk(book, book * 0.99)
+    assert pr.same_sessions(risks) == ("Today the rows “Last 12 months” and “2027” cover the same sessions "
+                                       f"({risks[1].first:%-d %b} to 31 Dec 2027), so they read the same.")
+
+
+def test_the_line_sits_under_the_risk_table():
+    src = Path(pp.__file__).read_text(encoding="utf-8")
+    table = src.index("for r in risks) + \"</tbody></table></div>\")")
+    assert src.index("pr.same_sessions(risks)", table) - table < 300
+
+
 # ── (c) the month's labels and tense once it has closed ──────────────────────
 
 def test_month_tile_label_follows_the_month():

@@ -47,7 +47,7 @@ Safety, in order:
   differ and nothing happens. By hand, N is the count a person read. The
   weekly scheduled run passes its own plan's count from a step earlier, so
   there it catches only a publish between the two steps; what bounds a
-  scheduled run is --max-deletes SCHEDULED_MAX_DELETES (100): a larger plan
+  scheduled run is --max-deletes SCHEDULED_MAX_DELETES (250): a larger plan
   stops and waits for a person to dispatch it with the count.
 - Pointer first, then manifests, then payloads: a reader can never resolve a
   date whose payload is already gone.
@@ -193,8 +193,10 @@ PROTECTED_SUPERSEDED_ONLY: dict[str, str] = {
 # A scheduled run deletes at most this many keys; a larger plan waits for a
 # person to dispatch it with the count (owner, 2026-10-07). The weekly prune
 # deletes a handful (2 on 4 Oct). Raised to 100 (owner, 2 Dec 2026, S263 B4): weekly churn reached 68 and 74 keys
-# (22 and 29 Nov), so every Sunday run stopped and waited for a hand dispatch.
-SCHEDULED_MAX_DELETES = 100
+# (22 and 29 Nov), so every Sunday run stopped and waited for a hand dispatch. Raised to 250 (owner, 6 Dec 2026,
+# S287): 6 Dec's plan was 146 (four dates out of the long files' window, and older copies from days synced 2-3
+# times), so most five-session weeks would stop at 100 too.
+SCHEDULED_MAX_DELETES = 250
 
 
 def _protected(dataset: str) -> bool:

@@ -178,12 +178,18 @@ INDICES_LOCAL: Final[dict[str, str]] = {
 # union of INDICES_URLS). Nifty 1000 is the 750 plus 250 more, ~30 of which we
 # hold no prices for yet (owner, 21 Nov 2026; TODO S175). Its membership is
 # point in time only from the day we start recording it, so it starts now.
+# The Nifty 500 (S290, 7 Dec 2026; owner: "may be we don't have full universe of indices, let's do it now") is the
+# Backtest's default universe and the breadth history's. Its record was rebuilt from NSE's notices to the 30 Sep 2026
+# freeze and kept by hand after, so it missed HEGRAPHITE, 27 Nov - 4 Dec 2026, which NSE's list held; recorded
+# nightly from 8 Dec 2026, so the March 2027 review reaches it.
 RECORDED_INDICES_URLS: Final[dict[str, str]] = {
     "NIFTY 1000": "https://niftyindices.com/IndexConstituent/ind_nifty1000_list.csv",
+    "NIFTY 500": "https://niftyindices.com/IndexConstituent/ind_nifty500list.csv",
 }
 
 RECORDED_INDICES_LOCAL: Final[dict[str, str]] = {
     "NIFTY 1000": os.path.join(INDICES_DIR, "ind_nifty1000_list.csv"),
+    "NIFTY 500": os.path.join(INDICES_DIR, "ind_nifty500list.csv"),
 }
 
 SHORT_FORMS: Final[dict[str, str]] = {

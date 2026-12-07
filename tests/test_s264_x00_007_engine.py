@@ -107,17 +107,32 @@ def test_backtest_page_window_a_year_and_largest_fall():
 
 
 def test_backtest_page_window_start_edges():
-    """backtest_page.window: `start` is the first session on or after it; under a year the rate is None;
-    fewer than two sessions gives {}."""
+    """backtest_page.window: the window opens on the last session on or before `start` (S211), or on the curve's first
+    when `start` comes before it; under a year the rate is None; fewer than two sessions gives {}."""
     from src.engine import backtest_page as bp
 
     curve = _four_year_curve()
-    w = bp.window(curve, {}, "2020-06-01")
-    assert w["from"] == pd.Timestamp("2021-01-01")
+    w = bp.window(curve, {}, "2021-06-01")
+    assert w["from"] == pd.Timestamp("2021-01-01")       # not 2022-01-01, the first on or after
     assert w["rule"][1] == pytest.approx(-0.25)
-    short = bp.window(curve, {}, "2023-01-01")          # 365 days: under 365.25
+    assert bp.window(curve, {}, "2019-06-01")["from"] == pd.Timestamp("2020-01-01")
+    short = bp.window(curve, {}, "2023-06-01")          # opens 1 Jan 2023: 365 days, under 365.25
+    assert short["from"] == pd.Timestamp("2023-01-01")
     assert short["rule"][0] is None and short["rule"][1] == pytest.approx(0.0)
-    assert bp.window(curve, {}, "2023-06-01") == {}
+    assert bp.window(curve, {}, "2024-06-01") == {}      # opens on the last session: one session
+
+
+def test_backtest_page_window_opens_on_the_month_end_session():
+    """Nifty Total Market went live 14 Oct 2021; its window starts at the month's end, 31 Oct 2021, a Sunday. It opens on
+    Friday 29 Oct, the month's last session, as the reference row "This rule, Nifty Total Market" does, not on 1 Nov."""
+    from src.engine import backtest_page as bp
+
+    days = pd.to_datetime(["2021-10-28", "2021-10-29", "2021-11-01", "2021-11-02", "2022-11-02"])
+    curve = pd.Series([100.0, 101.0, 102.0, 103.0, 120.0], index=days)
+    tm = pd.Series([50.0, 50.5, 51.0, 51.5, 55.0], index=days)
+    w = bp.window(curve, {"tm": tm}, pd.Timestamp("2021-10-14") + pd.offsets.MonthEnd(0))
+    assert w["from"] == pd.Timestamp("2021-10-29")
+    assert w["rule"][0] == pytest.approx((120 / 101) ** (365.25 / 369) - 1)
 
 
 # ── book_exposure ───────────────────────────────────────────────────────────
@@ -653,3 +668,15 @@ def test_system_momentum_read(monkeypatch, tmp_path):
     assert sm.read("1000") is None
     assert sm.read("nano") is None
     assert sm.read("x") is None
+
+
+def test_the_reference_row_says_its_own_days_when_they_differ():
+    """The weekly reference ends a month behind the block for up to a week after a month's close (5 Dec 2026: to 30 Oct
+    under a block to 30 Nov); the row then names its days, and reads as before when they match."""
+    from src.ui.views import backtest_view as bv
+
+    tu = {"from": "2021-10-29", "to": "2026-10-30", "rule": [0.2349, -0.3798]}
+    lag = bv._reference_row(tu, pd.Timestamp("2021-10-29"), pd.Timestamp("2026-11-30"))
+    assert lag == ("This rule, Nifty Total Market (29 Oct 2021 – 30 Oct 2026)", 0.2349, -0.3798)
+    same = bv._reference_row(tu, pd.Timestamp("2021-10-29"), pd.Timestamp("2026-10-30"))
+    assert same[0] == "This rule, Nifty Total Market"

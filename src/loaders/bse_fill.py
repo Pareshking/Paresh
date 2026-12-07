@@ -45,7 +45,10 @@ import pandas as pd
 # "INE144J01": country, issuer, security type; nse_identity's, one definition (S264 C02-036).
 from src.loaders.nse_identity import ISSUER_PREFIX
 
-MIN_GAP = 5                 # sessions; the gap audit's own threshold
+# Sessions. Was 5, the gap audit's own threshold, never an owner number; 1 from 7 Dec 2026 (S276; owner: "We should
+# and we must fill all those holes, Now"): a one- to four-session NSE-only gap BSE traded through is filled by the
+# same rules as a long one (measured on the long file: 1,138 more gaps, 1,276 more cells).
+MIN_GAP = 1
 MIN_TRADED_SHARE = 0.5      # the gap audit's "NSE-only gap: BSE traded"
 TOLERANCE = 0.02            # price match and junction guard
 JUNCTION_DAYS = 3           # common days compared at each end

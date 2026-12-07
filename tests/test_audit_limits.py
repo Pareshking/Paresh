@@ -45,7 +45,7 @@ LONG = {
                            "after the ISIN history, not judged": 19},
         "calendar": {"dropped by the build (a holiday copy?)": 73},
     },
-    "bse_fill_verify.json": {"share_of_cells_with_a_reference": 0.9858, "outlier_cells": 42},
+    "bse_fill_verify.json": {"share_of_cells_with_a_reference": 0.9813, "outlier_cells": 71},
     "nse_long_report.json": {"unpriced": ["TRIVENIPT"],
                              "renames_not_joined": [f"{n}: why" for n in sorted(al.RENAMES_NOT_JOINED)]},
 }
@@ -81,7 +81,7 @@ def test_todays_history_audit_passes():
     ("raw_summary.json", ("calendar", "dropped by the build (a holiday copy?)"), 74),
     ("raw_summary.json", ("symbol_changes", "no ISIN history"), 141),
     ("raw_summary.json", ("symbol_changes", "ISIN changed"), 1),
-    ("bse_fill_verify.json", ("outlier_cells",), 43),
+    ("bse_fill_verify.json", ("outlier_cells",), 72),
     ("nse_long_report.json", ("unpriced",), ["TRIVENIPT", "NEWONE"]),
 ])
 def test_one_more_finding_than_the_baseline_fails(file, path, worse):

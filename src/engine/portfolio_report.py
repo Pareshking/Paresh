@@ -167,6 +167,8 @@ class Risk:
     market_vol: float
     beta: float
     tracking: float
+    first: pd.Timestamp | None = None   # the window's first and last return sessions (same_sessions)
+    last: pd.Timestamp | None = None
 
 
 def _risk(b: pd.Series, m: pd.Series, label: str) -> Risk | None:
@@ -177,7 +179,7 @@ def _risk(b: pd.Series, m: pd.Series, label: str) -> Risk | None:
     # Population SDs, ddof=0, as everywhere on the site (TODO S119); volatility is metrics' (S264 C05-005).
     beta = float(((x.b - x.b.mean()) * (x.m - x.m.mean())).mean() / x.m.var(ddof=0))
     return Risk(label, len(x), annual_volatility(x.b) * 100, annual_volatility(x.m) * 100,
-                beta, annual_volatility(x.b - x.m) * 100)
+                beta, annual_volatility(x.b - x.m) * 100, x.index[0], x.index[-1])
 
 
 # The fewest sessions of the book a risk figure is worked out from (the pages say so beside a "–").
@@ -207,6 +209,28 @@ def risk(book: pd.Series, market: pd.Series) -> list[Risk]:
             if yb.index[-1].year == y and len(yb) > 21:
                 out.append(_risk(yb, m.reindex(yb.index), str(y) + ("" if y < end.year or _closes_year(end) else ", so far")))
     return [r for r in out if r is not None]
+
+
+def same_sessions(risks: list[Risk]) -> str:
+    """One line under the risk table when two or more of its windows cover the same sessions, else "".
+
+    Owner, 6 Dec 2026 (S284 item 4, option B): on the 31 Dec 2026 close "Since 1 Jan 2026", "Last 12 months"
+    and "2026" all run 1 Jan to 31 Dec 2026 and show three identical rows, all of launch day; each later
+    31 Dec the last 12 months and the year match. Nothing is hidden: the rows stay, the line says why."""
+    groups: dict[tuple, list[Risk]] = {}
+    for r in risks:
+        if r.first is not None:
+            groups.setdefault((r.first, r.last, r.sessions), []).append(r)
+    same = next((g for g in groups.values() if len(g) > 1), None)
+    if same is None:
+        return ""
+    first, last = same[0].first, same[0].last
+    span = (f"{first:%-d %b} to {last:%-d %b %Y}" if first.year == last.year
+            else f"{first:%-d %b %Y} to {last:%-d %b %Y}")
+    if len(same) == len(risks):
+        return f"Today these windows cover the same sessions ({span}), so they read the same."
+    names = " and ".join(f"“{r.label}”" for r in same)
+    return f"Today the rows {names} cover the same sessions ({span}), so they read the same."
 
 
 def has_year(book: pd.Series) -> bool:

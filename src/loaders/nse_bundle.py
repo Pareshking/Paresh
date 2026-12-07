@@ -26,6 +26,7 @@ import io
 import re
 import zipfile
 from datetime import date
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -235,6 +236,135 @@ def parse_prices(body: bytes, day: date) -> pd.DataFrame:
     }, index=raw.index)
     out = out[(out["symbol"] != "") | (out["security"] != "")]
     return out[PRICE_COLUMNS].reset_index(drop=True)
+
+
+# ── NSE's full bhavcopy: the stocks Pd leaves out (S276) ─────────────────────
+
+# Pd<ddmmyy>.csv is not the whole day. Pd280325.csv left out the five stocks that left the Nifty Next 50 that
+# day (ATGL, BHEL, IRCTC, NHPC, UNIONBANK; BHEL closed 216.43 in sec_bhavdata_full_28032025.csv) and listed the
+# five entrants twice, so the long file and the two-year closes had no price for them (TODO S276). NSE's full
+# CM bhavcopy lists every security that traded: the old cm<DD><MON><YYYY>bhav.csv.zip until 5 Jul 2024, the
+# UDiFF file from 8 Jul 2024 (NSE moved every bhavcopy to UDiFF that day).
+FULL_URL_CM = ("https://nsearchives.nseindia.com/content/historical/EQUITIES/{yyyy}/{mon}/"
+               "cm{dd}{mon}{yyyy}bhav.csv.zip")
+FULL_URL_UDIFF = "https://nsearchives.nseindia.com/content/cm/BhavCopy_NSE_CM_0_0_0_{yyyymmdd}_F_0000.csv.zip"
+UDIFF_FROM = date(2024, 7, 8)
+# A row taken from the full bhavcopy carries MKT "F" (Pd's own rows read "N", index rows "Y"), so a price that
+# did not come from Pd can always be told apart.
+FULL_MKT = "F"
+
+
+def full_bhavcopy_url(day: date) -> str:
+    if day >= UDIFF_FROM:
+        return FULL_URL_UDIFF.format(yyyymmdd=day.strftime("%Y%m%d"))
+    mon = day.strftime("%b").upper()
+    return FULL_URL_CM.format(yyyy=day.year, mon=mon, dd=day.strftime("%d"))
+
+
+def fetch_full_bhavcopy(day: date, session: requests.Session | None = None, timeout: float = 30.0) -> bytes | None:
+    """The day's full CM bhavcopy CSV, or None when NSE serves none (404, or not a readable zip).
+
+    A refusal (401/403/429) raises NSEBlocked; a request that gets no answer raises requests.RequestException."""
+    get = (session or requests).get
+    resp = get(full_bhavcopy_url(day), headers=HTTP_HEADERS, timeout=timeout)
+    if resp.status_code in (401, 403, 429):
+        raise NSEBlocked(f"HTTP {resp.status_code} for the full bhavcopy of {day.isoformat()}")
+    if resp.status_code != 200:
+        return None
+    try:
+        with zipfile.ZipFile(io.BytesIO(resp.content)) as zf:
+            names = [i for i in zf.infolist() if not i.is_dir() and i.filename.lower().endswith(".csv")]
+            return zf.read(names[0]) if names else None
+    except zipfile.BadZipFile:
+        return None
+
+
+def parse_full_bhavcopy(body: bytes, day: date) -> pd.DataFrame:
+    """The full bhavcopy (old cm format or UDiFF) as Pd's columns, MKT "F", equity rows only.
+
+    Value is in rupees in both formats, as Pd's NET_TRDVAL. Rows of another day (a UDiFF file carries its own
+    TradDt) and rows with no close are dropped."""
+    raw = read_csv(body)
+    udiff = "TCKRSYMB" in raw.columns
+    if udiff:
+        on = pd.to_datetime(_col(raw, "TRADDT"), errors="coerce", format="%Y-%m-%d").dt.date
+        raw = raw[(on == day) & (_col(raw, "SGMT").isin(["CM", ""]))]
+    out = pd.DataFrame({
+        "date": pd.Timestamp(day),
+        "mkt": FULL_MKT,
+        "series": _col(raw, "SCTYSRS", "SERIES").str.upper(),
+        "symbol": _col(raw, "TCKRSYMB", "SYMBOL").str.upper(),
+        "security": _col(raw, "FININSTRMNM", "ISIN"),
+        "prev_close": _num(_col(raw, "PRVSCLSGPRIC", "PREVCLOSE")),
+        "open": _num(_col(raw, "OPNPRIC", "OPEN")),
+        "high": _num(_col(raw, "HGHPRIC", "HIGH")),
+        "low": _num(_col(raw, "LWPRIC", "LOW")),
+        "close": _num(_col(raw, "CLSPRIC", "CLOSE")),
+        "value": _num(_col(raw, "TTLTRFVAL", "TOTTRDVAL")),
+        "volume": _num(_col(raw, "TTLTRADGVOL", "TOTTRDQTY")),
+        "trades": _num(_col(raw, "TTLNBOFTXSEXCTD", "TOTALTRADES")),
+        "corp_ind": "",
+        "hi_52w": np.nan,
+        "lo_52w": np.nan,
+        "ind_sec": "",
+    }, index=raw.index)
+    out = out[(out["symbol"] != "") & out["close"].notna() & (out["close"] > 0)]
+    return out[PRICE_COLUMNS].reset_index(drop=True)
+
+
+def missing_from_pd(pd_rows: pd.DataFrame, full: pd.DataFrame, series: tuple[str, ...] | None = None
+                    ) -> pd.DataFrame:
+    """The full bhavcopy's rows for a (date, symbol) that Pd has no row for in any equity series, and that
+    traded (volume above 0). `series` limits the rows taken (default: the equity series the price files read).
+
+    A symbol Pd lists in any equity series that day is left alone, so Pd's own close and its choice of series
+    are never replaced; only a stock Pd left out altogether is added."""
+    if full is None or full.empty:
+        return full.iloc[0:0] if full is not None else pd.DataFrame(columns=PRICE_COLUMNS)
+    if series is None:
+        from src.loaders.nse_adjusted import PRICE_SERIES
+        series = PRICE_SERIES
+    f = full[full["series"].isin(series) & (full["volume"].fillna(0) > 0)]
+    if pd_rows is None or pd_rows.empty:
+        return f.reset_index(drop=True)
+    p = pd_rows[pd_rows["series"].isin(series) & (pd_rows["symbol"].fillna("") != "")]
+    have = set(zip(pd.to_datetime(p["date"]), p["symbol"]))
+    keep = [(d, s) not in have for d, s in zip(pd.to_datetime(f["date"]), f["symbol"])]
+    return f[keep].reset_index(drop=True)
+
+
+# The rows Pd left out of past sessions, read once from NSE's full bhavcopy by scripts/nse_full_extra.py and
+# committed (S276; owner, 7 Dec 2026: "We should and we must fill all those holes, Now"). The nightly collector
+# adds them to each new day itself (scripts/nse_collect.py with_full_rows), so this file holds history only, plus
+# any day the collector could not read the full file for.
+FULL_EXTRA = Path(__file__).resolve().parents[2] / "data" / "nse_prices" / "full_extra.parquet"
+
+
+def read_full_extra(path: Path | str = FULL_EXTRA) -> pd.DataFrame:
+    """The committed full-bhavcopy rows (Pd's columns, MKT "F"), or an empty frame when there is no file."""
+    try:
+        out = pd.read_parquet(path)
+    except (OSError, ValueError):
+        return pd.DataFrame(columns=PRICE_COLUMNS)
+    out["date"] = pd.to_datetime(out["date"])
+    return out
+
+
+def with_full_extra(prices: pd.DataFrame, extra: pd.DataFrame | None = None) -> tuple[pd.DataFrame, int]:
+    """(`prices` plus the committed extras for sessions `prices` holds, rows added). Only a (date, symbol) with no
+    equity row in `prices` is added (missing_from_pd), so Pd's close and its series always stand, and a row the
+    collector already added (MKT "F") is not added twice."""
+    extra = read_full_extra() if extra is None else extra
+    if extra is None or extra.empty or prices is None or prices.empty:
+        return prices, 0
+    dates = pd.to_datetime(prices["date"])
+    extra = extra[pd.to_datetime(extra["date"]).isin(set(dates.unique()))]
+    if extra.empty:
+        return prices, 0
+    add = missing_from_pd(prices[dates.isin(set(pd.to_datetime(extra["date"]).unique()))], extra)
+    if add.empty:
+        return prices, 0
+    return pd.concat([prices, add.reindex(columns=prices.columns)], ignore_index=True), int(len(add))
 
 
 # ── Corporate actions ────────────────────────────────────────────────────────

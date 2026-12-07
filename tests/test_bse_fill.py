@@ -66,10 +66,19 @@ def test_only_sessions_bse_traded_are_filled_the_rest_stay_empty():
     assert gaps["verdict"].iloc[0] == "filled"
 
 
-def test_a_short_gap_is_left_alone():
+def test_a_short_gap_is_filled_by_the_same_rules_as_a_long_one():
+    """S276 (owner, 7 Dec 2026: "fill all those holes"): MIN_GAP 1, so a three-session NSE-only gap is filled."""
+    assert bse_fill.MIN_GAP == 1
     nse = pd.Series(100.0 * 1.01 ** np.arange(len(DAYS)), index=DAYS)
-    nse[DAYS[10:13]] = np.nan                              # 3 sessions: below MIN_GAP
+    nse[DAYS[10:13]] = np.nan
     out, cells, gaps = bse_fill.fill(pd.DataFrame({"ABC": nse}), _bse())
+    assert out["ABC"].isna().sum() == 0 and len(cells) == 3 and list(gaps["verdict"]) == ["filled"]
+
+
+def test_a_gap_under_min_gap_is_left_alone():
+    nse = pd.Series(100.0 * 1.01 ** np.arange(len(DAYS)), index=DAYS)
+    nse[DAYS[10:13]] = np.nan                              # 3 sessions: below a min_gap of 5
+    out, cells, gaps = bse_fill.fill(pd.DataFrame({"ABC": nse}), _bse(), min_gap=5)
     assert out["ABC"].isna().sum() == 3 and cells.empty and gaps.empty
 
 
@@ -226,3 +235,24 @@ def test_the_verification_compares_filled_days_with_each_reference():
     assert summary["share_of_cells_with_a_reference"] == 1.0
     _frame, summary2 = verify(out, cells, {"bad": ref_bad})
     assert summary2["within_2pct_of_at_least_one_reference"] == 0
+
+
+def test_a_reference_carrying_its_last_close_forward_is_not_a_check_of_the_day():
+    """S276, 7 Dec 2026: Yahoo repeats NSE's last close on days NSE did not trade (230 of the 244 Yahoo-only
+    disagreements of the MIN_GAP 1 fill); a repeat while ours moved says nothing about that day's price."""
+    from scripts.verify_bse_fill import verify
+
+    days = pd.bdate_range("2013-10-01", periods=6)
+    cells = pd.DataFrame([{"symbol": "ABC", "date": days[3], "bse_code": 1, "bse_close": 110.0, "bse_shares": 9,
+                           "gap_last_nse": days[2], "gap_next_nse": days[4], "mapped_by": "isin"}])
+    moved = pd.DataFrame({"ABC": [100.0, 101.0, 102.0, 110.0, 103.0, 104.0]}, index=days)
+    carried = pd.DataFrame({"ABC": [100.0, 101.0, 102.0, 102.0, 103.0, 104.0]}, index=days)
+    priced = pd.DataFrame({"ABC": [100.0, 101.0, 102.0, 109.5, 103.0, 104.0]}, index=days)
+    _f, s = verify(moved, cells, {"yahoo": carried})
+    assert s["cells_with_a_reference"] == 0 and s["by_reference"]["yahoo"]["carried_forward"] == 1
+    _f, s = verify(moved, cells, {"yahoo": carried, "tijori": priced})
+    assert s["cells_with_a_reference"] == 1 and s["within_2pct_of_at_least_one_reference"] == 1
+    # Ours barely moved: the repeat is within the tolerance anyway, and still counts as a check.
+    flat = moved.assign(ABC=[100.0, 101.0, 102.0, 102.5, 103.0, 104.0])
+    _f, s = verify(flat, cells, {"yahoo": carried})
+    assert s["cells_with_a_reference"] == 1 and s["by_reference"]["yahoo"]["carried_forward"] == 0

@@ -378,7 +378,7 @@ def fill_short_columns(closes: pd.DataFrame, raw: pd.DataFrame, symbols: list[st
         src = wide[sym].reindex(out.index)
         add = before & out[sym].isna() & src.notna()
         if add.any():
-            out.loc[add, sym] = src[add]
+            out.loc[add, sym] = src[add].astype(out[sym].dtype)
             filled[sym] = int(add.sum())
     return out, filled
 
@@ -411,6 +411,67 @@ def fill_short(raw_pack: Path) -> int:
     print(f"{len(short)} needed columns started after {start:%Y-%m-%d}; filled {len(filled)} "
           f"({sum(filled.values())} sessions); nothing earlier in the raw pack for {len(left)}: {left[:30]}")
     return refresh()
+
+
+def fill_holes_columns(closes: pd.DataFrame, raw: pd.DataFrame, extra: pd.DataFrame | None = None
+                       ) -> tuple[pd.DataFrame, dict[str, int], int]:
+    """(closes, {symbol: sessions filled}, how many came from the full bhavcopy): every empty cell of every column,
+    from its first stored close to the file's end, filled where NSE has a close for it (S276).
+
+    `raw` is NSE's bhavcopy rows (the long file's raw pack, as --fill-short reads); `extra` the stock-days Pd left
+    out, from NSE's full bhavcopy (data/nse_prices/full_extra.parquet; None reads the committed file). A stored close
+    is never changed and nothing is added before a column's first close (--fill-short's part), so the file stays raw
+    closes with the actions applied on load. A day NSE did not deal in a stock stays empty: no price exists for it.
+    """
+    from src.loaders import nse_bundle as nb
+
+    with_extra, n_extra = nb.with_full_extra(raw, extra)
+    wide = na.wide(with_extra)["close"]
+    wide.index = pd.DatetimeIndex(wide.index)
+    base = na.wide(raw)["close"] if n_extra else wide
+    base.index = pd.DatetimeIndex(base.index)
+    out, filled, from_full = closes.copy(), {}, 0
+    for sym in out.columns:
+        if sym not in wide.columns:
+            continue
+        first = out[sym].first_valid_index()
+        if first is None:
+            continue
+        src = wide[sym].reindex(out.index)
+        add = (out.index >= first) & out[sym].isna() & src.notna()
+        if add.any():
+            # The file is float32; the full bhavcopy's rows come as float64, which pandas will not narrow in place.
+            out.loc[add, sym] = src[add].astype(out[sym].dtype)
+            filled[sym] = int(add.sum())
+            if n_extra:
+                pd_src = base[sym].reindex(out.index) if sym in base.columns else pd.Series(index=out.index)
+                from_full += int((add & pd_src.isna()).sum())
+    return out, filled, from_full
+
+
+def fill_holes(raw_pack: Path) -> int:
+    """`--fill-holes`: fill every empty cell inside each column from the raw pack and NSE's full bhavcopy (S276).
+
+    Owner, 7 Dec 2026: "We should and we must fill all those holes, Now". Pd left out traded stocks on some days
+    (28 Mar 2025: ATGL, BHEL, IRCTC, NHPC, UNIONBANK); the monthly append fills a blank only from the sessions it
+    re-reads (R2_LOOKBACK_DAYS). The workflow runs the parity check before anything is published, so a frozen month
+    that would move stops the run.
+    """
+    data = npx.load()
+    if data is None:
+        print("nothing committed to extend; run --build first")
+        return 1
+    closes, actions = data["closes"], data["actions"]
+    start, last = closes.index[0], closes.index[-1]
+    raw = pd.read_parquet(raw_pack)
+    raw = raw[(pd.to_datetime(raw["date"]) >= start) & (pd.to_datetime(raw["date"]) <= last)]
+    merged, filled, from_full = fill_holes_columns(closes, raw)
+    if filled:
+        write(merged, actions)
+    top = sorted(filled.items(), key=lambda kv: -kv[1])[:15]
+    print(f"NSE_FILL_HOLES filled {sum(filled.values())} cells in {len(filled)} columns "
+          f"({from_full} from NSE's full bhavcopy, the rest from the raw pack); most: {top}")
+    return 0
 
 
 def presence(read: pd.DataFrame, stored: pd.DataFrame) -> tuple[int, int]:
@@ -505,7 +566,10 @@ def main() -> int:
                       help="cut the last committed sessions, re-append them from R2, compare; writes nothing")
     mode.add_argument("--fill-short", action="store_true",
                       help="fill the sessions before each needed column's first close from --raw-pack, then re-read actions")
-    ap.add_argument("--raw-pack", type=Path, help="--backfill / --fill-short: nse_raw_pack.parquet (release data-latest)")
+    ap.add_argument("--raw-pack", type=Path,
+                    help="--backfill / --fill-short / --fill-holes: nse_raw_pack.parquet (release data-latest)")
+    mode.add_argument("--fill-holes", action="store_true",
+                      help="fill every empty cell inside each column from --raw-pack and NSE's full bhavcopy (S276)")
     mode.add_argument("--backfill", action="store_true",
                       help="add the needed stocks the file lacks (the Nifty 1000's) over its whole span, from R2")
     mode.add_argument("--update", action="store_true",
@@ -529,6 +593,10 @@ def main() -> int:
         if not args.raw_pack:
             ap.error("--fill-short needs --raw-pack")
         return fill_short(args.raw_pack)
+    if args.fill_holes:
+        if not args.raw_pack:
+            ap.error("--fill-holes needs --raw-pack")
+        return fill_holes(args.raw_pack)
     if args.refresh_actions:
         return refresh()
     if args.build:

@@ -38,9 +38,12 @@ ROOT = Path(__file__).resolve().parents[1]
 ALERT_WORKFLOW = ROOT / ".github" / "workflows" / "scheduled_failure_alert.yml"
 UNATTENDED = ("schedule", "workflow_run")
 # A merge to main is unattended too since the owner's "merge it once CI is green"
-# (23 Nov 2026): nobody watches the push runs these two make (S225 (5)). Kept in
-# step with the alert job's `if:` in scheduled_failure_alert.yml.
-PUSH_WATCHED = ("V1 Production QA", "V1 Full Validation")
+# (23 Nov 2026): nobody watches the push runs these make (S225 (5)). The recovery
+# audit runs the live R2 audit only on main (no PR runs it), and its next schedule is
+# a month away: its 1 Dec scheduled failure (fixed 2 Dec, S260; push runs green since)
+# was reported every day until 1 Jan, because a push run did not count (S288). Kept
+# in step with the alert job's `if:` in scheduled_failure_alert.yml.
+PUSH_WATCHED = ("V1 Production QA", "V1 Full Validation", "R2 recovery audit")
 # A run a workflow dispatched with its own token (S264 K01-012): the catch-up (screener_catchup.yml and
 # scripts/data_catchup.py, S221/S248) starts the Screener and daily syncs and nine other writers that way, so
 # their runs carry event workflow_dispatch and nobody is watching them. GitHub names this login as the run's
