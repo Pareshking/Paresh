@@ -11,6 +11,10 @@ Rule under test ("pyramid"):
               new money only covers the shortfall
     full      a fixed Rs 6.25 L of new money every month; it and every sale's proceeds are split
               equally across that month's top 25 (always fully invested, so it compounds)
+    reset     the owner's compounding rule (7 Dec 2026): as recycled, but the lot is reset at the first
+              rebalance of each calendar year to the account's value (holdings and cash) / LOT_DIV;
+              new money is whatever the month's buys need after the sale proceeds and cash. LOT_DIV 25
+              is the rule as said; 100 makes a full 4-lot holding value / 25
 
 Compared with:
   buffered  the same ranks, 25 holdings, kept while in the top 50, vacancies filled from the
@@ -97,7 +101,7 @@ def schedule(close: pd.DataFrame, hist: dict, start: pd.Timestamp):
     return out
 
 
-def run_pyramid(close, sched, mode: str, max_lots: int | None = MAX_LOTS):
+def run_pyramid(close, sched, mode: str, max_lots: int | None = MAX_LOTS, lot_div: float = 25.0):
     """Replay the rule: daily account value, external money in per day, holdings, largest weight, the investor's
     cash flows (money in negative), and counts."""
     last = close.ffill()
@@ -108,12 +112,16 @@ def run_pyramid(close, sched, mode: str, max_lots: int | None = MAX_LOTS):
     shares: dict[str, float] = {}
     lots: dict[str, int] = {}
     cash = 0.0
-    val, ext, nhold, topw, flows = [], [], [], [], []
+    lot_now, year = LOT, days[0].year
+    val, ext, nhold, topw, flows, cashw = [], [], [], [], [], []
     stale = trades = 0
     for d in days:
         e = 0.0
         if d in fills:
             ranks = fills[d]
+            if mode == "reset" and d.year != year:
+                year = d.year
+                lot_now = (sum(q * last.at[d, s] for s, q in shares.items()) + cash) / lot_div
             top_buy = set(ranks[ranks <= TOP_BUY].index)
             keep = set(ranks[ranks <= TOP_KEEP].index)
             proceeds = 0.0
@@ -127,7 +135,7 @@ def run_pyramid(close, sched, mode: str, max_lots: int | None = MAX_LOTS):
             if mode == "full":
                 lot = (TOP_BUY * LOT + proceeds + cash) / len(buyable) if buyable else 0.0
             else:
-                lot = LOT
+                lot = lot_now
             need = 0.0
             for s in buyable:
                 shares[s] = shares.get(s, 0.0) + lot * (1 - COST) / fresh.at[d, s]
@@ -138,7 +146,7 @@ def run_pyramid(close, sched, mode: str, max_lots: int | None = MAX_LOTS):
                 cash = (TOP_BUY * LOT + proceeds + cash) - need   # nothing left to buy: kept for next month
                 e = TOP_BUY * LOT
                 flows.append((d, -e))
-            elif mode == "recycled":
+            elif mode in ("recycled", "reset"):
                 cash += proceeds
                 use = min(cash, need)
                 cash -= use
@@ -150,12 +158,13 @@ def run_pyramid(close, sched, mode: str, max_lots: int | None = MAX_LOTS):
         row = last.loc[d]
         mv = {s: q * row[s] for s, q in shares.items()}
         tot = sum(mv.values()) + cash
+        cashw.append(cash / tot if tot > 0 else 0.0)
         val.append(tot)
         ext.append(e)
         nhold.append(len(shares))
         topw.append(max(mv.values()) / tot if mv and tot > 0 else 0.0)
     return (pd.Series(val, index=days), pd.Series(ext, index=days), pd.Series(nhold, index=days),
-            pd.Series(topw, index=days), flows, stale, trades)
+            pd.Series(topw, index=days), flows, stale, trades, pd.Series(cashw, index=days))
 
 
 def twr(value: pd.Series, ext: pd.Series) -> pd.Series:
@@ -197,6 +206,13 @@ def run_buffered(close, sched):
     return pd.Series(out, index=days), float(np.mean(turn[1:])) if len(turn) > 1 else 0.0
 
 
+def flows_xirr(curve: pd.Series, flows) -> tuple[float, float]:
+    """The same money in, on the same days, into a unit price series `curve`; (XIRR, value at the end)."""
+    units = sum(-f / curve.asof(d) for d, f in flows)
+    end = units * curve.iloc[-1]
+    return xirr([d for d, _ in flows] + [curve.index[-1]], [f for _, f in flows] + [end]), end
+
+
 def sip_xirr(curve: pd.Series, dates, amount: float):
     """Monthly `amount` into a unit price series `curve` on `dates`; terminal value at the curve's end."""
     units = sum(amount / curve.asof(d) for d in dates)
@@ -226,7 +242,7 @@ def study(close_all, key: str, start: str, bench_key: str):
            "members a month (median)": int(np.median([m for *_, m, _ in sched]))}
     for mode, cap in (("paid_out", MAX_LOTS), ("recycled", MAX_LOTS), ("full", MAX_LOTS), ("full", None)):
         name = f"pyramid_{mode}" + ("" if cap else "_no_cap")
-        val, ext, nh, tw, flows, stale, trades = run_pyramid(close, sched, mode, cap)
+        val, ext, nh, tw, flows, stale, trades, cw = run_pyramid(close, sched, mode, cap)
         terminal = float(val.iloc[-1])
         dates = [d for d, _ in flows] + [end]
         amounts = [f for _, f in flows] + [terminal]
@@ -244,6 +260,32 @@ def study(close_all, key: str, start: str, bench_key: str):
                                                                           round(tw.max() * 100, 1)],
                      "trades": trades, "sales on a price > 5 sessions old": stale}
     bcurve, turnover = run_buffered(close, sched)
+    ic_all = index_curve(bench_key)
+    ic_all = ic_all[ic_all.index <= close.index[-1]]
+    for div in (25, 100):
+        val, ext, nh, tw, flows, stale, trades, cw = run_pyramid(close, sched, "reset", MAX_LOTS, div)
+        put_in = -sum(f for _, f in flows)
+        terminal = float(val.iloc[-1])
+        topup = pd.Series([-f for _, f in flows], index=[d for d, _ in flows])
+        curve = twr(val, ext)
+        bx, bend = flows_xirr(bcurve, flows)
+        ix, iend = flows_xirr(ic_all, flows)
+        yearly = topup.groupby(topup.index.year).sum()
+        res[f"pyramid_reset_value_over_{div}"] = {
+            "XIRR %": round(xirr([d for d, _ in flows] + [close.index[-1]],
+                                 [f for _, f in flows] + [terminal]) * 100, 2),
+            "time-weighted a year %": round(a_year(curve) * 100, 2),
+            "max drawdown (time-weighted) %": round(max_dd(curve) * 100, 1),
+            "money in, Rs Cr": round(put_in / 1e7, 2), "value at end, Rs Cr": round(terminal / 1e7, 2),
+            "profit, Rs Cr": round((terminal - put_in) / 1e7, 2),
+            "largest month's top-up, Rs Cr": round(topup.max() / 1e7, 2),
+            "top-up by year, Rs Cr": {int(y): round(v / 1e7, 2) for y, v in yearly.items()},
+            "largest stock, share of account (median / max) %": [round(tw.median() * 100, 1),
+                                                                 round(tw.max() * 100, 1)],
+            "idle cash, share of account (median / at end) %": [round(cw.median() * 100, 1),
+                                                                round(cw.iloc[-1] * 100, 1)],
+            "same money into the plain rule: XIRR %, value Rs Cr": [round(bx * 100, 2), round(bend / 1e7, 2)],
+            "same money into the index: XIRR %, value Rs Cr": [round(ix * 100, 2), round(iend / 1e7, 2)]}
     sip = 25 * LOT
     bx, bend = sip_xirr(bcurve, fills, sip)
     res["buffered"] = {"XIRR % (same Rs 6.25 L a month, no payouts)": round(bx * 100, 2),
