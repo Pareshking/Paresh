@@ -43,6 +43,9 @@ from src.engine.membership import members_on  # noqa: E402
 from src.engine.metrics import calendar_years  # noqa: E402
 
 TOP_BUY, TOP_KEEP, LOOKBACK_M = 25, 50, 3
+# Lots a holding may receive before adds stop (owner, 7 Dec 2026: "4 months or till 1 lakh"); None = no cap.
+# A stock sold and bought again starts from zero.
+MAX_LOTS = 4
 LOT = 25_000.0
 COST = 0.0015          # each way
 STALE = 5              # sessions
@@ -94,7 +97,7 @@ def schedule(close: pd.DataFrame, hist: dict, start: pd.Timestamp):
     return out
 
 
-def run_pyramid(close, sched, mode: str):
+def run_pyramid(close, sched, mode: str, max_lots: int | None = MAX_LOTS):
     """Replay the rule: daily account value, external money in per day, holdings, largest weight, the investor's
     cash flows (money in negative), and counts."""
     last = close.ffill()
@@ -103,6 +106,7 @@ def run_pyramid(close, sched, mode: str):
     first = sched[0][1]
     days = close.index[close.index >= first]
     shares: dict[str, float] = {}
+    lots: dict[str, int] = {}
     cash = 0.0
     val, ext, nhold, topw, flows = [], [], [], [], []
     stale = trades = 0
@@ -116,16 +120,22 @@ def run_pyramid(close, sched, mode: str):
             for s in [s for s in shares if s not in keep]:
                 stale += bool(pd.isna(fresh.at[d, s]))
                 proceeds += shares.pop(s) * last.at[d, s] * (1 - COST)
+                lots.pop(s, None)
                 trades += 1
-            buyable = [s for s in top_buy if not pd.isna(fresh.at[d, s])]
-            lot = (TOP_BUY * LOT + proceeds + cash) / len(buyable) if mode == "full" else LOT
+            buyable = [s for s in top_buy if not pd.isna(fresh.at[d, s])
+                       and (max_lots is None or lots.get(s, 0) < max_lots)]
+            if mode == "full":
+                lot = (TOP_BUY * LOT + proceeds + cash) / len(buyable) if buyable else 0.0
+            else:
+                lot = LOT
             need = 0.0
             for s in buyable:
                 shares[s] = shares.get(s, 0.0) + lot * (1 - COST) / fresh.at[d, s]
+                lots[s] = lots.get(s, 0) + 1
                 need += lot
                 trades += 1
             if mode == "full":
-                cash = 0.0
+                cash = (TOP_BUY * LOT + proceeds + cash) - need   # nothing left to buy: kept for next month
                 e = TOP_BUY * LOT
                 flows.append((d, -e))
             elif mode == "recycled":
@@ -214,9 +224,9 @@ def study(close_all, key: str, start: str, bench_key: str):
            "last session": str(end.date()), "months": len(sched),
            "ranked a month (median)": int(np.median([n for *_, n in sched])),
            "members a month (median)": int(np.median([m for *_, m, _ in sched]))}
-    for mode in ("paid_out", "recycled", "full"):
-        name = f"pyramid_{mode}"
-        val, ext, nh, tw, flows, stale, trades = run_pyramid(close, sched, mode)
+    for mode, cap in (("paid_out", MAX_LOTS), ("recycled", MAX_LOTS), ("full", MAX_LOTS), ("full", None)):
+        name = f"pyramid_{mode}" + ("" if cap else "_no_cap")
+        val, ext, nh, tw, flows, stale, trades = run_pyramid(close, sched, mode, cap)
         terminal = float(val.iloc[-1])
         dates = [d for d, _ in flows] + [end]
         amounts = [f for _, f in flows] + [terminal]
