@@ -200,7 +200,7 @@ python scripts/audit_gaps_against_bse.py --long nse_long_close.parquet --pack ns
 | `HEGRAPHITE` ("HEG Ltd.") appears in the Nifty Total Market and Smallcap 250 lists with no price before 27 Nov (27 Nov 2026) | HEG's demerged graphite business, a new company and ISIN, listed 27 Nov 2026 in series BE (trade-for-trade, which the loaders keep); it takes the place of NSE's placeholder `DUMMYHEG`, held at zero price until listing. Not a gap: it had no trading before. Too new to rank until it has the history the rules need. `HEGAM` stays the old HEG, renamed | NSE's `ind_niftytotalmarket_list.csv` and `ind_niftysmallcap250list.csv` (sync 2b459c4, 27 Nov): "HEG Ltd.,Capital Goods,HEGRAPHITE,BE,INE0Y9J01020" beside "HEG Advanced Materials Ltd.,Capital Goods,HEGAM,EQ,INE545A01024". Checked 28 Nov: the long NSE file (as of 27 Nov) has one close, ₹557.65 (traded ₹57.4 Cr). NSE's equity list has it as `HEGRAPHITE,HEG Limited,BE,27-NOV-2026`. BSE's 27 Nov bhavcopy (scrip 544896, group T) has a ₹556.33 settlement price (0.2% from NSE's) and a ₹551.00 last trade (1.2%): separate order books on a listing day. HEGAM agrees with BSE's settlement price both days (₹280.99 vs 280.98; ₹285.79 vs 285.80). Its 26 Nov +8.6% is in BSE's file too, so it is a real move. Live pages, 28 Nov 03:2x UTC: HEGRAPHITE's stock page reads "In 750, but too new to rank", with no error and no zero price; HEGAM ranks 123rd of 750. Production log: universe 751, `new_listings=1 (under 63 sessions)`, 750 ranked. Not checked: the Smallcap 250 view of the Screener page |
 | TRIVENIPT's prices started on 14 Oct 2026, two sessions after its listing (S213; **fixed by rule 23 Nov 2026, S218**) | Screener's first price is 14 Oct, and the app filled from NSE only after a stock's first Screener price. Now a listing from 12 Oct 2026 on whose Screener history starts within 5 sessions has NSE's first closes chained backwards from Screener's first close (`price_source.extend_new_listings`). Owner: "From now on ... No frozen month changes": the eleven Jun-Sep 2025 listings that start 1-4 sessions late (Screener weekly then) are left as they are | NSE and BSE both traded it on 12 Oct (684.00 / 683.85) and 13 Oct (649.80 / 649.70); bhavcopies of 12-14 Oct 2026 |
 | A stock's Screener history runs years before its listing, then stops, then restarts (PIRAMALFIN from 2016, HEXT, ORCHPHARMA, SWANDEF; 10 stocks on the store of 1 Dec 2026; S264 X00-013, 4 Dec 2026) | Screener keeps one company page across a delisting, a merger or an insolvency resolution, so the prints before the gap are another listing's. No ranking window reaches across a year: ranked with and without them, the same 1,202 ranks and Short History flags. Only the stock page's All chart drew them. Fixed by rule after the freeze: prints before a gap of more than 365 days are dropped (`r27_relisting_gap_after_freeze.patch`, decided by rule, owner to confirm) | NSE's long file: PIRAMALFIN's 247 prints of 2016-2021 equal DHFL's closes to the paisa (median and largest difference 0.0), HEXT's 215 HEXAWARE's, ORCHPHARMA's 148 ORCHIDPHAR's, SWANDEF's 355 RNAVAL's. Not checked: ALGOQUANT, DIACABS, DOLPHIN, EFCIL, ELLEN and VINCOFE, whose earlier prints match no NSE ticker in the long file |
-| NSE's two-year closes lack five Nifty Next 50 leavers on 28 Mar 2025 (ATGL, BHEL, IRCTC, NHPC, UNIONBANK) and RAJESHEXPO's and FCONSUMER's BZ days (S276, traced 5 Dec 2026) | Two causes. (1) NSE's file: the PR bundle for 28 Mar 2025 (`Pd280325.csv`), the day the Next 50 changed, leaves out the five leavers and lists the five entrants (BAJAJHFL, CGPOWER, HYUNDAI, INDHOTEL, SWIGGY) twice. NSE's full bhavcopy (`sec_bhavdata_full_28032025.csv`) has each once, with the leavers' closes 602.60, 216.43, 727.50, 82.20 and 126.18, and BSE has them traded. Nothing of ours fills a one-day gap: the next day's holiday copy is dropped (`na.copied_sessions`) and the BSE fill skips gaps under 5 sessions (`bse_fill.MIN_GAP`). (2) Our code: until 2 Dec (#750) the reader kept only EQ, BE and RR, so BZ rows were dropped. The merge that re-reads the last 14 days (`sync_nse_prices.merge_sessions`) sorts with an unstable sort, so on a re-read date it is arbitrary whether the stored blank or NSE's row wins. `rehearse_append` and `verify_r2` compare values only, so a blank against a close is never counted. 260 cells, all BZ: RAJESHEXPO 225 (26 Dec 2025 to 26 Nov 2026, and 1 Dec), FCONSUMER 34 | Measured on copies, not on R2. (1) moves no frozen month (Screener has 28 Mar). In Backtest replays to Mar 2026, ranks after the gates move by at most 3 places and the top 20 and 40 are unchanged. Past breadth on 28 Mar 2025 moves by up to 0.18 pts. (2) moves no rank: neither name is in a universe. (2) fixed by rule, 5 Dec: stored closes win, a blank is filled from the re-read, and both checks count blanks; (1) and the 260 older cells are the owner's (TODO S276) |
+| NSE's two-year closes lack five Nifty Next 50 leavers on 28 Mar 2025 (ATGL, BHEL, IRCTC, NHPC, UNIONBANK) and RAJESHEXPO's and FCONSUMER's BZ days (S276, traced 5 Dec 2026) | Two causes. (1) NSE's file: the PR bundle for 28 Mar 2025 (`Pd280325.csv`), the day the Next 50 changed, leaves out the five leavers and lists the five entrants (BAJAJHFL, CGPOWER, HYUNDAI, INDHOTEL, SWIGGY) twice. NSE's full bhavcopy (`sec_bhavdata_full_28032025.csv`) has each once, with the leavers' closes 602.60, 216.43, 727.50, 82.20 and 126.18, and BSE has them traded. Nothing of ours fills a one-day gap: the next day's holiday copy is dropped (`na.copied_sessions`) and the BSE fill skips gaps under 5 sessions (`bse_fill.MIN_GAP`). (2) Our code: until 2 Dec (#750) the reader kept only EQ, BE and RR, so BZ rows were dropped. The merge that re-reads the last 14 days (`sync_nse_prices.merge_sessions`) sorts with an unstable sort, so on a re-read date it is arbitrary whether the stored blank or NSE's row wins. `rehearse_append` and `verify_r2` compare values only, so a blank against a close is never counted. 260 cells, all BZ: RAJESHEXPO 225 (26 Dec 2025 to 26 Nov 2026, and 1 Dec), FCONSUMER 34 | Measured on copies, not on R2. (1) moves no frozen month (Screener has 28 Mar). In Backtest replays to Mar 2026, ranks after the gates move by at most 3 places and the top 20 and 40 are unchanged. Past breadth on 28 Mar 2025 moves by up to 0.18 pts. (2) moves no rank: neither name is in a universe. (2) fixed by rule, 5 Dec: stored closes win, a blank is filled from the re-read, and both checks count blanks. (1) and the older cells approved by the owner, 7 Dec ("We should and we must fill all those holes, Now"): the collector adds every stock-day Pd leaves out from the same day's full bhavcopy (`nse_bundle.missing_from_pd`, mkt "F"); the past ones are in `data/nse_prices/full_extra.parquet` (`scripts/nse_full_extra.py`), read by the long build and `sync_nse_prices.py --fill-holes`. Every full bhavcopy from 1 Jan 2008 (4,688 files: `cm…bhav.csv` to 5 Jul 2024, UDiFF from 8 Jul 2024) against the raw pack: **7 stock-days in all** (the five of 28 Mar 2025, and CREATIVEYE and NORBTEAEXP on 10 Jan 2022), so nearly every other hole is a day NSE did not deal in the stock in any series. The two-year fill: 263 cells (RAJESHEXPO 224, FCONSUMER 34, the five 1 each), 0 stored closes changed (section 6, "Short gaps") |
 
 ## 6. Gaps in the file: NSE-only, or a real suspension
 
@@ -230,6 +230,15 @@ suspensions BSE shows too and 24 are filled; the other 237 were checked against
 every index's point-in-time membership, and only the three Aug 2013 Nifty 500
 gaps above overlap (DYNAMATECH twice, ZODIACLOTH). All three end before
 30 Aug 2013, the month's last session, so no month-end close is missing.
+Corrected 7 Dec 2026 (S290): ZODIACLOTH's 30 Aug 2013 was missing, a 1-session gap the 5-session rule
+did not look at. Of the 19 stock-days a Nifty index member had no close on a month-end signal day, the
+S276 fill (section 6, "Short gaps") gives 10 a close (the five of 28 Mar 2025, ZODIACLOTH 30 Nov 2011,
+30 Aug and 31 Oct 2013, FMGOETZE 30 Sep 2013, AUTOAXLES 30 Aug 2011). The other 9 stay empty by rule:
+six BSE did not trade either (ZODIACLOTH 26 Feb 2010, FRETAIL 30 Sep 2022, JPASSOCIAT 30 Aug 2024,
+RELINFRA 31 Dec 2025 and 30 Jan 2026, EMBDL 30 Apr 2026), DYNAMATECH 31 Jul 2013 was partly traded on
+BSE, and DYNAMATECH 30 Sep 2013 and ZODIACLOTH 31 Dec 2013 fail the 2% junction. The ranking reads a
+member's last close up to 5 sessions back (`calendar_momentum.anchor_frame`), so each of the 9 is scored
+on its last trade.
 
 **The 26 Oct 2023 - 17 Apr 2026 gap (GOODYEAR, NOVARTIND, KENNAMET, KIRLFER,
 GRAUWEIL; FORCEMOT to 14 Feb 2024).** NSE withdrew dealings in securities
@@ -270,7 +279,7 @@ our series filter is not the cause; the reason is not established.
 ### Filling NSE-only gaps from BSE (owner, 7 Oct 2026: "fill NSE-only gaps from BSE: yes", S38)
 
 `src/loaders/bse_fill.py`, run by `scripts/build_nse_long_prices.py` on NSE's
-raw closes before any adjustment (section 2a). For each stretch of 5+ sessions
+raw closes before any adjustment (section 2a). For each stretch of 1+ sessions (5+ until 7 Dec 2026, S276)
 between two NSE closes of one NSE symbol (a rename seam is two symbols, not a gap):
 
 1. **Same company.** The BSE code with NSE's ISIN for the symbol: near the gap
@@ -335,6 +344,43 @@ to 20%, BSE circuit days on large volume (KIRLFER 17 May 2024, NOVARTIND 20 Feb
 2026, BESTAGRO 1 - 2 Apr 2024). The big-move audit sees the filled days from the
 next build on.
 
+### Short gaps, and a reference that carries its close forward (S276, 7 Dec 2026)
+
+Owner, 7 Dec 2026: "We should and we must fill all those holes, Now". `bse_fill.MIN_GAP` went from 5 sessions to
+1, so a gap of 1 to 4 sessions is filled by the same four rules as a long one. `audit_gaps_against_bse.py` keeps 5:
+it looks for suspensions, and a short gap is filled or refused by the build. Measured locally on the published
+long file of 6 Dec, its raw pack and BSE 2008 - 4 Dec 2026:
+
+- **1,277 cells added** (234 stocks): 1,270 from BSE, 5 from the full bhavcopy (section 5, S276), 2 unmapped. **0 cells
+  changed, 0 lost.** By year: 2008 - 2014 hold 1,221 (2013: 389); 2015 onwards 56. The most on one day: 18 May 2009 (67),
+  the election-result day the market stopped at its upper circuit within a minute, so many stocks printed on one
+  exchange only; then four Saturday special sessions of 2012 (7 Jan, 3 Mar, 28 Apr, 8 Sep).
+- **No hidden action.** Every move over 15% into or out of a new cell, 12 in all, was read: eleven are 18 May 2009
+  (+15% to +20% in, the circuit day; partly back the next session) and one JBMA 3 Jan 2012 (+16% out, +11% across the
+  old gap). None is a split, bonus or consolidation.
+- **Gaps refused** (all lengths): 3,060 no BSE trading either, 1,838 junction over 2%, 950 no NSE close to match, 347 ISIN
+  mismatch, 287 ambiguous BSE match, 286 no BSE price match, 59 partly traded, 27 no BSE file, 22 no common day; 1,134
+  filled. A refused gap stays empty.
+- **Backtest from 2010** (Nifty 500 and Nifty 50, the live rule, replayed on the old and the new file): 0 of 203 months
+  differ, trades and returns identical. The new cells are stocks outside those universes on those days, or days the
+  rank does not read.
+- **The long-price audit**: breaks unchanged against every reference; Yahoo within 2% 0.8943 to 0.8942 (limit 0.8938).
+
+**Yahoo carries NSE's last close forward on a day NSE did not trade the stock.** The first verify run read 309
+outliers (share within 2% 0.924, limit 0.9858). 230 of the 244 cells only Yahoo disagreed on were Yahoo printing
+exactly its own previous close while BSE's price, ours, moved more than 2%: Yahoo had no trade that day and repeated
+the last one. `verify_bse_fill.py` now drops such a reference reading (it is not a check of the day) and counts it as
+`carried_forward` in `bse_fill_verify.json`. Under that rule: the old fill 26 outliers and 0.9911 (was 42 and
+0.9858; GRAUWEIL 17 of the 26); the new fill **71 outliers and 0.9813**. The 45 new: 44 checked by Yahoo alone,
+2008 - 2014, none by Tijori (the 378 new cells Tijori covers all agree), and SMSPHARMA 4 Oct 2013 by Screener (a
+9-share BSE trade at 174.85 between NSE's 168.45 and 165.05). `audit_limits.py` holds 0.9813 and 71, decided by
+rule, owner to confirm.
+
+Not checked: the limits on a CI build (the first manual build after the merge, before Sat 12 Dec, TODO S276); the
+parity of the frozen months on the two-year fill (the backfill workflow's parity step gates the publish); whether a
+2008 - 2014 BSE close in a 1-session gap is the day's last trade or a thin print (BSE's file gives no trade count before
+2016).
+
 ## 7. How to answer "is this data right?"
 
 1. Find the row in the long file and the raw pack (`nse_raw_pack.parquet` on
@@ -370,8 +416,12 @@ starts 2009-12-31) agree on all 500 - 501 names; the 2006 file predates it.
   ASIANHOTNR and KIRLOSBROS (renames the maps lack; the gap audit shows both
   stop under the old ticker on 23 Feb and 8 Mar 2010); PROVOGUE is the file's
   spelling of our PROVOGE. **ZANDUREALT (Zandu Pharmaceutical Works) is in NSE's
-  list where we have 3IINFOTECH: open, TODO S41.** It affects January and
-  February 2010 only (our next change is 24 Feb), before any backtest month.
+  list where we have 3IINFOTECH (S41, closed 7 Oct 2026).** It affects January and
+  February 2010 only (our next change is 24 Feb). It does reach the first backtest month (the Jan 2010
+  rebalance ranks on the 31 Dec 2009 list) but changes nothing: Zandu was -14% over 2009 against +87% to
+  +473% for the 20 bought, and 3IINFOTECH was never bought (`docs/archive/TODO_DONE.md`, S41). The two
+  renames are not in `symbol_changes` (checked 7 Dec 2026) and need not be: both stocks are priced under
+  their current tickers on every month-end.
 
 A snapshot's date is the crawl's, not the day a list took effect, so a change
 effective on the crawl date can show either way. The other indices have no such
