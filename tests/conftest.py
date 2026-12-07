@@ -200,6 +200,21 @@ def _own_disk_copies(monkeypatch, tmp_path):
     monkeypatch.setenv("BACKTEST_SNAPSHOT_DIR", str(tmp_path / "backtest_default"))
 
 
+@pytest.fixture(autouse=True)
+def _no_pull_from_a_commit_mid_suite():
+    """A commit made while the suite runs is not a pull (S291).
+
+    app.py remembers on `sys` the revision it last ran on and, when HEAD differs, drops every src
+    module, as on a Streamlit Cloud pull. On 7 Dec a local commit at 04:00:53 landed inside a
+    03:59:44-04:01:35 run: the next test in one worker that ran app.py dropped them, and 12 later
+    tests in that worker failed (they patched the new modules while the code still held the old).
+    Each test starts from the revision checked out now; the tests of the pull itself set their own.
+    """
+    from tests._served_revision import sync_served_revision
+
+    sync_served_revision()
+
+
 # ── Markers (S138 I2, I3) ────────────────────────────────────────────────────
 # Set from what a test file does, not by hand, so a new file cannot fall outside
 # them: `live_data` for a file that reads the repository's data/ (which the nightly
