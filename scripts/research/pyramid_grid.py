@@ -49,7 +49,7 @@ def stats(c):
     c = c / c.iloc[0]
     r = c.pct_change().dropna()
     yr = a_year(c)
-    vol = float(r.std() * np.sqrt(252))
+    vol = float(r.std(ddof=0) * np.sqrt(252))
     dd = max_dd(c)
     out = {"a year %": round(yr * 100, 2), "worst fall %": round(dd * 100, 1), "volatility %": round(vol * 100, 1),
            "Sharpe": round((yr - RISK_FREE) / vol, 2), "return / worst fall": round(yr / -dd, 3),

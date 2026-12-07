@@ -44,7 +44,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from src.engine import index_universe as iu  # noqa: E402
 from src.engine.membership import members_on  # noqa: E402
-from src.engine.metrics import calendar_years  # noqa: E402
+from src.engine.metrics import calendar_years, max_drawdown  # noqa: E402
 
 TOP_BUY, TOP_KEEP, LOOKBACK_M = 25, 50, 3
 # Lots a holding may receive before adds stop (owner, 7 Dec 2026: "4 months or till 1 lakh"); None = no cap.
@@ -74,7 +74,8 @@ def a_year(curve: pd.Series) -> float:
 
 
 def max_dd(curve: pd.Series) -> float:
-    return float((curve / curve.cummax() - 1).min())
+    """The worst fall from a peak, a negative fraction: the engine's one helper (tests/test_drawdown_is_one_helper)."""
+    return float(max_drawdown(curve))
 
 
 def schedule(close: pd.DataFrame, hist: dict, start: pd.Timestamp):
