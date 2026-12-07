@@ -35,6 +35,7 @@ SIZES = {"nifty_1000": 1000}
 #   nifty_smallcap_250  39 of 250 (15.6%) 31 Mar 2022 (40, 16.0%, over any 10 days)
 #   nifty_microcap_250  70 of 250 (28.0%) 28 Mar 2024 (ind_prs19032024.pdf)
 #   nifty_total_market  59 of 750  (7.9%) 30 Mar 2026 (ind_prs23022026.pdf)
+#   nifty_500           75 of 500 (15.0%)  1 Apr 2016, the March 2016 review (recorded nightly from 8 Dec 2026, S290)
 # Each bound is twice that share, rounded up to a whole 5%, and never under 20%: a few missed nights can fold a
 # review and an amalgamation exclusion into one update, and a review's size varies (the Microcap 250's last five:
 # 55 to 70), so the margin is wide; a list that is mostly not the record's is still refused. The Nifty 1000 has no
@@ -47,6 +48,7 @@ MAX_REMOVED_SHARE = {
     "nifty_smallcap_250": 0.35,
     "nifty_microcap_250": 0.60,
     "nifty_total_market": 0.20,
+    "nifty_500": 0.30,
 }
 DEFAULT_MAX_REMOVED_SHARE = 0.20
 

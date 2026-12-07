@@ -137,7 +137,7 @@ FALLBACKS: dict[str, str] = {}
 
 def list_failures(meta: dict[str, Any] | None) -> dict[str, str]:
     """Every constituent list this process did not download, with why: the ranked lists the sync could not
-    fetch (`last_attempt_errors`), the recorded ones (`last_attempt_recorded_errors`, the Nifty 1000) and any
+    fetch (`last_attempt_errors`), the recorded ones (`last_attempt_recorded_errors`, the Nifty 1000 and 500) and any
     list a later load fell back to (FALLBACKS, the Total Market). Each is read from its committed copy, so a
     change NSE made since that copy was written is in neither the night's rankings nor its membership record
     (S197: a missed day is reported, not bridged in silence)."""
@@ -163,7 +163,7 @@ def list_failure_warnings(meta: dict[str, Any] | None) -> list[str]:
 # A recorded list shorter than this share of its name's count is a broken
 # download, not a reconstitution: keep yesterday's file rather than record a
 # mass exit (Nifty 1000 has 1,000 members by construction).
-_RECORDED_MIN_ROWS = {"NIFTY 1000": 950}
+_RECORDED_MIN_ROWS = {"NIFTY 1000": 950, "NIFTY 500": 475}
 
 # Every list is refused when it is shorter than this share of the copy it would replace. NSE's lists
 # keep their size through a reconstitution (the Nifty 50 is 50 names, the Midcap 150 is 150), so a

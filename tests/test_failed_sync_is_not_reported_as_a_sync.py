@@ -203,14 +203,15 @@ def test_the_tab_reports_the_engines_real_universe_not_the_recorded_zero(
 
 def test_every_list_not_downloaded_is_named_on_the_run(meta_file, monkeypatch):
     """S197: a missed list is reported, not bridged in silence. The five ranked lists the sync fetches and the
-    recorded Nifty 1000 each get one `::warning::`, which the green-run alert (S116) reads; a log line it does not."""
+    recorded lists (the Nifty 1000, and the Nifty 500 since S290) each get one `::warning::`, which the green-run
+    alert (S116) reads; a log line it does not."""
     monkeypatch.setattr(indices_loader, "FALLBACKS", {})
     _all_downloads_fail(monkeypatch)
     meta = indices_loader.sync_official_nse_indices()
-    assert set(meta["last_attempt_recorded_errors"]) == {"NIFTY 1000"}
+    assert set(meta["last_attempt_recorded_errors"]) == {"NIFTY 1000", "NIFTY 500"}
     lines = indices_loader.list_failure_warnings(meta)
     named = {line.split("'s constituent list")[0].removeprefix("::warning::") for line in lines}
-    expected = {n for n in indices_loader.INDICES_URLS if n != "NIFTY TOTAL MARKET"} | {"NIFTY 1000"}
+    expected = {n for n in indices_loader.INDICES_URLS if n != "NIFTY TOTAL MARKET"} | {"NIFTY 1000", "NIFTY 500"}
     assert named == expected
     assert all(line.startswith("::warning::") and "not downloaded tonight" in line for line in lines)
 
