@@ -121,6 +121,12 @@ def no_events(who: str, fill=None) -> str:
     return f"No board meeting or ex-date is announced for {who}{when}."
 
 
+def events_unread() -> str:
+    """The board-meeting calendar could not be read (S264 C09-034, S289 item 39): said, never read as "none".
+    Wording by practice (GOV.UK and NN/g error messages: say what failed and what to do; owner, 7 Dec 2026)."""
+    return "The board-meeting calendar could not be read just now. Try again later."
+
+
 # ── Empty states, one form each (R4) ─────────────────────────────────────
 NO_MATCH = "No stock matches these filters."
 NO_MATCH_WAY_OUT = "Clear the search or pick another preset."

@@ -2213,6 +2213,27 @@ def _month_end_change(series: pd.Series, as_of: pd.Timestamp, test) -> bool | No
     return None if prev is None else bool(test(float(s.loc[at]), float(s.loc[at]) - float(s.loc[prev])))
 
 
+def fpi_flip(mtd: float, cut: float, on: bool, as_of: pd.Timestamp, closed: bool = False) -> str:
+    """The foreign-buying row's last cell: the month so far beside the cut that turns it on (S289 item 5, option B,
+    by practice: a bullet graph or a KPI card shows the measure beside its target; owner, 7 Dec 2026). The cells are
+    20-session totals; this is the figure that decides the state. Both sums as rule 2 writes them (`formats.crore`:
+    "₹13,000 Cr", "₹1.56 lakh Cr"; PAGE_DESIGN's number sheet, owner 22 Nov 2026); when the two would read the same,
+    whole crore ("₹14,560 Cr" against "₹14,580 Cr"), so an "off" row shows its figure equal to the cut only within
+    half a crore of it (rule 1 allows no ₹ decimals). In the
+    month the state can still change either way, so an "on" row says what turns it off, never "settled" (that
+    claimed a month not yet over); `closed` (`flows_closed`) names the whole month, "Nov", not "Nov so far", and only
+    then is it settled (S284 (c))."""
+    figure, need = _fmt.crore(mtd), _fmt.crore(cut, plus=False)
+    if _fmt.crore(abs(mtd), plus=False) == need:                     # e.g. 14,560 against 14,580
+        whole = _fmt.half_up(abs(mtd))
+        sign = "" if whole == 0 else _fmt.MINUS if mtd < 0 else "+"
+        figure, need = f"{sign}₹{_fmt.grouped(abs(mtd))} Cr", f"₹{_fmt.grouped(abs(cut))} Cr"
+    head = f"{pd.Timestamp(as_of):%b}{'' if closed else ' so far'} {figure}"
+    if closed:
+        return f"{head} against {need}: settled for the month"
+    return f"{head}; below {need} turns it off" if on else f"{head}; {need} in the month turns it on"
+
+
 def _signals(spreads, n500: pd.Series, as_of: pd.Timestamp, flows, n500_breadth: dict, tests: dict,
              qualify_now: dict | None = None) -> list[dict]:
     """One row per signal: today's reading, its state, and its test (data/signal_tests.json).
@@ -2265,7 +2286,7 @@ def _signals(spreads, n500: pd.Series, as_of: pd.Timestamp, flows, n500_breadth:
         # says so (S264 C08-043 (a); noted in S193 B's findings, row 18).
         row("fpi", "Heavy foreign buying", "FPI net, last 20 sessions, ₹ thousand Cr · month so far in the top quarter of months: on",
             ["–" if v is None else sg(v / 1000, 0) for v in flows.trail20], on if cut is not None else None,
-            "Settled for the month" if on else (f"₹{_fmt.fixed(cut / 1000, 0)} thousand Cr in a month" if cut else ""),
+            fpi_flip(flows.mtd, cut, on, flows.as_of, flows_closed(flows, as_of)) if cut else "",
             f"Highest 20-session total since {flows.since:%Y}" if flows.last20_is_record else "",
             me_on=None if cut is None or len(flows.monthly) < 2 else flows.monthly[-2][1] * 1000 >= cut)   # last whole month
     if len(n500):

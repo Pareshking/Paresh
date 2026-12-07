@@ -1066,18 +1066,31 @@ def _find_reset_button(page, frame, wait_ms: int = RESET_BUTTON_WAIT_MS):
 
 
 def _find_section_control(page, frame, section: str,
-                          wait_ms: int = SECTION_CONTROL_WAIT_MS):
+                          wait_ms: int = SECTION_CONTROL_WAIT_MS, refind=None):
     """The Configuration left-nav control for `section`, waiting for it to render.
 
     Looked once, 1.8 s after open_page, until run 580: on mobile open_page is
     a full reload of the route, the page was still rendering, and a healthy
     panel was reported as "Momentum Signal: no control found".
 
+    `refind` (the app frame now, e.g. `lambda: app_frame(page)`) is asked on
+    each look, as `wait_for_navigation` does: Community Cloud can replace the
+    app's iframe after a page change, and a stale handle reads an empty
+    document for the whole wait. Main's run 47808248204 (7 Dec, f0f22a3, the
+    first run after a deploy) read "no control found" and no sliders on
+    desktop_1280x800 after 20 s; its re-run on the same deploy reached the
+    panel, and a cold load of the live page showed it within 11 s.
+
     Returns (locator, "label" | "role") or (None, "none") once `wait_ms` has
     passed without either appearing.
     """
     waited = 0
     while True:
+        if refind is not None:
+            try:
+                frame = refind() or frame
+            except Exception:
+                pass  # no frame to hand yet; keep the last one
         try:
             # One page since the redesign: every section is always rendered,
             # and the index at the top links to each. Following the link is
@@ -1244,7 +1257,10 @@ def audit_configuration(page, frame) -> dict:
         full 20s retry budget on each and reported a timeout instead of an
         answer. Click the label; force-click the input only as a fallback.
         """
-        target, how = _find_section_control(page, frame, section)
+        nonlocal frame
+        target, how = _find_section_control(page, frame, section,
+                                            refind=lambda: app_frame(page))
+        frame = app_frame(page)  # the frame the reads below must use
         if target is None:
             out["nav_trace"].append(f"{section}: no control found")
             return False

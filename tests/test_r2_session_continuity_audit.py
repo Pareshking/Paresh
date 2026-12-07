@@ -99,3 +99,69 @@ def test_the_window_runs_back_365_days_from_the_last_session(tmp_path):
                 audit_sessions(path)
         else:
             assert audit_sessions(path)["gaps_over_max"] == 1
+
+
+# S289 item 59 (owner, 7 Dec 2026: "standard practice"): the last year is read session by session against NSE's
+# calendar, as zipline-style checks hold data to the exchange's calendar; the gaps alone miss a session inside 5 days.
+class _Calendar:
+    """A stand-in for src.loaders.nse_calendar: weekdays trade, except the listed holidays; one year unlisted."""
+
+    def __init__(self, holidays=(), unlisted=()):
+        self.holidays = {pd.Timestamp(d) for d in holidays}
+        self.unlisted = set(unlisted)
+
+    def covers(self, year):
+        return year not in self.unlisted
+
+    def not_a_session(self, day):
+        d = pd.Timestamp(day)
+        return "weekend" if d.weekday() >= 5 else "holiday" if d in self.holidays else ""
+
+    def sessions(self, start, end):
+        return [d for d in pd.date_range(start, end) if not self.not_a_session(d)]
+
+
+def _days(start, end, drop=()):
+    return [d.date().isoformat() for d in pd.bdate_range(start, end) if d.date().isoformat() not in drop]
+
+
+def test_a_missing_session_inside_a_short_gap_fails_against_the_calendar(tmp_path):
+    from scripts.r2_session_continuity_audit import calendar_sessions
+    path = _sessions(tmp_path, _days("2026-01-01", "2026-11-30", drop={"2026-06-10"}))
+    assert audit_sessions(path)["gaps_over_max"] == 0          # 9 to 11 Jun: 2 days, the gaps see nothing
+    with pytest.raises(RuntimeError, match=r"1 session\(s\) NSE's calendar lists are not held: 2026-06-10"):
+        calendar_sessions(path, _Calendar())
+
+
+def test_a_held_holiday_fails_and_is_named(tmp_path):
+    from scripts.r2_session_continuity_audit import calendar_sessions
+    path = _sessions(tmp_path, _days("2026-01-01", "2026-11-30"))
+    with pytest.raises(RuntimeError, match=r"1 held day\(s\) NSE cannot have traded: 2026-03-03 \(holiday\)"):
+        calendar_sessions(path, _Calendar(holidays=["2026-03-03"]))
+
+
+def test_a_full_year_passes_and_an_unlisted_year_is_named(tmp_path):
+    from scripts.r2_session_continuity_audit import calendar_sessions
+    days = _days("2025-12-01", "2026-11-30", drop={"2025-12-15", "2026-03-03"})
+    # 15 Dec 2025 is missing, but 2025 has no holiday list: it may be a holiday, so it is not called a fault.
+    result = calendar_sessions(_sessions(tmp_path, days), _Calendar(holidays=["2026-03-03"], unlisted={2025}))
+    assert result == {"calendar_from": "2025-12-01", "calendar_sessions": len(_days("2026-01-01", "2026-11-30")) - 1,
+                      "calendar_years_unlisted": [2025]}
+
+
+def test_the_calendar_check_starts_at_the_first_held_date(tmp_path):
+    from scripts.r2_session_continuity_audit import calendar_sessions
+    result = calendar_sessions(_sessions(tmp_path, _days("2026-06-01", "2026-06-30")), _Calendar())
+    assert result["calendar_from"] == "2026-06-01" and result["calendar_sessions"] == 22
+
+
+def test_nse_calendar_2026_against_its_own_sessions(tmp_path):
+    """The real calendar: a year held exactly as NSE lists it passes; drop one listed session and it fails."""
+    from scripts.r2_session_continuity_audit import calendar_sessions
+    from src.loaders import nse_calendar
+    if not nse_calendar.covers(2026):
+        pytest.skip("NSE's 2026 list is not on file")
+    held = [d.date().isoformat() for d in nse_calendar.sessions("2026-01-01", "2026-12-04")]
+    assert calendar_sessions(_sessions(tmp_path, held))["calendar_years_unlisted"] == []
+    with pytest.raises(RuntimeError, match="not held: 2026-11-09"):
+        calendar_sessions(_sessions(tmp_path, [d for d in held if d != "2026-11-09"]))

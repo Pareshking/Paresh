@@ -80,9 +80,11 @@ def test_absent_git_metadata_returns_none_rather_than_guessing(tmp_path):
 
 
 def test_revision_is_published_in_startup_telemetry():
+    from src.core import build_info
     from src.core import startup_metrics as metrics
 
-    assert metrics.snapshot()["revision"] == deployed_revision()
+    # The module's own function, as the telemetry calls it (the suite reads it once per run, S291).
+    assert metrics.snapshot()["revision"] == build_info.deployed_revision()
 
 
 def test_a_linked_worktree_resolves_its_revision_through_commondir(tmp_path):

@@ -504,9 +504,17 @@ def calendar_sentence(check: pd.Timestamp | None, events: list, last_results: pd
     S284 (b): "once a month, next at the {day} close", not "at the month-end close": from the January 2027 book the
     check is the month's second-last session (S245). `checked`: the data's last session is the check day, so the
     check is in and only the fill is ahead (S284 (a)). The check is named by its date, not "today": on the fill
-    day, before its close, the data still ends at the check and readers are placing orders (S245)."""
+    day, before its close, the data still ends at the check and readers are placing orders (S245).
+
+    `events` is None when the calendar could not be read: the sentence says so, never "no board meeting"
+    (S264 C09-034, S289 item 39)."""
+    from src.ui import missing_words as mw
     if check is None:
-        return "The rules are checked once a month."
+        return "The rules are checked once a month." + ("" if events is not None else " " + mw.events_unread())
+    if events is None:
+        when = (f"The rules were checked at the {formats.date(check)} close" if checked
+                else f"The rules are checked once a month, next at the {formats.date(check)} close")
+        return when + ". " + mw.events_unread()
     when = (f"The rules were checked at the {formats.date(check)} close" if checked
             else f"The rules are checked once a month, next at the {formats.date(check)} close")
     if fill is None:   # no fill day known: the window is the check, said as such
@@ -522,7 +530,6 @@ def calendar_sentence(check: pd.Timestamp | None, events: list, last_results: pd
     if events:
         said = [f"{what} on {wl.fmt_day(d)}" for d, _sym, _role, what in events]
         return text + f"Announced before the {wl.fmt_day(fill)} fill: {wl.fmt_names(said)}."
-    from src.ui import missing_words as mw
     none = mw.no_events("it", fill)
     if last_results is not None:
         none = none[:-1] + f" (its last results meeting was on {wl.fmt_day(last_results)})."

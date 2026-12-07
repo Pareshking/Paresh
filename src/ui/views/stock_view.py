@@ -201,7 +201,7 @@ def _holding(sym: str, prices: pd.DataFrame, rank_df: pd.DataFrame, system: str)
         return None
 
 
-def _calendar(sym: str, as_of: pd.Timestamp, until: pd.Timestamp) -> tuple[list, pd.Timestamp | None]:
+def _calendar(sym: str, as_of: pd.Timestamp, until: pd.Timestamp) -> tuple[list | None, pd.Timestamp | None]:
     """Board meetings and ex-dates from the day after the data to the fill (Actions' `events_before_fill`, the same window;
     S203 st.rule.4, owner 24 Nov 2026),
     and the stock's last results meeting this season (`results_calendar.for_book`)."""
@@ -216,10 +216,10 @@ def _calendar(sym: str, as_of: pd.Timestamp, until: pd.Timestamp) -> tuple[list,
             last = pd.Timestamp(rep.reported["date"].max())
         return events, last
     except Exception:  # noqa: BLE001
-        # Logged: the page then reads "no events before the fill" (S264 C09-034); saying on the page that the
-        # calendar could not be read is the owner's wording (TODO).
+        # Logged, and said on the page: None reads "could not be read just now", never "no events" (S264 C09-034,
+        # S289 item 39).
         logger.exception("Stock page: calendar for %s not read", sym)
-        return [], None
+        return None, None
 
 
 # ── Toolbar ──────────────────────────────────────────────────────────────────
