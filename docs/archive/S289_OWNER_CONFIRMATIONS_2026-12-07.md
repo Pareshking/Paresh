@@ -50,7 +50,7 @@ You answered on 7 Dec: "I am with you for all 62 if you took standard practice f
 5 to 62 were then checked against published practice, each with a dated, quoted source:
 [`S289_PRACTICE_CHECK_2026-12-07.md`](S289_PRACTICE_CHECK_2026-12-07.md). The result:
 
-- **Answered by you (4):** 1-4.
+- **Answered by you (6):** 1-4; then 5 (the preview approved, 7 Dec) and 42 ("A. Keep the gap rule", 7 Dec).
 - **Confirmed, practice agrees (31):** 6, 9, 10, 11, 13, 16, 18, 22, 23, 26, 27, 30, 33, 40, 41, 43, 44, 45, 46, 48, 49,
   50, 51, 52, 53, 54, 55, 56, 57, 58, 60.
 - **Your own rules, standing as they are (13):** 8, 12, 14, 17, 20, 21, 24, 31, 34, 35, 36, 38, and 29 (your S166 TRI
@@ -60,9 +60,9 @@ You answered on 7 Dec: "I am with you for all 62 if you took standard practice f
 - **No reviewer source (2):** 28 (GIPS: no yearly rate under a year, quoted in TODO S264 C05-002) and 37 (OWASP: no
   secrets in URLs), from the standards themselves; no reviewer fetched them on 7 Dec.
 - **Practice split, kept (7):** 7, 15, 19, 25, 32, 61, 62. Sources disagree, so the built choice stands.
-- **Changed to practice (3):** 39 (built 7 Dec), 59 (built 7 Dec) and 5 (option B; a page change, so it waits for your
-  approval of the preview).
-- **Back to you (1):** 42, keep the gap rule (A) or decide by the security's identity (B). Recommended: A.
+- **Changed to practice (3):** 39 (built 7 Dec), 59 (built 7 Dec) and 5 (option B, a page change; you approved the
+  preview on 7 Dec).
+- **Back to you (1), answered:** 42. You chose A, keep the gap rule (7 Dec).
 
 Leads the check found, recorded in TODO S293: 22, 40, 44, 53, the 2025 holiday list, and two small ones (9, 16).
 
@@ -241,10 +241,13 @@ yours to decide: showing the month so far as the "Now" cell, which would move a 
 
 **My recommendation: keep.**
 
-**Changed by practice, 7 Dec 2026 (option B, preview sent, waits for your approval).** A bullet graph (Few) and Power
+**Changed by practice, 7 Dec 2026 (option B). You approved the preview, 7 Dec: "approve item 5 as shown, including the
+new "on" wording approved".** A bullet graph (Few) and Power
 BI's KPI visual show the measure that sets a state beside its target. The row's last cell now shows the month so far
 beside the cut: "Dec so far +₹12.7 thousand Cr; ₹14.6 thousand Cr in the month turns it on". An "on" row in the month
 says what turns it off; "settled for the month" only once the month has ended. The "Now" cell is unchanged.
+
+**Written to rule 2 after the approval (7 Dec).** The preview printed "₹12.7 thousand Cr". Your number sheet's rule 2 (22 Nov) writes a sum under a lakh crore in whole crore, "₹38,000 Cr", and the number-format audit failed on the decimals. The row now reads "Dec so far +₹13,000 Cr; ₹15,000 Cr in the month turns it on"; within a thousand of the cut both are shown to the crore ("₹14,560 Cr" against "₹14,580 Cr"). What the row says is as approved; only the number form changed. Screenshot sent 7 Dec.
 
 ### 6. S263 and S270: "the latest day published"
 
@@ -879,6 +882,10 @@ applies from now on only.
 **If you reverse it.** Not recorded.
 
 **My recommendation: keep.** The six unchecked names are a small open item.
+
+**Your answer, 7 Dec 2026: "A. Keep the gap rule."** The six names stay a small open item: their earlier prints match
+no NSE ticker, so it is not shown that they are another listing. If one is the same company after a suspension of more
+than a year, the rule drops its own history from the stock page's All chart; no rank changes.
 
 ### 43. S263 C-F2: the NSE middle file never drops a column
 

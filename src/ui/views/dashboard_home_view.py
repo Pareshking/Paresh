@@ -2216,22 +2216,22 @@ def _month_end_change(series: pd.Series, as_of: pd.Timestamp, test) -> bool | No
 def fpi_flip(mtd: float, cut: float, on: bool, as_of: pd.Timestamp, closed: bool = False) -> str:
     """The foreign-buying row's last cell: the month so far beside the cut that turns it on (S289 item 5, option B,
     by practice: a bullet graph or a KPI card shows the measure beside its target; owner, 7 Dec 2026). The cells are
-    20-session totals; this is the figure that decides the state. One decimal of ₹ thousand Cr, as the row's unit;
-    when the two would read the same, whole crore, so an "off" row never shows its figure equal to the cut. The sign
-    is taken after rounding, as `formats.crore` does. In the month the state can still change either way, so an "on"
-    row says what turns it off, never "settled" (that claimed a month not yet over); `closed` (`flows_closed`) names
-    the whole month, "Nov", not "Nov so far", and only then is it settled (S284 (c))."""
-    scale, digits, unit = 1000, 1, " thousand Cr"
-    if _fmt.half_up(mtd / 1000, 1) == _fmt.half_up(cut / 1000, 1):   # e.g. 14,560 against 14,580
-        scale, digits, unit = 1, 0, " Cr"
-    shown = _fmt.half_up(abs(mtd) / scale, digits)
-    sign = "" if shown == 0 else _fmt.MINUS if mtd < 0 else "+"
-    body = (_fmt.grouped(abs(mtd)) if scale == 1 else _fmt.fixed(abs(mtd) / scale, digits)) + unit
-    need = (_fmt.grouped(abs(cut)) if scale == 1 else _fmt.fixed(abs(cut) / scale, digits)) + unit
-    head = f"{pd.Timestamp(as_of):%b}{'' if closed else ' so far'} {sign}₹{body}"
+    20-session totals; this is the figure that decides the state. Both sums as rule 2 writes them (`formats.crore`:
+    "₹13,000 Cr", "₹1.56 lakh Cr"; PAGE_DESIGN's number sheet, owner 22 Nov 2026); when the two would read the same,
+    whole crore ("₹14,560 Cr" against "₹14,580 Cr"), so an "off" row shows its figure equal to the cut only within
+    half a crore of it (rule 1 allows no ₹ decimals). In the
+    month the state can still change either way, so an "on" row says what turns it off, never "settled" (that
+    claimed a month not yet over); `closed` (`flows_closed`) names the whole month, "Nov", not "Nov so far", and only
+    then is it settled (S284 (c))."""
+    figure, need = _fmt.crore(mtd), _fmt.crore(cut, plus=False)
+    if _fmt.crore(abs(mtd), plus=False) == need:                     # e.g. 14,560 against 14,580
+        whole = _fmt.half_up(abs(mtd))
+        sign = "" if whole == 0 else _fmt.MINUS if mtd < 0 else "+"
+        figure, need = f"{sign}₹{_fmt.grouped(abs(mtd))} Cr", f"₹{_fmt.grouped(abs(cut))} Cr"
+    head = f"{pd.Timestamp(as_of):%b}{'' if closed else ' so far'} {figure}"
     if closed:
-        return f"{head} against ₹{need}: settled for the month"
-    return f"{head}; below ₹{need} turns it off" if on else f"{head}; ₹{need} in the month turns it on"
+        return f"{head} against {need}: settled for the month"
+    return f"{head}; below {need} turns it off" if on else f"{head}; {need} in the month turns it on"
 
 
 def _signals(spreads, n500: pd.Series, as_of: pd.Timestamp, flows, n500_breadth: dict, tests: dict,
