@@ -201,18 +201,19 @@ def _own_disk_copies(monkeypatch, tmp_path):
 
 
 @pytest.fixture(autouse=True)
-def _no_pull_from_a_commit_mid_suite():
+def _no_pull_from_a_commit_mid_suite(monkeypatch):
     """A commit made while the suite runs is not a pull (S291).
 
     app.py remembers on `sys` the revision it last ran on and, when HEAD differs, drops every src
-    module, as on a Streamlit Cloud pull. On 7 Dec a local commit at 04:00:53 landed inside a
-    03:59:44-04:01:35 run: the next test in one worker that ran app.py dropped them, and 12 later
-    tests in that worker failed (they patched the new modules while the code still held the old).
-    Each test starts from the revision checked out now; the tests of the pull itself set their own.
+    module, as on a Streamlit Cloud pull. On 7 Dec a local commit landed inside a run; the app.py
+    test running in one worker dropped them, and the later tests in that worker failed (they patched
+    the new modules while the code held the old). Re-reading HEAD between tests was not enough: the
+    app tests are the slow ones, so a commit lands inside one. The revision is now read once per
+    process (tests/_served_revision.py); the tests of the pull itself set their own.
     """
-    from tests._served_revision import sync_served_revision
+    from tests._served_revision import pin
 
-    sync_served_revision()
+    pin(monkeypatch)
 
 
 # ── Markers (S138 I2, I3) ────────────────────────────────────────────────────
