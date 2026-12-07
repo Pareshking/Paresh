@@ -34,6 +34,14 @@ window means a later run that stored the next day does not end the retry. The
 merge keeps every stored row and refuses a changed close, so a second read adds
 only the indices the store lacks; each short session left is a warning.
 
+Every stored row's key is read again from its name and the alias table before the
+new sessions are added (S290, `ni.rekey`): a renamed index whose old name is added
+to data/reference/nse_index_aliases.csv joins its series on the next run. Each key
+moved prints a `REKEY old -> new rows=... first to last` line, and the step output
+`rekeyed` (rows moved) tells the workflow to roll the app's copy into its history
+file, since the rows moved are dated inside it. A re-key that would hold an index
+twice in one session is refused with a warning and the stored keys are kept.
+
 Prints one summary line, `NSE_INDICES rows=... keys=... first=... last=... added=...`,
 and the rename seams with whether each is continuous (points change equals the
 close difference).
@@ -41,6 +49,7 @@ close difference).
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 import time
 import urllib.error
@@ -135,6 +144,28 @@ def fetch_since(last: pd.Timestamp | None, aliases: dict, until: pd.Timestamp,
     return (pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=ni.STORE_COLUMNS)), skipped
 
 
+def _step_output(name: str, value: object) -> None:
+    """One `name=value` line for the workflow's next steps (GITHUB_OUTPUT), when run there."""
+    path = os.environ.get("GITHUB_OUTPUT")
+    if path:
+        with open(path, "a", encoding="utf-8") as fh:
+            fh.write(f"{name}={value}\n")
+
+
+def rekey_stored(stored: pd.DataFrame | None, aliases: dict) -> tuple[pd.DataFrame | None, int]:
+    """The stored rows keyed by the current alias table, and how many rows moved (S290).
+    A re-key the loader refuses keeps the stored keys, with a warning: the night's
+    sessions are still added."""
+    try:
+        out, moved = ni.rekey(stored, aliases)
+    except ValueError as exc:
+        print(f"::warning::NSE indices store NOT re-keyed, the stored keys are kept: {exc}")
+        return stored, 0
+    for r in moved.itertuples(index=False):
+        print(f"REKEY {r.key} -> {r.new_key} rows={r.rows} {r.first:%Y-%m-%d} to {r.last:%Y-%m-%d}")
+    return out, int(moved["rows"].sum()) if len(moved) else 0
+
+
 def short_days(store: pd.DataFrame | None) -> list[tuple[pd.Timestamp, pd.Timestamp, list[str]]]:
     """(session, the session before it, the keys it lacks) for each of the store's last SHORT_WINDOW sessions
     that lacks an index the session before it listed (S269). Derived rows do not count."""
@@ -184,6 +215,7 @@ def main() -> int:
                 return 1
             print(f"::warning::no published store ({type(exc).__name__}); backfilling from 21 Feb 2012")
     stored = pd.read_parquet(args.store) if args.store.exists() else None
+    stored, rekeyed = rekey_stored(stored, aliases)
     if args.fetch and stored is None and not args.backfill:
         print("::error::no store to extend; pass --backfill to build it from 21 Feb 2012")
         return 1
@@ -219,7 +251,8 @@ def main() -> int:
     added = len(out) - (0 if stored is None else len(stored))
     out.to_parquet(args.store, index=False)
     print(f"NSE_INDICES rows={len(out)} keys={out['key'].nunique()} first={out['date'].min():%Y-%m-%d} "
-          f"last={out['date'].max():%Y-%m-%d} added={added} derived={int(out['derived'].sum())}")
+          f"last={out['date'].max():%Y-%m-%d} added={added} derived={int(out['derived'].sum())} rekeyed={rekeyed}")
+    _step_output("rekeyed", rekeyed)
     for line in short_sessions(out):
         print(f"::warning::{line}")
     sm = ni.seams(out)

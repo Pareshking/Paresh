@@ -249,6 +249,8 @@ BSE's daily table 2008 - 4 Dec 2026 and NSE's full bhavcopy for every weekday fr
    - Nifty Mahindra Group, Nifty Aditya Birla Group, Nifty Tata Group, Nifty Tata Group 25% Cap;
    - Nifty100 ESG Sector Leaders - Old.
 3. **High Beta 50, Jul 2014.** Add a correction rule with the 14 Jul and 4 Aug 2014 NSE rows as evidence, or drop the 14 sessions. Not a hand edit.
+
+**Done 7 Dec (items 2 and 3, on the branch).** Item 2: 11 rows in `nse_index_aliases.csv` (the 9 series; Nifty50 Shariah and Nifty500 Shariah were renamed twice, on 8 Feb 2013 and 9 Nov 2015), and the collector re-keys the rows already stored under an old name each night, then freezes the app's copy (`--freeze`) so the history file carries the joined series. Item 3: the 14 sessions are kept in the store as NSE printed them and left out of the app's copy (`data/reference/nse_index_withheld.csv`), decided by rule (a correction names, it never sets a price), owner to confirm. The other way, doubling the 14 closes, is supported by 1 Aug alone (4 Aug's change puts that close at 1889.21 = 2 x 944.61 to a paisa); the other 13 days have no second NSE figure, so doubling them would be an inference. Not checked: the re-key on the real store (no R2 access locally; the first nightly's REKEY lines show it); ESG Sector Leaders' 23 - 30 Jun 2020 stays a gap (NSE printed no level).
 4. **Correct DATA_CORRECTNESS.** Fix the §8 S41 text and the §6 "no month-end close is missing" claim (ZODIACLOTH, 30 Aug 2013).
 5. No fix needed for:
    - the 73 holes, all on days NSE published no level;

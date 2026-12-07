@@ -28,7 +28,7 @@ change, from a clone with that history; do not edit by hand. What each dataset m
 | `data/indices/ind_niftysmallcap250list.csv` | 250 | Company Name, Industry, Symbol, Series, ISIN Code |  | daily_sync (3 commits) |
 | `data/indices/ind_niftytotalmarket_list.csv` | 751 | Company Name, Industry, Symbol, Series, ISIN Code |  | daily_sync (12 commits) |
 | `data/indices/ind_ultra_nano_band.csv` | 565 | Symbol, Series, MarketCapCr, State, AsOf |  | daily_sync (1 commits) |
-| `data/indices_sync_meta.json` | 11 keys | last_synced, timestamp, total_stocks, indices, last_attempt, last_attempt_timestamp, last_attempt_fetched, last_attempt_errors, last_attempt_ok, local_csv_fetched, last_attempt_recorded_errors |  | daily_sync (152 commits), the retired weekly_full_sync (7 commits); also 1 by pull request |
+| `data/indices_sync_meta.json` | 11 keys | last_synced, timestamp, total_stocks, indices, last_attempt, last_attempt_timestamp, last_attempt_fetched, last_attempt_errors, last_attempt_ok, local_csv_fetched, last_attempt_recorded_errors |  | daily_sync (153 commits), the retired weekly_full_sync (7 commits); also 1 by pull request |
 | `data/membership_history.freeze.json` | 5 keys | frozen_through, sha256, indices, changelog, note |  | not changed in 60 days (daily_sync stage all of `data/`) |
 | `data/membership_history.json` | 9 keys | schema_version, indices, index, baseline, changes, aliases, caveats, symbol_changes, adjustments_applied |  | daily_sync (10 commits); also 3 by pull request |
 | `data/membership_notices.json` | 7 keys | index, source, note, known_unexplained, symbol_aliases, notices, placeholder_notices |  | pull requests only (1 in 60 days; kept by hand) |
@@ -40,8 +40,8 @@ change, from a clone with that history; do not edit by hand. What each dataset m
 | `data/nsdl_fpi_daily.csv` | 2,640 | date, exchange_buy, exchange_sell, exchange_net, primary_net, equity_net, equity_net_usd_mn, source | `date` 2016-01-01 to 2026-12-04 | nsdl_fpi |
 | `data/nse_all_time_highs.csv` | 750 | Symbol, ATH, ATHDate, AsOf | `ATHDate` 2017-02-23 to 2026-12-04 | daily_sync (47 commits) |
 | `data/nse_dii.csv` | 123 | kind, period, buy, sell, net, scope |  | fii_dii |
-| `data/nse_fo_symbols.json` | 3 keys | as_of, source, symbols |  | daily_sync (60 commits) |
-| `data/nse_indices_history.parquet` | 234,418 | date, key, close, pe, pb, div_yield, derived | `date` 2012-02-21 to 2026-11-20 | pull requests only (1 in 60 days; kept by hand) |
+| `data/nse_fo_symbols.json` | 3 keys | as_of, source, symbols |  | daily_sync (61 commits) |
+| `data/nse_indices_history.parquet` | 234,418 | date, key, close, pe, pb, div_yield, derived | `date` 2012-02-21 to 2026-11-20 | nse_indices |
 | `data/nse_indices_recent.csv` | 1,323 | date, key, close, pe, pb, div_yield, derived | `date` 2026-11-23 to 2026-12-04 | nse_indices |
 | `data/nse_market_caps.csv` | 1,231 | Symbol, MarketCap, AsOf, Source |  | daily_sync (41 commits) |
 | `data/nse_prices/actions.parquet` | 5,182 | symbol, series, kind, ex_date, purpose, price_factor, face_value | `ex_date` 2024-10-04 to 2026-12-11 | monthly_track_record, nse_prices_backfill |
@@ -55,8 +55,8 @@ change, from a clone with that history; do not edit by hand. What each dataset m
 | `data/reference/historical_industries.csv` | 217 | ISIN, NSE_SYMBOL, COMPANY_NAME, MACRO_SECTOR, SECTOR, INDUSTRY, BASIC_INDUSTRY, CONFIDENCE, SOURCE_URL, NOTES |  | not changed in 60 days (daily_sync stage all of `data/`) |
 | `data/reference/nse/CHANGES.json` | 3 keys | fetched_at_utc, new, touching_members |  | nse_reference_sync |
 | `data/reference/nse/MANIFEST.json` | 2 keys | fetched_at_utc, files |  | nse_reference_sync |
-| `data/reference/nse/anchor_checks.jsonl` | 445 | agrees, date_utc, history, index, niftyindices, nsearchives, only_history_vs_niftyindices, only_history_vs_nsearchives, only_niftyindices, only_nsearchives, not_published_on | `date_utc` 2026-10-02 to 2026-12-05 | nse_reference_sync |
-| `data/reference/nse/corporate_actions_recent.json` | 234 items |  |  | nse_reference_sync |
+| `data/reference/nse/anchor_checks.jsonl` | 453 | agrees, date_utc, history, index, niftyindices, nsearchives, only_history_vs_niftyindices, only_history_vs_nsearchives, only_niftyindices, only_nsearchives, not_published_on | `date_utc` 2026-10-02 to 2026-12-06 | nse_reference_sync |
+| `data/reference/nse/corporate_actions_recent.json` | 231 items |  |  | nse_reference_sync |
 | `data/reference/nse/equity_l.csv` | 2,641 | SYMBOL, NAME OF COMPANY,  SERIES,  DATE OF LISTING,  PAID UP VALUE,  MARKET LOT,  ISIN NUMBER,  FACE VALUE | ` DATE OF LISTING` 1995-02-08 to 2026-12-03 | nse_reference_sync |
 | `data/reference/nse/holidays.csv` | 20 | date, description, special_session, source | `date` 2026-01-15 to 2026-12-25 | nse_reference_sync |
 | `data/reference/nse/isin_history.csv` | 2,940 | symbol, isin, first, last |  | nse_reference_sync |
@@ -67,17 +67,18 @@ change, from a clone with that history; do not edit by hand. What each dataset m
 | `data/reference/nse_classification.csv` | 2,392 | Symbol, Macro, Sector, Industry, Basic_Industry, Source, Checked |  | nse_classification |
 | `data/reference/nse_earnings_review.csv` | 138 | quarter, index, measure, value_pct, source, issue, published, pdf_url, page, quote, cross_check |  | pull requests only (2 in 60 days; kept by hand) |
 | `data/reference/nse_finer_index_stocks.csv` | 12 | index_key, level, labels, noun, reason |  | pull requests only (1 in 60 days; kept by hand) |
-| `data/reference/nse_index_aliases.csv` | 50 | name_raw, key, evidence |  | pull requests only (1 in 60 days; kept by hand) |
+| `data/reference/nse_index_aliases.csv` | 61 | name_raw, key, evidence |  | pull requests only (1 in 60 days; kept by hand) |
 | `data/reference/nse_index_corrections.csv` | 1 | date, name_raw, close, name_correct, evidence | `date` 2013-02-08 to 2013-02-08 | pull requests only (1 in 60 days; kept by hand) |
 | `data/reference/nse_index_groups.csv` | 169 | key, group, name |  | pull requests only (2 in 60 days; kept by hand) |
 | `data/reference/nse_index_missing_sessions.csv` | 12 | date, derivable, evidence | `date` 2013-10-09 to 2016-06-20 | pull requests only (1 in 60 days; kept by hand) |
+| `data/reference/nse_index_withheld.csv` | 1 | key, first, last, evidence |  | not changed in 60 days (daily_sync stage all of `data/`) |
 | `data/reference/nse_sector_index_map.csv` | 37 | sector, index_key, role, reason |  | pull requests only (1 in 60 days; kept by hand) |
 | `data/reference/screener_earnings.csv` | 768 | quarter, quarter_end, index, measure, value_pct, members, size, used, complete, scope, unclassified, as_of | `quarter_end` 2024-09-30 to 2026-09-30 | screener_earnings (2 commits); also 5 by pull request |
 | `data/reference/screener_quarters.csv` | 15,597 | symbol, quarter_end, basis, sales_label, sales, operating_profit, pbt, net_profit, other_income, tax_pct, eps, fetched | `quarter_end` 2023-09-30 to 2026-09-30 | screener_earnings (2 commits); also 2 by pull request |
 | `data/reference/tejhq_actions.csv` | 1,353 | symbol, isin, ex_date, kind, price_factor, purpose | `ex_date` 2010-01-04 to 2026-09-22 | not changed in 60 days (daily_sync stage all of `data/`) |
 | `data/reference/weekly_fill_extra.parquet` | 250 | BIRET, EMBASSY, JSLL, SGMART, SHILCTECH, TIMEX, PICCADIL | `index` 2024-10-01 to 2025-10-01 | not changed in 60 days (daily_sync stage all of `data/`) |
 | `data/reference/weekly_fill_nano.parquet` | 559 | wide: 510 columns (3MINDIA, 63MOONS, AARTIDRUGS, ...) | `index` 2024-10-01 to 2026-11-20 | daily_sync (4 commits); also 1 by pull request |
-| `data/results_calendar.csv` | 2,659 | symbol, date, purpose, results, detail, source | `date` 2026-10-07 to 2027-01-22 | results_calendar |
+| `data/results_calendar.csv` | 2,658 | symbol, date, purpose, results, detail, source | `date` 2026-10-08 to 2027-01-22 | results_calendar |
 | `data/results_calendar_meta.json` | 5 keys | fetched_on, rows, announced, held, sources |  | results_calendar |
 | `data/screener_company_ids.json` | 2 keys | source, ids |  | screener_sync |
 | `data/screener_pending_history.json` | 2 keys | note, symbols |  | screener_sync |

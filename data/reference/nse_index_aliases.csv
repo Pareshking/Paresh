@@ -49,3 +49,14 @@ NSE Quality 30,nifty100_quality_30,IISL PR 22 Sep 2015; files to Jul 2019
 Nifty Quality 30,nifty100_quality_30,files: NIFTY100 Quality 30 by Jul 2019
 NIFTY100 Quality 30,nifty100_quality_30,current name
 Nifty India Internet & E-Commerce,nifty_india_internet,files: 2 May to 5 May 2025; points change on 5 May equals the close difference
+CPSE,nifty_cpse,files: CPSE from 28 Mar 2014 to 6 Nov 2015; Nifty CPSE on 9 Nov 2015 2060.80 with change -11.95 = 2072.75 - 11.95 (S290)
+S&P CNX Nifty Shariah,nifty50_shariah,files: to 7 Feb 2013 (1280.93); CNX Nifty Shariah on 8 Feb 2013 1271.79 with change -9.15 (one paisa) (S290)
+CNX Nifty Shariah,nifty50_shariah,files: 8 Feb 2013 to 6 Nov 2015 (1810.74); Nifty50 Shariah on 9 Nov 2015 1805.37 with change -5.37 (S290)
+S&P CNX 500 Shariah,nifty500_shariah,files: to 7 Feb 2013 (1358.43); CNX 500 Shariah on 8 Feb 2013 1349.72 with change -8.71 (S290)
+CNX 500 Shariah,nifty500_shariah,files: 8 Feb 2013 to 6 Nov 2015 (2132.74); Nifty500 Shariah on 9 Nov 2015 2134.69 with change +1.95 (S290)
+CNX Shariah25,nifty_shariah_25,files: to 6 Nov 2015 (3247.09); Nifty Shariah 25 on 9 Nov 2015 3243.55 with change -3.53 (one paisa) (S290)
+Nifty Mahindra Group,nifty_india_corporate_group_index_mahindra_group,files: to 26 Apr 2024 (25155.49); new name on 29 Apr 2024 25311.73 with change +156.24 (S290)
+Nifty Aditya Birla Group,nifty_india_corporate_group_index_aditya_birla_group,files: to 26 Apr 2024 (7575.82); new name on 29 Apr 2024 7677.13 with change +101.31 (S290)
+Nifty Tata Group,nifty_india_corporate_group_index_tata_group,files: to 26 Apr 2024 (18034.74); new name on 29 Apr 2024 18191.59 with change +156.86 (one paisa) (S290)
+Nifty Tata Group 25% Cap,nifty_india_corporate_group_index_tata_group_25_cap,files: to 26 Apr 2024 (16243.70); new name on 29 Apr 2024 16378.35 with change +134.65 (S290)
+Nifty100 ESG Sector Leaders - Old,nifty100_esg_sector_leaders,files: 22 Jun 2020 only; 1794.09 with change +12.30 against 19 Jun's 1781.79 under the plain name (S290)

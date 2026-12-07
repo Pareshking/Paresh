@@ -19,7 +19,12 @@ indices). Prices are price-index levels, not total return.
 
 Renamed indices are joined by `data/reference/nse_index_aliases.csv` (raw name ->
 key, with its evidence). A name not in that table is its own series under its own
-key. The store is long: one row per (date, key).
+key. The store is long: one row per (date, key). A name added to that table later
+re-keys the rows already stored under the old name on the next run (`rekey`, S290).
+
+Rows NSE printed at the wrong level stay in the store as NSE printed them; the app's
+copy leaves out the stretches named in `data/reference/nse_index_withheld.csv`, each
+with its evidence (High Beta 50, 14 Jul - 1 Aug 2014, at half its level; S290).
 """
 from __future__ import annotations
 
@@ -40,6 +45,9 @@ CORRECTIONS = Path(__file__).resolve().parents[2] / "data" / "reference" / "nse_
 # Trading days NSE's archive has no file for, with their evidence.
 MISSING = Path(__file__).resolve().parents[2] / "data" / "reference" / "nse_index_missing_sessions.csv"
 GROUPS = Path(__file__).resolve().parents[2] / "data" / "reference" / "nse_index_groups.csv"
+# Rows NSE printed wrong that the app's copy leaves out, by key and date range, with their
+# evidence. The store keeps them as NSE printed them (S290: High Beta 50, Jul 2014).
+WITHHELD = Path(__file__).resolve().parents[2] / "data" / "reference" / "nse_index_withheld.csv"
 # The app's copy (the store is in R2): stock indices only, the columns pages read.
 # History is frozen in one parquet; the nightly job appends later sessions to a
 # small CSV, so the repository grows by a few KB a night, not megabytes.
@@ -87,6 +95,52 @@ def load_aliases(path: Path | None = None) -> dict[str, str]:
 def key_for(name: str, aliases: dict[str, str]) -> str:
     s = slug(name)
     return aliases.get(s, s)
+
+
+def rekey(store: pd.DataFrame | None, aliases: dict[str, str] | None = None
+          ) -> tuple[pd.DataFrame | None, pd.DataFrame]:
+    """The store with every row's key read again from its name and the alias table, and one
+    row per key that moved (key, new_key, rows, first, last). A name added to the table after
+    its rows were stored (S290: CPSE, the Shariah and Corporate Group names) otherwise stays a
+    series of its own, and the renamed index starts on its rename day. Raises ValueError,
+    changing nothing, when the new keys would hold an index twice in one session."""
+    cols = ["key", "new_key", "rows", "first", "last"]
+    if store is None or store.empty:
+        return store, pd.DataFrame(columns=cols)
+    al = load_aliases() if aliases is None else aliases
+    new_key = store["name"].map(lambda n: key_for(n, al))
+    moved = new_key.ne(store["key"])
+    if not moved.any():
+        return store, pd.DataFrame(columns=cols)
+    out = store.assign(key=new_key)
+    dup = duplicates(out)
+    if len(dup):
+        raise ValueError("re-keying would print an index twice in one session: " + "; ".join(
+            f"{d:%Y-%m-%d} {k}" for d, k in dup[["date", "key"]].drop_duplicates().head(10).itertuples(index=False)))
+    summary = (store[moved].assign(new_key=new_key[moved])
+               .groupby(["key", "new_key"], as_index=False)
+               .agg(rows=("date", "size"), first=("date", "min"), last=("date", "max")))
+    return out.sort_values(["date", "key"]).reset_index(drop=True), summary[cols]
+
+
+def withheld(path: Path | None = None) -> pd.DataFrame:
+    """key, first, last, evidence: rows the app's copy leaves out (S290)."""
+    p = WITHHELD if path is None else path
+    if not p.exists():
+        return pd.DataFrame(columns=["key", "first", "last", "evidence"])
+    t = pd.read_csv(p, dtype=str)
+    return t.assign(first=pd.to_datetime(t["first"]), last=pd.to_datetime(t["last"]))
+
+
+def drop_withheld(rows: pd.DataFrame, path: Path | None = None) -> pd.DataFrame:
+    """`rows` without the (key, date) pairs the withheld table lists."""
+    w = withheld(path)
+    if w.empty or rows.empty:
+        return rows
+    out = pd.Series(False, index=rows.index)
+    for r in w.itertuples():
+        out |= (rows["key"] == r.key) & rows["date"].between(r.first, r.last)
+    return rows[~out]
 
 
 def apply_corrections(rows: pd.DataFrame, path: Path | None = None) -> pd.DataFrame:
@@ -318,14 +372,15 @@ def stock_index_keys(path: Path | None = None) -> set[str]:
     return set(g.loc[g["group"] != "not a stock index", "key"])
 
 
-def compact(store: pd.DataFrame, keys: set[str] | None = None) -> pd.DataFrame:
-    """The columns pages read, for stock indices only, live rows only."""
+def compact(store: pd.DataFrame, keys: set[str] | None = None, withheld_path: Path | None = None) -> pd.DataFrame:
+    """The columns pages read, for stock indices only, live rows only, without the rows
+    the withheld table lists (S290)."""
     keys = stock_index_keys() if keys is None else keys
     s = store[store["key"].isin(keys)]
     if "derived" not in s.columns:
         s = s.assign(derived=False)
     lf = live_from(s)
-    s = s[s["date"] >= s["key"].map(lf)]
+    s = drop_withheld(s[s["date"] >= s["key"].map(lf)], withheld_path)
     return s[COMPACT_COLUMNS].sort_values(["date", "key"]).reset_index(drop=True)
 
 
@@ -349,8 +404,10 @@ def write_compact(store: pd.DataFrame, *, freeze: bool = False, history: Path | 
 def unfrozen_changes(store: pd.DataFrame, history: Path | None = None) -> pd.DataFrame:
     """The app-copy rows dated on or before the history file's last session that the history
     file lacks or holds with other values (S264 C02-026), one row per (date, key), with `what`
-    "new" or "changed". write_compact without `freeze` carries only later sessions, so these
-    never reach the app until a freeze. Empty when there is no history file."""
+    "new" or "changed", and the rows the history file holds that the store's copy no longer
+    has (a withheld range, S290), with `what` "removed". write_compact without `freeze`
+    carries only later sessions, so these never reach the app until a freeze. Empty when
+    there is no history file."""
     h_path = history or COMPACT_HISTORY
     if not h_path.exists():
         return pd.DataFrame(columns=["date", "key", "what"])
@@ -366,7 +423,9 @@ def unfrozen_changes(store: pd.DataFrame, history: Path | None = None) -> pd.Dat
         changed |= ~same
     changed |= both["derived"].astype(bool) != both["derived_held"].fillna(False).astype(bool)
     out = both.loc[new | changed, ["date", "key"]].assign(what=["new" if n else "changed" for n in new[new | changed]])
-    return out.reset_index(drop=True)
+    gone = held.merge(c[["date", "key"]], on=["date", "key"], how="left", indicator=True)
+    gone = gone.loc[gone["_merge"] == "left_only", ["date", "key"]].assign(what="removed")
+    return pd.concat([out, gone], ignore_index=True)
 
 
 def read_compact(history: Path | None = None, recent: Path | None = None) -> pd.DataFrame:
