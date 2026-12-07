@@ -130,6 +130,7 @@ CAUTION_NOTES = {
     ("app.py", "*system_note(system_name, rank_df"): "the Nifty 1000's members not ranked yet: missing",
     ("actions_page.py", "*note"): "unpriced_note: members the book was formed without a close for: missing",
     ("actions_view.py", '"That file could not be read as Kite'): "the upload failed: wrong",
+    ("actions_view.py", "words[0]"): "unread_words: holdings typed in were not saved (S289 item 39): missing",
     ("backtest_view.py", 'f"No membership history for'): "the index's list is missing",
     ("backtest_view.py", 'f"{iu.INDICES[key]} has no completed month'): "the window chosen holds nothing: wrong",
     ("backtest_view.py", '"The Nifty 500\'s closes are unavailable."'): "the benchmark is missing",
