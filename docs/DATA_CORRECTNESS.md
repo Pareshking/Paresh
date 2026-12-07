@@ -528,4 +528,6 @@ sums to Rs 427 Cr and 2023 to Rs 1,71,107 Cr; BDO India (January 2025, citing NS
 reports Rs 427 Cr and Rs 1.71 lakh Cr. NSE's provisional figure for a day and
 NSDL's for the next reporting date are different measures and are not compared.
 
+**November 2026 is a real record, not a fault (checked 7 Dec 2026).** Equity net Rs 1,56,489 Cr, 2.4 times the previous largest month (Dec 2023, Rs 66,135 Cr), and the file's source column changes from `archive` to `latest` on 6 Nov. Reports from early December, citing NSDL, give the same: Nation Press, "FPIs turn net buyers for FY27 after record Rs 1.56 lakh crore Nov"; MENAFN, Rs 10,146 Cr on 1 Dec (ours: 10,146.09). Those reports quote NSDL, so this checks our collection, not NSDL. Not checked: NSDL's own table from this machine (it refuses this session).
+
 - **1 Dec 2026, S261: a stock that left only the Nano list had no prices.** `sync_former_member_prices.py` took leavers from the 750's and the Nifty 1000's histories, never Nano Cap's, so a past month's replay could not buy a stock that was eligible then (STLNETWORK in October, PASHUPATI in November). Found by bisecting the October drift; PASHUPATI's November fall checked on NSE's raw closes and the 3:2 bonus of 13 Nov. Fixed by rule (`nano_former`), not by price.
