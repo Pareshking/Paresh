@@ -69,7 +69,12 @@ def targets(levels: dict[str, int]) -> dict[str, float]:
     return w
 
 
-def book(frame, capture, start, how: str, max_level: int = MAX_LEVEL):
+def book(frame, capture, start, how: str, max_level: int = MAX_LEVEL, top: int = TOP, keep: int = KEEP,
+         add_top: int | None = None):
+    """`add_top`: the ranks that earn a level (default `top`); the grid in pyramid_grid.py varies it and the book
+    size."""
+    add_top = top if add_top is None else add_top
+    per_industry = max(1, int(0.4 * top + 1e-9))   # the 40% industry cap at 1/top a name
     last = frame.ffill()
     fresh = frame.ffill(limit=STALE)
     idx = frame.index
@@ -90,14 +95,14 @@ def book(frame, capture, start, how: str, max_level: int = MAX_LEVEL):
             rank = {s: k + 1 for k, s in enumerate(ranked)}
             account = sum(q * row[s] for s, q in shares.items()) + cash
             traded = 0.0
-            for s in [s for s in shares if rank.get(s, KEEP + 1) > KEEP]:
+            for s in [s for s in shares if rank.get(s, keep + 1) > keep]:
                 v = shares.pop(s) * row[s]
                 cash += v * (1 - COST)
                 traded += v
                 level.pop(s)
             ups = []
             for s in shares:
-                if rank.get(s, KEEP + 1) <= TOP and level[s] < max_level:
+                if rank.get(s, keep + 1) <= add_top and level[s] < max_level:
                     level[s] += 1
                     ups.append(s)
             count: dict[str, int] = {}
@@ -105,11 +110,11 @@ def book(frame, capture, start, how: str, max_level: int = MAX_LEVEL):
                 count[ind.get(s, "Other")] = count.get(ind.get(s, "Other"), 0) + 1
             new = []
             held = len(shares)
-            for s in ranked[:TOP]:
-                if held + len(new) >= TOP:
+            for s in ranked[:top]:
+                if held + len(new) >= top:
                     break
                 g = ind.get(s, "Other")
-                if s in shares or pd.isna(fresh.at[d, s]) or count.get(g, 0) >= PER_INDUSTRY:
+                if s in shares or pd.isna(fresh.at[d, s]) or count.get(g, 0) >= per_industry:
                     continue
                 count[g] = count.get(g, 0) + 1
                 new.append(s)
