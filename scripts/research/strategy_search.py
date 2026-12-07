@@ -118,11 +118,13 @@ def stats(r: pd.Series) -> dict:
     c = pd.concat([pd.Series([1.0], index=[r.index[0] - pd.Timedelta(days=1)]), c])
     yr, dd = a_year(c), max_dd(c)
     vol = float(r.std() * np.sqrt(252))
+    out = {"a year %": yr * 100, "worst fall %": dd * 100, "Sharpe": (yr - RF) / vol, "Calmar": yr / -dd}
     h1, h2 = c.loc[:"2017"], c.loc["2018":]
-    return {"a year %": yr * 100, "worst fall %": dd * 100, "Sharpe": (yr - RF) / vol, "Calmar": yr / -dd,
-            "2010-17 %": a_year(h1) * 100, "2018-26 %": a_year(h2) * 100,
-            "Sharpe 2010-17": (a_year(h1) - RF) / float(r.loc[:"2017"].std() * np.sqrt(252)),
-            "Sharpe 2018-26": (a_year(h2) - RF) / float(r.loc["2018":].std() * np.sqrt(252))}
+    if len(h1) > 252 and len(h2) > 252:   # halves only where the history has both (not Total Market, Nov 2021-)
+        out |= {"2010-17 %": a_year(h1) * 100, "2018-26 %": a_year(h2) * 100,
+                "Sharpe 2010-17": (a_year(h1) - RF) / float(r.loc[:"2017"].std() * np.sqrt(252)),
+                "Sharpe 2018-26": (a_year(h2) - RF) / float(r.loc["2018":].std() * np.sqrt(252))}
+    return out
 
 
 def report(out):
