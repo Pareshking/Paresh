@@ -130,8 +130,15 @@ RAW_NO_ISIN_HISTORY = 140
 RAW_HOLIDAY_COPIES = 73             # sessions the build drops
 
 # verify_bse_fill.py, bse_fill_verify.json: days taken from BSE.
-BSE_SHARE_WITHIN_2PCT = 0.9858      # of filled cells a reference covers
-BSE_OUTLIER_CELLS = 42              # GRAUWEIL 26 and ten others (docs/DATA_CORRECTNESS.md section 6)
+# 7 Dec 2026 (S276, owner: "We should and we must fill all those holes, Now"): bse_fill.MIN_GAP 5 -> 1 adds
+# 1,272 cells, and a reference that repeats its own previous close while ours moved is no longer a check of
+# the day (Yahoo carries NSE's last close forward on days NSE did not trade). On the published file and its
+# refs the old fill reads 26 outliers and 0.9911 under that rule (was 42 and 0.9858; GRAUWEIL 17 of the 26); the new fill 71 and
+# 0.9813. The 45 new: 44 checked by Yahoo alone, 2008-2014, none by Tijori (the 378 new cells Tijori covers
+# all agree) and 1 by Screener (SMSPHARMA 4 Oct 2013, a 9-share BSE trade at 174.85 between NSE's 168.45
+# and 165.05). Measured locally; confirm on the first manual build after the merge (TODO S276).
+BSE_SHARE_WITHIN_2PCT = 0.9813      # of filled cells a reference covers
+BSE_OUTLIER_CELLS = 71              # GRAUWEIL 17, eight others 9, the 45 above (docs/DATA_CORRECTNESS.md section 6)
 
 # The build's report, nse_long_report.json.
 REPORT_UNPRICED = 1                 # TRIVENIPT

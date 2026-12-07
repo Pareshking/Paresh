@@ -1,4 +1,4 @@
-name: NSE closes backfill and fill (Nifty 1000, short columns)
+name: NSE closes backfill and fill (Nifty 1000, short columns, holes)
 
 # Run by hand only. Adds to the two-year NSE closes (data/nse_prices) every needed
 # stock the file lacks, over the file's whole span, read from R2: the Nifty 1000's
@@ -63,8 +63,14 @@ jobs:
       # sessions from the long file's raw pack, NSE's bhavcopy for every security; the actions are then re-read
       # from R2 over the whole span. Stored closes are never changed (owner, 22 Nov 2026: "fill the 237").
       - name: Fill the sessions before each short column's first close
+        run: python scripts/sync_nse_prices.py --fill-short --raw-pack packs/nse_raw_pack.parquet
+
+      # S276 (owner, 7 Dec 2026: "We should and we must fill all those holes, Now"): every empty cell inside a
+      # column, from the raw pack and the stock-days Pd left out (data/nse_prices/full_extra.parquet, NSE's full
+      # bhavcopy). A stored close is never changed; a day NSE did not deal in a stock stays empty.
+      - name: Fill the empty sessions inside each column
         run: |
-          python scripts/sync_nse_prices.py --fill-short --raw-pack packs/nse_raw_pack.parquet
+          python scripts/sync_nse_prices.py --fill-holes --raw-pack packs/nse_raw_pack.parquet
           rm -rf packs
 
       - name: Check the app can rank with the new NSE closes

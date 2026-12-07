@@ -254,6 +254,11 @@ def main(argv=None) -> int:
     args.out.mkdir(parents=True, exist_ok=True)
     prices.to_parquet(args.out / PACK_FILE, index=False, compression="zstd")
     prices = prices[prices["date"].dt.date.isin(set(days))]
+    # The stock-days Pd left out, from NSE's full bhavcopy (S276, scripts/nse_full_extra.py); Pd's rows stand.
+    from src.loaders.nse_bundle import with_full_extra
+
+    prices, full_added = with_full_extra(prices)
+    print(f"full bhavcopy: {full_added:,} stock-days Pd left out added")
     renames = {**auto_renames(set(prices["symbol"].dropna().unique())), **(notes.get("renames") or {})}
     keep, raw = wanted_symbols(notes, renames)
     prices = prices[prices["symbol"].isin(raw)]
@@ -290,7 +295,7 @@ def main(argv=None) -> int:
     print("BSE fill:", json.dumps(report["bse_fill"]))
     close.to_parquet(args.out / CLOSE_FILE, compression="zstd")
     value.to_parquet(args.out / VALUE_FILE, compression="zstd")
-    report = {**report, **run_fields(from_tejhq, args.since, until, days)}
+    report = {**report, **run_fields(from_tejhq, args.since, until, days), "full_bhavcopy_rows_added": full_added}
     (args.out / REPORT_FILE).write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
     sizes = {f: round((args.out / f).stat().st_size / 1e6, 1) for f in (CLOSE_FILE, VALUE_FILE)}
     print(f"wrote {close.shape[1]} symbols x {len(close)} sessions "

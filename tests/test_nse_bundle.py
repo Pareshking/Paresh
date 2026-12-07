@@ -546,3 +546,89 @@ def test_the_hand_renames_are_one_list():
     notes = json.loads((root / "data" / "nse_prices" / "notes.json").read_text())["renames"]
     for r in mod.EXTRA_RENAMES:
         assert notes.get(r["old_symbol"], {}).get("new_symbol") == r["new_symbol"], r["old_symbol"]
+
+
+# ── S276: the full bhavcopy fills the rows Pd leaves out ─────────────────────
+
+FULL_UDIFF = (
+    "TradDt,BizDt,Sgmt,Src,FinInstrmTp,FinInstrmId,ISIN,TckrSymb,SctySrs,XpryDt,FininstrmActlXpryDt,StrkPric,"
+    "OptnTp,FinInstrmNm,OpnPric,HghPric,LwPric,ClsPric,LastPric,PrvsClsgPric,UndrlygPric,SttlmPric,OpnIntrst,"
+    "ChngInOpnIntrst,TtlTradgVol,TtlTrfVal,TtlNbOfTxsExctd,SsnId,NewBrdLotQty,Rmks,Rsvd1,Rsvd2,Rsvd3,Rsvd4\n"
+    "2025-03-28,2025-03-28,CM,NSE,STK,1,INE1,RELIANCE,EQ,,,,,RELIANCE IND,1,1,1,1414,1,1400,,,,,1,1,1,F1,1,,,,,\n"
+    "2025-03-28,2025-03-28,CM,NSE,STK,2,INE257A01026,BHEL,EQ,,,,,BHEL,214,218,212,216.43,216.5,213.1,,,,,"
+    "9000000,1950000000,90000,F1,1,,,,,\n"
+    "2025-03-28,2025-03-28,CM,NSE,STK,3,INE3,IDLE,EQ,,,,,IDLE LTD,0,0,0,50,0,50,,,,,0,0,0,F1,1,,,,,\n"
+    "2025-03-28,2025-03-28,CM,NSE,STK,4,INE4,GSEC,GS,,,,,GOVT SEC,1,1,1,99,1,99,,,,,5,5,1,F1,1,,,,,\n"
+)
+FULL_CM = (
+    "SYMBOL,SERIES,OPEN,HIGH,LOW,CLOSE,LAST,PREVCLOSE,TOTTRDQTY,TOTTRDVAL,TIMESTAMP,TOTALTRADES,ISIN,\n"
+    "RELIANCE,EQ,1,1,1,800,1,790,10,8000,15-MAR-2012,3,INE1,\n"
+    "ABAN,BE,600,610,595,605.5,605,598,1200,726600,15-MAR-2012,40,INE421A01028,\n"
+)
+FULL_DAY = date(2025, 3, 28)
+
+
+def test_full_bhavcopy_url_moves_to_udiff_on_8_july_2024():
+    assert nb.full_bhavcopy_url(date(2024, 7, 5)).endswith("/2024/JUL/cm05JUL2024bhav.csv.zip")
+    assert nb.full_bhavcopy_url(date(2024, 7, 8)).endswith("/BhavCopy_NSE_CM_0_0_0_20240708_F_0000.csv.zip")
+
+
+def test_full_bhavcopy_parses_both_formats_as_pd_columns():
+    u = nb.parse_full_bhavcopy(FULL_UDIFF.encode(), FULL_DAY)
+    assert list(u.columns) == nb.PRICE_COLUMNS and set(u["mkt"]) == {nb.FULL_MKT}
+    bhel = u[u["symbol"] == "BHEL"].iloc[0]
+    assert bhel["close"] == 216.43 and bhel["volume"] == 9_000_000 and bhel["value"] == 1_950_000_000
+    assert bhel["prev_close"] == 213.1 and bhel["series"] == "EQ"
+    assert nb.parse_full_bhavcopy(FULL_UDIFF.encode(), date(2025, 3, 27)).empty   # another day's file: nothing
+    c = nb.parse_full_bhavcopy(FULL_CM.encode(), date(2012, 3, 15))
+    aban = c[c["symbol"] == "ABAN"].iloc[0]
+    assert aban["close"] == 605.5 and aban["series"] == "BE" and aban["volume"] == 1200
+
+
+def test_only_a_traded_stock_pd_left_out_altogether_is_added():
+    pd_rows = nb.parse_prices(PD.encode(), FULL_DAY)
+    full = nb.parse_full_bhavcopy(FULL_UDIFF.encode(), FULL_DAY)
+    extra = nb.missing_from_pd(pd_rows, full)
+    # RELIANCE: Pd has it (its close stands); IDLE: no trade; GSEC: not an equity series.
+    assert list(extra["symbol"]) == ["BHEL"]
+
+
+def test_a_stock_pd_lists_in_another_series_is_left_to_pd():
+    pd_rows = nb.parse_prices(PD.encode(), FULL_DAY)
+    full = nb.parse_full_bhavcopy(FULL_UDIFF.replace(",BHEL,EQ,", ",IRCTC,EQ,").encode(), FULL_DAY)
+    only_be = pd_rows[(pd_rows["series"] != "EQ") | (pd_rows["symbol"] == "RELIANCE")]
+    assert "IRCTC" not in set(nb.missing_from_pd(only_be, full)["symbol"])   # IRCTC is on Pd as BE
+
+
+def test_collect_adds_the_full_files_rows_and_a_failure_never_fails_the_day(tmp_path):
+    written = {}
+
+    def publish(path, **kw):
+        written.setdefault(kw["dataset"], []).append(pd.read_parquet(path))
+
+    d1, d2 = date(2025, 3, 28), date(2025, 3, 27)
+
+    def fetch_full(day):
+        if day == d2:
+            raise nb.NSEBlocked("HTTP 403")
+        return FULL_UDIFF.encode()
+
+    logs = []
+    stats = nc.collect([d1, d2], fetch=lambda d: BUNDLE, publish=publish, workdir=tmp_path,
+                       sleep=lambda s: None, log=logs.append, fetch_full=fetch_full)
+    assert stats["published"] == [d1, d2] and not stats["blocked"]
+    assert stats["full_added"] == 1 and stats["full_unread"] == [d2]
+    first = written["nse/prices_daily"][0]
+    bhel = first[first["symbol"] == "BHEL"]
+    assert list(bhel["mkt"]) == ["F"] and float(bhel["close"].iloc[0]) == 216.43
+    assert first[first["symbol"] == "RELIANCE"]["mkt"].tolist() == ["N"]      # Pd's row stands
+    assert "BHEL" not in set(written["nse/prices_daily"][1]["symbol"])           # Pd alone on a refusal
+    assert any("NSE_FULL" in m and "published from Pd alone" in m for m in logs)
+
+
+def test_collect_without_fetch_full_publishes_pd_alone(tmp_path):
+    rows = []
+    nc.collect([FULL_DAY], fetch=lambda d: BUNDLE, workdir=tmp_path, sleep=lambda s: None, log=lambda *_: None,
+               publish=lambda path, **kw: rows.append(pd.read_parquet(path)) if kw["dataset"] == "nse/prices_daily"
+               else None)
+    assert set(rows[0]["mkt"]) <= {"N", "Y", " ", ""}

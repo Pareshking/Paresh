@@ -14,7 +14,11 @@ close in the long file (adjusted) with each reference's close that day, two ways
             that also takes out small dividends sits a few percent lower before them).
 
 A filled day agrees when it is within TOLERANCE of at least one reference on
-either measure. The references are not derived from BSE's file or ours, but a
+either measure. A reference that repeats its own previous close on a filled day while
+ours moved more than TOLERANCE is carrying a close forward, not pricing the day (Yahoo
+does this on days NSE did not trade: 230 of the 244 Yahoo-only disagreements of the
+S276 fill, 7 Dec 2026); it is not counted as a check of that cell, and the summary
+counts such cells per reference as carried_forward. The references are not derived from BSE's file or ours, but a
 reference may itself have taken BSE's price on days NSE did not trade; say so
 when quoting the result.
 
@@ -73,8 +77,19 @@ def verify(long: pd.DataFrame, cells: pd.DataFrame, refs: dict[str, pd.DataFrame
                 rows[f"{name}"] = np.nan
                 rows[f"{name}_level"] = np.nan
                 rows[f"{name}_anchored"] = np.nan
+                rows[f"{name}_carried"] = False
                 continue
-            vals = r.reindex(g["date"]).to_numpy()
+            vals = r.reindex(g["date"]).to_numpy().astype(float)
+            # The reference's own previous close before each day, and ours: a repeat while ours moved is a
+            # close carried forward, which says nothing about that day.
+            rd = r.dropna()
+            prev_ref = np.array([rd[rd.index < d].iloc[-1] if (rd.index < d).any() else np.nan for d in g["date"]])
+            od = ours.dropna()
+            prev_ours = np.array([od[od.index < d].iloc[-1] if (od.index < d).any() else np.nan for d in g["date"]])
+            carried = (np.isfinite(vals) & np.isfinite(prev_ref) & (np.abs(vals - prev_ref) <= 1e-9 * np.abs(prev_ref))
+                       & (np.abs(rows["ours"].to_numpy() / prev_ours - 1) > TOLERANCE))
+            vals = np.where(carried, np.nan, vals)
+            rows[f"{name}_carried"] = carried
             rows[name] = vals
             rows[f"{name}_level"] = np.abs(rows["ours"] / vals - 1)
             anchor = [ours[d] / r[d] for d in before + after if d in r.index and r[d] > 0]
@@ -105,6 +120,7 @@ def verify(long: pd.DataFrame, cells: pd.DataFrame, refs: dict[str, pd.DataFrame
             "level_within_2pct": round(float((lv[k] <= TOLERANCE).mean()), 4) if k.any() else None,
             "anchored_within_2pct": round(float((an[k] <= TOLERANCE).mean()), 4) if k.any() else None,
             "median_level_diff": round(float(lv[k].median()), 4) if k.any() else None,
+            "carried_forward": int(frame[f"{n}_carried"].sum()) if f"{n}_carried" in frame else 0,
         }
     return frame, summary
 
