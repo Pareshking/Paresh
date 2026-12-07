@@ -193,17 +193,25 @@ def _tightness(row, rules: Rules) -> float:
     return min(t[0] for t in rooms) if rooms else 9.0
 
 
+HOLDINGS_MAX = 200
+_HOLDING = (r"\s*([A-Za-z0-9&._-]{1,20})\s*(?:[@:\s]\s*₹?\s*([0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?))?\s*$")
+
+
+def _holding_parts(text: str) -> list[str]:
+    import re
+    return [p for p in re.split(r"[,;\n]+", str(text or "")) if p.strip()]
+
+
 def parse_holdings(text: str) -> list[tuple[str, float | None]]:
     """Symbols with an optional buy price: "HFCL 126.5, QUESS@340, TCS". A price in exponent form
     ("1.23457e+06") is read too: the holdings store wrote prices of ₹10 lakh and more that way, and the
-    holding was then dropped (S264 C06-016)."""
+    holding was then dropped (S264 C06-016). An entry that does not read is skipped; `unread_holdings` names it."""
     import re
 
     out: list[tuple[str, float | None]] = []
     seen = set()
-    for part in re.split(r"[,;\n]+", str(text or "")):
-        m = re.match(r"\s*([A-Za-z0-9&._-]{1,20})\s*(?:[@:\s]\s*₹?\s*([0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?))?\s*$",
-                     part)
+    for part in _holding_parts(text):
+        m = re.match(_HOLDING, part)
         if not m:
             continue
         sym = m.group(1).upper()
@@ -211,7 +219,28 @@ def parse_holdings(text: str) -> list[tuple[str, float | None]]:
             continue
         seen.add(sym)
         out.append((sym, float(m.group(2)) if m.group(2) else None))
-    return out[:200]
+    return out[:HOLDINGS_MAX]
+
+
+def unread_holdings(text: str) -> tuple[list[str], int]:
+    """The entries `parse_holdings` skips, as typed, and how many readable ones fall past the 200 kept
+    (S264 C06-016, S289 item 39: a skipped entry is named, as GOV.UK's and NN/g's error-message guidance asks)."""
+    import re
+
+    bad = [p.strip() for p in _holding_parts(text) if not re.match(_HOLDING, p)]
+    return bad, max(0, len(_readable_symbols(text)) - HOLDINGS_MAX)
+
+
+def _readable_symbols(text: str) -> list[str]:
+    """Every distinct symbol that reads, before the 200 cap."""
+    import re
+
+    seen: list[str] = []
+    for part in _holding_parts(text):
+        m = re.match(_HOLDING, part)
+        if m and m.group(1).upper() not in seen:
+            seen.append(m.group(1).upper())
+    return seen
 
 
 def holdings_from_kite_csv(frame: pd.DataFrame) -> list[tuple[str, float | None]]:

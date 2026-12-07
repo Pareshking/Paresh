@@ -44,6 +44,28 @@ All were checked against the code and `origin/main` on 7 Dec 2026.
 - **The record**: the frozen track record.
 - **The 750, the 1000 and Nano**: the three ranked universes.
 
+## Checked against practice (7 Dec 2026)
+
+You answered on 7 Dec: "I am with you for all 62 if you took standard practice followed in Industry, books etc". Items
+5 to 62 were then checked against published practice, each with a dated, quoted source:
+[`S289_PRACTICE_CHECK_2026-12-07.md`](S289_PRACTICE_CHECK_2026-12-07.md). The result:
+
+- **Answered by you (4):** 1-4.
+- **Confirmed, practice agrees (31):** 6, 9, 10, 11, 13, 16, 18, 22, 23, 26, 27, 30, 33, 40, 41, 43, 44, 45, 46, 48, 49,
+  50, 51, 52, 53, 54, 55, 56, 57, 58, 60.
+- **Your own rules, standing as they are (13):** 8, 12, 14, 17, 20, 21, 24, 31, 34, 35, 36, 38, and 29 (your S166 TRI
+  decision, 24 Nov: "we don't need TRI if not available").
+- **Agrees on the figure (1):** 47. GIPS ends a month at its last business day, as our returns do; the page shows the
+  month once the next session is on file, as the frozen record does.
+- **No reviewer source (2):** 28 (GIPS: no yearly rate under a year, quoted in TODO S264 C05-002) and 37 (OWASP: no
+  secrets in URLs), from the standards themselves; no reviewer fetched them on 7 Dec.
+- **Practice split, kept (7):** 7, 15, 19, 25, 32, 61, 62. Sources disagree, so the built choice stands.
+- **Changed to practice (3):** 39 (built 7 Dec), 59 (built 7 Dec) and 5 (option B; a page change, so it waits for your
+  approval of the preview).
+- **Back to you (1):** 42, keep the gap rule (A) or decide by the security's identity (B). Recommended: A.
+
+Leads the check found, recorded in TODO S293: 22, 40, 44, 53, the 2025 holiday list, and two small ones (9, 16).
+
 ## Index
 
 | No. | ID | Name | Page or area | Recommendation |
@@ -218,6 +240,11 @@ cut-off.
 yours to decide: showing the month so far as the "Now" cell, which would move a figure.
 
 **My recommendation: keep.**
+
+**Changed by practice, 7 Dec 2026 (option B, preview sent, waits for your approval).** A bullet graph (Few) and Power
+BI's KPI visual show the measure that sets a state beside its target. The row's last cell now shows the month so far
+beside the cut: "Dec so far +₹12.7 thousand Cr; ₹14.6 thousand Cr in the month turns it on". An "on" row in the month
+says what turns it off; "settled for the month" only once the month has ended. The "Now" cell is unchanged.
 
 ### 6. S263 and S270: "the latest day published"
 
@@ -427,9 +454,12 @@ whether your rule covered the download as well as the page. It was taken to cove
 
 **What we decided.** When the page cannot tell which filter a stock failed, it says so.
 
-**Example.** For the same stock, one place read "fails the 52W-high filter" and another read "fails both filters". Both
-now read "has no qualified place". Source: ALL_FINDINGS C07-013. The cause was that two functions treated missing tick
-marks differently.
+**Example.** For the same stock with both tick marks missing, the Watchlist row read "fails the 52W-high filter" and the
+sentence for a renamed symbol read "fails both filters". Both now read "fails both filters", as the ranking reads a
+missing tick as a failed filter; "has no qualified place" is said only when both ticks pass and the stock still has no
+place (`src/ui/watchlist_lines.py` `fail_words`; `tests/test_s264_r11_ui_bugs.py`). Source: ALL_FINDINGS C07-013. The
+cause was that two functions treated missing tick marks differently. (Corrected 7 Dec 2026: this item first said both
+read "has no qualified place", which the code does not do.)
 
 **Why.** By rule: the page must not say what it does not know.
 
@@ -788,6 +818,12 @@ Guide, not under each chart, because of your 20 Nov "Let's not show source". You
 **My recommendation: keep the fix.** For C09-034, I recommend the option already on record, "could not be read just
 now", the words Actions uses.
 
+**Done by practice, 7 Dec 2026.** GOV.UK's error-message pattern and NN/g's guidelines: say what failed and what to do,
+and name what was skipped. C09-034: the stock page reads "The board-meeting calendar could not be read just now. Try
+again later." where it said "no events"; the rule line before it stays. C06-016: Actions names the holdings it could
+not read, "Not saved: “QUESS@abc”." (the first five, then "and N more"), with the form a holding takes ("e.g. HFCL
+126.5, QUESS@340, TCS"), and says when entries past the first 200 were not saved.
+
 ---
 
 ## B. Data rules
@@ -1118,6 +1154,12 @@ dataset passed. Source: HANDOVER line 165.
 
 **My recommendation: keep.**
 
+**Changed by practice, 7 Dec 2026.** Zipline checks a daily price file against every session of the exchange's
+calendar, so one missing session fails. The audit now does the same for the last 365 days, from
+`src/loaders/nse_calendar.py`, and names a held day NSE cannot have traded. NSE's holiday file holds 2026 only, so for
+4 to 31 Dec 2025 it checks only that no held day is a weekend or a fixed holiday, and names 2025 as not listed. The
+4 Dec release holds all 229 sessions NSE lists from 1 Jan to 4 Dec 2026. The gap rule over 5 days stays.
+
 ### 60. S263: the date audit's three allowed dates
 
 **What we decided.** The page-date audit allows three dates that are not data ends.
@@ -1231,7 +1273,6 @@ These wait for a decision and have no built answer to confirm:
   C09-005, C06-030, C06-027, C08-003, C09-006, C04-048, C14-020, C04-028, C05-015, C08-041, C09-036/X00-003, C04-012,
   C05-024, C05-027, C04-004/D2-004, and C04-003's wording.
 - **Ties.** Indices' "at or above" and the Dashboard's "at or below", against your "strictly higher" (item 20).
-- **Wordings.** C09-034's and C06-016's (item 39).
 - **Suggestions.** `st.login` (item 37); naming the stock in the ⏸ footer (item 8); more SS rounds (item 49).
 - **Other open items.**
   - the S243 Portfolio preview

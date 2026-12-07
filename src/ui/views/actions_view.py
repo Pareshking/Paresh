@@ -17,8 +17,10 @@ import streamlit as st
 
 from src.engine import rebalance_calendar
 from src.engine.exit_watch import (
+    HOLDINGS_MAX,
     holdings_from_kite_csv,
     parse_holdings,
+    unread_holdings,
 )
 from src.core.config import MODEL_BOOK_CAPITAL
 from src.ui import holdings_store
@@ -56,7 +58,9 @@ def _my_holdings(rank_df: pd.DataFrame) -> tuple[list[str], dict[str, float]]:
 
 def _edit_holdings() -> None:
     def _save_text():
-        holdings_store.save(parse_holdings(st.session_state.get("xw_text", "")))
+        text = st.session_state.get("xw_text", "")
+        holdings_store.save(parse_holdings(text))
+        st.session_state["xw_unread"] = unread_holdings(text)
 
     current = holdings_store.to_text(holdings_store.items()).replace(",", ", ")
     if st.session_state.get("_xw_shown") != current:
@@ -85,6 +89,24 @@ def _edit_holdings() -> None:
                     if st.button(f"Use these {len(got)} holdings", key="xw_csv_use"):
                         holdings_store.save(got)
                         st.rerun()
+    words = unread_words(*st.session_state.get("xw_unread", ([], 0)))
+    if words:
+        # A skipped entry is named, never dropped quietly (S264 C06-016, S289 item 39).
+        kit.note(words[0], words[1], kind="warning")
+
+
+def unread_words(bad: list[str], past_cap: int) -> tuple[str, str] | None:
+    """The amber note after a save that skipped entries: what was not saved, and how to write it."""
+    if not bad and not past_cap:
+        return None
+    parts = []
+    if bad:
+        shown = ", ".join(f"“{b}”" for b in bad[:5]) + (f" and {len(bad) - 5} more" if len(bad) > 5 else "")
+        parts.append(f"Not saved: {shown}.")
+    if past_cap:
+        parts.append(f"Only the first {HOLDINGS_MAX} holdings are kept; {past_cap} more were not saved.")
+    return (" ".join(parts),
+            "Write each as a symbol with an optional buy price, e.g. HFCL 126.5, QUESS@340, TCS." if bad else "")
 
 
 def render_actions_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame,
