@@ -37,6 +37,9 @@ CLAUDE.md first. In addition:
 - **Owner decisions** go one at a time. Each comes with a recommendation and a bold reply line, and records whether it
   is the owner's or "decided by benchmark, owner to confirm". Not taken alone: published ranks, the frozen record, money
   in the model book, any deletion.
+- **No hand dispatches (owner, 8 Dec 2026: "No manual sync please", "I just want to see how schedule jobs runs").** Start no
+  workflow by hand; let GitHub's timers (and the catch-up's own dispatch) run, however late, and report what they did.
+  The 30 and 31 Dec night dispatches the owner approved on 5 Dec (S278) stand unless the owner says otherwise.
 - **S-numbers:** check main and every open PR first. **Next free: S294.** The audit plan's branch calls itself S227,
   which is taken (SHUKRAPHAR).
 - **Tests:** run `python scripts/fetch_nse_closes.py` first, then `python -m pytest tests -q -n 4 --dist worksteal`,
@@ -98,7 +101,7 @@ this repository's scheduled runs 4-9 h late, in cron order.
 
 - A punctual night is still right: the sync keeps a bar only once it is final (22:30 IST). A catch-up slot finding the
   store one session short dispatches the sync. A dispatch starts at once, ahead of the queue.
-- **If the site still lacks 1 Dec's prices at 07:00 IST:** dispatch `screener_catchup.yml` by hand, or ask the owner to
+- **If the site still lacks a night's prices at 07:00 IST:** tell the owner (no hand dispatch since 8 Dec, above); the owner may
   press Configuration's "Sync everything behind" (owner link, `?owner=`). Never dispatch `daily_sync.yml` in market
   hours.
 
