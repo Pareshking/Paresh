@@ -4,8 +4,9 @@ An index whose update would remove, or add, more of it than its bound (MAX_REMOV
 (S264 C07-037; additions S295). For that index the script
 - prints a `::error::` line and records the other indices; it exits 0;
 - puts back the list the last commit holds, so today's ranking reads the same list as the history;
-- writes the change it held back under the history's `held_back` key, which the notice at the top of every page reads
-  (outside the freeze's hash: nse_index_rebuild/freeze_history.frozen_view).
+- writes the change it held back under the history's `held_back` key, for the person who accepts it and for the notice
+  at the top of every page (S296, built once the owner approves its preview); the key is outside the freeze's hash
+  (nse_index_rebuild/freeze_history.frozen_view).
 
 A person records a held-back change once it is checked against NSE's notice, by adding it to
 data/reference/membership_accepted.json, under "accepted":
@@ -60,7 +61,7 @@ SIZES = {"nifty_1000": 1000}
 # what the 1000's is at its 1000th (an estimate, not measured). An index not named here takes the floor too.
 # The Nifty 500 is the one bound set tighter than that rule (owner, 8 Dec 2026: "We should have 10% limit"): 50 of
 # 500. Every review since 2016 fits (largest 33 of 500, 28 Mar 2024); a review the size of 1 Apr 2016's (75) is
-# held back until a person accepts it, with a notice at the top of every page meanwhile (S295).
+# held back until a person accepts it (S295); the notice at the top of every page names it meanwhile, once S296 is built.
 # The same share bounds the names one night adds (S295): a wider list served under an index's name (the Total
 # Market's 750 as the Nifty 500) holds every member, removes none and would be recorded as a mass entry. Every
 # change on file adds about as many as it removes (largest, the Nifty 500 on 1 Apr 2016: +76 / -75).
@@ -220,7 +221,8 @@ def main():
         changes[key] = {"added": added, "removed": removed}
         if key in SIZES:
             size_warning(key, history["indices"][key], frame[sym_col].tolist(), observed)
-    # Tonight's held-back changes, {} once every index records: read by the notice at the top of every page (S296).
+    # Tonight's held-back changes, {} once every index records: for the person who accepts one, and for the notice at the
+    # top of every page once S296 is built.
     history["held_back"] = held
     save_history(history)
     for key, delta in changes.items():
