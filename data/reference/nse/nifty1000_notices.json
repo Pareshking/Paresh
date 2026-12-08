@@ -172,6 +172,28 @@
       "mentions": false,
       "included": [],
       "excluded": []
+    },
+    {
+      "issued": "2026-12-07",
+      "notice": "ind_prs07122026.pdf",
+      "title": "Maturity of Nifty Fixed Income indices w.e.f. December 31, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs07122026.pdf",
+      "sha256": "8f19f1eb071ea261e409b18dc29719b2a93a21e9d04a49eba1fb35a925a9ccc4",
+      "effective": null,
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-12-07",
+      "notice": "ind_prs07122026_1.pdf",
+      "title": "Changes in Nifty Fixed Income indices w.e.f. December 10, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs07122026_1.pdf",
+      "sha256": "e1dc5c0eaa5d9202c9a0a5e60b7c249f6a2b63fb33a7f652496a88ff0b2005ca",
+      "effective": "2026-12-10",
+      "mentions": false,
+      "included": [],
+      "excluded": []
     }
   ]
 }
