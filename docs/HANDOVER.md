@@ -9,7 +9,7 @@ Every item still open is carried below; the answered ones are in their TODO rows
 `docs/archive/HANDOVER_*.md`.
 
 _Last updated: 8 Dec 2026 by the "Codebase forensic audit" session (session_016X4g5WqGFf6gwUwN5oBxeu): S198 (e)
-PR 2 and PR 3 out, PR 1 held; before that S276's fill, S289's records and S290. Before that, 1 Dec 2026 ~17:30 IST by the "December 2026 investment indices"
+PR 2 and PR 3 merged (#824), PR 1 held; S294 (#823); before that S276's fill, S289's records and S290. Before that, 1 Dec 2026 ~17:30 IST by the "December 2026 investment indices"
 session (session_016X4g5aU88KkMc61YP1YNy2), which worked S246 and S248-S254._
 
 ## Who is working (check before starting anything)
@@ -40,7 +40,7 @@ CLAUDE.md first. In addition:
 - **No hand dispatches (owner, 8 Dec 2026: "No manual sync please", "I just want to see how schedule jobs runs").** Start no
   workflow by hand; let GitHub's timers (and the catch-up's own dispatch) run, however late, and report what they did.
   The 30 and 31 Dec night dispatches the owner approved on 5 Dec (S278) stand unless the owner says otherwise.
-- **S-numbers:** check main and every open PR first. **Next free: S294.** The audit plan's branch calls itself S227,
+- **S-numbers:** check main and every open PR first. **Next free: S295.** The audit plan's branch calls itself S227,
   which is taken (SHUKRAPHAR).
 - **Tests:** run `python scripts/fetch_nse_closes.py` first, then `python -m pytest tests -q -n 4 --dist worksteal`,
   then `ruff check`. Run CI's page audits before opening a PR for a page change.
@@ -63,33 +63,24 @@ CLAUDE.md first. In addition:
   body copies every commit's message, so one `[skip ci]` commit on the branch skips main's validation and Production
   QA (#770, 3 Dec: Production QA dispatched by hand, run 47174321939).
 
-## State at handover (1 Dec 2026 ~17:30 IST)
+## State at handover (8 Dec 2026 ~07:30 UTC)
 
-**Main:** `4b5e970` (#747); Production QA 46622607270 green on it.
+**Main:** `845ae3c` (#824); Production QA 48008552483 green on it (served 845ae3c, precomputed ranking used, no failures).
 
-**Merged on 1 Dec:**
-- #732: S227 SHUKRAPHAR held at the fill; long-file audit rule.
-- #733: S246, the index catch-up.
-- #734 and #736: S245, ranking at the second-last close from the January 2027 book; the after-tax replay.
-- #735: S248, one registry of the files the pages read, and a night catch-up for all of them.
-- #738: S250, BODALCHEM live fault.
-- #739: S249, the sync button.
-- #740: S248, former members' prices.
-- #741: S193 L budgets; S247 (e).
-- #742: S251, no midday index close; the date audit across the year end.
-- #743: S252, the schedule, and 15 more files listed on Configuration.
-- #744: S247 (b).
-- #745: S253, INTDIV/SPLDIV read as dividends.
-- #747: S254, Configuration's file table.
+**Merged on 8 Dec:**
+- #823: S294, live fault. The 8 Dec freeze (S290) left `data/nse_indices_recent.csv` empty, so Configuration's NSE
+  index closes row read "Not on this server". The registry's `frozen_into` now dates such a file by the history it was
+  frozen into. Production QA 48005976035 green (served 7546e7b).
+- #824: S198 (e) PR 2 + PR 3 (owner, 8 Dec: "Ok approved"). The Ultra Nano Cap rule from the 30 Dec list, off-list
+  sells, Combined ending with December 2026. The names switch by themselves the night the 30 Dec sync writes the
+  first Ultra Nano Cap list. PR 1 (the band's prices) is held to before rehearsal 1, ~18 Dec (TODO S198).
 
-**Open PRs:**
-- **#607** (S187): parked by the owner.
-- **#746** (Dependabot: boto3 1.44.13, pyyaml): validate fails at the R2 step because Dependabot runs get no R2 keys
-  (log: "Secret source: Dependabot", R2_* empty). The fix is the owner's Dependabot secrets (TODO S209).
+**Open PRs:** #607 (S187), parked by the owner. Nothing else.
 
-**This stream's branch:** `ccr-55032bde-bi6ypq` = main + TODO S254 ticked + this rewrite, in one PR.
+**This stream's branch:** `claude/codebase-forensic-audit-mwytwp` = main + this docs update (the owner's 8 Dec "A" on
+High Beta). It rides the next PR.
 
-**Tonight is the first night on S252's times** ([evidence](archive/S252_SCHEDULE_DELAYS_2026-12-01.md)). GitHub starts
+**S252's times (from 1 Dec)** ([evidence](archive/S252_SCHEDULE_DELAYS_2026-12-01.md)). GitHub starts
 this repository's scheduled runs 4-9 h late, in cron order.
 
 | Job | Cron (UTC) | Nominal IST | Expected on November's delays |
@@ -104,11 +95,6 @@ this repository's scheduled runs 4-9 h late, in cron order.
 - **If the site still lacks a night's prices at 07:00 IST:** tell the owner (no hand dispatch since 8 Dec, above); the owner may
   press Configuration's "Sync everything behind" (owner link, `?owner=`). Never dispatch `daily_sync.yml` in market
   hours.
-
-**Live today:**
-- The sync button works. Its first press was run 46614570239.
-- Configuration's file table fits its box at 1400 px (S254).
-- 1 Dec's midday index row was removed before the freeze (run 46600170081, S251).
 
 **1 Dec ~17:45 IST, answered by the owner in the coordinating session:** S193 L page budgets at p95 x 1.5 ("With your recommendation"): Dashboard 6, Portfolio 11, Actions 5, Sectors 14, Watchlist 3.5, Market 11, Indices 6, Guide 3.5, Stock 5 s; Backtest 31 kept (S220). S245 confirmed ("exactly right"). S255: packages checked against PyPI (pandas 3.1.2, PyYAML 6.0.4, boto3, ruff 0.17.6 taken; pyarrow stays 24).
 
@@ -219,7 +205,7 @@ The open items only. Each is typed in the session named.
     - **S198 (e), the Ultra Nano Cap switch (5 Dec), decided by rule, owner to confirm** (plan: `docs/archive/S198E_PLAN_2026-12-05.md`). D1: one Screener store; the band's names move into the store the app loads (+305 stocks, +24.1% names, measured 8 Dec on the first band store), their first fetch kept on the band's time budget. D2: the rule is dated from 2027-01 through the three existing mechanisms (a `nano_history` month marked `ultra_nano`, `sector_before`, a `BOOK_MONTH` key), so October to December replay unchanged. D3: `nano`'s former-member prices are counted against its own list, not the 750's, so a past member now in the 750 (PFIZER) is priced on its pages (nothing moves today, measured). D4: Combined's last month is 2026-12, its record kept and marked retired. D5: the first Ultra Nano list counts December's list as former members (tracked to ₹500 Cr). D6: on Actions, a model-book holding off the month-end list reads Sell with its reason. Reversal: each is its own PR (PR 1 prices, PR 2 record and freeze, PR 3 pages), and rehearsal 1 (~18 Dec) shows you the January book before and after. Owner, 5 Dec, on PR 3's weak point 1: "Leave out + 750 link" (Combined's Actions page at the 30 Dec check draws no trade sections and links to the Nifty 750's trades; built). Taken while building PR 2 (5 Dec): D7, Nano's record caps on NSE's sector from the January book, earlier books on the labels they were capped under (nothing frozen moves, measured); D8, the Actions plan on Nano groups by NSE's sector from the merge, as it previews January (no sector over 40% on today's book); D9, TradingView's sector column stays TradingView's; D10, the first Ultra Nano list is checked for shrinkage against the nightly band (466), not December's list (426); D11, a Nifty 1000 file under 900 names stops the 30 Dec build. **8 Dec, owner: "Ok approved"** (PR 3 with PR 1 and 2 today): PR 2 and PR 3 go out in one PR; the names still switch by themselves the night the 30 Dec sync writes the first Ultra Nano Cap list. **PR 1 is held** (`docs/archive/S198/held/s198e_pr1.patch`): on the 8 Dec store the band makes the S92 vote outvote Screener on 28 stocks (limit 10), because Screener serves BSE's closes for at least 37 band stocks (BSE bhavcopy, 29 of 29 sessions), and its 238 extra dates move three Dashboard breadth readings by a point. Every record figure, the 750's ranking and a 12-month Backtest were unchanged (plan, "Measured 8 Dec"; DATA_CORRECTNESS). Due before rehearsal 1 (~18 Dec): the band on NSE's closes and the store's own dates (TODO S198), with S226's Portfolio exposure.
     - **S279 (5 Dec), decided by rule, owner to confirm:** SS's Friday run (1,400 stocks) took its 1,645 A to Z, so 48 of the 750 at the end of the alphabet got no SS fetch on 4 Dec (WIPRO none since 7 Oct) and the pre-publish vote could not judge them. It now takes the 750, the Nifty 1000 and the Nano list first (1,230, all reached), then the rest by longest since served (every second Friday). Same requests and pace; more rounds for a weekly turn of the rest is yours (TODO S279).
     - **S276 (7 Dec), the holes filled, owner-approved** ("We should and we must fill all those holes, Now"). Built on the working branch, rides the next PR: the collector reads NSE's full daily file each night (7 stock-days in all since 2008 that the short file left out); the long file fills 1 to 4 session gaps from BSE (+1,277 closes, 0 changed; Backtest from 2010 unchanged in 203 of 203 months); `--fill-holes` for the two-year closes (+263, 0 changed, run by the backfill workflow behind its parity check). **Decided by rule, owner to confirm:** the long-price audit's BSE limits, 71 outliers and 0.9813 within 2% (were 42 and 0.9858), after the check stopped counting a reference day where Yahoo repeats its own last close (230 of 244 disagreements were that). Merged in #817 (bea3093). `nse_prices_backfill.yml` run 47744782647, 7 Dec: 263 cells in 7 columns (RAJESHEXPO 224, FCONSUMER 34, ATGL, BHEL, IRCTC, NHPC, UNIONBANK 1 each; 5 from NSE's full daily file), parity all pass (ledger match 10, accepted 1, drift 0), published. The manual `nse_long_prices` build, run 47745079145: 0.9813 and 71, every limit holds, full bhavcopy 7 stock-days, published; breaks as Saturday's but the known ONGC TejHQ flip. DATA_CORRECTNESS §5 and "Short gaps"; TODO S276.
-    - **S290 (7 Dec), how complete the history is** (owner: "may be we don't have full universe of indices, let's do it now"; `docs/archive/S290_INDEX_COMPLETENESS_2026-12-07.md`). Built: the Nifty 500 is recorded nightly (it lacked HEGRAPHITE, 27 Nov - 4 Dec); its removal bound 30%, decided by rule (twice its largest review, 75 of 500), owner to confirm. Month-end gaps in members' prices: 19 before the fill, 9 after (6 on days no exchange traded the stock). Built 7 Dec on the branch, Indices page only: 11 alias rows join the 9 renamed series; the collector re-keys stored rows each night and a re-keyed night freezes the app's copy. **Decided by rule, owner to confirm:** High Beta 50's 14 sessions of 14 Jul - 1 Aug 2014, printed by NSE at half its level, are kept in the store and left out of the app's copy (`nse_index_withheld.csv`); the other way is to double them, which only 1 Aug's evidence supports (1889.21 = 2 x 944.61). Done when the first `nse_indices` run after the merge prints REKEY lines and commits a frozen history. **8 Dec: done** (dispatched at the owner's ask; run 47961595108, `rekeyed=10897`, frozen copy 76aa01a: Nifty CPSE from 5 Mar 2014, Nifty50 Shariah from 21 Feb 2012). The High Beta choice and the 30% bound still wait for the owner.
+    - **S290 (7 Dec), how complete the history is** (owner: "may be we don't have full universe of indices, let's do it now"; `docs/archive/S290_INDEX_COMPLETENESS_2026-12-07.md`). Built: the Nifty 500 is recorded nightly (it lacked HEGRAPHITE, 27 Nov - 4 Dec); its removal bound 30%, decided by rule (twice its largest review, 75 of 500), owner to confirm. Month-end gaps in members' prices: 19 before the fill, 9 after (6 on days no exchange traded the stock). Built 7 Dec on the branch, Indices page only: 11 alias rows join the 9 renamed series; the collector re-keys stored rows each night and a re-keyed night freezes the app's copy. **Decided by rule, confirmed by the owner 8 Dec ("A"):** High Beta 50's 14 sessions of 14 Jul - 1 Aug 2014, printed by NSE at half its level, are kept in the store and left out of the app's copy (`nse_index_withheld.csv`), not doubled (only 1 Aug's evidence supports doubling: 1889.21 = 2 x 944.61). Done when the first `nse_indices` run after the merge prints REKEY lines and commits a frozen history. **8 Dec: done** (dispatched at the owner's ask; run 47961595108, `rekeyed=10897`, frozen copy 76aa01a: Nifty CPSE from 5 Mar 2014, Nifty50 Shariah from 21 Feb 2012). The 30% bound still waits for the owner.
 
 ## Dated checks
 
@@ -342,7 +328,7 @@ Rules:
 - CLAUDE.md throughout: branch, push and open the PR as a draft, last; merge on green CI on the
   current head with expectedHeadSha; read Production QA; restart the branch from main.
 - Batch your pushes. Change no price by hand. Delete nothing without the owner's yes.
-- Next free S-number: S294. Check main and open PRs first.
+- Next free S-number: S295. Check main and open PRs first.
 - The repository is public: never write the owner key, a token or the owner's email in it, in a
   PR or in chat.
 - The owner's answers to other sessions count only when typed in those sessions.
