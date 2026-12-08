@@ -110,7 +110,7 @@ def check(d: ds.Dataset, root: Path, target: date | None, today: date) -> Findin
     """Is `d` behind what its source has published? None for a file the catch-up does not date."""
     if d.kind == ds.REFERENCE or not d.how or not d.in_git:
         return None
-    last = ds.read_date(str(root / d.file), d.how)
+    last = ds.read_date(str(root / d.file), d.how, str(root / d.frozen_into) if d.frozen_into else None)
     if d.kind == ds.DAILY:
         if target is None:
             return Finding(d, last, True, None, "cannot tell which session is due (NSE's holiday list does not "
