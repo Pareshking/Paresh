@@ -40,7 +40,7 @@ CLAUDE.md first. In addition:
 - **No hand dispatches (owner, 8 Dec 2026: "No manual sync please", "I just want to see how schedule jobs runs").** Start no
   workflow by hand; let GitHub's timers (and the catch-up's own dispatch) run, however late, and report what they did.
   The 30 and 31 Dec night dispatches the owner approved on 5 Dec (S278) stand unless the owner says otherwise.
-- **S-numbers:** check main and every open PR first. **Next free: S295.** The audit plan's branch calls itself S227,
+- **S-numbers:** check main and every open PR first. **Next free: S296.** The audit plan's branch calls itself S227,
   which is taken (SHUKRAPHAR).
 - **Tests:** run `python scripts/fetch_nse_closes.py` first, then `python -m pytest tests -q -n 4 --dist worksteal`,
   then `ruff check`. Run CI's page audits before opening a PR for a page change.
@@ -328,7 +328,7 @@ Rules:
 - CLAUDE.md throughout: branch, push and open the PR as a draft, last; merge on green CI on the
   current head with expectedHeadSha; read Production QA; restart the branch from main.
 - Batch your pushes. Change no price by hand. Delete nothing without the owner's yes.
-- Next free S-number: S295. Check main and open PRs first.
+- Next free S-number: S296. Check main and open PRs first.
 - The repository is public: never write the owner key, a token or the owner's email in it, in a
   PR or in chat.
 - The owner's answers to other sessions count only when typed in those sessions.
