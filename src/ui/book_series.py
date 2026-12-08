@@ -32,10 +32,37 @@ class BookSeries:
     prices: pd.DataFrame       # the price frame clipped to the record's session
     benchmark_close: pd.Series | None
     as_of: pd.Timestamp | None
+    # `prices` plus the stored closes of a holding today's list no longer carries (held_prices): for the holdings'
+    # own figures only. A rank or a pool reads `prices`, today's list.
+    marks: pd.DataFrame | None = None
 
     @property
     def uninvested(self) -> float:
         return self.value - self.holdings
+
+
+def held_prices(prices: pd.DataFrame, book: pd.DataFrame, *, stored: pd.DataFrame | None = None) -> pd.DataFrame:
+    """The page's frame plus the stored closes of a holding it lacks.
+
+    The page's frame is cut to the system's current list; the record prices a holding that has left it from the
+    former-member file (model_record.record_run_uncached). Between the night a list changes and the next fill such a
+    holding had no price here, so its shares were sized at the entry price and every session of the live month left
+    its value out. On the switched preview (S198 (e), 5 Dec) that was 11 of Nano's 20 holdings: holdings read
+    ₹93,64,294 against the record's ₹93,59,955, and the month's line fell by half until its last point.
+    Only the book's own names are added, and only the holdings' accounting reads the result: a rank trail or any
+    other pool keeps today's list (BookSeries.prices)."""
+    if book is None or book.empty or "Symbol" not in book.columns:
+        return prices
+    lacking = [s for s in dict.fromkeys(book["Symbol"].astype(str)) if s not in prices.columns]
+    if not lacking:
+        return prices
+    from src.loaders import former_members
+
+    extra = former_members.load() if stored is None else stored
+    add = [s for s in lacking if s in extra.columns]
+    if not add or prices.empty:
+        return prices
+    return pd.concat([prices, extra[add].reindex(prices.index).astype("float32")], axis=1)
 
 
 def book_series(book: pd.DataFrame, record: dict, ledger: dict, rank_df: pd.DataFrame,
@@ -58,7 +85,8 @@ def book_series(book: pd.DataFrame, record: dict, ledger: dict, rank_df: pd.Data
         if bc is not None:
             bc = pd.to_numeric(bc, errors="coerce").dropna().loc[:as_of]
     history = build_portfolio_history(record, capital, ledger, meta)
-    table = build_portfolio_tracker(book, rank_df, capital, px, equity_curve=history["equity"])
+    marks = held_prices(px, book)
+    table = build_portfolio_tracker(book, rank_df, capital, marks, equity_curve=history["equity"])
     if table is None or table.empty:
         return None
     equity_m = history["equity"]
@@ -71,9 +99,10 @@ def book_series(book: pd.DataFrame, record: dict, ledger: dict, rank_df: pd.Data
         unpriced = table.loc[current.isna(), "Symbol"].astype(str).tolist()
         logger.warning("Book value: %d holding(s) with no current price counted as ₹0: %s",
                        len(unpriced), ", ".join(unpriced))
-    eq, bm = daily_with_live(history, table, px, meta, bc, value, holdings)
+    eq, bm = daily_with_live(history, table, marks, meta, bc, value, holdings)
     return BookSeries(equity=eq, benchmark=bm, value=value, holdings=holdings, table=table, history=history,
-                      prices=px, benchmark_close=bc, as_of=None if pd.isna(as_of) else pd.Timestamp(as_of))
+                      prices=px, benchmark_close=bc, as_of=None if pd.isna(as_of) else pd.Timestamp(as_of),
+                      marks=marks)
 
 
 def book_equity(book: pd.DataFrame, record: dict | None, rank_df: pd.DataFrame, prices: pd.DataFrame,

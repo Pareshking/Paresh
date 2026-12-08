@@ -125,6 +125,13 @@ TRACK_RECORD_CONFIG: dict[str, Any] = {
     "sector_cap": 0.40,
     "caps": "hard_at_rebalance",
     "sector_labels": "nse_index_industry_tv_fallback",
+    # nano's industry cap on NSE's sector from the January 2027 book (S226; owner, 24 Nov 2026: "Ok", the cap
+    # switches with S198's January change): NSE's sector where Screener names one
+    # (loaders/nse_classification.sector_map), today's label where it names none, as scripts/s226_measure.py
+    # measured it. A BOOK MONTH (BOOK_MONTH_KEYS); model_record.record_cap keeps every book signalled before it on
+    # the labels it was struck with. The 750's and the Nifty 1000's labels are their lists' own, NSE's already,
+    # so only nano's move (121 of 411 stocks on 24 Nov).
+    "nse_sector_cap_from": "2027-01",
     "benchmark": BENCHMARK_SYMBOL,
     # Not a run_backtest argument: it names the ACCOUNTING, so the fingerprint
     # changes with it. From 2026-09-25 the backtest holds each book between
@@ -469,9 +476,10 @@ FORWARD_DATED_KEYS = ("members_only_scoring_from", "hold_cap_from", "ema_warmup_
                       "window_rule_from")
 # Settings that exist only with a forward-dated rule: left out with it.
 FORWARD_DATED_COMPANIONS = {"hold_cap_from": ("hold_cap", "buy_size", "weight_reset_months")}
-# Rules that start with a book month ("2027-01": the January 2027 book and every one after it), as
-# run_backtest takes them. Left out of the fingerprint of every month before that one.
-BOOK_MONTH_KEYS = ("fill_rule_from",)
+# Rules that start with a book month ("2027-01": the January 2027 book and every one after it): the fill rule,
+# as run_backtest takes it, and nano's NSE sector cap, which model_record.record_cap reads. Left out of the
+# fingerprint of every month before that one.
+BOOK_MONTH_KEYS = ("fill_rule_from", "nse_sector_cap_from")
 
 
 def config_for_month(cfg: dict[str, Any], period) -> dict[str, Any]:
@@ -566,8 +574,12 @@ def finalize_months(
     data_as_of: pd.Timestamp | None = None,
     pit_from: str | None = None,
     force: bool = False,
+    until: pd.Period | None = None,
 ) -> tuple[dict[str, Any], list[str], list[str]]:
     """Write newly CLOSED months into the ledger. Never rewrite a stored one.
+
+    `until`: the last month a retired system's record holds (systems.last_month; Combined's is December 2026,
+    S198 (e)); no later month is written.
 
     Returns (ledger, added, skipped). `skipped` names months that were eligible
     but already recorded -- the normal case on a re-run, and the whole point:
@@ -591,6 +603,8 @@ def finalize_months(
             continue  # pre-inception is not this strategy's record
         if period >= current_month:
             continue  # the month in progress is not closed; MTD covers it
+        if until is not None and period > until:
+            continue  # the system was retired before this month
         key = str(period)
         if key in months and not force:
             skipped.append(key)

@@ -10,12 +10,15 @@ Membership is point in time. It is fixed from NSE's market-cap file on the
 last trading day of each month and used from the 1st of the next, so a month's
 ranking never sees a stock that only crossed the floor later.
 
-Pure functions only; scripts/build_extra_universe.py does the I/O.
+Pure functions, and the systems' names; scripts/build_extra_universe.py does the I/O. Nano's name follows the
+rule its newest list was built by (`nano_terms`, read through the loader): "> ₹2,000 Cr" until the first
+Ultra Nano Cap list (30 Dec 2026, S198 (e)), "Ultra Nano Cap" from it.
 """
 
 from __future__ import annotations
 
 import re
+from collections.abc import Iterator, Mapping
 from datetime import date, timedelta
 
 import pandas as pd
@@ -37,16 +40,56 @@ SYSTEM_COMBINED = "combined"
 # ?sys=nano links are unchanged, and is shown as "> ₹2,000 Cr" (it is every
 # stock of ₹2,000 Cr or more outside the 750, not NSE's nano caps).
 SYSTEMS = (SYSTEM_750, SYSTEM_1000, SYSTEM_NANO, SYSTEM_COMBINED)
-SYSTEM_NAMES = {SYSTEM_750: "Nifty 750", SYSTEM_1000: "Nifty 1000",
-                SYSTEM_NANO: "> ₹2,000 Cr", SYSTEM_COMBINED: "Combined"}
-# The month each system's live record starts. The 750's is the record's own
-# INCEPTION (src/engine/track_record.py); Nano Cap and Combined start with the
-# first book signalled after they were built, at the 30 Sep 2026 close; the
-# Nifty 1000 with November 2026 (owner, 21 Nov: "start date is 01-Nov"), whose
-# membership is reconstructed until NSE's first list (src/engine/nifty1000_backfill.py).
-# How a page names the system's ranked universe in a sentence ("the 750", "Equal-weighted 750").
-UNIVERSE_SHORT = {SYSTEM_750: "750", SYSTEM_1000: "1000",
-                  SYSTEM_NANO: "> ₹2,000 Cr list", SYSTEM_COMBINED: "combined universe"}
+# Nano's words under each list rule (the month entry's "rule" in data/nanocap_membership.json). Owner, 22-23 Nov
+# 2026: from the January 2027 book "N750, N1000, and Ultra Nano", every stock outside the 1000 "Ultra Nano Cap"
+# (S198). The ₹ figures are the two rules' floors; tests/test_s198e_pr3.py holds them to FLOOR_RUPEES and
+# ultra_nano.BUY_FLOOR_CR (ultra_nano imports this module, so it cannot be read here).
+_TODAY_FLOOR = "₹2,000 Cr"
+_ULTRA_FLOOR = "₹1,000 Cr"
+NANO_TERMS = {
+    "": {"name": f"> {_TODAY_FLOOR}", "short": f"> {_TODAY_FLOOR} list", "tag": f"> {_TODAY_FLOOR}",
+         "rule": f"{_TODAY_FLOOR} or more outside the 750", "outside": "Nifty 750"},
+    "ultra_nano": {"name": "Ultra Nano Cap", "short": "Ultra Nano Cap list", "tag": "Ultra Nano Cap",
+                   "rule": f"{_ULTRA_FLOOR} or more outside the Nifty 1000", "outside": "Nifty 1000"},
+}
+
+
+def nano_terms(rule: str | None = None) -> dict[str, str]:
+    """Nano's words: its name, its list in a sentence, its tag, its rule and the system it sits outside. `rule`
+    None reads the newest list's (extra_universe_loader.list_rule); an unknown rule keeps today's words."""
+    if rule is None:
+        from src.loaders.extra_universe_loader import list_rule   # the loader imports this module
+        rule = list_rule()
+    return NANO_TERMS.get(rule, NANO_TERMS[""])
+
+
+class NanoWords(Mapping):
+    """A table of words in which Nano's entry (`nano_key`, held in `table` as None) is read from its newest list
+    each time, so a page names the system after the rule of the list it ranks. A Mapping: `[]`, `.get`, `.items()`
+    and `dict(...)` all see the same words, in the table's order."""
+
+    def __init__(self, table: dict[str, str | None], field: str, nano_key: str):
+        self._table, self._field, self._nano = table, field, nano_key
+
+    def __getitem__(self, key: str) -> str:
+        if key == self._nano:
+            return nano_terms()[self._field]
+        value = self._table[key]
+        if value is None:
+            raise KeyError(key)
+        return value
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(self._table)
+
+    def __len__(self) -> int:
+        return len(self._table)
+
+
+SYSTEM_NAMES = NanoWords({SYSTEM_750: "Nifty 750", SYSTEM_1000: "Nifty 1000", SYSTEM_NANO: None,
+                          SYSTEM_COMBINED: "Combined"}, "name", SYSTEM_NANO)
+UNIVERSE_SHORT = NanoWords({SYSTEM_750: "750", SYSTEM_1000: "1000", SYSTEM_NANO: None,
+                            SYSTEM_COMBINED: "combined universe"}, "short", SYSTEM_NANO)
 SYSTEM_INCEPTION = {SYSTEM_1000: "2026-11", SYSTEM_NANO: "2026-10", SYSTEM_COMBINED: "2026-10"}
 # The 250 the Nifty 1000 adds to the 750, as one group beside NSE's size tiers
 # (owner's name). Our own cut, not an index NSE publishes.

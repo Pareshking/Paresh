@@ -39,14 +39,16 @@ from src.core.config import MOMENTUM_MONTHS
 from src.core.ticks import is_tick_true
 from src.ui.theme import _spark_window_key
 from src.ui import formats as _fmt
+from src.engine.extra_universe import NanoWords
 from src.ui.industry_names import short_industry
 
 # Readable names for the index tags the ranking stores.
-INDEX_NAMES = {
+INDEX_NAMES = NanoWords({
     "N50": "Nifty 50", "NN50": "Nifty Next 50", "MID150": "Nifty Midcap 150",          # NSE's full names (S173 SC-1)
     "SMALL250": "Nifty Smallcap 250", "MICRO250": "Nifty Microcap 250",
-    "NANO250": "Nano Cap", "NANO": "> ₹2,000 Cr",      # S175: the Nifty 1000's other 250; the ₹2,000 Cr list
-}
+    # S175: the Nifty 1000's other 250; the Nano system's list, named by its rule (S198 (e)).
+    "NANO250": "Nano Cap", "NANO": None,
+}, "tag", "NANO")
 # The systems' own lists among those tags: not NSE indices (S189 item 6 (b)).
 _SYSTEM_TAGS = {"NANO250", "NANO"}
 

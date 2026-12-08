@@ -11,7 +11,10 @@ Membership is point in time for every system:
   Nano Cap   each month-end list (data/nanocap_membership.json), in force from
              the session it was built on -- the close that signals the next
              month's book -- until the next list
-  Combined   the union of the two on every date both answer for
+  Combined   the union of the two on every date both answer for, Nano Cap's
+             lists to December 2026 only: Combined is retired with the
+             January 2027 switch (S198, owner 22 Nov 2026), its last month
+             December 2026
   Nifty 1000 NSE's constituents, data/membership_history.json indices.nifty_1000,
              reconstructed from 30 Oct 2026 until NSE's first list (S175)
 """
@@ -29,8 +32,10 @@ from src.engine.extra_universe import (
     SYSTEM_1000,
     SYSTEM_COMBINED,
     SYSTEM_INCEPTION,
+    SYSTEM_NAMES,
     SYSTEM_NANO,
 )
+from src.engine.ultra_nano import SWITCH_BOOK
 from src.engine.membership import (
     load_history_or_none,
     members_on,
@@ -51,8 +56,59 @@ LEDGERS = {
 }
 
 
+# The last month a retired system's record holds (S198 (e) D4): Combined ends with the
+# month before the Ultra Nano Cap switch. Its ledger stays, read-only.
+LAST_MONTH = {SYSTEM_COMBINED: pd.Period(SWITCH_BOOK, freq="M") - 1}
+
+
 def ledger_path(system: str) -> Path:
     return LEDGERS[system]
+
+
+def last_month(system: str) -> pd.Period | None:
+    """The last month a system's record may hold, or None while it runs."""
+    return LAST_MONTH.get(system)
+
+
+def retired(system: str, today=None) -> bool:
+    """Has the system's record ended, its last month behind today's (IST)? Combined from January 2027 (S198 (e) D4)."""
+    last = last_month(system)
+    if last is None:
+        return False
+    if today is None:
+        from src.core.market_time import ist_now
+        today = ist_now().date()
+    return pd.Period(pd.Timestamp(today), freq="M") > last
+
+
+def retired_line(system: str) -> str:
+    """The one line a page shows when the address asks for a system that has ended (S198 (e) D4)."""
+    return (f"{SYSTEM_NAMES[system]} ended with {last_month(system):%B %Y}; its record stays on Portfolio. "
+            f"The pages show the {SYSTEM_NAMES[SYSTEM_750]}.")
+
+
+def no_rebalance_line(system: str, check) -> str:
+    """The plan's line when the book signalled at `check` falls after the system's last month: Combined at the 30 Dec
+    2026 check has no January book (S198 (e) D4). "" while the system trades."""
+    from src.engine.rebalance_calendar import book_month
+    last = last_month(system)
+    if last is None or book_month(check) <= last:
+        return ""
+    day = pd.Timestamp(check)
+    return (f"{SYSTEM_NAMES[system]} ends with {last:%B %Y}, so there is no rebalance on {day.day} {day:%b}. "
+            f"From {(last + 1).start_time:%-d %b} the pages show the {SYSTEM_NAMES[SYSTEM_750]}; "
+            "its record stays on Portfolio.")
+
+
+def successor_line(system: str, check) -> str:
+    """With no_rebalance_line: the Nifty 750, which the pages show once the system has ended, does trade at `check`,
+    from its own book (owner, 5 Dec 2026, Combined at the 30 Dec check: "Leave out + 750 link"). "" while the system
+    trades."""
+    if not no_rebalance_line(system, check):
+        return ""
+    day, new = pd.Timestamp(check), SYSTEM_NAMES[SYSTEM_750]
+    return (f"The {new} does trade at the {day.day} {day:%b} check. Its sells and buys are worked from the {new}'s "
+            f"own book, not {SYSTEM_NAMES[system]}'s.")
 
 
 def inception(system: str) -> pd.Period:
@@ -61,12 +117,19 @@ def inception(system: str) -> pd.Period:
             else pd.Period(SYSTEM_INCEPTION[system], freq="M"))
 
 
-def nano_history(path: Path | str = NANO_HISTORY_PATH) -> dict[str, Any] | None:
-    """Nano Cap's month-end lists as a membership timeline, or None without any."""
+def nano_history(path: Path | str = NANO_HISTORY_PATH, *,
+                 before_switch: bool = False) -> dict[str, Any] | None:
+    """Nano Cap's month-end lists as a membership timeline, or None without any.
+
+    `before_switch`: the ₹2,000 Cr lists only, without the Ultra Nano Cap lists from 30 Dec 2026 (a month entry
+    with a "rule", scripts/build_extra_universe.py), for Combined, which ends with December 2026.
+    """
     try:
         months = json.loads(Path(_pack(path)).read_text(encoding="utf-8")).get("months", {})
     except (OSError, ValueError):
         return None
+    if before_switch:
+        months = {k: v for k, v in months.items() if not v.get("rule")}
     history: dict[str, Any] = {"schema_version": 1, "index": "NANO CAP",
                                "baseline": None, "changes": []}
     for as_of in sorted(months):
@@ -112,10 +175,11 @@ def membership_for(system: str) -> dict[str, Any] | None:
         # index_universe imports this module.
         from src.engine.index_universe import index_history
         return index_history("nifty_1000", h750)
-    hnano = nano_history()
     if system == SYSTEM_NANO:
-        return hnano
-    return combined_history(h750, hnano)
+        return nano_history()
+    # Combined never takes an Ultra Nano Cap list: its December 2026 book is replayed, and its last rebalance
+    # costed, as the 750 with the ₹2,000 Cr list it was (S198 (e) D4).
+    return combined_history(h750, nano_history(before_switch=True))
 
 
 def unpriced_members(adj_close: pd.DataFrame, membership: dict[str, Any] | None, start: pd.Period,

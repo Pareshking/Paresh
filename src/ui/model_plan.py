@@ -21,8 +21,15 @@ def model_plan(book: pd.DataFrame, record: dict | None, rank_df: pd.DataFrame, a
     from src.engine.backtester import hold_cap_on
     from src.ui.book_series import book_equity
 
+    from src.engine.systems import no_rebalance_line
+
     cfg = TRACK_RECORD_CONFIG
     symbols = [] if book is None or book.empty else book["Symbol"].tolist()
+    # A system that ends before this book (Combined at the 30 Dec 2026 check, S198 (e) D4) trades nothing there: the
+    # pages say so, not a January book the record never buys.
+    ended = no_rebalance_line(system, check)
+    if ended:
+        return Plan(sells=[], buys=[], holds=list(symbols), next_in_line=[], ended=ended)
     resets = tuple(cfg.get("weight_reset_months") or ())
     held = (hold_cap_on(cfg.get("hold_cap"), cfg.get("hold_cap_from"), check)
             and pd.Timestamp(check).month not in resets)
@@ -33,6 +40,46 @@ def model_plan(book: pd.DataFrame, record: dict | None, rank_df: pd.DataFrame, a
     # The record's buy size as set: `or 0.05` turned a size of 0 into 5% (S264 C06-021).
     buy_w = (fixed_buy_weight(book_equity(book, record, rank_df, adj_close, benchmark_close, system),
                               resets, float(cfg["buy_size"])) if held else None)
-    return plan_rebalance(rank_df, symbols, top_n=int(cfg["top_n"]), buffer_n=int(cfg["buffer_n"]),
-                          stock_cap=float(cfg["stock_cap"]), sector_cap=float(cfg["sector_cap"]),
-                          standing=standing, hold_cap=cfg.get("hold_cap") if held else None, buy_weight=buy_w)
+    # A holding off the list the next book is ranked on is sold there whatever its rank (S198 (e) D6): it takes no
+    # place in the plan, as the record ranks members only.
+    off = off_list_sells(symbols, system, check)
+    ranked = rank_df[~rank_df["Symbol"].astype(str).isin(off)] if off and "Symbol" in rank_df.columns else rank_df
+    plan = plan_rebalance(ranked, [s for s in symbols if s not in off], top_n=int(cfg["top_n"]),
+                          buffer_n=int(cfg["buffer_n"]), stock_cap=float(cfg["stock_cap"]),
+                          sector_cap=float(cfg["sector_cap"]), standing=standing,
+                          hold_cap=cfg.get("hold_cap") if held else None, buy_weight=buy_w)
+    plan.sells = [s for s in symbols if s in off] + plan.sells
+    plan.off_list = off
+    return plan
+
+
+def off_list_sells(symbols: list[str], system: str, check: pd.Timestamp) -> dict[str, str]:
+    """{holding: why} for the model book's holdings that are not on the list its book signalled at `check` is ranked
+    on (rebalance_calendar.member_day, as backtester._index_mask reads it). {} when that day's list is not known:
+    a holding is never called a sale on a guess."""
+    from src.engine import rebalance_calendar
+    from src.engine.actions import off_list_reasons
+    from src.engine.extra_universe import SYSTEM_750, SYSTEM_NANO, UNIVERSE_SHORT
+    from src.engine.membership import members_on
+    from src.engine.systems import membership_for
+
+    if not symbols:
+        return {}
+    day = rebalance_calendar.member_day(check)
+    history = membership_for(system)
+    members = members_on(history, day.date(), canonical=True) if history else None
+    if members is None:
+        return {}
+    off = [s for s in symbols if s not in members]
+    if not off:
+        return {}
+    rule, larger, states = "", set(), None
+    if system == SYSTEM_NANO:
+        from src.loaders import extra_universe_loader as xl
+        rule = xl.list_rule()
+        if rule == xl.ULTRA_NANO:
+            larger, states = set(xl.nifty_1000_members()["Symbol"].astype(str)), xl.list_states()
+        else:
+            larger = members_on(membership_for(SYSTEM_750), day.date(), canonical=True) or set()
+    return off_list_reasons(off, system, day, list_name=UNIVERSE_SHORT[system], rule=rule, larger=larger,
+                            states=states)

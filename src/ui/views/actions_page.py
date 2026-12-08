@@ -18,6 +18,7 @@ import streamlit as st
 from src.engine import book_exposure as bx
 from src.engine.exit_watch import RANK_SCALE, CLEAR, SELL, STATUS_LABEL, UNKNOWN, WATCH, Rules, assess, nearest_rule, qualified_ranks
 from src.engine.track_record import TRACK_RECORD_CONFIG
+from src.engine.extra_universe import SYSTEM_750, SYSTEM_NAMES
 from src.ui.system_param import stock_href
 from src.ui import formats as _fmt
 from src.ui import missing_words as mw
@@ -64,6 +65,10 @@ class Plan:
     swaps: object = None                             # engine.swap_evidence.SwapEvidence
     uninvested: float | None = None                  # model book: rupees not invested today (Portfolio's figure)
     old: dict = field(default_factory=dict)          # symbol -> the date of its close, when the day has none (⏸, S272)
+    off_list: dict = field(default_factory=dict)     # model book: holdings off the next book's list -> why (S198 (e) D6)
+    values: dict = field(default_factory=dict)       # model book: each holding's value today, ₹ (Portfolio's figure)
+    ended: str = ""                                  # model book: the system ends before this book (S198 (e) D4)
+    successor: str = ""                              # with ended: the 750 trades at this check, from its own book
 
 
 def _price(rank_df: pd.DataFrame) -> pd.Series:
@@ -88,7 +93,10 @@ def sell_rows(p: Plan) -> list[dict]:
     for s in p.sells:
         qty = p.shares.get(s)
         price = px.get(s)
-        out.append({"s": s, "qty": qty, "amount": None if qty is None or price is None or pd.isna(price) else qty * float(price)})
+        amount = None if qty is None or price is None or pd.isna(price) else qty * float(price)
+        # A holding off the list is not in today's ranking, so it has no price there: its value is the book's own
+        # (S198 (e) D6), the figure Portfolio shows.
+        out.append({"s": s, "qty": qty, "amount": p.values.get(s) if amount is None else amount})
     return out
 
 
@@ -125,7 +133,15 @@ def _rk(v) -> str:
 
 def _ind(p: Plan, s: str) -> str:
     r = p.rank_df.drop_duplicates("Symbol").set_index("Symbol")
-    return short(str(r["Industry"].get(s) or "")) if "Industry" in r and s in r.index else ""
+    ind = str(r["Industry"].get(s) or "") if "Industry" in r and s in r.index else ""
+    if not ind:
+        # A holding the ranking no longer lists (it left the list, S198 (e) D6) reads NSE's sector, as on Portfolio:
+        # the Sell table names it, and "The book after the trades" does not count it as "Other" (on the switched
+        # preview 11 holdings, 53.4% of the book, read "Other", and Capital Goods read +4.9 pts for a fall).
+        from src.loaders.nse_classification import fetch_sector_map
+
+        ind = fetch_sector_map().get(s.upper(), "")
+    return short(ind)
 
 
 def _name(p: Plan, s: str) -> str:
@@ -144,8 +160,13 @@ def header(p: Plan) -> list:
     sell_amt = sum(r["amount"] or 0 for r in sell_rows(p))
     buy_amt = sum(r["amount"] or 0 for r in buy_rows(p))
     breaks = "breaks" if len(p.sells) == 1 else "break"
-    cells = [("Sell", str(len(p.sells)), "dh-down" if p.sells else "",
-              f"{breaks} a sell rule at {close_words(p)}" if p.sells else "none breaks a sell rule", "dh-muted",
+    sold = f"{breaks} a sell rule at {close_words(p)}" if p.sells else "none breaks a sell rule"
+    n_off = sum(1 for s in p.sells if s in p.off_list)  # a holding off the next book's list (S198 (e) D6)
+    if n_off:
+        n_rule = len(p.sells) - n_off
+        left = f"{n_off} leave{'s' if n_off == 1 else ''} the list"
+        sold = left if not n_rule else f"{n_rule} break{'s' if n_rule == 1 else ''} a sell rule, {left}"
+    cells = [("Sell", str(len(p.sells)), "dh-down" if p.sells else "", sold, "dh-muted",
               f"{_lakh(sell_amt)} to sell" if sell_amt else ""),
              ("Buy", str(len(p.buys)), "dh-up" if p.buys else "", "best qualified, not held", "dh-muted",
               f"{_lakh(buy_amt)} to buy" if buy_amt else ""),
@@ -154,9 +175,21 @@ def header(p: Plan) -> list:
              ("Next rebalance", f"{p.check:%a} {dshort(p.check)}", "",
               (f"checked at the {dshort(p.check)} close" if checked(p) else f"{p.sessions} session{'s' if p.sessions != 1 else ''} away")
               + f" · fills {p.fill:%a} {dshort(p.fill)}", "dh-muted", p.holiday_note)]
+    if p.ended:                                       # Combined at the 30 Dec 2026 check: no January book (S198 (e) D4)
+        cells[-1] = ("Next rebalance", mw.NOT_APPLICABLE, "", f"the record ends with {p.check:%b %Y}", "dh-muted", "")
     return [f'<div class="pf-head"><p class="pf-kick">Actions</p><h1 class="pf-title">{title(p, sell_amt, buy_amt)}</h1>'
-            f'<p class="pf-sub">{e(subtitle(p))}</p>',
+            f'<p class="pf-sub">{e(subtitle(p))}</p>{successor(p)}',
             pf_kpis(cells, "pf-four"), "</div>"]
+
+
+def successor(p: Plan) -> str:
+    """Combined at the 30 Dec 2026 check (S198 (e) D4) draws no trade; the line under the subtitle says the Nifty 750
+    does trade there, from its own book, and links to its plan (owner, 5 Dec 2026: "Leave out + 750 link"). The 750
+    is the default system, so the bare address opens it: page_href would keep Combined."""
+    if not p.successor:
+        return ""
+    link = f"The {SYSTEM_NAMES[SYSTEM_750]}'s trades at this check, on Actions"
+    return f'<p class="pf-sub">{e(p.successor)}</p><a class="dh-link" href="actions" target="_self">{e(link)} →</a>'
 
 
 def _count(n: int, word: str, first: bool = False) -> str:
@@ -169,6 +202,8 @@ def title(p: Plan, sell_amt: float = 0.0, buy_amt: float = 0.0) -> str:
     the money in a sentence of its own. The two counts are the verdict phrases, sells in rust and buys in
     blue (S219 2); a zero side stays in ink."""
     check = dshort(p.check)
+    if p.ended:                                       # Combined at the 30 Dec 2026 check (S198 (e) D4)
+        return e(f"No trade at the {check} check: the system's record ends with {p.check:%B %Y}.")
     if not p.sells and not p.buys:
         return (e(f"No trade at the {check} check: ") + kit.verdict("every holding is clear of the sell rules", True)
                 + ".")
@@ -192,7 +227,10 @@ def close_words(p: Plan) -> str:
 
 
 def subtitle(p: Plan) -> str:
-    """What the plan is and the condition it rests on, as one sentence (S203 ac.head.2; the check evening, S284)."""
+    """What the plan is and the condition it rests on, as one sentence (S203 ac.head.2; the check evening, S284).
+    A record that ends at this check says so first (S198 (e) D4): Combined has no book to trade."""
+    if p.ended:
+        return p.ended
     if checked(p):
         return (f"What the model book trades at the {dshort(p.fill)} close, ranked at the {dshort(p.check)} close."
                 if p.source == "Model book" else
@@ -288,7 +326,8 @@ def section_sell(p: Plan) -> list:
     for r in sell_rows(p):
         s = r["s"]
         ret = p.since.get(s)
-        rows += (f'<tr>{_name(p, s)}<td>{e(str(a.loc[s, "why"] if s in a.index else ""))}</td>'
+        why = p.off_list.get(s) or (a.loc[s, "why"] if s in a.index else "")
+        rows += (f'<tr>{_name(p, s)}<td>{e(str(why))}</td>'
                  f'<td class="dh-num ac-wide">{e(p.held_since.get(s, "–"))}</td>'
                  f'<td class="dh-num {tone(None if ret is None else ret)}">{_fmt.pct(ret)}</td>'
                  f'<td class="dh-num">{"–" if r["qty"] is None else f"{r['qty']:,}"}</td>'
@@ -432,7 +471,8 @@ def hold_note(rules: Rules) -> str:
 def section_hold(p: Plan) -> list:
     a = p.assess.set_index("Symbol") if len(p.assess) else pd.DataFrame()
     order = [s for s in p.assess["Symbol"] if s in set(p.holds)] if len(p.assess) else list(p.holds)
-    order += [s for s in p.assess["Symbol"] if len(p.assess) and a.loc[s, "status"] == UNKNOWN and s not in order]
+    order += [s for s in p.assess["Symbol"] if len(p.assess) and a.loc[s, "status"] == UNKNOWN and s not in order
+              and s not in p.off_list]          # a holding off the list is a sale (S198 (e) D6), not a hold
     rows = ""
     for s in order:
         r = a.loc[s]
@@ -495,6 +535,7 @@ def gather(source: str, rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmar
            my_symbols: list | None = None, my_since: dict | None = None, capital: float | None = None) -> Plan | None:
     from src.core.market_time import ist_now
     from src.engine import dashboard_insights as di
+    from src.engine.systems import successor_line
     from src.engine.actions import plan_rebalance
     from src.loaders.nse_calendar import holiday_caveat
     from src.core.datasets import sessions_between
@@ -506,7 +547,7 @@ def gather(source: str, rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmar
     # publishing, which dated the plan a day ahead of the page (S264 C08-006).
     as_of = _fmt.session_of(adj_close) if adj_close is not None and len(adj_close) else pd.Timestamp(ist_now().date())
     check, fill = next_rebalance(as_of)
-    shares, since, held, value, limit = {}, {}, {}, capital, ""
+    shares, since, held, value, limit, values = {}, {}, {}, capital, "", {}
     if source == "Model book":
         from src.core.config import MODEL_BOOK_CAPITAL
         from src.engine.systems import inception, ledger_path
@@ -534,6 +575,9 @@ def gather(source: str, rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmar
                 if pd.notna(d)}
         # The book now: each holding's value over the book's value today, Portfolio's Weight column (S154; it read
         # Healthcare 29.5% from the drifted struck weights against Portfolio's 29.4%, found 21 Nov 2026).
+        if series is not None and "Current Value (₹)" in series.table:
+            cur = pd.to_numeric(series.table["Current Value (₹)"], errors="coerce")
+            values = {str(sy): float(v) for sy, v in zip(series.table["Symbol"], cur) if pd.notna(v)}
         if series is not None and "Weight %" in series.table:
             now_w = pd.to_numeric(series.table.set_index("Symbol")["Weight %"], errors="coerce").fillna(0) / 100
         else:
@@ -574,7 +618,9 @@ def gather(source: str, rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmar
                 next_in_line=list(plan.next_in_line), weights=plan.weights, assess=assess(rank_df, symbols, rules),
                 trails=trails, qrank=q, rank_df=rank_df, value=value, shares=shares, since=since, held_since=held,
                 buy_limit=limit, rules=rules, now_weights=now_w, sizes=sizes, events=events, events_note=events_note, swaps=swaps, uninvested=uninv,
-                old=_fmt.old_closes(px, every + list(plan.next_in_line), as_of))
+                old=_fmt.old_closes(px, every + list(plan.next_in_line), as_of),
+                off_list=dict(getattr(plan, "off_list", {}) or {}), values=values, ended=str(getattr(plan, "ended", "") or ""),
+                successor=successor_line(system, check) if getattr(plan, "ended", "") else "")
 
 
 def buy_limit_line(w: float, n_buys: int, cfg: dict) -> str:
@@ -710,7 +756,10 @@ def render(rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmark_close, syst
                            "text/csv", type="primary", key="dl_actions_basket", icon=":material/download:", disabled=orders.empty)
     with top:
         emit(header(p))
-    emit(section_change(p) + section_sell(p) + section_buy(p) + section_after(p) + section_hold(p))
+    if p.ended:     # no rebalance: what could change, the trades and the book after them are not drawn (S198 (e) D4)
+        emit(section_hold(p))
+    else:
+        emit(section_change(p) + section_sell(p) + section_buy(p) + section_after(p) + section_hold(p))
     with st.expander("Buy candidates · the qualified list", expanded=False):
         render_qualified_view(rank_df, adj_close)
     emit(footer(p))

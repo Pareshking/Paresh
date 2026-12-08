@@ -159,8 +159,10 @@ def test_only_display_pages_get_the_nse_copy():
     app = (ROOT / "app.py").read_text()
     callers = [m_.group(1) for m_ in re.finditer(r"(render_\w+)\(\s*_nse_display\(\)", app)]
     assert sorted(callers) == ["render_market_view", "render_ranking_view", "render_sector_view"]
-    # The plan's labels: rank_df's Industry, set from TradingView on Nano and Combined (S226 (B), measured).
-    assert 'rank_df["Industry"] = rank_df["TV_Sector"]' in app
+    # The plan's labels: rank_df's Industry, set from TradingView on Nano and Combined (S226 (B), measured), and on
+    # Nano from NSE's sector once the prices reach the January 2027 book's month (S198 (e); test_s198e_switch.py).
+    assert 'rank_df["Industry"], rank_df["TV_Sector"] = (' in app
+    assert 'system_industry(rank_df["Industry"], rank_df["TV_Sector"], system, _nse)' in app
 
 
 # ── The Dashboard and the Watchlist: labels from a copy, the plan from rank_df (S226 (A)) ─────────────

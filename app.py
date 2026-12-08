@@ -1062,6 +1062,11 @@ with st.spinner("Loading market data…"):
     with metrics.stage("data_pipeline_total"):
         # ?sys= keeps the choice across a stock link's reload (system_param).
         system = system_param.current()
+        _ended = system_param.retired_choice()
+        if _ended:
+            # Combined from January 2027 (S198 (e) D4): a shared ?sys=combined link opens the 750, saying why.
+            from src.engine.systems import retired_line
+            st.info(retired_line(_ended))
         data = None
         # A raise here showed Streamlit's exception box, not the page's own message, and the start-up metrics
         # were never published (S264 C01-032): it is caught, logged with its traceback, and reported below.
@@ -1178,8 +1183,19 @@ rank_df = _with_tv(rank_df)
 if system in (SYSTEM_NANO, SYSTEM_COMBINED):
     # One taxonomy per system (actions.system_industry): Nano Cap and Combined group every stock by its
     # TradingView sector, the list's industry where TradingView has none; the 1000 keeps NSE's industry (S175).
+    # From the January 2027 book Nano Cap's plan reads NSE's sector instead, as its record's cap does.
     from src.engine.actions import system_industry
-    rank_df["Industry"] = rank_df["TV_Sector"] = system_industry(rank_df["Industry"], rank_df["TV_Sector"], system)
+    from src.engine.model_record import nse_cap_since
+    # From the January 2027 book Nano Cap's cap reads NSE's sector, as the record's does (S226,
+    # model_record.record_cap); the plan previews that book once the prices reach 1 Dec 2026.
+    _nse_since, _nse = nse_cap_since(system), None
+    if _nse_since is not None and adj_close is not None and not adj_close.empty and adj_close.index.max() >= _nse_since:
+        from src.loaders.nse_classification import fetch_sector_map
+        _nse = rank_df["Symbol"].astype(str).str.upper().map(fetch_sector_map())
+    rank_df["Industry"], rank_df["TV_Sector"] = (
+        system_industry(rank_df["Industry"], rank_df["TV_Sector"], system, _nse),
+        # TradingView's sector stays TradingView's, so a grouping named for it is.
+        system_industry(rank_df["Industry"], rank_df["TV_Sector"], system))
 system_name = SYSTEM_NAMES[system]
 
 

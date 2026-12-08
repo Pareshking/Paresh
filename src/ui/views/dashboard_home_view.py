@@ -600,8 +600,10 @@ def coming_up_parts(bc, check: pd.Timestamp, until: pd.Timestamp | None = None, 
 def section_rebalance(a: pd.DataFrame, plan, ranks: dict, ind_state: dict, check, fill, n_sess: int,
                       rules: Rules, n_hold: int, churn: str, results_line: str, turnover: str = "",
                       dates: dict | None = None) -> list:
-    rows = a[a["status"] != UNKNOWN].copy()
-    rows["room"] = rows.apply(lambda r: least_room(r, rules), axis=1)
+    # A holding off the month-end list is sold, as the record sells it (S198 (e) D6): first, with its reason.
+    off = dict(getattr(plan, "off_list", {}) or {})
+    rows = a[(a["status"] != UNKNOWN) | a["Symbol"].isin(off)].copy()
+    rows["room"] = rows.apply(lambda r: float("-inf") if r["Symbol"] in off else least_room(r, rules), axis=1)
     rows = rows.sort_values("room", na_position="first").head(AT_RISK_ROWS)
     sells, watch = len(plan.sells), int(a[a["Symbol"].isin(plan.holds)]["status"].eq(WATCH).sum())
     worst = None
@@ -612,6 +614,9 @@ def section_rebalance(a: pd.DataFrame, plan, ranks: dict, ind_state: dict, check
             break
     checked = n_sess == 0   # the check evening (S284): the list is final until the fill
     head = rebalance_head(sells, len(plan.buys), watch, check, n_sess, fill)
+    if getattr(plan, "ended", ""):                    # Combined at the 30 Dec 2026 check (S198 (e) D4)
+        head = e(plan.ended)
+        worst = None
     if worst:
         head += " " + worst_line(*worst, rules.buffer_n)
     sold = a[a["Symbol"].isin(plan.sells)]
@@ -629,13 +634,17 @@ def section_rebalance(a: pd.DataFrame, plan, ranks: dict, ind_state: dict, check
         t = ranks.get(sym, [None, None, None])
         word, wt = di.rank_trail_word(t, rules.buffer_n)
         rk = "".join(f'<span class="dh-num dh-rk{" dh-muted" if x is None else ""}">{"Out" if x is None else f"#{x}"}</span>' for x in t)
-        ind = str(r.get("Industry") or "")
+        trail = _rank_trail_svg(t, rules.buffer_n)
+        if sym in off:     # not on the list it is ranked on: the rank does not apply, a blank, not "Out" (S198 (e) D6)
+            word, rk, trail = "", f'<span class="dh-num dh-rk dh-muted">{mw.NOT_APPLICABLE}</span>' * 3, "<span></span>"
+        ind = r.get("Industry")
+        ind = ind if isinstance(ind, str) else ""          # an unranked holding has no sector row
         state, st_tone = ind_state.get(ind, ("", ""))
         body.append(
             f'<div class="dh-hold"><div><a class="dh-mono dh-b dh-sym" href="{e(stock_href(str(sym)))}" target="_self">{e(sym)}</a><span class="dh-sub">{e(SHORT.get(ind, ind))}'
             + (f' · <span class="{st_tone}">{e(state)}</span>' if state else "") + '</span></div>'
-            f'<div class="{"dh-muted" if status == "Clear" else ""}">{e(str(r["why"]) if r["status"] == SELL else nearest_rule(r, rules))}'
-            f'<span class="dh-sub dh-b {TONE[wt]}">{e(word)}</span></div>{rk}{_rank_trail_svg(t, rules.buffer_n)}'
+            f'<div class="{"dh-muted" if status == "Clear" else ""}">{e(off.get(sym) or (str(r["why"]) if r["status"] == SELL else nearest_rule(r, rules)))}'
+            f'<span class="dh-sub dh-b {TONE[wt]}">{e(word)}</span></div>{rk}{trail}'
             f'<span class="dh-badge {stc}">{status}</span></div>')
     buys = "".join(f'<span class="dh-chip">{e(s)}</span>' for s in plan.buys) or '<span class="dh-muted">No stock</span>'   # "None" read as a missing value (number audit rule 5; S263 D-F7)
     nxt = " · ".join(e(s) for s in plan.next_in_line) or "–"
@@ -650,9 +659,10 @@ def section_rebalance(a: pd.DataFrame, plan, ranks: dict, ind_state: dict, check
             '<div class="dh-hold dh-hold-h"><span>Holding, least room first</span><span>Nearest rule · rank trend</span>'
             '<span class="dh-num">Rank 3M ago</span><span class="dh-num">1M ago</span><span class="dh-num">Now</span>'
             '<span>Rank trail</span><span class="dh-num">If unchanged</span></div>' + "".join(body)
-            + f'<p class="dh-note">Checked at the {check:%a %-d %b} close, filled {fill:%a %-d %b}.'
-            + (f' The other {others} holdings have more room than {e(last)}.' if others > 0 and last else "")
-            + f' Rank: how today’s rule ranks the stock on that day{when}, among the stocks passing the filters then, on '
+            + '<p class="dh-note">'
+            + ("" if getattr(plan, "ended", "") else f'Checked at the {check:%a %-d %b} close, filled {fill:%a %-d %b}. ')
+            + (f'The other {others} holdings have more room than {e(last)}. ' if others > 0 and last else "")
+            + f'Rank: how today’s rule ranks the stock on that day{when}, among the stocks passing the filters then, on '
             'today’s clean prices; it can differ by a place or two from what the site showed that day. “Out”: it did not '
             f'pass the filters. The trail: higher is a better rank, the dashed line is the cut-off at #{rules.buffer_n}, a '
             'hollow point is “Out”. Under each name, its sector (equal-weighted) against all ranked stocks.</p></div>'
@@ -1266,6 +1276,17 @@ def strong_weak_head(strong: float, weak: float, k: int) -> str:
     return first + f'; <span class="dh-down">{_fmt.fixed(weak, 0)}% is in {"1 sector" if k == 1 else k} behind on both</span>.'
 
 
+def book_industry(symbols: pd.Series, industry: pd.Series, tracker: pd.DataFrame | None) -> pd.Series:
+    """Each holding's sector: today's ranking, then Portfolio's table (NSE's sector for a holding the ranking no longer
+    lists, S198 (e) D6), then "–". Without the second step section 6 left such holdings out: on the switched preview
+    11 holdings, 53.4% of the book, and the head said no sector was behind on both while three of them sat in one."""
+    held = (tracker.set_index("Symbol")["Sector / Industry"] if tracker is not None and "Sector / Industry" in tracker
+            else pd.Series(dtype=object))
+    held = held[held.notna() & held.astype(str).str.strip().ne("–")]
+    out = symbols.map(industry).astype(object)
+    return out.where(out.notna(), symbols.map(held).astype(object)).fillna("–")
+
+
 def section_strong_weak(weights: pd.DataFrame, sectors: pd.DataFrame) -> list:
     """The book's weight by industry status, Sectors' measures only (RRG removed, owner 21 Nov 2026)."""
     s = sectors.set_index("Industry")
@@ -1626,7 +1647,7 @@ def gather(rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmark_close: pd.S
     tracker = series.table if series is not None else None
     if tracker is not None and not tracker.empty and "Weight %" in tracker:
         book = book.assign(**{"Weight %": book["Symbol"].map(tracker.set_index("Symbol")["Weight %"])})
-    weights = (book.assign(Industry=book["Symbol"].map(industry).fillna("–"))
+    weights = (book.assign(Industry=book_industry(book["Symbol"], industry, tracker))
                .groupby("Industry").agg(Weight=("Weight %", "sum"), Holdings=("Symbol", "count"))
                .sort_values("Weight", ascending=False).reset_index())
 

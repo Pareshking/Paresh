@@ -42,7 +42,8 @@ DEFAULT_INDICES = ["NIFTY TOTAL MARKET"]
 
 
 def run(system: str) -> None:
-    # The 750 has priority even for Nano: effective_nano() removes current 750 members.
+    # The 750 has priority even for Nano: effective_nano() removes current 750 members, and from the January 2027
+    # list (Ultra Nano Cap, S198 (e)) outside_nifty_1000() the current Nifty 1000's.
     base = fetch_indices_data(DEFAULT_INDICES)
     extra_list = xl.nifty_1000_members() if system == SYSTEM_1000 else xl.members()
     idx_info = xl.system_universe(system, base, extra_list)

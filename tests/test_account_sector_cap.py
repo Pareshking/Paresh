@@ -73,7 +73,15 @@ def test_record_run_passes_the_caps_and_a_sector_map():
     starred = [ast.unparse(k.value) for k in call.keywords if k.arg is None]
     named = {k.arg for k in call.keywords if k.arg}
     assert "run_backtest_kwargs(cfg)" in starred
-    assert any(k.arg == "sector_map" and ast.unparse(k.value).startswith("record_sector_map(")
+    # The map is bound first (S198 (e)): record_cap gives the labels and their history together, so Nano Cap's
+    # books before the January 2027 switch keep the labels they were capped under.
+    tree = ast.parse(textwrap.dedent(inspect.getsource(model_record.record_run_uncached)))
+    bound = {t.id for n in ast.walk(tree) if isinstance(n, ast.Assign)
+             and ast.unparse(n.value).startswith(("record_cap(", "record_sector_map("))
+             for tgt in n.targets for t in (tgt.elts if isinstance(tgt, ast.Tuple) else [tgt])
+             if isinstance(t, ast.Name)}
+    assert any(k.arg == "sector_map" and (ast.unparse(k.value).startswith("record_sector_map(")
+                                          or ast.unparse(k.value) in bound)
                for k in call.keywords), named
     # And the shared block really carries the caps through to the engine.
     kw = run_backtest_kwargs(TRACK_RECORD_CONFIG)

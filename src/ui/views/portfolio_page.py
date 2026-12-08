@@ -122,6 +122,7 @@ class Page:
     correlation: float | None = None
     system: str = "750"
     corr_matrix: pd.DataFrame | None = None
+    marks: pd.DataFrame | None = None     # prices plus a held name today's list lacks (book_series.held_prices)
 
 
 def gather(series, record: dict, ledger: dict, rank_df: pd.DataFrame, system: str, benchmark_close) -> Page:
@@ -162,7 +163,8 @@ def gather(series, record: dict, ledger: dict, rank_df: pd.DataFrame, system: st
         live = bx.exposure(tb, record_sector_map(sorted(set(tb["Symbol"].astype(str))), system), membership)
         exposure = bx.merge(exposure, live)
     mw = _market_weights(rank_df)
-    corr_m, corr = correlation(series.prices, syms)
+    marks = series.marks if getattr(series, "marks", None) is not None else series.prices
+    corr_m, corr = correlation(marks, syms)   # the holdings' own closes, a leaver's included (S198 (e) D6)
     systems = _systems(series.prices, benchmark_close, system, market, as_of)
     # The money put in, not the equity's first point: with no frozen month that point is today's
     # value, so the Nifty 1000 read "Started with ₹1,05,50,323" and a gain of ₹0 (S193 A2).
@@ -172,7 +174,7 @@ def gather(series, record: dict, ledger: dict, rank_df: pd.DataFrame, system: st
                 table=table, history=series.history, meta=meta, record=record, ledger=ledger, rank_df=rank_df,
                 prices=series.prices, cfg=dict(TRACK_RECORD_CONFIG), trails=trails, industry_state=state,
                 sizes=sizes, exposure=exposure, market_weights=mw, indices=idx, systems=systems,
-                correlation=corr, system=system, corr_matrix=corr_m)
+                correlation=corr, system=system, corr_matrix=corr_m, marks=marks)
 
 
 def _market_weights(rank_df: pd.DataFrame) -> dict[str, float]:
@@ -188,6 +190,7 @@ def _market_weights(rank_df: pd.DataFrame) -> dict[str, float]:
     return (w / w.sum() * 100).to_dict() if w.sum() > 0 else {}
 
 
+ENDED = "ended "          # the sub-line of a system whose record has ended (S198 (e) D4)
 _NUMBER_WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six"}
 
 
@@ -231,9 +234,12 @@ def since(months: dict[pd.Period, float | None], lo: pd.Period | None, this: pd.
 
 def _systems(prices, benchmark_close, system, market, as_of) -> list[tuple]:
     """("common", "1 Oct", systems in the window), then (name, this month %, since the common start %,
-    since its own start %, started) for each live system, then the market."""
+    since its own start %, started) for each system, then the market.
+
+    A system that has ended (Combined after December 2026, S198 (e) D4) keeps its row: no month so far, its figures
+    to its last month, and it neither sets nor waits on the common window."""
     from src.engine.extra_universe import SYSTEM_NAMES, SYSTEMS
-    from src.engine.systems import inception, ledger_path
+    from src.engine.systems import inception, last_month, ledger_path, retired
     from src.engine.track_record import load_ledger
     from src.ui.views.track_record_view import comparison_price_frame, record_mtd
     names = {sid: (n, "this book" if sid == system else "") for sid, n in SYSTEM_NAMES.items()}   # S193 B9
@@ -243,8 +249,10 @@ def _systems(prices, benchmark_close, system, market, as_of) -> list[tuple]:
             led = load_ledger(ledger_path(sid), inception(sid))
         except (ValueError, OSError):
             continue
+        ended = last_month(sid) if retired(sid, as_of) else None
         try:
-            lm = record_mtd(comparison_price_frame(sid, system, prices), benchmark_close, sid) if prices is not None else {}
+            lm = (record_mtd(comparison_price_frame(sid, system, prices), benchmark_close, sid)
+                  if prices is not None and ended is None else {})
         except (ValueError, KeyError, TypeError, IndexError):
             lm = {}
         # A frozen month with no strategy figure stays in as None, so `since` reads it as a hole.
@@ -258,18 +266,22 @@ def _systems(prices, benchmark_close, system, market, as_of) -> list[tuple]:
                 and (last_frozen is None or pd.Period(lm["mtd_period"], "M") > last_frozen)):
             months[pd.Period(lm["mtd_period"], "M")] = float(lm["strategy_mtd"]) * 100
         if any(v is not None for v in months.values()):
-            got[sid] = (inception(sid), months, {pd.Period(k, "M") for k in (led.get("months") or {})})
+            got[sid] = (inception(sid), months, {pd.Period(k, "M") for k in (led.get("months") or {})}, ended)
     if not got:
         return []
     this = pd.Period(as_of, "M")
-    frozen = {sid: fz for sid, (_, _, fz) in got.items()}
-    common, joined = common_window({sid: start for sid, (start, _, _) in got.items()}, this, frozen)
+    live = {sid: g for sid, g in got.items() if g[3] is None}
+    frozen = {sid: fz for sid, (_, _, fz, _) in live.items()}
+    common, joined = common_window({sid: start for sid, (start, _, _, _) in live.items()}, this, frozen)
     if common is None:
         return []
     rows = []
-    for sid, (start, months, fz) in got.items():
+    for sid, (start, months, fz, ended) in got.items():
         n, sub = names.get(sid, (sid, ""))
-        if sid in joined:
+        if ended is not None:
+            rows.append((n, f"{ENDED}{ended:%b %Y}", None, since(months, common, ended) if common <= ended else None,
+                         since(months, None, ended), start.strftime("%b %Y")))
+        elif sid in joined:
             rows.append((n, sub, months.get(this), since(months, common, this),
                          since(months, None, this), start.strftime("%b %Y")))
         else:
@@ -474,7 +486,13 @@ def holdings_spec(p: Page) -> dict:
     ema_ok, high_ok = ok.get("EMA ok", pd.Series(dtype=object)), ok.get("High ok", pd.Series(dtype=object))
     # A holding with no close on the page's day is priced at its last one (backtester._fill_price): ⏸ and its date
     # (S272, owner 4 Dec 2026: "Mark + count").
-    old = _fmt.old_closes(getattr(p, "prices", None), t["Symbol"].astype(str), getattr(p, "as_of", None))
+    marks = getattr(p, "marks", None)
+    old = _fmt.old_closes(marks if marks is not None else getattr(p, "prices", None), t["Symbol"].astype(str),
+                          getattr(p, "as_of", None))
+    # A holding the ranking no longer lists (it left the system's list, S198 (e) D6) has no rank under today's
+    # rule: its trail is blank, as on the Dashboard, not "Out" (which says it fails the filters), and it is not
+    # counted past the rank line. The record sells it for the list, not the rank.
+    listed = set(r.index.astype(str))
     rows = []
     for _, h in t.iterrows():
         s = str(h["Symbol"])
@@ -503,7 +521,7 @@ def holdings_spec(p: Page) -> dict:
                      # A figure on file means the stock is ranked, so exit_watch has its flag.
                      "ema_out": bool(pd.notna(ema) and not ema_ok.get(s, True)),
                      "hi_out": bool(pd.notna(hi) and not high_ok.get(s, True)),
-                     "r3": tr[0], "r1": tr[1], "rn": tr[2]})
+                     "r3": tr[0], "r1": tr[1], "rn": tr[2], "off": bool(listed) and s not in listed})
     val = sum(x["val"] for x in rows if x["val"] is not None)
     prev = float(pd.to_numeric(t["Previous Value (₹)"], errors="coerce").sum())
     rebal = float(pd.to_numeric(t["Value at Rebalance (₹)"], errors="coerce").sum())
@@ -514,7 +532,8 @@ def holdings_spec(p: Page) -> dict:
             "pnl": float(sum(x["pnl"] for x in rows if x["pnl"] is not None)), "since_fill": (val / rebal - 1) * 100 if rebal else None,
             "below_ema": sum(1 for x in rows if x["ema_out"]),
             "past_high": sum(1 for x in rows if x["hi_out"]),
-            "past_rank": sum(1 for x in rows if x["rn"] is None or x["rn"] > cut)}
+            "past_rank": sum(1 for x in rows if not x["off"] and (x["rn"] is None or x["rn"] > cut)),
+            "left": sum(1 for x in rows if x["off"])}
     fill = pd.to_datetime(p.meta.get("fill_date"), errors="coerce")
     fill_s = dshort(fill) if pd.notna(fill) else ""
     # Labels from here, not the kit, so the page's words are in the page (and in the CI check without a browser).
@@ -522,7 +541,7 @@ def holdings_spec(p: Page) -> dict:
             ["px", "Price", 1], ["val", "Value", 1], ["w", "Weight", 1], ["dayp", "Today", 1], ["pnl", f"P&L from {fill_s}" if fill_s else "P&L from the fill", 1],
             ["ret", "Since entry", 1], ["ema", "vs 50D EMA", 1], ["hi", "From 52W high", 1], ["rn", "Rank 3M · 1M · now", 0]]
     text = {"holdings": holdings_count(rows), "before": "before costs", "below": "below", "past_high": f"past −{hc}%",
-            "past_rank": f"past #{cut}"}
+            "past_rank": f"past #{cut}", "left": "Left", "left_n": "left the list"}
     return {"rows": rows, "foot": foot, "high_cut": hc, "watch_cut": HIGH_WATCH_PCT, "rank_cut": cut, "fill": fill_s,
             "cols": cols, "text": text}
 
@@ -570,7 +589,11 @@ def section_book(p: Page) -> list:
             f"mark. Holdings {_fmt.inr(p.holdings)} + {_fmt.inr(p.value - p.holdings)} not invested = portfolio value {_fmt.inr(p.value)}. "
             f"Sell rules, {when}: below its 50D EMA (trend breakdown), more than {hc}% below its 52-week high, "
             f"or out of the top {cut} by rank. Rank: where today’s rule puts the stock on {', '.join(dshort(d) for d in dates)} "
-            "among the stocks that pass its filters; “Out” means it does not pass them. The plan for the next rebalance is on Actions.")
+            "among the stocks that pass its filters; “Out” means it does not pass them."
+            + (" “Left”: the stock has left the system’s list, so the ranking no longer measures it (no rank, and “–” "
+               "under vs 50D EMA and From 52W high); the record sells it at the rebalance."
+               if any(x["off"] for x in spec["rows"]) else "")
+            + " The plan for the next rebalance is on Actions.")
     return pf_sec([pf_head("pf-book", "Current book", f"{spec['text']['holdings']} · tap a column to sort · red: past a sell "
                                                   f"rule’s line today ({head_when})"),
                  Chart("holdings", spec, {"label": "The book's holdings"}),
@@ -1225,11 +1248,14 @@ def section_systems(p: Page) -> list:
     word = _NUMBER_WORDS.get(k, str(k))
     rows = "".join(
         f'<tr class="{"dh-muted" if not started else ""}"><th scope="row">{e(n)}{f"<span class=dh-sub>{e(sub)}</span>" if sub else ""}</th>'
-        f'<td class="dh-num {tone(m)}">{_fmt.pct(m, fraction=False)}</td><td class="dh-num {tone(c)}">{_fmt.pct(c, fraction=False)}</td>'
+        # An ended system has no month so far: a blank cell, as the market's start (S198 (e) D4).
+        f'<td class="dh-num {tone(m)}">{mw.NOT_APPLICABLE if sub.startswith(ENDED) and m is None else _fmt.pct(m, fraction=False)}</td><td class="dh-num {tone(c)}">{_fmt.pct(c, fraction=False)}</td>'
         # The market has no start of its own: a blank cell, not "–" (S193 E, R2).
         f'<td class="dh-num {tone(o)}">{mw.NOT_APPLICABLE if n == "Nifty Total Market" and o is None else _fmt.pct(o, fraction=False)}</td><td>{e(started)}</td></tr>'
         for n, sub, m, c, o, started in p.systems[1:])
-    young = [n for n, _sub, _m, c, _o, _st in p.systems[1:-1] if c is None]
+    young = [n for n, sub, _m, c, _o, _st in p.systems[1:-1] if c is None and not sub.startswith(ENDED)]
+    gone = [(n, sub) for n, sub, *_ in p.systems[1:-1] if sub.startswith(ENDED)]
+    gone_line = "".join(f"{n} {sub}: its figures run to then, a shorter window than the others'. " for n, sub in gone)
     dash = mw.column_note(f"Since {common}", f"{mw.SYSTEM_TOO_YOUNG} ({_and(young)})") if young else ""
     from src.engine.track_record import SHADOWS
     shadows = ", ".join(f"{b.name.replace(' (shadow)', '')} (from {b.inception.strftime('%b %Y')})" for b in SHADOWS.values())
@@ -1238,8 +1264,8 @@ def section_systems(p: Page) -> list:
                  f'<div class="dh-scroll"><table class="dh-tab dh-tab-s pf-sys"><thead><tr><th scope="col">System</th><th scope="col" class="dh-num">{_fmt.month_tile(p.as_of)}</th>'
                  f'<th scope="col" class="dh-num">Since {e(common)}, all {word}</th><th scope="col" class="dh-num">Since it started</th><th scope="col">Started</th>'
                  f'</tr></thead><tbody>{rows}</tbody></table></div>',
-                 f'<p class="dh-note">{e(window_line(common, [r[0] for r in p.systems[1:-1] if r[3] is not None]))}'
-                 + (f'{e(dash)} ' if dash else '') +
+                 f'<p class="dh-note">{e(window_line(common, [r[0] for r in p.systems[1:-1] if r[3] is not None and (r[0], r[1]) not in gone]))}'
+                 + (f'{e(dash)} ' if dash else '') + e(gone_line) +
                  f'<b>Shadow systems</b>, recorded but not traded: {e(shadows)}.</p>'])
 
 

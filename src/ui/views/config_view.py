@@ -28,8 +28,9 @@ from src.loaders.nse_classification import CLASSIFICATION_PATH as NSE_CLASSIFICA
 from src.engine.corporate_actions import load_events
 from src.engine.extra_universe import (
     FLOOR_RUPEES, NANOCAP_250_NAME, SYSTEM_750, SYSTEM_1000, SYSTEM_COMBINED, SYSTEM_NAMES, SYSTEM_NANO, SYSTEMS,
+    nano_terms,
 )
-from src.engine.systems import inception
+from src.engine.systems import inception, retired
 from src.engine.track_record import TRACK_RECORD_CONFIG
 from src.loaders.nse_long import FIRST_DAY as LONG_FILE_FROM
 from src.loaders.extra_universe_loader import NIFTY_1000_PATH, membership_summary
@@ -270,6 +271,13 @@ def _sync_time_ist(iso, text) -> datetime | None:
     return (t if t.tzinfo else t.replace(tzinfo=UTC)).astimezone(INDIA_TZ)
 
 
+def system_options(nano_list: bool, n1000: bool, today=None) -> list[str]:
+    """The systems the selector offers: the 750; the 1000 once NSE's list is on disk; Nano and Combined once their
+    list is. Combined is offered until its record ends (December 2026, S198 (e) D4); its record stays on Portfolio."""
+    return [s for s in SYSTEMS if s == SYSTEM_750 or (s == SYSTEM_1000 and n1000)
+            or (s in (SYSTEM_NANO, SYSTEM_COMBINED) and nano_list and not retired(s, today))]
+
+
 def _section_data_sync(sync_meta: dict, tot_stk: int, engine_stocks: int) -> None:
     sync_ok = sync_meta.get("last_attempt_ok")
     attempt_at = _sync_time_ist(sync_meta.get("last_attempt_timestamp"), sync_meta.get("last_attempt"))
@@ -305,17 +313,20 @@ def _section_data_sync(sync_meta: dict, tot_stk: int, engine_stocks: int) -> Non
     # Owner, 21 Nov 2026 (S175): four. Nifty 1000 is offered once its list is on disk.
     nano = membership_summary()
     n1000 = os.path.exists(NIFTY_1000_PATH)
-    options = [s for s in SYSTEMS if s == SYSTEM_750
-               or (s == SYSTEM_1000 and n1000) or (s in (SYSTEM_NANO, SYSTEM_COMBINED) and nano)]
+    options = system_options(bool(nano), n1000)
     count = f"{nano.get('count', '?')} stocks · " if nano else ""
+    # Nano's rule in words follows its newest list: ₹2,000 Cr outside the 750, from the first Ultra Nano Cap list
+    # ₹1,000 Cr outside the Nifty 1000 (extra_universe.nano_terms, S198 (e)).
+    terms = nano_terms(nano.get("rule", "") if nano else "")
     captions = {
         SYSTEM_750: f"Default · record since {inception(SYSTEM_750):%b %Y}",
         SYSTEM_1000: (f"NSE's Nifty 1000: the 750 plus {NANOCAP_250_NAME} (our name for NSE's other "
                       f"250; not an index NSE publishes) · record from {inception(SYSTEM_1000):%b %Y}, "
                       f"{inception(SYSTEM_1000):%B} reconstructed"),
-        SYSTEM_NANO: f"{_FLOOR} or more outside the 750 · {count}record from {inception(SYSTEM_NANO):%b %Y}",
+        SYSTEM_NANO: f"{terms['rule'][:1].upper()}{terms['rule'][1:]} · {count}record from {inception(SYSTEM_NANO):%b %Y}",
         SYSTEM_COMBINED: f"The 750 and > {_FLOOR}, ranked together · record from {inception(SYSTEM_COMBINED):%b %Y}",
     }
+    combined = (f"; Combined ranks the 750 and > {_FLOOR} as one list" if SYSTEM_COMBINED in options else "")
     current = system_param.current()
     chosen = st.segmented_control(
         "System", options,
@@ -324,9 +335,9 @@ def _section_data_sync(sync_meta: dict, tot_stk: int, engine_stocks: int) -> Non
         format_func=SYSTEM_NAMES.get,
         key="cfg_system_radio",
         help="Every page follows this choice. Nifty 1000 is NSE's index, the 750 and 250 more. "
-             f"> {_FLOOR} is every stock of {_FLOOR} or more outside the 750, fixed at each "
+             f"{terms['name']} is every stock of {terms['rule']}, fixed at each "
              "month-end" + (f" (list of {nano.get('as_of')})" if nano else "")
-             + f", ranked among themselves; Combined ranks the 750 and > {_FLOOR} as one list.",
+             + f", ranked among themselves{combined}.",
     ) or (current if current in options else options[0])
     st.caption(captions[chosen])
     if chosen != current:

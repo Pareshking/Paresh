@@ -147,12 +147,17 @@ def test_configuration_text_is_the_old_text():
     assert _fstring(cv, "· record from {inception(SYSTEM_1000)") == (
         f"NSE's Nifty 1000: the 750 plus {cv.NANOCAP_250_NAME} (our name for NSE's other 250; not an index NSE "
         "publishes) · record from Nov 2026, November reconstructed")
-    assert _fstring(cv, "or more outside the 750 · {count}", count="") == "₹2,000 Cr or more outside the 750 · record from Oct 2026"
+    # Until the first Ultra Nano Cap list, Nano's words are today's (S198 (e): extra_universe.nano_terms("")).
+    terms = cv.nano_terms("")
+    assert _fstring(cv, "{terms['rule'][1:]} · {count}record from", count="", terms=terms) == (
+        "₹2,000 Cr or more outside the 750 · record from Oct 2026")
     assert _fstring(cv, "ranked together · record from") == "The 750 and > ₹2,000 Cr, ranked together · record from Oct 2026"
-    assert _fstring(cv, "is every stock of") == (
+    assert _fstring(cv, "is every stock of", terms=terms) == (
         "Every page follows this choice. Nifty 1000 is NSE's index, the 750 and 250 more. > ₹2,000 Cr is every stock of "
         "₹2,000 Cr or more outside the 750, fixed at each month-end")
-    assert _fstring(cv, ", ranked among themselves; Combined") == (
+    combined = _fstring(cv, "; Combined ranks the 750")
+    assert combined == "; Combined ranks the 750 and > ₹2,000 Cr as one list"
+    assert _fstring(cv, ", ranked among themselves{combined}", combined=combined) == (
         ", ranked among themselves; Combined ranks the 750 and > ₹2,000 Cr as one list.")
     assert _fstring(cv, "The live rule is {int") == "The live rule is 50."
     assert _fstring(cv, "The live rule is {_GAP}") == "The live rule is 20%."

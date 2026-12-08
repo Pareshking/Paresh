@@ -221,7 +221,9 @@ def test_a_stock_that_left_only_the_nano_list_is_a_former_member(monkeypatch):
     h, _ = record_snapshot(h, "2026-10-30", ["KEEP", "HELD750"])
     monkeypatch.setattr(systems, "nano_history", lambda *a, **k: h)
     monkeypatch.setattr(extra_universe_loader, "members", lambda *a, **k: pd.DataFrame({"Symbol": ["KEEP"]}))
-    assert sync.nano_former(["HELD750"]) == ["LEFT"]
+    # HELD750 counts too (S198 (e), 5 Dec 2026): the Nano pages' frame is Nano's list only, so a former Nano member
+    # the 750 holds today (PFIZER, 30 Sep list) had no price for a replay of a month it was eligible in.
+    assert sync.nano_former(["HELD750"]) == ["HELD750", "LEFT"]
     monkeypatch.setattr(systems, "nano_history", lambda *a, **k: None)
     assert sync.nano_former(["HELD750"]) == []
 

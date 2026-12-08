@@ -15,6 +15,11 @@ that session, read from R2 (nse/market_caps, written by nse_collect.py).
 A list more than NANOCAP_SHRINK_LIMIT shorter than the month before is refused (S264 C10-026): a partial
 market-cap file for the month-end session gave a short list, recorded point in time. --allow-shrink writes it
 once a person has checked the fall is real.
+
+From the January 2027 book (S198 (e), owner 22 Nov 2026) the list is Ultra Nano Cap's: every main-board stock of
+₹1,000 Cr or more outside the Nifty 1000 (src/engine/ultra_nano.py). Its month entry says so ("rule":
+"ultra_nano") and names the tracked stocks, former members at ₹500-1,000 Cr that are recorded but not ranked or
+bought. The lists to December 2026 stay the ₹2,000 Cr list outside the 750, so the frozen months replay as struck.
 """
 
 from __future__ import annotations
@@ -32,11 +37,14 @@ from src.core.config import CRORE
 from src.core.market_time import ist_today
 from src.core.tickers import is_tradeable_symbol
 from src.engine import extra_universe as xu
+from src.engine import ultra_nano as un
 
 ROOT = Path(__file__).resolve().parents[1]
 LIST_PATH = ROOT / "data" / "indices" / "ind_nanocap_list.csv"
 HISTORY_PATH = ROOT / "data" / "nanocap_membership.json"
 TOTAL_MARKET = ROOT / "data" / "indices" / "ind_niftytotalmarket_list.csv"
+NIFTY_1000 = ROOT / "data" / "indices" / "ind_nifty1000_list.csv"   # the daily sync's download (S175)
+BAND = ROOT / "data" / "indices" / "ind_ultra_nano_band.csv"         # scripts/build_ultra_nano_band.py, nightly
 TV_FILE = ROOT / "data" / "nse_tv_classification.csv"
 EQUITY_LIST = ROOT / "data" / "reference" / "nse" / "equity_l.csv"   # scripts/sync_nse_reference.py
 # Decided by rule, owner to confirm (S264 C10-026): the most a month's list may fall against the month before.
@@ -45,13 +53,74 @@ EQUITY_LIST = ROOT / "data" / "reference" / "nse" / "equity_l.csv"   # scripts/s
 # Nifty 500 down 24%, data/benchmarks.csv) can take a real 10-20% off it. On file the largest fall is 4%
 # (429 to 411, Sep to Oct 2026).
 NANOCAP_SHRINK_LIMIT = 0.20
+# Decided by rule, owner to confirm (S198 (e)): the fewest names the Nifty 1000 file may hold before an Ultra Nano
+# list is built on it. A short file would put the missing Nifty 1000 stocks on the Ultra Nano list; the 10% is the
+# repository's feed rule (scripts/sync_nse_reference.SHRINK_LIMIT).
+NIFTY_1000_MIN = int(un.NIFTY_1000_SIZE * 0.90)
+ULTRA_NANO = "ultra_nano"
 
 
-def _total_market() -> set[str]:
-    frame = pd.read_csv(TOTAL_MARKET)
+def _symbols(path: Path) -> set[str]:
+    frame = pd.read_csv(path)
     frame.columns = [c.strip() for c in frame.columns]
     syms = frame["Symbol"].astype(str).str.strip().str.upper()
     return {s for s in syms if is_tradeable_symbol(s)}
+
+
+def _total_market() -> set[str]:
+    return _symbols(TOTAL_MARKET)
+
+
+def _nifty_1000() -> set[str]:
+    return _symbols(NIFTY_1000) if NIFTY_1000.exists() else set()
+
+
+def band_eligible(path: Path | None = None) -> int:
+    """How many stocks the committed nightly band holds at ₹1,000 Cr and more (0 without it).
+
+    The first Ultra Nano Cap list is checked against this count, not December's ₹2,000 Cr list: that list follows
+    another rule, and on 4 Dec 2026 it held 426 stocks against the band's 466, so a partial market-cap file would
+    pass the shrink check by 9 points more (decided by rule, owner to confirm, S198 (e))."""
+    path = BAND if path is None else path
+    try:
+        return int((pd.read_csv(path)["State"].astype(str) == un.ELIGIBLE).sum())
+    except (OSError, KeyError, ValueError):
+        return 0
+
+
+def ultra_nano_rule(day) -> bool:
+    """Whether the list built on `day` is Ultra Nano Cap's: the book it signals is January 2027's or later."""
+    return pd.Timestamp(xu.effective_from(day)) >= un.SWITCH_BOOK
+
+
+def previous_states(previous: list[dict]) -> dict[str, str]:
+    """The last list's members as `ultra_nano` states, for the tracked band.
+
+    An Ultra Nano month gives its eligible and tracked stocks. December 2026's ₹2,000 Cr list counts as eligible
+    members, so a stock on it at ₹500-1,000 Cr on 30 Dec is tracked (decided by rule, owner to confirm, S198 (e)
+    D5; display only: a tracked stock is not ranked, and a tracked holding is sold at the rebalance either way).
+    """
+    if not previous:
+        return {}
+    last = previous[-1]
+    states = {s: un.ELIGIBLE for s in last.get("symbols") or []}
+    states.update({s: un.TRACKED for s in last.get("tracked") or []})
+    return states
+
+
+def ultra_nano_list(caps: pd.DataFrame, outside: set[str], previous: dict[str, str],
+                    classification: dict[str, dict[str, str]]) -> tuple[pd.DataFrame, list[str]]:
+    """(the eligible stocks in the list's columns, largest first; the tracked stocks, largest first).
+
+    `outside` is the Nifty 1000 with the 750: NSE builds the Nifty 1000 as the Total Market plus the next 250, so a
+    Total Market stock its file does not list yet (HEGRAPHITE, 27 Nov 2026) is still in the 750's system.
+    """
+    exact = un.screened_caps(caps, floor_cr=un.TRACK_FLOOR_CR)
+    states = un.classify(exact, outside, previous)
+    listed = xu.members(caps, outside, classification, floor=un.BUY_FLOOR_CR * CRORE)
+    listed = listed[listed["Symbol"].map(states.get) == un.ELIGIBLE].reset_index(drop=True)
+    tracked = sorted((s for s, v in states.items() if v == un.TRACKED), key=lambda s: -exact[s])
+    return listed, tracked
 
 
 def _classification() -> dict[str, dict[str, str]]:
@@ -96,17 +165,32 @@ def main(argv: list[str] | None = None) -> int:
               f"in use since {months[day.isoformat()]['effective_from']}")
         return 0
 
+    previous = [v for k, v in sorted(months.items()) if k < day.isoformat()]
+    ultra = ultra_nano_rule(day)
+    if ultra:
+        n1000 = _nifty_1000()
+        if len(n1000) < NIFTY_1000_MIN:
+            print(f"::error::NANOCAP the Nifty 1000 file holds {len(n1000)} stocks, under {NIFTY_1000_MIN}; the "
+                  f"Ultra Nano Cap list for {day} is not built on it, and the old list is kept")
+            return 1
+
     reader = R2DatasetReader(archive)
     caps = reader.read_parquet(reader.resolve_current(dataset, as_of=day.isoformat()))
-    listed = xu.members(caps, _total_market(), _classification())
+    tracked: list[str] = []
+    if ultra:
+        listed, tracked = ultra_nano_list(caps, _total_market() | n1000, previous_states(previous),
+                                          _classification())
+    else:
+        listed = xu.members(caps, _total_market(), _classification())
     listed = xu.with_isins(listed, pd.read_csv(EQUITY_LIST) if EQUITY_LIST.exists() else None)
     print(f"NANOCAP ISINs from NSE's equity list: {int((listed['ISIN Code'] != '').sum())} of {len(listed)}")
     if listed.empty:
         print(f"::error::NANOCAP the market caps for {day} gave an empty list; keeping the old one")
         return 1
 
-    previous = [v for k, v in sorted(months.items()) if k < day.isoformat()]
     last_count = len(previous[-1]["symbols"]) if previous else 0
+    if ultra and previous and not previous[-1].get("rule"):
+        last_count = band_eligible() or last_count     # the first Ultra Nano Cap list: the band, by the same rule
     if last_count and len(listed) < last_count * (1 - NANOCAP_SHRINK_LIMIT) and not args.allow_shrink:
         print(f"::error::NANOCAP the market caps for {day} gave {len(listed)} stocks against {last_count} the "
               f"month before, more than {NANOCAP_SHRINK_LIMIT:.0%} fewer (a partial market-cap file?); keeping "
@@ -119,18 +203,27 @@ def main(argv: list[str] | None = None) -> int:
     before = set(previous[-1]["symbols"]) if previous else set()
     now = list(listed["Symbol"])
     unclassified = int((listed["Industry"] == xu.UNCLASSIFIED).sum())
-    months[day.isoformat()] = {
+    entry = {
         "effective_from": xu.effective_from(day).isoformat(),
         "count": len(now),
         "unclassified": unclassified,
         "symbols": now,
     }
+    if ultra:
+        entry.update({"rule": ULTRA_NANO, "floor_cr": un.BUY_FLOOR_CR, "tracked": tracked})
+    months[day.isoformat()] = entry
     _replace(lambda tmp: tmp.write_text(json.dumps(history, indent=1) + "\n", encoding="utf-8"), HISTORY_PATH)
 
     joined, left = sorted(set(now) - before), sorted(before - set(now))
-    print(f"NANOCAP built from {day} market caps: {len(now)} stocks "
-          f"≥ ₹{xu.FLOOR_RUPEES / CRORE:,.0f} Cr outside the 750, in use from "
-          f"{xu.effective_from(day)}; {unclassified} without a TradingView sector")
+    if ultra:
+        print(f"NANOCAP built by the Ultra Nano Cap rule from {day} market caps: {len(now)} stocks "
+              f"≥ ₹{un.BUY_FLOOR_CR:,.0f} Cr outside the Nifty 1000, {len(tracked)} tracked at "
+              f"₹{un.TRACK_FLOOR_CR:,.0f}-{un.BUY_FLOOR_CR:,.0f} Cr, in use from {xu.effective_from(day)}; "
+              f"{unclassified} without a TradingView sector")
+    else:
+        print(f"NANOCAP built from {day} market caps: {len(now)} stocks "
+              f"≥ ₹{xu.FLOOR_RUPEES / CRORE:,.0f} Cr outside the 750, in use from "
+              f"{xu.effective_from(day)}; {unclassified} without a TradingView sector")
     print(f"  largest {listed['Symbol'].iloc[0]} ₹{listed['MarketCapCr'].iloc[0]:,.0f} Cr, "
           f"smallest {listed['Symbol'].iloc[-1]} ₹{listed['MarketCapCr'].iloc[-1]:,.0f} Cr")
     if previous:

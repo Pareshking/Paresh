@@ -11,7 +11,7 @@ import streamlit as st
 from src.core.disk_memo import value_fingerprint
 from src.engine.backtester import run_backtest
 from src.engine.corporate_actions import load_events
-from src.engine.extra_universe import SYSTEM_750, SYSTEM_1000
+from src.engine.extra_universe import SYSTEM_750, SYSTEM_1000, SYSTEM_NANO
 from src.engine.pipeline import known_fingerprint, price_fingerprint
 from src.engine.rank_history import month_books
 from src.engine.systems import inception, membership_for, unpriced_members
@@ -62,6 +62,61 @@ def record_sector_history(symbols, system: str | None = None,
 
     syms = [str(s) for s in symbols]
     return industry_history(syms, _record_lists(syms, system), now)
+
+
+# The systems whose industry cap moves to NSE's sector at TRACK_RECORD_CONFIG["nse_sector_cap_from"] (S226 with
+# S198 (e)). The 750's and the Nifty 1000's labels are their lists' own, NSE's already.
+NSE_SECTOR_CAP_SYSTEMS = (SYSTEM_NANO,)
+
+
+def nse_cap_since(system: str | None, cfg: dict | None = None) -> pd.Timestamp | None:
+    """The first signal day whose book `system` caps on NSE's sector (S226), or None where it never does.
+
+    The 1st of the month before cfg["nse_sector_cap_from"]: 1 Dec 2026, as the December book was signalled on
+    30 Nov at the latest and the January book is signalled on 30 Dec (S245). Read by record_cap and by app.py, so
+    Actions' plan and the record switch together."""
+    cfg = TRACK_RECORD_CONFIG if cfg is None else cfg
+    switch = cfg.get("nse_sector_cap_from")
+    if system not in NSE_SECTOR_CAP_SYSTEMS or not switch:
+        return None
+    return (pd.Period(switch, freq="M") - 1).start_time.normalize()
+
+
+def record_cap(symbols, system: str | None = None,
+               cfg: dict | None = None) -> tuple[dict[str, str], dict[str, dict[str, str]]]:
+    """run_backtest's `sector_map` and `sector_before` for the record: the labels each book's cap reads.
+
+    The live replay and the monthly freeze both take these from here. For the 750 and the Nifty 1000, and for
+    `nano` before cfg["nse_sector_cap_from"], they are record_sector_map's labels with each recorded TradingView
+    change (record_sector_history). From that book month `nano` caps on NSE's sector: Screener's where it names
+    one (loaders/nse_classification.sector_map), today's label where it names none, as scripts/s226_measure.py
+    measured (owner, 24 Nov 2026: "Ok").
+
+    Every book signalled before the switch keeps the labels it was struck with: they go into `sector_before` as
+    whole maps, keyed by nse_cap_since (1 Dec 2026). So a frozen month replays unchanged and its fingerprint keeps
+    no trace of the key (track_record.config_for_month)."""
+    syms = [str(s) for s in symbols]
+    now = record_sector_map(syms, system)
+    before = record_sector_history(syms, system, now)
+    since = nse_cap_since(system, cfg)
+    if since is None:
+        return now, before
+    from src.loaders import nse_classification
+
+    sectors = nse_classification.sector_map()
+    known = {s for s in syms if s.upper() in sectors}
+    nse = {s: sectors[s.upper()] if s in known else now.get(s, "Other") for s in syms}
+    changes = sorted((pd.Timestamp(day).normalize(), diff) for day, diff in before.items())
+    # Just before `since` the old labels are today's, or those before the first recorded change after it.
+    first_after = next((diff for day, diff in changes if day >= since), {})
+    out = {str(since.date()): {**now, **first_after}}
+    for day, diff in changes:
+        if day < since:
+            out[str(day.date())] = {**now, **diff}
+        elif day > since:
+            # After the switch a TradingView change moves only the names NSE gives no sector.
+            out[str(day.date())] = {**nse, **{s: v for s, v in diff.items() if s not in known}}
+    return nse, out
 
 
 def _record_lists(syms: list[str], system: str | None) -> dict[str, str]:
@@ -217,6 +272,9 @@ def record_run_uncached(adj_close: pd.DataFrame, benchmark_close: pd.Series | No
     if months <= 0:
         return {}
 
+    # The labels each book's cap reads, as the freeze passes them: today's, those in force before a recorded
+    # TradingView change (S264 C10-047), and nano's NSE sector from the January 2027 book (S226).
+    sector_map, sector_before = record_cap(prices.columns, system, cfg)
     result = run_backtest(
         # The membership too (S233): it is passed as _membership, which the cache does not hash, so a
         # membership change with the same prices served the old run until a pull cleared the cache.
@@ -225,10 +283,8 @@ def record_run_uncached(adj_close: pd.DataFrame, benchmark_close: pd.Series | No
         f"_{_benchmark_key(benchmark_close, start)}",
         prices,
         **run_backtest_kwargs(cfg),
-        sector_map=record_sector_map(prices.columns, system),
-        # The labels in force at each signal before a recorded TradingView change, as the freeze
-        # passes them (S264 C10-047); {} until the first change, so every month as before.
-        sector_before=record_sector_history(prices.columns, system),
+        sector_map=sector_map,
+        sector_before=sector_before,
         _benchmark_close=benchmark_close,
         backtest_months=months,
         _membership=membership,

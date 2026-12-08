@@ -2,6 +2,10 @@
 
 
 ## 2026-12-08
+- Nano Cap from the January 2027 book (S198 (e), S226). The 30 Dec list is built by the Ultra Nano Cap rule: ₹1,000 Cr or more outside the Nifty 1000, with former members at ₹500-1,000 Cr recorded as tracked, not ranked. Its model book's industry cap reads NSE's sector, and Combined's record ends with December 2026. The October, November and December books replay as frozen. On Actions, Nano's plan groups the book by NSE's sector from now, as the January rebalance will; no sector passes the 40% cap on today's book either way.
+- A model-book holding that is not on the list its next book is ranked on now reads Sell, with its reason, on Actions, the Dashboard grid and the Watchlist, as the record sells it (S198 (e) D6). On Portfolio such a holding has no rank ("Left"), its company name from the system's list and NSE's sector. Actions' "The book after the trades" and the Dashboard's "Where the book is strong and weak" count it under that sector, so the three pages read one book.
+- Nano Cap's pages take the name of its newest list's rule. They read "Ultra Nano Cap" from the night the 30 Dec sync writes the first list by that rule, with no code change after the 24 Dec freeze.
+- Combined ends with December 2026 (S198 (e) D4; owner, 5 Dec: "Leave out + 750 link"). Its December pages say there is no 30 Dec rebalance, and at the 30 Dec check Actions shows no trade, with a link to the Nifty 750's trades. From 1 Jan the system selector leaves Combined out, a Combined address opens the Nifty 750 with one line ("Combined ended with December 2026; its record stays on Portfolio. The pages show the Nifty 750."), and Portfolio keeps its record, marked "ended Dec 2026".
 - Configuration, "Files the pages read": the NSE index closes row reads the last session the index files hold (7 Dec), not "Not on this server" (S294). A freeze (once a year, or after a backfill, as on 8 Dec) moves the recent sessions into the history file and leaves the recent file empty until the next session is collected; the row now reads whichever of the two ends later. No page lost a close.
 
 ## 2026-12-07
