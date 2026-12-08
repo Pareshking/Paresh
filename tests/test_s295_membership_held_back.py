@@ -1,7 +1,7 @@
 """S295 (owner, 8 Dec 2026: "We should have 10% limit and clearly show on website top that data is not available for X
 stocks"). A change larger than an index's bound is held back: the history keeps the list before it, the committed list
-is put back so today's ranking reads the same one, and the change is written to data/membership_refused.json for the
-notice at the top of every page. A person records it by naming NSE's notice in data/reference/membership_accepted.json."""
+is put back so today's ranking reads the same one, and the change is written under the history's `held_back` key for
+the notice at the top of every page. A person records it by naming NSE's notice in data/reference/membership_accepted.json."""
 import importlib.util
 import json
 import pathlib
@@ -40,7 +40,7 @@ def _night(umh, monkeypatch, path, day, symbols):
 
 
 def _held(tmp_path):
-    return json.loads((tmp_path / "membership_refused.json").read_text())["refused"]
+    return json.loads((tmp_path / "membership_history.json").read_text())["held_back"]
 
 
 def test_a_change_over_the_bound_is_held_back_and_written_for_the_notice(tmp_path, monkeypatch, capsys):
@@ -101,6 +101,15 @@ def test_an_acceptance_names_one_change_exactly_and_needs_a_notice(tmp_path, mon
     assert umh.accepted_change("nifty_500", added, removed)["notice"] == "n"
     assert umh.accepted_change("nifty_500", added + ["W1"], removed) is None   # a different change
     assert umh.accepted_change("nifty_50", added, removed) is None             # another index
+
+
+def test_the_held_back_key_is_outside_the_freeze_s_hash():
+    spec = importlib.util.spec_from_file_location("fh_s295", ROOT / "nse_index_rebuild" / "freeze_history.py")
+    fh = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fh)
+    hist = mh.load_history()
+    held = {**hist, "held_back": {"nifty_500": {"added": ["X"], "removed": ["Y"]}}}
+    assert fh.digest(fh.frozen_view(held)) == fh.digest(fh.frozen_view(hist))
 
 
 def test_the_committed_copy_is_read_from_git():

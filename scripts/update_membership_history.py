@@ -4,14 +4,15 @@ An index whose update would remove, or add, more of it than its bound (MAX_REMOV
 (S264 C07-037; additions S295). For that index the script
 - prints a `::error::` line and records the other indices; it exits 0;
 - puts back the list the last commit holds, so today's ranking reads the same list as the history;
-- writes the change it held back to data/membership_refused.json, which the notice at the top of every page reads.
+- writes the change it held back under the history's `held_back` key, which the notice at the top of every page reads
+  (outside the freeze's hash: nse_index_rebuild/freeze_history.frozen_view).
 
 A person records a held-back change once it is checked against NSE's notice, by adding it to
 data/reference/membership_accepted.json, under "accepted":
     {"index": "nifty_500", "added": [...], "removed": [...], "notice": "<NSE notice URL>",
      "quote": "<the notice's words>", "accepted_by": "<who, date>"}
-`added` and `removed` are copied from data/membership_refused.json. The next night whose change is exactly that one
-records it over the bound."""
+`added` and `removed` are copied from the history's `held_back` entry. The next night whose change is exactly that
+one records it over the bound."""
 from __future__ import annotations
 import json
 import math
@@ -19,7 +20,6 @@ import os
 import subprocess
 from pathlib import Path
 import pandas as pd
-from src.core import membership_history as _mh
 from src.core.config import INDICES_LOCAL, RECORDED_INDICES_LOCAL
 from src.core.tickers import is_tradeable_symbol
 # The module's own symbol cleaning and India's date, not a second copy of each (S264 C01-021).
@@ -105,28 +105,6 @@ def addition_refused(key, previous, added):
     return _refusal(key, previous, len(added), "add", share, limit)
 
 
-def refused_file() -> Path:
-    """data/membership_refused.json, beside the history file (a test's history in a temporary folder keeps its own)."""
-    return Path(_mh.HISTORY_FILE).with_name("membership_refused.json")
-
-
-def load_refused() -> dict:
-    """{index key: the change held back} from data/membership_refused.json; {} when there is none or no file."""
-    try:
-        return json.loads(refused_file().read_text(encoding="utf-8")).get("refused", {}) or {}
-    except (OSError, ValueError):
-        return {}
-
-
-def write_refused(held: dict) -> None:
-    """Write tonight's held-back changes ({} clears the file's list). Read by src/ui/site_notice.py (S295)."""
-    payload = {"about": "Index lists the nightly membership update did not record, because the change was larger "
-                        "than the index's bound (scripts/update_membership_history.py, S295). Each stays here until "
-                        "a night records it. Read by the notice at the top of every page.",
-               "refused": held}
-    refused_file().write_text(json.dumps(payload, indent=1, sort_keys=True) + "\n", encoding="utf-8")
-
-
 def accepted_change(key, added, removed):
     """The entry of data/reference/membership_accepted.json that names exactly this change for `key`, else None."""
     try:
@@ -186,7 +164,7 @@ def main():
     observed = india_today()
     changes = {}
     refused = []
-    held_before = load_refused()
+    held_before = history.get("held_back") or {}
     held = {}
     for index_name, path in RECORDED.items():
         if not os.path.exists(path):
@@ -222,8 +200,8 @@ def main():
                   f"data/reference/membership_accepted.json accepts it ({accepted['notice']}).")
         elif refusal:
             print(refusal)
-            print("::error::To record it once NSE's notice is checked, add the change from "
-                  "data/membership_refused.json to data/reference/membership_accepted.json with the notice "
+            print("::error::To record it once NSE's notice is checked, add the change from the history's "
+                  "held_back entry to data/reference/membership_accepted.json with the notice "
                   "(how: scripts/update_membership_history.py, at the top).")
             refused.append(key)
             share, limit = _bound(key, previous)
@@ -242,8 +220,9 @@ def main():
         changes[key] = {"added": added, "removed": removed}
         if key in SIZES:
             size_warning(key, history["indices"][key], frame[sym_col].tolist(), observed)
+    # Tonight's held-back changes, {} once every index records: read by the notice at the top of every page (S296).
+    history["held_back"] = held
     save_history(history)
-    write_refused(held)
     for key, delta in changes.items():
         if delta["added"] or delta["removed"]:
             print("[MEMBERSHIP]", key, "+", len(delta["added"]), "-", len(delta["removed"]))
