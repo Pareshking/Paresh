@@ -1,0 +1,374 @@
+From e824c49f7f3242df54f512647a1275e1054a2f4a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 5 Dec 2026 07:11:32 +0000
+Subject: [PATCH] S198 (e) PR 1: the Ultra Nano band goes into the store the
+ app loads; its own store folded in once and retired (D1)
+
+- sync_screener.collect_band writes the main Screener store (None = the app's store), first fetches still on the
+  band's 70-minute budget after the app's store is written; fold_band_store adds the stocks the main store lacks
+  from the retired screener_ultra_nano.parquet once and removes its local copy.
+- screener_sync.yml: the band's own publish step removed; the fold step warns, never fails.
+- Tests: test_s198_ultra_nano_band.py (9) rewritten for one store.
+- Docs: plan's order of work (PR 1 + PR 2 as one PR ~9 Dec, measured on the store with the 8 Dec band in),
+  DATA_CATALOGUE, TODO S198.
+
+Full suite: 5,415 passed, 3 skipped.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_016X4g5WqGFf6gwUwN5oBxeu
+---
+ .github/workflows/screener_sync.yml   | 33 +++----------
+ docs/DATA_CATALOGUE.md                |  2 +-
+ docs/archive/S198E_PLAN_2026-12-05.md | 29 +++++++++---
+ scripts/build_ultra_nano_band.py      |  6 +--
+ scripts/sync_screener.py              | 55 +++++++++++++++++-----
+ tests/test_s198_ultra_nano_band.py    | 67 ++++++++++++++++++++-------
+ 6 files changed, 126 insertions(+), 66 deletions(-)
+
+diff --git a/.github/workflows/screener_sync.yml b/.github/workflows/screener_sync.yml
+index 1956f69..806fc35 100644
+--- a/.github/workflows/screener_sync.yml
++++ b/.github/workflows/screener_sync.yml
+@@ -110,16 +110,18 @@ jobs:
+           else
+             echo "::warning::No published Screener store to fold in; continuing from the cache."
+           fi
+-          # The Ultra Nano band's own store (S198 (c)), folded the same way; absent until its first night. A failure
+-          # here is a warning: under `set -e` it would skip the sync step and cost the app's store its night.
++          # The Ultra Nano band's retired store (S198 (c), 7-8 Dec 2026): the sync step folds the stocks the main
++          # store lacks into it and removes the copy (sync_screener.fold_band_store; S198 (e) D1), so from the first
++          # night this adds nothing. Its release asset goes with the owner's yes (deletions are his). A failure here
++          # is a warning: under `set -e` it would skip the sync step and cost the app's store its night.
+           if gh release download data-latest --repo "$GITHUB_REPOSITORY" \
+                --pattern "screener_ultra_nano.parquet" --dir /tmp/screener-release --clobber; then
+             python scripts/screener_backfill.py \
+               --store data_cache/screener_ultra_nano.parquet \
+               --source-file /tmp/screener-release/screener_ultra_nano.parquet --apply \
+-              || echo "::warning::Ultra Nano band store fold failed; the band continues from the cache."
++              || echo "::warning::Ultra Nano band store fold failed; the band refetches what it lacks."
+           else
+-            echo "No published Ultra Nano band store yet; the band starts from the cache or from nothing."
++            echo "No Ultra Nano band store on the release; the band fetches into the main store."
+           fi
+ 
+       - name: Run screener sync
+@@ -288,29 +290,6 @@ jobs:
+             --pipeline-version "r2-screener-${GITHUB_SHA}" \
+             --release-tag data-latest
+ 
+-      # The Ultra Nano band's store (S198 (c)): read by the next night's fold above and, from the January switch,
+-      # by S198 (e). Its own step and guard, so it never holds back the store the app loads. No R2 copy: nothing
+-      # reads one yet (S195 §4), and Screener's first fetch of a stock returns its daily year, so a lost store
+-      # costs one night's refetch, not history.
+-      - name: Publish the Ultra Nano band store
+-        if: always()
+-        env:
+-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+-        run: |
+-          STORE="data_cache/screener_ultra_nano.parquet"
+-          if [ ! -f "$STORE" ]; then
+-            echo "No Ultra Nano band store tonight; nothing to publish."
+-            exit 0
+-          fi
+-          PUBLISHED=/tmp/screener-release/screener_ultra_nano.parquet
+-          if [ -f "$PUBLISHED" ]; then
+-            python -c "import sys, pyarrow.parquet as pq; n, o = (pq.ParquetFile(p).metadata.num_rows for p in sys.argv[1:3]); print(f'rows: new {n:,}, published {o:,}'); sys.exit(0 if n >= o else 1)" \
+-              "$STORE" "$PUBLISHED" \
+-              || { echo "::warning::the new Ultra Nano band store has fewer rows than the published one; not published"; exit 0; }
+-          fi
+-          gh release upload data-latest "$STORE" --repo "$GITHUB_REPOSITORY" --clobber
+-          echo "Uploaded screener_ultra_nano.parquet."
+-
+       # The id map, the corporate-actions log and the pending-history list are
+       # the only things that belong in the repo: small and stable. The log is
+       # what the app and the ranking read to neutralise an event Screener has
+diff --git a/docs/DATA_CATALOGUE.md b/docs/DATA_CATALOGUE.md
+index 617c1f5..df29398 100644
+--- a/docs/DATA_CATALOGUE.md
++++ b/docs/DATA_CATALOGUE.md
+@@ -51,7 +51,7 @@ Each file's date, rule and writer are also in `src/core/datasets.py` (S248), whi
+ 
+ | File | What it is | Written by |
+ |---|---|---|
+-| `indices/ind_*.csv` | Current NSE index constituent lists (Total Market, Nifty 50, Next 50, Midcap 150, Smallcap 250, Microcap 250), the ₹2,000 Cr list (`ind_nanocap_list.csv`, our own month-end list; system "> ₹2,000 Cr", key `nano`) and NSE's Nifty 1000 (`ind_nifty1000_list.csv`, row below) and the Ultra Nano price band (`ind_ultra_nano_band.csv`, S198 (c)): every main-board stock of ₹800 Cr or more outside the Nifty 1000, from the newest market caps in R2, rebuilt nightly by `scripts/build_ultra_nano_band.py`; read by `sync_screener.py` (not the app), which collects the ones it does not already fetch into `screener_ultra_nano.parquet` on the `data-latest` release, a store the app does not load until the January 2027 switch (S198 (e)) | `daily_sync` |
++| `indices/ind_*.csv` | Current NSE index constituent lists (Total Market, Nifty 50, Next 50, Midcap 150, Smallcap 250, Microcap 250), the ₹2,000 Cr list (`ind_nanocap_list.csv`, our own month-end list; system "> ₹2,000 Cr", key `nano`) and NSE's Nifty 1000 (`ind_nifty1000_list.csv`, row below) and the Ultra Nano price band (`ind_ultra_nano_band.csv`, S198 (c)): every main-board stock of ₹800 Cr or more outside the Nifty 1000, from the newest market caps in R2, rebuilt nightly by `scripts/build_ultra_nano_band.py`; read by `sync_screener.py` (not the app), which collects the ones it does not already fetch into the Screener store the app loads (S198 (e) D1; no ranking reads them before the January 2027 switch). Their own store, `screener_ultra_nano.parquet` (7-8 Dec 2026), is folded in once and retired | `daily_sync` |
+ | `membership_history.json`, `membership_notices.json` | Point-in-time membership and the notices it is built from | membership scripts (`docs/MEMBERSHIP_FROM_NOTICES.md`) |
+ | `membership_history.json` (extended) | Seven indices from 2010, the ticker-change ledger (`symbol_changes`), caveats, applied rules | `nse_index_rebuild/merge_into_history.py`; the daily sync still appends changes |
+ | `membership_history.json` → `indices.nifty_1000`, `indices/ind_nifty1000_list.csv` | Nifty 1000 constituents, **recorded but not ranked**: from 30 Oct 2026, the close that signals November (owner, 21 Nov: start 1 Nov); **reconstructed** until NSE's first list we record (the 750 of each day plus NSE's extra 250; NSE first published the index on 16 Nov), see the entry's `note`; not in the 750's ranked universe, the long NSE price file or the freeze hash. The Nifty 1000 system ranks it on its own (key `1000`, #594); its 250 outside the 750 are NIFTY NANOCAP 250 (tag `NANO250`, our name, not an NSE index). A failed or short (< 950 rows) download keeps the committed list. **Not on main yet at `ca3ccf3` (21 Nov 2026): the first daily sync after #591 writes both** (S175) | `daily_sync` (`sync_official_nse_indices` → `update_membership_history.py`) |
+diff --git a/docs/archive/S198E_PLAN_2026-12-05.md b/docs/archive/S198E_PLAN_2026-12-05.md
+index 5de459d..dbdff0c 100644
+--- a/docs/archive/S198E_PLAN_2026-12-05.md
++++ b/docs/archive/S198E_PLAN_2026-12-05.md
+@@ -60,17 +60,32 @@ The survey was by a second agent on 9a2ef3c. The claims below were checked again
+ 
+ ## Order of work
+ 
+-**PR 1, ~9 Dec: prices (D1)**
+-- Change `collect_band`'s target to the main store.
+-- Fold the published band store in once, then retire it.
+-- Before merging, measure:
++**PR 1 and PR 2 go out as one PR, ~9 Dec** (decided 5 Dec by the batching rule, CLAUDE.md: one PR per decision round).
++Both wait on the same two things: S198 (a)'s result (a fail puts the switch back to the owner) and the first band store
++(published the night of 7-8 Dec), which PR 1 is measured on.
++
++**PR 1: prices (D1). Built 5 Dec, not pushed**
++- `collect_band` writes the store the app loads (`target = store`, None being `screener_loader.SCREENER_PRICES_FILE`) and
++  prints its merge and any REBASED stock as the main merge does.
++- `fold_band_store` folds the retired band store into it once, before the band step, taking only stocks the main store
++  lacks, and removes the local copy. The workflow's step that published it is gone; the download stays, so the copy on
++  the release (kept until the owner approves deleting it) folds in each night and adds nothing after the first.
++- Tests: the band lands in the main store with the night's own stocks kept; with no path it writes the app's store; the
++  fold takes only missing stocks, keeps an existing stock's series, removes the file and changes nothing a second time.
++- Before merging, measure on the store with the 8 Dec band folded in:
+   - the store's size and the app's memory on a local run;
+   - `check_corporate_actions` on the bigger store;
+-  - every reader of all store columns (`check_ranking_frames.py:45`).
++  - every reader of all store columns. Two of them gate the publish (found 5 Dec):
++    - `check_ranking_frames.py` builds the ranking frame on every column and refuses both publishes on any
++      `middle_errors`, so one band stock the NSE fill raises on holds back the app's store;
++    - the three-source vote (`check_screener_outvotes.py`) covers every stock SS serves, and SS's universe takes the
++      Screener store's names (`sync_ss.universe`), so the band joins the vote once SS fetches it. More than 10 outvoted
++      stocks refuse the publish; on 4 Dec it was 2 of 1,373 (SMLMAH, TIL). The band also lengthens SS's turn for
++      unranked stocks to about four Fridays (S279).
+ - No ranking reads the added names before January (2 above).
+ 
+-**PR 2, ~12 Dec: membership, record, freeze (D2, D3, D5, D7-D11)**
+-- Built 5 Dec, not pushed: it waits for S198 (a)'s measurement (dispatched 5 Dec after the freeze), since a failed (a) puts the switch back to the owner.
++**PR 2: membership, record, freeze (D2, D3, D5, D7-D11)**
++- Built 5 Dec, not pushed.
+ - `build_extra_universe` writes the 30 Dec list by the Ultra Nano rule.
+ - The loader's disjointness check is made against the Nifty 1000.
+ - Ever-member prices for the live record (D3); `sector_before`; the `BOOK_MONTH` key; Combined's last month; the workflow loop.
+diff --git a/scripts/build_ultra_nano_band.py b/scripts/build_ultra_nano_band.py
+index d7cf23b..5b9a3cf 100644
+--- a/scripts/build_ultra_nano_band.py
++++ b/scripts/build_ultra_nano_band.py
+@@ -6,9 +6,9 @@ Runs every night in the daily sync, after nse_collect.py has put the night's mar
+   data/indices/ind_ultra_nano_band.csv   Symbol, Series, MarketCapCr, State, AsOf
+ 
+ and scripts/sync_screener.py reads it: the stocks not already collected for the 750, the Nifty 1000 or the
+-> ₹2,000 Cr list get their Screener prices in a store of their own (screener_ultra_nano.parquet on the
+-data-latest release), so a stock that joins Ultra Nano Cap at the January 2027 switch (S198 (e)) has its history
+-ready, and a stock Screener cannot serve is named weeks before the 30 Dec signal. Nothing ranks off it yet.
++> ₹2,000 Cr list get their Screener prices in the store the app loads (S198 (e) D1), so a stock that joins Ultra Nano
++Cap at the January 2027 switch has its history where the ranking reads, and a stock Screener cannot serve is named
++weeks before the 30 Dec signal. Nothing ranks off them before the switch.
+ 
+ The rule is src/engine/ultra_nano.py's (owner, 22 Nov 2026, "Tracked only"): eligible from ₹1,000 Cr, a former
+ eligible stock tracked down to ₹500 Cr, prices from ₹800 Cr. The caps are the newest session in R2, not the
+diff --git a/scripts/sync_screener.py b/scripts/sync_screener.py
+index 7227505..ec5090e 100644
+--- a/scripts/sync_screener.py
++++ b/scripts/sync_screener.py
+@@ -226,9 +226,12 @@ def extra_symbols(core: list[str], path: str | None = None) -> list[str]:
+ 
+ 
+ # The Ultra Nano Cap price band (S198 (c)): stocks of ₹800 Cr or more outside the Nifty 1000, from
+-# scripts/build_ultra_nano_band.py. Those not collected above go to a store of their own, which the app does not
+-# load, so its memory and the corporate-action audit are unchanged until the January switch (S198 (e)) reads it.
++# scripts/build_ultra_nano_band.py. Those not collected above go into the store the app loads, after the night's
++# prices are written there and on their own time budget, so a stock that joins Ultra Nano Cap at a month-end has
++# its ten years in the store it is ranked from that night (S198 (e) D1: one store for the ranking, the R2 copy,
++# the freeze bundles and the corporate-action audit).
+ BAND_LIST = os.path.join(os.path.dirname(__file__), "..", "data", "indices", "ind_ultra_nano_band.csv")
++# The band's own store, 7-8 Dec 2026 (S198 (c)): folded into the main store once (fold_band_store), then retired.
+ BAND_STORE = os.path.join(os.path.dirname(SCREENER_PRICES_FILE), "screener_ultra_nano.parquet")
+ # The band starts no new group once the run is this old: the job's ceiling is 90 minutes, and the publish steps
+ # after this script take about 4. A group not reached is fetched the next night (new stocks stay new).
+@@ -254,18 +257,43 @@ def _site_stopped() -> bool:
+     return str(metrics.snapshot().get("facts", {}).get("screener_run_complete")) == "no"
+ 
+ 
++def fold_band_store(path: str | None = None, store: str | None = None) -> list[str]:
++    """Fold the band's retired store into the main store, then remove the local copy (S198 (e) D1). Returns the
++    stocks folded in.
++
++    Only stocks the main store does not hold are taken, whole: the band fetched them from Screener the way the main
++    path fetches a new stock (ten years weekly plus the daily year), so this is their first fetch moved, not a
++    second source. A stock the main store holds keeps its own series, so a second fold changes nothing.
++    """
++    source = path or BAND_STORE
++    if not os.path.exists(source):
++        return []
++    band = sl.load_store(source)
++    main = sl.closes(sl.load_store(store))
++    have = set(main.columns.astype(str)) if not main.empty else set()
++    take = sorted(set(sl.closes(band).columns.astype(str)) - have) if not band.empty else []
++    if take:
++        part = band.loc[:, band.columns.get_level_values(0).astype(str).isin(take)]
++        sl.merge_into_store(part, path=store)
++    os.remove(source)
++    print(f"Ultra Nano band store folded into the main store (S198 e): {len(take)} stocks added"
++          + (f", e.g. {take[:10]}" if take else "") + "; its local copy removed.")
++    return take
++
++
+ def collect_band(skip: list[str], ids: dict[str, str], started: datetime,
+                  path: str | None = None, store: str | None = None, now=datetime.now) -> dict[str, str]:
+-    """Fetch the band into its own store; print what was served, not served and not reached. Returns the ids.
++    """Fetch the band into the main store; print what was served, not served and not reached. Returns the ids.
+ 
+-    Best effort, like the extras: nothing here gates the night or touches the store the app loads. The daily
+-    year every night, the deep check's weekly decade never: that check is about the store the app loads.
++    Best effort, like the extras: nothing here gates the night, and it runs after the night's prices are in the
++    store, so a failure here costs them nothing. A stock new to the store gets ten years weekly plus the daily
++    year, one already there the daily year; the deep check's weekly decade is for the ranked stocks only.
+     """
+     names, as_of = band_symbols(skip, path)
+     if not names:
+         print("Ultra Nano band (S198 c): no band list, or every stock in it is collected above; nothing fetched.")
+         return ids
+-    target = store or BAND_STORE
++    target = store      # None: the store the app loads (screener_loader.SCREENER_PRICES_FILE)
+     stored = sl.closes(sl.load_store(target))
+     have = set(stored.columns.astype(str)) if not stored.empty else set()
+     new = [s for s in names if s not in have]
+@@ -286,10 +314,14 @@ def collect_band(skip: list[str], ids: dict[str, str], started: datetime,
+     served = sorted(set(sl.closes(frame).columns.astype(str))) if not frame.empty else []
+     if not frame.empty:
+         frame, dropped = _drop_unsettled(frame)
+-        merged, new_rows, _ = sl.merge_into_store(frame, path=target)
++        rebased: dict = {}
++        merged, new_rows, _ = sl.merge_into_store(frame, path=target, rebased=rebased)
+         c = sl.closes(merged)
+-        print(f"  band store: {merged.shape[0]} sessions x {c.shape[1]} stocks, +{new_rows} new session(s)"
+-              + (f"; dropped unsettled {dropped}" if dropped else ""))
++        print(f"  store after the band: {merged.shape[0]} sessions x {c.shape[1]} stocks, +{new_rows} new "
++              f"session(s)" + (f"; dropped unsettled {dropped}" if dropped else ""))
++        for sym, info in sorted(rebased.items()):     # as the main merge prints them: this rewrites history
++            print(f"  REBASED {sym} (band): factors {info['factors']} from {info['boundaries']}, "
++                  f"{info['dates_rescaled']} stored date(s) back to {info['oldest_date']}")
+     not_served = sorted(set((new + old)[:reached]) - set(served))
+     print(f"Ultra Nano band (S198 c): {len(names)} stocks from ₹800 Cr outside the Nifty 1000 not collected above "
+           f"(caps of {as_of or 'an unknown date'}); served {len(served)} "
+@@ -438,13 +470,14 @@ def run() -> int:
+     if deep and str(metrics.snapshot().get("facts", {}).get("screener_run_complete")) != "no":
+         _record_deep_check()
+ 
+-    # After the store the app loads is written, so the band can never cost it a price (S198 (c)).
++    # After the night's prices are written, so the band can never cost them a price (S198 (c), (e) D1).
+     try:
++        fold_band_store()
+         ids = collect_band(symbols + extras, ids, started)
+         sl.save_ids(ids)
+     except Exception as exc:   # best effort: the night's prices are already stored
+         print(f"::warning::Ultra Nano band collection failed ({type(exc).__name__}: {exc}); "
+-              "the store the app loads is unaffected.")
++              "the night's prices were stored before it, and each write replaces the store whole.")
+ 
+     # Final universe-vs-store gate. Publication must never proceed with a
+     # current tradable symbol absent from the merged Screener history.
+diff --git a/tests/test_s198_ultra_nano_band.py b/tests/test_s198_ultra_nano_band.py
+index 0b2174f..24d027a 100644
+--- a/tests/test_s198_ultra_nano_band.py
++++ b/tests/test_s198_ultra_nano_band.py
+@@ -1,8 +1,10 @@
+-"""S198 (c): the Ultra Nano Cap price band is built nightly and collected into a store of its own.
++"""S198 (c), (e) D1: the Ultra Nano Cap price band is built nightly and collected into the store the app loads.
+ 
+ The band (scripts/build_ultra_nano_band.py) is every main-board stock of ₹800 Cr or more outside the Nifty 1000, by
+-src/engine/ultra_nano.py's rule; scripts/sync_screener.py fetches the stocks it does not already collect into
+-screener_ultra_nano.parquet, never into the store the app loads, and stops starting groups at its time budget.
++src/engine/ultra_nano.py's rule. scripts/sync_screener.py fetches the stocks it does not already collect, after the
++night's prices are stored, and starts no group past its time budget. From 7-8 Dec 2026 to D1 the band had a store of
++its own (screener_ultra_nano.parquet); the sync folds it into the main store once and removes it (fold_band_store),
++so the January ranking finds a joiner's ten years where it reads.
+ """
+ from __future__ import annotations
+ 
+@@ -71,7 +73,7 @@ def _wire(monkeypatch, tmp_path, store_symbols=("OLD1",)):
+     path = tmp_path / "band.csv"
+     pd.DataFrame({"Symbol": ["NEW1", "NEW2", "OLD1", "GONE"], "Series": "EQ", "MarketCapCr": 1.0,
+                   "State": "priced", "AsOf": "2026-12-04"}).to_csv(path, index=False)
+-    store = tmp_path / "screener_ultra_nano.parquet"
++    store = tmp_path / "screener_prices.parquet"
+     days = pd.bdate_range("2026-11-02", "2026-11-27")
+     _frame(store_symbols, days).to_parquet(store)
+     calls = {"new": [], "old": []}
+@@ -90,23 +92,53 @@ def _wire(monkeypatch, tmp_path, store_symbols=("OLD1",)):
+     return path, store, calls
+ 
+ 
+-def test_the_band_goes_to_its_own_store_new_stocks_with_full_history(monkeypatch, tmp_path, capsys):
+-    path, store, calls = _wire(monkeypatch, tmp_path, store_symbols=("OLD1", "GONE"))
+-    app_store = tmp_path / "screener_prices.parquet"
+-    monkeypatch.setattr(sync_screener.sl, "SCREENER_PRICES_FILE", str(app_store))
++def test_the_band_goes_into_the_main_store_new_stocks_with_full_history(monkeypatch, tmp_path, capsys):
++    path, store, calls = _wire(monkeypatch, tmp_path, store_symbols=("OLD1", "GONE", "TCS"))
+     started = datetime(2026, 12, 4, 19, 0)
+-    sync_screener.collect_band([], {}, started, path=str(path), store=str(store),
++    sync_screener.collect_band(["TCS"], {}, started, path=str(path), store=str(store),
+                                now=lambda: started + timedelta(minutes=40))
+     assert calls["new"] == [["NEW1", "NEW2"]] and calls["old"] == [["OLD1", "GONE"]]   # largest first
+     closes = sync_screener.sl.closes(pd.read_parquet(store))
+-    assert {"NEW1", "NEW2", "OLD1"} <= set(closes.columns)
++    assert {"NEW1", "NEW2", "OLD1", "TCS"} <= set(closes.columns)      # the night's own stocks stay
+     assert closes.index.max() == pd.Timestamp("2026-12-03")
+-    assert not app_store.exists()                      # the store the app loads is never written
+     out = capsys.readouterr().out
++    assert "store after the band: 24 sessions x 5 stocks, +4 new session(s)" in out
+     assert "Ultra Nano band (S198 c): 4 stocks" in out
+     assert "served 3 (2 new" in out and "not served 1: ['GONE']" in out and "not reached tonight 0" in out
+ 
+ 
++def test_without_a_path_the_band_writes_the_store_the_app_loads(monkeypatch, tmp_path):
++    path, store, _ = _wire(monkeypatch, tmp_path)
++    monkeypatch.setattr(sync_screener.sl, "SCREENER_PRICES_FILE", str(store))
++    started = datetime(2026, 12, 4, 19, 0)
++    sync_screener.collect_band([], {}, started, path=str(path), now=lambda: started)
++    assert {"NEW1", "NEW2"} <= set(sync_screener.sl.closes(pd.read_parquet(store)).columns)
++
++
++def _store(path, values: dict, days):
++    cols = pd.MultiIndex.from_product([list(values), ["Close", "Volume"]])
++    data = np.column_stack([np.full(len(days), v) for v in values.values() for _ in (0, 1)])
++    pd.DataFrame(data, index=pd.DatetimeIndex(days), columns=cols).to_parquet(path)
++
++
++def test_the_retired_band_store_is_folded_in_once_and_removed(tmp_path, capsys):
++    days = pd.bdate_range("2026-11-02", "2026-11-27")
++    main, band_store = tmp_path / "screener_prices.parquet", tmp_path / "screener_ultra_nano.parquet"
++    _store(main, {"TCS": 4000.0, "OLD1": 1.0}, days)
++    _store(band_store, {"OLD1": 5.0, "NEW1": 7.0, "NEW2": 9.0}, days)
++    assert sync_screener.fold_band_store(str(band_store), str(main)) == ["NEW1", "NEW2"]
++    closes = sync_screener.sl.closes(pd.read_parquet(main))
++    assert closes["OLD1"].eq(1.0).all()                 # a stock the main store holds keeps its own series
++    assert closes["NEW1"].eq(7.0).all() and closes["TCS"].eq(4000.0).all()
++    assert not band_store.exists()
++    assert "2 stocks added" in capsys.readouterr().out
++    before = main.read_bytes()
++    assert sync_screener.fold_band_store(str(band_store), str(main)) == []      # gone: nothing to fold
++    _store(band_store, {"NEW1": 3.0}, days)                                       # the release copy again
++    assert sync_screener.fold_band_store(str(band_store), str(main)) == []
++    assert main.read_bytes() == before and not band_store.exists()
++
++
+ def test_the_band_starts_no_group_past_its_budget(monkeypatch, tmp_path, capsys):
+     path, store, calls = _wire(monkeypatch, tmp_path)
+     before = store.read_bytes()
+@@ -121,15 +153,16 @@ def test_the_band_starts_no_group_past_its_budget(monkeypatch, tmp_path, capsys)
+ def test_the_nightly_job_runs_the_band_after_the_app_store_is_written():
+     src = open(sync_screener.__file__, encoding="utf-8").read()
+     run = src[src.index("def run()"):]
+-    assert run.index("sl.merge_into_store(frame, rebased=rebased)") < run.index("collect_band(")
++    assert run.index("sl.merge_into_store(frame, rebased=rebased)") < run.index("fold_band_store()")
++    assert run.index("fold_band_store()") < run.index("collect_band(")
+     assert run.index("collect_band(") < run.index("_validate_current_price_coverage(symbols, c)")
+ 
+ 
+ def test_no_band_step_can_hold_back_the_app_store():
+-    """The band's fold runs inside the main fold step, under `set -e`: a failure there must be a warning, or the sync
+-    step after it is skipped. Its publish has its own step that never fails the job."""
++    """The retired band store's fold runs inside the main fold step, under `set -e`: a failure there must be a warning,
++    or the sync step after it is skipped. Nothing publishes the band store any more (D1)."""
+     wf = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "screener_sync.yml").read_text(encoding="utf-8")
+     fold = wf[wf.index("--store data_cache/screener_ultra_nano.parquet"):]
+-    assert fold[:fold.index("else")].rstrip().endswith('the band continues from the cache."')
+-    publish = wf[wf.index("- name: Publish the Ultra Nano band store"):wf.index("- name: Commit the company id map")]
+-    assert "exit 1" not in publish and "if: always()" in publish
++    assert fold[:fold.index("else")].rstrip().endswith('the band refetches what it lacks."')
++    assert "Publish the Ultra Nano band store" not in wf
++    assert not [line for line in wf.splitlines() if "release upload" in line and "ultra_nano" in line]
+-- 
+2.43.0
+
