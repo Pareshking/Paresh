@@ -1,0 +1,111 @@
+"""S295 (owner, 8 Dec 2026: "We should have 10% limit and clearly show on website top that data is not available for X
+stocks"). A change larger than an index's bound is held back: the history keeps the list before it, the committed list
+is put back so today's ranking reads the same one, and the change is written to data/membership_refused.json for the
+notice at the top of every page. A person records it by naming NSE's notice in data/reference/membership_accepted.json."""
+import importlib.util
+import json
+import pathlib
+
+from src.core import membership_history as mh
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+OLD = [f"S{i:03d}" for i in range(500)]
+REVIEW = OLD[60:] + [f"N{i:03d}" for i in range(60)]          # 60 out, 60 in: over the Nifty 500's 50
+
+
+def _script():
+    spec = importlib.util.spec_from_file_location("umh_s295", ROOT / "scripts" / "update_membership_history.py")
+    umh = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(umh)
+    return umh
+
+
+def _setup(tmp_path, monkeypatch, committed=None):
+    umh = _script()
+    hist = tmp_path / "membership_history.json"
+    hist.write_text(json.dumps({"schema_version": 2, "indices": {
+        "nifty_500": {"baseline": {"date": "2026-12-01", "symbols": OLD}, "changes": []}}}))
+    monkeypatch.setattr(mh, "HISTORY_FILE", str(hist))
+    monkeypatch.setattr(umh, "ACCEPTED_FILE", tmp_path / "membership_accepted.json")
+    monkeypatch.setattr(umh, "committed_list", lambda path: committed)
+    path = tmp_path / "ind_nifty500list.csv"
+    monkeypatch.setattr(umh, "RECORDED", {"NIFTY 500": str(path)})
+    return umh, hist, path
+
+
+def _night(umh, monkeypatch, path, day, symbols):
+    monkeypatch.setattr(umh, "india_today", lambda: day)
+    path.write_text("Symbol\n" + "\n".join(symbols) + "\n")
+    return umh.main()
+
+
+def _held(tmp_path):
+    return json.loads((tmp_path / "membership_refused.json").read_text())["refused"]
+
+
+def test_a_change_over_the_bound_is_held_back_and_written_for_the_notice(tmp_path, monkeypatch, capsys):
+    committed = ("Symbol\n" + "\n".join(OLD) + "\n").encode()
+    umh, hist, path = _setup(tmp_path, monkeypatch, committed=committed)
+    assert _night(umh, monkeypatch, path, "2027-03-29", REVIEW) == ["nifty_500"]
+    assert json.loads(hist.read_text())["indices"]["nifty_500"]["changes"] == []
+    held = _held(tmp_path)["nifty_500"]
+    assert held["index"] == "NIFTY 500" and held["members"] == 500 and held["limit"] == 50
+    assert held["first_refused"] == held["last_checked"] == "2027-03-29"
+    assert len(held["added"]) == 60 and len(held["removed"]) == 60 and held["added"][0] == "N000"
+    assert path.read_bytes() == committed                       # today's ranking reads the list the history holds
+    out = capsys.readouterr().out
+    assert "put back" in out and "membership_accepted.json" in out
+
+
+def test_it_stays_held_from_its_first_night_and_clears_when_a_night_records(tmp_path, monkeypatch):
+    umh, hist, path = _setup(tmp_path, monkeypatch)
+    _night(umh, monkeypatch, path, "2027-03-29", REVIEW)
+    _night(umh, monkeypatch, path, "2027-03-30", REVIEW)
+    held = _held(tmp_path)["nifty_500"]
+    assert held["first_refused"] == "2027-03-29" and held["last_checked"] == "2027-03-30"
+    assert _night(umh, monkeypatch, path, "2027-03-31", OLD[5:] + ["Z1", "Z2", "Z3", "Z4", "Z5"]) == []
+    assert _held(tmp_path) == {}
+
+
+def test_without_a_committed_copy_it_says_the_ranking_reads_the_download(tmp_path, monkeypatch, capsys):
+    umh, hist, path = _setup(tmp_path, monkeypatch, committed=None)
+    _night(umh, monkeypatch, path, "2027-03-29", REVIEW)
+    out = capsys.readouterr().out
+    assert any(line.startswith("::warning::nifty_500: the committed list could not be put back") for line in
+               out.splitlines())
+
+
+def test_a_change_accepted_with_nse_s_notice_is_recorded_over_the_bound(tmp_path, monkeypatch, capsys):
+    umh, hist, path = _setup(tmp_path, monkeypatch)
+    _night(umh, monkeypatch, path, "2027-03-29", REVIEW)
+    held = _held(tmp_path)["nifty_500"]
+    (tmp_path / "membership_accepted.json").write_text(json.dumps({"accepted": [
+        {"index": "nifty_500", "added": held["added"], "removed": held["removed"],
+         "notice": "https://nsearchives.nseindia.com/content/indices/ind_prs_example.pdf",
+         "quote": "example", "accepted_by": "test"}]}))
+    assert _night(umh, monkeypatch, path, "2027-03-30", REVIEW) == []
+    event = json.loads(hist.read_text())["indices"]["nifty_500"]["changes"][-1]
+    assert event["date"] == "2027-03-30" and len(event["added"]) == 60 and len(event["removed"]) == 60
+    assert _held(tmp_path) == {}
+    assert "membership_accepted.json accepts it" in capsys.readouterr().out
+
+
+def test_an_acceptance_names_one_change_exactly_and_needs_a_notice(tmp_path, monkeypatch):
+    umh, hist, path = _setup(tmp_path, monkeypatch)
+    added, removed = sorted(set(REVIEW) - set(OLD)), sorted(set(OLD) - set(REVIEW))
+    accepted = tmp_path / "membership_accepted.json"
+    accepted.write_text(json.dumps({"accepted": [{"index": "nifty_500", "added": added, "removed": removed}]}))
+    assert umh.accepted_change("nifty_500", added, removed) is None            # no notice named
+    accepted.write_text(json.dumps({"accepted": [
+        {"index": "nifty_500", "added": added, "removed": removed, "notice": "n"}]}))
+    assert umh.accepted_change("nifty_500", added, removed)["notice"] == "n"
+    assert umh.accepted_change("nifty_500", added + ["W1"], removed) is None   # a different change
+    assert umh.accepted_change("nifty_50", added, removed) is None             # another index
+
+
+def test_the_committed_copy_is_read_from_git():
+    umh = _script()
+    path = ROOT / "data" / "indices" / "ind_nifty50list.csv"
+    text = umh.committed_list(str(path))
+    assert text is not None and b"Symbol" in text
+    assert umh.committed_list("/tmp/not-in-the-repo.csv") is None

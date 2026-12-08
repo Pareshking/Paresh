@@ -65,14 +65,36 @@ def test_a_mass_loss_is_refused_for_that_index_and_the_others_are_recorded(tmp_p
     assert any(line.startswith("::warning::") and "nifty_total_market" in line for line in out.splitlines())
 
 
-def test_the_bound_is_above_every_index_s_largest_removal_on_record():
+# The one change on file a bound refuses: the owner set the Nifty 500 to 10% (8 Dec 2026, "We should have 10%
+# limit"), below its March 2016 review (+76 / -75 of 500, in force 1 Apr 2016). A review that size now waits for a
+# person; every other change on file, both ways, is recorded.
+REFUSED_ON_FILE = {("nifty_500", "2016-04-01")}
+
+
+def test_the_bound_is_above_every_change_on_record_but_the_one_the_owner_s_10_percent_refuses():
     umh = _script()
     history = mh.load_history()["indices"]
+    refused = set()
     for key in umh.INDEX_KEYS.values():
         entry = history.get(key)
         if entry is None:
             continue
         members = set(entry["baseline"]["symbols"])
         for event in entry.get("changes", []):
-            assert umh.removal_refused(key, members, set(event.get("removed", []))) is None, (key, event["date"])
-            members = (members | set(event.get("added", []))) - set(event.get("removed", []))
+            added, removed = set(event.get("added", [])), set(event.get("removed", []))
+            if umh.removal_refused(key, members, removed) or umh.addition_refused(key, members, added):
+                refused.add((key, event["date"]))
+            members = (members | added) - removed
+    assert refused == REFUSED_ON_FILE
+
+
+def test_a_wider_list_under_an_index_s_name_is_refused(tmp_path, monkeypatch, capsys):
+    # S295: the Total Market's 750 holds every Microcap 250 name, so it removes none; it adds 500.
+    refused, indices = _night(tmp_path, monkeypatch, lambda tm, micro: {
+        "NIFTY TOTAL MARKET": tm,
+        "NIFTY MICROCAP 250": micro + [f"W{i:03d}" for i in range(500)]})
+    out = capsys.readouterr().out
+    assert refused == ["nifty_microcap_250"]
+    assert indices["nifty_microcap_250"]["changes"] == []
+    error = next(line for line in out.splitlines() if line.startswith("::error::"))
+    assert "add 500 of its 250" in error

@@ -1,16 +1,33 @@
 """Refresh point-in-time membership history from synchronized NSE CSVs.
 
-An index whose update would remove more of it than its bound (MAX_REMOVED_SHARE) is not recorded that night: the
-script prints a `::error::` line for it, records the other indices and exits 0 (S264 C07-037)."""
+An index whose update would remove, or add, more of it than its bound (MAX_REMOVED_SHARE) is not recorded that night
+(S264 C07-037; additions S295). For that index the script
+- prints a `::error::` line and records the other indices; it exits 0;
+- puts back the list the last commit holds, so today's ranking reads the same list as the history;
+- writes the change it held back to data/membership_refused.json, which the notice at the top of every page reads.
+
+A person records a held-back change once it is checked against NSE's notice, by adding it to
+data/reference/membership_accepted.json, under "accepted":
+    {"index": "nifty_500", "added": [...], "removed": [...], "notice": "<NSE notice URL>",
+     "quote": "<the notice's words>", "accepted_by": "<who, date>"}
+`added` and `removed` are copied from data/membership_refused.json. The next night whose change is exactly that one
+records it over the bound."""
 from __future__ import annotations
+import json
 import math
 import os
+import subprocess
+from pathlib import Path
 import pandas as pd
+from src.core import membership_history as _mh
 from src.core.config import INDICES_LOCAL, RECORDED_INDICES_LOCAL
 from src.core.tickers import is_tradeable_symbol
 # The module's own symbol cleaning and India's date, not a second copy of each (S264 C01-021).
 from src.core.membership_history import _clean as clean, india_today, load_history, save_history
 from src.engine import nifty1000_backfill
+
+ROOT = Path(__file__).resolve().parents[1]
+ACCEPTED_FILE = ROOT / "data" / "reference" / "membership_accepted.json"
 
 # The ranked lists and the recorded-only ones (Nifty 1000, S175): both are point in time from here.
 RECORDED = {**INDICES_LOCAL, **RECORDED_INDICES_LOCAL}
@@ -41,6 +58,12 @@ SIZES = {"nifty_1000": 1000}
 # 55 to 70), so the margin is wide; a list that is mostly not the record's is still refused. The Nifty 1000 has no
 # history yet (first list 22 Nov 2026): it takes the floor, as the Total Market's churn at its 750th name is about
 # what the 1000's is at its 1000th (an estimate, not measured). An index not named here takes the floor too.
+# The Nifty 500 is the one bound set tighter than that rule (owner, 8 Dec 2026: "We should have 10% limit"): 50 of
+# 500. Every review since 2016 fits (largest 33 of 500, 28 Mar 2024); a review the size of 1 Apr 2016's (75) is
+# held back until a person accepts it, with a notice at the top of every page meanwhile (S295).
+# The same share bounds the names one night adds (S295): a wider list served under an index's name (the Total
+# Market's 750 as the Nifty 500) holds every member, removes none and would be recorded as a mass entry. Every
+# change on file adds about as many as it removes (largest, the Nifty 500 on 1 Apr 2016: +76 / -75).
 MAX_REMOVED_SHARE = {
     "nifty_50": 0.20,
     "nifty_next_50": 0.65,
@@ -48,22 +71,98 @@ MAX_REMOVED_SHARE = {
     "nifty_smallcap_250": 0.35,
     "nifty_microcap_250": 0.60,
     "nifty_total_market": 0.20,
-    "nifty_500": 0.30,
+    "nifty_500": 0.10,
 }
 DEFAULT_MAX_REMOVED_SHARE = 0.20
 
 
-def removal_refused(key, previous, removed):
-    """The `::error::` message when removing `removed` from `previous` is more than the index's bound, else None.
-    The bound in names is the share of the members before the update, rounded up to a whole name."""
+def _bound(key, previous):
+    """The index's bound as (share, names): the share of the members before the update, rounded up to a whole name."""
     share = MAX_REMOVED_SHARE.get(key, DEFAULT_MAX_REMOVED_SHARE)
-    limit = math.ceil(share * len(previous))
-    if not previous or len(removed) <= limit:
-        return None
-    return (f"::error::{key}: today's list would remove {len(removed)} of its {len(previous)} recorded members "
-            f"({len(removed) / len(previous):.1%}), more than its bound of {share:.0%} ({limit} names; MAX_REMOVED_SHARE in "
+    return share, math.ceil(share * len(previous))
+
+
+def _refusal(key, previous, count, verb, share, limit):
+    return (f"::error::{key}: today's list would {verb} {count} of its {len(previous)} recorded members "
+            f"({count / len(previous):.1%}), more than its bound of {share:.0%} ({limit} names; MAX_REMOVED_SHARE in "
             f"scripts/update_membership_history.py). Nothing was recorded for {key} tonight; the other indices were. "
             "Compare the downloaded list in data/indices/ with NSE's notices before recording it.")
+
+
+def removal_refused(key, previous, removed):
+    """The `::error::` message when removing `removed` from `previous` is more than the index's bound, else None."""
+    share, limit = _bound(key, previous)
+    if not previous or len(removed) <= limit:
+        return None
+    return _refusal(key, previous, len(removed), "remove", share, limit)
+
+
+def addition_refused(key, previous, added):
+    """The `::error::` message when adding `added` to `previous` is more than the index's bound, else None (S295)."""
+    share, limit = _bound(key, previous)
+    if not previous or len(added) <= limit:
+        return None
+    return _refusal(key, previous, len(added), "add", share, limit)
+
+
+def refused_file() -> Path:
+    """data/membership_refused.json, beside the history file (a test's history in a temporary folder keeps its own)."""
+    return Path(_mh.HISTORY_FILE).with_name("membership_refused.json")
+
+
+def load_refused() -> dict:
+    """{index key: the change held back} from data/membership_refused.json; {} when there is none or no file."""
+    try:
+        return json.loads(refused_file().read_text(encoding="utf-8")).get("refused", {}) or {}
+    except (OSError, ValueError):
+        return {}
+
+
+def write_refused(held: dict) -> None:
+    """Write tonight's held-back changes ({} clears the file's list). Read by src/ui/site_notice.py (S295)."""
+    payload = {"about": "Index lists the nightly membership update did not record, because the change was larger "
+                        "than the index's bound (scripts/update_membership_history.py, S295). Each stays here until "
+                        "a night records it. Read by the notice at the top of every page.",
+               "refused": held}
+    refused_file().write_text(json.dumps(payload, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def accepted_change(key, added, removed):
+    """The entry of data/reference/membership_accepted.json that names exactly this change for `key`, else None."""
+    try:
+        entries = json.loads(ACCEPTED_FILE.read_text(encoding="utf-8")).get("accepted", [])
+    except (OSError, ValueError):
+        return None
+    for entry in entries:
+        if (entry.get("index") == key and sorted(clean(entry.get("added", []))) == sorted(added)
+                and sorted(clean(entry.get("removed", []))) == sorted(removed) and entry.get("notice")):
+            return entry
+    return None
+
+
+def committed_list(path):
+    """The list file as the last commit holds it (`git show HEAD:<path>`), as bytes; None when git has no copy."""
+    try:
+        rel = Path(os.path.abspath(path)).relative_to(ROOT).as_posix()
+    except ValueError:
+        return None
+    try:
+        out = subprocess.run(["git", "-C", str(ROOT), "show", f"HEAD:{rel}"], capture_output=True, timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return out.stdout if out.returncode == 0 and out.stdout else None
+
+
+def put_back(key, path) -> bool:
+    """Put back the committed list for a refused index, so today's ranking reads what the history holds (S295)."""
+    text = committed_list(path)
+    if text is None:
+        print(f"::warning::{key}: the committed list could not be put back ({path}); today's ranking reads the "
+              "downloaded list, which the history did not record.")
+        return False
+    Path(path).write_bytes(text)
+    print(f"[MEMBERSHIP] {key}: the committed list put back ({path}); the downloaded one was not recorded.")
+    return True
 
 
 def size_warning(key, entry, listed, observed):
@@ -87,6 +186,8 @@ def main():
     observed = india_today()
     changes = {}
     refused = []
+    held_before = load_refused()
+    held = {}
     for index_name, path in RECORDED.items():
         if not os.path.exists(path):
             continue
@@ -114,10 +215,22 @@ def main():
             previous.difference_update(clean(event.get("removed", [])))
         added = sorted(set(current) - previous)
         removed = sorted(previous - set(current))
-        refusal = removal_refused(key, previous, removed)
-        if refusal:
+        refusal = removal_refused(key, previous, removed) or addition_refused(key, previous, added)
+        accepted = accepted_change(key, added, removed) if refusal else None
+        if accepted:
+            print(f"[MEMBERSHIP] {key}: +{len(added)} -{len(removed)}, more than its bound, recorded as "
+                  f"data/reference/membership_accepted.json accepts it ({accepted['notice']}).")
+        elif refusal:
             print(refusal)
+            print("::error::To record it once NSE's notice is checked, add the change from "
+                  "data/membership_refused.json to data/reference/membership_accepted.json with the notice "
+                  "(how: scripts/update_membership_history.py, at the top).")
             refused.append(key)
+            share, limit = _bound(key, previous)
+            held[key] = {"index": index_name, "members": len(previous), "limit": limit,
+                         "first_refused": held_before.get(key, {}).get("first_refused", observed),
+                         "last_checked": observed, "added": added, "removed": removed}
+            put_back(key, path)
             continue
         if added or removed:
             events = entry.setdefault("changes", [])
@@ -130,6 +243,7 @@ def main():
         if key in SIZES:
             size_warning(key, history["indices"][key], frame[sym_col].tolist(), observed)
     save_history(history)
+    write_refused(held)
     for key, delta in changes.items():
         if delta["added"] or delta["removed"]:
             print("[MEMBERSHIP]", key, "+", len(delta["added"]), "-", len(delta["removed"]))
@@ -139,7 +253,7 @@ def main():
         # alert that reads a green run's annotations (scripts/alert_green_scan.py, S116) reads warnings only, so the
         # refusal is said again as one: it opens the "Scheduled workflow warning" issue.
         print(f"::warning::Membership NOT recorded tonight for {', '.join(refused)}: the update would remove more "
-              "than the index's bound (the ::error:: line above names the count).")
+              "or add more than the index's bound (the ::error:: line above names the count).")
     return refused
 
 def rebuild_nifty_1000() -> int:
