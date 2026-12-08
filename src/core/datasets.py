@@ -60,6 +60,8 @@ class Dataset:
     page: bool = False              # a row of the Configuration page's "Files the pages read" table
     in_git: bool = True             # False: published elsewhere, not in the checkout the catch-up reads
     extra: tuple[str, ...] = ()     # other workflows that also write it
+    frozen_into: str = ""           # the parquet file a freeze moves its rows into, dated by the same column:
+                                    # its date is the later of the two (S294: a freeze leaves this file empty)
 
 
 # Workflows that write the files below. The catch-up dispatches only those marked `dispatch`, and only the
@@ -125,6 +127,7 @@ DATASETS: tuple[Dataset, ...] = (
     Dataset("data/nse_indices_recent.csv", "NSE index closes, P/E and P/B", "date", DAILY, "nse_indices.yml",
             "scripts/export_nse_indices_compact.py", lag=0,
             page=True, readers="Dashboard, Indices, Sectors, Backtest",
+            frozen_into="data/nse_indices_history.parquet",
             why="NSE’s file of every index, collected at 19:40 IST each evening; the night catch-up runs it when missed"),
     Dataset("data/nse_market_caps.csv", "Market caps", "AsOf", DAILY, "daily_sync.yml", "scripts/sync_data.py",
             lag=0,
@@ -224,13 +227,30 @@ def _day(value) -> pd.Timestamp | None:
     return (ts.tz_localize(None) if ts.tzinfo is not None else ts).normalize()
 
 
-def read_date(path: str, how: str):
+def read_date(path: str, how: str, frozen: str | None = None):
     """The last date a file holds (a normalised Timestamp), or None when it is missing or unreadable.
 
     how: "parquet" (the index), "dii_day" (nse_dii.csv's day rows), "month" (a month column), "book_month"
     (a fill's book month: the `date` column, the last ten days of a month counting as the next), a JSON key
     (a date, or a list or mapping of dates: the newest), or a CSV column of dates. A file that holds no
-    date answers None, as a missing one does."""
+    date answers None, as a missing one does.
+
+    frozen: the parquet file a freeze moves this file's rows into (`Dataset.frozen_into`), dated by the same
+    column. The answer is the later of the two: on 8 Dec 2026 a freeze moved every row of
+    data/nse_indices_recent.csv into data/nse_indices_history.parquet, through 7 Dec, and the file read as
+    holding no date until the next session was collected (S294). A stale pair still reads stale."""
+    last = _read_date(path, how)
+    if not frozen:
+        return last
+    try:
+        held = _day(pd.read_parquet(frozen, columns=[how])[how].max())
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        held = None
+    found = [d for d in (last, held) if d is not None]
+    return max(found) if found else None
+
+
+def _read_date(path: str, how: str):
     try:
         if how == "parquet":
             idx = pd.read_parquet(path, columns=[]).index
