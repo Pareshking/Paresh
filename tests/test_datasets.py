@@ -69,8 +69,37 @@ def test_dated_files_read_in_git():
     for d in ds.DATASETS:
         if d.kind == ds.REFERENCE or not d.in_git:
             continue
-        last = ds.read_date(str(ROOT / d.file), d.how)
+        last = ds.read_date(str(ROOT / d.file), d.how, str(ROOT / d.frozen_into) if d.frozen_into else None)
         assert last is not None and last >= pd.Timestamp("2026-08-01"), f"{d.file} ({d.how}): {last}"
+
+
+def test_a_file_a_freeze_emptied_reads_the_frozen_files_date(tmp_path):
+    # S294, 8 Dec 2026: the freeze (76aa01a) moved every row of data/nse_indices_recent.csv into
+    # data/nse_indices_history.parquet, through 7 Dec. The file kept its header only and read as holding no date:
+    # Configuration said "Not on this server" and this suite's check above failed on every pull request.
+    recent, hist = tmp_path / "recent.csv", tmp_path / "history.parquet"
+    pd.DataFrame(columns=["date", "key", "close"]).to_csv(recent, index=False)
+    pd.DataFrame({"date": pd.to_datetime(["2026-12-04", "2026-12-07"]), "key": ["nifty 50"] * 2}).to_parquet(hist)
+    assert ds.read_date(str(recent), "date") is None                    # alone it still holds no date
+    assert ds.read_date(str(recent), "date", str(hist)) == pd.Timestamp("2026-12-07")
+    # The next night's session goes to the recent file: its date.
+    pd.DataFrame({"date": ["2026-12-08"], "key": ["nifty 50"], "close": [1.0]}).to_csv(recent, index=False)
+    assert ds.read_date(str(recent), "date", str(hist)) == pd.Timestamp("2026-12-08")
+    # A frozen file that is missing, or holds no such column: the file's own date.
+    assert ds.read_date(str(recent), "date", str(tmp_path / "missing.parquet")) == pd.Timestamp("2026-12-08")
+    pd.DataFrame({"other": [1]}).to_parquet(tmp_path / "undated.parquet")
+    assert ds.read_date(str(recent), "date", str(tmp_path / "undated.parquet")) == pd.Timestamp("2026-12-08")
+    # Both empty: no date, as a missing file.
+    pd.DataFrame(columns=["date"]).to_csv(recent, index=False)
+    pd.DataFrame({"date": pd.to_datetime(pd.Series([], dtype=str))}).to_parquet(hist)
+    assert ds.read_date(str(recent), "date", str(hist)) is None
+
+
+def test_only_the_indices_file_is_emptied_by_a_freeze():
+    d = ds.BY_FILE["data/nse_indices_recent.csv"]
+    assert d.frozen_into == "data/nse_indices_history.parquet" and (ROOT / d.frozen_into).is_file()
+    # scripts/export_nse_indices_compact.py --freeze is the one writer that moves a file's rows elsewhere.
+    assert [x.file for x in ds.DATASETS if x.frozen_into] == ["data/nse_indices_recent.csv"]
 
 
 def test_read_date_forms(tmp_path):

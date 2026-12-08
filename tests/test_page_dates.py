@@ -237,6 +237,19 @@ def test_configuration_lists_each_file_with_its_date_rule_and_status(tmp_path):
     assert all(r["Its rule"].endswith(".") for r in rows.values())
 
 
+def test_configuration_dates_the_indices_after_a_freeze(tmp_path):
+    # S294: on 8 Dec 2026 a freeze left data/nse_indices_recent.csv with its header only, its rows in the history
+    # through 7 Dec, and the row read "Not on this server". It reads the history's last session.
+    from src.ui.views.config_view import file_dates
+    root = _files(tmp_path)
+    pd.DataFrame(columns=["date", "key", "close", "pe", "pb", "div_yield", "derived"]).to_csv(
+        root / "nse_indices_recent.csv", index=False)
+    pd.DataFrame({"date": pd.to_datetime(["2026-11-19", "2026-11-20"]), "key": ["nifty 50"] * 2}).to_parquet(
+        root / "nse_indices_history.parquet")
+    row = {r["File"]: r for r in file_dates(pd.Timestamp("2026-11-20"), str(root))}["NSE index closes, P/E and P/B"]
+    assert (row["Latest"], row["Status"]) == ("20 Nov 2026", "On the session")
+
+
 def test_a_monthly_file_two_months_old_is_behind_after_the_sixth():
     from src.ui.views.config_view import file_dates
     import tempfile

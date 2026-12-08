@@ -67,6 +67,21 @@ def test_the_30_nov_night_dispatches_the_two_missed_jobs(tmp_path):
     assert [(a.writer, a.verb) for a in actions] == [("nse_indices.yml", "dispatch"), ("fii_dii.yml", "dispatch")]
 
 
+def test_the_indices_file_a_freeze_emptied_is_not_behind(tmp_path):
+    # S294: a freeze moves every row of data/nse_indices_recent.csv into the history; the catch-up reads the
+    # history's last session, not "missing or unreadable".
+    root = _root(tmp_path)
+    pd.DataFrame(columns=["date", "key"]).to_csv(root / "data/nse_indices_recent.csv", index=False)
+    pd.DataFrame({"date": pd.to_datetime([str(DUE)]), "key": ["nifty 50"]}).to_parquet(
+        root / "data/nse_indices_history.parquet")
+    f = dc.check(ds.BY_FILE["data/nse_indices_recent.csv"], root, DUE, MORNING)
+    assert not f.behind and f.last == pd.Timestamp(DUE)
+    # A history that ends before the due session is behind, as a stale file is.
+    pd.DataFrame({"date": pd.to_datetime(["2026-11-27"]), "key": ["nifty 50"]}).to_parquet(
+        root / "data/nse_indices_history.parquet")
+    assert dc.check(ds.BY_FILE["data/nse_indices_recent.csv"], root, DUE, MORNING).behind
+
+
 def test_a_job_that_ran_after_the_data_was_due_is_not_started_again(tmp_path):
     # nse_indices ran green at 1 Dec 01:42 UTC (after 30 Nov 22:30 IST) and the file still ends 27 Nov: NSE has not
     # posted, or refused. Not started again; the 07:07 slot names it with the run.

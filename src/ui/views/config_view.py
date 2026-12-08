@@ -182,15 +182,21 @@ _MONTH_DATED = ("month", "book_month", "through")
 # file that lagged. Each file a page reads, its date, and its rule: the `page` rows of src/core/datasets.py (S248),
 # which the night catch-up reads too. (name, file under data/, read by, how its date is read, kind, sessions it may
 # lag, the rule in words.)
-FILE_RULES: list[tuple[str, str, str, str, str, int, str]] = [
-    (d.name, os.path.join(*d.file.split("/")[1:]), d.readers, d.how, d.kind, d.lag, d.why)
+def _under_data(file: str) -> str:
+    return os.path.join(*file.split("/")[1:]) if file else ""
+
+
+# The eighth field: the file a freeze moves its rows into, under data/ ("" for most), S294.
+FILE_RULES: list[tuple[str, str, str, str, str, int, str, str]] = [
+    (d.name, _under_data(d.file), d.readers, d.how, d.kind, d.lag, d.why, _under_data(d.frozen_into))
     for d in _datasets.DATASETS if d.page
 ]
 
 
-def _file_date(path: str, how: str):
-    """The last date a file holds, or None when it is missing or unreadable."""
-    return _datasets.read_date(_pack(path), how)
+def _file_date(path: str, how: str, frozen: str | None = None):
+    """The last date a file holds (with the file a freeze moves its rows into), or None when it is missing or
+    unreadable."""
+    return _datasets.read_date(_pack(path), how, _pack(frozen) if frozen else None)
 
 
 def _sessions_between(start: pd.Timestamp, end: pd.Timestamp) -> int:
@@ -205,14 +211,15 @@ def file_dates(session, root: str | None = None) -> list[dict]:
         return []
     session = pd.Timestamp(session).normalize()
     rows = []
-    for name, file, readers, how, kind, lag, why in FILE_RULES:
+    for name, file, readers, how, kind, lag, why, frozen in FILE_RULES:
         path = os.path.join(root or _DATA, file)
+        frozen = os.path.join(root or _DATA, frozen) if frozen else None
         if file == os.path.join("nse_prices", "closes.parquet") and root is None and not os.path.exists(path):
             # Not in git (.gitignore): the app reads the published copy, so that copy is dated (S224 (f)).
             from src.loaders.nse_prices import closes_path
             found = closes_path()
             path = str(found) if found is not None else path
-        last = _file_date(path, how)
+        last = _file_date(path, how, frozen)
         if last is None or pd.isna(last):
             latest, status = "Not on this server", "Not checked"
         elif kind == MONTHLY:
