@@ -226,7 +226,8 @@ The open items only. Each is typed in the session named.
    - S129: done 9 Dec, no question: the before/after backtest of the ICICI/HEG aliases, run locally, moves no run
      (identical curves on 11 runs; the long file carries the same closes under both tickers).
    - S185: phase 2.
-   - S297: RBI's 91-day T-bill yield for the Sharpe and Sortino rate instead of the fixed 6.5% (moves Backtest figures).
+   - S297's T-bill rate: no question, decided 24 Nov (S223 b, confirmed 27 Nov): a fixed 6.5%; it also sets the breadth
+     shadow's cash yield, so a change would move frozen shadow months.
    - S209: the Dependabot secrets (until set, Dependabot PRs stay red). S232: your Streamlit log after 2 Dec.
    - S167 (d), SS and Kaggle as backup price sources; S237 G5, G7, G8; S156, S159 parked. After launch unless you say
      otherwise.
