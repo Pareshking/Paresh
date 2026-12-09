@@ -504,3 +504,40 @@ Rehearsed on 28 Nov 2026 as a dry run with the start moved to October 2026 (noth
 27 Nov with `sync_nse_prices.py --update --source nse` and restored afterwards): Loose exits October -4.51%, Loose
 exits + skip 5 -3.52% (benchmark +0.17%). In a book's first month the keep rules have nothing to keep, so these must
 equal the live settings (-4.51% by the same path) and skip 5 (-3.52%): both do.
+
+## 13. Shadow records: the rule-search candidates B and E
+
+Owner, 9 Dec 2026 ("A"; TODO S292): candidates B and E of the 7 Dec rule-set search (`scripts/research/strategy_search.py`,
+402 of 1,296 rule sets on the Nifty 500 2010-26, probability of backtest overfitting 18.8%) are recorded forward from the
+January 2027 book. Same machinery as sections 9-12, never traded, the live records and the other shadows untouched.
+
+| | Mid lookback, 25 names | Long lookback, 20 names |
+|---|---|---|
+| Search label | `mid\|25\|3x\|EMA200\|20%\|monthly` | `long\|20\|3x\|EMA200\|30%\|drift` |
+| Configuration | `TRACK_RECORD_CONFIG` with lookback weights 0/25/50/25/0, 25 holdings, keep while in the top 75, 200D EMA; every holding back to its target (4%) at each rebalance (`hold_cap`, `buy_size` and `weight_reset_months` None) | `TRACK_RECORD_CONFIG` with lookback weights 0/0/30/30/40, keep while in the top 60, 200D EMA, buy only within 30% of the 52-week high (`high_pct` 0.70); the live drift rule (15% cap, 5% buys, back to target in March and September) |
+| Ledger (written from its first freeze, about 1 Feb 2027) | `data/track_record_shadow_mid25.json` | `data/track_record_shadow_long20.json` |
+| First month | January 2027: the book ranked at the 30 Dec close and bought at the 31 Dec close (S245). Like every first month it is measured from the fill (S193 A12), so its benchmark differs from the live record's | the same |
+| Frozen by | `monthly_track_record.yml`, "Freeze the rule-search shadow records" (`update_track_record.py --shadow mid25` / `long20`); a failure only warns | |
+| Shown | named, with its first month, in the Backtest's "Can it be trusted" and the note under Portfolio's systems table (both read `SHADOWS`); no preset on Configuration (`rule_settings._presets` lists only books whose changes it can set) | |
+
+`tests/test_shadow_books.py` checks that each book's engine arguments are the ones `strategy_search.kwargs` builds from its
+label, so the recorded book is the searched one.
+
+Why forward: after tax (the search's tax replay) the record earned 15.6% a year, B 20.3% and E 21.6%; both were ahead of the
+record on the Nifty 100, Midcap 150 and Total Market, and B on the Smallcap 250 too. They were picked on that same history,
+so expect a smaller lead live. Review after 12 months (Jan 2028), as section 11: a year cannot prove either; the review asks
+whether each keeps up with the live record after costs and trails it in no more than about half the months. A switch, if the
+owner makes one, happens at a 1 January boundary (section 9).
+
+The Recommendation (section 9) is the search's candidate D in name only from the December 2026 book: the search ran D with
+every holding back to its target each month (19.1% after tax), but `SHADOW_CONFIG` takes the live record's drift rule, which
+applies from the book signalled at the 30 Nov close: 15% cap, 5% buys (a twentieth, in a 30-name book) and back to target in
+March and September. Re-run 9 Dec by the search's session (Nifty 500, Jan 2010 - Dec 2026, the long file): as recorded
+22.73% a year, 18.94% after tax, worst fall -35.7%; as tested 23.11%, 19.07%, -34.8%; the live rule 19.26%, 15.60%, -38.8%.
+The difference is about 0.1 point a year after tax, so the Recommendation is left as recorded (TODO S292).
+
+Rehearsed on 9 Dec 2026 as a dry run with the start moved to November 2026 (nothing written; the local NSE file ended
+4 Dec, so the trial read the frame's end as the file's): both books ran end to end through the freeze path. November: Mid
+lookback, 25 names +5.43%, Long lookback, 20 names +5.45% (benchmark +9.66% from the 2 Nov fill, the same as the
+Recommendation's frozen November). The 1 Dec rebalance left the first with 25 names at 4.0% each and the second with 20 at
+drifted weights (2 bought, 2 sold, 18 kept).

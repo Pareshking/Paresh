@@ -242,6 +242,29 @@ SHADOWS: dict[str, Shadow] = {
         "loose exits as above, and the score read 5 sessions before the signal",
         {**TRACK_RECORD_CONFIG, "exit_ema_period": 200, "buffer_n": 90, "score_skip": 5},
         pd.Period("2026-12", freq="M"), LEDGER_PATH.with_name("track_record_shadow_loose_exit_skip5.json")),
+    # Owner, 9 Dec 2026 ("A"; TODO S292): candidates B and E of the 7 Dec rule-set search
+    # (scripts/research/strategy_search.py, 402 of 1,296 rule sets on the Nifty 500 2010-26, PBO 18.8%),
+    # recorded forward beside the Recommendation (D). Each was ahead of the record after tax (record 15.6%
+    # a year; B 20.3%, E 21.6%) on the same history it was picked from, so expect a smaller lead live.
+    # Labels: B "mid|25|3x|EMA200|20%|monthly", E "long|20|3x|EMA200|30%|drift"; strategy_search.kwargs
+    # turns each into these settings (tests/test_shadow_books.py checks it). On the Nifty 750 like every
+    # shadow, from the January 2027 book. None is traded and none changes a live record.
+    "mid25": Shadow(
+        "mid25", "Mid lookback, 25 names (shadow)",
+        "25 holdings · lookback weights 0/25/50/25/0 · keep while in the top 75 · 200D EMA · "
+        "every holding back to its target each month",
+        {**TRACK_RECORD_CONFIG, "config_weights": [0.0, 0.25, 0.50, 0.25, 0.0], "top_n": 25, "buffer_n": 75,
+         "ema_period": 200,
+         # "monthly" in the search: every holding back to its target at each rebalance, no drift.
+         "hold_cap": None, "hold_cap_from": None, "buy_size": None, "weight_reset_months": None},
+        pd.Period("2027-01", freq="M"), LEDGER_PATH.with_name("track_record_shadow_mid25.json")),
+    "long20": Shadow(
+        "long20", "Long lookback, 20 names (shadow)",
+        "20 holdings · lookback weights 0/0/30/30/40 · keep while in the top 60 · 200D EMA · "
+        "buy only within 30% of the 52-week high (live: 20%)",
+        {**TRACK_RECORD_CONFIG, "config_weights": [0.0, 0.0, 0.30, 0.30, 0.40], "buffer_n": 60,
+         "ema_period": 200, "high_pct": 0.70},
+        pd.Period("2027-01", freq="M"), LEDGER_PATH.with_name("track_record_shadow_long20.json")),
 }
 
 
