@@ -223,7 +223,8 @@ The open items only. Each is typed in the session named.
 7. **Open questions the 9 Dec cross-check found** (each in its TODO row):
    - S292: answered 9 Dec ("A"): B and E recorded from the January 2027 book, built 9 Dec (TRACK_RECORD.md §13); first
      freeze about 1 Feb 2027, read 2 Feb (dated checks). The recorded D takes the live drift rule; left as recorded (0.1 point).
-   - S129: run the ICICI/HEG before/after backtest (a CI run with R2 keys) or drop it.
+   - S129: done 9 Dec, no question: the before/after backtest of the ICICI/HEG aliases, run locally, moves no run
+     (identical curves on 11 runs; the long file carries the same closes under both tickers).
    - S185: phase 2.
    - S297: RBI's 91-day T-bill yield for the Sharpe and Sortino rate instead of the fixed 6.5% (moves Backtest figures).
    - S209: the Dependabot secrets (until set, Dependabot PRs stay red). S232: your Streamlit log after 2 Dec.
