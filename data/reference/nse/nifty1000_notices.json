@@ -194,6 +194,17 @@
       "mentions": false,
       "included": [],
       "excluded": []
+    },
+    {
+      "issued": "2026-12-09",
+      "notice": "ind_prs09122026.pdf",
+      "title": "Changes in Nifty Fixed Income indices w.e.f. December 14, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs09122026.pdf",
+      "sha256": "85fcb22234ed2fcda6199bdcb20c76c24761e219418a59f4f97617faf3a78e2e",
+      "effective": "2026-12-14",
+      "mentions": false,
+      "included": [],
+      "excluded": []
     }
   ]
 }
