@@ -245,11 +245,10 @@ The coordinating session's scheduled tasks. The nine of 2-8 Dec fired and are re
 | 6 Jan 11:23 | S198: delete the old `screener_ultra_nano.parquet` release asset once the 1-5 Jan freeze read has passed and PR 1 stands (owner, 6 Dec: option B) | `trig_01JSEfErwJXmYFeiDHUUo2Rg` |
 | 2 Feb 11:07 | S220: Backtest speed | `trig_011qUT53QeKWiBRVMtbdRUT3` |
 
-**This stream's checks, set by the coordinating session** (`trig_01CudytHeW9WtnGNdC9DFriD` 2 Dec 07:30 IST, `trig_01RNFU62PiBv6o1g79opJU9V` 9 Dec 10:00 IST):
-- **9 Dec ~10:00 IST, S252's week:** `python scripts/schedule_delays.py --since 2026-12-02 --until 2026-12-09`.
-  - Done when prices are on the site by 06:00 IST on at least 5 of 7 nights and the catch-up's first slot starts
-    before 07:00 IST.
-  - Tick S252 with run IDs, or bring the owner the numbers. An outside timer stays the owner's call.
+**S252's week, read 9 Dec** (`trig_01RNFU62PiBv6o1g79opJU9V`): on the timers alone, prices by 06:00 IST on 2 of 5
+session nights, the catch-up's first slot before 07:00 IST on 4 of 7 (TODO S252). **Owner, 9 Dec: catch-up every
+3 hours**; built (`screener_catchup.yml`, eight slots, the 02:07 IST one still raises the issues). S252 closes when
+the measure is rerun on the new schedule (a week of nights after the merge).
 
 ## Queue
 

@@ -282,7 +282,7 @@ def issue_title(d: ds.Dataset) -> str:
     return f"{ISSUE_PREFIX}{d.name} ({d.file})"
 
 
-FOOT = ("\n\nChecked at 23:07 and 02:07 IST (nominal) by `screener_catchup.yml` (`scripts/data_catchup.py`, S248). "
+FOOT = ("\n\nChecked every 3 hours (nominal; this issue is raised by the 02:07 IST slot) by `screener_catchup.yml` (`scripts/data_catchup.py`, S248). "
         "This issue closes itself when the file is within its rule again.")
 
 
@@ -371,7 +371,7 @@ def main(argv: list[str] | None = None) -> int:
             write("-X", "POST", f"repos/{a.repo}/issues", "-f", f"title={CALENDAR_TITLE.format(year=gap)}",
                 "-f", f"body=NSE's holiday list (`data/reference/nse/holidays.csv`) does not cover {gap}. Without it "
                       f"the night catch-up cannot tell which session is due: every slot dispatches every writer "
-                      f"(the Screener sync twice a night) and no file is checked. `nse_reference_sync.yml` "
+                      f"(the Screener sync every 3 hours) and no file is checked. `nse_reference_sync.yml` "
                       f"(`scripts/sync_nse_holidays.py`) loads it once NSE publishes it, usually mid-December; "
                       f"if NSE has published and the job has not loaded it, run that job. This run: {run_url}" + FOOT,
                 "-f", f"labels[]={LABEL}")

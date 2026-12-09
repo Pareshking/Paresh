@@ -23,14 +23,13 @@ def test_the_screener_sync_and_its_catch_up_by_their_place_in_github_s_queue():
     crons = lambda n: [s["cron"] for s in (load(n).get(True) or load(n)["on"])["schedule"]]  # noqa: E731
     assert crons("screener_sync.yml") == ["7 13 * * *"]                  # 13:07 UTC = 18:37 IST
     catch_up = crons("screener_catchup.yml")
-    assert catch_up == ["37 17 * * *", "37 20 * * *"]                     # 23:07 and 02:07 IST
-    ist = lambda c: time((int(c.split()[1]) * 60 + int(c.split()[0]) + 330) // 60 % 24,  # noqa: E731
-                         (int(c.split()[0]) + 30) % 60)
-    # Its slots come after the Screener sync and the daily sync's own slot in the queue, and none before the close
-    # is final, so a punctual night is right too.
-    utc = lambda c: int(c.split()[1]) * 60 + int(c.split()[0])  # noqa: E731
-    assert all(utc(c) > utc("7 13 * * *") and utc(c) > utc("30 17 * * 1-5") for c in catch_up)
-    assert all(ist(c) >= DOWNLOAD_SETTLES or ist(c) < time(9, 0) for c in catch_up)
+    # S252, owner 9 Dec 2026: every 3 hours, plus the 02:07 IST slot that escalates. Whatever GitHub's lag, a slot
+    # starts within 3 hours after the close settles (22:30 IST).
+    assert catch_up == ["37 2,5,8,11,14,17,23 * * *", "37 20 * * *"]
+    minutes = sorted(int(h) * 60 + int(c.split()[0]) for c in catch_up for h in c.split()[1].split(","))
+    gaps = [b - a for a, b in zip(minutes, minutes[1:] + [minutes[0] + 24 * 60])]
+    assert len(minutes) == 8 and max(gaps) <= 180, gaps
+    assert time(22, 30) == DOWNLOAD_SETTLES
     # Started before 22:30 IST, the sync keeps no bar that is not final: the code guards the close, not the clock.
     text = (ROOT / "scripts" / "sync_screener.py").read_text(encoding="utf-8")
     assert "session_is_downloadable" in text and "session_is_complete" not in text
