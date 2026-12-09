@@ -4,7 +4,7 @@
 GitHub's scheduler sometimes drops the nightly Screener sync outright: on 23 Nov
 2026 the 17:07 UTC slot and both daily-sync slots (17:30, 02:00 UTC) never
 started, and the site kept 20 Nov's closes into the next morning.
-`.github/workflows/screener_catchup.yml` runs this twice a night and acts only
+`.github/workflows/screener_catchup.yml` runs this every 3 hours (S252, 9 Dec 2026) and acts only
 when the published data is behind:
 
   screener  the published Screener store does not reach the newest session NSE
