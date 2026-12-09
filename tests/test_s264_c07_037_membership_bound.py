@@ -65,13 +65,12 @@ def test_a_mass_loss_is_refused_for_that_index_and_the_others_are_recorded(tmp_p
     assert any(line.startswith("::warning::") and "nifty_total_market" in line for line in out.splitlines())
 
 
-# The one change on file a bound refuses: the owner set the Nifty 500 to 10% (8 Dec 2026, "We should have 10%
-# limit"), below its March 2016 review (+76 / -75 of 500, in force 1 Apr 2016). A review that size now waits for a
-# person; every other change on file, both ways, is recorded.
-REFUSED_ON_FILE = {("nifty_500", "2016-04-01")}
+# Every change on file, both ways, fits its index's bound (S295 counts names added as well as removed). From 8 to
+# 9 Dec 2026 the Nifty 500's bound was 10% and refused its March 2016 review (+76 / -75 of 500); it is 30% again.
+REFUSED_ON_FILE = set()
 
 
-def test_the_bound_is_above_every_change_on_record_but_the_one_the_owner_s_10_percent_refuses():
+def test_the_bound_is_above_every_change_on_record_both_ways():
     umh = _script()
     history = mh.load_history()["indices"]
     refused = set()

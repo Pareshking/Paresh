@@ -29,16 +29,17 @@ def test_the_nifty_500_is_recorded_under_its_history_key_and_not_ranked():
     assert "nifty_500" in history["indices"]                       # so the first night diffs, not re-baselines
 
 
-def test_its_bound_is_the_owner_s_10_percent():
-    # Owner, 8 Dec 2026: "We should have 10% limit". 50 of 500, both ways (S295); every review since 2016 fits
-    # (largest 33 of 500, 28 Mar 2024).
+def test_its_bound_is_twice_its_largest_review_both_ways():
+    # 30%, 150 of 500: twice the 75 of 1 Apr 2016, the rule every index takes. It was 10% on 8-9 Dec 2026, a
+    # misreading of the owner's "10% limit", which is the share of the selected system with no prices (S296).
+    # The bound counts names added as well as removed (S295).
     umh = _load("update_membership_history", ROOT / "scripts" / "update_membership_history.py")
-    assert umh.MAX_REMOVED_SHARE["nifty_500"] == 0.10
+    assert umh.MAX_REMOVED_SHARE["nifty_500"] == 0.30
     previous = {f"S{i}" for i in range(500)}
-    assert umh.removal_refused("nifty_500", previous, {f"S{i}" for i in range(50)}) is None
-    assert "nifty_500" in umh.removal_refused("nifty_500", previous, {f"S{i}" for i in range(51)})
-    assert umh.addition_refused("nifty_500", previous, {f"N{i}" for i in range(50)}) is None
-    assert "add 51 of its 500" in umh.addition_refused("nifty_500", previous, {f"N{i}" for i in range(51)})
+    assert umh.removal_refused("nifty_500", previous, {f"S{i}" for i in range(150)}) is None
+    assert "nifty_500" in umh.removal_refused("nifty_500", previous, {f"S{i}" for i in range(151)})
+    assert umh.addition_refused("nifty_500", previous, {f"N{i}" for i in range(150)}) is None
+    assert "add 151 of its 500" in umh.addition_refused("nifty_500", previous, {f"N{i}" for i in range(151)})
 
 
 def test_a_short_nifty_500_download_keeps_the_committed_list():

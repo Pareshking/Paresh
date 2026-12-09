@@ -62,7 +62,8 @@ is NSE's exactly.
   2026) is recorded in `data/screener_pending_history.json` with the day it was
   first missed. It does not stop the night: every other stock is fetched and
   published, then the run fails at its last step, so the failure alert issue
-  opens, and the site names the stock under the header. Until 10 Oct one such
+  opens. The site names it under the header only if the ranking cannot score
+  it either (S296, 9 Dec 2026: the line reads the ranking, not this file). Until 10 Oct one such
   stock stopped the whole night, and no stock got 9 Oct (owner, 10 Oct:
   "continue, still alert"). A member that **had** history and lost it still
   stops the night (exit 3).

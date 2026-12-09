@@ -1,6 +1,6 @@
 name: App pack (R2)
 
-# S172 (b), owner 26 Nov 2026: "Stop commit and save everything in R2". The 37 job outputs the
+# S172 (b), owner 26 Nov 2026: "Stop commit and save everything in R2". The 36 job outputs the
 # pages read go to R2 as one dataset, app/pack (src/loaders/app_pack.py lists them). Step 1: the
 # jobs below still commit their files; after each one finishes, this job builds the pack from
 # main, publishes it when its bytes changed, and checks every file in R2's copy against main.

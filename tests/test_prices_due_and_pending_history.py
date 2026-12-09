@@ -77,18 +77,8 @@ def test_a_session_held_back_while_screener_publishes_is_not_missing(monkeypatch
 
 # ── New members Screener has not served ─────────────────────────────────────
 
-def test_pending_members_are_named_with_the_day_they_were_first_missed(tmp_path):
-    path = tmp_path / "pending.json"
-    path.write_text(json.dumps({"symbols": {"TRIVENIPT": "2026-10-10"}}))
-    text = components.pending_history_notice(path)
-    assert text == "No price history for new index member TRIVENIPT (since 10 Oct)"
-
-
-def test_no_pending_members_says_nothing(tmp_path):
-    path = tmp_path / "pending.json"
-    path.write_text(json.dumps({"symbols": {}}))
-    assert components.pending_history_notice(path) == ""
-    assert components.pending_history_notice(tmp_path / "absent.json") == ""
+# The header line that named these members went with S296 (9 Dec 2026): the header now names every member of the
+# selected system the ranking cannot score, TRIVENIPT's case included (tests/test_s296_site_notice.py).
 
 
 def test_the_pending_list_keeps_the_first_day_and_drops_served_members(tmp_path):

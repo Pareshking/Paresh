@@ -22,7 +22,7 @@ footers "naming the exchange only, no vendor names", which reconciles the two. N
 |---|---|---|---|---|---|---|
 | 0.1 | Skip links, brand "Paresh Patel", 11 page links (desktop) / menu popover (phone) | `#content` (skip target) | Navigation | `_PAGES` in app.py | app.py:1275-1289; components.py:212-266 | G7 open (the site's name is the owner's call) |
 | 0.2 | Prices pill "Prices · closes of 27 Nov" (amber "Late:" when a source is behind) | – | One date pill | `data_freshness()` | components.py:96-118 (`_status_pill_html`), :238 | Fine as the date line. It sits in the header, not over the headline (G1, partly) |
-| 0.3 | Stale / pending notices ("Late: …") | – | Alert line, shown only when there is a problem | `stale_prices_notice`, `pending_history_notice` | components.py:268-273 | Fine |
+| 0.3 | Stale / pending notices ("Late: …") | – | Alert line, shown only when there is a problem | `stale_prices_notice`; `site_notice.notice_html` since S296 (9 Dec 2026), in place of `pending_history_notice` | components.py `render_header_kpi_bar` | Fine |
 | 0.4 | Market line: "● Nifty Total Market 4.4% above its 200D EMA · Nifty Total Market 13,494 · Universe 750 · Above 50D EMA 353 (47%) · Near 52W high 374 (50%)" | – | A strip of 5 figures with no history | `regime_data`, `count_above_ema(rank_df)` | app.py:1341-1353; components.py:180-199 | **G2 open:** the whole phrase "Nifty Total Market 4.4% above its 200D EMA" is coloured (`.mkt-regime.mkt-up`, page.css:291). S237 G7: show the strip once, on Market, not on every page |
 
 ## 1. Screener (`/screener`)

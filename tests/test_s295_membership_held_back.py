@@ -1,7 +1,6 @@
-"""S295 (owner, 8 Dec 2026: "We should have 10% limit and clearly show on website top that data is not available for X
-stocks"). A change larger than an index's bound is held back: the history keeps the list before it, the committed list
+"""S295. A change larger than an index's bound is held back: the history keeps the list before it, the committed list
 is put back so today's ranking reads the same one, and the change is written under the history's `held_back` key for
-the notice at the top of every page. A person records it by naming NSE's notice in data/reference/membership_accepted.json."""
+the person who checks it. A person records it by naming NSE's notice in data/reference/membership_accepted.json."""
 import importlib.util
 import json
 import pathlib
@@ -10,7 +9,7 @@ from src.core import membership_history as mh
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 OLD = [f"S{i:03d}" for i in range(500)]
-REVIEW = OLD[60:] + [f"N{i:03d}" for i in range(60)]          # 60 out, 60 in: over the Nifty 500's 50
+REVIEW = OLD[160:] + [f"N{i:03d}" for i in range(160)]        # 160 out, 160 in: over the Nifty 500's 150
 
 
 def _script():
@@ -43,15 +42,15 @@ def _held(tmp_path):
     return json.loads((tmp_path / "membership_history.json").read_text())["held_back"]
 
 
-def test_a_change_over_the_bound_is_held_back_and_written_for_the_notice(tmp_path, monkeypatch, capsys):
+def test_a_change_over_the_bound_is_held_back_and_written_down(tmp_path, monkeypatch, capsys):
     committed = ("Symbol\n" + "\n".join(OLD) + "\n").encode()
     umh, hist, path = _setup(tmp_path, monkeypatch, committed=committed)
     assert _night(umh, monkeypatch, path, "2027-03-29", REVIEW) == ["nifty_500"]
     assert json.loads(hist.read_text())["indices"]["nifty_500"]["changes"] == []
     held = _held(tmp_path)["nifty_500"]
-    assert held["index"] == "NIFTY 500" and held["members"] == 500 and held["limit"] == 50
+    assert held["index"] == "NIFTY 500" and held["members"] == 500 and held["limit"] == 150
     assert held["first_refused"] == held["last_checked"] == "2027-03-29"
-    assert len(held["added"]) == 60 and len(held["removed"]) == 60 and held["added"][0] == "N000"
+    assert len(held["added"]) == 160 and len(held["removed"]) == 160 and held["added"][0] == "N000"
     assert path.read_bytes() == committed                       # today's ranking reads the list the history holds
     out = capsys.readouterr().out
     assert "put back" in out and "membership_accepted.json" in out
@@ -85,7 +84,7 @@ def test_a_change_accepted_with_nse_s_notice_is_recorded_over_the_bound(tmp_path
          "quote": "example", "accepted_by": "test"}]}))
     assert _night(umh, monkeypatch, path, "2027-03-30", REVIEW) == []
     event = json.loads(hist.read_text())["indices"]["nifty_500"]["changes"][-1]
-    assert event["date"] == "2027-03-30" and len(event["added"]) == 60 and len(event["removed"]) == 60
+    assert event["date"] == "2027-03-30" and len(event["added"]) == 160 and len(event["removed"]) == 160
     assert _held(tmp_path) == {}
     assert "membership_accepted.json accepts it" in capsys.readouterr().out
 
