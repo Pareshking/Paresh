@@ -119,5 +119,4 @@ all Actions minutes), and every session reads the docs above, so text and pushes
 - **Do not wait by polling.** Use the PR's events; re-read CI only when an event says it finished.
 - **Before adding a job, a schedule, a dataset or an R2 copy,** name who reads it. Nothing is written
   that nothing reads (S195 §4).
-- Open items: S199 (docs-only PRs skip the full validation), S200 (TODO trimmed), S201 (one living
-  handover), S202 (Production QA cadence).
+- Open item: S298 (TODO.md back under 40 KB; it was 303 KB on 9 Dec). S199-S202 are done (`docs/archive/TODO_DONE.md`).
