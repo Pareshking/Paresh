@@ -261,3 +261,55 @@ def test_the_monthly_workflow_freezes_the_loose_exit_books_without_failing_the_j
     assert "loose_exit loose_exit_skip5" in step and "--shadow" in step and '|| echo "::warning::Shadow record $BOOK' in step
     assert text.index("Freeze the skip-5 shadow record") < text.index("Freeze the loose-exit shadow records") \
         < text.index("Commit the ledger")
+
+
+# ── Rule-search candidates B and E (owner, 9 Dec 2026: "A"; TODO S292) ──
+
+_S292 = {"mid25": "mid|25|3x|EMA200|20%|monthly", "long20": "long|20|3x|EMA200|30%|drift"}
+# The settings a search label sets; the rest of a book is the live record's.
+_SEARCH_KEYS = ("config_weights", "top_n", "buffer_n", "ema_period", "high_pct", "stock_cap",
+                "hold_cap", "buy_size", "weight_reset_months")
+
+
+def _search_kwargs(label: str) -> dict:
+    import sys
+
+    research = str(ROOT / "scripts" / "research")
+    sys.path.insert(0, research)
+    try:
+        import candidates_check
+        import strategy_search
+        return strategy_search.kwargs(candidates_check.parse(label))
+    finally:
+        sys.path.remove(research)
+
+
+@pytest.mark.parametrize("key", sorted(_S292))
+def test_each_rule_search_book_runs_the_settings_its_search_label_names(key):
+    from src.engine.track_record import run_backtest_kwargs
+
+    want = _search_kwargs(_S292[key])
+    got = run_backtest_kwargs(SHADOWS[key].config)
+    for k in _SEARCH_KEYS:
+        assert got[k] == (tuple(want[k]) if k == "weight_reset_months" and want[k] else want[k]), (key, k)
+    assert SHADOWS[key].inception == pd.Period("2027-01", freq="M")
+    assert SHADOWS[key].breadth_rule is None
+    assert SHADOWS[key].ledger_path.name == f"track_record_shadow_{key}.json"
+
+
+def test_rule_search_books_change_only_their_search_settings():
+    live = TRACK_RECORD_CONFIG
+    changed = {k: {x for x, v in SHADOWS[k].config.items() if live.get(x, object()) != v} for k in _S292}
+    assert changed["mid25"] == {"config_weights", "top_n", "buffer_n", "ema_period",
+                                "hold_cap", "hold_cap_from", "buy_size", "weight_reset_months"}
+    assert changed["long20"] == {"config_weights", "buffer_n", "ema_period", "high_pct"}
+    # B resets every holding each month: no drift rule, so no forward-dated companions to drop.
+    assert all(SHADOWS["mid25"].config[k] is None
+               for k in ("hold_cap", "hold_cap_from", "buy_size", "weight_reset_months"))
+
+
+def test_the_monthly_job_freezes_the_rule_search_books_after_the_loose_exit_books():
+    text = (ROOT / ".github/workflows/monthly_track_record.yml").read_text(encoding="utf-8")
+    assert "for BOOK in mid25 long20; do" in text
+    assert text.index("Freeze the loose-exit shadow records") < text.index("Freeze the rule-search shadow records") \
+        < text.index("Commit the ledger")

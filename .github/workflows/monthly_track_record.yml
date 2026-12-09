@@ -232,6 +232,22 @@ jobs:
               || echo "::warning::Shadow record $BOOK freeze failed; the live records are unaffected."
           done
 
+      # Two more (owner, 9 Dec 2026, TODO S292): candidates B and E of the 7 Dec rule-set
+      # search, from the January 2027 book, never traded.
+      - name: Freeze the rule-search shadow records
+        env:
+          PYTHONPATH: .
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: |
+          for BOOK in mid25 long20; do
+            python scripts/update_track_record.py --shadow "$BOOK" \
+              || echo "::warning::Shadow record $BOOK freeze failed; the live records are unaffected."
+          done
+
       - name: Commit the ledger
         run: |
           # data/nse_prices/closes.parquet is not in git (.gitignore): it is published above.
