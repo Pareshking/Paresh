@@ -1,6 +1,6 @@
 """The app pack: the job outputs the pages read, as one R2 dataset (S172 (b), owner 26 Nov 2026).
 
-Owner, 26 Nov 2026: "Stop commit and save everything in R2". The 37 files below are written by
+Owner, 26 Nov 2026: "Stop commit and save everything in R2". The 36 files below are written by
 the nightly jobs and read by the pages. They travel to R2 as one zip, `app/pack`, with each
 file's SHA-256 in `pack.json` inside it. The app reads the pack once, checks every file against
 that list, and serves the files from it; a file the pack lacks, or a pack that cannot be read,
@@ -72,7 +72,6 @@ FILES: tuple[str, ...] = (
     "data/reference/screener_earnings.csv",
     "data/results_calendar.csv",
     "data/results_calendar_meta.json",
-    "data/screener_pending_history.json",
     "data/signal_tests.json",
 )
 _SET = frozenset(FILES)

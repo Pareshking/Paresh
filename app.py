@@ -1464,6 +1464,9 @@ render_header_kpi_bar(
     nav_pages=_PAGES,
     active_page=_nav,
     show_market=getattr(_nav, "title", "") != "Dashboard",
+    # The selected system's members, for the line naming those it cannot rank (S296).
+    members=data["idx_info"]["Symbol"].tolist() if data.get("idx_info") is not None else None,
+    rank_df=rank_df,
 )
 
 # The reader's watchlist lives in their browser; bring it into the session

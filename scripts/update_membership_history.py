@@ -4,9 +4,8 @@ An index whose update would remove, or add, more of it than its bound (MAX_REMOV
 (S264 C07-037; additions S295). For that index the script
 - prints a `::error::` line and records the other indices; it exits 0;
 - puts back the list the last commit holds, so today's ranking reads the same list as the history;
-- writes the change it held back under the history's `held_back` key, for the person who accepts it and for the notice
-  at the top of every page (S296, built once the owner approves its preview); the key is outside the freeze's hash
-  (nse_index_rebuild/freeze_history.frozen_view).
+- writes the change it held back under the history's `held_back` key, for the person who accepts it; the key is
+  outside the freeze's hash (nse_index_rebuild/freeze_history.frozen_view).
 
 A person records a held-back change once it is checked against NSE's notice, by adding it to
 data/reference/membership_accepted.json, under "accepted":
@@ -59,9 +58,9 @@ SIZES = {"nifty_1000": 1000}
 # 55 to 70), so the margin is wide; a list that is mostly not the record's is still refused. The Nifty 1000 has no
 # history yet (first list 22 Nov 2026): it takes the floor, as the Total Market's churn at its 750th name is about
 # what the 1000's is at its 1000th (an estimate, not measured). An index not named here takes the floor too.
-# The Nifty 500 is the one bound set tighter than that rule (owner, 8 Dec 2026: "We should have 10% limit"): 50 of
-# 500. Every review since 2016 fits (largest 33 of 500, 28 Mar 2024); a review the size of 1 Apr 2016's (75) is
-# held back until a person accepts it (S295); the notice at the top of every page names it meanwhile, once S296 is built.
+# The Nifty 500 takes the rule's 30% (150 of 500). It was 10% on 8-9 Dec 2026, a misreading of the owner's 8 Dec
+# "We should have 10% limit": the owner said on 9 Dec that the 10% is the share of the selected system with no price
+# history, shown at the top of every page (S296), and that a bound on index changes "can't be defined" in numbers.
 # The same share bounds the names one night adds (S295): a wider list served under an index's name (the Total
 # Market's 750 as the Nifty 500) holds every member, removes none and would be recorded as a mass entry. Every
 # change on file adds about as many as it removes (largest, the Nifty 500 on 1 Apr 2016: +76 / -75).
@@ -72,7 +71,7 @@ MAX_REMOVED_SHARE = {
     "nifty_smallcap_250": 0.35,
     "nifty_microcap_250": 0.60,
     "nifty_total_market": 0.20,
-    "nifty_500": 0.10,
+    "nifty_500": 0.30,
 }
 DEFAULT_MAX_REMOVED_SHARE = 0.20
 

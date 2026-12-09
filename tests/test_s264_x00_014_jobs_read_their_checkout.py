@@ -1,6 +1,6 @@
 """S264 X00-014: a job that commits files reads its own checkout, never the last published app pack.
 
-`app_pack.resolve` serves the pack's copy of 37 files whenever R2 keys are in the environment. A sync job's step
+`app_pack.resolve` serves the pack's copy of 36 files whenever R2 keys are in the environment. A sync job's step
 that holds the keys (to read the Screener store) so read the pack published after the previous night's commit, not
 the files the same job had just written. 4 Dec 2026 (daily_sync 47417548521): sync_data wrote a Smallcap 250 list
 without HEGRAPHITE and the membership record took it out, but the former-member rebuild read "751 unique stocks"

@@ -43,7 +43,8 @@ def _fresh(monkeypatch, tmp_path):
 
 
 def test_every_listed_file_is_committed_and_none_is_a_reference_table_or_ledger():
-    assert len(ap.FILES) == len(set(ap.FILES)) == 37
+    # 36 since S296 (9 Dec 2026) took out data/screener_pending_history.json: no page reads it now.
+    assert len(ap.FILES) == len(set(ap.FILES)) == 36
     for rel in ap.FILES:
         assert (ROOT / rel).is_file(), rel
         assert not rel.startswith("data/track_record"), rel

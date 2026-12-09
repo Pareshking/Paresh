@@ -15,7 +15,7 @@ from src.core.types import MarketRegime, RegimeData, SignalAlert
 from src.engine.momentum import NEAR_HIGH_GAP_PCT
 from src.core.ticks import is_tick_true
 from src.ui.page_titles import PAGE_TITLES
-from src.loaders.app_pack import resolve as _pack
+from src.ui import site_notice
 from src.core.logger import logger
 
 
@@ -169,6 +169,8 @@ def render_header_kpi_bar(
     nav_pages: list | None = None,
     active_page: object | None = None,
     show_market: bool = True,
+    members=None,
+    rank_df=None,
 ) -> None:
     """Top bar (brand, page links, data status, and responsive menu) and market line.
 
@@ -294,9 +296,12 @@ def render_header_kpi_bar(
     notice = stale_prices_notice()
     if notice:
         st.html(f'<div class="stale-notice" role="alert"><span class="warn-word">Late:</span> {html.escape(notice)}</div>')
-    pending = pending_history_notice()
-    if pending:
-        st.html(f'<div class="stale-notice stale-notice-info" role="status">{html.escape(pending)}</div>')
+    # The selected system's members the ranking cannot score for lack of prices (S296, owner 9 Dec 2026): a grey
+    # line naming them, the amber band from 10% of the system. It took the place of the line naming new index
+    # members Screener had no history for: such a member is now named only if NSE's closes cannot rank it either.
+    gaps = site_notice.notice_html(members, rank_df)
+    if gaps:
+        st.html(gaps)
     # The skip link's target sits in the same element, so it adds no block.
     st.html((market_html if show_market else status_row) + '<span id="content" class="skip-target" tabindex="-1"></span>')
 
@@ -483,34 +488,6 @@ def data_freshness() -> list[dict]:
             prices["stale"] = missing
             prices["due"] = due if missing else None
     return items
-
-
-def pending_history_notice(path=None) -> str:
-    """One line naming the index members Screener has no history for yet ("" when none).
-
-    Written by the nightly Screener sync (``data/screener_pending_history.json``),
-    which also fails its run while the list is non-empty.
-    """
-    import json
-    from datetime import date as _date
-    from pathlib import Path
-
-    from src.ui import formats as _fmt     # lazily: formats imports this module
-
-    target = Path(path) if path else Path(__file__).resolve().parents[2] / "data" / "screener_pending_history.json"
-    try:
-        pending = json.loads(Path(_pack(target)).read_text(encoding="utf-8")).get("symbols") or {}
-    except (OSError, ValueError, AttributeError):
-        return ""
-    if not pending:
-        return ""
-    parts = []
-    for sym, since in sorted(pending.items()):
-        try:
-            parts.append(f"{sym} (since {_fmt.date(_date.fromisoformat(str(since)), short=True)})")
-        except ValueError:
-            parts.append(str(sym))
-    return "No price history for new index member" + ("s " if len(parts) > 1 else " ") + ", ".join(parts)
 
 
 def stale_prices_notice() -> str:
