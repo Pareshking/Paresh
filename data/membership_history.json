@@ -17132,5 +17132,6 @@
         "evidence": "CONFIRMED_NSE_INCLEXCL_FILE: NSE IndexInclExcl.xls (sheet Nifty 500) lists 07-03-2012 Provogue (India) Ltd. Exclusion from Index; NSE corporate-action timing agrees (Provogue demerger ex-date 2012-03-07, per a blog post, secondary). NSE ticker is PROVOGE (corporate-actions feed)|2012-03-07"
       }
     ]
-  }
+  },
+  "held_back": {}
 }
