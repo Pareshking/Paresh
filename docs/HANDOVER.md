@@ -260,7 +260,7 @@ before 15:30 IST on 31 Dec (my first 5 Dec question on it was from a stale row; 
 feature rows wait until after launch.
 
 **This stream, in order** (owner, 7 Dec: "launch list only"):
-1. The dated checks above: S252's week (9 Dec 10:00 IST), S279's manifest (Fri 11 Dec 16:32 UTC), S287's unattended
+1. The dated checks above: S279's manifest (Fri 11 Dec 16:32 UTC), S287's unattended
    retention under the 250 cap (Sun 13 Dec), S137's 2027 holidays (15 Dec).
 2. S198 (e) PR 1 with S226 (the band on NSE's closes, Portfolio's exposure on NSE's sector), before rehearsal 1 (~18 Dec);
    then rehearsal 1.
