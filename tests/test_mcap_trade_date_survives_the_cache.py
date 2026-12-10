@@ -21,6 +21,9 @@ def cached_pr_file(tmp_path, monkeypatch):
 
     path = tmp_path / "mcap_nse.parquet"
     monkeypatch.setattr(mcap_loader, "MCAP_PR_FILE", str(path))
+    # No newer committed day: these tests are about the cache's own date, and the committed snapshot,
+    # which the nightly sync rewrites, is newer than their August cache (S302 would set the cache aside).
+    monkeypatch.setattr(mcap_loader, "_snapshot_as_of", lambda: "")
     return mcap_loader, path
 
 
