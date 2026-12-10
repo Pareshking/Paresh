@@ -9,9 +9,9 @@ name: Price sync catch-up (if the nightly run was missed)
 #   behind -> dispatch the Screener sync (the daily sync chains after it, as on a normal night)
 #   store current, daily sync not since -> dispatch the daily sync
 #   both current, or a Screener run already queued or running -> nothing; the run ends green
-# A Screener run dispatched from here does not chain the daily sync (GitHub starts no workflow_run for a run its
-# own token started), so that run starts the daily sync itself as its last step (S300); if that fails, the next
-# slot finds the store current and the daily sync not since, and dispatches it.
+# A run dispatched from here chains nothing (GitHub starts no workflow_run for a run its own token started), so
+# every writer starts what chains on it as its last step (S300, scripts/start_successors.sh); if the daily sync
+# does not start, the next slot finds the store current and the daily sync not since, and dispatches it.
 # Then every other file the pages read (S246 the index closes, S248 the rest; scripts/data_catchup.py and
 # src/core/datasets.py): a file behind what its source has published gets its writer dispatched once, when that
 # is safe, and from the 02:07 IST slot an issue (label scheduled-failure) names any file still behind.

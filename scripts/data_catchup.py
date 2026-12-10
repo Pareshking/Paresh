@@ -26,7 +26,7 @@ same for every dated file in `src/core/datasets.py`, run by `screener_catchup.ym
      reads as a session late) and from 15 Dec an issue asks for next year's list (5. below).
   3. The app pack (`app_pack.yml`, what the site serves from R2) is dispatched when a file it carries was
      committed after its last successful run started and nothing else was dispatched (each writer's run
-     starts it when it finishes).
+     starts it when it finishes: a run this job dispatched does so as its last step, S300).
   4. Issues (label `scheduled-failure`, one per file, titled "Data behind its rule: <name>"): opened or
      commented for a file still behind when the catch-up can do no more ("not published", "alert only") in any
      slot, and for one it dispatches from the 02:07 IST slot (or a run by hand); never while a run that may bring

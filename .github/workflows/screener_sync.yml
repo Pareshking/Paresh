@@ -48,7 +48,7 @@ concurrency:
 
 permissions:
   contents: write
-  actions: write   # S300: start the daily sync after a run the catch-up started (last step)
+  actions: write   # S300: the last step starts what chains on a run the catch-up started
 
 env:
   # This job commits files the app pack carries: read the checkout, not the last published pack (S264 X00-014).
@@ -345,14 +345,11 @@ jobs:
           print("Every current index member has Screener history.")
           PY
 
-      # S300 (10 Dec 2026): the daily sync chains on this run's success (workflow_run), but GitHub starts no
-      # workflow_run for a run its own token started. When the catch-up (screener_catchup.yml) dispatched this
-      # run, the chain never fired: on 10 Dec the Screener sync it started at 05:10 IST was green at 06:04 and
-      # no daily sync followed, so the site kept 8 Dec until the next catch-up slot. Such a run starts the daily
-      # sync itself, on the same success the chain requires; a scheduled run or one started by a person still
-      # chains as before, so this never starts a second one.
-      - name: Start the daily sync after a run the catch-up started
+      # S300: GitHub starts no workflow_run for a run its own token started, so after the catch-up dispatches
+      # this run nothing chained on it follows (10 Dec 2026). Such a run starts them itself, on the success the
+      # chain requires; a scheduled run or one a person started still chains as before.
+      - name: Start what chains on this run, after a run the catch-up started (S300)
         if: success() && github.event_name == 'workflow_dispatch' && github.triggering_actor == 'github-actions[bot]'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run daily_sync.yml --repo "$GITHUB_REPOSITORY" --ref main
+        run: bash scripts/start_successors.sh daily_sync.yml r2_observed_trading_sessions.yml app_pack.yml

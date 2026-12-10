@@ -2,7 +2,7 @@
 
 
 ## 2026-12-10
-- Night prices: when the catch-up has to start the Screener sync itself, the daily sync now follows it (S300). On 10 Dec the catch-up started the Screener sync at 05:10 IST and it finished at 06:04, but the daily sync never followed, because GitHub does not let a run started by its own token start the next one; the site stayed on 8 Dec's prices. Such a run now starts the daily sync itself.
+- Night prices: when the catch-up has to start the Screener sync itself, the jobs that follow it now run (S300). On 10 Dec the catch-up started the Screener sync at 05:10 IST and it finished at 06:04, but the daily sync never followed, because GitHub does not let a run started by its own token start the next one; the site stayed on 8 Dec's prices. The NSE index closes and FII/DII runs it started that night were also never packed for the site, so the Sectors page lost its index sections. Every job the catch-up can start now starts, when it succeeds, the jobs that would have followed it on a normal night: the app pack, and for the Screener sync the daily sync.
 - Dashboard, the top fifth split: each row's percentile counts the 12-month windows since 2010 strictly below today's, the one rule Market and Indices follow (S264 C09-028; owner, 4 Dec: "One rule: strictly higher"; 10 Dec, for this table: "A"). Today's own window no longer counts itself, so November's readings are 54th, 49th, 52nd and 29th, where they read 55th, 50th, 53rd and 29th. The note under the table reads "...the percentile counts windows of 12 months since then below today’s."
 
 ## 2026-12-09

@@ -1,39 +1,90 @@
-"""S300 (10 Dec 2026): a Screener sync the catch-up started starts the daily sync itself.
+"""S300 (10 Dec 2026): a writer the catch-up started starts what chains on it.
 
-GitHub starts no workflow_run for a run its own token started, so daily_sync.yml's chain on the Screener sync never
-fires after screener_catchup.yml dispatches it (10 Dec: green at 06:04 IST, no daily sync followed)."""
+GitHub starts no workflow_run for a run its own token started, so nothing chained on a writer follows when
+screener_catchup.yml dispatches it (10 Dec: the Screener sync, NSE indices and FII/DII runs it started were green;
+no daily sync and no app pack followed, and the Sectors page lost its index sections). Each writer's last step
+starts them itself; these tests keep its list equal to the workflow_run triggers that name the writer."""
 
 from pathlib import Path
 
 import yaml
 
+from src.core import datasets as ds
+
 ROOT = Path(__file__).resolve().parents[1]
 WF = ROOT / ".github" / "workflows"
+STEP = "Start what chains on this run, after a run the catch-up started (S300)"
+# The failure alert watches every workflow for its own reasons and has its own path for runs the bot started
+# (alert_green_scan); it is not part of a writer's chain.
+NOT_A_SUCCESSOR = {"scheduled_failure_alert.yml"}
 
 
-def _load(name):
-    return yaml.safe_load((WF / name).read_text(encoding="utf-8"))
+def _on(d):
+    return d.get(True) or d.get("on") or {}
 
 
-def test_a_run_the_catch_up_started_starts_the_daily_sync_last():
-    wf = _load("screener_sync.yml")
-    assert wf["permissions"]["actions"] == "write"
-    steps = wf["jobs"]["screener"]["steps"]
-    last = steps[-1]
-    assert last["name"] == "Start the daily sync after a run the catch-up started"
-    cond = last["if"]
-    # The chain's own condition (success) and only for a run GitHub's token started: a scheduled run or one a
-    # person started still chains through workflow_run, so this never starts a second daily sync.
-    assert cond.startswith("success()")
-    assert "github.event_name == 'workflow_dispatch'" in cond
-    assert "github.triggering_actor == 'github-actions[bot]'" in cond
-    assert "gh workflow run daily_sync.yml" in last["run"] and "--ref main" in last["run"]
-    assert last["env"]["GH_TOKEN"] == "${{ github.token }}"
+def _workflows():
+    return {p.name: yaml.safe_load(p.read_text(encoding="utf-8")) for p in sorted(WF.glob("*.yml"))}
 
 
-def test_the_daily_sync_still_chains_and_can_be_dispatched():
-    on = (lambda d: d.get(True) or d["on"])(_load("daily_sync.yml"))
-    assert on["workflow_run"]["workflows"] == ["Screener daily price sync (overnight)"]
-    assert "workflow_dispatch" in on
+def _chains():
+    """{writer file: {successor file, ...}} from the workflow_run triggers."""
+    wfs = _workflows()
+    by_name = {d["name"]: f for f, d in wfs.items()}
+    out: dict[str, set[str]] = {}
+    for f, d in wfs.items():
+        if f in NOT_A_SUCCESSOR:
+            continue
+        wr = _on(d).get("workflow_run") if isinstance(_on(d), dict) else None
+        for up in (wr or {}).get("workflows", []):
+            out.setdefault(by_name[up], set()).add(f)
+    return wfs, out
+
+
+def _step(d):
+    steps = next(iter(d["jobs"].values()))["steps"]
+    return steps[-1]
+
+
+def test_every_writer_starts_exactly_what_chains_on_it():
+    wfs, chains = _chains()
+    assert {"screener_sync.yml", "daily_sync.yml", "nse_indices.yml", "fii_dii.yml"} <= set(chains)
+    for writer, succ in chains.items():
+        d = wfs[writer]
+        assert len(d["jobs"]) == 1, writer
+        assert d["permissions"]["actions"] == "write", writer
+        last = _step(d)
+        assert last["name"] == STEP, writer
+        cond = last["if"]
+        # The chain's own condition (success), and only for a run GitHub's token started: a scheduled run or one a
+        # person started still chains through workflow_run, so this never starts a second run.
+        assert cond.startswith("success()"), writer
+        assert "github.event_name == 'workflow_dispatch'" in cond, writer
+        assert "github.triggering_actor == 'github-actions[bot]'" in cond, writer
+        assert last["env"]["GH_TOKEN"] == "${{ github.token }}", writer
+        cmd = last["run"].split()
+        assert cmd[:2] == ["bash", "scripts/start_successors.sh"], writer
+        specs = cmd[2:]
+        assert {s.split(":")[0] for s in specs} == succ, writer
+        for s in specs:
+            f, _, kv = s.partition(":")
+            want = ",".join(f"{k}={v}" for k, v in (ds.WRITERS[f].inputs if f in ds.WRITERS else ()))
+            assert kv == want, (writer, s)   # the long file starts only as a nightly build (S247 (e))
+            on = _on(wfs[f])
+            assert "workflow_dispatch" in on, (writer, f)
+
+
+def test_no_other_workflow_has_the_step():
+    wfs, chains = _chains()
+    for f in wfs:
+        if f not in chains:
+            assert STEP not in (WF / f).read_text(encoding="utf-8"), f
+
+
+def test_the_starter_dispatches_on_main_with_inputs():
+    sh = (ROOT / "scripts" / "start_successors.sh").read_text(encoding="utf-8")
+    assert "actions/workflows/$wf/dispatches" in sh and "-f ref=main" in sh
+    assert 'inputs[${kv%%=*}]=${kv#*=}' in sh
+    assert 'exit "$failed"' in sh
     catchup = (WF / "screener_catchup.yml").read_text(encoding="utf-8")
     assert "GH_TOKEN: ${{ github.token }}" in catchup and "gh workflow run screener_sync.yml" in catchup

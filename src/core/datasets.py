@@ -66,7 +66,7 @@ class Dataset:
 
 # Workflows that write the files below. The catch-up dispatches only those marked `dispatch`, and only the
 # most upstream one that is behind: a dispatched Screener sync starts the daily sync, which starts the long
-# file's nightly build, as on a normal night.
+# file's nightly build, as on a normal night (a dispatched run starts these itself, S300).
 WRITERS: dict[str, Writer] = {
     "screener_sync.yml": Writer(False, "the price step before this one decides it, from the published store (S221)",
                                 then=("daily_sync.yml",)),
