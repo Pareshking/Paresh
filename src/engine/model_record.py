@@ -9,6 +9,7 @@ import pandas as pd
 import streamlit as st
 
 from src.core.disk_memo import value_fingerprint
+from src.engine import freeze_bundle
 from src.engine.backtester import run_backtest
 from src.engine.corporate_actions import load_events
 from src.engine.extra_universe import SYSTEM_750, SYSTEM_1000, SYSTEM_NANO
@@ -275,6 +276,16 @@ def record_run_uncached(adj_close: pd.DataFrame, benchmark_close: pd.Series | No
     # The labels each book's cap reads, as the freeze passes them: today's, those in force before a recorded
     # TradingView change (S264 C10-047), and nano's NSE sector from the January 2027 book (S226).
     sector_map, sector_before = record_cap(prices.columns, system, cfg)
+    # The books the freeze stored (S185 phase 2, owner 10 Dec 2026: "B"): each is held as stored, so the
+    # month in progress forms from the book the record holds, as the freeze will strike it.
+    # Two stored books that disagree on a period are no pin at all: the pages fall back to the replay, as
+    # before phase 2, and the log says why; the freeze refuses on the same books (update_track_record.py).
+    try:
+        pinned = freeze_bundle.pins(freeze_bundle.load_books().get(system)) or None
+    except ValueError as exc:
+        from src.core.logger import logger
+        logger.warning("%s: stored books not held (%s)", system, exc)
+        pinned = None
     result = run_backtest(
         # The membership too (S233): it is passed as _membership, which the cache does not hash, so a
         # membership change with the same prices served the old run until a pull cleared the cache.
@@ -296,6 +307,7 @@ def record_run_uncached(adj_close: pd.DataFrame, benchmark_close: pd.Series | No
         # Portfolio history on the identical canonical book.
         history_start=start.start_time,
         _actions=events,
+        pinned_books=pinned,
     )
     result = result or {}
     if system == SYSTEM_1000 and result:

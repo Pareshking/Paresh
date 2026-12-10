@@ -162,7 +162,13 @@ def combined_history(h750: dict[str, Any] | None,
         if a is None or b is None:
             continue
         history, _ = record_snapshot(history, d, a | b)
-    return history if history.get("baseline") else None
+    if not history.get("baseline"):
+        return None
+    # Both timelines' ticker changes (S227). The members above are canonical already, so this moves no
+    # book; it lets a name stored under its old ticker (a book in data/record_books.json, S185 phase 2)
+    # find its prices, as it does in the Nano Cap timeline.
+    aliases = {**(h750.get("aliases") or {}), **(hnano.get("aliases") or {})}
+    return history | {"aliases": aliases} if aliases else history
 
 
 def membership_for(system: str) -> dict[str, Any] | None:

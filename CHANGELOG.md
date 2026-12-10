@@ -2,6 +2,7 @@
 
 
 ## 2026-12-10
+- Track record and Portfolio: each month's stored book is now held as stored, on the monthly freeze and on every page (S185 phase 2; owner, 10 Dec: "B", "Stop if new book moves", "Pin pages too"). The next month is formed from the book the record held, so a price restated after a freeze can no longer change the books of past months and move a later month that way. Only Nano Cap's pages change: from 1 Oct its book holds RPEL, as the frozen record did, not RATNAVEER. Its November reads −1.86%, the ledger's figure, and its model book is about 1.0% lower. The Nifty 750, Nifty 1000 and Combined pages are unchanged. The freeze still stops when a month with a stored book drifts. A drift in an earlier month (the 750's January to September 2026) now stops it only if the new month's book has moved from the one formed at the time.
 - Dashboard, the top fifth split: each row's percentile counts the 12-month windows since 2010 strictly below today's, the one rule Market and Indices follow (S264 C09-028; owner, 4 Dec: "One rule: strictly higher"; 10 Dec, for this table: "A"). Today's own window no longer counts itself, so November's readings are 54th, 49th, 52nd and 29th, where they read 55th, 50th, 53rd and 29th. The note under the table reads "...the percentile counts windows of 12 months since then below today’s."
 
 ## 2026-12-09

@@ -38,7 +38,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.core.config import BENCHMARK_SYMBOL  # noqa: E402
 from src.engine.backtester import run_backtest  # noqa: E402
 from src.engine.parity_audit import compare_monthly_ledger, load_accepted_drift  # noqa: E402
-from src.engine.parity_audit import freeze_refusal  # noqa: E402
+from src.engine.parity_audit import drift_a_new_book_can_clear, freeze_refusal, pins_refusal  # noqa: E402
 from src.engine.track_record import (  # noqa: E402
     BREADTH_INDEX,
     SHADOW_CASH_YIELD,
@@ -62,6 +62,7 @@ from src.engine.systems import unpriced_members  # noqa: E402,F401  (also read a
 from src.engine import membership as membership_mod  # noqa: E402
 from src.engine.membership import describe  # noqa: E402
 from src.engine import freeze_bundle  # noqa: E402
+from src.engine import rebalance_calendar  # noqa: E402
 from src.loaders import former_members, nse_prices, price_source  # noqa: E402
 from src.loaders import extra_universe_loader as xl  # noqa: E402
 from src.loaders.indices_loader import fetch_indices_data  # noqa: E402
@@ -210,6 +211,61 @@ def _archive_months(added, ledger, *, system_key, as_of, frame, benchmark, membe
                                freeze_revision=revision, screener_store_sha256=store_sha,
                                book=book_rows, force=force)
     return books
+
+
+def _bundle_bytes(system: str, month: str, archive_dir: str | None) -> bytes:
+    """A month's bundle: from the rehearsal's archive directory when it holds one, else R2's current revision."""
+    if archive_dir:
+        local = Path(archive_dir) / f"freeze_{system}_{month}.zip"
+        if local.exists():
+            return local.read_bytes()
+    return freeze_bundle.fetch(system, month)
+
+
+def _new_book_gate(refusal: str, parity: dict, result: dict, pinned: dict, added: list[str], *,
+                   system: str, archive_dir: str | None, fetch=None) -> str | None:
+    """None when every red month may be struck past, else the refusal, with why (S185 phase 2).
+
+    Owner, 10 Dec 2026: "Stop if new book moves". A drift in a month whose own book is not stored (the 750's
+    January to September 2026) is listed, and the new month is struck, when each book it is struck on that is not
+    stored is the book formed at the time: the one the month before's bundle forms when replayed (its live book,
+    formed at the signal before the freeze). A bundle that is missing, or that does not replay its own month to
+    the last digit, says nothing about the book formed then, so the freeze stops, as it did before.
+    """
+    tradebook = result.get("tradebook")
+    # A month with its own book stored (October 2026 on for the 750, every month of the other systems).
+    stored = {f"{rebalance_calendar.fill_book(pd.Timestamp(start)):%Y-%m}" for start in (pinned or {})}
+    drifted = drift_a_new_book_can_clear(parity, stored)
+    if drifted is None:
+        return refusal
+    today = freeze_bundle.held_books(result)
+    for month in sorted(added):
+        before = str(pd.Period(month, freq="M") - 1)
+        books = sorted({f"{rebalance_calendar.fill_book(pd.Timestamp(r['Period Start'])):%Y-%m}"
+                        for r in freeze_bundle.month_book(tradebook, month)
+                        if r["Period Start"] not in (pinned or {})})
+        if not books:
+            return f"{refusal}; {month}: today's run holds no book of it to compare with the one formed then"
+        if before in added:
+            return f"{refusal}; {month}: {before} is struck in the same run, so no bundle holds the book formed then"
+        try:
+            bundle = freeze_bundle.read((fetch or _bundle_bytes)(system, before, archive_dir))
+            got = freeze_bundle.replay(bundle)
+        except Exception as exc:  # noqa: BLE001 - any failure means the book formed then is not known
+            return f"{refusal}; {month}: the {before} bundle was not replayed ({type(exc).__name__}: {exc})"
+        want = bundle["meta"]["results"]
+        if any((got[n] is None) != (want.get(n) is None)
+               or (got[n] is not None and abs(got[n] - want[n]) > 1e-12) for n in ("strategy", "benchmark")):
+            return f"{refusal}; {month}: the {before} bundle does not replay its own month, so its books are not known"
+        for key in books:
+            moves = freeze_bundle.book_moves(today.get(key), got["books"].get(key))
+            if key not in today or key not in got["books"] or moves:
+                return (f"{refusal}; {month}: the {key} book moved since {before}'s freeze formed it ("
+                        + (", ".join(moves[:10]) if moves else "not formed by both runs") + ")")
+            print(f"→ {month}: the {key} book is the one {before}'s freeze formed ({len(today[key])} names)")
+    print(f"→ drift listed, not refused (S185 phase 2, owner 10 Dec 2026: \"Stop if new book moves\"): "
+          f"{', '.join(drifted)}; no book {', '.join(sorted(added))} is struck on has moved")
+    return None
 
 
 def main() -> int:
@@ -408,6 +464,20 @@ def main() -> int:
 
     # Every argument of this call goes into the month's evidence bundle (S185).
     run_kwargs = run_backtest_kwargs(cfg)
+    # Beside the ledger it describes (data/record_books.json for the scheduled job).
+    books_path = Path(ledger_file).with_name(freeze_bundle.BOOKS_PATH.name)
+    # S185 phase 2 (owner, 10 Dec 2026: "B"): every month with a stored book is held as stored, so the
+    # month being frozen forms from the book the record held, not from a replay of every month since
+    # inception. A --force rebuild re-strikes its months from the rule, so it takes no pin.
+    try:
+        pinned = {} if args.force else freeze_bundle.pins(
+            freeze_bundle.load_books(books_path).get(freeze_bundle.system_key(ledger_file)))
+    except ValueError as exc:
+        print(f"✗ refusing to freeze: {exc}")
+        return 1
+    run_kwargs["pinned_books"] = pinned or None
+    if pinned:
+        print(f"→ stored books held as stored (S185 phase 2): {', '.join(pinned)}")
     # The labels in force at each month's signal: today's, those before a recorded TradingView change (S264
     # C10-047; {} until the first), and nano's NSE sector from the January 2027 book (S226), earlier books kept
     # on the labels they were struck with (model_record.record_cap).
@@ -428,6 +498,9 @@ def main() -> int:
         return 1
 
     stats = result["stats"]
+    for day in stats.get("pins_changed", []):
+        print(f"  ! {day}: today's prices would pick another book than the one stored; the stored book stands")
+    pin_refusal = pins_refusal(stats)
     pit_from = stats.get("pit_from")
     print(f"→ survivorship-free rebalances: {stats.get('pit_periods', 0)} of "
           f"{stats.get('pit_periods', 0) + stats.get('current_universe_periods', 0)}"
@@ -491,7 +564,10 @@ def main() -> int:
     # with a frozen month the owner has not accepted. October 2026 was struck
     # on 3 Nov with September already drifting here, on a Screener store that
     # carried BSE closes (S89). A --force rebuild is the deliberate exception.
-    refusal = freeze_refusal(parity)
+    refusal = pin_refusal or freeze_refusal(parity)
+    if refusal and not pin_refusal and added and not args.force:
+        refusal = _new_book_gate(refusal, parity, result, pinned, added,
+                                 system=freeze_bundle.system_key(ledger_file), archive_dir=args.archive_dir)
     if refusal and added and not args.force:
         print(f"✗ refusing to freeze {', '.join(added)}: {refusal}")
         return 1
@@ -536,8 +612,6 @@ def main() -> int:
         print("→ dry run; nothing written")
         return 0
     books = None
-    # Beside the ledger it describes (data/record_books.json for the scheduled job).
-    books_path = Path(ledger_file).with_name(freeze_bundle.BOOKS_PATH.name)
     if added:
         # S185: no month is frozen without its evidence. The bundles are published
         # first; a failure writes nothing (no ledger, no book) and fails the step.

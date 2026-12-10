@@ -64,6 +64,16 @@ Build step 1 lists every input from the two workflows' steps. A missed input sho
 | 1 Jan 21:00 | the monthly_track_record steps: `update_track_record` for each system and shadow, then the replay | December frozen in all ten ledgers (750, nano, combined, 1000, shadow and the five shadow books), one bundle each, replay PASS on each bundle |
 | 2 Jan 09:00 | `momentum_health` (momentum_health.yml runs on days 2-6) and `precompute_systems`; then every page, the stock page included, four systems, at 412 and 1400 px (`rehearse_pages.mjs`, which waits out the Backtest's run; then `rehearse_ci.py`, CI's own page checks) | no Traceback, nan, page error or sideways drag; dates read "Jan 2027" |
 
+**S185 phase 2's gate (added 10 Dec; owner, 10 Dec: "Stop if new book moves").** The 1 Jan freeze holds the stored
+books, and rehearsal 1 tries the gate twice, on scratch ledgers in the sandbox. The sandbox has no R2, so the gate
+reads the November bundle from the run's `--archive-dir`. That bundle is built first, as on 10 Dec: November is
+struck on the data cut at 1 Dec into a scratch ledger without it, and its bundle is written locally. Then:
+- with a +1.00% drift added to a month with no stored book (the 750's February 2026), December freezes, and the
+  log lists the drift and names the December book as the one November's freeze formed;
+- with one December name's closes before 1 Dec raised 1.5x, the freeze refuses and names the names that moved.
+
+The local trial on 10 Dec (October and November, `TRACK_RECORD.md`, "Stored books") gave both results.
+
 **The effect of each change on the book.** "All on" is the real code. For each launch change, one run turns that change off and lists the names that differ from "all on":
 - S198 (e), the Ultra Nano rule;
 - #638's `window_rule_from`, after the owner's yes;

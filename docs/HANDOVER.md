@@ -226,7 +226,10 @@ The open items only. Each is typed in the session named.
      freeze about 1 Feb 2027, read 2 Feb (dated checks). The recorded D takes the live drift rule; left as recorded (0.1 point).
    - S129: done 9 Dec, no question: the before/after backtest of the ICICI/HEG aliases, run locally, moves no run
      (identical curves on 11 runs; the long file carries the same closes under both tickers).
-   - S185: phase 2.
+   - S185 phase 2: answered 10 Dec: "B" (now, before 24 Dec), the gate "Stop if new book moves", the pages
+     "Pin pages too". Built 10 Dec (TRACK_RECORD.md, "Stored books"). Only Nano's pages move: RPEL held from 1 Oct, the book
+     −1.0%. Rehearsal 1 injects a drift and a book move. Not checked locally: today's code on the real November
+     bundles (the PR's R2 replay step reads it).
    - S297's T-bill rate: no question, decided 24 Nov (S223 b, confirmed 27 Nov): a fixed 6.5%; it also sets the breadth
      shadow's cash yield, so a change would move frozen shadow months.
    - S209: the Dependabot secrets (until set, Dependabot PRs stay red). S232: your Streamlit log after 2 Dec.
