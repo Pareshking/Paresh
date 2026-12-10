@@ -1,10 +1,4 @@
 symbol,date,purpose,results,detail,source
-AFIL,2026-10-10,Fund Raising,0,To consider Fund Raising,held
-BSHSL,2026-10-10,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",held
-DMART,2026-10-10,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",held
-LCCINFOTEC,2026-10-10,Financial Results,1,LCC Infotech Limited has informed the Exchange about Board Meeting to be held on 10-Oct-2026 to inter-alia consider and approve the Unaudite,held
-PREMIERPOL,2026-10-10,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",held
-VIVIANA,2026-10-10,Fund Raising/Other business matters,0,To consider Fund Raising and other business matters,held
 ADROITIND,2026-10-12,Financial Results,1,Adroit Industries (India) Limited has informed the Exchange about Board Meeting to be held on 12-Oct-2026 to inter-alia consider and approve,held
 AGRITECH,2026-10-12,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",held
 ALKALI,2026-10-12,Financial Results/Other business matters,1,"To consider and approve the financial results for the period ended September 30, 2026 and other business matters",held
@@ -2629,12 +2623,14 @@ UPL,2026-12-08,Fund Raising,0,"Board Meeting Intimation for UPL Limited to be he
 ANSALAPI,2026-12-09,Fund Raising,0,To consider Fund Raising,held
 DCBBANK,2026-12-09,Fund Raising,0,"To consider and if thought fit, to approve the proposal for raising of funds by way of issue of eligible Securities of the Bank",held
 LEMERITE,2026-12-09,Fund Raising/Other business matters,0,To consider Fund Raising and other business matters,held
-AFSL,2026-12-10,Fund Raising,0,To consider Fund Raising,calendar
-GALAXYSURF,2026-12-10,Stock Split,0,To consider stock split of equity shares,calendar
-NAVKARURB,2026-12-10,Other business matters,0,Material Related Party Transaction,calendar
-ORICONENT,2026-12-10,Buyback,0,To consider buyback for equity shares,calendar
-PARIN,2026-12-10,Bonus,0,To consider bonus,calendar
-VIKASLIFE,2026-12-10,Financial Results/Other business matters,1,"To consider and approve the financial results for the period ended Jun 30, 2026 and other business matters",calendar
+AFSL,2026-12-10,Fund Raising,0,To consider Fund Raising,held
+GALAXYSURF,2026-12-10,Stock Split,0,To consider stock split of equity shares,held
+HDBFS,2026-12-10,Board meeting,0,HDB FINANCIAL SERVICES LTD has informed the Exchange about Board Meeting to be held on 10-Dec-2026 to consider Fund raising.,held
+NAVKARURB,2026-12-10,Other business matters,0,Material Related Party Transaction,held
+NDRINVIT,2026-12-10,Other business matters,0,To consider other business matters,held
+ORICONENT,2026-12-10,Buyback,0,To consider buyback for equity shares,held
+PARIN,2026-12-10,Bonus,0,To consider bonus,held
+VIKASLIFE,2026-12-10,Financial Results/Other business matters,1,"To consider and approve the financial results for the period ended Jun 30, 2026 and other business matters",held
 BANKINDIA,2026-12-11,Fund Raising,0,To consider Fund Raising,calendar
 HEGRAPHITE,2026-12-11,Other business matters,0,Intimation of Board Meeting to consider inter-alia the Employee Stock Option Plan 2026,calendar
 MIRZAINT,2026-12-11,Other business matters,0,To consider and approve the proposed restructuring of the Company's business through a Scheme of Arrangement.,calendar
@@ -2643,8 +2639,10 @@ NIITMTS,2026-12-11,Buyback,0,"A meeting of the Board of Directors (""the Board""
 PICCADIL,2026-12-11,Other business matters,0,"Prior Intimation regarding Board Meeting to consider and approve allotment of 44,114 equity shares of Rs.10/-each to the Eligible Employees/",calendar
 RMC,2026-12-11,Fund Raising/Other business matters,0,To consider Fund Raising and other business matters,calendar
 SUDARSHAN,2026-12-11,Other business matters,0,To consider other business matters,calendar
+PFOCUS,2026-12-12,Bonus/Other business matters,0,"Board Meeting Intimation for Notice of Board Meeting to be held on December 12, 2026",calendar
 GLOBAL,2026-12-14,Other business matters,0,To consider other business matters,calendar
 SHAH,2026-12-14,Stock Split/Other business matters,0,To consider Consolidation of equity shares and other business matters,calendar
+STCINDIA,2026-12-17,Other business matters,0,To consider other business matters,calendar
 INDIACEM,2027-01-16,Financial Results/Other business matters,1,"To consider and approve the financial results for the period ended December 31, 2026 and other business matters",calendar
 ULTRACEMCO,2027-01-18,Financial Results,1,"To consider and approve the financial results for the period ended December 31, 2026",calendar
 COFORGE,2027-01-22,Financial Results,1,"To consider and approve the financial results for the period ended December 31, 2026",calendar
