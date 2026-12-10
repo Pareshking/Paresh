@@ -363,15 +363,23 @@ def _run_checks(checks: dict[str, dict]) -> int | None:
     # book today's replay forms for that month. A month the owner accepted as
     # drifting is listed, not failed; a month with no stored book (frozen before
     # S185) is skipped. October 2026 would have read "AETHER replay, SKYGOLD stored".
+    # Since S185 phase 2 the replay holds each stored book, so a held book equals its stored one unless a
+    # name could not be held (pins_unmet); the replay's own report names each fill where today's prices
+    # would pick another book (pins_changed), counted against every stored month whose book holds it.
     stored_books = freeze_bundle.load_books().get("750", {})
     book_diffs = {m: d for m in sorted(stored_books)
                   if (d := freeze_bundle.book_differences(
                       stored_books[m].get("book", []),
                       freeze_bundle.month_book(res.get("tradebook"), m)))}
+    pin_stats = res.get("stats") or {}
+    changed = {m: days for m in sorted(stored_books)
+               if (days := sorted(d for d in pin_stats.get("pins_changed", [])
+                                  if d in {str(r.get("Period Start")) for r in stored_books[m].get("book", [])}))}
     accepted_months = {r["month"] for r in rep["rows"] if r["status"] == "accepted"}
-    failing = {m: d for m, d in book_diffs.items() if m not in accepted_months}
-    record("stored_books", None if not stored_books else not failing,
-           months=len(stored_books), differ=book_diffs,
+    failing = {m for m in set(book_diffs) | set(changed) if m not in accepted_months}
+    record("stored_books", None if not stored_books else not failing and not pin_stats.get("pins_unmet"),
+           months=len(stored_books), differ=book_diffs, changed=changed,
+           unmet=pin_stats.get("pins_unmet", []),
            **({"reason": "no month frozen with a stored book yet (S185 starts with November 2026)"}
               if not stored_books else {}))
 

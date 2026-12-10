@@ -166,12 +166,16 @@ def test_replay_uses_the_stored_defaults_and_an_old_bundle_its_arguments_only(mo
         fb.replay(bundle)
     assert seen["gap_returns_from"] == "2031-01-01"
     assert isinstance(seen["weight_reset_months"], tuple)          # passed as a tuple, restored as one
-    # A version 1 bundle stored no defaults: its arguments alone, the code's defaults for the rest.
-    old = {"run_backtest": {k: v for k, v in meta["run_backtest"].items()
-                            if k not in ("defaults", "tuple_defaults")}}
+    # A version 1 bundle stored no defaults: its arguments alone, the code's defaults for the rest, except a
+    # rule added since that would reach its months, replayed as the code ran before it (S185 phase 2).
+    old = {"as_of": meta["as_of"], "run_backtest": {k: v for k, v in meta["run_backtest"].items()
+                                                    if k not in ("defaults", "tuple_defaults")}}
+    after = (pd.Timestamp(meta["as_of"]) + pd.Timedelta(days=1)).strftime("%Y-%m-%d")
     assert fb.run_kwargs(old) == {**meta["run_backtest"]["kwargs"],
                                   **{k: tuple(meta["run_backtest"]["kwargs"][k])
-                                     for k in meta["run_backtest"]["tuple_kwargs"]}}
+                                     for k in meta["run_backtest"]["tuple_kwargs"]},
+                                  **{k: after for k in fb.AS_BEFORE_ADDED
+                                     if k not in meta["run_backtest"]["kwargs"]}}
 
 
 # ── C04-050: every percent-like column run_backtest returns has a stated unit ────────────────────

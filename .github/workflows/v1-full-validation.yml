@@ -128,6 +128,26 @@ jobs:
         if: ${{ steps.scope.outputs.light != 'true' }}
         run: python -m pytest -q -n 4 --dist worksteal
 
+      # S185 phase 2 (10 Dec 2026): the freeze strikes a month past an old drift only when the month before's
+      # bundle replays to the last digit under the code (scripts/update_track_record.py, _new_book_gate), and
+      # a freeze is otherwise the only place that replay runs. A pull request that changes the engine or the
+      # freeze replays each record's latest frozen month from R2 (five runs), so a change that breaks it is
+      # found on its PR, not on the 1st of a month.
+      - name: Replay each record's latest frozen month (a PR changing the engine or the freeze)
+        if: ${{ steps.scope.outputs.light != 'true' && github.event_name == 'pull_request' }}
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: |
+          if git diff --name-only HEAD^1 HEAD | grep -qE '^(src/engine/|scripts/(update_track_record|replay_frozen_month)\.py$)'; then
+            python scripts/replay_frozen_month.py --latest
+          else
+            echo "No engine or freeze change: no frozen month replayed."
+          fi
+
       - name: Compile application and source
         if: ${{ steps.scope.outputs.light != 'true' }}
         run: python -m compileall -q app.py src scripts

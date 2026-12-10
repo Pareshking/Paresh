@@ -226,9 +226,19 @@ The open items only. Each is typed in the session named.
      freeze about 1 Feb 2027, read 2 Feb (dated checks). The recorded D takes the live drift rule; left as recorded (0.1 point).
    - S129: done 9 Dec, no question: the before/after backtest of the ICICI/HEG aliases, run locally, moves no run
      (identical curves on 11 runs; the long file carries the same closes under both tickers).
-   - S185: phase 2.
+   - S185 phase 2: answered 10 Dec: "B" (now, before 24 Dec), the gate "Stop if new book moves", the pages
+     "Pin pages too". Built 10 Dec (TRACK_RECORD.md, "Stored books"). Only Nano's pages move: RPEL held from 1 Oct, the book
+     −1.0%. Rehearsal 1 injects a drift and a book move. The PR's first R2 replay failed the 750's and Nano's November
+     bundles (built before S211, replayed under its default); fixed in `freeze_bundle.AS_BEFORE_ADDED`, matched locally to
+     the last digit. Not checked locally: the fix on the real bundles (the PR's step reads them).
+   - S297, High Beta's 14 withheld sessions (Jul 2014): **filled 10 Dec (owner: "Yes")** from niftyindices.com, close only
+     (`data/reference/nse_index_replaced.csv`); the store keeps NSE's prints. The first index closes from a second source.
+     Next suggestion, not built: 12 Mar 2015 for every index from the same source (NSE's archive has no file that day).
    - S297's T-bill rate: no question, decided 24 Nov (S223 b, confirmed 27 Nov): a fixed 6.5%; it also sets the breadth
      shadow's cash yield, so a change would move frozen shadow months.
+   - S301 (10 Dec live fault): the site was at 8 Dec after a missed night; the daily sync was started by hand (owner: "Please update
+     everything, if required do manually") and the chain followed. S300 (#832, merged 10 Dec) covers the token half. Suggestion,
+     not built: a GitHub App token for the catch-up's runs (owner creates the app and two secrets), so its runs chain like a person's.
    - S209: the Dependabot secrets (until set, Dependabot PRs stay red). S232: your Streamlit log after 2 Dec.
    - S167 (d), SS and Kaggle as backup price sources; S237 G5, G7, G8; S156, S159 parked. After launch unless you say
      otherwise.

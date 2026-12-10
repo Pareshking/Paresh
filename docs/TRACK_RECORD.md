@@ -384,6 +384,55 @@ rebalance, or when the research defaults stop reproducing the account. A failure
 after a scheduled sync opens an issue. A failing `ledger_parity` after a vendor
 restatement is expected: the stored value stands until the owner decides to rebuild.
 
+### Stored books (S185 phase 2, 10 Dec 2026)
+
+Owner, 10 Dec 2026: "B" (build it before the 24 Dec freeze), the gate "Stop if new book moves", and the
+pages "Pin pages too".
+
+- **Held as stored.** Every period whose book is in `data/record_books.json` is held at its fill with the
+  stored names and weights. Today that is what the November 2026 freeze stored: the October and November
+  books of the 750, Combined and Nano, and the November book of the Nifty 1000 and the Recommendation
+  (`run_backtest(pinned_books=freeze_bundle.pins(...))`). The next month is formed from the book the record
+  held, not from a replay of every month since inception. A stored book that agrees with
+  today's rule changes nothing. A name or a day the run cannot meet is reported (`pins_unmet`, `pins_unused`),
+  and the freeze refuses on it (`parity_audit.pins_refusal`).
+- **The freeze and the pages.** The freeze holds the stored books (`--force` takes none: a rebuild strikes
+  its months again from the rule). So does every page's record run (`model_record`). Two stored copies of one
+  period that disagree hold neither: the freeze refuses, and the pages fall back to the rule and log it.
+- **What this does not stop.** It stops a restated price from changing the books of past months, so it can no
+  longer move a later month that way. It does not stop two other paths. A restated close inside the ~12-month
+  lookback still reaches a new month's scores. And the buy size reads the account since the last reset, so a
+  restated return can still shift the weights a little.
+- **The gate.** A drift in a month whose own book is stored (October 2026 on) stops the freeze, as before.
+  A drift in a month with no stored book (the 750's January to September 2026) is listed instead of refused
+  when each new book the month is struck on is the one formed at the time. That book comes from the month
+  before's bundle (its live book), replayed. The names and weights must agree (`freeze_bundle.book_moves`).
+  The freeze stops as before when any of these holds:
+  - the book has moved;
+  - the bundle is missing;
+  - the bundle does not replay its own month to 1e-12;
+  - the month before is struck in the same run.
+- **Measured 10 Dec** (local, nothing written to `data/`):
+  - The pages: the 750, the Nifty 1000 and Combined are unchanged. Nano's October book holds RPEL, which the
+    record held. The pages had picked RATNAVEER: before the 30 Nov signal a score reads the whole price frame,
+    and the pages gave Nano the app's whole frame where the freeze gives it the Nano list
+    (`DATA_CORRECTNESS.md`). Its November then reads −1.8551%, the ledger's figure, and the model book ends
+    1.0% lower (growth of ₹1: 0.9155, was 0.9248).
+  - The gate on real data: October struck on data cut at 2 Nov, then a November dry run with a +1.00% drift
+    added to February 2026. It listed the drift and would freeze November at +8.47% (the ledger's figure).
+    With GLAND's closes before 1 Oct raised 1.5x, it refused: "NAZARA in, GLAND out".
+  - December's book formed on data cut at 1 Dec equals today's, names and weights.
+- **CI.** A pull request that changes `src/engine/` or the freeze scripts replays each record's latest frozen
+  month from R2 under its own code (`replay_frozen_month.py --latest`). A change that breaks the bundles the
+  gate reads is found before the freeze. Its first run did (CI 48458088537): see "Bundles built before a rule".
+- **Bundles built before a rule.** The November 2026 bundles were built on 1-2 Dec and record no defaults.
+  A setting added since then is replayed as the code ran before it, not at today's default
+  (`freeze_bundle.AS_BEFORE_ADDED`: `window_rule_from`, S211, and `gap_returns_from`, S264 C04-031, both from
+  5 Dec). The rule date is the day after the bundle's last session, so every signal takes the old branch.
+  Without it the 750's and Nano's November replayed with S211's window on the 30 Sep signal (AKUMS for AVALON,
+  RATNAVEER for RPEL), and December's gate would have refused both. The replay prints each such line, on a
+  PASS too.
+
 ---
 
 ## 9. Shadow record: the Recommendation

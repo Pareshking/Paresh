@@ -46,7 +46,9 @@ from src.engine import rebalance_calendar
 
 # 2 (4 Dec 2026, S264 C04-046): run_backtest's own defaults are stored beside the arguments the freeze
 # passed. A version 1 bundle holds none and replays under the code's defaults of the day, as before.
-BUNDLE_VERSION = 2
+# 3 (10 Dec 2026, S185 phase 2): the stored books the run held (`pinned_books`, from `pins`) ride in the
+# arguments, so the replay holds them too. A version 2 bundle has none and replays unpinned, as it was struck.
+BUNDLE_VERSION = 3
 # run_backtest's arguments that are not settings: the cache key, the frame, and the data the bundle
 # holds itself (sector_map, sector_before, backtest_months and the underscore-named inputs).
 _NOT_SETTINGS = frozenset({"prices_hash", "sector_map", "sector_before", "backtest_months"})
@@ -230,15 +232,33 @@ def read(data: bytes) -> dict[str, Any]:
     }
 
 
+def _after_last_session(meta: dict[str, Any]) -> str:
+    """A rule date after the bundle's last session: every signal it holds takes the rule's legacy branch."""
+    return (pd.Timestamp(meta["as_of"]) + pd.Timedelta(days=1)).strftime("%Y-%m-%d")
+
+
+# The settings run_backtest gained after the first bundles were built (1 Dec 2026) whose default would change
+# a month frozen before them, each with the value that runs the code as it stood then. A bundle that records
+# neither the argument nor a default for one replays with that value, not today's default (S185 phase 2,
+# 10 Dec 2026: window_rule_from's default None applies S211's on-or-before window to every signal, so the
+# 750's and Nano's November bundles, built 1-2 Dec, replayed another 1 Oct book, AKUMS for AVALON and
+# RATNAVEER for RPEL). Both rules are forward-dated: before its date a signal takes the code it replaced.
+AS_BEFORE_ADDED = {
+    "window_rule_from": _after_last_session,   # S211, #812 (5 Dec 2026)
+    "gap_returns_from": _after_last_session,   # S264 C04-031, #796 (5 Dec 2026)
+}
+
+
 def run_kwargs(meta: dict[str, Any]) -> dict[str, Any]:
     """The stored run_backtest keyword arguments, with the tuples restored as passed: the
     defaults of the freeze day under the arguments the freeze passed. A version 1 bundle
-    stored no defaults, so the code's own apply to it, as they always did. A setting the
-    code no longer takes raises on replay rather than being dropped: the month would not
-    be replayed as it was struck."""
+    stored no defaults, so the code's own apply to it, except a rule added since that
+    would reach its months (AS_BEFORE_ADDED). A setting the code no longer takes raises on
+    replay rather than being dropped: the month would not be replayed as it was struck."""
     rb = meta["run_backtest"]
     kw = dict(rb.get("defaults") or {})
     kw.update(rb["kwargs"])
+    kw.update({name: before(meta) for name, before in AS_BEFORE_ADDED.items() if name not in kw})
     for name in (*rb.get("tuple_defaults", []), *rb.get("tuple_kwargs", [])):
         if isinstance(kw.get(name), list):
             kw[name] = tuple(kw[name])
@@ -252,13 +272,18 @@ def default_changes(meta: dict[str, Any]) -> list[str]:
     """
     rb = meta["run_backtest"]
     recorded = rb.get("defaults")
+    restored = [f"{name}: new since the freeze, replayed as the code ran before it ({before(meta)!r})"
+                for name, before in sorted(AS_BEFORE_ADDED.items())
+                if name not in rb["kwargs"] and name not in (recorded or {})]
     if recorded is None:
-        return ["the bundle records no defaults (built before 4 Dec 2026, S264 C04-046): the replay took today's"]
+        return ["the bundle records no defaults (built before 4 Dec 2026, S264 C04-046): the replay took today's",
+                *restored]
     today = _jsonable(run_defaults(rb["kwargs"]))
     lines = [f"{name}: frozen with {recorded[name]!r}, today's default is {today[name]!r}"
              for name in sorted(today) if name in recorded and recorded[name] != today[name]]
+    lines += restored
     lines += [f"{name}: new since the freeze, replayed with today's default {today[name]!r}"
-              for name in sorted(today) if name not in recorded]
+              for name in sorted(today) if name not in recorded and name not in AS_BEFORE_ADDED]
     lines += [f"{name}: frozen with {recorded[name]!r}, no longer a run_backtest argument"
               for name in sorted(recorded) if name not in today]
     return lines
@@ -303,7 +328,48 @@ def replay(bundle: dict[str, Any]) -> dict[str, Any]:
                    "benchmark": None if b is None else round(b, 6),
                    "alpha": None if s is None or b is None else round(s - b, 6)},
         "book": month_book(result.get("tradebook"), meta["month"]),
+        # Every book the run held or formed, the month after the bundle's included (S185 phase 2's gate).
+        "books": held_books(result),
     }
+
+
+def _named(symbols, weights) -> dict[str, float]:
+    return {str(s): float(w) / 100.0 for s, w in zip(symbols, weights)}
+
+
+def held_books(result: dict[str, Any] | None) -> dict[str, dict[str, float]]:
+    """Every book a run held or formed, by the book month it buys ("YYYY-MM"): {symbol: weight as a fraction}.
+
+    The books of the tradebook's periods (names bought or held), and the book formed at the last signal
+    (`live_book`, with `live_meta`'s fill), which a freeze at a month's start has formed but not yet run a
+    month on: the book the next month will be struck on (S185 phase 2: the gate compares it, owner 10 Dec 2026).
+    """
+    out: dict[str, dict[str, float]] = {}
+    tb = (result or {}).get("tradebook")
+    if tb is not None and len(tb) and {"Period Start", "Action", "Symbol", "Weight %"} <= set(tb.columns):
+        tb = tb.assign(**{"Period Start": pd.to_datetime(tb["Period Start"])})
+        held = tb[tb["Action"].astype(str).str.contains("BUY|HOLD")]
+        for start, rows in held.groupby("Period Start"):
+            out[f"{rebalance_calendar.fill_book(start):%Y-%m}"] = _named(rows["Symbol"], rows["Weight %"])
+    live = (result or {}).get("live_book")
+    fill = ((result or {}).get("live_meta") or {}).get("fill_date")
+    if fill is not None and live is not None and len(live) and {"Symbol", "Weight %"} <= set(live.columns):
+        out[f"{rebalance_calendar.fill_book(fill):%Y-%m}"] = _named(live["Symbol"], live["Weight %"])
+    return dict(sorted(out.items()))
+
+
+def book_moves(today: dict[str, float] | None, then: dict[str, float] | None, tol: float = 1e-9) -> list[str]:
+    """How a book formed today differs from the one formed then, one item each; empty when they are the same.
+
+    The same names, each at the same weight (within float noise): the owner's rule for the gate is "the
+    same book (names and weights)", 10 Dec 2026.
+    """
+    today, then = today or {}, then or {}
+    moves = [f"{s} in" for s in sorted(set(today) - set(then))]
+    moves += [f"{s} out" for s in sorted(set(then) - set(today))]
+    moves += [f"{s} {then[s] * 100:.4f}% -> {today[s] * 100:.4f}%" for s in sorted(set(today) & set(then))
+              if abs(today[s] - then[s]) > tol]
+    return moves
 
 
 def publish(data: bytes, *, system: str, month: str, code_sha: str, workdir: Path) -> str:
@@ -374,6 +440,38 @@ def add_book(books: dict[str, Any], *, system: str, month: str, as_of: str,
 def save_books(books: dict[str, Any], path: Path = BOOKS_PATH) -> None:
     Path(path).write_text(json.dumps(dict(sorted(books.items())), indent=1, sort_keys=True,
                                      default=str) + "\n", encoding="utf-8")
+
+
+def pins(system_books: dict[str, Any] | None) -> dict[str, dict[str, float]]:
+    """run_backtest's `pinned_books` from one system's stored books (S185 phase 2, owner 10 Dec 2026: "B").
+
+    {period start (the fill): {symbol: weight as a fraction}}, the names bought or held, each at its
+    stored "Weight %" / 100. A month's stored book holds the period in force on its first day as well
+    as its own, so a period can be stored twice (October's under November too): the copies must agree,
+    or this raises, naming the period, rather than pick one.
+    """
+    out: dict[str, dict[str, float]] = {}
+    seen_in: dict[str, str] = {}
+    for month, entry in sorted((system_books or {}).items()):
+        periods: dict[str, dict[str, float]] = {}
+        for row in (entry or {}).get("book") or []:
+            action = str(row.get("Action", ""))
+            if "BUY" in action or "HOLD" in action:
+                periods.setdefault(str(row["Period Start"]), {})[str(row["Symbol"])] = \
+                    float(row["Weight %"]) / 100.0
+        for start, book in periods.items():
+            if start in out and (set(out[start]) != set(book) or any(
+                    abs(out[start][s] - book[s]) > 1e-9 for s in book)):
+                raise ValueError(f"the stored books of {seen_in[start]} and {month} disagree on the "
+                                 f"period from {start}: no pin is taken from either")
+            out.setdefault(start, book)
+            seen_in.setdefault(start, month)
+    return dict(sorted(out.items()))
+
+
+def pins_digest(pinned: dict[str, dict[str, float]] | None) -> str:
+    """A short digest of `pins`' output, for a cache key that must change with the stored books."""
+    return _sha(json.dumps(pinned or {}, sort_keys=True).encode())[:16]
 
 
 def book_differences(stored: list[dict[str, Any]], replayed: list[dict[str, Any]]) -> dict[str, Any]:

@@ -254,6 +254,67 @@ SAME_COMPANY: dict[str, str] = {
 }
 
 
+def _resolve_pins(
+    pinned_books: dict[str, dict[str, float]] | None,
+    columns: pd.Index,
+    membership: dict[str, Any] | None,
+) -> tuple[dict[pd.Timestamp, dict[str, float]], list[str]]:
+    """The stored books (S185 phase 2) by fill date, each name under the ticker its prices are filed under now.
+
+    ``pinned_books``: {fill date "YYYY-MM-DD": {symbol: weight as a fraction}}, as
+    freeze_bundle.pins reads them from data/record_books.json. A stored name follows the
+    membership's ticker changes (``aliases``, as members_on(canonical=True) does), so a book that
+    held SHUKRAPHAR is held as SHUKRAMED once the prices are read under it (S227).
+    Returns (pins, unmet): unmet lists "YYYY-MM-DD SYMBOL" for each stored name the frame has
+    no prices for under any of its tickers. Such a name is left out of the pin.
+    """
+    if not pinned_books:
+        return {}, []
+    aliases = (membership or {}).get("aliases") or {}
+    cols = set(map(str, columns))
+    pins: dict[pd.Timestamp, dict[str, float]] = {}
+    unmet: list[str] = []
+    for day, book in pinned_books.items():
+        fill = pd.Timestamp(day).normalize()
+        names: dict[str, float] = {}
+        for symbol, weight in (book or {}).items():
+            s, seen = str(symbol), set()
+            while s in aliases and s not in seen and aliases[s].get("new_symbol"):
+                seen.add(s)
+                s = str(aliases[s]["new_symbol"])
+            if s not in cols and str(symbol) in cols:
+                s = str(symbol)
+            if s in cols:
+                names[s] = names.get(s, 0.0) + float(weight)
+            else:
+                unmet.append(f"{fill:%Y-%m-%d} {symbol}")
+        pins[fill] = names
+    return pins, sorted(unmet)
+
+
+def _pin_names(pin: dict[str, float], selected: list[str], ranked: pd.Series) -> list[str]:
+    """The stored book's names: the selection itself when it holds the same names (so a replay that
+    agrees with the stored book runs exactly as before), else in the day's rank order, unranked
+    names after it."""
+    if set(selected) == set(pin):
+        return list(selected)
+    order = {s: i for i, s in enumerate(ranked.index)}
+    return sorted(pin, key=lambda s: (order.get(s, len(order)), s))
+
+
+def _pin_weights(pin: dict[str, float], names: list[str], wts: pd.Series) -> pd.Series:
+    """The stored weights, unless the rule's own agree with them to 1e-9 (the stored figure is the
+    rule's x 100, read back from JSON): then the rule's, so an agreeing replay is unchanged."""
+    current = wts.reindex(sorted(set(wts.index) | set(pin))).fillna(0.0)
+    stored = pd.Series(pin, dtype=float).reindex(current.index).fillna(0.0)
+    if len(current) and float((current - stored).abs().max()) <= 1e-9:
+        return wts
+    out = pd.Series({s: float(pin[s]) for s in names}, dtype=float)
+    out.attrs.update(wts.attrs)
+    out.attrs["cash"] = max(0.0, 1.0 - float(out.sum()))
+    return out
+
+
 def _select_holdings(
     full_ranked: pd.Series,
     prev_holdings: Sequence[str],
@@ -1143,6 +1204,7 @@ def run_backtest(
     extra_gate: pd.DataFrame | None = None,
     extra_gate_mode: str = "both",
     fill_rule_from: str | None = rebalance_calendar.LAST_SESSION_FILL_FROM,
+    pinned_books: dict[str, dict[str, float]] | None = None,
 ) -> dict[str, Any] | None:
     """
     Executes a walk-forward momentum backtest with zero look-ahead bias and friction modeling.
@@ -1190,6 +1252,17 @@ def run_backtest(
     weight, and the buy amount becomes ``buy_size`` of the account then;
     between resets the ``buy_size`` rule applies. None keeps the yearly
     31 March base of ``buy_size`` alone.
+    ``pinned_books``: the track record's stored books (S185 phase 2, owner 10 Dec 2026: "B"),
+    {fill date "YYYY-MM-DD": {symbol: weight as a fraction}}. At a fill on one of those dates the
+    book is the stored one, names and weights, whatever today's ranking would pick, so each later
+    month forms from the book actually held, not from a replay of every month since inception
+    (a restated close that moved an old month's book can no longer reach a new one through the
+    buffer rule). Turnover and cost are still charged against the book as it stands. What a pin
+    cannot hold: the scores of a new month, which read today's closes. The run reports
+    ``stats["pins_applied"]`` (fill dates used), ``pins_changed`` (those where the stored book
+    differs from what the rule picks today), ``pins_unmet`` (stored names with no prices) and
+    ``pins_unused`` (stored fill dates that are not a fill of this run). None: no pin, as before.
+    Not underscore-named, so the cache key holds it.
     """
     if extra_gate_mode not in ("both", "entry", "exit"):
         raise ValueError(f"extra_gate_mode must be 'both', 'entry' or 'exit', not {extra_gate_mode!r}")
@@ -1226,6 +1299,10 @@ def run_backtest(
             common_as_of = min(pd.Timestamp(prices.index.max()), pd.Timestamp(benchmark_input.index.max()))
             prices = prices.loc[:common_as_of]
             benchmark_input = benchmark_input.loc[:common_as_of]
+
+    pins, pins_unmet = _resolve_pins(pinned_books, prices.columns, _membership)
+    pins_applied: list[str] = []
+    pins_changed: list[str] = []
 
 
     # Neutralise flagged corporate actions before anything reads a price. A
@@ -1528,6 +1605,14 @@ def run_backtest(
             sector_map=cap_map or None,
             max_per_sector=sector_slots(top_n, stock_cap, sector_cap) if cap_map else None,
         )
+        # A stored book (S185 phase 2) is the book this fill struck: held as stored.
+        pin = pins.get(prices.index[fwd_start].normalize()) if pins else None
+        if pin is not None:
+            pin_day = f"{prices.index[fwd_start]:%Y-%m-%d}"
+            pinned = _pin_names(pin, holdings, full_ranked)
+            if pinned != holdings:
+                pins_changed.append(pin_day)
+            holdings = pinned
 
         # ── Portfolio Weighting ──────────────────────────────────────────────
         wts = _compute_weights(
@@ -1574,6 +1659,12 @@ def run_backtest(
             else:
                 wts = _let_winners_run(wts, standing_weights, prev_holdings, hold_cap,
                                        cap_map or None, sector_cap)
+        if pin is not None:
+            pinned_wts = _pin_weights(pin, holdings, wts)
+            if pinned_wts is not wts and pin_day not in pins_changed:
+                pins_changed.append(pin_day)
+            wts = pinned_wts
+            pins_applied.append(pin_day)
         full_w, turnover_period, friction_drag = _step_portfolio_allocation(
             wts, standing_weights, prices.columns, cost_bps
         )
@@ -1996,6 +2087,14 @@ def run_backtest(
             sector_map=p_cap_map or None,
             max_per_sector=sector_slots(top_n, stock_cap, sector_cap) if p_cap_map else None,
         ) if not p_ranked.empty else []
+        # The month in progress is pinned the same way, should a stored book name its fill.
+        p_pin = pins.get(rebal_fill_dt.normalize()) if pins else None
+        if p_pin is not None:
+            p_pin_day = f"{rebal_fill_dt:%Y-%m-%d}"
+            p_pinned = _pin_names(p_pin, new_holdings, p_ranked)
+            if p_pinned != new_holdings:
+                pins_changed.append(p_pin_day)
+            new_holdings = p_pinned
         new_wts = _compute_weights(
             new_holdings, log_ret, rebal_idx, weight_method,
             sector_map=p_cap_map, stock_cap=stock_cap, sector_cap=sector_cap,
@@ -2018,6 +2117,12 @@ def run_backtest(
             else:
                 new_wts = _let_winners_run(new_wts, standing_p, prev_holdings, hold_cap,
                                            p_cap_map or None, sector_cap)
+        if p_pin is not None:
+            p_pinned_wts = _pin_weights(p_pin, new_holdings, new_wts)
+            if p_pinned_wts is not new_wts and p_pin_day not in pins_changed:
+                pins_changed.append(p_pin_day)
+            new_wts = p_pinned_wts
+            pins_applied.append(p_pin_day)
 
         sold = [s for s in prev_holdings if s not in new_holdings]
         bought = [s for s in new_holdings if s not in prev_holdings]
@@ -2398,5 +2503,10 @@ def run_backtest(
             monthly_df, prices, rebal_dates, _membership, pit_periods,
             current_universe_periods, actions_applied, scheme_neutralised_seen,
             has_benchmark=benchmark_level is not None,
-        )) | {"cap_cash_max": cap_cash_max},
+        )) | {"cap_cash_max": cap_cash_max,
+              # S185 phase 2: which stored books held, which differed from today's pick, and any not met.
+              "pins_applied": sorted(set(pins_applied)),
+              "pins_changed": sorted(set(pins_changed)),
+              "pins_unmet": pins_unmet,
+              "pins_unused": sorted(f"{d:%Y-%m-%d}" for d in pins if f"{d:%Y-%m-%d}" not in set(pins_applied))},
     }

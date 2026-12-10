@@ -258,6 +258,13 @@ therefore:
   reproducible is to **archive the store (or the record's frame) with each
   freeze** — not built; proposed as TODO S130.
 
+**Since then (S185).** From the November 2026 freeze, each frozen month keeps its evidence bundle on R2, and the
+bundle replays the month exactly. Phase 2 (10 Dec 2026, `TRACK_RECORD.md`, "Stored books") holds each stored book
+as stored, on the freeze and on the pages. A restated price can then no longer change the books of past months,
+so it cannot move a later month through them. It can still reach a new month's scores through the lookback. So a
+drift in a month with no stored book (January to September 2026) stops the freeze only when the new month's
+book has moved from the one formed at the time.
+
 **The 2010 History run is a separate question and will never match.** The History
 mode replaces the frame and the universe: prices come from the long file
 (`src/loaders/nse_long.py`, NSE's closes adjusted for splits, bonuses,

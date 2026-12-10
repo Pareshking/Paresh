@@ -4,6 +4,11 @@
     python scripts/replay_frozen_month.py --system 750 --month 2026-11
     python scripts/replay_frozen_month.py --bundle freeze_750_2026-11.zip
     python scripts/replay_frozen_month.py --frozen-since <git ref>
+    python scripts/replay_frozen_month.py --latest
+
+`--latest` replays each record's latest month frozen with a bundle (the V1 validation runs it on a pull
+request that changes the engine or the freeze, S185 phase 2: the freeze reads the book the month before
+formed from that bundle's replay, so a change that breaks the replay is found before a freeze, not at one).
 
 `--frozen-since` replays every month that gained a `freeze_revision` in any
 data/track_record*.json since that commit (the monthly workflow passes the
@@ -117,6 +122,31 @@ def frozen_since(ref: str, root: Path = ROOT) -> list[tuple[str, str]]:
     return out
 
 
+def latest_frozen(root: Path = ROOT) -> list[tuple[str, str]]:
+    """(system, month) for each ledger's latest month frozen with a bundle."""
+    out = []
+    for path in sorted((root / "data").glob("track_record*.json")):
+        months = sorted(_frozen(json.loads(path.read_text(encoding="utf-8"))))
+        if months:
+            out.append((freeze_bundle.system_key(path), months[-1]))
+    return out
+
+
+def _replay_all(months: list[tuple[str, str]], label: str) -> int:
+    if not months:
+        print(f"No month frozen {label}; nothing to replay.")
+        return 0
+    worst = 0
+    for system, month in months:
+        try:
+            worst = max(worst, _report(freeze_bundle.fetch(system, month)))
+        except Exception as exc:  # a missing or unreadable bundle is a failure, named
+            print(f"FAIL  {system} {month}: bundle not read from R2 ({exc})")
+            worst = 1
+    print(f"Replayed {len(months)} month(s): {'all pass' if worst == 0 else 'FAILURES above'}")
+    return worst
+
+
 def _report(data: bytes) -> int:
     system = freeze_bundle.read(data)["meta"]["system"]
     path = _ledger_path(system)
@@ -131,6 +161,10 @@ def _report(data: bytes) -> int:
         return 1
     print(f"PASS  {meta['system']} {meta['month']}: strategy {meta['results']['strategy']:+.6%}, "
           f"{book_sizes(meta['book'])} replay exactly from its bundle")
+    # A rule added after the bundle was built is replayed as the code ran before it (S185 phase 2): say so.
+    for line in freeze_bundle.default_changes(meta):
+        if "replayed as the code ran before it" in line:
+            print(f"      {line}")
     return 0
 
 
@@ -167,27 +201,18 @@ def main() -> int:
     ap.add_argument("--bundle", type=Path, help="a local bundle instead of R2's")
     ap.add_argument("--frozen-since", metavar="REF",
                     help="replay every month frozen since this git commit")
+    ap.add_argument("--latest", action="store_true", help="replay each record's latest frozen month")
     args = ap.parse_args()
     if args.frozen_since:
-        months = frozen_since(args.frozen_since)
-        if not months:
-            print(f"No month frozen since {args.frozen_since}; nothing to replay.")
-            return 0
-        worst = 0
-        for system, month in months:
-            try:
-                worst = max(worst, _report(freeze_bundle.fetch(system, month)))
-            except Exception as exc:  # a missing or unreadable bundle is a failure, named
-                print(f"FAIL  {system} {month}: bundle not read from R2 ({exc})")
-                worst = 1
-        print(f"Replayed {len(months)} month(s): {'all pass' if worst == 0 else 'FAILURES above'}")
-        return worst
+        return _replay_all(frozen_since(args.frozen_since), f"since {args.frozen_since}")
+    if args.latest:
+        return _replay_all(latest_frozen(), "with a bundle")
     if args.bundle:
         data = args.bundle.read_bytes()
     elif args.system and args.month:
         data = freeze_bundle.fetch(args.system, args.month)
     else:
-        ap.error("give --bundle, --system and --month, or --frozen-since")
+        ap.error("give --bundle, --system and --month, --frozen-since or --latest")
     return _report(data)
 
 if __name__ == "__main__":
