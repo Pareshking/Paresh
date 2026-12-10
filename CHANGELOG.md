@@ -1,6 +1,9 @@
 # Changelog
 
 
+## 2026-12-10
+- Dashboard, the top fifth split: each row's percentile counts the 12-month windows since 2010 strictly below today's, the one rule Market and Indices follow (S264 C09-028; owner, 4 Dec: "One rule: strictly higher"; 10 Dec, for this table: "A"). Today's own window no longer counts itself, so November's readings are 54th, 49th, 52nd and 29th, where they read 55th, 50th, 53rd and 29th. The note under the table reads "...the percentile counts windows of 12 months since then below today’s."
+
 ## 2026-12-09
 - Portfolio and Backtest: two more shadow systems are named, recorded from the January 2027 book and never traded (S292; owner, 9 Dec: "A"): "Mid lookback, 25 names" (lookback weights 0/25/50/25/0, keep while in the top 75, 200D EMA, every holding back to its target each month) and "Long lookback, 20 names" (lookback weights 0/0/30/30/40, keep while in the top 60, 200D EMA, buy only within 30% of the 52-week high). They are candidates B and E of the 7 Dec rule-set search, ahead of the record after tax on the history they were picked from (20.3% and 21.6% a year against 15.6%), so a smaller lead is expected live. The ranks, the model book and every record keep the live rules.
 - Night prices: the catch-up that starts the Screener sync and the daily sync when GitHub is late now checks every 3 hours, not at 23:07 and 02:07 IST only (S252; owner, 9 Dec: "Catch-up every 3 hours"). In the week of 2-8 Dec GitHub started the two night checks a median 5-6 hours late and the site had the night's prices by 06:00 IST on 2 of 5 nights; now one check starts within 3 hours after the close settles at 22:30 IST, however late GitHub runs. A check that finds nothing to do ends in under a minute.

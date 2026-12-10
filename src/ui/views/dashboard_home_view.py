@@ -845,7 +845,7 @@ def split_parts(split: dict | None) -> list:
                 "momentum series: correlation 0.84 over sums of 12 months, finished months Feb 2010 to Dec 2025.",
                 "The top 50 above ranks 51–100 says the very top of the ranking still carries the signal. The shaded band "
                 "is the middle half of the top 50’s months since " f"{since:%b %Y}" "; the percentile counts windows of 12 months "
-                " since then at or below today’s.",
+                " since then below today’s.",
                 ["Month"] + [r["label"] for r in rows],
                 [[f"{m:%b %Y}"] + [sg(r["series"].get(m)) if pd.notna(r["series"].get(m)) else "–" for r in rows]
                  for m in list(t["series"].index[::-1])] if t is not None else [])]
