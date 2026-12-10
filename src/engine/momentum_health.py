@@ -30,6 +30,7 @@ import pandas as pd
 
 from src.core.config import DEFAULT_LOOKBACK_WEIGHTS
 
+from src.engine import metrics
 from src.engine.rank_history import snapshots
 
 TOP_FRACTION = 0.2
@@ -187,7 +188,8 @@ SPLIT_ROWS = (("top50", "Top 50", "nifty500"), ("d2", "Ranks 51–100", "nifty50
 def top_fifth_split(spreads: pd.DataFrame | None) -> dict | None:
     """Each row's 12-month return less its benchmark's, both compounded over the same 12 months (the gap between two
     12-month returns a reader can check, as `docs/MOMENTUM_HEALTH.md` sets out), to the last month and to the month
-    before, with the share of 12-month windows since 2010 at or below today's. None without two years of months."""
+    before, with the share of 12-month windows since 2010 strictly below today's (`metrics.percentile`, the site's one
+    rule, S264 C09-028; today's own window ties and counts for neither side). None without two years of months."""
     if spreads is None or not {"month", "top", "nifty500"} <= set(spreads.columns):
         return None
     d = spreads.copy()
@@ -210,5 +212,5 @@ def top_fifth_split(spreads: pd.DataFrame | None) -> dict | None:
         hist = pd.Series(gap.to_numpy(), index=pd.PeriodIndex(d.loc[gap.index, "month"].astype(str), freq="M")
                          .to_timestamp(how="end").normalize())
         rows.append({"label": label, "col": col, "now": float(gap.iloc[-1]), "ago": float(gap.iloc[-2]),
-                     "pct": float((gap <= gap.iloc[-1]).mean() * 100), "reference": bench == "bottom", "series": hist})
+                     "pct": metrics.percentile(gap, gap.iloc[-1]), "reference": bench == "bottom", "series": hist})
     return {"month": str(d["month"].iloc[-1]), "first": str(d["month"].iloc[0]), "rows": rows} if rows else None

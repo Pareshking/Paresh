@@ -43,3 +43,14 @@ def test_split_head_colours_the_figure_only():
 
 def test_no_data_no_section():
     assert v.split_parts(None) == [] and mh.top_fifth_split(None) is None
+
+
+def test_split_percentile_is_strictly_below():
+    """One rule for percentiles (owner, 4 Dec 2026: "One rule: strictly higher"; 10 Dec, for this table: "A"): today's
+    own window ties with itself and counts for neither side, so the highest reading on record is not the 100th."""
+    d = _spreads()
+    d["top"] = np.arange(len(d), dtype=float) / 10        # the top fifth's lead rises every month: today is the record
+    d["nifty500"] = 0.0
+    r = next(x for x in mh.top_fifth_split(d)["rows"] if x["col"] == "top")
+    below = (r["series"] < r["now"]).sum()
+    assert below == len(r["series"]) - 1 and r["pct"] == below / len(r["series"]) * 100 < 100

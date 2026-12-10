@@ -185,9 +185,10 @@ The open items only. Each is typed in the session named.
    - **S264 4 Dec evening batch (after the freeze, owner 4 Dec: "Can't it be done today"), decided by rule, owner to confirm:**
     C09-028's long Nifty 500 heading words its larger side ("lower than on 62% of days", read "higher than on 38%");
     K01-003, a manual long-price build publishes past a failed Screener step check only with `steps_override` set to a
-    reason, which goes to the run's summary. Open questions, not changed: Indices' approved S203 template says "at or
-    above", and the Dashboard's momentum split reads "at or below"; both count ties one way, against the owner's "One
-    rule: strictly higher" (4 Dec). Change them to the one rule? Their wording is an approved template, so it is yours.
+    reason, which goes to the run's summary. The two templates that counted ties one way are
+    answered: Indices' percentile already reads "the share of days ... with a lower P/E" (strictly below), and the
+    Dashboard's top-fifth split counts strictly below from 10 Dec, its sentence "...windows of 12 months since then below
+    today's" (owner, 10 Dec: "A"; November's readings 54th, 49th, 52nd and 29th, where they read 55th, 50th, 53rd, 29th).
   - **S270 (3 Dec), decided by rule, owner to confirm:** Backtest's month-so-far sentence reads "December so far, to 2 Dec 2026, the latest day published in NSE’s long price file, is not in the table: ..." (S164's rule words; the long file can end a session before the page on an evening). Market's long breadth chart adds the sessions after the file from today's prices, by the file's own rule (no wording change).
    - **S271 (3 Dec), decided by rule, owner to confirm:** the alert scan (three times a day) now names a failed catch-up run on its "Scheduled workflow failing" issue, or opens one, once per run. Nothing else alerted on such a run while an issue was open. It also reads past a run that never ran (skipped, or cancelled in the queue), as the watchdog does. Reversal: drop `unreported_failure` (and `ran`) from `scripts/alert_green_scan.py`.
    - **S273 (4 Dec), decided by rule, owner to confirm** (the owner's phone screenshot of Configuration, 4 Dec: "Many items in the list ... shows sync is having issue"; PAGE_DESIGN §3, owner 20 Nov). Before → after:
@@ -223,9 +224,11 @@ The open items only. Each is typed in the session named.
 7. **Open questions the 9 Dec cross-check found** (each in its TODO row):
    - S292: answered 9 Dec ("A"): B and E recorded from the January 2027 book, built 9 Dec (TRACK_RECORD.md §13); first
      freeze about 1 Feb 2027, read 2 Feb (dated checks). The recorded D takes the live drift rule; left as recorded (0.1 point).
-   - S129: run the ICICI/HEG before/after backtest (a CI run with R2 keys) or drop it.
+   - S129: done 9 Dec, no question: the before/after backtest of the ICICI/HEG aliases, run locally, moves no run
+     (identical curves on 11 runs; the long file carries the same closes under both tickers).
    - S185: phase 2.
-   - S297: RBI's 91-day T-bill yield for the Sharpe and Sortino rate instead of the fixed 6.5% (moves Backtest figures).
+   - S297's T-bill rate: no question, decided 24 Nov (S223 b, confirmed 27 Nov): a fixed 6.5%; it also sets the breadth
+     shadow's cash yield, so a change would move frozen shadow months.
    - S209: the Dependabot secrets (until set, Dependabot PRs stay red). S232: your Streamlit log after 2 Dec.
    - S167 (d), SS and Kaggle as backup price sources; S237 G5, G7, G8; S156, S159 parked. After launch unless you say
      otherwise.
