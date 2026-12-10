@@ -142,7 +142,8 @@ def test_the_monthly_workflow_lets_the_refusal_fail_the_job():
     freeze = steps[names.index("Freeze newly closed months")]
     assert freeze["run"].strip() == "python scripts/update_track_record.py"   # no `|| echo`
     later = steps[names.index("Freeze newly closed months") + 1:]
-    assert all("if" not in s for s in later)   # a refusal skips the other freezes and the commit
+    # a refusal skips the other freezes and the commit; the S300 step runs on success alone
+    assert all("if" not in s or s["if"].startswith("success()") for s in later)
 
 
 # ── (b) the Screener publication decision ────────────────────────────────────

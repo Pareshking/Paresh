@@ -42,6 +42,10 @@ def test_a_new_run_starts_with_no_failures(cache):
 def test_the_daily_sync_fails_last_on_a_noted_failure():
     path = os.path.join(os.path.dirname(__file__), "..", ".github", "workflows", "daily_sync.yml")
     steps = yaml.safe_load(open(path))["jobs"]["sync"]["steps"]
+    # S300: only the step that starts what chains on a catch-up run comes after, and it runs on success alone.
+    if steps[-1]["name"].endswith("(S300)"):
+        assert steps[-1]["if"].startswith("success()")
+        steps = steps[:-1]
     last = steps[-1]
     assert last["name"] == "Fail when a ranking was not precomputed"
     assert sync_data.PRECOMPUTE_FAILURES in last["run"] and "exit 1" in last["run"]
