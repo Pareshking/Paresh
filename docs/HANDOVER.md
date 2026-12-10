@@ -236,6 +236,9 @@ The open items only. Each is typed in the session named.
      Next suggestion, not built: 12 Mar 2015 for every index from the same source (NSE's archive has no file that day).
    - S297's T-bill rate: no question, decided 24 Nov (S223 b, confirmed 27 Nov): a fixed 6.5%; it also sets the breadth
      shadow's cash yield, so a change would move frozen shadow months.
+   - S301 (10 Dec live fault): the site was at 8 Dec after a missed night; the daily sync was started by hand (owner: "Please update
+     everything, if required do manually") and the chain followed. S300 (#832, merged 10 Dec) covers the token half. Suggestion,
+     not built: a GitHub App token for the catch-up's runs (owner creates the app and two secrets), so its runs chain like a person's.
    - S209: the Dependabot secrets (until set, Dependabot PRs stay red). S232: your Streamlit log after 2 Dec.
    - S167 (d), SS and Kaggle as backup price sources; S237 G5, G7, G8; S156, S159 parked. After launch unless you say
      otherwise.

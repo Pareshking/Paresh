@@ -53,6 +53,7 @@ on:
 
 permissions:
   contents: write
+  actions: write   # S300: the last step starts what chains on a run the catch-up started
 
 # One scheduled slot, the chained night run, and catch-up dispatches. They must not overlap:
 # both write the same rotating price cache and both commit to main, and a
@@ -508,3 +509,12 @@ jobs:
             exit 1
           fi
           echo "Every ranking was precomputed."
+
+      # S300: GitHub starts no workflow_run for a run its own token started, so after the catch-up dispatches
+      # this run nothing chained on it follows (10 Dec 2026). Such a run starts them itself, on the success the
+      # chain requires; a scheduled run or one a person started still chains as before.
+      - name: Start what chains on this run, after a run the catch-up started (S300)
+        if: success() && github.event_name == 'workflow_dispatch' && github.triggering_actor == 'github-actions[bot]'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/start_successors.sh nse_long_prices.yml:nightly=yes canonical_parity.yml app_pack.yml
