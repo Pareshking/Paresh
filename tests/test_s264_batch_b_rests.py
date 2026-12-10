@@ -80,7 +80,7 @@ def _meta(kwargs: dict, defaults: dict | None) -> dict:
     rb = {"kwargs": kwargs, "tuple_kwargs": []}
     if defaults is not None:
         rb["defaults"], rb["tuple_defaults"] = defaults, []
-    return {"run_backtest": rb, "code_sha": "f" * 40}
+    return {"run_backtest": rb, "code_sha": "f" * 40, "as_of": "2026-12-01"}
 
 
 def test_c12_024_the_defaults_a_freeze_leaves_to_the_code_are_named():
@@ -114,7 +114,8 @@ def test_c12_024_an_old_bundle_says_it_replayed_on_todays_defaults():
     from src.engine import freeze_bundle as fb
 
     meta = _meta({}, None)
-    assert fb.run_kwargs(meta) == {}
+    # Today's defaults, except a rule added since the bundle, replayed as the code ran before it (S185 phase 2).
+    assert fb.run_kwargs(meta) == {name: "2026-12-02" for name in fb.AS_BEFORE_ADDED}
     assert "records no defaults" in fb.default_changes(meta)[0]
 
 
