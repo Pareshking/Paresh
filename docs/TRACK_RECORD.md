@@ -414,15 +414,24 @@ pages "Pin pages too".
   - the month before is struck in the same run.
 - **Measured 10 Dec** (local, nothing written to `data/`):
   - The pages: the 750, the Nifty 1000 and Combined are unchanged. Nano's October book holds RPEL, which the
-    record held, where today's prices pick RATNAVEER. Its November then reads −1.8551%, the ledger's figure,
-    and the model book ends 1.0% lower (growth of ₹1: 0.9155, was 0.9248).
+    record held. The pages had picked RATNAVEER: before the 30 Nov signal a score reads the whole price frame,
+    and the pages gave Nano the app's whole frame where the freeze gives it the Nano list
+    (`DATA_CORRECTNESS.md`). Its November then reads −1.8551%, the ledger's figure, and the model book ends
+    1.0% lower (growth of ₹1: 0.9155, was 0.9248).
   - The gate on real data: October struck on data cut at 2 Nov, then a November dry run with a +1.00% drift
     added to February 2026. It listed the drift and would freeze November at +8.47% (the ledger's figure).
     With GLAND's closes before 1 Oct raised 1.5x, it refused: "NAZARA in, GLAND out".
   - December's book formed on data cut at 1 Dec equals today's, names and weights.
 - **CI.** A pull request that changes `src/engine/` or the freeze scripts replays each record's latest frozen
   month from R2 under its own code (`replay_frozen_month.py --latest`). A change that breaks the bundles the
-  gate reads is found before the freeze.
+  gate reads is found before the freeze. Its first run did (CI 48458088537): see "Bundles built before a rule".
+- **Bundles built before a rule.** The November 2026 bundles were built on 1-2 Dec and record no defaults.
+  A setting added since then is replayed as the code ran before it, not at today's default
+  (`freeze_bundle.AS_BEFORE_ADDED`: `window_rule_from`, S211, and `gap_returns_from`, S264 C04-031, both from
+  5 Dec). The rule date is the day after the bundle's last session, so every signal takes the old branch.
+  Without it the 750's and Nano's November replayed with S211's window on the 30 Sep signal (AKUMS for AVALON,
+  RATNAVEER for RPEL), and December's gate would have refused both. The replay prints each such line, on a
+  PASS too.
 
 ---
 

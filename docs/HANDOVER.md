@@ -228,8 +228,13 @@ The open items only. Each is typed in the session named.
      (identical curves on 11 runs; the long file carries the same closes under both tickers).
    - S185 phase 2: answered 10 Dec: "B" (now, before 24 Dec), the gate "Stop if new book moves", the pages
      "Pin pages too". Built 10 Dec (TRACK_RECORD.md, "Stored books"). Only Nano's pages move: RPEL held from 1 Oct, the book
-     −1.0%. Rehearsal 1 injects a drift and a book move. Not checked locally: today's code on the real November
-     bundles (the PR's R2 replay step reads it).
+     −1.0%. Rehearsal 1 injects a drift and a book move. The PR's first R2 replay failed the 750's and Nano's November
+     bundles (built before S211, replayed under its default); fixed in `freeze_bundle.AS_BEFORE_ADDED`, matched locally to
+     the last digit. Not checked locally: the fix on the real bundles (the PR's step reads them).
+   - S297, High Beta's 14 withheld sessions (Jul 2014), suggestion for the owner: niftyindices.com, the index provider,
+     holds their closes, each twice NSE's printed figure to a paisa (read 10 Dec). They could be filled as a correction naming
+     that source, closing the three-week hole on the Indices page; or stay left out (owner, 8 Dec: "A"). Cost: the first
+     close taken from a second source for an index. Recommend filling; nothing built until the owner chooses.
    - S297's T-bill rate: no question, decided 24 Nov (S223 b, confirmed 27 Nov): a fixed 6.5%; it also sets the breadth
      shadow's cash yield, so a change would move frozen shadow months.
    - S209: the Dependabot secrets (until set, Dependabot PRs stay red). S232: your Streamlit log after 2 Dec.

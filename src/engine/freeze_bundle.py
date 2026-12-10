@@ -232,15 +232,33 @@ def read(data: bytes) -> dict[str, Any]:
     }
 
 
+def _after_last_session(meta: dict[str, Any]) -> str:
+    """A rule date after the bundle's last session: every signal it holds takes the rule's legacy branch."""
+    return (pd.Timestamp(meta["as_of"]) + pd.Timedelta(days=1)).strftime("%Y-%m-%d")
+
+
+# The settings run_backtest gained after the first bundles were built (1 Dec 2026) whose default would change
+# a month frozen before them, each with the value that runs the code as it stood then. A bundle that records
+# neither the argument nor a default for one replays with that value, not today's default (S185 phase 2,
+# 10 Dec 2026: window_rule_from's default None applies S211's on-or-before window to every signal, so the
+# 750's and Nano's November bundles, built 1-2 Dec, replayed another 1 Oct book, AKUMS for AVALON and
+# RATNAVEER for RPEL). Both rules are forward-dated: before its date a signal takes the code it replaced.
+AS_BEFORE_ADDED = {
+    "window_rule_from": _after_last_session,   # S211, #812 (5 Dec 2026)
+    "gap_returns_from": _after_last_session,   # S264 C04-031, #796 (5 Dec 2026)
+}
+
+
 def run_kwargs(meta: dict[str, Any]) -> dict[str, Any]:
     """The stored run_backtest keyword arguments, with the tuples restored as passed: the
     defaults of the freeze day under the arguments the freeze passed. A version 1 bundle
-    stored no defaults, so the code's own apply to it, as they always did. A setting the
-    code no longer takes raises on replay rather than being dropped: the month would not
-    be replayed as it was struck."""
+    stored no defaults, so the code's own apply to it, except a rule added since that
+    would reach its months (AS_BEFORE_ADDED). A setting the code no longer takes raises on
+    replay rather than being dropped: the month would not be replayed as it was struck."""
     rb = meta["run_backtest"]
     kw = dict(rb.get("defaults") or {})
     kw.update(rb["kwargs"])
+    kw.update({name: before(meta) for name, before in AS_BEFORE_ADDED.items() if name not in kw})
     for name in (*rb.get("tuple_defaults", []), *rb.get("tuple_kwargs", [])):
         if isinstance(kw.get(name), list):
             kw[name] = tuple(kw[name])
@@ -254,13 +272,18 @@ def default_changes(meta: dict[str, Any]) -> list[str]:
     """
     rb = meta["run_backtest"]
     recorded = rb.get("defaults")
+    restored = [f"{name}: new since the freeze, replayed as the code ran before it ({before(meta)!r})"
+                for name, before in sorted(AS_BEFORE_ADDED.items())
+                if name not in rb["kwargs"] and name not in (recorded or {})]
     if recorded is None:
-        return ["the bundle records no defaults (built before 4 Dec 2026, S264 C04-046): the replay took today's"]
+        return ["the bundle records no defaults (built before 4 Dec 2026, S264 C04-046): the replay took today's",
+                *restored]
     today = _jsonable(run_defaults(rb["kwargs"]))
     lines = [f"{name}: frozen with {recorded[name]!r}, today's default is {today[name]!r}"
              for name in sorted(today) if name in recorded and recorded[name] != today[name]]
+    lines += restored
     lines += [f"{name}: new since the freeze, replayed with today's default {today[name]!r}"
-              for name in sorted(today) if name not in recorded]
+              for name in sorted(today) if name not in recorded and name not in AS_BEFORE_ADDED]
     lines += [f"{name}: frozen with {recorded[name]!r}, no longer a run_backtest argument"
               for name in sorted(recorded) if name not in today]
     return lines

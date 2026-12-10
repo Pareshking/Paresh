@@ -452,3 +452,51 @@ def test_a_pull_request_that_changes_the_engine_replays_the_latest_frozen_months
         assert not re.search(rx, path), path
     replay_line = next(ln for ln in step["run"].splitlines() if "replay_frozen_month.py" in ln)
     assert "||" not in replay_line  # a failed replay fails the run
+
+
+# ── a bundle built before a forward-dated rule replays as the code ran before it ─────────────────────────────────
+
+def test_a_bundle_without_a_rule_added_since_replays_it_as_the_code_ran_before_it():
+    """The 750's and Nano's November bundles (built 1-2 Dec 2026) hold no window_rule_from: today's default None
+    applied S211's window to their 30 Sep signal and replayed another 1 Oct book (CI run 48458088537)."""
+    kwargs = {k: v for k, v in KW.items() if k not in fb.AS_BEFORE_ADDED}
+    v1 = {"as_of": "2026-12-01", "run_backtest": {"kwargs": kwargs}}
+    kw = fb.run_kwargs(v1)
+    assert kw["window_rule_from"] == kw["gap_returns_from"] == "2026-12-02"
+    lines = fb.default_changes(v1)
+    assert lines[0].startswith("the bundle records no defaults")
+    assert "window_rule_from: new since the freeze, replayed as the code ran before it ('2026-12-02')" in lines
+    # A bundle that records the rule keeps it: passed (the record's, from 5 Dec) or stored among its defaults.
+    assert fb.run_kwargs({"as_of": "2026-12-01", "run_backtest": {"kwargs": KW}})["window_rule_from"] \
+        == KW["window_rule_from"]
+    v2 = {"as_of": "2026-12-01", "run_backtest": {
+        "kwargs": kwargs, "defaults": {"window_rule_from": None, "gap_returns_from": "2026-12-01"}}}
+    assert fb.run_kwargs(v2)["window_rule_from"] is None
+    assert not any("ran before it" in line for line in fb.default_changes(v2))
+
+
+def test_the_restored_rule_date_puts_every_signal_on_the_legacy_branch(frame, bench):
+    """A date after the bundle's last session is the code before the rule: the run equals one whose rule starts
+    decades later."""
+    after = fb.run_kwargs({"as_of": f"{frame.index[-1]:%Y-%m-%d}", "run_backtest": {
+        "kwargs": {k: v for k, v in KW.items() if k not in fb.AS_BEFORE_ADDED}}})
+    common = dict(sector_map={}, _benchmark_close=bench, backtest_months=12, _membership=None, _actions=[])
+    restored = bt.run_backtest("s185_rule_restored", frame, **after, **common)
+    never = bt.run_backtest("s185_rule_never", frame, **dict(after, window_rule_from="2099-01-01",
+                                                               gap_returns_from="2099-01-01"), **common)
+    pd.testing.assert_series_equal(restored["equity_curve"], never["equity_curve"])
+    pd.testing.assert_frame_equal(restored["tradebook"], never["tradebook"])
+
+
+def test_a_pass_names_each_rule_replayed_as_before(monkeypatch, capsys):
+    from tests.test_freeze_bundle import _load_script
+
+    mod = _load_script("replay_frozen_month")
+    meta = {"system": "nano", "month": "2026-11", "as_of": "2026-12-01", "results": {"strategy": -0.018551},
+            "book": [], "run_backtest": {"kwargs": {k: v for k, v in KW.items() if k not in fb.AS_BEFORE_ADDED}}}
+    monkeypatch.setattr(mod.freeze_bundle, "read", lambda data: {"meta": meta})
+    monkeypatch.setattr(mod, "check", lambda data, **k: [])
+    assert mod._report(b"bundle") == 0
+    out = capsys.readouterr().out
+    assert "PASS  nano 2026-11" in out
+    assert "window_rule_from: new since the freeze, replayed as the code ran before it ('2026-12-02')" in out

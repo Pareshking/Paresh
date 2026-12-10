@@ -161,6 +161,10 @@ def _report(data: bytes) -> int:
         return 1
     print(f"PASS  {meta['system']} {meta['month']}: strategy {meta['results']['strategy']:+.6%}, "
           f"{book_sizes(meta['book'])} replay exactly from its bundle")
+    # A rule added after the bundle was built is replayed as the code ran before it (S185 phase 2): say so.
+    for line in freeze_bundle.default_changes(meta):
+        if "replayed as the code ran before it" in line:
+            print(f"      {line}")
     return 0
 
 
