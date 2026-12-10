@@ -231,10 +231,9 @@ The open items only. Each is typed in the session named.
      −1.0%. Rehearsal 1 injects a drift and a book move. The PR's first R2 replay failed the 750's and Nano's November
      bundles (built before S211, replayed under its default); fixed in `freeze_bundle.AS_BEFORE_ADDED`, matched locally to
      the last digit. Not checked locally: the fix on the real bundles (the PR's step reads them).
-   - S297, High Beta's 14 withheld sessions (Jul 2014), suggestion for the owner: niftyindices.com, the index provider,
-     holds their closes, each twice NSE's printed figure to a paisa (read 10 Dec). They could be filled as a correction naming
-     that source, closing the three-week hole on the Indices page; or stay left out (owner, 8 Dec: "A"). Cost: the first
-     close taken from a second source for an index. Recommend filling; nothing built until the owner chooses.
+   - S297, High Beta's 14 withheld sessions (Jul 2014): **filled 10 Dec (owner: "Yes")** from niftyindices.com, close only
+     (`data/reference/nse_index_replaced.csv`); the store keeps NSE's prints. The first index closes from a second source.
+     Next suggestion, not built: 12 Mar 2015 for every index from the same source (NSE's archive has no file that day).
    - S297's T-bill rate: no question, decided 24 Nov (S223 b, confirmed 27 Nov): a fixed 6.5%; it also sets the breadth
      shadow's cash yield, so a change would move frozen shadow months.
    - S209: the Dependabot secrets (until set, Dependabot PRs stay red). S232: your Streamlit log after 2 Dec.

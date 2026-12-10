@@ -71,6 +71,7 @@ change, from a clone with that history; do not edit by hand. What each dataset m
 | `data/reference/nse_index_corrections.csv` | 1 | date, name_raw, close, name_correct, evidence | `date` 2013-02-08 to 2013-02-08 | pull requests only (1 in 60 days; kept by hand) |
 | `data/reference/nse_index_groups.csv` | 169 | key, group, name |  | pull requests only (2 in 60 days; kept by hand) |
 | `data/reference/nse_index_missing_sessions.csv` | 12 | date, derivable, evidence | `date` 2013-10-09 to 2016-06-20 | pull requests only (1 in 60 days; kept by hand) |
+| `data/reference/nse_index_replaced.csv` | 14 | key, date, close, source, evidence | `date` 2014-07-14 to 2014-08-01 | pull requests only (S297, 10 Dec 2026; kept by hand) |
 | `data/reference/nse_index_withheld.csv` | 1 | key, first, last, evidence |  | not changed in 60 days (daily_sync stage all of `data/`) |
 | `data/reference/nse_sector_index_map.csv` | 37 | sector, index_key, role, reason |  | pull requests only (1 in 60 days; kept by hand) |
 | `data/reference/screener_earnings.csv` | 768 | quarter, quarter_end, index, measure, value_pct, members, size, used, complete, scope, unclassified, as_of | `quarter_end` 2024-09-30 to 2026-09-30 | screener_earnings (2 commits); also 5 by pull request |

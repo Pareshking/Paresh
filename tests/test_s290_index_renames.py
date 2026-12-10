@@ -135,7 +135,8 @@ def test_a_withheld_row_the_frozen_history_still_holds_is_named_removed(tmp_path
     keys = {"nifty_high_beta_50"}
     held = tmp_path / "h.parquet"
     ni.compact(store, keys, withheld_path=tmp_path / "none.csv").to_parquet(held, index=False)
-    got = ni.unfrozen_changes(store, history=held)
+    # Without a replacement table (S297 fills these days from niftyindices.com).
+    got = ni.unfrozen_changes(store, history=held, replaced_path=tmp_path / "none.csv")
     assert sorted((f"{d:%Y-%m-%d}", w) for d, _, w in got.itertuples(index=False)) == [
         ("2014-07-14", "removed"), ("2014-08-01", "removed")]
 

@@ -24,7 +24,10 @@ re-keys the rows already stored under the old name on the next run (`rekey`, S29
 
 Rows NSE printed at the wrong level stay in the store as NSE printed them; the app's
 copy leaves out the stretches named in `data/reference/nse_index_withheld.csv`, each
-with its evidence (High Beta 50, 14 Jul - 1 Aug 2014, at half its level; S290).
+with its evidence (High Beta 50, 14 Jul - 1 Aug 2014, at half its level; S290). A
+withheld day a second source prints is filled from `data/reference/nse_index_replaced.csv`,
+close only, with its source and evidence (High Beta's 14 days from niftyindices.com, the
+index provider's own history; S297, owner 10 Dec 2026: "Yes").
 """
 from __future__ import annotations
 
@@ -48,6 +51,9 @@ GROUPS = Path(__file__).resolve().parents[2] / "data" / "reference" / "nse_index
 # Rows NSE printed wrong that the app's copy leaves out, by key and date range, with their
 # evidence. The store keeps them as NSE printed them (S290: High Beta 50, Jul 2014).
 WITHHELD = Path(__file__).resolve().parents[2] / "data" / "reference" / "nse_index_withheld.csv"
+# Closes for withheld days from a second source, with the source and evidence (S297). A row
+# fills only a day the withheld table lists; P/E, P/B and yield stay empty on those days.
+REPLACED = Path(__file__).resolve().parents[2] / "data" / "reference" / "nse_index_replaced.csv"
 # The app's copy (the store is in R2): stock indices only, the columns pages read.
 # History is frozen in one parquet; the nightly job appends later sessions to a
 # small CSV, so the repository grows by a few KB a night, not megabytes.
@@ -141,6 +147,43 @@ def drop_withheld(rows: pd.DataFrame, path: Path | None = None) -> pd.DataFrame:
     for r in w.itertuples():
         out |= (rows["key"] == r.key) & rows["date"].between(r.first, r.last)
     return rows[~out]
+
+
+def replaced(path: Path | None = None, withheld_path: Path | None = None) -> pd.DataFrame:
+    """key, date, close, source, evidence: closes for withheld days from a second source (S297).
+    Only rows on a day the withheld table lists are kept: a replacement never overrides a row
+    NSE printed and nobody withheld."""
+    p = REPLACED if path is None else path
+    if not p.exists():
+        return pd.DataFrame(columns=["key", "date", "close", "source", "evidence"])
+    t = pd.read_csv(p, dtype={"key": str, "source": str, "evidence": str})
+    t = t.assign(date=pd.to_datetime(t["date"]), close=t["close"].astype("float64"))
+    w = withheld(withheld_path)
+    inside = pd.Series(False, index=t.index)
+    for r in w.itertuples():
+        inside |= (t["key"] == r.key) & t["date"].between(r.first, r.last)
+    return t[inside].reset_index(drop=True)
+
+
+def add_replaced(rows: pd.DataFrame, path: Path | None = None, withheld_path: Path | None = None) -> pd.DataFrame:
+    """`rows` (app-copy columns) with the replacement closes in place, for the keys `rows`
+    holds and inside each key's first and last day there (a series is never extended): any
+    row on a replaced day is dropped and the replacement added, close only, not derived.
+    Running it twice gives the same frame (a history frozen with the rows in it)."""
+    t = replaced(path, withheld_path)
+    if t.empty or rows.empty:
+        return rows
+    span = rows.groupby("key")["date"].agg(["min", "max"])
+    t = t[t["key"].isin(span.index)]
+    t = t[t["date"].between(t["key"].map(span["min"]), t["key"].map(span["max"]))]
+    if t.empty:
+        return rows
+    pairs = pd.MultiIndex.from_frame(t[["date", "key"]])
+    keep = rows[~pd.MultiIndex.from_frame(rows[["date", "key"]]).isin(pairs)]
+    add = t[["date", "key", "close"]].assign(pe=np.nan, pb=np.nan, div_yield=np.nan, derived=False)
+    out = pd.concat([keep, add[[c for c in rows.columns if c in add.columns]]], ignore_index=True)
+    out["derived"] = out["derived"].astype(bool)
+    return out.sort_values(["date", "key"]).reset_index(drop=True)
 
 
 def apply_corrections(rows: pd.DataFrame, path: Path | None = None) -> pd.DataFrame:
@@ -372,15 +415,18 @@ def stock_index_keys(path: Path | None = None) -> set[str]:
     return set(g.loc[g["group"] != "not a stock index", "key"])
 
 
-def compact(store: pd.DataFrame, keys: set[str] | None = None, withheld_path: Path | None = None) -> pd.DataFrame:
+def compact(store: pd.DataFrame, keys: set[str] | None = None, withheld_path: Path | None = None,
+            replaced_path: Path | None = None) -> pd.DataFrame:
     """The columns pages read, for stock indices only, live rows only, without the rows
-    the withheld table lists (S290)."""
+    the withheld table lists (S290), and with the closes the replacement table gives for
+    withheld days (S297)."""
     keys = stock_index_keys() if keys is None else keys
     s = store[store["key"].isin(keys)]
     if "derived" not in s.columns:
         s = s.assign(derived=False)
     lf = live_from(s)
     s = drop_withheld(s[s["date"] >= s["key"].map(lf)], withheld_path)
+    s = add_replaced(s[COMPACT_COLUMNS], replaced_path, withheld_path)
     return s[COMPACT_COLUMNS].sort_values(["date", "key"]).reset_index(drop=True)
 
 
@@ -401,18 +447,20 @@ def write_compact(store: pd.DataFrame, *, freeze: bool = False, history: Path | 
     return len(pd.read_parquet(h_path, columns=["date"])), len(r)
 
 
-def unfrozen_changes(store: pd.DataFrame, history: Path | None = None) -> pd.DataFrame:
+def unfrozen_changes(store: pd.DataFrame, history: Path | None = None,
+                     replaced_path: Path | None = None) -> pd.DataFrame:
     """The app-copy rows dated on or before the history file's last session that the history
     file lacks or holds with other values (S264 C02-026), one row per (date, key), with `what`
     "new" or "changed", and the rows the history file holds that the store's copy no longer
     has (a withheld range, S290), with `what` "removed". write_compact without `freeze`
-    carries only later sessions, so these never reach the app until a freeze. Empty when
-    there is no history file."""
+    carries only later sessions, so these never reach the app until a freeze. The history
+    file is read as the app reads it, with the replacement closes in place (read_compact,
+    S297), so a replaced day is not named every night. Empty when there is no history file."""
     h_path = history or COMPACT_HISTORY
     if not h_path.exists():
         return pd.DataFrame(columns=["date", "key", "what"])
-    held = pd.read_parquet(h_path)
-    c = compact(store)
+    held = add_replaced(pd.read_parquet(h_path), replaced_path)
+    c = compact(store, replaced_path=replaced_path)
     c = c[c["date"] <= held["date"].max()]
     both = c.merge(held, on=["date", "key"], how="left", suffixes=("", "_held"), indicator=True)
     new = both["_merge"] == "left_only"
@@ -428,8 +476,11 @@ def unfrozen_changes(store: pd.DataFrame, history: Path | None = None) -> pd.Dat
     return pd.concat([out, gone], ignore_index=True)
 
 
-def read_compact(history: Path | None = None, recent: Path | None = None) -> pd.DataFrame:
-    """The app's copy, history and recent sessions together; empty if absent."""
+def read_compact(history: Path | None = None, recent: Path | None = None,
+                 replaced_path: Path | None = None) -> pd.DataFrame:
+    """The app's copy, history and recent sessions together, with the replacement closes for
+    withheld days in place (S297: they reach the app without waiting for a freeze of the
+    history file); empty if absent."""
     h_path, r_path = history or COMPACT_HISTORY, recent or COMPACT_RECENT
     parts = []
     if h_path.exists():
@@ -442,4 +493,4 @@ def read_compact(history: Path | None = None, recent: Path | None = None) -> pd.
     if not parts:
         return pd.DataFrame(columns=COMPACT_COLUMNS)
     out = pd.concat(parts, ignore_index=True).drop_duplicates(["date", "key"], keep="last")
-    return out.sort_values(["date", "key"]).reset_index(drop=True)
+    return add_replaced(out.sort_values(["date", "key"]).reset_index(drop=True), replaced_path)
