@@ -202,6 +202,37 @@ def test_every_scan_audits_the_log_even_one_that_could_not_run(monkeypatch, tmp_
         in capsys.readouterr().out
 
 
+def test_a_pull_request_that_edits_the_log_runs_the_audit_and_fails_on_a_problem(monkeypatch, tmp_path, capsys):
+    """S293 (g), S289 item 61: the audit alone, scanning no prices, exits 1 on a problem, and a workflow runs it on
+    a pull request that changes the log or the code that reads it. No R2 keys: it reads the pull request's own
+    checkout, not the published pack."""
+    import json
+    from pathlib import Path
+
+    import yaml
+
+    import scripts.check_corporate_actions as cca
+
+    monkeypatch.setattr(cca, "_closes", lambda _source: pytest.fail("the audit alone scans no prices"))
+    log = tmp_path / "log.json"
+    for ratio, want in ((40.0, 1), (0.5, 0)):
+        log.write_text(json.dumps({"events": {"a": dict(SPLIT, ratio=ratio)}}))
+        monkeypatch.setattr("sys.argv", ["check_corporate_actions.py", "--log", str(log), "--audit-only"])
+        assert cca.main() == want
+    out = capsys.readouterr().out
+    assert "::error::corporate_actions_log.json: AAA 2026-06-15: ratio 40.0 is outside (0, 20)" in out
+    assert "::warning::" not in out
+
+    root = Path(__file__).resolve().parents[1]
+    text = (root / ".github/workflows/corporate_actions_log_check.yml").read_text(encoding="utf-8")
+    wf = yaml.safe_load(text)
+    on = wf[True] if True in wf else wf["on"]    # YAML 1.1 reads a bare `on` as True
+    assert set(on["pull_request"]["paths"]) == {
+        "data/corporate_actions_log.json", "scripts/check_corporate_actions.py", "src/engine/corporate_actions.py"}
+    assert "python scripts/check_corporate_actions.py --audit-only" in text
+    assert "R2_" not in text and "secrets." not in text
+
+
 # ── The all-time high is a SEPARATE download and needs its own fix ───────────
 #
 # Adjusting the price frame fixes the 52-week high, because that number is
