@@ -493,7 +493,7 @@ are `nse_index_rebuild/wayback_check.py` and NSE's `IndexInclExcl.xls`.
   `app_pack.resolve` serves whichever pack is held, which the app re-checks
   every 15 minutes. A cache filled in between kept the old pack's files after
   the new pack came: an hour for most loaders, a day for the sector labels.
-  Since S303 a replaced pack clears `st.cache_data` on the next run; Production
+  Since S303 a replaced pack drops both caches on the next run (the R2 price pointer too); Production
   QA reports, without failing, a market-cap date behind a commit under an hour
   old. The same class in jobs: X00-014 (`APP_PACK_OFF`).
 

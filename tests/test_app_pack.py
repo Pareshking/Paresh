@@ -168,9 +168,9 @@ def test_a_replaced_pack_is_reported_once_so_app_py_clears_the_cached_loaders(tm
     assert Path(ap.resolve(str(ROOT / "data/benchmarks.csv"))).read_text() == "second\n"
 
 
-def test_app_py_clears_the_data_caches_on_a_replaced_pack():
+def test_app_py_drops_both_caches_on_a_replaced_pack():
     """The call sits at module level in app.py, after the revision-pull clear and guarded by it."""
     text = (ROOT / "app.py").read_text(encoding="utf-8")
     at = text.index("_app_pack_state.take_replaced()")
-    assert "st.cache_data.clear()" in text[at:at + 200]
+    assert "_drop_pack_caches([st.cache_data.clear, st.cache_resource.clear])" in text[at:at + 400]
     assert at > text.index("_drop_caches([st.cache_data.clear, st.cache_resource.clear])")

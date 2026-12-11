@@ -204,13 +204,17 @@ if _revision_pulled or _memory_guard:
                 f" (errors: {_freed['errors']})" if _freed["errors"] else "")
 
 # S303 F2: a new app pack since the last run. The cached loaders still hold the previous pack's files (the
-# sector labels for a day), so the data caches go too; the price frames in cache_resource are not pack files.
+# sector labels for a day), so both caches go, as on a revision pull: cache_resource holds the R2 price pointer
+# (screener_cache._current_pin, kept an hour), so the new night's prices are read at once, not up to an hour late.
 try:
     from src.loaders import app_pack as _app_pack_state
 
     if _app_pack_state.take_replaced() and not (_revision_pulled or _memory_guard):
-        st.cache_data.clear()
-        logger.info("New app pack: cached data cleared.")
+        from src.core.memory import drop_caches_for_new_revision as _drop_pack_caches
+
+        _pack_freed = _drop_pack_caches([st.cache_data.clear, st.cache_resource.clear])
+        logger.info("New app pack: caches dropped, resident %s -> %s MB%s", _pack_freed["before_mb"],
+                    _pack_freed["after_mb"], f" (errors: {_pack_freed['errors']})" if _pack_freed["errors"] else "")
 except Exception as _exc:  # noqa: BLE001 -- the caches then expire on their own TTL, as before
     logger.warning("Could not check for a new app pack (%s).", type(_exc).__name__)
 
