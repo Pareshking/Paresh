@@ -149,3 +149,28 @@ def test_an_undated_publish_is_stamped_with_market_time_s_ist_today(monkeypatch)
 
     assert writer.run(store, publish, root=ROOT) == []
     assert published[0]["as_of"] == "2026-11-27"
+
+
+def test_a_replaced_pack_is_reported_once_so_app_py_clears_the_cached_loaders(tmp_path):
+    """S303 F2: only a held pack replaced by another one; not the first pack, not the same pack again."""
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data/benchmarks.csv").write_text("first\n")
+    first = ap.build(tmp_path, files=("data/benchmarks.csv",))
+    ap.refresh(FakeR2(first), force=True)
+    assert ap.take_replaced() is False                  # the first pack a process holds clears nothing
+    ap.refresh(FakeR2(first), force=True)
+    assert ap.take_replaced() is False                  # the same pack again
+    (tmp_path / "data/benchmarks.csv").write_text("second\n")
+    second = ap.build(tmp_path, files=("data/benchmarks.csv",))
+    ap.refresh(FakeR2(second), force=True)
+    assert ap.take_replaced() is True
+    assert ap.take_replaced() is False                  # once
+    assert Path(ap.resolve(str(ROOT / "data/benchmarks.csv"))).read_text() == "second\n"
+
+
+def test_app_py_clears_the_data_caches_on_a_replaced_pack():
+    """The call sits at module level in app.py, after the revision-pull clear and guarded by it."""
+    text = (ROOT / "app.py").read_text(encoding="utf-8")
+    at = text.index("_app_pack_state.take_replaced()")
+    assert "st.cache_data.clear()" in text[at:at + 200]
+    assert at > text.index("_drop_caches([st.cache_data.clear, st.cache_resource.clear])")

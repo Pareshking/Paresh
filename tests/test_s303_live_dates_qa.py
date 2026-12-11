@@ -64,6 +64,27 @@ def test_the_s302_night_fails_as_an_application_fault(qa):
     assert rows["All-time highs"]["verdict"] == "ok"
 
 
+def test_behind_within_an_hour_of_the_commit_is_the_pack_window_not_a_fault(qa):
+    """The pack is published after the commit and the app re-checks R2 every 15 minutes (S303 F2)."""
+    facts, held = {"mcap_as_of": "2026-12-09"}, {"mcap_as_of": ("2026-12-10", "abc1234")}
+    failures, rows = qa.judge_live_dates(facts, held, {"mcap_as_of": 10 * 60})
+    assert failures == []
+    assert rows["Market caps"]["verdict"].startswith("behind, 10 min after its commit")
+    failures, rows = qa.judge_live_dates(facts, held, {"mcap_as_of": 2 * 3600})
+    assert [f["kind"] for f in failures] == ["APPLICATION"]
+    assert rows["Market caps"]["commit_age_min"] == 120
+
+
+def test_the_commit_age_is_read_from_the_served_revision(qa, tmp_path, monkeypatch):
+    _git(tmp_path, "init", "-q")
+    served = _commit_caps(tmp_path, ["2026-12-10"])
+    monkeypatch.setattr(qa, "_REPO_ROOT", tmp_path)
+    age = qa.committed_age_s("data/nse_market_caps.csv", served)
+    assert age is not None and 0 <= age < 600
+    assert qa.committed_age_s("data/nse_market_caps.csv", None) is None
+    assert qa.committed_age_s("data/nse_market_caps.csv", "0" * 40) is None
+
+
 @pytest.mark.parametrize("live", ["2026-12-10", "2026-12-11"])
 def test_a_date_as_new_or_newer_than_the_commit_passes(qa, live):
     failures, rows = qa.judge_live_dates({"mcap_as_of": live}, {"mcap_as_of": ("2026-12-10", "abc1234")})

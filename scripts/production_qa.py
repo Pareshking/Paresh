@@ -545,6 +545,24 @@ LIVE_DATE_FILES = (
 # Market caps are read on every run (app.load_all_data) and their cache drops on a new revision.
 _REPORT_ONLY = frozenset({"ath_as_of"})
 _REPO_ROOT = Path(__file__).resolve().parents[1]
+# A data commit reaches the app minutes before app_pack.yml publishes the pack built from it, and the app asks
+# R2 for a new pack every 15 minutes (src/loaders/app_pack.REFRESH_S), then clears its cached loaders (S303
+# F2). A date behind a commit younger than this is that window, reported but not failed.
+FRESH_COMMIT_GRACE_S = 60 * 60
+
+
+def committed_age_s(rel_path: str, revision: str | None) -> float | None:
+    """Seconds since the commit that last changed `rel_path` at `revision`; None when git cannot say."""
+    import subprocess
+
+    if not revision:
+        return None
+    try:
+        out = subprocess.run(["git", "log", "-1", "--format=%ct", revision, "--", rel_path], cwd=_REPO_ROOT,
+                             capture_output=True, text=True, check=True, timeout=30).stdout.strip()
+        return max(0.0, time.time() - int(out)) if out else None
+    except Exception:  # noqa: BLE001 -- unknown age: judged as before, without the grace
+        return None
 
 
 def committed_as_of(rel_path: str, revision: str | None) -> tuple[str, str]:
@@ -578,7 +596,7 @@ def committed_as_of(rel_path: str, revision: str | None) -> tuple[str, str]:
     return (max(stamped) if stamped else ""), where
 
 
-def judge_live_dates(facts: dict, committed: dict) -> tuple[list[dict], dict]:
+def judge_live_dates(facts: dict, committed: dict, ages: dict | None = None) -> tuple[list[dict], dict]:
     """(failures, rows): a date the site shows that is older than the one its commit holds fails.
 
     `committed` maps each date fact to committed_as_of's (date, where). A fact the site did not report is
@@ -591,8 +609,13 @@ def judge_live_dates(facts: dict, committed: dict) -> tuple[list[dict], dict]:
         held, where = committed.get(key, ("", ""))
         row = {"live": live or None, "committed": held or None, "read_at": where,
                "path": facts.get(path_key)}
+        age = (ages or {}).get(key)
+        if age is not None:
+            row["commit_age_min"] = round(age / 60)
         if held and live and live < held and key in _REPORT_ONLY:
             row["verdict"] = "behind (reported, not failed)"
+        elif held and live and live < held and age is not None and age < FRESH_COMMIT_GRACE_S:
+            row["verdict"] = f"behind, {round(age / 60)} min after its commit (reported, not failed)"
         elif held and live and live < held:
             row["verdict"] = "behind"
             failures.append(classify(
@@ -1832,7 +1855,8 @@ def main() -> None:
                 # already a QA failure above): main's newer files would call a lagging deploy "behind".
                 if served:
                     _held = {key: committed_as_of(path, served) for key, _l, _p, path in LIVE_DATE_FILES}
-                    _date_failures, report["live_dates"] = judge_live_dates(_facts, _held)
+                    _ages = {key: committed_age_s(path, served) for key, _l, _p, path in LIVE_DATE_FILES}
+                    _date_failures, report["live_dates"] = judge_live_dates(_facts, _held, _ages)
                     failures.extend(_date_failures)
                 report["header_pill"] = _pill = read_header_pill(app_frame(page))
                 failures.extend(judge_header_pill(_pill))

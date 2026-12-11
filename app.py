@@ -203,6 +203,17 @@ if _revision_pulled or _memory_guard:
                 _freed["before_mb"], _freed["after_mb"],
                 f" (errors: {_freed['errors']})" if _freed["errors"] else "")
 
+# S303 F2: a new app pack since the last run. The cached loaders still hold the previous pack's files (the
+# sector labels for a day), so the data caches go too; the price frames in cache_resource are not pack files.
+try:
+    from src.loaders import app_pack as _app_pack_state
+
+    if _app_pack_state.take_replaced() and not (_revision_pulled or _memory_guard):
+        st.cache_data.clear()
+        logger.info("New app pack: cached data cleared.")
+except Exception as _exc:  # noqa: BLE001 -- the caches then expire on their own TTL, as before
+    logger.warning("Could not check for a new app pack (%s).", type(_exc).__name__)
+
 if _code_reloaded:
     logger.info("Reloaded app code changed on disk: %s", ", ".join(_code_reloaded))
 

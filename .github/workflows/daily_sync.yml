@@ -517,4 +517,4 @@ jobs:
         if: success() && github.event_name == 'workflow_dispatch' && github.triggering_actor == 'github-actions[bot]'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bash scripts/start_successors.sh nse_long_prices.yml:nightly=yes canonical_parity.yml app_pack.yml v1-production-qa.yml
+        run: bash scripts/start_successors.sh nse_long_prices.yml:nightly=yes canonical_parity.yml app_pack.yml
