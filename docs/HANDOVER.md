@@ -63,18 +63,23 @@ CLAUDE.md first. In addition:
 - **Whatever a session starts (PR, CI, merge, workflow run), it finishes before it hands over** (owner, 22 Nov).
 - **A squash merge gets its own title and message** (`-f commit_title=... -f commit_message=...`). GitHub's default
   body copies every commit's message, so one `[skip ci]` commit on the branch skips main's validation and Production
-  QA (#770, 3 Dec: Production QA dispatched by hand, run 47174321939).
+  QA (#770, 3 Dec: Production QA dispatched by hand, run 47174321939). It happened again on #836 (11 Dec: QA
+  dispatched by hand, run 48699594430), so the rule is now in CLAUDE.md's merge line too.
 
-## State at handover (9 Dec 2026 ~04:00 UTC)
+## State at handover (11 Dec 2026 ~03:00 UTC)
 
-**Main:** `b2d55d6` (#826); Production QA 48219656851 green on it (served b2d55d6, precomputed ranking used, no failures).
+**Main:** `12c7568` (#836); Production QA 48699594430 green on it (served 12c7568, precomputed ranking used, no failures;
+the new date check: market caps and all-time highs 10 Dec, as committed). No push run started on it: the squash body carried a
+`[skip ci]` from one commit's message (rule above). The PR's 9 checks ran on the same tree.
 
-**Merged since 8 Dec 07:30 UTC:**
-- #825: S295. A held-back index change puts back the committed list; names added count toward the bound; a change is
-  recorded once a person names NSE's notice for it. The first night after it (49f02cb) recorded every index, none held back.
-- #826: S296 (owner, 9 Dec: "A"). When under 10% of the selected system's stocks have no ranked price history, a grey
-  line names them on every page; from 10%, the amber band. Live: > ₹2,000 Cr 32 of 426, Combined 32 of 1,176, the 750
-  none. The Nifty 500's bound is 30% again (the 10% was my misreading of the owner's "10% limit").
+**Merged since 9 Dec 04:00 UTC:**
+- #827 docs cross-check; #828 S252 catch-up every 3 hours; #829 S292 shadow books B and E from January 2027 (S95 closed).
+- #831 Dashboard top-fifth split (owner: "A"); #833 S185 phase 2 (stored books held as stored; the freeze stops only if
+  the new book moves).
+- Live faults, 10 Dec: #832 S300 (a writer the catch-up starts now starts what chains on it); #835 S302 (a newer
+  committed day sets the market-cap disk cache aside).
+- #836 S303 fix round: F1-F3, F5-F11 and S293 (a)-(g). Left: F4 parked by the owner (11 Dec: "No cloudflare clock,
+  park it for time being"); F12 (C14-012 with C05-024) built on the branch after the owner's "Fix" (history rewritten at the 2 Jan scheduled run); the 7 other parked questions are the owner's. After the merge, on the branch: S293 item 62 closed, (d) on Portfolio fixed.
 
 **Open PRs:** #607 (S187), parked by the owner.
 

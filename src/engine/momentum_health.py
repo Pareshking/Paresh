@@ -57,11 +57,27 @@ def _complete(day: pd.Timestamp) -> bool:
     return all(nse_calendar.not_a_session(d.date()) for d in rest)
 
 
+def held_return(start: pd.Series, end_filled: pd.Series, names) -> pd.Series:
+    """Each name's return from its close at the formation date (`start`) to its last close by the end
+    (`end_filled`: the closes carried forward), so the slice is fixed by what was known at the start.
+
+    The rule ranked each month only among the names with a close at the next month-end: a name
+    suspended, merged or delisted during the month dropped out of the ranking, and the next one moved
+    up into its fifth on the month ahead's prices (S264 C14-012), and its own month was lost (C05-024).
+    It is held at its last close instead (owner, 11 Dec 2026: "Fix")."""
+    names = pd.Index(names)
+    return end_filled.reindex(names) / start.reindex(names) - 1.0
+
+
 def monthly_spreads(prices: pd.DataFrame, membership=None, *, first_month: pd.Period | None = None,
                     config_weights: Sequence[float] = tuple(DEFAULT_LOOKBACK_WEIGHTS)) -> pd.DataFrame:
     """One row per month: `month` (the month the return is earned in), `date`
     (the formation month-end before it), the top and bottom fifth returns (%),
     the spread (points) and the count of stocks scored.
+
+    Each month is ranked among the index members with a close and a score at its start; a name with no
+    close at the month-end counts at its last close (`held_return`), so nothing known only later moves a
+    name in or out of a fifth.
 
     `first_month`: the membership's first month. Earlier dates would score every
     stock that was EVER a member, a list that knows the future, so they are left
@@ -75,19 +91,17 @@ def monthly_spreads(prices: pd.DataFrame, membership=None, *, first_month: pd.Pe
         return pd.DataFrame(columns=["month", "date", "top", "bottom", "spread", "n", "qualified", "ew",
                                      "top50", "d2"])
     snaps = snapshots(prices, ends[:-1], membership=membership, config_weights=config_weights)
+    filled = prices.ffill()
     rows = []
     for t0, t1 in zip(ends[:-1], ends[1:]):
         day = snaps[snaps["date"] == t0]
         members = day[day["in_index"] & prices.loc[t0].reindex(day["symbol"].to_numpy()).notna().to_numpy()]
         qualified = float(members["qualifies"].mean()) if len(members) else float("nan")
-        day = day[day["in_index"] & day["score"].notna()]
+        day = members[members["score"].notna()]
         if len(day) < MIN_STOCKS:
             continue
-        p0, p1 = prices.loc[t0], prices.loc[t1]
-        ret = (p1 / p0 - 1.0).reindex(day["symbol"].to_numpy())
-        scored = pd.Series(day["score"].to_numpy(), index=day["symbol"].to_numpy())[ret.notna()]
-        if len(scored) < MIN_STOCKS:
-            continue
+        scored = pd.Series(day["score"].to_numpy(), index=day["symbol"].to_numpy())
+        ret = held_return(prices.loc[t0], filled.loc[t1], scored.index)
         k = max(int(len(scored) * TOP_FRACTION), 1)
         order = scored.sort_values(ascending=False)
         top = float(ret[order.index[:k]].mean()) * 100

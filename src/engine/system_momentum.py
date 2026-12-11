@@ -84,8 +84,9 @@ def for_tiles(frame: pd.DataFrame | None) -> pd.DataFrame | None:
 def month_so_far(close: pd.DataFrame, members: list[str], as_of: pd.Timestamp) -> float | None:
     """This month to `as_of`: the top fifth by score at the last month-end, equal weight, less all the
     system's members, equal weight (points). The record's rule, run on the month in progress, on
-    today's members (the record reads each month-end's)."""
-    from src.engine.momentum_health import MIN_STOCKS, TOP_FRACTION
+    today's members (the record reads each month-end's). Ranked among the names with a close at the
+    month-end; one with no close today counts at its last close (S264 C14-012)."""
+    from src.engine.momentum_health import MIN_STOCKS, TOP_FRACTION, held_return
     from src.engine.rank_history import snapshots
 
     px = close[[c for c in members if c in close.columns]].sort_index()
@@ -98,9 +99,10 @@ def month_so_far(close: pd.DataFrame, members: list[str], as_of: pd.Timestamp) -
         return None
     t0 = before[-1]
     snap = snapshots(px.loc[:t0], [t0])
-    day = snap[snap["score"].notna()]
-    ret = (px.iloc[-1] / px.loc[t0] - 1.0).reindex(day["symbol"].to_numpy())
-    scored = pd.Series(day["score"].to_numpy(), index=day["symbol"].to_numpy())[ret.notna()]
+    p0 = px.loc[t0]
+    day = snap[snap["score"].notna() & p0.reindex(snap["symbol"].to_numpy()).notna().to_numpy()]
+    scored = pd.Series(day["score"].to_numpy(), index=day["symbol"].to_numpy())
+    ret = held_return(p0, px.ffill().iloc[-1], scored.index)
     if len(scored) < MIN_STOCKS:
         return None
     k = max(int(len(scored) * TOP_FRACTION), 1)

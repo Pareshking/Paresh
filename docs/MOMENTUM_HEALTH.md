@@ -62,9 +62,12 @@ US data. In the 12 months to Oct 2026 winners minus losers was +8.9 points but t
   backtest's prices.
 - **Ranking:** the site's composite score at each month-end, scored among that day's
   members (`rank_history.snapshots`, the backtester's `_composite_z_score` with the live
-  lookback weights). No filters: every scored member counts.
+  lookback weights). No filters: every member with a close and a score at the month-end counts.
 - **Spread:** the next month's equal-weighted return of the top fifth minus the bottom
-  fifth, in points. A month still in progress is not counted.
+  fifth, in points. A month still in progress is not counted. A member with no close at the
+  next month-end (suspended, merged, delisted) stays in its fifth at its last close: the
+  fifths are cut on what was known at the start (S264 C14-012 and C05-024, owner 11 Dec 2026:
+  "Fix"; until then such a name was dropped before the cut, and the next name moved up).
 - **Reading:** the sum of the last 12 spreads; its percentile among every past 12-month
   sum; a crash flag when the latest month's spread is negative and in the worst 10% of all months.
 

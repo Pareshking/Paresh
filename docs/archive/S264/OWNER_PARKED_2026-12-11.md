@@ -28,8 +28,8 @@ Closed, unchanged: C05-015 (one constant each; the compounded and simple cash ra
 | C08-003 | Actions' Buy Amount: Shares x Price instead of the target? | Nano: ₹4,43,745 shown; 830 x ₹534 = ₹4,43,220 | Shares x Price, one total for the tile and the cash line |
 | C04-005 | The record's per-year return: count months (12/n) or days (365.25)? | Jan-Nov 2026: +55.76% by months, +55.59% by days | Months for a monthly record; name the method where it is shown |
 | C04-012 | Cap a carried exit price at five sessions in the backtest? | 7 of 3,184 default fills, all sells in 2010-12, 6-18 sessions stale; `stale_exits` already lists them | Keep the carry and the list |
-| C05-024 | Carry the last close in the momentum-health spread? | 54 stock-months over 37 months; 0.011 pts on average, 0.21 at most | Yes, with C14-012, so the history is rewritten once |
-| C14-012 | The month slice's look-ahead (S303 F12) | 29 of 202 months move by 0.005 pts or more; the latest 12 months 5.02 to 5.21 pts | Fix, with C05-024 |
+| C05-024 | Carry the last close in the momentum-health spread? | 54 stock-months over 37 months; 0.011 pts on average, 0.21 at most | Yes, with C14-012, so the history is rewritten once. **Owner, 11 Dec: "Fix"; built (S303 F12)** |
+| C14-012 | The month slice's look-ahead (S303 F12) | 29 of 202 months move by 0.005 pts or more; the latest 12 months 5.02 to 5.21 pts | Fix, with C05-024. **Owner, 11 Dec: "Fix"; built (S303 F12)** |
 | C10-015 | A limit on the symbol changes after June 2021 that no source judges? | 5 on the 10 Dec file (13 on a night BSE's table is not downloaded, which the build only warns about). A limit fails the Saturday build and holds the file back | No limit: report the count (as built) |
 
 Not checked: no live render or screenshots of the page changes; C05-027 and D2-004 not measured; C04-028 is the

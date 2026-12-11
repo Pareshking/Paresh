@@ -41,8 +41,9 @@ def legs(prices: pd.DataFrame, membership, first_month) -> pd.DataFrame:
     rows = []
     for t0, t1 in zip(ends[:-1], ends[1:]):
         day = snaps[(snaps["date"] == t0) & snaps["in_index"] & snaps["score"].notna()]
+        day = day[prices.loc[t0].reindex(day["symbol"].to_numpy()).notna().to_numpy()]   # the engine's slice
         scored = pd.Series(day["score"].to_numpy(), index=day["symbol"].to_numpy())
-        ret = (filled.loc[t1] / filled.loc[t0] - 1.0).reindex(scored.index)
+        ret = mh.held_return(prices.loc[t0], filled.loc[t1], scored.index)
         if len(scored) < mh.MIN_STOCKS:
             continue
         k = max(int(len(scored) * mh.TOP_FRACTION), 1)
@@ -69,8 +70,8 @@ def main(path: str) -> None:
     m["long_n500"] = m["top"] - m["nifty500"]
     m["book"] = m["portfolio"] - m["nifty500"]
     print(f"months {len(m)} {m['month'].iloc[0]}..{m['month'].iloc[-1]}; "
-          # Not 0 while src/engine/momentum_health.py still drops a name with no close on t1 before
-          # ranking (S264 C14-012, the engine's half is another batch): the gap is that rule's effect.
+          # 0 once data/momentum_health.csv is rebuilt with the engine's held-at-last-close rule (S264
+          # C14-012, 11 Dec 2026); before that rebuild the gap is the old rule's effect.
           f"wml against the published spread: {(m['wml'] - m['spread']).abs().max():.4f} max gap")
     m["block"] = pd.cut(m["month"].str[:4].astype(int), [2009, 2014, 2019, 2024, 2030],
                         labels=["2010-14", "2015-19", "2020-24", "2025-26"])
