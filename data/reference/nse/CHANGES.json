@@ -1,31 +1,94 @@
 {
- "fetched_at_utc": "2026-12-10T17:18:57+00:00",
+ "fetched_at_utc": "2026-12-11T18:42:04+00:00",
  "new": {
-  "symbolchange.csv": [],
+  "symbolchange.csv": [
+   {
+    "company": "Singlon Limited",
+    "old_symbol": "SURANI",
+    "new_symbol": "SINGLON",
+    "date": "11-DEC-2026"
+   }
+  ],
   "namechange.csv": [],
   "equity_l.csv": [
    {
-    "SYMBOL": "ENCUBE",
-    "NAME OF COMPANY": "Encube Ethicals Limited",
+    "SYMBOL": "INTEGRIS",
+    "NAME OF COMPANY": "Integris Medtech Limited",
     "SERIES": "EQ",
-    "DATE OF LISTING": "10-DEC-2026",
+    "DATE OF LISTING": "11-DEC-2026",
     "PAID UP VALUE": "1",
     "MARKET LOT": "1",
-    "ISIN NUMBER": "INE302V01026",
+    "ISIN NUMBER": "INE05GT01023",
     "FACE VALUE": "1"
    },
    {
-    "SYMBOL": "SKCIL",
-    "NAME OF COMPANY": "Shri Keshav Cements and Infra Limited",
+    "SYMBOL": "TIERAMET",
+    "NAME OF COMPANY": "Tieramet Limited",
+    "SERIES": "BE",
+    "DATE OF LISTING": "11-DEC-2026",
+    "PAID UP VALUE": "2",
+    "MARKET LOT": "1",
+    "ISIN NUMBER": "INE2S5801018",
+    "FACE VALUE": "2"
+   },
+   {
+    "SYMBOL": "TMCINDIA",
+    "NAME OF COMPANY": "TMC Transformers (India) Limited",
     "SERIES": "EQ",
     "DATE OF LISTING": "11-DEC-2026",
     "PAID UP VALUE": "10",
     "MARKET LOT": "1",
-    "ISIN NUMBER": "INE260E01014",
+    "ISIN NUMBER": "INE1EKW01013",
     "FACE VALUE": "10"
+   },
+   {
+    "SYMBOL": "TRAVELPLUS",
+    "NAME OF COMPANY": "Travelstack Tech Limited",
+    "SERIES": "EQ",
+    "DATE OF LISTING": "11-DEC-2026",
+    "PAID UP VALUE": "1",
+    "MARKET LOT": "1",
+    "ISIN NUMBER": "INE077301021",
+    "FACE VALUE": "1"
    }
   ],
-  "corporate_actions": []
+  "corporate_actions": [
+   {
+    "bcEndDate": "-",
+    "bcStartDate": "-",
+    "caBroadcastDate": null,
+    "comp": "Bosch Limited",
+    "exDate": "23-Dec-2026",
+    "faceVal": "10",
+    "ind": "-",
+    "isin": "INE323A01026",
+    "ndEndDate": "-",
+    "ndStartDate": "-",
+    "recDate": "23-Dec-2026",
+    "series": "EQ",
+    "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 2/- Per Share",
+    "symbol": "BOSCHLTD"
+   }
+  ]
  },
- "touching_members": {}
+ "touching_members": {
+  "corporate_actions": [
+   {
+    "bcEndDate": "-",
+    "bcStartDate": "-",
+    "caBroadcastDate": null,
+    "comp": "Bosch Limited",
+    "exDate": "23-Dec-2026",
+    "faceVal": "10",
+    "ind": "-",
+    "isin": "INE323A01026",
+    "ndEndDate": "-",
+    "ndStartDate": "-",
+    "recDate": "23-Dec-2026",
+    "series": "EQ",
+    "subject": "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 2/- Per Share",
+    "symbol": "BOSCHLTD"
+   }
+  ]
+ }
 }

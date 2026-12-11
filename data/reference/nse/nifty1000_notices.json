@@ -227,6 +227,39 @@
       "mentions": false,
       "included": [],
       "excluded": []
+    },
+    {
+      "issued": "2026-12-11",
+      "notice": "ind_prs11122026.pdf",
+      "title": "Revision in criteria and replacements in indices",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs11122026.pdf",
+      "sha256": "f141d7ebf8c253c9d20029e583b0ab22928ffbc482166abe6409d6747480e222",
+      "effective": "2026-12-31",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-12-11",
+      "notice": "ind_prs11122026_1.pdf",
+      "title": "Changes in Nifty Fixed Income indices w.e.f. December 18, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs11122026_1.pdf",
+      "sha256": "08bf98c7a0c87458757d13d71717a00f51f8c6036a92c99d912d892d204dd218",
+      "effective": "2026-12-18",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-12-11",
+      "notice": "ind_prs11122026_2.pdf",
+      "title": "Inclusion in Nifty IPO index w.e.f. December 16, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs11122026_2.pdf",
+      "sha256": "065636c7673a2ec4b7691bc61273e047675cdff8df6ac096a54075103e88de6e",
+      "effective": "2026-12-16",
+      "mentions": false,
+      "included": [],
+      "excluded": []
     }
   ]
 }
