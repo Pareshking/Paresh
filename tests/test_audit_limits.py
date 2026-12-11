@@ -17,7 +17,8 @@ WORKFLOWS = ROOT / ".github" / "workflows"
 # The long-file audits' summaries as the build of 10 Oct 2026 wrote them
 # (run 38043565842), trimmed to what the limits read. Each reference's stocks and
 # common days are run 46574959032's (1 Dec 2026), and the symbol changes are the
-# 1 Dec inputs under the rule of S264 C10-015 (scripts/audit_limits.py); Tijori and Yahoo breaks per event (C10-013).
+# 10 Dec inputs with BSE's table under the rule of S264 C10-015 (scripts/audit_limits.py, 11 Dec); Tijori and
+# Yahoo breaks per event (C10-013).
 COMPARED = {ref: {"stocks": s, "common_days": d} for ref, (s, d) in al.LONG_COMPARED.items()}
 LONG = {
     "summary.json": {
@@ -41,8 +42,8 @@ LONG = {
     "raw_summary.json": {
         "bar_exceptions": {"average price outside the range": 1372, "close below low": 137,
                            "close above high": 103},
-        "symbol_changes": {"no ISIN history": 140, "same ISIN": 154, "same issuer, another ISIN today": 11,
-                           "after the ISIN history, not judged": 19},
+        "symbol_changes": {"no ISIN history": 140, "same ISIN": 166, "same issuer, another ISIN today": 11,
+                           "after the ISIN history, not judged": 5, "old symbol has no NSE price": 3},
         "calendar": {"dropped by the build (a holiday copy?)": 73},
     },
     "bse_fill_verify.json": {"share_of_cells_with_a_reference": 0.9813, "outlier_cells": 71},
@@ -81,6 +82,7 @@ def test_todays_history_audit_passes():
     ("raw_summary.json", ("calendar", "dropped by the build (a holiday copy?)"), 74),
     ("raw_summary.json", ("symbol_changes", "no ISIN history"), 141),
     ("raw_summary.json", ("symbol_changes", "ISIN changed"), 1),
+    ("raw_summary.json", ("symbol_changes", "after the ISIN history, not judged"), 6),
     ("bse_fill_verify.json", ("outlier_cells",), 72),
     ("nse_long_report.json", ("unpriced",), ["TRIVENIPT", "NEWONE"]),
 ])
