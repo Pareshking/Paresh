@@ -73,8 +73,7 @@ jobs:
             --dataset indices/nse_close_all \
             --source nse_ind_close_all \
             --key-root archive/indices/nse_close_all \
-            --pipeline-version "nse_indices_v1" \
-            --release-tag data-latest
+            --pipeline-version "nse_indices_v1"
       - name: Audit the published store
         run: |
           python scripts/r2_audit.py --dataset indices/nse_close_all --as-of \

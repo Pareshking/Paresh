@@ -589,6 +589,16 @@ The manifest is part of the archive contract.
 
 It allows a future research run to state exactly which dataset it consumed.
 
+`src/storage/publish.py` also records `size_bytes`, `object_key`, `revision_sha256` and, since 11 Dec 2026
+(S264 C12-015), `file_name` (the local file's name, the object key's last part) and `release_tag` with
+`release_asset`: the GitHub release and asset name that held the same bytes when the manifest was written, as the
+caller states them (the publisher does not check a release), or null for a file that is no release asset.
+`data-latest` is a rolling release, so a later night replaces that asset. Manifests written before carry
+`source_asset` (the local file's name, not a release asset) and `source_asset_sha256` (the revision's own sha256)
+instead, and a `release_tag` that nothing checked; they are kept as written. These fields, with
+`pipeline_version`, describe how the bytes got there: re-publishing a stored revision may differ in them and keeps
+the first manifest, while any other field that differs still stops the publication.
+
 ---
 
 # 16. Immutable versus mutable objects

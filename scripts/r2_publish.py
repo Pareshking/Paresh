@@ -31,9 +31,16 @@ def main() -> int:
     parser.add_argument("--pipeline-version", required=True)
     parser.add_argument(
         "--release-tag",
-        default="data-latest",
-        help="written to the manifest as given, with source_asset set to the local file's name; "
-        "nothing is uploaded to or checked against a GitHub release here (S264 C12-015)",
+        default=None,
+        help="the GitHub release that already holds these same bytes, given with --release-asset; "
+        "omit both when the file is not a release asset (the manifest records null). Nothing is "
+        "uploaded to or checked against a release here (S264 C12-015)",
+    )
+    parser.add_argument(
+        "--release-asset",
+        default=None,
+        help="the asset's name on --release-tag (it can differ from the local file's name, which "
+        "the manifest records as file_name)",
     )
     parser.add_argument(
         "--skip-if-published",
@@ -45,6 +52,8 @@ def main() -> int:
         ),
     )
     args = parser.parse_args()
+    if (args.release_tag is None) != (args.release_asset is None):
+        parser.error("--release-tag and --release-asset are given together, or neither")
 
     publish(
         args.path,
@@ -53,6 +62,7 @@ def main() -> int:
         key_root=args.key_root,
         pipeline_version=args.pipeline_version,
         release_tag=args.release_tag,
+        release_asset=args.release_asset,
         skip_if_published=args.skip_if_published,
     )
     return 0

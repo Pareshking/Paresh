@@ -113,7 +113,6 @@ def test_publisher_uses_content_identity_for_same_date_conflict(tmp_path, monkey
         source="screener",
         key_root="archive/prices/screener",
         pipeline_version="test",
-        release_tag="data-latest",
     )
 
     revision_keys = [
@@ -174,7 +173,6 @@ def test_publisher_preserves_same_date_different_bytes_as_new_revision(tmp_path,
         source="screener",
         key_root="archive/prices/screener",
         pipeline_version="test",
-        release_tag="data-latest",
     )
 
     first_revisions = [
@@ -190,7 +188,6 @@ def test_publisher_preserves_same_date_different_bytes_as_new_revision(tmp_path,
         source="screener",
         key_root="archive/prices/screener",
         pipeline_version="test-2",
-        release_tag="data-latest",
     )
 
     revision_keys = [
@@ -242,13 +239,11 @@ def test_publisher_retries_identical_revision_idempotently(tmp_path, monkeypatch
     r2_publish.publish(
         path, dataset="prices/screener", source="screener",
         key_root="archive/prices/screener", pipeline_version="test",
-        release_tag="data-latest",
     )
     before = len(archive.keys)
     r2_publish.publish(
         path, dataset="prices/screener", source="screener",
         key_root="archive/prices/screener", pipeline_version="test",
-        release_tag="data-latest",
     )
     assert len(archive.keys) == before
 
@@ -290,7 +285,6 @@ def test_r2_publisher_performs_post_publication_readback(monkeypatch, tmp_path):
     r2_publish.publish(
         path, dataset="prices/screener", source="screener",
         key_root="archive/prices/screener", pipeline_version="test",
-        release_tag="data-latest",
     )
 
     # Exactly one read-back of the payload, and it happens inside put_file -
@@ -336,7 +330,6 @@ def test_r2_publisher_fails_on_pointer_mismatch(monkeypatch, tmp_path):
         r2_publish.publish(
             path, dataset="prices/screener", source="screener",
             key_root="archive/prices/screener", pipeline_version="test",
-            release_tag="data-latest",
         )
 
 

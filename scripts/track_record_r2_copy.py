@@ -57,7 +57,7 @@ def run(reader, publish, files=LEDGER_FILES, root: Path = ROOT, check_only: bool
         have = r2_sha(reader, ds)
         if have != want and not check_only:
             publish(path, dataset=ds, source="git", key_root=ds, pipeline_version="track-record-r2-copy",
-                    release_tag="none", as_of=today or ist_today().isoformat())
+                    as_of=today or ist_today().isoformat())
             print(f"{rel}: R2 copy was {'missing' if have is None else have[:12]}; published {want[:12]}")
             have = r2_sha(reader, ds)
         if have == want:

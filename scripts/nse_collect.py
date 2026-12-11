@@ -185,7 +185,7 @@ def publish_tables(tables: dict[str, pd.DataFrame], day: date, workdir: Path,
         path = folder / f"{key}.parquet"
         frame.to_parquet(path, index=False, compression="zstd")
         publish(path, dataset=dataset, source=SOURCE, key_root=root,
-                pipeline_version=PIPELINE, release_tag="nse")
+                pipeline_version=PIPELINE)
         done.append(key)
     return done
 

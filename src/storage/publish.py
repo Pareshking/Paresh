@@ -81,6 +81,23 @@ def describe_parquet(path: Path) -> dict[str, Any]:
     }
 
 
+# How a revision's bytes reached R2, not what they are. A re-publication of an existing revision may
+# differ in these and is accepted, keeping the manifest as first written: the bytes are already
+# pinned by sha256, size_bytes and object_key (whose last part is the file name). Manifests written
+# before S264 C12-015 carry `source_asset` (the local file name, not a release asset) and
+# `source_asset_sha256` (always the revision's own sha256), and a `release_tag` that nothing checked;
+# newer ones carry `file_name`, and `release_tag` with `release_asset` only where the caller names
+# the release asset holding the same bytes (null otherwise). Both shapes stay readable.
+DESCRIPTIVE_FIELDS = frozenset({
+    "pipeline_version",
+    "file_name",
+    "release_tag",
+    "release_asset",
+    "source_asset",
+    "source_asset_sha256",
+})
+
+
 def _immutable_manifest_contract(manifest: dict[str, Any]) -> dict[str, Any]:
     """Return manifest metadata that must remain stable for a revision."""
     return {key: value for key, value in manifest.items() if key != "created_at"}
@@ -105,7 +122,7 @@ def _publish_manifest(
             for field in set(existing_contract) | set(candidate_contract)
             if existing_contract.get(field) != candidate_contract.get(field)
         )
-        material = [field for field in differing if field != "pipeline_version"]
+        material = [field for field in differing if field not in DESCRIPTIVE_FIELDS]
         if material:
             raise RuntimeError(
                 f"Existing R2 manifest differs for {key}: {', '.join(material)}"
@@ -171,7 +188,8 @@ def _verify_publication(
     for field in (
         "dataset", "as_of", "source", "schema_version", "row_count",
         "symbol_count", "min_date", "max_date", "size_bytes", "sha256",
-        "object_key", "release_tag", "source_asset", "source_asset_sha256",
+        "object_key", "file_name", "release_tag", "release_asset",
+        "source_asset", "source_asset_sha256",
         "revision_sha256", "pipeline_version", "ranking_contract",
     ):
         if remote_manifest.get(field) != manifest.get(field):
@@ -241,7 +259,8 @@ def publish(
     source: str,
     key_root: str,
     pipeline_version: str,
-    release_tag: str,
+    release_tag: str | None = None,
+    release_asset: str | None = None,
     skip_if_published: bool = False,
     as_of: str | None = None,
 ) -> str:
@@ -250,7 +269,24 @@ def publish(
     `as_of` names the archive date explicitly instead of reading it from a
     parquet's dates: a non-parquet artifact (the monthly freeze bundle, S185, a
     zip filed under its month "YYYY-MM") needs it. Unset, behaviour is unchanged.
+
+    `release_tag` and `release_asset` go together: the GitHub release, and the
+    asset name on it, that already hold these same bytes (the caller uploaded or
+    downloaded them before this call). Nothing here uploads to or checks the
+    release. Leave both unset when the file is not a release asset: the manifest
+    then records them as null (S264 C12-015). `file_name` is the local file's
+    name, also the last part of the object key.
     """
+    if (release_tag is None) != (release_asset is None):
+        raise ValueError(
+            "release_tag and release_asset are given together, or neither: "
+            f"release_tag={release_tag!r}, release_asset={release_asset!r}"
+        )
+    if release_asset is not None and (not release_tag or not release_asset or "/" in release_asset):
+        raise ValueError(
+            "release_tag must be a tag and release_asset an asset's file name: "
+            f"release_tag={release_tag!r}, release_asset={release_asset!r}"
+        )
     if not path.is_file():
         raise FileNotFoundError(path)
 
@@ -309,9 +345,9 @@ def publish(
         max_date=description["max_date"],
         extra={
             "object_key": object_key,
+            "file_name": path.name,
             "release_tag": release_tag,
-            "source_asset": path.name,
-            "source_asset_sha256": revision_sha256,
+            "release_asset": release_asset,
             "revision_sha256": revision_sha256,
         },
     )

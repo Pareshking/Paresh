@@ -333,14 +333,27 @@ jobs:
           set -euo pipefail
           python -c "from src.loaders.nse_long import report_to_parquet as r; r('data_cache/nse_long/nse_long_report.json', 'data_cache/nse_long/nse_long_report.parquet')"
           for kind in value report close; do
-            python scripts/r2_publish.py \
-              --path "data_cache/nse_long/nse_long_${kind}.parquet" \
-              --dataset "prices/nse_long_${kind}" \
-              --source nse_long_build \
-              --key-root "archive/prices/nse_long_${kind}" \
-              --pipeline-version "$PIPELINE" \
-              --release-tag data-latest \
-              --skip-if-published
+            # The manifest names the release asset only for the two files the release step uploaded:
+            # the report's parquet is made here from nse_long_report.json, the release's copy (S264 C12-015).
+            if [ "$kind" = report ]; then
+              python scripts/r2_publish.py \
+                --path data_cache/nse_long/nse_long_report.parquet \
+                --dataset prices/nse_long_report \
+                --source nse_long_build \
+                --key-root archive/prices/nse_long_report \
+                --pipeline-version "$PIPELINE" \
+                --skip-if-published
+            else
+              python scripts/r2_publish.py \
+                --path "data_cache/nse_long/nse_long_${kind}.parquet" \
+                --dataset "prices/nse_long_${kind}" \
+                --source nse_long_build \
+                --key-root "archive/prices/nse_long_${kind}" \
+                --pipeline-version "$PIPELINE" \
+                --release-tag data-latest \
+                --release-asset "nse_long_${kind}.parquet" \
+                --skip-if-published
+            fi
           done
       # Breadth reads this file (R2 first, through src/loaders/nse_long.py), so it is
       # rebuilt straight after the publish, and not when nothing was published: a

@@ -65,7 +65,7 @@ def run(reader, publish, root: Path = ROOT, check_only: bool = False, today: str
             path = Path(tmp) / "app_pack.zip"
             path.write_bytes(body)
             publish(path, dataset=ap.DATASET, source="git", key_root=KEY_ROOT, pipeline_version="app-pack",
-                    release_tag="none", as_of=today or ist_today().isoformat())
+                    as_of=today or ist_today().isoformat())
         print(f"Published app pack {ap.sha256(body)[:12]} ({len(body):,} bytes, {len(ap.unpack(body))} files).")
         have = current(reader)
     elif have == body:

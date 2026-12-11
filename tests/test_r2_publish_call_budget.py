@@ -57,7 +57,6 @@ def _publish(tmp_path_payload, **kwargs) -> None:
         source="screener",
         key_root="archive/prices/screener",
         pipeline_version="test",
-        release_tag="data-latest",
         **kwargs,
     )
 
