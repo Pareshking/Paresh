@@ -472,10 +472,15 @@ are `nse_index_rebuild/wayback_check.py` and NSE's `IndexInclExcl.xls`.
 - A local `data_cache/mcap_nse.parquet` is judged fresh by when it was fetched
   (`LastUpdated`, 22 hours), not by the trade date it holds, so a machine that
   fetched on a holiday can show "Market caps are to" the previous session for
-  up to a day (seen 26 Nov 2026: 23 Nov locally, 25 Nov live). The site is not
-  affected: `data_cache/` is not in git, the daily sync fetches with
-  `force_refresh=True` and precompute runs after it in the same job. Move or
-  delete the local file before a local number audit.
+  up to a day (seen 26 Nov 2026: 23 Nov locally, 25 Nov live). The site was
+  affected too, which this note used to deny (S302, 11 Dec 2026): the live app
+  keeps its own `/tmp/data_cache/mcap_nse.parquet`, it survives the app's
+  restarts, and it read 9 Dec's caps (`mcap_path` pr_disk_cache) beside a pack
+  of 10 Dec's, so the ribbon said "Late: Market caps · 9 Dec". Since S302 a
+  newer `AsOf` in the committed snapshot (the pack's copy) sets the cache aside.
+  The daily sync fetches with `force_refresh=True` and precompute runs after it
+  in the same job, so they were not affected. Move or delete the local file
+  before a local number audit.
 
 
 ### Eight small caps whose Screener closes stop on 29 Sep 2026 (S81, explained 7 Nov 2026)

@@ -162,6 +162,16 @@ def _fetch_mcap_from_pr_zip(target_date: datetime | date) -> dict[str, float]:
 MCAP_CACHE_MAX_AGE_S: int = 22 * 60 * 60
 
 
+def _snapshot_as_of() -> str:
+    """The newest AsOf in the committed market caps (the pack's copy when it holds a newer one), or ""."""
+    try:
+        snap = pd.read_csv(_pack(REPO_MCAP_FILE), usecols=["AsOf"], dtype=str)
+    except Exception:  # noqa: BLE001 -- absent or unreadable: no newer day to prefer
+        return ""
+    stamped = [v.strip() for v in snap["AsOf"].dropna() if v.strip()]
+    return max(stamped) if stamped else ""
+
+
 def _is_mcap_cache_fresh() -> bool:
     if not os.path.exists(MCAP_PR_FILE):
         return False
@@ -192,17 +202,27 @@ def fetch_market_caps(symbols: Sequence[str], force_refresh: bool = False) -> pd
     if not force_refresh and _is_mcap_cache_fresh():
         try:
             cache = pd.read_parquet(MCAP_PR_FILE)
-            master = cache.set_index("Symbol")["MarketCap"].to_dict()
-            metrics.note("mcap_path", "pr_disk_cache")
+            dated = []
             if "TradeDate" in cache.columns:
                 dated = [
                     str(v).strip() for v in cache["TradeDate"].dropna().astype(str)
                     if str(v).strip()
                 ]
+            newer = _snapshot_as_of()
+            if dated and newer > dated[0]:
+                # S302 (11 Dec 2026): the live app kept 9 Dec's caps from this cache, "fresh" for 22 hours from
+                # when it was written, while the pack beside it held 10 Dec's; the ribbon read "Late: Market caps".
+                # A newer day in the committed snapshot outranks the cache's age.
+                metrics.note("mcap_pr_cache_superseded", f"{dated[0]}<{newer}")
+                logger.info("NSE PR market cap cache (%s) is older than the snapshot (%s); not used.",
+                            dated[0], newer)
+            else:
+                master = cache.set_index("Symbol")["MarketCap"].to_dict()
+                metrics.note("mcap_path", "pr_disk_cache")
                 if dated:
                     metrics.note("mcap_pr_date", dated[0])
                     metrics.note("mcap_as_of", dated[0])
-            logger.info(f"NSE PR market cap cache hit: {len(master)} stocks")
+                logger.info(f"NSE PR market cap cache hit: {len(master)} stocks")
         except Exception as e:
             logger.warning(f"NSE PR cache read error: {e}")
             master = {}
