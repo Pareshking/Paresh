@@ -75,9 +75,13 @@ _REVIEWED_FORWARD_FILLS = {
     "src/engine/calendar_momentum.py": 3,    # the anchor price, and the close across a hole for the
                                              # volatility (C04-031), both limit=ANCHOR_STALENESS_LIMIT
     "src/engine/market_questions.py": 1,     # a stock's last close in the week
+    "src/engine/momentum_health.py": 1,      # a member gone during the month at its last close; only names
+                                             # priced at the month's start are read, so the fill stays in the
+                                             # month (S264 C14-012, C05-024)
     "src/engine/peer_index.py": 1,           # a member's last close across a hole, limit=ANCHOR_STALENESS_LIMIT,
                                              # read only on its own next print (S264 C05-027)
     "src/engine/pipeline.py": 1,             # carry_last_prints, within CARRY_MAX_AGE
+    "src/engine/system_momentum.py": 1,      # the month-to-date tile's rule, as momentum_health's
     "src/engine/track_record.py": 1,         # limit=5
     "src/loaders/nse_adjusted.py": 2,        # the previous close a day's move is measured from
     "src/loaders/nse_prices.py": 1,          # a scaling ratio between the dates it is known on
