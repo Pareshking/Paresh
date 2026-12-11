@@ -2156,18 +2156,28 @@ def _load_tests() -> dict:
 
 
 def nifty500_breadth(adj_close: pd.DataFrame, as_of: pd.Timestamp) -> dict[str, pd.Series]:
-    """Nifty 500 shares above the 50D and 200D EMA: its members on each date
-    from data/breadth_history.csv, today's members after that file ends."""
+    """Nifty 500 shares above the 50D and 200D EMA, each session counting that session's members:
+    data/breadth_history.csv to its last date, the membership timeline after it.
+
+    S293 (a), S289 item 22: the sessions after the file ends used to count today's members, so a stock
+    that left the index in that stretch dropped out of the days it was still in it (survivorship). The
+    last session reads the same members as before; `as_of` is kept for the callers, as the frame ends
+    on the page's session. Without the file the whole record is read this way, and sessions before
+    the timeline starts have no reading (unknown is not today's list, pit_breadth.member_mask)."""
     from src.engine import market_questions as mq
-    from src.engine import membership, pit_breadth
+    from src.engine import pit_breadth
     from src.engine.index_universe import index_history
     h = index_history("nifty_500")
-    now = (membership.members_on(h, as_of, canonical=True) or set()) if h else set()
-    cols = [c for c in now if c in adj_close.columns]
     past = pit_breadth.load("nifty500")
+    since = past.index[-1] if past is not None and len(past) else None
+    rows = adj_close.index if since is None else adj_close.index[adj_close.index > since]
+    mask = (pit_breadth.member_mask(h, rows, adj_close.columns).reindex(adj_close.index, fill_value=False)
+            if h and len(rows) else pd.DataFrame(False, index=adj_close.index, columns=adj_close.columns))
+    cols = list(mask.columns[mask.any(axis=0)])
     out = {}
     for span in (50, 200):
-        live = mq._share_above_ema(adj_close[cols], span) if cols else pd.Series(dtype=float)
+        live = (mq._share_above_ema(adj_close[cols], span, members=mask[cols]) if cols
+                else pd.Series(dtype=float))
         out[f"above_{span}"] = pit_breadth.splice(live, past, f"above_{span}")
     return out
 
