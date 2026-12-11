@@ -389,6 +389,31 @@ parity of the frozen months on the two-year fill (the backfill workflow's parity
 2008 - 2014 BSE close in a 1-session gap is the day's last trade or a thin print (BSE's file gives no trade count before
 2016).
 
+### Unfilled gaps where NSE's action records may be silent (S293 (c), counted 11 Dec 2026)
+
+CRSP sets adjusted prices to missing across a trading gap "where possible split events are not known" (S289 item
+40); we keep them, adjusted only by recorded actions. Our records are NSE's daily corporate-action files (every
+session from 2020, 155 of 245 in 2019, 108 of 252 in 2010, 0 to 4 days a year 2011 - 2018) and NSE's yearly list
+(2008 to 9 Oct 2026). Counted on `bse_fill_gaps.csv` of the 7 Dec release against the long file to 10 Dec 2026:
+
+- **5+ sessions:** 492 gaps stay unfilled (115 stocks, 9,627 sessions). **256** lie partly outside the daily files
+  with no row in the yearly list either, so no record speaks for them (start year: 2013 107, 2017 26, 2018 27, the
+  rest 2008 - 2019 and one in 2022). Three were Nifty 500 members then, the Aug 2013 DYNAMATECH and ZODIACLOTH gaps
+  above (junction +8.2%, -16.7%, +6.2%). Five junctions move beyond 21%, none a member then: RASOYPR Aug - Nov 2017
+  (-33%, -50%), BODALCHEM Mar 2013 (-26%), REIAGROLTD Sep 2017 (-25%), JMTAUTOLTD Apr 2009 (+46%).
+- **1+ sessions:** 6,876 unfilled; 3,800 with no record speaking, 55 of them index members then; 176 junctions of 10% or
+  more (4 members), the same 5 beyond 21%.
+- A silent record is weak evidence: 27 of the 492 have an NSE action row inside, 15 of them while BSE did not trade.
+
+Kept: none of the four member gaps that move 10% or more reads as an action on BSE's bhavcopy, and NSE's yearly list
+holds other rows for both stocks in those years (AGMs, dividends) but no bonus or split. DYNAMATECH 13 to 28 Aug 2013,
+-16.7%, also a 1:5 bonus's ratio: BSE traded 8 of the 9 sessions and drifts with no one-day step (505242: 599 on
+14 Aug, 540.10 on 19 Aug, 580 on 21 Aug, 519 on 28 Aug). JKIL 7 to 11 Aug 2017, -20.0%: neither exchange dealt on
+8 - 10 Aug, and BSE's fall went on the next session (532940: 226.95 on 11 Aug, 186.25 on 14 Aug on 11,768 trades).
+DYNAMATECH 25 to 29 Jul 2013 (-10.7%) and 31 Oct to 5 Nov 2013 (+12.7%) match no split or bonus ratio, and BSE moved
+the same way (647 to 586 on 26 Jul; 505 to 580 by 6 Nov).
+Not checked: whether the five large moves are actions; R2's copy; the raw pack.
+
 ## 7. How to answer "is this data right?"
 
 1. Find the row in the long file and the raw pack (`nse_raw_pack.parquet` on
