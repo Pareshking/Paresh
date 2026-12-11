@@ -123,3 +123,16 @@ def test_this_year_tables_measure_the_indices_from_the_same_fill():
     by_period = re.search(r"This year, since 1 Jan 2026\|+[^|]+\|+([^|]+)\|", txt).group(1)
     beside = re.search(r"Nifty Total Market\|+([+−\-][^|]+)\|", txt).group(1)
     assert by_period == beside == "+10.0%"                     # 110 -> 121, from the 1 Jan fill
+
+
+def test_a_month_drawn_as_a_gap_is_named_with_its_reason():
+    """S293 (f), S289 item 9 (ONS column charts: "use annotations to explain the absence of data and the reason
+    behind it"): September has no Nifty Total Market close before it here, so its bar is a gap, and one line says
+    why. A record with every bar has no note at all."""
+    grid = pd.DataFrame({"Period": ["2026-09", "2026-10", "2026-11"], "Strategy Net": [0.01, 0.05, 0.02],
+                         "Benchmark": [0.10, 0.10, 0.10]})
+    page = _page("750", grid)
+    assert pp.month_bars_spec(page)["values"][0] is None
+    assert pp.month_gap_note(page) == ('<p class="dh-note">No bar for Sep 2026: Nifty Total Market has no close to '
+                                       'measure that month from, so there is no lead to draw.</p>')
+    assert pp.month_gap_note(_page("750", grid.iloc[1:])) == ""

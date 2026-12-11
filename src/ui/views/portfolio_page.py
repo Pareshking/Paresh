@@ -1064,6 +1064,18 @@ def month_bars_spec(p: Page) -> dict:
             "unit": "pts against Nifty Total Market", "xn": 12, "valueLabels": True, "vdp": 1, "height": 170}
 
 
+def month_gap_note(p: Page) -> str:
+    """One line under the month chart naming each month drawn as a gap and why, or "" when none is (S293 (f), S289
+    item 9; ONS column charts: "use annotations to explain the absence of data and the reason behind it")."""
+    m = months_of(p)
+    gaps = [k for k in sorted(m["book"]) if _fmt._finite(m["lead"][k]) is None]
+    if not gaps:
+        return ""
+    names = ", ".join(f"{k:%b %Y}" for k in gaps)
+    return (f'<p class="dh-note">No bar for {names}: Nifty Total Market has no close to measure '
+            f'{"that month" if len(gaps) == 1 else "those months"} from, so there is no lead to draw.</p>')
+
+
 def day_section(p: Page) -> list:
     g = pr.daily_gaps(p.equity, p.market, first_fill(p)[1])
     if len(g) < 6:
@@ -1362,7 +1374,8 @@ def render(prices: pd.DataFrame, rank_df: pd.DataFrame) -> None:
     # Calendar returns: the series switch is a widget, so the section is drawn in pieces.
     emit(['<section class="dh-sec pf-sec">', pf_head("pf-cal", "Calendar returns", "every month, quarter and year; each new year adds a row"),
           '<div class="dh-cap"><b>Month by month</b><span>the book’s lead over Nifty Total Market, points</span></div>',
-          Chart("bars", {**month_bars_spec(p), "range": MONTH_RANGE}, {"label": "The book's lead over Nifty Total Market by month"})])
+          Chart("bars", {**month_bars_spec(p), "range": MONTH_RANGE}, {"label": "The book's lead over Nifty Total Market by month"}),
+          *filter(None, [month_gap_note(p)])])     # nothing at all when every month has its bar (no empty block)
     show = st.pills("Show", ["All", "The book", "Nifty Total Market", "Lead", "Momentum 50"], default="All", key="pf_cal_show",
                     label_visibility="collapsed") or "All"
     grid, years, fys = calendar_html(p, show)
