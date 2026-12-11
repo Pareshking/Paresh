@@ -21,6 +21,13 @@ on:
   # fault a push run had not already shown; keeping the app awake is keep_awake.yml's job.
   schedule:
     - cron: "17 3 * * *"
+  # And after each night's data lands (S303 F1, 11 Dec 2026): on 10-11 Dec the site served 9 Dec market caps
+  # for a day while main held 10 Dec's (S302), and no check compared the two. Only after a green sync; a run
+  # the catch-up started is chained by its own last step (S300). Read by scheduled_failure_alert.yml.
+  workflow_run:
+    workflows:
+      - Daily NSE Momentum Data Sync
+    types: [completed]
 
 permissions:
   contents: read
@@ -34,7 +41,9 @@ concurrency:
 
 jobs:
   production-qa:
-    if: github.event_name != 'push' || github.ref == 'refs/heads/main'
+    if: >-
+      (github.event_name != 'push' || github.ref == 'refs/heads/main') &&
+      (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:

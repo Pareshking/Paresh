@@ -216,20 +216,21 @@ _editorial_style()
 # Seed freshness dates from committed repo files so the ribbon always has
 # something to show even before the loaders run (or on warm-cache reruns
 # where cached loader bodies don't re-execute and can't re-note the facts).
-# The loaders overwrite these with live dates when they run cold.
+# The loaders overwrite these with live dates when they run cold. The newest AsOf, as the loaders and
+# Production QA read it (S303 F3), not the first row's.
 try:
     import os as _os
     from src.loaders.app_pack import resolve as _pack
 
     _snap = pd.read_csv(_pack(REPO_MCAP_FILE)) if _os.path.exists(REPO_MCAP_FILE) else None
     if _snap is not None and "AsOf" in _snap.columns and len(_snap):
-        _d = str(_snap["AsOf"].iloc[0]).strip()
+        _d = max((str(v).strip() for v in _snap["AsOf"].dropna()), default="")
         if _d and "mcap_as_of" not in metrics.snapshot().get("facts", {}):
             metrics.note("mcap_as_of", _d)
             metrics.note("mcap_path", "repo_snapshot")
     _ath = pd.read_csv(_pack(REPO_ATH_FILE)) if _os.path.exists(REPO_ATH_FILE) else None
     if _ath is not None and "AsOf" in _ath.columns and len(_ath):
-        _d = str(_ath["AsOf"].iloc[0]).strip()
+        _d = max((str(v).strip() for v in _ath["AsOf"].dropna()), default="")
         if _d and "ath_as_of" not in metrics.snapshot().get("facts", {}):
             metrics.note("ath_as_of", _d)
             metrics.note("ath_path", "repo_snapshot")

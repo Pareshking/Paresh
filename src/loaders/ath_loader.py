@@ -109,9 +109,10 @@ def _read_ath_snapshot(target: str) -> pd.DataFrame:
     metrics.note("ath_path", "repo_snapshot")
     metrics.note("ath_symbols", int(len(df)))
     if "AsOf" in df.columns and len(df):
-        as_of = str(df["AsOf"].iloc[0] or "").strip()
-        if as_of:
-            metrics.note("ath_as_of", as_of)
+        # The newest AsOf, not the first row's (S303 F3; Production QA compares the site with the newest).
+        stamped = [str(v).strip() for v in df["AsOf"].dropna() if str(v).strip()]
+        if stamped:
+            metrics.note("ath_as_of", max(stamped))
     logger.info(f"All-time-high snapshot: {len(df)} symbols")
     return df
 
