@@ -295,10 +295,16 @@ def test_ac_buy_1():
 
 
 def test_ac_buy_2():
+    # Whole shares at today's price (S264 C08-003; owner, 11 Dec 2026: "Shares × Price").
     assert ap.amounts_line(_plan(value=1.0234567e7)) == (
-        "Amounts are the record's target weight of the model book's value today, ₹1,02,34,567.")
+        "Amounts are the whole shares that fit in the record's target weight of the model book's value today, "
+        "₹1,02,34,567, at today's price.")
     assert ap.amounts_line(_plan(source="My holdings", value=2.5e6)) == (
-        "Amounts are each buy's target weight of ₹25,00,000, the capital in the Kite basket box.")
+        "Amounts are the whole shares that fit in each buy's target weight of ₹25,00,000, the capital in the "
+        "Kite basket box, at today's price.")
+    assert ap.amounts_line(_plan(value=None)) == (
+        "Amounts are the whole shares that fit in the record's target weight of the model book's value today "
+        "at today's price.")
 
 
 def test_ac_buy_3():

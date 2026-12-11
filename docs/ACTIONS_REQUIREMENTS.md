@@ -58,7 +58,7 @@ approves the design, and then added here as an `Order:` line.
 | # | Requirement | Source | Where | Marker |
 |---|---|---|---|---|
 | 22 | The Kite basket carries the model book's sells too, with share counts from the book (your own holdings: buys only, as their counts are not known) | Owner 20 Nov | Kite basket | [click Kite basket] sell orders |
-| 23 | Each buy shows its rupee amount and share count on the page, at the record's weight, not only in the CSV (a night with no buy says why instead; the table is checked by `tests/test_s203_actions.py` test_ac_buy_2 and 5) | Owner 20 Nov | Buy | Amount\|No stock that passes both filters + Shares\|No stock that passes both filters |
+| 23 | Each buy shows its rupee amount (its whole shares at today's price; owner, 11 Dec 2026, S264 C08-003) and share count on the page, at the record's weight, not only in the CSV (a night with no buy says why instead; the table is checked by `tests/test_s203_actions.py` test_ac_buy_2 and 5) | Owner 20 Nov | Buy | Amount\|No stock that passes both filters + Shares\|No stock that passes both filters |
 | 24 | Each hold shows its rank trail, 3M · 1M · now, from the same function as Dashboard and Portfolio (`dashboard_insights.rank_trails`) | Owner 20 Nov; PAGE_DESIGN §7 | Hold | 3M · 1M · now |
 | 25 | What could still change before the close: holds within a few places or percent of a line, and the next-in-line names that would come in | Owner 20 Nov | After the counts | could still change |
 | 26 | The data date shown; the data-quality counts (gaps, short histories) kept, with no sources named (owner confirmed 20 Nov: "keep counts and date") | Owner 20 Nov | Footer | Data to |

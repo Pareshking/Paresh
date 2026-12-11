@@ -82,8 +82,9 @@ the new date check: market caps and all-time highs 10 Dec, as committed). No pus
   park it for time being"); the parked questions are the owner's, asked one at a time. After the merge: S293 item 62 closed, (d) on Portfolio fixed.
 - #837 F12 (C14-012 with C05-024, owner: "Fix"), merged as 540cfe1, QA 48737173001 green; history rewritten at the 2 Jan
   scheduled momentum_health run. C04-004 with D2-004 (owner, 11 Dec: "Fix now"): the second pending fill on a month's last
-  session costs and sizes as the record does; replay of 30 Nov (two fills) and 10 Dec moved nothing shown. Next questions:
-  C08-003, C04-005, C04-012, C10-015, then X00-005, K01-021, C14-008, D2-006.
+  session costs and sizes as the record does; replay of 30 Nov (two fills) and 10 Dec moved nothing shown. Merged in
+  #838 (9426055), QA 48759476961 green. C08-003 (owner: "Shares × Price") on the branch. Next questions: C04-005, C04-012,
+  C10-015, then X00-005, K01-021, C14-008, D2-006.
 
 **Open PRs:** #607 (S187), parked by the owner.
 
