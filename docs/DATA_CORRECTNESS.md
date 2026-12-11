@@ -481,6 +481,21 @@ are `nse_index_rebuild/wayback_check.py` and NSE's `IndexInclExcl.xls`.
   The daily sync fetches with `force_refresh=True` and precompute runs after it
   in the same job, so they were not affected. Move or delete the local file
   before a local number audit.
+- **Production can reach NSE's PR archive** (S303 F6, 11 Dec 2026). After S302
+  the live start-up facts read `mcap_path` pr_live_zip, `mcap_as_of` 2026-12-10
+  (01:20 UTC): the app itself fetched `archives.nseindia.com/archives/equities/
+  bhavcopy/pr/PR101226.zip`. Code and docs said production cannot reach NSE
+  (`extra_universe_loader.list_market_caps`, corrected). One reading: whether it
+  always can, and whether NSE's other hosts answer it, is not known; the loader
+  stops at the first refusal (`_NSEBlocked`) and falls back to the snapshot.
+- **The pack lags the commit by minutes** (S303 F2, 11 Dec 2026). A data commit
+  reaches the app before `app_pack.yml` publishes the pack built from it, and
+  `app_pack.resolve` serves whichever pack is held, which the app re-checks
+  every 15 minutes. A cache filled in between kept the old pack's files after
+  the new pack came: an hour for most loaders, a day for the sector labels.
+  Since S303 a replaced pack clears `st.cache_data` on the next run; Production
+  QA reports, without failing, a market-cap date behind a commit under an hour
+  old. The same class in jobs: X00-014 (`APP_PACK_OFF`).
 
 
 ### Eight small caps whose Screener closes stop on 29 Sep 2026 (S81, explained 7 Nov 2026)
