@@ -2,6 +2,7 @@
 
 
 ## 2026-12-11
+- Dashboard momentum: each month's top fifth is now picked from the stocks priced at the month's start, and a stock suspended, merged or delisted during the month counts at its last close. Before, it was dropped, and the next stock took its place on prices from the month ahead. On the 750's record, 12 of 60 months move and the 12-month lead goes from 14.25 to 14.36 points. The history is rewritten at the 2 Jan monthly rebuild (S264 C14-012, C05-024; owner, 11 Dec 2026).
 - Header dates: the market-cap and all-time-high dates read the newest date in their files, not the first row's (one stock stamped 7 Dec made the header read 7 Dec on 10 Dec). After each new data pack the app drops its cached data, so a page no longer shows the day before for up to 24 hours. The daily site check now fails when the site's market-cap date is behind the commit it serves, or the header's date chip reads late (S303).
 - Indices: a P/E, P/B or dividend yield that NSE has not published for the page's session reads "–", with the index named ("NSE's 20 Nov P/E for Nifty 50 is not in yet."), not the session before's figure (S264 C04-048).
 - Dashboard and Portfolio: beta reads to two places on both (0.97, not 1.0 on one of them). The typical-stock table colours a share of stocks beating the index red below 40%, where its sentence says "Only" (S264 C08-041, C08-047; decided by rule, owner to confirm).
