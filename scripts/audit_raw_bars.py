@@ -58,8 +58,8 @@ from src.loaders.bse_fill import JUNCTION_DAYS, TOLERANCE  # noqa: E402
 from src.loaders.nse_identity import ISSUER_PREFIX, MAX_GAP_DAYS, current_isins  # noqa: E402
 
 REF = Path(__file__).resolve().parents[1] / "data" / "reference" / "nse"
-# A symbol change after isin_history.csv ends that no source can judge (S264 C10-015): audit_limits.py
-# RAW_NOT_JUDGED_AFTER holds the count.
+# A symbol change after isin_history.csv ends that no source can judge (S264 C10-015): reported, and held by
+# no limit (audit_limits.py says why).
 NOT_JUDGED_AFTER = "after the ISIN history, not judged"
 # One whose old symbol has no row in NSE's price series (the pack): a listing's placeholder, no price to join.
 NEVER_TRADED = "old symbol has no NSE price"

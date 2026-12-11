@@ -82,7 +82,6 @@ def test_todays_history_audit_passes():
     ("raw_summary.json", ("calendar", "dropped by the build (a holiday copy?)"), 74),
     ("raw_summary.json", ("symbol_changes", "no ISIN history"), 141),
     ("raw_summary.json", ("symbol_changes", "ISIN changed"), 1),
-    ("raw_summary.json", ("symbol_changes", "after the ISIN history, not judged"), 6),
     ("bse_fill_verify.json", ("outlier_cells",), 72),
     ("nse_long_report.json", ("unpriced",), ["TRIVENIPT", "NEWONE"]),
 ])

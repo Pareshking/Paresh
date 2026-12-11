@@ -5,8 +5,9 @@ history", which no limit read: RAW_ISIN_CHANGED (a different company) could not 
 it. After 2021 a change is judged by BSE's ISIN on both sides of it (BSE's file has ISINs
 from July 2024; the scrip confirmed by NSE's closes), else by the new symbol's ISIN today
 (equity_l.csv) or that of the symbol NSE's list later renames it to; an old symbol with no
-NSE price is a listing's placeholder. What none of them judges is counted against a
-ratchet, RAW_NOT_JUDGED_AFTER, as the "no ISIN history" count up to 2021 is.
+NSE price is a listing's placeholder. What none of them judges is reported and held by no
+limit (11 Dec 2026): a limit would hold the Saturday file back on a night BSE's table is
+missing, or for a thin stock BSE cannot confirm.
 """
 from __future__ import annotations
 
@@ -138,8 +139,8 @@ def test_every_change_after_the_isin_history_is_judged_from_bse_today_or_nse_s_o
     assert lin.loc[("FAROLD", "FARNEW"), "bse_code"] == 500003       # tried, and named for the hand check
 
 
-def test_without_bse_s_table_more_changes_stay_unjudged_and_the_ratchet_says_so(tmp_path):
-    """A build whose BSE download failed must not pass the ratchet as if every change were judged."""
+def test_without_bse_s_table_more_changes_stay_unjudged_and_the_report_says_so(tmp_path):
+    """A build whose BSE download failed reports more changes unjudged; it does not call them judged."""
     lin = _lineage(tmp_path, pack=PACK)
     assert lin.loc[("BSEOLD", "BSENEW"), "verdict"] == arb.NOT_JUDGED_AFTER
     assert lin.loc[("SWAPOLD", "SWAPNEW"), "verdict"] == arb.NOT_JUDGED_AFTER
@@ -172,27 +173,19 @@ def test_another_company_after_2021_breaks_the_isin_limit(tmp_path):
         "raw_summary.json: symbol_changes / ISIN changed: 2 > 0 allowed"]
 
 
-def test_one_more_unjudged_change_after_2021_than_the_ratchet_fails(tmp_path):
+def test_unjudged_changes_after_2021_and_placeholders_hold_nothing_back(tmp_path):
     lin = _lineage(tmp_path, pack=PACK, bse=BSE)
     counts = _counts(lin)
     counts["symbol_changes"].pop("ISIN changed")
-    counts["symbol_changes"][arb.NOT_JUDGED_AFTER] = al.RAW_NOT_JUDGED_AFTER
-    assert al.check({"raw_summary.json": counts}, RAW_LIMITS) == []
-    counts["symbol_changes"][arb.NOT_JUDGED_AFTER] = al.RAW_NOT_JUDGED_AFTER + 1
-    assert al.check({"raw_summary.json": counts}, RAW_LIMITS) == [
-        f"raw_summary.json: symbol_changes / {arb.NOT_JUDGED_AFTER}: "
-        f"{al.RAW_NOT_JUDGED_AFTER + 1} > {al.RAW_NOT_JUDGED_AFTER} allowed"]
-    # A placeholder holds nothing back: it has no price to join.
-    counts["symbol_changes"][arb.NOT_JUDGED_AFTER] = al.RAW_NOT_JUDGED_AFTER
+    counts["symbol_changes"][arb.NOT_JUDGED_AFTER] = 13        # BSE's table missing: 5 -> 13 on the 10 Dec file
     counts["symbol_changes"][arb.NEVER_TRADED] = 500
     assert al.check({"raw_summary.json": counts}, RAW_LIMITS) == []
 
 
-def test_the_limit_reads_the_audit_s_own_verdict_and_the_workflow_hands_it_bse_s_table():
+def test_no_limit_reads_the_unjudged_count_and_the_workflow_hands_the_audit_bse_s_table():
     from pathlib import Path
 
-    assert any(lim.path == ("symbol_changes", arb.NOT_JUDGED_AFTER) and lim.bound == al.RAW_NOT_JUDGED_AFTER
-               for lim in RAW_LIMITS)
+    assert not any(lim.path[-1] in (arb.NOT_JUDGED_AFTER, arb.NEVER_TRADED) for lim in RAW_LIMITS)
     wf = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "nse_long_prices.yml").read_text()
     call = wf[wf.index("python scripts/audit_raw_bars.py"):].split("\n          #")[0]
     assert "--bse bse/bse_daily.parquet" in call
