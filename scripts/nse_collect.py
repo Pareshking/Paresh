@@ -219,14 +219,16 @@ def with_full_rows(prices: pd.DataFrame, day: date, fetch_full, log=print) -> tu
 def collect(days: list[date], *, fetch, publish, workdir: Path,
             delay_s: float = DELAY_S, sleep=time.sleep, log=print,
             deadline: float | None = None, today: date | None = None,
-            clock=time.monotonic, fetch_full=None) -> dict:
+            clock=time.monotonic, fetch_full=None, held=None) -> dict:
     """Fetch, parse and publish each day. Stops at the first refusal, or once
     `deadline` (a `clock` reading) has passed. A day with no bundle a week or
     more after it is published to nse/closed_days. With `fetch_full`, each day's
     prices also get the traded rows NSE's full bhavcopy has and Pd left out
-    (with_full_rows, S276)."""
+    (with_full_rows, S276). With `held`, a day that another run published while
+    this one fetched it is not published again (S264 K01-021)."""
     stats = {"published": [], "absent": [], "failed": [], "blocked": False,
-             "closed": [], "out_of_time": False, "full_added": 0, "full_unread": []}
+             "closed": [], "out_of_time": False, "full_added": 0, "full_unread": [],
+             "held": []}
     for i, day in enumerate(days):
         if deadline is not None and clock() >= deadline:
             log(f"NSE_TIME budget spent; {len(days) - i} days left for the next run")
@@ -275,6 +277,14 @@ def collect(days: list[date], *, fetch, publish, workdir: Path,
                 stats["full_unread"].append(day)
             else:
                 stats["full_added"] += added
+        # The daily sync and nse_collect.yml run this loop in different concurrency groups, and GitHub starts both
+        # late, by hours on some days, so both can be on the same day at once (they overlapped 4 Dec 2026, 22:11 UTC).
+        # Readers follow the day's current.json, the last one written: a copy without the full file's rows could
+        # replace one with them. Asked again here, just before publishing (owner, 11 Dec 2026: "Re-check first").
+        if held is not None and held(day):
+            log(f"NSE_HELD {day}: another run published it while this one fetched it; not published again")
+            stats["held"].append(day)
+            continue
         sent = publish_tables(tables, day, workdir, publish)
         log(f"NSE_DAY {day} " + " ".join(f"{k}={len(tables[k])}" for k in sorted(tables))
             + f" published={','.join(sent)}")
@@ -429,13 +439,16 @@ def main(argv: list[str] | None = None) -> int:
         stats = collect(days, fetch=fetch_checked, publish=publish, workdir=Path(tmp),
                         delay_s=args.delay, deadline=deadline, today=today,
                         fetch_full=None if args.no_full else
-                        (lambda d: nse_bundle.fetch_full_bhavcopy(d, session=session)))
+                        (lambda d: nse_bundle.fetch_full_bhavcopy(d, session=session)),
+                        held=lambda d: archive.exists(
+                            f"archive/manifests/{DATASETS['prices'][0]}/{d.isoformat()}/current.json"))
         blocked = stats["blocked"]
         print(f"NSE_COLLECT published={len(stats['published'])} "
               f"absent={len(stats['absent'])} closed={len(stats['closed'])} "
               f"failed={len(stats['failed'])} "
               f"blocked={int(blocked)} full_added={stats.get('full_added', 0)} "
-              f"full_unread={len(stats.get('full_unread', []))}")
+              f"full_unread={len(stats.get('full_unread', []))} "
+              f"held={len(stats.get('held', []))}")
         if stats.get("full_unread"):
             print("  full bhavcopy not read (add with scripts/nse_full_extra.py): "
                   + ", ".join(d.isoformat() for d in stats["full_unread"][:20]))

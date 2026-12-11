@@ -17,7 +17,7 @@ moves; the rest are asked, one at a time.
 
 Closed, unchanged: C05-015 (one constant each; the compounded and simple cash rates are each right for their use,
 `track_record.py:315`, `metrics.py:155`). Unchanged and still the owner's: X00-005 (a deletion,
-`docs/PENDING_DELETIONS.md`; owner, 11 Dec: "Keep them", closed), K01-021, C14-008, D2-006 (already "decided by rule, owner to confirm").
+`docs/PENDING_DELETIONS.md`; owner, 11 Dec: "Keep them", closed), C14-008, D2-006 (already "decided by rule, owner to confirm"). K01-021 was in this list; it is now a row below.
 
 ## For the owner, one at a time
 
@@ -31,6 +31,7 @@ Closed, unchanged: C05-015 (one constant each; the compounded and simple cash ra
 | C05-024 | Carry the last close in the momentum-health spread? | 54 stock-months over 37 months; 0.011 pts on average, 0.21 at most | Yes, with C14-012, so the history is rewritten once. **Owner, 11 Dec: "Fix"; built (S303 F12)** |
 | C14-012 | The month slice's look-ahead (S303 F12) | 29 of 202 months move by 0.005 pts or more; the latest 12 months 5.02 to 5.21 pts | Fix, with C05-024. **Owner, 11 Dec: "Fix"; built (S303 F12)** |
 | C10-015 | A limit on the symbol changes after June 2021 that no source judges? | 5 on the 10 Dec file (13 on a night BSE's table is not downloaded, which the build only warns about). A limit fails the Saturday build and holds the file back | No limit: report the count (as built). **Owner, 11 Dec: "No limit, report it".** Closed as built: the count is in raw_summary.json each Saturday; a judged ISIN change still fails (RAW_ISIN_CHANGED = 0). Not checked: the 5 renames by hand against an outside source |
+| K01-021 | Two collectors can publish the same NSE day at once (the daily sync and nse_collect.yml, in different concurrency groups); readers follow the last pointer written. Re-check before publishing, leave it, or one queue? | 1-11 Dec: GitHub started scheduled runs hours late (the 16:11 UTC slot ran at 18:51 on 10 Dec). One true overlap, 4 Dec 22:11:00-22:11:27 UTC (runs 47435635083, 47435636504): both published nothing, the day was already held. The 4 Dec "benign" verdict predates S276 (7 Dec): two copies of a day can now differ, one without the full file's rows. `nse/` is outside retention, so the losing copy stays on R2 | Re-check: one queue could wait behind a 350-minute backfill, and GitHub's default queue cancels a waiting run when another arrives. **Owner, 11 Dec: "Re-check first".** Built: `collect(held=...)` asks for the day's prices pointer after the full file is read and skips the day (NSE_HELD, `held=` on the NSE_COLLECT line); `tests/test_s264_k01_021_recheck.py`. Not closed: the check and the write are two calls (about a second apart), and not checked: whether two parses of one zip give the same bytes |
 
 Not checked: no live render or screenshots of the page changes; C05-027 not measured (D2-004 measured 11 Dec, rows above); C04-028 is the
 helper's measure.
