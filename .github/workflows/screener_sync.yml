@@ -287,7 +287,8 @@ jobs:
             --source screener \
             --key-root archive/prices/screener \
             --pipeline-version "r2-screener-${GITHUB_SHA}" \
-            --release-tag data-latest
+            --release-tag data-latest \
+            --release-asset screener_prices.parquet
 
       # The Ultra Nano band's store (S198 (c)): read by the next night's fold above and, from the January switch,
       # by S198 (e). Its own step and guard, so it never holds back the store the app loads. No R2 copy: nothing

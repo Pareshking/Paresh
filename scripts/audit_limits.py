@@ -123,10 +123,19 @@ RAW_ISIN_CHANGED = 0                # a symbol change whose ISIN changed: a diff
 # judge, so RAW_ISIN_CHANGED cannot see them: 137 before Jun 2011 and 3 dated 2019 for symbols gone before
 # 2011. Fixed history, so a rise means a back-dated NSE entry or an old stock new to the file: check its ISINs
 # by hand. Measured on the published long file (1 Dec, 1,533 stocks) and the reference files of 1 Dec
-# (ddf0fd4); the old rule on the same inputs gives run 46574959032's 226 and 98 exactly. The 19 after June
-# 2021 that neither list can judge (renames of companies listed since) are reported as
-# "after the ISIN history, not judged" and held by no limit: each would hold the Saturday file back.
+# (ddf0fd4); the old rule on the same inputs gives run 46574959032's 226 and 98 exactly.
 RAW_NO_ISIN_HISTORY = 140
+# S264 C10-015 (11 Dec 2026): symbol changes after June 2021 that no source judges are reported as "after the
+# ISIN history, not judged" and held by no limit, as before: a limit would hold the Saturday file back for a
+# rename BSE cannot confirm (a thin stock whose BSE and NSE closes differ by more than 2%), and for every rename
+# on a night BSE's table is not downloaded (the build only warns then; the count goes 5 -> 13). What changed is
+# the judging: audit_raw_bars.isin_lineage now takes BSE's ISIN on both sides of the change (BSE's file has ISINs
+# from July 2024; the scrip found by the new symbol's ISIN, confirmed by NSE's closes within 2%), or today's ISIN
+# of the symbol NSE's list leads to, and sets apart an old symbol with no NSE price (a listing's placeholder). On
+# the long file of 10 Dec, the reference files of 10 Dec and the release's BSE table and raw pack (to 4 Dec):
+# 19 -> 5 not judged, no ISIN changed (a changed ISIN still fails, RAW_ISIN_CHANGED). The 5 were renamed before
+# BSE's file carried ISINs: GAMMNINFRA->AJRINFRA 2021 and GATI->ACLGATI 2023 (the new symbol gone),
+# KPIGLOBAL->KPIGREEN 2022, JTLINFRA->JTLIND 2022, MFL->EPIGRAL 2023 (no ISIN before the change).
 RAW_HOLIDAY_COPIES = 73             # sessions the build drops
 
 # verify_bse_fill.py, bse_fill_verify.json: days taken from BSE.

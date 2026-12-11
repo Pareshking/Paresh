@@ -19,7 +19,8 @@ def _ranked():
 
 
 def test_industry_board_uses_medians_and_the_screeners_own_flags():
-    board, singles = sector_view.industry_board(_ranked())
+    # Two a group here, so the three-stock and two-stock groups are on the board (the page asks five, S264 C09-036).
+    board, singles = sector_view.industry_board(_ranked(), min_stocks=2)
     h = board.set_index("Industry").loc["Health"]
     assert h["Stocks"] == 3
     assert h["3M Return"] == pytest.approx(0.05)       # median, not the 0.30 outlier

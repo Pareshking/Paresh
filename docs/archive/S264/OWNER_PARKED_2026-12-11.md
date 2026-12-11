@@ -1,0 +1,36 @@
+# S264 findings parked for the owner: the 11 Dec 2026 triage (S303 F11)
+
+Owner, 11 Dec 2026: "Build whatever required but fix everything first." The 18 findings parked for the owner were
+triaged against the rule in CLAUDE.md: fixed by rule where no published rank, frozen record or model-book money
+moves; the rest are asked, one at a time.
+
+## Fixed by rule (on the S303 branch)
+
+| id | what changed | owner to confirm |
+|---|---|---|
+| C09-036, X00-003 | Sectors' industry board asks the page's five (`sp.MIN_STOCKS`) and cleans labels as the other sections do. Its groups of two to four were never drawn; a label with a stray space no longer reads as a group the board lacks | - |
+| C08-041 | One line, 40, for the typical-stock table's red and its "Only" sentence (approved template S203 dash.size.7). The red was at 30 | yes |
+| C08-047 | Beta to two places on the Dashboard and Portfolio (it read 1.0 on one and 0.97 on the other; PAGE_DESIGN's example "beta 1.02") | yes |
+| C04-028 | Market's 52-week highs and lows ask 126 closes, as the Screener and the backtester (owner, 13 Oct). The 750's share at new highs: 5.38% to 5.37% (helper's measure, not re-measured) | - |
+| C04-048 | An index's P/E, P/B or yield not in for the page's session reads "–" and is named ("NSE's 20 Nov P/E for Nifty 50 is not in yet."), not the session before's figure (the S148 rule). No such session in the store since 2025. A record under three months has no 3M figure instead of a KeyError | - |
+| C05-027 | The equal-weight industry and market level counts a move across a gap of up to five sessions on the next print, as the ranking's returns (display only: Sectors, Market, Dashboard). Not measured on Nano or Combined | - |
+
+Closed, unchanged: C05-015 (one constant each; the compounded and simple cash rates are each right for their use,
+`track_record.py:315`, `metrics.py:155`). Unchanged and still the owner's: X00-005 (a deletion,
+`docs/PENDING_DELETIONS.md`), K01-021, C14-008, D2-006 (already "decided by rule, owner to confirm").
+
+## For the owner, one at a time
+
+| id | question | figures | recommendation |
+|---|---|---|---|
+| C04-004 | A second pending fill measures turnover against a holdings-only book, so the new buys are left out of turnover, fill cost and month-to-date cost. Count them? | Fix built and held: it changes the model book's cost on a night with two pending fills (the test's 29 Jan 2027). Nothing shown changes today | Yes, with D2-004 |
+| D2-004 | Size the second pending fill's buys on the account after the first fill's cost? | Not measured. Illustration: 25% turnover x 30 bps moves a 5.000% buy to about 5.004%, ₹375 a buy on ₹1 Cr | Yes, so Actions matches the record |
+| C08-003 | Actions' Buy Amount: Shares x Price instead of the target? | Nano: ₹4,43,745 shown; 830 x ₹534 = ₹4,43,220 | Shares x Price, one total for the tile and the cash line |
+| C04-005 | The record's per-year return: count months (12/n) or days (365.25)? | Jan-Nov 2026: +55.76% by months, +55.59% by days | Months for a monthly record; name the method where it is shown |
+| C04-012 | Cap a carried exit price at five sessions in the backtest? | 7 of 3,184 default fills, all sells in 2010-12, 6-18 sessions stale; `stale_exits` already lists them | Keep the carry and the list |
+| C05-024 | Carry the last close in the momentum-health spread? | 54 stock-months over 37 months; 0.011 pts on average, 0.21 at most | Yes, with C14-012, so the history is rewritten once |
+| C14-012 | The month slice's look-ahead (S303 F12) | 29 of 202 months move by 0.005 pts or more; the latest 12 months 5.02 to 5.21 pts | Fix, with C05-024 |
+| C10-015 | A limit on the symbol changes after June 2021 that no source judges? | 5 on the 10 Dec file (13 on a night BSE's table is not downloaded, which the build only warns about). A limit fails the Saturday build and holds the file back | No limit: report the count (as built) |
+
+Not checked: no live render or screenshots of the page changes; C05-027 and D2-004 not measured; C04-028 is the
+helper's measure.

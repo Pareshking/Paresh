@@ -285,7 +285,7 @@ def test_freeze_bundle_publish_files_the_zip_under_its_protected_key(monkeypatch
     assert seen["path"] == tmp_path / "freeze_750_2026-10.zip" and seen["bytes"] == b"PK-bundle"
     assert seen["kw"] == {"dataset": "record/freezes/750", "source": "monthly_track_record",
                           "key_root": "archive/record/freezes/750", "pipeline_version": "s185-0123456789ab",
-                          "release_tag": "none", "as_of": "2026-10"}
+                          "as_of": "2026-10"}
     assert freeze_bundle.key_root("nano") == "archive/record/freezes/nano"
     assert any(seen["kw"]["dataset"].startswith(p) for p in PROTECTED_DATASETS)
 

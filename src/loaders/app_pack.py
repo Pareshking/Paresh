@@ -199,6 +199,10 @@ def refresh(reader=None, *, force: bool = False) -> str | None:
             if revision is None:
                 return _STATE["revision"]
             if files is not None:
+                # A held pack replaced by a newer one: the cached loaders still hold what the old one gave them
+                # (up to 24 h for the sector labels), so app.py clears st.cache_data on its next run (S303 F2).
+                if _STATE["dir"] is not None and _STATE["revision"] != revision:
+                    _STATE["replaced"] = True
                 _STATE["dir"] = _extract(revision, files)
                 _STATE["files"] = {rel: True for rel in files}
                 _STATE["revision"] = revision
@@ -218,6 +222,17 @@ def refresh(reader=None, *, force: bool = False) -> str | None:
             return _STATE["revision"]
     finally:
         _LOCK.release()
+
+
+def take_replaced() -> bool:
+    """True once after refresh() replaced a held pack with a newer one, then False until the next one.
+
+    S303 F2 (11 Dec 2026): `resolve` serves whichever pack is held, and a data commit reaches the app minutes
+    before app_pack.yml publishes the pack built from it. A cache filled in between kept the previous pack's
+    files after the new pack arrived: an hour for most loaders, a day for the sector labels. app.py calls this
+    at the top of each run and clears st.cache_data when it is True.
+    """
+    return bool(_STATE.pop("replaced", False))
 
 
 def _rel(path) -> str | None:

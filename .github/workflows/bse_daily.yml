@@ -134,4 +134,5 @@ jobs:
             echo "Not the first week of the month: R2 keeps one copy a month."; exit 0
           fi
           python scripts/r2_publish.py --path bse_daily.parquet --dataset bse/daily --source bse_bhavcopy \
-            --key-root archive/bse/daily --pipeline-version "bse-daily-${GITHUB_SHA}" --release-tag data-latest
+            --key-root archive/bse/daily --pipeline-version "bse-daily-${GITHUB_SHA}" \
+            --release-tag data-latest --release-asset bse_daily.parquet

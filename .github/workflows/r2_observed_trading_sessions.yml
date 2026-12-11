@@ -84,8 +84,7 @@ jobs:
             --dataset trading_sessions/observed \
             --source production_price_archive \
             --key-root archive/trading_days/observed \
-            --pipeline-version "r2_observed_sessions_${{ github.sha }}" \
-            --release-tag data-latest
+            --pipeline-version "r2_observed_sessions_${{ github.sha }}"
 
       - name: Audit published observed sessions
         run: |

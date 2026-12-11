@@ -28,6 +28,12 @@ Every run, whatever the scan found or could not do, then audits the log as it
 stands (log_problems): each event it applies has a usable ratio and date, and
 the owner's real-price-move verdicts are still there. A problem is a
 `::warning::` on the run, which the green-run scan puts on an issue.
+
+    python scripts/check_corporate_actions.py --audit-only   # the audit alone; exit 1 on a problem
+
+A pull request that edits the log runs the audit alone and fails on a problem
+(corporate_actions_log_check.yml, S293 (g), S289 item 61), so a hand edit is
+caught before it is merged, not on the night after.
 """
 
 from __future__ import annotations
@@ -221,7 +227,16 @@ def main() -> int:
     )
     ap.add_argument("--source", choices=("screener",), default="screener",
                     help="which price history to scan (only the Screener store since 2026-10-02)")
+    ap.add_argument("--audit-only", action="store_true",
+                    help="audit the log as it stands and scan nothing: exit 1 when it has a problem "
+                    "(the pull-request check)")
     args = ap.parse_args()
+    if args.audit_only:
+        problems = log_problems(Path(args.log))
+        for problem in problems:
+            print(f"::error::corporate_actions_log.json: {problem}")
+        print(f"{'✗' if problems else '✓'} {len(problems)} problem(s) in {args.log}")
+        return 1 if problems else 0
     try:
         return _scan(args)
     finally:

@@ -79,8 +79,7 @@ jobs:
             --dataset fundamentals/screener_quarters \
             --source screener_company_quarters \
             --key-root archive/fundamentals/screener_quarters \
-            --pipeline-version "screener_quarters_v1" \
-            --release-tag data-latest
+            --pipeline-version "screener_quarters_v1"
 
       - name: Commit and push the earnings files
         run: |

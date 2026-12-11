@@ -223,7 +223,8 @@ def test_c06_012_the_data_gap_column_reads_in_words():
     from src.ui.export import tidy
     f = pd.DataFrame({"Symbol": ["A", "B", "C", "D"], "Data Gap": ["🔴", CARRIED_MARK, "🔴" + CARRIED_MARK, ""]})
     out = tidy(f)
-    assert list(out["Data Gap"]) == ["Gap", "ranked on its last print", "Gap; ranked on its last print", ""]
+    # A clean row reads "No gap", as the screen's tick does, never a blank cell (S293 (f), S289 item 16).
+    assert list(out["Data Gap"]) == ["Gap", "ranked on its last print", "Gap; ranked on its last print", "No gap"]
     other = tidy(pd.DataFrame({"Note": ["x ⏸ y"]}))
     assert "⏸" not in other["Note"].iloc[0]                    # the carried mark is stripped anywhere else
 

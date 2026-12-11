@@ -320,9 +320,11 @@ def fetch_market_caps(symbols: Sequence[str], force_refresh: bool = False) -> pd
                     # it, so every cap read as a day older than NSE's file it came from (S224 (g)).
                     # The topped-up symbols are named in mcap_repo_gap_fill_list.
                     if "AsOf" in repo_caps.columns and repo_is_source:
-                        stamped = [v for v in repo_caps["AsOf"].dropna().astype(str) if v.strip()]
+                        # The newest AsOf, as _snapshot_as_of and Production QA read it (S303 F3): the
+                        # first row is whichever symbol sorts first, and a carried-forward row is older.
+                        stamped = [v.strip() for v in repo_caps["AsOf"].dropna().astype(str) if v.strip()]
                         if stamped:
-                            metrics.note("mcap_as_of", stamped[0])
+                            metrics.note("mcap_as_of", max(stamped))
                     logger.info(f"Repository market cap snapshot: {len(repo_map)} stocks")
             except Exception as e:
                 logger.warning(f"Repository market cap snapshot unreadable: {e}")

@@ -741,7 +741,9 @@ def test_bt_tr_3():
                                     "included; the long file prices all 1,429 stocks the lists ever named.")
     assert rows["Costs"] == ("30 bps a round trip: about 22 statutory, the rest for the spread, which has not been "
                              "measured. The last book’s sale is not charged.")
-    assert rows["Sector cap"] == "Uses today’s sector labels for every year, not the label of the day."
+    # S293 (d): the outside labels are dated only from 4 Dec 2026, so earlier months read them backfilled.
+    assert rows["Sector cap"] == ("Uses today’s sector labels for every year, not the label of the day (labels from "
+                                  "outside NSE’s lists are dated only from 4 Dec 2026).")
     # No vendor in a sentence (rule 13): an outside dataset, not "the Kaggle dataset".
     assert rows["The index before Feb 2012"] == ("Nifty 500 closes before 21 Feb 2012 come from an outside dataset, not "
                                                  "yet checked against NSE’s own file (S167).")

@@ -75,6 +75,8 @@ _REVIEWED_FORWARD_FILLS = {
     "src/engine/calendar_momentum.py": 3,    # the anchor price, and the close across a hole for the
                                              # volatility (C04-031), both limit=ANCHOR_STALENESS_LIMIT
     "src/engine/market_questions.py": 1,     # a stock's last close in the week
+    "src/engine/peer_index.py": 1,           # a member's last close across a hole, limit=ANCHOR_STALENESS_LIMIT,
+                                             # read only on its own next print (S264 C05-027)
     "src/engine/pipeline.py": 1,             # carry_last_prints, within CARRY_MAX_AGE
     "src/engine/track_record.py": 1,         # limit=5
     "src/loaders/nse_adjusted.py": 2,        # the previous close a day's move is measured from

@@ -380,7 +380,7 @@ def publish(data: bytes, *, system: str, month: str, code_sha: str, workdir: Pat
     path.write_bytes(data)
     return r2_publish(path, dataset=dataset(system), source="monthly_track_record",
                       key_root=key_root(system), pipeline_version=f"s185-{code_sha[:12]}",
-                      release_tag="none", as_of=month)
+                      as_of=month)  # not a release asset: no release fields (S264 C12-015)
 
 
 def local_publisher(directory: Path | str):

@@ -8,7 +8,11 @@ name: NSDL FPI daily (official FII history)
 #                 if there is none) to the newest date; nothing is committed
 #                 on a pull request (audit, 8 Nov 2026)
 #   schedule:     each weekday, the newest reporting dates
-#   dispatch:     a backfill from a chosen month
+#   dispatch:     the same months as a pull request, unless `since` is given
+#                 (2016-01: the whole history). The night catch-up
+#                 (scripts/data_catchup.py) dispatches with no inputs: on 10 Dec
+#                 2026 the default was 2016-01, and NSDL refused all 132 months
+#                 of run 48601598341 where a catch-up needed one.
 on:
   pull_request:
     paths:
@@ -20,8 +24,8 @@ on:
   workflow_dispatch:
     inputs:
       since:
-        description: "Backfill from this month (YYYY-MM)"
-        default: "2016-01"
+        description: "Ask NSDL again from this month (YYYY-MM; 2016-01 is the whole history, about 130 months). Empty: from the month of the file's last reporting date, as the catch-up runs it"
+        default: ""
 
 permissions:
   contents: write
@@ -35,6 +39,8 @@ jobs:
   fetch:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    env:
+      PYTHONUNBUFFERED: "1"   # each month's line with its own time in the log (10 Dec: all 132 printed at the end)
     steps:
       - uses: actions/checkout@v7
         with:
@@ -43,17 +49,16 @@ jobs:
         with:
           python-version-file: .python-version
       - run: pip install requests==2.34.2
-      - name: Backfill (pull request or dispatch)
+      - name: Months the file may lack, or a backfill asked for (pull request or dispatch)
         if: github.event_name != 'schedule'
         env:
-          IN_SINCE: ${{ github.event.inputs.since || '2016-01' }}
-          EVENT: ${{ github.event_name }}
+          IN_SINCE: ${{ github.event.inputs.since }}
         run: |
-          SINCE="$IN_SINCE"
-          if [ "$EVENT" = "pull_request" ] && [ -f data/nsdl_fpi_daily.csv ]; then
-            SINCE=$(tail -1 data/nsdl_fpi_daily.csv | cut -c1-7)
+          if [ -n "$IN_SINCE" ]; then
+            python scripts/nsdl_fpi.py --backfill "$IN_SINCE" --latest
+          else
+            python scripts/nsdl_fpi.py --catch-up --latest
           fi
-          python scripts/nsdl_fpi.py --backfill "$SINCE" --latest
       - name: Newest reporting dates
         if: github.event_name == 'schedule'
         run: python scripts/nsdl_fpi.py --latest

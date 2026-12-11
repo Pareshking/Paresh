@@ -19,7 +19,8 @@ the last year is also read session by session against NSE's calendar
 zipline-style data checks hold a dataset to its exchange's calendar, every
 session listed, none on a day the exchange was shut. A year NSE's holiday list
 does not cover is checked only for days NSE cannot have traded (weekends, fixed
-holidays) and named in the output: the list on file holds 2026 only. The release
+holidays) and named in the output: the list on file holds 2025 (NSE's circular of
+13 Dec 2024, added 11 Dec 2026, S293) and 2026. The release
 of 4 Dec 2026 holds all 229 sessions NSE's list gives from 1 Jan to 4 Dec 2026,
 no day NSE was shut, and 4 to 31 Dec 2025 passes on weekends and fixed holidays.
 Screener's weekly stretch (Oct 2024 to Sep 2025, docs/DATA_CATALOGUE.md) is older

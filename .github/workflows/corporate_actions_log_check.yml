@@ -1,0 +1,38 @@
+name: Corporate-actions log check
+
+# S293 (g), S289 item 61 (11 Dec 2026): a pull request that edits the log adjust_prices applies, or the code
+# that reads and audits it, runs the log audit on the pull request and goes red on a problem, as dbt runs its
+# data tests on a pull request (docs.getdbt.com/docs/deploy/continuous-integration, read 7 Dec 2026). The
+# nightly audit in daily_sync.yml and screener_sync.yml stays: the sync writes the log with [skip ci], so no
+# pull request sees those edits. benchmarks.csv is written only by the sync and is not checked here.
+# Who reads it: the pull request's checks; a red one holds the merge (CLAUDE.md: merge once CI is green).
+# No R2 keys: the audit reads the pull request's own checkout, not a published pack.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'data/corporate_actions_log.json'
+      - 'scripts/check_corporate_actions.py'
+      - 'src/engine/corporate_actions.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: corporate-actions-log-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Audit the log as adjust_prices reads it
+        run: python scripts/check_corporate_actions.py --audit-only

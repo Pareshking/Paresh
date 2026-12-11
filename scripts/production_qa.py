@@ -531,6 +531,129 @@ def read_revision(page, wait_s: int = 0) -> tuple[str | None, str]:
     return rev, "ok"
 
 
+# S303 F1 (11 Dec 2026): the dates the live site shows, against the dates its own commit holds. For a
+# day S302 served 9 Dec market caps while main held 10 Dec's: an old copy on the app's disk was judged
+# fresh by its age, and no check compared what the site showed with what was committed.
+# (date fact, label, the loader's path fact, the committed file whose newest AsOf the site must reach)
+LIVE_DATE_FILES = (
+    ("mcap_as_of", "Market caps", "mcap_path", "data/nse_market_caps.csv"),
+    ("ath_as_of", "All-time highs", "ath_path", "data/nse_all_time_highs.csv"),
+)
+# Reported, not failed: the ATH date is noted only when the momentum compute reads the snapshot, which a
+# precompute hit skips, so after a data-only commit the fact can keep the process's earlier date while
+# the page is right. The header pill's 3-trading-day rule still fails a real lag (judge_header_pill).
+# Market caps are read on every run (app.load_all_data) and their cache drops on a new revision.
+_REPORT_ONLY = frozenset({"ath_as_of"})
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+# A data commit reaches the app minutes before app_pack.yml publishes the pack built from it, and the app asks
+# R2 for a new pack every 15 minutes (src/loaders/app_pack.REFRESH_S), then clears its cached loaders (S303
+# F2). A date behind a commit younger than this is that window, reported but not failed.
+FRESH_COMMIT_GRACE_S = 60 * 60
+
+
+def committed_age_s(rel_path: str, revision: str | None) -> float | None:
+    """Seconds since the commit that last changed `rel_path` at `revision`; None when git cannot say."""
+    import subprocess
+
+    if not revision:
+        return None
+    try:
+        out = subprocess.run(["git", "log", "-1", "--format=%ct", revision, "--", rel_path], cwd=_REPO_ROOT,
+                             capture_output=True, text=True, check=True, timeout=30).stdout.strip()
+        return max(0.0, time.time() - int(out)) if out else None
+    except Exception:  # noqa: BLE001 -- unknown age: judged as before, without the grace
+        return None
+
+
+def committed_as_of(rel_path: str, revision: str | None) -> tuple[str, str]:
+    """(newest AsOf in `rel_path` at `revision`, where it was read), or ("", where).
+
+    The served revision's own file, so a site that has not yet deployed a data commit is not called
+    behind (S186). The working tree only when that revision's file cannot be read.
+    """
+    import csv
+    import io
+    import subprocess
+
+    text, where = None, "working tree"
+    if revision:
+        try:
+            text = subprocess.run(["git", "show", f"{revision}:{rel_path}"], cwd=_REPO_ROOT,
+                                  capture_output=True, text=True, check=True, timeout=30).stdout
+            where = revision[:7]
+        except Exception:  # noqa: BLE001 -- the object may be missing from a shallow clone
+            text = None
+    if text is None:
+        path = _REPO_ROOT / rel_path
+        if not path.exists():
+            return "", where
+        text = path.read_text(encoding="utf-8")
+    try:
+        stamped = [str(row.get("AsOf") or "").strip()[:10] for row in csv.DictReader(io.StringIO(text))]
+    except Exception:  # noqa: BLE001 -- unreadable: nothing to compare with
+        return "", where
+    stamped = [s for s in stamped if s]
+    return (max(stamped) if stamped else ""), where
+
+
+def judge_live_dates(facts: dict, committed: dict, ages: dict | None = None) -> tuple[list[dict], dict]:
+    """(failures, rows): a date the site shows that is older than the one its commit holds fails.
+
+    `committed` maps each date fact to committed_as_of's (date, where). A fact the site did not report is
+    a row, not a failure: the header pill already reads "Late: ... date unknown" to the reader then.
+    """
+    failures: list[dict] = []
+    rows: dict = {}
+    for key, label, path_key, _file in LIVE_DATE_FILES:
+        live = str(facts.get(key) or "").strip()[:10]
+        held, where = committed.get(key, ("", ""))
+        row = {"live": live or None, "committed": held or None, "read_at": where,
+               "path": facts.get(path_key)}
+        age = (ages or {}).get(key)
+        if age is not None:
+            row["commit_age_min"] = round(age / 60)
+        if held and live and live < held and key in _REPORT_ONLY:
+            row["verdict"] = "behind (reported, not failed)"
+        elif held and live and live < held and age is not None and age < FRESH_COMMIT_GRACE_S:
+            row["verdict"] = f"behind, {round(age / 60)} min after its commit (reported, not failed)"
+        elif held and live and live < held:
+            row["verdict"] = "behind"
+            failures.append(classify(
+                f"{label}: the site shows {live} but its commit ({where}) holds {held}. The app is serving an "
+                f"older copy than its own data (the S302 class: a disk cache or pack judged fresh by age); "
+                f"its loader reported path '{facts.get(path_key)}'.", "APPLICATION"))
+        elif held and not live:
+            row["verdict"] = "not reported"
+        else:
+            row["verdict"] = "ok"
+        rows[label] = row
+    return failures, rows
+
+
+def read_header_pill(frame) -> dict | None:
+    """The header's date pill as the reader sees it: its text and whether it is the amber "Late:" one."""
+    try:
+        pill = frame.locator(".hdr-pill").first
+        if pill.count() == 0:
+            return None
+        return {"text": " ".join(pill.inner_text(timeout=5_000).split()),
+                "late": "hdr-pill-warn" in (pill.get_attribute("class", timeout=5_000) or "")}
+    except Exception:  # noqa: BLE001 -- a missing pill is reported as None
+        return None
+
+
+def judge_header_pill(pill: dict | None) -> list[dict]:
+    """A "Late:" pill fails: the site is telling every reader a source is past its allowed lag.
+
+    The pill's rule is the site's own (src/ui/components._FRESHNESS_SOURCES: prices and market caps may be
+    1 trading day behind, all-time highs 3), so this cannot disagree with what the reader was shown.
+    """
+    if not pill or not pill.get("late"):
+        return []
+    return [classify(f"The site's header reads \"{pill.get('text')}\": a source is older than the site "
+                     f"allows, and every reader sees that warning.", "DATA")]
+
+
 def wait_for_deploy(page, served: str | None, why: str, deadline: float,
                     started: float) -> tuple[str | None, str]:
     """Reload until the app serves the triggering commit, or until `deadline` (a perf_counter time).
@@ -1727,6 +1850,16 @@ def main() -> None:
                         report["deploy_note"] = note
                     if failure:
                         failures.append(failure)
+                # S303 F1: each date the site shows against the one the served commit holds, and the
+                # header pill the reader sees. Not compared when the served revision is unknown (that is
+                # already a QA failure above): main's newer files would call a lagging deploy "behind".
+                if served:
+                    _held = {key: committed_as_of(path, served) for key, _l, _p, path in LIVE_DATE_FILES}
+                    _ages = {key: committed_age_s(path, served) for key, _l, _p, path in LIVE_DATE_FILES}
+                    _date_failures, report["live_dates"] = judge_live_dates(_facts, _held, _ages)
+                    failures.extend(_date_failures)
+                report["header_pill"] = _pill = read_header_pill(app_frame(page))
+                failures.extend(judge_header_pill(_pill))
 
             if state["state"] == "ready":
                 pass

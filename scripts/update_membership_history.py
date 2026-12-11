@@ -2,7 +2,8 @@
 
 An index whose update would remove, or add, more of it than its bound (MAX_REMOVED_SHARE) is not recorded that night
 (S264 C07-037; additions S295). For that index the script
-- prints a `::error::` line and records the other indices; it exits 0;
+- prints a `::error::` line and records the other indices; it exits 0, and says it again as one `::warning::`
+  line with each index's counts, the line the green-run alert (scripts/alert_green_scan.py) puts on its issue;
 - puts back the list the last commit holds, so today's ranking reads the same list as the history;
 - writes the change it held back under the history's `held_back` key, for the person who accepts it; the key is
   outside the freeze's hash (nse_index_rebuild/freeze_history.frozen_view).
@@ -231,10 +232,19 @@ def main():
         # Exit 0 on purpose: daily_sync.yml runs this inside "Run Automated Daily Market Sync" with no `|| echo`, so a
         # non-zero exit would skip the precompute, the release, R2 and the commit of the night's other data. The
         # alert that reads a green run's annotations (scripts/alert_green_scan.py, S116) reads warnings only, so the
-        # refusal is said again as one: it opens the "Scheduled workflow warning" issue.
-        print(f"::warning::Membership NOT recorded tonight for {', '.join(refused)}: the update would remove more "
-              "or add more than the index's bound (the ::error:: line above names the count).")
+        # refusal is said again as one: it opens the "Scheduled workflow warning" issue. That issue lists the
+        # warnings alone, so this line carries the counts itself (S293 (b), S289 item 53).
+        print(held_warning(held))
     return refused
+
+
+def held_warning(held: dict) -> str:
+    """The one `::warning::` line for tonight's refused indices, with each one's counts, bound and first night."""
+    parts = [f"{k} +{len(h['added'])} -{len(h['removed'])} of {h['members']} (bound {h['limit']} names, held back "
+             f"since {h['first_refused']})" for k, h in held.items()]
+    return (f"::warning::Membership NOT recorded tonight for {'; '.join(parts)}: the update would add or remove more "
+            "than the index's bound. Check NSE's notice, then accept it in data/reference/membership_accepted.json "
+            "(scripts/update_membership_history.py, at the top).")
 
 def rebuild_nifty_1000() -> int:
     """`--rebuild-nifty-1000`: rebuild the reconstructed stretch by the rule in nifty1000_backfill (S196)."""

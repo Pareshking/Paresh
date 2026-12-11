@@ -40,7 +40,7 @@ def _publish(path: Path, dataset: str, source: str) -> None:
     from scripts.r2_publish import publish
 
     publish(path, dataset=dataset, source=source, key_root=f"archive/{dataset}",
-            pipeline_version=PIPELINE, release_tag="nse")
+            pipeline_version=PIPELINE)
 
 
 def import_actions(from_year: int, to_year: int, workdir: Path, publish=_publish,

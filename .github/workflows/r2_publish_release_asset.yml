@@ -68,4 +68,5 @@ jobs:
             --source "$SOURCE" \
             --key-root "archive/$DATASET" \
             --pipeline-version "release-asset-${GITHUB_SHA}" \
-            --release-tag data-latest
+            --release-tag data-latest \
+            --release-asset "$ASSET"

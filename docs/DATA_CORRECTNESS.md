@@ -79,7 +79,7 @@ Run after every long-file build (`nse_long_prices.yml` does, and publishes
 |---|---|---|
 | `scripts/audit_long_prices.py` | Same level as each reference? Level breaks and which side moved; every move beyond 21% confirmed, fake, disputed or unverified | `levels.csv`, `breaks.csv`, `big_moves.csv`. The limits fail a reference compared on under 90% of the last audited run's stocks or days, and a share that is not a number: no breaks then means not compared, not clean (S264 C10-012) |
 | `scripts/audit_against_screener.py` | Screener point by point; lasting level steps voted on by the other references | `screener_*.csv` |
-| `scripts/audit_raw_bars.py` | NSE's raw rows: bar arithmetic, large dividends, ISIN lineage, calendar | `bar_integrity_exceptions.csv`, `large_dividends.csv`, `isin_lineage.csv`, `calendar_sync.csv`. ISIN lineage: `isin_history.csv` to June 2021, then the new symbol's ISIN today (`equity_l.csv`), judged on the issuer; another issuer fails the limits. A change up to June 2021 that `isin_history.csv` cannot judge is "no ISIN history" (140 of 324 on 1 Dec 2026, all but 3 before 2011), a count that may not grow; one after it that neither list judges (19, renames of companies listed since 2021) is reported as "after the ISIN history, not judged" and holds nothing back (S264 C10-015) |
+| `scripts/audit_raw_bars.py` | NSE's raw rows: bar arithmetic, large dividends, ISIN lineage, calendar | `bar_integrity_exceptions.csv`, `large_dividends.csv`, `isin_lineage.csv`, `calendar_sync.csv`. ISIN lineage: `isin_history.csv` to June 2021; after it BSE's ISIN either side of the change (from July 2024, the scrip confirmed by NSE's closes within 2%), else the new symbol's ISIN today (`equity_l.csv`, or that of the symbol NSE's list renames it to), judged on the issuer; another issuer fails the limits. An old symbol with no NSE price (a listing's placeholder) has nothing to join. A change up to June 2021 that `isin_history.csv` cannot judge is "no ISIN history" (140 of 324 on 1 Dec 2026, all but 3 before 2011); one after it that no source judges is "after the ISIN history, not judged" (5 of 325 on 10 Dec, all renamed 2021-2023; 13 without BSE's table). The first may not grow; the second is reported and held by no limit, which would hold the Saturday file back on a night BSE's table is missing (S264 C10-015) |
 | `scripts/audit_gaps_against_bse.py` | Every stretch of 5+ sessions the file has no price for: NSE-only gap, real suspension, or not checked | `bse_gap_verify.csv` (BSE code found by the fill's rule, `bse_fill.map_code`: ISIN first, price only when no ISIN finds one; another issuer's code is "not checked") |
 | build + `scripts/verify_bse_fill.py` | Which gaps were filled from BSE and why the others were not; do the filled days agree with the references | `bse_fill_gaps.csv`, `bse_fill_cells.csv`, `bse_fill_verify.json`, `bse_fill_verify_outliers.csv` |
 
@@ -126,7 +126,7 @@ python scripts/audit_gaps_against_bse.py --long nse_long_close.parquet --pack ns
 | NSE's four-level classification for stocks outside NSE's index lists comes from Screener.in's company page (its "Broad Sector / Sector / Broad Industry / Industry" are NSE's macro / sector / industry / basic industry). NSE's own lists win where they name a sector. Checked 24 Nov 2026 on 102 stocks: the Sector agrees with NSE's Nifty Total Market list for 57 of 57 and with the Nifty 1000 list for 92 of 92 (punctuation ignored: Screener writes "Oil, Gas & Consumable Fuels"). The Industry and Basic industry levels have no second source; not checked. The Screener shows it only when it covers 90% of a system's stocks. **From December 2026 the company page names only the two industry levels** (S283: the 3 Dec run found none of 33); the macro and sector are read from the Broad Industry link's market page, whose breadcrumb names them. Checked 5 Dec 2026: 19 of 20 random Nifty 1000 stocks agree with NSE's list (BUILDPRO: NSE "Services", Screener "Consumer Services"), and four stocks re-read give the 24 Nov rows exactly | `scripts/nse_classification.py --validate`, `nse_classification.MIN_COVERAGE` |
 | Screener's weekly stretch is filled with NSE's daily closes **by ratio** (owner, 7 Oct 2026, S23): each Screener close kept, the sessions between two of them on NSE's moves from the earlier one; an interval where NSE's move differs from Screener's by more than 2% stays weekly. The 750 first; Nano Cap (now "> ₹2,000 Cr") and Combined too since 13 Oct 2026 with `reference/weekly_fill_nano.parquet` (S57, `PRICE_PIPELINE.md`). Sessions are added only when NSE covers 95% of the sparse stocks (`WEEKLY_FILL_MIN_COVERAGE`). Switch `UMIYA_SCREENER_WEEKLY_FILL` | `price_source.fill_weekly_from_nse`, `PRICE_PIPELINE.md` |
 | Frozen track-record months are not rewritten after a restatement; a drift the owner accepts is listed with its stored value and accepted replay, and the parity gate passes only those (owner, 13 Oct 2026: Jan -0.21% and Feb +0.70% 2026 kept, replay +0.00% / +0.80% after S56) | `src/engine/parity_accepted_drift.json`, `parity_audit.compare_monthly_ledger(accepted=)` |
-| A stock is measured against a 52-week high only once it has 126 sessions of prices (audit S3; owner reaffirmed 13 Oct 2026). Screener and backtester use the same rule. Breadth (`max(int(window * 0.6), 20)`) and Market's highs and lows (`rolling("365D", min_periods=20)`) still count otherwise (open: S264 C04-028, C05-017) | `config.HIGH_52W_MIN_OBSERVATIONS`, read by `momentum` and `backtester._rolling_high_at` |
+| A stock is measured against a 52-week high only once it has 126 sessions of prices (audit S3; owner reaffirmed 13 Oct 2026). Screener and backtester use the same rule, and so do Market's 52-week highs and lows since 11 Dec 2026 (they asked 151, three fifths of 252; S264 C04-028, decided by rule, owner to confirm). The breadth history's net new highs (`market_questions._hl_flags`: 20 closes, listed 330 days) still count otherwise (open: S264 C05-017) | `config.HIGH_52W_MIN_OBSERVATIONS`, read by `momentum`, `backtester._rolling_high_at` and `breadth.extremes_warmup` |
 | Future sessions (Actions' "sessions away", the next check and fill dates) skip NSE's published holidays, not only weekends | `nse_calendar.published_holidays()`, `actions_view.next_rebalance` |
 | Sector leadership map: a sector's return is the equal-weighted mean of its stocks' adjusted price returns, not an NSE sector index; its windows are calendar months (1 or 3), last session on or before; breadth counts stocks with a close and an EMA (EMA needs 0.8 x span sessions) | `src/engine/sector_breadth.py` |
 | Screener "Big movers" is a rank move of 150 places or more in a month (owner, 13 Oct 2026; 15 caught 630 of 750) | `ranking_view.BIG_MOVE_PLACES` |
@@ -389,6 +389,31 @@ parity of the frozen months on the two-year fill (the backfill workflow's parity
 2008 - 2014 BSE close in a 1-session gap is the day's last trade or a thin print (BSE's file gives no trade count before
 2016).
 
+### Unfilled gaps where NSE's action records may be silent (S293 (c), counted 11 Dec 2026)
+
+CRSP sets adjusted prices to missing across a trading gap "where possible split events are not known" (S289 item
+40); we keep them, adjusted only by recorded actions. Our records are NSE's daily corporate-action files (every
+session from 2020, 155 of 245 in 2019, 108 of 252 in 2010, 0 to 4 days a year 2011 - 2018) and NSE's yearly list
+(2008 to 9 Oct 2026). Counted on `bse_fill_gaps.csv` of the 7 Dec release against the long file to 10 Dec 2026:
+
+- **5+ sessions:** 492 gaps stay unfilled (115 stocks, 9,627 sessions). **256** lie partly outside the daily files
+  with no row in the yearly list either, so no record speaks for them (start year: 2013 107, 2017 26, 2018 27, the
+  rest 2008 - 2019 and one in 2022). Three were Nifty 500 members then, the Aug 2013 DYNAMATECH and ZODIACLOTH gaps
+  above (junction +8.2%, -16.7%, +6.2%). Five junctions move beyond 21%, none a member then: RASOYPR Aug - Nov 2017
+  (-33%, -50%), BODALCHEM Mar 2013 (-26%), REIAGROLTD Sep 2017 (-25%), JMTAUTOLTD Apr 2009 (+46%).
+- **1+ sessions:** 6,876 unfilled; 3,800 with no record speaking, 55 of them index members then; 176 junctions of 10% or
+  more (4 members), the same 5 beyond 21%.
+- A silent record is weak evidence: 27 of the 492 have an NSE action row inside, 15 of them while BSE did not trade.
+
+Kept: none of the four member gaps that move 10% or more reads as an action on BSE's bhavcopy, and NSE's yearly list
+holds other rows for both stocks in those years (AGMs, dividends) but no bonus or split. DYNAMATECH 13 to 28 Aug 2013,
+-16.7%, also a 1:5 bonus's ratio: BSE traded 8 of the 9 sessions and drifts with no one-day step (505242: 599 on
+14 Aug, 540.10 on 19 Aug, 580 on 21 Aug, 519 on 28 Aug). JKIL 7 to 11 Aug 2017, -20.0%: neither exchange dealt on
+8 - 10 Aug, and BSE's fall went on the next session (532940: 226.95 on 11 Aug, 186.25 on 14 Aug on 11,768 trades).
+DYNAMATECH 25 to 29 Jul 2013 (-10.7%) and 31 Oct to 5 Nov 2013 (+12.7%) match no split or bonus ratio, and BSE moved
+the same way (647 to 586 on 26 Jul; 505 to 580 by 6 Nov).
+Not checked: whether the five large moves are actions; R2's copy; the raw pack.
+
 ## 7. How to answer "is this data right?"
 
 1. Find the row in the long file and the raw pack (`nse_raw_pack.parquet` on
@@ -481,6 +506,21 @@ are `nse_index_rebuild/wayback_check.py` and NSE's `IndexInclExcl.xls`.
   The daily sync fetches with `force_refresh=True` and precompute runs after it
   in the same job, so they were not affected. Move or delete the local file
   before a local number audit.
+- **Production can reach NSE's PR archive** (S303 F6, 11 Dec 2026). After S302
+  the live start-up facts read `mcap_path` pr_live_zip, `mcap_as_of` 2026-12-10
+  (01:20 UTC): the app itself fetched `archives.nseindia.com/archives/equities/
+  bhavcopy/pr/PR101226.zip`. Code and docs said production cannot reach NSE
+  (`extra_universe_loader.list_market_caps`, corrected). One reading: whether it
+  always can, and whether NSE's other hosts answer it, is not known; the loader
+  stops at the first refusal (`_NSEBlocked`) and falls back to the snapshot.
+- **The pack lags the commit by minutes** (S303 F2, 11 Dec 2026). A data commit
+  reaches the app before `app_pack.yml` publishes the pack built from it, and
+  `app_pack.resolve` serves whichever pack is held, which the app re-checks
+  every 15 minutes. A cache filled in between kept the old pack's files after
+  the new pack came: an hour for most loaders, a day for the sector labels.
+  Since S303 a replaced pack drops both caches on the next run (the R2 price pointer too); Production
+  QA reports, without failing, a market-cap date behind a commit under an hour
+  old. The same class in jobs: X00-014 (`APP_PACK_OFF`).
 
 
 ### Eight small caps whose Screener closes stop on 29 Sep 2026 (S81, explained 7 Nov 2026)
@@ -539,6 +579,12 @@ market net; equity net in Rs crore and US$ million). Backfilled 1 Jan 2016 - 6 N
 sums to Rs 427 Cr and 2023 to Rs 1,71,107 Cr; BDO India (January 2025, citing NSDL)
 reports Rs 427 Cr and Rs 1.71 lakh Cr. NSE's provisional figure for a day and
 NSDL's for the next reporting date are different measures and are not compared.
+The night catch-up's dispatch and a pull request's smoke test ask NSDL again only
+from the month of the file's last date; the whole history only when a person gives
+the dispatch's `since` (10 Dec 2026: the catch-up's run 48601598341 asked for all
+132 months from Jan 2016, and NSDL refused every one: 127 resets, 5 time-outs). A
+reset or time-out is asked again twice, 15 s and 45 s later; a finished month that
+still fails writes nothing, as before, and the months after it are not asked for.
 
 **November 2026 is a real record, not a fault (checked 7 Dec 2026).** Equity net Rs 1,56,489 Cr, 2.4 times the previous largest month (Dec 2023, Rs 66,135 Cr), and the file's source column changes from `archive` to `latest` on 6 Nov. Reports from early December, citing NSDL, give the same: Nation Press, "FPIs turn net buyers for FY27 after record Rs 1.56 lakh crore Nov"; MENAFN, Rs 10,146 Cr on 1 Dec (ours: 10,146.09). Those reports quote NSDL, so this checks our collection, not NSDL. Not checked: NSDL's own table from this machine (it refuses this session).
 

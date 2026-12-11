@@ -203,6 +203,21 @@ if _revision_pulled or _memory_guard:
                 _freed["before_mb"], _freed["after_mb"],
                 f" (errors: {_freed['errors']})" if _freed["errors"] else "")
 
+# S303 F2: a new app pack since the last run. The cached loaders still hold the previous pack's files (the
+# sector labels for a day), so both caches go, as on a revision pull: cache_resource holds the R2 price pointer
+# (screener_cache._current_pin, kept an hour), so the new night's prices are read at once, not up to an hour late.
+try:
+    from src.loaders import app_pack as _app_pack_state
+
+    if _app_pack_state.take_replaced() and not (_revision_pulled or _memory_guard):
+        from src.core.memory import drop_caches_for_new_revision as _drop_pack_caches
+
+        _pack_freed = _drop_pack_caches([st.cache_data.clear, st.cache_resource.clear])
+        logger.info("New app pack: caches dropped, resident %s -> %s MB%s", _pack_freed["before_mb"],
+                    _pack_freed["after_mb"], f" (errors: {_pack_freed['errors']})" if _pack_freed["errors"] else "")
+except Exception as _exc:  # noqa: BLE001 -- the caches then expire on their own TTL, as before
+    logger.warning("Could not check for a new app pack (%s).", type(_exc).__name__)
+
 if _code_reloaded:
     logger.info("Reloaded app code changed on disk: %s", ", ".join(_code_reloaded))
 
@@ -216,20 +231,21 @@ _editorial_style()
 # Seed freshness dates from committed repo files so the ribbon always has
 # something to show even before the loaders run (or on warm-cache reruns
 # where cached loader bodies don't re-execute and can't re-note the facts).
-# The loaders overwrite these with live dates when they run cold.
+# The loaders overwrite these with live dates when they run cold. The newest AsOf, as the loaders and
+# Production QA read it (S303 F3), not the first row's.
 try:
     import os as _os
     from src.loaders.app_pack import resolve as _pack
 
     _snap = pd.read_csv(_pack(REPO_MCAP_FILE)) if _os.path.exists(REPO_MCAP_FILE) else None
     if _snap is not None and "AsOf" in _snap.columns and len(_snap):
-        _d = str(_snap["AsOf"].iloc[0]).strip()
+        _d = max((str(v).strip() for v in _snap["AsOf"].dropna()), default="")
         if _d and "mcap_as_of" not in metrics.snapshot().get("facts", {}):
             metrics.note("mcap_as_of", _d)
             metrics.note("mcap_path", "repo_snapshot")
     _ath = pd.read_csv(_pack(REPO_ATH_FILE)) if _os.path.exists(REPO_ATH_FILE) else None
     if _ath is not None and "AsOf" in _ath.columns and len(_ath):
-        _d = str(_ath["AsOf"].iloc[0]).strip()
+        _d = max((str(v).strip() for v in _ath["AsOf"].dropna()), default="")
         if _d and "ath_as_of" not in metrics.snapshot().get("facts", {}):
             metrics.note("ath_as_of", _d)
             metrics.note("ath_path", "repo_snapshot")

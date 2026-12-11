@@ -58,7 +58,7 @@ change, from a clone with that history; do not edit by hand. What each dataset m
 | `data/reference/nse/anchor_checks.jsonl` | 453 | agrees, date_utc, history, index, niftyindices, nsearchives, only_history_vs_niftyindices, only_history_vs_nsearchives, only_niftyindices, only_nsearchives, not_published_on | `date_utc` 2026-10-02 to 2026-12-06 | nse_reference_sync |
 | `data/reference/nse/corporate_actions_recent.json` | 231 items |  |  | nse_reference_sync |
 | `data/reference/nse/equity_l.csv` | 2,641 | SYMBOL, NAME OF COMPANY,  SERIES,  DATE OF LISTING,  PAID UP VALUE,  MARKET LOT,  ISIN NUMBER,  FACE VALUE | ` DATE OF LISTING` 1995-02-08 to 2026-12-03 | nse_reference_sync |
-| `data/reference/nse/holidays.csv` | 20 | date, description, special_session, source | `date` 2026-01-15 to 2026-12-25 | nse_reference_sync |
+| `data/reference/nse/holidays.csv` | 38 | date, description, special_session, source | `date` 2025-01-26 to 2026-12-25 | nse_reference_sync |
 | `data/reference/nse/isin_history.csv` | 2,940 | symbol, isin, first, last |  | nse_reference_sync |
 | `data/reference/nse/namechange.csv` | 2,348 | SYMBOL, OLD NAME OF THE COMPANY, NEW NAME OF THE COMPANY, EFFECTIVE DATE | `EFFECTIVE DATE` 1996-05-01 to 2026-11-27 | nse_reference_sync |
 | `data/reference/nse/nifty1000_notices.json` | 4 keys | index, source, since, notices |  | nse_reference_sync |

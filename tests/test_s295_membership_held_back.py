@@ -117,3 +117,18 @@ def test_the_committed_copy_is_read_from_git():
     text = umh.committed_list(str(path))
     assert text is not None and b"Symbol" in text
     assert umh.committed_list("/tmp/not-in-the-repo.csv") is None
+
+
+def test_the_warning_the_green_scan_reads_names_the_counts(tmp_path, monkeypatch, capsys):
+    """S293 (b), S289 item 53: the run exits 0, and the green-run alert (scripts/alert_green_scan.py) lists a run's
+    warning annotations only, not its `::error::` lines; so the one warning carries the counts itself."""
+    umh, hist, path = _setup(tmp_path, monkeypatch)
+    _night(umh, monkeypatch, path, "2027-03-29", REVIEW)
+    capsys.readouterr()
+    _night(umh, monkeypatch, path, "2027-03-30", REVIEW)
+    warns = [ln for ln in capsys.readouterr().out.splitlines() if ln.startswith("::warning::Membership NOT recorded")]
+    assert len(warns) == 1
+    assert "nifty_500 +160 -160 of 500 (bound 150 names, held back since 2027-03-29)" in warns[0]
+    assert "membership_accepted.json" in warns[0] and "::error::" not in warns[0]
+    scan = (ROOT / "scripts" / "alert_green_scan.py").read_text()
+    assert 'r.get("annotation_level") == "warning"' in scan       # what the scan reads; widen this test if it changes

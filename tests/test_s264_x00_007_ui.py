@@ -518,7 +518,7 @@ def _published(monkeypatch, tmp_path):
     path = tmp_path / "prices.parquet"
     frame.to_parquet(path)
     sha = r2_publish.publish(path, dataset="prices/screener", source="screener", key_root="archive/prices/screener",
-                             pipeline_version="test", release_tag="data-latest")
+                             pipeline_version="test")
     return client, adapter, frame, sha
 
 

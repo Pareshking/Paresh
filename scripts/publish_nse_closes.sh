@@ -13,13 +13,14 @@ if [ ! -f "$SRC" ]; then
   echo "No new NSE closes written this run: the published copy stands."
   exit 0
 fi
+# No release named: the release copy (nse_closes.parquet) is uploaded after this write, so when the
+# manifest is written no release holds these bytes, and it records none (S264 C12-015).
 python scripts/r2_publish.py \
   --path "$SRC" \
   --dataset nse/closes_2y \
   --source sync_nse_prices \
   --key-root archive/nse/closes_2y \
   --pipeline-version "nse-closes-${GITHUB_SHA:-local}" \
-  --release-tag data-latest \
   --skip-if-published
 tmp="$(mktemp -d)"
 cp "$SRC" "$tmp/nse_closes.parquet"

@@ -199,8 +199,9 @@ jobs:
             --no-confirm marketlens --no-confirm tejhq --out audit
           python scripts/audit_against_screener.py --ours data_cache/nse_long/nse_long_close.parquet \
             --screener refs/screener_max_history.parquet --out audit
+          # BSE's table (downloaded for the build) judges the symbol changes after June 2021 by BSE's ISINs.
           python scripts/audit_raw_bars.py --pack data_cache/nse_long/nse_raw_pack.parquet --ours data_cache/nse_long/nse_long_close.parquet \
-            --actions refs/actions --out audit
+            --actions refs/actions --out audit --bse bse/bse_daily.parquet
           # The days taken from BSE: every cell, every gap's verdict, and their
           # agreement with the independent references (scripts/verify_bse_fill.py).
           cp data_cache/nse_long/bse_fill_cells.csv data_cache/nse_long/bse_fill_gaps.csv audit/
@@ -333,14 +334,27 @@ jobs:
           set -euo pipefail
           python -c "from src.loaders.nse_long import report_to_parquet as r; r('data_cache/nse_long/nse_long_report.json', 'data_cache/nse_long/nse_long_report.parquet')"
           for kind in value report close; do
-            python scripts/r2_publish.py \
-              --path "data_cache/nse_long/nse_long_${kind}.parquet" \
-              --dataset "prices/nse_long_${kind}" \
-              --source nse_long_build \
-              --key-root "archive/prices/nse_long_${kind}" \
-              --pipeline-version "$PIPELINE" \
-              --release-tag data-latest \
-              --skip-if-published
+            # The manifest names the release asset only for the two files the release step uploaded:
+            # the report's parquet is made here from nse_long_report.json, the release's copy (S264 C12-015).
+            if [ "$kind" = report ]; then
+              python scripts/r2_publish.py \
+                --path data_cache/nse_long/nse_long_report.parquet \
+                --dataset prices/nse_long_report \
+                --source nse_long_build \
+                --key-root archive/prices/nse_long_report \
+                --pipeline-version "$PIPELINE" \
+                --skip-if-published
+            else
+              python scripts/r2_publish.py \
+                --path "data_cache/nse_long/nse_long_${kind}.parquet" \
+                --dataset "prices/nse_long_${kind}" \
+                --source nse_long_build \
+                --key-root "archive/prices/nse_long_${kind}" \
+                --pipeline-version "$PIPELINE" \
+                --release-tag data-latest \
+                --release-asset "nse_long_${kind}.parquet" \
+                --skip-if-published
+            fi
           done
       # Breadth reads this file (R2 first, through src/loaders/nse_long.py), so it is
       # rebuilt straight after the publish, and not when nothing was published: a

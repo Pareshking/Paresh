@@ -1074,7 +1074,10 @@ def section_trust(f: dict) -> list:
         ("Rules chosen after looking", "The record’s rules were settled while this history was on screen, and the 30-holding "
                                        "settings came from a sweep of it (12 Oct 2026). Only months after a rule was fixed test "
                                        f"it: the shadow books {shadows} (Portfolio).", "Soft spot"),
-        ("Sector cap", "Uses today’s sector labels for every year, not the label of the day"
+        # The labels from outside NSE's lists are dated only from 4 Dec 2026 (S264 C10-047), so a replay before then
+        # reads them backfilled (S293 (d), S289 item 44; Palomar §8.2 on look-ahead). No vendor named (rule 13).
+        ("Sector cap", "Uses today’s sector labels for every year, not the label of the day (labels from outside "
+                       "NSE’s lists are dated only from 4 Dec 2026)"
                          + (f"; {h['unlabelled']} stocks have none and count as their own group." if h["unlabelled"] else "."),
          "Not checked"),
     ]

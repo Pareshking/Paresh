@@ -1,9 +1,15 @@
 """Collect NSE's daily bundle into R2, one file per trading day, and check it.
 
-What it feeds (7 Nov 2026): scripts/sync_nse_prices.py --update reads these
-sessions from R2 into data/nse_prices (daily_sync), which the track record and
-the ranking's middle source use, and ss_sync's three-source check judges with
-them. Screener stays the price the ranking uses first (owner, 2026-09-27).
+What it feeds: once a month, scripts/sync_nse_prices.py --update --source r2
+extends data/nse_prices/closes.parquet from these sessions and publishes it (R2
+nse/closes_2y and the data-latest release, S178), which the track record and the
+ranking's middle source use. Only monthly_track_record.yml runs it, on the 1st
+to 5th; daily_sync does not (it runs this script with --recent 3 for its
+benchmark closes). Each night the long NSE file (build_nse_long_prices.py, after
+daily_sync) reads every session, and daily_sync's former-member prices, when
+rebuilt, carry a leaver on from them (sync_former_member_prices.nse_tail);
+ss_sync's weekly three-source check judges with them. Screener stays the price
+the ranking uses first (owner, 2026-09-27).
 
 Three datasets, each one small file per trading day, written once through the
 same immutable publisher as every other archive dataset:
@@ -179,7 +185,7 @@ def publish_tables(tables: dict[str, pd.DataFrame], day: date, workdir: Path,
         path = folder / f"{key}.parquet"
         frame.to_parquet(path, index=False, compression="zstd")
         publish(path, dataset=dataset, source=SOURCE, key_root=root,
-                pipeline_version=PIPELINE, release_tag="nse")
+                pipeline_version=PIPELINE)
         done.append(key)
     return done
 

@@ -29,13 +29,14 @@ GAP_MARK = "🔴"      # momentum.py's data-gap flag (more than GAP_FLAG_PCT of 
 
 def gap_words(v) -> str:
     """The "Data Gap" cell in words, as the Screener's own labels read: "Gap", "ranked on its last print", both
-    joined by "; ", or "" for a clean row. The strip below turned a 🔴 into "" and left ⏸ in the file (S264
+    joined by "; ", or "No gap" for a clean row, as the screen's tick reads (S293 (f): a blank cell can be read as
+    a missing value, GSS, S289 item 16). The strip below turned a 🔴 into "" and left ⏸ in the file (S264
     C06-012)."""
     from src.engine.momentum import CARRIED_MARK
     if not isinstance(v, str):
         return v
     words = (["Gap"] if GAP_MARK in v else []) + (["ranked on its last print"] if CARRIED_MARK in v else [])
-    return "; ".join(words)
+    return "; ".join(words) or "No gap"
 
 
 def tidy(frame: pd.DataFrame, fractions: tuple[str, ...] = ()) -> pd.DataFrame:

@@ -374,7 +374,8 @@ jobs:
                 --source system1 \
                 --key-root "snapshots/rankings_${SYS}" \
                 --pipeline-version "r2-daily-${GITHUB_SHA}" \
-                --release-tag data-latest
+                --release-tag data-latest \
+                --release-asset "rankings_${SYS}.parquet"
             fi
           done
 
@@ -386,7 +387,8 @@ jobs:
               --source system1 \
               --key-root snapshots/rankings \
               --pipeline-version "r2-daily-${GITHUB_SHA}" \
-              --release-tag data-latest
+              --release-tag data-latest \
+              --release-asset rankings.parquet
           else
             echo "::warning::No rankings.parquet produced; no ranking snapshot to dual-publish."
           fi

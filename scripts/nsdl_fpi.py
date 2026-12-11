@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """NSDL's FPI daily trends: the official record of foreign portfolio flows (S106).
 
-    python scripts/nsdl_fpi.py --backfill 2016-01      # every month from Jan 2016
+    python scripts/nsdl_fpi.py --catch-up --latest     # from the month of the file's last date
+    python scripts/nsdl_fpi.py --backfill 2016-01      # every month from Jan 2016: the whole history
     python scripts/nsdl_fpi.py --latest                # the newest reporting dates
     python scripts/nsdl_fpi.py --probe [--date 31-Oct-2026]
 
@@ -17,6 +18,14 @@ exchange route's gross purchases, sales and net, the primary market's net, the
 equity sub-total net (Rs crore) and its US$ million. Refuses to write (exit 1)
 when a row's purchases minus sales differ from its net by more than Rs 1 crore,
 a date repeats with different figures, or nothing parsed.
+
+A catch-up asks NSDL only for the months the file may lack: from the month of
+its last reporting date to today, one or two months. The catch-up job
+(data_catchup.py) dispatched the workflow with no inputs on 10 Dec 2026 (run
+48601598341), and the dispatch default then was the whole history: 132 months
+from Jan 2016, every one refused by NSDL in eight minutes. Each request is
+asked again twice, 15 s and 45 s later, when NSDL resets or times it out; a
+finished month that still fails stops the run, as nothing is written after one.
 """
 from __future__ import annotations
 
@@ -39,6 +48,10 @@ OUT = ROOT / "data" / "nsdl_fpi_daily.csv"
 FIELDS = ["date", "exchange_buy", "exchange_sell", "exchange_net", "primary_net", "equity_net",
           "equity_net_usd_mn", "source"]
 DATE_RE = re.compile(r"^\d{2}-[A-Z][a-z]{2}-\d{4}$")
+MONTH_RE = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
+FIRST_MONTH = "2016-01"                    # the file's history starts here (S106 backfill)
+RETRY_WAITS = (15, 45)                     # seconds before the second and third try of one request
+PAUSE = 1.5                                # between months: one request at a time, gently
 
 
 def hidden_fields(page: str) -> dict[str, str]:
@@ -121,14 +134,53 @@ def _session() -> requests.Session:
     return s
 
 
+def ask(s: requests.Session, method: str, url: str, **kw) -> requests.Response:
+    """One request to NSDL, asked again after RETRY_WAITS when the connection is reset or times out, or NSDL
+    answers 429 or 5xx; the last try's error is raised. On 10 Dec 2026 NSDL reset every connection of the
+    catch-up's run for eight minutes (48601598341); the scheduled run at 19:36 UTC read it at once (48630216922)."""
+    for n, wait in enumerate((*RETRY_WAITS, None), 1):
+        try:
+            r = s.request(method, url, **kw)
+            if r.status_code == 429 or r.status_code >= 500:
+                r.raise_for_status()
+            return r
+        except (requests.ConnectionError, requests.Timeout, requests.HTTPError) as exc:
+            if wait is None:
+                raise
+            print(f"{method} {url.rsplit('/', 1)[-1]}: {type(exc).__name__} on try {n}; asked again in {wait} s")
+            time.sleep(wait)
+    raise AssertionError("unreachable")
+
+
 def month_page(s: requests.Session, day: date) -> str:
-    arch = s.get(BASE + "Archive.aspx", timeout=60).text
+    arch = ask(s, "GET", BASE + "Archive.aspx", timeout=60).text
     form = hidden_fields(arch)
     when = day.strftime("%d-%b-%Y")
     form.update({"__EVENTTARGET": "btnSubmit1", "__EVENTARGUMENT": "", "hdnDate": when, "txtDate": when})
-    r = s.post(BASE + "Archive.aspx", data=form, timeout=120)
+    r = ask(s, "POST", BASE + "Archive.aspx", data=form, timeout=120)
     r.raise_for_status()
     return r.text
+
+
+def month(text: str) -> str:
+    """argparse type for --backfill: a month as YYYY-MM."""
+    if not MONTH_RE.match(text):
+        raise argparse.ArgumentTypeError(f"{text!r}: give a month as YYYY-MM, e.g. {FIRST_MONTH}")
+    return text
+
+
+def catch_up_since(path: Path | None = None) -> str:
+    """The month of the file's last reporting date: a catch-up asks NSDL from there to today. The whole history
+    (FIRST_MONTH) only when there is no file or no dated row in it."""
+    path = path or OUT
+    last = ""
+    if path.exists():
+        with open(path, newline="", encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                m = (r.get("date") or "")[:7]
+                if MONTH_RE.match(m) and m > last:
+                    last = m
+    return last or FIRST_MONTH
 
 
 def month_ends(since: str, until: date) -> list[date]:
@@ -158,7 +210,11 @@ def write(rows: list[dict]) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--backfill", metavar="YYYY-MM")
+    how = ap.add_mutually_exclusive_group()
+    how.add_argument("--backfill", metavar="YYYY-MM", type=month,
+                     help=f"every month from this one to today ({FIRST_MONTH}: the whole history)")
+    how.add_argument("--catch-up", action="store_true",
+                     help="every month from the one of the file's last reporting date to today")
     ap.add_argument("--latest", action="store_true")
     ap.add_argument("--probe", action="store_true")
     ap.add_argument("--date", default="31-Oct-2026")
@@ -166,33 +222,51 @@ def main() -> int:
     s = _session()
     rows: list[dict] = []
     if a.probe:
-        page = s.get(BASE + "Latest.aspx", timeout=60).text
+        page = ask(s, "GET", BASE + "Latest.aspx", timeout=60).text
         for r in table_rows(page, 40):
             print(" | ".join(r))
         print(parse_daily(page, "latest"))
         return 0
     failed: list[str] = []
-    if a.backfill:
+    asked = False
+    if a.backfill or a.catch_up:
+        since = a.backfill or catch_up_since()
         this_month = date.today().replace(day=1)
-        for d in month_ends(a.backfill, date.today()):
+        months = month_ends(since, date.today())
+        print(f"Asking NSDL for {len(months)} month(s), {since} to {date.today():%Y-%m}")
+        for i, d in enumerate(months):
             # A finished month has reporting dates; one that failed or read none was a warning, and the rest of
             # the backfill was written without it (S264 C11-028). The current month may have none yet.
             past = d < this_month
+            if asked:
+                time.sleep(PAUSE)
+            asked = True
             try:
                 got = parse_daily(month_page(s, d), f"archive {d:%Y-%m}")
             except requests.RequestException as exc:
-                print(f"::{'error' if past else 'warning'}::{d:%Y-%m}: {type(exc).__name__}")
+                print(f"::{'error' if past else 'warning'}::{d:%Y-%m}: {type(exc).__name__} after "
+                      f"{len(RETRY_WAITS) + 1} tries")
                 if past:
+                    # Nothing is written once a finished month fails, so the months after it are not asked for:
+                    # on 10 Dec 2026 a refused run went on to ask for all 132 (48601598341).
                     failed.append(f"{d:%Y-%m}: {type(exc).__name__}")
+                    if months[i + 1:]:
+                        failed.append(f"the {len(months) - i - 1} later month(s) not asked for")
+                    break
                 continue
             print(f"{d:%Y-%m}: {len(got)} reporting dates")
             if past and not got:
                 failed.append(f"{d:%Y-%m}: 0 reporting dates")
             rows += got
-            time.sleep(1.5)                    # one request at a time, gently
-    if a.latest:
-        rows += parse_daily(s.get(BASE + "Latest.aspx", timeout=60).text, "latest")
-    bad = problems(rows) + [f"{m}; nothing written" for m in failed]
+    if a.latest and not failed:
+        if asked:
+            time.sleep(PAUSE)
+        try:
+            rows += parse_daily(ask(s, "GET", BASE + "Latest.aspx", timeout=60).text, "latest")
+        except requests.RequestException as exc:
+            failed.append(f"Latest: {type(exc).__name__} after {len(RETRY_WAITS) + 1} tries")
+    # "nothing parsed" says nothing more when a request failed and nothing was read
+    bad = (problems(rows) if rows or not failed else []) + [f"{m}; nothing written" for m in failed]
     for b in bad:
         print(f"::error::{b}")
     if bad:

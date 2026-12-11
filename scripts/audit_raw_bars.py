@@ -1,7 +1,8 @@
 """Checks on NSE's raw rows that the price comparisons cannot make.
 
     python scripts/audit_raw_bars.py --pack nse_raw_pack.parquet \
-        --ours nse_long_close.parquet --actions nse_action_list_api/ --out audit/
+        --ours nse_long_close.parquet --actions nse_action_list_api/ --out audit/ \
+        --bse bse_daily.parquet
 
 The raw pack (nse_raw_pack.parquet on the release, scripts/build_nse_long_prices.py)
 holds every equity row NSE printed since 2008: close, previous close, high,
@@ -27,9 +28,10 @@ low, volume, value -- no open. Four checks, each its own CSV:
    band is left for the owner's decision.
 3. isin_lineage.csv -- every symbol change NSE lists (symbolchange.csv) for a
    stock in the long file, with the ISIN either side (isin_history.csv, 2011 -
-   2021; today's equity_l.csv for the new symbol after that): the same ISIN is
-   a pure rename; a different one is a split, merger or scheme at the rename,
-   which the build must price, not just join.
+   2021; after that BSE's ISIN at the change, from July 2024, or today's
+   equity_l.csv for the new symbol): the same ISIN is a pure rename; a
+   different one is a split, merger or scheme at the rename, which the build
+   must price, not just join.
 4. calendar_sync.csv -- sessions the long file holds against the Nifty 50's
    (data/benchmarks.csv) and the raw pack's: a session in one and not the
    other is a dropped day or a stray one.
@@ -52,11 +54,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.loaders import nse_adjusted as na  # noqa: E402
 from src.loaders import nse_bundle as nb  # noqa: E402
 from src.loaders import nse_value  # noqa: E402
-from src.loaders.nse_identity import ISSUER_PREFIX, current_isins  # noqa: E402
+from src.loaders.bse_fill import JUNCTION_DAYS, TOLERANCE  # noqa: E402
+from src.loaders.nse_identity import ISSUER_PREFIX, MAX_GAP_DAYS, current_isins  # noqa: E402
 
 REF = Path(__file__).resolve().parents[1] / "data" / "reference" / "nse"
-# A symbol change after isin_history.csv ends that neither list can judge (S264 C10-015).
+# A symbol change after isin_history.csv ends that no source can judge (S264 C10-015): reported, and held by
+# no limit (audit_limits.py says why).
 NOT_JUDGED_AFTER = "after the ISIN history, not judged"
+# One whose old symbol has no row in NSE's price series (the pack): a listing's placeholder, no price to join.
+NEVER_TRADED = "old symbol has no NSE price"
 BENCHMARKS = Path(__file__).resolve().parents[1] / "data" / "benchmarks.csv"
 TOL = 1e-6           # price comparisons: rounding only
 VWAP_TOL = 0.01      # value / volume outside [low, high] by more than 1%
@@ -139,27 +145,86 @@ def large_dividends(pack: pd.DataFrame, actions: pd.DataFrame, symbols: set[str]
     return pd.DataFrame(rows, columns=cols).sort_values("yield", ascending=False)
 
 
+def _nse_closes(pack: pd.DataFrame | None, symbols: set[str]) -> dict[str, pd.Series]:
+    """{symbol: date -> raw close} from NSE's own rows, the best price series a day (nse_adjusted.SERIES_RANK)."""
+    if pack is None or pack.empty:
+        return {}
+    p = pack[pack["series"].isin(na.PRICE_SERIES) & pack["symbol"].isin(symbols) & (pack["close"] > 0)]
+    p = p.assign(date=pd.to_datetime(p["date"]), rank=p["series"].map(na.SERIES_RANK))
+    p = p.sort_values(["symbol", "date", "rank"]).drop_duplicates(["symbol", "date"])
+    return {s: g.set_index("date")["close"] for s, g in p.groupby("symbol")}
+
+
+def _bse_isin_rows(bse: pd.DataFrame | None) -> pd.DataFrame:
+    """BSE's traded rows that carry an ISIN (its file does from July 2024): date, code, close, isin."""
+    cols = ["date", "code", "close", "isin"]
+    if bse is None or bse.empty or "isin" not in bse.columns:
+        return pd.DataFrame(columns=cols)
+    b = bse.loc[bse["isin"].notna() & (bse["shares"] > 0) & (bse["close"] > 0), cols].copy()
+    b["isin"] = b["isin"].astype("string").str.strip().replace({"nan": pd.NA, "None": pd.NA, "": pd.NA})
+    b = b.dropna(subset=["isin"])
+    b["date"] = pd.to_datetime(b["date"])
+    return b.drop_duplicates(["code", "date"])
+
+
+def _bse_isin_at(rows: pd.DataFrame, nse: pd.Series | None, day: pd.Timestamp, side: str) -> str | None:
+    """The ISIN BSE printed for one scrip on the common session nearest `day` (the last before it, or the
+    first on or after it, at most MAX_GAP_DAYS away), when BSE's and NSE's closes on the JUNCTION_DAYS
+    nearest common sessions differ by TOLERANCE or less (median), the BSE fill's junction rule: the two
+    exchanges' prices say the scrip and the NSE symbol are one stock."""
+    if nse is None or rows.empty:
+        return None
+    common = rows.index.intersection(nse.index)
+    reach = pd.Timedelta(days=MAX_GAP_DAYS)
+    common = (common[(common < day) & (common >= day - reach)].sort_values(ascending=False) if side == "before"
+              else common[(common >= day) & (common <= day + reach)].sort_values())[:JUNCTION_DAYS]
+    if common.empty:
+        return None
+    apart = (rows.loc[common, "close"].astype(float) / nse[common].astype(float) - 1).abs().median()
+    return str(rows.at[common[0], "isin"]) if apart <= TOLERANCE else None
+
+
 def isin_lineage(symbols: set[str], changes: Path = REF / "symbolchange.csv",
-                 isins: Path = REF / "isin_history.csv", equity: Path = REF / "equity_l.csv") -> pd.DataFrame:
+                 isins: Path = REF / "isin_history.csv", equity: Path = REF / "equity_l.csv", *,
+                 pack: pd.DataFrame | None = None, bse: pd.DataFrame | None = None) -> pd.DataFrame:
     """Every NSE symbol change touching the long file, with the ISIN either side.
 
-    isin_history.csv covers 22 Jun 2011 - 4 Jun 2021. For a change after it, the
-    new symbol's ISIN is today's (equity_l.csv), as bse_fill.nse_isins takes it;
-    years may lie between, and a face-value change gives a new ISIN to the same
-    issuer, so that pair is judged on the issuer (the first nine characters):
-    "same issuer, another ISIN today", or "ISIN changed" for another issuer.
-    A change neither covers is "no ISIN history" up to June 2021 (mostly before
-    2011: that count is fixed, and audit_limits.py holds it) and NOT_JUDGED_AFTER
-    after it, reported but held by no limit (S264 C10-015).
+    isin_history.csv covers 22 Jun 2011 - 4 Jun 2021 and judges a change inside it.
+    A change after it that the history cannot judge (S264 C10-015), in this order:
+
+    - BSE at the change (`bse`, BSE's table; its file carries ISINs from July
+      2024): the scrip with the new symbol's ISIN, its ISIN on the last common
+      session before the change and on the first on or after it, each within
+      MAX_GAP_DAYS and with NSE's closes (`pack`) within 2% of BSE's there
+      (_bse_isin_at). Both sides at the change: only the same ISIN passes, as
+      in the history.
+    - The new symbol's ISIN today (equity_l.csv), as bse_fill.nse_isins takes it,
+      or that of the symbol NSE's list later renames it to (LTI -> LTIM -> LTM).
+      Years may lie between, and a face-value change gives a new ISIN to the same
+      issuer, so that pair is judged on the issuer (the first nine characters):
+      "same issuer, another ISIN today", or "ISIN changed" for another issuer.
+    - Still unjudged, with an old symbol that has no row in NSE's price series
+      (`pack`): NEVER_TRADED, a listing's placeholder (LIST000857 -> BHARTIHEXA),
+      no price to join.
+
+    A change none of these judges is "no ISIN history" up to June 2021 (mostly
+    before 2011) and NOT_JUDGED_AFTER after it; audit_limits.py holds both counts.
     """
-    ch = pd.read_csv(changes, header=None, names=["company", "old", "new", "date"],
-                     skipinitialspace=True, dtype=str)
-    ch = ch.apply(lambda c: c.str.strip())
-    ch["date"] = pd.to_datetime(ch["date"], format="%d-%b-%Y", errors="coerce")
-    ch = ch[ch["old"].isin(symbols) | ch["new"].isin(symbols)]
+    every = pd.read_csv(changes, header=None, names=["company", "old", "new", "date"],
+                        skipinitialspace=True, dtype=str)
+    every = every.apply(lambda c: c.str.strip())
+    every["date"] = pd.to_datetime(every["date"], format="%d-%b-%Y", errors="coerce")
+    ch = every[every["old"].isin(symbols) | every["new"].isin(symbols)]
     ih = pd.read_csv(isins, parse_dates=["first", "last"])
     covered_to = ih["last"].max() if len(ih) else pd.Timestamp.min
     today = {sym: isin for isin, sym in current_isins(equity).items()}
+    later: dict[str, list[tuple[pd.Timestamp, str]]] = {}
+    for c in every.dropna(subset=["date"]).sort_values("date", kind="stable").itertuples(index=False):
+        later.setdefault(c.old, []).append((c.date, c.new))
+    nse = _nse_closes(pack, set(ch["old"]) | set(ch["new"]))
+    on_nse = set(pack["symbol"]) if pack is not None else None
+    b = _bse_isin_rows(bse)
+    codes_of = b.groupby("isin")["code"].agg(lambda c: sorted(set(c))).to_dict() if len(b) else {}
 
     def isin_at(sym: str, day: pd.Timestamp, side: str) -> str | None:
         h = ih[ih["symbol"] == sym]
@@ -171,27 +236,55 @@ def isin_lineage(symbols: set[str], changes: Path = REF / "symbolchange.csv",
         return (h.sort_values("last").iloc[-1] if side == "before"
                 else h.sort_values("first").iloc[0])["isin"]
 
+    def listed_as(sym: str, day: pd.Timestamp) -> str | None:
+        """`sym`, or the symbol NSE's list renames it to on or after `day`, that is listed today."""
+        seen = set()
+        while sym not in today and sym not in seen:
+            seen.add(sym)
+            nxt = [(d, n) for d, n in later.get(sym, []) if d >= day]
+            if not nxt:
+                return None
+            day, sym = nxt[0]
+        return sym if sym in today else None
+
     rows = []
     for r in ch.itertuples(index=False):
+        after_history = pd.notna(r.date) and r.date > covered_to
         old_isin = isin_at(r.old, r.date, "before") or isin_at(r.new, r.date, "before")
+        old_from = "isin_history" if old_isin else None
         new_isin = isin_at(r.new, r.date, "after")
-        source = "isin_history" if new_isin else None
-        if not new_isin and pd.notna(r.date) and r.date > covered_to and today.get(r.new):
-            new_isin, source = today[r.new], "equity_l (today)"
+        new_from = "isin_history" if new_isin else None
+        code = None
+        if after_history and not new_isin:
+            now = listed_as(r.new, r.date)
+            if now:
+                new_isin = today[now]
+                new_from = "equity_l (today)" if now == r.new else f"equity_l (today, as {now})"
+        if after_history and not old_isin and new_isin and len(codes_of.get(new_isin, [])) == 1:
+            code = codes_of[new_isin][0]
+            scrip = b[b["code"] == code].set_index("date")
+            seen_before = _bse_isin_at(scrip, nse.get(r.old), r.date, "before")
+            if seen_before:
+                old_isin, old_from = seen_before, "bse"
+                seen_after = _bse_isin_at(scrip, nse.get(r.new), r.date, "after")
+                if seen_after:
+                    new_isin, new_from = seen_after, "bse"
         if not (old_isin and new_isin):
-            # After the history ends, an unjudged change is most often a rename of a company listed
-            # since 2021 (no ISIN before the change on either list): reported, not held against the
-            # Saturday file, or every such rename would hold the prices back until a code change.
-            verdict = (NOT_JUDGED_AFTER if pd.notna(r.date) and r.date > covered_to else "no ISIN history")
+            if not after_history:
+                verdict = "no ISIN history"
+            elif on_nse is not None and r.old not in on_nse:
+                verdict = NEVER_TRADED
+            else:
+                verdict = NOT_JUDGED_AFTER
         elif old_isin == new_isin:
             verdict = "same ISIN"
-        elif source != "isin_history" and old_isin[:ISSUER_PREFIX] == new_isin[:ISSUER_PREFIX]:
+        elif new_from.startswith("equity_l") and old_isin[:ISSUER_PREFIX] == new_isin[:ISSUER_PREFIX]:
             verdict = "same issuer, another ISIN today"
         else:
             verdict = "ISIN changed"
         rows.append({"old": r.old, "new": r.new, "date": r.date.date() if pd.notna(r.date) else None,
-                     "company": r.company, "isin_before": old_isin, "isin_after": new_isin,
-                     "isin_after_from": source, "verdict": verdict})
+                     "company": r.company, "isin_before": old_isin, "isin_before_from": old_from,
+                     "isin_after": new_isin, "isin_after_from": new_from, "bse_code": code, "verdict": verdict})
     return pd.DataFrame(rows)
 
 
@@ -223,6 +316,8 @@ def main(argv=None) -> int:
     ap.add_argument("--actions", type=Path, required=True,
                     help="NSE's yearly action lists (folder of *.json) or a table with symbol, ex_date, purpose")
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--bse", type=Path, default=None,
+                    help="BSE's table (bse_daily.parquet): its ISINs judge symbol changes after June 2021")
     args = ap.parse_args(argv)
     args.out.mkdir(parents=True, exist_ok=True)
 
@@ -241,7 +336,16 @@ def main(argv=None) -> int:
     summary["dividends_5pct_or_more"] = int(len(divs))
     summary["dividends_10pct_or_more"] = int((divs["yield"] >= na.LARGE_DIVIDEND).sum())
 
-    lin = isin_lineage(symbols)
+    bse = None
+    if args.bse is not None and args.bse.is_file():
+        # Only the rows with an ISIN (BSE's file from July 2024): 2.8 of 15.6 million on 4 Dec 2026.
+        bse = pd.read_parquet(args.bse, columns=["date", "code", "close", "shares", "isin"],
+                              filters=[("isin", "!=", "")])
+    elif args.bse is not None:
+        print(f"::warning::no BSE table at {args.bse}: symbol changes after June 2021 are judged without "
+              "BSE's ISINs, so more stay unjudged")
+    lin = isin_lineage(symbols, pack=pack, bse=bse)
+    del bse
     lin.to_csv(args.out / "isin_lineage.csv", index=False)
     summary["symbol_changes"] = lin["verdict"].value_counts().to_dict() if len(lin) else {}
 

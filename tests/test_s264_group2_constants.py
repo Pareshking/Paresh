@@ -212,8 +212,8 @@ def test_dashboard_signal_rows_are_the_old_text():
         "signals overlap, so their bars are not added into one score. Breadth and participation count the Nifty 500’s "
         "members on each date, leavers included. In-sample: the thresholds were set on the record they are tested on. "
         "Describing is not forecasting; the live rules stay fully invested whatever this says.</p></div>")
-    # Two lines, kept as they were (the owner's to make one): narrow below 40, red below 30.
-    assert (dv.NARROW_BEAT_SHARE, dv.BEAT_SHARE_RED) == (40, 30)
+    # One line for the words and the red (S264 C08-041, 11 Dec 2026, decided by rule): narrow below 40.
+    assert dv.NARROW_BEAT_SHARE == 40 and not hasattr(dv, "BEAT_SHARE_RED")
 
 
 def test_a_ledger_without_its_inception_starts_at_its_own_systems():
@@ -241,7 +241,7 @@ def test_indices_words_read_the_earnings_rules():
 def test_indices_text_is_the_old_text():
     assert _fstring(iv, "Percentile of P/E since") == "Percentile of P/E since 2021"
     assert ("P/B gets no percentile: its basis changed on 29 Sep 2023 and again on 23 Sep 2024."
-            in _fstring(iv, "its basis changed on", h2="", young_note=""))
+            in _fstring(iv, "its basis changed on", h2="", young_note="", late_note=""))
     assert _fstring(iv, "change of basis with a lower") == (
         "The percentile is the share of days since the 2021 change of basis with a lower P/E: above 75, dearer than three "
         "days in four. P/B has no percentile, as its basis changed in 2023 and 2024.")
@@ -315,7 +315,8 @@ def test_market_words_are_the_old_ones():
     for fn in (mv.today_sentence, mv.highs_lows_note, mv.events_sentence, breadth.compute_hl_timeseries,
                breadth.new_extreme_counts, breadth.get_recent_hl_events):
         assert inspect.signature(fn).parameters["window"].default == 252, fn.__name__
-    assert [breadth.extremes_warmup(w) for w in mv.HL_WINDOWS] == [max(int(w * 0.6), 20) for w in mv.HL_WINDOWS] == [31, 75, 151]
+    # The 52-week window asks the site's one 52-week-high minimum (126, S264 C04-028); the others three fifths.
+    assert [breadth.extremes_warmup(w) for w in mv.HL_WINDOWS] == [31, 75, config.HIGH_52W_MIN_OBSERVATIONS] == [31, 75, 126]
 
 
 def test_the_header_and_notices_read_their_rules():

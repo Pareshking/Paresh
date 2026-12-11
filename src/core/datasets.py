@@ -73,7 +73,7 @@ WRITERS: dict[str, Writer] = {
     "daily_sync.yml": Writer(True, then=("nse_long_prices.yml",)),
     "nse_indices.yml": Writer(True),
     "fii_dii.yml": Writer(True, perishable=True),   # NSE serves only its latest FII/DII report
-    "nsdl_fpi.yml": Writer(True),
+    "nsdl_fpi.yml": Writer(True),   # no inputs: from the month of the file's last date, not Jan 2016 (48601598341)
     "results_calendar.yml": Writer(True),
     "momentum_health.yml": Writer(True),
     "backtest_reference.yml": Writer(True),

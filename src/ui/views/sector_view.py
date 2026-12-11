@@ -35,10 +35,8 @@ from src.ui.views.dashboard_home_view import HOME_CSS, Chart, emit, how, sg
 
 e = html.escape
 KICK = '<p class="dh-kick">{}</p>'
-# A group of one is a stock, not a sector trend: industry_board keeps groups of two. Every section the page shows
-# reads sp.MIN_STOCKS (five) instead, the stocks picker included (it offers ld.rows), so the board's groups of two to
-# four are never drawn; the two counts are the owner's to make one (S264 C09-036, X00-003).
-MIN_STOCKS = 2
+# Every section the page shows reads sp.MIN_STOCKS (five), industry_board and the stocks picker (it offers ld.rows)
+# included: the board kept groups of two, which no section drew (S264 C09-036, X00-003).
 # The chart scales, in pts: the six-month lead over the universe, and a sector's gap to its NSE index (S264 C09-038).
 LEAD_SCALE = 20
 GAP_SCALE = 12
@@ -112,23 +110,30 @@ SX_CSS = """
 # ── Kept from the live page: the stocks' own flags by group (the leaderboard's figures) ─────
 
 
-def industry_board(rank_df: pd.DataFrame, col: str = "Industry") -> tuple[pd.DataFrame, list[str]]:
-    """One row per group, and the names left out for having one stock.
+def industry_board(rank_df: pd.DataFrame, col: str = "Industry",
+                   min_stocks: int = sp.MIN_STOCKS) -> tuple[pd.DataFrame, list[str]]:
+    """One row per group of `min_stocks` or more ranked stocks (sp.MIN_STOCKS, the page's one count), and the
+    groups left out for having fewer.
 
+    Labels are cleaned as the engine's sections clean them (`sp.clean_groups`: stripped, blanks dropped), so a
+    label with a stray space is the group the other sections name, not a group the board lacks, which made the
+    page footnote "fewer than five of its stocks are ranked today" for a group with more (S264 C09-036).
     3M / 6M are medians (the typical stock), so one runaway stock cannot carry its group.
     "Above 50 EMA" and "Near 52W high" are the Screener's own flags, the same ones its filters use.
     """
     if col not in rank_df.columns or rank_df.empty:
         return pd.DataFrame(), []
+    pos = pd.RangeIndex(len(rank_df))
+    grp = sp.clean_groups(pd.Series(rank_df[col].to_numpy(), index=pos), pos).reindex(pos)
     df = rank_df.assign(
-        _grp=rank_df[col].replace("", np.nan),
+        _grp=grp.to_numpy(),
         _ema=to_bool_mask(rank_df.get("Above 50 EMA", pd.Series(False, index=rank_df.index))).to_numpy(),
         _near=to_bool_mask(rank_df.get("Near 52W High", pd.Series(False, index=rank_df.index))).to_numpy(),
         _rank=pd.to_numeric(rank_df.get("Rank"), errors="coerce"),
     ).dropna(subset=["_grp"])
     rows, singles = [], []
     for name, g in df.groupby("_grp"):
-        if len(g) < MIN_STOCKS:
+        if len(g) < min_stocks:
             singles.append(str(name))
             continue
         lead = g.sort_values("_rank")["Symbol"].tolist()
