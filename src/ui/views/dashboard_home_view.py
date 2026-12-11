@@ -82,10 +82,15 @@ from src.ui import missing_words as mw  # noqa: E402  the fixed words for "–" 
 from src.loaders.app_pack import resolve as _pack
 
 # The share of the universe beating Nifty Total Market over the past month below which the rally reads
-# narrow (the brief, the fallback brief and the typical-stock sentence; S264 C08-041). The typical-stock
-# table colours a share red below BEAT_SHARE_RED instead: two lines, the owner's to make one.
+# narrow: the brief, the fallback brief, the typical-stock sentence and the typical-stock table's red, one line
+# (S264 C08-041; the approved template's "under 40% ('Only')", S203 dash.size.7, and PAGE_DESIGN's "colour only
+# the value that crossed a line"). The table coloured a share red below 30 until 11 Dec 2026, decided by rule,
+# owner to confirm.
 NARROW_BEAT_SHARE = 40
-BEAT_SHARE_RED = 30
+# A beta's places on every page: two, as Portfolio's risk tables and PAGE_DESIGN's own example ("beta 1.02") write
+# it; the Dashboard and Portfolio's tile read one (1.0 beside 0.97, S264 C08-047, C09-005; decided by rule 11 Dec
+# 2026, owner to confirm).
+BETA_PLACES = 2
 TONE = {"up": "dh-up", "down": "dh-down", "watch": "dh-watch", "flat": "dh-muted", "for": "dh-up",
         "against": "dh-down", "neutral": "dh-muted"}
 
@@ -1127,9 +1132,11 @@ def _typical_html(typical, universe: str = "750") -> str:
     f1 = lambda v: "–" if v is None else sg(v)  # noqa: E731
     pc = lambda v: "–" if v is None else f"{_fmt.fixed(v, 0)}%"  # noqa: E731
     lines = [("Nifty Total Market", typical["market"], f1, None), (f"Equal-weighted {universe}", typical["equal_weight"], f1, None),
-             ("Median stock", typical["median"], f1, None), ("Share beating Nifty Total Market", typical["beat_share"], pc, 50)]
+             ("Median stock", typical["median"], f1, None),
+             ("Share beating Nifty Total Market", typical["beat_share"], pc, NARROW_BEAT_SHARE)]
+    # `cut`: the line below which a row's figure is red, the line its sentences use (S264 C08-041).
     body = "".join(f'<tr><th scope="row">{e(n)}</th>' + "".join(
-        f'<td class="dh-num{" dh-b dh-down" if cut is not None and v is not None and v < BEAT_SHARE_RED else ""}">{e(fmt(v))}</td>' for v in vals)
+        f'<td class="dh-num{" dh-b dh-down" if cut is not None and v is not None and v < cut else ""}">{e(fmt(v))}</td>' for v in vals)
         + '</tr>' for n, vals, fmt, cut in lines)
     b1, ew12, mk12, med12 = (typical["beat_share"][0], typical["equal_weight"][-1], typical["market"][-1], typical["median"][-1])
     say = ""
@@ -2452,8 +2459,9 @@ def _glance(closes, as_of, hist, risk, n500, record_risk=None, book_sessions: in
     rows_b = [("Above their 200D EMA", f"{share(t200[2])} ({share(t200[1])} a month ago)", ""),
               ("Above their 50D EMA", f"{share(t50[2])} ({share(t50[1])} a month ago)", "")]
     rr = record_risk
-    rows_r = [(f"Beta, {rr.label[0].lower()}{rr.label[1:]}" if rr else "Beta", f"{rr.beta:.1f}" if rr else "–", ""),
-              ("Volatility, a year", f"{rr.vol:.1f}% vs {rr.market_vol:.1f}%" if rr else "–",
+    # Portfolio's figures in Portfolio's form: beta to two places, as its risk tables (S264 C08-047), half up.
+    rows_r = [(f"Beta, {rr.label[0].lower()}{rr.label[1:]}" if rr else "Beta", _fmt.fixed(rr.beta, BETA_PLACES) if rr else "–", ""),
+              ("Volatility, a year", f"{_fmt.fixed(rr.vol, 1)}% vs {_fmt.fixed(rr.market_vol, 1)}%" if rr else "–",
                "dh-watch" if rr and rr.vol > rr.market_vol else "")]
     if rr is None:   # the reason beside the "–" (S193 E, R1)
         from src.engine.portfolio_report import RISK_MIN_SESSIONS

@@ -10,7 +10,10 @@ own (`size_gap`).
 
 The index is daily-rebalanced: each session's return is the mean of its
 members' returns that session, so a stock with no print that day neither
-counts nor reads as flat. RRG has always built its industry series this way;
+counts nor reads as flat. Its move across the gap counts on its next print,
+taken from its last print up to five sessions back, as the ranking's returns
+take it (`calendar_momentum.gap_log_returns`, S264 C05-027); a longer gap
+stays out on both sides. RRG has always built its industry series this way;
 Sectors and the Dashboard's industry tables now read the same series, so the
 pages cannot disagree about what an industry did.
 
@@ -24,17 +27,23 @@ from __future__ import annotations
 
 import pandas as pd
 
+from src.engine.calendar_momentum import ANCHOR_STALENESS_LIMIT
+
 
 def equal_weight_level(prices: pd.DataFrame) -> pd.Series:
     """Level of a daily-rebalanced equal-weighted index of `prices`' columns.
 
     1.0 on the first session; NaN before any member has two prints. A session
-    where no member printed carries the level forward.
+    where no member printed carries the level forward. A member's return on a
+    print after a gap of up to ANCHOR_STALENESS_LIMIT sessions is from its last
+    print, so the move across the gap is counted once, on the day it is seen;
+    it was left out until 11 Dec 2026 (S264 C05-027).
     """
     if prices is None or prices.empty:
         return pd.Series(dtype=float)
     px = prices.sort_index()
-    daily = px.pct_change(fill_method=None).mean(axis=1, skipna=True)
+    filled = px.ffill(limit=ANCHOR_STALENESS_LIMIT)
+    daily = filled.pct_change(fill_method=None).where(px.notna()).mean(axis=1, skipna=True)
     observed = daily.notna()
     if not observed.any():
         return pd.Series(index=px.index, dtype=float)

@@ -36,6 +36,7 @@ from src.ui.formats import tone
 from src.ui import missing_words as mw
 from src.ui.export import csv_bytes
 from src.ui.views.dashboard_home_view import (
+    BETA_PLACES,
     END,
     HOME_CSS,
     SHORT,
@@ -906,7 +907,9 @@ def section_equity(p: Page) -> list:
         risk_cells = [("Volatility, a year", f"{_fmt.fixed(rk.vol, 1)}%", "", f"Nifty Total Market {_fmt.fixed(rk.market_vol, 1)}%", "",
                        "Swings about as much as the index" if _fmt.fixed(ratio, 1) == "1.0"
                        else f"Swings about {_fmt.fixed(ratio, 1)} times as much as the index"),
-                      ("Beta", _fmt.fixed(rk.beta, 1), "", "How much it moves with Nifty Total Market", "",
+                      # The beta to two places (S264 C08-047); the sentence reads it as a day's move, a percent, so
+                      # one decimal (PAGE_DESIGN rule 1).
+                      ("Beta", _fmt.fixed(rk.beta, BETA_PLACES), "", "How much it moves with Nifty Total Market", "",
                        f"On average, a 1% day for the index is a {_fmt.fixed(rk.beta, 1)}% book day"),
                       ("Tracking error", f"{_fmt.fixed(rk.tracking, 1)}%", "", "How far it strays from Nifty Total Market", "",
                        f"About {_fmt.fixed(rk.tracking / np.sqrt(pr.YEAR), 1)} points on a typical day"),
@@ -926,7 +929,7 @@ def section_equity(p: Page) -> list:
                   '<th scope="col" class="dh-num">Volatility</th><th scope="col" class="dh-num">Nifty Total Market</th><th scope="col" class="dh-num">Beta</th>'
                   '<th scope="col" class="dh-num">Tracking error</th></tr></thead><tbody>'
                   + "".join(f'<tr><th scope="row">{e(r.label)}</th><td class="dh-num">{r.sessions}</td><td class="dh-num">{_fmt.fixed(r.vol, 1)}%</td>'
-                            f'<td class="dh-num">{_fmt.fixed(r.market_vol, 1)}%</td><td class="dh-num">{_fmt.fixed(r.beta, 2)}</td>'
+                            f'<td class="dh-num">{_fmt.fixed(r.market_vol, 1)}%</td><td class="dh-num">{_fmt.fixed(r.beta, BETA_PLACES)}</td>'
                             f'<td class="dh-num">{_fmt.fixed(r.tracking, 1)}%</td></tr>'
                             for r in risks) + "</tbody></table></div>")
         same = pr.same_sessions(risks)   # S284 item 4 B (owner, 6 Dec 2026): identical rows say why
@@ -958,7 +961,7 @@ def section_equity(p: Page) -> list:
                      if rk else f"No risk figures yet: {mw.book_too_short(pr.RISK_MIN_SESSIONS, len(pr._clean(p.equity)))}.",   # S193 B7: read 0.0%
                      ["Measure", "The book", "Nifty Total Market"],
                      [["Volatility, a year", f"{_fmt.fixed(rk.vol, 1)}%", f"{_fmt.fixed(rk.market_vol, 1)}%"],
-                      ["Beta", _fmt.fixed(rk.beta, 2), "1.00"],
+                      ["Beta", _fmt.fixed(rk.beta, BETA_PLACES), _fmt.fixed(1.0, BETA_PLACES)],
                       ["Tracking error", f"{_fmt.fixed(rk.tracking, 1)}%", mw.NOT_APPLICABLE], ["Sessions", str(rk.sessions), str(rk.sessions)]] if rk else [])])
 
 

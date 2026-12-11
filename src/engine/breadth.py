@@ -32,10 +32,15 @@ def ema_warmup(span: int) -> int:
 
 
 def extremes_warmup(window: int) -> int:
-    """Closes a stock needs inside the window before a new high or low counts: three fifths of the window,
-    at least 20. The one rule for the three high/low readings below (S264 C04-028). For the 52-week window
-    this asks 151 closes where the rest of the site's 52-week high asks HIGH_52W_MIN_OBSERVATIONS (126);
-    which one is right is the owner's (S264 C04-028, C05-017), so the rule is named here, not changed."""
+    """Closes a stock needs inside the window before a new high or low counts. The 52-week window asks
+    `HIGH_52W_MIN_OBSERVATIONS` (126), the number the Screener and the backtester ask for the same high (owner
+    reaffirmed 13 Oct 2026; 4 Dec 2026, C05-017: "the pages take the ranking's settings"); it asked 151, three
+    fifths of 252, until 11 Dec 2026 (S264 C04-028). Any other window asks three fifths of it, at least 20.
+    The one rule for the three high/low readings below."""
+    from src.core.config import HIGH_52W_MIN_OBSERVATIONS
+
+    if window == YEAR_WINDOW:
+        return int(HIGH_52W_MIN_OBSERVATIONS)
     return max(int(window * 0.6), 20)
 
 

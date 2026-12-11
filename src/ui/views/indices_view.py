@@ -100,14 +100,34 @@ def _pct_word(v: ip.Valuation, short: bool = False) -> str:
     return f"{'cheaper' if cheap else 'dearer'} than on {fig}" + ("" if short else " of days")
 
 
+def pe_not_in(vals) -> str:
+    """"NSE’s 11 Dec P/E for Nifty Smallcap 250 is not in yet." for the indices whose P/E for the page's session
+    is late, in `_fmt.closes_not_in`'s form (S148, S264 C04-048); "" when none."""
+    late = [v for v in vals if v is not None and v.late is not None]
+    if not late:
+        return ""
+    names = [v.name for v in late]
+    who = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+    one = len(names) == 1
+    return (f"NSE’s {_fmt.date(late[0].late, short=True)} {'P/E' if one else 'P/Es'} for {who} "
+            f"{'is' if one else 'are'} not in yet.")
+
+
 def head_lede(n50: ip.Valuation | None, s250: ip.Valuation | None) -> str:
     """Two sentences under the question (S237 G1 form on Indices; tipsheet's valuation page): the answer for the
-    largest and the smallest index, then what a P/E can and cannot say."""
+    largest and the smallest index, then what a P/E can and cannot say. An index whose P/E for the session is not
+    in yet is named as such, not read from the session before (S264 C04-048)."""
     if not (n50 and s250):
         return "NSE's index P/Es are not in yet."
-    return (f"The Nifty 50 trades at {_fmt.fixed(n50.pe_now, 1)} times trailing earnings, {_pct_word(n50)} since "
-            f"{_fmt.date(n50.since)}; the Nifty Smallcap 250, at {_fmt.fixed(s250.pe_now, 1)}, is {_pct_word(s250, True)}. "
-            "A P/E says what you are paying, not what happens next.")
+    late = pe_not_in([n50, s250])
+    if not late:
+        return (f"The Nifty 50 trades at {_fmt.fixed(n50.pe_now, 1)} times trailing earnings, {_pct_word(n50)} since "
+                f"{_fmt.date(n50.since)}; the Nifty Smallcap 250, at {_fmt.fixed(s250.pe_now, 1)}, is {_pct_word(s250, True)}. "
+                "A P/E says what you are paying, not what happens next.")
+    v = n50 if n50.late is None else s250 if s250.late is None else None
+    first = ("" if v is None else f"The {v.name} trades at {_fmt.fixed(v.pe_now, 1)} times trailing earnings, "
+             f"{_pct_word(v)} since {_fmt.date(v.since)}. ")
+    return f"{first}{late} A P/E says what you are paying, not what happens next."
 
 
 NAV = (("s-valuation", "P/E"), ("s-earnings", "Earnings"), ("s-styles", "Styles"), ("s-lag", "Lags"),
@@ -183,7 +203,7 @@ def valuation_headline(n50: ip.Valuation | None, s250: ip.Valuation | None) -> s
     """The valuation heading, two sentences (S203 ix.val.1): direction from each index's own percentile, the date
     from the data."""
     since = (n50 or s250).since if (n50 or s250) else ip.PE_FROM
-    if not (n50 and s250):
+    if not (n50 and s250) or n50.late is not None or s250.late is not None:
         return f"Each index's P/E against its own past since {_fmt.date(since)}."
     small = _against_past(s250.pct_now).replace(" of days", "")
     return (f"At {_fmt.fixed(n50.pe_now, 1)} times earnings, the Nifty 50 is {_against_past(n50.pct_now)} since {_fmt.date(since)}. "
@@ -192,7 +212,8 @@ def valuation_headline(n50: ip.Valuation | None, s250: ip.Valuation | None) -> s
 
 def spread_headline(vals: list[ip.Valuation]) -> str:
     """The valuation heading once the first screen gives the Nifty 50 and the Smallcap 250 (S237, owner approved 28 Nov 2026): which of
-    the broad indices is cheapest and dearest against its own past."""
+    the broad indices is cheapest and dearest against its own past, among those whose P/E for the session is in."""
+    vals = [v for v in vals if v.pct_now is not None]
     if len(vals) < 3:
         return ""
     lo, hi = min(vals, key=lambda v: v.pct_now), max(vals, key=lambda v: v.pct_now)
@@ -208,16 +229,20 @@ def _pe_card(f: ip.Frames, v: ip.Valuation) -> str:
     reg = reg[(reg.index >= v.since) & (reg.index <= f.as_of)]
     wk = ip.weekly(reg)
     q25, q75 = float(reg.quantile(.25)), float(reg.quantile(.75))
-    cls = "dh-up" if v.pct_now < 25 else "dh-down" if v.pct_now > 75 else ""
-    side = "cheaper" if v.pct_now < 50 else "dearer"
-    share = _share(100 - v.pct_now if v.pct_now < 50 else v.pct_now)
-    words = ("at its median" if _fmt.half_up(v.pct_now) == 50
-             else f'{side} than on <b class="{cls}">{share}%</b> of days' if cls else f"{side} than on {share}% of days")
+    usual = f"usual {_fmt.fixed(q25, 1)} to {_fmt.fixed(q75, 1)}"
+    if v.pct_now is None:      # the session's P/E is not in: the line to its last week, no reading (S264 C04-048)
+        cls, line = "", f"{e(pe_not_in([v]))} Since {v.since:%b %Y}, {usual}"
+    else:
+        cls = "dh-up" if v.pct_now < 25 else "dh-down" if v.pct_now > 75 else ""
+        side = "cheaper" if v.pct_now < 50 else "dearer"
+        share = _share(100 - v.pct_now if v.pct_now < 50 else v.pct_now)
+        words = ("at its median" if _fmt.half_up(v.pct_now) == 50
+                 else f'{side} than on <b class="{cls}">{share}%</b> of days' if cls else f"{side} than on {share}% of days")
+        line = f"{words} since {v.since:%b %Y}; {usual}"
     svg = record_line.spark_svg([round(float(x), 2) for x in wk], (q25, q75), now_cls=cls.replace("dh-", ""),
                                 aria=f"{v.name} P/E each week since {_fmt.date(v.since)}")
     return (f'<div class="ix-card"><p class="ix-card-n">{e(v.name)}</p><p class="ix-card-v">{_fmt.fixed(v.pe_now, 1)}'
-            f'<span> P/E</span></p><p class="ix-card-s">{words} since {v.since:%b %Y}; usual {_fmt.fixed(q25, 1)} to '
-            f'{_fmt.fixed(q75, 1)}</p>{svg}</div>')
+            f'<span> P/E</span></p><p class="ix-card-s">{line}</p>{svg}</div>')
 
 
 def section_valuation(f: ip.Frames, vals: list[ip.Valuation], m1: pd.Timestamp, m3: pd.Timestamp,
@@ -225,12 +250,14 @@ def section_valuation(f: ip.Frames, vals: list[ip.Valuation], m1: pd.Timestamp, 
     by = {v.key: v for v in vals}
     n50, s250 = by.get("nifty_50"), by.get("nifty_smallcap_250")
     h2 = spread_headline(vals) or valuation_headline(n50, s250)
-    rows = [{"name": v.name, "sub": f"percentile since {_fmt.date(v.since)}", "bar": round(v.pct_now, 1), "ago": round(v.pct_1m, 1),
+    r1 = lambda x: None if x is None else round(x, 1)  # noqa: E731   a figure not in has no bar (S264 C04-048)
+    rows = [{"name": v.name, "sub": f"percentile since {_fmt.date(v.since)}", "bar": r1(v.pct_now), "ago": r1(v.pct_1m),
              "vals": [_fmt.fixed(v.pe_3m, 2), _fmt.fixed(v.pe_1m, 2), _fmt.fixed(v.pe_now, 2), _share(v.pct_now)],
-             "cls": ["muted", "muted", "b", ""],
+             "cls": ["muted", "muted", "b" if v.pe_now is not None else "muted", ""],
              "read": [[_fmt.fixed(v.pe_now, 2), "P/E now"], [_fmt.ordinal(v.pct_now), "percentile"],
-                      [_fmt.ordinal(v.pct_1m), "a month ago"], [_fmt.fixed(v.pb_now, 2), "P/B"], [f"{_fmt.fixed(v.dy_now, 1)}%", "dividend yield"]]}
+                      [_fmt.ordinal(v.pct_1m), "a month ago"], [_fmt.fixed(v.pb_now, 2), "P/B"], [_fmt.pct(v.dy_now, signed_=False, fraction=False), "dividend yield"]]}
             for v in vals]
+    late_note = f" {mw.DASH} now: {pe_not_in(vals)}" if pe_not_in(vals) else ""
     young_table, young_note = None, ""
     if young is not None and young.key not in by:
         yrow, young_table, young_note = _young_row(young)
@@ -244,7 +271,7 @@ def section_valuation(f: ip.Frames, vals: list[ip.Valuation], m1: pd.Timestamp, 
              'NSE changed the earnings basis (the Nifty 50 went from 40.4 to 33.2 overnight with the price flat), so older '
              'readings are a different measure. Dashed lines mark the middle half; the triangle is a month ago. Each line is '
              '2 percentile points. Describing is not forecasting: this is not a forecast of returns. P/B gets no percentile: '
-             f'its basis changed on {_fmt.date(PB_BREAKS[0])} and again on {_fmt.date(PB_BREAKS[1])}.{e(young_note)}</p></div>',
+             f'its basis changed on {_fmt.date(PB_BREAKS[0])} and again on {_fmt.date(PB_BREAKS[1])}.{e(young_note)}{e(late_note)}</p></div>',
              Chart("trows", spec, {"label": f"P/E of {_WORDS.get(len(rows), len(rows))} broad indices",
                                    "note": "Each line is 2 percentile points"}),
              f'<div class="dh-sec dh-sec-cont"><p class="dh-note">Each index\'s weekly P/E since the basis change, the shaded band '
@@ -258,7 +285,7 @@ def section_valuation(f: ip.Frames, vals: list[ip.Valuation], m1: pd.Timestamp, 
                   "above 75, dearer than three days in four. P/B has no percentile, as its basis changed in "
                   f"{PB_BREAKS[0].year} and {PB_BREAKS[1].year}.",
                   ["Index", "P/E", "P/B", "Div yield", "Percentile now", "A month ago", "3 months ago"],
-                  [[v.name, _fmt.fixed(v.pe_now, 2), _fmt.fixed(v.pb_now, 2), f"{_fmt.fixed(v.dy_now, 1)}%", _share(v.pct_now),
+                  [[v.name, _fmt.fixed(v.pe_now, 2), _fmt.fixed(v.pb_now, 2), _fmt.pct(v.dy_now, signed_=False, fraction=False), _share(v.pct_now),
                     _share(v.pct_1m), _share(v.pct_3m)] for v in vals] + ([young_table] if young_table else []))]
     return parts
 

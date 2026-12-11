@@ -102,17 +102,37 @@ def percentile(history: pd.Series, value: float) -> float:
 
 @dataclass
 class Valuation:
+    """One index's P/E against its own past. A figure "now" is the page's session's or None ("–"), never the
+    session before (S148, as `every_index`); a 1M or 3M figure is None when the record does not reach back that far
+    (S264 C04-048)."""
     key: str
     name: str
-    pe_3m: float
-    pe_1m: float
-    pe_now: float
-    pct_3m: float
-    pct_1m: float
-    pct_now: float
+    pe_3m: float | None
+    pe_1m: float | None
+    pe_now: float | None
+    pct_3m: float | None
+    pct_1m: float | None
+    pct_now: float | None
     since: pd.Timestamp
-    pb_now: float
-    dy_now: float
+    pb_now: float | None
+    dy_now: float | None
+    late: pd.Timestamp | None = None    # the page's session, when NSE's P/E for it is not in yet
+
+
+def _on(s: pd.Series | None, day: pd.Timestamp) -> float | None:
+    """`s`'s value for `day` itself, None when its last value on or before `day` is older (S148, S264 C04-048)."""
+    s = None if s is None else s.dropna()
+    s = None if s is None else s[s.index <= day]
+    return float(s.iloc[-1]) if s is not None and len(s) and pd.Timestamp(s.index[-1]) == pd.Timestamp(day) else None
+
+
+def _then(pe: pd.Series, reg: pd.Series, d: pd.Timestamp | None) -> tuple[float | None, float | None]:
+    """The P/E on `d` and its percentile among the days since PE_FROM up to it; (None, None) for a record that does
+    not reach back to `d`, not a KeyError (S264 C04-048)."""
+    if d is None:
+        return None, None
+    hist = reg[reg.index <= d]
+    return float(pe[d]), (percentile(hist, float(pe[d])) if len(hist) else None)
 
 
 def valuation(f: Frames, keys=VALUATION_KEYS) -> list[Valuation]:
@@ -120,17 +140,18 @@ def valuation(f: Frames, keys=VALUATION_KEYS) -> list[Valuation]:
     for k in keys:
         if k not in f.pe:
             continue
+        now = f.as_of
         pe = f.pe[k].dropna()
+        pe = pe[pe.index <= now]
         reg = pe[pe.index >= PE_FROM]
         if reg.empty:
             continue
-        now = f.as_of
         d1, d3 = on_or_before(pe, months_back(now, 1)), on_or_before(pe, months_back(now, 3))
-        at = lambda d: (float(pe[d]), percentile(reg[reg.index <= d], float(pe[d])))  # noqa: B023, E731
-        (p3, c3), (p1, c1) = at(d3), at(d1)
-        out.append(Valuation(k, f.names.get(k, k), p3, p1, float(pe.iloc[-1]), c3, c1,
-                             percentile(reg, float(pe.iloc[-1])), pd.Timestamp(reg.index[0]),
-                             float(f.pb[k].dropna().iloc[-1]), float(f.dy[k].dropna().iloc[-1])))
+        (p3, c3), (p1, c1) = _then(pe, reg, d3), _then(pe, reg, d1)
+        pe_now = _on(pe, now)
+        out.append(Valuation(k, f.names.get(k, k), p3, p1, pe_now, c3, c1,
+                             None if pe_now is None else percentile(reg, pe_now), pd.Timestamp(reg.index[0]),
+                             _on(f.pb.get(k), now), _on(f.dy.get(k), now), None if pe_now is not None else now))
     return out
 
 
