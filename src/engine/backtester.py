@@ -664,6 +664,21 @@ def _step_portfolio_allocation(
     return full_w, turnover_period, friction_drag
 
 
+def _fill_cost(new_wts: pd.Series, standing: pd.Series, columns: pd.Index, cost_bps: float) -> float:
+    """A pending fill's cost: one-way turnover from the book as it stands to `new_wts`, over every column,
+    times `cost_bps`, as _step_portfolio_allocation prices the loop's fills.
+
+    Either side may be held to its own names: a second pending fill trades out of the first's book, which
+    is. A name missing from a side is 0 there, so a buy into a name the old book never held counts; set
+    against a book held to its holdings it had no row and was left out (S264 C04-004).
+    """
+    new = pd.Series(0.0, index=columns, dtype=float)
+    shared = [x for x in new_wts.index if x in new.index]
+    new.loc[shared] = [float(new_wts[x]) for x in shared]
+    old = standing.reindex(columns, fill_value=0.0)
+    return float((new - old).abs().sum() / 2.0) * (cost_bps / 10000.0)
+
+
 def hold_cap_on(hold_cap: float | None, hold_cap_from: str | None, signal) -> bool:
     """Whether the let-winners-run rule governs the rebalance struck at `signal`."""
     if hold_cap is None:
@@ -2017,6 +2032,7 @@ def run_backtest(
     outer_weights, outer_fill_idx = prev_weights, prev_fill_idx
     positions = dict(open_positions)
     acct_next = None
+    cost_next = 0.0
     fill_idx: int | None = None
     fill_cost: dict[pd.Period, float] = {}
 
@@ -2027,7 +2043,10 @@ def run_backtest(
             if acct_next is not None:
                 if weight_reset_months and rebal_signal_dt.month in weight_reset_months:
                     base_acct = acct_next
-                acct = acct_next
+                # The first fill's cost leaves the account before this fill sizes its buys, as the loop's
+                # `acct *= (1.0 - friction_drag)` does, so Actions sizes them as the record will (S264 D2-004;
+                # owner, 11 Dec 2026: "Fix now"). The reset base above is the account before that cost, as there.
+                acct = acct_next * (1.0 - cost_next)
             change_rows = []
             live_ranks = {}
         _pp = prices.iloc[rebal_idx]
@@ -2211,12 +2230,9 @@ def run_backtest(
         # This fill's friction, owed by its book month (charged on the book's
         # first earning day, as the loop charges it): the month-to-date below
         # needs it when the book it measures was bought before the month began.
-        _nf = pd.Series(0.0, index=prices.columns, dtype=float)
-        _sh = [x for x in new_wts.index if x in _nf.index]
-        _nf.loc[_sh] = [float(new_wts[x]) for x in _sh]
-        _st = _drift_holdings(prev_weights, prices_ff, prev_fill_idx, fill_idx)
-        fill_cost[rebalance_calendar.book_month(rebal_signal_dt)] = (
-            float((_nf - _st).abs().sum() / 2.0) * (cost_bps / 10000.0))
+        cost_next = _fill_cost(new_wts, _drift_holdings(prev_weights, prices_ff, prev_fill_idx, fill_idx),
+                               prices.columns, cost_bps)
+        fill_cost[rebalance_calendar.book_month(rebal_signal_dt)] = cost_next
         book = new_holdings
         book_wts = new_wts
 

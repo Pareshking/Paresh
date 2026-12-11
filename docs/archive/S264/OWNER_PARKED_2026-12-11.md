@@ -23,8 +23,8 @@ Closed, unchanged: C05-015 (one constant each; the compounded and simple cash ra
 
 | id | question | figures | recommendation |
 |---|---|---|---|
-| C04-004 | A second pending fill measures turnover against a holdings-only book, so the new buys are left out of turnover, fill cost and month-to-date cost. Count them? | Fix built and held: it changes the model book's cost on a night with two pending fills (the test's 29 Jan 2027). Nothing shown changes today | Yes, with D2-004 |
-| D2-004 | Size the second pending fill's buys on the account after the first fill's cost? | Not measured. Illustration: 25% turnover x 30 bps moves a 5.000% buy to about 5.004%, ₹375 a buy on ₹1 Cr | Yes, so Actions matches the record |
+| C04-004 | A second pending fill measures turnover against a holdings-only book, so the new buys are left out of turnover, fill cost and month-to-date cost. Count them? | Fix built and held: it changes the model book's cost on a night with two pending fills (the test's 29 Jan 2027). Nothing shown changes today | Yes, with D2-004. **Owner, 11 Dec: "Fix now".** Fixed: the cost is priced over every column. That night's second-book cost is read nowhere today, so the replay of 30 Nov moved nothing |
+| D2-004 | Size the second pending fill's buys on the account after the first fill's cost? | Not measured. Illustration: 25% turnover x 30 bps moves a 5.000% buy to about 5.004%, ₹375 a buy on ₹1 Cr | Yes, so Actions matches the record. **Owner, 11 Dec: "Fix now".** Measured on 30 Nov with two pending fills: the old code sized the buys too small, not too large (750 cap 4.7785% against the record's 4.7851%; Nano 5.4531% against 5.4614%; Combined 4.9003% against 4.9057%). Fixed to the record's. That night's buys were cash-limited (750 6 at 4.6677%), so no weight moved |
 | C08-003 | Actions' Buy Amount: Shares x Price instead of the target? | Nano: ₹4,43,745 shown; 830 x ₹534 = ₹4,43,220 | Shares x Price, one total for the tile and the cash line |
 | C04-005 | The record's per-year return: count months (12/n) or days (365.25)? | Jan-Nov 2026: +55.76% by months, +55.59% by days | Months for a monthly record; name the method where it is shown |
 | C04-012 | Cap a carried exit price at five sessions in the backtest? | 7 of 3,184 default fills, all sells in 2010-12, 6-18 sessions stale; `stale_exits` already lists them | Keep the carry and the list |
@@ -32,5 +32,5 @@ Closed, unchanged: C05-015 (one constant each; the compounded and simple cash ra
 | C14-012 | The month slice's look-ahead (S303 F12) | 29 of 202 months move by 0.005 pts or more; the latest 12 months 5.02 to 5.21 pts | Fix, with C05-024. **Owner, 11 Dec: "Fix"; built (S303 F12)** |
 | C10-015 | A limit on the symbol changes after June 2021 that no source judges? | 5 on the 10 Dec file (13 on a night BSE's table is not downloaded, which the build only warns about). A limit fails the Saturday build and holds the file back | No limit: report the count (as built) |
 
-Not checked: no live render or screenshots of the page changes; C05-027 and D2-004 not measured; C04-028 is the
+Not checked: no live render or screenshots of the page changes; C05-027 not measured (D2-004 measured 11 Dec, rows above); C04-028 is the
 helper's measure.
