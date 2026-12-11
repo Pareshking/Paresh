@@ -205,6 +205,28 @@
       "mentions": false,
       "included": [],
       "excluded": []
+    },
+    {
+      "issued": "2026-12-10",
+      "notice": "ind_prs10122026.pdf",
+      "title": "Inclusions in Nifty IPO index w.e.f. December 15, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs10122026.pdf",
+      "sha256": "b7d83bc461f46bf7d9f8476be201a80eb27568f0d48fa81ad4e93f9cf7127a69",
+      "effective": "2026-12-15",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-12-10",
+      "notice": "ind_prs10122026_1.pdf",
+      "title": "Exclusion from Nifty SME Emerge index w.e.f. December 17, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs10122026_1.pdf",
+      "sha256": "7362fc728bb761b65a717913f286eda968ccf9ff7c47973129615c1b6ffbe527",
+      "effective": "2026-12-17",
+      "mentions": false,
+      "included": [],
+      "excluded": []
     }
   ]
 }
