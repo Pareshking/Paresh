@@ -554,6 +554,12 @@ market net; equity net in Rs crore and US$ million). Backfilled 1 Jan 2016 - 6 N
 sums to Rs 427 Cr and 2023 to Rs 1,71,107 Cr; BDO India (January 2025, citing NSDL)
 reports Rs 427 Cr and Rs 1.71 lakh Cr. NSE's provisional figure for a day and
 NSDL's for the next reporting date are different measures and are not compared.
+The night catch-up's dispatch and a pull request's smoke test ask NSDL again only
+from the month of the file's last date; the whole history only when a person gives
+the dispatch's `since` (10 Dec 2026: the catch-up's run 48601598341 asked for all
+132 months from Jan 2016, and NSDL refused every one: 127 resets, 5 time-outs). A
+reset or time-out is asked again twice, 15 s and 45 s later; a finished month that
+still fails writes nothing, as before, and the months after it are not asked for.
 
 **November 2026 is a real record, not a fault (checked 7 Dec 2026).** Equity net Rs 1,56,489 Cr, 2.4 times the previous largest month (Dec 2023, Rs 66,135 Cr), and the file's source column changes from `archive` to `latest` on 6 Nov. Reports from early December, citing NSDL, give the same: Nation Press, "FPIs turn net buyers for FY27 after record Rs 1.56 lakh crore Nov"; MENAFN, Rs 10,146 Cr on 1 Dec (ours: 10,146.09). Those reports quote NSDL, so this checks our collection, not NSDL. Not checked: NSDL's own table from this machine (it refuses this session).
 
