@@ -83,7 +83,9 @@ with it. You can take other agents support for your decisions if needed."
   draft. **Merge without asking once CI is green on the PR's current head** (owner,
   23 Nov 2026: "Do not take permission if CI is green henceforth and merge it"). Check
   the head yourself (a notification can name an earlier commit), squash-merge with
-  `expectedHeadSha`, and read Production QA after. Owner decisions on what a change
+  `expectedHeadSha` and your own `commit_title` and `commit_message` (GitHub's default
+  body copies every commit's message; one `[skip ci]` in it skipped main's checks after
+  #770 and #836), and read Production QA after. Owner decisions on what a change
   does (a page's wording, a rule, a number) are still the owner's: this is about the merge.
 - After a squash merge, restart the branch from `main`; push with
   `--force-with-lease`.

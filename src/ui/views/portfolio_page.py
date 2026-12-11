@@ -689,8 +689,7 @@ def section_exposure(p: Page) -> list:
     first = size.iloc[0] if len(size) else None
     last = size.iloc[-1] if len(size) else None
     shift = size_shift(size.index[0], first, last) if first is not None else ""
-    note = (shift + "Each rebalance’s sector and size weights are worked out from that month’s book and kept, so the history "
-            "stays as it was when later lists change. Size is by NSE’s index lists on each date; sectors are the record’s own.")
+    note = shift + exposure_note(p.system)
     since = f"since {_fmt.date(_start(p))}"
     # pf_head escapes its own text; `uni` is already escaped for the HTML below (S193 B6: "&gt;" showed).
     return pf_sec([pf_head("pf-exp", "Sector & size", f"now, against the {UNIVERSE_SHORT.get(p.system, '750')}, and at every rebalance {since}"),
@@ -1062,6 +1061,21 @@ def month_bars_spec(p: Page) -> dict:
                      for i, k in enumerate(ps)],
             "dates": [f"{min(p.as_of, k.end_time):%Y-%m-%d}" for k in ps],
             "unit": "pts against Nifty Total Market", "xn": 12, "valueLabels": True, "vdp": 1, "height": 170}
+
+
+def exposure_note(system: str) -> str:
+    """The note under "Sector & size" (S203 pf.exp.2). Only the 750's weights are kept: `data/book_exposure.csv`, first
+    written 21 Nov 2026 and a month added at each freeze. The other systems' are worked out on each visit from today's
+    labels (`record_sector_map`), so the note says so (S293 (d), S289 item 44; the Backtest's "Sector cap" note)."""
+    from src.engine.extra_universe import SYSTEM_750
+
+    if system == SYSTEM_750:
+        return ("Each rebalance’s sector and size weights are worked out from that month’s book and kept once the month is "
+                "frozen, so later list changes do not move them. Size is by NSE’s index lists on each date; sectors are the "
+                "record’s own. The months before 21 Nov 2026 were worked out that day, with that day’s labels.")
+    return ("Each rebalance’s size weights are worked out from that month’s book, by NSE’s index lists on each date. Its "
+            "sectors are today’s labels for every month, so a later label change moves the whole history (labels from "
+            "outside NSE’s lists are dated only from 4 Dec 2026).")
 
 
 def month_gap_note(p: Page) -> str:

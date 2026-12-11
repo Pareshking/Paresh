@@ -9,6 +9,7 @@
 - Sectors: a group whose label carried a stray space shows its figures; the industry board uses the page's one count of five stocks (S264 C09-036).
 - Market: the long Nifty 500 chart counts each session's own members after the membership file ends, not today's, so a stock that left the index still counts on the days it was in it (S293 (a); today's reading unchanged).
 - Portfolio: a month drawn without a bar says why ("No bar for Sep 2026: Nifty Total Market has no close to measure that month from"). Backtest's sector-cap note says labels from outside NSE's lists are dated only from 4 Dec 2026. The Screener download writes "No gap" in a clean row's Data Gap cell, not a blank (S293 (d), (f)).
+- Portfolio: the note under "Sector & size" says which sector history is kept. The 750's rebalance weights are kept once a month is frozen (from 21 Nov 2026); Nano Cap, Combined and the Nifty 1000 show today's labels for every month, and now say so (S293 (d)).
 - FPI flows: the night catch-up asks NSDL only for the months the file may lack, not every month since 2016, and asks again after a reset (S303 F5).
 - Market caps: the site no longer shows the previous session's caps after the nightly update has brought the new day. The live app kept a copy of NSE's file it had fetched itself, counted as fresh for 22 hours from when it was fetched, and read it before the newer committed file: on 11 Dec the ribbon said "Late: Market caps · 9 Dec" while the update had brought 10 Dec's (S302). A newer committed day now sets that copy aside.
 
