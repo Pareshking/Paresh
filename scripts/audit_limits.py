@@ -125,7 +125,7 @@ RAW_ISIN_CHANGED = 0                # a symbol change whose ISIN changed: a diff
 # by hand. Measured on the published long file (1 Dec, 1,533 stocks) and the reference files of 1 Dec
 # (ddf0fd4); the old rule on the same inputs gives run 46574959032's 226 and 98 exactly.
 RAW_NO_ISIN_HISTORY = 140
-# S264 C10-015 (11 Dec 2026): symbol changes after June 2021 that no source judges are reported as "after the
+# S264 C10-015 (11 Dec 2026; owner: "No limit, report it"): symbol changes after June 2021 that no source judges are reported as "after the
 # ISIN history, not judged" and held by no limit, as before: a limit would hold the Saturday file back for a
 # rename BSE cannot confirm (a thin stock whose BSE and NSE closes differ by more than 2%), and for every rename
 # on a night BSE's table is not downloaded (the build only warns then; the count goes 5 -> 13). What changed is

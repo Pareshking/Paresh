@@ -101,6 +101,8 @@ test of the dual publication imports its `_membership_intervals`, and a hand run
 - Evidence files no code reads (X00-005): `reports/**` (16 CSVs, Oct 2026), `nse_index_rebuild/current/*.csv`,
   `rules/ambiguities.csv`, `reference/scribd_*.txt`, `docs/archive/S237/*.jpg`. Recommend keeping them: they
   are the record behind decisions already taken.
+  **Kept (owner, 11 Dec 2026: "Keep them").** Counted that day: 41 files, 1.6 MB (`reports/` 20: 17 CSV and 3 md; 8 + 1 + 1 under
+  `nse_index_rebuild/`; 11 screenshots). Not on the deletion list.
 
 ## S212 branches (owner, 23 Nov 2026, PR #640: groups A and B deleted, group C kept as `archive/<branch>` tags)
 
