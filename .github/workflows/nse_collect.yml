@@ -15,11 +15,15 @@ name: NSE daily bundle collection
 # was being fetched; that finished ("0 days to go" since late October), and the
 # runs between evenings re-read the same seven days. NSE had the 4 Nov bundle up
 # by 12:18 UTC (17:48 IST). Trading days: 12:41 UTC, and 14:41 and 16:11 UTC in
-# case NSE is late -- all before ss_sync's three-source check (16:32) and
-# daily_sync (17:30, and again after the Screener sync), which read these days
-# from R2. Every run, and daily at 03:41 UTC: every weekday (--recent 7) and
-# weekend day (--weekends 10) not yet on R2 and not recorded closed. No holiday list is
-# needed: a day with no bundle is logged "absent", and once a week old it is
+# case NSE is late -- all before ss_sync's three-source check (16:32, Fridays),
+# which reads these days from R2, and daily_sync (17:30, and again after the
+# Screener sync), which collects the last three itself; the long NSE file's
+# nightly build after it reads every session. The NSE closes file is extended
+# from them once a month, by monthly_track_record.yml (sync_nse_prices.py
+# --update; daily_sync does not run it). Every run, and daily at 03:41 UTC:
+# every weekday (--recent 7) and weekend day (--weekends 10) not yet on R2 and
+# not recorded closed. No holiday list is needed: a day with no bundle is
+# logged "absent", and once a week old it is
 # recorded in nse/closed_days and never asked again. NSE's announced sessions
 # (holiday list's Muhurat, special_sessions.csv) are also asked by date.
 on:
