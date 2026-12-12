@@ -1,15 +1,17 @@
 {
-  "fetched_on": "2026-12-11",
+  "fetched_on": "2026-12-12",
   "source": "Screener closes, carried on by NSE's adjusted closes after a Screener series stops; NSE closes where Screener has none",
   "by_source": {
-    "screener": 264,
+    "screener": 263,
     "screener+nse": 26,
     "nse": 92
   },
-  "nse_not_carried": [],
+  "nse_not_carried": [
+    "HINDWAREAP"
+  ],
   "symbols": 382,
   "first_session": "2024-09-30",
-  "last_session": "2026-12-10",
+  "last_session": "2026-12-11",
   "unavailable": [
     "CLNINDIA",
     "DFMFOODS",
