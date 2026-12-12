@@ -87,6 +87,8 @@ the new date check: market caps and all-time highs 10 Dec, as committed). No pus
   change, a Guide line) on the branch; C04-012 ("Keep, as now"), C10-015 ("No limit, report it") and X00-005 ("Keep them") closed. K01-021 ("Re-check
   first"): nse_collect re-checks a day's pointer before publishing, on the branch. C14-008 ("Keep today's") and D2-006 ("Keep as now", 12 Dec) closed: every question asked is answered; C08-041 and C08-047 (fixed by rule) are still the owner's to confirm.
 
+**12 Dec, 08:00 IST:** GitHub had started none of Friday's price runs (Screener sync, five catch-up slots, daily sync, SS); the site holds 10 Dec. Owner: "Wait for GitHub only" (no hand run; report what GitHub starts). Tracked in TODO S303.
+
 **Open PRs:** #607 (S187), parked by the owner.
 
 **The 9 Dec cross-check** (owner: "update documentation if any pending, to do etc with latest information so we
