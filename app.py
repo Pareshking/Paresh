@@ -194,10 +194,22 @@ with app_import_guard():
     mark_loaded = importlib.import_module("src.core.code_reload").mark_loaded
     mark_loaded()  # the baseline reload_if_changed() compares against next run
 metrics.mark_code_current()  # loaded_revision: the src/ now running is disk's
+from src.core import memory as _mem_reason  # noqa: E402
+
+
+def _record_drop(kind: str) -> None:
+    """The drop's reason (src.core.memory's DROP_* name) and time for the telemetry (S304); never fails a page."""
+    try:
+        _mem_reason.record_cache_drop(getattr(_mem_reason, kind))
+    except Exception:  # noqa: BLE001
+        logger.warning("Cache drop not recorded (%s).", kind)
+
+
 if _revision_pulled or _memory_guard:
     from src.core.memory import drop_caches_for_new_revision as _drop_caches  # noqa: E402
 
     _freed = _drop_caches([st.cache_data.clear, st.cache_resource.clear])
+    _record_drop("DROP_REVISION" if _revision_pulled else "DROP_GUARD")
     logger.info("%s: modules re-imported and caches dropped, resident %s -> %s MB%s",
                 "New revision pulled" if _revision_pulled else "Memory guard",
                 _freed["before_mb"], _freed["after_mb"],
@@ -213,6 +225,7 @@ try:
         from src.core.memory import drop_caches_for_new_revision as _drop_pack_caches
 
         _pack_freed = _drop_pack_caches([st.cache_data.clear, st.cache_resource.clear])
+        _record_drop("DROP_PACK")
         logger.info("New app pack: caches dropped, resident %s -> %s MB%s", _pack_freed["before_mb"],
                     _pack_freed["after_mb"], f" (errors: {_pack_freed['errors']})" if _pack_freed["errors"] else "")
 except Exception as _exc:  # noqa: BLE001 -- the caches then expire on their own TTL, as before

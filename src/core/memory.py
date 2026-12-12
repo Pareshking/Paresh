@@ -150,6 +150,38 @@ def revision_changed(revision: str | None, holder=None) -> bool:
     return before is not None and before != revision
 
 
+_DROP_ATTR = "_umiya_last_cache_drop"   # on `sys`, as the served revision: it must outlive code_reload
+
+# Why the app dropped its caches, as the telemetry and Production QA print it (S304).
+DROP_REVISION, DROP_GUARD, DROP_PACK = "new revision", "memory guard", "new app pack"
+
+
+def record_cache_drop(reason: str, holder=None, now: float | None = None) -> dict:
+    """Keep the last cache drop's reason and UTC time, and how many this process has had (S304, 12 Dec 2026).
+
+    Each drop makes the next reader of a page compute it from nothing: the Sectors page read 1.6-2.4 s warm and
+    5.7-7.8 s cold. The telemetry carries this so Production QA can set a slow reading beside the drop before it.
+    Kept on `sys` for the reason revision_changed keeps the revision there."""
+    import sys
+    from datetime import UTC, datetime
+
+    box = sys if holder is None else holder
+    t = time.time() if now is None else now
+    before = getattr(box, _DROP_ATTR, None) or {}
+    entry = {"reason": reason, "utc": datetime.fromtimestamp(t, UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+             "epoch": round(t, 1), "count": int(before.get("count", 0)) + 1}
+    setattr(box, _DROP_ATTR, entry)
+    return dict(entry)
+
+
+def last_cache_drop(holder=None) -> dict | None:
+    """The last record_cache_drop of this process; None before the first."""
+    import sys
+
+    entry = getattr(sys if holder is None else holder, _DROP_ATTR, None)
+    return dict(entry) if entry else None
+
+
 def drop_caches_for_new_revision(clear_fns) -> dict:
     """Run each cache clear, collect garbage, give pages back; resident MB before/after."""
     import gc

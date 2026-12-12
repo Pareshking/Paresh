@@ -60,8 +60,13 @@ def sector_leadership(
     span: int = 200,
     min_stocks: int = MIN_STOCKS,
     months: int = 1,
+    shared: dict | None = None,
 ) -> pd.DataFrame:
     """One row per sector: where it is today and where it was a month ago.
+
+    shared: a dict the caller passes to every call over the same prices and groups (sectors_page.leadership_views'
+    eight maps), so the industry levels and each span's EMA are built once, not per call (S304: ~3 s of a cold
+    Sectors page). Leave it out for a single call.
 
     prices: adjusted closes, dates x symbols. groups: symbol -> sector.
     bench: Nifty 500 closes by date (read as of each session, so a benchmark a
@@ -82,13 +87,19 @@ def sector_leadership(
     before, then, now = dates
     # `bench` (the Nifty 500) only gates that there is a market to read; the
     # comparison is against the equal-weighted market of these stocks.
-    levels, market, _ = pi.industry_levels(prices, groups, min_stocks=min_stocks)
+    memo = {} if shared is None else shared
+    if ("levels", min_stocks) not in memo:
+        levels, market, _ = pi.industry_levels(prices, groups, min_stocks=min_stocks)
+        memo[("levels", min_stocks)] = ({k: pi.without_holes(v) for k, v in levels.items()}, pi.without_holes(market))
+    levels, market = memo[("levels", min_stocks)]
     market_then = pi.window_return(market, before, then)
     market_now = pi.window_return(market, then, now)
     if market_then is None or market_now is None:
         return pd.DataFrame(columns=cols)
 
-    ema = prices.ewm(span=span, min_periods=ema_warmup(span)).mean()   # the one warm-up (S264 C07-021)
+    if ("ema", span) not in memo:
+        memo[("ema", span)] = prices.ewm(span=span, min_periods=ema_warmup(span)).mean()   # the one warm-up (S264 C07-021)
+    ema = memo[("ema", span)]
     snap = {}
     for d in (then, now):
         p, e = prices.loc[d], ema.loc[d]
@@ -96,19 +107,24 @@ def sector_leadership(
         snap[d] = ((p > e) & observed, observed)
     r_then = _ret(prices, before, then)
     r_now = _ret(prices, then, now)
+    # Each group's counts, summed once per date over the columns in `groups`' order, not looked up by symbol for
+    # every group (S304: ~1,000 lookups on the eight maps). The same integers.
+    key = groups.to_numpy()
+    count = {d: (snap[d][0].groupby(key).sum(), snap[d][1].groupby(key).sum()) for d in (then, now)}
+    seen_then = r_then.notna().groupby(key).sum()
 
     rows = []
     for name, members in groups.groupby(groups).groups.items():
         members = list(members)
         if len(members) < min_stocks:
             continue
-        a_t, o_t = snap[then][0][members].sum(), snap[then][1][members].sum()
-        a_n, o_n = snap[now][0][members].sum(), snap[now][1][members].sum()
-        rt, rn = r_then[members].dropna(), r_now[members].dropna()
+        a_t, o_t = count[then][0][name], count[then][1][name]
+        a_n, o_n = count[now][0][name], count[now][1][name]
+        rt_seen, rn = seen_then[name], r_now[members].dropna()
         lvl = levels.get(str(name))
         st_then = None if lvl is None else pi.window_return(lvl, before, then)
         st_now = None if lvl is None else pi.window_return(lvl, then, now)
-        if not o_t or not o_n or rt.empty or rn.empty or st_then is None or st_now is None:
+        if not o_t or not o_n or not rt_seen or rn.empty or st_then is None or st_now is None:
             continue
         rows.append({
             "Sector": str(name), "Stocks": len(members), "Then": then, "Now": now,

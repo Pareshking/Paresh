@@ -1595,6 +1595,7 @@ PAGE_TIMES_ENFORCE = os.getenv("UMIYA_PAGE_TIMES_ENFORCE", "1") != "0"
 # Why a page has no reading (S264 C12-004): only "timeout" is the app's; the others are the harness's.
 TIMEOUT, RUN_NEVER_SEEN = "timeout", "run never seen"
 PAGE_TIME_WHY: dict[str, str] = {}   # filled by measure_page_loads, for the pages without a reading
+LAST_CACHE_DROP: dict = {}   # the app's last cache drop, read from the timed pages (S304)
 
 
 def time_to_idle(page, t0: float, timeout_s: float = PAGE_TIMEOUT_S, why: dict | None = None) -> float | None:
@@ -1628,10 +1629,22 @@ def time_to_idle(page, t0: float, timeout_s: float = PAGE_TIMEOUT_S, why: dict |
     return None
 
 
+def cache_drop_line(drop: dict | None, now: float) -> str:
+    """The app's last cache drop as the page times print it (S304): a page read just after one computes from
+    nothing. Caches also lapse an hour after they were filled, which no drop records."""
+    if not drop:
+        return "last cache drop: none since the app's process started (caches also lapse after an hour)"
+    ago = (now - float(drop.get("epoch") or now)) / 60
+    return (f"last cache drop: {drop.get('reason')} at {drop.get('utc')}, {ago:.0f} min before these readings "
+            f"({drop.get('count')} in this process; caches also lapse after an hour)")
+
+
 def measure_page_loads(browser, base: str) -> dict:
     """Each budgeted page opened once in a new browser session (a new reader on a warm server)."""
     out: dict = {}
     PAGE_TIME_WHY.clear()
+    LAST_CACHE_DROP.clear()
+    started = time.time()
     for name, (path, _budget) in PAGE_BUDGETS_S.items():
         ctx = browser.new_context(viewport={"width": 1440, "height": 900})
         page = ctx.new_page()
@@ -1642,6 +1655,12 @@ def measure_page_loads(browser, base: str) -> dict:
             out[name] = time_to_idle(page, t0, why=why)
             if out[name] is None:
                 PAGE_TIME_WHY[name] = why.get("reason", TIMEOUT)
+            else:
+                # Read after the timing: the process's last cache drop, newest page last (S304).
+                drop = (read_telemetry(page) or {}).get("last_cache_drop")
+                if drop:
+                    LAST_CACHE_DROP.clear()
+                    LAST_CACHE_DROP.update(drop)
         except Exception as exc:
             out[name] = None
             # A page that did not load in time is a timeout; any other exception is the harness's.
@@ -1651,6 +1670,7 @@ def measure_page_loads(browser, base: str) -> dict:
         finally:
             ctx.close()
         print(f"    page time {name:<10} {out[name]}s (budget {_budget:g}s)", flush=True)
+    print(f"    {cache_drop_line(dict(LAST_CACHE_DROP), started)}", flush=True)
     return out
 
 
@@ -2024,6 +2044,7 @@ def main() -> None:
                 # own load is not counted; every page warm, as the budgets were set.
                 print("[page times]", flush=True)
                 times = measure_page_loads(browser, URL + "~/+/")
+                report["last_cache_drop"] = dict(LAST_CACHE_DROP) or None
                 previous = read_previous_times()
                 time_failures, report["page_times"] = judge_page_times(times, previous, PAGE_TIME_WHY)
                 if PAGE_TIMES_ENFORCE:

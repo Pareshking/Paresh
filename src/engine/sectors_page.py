@@ -120,12 +120,14 @@ def leads(prices: pd.DataFrame, groups: pd.Series, total_market: pd.Series | Non
         # before the prices (S264 C04-037); every row then had no lead and the page showed none, as it does now.
         return None
     levels, market, counts = pi.industry_levels(px, g, min_stocks=MIN_STOCKS)
+    clean_market = pi.without_holes(market)
 
     def lead(level, months, end):
-        return pi.relative_points(level, market, end - pd.DateOffset(months=months), end)
+        return pi.relative_points(level, clean_market, end - pd.DateOffset(months=months), end)
 
     rows = []
-    for name, level in levels.items():
+    for name, raw in levels.items():
+        level = pi.without_holes(raw)    # the same reads, one clean copy (S304); Leads keeps the levels as built
         l6, l1 = lead(level, 6, when), lead(level, 1, when)
         if l6 is None or l1 is None:
             continue
@@ -159,9 +161,9 @@ def lead_history(ld: Leads, months: int = 6, years: int = 3) -> dict[str, pd.Ser
     if not ends or ends[-1] != ld.when:
         ends.append(ld.when)
     out = {}
+    windows = [(d - pd.DateOffset(months=months), d) for d in ends]
     for r in ld.rows:
-        level = ld.levels[r.name]
-        vals = {d: pi.relative_points(level, ld.market, d - pd.DateOffset(months=months), d) for d in ends}
+        vals = dict(zip(ends, pi.relative_points_many(ld.levels[r.name], ld.market, windows)))
         out[r.name] = pd.Series({d: v for d, v in vals.items() if v is not None}, dtype=float)
     return out
 
@@ -349,9 +351,10 @@ def leadership_views(prices: pd.DataFrame, groups: pd.Series, bench: pd.Series) 
     stocks a group, keyed "<span>-<months>"."""
     from src.engine.sector_breadth import sector_leadership
     out = {}
+    shared: dict = {}    # the industry levels and each span's EMA, built once for the eight maps (S304)
     for span in EMA_SPANS:
         for months in MAP_PERIODS:
-            b = sector_leadership(prices, groups, bench, span, min_stocks=MIN_STOCKS, months=months)
+            b = sector_leadership(prices, groups, bench, span, min_stocks=MIN_STOCKS, months=months, shared=shared)
             if b.empty:
                 continue
             out[f"{span}-{months}"] = [{
