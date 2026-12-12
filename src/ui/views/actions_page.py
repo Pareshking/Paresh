@@ -81,9 +81,13 @@ def buy_rows(p: Plan) -> list[dict]:
     for s in p.buys:
         w = float(p.weights.get(s, 0.0))
         price = px.get(s)
-        amount = None if p.value is None else p.value * w
-        qty = None if amount is None or price is None or pd.isna(price) or price <= 0 else int(amount // price)
-        out.append({"s": s, "w": w, "price": price, "amount": amount, "qty": qty})
+        target = None if p.value is None else p.value * w
+        qty = None if target is None or price is None or pd.isna(price) or price <= 0 else int(target // price)
+        # Amount is what the order costs, whole shares at today's price, so the tile, the h1 and the cash after the
+        # trades add one figure (S264 C08-003; owner, 11 Dec 2026: "Shares × Price"). Nano Cap's showed the target,
+        # ₹4,43,745, beside 830 shares at ₹534, ₹4,43,220.
+        amount = None if qty is None else qty * float(price)
+        out.append({"s": s, "w": w, "price": price, "target": target, "amount": amount, "qty": qty})
     return out
 
 
@@ -288,10 +292,10 @@ def section_after(p: Plan) -> list:
     srows = "".join(f'<tr><th scope="row">{e(_fmt.size(k))}</th><td class="dh-num">{_fmt.fixed(sn.get(k, 0), 1)}%</td><td class="dh-num dh-b">{_fmt.fixed(sa.get(k, 0), 1)}%</td>'
                     f'<td class="dh-num {tone(sa.get(k, 0) - sn.get(k, 0))}">{_fmt.signed(sa.get(k, 0) - sn.get(k, 0))}</td></tr>'
                     for k in bx.SIZES if sn.get(k, 0) or sa.get(k, 0))
-    # Cash in rupees, the figure Portfolio shows: uninvested now; after, plus the sells and less the buys (whole shares).
+    # Cash in rupees, the figure Portfolio shows: uninvested now; after, plus the sells and less the buys' amounts
+    # (whole shares, the total the header shows).
     if p.value and p.uninvested is not None:
-        after_cash = p.uninvested + sum(r["amount"] or 0 for r in sell_rows(p)) - sum(
-            (r["qty"] or 0) * float(r["price"] or 0) for r in buy_rows(p))
+        after_cash = p.uninvested + sum(r["amount"] or 0 for r in sell_rows(p)) - sum(r["amount"] or 0 for r in buy_rows(p))
         cash_now, cash_after = p.uninvested / p.value * 100, max(0.0, after_cash) / p.value * 100
     else:
         cash_now, cash_after = max(0.0, 100 - float(p.now_weights.sum()) * 100), max(0.0, 100 - float(p.weights.sum()) * 100)
@@ -352,13 +356,15 @@ def no_buy_line(p: Plan) -> str:
 
 
 def amounts_line(p: Plan) -> str:
-    """What a buy's amount is a share of (S203 ac.buy.2). The book's value in whole rupees, the form Portfolio shows
-    for the same figure (S154, one form per figure; number audit rule 1), not the draft's "₹1.02 Cr"."""
+    """What a buy's amount is (S203 ac.buy.2): whole shares at today's price, within its target weight (S264 C08-003).
+    The book's value in whole rupees, the form Portfolio shows for the same figure (S154, one form per figure; number
+    audit rule 1), not the draft's "₹1.02 Cr"."""
     if p.source == "Model book":
-        return ("Amounts are the record's target weight of the model book's value today"
-                + ("." if p.value is None else f", {_fmt.inr(p.value)}."))
-    return ("Amounts are each buy's target weight" + ("" if p.value is None else f" of {_fmt.inr(p.value)}")
-            + ", the capital in the Kite basket box.")
+        return ("Amounts are the whole shares that fit in the record's target weight of the model book's value today"
+                + ("" if p.value is None else f", {_fmt.inr(p.value)},") + " at today's price.")
+    return ("Amounts are the whole shares that fit in each buy's target weight"
+            + ("" if p.value is None else f" of {_fmt.inr(p.value)}, the capital in the Kite basket box,")
+            + " at today's price.")
 
 
 def kite_caption(p: Plan) -> str:

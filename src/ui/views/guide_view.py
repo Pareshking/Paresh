@@ -103,8 +103,10 @@ def _body() -> str:
     target = f"{min(1 / top_n, stock_cap):.0%}"
     # The same target where the page says it as a fraction: 1/top_n unless the stock cap is below it.
     target_frac = f"1/{top_n}" if 1 / top_n <= stock_cap else target
-    from src.core.config import STATUTORY_COST_BPS
+    from src.core.config import DAYS_PER_YEAR, STATUTORY_COST_BPS
     from src.ui.formats import STATUTORY_CHARGES
+    # How "a year" is worked out, from the constant metrics.calendar_years divides by (S264 C04-005; owner, 11 Dec 2026).
+    days_a_year = f"{float(DAYS_PER_YEAR):g}"
     from src.engine.backtester import SESSIONS_PER_MONTH
     reset = " and ".join(calendar.month_name[int(m)] for m in cfg["weight_reset_months"])
     # Counts in figures (S203 rule 11): "up to 5 sessions", "about 6 months".
@@ -258,6 +260,10 @@ a rule; nothing is sold before the rebalance.</li>
 <dd>No, except the after-tax rows in the Backtest's section 4. "Net" means after the modelled trading
 costs only. A monthly rebalance realises most gains within twelve months, which in India are short-term
 capital gains, so after tax the outcome is lower than every before-tax figure shown.</dd>
+<dt>How is a return "a year" worked out?</dt>
+<dd>From the whole return and the calendar days it took: (1 + return)<sup>{days_a_year} ÷ days</sup> − 1. The
+Portfolio page's "A year" row and the Backtest's rate a year both work it out this way, and show it
+only once more than a year has passed, so a return over a few months is never scaled up to a year.</dd>
 <dt>Why is a stock ranked 14th not in the book?</dt>
 <dd>Either it fails a filter (the rank counts every stock; the book takes only those passing both), or
 the book is full of holdings still inside the buffer of {buffer_n}. New stocks enter only as holdings
