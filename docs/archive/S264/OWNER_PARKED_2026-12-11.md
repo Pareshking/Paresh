@@ -17,7 +17,7 @@ moves; the rest are asked, one at a time.
 
 Closed, unchanged: C05-015 (one constant each; the compounded and simple cash rates are each right for their use,
 `track_record.py:315`, `metrics.py:155`). Unchanged and still the owner's: X00-005 (a deletion,
-`docs/PENDING_DELETIONS.md`; owner, 11 Dec: "Keep them", closed), C14-008, D2-006 (already "decided by rule, owner to confirm"). K01-021 was in this list; it is now a row below.
+`docs/PENDING_DELETIONS.md`; owner, 11 Dec: "Keep them", closed), C14-008 (owner, 11 Dec: "Keep today's", closed: the research screen keeps today's industry labels, the ones the backtest and the record cap by), D2-006 (owner, 12 Dec: "Keep as now", closed: a month counts as finished at the next month's first session). K01-021 was in this list; it is now a row below.
 
 ## For the owner, one at a time
 
