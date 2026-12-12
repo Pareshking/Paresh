@@ -264,6 +264,16 @@ def record_cache_presence(paths: dict[str, str]) -> None:
             )
 
 
+def _last_cache_drop() -> dict | None:
+    """The process's last cache drop (src.core.memory.record_cache_drop); None before the first or on failure."""
+    try:
+        from src.core import memory
+
+        return memory.last_cache_drop()
+    except Exception:  # noqa: BLE001  telemetry never takes a page down
+        return None
+
+
 def snapshot() -> dict:
     """Everything recorded so far, safe to serialise."""
     with _LOCK:
@@ -274,6 +284,7 @@ def snapshot() -> dict:
             "module_import_utc": MODULE_IMPORT_UTC,
             "uptime_s": since_start(),
             "process": process_identity(),
+            "last_cache_drop": _last_cache_drop(),
             "stages": dict(_stages),
             "counters": dict(_counters),
             "facts": dict(_facts),

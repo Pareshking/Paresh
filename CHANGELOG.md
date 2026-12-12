@@ -1,6 +1,10 @@
 # Changelog
 
 
+## 2026-12-12
+- Sectors: the first visit after the app reloads its data works out the page's figures in about half the time (1.4-1.7 s, was 3.2-3.7 s, on the committed data); every figure is the same. The industry map's eight settings now share one build of the industry levels, and each price series is cleaned once, not at every one of its ~7,000 window reads (S304 (a)).
+- The app records when it last dropped its cached data, and why (new data, the memory guard or a new app pack). The daily site check prints it beside the page times, so a slow reading can be matched to it (S304 (b)).
+
 ## 2026-12-11
 - Guide: a new question, how a return "a year" is worked out: from the whole return and the calendar days it took, the same on the Portfolio page and in the Backtest, and only once more than a year has passed (S264 C04-005; owner, 11 Dec 2026: "Months, as now", no method changes).
 - Actions: a buy's Amount is what its order costs, its whole shares at today's price, not the target weight's rupees beside a whole-share count (Nano Cap showed ₹4,43,745 beside 830 shares at ₹534, ₹4,43,220). The "to buy" tile, the title's "in" and the cash after the trades now add the same total (S264 C08-003; owner, 11 Dec 2026: "Shares × Price").

@@ -77,11 +77,29 @@ def on_or_before(index: pd.Index, when: pd.Timestamp) -> pd.Timestamp | None:
     return index[pos] if pos >= 0 else None
 
 
-def _on_or_before(s: pd.Series, when: pd.Timestamp) -> float | None:
-    """The value at on_or_before(s.index, when) of a series already without holes and sorted; None before its
-    first date."""
-    pos = _position(s.index, when)
-    return float(s.iloc[pos]) if pos >= 0 else None
+def without_holes(close: pd.Series) -> pd.Series:
+    """`close.dropna().sort_index()`, and `close` itself, not a copy, when it has no hole and is sorted.
+    The same values in the same order either way: sort_index leaves an index already in order as it is."""
+    s = close.dropna() if close.hasnans else close
+    return s if s.index.is_monotonic_increasing else s.sort_index()
+
+
+def window_returns(close: pd.Series | None, windows) -> list[float | None]:
+    """window_return's fraction for each (start, end) in `windows`, the series cleaned once (S304, 12 Dec 2026).
+
+    A clean copy per window cost a cold Sectors page about 3 s: its lead history reads some 150 weeks for each of
+    20-odd groups. The rule is window_return's, which reads one window through this."""
+    if close is None:
+        return [None] * len(windows)
+    s = without_holes(close)
+    idx, vals = s.index, s.to_numpy()
+    out: list[float | None] = []
+    for start, end in windows:
+        i, j = _position(idx, start), _position(idx, end)
+        a = float(vals[i]) if i >= 0 else None
+        b = float(vals[j]) if j >= 0 else None
+        out.append(None if a is None or b is None or a == 0 else b / a - 1)
+    return out
 
 
 def window_return(close: pd.Series | None, start: pd.Timestamp, end: pd.Timestamp, *,
@@ -92,13 +110,9 @@ def window_return(close: pd.Series | None, start: pd.Timestamp, end: pd.Timestam
     The one window return (S264 C02-004). The Dashboard and the ETF check read it as a percent, the industry
     tables as a fraction; each caller names its unit, so a fraction is never set beside a percent (PAGE_DESIGN
     "Units")."""
-    if close is None:
+    r = window_returns(close, [(start, end)])[0]
+    if r is None:
         return None
-    s = close.dropna().sort_index()
-    a, b = _on_or_before(s, start), _on_or_before(s, end)
-    if a is None or b is None or a == 0:
-        return None
-    r = b / a - 1
     return r * 100 if as_percent else r
 
 
@@ -122,10 +136,13 @@ def industry_levels(prices: pd.DataFrame, groups: pd.Series, min_stocks: int = 2
 def relative_points(level: pd.Series, market: pd.Series, start: pd.Timestamp,
                     end: pd.Timestamp) -> float | None:
     """The industry's return less the market's over the same sessions, in points."""
-    r, m = window_return(level, start, end), window_return(market, start, end)
-    if r is None or m is None:
-        return None
-    return (r - m) * 100
+    return relative_points_many(level, market, [(start, end)])[0]
+
+
+def relative_points_many(level: pd.Series, market: pd.Series, windows) -> list[float | None]:
+    """relative_points for each (start, end) in `windows`, each series cleaned once (S304)."""
+    return [None if r is None or m is None else (r - m) * 100
+            for r, m in zip(window_returns(level, windows), window_returns(market, windows))]
 
 
 # How far the market's session may sit before the index's at an end of the window (market_questions._rel).

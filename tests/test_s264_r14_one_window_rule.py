@@ -18,10 +18,9 @@ from src.engine import peer_index as pi
 from src.engine import sectors_page as sp
 
 ROOT = Path(__file__).resolve().parents[1]
-# Where a date-on-or-before helper may be defined. indices_page's takes a series with holes (same None rule);
-# peer_index's _on_or_before is the value at peer_index.on_or_before, on the same position.
-HOMES = {"src/engine/peer_index.py:on_or_before", "src/engine/indices_page.py:on_or_before",
-         "src/engine/peer_index.py:_on_or_before"}
+# Where a date-on-or-before helper may be defined. indices_page's takes a series with holes (same None rule).
+# peer_index's _on_or_before went in S304: window_returns reads the value at the same _position.
+HOMES = {"src/engine/peer_index.py:on_or_before", "src/engine/indices_page.py:on_or_before"}
 
 
 def test_no_new_home_for_the_on_or_before_rule():
