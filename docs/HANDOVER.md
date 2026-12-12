@@ -89,6 +89,10 @@ the new date check: market caps and all-time highs 10 Dec, as committed). No pus
 
 **12 Dec, 08:00 IST:** GitHub had started none of Friday's price runs (Screener sync, five catch-up slots, daily sync, SS); the site holds 10 Dec. Owner: "Wait for GitHub only" (no hand run; report what GitHub starts). Tracked in TODO S303.
 
+**S304 (12 Dec), page load times:** the slow first loads follow cache drops (data commits reload the app; a new pack clears
+again; caches lapse after an hour). Built: Sectors' figures in 1.35-1.7 s (were 3.2-3.7 s, output identical), and the
+telemetry's last cache drop, printed by QA. Read the first QA after the merge (TODO S304).
+
 **Open PRs:** #607 (S187), parked by the owner.
 
 **The 9 Dec cross-check** (owner: "update documentation if any pending, to do etc with latest information so we
