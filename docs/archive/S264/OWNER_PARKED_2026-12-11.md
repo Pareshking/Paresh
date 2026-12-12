@@ -9,8 +9,8 @@ moves; the rest are asked, one at a time.
 | id | what changed | owner to confirm |
 |---|---|---|
 | C09-036, X00-003 | Sectors' industry board asks the page's five (`sp.MIN_STOCKS`) and cleans labels as the other sections do. Its groups of two to four were never drawn; a label with a stray space no longer reads as a group the board lacks | - |
-| C08-041 | One line, 40, for the typical-stock table's red and its "Only" sentence (approved template S203 dash.size.7). The red was at 30 | yes |
-| C08-047 | Beta to two places on the Dashboard and Portfolio (it read 1.0 on one and 0.97 on the other; PAGE_DESIGN's example "beta 1.02") | yes |
+| C08-041 | One line, 40, for the typical-stock table's red and its "Only" sentence (approved template S203 dash.size.7). The red was at 30 | yes; confirmed by the owner 12 Dec ("C08-041 and C08-047 OK") |
+| C08-047 | Beta to two places on the Dashboard and Portfolio (it read 1.0 on one and 0.97 on the other; PAGE_DESIGN's example "beta 1.02") | yes; confirmed by the owner 12 Dec ("C08-041 and C08-047 OK") |
 | C04-028 | Market's 52-week highs and lows ask 126 closes, as the Screener and the backtester (owner, 13 Oct). The 750's share at new highs: 5.38% to 5.37% (helper's measure, not re-measured) | - |
 | C04-048 | An index's P/E, P/B or yield not in for the page's session reads "–" and is named ("NSE's 20 Nov P/E for Nifty 50 is not in yet."), not the session before's figure (the S148 rule). No such session in the store since 2025. A record under three months has no 3M figure instead of a KeyError | - |
 | C05-027 | The equal-weight industry and market level counts a move across a gap of up to five sessions on the next print, as the ranking's returns (display only: Sectors, Market, Dashboard). Not measured on Nano or Combined | - |
