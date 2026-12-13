@@ -93,7 +93,8 @@ the new date check: market caps and all-time highs 10 Dec, as committed). No pus
 again; caches lapse after an hour). Merged in #841: Sectors' figures in 1.35-1.7 s (were 3.2-3.7 s, output identical), and the
 telemetry's last cache drop, printed by QA. **B (owner, 13 Dec: "Build it in the nightly job and publish it"):** the Market and
 Sectors daily history is built by `nse_long_prices.yml` right after it publishes the long file, not by the daily sync (the long
-file gains the session after that sync, so a copy built there would never match), and published to R2; the app takes it only
+file gains the session after that sync, so a copy built there would never match), and published to R2 (merged in #842, a51672d;
+main's Production QA green); the app takes it only
 when every fingerprint matches. About 1.9 s of a cold visit locally; any `src/` change misses until the next night. Read the
 first nightly's "Daily history built" line and the live `daily_history_published` metric (TODO S304).
 
