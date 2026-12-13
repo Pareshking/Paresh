@@ -90,8 +90,12 @@ the new date check: market caps and all-time highs 10 Dec, as committed). No pus
 **12 Dec, 08:00 IST:** GitHub had started none of Friday's price runs (Screener sync, five catch-up slots, daily sync, SS); the site holds 10 Dec. Owner: "Wait for GitHub only" (no hand run; report what GitHub starts). Tracked in TODO S303.
 
 **S304 (12 Dec), page load times:** the slow first loads follow cache drops (data commits reload the app; a new pack clears
-again; caches lapse after an hour). Built: Sectors' figures in 1.35-1.7 s (were 3.2-3.7 s, output identical), and the
-telemetry's last cache drop, printed by QA. Read the first QA after the merge (TODO S304).
+again; caches lapse after an hour). Merged in #841: Sectors' figures in 1.35-1.7 s (were 3.2-3.7 s, output identical), and the
+telemetry's last cache drop, printed by QA. **B (owner, 13 Dec: "Build it in the nightly job and publish it"):** the Market and
+Sectors daily history is built by `nse_long_prices.yml` right after it publishes the long file, not by the daily sync (the long
+file gains the session after that sync, so a copy built there would never match), and published to R2; the app takes it only
+when every fingerprint matches. About 1.9 s of a cold visit locally; any `src/` change misses until the next night. Read the
+first nightly's "Daily history built" line and the live `daily_history_published` metric (TODO S304).
 
 **Open PRs:** #607 (S187), parked by the owner.
 
@@ -154,6 +158,10 @@ The open items only. Each is typed in the session named.
    difference is the buffer) and every holding's rank equals the Screener's. The published R2 snapshot was not read;
    that check rides S111, which waits for the 1-5 Jan freeze parity and the March 2027 rebalance.
 6. **Approvals closed 12 Dec** (owner, 12 Dec: "close the 25"; "C08-041 and C08-047 OK"): every item below that was decided by benchmark or by rule and built is confirmed by the owner. A new "owner to confirm" item starts a new list here.
+   - **S304 B (13 Dec), decided by rule, owner to confirm:** R2 keeps the newest 2 dates of `snapshots/daily_history`, as it does
+     the long file it is built from (`r2_retention.KEEP_LATEST_ONLY`). The app reads only the newest and builds the history itself
+     when it is missing, so no deletion can change a page. The other way: keep every night (~11 MB a night, ~4 GB a year), which
+     nothing reads.
    - **13 Dec, owner: "Confirm all four as built":** S226's "industry"/"basic industry" wording; S171's profit measure (`pat_xoi`: net profit less other income after tax, banks and lenders as reported; on Screener the one-offs sit in other income, so recurring other income goes too); S193's page budgets (slowest QA reading of the week x 1.5); S219's sector in the Screener's search labels. The other choices in the same rows, shown to the owner the same day and confirmed ("Yes"): S226 `TV_Sector` stays TradingView's; S171 Tata Motors out of Q2 and Q3 FY27, the 90% reported rule; S193 page time from the address opened to still for 1.5 s; S219 the Watchlist's labels show the company name, the "rebalanced monthly" settings line, 3M and 12M after the 1M lead, Broad or narrow's 3M and 1M gaps, the Nifty 1000 row after Nifty Total Market.
    - **S303 (11 Dec), fix round:** by benchmark, C12-015 (an R2 manifest names a release asset only where the caller names the asset holding the same bytes, else null; in-toto's ResourceDescriptor makes the digest the identity and location fields optional). By rule, confirmed by the owner 12 Dec ("C08-041 and C08-047 OK"): the typical-stock red at 40, as its sentence (C08-041); beta to two places everywhere (C08-047, PAGE_DESIGN's "beta 1.02"); the C10-015 count after June 2021 reported, not a limit; Production QA's 60-minute grace after a data commit (the app pack's window). Eight questions, one at a time: `docs/archive/S264/OWNER_PARKED_2026-12-11.md`. Suggestion not built: a QA run after each green daily sync (changes S202's once a day; one more QA run a night).
    - **S295 (8 Dec), two parts by rule, confirmed by the owner 12 Dec:** a held-back change puts back the committed list, so today's ranking and the history read one list; and it is recorded only once a person names NSE's notice for exactly that change (`data/reference/membership_accepted.json`, not yet written: the first acceptance starts it). The other way: keep the downloaded list for the ranking, and raise the bound in code to record a large review. The Nifty 500's 10% was my misreading of the owner's "10% limit" and is 30% again (9 Dec, with S296). The owner's 9 Dec objection to count bounds ("changes in quantitative terms can't be defined") has a proposal waiting in TODO S295 (NSE's own size and sum rules instead); not built.

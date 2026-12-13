@@ -1,6 +1,9 @@
 # Changelog
 
 
+## 2026-12-13
+- Sectors and Market: the first visit after new prices waits less for the page's daily history. The nightly long-file job builds it once it has published the long file, and the app reads that copy when it was built from the same prices, long file and code; otherwise it builds the history itself, as before (S304 B; owner, 13 Dec 2026: "Build it in the nightly job and publish it"). About 1.9 s less on a cold visit on the committed data; every figure is the same.
+
 ## 2026-12-12
 - Sectors: the first visit after the app reloads its data works out the page's figures in about half the time (1.4-1.7 s, was 3.2-3.7 s, on the committed data); every figure is the same. The industry map's eight settings now share one build of the industry levels, and each price series is cleaned once, not at every one of its ~7,000 window reads (S304 (a)).
 - The app records when it last dropped its cached data, and why (new data, the memory guard or a new app pack). The daily site check prints it beside the page times, so a slow reading can be matched to it (S304 (b)).
