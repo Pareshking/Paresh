@@ -7,8 +7,11 @@ frame the app built that fill itself: 2.7 s on this machine for 2,533 sessions x
 Streamlit Cloud's shared core, while the reader waited.
 
 The fill is a pure function of three things: the ranking frame, the long file's columns over its span,
-and the code. The nightly job (scripts/sync_data.py, after the ranking precompute, on the same frame it
-ranks) builds it with build() and publishes it to R2. The app takes it with published() only when all
+and the code. scripts/build_daily_history.py builds it with build() each night and publishes it to R2.
+nse_long_prices.yml runs it right after publishing the long file, on the frame the ranking precompute
+uses (scripts/sync_data.ranking_source). It is not built in the daily sync, because the long file is
+rebuilt after that sync: the daily sync would stamp the night before's long file, and the copy would
+never match. The app takes it with published() only when all
 three fingerprints match the inputs it holds and the frame it read hashes to the result's own
 fingerprint, stamped beside them. Otherwise it builds the fill itself, exactly as before.
 
