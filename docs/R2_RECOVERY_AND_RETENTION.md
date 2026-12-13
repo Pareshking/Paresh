@@ -61,6 +61,9 @@ _Current list (17 Nov 2026, `scripts/r2_retention.py`):_
 - `prices/screener` keeps 7 dates plus month-ends.
 - `prices/ss` (the SS store, one whole-history file published each weeknight by
   `ss_sync.yml`) keeps its newest 3 dates, no month-ends.
+- `snapshots/daily_history` (the Market and Sectors daily history, ~11 MB a night from `nse_long_prices`,
+  S304 B, 13 Dec 2026) keeps its newest 2 dates, as the long file it is built from. The app reads only the
+  newest, and builds the history itself when that copy is missing, so no deletion here can change a page.
 - Protected but thinned (`PROTECTED_KEEP_NEWEST`), each copy being the whole
   table: `bse/daily` keeps its newest copy, `market_caps/nse_history` its newest
   two. (The 2026-09-18 revision was kept for the R2 acceptance until 17 Nov,

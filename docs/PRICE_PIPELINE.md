@@ -422,6 +422,13 @@ filled from the long NSE file by `price_source.daily_history`), a stock's chart
 `daily_history.stock_close`, the all-time-high snapshot the same fill; new highs
 count a seven-day week, not five rows. The deep store stays for the record's pages.
 
+The Market and Sectors fill is also built each night (S304 B; owner, 13 Dec 2026: "Build it in the nightly job and
+publish it"): `scripts/build_daily_history.py`, in `nse_long_prices.yml` right after the long file is published,
+publishes it to R2 (`snapshots/daily_history`). The app takes it only when the ranking frame, the long file's
+columns and the code all match the fingerprints stamped in it, and the frame hashes to its own stamp
+(`src/loaders/daily_history_store.published`); otherwise it fills as before. It changes no price: the same
+function builds both.
+
 ### A new listing's first sessions (owner, 23 Nov 2026, S218)
 
 Screener can start a new listing a few sessions late (TRIVENIPT: listed 12 Oct
