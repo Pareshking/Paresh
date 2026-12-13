@@ -120,35 +120,14 @@ def record_precompute_failure(name: str, exc: Exception, out_name: str | None = 
     print(f"::error::{name} ranking not precomputed: {type(exc).__name__}: {exc}")
 
 
-def _precompute_rankings(symbols, universe_df, mcaps, out_name=None) -> None:
-    """Rank the Screener frame the app will rank, and stamp it with its own contract.
+def ranking_source(symbols):
+    """(PriceFrames, the adjusted frames, the actions applied): the frame the 750 is ranked on.
 
-    Runs the SAME two functions the app runs -- src/engine/pipeline -- so the
-    published table is what production would have computed, not a second
-    implementation that agrees today and drifts next month.
-
-    The corporate-action neutralisation is applied here too, and in the same
-    order, because production applies it before the engine ever sees a price.
-    Skipping it would publish a table ranked across phantom crashes that the
-    live path has already removed, and the two would disagree on exactly the
-    names the guard exists for.
+    Shared by the ranking precompute below and the daily history's build (scripts/build_daily_history.py,
+    S304 B), so the history is filled on the very frame that was ranked and the app holds.
     """
-    from src.core.config import PRICES_FILE, RANKINGS_SNAPSHOT_ASSET
-    from src.core.config import DEFAULT_LOOKBACK_WEIGHTS
     from src.engine.corporate_actions import adjust_ohlc, load_events
-    from src.engine import pipeline
     from src.loaders import price_source, screener_loader
-    from src.loaders.ranking_store import ranking_terms, write_snapshot
-
-    here = os.path.dirname(PRICES_FILE)
-
-    # out_name: another system's file (Nano Cap, Combined;
-    # scripts/precompute_systems.py). Default: the 750's.
-    #
-    # Which history to rank. The app asks the same function
-    # (price_source.ranking_frames), so the two cannot drift onto different
-    # data while the contract still matches. Screener first, NSE for what it
-    # lacks; no Yahoo (owner, 2026-10-02).
     from src.loaders import nse_prices
 
     store = screener_loader.load_store()
@@ -176,11 +155,42 @@ def _precompute_rankings(symbols, universe_df, mcaps, out_name=None) -> None:
          "low": src.low if src.low is not None else src.close},
         load_events(),
     )
+    print(f"Corporate actions neutralised before ranking: {len(applied)}")
+    return src, frames, applied
+
+
+def _precompute_rankings(symbols, universe_df, mcaps, out_name=None) -> None:
+    """Rank the Screener frame the app will rank, and stamp it with its own contract.
+
+    Runs the SAME two functions the app runs -- src/engine/pipeline -- so the
+    published table is what production would have computed, not a second
+    implementation that agrees today and drifts next month.
+
+    The corporate-action neutralisation is applied here too, and in the same
+    order, because production applies it before the engine ever sees a price.
+    Skipping it would publish a table ranked across phantom crashes that the
+    live path has already removed, and the two would disagree on exactly the
+    names the guard exists for.
+    """
+    from src.core.config import PRICES_FILE, RANKINGS_SNAPSHOT_ASSET
+    from src.core.config import DEFAULT_LOOKBACK_WEIGHTS
+    from src.engine import pipeline
+    from src.loaders.ranking_store import ranking_terms, write_snapshot
+
+    here = os.path.dirname(PRICES_FILE)
+
+    # out_name: another system's file (Nano Cap, Combined;
+    # scripts/precompute_systems.py). Default: the 750's.
+    #
+    # Which history to rank. The app asks the same function
+    # (price_source.ranking_frames), so the two cannot drift onto different
+    # data while the contract still matches. Screener first, NSE for what it
+    # lacks; no Yahoo (owner, 2026-10-02).
+    src, frames, applied = ranking_source(symbols)
     adj_close, close_p = frames["adj_close"], frames["close"]
     high_p = frames["high"] if src.intraday else None
     low_p = frames["low"] if src.intraday else None
     vol_p = src.volume
-    print(f"Corporate actions neutralised before ranking: {len(applied)}")
 
     idx_info = universe_df
     weights = tuple(float(w) for w in DEFAULT_LOOKBACK_WEIGHTS)

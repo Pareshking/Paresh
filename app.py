@@ -1302,10 +1302,12 @@ def _page_screener() -> None:
 
 
 def _daily_history() -> pd.DataFrame:
-    """The ranking frame, daily over its whole span (S193 B): for readings a year or more back."""
+    """The ranking frame, daily over its whole span (S193 B): for readings a year or more back.
+
+    The nightly job publishes this very frame's fill (S304 B), read when it matches."""
     from src.ui import daily_history
 
-    return daily_history.frame(adj_close)
+    return daily_history.frame(adj_close, published=True)
 
 
 def _nse_display() -> pd.DataFrame:

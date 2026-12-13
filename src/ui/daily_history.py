@@ -28,19 +28,25 @@ from src.engine.pipeline import known_fingerprint, price_fingerprint, remember_f
 
 
 @st.cache_resource(show_spinner=False, ttl=3600, max_entries=2)
-def _built(fingerprint: str, _prices: pd.DataFrame):
+def _built(fingerprint: str, _prices: pd.DataFrame, published: bool = False):
     """(daily frame, its fingerprint), or (None, None) when the long file adds nothing.
 
     Kept on disk too (S233 (2)): every pull clears this cache, and the fill costs ~7 s of a cold page
     (Dashboard, Market, Portfolio, Stock, Sectors). The disk key is the ranking frame's and the long
-    file's columns' whole-value fingerprints and the code, so any change to either rebuilds."""
-    from src.core import disk_memo
-    from src.loaders import nse_long
+    file's columns' whole-value fingerprints and the code, so any change to either rebuilds.
 
-    long = nse_long.load_columns(_prices.columns, start=pd.DatetimeIndex(_prices.index)[0])
-    key = disk_memo.digest("daily_history", fingerprint, price_fingerprint(long) if long is not None else "-",
-                           disk_memo.code_fingerprint())
-    return disk_memo.get("daily_history", key, lambda: _fill(_prices, long))
+    `published`: before building, take the copy the nightly job published for the same three inputs
+    (S304 B; owner, 13 Dec 2026: "Build it in the nightly job and publish it"). Only for the frame the
+    job ranks (Sectors, Market): asked for any other frame it would download ~11 MB to miss. A copy
+    that does not match is built as before."""
+    from src.core import disk_memo
+    from src.loaders import daily_history_store
+
+    long, long_fp = daily_history_store.long_columns(_prices)
+    code = disk_memo.code_fingerprint()
+    key = disk_memo.digest("daily_history", fingerprint, long_fp, code)
+    return disk_memo.get("daily_history", key, lambda: (
+        published and daily_history_store.published(fingerprint, long_fp, code)) or _fill(_prices, long))
 
 
 def _fill(_prices: pd.DataFrame, long):
@@ -56,12 +62,15 @@ def _fill(_prices: pd.DataFrame, long):
     return out, price_fingerprint(out)
 
 
-def frame(prices: pd.DataFrame | None) -> pd.DataFrame | None:
-    """`prices` (the ranking frame) daily over its whole span; `prices` itself when that cannot be built."""
+def frame(prices: pd.DataFrame | None, *, published: bool = False) -> pd.DataFrame | None:
+    """`prices` (the ranking frame) daily over its whole span; `prices` itself when that cannot be built.
+
+    `published=True` for the ranking frame itself (app._daily_history): the nightly job's copy is
+    read when it matches (S304 B)."""
     if prices is None or prices.empty:
         return prices
     try:
-        out, fp = _built(known_fingerprint(prices), prices)
+        out, fp = _built(known_fingerprint(prices), prices, published)
     except Exception as exc:  # noqa: BLE001  the ranking frame is daily for a year back
         logger.warning("Daily history unavailable (%s); the ranking frame is used.", type(exc).__name__)
         return prices

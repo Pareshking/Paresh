@@ -5,7 +5,7 @@ The policy as it stands (2 Dec 2026), one table below for each row:
   kept dates                          datasets                        table
   last KEEP_DAILY (7) + month-ends    prices/screener                 RETAINED_DATASETS
   newest 2, no month-ends             prices/nse_long_close, _value,  KEEP_LATEST_ONLY
-                                      _report
+                                      _report; snapshots/daily_history
   newest 1 (protected, thinned)       bse/daily                       PROTECTED_KEEP_NEWEST
   every date, superseded revisions    snapshots/rankings,             PROTECTED_SUPERSEDED_ONLY
   within a date dropped               _nano, _combined, _1000
@@ -84,6 +84,9 @@ RETAINED_DATASETS: dict[str, str] = {
     "prices/nse_long_close": "archive/prices/nse_long_close",
     "prices/nse_long_value": "archive/prices/nse_long_value",
     "prices/nse_long_report": "archive/prices/nse_long_report",
+    # The Sectors and Market pages' daily history (S304 B, 13 Dec 2026), ~11 MB a night: the app reads
+    # the newest only, and a copy is rebuilt from the price data, so the newest two are kept.
+    "snapshots/daily_history": "snapshots/daily_history",
 }
 
 # Retained datasets that keep fewer daily copies than KEEP_DAILY (month-ends are
@@ -98,6 +101,7 @@ KEEP_LATEST_ONLY: dict[str, int] = {
     "prices/nse_long_close": 2,
     "prices/nse_long_value": 2,
     "prices/nse_long_report": 2,
+    "snapshots/daily_history": 2,
 }
 
 # dataset -> key root, deleted whole. Neither root is a prefix of another

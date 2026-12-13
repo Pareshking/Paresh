@@ -356,6 +356,28 @@ jobs:
                 --skip-if-published
             fi
           done
+      # The Sectors and Market pages' daily history (S304 B; owner, 13 Dec 2026: "Build it in the nightly
+      # job and publish it"): the 750's ranking frame, its weekly stretch filled from the long file just
+      # published, which is the copy the app reads. Built here, not in the daily sync, whose long file is
+      # the night before's. Before the breadth commit, which reloads the app. R2 only: the app builds the
+      # history itself when this copy is missing or does not match, so a failure is a warning.
+      - name: The Sectors and Market daily history (S304 B)
+        if: ${{ !cancelled() && steps.r2.outcome == 'success' }}
+        continue-on-error: true
+        env:
+          PIPELINE: r2-daily-history-${{ github.sha }}
+        run: |
+          python scripts/build_daily_history.py --out data_cache/daily_history.parquet
+          if [ -f data_cache/daily_history.parquet ]; then
+            python scripts/r2_publish.py \
+              --path data_cache/daily_history.parquet \
+              --dataset snapshots/daily_history \
+              --source nse_long_build \
+              --key-root snapshots/daily_history \
+              --pipeline-version "$PIPELINE" \
+              --skip-if-published \
+              || echo "::warning::Daily history not published to R2; the app builds it itself."
+          fi
       # Breadth reads this file (R2 first, through src/loaders/nse_long.py), so it is
       # rebuilt straight after the publish, and not when nothing was published: a
       # limit breach on a manual build, or a step it was told to pass, fails the job
