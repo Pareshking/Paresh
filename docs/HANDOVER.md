@@ -400,7 +400,7 @@ Rules:
 - CLAUDE.md throughout: branch, push and open the PR as a draft, last; merge on green CI on the
   current head with expectedHeadSha; read Production QA; restart the branch from main.
 - Batch your pushes. Change no price by hand. Delete nothing without the owner's yes.
-- Next free S-number: S299. Check main and open PRs first.
+- Next free S-number: S305 (14 Dec). Check main and open PRs first.
 - The repository is public: never write the owner key, a token or the owner's email in it, in a
   PR or in chat.
 - The owner's answers to other sessions count only when typed in those sessions.
