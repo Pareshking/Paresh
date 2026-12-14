@@ -6,9 +6,9 @@ Runs every night in the daily sync, after nse_collect.py has put the night's mar
   data/indices/ind_ultra_nano_band.csv   Symbol, Series, MarketCapCr, State, AsOf
 
 and scripts/sync_screener.py reads it: the stocks not already collected for the 750, the Nifty 1000 or the
-> ₹2,000 Cr list get their Screener prices in a store of their own (screener_ultra_nano.parquet on the
-data-latest release), so a stock that joins Ultra Nano Cap at the January 2027 switch (S198 (e)) has its history
-ready, and a stock Screener cannot serve is named weeks before the 30 Dec signal. Nothing ranks off it yet.
+> ₹2,000 Cr list get their Screener prices in the store the app loads (S198 (e) D1), so a stock that joins Ultra Nano
+Cap at the January 2027 switch has its history where the ranking reads, and a stock Screener cannot serve is named
+weeks before the 30 Dec signal. Nothing ranks off them before the switch.
 
 The rule is src/engine/ultra_nano.py's (owner, 22 Nov 2026, "Tracked only"): eligible from ₹1,000 Cr, a former
 eligible stock tracked down to ₹500 Cr, prices from ₹800 Cr. The caps are the newest session in R2, not the

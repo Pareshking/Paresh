@@ -128,7 +128,7 @@ class Page:
 
 def gather(series, record: dict, ledger: dict, rank_df: pd.DataFrame, system: str, benchmark_close) -> Page:
     from src.engine import market_questions as mq
-    from src.engine.model_record import record_sector_map
+    from src.engine.model_record import record_cap
     from src.engine.track_record import TRACK_RECORD_CONFIG
     from src.ui.views.qualified_view import correlation
 
@@ -161,7 +161,10 @@ def gather(series, record: dict, ledger: dict, rank_df: pd.DataFrame, system: st
     from src.engine.extra_universe import SYSTEM_750
     exposure = bx.load() if system == SYSTEM_750 else pd.DataFrame(columns=bx.FIELDS)
     if isinstance(tb, pd.DataFrame) and len(tb):
-        live = bx.exposure(tb, record_sector_map(sorted(set(tb["Symbol"].astype(str))), system), membership)
+        # The labels each book's cap read, as the replay passes them (model_record.record_cap): from the January 2027
+        # book Nano Cap's NSE sector, the books before it keeping their own labels (S226).
+        labels, before = record_cap(sorted(set(tb["Symbol"].astype(str))), system)
+        live = bx.exposure(tb, labels, membership, before=before, sessions=series.prices.index)
         exposure = bx.merge(exposure, live)
     mw = _market_weights(rank_df)
     marks = series.marks if getattr(series, "marks", None) is not None else series.prices
@@ -1065,14 +1068,22 @@ def month_bars_spec(p: Page) -> dict:
 
 def exposure_note(system: str) -> str:
     """The note under "Sector & size" (S203 pf.exp.2). Only the 750's weights are kept: `data/book_exposure.csv`, first
-    written 21 Nov 2026 and a month added at each freeze. The other systems' are worked out on each visit from today's
-    labels (`record_sector_map`), so the note says so (S293 (d), S289 item 44; the Backtest's "Sector cap" note)."""
+    written 21 Nov 2026 and a month added at each freeze. The other systems' are worked out on each visit from the
+    labels each book's cap read (`record_cap`: today's labels, and Nano Cap's NSE sector from the January 2027 book,
+    S226), so the note says so (S293 (d), S289 item 44; the Backtest's "Sector cap" note)."""
     from src.engine.extra_universe import SYSTEM_750
+    from src.engine.model_record import nse_cap_since
 
     if system == SYSTEM_750:
         return ("Each rebalance’s sector and size weights are worked out from that month’s book and kept once the month is "
                 "frozen, so later list changes do not move them. Size is by NSE’s index lists on each date; sectors are the "
                 "record’s own. The months before 21 Nov 2026 were worked out that day, with that day’s labels.")
+    if nse_cap_since(system) is not None:
+        # Nano Cap's cap reads NSE's sector from the January 2027 book (S226, model_record.record_cap); the page's
+        # sectors are each book's own, so the note names the switch.
+        return ("Each rebalance’s size weights are worked out from that month’s book, by NSE’s index lists on each date. "
+                "Its sectors are the ones each book was capped under: NSE’s sectors from the January 2027 book, today’s "
+                "labels before it (labels from outside NSE’s lists are dated only from 4 Dec 2026).")
     return ("Each rebalance’s size weights are worked out from that month’s book, by NSE’s index lists on each date. Its "
             "sectors are today’s labels for every month, so a later label change moves the whole history (labels from "
             "outside NSE’s lists are dated only from 4 Dec 2026).")

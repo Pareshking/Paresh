@@ -26,7 +26,7 @@ from __future__ import annotations
 import json
 import os
 import sys
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
@@ -226,14 +226,31 @@ def extra_symbols(core: list[str], path: str | None = None) -> list[str]:
 
 
 # The Ultra Nano Cap price band (S198 (c)): stocks of ₹800 Cr or more outside the Nifty 1000, from
-# scripts/build_ultra_nano_band.py. Those not collected above go to a store of their own, which the app does not
-# load, so its memory and the corporate-action audit are unchanged until the January switch (S198 (e)) reads it.
+# scripts/build_ultra_nano_band.py. Those not collected above go into the store the app loads, after the night's
+# prices are written there and on their own time budget, so a stock that joins Ultra Nano Cap at a month-end has
+# its ten years in the store it is ranked from that night (S198 (e) D1: one store for the ranking, the R2 copy,
+# the freeze bundles and the corporate-action audit).
 BAND_LIST = os.path.join(os.path.dirname(__file__), "..", "data", "indices", "ind_ultra_nano_band.csv")
+# The band's own store, 7-8 Dec 2026 (S198 (c)): folded into the main store once (fold_band_store), then retired.
 BAND_STORE = os.path.join(os.path.dirname(SCREENER_PRICES_FILE), "screener_ultra_nano.parquet")
 # The band starts no new group once the run is this old: the job's ceiling is 90 minutes, and the publish steps
 # after this script take about 4. A group not reached is fetched the next night (new stocks stay new).
 BAND_BUDGET_MIN = 70.0
 BAND_GROUP = 50
+
+# The band's NSE check (S198 (e), 14 Dec 2026). From 23 Oct to 4 Dec 2026 Screener served BSE's close for at least 37
+# band stocks (DATA_CORRECTNESS, the S198 (e) PR 1 row), while the record's basis is NSE's (S89), and the three-source
+# vote (check_screener_outvotes.py) refuses the whole store, the 750's prices with it, past 10 outvoted stocks. SS holds
+# 72 of the band's 321, so the vote alone would see few of them. Each band stock's newest BAND_CHECK_DAYS are compared
+# with NSE's close, split- and bonus-adjusted as the vote adjusts it; a stock a paisa or more off on more than
+# BAND_CHECK_SHARE of at least BAND_CHECK_SESSIONS sessions with both is not written tonight and keeps what is stored.
+# Measured 14 Dec: 0 of 345 judged band stocks held (every one matched to the paisa); on the 23 Oct-4 Dec episode
+# BSE's close was off NSE's on 52-100% of sessions for all 37. The daily year is fetched every night, so a stock held
+# back loses no session once it passes.
+BAND_CHECK_DAYS = 21
+BAND_CHECK_SESSIONS = 5
+BAND_CHECK_SHARE = 0.25
+BAND_CHECK_PAISA = 0.0075     # a paisa, less float noise
 
 
 def band_symbols(skip: list[str], path: str | None = None) -> tuple[list[str], str]:
@@ -254,19 +271,105 @@ def _site_stopped() -> bool:
     return str(metrics.snapshot().get("facts", {}).get("screener_run_complete")) == "no"
 
 
-def collect_band(skip: list[str], ids: dict[str, str], started: datetime,
-                 path: str | None = None, store: str | None = None, now=datetime.now) -> dict[str, str]:
-    """Fetch the band into its own store; print what was served, not served and not reached. Returns the ids.
+def band_nse_closes(start: date, end: date, read=None) -> pd.DataFrame | None:
+    """NSE's close for every security in [start, end], from its daily files on R2, split- and bonus-adjusted as the
+    vote adjusts them (scripts/reconcile_report.py: read_r2, load_actions, complete_nse); None when R2 cannot be read.
+    """
+    from scripts import reconcile_report as rr   # R2 and NSE's adjustment, read only when the band runs
 
-    Best effort, like the extras: nothing here gates the night or touches the store the app loads. The daily
-    year every night, the deep check's weekly decade never: that check is about the store the app loads.
+    got = (read or rr.read_r2)(start, end)
+    if not got or got[0] is None or got[0].empty:
+        return None
+    prices = got[0]
+    actions = rr.load_actions(None, got[1])
+    symbols = sorted(prices["symbol"].astype(str).str.strip().str.upper().unique())
+    return rr.complete_nse(None, symbols, prices, actions, pd.Timestamp(start), pd.Timestamp(end))
+
+
+def band_check(frame: pd.DataFrame, nse: pd.DataFrame) -> tuple[list[str], list[str]]:
+    """(held, not judged) among the stocks in `frame`, over its newest BAND_CHECK_DAYS: held when Screener's close is a
+    paisa or more off NSE's on more than BAND_CHECK_SHARE of at least BAND_CHECK_SESSIONS sessions that have both."""
+    c = sl.closes(frame)
+    if c.empty:
+        return [], []
+    end = pd.Timestamp(c.index.max())
+    c = c.loc[end - pd.Timedelta(days=BAND_CHECK_DAYS):end]
+    ref = nse.reindex(index=c.index, columns=c.columns).astype(float)
+    both = c.notna() & ref.notna()
+    off = ((c - ref).abs() >= BAND_CHECK_PAISA) & both
+    n, k = both.sum(), off.sum()
+    held = sorted(str(s) for s in c.columns if n[s] >= BAND_CHECK_SESSIONS and k[s] > BAND_CHECK_SHARE * n[s])
+    unjudged = sorted(str(s) for s in c.columns if n[s] < BAND_CHECK_SESSIONS)
+    return held, unjudged
+
+
+def _only(frame: pd.DataFrame, keep) -> pd.DataFrame:
+    return frame.loc[:, frame.columns.get_level_values(0).astype(str).isin(set(keep))]
+
+
+def fold_band_store(path: str | None = None, store: str | None = None,
+                    nse: pd.DataFrame | None = None) -> list[str]:
+    """Fold the band's retired store into the main store, then remove the local copy (S198 (e) D1). Returns the
+    stocks folded in.
+
+    Only stocks the main store does not hold are taken: the band fetched them from Screener the way the main path
+    fetches a new stock (ten years weekly plus the daily year), so this is their first fetch moved, not a second
+    source. A stock the main store holds keeps its own series, so a second fold changes nothing. Only the store's own
+    dates are taken (the 8 Dec band added 238 sessions the store has no row for, and moved a Dashboard table), and
+    only stocks the NSE check passes (band_check). One held back, or not judged, is left to collect_band, which
+    fetches it as new. Without NSE's closes nothing is folded and the copy stays for the next night.
+    """
+    source = path or BAND_STORE
+    if not os.path.exists(source):
+        return []
+    if nse is None:
+        print("::warning::Ultra Nano band store not folded tonight: NSE's closes could not be read to check it.")
+        return []
+    band = sl.load_store(source)
+    stored = sl.load_store(store)
+    if stored.empty:
+        print("Ultra Nano band store not folded: the main store holds no session to fold it into.")
+        return []
+    have = set(sl.closes(stored).columns.astype(str))
+    take = sorted(set(sl.closes(band).columns.astype(str)) - have) if not band.empty else []
+    held: list[str] = []
+    unjudged: list[str] = []
+    if take:
+        part = _only(band, take)
+        part = part.loc[part.index.isin(stored.index)]          # the store's own dates: the fold adds none
+        held, unjudged = band_check(part, nse)
+        take = [s for s in take if s not in set(held) | set(unjudged)]
+        if take:
+            sl.merge_into_store(_only(part, take), path=store)
+    os.remove(source)
+    print(f"Ultra Nano band store folded into the main store (S198 e): {len(take)} stocks added"
+          + (f", e.g. {take[:10]}" if take else "")
+          + f"; left to tonight's fetch: held by the NSE check {len(held)} {held[:30]}, "
+          f"not judged {len(unjudged)} {unjudged[:30]}; its local copy removed.")
+    return take
+
+
+def collect_band(skip: list[str], ids: dict[str, str], started: datetime,
+                 path: str | None = None, store: str | None = None, now=datetime.now,
+                 nse: pd.DataFrame | None = None) -> dict[str, str]:
+    """Fetch the band into the main store; print what was served, held, not served and not reached. Returns the ids.
+
+    Best effort, like the extras: nothing here gates the night, and it runs after the night's prices are in the
+    store, so a failure here costs them nothing. A stock new to the store gets ten years weekly plus the daily
+    year, one already there the daily year; the deep check's weekly decade is for the ranked stocks only. Only the
+    store's own dates are written (the band adds no session), and only stocks the NSE check passes (band_check):
+    without NSE's closes (`nse`) nothing is fetched.
     """
     names, as_of = band_symbols(skip, path)
     if not names:
         print("Ultra Nano band (S198 c): no band list, or every stock in it is collected above; nothing fetched.")
         return ids
-    target = store or BAND_STORE
-    stored = sl.closes(sl.load_store(target))
+    if nse is None:
+        print("::warning::Ultra Nano band not fetched tonight: NSE's closes could not be read to check it.")
+        return ids
+    target = store      # None: the store the app loads (screener_loader.SCREENER_PRICES_FILE)
+    whole = sl.load_store(target)
+    stored = sl.closes(whole)
     have = set(stored.columns.astype(str)) if not stored.empty else set()
     new = [s for s in names if s not in have]
     old = [s for s in names if s in have]
@@ -284,16 +387,36 @@ def collect_band(skip: list[str], ids: dict[str, str], started: datetime,
         reached += len(group)
     frame = _concat_fresh(*parts)
     served = sorted(set(sl.closes(frame).columns.astype(str))) if not frame.empty else []
+    held: list[str] = []
+    unjudged: list[str] = []
     if not frame.empty:
         frame, dropped = _drop_unsettled(frame)
-        merged, new_rows, _ = sl.merge_into_store(frame, path=target)
+        outside = int((~frame.index.isin(whole.index)).sum())
+        frame = frame.loc[frame.index.isin(whole.index)]       # the store's own dates: the band adds no session
+        held, unjudged = band_check(frame, nse)
+        priced = sl.closes(frame)
+        # A stock left with no close on the store's dates is not written: an empty column would make it "stored", and
+        # the next night would fetch it the daily year only, without its ten years.
+        frame = _only(frame, set(priced.columns[priced.notna().any()].astype(str)) - set(held))
+        print(f"  NSE check (S198 e): newest {BAND_CHECK_DAYS} days, {len(served) - len(unjudged)} judged; "
+              f"held back {len(held)}: {held[:30]}; not judged (under {BAND_CHECK_SESSIONS} sessions with both) "
+              f"{len(unjudged)}: {unjudged[:30]}; {outside} session(s) the store has no row for left out")
+        if held:
+            print(f"::warning::Ultra Nano band: {len(held)} stock(s) not written tonight, their Screener close is "
+                  f"not NSE's (S198 e): {held[:30]}")
+    if not frame.empty:
+        rebased: dict = {}
+        merged, new_rows, _ = sl.merge_into_store(frame, path=target, rebased=rebased)
         c = sl.closes(merged)
-        print(f"  band store: {merged.shape[0]} sessions x {c.shape[1]} stocks, +{new_rows} new session(s)"
-              + (f"; dropped unsettled {dropped}" if dropped else ""))
+        print(f"  store after the band: {merged.shape[0]} sessions x {c.shape[1]} stocks, +{new_rows} new "
+              f"session(s)" + (f"; dropped unsettled {dropped}" if dropped else ""))
+        for sym, info in sorted(rebased.items()):     # as the main merge prints them: this rewrites history
+            print(f"  REBASED {sym} (band): factors {info['factors']} from {info['boundaries']}, "
+                  f"{info['dates_rescaled']} stored date(s) back to {info['oldest_date']}")
     not_served = sorted(set((new + old)[:reached]) - set(served))
     print(f"Ultra Nano band (S198 c): {len(names)} stocks from ₹800 Cr outside the Nifty 1000 not collected above "
           f"(caps of {as_of or 'an unknown date'}); served {len(served)} "
-          f"({len(set(served) & set(new))} new, ten years weekly plus the daily year); "
+          f"({len(set(served) & set(new))} new, ten years weekly plus the daily year), held back {len(held)}; "
           f"not served {len(not_served)}: {not_served[:30]}; not reached tonight {len(names) - reached}"
           + (" (the site asked us to stop)" if _site_stopped() else
              f" (the {BAND_BUDGET_MIN:.0f}-minute budget)" if reached < len(names) else ""))
@@ -438,13 +561,21 @@ def run() -> int:
     if deep and str(metrics.snapshot().get("facts", {}).get("screener_run_complete")) != "no":
         _record_deep_check()
 
-    # After the store the app loads is written, so the band can never cost it a price (S198 (c)).
+    # After the night's prices are written, so the band can never cost them a price (S198 (c), (e) D1).
     try:
-        ids = collect_band(symbols + extras, ids, started)
-        sl.save_ids(ids)
+        today = date.today()
+        # Three weeks and a week's slack: a run on a Monday checks the band up to Friday's close.
+        nse = band_nse_closes(today - timedelta(days=BAND_CHECK_DAYS + 7), today)
+        if nse is None:
+            print("::warning::NSE's daily files on R2 could not be read: the Ultra Nano band is neither folded nor "
+                  "fetched tonight (S198 e: it is written only after the NSE check). The night's prices are stored.")
+        else:
+            fold_band_store(nse=nse)
+            ids = collect_band(symbols + extras, ids, started, nse=nse)
+            sl.save_ids(ids)
     except Exception as exc:   # best effort: the night's prices are already stored
         print(f"::warning::Ultra Nano band collection failed ({type(exc).__name__}: {exc}); "
-              "the store the app loads is unaffected.")
+              "the night's prices were stored before it, and each write replaces the store whole.")
 
     # Final universe-vs-store gate. Publication must never proceed with a
     # current tradable symbol absent from the merged Screener history.

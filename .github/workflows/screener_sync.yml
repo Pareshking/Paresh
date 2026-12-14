@@ -111,22 +111,33 @@ jobs:
           else
             echo "::warning::No published Screener store to fold in; continuing from the cache."
           fi
-          # The Ultra Nano band's own store (S198 (c)), folded the same way; absent until its first night. A failure
-          # here is a warning: under `set -e` it would skip the sync step and cost the app's store its night.
+          # The Ultra Nano band's retired store (S198 (c), 7-8 Dec to 14 Dec 2026): the sync step folds the stocks the
+          # main store lacks into it, those NSE's close confirms, and removes the copy (sync_screener.fold_band_store;
+          # S198 (e) D1), so after the first night it adds next to nothing. The release asset is no longer written;
+          # it is deleted on 6 Jan 2027 (the owner's option B). A failure here is a warning: under `set -e` it would
+          # skip the sync step and cost the app's store its night.
           if gh release download data-latest --repo "$GITHUB_REPOSITORY" \
                --pattern "screener_ultra_nano.parquet" --dir /tmp/screener-release --clobber; then
             python scripts/screener_backfill.py \
               --store data_cache/screener_ultra_nano.parquet \
               --source-file /tmp/screener-release/screener_ultra_nano.parquet --apply \
-              || echo "::warning::Ultra Nano band store fold failed; the band continues from the cache."
+              || echo "::warning::Ultra Nano band store fold failed; the band refetches what it lacks."
           else
-            echo "No published Ultra Nano band store yet; the band starts from the cache or from nothing."
+            echo "No Ultra Nano band store on the release; the band fetches into the main store."
           fi
 
+      # R2: NSE's daily files, read once after the night's prices are stored, to check the Ultra Nano band against
+      # NSE's close before it is written (sync_screener.band_check, S198 (e)). Nothing else in the sync reads R2;
+      # without them the band is skipped for the night and the night's prices are unaffected.
       - name: Run screener sync
         env:
           PYTHONPATH: .
           SCREENER_DEEP_CHECK: ${{ inputs.deep_check && '1' || '' }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
         run: python scripts/sync_screener.py
 
       # Screener restates a split/bonus/demerger some days after the event --
@@ -289,29 +300,6 @@ jobs:
             --pipeline-version "r2-screener-${GITHUB_SHA}" \
             --release-tag data-latest \
             --release-asset screener_prices.parquet
-
-      # The Ultra Nano band's store (S198 (c)): read by the next night's fold above and, from the January switch,
-      # by S198 (e). Its own step and guard, so it never holds back the store the app loads. No R2 copy: nothing
-      # reads one yet (S195 §4), and Screener's first fetch of a stock returns its daily year, so a lost store
-      # costs one night's refetch, not history.
-      - name: Publish the Ultra Nano band store
-        if: always()
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          STORE="data_cache/screener_ultra_nano.parquet"
-          if [ ! -f "$STORE" ]; then
-            echo "No Ultra Nano band store tonight; nothing to publish."
-            exit 0
-          fi
-          PUBLISHED=/tmp/screener-release/screener_ultra_nano.parquet
-          if [ -f "$PUBLISHED" ]; then
-            python -c "import sys, pyarrow.parquet as pq; n, o = (pq.ParquetFile(p).metadata.num_rows for p in sys.argv[1:3]); print(f'rows: new {n:,}, published {o:,}'); sys.exit(0 if n >= o else 1)" \
-              "$STORE" "$PUBLISHED" \
-              || { echo "::warning::the new Ultra Nano band store has fewer rows than the published one; not published"; exit 0; }
-          fi
-          gh release upload data-latest "$STORE" --repo "$GITHUB_REPOSITORY" --clobber
-          echo "Uploaded screener_ultra_nano.parquet."
 
       # The id map, the corporate-actions log and the pending-history list are
       # the only things that belong in the repo: small and stable. The log is

@@ -35,6 +35,18 @@ hand step. A rebuild keeps every column the file held outside today's 750, and
 refuses to write one that lost any (S264 C10-037): a stock that left the Nifty
 1000 keeps the closes a past month was priced on. --allow-drop writes it once
 a person has checked the loss.
+
+`--with-band` (S198 (e), 14 Dec 2026) adds the Ultra Nano price band
+(data/indices/ind_ultra_nano_band.csv, every state), the stocks the January 2027
+Nano list is drawn from. Without them the Ultra Nano frame's weekly fill is
+skipped whole: measured 14 Dec on the folded store, NSE filled 234 of its 377
+stocks with a weekly stretch (62%, under WEEKLY_FILL_MIN_COVERAGE); with them,
+375 (99.5%). A flag, as --with-nifty-1000 was (S175, #615): the committed-file
+test holds the file to the default set until a nightly has written the band.
+The band gains 1-10 stocks a night (5-12 Dec 2026), so stocks only the band
+wants rebuild the file (a ~530 MB pack download and a ~2 MB commit) only when
+more than BAND_REBUILD_SHARE of the band is missing; a list member missing
+rebuilds it at once, and every rebuild takes the whole band.
 """
 
 from __future__ import annotations
@@ -148,6 +160,26 @@ def fill_symbols(root: Path = ROOT) -> set[str]:
         listed.columns = [str(c).strip() for c in listed.columns]
         syms |= set(listed["Symbol"].astype(str).str.strip().str.upper()) - the_750(root)
     return syms
+
+
+# --with-band --if-missing: stocks only the band wants rebuild the file when more than this share of the band
+# is missing (11 of 563 on 14 Dec 2026), about weekly on the 5-12 Dec churn; the band's frame then stays at 98%
+# or more of WEEKLY_FILL_MIN_COVERAGE's 95%.
+BAND_REBUILD_SHARE = 0.02
+
+
+def band_symbols(root: Path = ROOT) -> set[str]:
+    """The Ultra Nano price band's stocks, every state, less today's 750 (none without the band file).
+
+    scripts/build_ultra_nano_band.py writes it nightly: ₹800 Cr or more outside the Nifty 1000, the stocks the
+    January 2027 Nano list is drawn from (S198 (e)).
+    """
+    path = root / "data" / "indices" / "ind_ultra_nano_band.csv"
+    if not path.exists():
+        return set()
+    band = pd.read_csv(path)
+    band.columns = [str(c).strip() for c in band.columns]
+    return set(band["Symbol"].dropna().astype(str).str.strip().str.upper()) - the_750(root)
 
 
 def listed_after(symbols: set[str], day, root: Path = ROOT) -> set[str]:
@@ -316,13 +348,17 @@ def main(argv=None) -> int:
                          "given, name the missing ones and exit 3")
     ap.add_argument("--nano-only", action="store_true",
                     help="--nano: only the Nano Cap list (nano_symbols), the set before 23 Nov 2026")
+    ap.add_argument("--with-band", action="store_true",
+                    help="--nano: add the Ultra Nano price band (band_symbols) to the set, S198 (e)")
     ap.add_argument("--allow-drop", action="store_true",
                     help="--nano: write a rebuild that lost a column the file held outside the 750")
     ap.add_argument("--out", type=Path)
     args = ap.parse_args(argv)
     if args.nano:
         out = args.out or NANO_OUT
-        symbols = nano_symbols() if args.nano_only else fill_symbols()
+        listed = nano_symbols() if args.nano_only else fill_symbols()
+        band = band_symbols() if args.with_band else set()
+        symbols = listed | band
         lacking = missing(out, symbols)
         end = file_end(out)
         if end is not None and lacking:
@@ -331,6 +367,11 @@ def main(argv=None) -> int:
                 print(f"listed after the file's last session ({end:%d %b %Y}), not yet fillable: "
                       f"{', '.join(sorted(late))}")
             lacking -= late
+        if (args.if_missing and lacking and not lacking & listed
+                and len(lacking) <= BAND_REBUILD_SHARE * len(band)):
+            print(f"{len(lacking)} Ultra Nano band stocks not on file, {BAND_REBUILD_SHARE:.0%} of the band's "
+                  f"{len(band)} or fewer; the next rebuild takes them: {', '.join(sorted(lacking)[:20])}")
+            return 0
         if args.if_missing and not lacking:
             print(f"{out.name}: all {len(symbols)} Nano Cap stocks on file")
             return 0

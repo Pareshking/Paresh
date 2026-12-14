@@ -56,7 +56,7 @@ from src.engine.track_record import (  # noqa: E402
     summary_stats,
 )
 from src.engine import systems  # noqa: E402
-from src.engine.model_record import record_cap, record_sector_map  # noqa: E402
+from src.engine.model_record import record_cap  # noqa: E402
 from src.engine.extra_universe import SYSTEM_750, SYSTEM_1000, SYSTEM_NANO, SYSTEMS  # noqa: E402
 from src.engine.systems import unpriced_members  # noqa: E402,F401  (also read as utr.unpriced_members)
 from src.engine import membership as membership_mod  # noqa: E402
@@ -130,14 +130,15 @@ def add_overlay(ledger: dict, added: list[str], book, curve: pd.Series, closes: 
     return lines
 
 
-def _keep_exposure(tradebook) -> None:
-    """The 750 book's industry and size at each rebalance the file lacks (src/engine/book_exposure.py)."""
+def _keep_exposure(tradebook, sector_map, sector_before=None, sessions=None) -> None:
+    """The 750 book's industry and size at each rebalance the file lacks (src/engine/book_exposure.py), under the
+    labels each book's cap read: the freeze's own `sector_map` and `sector_before` (record_cap, S226), each book's
+    signal being the session before its fill in `sessions`."""
     import json
     from src.engine import book_exposure as bx
     try:
         membership = json.loads((Path(__file__).resolve().parents[1] / "data" / "membership_history.json").read_text())
-        syms = sorted(set(tradebook["Symbol"].astype(str))) if tradebook is not None and len(tradebook) else []
-        new = bx.exposure(tradebook, record_sector_map(syms), membership)
+        new = bx.exposure(tradebook, sector_map, membership, before=sector_before, sessions=sessions)
         kept = bx.load()
         out = bx.merge(kept, new)
         if len(out) != len(kept):
@@ -630,7 +631,7 @@ def main() -> int:
                   f"published ({type(exc).__name__}: {exc}); nothing written")
             return 1
     if system == SYSTEM_750 and not book:
-        _keep_exposure(result.get("tradebook"))
+        _keep_exposure(result.get("tradebook"), sector_map, sector_before, adj_close.index)
     if not added and not args.force:
         print("→ no new closed months; file untouched")
         return 0

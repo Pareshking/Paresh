@@ -317,3 +317,54 @@ def test_the_nifty_1000_is_the_default_and_nano_only_is_the_old_set(monkeypatch,
     assert b.main(["--nano", "--if-missing", "--out", out]) == 3 and asked == ["fill"]
     asked.clear()
     assert b.main(["--nano", "--nano-only", "--if-missing", "--out", out]) == 3 and asked == ["nano"]
+
+
+def test_the_band_is_its_stocks_less_the_750_and_nothing_without_the_file(tmp_path):
+    # S198 (e), 14 Dec 2026: the January Nano list is drawn from the Ultra Nano band.
+    from scripts.build_weekly_fill_extra import band_symbols
+
+    assert band_symbols(tmp_path) == set()
+    (tmp_path / "data" / "indices").mkdir(parents=True)
+    pd.DataFrame({"Symbol": ["AAA", "BIG"]}).to_csv(tmp_path / "data/indices/ind_niftytotalmarket_list.csv", index=False)
+    pd.DataFrame({"Symbol": [" band1 ", "BIG", None], "State": ["eligible", "priced", "tracked"]}).to_csv(
+        tmp_path / "data/indices/ind_ultra_nano_band.csv", index=False)
+    assert band_symbols(tmp_path) == {"BAND1"}
+
+
+def test_the_daily_sync_asks_for_the_band_in_both_calls():
+    wf = (ROOT / ".github" / "workflows" / "daily_sync.yml").read_text(encoding="utf-8")
+    calls = re.findall(r"build_weekly_fill_extra\.py --nano[^\n]*", wf)
+    assert len(calls) == 2 and all("--with-band" in c for c in calls), calls
+
+
+def test_band_stocks_rebuild_the_file_only_past_the_share_and_list_members_at_once(monkeypatch, tmp_path, capsys):
+    # The band gains 1-10 stocks a night (5-12 Dec 2026): a rebuild for each would download ~530 MB of packs and
+    # commit a ~2 MB file most nights.
+    from scripts import build_weekly_fill_extra as b
+
+    held = tmp_path / "held.parquet"
+    pd.DataFrame({"LIST": [1.0, 2.0]}, index=pd.bdate_range("2026-11-19", periods=2)).to_parquet(held)
+    band = {f"B{i:03d}" for i in range(100)}
+    monkeypatch.setattr(b, "fill_symbols", lambda *a: {"LIST"})
+    monkeypatch.setattr(b, "band_symbols", lambda *a: band)
+    monkeypatch.setattr(b, "listed_after", lambda *a: set())
+    args = ["--nano", "--with-band", "--if-missing", "--out", str(held)]
+    # 100 band stocks missing: past 2% of the band, so a rebuild (exit 3 without packs) naming them.
+    assert b.main(args) == 3 and "100 Nano Cap stocks not on file: B000" in capsys.readouterr().out
+    # Two missing (2% of 100): no rebuild; they come with the next one.
+    pd.DataFrame({s: [1.0, 2.0] for s in {"LIST"} | band - {"B000", "B001"}},
+                 index=pd.bdate_range("2026-11-19", periods=2)).to_parquet(held)
+    assert b.main(args) == 0 and "2 Ultra Nano band stocks not on file" in capsys.readouterr().out
+    # Three missing: past 2%, rebuild.
+    pd.DataFrame({s: [1.0, 2.0] for s in {"LIST"} | band - {"B000", "B001", "B002"}},
+                 index=pd.bdate_range("2026-11-19", periods=2)).to_parquet(held)
+    assert b.main(args) == 3
+    # A list member missing rebuilds at once, however few band stocks are missing.
+    monkeypatch.setattr(b, "fill_symbols", lambda *a: {"LIST", "NEW"})
+    pd.DataFrame({s: [1.0, 2.0] for s in {"LIST"} | band - {"B000"}},
+                 index=pd.bdate_range("2026-11-19", periods=2)).to_parquet(held)
+    capsys.readouterr()
+    assert b.main(args) == 3 and "2 Nano Cap stocks not on file: B000, NEW" in capsys.readouterr().out
+    # Without --with-band the band is not asked for.
+    assert b.main(["--nano", "--if-missing", "--out", str(held)]) == 3
+    assert "1 Nano Cap stocks not on file: NEW" in capsys.readouterr().out

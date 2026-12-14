@@ -224,7 +224,6 @@ def _freeze(monkeypatch, tmp_path, stats, books=None, *extra, report=None):
     monkeypatch.setattr(mod.nse_prices, "basis_frame", lambda frame, *a, **k: (frame, info))
     monkeypatch.setattr(mod.former_members, "with_former_members", lambda frame, _m: frame)
     monkeypatch.setattr(mod.former_members, "unavailable", lambda: [])
-    monkeypatch.setattr(mod, "record_sector_map", lambda _c, _system=None: {})
     monkeypatch.setattr(mod, "load_accepted_drift", lambda **_kw: {})
     monkeypatch.setattr(mod, "run_backtest", run)
     ledger = tmp_path / "track_record.json"
