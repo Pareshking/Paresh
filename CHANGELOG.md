@@ -1,6 +1,11 @@
 # Changelog
 
 
+## 2026-12-14
+- Portfolio, Nano Cap: "Sector & size" reads each rebalance's sectors as that book was capped under them: today's labels for the books before January 2027, NSE's sectors from the January 2027 book, when Nano Cap's sector cap moves to NSE's (S226; owner, 24 Nov: "Ok"). The note under the section says so. The Nifty 750's kept history takes its labels the same way; Combined and the Nifty 1000 are unchanged.
+- Prices for the January 2027 Ultra Nano Cap list: the nightly Screener sync keeps the Ultra Nano price band in the main price store, each stock checked against NSE's closes first (held out and asked again the next night when more than a quarter of its last 21 days' sessions are a paisa or more off), and only on the store's own dates. On the measured store it changed no page text (22 pages at two widths) (S198 (e) PR 1).
+- The same list's weekly-stretch fill: the nightly file of NSE's daily closes that fills Screener's weekly stretches now holds the band too. Without it the January frame's fill would have been skipped whole (NSE's file held 62% of its stocks, under the 95% bar; 99.5% with the band).
+
 ## 2026-12-13
 - Sectors and Market: the first visit after new prices waits less for the page's daily history. The nightly long-file job builds it once it has published the long file, and the app reads that copy when it was built from the same prices, long file and code; otherwise it builds the history itself, as before (S304 B; owner, 13 Dec 2026: "Build it in the nightly job and publish it"). About 1.9 s less on a cold visit on the committed data; every figure is the same.
 
