@@ -3,8 +3,9 @@
 "Industry exposure and book by size we should record and save, it gives trend
 to understand how portfolio moved over the period."
 
-One row per (rebalance fill date, kind, name): kind "industry" (the record's
-own industry, `model_record.record_sector_map`) or "size" (Large, Mid, Small,
+One row per (rebalance fill date, kind, name): kind "industry" (the labels that
+book's cap read, `model_record.record_cap`: Nano Cap's NSE sector from the January
+2027 book, the books before it keeping theirs, S226) or "size" (Large, Mid, Small,
 Micro, by NSE's index lists ON THAT DATE from data/membership_history.json;
 Nano Cap for the Nifty 1000's other 250 and Ultra Nano Cap outside the 1000, from 30 Oct 2026;
 "Other" before then for a name in none of them). Weight is the book's weight at the fill,
@@ -73,10 +74,40 @@ def size_of(symbols, on: pd.Timestamp, membership: dict) -> dict[str, str]:
     return {s: out.get(s, rest) for s in symbols}
 
 
-def exposure(tradebook: pd.DataFrame, industry: dict[str, str], membership: dict) -> pd.DataFrame:
+def signal_of(fill, sessions=None) -> pd.Timestamp:
+    """The signal session of a book filled at `fill`: the session before it in `sessions`, as run_backtest fills on
+    the session after its signal (S245); the weekday before when `sessions` holds none before it."""
+    fill = pd.Timestamp(fill)
+    if sessions is not None and len(sessions):
+        idx = pd.DatetimeIndex(sessions)
+        prior = idx[idx < fill]
+        if len(prior):
+            return pd.Timestamp(prior.max())
+    return fill - pd.offsets.BDay(1)
+
+
+def cap_labels(industry: dict[str, str], before: dict[str, dict[str, str]] | None, signal) -> dict[str, str]:
+    """The labels the record's cap read at `signal`, by run_backtest's own rule (backtester._cap_map): the earliest
+    `before` date after the signal answers with its map over `industry`; with none after it, `industry` (S226)."""
+    if not industry:
+        return industry
+    day = pd.Timestamp(signal)
+    for since, labels in sorted(((pd.Timestamp(k), v) for k, v in (before or {}).items() if v),
+                                key=lambda kv: kv[0]):
+        if day < since:
+            return {**industry, **labels}
+    return industry
+
+
+def exposure(tradebook: pd.DataFrame, industry: dict[str, str], membership: dict,
+             before: dict[str, dict[str, str]] | None = None, sessions=None) -> pd.DataFrame:
+    """Each rebalance's industry and size rows. `industry` and `before` are run_backtest's `sector_map` and
+    `sector_before` (model_record.record_cap), so each book reads the labels its cap read at its signal, the session
+    before its fill in `sessions` (S226: Nano Cap's January 2027 book on NSE's sector, the books before it not)."""
     rows = []
     for d, w in books(tradebook).items():
-        ind = w.groupby(w.index.map(lambda s: industry.get(s, "–"))).sum()
+        labels = cap_labels(industry, before, signal_of(d, sessions)) if before else industry
+        ind = w.groupby(w.index.map(lambda s, m=labels: m.get(s, "–"))).sum()
         size = w.groupby(w.index.map(size_of(list(w.index), d, membership))).sum()
         rows += [(d, "industry", k, round(float(v), 2)) for k, v in ind.items()]
         rows += [(d, "size", k, round(float(size.get(k, 0.0)), 2)) for k in SIZES]

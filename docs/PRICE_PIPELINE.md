@@ -515,7 +515,14 @@ call) now does, in `price_source.fill_weekly_from_nse`:
   Yahoo 99.37%); the one left is RAYMOND's demerger ex-date (14 May 2025),
   where Screener's week agrees with ours. The daily sync rebuilds the file
   (`--nano --if-missing`, from the release's packs and R2's yearly list) only
-  when a stock on the list is not on file.
+  when a stock on the list is not on file. From 14 Dec 2026 (`--with-band`,
+  S198 (e)) it holds the Ultra Nano price band too, the stocks the January 2027
+  list is drawn from: without them NSE covered 234 of the 377 band stocks with a
+  weekly stretch (62%) and the Ultra Nano frame's fill was skipped whole; with
+  them 375 (99.5%). Stocks only the band wants rebuild the file only when more
+  than 2% of the band is missing (`BAND_REBUILD_SHARE`; the band gains 1-10 a
+  night). A local rebuild on 14 Dec (816 stocks, 28 s) left the 1,266-stock
+  ranked frame identical.
 - **Switch:** `config.SCREENER_WEEKLY_NSE_FILL` (env `UMIYA_SCREENER_WEEKLY_FILL`,
   default on). It and the three constants are in the ranking contract
   (`pipeline._settings_digest`).
