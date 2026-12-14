@@ -341,7 +341,7 @@ feature rows wait until after launch.
    the shared price load.
 4. **S197 and S198:** S197 (a) done (#806, 1,000 names on every date); S198 (a) passed 6 Dec; S198 (c) built (#806);
    S198 (e) PR 2 and PR 3 merged 8 Dec (#824); PR 1 is this stream's item 2.
-5. The site audit's open findings (TODO S236): F15 (F16 done 14 Dec, #846). Then the S237 pages not yet done.
+5. The site audit (S236) is closed (14 Dec: F15 within budget, F16 #846). Next: the S237 pages not yet done.
 6. The owner's Streamlit log after 2 Dec (S232).
 
 ## Found, not fixed (recorded so it is not rediscovered)
@@ -372,6 +372,10 @@ feature rows wait until after launch.
   scroll sideways; sorting by Status is awkward on a phone.
 - **TradingView sector labels can show a day late (S302 lead, not checked live):** `_load_tv_cached` (`app.py:768`)
   keeps them 24 h (`ttl=86400`), so a label the nightly run changes reaches the page up to a day after.
+- **Timing a page with `read_state` or `nav_count` (`scripts/_streamlit_nav.py`) adds ~16 s now and then:** when a poll
+  lands after a popover button is drawn but before the nav links, it clicks the button and waits (8 s click, 5 s menu, twice).
+  It misled S236 F15's first timings (21-27 s, real 5-9 s) and would inflate `cold_start_probe.py`'s
+  `screener_ui_usable_s`. Production QA's page times use `time_to_idle` and are not affected. Time with a read-only check.
 - **`audit_page_bench.py`** needs the Python `playwright==1.63.0`, which uses the pre-installed browser. Do not run
   `playwright install`. Bench in a worktree nobody commits to.
 
