@@ -415,8 +415,11 @@ def header(p: Page) -> list:
     last = min(pd.Timestamp(eq.index[-1]), pd.Timestamp(p.as_of)) if len(eq) else pd.Timestamp(p.as_of)
     day = {"book": float(eq.iloc[-1] / eq.iloc[-2] - 1) * 100 if len(eq) > 1 else None,
            "market": float(mk.iloc[-1] / mk.iloc[-2] - 1) * 100 if len(mk) > 1 and mk.index[-1] >= last else None}
-    tab = p.table
-    dayr = float(pd.to_numeric(tab["Day P&L (₹)"], errors="coerce").sum())
+    # The tile is the account's day, in ₹ and in % from the same two points of its value (cash and costs included,
+    # as the "Portfolio value" tile beside it). It paired the account's % with the holdings' ₹ before (S264
+    # C09-006): the same on a normal day, cash does not move; on a fill night the holdings' ₹ left out what the
+    # sold book did that day and the costs. The holdings table's foot is the holdings' own day (holdings_spec).
+    dayr = float(eq.iloc[-1] - eq.iloc[-2]) if len(eq) > 1 else None
     m = months_of(p)
     this = pd.Period(p.as_of, "M")
     mtd, mmtd = m["book"].get(this), m["market"].get(this)
@@ -445,7 +448,7 @@ def header(p: Page) -> list:
     # Each system's own start and rules: the 750 from 1 Jan 2026, the others from their
     # inception (Nifty 1000 1 Nov, > ₹2,000 Cr and Combined 1 Oct 2026).
     sub = (f"{capital_words(p.capital)} was put in on {_fmt.date(begun)}. The book follows the {SYSTEM_NAMES.get(p.system, 'Nifty 750')} rules "
-           f"and holds {len(tab)} stocks. Returns are after costs.{_provenance(p)}")
+           f"and holds {len(p.table)} stocks. Returns are after costs.{_provenance(p)}")
     answer = header_title(since, mkt_since, begun)
     # The title answers the reader's first question; the page's name is the kicker (tipsheet benchmark, 21 Nov 2026).
     return [f'<div class="pf-head"><p class="pf-kick">Portfolio</p><h1 class="pf-title">{answer}</h1><p class="pf-sub">{e(sub)}</p>',
@@ -527,12 +530,22 @@ def holdings_spec(p: Page) -> dict:
                      "hi_out": bool(pd.notna(hi) and not high_ok.get(s, True)),
                      "r3": tr[0], "r1": tr[1], "rn": tr[2], "off": bool(listed) and s not in listed})
     val = sum(x["val"] for x in rows if x["val"] is not None)
-    prev = float(pd.to_numeric(t["Previous Value (₹)"], errors="coerce").sum())
     rebal = float(pd.to_numeric(t["Value at Rebalance (₹)"], errors="coerce").sum())
-    dayr = float(pd.to_numeric(t["Day P&L (₹)"], errors="coerce").sum())
-    # No previous value or no value at the fill: the figure is missing and reads "–", not a flat 0.0% day
-    # (PAGE_DESIGN 3a rule 5, S264 C09-006).
-    foot = {"val": val, "w": float(sum(x["w"] for x in rows)), "day": (val / prev - 1) * 100 if prev else None, "dayr": dayr,
+    day_r = pd.to_numeric(t["Day P&L (₹)"], errors="coerce")
+    dayr = float(day_r.sum())
+    # The holdings' day, as a broker's holdings page (Kite: today's price against the previous close, per holding
+    # held): the rows' ₹ over what the holdings held overnight were worth at the previous close. A holding bought
+    # at today's close reads ₹0 and 0.0% in its row (book_accounting.day_pnl, the same test) and is out of the base
+    # too: the foot counted its whole day's move before, against rows that read ₹0 (the audit's fill night: header
+    # +0.9%, foot +1.7%; S264 C09-006, decided by benchmark, owner to confirm). No base: "–", or 0.0% when every row
+    # is that night's buy.
+    as_of = getattr(p, "as_of", None)
+    bought = (pd.to_datetime(t["Entry Date"], errors="coerce").dt.normalize() == pd.Timestamp(as_of).normalize()
+              if as_of is not None and "Entry Date" in t else pd.Series(False, index=t.index))
+    base = float(pd.to_numeric(t["Previous Value (₹)"], errors="coerce")[day_r.notna() & ~bought].sum())
+    day = dayr / base * 100 if base else (0.0 if day_r.notna().any() and bool(bought[day_r.notna()].all()) else None)
+    # No value at the fill: the figure is missing and reads "–", not a flat 0.0% (PAGE_DESIGN 3a rule 5).
+    foot = {"val": val, "w": float(sum(x["w"] for x in rows)), "day": day, "dayr": dayr,
             "pnl": float(sum(x["pnl"] for x in rows if x["pnl"] is not None)), "since_fill": (val / rebal - 1) * 100 if rebal else None,
             "below_ema": sum(1 for x in rows if x["ema_out"]),
             "past_high": sum(1 for x in rows if x["hi_out"]),

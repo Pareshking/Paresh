@@ -363,6 +363,15 @@ def test_production_qa_does_not_wait_for_the_removed_live_month_note():
     assert '"calendar_live_month_marked": bool(re.search(' in qa
 
 
+def test_the_day_tile_takes_its_rupees_and_its_percent_from_the_same_two_points():
+    # S264 C09-006: the tile paired the account's % with the holdings' ₹ (the rows' Day P&L, ₹2 in this book); on a
+    # fill night the holdings' ₹ left out the sold book's day and the costs. Both now come from the account's value.
+    eq = _page().equity.copy()
+    eq.iloc[-2], eq.iloc[-1] = 1e7, 1.01e7
+    tile = _tile(html_of(pp.header(_page(equity=eq))), "Day P&amp;L")
+    assert tile.startswith("+1.0% +₹1,00,000 "), tile
+
+
 def test_header_tiles_say_which_return_is_the_account():
     # Owner, 14 Nov 2026: the account tile is the portfolio's; owner, 20 Nov: "add
     # the uninvested line" under it, so holdings + not invested = the value.

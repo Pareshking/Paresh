@@ -46,13 +46,23 @@ def test_the_header_gap_that_reads_zero_has_no_direction_and_shares_round_half_u
 
 def test_the_screener_score_and_failed_filters_round_half_up_with_a_true_minus():
     from src.ui import screener_table as t
-    row = {"Symbol": "ABC", "Rank": 9, "CMP": 100.0, "Score": -0.125, "% 50 EMA": -2.25, "% High": -20.5,
+    # Binary −0.1245 and −20.45 sit just under the half: Python's format gives −0.124 and −20.4.
+    row = {"Symbol": "ABC", "Rank": 9, "CMP": 100.0, "Score": -0.1245, "% 50 EMA": -2.25, "% High": -20.45,
            "Above 50 EMA": False, "Near 52W High": False}
     cells = _cells(t._row_html(row, t.columns_for("Full Quant"), {}))
     text = " ".join(re.sub(r"<[^>]+>", " ", c) for c in cells)
-    assert "−0.13" in text and "-0.12" not in text   # Score
+    assert "−0.125" in text and "-0.124" not in text  # Score, three places (C06-030)
     assert "−2.3%" in text                          # below the 50D EMA by 2.25
-    assert "−21%" in text                           # below the 52W high by 20.5, whole percent kept
+    assert "−20.5%" in text and "−20%" not in text  # below the 52W high, one decimal: past the 20% line (C06-027)
+
+
+def test_the_score_reads_the_same_on_the_screener_and_the_stock_page():
+    """C06-030: one figure, one precision. RELIANCE read 0.209 on its page and 0.21 on the Screener (3 Dec 2026)."""
+    from src.ui import formats as f, screener_table as t
+    assert f.SCORE_PLACES == 3
+    row = {"Symbol": "ABC", "Rank": 9, "CMP": 100.0, "Score": 0.2094, "Above 50 EMA": True, "Near 52W High": True}
+    cells = _cells(t._row_html(row, t.columns_for("Full Quant"), {}))
+    assert "0.209" in " ".join(cells)               # the stock page's note: test_s203_stock_guide ("1.973")
 
 
 # ── The shared table renderer (C07-006) ──────────────────────────────────────
@@ -173,11 +183,36 @@ def test_the_table_under_the_growth_chart_rounds_the_unrounded_figures_once():
     assert "growth_spec(p, raw=True)" in src and 'zip(exact["dates"], exact["book"]' in src
 
 
-def test_a_holdings_foot_without_a_base_reads_a_dash_not_a_flat_day():
+def _foot(rows: list[dict], as_of: str = "2026-12-01") -> dict:
+    """holdings_spec's foot for a made-up book: `rows` overrides one holding's fields each."""
     from src.ui.views import portfolio_page as pp
-    src = inspect.getsource(pp.holdings_spec)
-    assert '"day": (val / prev - 1) * 100 if prev else None' in src
-    assert '"since_fill": (val / rebal - 1) * 100 if rebal else None' in src
+    from tests.test_portfolio_no_prior_close import _holding
+    table = pd.DataFrame([{**_holding(f"S{i}", 0.0), **r} for i, r in enumerate(rows)])
+    rank = pd.DataFrame([{"Symbol": s, "Rank": i + 1, "% 50 EMA": 5.0, "% High": -3.0, "Industry": "Banks"}
+                         for i, s in enumerate(table["Symbol"])])
+    p = types.SimpleNamespace(table=table, rank_df=rank, cfg={"high_pct": 0.80, "buffer_n": 40}, industry_state={},
+                              trails={}, sizes={}, meta={}, as_of=pd.Timestamp(as_of))
+    return pp.holdings_spec(p)["foot"]
+
+
+def test_the_holdings_foot_is_the_rows_day_over_what_was_held_overnight():
+    """S264 C09-006: a holding bought at today's close reads ₹0 and 0.0% in its row, so it is out of the foot's base
+    too. Before, the foot's % took its whole day's move while its ₹ did not (the audit's fill night: +1.7% against
+    the header's +0.9%)."""
+    kept = {"Entry Date": "2026-11-03", "Previous Value (₹)": 1000.0, "Day P&L (₹)": 20.0}
+    new = {"Entry Date": "2026-12-01", "Previous Value (₹)": 1000.0, "Day P&L (₹)": 0.0, "Current Value (₹)": 1100.0}
+    foot = _foot([kept, new])
+    assert foot["dayr"] == 20.0 and foot["day"] == pytest.approx(2.0)        # ₹20 on ₹1,000 held overnight
+    # Every row bought tonight: no move yet, a flat day, as each row reads.
+    assert _foot([new, new])["day"] == 0.0 and _foot([new, new])["dayr"] == 0.0
+    # A normal day: every holding held overnight, the same as the rows' own sum over their base.
+    assert _foot([kept, {**kept, "Day P&L (₹)": -10.0}])["day"] == pytest.approx(0.5)
+
+
+def test_a_holdings_foot_without_a_base_reads_a_dash_not_a_flat_day():
+    no_close = {"Previous Value (₹)": float("nan"), "Day P&L (₹)": float("nan")}
+    assert _foot([no_close, no_close])["day"] is None
+    assert _foot([{"Value at Rebalance (₹)": 0.0}])["since_fill"] is None
     js = (ROOT / "static" / "dash_charts.js").read_text(encoding="utf-8")
     assert "${F.day == null ? '–' : sg(F.day) + '%'}" in js
     assert "${F.since_fill == null ? '–' : sg(F.since_fill) + '%'}" in js

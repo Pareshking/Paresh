@@ -99,7 +99,7 @@ main's Production QA green); the app takes it only
 when every fingerprint matches. About 1.9 s of a cold visit locally; any `src/` change misses until the next night. Read the
 first nightly's "Daily history built" line and the live `daily_history_published` metric (TODO S304).
 
-**S198 (e) PR 1 (14 Dec), with S226:** the Ultra Nano band's Screener prices go into the main store on the store's own
+**S198 (e) PR 1 (14 Dec), with S226; merged as e882303 (#844), main's Production QA 49219024374 green (served e882303, precompute hit, 0 failures):** the Ultra Nano band's Screener prices go into the main store on the store's own
 dates, each stock checked against NSE's closes first (held out when more than 25% of 5+ sessions in 21 days are a paisa
 or more off; it is asked again the next night); the band's own store is folded in once. Found while rebuilding: from January
 the Ultra Nano frame's weekly-stretch fill would have been skipped whole (NSE's file held 62% of its sparse stocks,
@@ -117,7 +117,7 @@ identify pending items and cross check those again"). Every open TODO row was re
 - Corrected: S129 and S185 unticked (a promised backtest never run; phase 2 is the owner's). S193's budgets were
   answered 1 Dec (p95 x1.5) and are built. S192 (b)'s docstring found still wrong (its fix rides S198 PR 1). The second S292 renumbered S297. Three rows'
   broken cells mended (S189, S214, S286).
-- Found: TODO.md had grown to 303 KB against S200's 40 KB (now 180 KB; S298). S231's daily retry has been off since
+- Found: TODO.md had grown to 303 KB against S200's 40 KB (38 KB after S298, 14 Dec). S231's daily retry has been off since
   6 Dec with no record (one try 9 Dec: 503); the row closed on the owner's 27 Nov "A". 11 former members left the
   former members' price file on 9 Dec by #824's rule (DATA_CORRECTNESS §5).
 
@@ -169,6 +169,20 @@ The open items only. Each is typed in the session named.
    difference is the buffer) and every holding's rank equals the Screener's. The published R2 snapshot was not read;
    that check rides S111, which waits for the 1-5 Jan freeze parity and the March 2027 rebalance.
 6. **Approvals closed 12 Dec** (owner, 12 Dec: "close the 25"; "C08-041 and C08-047 OK"): every item below that was decided by benchmark or by rule and built is confirmed by the owner. A new "owner to confirm" item starts a new list here.
+   - **S264's five display choices of 3 Dec (14 Dec), owner to confirm.** Built on the branch, with tests:
+     - C06-030, by count: the Score to three places on the Screener and the stock page alike (`formats.SCORE_PLACES`). At two
+       places, 8 of the 750's top 40 on 11 Dec showed the same Score as a neighbour ranked apart; at three, 1. The other way:
+       two everywhere (the stock page would lose a place).
+     - C06-027, by rule 1 of PAGE_DESIGN 3a: the Screener's 52W-high miss to one decimal, as its tooltip. 11 of the 750 on
+       11 Dec sat 20.0-20.5% below their high and read "−20%" beside a fail; SAMHI at 20.03% still reads "−20.0%".
+     - C09-006, by benchmark (Zerodha: Day's P&L is today's price against the previous close, on holdings): the header tile is
+       the account's day in ₹ and % from one value series, cash and costs in; the holdings foot is the holdings' day, with
+       that night's buys out of its base (their rows read ₹0). On a normal day the two ₹ agree; on a fill night they differ
+       by what the sold book did and the costs. The other way (S264's first idea): the account's % in both, which leaves the
+       foot disagreeing with its own rows.
+     - C08-053 kept as built (no change): the owner's approved Indices mock-up v4 (21 Nov) has P/E to two places in the
+       valuation table and readout and to one in the headline, chart label and "every index". C14-020 closed: each research
+       book says "60 bps a round trip", both arms pay it, and S292's candidates were checked through the engine.
    - **S304 B (13 Dec), decided by rule, owner to confirm:** R2 keeps the newest 2 dates of `snapshots/daily_history`, as it does
      the long file it is built from (`r2_retention.KEEP_LATEST_ONLY`). The app reads only the newest and builds the history itself
      when it is missing, so no deletion can change a page. The other way: keep every night (~11 MB a night, ~4 GB a year), which
@@ -316,7 +330,7 @@ feature rows wait until after launch.
 2. S198 (e) PR 1 with S226 (the band on NSE's closes, Portfolio's exposure on NSE's sector): opened 14 Dec; read its first
    night (15 Dec), then rehearsal 1 (~18 Dec), whose Ultra Nano frame must print "Screener's weekly stretch filled".
 3. S246: ticked when the index step dispatches `nse_indices.yml` on a missed night (S248 is done).
-4. S298: TODO.md back under 40 KB, before the 24 Dec code freeze.
+4. S298 done 14 Dec: TODO.md 38 KB; the long rows' full text is in `docs/archive/TODO_NOTES_2026-12.md`.
 
 **The coordinating session's** (idle since 8 Dec; carried, for whoever leads after the launch list):
 1. The dated checks above. (S253's long-build read is done, 9 Dec.)
@@ -326,7 +340,7 @@ feature rows wait until after launch.
    the shared price load.
 4. **S197 and S198:** S197 (a) done (#806, 1,000 names on every date); S198 (a) passed 6 Dec; S198 (c) built (#806);
    S198 (e) PR 2 and PR 3 merged 8 Dec (#824); PR 1 is this stream's item 2.
-5. The site audit's open findings, S236: F8, F13, F15-F18, F20-F21. Then the S237 pages not yet done.
+5. The site audit's open findings (TODO S236): F8, F15, F16, F17's Configuration margin. Then the S237 pages not yet done.
 6. The owner's Streamlit log after 2 Dec (S232).
 
 ## Found, not fixed (recorded so it is not rediscovered)
@@ -353,6 +367,10 @@ feature rows wait until after launch.
 - **Layout audit, Dashboard at 412 px:** the segbar frame once measured taller than its drawing on a docs-only change.
   If it recurs, wait for `document.fonts.ready` inside the frame.
 - **Configuration's section breaks** were 56 px at 1400 (50 at 412), over PAGE_DESIGN's 40 px white-space rule (owner, 20 Nov); S273 brought them to 38 and 36. `tests/test_s273_config_phone.py` adds the padding up.
+- **Configuration at 412 px, outside S273's done-when (not fixed):** the Local copies table's Size and File columns
+  scroll sideways; sorting by Status is awkward on a phone.
+- **TradingView sector labels can show a day late (S302 lead, not checked live):** `_load_tv_cached` (`app.py:768`)
+  keeps them 24 h (`ttl=86400`), so a label the nightly run changes reaches the page up to a day after.
 - **`audit_page_bench.py`** needs the Python `playwright==1.63.0`, which uses the pre-installed browser. Do not run
   `playwright install`. Bench in a worktree nobody commits to.
 

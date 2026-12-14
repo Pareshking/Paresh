@@ -31,9 +31,11 @@ def test_held_tag_cut_line_and_failed_filters_say_how_much():
     bbb = html.split('<tr data-stock="BBB"')[1].split("</tr>")[0]
     assert "class=held" in aaa and ">Held<" in aaa
     assert '<tr data-stock="AAA" class="cut">' in html and '<table class="byrank">' in html
-    assert ">2.35<" in aaa and "Spike" in aaa
+    # The Score to three places, as on the stock page (S264 C06-030, 14 Dec); S87 set no number of places.
+    assert ">2.345<" in aaa and "Spike" in aaa
     assert "3.2% below its 50D EMA" in bbb and "−3.2%" in bbb
-    assert "28.4% below its 52-week high; the filter is within 20%" in bbb and "−28%" in bbb
+    # One decimal, as the tooltip (S264 C06-027, 14 Dec): "−20%" hid a 20.4% miss of a within-20% rule.
+    assert "28.4% below its 52-week high; the filter is within 20%" in bbb and "−28.4%" in bbb
     assert "Held" not in bbb
 
 
