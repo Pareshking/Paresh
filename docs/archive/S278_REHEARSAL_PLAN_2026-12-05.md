@@ -18,12 +18,16 @@ No rehearsal harness existed before this plan. Earlier rehearsals were temporary
    - which dates are used, which rules apply, the files, the freeze, the replay and the pages.
 
    It does not test the values. December's frozen return and the exact January names will differ on the night. Only the 31 Dec night and the 1-5 Jan freeze read test the values.
-2. **Three things the cycle reads come from R2, and this container has no R2 keys.** The rehearsal uses the latest real copy of each instead:
-   - the month-end market caps behind `build_extra_universe`;
-   - the store pins;
-   - the bundle store.
+2. **Three things the cycle reads come from R2, and this container has no R2 keys.**
+   - The store pins and the bundle store: the rehearsal uses the latest real copy of each.
+   - The month-end market caps behind `build_extra_universe` (14 Dec): `night` runs the real script on caps made from
+     the sandbox's own files (`rehearse_january.nano_list`): `data/nse_market_caps.csv`, which `prepare` carries to
+     the fake date, plus the Ultra Nano band file (≥ ₹500 Cr outside the Nifty 1000) for the stocks the first lacks.
+     So the 30 Dec night builds January's list by the rule. Tried 14 Dec on a 30 Dec sandbox: 470 stocks ≥ ₹1,000 Cr
+     outside the Nifty 1000, in use from 1 Jan; with S198 (e) off, 441 stocks ≥ ₹2,000 Cr outside the 750.
 
-   So January's Ultra Nano universe in the rehearsal is the one built from the 17 Dec (or 23 Dec) membership day, not from 31 Dec. `build_extra_universe` runs every night, so its year-end run is the only part not exercised.
+   What stays untested: the caps are the latest real ones, not 30 Dec's, so January's names will differ on the
+   night. A stock that is in neither file (under ₹500 Cr on the real date) cannot join.
 3. **NSE's 2027 holidays may not be out by 18 Dec** (S137, deadline 15 Dec). `rebalance_calendar.month_sessions` returns None for an in-progress month whose year the holiday file does not cover. Without the holidays, rehearsal 1 shows what 1 Jan looks like without them, which is worth knowing. The January "next rebalance" readings then cannot pass until the holidays are in.
 4. **The 30 Dec night (settled 5 Dec).** Under S245 the January buy list must be on the site between the 30 Dec close and 15:30 IST on 31 Dec. The scheduled night sync puts it there by ~06:00 IST if GitHub's timer is on time (S252 measures this to 9 Dec). Owner, 5 Dec: "I would suggest implement it right now": scheduled tasks dispatch screener_sync at 22:35 IST on 30 Dec and on 31 Dec (TODO S278), and daily_sync follows; GitHub's timer stays the backup. Not earlier than 22:35 IST: the Screener sync keeps no close of the day before 22:30 IST (`sync_screener._drop_unsettled`), so a 20:00 IST run would not have the day's close (found 5 Dec). Rehearsal 2 dry-runs both nights' path and times them.
 
@@ -81,7 +85,7 @@ The local trial on 10 Dec (October and November, `TRACK_RECORD.md`, "Stored book
 - S245's fill rule;
 - the whole-share tolerance.
 
-Only these "off" runs edit code, in a copy of the sandbox only. `rehearse_january.py off` makes the copy and moves the change's one line to 2099 (`CHANGES` in the script: `rebalance_calendar.LAST_SESSION_FILL_FROM`, `book_accounting.WHOLE_SHARE_TOLERANCE_FROM`, `ultra_nano.SWITCH_BOOK`). It stops if that line is not in the code exactly once, and a test checks each line against the code, so a moved switch cannot be left on unnoticed. The commands and the first results are under "The off runs" below.
+Only these "off" runs edit code, in a copy of the sandbox only. `rehearse_january.py off` makes the copy and moves the change's one line to 2099 (`CHANGES` in the script: `rebalance_calendar.LAST_SESSION_FILL_FROM`, `book_accounting.WHOLE_SHARE_TOLERANCE_FROM`, `ultra_nano.SWITCH_BOOK`, and in `TRACK_RECORD_CONFIG` `window_rule_from` and `nse_sector_cap_from`). It stops if that line is not in the code exactly once, and a test checks each line against the code, so a moved switch cannot be left on unnoticed. The commands and the first results are under "The off runs" below.
 
 **Timing of the night.** Measured from past runs, with no dispatch. For example, `daily_sync` took 3.5 to 8.5 minutes on 1-4 Dec (runs 46550813206 to 47450974028). Rehearsal 2 adds:
 - the whole chain, from nse_collect to the end of precompute and r2_publish;
@@ -146,11 +150,15 @@ What the harness still does not do:
   again. Harmless; left.
 - **The Backtest reference's date.** The Configuration page dates it by its build, so it reads the night's date (30
   Dec), where the real Sunday run builds it on 27 Dec. Its prices end at 24 Dec, as the Sunday run's would.
-- **The off runs of S198 (e) and S226's cap** wait for their code. Today `off --change s198e` moves a constant
-  only the Screener's list label reads. #638 is in (5 Dec): `off --change s211` moves `window_rule_from` to 2099, so
-  every month replays on the old window start; rehearsal 1 runs it, and it should change no January name (the 30 Dec
-  signal's five window dates are sessions). Once S198 (e) PR 2 is in, run `night` on that copy before `books`: the change
-  moves Nano's universe, which the copied ranking tables hold.
+- **The off runs of S198 (e) and S226's cap** (built 14 Dec).
+  - `off --change s198e` moves `SWITCH_BOOK` to 2099 (read by `systems.py`, `ranking_view.py` and
+    `build_extra_universe.py`) and puts the two Nano list files back as committed. Run `night` on that copy (same fake
+    time) before `books`: it rebuilds the list by the ₹2,000 Cr rule, and the ranking tables follow it.
+  - `off --change s226` moves `nse_sector_cap_from` to 2099 (read by `track_record.py` and `model_record.py`). The cap
+    is applied when the book is built, not in the ranking tables, so `books` reads it with no extra `night`.
+  - #638 is in (5 Dec): `off --change s211` moves `window_rule_from` to 2099, so every month replays on the old
+    window start. Rehearsal 1 runs it; it should change no January name (the 30 Dec signal's five window dates are
+    sessions).
 
 ### The off runs: the commands (tried on 5 Dec, 1 Jan sandbox)
 
@@ -203,7 +211,9 @@ Results at 0581b03, against "all on" (January filled at the 31 Dec close on all 
 - the sector lookups (`classify_missing`, `nse_classification`), `sync_fo_symbols`;
 - monthly_track_record's `sync_nse_prices --verify-r2 / --rehearse-append / --update --source r2`.
 
-**R2 only, not rehearsed:** `build_extra_universe`, `build_ultra_nano_band`, `r2_publish`, `track_record_r2_copy`, and the bundle upload (replaced by `--archive-dir`).
+**Run offline:** `build_extra_universe` (the Nano list), first in `night`, on the sandbox's caps instead of R2's (weak point 2).
+
+**R2 only, not rehearsed:** `build_ultra_nano_band`, `r2_publish`, `track_record_r2_copy`, and the bundle upload (replaced by `--archive-dir`).
 
 **Run in the sandbox, in the workflows' order:**
 1. `build_benchmarks --audit`;
@@ -233,6 +243,6 @@ Results at 0581b03, against "all on" (January filled at the 31 Dec close on all 
 ## Not checked by a rehearsal
 
 - The real prices of 18 Dec to 1 Jan, and so the real December return and the real January names.
-- `build_extra_universe` on the 31 Dec membership day; R2 writes and the bundle upload to R2.
+- `build_extra_universe` on R2's caps of the 30 Dec membership day (the rehearsal builds it on the latest real caps); R2 writes and the bundle upload to R2.
 - GitHub's timer on the night; NSE or Screener being late or refusing the runners.
 - The browser's own clock: Playwright runs on the real date, so a chart that reads the browser's date is not covered.

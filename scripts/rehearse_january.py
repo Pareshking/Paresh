@@ -47,7 +47,9 @@ Plan, inputs and pass rules: docs/archive/S278_REHEARSAL_PLAN_2026-12-05.md.
   fetch the sandbox did not make; they keep the pages from calling those files late.
 
 `night` runs the night's writers that need no network, in the sandbox, in the night's
-order: the 750's precompute (scripts/sync_data.py's step 8, from the sandbox's store,
+order: the month-end Nano list (scripts/build_extra_universe.py, on the sandbox's caps
+instead of R2's: `nano_list`; it builds January's Ultra Nano list on the 30 Dec night),
+the 750's precompute (scripts/sync_data.py's step 8, from the sandbox's store,
 caps and lists), scripts/precompute_systems.py for the other three systems, then
 scripts/build_breadth_history.py (breadth, the signal tests, qualified_now.json) and,
 with --momentum (days 2-6 of a month), scripts/build_momentum_health.py. The ranking
@@ -68,7 +70,8 @@ change off there: its one line (CHANGES) moved to 2099, so the change starts aft
 rehearsal makes. It prints the files that use the constant: none means an off run cannot differ
 yet, and a file that only words a page with it cannot move a book. Run `books` on OFF_DIR too (the record
 is rebuilt there, on OFF_DIR's code; run `night` there first only when the change moves what the night
-writes, as S198 (e) PR 2's universe will), then `diff` lists, per system, the names only
+writes: S198 (e) moves the Nano list, so `off` puts its files back as committed and says to), then `diff`
+lists, per system, the names only
 one book holds and the weights and share counts that differ (the plan's "The effect of each
 change on the book").
 
@@ -125,17 +128,29 @@ PRECOMPUTE_750 = (
     "s = u['Symbol'].unique().tolist()\n"
     "_precompute_rankings(s, u, fetch_market_caps(s).reindex(s).dropna())\n"
 )
+# The month-end Nano list (scripts/build_extra_universe.py), which the daily sync runs before the precompute. It reads
+# its market caps from R2, which the sandbox has not, so `night` runs it on caps made from the sandbox's own files
+# (`nano_list`). Without it January's Nano book would be ranked on December's list and S198 (e) never rehearsed.
+NANO_LIST = (
+    "import sys\n"
+    "from scripts.rehearse_january import nano_list\n"
+    "sys.exit(nano_list())\n"
+)
 # One index has a different name in each file; it must move the same in all of them, or the cross-checks
 # between them (benchmark_indices.cross_check, build_benchmarks --audit) refuse the made-up rows.
 BENCHMARK_COLUMNS = {"nifty500": "nifty_500", "nifty50": "nifty_50"}
 # The launch changes an "off" run turns off, one at a time: (file, the one line that switches it on from January
-# 2027). #638's window_rule_from and S226's cap join when they are in the code (the cap rides S198 (e) PR 2).
+# 2027).
 CHANGES = {
     "s245": ("src/engine/rebalance_calendar.py", 'LAST_SESSION_FILL_FROM = "2027-01"'),
     "whole_share": ("src/engine/book_accounting.py", 'WHOLE_SHARE_TOLERANCE_FROM = "2027-01"'),
     "s198e": ("src/engine/ultra_nano.py", 'SWITCH_BOOK = pd.Timestamp("2027-01-01")'),
     "s211": ("src/engine/track_record.py", '"window_rule_from": "2026-12-30",'),
+    "s226": ("src/engine/track_record.py", '"nse_sector_cap_from": "2027-01",'),
 }
+# Files a night writes by a change's rule: an off run puts them back as committed, so `night` on the copy rebuilds
+# them by the off rule (the Nano list is built once a month and is not rebuilt while its month is on file).
+REBUILT_BY_NIGHT = {"s198e": ("data/nanocap_membership.json", "data/indices/ind_nanocap_list.csv")}
 OFF_YEAR = "2099"
 SYSTEM_KEYS = ("750", "nano", "1000", "combined")
 # Each system's current book as the pages show it, run inside a sandbox (its own code and data): the record's book
@@ -495,6 +510,85 @@ def prepare(sandbox: Path, store: Path, closes: Path, through: str, sigma: float
     return 0
 
 
+def offline_caps(root: Path) -> pd.DataFrame:
+    """One day of nse/market_caps as build_extra_universe reads it from R2 (symbol, series, mcap in rupees, security),
+    made from the files under `root`: the caps of data/nse_market_caps.csv's last date (the ranked stocks, moved by
+    `prepare`), then the Ultra Nano band's stocks that file lacks (data/indices/ind_ultra_nano_band.csv, at their real
+    caps of the band's date). Series and name come from NSE's equity list (the band's own series first); a stock the
+    list does not name gets no series, so the list's screen leaves it out as it leaves out SME stocks. No category
+    column, so `extra_universe.members` reads every row as listed."""
+    from src.core.config import CRORE
+
+    data = root / "data"
+    caps = pd.read_csv(data / "nse_market_caps.csv")
+    asof = pd.to_datetime(caps["AsOf"], errors="coerce")
+    caps = caps[asof == asof.max()]
+    out = pd.DataFrame({"symbol": caps["Symbol"].astype(str).str.strip(),
+                        "mcap": pd.to_numeric(caps["MarketCap"], errors="coerce"), "series": None})
+    band_path = data / "indices" / "ind_ultra_nano_band.csv"
+    if band_path.exists():
+        band = pd.read_csv(band_path)
+        band = band[~band["Symbol"].astype(str).str.strip().isin(set(out["symbol"]))]
+        out = pd.concat([out, pd.DataFrame({"symbol": band["Symbol"].astype(str).str.strip(),
+                                            "mcap": pd.to_numeric(band["MarketCapCr"], errors="coerce") * CRORE,
+                                            "series": band["Series"].astype(str).str.strip()})],
+                        ignore_index=True)
+    eq = pd.read_csv(data / "reference" / "nse" / "equity_l.csv", dtype=str)
+    eq.columns = [c.strip() for c in eq.columns]
+    eq = eq.assign(SYMBOL=eq["SYMBOL"].str.strip()).drop_duplicates("SYMBOL").set_index("SYMBOL")
+    out["series"] = out["series"].fillna(out["symbol"].map(eq["SERIES"].str.strip()))
+    out["security"] = out["symbol"].map(eq["NAME OF COMPANY"]).fillna("")
+    return out.dropna(subset=["mcap"]).reset_index(drop=True)
+
+
+def nano_list(root: Path = ROOT) -> int:
+    """scripts/build_extra_universe.py as the daily sync runs it (only when a list is due), with R2 answered from
+    the files under `root`: the sessions held are NSE's confirmed sessions (data/nse_trading_days.json) and the caps
+    file's date, and every day asked is answered with `offline_caps`, which says so when the day differs from the
+    caps' own. Its own refusals (a short Nifty 1000 file, a list shorter than the rule allows) stand. `night` runs
+    it in the sandbox under faketime, before the precompute."""
+    from contextlib import ExitStack
+    from unittest import mock
+
+    import scripts.build_extra_universe as build
+    import src.storage.r2 as r2
+    import src.storage.reader as reader
+
+    data = root / "data"
+    caps = offline_caps(root)
+    asof = pd.to_datetime(pd.read_csv(data / "nse_market_caps.csv")["AsOf"], errors="coerce").max().date()
+    days = json.loads((data / "nse_trading_days.json").read_text(encoding="utf-8"))["trading_days"]
+    held = {pd.Timestamp(d).date() for d in days} | {asof}
+
+    class NoKeys:
+        @staticmethod
+        def from_env():
+            return None
+
+    class Archive:
+        def __init__(self, config):
+            pass
+
+    class Reader:
+        def __init__(self, archive):
+            pass
+
+        def resolve_current(self, dataset, as_of):
+            if as_of != asof.isoformat():
+                print(f"  rehearsal: the caps of {asof} answer for {as_of} (the sandbox holds one day of caps)")
+            return as_of
+
+        def read_parquet(self, key):
+            return caps
+
+    with ExitStack() as stack:
+        stack.enter_context(mock.patch.object(r2, "R2Config", NoKeys))
+        stack.enter_context(mock.patch.object(r2, "R2Archive", Archive))
+        stack.enter_context(mock.patch.object(reader, "R2DatasetReader", Reader))
+        stack.enter_context(mock.patch.object(build, "present_dates", lambda archive, dataset: held))
+        return build.main([])
+
+
 def night_env(cache: Path, url: str) -> dict[str, str]:
     """The environment of the night's writers and of the sandbox's app: no R2 or AWS keys, the cache in
     `cache`, the store, the long file and the ranking tables from the sandbox's folder at `url`."""
@@ -506,10 +600,11 @@ def night_env(cache: Path, url: str) -> dict[str, str]:
 
 
 def night_steps(momentum: bool, reference_long: Path | None = None) -> list[tuple[str, list[str]]]:
-    """(label, python arguments) in the night's order: the daily sync's precompute (the 750's, then the other
-    three), the long file's breadth, momentum's record on days 2-6, and the Backtest's weekly reference from
+    """(label, python arguments) in the night's order: the month-end Nano list (`nano_list`), the daily sync's
+    precompute (the 750's, then the other three), the long file's breadth, momentum's record on days 2-6, and the Backtest's weekly reference from
     `reference_long` (the long file as the last Sunday's run read it)."""
-    steps = [("precompute 750", ["-c", PRECOMPUTE_750]),
+    steps = [("nano list", ["-c", NANO_LIST]),
+             ("precompute 750", ["-c", PRECOMPUTE_750]),
              ("precompute nano, combined, 1000", ["scripts/precompute_systems.py"]),
              ("breadth, signal tests, qualified now", ["scripts/build_breadth_history.py"])]
     if momentum:
@@ -618,12 +713,19 @@ def off(sandbox: Path, change: str, dest: Path) -> int:
             shutil.copytree(sandbox / folder, dest / folder, dirs_exist_ok=True)
     p = dest / rel
     p.write_text(switch_off(p.read_text(encoding="utf-8"), line), encoding="utf-8")
+    rebuilt = REBUILT_BY_NIGHT.get(change, ())
+    if rebuilt:
+        subprocess.run(["git", "checkout", "HEAD", "--", *rebuilt], cwd=dest, check=True)
     with (dest / MARKER).open("a", encoding="utf-8") as fh:
-        fh.write(f"off: {change}, {rel}: {line} moved to {OFF_YEAR}; data/ and serve/ copied from {sandbox}\n")
+        fh.write(f"off: {change}, {rel}: {line} moved to {OFF_YEAR}; data/ and serve/ copied from {sandbox}"
+                 + (f"; {', '.join(rebuilt)} as committed" if rebuilt else "") + "\n")
     used = readers(dest, constant(line), rel)
     print(f"  {change} off in {dest}: {rel}: {moved(line)}")
     print(f"  used in {len(used)} file(s){': ' + ', '.join(used) if used else ''}"
           + ("" if used else "; nothing uses it, so this off run cannot differ yet"))
+    if rebuilt:
+        print(f"  {', '.join(rebuilt)} put back as committed: run `night` on {dest} (same fake time) before `books`, "
+              "so they are rebuilt by the off rule")
     return 0
 
 
