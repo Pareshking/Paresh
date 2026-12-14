@@ -49,7 +49,10 @@ The rows go to every price input the cycle reads:
 - the benchmarks (`data/benchmarks.csv`, `data/benchmark_indices.csv`), `data/nse_total_market.csv` (the pages' Nifty Total Market) and `data/nse_indices_recent.csv`. `nse_indices_history.parquet` is left alone: `nse_indices.read_compact` joins it with the recent file;
 - NSE's long price file (`src/loaders/nse_long.py`, the Backtest's prices, breadth and the all-time highs' years; `prepare --long`, gap 1);
 - market caps, all-time highs, NSE's sessions and the three flow files (gap 4); the four sync stamps the Configuration page reads are re-dated, not fetched;
-- once S198 (e) PR 1 is in, the Ultra Nano band store.
+- the Ultra Nano band's prices: from the 14 Dec night (S198 (e) PR 1) they are folded into the Screener store
+  (`sync_screener.fold_band_store`), so rehearsal 1 fetches the store after that night. On 14 Dec's assets 211 of
+  January's 470 names were not yet in the store, all 211 in the band store (321 stocks the store lacked); a
+  store from before the fold would leave them unranked. Rehearsal 1 checks that each of the 470 has prices.
 
 Build step 1 lists every input from the two workflows' steps. A missed input shows up as a refusal or a stale date, not as a silent pass.
 
@@ -204,7 +207,7 @@ Results at 0581b03, against "all on" (January filled at the 31 Dec close on all 
 | `momentum_health*.csv` | the Dashboard's factor table | `night --momentum` in the 2 Jan step (gap 3) |
 | the four ranking tables | every page's ranks (`ranking_store`) | `night` writes them as the daily sync does; `UMIYA_RANKINGS_URL` now moves all four systems (gap 2) |
 | former-member prices | `former_members.with_former_members` (:382) | the sandbox checkout |
-| the Ultra Nano band store | S198 (e) PR 1, once merged | its release asset |
+| the Ultra Nano band's prices | the Nano ranking from January | inside the Screener store from the 14 Dec night's fold (above); the band's own asset is no longer written |
 
 **Fetched from the network each night, and replaced by the synthetic rows** (they run every night, so they are rehearsed every night):
 - `nse_collect`, `build_benchmarks --update`, `build_benchmark_indices`, `collect_nse_total_market`, `sync_data`;
