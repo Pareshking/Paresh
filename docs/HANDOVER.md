@@ -169,6 +169,20 @@ The open items only. Each is typed in the session named.
    difference is the buffer) and every holding's rank equals the Screener's. The published R2 snapshot was not read;
    that check rides S111, which waits for the 1-5 Jan freeze parity and the March 2027 rebalance.
 6. **Approvals closed 12 Dec** (owner, 12 Dec: "close the 25"; "C08-041 and C08-047 OK"): every item below that was decided by benchmark or by rule and built is confirmed by the owner. A new "owner to confirm" item starts a new list here.
+   - **S264's five display choices of 3 Dec (14 Dec), owner to confirm.** Built on the branch, with tests:
+     - C06-030, by count: the Score to three places on the Screener and the stock page alike (`formats.SCORE_PLACES`). At two
+       places, 8 of the 750's top 40 on 11 Dec showed the same Score as a neighbour ranked apart; at three, 1. The other way:
+       two everywhere (the stock page would lose a place).
+     - C06-027, by rule 1 of PAGE_DESIGN 3a: the Screener's 52W-high miss to one decimal, as its tooltip. 11 of the 750 on
+       11 Dec sat 20.0-20.5% below their high and read "−20%" beside a fail; SAMHI at 20.03% still reads "−20.0%".
+     - C09-006, by benchmark (Zerodha: Day's P&L is today's price against the previous close, on holdings): the header tile is
+       the account's day in ₹ and % from one value series, cash and costs in; the holdings foot is the holdings' day, with
+       that night's buys out of its base (their rows read ₹0). On a normal day the two ₹ agree; on a fill night they differ
+       by what the sold book did and the costs. The other way (S264's first idea): the account's % in both, which leaves the
+       foot disagreeing with its own rows.
+     - C08-053 kept as built (no change): the owner's approved Indices mock-up v4 (21 Nov) has P/E to two places in the
+       valuation table and readout and to one in the headline, chart label and "every index". C14-020 closed: each research
+       book says "60 bps a round trip", both arms pay it, and S292's candidates were checked through the engine.
    - **S304 B (13 Dec), decided by rule, owner to confirm:** R2 keeps the newest 2 dates of `snapshots/daily_history`, as it does
      the long file it is built from (`r2_retention.KEEP_LATEST_ONLY`). The app reads only the newest and builds the history itself
      when it is missing, so no deletion can change a page. The other way: keep every night (~11 MB a night, ~4 GB a year), which

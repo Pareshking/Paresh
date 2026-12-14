@@ -32,6 +32,9 @@ from src.core.config import CRORE
 
 MINUS = "−"
 DASH = "–"
+# The ranking Score, on the Screener and the stock page alike (S264 C06-030): at two places 8 of the 750's top 40
+# shared a Score with a neighbour ranked apart (11 Dec 2026), at three 1. Decided by that count, owner to confirm.
+SCORE_PLACES = 3
 _NUMBER_WORDS = ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
 
 

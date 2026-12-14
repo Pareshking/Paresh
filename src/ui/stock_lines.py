@@ -321,7 +321,7 @@ def rank_note(row, uni: Universe, ln: wl.Lines) -> str:
     if score is not None:
         scored = (f"with all {_n_horizons()} horizons scored" if hz is not None and hz >= len(PERIODS) else
                   f"with {int(hz)} of the {_n_horizons()} horizons scored" if hz is not None else "")
-        text += f" Its score is {formats.signed(score, 3, plus=False)}" + (f", {scored}." if scored else ".")
+        text += f" Its score is {formats.signed(score, formats.SCORE_PLACES, plus=False)}" + (f", {scored}." if scored else ".")
     return text
 
 
