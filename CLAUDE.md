@@ -121,4 +121,5 @@ all Actions minutes), and every session reads the docs above, so text and pushes
 - **Do not wait by polling.** Use the PR's events; re-read CI only when an event says it finished.
 - **Before adding a job, a schedule, a dataset or an R2 copy,** name who reads it. Nothing is written
   that nothing reads (S195 §4).
-- Open item: S298 (TODO.md back under 40 KB; it was 303 KB on 9 Dec). S199-S202 are done (`docs/archive/TODO_DONE.md`).
+- TODO.md stays under 40 KB (S298, done 14 Dec: 303 KB on 9 Dec, 38 KB after). Keep a row's status to one or two lines
+  (about 650 bytes); the long text of 14 Dec is in `docs/archive/TODO_NOTES_2026-12.md`. S199-S202 and S298 are done (`docs/archive/TODO_DONE.md`).

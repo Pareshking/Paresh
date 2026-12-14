@@ -117,7 +117,7 @@ identify pending items and cross check those again"). Every open TODO row was re
 - Corrected: S129 and S185 unticked (a promised backtest never run; phase 2 is the owner's). S193's budgets were
   answered 1 Dec (p95 x1.5) and are built. S192 (b)'s docstring found still wrong (its fix rides S198 PR 1). The second S292 renumbered S297. Three rows'
   broken cells mended (S189, S214, S286).
-- Found: TODO.md had grown to 303 KB against S200's 40 KB (now 180 KB; S298). S231's daily retry has been off since
+- Found: TODO.md had grown to 303 KB against S200's 40 KB (38 KB after S298, 14 Dec). S231's daily retry has been off since
   6 Dec with no record (one try 9 Dec: 503); the row closed on the owner's 27 Nov "A". 11 former members left the
   former members' price file on 9 Dec by #824's rule (DATA_CORRECTNESS §5).
 
@@ -316,7 +316,7 @@ feature rows wait until after launch.
 2. S198 (e) PR 1 with S226 (the band on NSE's closes, Portfolio's exposure on NSE's sector): opened 14 Dec; read its first
    night (15 Dec), then rehearsal 1 (~18 Dec), whose Ultra Nano frame must print "Screener's weekly stretch filled".
 3. S246: ticked when the index step dispatches `nse_indices.yml` on a missed night (S248 is done).
-4. S298: TODO.md back under 40 KB, before the 24 Dec code freeze.
+4. S298 done 14 Dec: TODO.md 38 KB; the long rows' full text is in `docs/archive/TODO_NOTES_2026-12.md`.
 
 **The coordinating session's** (idle since 8 Dec; carried, for whoever leads after the launch list):
 1. The dated checks above. (S253's long-build read is done, 9 Dec.)
@@ -326,7 +326,7 @@ feature rows wait until after launch.
    the shared price load.
 4. **S197 and S198:** S197 (a) done (#806, 1,000 names on every date); S198 (a) passed 6 Dec; S198 (c) built (#806);
    S198 (e) PR 2 and PR 3 merged 8 Dec (#824); PR 1 is this stream's item 2.
-5. The site audit's open findings, S236: F8, F13, F15-F18, F20-F21. Then the S237 pages not yet done.
+5. The site audit's open findings (TODO S236): F8, F15, F16, F17's Configuration margin. Then the S237 pages not yet done.
 6. The owner's Streamlit log after 2 Dec (S232).
 
 ## Found, not fixed (recorded so it is not rediscovered)
@@ -353,6 +353,10 @@ feature rows wait until after launch.
 - **Layout audit, Dashboard at 412 px:** the segbar frame once measured taller than its drawing on a docs-only change.
   If it recurs, wait for `document.fonts.ready` inside the frame.
 - **Configuration's section breaks** were 56 px at 1400 (50 at 412), over PAGE_DESIGN's 40 px white-space rule (owner, 20 Nov); S273 brought them to 38 and 36. `tests/test_s273_config_phone.py` adds the padding up.
+- **Configuration at 412 px, outside S273's done-when (not fixed):** the Local copies table's Size and File columns
+  scroll sideways; sorting by Status is awkward on a phone.
+- **TradingView sector labels can show a day late (S302 lead, not checked live):** `_load_tv_cached` (`app.py:768`)
+  keeps them 24 h (`ttl=86400`), so a label the nightly run changes reaches the page up to a day after.
 - **`audit_page_bench.py`** needs the Python `playwright==1.63.0`, which uses the pre-installed browser. Do not run
   `playwright install`. Bench in a worktree nobody commits to.
 
