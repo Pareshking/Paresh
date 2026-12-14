@@ -99,7 +99,7 @@ main's Production QA green); the app takes it only
 when every fingerprint matches. About 1.9 s of a cold visit locally; any `src/` change misses until the next night. Read the
 first nightly's "Daily history built" line and the live `daily_history_published` metric (TODO S304).
 
-**S198 (e) PR 1 (14 Dec), with S226:** the Ultra Nano band's Screener prices go into the main store on the store's own
+**S198 (e) PR 1 (14 Dec), with S226; merged as e882303 (#844), main's Production QA 49219024374 green (served e882303, precompute hit, 0 failures):** the Ultra Nano band's Screener prices go into the main store on the store's own
 dates, each stock checked against NSE's closes first (held out when more than 25% of 5+ sessions in 21 days are a paisa
 or more off; it is asked again the next night); the band's own store is folded in once. Found while rebuilding: from January
 the Ultra Nano frame's weekly-stretch fill would have been skipped whole (NSE's file held 62% of its sparse stocks,
