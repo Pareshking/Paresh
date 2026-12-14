@@ -341,7 +341,7 @@ feature rows wait until after launch.
    the shared price load.
 4. **S197 and S198:** S197 (a) done (#806, 1,000 names on every date); S198 (a) passed 6 Dec; S198 (c) built (#806);
    S198 (e) PR 2 and PR 3 merged 8 Dec (#824); PR 1 is this stream's item 2.
-5. The site audit's open findings (TODO S236): F8, F15, F16, F17's Configuration margin. Then the S237 pages not yet done.
+5. The site audit's open findings (TODO S236): F15; F16's live check after its deploy (fixed 14 Dec). Then the S237 pages not yet done.
 6. The owner's Streamlit log after 2 Dec (S232).
 
 ## Found, not fixed (recorded so it is not rediscovered)

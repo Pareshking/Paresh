@@ -427,6 +427,7 @@ def judge_reachability(viewport: str, unreachable: list[str],
 
 # How long a ticker click may take to open the stock page.
 TICKER_CLICK_WAIT_S = 60
+BACK_WAIT_S = 30   # one Back press after the ticker click (S236 F16)
 
 
 def judge_stock_link(stock_link: dict) -> list[dict]:
@@ -454,6 +455,19 @@ def judge_stock_link(stock_link: dict) -> list[dict]:
         return [classify(
             "A ticker click opened the stock page but the address bar did not follow, so it "
             f"cannot be refreshed or shared: {click}", "APPLICATION")]
+    back = stock_link.get("back")
+    if back is None:   # a report from before S236 F16
+        return []
+    if back.get("error"):
+        return [classify(f"Pressing Back after the ticker click raised: {back['error']}", "QA")]
+    if not back.get("left_stock_page"):
+        return [classify(
+            f"One Back press after a ticker click left the stock page on screen for {BACK_WAIT_S}s: "
+            f"streamlit.app's page added a second history entry again (S236 F16): {back}", "APPLICATION")]
+    if "stock=" in str(back.get("to")):
+        return [classify(
+            "Back left the stock page but the address bar still names the stock, so a refresh "
+            f"reopens it (S236 F16): {back}", "APPLICATION")]
     return []
 
 
@@ -1046,8 +1060,8 @@ def _click_ticker(page, link, out: dict) -> dict:
                 pass
             page.wait_for_timeout(1_000)
         elapsed = round(time.perf_counter() - started, 1)
-        # The address bar follows the app's st.query_params write, which the
-        # host page applies on a message; give it a moment before reading.
+        # The address bar follows the app's frame through src/ui/host_history.py
+        # (S236 F16; the stock page's own write until then): give it a moment.
         for _ in range(10):
             if "stock=" in page.url:
                 break
@@ -1065,9 +1079,46 @@ def _click_ticker(page, link, out: dict) -> dict:
             "state": state.get("state"),
             "reached_stock_page": "Back to screener" in body,
         }
+        if out["click"]["reached_stock_page"]:
+            out["back"] = _press_back(page)
     except Exception as exc:
         out["click"] = {"error": f"{type(exc).__name__}: {exc}"[:180]}
     return out
+
+
+def _press_back(page) -> dict:
+    """One press of the browser's Back after the ticker click (S236 F16).
+
+    streamlit.app's page added a dead history entry for each step, and the first Back landed on it: the app's
+    frame stayed on the stock page. src/ui/host_history.py turns those pushes into replaces, so one Back must
+    now take the frame off the stock page, and the address bar must lose ?stock= (a refresh would reopen it).
+    """
+    started = time.perf_counter()
+    try:
+        page.evaluate("() => history.back()")
+    except Exception as exc:
+        return {"error": f"{type(exc).__name__}: {exc}"[:180]}
+    left, frame_url = False, ""
+    deadline = time.monotonic() + BACK_WAIT_S
+    while time.monotonic() < deadline:
+        page.wait_for_timeout(1_000)
+        try:
+            frame = app_frame(page)
+            frame_url = frame.url
+            # The app's own frame, drawn, off the stock page: the wrapper's frame or a frame still loading is not it.
+            if frame.locator('[data-testid="stApp"]').count() == 0 or "stock=" in frame_url:
+                continue
+            if "Back to screener" not in frame.locator("body").inner_text(timeout=5_000):
+                left = True
+                break
+        except Exception:
+            continue
+    for _ in range(10):   # the bridge copies the frame's query 0, 1 and 3 s after the page draws
+        if "stock=" not in page.url:
+            break
+        page.wait_for_timeout(500)
+    return {"left_stock_page": left, "seconds": round(time.perf_counter() - started, 1),
+            "frame": frame_url[:120], "to": page.url[:120]}
 
 
 def audit_deep_links(page) -> dict:

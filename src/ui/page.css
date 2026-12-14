@@ -551,8 +551,8 @@
             .pg-bar { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 64px; gap: 8px; }
         }
 
-        /* The watchlist bridge has no visible output. */
-        .st-key-wl_store { display: none !important; }
+        /* The watchlist and host-history bridges have no visible output. */
+        .st-key-wl_store, .st-key-host_hist { display: none !important; }
 
         /* ── Stock page (redesign phase 3) ────────────────────────────── */
         .st-key-stock_page_back button {
