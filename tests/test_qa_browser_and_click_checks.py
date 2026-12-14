@@ -214,6 +214,49 @@ def test_a_ticker_click_waits_for_the_stock_page_not_the_address_bar():
     assert "stock=SHREEJISPG" in click["to"]
 
 
+# ── S236 F16: one Back press after the ticker click ─────────────────────────
+
+
+class _BackApp(_StockApp):
+    """The same click, then Back: with streamlit.app's dead entry (before S236 F16) the frame stays on the stock
+    page; with src/ui/host_history.py it goes back to the Screener and the address bar loses ?stock=."""
+
+    def __init__(self, back_works=True):
+        super().__init__(draw_after=0)
+        self.back_works = back_works
+
+    def evaluate(self, script):
+        if "history.back" in script and self.back_works:
+            self.clicked = False
+            self.url = f"{APP}/screener"
+
+
+def test_one_back_after_a_ticker_click_leaves_the_stock_page():
+    app = _BackApp(back_works=True)
+    out = qa._click_ticker(app, _Ticker(app), {})
+    assert out["click"]["reached_stock_page"] is True
+    assert out["back"]["left_stock_page"] is True and "stock=" not in out["back"]["to"]
+    assert qa.judge_stock_link({"link_found": LINK, **out}) == []
+
+
+def test_a_back_that_lands_on_a_dead_entry_fails_as_application(monkeypatch):
+    monkeypatch.setattr(qa, "BACK_WAIT_S", 0.2)
+    app = _BackApp(back_works=False)
+    out = qa._click_ticker(app, _Ticker(app), {})
+    assert out["back"]["left_stock_page"] is False
+    failures = qa.judge_stock_link({"link_found": LINK, **out})
+    assert [f["kind"] for f in failures] == ["APPLICATION"] and "S236 F16" in failures[0]["detail"]
+
+
+def test_back_judgements():
+    good = {"link_found": LINK, "click": GOOD_LINK["click"]}
+    stale = {**good, "back": {"left_stock_page": True, "to": f"{APP}/?stock=SHREEJISPG"}}
+    assert [f["kind"] for f in qa.judge_stock_link(stale)] == ["APPLICATION"]
+    raised = {**good, "back": {"error": "TimeoutError: x"}}
+    assert [f["kind"] for f in qa.judge_stock_link(raised)] == ["QA"]
+    assert qa.judge_stock_link({**good, "back": {"left_stock_page": True, "to": f"{APP}/screener"}}) == []
+
+
 # ── C10-004: a menu that did not open ───────────────────────────────────────
 
 

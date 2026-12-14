@@ -284,16 +284,17 @@ def render_ranking_view(
         r"[^A-Z0-9&._-]", "", str(st.query_params.get("stock") or "").strip().upper()
     )[:32]
     if requested:
-        # Write the parameter back, once per symbol. On Streamlit Cloud the app
-        # runs in a frame inside paresh.streamlit.app, and a ?stock= link
-        # navigates only that frame: the page opened while the address bar
-        # still read the bare domain, so a refresh, bookmark or shared link
-        # lost the stock. Streamlit reports a st.query_params write to the host
-        # page (SET_QUERY_PARAM), which is what updates the address bar -- the
-        # Back button's clear() already worked for exactly this reason. Once
-        # per symbol because each write also pushes a browser history entry.
+        # Mark the symbol shown, for the brand-link case below. Until S236 F16
+        # (14 Dec 2026) this also wrote ?stock= back once per symbol, so that
+        # paresh.streamlit.app's address bar followed a link that loads only
+        # the app's frame. Streamlit Cloud's page answered that write with a
+        # second history entry, and Back needed two presses. The address bar
+        # now follows the frame through src/ui/host_history.py, so only a
+        # value the URL spells differently (lower case, stray characters) is
+        # written back, in its clean form.
         if st.session_state.get("_stock_url_synced") != requested:
-            st.query_params["stock"] = requested
+            if st.query_params.get("stock") != requested:
+                st.query_params["stock"] = requested
             st.session_state["_stock_url_synced"] = requested
 
         def _back() -> None:

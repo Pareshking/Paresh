@@ -169,7 +169,8 @@ The open items only. Each is typed in the session named.
    difference is the buffer) and every holding's rank equals the Screener's. The published R2 snapshot was not read;
    that check rides S111, which waits for the 1-5 Jan freeze parity and the March 2027 rebalance.
 6. **Approvals closed 12 Dec** (owner, 12 Dec: "close the 25"; "C08-041 and C08-047 OK"): every item below that was decided by benchmark or by rule and built is confirmed by the owner. A new "owner to confirm" item starts a new list here.
-   - **S264's five display choices of 3 Dec (14 Dec), owner to confirm.** Built on the branch, with tests:
+   - **S264's five display choices of 3 Dec (14 Dec), owner to confirm.** Merged as 3aaf840 (#845); main's Production QA 49226231653
+     green (served 3aaf840, precompute hit, 0 failures). With tests:
      - C06-030, by count: the Score to three places on the Screener and the stock page alike (`formats.SCORE_PLACES`). At two
        places, 8 of the 750's top 40 on 11 Dec showed the same Score as a neighbour ranked apart; at three, 1. The other way:
        two everywhere (the stock page would lose a place).
@@ -340,7 +341,7 @@ feature rows wait until after launch.
    the shared price load.
 4. **S197 and S198:** S197 (a) done (#806, 1,000 names on every date); S198 (a) passed 6 Dec; S198 (c) built (#806);
    S198 (e) PR 2 and PR 3 merged 8 Dec (#824); PR 1 is this stream's item 2.
-5. The site audit's open findings (TODO S236): F8, F15, F16, F17's Configuration margin. Then the S237 pages not yet done.
+5. The site audit's open findings (TODO S236): F15; F16's live check after its deploy (fixed 14 Dec). Then the S237 pages not yet done.
 6. The owner's Streamlit log after 2 Dec (S232).
 
 ## Found, not fixed (recorded so it is not rediscovered)

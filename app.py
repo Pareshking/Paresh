@@ -164,7 +164,7 @@ with app_import_guard():
         render_header_kpi_bar,
     )
     from src.ui import page_kit as kit
-    from src.ui import risk_settings, system_param, watchlist_store
+    from src.ui import host_history, risk_settings, system_param, watchlist_store
     from src.ui.theme import inject_custom_css
     from src.ui.widget_state import resolve
     from src.ui.views.backtest_view import render_backtest_view
@@ -1503,6 +1503,9 @@ render_header_kpi_bar(
 # The reader's watchlist lives in their browser; bring it into the session
 # before any page reads it (src/ui/watchlist_store.py).
 watchlist_store.sync()
+# On paresh.streamlit.app, one Back press per step and an address bar that
+# follows the page (S236 F16, src/ui/host_history.py).
+host_history.mount()
 
 
 _nav.run()
