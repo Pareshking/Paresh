@@ -328,7 +328,7 @@ feature rows wait until after launch.
 **This stream, in order** (owner, 7 Dec: "launch list only"):
 1. The dated checks above: S279's manifest (done 13 Dec: 1,230 of 1,233 ranked fetched), S287's unattended
    retention under the 250 cap (done 13 Dec: 105 deleted, audit PASS; #612 to close), S137's 2027 holidays (15 Dec).
-2. S198 (e) PR 1 with S226 (the band on NSE's closes, Portfolio's exposure on NSE's sector): opened 14 Dec; read its first
+2. S198 (e) PR 1 with S226 (the band on NSE's closes, Portfolio's exposure on NSE's sector): merged 14 Dec (#844, e882303); read its first
    night (15 Dec), then rehearsal 1 (~18 Dec), whose Ultra Nano frame must print "Screener's weekly stretch filled".
 3. S246: ticked when the index step dispatches `nse_indices.yml` on a missed night (S248 is done).
 4. S298 done 14 Dec: TODO.md 38 KB; the long rows' full text is in `docs/archive/TODO_NOTES_2026-12.md`.
