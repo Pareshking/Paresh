@@ -1,9 +1,140 @@
 {
- "fetched_at_utc": "2026-12-13T16:42:03+00:00",
+ "fetched_at_utc": "2026-12-14T18:00:01+00:00",
  "new": {
   "symbolchange.csv": [],
   "namechange.csv": [],
-  "equity_l.csv": [],
+  "equity_l.csv": [
+   {
+    "SYMBOL": "BGLOBAL",
+    "NAME OF COMPANY": "Bharatiya Global Infomedia Limited",
+    "SERIES": "BZ",
+    "DATE OF LISTING": "28-JUL-2011",
+    "PAID UP VALUE": "10",
+    "MARKET LOT": "1",
+    "ISIN NUMBER": "INE224M01013",
+    "FACE VALUE": "10"
+   },
+   {
+    "SYMBOL": "CEREBRAINT",
+    "NAME OF COMPANY": "Cerebra Integrated Technologies Limited",
+    "SERIES": "BZ",
+    "DATE OF LISTING": "26-JUN-2013",
+    "PAID UP VALUE": "10",
+    "MARKET LOT": "1",
+    "ISIN NUMBER": "INE345B01019",
+    "FACE VALUE": "10"
+   },
+   {
+    "SYMBOL": "CMICABLES",
+    "NAME OF COMPANY": "CMI Limited",
+    "SERIES": "BZ",
+    "DATE OF LISTING": "29-NOV-2016",
+    "PAID UP VALUE": "10",
+    "MARKET LOT": "1",
+    "ISIN NUMBER": "INE981B01011",
+    "FACE VALUE": "10"
+   },
+   {
+    "SYMBOL": "EDUCOMP",
+    "NAME OF COMPANY": "Educomp Solutions Limited",
+    "SERIES": "BZ",
+    "DATE OF LISTING": "13-JAN-2006",
+    "PAID UP VALUE": "2",
+    "MARKET LOT": "1",
+    "ISIN NUMBER": "INE216H01027",
+    "FACE VALUE": "2"
+   },
+   {
+    "SYMBOL": "GUJVICTORY",
+    "NAME OF COMPANY": "Gujarat Victory Forgings Limited",
+    "SERIES": "EQ",
+    "DATE OF LISTING": "14-DEC-2026",
+    "PAID UP VALUE": "10",
+    "MARKET LOT": "1",
+    "ISIN NUMBER": "INE2CH301028",
+    "FACE VALUE": "10"
+   },
+   {
+    "SYMBOL": "LASA",
+    "NAME OF COMPANY": "Lasa Supergenerics Limited",
+    "SERIES": "BE",
+    "DATE OF LISTING": "21-SEP-2017",
+    "PAID UP VALUE": "10",
+    "MARKET LOT": "1",
+    "ISIN NUMBER": "INE670X01014",
+    "FACE VALUE": "10"
+   },
+   {
+    "SYMBOL": "NAGAFERT",
+    "NAME OF COMPANY": "Nagarjuna Fertilizers and Chemicals Limited",
+    "SERIES": "BZ",
+    "DATE OF LISTING": "15-JUN-2016",
+    "PAID UP VALUE": "1",
+    "MARKET LOT": "1",
+    "ISIN NUMBER": "INE454M01024",
+    "FACE VALUE": "1"
+   },
+   {
+    "SYMBOL": "RAJVIR",
+    "NAME OF COMPANY": "Rajvir Industries Limited",
+    "SERIES": "BZ",
+    "DATE OF LISTING": "20-SEP-2005",
+    "PAID UP VALUE": "10",
+    "MARKET LOT": "1",
+    "ISIN NUMBER": "INE011H01014",
+    "FACE VALUE": "10"
+   },
+   {
+    "SYMBOL": "SELMC",
+    "NAME OF COMPANY": "SEL Manufacturing Company Limited",
+    "SERIES": "BE",
+    "DATE OF LISTING": "26-OCT-2021",
+    "PAID UP VALUE": "10",
+    "MARKET LOT": "1",
+    "ISIN NUMBER": "INE105I01020",
+    "FACE VALUE": "10"
+   },
+   {
+    "SYMBOL": "SKIL",
+    "NAME OF COMPANY": "SKIL Infrastructure Limited",
+    "SERIES": "BZ",
+    "DATE OF LISTING": "09-OCT-1996",
+    "PAID UP VALUE": "10",
+    "MARKET LOT": "1",
+    "ISIN NUMBER": "INE429F01012",
+    "FACE VALUE": "10"
+   },
+   {
+    "SYMBOL": "TANFACIND",
+    "NAME OF COMPANY": "Tanfac Industries Limited",
+    "SERIES": "EQ",
+    "DATE OF LISTING": "15-DEC-2026",
+    "PAID UP VALUE": "5",
+    "MARKET LOT": "1",
+    "ISIN NUMBER": "INE639B01023",
+    "FACE VALUE": "5"
+   },
+   {
+    "SYMBOL": "UNIVAFOODS",
+    "NAME OF COMPANY": "Univa Foods Limited",
+    "SERIES": "BE",
+    "DATE OF LISTING": "03-APR-1996",
+    "PAID UP VALUE": "10",
+    "MARKET LOT": "1",
+    "ISIN NUMBER": "INE275F01019",
+    "FACE VALUE": "10"
+   },
+   {
+    "SYMBOL": "WARDINMOBI",
+    "NAME OF COMPANY": "Wardwizard Innovations & Mobility Limited",
+    "SERIES": "BZ",
+    "DATE OF LISTING": "17-AUG-2026",
+    "PAID UP VALUE": "1",
+    "MARKET LOT": "1",
+    "ISIN NUMBER": "INE945P01024",
+    "FACE VALUE": "1"
+   }
+  ],
   "corporate_actions": []
  },
  "touching_members": {}
