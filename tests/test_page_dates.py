@@ -300,3 +300,19 @@ def test_the_swaps_span_names_trade_months_on_actions_only():
     assert [f["shown"] for f in elsewhere["findings"]] == ["to Oct 2026"]
     data_end = _judge([_page("Prices to Oct 2026.", url="http://x/actions")])[0]
     assert [f["shown"] for f in data_end["findings"]] == ["to Oct 2026"]
+
+
+@needs_node
+def test_the_guides_window_rule_period_is_not_a_data_end_from_january():
+    """Rehearsal 1, 2 Jan 2027: the Guide's "the track record's months to December 2026 were ranked that way" names a
+    rule period (S211), and once December is behind the session the audit read it as a figure ending early. Only that
+    sentence on the Guide is excused."""
+    line = ("Until 5 Dec 2026 a window opened on the first session on or after the date; the track record's months to "
+            "December 2026 were ranked that way and keep it.")
+    jan = {"url": "http://x/guide", "raw": "Prices · closes of 1 Jan\n" + line + "\nData to 1 Jan 2027 · NSE"}
+    elsewhere = {"url": "http://x/", "raw": "Prices · closes of 1 Jan\n" + line + "\nData to 1 Jan 2027 · NSE"}
+    data_end = {"url": "http://x/guide", "raw": "Prices · closes of 1 Jan\nPrices to December 2026.\nData to 1 Jan 2027 · NSE"}
+    on_guide, on_dash, plain = _judge([jan, elsewhere, data_end])
+    assert on_guide["findings"] == [] and [a["todo"] for a in on_guide["allowed"]] == ["S211"]
+    assert [f["shown"] for f in on_dash["findings"]] == ["to December 2026"]
+    assert [f["shown"] for f in plain["findings"]] == ["to December 2026"]

@@ -489,3 +489,15 @@ def test_a_holding_off_the_list_keeps_its_sector_on_actions_and_the_dashboard(mo
     got = dashboard_home_view.book_industry(pd.Series(["KEEP", "LEFT", "NONE"]), industry, tracker)
     assert list(got) == ["Textiles", "Capital Goods", "–"]
     assert list(dashboard_home_view.book_industry(pd.Series(["KEEP", "LEFT"]), industry, None)) == ["Textiles", "–"]
+
+
+def test_other_systems_rankings_leave_out_combined_from_january():
+    """Rehearsal 1, 2 Jan: a stock page offered "See it in Combined →", which opens the 750 once Combined has ended,
+    and an unranked stock read "Ranks 12 in Combined", a ranking no page shows."""
+    order = (SYSTEM_750, SYSTEM_NANO, SYSTEM_1000, SYSTEM_COMBINED)
+    assert systems.others_running(SYSTEM_750, order, date(2026, 12, 31)) == [SYSTEM_NANO, SYSTEM_1000, SYSTEM_COMBINED]
+    assert systems.others_running(SYSTEM_750, order, date(2027, 1, 1)) == [SYSTEM_NANO, SYSTEM_1000]
+    assert systems.others_running(SYSTEM_NANO, order, date(2027, 1, 2)) == [SYSTEM_750, SYSTEM_1000]
+    src = open("app.py", encoding="utf-8").read()
+    body = src[src.index("def _other_rankings"):src.index("def _page_watchlist")]
+    assert "others_running(system, (SYSTEM_750, SYSTEM_NANO, SYSTEM_1000, SYSTEM_COMBINED))" in body

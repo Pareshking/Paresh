@@ -84,6 +84,10 @@ failures). #848 carried the S303 F2 fix below, the S278 rehearsal 1 prep and the
   (screener_sync 49417374463). The new store holds all 470 of January's names with a 14 Dec close; the weekly fill holds the band
   (815 stocks). 14 Dec caps list 474; GUJVICTORY, new, is fetched on the 15 Dec night (read 16 Dec).
 - S287 done (#612 closed on retention 49140909401's recovery; #679 quiet since 6 Dec).
+- S278 rehearsal 1, brought forward to 15 Dec (the 15 Dec store; 30 Dec to 2 Jan in sandboxes, nothing published): the freeze
+  of all twelve ledgers and every replay passed; twelve faults fixed with tests in one PR, among them the gate's gap (S185,
+  owner to confirm) and three CI checks that would have gone red in January. Combined's December Actions is S305 (item 8
+  below). Write-up: `docs/archive/S278_REHEARSAL_1_2026-12-15.md`.
 - The 14 Dec night: the Screener sync's own slot never started; the 23:14 UTC catch-up started it and prices went live ~05:47
   IST. QA 49371149453 (19:19 UTC) failed only on "Late: Market caps · 11 Dec" (#847); GitHub's timer, no dispatch (S252).
 

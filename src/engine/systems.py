@@ -81,6 +81,12 @@ def retired(system: str, today=None) -> bool:
     return pd.Period(pd.Timestamp(today), freq="M") > last
 
 
+def others_running(system: str, order: tuple[str, ...], today=None) -> list[str]:
+    """The systems in `order` other than `system` whose record still runs. A stock page's "See it in Combined →"
+    landed on the 750 from 1 Jan 2027, and "Ranks 12 in Combined" named a ranking no page shows (S278 rehearsal 1)."""
+    return [s for s in order if s != system and not retired(s, today)]
+
+
 def retired_line(system: str) -> str:
     """The one line a page shows when the address asks for a system that has ended (S198 (e) D4)."""
     return (f"{SYSTEM_NAMES[system]} ended with {last_month(system):%B %Y}; its record stays on Portfolio. "
