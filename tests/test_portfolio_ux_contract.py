@@ -451,3 +451,32 @@ def test_a_table_may_wrap_its_prose_and_put_a_note_under_its_label():
     assert tall_h > plain_h, "the frame grows with the wrapped rows, so none hides behind a scroll"
     plain = __import__("urllib.parse", fromlist=["unquote"]).unquote(str(plain_src))
     assert "cell-note" not in plain.split("<tbody")[1] and "td-wrap" not in plain.split("<tbody")[1]
+
+
+def test_no_link_to_the_systems_section_while_it_is_hidden():
+    # S286 (owner, 6 Dec: "OK"): "Systems side by side" is hidden from a month's first session until every system's
+    # month before is frozen. Rehearsal 1 (15 Dec, the 1 Jan sandbox before the freeze) found its link still in the
+    # header, leading nowhere. The link goes with the section, and comes back with it.
+    hidden = html_of(pp.header(_page(systems=[])))
+    assert 'href="#pf-sys"' not in hidden and "Systems side by side" not in hidden
+    assert 'href="#pf-book"' in hidden and 'href="#pf-trades"' in hidden
+    shown = html_of(pp.header(_page(systems=[("common", "1 Oct", 2), ("Nifty 750", "this book", 1.0, 2.0, 3.0, "1 Jan 2026"),
+                                             ("Nifty Total Market", "", 0.5, 1.0, None, "")])))
+    assert 'href="#pf-sys"' in shown and "Systems side by side" in shown
+
+
+def test_the_risk_windows_table_fits_a_phone():
+    # Rehearsal 1 (15 Dec, the 31 Dec sandbox): with a year of the book (the 750 from 31 Dec 2026) the risk section
+    # becomes a six-column table, and at 412 px "Since 1 Jan 2026" took three lines and the table ran 31 px past its
+    # box; Full Validation's layout audit fails on a row label of three lines. It follows the growth chart, so it is
+    # drawn outside the section's own block and the `.pf-sec .dh-tab` rules never reach it: it carries its own class.
+    # Measured at 412 px with this rule: the table 380 px in a 380 px box, the label on two lines.
+    src = inspect.getsource(pp.section_equity)
+    assert '<table class="dh-tab dh-tab-s pf-wins"><thead><tr><th scope="col">Window</th>' in src
+    rule = re.search(r"@media \(max-width:640px\)\{(\.dh-tab\.dh-tab-s\.pf-wins[^\n]*)\}\n", pp.PF_CSS)
+    assert rule, "the phone rule for the risk windows table"
+    body = rule.group(1)
+    # Three classes, so it outranks `.dh-tab-s th,.dh-tab-s td` (one class) and `.dh-num`'s nowrap on the heads.
+    assert ".dh-tab.dh-tab-s.pf-wins th,.dh-tab.dh-tab-s.pf-wins td{padding:6px 6px 6px 0}" in body
+    assert ".dh-tab.dh-tab-s.pf-wins th[scope=row]{min-width:5.6em}" in body
+    assert ".dh-tab.dh-tab-s.pf-wins thead th{white-space:normal;vertical-align:bottom}" in body

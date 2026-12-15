@@ -1356,9 +1356,9 @@ def _other_rankings() -> dict:
     # last row of a different frame (S264 C01-002).
     as_of = pipeline.ranking_as_of(adj_close) if adj_close is not None and len(adj_close.index) else ""
     out = {}
-    for other in (SYSTEM_750, SYSTEM_NANO, SYSTEM_1000, SYSTEM_COMBINED):
-        if other == system:
-            continue
+    # A system that has ended is left out: its address opens the 750 (S198 (e) D4).
+    from src.engine.systems import others_running
+    for other in others_running(system, (SYSTEM_750, SYSTEM_NANO, SYSTEM_1000, SYSTEM_COMBINED)):
         frame, published = _fetch_ranking_snapshot(other)
         if frame is not None and str((published or {}).get("price_as_of") or "") == as_of:
             out[SYSTEM_NAMES[other]] = frame

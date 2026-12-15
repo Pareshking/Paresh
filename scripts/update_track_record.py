@@ -223,47 +223,91 @@ def _bundle_bytes(system: str, month: str, archive_dir: str | None) -> bytes:
     return freeze_bundle.fetch(system, month)
 
 
+def _books_formed_then(result: dict, pinned: dict, added: list[str], *, system: str, archive_dir: str | None,
+                       prior: dict | None = None, aliases: dict | None = None, fetch=None,
+                       strict: bool = True) -> str | None:
+    """None when each book the new months are struck on that is not stored is the book formed at the time, else why.
+
+    The book formed at the time is the one the month before's bundle forms when replayed (its live book, formed
+    at the signal before that freeze): the book the pages showed and the model book bought. Names and weights
+    must agree (`freeze_bundle.book_moves`), each read under today's tickers (`aliases`).
+
+    strict (a drift is being cleared, owner 10 Dec 2026: "Stop if new book moves"): a month with nothing to
+    compare with stops the freeze. Not strict (no drift; rehearsal 1, 15 Dec 2026, owner to confirm): a moved
+    book still stops it, but a month whose every book is stored, a month before struck in the same run, or a
+    month before frozen with no bundle or not in the record at all (`prior`, the ledger's months before this
+    run) has nothing to compare with, and is said, not refused, as before. A bundle that should exist and cannot
+    be read or replayed stops it, except in a rehearsal (`archive_dir`), which has no R2 and so cannot hold the
+    real bundles: there an unread bundle is said, not refused (a bundle read that does not replay still stops it).
+    """
+    tradebook = result.get("tradebook")
+    today = freeze_bundle.held_books(result)
+    # The pins are keyed "YYYY-MM-DD" and the tradebook's starts are Timestamps: read both as days (a Timestamp
+    # is never in a dict of strings, so until 15 Dec every stored period was compared as well).
+    stored_days = {f"{pd.Timestamp(start):%Y-%m-%d}" for start in (pinned or {})}
+    for month in sorted(added):
+        before = str(pd.Period(month, freq="M") - 1)
+        books = sorted({f"{rebalance_calendar.fill_book(pd.Timestamp(r['Period Start'])):%Y-%m}"
+                        for r in freeze_bundle.month_book(tradebook, month)
+                        if f"{pd.Timestamp(r['Period Start']):%Y-%m-%d}" not in stored_days})
+        why = None
+        if not books:
+            why = f"{month}: today's run holds no book of it to compare with the one formed then"
+        elif before in added:
+            why = f"{month}: {before} is struck in the same run, so no bundle holds the book formed then"
+        elif not strict and before not in (prior or {}):
+            why = f"{month}: {before} is not in this record, so no freeze formed the book"
+        elif not strict and not ((prior or {}).get(before) or {}).get("freeze_revision"):
+            why = f"{month}: {before} was frozen with no bundle, so the book formed then is not known"
+        if why:
+            if strict:
+                return why
+            print(f"→ {why}; not compared")
+            continue
+        try:
+            data = (fetch or _bundle_bytes)(system, before, archive_dir)
+        except Exception as exc:  # noqa: BLE001 - any failure means the book formed then is not known
+            if archive_dir and not strict:
+                print(f"→ {month}: this rehearsal holds no {before} bundle ({type(exc).__name__}); not compared")
+                continue
+            return f"{month}: the {before} bundle was not replayed ({type(exc).__name__}: {exc})"
+        try:
+            bundle = freeze_bundle.read(data)
+            got = freeze_bundle.replay(bundle)
+        except Exception as exc:  # noqa: BLE001 - any failure means the book formed then is not known
+            return f"{month}: the {before} bundle was not replayed ({type(exc).__name__}: {exc})"
+        want = bundle["meta"]["results"]
+        if any((got[n] is None) != (want.get(n) is None)
+               or (got[n] is not None and abs(got[n] - want[n]) > 1e-12) for n in ("strategy", "benchmark")):
+            return f"{month}: the {before} bundle does not replay its own month, so its books are not known"
+        for key in books:
+            moves = freeze_bundle.book_moves(today.get(key), got["books"].get(key), aliases=aliases)
+            if key not in today or key not in got["books"] or moves:
+                return (f"{month}: the {key} book moved since {before}'s freeze formed it ("
+                        + (", ".join(moves[:10]) if moves else "not formed by both runs") + ")")
+            print(f"→ {month}: the {key} book is the one {before}'s freeze formed ({len(today[key])} names)")
+    return None
+
+
 def _new_book_gate(refusal: str, parity: dict, result: dict, pinned: dict, added: list[str], *,
-                   system: str, archive_dir: str | None, fetch=None) -> str | None:
+                   system: str, archive_dir: str | None, fetch=None, aliases: dict | None = None) -> str | None:
     """None when every red month may be struck past, else the refusal, with why (S185 phase 2).
 
     Owner, 10 Dec 2026: "Stop if new book moves". A drift in a month whose own book is not stored (the 750's
     January to September 2026) is listed, and the new month is struck, when each book it is struck on that is not
-    stored is the book formed at the time: the one the month before's bundle forms when replayed (its live book,
-    formed at the signal before the freeze). A bundle that is missing, or that does not replay its own month to
-    the last digit, says nothing about the book formed then, so the freeze stops, as it did before.
+    stored is the book formed at the time (`_books_formed_then`, strict). A bundle that is missing, or that does
+    not replay its own month to the last digit, says nothing about the book formed then, so the freeze stops,
+    as it did before.
     """
-    tradebook = result.get("tradebook")
     # A month with its own book stored (October 2026 on for the 750, every month of the other systems).
     stored = {f"{rebalance_calendar.fill_book(pd.Timestamp(start)):%Y-%m}" for start in (pinned or {})}
     drifted = drift_a_new_book_can_clear(parity, stored)
     if drifted is None:
         return refusal
-    today = freeze_bundle.held_books(result)
-    for month in sorted(added):
-        before = str(pd.Period(month, freq="M") - 1)
-        books = sorted({f"{rebalance_calendar.fill_book(pd.Timestamp(r['Period Start'])):%Y-%m}"
-                        for r in freeze_bundle.month_book(tradebook, month)
-                        if r["Period Start"] not in (pinned or {})})
-        if not books:
-            return f"{refusal}; {month}: today's run holds no book of it to compare with the one formed then"
-        if before in added:
-            return f"{refusal}; {month}: {before} is struck in the same run, so no bundle holds the book formed then"
-        try:
-            bundle = freeze_bundle.read((fetch or _bundle_bytes)(system, before, archive_dir))
-            got = freeze_bundle.replay(bundle)
-        except Exception as exc:  # noqa: BLE001 - any failure means the book formed then is not known
-            return f"{refusal}; {month}: the {before} bundle was not replayed ({type(exc).__name__}: {exc})"
-        want = bundle["meta"]["results"]
-        if any((got[n] is None) != (want.get(n) is None)
-               or (got[n] is not None and abs(got[n] - want[n]) > 1e-12) for n in ("strategy", "benchmark")):
-            return f"{refusal}; {month}: the {before} bundle does not replay its own month, so its books are not known"
-        for key in books:
-            moves = freeze_bundle.book_moves(today.get(key), got["books"].get(key))
-            if key not in today or key not in got["books"] or moves:
-                return (f"{refusal}; {month}: the {key} book moved since {before}'s freeze formed it ("
-                        + (", ".join(moves[:10]) if moves else "not formed by both runs") + ")")
-            print(f"→ {month}: the {key} book is the one {before}'s freeze formed ({len(today[key])} names)")
+    why = _books_formed_then(result, pinned, added, system=system, archive_dir=archive_dir, aliases=aliases,
+                             fetch=fetch, strict=True)
+    if why:
+        return f"{refusal}; {why}"
     print(f"→ drift listed, not refused (S185 phase 2, owner 10 Dec 2026: \"Stop if new book moves\"): "
           f"{', '.join(drifted)}; no book {', '.join(sorted(added))} is struck on has moved")
     return None
@@ -472,7 +516,8 @@ def main() -> int:
     # inception. A --force rebuild re-strikes its months from the rule, so it takes no pin.
     try:
         pinned = {} if args.force else freeze_bundle.pins(
-            freeze_bundle.load_books(books_path).get(freeze_bundle.system_key(ledger_file)))
+            freeze_bundle.load_books(books_path).get(freeze_bundle.system_key(ledger_file)),
+            (membership or {}).get("aliases"))
     except ValueError as exc:
         print(f"✗ refusing to freeze: {exc}")
         return 1
@@ -566,9 +611,17 @@ def main() -> int:
     # on 3 Nov with September already drifting here, on a Screener store that
     # carried BSE closes (S89). A --force rebuild is the deliberate exception.
     refusal = pin_refusal or freeze_refusal(parity)
+    aliases = (membership or {}).get("aliases")
     if refusal and not pin_refusal and added and not args.force:
-        refusal = _new_book_gate(refusal, parity, result, pinned, added,
+        refusal = _new_book_gate(refusal, parity, result, pinned, added, aliases=aliases,
                                  system=freeze_bundle.system_key(ledger_file), archive_dir=args.archive_dir)
+    elif not refusal and added and not args.force:
+        # No drift: the new book must still be the one formed at the time (rehearsal 1, 15 Dec 2026: a book
+        # moved by a restated close inside its lookback was struck, as no month drifted; owner to confirm).
+        moved = _books_formed_then(result, pinned, added, system=freeze_bundle.system_key(ledger_file),
+                                   archive_dir=args.archive_dir, prior=prior_months, aliases=aliases, strict=False)
+        if moved:
+            refusal = f"the new book is not the one formed at the time ({moved})"
     if refusal and added and not args.force:
         print(f"✗ refusing to freeze {', '.join(added)}: {refusal}")
         return 1

@@ -70,6 +70,10 @@ export const ALLOW = [
     why: 'not a figure: the months of the trades the swaps line measures; the last is the last rebalance, which fills on '
       + 'a month\u2019s last session (S245), so from the next session to the next fill the span ends in the month before '
       + '(rehearsal 0, 2 Jan 2027: "Jan 2026 to Dec 2026"); each trade is measured to the session' },
+  { where: /\/guide/, re: /track record.s months to\s+December 2026 were ranked that way/, todo: 'S211',
+    why: 'not a figure: a rule period, not a data end; windows opened on the first session on or after the date until '
+      + '5 Dec 2026 (S211) and the record\u2019s months to December 2026 keep that rule; from 1 Jan 2027 the month is behind '
+      + 'the session (rehearsal 1, 2 Jan 2027), as the Backtest\u2019s "the record\u2019s rule to Oct 2026"' },
   { where: /\/(portfolio|track-record)/, re: /were worked out from the rules on \d{1,2} \w+ 20\d\d/, todo: 'S164',
     why: 'not a figure: which months of the record were replayed and which recorded live (/track-record, the old ' +
       'address, draws the Portfolio page)' },

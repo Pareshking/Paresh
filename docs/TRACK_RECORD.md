@@ -412,6 +412,20 @@ pages "Pin pages too".
   - the bundle is missing;
   - the bundle does not replay its own month to 1e-12;
   - the month before is struck in the same run.
+- **The gate with no drift** (rehearsal 1, 15 Dec 2026; decided by the owner's rule, owner to confirm). A
+  restated close inside a new book's ~12-month lookback can move the book without moving any stored month.
+  Then nothing drifts, the gate above never ran, and the moved book was struck (rehearsal trial "moveclean":
+  ABDL's closes before 1 Nov raised 1.5x, December frozen on a book November's freeze never formed). The same
+  comparison now runs with no drift (`_books_formed_then`, not strict), and a moved book stops the freeze; so
+  does a bundle the ledger names (`freeze_revision`) that cannot be read or replayed. It says, and does not
+  stop, when there is nothing to compare with: every book of the month is stored, the month before was frozen
+  with no bundle (before S185, or `--no-archive`), or the month before is struck in the same run (a missed
+  freeze caught up). Both books are read under today's tickers (`book_moves(aliases=...)`), so a stock renamed
+  since the bundle was built is one name. A `--force` rebuild compares nothing. A rehearsal (`--archive-dir`)
+  has no R2: a bundle it cannot read is said, not refused, unless a drift is being cleared. A held stock's
+  weight drifts with its closes, so a restated close of a held stock is a moved book. The same trial now stops
+  ("the 2026-12 book moved since 2026-11's freeze formed it (INDHOTEL in, ABDL out)"); with no price moved it
+  says "the 2026-12 book is the one 2026-11's freeze formed (20 names)" and freezes.
 - **Measured 10 Dec** (local, nothing written to `data/`):
   - The pages: the 750, the Nifty 1000 and Combined are unchanged. Nano's October book holds RPEL, which the
     record held. The pages had picked RATNAVEER: before the 30 Nov signal a score reads the whole price frame,

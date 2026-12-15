@@ -177,10 +177,15 @@ def test_the_backtest_reference_reads_the_long_file_as_the_last_sunday_run_did()
 
 def test_the_night_runs_the_daily_syncs_writers_in_order():
     labels = [s[0] for s in rj.night_steps(False)]
-    assert labels == ["nano list", "precompute 750", "precompute nano, combined, 1000",
+    assert labels == ["nano list", "precompute 750", "precompute nano, combined, 1000", "former-member prices",
                       "breadth, signal tests, qualified now"]
+    # As .github/workflows/daily_sync.yml runs it, after the list (rehearsal 1, 15 Dec: without it the 31 Dec pages
+    # had no prices for the names the Ultra Nano list drops, and read Nano's December as +2.8% against +3.96%).
+    assert rj.night_steps(False)[3][1] == ["scripts/sync_former_member_prices.py", "--only-if-out-of-date"]
+    sync = (Path(rj.ROOT) / ".github/workflows/daily_sync.yml").read_text(encoding="utf-8")
+    assert sync.index("build_extra_universe.py") < sync.index("sync_former_member_prices.py --only-if-out-of-date")
     full = rj.night_steps(True, Path("/c/ref.parquet"))
-    assert [s[0] for s in full][4:] == ["momentum's record", "backtest reference"]
+    assert [s[0] for s in full][5:] == ["momentum's record", "backtest reference"]
     assert full[-1][1] == ["scripts/build_backtest_reference.py", "--long", "/c/ref.parquet"]
     assert "fetch_market_caps" in rj.PRECOMPUTE_750 and "_precompute_rankings" in rj.PRECOMPUTE_750
 
@@ -392,3 +397,62 @@ def test_the_books_step_is_python_that_reads_the_sandbox_it_runs_in():
     ast.parse(rj.BOOKS)
     assert "serve/screener_prices.parquet" in rj.BOOKS and "current_book(" in rj.BOOKS
     assert "book_series(" in rj.BOOKS  # Portfolio's whole shares: the whole-share change shows there only
+
+
+def _git(cwd, *args):
+    subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args], cwd=cwd, check=True,
+                   capture_output=True)
+
+
+def test_an_off_copy_carries_the_code_the_sandbox_changed_and_not_its_data(tmp_path):
+    """15 Dec: `off` built its copy from the commit alone, so every off run silently ran without the fixes the
+    rehearsal was trying (the pins' rename fix: Nano's off books read 'stored books not held')."""
+    sbx, dest = tmp_path / "sbx", tmp_path / "dest"
+    for d in (sbx / "src", sbx / "data", sbx / "serve"):
+        d.mkdir(parents=True)
+    (sbx / "src" / "a.py").write_text("A = 1\n")
+    (sbx / "src" / "b.py").write_text("B = 1\n")
+    (sbx / "data" / "x.csv").write_text("x\n1\n")
+    _git(sbx, "init", "-q")
+    _git(sbx, "add", "-A")
+    _git(sbx, "commit", "-q", "-m", "c")
+    shutil.copytree(sbx, dest, ignore=shutil.ignore_patterns(".git"))
+    (sbx / "src" / "a.py").write_text("A = 2\n")  # a fix being rehearsed
+    (sbx / "src" / "b.py").unlink()
+    (sbx / "src" / "new.py").write_text("N = 1\n")
+    (sbx / "data" / "x.csv").write_text("x\n2\n")  # data/ is copied whole by off, not here
+    (sbx / "serve" / "r.parquet").write_text("r")
+    (sbx / rj.MARKER).write_text("sandbox\n")
+    carried = rj.carry_code(sbx, dest)
+    assert carried == ["src/a.py", "src/new.py", "src/b.py (deleted)"]
+    assert (dest / "src" / "a.py").read_text() == "A = 2\n"
+    assert (dest / "src" / "new.py").exists() and not (dest / "src" / "b.py").exists()
+    assert (dest / "data" / "x.csv").read_text() == "x\n1\n"
+    assert not (dest / "serve" / "r.parquet").exists() and not (dest / rj.MARKER).exists()
+
+
+def test_backtest_requirement_16_reads_january_february_and_december():
+    """Rehearsal 1, 2 Jan: the Backtest's year table holds whole years only in January (2026 complete, January kept
+    out), so no "Jan–Feb"…"Jan–Nov" appeared and CI's requirement check failed from the first 2027 session. February's
+    one-month part year is "Jan", named in the heading ("2027, to Jan, was ahead"). Each state must pass the row's real
+    marker, and a page in mid-year whose part year is not named must still fail."""
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("node is not installed")
+    pages = {
+        "jan": "3 · year by year lead over the nifty 500 total market 2026 january so far, to 1 jan 2027, … "
+               "data to 31 dec 2026 · nse’s long price file, the last completed month",
+        "feb": "lead over the nifty 500 total market 2027, to jan, was ahead. 2027 jan data to 29 jan 2027 · nse’s long price file",
+        "dec": "lead over the nifty 500 total market 2026 jan–nov data to 30 nov 2026 · nse’s long price file",
+        "unnamed": "lead over the nifty 500 total market 2026 data to 30 nov 2026 · nse’s long price file",
+    }
+    doc = ROOT / "docs" / "BACKTEST_REQUIREMENTS.md"
+    js = (f"import {{ readFileSync }} from 'node:fs';\nimport * as m from '{(ROOT / 'scripts' / '_requirements.mjs').as_uri()}';\n"
+          f"const row = m.parseRows(readFileSync({json.dumps(str(doc))}, 'utf8')).find(r => r.n === '16');\n"
+          f"const pages = {json.dumps(pages)};\n"
+          "const out = {};\n"
+          "for (const [k, t] of Object.entries(pages)) out[k] = row.marker.split(' + ').every(p => p.split('|').some(a => m.seen(a, t)));\n"
+          "console.log(JSON.stringify(out));")
+    done = subprocess.run([node, "--input-type=module", "-e", js], capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr[-800:]
+    assert json.loads(done.stdout) == {"jan": True, "feb": True, "dec": True, "unnamed": False}

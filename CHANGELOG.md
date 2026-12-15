@@ -2,6 +2,12 @@
 
 
 ## 2026-12-15
+- Portfolio: on a month's first sessions, while "Systems side by side" waits for every system's month to be frozen, the header no longer shows a link to it (the link led nowhere). On a phone, the 750's risk-windows table fits its box: from 31 Dec its first row reads "Since 1 Jan 2026" and the table ran 31 px past the screen's edge (S278 rehearsal 1).
+- Track record: the monthly freeze stops when the book a new month is struck on is not the one the last freeze formed, even when no stored month's return has moved. A restated close can change a book without moving any month's figure, and the freeze used to strike the month on the changed book (rehearsal 1: December on a book with INDHOTEL for ABDL). A stock renamed since the last freeze counts as one name. Decided by the owner's 10 Dec rule ("Stop if new book moves"); owner to confirm (S185).
+- Nano Cap and Combined: from the 1 Jan freeze, the stored November book keeps being held on the pages. Two copies of it were stored under SHUKRAPHAR and its new ticker SHUKRAMED, read as two different books, and the pages would have gone back to re-forming past books; February's freeze would have refused both systems' January (S185).
+- Stock page: from 1 Jan 2027 a stock no longer reads "… and 14th of 1,198 in Combined" or offers "See it in Combined →".
+  Combined's record ends with December (S198 (e) D4) and that link opened the Nifty 750's page; the other rankings and their
+  links stay (S278 rehearsal 1).
 - paresh.streamlit.app: the first visitor after the night's new prices waits through one reload of the app's data, not two. When the app picked up the new prices it also switched to the new data pack at that visit's first read, and the next visit dropped every cached figure a second time (15 Dec: 25.7 s, then 17.3 s, against about 3 s on a warm page). The app now switches packs before it reads any data, so one drop covers both.
 
 ## 2026-12-14
