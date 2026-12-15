@@ -174,3 +174,35 @@ def test_app_py_drops_both_caches_on_a_replaced_pack():
     at = text.index("_app_pack_state.take_replaced()")
     assert "_drop_pack_caches([st.cache_data.clear, st.cache_resource.clear])" in text[at:at + 400]
     assert at > text.index("_drop_caches([st.cache_data.clear, st.cache_resource.clear])")
+    # 15 Dec 2026: a due switch is made before the flag is read, so a pull's own drop covers it.
+    assert text.index("_app_pack_state.refresh()") < at
+
+
+def test_a_pull_that_meets_a_new_pack_drops_the_caches_once_not_twice(tmp_path):
+    """15 Dec 2026: after the night's commit the first visitor waited 25.7 s (the pull's drop), then 17.3 s (a
+    second drop for the pack). A pull imports this module afresh, which resets its check time but keeps the held
+    pack, so the run's first read switched packs and the next run dropped every cache again."""
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data/benchmarks.csv").write_text("first\n")
+    first = ap.build(tmp_path, files=("data/benchmarks.csv",))
+    ap.refresh(FakeR2(first), force=True)
+    (tmp_path / "data/benchmarks.csv").write_text("second\n")
+    r2 = FakeR2(ap.build(tmp_path, files=("data/benchmarks.csv",)))
+
+    def pull():
+        ap._STATE["checked"] = 0.0                      # what the module's import does
+
+    # Before: the flag was read first and the switch came at the run's first read.
+    pull()
+    assert ap.take_replaced() is False                  # the pull run: one drop, for the revision
+    ap.refresh(r2)                                      # its first read switches the pack
+    assert ap.take_replaced() is True                   # the next run: a second drop
+
+    # Now: app.py refreshes, then reads the flag; the pull run's own drop covers the switch.
+    ap._STATE.update({"dir": None, "revision": None, "checked": 0.0, "files": {}})
+    ap.refresh(FakeR2(first), force=True)
+    pull()
+    ap.refresh(r2)
+    assert ap.take_replaced() is True                   # consumed in the pull run, which drops once anyway
+    ap.refresh(r2)                                      # the next run, within REFRESH_S
+    assert ap.take_replaced() is False

@@ -67,11 +67,25 @@ CLAUDE.md first. In addition:
   QA (#770, 3 Dec: Production QA dispatched by hand, run 47174321939). It happened again on #836 (11 Dec: QA
   dispatched by hand, run 48699594430), so the rule is now in CLAUDE.md's merge line too.
 
-## State at handover (11 Dec 2026 ~03:00 UTC)
+## State at handover (15 Dec 2026 ~03:00 UTC)
 
-**Main:** `12c7568` (#836); Production QA 48699594430 green on it (served 12c7568, precomputed ranking used, no failures;
-the new date check: market caps and all-time highs 10 Dec, as committed). No push run started on it: the squash body carried a
-`[skip ci]` from one commit's message (rule above). The PR's 9 checks ran on the same tree.
+**Main (code):** `7022a23` (#846), Production QA 49234362570 green; nightly data commits since. #837-#839, #841, #842, #844-#846
+merged 11-14 Dec, each with main's QA green (TODO rows S303, S304, S198, S264, S236). The 15 Dec batch PR carries the
+S303 F2 fix below, the S278 rehearsal 1 prep and the records of 13-15 Dec.
+
+**15 Dec morning reads:**
+- S304 B: the first nightly build ran and published (nse_long 49427604722, "Daily history built: 10.27 MB", as of 14 Dec); live
+  `daily_history_published: hit`. The times did not count: cold 25.7 s took the revision reload, and the warm read, 17.3 s,
+  came after a second drop ("new app pack").
+- That second drop is a fault in S303 F2 (11 Dec): a pull imports `app_pack` afresh (its check time reset, the held pack kept), so
+  the run's first read switched packs and set the flag, and the next run dropped every cache again. Fixed in the 15 Dec batch:
+  app.py calls `app_pack.refresh()` before `take_replaced()` (test in `tests/test_app_pack.py`). Next: a clean cold reading.
+- S198 (e) first night: NSE check judged 327, held 0; the fold took 315, the 6 too new to judge were fetched by the band
+  (screener_sync 49417374463). The new store holds all 470 of January's names with a 14 Dec close; the weekly fill holds the band
+  (815 stocks). 14 Dec caps list 474; GUJVICTORY, new, is fetched on the 15 Dec night (read 16 Dec).
+- S287 done (#612 closed on retention 49140909401's recovery; #679 quiet since 6 Dec).
+- The 14 Dec night: the Screener sync's own slot never started; the 23:14 UTC catch-up started it and prices went live ~05:47
+  IST. QA 49371149453 (19:19 UTC) failed only on "Late: Market caps · 11 Dec" (#847); GitHub's timer, no dispatch (S252).
 
 **Merged since 9 Dec 04:00 UTC:**
 - #827 docs cross-check; #828 S252 catch-up every 3 hours; #829 S292 shadow books B and E from January 2027 (S95 closed).
@@ -96,8 +110,8 @@ telemetry's last cache drop, printed by QA. **B (owner, 13 Dec: "Build it in the
 Sectors daily history is built by `nse_long_prices.yml` right after it publishes the long file, not by the daily sync (the long
 file gains the session after that sync, so a copy built there would never match), and published to R2 (merged in #842, a51672d;
 main's Production QA green); the app takes it only
-when every fingerprint matches. About 1.9 s of a cold visit locally; any `src/` change misses until the next night. Read the
-first nightly's "Daily history built" line and the live `daily_history_published` metric (TODO S304).
+when every fingerprint matches. About 1.9 s of a cold visit locally; any `src/` change misses until the next night. First
+night read 15 Dec (above).
 
 **S198 (e) PR 1 (14 Dec), with S226; merged as e882303 (#844), main's Production QA 49219024374 green (served e882303, precompute hit, 0 failures):** the Ultra Nano band's Screener prices go into the main store on the store's own
 dates, each stock checked against NSE's closes first (held out when more than 25% of 5+ sessions in 21 days are a paisa
@@ -105,8 +119,7 @@ or more off; it is asked again the next night); the band's own store is folded i
 the Ultra Nano frame's weekly-stretch fill would have been skipped whole (NSE's file held 62% of its sparse stocks,
 below the 95% bar), so the nightly weekly-fill file now carries the band too (`--with-band`; 99.5% on a local rebuild,
 today's ranked frame identical). S226: Portfolio's exposure and the kept 750 file read the labels each book was capped
-under. Read on the 15 Dec night: the screener sync's "NSE check (S198 e)" and fold lines, and the daily sync's
-weekly-fill rebuild with the band (TODO S198; DATA_CORRECTNESS, 14 Dec row).
+under. Read 15 Dec (above): all as designed.
 
 **Open PRs:** #607 (S187), parked by the owner.
 
@@ -303,6 +316,8 @@ The coordinating session's scheduled tasks. The nine of 2-8 Dec fired and are re
 | IST | What | Task |
 |---|---|---|
 | 15 Dec 11:07 | S137: NSE's 2027 holidays | `trig_018zRKdbJGUanNUj6Mon9Mqm` |
+| 16 Dec 07:37 | S304: a clean cold Sectors reading after the 15 Dec night's commit, with the S303 F2 fix live (one drop, not two); S198: GUJVICTORY in the store | `trig_018EaMf6fNZQ7PW6rwReYJS1` |
+| 17 Dec 10:07 | S252: measure the 3-hour catch-up's first 7 nights (S300 too) | `trig_01QEgPWwj5tiPviaU2RXv3qW` |
 | 24 Dec 10:07 | S278: code freeze, rehearsal 2, both nights' dispatch path dry-run (S264 session) | `trig_01AedwmvaVnfUqebdEYsJTkf` |
 | 30 Dec 22:35 | S278: the signal night: dispatch screener_sync (daily_sync follows), January list live by ~23:40 (S264 session; owner 5 Dec) | `trig_013tGKwz2BhbSotszDAKkkSz` |
 | 31 Dec 22:35 | S278: the launch night: the same dispatch, January's book filled at the 31 Dec close (S264 session) | `trig_012zpBJFKw7TFaqDMT6iphws` |

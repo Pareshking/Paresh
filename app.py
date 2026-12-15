@@ -219,8 +219,16 @@ if _revision_pulled or _memory_guard:
 # sector labels for a day), so both caches go, as on a revision pull: cache_resource holds the R2 price pointer
 # (screener_cache._current_pin, kept an hour), so the new night's prices are read at once, not up to an hour late.
 try:
+    from os import environ as _environ
+
     from src.loaders import app_pack as _app_pack_state
 
+    # A pack switch that is due happens here, before this run's loaders read. After a pull the module is imported
+    # afresh (its check time reset) while the held pack survives, so the switch used to happen at the run's first
+    # read and the next run dropped every cache a second time (15 Dec 2026: the first visitor after the night's
+    # commit waited 25.7 s, then 17.3 s). Now a pull's drop above covers it; between pulls it is dropped here.
+    if _environ.get(_app_pack_state.OFF_ENV) != "1":
+        _app_pack_state.refresh()
     if _app_pack_state.take_replaced() and not (_revision_pulled or _memory_guard):
         from src.core.memory import drop_caches_for_new_revision as _drop_pack_caches
 
