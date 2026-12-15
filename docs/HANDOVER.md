@@ -43,7 +43,7 @@ CLAUDE.md first. In addition:
 - **No hand dispatches (owner, 8 Dec 2026: "No manual sync please", "I just want to see how schedule jobs runs").** Start no
   workflow by hand; let GitHub's timers (and the catch-up's own dispatch) run, however late, and report what they did.
   The 30 and 31 Dec night dispatches the owner approved on 5 Dec (S278) stand unless the owner says otherwise.
-- **S-numbers:** check main and every open PR first. **Next free: S299.** The audit plan's branch calls itself S227,
+- **S-numbers:** check main and every open PR first. **Next free: S305.** The audit plan's branch calls itself S227,
   which is taken (SHUKRAPHAR).
 - **Tests:** run `python scripts/fetch_nse_closes.py` first, then `python -m pytest tests -q -n 4 --dist worksteal`,
   then `ruff check`. Run CI's page audits before opening a PR for a page change.
