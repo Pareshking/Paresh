@@ -69,16 +69,16 @@ CLAUDE.md first. In addition:
 
 ## State at handover (15 Dec 2026 ~03:00 UTC)
 
-**Main (code):** `7022a23` (#846), Production QA 49234362570 green; nightly data commits since. #837-#839, #841, #842, #844-#846
-merged 11-14 Dec, each with main's QA green (TODO rows S303, S304, S198, S264, S236). The 15 Dec batch PR carries the
-S303 F2 fix below, the S278 rehearsal 1 prep and the records of 13-15 Dec.
+**Main (code):** `316fd35` (#848, 15 Dec), Production QA 49448727461 green (served 316fd35, precomputed ranking hit, no
+failures). #848 carried the S303 F2 fix below, the S278 rehearsal 1 prep and the records of 13-15 Dec. #837-#839, #841, #842,
+#844-#846 merged 11-14 Dec, each with main's QA green (TODO rows S303, S304, S198, S264, S236).
 
 **15 Dec morning reads:**
 - S304 B: the first nightly build ran and published (nse_long 49427604722, "Daily history built: 10.27 MB", as of 14 Dec); live
   `daily_history_published: hit`. The times did not count: cold 25.7 s took the revision reload, and the warm read, 17.3 s,
   came after a second drop ("new app pack").
 - That second drop is a fault in S303 F2 (11 Dec): a pull imports `app_pack` afresh (its check time reset, the held pack kept), so
-  the run's first read switched packs and set the flag, and the next run dropped every cache again. Fixed in the 15 Dec batch:
+  the run's first read switched packs and set the flag, and the next run dropped every cache again. Fixed in #848 (316fd35):
   app.py calls `app_pack.refresh()` before `take_replaced()` (test in `tests/test_app_pack.py`). Next: a clean cold reading.
 - S198 (e) first night: NSE check judged 327, held 0; the fold took 315, the 6 too new to judge were fetched by the band
   (screener_sync 49417374463). The new store holds all 470 of January's names with a 14 Dec close; the weekly fill holds the band
