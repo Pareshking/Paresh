@@ -50,3 +50,39 @@ def test_a_pull_request_or_a_merge_crawls_three_systems():
 def test_the_crawler_names_the_combined_system():
     js = (ROOT / "scripts" / "link_crawl.mjs").read_text(encoding="utf-8")
     assert "['Combined', 'combined']" in js
+
+
+def test_the_crawl_knows_every_name_a_system_can_carry():
+    # "See it in <system> →" links change system on purpose; the crawl reads the system from the link's words. Nano is
+    # named after its newest list's rule, so from the 30 Dec 2026 list it reads "Ultra Nano Cap". Rehearsal 1 (15 Dec,
+    # the 30 Dec sandbox) found the crawl knew only "> ₹2,000 Cr" and called the link a lost ?sys=: CI would have
+    # gone red from the 30 Dec night.
+    from src.engine.extra_universe import NANO_TERMS, SYSTEM_NANO, SYSTEM_NAMES
+    js = (ROOT / "scripts" / "link_crawl.mjs").read_text(encoding="utf-8")
+    table = re.search(r"const SYS_NAMES = (\[.*?\]);\n", js).group(1)
+    pairs = dict(re.findall(r"\['([^']+)', (?:'([^']*)'|null)\]", table))
+    for key in SYSTEMS:
+        names = [t["name"] for t in NANO_TERMS.values()] if key == SYSTEM_NANO else [SYSTEM_NAMES[key]]
+        for name in names:
+            assert name in pairs, f"link_crawl.mjs does not know {name!r}"
+            assert (pairs[name] or "750") == key, f"{name!r} maps to {pairs[name]!r}, not {key!r}"
+
+
+def test_the_crawl_reads_the_line_a_system_that_has_ended_shows():
+    # From 1 Jan 2027 ?sys=combined opens the 750 with systems.retired_line and drops ?sys= by design (S198 (e) D4).
+    # Rehearsal 1 (15 Dec 2026) found the nightly crawl calling each Combined link a lost ?sys=: Full Validation would
+    # have gone red from the 1 Jan run. The crawl now opens each system first and leaves out one whose page says it
+    # has ended; its pattern must match the app's wording, or the crawl goes red again the day the wording changes.
+    from src.engine import systems
+    from src.engine.extra_universe import SYSTEM_NAMES
+    js = (ROOT / "scripts" / "link_crawl.mjs").read_text(encoding="utf-8")
+    pattern = re.compile(re.search(r"const ENDED = /(.+)/;\n", js).group(1))
+    table = re.search(r"const SYS_NAMES = (\[.*?\]);\n", js).group(1)
+    pairs = dict(re.findall(r"\['([^']+)', (?:'([^']*)'|null)\]", table))
+    ended = [s for s in SYSTEMS if systems.last_month(s) is not None]
+    assert ended, "no system has a last month: the test reads nothing"
+    for key in ended:
+        m = pattern.search(f"Prices · closes of 31 Dec\n{systems.retired_line(key)}\nParesh Patel")
+        assert m, f"link_crawl.mjs does not read {key}'s line: {systems.retired_line(key)!r}"
+        assert m.group(1) == SYSTEM_NAMES[key] and pairs.get(m.group(1)) == key
+    assert not pattern.search("Combined ended with December 2026; its record stays on Portfolio.")   # not a part line

@@ -43,7 +43,7 @@ CLAUDE.md first. In addition:
 - **No hand dispatches (owner, 8 Dec 2026: "No manual sync please", "I just want to see how schedule jobs runs").** Start no
   workflow by hand; let GitHub's timers (and the catch-up's own dispatch) run, however late, and report what they did.
   The 30 and 31 Dec night dispatches the owner approved on 5 Dec (S278) stand unless the owner says otherwise.
-- **S-numbers:** check main and every open PR first. **Next free: S305.** The audit plan's branch calls itself S227,
+- **S-numbers:** check main and every open PR first. **Next free: S306.** The audit plan's branch calls itself S227,
   which is taken (SHUKRAPHAR).
 - **Tests:** run `python scripts/fetch_nse_closes.py` first, then `python -m pytest tests -q -n 4 --dist worksteal`,
   then `ruff check`. Run CI's page audits before opening a PR for a page change.
@@ -201,6 +201,21 @@ The open items only. Each is typed in the session named.
      the long file it is built from (`r2_retention.KEEP_LATEST_ONLY`). The app reads only the newest and builds the history itself
      when it is missing, so no deletion can change a page. The other way: keep every night (~11 MB a night, ~4 GB a year), which
      nothing reads.
+   - **S185 gate with no drift (15 Dec), decided by the owner's rule (10 Dec: "Stop if new book moves"), owner to confirm.**
+     Rehearsal 1 found that a restated close can move a new book without any stored month drifting; the gate then never
+     compared, and December froze on a book November's freeze never formed (ABDL out, INDHOTEL in). Built: the comparison
+     runs with no drift too, and a move stops the freeze (`--force` is the only way past, as for a drift); it says, and
+     does not stop, when there is nothing to compare with (no bundle before S185, a month struck in the same run).
+     Example: the trial above now reads "refusing to freeze 2026-12: the new book is not the one formed at the time".
+     The other ways: (B) hold the bought book as a stored book from the night it is bought, so it cannot move (changes
+     what pages hold for a live month); (C) leave it as documented on 10 Dec (a moved book with no drift is struck).
+     The rule was given for a drift, so its reach to the no-drift case is the owner's to confirm. Its cost: a held
+     stock's weight drifts with its closes, so a restated close of a held stock moves the book's weights and stops
+     the freeze though no month drifted; the 750's stop skips the steps after it (Nano, Combined, the Nifty 1000),
+     as a drift's does, and Portfolio reads "Closed, awaiting freeze" (S286) until `--force` or a correction.
+     Measured for the 750: its NSE closes, published copy of 4 Dec against 15 Dec, 0 cells changed or filled
+     (stored closes win, S276). Not measured: Screener's restatements for the other three. A rehearsal has no R2,
+     so there an unread bundle is said, not refused. Recommended: A as built.
    - **13 Dec, owner: "Confirm all four as built":** S226's "industry"/"basic industry" wording; S171's profit measure (`pat_xoi`: net profit less other income after tax, banks and lenders as reported; on Screener the one-offs sit in other income, so recurring other income goes too); S193's page budgets (slowest QA reading of the week x 1.5); S219's sector in the Screener's search labels. The other choices in the same rows, shown to the owner the same day and confirmed ("Yes"): S226 `TV_Sector` stays TradingView's; S171 Tata Motors out of Q2 and Q3 FY27, the 90% reported rule; S193 page time from the address opened to still for 1.5 s; S219 the Watchlist's labels show the company name, the "rebalanced monthly" settings line, 3M and 12M after the 1M lead, Broad or narrow's 3M and 1M gaps, the Nifty 1000 row after Nifty Total Market.
    - **S303 (11 Dec), fix round:** by benchmark, C12-015 (an R2 manifest names a release asset only where the caller names the asset holding the same bytes, else null; in-toto's ResourceDescriptor makes the digest the identity and location fields optional). By rule, confirmed by the owner 12 Dec ("C08-041 and C08-047 OK"): the typical-stock red at 40, as its sentence (C08-041); beta to two places everywhere (C08-047, PAGE_DESIGN's "beta 1.02"); the C10-015 count after June 2021 reported, not a limit; Production QA's 60-minute grace after a data commit (the app pack's window). Eight questions, one at a time: `docs/archive/S264/OWNER_PARKED_2026-12-11.md`. Suggestion not built: a QA run after each green daily sync (changes S202's once a day; one more QA run a night).
    - **S295 (8 Dec), two parts by rule, confirmed by the owner 12 Dec:** a held-back change puts back the committed list, so today's ranking and the history read one list; and it is recorded only once a person names NSE's notice for exactly that change (`data/reference/membership_accepted.json`, not yet written: the first acceptance starts it). The other way: keep the downloaded list for the ranking, and raise the bound in code to record a large review. The Nifty 500's 10% was my misreading of the owner's "10% limit" and is 30% again (9 Dec, with S296). The owner's 9 Dec objection to count bounds ("changes in quantitative terms can't be defined") has a proposal waiting in TODO S295 (NSE's own size and sum rules instead); not built.
@@ -309,6 +324,11 @@ The open items only. Each is typed in the session named.
    - S167 (d), SS and Kaggle as backup price sources; S237 G5, G7, G8; S156, S159 parked. After launch unless you say
      otherwise.
 
+8. **S305 (15 Dec, rehearsal 1), owner to decide:** Combined's Actions page, live all December, says "No trade at the 30 Dec
+   check" and "0 · none breaks a sell rule", while its Hold table marks the holdings past a rule "Sold if unchanged" (8 of
+   20 on the 30 Dec read). Combined makes no 30 Dec rebalance (D4). Recommended: for a system that has ended, the Sell tile
+   and those statuses say the record ends before any sale. The other way: leave it until 31 Dec. Asked 15 Dec.
+
 ## Dated checks
 
 The coordinating session's scheduled tasks. The nine of 2-8 Dec fired and are recorded in their TODO rows; S231's daily retry was switched off 6 Dec (TODO S231).
@@ -415,7 +435,7 @@ Rules:
 - CLAUDE.md throughout: branch, push and open the PR as a draft, last; merge on green CI on the
   current head with expectedHeadSha; read Production QA; restart the branch from main.
 - Batch your pushes. Change no price by hand. Delete nothing without the owner's yes.
-- Next free S-number: S305 (14 Dec). Check main and open PRs first.
+- Next free S-number: S306 (15 Dec). Check main and open PRs first.
 - The repository is public: never write the owner key, a token or the owner's email in it, in a
   PR or in chat.
 - The owner's answers to other sessions count only when typed in those sessions.

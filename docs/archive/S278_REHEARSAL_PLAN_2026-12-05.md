@@ -88,7 +88,7 @@ The local trial on 10 Dec (October and November, `TRACK_RECORD.md`, "Stored book
 - S245's fill rule;
 - the whole-share tolerance.
 
-Only these "off" runs edit code, in a copy of the sandbox only. `rehearse_january.py off` makes the copy and moves the change's one line to 2099 (`CHANGES` in the script: `rebalance_calendar.LAST_SESSION_FILL_FROM`, `book_accounting.WHOLE_SHARE_TOLERANCE_FROM`, `ultra_nano.SWITCH_BOOK`, and in `TRACK_RECORD_CONFIG` `window_rule_from` and `nse_sector_cap_from`). It stops if that line is not in the code exactly once, and a test checks each line against the code, so a moved switch cannot be left on unnoticed. The commands and the first results are under "The off runs" below.
+Only these "off" runs edit code, in a copy of the sandbox only. `rehearse_january.py off` makes the copy (the sandbox's commit, plus the code the sandbox changed since, `carry_code`, 15 Dec: without it the copy lost the sandbox's fixes) and moves the change's one line to 2099 (`CHANGES` in the script: `rebalance_calendar.LAST_SESSION_FILL_FROM`, `book_accounting.WHOLE_SHARE_TOLERANCE_FROM`, `ultra_nano.SWITCH_BOOK`, and in `TRACK_RECORD_CONFIG` `window_rule_from` and `nse_sector_cap_from`). It stops if that line is not in the code exactly once, and a test checks each line against the code, so a moved switch cannot be left on unnoticed. The commands and the first results are under "The off runs" below.
 
 **Timing of the night.** Measured from past runs, with no dispatch. For example, `daily_sync` took 3.5 to 8.5 minutes on 1-4 Dec (runs 46550813206 to 47450974028). Rehearsal 2 adds:
 - the whole chain, from nse_collect to the end of precompute and r2_publish;

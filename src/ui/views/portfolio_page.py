@@ -444,7 +444,9 @@ def header(p: Page) -> list:
               f"Nifty Total Market {_fmt.pct(mmtd, fraction=False)}"),
              ("Below its peak today", _fmt.pct(f.now, fraction=False) if f else "–", "dh-watch" if f and f.now < 0 else "",
               f"Peak {dshort(f.peak_now)}" if f else "", "", f"Max DD {_fmt.pct(f.worst, fraction=False)}" if f else "")]
-    nav = "".join(f'<a class="dh-pill" href="#{a}">{e(t)}</a>' for a, t in NAV)
+    # No link to a section the page leaves out: "Systems side by side" is hidden from a month's first session until
+    # every system's month before is frozen (S286; owner, 6 Dec: "OK"), and its link led nowhere then (rehearsal 1).
+    nav = "".join(f'<a class="dh-pill" href="#{a}">{e(t)}</a>' for a, t in NAV if a != "pf-sys" or p.systems)
     # Each system's own start and rules: the 750 from 1 Jan 2026, the others from their
     # inception (Nifty 1000 1 Nov, > ₹2,000 Cr and Combined 1 Oct 2026).
     sub = (f"{capital_words(p.capital)} was put in on {_fmt.date(begun)}. The book follows the {SYSTEM_NAMES.get(p.system, 'Nifty 750')} rules "
@@ -940,7 +942,7 @@ def section_equity(p: Page) -> list:
     more = ("" if len(risks) > 1 else f" · from {second:%B %Y} also the last 12 months and each year")
     rtable = ""
     if len(risks) > 1:
-        rtable = ('<div class="dh-scroll"><table class="dh-tab dh-tab-s"><thead><tr><th scope="col">Window</th><th scope="col" class="dh-num">Sessions</th>'
+        rtable = ('<div class="dh-scroll"><table class="dh-tab dh-tab-s pf-wins"><thead><tr><th scope="col">Window</th><th scope="col" class="dh-num">Sessions</th>'
                   '<th scope="col" class="dh-num">Volatility</th><th scope="col" class="dh-num">Nifty Total Market</th><th scope="col" class="dh-num">Beta</th>'
                   '<th scope="col" class="dh-num">Tracking error</th></tr></thead><tbody>'
                   + "".join(f'<tr><th scope="row">{e(r.label)}</th><td class="dh-num">{r.sessions}</td><td class="dh-num">{_fmt.fixed(r.vol, 1)}%</td>'
@@ -1356,6 +1358,9 @@ PF_CSS = """
 .pf-yr th{font-weight:700;padding-top:12px!important;border-bottom:1px solid var(--c-rule)!important}.pf-ghost th{font-weight:400}
 .dh-tab.pf-sys{width:auto}.pf-sys th,.pf-sys td{padding-right:24px}
 .pf-sec .dh-tab tbody th,.pf-nw tbody th{white-space:nowrap}.pf-sec .dh-tab thead th.dh-num{white-space:normal;vertical-align:bottom}
+/* The risk windows table is drawn after a chart, in its own block with no .pf-sec around it. On a phone its row label
+   ("Since 1 Jan 2026", from 31 Dec) took 3 lines and the table ran 31 px past its box (S278 rehearsal 1, 15 Dec 2026). */
+@media (max-width:640px){.dh-tab.dh-tab-s.pf-wins th,.dh-tab.dh-tab-s.pf-wins td{padding:6px 6px 6px 0}.dh-tab.dh-tab-s.pf-wins th[scope=row]{min-width:5.6em}.dh-tab.dh-tab-s.pf-wins thead th{white-space:normal;vertical-align:bottom}}
 @media (max-width:640px){.pf-four{grid-template-columns:1fr 1fr}.pf-head .pf-five .dh-kpi:last-child{grid-column:auto}.pf-head .pf-five .dh-kpi:first-child{grid-column:1/-1}.pf-sec .pf-five .dh-kpi:last-child:nth-child(odd){grid-column:1/-1}.dh .pf-h2{font-size:var(--fs-24)!important}.dh .pf-title{font-size:var(--fs-36)!important}
 .pf-ihead,.pf-irow{grid-template-columns:minmax(0,1fr) 84px 48px 50px;gap:4px 10px}.pf-nm small{display:block;margin:0}
 .pf-ihead>span:nth-child(4),.pf-ihead>span:nth-child(6),.pf-irow>span:nth-child(4),.pf-irow>span:nth-child(6){display:none}}

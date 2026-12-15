@@ -50,7 +50,9 @@ Plan, inputs and pass rules: docs/archive/S278_REHEARSAL_PLAN_2026-12-05.md.
 order: the month-end Nano list (scripts/build_extra_universe.py, on the sandbox's caps
 instead of R2's: `nano_list`; it builds January's Ultra Nano list on the 30 Dec night),
 the 750's precompute (scripts/sync_data.py's step 8, from the sandbox's store,
-caps and lists), scripts/precompute_systems.py for the other three systems, then
+caps and lists), scripts/precompute_systems.py for the other three systems, the former-member
+prices (scripts/sync_former_member_prices.py --only-if-out-of-date, as the daily sync runs it after
+the list: the 30 Dec night prices the names the new list drops), then
 scripts/build_breadth_history.py (breadth, the signal tests, qualified_now.json) and,
 with --momentum (days 2-6 of a month), scripts/build_momentum_health.py. The ranking
 tables are copied to DIR/serve/, where the app reads all four through UMIYA_RANKINGS_URL
@@ -65,7 +67,8 @@ rules (config_view.file_dates): which are behind after `prepare` and `night`.
 Portfolio's whole shares (`book_series`). The frame is the sandbox's store for the universe of
 the system's ranking table in DIR/serve, so run `night` first.
 
-`off` makes OFF_DIR a sandbox at DIR's commit with DIR's data/ and serve/, and turns one launch
+`off` makes OFF_DIR a sandbox at DIR's commit with DIR's data/ and serve/ and the code DIR changed since
+that commit (`carry_code`), and turns one launch
 change off there: its one line (CHANGES) moved to 2099, so the change starts after any book the
 rehearsal makes. It prints the files that use the constant: none means an off run cannot differ
 yet, and a file that only words a page with it cannot move a book. Run `books` on OFF_DIR too (the record
@@ -601,11 +604,16 @@ def night_env(cache: Path, url: str) -> dict[str, str]:
 
 def night_steps(momentum: bool, reference_long: Path | None = None) -> list[tuple[str, list[str]]]:
     """(label, python arguments) in the night's order: the month-end Nano list (`nano_list`), the daily sync's
-    precompute (the 750's, then the other three), the long file's breadth, momentum's record on days 2-6, and the Backtest's weekly reference from
+    precompute (the 750's, then the other three), its former-member prices (offline, NSE's tail on R2 is not read:
+    a leaver keeps the sandbox store's closes), the long file's breadth, momentum's record on days 2-6, and the Backtest's weekly reference from
     `reference_long` (the long file as the last Sunday's run read it)."""
     steps = [("nano list", ["-c", NANO_LIST]),
              ("precompute 750", ["-c", PRECOMPUTE_750]),
              ("precompute nano, combined, 1000", ["scripts/precompute_systems.py"]),
+             # The daily sync's "Rebuild former-member prices" step, after the list: on the 30 Dec night it prices the names
+             # the Ultra Nano list drops, which December's book still holds. Without it, rehearsal 1 (15 Dec) read Nano's
+             # December on the 31 Dec Portfolio as +2.8% against the frozen +3.96%, with another January book.
+             ("former-member prices", ["scripts/sync_former_member_prices.py", "--only-if-out-of-date"]),
              ("breadth, signal tests, qualified now", ["scripts/build_breadth_history.py"])]
     if momentum:
         steps.append(("momentum's record", ["scripts/build_momentum_health.py"]))
@@ -701,6 +709,29 @@ def readers(root: Path, name: str, defined_in: str) -> list[str]:
     return out
 
 
+def carry_code(sandbox: Path, dest: Path) -> list[str]:
+    """Copy into `dest` the code the sandbox holds that its commit does not: files changed or added since HEAD,
+    and files deleted since HEAD removed. data/ and serve/ are copied whole by `off`, and the marker is the
+    copy's own. Without this, an off copy is made from the commit alone and silently runs without the fixes a
+    rehearsal is trying (15 Dec: the pins' rename fix was missing from every off copy)."""
+    def git(*args: str) -> list[str]:
+        out = subprocess.run(["git", *args], cwd=sandbox, capture_output=True, text=True, check=True).stdout
+        return [p for p in out.split("\0") if p]
+
+    def code(rel: str) -> bool:
+        return rel != MARKER and not rel.startswith(("data/", "serve/"))
+
+    deleted = [p for p in git("diff", "--name-only", "-z", "--diff-filter=D", "HEAD") if code(p)]
+    changed = [p for p in git("diff", "--name-only", "-z", "--diff-filter=d", "HEAD") if code(p)]
+    changed += [p for p in git("ls-files", "--others", "--exclude-standard", "-z") if code(p)]
+    for rel in changed:
+        (dest / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(sandbox / rel, dest / rel)
+    for rel in deleted:
+        (dest / rel).unlink(missing_ok=True)
+    return sorted(changed) + [f"{rel} (deleted)" for rel in sorted(deleted)]
+
+
 def off(sandbox: Path, change: str, dest: Path) -> int:
     sandbox = _require_sandbox(sandbox)
     rel, line = CHANGES[change]
@@ -708,6 +739,9 @@ def off(sandbox: Path, change: str, dest: Path) -> int:
                           check=True).stdout.strip()
     init(dest, head)
     dest = dest.resolve()
+    carried = carry_code(sandbox, dest)
+    if carried:
+        print(f"  carried {len(carried)} code file(s) the sandbox changed since {head[:7]}: {', '.join(carried)}")
     for folder in ("data", "serve"):
         if (sandbox / folder).exists():
             shutil.copytree(sandbox / folder, dest / folder, dirs_exist_ok=True)
@@ -718,6 +752,7 @@ def off(sandbox: Path, change: str, dest: Path) -> int:
         subprocess.run(["git", "checkout", "HEAD", "--", *rebuilt], cwd=dest, check=True)
     with (dest / MARKER).open("a", encoding="utf-8") as fh:
         fh.write(f"off: {change}, {rel}: {line} moved to {OFF_YEAR}; data/ and serve/ copied from {sandbox}"
+                 + (f"; code carried: {', '.join(carried)}" if carried else "")
                  + (f"; {', '.join(rebuilt)} as committed" if rebuilt else "") + "\n")
     used = readers(dest, constant(line), rel)
     print(f"  {change} off in {dest}: {rel}: {moved(line)}")

@@ -12,7 +12,7 @@
 //   e) the page was read and clicked in full: a frame whose links could not be read, or a link over --cap
 //      that was not clicked, is a failure (S264 C11-022: both were dropped silently until 3 Dec 2026).
 // The pages are app.py's: one there and not in PAGES, or at another address, stops the run before it starts.
-// Systems: the 750, the 1000 and the > ₹2,000 Cr list; Combined only when --systems names it (v1-full-validation's
+// Systems: the 750, the 1000 and Nano (the > ₹2,000 Cr list, the Ultra Nano Cap list from 30 Dec 2026); Combined only when --systems names it (v1-full-validation's
 // nightly and manual runs do, S264 C11-022; a PR run crawls the three).
 // Links are deduped by (source page, system, href pattern: symbol, industry and list values masked),
 // and capped per page. Trimmed for CI (253-338 s on three systems, 2-4 Dec 2026; S193 K2): the header and menu links are the same on every
@@ -72,7 +72,9 @@ const sysOf = u => { try { return new URL(u).searchParams.get('sys'); } catch { 
 const sameDoc = (a, b) => { try { const x = new URL(a), y = new URL(b); return x.pathname === y.pathname && x.search === y.search; } catch { return a === b; } };
 
 // "See it in the Nifty 1000 →" switches system on purpose: its ?sys= is the named system's (none for the 750).
-const SYS_NAMES = [['Nifty 750', null], ['Nifty 1000', '1000'], ['> ₹2,000 Cr', 'nano'], ['Combined', 'combined']];
+// Nano is named after its newest list's rule (extra_universe.NANO_TERMS): "> ₹2,000 Cr" until the 30 Dec 2026 list, "Ultra Nano Cap"
+// from it (S198 (e)). Rehearsal 1 (15 Dec) found the second missing: "See it in Ultra Nano Cap →" read as a lost ?sys=.
+const SYS_NAMES = [['Nifty 750', null], ['Nifty 1000', '1000'], ['> ₹2,000 Cr', 'nano'], ['Ultra Nano Cap', 'nano'], ['Combined', 'combined']];
 function crossSystem(text) {
   if (!/^See it in /.test(text || '')) return undefined;
   const hit = SYS_NAMES.find(([n]) => text.includes(n));
@@ -251,7 +253,33 @@ const stockClicked = new Set();   // `${system}|${pattern}`: a stock link is cli
 
 async function newPage() { const c = await browser.newContext({ viewport: { width: 1400, height: 900 } }); return c.newPage(); }
 
-// The three stocks: RELIANCE, then one only the 1000 ranks and one only the > ₹2,000 Cr list ranks,
+// A system that has ended (Combined from 1 Jan 2027, S198 (e) D4; the date is src/engine/systems.retired's, tested in
+// Python) opens the 750 with one line of its own (systems.retired_line) and drops ?sys= by design. Each system but the
+// 750 is opened first: one whose page says it has ended is checked for that (the line, no ?sys=, the page opens) and
+// not crawled. A page that drops ?sys= without the line is still crawled, and fails. Rehearsal 1 (15 Dec 2026, its
+// clock past midnight on 31 Dec) found the nightly crawl going red on every Combined link from the 1 Jan run.
+const ENDED = /(\S[^\n]*?) ended with ([A-Z][a-z]+ \d{4}); its record stays on Portfolio\. The pages show the Nifty 750\./;
+{
+  const gone = [];
+  await Promise.all(SYSTEMS.filter(s => s !== '750').map(async s => {
+    const p = await newPage(); const url = withSys('', s);
+    await load(p, url);
+    const st = await state(p);
+    const m = ((await p.evaluate(() => document.body.innerText).catch(() => '')) || '').match(ENDED);
+    if (m && SYS_NAMES.some(([n, k]) => n === m[1] && k === s)) {
+      const kept = sysOf(st.url || p.url());
+      const ok = opens(st) && !kept;
+      results.push({ source: 'Dashboard', system: s, text: `(${m[1]} ended with ${m[2]})`, href: rel(url),
+        checks: { a: ok ? { ok: true } : { ok: false, why: kept ? `the page says ${m[1]} has ended but kept ?sys=${kept}` : whyNot(st) } } });
+      console.log(`${m[1]} ended with ${m[2]}: ?sys=${s} opens the Nifty 750 with its line; not crawled`);
+      gone.push(s);
+    }
+    await p.context().close();
+  }));
+  for (const s of gone) SYSTEMS.splice(SYSTEMS.indexOf(s), 1);
+}
+
+// The three stocks: RELIANCE, then one only the 1000 ranks and one only Nano ranks,
 // read from each system's Screener table (every row is sent).
 async function pickStocks() {
   const given = opt('stocks', '');

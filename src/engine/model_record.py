@@ -252,8 +252,17 @@ def record_run_uncached(adj_close: pd.DataFrame, benchmark_close: pd.Series | No
     # (Production QA 46881860865: Actions 16 s, Portfolio 12 s) and moved their month by 0.02 pp; it
     # waits for a cache that holds four frames within the host's memory (TODO S259).
     if system == SYSTEM_750:
-        nse, _ = nse_prices.basis_frame(adj_close, membership, months=months)
-        if nse is not None:
+        nse, basis = nse_prices.basis_frame(adj_close, membership, months=months)
+        if nse is None:
+            from src.core.logger import logger
+
+            # Rehearsal 1 (15 Dec 2026): with no NSE closes file to read (R2 and the release both
+            # unreachable, none on disk) the curve runs on the app's frame, and Q1 2026's Max DD read
+            # −13.7% from 12 Feb instead of −13.4% from 29 Jan. Said in the log, not silently.
+            logger.warning("Portfolio 750: the record's price basis was not built (%s); the curve runs on "
+                           "the app's prices and its history can differ from the frozen record's",
+                           (basis or {}).get("why", "no reason given"))
+        else:
             # Former members after the frame, as the freeze adds them (update_track_record): the
             # frame is built from adj_close, so the columns added above were lost here (S259).
             prices, events = former_members.with_former_members(nse, membership), []
@@ -281,7 +290,8 @@ def record_run_uncached(adj_close: pd.DataFrame, benchmark_close: pd.Series | No
     # Two stored books that disagree on a period are no pin at all: the pages fall back to the replay, as
     # before phase 2, and the log says why; the freeze refuses on the same books (update_track_record.py).
     try:
-        pinned = freeze_bundle.pins(freeze_bundle.load_books().get(system)) or None
+        pinned = freeze_bundle.pins(freeze_bundle.load_books().get(system),
+                                    (membership or {}).get("aliases")) or None
     except ValueError as exc:
         from src.core.logger import logger
         logger.warning("%s: stored books not held (%s)", system, exc)

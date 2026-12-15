@@ -358,13 +358,18 @@ def held_books(result: dict[str, Any] | None) -> dict[str, dict[str, float]]:
     return dict(sorted(out.items()))
 
 
-def book_moves(today: dict[str, float] | None, then: dict[str, float] | None, tol: float = 1e-9) -> list[str]:
+def book_moves(today: dict[str, float] | None, then: dict[str, float] | None, tol: float = 1e-9,
+               aliases: dict[str, Any] | None = None) -> list[str]:
     """How a book formed today differs from the one formed then, one item each; empty when they are the same.
 
     The same names, each at the same weight (within float noise): the owner's rule for the gate is "the
-    same book (names and weights)", 10 Dec 2026.
+    same book (names and weights)", 10 Dec 2026. With `aliases` (the membership's ticker changes) both
+    books are read under today's tickers, so a stock renamed since the bundle was built is one name, not
+    "NEW in, OLD out" (rehearsal 1, 15 Dec 2026: SHUKRAPHAR to SHUKRAMED).
     """
     today, then = today or {}, then or {}
+    if aliases:
+        today, then = _under_ticker_now(today, aliases), _under_ticker_now(then, aliases)
     moves = [f"{s} in" for s in sorted(set(today) - set(then))]
     moves += [f"{s} out" for s in sorted(set(then) - set(today))]
     moves += [f"{s} {then[s] * 100:.4f}% -> {today[s] * 100:.4f}%" for s in sorted(set(today) & set(then))
@@ -442,14 +447,35 @@ def save_books(books: dict[str, Any], path: Path = BOOKS_PATH) -> None:
                                      default=str) + "\n", encoding="utf-8")
 
 
-def pins(system_books: dict[str, Any] | None) -> dict[str, dict[str, float]]:
+def _under_ticker_now(book: dict[str, float], aliases: dict[str, Any]) -> dict[str, float]:
+    """A book with each name under the ticker it trades under now, following the membership's ticker
+    changes as backtester._resolve_pins does (S227: SHUKRAPHAR to SHUKRAMED)."""
+    out: dict[str, float] = {}
+    for symbol, weight in book.items():
+        s, seen = str(symbol), set()
+        while s in aliases and s not in seen and (aliases[s] or {}).get("new_symbol"):
+            seen.add(s)
+            s = str(aliases[s]["new_symbol"])
+        out[s] = out.get(s, 0.0) + weight
+    return out
+
+
+def pins(system_books: dict[str, Any] | None,
+         aliases: dict[str, Any] | None = None) -> dict[str, dict[str, float]]:
     """run_backtest's `pinned_books` from one system's stored books (S185 phase 2, owner 10 Dec 2026: "B").
 
     {period start (the fill): {symbol: weight as a fraction}}, the names bought or held, each at its
     stored "Weight %" / 100. A month's stored book holds the period in force on its first day as well
     as its own, so a period can be stored twice (October's under November too): the copies must agree,
     or this raises, naming the period, rather than pick one.
+
+    `aliases` (the membership's ticker changes) are followed when the copies are compared: a stock renamed
+    between two freezes is one name, stored under its old ticker in the earlier book and its new one in
+    the later (rehearsal 1, 15 Dec 2026: November's Nano book holds SHUKRAPHAR, December's freeze wrote
+    the same period as SHUKRAMED: without this the pages would stop holding Nano's and Combined's stored
+    books from the 1 Jan freeze, and the February freeze would refuse both). The first copy is returned as stored.
     """
+    aliases = aliases or {}
     out: dict[str, dict[str, float]] = {}
     seen_in: dict[str, str] = {}
     for month, entry in sorted((system_books or {}).items()):
@@ -460,10 +486,11 @@ def pins(system_books: dict[str, Any] | None) -> dict[str, dict[str, float]]:
                 periods.setdefault(str(row["Period Start"]), {})[str(row["Symbol"])] = \
                     float(row["Weight %"]) / 100.0
         for start, book in periods.items():
-            if start in out and (set(out[start]) != set(book) or any(
-                    abs(out[start][s] - book[s]) > 1e-9 for s in book)):
-                raise ValueError(f"the stored books of {seen_in[start]} and {month} disagree on the "
-                                 f"period from {start}: no pin is taken from either")
+            if start in out:
+                held, now = _under_ticker_now(out[start], aliases), _under_ticker_now(book, aliases)
+                if set(held) != set(now) or any(abs(held[s] - now[s]) > 1e-9 for s in now):
+                    raise ValueError(f"the stored books of {seen_in[start]} and {month} disagree on the "
+                                     f"period from {start}: no pin is taken from either")
             out.setdefault(start, book)
             seen_in.setdefault(start, month)
     return dict(sorted(out.items()))

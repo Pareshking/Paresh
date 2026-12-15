@@ -164,6 +164,58 @@ def test_pins_read_buys_and_holds_and_a_period_stored_twice_must_agree():
     assert fb.pins_digest({"a": {"X": 1.0}}) != fb.pins_digest({}) == fb.pins_digest(None)
 
 
+def test_a_period_stored_under_an_old_and_a_new_ticker_is_one_book():
+    """Rehearsal 1 (15 Dec 2026): November's Nano book holds SHUKRAPHAR; the 1 Jan freeze wrote the same period
+    under SHUKRAMED (renamed 20 Nov, S227). Compared as raw tickers the two books "disagreed", so the pages stopped
+    holding the stored books from 1 Jan and the February freeze refused. The membership's ticker changes are
+    followed when the copies are compared; the first copy is returned as stored (run_backtest resolves it)."""
+    aliases = {"OLDX": {"new_symbol": "NEWX"}}
+    books = {"2026-11": {"book": [_row("2026-11-02", "🟢 BUY (Entry)", "OLDX", 50.0),
+                                  _row("2026-11-02", "🟢 BUY (Entry)", "BBB", 50.0)]},
+             "2026-12": {"book": [_row("2026-11-02", "🟢 BUY (Entry)", "NEWX", 50.0),
+                                  _row("2026-11-02", "🟢 BUY (Entry)", "BBB", 50.0),
+                                  _row("2026-12-01", "⚪ HOLD (Retained)", "NEWX", 50.0),
+                                  _row("2026-12-01", "🟢 BUY (Entry)", "CCC", 50.0)]}}
+    assert fb.pins(books, aliases) == {"2026-11-02": {"OLDX": 0.5, "BBB": 0.5}, "2026-12-01": {"NEWX": 0.5, "CCC": 0.5}}
+    with pytest.raises(ValueError, match="2026-11 and 2026-12 disagree on the period from 2026-11-02"):
+        fb.pins(books)
+    # A real difference still refuses: another name, or the renamed name at another weight.
+    books["2026-12"]["book"][1] = _row("2026-11-02", "🟢 BUY (Entry)", "DDD", 50.0)
+    with pytest.raises(ValueError, match="disagree on the period from 2026-11-02"):
+        fb.pins(books, aliases)
+    books["2026-12"]["book"][1] = _row("2026-11-02", "🟢 BUY (Entry)", "BBB", 50.0)
+    books["2026-12"]["book"][0] = _row("2026-11-02", "🟢 BUY (Entry)", "NEWX", 40.0)
+    with pytest.raises(ValueError, match="disagree on the period from 2026-11-02"):
+        fb.pins(books, aliases)
+
+
+def test_the_committed_november_books_agree_with_a_freeze_under_todays_tickers():
+    """The case itself, on the committed books: November's Nano and Combined books under today's tickers, as the
+    1 Jan freeze writes their November period, are one book once each system's ticker changes are followed."""
+    from src.engine.systems import membership_for
+
+    books = fb.load_books()
+    for system in ("nano", "combined"):
+        aliases = (membership_for(system) or {}).get("aliases") or {}
+        assert aliases.get("SHUKRAPHAR", {}).get("new_symbol") == "SHUKRAMED", system
+        november = books[system]["2026-11"]
+        renamed = [dict(r, Symbol=aliases[r["Symbol"]]["new_symbol"] if r["Symbol"] in aliases else r["Symbol"])
+                   for r in november["book"]]
+        assert renamed != november["book"], system
+        both = {"2026-11": november, "2026-12": dict(november, book=renamed)}
+        assert fb.pins(both, aliases) == fb.pins({"2026-11": november}), system
+
+
+def test_the_freeze_compares_the_books_under_the_membership_tickers(monkeypatch, tmp_path):
+    aliases = {"OLDA": {"new_symbol": "AAA"}}
+    books = {"750": {"2026-01": {"book": [_row("2026-01-02", "🟢 BUY (Entry)", "OLDA", 100.0)]}}}
+    seen_aliases = []
+    real = fb.pins
+    monkeypatch.setattr(fb, "pins", lambda b, a=None: seen_aliases.append(a) or real(b, a))
+    _freeze(monkeypatch, tmp_path, {}, books, "--dry-run", membership={"aliases": aliases})
+    assert seen_aliases and seen_aliases[0] == aliases
+
+
 def test_the_committed_books_give_pins_for_every_system():
     books = fb.load_books()
     for system, months in books.items():
@@ -198,7 +250,7 @@ def test_a_bundle_stores_the_pins_and_replays_with_them():
 
 # ── the freeze job: pins from the books beside the ledger, refused when not met ─────────────────────
 
-def _freeze(monkeypatch, tmp_path, stats, books=None, *extra, report=None):
+def _freeze(monkeypatch, tmp_path, stats, books=None, *extra, report=None, membership=None):
     mod = _updater()
     if report is not None:
         monkeypatch.setattr(mod, "compare_monthly_ledger", lambda *a, **k: report)
@@ -220,7 +272,7 @@ def _freeze(monkeypatch, tmp_path, stats, books=None, *extra, report=None):
     monkeypatch.setattr(mod, "fetch_indices_data", lambda _i: pd.DataFrame({"Symbol": ["AAA"]}))
     monkeypatch.setattr(mod.price_source, "fetch_screener_store_bytes", lambda: (buf.getvalue(), "test"))
     monkeypatch.setattr(mod, "fetch_benchmark_history", lambda period: closes["AAA"])
-    monkeypatch.setattr(mod.systems, "membership_for", lambda _s: None)
+    monkeypatch.setattr(mod.systems, "membership_for", lambda _s: membership)
     monkeypatch.setattr(mod.nse_prices, "basis_frame", lambda frame, *a, **k: (frame, info))
     monkeypatch.setattr(mod.former_members, "with_former_members", lambda frame, _m: frame)
     monkeypatch.setattr(mod.former_members, "unavailable", lambda: [])
@@ -280,12 +332,17 @@ def test_the_pages_hold_the_stored_books_and_fall_back_when_they_disagree(monkey
     monkeypatch.setattr(mr, "load_events", lambda: [])
     monkeypatch.setattr(mr, "record_sector_map", lambda cols, system: {})
     monkeypatch.setattr(mr.former_members, "with_former_members", lambda frame, membership: frame)
-    monkeypatch.setattr(mr, "membership_for", lambda system: {"schema_version": 2, "index": {"2026-10": ["A"]}})
+    aliases = {"OLDA": {"new_symbol": "A"}}
+    monkeypatch.setattr(mr, "membership_for",
+                        lambda system: {"schema_version": 2, "index": {"2026-10": ["A"]}, "aliases": aliases})
     monkeypatch.setattr(mr.freeze_bundle, "load_books", lambda *a: {SYSTEM_NANO: {}})
-    monkeypatch.setattr(mr.freeze_bundle, "pins", lambda books: {"2026-10-01": {"A": 1.0}})
+    asked = []
+    monkeypatch.setattr(mr.freeze_bundle, "pins",
+                        lambda books, aliases=None: asked.append(aliases) or {"2026-10-01": {"A": 1.0}})
     mr.record_run_uncached(prices, None, SYSTEM_NANO)
+    assert asked == [aliases]  # the books are compared under the membership's tickers, as the freeze compares them
 
-    def disagree(books):
+    def disagree(books, aliases=None):
         raise ValueError("the stored books of 2026-10 and 2026-11 disagree")
 
     monkeypatch.setattr(mr.freeze_bundle, "pins", disagree)
@@ -499,3 +556,103 @@ def test_a_pass_names_each_rule_replayed_as_before(monkeypatch, capsys):
     out = capsys.readouterr().out
     assert "PASS  nano 2026-11" in out
     assert "window_rule_from: new since the freeze, replayed as the code ran before it ('2026-12-02')" in out
+
+
+# ── the gate with no drift (rehearsal 1, 15 Dec 2026; owner to confirm) ─────────────────────────────────
+# A restated close inside a new book's lookback moves the book without moving any stored month: no drift, so
+# the drift gate never ran and the moved book was struck. The same comparison now runs with no drift; it says,
+# and does not refuse, when there is nothing to compare with.
+def _clean(today, data, *, prior=None, pinned=None, fetch=None, added=("2024-08",), aliases=None, archive_dir=None):
+    return _updater()._books_formed_then(
+        today, pinned or {}, list(added), system="750", archive_dir=archive_dir, aliases=aliases, strict=False,
+        prior={"2024-07": {"freeze_revision": "abc"}} if prior is None else prior,
+        fetch=fetch or (lambda system, month, _dir: data))
+
+
+def test_with_no_drift_a_moved_new_book_stops_the_freeze(formed, capsys):
+    today, _then, data = formed
+    assert _clean(today, data) is None
+    assert "→ 2024-08: the 2024-08 book is the one 2024-07's freeze formed" in capsys.readouterr().out
+    tb = today["tradebook"].copy()
+    row = tb.index[(pd.to_datetime(tb["Period Start"]) == "2024-07-31") & tb["Action"].str.contains("BUY|HOLD")][0]
+    tb.loc[row, "Weight %"] += 0.5
+    assert "2024-08: the 2024-08 book moved since 2024-07's freeze formed it (" in _clean(dict(today, tradebook=tb), data)
+
+    def missing(system, month, _dir):
+        raise FileNotFoundError(f"no {system} {month} bundle")
+
+    # The month before names a bundle: one that cannot be read stops the freeze, as with a drift.
+    assert "the 2024-07 bundle was not replayed (FileNotFoundError" in _clean(today, data, fetch=missing)
+    capsys.readouterr()
+    # A rehearsal (--archive-dir, no R2) cannot hold the real bundles: an unread one is said, not refused ...
+    assert _clean(today, data, fetch=missing, archive_dir="bundles") is None
+    assert "→ 2024-08: this rehearsal holds no 2024-07 bundle (FileNotFoundError); not compared" in \
+        capsys.readouterr().out
+    # ... but a bundle it holds that does not replay still stops it, and so does a moved book.
+    assert "the 2024-07 bundle was not replayed" in _clean(today, b"not a zip", archive_dir="bundles")
+    assert "book moved since 2024-07's freeze formed it" in _clean(dict(today, tradebook=tb), data, archive_dir="bundles")
+
+
+def test_with_no_drift_a_month_with_nothing_to_compare_is_said_not_refused(formed, capsys):
+    today, _then, data = formed
+
+    def unasked(*_a):
+        raise AssertionError("no bundle should be read")
+
+    # The month before was frozen with no bundle (before S185, or a --no-archive run).
+    assert _clean(today, data, prior={"2024-07": {"strategy": 0.01}}, fetch=unasked) is None
+    assert "2024-08: 2024-07 was frozen with no bundle, so the book formed then is not known; not compared" in \
+        capsys.readouterr().out
+    # A record that starts with the month (a shadow book from December 2026): no freeze formed its first book.
+    assert _clean(today, data, prior={}, fetch=unasked) is None
+    assert "2024-08: 2024-07 is not in this record, so no freeze formed the book; not compared" in \
+        capsys.readouterr().out
+    # Two months caught up in one run: the later one's book was formed by a freeze that never ran.
+    assert _clean(today, data, added=("2024-07", "2024-08"), prior={}, fetch=unasked) is None
+    assert "2024-08: 2024-07 is struck in the same run" in capsys.readouterr().out
+    # Every book of the month stored (keyed by day, as `freeze_bundle.pins` keys them): nothing left to compare.
+    pinned = {f"{s:%Y-%m-%d}": {} for s in pd.to_datetime(today["tradebook"]["Period Start"]).unique()}
+    assert _clean(today, data, pinned=pinned, fetch=unasked) is None
+    assert "2024-08: today's run holds no book of it to compare with the one formed then; not compared" in \
+        capsys.readouterr().out
+
+
+def test_a_renamed_stock_is_one_name_when_the_books_are_compared():
+    aliases = {"SHUKRAPHAR": {"new_symbol": "SHUKRAMED"}}
+    today, then = {"SHUKRAMED": 0.05, "AAA": 0.05}, {"SHUKRAPHAR": 0.05, "AAA": 0.05}
+    assert fb.book_moves(today, then) == ["SHUKRAMED in", "SHUKRAPHAR out"]
+    assert fb.book_moves(today, then, aliases=aliases) == []
+    assert fb.book_moves({"SHUKRAMED": 0.06}, then, aliases=aliases) == \
+        ["AAA out", "SHUKRAMED 5.0000% -> 6.0000%"]
+
+
+def test_the_freeze_job_compares_the_new_book_when_nothing_drifts(monkeypatch, tmp_path, capsys):
+    mod = _updater()
+    asked = []
+
+    def gate(result, pinned, added, **kw):
+        asked.append((added, kw))
+        return "2026-02: the 2026-02 book moved since 2026-01's freeze formed it (BBB in, AAA out)"
+
+    monkeypatch.setattr(mod, "_books_formed_then", gate)
+    monkeypatch.setattr(sys.modules[__name__], "_updater", lambda: mod)
+    code, _seen, after = _freeze(monkeypatch, tmp_path, {}, BOOKS, membership={"aliases": {"OLD": {"new_symbol": "NEW"}}})
+    assert code == 1 and "2026-02" not in after["months"]
+    added, kw = asked[0]
+    assert added == ["2026-02"] and kw["strict"] is False and "2026-01" in kw["prior"]
+    assert kw["aliases"] == {"OLD": {"new_symbol": "NEW"}} and kw["system"] == "750"
+    assert ("✗ refusing to freeze 2026-02: the new book is not the one formed at the time (2026-02: the 2026-02 "
+            "book moved since 2026-01's freeze formed it (BBB in, AAA out))") in capsys.readouterr().out
+    # A rebuild compares nothing.
+    asked.clear()
+    _freeze(monkeypatch, tmp_path, {}, BOOKS, "--force", "--dry-run")
+    assert asked == []
+
+
+def test_a_stored_period_is_not_compared_again(formed, capsys):
+    """Only the books not stored are compared: a stored one is held as stored, so it is the record's already."""
+    today, _then, data = formed
+    august = {"2024-07-31": {}}  # the fill of the August book, stored: August holds no other book
+    assert _clean(today, data, pinned=august) is None
+    assert capsys.readouterr().out == ("→ 2024-08: today's run holds no book of it to compare with the one formed "
+                                       "then; not compared\n")
