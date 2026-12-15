@@ -229,8 +229,9 @@ def take_replaced() -> bool:
 
     S303 F2 (11 Dec 2026): `resolve` serves whichever pack is held, and a data commit reaches the app minutes
     before app_pack.yml publishes the pack built from it. A cache filled in between kept the previous pack's
-    files after the new pack arrived: an hour for most loaders, a day for the sector labels. app.py calls this
-    at the top of each run and clears st.cache_data when it is True.
+    files after the new pack arrived: an hour for most loaders, a day for the sector labels. app.py calls
+    refresh() and then this at the top of each run, and drops both caches when it is True (15 Dec 2026: read
+    before refresh(), a switch made by a pull run's first read cost the next run a second drop).
     """
     return bool(_STATE.pop("replaced", False))
 

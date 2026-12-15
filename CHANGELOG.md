@@ -1,6 +1,9 @@
 # Changelog
 
 
+## 2026-12-15
+- paresh.streamlit.app: the first visitor after the night's new prices waits through one reload of the app's data, not two. When the app picked up the new prices it also switched to the new data pack at that visit's first read, and the next visit dropped every cached figure a second time (15 Dec: 25.7 s, then 17.3 s, against about 3 s on a warm page). The app now switches packs before it reads any data, so one drop covers both.
+
 ## 2026-12-14
 - paresh.streamlit.app: one press of the browser's Back button goes back one step after a stock link or a header link, and after opening a shared stock link. It took two: Streamlit Cloud's page added a second history entry for each step and did nothing when Back reached it. The address bar now shows the page's own query after Back (it kept ?stock= on the Dashboard, so a refresh reopened the stock), and never the owner key (S236 F16).
 - Screener: the Score reads to three places, as on the stock page (it read two: 8 of the 750's top 40 on 11 Dec showed the same Score as a neighbour ranked apart, 1 at three). A failed "Near 52W high" cell reads one decimal, as its tooltip: a stock 20.4% below its high read "−20%" beside the fail and now reads "−20.4%" (S264 C06-030, C06-027; decided by count and by rule, owner to confirm).

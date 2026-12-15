@@ -177,11 +177,70 @@ def test_the_backtest_reference_reads_the_long_file_as_the_last_sunday_run_did()
 
 def test_the_night_runs_the_daily_syncs_writers_in_order():
     labels = [s[0] for s in rj.night_steps(False)]
-    assert labels == ["precompute 750", "precompute nano, combined, 1000", "breadth, signal tests, qualified now"]
+    assert labels == ["nano list", "precompute 750", "precompute nano, combined, 1000",
+                      "breadth, signal tests, qualified now"]
     full = rj.night_steps(True, Path("/c/ref.parquet"))
-    assert [s[0] for s in full][3:] == ["momentum's record", "backtest reference"]
+    assert [s[0] for s in full][4:] == ["momentum's record", "backtest reference"]
     assert full[-1][1] == ["scripts/build_backtest_reference.py", "--long", "/c/ref.parquet"]
     assert "fetch_market_caps" in rj.PRECOMPUTE_750 and "_precompute_rankings" in rj.PRECOMPUTE_750
+
+
+def _nano_repo(tmp_path):
+    """A repository's worth of the files the month-end Nano list reads: caps for two dates (only the last is one
+    day of caps), a band with a stock the caps file lacks, NSE's equity list, the Total Market and a Nifty 1000."""
+    data = tmp_path / "data"
+    (data / "indices").mkdir(parents=True)
+    (data / "reference" / "nse").mkdir(parents=True)
+    pd.DataFrame({"Symbol": ["BIGCO", "MIDCO", "OLDCO", "NOLIST"],
+                  "MarketCap": [3.0e11, 1.5e10, 9.0e10, 2.0e10],
+                  "AsOf": ["2026-12-30", "2026-12-30", "2026-12-20", "2026-12-30"],
+                  "Source": "rehearsal"}).to_csv(data / "nse_market_caps.csv", index=False)
+    pd.DataFrame({"Symbol": ["MIDCO", "BANDCO"], "Series": ["EQ", "BE"], "MarketCapCr": [999.0, 1200.0],
+                  "State": "eligible", "AsOf": "2026-12-11"}).to_csv(data / "indices" / "ind_ultra_nano_band.csv",
+                                                                     index=False)
+    (data / "reference" / "nse" / "equity_l.csv").write_text(
+        "SYMBOL,NAME OF COMPANY, SERIES, DATE OF LISTING\n"
+        "BIGCO,Big Co Limited,EQ,01-JAN-2000\nMIDCO,Mid Co Limited,EQ,01-JAN-2000\n"
+        "BANDCO,Band Co Limited,EQ,01-JAN-2000\nOLDCO,Old Co Limited,EQ,01-JAN-2000\n")
+    (data / "nse_trading_days.json").write_text(json.dumps({"trading_days": ["2026-12-29", "2026-12-30"]}))
+    return data
+
+
+def test_the_offline_caps_are_one_day_of_the_files_plus_the_band(tmp_path):
+    _nano_repo(tmp_path)
+    caps = rj.offline_caps(tmp_path).set_index("symbol")
+    assert sorted(caps.index) == ["BANDCO", "BIGCO", "MIDCO", "NOLIST"]  # OLDCO's cap is of another day
+    assert caps.loc["MIDCO", "mcap"] == 1.5e10  # the moved caps file wins over the band's real figure
+    assert caps.loc["BANDCO", "mcap"] == 1200.0 * 1e7 and caps.loc["BANDCO", "series"] == "BE"  # the band's series
+    assert caps.loc["BIGCO", "series"] == "EQ" and caps.loc["BIGCO", "security"] == "Big Co Limited"
+    assert pd.isna(caps.loc["NOLIST", "series"])  # not on NSE's equity list: the list's screen leaves it out
+
+
+def test_the_nano_list_is_built_by_the_real_script_on_the_offline_caps(tmp_path, monkeypatch):
+    import scripts.build_extra_universe as build
+    import src.storage.r2 as r2
+
+    data = _nano_repo(tmp_path)
+    (data / "indices" / "ind_niftytotalmarket_list.csv").write_text("Symbol\nBIGCO\n")
+    (data / "indices" / "ind_nifty1000_list.csv").write_text("Symbol\nBIGCO\n")
+    for name, rel in (("LIST_PATH", "indices/ind_nanocap_list.csv"), ("HISTORY_PATH", "nanocap_membership.json"),
+                      ("TOTAL_MARKET", "indices/ind_niftytotalmarket_list.csv"),
+                      ("NIFTY_1000", "indices/ind_nifty1000_list.csv"), ("BAND", "indices/ind_ultra_nano_band.csv"),
+                      ("TV_FILE", "nse_tv_classification.csv"), ("EQUITY_LIST", "reference/nse/equity_l.csv")):
+        monkeypatch.setattr(build, name, data / rel)
+    monkeypatch.setattr(build, "NIFTY_1000_MIN", 1)
+    monkeypatch.setattr(build, "ist_today", lambda: pd.Timestamp("2026-12-30").date())
+    history = {"schema_version": 1, "months": {"2026-11-30": {"effective_from": "2026-12-01", "count": 1,
+                                                              "symbols": ["MIDCO"]}}}
+    (data / "nanocap_membership.json").write_text(json.dumps(history))
+    real_archive = r2.R2Archive
+
+    assert rj.nano_list(tmp_path) == 0
+    month = json.loads((data / "nanocap_membership.json").read_text())["months"]["2026-12-30"]
+    assert month["effective_from"] == "2027-01-01" and month["rule"] == "ultra_nano"  # the 30 Dec signal's list
+    assert month["symbols"] == ["MIDCO", "BANDCO"]  # ₹1,000 Cr and more outside the Nifty 1000
+    assert r2.R2Archive is real_archive  # R2 is answered only inside the call
+    assert rj.nano_list(tmp_path) == 0  # not rebuilt while its day is on file
 
 
 def test_the_sandbox_holds_no_storage_keys_and_reads_its_own_files(monkeypatch):
@@ -273,7 +332,9 @@ def test_an_off_run_moves_the_year_and_names_the_constant_or_config_key():
     assert rj.moved('    "window_rule_from": "2026-12-30",') == '    "window_rule_from": "2099-12-30",'
     assert rj.constant('SWITCH_BOOK = pd.Timestamp("2027-01-01")') == "SWITCH_BOOK"
     assert rj.constant('    "window_rule_from": "2026-12-30",') == "window_rule_from"
-    assert set(rj.CHANGES) == {"s245", "whole_share", "s198e", "s211"}
+    assert rj.constant('    "nse_sector_cap_from": "2027-01",') == "nse_sector_cap_from"
+    assert set(rj.CHANGES) == {"s245", "whole_share", "s198e", "s211", "s226"}
+    assert set(rj.REBUILT_BY_NIGHT) <= set(rj.CHANGES)
 
 
 def test_switching_off_a_line_that_is_missing_or_doubled_stops():
