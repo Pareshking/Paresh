@@ -78,8 +78,9 @@ precomputed ranking hit, no failures); Full Validation 49487565977 green. Before
   screener_sync 49729467073 and daily_sync 49737486095 gave the price commit 134ad69 (06:49 UTC). GitHub's own 15 Dec Screener
   slot started 12:00 IST (49735337166), 17.4 h late. Main's data head 451953f (08:11 UTC); no Production QA ran after the commit.
 - S304: cold Sectors 18.5 s, warm 2.5 s, not counted (last drop a pack at 09:20 UTC, not the price commit's; five later commits).
-  Price resolution is 9.4 s of a cold load (store 2.5 s, shaping and NSE fill 6.8 s); 12 Dec's 6.3 s baseline predates the
-  band's fold into the store (S198 e). Next: time it locally with and without the band's stocks (TODO S304).
+  Price resolution is 9.4 s of a cold load (store 2.5 s, shaping and NSE fill 6.8 s; the band's stocks add ~1 s, timed
+  locally). 12 Dec's 6.3 s was read after a Dashboard visit had built the prices, so the counted reading takes that order
+  (approvals list below).
 - S198: all 473 eligible on 15 Dec caps are stored with a 15 Dec close, TANFACIND and MILEGEARS included; both agree with
   BSE's 15 Dec settlement (₹3,656.98 vs ₹3,654.80; ₹230.47 vs ₹230.48).
 
@@ -227,6 +228,10 @@ The open items only. Each is typed in the session named.
      the long file it is built from (`r2_retention.KEEP_LATEST_ONLY`). The app reads only the newest and builds the history itself
      when it is missing, so no deletion can change a page. The other way: keep every night (~11 MB a night, ~4 GB a year), which
      nothing reads.
+   - **S304 reading order (16 Dec), decided by rule, owner to confirm:** the counted cold Sectors reading opens the Dashboard first, as
+     the 12 Dec baseline (6.3 s) did; the Dashboard builds the shared price frames (9.4 s live) that Sectors then finds. The other way:
+     Sectors as the first visit after a drop (16.3 and 18.5 s on 16 Dec), which no change short of building the prices nightly brings
+     near 6.3 s. Example: 13:39 UTC 16 Dec, 18.5 s with price resolution 9.4 s (TODO S304 notes).
    - **S185 gate with no drift (15 Dec), decided by the owner's rule (10 Dec: "Stop if new book moves"), owner to confirm.**
      Rehearsal 1 found that a restated close can move a new book without any stored month drifting; the gate then never
      compared, and December froze on a book November's freeze never formed (ABDL out, INDHOTEL in). Built: the comparison
