@@ -33,7 +33,8 @@ same for every dated file in `src/core/datasets.py`, run by `screener_catchup.ym
      it is going, nor for a hold. Every run closes the issue of a file that has caught up. So once that slot has
      run (about 06:30-08:30 IST on November's delays, S252) each file is within its rule, on its way in a run that
      is going, or named in an issue.
-  5. NSE's holiday list: without next year's, the due session cannot be told from 1 Jan. From 15 Dec the
+  5. NSE's holiday list: without next year's, every weekday counts as a session from 1 Jan (S248), so a weekday
+     holiday reads as a session late (one wasted run that night). From 15 Dec the
      02:07 IST slot opens one issue until `nse_reference_sync.yml` has loaded it (the handover session, 1 Dec).
 
 Usage:
@@ -269,7 +270,7 @@ CALENDAR_TITLE = ISSUE_PREFIX + "NSE's holiday list for {year} (data/reference/n
 def calendar_gap(today: date, covers) -> int | None:
     """The year NSE's holiday list should cover and does not: this year, or from 15 Dec the next one.
 
-    Without it the due session cannot be told: every slot dispatches every writer and nothing is checked.
+    Without it every weekday counts as a session (S248): a weekday holiday reads as a session late and costs one run.
     `nse_reference_sync.yml` (sync_nse_holidays.py) loads the list daily once NSE publishes it, usually mid-December."""
     if not covers(today.year):
         return today.year
@@ -353,7 +354,7 @@ def main(argv: list[str] | None = None) -> int:
     from src.loaders.nse_calendar import covers
     gap = calendar_gap(now.date(), covers)
     if gap is not None:
-        lines.append(f"NSE's holiday list does not cover {gap}: from 1 Jan {gap} the due session cannot be told.")
+        lines.append(f"NSE's holiday list does not cover {gap}: from 1 Jan {gap} every weekday counts as a session (a holiday reads as late).")
         print(lines[-1])
 
     if not a.dry_run:
@@ -369,9 +370,9 @@ def main(argv: list[str] | None = None) -> int:
                         "-f", "state_reason=completed")
         if gap is not None and a.escalate == "true" and CALENDAR_TITLE.format(year=gap) not in issues:
             write("-X", "POST", f"repos/{a.repo}/issues", "-f", f"title={CALENDAR_TITLE.format(year=gap)}",
-                "-f", f"body=NSE's holiday list (`data/reference/nse/holidays.csv`) does not cover {gap}. Without it "
-                      f"the night catch-up cannot tell which session is due: every slot dispatches every writer "
-                      f"(the Screener sync every 3 hours) and no file is checked. `nse_reference_sync.yml` "
+                "-f", f"body=NSE's holiday list (`data/reference/nse/holidays.csv`) does not cover {gap}. Until it does, "
+                      f"the night catch-up counts every weekday as a session (S248): a weekday holiday reads as a "
+                      f"session late and costs one wasted run that night. `nse_reference_sync.yml` "
                       f"(`scripts/sync_nse_holidays.py`) loads it once NSE publishes it, usually mid-December; "
                       f"if NSE has published and the job has not loaded it, run that job. This run: {run_url}" + FOOT,
                 "-f", f"labels[]={LABEL}")
