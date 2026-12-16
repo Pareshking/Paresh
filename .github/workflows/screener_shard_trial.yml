@@ -1,0 +1,70 @@
+name: Screener 8-runner trial (fetch only, writes nothing)
+
+# One-off trial (owner, 16 Dec 2026: "Let's try 8 runners for Screener ... pause of 1 sec only. Try it first").
+# Eight runners each walk an eighth of the id map with a fixed 1 s pause, measure time and refusals, and write
+# nothing: no store, no release, no R2, no commit. Runs only when this file is pushed to the working branch;
+# removed in the next commit. One IP with 8 streams was refused (HTTP 429) after 55 s on 16 Dec (TODO S306).
+
+on:
+  push:
+    branches: [claude/codebase-forensic-audit-mwytwp]
+    paths: [.github/workflows/screener_shard_trial.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  shard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Walk this shard (1 s pause, stop on a refusal)
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          python - <<'PY'
+          import json, os, statistics, time
+          import requests
+          from src.loaders import screener_loader as sl
+          shard, of, pause = int(os.environ["SHARD"]), 8, 1.0
+          ids = sl.load_ids()
+          mine = sorted(ids)[shard::of]
+          s = requests.Session()
+          t0, took, status, blocked_after = time.time(), [], {}, None
+          for i, sym in enumerate(mine):
+              a = time.time()
+              try:
+                  st = "ok" if sl.fetch_series(ids[sym], s) else "none"
+              except sl.ScreenerBlocked as exc:
+                  st, blocked_after = "blocked", i
+                  print(f"refused at {i}/{len(mine)} after {time.time() - t0:.0f}s: {exc}")
+              except requests.RequestException as exc:
+                  st = f"error {type(exc).__name__}"
+              took.append(time.time() - a)
+              status[st] = status.get(st, 0) + 1
+              if st == "blocked":
+                  break
+              time.sleep(pause)
+          out = {"shard": shard, "symbols": len(mine), "done": len(took), "walk_s": round(time.time() - t0, 1),
+                 "request_s_median": round(statistics.median(took), 3), "status": status,
+                 "blocked_after": blocked_after}
+          print("TRIAL " + json.dumps(out))
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as fh:
+              fh.write("```\n" + json.dumps(out, indent=1) + "\n```\n")
+          PY
