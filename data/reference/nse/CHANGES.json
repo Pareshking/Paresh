@@ -1,83 +1,41 @@
 {
- "fetched_at_utc": "2026-12-15T22:11:08+00:00",
+ "fetched_at_utc": "2026-12-16T13:45:22+00:00",
  "new": {
-  "symbolchange.csv": [
-   {
-    "company": "Veritas Finance Limited",
-    "old_symbol": "VERITASFI",
-    "new_symbol": "VERITASFIN",
-    "date": "15-DEC-2026"
-   }
-  ],
+  "symbolchange.csv": [],
   "namechange.csv": [],
-  "equity_l.csv": [
-   {
-    "SYMBOL": "ARCOTECH",
-    "NAME OF COMPANY": "Arcotech Limited",
-    "SERIES": "BE",
-    "DATE OF LISTING": "16-APR-2014",
-    "PAID UP VALUE": "2",
-    "MARKET LOT": "1",
-    "ISIN NUMBER": "INE574I01035",
-    "FACE VALUE": "2"
-   },
-   {
-    "SYMBOL": "INCRDFIN",
-    "NAME OF COMPANY": "InCred Holdings Limited",
-    "SERIES": "EQ",
-    "DATE OF LISTING": "16-DEC-2026",
-    "PAID UP VALUE": "10",
-    "MARKET LOT": "1",
-    "ISIN NUMBER": "INE732W01014",
-    "FACE VALUE": "10"
-   },
-   {
-    "SYMBOL": "MEHTAHITEC",
-    "NAME OF COMPANY": "Mehta Hitech Industries Limited",
-    "SERIES": "BE",
-    "DATE OF LISTING": "15-DEC-2026",
-    "PAID UP VALUE": "10",
-    "MARKET LOT": "1",
-    "ISIN NUMBER": "INE1FZX01016",
-    "FACE VALUE": "10"
-   },
-   {
-    "SYMBOL": "MILEGEARS",
-    "NAME OF COMPANY": "Milestone Gears Limited",
-    "SERIES": "EQ",
-    "DATE OF LISTING": "15-DEC-2026",
-    "PAID UP VALUE": "2",
-    "MARKET LOT": "1",
-    "ISIN NUMBER": "INE1V5E01021",
-    "FACE VALUE": "2"
-   },
-   {
-    "SYMBOL": "VERITASFIN",
-    "NAME OF COMPANY": "Veritas Finance Limited",
-    "SERIES": "EQ",
-    "DATE OF LISTING": "16-DEC-2026",
-    "PAID UP VALUE": "10",
-    "MARKET LOT": "1",
-    "ISIN NUMBER": "INE448U01011",
-    "FACE VALUE": "10"
-   }
-  ],
+  "equity_l.csv": [],
   "corporate_actions": [
    {
     "bcEndDate": "-",
     "bcStartDate": "-",
     "caBroadcastDate": null,
-    "comp": "Choice International Limited",
+    "comp": "GOVERNMENT OF INDIA",
     "exDate": "18-Dec-2026",
-    "faceVal": "10",
+    "faceVal": "100",
     "ind": "-",
-    "isin": "INE102B01014",
+    "isin": "IN0020150051",
     "ndEndDate": "-",
     "ndStartDate": "-",
     "recDate": "18-Dec-2026",
+    "series": "GS",
+    "subject": "Interest Payment",
+    "symbol": "773GS2034"
+   },
+   {
+    "bcEndDate": "-",
+    "bcStartDate": "-",
+    "caBroadcastDate": null,
+    "comp": "GAIL (India) Limited",
+    "exDate": "22-Dec-2026",
+    "faceVal": "10",
+    "ind": "-",
+    "isin": "INE129A01019",
+    "ndEndDate": "-",
+    "ndStartDate": "-",
+    "recDate": "22-Dec-2026",
     "series": "EQ",
-    "subject": "Bonus 1:1",
-    "symbol": "CHOICEIN"
+    "subject": "Interim Dividend - Rs 5 Per Share",
+    "symbol": "GAIL"
    }
   ]
  },
@@ -87,17 +45,17 @@
     "bcEndDate": "-",
     "bcStartDate": "-",
     "caBroadcastDate": null,
-    "comp": "Choice International Limited",
-    "exDate": "18-Dec-2026",
+    "comp": "GAIL (India) Limited",
+    "exDate": "22-Dec-2026",
     "faceVal": "10",
     "ind": "-",
-    "isin": "INE102B01014",
+    "isin": "INE129A01019",
     "ndEndDate": "-",
     "ndStartDate": "-",
-    "recDate": "18-Dec-2026",
+    "recDate": "22-Dec-2026",
     "series": "EQ",
-    "subject": "Bonus 1:1",
-    "symbol": "CHOICEIN"
+    "subject": "Interim Dividend - Rs 5 Per Share",
+    "symbol": "GAIL"
    }
   ]
  }
