@@ -2,6 +2,7 @@
 
 
 ## 2026-12-16
+- Actions, Combined (until 31 Dec): the page no longer says "No trade at the 30 Dec check" or marks holdings "Sold if unchanged", since Combined makes no 30 Dec rebalance. It reads "Nothing to sell or buy: the record ends 31 Dec."; the Sell tile says no sale, the Buy tile that there is no January book, the Hold tile how many holdings are past a sell rule, and those rows read "Past a sell rule · record ends 31 Dec" (S305).
 - paresh.streamlit.app: new prices reach visitors as soon as the app picks up the night's data, even when the first visit after it is cut short. A second click during that first visit's reload, or an error in it, used to cancel the clearing of the cached figures for good, so pages could keep the previous data for up to an hour (seen 16 Dec at 13:45 UTC). The clearing now waits for the next visit when the first one does not finish (S303 F14).
 
 ## 2026-12-15

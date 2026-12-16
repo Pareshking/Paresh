@@ -69,6 +69,11 @@ CLAUDE.md first. In addition:
 
 ## State at handover (16 Dec 2026 ~14:00 UTC)
 
+**16 Dec, later:** #851 (S303 F14) merged as `91458ce`, Production QA 49822012587 green (served 91458ce, precompute hit,
+no failures). S305 approved and built (item 8). Screener: the owner's 8-runner and 1 s-pause idea was tried (run
+49822269949, fetch only) and then dropped (owner, 16 Dec: "ignore screener improvements"); nothing changed
+(`docs/DATA_CORRECTNESS.md` §5).
+
 **Main (code):** `2267743` (#849, 15 Dec: rehearsal 1's twelve faults), Production QA 49487566024 green (served 2267743,
 precomputed ranking hit, no failures); Full Validation 49487565977 green. Before it, `316fd35` (#848, 15 Dec), QA 49448727461 green. #848 carried the S303 F2 fix below, the S278 rehearsal 1 prep and the records of 13-15 Dec. #837-#839, #841, #842,
 #844-#846 merged 11-14 Dec, each with main's QA green (TODO rows S303, S304, S198, S264, S236).
@@ -112,8 +117,8 @@ precomputed ranking hit, no failures); Full Validation 49487565977 green. Before
 - S287 done (#612 closed on retention 49140909401's recovery; #679 quiet since 6 Dec).
 - S278 rehearsal 1, brought forward to 15 Dec (the 15 Dec store; 30 Dec to 2 Jan in sandboxes, nothing published): the freeze
   of all twelve ledgers and every replay passed; twelve faults fixed with tests in one PR, among them the gate's gap (S185,
-  owner to confirm) and three CI checks that would have gone red in January. Combined's December Actions is S305 (item 8
-  below). Write-up: `docs/archive/S278_REHEARSAL_1_2026-12-15.md`.
+  owner to confirm) and three CI checks that would have gone red in January. Combined's December Actions is S305 (approved
+  16 Dec, item 8 below). Write-up: `docs/archive/S278_REHEARSAL_1_2026-12-15.md`.
 - The 14 Dec night: the Screener sync's own slot never started; the 23:14 UTC catch-up started it and prices went live ~05:47
   IST. QA 49371149453 (19:19 UTC) failed only on "Late: Market caps · 11 Dec" (#847); GitHub's timer, no dispatch (S252).
 
@@ -358,10 +363,9 @@ The open items only. Each is typed in the session named.
    - S167 (d), SS and Kaggle as backup price sources; S237 G5, G7, G8; S156, S159 parked. After launch unless you say
      otherwise.
 
-8. **S305 (15 Dec, rehearsal 1), owner to decide:** Combined's Actions page, live all December, says "No trade at the 30 Dec
-   check" and "0 · none breaks a sell rule", while its Hold table marks the holdings past a rule "Sold if unchanged" (8 of
-   20 on the 30 Dec read). Combined makes no 30 Dec rebalance (D4). Recommended: for a system that has ended, the Sell tile
-   and those statuses say the record ends before any sale. The other way: leave it until 31 Dec. Asked 15 Dec.
+8. **S305: approved 16 Dec** ("Approved everything", the preview as shown): Combined's December Actions page says
+   "Nothing to sell or buy: the record ends 31 Dec.", its Hold rows "Past a sell rule · record ends 31 Dec".
+   Built in the 16 Dec PR; TODO S305 closes when the live page reads it.
 
 ## Dated checks
 
