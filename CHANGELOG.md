@@ -1,6 +1,9 @@
 # Changelog
 
 
+## 2026-12-16
+- paresh.streamlit.app: new prices reach visitors as soon as the app picks up the night's data, even when the first visit after it is cut short. A second click during that first visit's reload, or an error in it, used to cancel the clearing of the cached figures for good, so pages could keep the previous data for up to an hour (seen 16 Dec at 13:45 UTC). The clearing now waits for the next visit when the first one does not finish (S303 F14).
+
 ## 2026-12-15
 - Portfolio: on a month's first sessions, while "Systems side by side" waits for every system's month to be frozen, the header no longer shows a link to it (the link led nowhere). On a phone, the 750's risk-windows table fits its box: from 31 Dec its first row reads "Since 1 Jan 2026" and the table ran 31 px past the screen's edge (S278 rehearsal 1).
 - Track record: the monthly freeze stops when the book a new month is struck on is not the one the last freeze formed, even when no stored month's return has moved. A restated close can change a book without moving any month's figure, and the freeze used to strike the month on the changed book (rehearsal 1: December on a book with INDHOTEL for ABDL). A stock renamed since the last freeze counts as one name. Decided by the owner's 10 Dec rule ("Stop if new book moves"); owner to confirm (S185).

@@ -165,7 +165,8 @@ def test_app_records_each_of_its_three_drops():
     from pathlib import Path
 
     text = (Path(__file__).resolve().parents[1] / "app.py").read_text(encoding="utf-8")
-    assert '_record_drop("DROP_REVISION" if _revision_pulled else "DROP_GUARD")' in text
+    assert "_record_drop(_drop_due)" in text                                  # DROP_REVISION or DROP_GUARD
+    assert 'setattr(sys, _DROP_DUE, "DROP_REVISION" if _revision_pulled else "DROP_GUARD")' in text
     assert '_record_drop("DROP_PACK")' in text
     assert text.count("st.cache_data.clear, st.cache_resource.clear]") == 2      # no drop without a record
 

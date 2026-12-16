@@ -155,8 +155,51 @@ def test_the_memory_guard_fires_over_the_limit_and_at_most_every_fifteen_minutes
 
 def test_the_guard_uses_the_same_clear_as_a_pull():
     app = (ROOT / "app.py").read_text(encoding="utf-8")
-    assert "if _revision_pulled or _memory_guard:" in app
-    assert app.count("if _revision_pulled or _memory_guard:") == 2   # modules dropped, then caches
+    assert app.count("if _revision_pulled or _memory_guard:") == 1   # modules dropped here...
+    assert app.count("if _drop_due:") == 1                          # ...caches once the drop is taken
+
+
+def test_a_drop_stays_due_until_a_run_gets_past_its_last_yield_point():
+    """S303 F14 (16 Dec 2026): ca3b096 re-imported the code at 13:45 UTC with no drop recorded.
+
+    The revision is marked seen when the run starts; st.set_page_config, later in the same import window, is a
+    Streamlit yield point, where a second click's rerun request raises RerunException (a BaseException). The drop is
+    therefore marked due before anything can stop the run, and taken only after the last yield point.
+    """
+    import re
+
+    app = (ROOT / "app.py").read_text(encoding="utf-8")
+    mark = app.index('setattr(sys, _DROP_DUE, "DROP_REVISION" if _revision_pulled else "DROP_GUARD")')
+    pop = app.index("sys.modules.pop(_name, None)")
+    page_config = app.index("st.set_page_config(")
+    baseline = app.index("mark_loaded()  # the baseline")
+    take = app.index("_drop_due = vars(sys).pop(_DROP_DUE, None)")
+    clear = app.index("_drop_caches([st.cache_data.clear, st.cache_resource.clear])")
+    assert app.index("_revision_pulled = _new_revision_pulled()") < mark < pop < page_config < baseline < take < clear
+    between = app[page_config:take]
+    between = between[between.index(")") + 1:]                       # past set_page_config's own call
+    assert not re.findall(r"\bst\.(?!cache_data|cache_resource)\w+\(", between), "a yield point before the take"
+    assert app.count("_DROP_DUE") == 4                               # defined, read, set, taken: nothing else
+
+
+def test_a_due_drop_is_taken_by_exactly_one_run():
+    import sys
+    import threading
+
+    attr = "_umiya_cache_drop_due_test"
+    setattr(sys, attr, "DROP_REVISION")
+    got, start = [], threading.Barrier(8)
+
+    def run():
+        start.wait()
+        got.append(vars(sys).pop(attr, None))
+
+    threads = [threading.Thread(target=run) for _ in range(8)]
+    for th in threads:
+        th.start()
+    for th in threads:
+        th.join()
+    assert sorted(got, key=str) == ["DROP_REVISION"] + [None] * 7
 
 
 def test_the_mmap_threshold_is_fixed_at_app_import():

@@ -69,6 +69,15 @@ reload_if_changed = _code_reload.reload_if_changed
 # (code_reload.guard_streamlit_evictions; 26 Nov 2026: KeyError: 'src' on a pull).
 getattr(_code_reload, "guard_streamlit_evictions", lambda: False)()
 
+# The drop a run has seen is due (S303 F14, 16 Dec 2026): set on `sys` the moment a pull or the memory guard is
+# seen, taken once the imports and st.set_page_config are done. A run stopped in between (a second click's rerun
+# request raises Streamlit's RerunException at st.set_page_config, a BaseException) or failed there lost the drop
+# for good: the stopped run had re-imported the code and marked the revision seen, so no later run cleared, and the old
+# caches (the R2 price pointer among them) stayed up to their hour. 16 Dec 13:45 UTC: ca3b096 re-imported the code,
+# no drop was recorded, and the shared prices answered warm.
+_DROP_DUE = "_umiya_cache_drop_due"
+
+
 def _new_revision_pulled() -> bool:
     """True on the first run after Streamlit Cloud pulled a new commit into this process.
 
@@ -105,6 +114,8 @@ with app_import_guard():
         except Exception:  # noqa: BLE001
             _memory_guard = False
     if _revision_pulled or _memory_guard:
+        if _revision_pulled or getattr(sys, _DROP_DUE, None) is None:
+            setattr(sys, _DROP_DUE, "DROP_REVISION" if _revision_pulled else "DROP_GUARD")
         try:
             from src.core import memory as _mem_old
 
@@ -205,15 +216,19 @@ def _record_drop(kind: str) -> None:
         logger.warning("Cache drop not recorded (%s).", kind)
 
 
-if _revision_pulled or _memory_guard:
+# Taken here, after this run's last yield point (st.set_page_config above), in one atomic pop: exactly one run
+# drops, the one that saw the pull or, if that one did not get this far, the next.
+_drop_due = vars(sys).pop(_DROP_DUE, None)
+if _drop_due:
     from src.core.memory import drop_caches_for_new_revision as _drop_caches  # noqa: E402
 
     _freed = _drop_caches([st.cache_data.clear, st.cache_resource.clear])
-    _record_drop("DROP_REVISION" if _revision_pulled else "DROP_GUARD")
-    logger.info("%s: modules re-imported and caches dropped, resident %s -> %s MB%s",
-                "New revision pulled" if _revision_pulled else "Memory guard",
+    _record_drop(_drop_due)
+    logger.info("%s: modules re-imported and caches dropped, resident %s -> %s MB%s%s",
+                "New revision pulled" if _drop_due == "DROP_REVISION" else "Memory guard",
                 _freed["before_mb"], _freed["after_mb"],
-                f" (errors: {_freed['errors']})" if _freed["errors"] else "")
+                f" (errors: {_freed['errors']})" if _freed["errors"] else "",
+                "" if (_revision_pulled or _memory_guard) else " (due from an earlier run that did not finish)")
 
 # S303 F2: a new app pack since the last run. The cached loaders still hold the previous pack's files (the
 # sector labels for a day), so both caches go, as on a revision pull: cache_resource holds the R2 price pointer
@@ -229,7 +244,7 @@ try:
     # commit waited 25.7 s, then 17.3 s). Now a pull's drop above covers it; between pulls it is dropped here.
     if _environ.get(_app_pack_state.OFF_ENV) != "1":
         _app_pack_state.refresh()
-    if _app_pack_state.take_replaced() and not (_revision_pulled or _memory_guard):
+    if _app_pack_state.take_replaced() and not _drop_due:
         from src.core.memory import drop_caches_for_new_revision as _drop_pack_caches
 
         _pack_freed = _drop_pack_caches([st.cache_data.clear, st.cache_resource.clear])

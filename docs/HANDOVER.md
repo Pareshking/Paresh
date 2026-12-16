@@ -67,11 +67,37 @@ CLAUDE.md first. In addition:
   QA (#770, 3 Dec: Production QA dispatched by hand, run 47174321939). It happened again on #836 (11 Dec: QA
   dispatched by hand, run 48699594430), so the rule is now in CLAUDE.md's merge line too.
 
-## State at handover (15 Dec 2026 ~03:00 UTC)
+## State at handover (16 Dec 2026 ~14:00 UTC)
 
-**Main (code):** `316fd35` (#848, 15 Dec), Production QA 49448727461 green (served 316fd35, precomputed ranking hit, no
-failures). #848 carried the S303 F2 fix below, the S278 rehearsal 1 prep and the records of 13-15 Dec. #837-#839, #841, #842,
+**Main (code):** `2267743` (#849, 15 Dec: rehearsal 1's twelve faults), Production QA 49487566024 green (served 2267743,
+precomputed ranking hit, no failures); Full Validation 49487565977 green. Before it, `316fd35` (#848, 15 Dec), QA 49448727461 green. #848 carried the S303 F2 fix below, the S278 rehearsal 1 prep and the records of 13-15 Dec. #837-#839, #841, #842,
 #844-#846 merged 11-14 Dec, each with main's QA green (TODO rows S303, S304, S198, S264, S236).
+
+**16 Dec evening reads (wake `trig_01NJWtLs4DTxjtSzvNs4tU2x`, read-only, nothing dispatched):**
+- The 15 Dec prices are live: the owner hand-dispatched the catch-up at 11:18 IST (49729391426, again 49733347397); its
+  screener_sync 49729467073 and daily_sync 49737486095 gave the price commit 134ad69 (06:49 UTC). GitHub's own 15 Dec Screener
+  slot started 12:00 IST (49735337166), 17.4 h late. Main's data head 451953f (08:11 UTC); no Production QA ran after the commit.
+- S304: cold Sectors 18.5 s, warm 2.5 s, not counted (last drop a pack at 09:20 UTC, not the price commit's; five later commits).
+  Price resolution is 9.4 s of a cold load (store 2.5 s, shaping and NSE fill 6.8 s; the band's stocks add ~1 s, timed
+  locally). 12 Dec's 6.3 s was read after a Dashboard visit had built the prices, so the counted reading takes that order
+  (approvals list below).
+- S198: all 473 eligible on 15 Dec caps are stored with a 15 Dec close, TANFACIND and MILEGEARS included; both agree with
+  BSE's 15 Dec settlement (₹3,656.98 vs ₹3,654.80; ₹230.47 vs ₹230.48).
+- S303 F14 (found at 13:52 UTC, fixed): data commit ca3b096 (13:45 UTC) re-imported the live app's code with no cache drop
+  recorded and the shared prices still warm. A pull's drop was lost whenever the first run after it was stopped (a second click)
+  or failed before the drop; reproduced locally, and fixed: the drop stays due until a run takes it (notes, S303).
+
+**16 Dec morning reads (wake `trig_018EaMf6fNZQ7PW6rwReYJS1`, read-only, nothing dispatched):**
+- The 15 Dec prices are not live: GitHub's queue is now 17-22 h behind (5-9 h in November). The 14 Dec Screener slot started
+  15 Dec 10:46 UTC and daily_sync's 13:22 UTC; the 15 Dec slot had not started by 02:09 UTC (watchdog, #843); only two catch-ups
+  ran on 15 Dec (15:06, 16:58 UTC, both before 22:30 IST, so nothing was due). Owner, 12 Dec: "Wait for GitHub only" (TODO S252;
+  the 17 Dec measure is the coordinating session's). #847 closed 15 Dec on QA 49448727461's green.
+- S304: cold Sectors 16.3 s, warm 2.6 s, `hit`, not counted: no price commit, and the app process had restarted at 01:13 UTC
+  (no cache drop; prices took 9.6 s). Second build 49532952379 published. The F2 fix is on main, not yet seen live.
+- S198: all 474 eligible on 14 Dec caps are in the store with a 14 Dec close (GUJVICTORY one row, NSE-listed 14 Dec). Main's band
+  file is on 15 Dec caps: TANFACIND and MILEGEARS (NSE-listed 15 Dec) wait for the 15 Dec slot.
+- #850 (15 Dec): NSE's 2027 holiday list is still missing (S137, needed by 27 Jan). Its text said every slot would dispatch every
+  writer; since S248 every weekday counts as a session; the wording is corrected on the branch.
 
 **15 Dec morning reads:**
 - S304 B: the first nightly build ran and published (nse_long 49427604722, "Daily history built: 10.27 MB", as of 14 Dec); live
@@ -205,6 +231,10 @@ The open items only. Each is typed in the session named.
      the long file it is built from (`r2_retention.KEEP_LATEST_ONLY`). The app reads only the newest and builds the history itself
      when it is missing, so no deletion can change a page. The other way: keep every night (~11 MB a night, ~4 GB a year), which
      nothing reads.
+   - **S304 reading order (16 Dec), decided by rule, owner to confirm:** the counted cold Sectors reading opens the Dashboard first, as
+     the 12 Dec baseline (6.3 s) did; the Dashboard builds the shared price frames (9.4 s live) that Sectors then finds. The other way:
+     Sectors as the first visit after a drop (16.3 and 18.5 s on 16 Dec), which no change short of building the prices nightly brings
+     near 6.3 s. Example: 13:39 UTC 16 Dec, 18.5 s with price resolution 9.4 s (TODO S304 notes).
    - **S185 gate with no drift (15 Dec), decided by the owner's rule (10 Dec: "Stop if new book moves"), owner to confirm.**
      Rehearsal 1 found that a restated close can move a new book without any stored month drifting; the gate then never
      compared, and December froze on a book November's freeze never formed (ABDL out, INDHOTEL in). Built: the comparison
@@ -340,7 +370,8 @@ The coordinating session's scheduled tasks. The nine of 2-8 Dec fired and are re
 | IST | What | Task |
 |---|---|---|
 | 15 Dec 11:07 | S137: NSE's 2027 holidays | `trig_018zRKdbJGUanNUj6Mon9Mqm` |
-| 16 Dec 07:37 | S304: a clean cold Sectors reading after the 15 Dec night's commit, with the S303 F2 fix live (one drop, not two); S198: GUJVICTORY in the store | `trig_018EaMf6fNZQ7PW6rwReYJS1` |
+| 16 Dec 07:37 | Done: read-only; the 15 Dec prices had not come (above) | `trig_018EaMf6fNZQ7PW6rwReYJS1` |
+| 16 Dec 19:07 | Done: 15 Dec prices live after the owner's hand catch-up; S304 not counted; S198 all 473 stored (above) | `trig_01NJWtLs4DTxjtSzvNs4tU2x` |
 | 17 Dec 10:07 | S252: measure the 3-hour catch-up's first 7 nights (S300 too) | `trig_01QEgPWwj5tiPviaU2RXv3qW` |
 | 24 Dec 10:07 | S278: code freeze, rehearsal 2, both nights' dispatch path dry-run (S264 session) | `trig_01AedwmvaVnfUqebdEYsJTkf` |
 | 30 Dec 22:35 | S278: the signal night: dispatch screener_sync (daily_sync follows), January list live by ~23:40 (S264 session; owner 5 Dec) | `trig_013tGKwz2BhbSotszDAKkkSz` |
