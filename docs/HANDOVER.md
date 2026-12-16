@@ -83,6 +83,9 @@ precomputed ranking hit, no failures); Full Validation 49487565977 green. Before
   (approvals list below).
 - S198: all 473 eligible on 15 Dec caps are stored with a 15 Dec close, TANFACIND and MILEGEARS included; both agree with
   BSE's 15 Dec settlement (₹3,656.98 vs ₹3,654.80; ₹230.47 vs ₹230.48).
+- S303 F14 (found at 13:52 UTC, fixed): data commit ca3b096 (13:45 UTC) re-imported the live app's code with no cache drop
+  recorded and the shared prices still warm. A pull's drop was lost whenever the first run after it was stopped (a second click)
+  or failed before the drop; reproduced locally, and fixed: the drop stays due until a run takes it (notes, S303).
 
 **16 Dec morning reads (wake `trig_018EaMf6fNZQ7PW6rwReYJS1`, read-only, nothing dispatched):**
 - The 15 Dec prices are not live: GitHub's queue is now 17-22 h behind (5-9 h in November). The 14 Dec Screener slot started
