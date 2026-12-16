@@ -1532,6 +1532,44 @@ def audit_configuration(page, frame) -> dict:
     return out
 
 
+def _on_configuration(url: str) -> bool:
+    """Whether the app frame's address is the Configuration page."""
+    try:
+        return urlparse(url).path.rstrip("/").endswith("/configuration")
+    except Exception:
+        return False
+
+
+def configuration_evidence(page, frame) -> dict:
+    """Open Configuration and read its panel; open it once more if the app was on another page.
+
+    Main's run 49839975326 (16 Dec 2026, 9d76117, the first run after a deploy): on desktop_1280x800 no
+    Momentum Signal control was found for 20 s, and the screenshot taken after it shows the Dashboard, not
+    Configuration. Attempt 2 on the same deploy read the panel, and on the live site a Guide -> Configuration
+    click at 1280 px landed on Configuration 3 times out of 3. Run 47808248204 (7 Dec) had the same signature.
+    Why the first open was left on another page is not known, so it is recorded, not guessed:
+    `first_open_landed_on` is the address the app frame showed, and the page is opened again, once. A panel
+    missing while the app IS on Configuration is returned as it is, and still fails.
+    """
+    open_page(frame, "Configuration", page)
+    page.wait_for_timeout(1_800)
+    ev = audit_configuration(page, app_frame(page))
+    if ev.get("panel_reached"):
+        return ev
+    try:
+        landed = app_frame(page).url
+    except Exception:
+        landed = ""
+    if _on_configuration(landed):
+        return ev
+    open_page(app_frame(page), "Configuration", page)
+    page.wait_for_timeout(1_800)
+    again = audit_configuration(page, app_frame(page))
+    again["first_open_landed_on"] = landed or "unread"
+    again["first_open_error"] = ev.get("error")
+    return again
+
+
 def judge_configuration(name: str, ev: dict) -> list:
     """Turn the Configuration evidence into failures, or nothing."""
     found = []
@@ -2050,10 +2088,8 @@ def main() -> None:
                     # the values themselves on the sizes that matter.
                     if name in CONFIG_AUDIT_VIEWPORTS:
                         try:
-                            open_page(frame, "Configuration", page)
-                            page.wait_for_timeout(1_800)
+                            ev = configuration_evidence(page, frame)
                             frame = app_frame(page)
-                            ev = audit_configuration(page, frame)
                             vp["configuration"] = ev
                             failures.extend(judge_configuration(name, ev))
                             page.screenshot(path=str(OUT / f"{name}_configuration.png"))
@@ -2211,6 +2247,9 @@ def main() -> None:
         if not _cfg:
             continue
         print(f"config panel [{_vn}]", flush=True)
+        if _cfg.get("first_open_landed_on"):
+            print(f"    first open        : left on {_cfg['first_open_landed_on']} "
+                  f"({_cfg.get('first_open_error')}); opened again", flush=True)
         if _cfg.get("error"):
             print(f"    error             : {_cfg['error']}", flush=True)
         if _cfg.get("build_chip") is not None:
