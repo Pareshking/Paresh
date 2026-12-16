@@ -238,10 +238,35 @@ def test_combined_has_no_rebalance_at_the_30_dec_check(monkeypatch):
     plan = mp.model_plan(book, {}, pd.DataFrame([_row("C", 1)]), pd.DataFrame(), None, SYSTEM_COMBINED, CHECK_DEC)
     assert (plan.sells, plan.buys, plan.holds, plan.ended) == ([], [], ["A", "B"], line)
     p = _actions_plan(sells=[], buys=[], holds=["H1"], off_list={}, ended=line)
-    assert _text(ap.title(p)) == "No trade at the 30 Dec check: the system's record ends with December 2026."
+    assert _text(ap.title(p)) == "Nothing to sell or buy: the record ends 31 Dec."          # S305
     assert ap.subtitle(p) == line
     head = _text("".join(ap.header(p)))
     assert "Next rebalance the record ends with Dec 2026" in head and "sessions away" not in head
+
+
+def test_combined_in_december_keeps_a_holding_past_a_sell_rule_in_hold():
+    # S305, owner approved 16 Dec 2026 ("Approved everything"): Combined makes no 30 Dec rebalance, so a holding past
+    # a sell rule is not sold. Before, the Sell tile said "none breaks a sell rule" while Hold rows said "Sold if
+    # unchanged" (live 16 Dec: ABDL, SPECTRUM, RAYMOND, SSWL). The page now says the record ends 31 Dec.
+    from src.engine.exit_watch import SELL
+    from src.ui.views import actions_page as ap
+    rank_df = pd.DataFrame([_row("H1", 1), {**_row("PAST", 2), "% 50 EMA": -3.0, "Above 50 EMA": False}])
+    p = _actions_plan(sells=[], buys=[], holds=["H1", "PAST"], off_list={}, rank_df=rank_df,
+                      ended=systems.no_rebalance_line(SYSTEM_COMBINED, CHECK_DEC), qrank=qualified_ranks(rank_df),
+                      assess=assess(rank_df, ["H1", "PAST"], Rules()), weights=pd.Series({"H1": 0.5, "PAST": 0.5}))
+    assert ap.record_end(p) == pd.Timestamp("2026-12-31")
+    head = _text("".join(ap.header(p)))
+    assert "Sell 0 the record ends 31 Dec; no sale" in head and "breaks a sell rule" not in head
+    assert "Buy 0 no January book" in head and "best qualified" not in head
+    assert "Hold 2 1 past a sell rule" in head
+    assert '<span class="dh-k-s dh-watch">1 past a sell rule</span>' in "".join(ap.header(p))      # flagged, not grey
+    hold = _text("".join(ap.section_hold(p)))
+    assert "Past a sell rule · record ends 31 Dec" in hold and "Sold if unchanged" not in hold
+    assert "closest to a sell rule first" in hold and "closest to a sale first" not in hold
+    # a system that trades at the check keeps its words
+    live = _actions_plan()
+    assert ap.status_label(live, SELL) == "Sold if unchanged" and "closest to a sale first" in _text("".join(ap.section_hold(live)))
+    assert "best qualified, not held" in _text("".join(ap.header(live)))
 
 
 def test_actions_draws_only_the_holdings_when_there_is_no_rebalance():

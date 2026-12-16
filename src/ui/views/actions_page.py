@@ -170,12 +170,17 @@ def header(p: Plan) -> list:
         n_rule = len(p.sells) - n_off
         left = f"{n_off} leave{'s' if n_off == 1 else ''} the list"
         sold = left if not n_rule else f"{n_rule} break{'s' if n_rule == 1 else ''} a sell rule, {left}"
+    bought, held = "best qualified, not held", f"{n_watch} close to a rule" if n_watch else "all clear of the rules"
+    # Combined in December: no 30 Dec rebalance, so a holding past a sell rule stays in Hold, not sold (S305).
+    n_past = sum(1 for s in p.holds if s in a.index and a.loc[s, "status"] == SELL) if p.ended else 0
+    if p.ended:
+        sold, bought = f"the record ends {dshort(record_end(p))}; no sale", "no January book"
+        held = (f"{n_past} past a sell rule" + (f", {n_watch} close to one" if n_watch else "")) if n_past else held
     cells = [("Sell", str(len(p.sells)), "dh-down" if p.sells else "", sold, "dh-muted",
               f"{_lakh(sell_amt)} to sell" if sell_amt else ""),
-             ("Buy", str(len(p.buys)), "dh-up" if p.buys else "", "best qualified, not held", "dh-muted",
+             ("Buy", str(len(p.buys)), "dh-up" if p.buys else "", bought, "dh-muted",
               f"{_lakh(buy_amt)} to buy" if buy_amt else ""),
-             ("Hold", str(len(p.holds)), "", f"{n_watch} close to a rule" if n_watch else "all clear of the rules",
-              "dh-watch" if n_watch else "dh-muted", ""),
+             ("Hold", str(len(p.holds)), "", held, "dh-watch" if n_watch or n_past else "dh-muted", ""),
              ("Next rebalance", f"{p.check:%a} {dshort(p.check)}", "",
               (f"checked at the {dshort(p.check)} close" if checked(p) else f"{p.sessions} session{'s' if p.sessions != 1 else ''} away")
               + f" · fills {p.fill:%a} {dshort(p.fill)}", "dh-muted", p.holiday_note)]
@@ -206,8 +211,8 @@ def title(p: Plan, sell_amt: float = 0.0, buy_amt: float = 0.0) -> str:
     the money in a sentence of its own. The two counts are the verdict phrases, sells in rust and buys in
     blue (S219 2); a zero side stays in ink."""
     check = dshort(p.check)
-    if p.ended:                                       # Combined at the 30 Dec 2026 check (S198 (e) D4)
-        return e(f"No trade at the {check} check: the system's record ends with {p.check:%B %Y}.")
+    if p.ended:     # Combined in December (S198 (e) D4): no check at all, so not "No trade at the 30 Dec check" (S305)
+        return e(f"Nothing to sell or buy: the record ends {dshort(record_end(p))}.")
     if not p.sells and not p.buys:
         return (e(f"No trade at the {check} check: ") + kit.verdict("every holding is clear of the sell rules", True)
                 + ".")
@@ -222,6 +227,12 @@ def checked(p: Plan) -> bool:
     """The check evening (S284): the data's last close is the check's, so the list is final and only the fill
     prices are still to come. "If today's prices hold" and "what could still change" read wrong until the fill."""
     return p.sessions == 0
+
+
+def record_end(p: Plan) -> pd.Timestamp:
+    """The last day of a record that ends before this check's book: the check's month end, 31 Dec for Combined (S305).
+    The record holds its month to that day's close; the book the check would strike is never bought."""
+    return pd.Timestamp(p.check) + pd.offsets.MonthEnd(0)
 
 
 def close_words(p: Plan) -> str:
@@ -474,6 +485,14 @@ def hold_note(rules: Rules) -> str:
             "3 months ago, a month ago and now; \"Out\" means it does not pass them.")
 
 
+def status_label(p: Plan, status: str) -> str:
+    """The Hold table's status word. "Sold if unchanged" is untrue where the record ends before the check's trades:
+    Combined in December makes no 30 Dec rebalance (S305, owner approved 16 Dec 2026)."""
+    if p.ended and status == SELL:
+        return f"Past a sell rule · record ends {dshort(record_end(p))}"
+    return STATUS_LABEL[status]
+
+
 def section_hold(p: Plan) -> list:
     a = p.assess.set_index("Symbol") if len(p.assess) else pd.DataFrame()
     order = [s for s in p.assess["Symbol"] if s in set(p.holds)] if len(p.assess) else list(p.holds)
@@ -494,7 +513,7 @@ def section_hold(p: Plan) -> list:
         ema = r["EMA cushion"]
         hi = r["High cushion"]
         ret = p.since.get(s)
-        rows += (f'<tr>{_name(p, s)}<td class="{word}">{e(STATUS_LABEL[status])}</td>'
+        rows += (f'<tr>{_name(p, s)}<td class="{word}">{e(status_label(p, status))}</td>'
                  f'<td class="dh-num ac-trail">{_rk(tr[0])}</td><td class="dh-num ac-trail">{_rk(tr[1])}</td>'
                  f'<td class="dh-num"><b>{_rk(tr[2])}</b></td>'
                  f'<td class="dh-num">{e(buf)}</td>'
@@ -502,7 +521,7 @@ def section_hold(p: Plan) -> list:
                  f'<td class="dh-num {"dh-watch" if pd.notna(hi) and hi < WATCH_HIGH_CUSHION else ""}">{"–" if pd.isna(hi) else f"{_fmt.fixed(hi, 1, fraction=True)}%"}</td>'
                  f'<td class="ac-wide">{e(r["why"] or nearest_rule(r, p.rules))}</td>'
                  f'<td class="dh-num {tone(None if ret is None else ret)}">{_fmt.pct(ret)}</td></tr>')
-    return pf_sec([pf_head("ac-hold", "Hold", "closest to a sale first"),
+    return pf_sec([pf_head("ac-hold", "Hold", "closest to a sell rule first" if p.ended else "closest to a sale first"),
                  '<div class="dh-scroll"><table class="dh-tab dh-tab-s ac-tab"><thead><tr><th scope="col">Holding</th>'
                  '<th scope="col">Status</th><th scope="col" class="dh-num">Rank 3M</th><th scope="col" class="dh-num">1M</th><th scope="col" class="dh-num">Now</th>'
                  f'<th scope="col" class="dh-num">Rank buffer (top {p.rules.buffer_n})</th>'
