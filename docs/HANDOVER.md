@@ -67,7 +67,17 @@ CLAUDE.md first. In addition:
   QA (#770, 3 Dec: Production QA dispatched by hand, run 47174321939). It happened again on #836 (11 Dec: QA
   dispatched by hand, run 48699594430), so the rule is now in CLAUDE.md's merge line too.
 
-## State at handover (16 Dec 2026 ~14:00 UTC)
+## State at handover (17 Dec 2026 ~01:30 UTC)
+
+**17 Dec early reads (read-only, nothing dispatched):** the 16 Dec prices are live (mcap, price and R2 ranking all as of
+16 Dec; daily sync 49922646842 and 49931844520, long file 49923633467, all green; main's data head 1ee9a13).
+- S304 counted reading, 00:30 UTC: Dashboard 7.69 s, Sectors cold 8.85 s, warm 2.54 s, `hit`. Not below 6.3 s, so not met. The
+  12 Dec code and today's give the same cold Sectors locally (4.24 s; 4.05-4.41 s): the gap is live variation on one reading
+  each. The sector model is 2.8 s of it; the first visit after any data commit also waits 9.4 s for the price frames, though
+  none of the night's nine data commits changed a price input. The frames' cache key misses four inputs (right live only
+  because every commit clears it). Put to the owner: A (frames kept on disk with a complete key, recommended), B (sector model
+  on disk) or C (close). Notes: TODO_NOTES S304.
+- `snapshots/daily_history` is now held to a daily age by `r2_inventory` (on the branch, rides the next PR).
 
 **16 Dec, later:** #851 (S303 F14) merged as `91458ce`, Production QA 49822012587 green (served 91458ce, precompute hit,
 no failures). S305 merged as #852 (`9d76117`) and read on the live page (item 8); its Production QA 49839975326 failed on
