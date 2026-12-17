@@ -26,6 +26,12 @@ _LITERALS = {"true": "True", "false": "False", "null": "None"}
 
 
 def evaluate(expr: str, values: dict, funcs: dict | None = None) -> bool:
+    return bool(value(expr, values, funcs))
+
+
+def value(expr: str, values: dict, funcs: dict | None = None):
+    """What the expression gives, not only whether it is true: `a && 'x' || b` gives 'x' or b, as on GitHub
+    (a `run-name:`, F4)."""
     text = expr.strip()
     if text.startswith("${{") and text.endswith("}}"):
         text = text[3:-2]
@@ -51,4 +57,4 @@ def evaluate(expr: str, values: dict, funcs: dict | None = None) -> bool:
             out.append(f"_v[{len(names) - 1}]")
     resolved = [values.get(n) for n in names]
     # Only the workflow's own text, rebuilt from the tokens above, is evaluated.
-    return bool(eval("".join(out), {"__builtins__": {}}, {"_v": resolved}))
+    return eval("".join(out), {"__builtins__": {}}, {"_v": resolved})

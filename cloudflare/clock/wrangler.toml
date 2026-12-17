@@ -1,0 +1,12 @@
+# The outside clock (F4, S307): cloudflare/clock/worker.mjs. Deploy steps: cloudflare/clock/README.md.
+name = "outside-clock"
+main = "worker.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[triggers]
+# UTC. Weekdays by name: Cloudflare counts 1 = Sunday. 22:37, 00:07 and 02:07 IST (worker.mjs says why).
+crons = ["7 17 * * MON-FRI", "37 18 * * MON-FRI", "37 20 * * MON-FRI"]
+
+[observability]
+enabled = true

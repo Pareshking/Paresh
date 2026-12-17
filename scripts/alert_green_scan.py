@@ -17,8 +17,9 @@ workflow's `alert` job. What moved here is the other half:
     workflow's own token, so the `alert` job never sees it, and the daily
     schedule watchdog used to be the first to say so, up to a day later.
 
-Unattended means a schedule or workflow_run run, a push run of PUSH_WATCHED, or a
-run the catch-up dispatched (MACHINE_ACTOR, S264 K01-012). The latest unattended
+Unattended means a schedule or workflow_run run, a push run of PUSH_WATCHED, a
+run the catch-up dispatched (MACHINE_ACTOR, S264 K01-012), or a catch-up the outside
+clock started (CLOCK_TITLE, F4). The latest unattended
 run of each watched workflow on main is read, and every green one of the last
 WINDOW_HOURS (9 hours, one more than the 8 between scans; S225 (4)).
 
@@ -51,6 +52,10 @@ PUSH_WATCHED = ("V1 Production QA", "V1 Full Validation", "R2 recovery audit")
 # dispatch by hand carry the owner's login. A person's re-run of one carries the person, so it stays attended.
 # Kept in step with the alert job's `if:` in scheduled_failure_alert.yml.
 MACHINE_ACTOR = "github-actions[bot]"
+# A catch-up the outside clock started (F4, S307: cloudflare/clock/worker.mjs). The clock asks with the owner's
+# token, so GitHub names the owner as its triggering_actor, but nobody is watching it. screener_catchup.yml names
+# such a run this (its run-name), and the alert job's `if:` in scheduled_failure_alert.yml reads the same title.
+CLOCK_TITLE = "Price sync catch-up (outside clock)"
 
 
 def watched_names(path: Path = ALERT_WORKFLOW) -> list[str]:
@@ -71,11 +76,16 @@ def machine_dispatched(run: dict) -> bool:
     return run.get("event") == "workflow_dispatch" and (run.get("triggering_actor") or {}).get("login") == MACHINE_ACTOR
 
 
+def clock_started(run: dict) -> bool:
+    """A catch-up the outside clock started (F4, S307), known by its run name."""
+    return run.get("event") == "workflow_dispatch" and run.get("display_title") == CLOCK_TITLE
+
+
 def unattended(run: dict) -> bool:
     """A run nobody was watching. The schedule watchdog reconciles by this same test (S264), so a run this scan
     closes an issue on is one the watchdog reads too."""
     return (run.get("event") in UNATTENDED or (run.get("event") == "push" and run.get("name") in PUSH_WATCHED)
-            or machine_dispatched(run))
+            or machine_dispatched(run) or clock_started(run))
 
 
 # The alert job's gate: a cancelled run alerts only when it ran this long, so a queued run replaced by a newer one
