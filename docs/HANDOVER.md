@@ -71,7 +71,7 @@ CLAUDE.md first. In addition:
 
 **17 Dec, later:** #854 (S304 A with S306) merged as `94c155e`; Production QA 49953560708 green (served
 94c155e, precompute hit, no failures; Configuration opened first time, so S306 not yet seen at work). The outside clock
-(S307, F4) is built (owner, 17 Dec: "No, build the Cloudflare clock"): a Cloudflare Worker starts the price catch-up at
+(S307, F4) is merged as `ca04e3d` (#855; QA 49958474968 green, served ca04e3d, precompute hit; owner, 17 Dec: "No, build the Cloudflare clock"): a Cloudflare Worker starts the price catch-up at
 22:37, 00:07 and 02:07 IST on weekdays. It does nothing until the owner deploys it (Waiting on the owner, item 9). The
 first useful call is 22:37 IST, not the early evening first proposed: a session settles at 22:30 IST (`DOWNLOAD_SETTLES`).
 The data inventory the owner asked for is `docs/archive/DATA_SYNC_REVIEW_2026-12-17.md`; NSE-first ranking (S308) not taken.
