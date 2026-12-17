@@ -74,10 +74,13 @@ def test_a_stale_yahoo_setting_is_ignored():
 def test_the_app_and_the_precompute_build_the_frame_the_same_way():
     """Both must call price_source, or the precomputed ranking's contract misses."""
     app = (ROOT / "app.py").read_text(encoding="utf-8")
+    # The app's build lives in shared_prices since S304 A (kept on disk across cache drops).
+    build = (ROOT / "src" / "loaders" / "shared_prices.py").read_text(encoding="utf-8")
     sync = (ROOT / "scripts" / "sync_data.py").read_text(encoding="utf-8")
-    assert "_ps.frames_from(" in app
+    assert "shared_prices.resolved(" in app
+    assert "_ps.frames_from(" in build
     assert "price_source.ranking_frames(" in sync
-    assert "nse_prices.middle_close(" in sync and "_nse.middle_close(" in app
+    assert "nse_prices.middle_close(" in sync and "_nse.middle_close(" in build
 
 
 # ── Nothing reaches for Yahoo ────────────────────────────────────────────────

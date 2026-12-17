@@ -90,8 +90,11 @@ def digest(*parts: Any) -> str:
     return hashlib.sha256(repr(parts).encode()).hexdigest()
 
 
-def get(name: str, key: str, build: Callable[[], Any]) -> Any:
-    """`build()`'s result for `key`, from disk when this machine already built it."""
+def get(name: str, key: str, build: Callable[[], Any], keep: Callable[[], bool] | None = None) -> Any:
+    """`build()`'s result for `key`, from disk when this machine already built it.
+
+    `keep`, when given, is asked after a build: False means the result is returned but not written (an
+    input changed while it was built, so `key` no longer describes it; src/loaders/shared_prices.py)."""
     d = _dir(name)
     path = d / f"{key[:40]}.pkl"
     try:
@@ -105,6 +108,9 @@ def get(name: str, key: str, build: Callable[[], Any]) -> Any:
     except Exception as exc:  # noqa: BLE001  an unreadable memo is rebuilt
         logger.info("Disk memo %s unreadable (%s); rebuilding.", name, type(exc).__name__)
     value = build()
+    if keep is not None and not keep():
+        logger.info("Disk memo %s: %s not kept, an input changed during the build.", name, key[:12])
+        return value
     try:
         d.mkdir(parents=True, exist_ok=True)
         tmp = path.with_suffix(f".{os.getpid()}.{threading.get_ident()}.part")
@@ -117,3 +123,17 @@ def get(name: str, key: str, build: Callable[[], Any]) -> Any:
     except Exception as exc:  # noqa: BLE001
         logger.info("Disk memo %s not written (%s).", name, type(exc).__name__)
     return value
+
+
+def clear(*names: str) -> int:
+    """Remove the kept results of `names`; the number removed. Never raises (Configuration's "Clear cached
+    files" promises the prices are loaded again, S304 A)."""
+    removed = 0
+    for name in names:
+        try:
+            for path in _dir(name).glob("*.pkl"):
+                path.unlink(missing_ok=True)
+                removed += 1
+        except OSError as exc:
+            logger.info("Disk memo %s not cleared (%s).", name, type(exc).__name__)
+    return removed

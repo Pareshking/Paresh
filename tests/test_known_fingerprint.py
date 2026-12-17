@@ -103,6 +103,10 @@ def test_app_records_both_frames_it_hashes_once():
     src = (ROOT / "app.py").read_text(encoding="utf-8")
     assert "pipeline.remember_fingerprint(adj_close, _adj_close_hash)" in src
     assert "pipeline.remember_fingerprint(deep_view, deep_fingerprint)" in src
-    # The deep fingerprint is computed inside the cached builder, once per data state.
+    # The deep fingerprint is computed inside the cached builder, once per data state: app.py's shared cache
+    # calls shared_prices.resolved, whose build hashes the deep history (S304 A moved the build there).
     body = src[src.index("def _resolved_prices_shared("):src.index("def _resolve_price_source(")]
-    assert "_price_hash(deep)" in body
+    assert "shared_prices.resolved(" in body
+    build = (ROOT / "src" / "loaders" / "shared_prices.py").read_text(encoding="utf-8")
+    build = build[build.index("def build("):build.index("def watched_files(")]
+    assert "pipeline.price_fingerprint(deep)" in build

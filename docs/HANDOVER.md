@@ -67,10 +67,25 @@ CLAUDE.md first. In addition:
   QA (#770, 3 Dec: Production QA dispatched by hand, run 47174321939). It happened again on #836 (11 Dec: QA
   dispatched by hand, run 48699594430), so the rule is now in CLAUDE.md's merge line too.
 
-## State at handover (16 Dec 2026 ~14:00 UTC)
+## State at handover (17 Dec 2026 ~01:30 UTC)
+
+**17 Dec early reads (read-only, nothing dispatched):** the 16 Dec prices are live (mcap, price and R2 ranking all as of
+16 Dec; daily sync 49922646842 and 49931844520, long file 49923633467, all green; main's data head 1ee9a13).
+- S304 counted reading, 00:30 UTC: Dashboard 7.69 s, Sectors cold 8.85 s, warm 2.54 s, `hit`. Not below 6.3 s, so not met. The
+  12 Dec code and today's give the same cold Sectors locally (4.24 s; 4.05-4.41 s): the gap is live variation on one reading
+  each. The sector model is 2.8 s of it; the first visit after any data commit also waits 9.4 s for the price frames, though
+  none of the night's nine data commits changed a price input. The frames' cache key misses four inputs (right live only
+  because every commit clears it). Put to the owner: A (frames kept on disk with a complete key, recommended), B (sector model
+  on disk) or C (close). Notes: TODO_NOTES S304.
+- `snapshots/daily_history` is now held to a daily age by `r2_inventory` (on the branch, rides the next PR).
+- S304 A built (owner, 17 Dec: "A"): the price frames are kept on the server's disk under a key of every file the build reads
+  (`src/loaders/shared_prices.py`; `tests/test_shared_prices.py` fails on an unkeyed read). Locally the Dashboard after a drop
+  10.2-10.4 s to 6.7-7.0 s. Done when live telemetry reads `resolved_prices_disk: hit` after a data-only commit.
 
 **16 Dec, later:** #851 (S303 F14) merged as `91458ce`, Production QA 49822012587 green (served 91458ce, precompute hit,
-no failures). S305 approved and built (item 8). Screener: the owner's 8-runner and 1 s-pause idea was tried (run
+no failures). S305 merged as #852 (`9d76117`) and read on the live page (item 8); its Production QA 49839975326 failed on
+attempt 1 (desktop Configuration check left on the Dashboard, the 7 Dec signature) and passed on attempt 2: S306 records
+where the first open lands and opens it again, built, rides the next PR. Screener: the owner's 8-runner and 1 s-pause idea was tried (run
 49822269949, fetch only) and then dropped (owner, 16 Dec: "ignore screener improvements"); nothing changed
 (`docs/DATA_CORRECTNESS.md` §5).
 
@@ -117,7 +132,7 @@ precomputed ranking hit, no failures); Full Validation 49487565977 green. Before
 - S287 done (#612 closed on retention 49140909401's recovery; #679 quiet since 6 Dec).
 - S278 rehearsal 1, brought forward to 15 Dec (the 15 Dec store; 30 Dec to 2 Jan in sandboxes, nothing published): the freeze
   of all twelve ledgers and every replay passed; twelve faults fixed with tests in one PR, among them the gate's gap (S185,
-  owner to confirm) and three CI checks that would have gone red in January. Combined's December Actions is S305 (approved
+  owner to confirm) and three CI checks that would have gone red in January. Combined's December Actions is S305 (done
   16 Dec, item 8 below). Write-up: `docs/archive/S278_REHEARSAL_1_2026-12-15.md`.
 - The 14 Dec night: the Screener sync's own slot never started; the 23:14 UTC catch-up started it and prices went live ~05:47
   IST. QA 49371149453 (19:19 UTC) failed only on "Late: Market caps · 11 Dec" (#847); GitHub's timer, no dispatch (S252).
@@ -363,9 +378,8 @@ The open items only. Each is typed in the session named.
    - S167 (d), SS and Kaggle as backup price sources; S237 G5, G7, G8; S156, S159 parked. After launch unless you say
      otherwise.
 
-8. **S305: approved 16 Dec** ("Approved everything", the preview as shown): Combined's December Actions page says
-   "Nothing to sell or buy: the record ends 31 Dec.", its Hold rows "Past a sell rule · record ends 31 Dec".
-   Built in the 16 Dec PR; TODO S305 closes when the live page reads it.
+8. **S305: done 16 Dec** ("Approved everything", the preview as shown): #852 (9d76117); the live Combined Actions page
+   reads "Nothing to sell or buy: the record ends 31 Dec.", its Hold rows "Past a sell rule · record ends 31 Dec".
 
 ## Dated checks
 

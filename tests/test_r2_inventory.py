@@ -151,6 +151,11 @@ def test_every_systems_ranking_is_held_to_a_daily_age():
         assert d in r2_inventory.DAILY_DATASETS
 
 
+def test_the_published_daily_history_is_held_to_a_daily_age():
+    # S304 B: the nightly copy the Sectors and Market pages read; a stop would only show as slower pages.
+    assert "snapshots/daily_history" in r2_inventory.DAILY_DATASETS
+
+
 def test_no_retired_dataset_is_checked_for_freshness():
     # S224 (d), 24 Nov 2026: a retired dataset is deleted from R2, so a daily check on it
     # failed the inventory the next morning (run 45605511334, 25 Nov 2026).

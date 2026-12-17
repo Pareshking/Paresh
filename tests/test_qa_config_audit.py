@@ -284,3 +284,73 @@ def test_a_reset_button_that_never_renders_is_still_reported_missing():
     page = _LateResetPage(after_ms=10**9)
     assert production_qa._find_reset_button(page, page) is None
     assert page.clock == production_qa.RESET_BUTTON_WAIT_MS
+
+
+class _OpenFrame:
+    def __init__(self, url):
+        self.url = url
+
+
+class _OpenPage:
+    """A page whose app frame sits at `urls[i]` after the i-th open of Configuration."""
+
+    def __init__(self, urls, reached):
+        self.urls, self.reached, self.opens = list(urls), list(reached), 0
+
+    def wait_for_timeout(self, ms):
+        pass
+
+
+def _patch_opens(monkeypatch, page):
+    def open_page(frame, name, pg):
+        assert name == "Configuration"
+        pg.opens += 1
+
+    def app_frame(pg):
+        return _OpenFrame(pg.urls[max(pg.opens - 1, 0)])
+
+    def audit(pg, frame):
+        ok = pg.reached[pg.opens - 1]
+        return {"panel_reached": ok, "nav_trace": [],
+                **({"initial": HEALTHY} if ok else {"error": "lookback sliders not on screen; read []"})}
+
+    monkeypatch.setattr(production_qa, "open_page", open_page)
+    monkeypatch.setattr(production_qa, "app_frame", app_frame)
+    monkeypatch.setattr(production_qa, "audit_configuration", audit)
+
+
+APP = "https://paresh.streamlit.app/~/+/"
+
+
+def test_a_first_open_left_on_another_page_is_recorded_and_opened_once_more(monkeypatch):
+    """Main's run 49839975326 (16 Dec, first run after a deploy): desktop found no Momentum Signal control and
+    its screenshot was the Dashboard; attempt 2 read the panel. The address is recorded, the page opened again."""
+    page = _OpenPage([APP, APP + "configuration"], [False, True])
+    _patch_opens(monkeypatch, page)
+    ev = production_qa.configuration_evidence(page, _OpenFrame(APP + "guide"))
+    assert page.opens == 2 and ev["panel_reached"]
+    assert ev["first_open_landed_on"] == APP and "lookback sliders" in ev["first_open_error"]
+    assert judge("desktop_1280x800", ev) == []
+
+
+def test_a_panel_missing_on_configuration_itself_still_fails_at_once(monkeypatch):
+    page = _OpenPage([APP + "configuration?x=1"], [False])
+    _patch_opens(monkeypatch, page)
+    ev = production_qa.configuration_evidence(page, _OpenFrame(APP + "guide"))
+    assert page.opens == 1 and "first_open_landed_on" not in ev
+    assert judge("desktop_1280x800", ev)[0]["kind"] == "QA"
+
+
+def test_a_second_open_that_also_misses_the_panel_fails(monkeypatch):
+    page = _OpenPage([APP, APP], [False, False])
+    _patch_opens(monkeypatch, page)
+    ev = production_qa.configuration_evidence(page, _OpenFrame(APP + "guide"))
+    assert page.opens == 2 and ev["first_open_landed_on"] == APP
+    assert "could not reach the Momentum Signal panel" in judge("desktop_1280x800", ev)[0]["detail"]
+
+
+def test_a_panel_found_first_time_opens_once(monkeypatch):
+    page = _OpenPage([APP + "configuration"], [True])
+    _patch_opens(monkeypatch, page)
+    ev = production_qa.configuration_evidence(page, _OpenFrame(APP + "guide"))
+    assert page.opens == 1 and "first_open_landed_on" not in ev

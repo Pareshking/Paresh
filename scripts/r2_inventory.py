@@ -191,6 +191,10 @@ DAILY_DATASETS = (
     # every run from the seventh day. Their stored revisions stay on R2 (protected `indices/`, `universes/`).
     # Every NSE index, daily (S168): backfilled 21 Nov 2026, extended each evening by nse_indices.yml.
     "indices/nse_close_all",
+    # The Sectors and Market pages' daily history (S304 B), built by nse_long_prices.yml after each long file
+    # publish. Listed 17 Dec 2026, when R2 held three dates of it (the newest as of 15 Dec, inventory 49809859830).
+    # The app fills the history itself when the copy is stale, so a stop costs page time, not figures.
+    "snapshots/daily_history",
 )
 
 # Calendar days. A Friday session checked on the following Wednesday is five
