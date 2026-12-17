@@ -78,6 +78,9 @@ CLAUDE.md first. In addition:
   because every commit clears it). Put to the owner: A (frames kept on disk with a complete key, recommended), B (sector model
   on disk) or C (close). Notes: TODO_NOTES S304.
 - `snapshots/daily_history` is now held to a daily age by `r2_inventory` (on the branch, rides the next PR).
+- S304 A built (owner, 17 Dec: "A"): the price frames are kept on the server's disk under a key of every file the build reads
+  (`src/loaders/shared_prices.py`; `tests/test_shared_prices.py` fails on an unkeyed read). Locally the Dashboard after a drop
+  10.2-10.4 s to 6.7-7.0 s. Done when live telemetry reads `resolved_prices_disk: hit` after a data-only commit.
 
 **16 Dec, later:** #851 (S303 F14) merged as `91458ce`, Production QA 49822012587 green (served 91458ce, precompute hit,
 no failures). S305 merged as #852 (`9d76117`) and read on the live page (item 8); its Production QA 49839975326 failed on

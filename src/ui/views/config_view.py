@@ -410,6 +410,8 @@ def _section_data_sync(sync_meta: dict, tot_stk: int, engine_stocks: int) -> Non
                 st.session_state.pop("data_loaded_key", None)
                 st.cache_data.clear()
                 st.cache_resource.clear()  # the shared price frames (app.py _shared)
+                from src.core import disk_memo
+                disk_memo.clear("resolved_prices", "daily_history")   # and their copies on disk (S304 A)
                 st.rerun()
 
 

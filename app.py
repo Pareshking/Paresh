@@ -718,26 +718,17 @@ def _resolved_prices_shared(store_revision: str, symbols_key: str, inputs_key: s
     This used to run on every rerun: the shaped store came back as a 35 MB
     cache_data copy and the NSE fill and weekly splice rebuilt ~50 MB more,
     every click, in every session. Shared now; _resolve_price_source hands
-    each rerun shallow copies. keep_and_fill rewrites the PriceFrames it is
-    given, which is why from_screener is called here, on a private object,
-    and never on one another session can see.
+    each rerun shallow copies.
 
-    Also returns the deep history's whole-history price_fingerprint, computed
-    here once per data state instead of by every page on every click (S208).
+    The build is src/loaders/shared_prices.build (it also computes the deep
+    history's fingerprint once per data state, S208). A miss here (a cache
+    drop, the hour's expiry) asks this machine's disk first, under a key of
+    every file the build reads (S304 A); `inputs_key` keys this layer only.
     """
-    from src.loaders import nse_prices as _nse
-    from src.loaders import price_source as _ps
+    from src.loaders import shared_prices
 
     metrics.incr("memo_miss_screener_shape")
-    chosen = _ps.from_screener(_store) if _store is not None else None
-    deep = None
-    if chosen is not None:
-        keep = [c for c in chosen.close.columns if c in set(_symbols)]
-        deep = chosen.close[keep].copy() if keep else None
-    src = _ps.frames_from(chosen, _symbols, _nse.middle_close(_symbols))
-    if src is not None and deep is None:
-        deep = src.close
-    return chosen is not None, src, deep, (_price_hash(deep) if deep is not None else None)
+    return shared_prices.resolved(store_revision, symbols_key, _store, _symbols)
 
 
 def _resolve_price_source(symbols):
