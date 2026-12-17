@@ -85,12 +85,15 @@ jobs:
     # its own token while nobody watches, and GitHub names github-actions[bot]
     # as those runs' triggering_actor; a dispatch by hand names the person.
     # The login matches MACHINE_ACTOR in scripts/alert_green_scan.py.
+    # So does a catch-up the outside clock started (F4): the clock asks with the owner's token, so GitHub names the
+    # owner, but nobody is watching; it is known by its run name, CLOCK_TITLE in scripts/alert_green_scan.py.
     if: >-
       github.event_name == 'workflow_run' &&
       (github.event.workflow_run.event == 'schedule' ||
        github.event.workflow_run.event == 'workflow_run' ||
        (github.event.workflow_run.event == 'workflow_dispatch' &&
-        github.event.workflow_run.triggering_actor.login == 'github-actions[bot]') ||
+        (github.event.workflow_run.triggering_actor.login == 'github-actions[bot]' ||
+         github.event.workflow_run.display_title == 'Price sync catch-up (outside clock)')) ||
        (github.event.workflow_run.event == 'push' &&
         (github.event.workflow_run.name == 'V1 Production QA' ||
          github.event.workflow_run.name == 'V1 Full Validation' ||

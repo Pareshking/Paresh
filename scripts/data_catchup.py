@@ -36,6 +36,10 @@ same for every dated file in `src/core/datasets.py`, run by `screener_catchup.ym
   5. NSE's holiday list: without next year's, every weekday counts as a session from 1 Jan (S248), so a weekday
      holiday reads as a session late (one wasted run that night). From 15 Dec the
      02:07 IST slot opens one issue until `nse_reference_sync.yml` has loaded it (the handover session, 1 Dec).
+  6. The outside clock (F4, S307: cloudflare/clock/worker.mjs, a Cloudflare Worker) starts this job minutes after
+     each weekday session settles. A run an hour or more after the settle that finds no catch-up the clock started
+     since opens one issue (CLOCK_ISSUE); the first one the clock starts closes it. Nothing is said before the
+     clock has called once (not deployed yet).
 
 Usage:
   data_catchup.py --repo OWNER/NAME [--price-action screener|daily|none|busy] [--escalate true|false]
@@ -51,7 +55,7 @@ import os
 import subprocess
 import sys
 from dataclasses import dataclass
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 from pathlib import Path
 
 import pandas as pd
@@ -61,6 +65,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from alert_green_scan import _gh as _gh_retrying  # noqa: E402
+from alert_green_scan import CLOCK_TITLE, clock_started  # noqa: E402
 from src.core import datasets as ds  # noqa: E402
 # 22:30 IST, when a session's files are settled (screener_catchup.target_session's window); and the one reading of a
 # GitHub or git time stamp, aware, a stamp with no zone read as UTC (S264 C11-011).
@@ -72,6 +77,11 @@ ISSUE_PREFIX = "Data behind its rule: "
 LABEL = "scheduled-failure"
 HOLD_ASSET = "nse_long_hold.json"
 APP_PACK = "app_pack.yml"
+CATCHUP = "screener_catchup.yml"
+CLOCK_ISSUE = "Outside clock did not start the catch-up (cloudflare/clock)"
+# The clock's first call is due at 22:37 IST, seven minutes after the settle; a look before 23:30 IST could read a
+# call still on its way.
+CLOCK_GRACE = timedelta(hours=1)
 
 
 @dataclass(frozen=True)
@@ -250,7 +260,45 @@ def last_pack_commit(root: Path) -> datetime | None:
 
 def open_issues(repo: str) -> dict[str, int]:
     rows = json.loads(_gh(f"repos/{repo}/issues?labels={LABEL}&state=open&per_page=100"))
-    return {r["title"]: r["number"] for r in rows if r["title"].startswith(ISSUE_PREFIX) and "pull_request" not in r}
+    return {r["title"]: r["number"] for r in rows
+            if (r["title"].startswith(ISSUE_PREFIX) or r["title"] == CLOCK_ISSUE) and "pull_request" not in r}
+
+
+def clock_verdict(runs: list[dict], target: date | None, now: datetime) -> str:
+    """Did the outside clock (F4, S307) start the catch-up since `target`'s session settled? `runs` are the
+    catch-up's own workflow_dispatch runs, newest first.
+
+    "called" or "missed"; else "not seen": the clock has never called among the runs read (not deployed yet; an
+    issue already open stays open), or "cannot tell": no due session, a weekend session (Muhurat, which the
+    clock's Monday-to-Friday schedule does not cover), or under CLOCK_GRACE since the settle."""
+    from screener_catchup import settled_at
+
+    clock = [r for r in runs if clock_started(r)]
+    if not clock:
+        return "not seen"
+    if target is None or target.weekday() >= 5:
+        return "cannot tell"
+    since = settled_at(target)
+    if now < since + CLOCK_GRACE:
+        return "cannot tell"
+    started = [_when(r.get("created_at")) for r in clock]
+    return "called" if any(at is not None and at >= since for at in started) else "missed"
+
+
+def clock_runs(repo: str) -> list[dict]:
+    """The catch-up's last 100 workflow_dispatch runs (about six weeks of the clock's three calls a weekday)."""
+    out = _gh(f"repos/{repo}/actions/workflows/{CATCHUP}/runs?event=workflow_dispatch&per_page=100")
+    return json.loads(out).get("workflow_runs", [])
+
+
+def clock_body(target: date | None, run_url: str) -> str:
+    return (f"The outside clock (`cloudflare/clock/worker.mjs`, a Cloudflare Worker) has not started the catch-up "
+            f"since {target}'s session settled (22:30 IST): no run named \"{CLOCK_TITLE}\" since then. Until it "
+            f"calls again, the night's prices wait for GitHub's own slots, which start hours late.\n\n"
+            f"Most likely its GitHub token expired or was revoked (the Worker's log in Cloudflare reads 401), or the "
+            f"Worker or its Cron Triggers were removed. What to check and how to renew the token: "
+            f"`cloudflare/clock/README.md`.\n\nThis run: {run_url}\n\nThis issue closes itself at the first "
+            f"catch-up the clock starts (`scripts/data_catchup.py`, F4).")
 
 
 def should_open(f: Finding, action: Action | None, escalate: bool) -> bool:
@@ -338,7 +386,13 @@ def main(argv: list[str] | None = None) -> int:
 
     run_url = (f"{os.environ.get('GITHUB_SERVER_URL', 'https://github.com')}/{a.repo}/actions/runs/"
                f"{os.environ.get('GITHUB_RUN_ID', '')}")
-    lines = [f"Due session: {target or 'cannot tell'}; price step: {a.price_action or 'not run'}", ""]
+    try:
+        clock = clock_verdict(clock_runs(a.repo), target, now)
+    except (RuntimeError, ValueError) as exc:   # one unreadable list must not stop the catch-up
+        print(f"::warning::could not read the catch-up's runs for the outside clock: {exc}")
+        clock = "cannot tell"
+    lines = [f"Due session: {target or 'cannot tell'}; price step: {a.price_action or 'not run'}; "
+             f"outside clock: {clock}", ""]
     for f in findings:
         lines.append(f"{'BEHIND' if f.behind else 'ok    '}  {f.dataset.file}: {f.detail}")
     lines.append("")
@@ -376,6 +430,16 @@ def main(argv: list[str] | None = None) -> int:
                       f"(`scripts/sync_nse_holidays.py`) loads it once NSE publishes it, usually mid-December; "
                       f"if NSE has published and the job has not loaded it, run that job. This run: {run_url}" + FOOT,
                 "-f", f"labels[]={LABEL}")
+        number = issues.get(CLOCK_ISSUE)
+        if clock == "called" and number:
+            write("-X", "POST", f"repos/{a.repo}/issues/{number}/comments",
+                "-f", f"body=The outside clock started the catch-up after {target}'s session settled. {run_url}")
+            write("-X", "PATCH", f"repos/{a.repo}/issues/{number}", "-f", "state=closed", "-f", "state_reason=completed")
+        elif clock == "missed" and not number:
+            write("-X", "POST", f"repos/{a.repo}/issues", "-f", f"title={CLOCK_ISSUE}",
+                "-f", f"body={clock_body(target, run_url)}", "-f", f"labels[]={LABEL}")
+        elif clock == "missed" and a.escalate == "true":
+            write("-X", "POST", f"repos/{a.repo}/issues/{number}/comments", "-f", f"body={clock_body(target, run_url)}")
         for f in findings:
             title = issue_title(f.dataset)
             number = issues.get(title)

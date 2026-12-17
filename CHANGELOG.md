@@ -2,6 +2,7 @@
 
 
 ## 2026-12-17
+- Prices: on weekdays the night's prices can reach the site by about 23:45 IST, once the owner switches on the outside clock (a Cloudflare schedule that asks GitHub to start the price catch-up at 22:37, 00:07 and 02:07 IST). GitHub starts its own scheduled runs hours late: from 30 Nov to 16 Dec the prices came a median 11.3 hours after 18:30 IST. Until it is switched on, nothing changes.
 - paresh.streamlit.app: the first page after a data update that changes no prices opens about 3.5 s sooner. Every data update clears the app's cached figures, and the first visitor waited for the price history to be rebuilt (about 6.9 s live) even when no price had changed, as on 41 of 52 data updates from 12 to 16 Dec. The rebuilt history is now kept on the server's disk and read back while none of the files it is built from has changed. Configuration's "Clear cached files" removes that copy too (S304 A).
 
 ## 2026-12-16

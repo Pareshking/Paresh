@@ -67,7 +67,14 @@ CLAUDE.md first. In addition:
   QA (#770, 3 Dec: Production QA dispatched by hand, run 47174321939). It happened again on #836 (11 Dec: QA
   dispatched by hand, run 48699594430), so the rule is now in CLAUDE.md's merge line too.
 
-## State at handover (17 Dec 2026 ~01:30 UTC)
+## State at handover (17 Dec 2026 ~02:30 UTC)
+
+**17 Dec, later:** #854 (S304 A with S306) merged as `94c155e`; Production QA 49953560708 green (served
+94c155e, precompute hit, no failures; Configuration opened first time, so S306 not yet seen at work). The outside clock
+(S307, F4) is built (owner, 17 Dec: "No, build the Cloudflare clock"): a Cloudflare Worker starts the price catch-up at
+22:37, 00:07 and 02:07 IST on weekdays. It does nothing until the owner deploys it (Waiting on the owner, item 9). The
+first useful call is 22:37 IST, not the early evening first proposed: a session settles at 22:30 IST (`DOWNLOAD_SETTLES`).
+The data inventory the owner asked for is `docs/archive/DATA_SYNC_REVIEW_2026-12-17.md`; NSE-first ranking (S308) not taken.
 
 **17 Dec early reads (read-only, nothing dispatched):** the 16 Dec prices are live (mcap, price and R2 ranking all as of
 16 Dec; daily sync 49922646842 and 49931844520, long file 49923633467, all green; main's data head 1ee9a13).
@@ -143,8 +150,8 @@ precomputed ranking hit, no failures); Full Validation 49487565977 green. Before
   the new book moves).
 - Live faults, 10 Dec: #832 S300 (a writer the catch-up starts now starts what chains on it); #835 S302 (a newer
   committed day sets the market-cap disk cache aside).
-- #836 S303 fix round: F1-F3, F5-F11 and S293 (a)-(g). Left: F4 parked by the owner (11 Dec: "No cloudflare clock,
-  park it for time being"); the parked questions are the owner's, asked one at a time. After the merge: S293 item 62 closed, (d) on Portfolio fixed.
+- #836 S303 fix round: F1-F3, F5-F11 and S293 (a)-(g). F4, parked by the owner on 11 Dec, built 17 Dec as
+  S307 (owner: "No, build the Cloudflare clock"); the parked questions are the owner's, asked one at a time. After the merge: S293 item 62 closed, (d) on Portfolio fixed.
 - #837 F12 (C14-012 with C05-024, owner: "Fix"), merged as 540cfe1, QA 48737173001 green; history rewritten at the 2 Jan
   scheduled momentum_health run. C04-004 with D2-004 (owner, 11 Dec: "Fix now"): the second pending fill on a month's last
   session costs and sizes as the record does; replay of 30 Nov (two fills) and 10 Dec moved nothing shown. Merged in
@@ -380,6 +387,10 @@ The open items only. Each is typed in the session named.
 
 8. **S305: done 16 Dec** ("Approved everything", the preview as shown): #852 (9d76117); the live Combined Actions page
    reads "Nothing to sell or buy: the record ends 31 Dec.", its Hold rows "Past a sell rule · record ends 31 Dec".
+9. **S307: deploy the outside clock** (owner, about 10 minutes; steps in `cloudflare/clock/README.md`): a fine-grained
+   GitHub token for this repository only with Actions read and write, pasted only into Cloudflare as the Worker secret
+   `GITHUB_TOKEN`; the Worker's code from `cloudflare/clock/worker.mjs`; its three Cron Triggers. No test press: the first
+   weekday at 22:37 IST is the test. Until then GitHub's own slots carry on as now.
 
 ## Dated checks
 

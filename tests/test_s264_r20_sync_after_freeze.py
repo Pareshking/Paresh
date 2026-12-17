@@ -353,6 +353,7 @@ def test_c11_012_one_failed_dispatch_does_not_stop_the_rest_and_the_run_exits_1(
     monkeypatch.setattr(dc, "long_file_held", lambda repo: False)
     monkeypatch.setattr(dc, "last_pack_commit", lambda root: None)
     monkeypatch.setattr(dc, "open_issues", lambda repo: {})
+    monkeypatch.setattr(dc, "clock_runs", lambda repo: [])      # the outside clock's read (F4): not called yet
     monkeypatch.setattr(dc, "calendar_gap", lambda today, covers: None)
     monkeypatch.setattr(dc, "plan", lambda *a, **k: [dc.Action("a.yml", "dispatch", "behind", ()),
                                                      dc.Action("b.yml", "dispatch", "behind", ())])
