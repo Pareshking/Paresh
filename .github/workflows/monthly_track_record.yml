@@ -148,7 +148,8 @@ jobs:
       # Nano Cap and Combined keep their own records from October 2026 (owner,
       # 2026-09-27), each on its own point-in-time membership, priced from
       # Screener's store like the 750 (no Yahoo since 2026-10-02). A failure
-      # here never stops the 750's freeze above from being committed.
+      # here never stops the 750's freeze above from being committed; the
+      # system is named for the last step, which fails the run (owner, 18 Dec 2026).
       # Nifty 1000 from November 2026 (S175); update_track_record refuses its
       # freeze while any member lacks a close on the signal date.
       - name: Freeze Nano Cap, Combined and Nifty 1000
@@ -163,8 +164,10 @@ jobs:
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
         run: |
           for SYSTEM in nano combined 1000; do
-            python scripts/update_track_record.py --system "$SYSTEM" \
-              || echo "::warning::$SYSTEM record freeze failed; the 750's record is unaffected."
+            python scripts/update_track_record.py --system "$SYSTEM" || {
+              echo "::warning::$SYSTEM record freeze failed; the 750's record is unaffected."
+              echo "$SYSTEM" >> "$RUNNER_TEMP/not_frozen.txt"
+            }
           done
 
       # The Recommendation's shadow record (owner, 2026-10-12, TODO 9): the 750
@@ -292,3 +295,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/start_successors.sh canonical_parity.yml app_pack.yml
+
+      # Owner, 18 Dec 2026 ("Alert at the end"): a live record that did not freeze fails the run, so the failure
+      # alert fires and names it; before, it was a warning on a green run. Last, so the 750's freeze, the commit,
+      # the replay and what chains on a green run have all happened first. The schedule's later days alert again
+      # while it stands. Canonical parity, which follows only a green run, is skipped that night. The shadow
+      # records stay warnings: they are never traded.
+      - name: Fail the run if Nano Cap, Combined or the Nifty 1000 did not freeze
+        run: |
+          if [ -s "$RUNNER_TEMP/not_frozen.txt" ]; then
+            echo "::error::Not frozen: $(paste -sd, "$RUNNER_TEMP/not_frozen.txt"). The 750's record and the ledger commit are unaffected; that system's lines in the step above say why."
+            exit 1
+          fi
