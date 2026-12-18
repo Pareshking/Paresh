@@ -1121,6 +1121,37 @@ def _press_back(page) -> dict:
             "frame": frame_url[:120], "to": page.url[:120]}
 
 
+DEEP_LINK_DRAW_S = 30   # how long a deep link's page may take to draw once the app's menu shows
+
+
+def body_once_drawn(page, wanted: str, budget_s: float = DEEP_LINK_DRAW_S) -> str:
+    """The app frame's text once `wanted` shows, or once the app's run has finished and stayed finished.
+
+    read_state calls the app "ready" as soon as its menu is on screen, and the menu draws before the page
+    under it. A stock link read at that moment missed a stock page that came a second later: QA
+    49219024374 (14 Dec 2026, Streamlit 1.67.0) and 50204886556 (18 Dec, 1.68.0) read "no stock page",
+    while nine tries by hand on 18 Dec all reached it, in 4 to 12 s.
+    """
+    deadline = time.monotonic() + budget_s
+    quiet, body = 0, ""
+    while True:
+        frame = app_frame(page)
+        try:
+            body = frame.locator("body").inner_text(timeout=10_000)
+        except Exception:
+            body = ""
+        if wanted in body or time.monotonic() >= deadline:
+            return body
+        try:
+            run = frame.get_attribute('[data-testid="stApp"]', "data-test-script-state", timeout=2_000)
+        except Exception:
+            run = None
+        quiet = quiet + 1 if run == "notRunning" else 0
+        if quiet >= 4:   # finished, and still finished 1.5 s later: nothing more is coming
+            return body
+        page.wait_for_timeout(500)
+
+
 def audit_deep_links(page) -> dict:
     """Which shareable URL forms actually reach the app.
 
@@ -1152,11 +1183,7 @@ def audit_deep_links(page) -> dict:
                 if state.get("state") in ("ready", "app_exception"):
                     break
                 page.wait_for_timeout(2_000)
-            frame = app_frame(page)
-            try:
-                body = frame.locator("body").inner_text(timeout=10_000)
-            except Exception:
-                body = ""
+            body = body_once_drawn(page, "Back to screener")
             out[label] = {
                 "final_url": page.url[:160],
                 "state": state.get("state"),
