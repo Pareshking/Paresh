@@ -30,7 +30,10 @@
 # 15 Nov 2026: 1.66.1 -> 1.67.0 (owner: "we should be using latest"). Checked
 # locally on both versions: 56 screens of six pages at 1400 and 390 px, page text
 # identical, 0 exceptions, one table's columns a few pixels apart; suite passed.
-streamlit==1.67.0
+# 18 Dec 2026: 1.67.0 -> 1.68.0 (released 1 Dec). Both versions run on the same
+# checkout: 12 pages at 412 and 1400 px, page text and pixels identical, 0 page
+# errors; suite and headless smoke passed. Dependencies unchanged.
+streamlit==1.68.0
 # The numeric stack and the data clients are pinned for the same reason as
 # streamlit: a floor like `pandas>=2.0.0` let every container boot pick up
 # whatever was newest that day, while CI had only ever tested one version.
