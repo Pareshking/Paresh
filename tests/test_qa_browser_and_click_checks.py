@@ -290,15 +290,24 @@ LIVE_EVENTS = [WS] + [
     for ev in (("response", types.SimpleNamespace(status=s, url=u)), ("console", _console(t, u)))]
 
 
+FIRST_LOAD_MARKS = {"app_s": 4.1, "menu_s": 5.0, "drawn_s": 6.9}   # one live visit, 18 Dec 2026
+
+
 class _Page:
     def __init__(self, events):
         self._events, self._handlers = events, {}
         self.url, self.frames = "about:blank", []
+        self.init_scripts, self.scripts_at_first_visit = [], None
 
     def on(self, name, fn):
         self._handlers.setdefault(name, []).append(fn)
 
+    def add_init_script(self, script):
+        self.init_scripts.append(script)
+
     def goto(self, url, **_):
+        if self.scripts_at_first_visit is None:
+            self.scripts_at_first_visit = list(self.init_scripts)
         self.url = url
         for name, payload in self._events:
             for fn in self._handlers.get(name, []):
@@ -333,6 +342,10 @@ def _run_main(monkeypatch, tmp_path, events, stock_link=GOOD_LINK):
         "audit_deep_links": lambda p: {"mounted_query": {"reached_stock_page": True}},
         "measure_page_loads": lambda b, base: {}, "read_previous_times": lambda *a, **k: None,
         "write_page_times": lambda now, *a, **k: {},
+        "time_to_idle": lambda *a, **k: 6.9,
+        # The browser stamps exist only if main installed them before its first visit.
+        "read_first_load_marks": lambda p, started_epoch: (
+            dict(FIRST_LOAD_MARKS) if qa.FIRST_LOAD_MARKS_JS in (p.scripts_at_first_visit or []) else {}),
     }.items():
         monkeypatch.setattr(qa, name, value)
     try:
@@ -346,6 +359,14 @@ def _run_main(monkeypatch, tmp_path, events, stock_link=GOOD_LINK):
 def test_main_passes_on_what_the_live_site_shows(monkeypatch, tmp_path):
     code, report = _run_main(monkeypatch, tmp_path, LIVE_EVENTS)
     assert (code, report["failures"]) == (0, [])
+
+
+def test_main_times_the_first_visit_with_stamps_installed_before_it(monkeypatch, tmp_path, capsys):
+    code, report = _run_main(monkeypatch, tmp_path, LIVE_EVENTS)
+    assert code == 0
+    assert report["first_load"] == FIRST_LOAD_MARKS
+    assert report["first_page_drawn_s"] == 6.9
+    assert "first load            : menu 5.0s, page drawn 6.9s" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("extra, stock_link, kind", [

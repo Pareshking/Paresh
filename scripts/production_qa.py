@@ -39,8 +39,8 @@ import requests
 # whether the script is run directly or loaded by path from a test.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _streamlit_nav import (  # noqa: E402
-    LAST_OPEN_DIAGNOSIS, MENU_DID_NOT_OPEN, QA_USER_AGENT, _close_custom_popover, _open_custom_popover,
-    missing_pages, nav_count, nav_diagnostics, open_page,
+    LAST_OPEN_DIAGNOSIS, MENU_DID_NOT_OPEN, NAV_CONTAINERS, QA_USER_AGENT, _close_custom_popover,
+    _open_custom_popover, missing_pages, nav_count, nav_diagnostics, open_page,
 )
 # The pages to walk: the app's one list of titles (it imports nothing, so no app dependency is needed here).
 sys.path.append(str(Path(__file__).resolve().parents[1]))
@@ -69,6 +69,9 @@ OUT = Path(os.getenv("UMIYA_QA_OUT", "artifacts/production_qa"))
 # with the state the app was actually in, never silently retried at a larger N.
 READY_BUDGET_S = int(os.getenv("UMIYA_READY_BUDGET_S", "420"))
 POLL_S = 10
+# The first visit is read every second, so its time is known to the second (owner, 18 Dec 2026). Read every
+# POLL_S, it was known only to the nearest 10 s: 11.6-11.9 s in 12 of 16 runs, 13-18 Dec 2026, and 21.7-21.8 s in 4.
+FIRST_LOAD_POLL_S = 1
 # How long the previous page's menu may stay on screen while the new page's
 # run finishes before it counts as stuck open (audit_configuration).
 MENU_CLOSE_WAIT_MS = 10_000
@@ -838,6 +841,109 @@ def read_state(page) -> dict:
     if st_app and len(body.strip()) == 0:
         return {"state": "app_shell_blank", **info}
     return {"state": "unknown", **info}
+
+
+def first_load_over(state: str) -> bool:
+    """The first visit has reached an end: the app is ready or broken, or Streamlit Cloud is in a state of its own."""
+    return state in ("ready", "app_exception", "app_data_init_failed") or state.startswith("cloud_")
+
+
+# Stamped by the browser itself, in every frame, as the DOM changes: when the app mounted, when its menu
+# showed, and when its run last finished. A state read from Python can take many seconds while the app is
+# still drawing (one took about 18 s on 18 Dec 2026), so polling alone cannot time the first visit to the second.
+FIRST_LOAD_MARKS_JS = """
+(() => {
+  if (window.__qaFirstLoad) return;
+  const marks = window.__qaFirstLoad = {};
+  const now = () => performance.timeOrigin + performance.now();
+  const NAV = %s;
+  const check = () => {
+    const app = document.querySelector('[data-testid="stApp"]');
+    if (!app) return;
+    if (marks.app == null) marks.app = now();
+    if (marks.menu == null && document.querySelector(NAV)) marks.menu = now();
+    const run = app.getAttribute('data-test-script-state');
+    if (run === 'notRunning') {
+      if (marks.ran && marks.idle == null) marks.idle = now();
+    } else {
+      if (run === 'running') marks.ran = true;
+      marks.idle = null;
+    }
+  };
+  new MutationObserver(check).observe(document, {subtree: true, childList: true, attributes: true,
+                                                attributeFilter: ['data-test-script-state']});
+})();
+""" % json.dumps(", ".join(NAV_CONTAINERS))
+
+
+def read_first_load_marks(page, started_epoch: float) -> dict:
+    """The first visit's moments as the browser stamped them, in seconds from the visit's start (time.time()
+    at the goto): the app mounted (app_s), its menu showed (menu_s), the page under the menu was drawn
+    (drawn_s: the start of the run's last finish). {} when the app's frame holds no marks."""
+    try:
+        marks = app_frame(page).evaluate("() => window.__qaFirstLoad || null")
+    except Exception:
+        return {}
+    out = {}
+    for key, name in (("app", "app_s"), ("menu", "menu_s"), ("idle", "drawn_s")):
+        value = (marks or {}).get(key)
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            out[name] = round(value / 1000 - started_epoch, 1)
+    return out
+
+
+def poll_first_load(page, started: float, budget_s: float = READY_BUDGET_S, poll_s: float = FIRST_LOAD_POLL_S,
+                    keep_every_s: float = POLL_S) -> tuple[dict, list[dict]]:
+    """Read the app's state every `poll_s` until the first visit is over or `budget_s` is spent.
+
+    Returns the last state and the samples kept: each change of state, one every `keep_every_s` while a
+    state holds, and the last read. Keeping every read would make the log ten times longer during a slow
+    cold start and tell nothing more. It stops at the first end state, ready or broken, rather than waiting
+    out the clock on a single selector.
+    """
+    timeline: list[dict] = []
+    state: dict = {"state": "not_started"}
+    sample: dict | None = None
+    kept_at, kept_state = None, None
+    deadline = time.perf_counter() + budget_s
+    while time.perf_counter() < deadline:
+        state = read_state(page)
+        now = time.perf_counter()
+        sample = {"t_s": round(now - started, 1), **state}
+        over = first_load_over(state["state"])
+        if over or state["state"] != kept_state or kept_at is None or now - kept_at >= keep_every_s:
+            timeline.append(sample)
+            print(json.dumps({k: v for k, v in sample.items() if k != "body"})[:500], flush=True)
+            kept_at, kept_state = now, state["state"]
+        if over:
+            break
+        time.sleep(min(poll_s, max(0.0, deadline - time.perf_counter())))
+    if sample is not None and (not timeline or timeline[-1] is not sample):
+        timeline.append(sample)
+    return state, timeline
+
+
+def first_load_line(report: dict) -> str:
+    """The first visit's times as the verdict prints them: when the menu showed and when the page under it
+    was drawn (its run finished and stayed finished), and on which build, when QA then waited for another.
+    The browser's own stamps (report["first_load"]) where it has them; else the times Python read."""
+    marks = report.get("first_load") or {}
+    ready = marks.get("menu_s", report.get("ready_after_s"))
+    drawn = marks.get("drawn_s", report.get("first_page_drawn_s"))
+    why = report.get("first_page_drawn_why")
+    if drawn is not None:
+        page_part = f"page drawn {drawn:.1f}s"
+    elif why == RUN_NEVER_SEEN:
+        page_part = "page already drawn at the first read"
+    elif why:
+        page_part = f"page not drawn {PAGE_TIMEOUT_S:.0f}s after the menu"
+    else:
+        page_part = "page not timed"
+    line = f"menu {ready:.1f}s, {page_part}"
+    first, served = report.get("first_load_revision"), report.get("served_revision")
+    if first and served and first != served:
+        line += f" (timed on {first}; QA then waited for {served})"
+    return line
 
 
 
@@ -1881,6 +1987,7 @@ def main() -> None:
             user_agent=QA_USER_AGENT,
         )
         page = context.new_page()
+        page.add_init_script(FIRST_LOAD_MARKS_JS)   # every frame, before the app's own scripts
 
         def on_console(m) -> None:
             if m.type != "error":
@@ -1911,30 +2018,26 @@ def main() -> None:
         page.on("response", on_response)
 
         state = {"state": "not_started"}
-        started = time.perf_counter()
+        started, started_epoch = time.perf_counter(), time.time()
         try:
             page.goto(URL, wait_until="domcontentloaded", timeout=120_000)
             report["goto_s"] = round(time.perf_counter() - started, 1)
             report["url_after_goto"] = page.url
 
-            # Poll the readiness state machine. We stop as soon as the app
-            # reaches ANY terminal state -- ready or broken -- instead of
-            # blindly waiting out the clock on a single selector.
-            deadline = time.perf_counter() + READY_BUDGET_S
-            while time.perf_counter() < deadline:
-                state = read_state(page)
-                sample = {"t_s": round(time.perf_counter() - started, 1), **state}
-                timeline.append(sample)
-                print(json.dumps({k: v for k, v in sample.items() if k != "body"})[:500],
-                      flush=True)
-                if state["state"] in ("ready", "app_exception", "app_data_init_failed"):
-                    break
-                if state["state"].startswith("cloud_"):
-                    break
-                time.sleep(POLL_S)
+            state, samples = poll_first_load(page, started)
+            timeline.extend(samples)
 
             report["ready_state"] = state["state"]
             report["ready_after_s"] = round(time.perf_counter() - started, 1)
+            if state["state"] == "ready":
+                # The menu draws before the page under it (body_once_drawn): the first page counts as
+                # drawn once the app's run has finished and stayed finished.
+                _why: dict = {}
+                report["first_page_drawn_s"] = time_to_idle(
+                    page, started, timeout_s=report["ready_after_s"] + PAGE_TIMEOUT_S, why=_why)
+                if report["first_page_drawn_s"] is None:
+                    report["first_page_drawn_why"] = _why.get("reason")
+                report["first_load"] = read_first_load_marks(page, started_epoch)
 
             # Deploy correspondence. If the app is still serving the previous
             # commit, this run's result says nothing about the commit that
@@ -1943,6 +2046,7 @@ def main() -> None:
             if state["state"] == "ready" and EXPECTED_SHA:
                 deadline_dep = time.perf_counter() + DEPLOY_WAIT_S
                 served, why = read_revision(page, wait_s=METRICS_WAIT_S)
+                report["first_load_revision"] = (served or "unknown")[:7]   # the build the first load timed
                 served, why = wait_for_deploy(page, served, why, deadline_dep, started)
 
                 report["expected_revision"] = EXPECTED_SHA[:7]
@@ -2218,6 +2322,8 @@ def main() -> None:
                   + (f"  STALE: {len(report['stale_modules'])} src/ file(s) not running"
                      if report.get("stale_modules") else ""), flush=True)
     print(f"time to that state    : {report.get('ready_after_s')}s", flush=True)
+    if report.get("ready_state") == "ready":
+        print(f"first load            : {first_load_line(report)}", flush=True)
     _src = (report.get("stock_link") or {}).get("data_source")
     if _src is not None:
         print(f"data loaded from      : {_src or 'not shown'}", flush=True)

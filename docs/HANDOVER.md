@@ -67,13 +67,17 @@ CLAUDE.md first. In addition:
   QA (#770, 3 Dec: Production QA dispatched by hand, run 47174321939). It happened again on #836 (11 Dec: QA
   dispatched by hand, run 48699594430), so the rule is now in CLAUDE.md's merge line too.
 
-## State at handover (18 Dec 2026 ~02:30 UTC)
+## State at handover (18 Dec 2026 ~07:30 UTC)
 
 **18 Dec:** Streamlit 1.68.0 is live (#856, `33d63ee`; owner, 15 Nov: "we should be using latest"). Both versions
 on one checkout: 12 pages at 412 and 1400 px, text and pixels identical. Production QA 50204886556 green (served
 33d63ee, live chip reads 1.68.0, precompute hit). Its short stock link read "no stock page", as once on 1.67
 (14 Dec): the probe read the page when the menu showed, before the page under it. Nine tries by hand reached it.
 The probe now waits for the page to draw (`body_once_drawn`); on the branch, rides the next PR.
+First load (S304; owner, 18 Dec: "Yes" to timing it to the second): QA read it every 10 s, so "ready" read
+11.6-11.9 s in 12 of 16 runs on 1.67 and 1.68 alike, and no release's speed could be seen. It now reads every
+second, and the browser stamps when the app mounted, its menu showed and the page was drawn (`FIRST_LOAD_MARKS_JS`).
+A read from Python once took ~18 s mid-draw. Four live visits: menu 4.6-5.0 s, page 6.6-7.0 s. On the branch.
 
 **17 Dec, later:** #854 (S304 A with S306) merged as `94c155e`; Production QA 49953560708 green (served
 94c155e, precompute hit, no failures; Configuration opened first time, so S306 not yet seen at work). The outside clock
