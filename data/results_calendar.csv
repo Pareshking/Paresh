@@ -1,31 +1,4 @@
 symbol,date,purpose,results,detail,source
-AKSHARCHEM,2026-10-19,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",held
-AONESTEELS,2026-10-19,Financial Results/Other business matters,1,"To consider and approve the unaudited financial results for the quarter ended June 30, 2026 and other business matters",held
-BAJFINANCE,2026-10-19,Financial Results,1,"To consider and approve the unaudited standalone and consolidated financial results for the quarter and half year ended September 30, 2026",held
-BEPL,2026-10-19,Financial Results/Dividend,1,"To consider and approve the financial results for the period ended September 30, 2026 and dividend",held
-DELTACORP,2026-10-19,Financial Results,1,"To consider and approve the financial results for the quarter and half year ended September 30, 2026",held
-ELEVATE,2026-10-19,Financial Results,1,"To consider and approve the financial results for the period ended Jun 30, 2026",held
-GALLANTT,2026-10-19,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",held
-GOCLCORP,2026-10-19,Financial Results/Other business matters,1,"To consider and approve the financial results for the period ended September 30, 2026 and other business matters",held
-GTECJAINX,2026-10-19,Other business matters,0,To consider other business matters,held
-HFCL,2026-10-19,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",held
-HINDZINC,2026-10-19,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",held
-IREDA,2026-10-19,Financial Results,1,To consider and approve the audited financial results (Standalone & Consolidated) and audited financial statements (Standalone & Consolidate,held
-JPPOWER,2026-10-19,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",held
-JUSTDIAL,2026-10-19,Financial Results,1,JUST DIAL LIMITED has informed the Exchange about Board Meeting to be held on 19-October-2026 to inter-alia consider and approve the Unaudit,held
-LTTS,2026-10-19,Financial Results/Dividend,1,"To consider and approve the financial results for the quarter and half year ending September 30, 2026, and interim dividend, if any.",held
-MELSTAR,2026-10-19,Financial Results/Other business matters,1,"To consider and approve the financial results for the period ended September 30, 2026 and other business matters",held
-MGEL,2026-10-19,Financial Results,1,"Mangalam Global Enterprise Limited has informed the Exchange that a meeting of the Board of Directors of the Company will be held on Monday,",held
-MOTOGENFIN,2026-10-19,Other business matters,0,"To consider other business matters regarding Intimation of convening of Board Meeting under Regulation 30, Para A of Part A of Schedule Ill ",held
-NELCO,2026-10-19,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",held
-PIRAMALFIN,2026-10-19,Financial Results,1,Board Meeting intimation for considering and approving the Unaudited Financial Results (Standalone and Consolidated) for the quarter and hal,held
-SMLMAH,2026-10-19,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",held
-SOBHA,2026-10-19,Financial Results,1,"Sobha Limited has informed the Exchange about Board Meeting to be held on October 19, 2026 to consider and approve the Unaudited Standalone ",held
-TATVA,2026-10-19,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",held
-ULTRACEMCO,2026-10-19,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",held
-UNIONBANK,2026-10-19,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",held
-VARMORA,2026-10-19,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",held
-WAAREERTL,2026-10-19,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",held
 ESFL,2026-10-20,Financial Results,1,Essen Speciality Films Limited has informed the Exchange about Board Meeting to be held on 20-Oct-2026 to inter-alia consider and approve th,held
 KAPSTON,2026-10-20,Financial Results/Stock split/Other business matters,1,"To consider and approve the financial results for the period ended September 30, 2026, stock split of equity shares and other business matte",held
 ORCHPHARMA,2026-10-20,Fund Raising,0,To consider and approve enabling resolution for Raising of funds,held
@@ -2514,10 +2487,10 @@ ANSALAPI,2026-12-18,Financial Results,1,"To consider and approve the financial r
 INA,2026-12-18,Fund Raising,0,"Pursuant to Regulation 29 of the Securities and Exchange Board of India (Listing Obligations and Disclosure Requirements) Regulations, 2015,",held
 JUNIPER,2026-12-18,Fund Raising,0,To consider Fund Raising for MPS Compliance.,held
 RUSTOMJEE,2026-12-18,Fund Raising/Other business matters,0,To consider Fund Raising and other business matters,held
-CUBEXTUB,2026-12-19,Other business matters,0,To consider and approve a proposal for investment in the equity share capital of a company with a view to acquiring a controlling stake ther,calendar
-KOTAKBANK,2026-12-19,Fund Raising,0,To consider passing of an enabling resolution for issuance of redeemable securities in the nature of Unsecured Non-Convertible Debentures / ,calendar
-NAGAFERT,2026-12-19,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",calendar
-SUPREMEINF,2026-12-19,Other business matters,0,"To consider and approve the conversion of warrants into equity shares of the Company, in accordance with the applicable provisions of the SE",calendar
+CUBEXTUB,2026-12-19,Other business matters,0,To consider and approve a proposal for investment in the equity share capital of a company with a view to acquiring a controlling stake ther,held
+KOTAKBANK,2026-12-19,Fund Raising,0,To consider passing of an enabling resolution for issuance of redeemable securities in the nature of Unsecured Non-Convertible Debentures / ,held
+NAGAFERT,2026-12-19,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",held
+SUPREMEINF,2026-12-19,Other business matters,0,"To consider and approve the conversion of warrants into equity shares of the Company, in accordance with the applicable provisions of the SE",held
 ARCOTECH,2026-12-21,Fund Raising/Other business matters,0,To consider Fund Raising and other business matters,calendar
 GRADIENTE,2026-12-21,Fund Raising/Other business matters,0,To consider Fund Raising and other business matters,calendar
 MEDICAMEQ,2026-12-21,Other business matters,0,To consider other business matters,calendar
@@ -2527,13 +2500,19 @@ BLS,2026-12-22,Fund Raising,0,"To consider and evaluate the proposal for raising
 CANFINHOME,2026-12-22,Dividend,0,To consider the proposal for declaration of Interim dividend for the FY 2026-27.,calendar
 PARKHOSPS,2026-12-22,Fund Raising/Other business matters,0,To consider Fund Raising and other business matters,calendar
 VAML,2026-12-22,Buyback,0,To consider buyback for equity shares,calendar
+AEROFLEX,2026-12-23,Fund Raising/Other business matters,0,To consider Fund Raising and other business matters,calendar
+ANSALAPI,2026-12-23,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",calendar
+INTEGRIS,2026-12-23,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",calendar
 IOC,2026-12-23,Dividend,0,To consider Interim dividend for financial year 2026-2027.,calendar
+SAMBHV,2026-12-23,Fund Raising,0,To consider Fund Raising,calendar
 SHUKRAMED,2026-12-23,Dividend/Bonus/Other business matters,0,"proposal for issue of fully paid up bonus equity shares, to increase the Authorised Share Capital, Notice of Postal Ballot for seeking the a",calendar
 SWARA,2026-12-23,Financial Results,1,"To consider and approve the financial results for the quarter and half year ended September 30, 2026",calendar
 VINEETLAB,2026-12-23,Fund Raising/Other business matters,0,To consider Fund Raising and other business matters,calendar
+MATANGI,2026-12-24,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",calendar
 INFY,2027-01-13,Financial Results,1,"To consider and approve the financial results for the period ended December 31, 2026",calendar
 INDIACEM,2027-01-16,Financial Results/Other business matters,1,"To consider and approve the financial results for the period ended December 31, 2026 and other business matters",calendar
 ULTRACEMCO,2027-01-18,Financial Results,1,"To consider and approve the financial results for the period ended December 31, 2026",calendar
+UTIAMC,2027-01-21,Financial Results/Other business matters,1,"To consider and approve the financial results for the period ended December 31, 2026 and other business matters",calendar
 COFORGE,2027-01-22,Financial Results,1,"To consider and approve the financial results for the period ended December 31, 2026",calendar
 MASTEK,2027-01-22,Financial Results,1,To consider and approve Consolidated and Standalone Unaudited Financial Results of the Company as per Indian Accounting Standards (IndAS) fo,calendar
 BOSCHLTD,2027-02-03,Financial Results/Other business matters,1,"To consider and approve the financial results for the period ended December 31, 2026 and other business matters",calendar
