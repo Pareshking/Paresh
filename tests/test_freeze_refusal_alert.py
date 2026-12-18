@@ -60,15 +60,19 @@ def test_a_night_where_all_three_freeze_or_have_nothing_new_stays_green(tmp_path
     assert end.returncode == 0 and "::error::" not in end.stdout
 
 
-def test_the_alert_comes_after_everything_a_green_run_does():
+def test_the_alert_comes_after_the_commit_and_before_the_chain():
     steps = _steps()
     names = [s.get("name") for s in steps]
-    # Last, and on the default success() condition: the 750's freeze, the ledger commit, the replay and the
-    # S300 chain all run first; a 750 refusal already fails the job earlier, so this step is then skipped.
-    assert names[-1] == LAST_STEP and "if" not in steps[-1]
+    # On the default success() condition, after the 750's freeze, the ledger commit and the replay (a 750 refusal
+    # already fails the job earlier, so this step is then skipped).
+    assert "if" not in _step(LAST_STEP)
     for before in ("Freeze newly closed months", SYSTEMS_STEP, "Commit the ledger",
                    "Replay the months frozen in this run from their bundles"):
         assert names.index(before) < names.index(LAST_STEP)
+    # The S300 step stays last (tests/test_s300_catchup_chain.py) and runs on success(), so after a refusal a run
+    # the catch-up started starts no canonical parity, as GitHub's own chain after a scheduled run does not.
+    assert names[-2:] == [LAST_STEP, "Start what chains on this run, after a run the catch-up started (S300)"]
+    assert steps[-1]["if"].startswith("success()")
     # The 750's own refusal still stops the run where it happens (no || echo), as before.
     assert "||" not in _step("Freeze newly closed months")["run"]
 

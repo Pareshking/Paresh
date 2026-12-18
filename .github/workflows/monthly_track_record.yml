@@ -287,6 +287,19 @@ jobs:
             || git fetch --quiet --unshallow origin main
           python scripts/replay_frozen_month.py --frozen-since "$REPLAY_SINCE"
 
+      # Owner, 18 Dec 2026 ("Alert at the end"): a live record that did not freeze fails the run, so the failure
+      # alert fires and names it; before, it was a warning on a green run. After the 750's freeze, the commit and
+      # the replay; before the S300 step, which stays last so a run the catch-up started chains only when green,
+      # as GitHub's own chain does. So canonical parity is skipped that night; the app pack still follows a
+      # scheduled run (it chains on any result). The schedule's later days alert again while it stands. The
+      # shadow records stay warnings: they are never traded.
+      - name: Fail the run if Nano Cap, Combined or the Nifty 1000 did not freeze
+        run: |
+          if [ -s "$RUNNER_TEMP/not_frozen.txt" ]; then
+            echo "::error::Not frozen: $(paste -sd, "$RUNNER_TEMP/not_frozen.txt"). The 750's record and the ledger commit are unaffected; that system's lines in the freeze step say why."
+            exit 1
+          fi
+
       # S300: GitHub starts no workflow_run for a run its own token started, so after the catch-up dispatches
       # this run nothing chained on it follows (10 Dec 2026). Such a run starts them itself, on the success the
       # chain requires; a scheduled run or one a person started still chains as before.
@@ -296,14 +309,3 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/start_successors.sh canonical_parity.yml app_pack.yml
 
-      # Owner, 18 Dec 2026 ("Alert at the end"): a live record that did not freeze fails the run, so the failure
-      # alert fires and names it; before, it was a warning on a green run. Last, so the 750's freeze, the commit,
-      # the replay and what chains on a green run have all happened first. The schedule's later days alert again
-      # while it stands. Canonical parity, which follows only a green run, is skipped that night. The shadow
-      # records stay warnings: they are never traded.
-      - name: Fail the run if Nano Cap, Combined or the Nifty 1000 did not freeze
-        run: |
-          if [ -s "$RUNNER_TEMP/not_frozen.txt" ]; then
-            echo "::error::Not frozen: $(paste -sd, "$RUNNER_TEMP/not_frozen.txt"). The 750's record and the ledger commit are unaffected; that system's lines in the step above say why."
-            exit 1
-          fi

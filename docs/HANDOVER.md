@@ -299,7 +299,7 @@ The open items only. Each is typed in the session named.
      percentage point counts as unchanged (`freeze_bundle.GATE_WEIGHT_TOL`, built), the log giving the difference;
      a stock in or out, or a correction over about 0.2% on one held stock, still stops the freeze.
      **Owner, 18 Dec: "Alert at the end"**: a Nano, Combined or 1000 refusal, until then a warning on a green run
-     (the 8-hourly scan's comment on warning issue #816), now fails the run at its last step and names the system;
+     (the 8-hourly scan's comment on warning issue #816), now fails the run after the 750's commit and names the system;
      the 750's freeze and commit are unaffected; canonical parity is skipped that night. Built.
      A rehearsal has no R2, so there an unread bundle is said, not refused. Recommended: A as built.
    - **13 Dec, owner: "Confirm all four as built":** S226's "industry"/"basic industry" wording; S171's profit measure (`pat_xoi`: net profit less other income after tax, banks and lenders as reported; on Screener the one-offs sit in other income, so recurring other income goes too); S193's page budgets (slowest QA reading of the week x 1.5); S219's sector in the Screener's search labels. The other choices in the same rows, shown to the owner the same day and confirmed ("Yes"): S226 `TV_Sector` stays TradingView's; S171 Tata Motors out of Q2 and Q3 FY27, the 90% reported rule; S193 page time from the address opened to still for 1.5 s; S219 the Watchlist's labels show the company name, the "rebalanced monthly" settings line, 3M and 12M after the 1M lead, Broad or narrow's 3M and 1M gaps, the Nifty 1000 row after Nifty Total Market.
