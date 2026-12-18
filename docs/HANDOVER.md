@@ -78,8 +78,13 @@ First load (S304; owner, 18 Dec: "Yes" to timing it to the second): QA read it e
 11.6-11.9 s in 12 of 16 runs on 1.67 and 1.68 alike, and no release's speed could be seen. It now reads every
 second, and the browser stamps when the app mounted, its menu showed and the page was drawn (`FIRST_LOAD_MARKS_JS`).
 A read from Python once took ~18 s mid-draw. Four live visits: menu 4.6-5.0 s, page 6.6-7.0 s. QA also prints
-S304 A's reading from the page's telemetry (`price frames: hit in 0.4s`; `built` after a drop that changed a price
-input), so it needs no hand probe. Both in #857, with the deep link probe.
+S304 A's reading from the page's telemetry, so it needs no hand probe. Both in #857 (`d7ded9e`), with the deep link
+probe. Its QA 50254920392 (green, served d7ded9e): first load menu 4.6 s, page drawn 7.2 s; both stock links reach
+WELCORP; `price frames: hit in 1.32s`. That hit was a code-only drop (no `src/` change, the disk copy survived the
+deploy), so A works live, but S304's bar is under 1 s on a data-only drop: not met. Locally the hit path is 0.09 s
+to unpickle and ~0.6 s cold for the published closes' and the pack's revision checks, which the key needs (a new
+closes file must not be served stale). Next reading: the first data-only drop; if ~1.3 s holds, the bar goes to
+you with these numbers.
 
 **17 Dec, later:** #854 (S304 A with S306) merged as `94c155e`; Production QA 49953560708 green (served
 94c155e, precompute hit, no failures; Configuration opened first time, so S306 not yet seen at work). The outside clock
@@ -287,8 +292,16 @@ The open items only. Each is typed in the session named.
      the freeze though no month drifted; the 750's stop skips the steps after it (Nano, Combined, the Nifty 1000),
      as a drift's does, and Portfolio reads "Closed, awaiting freeze" (S286) until `--force` or a correction.
      Measured for the 750: its NSE closes, published copy of 4 Dec against 15 Dec, 0 cells changed or filled
-     (stored closes win, S276). Not measured: Screener's restatements for the other three. A rehearsal has no R2,
-     so there an unread bundle is said, not refused. Recommended: A as built.
+     (stored closes win, S276). Measured 18 Dec for all four systems: on 17 Dec's Screener store no December book has
+     moved against the freeze's own store (largest weight difference 0.0), and the announced December actions,
+     simulated, move nothing; a 1:1 bonus restated on a held name (CUPID) moves every weight by up to 1.27e-6 and
+     refused (DATA_CORRECTNESS, "Launch check"). **Owner, 18 Dec: "0.01 pp"**: a weight within a hundredth of a
+     percentage point counts as unchanged (`freeze_bundle.GATE_WEIGHT_TOL`, built), the log giving the difference;
+     a stock in or out, or a correction over about 0.2% on one held stock, still stops the freeze.
+     **Owner, 18 Dec: "Alert at the end"**: a Nano, Combined or 1000 refusal, until then a warning on a green run
+     (the 8-hourly scan's comment on warning issue #816), now fails the run after the 750's commit and names the system;
+     the 750's freeze and commit are unaffected; canonical parity is skipped that night. Built.
+     A rehearsal has no R2, so there an unread bundle is said, not refused. Recommended: A as built.
    - **13 Dec, owner: "Confirm all four as built":** S226's "industry"/"basic industry" wording; S171's profit measure (`pat_xoi`: net profit less other income after tax, banks and lenders as reported; on Screener the one-offs sit in other income, so recurring other income goes too); S193's page budgets (slowest QA reading of the week x 1.5); S219's sector in the Screener's search labels. The other choices in the same rows, shown to the owner the same day and confirmed ("Yes"): S226 `TV_Sector` stays TradingView's; S171 Tata Motors out of Q2 and Q3 FY27, the 90% reported rule; S193 page time from the address opened to still for 1.5 s; S219 the Watchlist's labels show the company name, the "rebalanced monthly" settings line, 3M and 12M after the 1M lead, Broad or narrow's 3M and 1M gaps, the Nifty 1000 row after Nifty Total Market.
    - **S303 (11 Dec), fix round:** by benchmark, C12-015 (an R2 manifest names a release asset only where the caller names the asset holding the same bytes, else null; in-toto's ResourceDescriptor makes the digest the identity and location fields optional). By rule, confirmed by the owner 12 Dec ("C08-041 and C08-047 OK"): the typical-stock red at 40, as its sentence (C08-041); beta to two places everywhere (C08-047, PAGE_DESIGN's "beta 1.02"); the C10-015 count after June 2021 reported, not a limit; Production QA's 60-minute grace after a data commit (the app pack's window). Eight questions, one at a time: `docs/archive/S264/OWNER_PARKED_2026-12-11.md`. Suggestion not built: a QA run after each green daily sync (changes S202's once a day; one more QA run a night).
    - **S295 (8 Dec), two parts by rule, confirmed by the owner 12 Dec:** a held-back change puts back the committed list, so today's ranking and the history read one list; and it is recorded only once a person names NSE's notice for exactly that change (`data/reference/membership_accepted.json`, not yet written: the first acceptance starts it). The other way: keep the downloaded list for the ranking, and raise the bound in code to record a large review. The Nifty 500's 10% was my misreading of the owner's "10% limit" and is 30% again (9 Dec, with S296). The owner's 9 Dec objection to count bounds ("changes in quantitative terms can't be defined") has a proposal waiting in TODO S295 (NSE's own size and sum rules instead); not built.

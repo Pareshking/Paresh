@@ -229,8 +229,9 @@ def _books_formed_then(result: dict, pinned: dict, added: list[str], *, system: 
     """None when each book the new months are struck on that is not stored is the book formed at the time, else why.
 
     The book formed at the time is the one the month before's bundle forms when replayed (its live book, formed
-    at the signal before that freeze): the book the pages showed and the model book bought. Names and weights
-    must agree (`freeze_bundle.book_moves`), each read under today's tickers (`aliases`).
+    at the signal before that freeze): the book the pages showed and the model book bought. Names must agree, and
+    each weight within 0.01 pp (`freeze_bundle.book_moves`, `GATE_WEIGHT_TOL`; owner, 18 Dec 2026: "0.01 pp"), each
+    read under today's tickers (`aliases`).
 
     strict (a drift is being cleared, owner 10 Dec 2026: "Stop if new book moves"): a month with nothing to
     compare with stops the freeze. Not strict (no drift; rehearsal 1, 15 Dec 2026, owner to confirm): a moved
@@ -281,11 +282,15 @@ def _books_formed_then(result: dict, pinned: dict, added: list[str], *, system: 
                or (got[n] is not None and abs(got[n] - want[n]) > 1e-12) for n in ("strategy", "benchmark")):
             return f"{month}: the {before} bundle does not replay its own month, so its books are not known"
         for key in books:
-            moves = freeze_bundle.book_moves(today.get(key), got["books"].get(key), aliases=aliases)
+            moves = freeze_bundle.book_moves(today.get(key), got["books"].get(key),
+                                             tol=freeze_bundle.GATE_WEIGHT_TOL, aliases=aliases)
             if key not in today or key not in got["books"] or moves:
                 return (f"{month}: the {key} book moved since {before}'s freeze formed it ("
                         + (", ".join(moves[:10]) if moves else "not formed by both runs") + ")")
-            print(f"→ {month}: the {key} book is the one {before}'s freeze formed ({len(today[key])} names)")
+            # A move inside the tolerance is said, to the digit, so a restatement's rounding is on the record.
+            gap = freeze_bundle.largest_weight_gap(today[key], got["books"][key], aliases=aliases)
+            within = f"; weights within 0.01 pp, the largest difference {gap * 100:.6f} pp" if gap > 1e-9 else ""
+            print(f"→ {month}: the {key} book is the one {before}'s freeze formed ({len(today[key])} names{within})")
     return None
 
 
