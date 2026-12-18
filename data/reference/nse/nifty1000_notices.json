@@ -282,6 +282,17 @@
       "mentions": false,
       "included": [],
       "excluded": []
+    },
+    {
+      "issued": "2026-12-16",
+      "notice": "ind_prs16122026.pdf",
+      "title": "Inclusions in Nifty IPO index w.e.f. December 21, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs16122026.pdf",
+      "sha256": "bb6736aa9da0cf08006e91c13d72940dbcbc1efbf24431e1f0d14fefbf88740b",
+      "effective": "2026-12-21",
+      "mentions": false,
+      "included": [],
+      "excluded": []
     }
   ]
 }

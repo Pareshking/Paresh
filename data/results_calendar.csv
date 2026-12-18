@@ -2510,10 +2510,10 @@ TNTELE,2026-12-16,Other business matters,0,To consider other business matters,he
 BPL,2026-12-17,Other business matters,0,To consider other business matters,held
 ONELIFECAP,2026-12-17,Fund Raising/Other business matters,0,To consider Fund Raising and other business matters,held
 STCINDIA,2026-12-17,Other business matters,0,To consider other business matters,held
-ANSALAPI,2026-12-18,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",calendar
-INA,2026-12-18,Fund Raising,0,"Pursuant to Regulation 29 of the Securities and Exchange Board of India (Listing Obligations and Disclosure Requirements) Regulations, 2015,",calendar
-JUNIPER,2026-12-18,Fund Raising,0,To consider Fund Raising for MPS Compliance.,calendar
-RUSTOMJEE,2026-12-18,Fund Raising/Other business matters,0,To consider Fund Raising and other business matters,calendar
+ANSALAPI,2026-12-18,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",held
+INA,2026-12-18,Fund Raising,0,"Pursuant to Regulation 29 of the Securities and Exchange Board of India (Listing Obligations and Disclosure Requirements) Regulations, 2015,",held
+JUNIPER,2026-12-18,Fund Raising,0,To consider Fund Raising for MPS Compliance.,held
+RUSTOMJEE,2026-12-18,Fund Raising/Other business matters,0,To consider Fund Raising and other business matters,held
 CUBEXTUB,2026-12-19,Other business matters,0,To consider and approve a proposal for investment in the equity share capital of a company with a view to acquiring a controlling stake ther,calendar
 KOTAKBANK,2026-12-19,Fund Raising,0,To consider passing of an enabling resolution for issuance of redeemable securities in the nature of Unsecured Non-Convertible Debentures / ,calendar
 NAGAFERT,2026-12-19,Financial Results,1,"To consider and approve the financial results for the period ended September 30, 2026",calendar
@@ -2523,7 +2523,11 @@ GRADIENTE,2026-12-21,Fund Raising/Other business matters,0,To consider Fund Rais
 MEDICAMEQ,2026-12-21,Other business matters,0,To consider other business matters,calendar
 NAVKARURB,2026-12-21,Other business matters,0,To consider other business matters,calendar
 TRAVELPLUS,2026-12-21,Financial Results,1,"To consider and approve the unaudited standalone financial results of the Company for the quarter and half year ended September 30, 2026.",calendar
+BLS,2026-12-22,Fund Raising,0,"To consider and evaluate the proposal for raising funds by way of issuance of fresh Equity Shares, Convertible Warrants, Optionally Converti",calendar
 CANFINHOME,2026-12-22,Dividend,0,To consider the proposal for declaration of Interim dividend for the FY 2026-27.,calendar
+PARKHOSPS,2026-12-22,Fund Raising/Other business matters,0,To consider Fund Raising and other business matters,calendar
+VAML,2026-12-22,Buyback,0,To consider buyback for equity shares,calendar
+IOC,2026-12-23,Dividend,0,To consider Interim dividend for financial year 2026-2027.,calendar
 SHUKRAMED,2026-12-23,Dividend/Bonus/Other business matters,0,"proposal for issue of fully paid up bonus equity shares, to increase the Authorised Share Capital, Notice of Postal Ballot for seeking the a",calendar
 SWARA,2026-12-23,Financial Results,1,"To consider and approve the financial results for the quarter and half year ended September 30, 2026",calendar
 VINEETLAB,2026-12-23,Fund Raising/Other business matters,0,To consider Fund Raising and other business matters,calendar
@@ -2531,4 +2535,5 @@ INFY,2027-01-13,Financial Results,1,"To consider and approve the financial resul
 INDIACEM,2027-01-16,Financial Results/Other business matters,1,"To consider and approve the financial results for the period ended December 31, 2026 and other business matters",calendar
 ULTRACEMCO,2027-01-18,Financial Results,1,"To consider and approve the financial results for the period ended December 31, 2026",calendar
 COFORGE,2027-01-22,Financial Results,1,"To consider and approve the financial results for the period ended December 31, 2026",calendar
+MASTEK,2027-01-22,Financial Results,1,To consider and approve Consolidated and Standalone Unaudited Financial Results of the Company as per Indian Accounting Standards (IndAS) fo,calendar
 BOSCHLTD,2027-02-03,Financial Results/Other business matters,1,"To consider and approve the financial results for the period ended December 31, 2026 and other business matters",calendar

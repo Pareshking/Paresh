@@ -1,8 +1,8 @@
 {
- "fetched_on": "2026-12-17",
- "rows": 2533,
- "announced": 22,
- "held": 2511,
+ "fetched_on": "2026-12-18",
+ "rows": 2538,
+ "announced": 23,
+ "held": 2515,
  "sources": [
   "https://www.nseindia.in/api/event-calendar",
   "https://www.nseindia.in/api/corporate-board-meetings"

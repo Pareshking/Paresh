@@ -1,41 +1,63 @@
 {
- "fetched_at_utc": "2026-12-16T13:45:22+00:00",
+ "fetched_at_utc": "2026-12-17T08:54:37+00:00",
  "new": {
-  "symbolchange.csv": [],
+  "symbolchange.csv": [
+   {
+    "company": "KRISHNA GVK LUXURY HOTELS LIMITED",
+    "old_symbol": "TAJGVK",
+    "new_symbol": "KRISHNAGVK",
+    "date": "17-DEC-2026"
+   }
+  ],
   "namechange.csv": [],
-  "equity_l.csv": [],
+  "equity_l.csv": [
+   {
+    "SYMBOL": "FIBE",
+    "NAME OF COMPANY": "Social Worth Technologies Limited",
+    "SERIES": "EQ",
+    "DATE OF LISTING": "17-DEC-2026",
+    "PAID UP VALUE": "5",
+    "MARKET LOT": "1",
+    "ISIN NUMBER": "INE563X01029",
+    "FACE VALUE": "5"
+   },
+   {
+    "SYMBOL": "KRISHNAGVK",
+    "NAME OF COMPANY": "KRISHNA GVK LUXURY HOTELS LIMITED",
+    "SERIES": "EQ",
+    "DATE OF LISTING": "20-DEC-2000",
+    "PAID UP VALUE": "2",
+    "MARKET LOT": "1",
+    "ISIN NUMBER": "INE586B01026",
+    "FACE VALUE": "2"
+   },
+   {
+    "SYMBOL": "LALBABA",
+    "NAME OF COMPANY": "Lalbaba Engineering Limited",
+    "SERIES": "EQ",
+    "DATE OF LISTING": "17-DEC-2026",
+    "PAID UP VALUE": "5",
+    "MARKET LOT": "1",
+    "ISIN NUMBER": "INE1EEP01028",
+    "FACE VALUE": "5"
+   }
+  ],
   "corporate_actions": [
    {
     "bcEndDate": "-",
     "bcStartDate": "-",
     "caBroadcastDate": null,
-    "comp": "GOVERNMENT OF INDIA",
+    "comp": "Camlin Fine Sciences Limited",
     "exDate": "18-Dec-2026",
-    "faceVal": "100",
+    "faceVal": "1",
     "ind": "-",
-    "isin": "IN0020150051",
+    "isin": "INE052I01032",
     "ndEndDate": "-",
     "ndStartDate": "-",
-    "recDate": "18-Dec-2026",
-    "series": "GS",
-    "subject": "Interest Payment",
-    "symbol": "773GS2034"
-   },
-   {
-    "bcEndDate": "-",
-    "bcStartDate": "-",
-    "caBroadcastDate": null,
-    "comp": "GAIL (India) Limited",
-    "exDate": "22-Dec-2026",
-    "faceVal": "10",
-    "ind": "-",
-    "isin": "INE129A01019",
-    "ndEndDate": "-",
-    "ndStartDate": "-",
-    "recDate": "22-Dec-2026",
+    "recDate": "19-Dec-2026",
     "series": "EQ",
-    "subject": "Interim Dividend - Rs 5 Per Share",
-    "symbol": "GAIL"
+    "subject": "Rights 51:290 @ Premium Rs 73/-",
+    "symbol": "CAMLINFINE"
    }
   ]
  },
@@ -45,17 +67,17 @@
     "bcEndDate": "-",
     "bcStartDate": "-",
     "caBroadcastDate": null,
-    "comp": "GAIL (India) Limited",
-    "exDate": "22-Dec-2026",
-    "faceVal": "10",
+    "comp": "Camlin Fine Sciences Limited",
+    "exDate": "18-Dec-2026",
+    "faceVal": "1",
     "ind": "-",
-    "isin": "INE129A01019",
+    "isin": "INE052I01032",
     "ndEndDate": "-",
     "ndStartDate": "-",
-    "recDate": "22-Dec-2026",
+    "recDate": "19-Dec-2026",
     "series": "EQ",
-    "subject": "Interim Dividend - Rs 5 Per Share",
-    "symbol": "GAIL"
+    "subject": "Rights 51:290 @ Premium Rs 73/-",
+    "symbol": "CAMLINFINE"
    }
   ]
  }
