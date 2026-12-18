@@ -358,12 +358,21 @@ def held_books(result: dict[str, Any] | None) -> dict[str, dict[str, float]]:
     return dict(sorted(out.items()))
 
 
+# The freeze gate's weight tolerance (owner, 18 Dec 2026: "0.01 pp"): a new book's weight is the one formed then
+# within a hundredth of a percentage point. Screener restates a split or bonus as its own two-decimal prices, and a
+# held name keeps its drifted weight, so a restatement moves every weight of a book by rounding alone (a 1:1 bonus
+# restated on CUPID: 1.27e-6, launch check of 18 Dec 2026). A name in or out, or a real price correction of more than
+# about 0.2% on one held name, still moves it. The pages show weights to a tenth of a percentage point.
+GATE_WEIGHT_TOL = 1e-4
+
+
 def book_moves(today: dict[str, float] | None, then: dict[str, float] | None, tol: float = 1e-9,
                aliases: dict[str, Any] | None = None) -> list[str]:
     """How a book formed today differs from the one formed then, one item each; empty when they are the same.
 
-    The same names, each at the same weight (within float noise): the owner's rule for the gate is "the
-    same book (names and weights)", 10 Dec 2026. With `aliases` (the membership's ticker changes) both
+    The same names, each at the same weight: the owner's rule for the gate is "the same book (names and
+    weights)", 10 Dec 2026, a weight the same within `GATE_WEIGHT_TOL` (0.01 pp, 18 Dec 2026), which the gate
+    passes; the default here is float noise. With `aliases` (the membership's ticker changes) both
     books are read under today's tickers, so a stock renamed since the bundle was built is one name, not
     "NEW in, OLD out" (rehearsal 1, 15 Dec 2026: SHUKRAPHAR to SHUKRAMED).
     """
@@ -375,6 +384,15 @@ def book_moves(today: dict[str, float] | None, then: dict[str, float] | None, to
     moves += [f"{s} {then[s] * 100:.4f}% -> {today[s] * 100:.4f}%" for s in sorted(set(today) & set(then))
               if abs(today[s] - then[s]) > tol]
     return moves
+
+
+def largest_weight_gap(today: dict[str, float] | None, then: dict[str, float] | None,
+                       aliases: dict[str, Any] | None = None) -> float:
+    """The largest weight difference, as a fraction, over the names both books hold (0.0 when none)."""
+    today, then = today or {}, then or {}
+    if aliases:
+        today, then = _under_ticker_now(today, aliases), _under_ticker_now(then, aliases)
+    return max((abs(today[s] - then[s]) for s in set(today) & set(then)), default=0.0)
 
 
 def publish(data: bytes, *, system: str, month: str, code_sha: str, workdir: Path) -> str:

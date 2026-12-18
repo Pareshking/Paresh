@@ -656,3 +656,37 @@ def test_a_stored_period_is_not_compared_again(formed, capsys):
     assert _clean(today, data, pinned=august) is None
     assert capsys.readouterr().out == ("→ 2024-08: today's run holds no book of it to compare with the one formed "
                                        "then; not compared\n")
+
+
+# ── the gate's weight tolerance (owner, 18 Dec 2026: "0.01 pp") ─────────────────────────────────────────
+# Screener restates a split or bonus as its own two-decimal prices, and a held name keeps its drifted weight, so a
+# restatement moves every weight of a book by rounding alone (a 1:1 bonus restated on CUPID: 1.27e-6, launch check
+# of 18 Dec 2026). Within 0.01 pp the book is the one formed then, and the log says by how much; beyond it, or a
+# name in or out, the freeze stops.
+def test_a_rounding_move_passes_the_gate_and_a_real_move_stops_it(formed, capsys):
+    assert fb.GATE_WEIGHT_TOL == 1e-4
+    rounded = {"ATHERENERG": 0.050343, "B": 0.05}, {"ATHERENERG": 0.0503443, "B": 0.05}
+    assert fb.book_moves(*rounded, tol=fb.GATE_WEIGHT_TOL) == []
+    assert fb.book_moves(*rounded) == ["ATHERENERG 5.0344% -> 5.0343%"]  # the old tolerance refused it
+    assert fb.largest_weight_gap(*rounded) == pytest.approx(1.3e-6)
+    assert fb.book_moves({"A": 0.0502, "B": 0.05}, {"A": 0.05, "B": 0.05}, tol=fb.GATE_WEIGHT_TOL) == \
+        ["A 5.0000% -> 5.0200%"]
+    assert fb.book_moves({"A": 0.05, "C": 0.05}, {"A": 0.05, "B": 0.05}, tol=fb.GATE_WEIGHT_TOL) == ["C in", "B out"]
+    assert fb.largest_weight_gap({"A": 0.05}, {"B": 0.05}) == 0.0
+
+    today, _then, data = formed
+    tb = today["tradebook"].copy()
+    row = tb.index[(pd.to_datetime(tb["Period Start"]) == "2024-07-31") & tb["Action"].str.contains("BUY|HOLD")][0]
+    capsys.readouterr()
+    nudged = tb.copy()
+    nudged.loc[row, "Weight %"] += 0.0001  # a ten-thousandth of a percentage point: a restatement's rounding
+    assert _clean(dict(today, tradebook=nudged), data) is None
+    out = capsys.readouterr().out
+    assert "→ 2024-08: the 2024-08 book is the one 2024-07's freeze formed (" in out
+    assert "names; weights within 0.01 pp, the largest difference 0.000100 pp)" in out
+    moved = tb.copy()
+    moved.loc[row, "Weight %"] += 0.02  # two hundredths of a percentage point: past the tolerance
+    assert "2024-08: the 2024-08 book moved since 2024-07's freeze formed it (" in _clean(dict(today, tradebook=moved), data)
+    # The book unmoved reads as before, with no difference to report.
+    assert _clean(today, data) is None
+    assert "weights within" not in capsys.readouterr().out

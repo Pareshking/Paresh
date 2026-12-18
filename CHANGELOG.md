@@ -2,6 +2,7 @@
 
 
 ## 2026-12-18
+- Track record: the monthly freeze no longer stops when Screener's rounding of a restated split or bonus moves a held stock's weight by a fraction of a basis point. A weight within 0.01 percentage points of the book bought counts as the same (owner, 18 Dec: "0.01 pp"), and the freeze log gives the largest difference. A stock in or out, or a real price correction of more than about 0.2% on one held stock, still stops it (S185).
 - The app runs on Streamlit 1.68.0, the latest (released 1 Dec). All twelve pages were compared on 1.67.0 and 1.68.0 at phone and desktop width, from the same data: the text and the screens are identical. Python stays on 3.14 (S140).
 
 ## 2026-12-17
