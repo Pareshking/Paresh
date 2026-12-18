@@ -1,5 +1,5 @@
 {
-  "fetched_at_utc": "2026-12-17T08:54:37+00:00",
+  "fetched_at_utc": "2026-12-18T08:49:54+00:00",
   "files": {
     "symbolchange.csv": {
       "url": "https://nsearchives.nseindia.com/content/equities/symbolchange.csv",
@@ -13,15 +13,15 @@
     },
     "equity_l.csv": {
       "url": "https://nsearchives.nseindia.com/content/equities/EQUITY_L.csv",
-      "rows": 2656,
-      "sha256": "af40b0aae130b3938190480b912a30fbeea008730c3f8983fbf08eafc52a4456"
+      "rows": 2658,
+      "sha256": "f8eff4d70ec32534e8aa4608f2481d34b6058cf69f6964678ac6b0dbbc5360a2"
     },
     "corporate_actions_recent.json": {
       "url": "https://www.nseindia.in/api/corporates-corporateActions",
       "window_days": 45,
       "days_ahead": 21,
-      "rows": 195,
-      "sha256": "1c77eacefc401cc2cf6535b0b1bb5146a363f42212b399acd7560f4a26486de3"
+      "rows": 193,
+      "sha256": "781e41efa6fb498483dd113ace7b4e4801a87ef6066454e08513e0d8a5612d3e"
     }
   }
 }

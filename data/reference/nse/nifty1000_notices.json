@@ -293,6 +293,28 @@
       "mentions": false,
       "included": [],
       "excluded": []
+    },
+    {
+      "issued": "2026-12-17",
+      "notice": "ind_prs17122026.pdf",
+      "title": "Inclusions in Nifty IPO index w.e.f. December 22, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs17122026.pdf",
+      "sha256": "a48776c2440a97ccd62f80735a9c263d5c2f296319b28845c15cc6cb376b6235",
+      "effective": "2026-12-22",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-12-17",
+      "notice": "ind_prs17122026_1.pdf",
+      "title": "NSE Indices launches two new constant maturity indices",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs17122026_1.pdf",
+      "sha256": "2f098fb47731feba4932c4a3f04373ca3e3726dda5c0604984694607806fc705",
+      "effective": null,
+      "mentions": false,
+      "included": [],
+      "excluded": []
     }
   ]
 }
