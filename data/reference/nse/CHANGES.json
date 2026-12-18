@@ -1,45 +1,28 @@
 {
- "fetched_at_utc": "2026-12-17T08:54:37+00:00",
+ "fetched_at_utc": "2026-12-18T08:49:54+00:00",
  "new": {
-  "symbolchange.csv": [
-   {
-    "company": "KRISHNA GVK LUXURY HOTELS LIMITED",
-    "old_symbol": "TAJGVK",
-    "new_symbol": "KRISHNAGVK",
-    "date": "17-DEC-2026"
-   }
-  ],
+  "symbolchange.csv": [],
   "namechange.csv": [],
   "equity_l.csv": [
    {
-    "SYMBOL": "FIBE",
-    "NAME OF COMPANY": "Social Worth Technologies Limited",
+    "SYMBOL": "ATOMBERG",
+    "NAME OF COMPANY": "Atomberg Technologies Limited",
     "SERIES": "EQ",
-    "DATE OF LISTING": "17-DEC-2026",
-    "PAID UP VALUE": "5",
+    "DATE OF LISTING": "18-DEC-2026",
+    "PAID UP VALUE": "10",
     "MARKET LOT": "1",
-    "ISIN NUMBER": "INE563X01029",
-    "FACE VALUE": "5"
+    "ISIN NUMBER": "INE0PF101013",
+    "FACE VALUE": "10"
    },
    {
-    "SYMBOL": "KRISHNAGVK",
-    "NAME OF COMPANY": "KRISHNA GVK LUXURY HOTELS LIMITED",
+    "SYMBOL": "PRISMOYO",
+    "NAME OF COMPANY": "Oravel Stays Limited",
     "SERIES": "EQ",
-    "DATE OF LISTING": "20-DEC-2000",
-    "PAID UP VALUE": "2",
+    "DATE OF LISTING": "18-DEC-2026",
+    "PAID UP VALUE": "1",
     "MARKET LOT": "1",
-    "ISIN NUMBER": "INE586B01026",
-    "FACE VALUE": "2"
-   },
-   {
-    "SYMBOL": "LALBABA",
-    "NAME OF COMPANY": "Lalbaba Engineering Limited",
-    "SERIES": "EQ",
-    "DATE OF LISTING": "17-DEC-2026",
-    "PAID UP VALUE": "5",
-    "MARKET LOT": "1",
-    "ISIN NUMBER": "INE1EEP01028",
-    "FACE VALUE": "5"
+    "ISIN NUMBER": "INE561T01021",
+    "FACE VALUE": "1"
    }
   ],
   "corporate_actions": [
@@ -47,38 +30,35 @@
     "bcEndDate": "-",
     "bcStartDate": "-",
     "caBroadcastDate": null,
-    "comp": "Camlin Fine Sciences Limited",
-    "exDate": "18-Dec-2026",
-    "faceVal": "1",
+    "comp": "GOVERNMENT OF INDIA",
+    "exDate": "21-Dec-2026",
+    "faceVal": "100",
     "ind": "-",
-    "isin": "INE052I01032",
+    "isin": "IN0020150044",
     "ndEndDate": "-",
     "ndStartDate": "-",
-    "recDate": "19-Dec-2026",
-    "series": "EQ",
-    "subject": "Rights 51:290 @ Premium Rs 73/-",
-    "symbol": "CAMLINFINE"
-   }
-  ]
- },
- "touching_members": {
-  "corporate_actions": [
+    "recDate": "21-Dec-2026",
+    "series": "GS",
+    "subject": "Interest Payment",
+    "symbol": "813GS2045"
+   },
    {
     "bcEndDate": "-",
     "bcStartDate": "-",
     "caBroadcastDate": null,
-    "comp": "Camlin Fine Sciences Limited",
-    "exDate": "18-Dec-2026",
-    "faceVal": "1",
+    "comp": "GOVERNMENT OF INDIA",
+    "exDate": "22-Dec-2026",
+    "faceVal": "100",
     "ind": "-",
-    "isin": "INE052I01032",
+    "isin": "IN0020130079",
     "ndEndDate": "-",
     "ndStartDate": "-",
-    "recDate": "19-Dec-2026",
-    "series": "EQ",
-    "subject": "Rights 51:290 @ Premium Rs 73/-",
-    "symbol": "CAMLINFINE"
+    "recDate": "22-Dec-2026",
+    "series": "GS",
+    "subject": "Interest Payment",
+    "symbol": "923GS2043"
    }
   ]
- }
+ },
+ "touching_members": {}
 }
