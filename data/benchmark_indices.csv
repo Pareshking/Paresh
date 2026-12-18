@@ -1389,6 +1389,7 @@ date,index,close,source
 2026-12-15,microcap250,24973.20,nse_close_all
 2026-12-16,microcap250,24814.45,nse_close_all
 2026-12-17,microcap250,24938.95,nse_close_all
+2026-12-18,microcap250,25053.40,nse_close_all
 2016-04-01,midcap150,4209.39,nse_close_all
 2016-04-04,midcap150,4222.04,nse_close_all
 2016-04-05,midcap150,4156.08,nse_close_all
@@ -4044,6 +4045,7 @@ date,index,close,source
 2026-12-15,midcap150,22826.25,nse_close_all
 2026-12-16,midcap150,22660.15,nse_close_all
 2026-12-17,midcap150,22724.00,nse_close_all
+2026-12-18,midcap150,22859.25,nse_close_all
 2022-08-17,midcap150_mom50,33196.76,nse_close_all
 2022-08-18,midcap150_mom50,33276.54,nse_close_all
 2022-08-19,midcap150_mom50,32826.14,nse_close_all
@@ -5120,6 +5122,7 @@ date,index,close,source
 2026-12-15,midcap150_mom50,64425.15,nse_close_all
 2026-12-16,midcap150_mom50,63815.15,nse_close_all
 2026-12-17,midcap150_mom50,64464.55,nse_close_all
+2026-12-18,midcap150_mom50,64994.50,nse_close_all
 2012-02-21,nifty200,2839.55,nse_close_all
 2012-02-22,nifty200,2772.65,nse_close_all
 2012-02-23,nifty200,2761.80,nse_close_all
@@ -8793,6 +8796,7 @@ date,index,close,source
 2026-12-15,nifty200,14644.10,nse_close_all
 2026-12-16,nifty200,14516.55,nse_close_all
 2026-12-17,nifty200,14526.50,nse_close_all
+2026-12-18,nifty200,14575.25,nse_close_all
 2020-08-25,nifty200_mom30,12114.53,nse_close_all
 2020-08-26,nifty200_mom30,12085.56,nse_close_all
 2020-08-27,nifty200_mom30,12092.02,nse_close_all
@@ -10361,6 +10365,7 @@ date,index,close,source
 2026-12-15,nifty200_mom30,30425.85,nse_close_all
 2026-12-16,nifty200_mom30,30213.95,nse_close_all
 2026-12-17,nifty200_mom30,30387.70,nse_close_all
+2026-12-18,nifty200_mom30,30598.05,nse_close_all
 2012-02-21,nifty50,5607.15,nse_close_all
 2012-02-22,nifty50,5505.35,nse_close_all
 2012-02-23,nifty50,5483.30,nse_close_all
@@ -14034,6 +14039,7 @@ date,index,close,source
 2026-12-15,nifty50,25900.60,nse_close_all
 2026-12-16,nifty50,25666.70,nse_close_all
 2026-12-17,nifty50,25660.25,nse_close_all
+2026-12-18,nifty50,25728.55,nse_close_all
 2024-06-05,nifty500_mom50,55367.55,nse_close_all
 2024-06-06,nifty500_mom50,57305.67,nse_close_all
 2024-06-07,nifty500_mom50,58346.89,nse_close_all
@@ -14664,6 +14670,7 @@ date,index,close,source
 2026-12-15,nifty500_mom50,55391.40,nse_close_all
 2026-12-16,nifty500_mom50,54991.25,nse_close_all
 2026-12-17,nifty500_mom50,55543.45,nse_close_all
+2026-12-18,nifty500_mom50,56014.80,nse_close_all
 2021-10-14,nifty_total_market,8769.06,nse_close_all
 2021-10-18,nifty_total_market,8833.94,nse_close_all
 2021-10-19,nifty_total_market,8759.83,nse_close_all
@@ -15948,6 +15955,7 @@ date,index,close,source
 2026-12-15,nifty_total_market,13630.85,nse_close_all
 2026-12-16,nifty_total_market,13519.70,nse_close_all
 2026-12-17,nifty_total_market,13537.60,nse_close_all
+2026-12-18,nifty_total_market,13590.10,nse_close_all
 2016-04-01,smallcap250,4051.10,nse_close_all
 2016-04-04,smallcap250,4084.95,nse_close_all
 2016-04-05,smallcap250,4013.42,nse_close_all
@@ -18603,6 +18611,7 @@ date,index,close,source
 2026-12-15,smallcap250,18037.55,nse_close_all
 2026-12-16,smallcap250,17937.05,nse_close_all
 2026-12-17,smallcap250,18045.75,nse_close_all
+2026-12-18,smallcap250,18164.15,nse_close_all
 2023-12-21,smallcap250_mq100,40304.22,nse_close_all
 2023-12-22,smallcap250_mq100,40826.71,nse_close_all
 2023-12-26,smallcap250_mq100,41080.35,nse_close_all
@@ -19345,6 +19354,7 @@ date,index,close,source
 2026-12-15,smallcap250_mq100,48709.90,nse_close_all
 2026-12-16,smallcap250_mq100,48453.75,nse_close_all
 2026-12-17,smallcap250_mq100,48739.05,nse_close_all
+2026-12-18,smallcap250_mq100,49125.25,nse_close_all
 2025-08-06,total_market_mq50,42367.36,nse_close_all
 2025-08-07,total_market_mq50,42299.84,nse_close_all
 2025-08-08,total_market_mq50,41566.25,nse_close_all
@@ -19683,3 +19693,4 @@ date,index,close,source
 2026-12-15,total_market_mq50,45014.35,nse_close_all
 2026-12-16,total_market_mq50,44771.20,nse_close_all
 2026-12-17,total_market_mq50,44922.00,nse_close_all
+2026-12-18,total_market_mq50,45377.70,nse_close_all
