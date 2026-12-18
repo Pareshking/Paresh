@@ -315,6 +315,8 @@ Each row below is the full text of a `docs/TODO.md` row as it stood on 14 Dec 20
 
 **Moved from TODO, 18 Dec 2026:** [~] (a), (b) #841; B #842: live `hit`, held to a daily age in `r2_inventory` (17 Dec). Counted reading 17 Dec: Sectors cold 8.85 s, not met; locally the 12 Dec code and today's give the same (live variation). A merged 17 Dec (#854, 94c155e): the price frames kept on disk under a key of every file the build reads (a test fails on an unkeyed read); locally the Dashboard after a drop 10.2-10.4 s to 6.7-7.0 s. Waits for a live data-only drop ([notes](archive/TODO_NOTES_2026-12.md#s304))
 
+**18 Dec, first live reading** (QA 50254920392, #857 `d7ded9e`, a code-only drop: no `src/` file changed, so the key held and the disk copy survived the deploy): `price frames: hit in 1.32s`, against ~6.9 s built. The bar (under 1 s, on a data-only drop) is not met. Local split of the hit path, cold process: imports 0.3-0.8 s (warm in the app), `nse_prices.closes_path()` 0.43 s (asks for the published closes' revision, at most every 600 s), `app_pack.resolve` 0.21 s (asks R2 for the pack, at most every 15 min), hashing 8.4 MB 0.03 s, code fingerprint 0.01 s, unpickling 37 MB 0.09 s. The two revision checks are what keep a new closes file or pack from being served stale; they are not cut. Not checked: the live split (no timer inside `resolved`), and a data-only drop.
+
 ## S258
 
 | # | What | How we know it is done | Status |

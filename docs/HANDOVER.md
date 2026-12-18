@@ -78,8 +78,13 @@ First load (S304; owner, 18 Dec: "Yes" to timing it to the second): QA read it e
 11.6-11.9 s in 12 of 16 runs on 1.67 and 1.68 alike, and no release's speed could be seen. It now reads every
 second, and the browser stamps when the app mounted, its menu showed and the page was drawn (`FIRST_LOAD_MARKS_JS`).
 A read from Python once took ~18 s mid-draw. Four live visits: menu 4.6-5.0 s, page 6.6-7.0 s. QA also prints
-S304 A's reading from the page's telemetry (`price frames: hit in 0.4s`; `built` after a drop that changed a price
-input), so it needs no hand probe. Both in #857, with the deep link probe.
+S304 A's reading from the page's telemetry, so it needs no hand probe. Both in #857 (`d7ded9e`), with the deep link
+probe. Its QA 50254920392 (green, served d7ded9e): first load menu 4.6 s, page drawn 7.2 s; both stock links reach
+WELCORP; `price frames: hit in 1.32s`. That hit was a code-only drop (no `src/` change, the disk copy survived the
+deploy), so A works live, but S304's bar is under 1 s on a data-only drop: not met. Locally the hit path is 0.09 s
+to unpickle and ~0.6 s cold for the published closes' and the pack's revision checks, which the key needs (a new
+closes file must not be served stale). Next reading: the first data-only drop; if ~1.3 s holds, the bar goes to
+you with these numbers.
 
 **17 Dec, later:** #854 (S304 A with S306) merged as `94c155e`; Production QA 49953560708 green (served
 94c155e, precompute hit, no failures; Configuration opened first time, so S306 not yet seen at work). The outside clock
