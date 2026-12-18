@@ -320,7 +320,7 @@ class _Page:
         pass
 
 
-def _run_main(monkeypatch, tmp_path, events, stock_link=GOOD_LINK):
+def _run_main(monkeypatch, tmp_path, events, stock_link=GOOD_LINK, **overrides):
     page = _Page(events)
     ctx = types.SimpleNamespace(new_page=lambda: page, close=lambda: None)
     browser = types.SimpleNamespace(new_context=lambda **_: ctx, close=lambda: None)
@@ -346,6 +346,7 @@ def _run_main(monkeypatch, tmp_path, events, stock_link=GOOD_LINK):
         # The browser stamps exist only if main installed them before its first visit.
         "read_first_load_marks": lambda p, started_epoch: (
             dict(FIRST_LOAD_MARKS) if qa.FIRST_LOAD_MARKS_JS in (p.scripts_at_first_visit or []) else {}),
+        **overrides,
     }.items():
         monkeypatch.setattr(qa, name, value)
     try:
@@ -359,6 +360,27 @@ def _run_main(monkeypatch, tmp_path, events, stock_link=GOOD_LINK):
 def test_main_passes_on_what_the_live_site_shows(monkeypatch, tmp_path):
     code, report = _run_main(monkeypatch, tmp_path, LIVE_EVENTS)
     assert (code, report["failures"]) == (0, [])
+
+
+def test_main_prints_how_the_price_frames_were_resolved(monkeypatch, tmp_path, capsys):
+    """S304 A's reading comes from the page's telemetry, so no hand probe is needed to know it."""
+    facts = {"resolved_prices_disk": "hit", "resolved_prices_s": 0.41, "daily_history_published": "hit"}
+    sha = "08ef8a1b4d2aff2e551ef2ac6dde5dd06ba6c1f3"
+    code, report = _run_main(
+        monkeypatch, tmp_path, LIVE_EVENTS, EXPECTED_SHA=sha,
+        read_revision=lambda p, wait_s=0: (sha, ""), wait_for_deploy=lambda p, served, why, *a: (served, why),
+        read_telemetry=lambda p: {"loaded_revision": sha, "facts": facts})
+    assert code == 0
+    assert {k: report[k] for k in facts} == facts
+    out = capsys.readouterr().out
+    assert "price frames          : hit in 0.41s (first visit after the last cache drop)" in out
+    assert "daily history         : hit" in out
+
+
+def test_main_says_nothing_of_price_frames_an_older_app_does_not_report(monkeypatch, tmp_path, capsys):
+    code, report = _run_main(monkeypatch, tmp_path, LIVE_EVENTS)
+    assert code == 0 and "resolved_prices_disk" not in report
+    assert "price frames" not in capsys.readouterr().out
 
 
 def test_main_times_the_first_visit_with_stamps_installed_before_it(monkeypatch, tmp_path, capsys):

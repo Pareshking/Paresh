@@ -923,6 +923,19 @@ def poll_first_load(page, started: float, budget_s: float = READY_BUDGET_S, poll
     return state, timeline
 
 
+# The app's facts on its shared price frames (src/loaders/shared_prices.py, S304 A) and daily history
+# (src/loaders/daily_history_store.py, S304 B). A process notes them when it resolves the frames, which is
+# on the first visit after a cache drop, so they describe that visit, not necessarily this run's.
+PRICE_FRAME_FACTS = ("resolved_prices_disk", "resolved_prices_s", "daily_history_published")
+
+
+def price_frames_line(report: dict) -> str:
+    """"hit in 0.4s (first visit after the last cache drop)": S304 A's reading, from the page's telemetry."""
+    secs = report.get("resolved_prices_s")
+    return (f"{report.get('resolved_prices_disk')}" + (f" in {secs}s" if secs is not None else "")
+            + " (first visit after the last cache drop)")
+
+
 def first_load_line(report: dict) -> str:
     """The first visit's times as the verdict prints them: when the menu showed and when the page under it
     was drawn (its run finished and stayed finished), and on which build, when QA then waited for another.
@@ -2065,6 +2078,11 @@ def main() -> None:
                            "ranked_fp", "basis"):
                     if _facts.get(f"ranking_precompute_{_k}") is not None:
                         report[f"ranking_precompute_{_k}"] = _facts.get(f"ranking_precompute_{_k}")
+                # S304: how the process last resolved its price frames after a cache drop (from this
+                # machine's disk, or built again) and in how long, and where its daily history came from.
+                for _k in PRICE_FRAME_FACTS:
+                    if _facts.get(_k) is not None:
+                        report[_k] = _facts.get(_k)
                 stale = _stale_modules(loaded, served)
                 if stale:
                     report["stale_modules"] = stale
@@ -2327,6 +2345,10 @@ def main() -> None:
     _src = (report.get("stock_link") or {}).get("data_source")
     if _src is not None:
         print(f"data loaded from      : {_src or 'not shown'}", flush=True)
+    if "resolved_prices_disk" in report:
+        print(f"price frames          : {price_frames_line(report)}", flush=True)
+    if "daily_history_published" in report:
+        print(f"daily history         : {report['daily_history_published']}", flush=True)
     if "ranking_precompute" in report:
         print(f"precomputed ranking   : {report.get('ranking_precompute') or 'not shown'}"
               + (f" ({report['ranking_precompute_rows']} rows)" if report.get("ranking_precompute_rows") else "")
