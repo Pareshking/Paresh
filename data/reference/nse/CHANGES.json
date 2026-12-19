@@ -1,64 +1,46 @@
 {
- "fetched_at_utc": "2026-12-18T08:49:54+00:00",
+ "fetched_at_utc": "2026-12-19T08:38:14+00:00",
  "new": {
   "symbolchange.csv": [],
   "namechange.csv": [],
-  "equity_l.csv": [
-   {
-    "SYMBOL": "ATOMBERG",
-    "NAME OF COMPANY": "Atomberg Technologies Limited",
-    "SERIES": "EQ",
-    "DATE OF LISTING": "18-DEC-2026",
-    "PAID UP VALUE": "10",
-    "MARKET LOT": "1",
-    "ISIN NUMBER": "INE0PF101013",
-    "FACE VALUE": "10"
-   },
-   {
-    "SYMBOL": "PRISMOYO",
-    "NAME OF COMPANY": "Oravel Stays Limited",
-    "SERIES": "EQ",
-    "DATE OF LISTING": "18-DEC-2026",
-    "PAID UP VALUE": "1",
-    "MARKET LOT": "1",
-    "ISIN NUMBER": "INE561T01021",
-    "FACE VALUE": "1"
-   }
-  ],
+  "equity_l.csv": [],
   "corporate_actions": [
    {
     "bcEndDate": "-",
     "bcStartDate": "-",
     "caBroadcastDate": null,
-    "comp": "GOVERNMENT OF INDIA",
-    "exDate": "21-Dec-2026",
-    "faceVal": "100",
+    "comp": "Bosch Limited",
+    "exDate": "23-Dec-2026",
+    "faceVal": "10",
     "ind": "-",
-    "isin": "IN0020150044",
+    "isin": "INE323A01026",
     "ndEndDate": "-",
     "ndStartDate": "-",
-    "recDate": "21-Dec-2026",
-    "series": "GS",
-    "subject": "Interest Payment",
-    "symbol": "813GS2045"
-   },
+    "recDate": "23-Dec-2026",
+    "series": "EQ",
+    "subject": "Bonus 3:1",
+    "symbol": "BOSCHLTD"
+   }
+  ]
+ },
+ "touching_members": {
+  "corporate_actions": [
    {
     "bcEndDate": "-",
     "bcStartDate": "-",
     "caBroadcastDate": null,
-    "comp": "GOVERNMENT OF INDIA",
-    "exDate": "22-Dec-2026",
-    "faceVal": "100",
+    "comp": "Bosch Limited",
+    "exDate": "23-Dec-2026",
+    "faceVal": "10",
     "ind": "-",
-    "isin": "IN0020130079",
+    "isin": "INE323A01026",
     "ndEndDate": "-",
     "ndStartDate": "-",
-    "recDate": "22-Dec-2026",
-    "series": "GS",
-    "subject": "Interest Payment",
-    "symbol": "923GS2043"
+    "recDate": "23-Dec-2026",
+    "series": "EQ",
+    "subject": "Bonus 3:1",
+    "symbol": "BOSCHLTD"
    }
   ]
- },
- "touching_members": {}
+ }
 }
