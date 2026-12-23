@@ -87,9 +87,13 @@ def _lists_for(years):
 
 def test_an_uncovered_year_is_cannot_tell_not_a_stale_chip(monkeypatch):
     monkeypatch.setattr(nse_calendar, "_lists", _lists_for([2026]))
-    # Mon 4 Jan 2027, mid-morning: Fri 1 Jan would be "due", but 2027 is not on NSE's list.
+    # Mon 4 Jan 2027, mid-morning: Fri 1 Jan would be "due", but 2027 is not on NSE's list, so the newest session the
+    # list covers is judged (S309 L12: None handed the check to a flat rule that turned the chip amber at 01:00 on
+    # Tue 5 Jan over Friday's prices).
     now = datetime(2027, 1, 4, 11, 0, tzinfo=INDIA_TZ)
-    assert market_time.last_due_session(now=now) is None
+    assert market_time.last_due_session(now=now) == date(2026, 12, 31)
+    assert market_time.last_due_session(now=datetime(2027, 1, 5, 1, 0, tzinfo=INDIA_TZ)) == date(2026, 12, 31)
+    assert market_time.last_due_session(now=datetime(2027, 1, 22, 10, 0, tzinfo=INDIA_TZ)) == date(2026, 12, 31)
     monkeypatch.setattr(nse_calendar, "_lists", _lists_for([2026, 2027]))
     assert market_time.last_due_session(now=now) == date(2027, 1, 1)
 

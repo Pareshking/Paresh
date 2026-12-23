@@ -418,6 +418,15 @@ The open items only. Each is typed in the session named.
    `GITHUB_TOKEN`; the Worker's code from `cloudflare/clock/worker.mjs`; its three Cron Triggers. No test press: the first
    weekday at 22:37 IST is the test. Until then GitHub's own slots carry on as now.
 
+10. **S309 PR 4 (audit of 23 Dec): wordings decided by rule, owner to confirm.** The faults are the audit's
+   (`docs/archive/AUDIT_2026-12-23.md`); the user approved the six PRs on 23 Dec. The new words, each listed with the one it
+   replaces in the PR: L4, a ⏸ stock is sold "without a close on 30 Dec, so the record cannot hold it" and takes no
+   qualified place (this changes what Actions tells readers to buy; the record is untouched); L14, "The model book sells X
+   at the 31 Dec fill ..." for a holding off the January list, and Combined's "The book holds it until its record ends on
+   31 Dec"; F17, "Past a sell rule" on Combined's Dashboard; F23, "has no recent close, so it is not ranked: X (last
+   close 10 Dec 2026)"; F26, "The model book could not be read just now". L12 follows the owner's 15 Nov "cannot tell"
+   rule, not the audit's weekday option: a missing 1 Jan close is not flagged until NSE's 2027 list is out.
+
 ## Dated checks
 
 The coordinating session's scheduled tasks. The nine of 2-8 Dec fired and are recorded in their TODO rows; S231's daily retry was switched off 6 Dec (TODO S231).

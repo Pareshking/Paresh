@@ -12,6 +12,12 @@ DUMMY placeholder rows are not stocks and are not counted.
 The grey line keeps the owner's approved sentence ("3 of 1,163 stocks have no price history yet, so they are not ranked:
 A, B and C") but says "under 3 months of prices", the Screener footnote's reason (ranking_view.NOT_RANKED_REASON): on
 9 Dec 2026 the 32 unranked stocks of the > ₹2,000 Cr list all had some prices, so "no price history" would be untrue.
+
+S309 F23 (audit of 23 Dec 2026, U11-03): the engine also drops a stock with years of prices when the ranking's session
+has no close for it (the end of each window is read on that session, never carried forward; a straggler is carried only
+within pipeline.carried_symbols' limits). A suspension or a lost feed then read "under 3 months of prices". Such a member
+(MIN_OBSERVATIONS closes or more) is now named with its last close: "no recent close (last close 10 Nov 2026)". Decided
+by rule, owner to confirm the words.
 """
 from __future__ import annotations
 
@@ -37,6 +43,37 @@ def unranked(members, rank_df) -> list[str]:
     return [s for s in members_of(members) if s not in ranked]
 
 
+def no_recent_close(symbols, prices) -> dict[str, object]:
+    """{symbol: its last close} for each of `symbols` with prices enough to rank (MIN_OBSERVATIONS closes) up to the
+    ranking's session, which has no close for it: the reason it is not ranked is a missing close, not a short history
+    (S309 F23). {} without prices."""
+    if prices is None or not len(getattr(prices, "index", ())) or not symbols:
+        return {}
+    import pandas as pd
+
+    from src.engine.momentum import MIN_OBSERVATIONS
+    from src.ui.formats import session_of, to_session
+    session = session_of(prices)
+    upto = to_session(prices, session)
+    cols = {str(c).strip().upper(): c for c in upto.columns}
+    out = {}
+    for s in symbols:
+        c = cols.get(str(s).strip().upper())
+        if c is None:
+            continue
+        col = upto[c]
+        last = col.last_valid_index()
+        if last is not None and pd.Timestamp(last) < session and int(col.notna().sum()) >= MIN_OBSERVATIONS:
+            out[s] = pd.Timestamp(last)
+    return out
+
+
+def last_close_names(dated: dict) -> list[str]:
+    """["S00 (last close 10 Nov 2026)", ...] in the order given."""
+    from src.ui.formats import date
+    return [f"{s} (last close {date(d)})" for s, d in dated.items()]
+
+
 def _names(symbols) -> str:
     """"HEG", "HEG and ICICIPRULI", "A, B, C, D, E and 3 more"."""
     symbols = list(symbols)
@@ -46,8 +83,9 @@ def _names(symbols) -> str:
     return shown[0] if len(shown) == 1 else f"{', '.join(shown[:-1])} and {shown[-1]}"
 
 
-def notice_html(members, rank_df) -> str:
-    """The band (10% or more of the system), the grey line (fewer), or "" when every member is ranked."""
+def notice_html(members, rank_df, prices=None) -> str:
+    """The band (10% or more of the system), the grey line (fewer), or "" when every member is ranked. `prices`: the
+    ranking's frame, to tell a member with no recent close from one too new to rank (S309 F23)."""
     total = len(members_of(members))
     missing = unranked(members, rank_df)
     n = len(missing)
@@ -58,6 +96,16 @@ def notice_html(members, rank_df) -> str:
         head = f"Data not available for {n:,} of {total:,} stocks ({round(n / total * 100):d}%)."
         return (f'<div class="stale-notice" role="status"><span class="warn-word">{html.escape(head)}</span> '
                 f"They are not ranked until their prices arrive: {names}.</div>")
-    verb, they = ("has", "it is") if n == 1 else ("have", "they are")
-    return (f'<div class="stale-notice stale-notice-info" role="status">{n:,} of {total:,} stocks {verb} {REASON}, '
-            f"so {they} not ranked yet: {names}.</div>")
+    stale = no_recent_close(missing, prices)
+    new = [s for s in missing if s not in stale]
+    open_ = '<div class="stale-notice stale-notice-info" role="status">'
+    if not stale:
+        verb, they = ("has", "it is") if n == 1 else ("have", "they are")
+        return f"{open_}{n:,} of {total:,} stocks {verb} {REASON}, so {they} not ranked yet: {names}.</div>"
+    dated = html.escape(_names(last_close_names(stale)))
+    if not new:
+        verb, they = ("has", "it is") if n == 1 else ("have", "they are")
+        return f"{open_}{n:,} of {total:,} stocks {verb} no recent close, so {they} not ranked: {dated}.</div>"
+    v1, v2 = ("has" if len(stale) == 1 else "have"), ("has" if len(new) == 1 else "have")
+    return (f"{open_}{n:,} of {total:,} stocks are not ranked: {dated} {v1} no recent close, and "
+            f"{html.escape(_names(new))} {v2} {REASON}.</div>")

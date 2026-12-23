@@ -463,3 +463,16 @@ def session_of(prices) -> object:
 
     day = ranking_as_of(prices) if getattr(prices, "ndim", 1) == 2 else ""
     return pd.Timestamp(day) if day else pd.Timestamp(prices.index[-1])
+
+
+def to_session(frame, session):
+    """`frame` up to `session`, the ranking's (`session_of`): a session the ranking holds back is in no figure a page
+    dates by the header's session (S193 E; S309 L13: Market read "end of day, 31 Dec" over "Data to 30 Dec", the
+    Screener "ranked at the 30 Dec close" over the 29 Dec ranking). The very frame when nothing follows `session`, so
+    the fingerprint app.py remembered for it still serves (pipeline.known_fingerprint)."""
+    if frame is None or session is None or not len(getattr(frame, "index", ())):
+        return frame
+    import pandas as pd
+
+    session = pd.Timestamp(session)
+    return frame if pd.Timestamp(frame.index[-1]) <= session else frame.loc[:session]

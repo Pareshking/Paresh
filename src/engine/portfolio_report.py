@@ -338,8 +338,26 @@ def financial_years(series: dict[str, dict[pd.Period, float | None]]) -> list[tu
 # ── The size-matched yardstick ──────────────────────────────────────────────
 
 
-def size_mix(exposure: pd.DataFrame, indices: dict[str, pd.Series], as_of: pd.Timestamp) -> float | None:
-    """The four NSE size indices held in the book's own size split, reset at each rebalance (%)."""
+def books_since(exposure: pd.DataFrame, start: pd.Timestamp) -> pd.DataFrame:
+    """The exposure rows of the books held after `start`: each filled after it, and a book filled on or before it
+    whose book month begins after it. From the January 2027 book a month's book is bought at the last close of the
+    month before (S245), so January's is dated 31 Dec, the year's first day (S309 L6, U02-01: the year's size-split
+    row read "–" all January, then counted only from 28 Jan's fill)."""
+    from src.engine.rebalance_calendar import fill_book
+
+    if exposure is None or not len(exposure):
+        return exposure
+    filled = pd.to_datetime(exposure["date"])
+    start = pd.Timestamp(start)
+    return exposure[(filled > start) | (filled.map(fill_book) > start)]
+
+
+def size_mix(exposure: pd.DataFrame, indices: dict[str, pd.Series], as_of: pd.Timestamp,
+             start: pd.Timestamp | None = None) -> float | None:
+    """The four NSE size indices held in the book's own size split, reset at each rebalance (%).
+
+    Each split is held from the close before its fill; `start` is the earliest close any is held from, so a
+    book filled on the window's first day (January's, at 31 Dec's close, S245) is not credited 30 Dec-31 Dec."""
     if exposure is None or exposure.empty:
         return None
     size = exposure[exposure["kind"] == "size"].pivot_table(index="date", columns="name", values="weight").sort_index()
@@ -349,6 +367,8 @@ def size_mix(exposure: pd.DataFrame, indices: dict[str, pd.Series], as_of: pd.Ti
     value = 1.0
     for i, d in enumerate(dates[:-1]):
         a, b = d - pd.Timedelta(days=1), min(dates[i + 1] - pd.Timedelta(days=1), as_of)
+        if start is not None:
+            a = max(a, pd.Timestamp(start))
         w = size.loc[d]
         part = 0.0
         tot = 0.0

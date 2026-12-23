@@ -51,11 +51,31 @@ def _flag(series: pd.Series | None, index) -> pd.Series:
     return series.map(is_tick_true).astype(bool)
 
 
+def no_close(rank_df: pd.DataFrame) -> pd.Series:
+    """True for a stock ranked on its last print because the ranking's session has no close for it (⏸ in Data Gap,
+    pipeline.carried_symbols). The record's filters read that session's own close, which a missing one passes neither
+    (backtester: `_p > _ema` and `_p >= _hi * high_pct` on NaN), so the record neither buys nor keeps such a stock
+    (S309 L4)."""
+    from src.engine.momentum import CARRIED_MARK
+    col = rank_df.get("Data Gap")
+    if col is None:
+        return pd.Series(False, index=rank_df.index)
+    return col.astype(str).str.contains(CARRIED_MARK, regex=False)
+
+
+def no_close_reason(day=None) -> str:
+    """Why the record cannot hold a ⏸ stock, a phrase that reads after "it is", as the sell reasons do (S203 cm.rule.3)."""
+    when = f"on {pd.Timestamp(day).day} {pd.Timestamp(day):%b}" if day is not None else "on the day ranked"
+    return f"without a close {when}, so the record cannot hold it"
+
+
 def qualified_ranks(rank_df: pd.DataFrame) -> pd.Series:
-    """Position among the stocks that pass both filters, best first (1-based)."""
+    """Position among the stocks that pass both filters, best first (1-based). A stock with no close on the ranking's
+    session (⏸) takes no place: the record's filters fail it, so the plan, the Screener's buy and keep lines, the stock
+    page and the Watchlist count only what the record can buy (S309 L4)."""
     ema = _flag(rank_df.get("Above 50 EMA"), rank_df.index)
     near = _flag(rank_df.get("Near 52W High"), rank_df.index)
-    passing = rank_df[ema & near].copy()
+    passing = rank_df[ema & near & ~no_close(rank_df)].copy()
     passing["_r"] = pd.to_numeric(passing.get("Rank"), errors="coerce")
     passing = passing.sort_values("_r", na_position="last")
     return pd.Series(range(1, len(passing) + 1), index=passing["Symbol"].to_numpy())
@@ -74,7 +94,7 @@ def no_high_reason(short_history, sessions: int | None = None) -> str:
 
 
 def assess(rank_df: pd.DataFrame, symbols: list[str], rules: Rules = Rules(),
-           sessions: dict[str, int] | None = None) -> pd.DataFrame:
+           sessions: dict[str, int] | None = None, day=None) -> pd.DataFrame:
     """One row per holding with its room on each rule and a status. `sessions`: closes in each
     stock's 52-week window, to say how far a recent listing is from having a 52W high.
 
@@ -82,11 +102,14 @@ def assess(rank_df: pd.DataFrame, symbols: list[str], rules: Rules = Rules(),
     crosses that line, with the line held where it is today. A negative
     cushion means the rule is already broken. Symbols not in the ranking come
     back with status "unknown": no rule can be checked for them.
+
+    A stock with no close on the ranking's session (⏸, `day`) is sold, as the record sells it (S309 L4).
     """
     by_sym = rank_df.drop_duplicates("Symbol").set_index("Symbol")
     qrank = qualified_ranks(rank_df)
     ema_ok = _flag(by_sym.get("Above 50 EMA"), by_sym.index)
     near_ok = _flag(by_sym.get("Near 52W High"), by_sym.index)
+    unpriced = set(by_sym.index[no_close(by_sym).to_numpy()]) if "Data Gap" in by_sym.columns else set()
     rows = []
     for sym in symbols:
         if sym not in by_sym.index:
@@ -106,6 +129,8 @@ def assess(rank_df: pd.DataFrame, symbols: list[str], rules: Rules = Rules(),
         e_ok, n_ok = bool(ema_ok.get(sym, False)), bool(near_ok.get(sym, False))
 
         broken, close = [], []
+        if sym in unpriced:
+            broken.append(no_close_reason(day))
         if not e_ok:
             broken.append(f"{_fixed(abs(ema_pct))}% below its 50D EMA" if pd.notna(ema_pct)
                           else "below its 50D EMA")

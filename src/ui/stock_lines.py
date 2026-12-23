@@ -134,6 +134,13 @@ def tick(v) -> bool:
     return wl._tick(v)
 
 
+def no_close(row) -> bool:
+    """Ranked on its last print: no close on the ranking's session (⏸ in Data Gap). The record cannot hold it, so it
+    has no qualified place (exit_watch.no_close, S309 L4)."""
+    from src.engine.momentum import CARRIED_MARK
+    return CARRIED_MARK in str(row.get("Data Gap") or "")
+
+
 def short_name(name, symbol: str) -> str:
     """The company without "Limited" / "Ltd." (as Portfolio and the Watchlist write it)."""
     text = str(name or "").strip()
@@ -215,20 +222,28 @@ def kicker(row, index_names: dict) -> list[str]:
     return parts
 
 
-def title(row, uni: Universe, held: bool) -> str:
-    """'Sansera Engineering is 12th of 750, passes both filters and is in the model book.'"""
+def title(row, uni: Universe, held: bool | None) -> str:
+    """'Sansera Engineering is 12th of 750, passes both filters and is in the model book.' `held` None: the model
+    book could not be read, so the title says nothing of it (S309 F26: it read "is not in the model book")."""
     name = short_name(row.get("Company Name"), str(row["Symbol"]))
+    if held is None:
+        return f"{name} is {formats.ordinal(int(row['Rank']))} {uni.of} and {filters_state(row)}."
     book = "is in the model book" if held else "is not in the model book"
     return f"{name} is {formats.ordinal(int(row['Rank']))} {uni.of}, {filters_state(row)} and {book}."
 
 
-def lede(row, as_of: pd.Timestamp, market12: float | None, late: bool = False) -> str:
-    """The close and its date, the year against the market, the market cap."""
+def lede(row, as_of: pd.Timestamp, market12: float | None, late: bool = False, old=None) -> str:
+    """The close and its date, the year against the market, the market cap. `old`: the date of the close a ⏸ stock
+    is priced at, when the ranking's session has none for it (formats.old_closes; S309 F27, U10-03: it read "at the
+    30 Dec close")."""
     close = formats.price(row.get("CMP"))
     high_day = pd.to_datetime(str(row.get("52W High Date") or "")[:10], errors="coerce")
     new_high = pd.notna(high_day) and high_day.normalize() == pd.Timestamp(as_of).normalize()
     # S203 st.head.2: the sign in a word, not "+0.8%" in a sentence (rule 2); "over 12 months".
-    parts = [f"{close} at the {formats.date(as_of)} close" + (", a new 52-week closing high." if new_high else ".")]
+    if old is not None:
+        parts = [f"{close} at its {formats.date(old)} close; it has no close on {formats.date(as_of)}."]
+    else:
+        parts = [f"{close} at the {formats.date(as_of)} close" + (", a new 52-week closing high." if new_high else ".")]
     r12 = num(row.get("12M Return"))
     if r12 is not None:
         line = formats.moved(r12, fraction=True)    # exact ×100: 0.0705 reads 7.1%, as the returns table (S264 C06-030)
@@ -253,11 +268,11 @@ class Tile:
 
 
 def tiles(row, uni: Universe, q: int | None, n_qualified: int, as_of: pd.Timestamp, ln: wl.Lines,
-          holding: Holding | None) -> list[Tile]:
-    """Close, rank, place among the qualified, and (when held) the book's return since entry."""
+          holding: Holding | None, old=None) -> list[Tile]:
+    """Close, rank, place among the qualified, and (when held) the book's return since entry. `old`: as `lede`."""
     r1 = num(row.get("1M Return"))
-    out = [Tile(f"Close, {wl.fmt_day(as_of)}", formats.price(row.get("CMP")),
-                f"{formats.pct(r1)} over 1M" if r1 is not None else "")]
+    out = [Tile(f"Last close, {wl.fmt_day(old)}" if old is not None else f"Close, {wl.fmt_day(as_of)}",
+                formats.price(row.get("CMP")), f"{formats.pct(r1)} over 1M" if r1 is not None else "")]
     r3 = num(row.get("Rank (-3M)"))
     out.append(Tile(uni.rank_label, str(int(row["Rank"])),
                     f"{int(r3)} three months ago" if r3 is not None else "not ranked three months ago"))
@@ -265,7 +280,9 @@ def tiles(row, uni: Universe, q: int | None, n_qualified: int, as_of: pd.Timesta
         out.append(Tile("Place among the qualified", f"{formats.ordinal(q)} of {n_qualified:,}",
                         f"the book buys the top {ln.buy}"))
     else:
-        out.append(Tile("Place among the qualified", "Out", f"fails {failed_filters(row)}"))
+        failed = failed_filters(row)
+        out.append(Tile("Place among the qualified", "Out",
+                        f"no close on {wl.fmt_day(as_of)}" if not failed and no_close(row) else f"fails {failed}"))
     if holding is not None and holding.ret is not None:
         sub = f"since {formats.date(holding.entry)}" if holding.entry is not None else "since its first buy"
         if holding.weight is not None:
@@ -302,11 +319,16 @@ def place_text(p) -> str:
     return "Out" if p is None else formats.ordinal(int(p))
 
 
-def rank_heading(row, uni: Universe, q: int | None, n_qualified: int, ln: wl.Lines) -> tuple[str, str, str]:
+def rank_heading(row, uni: Universe, q: int | None, n_qualified: int, ln: wl.Lines,
+                 as_of=None) -> tuple[str, str, str]:
     """(plain, coloured, plain) parts of the heading: '12th of the 290 that pass both filters, '
-    + 'inside the book's buy line' + '.' (S203 st.rank.1: ordinals in figures, rule 8)."""
+    + 'inside the book's buy line' + '.' (S203 st.rank.1: ordinals in figures, rule 8). A ⏸ stock that passes both
+    filters on its last print has no place either: 'it has no close on 30 Dec' (S309 L4)."""
     if q is None:
-        return (f"{formats.ordinal(int(row['Rank']))} {uni.of}, but ", f"it fails {failed_filters(row, sentence=True)}",
+        failed = failed_filters(row, sentence=True)
+        why = (f"it has no close on {formats.date(as_of, short=True) if as_of is not None else 'the day ranked'}"
+               if not failed and no_close(row) else f"it fails {failed}")
+        return (f"{formats.ordinal(int(row['Rank']))} {uni.of}, but ", why,
                 f", so it is not among the {n_qualified:,} the book picks from.")
     where = ("inside the book’s buy line" if q <= ln.buy else
              "between the book’s buy and keep lines" if q <= ln.keep else "past the book’s keep line")
@@ -424,14 +446,25 @@ def rules(row, a: dict | None, q: int | None, ln: wl.Lines, high_pct: float) -> 
 
 
 def rules_heading(a: dict | None, check: pd.Timestamp | None, high_pct: float,
-                  held: bool = True, checked_fill: pd.Timestamp | None = None) -> tuple[str, str]:
+                  held: bool = True, checked_fill: pd.Timestamp | None = None, off_list: str = "",
+                  ended: str = "") -> tuple[str, str]:
     """(coloured, plain) halves: 'Clear of all three sell rules' + '; a 10.7% fall would reach the nearest, its 50D EMA.'
     On the check evening (`checked_fill`, S284) today's close was the check, so a sale is final: no "if today's
-    price holds"."""
+    price holds".
+
+    S309 L14: `off_list`, why a holding off the list its next book is ranked on is sold whatever its rules say
+    (model_plan.off_list_sells, as Actions and the Dashboard read it); `ended`, the plan's line when the system makes
+    no rebalance at `check` (Combined in December, S198 (e) D4), so a stock past a rule is not "sold at the check"."""
     from src.engine.exit_watch import CLEAR, SELL, WATCH
     a = a or {}
     status = a.get("status")
     when = f"the {wl.fmt_day(check)} check" if check is not None else "the next check"
+    if off_list and held:
+        if checked_fill is not None:
+            return "It is sold", f" at the {wl.fmt_day(checked_fill)} close: it is {off_list}."
+        return "It would be sold", f" at {when}: it is {off_list}."
+    if ended and status == SELL:
+        return "It is past a sell rule", f": it is {a.get('why') or 'past a rule'}. {wl.ended_first(ended)}"
     if status == SELL and checked_fill is not None:
         return ("It is sold" if held else "It would be sold if held",
                 f" at the {wl.fmt_day(checked_fill)} close: at the {wl.fmt_day(check)} check it was {a.get('why') or 'past a rule'}.")
@@ -451,6 +484,19 @@ def rules_heading(a: dict | None, check: pd.Timestamp | None, high_pct: float,
                     f"; a {formats.pct(c, signed_=False)} fall would reach the nearest, {what}.")
         return "Clear of all three sell rules", "."
     return "", "No sell rule can be checked: the stock is not ranked today."
+
+
+def unranked_book_line(held: bool | None, off_list: str, check, fill, checked: bool, ended: str = "") -> str:
+    """The book's side on the page of a stock the ranking does not rank (S309 L14: a December Nano holding off the
+    January list is sold at the 31 Dec fill, and the page said nothing of the book). "" when the book does not hold
+    it, or could not be read: the page then makes no claim about the book."""
+    if not held:
+        return ""
+    if off_list and not ended:
+        return wl.sold_off_list(off_list, check, fill, checked)
+    if ended:
+        return "The model book holds it."
+    return "The model book holds it. No sell rule can be checked: the stock is not ranked today."
 
 
 @dataclass(frozen=True)
@@ -476,8 +522,11 @@ def holding_from_table(table: pd.DataFrame | None, sym: str) -> Holding | None:
                    num(r.get("Entry Price")), num(r.get("Return since Entry %")))
 
 
-def holding_sentence(held: bool, h: Holding | None) -> tuple[str, str]:
-    """(bold lead, rest): 'The model book holds it:' + ' 165 shares, 5.4% of the book, ...'."""
+def holding_sentence(held: bool | None, h: Holding | None) -> tuple[str, str]:
+    """(bold lead, rest): 'The model book holds it:' + ' 165 shares, 5.4% of the book, ...'. `held` None: the book
+    could not be read (S309 F26)."""
+    if held is None:
+        return "The model book could not be read just now.", ""
     if not held:
         return "The model book does not hold it.", ""
     if h is None:
@@ -496,7 +545,7 @@ def holding_sentence(held: bool, h: Holding | None) -> tuple[str, str]:
 
 
 def calendar_sentence(check: pd.Timestamp | None, events: list, last_results: pd.Timestamp | None,
-                      fill: pd.Timestamp | None = None, checked: bool = False) -> str:
+                      fill: pd.Timestamp | None = None, checked: bool = False, ended: str = "") -> str:
     """The check day, and what is announced before the fill (the calendar Actions reads, row 28). S203 st.rule.4
     (owner, 24 Nov 2026: "Read to the fill"): the window runs to the fill, as on Actions, and the none case is
     Actions' own sentence (`mw.no_events`), so the check is never called the fill.
@@ -507,8 +556,17 @@ def calendar_sentence(check: pd.Timestamp | None, events: list, last_results: pd
     day, before its close, the data still ends at the check and readers are placing orders (S245).
 
     `events` is None when the calendar could not be read: the sentence says so, never "no board meeting"
-    (S264 C09-034, S289 item 39)."""
+    (S264 C09-034, S289 item 39). `ended`: the system makes no rebalance at `check` (Combined in December,
+    S198 (e) D4), so the sentence says that, not "next at the 30 Dec close" (S309 L14)."""
     from src.ui import missing_words as mw
+    if ended and check is not None:
+        first, until = wl.ended_first(ended), fill if fill is not None else check
+        if events is None:
+            return f"{first} {mw.events_unread()}"
+        if events:
+            said = [f"{what} on {wl.fmt_day(d)}" for d, _sym, _role, what in events]
+            return f"{first} Announced before {wl.fmt_day(until)}: {wl.fmt_names(said)}."
+        return f"{first} {mw.no_events('it', until=until)}"
     if check is None:
         return "The rules are checked once a month." + ("" if events is not None else " " + mw.events_unread())
     if events is None:
@@ -829,7 +887,12 @@ class DataChecks:
         return sum(1 for ok, _ in self.items if not ok)
 
 
-def data_checks(row, as_of: pd.Timestamp, actions: list[Action], actions_from: pd.Timestamp | None) -> DataChecks:
+# NSE's action list could not be read: said, never ticked as "no split" (S309 F26; S264 C09-034's rule).
+ACTIONS_UNREAD = "NSE’s list of splits, bonuses, rights issues and demergers could not be read just now"
+
+
+def data_checks(row, as_of: pd.Timestamp, actions: list[Action] | None,
+                actions_from: pd.Timestamp | None) -> DataChecks:
     from src.engine.momentum import CARRIED_MARK
     gap = str(row.get("Data Gap") or "")
     ffill = num(row.get("FFill %"))
@@ -859,13 +922,15 @@ def data_checks(row, as_of: pd.Timestamp, actions: list[Action], actions_from: p
     items.append((not carried, f"The price is the last print, not the {wl.fmt_day(as_of)} close" if carried else
                   f"The price is the {wl.fmt_day(as_of)} close, the ranking’s own day"))
     since = f" since {actions_from:%B %Y}" if actions_from is not None else ""
-    if not actions:
+    if actions is None:
+        items.append((False, ACTIONS_UNREAD))
+    elif not actions:
         items.append((True, f"No split, bonus, rights issue or demerger in NSE’s lists{since}"))
     src = str(row.get("ATH Source") or "")
     items.append((src == "snapshot", "All-time closing high over the full price history we hold, its weekly years filled with NSE’s daily closes"
                   if src == "snapshot"
                   else "High from a two-year window, not all-time"))
-    return DataChecks(items, actions, since)
+    return DataChecks(items, list(actions or []), since)
 
 
 def data_heading(dc: DataChecks) -> str:

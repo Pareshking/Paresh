@@ -689,7 +689,8 @@ def section_exposure(p: Page) -> list:
     for d, r in size.iterrows():
         segs = "".join(f'<i class="{size_class(k)}" style="width:{float(r.get(k, 0)):.1f}%" title="{_fmt.size(k)} {_fmt.fixed(float(r.get(k, 0)), 0)}%">'
                        f'{_fmt.fixed(float(r.get(k, 0)), 0) if float(r.get(k, 0)) >= 15 else ""}</i>' for k in drawn)
-        srows += f'<div class="pf-srow"><span class="dh-mono">{MON[d.month - 1]}</span><div class="dh-sizebar pf-thin">{segs}</div></div>'
+        # Each row by its book's month (S309 L6, U02-03): January's book, bought at 31 Dec's close, read "Dec" twice.
+        srows += f'<div class="pf-srow"><span class="dh-mono">{MON[rc.fill_book(d).month - 1]}</span><div class="dh-sizebar pf-thin">{segs}</div></div>'
     key = '<div class="pf-key">' + "".join(f'<span><i class="{size_class(k)}"></i>{_fmt.size(k)}</span>' for k in drawn) + '</div>'
     ind = ex[ex["kind"] == "industry"].pivot_table(index="name", columns="date", values="weight").fillna(0) if len(ex) else pd.DataFrame()
     heat = ""
@@ -699,7 +700,7 @@ def section_exposure(p: Page) -> list:
         held = ind[(ind > 0).any(axis=1)]          # every industry the book has held
         big = held.loc[held.max(axis=1).sort_values(ascending=False).index]
         heat = ('<table class="dh-tab pf-heat"><thead><tr><th scope="col">Sector</th>'
-                + "".join(f'<th scope="col" class="dh-num">{MON[c.month - 1]}</th>' for c in big.columns) + "</tr></thead><tbody>"
+                + "".join(f'<th scope="col" class="dh-num">{MON[rc.fill_book(c).month - 1]}</th>' for c in big.columns) + "</tr></thead><tbody>"
                 + "".join(f'<tr><th scope="row">{e(short(n))}</th>' + "".join(
                     f'<td class="dh-num pf-hc" style="background:color-mix(in srgb,var(--c-ink) {min(100, v * 1.6):.0f}%,var(--c-white));'
                     f'color:{"var(--c-white)" if v >= 30 else "var(--c-ink)"}">{_fmt.fixed(v, 0) if v else ""}</td>' for v in r.values) + "</tr>"
@@ -794,8 +795,9 @@ def section_returns(p: Page) -> list:
     fill = first_fill(p)[1]
     idx_start = fill if fill is not None and (young or fill > ytd_start) else ytd_start
     vals = {k: pr.ret(p.indices[k], idx_start, p.as_of) for k, _ in YTD_ROWS if k in p.indices}
-    ex_since = p.exposure[pd.to_datetime(p.exposure["date"]) > ytd_start] if len(p.exposure) else p.exposure
-    vals["mix"] = pr.size_mix(ex_since, {k: p.indices[v] for k, v in SIZE_INDEX.items()}, p.as_of)
+    ex_since = pr.books_since(p.exposure, ytd_start)
+    vals["mix"] = pr.size_mix(ex_since, {k: p.indices[v] for k, v in SIZE_INDEX.items()}, p.as_of,
+                              start=ytd_start)
     ytd = (f'<tr class="pf-hl"><th scope="row">The book, after costs</th><td class="dh-num dh-b {tone(book_ytd)}">{_fmt.pct(book_ytd, fraction=False)}</td><td></td></tr>'
            + "".join(f'<tr{" class=pf-hl" if k == "mix" else ""}><th scope="row">{e(n)}'
                      # the reason for its "–" in the row label (S193 E, R1)

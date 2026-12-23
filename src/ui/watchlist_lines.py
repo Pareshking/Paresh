@@ -104,29 +104,31 @@ def group_heading(key: str, ln: Lines) -> tuple[str, str]:
     }[key]
 
 
-def fail_words(above_ema: bool, near_high: bool) -> str:
+def fail_words(above_ema: bool, near_high: bool, no_close: bool = False) -> str:
     """Why a stock has no qualified place, from its two ticks: the Watchlist's row and the sentence for a renamed
     symbol read the same (S264 C07-013: a row with both ticks missing read "fails the 52W-high filter" in one and
-    "fails both filters" in the other). Both ticks passing with no place names no filter."""
+    "fails both filters" in the other). Both ticks passing with no place names no filter; `no_close`: ranked on its
+    last print (⏸), which the record cannot hold (S309 L4)."""
     if not above_ema and not near_high:
         return "fails both filters"
     if not above_ema:
         return "fails the 50D EMA filter"
     if not near_high:
         return "fails the 52W-high filter"
-    return "has no qualified place"
+    return "has no close on the day ranked" if no_close else "has no qualified place"
 
 
-def place_note(q, held: bool, above_ema: bool, near_high: bool, ln: Lines) -> str:
-    """How far a stock is from its line, in words that repeat no column's figure."""
+def place_note(q, held: bool | None, above_ema: bool, near_high: bool, ln: Lines, no_close: bool = False) -> str:
+    """How far a stock is from its line, in words that repeat no column's figure. `held` None: the model book could
+    not be read, so no "not held" (S309 F26)."""
     g = group_of(q, ln)
     if g == FAILS:
-        return fail_words(above_ema, near_high)
+        return fail_words(above_ema, near_high, no_close)
     q = int(q)
     if g == TOP:
         text = (f"the {formats.ordinal(q)}, the last place the book buys" if q == ln.buy
                 else f"{fmt_count(ln.buy - q, 'place')} inside the top {ln.buy}")
-        return text if held else text + "; not held"
+        return text if held or held is None else text + "; not held"
     if g == KEEP:
         return (f"the {formats.ordinal(q)}, the last place a holding is kept" if q == ln.keep
                 else f"{fmt_count(q - ln.buy, 'place')} short of the top {ln.buy}")
@@ -149,6 +151,9 @@ class BookPlan:
     holds: list
     next_in_line: list
     book: list = field(default_factory=list)
+    off_list: dict = field(default_factory=dict)   # sells by the list rule: {holding: why} (S198 (e) D6; S309 L14)
+    ended: str = ""                                # the system ends before this book (Combined in December, S198 (e) D4)
+    record_end: pd.Timestamp | None = None         # with `ended`: the record's last day, 31 Dec 2026
 
     def word(self, sym: str) -> str:
         """Buy, Sell, Hold or Next in line; the missing mark when the plan does nothing with it."""
@@ -172,23 +177,72 @@ def is_checked(plan) -> bool:
 
 def book_plan(rank_df: pd.DataFrame, prices: pd.DataFrame | None, benchmark_close, system: str) -> BookPlan | None:
     """The plan Actions and the Dashboard show: the same book (`current_book`), the
-    same check day (`next_rebalance` on the prices' last session) and the same
-    function (`model_plan`), on the same prices. None when there is no book."""
+    same check day (`next_rebalance` on the ranking's session, `formats.session_of`, as
+    Actions reads it) and the same function (`model_plan`), on the same prices. None
+    when there is no book.
+
+    The ranking's session, not the frame's last row: a session the ranking holds back
+    dated the plan a day ahead and called it final, "buys ... at the 31 Dec fill", where
+    Actions said "would buy" (S309 L13; S264 C08-006 fixed Actions only)."""
     if prices is None or prices.empty:
         return None
+    from src.engine.systems import last_month
     from src.ui.canonical_book import current_book
     from src.ui.model_plan import model_plan
     from src.ui.views.actions_view import next_rebalance
 
-    as_of = pd.Timestamp(prices.index[-1])
+    as_of = pd.Timestamp(formats.session_of(prices))
     check, fill = next_rebalance(as_of)
     book, record = current_book(prices, benchmark_close, system)
     if book is None or book.empty:
         return None
     plan = model_plan(book, record, rank_df, prices, benchmark_close, system, check)
+    ended = str(getattr(plan, "ended", "") or "")
+    last = last_month(system) if ended else None
     return BookPlan(as_of=as_of, check=check, fill=fill, sells=list(plan.sells), buys=list(plan.buys),
                     holds=list(plan.holds), next_in_line=list(plan.next_in_line),
-                    book=book["Symbol"].astype(str).tolist())
+                    book=book["Symbol"].astype(str).tolist(), off_list=dict(getattr(plan, "off_list", {}) or {}),
+                    ended=ended, record_end=None if last is None else last.end_time.normalize())
+
+
+def ended_first(ended: str) -> str:
+    """The first sentence of a plan's `ended` line: "Combined ends with December 2026, so there is no rebalance on
+    30 Dec." (systems.no_rebalance_line)."""
+    return ended.split(". ", 1)[0].rstrip(".") + "." if ended else ""
+
+
+def sold_off_list(why: str, check, fill, checked: bool) -> str:
+    """A holding off the list its next book is ranked on is sold whatever its rank (model_plan.off_list_sells,
+    S198 (e) D6), as Actions and the Dashboard say: "The model book holds it and sells it at the 31 Dec fill: it is in
+    the Nifty 1000, so off the Ultra Nano Cap from 1 Jan 2027." Before the check, "would sell ... at the 30 Dec
+    check", as every plan sentence (S203 wl.head.2). S309 L14: the Watchlist and the stock page did not say it."""
+    if checked:
+        return f"The model book holds it and sells it at the {fmt_day(fill)} fill: it is {why}."
+    return f"The model book holds it and would sell it at the {fmt_day(check)} check: it is {why}."
+
+
+def off_list_reasons(plan, syms) -> str:
+    """'A and B are in the Nifty 1000, so off the Ultra Nano Cap from 1 Jan 2027.' for the plan's off-list sales among
+    `syms`, one sentence per reason; "" when there is none."""
+    off = getattr(plan, "off_list", None) or {}
+    by_why: dict[str, list] = {}
+    for s in syms:
+        if s in off and s in plan.sells:
+            by_why.setdefault(str(off[s]), []).append(s)
+    return " ".join(f"{fmt_names(names)} {'is' if len(names) == 1 else 'are'} {why}." for why, names in by_why.items())
+
+
+def held_words(sym: str, plan) -> str:
+    """The book's side of a listed stock the ranking does not rank (the Watchlist's Not ranked rows, S309 L14): sold
+    off the list, held with no rule to check, or "" when the book does not hold it."""
+    if plan is None or sym not in set(plan.book):
+        return ""
+    if getattr(plan, "ended", ""):
+        return "The model book holds it."
+    why = (getattr(plan, "off_list", None) or {}).get(sym)
+    if why:
+        return sold_off_list(why, plan.check, plan.fill, is_checked(plan))
+    return "The model book holds it. No sell rule can be checked: the stock is not ranked today."
 
 
 # ── The grouped table ────────────────────────────────────────────────────────
@@ -216,8 +270,11 @@ def grouped(view: pd.DataFrame, plan: BookPlan | None, ln: Lines) -> tuple[pd.Da
     qcol = pd.to_numeric(col("Qualified Rank", float("nan")), errors="coerce")
     v["_g"] = [group_of(q, ln) for q in qcol]
     # A missing tick column is a failed filter, as qualified_ranks reads it (S264 C07-013: it defaulted to a pass).
-    v["Place Note"] = [place_note(q, bool(h), _tick(a), _tick(n), ln) for q, h, a, n in zip(
-        qcol, col("Held", False), col("Above 50 EMA", False), col("Near 52W High", False))]
+    from src.engine.momentum import CARRIED_MARK
+    v["Place Note"] = [place_note(q, None if h is None or (isinstance(h, float) and pd.isna(h)) else bool(h),
+                                  _tick(a), _tick(n), ln, no_close=CARRIED_MARK in str(g or ""))
+                       for q, h, a, n, g in zip(qcol, col("Held", False), col("Above 50 EMA", False),
+                                                col("Near 52W High", False), col("Data Gap", ""))]
     v["Plan"] = [plan.word(str(s)) if plan is not None else MISSING for s in v["Symbol"]]
     # The index cell shows the first tag; the systems' own tags get their names here.
     v["Index Name"] = [SYSTEM_TAGS.get(str(x).split(",")[0].strip(), "") for x in col("Indices", "")]
@@ -234,11 +291,14 @@ def grouped(view: pd.DataFrame, plan: BookPlan | None, ln: Lines) -> tuple[pd.Da
 
 # ── The words at the top ─────────────────────────────────────────────────────
 
-def title(table: pd.DataFrame, n_saved: int, plan: BookPlan | None, ln: Lines) -> str:
+def title(table: pd.DataFrame, n_saved: int, plan: BookPlan | None, ln: Lines, listed=None) -> str:
     """The page's answer: how many of my names the book would buy from, and what it sells.
 
     Returns HTML: the verdict phrases in up/down colour, at most two (S219 2, owner 23 Nov
-    2026). "None of your 1 stock is in …" read wrong; one stock reads "Your 1 stock is not in …"."""
+    2026). "None of your 1 stock is in …" read wrong; one stock reads "Your 1 stock is not in …".
+
+    `listed`: every symbol on the list, ranked or not, so a holding the ranking leaves out (off the list its next
+    book is ranked on) is counted as held and sold (S309 L14)."""
     from src.ui.page_kit import verdict
     q = table.get("Qualified Rank", pd.Series(dtype=float))
     top = int(sum(group_of(x, ln) == TOP for x in q))
@@ -254,12 +314,16 @@ def title(table: pd.DataFrame, n_saved: int, plan: BookPlan | None, ln: Lines) -
         head = f"{top} of your {n_saved} stocks {'is' if top == 1 else 'are'} " + verdict(f"in {line}", True)
     if plan is None:
         return head + "."
-    syms = set(table["Symbol"].astype(str))
+    syms = set(table["Symbol"].astype(str)) | {str(s) for s in (listed or ())}
     held = [s for s in plan.book if s in syms]
     sold = [s for s in plan.sells if s in syms]
     when = fmt_day(plan.check)
     if not held:
         return head + "."
+    if getattr(plan, "ended", ""):   # Combined in December: no 30 Dec rebalance (S198 (e) D4; S309 L14)
+        it = ("it" if n_saved == 1 else f"one of them, {held[0]},") if len(held) == 1 else f"{len(held)} of them"
+        end = getattr(plan, "record_end", None)
+        return f"{head}. The book holds {it} until its record ends" + (f" on {fmt_day(end)}." if end is not None else ".")
     # The book's side as its own sentence, at the check, not "sold on 30 Nov": sales fill the next session
     # (S203 wl.head.1, dash.brief.2's form).
     at = f"at the {when} check"
@@ -288,21 +352,28 @@ def _checked_tail(held: list, sold: list, n_saved: int, fill: str) -> str:
             + f" {at}.")
 
 
-def plan_sentence(table: pd.DataFrame, plan: BookPlan | None) -> str:
+def plan_sentence(table: pd.DataFrame, plan: BookPlan | None, listed=None) -> str:
     """'If today's prices hold, the model book would buy X and sell Y at the 30 Nov check. Z is next in line.'
 
-    "Would" and "at the check" (S203 wl.head.2, dash.brief.2's form): the trades fill the next session."""
+    "Would" and "at the check" (S203 wl.head.2, dash.brief.2's form): the trades fill the next session.
+    `listed`: as `title`; a sale off the list says why (S309 L14). A plan whose system ends before the book says
+    that instead (Combined in December, S198 (e) D4)."""
     if plan is None:
         return "The model book's plan for the next rebalance is not available just now."
-    syms = list(table["Symbol"].astype(str))
+    if getattr(plan, "ended", ""):
+        return str(plan.ended)
+    syms = list(dict.fromkeys(list(table["Symbol"].astype(str)) + [str(s) for s in (listed or ())]))
     buys = [s for s in syms if s in plan.buys]
     sells = [s for s in syms if s in plan.sells]
     nxt = [s for s in syms if s in plan.next_in_line]
+    why = off_list_reasons(plan, sells)
     if is_checked(plan):   # S284: ranked at the check's close, so the trades are set until the fill
         acts = ([f"buys {fmt_names(buys)}"] if buys else []) + ([f"sells {fmt_names(sells)}"] if sells else [])
         at = f"at the {fmt_day(plan.fill)} fill, ranked at the {fmt_day(plan.check)} close"
         text = (f"The model book {' and '.join(acts)} {at}." if acts else
                 f"The model book does not trade any of your stocks {at}.")
+        if why:
+            text += f" {why}"
         if nxt:
             text += f" {fmt_names(nxt)} {'is' if len(nxt) == 1 else 'are'} ranked next, not bought."
         return text
@@ -310,6 +381,8 @@ def plan_sentence(table: pd.DataFrame, plan: BookPlan | None) -> str:
     acts = ([f"buy {fmt_names(buys)}"] if buys else []) + ([f"sell {fmt_names(sells)}"] if sells else [])
     text = (f"If today's prices hold, the model book would {' and '.join(acts)} {at}." if acts else
             f"If today's prices hold, the model book would not trade any of your stocks {at}.")
+    if why:
+        text += f" {why}"
     if nxt:
         text += f" {fmt_names(nxt)} {'is' if len(nxt) == 1 else 'are'} next in line."
     return text
@@ -357,10 +430,12 @@ class Unranked:
 def _ranked_words(sym: str, rank_df: pd.DataFrame, universe: str, ln: Lines) -> str:
     """'TMPV ranks 697th of the 750 and fails both filters.'"""
     from src.engine.exit_watch import qualified_ranks
+    from src.engine.momentum import CARRIED_MARK
     row = rank_df[rank_df["Symbol"] == sym].iloc[0]
     q = qualified_ranks(rank_df).get(sym)
     if q is None or pd.isna(q):
-        tail = fail_words(_tick(row.get("Above 50 EMA")), _tick(row.get("Near 52W High")))
+        tail = fail_words(_tick(row.get("Above 50 EMA")), _tick(row.get("Near 52W High")),
+                          CARRIED_MARK in str(row.get("Data Gap") or ""))
     else:
         tail = f"is {formats.ordinal(int(q))} among the qualified"
     return f"{sym} ranks {formats.ordinal(int(row['Rank']))} of the {len(rank_df):,} and {tail}."
