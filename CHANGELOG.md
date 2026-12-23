@@ -1,6 +1,9 @@
 # Changelog
 
 
+## 2026-12-23
+- Nifty 1000 and, from January, Ultra Nano Cap: the Nifty 1000 list follows NSE's own notices where NSE's list file has not caught up with them. NSE took HINDWAREAP out of the Nifty 1000 for MPIMANIPAL from 11 Dec (Hindware Home Innovation's amalgamation into Hindware) and its file still listed HINDWAREAP on 23 Dec. From the next night the Nifty 1000 system ranks MPIMANIPAL in its place and the Ultra Nano list counts MPIMANIPAL as inside the Nifty 1000. From the 30 Dec close MILKYMIST joins and INDIAGLYCO leaves, as NSE's 11 Dec notice says; the notice reader had read that notice as silent because it letters its sections (S309 L0).
+
 ## 2026-12-18
 - Track record: the monthly freeze no longer stops when Screener's rounding of a restated split or bonus moves a held stock's weight by a fraction of a basis point. A weight within 0.01 percentage points of the book bought counts as the same (owner, 18 Dec: "0.01 pp"), and the freeze log gives the largest difference. A stock in or out, or a real price correction of more than about 0.2% on one held stock, still stops it (S185).
 - The app runs on Streamlit 1.68.0, the latest (released 1 Dec). All twelve pages were compared on 1.67.0 and 1.68.0 at phone and desktop width, from the same data: the text and the screens are identical. Python stays on 3.14 (S140).

@@ -20,6 +20,11 @@ as it stood GRACE_DAYS after that date (or today); a notice that once named a sy
 it, and a due notice was held against today's list, so an inclusion later undone read as missing (S264 C11-026).
 A failed fetch fails the run, and so does a press-release page from which no notice can be read (its markup
 changed: the run went green with "0 new").
+
+A ledger read by an older parser (its "parser" below PARSER) is read again whole from each notice's URL, so a parser
+fix reaches the notices already recorded (S309 L0: ind_prs11122026.pdf letters its sections "a) ... g) Nifty 1000"
+and was recorded as silent). A notice whose SHA-256 has changed since it was first read is named, then recorded as
+it now reads.
 """
 from __future__ import annotations
 
@@ -50,6 +55,8 @@ PDF = "https://www.niftyindices.com/Press_Release/{}"
 LAUNCH = date(2026, 11, 12)
 UA = NIFTY_INDICES_HEADERS
 NAME = "Nifty 1000"
+# The parser's version: 2 reads lettered section headings (parse_index_notices._HEADING, S309 L0).
+PARSER = 2
 # How far a recorded change may sit from its notice's effective date: the daily sync records the list it sees,
 # which can be a session or two after the date NSE names.
 GRACE_DAYS = 7
@@ -108,8 +115,26 @@ def _get(url: str, session=requests) -> bytes:
     return r.content
 
 
+def reread(ledger: dict, session=requests) -> int:
+    """Read every recorded notice again from its URL when the ledger was read by an older parser; the count read."""
+    if ledger.get("parser", 1) >= PARSER:
+        return 0
+    for n in ledger["notices"]:
+        pdf = _get(n["url"], session)
+        sha = hashlib.sha256(pdf).hexdigest()
+        if sha != n["sha256"]:
+            print(f"::warning::{n['notice']} has changed since it was first read (SHA-256 {n['sha256'][:12]}... "
+                  f"now {sha[:12]}...); recorded as it now reads")
+        keep = {k: n[k] for k in ("issued", "notice", "title", "url")}
+        n.clear()
+        n.update(keep, sha256=sha, **read(_text(pdf)))
+    ledger["parser"] = PARSER
+    return len(ledger["notices"])
+
+
 def update(ledger: dict, session=requests) -> int:
     """Add every notice issued since the launch that the ledger lacks; the count added."""
+    reread(ledger, session)
     have = {n["notice"] for n in ledger["notices"]}
     added = 0
     html = _get(LISTING, session).decode("utf-8", errors="replace")
@@ -178,7 +203,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--check", action="store_true", help="check the committed ledger only; fetch nothing")
     args = ap.parse_args(argv)
     ledger = (json.loads(LEDGER.read_text(encoding="utf-8")) if LEDGER.exists() else
-              {"index": NAME, "source": LISTING, "since": LAUNCH.isoformat(), "notices": []})
+              {"index": NAME, "source": LISTING, "since": LAUNCH.isoformat(), "parser": PARSER, "notices": []})
     if not args.check:
         try:
             n = update(ledger)

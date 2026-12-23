@@ -36,10 +36,14 @@ _ISSUED = re.compile(r"Mumbai,\s+" + _DATE, re.I)
 # A table row: serial number, company name, symbol. The name can wrap onto the
 # line above, so only the serial and the trailing symbol are relied on.
 _ROW = re.compile(r"^\s*(\d{1,3})\s+(.*?)\s{2,}([A-Z0-9][A-Z0-9&\-]*)\s*$")
-# "16) Nifty Total Market", or a bare "Nifty Total Market" line. Index-name
-# tables in corporate-action notices ("  1   Nifty Next 50") have no bracket
-# after the number, so they are not headings.
-_HEADING = re.compile(r"^\s*(?:\d{1,2}\)\s+)?(Nifty[^.:,]{1,70}?)\s*$")
+# "16) Nifty Total Market", "g) Nifty 1000", or a bare "Nifty Total Market" line.
+# Index-name tables in corporate-action notices ("  1   Nifty Next 50") have no
+# bracket after the number, so they are not headings. Lettered sections (S309 L0):
+# ind_prs11122026.pdf heads its replacements "a) Nifty 500 ... g) Nifty 1000", and
+# with digits only every section read as absent, so the notice was recorded as
+# silent on the Nifty 1000; the Aug 2023, Aug 2024 and Feb 2025 reviews letter
+# theirs too (the history's own rebuild, nse_index_rebuild/, read those itself).
+_HEADING = re.compile(r"^\s*(?:(?:\d{1,2}|[a-z])\)\s+)?(Nifty[^.:,]{1,70}?)\s*$")
 _ACTION = re.compile(
     r"following\s+(?:(\d{1,4})\s+)?compan(?:y|ies)\s+(?:is|are)\s+being\s+(excluded|included)", re.I)
 # The start of that sentence with its end on the next line ("... are being" / "excluded:").

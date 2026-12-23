@@ -70,6 +70,8 @@ def _wire_build(tmp_path, monkeypatch, *, day, n1000, caps, months=None):
         "effective_from": "2026-12-01", "count": 2, "unclassified": 0, "symbols": ["BIG", "WAS"]}}}))
     n1000_file = tmp_path / "ind_nifty1000_list.csv"
     n1000_file.write_text("Symbol\n" + "\n".join(n1000) + "\n")
+    from src.engine import index_notices    # made-up lists: NSE's real notices (S309 L0) are not theirs
+    monkeypatch.setattr(index_notices, "NIFTY_1000_LEDGER", tmp_path / "no_notices.json")
 
     class Reader:
         def __init__(self, archive):

@@ -230,6 +230,33 @@ Owner, 22 Nov 2026: "track historical indices constituent changes like we do for
   no session between the two dates, so no figure moves. The freeze hash (through 2026-09-30) does not cover the
   Nifty 1000; the S185 freeze bundle stores the membership each month is struck on.
 
+### NSE's file behind its own notices (S309 L0, 23 Dec 2026)
+
+From the first recorded list the record was NSE's Nifty 1000 file each night. That file lagged NSE's notice of 3 Dec
+(`ind_prs03122026_1.pdf`: HINDWAREAP out, MPIMANIPAL in from 11 Dec): on 23 Dec niftyindices.com still served the
+file committed on 1 Dec. So the history, the Nifty 1000 system and the Ultra Nano list ("outside the Nifty 1000")
+all followed the stale file, and `nifty1000_notices.py` warned daily with nothing acting on it. The notice of 11 Dec
+(INDIAGLYCO out, MILKYMIST in from 31 Dec) was read as silent: it letters its sections ("g) Nifty 1000") and the
+parser took only numbered ones.
+
+- **The list follows the notices** (`src/engine/index_notices.py`). Each night `update_membership_history.py`
+  applies every notice in the ledger that takes effect by the next session, in order, to NSE's file, and writes the
+  file back (NSE's rows as served; a row for an added name from the Total Market file, else NSE's equity list and the
+  classification file). A notice NSE's file already carries changes nothing, so the step falls silent once NSE
+  catches up. Only the Nifty 1000 (`NOTICES`): the other indices' files have kept up with their notices.
+- **Dated by the notice.** A name a notice moves is recorded on the notice's effective date when that is earlier
+  than the night and after the history's last record of the name (HINDWAREAP and MPIMANIPAL on 11 Dec); on the close
+  a notice names ("close of December 30") it is recorded that night, as the Total Market's change is when NSE
+  updates its file that evening.
+- **Before the download.** The Ultra Nano list and band run before the night's index download, so they apply the
+  notices due for their own day: the list struck on 30 Dec counts MILKYMIST as inside the Nifty 1000.
+- **The anchor check** records a difference the due notices account for exactly as `lags_notices` (NSE's file has
+  not caught up) and warns only on any other.
+- **The ledger is read again** whole, from each notice's URL, when `nifty1000_notices.PARSER` rises (2: lettered
+  headings). Of the 30 notices since the launch, only `ind_prs11122026.pdf` reads differently. The same fix reads the
+  Aug 2023, Aug 2024 and Feb 2025 reviews' lettered sections, which the history's own rebuild (`nse_index_rebuild/`)
+  had read itself, so no recorded date moves.
+
 ## Joining a bhavcopy to the history (`scripts/index_symbol_map.py`)
 
 `data/membership_history.json` files members under today's ticker; a bhavcopy carries the ticker of its day. The helper

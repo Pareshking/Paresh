@@ -37,6 +37,7 @@ from src.core.config import CRORE
 from src.core.market_time import ist_today
 from src.core.tickers import is_tradeable_symbol
 from src.engine import extra_universe as xu
+from src.engine import index_notices
 from src.engine import ultra_nano as un
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -71,8 +72,16 @@ def _total_market() -> set[str]:
     return _symbols(TOTAL_MARKET)
 
 
-def _nifty_1000() -> set[str]:
-    return _symbols(NIFTY_1000) if NIFTY_1000.exists() else set()
+def _nifty_1000(day=None) -> set[str]:
+    """NSE's Nifty 1000 file, with the notices due at the close of `day` applied when one is given (S309 L0).
+
+    This step runs before the night's index download, so the file is last night's; on the signal session the
+    notices due for the book it signals (11 Dec 2026's, effective 31 Dec: MILKYMIST in, INDIAGLYCO out) are applied
+    here rather than waiting for tonight's history step to write them into the file."""
+    if not NIFTY_1000.exists():
+        return set()
+    listed = _symbols(NIFTY_1000)
+    return listed if day is None else {s for s in index_notices.members(listed, day) if is_tradeable_symbol(s)}
 
 
 def band_eligible(path: Path | None = None) -> int:
@@ -168,7 +177,7 @@ def build(argv: list[str] | None = None) -> int:
     previous = [v for k, v in sorted(months.items()) if k < day.isoformat()]
     ultra = ultra_nano_rule(day)
     if ultra:
-        n1000 = _nifty_1000()
+        n1000 = _nifty_1000(day)
         if len(n1000) < NIFTY_1000_MIN:
             print(f"::error::NANOCAP the Nifty 1000 file holds {len(n1000)} stocks, under {NIFTY_1000_MIN}; the "
                   f"Ultra Nano Cap list for {day} is not built on it, and the old list is kept")

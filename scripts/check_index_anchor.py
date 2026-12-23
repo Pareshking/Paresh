@@ -8,7 +8,9 @@ The history is rebuilt backward from today's NSE lists, so a wrong anchor would 
 compares the history's current members with the constituent files on www.niftyindices.com and on nsearchives.nseindia.com
 and records the result with the date, one JSON line per index per run. Run daily (nse_reference_sync.yml) so the file
 shows agreement on many separate days. A difference is recorded and printed as a warning (a notice effective today may
-not be in the history yet); a failed fetch fails the run.
+not be in the history yet); a failed fetch fails the run. For an index whose history follows NSE's notices over its file
+(NOTICES, S309 L0), a difference the due notices account for exactly is recorded as "lags_notices" and not warned on:
+NSE's file has not caught up with its own notice, and the history is right to follow the notice.
 """
 from __future__ import annotations
 
@@ -38,7 +40,11 @@ NOT_ON = {"nifty_1000": ("nsearchives",)}
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # src/ (http_headers), however the script is started
 from src.core.http_headers import GENERIC as UA  # noqa: E402
 from src.core.tickers import is_tradeable_symbol  # noqa: E402
+from src.engine import index_notices  # noqa: E402
 from src.engine.membership import coverage, members_on  # noqa: E402
+
+# Indices whose history follows NSE's notices over NSE's file (scripts/update_membership_history.NOTICES).
+NOTICES = {"nifty_1000": index_notices.NIFTY_1000_LEDGER}
 
 
 class AnchorError(RuntimeError):
@@ -77,7 +83,9 @@ def fetch(url: str, tries: int = 4, session=requests) -> bytes:
     raise AnchorError(f"{url}: {last}")
 
 
-def compare(history: dict, index: str, lists: dict[str, set[str]]) -> dict:
+def compare(history: dict, index: str, lists: dict[str, set[str]], notices: list[dict] | None = None) -> dict:
+    """The history's latest list against each host's. `notices`, the index's notices due today, account for a
+    difference when NSE's list with them applied is the history's: recorded as "lags_notices", naming them."""
     mine = current_members(history, index)
     rec = {"index": index, "history": len(mine)}
     for host, syms in lists.items():
@@ -85,6 +93,10 @@ def compare(history: dict, index: str, lists: dict[str, set[str]]) -> dict:
         rec[f"only_{host}"] = sorted(syms - mine)
         rec[f"only_history_vs_{host}"] = sorted(mine - syms)
     rec["agrees"] = all(not rec[f"only_{h}"] and not rec[f"only_history_vs_{h}"] for h in lists)
+    if not rec["agrees"] and notices:
+        explained = [index_notices.apply(syms, notices) for syms in lists.values()]
+        if all({s for s in now if is_tradeable_symbol(s)} == mine for now, _ in explained):
+            rec["lags_notices"] = sorted({n["notice"] for _, moved in explained for n in moved.values()})
     return rec
 
 
@@ -101,7 +113,8 @@ def main(argv: list[str] | None = None) -> int:
                 continue                              # not recorded yet: nothing to anchor
             lists = {host: parse_symbols(fetch(base + fname)) for host, base in HOSTS.items()
                      if host not in NOT_ON.get(index, ())}
-            rec = {"date_utc": today, **compare(history, index, lists)}
+            due = index_notices.due(index_notices.load(NOTICES[index]), today) if index in NOTICES else None
+            rec = {"date_utc": today, **compare(history, index, lists, due)}
             if NOT_ON.get(index):
                 rec["not_published_on"] = list(NOT_ON[index])
             records.append(rec)
@@ -109,11 +122,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"::error::Anchor check could not fetch a list: {exc}")
         return 1
     for rec in records:
-        flag = "agrees" if rec["agrees"] else "DIFFERS"
+        flag = ("agrees" if rec["agrees"] else
+                f"NSE's file lags {', '.join(rec['lags_notices'])}" if rec.get("lags_notices") else "DIFFERS")
         hosts = ", ".join(f"{h} {rec[h]}" for h in HOSTS if h in rec)
         missing = f" (not published on {', '.join(rec['not_published_on'])})" if rec.get("not_published_on") else ""
         print(f"{rec['index']}: history {rec['history']}, {hosts}{missing} -> {flag}")
-        if not rec["agrees"]:
+        if not rec["agrees"] and not rec.get("lags_notices"):
             print(f"::warning::{rec['index']} differs from NSE's published list on {today}: "
                   f"{json.dumps({k: v for k, v in rec.items() if k.startswith('only_')})[:300]}")
     if not args.dry_run:
