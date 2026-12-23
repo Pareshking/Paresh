@@ -27,6 +27,15 @@ AS_OF = pd.Timestamp("2026-11-20")
 LN = wl.Lines(buy=20, keep=40, high_gap=20)
 
 
+@pytest.fixture(autouse=True)
+def _nano_words_before_the_switch(monkeypatch):
+    """These tests pin Nano's words before the Ultra Nano switch. The pages take them from the committed list's rule
+    (extra_universe_loader.list_rule), which the 30 Dec 2026 sync switches by data, so these tests went red that night
+    (S309, U15-01). The words after the switch are tested through test_s198e_pr3's `rule` fixture."""
+    from src.loaders import extra_universe_loader as xl
+    monkeypatch.setattr(xl, "list_rule", lambda path=None: "")
+
+
 def _text(html: str) -> str:
     return re.sub(r"\s+", " ", html_lib.unescape(re.sub(r"<[^>]+>", "", html))).strip()
 

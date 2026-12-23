@@ -1874,10 +1874,23 @@ def cache_drop_line(drop: dict | None, now: float) -> str:
             f"({drop.get('count')} in this process; caches also lapse after an hour)")
 
 
+PAGE_ERRORS: dict[str, list[str]] = {}   # filled by measure_page_loads: errors on a page read after its run ended
+
+
+def runtime_errors(frame) -> list[str]:
+    """The runtime error tokens and Streamlit exception boxes on the page `frame` shows."""
+    body = frame.locator("body").inner_text(timeout=10_000)
+    hits = [t for t in RUNTIME_TOKENS if t in body]
+    if frame.locator('[data-testid="stException"]').count():
+        hits.append("stException")
+    return hits
+
+
 def measure_page_loads(browser, base: str) -> dict:
     """Each budgeted page opened once in a new browser session (a new reader on a warm server)."""
     out: dict = {}
     PAGE_TIME_WHY.clear()
+    PAGE_ERRORS.clear()
     LAST_CACHE_DROP.clear()
     started = time.time()
     for name, (path, _budget) in PAGE_BUDGETS_S.items():
@@ -1896,6 +1909,16 @@ def measure_page_loads(browser, base: str) -> dict:
                 if drop:
                     LAST_CACHE_DROP.clear()
                     LAST_CACHE_DROP.update(drop)
+                # The page as its run left it (S309, U13-02): the walk reads each page about 0.5 s after the click,
+                # before a warm page's run has ended (no spinner on a warm page), so an error drawn later on Actions,
+                # Screener, Market, Indices, Sectors, Watchlist, Backtest, Guide or the stock page was never seen.
+                try:
+                    hits = runtime_errors(app_frame(page) or page)
+                except Exception as exc:   # the timing stands; a failed read is the harness's, said in the log
+                    hits = []
+                    print(f"    page read {name}: {type(exc).__name__}: {exc}"[:200], flush=True)
+                if hits:
+                    PAGE_ERRORS[name] = hits
         except Exception as exc:
             out[name] = None
             # A page that did not load in time is a timeout; any other exception is the harness's.
@@ -2212,10 +2235,7 @@ def main() -> None:
                             # viewport-dependent "Frame was detached" failures
                             # seen on the mobile full-walk.
                             frame = app_frame(page)
-                            body = frame.locator("body").inner_text(timeout=10_000)
-                            hits = [t for t in RUNTIME_TOKENS if t in body]
-                            if frame.locator('[data-testid="stException"]').count():
-                                hits.append("stException")
+                            hits = runtime_errors(frame)
                             if hits:
                                 vp["tabs"][tab] = f"runtime_error:{hits}"
                                 failures.append(classify(
@@ -2281,6 +2301,9 @@ def main() -> None:
                 print("[page times]", flush=True)
                 times = measure_page_loads(browser, URL + "~/+/")
                 report["last_cache_drop"] = dict(LAST_CACHE_DROP) or None
+                for page_name, hits in PAGE_ERRORS.items():
+                    failures.append(classify(
+                        f"{page_name}: runtime error tokens {hits} once its run had ended", "APPLICATION"))
                 previous = read_previous_times()
                 time_failures, report["page_times"] = judge_page_times(times, previous, PAGE_TIME_WHY)
                 if PAGE_TIMES_ENFORCE:

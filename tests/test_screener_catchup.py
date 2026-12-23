@@ -41,21 +41,22 @@ def test_store_last_session_reads_the_index(tmp_path):
 
 
 
-def test_a_weekday_holiday_in_a_year_the_list_does_not_reach_costs_one_screener_run():
+def test_a_weekday_holiday_in_a_year_the_list_does_not_reach_costs_one_screener_run(monkeypatch):
     # S248 review: NSE's committed list ends with 2026. Tue 26 Jan 2027 (Republic Day) then reads as a session.
+    # The list is made not to reach 2027 here, as S264 T01-026 did in test_data_catchup: once NSE's 2027 list is
+    # committed, target_session skips the 26th and this test went red (S309, U15-03).
     from src.core.market_time import INDIA_TZ
-    from src.loaders.nse_calendar import covers
-    assumed = not covers(2027)
+    from src.loaders import nse_calendar
+    monkeypatch.setattr(nse_calendar, "covers", lambda year: year <= 2026)
     t = sc.target_session(datetime(2027, 1, 27, 5, 7, tzinfo=INDIA_TZ), weekdays_if_unknown=True)
     assert t == date(2027, 1, 26)
     pub = datetime(2027, 1, 25, 18, 0, tzinfo=UTC)
     # 05:07 IST: the last green sync started before the 26th settled (17:00 UTC): the store is behind, run it once.
     before = datetime(2027, 1, 25, 23, 50, tzinfo=UTC)
-    assert sc.decide(t, date(2027, 1, 25), pub, pub, screener_success=before, assumed=assumed)[0] == "screener"
+    assert sc.decide(t, date(2027, 1, 25), pub, pub, screener_success=before, assumed=True)[0] == "screener"
     # 07:07 IST: that run ended green and the store still ends the 25th (no session): not a second run.
     after = datetime(2027, 1, 26, 23, 37, tzinfo=UTC)
-    if assumed:
-        assert sc.decide(t, date(2027, 1, 25), pub, pub, screener_success=after, assumed=True)[0] == "none"
+    assert sc.decide(t, date(2027, 1, 25), pub, pub, screener_success=after, assumed=True)[0] == "none"
     # A year NSE's list covers is unchanged: a store behind a real session is always run.
     assert sc.decide(t, date(2027, 1, 25), pub, pub, screener_success=after, assumed=False)[0] == "screener"
 

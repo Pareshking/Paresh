@@ -40,10 +40,17 @@ def test_the_scope_keeps_requirements_docs_and_code_on_the_full_run():
     assert r"_REQUIREMENTS\.md$" in scope     # a page requirements doc -> full run
 
 
+# Tests that read a Markdown file through a script, which no pattern over the test's own text can see (S309, U08-03:
+# on 6 Dec a 40-second Markdown-only run closed a red validation of this test as "Recovered").
+INDIRECT = {"tests/test_data_dictionary_writers.py": "scripts/data_dictionary.listed_files reads docs/DATA_DICTIONARY.md"}
+
+
 def test_every_test_that_reads_markdown_runs_on_a_markdown_only_pr():
     listed = set(re.findall(r"tests/\S+\.py", _docs_step(_steps())["run"]))
-    readers = set()
-    pattern = re.compile(r'/ "docs" /|"\.md"\}|suffix in \{[^}]*"\.md"')
+    readers = set(INDIRECT)
+    # A path into docs/, a Markdown suffix set, or any repository file named *.md (`CLOCK / "README.md"`, read by
+    # test_outside_clock; S309, U08-03); a file a test writes in its own temporary folder is not one.
+    pattern = re.compile(r'/ "docs" /|"\.md"\}|suffix in \{[^}]*"\.md"|(?<!tmp_path )(?<!repo )/ "[^"\n]*\.md"')
     for path in sorted((ROOT / "tests").glob("test_*.py")):
         if path.name != Path(__file__).name and pattern.search(path.read_text(encoding="utf-8")):
             readers.add(f"tests/{path.name}")

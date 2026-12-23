@@ -16,6 +16,7 @@ import re
 from pathlib import Path
 
 import pandas as pd
+import pytest
 
 from src.ui.views import portfolio_page as pp
 from src.ui.views.dashboard_home_view import html_of
@@ -360,7 +361,8 @@ def test_production_qa_does_not_wait_for_the_removed_live_month_note():
     # no function to call; the calendar test above checks the drawn grid has what the pattern reads.
     qa = (ROOT / "scripts/portfolio_production_qa.py").read_text(encoding="utf-8")
     assert '"is live month-to-date"' not in qa
-    assert '"calendar_live_month_marked": bool(re.search(' in qa
+    # S309 (U13-01): the pattern is named, and also takes a closed month's words (tested on the page further down).
+    assert '"calendar_live_month_marked": bool(LIVE_MONTH_MARK.search(' in qa and "LIVE_MONTH_MARK = re.compile(" in qa
 
 
 def test_the_day_tile_takes_its_rupees_and_its_percent_from_the_same_two_points():
@@ -480,3 +482,38 @@ def test_the_risk_windows_table_fits_a_phone():
     assert ".dh-tab.dh-tab-s.pf-wins th,.dh-tab.dh-tab-s.pf-wins td{padding:6px 6px 6px 0}" in body
     assert ".dh-tab.dh-tab-s.pf-wins th[scope=row]{min-width:5.6em}" in body
     assert ".dh-tab.dh-tab-s.pf-wins thead th{white-space:normal;vertical-align:bottom}" in body
+
+
+def _portfolio_qa(monkeypatch):
+    """scripts/portfolio_production_qa.py, loaded without Playwright (it imports it at load; nothing here needs it)."""
+    import importlib.util
+    import sys
+    import types
+
+    sync_api = types.ModuleType("playwright.sync_api")
+    sync_api.sync_playwright = None
+    monkeypatch.setitem(sys.modules, "playwright", types.ModuleType("playwright"))
+    monkeypatch.setitem(sys.modules, "playwright.sync_api", sync_api)
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    spec = importlib.util.spec_from_file_location("pqa", ROOT / "scripts/portfolio_production_qa.py")
+    pqa = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pqa)
+    return pqa
+
+
+@pytest.mark.parametrize("as_of, closed", [("2026-12-30", False), ("2026-12-31", True), ("2027-01-29", True)])
+def test_production_qa_reads_the_month_mark_on_a_month_end_evening(monkeypatch, as_of, closed):
+    """S309 (U13-01): from a month's last session's close the page drops "so far" (S284 (c)): "to the end of Jan" in
+    the calendar, nothing there for December, and "Whole month · Dec" on the tile. QA asked for "Dec so far", so it
+    failed on 31 Dec 2026 and every month-end after."""
+    from src.engine.rebalance_calendar import closes_month
+
+    day = pd.Timestamp(as_of)
+    assert closes_month(day) is closed
+    months = pd.period_range("2026-01", day, freq="M")
+    grid = pd.DataFrame({"Period": [str(m) for m in months], "Benchmark": 0.01, "Strategy Net": 0.02})
+    page = _page(as_of=day, history={"strategy_total_return": 0.05, "monthly_grid": grid})
+    cal, _years, _fys = pp.calendar_html(page)
+    text = " ".join(re.sub(r"<[^>]+>", " ", html_of(pp.header(page)) + cal).split()).casefold()
+    assert _portfolio_qa(monkeypatch).LIVE_MONTH_MARK.search(text), text[:300]
+    assert ("so far" in re.sub(r"<[^>]+>", " ", cal)) is not closed

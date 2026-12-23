@@ -106,10 +106,11 @@ export function pageSession(text, now = new Date()) {
   const foots = [...text.matchAll(new RegExp(`Data to (\\d{1,2}) (${MON}) (20\\d\\d)`, 'g'))];
   const foot = foots.length ? foots[foots.length - 1] : null;
   if (chip) {
-    if (!foot) return endOf(chip[1], chip[2], null, null, null, now);
-    let year = Number(foot[3]);
-    if (monthIndex(chip[2]) < monthIndex(foot[2]) - 6) year += 1;      // a December footer, a January pill
-    return new Date(Date.UTC(year, monthIndex(chip[2]), Number(chip[1])));
+    // With a footer, the pill's day nearest the footer's date, either way across the year: a December footer with a
+    // January pill, and "closes of 31 Dec" with "Data to 1 Jan 2027" on Indices, whose footer is dated by NSE's index
+    // file, a session ahead of the prices (S309, U13-03: only the first was handled; the second read 31 Dec 2027).
+    const near = foot ? new Date(Date.UTC(Number(foot[3]), monthIndex(foot[2]), Number(foot[1]))) : now;
+    return endOf(chip[1], chip[2], null, null, null, near);
   }
   return foot ? new Date(Date.UTC(Number(foot[3]), monthIndex(foot[2]), Number(foot[1]))) : null;
 }

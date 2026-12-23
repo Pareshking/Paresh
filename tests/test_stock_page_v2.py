@@ -26,6 +26,15 @@ DAY = pd.Timestamp("2026-11-20")
 PROBE = str(Path(__file__).parent / "_stock_page_probe_app.py")
 
 
+@pytest.fixture(autouse=True)
+def _nano_words_before_the_switch(monkeypatch):
+    """These tests pin Nano's words before the Ultra Nano switch. The pages take them from the committed list's rule
+    (extra_universe_loader.list_rule), which the 30 Dec 2026 sync switches by data, so these tests went red that night
+    (S309, U15-01). The words after the switch are tested through test_s198e_pr3's `rule` fixture."""
+    from src.loaders import extra_universe_loader as xl
+    monkeypatch.setattr(xl, "list_rule", lambda path=None: "")
+
+
 def _row(**kw) -> pd.Series:
     base = {"Symbol": "SANSERA", "Company Name": "Sansera Engineering Ltd.",
             "Industry": "Automobile and Auto Components", "Indices": "SMALL250", "Rank": 12,

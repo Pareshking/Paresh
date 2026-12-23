@@ -172,9 +172,16 @@ def _other_rankings(adj_close, deep_adj_close, published_as_of):
     return ns["_other_rankings"]()
 
 
-def test_other_rankings_are_matched_on_the_ranked_session():
+def test_other_rankings_are_matched_on_the_ranked_session(monkeypatch):
     """The other systems publish `ranking_as_of` of their NSE-filled frame; this system's was compared with the
-    last row of Screener's unfilled store."""
+    last row of Screener's unfilled store. Read on 1 Dec 2026, while Combined still ran: `others_running` reads the IST
+    clock, and from 1 Jan 2027 it leaves Combined out, which turned this test red that night (S309, U15-02)."""
+    from datetime import date
+
+    from src.engine import systems
+    running = systems.others_running
+    monkeypatch.setattr(systems, "others_running",
+                        lambda system, order, today=None: running(system, order, today or date(2026, 12, 1)))
     days = pd.to_datetime(["2026-11-27", "2026-11-30", "2026-12-01"])
     ranked = pd.DataFrame({c: [1.0, 2.0, 3.0] for c in "ABCDEFGH"}, index=days)   # NSE-filled: 1 Dec is in
     store = ranked.iloc[:2]                                                     # Screener: not yet
@@ -183,6 +190,10 @@ def test_other_rankings_are_matched_on_the_ranked_session():
     held = ranked.copy()
     held.iloc[-1, 2:] = np.nan                                                  # 1 Dec still being published
     assert sorted(_other_rankings(held, held, "2026-11-30")) == ["Combined", "Nano", "Nifty 1000"]
+    # From 1 Jan 2027 Combined has ended (S198 (e) D4): its ranking is not offered.
+    monkeypatch.setattr(systems, "others_running",
+                        lambda system, order, today=None: running(system, order, date(2027, 1, 4)))
+    assert sorted(_other_rankings(ranked, store, "2026-12-01")) == ["Nano", "Nifty 1000"]
 
 
 # ── C09-022: Market's participation by index is the engine's reading ────────

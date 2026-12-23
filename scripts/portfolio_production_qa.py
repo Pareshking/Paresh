@@ -32,6 +32,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from production_qa import URL, EXPECTED_SHA, app_frame, correspondence, read_revision, read_state  # noqa: E402
 from _streamlit_nav import _close_custom_popover, open_page  # noqa: E402
 
+# The month the page is in, as the calendar and the header tile name it: "feb so far" while the month is open. From the
+# month's last session's close it is whole (S284 (c), 5 Dec 2026): "to the end of jan" in the calendar, and in December
+# no mark in the calendar but "whole month · dec" on the tile. The "so far" pattern alone read every month-end as a
+# failure, 31 Dec 2026 included (S309, U13-01).
+LIVE_MONTH_MARK = re.compile(r"\b[a-z]{3} so far\b|\bto the end of [a-z]{3}\b|\bwhole month · [a-z]{3}\b")
+
 OUT = Path(os.getenv("UMIYA_QA_OUT", "artifacts/production_qa"))
 OUT.mkdir(parents=True, exist_ok=True)
 
@@ -267,7 +273,7 @@ def main() -> int:
                         # "the market" until #631, which this pattern pinned (run 45083394151).
                         "equity_mtd_gap_present": bool(GAP_LINE.search(body_folded)),
                         "calendar_grid_present": "calendar returns" in body_folded,
-                        "calendar_live_month_marked": bool(re.search(r"\b[a-z]{3} so far\b", body_folded)),
+                        "calendar_live_month_marked": bool(LIVE_MONTH_MARK.search(body_folded)),
                     }
                     # The night the month's book is bought it has no figure yet, and the tile says so (S263,
                     # 2 Dec 2026: run 46784270346 read that night as an incomplete summary).
