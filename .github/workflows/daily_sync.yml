@@ -204,7 +204,17 @@ jobs:
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
-        run: python scripts/build_extra_universe.py || echo "::warning::Extra universe refresh failed; keeping the committed list."
+        # Exit 2 (S309, L3): the list the next book is ranked on is missing on its signal night. Noted for the last
+        # step, which fails the run once everything else has run, so the alert fires and the night's other work stands.
+        run: |
+          N="${{ github.workspace }}/data_cache/nano_list_missing.txt"
+          mkdir -p "$(dirname "$N")" && rm -f "$N"
+          rc=0; python scripts/build_extra_universe.py || rc=$?
+          if [ "$rc" = 2 ]; then
+            echo "Nano: the Ultra Nano Cap list for this month's signal session is missing; the book would be ranked on the list before it (build_extra_universe.py)" > "$N"
+          elif [ "$rc" != 0 ]; then
+            echo "::warning::Extra universe refresh failed; keeping the committed list."
+          fi
 
       # Every night, from the newest market caps the step above reads: the stocks of ₹800 Cr or more outside the
       # Nifty 1000, which the Screener job collects in a store of their own before the January 2027 switch
@@ -502,17 +512,21 @@ jobs:
         run: python scripts/track_record_r2_copy.py
 
       # Last, after everything else is published and committed: a ranking that
-      # could not be precomputed fails the run, so the failure alert fires.
+      # could not be precomputed fails the run, so the failure alert fires. So does a missing Ultra Nano Cap list on
+      # its signal night (S309, L3; noted by "Refresh the extra universe at month-end").
       # 2026-10-14 (S85): the 750's precompute raised, the job stayed green and
       # re-uploaded the 13 Oct table, and the app computed the ranking itself
       # on every cold start the next day without anyone being told.
       - name: Fail when a ranking was not precomputed
         run: |
           F="${{ github.workspace }}/data_cache/precompute_failures.txt"
+          N="${{ github.workspace }}/data_cache/nano_list_missing.txt"
+          [ -s "$N" ] && echo "::error::$(cat "$N")"
           if [ -s "$F" ]; then
             while IFS= read -r line; do echo "::error::Not precomputed: $line"; done < "$F"
             exit 1
           fi
+          [ -s "$N" ] && exit 1
           echo "Every ranking was precomputed."
 
       # S300: GitHub starts no workflow_run for a run its own token started, so after the catch-up dispatches

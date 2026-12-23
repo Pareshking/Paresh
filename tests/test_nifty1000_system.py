@@ -207,3 +207,19 @@ def test_nse_s_own_nifty_1000_file_decides_who_is_in():
     assert u["Symbol"].tolist() == ["A", "B", "X"]
     # without NSE's file the 750 stands as it is
     assert xl.system_universe(xu.SYSTEM_1000, base, n1000.iloc[0:0])["Symbol"].tolist() == ["A", "B", "HEGRAPHITE"]
+
+
+def test_the_live_books_gap_is_named_not_only_the_completed_months():
+    """S309 (L5, U03_record-04): model_record checked only completed months, which the freeze already refuses, so a
+    member with no 30 Dec close left the January book with nothing said on Actions."""
+    from src.engine.index_universe import index_history
+
+    entry = nb.reconstruct({"baseline": {"date": "2021-10-29", "symbols": ["A"]}, "changes": []}, ["A", "X"], "2026-11-21")
+    h = index_history("nifty_1000", {"indices": {"nifty_1000": entry}})
+    idx = pd.to_datetime(["2026-11-27", "2026-11-30", "2026-12-01", "2026-12-29", "2026-12-30", "2026-12-31"])
+    prices = pd.DataFrame({"A": 1.0, "X": [2.0, 2.0, 2.0, 2.0, None, 2.0]}, index=idx)
+    start, completed = pd.Period("2026-11", "M"), 1          # on 31 Dec: November is the completed month
+    assert systems.unpriced_members(prices, h, start, completed) == {}
+    assert systems.unpriced_members(prices, h, start, completed + 2) == {"2026-12-30": ["X"]}
+    src = (ROOT / "src" / "engine" / "model_record.py").read_text(encoding="utf-8")
+    assert "unpriced_members(prices, membership, start, months + 2)" in src

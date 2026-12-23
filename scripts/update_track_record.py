@@ -318,6 +318,41 @@ def _new_book_gate(refusal: str, parity: dict, result: dict, pinned: dict, added
     return None
 
 
+def months_cut_by_benchmark(as_of: pd.Timestamp, benchmark: pd.Series, start: pd.Period) -> int:
+    """How many completed months the benchmark's last close takes away from those the prices cover (S309, L1).
+
+    The backtest never runs one side past the other's last close (backtester: the frame is cut to the benchmark's
+    end), so with `benchmarks.csv` a session behind on the 1st, December was "not complete": no month was added, the
+    run said "no new closed months" and exited 0, and the freeze could pass all five nights without December."""
+    end = pd.Timestamp(benchmark.dropna().index.max()).normalize()
+    return max(months_to_cover(pd.Timestamp(as_of).normalize(), start) - months_to_cover(end, start), 0)
+
+
+def missing_sessions(index: pd.DatetimeIndex, as_of: pd.Timestamp, start: pd.Period, months: int,
+                     skip: set[str] | frozenset[str] = frozenset()) -> dict[str, list[str]]:
+    """{month: [sessions]} for each NSE session (nse_calendar) of the completed months this run would freeze that the
+    price frame lacks (S309, L11). `skip`: months already in the ledger.
+
+    sync_nse_prices appends any newer session without checking the ones before it, and a frozen month is never
+    rewritten: a 31 Dec that failed to download, with 1 Jan on file, was struck out of December (and the January
+    fill) by a freeze that ran before the 14-day look-back fetched it again. A year NSE's list does not cover is not
+    judged. Over the two-year file (Oct 2024 to Dec 2026) the calendar expected 475 sessions and the file lacked none."""
+    from src.loaders.nse_calendar import covers, not_a_session
+
+    have = set(pd.DatetimeIndex(index).normalize())
+    current = pd.Period(pd.Timestamp(as_of), freq="M")
+    out: dict[str, list[str]] = {}
+    for k in range(1, months + 1):
+        month = current - k
+        if month < start or str(month) in skip or not covers(month.year):
+            continue
+        days = pd.bdate_range(month.start_time, month.end_time)
+        lacking = [d.date().isoformat() for d in days if not not_a_session(d.date()) and d not in have]
+        if lacking:
+            out[str(month)] = lacking
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--system", default=SYSTEM_750, choices=list(SYSTEMS))
@@ -490,6 +525,23 @@ def main() -> int:
     print(f"→ former members priced: {adj_close.shape[1] - n_before} added to the "
           f"{n_before}-stock frame; unpriceable: "
           f"{', '.join(unpriceable) or 'none'}")
+
+    # S309 (L1): a benchmark behind the prices cuts the backtest short, and the month it drops was skipped in silence.
+    cut = months_cut_by_benchmark(as_of, benchmark, start)
+    if cut:
+        print(f"✗ the benchmark ends {pd.Timestamp(benchmark.dropna().index.max()):%d %b %Y}, behind the prices "
+              f"({as_of:%d %b %Y}): {cut} completed month(s) would not be frozen. Refusing; the daily sync's benchmark "
+              "step brings data/benchmarks.csv up, and the next scheduled freeze run tries again")
+        return 1
+    # S309 (L11): every NSE session of a month this run would freeze must be in the frame.
+    in_ledger = set() if args.force else set(load_ledger(ledger_file, start).get("months") or {})
+    lacking = missing_sessions(adj_close.index, as_of, start, months, skip=in_ledger)
+    if lacking:
+        for month, days in lacking.items():
+            print(f"✗ {month}: NSE session(s) {', '.join(days)} not in the price frame")
+        print("✗ refusing to freeze a month without all its sessions (a frozen month is never rewritten); the next "
+              "NSE price update reads the last 14 days again, and the next scheduled freeze run tries again")
+        return 1
 
     # The Nifty 1000's ~250 extra members are still being priced (S175): a month is
     # frozen only when every member of its signal close has a close that day, so a

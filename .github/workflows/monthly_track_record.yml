@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
     inputs:
       replay_since:
-        description: "Replay every month frozen since this commit (default: the commit this run checks out)"
+        description: "Replay every month frozen since this commit (default: the commit this run starts from)"
         required: false
         default: ""
 
@@ -43,6 +43,14 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
+        with:
+          # The branch's tip when this job starts, not the commit the run was created on (S309, L2). Runs queue behind
+          # each other (concurrency above): one created while another ran kept its trigger commit, did not see that
+          # run's freeze, froze the month again on later data, and on a push conflict kept its own ledger copy.
+          ref: ${{ github.ref_name }}
+
+      - name: Note the commit this run starts from
+        run: echo "CHECKED_OUT=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
 
       - name: Set up Python
         uses: actions/setup-python@v7
@@ -273,7 +281,7 @@ jobs:
       - name: Replay the months frozen in this run from their bundles
         env:
           PYTHONPATH: .
-          REPLAY_SINCE: ${{ inputs.replay_since || github.sha }}
+          REPLAY_SINCE: ${{ inputs.replay_since || env.CHECKED_OUT }}
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}

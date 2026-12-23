@@ -81,7 +81,7 @@ def main(argv=None) -> int:
     result = rc.reconcile(ss, screener, nse, actions)
     names = rc.outvoted_names(result.votes, "screener")
     print(f"Vote {start:%Y-%m-%d} → {end:%Y-%m-%d}: {ss.shape[1]} stocks from SS, "
-          f"{screener.shape[1]} in the store, NSE for {nse.shape[1]}; Screener outvoted on "
+          f"{screener.shape[1]} in the store, NSE for {nse.shape[1]} to {nse.index.max():%d %b}; Screener outvoted on "
           f"{len(names)} stock(s) (limit {limit})" + (f": {', '.join(names)}" if names else ""))
     refusal = rc.publish_refusal(names, limit)
     if refusal:
