@@ -1,0 +1,14 @@
+src/ui/backtest_snapshot.py
+src/ui/browser_store.py
+src/ui/export.py
+src/ui/lw_chart.py
+src/ui/screener_table.py
+src/ui/stock_chart.py
+src/ui/stock_lines.py
+src/ui/views/backtest_view.py
+src/ui/views/ranking_view.py
+src/ui/views/stock_view.py
+src/ui/views/watchlist_view.py
+src/ui/watchlist_lines.py
+src/ui/watchlist_store.py
+static/lightweight-charts.standalone.production.js
