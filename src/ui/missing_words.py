@@ -115,9 +115,11 @@ NO_MODEL_BOOK = "No model book yet."
 NO_MODEL_BOOK_WHY = "It forms once the system has about 18 months of prices."
 
 
-def no_events(who: str, fill=None) -> str:
-    """The board-meeting check, one sentence on Actions and Watchlist (R5)."""
-    when = f" before the {_fmt.date(pd.Timestamp(fill), short=True)} fill" if fill is not None else ""
+def no_events(who: str, fill=None, until=None) -> str:
+    """The board-meeting check, one sentence on Actions and Watchlist (R5). `until`, with no `fill`: a window that ends
+    on a day that is no fill (Combined's last day, 31 Dec 2026; S309 L14)."""
+    when = (f" before the {_fmt.date(pd.Timestamp(fill), short=True)} fill" if fill is not None else
+            f" before {_fmt.date(pd.Timestamp(until), short=True)}" if until is not None else "")
     return f"No board meeting or ex-date is announced for {who}{when}."
 
 

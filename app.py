@@ -1176,9 +1176,11 @@ high_prices = data["high_prices"]
 low_prices = data["low_prices"]
 volume_data = data["volume_data"]
 # One session for the header and the page under it (S216): Nifty Total Market (S165), the line the Market
-# page reads, bounded by the prices' last session when there are prices.
+# page reads, bounded by the ranking's session when there are prices, the pill's (S309 L13: the frame's last row
+# can be a session the ranking holds back, and the line then read a day past its own pill).
 if adj_close is not None and not adj_close.empty:
-    _last_px = adj_close.index.max()
+    from src.ui.formats import session_of as _session_of
+    _last_px = _session_of(adj_close)
     regime_data = get_market_regime(TOTAL_MARKET_REGIME, end=f"{_last_px:%Y-%m-%d}")
 else:
     regime_data = get_market_regime(TOTAL_MARKET_REGIME)
@@ -1249,10 +1251,11 @@ def _system_line() -> None:
     members = set(data["idx_info"]["Symbol"]) if data.get("idx_info") is not None else set()
     if system == SYSTEM_1000:
         kit.note(*system_note(system_name, rank_df["Symbol"], members, nano=False,
-                              reason=not_ranked_reason(system)), kind="warning")   # members missing from the list
+                              reason=not_ranked_reason(system), prices=adj_close), kind="warning")   # members missing
         return
     # What this system ranks, and its rule for a stock too new: scope and method, so a neutral note.
-    kit.note(*system_note(system_name, rank_df["Symbol"], members, nano=system == SYSTEM_NANO), kind="info")
+    kit.note(*system_note(system_name, rank_df["Symbol"], members, nano=system == SYSTEM_NANO, prices=adj_close),
+             kind="info")
 
 
 def _before_inception() -> bool:
@@ -1285,17 +1288,19 @@ def _page_dashboard() -> None:
                      system=system, volume=volume_data)
 
 
-def _screener_book() -> list[str]:
+def _screener_book() -> list[str] | None:
     # The model book for the Screener's "Held" marks (S87): the same cached
     # record run as the Dashboard (same arguments, so one computation serves
-    # both). A failure here costs the marks, never the Screener.
+    # both). A failure here costs the marks, never the Screener. None, not []:
+    # an empty list read as "the book holds none of these", so every stock page
+    # said "is not in the model book" (S309 F26).
     try:
         from src.ui.canonical_book import current_book
         book, _ = current_book(deep_adj_close, fetch_benchmark_history(period="5y"), system)
         return [] if book is None or book.empty else book["Symbol"].tolist()
-    except Exception as exc:  # noqa: BLE001
-        logger.warning("Screener: model book unavailable for the Held marks (%s).", type(exc).__name__)
-        return []
+    except Exception:  # noqa: BLE001
+        logger.exception("Screener: the model book could not be read for the Held marks.")
+        return None
 
 
 def _page_screener() -> None:
@@ -1512,6 +1517,8 @@ render_header_kpi_bar(
     # The selected system's members, for the line naming those it cannot rank (S296).
     members=data["idx_info"]["Symbol"].tolist() if data.get("idx_info") is not None else None,
     rank_df=rank_df,
+    # The ranking's frame, so a member with years of prices and no recent close is not called too new (S309 F23).
+    prices=adj_close,
 )
 
 # The reader's watchlist lives in their browser; bring it into the session

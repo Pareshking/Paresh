@@ -193,6 +193,12 @@ def render_market_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame,
     if system is None:
         from src.ui import system_param
         system = system_param.current()
+    # Every figure ends on the ranking's session, the header's and the footer's (S193 E): a newer session the ranking
+    # holds back read "Market · end of day, 31 Dec" over "Data to 30 Dec", its counts taken over whichever stocks had
+    # a close in it (S309 L13). Sectors cuts the same way.
+    session = _fmt.session_of(adj_close)
+    adj_close = _fmt.to_session(adj_close, session)
+    history_prices = _fmt.to_session(history_prices, session)
     # The 750's members-of-the-day breadth history is joined only under the 750 (S194 L4, 23 Nov 2026).
     pit_ok = system == SYSTEM_750
     # The trend is read against Nifty Total Market, joined to the Nifty 500 before its launch on 14 Oct 2021
@@ -296,4 +302,4 @@ def render_market_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame,
                 render_saas_table(disp.rename(columns={"Industry": "Sector"}), max_height=420)   # glossary 2
 
     # Data date and counts, no sources (owner, 20-21 Nov 2026).
-    st.html(f'<p class="qp-note" style="margin-top:18px">{_fmt.foot_line_html(rank_df, _fmt.session_of(adj_close))}</p>')
+    st.html(f'<p class="qp-note" style="margin-top:18px">{_fmt.foot_line_html(rank_df, session)}</p>')

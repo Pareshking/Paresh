@@ -171,6 +171,7 @@ def render_header_kpi_bar(
     show_market: bool = True,
     members=None,
     rank_df=None,
+    prices=None,
 ) -> None:
     """Top bar (brand, page links, data status, and responsive menu) and market line.
 
@@ -299,7 +300,7 @@ def render_header_kpi_bar(
     # The selected system's members the ranking cannot score for lack of prices (S296, owner 9 Dec 2026): a grey
     # line naming them, the amber band from 10% of the system. It took the place of the line naming new index
     # members Screener had no history for: such a member is now named only if NSE's closes cannot rank it either.
-    gaps = site_notice.notice_html(members, rank_df)
+    gaps = site_notice.notice_html(members, rank_df, prices)
     if gaps:
         st.html(gaps)
     # The skip link's target sits in the same element, so it adds no block.

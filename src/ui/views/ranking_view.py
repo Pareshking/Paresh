@@ -261,7 +261,7 @@ def render_ranking_view(
     open_prices: pd.DataFrame | None = None,
     regime=None,
     footnote=None,
-    book_symbols=None,
+    book_symbols=(),
     history_prices: pd.DataFrame | None = None,
     members=(),
     other_rankings=None,
@@ -271,6 +271,9 @@ def render_ranking_view(
 
     footnote, if given, is called after the top-50 moves: Nano Cap and
     Combined say there what is ranked and what is too new to rank.
+
+    book_symbols None: the model book could not be read (app._screener_book); the
+    key says so, and no stock is marked Held (S309 F26).
     """
     # ── Stock detail route ───────────────────────────────────────────────────
     # ?stock=SYMBOL opens the detail page instead of the screener. A query
@@ -328,6 +331,13 @@ def render_ranking_view(
     # updates the address bar, exactly as the Back button's clear() does.
     if st.session_state.pop("_stock_url_synced", None):
         keep_system_only()
+
+    # Every figure and date below ends on the ranking's session, the header's (S193 E): a newer session the ranking
+    # holds back read "ranked at the 30 Dec close" over the 29 Dec ranking, with the 1M dates a session late
+    # (S309 L13). The stock page above cuts its own figures and keeps the whole frame for the book's record.
+    _session = _fmt.session_of(adj_close)
+    adj_close = _fmt.to_session(adj_close, _session)
+    history_prices = _fmt.to_session(history_prices, _session)
 
     # Build dynamic predictive search suggestions.
     #
@@ -545,7 +555,8 @@ def render_ranking_view(
         density_mode = _DEFAULT_DENSITY
     # The key to the marks (S87 item 9), in short lines, two columns on a wide
     # screen (PAGE_DESIGN §2a: it was one 1,240 px line).
-    st.html(_KEY_HTML.format(when=_trail_words(adj_close), **_key_numbers(adj_close)))
+    st.html(_KEY_HTML.format(when=_trail_words(adj_close), **{
+        **_key_numbers(adj_close), "held_note": BOOK_UNREAD_NOTE if book_symbols is None else ""}))
 
     view = with_book_columns(rank_df, book_symbols,
                              history_prices if history_prices is not None else adj_close)
@@ -729,7 +740,7 @@ def not_ranked_reason(system: str | None = None) -> str:
 
 
 def system_note(system_name: str, ranked, members, *, nano: bool,
-                reason: str = NOT_RANKED_REASON) -> tuple[str, str]:
+                reason: str = NOT_RANKED_REASON, prices=None) -> tuple[str, str]:
     """The Screener's footnote for the systems beyond the 750: what is ranked, and the stocks not ranked yet
     (owner, 27 Sep 2026), with their reason (`not_ranked_reason`). S203 sc.sys.1: "2 of the Nifty 1000's 3
     stocks are ranked, as one list." + "1 is not ranked yet: {reason}. C." Every name is listed, no "and
@@ -752,8 +763,17 @@ def system_note(system_name: str, ranked, members, *, nano: bool,
              else f"of the {system_name}'s {m:,} {stocks}")
     head = (f"{len(ranked_set):,} {whose} {'is' if len(ranked_set) == 1 else 'are'} ranked, "
             + ("among themselves." if nano else "as one list."))
-    k = len(unranked)
-    body = (f"{k:,} {'is' if k == 1 else 'are'} not ranked yet: {reason}. " + ", ".join(unranked) + ".") if k else ""
+    # A member with years of prices and no close on the ranking's session is not too new: it is named with its last
+    # close (S309 F23, as the header's line, site_notice.no_recent_close).
+    from src.ui.site_notice import last_close_names, no_recent_close
+    stale = no_recent_close(unranked, prices)
+    new = [s for s in unranked if s not in stale]
+    k, j = len(new), len(stale)
+    body = (f"{k:,} {'is' if k == 1 else 'are'} not ranked yet: {reason}. " + ", ".join(new) + ".") if k else ""
+    if j:
+        body += (" " if body else "") + (f"{j:,} {'has' if j == 1 else 'have'} no recent close, so "
+                                         f"{'it is' if j == 1 else 'they are'} not ranked: "
+                                         + ", ".join(last_close_names(stale)) + ".")
     return head, body
 
 
@@ -821,7 +841,8 @@ def screener_title(rank_df: pd.DataFrame, adj_close: pd.DataFrame | None = None)
 
 def screener_lede(rank_df: pd.DataFrame, adj_close: pd.DataFrame | None, universe: str = "750") -> str:
     """S203 sc.head.2: the list named ({uni}), the book's two numbers from the rules (rule 9)."""
-    when = "" if adj_close is None or not len(adj_close.index) else f" at the {pd.Timestamp(adj_close.index[-1]):%-d %b} close"
+    # The ranking's session, not the frame's last row (S309 L13).
+    when = "" if adj_close is None or not len(adj_close.index) else f" at the {_fmt.session_of(adj_close):%-d %b} close"
     buy, keep = _top_n()
     n = len(rank_df)
     # The list's name is dropped where it only repeats the count (owner, 28 Nov 2026: "Drop the repeat"; it read "The 750
@@ -853,14 +874,19 @@ def screener_universe() -> str:
 _KEY_BODY = (
     "<p><b>Qualified:</b> above the 50D EMA and within {gap} of the 52-week high. The qualified place is the "
     "stock's place among them, the number Actions and the Dashboard use; “Out” means it fails a filter, "
-    "and the filter columns show ✗ and by how much.</p>"
+    "and the filter columns show ✗ and by how much, or it has no close that day (⏸ under Price gap).</p>"
     "<p><b>Rank before:</b> the rank among the ranked stocks {when}, the dates the Dashboard's rank trail "
     "uses. Past figures are grey; a click on a column heading sorts every stock.</p>"
-    "<p><b>Held:</b> in the model book. The book buys the top {buy} qualified and keeps a holding while it is in "
-    "the top {keep}; in rank order the two rows where those places fall are named.</p>"
+    "<p><b>Held:</b> in the model book.{held_note} The book buys the top {buy} qualified and keeps a holding while "
+    "it is in the top {keep}; in rank order the two rows where those places fall are named.</p>"
     "<p><b>Big movers:</b> rank moved {big} places or more {since}. <b>Volume spike:</b> today's volume "
     "{spike} times its {vwin}-day average or more.</p>"
 )
+
+
+# The Held line of the key when the model book could not be read (S309 F26: the marks vanished under a key that
+# defines them, as if the book held none of the stocks).
+BOOK_UNREAD_NOTE = " The model book could not be read just now, so no stock is marked."
 
 
 def _key_numbers(adj_close: pd.DataFrame | None = None) -> dict:
@@ -871,7 +897,7 @@ def _key_numbers(adj_close: pd.DataFrame | None = None) -> dict:
     from src.engine.track_record import TRACK_RECORD_CONFIG as cfg
     return {"gap": f"{1 - cfg['high_pct']:.0%}", "buy": cfg["top_n"], "keep": cfg["buffer_n"],
             "big": BIG_MOVE_PLACES, "spike": f"{VOLUME_SPIKE:g}", "vwin": VOLUME_WINDOW,
-            "since": "in a month" if d1 is None else f"since {_day(d1)}"}
+            "since": "in a month" if d1 is None else f"since {_day(d1)}", "held_note": ""}
 
 
 # In plain sight on a wide screen, folded on a phone (PAGE_DESIGN §2a; S189 item 3: at 390 px the key pushed
@@ -898,7 +924,7 @@ def _qualified_trail(key: str, _prices: pd.DataFrame, symbols: tuple) -> dict:
     return {k: {s: r[i] for s, r in trails.items() if r[i] is not None} for i, k in enumerate(keys)}
 
 
-def with_book_columns(rank_df: pd.DataFrame, book_symbols=None,
+def with_book_columns(rank_df: pd.DataFrame, book_symbols=(),
                       history_prices: pd.DataFrame | None = None) -> pd.DataFrame:
     """A copy of the ranking with the columns the Screener table reads beside
     the rank: "Qualified Rank", the qualified place 6M, 3M, 2M and 1M ago
@@ -921,7 +947,8 @@ def with_book_columns(rank_df: pd.DataFrame, book_symbols=None,
     if trail is not None:
         for m in ("6", "3", "2", "1"):
             view[f"Qualified (-{m}M)"] = view["Symbol"].map(trail[f"{m}m"])
-    view["Held"] = view["Symbol"].isin(set(book_symbols or ()))
+    # None: the model book could not be read, so "Held" is unknown on every row, not False (S309 F26).
+    view["Held"] = None if book_symbols is None else view["Symbol"].isin(set(book_symbols))
     return view
 
 

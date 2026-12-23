@@ -602,6 +602,9 @@ def coming_up_parts(bc, check: pd.Timestamp, until: pd.Timestamp | None = None, 
             + (f'<div class="dh-cal">{blocks}</div>' if days else blocks) + '</div>']
 
 
+PAST_RULE = "Past a sell rule"   # the badge of a holding past a rule when no rebalance follows (S305's words; S309 F17)
+
+
 def section_rebalance(a: pd.DataFrame, plan, ranks: dict, ind_state: dict, check, fill, n_sess: int,
                       rules: Rules, n_hold: int, churn: str, results_line: str, turnover: str = "",
                       dates: dict | None = None) -> list:
@@ -632,10 +635,15 @@ def section_rebalance(a: pd.DataFrame, plan, ranks: dict, ind_state: dict, check
             head += " " + sector_go_line(n_ind, str(ind))
             break
     body = []
+    ended = bool(getattr(plan, "ended", ""))
     for _, r in rows.iterrows():
         sym = r["Symbol"]
         status = "Sell" if sym in plan.sells else ("Watch" if r["status"] == WATCH else "Clear")
-        stc = {"Sell": "dh-down", "Watch": "dh-watch", "Clear": "dh-up"}[status]
+        # A system with no rebalance at the check sells nothing there (Combined in December): a holding past a rule
+        # reads as Actions' Hold table says it (S305), not a green "Clear" beside its broken rule (S309 F17).
+        if ended and r["status"] == SELL:
+            status = PAST_RULE
+        stc = {"Sell": "dh-down", PAST_RULE: "dh-down", "Watch": "dh-watch", "Clear": "dh-up"}[status]
         t = ranks.get(sym, [None, None, None])
         word, wt = di.rank_trail_word(t, rules.buffer_n)
         rk = "".join(f'<span class="dh-num dh-rk{" dh-muted" if x is None else ""}">{"Out" if x is None else f"#{x}"}</span>' for x in t)
@@ -663,7 +671,7 @@ def section_rebalance(a: pd.DataFrame, plan, ranks: dict, ind_state: dict, check
             f'<h2 id="s-next" class="dh-h2">{head}</h2><div class="dh-cols"><div class="dh-col2">'
             '<div class="dh-hold dh-hold-h"><span>Holding, least room first</span><span>Nearest rule · rank trend</span>'
             '<span class="dh-num">Rank 3M ago</span><span class="dh-num">1M ago</span><span class="dh-num">Now</span>'
-            '<span>Rank trail</span><span class="dh-num">If unchanged</span></div>' + "".join(body)
+            f'<span>Rank trail</span><span class="dh-num">{"Status" if ended else "If unchanged"}</span></div>' + "".join(body)
             + '<p class="dh-note">'
             + ("" if getattr(plan, "ended", "") else f'Checked at the {check:%a %-d %b} close, filled {fill:%a %-d %b}. ')
             + (f'The other {others} holdings have more room than {e(last)}. ' if others > 0 and last else "")
@@ -1543,7 +1551,7 @@ def gather(rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmark_close: pd.S
     # The labels under each holding and the book by sector read NSE's sector (S226 (A)) from a copy;
     # the plan reads rank_df itself, whose Industry is the sector cap (switched with S198, January 2027).
     shown = display_labels(rank_df, system)
-    a = assess(shown, symbols, rules)
+    a = assess(shown, symbols, rules, day=as_of)
     check, fill = next_rebalance(as_of)
     from src.ui.model_plan import model_plan
     plan = model_plan(book, record, rank_df, adj_close, benchmark_close, system, check)   # the same plan as Actions (S154)

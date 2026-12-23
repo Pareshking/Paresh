@@ -168,16 +168,22 @@ def _market() -> pd.Series | None:
 
 
 @st.cache_data(show_spinner=False, ttl=3600)
-def _nse_action_list() -> tuple[pd.DataFrame | None, pd.Timestamp | None]:
-    """NSE's own split/bonus/rights/demerger list (data/nse_prices/actions.parquet) and its first date, both over
-    the kinds the page names (dividends left out, S277)."""
+def _nse_action_list_read() -> tuple[pd.DataFrame, pd.Timestamp | None]:
     from src.loaders.nse_prices import DIR
-    try:
-        a = sl.named_actions(pd.read_parquet(DIR / "actions.parquet"))
-    except (OSError, ValueError):
-        return None, None
+    a = sl.named_actions(pd.read_parquet(DIR / "actions.parquet"))
     first = pd.to_datetime(a["ex_date"], errors="coerce").min() if "ex_date" in a else None
     return a, (None if first is None or pd.isna(first) else pd.Timestamp(first))
+
+
+def _nse_action_list() -> tuple[pd.DataFrame | None, pd.Timestamp | None]:
+    """NSE's own split/bonus/rights/demerger list (data/nse_prices/actions.parquet) and its first date, both over
+    the kinds the page names (dividends left out, S277). (None, None) when it cannot be read: logged, not cached, and
+    the page says it could not be read (S309 F26: it ticked "No split, bonus, rights issue or demerger")."""
+    try:
+        return _nse_action_list_read()
+    except (OSError, ValueError) as exc:
+        logger.warning("Stock page: NSE's action list not read (%s: %s)", type(exc).__name__, exc)
+        return None, None
 
 
 def _holding(sym: str, prices: pd.DataFrame, rank_df: pd.DataFrame, system: str) -> sl.Holding | None:
@@ -258,20 +264,21 @@ def _render_actions(sym: str, on_back=None) -> None:
 
 # ── Sections ─────────────────────────────────────────────────────────────────
 
-def head_html(row, uni: sl.Universe, held: bool, as_of, market12, q, n_q, ln, holding, hits=(), late=False) -> list:
+def head_html(row, uni: sl.Universe, held: bool, as_of, market12, q, n_q, ln, holding, hits=(), late=False,
+              old=None) -> list:
     kick = " · ".join(sl.kicker(row, INDEX_NAMES))
-    ts = sl.tiles(row, uni, q, n_q, as_of, ln, holding if held else None)
+    ts = sl.tiles(row, uni, q, n_q, as_of, ln, holding if held else None, old=old)
     tiles = "".join(f'<div class="sp-tile"><span class="k">{e(t.label)}</span><span class="v">{e(t.value)}</span>'
                     f'<span class="s">{e(t.sub)}</span></div>' for t in ts)
     return ['<div class="sp-head">', kit.kick(kick), f'<h1 class="dh-h1">{e(sl.title(row, uni, held))}</h1>',
-            f'<p class="dh-lede">{e(sl.lede(row, as_of, market12, late))}</p>',
+            f'<p class="dh-lede">{e(sl.lede(row, as_of, market12, late, old=old))}</p>',
             *([f'<p class="dh-lede">It also ranks {e(wl.ranks_elsewhere_words(list(hits)))}. '
                f'{_elsewhere_links(str(row["Symbol"]), list(hits))}</p>'] if hits else []),
             f'<div class="sp-tiles{" n3" if len(ts) == 3 else ""}">{tiles}</div></div>']
 
 
-def rank_html(row, uni, q, n_q, ln, tr: sl.Trail) -> list:
-    a, b, c = sl.rank_heading(row, uni, q, n_q, ln)
+def rank_html(row, uni, q, n_q, ln, tr: sl.Trail, as_of=None) -> list:
+    a, b, c = sl.rank_heading(row, uni, q, n_q, ln, as_of=as_of)
     heads = "".join(f'<th scope="col" class="n">{lab}<span class="sub">{e(wl.fmt_day(d)) if d is not None else formats.DASH}</span></th>'
                     for lab, d in zip([f"{m}M ago" for m in sl.TRAIL_MONTHS] + ["Now"], tr.dates))
     last = len(tr.ranks) - 1
@@ -309,12 +316,13 @@ def rank_html(row, uni, q, n_q, ln, tr: sl.Trail) -> list:
 
 
 def rules_html(row, a: dict | None, q, ln, high_pct, ladder: sl.Ladder, held, holding, check, events, last_res,
-               fill=None, checked: bool = False) -> list:
+               fill=None, checked: bool = False, off_list: str = "", ended: str = "") -> list:
     from src.ui.system_param import page_href
     from src.engine.exit_watch import SELL, WATCH
-    ca, cb = sl.rules_heading(a, check, high_pct, bool(held), checked_fill=fill if checked else None)
+    ca, cb = sl.rules_heading(a, check, high_pct, bool(held), checked_fill=fill if checked else None,
+                              off_list=off_list, ended=ended)
     status = (a or {}).get("status")
-    tone = "down" if status == SELL else "watch" if status == WATCH else "up"
+    tone = "down" if status == SELL or (off_list and held) else "watch" if status == WATCH else "up"
     at_high = ladder.close is not None and ladder.high is not None and round(ladder.close) >= round(ladder.high)
     seg_from = ladder.x(ladder.ema) if ladder.ema is not None else 0.0
     now_x = ladder.x(ladder.close)
@@ -336,7 +344,7 @@ def rules_html(row, a: dict | None, q, ln, high_pct, ladder: sl.Ladder, held, ho
         f'<td class="n">{e(r.fall)}</td><td class="n {"up" if r.ok else "down"}">{e(r.today)}</td></tr>'
         for r in sl.rules(row, a, q, ln, high_pct))
     lead, rest = sl.holding_sentence(held, holding)
-    book = (f'<p class="dh-note"><b>{e(lead)}</b>{e(rest)} {e(sl.calendar_sentence(check, events, last_res, fill, checked))} '
+    book = (f'<p class="dh-note"><b>{e(lead)}</b>{e(rest)} {e(sl.calendar_sentence(check, events, last_res, fill, checked, ended))} '
             f'<a class="sp-go" href="{e(page_href("actions"))}" target="_self">The plan, share by share, on Actions →</a></p>')
     return ['<section class="dh-sec sp-sec">', kit.kick("2 · Filters and sell rules"), _h2("", ca, cb, tone),
             f'<div class="sp-ladder" role="img" aria-label="{e(aria)}"><div class="track">{dots}</div>'
@@ -481,7 +489,7 @@ def data_html(dc: sl.DataChecks) -> list:
 # ── Not in the ranking (row 20) ──────────────────────────────────────────────
 
 def _render_not_ranked(symbol: str, rank_df: pd.DataFrame, uni: sl.Universe, as_of, on_back,
-                       members=(), other_rankings=None) -> None:
+                       members=(), other_rankings=None, book_line: str = "") -> None:
     from src.ui.views.watchlist_view import nse_lists
     try:
         changes, listed = nse_lists()
@@ -511,10 +519,30 @@ def _render_not_ranked(symbol: str, rank_df: pd.DataFrame, uni: sl.Universe, as_
         from src.ui.system_param import page_href
         go = f' <a class="sp-go" href="{e(page_href("screener"))}" target="_self">Back to the Screener →</a>'
     _render_actions(symbol, on_back)
+    # A holding the ranking leaves out: the book's side, as Actions says it (S309 L14).
+    book = ""
+    if book_line:
+        from src.ui.system_param import page_href
+        book = (f'<p class="dh-lede">{e(book_line)} <a class="sp-go" href="{e(page_href("actions"))}" '
+                'target="_self">The plan, share by share, on Actions →</a></p>')
     emit(['<div class="sp-head">', kit.kick(f"Stock · {symbol}"),
            f'<h1 class="dh-h1">{e(symbol)} is not in the current ranking of {e(uni.the)}.</h1>',
-           f'<p class="dh-lede">{e(why)}{go}</p></div>',
+           f'<p class="dh-lede">{e(why)}{go}</p>{book}</div>',
            f'<p class="dh-foot">{e(sl.foot(as_of))}</p>'])
+
+
+def _off_list(sym: str, system: str, check, ended: str = "") -> str:
+    """Why the model book sells this holding at `check` by the list rule, or "": model_plan.off_list_sells, which the
+    plan Actions and the Dashboard show reads (S198 (e) D6; S309 L14). A system with no rebalance at `check` sells
+    nothing there."""
+    if check is None or ended:
+        return ""
+    try:
+        from src.ui.model_plan import off_list_sells
+        return str(off_list_sells([sym], system, check).get(sym, "") or "")
+    except Exception:  # noqa: BLE001 -- the sentence, never the page
+        logger.exception("Stock page: the list rule for %s not read", sym)
+        return ""
 
 
 def _elsewhere_links(symbol: str, hits: list) -> str:
@@ -549,14 +577,16 @@ def render_stock_view(
     open_prices: pd.DataFrame | None = None,
     *,
     on_back=None,
-    book_symbols=None,
+    book_symbols=(),
     history_prices: pd.DataFrame | None = None,
     system: str | None = None,
     members=(),
     other_rankings=None,
 ) -> None:
     """Render the page for one symbol. members (this system's list) and other_rankings
-    ({system name: ranking}, or a callable giving it) explain a stock this system does not rank."""
+    ({system name: ranking}, or a callable giving it) explain a stock this system does not rank.
+    book_symbols None: the model book could not be read (app._screener_book); the page says so
+    instead of "is not in the model book" (S309 F26)."""
     from src.engine.exit_watch import assess, qualified_ranks
     from src.engine.track_record import TRACK_RECORD_CONFIG
     from src.ui import system_param
@@ -571,6 +601,13 @@ def render_stock_view(
     as_of = (formats.session_of(adj_close) if adj_close is not None and len(adj_close.index)
              else pd.Timestamp(ist_today()))
     st.html(f"<style>{HOME_CSS}{SP_CSS}</style>")
+    from src.engine.systems import no_rebalance_line
+    from src.ui.views.actions_view import next_rebalance
+    check, fill = next_rebalance(as_of)
+    checked = check is not None and pd.Timestamp(as_of).normalize() == pd.Timestamp(check).normalize()
+    # Combined in December makes no 30 Dec rebalance (S198 (e) D4): the page says so, not "the 30 Dec check" (S309 L14).
+    ended = no_rebalance_line(system, check) if check is not None else ""
+    book = None if book_symbols is None else {str(s).upper() for s in book_symbols}
 
     match = rank_df[rank_df["Symbol"].astype(str).str.upper() == str(symbol).upper()]
     renamed = None
@@ -580,24 +617,30 @@ def render_stock_view(
             filed = renamed[1] if str(symbol).upper() == renamed[0] else renamed[0]
             match = rank_df[rank_df["Symbol"].astype(str).str.upper() == filed]
     if match.empty:
-        _render_not_ranked(str(symbol).upper(), rank_df, uni, as_of, on_back,
-                           members=members, other_rankings=other_rankings)
+        upper = str(symbol).upper()
+        held = None if book is None else upper in book
+        _render_not_ranked(upper, rank_df, uni, as_of, on_back, members=members, other_rankings=other_rankings,
+                           book_line=sl.unranked_book_line(held, _off_list(upper, system, check, ended) if held else "",
+                                                           check, fill, checked, ended))
         return
     row = match.iloc[0]
     sym = str(row["Symbol"])
     prices = history_prices if history_prices is not None else adj_close
+    # The figures end on the ranking's session (S309 L13): the return windows, the ladder, the trail's dates and the
+    # qualified trail. `prices` stays whole for the book's own record (`_holding`), as Portfolio and Actions read it.
+    ranked = formats.to_session(adj_close, as_of)
     ln = wl.lines()
     high_pct = float(TRACK_RECORD_CONFIG["high_pct"])
-    held = sym in set(book_symbols or ())
+    held = None if book is None else sym.upper() in book
 
     qmap = qualified_ranks(rank_df)
     q = int(qmap[sym]) if sym in qmap.index else None
     n_q = len(qmap)
-    full = with_book_columns(rank_df, book_symbols, prices)
+    full = with_book_columns(rank_df, book_symbols, formats.to_session(prices, as_of))
     me = full[full["Symbol"].astype(str) == sym]
     past = [me.iloc[0].get(f"Qualified (-{m}M)") if not me.empty and f"Qualified (-{m}M)" in me.columns else None
             for m in sl.TRAIL_MONTHS]
-    tr = sl.trail(row, [month_ago(adj_close, m) for m in sl.TRAIL_MONTHS] + [as_of], past, q)
+    tr = sl.trail(row, [month_ago(ranked, m) for m in sl.TRAIL_MONTHS] + [as_of], past, q)
 
     # Closes in the 52-week window, for a recent listing's "too new to have a 52-week high: 70 of 126 sessions".
     if sym in adj_close.columns:
@@ -606,12 +649,13 @@ def render_stock_view(
         n_win = int(_s.iloc[year_window_start(_s.index, len(_s) - 1):].notna().sum()) if len(_s) else 0
     else:
         n_win = None
-    a = assess(rank_df, [sym], sessions=None if n_win is None else {sym: n_win})
+    a = assess(rank_df, [sym], sessions=None if n_win is None else {sym: n_win}, day=as_of)
     a_row = a.iloc[0].to_dict() if not a.empty else None
-    from src.ui.views.actions_view import next_rebalance
-    check, fill = next_rebalance(as_of)
     events, last_res = _calendar(sym, as_of, fill if fill is not None else check)
     holding = _holding(sym, prices, rank_df, system) if held else None
+    off_why = _off_list(sym, system, check, ended) if held else ""
+    # A ⏸ stock is priced at its last close: the head names that close's own date (S309 F27, U10-03).
+    old = formats.old_closes(adj_close, [sym], as_of).get(sym) if sl.no_close(row) else None
 
     if renamed:
         st.html(f'<p class="dh-sub">{e(sl.rename_words(*renamed, sym))}</p>')
@@ -621,10 +665,10 @@ def render_stock_view(
     # A late close is "–", never a session-early figure read as today's (S148; S203 st.ret.3). The Dashboard
     # and Portfolio already do this.
     late = market is not None and (market.dropna().empty or market.dropna().index[-1] < pd.Timestamp(as_of))
-    ws = sl.windows(row, rank_df, adj_close.index, None if late else market)
+    ws = sl.windows(row, rank_df, ranked.index, None if late else market)
     m12 = next((w.market for w in ws if w.months == 12), None)
 
-    closes = adj_close[sym] if sym in adj_close.columns else None
+    closes = ranked[sym] if sym in ranked.columns else None
     # The chart and its 50D EMA on daily closes over the whole range (S193 B): the ranking frame, its
     # weekly years filled from NSE's long file. The deep store is weekly before mid-2025, which put the
     # EMA a year back at Rs 1,448 for RELIANCE against Rs 1,454 on NSE's daily closes.
@@ -637,11 +681,10 @@ def render_stock_view(
 
     _render_actions(sym, on_back)
     hits = wl.ranks_elsewhere(sym, _other_ranks(other_rankings))
-    emit(head_html(row, uni, held, as_of, m12, q, n_q, ln, holding, hits, late)
-          + rank_html(row, uni, q, n_q, ln, tr)
+    emit(head_html(row, uni, held, as_of, m12, q, n_q, ln, holding, hits, late, old=old)
+          + rank_html(row, uni, q, n_q, ln, tr, as_of=as_of)
           + rules_html(row, a_row, q, ln, high_pct, sl.ladder(row, closes, high_pct), held, holding, check,
-                       events, last_res, fill,
-                       checked=check is not None and pd.Timestamp(as_of).normalize() == pd.Timestamp(check).normalize())
+                       events, last_res, fill, checked=checked, off_list=off_why, ended=ended)
           + returns_html(ws, as_of, uni, late))
 
     # 4 · Price: the chart is a widget (the range control), so the section is drawn in pieces.
@@ -654,7 +697,9 @@ def render_stock_view(
     # pane read 85.4 while the heading read the 12M figure, item H C16).
     heads = {}
     for lab, months in RANGES.items():
-        rs = relative_strength(window(chart_close, months), market)
+        # The market's close for the page's session not in: no relative-strength words, as the lede and the returns
+        # table leave it out (S148; S309 F27, U10-04: the heading read the index's previous close as today's).
+        rs = relative_strength(window(chart_close, months), None if late else market)
         pa, pb, pc = sl.price_heading(above, of, float(rs.iloc[-1]) if len(rs) else None)
         # A fall reads in the down colour (S238 inventory, 28 Nov: "its relative strength fell 11.9%" read blue).
         tone = "down" if len(rs) and float(rs.iloc[-1]) < 100 else "up"
@@ -670,7 +715,7 @@ def render_stock_view(
 
     shown, in_ind = sl.peers(full, row)
     actions_df, actions_from = _nse_action_list()
-    dc = sl.data_checks(row, as_of, sl.nse_actions(actions_df, sym), actions_from)
+    dc = sl.data_checks(row, as_of, None if actions_df is None else sl.nse_actions(actions_df, sym), actions_from)
     from src.engine.earnings_review import company
     emit(results_html(company(sym)) + (industry_html(row, shown, in_ind, as_of) if len(in_ind) else [])
           + data_html(dc) + [f'<p class="dh-foot">{e(sl.foot(as_of))}</p>'])

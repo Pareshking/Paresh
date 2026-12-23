@@ -69,6 +69,7 @@ class Plan:
     values: dict = field(default_factory=dict)       # model book: each holding's value today, ₹ (Portfolio's figure)
     ended: str = ""                                  # model book: the system ends before this book (S198 (e) D4)
     successor: str = ""                              # with ended: the 750 trades at this check, from its own book
+    record_last: pd.Timestamp | None = None          # model book: the record's last day when it ends (Combined)
 
 
 def _price(rank_df: pd.DataFrame) -> pd.Series:
@@ -229,10 +230,19 @@ def checked(p: Plan) -> bool:
     return p.sessions == 0
 
 
+def _record_last(system: str) -> pd.Timestamp | None:
+    """The last day of a system's record (31 Dec 2026 for Combined), or None while it runs."""
+    from src.engine.systems import last_month
+    last = last_month(system)
+    return None if last is None else last.end_time.normalize()
+
+
 def record_end(p: Plan) -> pd.Timestamp:
-    """The last day of a record that ends before this check's book: the check's month end, 31 Dec for Combined (S305).
-    The record holds its month to that day's close; the book the check would strike is never bought."""
-    return pd.Timestamp(p.check) + pd.offsets.MonthEnd(0)
+    """The last day of a record that ends before this check's book: 31 Dec for Combined (S305). The record holds its
+    last month to that day's close; the book the check would strike is never bought. On the 31 Dec night the next
+    check is 28 Jan's, whose month end read "the record ends 31 Jan" (S309 L9): the record's own last month wins."""
+    end = pd.Timestamp(p.check) + pd.offsets.MonthEnd(0)
+    return min(end, p.record_last) if p.record_last is not None else end
 
 
 def close_words(p: Plan) -> str:
@@ -640,12 +650,13 @@ def gather(source: str, rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmar
     caveat = " · NSE holidays not yet published" if holiday_caveat(check, fill) else ""
     return Plan(source=source, as_of=as_of, check=check, fill=fill, sessions=sessions_between(as_of, check),
                 holiday_note=caveat.strip(" ·"), sells=list(plan.sells), buys=list(plan.buys), holds=list(plan.holds),
-                next_in_line=list(plan.next_in_line), weights=plan.weights, assess=assess(rank_df, symbols, rules),
+                next_in_line=list(plan.next_in_line), weights=plan.weights, assess=assess(rank_df, symbols, rules, day=as_of),
                 trails=trails, qrank=q, rank_df=rank_df, value=value, shares=shares, since=since, held_since=held,
                 buy_limit=limit, rules=rules, now_weights=now_w, sizes=sizes, events=events, events_note=events_note, swaps=swaps, uninvested=uninv,
                 old=_fmt.old_closes(px, every + list(plan.next_in_line), as_of),
                 off_list=dict(getattr(plan, "off_list", {}) or {}), values=values, ended=str(getattr(plan, "ended", "") or ""),
-                successor=successor_line(system, check) if getattr(plan, "ended", "") else "")
+                successor=successor_line(system, check) if getattr(plan, "ended", "") else "",
+                record_last=_record_last(system))
 
 
 def buy_limit_line(w: float, n_buys: int, cfg: dict) -> str:

@@ -63,6 +63,16 @@ COLUMN_UNITS: dict[str, dict[str, str]] = {
 }
 
 
+def _changes_frame(rows: list[dict[str, Any]]) -> pd.DataFrame:
+    """A pending fill's change rows, sold first, then bought, then held, each by symbol."""
+    frame = pd.DataFrame(rows)
+    if frame.empty:
+        return frame
+    action_order = {"🔴 SOLD": 0, "🟢 BOUGHT": 1, "⚪ HELD": 2}
+    return frame.sort_values(by=["Action", "Symbol"],
+                             key=lambda col: col.map(action_order) if col.name == "Action" else col)
+
+
 def _rolling_high_at(prices: pd.DataFrame, idx: int, legacy: bool = False) -> pd.Series:
     """Return the canonical 52-week high at one row, equal to pandas rolling.
 
@@ -1220,6 +1230,7 @@ def run_backtest(
     extra_gate_mode: str = "both",
     fill_rule_from: str | None = rebalance_calendar.LAST_SESSION_FILL_FROM,
     pinned_books: dict[str, dict[str, float]] | None = None,
+    last_book: str | None = None,
 ) -> dict[str, Any] | None:
     """
     Executes a walk-forward momentum backtest with zero look-ahead bias and friction modeling.
@@ -2015,6 +2026,11 @@ def run_backtest(
             if i > (rebal_dates[-1] if rebal_dates else -1)
             and i < as_of_idx
         ]
+        if last_book is not None:
+            # A record that ends ("2026-12": Combined, S198 (e) D4) buys no later book. On the 31 Dec night the
+            # 30 Dec signal's January book was bought at that close and shown as Combined's (S309 L9).
+            stop = pd.Period(last_book, freq="M")
+            later = [i for i in later if rebalance_calendar.book_month(prices.index[i]) <= stop]
         as_of_period = as_of_dt.to_period("M")
         pending = [i for i in later if rebalance_calendar.book_month(prices.index[i]) >= as_of_period]
         if not pending and later:
@@ -2022,6 +2038,10 @@ def run_backtest(
 
     change_rows: list[dict[str, Any]] = []
     live_ranks: dict[str, Any] = {}
+    # Each earlier pending fill's changes, kept when a second fill starts afresh (S309 L6, U02-02): on a month's
+    # last session this month's rebalance (filled a month ago) and next month's are both pending, and the first
+    # one's buys and sales vanished from the trade history until the month closed.
+    earlier_changes: list[dict[str, Any]] = []
     rebal_signal_dt = None
     rebal_fill_dt = None
     # The book as it stands today, and the position record behind it. Both
@@ -2047,6 +2067,7 @@ def run_backtest(
                 # `acct *= (1.0 - friction_drag)` does, so Actions sizes them as the record will (S264 D2-004;
                 # owner, 11 Dec 2026: "Fix now"). The reset base above is the account before that cost, as there.
                 acct = acct_next * (1.0 - cost_next)
+            earlier_changes.append({"fill_date": rebal_fill_dt, "changes": _changes_frame(change_rows)})
             change_rows = []
             live_ranks = {}
         _pp = prices.iloc[rebal_idx]
@@ -2285,13 +2306,7 @@ def run_backtest(
     if not live_book_df.empty:
         live_book_df = live_book_df.sort_values("Return %", ascending=False)
 
-    changes_df = pd.DataFrame(change_rows)
-    if not changes_df.empty:
-        action_order = {"🔴 SOLD": 0, "🟢 BOUGHT": 1, "⚪ HELD": 2}
-        changes_df = changes_df.sort_values(
-            by=["Action", "Symbol"],
-            key=lambda col: col.map(action_order) if col.name == "Action" else col,
-        )
+    changes_df = _changes_frame(change_rows)
 
     # ── Month-To-Date ────────────────────────────────────────────────────────
     # Measure it the way the engine accrues everywhere else: each book from the
@@ -2513,6 +2528,10 @@ def run_backtest(
         "closed_trades": closed_trades_df,
         "live_book": live_book_df,
         "month_changes": changes_df,
+        # Every pending fill's changes in fill order, the last one `month_changes` (S309 L6): what
+        # model_record.with_live_month adds to the trade history.
+        "pending_changes": (earlier_changes + [{"fill_date": rebal_fill_dt, "changes": changes_df}]
+                            if rebal_fill_dt is not None else []),
         "live_meta": live_meta,
         "stats": ({} if pending_only else _calculate_backtest_metrics(
             eq_strat_net, eq_strat_gross, eq_bench, dates, strat_net_daily,

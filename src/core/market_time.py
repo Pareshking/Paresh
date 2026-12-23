@@ -247,21 +247,23 @@ def last_due_session(*, now: datetime | None = None) -> date | None:
     Weekends and NSE's published holidays (``nse_calendar``) are not sessions.
     None when no candidate in the window qualifies: "cannot tell".
 
-    Also None when the candidate falls in a year NSE's holiday list does not
-    cover (owner, 15 Nov 2026: "we don't know NSE calendar for even 2027"):
-    any weekday could then be an unlisted holiday, and calling it due would
-    turn the header's price chip amber the morning after it -- prices called
-    stale when nothing was wrong. The list is refreshed nightly
+    A day in a year NSE's holiday list does not cover is never called due
+    (owner, 15 Nov 2026: "we don't know NSE calendar for even 2027"): any
+    weekday could then be an unlisted holiday, and calling it due would turn
+    the header's price chip amber the morning after it -- prices called stale
+    when nothing was wrong. Such days are passed over and the newest session
+    the list does cover is judged instead (31 Dec in early January). Returning
+    None there handed the check to the flat "trading days behind" rule, which
+    counts a session before its closes are due: amber at 01:00 on Tue 5 Jan
+    2027 over Friday's prices (S309 L12). The list is refreshed nightly
     (scripts/sync_nse_holidays.py), which warns while a needed year is missing.
     """
     from src.loaders.nse_calendar import covers, not_a_session
 
     reference = _ist(now)
-    for day in recent_trading_days(count=10, as_of=reference.date(), max_lookback_days=30):
-        if not_a_session(day):
+    for day in recent_trading_days(count=30, as_of=reference.date(), max_lookback_days=50):
+        if not_a_session(day) or not covers(day.year):
             continue
-        if not covers(day.year):
-            return None
         if reference >= datetime.combine(day + timedelta(days=1), PRICES_DUE, tzinfo=INDIA_TZ):
             return day
     return None

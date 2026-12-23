@@ -1131,7 +1131,7 @@ def section_trades_head(f: dict) -> list:
     ])
     return ['<div class="dh-sec">', _kick("6", "Trades"), f'<h2 id="s-trades" class="dh-h2">{h2}</h2>', tiles,
             f'<p class="dh-note">Every trade, the rebalance log and the rebalance periods are below; the live record’s trades are on '
-            f'<a class="bt-l" href="{page_href("portfolio")}" target="_self">Portfolio</a>, which owns the record.</p></div>']
+            f'<a class="bt-l" href="{PORTFOLIO_LINK}" target="_self">Portfolio</a>, which owns the record.</p></div>']
 
 
 def periods_parts(f: dict) -> list:
@@ -1305,8 +1305,8 @@ def gather(res: dict, s: dict, h: dict, bench: pd.Series, default: bool) -> dict
 
 def page_parts(f: dict) -> list:
     """Everything but the widgets, in order (for tests and the requirements check)."""
-    return ([tested_line(f["s"], f["h"])] + head(f) + section_lead(f) + section_falls(f) + section_years(f) + section_depends(f)
-            + section_trust(f) + section_trades_head(f) + periods_parts(f) + foot(f))
+    return with_links([tested_line(f["s"], f["h"])] + head(f) + section_lead(f) + section_falls(f) + section_years(f)
+                      + section_depends(f) + section_trust(f) + section_trades_head(f) + periods_parts(f) + foot(f))
 
 
 # ── The page ──────────────────────────────────────────────────────────────────
@@ -1357,14 +1357,25 @@ def _sections(f: dict, spec: dict) -> dict[str, list]:
             "foot": [END] + foot(f)}
 
 
+# The stored page is shared by every reader of the default run (S233), so it holds no reader's system: the Portfolio
+# link is written in when drawn (S309 F27, U10-06: the first reader's "portfolio?sys=nano" went to every reader).
+PORTFOLIO_LINK = "__PORTFOLIO_LINK__"
+
+
+def with_links(parts: list) -> list:
+    """The parts with this reader's links in place of the stored placeholder."""
+    href = page_href("portfolio")
+    return [p.replace(PORTFOLIO_LINK, href) if isinstance(p, str) else p for p in parts]
+
+
 def _draw(top, sections: dict[str, list], download) -> None:
     with top:
-        emit(sections["head"])
-    emit(sections["body"])
+        emit(with_links(sections["head"]))
+    emit(with_links(sections["body"]))
     download()
     with st.expander("Show the table · every trade, the rebalance log and the periods", expanded=False):
-        emit(sections["history"])
-    emit(sections["foot"])
+        emit(with_links(sections["history"]))
+    emit(with_links(sections["foot"]))
 
 
 def _snapshot_key(s: dict, h: dict, bench: pd.Series, stock_cap: float, sector_cap: float) -> str | None:

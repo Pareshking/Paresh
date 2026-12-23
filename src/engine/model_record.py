@@ -15,7 +15,7 @@ from src.engine.corporate_actions import load_events
 from src.engine.extra_universe import SYSTEM_750, SYSTEM_1000, SYSTEM_NANO
 from src.engine.pipeline import known_fingerprint, price_fingerprint
 from src.engine.rank_history import month_books
-from src.engine.systems import inception, membership_for, unpriced_members
+from src.engine.systems import inception, last_month, membership_for, unpriced_members
 from src.engine.track_record import (TRACK_RECORD_CONFIG, months_to_cover,
                                     run_backtest_kwargs)
 from src.loaders import former_members, nse_prices
@@ -318,6 +318,8 @@ def record_run_uncached(adj_close: pd.DataFrame, benchmark_close: pd.Series | No
         history_start=start.start_time,
         _actions=events,
         pinned_books=pinned,
+        # Combined's record ends with December 2026: no January book on the 31 Dec night (S309 L9).
+        last_book=str(last_month(system)) if last_month(system) is not None else None,
     )
     result = result or {}
     if system == SYSTEM_1000 and result:
@@ -373,40 +375,51 @@ _TRADE_ACTION = {
 
 
 def with_live_month(result: dict) -> dict:
-    """Add the month the backtest window does not cover to the history tables.
+    """Add the months the backtest window does not cover to the history tables.
 
     The window ends at the last completed month, so the rebalance filled on the
     1st of this month, the names it sold, and the open positions' live marks
     sit only in `month_changes` and `live_book`. Without this the rebalance
     history and trades stop a month early. Frames are replaced, not mutated.
-    """
-    changes = result.get("month_changes")
-    meta = result.get("live_meta") or {}
-    fill = meta.get("fill_date")
-    as_of = meta.get("as_of")
-    if not isinstance(changes, pd.DataFrame) or changes.empty or fill is None or as_of is None:
-        return result
-    fill, as_of = pd.Timestamp(fill), pd.Timestamp(as_of)
 
-    label = f"{fill:%d %b %Y} → {as_of:%d %b %Y}"
+    On a month's last session (S245) two fills are pending, this month's book and
+    next month's; each is added, in order, from `pending_changes` (S309 L6: the
+    first one's rebalance and its sales were left out until the month closed).
+    """
+    meta = result.get("live_meta") or {}
+    as_of = meta.get("as_of")
+    fills = [(f["fill_date"], f["changes"]) for f in (result.get("pending_changes") or [])
+             if f.get("fill_date") is not None and isinstance(f.get("changes"), pd.DataFrame)]
+    if not fills:
+        fills = [(meta.get("fill_date"), result.get("month_changes"))]
+    fills = [(pd.Timestamp(f), c) for f, c in fills
+             if f is not None and isinstance(c, pd.DataFrame) and not c.empty]
+    if not fills or as_of is None:
+        return result
+    as_of = pd.Timestamp(as_of)
+
     rows = []
-    for r in changes.to_dict("records"):
-        action = r.get("Action")
-        price = r.get("Entry Price") if action == "🟢 BOUGHT" else r.get("Exit Price")
-        rows.append({
-            "Period": label,
-            "Period Start": fill,
-            "Action": _TRADE_ACTION.get(action, action),
-            "Symbol": r.get("Symbol"),
-            "Price": price,
-            "Return %": r.get("Return %"),
-            "Weight %": r.get("Weight %"),
-            "Reason / Signal": r.get("Reason"),
-        })
+    for k, (fill, changes) in enumerate(fills):
+        end = fills[k + 1][0] if k + 1 < len(fills) else as_of
+        label = f"{fill:%d %b %Y} → {end:%d %b %Y}"
+        for r in changes.to_dict("records"):
+            action = r.get("Action")
+            price = r.get("Entry Price") if action == "🟢 BOUGHT" else r.get("Exit Price")
+            rows.append({
+                "Period": label,
+                "Period Start": fill,
+                "Action": _TRADE_ACTION.get(action, action),
+                "Symbol": r.get("Symbol"),
+                "Price": price,
+                "Return %": r.get("Return %"),
+                "Weight %": r.get("Weight %"),
+                "Reason / Signal": r.get("Reason"),
+            })
     live = pd.DataFrame(rows)
+    starts = {f for f, _ in fills}
     book = result.get("tradebook")
     if isinstance(book, pd.DataFrame) and not book.empty and "Period Start" in book.columns:
-        book = book.loc[pd.to_datetime(book["Period Start"], errors="coerce") != fill]
+        book = book.loc[~pd.to_datetime(book["Period Start"], errors="coerce").isin(starts)]
         result["tradebook"] = pd.concat([book, live], ignore_index=True)
     else:
         result["tradebook"] = live
@@ -417,19 +430,20 @@ def with_live_month(result: dict) -> dict:
         status = closed["Status"] if "Status" in closed.columns else pd.Series("", index=closed.index)
         keep = closed.loc[status != "Open"]
         exits = pd.to_datetime(keep.get("Exit Date"), format="mixed", errors="coerce")
-        keep = keep.loc[~(exits == fill)]
+        keep = keep.loc[~exits.isin(starts)]
     extra = []
-    for r in changes.loc[changes["Action"] == "🔴 SOLD"].to_dict("records"):
-        entry = pd.Timestamp(r["Entry Date"]) if pd.notna(r.get("Entry Date")) else None
-        extra.append({
-            "Month": f"{fill:%b %Y}", "Symbol": r["Symbol"],
-            "Entry Date": f"{entry:%d %b %Y}" if entry is not None else "–",
-            "Entry Price": r.get("Entry Price"),
-            "Exit Date": f"{fill:%d %b %Y}", "Exit Price": r.get("Exit Price"),
-            "Return %": r.get("Return %"),
-            "Holding (Days)": (fill - entry).days if entry is not None else None,
-            "Reason for Exit": r.get("Reason"), "Status": "Closed",
-        })
+    for fill, changes in fills:
+        for r in changes.loc[changes["Action"] == "🔴 SOLD"].to_dict("records"):
+            entry = pd.Timestamp(r["Entry Date"]) if pd.notna(r.get("Entry Date")) else None
+            extra.append({
+                "Month": f"{fill:%b %Y}", "Symbol": r["Symbol"],
+                "Entry Date": f"{entry:%d %b %Y}" if entry is not None else "–",
+                "Entry Price": r.get("Entry Price"),
+                "Exit Date": f"{fill:%d %b %Y}", "Exit Price": r.get("Exit Price"),
+                "Return %": r.get("Return %"),
+                "Holding (Days)": (fill - entry).days if entry is not None else None,
+                "Reason for Exit": r.get("Reason"), "Status": "Closed",
+            })
     book_now = result.get("live_book")
     if isinstance(book_now, pd.DataFrame):
         for r in book_now.to_dict("records"):

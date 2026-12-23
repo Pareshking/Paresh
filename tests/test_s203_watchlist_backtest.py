@@ -229,7 +229,7 @@ def test_wl_lines_4(monkeypatch, has_plan):
     keys = [_clean(x) for x in re.findall(r'<div class="wl-keys">(.*?)</div>', doc, flags=re.S)[0].split("</p>") if _text(x)]
     assert keys[0] == ("Qualified: above the 50D EMA and within 20% of the 52-week high. The qualified place is the "
                        "stock's place among them, the number Actions and the Dashboard use; “Out” means it failed a "
-                       "filter that day.")
+                       "filter or had no close that day.")   # S309 L4: a ⏸ stock has no place either
     assert keys[1] == ("Rank before: the rank among the 750 ranked stocks on 19 Aug and 19 Oct, the dates the "
                        "Dashboard's rank trail uses. Past figures are grey.")
     assert keys[2] == ("30 Nov: what the model book would do at the next rebalance if today's prices hold, from the plan "

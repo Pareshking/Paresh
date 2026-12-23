@@ -158,7 +158,10 @@ def month_books(prices: pd.DataFrame, tradebook: pd.DataFrame, *, membership=Non
                                    if len(fate) else ("Held to date" if i + 1 >= len(starts) else "–")),
                 "Why": (fate["Reason / Signal"].iloc[0] if len(fate) else ""),
             })
-        key = f"{pd.Timestamp(s):%Y-%m}"
+        # The book's month, not the fill's: from the January 2027 book a month's book is bought at the last close
+        # of the month before, and January's overwrote December's under "2026-12" (S309 L6, U02-03).
+        from src.engine.rebalance_calendar import fill_book
+        key = f"{fill_book(s):%Y-%m}"
         out[key] = pd.DataFrame(recs)
         out[key].attrs.update(start=str(sig[s].date()), end=str(ends[s].date()),
                               in_progress=i + 1 >= len(starts))
