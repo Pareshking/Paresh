@@ -105,7 +105,10 @@ def main() -> int:
     previous = previous_states()
     reader = R2DatasetReader(archive)
     caps = reader.read_parquet(reader.resolve_current(dataset, as_of=day.isoformat()))
-    band = build_band(caps, _symbols(NIFTY_1000), previous, day)
+    # NSE's file as its due notices make it (S309 L0): the band read MPIMANIPAL as eligible for weeks after NSE's
+    # 3 Dec notice put it in the Nifty 1000, because NSE's file had not caught up.
+    from src.engine import index_notices
+    band = build_band(caps, index_notices.members(_symbols(NIFTY_1000), day), previous, day)
     refusal = shrink_refusal(len(band), len(previous), NANOCAP_SHRINK_LIMIT)
     if band.empty or refusal:
         print(refusal or f"::error::ULTRA NANO BAND the market caps for {day} gave an empty band; keeping the "

@@ -116,6 +116,7 @@ def test_the_nightly_step_backfills_once_and_then_appends(tmp_path, monkeypatch)
     tm.write_text("Symbol\nAAA\nBBB\n")
     n1000.write_text("Symbol\nAAA\nBBB\nCCC\n")
     monkeypatch.setattr(umh, "RECORDED", {"NIFTY TOTAL MARKET": str(tm), "NIFTY 1000": str(n1000)})
+    monkeypatch.setattr(umh, "NOTICES", {})    # made-up lists: NSE's real notices (S309 L0) are not theirs
     umh.main()
     e = json.loads(hist.read_text())["indices"]["nifty_1000"]
     assert e["baseline"] == {"date": "2026-10-30", "symbols": ["AAA", "BBB", "CCC"]} and e["changes"] == []

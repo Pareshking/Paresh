@@ -15,6 +15,8 @@ data/reference/membership_accepted.json, under "accepted":
 `added` and `removed` are copied from the history's `held_back` entry. The next night whose change is exactly that
 one records it over the bound."""
 from __future__ import annotations
+import csv
+import io
 import json
 import math
 import os
@@ -25,10 +27,17 @@ from src.core.config import INDICES_LOCAL, RECORDED_INDICES_LOCAL
 from src.core.tickers import is_tradeable_symbol
 # The module's own symbol cleaning and India's date, not a second copy of each (S264 C01-021).
 from src.core.membership_history import _clean as clean, india_today, load_history, save_history
-from src.engine import nifty1000_backfill
+from src.engine import index_notices, nifty1000_backfill
 
 ROOT = Path(__file__).resolve().parents[1]
 ACCEPTED_FILE = ROOT / "data" / "reference" / "membership_accepted.json"
+# Indices whose list is NSE's file with NSE's due notices applied (S309 L0, src/engine/index_notices.py): NSE's Nifty
+# 1000 file still listed HINDWAREAP on 23 Dec 2026, twelve days after its own notice took it out. The other indices'
+# files have kept up with their notices, and their history is checked against the notices another way.
+NOTICES = {"nifty_1000": index_notices.NIFTY_1000_LEDGER}
+TOTAL_MARKET_FILE = INDICES_LOCAL["NIFTY TOTAL MARKET"]
+EQUITY_LIST = ROOT / "data" / "reference" / "nse" / "equity_l.csv"          # scripts/sync_nse_reference.py
+CLASSIFICATION = ROOT / "data" / "reference" / "nse_classification.csv"     # scripts/nse_classification.py
 
 # The ranked lists and the recorded-only ones (Nifty 1000, S175): both are point in time from here.
 RECORDED = {**INDICES_LOCAL, **RECORDED_INDICES_LOCAL}
@@ -160,6 +169,110 @@ def size_warning(key, entry, listed, observed):
     return msg
 
 
+def list_row(symbol, columns):
+    """A row of an NSE list file for `symbol`, a stock a notice adds and NSE's file lacks: its row in the Total Market
+    file when that file has it (the same columns), else its name, series and ISIN from NSE's equity list and its sector
+    (the lists' "Industry": INDIAGLYCO's is "Fast Moving Consumer Goods" in both) from the classification file. A field
+    no source holds is left empty, which the readers take as unclassified."""
+    def frame(path):
+        try:
+            f = pd.read_csv(path, dtype=str).fillna("")
+        except (OSError, ValueError):
+            return pd.DataFrame()
+        f.columns = [str(c).strip() for c in f.columns]
+        return f
+    tm = frame(TOTAL_MARKET_FILE)
+    if "Symbol" in tm.columns and symbol in set(tm["Symbol"].str.strip().str.upper()):
+        row = tm[tm["Symbol"].str.strip().str.upper() == symbol].iloc[0]
+        return {c: str(row.get(c, "")).strip() for c in columns}
+    out = {c: "" for c in columns}
+    out["Symbol"] = symbol
+    eq = frame(EQUITY_LIST)
+    if "SYMBOL" in eq.columns:
+        hit = eq[eq["SYMBOL"].str.strip().str.upper() == symbol]
+        if not hit.empty:
+            out.update({"Company Name": hit.iloc[0].get("NAME OF COMPANY", "").strip(),
+                        "Series": hit.iloc[0].get("SERIES", "").strip(),
+                        "ISIN Code": hit.iloc[0].get("ISIN NUMBER", "").strip()})
+    cl = frame(CLASSIFICATION)
+    if "Symbol" in cl.columns:
+        hit = cl[cl["Symbol"].str.strip().str.upper() == symbol]
+        if not hit.empty:
+            out["Industry"] = hit.iloc[0].get("Sector", "").strip()
+    return {c: out.get(c, "") for c in columns}
+
+
+def with_notices(key, path, observed, ledger):
+    """Write NSE's list at `path` back with the index's due notices applied (src/engine/index_notices.py), so the
+    history, tonight's ranking and every reader of the file follow NSE's notices; NSE's own rows are kept as served.
+    Returns {symbol: the notice that moved it} for each name the notices changed against NSE's file."""
+    raw = Path(path).read_bytes().decode("utf-8-sig")       # as served: NSE ends its lines with \r\n
+    lines = raw.splitlines(keepends=True)
+    if not lines:
+        return {}
+    header = next(csv.reader([lines[0]]))
+    columns = [c.strip() for c in header]
+    if "Symbol" not in columns:
+        return {}
+    at = columns.index("Symbol")
+
+    def symbol(line):
+        row = next(csv.reader([line]), [])
+        return row[at].strip().upper() if len(row) > at else ""
+    listed = {symbol(line) for line in lines[1:] if line.strip()}
+    _now, changed = index_notices.apply(listed, index_notices.due(index_notices.load(ledger), observed))
+    if not changed:
+        return {}
+    gone = {s for s in changed if s in listed}
+    kept = [lines[0]] + [line for line in lines[1:] if line.strip() and symbol(line) not in gone]
+    end = "\r\n" if lines[0].endswith("\r\n") else "\n"
+    if not kept[-1].endswith(("\n", "\r")):
+        kept[-1] += end
+    buf = io.StringIO()
+    writer = csv.writer(buf, lineterminator=end)
+    for s in sorted(set(changed) - gone):
+        row = list_row(s, columns)
+        writer.writerow([row[c] for c in columns])
+    tmp = Path(str(path) + ".tmp")
+    tmp.write_bytes(("".join(kept) + buf.getvalue()).encode("utf-8"))
+    os.replace(tmp, path)
+    for s, n in changed.items():
+        print(f"[MEMBERSHIP] {key}: NSE's list {'still holds' if s in gone else 'does not hold'} {s}; "
+              f"{n['notice']} {'excludes' if s in gone else 'includes'} it from {n['effective']}, so the list and "
+              "the history follow the notice")
+    return changed
+
+
+def record_dated(entry, observed, added, removed, notices):
+    """Record tonight's change of a notice-followed index, each name on the day its notice took effect when that is
+    earlier than tonight and after anything the history already records for it (a change NSE's file carried late is
+    dated by NSE's notice, not by the night we saw it); every other name tonight. Changes stay in date order, which
+    `membership.members_on` relies on."""
+    dates = index_notices.change_dates(notices)
+    last = {}
+    for c in entry.get("changes", []):
+        for s in list(c.get("added", [])) + list(c.get("removed", [])):
+            last[s] = max(last.get(s, ""), c["date"])
+    floor = entry.get("baseline", {}).get("date", "")
+    by_day = {}
+    for how, names in (("added", added), ("removed", removed)):
+        for s in names:
+            day = dates.get((s, how), observed)
+            if not (floor < day < observed and day > last.get(s, "")):
+                day = observed
+            by_day.setdefault(day, {"added": [], "removed": []})[how].append(s)
+    events = entry.setdefault("changes", [])
+    for day, delta in by_day.items():
+        same = next((e for e in events if e.get("date") == day), None)
+        if same:
+            same["added"] = sorted(set(same.get("added", [])) | set(delta["added"]))
+            same["removed"] = sorted(set(same.get("removed", [])) | set(delta["removed"]))
+        else:
+            events.append({"date": day, "added": sorted(delta["added"]), "removed": sorted(delta["removed"])})
+    events.sort(key=lambda e: e["date"])
+    return sorted(by_day)
+
+
 def main():
     history = load_history()
     observed = india_today()
@@ -170,13 +283,15 @@ def main():
     for index_name, path in RECORDED.items():
         if not os.path.exists(path):
             continue
+        key = INDEX_KEYS[index_name]
+        if key in NOTICES:
+            with_notices(key, path, observed, NOTICES[key])
         frame = pd.read_csv(path)
         frame.columns = [str(c).strip() for c in frame.columns]
         sym_col = next((c for c in frame.columns if c.lower() in ("symbol", "ticker")), None)
         if not sym_col:
             continue
         current = clean(frame[sym_col].tolist())
-        key = INDEX_KEYS[index_name]
         entry = history["indices"].get(key)
         if entry is None and key in BACKFILL and "nifty_total_market" in history["indices"]:
             # First sight of an index the owner wants from an earlier date: rebuilt from that
@@ -211,7 +326,12 @@ def main():
                          "last_checked": observed, "added": added, "removed": removed}
             put_back(key, path)
             continue
-        if added or removed:
+        if (added or removed) and key in NOTICES:
+            due = index_notices.due(index_notices.load(NOTICES[key]), observed)
+            days = record_dated(entry, observed, added, removed, due)
+            if days != [observed]:
+                print(f"[MEMBERSHIP] {key}: recorded on {', '.join(days)} (each name on its NSE notice's date)")
+        elif added or removed:
             events = entry.setdefault("changes", [])
             if events and events[-1].get("date") == observed:
                 events[-1]["added"] = sorted(set(events[-1].get("added", [])) | set(added))
