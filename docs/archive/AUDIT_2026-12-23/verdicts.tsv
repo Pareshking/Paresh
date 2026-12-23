@@ -1,0 +1,118 @@
+id	verdict	final_severity	method	note
+U02-01	CONFIRMED	S1	reading: book_exposure.books keys by fill; Jan-2027 fill 2026-12-31; portfolio_page.py:797 uses > ytd_start (=2026-12-31)	one YTD row; blast radius small but wrong all of 2027
+U02-02	CONFIRMED	S2	execution: re-ran dec31_night.py; 31 Dec tradebook lacks 2026-12-01 period and 1 Dec exits; present on 1 Jan	transient 1-2 days each month-end; nothing frozen
+U02-03	CONFIRMED	S2	reading: rank_history.py:161 keys by fill month; portfolio_page MON[d.month-1] on fill dates; book_accounting whole_shares compares fill month to 2027-01 (Jan book fill 2026-12-31 misses tolerance)	(c) negligible
+U02-04	CONFIRMED	S3	reading backtester.py:2019 book_month(signal) applied to non-monthly fills; agent execution -2.28 vs -2.45	research setting only; lowered to S3 (no default/record impact)
+U02-05	CONFIRMED	S3	reading: after_tax.py:224-226 values replay at frame last row; build_backtest_reference cuts frame at first session of current month (curve end +1 session)	magnitude ~0.06-0.1 pt/yr; lowered to S3; can trip REPLAY_GAP_STOP on an ~8% day
+U02-06	CONFIRMED	S2	reading: backtester.py:1131/1209 default 2026-11-30; backtest_view, reference, after_tax keep default; frame=ever_members; page says Look-ahead Checked (backtest_view.py:1066)	owner decision: moves published Backtest figures; agent measured 12.68 vs 12.14 over 11 months
+U02-07	CONFIRMED-MODIFIED	S3	agent profile on synthetic long-file-shaped data (10.7-12.1 s); not re-measured on real long file	speed only on snapshot miss/custom run/weekly reference
+U02-08	CONFIRMED	Note	reading rebalance_calendar.py:63-65,79-80: closed month uses held sessions, so a lost 31 Dec re-derives signal 29 Dec	owner picks rule; record as accepted now
+U02-09	CONFIRMED	Note	reading backtest_export.py:222-232 says signal date; member_day reads book month's first day for monthly runs	wording only
+U02-L1	CONFIRMED	S3	reading portfolio_report.py:208 risk() slices .loc[31 Dec:]; year whose prior 31 Dec is no session drops first return (first: 2029)	cross-unit lead; tiny
+U01-01	CONFIRMED	S2	reading: pipeline_version = tag + digest of listed constants (pipeline.py:30-104); git show dcf726f (#812) changed calendar_start_positions side=left->right-1 with no pipeline.py change; agent executed: old-rule table accepted, 715/748 ranks differ	launch hotfix window risk
+U01-02	CONFIRMED	S2	reading: model_plan.py:46-50 plans from rank_df incl. carried (pipeline.py:261-277); backtester.py:1547-1553 gates on raw row, NaN fails; agent executed ABDL blanked: live buys ABDL, record CUPID	launch-relevant (30 Dec signal; Ultra Nano most exposed)
+U01-03	DUPLICATE	S2	same as U02-03(b) month_books keyed by fill month	merged into U02-03
+U01-04	CONFIRMED	S3	reading: index_universe.first_month = month+1 for a 30th/31st baseline; momentum_health.py:89 filters formation ends by it -> first formation dropped; system_momentum.py:152 comment expects November	1000's own momentum record empty a month longer
+U01-05	CONFIRMED	Note	reading: rank_history snapshots pass no legacy_start; agent executed 270/291 ranks differ at 30 Nov; no page reads them	docstring now, code before any page shows
+U01-L1	LEAD	S3	daily_sync.yml:294-295 precompute before membership put-back -> 750 table may miss symbols_fingerprint (app ranks live, slower)	not verified separately
+U01-L2	CONFIRMED	S2	part of U01-02: canonical_parity_check check 5 is 750-only and SKIPs when as_of is not latest signal (also U03 note)	folded into U01-02 fix
+U03_record-01	DUPLICATE	S2	same as U02-02 (two pending fills on 31 Dec), found independently by both reviewers	merged into U02-02; U03 rated S1 (launch day, every system)
+U03_record-02	CONFIRMED	S2	reading: update_track_record.py:417-421 only .empty check; backtester.py:1314-1316 cuts to benchmark end; :693-695 exit 0 on nothing added; agent executed bench_lag.py	launch-relevant (1-5 Jan freeze); retries daily so one-night lag only delays
+U03_record-03	CONFIRMED	S2	reading: monthly_track_record.yml:28-32 queue, :44-45 checkout@v7 no ref; resolve_rebase_conflict.sh keeps --theirs for track_record*.json and record_books.json; agent local git simulation	idempotency assumption in the workflow comment fails for stale checkout; fix ref: main
+U03_record-04	CONFIRMED	S2	reading: model_record.py:323-327 unpriced_members(..., months) with months = completed months; systems.py:197-230 loops range(months): live book's signal never checked; agent executed synthetic	launch-relevant only if a 1000 member lacks a 30 Dec close; none today
+U03_record-05	CONFIRMED	Note	agent reading; test pins behaviour; owner choice	breadth shadow first-month 15 bps switch
+U03_record-06	CONFIRMED	Note	reading: GAP_RETURNS_FROM is a backtester default (backtester.py:1211), absent from TRACK_RECORD_CONFIG/fingerprint	related to U01-01 (contract blind to code constants)
+U03_record-07	CONFIRMED	Note	agent reading; window_rule_from keyed by signal date vs other Jan rules by book month	pairs with U02-08 (unannounced 31 Dec closure)
+U03_record-08	CONFIRMED	Note	reading canonical_parity_check.py:425-429 SKIP unless published ranking as_of == latest signal	folded into U01-02 fix (extend check 5)
+U03_record-09	CONFIRMED-MODIFIED	Note	agent grep: record/ledger/ has no reader; not re-grepped by me	low
+U03_record-10	CONFIRMED	Note	agent reading: rehearse_january runs production Python, not the workflow steps (checkout/commit/replay/fail) nor a lagging benchmark	input for 24 Dec rehearsal 2
+U03_record-L1	LEAD	S2?	update_track_record honours last_month (until=); model_record.record_run_uncached has no last_month cut (grep) -> Combined's 31 Dec Portfolio may show a January book	passed to U09 rerun as focus question
+U04-01	CONFIRMED	S2	reading: daily_sync.yml:207 '|| echo ::warning'; build_extra_universe.py:155-166 'up to date' rc 0 when 30 Dec caps absent; membership_day S245 path; agent executed membership_day + data_catchup dates	launch-relevant (30 Dec); partly mitigated by the 30 Dec scheduled task
+U04-02	CONFIRMED	S2	reading: sync_screener.py:211-225 extra_symbols from EXTRA_LIST; :256-269 band_symbols skips extras; :574 collect_band(symbols+extras) -> band_check only on non-list band; S198E_PLAN:140 owner follow-up not in TODO	launch-relevant from 31 Dec; owner call; record in TODO
+U04-03	CONFIRMED	S2	reading: sync_screener.py:610-616 rc 0 after a stopped walk; screener_catchup.py:65-78 index max only; decide() returns none	low probability (0/25 runs); launch-relevant on 30 Dec
+U04-04	CONFIRMED	S2	reading: sync_former_member_prices.py fetch TAIL_DAYS filter; refused() checks only dropped names; agent executed synthetic	not launch (earliest late Apr 2027)
+U04-05	CONFIRMED	S2	reading: sync_screener.py:393,547 _drop_unsettled(frame) without now -> judged at walk end; docstring claim 'never overwritten' false per agent merge test	0/25 runs in window; one-night error
+U04-06	CONFIRMED	S3	reading: screener_catchup.decide uses only store_last vs target, no failure count	during a multi-day outvote refusal: ~52 min walk per slot
+U04-07	CONFIRMED	S3	git log: 10 of 19 daily-sync commits since 15 Dec change only data/indices_sync_meta.json timestamps (e.g. 0667d53); each commit = revision pull = full cache drop (app.py:99-130)	quick win tied to S304 page-load complaint; raise priority
+U04-08	CONFIRMED-MODIFIED	S3	agent execution only (2 frames kept, 3-4 systems); not re-run	S304 A disk copy eviction
+U04-09	CONFIRMED-MODIFIED	Note	agent reading; not re-read	upload failure skips data/ commit
+U04-L1	LEAD	S2?	measured: of 468 band-eligible (January Ultra Nano) only 170 have NSE closes in cached file; among them max 2 stragglers/day, never >=6 in 251 sessions; scaled ~5-6 possible	folded into U01-02 (case c: >5 stragglers walk the Nano ranking back to 29 Dec)
+U07-01	CONFIRMED	S2	reading: nse_web.py:49-58 PageResponse has no raise_for_status; collect_fii_dii.py:43, sync_nse_holidays.py:129, nse_backfill.py:198 call it; agent executed with mocks	fallback untested live; S137 holiday list + perishable FII/DII day at risk during an NSE block
+U07-02	CONFIRMED	S3	reading nse_web.py:86-92 sets DISPLAY=:99, never unset; agent mocks show second attempt fails	browser fallback works once per process
+U07-03	CONFIRMED	S3	reading app_pack.py:156 unpacks to tmp/<rev>, no cleanup (no rmtree/unlink)	~27 MB/day per process; whether Streamlit /tmp is RAM not checked
+U07-04	DUPLICATE	S3	same as U04-08 (disk_memo KEEP=2 across systems)	merged into U04-08
+U07-05	CONFIRMED-MODIFIED	S3	reading app_pack.py REFRESH_S 15 min + app.py:233-255 take_replaced drop; window size unmeasured	pairs with U04-07: cache-drop cluster for S304
+U07-06	CONFIRMED-MODIFIED	Note	agent synthetic listing; needs two interrupted publishes	unlikely
+U07-07	CONFIRMED-MODIFIED	Note	agent reading; keeping every app/pack version was decided; ~2 GB/yr	owner call
+U07-L1	LEAD	S3?	daily_sync.yml:274 and nse_classification.yml both write data/reference/nse_classification.csv; this-run-wins conflict policy -> monthly refresh can be lost	for U08/U06 to confirm
+U07-L3	LEAD	S3?	r2-streamlit-production-gate.yml makes app.py PR CI depend on live R2 = release equality	for U08 to confirm
+U08-01	CONFIRMED	S2	read track_record.py:200-268 (7 shadow ledgers, 5 from 2026-12, 2 from 2027-01), monthly_track_record.yml:258 git add data/track_record*.json, data_dictionary.data_files = git ls-files, test asserts both directions; DATA_DICTIONARY has only track_record_shadow.json; no workflow reruns data_dictionary.py	Launch week: first freeze of a December shadow turns PR + nightly CI red; Feb repeats for mid25/long20. Fix must allow a row before the file exists (test checks rows-without-files too).
+U08-02	ACCEPTED	S3	reviewer's Actions REST evidence (21/22 reruns data-only diffs); not re-run by me	cost only; ~210 min/fortnight
+U08-03	CONFIRMED	S3	read v1-full-validation.yml:109-111 light list (6 files, neither test), data_dictionary.py:24 OUT, test_outside_clock.py:84 reads cloudflare/clock/README.md	add both to light list + widen guard pattern
+U08-04	ACCEPTED	S3	reviewer's issue #704 evidence; not re-run	ops hygiene
+U08-05	ACCEPTED	Note	reviewer's count of main commits	procedural rule only
+U08-06	CONFIRMED	S3	= U07-L1; reviewer read daily_sync commit pathspec + resolver	one-line --main for the file
+U07-L1	DUPLICATE	-	settled by U08-06	
+U07-L3	SETTLED	Note	U08: coupling, last failure 7 Oct, 99 green since	keep as note
+U09-01	CONFIRMED-MODIFIED	S2	read model_record.record_run_uncached:219-300 (no last_month cut; freeze has until=), systems.retired:73-80 (IST calendar date), actions_page.record_end:232-235; reviewer executed synthetic S245 run	lowered from S1: shows only between the 31 Dec close landing and 00:00 IST (GitHub delays may make it empty); nothing frozen. = U03_record-L1. Fix rides with L6.
+U03_record-L1	DUPLICATE	-	settled by U09-01	
+U09-02	CONFIRMED-MODIFIED	S3	read dashboard_home_view.py:637 (status Sell only if in plan.sells; SELL row of a retired system -> green Clear beside its sell reason)	lowered: the action (no trade) is right, the badge contradicts Actions' S305 wording; live until 31 Dec
+U09-03	CONFIRMED	S2	read app.py:1125-1136 (local system=750 on fallback; address keeps the choice) and portfolio_page.py:1381 (reads system_param.current())	Portfolio runs the chosen system's record on the 750's prices under a "750 shown" banner
+U09-04	ACCEPTED	S2	reviewer executed since(); not re-run	silent stale "Since" cells beside live rows
+U09-05	CONFIRMED	S2	read portfolio_page.py:1262 int(r["Days held"]); portfolio_report.py:417-418 says a live-month row can lack an entry date (S264 C05-036)	frequency unknown; when it fires, Trade history + Systems not drawn
+U06-01	CONFIRMED-MODIFIED	S1	independent: NSE notice ind_prs03122026_1.pdf fetched 23 Dec (sha 4ec67e1a.. = ledger's): Nifty 1000 excl HINDWAREAP, incl MPIMANIPAL w.e.f. 11 Dec; our ind_nifty1000_list.csv still has HINDWAREAP, ind_ultra_nano_band.csv has MPIMANIPAL "eligible"	raised with V-01: two of the three January universes are on a list NSE's notices contradict; whether a book moves depends on ranks (not measured)
+V-01	CONFIRMED	S1	mine, from verifying U06: NSE notice ind_prs11122026.pdf (fetched 23 Dec) changes Nifty Total Market (out HEGAM, INDIAGLYCO; in DHOOTTRANS, MILKYMIST) and Nifty 1000 (out INDIAGLYCO; in MILKYMIST) w.e.f. 31 Dec. Ledger records it "mentions": false. Ran nifty1000_notices.read and parse_index_notices.sections on the PDF: {} for Nifty 1000, Total Market, Nifty 500. Cause: _HEADING accepts "16) Nifty ..." (\d{1,2}\)) but this notice letters its sections "a) ... g) Nifty 1000". Other silent replacement notices checked: ind_prs20112026 (SME only, correct)	the --check that flagged MPIMANIPAL cannot flag this one; MILKYMIST is "eligible" (23,499 Cr) in the Ultra Nano band
+U06-02	CONFIRMED-MODIFIED	S2	reviewer's evidence + V-01: January IS exposed (750 and 1000 changes effective 31 Dec, close of 30 Dec = signal night)	live book vs replayed book can differ; no gate refuses
+U06-03	ACCEPTED	S3	reviewer executed	two copies of the TM timeline; guards on nested only
+U06-04	ACCEPTED	S3	reviewer read daily_sync order	= U01-L1
+U01-L1	DUPLICATE	-	settled by U06-04	
+U06-05	ACCEPTED	Note	reviewer executed	two runs on one IST date
+U06-06	CONFIRMED	Note	ledger: ind_prs03122026.pdf title "w.e.f. December 07, 2026" stored effective 2026-09-07	effective_dates takes the first date in the text
+U06-07	ACCEPTED	S3	reviewer read	feeds L1
+U06-08	ACCEPTED	Note	reviewer counted 40/468	no NSE sector -> own cap group
+U05a_nse_prices-01	CONFIRMED	S2	read nse_prices.uncovered:420-445 (skips a correction when any non-1 factor is within 3 days, no comparison); arithmetic: TERP factor 67:267 at P=21.20: issue Rs10 -> 0.894, Rs19 -> 0.9792 (matches reviewer); notes.json has the CCAVENUE correction	no rank moves today; the prescribed notes.json route cannot fix a wrong applied factor
+U05a_nse_prices-02	CONFIRMED	S2	read sync_nse_prices.merge_sessions:229-248 (combine_first, no session-completeness check; 14-day lookback re-adds later)	launch-relevant at low probability: a missing 31 Dec (fill day) collected after a 1 Jan freeze run is struck into December for good
+U05a_nse_prices-07	CONFIRMED	S2	read corporate_actions.COMMON_ACTIONS (no 0.05; nearest 0.1, gap 0.05 > RATIO_TOLERANCE 0.04) and needs_confirmation:271-283 (F&O + not split/bonus -> kept as real); NSE file corporate_actions_recent.json lists BOSCHLTD split 10->2 and bonus 3:1 ex 23 Dec 2026	BOSCHLTD not in any stored book; reaches 30 Dec only if Screener has not restated by then (not checked)
+U05a_nse_prices-03	ACCEPTED	S3	reviewer read	long-file build fails open without BSE table / on API error
+U05a_nse_prices-04	ACCEPTED	Note	reviewer	factor edge cases, no current row
+U05a_nse_prices-05	ACCEPTED	Note	reviewer	CSV rejoin with a comma in the name
+U05a_nse_prices-06	ACCEPTED	Note	reviewer	several versions of each year's action list on R2, readers combine
+U11-01	CONFIRMED	S2	read market_questions_view.py:761 (bench cut at prices.index.max(), the frame's end, not the ranked session) vs sector_view.py:847 (S193 E: ends on the header's session); reviewer executed synthetic frames ("end of day, 31 Dec" over "Data to 30 Dec")	recurs on S265 nights; launch week
+U11-02	CONFIRMED	S2	read market_time.last_due_session:244-267 (None for a year nse_calendar does not cover) and components.data_freshness:480-488 (due None -> keeps the flat trading_days_behind > tolerance rule); reviewer executed with clock at 2 and 5 Jan	TODO S137 says only signal_day is affected: wrong. Launch week, every page.
+U11-03	CONFIRMED	S2	= U01 lead (site_notice); reviewer executed: 367/399-session members named "under 3 months of prices"	ranking_view.py:720 footnote shares the false reason
+U11-04	ACCEPTED-PLAUSIBLE	S3	reviewer checked the pickle holds src.engine.sectors_page classes; race not reproduced	lowered: S232's class of crash, third cache missed; a rerun recovers
+U11-05	CONFIRMED-MODIFIED	S3	reviewer: process-wide facts, held-back fact never cleared	lowered: Configuration only
+U11-06	ACCEPTED	S3	reviewer read app.py:1324	perf + pollutes S304's daily_history_published metric
+U11-07	ACCEPTED	S3	reviewer timed 0.37 of 1.5 s	perf
+U11-08	ACCEPTED	Note	reading only	5th key evicts a system's frames in a 4-slot cache
+U10-01	CONFIRMED	S2	same cause as U11-01 (pages date by the frame's last row, not the ranked session); reviewer executed; watchlist_lines.is_checked path (S264 C08-006 fixed Actions only)	merged into L13 cluster
+U10-02	CONFIRMED-MODIFIED	S2	premise checked by me: 8 of the 20 Nov Nano holdings (BLISSGVS KRISHANA NITINSPIN RAYMOND SETL SSWL TFCILTD WSTCSTPAPR) are on today's Nifty 1000 list, absent from the Ultra Nano band; model_plan.py:45-52 does put off-list holdings in plan.sells, so the miss is in the Watchlist/stock page's own filtering (reviewer executed)	launch: 30-31 Dec Watchlist says "does not trade any of your stocks at the 31 Dec fill" for a holding the book sells
+U10-03	CONFIRMED-MODIFIED	S3	reviewer executed	lowered: label on a ⏸ stock's last print; folded under L4
+U10-04	CONFIRMED-MODIFIED	S3	reviewer executed	lowered: inconsistency within one page
+U10-05	CONFIRMED	S2	reviewer executed both failure paths	unreadable book -> "not in the model book"; unreadable action list -> "Nothing to correct"
+U10-06	ACCEPTED	S3	reviewer executed	stored Backtest page key has no system
+U10-07	ACCEPTED	Note	reviewer	internal tags shown as indices in search
+U15-01	CONFIRMED-MODIFIED	S2	reviewer executed with only the 30 Dec Ultra Nano list entry added (10 failed / 282 passed in 5 files); not re-run by me	lowered from S1: CI only, no figure moves; launch-critical for merge-on-green. Merged into L8.
+U15-02	CONFIRMED-MODIFIED	S2	re-run by me with time-machine: tests/test_system_param.py 7 passed at 2026-12-31T23:59 IST, 3 failed at 2027-01-01T00:01 IST (retired() retires Combined)	lowered from S1 as above; merged into L8
+U15-03	ACCEPTED	S2	reviewer executed (one 2027 row in the holiday list)	sibling of S264 T01-026; merged into L8
+U15-04	ACCEPTED	S3	reviewer: e2e fixture's 12 symbols are in no list, so no model book renders	test gap
+U15-05	ACCEPTED	Note	reviewer	rehearsal 2 should run pytest under a faked 2 Jan clock; test_s303 / test_c06_010 fail at any faked time
+U05b-01	CONFIRMED	S2	read reconcile_report.complete_nse:111-123 (R2 daily closes added only for symbols NOT in the committed two-year file; no extension past its last session); the two-year file fetched today ends 2026-12-04 (541 sessions); reviewer reproduced outvote inside vs outside the file	launch: 30 Dec vote has no NSE voice for 7-30 Dec on all 750/1000 members and 170 Ultra Nano names; with U04-02 the Ultra Nano names have no NSE check at all 31 Dec until the 1 Jan append
+U05b-02	ACCEPTED	S2	reviewer measured (Saturday references end 1 Oct; 12 unverified big moves unread; long-vs-Screener 289,631 intervals 100% within 2%, 4 explained steps)	safety net stale since October
+U05b-03	ACCEPTED	S3	reviewer counted 1,471 ranked vs 1,400 fetched (35x40)	owner's call: +3 rounds ~7.5 min/week
+U05b-04	ACCEPTED	S3	reviewer reproduced	calendar-audit count read by no limit
+U05b-05	ACCEPTED	Note	reviewer reproduced	3 of 7 owner "real move" verdicts protected
+U05b-06	ACCEPTED	Note	reviewer read	S264 C10-046(b) never applied (low impact)
+U05b-07	ACCEPTED	Note	reviewer read	three checks report clean on an empty comparison
+U12-01	CONFIRMED	S2	read nsdl_fpi.yml:52-64 (schedule runs `--latest` only; archive read only on dispatch/PR via --catch-up); reviewer executed hole simulation on the committed file (Dec MTD 33,013 -> 22,587 Cr, catch-up "behind = False")	no hole yet; one-line fix
+U12-02	ACCEPTED	S3	reviewer executed pages_to_read with the real universe (670/1,065/1,276 pages on 2/9/16 Jan)	cost + load on Screener (the ranking's first price source) in the January filing window
+U12-03	ACCEPTED	Note	reviewer read	TATAMTRDVR "new" every Saturday; can turn small weeks red
+U14-01	ACCEPTED	Note	reviewer executed candidates_tax.py:38 (turnover always empty; C14-018 again)	no decision quotes it
+U14-02	ACCEPTED	Note	reviewer executed strategy_search.py:122-126 halves (C14-005 again)	one session cannot reverse S292
+U14-L1	LEAD	Note	reviewer: high90/breadth_long evidence code was never committed (session scratchpad)	the two shadows start in the December freeze with no reproducible evidence in the repo
+U13-01	CONFIRMED	S2	read portfolio_production_qa.py:270 (needs "[a-z]{3} so far") vs portfolio_page.py:1009 (S284: "" on 31 Dec, " · to the end of Jan" once a month closes); reviewer executed against calendar_html	false red on 31 Dec/1 Jan and every month-end; opens failure issues in the freeze
+U13-02	ACCEPTED	S2	reviewer executed demo page raising 3 s in judged "ok"; logs "Backtest ok (0.5s)" 9/9 runs while timed 1.8-24.5 s	QA blind to tracebacks on 8 of 11 live pages
+U13-03	ACCEPTED	S2	reviewer executed on a scratch copy (pill "31 Dec" + footer "Data to 1 Jan 2027" -> session 31 Dec 2027, 3 findings)	number audit fails Full Validation 1-5 Jan in that window; 1-line fix
+U13-04	ACCEPTED	S3	reviewer read logs ("not shown" every run, ~20 s)	R2 fallback on the live site unseen
+U13-05	ACCEPTED	Note	reviewer	live checks open only the 750
+U13-06	ACCEPTED	Note	reviewer	requirement row 5 pins drawdown dates

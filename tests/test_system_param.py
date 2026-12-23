@@ -26,10 +26,12 @@ def fake(monkeypatch):
     return make
 
 
+# The example system is the 1000, not Combined: Combined retires at 00:00 IST on 1 Jan 2027 and current() then
+# turns it into the 750 (S198 (e) D4, tested in test_s198e_pr3), which turned these tests red that night (S309, U15-02).
 def test_a_fresh_session_adopts_the_system_in_the_address(fake):
-    st = fake({"sys": "combined", "stock": "ABB"})
-    assert sp.current() == "combined"
-    assert st.session_state["cfg_system"] == "combined"
+    st = fake({"sys": "1000", "stock": "ABB"})
+    assert sp.current() == "1000"
+    assert st.session_state["cfg_system"] == "1000"
 
 
 def test_an_unknown_value_falls_back_to_the_750(fake):
@@ -39,8 +41,8 @@ def test_an_unknown_value_falls_back_to_the_750(fake):
 
 def test_the_session_wins_over_the_address_once_chosen(fake):
     st = fake({"sys": "nano"})
-    st.session_state["cfg_system"] = "combined"
-    assert sp.current() == "combined"
+    st.session_state["cfg_system"] = "1000"
+    assert sp.current() == "1000"
 
 
 def test_stock_links_carry_a_non_default_system_only(fake):
@@ -53,11 +55,11 @@ def test_stock_links_carry_a_non_default_system_only(fake):
 
 def test_sync_and_back_keep_only_the_system(fake):
     st = fake({"stock": "ABB"})
-    st.session_state["cfg_system"] = "combined"
-    sp.sync_url("combined")
-    assert st.query_params == {"stock": "ABB", "sys": "combined"}
+    st.session_state["cfg_system"] = "1000"
+    sp.sync_url("1000")
+    assert st.query_params == {"stock": "ABB", "sys": "1000"}
     sp.keep_system_only()
-    assert st.query_params == {"sys": "combined"}
+    assert st.query_params == {"sys": "1000"}
     st.session_state["cfg_system"] = "750"
     sp.sync_url("750")
     assert "sys" not in st.query_params

@@ -110,7 +110,28 @@ def test_every_committed_data_file_has_a_row_and_every_row_a_file():
     fix = ("rerun `python scripts/data_dictionary.py` from a clone with 60 days of history "
            "(git fetch --shallow-since=<a date 70 days back> origin main) and commit docs/DATA_DICTIONARY.md")
     assert not files - listed, f"no row for {sorted(files - listed)}: {fix}"
-    assert not listed - files, f"a row for a file that is gone: {sorted(listed - files)}: {fix}"
+    # A shadow ledger the freeze has not written yet keeps its row (S309, U08-01): the night the freeze commits it,
+    # this test stays green.
+    gone = listed - files - set(dd.due_files())
+    assert not gone, f"a row for a file that is gone: {sorted(gone)}: {fix}"
+
+
+def test_every_shadow_ledger_has_a_row_before_the_freeze_writes_it():
+    """S309 (U08-01): the 1-5 Jan 2027 freeze commits five new shadow ledgers and February's two more; with no row
+    for them, every CI run was red from that night. A shadow added to track_record.SHADOWS needs its row now."""
+    due = set(dd.due_files())
+    assert "data/track_record_shadow_high90.json" in due and "data/track_record_shadow_mid25.json" in due
+    missing = due - dd.listed_files()
+    assert not missing, f"no row for {sorted(missing)}: rerun `python scripts/data_dictionary.py`"
+
+
+def test_a_ledger_not_written_yet_gets_a_row_naming_its_first_freeze():
+    rows = dd.due_rows(set())
+    row = next(r for r in rows if "track_record_shadow_mid25.json" in r)
+    assert row == ("| `data/track_record_shadow_mid25.json` | not yet written |  |  | monthly_track_record, first in "
+                   "the freeze of Feb 2027 (its first month, Jan 2027) |")
+    assert dd.listed_files(row + "\n") == {"data/track_record_shadow_mid25.json"}
+    assert not any("mid25" in r for r in dd.due_rows({"data/track_record_shadow_mid25.json"}))
 
 
 def test_the_listing_reads_the_dictionarys_rows():

@@ -5,6 +5,7 @@ import pathlib
 import sys
 
 import pandas as pd
+import pytest
 
 from src.engine import extra_universe as xu
 from src.engine import nifty1000_backfill as nb
@@ -13,6 +14,15 @@ from src.engine.extra_universe import SYSTEM_1000, SYSTEM_COMBINED, SYSTEM_NANO
 from src.loaders import extra_universe_loader as xl
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+
+
+@pytest.fixture(autouse=True)
+def _nano_words_before_the_switch(monkeypatch):
+    """These tests pin Nano's words before the Ultra Nano switch. The pages take them from the committed list's rule
+    (extra_universe_loader.list_rule), which the 30 Dec 2026 sync switches by data, so these tests went red that night
+    (S309, U15-01). The words after the switch are tested through test_s198e_pr3's `rule` fixture."""
+    from src.loaders import extra_universe_loader as xl
+    monkeypatch.setattr(xl, "list_rule", lambda path=None: "")
 
 
 def _rows(syms, tag="", industry="Financial Services"):

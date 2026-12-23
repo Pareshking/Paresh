@@ -7,6 +7,7 @@ ranked, and the shared table drawing all of it without changing the Screener's.
 from __future__ import annotations
 
 import pandas as pd
+import pytest
 
 from src.engine.actions import plan_rebalance
 from src.engine.track_record import TRACK_RECORD_CONFIG
@@ -15,6 +16,15 @@ from src.ui import watchlist_lines as wl
 from src.ui.views.ranking_view import with_book_columns
 
 LN = wl.Lines(buy=2, keep=4, high_gap=20)
+
+
+@pytest.fixture(autouse=True)
+def _nano_words_before_the_switch(monkeypatch):
+    """These tests pin Nano's words before the Ultra Nano switch. The pages take them from the committed list's rule
+    (extra_universe_loader.list_rule), which the 30 Dec 2026 sync switches by data, so these tests went red that night
+    (S309, U15-01). The words after the switch are tested through test_s198e_pr3's `rule` fixture."""
+    from src.loaders import extra_universe_loader as xl
+    monkeypatch.setattr(xl, "list_rule", lambda path=None: "")
 
 
 def _ranking(n: int = 9, fail=(3, 7)) -> pd.DataFrame:

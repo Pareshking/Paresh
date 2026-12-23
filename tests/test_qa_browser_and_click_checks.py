@@ -411,3 +411,60 @@ def test_main_fails_when_the_browser_saw_no_websocket(monkeypatch, tmp_path):
     code, report = _run_main(monkeypatch, tmp_path, [e for e in LIVE_EVENTS if e is not WS])
     assert code == 1
     assert [f["kind"] for f in report["failures"]] == ["QA"]
+
+
+# ── S309 (U13-02): each timed page is read for errors once its run has ended ─────────────────────────────────────
+
+class _Frame:
+    def __init__(self, body: str, exceptions: int = 0):
+        self.body, self.exceptions = body, exceptions
+
+    def locator(self, sel):
+        if sel == "body":
+            return types.SimpleNamespace(inner_text=lambda timeout=None: self.body)
+        return types.SimpleNamespace(count=lambda: self.exceptions if "stException" in sel else 0)
+
+
+def _timed_pages(monkeypatch, frames: dict, read=None):
+    """measure_page_loads over fake pages: `frames` maps a page's path to the frame its run leaves."""
+    monkeypatch.setattr(qa, "PAGE_ERRORS", {})      # module state: kept from leaking into other tests
+    opened = {}
+
+    def new_page():
+        page = types.SimpleNamespace(goto=lambda url, **k: opened.update(page=url))
+        return page
+
+    ctx = types.SimpleNamespace(new_page=new_page, close=lambda: None)
+    browser = types.SimpleNamespace(new_context=lambda **_: ctx)
+    monkeypatch.setattr(qa, "time_to_idle", lambda page, t0, why=None: 1.0)
+    monkeypatch.setattr(qa, "read_telemetry", lambda page: {})
+    monkeypatch.setattr(qa, "app_frame", read or (lambda page: frames.get(opened["page"].rsplit("/", 1)[-1], _Frame("ok"))))
+    return qa.measure_page_loads(browser, "https://x/~/+/")
+
+
+def test_a_page_that_raises_after_the_click_is_caught_once_its_run_ends(monkeypatch):
+    """The walk read Backtest "ok (0.5s)" in all 9 runs of 17-22 Dec while its run took 1.8-24.5 s; a page raising 3 s
+    in was judged ok. Each timed page is now read when its run is over."""
+    times = _timed_pages(monkeypatch, {"backtest": _Frame("Backtest\nTraceback (most recent call last)"),
+                                       "actions": _Frame("Actions", exceptions=1)})
+    assert qa.PAGE_ERRORS == {"Backtest": ["Traceback"], "Actions": ["stException"]}
+    assert times["Backtest"] == 1.0 and times["Actions"] == 1.0      # the timing stands
+
+
+def test_a_failed_read_keeps_the_timing_and_fails_nothing(monkeypatch):
+    def boom(page):
+        raise TimeoutError("body")
+    times = _timed_pages(monkeypatch, {}, read=boom)
+    assert qa.PAGE_ERRORS == {} and set(times.values()) == {1.0} and qa.PAGE_TIME_WHY == {}
+
+
+def test_main_fails_on_a_page_error_found_after_its_run(monkeypatch, tmp_path):
+    monkeypatch.setattr(qa, "PAGE_ERRORS", {})
+
+    def timed(browser, base):
+        qa.PAGE_ERRORS.clear()
+        qa.PAGE_ERRORS["Market"] = ["KeyError:"]
+        return {}
+    code, report = _run_main(monkeypatch, tmp_path, LIVE_EVENTS, measure_page_loads=timed)
+    assert code != 0
+    assert any("Market: runtime error tokens ['KeyError:'] once its run had ended" in str(f) for f in report["failures"])

@@ -1,0 +1,10 @@
+app.py
+src/ui/dash_charts.py
+src/ui/views/actions_page.py
+src/ui/views/actions_view.py
+src/ui/views/dashboard_home_view.py
+src/ui/views/portfolio_page.py
+src/ui/views/portfolio_view.py
+src/ui/views/qualified_view.py
+src/ui/views/track_record_view.py
+static/dash_charts.js

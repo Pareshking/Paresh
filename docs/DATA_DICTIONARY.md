@@ -89,3 +89,10 @@ change, from a clone with that history; do not edit by hand. What each dataset m
 | `data/track_record_combined.json` | 5 keys | schema_version, inception, benchmark, months, price_basis |  | monthly_track_record |
 | `data/track_record_nano.json` | 5 keys | schema_version, inception, benchmark, months, price_basis |  | monthly_track_record |
 | `data/track_record_shadow.json` | 5 keys | schema_version, inception, benchmark, months, price_basis |  | monthly_track_record |
+| `data/track_record_shadow_breadth_long.json` | not yet written |  |  | monthly_track_record, first in the freeze of Jan 2027 (its first month, Dec 2026) |
+| `data/track_record_shadow_high90.json` | not yet written |  |  | monthly_track_record, first in the freeze of Jan 2027 (its first month, Dec 2026) |
+| `data/track_record_shadow_long20.json` | not yet written |  |  | monthly_track_record, first in the freeze of Feb 2027 (its first month, Jan 2027) |
+| `data/track_record_shadow_loose_exit.json` | not yet written |  |  | monthly_track_record, first in the freeze of Jan 2027 (its first month, Dec 2026) |
+| `data/track_record_shadow_loose_exit_skip5.json` | not yet written |  |  | monthly_track_record, first in the freeze of Jan 2027 (its first month, Dec 2026) |
+| `data/track_record_shadow_mid25.json` | not yet written |  |  | monthly_track_record, first in the freeze of Feb 2027 (its first month, Jan 2027) |
+| `data/track_record_shadow_skip5.json` | not yet written |  |  | monthly_track_record, first in the freeze of Jan 2027 (its first month, Dec 2026) |

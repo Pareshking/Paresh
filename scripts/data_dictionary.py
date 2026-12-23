@@ -201,6 +201,28 @@ def listed_files(text: str | None = None) -> set[str]:
     return set(re.findall(r"^\| `(data/[^`]+)` \|", text, re.M))
 
 
+def due_files() -> dict[str, str]:
+    """{path: writer note} for each shadow book's ledger, listed before the freeze first writes it (S309, U08-01).
+
+    The freeze commits a shadow's ledger (`git add data/track_record*.json`) the night it first closes the shadow's
+    first month. Until the dictionary had a row for it, every CI run was red from that night: the five December shadows
+    in the 1-5 Jan 2027 freeze, mid25 and long20 in February's (precedent: 6 Dec, #815)."""
+    from src.engine.track_record import SHADOWS
+
+    out = {}
+    for shadow in SHADOWS.values():
+        rel = Path(shadow.ledger_path).resolve().relative_to(ROOT).as_posix()
+        out[rel] = (f"monthly_track_record, first in the freeze of {(shadow.inception + 1).strftime('%b %Y')} "
+                    f"(its first month, {shadow.inception.strftime('%b %Y')})")
+    return out
+
+
+def due_rows(have: set[str]) -> list[str]:
+    """The dictionary's rows for the ledgers `due_files` names that are not committed yet."""
+    return [f"| `{rel}` | not yet written |  |  | {note} |" for rel, note in sorted(due_files().items())
+            if rel not in have]
+
+
 def main() -> None:
     table = writers()
     if not history_covers_window():
@@ -224,6 +246,7 @@ def main() -> None:
         rel = p.relative_to(ROOT).as_posix()
         rows, cols, span = describe(p)
         lines.append(f"| `{rel}` | {rows} | {cols.replace('|', '/')} | {span} | {writer_of(rel, table)} |")
+    lines += due_rows({p.relative_to(ROOT).as_posix() for p in files})
     OUT.write_text("\n".join(lines) + "\n")
     print(f"{OUT.relative_to(ROOT)}: {len(files)} files")
 

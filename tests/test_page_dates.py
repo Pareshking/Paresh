@@ -316,3 +316,18 @@ def test_the_guides_window_rule_period_is_not_a_data_end_from_january():
     assert on_guide["findings"] == [] and [a["todo"] for a in on_guide["allowed"]] == ["S211"]
     assert [f["shown"] for f in on_dash["findings"]] == ["to December 2026"]
     assert [f["shown"] for f in plain["findings"]] == ["to December 2026"]
+
+
+@needs_node
+def test_a_footer_a_session_ahead_across_the_year_keeps_the_pills_year():
+    """S309 (U13-03): the Indices footer is dated by NSE's index file, which lands a session before the prices. "closes
+    of 31 Dec" with "Data to 1 Jan 2027" was read as 31 Dec 2027, and every 2027 end on the page failed the audit."""
+    turn = {"url": "http://x/indices", "today": "2027-01-02",
+            "raw": "Indices\nPrices · closes of 31 Dec\nLatest · 1 Jan 2027\nData to 1 Jan 2027 · NSE"}
+    back = {"url": "http://x/", "today": "2027-01-02",
+            "raw": "Dashboard\nPrices · closes of 1 Jan\nData to 31 Dec 2026 · NSE"}
+    same = {"url": "http://x/", "today": "2026-11-21", "raw": "Dashboard\nPrices · closes of 20 Nov\nData to 20 Nov 2026 · NSE"}
+    turn_r, back_r, same_r = _judge([turn, back, same])
+    assert turn_r["session"] == "2026-12-31" and turn_r["findings"] == []
+    assert back_r["session"] == "2027-01-01"
+    assert same_r["session"] == "2026-11-20" and same_r["findings"] == []

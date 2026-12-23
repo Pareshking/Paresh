@@ -29,6 +29,15 @@ UNIS = {"750": sl.Universe("750", 750), "1000": sl.Universe("1000", 1000),
         "nano": sl.Universe("> ₹2,000 Cr list", 1912)}
 
 
+@pytest.fixture(autouse=True)
+def _nano_words_before_the_switch(monkeypatch):
+    """These tests pin Nano's words before the Ultra Nano switch. The pages take them from the committed list's rule
+    (extra_universe_loader.list_rule), which the 30 Dec 2026 sync switches by data, so these tests went red that night
+    (S309, U15-01). The words after the switch are tested through test_s198e_pr3's `rule` fixture."""
+    from src.loaders import extra_universe_loader as xl
+    monkeypatch.setattr(xl, "list_rule", lambda path=None: "")
+
+
 def _text(html: str) -> str:
     return re.sub(r"\s+", " ", _html.unescape(re.sub(r"<[^>]+>", "", html))).strip()
 
