@@ -139,7 +139,7 @@ def _replace(write, path: Path) -> None:
     os.replace(tmp, path)
 
 
-def main(argv: list[str] | None = None) -> int:
+def build(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--force", action="store_true")
@@ -230,6 +230,62 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  joined {len(joined)}: {', '.join(joined[:40])}")
         print(f"  left {len(left)}: {', '.join(left[:40])}")
     return 0
+
+
+# The daily sync's exit code for "the list this month's book is ranked on is missing" (S309, L3): kept apart from 1
+# (a refusal the job may wait out), because the book is ranked that night.
+LIST_MISSING = 2
+
+
+def due_signal_day(now=None):
+    """The signal session whose list should have been built by `now` (IST), or None (S309, L3).
+
+    From the January 2027 book (S245) the list is built from the month's second-last session, the evening it signals
+    the next book, once that session's closes are downloadable (22:30 IST). Before that rule, None: the month-end
+    list may wait for the 1st, as it always did."""
+    import pandas as pd
+
+    from src.core.market_time import ist_now, session_is_downloadable
+    from src.engine import rebalance_calendar as rc
+
+    now = now or ist_now()
+    month = pd.Period(pd.Timestamp(now.date()), "M")
+    for m in (month, month - 1):
+        if not rc.last_session_fill(m + 1):
+            continue
+        sessions = rc._calendar_sessions(m)
+        if len(sessions) < 2:
+            continue
+        sig = sessions[-2]
+        if sig.date() <= now.date() and session_is_downloadable(sig.date(), now=now):
+            return sig.date()
+    return None
+
+
+def list_missing(months: dict, now=None):
+    """The due signal session when the history holds no list for it, else None."""
+    due = due_signal_day(now)
+    return due if due is not None and due.isoformat() not in months else None
+
+
+def main(argv: list[str] | None = None) -> int:
+    """`build`, then LIST_MISSING when the list the next book is ranked on is still not in the history (S309, L3).
+
+    Market caps for the signal session not on R2 yet read "up to date" with the month before's list (exit 0), and the
+    build's own refusals were turned into warnings by the workflow: January's Ultra Nano Cap book could be ranked on
+    November's list, built under the old > ₹2,000 Cr rule, on a green run."""
+    try:
+        rc = build(argv)
+    except Exception as exc:  # noqa: BLE001 -- the missing list is still said below; the job reads the exit code
+        print(f"::warning::NANOCAP build failed: {type(exc).__name__}: {exc}")
+        rc = 1
+    history = json.loads(HISTORY_PATH.read_text()) if HISTORY_PATH.exists() else {"months": {}}
+    missing = list_missing(history.get("months") or {})
+    if missing is not None:
+        print(f"::error::NANOCAP no list for the {missing:%d %b %Y} signal session: the next book would be ranked on "
+              f"the list before it (build exit {rc})")
+        return LIST_MISSING
+    return rc
 
 
 if __name__ == "__main__":

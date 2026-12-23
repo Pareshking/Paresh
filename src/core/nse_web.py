@@ -47,12 +47,30 @@ def browser_fallback_on() -> bool:
 
 
 class PageResponse:
-    """What a page's own fetch answered, shaped like the parts of requests.Response the callers read."""
+    """What a page's own fetch answered, shaped like the parts of requests.Response the callers read.
+
+    `ok`, `reason` and `raise_for_status` too (S309, L7): collect_fii_dii, sync_nse_holidays and nse_backfill call
+    `raise_for_status()`, so the fallback's first success raised AttributeError in each, the day NSE refused the
+    plain requests (as on 3-4 Dec): that day's FII/DII figures, which NSE keeps only until the next, and NSE's 2027
+    holiday list (S137) were lost to it."""
 
     def __init__(self, status_code: int, text: str, url: str = ""):
         self.status_code, self.text, self.url = status_code, text, url
         self.content = text.encode("utf-8")
         self.headers: dict[str, str] = {}
+        self.reason = "OK" if 200 <= status_code < 400 else f"HTTP {status_code}"
+
+    @property
+    def ok(self) -> bool:
+        return self.status_code < 400
+
+    def raise_for_status(self) -> None:
+        """As requests.Response does: an HTTPError for a 4xx or 5xx answer, with this response attached."""
+        if not self.ok:
+            import requests
+
+            kind = "Client" if self.status_code < 500 else "Server"
+            raise requests.HTTPError(f"{self.status_code} {kind} Error for url: {self.url}", response=self)
 
     def json(self):
         return json.loads(self.text)

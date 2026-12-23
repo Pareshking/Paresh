@@ -209,3 +209,41 @@ def test_no_headless_browser_is_ever_launched():
     import inspect
     src = inspect.getsource(nse_web)
     assert "headless=False" in src and "headless=True" not in src and 'channel="chrome"' in src
+
+
+# ── S309 (L7): the page's answer is read as the callers read a requests.Response ──────────────────────────────────
+
+def test_the_page_answer_passes_raise_for_status_and_a_refusal_raises_httperror():
+    import requests
+
+    ok = nse_web.PageResponse(200, '[{"category": "DII"}]', "https://www.nseindia.in/api/x")
+    assert ok.ok and ok.reason == "OK"
+    ok.raise_for_status()                                                  # AttributeError before S309
+    bad = nse_web.PageResponse(403, "Access Denied", "https://www.nseindia.in/api/x")
+    assert not bad.ok
+    with pytest.raises(requests.HTTPError) as err:
+        bad.raise_for_status()
+    assert err.value.response is bad and "403 Client Error" in str(err.value)
+
+
+def test_the_fallbacks_success_reaches_every_caller_that_checks_status(on, monkeypatch):
+    """collect_fii_dii, sync_nse_holidays and nse_backfill each call r.raise_for_status() then r.json(): the first
+    success of the browser fallback raised AttributeError in all three."""
+    from scripts import collect_fii_dii, sync_nse_holidays
+
+    real = nse_web.get
+
+    def via_browser(api_path, page=None, **kw):
+        body = {"FO": [{"tradingDate": "26-Jan-2027"}]} if "holiday" in api_path else [{"category": "DII"}]
+        launcher = _launcher(FakePage(body=json.dumps(body)))
+        refused = {f"{h}{p}": 403 for h in nse_web.WWW_HOSTS for p in (page, api_path)}     # each caller's own paths
+        return real(api_path, page=page, params=kw.get("params"), factory=_factory(refused),
+                    launcher=launcher, impersonate=NO_CURL)
+
+    monkeypatch.setattr(nse_web, "get", via_browser)
+    assert collect_fii_dii.fetch() == [{"category": "DII"}]
+    assert sync_nse_holidays.fetch() == {"FO": [{"tradingDate": "26-Jan-2027"}]}
+    r, _ = via_browser("/api/historical/indicesHistory", page="/p")
+    assert isinstance(r, nse_web.PageResponse)
+    r.raise_for_status()
+    assert r.json() == [{"category": "DII"}]

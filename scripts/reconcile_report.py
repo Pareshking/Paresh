@@ -100,6 +100,38 @@ def load_actions(path: Path | None, r2_actions: pd.DataFrame | None) -> pd.DataF
     return both.drop_duplicates(["symbol", "ex_date", "purpose"])
 
 
+def extend_past_file(nse: pd.DataFrame, raw: pd.DataFrame, actions: pd.DataFrame, symbols, end) -> pd.DataFrame:
+    """The committed NSE closes, carried past their last session with R2's daily closes (S309, L15).
+
+    The committed two-year file is extended on the 1st to 5th of each month, so for every stock it holds (all of the
+    750 and the Nifty 1000) NSE stopped voting there: from the 6th Screener could not be outvoted on them, and on
+    the 30 Dec signal night NSE was absent for 7-30 Dec. R2's closes, adjusted as for the other stocks, are scaled to
+    meet each stock's last committed close; the vote reads daily moves, so a split inside the window stays a split."""
+    from src.loaders import nse_prices
+
+    last = pd.Timestamp(nse.index.max())
+    end = pd.Timestamp(end)
+    newer = raw.index[(raw.index > last) & (raw.index <= end)]
+    symbols = [s for s in symbols if s in raw.columns]
+    if not len(newer) or not symbols:
+        return nse
+    ext, _report = nse_prices.adjusted_close(raw, actions, symbols)
+    ext.index = pd.to_datetime(ext.index)
+    ext = ext.astype(float)
+    tail = {}
+    for sym in symbols:
+        if sym not in ext.columns:
+            continue
+        joined = nse[sym].last_valid_index()
+        if joined is None or joined not in ext.index or not ext.loc[joined, sym] > 0:
+            continue                                   # no common close to meet on: left as it was
+        scale = float(nse.loc[joined, sym]) / float(ext.loc[joined, sym])
+        tail[sym] = ext.loc[newer, sym] * scale
+    if not tail:
+        return nse
+    return pd.concat([nse, pd.DataFrame(tail, index=newer)]).sort_index()
+
+
 def complete_nse(nse: pd.DataFrame | None, symbols, r2_prices: pd.DataFrame | None,
                  actions: pd.DataFrame | None, start, end) -> pd.DataFrame | None:
     """NSE's closes for every stock: the committed set, then R2's raw daily files,
@@ -110,13 +142,17 @@ def complete_nse(nse: pd.DataFrame | None, symbols, r2_prices: pd.DataFrame | No
     """
     have = set(nse.columns) if nse is not None else set()
     missing = [s for s in symbols if s not in have]
-    if not missing or r2_prices is None or r2_prices.empty:
+    if r2_prices is None or r2_prices.empty:
         return nse
     from src.loaders import nse_adjusted, nse_prices
 
     raw = nse_adjusted.wide(r2_prices)["close"]
     raw.index = pd.DatetimeIndex(raw.index)
     acts = actions if actions is not None else pd.DataFrame(columns=nse_prices.ACTION_COLS)
+    if nse is not None and not nse.empty:
+        nse = extend_past_file(nse, raw, acts, [s for s in symbols if s in have], end)
+    if not missing:
+        return nse
     extra, _report = nse_prices.adjusted_close(raw, acts, missing)
     extra.index = pd.to_datetime(extra.index)
     extra = extra.loc[start:end].astype(float)

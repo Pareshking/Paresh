@@ -281,3 +281,33 @@ def test_a_session_no_source_dealt_in_keeps_ss_level_after_it():
     assert list(got.index) == [days[0], days[1], days[3], days[4]]
     assert np.allclose(got.values, [100.0, 110.0, 121.0, 133.1])
     assert np.allclose(res.close["Y"].values, y.values)
+
+
+def test_a_stock_the_committed_file_holds_is_judged_after_the_file_ends():
+    """S309 (L15, U05b-01): the two-year file is extended on the 1st to 5th, so on a stock it holds NSE stopped voting
+    at its last session and a Screener fault after it could not be outvoted. R2's closes now carry it on, scaled to
+    meet the file, so a split inside the window stays a split."""
+    from scripts.reconcile_report import complete_nse
+
+    days = DAYS[:10]
+    raw_a = [100.0, 101, 102, 103, 104, 105, 106, 53.5, 54, 54.5]          # 1:2 split on days[7]
+    rows = [{"date": d, "mkt": "N", "series": "EQ", "symbol": s, "close": c, "prev_close": c, "high": c, "low": c,
+             "volume": 1.0, "value": c}
+            for s, closes in (("A", raw_a), ("B", [50.0 + i for i in range(10)])) for d, c in zip(days, closes)]
+    split = pd.DataFrame([{"symbol": "A", "series": "EQ", "kind": "split", "ex_date": days[7],
+                           "purpose": "FACE VALUE SPLIT FROM RS 10 TO RS 5", "price_factor": 0.5}])
+    committed = pd.DataFrame({"A": raw_a[:5], "B": [50.0 + i for i in range(5)]}, index=days[:5])   # to the 5th
+    nse = complete_nse(committed, ["A", "B"], pd.DataFrame(rows), split, days[0], days[-1])
+    assert nse.index[-1] == days[-1] and nse.loc[days[:5], "A"].tolist() == raw_a[:5]   # the file stands as it was
+    moves = nse["A"].pct_change()
+    assert moves.loc[days[7]] == pytest.approx(53.5 / 53 - 1)                # the split is not a -50% day
+    # SS and Screener on the adjusted basis; Screener alone is wrong on days[8], after the file's end.
+    adjusted = pd.Series([c * (0.5 if i < 7 else 1.0) for i, c in enumerate(raw_a)], index=days)
+    ss = pd.DataFrame({"A": adjusted, "B": nse["B"]})
+    screener = ss.copy()
+    screener.loc[days[8], "A"] *= 1.2
+    res = rc.reconcile(ss, screener, nse, split)
+    assert rc.outvoted_names(res.votes, "screener") == ["A"]
+    # Before S309 NSE stopped at days[4] for A: the same fault had no majority against it.
+    before = rc.reconcile(ss, screener, committed, split)
+    assert rc.outvoted_names(before.votes, "screener") == []

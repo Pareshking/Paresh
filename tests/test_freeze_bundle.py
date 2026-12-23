@@ -246,7 +246,8 @@ def test_the_monthly_workflow_replays_what_it_froze_after_the_commit():
     step = steps[replay[0]]
     assert "--frozen-since" in step["run"]
     assert replay[0] > names.index("Commit the ledger")
-    assert "github.sha" in step["env"]["REPLAY_SINCE"]
+    # The commit this run started from (S309, L2), not github.sha: a queued run's trigger commit can be older.
+    assert "env.CHECKED_OUT" in step["env"]["REPLAY_SINCE"]
     assert {"R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_ENDPOINT",
             "R2_BUCKET"} <= set(step["env"])
     replay_line = next(ln for ln in step["run"].splitlines() if "replay_frozen_month.py" in ln)

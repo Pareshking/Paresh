@@ -324,7 +324,10 @@ def record_run_uncached(adj_close: pd.DataFrame, benchmark_close: pd.Series | No
         # The Nifty 1000's live book is formed at each signal close from the members we
         # hold a close for; the freeze refuses a month with a gap, the page names them (S175).
         result = dict(result)
-        result["unpriced"] = unpriced_members(prices, membership, start, months)
+        # `months` counts completed months, which the freeze already checks; the two after them are the book held now
+        # and, from its signal session (S245: the month's second-last), the next one. Without them the note never
+        # named the live book's gap (S309, L5); a book whose signal session is not on file yet is skipped.
+        result["unpriced"] = unpriced_members(prices, membership, start, months + 2)
 
     # The backtest is the canonical accounting engine and already receives
     # history_start above. Keep this adapter boundary defensive as well: a
