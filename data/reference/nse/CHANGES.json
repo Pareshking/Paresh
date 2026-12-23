@@ -1,46 +1,48 @@
 {
- "fetched_at_utc": "2026-12-22T09:35:13+00:00",
+ "fetched_at_utc": "2026-12-23T09:07:54+00:00",
  "new": {
   "symbolchange.csv": [],
   "namechange.csv": [],
-  "equity_l.csv": [],
+  "equity_l.csv": [
+   {
+    "SYMBOL": "SILLVERTON",
+    "NAME OF COMPANY": "Sillverton Industries Limited",
+    "SERIES": "EQ",
+    "DATE OF LISTING": "23-DEC-2026",
+    "PAID UP VALUE": "5",
+    "MARKET LOT": "1",
+    "ISIN NUMBER": "INE1C2101020",
+    "FACE VALUE": "5"
+   },
+   {
+    "SYMBOL": "SVATANTRA",
+    "NAME OF COMPANY": "Svatantra Microfin Limited",
+    "SERIES": "EQ",
+    "DATE OF LISTING": "23-DEC-2026",
+    "PAID UP VALUE": "10",
+    "MARKET LOT": "1",
+    "ISIN NUMBER": "INE00MX01016",
+    "FACE VALUE": "10"
+   }
+  ],
   "corporate_actions": [
    {
     "bcEndDate": "-",
     "bcStartDate": "-",
     "caBroadcastDate": null,
-    "comp": "Shivalik Bimetal Controls Limited",
-    "exDate": "24-Dec-2026",
-    "faceVal": "2",
+    "comp": "GOVERNMENT OF INDIA",
+    "exDate": "30-Dec-2026",
+    "faceVal": "100",
     "ind": "-",
-    "isin": "INE386D01027",
+    "isin": "IN0020120062",
     "ndEndDate": "-",
     "ndStartDate": "-",
-    "recDate": "24-Dec-2026",
-    "series": "EQ",
-    "subject": "Bonus 2:1",
-    "symbol": "SBCL"
+    "recDate": "30-Dec-2026",
+    "series": "GS",
+    "subject": "Interest Payment",
+    "symbol": "83GS2042"
    }
   ]
  },
- "touching_members": {
-  "corporate_actions": [
-   {
-    "bcEndDate": "-",
-    "bcStartDate": "-",
-    "caBroadcastDate": null,
-    "comp": "Shivalik Bimetal Controls Limited",
-    "exDate": "24-Dec-2026",
-    "faceVal": "2",
-    "ind": "-",
-    "isin": "INE386D01027",
-    "ndEndDate": "-",
-    "ndStartDate": "-",
-    "recDate": "24-Dec-2026",
-    "series": "EQ",
-    "subject": "Bonus 2:1",
-    "symbol": "SBCL"
-   }
-  ]
- }
+ "touching_members": {}
 }
