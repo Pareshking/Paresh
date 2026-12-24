@@ -20,11 +20,17 @@ Checks, new against old:
   it holds at least as many sessions, and symbols to within SYMBOL_SLACK;
   the raw pack holds at least as many rows and sessions;
   the value file holds as many sessions and symbols, the actions pack as many rows.
+
+With --require-bse (the nightly build, S310 F22), the build's report must also say it read BSE's
+table: the gaps NSE's files leave are filled from it (src/loaders/bse_fill.py), and a failed
+download left them empty in a file of the same shape, which the nightly, running no audit,
+published. The night keeps the published file instead.
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -35,6 +41,21 @@ CLOSE, PACK = "nse_long_close.parquet", "nse_raw_pack.parquet"
 VALUE, ACTIONS = "nse_long_value.parquet", "nse_actions_pack.parquet"
 REQUIRED_OLD = (CLOSE, PACK, VALUE, ACTIONS)
 SYMBOL_SLACK = 0.01          # a few symbols may leave when a rename is joined
+REPORT = "nse_long_report.json"
+BSE_READ = "BSE table read"  # bse_fill.summary's status when the build read BSE's table
+
+
+def bse_problem(new: Path) -> str | None:
+    """Why the build in `new` did not fill NSE's gaps from BSE's table, or None when it did."""
+    try:
+        status = (json.loads((new / REPORT).read_text(encoding="utf-8")).get("bse_fill") or {}).get("status")
+    except (OSError, ValueError, AttributeError) as exc:
+        return (f"the build report {new / REPORT} could not be read ({type(exc).__name__}), so whether BSE's "
+                "table filled NSE's gaps is unknown")
+    if status != BSE_READ:
+        return (f"the build did not read BSE's table (report: {status!r}): the NSE-only gaps it fills would be "
+                "empty, so yesterday's long file stays live")
+    return None
 
 
 def close_shape(path: Path) -> dict:
@@ -48,8 +69,10 @@ def pack_shape(path: Path) -> dict:
     return {"rows": rows, "sessions": int(pd.to_datetime(dates).nunique())}
 
 
-def problems(new: Path, old: Path, first_build: bool = False) -> list[str]:
+def problems(new: Path, old: Path, first_build: bool = False, require_bse: bool = False) -> list[str]:
     out = []
+    if require_bse and (why := bse_problem(new)):
+        out.append(why)
     if not first_build:
         for name in REQUIRED_OLD:
             if not (old / name).exists():
@@ -95,8 +118,10 @@ def main(argv=None) -> int:
     ap.add_argument("--old", type=Path, required=True)
     ap.add_argument("--first-build", action="store_true",
                     help="nothing is published yet, so a file missing from --old is expected")
+    ap.add_argument("--require-bse", action="store_true",
+                    help="refuse a build whose report says it did not read BSE's table (the nightly build)")
     args = ap.parse_args(argv)
-    found = problems(args.new, args.old, first_build=args.first_build)
+    found = problems(args.new, args.old, first_build=args.first_build, require_bse=args.require_bse)
     for p in found:
         print(f"::error::{p}; not published")
     if not found:

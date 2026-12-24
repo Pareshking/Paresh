@@ -99,6 +99,49 @@ def classify_ratio(ratio: float) -> tuple[str, float | None]:
 EXACT_KINDS: tuple[str, ...] = ("split", "bonus", "consolidation")
 
 
+def _exact_actions(actions: pd.DataFrame | None, symbols: pd.Index) -> pd.DataFrame | None:
+    """NSE's split, bonus and consolidation rows for `symbols` with a date and a factor, or None."""
+    if actions is None or len(actions) == 0 or not {"symbol", "kind", "ex_date", "price_factor"} <= set(actions.columns):
+        return None
+    acts = actions[actions["kind"].isin(EXACT_KINDS) & actions["symbol"].isin(symbols)].copy()
+    acts["ex_date"] = pd.to_datetime(acts["ex_date"], errors="coerce")
+    acts["price_factor"] = pd.to_numeric(acts["price_factor"], errors="coerce")
+    return acts[acts["ex_date"].notna() & (acts["price_factor"] > 0)]
+
+
+def _announced(acts: pd.DataFrame | None, symbol: str, after: pd.Timestamp, day: pd.Timestamp,
+               ratio: float) -> tuple[str, float, float] | None:
+    """(label, NSE's factor, gap) when NSE's actions with an ex-date in (after, day] explain `ratio`, else None.
+
+    A split and a bonus on one ex-date multiply: BOSCHLTD, ex 23 Dec 2026, split Rs 10 to Rs 2 (0.2) with a
+    3:1 bonus (0.25) is a 0.05 step, which no single ratio in COMMON_ACTIONS is, so the step read
+    "unclassified" and an F&O stock kept it as a -95% day until Screener restated (S310 L10). The factor is
+    the product of the distinct actions (one action listed in two files counts once), or one of them alone
+    (a row that already names both), whichever is nearer the step. It explains the step when the step sits
+    nearer it than no move, the rule a step across a hole is held to (_hole_steps), not RATIO_TOLERANCE:
+    Bosch also rose on its ex-date (BSE: 55,800 on 22 Dec, 3,265 on 23 Dec, x0.0585, 17% off 0.05), and the
+    row carries NSE's factor, so neutralising it removes the action and keeps the day's own move.
+    """
+    if acts is None or acts.empty or not ratio > 0:
+        return None
+    hit = acts[(acts["symbol"] == symbol) & (acts["ex_date"] > after) & (acts["ex_date"] <= day)]
+    if hit.empty:
+        return None
+    hit = hit.assign(_f=hit["price_factor"].round(6)).drop_duplicates(["kind", "_f"]).sort_values("ex_date")
+    rows = list(hit.itertuples(index=False))
+    options = [(float(np.prod([r.price_factor for r in rows])), rows)] + [(float(r.price_factor), [r]) for r in rows]
+    factor, used = min(options, key=lambda o: abs(np.log(ratio / o[0])))
+    if not abs(ratio - factor) < abs(ratio - 1.0):
+        return None
+    gap = abs(ratio - factor) / factor
+
+    def named(r) -> str:
+        purpose = str(getattr(r, "purpose", "") or "")
+        return f"{r.kind} {r.ex_date:%d %b %Y}" + (f" ({purpose})" if purpose and purpose != "nan" else "")
+
+    return "NSE " + "; ".join(named(r) for r in used), factor, gap
+
+
 def _hole_steps(frame: pd.DataFrame, threshold: float, actions: pd.DataFrame | None) -> list[dict[str, Any]]:
     """Steps on the first print after a hole that NSE's own action file explains (S264 C04-034).
 
@@ -117,12 +160,9 @@ def _hole_steps(frame: pd.DataFrame, threshold: float, actions: pd.DataFrame | N
     ex-date and carries NSE's factor as its ratio, so neutralising it removes the
     action and keeps the stock's own move over the hole.
     """
-    if actions is None or len(actions) == 0 or not {"symbol", "kind", "ex_date", "price_factor"} <= set(actions.columns):
+    acts = _exact_actions(actions, frame.columns)
+    if acts is None:
         return []
-    acts = actions[actions["kind"].isin(EXACT_KINDS) & actions["symbol"].isin(frame.columns)].copy()
-    acts["ex_date"] = pd.to_datetime(acts["ex_date"], errors="coerce")
-    acts["price_factor"] = pd.to_numeric(acts["price_factor"], errors="coerce")
-    acts = acts[acts["ex_date"].notna() & (acts["price_factor"] > 0)]
     acts = acts.drop_duplicates(["symbol", "ex_date", "kind"]).sort_values("ex_date")
     steps: dict[tuple[str, pd.Timestamp], dict[str, Any]] = {}
     for a in acts.itertuples(index=False):
@@ -168,7 +208,9 @@ def detect(
     fraction: 0.5 is +50%). `actions`, NSE's own
     split/bonus/consolidation rows (symbol, kind, ex_date, price_factor), adds the
     steps that sit on the first print after a hole (`_hole_steps`); without it a
-    step across a hole is not seen.
+    step across a hole is not seen. It also names a row step before the table of
+    single ratios does (`_announced`): a split and a bonus on one ex-date match
+    only their product.
     """
     if prices is None or prices.empty:
         return pd.DataFrame()
@@ -182,6 +224,7 @@ def detect(
     ratio = frame / frame.shift(1)
     move = ratio - 1.0
     flagged = move.abs() > threshold
+    acts = _exact_actions(actions, frame.columns)
 
     rows: list[dict[str, Any]] = []
     for date, symbol in zip(*np.where(flagged.to_numpy())):
@@ -190,22 +233,24 @@ def detect(
         r = float(ratio.iat[date, symbol])
         if not np.isfinite(r):
             continue
-        label, gap = classify_ratio(r)
+        # NSE's announced actions first (S310 L10), then the table of single ratios. An announced
+        # match carries NSE's factor as its ratio, as a step across a hole does, so neutralising it
+        # removes the action and keeps the day's own move.
+        nse = _announced(acts, str(s), pd.Timestamp(frame.index[date - 1]), pd.Timestamp(d), r)
+        label, gap = (nse[0], nse[2]) if nse else classify_ratio(r)
+        split_like = nse is not None or (gap is not None and gap <= RATIO_TOLERANCE)
         rows.append(
             {
                 "Date": pd.Timestamp(d),
                 "Symbol": str(s),
                 "Move": float(r - 1.0),
-                "Ratio": r,
+                "Ratio": nse[1] if nse else r,
                 "Prev Close": float(frame.iat[date - 1, symbol]),
                 "Close": float(frame.iat[date, symbol]),
                 "Looks Like": label,
                 "Match Gap": gap,
-                "Kind": (
-                    "split/bonus"
-                    if gap is not None and gap <= RATIO_TOLERANCE
-                    else "unclassified"
-                ),
+                "Kind": "split/bonus" if split_like else "unclassified",
+                **({"Observed Ratio": r} if nse else {}),
             }
         )
 

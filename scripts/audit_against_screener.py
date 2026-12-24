@@ -21,6 +21,14 @@ Two outputs:
    5). A step that stays is an action one side adjusted and the other did not,
    or dated differently; which side moved that day says which is wrong.
 
+The Saturday build runs it twice (S310, audit U05b-02): on screener_max_history.parquet, the release's
+frozen copy (2008 to 2 Oct 2026, weekly before its last year), and on the live store the nightly sync
+publishes (screener_prices.parquet), daily part only, with --name screener_live --name-steps: the frozen
+copy compares nothing after 2 Oct, and the nightly step check (check_long_against_screener.py) sees only
+moves of 50%+, so a missed 1:2 or 1:3 bonus passed both. --name-steps names each lasting step in the
+summary, "SYMBOL END: ...", by the side that moved: level_shift_names_ours_moved, which audit_limits.py
+holds to a named list, and level_shift_names_screener_moved, which it only warns about.
+
 Nothing here reaches the network.
 """
 
@@ -118,6 +126,11 @@ def main(argv=None) -> int:
     ap.add_argument("--screener", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--since", default="2008-01-01")
+    ap.add_argument("--name", default="screener",
+                    help="the prefix of the three files written (screener_live: the live store's run, S310)")
+    ap.add_argument("--name-steps", action="store_true",
+                    help="name each lasting step in the summary by the side that moved "
+                         "(level_shift_names_ours_moved, level_shift_names_screener_moved)")
     args = ap.parse_args(argv)
 
     ours = closes(args.ours)
@@ -130,10 +143,10 @@ def main(argv=None) -> int:
     bad = iv[iv["diff"].abs() > GAP].copy()
     for c in ("ours", "screener", "diff"):
         bad[c] = np.round(np.exp(bad[c]) - 1, 4)
-    bad.sort_values(["symbol", "start"]).to_csv(args.out / "screener_point_mismatches.csv", index=False)
+    bad.sort_values(["symbol", "start"]).to_csv(args.out / f"{args.name}_point_mismatches.csv", index=False)
 
     steps = level_shifts(ours, scr)
-    steps.to_csv(args.out / "screener_level_shifts.csv", index=False)
+    steps.to_csv(args.out / f"{args.name}_level_shifts.csv", index=False)
 
     summary = {
         "symbols_compared": int(iv["symbol"].nunique()) if len(iv) else 0,
@@ -145,7 +158,12 @@ def main(argv=None) -> int:
         "level_shifts": int(len(steps)),
         "level_shifts_ours_moved": int((steps["moved"] == "ours").sum()) if len(steps) else 0,
     }
-    (args.out / "screener_summary.json").write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
+    if args.name_steps:
+        for side in ("ours", "screener"):
+            summary[f"level_shift_names_{side}_moved"] = [
+                f"{r.symbol} {r.end}: {r.moved} moved (ours x{r.ours_move}, Screener x{r.screener_move})"
+                for r in steps.itertuples() if r.moved == side]
+    (args.out / f"{args.name}_summary.json").write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(summary, indent=1))
     return 0
 

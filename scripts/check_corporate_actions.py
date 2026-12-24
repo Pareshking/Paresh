@@ -55,16 +55,48 @@ LOG_PATH = Path("data/corporate_actions_log.json")
 
 
 NSE_ACTIONS = Path(__file__).resolve().parents[1] / "data" / "nse_prices" / "actions.parquet"
+# NSE's announced actions, 45 days back and 21 ahead, refreshed every morning (sync_nse_reference.py).
+NSE_RECENT = Path(__file__).resolve().parents[1] / "data" / "reference" / "nse" / "corporate_actions_recent.json"
 
 
-def nse_actions(path: Path = NSE_ACTIONS) -> pd.DataFrame | None:
-    """NSE's split/bonus/consolidation/demerger/rights rows, or None (then a step across a hole is not seen)."""
+def announced_actions(path: Path = NSE_RECENT) -> pd.DataFrame | None:
+    """NSE's announced actions (corporate_actions_recent.json) in actions.parquet's columns, or None.
+
+    The committed actions.parquet follows the two-year file and can end days before tonight's
+    ex-dates (11 Dec when BOSCHLTD went ex on 23 Dec, S310 L10); this list is current to the morning.
+    """
+    from src.loaders.nse_bundle import classify_purpose
+
     try:
-        return pd.read_parquet(path)
+        rows = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        print(f"::warning::no NSE announced-action list at {path} ({type(exc).__name__}): "
+              "a split or bonus announced since the action file's last day is matched by ratio alone")
+        return None
+    out = []
+    for r in rows if isinstance(rows, list) else []:
+        info = classify_purpose(str(r.get("subject", "")))
+        out.append({"symbol": str(r.get("symbol", "")).strip().upper(), "series": r.get("series"),
+                    "kind": info["kind"], "ex_date": pd.to_datetime(r.get("exDate"), format="%d-%b-%Y", errors="coerce"),
+                    "purpose": str(r.get("subject", "")), "price_factor": info["price_factor"]})
+    return pd.DataFrame(out, columns=["symbol", "series", "kind", "ex_date", "purpose", "price_factor"])
+
+
+def nse_actions(path: Path = NSE_ACTIONS, recent: Path = NSE_RECENT) -> pd.DataFrame | None:
+    """NSE's split/bonus/consolidation/demerger/rights rows, or None (then a step across a hole is not seen).
+
+    The action file and the announced list together: one action in both counts once where it is read
+    (corporate_actions._announced, _hole_steps)."""
+    frames = []
+    try:
+        frames.append(pd.read_parquet(path))
     except (OSError, ValueError) as exc:
         print(f"::warning::no NSE action file at {path} ({type(exc).__name__}): "
               "a split on the first print after a missing session will not be flagged")
-        return None
+    announced = announced_actions(recent)
+    if announced is not None and len(announced):
+        frames.append(announced)
+    return pd.concat(frames, ignore_index=True) if frames else None
 
 
 def _load(path: Path) -> dict:
@@ -162,6 +194,24 @@ def confirm_restated(events: dict, closes: pd.DataFrame, since: pd.Timestamp | N
                                  f"{ist_today().isoformat()}): a corporate action.")
         confirmed.append(key)
     return confirmed
+
+
+def reclassify(event: dict, row: pd.Series) -> bool:
+    """Make a logged step a split/bonus once NSE's announced actions explain it (S310 L10); True if changed.
+
+    A step logged before tonight's announced list reached the check (or before the check read it)
+    stays "unclassified", and an F&O stock's is then not neutralised until Screener restates. Only
+    an event with no verdict is changed: a person's or the restatement check's word stands.
+    """
+    if (event.get("verdict") or event.get("kind") == "split/bonus" or row["Kind"] != "split/bonus"
+            or not str(row["Looks Like"]).startswith("NSE ")):
+        return False
+    was = f"{event.get('kind')} ({event.get('looks_like')}, ratio {event.get('ratio')})"
+    event.update({"kind": row["Kind"], "looks_like": row["Looks Like"], "ratio": round(float(row["Ratio"]), 6),
+                  "reclassified": f"{ist_today().isoformat()}: NSE's announced actions explain the step; was {was}"})
+    if pd.notna(row.get("Observed Ratio")):
+        event["observed_ratio"] = round(float(row["Observed Ratio"]), 6)
+    return True
 
 
 # The sessions the owner confirmed as real price moves (verdict price_move): they stay on the log so the
@@ -272,10 +322,13 @@ def _scan(args: argparse.Namespace) -> int:
         print("✓ no implausible sessions")
         return 0
     new_keys: list[str] = []
+    reclassified: list[str] = []
 
     for _, row in found.iterrows():
         key = f"{row['Date']:%Y-%m-%d}:{row['Symbol']}"
         if key in events:
+            if reclassify(events[key], row):
+                reclassified.append(key)
             continue
         new_keys.append(key)
         events[key] = {
@@ -292,13 +345,18 @@ def _scan(args: argparse.Namespace) -> int:
         }
         if pd.notna(row.get("Last Print")):
             # A step across a hole (C04-034): the ratio is NSE's factor, the move is what the prints show.
-            events[key].update({"last_print": f"{row['Last Print']:%Y-%m-%d}",
-                                "observed_ratio": round(float(row["Observed Ratio"]), 6)})
+            events[key]["last_print"] = f"{row['Last Print']:%Y-%m-%d}"
+        if pd.notna(row.get("Observed Ratio")):
+            # NSE's factor as the ratio (a hole, or an announced action, S310 L10); the prints' own ratio here.
+            events[key]["observed_ratio"] = round(float(row["Observed Ratio"]), 6)
 
     print(
         f"  {info['total']} flagged ({info['split_like']} split/bonus-like, "
         f"{info['unclassified']} unclassified), {len(new_keys)} new"
     )
+    for key in reclassified:
+        print(f"::warning::{key}: NSE's announced actions explain this step; it is now a split/bonus and is "
+              f"neutralised before ranking ({events[key]['looks_like']})")
     for _, row in found.iterrows():
         mark = "NEW " if f"{row['Date']:%Y-%m-%d}:{row['Symbol']}" in new_keys else "    "
         print(
@@ -330,8 +388,8 @@ def _scan(args: argparse.Namespace) -> int:
             fh.write("\n")
         print(f"✓ wrote {args.log} ({len(events)} events on record)")
 
-    if new_keys and args.fail_on_new:
-        print(f"::warning::{len(new_keys)} newly flagged session(s)")
+    if (new_keys or reclassified) and args.fail_on_new:
+        print(f"::warning::{len(new_keys)} newly flagged session(s), {len(reclassified)} reclassified")
         return 1
     return 0
 

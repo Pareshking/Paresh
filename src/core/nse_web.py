@@ -122,6 +122,10 @@ class BrowserSession:
                 pw.stop()
                 if xvfb is not None:
                     xvfb.terminate()
+                    # The display this call started is gone, so is the variable that names it: left set, the
+                    # next launch in this process started no Xvfb and Chrome found no X server (S310 F10).
+                    if os.environ.get("DISPLAY") == ":99":
+                        del os.environ["DISPLAY"]
         return page, close
 
     def open(self, path: str | None = None):

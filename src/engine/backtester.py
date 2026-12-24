@@ -2010,6 +2010,15 @@ def run_backtest(
     as_of_idx = len(prices) - 1
     as_of_dt = prices.index[as_of_idx]
 
+    def _book_month_of(i: int) -> pd.Period:
+        """The month signal i's book belongs to: the month after the signal's on the monthly schedule (S245), the
+        fill's own month on any other frequency, whose fills fall anywhere in a month (S310 F6: C04-001 made
+        `held_from` monthly-only, but a 10-session run's mid-December fill still read as January's book, and its
+        month so far was measured on the book it had sold)."""
+        if rebal_freq == SESSIONS_PER_MONTH:
+            return rebalance_calendar.book_month(prices.index[i])
+        return pd.Timestamp(prices.index[min(i + 1, len(prices) - 1)]).to_period("M")
+
     rebal_idx: int | None = None
     pending: list[int] = []
     if rebal_dates or pending_only:
@@ -2030,9 +2039,9 @@ def run_backtest(
             # A record that ends ("2026-12": Combined, S198 (e) D4) buys no later book. On the 31 Dec night the
             # 30 Dec signal's January book was bought at that close and shown as Combined's (S309 L9).
             stop = pd.Period(last_book, freq="M")
-            later = [i for i in later if rebalance_calendar.book_month(prices.index[i]) <= stop]
+            later = [i for i in later if _book_month_of(i) <= stop]
         as_of_period = as_of_dt.to_period("M")
-        pending = [i for i in later if rebalance_calendar.book_month(prices.index[i]) >= as_of_period]
+        pending = [i for i in later if _book_month_of(i) >= as_of_period]
         if not pending and later:
             pending = [max(later)]
 
@@ -2253,7 +2262,7 @@ def run_backtest(
         # needs it when the book it measures was bought before the month began.
         cost_next = _fill_cost(new_wts, _drift_holdings(prev_weights, prices_ff, prev_fill_idx, fill_idx),
                                prices.columns, cost_bps)
-        fill_cost[rebalance_calendar.book_month(rebal_signal_dt)] = cost_next
+        fill_cost[_book_month_of(rebal_idx)] = cost_next
         book = new_holdings
         book_wts = new_wts
 
@@ -2322,8 +2331,7 @@ def run_backtest(
     # its signal's), not the fill's own date: from the January 2027 book a
     # month's book is bought at the last close of the month before.
     sold_book_cost = 0.0
-    fill_book_month = (rebalance_calendar.book_month(rebal_signal_dt)
-                       if rebal_signal_dt is not None else None)
+    fill_book_month = _book_month_of(rebal_idx) if rebal_signal_dt is not None else None
     if (
         rebal_idx is not None
         and rebal_fill_dt is not None

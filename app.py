@@ -989,6 +989,9 @@ def load_all_data(indices: list[str], system: str = SYSTEM_750):
                     _d = _newer[-1]
                     metrics.note("price_deferred_as_of", str(_d.date()))
                     metrics.note("price_deferred_coverage", f"{int(_cov.loc[_d])}/{_n}")
+                else:
+                    # Nothing held back now: an earlier load's held-back session is ranked (S310 F25).
+                    metrics.forget("price_deferred_as_of", "price_deferred_coverage")
             except Exception as _exc:
                 logger.warning("Price freshness notes unavailable (%s).", type(_exc).__name__)
 
@@ -1317,6 +1320,7 @@ def _page_screener() -> None:
         history_prices=deep_adj_close,
         members=data["idx_info"]["Symbol"].astype(str).tolist() if data.get("idx_info") is not None else [],
         other_rankings=_other_rankings,
+        system=system,
     )
 
 
@@ -1349,7 +1353,8 @@ def _page_portfolio() -> None:
     # Watchlist, so the book's values and its rank trail agree on every page (S193 A4,
     # owner 23 Nov 2026: "rank must come from same engine for all"; the ranking's own
     # frame fills gaps only for its last 400 days, which moved the 3M-ago rank by 1-5).
-    render_portfolio_view(prices=deep_adj_close, rank_df=rank_df)
+    # The served system, not the chosen one: after a fallback to the 750 the record must replay on its own prices (S310 F14).
+    render_portfolio_view(prices=deep_adj_close, rank_df=rank_df, system=system)
 
 
 def _ranked_list() -> tuple[str | None, str]:
@@ -1396,7 +1401,7 @@ def _page_indices() -> None:
 def _page_market() -> None:
     # Labels only (no plan on Market): NSE's sector and levels, as the Screener (S226 (A)).
     render_market_view(_nse_display(), adj_close, history_prices=_daily_history(),
-                        benchmark_close=fetch_benchmark_history(period="5y"))
+                        benchmark_close=fetch_benchmark_history(period="5y"), system=system)
 
 
 def _page_backtest() -> None:

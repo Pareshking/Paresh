@@ -221,9 +221,26 @@ def run(close: pd.DataFrame, bench: pd.Series, key: str, start, rule: Mapping, *
                  stateful_history=True, history_start=pd.Timestamp(start), _actions=[])
     finally:
         bt._drift_holdings, bt._step_portfolio_allocation = orig_drift, orig_step
-    last = frame.ffill().iloc[-1]
+    filled = frame.ffill()
+    end = valuation_day(frame, res, replays)
+    return res, [r.finish(end, filled.loc[end]) for r in replays]
+
+
+def valuation_day(frame: pd.DataFrame, res: dict | None, replays: list) -> pd.Timestamp:
+    """The session the replays are valued on: the backtest curve's last, not the frame's (S310 F7).
+
+    The reference cuts the frame at the first session of the month in progress, one past the curve, and under S245
+    that session is still held in the previous book, so the after-tax "a year" carried a day the backtest's own
+    figure does not. Never before a book a replay struck, whose lots would be valued before they were bought."""
     end = pd.Timestamp(frame.index[-1])
-    return res, [r.finish(end, last) for r in replays]
+    curve = pd.Series((res or {}).get("equity_curve") if isinstance(res, dict) else None, dtype="float64").dropna()
+    if not len(curve):
+        return end
+    last_day = pd.Timestamp(pd.DatetimeIndex(curve.index)[-1])
+    struck = max((pd.Timestamp(d) for r in replays for d in r.curve), default=None)
+    if last_day in frame.index and last_day < end and (struck is None or struck <= last_day):
+        return last_day
+    return end
 
 
 def fill_hooks(orig_drift: Callable, orig_step: Callable, on_fill: Callable) -> tuple[Callable, Callable]:

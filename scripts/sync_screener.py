@@ -42,18 +42,20 @@ from src.core.config import (  # noqa: E402
     SCREENER_DELAY_S,
     SCREENER_PRICES_FILE,
 )
-from src.core.market_time import session_is_downloadable  # noqa: E402
+from src.core.market_time import ist_now, session_is_downloadable  # noqa: E402
 from src.loaders import screener_loader as sl  # noqa: E402
 from src.loaders.indices_loader import fetch_indices_data  # noqa: E402
 
 
 def _drop_unsettled(frame: pd.DataFrame, now=None) -> tuple[pd.DataFrame, list[str]]:
-    """Drop any session whose close is not yet final: today's before 22:30 IST (DOWNLOAD_SETTLES).
+    """Drop any session whose close is not yet final at `now`: today's before 22:30 IST (DOWNLOAD_SETTLES).
 
-    A kept row is never overwritten (tests/test_screener_store_accumulates.py, the intraday trap), so the rule is
-    the vendor's settle, not the 15:30 bell. It is what lets the job be scheduled before 22:30 IST (S252, 1 Dec
-    2026): GitHub starts it hours late, and when it starts early it leaves today's bar to the catch-up's 23:07 IST
-    slot."""
+    The rule is the vendor's settle, not the 15:30 bell. It is what lets the job be scheduled before 22:30 IST (S252,
+    1 Dec 2026): GitHub starts it hours late, and when it starts early it leaves today's bar to the catch-up's 23:07
+    IST slot. run() passes the walk's start in IST (S310, audit U04-05): a walk takes about 52 minutes, and judged
+    at its end, a run started between about 21:38 and 22:30 IST kept the closes of the stocks it fetched before
+    22:30. A row kept tonight stands until the next night's fetch replaces it (merge_into_store prefers tonight's
+    value), so a close taken before the settle would carry that night's ranks and published store."""
     if frame is None or frame.empty:
         return frame, []
     idx = pd.DatetimeIndex(frame.index)
@@ -307,6 +309,67 @@ def _only(frame: pd.DataFrame, keep) -> pd.DataFrame:
     return frame.loc[:, frame.columns.get_level_values(0).astype(str).isin(set(keep))]
 
 
+def nse_for_checks(today: date | None = None, read=None) -> pd.DataFrame | None:
+    """NSE's closes for the extras' and the band's checks, or None (printed as a warning) when R2 cannot be read.
+
+    Three weeks and a week's slack: a run on a Monday checks up to Friday's close. Read once, before the night's
+    write (S310, audit U04-02), so the extras are checked before they are stored; a failed read costs no price."""
+    today = today or date.today()
+    try:
+        nse = (read or band_nse_closes)(today - timedelta(days=BAND_CHECK_DAYS + 7), today)
+    except Exception as exc:   # best effort: the night's prices do not wait on R2
+        print(f"  NSE's daily files on R2 could not be read ({type(exc).__name__}: {exc})")
+        nse = None
+    if nse is None:
+        print("::warning::NSE's daily files on R2 could not be read: the extra universe is written unchecked tonight "
+              "and the Ultra Nano band is neither folded nor fetched (S198 e, S310: both are checked against NSE's "
+              "close). The night's prices are stored.")
+    return nse
+
+
+# The extras' NSE check starts with this session (S310). A held stock has no close that night, and on a signal night
+# a member with no close is not bought and a holding is sold (L4), so the 30 Dec 2026 launch signal and the 31 Dec
+# fill run exactly as before; the owner confirms the rule before the 28 Jan 2027 signal.
+EXTRAS_CHECK_FROM = date(2027, 1, 1)
+
+
+def hold_extras_off_nse(frame: pd.DataFrame, extras: list[str], nse: pd.DataFrame | None,
+                        today: date | None = None) -> tuple[pd.DataFrame, list[str]]:
+    """(tonight's frame less the extras whose close is not NSE's, those held) (S310, audit U04-02; owner's call,
+    decided by rule, owner to confirm).
+
+    From the 31 Dec night the Ultra Nano list feeds extra_symbols, and the band skips what is collected above, so
+    its members were written with no per-stock check: only the S92 vote, which sees few of them and refuses the
+    whole store, the 750's prices with it, past 10 outvoted. 31 of the 37 stocks Screener served BSE's close for in
+    Oct-Dec 2026 are on the January list. They get the band's check (band_check) on the band's terms: a stock held
+    is not written tonight and keeps what is stored; it is fetched again the next night. Without NSE's closes they
+    are written unchecked, as before (nse_for_checks warns).
+
+    Only from EXTRAS_CHECK_FROM: `today` (the run's IST date) and tonight's newest session must both have reached
+    it, so a 31 Dec night that GitHub starts after midnight IST still writes the 31 Dec closes as before."""
+    if frame is None or frame.empty or not extras:
+        return frame, []
+    newest = pd.Timestamp(frame.index.max()).date()
+    if min(today or ist_now().date(), newest) < EXTRAS_CHECK_FROM:
+        print(f"Extra universe NSE check (S310): starts with the {EXTRAS_CHECK_FROM:%d %b %Y} session; tonight's "
+              f"newest is {newest}, so the extras are written unchecked, as before.")
+        return frame, []
+    if nse is None:
+        return frame, []
+    served = sorted(set(sl.closes(frame).columns.astype(str)) & set(extras))
+    if not served:
+        return frame, []
+    held, unjudged = band_check(_only(frame, served), nse)
+    print(f"Extra universe NSE check (S310): newest {BAND_CHECK_DAYS} days, {len(served) - len(unjudged)} of "
+          f"{len(served)} judged; held back {len(held)}: {held[:30]}; not judged (under {BAND_CHECK_SESSIONS} "
+          f"sessions with both) {len(unjudged)}: {unjudged[:30]}")
+    if not held:
+        return frame, []
+    print(f"::warning::Extra universe: {len(held)} stock(s) not written tonight, their Screener close is not NSE's "
+          f"(S310, as the band's S198 e); they keep their stored rows: {held[:30]}")
+    return _only(frame, set(frame.columns.get_level_values(0).astype(str)) - set(held)), held
+
+
 def fold_band_store(path: str | None = None, store: str | None = None,
                     nse: pd.DataFrame | None = None) -> list[str]:
     """Fold the band's retired store into the main store, then remove the local copy (S198 (e) D1). Returns the
@@ -351,14 +414,15 @@ def fold_band_store(path: str | None = None, store: str | None = None,
 
 def collect_band(skip: list[str], ids: dict[str, str], started: datetime,
                  path: str | None = None, store: str | None = None, now=datetime.now,
-                 nse: pd.DataFrame | None = None) -> dict[str, str]:
+                 nse: pd.DataFrame | None = None, started_ist: datetime | None = None) -> dict[str, str]:
     """Fetch the band into the main store; print what was served, held, not served and not reached. Returns the ids.
 
     Best effort, like the extras: nothing here gates the night, and it runs after the night's prices are in the
     store, so a failure here costs them nothing. A stock new to the store gets ten years weekly plus the daily
     year, one already there the daily year; the deep check's weekly decade is for the ranked stocks only. Only the
     store's own dates are written (the band adds no session), and only stocks the NSE check passes (band_check):
-    without NSE's closes (`nse`) nothing is fetched.
+    without NSE's closes (`nse`) nothing is fetched. `started_ist`: the run's start, at which today's close is judged
+    settled or not, as for the night's prices (S310, audit U04-05; None: the time now).
     """
     names, as_of = band_symbols(skip, path)
     if not names:
@@ -390,7 +454,7 @@ def collect_band(skip: list[str], ids: dict[str, str], started: datetime,
     held: list[str] = []
     unjudged: list[str] = []
     if not frame.empty:
-        frame, dropped = _drop_unsettled(frame)
+        frame, dropped = _drop_unsettled(frame, now=started_ist)
         outside = int((~frame.index.isin(whole.index)).sum())
         frame = frame.loc[frame.index.isin(whole.index)]       # the store's own dates: the band adds no session
         held, unjudged = band_check(frame, nse)
@@ -431,6 +495,9 @@ def _record_deep_check(today: date | None = None, path: str = SCREENER_DEEP_CHEC
 
 def run() -> int:
     started = datetime.now()
+    # Today's close is judged settled or not at the walk's start, on India's clock (S310, audit U04-05): runners
+    # keep UTC, and _drop_unsettled reads a naive time as IST, so `started` above must not be passed.
+    started_ist = ist_now()
     print(f"[{started:%Y-%m-%d %H:%M:%S}] Screener sync starting…")
 
     universe_df = fetch_indices_data(["NIFTY TOTAL MARKET"])
@@ -544,9 +611,14 @@ def run() -> int:
         print("Nothing came back; leaving the store untouched.")
         return 1
 
-    frame, dropped = _drop_unsettled(frame)
+    frame, dropped = _drop_unsettled(frame, now=started_ist)
     if dropped:
         print(f"Dropped {len(dropped)} unsettled session(s): {dropped}")
+
+    # NSE's closes, read before the night's write so the extras (the Ultra Nano list from 31 Dec) are checked as the
+    # band is, from the 1 Jan 2027 session (S310, audit U04-02); the band still runs after the write, below.
+    nse = nse_for_checks()
+    frame, _held_extras = hold_extras_off_nse(frame, extras, nse, today=started_ist.date())
 
     rebased: dict = {}
     merged, new_rows, preserved = sl.merge_into_store(frame, rebased=rebased)
@@ -563,15 +635,9 @@ def run() -> int:
 
     # After the night's prices are written, so the band can never cost them a price (S198 (c), (e) D1).
     try:
-        today = date.today()
-        # Three weeks and a week's slack: a run on a Monday checks the band up to Friday's close.
-        nse = band_nse_closes(today - timedelta(days=BAND_CHECK_DAYS + 7), today)
-        if nse is None:
-            print("::warning::NSE's daily files on R2 could not be read: the Ultra Nano band is neither folded nor "
-                  "fetched tonight (S198 e: it is written only after the NSE check). The night's prices are stored.")
-        else:
+        if nse is not None:       # without NSE's closes nse_for_checks has warned: the band waits a night
             fold_band_store(nse=nse)
-            ids = collect_band(symbols + extras, ids, started, nse=nse)
+            ids = collect_band(symbols + extras, ids, started, nse=nse, started_ist=started_ist)
             sl.save_ids(ids)
     except Exception as exc:   # best effort: the night's prices are already stored
         print(f"::warning::Ultra Nano band collection failed ({type(exc).__name__}: {exc}); "

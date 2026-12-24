@@ -225,6 +225,14 @@ def note(key: str, value) -> None:
         _facts[key] = value
 
 
+def forget(*keys: str) -> None:
+    """Drop facts that no longer hold, so a page does not report them after the condition has cleared (S310 F25:
+    "Latest session · still publishing" stayed on Configuration for a session already ranked)."""
+    with _LOCK:
+        for key in keys:
+            _facts.pop(key, None)
+
+
 def note_if_changed(key: str, value) -> bool:
     """Report whether a value changed in this process since the last call.
 

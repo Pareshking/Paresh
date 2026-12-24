@@ -22,6 +22,7 @@ import argparse
 import csv
 import subprocess
 import sys
+from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -92,6 +93,73 @@ def too_large(before: dict, after: dict, limit: float | None) -> str:
         return ""
     return (f"{change['date']} adds {len(change['added'])} and removes {len(change['removed'])} of "
             f"{len(previous)} members ({share:.0%}, more than {limit:.0%})")
+
+
+# Two writers date one change by India's date at their own step of the nightly run, which starts at 23:00 IST and
+# often later, and a night only one of them records folds two nights into one entry in the other. So the two copies
+# are judged by the members they give on each date, not by how their change entries are split or dated: members that
+# differ for at most this many calendar days, and then agree again, are a warning.
+SKEW_DAYS = 3
+
+
+def _day(value) -> date:
+    return date.fromisoformat(str(value)[:10])
+
+
+def _names(names) -> str:
+    names = sorted(names)
+    return f"{len(names)} ({', '.join(names[:5])}{', ...' if len(names) > 5 else ''})"
+
+
+def copies_differ(history: dict, key: str = "nifty_total_market", today: date | None = None
+                  ) -> tuple[list[str], list[str]]:
+    """(where the two copies of the Total Market timeline differ in substance, where they only differ for a while).
+
+    Two writers keep it (S310 F18): this script the top-level baseline and changes, which the 750's record,
+    Actions' sells and Portfolio read (systems.membership_for("750")); update_membership_history.py the copy
+    under indices.<key>, which the S295 bound, membership_accepted.json, the freeze hash, validate_history and
+    the NSE-list test guard. merge_into_history.py says they stay identical; nothing checked it, and a change
+    one writer refuses and the other records (over 112 names, or a held-back change accepted) splits them.
+
+    Each copy's members are taken on every date either copy holds (its baseline, each change date) and on
+    `today` (India's date when not given). The members of either copy change only on those dates, so a split
+    starts on one of them: members that differ from such a date and agree again within SKEW_DAYS of it are a
+    change dated apart, split or merged (a warning); members that differ for longer, or still differ on the
+    latest date, are a split (a problem). Measured from where the split starts, not from any change near it,
+    so an unrelated change in between cannot stretch the allowance.
+    """
+    nested = (history.get("indices") or {}).get(key) or {}
+    if not history.get("baseline") or not nested.get("baseline"):
+        return [f"a copy is missing: top level {'present' if history.get('baseline') else 'missing'}, "
+                f"indices.{key} {'present' if nested.get('baseline') else 'missing'}"], []
+    every = {_day(history["baseline"]["date"]), _day(nested["baseline"]["date"])}
+    every |= {_day(c["date"]) for c in (history.get("changes") or []) + (nested.get("changes") or [])}
+    latest = max(every | {today or ist_today()})
+    dates = sorted(every | {latest})
+
+    def apart(day: date) -> str:
+        top, under = members_on(history, day), members_on(nested, day)
+        if top == under:
+            return ""
+        if top is None or under is None:
+            return f"only {'indices.' + key if top is None else 'the top level'} covers it"
+        return f"only the top level has {_names(top - under)}, only indices.{key} has {_names(under - top)}"
+
+    problems: list[str] = []
+    skews: list[str] = []
+    start, first = None, ""
+    for day in dates:
+        why = apart(day)
+        if why and start is None:
+            start, first = day, why
+        elif not why and start is not None:
+            days = (day - start).days
+            line = f"from {start} until {day} ({days} day{'s' if days > 1 else ''}): {first}"
+            (skews if days <= SKEW_DAYS else problems).append(line)
+            start = None
+    if start is not None:
+        problems.append(f"from {start} to {latest}, the latest date: {apart(latest)}")
+    return problems, skews
 
 
 def build_history(
@@ -190,7 +258,21 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--force", action="store_true",
                     help=f"record a Total Market snapshot that moves more than {MEMBERSHIP_CHANGE_LIMIT * 100:.0f}%% of members")
+    ap.add_argument("--check-copies", action="store_true",
+                    help="write nothing: exit 1 when the top-level Total Market timeline and indices.nifty_total_market "
+                         f"give different members (S310 F18); members that differ up to {SKEW_DAYS} days, then agree, are a warning")
     args = ap.parse_args(argv)
+
+    if args.check_copies:
+        found, skews = copies_differ(load_history(Path(args.history)))
+        for line in skews:
+            print(f"::warning::The two Total Market timelines in {args.history} differ for a while, then agree "
+                  f"(a change dated apart, split or merged; up to {SKEW_DAYS} days is allowed): {line}")
+        for line in found:
+            print(f"::error::The two Total Market timelines in {args.history} differ: {line}")
+        print(f"{'✗' if found else '✓'} the two Total Market timelines: {len(found)} difference(s), "
+              f"{len(skews)} short-lived (up to {SKEW_DAYS} days)")
+        return 1 if found else 0
 
     if args.all_research_indices:
         specs = [

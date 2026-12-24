@@ -285,6 +285,30 @@ def audit(frame: pd.DataFrame, today: date) -> list[str]:
     return problems
 
 
+def lag_warning(frame: pd.DataFrame, now=None) -> str | None:
+    """What to warn of when the file misses a settled session but is not past STALE_SESSIONS (S310 F20), else None.
+
+    `audit` names a file more than STALE_SESSIONS sessions behind. Under that, an NSE refusal and a failed
+    Screener top-up printed plain lines, which the green-run alert does not read, so a file one to three
+    sessions short passed silently: on 1-5 Jan that is the window the freeze needs 31 Dec's Nifty 500 close in.
+    The session due is the newest one whose files have settled (screener_catchup.target_session, the catch-up's).
+    """
+    from scripts.screener_catchup import target_session
+    from src.core.datasets import sessions_between
+
+    n500 = frame["nifty500"].dropna() if not frame.empty and "nifty500" in frame else pd.Series(dtype=float)
+    due = target_session(now, weekdays_if_unknown=True)
+    if n500.empty or due is None:
+        return None
+    last = n500.index[-1]
+    behind = sessions_between(last, pd.Timestamp(due))
+    if not 0 < behind <= STALE_SESSIONS:
+        return None
+    return (f"ends {last:%d %b %Y}, {behind} NSE session{'s' if behind > 1 else ''} short of {due:%d %b %Y}, "
+            f"whose close has settled: NSE did not give it and Screener's top-up did not bring it (read the "
+            f"benchmark step's log); the audit fails past {STALE_SESSIONS}")
+
+
 NSE_HISTORY = bs.FILE.parent / "nse_indices_history.parquet"
 NSE_HISTORY_KEYS = {"nifty500": "nifty_500", "nifty50": "nifty_50"}
 
@@ -330,9 +354,13 @@ def main(argv=None) -> int:
                     help="audit the file only (audit()): one ::warning:: per problem, exit 1 when there is one")
     args = ap.parse_args(argv)
     if args.audit:
-        problems = audit(bs.read(bs.FILE), ist_now().date())
+        on_file, now = bs.read(bs.FILE), ist_now()
+        problems = audit(on_file, now.date())
         for problem in problems:
             print(f"::warning::{bs.FILE.name}: {problem}")
+        # One to three sessions short is not a failure of the audit, but it is said where the alert reads it.
+        if lag := lag_warning(on_file, now):
+            print(f"::warning::{bs.FILE.name}: {lag}")
         if not problems:
             print(f"{bs.FILE.name}: audit passed")
         return 1 if problems else 0

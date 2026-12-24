@@ -417,32 +417,50 @@ def correct(close: pd.DataFrame, corrections: Iterable[dict[str, Any]] | None) -
     return out
 
 
+# A correction and the factor applied near its date this close (|log ratio|) are one action.
+CORRECTION_MATCH = 0.02
+
+
 def uncovered(corrections: Iterable[dict[str, Any]] | None, factors: pd.DataFrame,
               renames: dict[str, Any] | None, days: int = 3
-              ) -> tuple[list[dict[str, Any]], list[str]]:
-    """(the corrections no applied action already covers, those it does).
+              ) -> tuple[list[dict[str, Any]], list[str], list[str]]:
+    """(the corrections to apply, those an applied action already covers, those that replace one).
 
     A correction stands in for an action NSE's file never listed. Once a list
     does carry it, both applied: SHRIRAMFIN's 1:5 split of 2025-01-10, in
     notes.json and then in NSE's yearly list, left every earlier close at a
     twenty-fifth (audit against Yahoo, 2026-10-03). A correction is skipped
-    when the stock (or a symbol it was renamed from) has an applied factor
-    within `days` of its date.
+    when the stock (or a symbol it was renamed from) has applied factors
+    within `days` of its date of which one, or their product, matches it
+    (CORRECTION_MATCH). Factors there that do not match it are set to 1 in
+    `factors` (changed in place) and the correction is applied instead: it
+    carries its evidence, and a list's factor can be wrong (S310 F21:
+    CCAVENUE's rights of 26 Jun 2025, priced x0.979 on a stale face value
+    against the correction's x0.8933, dropped it unread).
     """
     back: dict[str, set[str]] = {}
     for old, a in (renames or {}).items():
         back.setdefault(a["new_symbol"] if isinstance(a, dict) else a, set()).add(old)
-    keep, skipped = [], []
+    keep, skipped, replaced = [], [], []
     for c in corrections or []:
         names = {c["symbol"]} | back.get(c["symbol"], set())
         day = pd.Timestamp(c["before"])
-        window = factors.loc[day - pd.Timedelta(days=days): day + pd.Timedelta(days=days)]
+        lo, hi = day - pd.Timedelta(days=days), day + pd.Timedelta(days=days)
+        window = factors.loc[lo:hi]
         cols = [n for n in names if n in window.columns]
-        if cols and (window[cols].fillna(1.0) != 1.0).to_numpy().any():
-            skipped.append(f"{c['symbol']} {c['before']}")
-        else:
+        cells = window[cols].fillna(1.0).to_numpy() if cols else np.ones(0)
+        applied = cells[cells != 1.0]
+        if not applied.size:
             keep.append(c)
-    return keep, skipped
+            continue
+        if any(abs(np.log(f / float(c["factor"]))) < CORRECTION_MATCH
+               for f in (float(applied.prod()), *map(float, applied))):
+            skipped.append(f"{c['symbol']} {c['before']}")
+            continue
+        factors.loc[lo:hi, cols] = 1.0
+        replaced.append(f"{c['symbol']} {c['before']}")
+        keep.append(c)
+    return keep, skipped, replaced
 
 
 def on_trading_symbol(actions: pd.DataFrame, closes: pd.DataFrame,
@@ -511,8 +529,9 @@ def adjusted_close(closes: pd.DataFrame, actions: pd.DataFrame, symbols: Iterabl
     landed: dict[str, str] = {}
     raw = chain_symbols(closes, renames, not_joined, landed)
     joined = join_landed(factors, landed, product=True)
+    # Before the adjustment: a correction that disagrees with the applied factor takes its place.
+    corrections, superseded, replacing = uncovered(notes.get("corrections"), joined, renames)
     close = na.adjust(raw, joined)
-    corrections, superseded = uncovered(notes.get("corrections"), joined, renames)
     close = correct(close, corrections)
     wanted = list(dict.fromkeys(symbols))
     # A name asked for by its old symbol gets the joined series of its successor.
@@ -533,6 +552,7 @@ def adjusted_close(closes: pd.DataFrame, actions: pd.DataFrame, symbols: Iterabl
         "rights_issues": verdicts.loc[verdicts["kind"] == "rights", "verdict"].value_counts().to_dict(),
         "actions_moved_to_old_symbol": actions_moved,
         "corrections_superseded_by_an_action": superseded,
+        "corrections_replacing_an_action": replacing,
         "renames_joined": len(landed),
         "renames_not_joined": not_joined,
         "renames_landed": dict(sorted(landed.items())),

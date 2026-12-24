@@ -79,7 +79,7 @@ def test_run_forces_new_symbols_before_regular_sweep(monkeypatch, tmp_path):
     monkeypatch.setattr(sync.sl, "load_store", lambda: _frame(["AAA"]))
     monkeypatch.setattr(sync.sl, "load_ids", lambda: {})
     monkeypatch.setattr(sync.sl, "save_ids", lambda ids: None)
-    monkeypatch.setattr(sync, "_drop_unsettled", lambda frame: (frame, []))
+    monkeypatch.setattr(sync, "_drop_unsettled", lambda frame, **k: (frame, []))
     monkeypatch.setattr(sync, "session_is_downloadable", lambda date, **k: True)
     monkeypatch.setattr(sync, "_deep_check_due", lambda: False)
     monkeypatch.setattr(sync, "EXTRA_LIST", "/nonexistent/ind_nanocap_list.csv")
@@ -119,7 +119,7 @@ def test_extra_universe_is_fetched_after_the_750_and_never_gates_the_night(monke
     monkeypatch.setattr(sync.sl, "load_store", lambda: _frame(["AAA", "XOLD", "XGONE"]))
     monkeypatch.setattr(sync.sl, "load_ids", lambda: {})
     monkeypatch.setattr(sync.sl, "save_ids", lambda ids: None)
-    monkeypatch.setattr(sync, "_drop_unsettled", lambda frame: (frame, []))
+    monkeypatch.setattr(sync, "_drop_unsettled", lambda frame, **k: (frame, []))
     monkeypatch.setattr(sync, "_deep_check_due", lambda: False)
     calls = []
 
@@ -196,7 +196,7 @@ def test_nifty_1000_members_are_gated_like_the_750(monkeypatch, tmp_path):
     monkeypatch.setattr(sync.sl, "load_store", lambda: _frame(["AAA", "ZZZ", "EXITED"]))
     monkeypatch.setattr(sync.sl, "load_ids", lambda: {})
     monkeypatch.setattr(sync.sl, "save_ids", lambda ids: None)
-    monkeypatch.setattr(sync, "_drop_unsettled", lambda frame: (frame, []))
+    monkeypatch.setattr(sync, "_drop_unsettled", lambda frame, **k: (frame, []))
     monkeypatch.setattr(sync, "_deep_check_due", lambda: False)
     calls = []
 

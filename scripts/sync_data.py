@@ -253,6 +253,32 @@ def _extra_list_symbols(seen: set) -> list[str]:
     syms = listed["Symbol"].astype(str).str.strip().str.upper()
     return [s for s in dict.fromkeys(syms) if s and s not in seen]
 
+
+def put_back_universe(downloaded):
+    """The Total Market universe read again from the list update_membership_history.py put back (S310 F19).
+
+    Read as every reader after this job reads it: the committed copy, which step 2 stamped fresh, so
+    nothing is downloaded. A reload that does not hold exactly the file's names is not ranked: the 750's
+    precompute is noted as failed and the app ranks live, as it did on a refused night before.
+    """
+    import pandas as pd
+
+    from src.core.tickers import is_tradeable_symbol
+    from src.loaders import indices_loader
+
+    reloaded = fetch_indices_data(["NIFTY TOTAL MARKET"], prefer_local=True)
+    listed = pd.read_csv(indices_loader.INDICES_LOCAL["NIFTY TOTAL MARKET"])
+    listed.columns = [str(c).strip() for c in listed.columns]
+    names = {s for s in listed["Symbol"].astype(str).str.strip().str.upper() if is_tradeable_symbol(s)}
+    if reloaded.empty or set(reloaded["Symbol"]) != names:
+        print("::warning::The Total Market list was held back (S295), and the universe read again does not "
+              "match the list put back; the 750's ranking is not precomputed tonight.")
+        return None
+    print(f"Total Market held back (S295): ranking the list put back ({len(names)} names), not the "
+          f"downloaded one ({downloaded['Symbol'].nunique()}).")
+    return reloaded
+
+
 def run_daily_sync() -> None:
     """Synchronizes all NSE market data, constituents and price histories."""
     print(f"[{datetime.now():%Y-%m-%d %H:%M:%S}] Starting daily automated sync...")
@@ -279,12 +305,31 @@ def run_daily_sync() -> None:
         print("[ERROR] Universe load returned empty.")
         sys.exit(1)
 
-    symbols = universe_df["Symbol"].unique().tolist()
-    print(f"Universe contains {len(symbols)} tickers.")
     # A list not downloaded tonight is named on the run (S197), so the green-run alert reads it.
     from src.loaders.indices_loader import list_failure_warnings
     for line in list_failure_warnings(sync_res):
         print(line)
+
+    # 2b. Record tonight's lists in the membership history before anything reads them (S310 F19).
+    #
+    # A list that moves more of an index than its bound is not recorded, and the committed list is put
+    # back in its place (S295, scripts/update_membership_history.py). That ran after this script, so the
+    # TradingView reconcile, the market caps and the 750's table below read the refused list, and the
+    # table went to the release and to R2's dated snapshots; the app saw the restored file and ranked
+    # live. Every list is on disk by now (step 1 the others, step 2 the Total Market).
+    print("\n--- 2b. Recording Index Membership ---")
+    from scripts import update_membership_history
+
+    unranked = None
+    if "nifty_total_market" in update_membership_history.main():
+        held = put_back_universe(universe_df)
+        if held is None:
+            unranked = "the Total Market list was held back (S295) and could not be read again from the list put back"
+        else:
+            universe_df = held
+
+    symbols = universe_df["Symbol"].unique().tolist()
+    print(f"Universe contains {len(symbols)} tickers.")
 
     # 3. Reconcile TradingView taxonomy
     print("\n--- 3. Reconciling TradingView Taxonomy ---")
@@ -449,6 +494,8 @@ def run_daily_sync() -> None:
     print("\n--- 8. Precomputing the Ranking ---")
     clear_precompute_failures()
     try:
+        if unranked:
+            raise RuntimeError(unranked)    # never rank a list the history refused (step 2b)
         # The 750's caps only: the snapshot above also holds the Nifty 1000's other 250.
         _precompute_rankings(symbols, universe_df, mcaps.reindex(symbols).dropna())
     except Exception as exc:

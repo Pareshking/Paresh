@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import random
 import sys
 import time
@@ -45,6 +46,8 @@ NIFTY_1000_LIST = ROOT / "data" / "indices" / "ind_nifty1000_list.csv"
 JITTER_S = 0.5
 MAX_CONSECUTIVE_FAILURES = 5
 PAUSE_S = 60.0
+# The Friday run's rounds before S310 (35 of 40, 1,400 stocks): the floor, so the stocks no list ranks keep rotating.
+WEEKLY_ROUNDS = 35
 
 
 def ranked_names() -> set[str]:
@@ -71,11 +74,20 @@ def ranked_names() -> set[str]:
     return {str(s).strip().upper() for s in names}
 
 
+def weekly_rounds(per_round: int, ranked: set[str] | None = None, floor: int = WEEKLY_ROUNDS) -> int:
+    """Rounds of `per_round` the Friday run needs for every ranked stock (S279: "every ranked stock every Friday"), and
+    never fewer than `floor` (S310, audit U05b-03). January's lists rank about 1,471 (the Nifty 1000, the Ultra Nano
+    list and the two indices), past the 1,400 of 35 rounds, so about 71 ranked stocks went unfetched each Friday."""
+    names = ranked_names() if ranked is None else ranked
+    return max(floor, math.ceil(len(names) / max(per_round, 1)))
+
+
 def weekly_order(symbols: list[str], held: dict, ranked: set[str]) -> list[str]:
     """The order the weekly run takes stale stocks in (S279): the ranked stocks first, then the rest; in each, the
     longest since SS last served them first (never served first of all), then by name.
 
-    The run stops at its rounds (35 of 40, 1,400 stocks a Friday) and the universe is larger (1,645 on 5 Dec 2026).
+    The run stops at its rounds (at least 35 of 40, and enough for every ranked stock: weekly_rounds) and the
+    universe is larger (1,645 on 5 Dec 2026).
     Taken A to Z, the run never reached the end of the alphabet: the 4 Dec run fetched none of 48 of the 750
     (UNITDSPR to ZYDUSWELL); UPL and VEDL were last fetched on 21 Nov, WIPRO, YESBANK and ZYDUSLIFE on 7 Oct. The
     vote had two voices on them and could outvote nothing. Ranked first, each ranked stock is fetched every Friday;
@@ -181,7 +193,17 @@ def main(argv=None) -> int:
     ap.add_argument("--report", type=int, default=10, help="progress line every N symbols")
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--weekly-rounds", type=int, default=None, metavar="PER_ROUND",
+                    help="print the rounds of PER_ROUND the Friday run needs for every ranked stock (at least "
+                         f"{WEEKLY_ROUNDS}) and stop; fetches nothing (ss_sync.yml)")
     args = ap.parse_args(argv)
+    if args.weekly_rounds is not None:
+        names = ranked_names()
+        rounds = weekly_rounds(args.weekly_rounds, names)
+        print(f"{len(names)} ranked stocks and indices at {args.weekly_rounds} a round: {rounds} rounds "
+              f"(at least {WEEKLY_ROUNDS})", file=sys.stderr)
+        print(rounds)
+        return 0
 
     symbols = [s.upper() for s in args.symbols] if args.symbols else universe()
     symbols = sorted(set(symbols)) + [s for s in ss.INDEX_SYMBOLS if s not in symbols and not args.symbols]

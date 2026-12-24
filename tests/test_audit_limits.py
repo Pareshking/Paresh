@@ -39,6 +39,12 @@ LONG = {
     },
     "screener_summary.json": {"intervals_within_2pct": 0.9781, "level_shifts": 538,
                               "level_shifts_ours_moved": 265},
+    # S310: the same audit on the live store, files published 22 Dec 2026, since 2026-01-01.
+    "screener_live_summary.json": {"symbols_compared": 1220, "intervals": 289631, "intervals_within_2pct": 1.0,
+                                   "level_shifts": 4, "level_shifts_ours_moved": 0,
+                                   "level_shift_names_ours_moved": [],
+                                   "level_shift_names_screener_moved": [
+                                       f"{n}: screener moved" for n in sorted(al.SCREENER_LIVE_STEPS)]},
     "raw_summary.json": {
         "bar_exceptions": {"average price outside the range": 1372, "close below low": 137,
                            "close above high": 103},

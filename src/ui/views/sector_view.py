@@ -154,7 +154,10 @@ def industry_board(rank_df: pd.DataFrame, col: str = "Industry",
 # ── The page's figures, cached on the prices and the grouping ───────────────
 
 
-@st.cache_data(show_spinner=False, ttl=3600)
+# A resource cache, not st.cache_data: the model holds sectors_page's own classes (Leads, Share, Gap), and
+# st.cache_data pickles its result, so a code pull re-importing src/ mid-build raised S232's PicklingError on this
+# third cache (S310 F24). Nothing here mutates the model; app.py clears every cache after a pull.
+@st.cache_resource(show_spinner=False, ttl=3600, max_entries=8)
 def _model(key: str, _rank_df: pd.DataFrame, _prices: pd.DataFrame, col: str, _tm: pd.Series) -> dict | None:
     syms = [s for s in _rank_df["Symbol"] if s in _prices.columns]
     px = _prices[syms]

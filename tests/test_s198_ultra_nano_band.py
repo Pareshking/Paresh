@@ -243,8 +243,10 @@ def test_the_band_starts_no_group_past_its_budget(monkeypatch, tmp_path, capsys)
 def test_the_nightly_job_runs_the_band_after_the_app_store_is_written():
     src = open(sync_screener.__file__, encoding="utf-8").read()
     run = src[src.index("def run()"):]
-    assert run.index("sl.merge_into_store(frame, rebased=rebased)") < run.index("band_nse_closes(")
-    assert run.index("band_nse_closes(") < run.index("fold_band_store(nse=nse)")
+    # S310 (audit U04-02): NSE's closes are read before the write, to check the extras; the band still writes after it.
+    assert run.index("nse_for_checks()") < run.index("hold_extras_off_nse(")
+    assert run.index("hold_extras_off_nse(") < run.index("sl.merge_into_store(frame, rebased=rebased)")
+    assert run.index("sl.merge_into_store(frame, rebased=rebased)") < run.index("fold_band_store(nse=nse)")
     assert run.index("fold_band_store(nse=nse)") < run.index("collect_band(")
     assert run.index("collect_band(") < run.index("_validate_current_price_coverage(symbols, c)")
 

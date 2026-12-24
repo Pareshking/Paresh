@@ -15,11 +15,14 @@ name: SS price sync (gentle)
 #      every 40 stocks). A stock whose history SS restated, or that jumped past
 #      the limit, re-downloads whole (sync_ss.py). Rounds of 40 are checkpoints:
 #      each takes the next 40 not yet updated in this run, so a stopped run loses
-#      nothing. 35 rounds, 1,400 stocks, about 75 minutes; the universe is larger
-#      (1,645 on 5 Dec 2026), so the stocks the site ranks go first and the rest
-#      by longest since SS served them (sync_ss.weekly_order, S279). Until then
-#      they went A to Z and 48 of the 750 at the end of the alphabet were missed
-#      every Friday.
+#      nothing. 35 rounds, 1,400 stocks, about 88 minutes (18 Dec 2026: 2.5 minutes
+#      a round); the universe is larger (1,645 on 5 Dec 2026), so the stocks the site
+#      ranks go first and the rest by longest since SS served them
+#      (sync_ss.weekly_order, S279). Until then they went A to Z and 48 of the 750
+#      at the end of the alphabet were missed every Friday. From January the ranked
+#      stocks alone pass 1,400 (about 1,471 with the Ultra Nano list), so the
+#      scheduled run takes as many rounds as they need, and never fewer than 35
+#      (sync_ss.weekly_rounds, S310): 37 for 1,471, about 5 minutes more.
 #   2. Saved to the data-latest release (the store the next run resumes from)
 #      (R2's prices/ss copy retired 24 Nov 2026, S224 (d): nothing read it).
 #   3. The three-source check (scripts/reconcile_report.py): SS, Screener and
@@ -40,8 +43,8 @@ on:
         description: "daily (update every stock), backfill (only stocks never stored) or history (back to listing, stocks held on page 1 only)"
         default: "daily"
       rounds:
-        description: "Rounds of stocks this run (no rest between rounds; 3 s between requests)"
-        default: "35"
+        description: "Rounds of stocks this run (no rest between rounds; 3 s between requests). Empty: enough for every ranked stock, at least 35"
+        default: ""
       per_round:
         description: "Stocks per round"
         default: "40"
@@ -64,7 +67,7 @@ jobs:
       PYTHONPATH: .
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       MODE: ${{ inputs.mode || 'daily' }}
-      ROUNDS: ${{ inputs.rounds || '35' }}
+      ROUNDS: ${{ inputs.rounds || '' }}
       PER_ROUND: ${{ inputs.per_round || '40' }}
       REPORT_DAYS: ${{ inputs.report_days || '45' }}
     steps:
@@ -107,6 +110,18 @@ jobs:
               python scripts/sync_ss.py --stale-hours 12 --delay 3 --limit "$PER_ROUND"
             fi
           }
+          # S310 (S279's rule, "every ranked stock every Friday"): rounds enough for every ranked stock, at least 35.
+          if [ -z "$ROUNDS" ]; then
+            ROUNDS=35
+            if [ "$MODE" = "daily" ]; then
+              need="$(python scripts/sync_ss.py --weekly-rounds "$PER_ROUND" | tail -n 1)" || need=""
+              case "$need" in
+                ''|*[!0-9]*) echo "::warning::the rounds the ranked stocks need could not be worked out; 35" ;;
+                *) ROUNDS="$need" ;;
+              esac
+            fi
+          fi
+          echo "Rounds this run: $ROUNDS of $PER_ROUND"
           for i in $(seq 1 "$ROUNDS"); do
             echo "=== Round $i ($MODE) ==="
             round | tee round.log \

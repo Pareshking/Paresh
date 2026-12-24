@@ -1,6 +1,29 @@
 # Changelog
 
 
+## 2026-12-24
+- Portfolio, the Screener and Market: when a system cannot be loaded and the app shows the Nifty 750, these pages now follow the 750 as well. Portfolio used to replay the chosen system's record on the 750's prices, under a line saying the 750 was shown (S310 F14).
+- Portfolio, "systems, side by side": a system whose month so far cannot be read just now has its figures left blank, with a note saying why. Before, its "Since" figures silently stopped at its last frozen month, beside rows that include this month (S310 F15).
+- Portfolio: a trade with no recorded days held or no return no longer stops the trade history and the Systems section below it, and the Losers filter no longer counts a trade with no return as a loser (S310 F16).
+- Sectors: a code update arriving while the page is being built can no longer crash it (S310 F24).
+- Configuration: the "Latest session · still publishing" row goes once that session is ranked; before, it stayed until the next code update (S310 F25).
+- Backtest, runs that rebalance on a schedule other than monthly: the month in progress is measured on the book the run holds, not the one it sold (S310 F6). The default page and the track record rebalance monthly and are unchanged.
+- Backtest, the after-tax figure: the replay is valued on the backtest's last session, as the before-tax figure is, rather than one session later (S310 F7; about 0.06-0.1 points a year).
+- Portfolio, risk by calendar year: a year whose 31 Dec before it is not a trading day keeps its first day's return (S310 F8; first 2029).
+- The Dashboard, each system's own momentum record: it starts with the first month its list was valid for. The Nifty 1000's record showed no month until December's ended, and the 750's starts with November 2021 (S310 F9).
+- From the 1 Jan 2027 session the nightly Screener sync checks the extra list's stocks (the Ultra Nano list) against NSE's close, as it already checks the band; a stock whose close is not NSE's keeps its stored prices that night. The 30 Dec signal and the 31 Dec fill are written as before (S310 F2; decided by rule, owner to confirm).
+- A Screener walk started before 22:30 IST no longer keeps that day's closes because it finished after 22:30 (S310 F4).
+- A stock that left every list keeps the NSE prices that carried it after its Screener prices stopped, instead of losing them after 120 days (S310 F5).
+- The Saturday price audit compares the long price file with the live Screener prices (its old copy ended on 2 Oct). It fails on a lasting difference where our file moved (an action we missed), warns on one where Screener moved, and fails on a session NSE traded that our store lacks. Three price checks now say when they compared nothing instead of reporting clean (S310 F28).
+- The Friday SS run takes enough rounds to fetch every ranked stock: 37 from January instead of 35, about 5 minutes more (S310 F29; decided by S279's rule, owner to confirm).
+- Prices: a split and a bonus on the same ex-date (BOSCHLTD, 23 Dec) are recognised from NSE's announced actions and taken out of the ranking's prices, F&O stocks included; before, the combined step matched no single ratio and stayed in as a fall until Screener restated it (S310 L10). Screener had already restated Bosch, so no rank moves tonight.
+- Prices: a correction in notes.json now replaces an applied corporate-action factor it disagrees with, instead of being dropped. CCAVENUE's NSE closes before its 26 Jun 2025 rights issue fall about 9% (no ranking window reaches them), and ABIRLANUVO's long-file closes before 20 Jan 2016 rise about 9%, both now matching Screener; the default backtest is unchanged (S310 F21).
+- The nightly long price file is not published when BSE's gap-fill table could not be read, or when the hold check could not reach GitHub; the previous file stays live (S310 F22).
+- A Total Market list the membership guard refuses (S295) is no longer the one ranked that night: the lists are recorded before anything ranks them (S310 F19). The nightly also checks that the two copies of the Total Market timeline give the same members on every date (S310 F18).
+- The benchmark audit warns when the Nifty 500 file is one to three sessions behind (S310 F20).
+- Foreign investors' flows: each scheduled run reads NSDL's archive as well as its latest figures, so a missed reporting date is filled and the Dashboard's month no longer shrinks (S310 F30).
+- NSE's browser fallback works for every request in a job, not only the first (S310 F10).
+
 ## 2026-12-23
 - Nifty 1000 and, from January, Ultra Nano Cap: the Nifty 1000 list follows NSE's own notices where NSE's list file has not caught up with them. NSE took HINDWAREAP out of the Nifty 1000 for MPIMANIPAL from 11 Dec (Hindware Home Innovation's amalgamation into Hindware) and its file still listed HINDWAREAP on 23 Dec. From the next night the Nifty 1000 system ranks MPIMANIPAL in its place and the Ultra Nano list counts MPIMANIPAL as inside the Nifty 1000. From the 30 Dec close MILKYMIST joins and INDIAGLYCO leaves, as NSE's 11 Dec notice says; the notice reader had read that notice as silent because it letters its sections (S309 L0).
 - Portfolio, every system: the year's "Mix in the book's size split" row counts January's book, bought at the 31 Dec close from January 2027. It would have read "–" all January and then counted only from 28 Jan's fill. Its history rows read the book's month: January's book read "Dec" a second time (S309 L6).

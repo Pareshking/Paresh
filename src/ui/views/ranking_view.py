@@ -265,6 +265,7 @@ def render_ranking_view(
     history_prices: pd.DataFrame | None = None,
     members=(),
     other_rankings=None,
+    system: str | None = None,
 ) -> None:
     """The Screener: market strip, search and presets, the ranking table, and
     this month's top-50 moves. ?stock=SYMBOL opens that stock's page instead.
@@ -432,7 +433,7 @@ def render_ranking_view(
     n_total = len(rank_df)
     # The title answers the reader's first question (which lead, and can the
     # book buy them?); "Screener" is the kicker (PAGE_DESIGN §2a, 21 Nov 2026).
-    c_export = kit.page_head(screener_title(rank_df, adj_close), screener_lede(rank_df, adj_close, screener_universe()),
+    c_export = kit.page_head(screener_title(rank_df, adj_close), screener_lede(rank_df, adj_close, screener_universe(system)),
                              actions=True, kicker="Screener")
     chips = signal_chips_html(compute_signals(rank_df))
     if chips:
@@ -853,12 +854,13 @@ def screener_lede(rank_df: pd.DataFrame, adj_close: pd.DataFrame | None, univers
             f"qualified and keeps a holding while it is in the top {keep}.")
 
 
-def screener_universe() -> str:
-    """{uni} for the chosen system: "750", "1000", "> ₹2,000 Cr list". The Nifty 1000 without NSE's list on disk
-    ranks the 750 (app.py `_ranked_list`), and the lede then names the 750."""
+def screener_universe(system: str | None = None) -> str:
+    """{uni} for the served system: "750", "1000", "> ₹2,000 Cr list". The Nifty 1000 without NSE's list on disk
+    ranks the 750 (app.py `_ranked_list`), and the lede then names the 750. app.py passes the system it served, which
+    after a failed load is the 750 while the address keeps the chosen one (S310 F14); None reads the address."""
     from src.engine.extra_universe import SYSTEM_750, SYSTEM_1000, UNIVERSE_SHORT
     from src.ui import system_param
-    system = system_param.current()
+    system = system or system_param.current()
     if system == SYSTEM_1000:
         try:
             from src.loaders import extra_universe_loader as extra_loader

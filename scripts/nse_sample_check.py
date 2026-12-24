@@ -58,16 +58,23 @@ FACTOR_TOL = 0.02                   # a restated price within 2% of the factor
 
 def coverage(calendar: list[date], have: set[date], since: date,
              closed: set[date]) -> dict:
-    """Calendar days missing from R2, and R2 days the calendar lacks."""
+    """Calendar days missing from R2, and R2 days the calendar lacks.
+
+    A day after the calendar's last cannot be judged missing or not (S310, audit U05b-07): the workflow's calendar,
+    prices_full.parquet, ends 1 Oct 2026, and "Missing, not a known holiday: none" read as clean for every session
+    after it. `calendar_ends` and `after_calendar` (R2's days after it) say how far the check reached."""
     end = max(have) if have else since
     cal = [d for d in calendar if since <= d <= end]
     missing = [d for d in cal if d not in have]
+    cal_end = max(calendar) if calendar else None
     return {
         "calendar_days": len(cal),
         "held": len([d for d in have if since <= d <= end]),
         "missing_closed": [d for d in missing if d in closed],
         "missing_open": [d for d in missing if d not in closed],
         "not_in_calendar": sorted(d for d in have if since <= d and d not in set(cal)),
+        "calendar_ends": cal_end,
+        "after_calendar": sorted(d for d in have if since <= d and (cal_end is None or d > cal_end)),
     }
 
 
@@ -195,6 +202,11 @@ def main(argv: list[str] | None = None) -> int:
         f"- **Missing, not a known holiday: {_dates(cov['missing_open'])}**",
         f"- Held but not in the calendar file (--calendar): {_dates(cov['not_in_calendar'])}\n",
     ]
+    if cov["after_calendar"]:      # S310: past the calendar, "none" above would read as clean
+        reach = f" after {cov['calendar_ends']}, where the calendar file (--calendar) ends" if cov["calendar_ends"] \
+            else ": no calendar file (--calendar)"
+        out.insert(-1, f"- **Not checked{reach}**: a session missing among R2's {len(cov['after_calendar'])} "
+                       "days there is not listed above")
 
     # 2. Parsing: read every day back
     days = sorted(have)

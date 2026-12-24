@@ -426,6 +426,17 @@ The open items only. Each is typed in the session named.
    31 Dec"; F17, "Past a sell rule" on Combined's Dashboard; F23, "has no recent close, so it is not ranked: X (last
    close 10 Dec 2026)"; F26, "The model book could not be read just now". L12 follows the owner's 15 Nov "cannot tell"
    rule, not the audit's weekday option: a missing 1 Jan close is not flagged until NSE's 2027 list is out.
+11. **S310 (audit PR 5, 24 Dec): decided by rule, owner to confirm.** The user chose "both now, before 30 Dec" for PR
+   5 and 6, with F2 and F29 decided by rule. F2: from the 1 Jan session (`EXTRAS_CHECK_FROM`, sync_screener.py) the
+   nightly sync checks the Ultra Nano list's stocks against NSE's close, as the band; one whose Screener close is not
+   NSE's is not written that night. Trade-off: on a signal night (next 28 Jan) it then has no close, so it is not
+   bought and a holding is sold (L4's rule); unchecked, it is ranked on BSE's close. 30 Dec and 31 Dec run as before.
+   F29: the Friday SS run takes enough rounds of 40 for every ranked stock, at least 35 (37 from January, ~5 min more);
+   the unranked rest then gets ~8 slots a week instead of ~166. F28: the Saturday audit fails on an unexplained step
+   where our long file moved and only warns where Screener moved (the owner's 3 Oct dividend rule makes those
+   expected). F21 moves CCAVENUE's and ABIRLANUVO's old closes (DATA_CORRECTNESS, S108). F3 deferred: the store alone
+   cannot tell a walk Screener cut short from a smaller list (January's walked set is 0.984 of December's best, the
+   rule's line 0.95); the walk should record whether it finished.
 
 ## Dated checks
 
@@ -480,6 +491,9 @@ feature rows wait until after launch.
 
 ## Found, not fixed (recorded so it is not rediscovered)
 
+- **A 1:2 or 1:3 bonus is never flagged by the corporate-actions check** (S310, L10's agent): its 35% threshold
+  sees -33.3% and -25% as ordinary days, so COMMON_ACTIONS' 0.6667 and 0.75 are never used and such a step stays in
+  the ranking's prices until Screener restates. A lower threshold (~0.2) for steps NSE announced would cover it.
 - **GitHub's scheduled runs are an ordered queue 4-9 h behind (S252).**
   - An earlier cron gains about half the shift.
   - A backup slot after a job never starts before it, so it can rescue a dropped job, not a late queue.
