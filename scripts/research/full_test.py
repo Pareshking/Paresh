@@ -26,6 +26,8 @@ import strategy_lab as sl  # noqa: E402
 import strategy_lab_runs as runs  # noqa: E402
 import strategy_lab_search as search  # noqa: E402
 
+from src.engine.metrics import drawdown  # noqa: E402
+
 LISTS = {**runs.LISTS, "nifty_microcap_250": (250, "2021-11-01")}
 IDLE = 0.05                      # a year on cash, a liquid fund's rate
 WINDOWS = {k: search.WINDOWS[k] for k in ("live 1-3-6-9-12", "3-6-9", "6-12")}
@@ -77,7 +79,7 @@ class Field:
         six = np.where(many, self.sector_mean(np.log(lab.px / lab.ago(126))), np.nan)
         rank = pd.DataFrame(six).rank(axis=1, pct=True).fillna(0.5).to_numpy()           # a sector of under five stocks is neither strong nor weak
         self.sector_rank = rank[:, self.sector]
-        self.sector_spread = np.nanstd(np.where(many, six, np.nan), axis=1)
+        self.sector_spread = np.nanstd(np.where(many, six, np.nan), axis=1, ddof=0)
         self.relative = {(k, b): (s - b * self.sector_mean(s)[:, self.sector]).astype("float32") if b else s
                          for k, s in search.SCORES.items() for b in SPACE["against sector"]}
         ok = lab.member & np.isfinite(lab.ema(200))
@@ -114,31 +116,48 @@ def rows_for(when: str, k: int) -> np.ndarray:
     return r[r < len(lab.dates)]
 
 
+def score_of(s: dict) -> np.ndarray:
+    return F.relative[(s["windows"], s["vol power"], s["skip"]), s["against sector"]]
+
+
+def may_buy(s: dict, i, score: np.ndarray) -> np.ndarray:
+    """Which stocks may be bought at row i (or rows i): read only where it is needed, which is most of the speed."""
+    lab, fall = F.lab, F.fall[i]
+    ok = lab.member[i] & np.isfinite(score[i]) & (lab.silent[i] <= 5) & (fall <= s["buy within"]) & F.over[s["buy above"]][i]
+    if s["not at high"]:
+        ok &= fall >= s["not at high"]
+    if s["no big month"]:
+        ok &= F.month_pct[i] <= 0.9
+    if s["no most traded"]:
+        ok &= lab.pct_value[i] <= 1 - s["no most traded"]
+    if s["no wildest"]:
+        ok &= lab.pct_vol[i] <= 1 - s["no wildest"]
+    if s["sector strength"]:
+        ok &= F.sector_rank[i] > s["sector strength"] - 1e-9
+    return ok
+
+
 def simulate(s: dict, k: int, *, tax: bool = True, cost: float = 0.0015, delay: int = 1, idle: float = IDLE, gone: float = 0.5,
-             cap: float = 0.15, log: list | None = None, drop: frozenset = frozenset()) -> pd.Series:
+             cap: float = 0.15, log: list | None = None, drop: frozenset = frozenset(), gate: np.ndarray | None = None,
+             by_value: tuple | None = None, limits: bool = False, end: int | None = None,
+             tilt: np.ndarray | None = None) -> pd.Series:
     """One rule set from the k-th review day: the account's close for every session. `log` collects closed trades as
-    (stock, fill row, sale row, return); `drop` leaves out purchases by (stock, fill row), for "without the ten best trades"."""
-    lab, px, end = F.lab, F.px, F.end
+    (stock, fill row, sale row, return); `drop` leaves out purchases by (stock, fill row), for "without the ten best trades".
+    `gate`: a further (row, stock) condition for buying. `by_value`: the cost a side for the least, middle and most traded third, in
+    place of `cost`. `tilt`: a (row, stock) amount added to the score once the score is in standard deviations. `limits`: no purchase at a close at an upper price limit, and a sale at a lower one waits for the next close."""
+    lab, px, end = F.lab, F.px, end or F.end
+    thirds = np.array(by_value) if by_value else None
+
+    def rate(j, at):
+        return cost if thirds is None else thirds[np.clip(np.nan_to_num(lab.pct_value[at, j], nan=0.0) * 3 - 1e-9, 0, 2).astype(int)]
     n = max(round(s["stocks"] * F.size / 500), 5)
     cap = max(cap, 2.5 / n)
-    score = F.relative[(s["windows"], s["vol power"], s["skip"]), s["against sector"]]
+    score = score_of(s) if tilt is None else in_deviations(score_of(s)) + tilt
     average = F.over[s["sell below average"]] if s["sell below average"] else None
 
     def buys(i):
-        """Which stocks may be bought at row i (or rows i): read only where it is needed, which is most of the speed."""
-        fall = F.fall[i]
-        ok = lab.member[i] & np.isfinite(score[i]) & (lab.silent[i] <= 5) & (fall <= s["buy within"]) & F.over[s["buy above"]][i]
-        if s["not at high"]:
-            ok &= fall >= s["not at high"]
-        if s["no big month"]:
-            ok &= F.month_pct[i] <= 0.9
-        if s["no most traded"]:
-            ok &= lab.pct_value[i] <= 1 - s["no most traded"]
-        if s["no wildest"]:
-            ok &= lab.pct_vol[i] <= 1 - s["no wildest"]
-        if s["sector strength"]:
-            ok &= F.sector_rank[i] > s["sector strength"] - 1e-9
-        return ok
+        ok = may_buy(s, i, score)
+        return ok if gate is None else ok & gate[i]
 
     def whole(i, j):
         """Whether stocks j break no selling rule at rows i."""
@@ -164,15 +183,17 @@ def simulate(s: dict, k: int, *, tax: bool = True, cost: float = 0.0015, delay: 
 
     def sell(which, at, off=0.0):
         nonlocal cash, J, U, B, E, T0, st, lt
-        p = px[at, J[which]] * (1 - off)
+        p, c = px[at, J[which]] * (1 - off), rate(J[which], at)
+        if limits and at + 1 < end:
+            p = np.where(at_limit(px[at, J[which]] / px[at - 1, J[which]] - 1, -1), px[at + 1, J[which]], p)
         got = U[which] * p
-        cash += got.sum() * (1 - cost)
-        gain = got * (1 - cost) - B[which]
+        cash += (got * (1 - c)).sum()
+        gain = got * (1 - c) - B[which]
         old = (lab.dates[at] - lab.dates[T0[which]]).days > 365
         lt += gain[old].sum()
         st += gain[~old].sum()
         if log is not None:
-            log.extend(zip(J[which].tolist(), T0[which].tolist(), [at] * int(which.sum()), (p * (1 - cost) / (E[which] * (1 + cost)) - 1).tolist(), strict=True))
+            log.extend(zip(J[which].tolist(), T0[which].tolist(), [at] * int(which.sum()), (p * (1 - c) / (E[which] * (1 + c)) - 1).tolist(), strict=True))
         J, U, B, E, T0 = (x[~which] for x in (J, U, B, E, T0))
 
     while t < end - 1:
@@ -237,22 +258,22 @@ def simulate(s: dict, k: int, *, tax: bool = True, cost: float = 0.0015, delay: 
                 want = 0.5 if mode.startswith("half") and not state[i] else 1.0
                 if want != lever and len(J):
                     d = U * px[t, J] * (want / lever - 1)
-                    cash -= d.sum() + np.abs(d).sum() * cost
+                    cash -= d.sum() + (np.abs(d) * rate(J, t)).sum()
                     B, U = np.where(d > 0, B + d, B * (want / lever)), U * (want / lever)
                 lever = want
                 if s.get("reset", True) and F.months[i] in (3, 9) and len(J):
                     weight = weights(s["size"], score, i, J, n) * now * lever
                     d = weight - U * px[t, J]
                     share = weight / (U * px[t, J])
-                    cash -= d.sum() + np.abs(d).sum() * cost
-                    B, U = np.where(d > 0, B + d * (1 + cost), B * share), U * share
+                    cash -= d.sum() + (np.abs(d) * rate(J, t)).sum()
+                    B, U = np.where(d > 0, B + d * (1 + rate(J, t)), B * share), U * share
                 elif len(J):
                     w = U * px[t, J] / now
                     over = w > cap
                     if over.any():
                         d = np.where(over, (w - cap) * now, 0)
                         share = 1 - d / (w * now)
-                        cash += d.sum() * (1 - cost)
+                        cash += (d * (1 - rate(J, t))).sum()
                         U, B = U * share, B * share
             blocked = mode.startswith("no new") and not state[i]
             room = n - len(J)
@@ -263,7 +284,8 @@ def simulate(s: dict, k: int, *, tax: bool = True, cost: float = 0.0015, delay: 
                 have, picks = set(J.tolist()), []
                 for j in order:
                     j = int(j)
-                    if not ok[j] or j in have or j in gone_now or lab.silent[t, j] or used.get(F.sector[j], 0) >= slots or (j, t) in drop:
+                    if not ok[j] or j in have or j in gone_now or lab.silent[t, j] or used.get(F.sector[j], 0) >= slots or (j, t) in drop \
+                            or (limits and at_limit(px[t, j] / px[t - 1, j] - 1, 1)):
                         continue
                     used[F.sector[j]] = used.get(F.sector[j], 0) + 1
                     picks.append(j)
@@ -273,14 +295,15 @@ def simulate(s: dict, k: int, *, tax: bool = True, cost: float = 0.0015, delay: 
                     picks = np.array(picks)
                     now = cash + (px[t, J] @ U if len(J) else 0)
                     each = weights(s["size"], score, i, picks, n) * now * lever
-                    spend = each.sum() * (1 + cost)
+                    c = rate(picks, t)
+                    spend = (each * (1 + c)).sum()
                     if spend > cash:
                         each *= max(cash, 0) / spend
                     each_ok = each > 0
-                    picks, each = picks[each_ok], each[each_ok]
+                    picks, each, c = picks[each_ok], each[each_ok], c if thirds is None else c[each_ok]
                     J, U = np.r_[J, picks], np.r_[U, each / px[t, picks]]
-                    B, E, T0 = np.r_[B, each * (1 + cost)], np.r_[E, px[t, picks]], np.r_[T0, np.full(len(picks), t)]
-                    cash -= each.sum() * (1 + cost)
+                    B, E, T0 = np.r_[B, each * (1 + c)], np.r_[E, px[t, picks]], np.r_[T0, np.full(len(picks), t)]
+                    cash -= (each * (1 + c)).sum()
         if t == taxday:
             taxday = next(taxes)
             if tax and t in march:
@@ -300,6 +323,18 @@ def simulate(s: dict, k: int, *, tax: bool = True, cost: float = 0.0015, delay: 
                 cash -= bill
         eq[t] = cash + (px[t, J] @ U if len(J) else 0)
     return pd.Series(eq, index=lab.dates[:end]).dropna()
+
+
+def in_deviations(x: np.ndarray) -> np.ndarray:
+    """Each session's values across the list's members, less their mean, over their spread, held within three."""
+    v = np.where(F.lab.member & np.isfinite(x), x, np.nan)
+    return np.where(np.isfinite(x), np.clip((x - np.nanmean(v, axis=1, keepdims=True)) / np.nanstd(v, axis=1, keepdims=True, ddof=0), -3, 3), np.nan)
+
+
+def at_limit(move, side: int):
+    """A close-to-close move at one of NSE's price limits (5, 10, 20%); only closes are held for the whole history, so a stock that merely
+    closed there counts too."""
+    return np.any([np.abs(np.asarray(move) * side - x) < 0.0015 for x in (0.05, 0.10, 0.20)], axis=0)
 
 
 def weights(kind: str, score, i: int, who: np.ndarray, n: int) -> np.ndarray:
@@ -324,7 +359,7 @@ def draws(count: int, seed: int = 330) -> list[dict]:
 def one(job):
     nm, s, k = job
     e = simulate(s, k)
-    return nm, k, np.log(e).resample("ME").last(), float((e / e.cummax() - 1).min())
+    return nm, k, np.log(e).resample("ME").last(), float(drawdown(e).min())
 
 
 def run(folder: str, key: str, out: Path, sets: int, workers: int) -> None:

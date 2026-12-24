@@ -32,6 +32,8 @@ sys.path[:0] = [str(Path(__file__).resolve().parent)]
 import strategy_lab as sl  # noqa: E402
 import strategy_lab_runs as runs  # noqa: E402
 
+from src.engine.metrics import drawdown  # noqa: E402
+
 WINDOWS = {"live 1-3-6-9-12": sl.WEIGHTS, "3-6-9": runs.MID, "3-6": {3: .5, 6: .5}, "6-12": {6: .5, 12: .5},
            "6-9-12": {6: 1 / 3, 9: 1 / 3, 12: 1 / 3}}
 SPACE = {
@@ -86,7 +88,7 @@ def scores(lab: sl.Lab) -> None:
                 for p in SPACE["vol power"]:
                     x = np.where(good & lab.member[rows], r / sd ** p, np.nan)
                     x[~np.isfinite(x)] = np.nan
-                    z[m, p] = ((x - np.nanmean(x, 1, keepdims=True)) / np.nanstd(x, 1, keepdims=True)).astype("float32")
+                    z[m, p] = ((x - np.nanmean(x, 1, keepdims=True)) / np.nanstd(x, 1, keepdims=True, ddof=0)).astype("float32")
         for (w, months_of), p in itertools.product(WINDOWS.items(), SPACE["vol power"]):
             full = np.full(lab.px.shape, np.nan, "float32")
             full[rows] = sum(v * z[m, p] for m, v in months_of.items())
@@ -155,7 +157,7 @@ def one(job):
 
 
 def drawdown_of(e: pd.Series) -> float:
-    return (e / e.cummax() - 1).min()
+    return drawdown(e).min()
 
 
 def search(folder: str, key: str, out: Path, sets: int, workers: int) -> None:

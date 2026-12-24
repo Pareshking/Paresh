@@ -117,7 +117,7 @@ def verdicts(x: pd.DataFrame) -> pd.DataFrame:
             by = gap.groupby(g.sold.dt.to_period("M")).mean()
             row |= {f"sold {m}": 100 * g[m].mean(), f"new {m}": 100 * g["new " + m].mean(), f"kept {m}": 100 * g["kept " + m].mean(),
                     f"market {m}": 100 * g["market " + m].mean(), f"right {m} %": 100 * (gap > 0).mean(),
-                    f"t {m}": by.mean() / by.std(ddof=1) * len(by) ** 0.5}
+                    f"t {m}": by.mean() / by.std(ddof=0) * (len(by) - 1) ** 0.5}
         rows[nm] = row
     return pd.DataFrame(rows).T.sort_values("sales", ascending=False)
 
@@ -196,7 +196,7 @@ def often_table(lab: sl.Lab, workers: int = 2) -> None:
         ahead = sum(a > sl.cagr(got[names[0], k, True][0]) for k, a in enumerate(net))
         base[n] = pd.concat([np.log(got[n, k, True][0]).resample("ME").last().diff() for k in range(5)], axis=1).mean(axis=1).dropna()
         gap = base[n] - base[names[0]]
-        t = gap.mean() / gap.std() * len(gap) ** 0.5 if n != names[0] else 0
+        t = gap.mean() / gap.std(ddof=0) * (len(gap) - 1) ** 0.5 if n != names[0] else 0
         print(n.ljust(38), f"{y * 100:5.1f} {np.mean(net) * 100:8.1f} {v * 100:8.1f} {(y - sl.RF) / v:6.2f} {np.mean([drawdown(e).min() for e in es]) * 100:6.1f}  "
               + " ".join(f"{q:6.1f}" for q in part) + f" {np.mean([x['turn_yr'] for x in xs]):8.1f} {np.mean([x['trades'] for x in xs]):7.0f} "
               f"{np.mean([x['invested'] for x in xs]) * 100:8.0f} {ahead:6d} {t:5.1f}")

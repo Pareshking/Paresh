@@ -23,6 +23,8 @@ import strategy_lab as sl  # noqa: E402
 import strategy_lab_runs as runs  # noqa: E402
 import strategy_lab_search as search  # noqa: E402
 
+from src.engine.metrics import drawdown  # noqa: E402
+
 BASES = {"best mix": search.KNOWN["best mix (S327)"], "today": search.LIVE}
 ENTRY = {"buy within": [0.05, 0.10, 0.15, 0.20, 0.30, 0.50], "buy above": [50, 100, 200], "no most traded": [0.0, 0.10, 0.20, 0.30, 0.50],
          "no wildest": [0.0, 0.10, 0.20, 0.30], "windows": list(search.WINDOWS), "vol power": [1.0, 0.5], "skip": [0, 5, 21], "stocks": [10, 15, 20, 25, 30, 40]}
@@ -45,7 +47,7 @@ def trades(s: dict) -> tuple[pd.DataFrame, list[pd.Series]]:
 
 def account(x: pd.DataFrame, curves: list[pd.Series]) -> dict:
     y = np.mean([sl.cagr(e) for e in curves])
-    fall = np.mean([(e / e.cummax() - 1).min() for e in curves])
+    fall = np.mean([drawdown(e).min() for e in curves])
     pain = []
     for e in curves:
         m = e.resample("ME").last().pct_change().dropna()

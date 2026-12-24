@@ -1,6 +1,7 @@
 """Reads what full_test.py ran, as docs/archive/S329_TEST_PLAN_2026-12-24.md fixed beforehand (S329). Read-only research.
 
-    python scripts/research/full_report.py OUT effects           what each level adds on average, the halves, the other lists, pairs of rules
+    python scripts/research/full_report.py OUT effects           what each level adds on average, its error from the months, the other lists, pairs of rules
+    python scripts/research/full_report.py OUT halves            chosen on one half of the stocks, traded on the other
     python scripts/research/full_report.py OUT walk              each January choose on the years before, trade the year after
     python scripts/research/full_report.py OUT luck              odds that the best set is luck
     python scripts/research/full_report.py OUT finalists DIR LIST  every output of the plan's section 4, for the rule sets in OUT/finalists.json
@@ -23,12 +24,15 @@ import strategy_lab as sl  # noqa: E402
 import strategy_lab_highs as highs  # noqa: E402
 import strategy_lab_runs as runs  # noqa: E402
 
+from src.engine.metrics import drawdown  # noqa: E402
+
 END = runs.END
 SAMPLES = {"N500 10-17": ("nifty_500", "2010-01-01", "2017-12-31"), "N500 18-26": ("nifty_500", "2018-01-01", END), "Mid 16-26": ("nifty_midcap_150", "2016-04-01", END),
            "Small 16-26": ("nifty_smallcap_250", "2016-04-01", END), "Micro 21-26": ("nifty_microcap_250", "2021-11-01", END), "TM 21-26": ("nifty_total_market", "2021-11-01", END)}
-CHOSEN_ON, CONFIRMED_ON = ["N500 10-17", "N500 18-26"], ["Mid 16-26", "Small 16-26", "Micro 21-26"]
+CHOSEN_ON, OUTSIDE = ["N500 10-17", "N500 18-26"], ["Micro 21-26"]      # the Midcap 150 and Smallcap 250 are inside the Nifty 500
+BLOCK, DRAWS = 12, 2000
 PAIRS = [("when", "sell below average"), ("when", "sell below high"), ("sell below high", "sell below average"), ("no most traded", "no wildest"),
-         ("sector strength", "against sector"), ("market", "sell below average"), ("keep", "sell below average"), ("stocks", "size")]
+         ("sector strength", "against sector"), ("market", "when"), ("against sector", "sector cap"), ("keep", "sell below average"), ("stocks", "size")]
 
 
 def curves(out: Path, key: str) -> pd.DataFrame | None:
@@ -72,60 +76,127 @@ def results(out: Path) -> pd.DataFrame:
     return pd.DataFrame(got)
 
 
+def by_set(c: pd.DataFrame) -> pd.DataFrame:
+    """Months by rule set: the mean of its five review days, in logs, after costs and tax."""
+    return c.diff().iloc[1:].dropna(how="all").T.groupby(level=0).mean().T
+
+
+def monthly_effects(c: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """What each level adds over the live record's, month by month: the average over the sets that carry it, the other rules held even."""
+    r = by_set(c)
+    mine = [i for i in r if i.isdigit()]
+    x = design(sets(mine))
+    a = np.linalg.pinv(np.c_[np.ones(len(x)), x.to_numpy()])
+    return pd.DataFrame(r[mine].to_numpy() @ a.T[:, 1:], r.index, x.columns), r
+
+
+def resamples(months: int, seed: int = 7) -> np.ndarray:
+    """Histories made of this one's 12-month blocks (wrapped round), the same months for everything compared."""
+    rng = np.random.default_rng(seed)
+    start = rng.integers(0, months, (DRAWS, months // BLOCK + 1))
+    return ((start[:, :, None] + np.arange(BLOCK)) % months).reshape(DRAWS, -1)[:, :months]
+
+
 def effects(out: Path) -> None:
     y = results(out)
     known, y = y[~y.index.str.isdigit()], y[y.index.str.isdigit()].dropna()
-    s = sets(y.index)
     print(len(y), "rule sets, % a year after costs and tax\n", y.quantile([.05, .25, .5, .75, .95]).round(1).to_string())
     print("\nknown rules\n", known.round(1).to_string(), "\nshare of the sets they beat, %\n",
           known.apply(lambda c: 100 * (c.to_numpy()[:, None] > y[c.name].to_numpy()).mean(1)).round(0).to_string())
     print("\nhow the samples agree on the rule sets (correlation)\n", y.corr().round(2).to_string())
-    e, noise, share = fit(design(s), y)
-    e["chosen on"], e["noise"] = e[CHOSEN_ON].mean(axis=1), noise
-    there = [c for c in CONFIRMED_ON if c in y]
-    e["kept"] = (e[CHOSEN_ON] > 0).all(axis=1) & (e["chosen on"] > 2 * e.noise)
-    e["confirmed"] = (e[there] > 0).sum(axis=1)
-    print("\nwhat each level adds over the live record's, everything else at random, points a year; `kept` by the Nifty 500 alone, `confirmed` on", len(there), "other lists\n",
-          e.round(2).to_string(), "\nshare of the differences the levels explain", share.round(2))
-    for a, b in PAIRS:
-        t = pd.concat([y[CHOSEN_ON].mean(axis=1).rename("v"), s[[a, b]]], axis=1).pivot_table(index=a, columns=b, values="v")
-        u = pd.concat([y[there].mean(axis=1).rename("v"), s[[a, b]]], axis=1).pivot_table(index=a, columns=b, values="v")
-        print(f"\n{a} against {b}: Nifty 500, then the other lists\n", pd.concat({"N500": t, "others": u}, axis=1).round(1).to_string())
-
-
-def walk(out: Path, first: int = 2014) -> None:
-    """Each January: fit the average effects on the years before, take the rule set they rate highest, trade it for the year. No choice sees its own year."""
-    for key in ("nifty_500", "nifty_midcap_150", "nifty_smallcap_250"):
+    e, _ = monthly_effects(curves(out, "nifty_500"))
+    draw = e.to_numpy()[resamples(len(e))].mean(1) * 1200                             # DRAWS x levels
+    mean = e.mean() * 1200
+    centred = (draw - mean.to_numpy()) / draw.std(0, ddof=0)
+    table = pd.DataFrame({"adds, points a year": mean, "error": draw.std(0, ddof=0), "t": mean / draw.std(0, ddof=0), "positive in % of histories": 100 * (draw > 0).mean(0),
+                          "2010-17": 1200 * e.loc[:"2017"].mean(), "2018-26": 1200 * e.loc["2018":].mean(), "since 2022": 1200 * e.loc["2022":].mean()})
+    bar = np.quantile(np.abs(centred).max(1), [.5, .95])
+    for nm, (key, *_rest) in SAMPLES.items():
         c = curves(out, key)
-        if c is None:
-            continue
-        mine = [i for i in c.columns.get_level_values(0).unique() if i.isdigit()]
-        m = c.T.groupby(level=0).mean().T
-        x, begin = design(sets(mine)), max(first, m.index[0].year + 4)
-        rows, picks = {}, {}
-        for year in range(begin, 2027):
-            past, now = yearly(c, m.index[0] + pd.Timedelta(days=31), f"{year - 1}-12-31"), yearly(c, f"{year}-01-01", min(pd.Timestamp(f"{year}-12-31"), pd.Timestamp(END)))
-            part = (len(m.loc[f"{year}"]) / 12)
-            now = 100 * ((1 + now / 100) ** part - 1)
-            e, noise, _ = fit(x, past.loc[mine].to_frame("v"))
-            guess = pd.Series(x.to_numpy() @ e["v"].to_numpy(), x.index)
-            pick, best = guess.idxmax(), past.loc[mine].idxmax()
-            top = guess.nlargest(20).index
-            rows[year] = {"chosen by average effects": now[pick], "its 20 best, mean": now[top].mean(), "best past run": now[best], "middle of all sets": now[mine].median(),
-                          **{k: now[k] for k in ft.KNOWN}}
-            picks[year] = ft.draws(int(pick) + 1)[int(pick)]
-        r = pd.DataFrame(rows).T
-        months = len(m.loc[f"{begin}":])
-        print(f"\n{key}: % in each year, after tax, chosen on the years before\n", r.round(1).to_string(), "\na year\n",
-              (100 * ((1 + r / 100).prod() ** (12 / months) - 1)).round(1).to_string())
-        if key == "nifty_500":
-            p = pd.DataFrame(picks).T
-            print("\nhow often each level was chosen\n", "\n".join(f"  {k}: {p[k].map(str).value_counts().to_dict()}" for k in p))
+        if c is not None and nm not in CHOSEN_ON:
+            table[nm] = 1200 * monthly_effects(c)[0].mean()
+    print("\nwhat each level adds over the live record's, everything else at random (Nifty 500; error from 12-month blocks)\n", table.round(2).to_string())
+    print(f"\nthe largest |t| that luck gives among all {len(mean)} levels: {bar[0]:.1f} usually, {bar[1]:.1f} once in 20. Levels beyond it: "
+          + (", ".join(table.index[table.t.abs() > bar[1]]) or "none"))
+    table.to_pickle(out / "effects.pkl")
+    s = sets(y.index)
+    for a, b in PAIRS:
+        both = pd.concat([y[c].rename("v").to_frame().join(s[[a, b]]).pivot_table(index=a, columns=b, values="v") for c in ("N500 10-17", "N500 18-26")], keys=["2010-17", "2018-26"], axis=1)
+        print(f"\n{a} against {b}, % a year after tax\n", both.round(1).to_string())
+
+
+def pick(e: pd.DataFrame, floor: float) -> dict:
+    """One level a rule: the one with the highest average effect, if it is positive in at least `floor` of resampled histories; else the live one."""
+    draw, mean, chosen = e.to_numpy()[resamples(len(e))].mean(1), e.mean(), dict(ft.LIVE)
+    sure = pd.Series((draw > 0).mean(0), e.columns)
+    for rule, levels in ft.SPACE.items():
+        names = {f"{rule}: {v}": v for v in levels[1:]}
+        best = max(names, key=lambda k: mean[k])
+        if mean[best] > 0 and sure[best] >= floor:
+            chosen[rule] = names[best]
+    return chosen
+
+
+def changed(s: dict) -> str:
+    return "; ".join(f"{k} {v if not isinstance(v, float) else round(v, 2)}" for k, v in s.items() if v != ft.LIVE[k]) or "the live rules"
+
+
+def halves(out: Path, folder: str) -> None:
+    """Choose on one half of the stocks, trade the other half: ten times, ten holdings each."""
+    import full_test
+    rows, chosen = [], {}
+    for n in range(5):
+        for a, b in (("A", "B"), ("B", "A")):
+            ca, cb = curves(out, f"nifty_500_{n}{a}"), curves(out, f"nifty_500_{n}{b}")
+            if ca is None or cb is None:
+                continue
+            e, ra = monthly_effects(ca)
+            rb = by_set(cb)
+            mine = [i for i in rb if i.isdigit()]
+            rule = chosen[f"{n}{a}"] = pick(e, 0.90)
+            full_test.F = ft.F = ft.Field(folder, f"nifty_500:{n}{b}")
+            here = pd.concat([np.log(ft.simulate(rule, k)).resample("ME").last().diff() for k in range(5)], axis=1).mean(axis=1).dropna()
+            best = ra[mine].mean().idxmax()
+            row = {"chosen by average effects": here.mean(), "best run on the other half": rb[best].mean(), "middle of all sets": rb[mine].mean().median(), **{k: rb[k].mean() for k in ft.KNOWN}}
+            rows.append({"split": f"{n}{a} to {n}{b}", **{k: 100 * (np.exp(12 * v) - 1) for k, v in row.items()}, "chosen": changed(rule)})
+    r = pd.DataFrame(rows).set_index("split")
+    print("% a year after tax on the half NOT used for choosing\n", r.drop(columns="chosen").round(1).to_string(), "\nmean\n", r.drop(columns="chosen").mean().round(1).to_string())
+    print("\nwhat was chosen\n", "\n".join(f"  {i}: {v}" for i, v in r.chosen.items()))
+
+
+def walk(out: Path) -> None:
+    """Each January: the average effects on the years before give one level a rule; the nearest thing traded that year is that very set, run afresh."""
+    c = curves(out, "nifty_500")
+    r = by_set(c)
+    mine = [i for i in r if i.isdigit()]
+    x = design(sets(mine))
+    rows, picks = {}, {}
+    inverse = np.linalg.pinv(np.c_[np.ones(len(x)), x.to_numpy()]).T[:, 1:]
+    e = pd.DataFrame(r[mine].to_numpy() @ inverse, r.index, x.columns)
+    for year in range(2014, 2027):
+        rule = pick(e.loc[:f"{year - 1}"], 0.90)
+        now = pd.concat([np.log(ft.simulate(rule, k)).resample("ME").last().diff() for k in range(5)], axis=1).mean(axis=1).loc[f"{year}"]
+        past = r[mine].loc[:f"{year - 1}"].mean()
+        rows[year] = {"chosen by average effects": now.sum(), "best past run": r[past.idxmax()].loc[f"{year}"].sum(), "middle of all sets": r[mine].loc[f"{year}"].sum().median(), **{k: r[k].loc[f"{year}"].sum() for k in ft.KNOWN}}
+        picks[year] = changed(rule)
+    t = pd.DataFrame(rows).T
+    print("% in each year after tax, chosen only on the years before\n", (100 * (np.exp(t) - 1)).round(1).to_string())
+    months = {y: len(r.loc[f"{y}"]) for y in t.index}
+    for first in (2014, 2016):
+        print(f"a year from {first}\n", (100 * (np.exp(t.loc[first:].sum() * 12 / sum(v for k, v in months.items() if k >= first)) - 1)).round(1).to_string())
+    print("\nwhat was chosen\n", "\n".join(f"  {k}: {v}" for k, v in picks.items()))
+    print("\non all years:", changed(pick(e, 0.90)))
+    print("\nleaving one year out, how often each choice changes:")
+    whole, drop = pick(e, 0.90), {}
+    for year in range(2010, 2027):
+        other = pick(e[e.index.year != year], 0.90)
+        drop[year] = "; ".join(f"{k} {other[k]}" for k in other if other[k] != whole[k]) or "no change"
+    print("\n".join(f"  without {k}: {v}" for k, v in drop.items()))
 
 
 def luck(out: Path, blocks: int = 16) -> None:
     """The best of many: how often the best of half the time is below the middle in the rest, and the lead that luck alone would give the best set."""
-    for key in dict.fromkeys(k for k, *_ in SAMPLES.values()):
+    for key in ('nifty_500', 'nifty_microcap_250', 'nifty_total_market'):
         c = curves(out, key)
         if c is None:
             continue
@@ -141,24 +212,24 @@ def luck(out: Path, blocks: int = 16) -> None:
             below.append((outside < outside[w]).mean() < 0.5)
             agree.append(np.corrcoef(inside, outside)[0, 1])
             lost.append((outside[w] - np.median(outside)) / (len(x) / 24))
-        gap = r[mine].sub(r["today"], axis=0)
-        t = gap.mean() / gap.std() * len(gap) ** 0.5
+        gap = r[mine].sub(r["sell later"], axis=0)
+        t = gap.mean() / gap.std(ddof=0) * (len(gap) - 1) ** 0.5
         rng = np.random.default_rng(1)                                     # what the best t would be if no set had any lead: months' signs flipped in blocks of 6
         g = (gap - gap.mean()).to_numpy()
         best = []
         for _ in range(300):
             flip = np.repeat(rng.choice([-1, 1], len(g) // 6 + 1), 6)[:len(g)]
             z = g * flip[:, None]
-            best.append((z.mean(0) / z.std(0) * len(g) ** 0.5).max())
+            best.append((z.mean(0) / z.std(0, ddof=0) * len(g) ** 0.5).max())
         print(f"{key}: best of half the time is below the middle later {100 * np.mean(below):.0f}% of the time; the best keeps {100 * np.mean(lost):.1f} points a year over the middle; "
-              f"halves agree {np.mean(agree):.2f}. Lead over today's rules: best t {t.max():.1f}, luck alone gives the best set {np.quantile(best, .5):.1f} usually and {np.quantile(best, .95):.1f} once in 20;"
-              f" known rules' t {({k: round(float((r[k] - r['today']).mean() / (r[k] - r['today']).std() * len(r) ** .5), 1) for k in ft.KNOWN if k != 'today'})}")
+              f"halves agree {np.mean(agree):.2f}. Lead over sell later: best t {t.max():.1f}, luck alone gives the best set {np.quantile(best, .5):.1f} usually and {np.quantile(best, .95):.1f} once in 20;"
+              f" its own lead over today's rules t {t_of(r['sell later'] - r['today']):.1f}, the best mix's over sell later {t_of(r['best mix (S327)'] - r['sell later']):.1f}")
 
 
 # ── the plan's section 4, for a few finalists ────────────────────────────
 
 def spells(e: pd.Series) -> int:
-    under = (e < e.cummax()).to_numpy()
+    under = (drawdown(e) < 0).to_numpy()
     longest = start = 0
     for i, u in enumerate(under):
         if not u:
@@ -184,7 +255,7 @@ def finalists(out: Path, folder: str, key: str) -> None:
             net[nm].append(ft.simulate(s, k))
             gross[nm].append(ft.simulate(s, k, tax=False, log=log))
             logs[nm].append(log)
-    show = lambda title, d: print(f"\n## {title}\n", (pd.DataFrame(d) if not isinstance(d, pd.DataFrame) else d).round(2).to_string(), flush=True)   # noqa: E731
+    show = lambda title, d: print(f"\n## {title}\n", (pd.DataFrame(d) if not isinstance(d, pd.DataFrame) else d).map(lambda v: round(v, 2) if isinstance(v, float) else v).to_string(), flush=True)   # noqa: E731
     mean = lambda fn, es: float(np.mean([fn(e) for e in es]))   # noqa: E731
 
     print(f"# {key}, {lab.dates[lab.start]:%d %b %Y} to {lab.dates[f.end - 1]:%d %b %Y}, five review days averaged")
@@ -193,27 +264,36 @@ def finalists(out: Path, folder: str, key: str) -> None:
         x = pd.DataFrame([r for log in logs[nm] for r in log], columns=["j", "buy", "sell", "ret"])
         g, m = gross[nm], [e.resample("ME").last().pct_change().dropna() for e in gross[nm]]
         head[nm] = {"a year before tax": 100 * mean(sl.cagr, g), "after tax": 100 * mean(sl.cagr, net[nm]), "lowest review day": 100 * min(sl.cagr(e) for e in net[nm]),
-                    "highest": 100 * max(sl.cagr(e) for e in net[nm]), "volatility": 100 * mean(lambda e: e.pct_change().std() * 252 ** .5, g), "deepest fall": 100 * mean(lambda e: (e / e.cummax() - 1).min(), g),
+                    "highest": 100 * max(sl.cagr(e) for e in net[nm]), "volatility": 100 * mean(lambda e: e.pct_change().std(ddof=0) * 252 ** .5, g), "deepest fall": 100 * mean(lambda e: drawdown(e).min(), g),
                     "longest under water, days": mean(spells, g), "worst month": 100 * np.mean([r.min() for r in m]), "worst quarter": 100 * mean(lambda e: e.resample("QE").last().pct_change().min(), g),
                     "months gain/pain": np.mean([gain_pain(r) for r in m]), "trades a year": len(x) / 5 / ((lab.dates[f.end - 1] - lab.dates[lab.start]).days / 365.25), "won %": 100 * (x.ret > 0).mean(),
                     "avg gain": 100 * x.ret[x.ret > 0].mean(), "avg loss": 100 * x.ret[x.ret <= 0].mean(), "trades gain/pain": gain_pain(x.ret), "lost over 20%, %": 100 * (x.ret < -.2).mean(),
                     "worst twentieth": 100 * x.ret.nsmallest(max(len(x) // 20, 1)).mean(), "after tax, 0.6% cost": 100 * np.mean([sl.cagr(ft.simulate(rules[nm], k, cost=.003)) for k in range(5)]),
                     "after tax, 1.0% cost": 100 * np.mean([sl.cagr(ft.simulate(rules[nm], k, cost=.005)) for k in range(5)]), "after tax, fills a day late": 100 * np.mean([sl.cagr(ft.simulate(rules[nm], k, delay=2)) for k in range(5)]),
+                    "after tax, no trade at a price limit": 100 * np.mean([sl.cagr(ft.simulate(rules[nm], k, limits=True)) for k in range(5)]),
+                    "after tax, cost 1.0 / 0.6 / 0.2% by traded value": 100 * np.mean([sl.cagr(ft.simulate(rules[nm], k, by_value=(.005, .003, .001))) for k in range(5)]),
                     "days that need action a year": np.mean([len({t for r in log for t in (r[1], r[2])}) for log in logs[nm]]) / ((lab.dates[f.end - 1] - lab.dates[lab.start]).days / 365.25)}
         kept = []
         for k in range(5):
-            best = sorted(logs[nm][k], key=lambda r: -r[3])[:10]
-            kept.append(sl.cagr(ft.simulate(rules[nm], k, drop=frozenset((r[0], r[1]) for r in best))))
+            open_ = np.ones(lab.px.shape, bool)                                              # the stock may not be bought at any time in that trade
+            for j, buy, sold, _ in sorted(logs[nm][k], key=lambda r: -r[3])[:10]:
+                open_[buy - 1:sold, j] = False
+            kept.append(sl.cagr(ft.simulate(rules[nm], k, gate=open_)))
         head[nm]["after tax, without its ten best trades"] = 100 * np.mean(kept)
+        gains = x.groupby(f.sector[x.j]).ret.sum()
+        gate = np.broadcast_to(f.sector != gains.idxmax(), lab.px.shape)
+        head[nm]["after tax, without its best sector"] = 100 * np.mean([sl.cagr(ft.simulate(rules[nm], k, gate=gate)) for k in range(5)])
+        head[nm]["its best sector"] = f.groups[int(gains.idxmax())]
     show("Return, pain and practice", head)
 
-    series = {**{nm: pd.concat([np.log(e) for e in net[nm]], axis=1).mean(axis=1) for nm in rules}, "index": np.log(index.dropna())}
+    series = {**{nm: pd.concat([np.log(e) for e in net[nm]], axis=1).mean(axis=1) for nm in rules}, "index": np.log(index.dropna()),
+              "all members equally": equally(f)}
     logs_m = pd.DataFrame({k: v.resample("ME").last() for k, v in series.items()}).diff().dropna(how="all")
     yr = 100 * (np.exp(logs_m.groupby(logs_m.index.year).sum(min_count=1)) - 1)
     show("Each year, % after tax (index without tax)", yr)
     base = logs_m["today"]
     stop = {}
-    for nm in [r for r in rules if r != "today"] + ["index"]:
+    for nm in [r for r in rules if r != "today"]:
         gap = (logs_m[nm] - base).dropna()
         y = 100 * gap.groupby(gap.index.year).sum()
         x = np.arange(len(gap)) / 12
@@ -221,7 +301,7 @@ def finalists(out: Path, folder: str, key: str) -> None:
         roll = gap.rolling(36).mean() * 1200
         stop[nm] = {"lead over today a year": 1200 * gap.mean(), "t": t_of(gap), "years ahead %": 100 * (y > 0).mean(), "largest year's share of the lead %": 100 * y.max() / y.sum() if y.sum() > 0 else np.nan,
                     "since 2022, a year": 1200 * gap.loc["2022":].mean(), "since 2024, a year": 1200 * gap.loc["2024":].mean(), "trend of the lead, points a year each year": 1200 * slope, "trend t": slope / se,
-                    "rolling 3-year lead now": roll.iloc[-1], "its lowest": roll.min(), "its middle": roll.median(), "last break": breaks(gap),
+                    "without its best year, a year": 1200 * gap[gap.index.year != y.idxmax()].mean(), "rolling 3-year lead now": roll.iloc[-1], "its lowest": roll.min(), "its middle": roll.median(), "largest break": breaks(gap),
                     **{f"{a}-{b % 100}": 1200 * gap.loc[f"{a}":f"{b}"].mean() for a, b in ((2010, 2012), (2013, 2015), (2016, 2018), (2019, 2021), (2022, 2024), (2025, 2026)) if len(gap.loc[f"{a}":f"{b}"]) > 6}}
     show("Has it stopped working? Lead over today's rules, points a year after tax", stop)
     against = {}
@@ -230,16 +310,28 @@ def finalists(out: Path, folder: str, key: str) -> None:
         against[nm] = {"lead over the index a year": 1200 * gap.mean(), "t": t_of(gap), **{f"{a}-{b % 100}": 1200 * gap.loc[f"{a}":f"{b}"].mean() for a, b in ((2010, 2012), (2013, 2015), (2016, 2018), (2019, 2021), (2022, 2024), (2025, 2026)) if len(gap.loc[f"{a}":f"{b}"]) > 6},
                        "rolling 3-year lead now": 1200 * gap.rolling(36).mean().iloc[-1], "3-year leads below zero %": 100 * (gap.rolling(36).mean().dropna() < 0).mean()}
     show("Lead over the index, points a year; the book after tax, the index untaxed", against)
-    before = pd.DataFrame({nm: pd.concat([np.log(e).resample("ME").last().diff() for e in gross[nm]], axis=1).mean(axis=1) for nm in rules}).dropna(how="all")
-    fair = {}
+    when = resamples(len(logs_m.dropna()))
+    odds = {}
     for nm in rules:
-        gap = (before[nm] - logs_m["index"]).dropna()
-        roll = 1200 * gap.rolling(36).mean().dropna()
-        fair[nm] = {"lead a year": 1200 * gap.mean(), "t": t_of(gap), **{str(y): 100 * v for y, v in gap.groupby(gap.index.year).sum().items()}, "rolling 3-year lead now": roll.iloc[-1],
-                    "3-year leads this low or lower %": 100 * (roll <= roll.iloc[-1]).mean(), "its lowest": roll.min(), "months to its last high": len(gap) - 1 - int(gap.cumsum().to_numpy().argmax()), "last break": breaks(gap)}
-    show("Is momentum itself still working? Both sides before tax, points a year over the index", fair)
+        g = {o: (logs_m[nm] - logs_m[o]).dropna().to_numpy() for o in ("today", "sell later", "index", "all members equally") if o != nm}
+        odds[nm] = {f"ahead of {o} in % of resampled histories": 100 * (v[when % len(v)].mean(1) > 0).mean() for o, v in g.items()}
+    show("Odds after tax, 12-month blocks resampled", odds)
+    before = pd.DataFrame({nm: pd.concat([np.log(e).resample("ME").last().diff() for e in gross[nm]], axis=1).mean(axis=1) for nm in rules}).dropna(how="all")
+    for yard in ("index", "all members equally"):
+        fair = {}
+        for nm in rules:
+            gap = (before[nm] - logs_m[yard]).dropna()
+            roll, x = 1200 * gap.rolling(36).mean().dropna(), gap.to_numpy()
+            three = x[resamples(len(x))[:, :36]].mean(1) * 1200
+            cut = int((gap.index < "2022").sum())
+            fair[nm] = {"lead a year": 1200 * gap.mean(), "t": t_of(gap), **{str(y): 100 * v for y, v in gap.groupby(gap.index.year).sum().items()}, "to 2021": 1200 * gap.iloc[:cut].mean(), "since 2022": 1200 * gap.iloc[cut:].mean(),
+                        "smallest change this history could show": 2.8 * 1200 * gap.std(ddof=0) * (1 / max(cut, 1) + 1 / max(len(gap) - cut, 1)) ** .5, "rolling 3-year lead now": roll.iloc[-1], "its lowest": roll.min(),
+                        "ALARM: 3-year lead below": np.quantile(three, .05), "months since its high": len(gap) - 1 - int(gap.cumsum().to_numpy().argmax()), "largest break (1.36 is once in 20)": breaks(gap)}
+        show(f"Is momentum itself still working? Before tax, points a year over: {yard}", fair)
+    ladder(f, rules, logs_m, show)
+    funds(logs_m, before, rules, show)
     blend = {nm: sum(e / e.iloc[0] for e in net[nm]) / 5 for nm in rules}                         # five accounts, one started on each review day
-    show("The same rules run as five part-books, one on each review day, after tax", {nm: {"a year": 100 * sl.cagr(e), "volatility": 100 * e.pct_change().std() * 252 ** .5, "deepest fall": 100 * (e / e.cummax() - 1).min()} for nm, e in blend.items()})
+    show("The same rules run as five part-books, one on each review day, after tax", {nm: {"a year": 100 * sl.cagr(e), "volatility": 100 * e.pct_change().std(ddof=0) * 252 ** .5, "deepest fall": 100 * drawdown(e).min()} for nm, e in blend.items()})
     show("Months gain/pain in each year, before tax", {nm: pd.concat([e.resample("ME").last().pct_change() for e in gross[nm]], axis=1).mean(axis=1).groupby(lambda d: d.year).apply(gain_pain) for nm in rules})
     tr = {nm: pd.DataFrame([r for log in logs[nm] for r in log], columns=["j", "buy", "sell", "ret"]) for nm in rules}
     show("Trades gain/pain by the year bought", {nm: x.groupby(lab.dates[x.buy].year).ret.apply(gain_pain) for nm, x in tr.items()})
@@ -259,10 +351,22 @@ def finalists(out: Path, folder: str, key: str) -> None:
     show("Lead over the index by month, %, t and whether both halves agree", pd.Series(sure).unstack(0).reindex([pd.Timestamp(2000, m, 1).strftime("%b") for m in range(1, 13)]))
     show("Trades gain/pain by the month bought", {nm: x.groupby(lab.dates[x.buy].month).ret.apply(gain_pain) for nm, x in tr.items()})
 
+    named = {"April": [4], "March": [3], "quarter-ends (Mar, Jun, Sep, Dec)": [3, 6, 9, 12], "results months (Jan, Apr, May, Jul, Aug, Oct, Nov)": [1, 4, 5, 7, 8, 10, 11], "the month before the Budget (Jan)": [1]}
+    tests = {}
+    for nm in rules:
+        gap = (logs_m[nm] - logs_m["all members equally"]).dropna()
+        for label, ms in named.items():
+            inside = gap.index.month.isin(ms)
+            d = [100 * (part[part.index.month.isin(ms)].mean() - part[~part.index.month.isin(ms)].mean()) for part in (gap, gap.loc[:"2017"], gap.loc["2018":])]
+            err = 100 * (gap[inside].var() / inside.sum() + gap[~inside].var() / (~inside).sum()) ** .5
+            tests[nm, label] = {"lead over the list, these months less the others, % a month": d[0], "t": d[0] / err, "to 2017": d[1], "from 2018": d[2], "same sign": d[1] * d[2] > 0}
+    show("Five named seasons", pd.DataFrame(tests).T)
+
     m_end = pd.Series(np.arange(f.end), lab.dates[:f.end]).resample("ME").last().dropna().astype(int)
-    v = pd.Series(lab.logret.mean(1, where=lab.member & np.isfinite(lab.logret))).rolling(60).std().to_numpy()
+    v = pd.Series(lab.logret.mean(1, where=lab.member & np.isfinite(lab.logret))).rolling(60).std(ddof=0).to_numpy()
     small = index_gap(lab, f.end)
-    states = pd.DataFrame({"trend": np.where(f.market[m_end], "above its 200-day line", "below"), "breadth": pd.cut(f.breadth[m_end], [-1, 1 / 3, 2 / 3, 1.01], labels=["narrow", "mixed", "broad"]).astype(str),
+    four = np.select([f.year_up & f.month_up, f.year_up & ~f.month_up, ~f.year_up & ~f.month_up], ["bull", "correction", "bear"], "rebound")
+    states = pd.DataFrame({"12- and 1-month return": four[m_end], "spread between sectors": pd.cut(pd.Series(f.sector_spread[m_end]).rank(pct=True), [0, 1 / 3, 2 / 3, 1], labels=["narrow", "middle", "wide"]).astype(str).to_numpy(), "trend": np.where(f.market[m_end], "above its 200-day line", "below"), "breadth": pd.cut(f.breadth[m_end], [-1, 1 / 3, 2 / 3, 1.01], labels=["narrow", "mixed", "broad"]).astype(str),
                            "volatility": pd.cut(pd.Series(v[m_end]).rank(pct=True), [0, 1 / 3, 2 / 3, 1], labels=["calm", "middle", "wild"]).astype(str).to_numpy(),
                            "small stocks, last 6 months": np.where(small[m_end] > 0, "leading", "lagging"),
                            "index P/E in its past": state_pe(m_end.index)}, index=m_end.index).shift(1)
@@ -270,7 +374,7 @@ def finalists(out: Path, folder: str, key: str) -> None:
     for name in states:
         for level, d in states.groupby(name).groups.items():
             d = d.intersection(logs_m.index)
-            rows[name, level] = {"months": len(d), **{nm: 1200 * logs_m.loc[d, nm].mean() for nm in [*rules, "index"]}}
+            rows[name, level] = {"months": len(d), **{nm: 1200 * logs_m.loc[d, nm].mean() for nm in [*rules, "index", "all members equally"]}}
     show("The market's state at the month's start, % a year in the months that followed, after tax", pd.DataFrame(rows).T)
 
     freq = {}
@@ -324,6 +428,60 @@ def finalists(out: Path, folder: str, key: str) -> None:
     pd.concat({nm: x.assign(stock=lab.cols[x.j], bought=lab.dates[x.buy], sold=lab.dates[x.sell]).drop(columns=["j", "buy", "sell"]) for nm, x in tr.items()}).to_csv(out / f"trades_{key}.csv")
 
 
+def equally(f) -> pd.Series:
+    """All members in equal parts, set afresh at each month's end and left alone between: the plain account that needs no rule (no costs, no tax), in logs."""
+    lab = f.lab
+    ends = [t for t in range(lab.start - 1, f.end) if t == lab.start - 1 or t == f.end - 1 or lab.dates[t].month != lab.dates[t + 1].month]
+    out, now = np.full(f.end, np.nan), 1.0
+    out[ends[0]] = 1.0
+    for a, b in itertools.pairwise(ends):
+        who = np.flatnonzero(lab.member[a] & (lab.silent[a] <= 5))
+        out[a + 1:b + 1] = now * (f.px[a + 1:b + 1, who] / f.px[a, who]).mean(1)
+        now = out[b]
+    return pd.Series(np.log(out), lab.dates[:f.end]).dropna()
+
+
+def ladder(f, rules: dict, logs_m: pd.DataFrame, show) -> None:
+    """Where the return comes from: each step held from one month's fill to the next, % a year, before tax, five review days."""
+    lab, rows, rng = f.lab, {}, np.random.default_rng(5)
+    for nm, s in rules.items():
+        score, n = ft.score_of(s), max(round(s["stocks"] * f.size / 500), 5)
+        got = {"all that pass the buying filters": [], "the best ranked of them": [], "beats random ones that pass, % of draws": []}
+        for k in range(5):
+            r = sl.review_rows(lab, runs.DAYS[k])
+            r = r[r + 1 < f.end]
+            all_, top, any_ = [], [], []
+            for a, b in zip(r[:-1], r[1:], strict=True):
+                who = np.flatnonzero(ft.may_buy(s, a, score))
+                go = np.log(np.maximum(f.px[b + 1, who] / f.px[a + 1, who], 1e-6))
+                if len(who) == 0:
+                    all_.append(0), top.append(0), any_.append(np.zeros(300))
+                    continue
+                go = np.exp(go)
+                all_.append(np.log(go.mean()))
+                top.append(np.log(go[np.argsort(-score[a, who])[:n]].mean()))
+                any_.append(np.log(go[rng.integers(0, len(who), (300, n))].mean(1)))
+            years = (lab.dates[r[-1]] - lab.dates[r[0]]).days / 365.25
+            got["all that pass the buying filters"].append(100 * (np.exp(np.sum(all_) / years) - 1))
+            got["the best ranked of them"].append(100 * (np.exp(np.sum(top) / years) - 1))
+            got["beats random ones that pass, % of draws"].append(100 * (np.sum(top) > np.sum(any_, axis=0)).mean())
+        rows[nm] = {"the index": 100 * (np.exp(12 * logs_m["index"].mean()) - 1), "all members equally": 100 * (np.exp(12 * logs_m["all members equally"].mean()) - 1), **{k: np.mean(v) for k, v in got.items()},
+                    "with the selling rules, no cost": 100 * np.mean([sl.cagr(ft.simulate(s, k, tax=False, cost=0)) for k in range(5)]), "after costs": 100 * np.mean([sl.cagr(ft.simulate(s, k, tax=False)) for k in range(5)]),
+                    "after costs and tax": 100 * np.mean([sl.cagr(ft.simulate(s, k)) for k in range(5)])}
+    show("Where the return comes from, % a year", rows)
+
+
+def funds(logs_m: pd.DataFrame, before: pd.DataFrame, rules: dict, show) -> None:
+    """Against momentum indices that funds track, from the first full month after each went live; both before tax and without dividends."""
+    b = pd.read_csv(sl.ROOT / "data" / "benchmark_indices.csv", parse_dates=["date"])
+    rows = {}
+    for key, name in (("nifty200_mom30", "Nifty200 Momentum 30"), ("midcap150_mom50", "Midcap150 Momentum 50"), ("nifty500_mom50", "Nifty500 Momentum 50")):
+        s = np.log(b[b["index"] == key].set_index("date").close.resample("ME").last()).diff().dropna()
+        d = s.index.intersection(before.dropna().index)
+        rows[f"{name}, from {d[0]:%b %Y}"] = {"the index itself": 1200 * s[d].mean(), **{nm: 1200 * before.loc[d, nm].mean() for nm in rules}, "Nifty 500 or own index": 1200 * logs_m.loc[d, "index"].mean()}
+    show("Against momentum indices anyone can buy, points a year before tax", pd.DataFrame(rows).T)
+
+
 def index_gap(lab: sl.Lab, end: int) -> np.ndarray:
     """The smaller half of the list against the larger half by traded value, last six months."""
     r, big = lab.logret, lab.pct_value > 0.5
@@ -342,7 +500,7 @@ def state_pe(days: pd.DatetimeIndex) -> np.ndarray:
 
 
 def t_of(x: pd.Series) -> float:
-    return float(x.mean() / x.std() * len(x) ** 0.5) if len(x) > 2 else np.nan
+    return float(x.mean() / x.std(ddof=0) * (len(x) - 1) ** 0.5) if len(x) > 2 else np.nan
 
 
 def line(x: np.ndarray, y: np.ndarray) -> tuple[float, float]:
@@ -354,7 +512,7 @@ def line(x: np.ndarray, y: np.ndarray) -> tuple[float, float]:
 def breaks(gap: pd.Series) -> str:
     """The month at which the lead's average changed most (CUSUM), and its size against chance: over 1.36 is once in 20."""
     x = gap - gap.mean()
-    c = x.cumsum() / (gap.std() * len(gap) ** 0.5)
+    c = x.cumsum() / (gap.std(ddof=0) * len(gap) ** 0.5)
     return f"{c.abs().idxmax():%b %Y} ({c.abs().max():.2f})"
 
 
@@ -366,4 +524,6 @@ if __name__ == "__main__":
     if what == "finalists":
         finalists(where, sys.argv[3], sys.argv[4])
     else:
-        {"effects": effects, "walk": walk, "luck": luck}[what](where)
+        if what in ("walk",):
+            ft.F = ft.Field(sys.argv[3], "nifty_500")
+        halves(where, sys.argv[3]) if what == "halves" else {"effects": effects, "walk": walk, "luck": luck}[what](where)

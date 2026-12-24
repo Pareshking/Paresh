@@ -9,7 +9,7 @@ change, from a clone with that history; do not edit by hand. What each dataset m
 
 | File | Rows | Columns | Dates | Written by |
 |---|---|---|---|---|
-| `data/backtest_reference.json` | 8 keys | long_last_session, built, rows, window, from_2012, total_market_universe, after_tax, check |  | backtest_reference |
+| `data/backtest_reference.json` | 9 keys | long_last_session, built, rows, window, review_days, from_2012, total_market_universe, after_tax, check |  | backtest_reference |
 | `data/benchmark_indices.csv` | 19,739 | date, index, close, source | `date` 2012-02-21 to 2026-12-24 | daily_sync (29 commits); also 2 by pull request |
 | `data/benchmarks.csv` | 6,856 | date, nifty500, nifty50, source | `date` 1999-06-07 to 2026-12-24 | daily_sync (65 commits); also 1 by pull request |
 | `data/book_exposure.csv` | 151 | date, kind, name, weight | `date` 2026-01-01 to 2026-11-02 | monthly_track_record |
