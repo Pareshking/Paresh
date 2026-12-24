@@ -92,7 +92,8 @@ class Field:
         self.calm = 1 / np.maximum(lab.vol(60), 1e-4)
         self.march = np.array([t for t in range(lab.start, self.end) if lab.dates[t].month == 3 and (t + 1 >= len(lab.dates) or lab.dates[t + 1].month == 4)])
         self.months = lab.dates.month.to_numpy()
-        self.years = np.r_[0, np.diff(lab.dates.to_numpy()).astype("timedelta64[D]").astype(float)].cumsum() / 365
+        self.day = (lab.dates - lab.dates[0]).days.to_numpy()
+        self.years = self.day / 365
 
 
 F: Field
@@ -189,7 +190,7 @@ def simulate(s: dict, k: int, *, tax: bool = True, cost: float = 0.0015, delay: 
         got = U[which] * p
         cash += (got * (1 - c)).sum()
         gain = got * (1 - c) - B[which]
-        old = (lab.dates[at] - lab.dates[T0[which]]).days > 365
+        old = F.day[at] - F.day[T0[which]] > 365
         lt += gain[old].sum()
         st += gain[~old].sum()
         if log is not None:
@@ -301,8 +302,7 @@ def simulate(s: dict, k: int, *, tax: bool = True, cost: float = 0.0015, delay: 
                         each *= max(cash, 0) / spend
                     each_ok = each > 0
                     picks, each, c = picks[each_ok], each[each_ok], c if thirds is None else c[each_ok]
-                    J, U = np.r_[J, picks], np.r_[U, each / px[t, picks]]
-                    B, E, T0 = np.r_[B, each * (1 + c)], np.r_[E, px[t, picks]], np.r_[T0, np.full(len(picks), t)]
+                    J, U, B, E, T0 = (np.concatenate(x) for x in ((J, picks), (U, each / px[t, picks]), (B, each * (1 + c)), (E, px[t, picks]), (T0, np.full(len(picks), t))))
                     cash -= (each * (1 + c)).sum()
         if t == taxday:
             taxday = next(taxes)

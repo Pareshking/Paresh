@@ -4,6 +4,7 @@
     python scripts/research/full_report.py OUT halves            chosen on one half of the stocks, traded on the other
     python scripts/research/full_report.py OUT walk              each January choose on the years before, trade the year after
     python scripts/research/full_report.py OUT luck              odds that the best set is luck
+    python scripts/research/full_report.py OUT together          the finalists beside each other on every list, against "sell later"
     python scripts/research/full_report.py OUT finalists DIR LIST  every output of the plan's section 4, for the rule sets in OUT/finalists.json
 """
 from __future__ import annotations
@@ -441,6 +442,26 @@ def equally(f) -> pd.Series:
     return pd.Series(np.log(out), lab.dates[:f.end]).dropna()
 
 
+def together(out: Path) -> None:
+    """From the finalists' daily lines (after tax, five review days averaged): each list, against "sell later"."""
+    rows = {}
+    for key in ("nifty_500", "nifty_total_market", "nifty_midcap_150", "nifty_smallcap_250", "nifty_microcap_250"):
+        file = out / f"daily_{key}.pkl"
+        if not file.exists():
+            continue
+        m = pd.read_pickle(file).resample("ME").last().diff().dropna(how="all")
+        for nm in [c for c in m if c not in ("index", "all members equally")]:
+            gap = (m[nm] - m["sell later"]).dropna()
+            draw = gap.to_numpy()[resamples(len(gap))].mean(1)
+            own = m[nm].dropna()
+            y = gap.groupby(gap.index.year).sum()
+            roll = 1200 * gap.rolling(36).mean().dropna()
+            rows[key, nm] = {"after tax": 100 * (np.exp(12 * own.mean()) - 1), "over sell later, points": 1200 * gap.mean(), "t": t_of(gap) if gap.std(ddof=0) else np.nan, "ahead in % of histories": 100 * (draw > 0).mean(),
+                             "years ahead": f"{int((y > 0).sum())} of {len(y)}", "to 2017": 1200 * gap.loc[:"2017"].mean(), "from 2018": 1200 * gap.loc["2018":].mean(), "since 2022": 1200 * gap.loc["2022":].mean(), "since 2024": 1200 * gap.loc["2024":].mean(),
+                             "3-year leads below zero %": 100 * (roll < 0).mean(), "over the list equally": 1200 * (m[nm] - m["all members equally"]).mean(), "same, since 2022": 1200 * (m[nm] - m["all members equally"]).loc["2022":].mean()}
+    print("The Total Market holds the other four lists, and the Midcap 150 and Smallcap 250 are inside the Nifty 500; only the Microcap 250 is not. After tax, the list untaxed.\n", pd.DataFrame(rows).T.map(lambda v: round(v, 1) if isinstance(v, float) else v).to_string())
+
+
 def ladder(f, rules: dict, logs_m: pd.DataFrame, show) -> None:
     """Where the return comes from: each step held from one month's fill to the next, % a year, before tax, five review days."""
     lab, rows, rng = f.lab, {}, np.random.default_rng(5)
@@ -526,4 +547,4 @@ if __name__ == "__main__":
     else:
         if what in ("walk",):
             ft.F = ft.Field(sys.argv[3], "nifty_500")
-        halves(where, sys.argv[3]) if what == "halves" else {"effects": effects, "walk": walk, "luck": luck}[what](where)
+        halves(where, sys.argv[3]) if what == "halves" else {"effects": effects, "walk": walk, "luck": luck, "together": together}[what](where)
