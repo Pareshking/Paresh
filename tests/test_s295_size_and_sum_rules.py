@@ -121,3 +121,44 @@ def test_the_nightly_step_holds_an_empty_file_and_records_the_others(tmp_path, m
     assert after["indices"]["nifty_next_50"]["changes"] == []
     assert after["indices"]["nifty_midcap_150"]["changes"][0]["added"] == [b]
     assert "::error::nifty_next_50: today's list breaks NSE's rules" in capsys.readouterr().out
+
+
+def test_the_nifty_1000_follows_its_notice_while_the_total_markets_file_is_late(tmp_path, monkeypatch):
+    # 30 Dec 2026: NSE's 11 Dec notice takes INDIAGLYCO out of the Nifty 1000 from the 31st, and the Total Market's
+    # file may still list it. The right list must not be held back for that.
+    umh = _script()
+    before = {**NOW, "nifty_1000": set(members_at(HISTORY["nifty_1000"], "2026-12-20"))}
+    assert "INDIAGLYCO" in before["nifty_1000"] & before["nifty_total_market"]
+    hist = tmp_path / "membership_history.json"
+    hist.write_text(json.dumps({"schema_version": 2, "indices": {
+        k: {"baseline": {"date": "2026-12-01", "symbols": sorted(v)}, "changes": []} for k, v in before.items()}}))
+    monkeypatch.setattr(mh, "HISTORY_FILE", str(hist))
+    monkeypatch.setattr(umh, "india_today", lambda: "2026-12-30")
+    monkeypatch.setattr(umh, "committed_list", lambda path: None)
+    paths = {}
+    for key, symbols in before.items():
+        path = tmp_path / f"{key}.csv"
+        path.write_text("Symbol\n" + "\n".join(sorted(symbols)) + "\n")
+        paths[NAMES[key]] = str(path)
+    monkeypatch.setattr(umh, "RECORDED", paths)
+    assert "INDIAGLYCO" in umh.names_out_by_notice("2026-12-30")
+    assert "INDIAGLYCO" not in umh.names_out_by_notice("2026-12-29")
+    assert umh.main() == []
+    after = json.loads(hist.read_text())
+    assert after["held_back"] == {}
+    now = set(members_at(after["indices"]["nifty_1000"], "2026-12-31"))
+    assert "INDIAGLYCO" not in now and "MILKYMIST" in now and len(now) == 1000
+
+
+def test_a_name_that_joined_the_total_market_tonight_does_not_hold_the_nifty_1000():
+    gone, other = sorted(NOW["nifty_1000"] - NOW["nifty_total_market"])[0], sorted(NOW["nifty_microcap_250"])[0]
+    out = _judge(nifty_1000=_swap("nifty_1000", gone, "NEWCO"),
+                 nifty_microcap_250=_swap("nifty_microcap_250", other, "LISTED"),
+                 nifty_total_market=_swap("nifty_total_market", other, "LISTED"))
+    assert out == {}
+
+
+def test_a_nifty_1000_list_without_a_standing_member_of_the_total_market_is_held_back():
+    member = sorted(NOW["nifty_total_market"])[0]
+    out = _judge(nifty_1000=_swap("nifty_1000", member, "STRANGER"))
+    assert list(out) == ["nifty_1000"] and member in out["nifty_1000"]

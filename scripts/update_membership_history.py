@@ -229,6 +229,15 @@ def members_of(entry) -> set[str]:
     return out
 
 
+def names_out_by_notice(observed) -> set[str]:
+    """The names whose latest NSE notice due by `observed` takes them out of the Nifty 1000."""
+    if index_rules.HOLDS[0] not in NOTICES:
+        return set()
+    due = index_notices.due(index_notices.load(NOTICES[index_rules.HOLDS[0]]), observed)
+    named = {s for n in due for s in n.get("excluded", [])}
+    return named - index_notices.apply(named, due)[0]
+
+
 def read_lists(observed) -> dict[str, tuple[list[str], list]]:
     """{index name: (its symbols cleaned, its symbol column as served)} for each list on disk, NSE's due notices
     applied first. An empty file is an empty list, which the size rule refuses."""
@@ -269,10 +278,11 @@ def main():
             if entry:
                 accepted[key] = entry
     renames = dict(zip(*(symbol_changes()[c] for c in ("old", "new"))))
-    held_now = index_rules.judge(current_by, previous_by, renames=renames)
+    left = names_out_by_notice(observed)
+    held_now = index_rules.judge(current_by, previous_by, renames=renames, left=left)
     needed = [k for k in held_now if k in accepted]
     if needed:
-        held_now = index_rules.judge(current_by, previous_by, renames=renames, accepted=set(accepted))
+        held_now = index_rules.judge(current_by, previous_by, renames=renames, accepted=set(accepted), left=left)
     for index_name, (current, listed) in tonight.items():
         path, key = RECORDED[index_name], INDEX_KEYS[index_name]
         entry = history["indices"].get(key)

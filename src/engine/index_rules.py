@@ -12,7 +12,9 @@ quantitative terms can't be defined", owner, 9 Dec 2026):
   (on 27 Nov 2026 the demerged HEGRAPHITE was in the Smallcap 250 and the Total Market before the Nifty 500), and a
   company under its old symbol on one side and NSE's new one on the other is one company.
 - **The Nifty 1000 holds the Total Market**, but for as many names as the Total Market is over 750. It has no parts,
-  so only the Nifty 1000 is judged by this.
+  so only the Nifty 1000 is judged by this. Its list follows NSE's notices from their effective date, and the Total
+  Market's waits for NSE's file, a day or so later, so two gaps are not a wrong list: a name a due notice took out of
+  the Nifty 1000 (INDIAGLYCO, 31 Dec 2026), and a name that joined the Total Market only tonight.
 
 Which list is held back: one of the wrong size; then, where a sum does not add up, every list in that sum that
 changed tonight (the sum alone cannot say which of them is wrong). A held list is judged from then on as the record
@@ -79,10 +81,11 @@ def _sum_problem(whole: str, parts: tuple[str, ...], lists: dict[str, set[str]],
 
 
 def judge(current: dict[str, set[str]], previous: dict[str, set[str]], *, accepted: set[str] | frozenset = frozenset(),
-          renames: dict[str, str] | None = None) -> dict[str, str]:
+          renames: dict[str, str] | None = None, left: set[str] | frozenset = frozenset()) -> dict[str, str]:
     """{index key: why} for the lists to hold back. `current` is tonight's lists, `previous` the members the record
     holds (an index with no list tonight is judged from the record, one with no record is not held); `accepted`
-    the indices whose change a person has accepted with NSE's notice, which is never held."""
+    the indices whose change a person has accepted with NSE's notice, which is never held; `left` the names whose
+    latest due notice takes them out of the Nifty 1000."""
     renames = renames or {}
     held: dict[str, str] = {}
 
@@ -107,7 +110,8 @@ def judge(current: dict[str, set[str]], previous: dict[str, set[str]], *, accept
                 held.update({k: why for k in keys if may_hold(k)})
         outer, inner = HOLDS
         if outer in lists and inner in lists and may_hold(outer):
-            lacking, _ = _apart(lists[inner], lists[outer], renames)
+            joined = lists[inner] - previous.get(inner, lists[inner])
+            lacking, _ = _apart(lists[inner] - left - joined, lists[outer], renames)
             if len(lacking) > max(0, len(lists[inner]) - SIZES[inner]):
                 held[outer] = f"{outer} lacks {len(lacking)} of {inner} ({_some(lacking)})"
         if len(held) == before:
