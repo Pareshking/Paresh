@@ -92,9 +92,9 @@ archived handover, same number.
   (user, 24 Dec: "yes, keep this rule for the 30 December buy list"). Still to confirm: a holding off the January list; "Past a sell rule" on Combined; "has no recent close, so
   it is not ranked"; "The model book could not be read just now".
 - **11. S310 (#865):** F2, from the 1 Jan session an Ultra Nano stock whose Screener close is not NSE's is not written that night, so on
-  a signal night it is not bought and a holding is sold; F29, the Friday SS run takes enough rounds for every ranked stock, at least 35;
+  a signal night it is not bought and a holding is sold (answered 24 Dec: NSE's close is to be used instead, S324); F29, the Friday SS run takes enough rounds for every ranked stock, at least 35;
   F28, the Saturday audit fails only where our long file moved.
-- **12. S311 (#868):** a bonus or split NSE announced is flagged from a 15% step, not 35%; a Screener walk cut short is walked again the same
+- **12. S311 (#868):** a bonus or split NSE announced is flagged from a 15% step, not 35% (checked for the owner on BOSCHLTD, 24 Dec: no false flag); a Screener walk cut short is walked again the same
   night, twice in all; the next Ultra Nano list's sectors are asked from now, not first on the signal night; a file newer in the checkout than
   in the app pack is read from the checkout; Portfolio's past dates carry their year from January; a change to `src/storage/` or
   `r2/consumers/` runs V1's full validation and Production QA (`docs/R2_ENGINEERING_LOOP.md`); each kind of nightly warning has its own issue,
@@ -103,19 +103,12 @@ archived handover, same number.
 
 **Decisions with no date**
 
-- **13. A stock locked at its daily limit bends everyone's score (S318).** Its volatility is close to nil, so one period's Sharpe reads in the
-  hundreds and squeezes every other score. Checked on 2010-2026 (24 Dec): 30 of 1,020 Nifty 500 score windows, worst in 2013, 2015 and 2018.
-  A limit of 8 on one period's Sharpe changes 16 of 202 books, by two names at most. It moves ranks, so it needs a yes. Suggested: yes, from the
-  February 2027 book; for 30 Dec, read that night's largest value only.
 - **14. The live selling rule (S317).** Sell a holding below its 200-day average or past rank 90 (today 50-day, rank 40): about 2 points a year on 2010-2026,
   half the turnover, t about 2. The shadow book "Loose exits" records it from December. It moves the record and the book, so it needs a yes and a
   start month. Suggested: not for the launch; read it on Portfolio each month and decide after six finished months (June 2027).
 - **D4 for later months** (after the launch): this year is settled, "Keep 30 Dec, this year" (`rebalance_calendar.PLANNED_SIGNALS`).
-- **S264:** C11-007, drop the second Total Market collector (its file equals the store's series on all 1,275 dates); C05-029, the
-  float32 fingerprint; C02-026, refuse or freeze a changed row inside the frozen index history; `owner_cleanup`, keep or retire
-  (`docs/PENDING_DELETIONS.md`).
-- **S321:** source B as a second check on prices and for long history (tested 24 Dec; not as the main source).
-- **S295:** NSE's own size and sum rules in place of count bounds on list changes (proposal in the TODO row).
+- **S264:** C05-029, the float32 fingerprint; `owner_cleanup`, keep or retire (`docs/PENDING_DELETIONS.md`). **Approved 24 Dec, to build after the launch:**
+  C11-007, drop the second Total Market collector; C02-026, refuse a changed row inside the frozen index history; S295's size and sum rules.
 - **S209:** set the Dependabot secrets; until then every Dependabot PR stays red. **S232:** the Streamlit log after 2 Dec.
 - **Parked, after launch:** S167 (d) SS and Kaggle as backup sources; S237 G5, G7, G8; S156; S159.
 

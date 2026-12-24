@@ -14,22 +14,17 @@ issues; every scheduled task; and the newest messages of 24 other sessions. **No
 
 | # | Question | Suggested | Source |
 |---|---|---|---|
-| A1 | Limit any one period's score to 8, from the February 2027 book? A stock stuck at its daily limit bends everyone's score | Yes | S318, HANDOVER 13 |
-| A2 | Confirm the choices built by rule: HANDOVER items 6, 10, 11 and 12 (each reversible) | Confirm all four | HANDOVER |
+| A2 | The rest of the choices built by rule: HANDOVER items 6, 10, 11 and 12, wordings and job retries (each reversible). They run as built | Confirm | HANDOVER |
 | A3 | The later selling rule (below the 200-day average or past rank 90): when to decide | June 2027, after six recorded months | S317, HANDOVER 14 |
-| A4 | Use source B as a weekly check and for long history (tested 24 Dec: fast, but BSE's close on 1 stock in 6 and no demerger adjustment)? | Yes, not as the main source; after the launch | S321 |
-| A5 | Rank on NSE's own evening file (about 19:00 IST), with Screener as the next-day check | After the outside clock's first week | S308 |
 | A6 | Rebalance check day if a holiday is announced late, for months after December | After the launch | D4 |
 | A7 | Delete or keep: `owner_cleanup`, the 16 research scripts nothing runs, app-pack versions older than 30 days on R2 | Keep, keep, keep 30 days | PENDING_DELETIONS |
-| A8 | Drop the second Total Market collector (it equals the index store on all 1,275 dates) | Yes, after the launch | S264 C11-007 |
-| A9 | A row that changes inside the frozen index history: refuse the night, or freeze the change? Today it only warns | Refuse | S264 C02-026 |
 | A10 | The saved ranking's price fingerprint is rounded (float32). Exact would stop every older saved table matching once | Leave | S264 C05-029 |
 | A11 | A holding that never had a price counts as ₹0 in the model book's value. No such holding so far | Leave, warned in the log | S264 C06-011 |
-| A12 | Hold back an index list only when it breaks NSE's own size and sum rules, not by a count of names | Yes, after the launch | S295 |
 | A13 | SS and Kaggle as backup price sources; the benchmark's 1999-2012 rows come from Kaggle, unchecked | SS yes, Kaggle only as labelled today | S167 (a), (d) |
 | A14 | The site's name in the header; another host or a custom domain (removes the badge over the phone view); index returns with dividends | One at a time, after the launch | S237 G7, G5, G8 |
 | A15 | Backtest and long price history for the two new systems: the long file holds 196 of about 470 Ultra Nano stocks and leaves out the Nifty 1000's extra 250 | Decide after the launch; needs a dated list history first | 23 Dec audit lead; S175 |
 | A16 | The caution colour: a darker amber was proposed on 20 Nov (#9E6300, readable on white); the site still uses #B54708 | Take it with the next page redesign | DASHBOARD, STOCK, PAGE_DESIGN §8 |
+| A21 | Apply NSE's notices to the Total Market list as to the Nifty 1000's, instead of waiting for NSE's file (a day or so later)? It moves the 750's ranks on such days | Decide after the launch | S278, 24 Dec |
 
 **Needs the user to do something**
 
@@ -71,6 +66,7 @@ Nothing: the holidays, `.in` files, research reports and this list merged on 24 
 | D8 | January: Portfolio's risk table shows a second year for the first time | S188 (h) |
 | D9 | Mid-Jan to mid-Feb: TMPV and TMCV, a one-off in the Dec 2025 quarter? | S171 |
 | D10 | First week: prices on time measured again, now on the outside clock (5 of 7 weekdays by 23:45 IST); the .in files on three nights, then whether .in goes first | S307, S252, S319 |
+| D11 | After the freeze, one PR: NSE's close for an Ultra Nano stock Screener cannot price (before the 28 Jan signal), and the three clean-ups approved on 24 Dec: the second Total Market collector dropped, a changed row in the frozen index history refused, lists held back by NSE's own size rules | S324, S264 C11-007 and C02-026, S295 |
 
 ## E. Later, with a date
 
