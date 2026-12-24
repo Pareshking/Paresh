@@ -10,7 +10,7 @@ with the date and the PR or run that proves it; move it to
 
 _Last updated: 2026-12-24_
 
-**Taking an S-number:** check `main`, every open pull request and the launch branches in HANDOVER first. Next free: S324.
+**Taking an S-number:** check `main`, every open pull request and the launch branches in HANDOVER first. Next free: S329 (S324-S327 are on the January branch).
 
 ## Now
 
@@ -101,6 +101,7 @@ Measurements and reasons: `docs/archive/MEMORY_AUDIT_2026-10-08.md`.
 | S320 | Read the seven papers SSRN refused us (user, 24 Dec 2026: "Let me know specific pdf papers you need, share links") | Each PDF the user attaches is read in full; a rule not yet run is tested under S317's pass rule; the papers file says what was read. PDFs stay out of the public repository | [ ] Links given 24 Dec: SSRN 7394980, 4977717, 4687044, 4453680, 4607933, 5747964, 5199701. Waiting for the PDFs ([why each](archive/S317_PAPERS_2026-12-24.md)) |
 | S321 | Source B as a faster or second price source (user, 24 Dec 2026: "test it and share results ... price comparison with screener") | Speed, coverage and agreement with NSE measured beside Screener's; the user decides its use | [~] 24 Dec: tested ([report](archive/S321_SOURCE_B_2026-12-24.md)). 3 min against 52, but BSE's close on 1 stock in 6 and no demerger adjustment: a second check, not the main source. The 52 min go with S308. Left: the user's decision |
 | S322 | The small leads the audits passed on and no row held (user, 24 Dec 2026: "You missed past audit findings pending") | Each line of [PENDING_ALL.md](PENDING_ALL.md) §G fixed with a test, or closed with a reason | [ ] 13 leads checked in the code 24 Dec, all low. After the launch, in one PR |
+| S328 | A disclaimer under every page (user, 24 Dec 2026: "Add proper disclaimer at bottom, saying I am not SEBI registered and this is just testing of quant strategy") | On all 12 pages of the live site, once, last | [~] Built and tested; live when its PR merges. |
 
 ## Ongoing
 

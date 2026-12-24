@@ -32,7 +32,7 @@ def page(monkeypatch):
     monkeypatch.setattr(iu, "first_month", lambda membership: pd.Period("2021-02", freq="M"))
     monkeypatch.setattr(iu, "ever_members", lambda membership: cols[:8])
     monkeypatch.setattr(iu, "INDICES", {"nifty_test": "Nifty Test"})
-    monkeypatch.setattr(bp, "industry_map", lambda columns, current: ({c: "X" for c in columns}, 0))
+    monkeypatch.setattr(bp, "industry_map", lambda columns, current, as_of=None: ({c: "X" for c in columns}, 0))
     monkeypatch.setattr(bp, "index_file_industries", lambda: {})
 
     calls = {"n": 0}

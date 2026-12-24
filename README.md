@@ -74,4 +74,8 @@ Two rules that are easy to break:
 
 ## Disclaimer
 
-For education and research. Not financial or investment advice.
+Not investment advice. This is a personal website, for my own use: a test of a rule-based (quant) strategy. I am not
+registered with SEBI as a research analyst or an investment adviser. The ranks, the lists, the model book and every “buy” or
+“sell” here are what the test’s rules give, not recommendations: do not use them to buy, sell or hold any share. The returns
+of the model book and the backtests are on paper, and past returns do not promise future ones. Prices and figures can be late
+or wrong. Shares can lose you money: do your own research, or ask a SEBI-registered adviser, before you invest.
