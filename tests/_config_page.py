@@ -1,6 +1,6 @@
 """The real app on its Configuration page, for the AppTest tests of its settings (S264 T01-001).
 
-The page draws all five sections on every run (`render_config_view`), so no widget of it skips a run
+The page draws all four sections on every run (`render_config_view`), so no widget of it skips a run
 of the page. What evicts their state now is a run of ANOTHER page: `st.navigation` draws one page per
 run, and Streamlit drops the state of every widget a run did not draw. The three probe apps this
 replaces drew one section per run, chosen by a session key, which modelled a left-nav the page no

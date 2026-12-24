@@ -145,9 +145,16 @@ jobs:
       # series; logging it lets adjust_ohlc neutralise it before ranking, and
       # the adjustment switches itself off once the restated history arrives.
       # Non-blocking, like the corporate-action check in daily_sync.yml.
+      # It also checks each split, bonus, rights issue and demerger NSE announced against NSE's own closes (S325),
+      # which are on R2: the Data page's ticks, and a warning for one that did not reach our prices.
       - name: Check the Screener store for corporate actions
         env:
           PYTHONPATH: .
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
         run: python scripts/check_corporate_actions.py --source screener --fail-on-new || echo "::warning::Screener corporate-actions check exited non-zero (new find or failure) -- read the step log."
 
       # Rotating key, for the same reason the price cache uses one: actions/cache

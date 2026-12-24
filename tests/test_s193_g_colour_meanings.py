@@ -30,6 +30,7 @@ CAUTION = re.compile(r"caution|C\.caution|AMBER")
 # Each line that may name caution, by a fragment it must contain: the warning
 # selectors and functions. A new use of caution has to be added here, on purpose.
 WARNING_USES = (
+    ".dt-warn {",                                    # the Data page: a late file, an action to check (S325)
     ".hdr-pill-warn", ".stale-notice", ".mkt-strip .warn", ".pg-bar-t i.warn", ".badge-yellow", ".bt-warn",
     "in the caution colour",
     '<span style="color:var(--c-caution)">',        # ranking_view: a dataset that is behind

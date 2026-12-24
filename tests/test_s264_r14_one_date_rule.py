@@ -66,7 +66,7 @@ def test_configuration_log_dates_and_moves_use_the_shared_helpers():
     assert cv._day("2026-10-01") == "1 Oct 2026" == fmt.date("2026-10-01")
     assert cv._day(None) == fmt.DASH and cv._day("not a date") == fmt.DASH
     src = (ROOT / "src/ui/views/config_view.py").read_text(encoding="utf-8")
-    assert "_move * 100" not in src and '"Move": _fmt.pct(_move)' in src
+    assert "move * 100" not in src and '"Move": _fmt.pct(move)' in src
 
 
 def test_the_stale_prices_line_uses_the_short_date(monkeypatch):

@@ -112,10 +112,10 @@ function chartProbe(kind) {
 // Configuration's dates and never a Behind or Current.
 function tableProbe() {
   const out = [];
-  for (const box of document.querySelectorAll('.saas-table-wrapper')) {
+  for (const box of document.querySelectorAll('.saas-table-wrapper, .dt-box')) {
     const b = box.getBoundingClientRect();
     for (const th of box.querySelectorAll('thead th')) {
-      if (!/^status$/i.test(th.innerText.trim()) || getComputedStyle(th).display === 'none') continue;
+      if (!/^(status|checked)$/i.test(th.innerText.trim()) || getComputedStyle(th).display === 'none') continue;
       const r = th.getBoundingClientRect();
       if (r.right > b.right + 1) out.push(['status column out of view', `ends at ${Math.round(r.right - b.left)} px in a ${Math.round(b.width)} px box`]);
     }

@@ -250,7 +250,7 @@ jobs:
           node scripts/number_format_audit.mjs --save "$RUNNER_TEMP/page_text" --jobs 2 http://localhost:8501/ http://localhost:8501/actions http://localhost:8501/screener \
             http://localhost:8501/portfolio http://localhost:8501/market http://localhost:8501/indices http://localhost:8501/sectors \
             http://localhost:8501/backtest http://localhost:8501/guide http://localhost:8501/watchlist "http://localhost:8501/stock?stock=RELIANCE" \
-            http://localhost:8501/configuration \
+            http://localhost:8501/configuration http://localhost:8501/data \
             "http://localhost:8501/watchlist?wl=CUPID,KOTAKBANK,GLAND,EMCURE,AUROPHARMA,DIACABS,SYRMA,TCS,SPECTRUM,TATAMOTORS" \
             "http://localhost:8501/stock?stock=SANSERA" "http://localhost:8501/?sys=nano" "http://localhost:8501/portfolio?sys=nano" \
             "http://localhost:8501/actions?sys=nano" "http://localhost:8501/?sys=1000"
@@ -270,6 +270,7 @@ jobs:
           # Configuration and the Guide (S273: Configuration's verdicts ran past the box on the owner's phone, 4 Dec 2026,
           # and neither page was laid out here); tests/test_s273_config_phone.py checks every page in the menu is.
           node scripts/layout_audit.mjs http://localhost:8501/configuration 412,1400
+          node scripts/layout_audit.mjs http://localhost:8501/data 412,1400
           node scripts/layout_audit.mjs http://localhost:8501/guide 412,1400
           node scripts/layout_audit.mjs "$WL" 412,1400
           node scripts/check_dashboard_requirements.mjs "$WL" docs/WATCHLIST_REQUIREMENTS.md
@@ -283,7 +284,7 @@ jobs:
           # Dashboard, Portfolio and Actions as well, the pages whose sentences change most with the system.
           node scripts/glossary_audit.mjs --cache "$RUNNER_TEMP/page_text" http://localhost:8501/ http://localhost:8501/actions http://localhost:8501/screener \
             http://localhost:8501/portfolio http://localhost:8501/market http://localhost:8501/indices http://localhost:8501/sectors \
-            http://localhost:8501/backtest http://localhost:8501/guide http://localhost:8501/configuration \
+            http://localhost:8501/backtest http://localhost:8501/guide http://localhost:8501/configuration http://localhost:8501/data \
             "http://localhost:8501/watchlist?wl=CUPID,KOTAKBANK,GLAND,EMCURE,AUROPHARMA,DIACABS,SYRMA,TCS,SPECTRUM,TATAMOTORS" \
             "http://localhost:8501/stock?stock=SANSERA" "http://localhost:8501/?sys=nano" "http://localhost:8501/portfolio?sys=nano" \
             "http://localhost:8501/actions?sys=nano" "http://localhost:8501/?sys=1000"

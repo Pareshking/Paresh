@@ -82,7 +82,7 @@ def test_the_menu_reads_the_one_list_and_it_imports_nothing_the_probes_lack():
             "bad = sorted(m for m in ('streamlit', 'pandas', 'numpy') if m in sys.modules); "
             "assert not bad, bad; print(len(p.PAGE_TITLES))")
     out = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, timeout=60)
-    assert out.returncode == 0 and out.stdout.strip() == "11", out.stderr
+    assert out.returncode == 0 and out.stdout.strip() == "12", out.stderr
 
 
 def test_the_app_still_declares_its_tabs_somewhere_we_can_read():

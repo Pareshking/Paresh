@@ -7,9 +7,9 @@ Why the site moved from tabs to pages, the measurements and the older table plan
 
 ## Pages and addresses
 
-Eleven pages, in `app.py` `_PAGES`, in this order: Dashboard (`/`), Actions,
+Twelve pages, in `app.py` `_PAGES`, in this order: Dashboard (`/`), Actions,
 Screener, Portfolio, Market (`/market`), Indices, Sectors, Watchlist, Backtest,
-Configuration, Guide. `tests/test_qa_tab_list_matches_the_app.py` pins the titles.
+Configuration, Data (`/data`, S325: what is up to date; reports only), Guide. `tests/test_qa_tab_list_matches_the_app.py` pins the titles.
 
 - **Market** is the old Breadth page. Its menu name and kicker read "Market"
   (#590, #592); its address moved from `/breadth` to `/market` (#596). The view

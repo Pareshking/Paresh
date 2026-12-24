@@ -216,6 +216,7 @@ with app_import_guard():
     from src.ui.views.backtest_view import render_backtest_view
     from src.ui.views.market_view import render_market_view
     from src.ui.views.config_view import DEFAULT_INDICES, render_config_view
+    from src.ui.views.data_view import render_data_view
     from src.ui.views.guide_view import render_guide_view
     from src.ui.views.indices_view import render_indices_view
     from src.ui.views.portfolio_view import render_portfolio_view
@@ -1554,6 +1555,10 @@ def _page_configuration() -> None:
     render_config_view(rank_df)
 
 
+def _page_data() -> None:
+    render_data_view()
+
+
 def _page_guide() -> None:
     render_guide_view(rank_df)
 
@@ -1575,6 +1580,7 @@ _PAGES = [
     st.Page(_page_watchlist, title="Watchlist", url_path="watchlist"),
     st.Page(_page_backtest, title="Backtest", url_path="backtest"),
     st.Page(_page_configuration, title="Configuration", url_path="configuration"),
+    st.Page(_page_data, title="Data", url_path="data"),
     st.Page(_page_guide, title="Guide", url_path="guide"),
 ]
 

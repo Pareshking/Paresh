@@ -44,6 +44,7 @@ const PAGES = [
   ['Dashboard', ''], ['Actions', 'actions'], ['Portfolio', 'portfolio'], ['Screener', 'screener'],
   ['Market', 'market'], ['Sectors', 'sectors'], ['Indices', 'indices'], ['Backtest', 'backtest'],
   ['Guide', 'guide'], ['Watchlist', 'watchlist?wl=TCS,RELIANCE'], ['Configuration', 'configuration'],
+  ['Data', 'data'],
 ];
 // Checked against app.py's _PAGES (title and url_path; the default page is served at "/").
 {

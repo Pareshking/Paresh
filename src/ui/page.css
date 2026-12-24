@@ -538,7 +538,30 @@
         .pg-kv > b { font-size: var(--fs-13); font-weight: 600; color: var(--c-muted); }
         .pg-kv span b { color: var(--c-ink); font-weight: 600; }
         .cfg-rule { height: 1px; background: var(--c-rule_soft); margin: 4px 0; }
-        .cfg-sub { font-size: var(--fs-13); font-weight: 600; color: var(--c-ink); margin-top: var(--sp-2); }
+        /* The Data page's tables (S325): rows on a hairline, a group's name on its own row, a tick for what holds. */
+        .pg-cap a { color: var(--c-ink); font-weight: 600; text-decoration: none; border-bottom: 1px solid var(--c-rule_strong); }
+        .dt-lead { margin: 0 0 var(--sp-2); font-size: var(--fs-15); line-height: 1.45; color: var(--c-ink); }
+        .dt-box { overflow-x: auto; }
+        .dt { width: 100%; border-collapse: collapse; font-size: var(--fs-13); color: var(--c-ink); }
+        .dt th, .dt td { padding: 10px 16px 10px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--c-rule_soft); }
+        .dt th:last-child, .dt td:last-child { padding-right: 0; }
+        .dt thead th { font-size: var(--fs-12); font-weight: 500; color: var(--c-muted); border-bottom-color: var(--c-rule); white-space: nowrap; }
+        .dt .dt-g th { padding: 20px 0 8px; font-weight: 600; border-bottom-color: var(--c-rule); }
+        .dt tbody:first-of-type .dt-g th { padding-top: 14px; }
+        .dt small { display: block; margin-top: 2px; font-size: var(--fs-12); line-height: 1.4; color: var(--c-muted); max-width: 44ch; }
+        .dt .num { text-align: right; white-space: nowrap; }
+        .dt td.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+        .dt .dt-date, .dt .dt-st { white-space: nowrap; }
+        .dt .dt-st { width: 1%; padding-left: 12px; }
+        .dt-ok b { color: var(--c-up); font-weight: 700; }
+        .dt-warn { color: var(--c-caution_ink); font-weight: 600; }
+        .dt-wait { color: var(--c-muted); }
+        .dt .narrow { display: none; }
+        @media (max-width: 640px) {
+            .dt .wide { display: none; } .dt .narrow { display: block; color: var(--c-text_2); }
+            .dt th, .dt td { padding-right: 10px; } .dt small { max-width: 26ch; }
+            .dt td.dt-st { white-space: normal; min-width: 82px; } .dt .dt-st { width: auto; padding-left: 4px; }
+        }
         .st-key-cfg_sync_row { gap: 10px !important; flex-wrap: wrap; }
         @media (max-width: 760px) {
             [class*="st-key-cfgsec_"] > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:first-child {
@@ -894,6 +917,10 @@
             .st-key-app_header_shell [data-testid="stElementContainer"]:has(.hdr-pill-head) { margin-left: 0 !important; }
             /* The menu row is full here: the pill keeps the date and its colour, as on a phone (S219 1). */
             .st-key-app_header_shell .hdr-pill-lead { display: none; }
+        }
+        /* Twelve pages since the Data page (S325): at 1024 px the prices' date ran 25 px past the page's edge. */
+        @media (min-width: 1024px) and (max-width: 1079px) {
+            .st-key-app_quicklinks [data-testid="stPageLink"] a { padding: 6px 3px !important; }
         }
 
         </style>

@@ -67,7 +67,7 @@ The January PR is built on its branch (D11). Done: the holidays, `.in` files, re
 | D8 | January: Portfolio's risk table shows a second year for the first time | S188 (h) |
 | D9 | Mid-Jan to mid-Feb: TMPV and TMCV, a one-off in the Dec 2025 quarter? | S171 |
 | D10 | First week: prices on time measured again, now on the outside clock (5 of 7 weekdays by 23:45 IST); the .in files on three nights, then whether .in goes first | S307, S252, S319 |
-| D11 | After the freeze, one PR from `claude/amazing-hopper-kwcpmz` (built and tested 24 Dec, not merged): NSE's close for an Ultra Nano stock Screener cannot price (before the 28 Jan signal); a changed row in the frozen index history refused; lists held back by NSE's own size and sum rules; the small leads of §G; the S320 research. C11-007 not done: the owner keeps the collector. With it, or right after: Dependabot's #883 (six package updates), red only because 13 workflow files still name the old versions | S209, S324, S264 C02-026, S295, S320, S322 |
+| D11 | After the freeze, one PR from `claude/amazing-hopper-kwcpmz` (built and tested 24 Dec, not merged): NSE's close for an Ultra Nano stock Screener cannot price (before the 28 Jan signal); a changed row in the frozen index history refused; lists held back by NSE's own size and sum rules; the small leads of §G; the S320 research; the Data page and the corporate-action check (S325, preview with the owner). C11-007 not done: the owner keeps the collector. With it, or right after: Dependabot's #883 (six package updates), red only because 13 workflow files still name the old versions | S209, S325, S324, S264 C02-026, S295, S320, S322 |
 
 ## E. Later, with a date
 

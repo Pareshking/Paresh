@@ -65,7 +65,7 @@ Each file's date, rule and writer are also in `src/core/datasets.py` (S248), whi
 | `nse_prices/notes.json` corrections | 19 hand corrections for actions in no list (2008-09 splits, rights and schemes of index stocks), each with its evidence; skipped when an action covers the day | owner and the long-price audit |
 | release `nse_long_close/value.parquet`, `nse_long_report.json` | The 2008+ NSE price file for "History from 2010" backtests: 1,418 series, every equity series, adjusted | `nse_long_prices` (Saturdays, every session re-read each time) |
 | `nanocap_membership.json` | Month-end ₹2,000 Cr list (shown as "> ₹2,000 Cr", formerly Nano Cap); ISINs from NSE's equity list from the 30 Nov 2026 build (#594) | `daily_sync` (builds on the last session of the month) |
-| `corporate_actions_log.json` | Corporate actions applied | `daily_sync` |
+| `corporate_actions_log.json` | Corporate actions applied; `announced`: NSE's announced actions checked against its own closes, for the Data page (S325, written by `screener_sync`) | `daily_sync` |
 | `former_member_prices.parquet/.json` | Prices for stocks that left the universe, so past months replay faithfully | `daily_sync` |
 | `nse_prices/closes.parquet`, `actions.parquet`, `notes.json` | Local NSE close and action copies (2 years) for the adjustment layer; `notes.json` holds one-off corrections and rename overrides. **The closes are not in git** (owner, 21 Nov 2026, S178): published to R2 `nse/closes_2y` and the release's `nse_closes.parquet`; `nse_prices.closes_path()` reads a file a job has just written, else R2, else the release. Offline tests read the copy `scripts/fetch_nse_closes.py` caches | `sync_nse_prices` (monthly, `monthly_track_record`), which also publishes the closes (`scripts/publish_nse_closes.sh`) |
 | `benchmarks.csv` | Nifty 500 and Nifty 50 daily closes from 7 Jun 1999 (NSE rows win, then SS, then the Kaggle NSE dataset's index files, then Screener) | `daily_sync` (`build_benchmarks.py --update`); Kaggle rows once (#344); NSE's own closes from 21 Feb 2012 once, from `nse_indices_history.parquet` (`--nse-history`, S168, 24 Nov 2026): 3,645 NSE rows, 12 dates NSE has no file for keep Kaggle or SS |
@@ -142,7 +142,7 @@ the app. Rules, the nightly run and the vote: `docs/PRICE_PIPELINE.md`.
 
 ## Freshness in the app
 
-The header pill shows the price date. Configuration → Universe has a table of
+The header pill shows the price date. The Data page (S325) has a table of
 every source's latest date, how many trading days behind it is, and whether it
 is current, plus the manual refresh (one global refresh per cooldown).
 

@@ -198,6 +198,18 @@ then the sections in `section_change → sell → buy → after → hold`, the e
 | C7.4 | (Owner only, `?owner=KEY`; S249, 1 Dec 2026) Tertiary button "Sync everything behind" under Data health; greyed, with the caption "Needs GITHUB_DISPATCH_TOKEN in the app’s secrets…", until the token is set; a press shows a note and a "What it started" link | key `btn_sync_all` | Button | dispatches `screener_catchup.yml` with `page: true` (`src/core/sync_all.py`) | `_sync_all_row` | Not visible to readers |
 | C8 | Footer "Data to 27 Nov 2026 · NSE" (left) and "© Paresh Patel" (right) | – | Footer bar | `render_data_quality_footer(as_of=prices date)` | :719-727; components.py:603 | Fine |
 
+**Moved to the Data page (S325, 24 Dec 2026, preview with the owner).** `src/ui/views/data_view.py`; nothing dropped:
+
+| Was | Is |
+|---|---|
+| C4.2 freshness table | Data 1, same four columns; the age hides on a phone |
+| C4.3 "Files the pages read", 26 rows | Data 3, grouped by day, week and month in the order the jobs run, a new "Updates" column; "Its rule" is the note under it; "On the session" and "Within its rule" read "Up to date" |
+| C7.1 the three corporate-action counts | Data 2, one sentence with the same three figures, the last date and how many are still needed. "A re-fetch fixes these" and "no standard ratio" stay in the dialog |
+| C7.2 "All sessions, by date" and its dialog | Data 2, "Steps our rule took out, by date"; same dialog |
+| C7.3 "Data files" | Data 4, "Copies on this server"; the file name is the note under each |
+| C7.4 owner's "Sync everything behind" | Data 4 |
+| – | New, Data 2: NSE's announced actions, 21 days ahead and 45 back, each with NSE's printed move, ours and a tick |
+
 **Configuration controls**
 - System (every page, via rerun). Indices to rank (the ranking; clears the data key).
 - Index files dialog. Owner-only Sync and Clear cache, and Sync everything behind at the foot (S249).
