@@ -54,7 +54,8 @@ def nifty_1000_former(history: dict | None, current: list[str]) -> list[str]:
     1000's frame is its own list plus these prices, so such a name had no close
     there and its book read it as unpriced. The 750's frame keeps its own column:
     `with_former_members` adds only the columns a frame lacks.
-    `current` stays in the signature so the callers read alike.
+    `current` stays in the signature so the callers read alike. A list that cannot be
+    read or holds no symbol adds none, as with no file: never "every name left".
     """
     from src.engine.index_universe import index_history
     from src.loaders.extra_universe_loader import NIFTY_1000_PATH
@@ -62,9 +63,18 @@ def nifty_1000_former(history: dict | None, current: list[str]) -> list[str]:
     h1000 = index_history("nifty_1000", history) if history else None
     if not h1000 or not Path(NIFTY_1000_PATH).exists():
         return []
-    listed = pd.read_csv(NIFTY_1000_PATH)
-    listed.columns = [str(c).strip() for c in listed.columns]
-    now = set(listed["Symbol"].astype(str).str.strip().str.upper())
+    try:
+        listed = pd.read_csv(NIFTY_1000_PATH)
+        listed.columns = [str(c).strip() for c in listed.columns]
+        now = set(listed["Symbol"].dropna().astype(str).str.strip().str.upper()) - {""}
+    except (OSError, ValueError, KeyError) as exc:
+        now, why = set(), type(exc).__name__
+    else:
+        why = "it holds no symbol"
+    if not now:
+        # Without the list every name the 1000 ever held would read as gone: add none, as with no file.
+        print(f"::warning::The Nifty 1000's list could not be read ({why}); its former members are not added tonight")
+        return []
     return symbols_needed(h1000, now)
 
 
