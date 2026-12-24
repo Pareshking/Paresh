@@ -1417,7 +1417,9 @@ def _ranked_list() -> tuple[str | None, str]:
 
 def _other_rankings() -> dict:
     """{system name: ranking} for the other systems, from the rankings their own
-    Screener serves, and only those of the same session as this one's prices."""
+    Screener serves, and only those of the same session as this one's prices, ranked by the running code's
+    rules: after a change of ranking version this system ranks live and the others' stored tables are still
+    the old rules' until the night republishes them (S311)."""
     # The session this system ranked, by the rule each system publishes its own with (price_as_of), not the
     # last row of a different frame (S264 C01-002).
     as_of = pipeline.ranking_as_of(adj_close) if adj_close is not None and len(adj_close.index) else ""
@@ -1426,7 +1428,9 @@ def _other_rankings() -> dict:
     from src.engine.systems import others_running
     for other in others_running(system, (SYSTEM_750, SYSTEM_NANO, SYSTEM_1000, SYSTEM_COMBINED)):
         frame, published = _fetch_ranking_snapshot(other)
-        if frame is not None and str((published or {}).get("price_as_of") or "") == as_of:
+        terms = published or {}
+        if (frame is not None and str(terms.get("price_as_of") or "") == as_of
+                and terms.get("pipeline_version") == pipeline.PIPELINE_VERSION):
             out[SYSTEM_NAMES[other]] = frame
     return out
 

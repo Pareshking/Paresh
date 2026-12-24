@@ -159,7 +159,7 @@ def test_actions_takes_the_session_the_header_shows(monkeypatch):
 
 # ── C01-002: the other systems' rankings, on this system's ranked session ──
 
-def _other_rankings(adj_close, deep_adj_close, published_as_of):
+def _other_rankings(adj_close, deep_adj_close, published_as_of, version=None):
     tree = ast.parse((ROOT / "app.py").read_text(encoding="utf-8"))
     fn = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "_other_rankings")
     from src.engine import pipeline
@@ -167,7 +167,8 @@ def _other_rankings(adj_close, deep_adj_close, published_as_of):
     ns = {"pd": pd, "pipeline": pipeline, "adj_close": adj_close, "deep_adj_close": deep_adj_close, "system": "750",
           "SYSTEM_750": "750", "SYSTEM_NANO": "nano", "SYSTEM_1000": "1000", "SYSTEM_COMBINED": "combined",
           "SYSTEM_NAMES": {"750": "Nifty 750", "nano": "Nano", "1000": "Nifty 1000", "combined": "Combined"},
-          "_fetch_ranking_snapshot": lambda other: (frame, {"price_as_of": published_as_of})}
+          "_fetch_ranking_snapshot": lambda other: (frame, {"price_as_of": published_as_of,
+                                                             "pipeline_version": version or pipeline.PIPELINE_VERSION})}
     exec(compile(ast.Module([fn], []), "app.py", "exec"), ns)
     return ns["_other_rankings"]()
 
@@ -187,6 +188,8 @@ def test_other_rankings_are_matched_on_the_ranked_session(monkeypatch):
     store = ranked.iloc[:2]                                                     # Screener: not yet
     assert sorted(_other_rankings(ranked, store, "2026-12-01")) == ["Combined", "Nano", "Nifty 1000"]
     assert _other_rankings(ranked, store, "2026-11-30") == {}
+    # A table ranked by an older version of the rules is not set beside this one (S311).
+    assert _other_rankings(ranked, store, "2026-12-01", version="v3") == {}
     held = ranked.copy()
     held.iloc[-1, 2:] = np.nan                                                  # 1 Dec still being published
     assert sorted(_other_rankings(held, held, "2026-11-30")) == ["Combined", "Nano", "Nifty 1000"]

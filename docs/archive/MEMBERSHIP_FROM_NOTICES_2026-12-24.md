@@ -255,7 +255,11 @@ parser took only numbered ones.
 - **The ledger is read again** whole, from each notice's URL, when `nifty1000_notices.PARSER` rises (2: lettered
   headings). Of the 30 notices since the launch, only `ind_prs11122026.pdf` reads differently. The same fix reads the
   Aug 2023, Aug 2024 and Feb 2025 reviews' lettered sections, which the history's own rebuild (`nse_index_rebuild/`)
-  had read itself, so no recorded date moves.
+  had read itself, so no recorded date moves. 3 (S311, audit U06-06): a notice is dated by the day it takes effect,
+  not by the first date it quotes; HEG's exclusion "w.e.f. December 07, 2026" was dated 7 Sep, its earlier
+  inclusion's date. Four of the 30 change, none about the Nifty 1000, so no list moves.
+- **Two lists on one day** are recorded as the day's net change (S311, audit U06-05): a stock missing from the first
+  run's list and back in the second's did not move. Both histories held it as out on that day.
 
 ## Joining a bhavcopy to the history (`scripts/index_symbol_map.py`)
 

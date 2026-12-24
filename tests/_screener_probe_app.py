@@ -25,7 +25,7 @@ calc = MomentumEngine(px, high_df=px * 1.01, low_df=px * 0.99, close_df=px,
 rank_df = calc.get_rankings(info, pd.Series(1e4, index=px.columns),
                             close_prices_df=px)
 TAGS = {"S0": "N50", "S1": "NN50", "S2": "MID150", "S3": "N50, MID150",
-        "S4": "N50, NN50", "S5": "SMALL250", "S6": "NN50", "S7": "MICRO250"}
+        "S4": "N50, NN50", "S5": "SMALL250", "S6": "NN50", "S7": "MICRO250, NANO250"}   # NANO250: a system's own list, not an NSE index (S311)
 rank_df["Indices"] = rank_df["Symbol"].map(TAGS)
 rank_df["TV_Sector"] = "Tech"
 st.session_state["probe_rank_columns"] = list(rank_df.columns)

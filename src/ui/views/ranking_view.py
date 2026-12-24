@@ -29,7 +29,7 @@ from src.ui.industry_names import short_industry
 from src.ui.views.stock_view import render_stock_view
 from src.engine.breadth import new_extreme_counts
 from src.engine.calendar_momentum import rank_history_position
-from src.ui.screener_table import INDEX_NAMES, column_count, render_screener_table
+from src.ui.screener_table import _SYSTEM_TAGS, INDEX_NAMES, column_count, render_screener_table
 
 # Stored in session state by `rank_density_mode`, so these strings are an
 # on-disk contract, not labels -- see the format_func in the density control.
@@ -351,7 +351,9 @@ def render_ranking_view(
     # which 6 returned an empty screener.
     #
     # So: one option per tag ACTUALLY present, labelled with the index's real
-    # name, and the tag carried alongside for an exact match.
+    # name, and the tag carried alongside for an exact match. The systems' own
+    # lists are not NSE indices and are left out: they read "NANO" and "NANO250",
+    # names no page uses (S311, audit U10-07).
     tag_to_name = {short: long for long, short in SHORT_FORMS.items() if short}
     present_tags: set[str] = set()
     if "Indices" in rank_df.columns:
@@ -361,7 +363,7 @@ def render_ranking_view(
                     present_tags.add(sub.strip())
 
     idx_label_to_tag = {
-        f"[INDEX] {tag_to_name.get(tag, tag)}": tag for tag in present_tags
+        f"[INDEX] {tag_to_name.get(tag, tag)}": tag for tag in present_tags - _SYSTEM_TAGS
     }
     idx_opts = sorted(idx_label_to_tag)
     ind_opts = (

@@ -84,6 +84,22 @@ def test_every_system_s_ledger_is_copied():
     assert {str(p.relative_to(ROOT)) for p in LEDGERS.values()} == set(trc.LEDGER_FILES)
 
 
+def test_the_stored_books_and_every_shadow_ledger_are_copied_once_they_exist(tmp_path):
+    # S311, audit U03_record-09: only the four live ledgers were.
+    from src.engine.track_record import SHADOWS
+    assert "data/record_books.json" in trc.evidence_files() and "data/track_record_shadow.json" in trc.evidence_files()
+    assert not set(trc.evidence_files()) & set(trc.LEDGER_FILES)
+    (tmp_path / "data").mkdir()
+    assert trc.evidence_files(tmp_path) == []                       # none written yet: nothing to copy, no warning
+    names = sorted(f"data/{s.ledger_path.name}" for s in SHADOWS.values())
+    for rel in names:
+        (tmp_path / rel).write_text("{}")
+    assert trc.evidence_files(tmp_path) == names
+    r2 = FakeR2()
+    assert trc.run(r2, r2.publish, trc.evidence_files(tmp_path), tmp_path, today="2026-11-25") == []
+    assert r2.writes == len(SHADOWS) and "record/ledger/track_record_shadow_skip5" in r2.store
+
+
 def test_an_undated_run_stamps_the_copy_with_market_time_s_ist_today(tmp_path, monkeypatch):
     # S264 C07-038: the script kept its own fixed +5:30 ist_today; it now uses market_time's.
     import ast

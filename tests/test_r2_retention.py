@@ -454,6 +454,24 @@ def test_the_long_nse_file_keeps_its_newest_two_builds_and_nothing_else_of_it():
     assert set(rr.deleted_from()) >= {"prices/nse_long_close", "prices/nse_long_value", "prices/nse_long_report"}
 
 
+def test_dates_without_a_pointer_do_not_push_out_the_newest_readable_ones():
+    # S311, audit U07-06: two publishes stopped between manifest and pointer were the newest two dates, so both were
+    # kept and every date a reader can resolve was dropped.
+    ds, root = "snapshots/daily_history", "snapshots/daily_history"
+    a = FakeArchive()
+    for i, d in enumerate(SEP[-6:-2]):
+        publish(a, ds, root, d, i)
+    for i, d in enumerate(SEP[-2:]):
+        publish(a, ds, root, d, 50 + i, move_pointer=False)
+    plan = rr.plan_dataset(a, ds, root, dict(a.list_objects("")))
+    assert plan.keep == SEP[-4:] and plan.drop == SEP[-6:-4]
+    # Every date with its pointer: the rule as it was.
+    b = FakeArchive()
+    for i, d in enumerate(SEP[-6:]):
+        publish(b, ds, root, d, i)
+    assert rr.plan_dataset(b, ds, root, dict(b.list_objects(""))).keep == SEP[-2:]
+
+
 def test_the_two_datasets_the_owner_let_go_are_retired_and_nothing_else_lost_protection():
     """S195 4.1 and 4.6 (owner, 22 Nov 2026): calculations/rankings and indices/prices/research are
     retired; every other indices/ dataset on R2 stays protected, and the table passes the guard."""

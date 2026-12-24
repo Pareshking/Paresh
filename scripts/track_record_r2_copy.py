@@ -1,11 +1,13 @@
 """The track-record ledger's nightly R2 copy, and the check that it matches git (owner, 22 Nov 2026, S174 "1 a" D2).
 
-The ledger stays in git (the record of truth). Each night, for every ledger file: if R2's current copy
+The ledger stays in git (the record of truth). Each night, for every ledger file, the shadow books' ledgers and the
+stored books the record's months are priced from (data/record_books.json, S185; both added by S311): if R2's current copy
 (dataset record/ledger/<file stem>) already holds git's exact bytes, nothing is written; otherwise git's bytes
 are published as a new revision dated today. Either way the copy is then read back from R2 and its SHA-256
 compared with git's; a mismatch fails the run, which fires the scheduled-failure alert.
 
-Read by: this check, and the app's backup path if git's copy is ever unavailable.
+Read by: this check. No page reads the copy: it is for a person restoring a file git has lost (S311, audit U03-09;
+this line named an app backup path that does not exist).
 
     python scripts/track_record_r2_copy.py            # copy where needed, then check
     python scripts/track_record_r2_copy.py --check    # check only, write nothing
@@ -23,6 +25,13 @@ ROOT = Path(__file__).resolve().parents[1]
 LEDGER_FILES = ("data/track_record.json", "data/track_record_1000.json", "data/track_record_nano.json",
                 "data/track_record_combined.json")
 DATASET_ROOT = "record/ledger"
+
+
+def evidence_files(root: Path = ROOT) -> list[str]:
+    """The stored books and every shadow book's ledger in the checkout (engine track_record.SHADOWS: a shadow's file
+    first appears with its first freeze, so one that is not there yet is not a warning)."""
+    return [str(p.relative_to(root)) for p in [root / "data" / "record_books.json",
+                                               *sorted((root / "data").glob("track_record_shadow*.json"))] if p.exists()]
 
 
 def dataset_of(path: str) -> str:
@@ -84,7 +93,7 @@ def main() -> int:
     if config is None:
         print("::error::R2 keys are not configured.")
         return 2
-    bad = run(R2DatasetReader(R2Archive(config)), publish, check_only=args.check)
+    bad = run(R2DatasetReader(R2Archive(config)), publish, (*LEDGER_FILES, *evidence_files()), check_only=args.check)
     return 1 if bad else 0
 
 

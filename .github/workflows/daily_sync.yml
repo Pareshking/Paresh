@@ -277,11 +277,14 @@ jobs:
       # NSE's four levels for a list stock with none on file (scripts/nse_classification.py, read by the Sector
       # column and, from January 2027, by Ultra Nano's sector cap, S226): a stock that joined a list tonight has
       # its sector before tonight's ranking. Usually nothing to ask; the monthly job refreshes the rest. S283.
+      # The next Ultra Nano list's stocks are asked too, after them (--with-band, S311, U06-08), as their weekly closes
+      # are below: 43 of its 470 had no sector on 24 Dec, and asked only once on the list, on the 30 Dec signal night
+      # itself, a refusal that night would have left each a group of its own under the sector cap. `timeout`, not the
+      # step's own limit, stops a slow night: a step that runs out of time fails the job before the ranking.
       - name: NSE sectors for list stocks without one
-        timeout-minutes: 10
         env:
           PYTHONPATH: .
-        run: python scripts/nse_classification.py --lists-missing --limit 60 || echo "::warning::NSE sector lookup failed; those stocks keep TradingView's group until the next run."
+        run: timeout 600 python scripts/nse_classification.py --lists-missing --with-band --limit 60 || echo "::warning::NSE sector lookup failed; those stocks keep TradingView's group until the next run."
 
       # Re-ask TradingView about EVERY stock, not just the blank ones: a stock
       # it reclassified (or the file got wrong) was never corrected before.
@@ -330,7 +333,12 @@ jobs:
       # place, so no git history accumulates). No Yahoo price file is produced
       # any more (owner, 2026-10-02): the app reads Screener's store and NSE's
       # committed closes.
+      # An upload that fails, here or to R2 below, is noted and fails the run in the last step (S311, audit U04-09):
+      # it used to stop the job here, so the night's lists, membership and benchmarks were never committed, though
+      # none of them depends on it.
       - name: Publish rankings to the release
+        id: publish_release
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -368,7 +376,11 @@ jobs:
       # to the durable R2 archive. R2 publication is immutable: a retry
       # verifies an existing identical object rather than replacing it. No
       # Yahoo price file is produced or published any more (owner, 2026-10-02).
+      # R2 follows the release (S264 K01-019): not run when the upload above failed.
       - name: Publish validated datasets to R2
+        id: publish_r2
+        if: steps.publish_release.outcome == 'success'
+        continue-on-error: true
         env:
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
@@ -538,23 +550,28 @@ jobs:
       # Last, after everything else is published and committed: a ranking that
       # could not be precomputed fails the run, so the failure alert fires. So does a missing Ultra Nano Cap list on
       # its signal night (S309, L3; noted by "Refresh the extra universe at month-end"), and two Total Market
-      # timelines that differ (S310 F18; noted by "The two Total Market timelines agree").
+      # timelines that differ (S310 F18; noted by "The two Total Market timelines agree"), and a ranking upload that
+      # failed (S311, audit U04-09).
       # 2026-10-14 (S85): the 750's precompute raised, the job stayed green and
       # re-uploaded the 13 Oct table, and the app computed the ranking itself
       # on every cold start the next day without anyone being told.
       - name: Fail when a ranking was not precomputed
+        env:
+          UPLOAD_FAILED: ${{ steps.publish_release.outcome == 'failure' && 'the release' || steps.publish_r2.outcome == 'failure' && 'R2' || '' }}
         run: |
           F="${{ github.workspace }}/data_cache/precompute_failures.txt"
           N="${{ github.workspace }}/data_cache/nano_list_missing.txt"
           M="${{ github.workspace }}/data_cache/membership_copies_differ.txt"
           [ -s "$N" ] && echo "::error::$(cat "$N")"
           [ -s "$M" ] && echo "::error::$(cat "$M")"
+          [ -n "$UPLOAD_FAILED" ] && echo "::error::Tonight's rankings were not uploaded to $UPLOAD_FAILED; the night's data was committed"
           if [ -s "$F" ]; then
             while IFS= read -r line; do echo "::error::Not precomputed: $line"; done < "$F"
             exit 1
           fi
           [ -s "$N" ] && exit 1
           [ -s "$M" ] && exit 1
+          [ -n "$UPLOAD_FAILED" ] && exit 1
           echo "Every ranking was precomputed."
 
       # S300: GitHub starts no workflow_run for a run its own token started, so after the catch-up dispatches

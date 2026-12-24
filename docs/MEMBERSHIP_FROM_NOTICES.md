@@ -26,6 +26,8 @@ and the backtester says so.
 - **DUMMY placeholders** (a demerger's unlisted company) are dropped everywhere by `is_tradeable_symbol`, so the 750 can read 751 or 752 names
   for a few days (`docs/DATA_FINDINGS.md`, F16-F18, F42).
 - **The past is frozen** through 30 Sep 2026: `freeze_history.py --check` fails on an edit not recorded with a reason.
+- **A notice is dated by the day it takes effect,** not by the first date it quotes (S311, parser 3).
+- **Two lists on one day** are recorded as the day's net change (S311).
 
 ## Each night and each day
 

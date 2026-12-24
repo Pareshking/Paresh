@@ -28,9 +28,12 @@ The index closes (S246) and every other file the pages read (S248) are caught up
 After two walks of one session whose store was refused (outvoted, most often), the catch-up waits for the next
 night's run rather than walk Screener again in every slot (S310 P3).
 
+A walk Screener cut short stores the session for part of the lists; the sync records that in the store's file
+(src/loaders/screener_walk.py), and the session then counts as not reached until two walks have been made (S311).
+
 Usage:
   screener_catchup.py --store PATH --store-published ISO --daily-success ISO|"" [--screener-success ISO|""]
-                      [--refused "ISO ISO ..."]
+                      [--refused "ISO ISO ..."] [--walks "ISO ISO ..."]
 Prints one word (screener, daily or none) and a reason on stderr.
 """
 
@@ -98,11 +101,14 @@ def settled_at(day: date) -> datetime:
 # Walks of one session whose store was refused (outvoted, or the ranking or row check), after which the catch-up waits
 # for the next night's run (S310 P3, audit U04-06).
 REFUSED_WALKS_MAX = 2
+# Walks of one session, refused ones included, after which a store the walk left unfinished is taken as it is (S311).
+CUT_SHORT_WALKS_MAX = 2
 
 
 def decide(target: date | None, store_last: date | None, store_published: datetime | None,
            daily_success: datetime | None, *, screener_success: datetime | None = None,
-           assumed: bool = False, refused: list[datetime] | tuple = ()) -> tuple[str, str]:
+           assumed: bool = False, refused: list[datetime] | tuple = (), cut_short: date | None = None,
+           walks: list[datetime] | tuple = ()) -> tuple[str, str]:
     """assumed: `target` is a weekday standing in for a session (NSE's list does not reach its year, S248). Then a
     Screener sync that succeeded after it settled counts as done, so a weekday holiday costs one run, not one a slot.
 
@@ -110,7 +116,12 @@ def decide(target: date | None, store_last: date | None, store_published: dateti
     `target` settled, no further walk is dispatched for it: a refusal (outvoted by the three-source vote, most often)
     lasts days, and each slot walked Screener again for ~52 minutes, eight slots a day. The next night's scheduled
     sync walks again. Given up: a same-day retry when the refusal clears by itself; the next night's run or a run
-    started by hand then publishes."""
+    started by hand then publishes.
+
+    cut_short: the session the store says its walk did not finish (S311, audit U04-03). `target` then reads as not
+    reached, until CUT_SHORT_WALKS_MAX of `walks` (when each finished Screener sync started, refused or not) started
+    after it settled; the daily sync's turn comes then. With no record, or no run listed since the settle (the list
+    could not be read), the store's newest date decides, as before."""
     if target is None:
         return "screener", "cannot tell which session is due (NSE's holiday list does not cover the year); running as before"
     if store_last is None or store_last < target:
@@ -122,10 +133,17 @@ def decide(target: date | None, store_last: date | None, store_published: dateti
             return "none", (f"the Screener store ends {store_last or 'nowhere'}, but {len(since)} Screener syncs since {target} "
                             "settled had their store refused: waiting for the next night's run (S310 P3)")
         return "screener", f"the Screener store ends {store_last or 'nowhere'}; {target} is due"
+    left = ""
+    if cut_short == target:
+        made = len([t for t in walks if t is not None and t >= settled_at(target)])
+        if 0 < made < CUT_SHORT_WALKS_MAX:
+            return "screener", (f"the store reaches {target}, but Screener stopped that walk partway: walking again "
+                                f"({made} of {CUT_SHORT_WALKS_MAX} walks made, S311)")
+        left = f" (for part of the lists: Screener stopped the walk; {made} walks made, the next night's run fills it)"
     if store_published is not None and (daily_success is None or daily_success < store_published):
-        return "daily", (f"the store reaches {target} (published {store_published:%d %b %H:%M} UTC) but no daily sync has "
+        return "daily", (f"the store reaches {target}{left} (published {store_published:%d %b %H:%M} UTC) but no daily sync has "
                          "succeeded since")
-    return "none", f"the store reaches {target} and a daily sync has run since it was published: nothing to catch up"
+    return "none", f"the store reaches {target}{left} and a daily sync has run since it was published: nothing to catch up"
 
 
 def main() -> int:
@@ -136,14 +154,18 @@ def main() -> int:
     ap.add_argument("--screener-success", default="", help="when the newest successful Screener sync started")
     ap.add_argument("--refused", default="", help="when each recent Screener sync whose store was refused started, "
                                                    "space-separated (S310 P3)")
+    ap.add_argument("--walks", default="", help="when each recent finished Screener sync started, whatever its result, "
+                                                 "space-separated (S311)")
     a = ap.parse_args()
     from src.loaders.nse_calendar import covers
+    from src.loaders.screener_walk import cut_short_session
 
     target = target_session(weekdays_if_unknown=True)
     action, why = decide(target, store_last_session(a.store), _when(a.store_published), _when(a.daily_success),
                          screener_success=_when(a.screener_success),
                          assumed=target is not None and not covers(target.year),
-                         refused=[_when(t) for t in a.refused.split()])
+                         refused=[_when(t) for t in a.refused.split()],
+                         cut_short=cut_short_session(a.store), walks=[_when(t) for t in a.walks.split()])
     print(why, file=sys.stderr)
     print(action)
     return 0

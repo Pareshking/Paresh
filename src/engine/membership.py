@@ -218,6 +218,21 @@ def members_on(history: dict[str, Any], on: Any, *, canonical: bool = False) -> 
     return members
 
 
+def changes_in_force(history: dict[str, Any], on: Any) -> int | None:
+    """How many of the record's changes `members_on` applies for `on`: two days with the same count have the same
+    list. None when the date predates coverage, as there."""
+    baseline = history.get("baseline")
+    target = _as_date(on)
+    if not baseline or target < _as_date(baseline["date"]):
+        return None
+    n = 0
+    for change in history.get("changes") or []:
+        if _as_date(change["date"]) > target:
+            break
+        n += 1
+    return n
+
+
 def describe(history: dict[str, Any]) -> dict[str, Any]:
     first, last = coverage(history)
     changes = history.get("changes") or []

@@ -4,7 +4,8 @@ Owner, 26 Nov 2026: "Stop commit and save everything in R2". The 36 files below 
 the nightly jobs and read by the pages. They travel to R2 as one zip, `app/pack`, with each
 file's SHA-256 in `pack.json` inside it. The app reads the pack once, checks every file against
 that list, and serves the files from it; a file the pack lacks, or a pack that cannot be read,
-falls back to the committed copy. The reference tables (`data/reference/`, the price notes) and
+falls back to the committed copy, and so does a file the checkout has in a newer copy than the
+pack, for the minutes until the pack is rebuilt from it (S311, `_find_newer`). The reference tables (`data/reference/`, the price notes) and
 the track-record ledgers (D2) are not in the pack: they stay in git.
 
 Step 1 (now): the jobs still commit, and `scripts/app_pack.py` publishes the pack from the
@@ -26,6 +27,7 @@ import tempfile
 import threading
 import time
 import zipfile
+from datetime import datetime
 from pathlib import Path
 
 from src.core import code_reload
@@ -144,14 +146,52 @@ def unpack(body: bytes) -> dict[str, bytes]:
 
 
 def _fetch(reader):
-    """(revision, files) of R2's current pack; (None, {}) when none is published yet."""
+    """(revision, files, when it was published) of R2's current pack; (None, {}, None) when none is published yet."""
     try:
         ref = reader.resolve_current(DATASET)
     except FileNotFoundError:
-        return None, {}
+        return None, {}, None
     if ref.revision_sha256 == _STATE["revision"]:
-        return ref.revision_sha256, None
-    return ref.revision_sha256, unpack(reader.read_bytes(ref))
+        return ref.revision_sha256, None, None
+    return ref.revision_sha256, unpack(reader.read_bytes(ref)), _made(ref)
+
+
+def _made(ref) -> float | None:
+    """When the pack was published, as a POSIX time; None when its manifest does not say."""
+    try:
+        return datetime.fromisoformat(str(ref.manifest["created_at"]).replace("Z", "+00:00")).timestamp()
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return None
+
+
+def _find_newer() -> None:
+    """Which of the held pack's files the checkout has in a newer copy: other bytes, written after the pack was made.
+
+    The pack is built from main once a writer's whole workflow has finished, so for the minutes after a data commit
+    the app's pull has the night's files and the pack still has the ones before. The pages then read last night's
+    lists and caps beside the new prices, and every cache was dropped again when the pack caught up: up to 8 times a
+    day (S311, audit U07-05). A pull or a clone stamps the files it writes with its own time; a checkout that is
+    behind has older stamps than the pack, which then serves as before. No publish time: the pack serves."""
+    newer = {}
+    if _STATE["dir"] is not None and _STATE.get("made") is not None:
+        for rel, sha in _STATE["files"].items():
+            p = ROOT / rel
+            try:
+                if rel in _SET and p.stat().st_mtime > _STATE["made"]:
+                    here = sha256(p.read_bytes())
+                    if here != sha:
+                        newer[rel] = here
+            except OSError:
+                continue
+    if newer.keys() != _STATE.get("newer", {}).keys():
+        logger.info("App pack: %d files read from the checkout, newer than the pack%s", len(newer),
+                    f" ({', '.join(sorted(newer))})" if newer else "")
+    _STATE["newer"] = newer
+
+
+def _served() -> dict[str, str]:
+    """{file: SHA-256 of the copy `resolve` gives}."""
+    return {**_STATE["files"], **_STATE.get("newer", {})}
 
 
 def _extract(revision: str, files: dict[str, bytes]) -> Path:
@@ -216,19 +256,26 @@ def refresh(reader=None, *, force: bool = False) -> str | None:
                 from src.storage.reader import R2DatasetReader
 
                 reader = R2DatasetReader(R2Archive(config))
-            revision, files = _fetch(reader)
+            _find_newer()                       # before R2 is asked: a pull may have come, and R2 may fail
+            revision, files, made = _fetch(reader)
             if revision is None:
                 return _STATE["revision"]
             if files is not None:
-                # A held pack replaced by a newer one: the cached loaders still hold what the old one gave them
-                # (up to 24 h for the sector labels), so app.py clears st.cache_data on its next run (S303 F2).
-                if _STATE["dir"] is not None and _STATE["revision"] != revision:
-                    _STATE["replaced"] = True
+                held_pack = _STATE["dir"] is not None and _STATE["revision"] != revision
+                before = _served() if held_pack else {}
                 previous = _STATE["dir"]
                 _STATE["dir"] = _extract(revision, files)
-                _STATE["files"] = {rel: True for rel in files}
+                _STATE["files"] = {rel: sha256(b) for rel, b in files.items()}
                 _STATE["revision"] = revision
+                _STATE["made"] = made
                 _prune(_STATE["dir"], previous)
+                _find_newer()
+                # A held pack replaced by a newer one: the cached loaders still hold what the old one gave them
+                # (up to 24 h for the sector labels), so app.py clears st.cache_data on its next run (S303 F2) --
+                # when a file the pages read has other bytes now. The pack built from a commit the checkout already
+                # has changes none of them, and dropped every cache a second time (S311, audit U07-05).
+                if held_pack and _served() != before:
+                    _STATE["replaced"] = True
                 app_source.record(LABEL, "r2")
                 logger.info("App pack %s from R2: %d files.", revision[:16], len(files))
             app_source.UNREACHED.discard(LABEL)
@@ -269,7 +316,8 @@ def _rel(path) -> str | None:
 
 
 def resolve(path):
-    """The pack's copy of `path` when it is one of FILES and the pack holds it; else `path` as given.
+    """The pack's copy of `path` when it is one of FILES and the pack holds it; else `path` as given, also while the
+    checkout's copy is newer than the pack (_find_newer).
 
     Returns the same type it was given (str or Path) so callers need no other change. In a job that commits files
     (`OFF_ENV` set) it is always `path`: the job reads the checkout it writes."""
@@ -280,7 +328,7 @@ def resolve(path):
         return path
     refresh()
     base = _STATE["dir"]
-    if base is None or rel not in _STATE["files"]:
+    if base is None or rel not in _STATE["files"] or rel in _STATE.get("newer", ()):
         return path
     p = Path(base) / rel
     if not p.is_file():

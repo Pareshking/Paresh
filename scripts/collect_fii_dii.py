@@ -12,10 +12,8 @@ the date is in the future. A day whose session has not settled (16:00 IST) is no
 written: it would be a reading in progress, and the first reading is never
 replaced, so it would stay; the next run takes it (S251). A date already stored
 is left as it is (NSE's figures are provisional; the first reading is kept and
-the file says so). NSDL, the
-cross-check S91 names, refused connections from the Claude session that
-built this (7 Nov 2026); whether GitHub's runners can reach it is logged by
-the workflow's NSDL step.
+the file says so). NSDL's own FPI figures, the cross-check S91 names, are
+collected each evening by nsdl_fpi.yml (data/nsdl_fpi_daily.csv).
 """
 from __future__ import annotations
 

@@ -216,8 +216,10 @@ def reclassify(event: dict, row: pd.Series) -> bool:
 
 # The sessions the owner confirmed as real price moves (verdict price_move): they stay on the log so the
 # detector never flags them again, and none may be neutralised (POLICYBZR fell 36% on a government
-# announcement; corporate_actions.load_events).
-OWNER_PRICE_MOVES = frozenset({("POLICYBZR", "2026-09-24"), ("PATANJALI", "2020-01-27"), ("IDEA", "2020-03-18")})
+# announcement; corporate_actions.load_events). All seven of the log's; four were left out until S311 (audit U05b-05).
+OWNER_PRICE_MOVES = frozenset({
+    ("POLICYBZR", "2026-09-24"), ("PATANJALI", "2020-01-27"), ("IDEA", "2020-03-18"), ("EMBDL", "2017-04-17"),
+    ("CCAVENUE", "2018-09-28"), ("ALOKINDS", "2020-02-19"), ("ZEEL", "2021-09-14")})
 # A ratio past this is not a split or bonus adjust_prices should apply unread.
 MAX_RATIO = 20.0
 

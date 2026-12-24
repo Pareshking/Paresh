@@ -17,7 +17,7 @@ Read `list_sessions` and `list_triggers` first. Two sessions must never do the s
 |---|---|---|---|
 | **"Handover and session setup"** (session_016X4g5Y1bsnhgFzzKddp8Wc), **the lead** (owner, 23 Dec: "You are only the lead") | Leads the launch (S278): reviews rehearsal 2, checks both nights after the forensic audit session runs them, runs any step it missed. Also S247 and the TODO queue | `claude/handover-session-setup-7bd5zk` | - |
 | **"Codebase forensic audit"**, now titled "Duplicate nightly sync runs" (session_016X4g5WqGFf6gwUwN5oBxeu) | S264, S278's rehearsal 2 and both nights' dispatches. Its branch holds a second S309 ("skip a fetch already done", for January): renumber it when it merges | `claude/codebase-forensic-audit-mwytwp` | - |
-| **"Code audit, 23 Dec"**, now titled "Paresh's six PRs" (session_016X4g5aACrfRvYSeC8VeWUB) | S309 and S310: the audit's six PRs, all merged (#860-#863, #865, #866) | `claude/amazing-hopper-kwcpmz` | D1, D3 and D4 below |
+| **"Code audit, 23 Dec"**, now titled "Paresh's six PRs" (session_016X4g5aACrfRvYSeC8VeWUB) | S309-S311: the audit's six PRs and the items they left out, all merged (#860-#863, #865, #866, #868) | `claude/amazing-hopper-kwcpmz` | D1, D4, `GAP_RETURNS_FROM` and items 10-12 below |
 | **"Relative strength index Supertrend strategy"** (session_016X4g5ayNmCauwL71Ww8YBu) | S243. Its Portfolio shadow-returns table is 3 commits not on main | `ccr-225af36f-uukjt8` | Item 2 below |
 | **"Nifty momentum backtest strategy"** (session_016X4g5b4wPYWVSPyMndoTnc) | S292's research, done (#819, #829) | `ccr-2092d95e-svthk0` | - |
 | **"Audit planning and checklist"** (session_016X4g5XH6mcx5sgL5PKWDa9) | `docs/FULL_AUDIT_PLAN.md` (never on main). Idle since 25 Nov | `ccr-f4456fda-j3oyd5` | Item 3 below |
@@ -52,7 +52,7 @@ CLAUDE.md first. In addition:
 
 ## State (24 Dec 2026, 05:00 UTC)
 
-- **Main (code):** `c16bb2b` (#866, the audit's PR 6). Its Production QA 51485245146 is green; Backtest took 23.5 s, inside its 31 s budget.
+- **Main (code):** `3b56d96` (#868, S311). The Production QA read before it: 51485245146 on `c16bb2b`, green.
 - **Launch, 1 Jan 2027 (S278):** rehearsals 0 and 1 passed (twelve faults fixed, #849); rehearsal 2 and its review are due on 24 Dec.
   All launch code is merged. The January book is ranked at the 30 Dec close and bought at the 31 Dec close (S245), so its buy list must be
   live before 15:30 IST on 31 Dec. No earlier start than 22:30 IST: a session settles then, and the sync keeps no bar before it.
@@ -72,12 +72,11 @@ archived handover, same number.
 
 **Before the January freeze**
 
-- **D3 (audit of 23 Dec, §6.2), before 1 Jan:** the breadth shadow's first month (December, frozen 1-5 Jan) charges a 15 bps switch on top
-  of the engine's entry cost: +1.2319% against +1.3840%, frozen for good. A one-line fix.
 - **11 (part), the record's fingerprint:** add `GAP_RETURNS_FROM` as a forward-dated key, or leave it out. It changes no frozen
   month and moves January's and February's fingerprint (838b028c72a0 to d83c63400288). It must land before the January 2027 freeze.
 - **D4:** an unannounced closure on 31 Dec: replays move the signal to 29 Dec while the plan and the fingerprint stay on 30 Dec.
-  Pick a rule.
+  Owner, 24 Dec (typed in the S312 session): "Keep 30 December as the ranking day". Not built; still to settle: which day the fill moves
+  to, and whether the rule covers later months.
 - **9. S307, deploy the outside clock** (about 10 minutes; `cloudflare/clock/README.md`): a fine-grained GitHub token for this
   repository only, Actions read and write, pasted only into Cloudflare as the Worker secret `GITHUB_TOKEN`; the code from
   `cloudflare/clock/worker.mjs`; its three Cron Triggers. The first weekday at 22:37 IST is the test.
@@ -97,6 +96,9 @@ archived handover, same number.
 - **11. S310 (#865):** F2, from the 1 Jan session an Ultra Nano stock whose Screener close is not NSE's is not written that night, so on
   a signal night it is not bought and a holding is sold; F29, the Friday SS run takes enough rounds for every ranked stock, at least 35;
   F28, the Saturday audit fails only where our long file moved.
+- **12. S311 (#868):** a bonus or split NSE announced is flagged from a 15% step, not 35%; a Screener walk cut short is walked again the same
+  night, twice in all; the next Ultra Nano list's sectors are asked from now, not first on the signal night; a file newer in the checkout than
+  in the app pack is read from the checkout; Portfolio's past dates carry their year from January.
 
 **Decisions with no date**
 
@@ -147,20 +149,12 @@ Scheduled tasks. A finished one leaves this table; its result is in its TODO row
 
 ## Found, not fixed (recorded so it is not rediscovered)
 
-- **Audit PR 6 left out** (S310): U07-05 (serve the committed file while the app pack differs) reverses the pack's
-  precedence that S172 step 2 is heading for; decide inside S304. F12 built the 24 h grace and closing rule, not one
-  issue per warning kind (kinds such as ETF DISAGREE vary by name). F32 names a release-served file in Production QA
-  but does not fail on it until a week of runs shows the live `source_*` values (then return the failure in
-  `judge_data_source`). P2 (Backtest ~11 s a run on a snapshot miss): numpy caps and buys (~15%), one membership mask
-  per member day; each under the parity gate.
-- **The parity gate's check 5 (Actions' plan against the record) almost never compares** (S310): the record strikes
-  a book only once its fill session is in the prices, and by then the published ranking is dated the fill, so the 750,
-  Nano and 1000 checks all SKIP on 30 and 31 Dec. Ranked at the 30 Nov cut and replayed at 1 Dec, Nano and the 1000
-  PASS. Fix (~30-40 lines, its own review): on the night after a signal the gate ranks the store cut at the record's
-  latest signal itself (~17 s for three systems).
-- **A 1:2 or 1:3 bonus is never flagged by the corporate-actions check** (S310, L10's agent): its 35% threshold
-  sees -33.3% and -25% as ordinary days, so COMMON_ACTIONS' 0.6667 and 0.75 are never used and such a step stays in
-  the ranking's prices until Screener restates. A lower threshold (~0.2) for steps NSE announced would cover it.
+- **Audit items looked at and left** (S311, 24 Dec), with the evidence. U05a-04: 31 of 9,992 dividend dates show two
+  amounts, mostly a correction, so summing would be wrong more often. U05a-05: no NSE name holds a comma (0 of 2,659).
+  U05a-06: no revised action in 181 rows. U05b-06: the ID-twin check already names the same 5 pairs. `screener_quarters.csv`
+  joins the app pack with S172 step 2 (0.29 MB in every kept revision until then). U11-05, the freshness facts shared
+  between readers: each run writes them again before it reads them. The 16 research files nothing runs (U14) and the
+  app pack's kept revisions (U07-07) are the owner's call.
 - **GitHub's scheduled runs are an ordered queue 4-9 h behind (S252).**
   - An earlier cron gains about half the shift.
   - A backup slot after a job never starts before it, so it can rescue a dropped job, not a late queue.
