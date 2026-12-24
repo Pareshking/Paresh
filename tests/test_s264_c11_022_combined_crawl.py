@@ -3,6 +3,7 @@ v1-full-validation passed no --systems and link_crawl.mjs defaults to the other 
 P7) and manual runs now crawl all four; a PR run keeps three, so the fourth system's ~100 s is not added to every PR."""
 from __future__ import annotations
 
+import json
 import re
 import subprocess
 from pathlib import Path
@@ -16,9 +17,23 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def _crawl_script() -> str:
     wf = yaml.safe_load((ROOT / ".github" / "workflows" / "v1-full-validation.yml").read_text(encoding="utf-8"))
-    runs = [s.get("run", "") for s in wf["jobs"]["validate"]["steps"] if "link_crawl.mjs" in s.get("run", "")]
+    runs = [s.get("run", "") for s in wf["jobs"]["app"]["steps"] if "link_crawl.mjs" in s.get("run", "")]
     assert len(runs) == 1, "the crawl should run in one step"
     return runs[0]
+
+
+def _parts_on(event: str, schedule: str) -> list[str]:
+    """The parts the `app` job is split into on `event`: the scope step's own lines, run in bash."""
+    wf = yaml.safe_load((ROOT / ".github" / "workflows" / "v1-full-validation.yml").read_text(encoding="utf-8"))
+    assert wf["jobs"]["app"]["strategy"]["matrix"] == {"part": "${{ fromJSON(needs.scope.outputs.parts) }}"}
+    run = next(s for s in wf["jobs"]["scope"]["steps"] if s.get("id") == "scope")["run"]
+    lines = run.splitlines()
+    first = next(i for i, line in enumerate(lines) if line.startswith("PARTS="))
+    last = next(i for i, line in enumerate(lines) if i > first and line == "fi")
+    script = ("\n".join(lines[first:last + 1] + ['echo "$PARTS"']).replace("${{ github.event_name }}", event)
+              .replace("${{ github.event.schedule }}", schedule if event == "schedule" else ""))
+    out = subprocess.run(["bash", "-c", script], capture_output=True, text=True, check=True).stdout
+    return json.loads(out.splitlines()[-1])
 
 
 WEEKLY = "23 23 * * 0"   # Sunday's scheduled slot: the only scheduled run that crawls (S310 P7)
@@ -27,7 +42,9 @@ WEEKLY = "23 23 * * 0"   # Sunday's scheduled slot: the only scheduled run that 
 def _systems_on(event: str, schedule: str = WEEKLY) -> list[str]:
     """The --systems the crawl gets on `event`: the step's own lines up to the crawl, run in bash with the event put
     in, and the crawl itself replaced by printing its --systems argument (link_crawl.mjs's default when none).
-    [] when the step ends before the crawl (a scheduled night other than Sunday's)."""
+    [] when the run has no `links` part (a scheduled night other than Sunday's; S315)."""
+    if "links" not in _parts_on(event, schedule):
+        return []
     lines = _crawl_script().splitlines()
     start = next((i for i, line in enumerate(lines) if "CRAWL_SYSTEMS=" in line), None)
     crawl = next(i for i, line in enumerate(lines) if "link_crawl.mjs" in line)
@@ -55,7 +72,9 @@ def test_the_other_scheduled_nights_do_not_crawl():
     wf = yaml.safe_load((ROOT / ".github" / "workflows" / "v1-full-validation.yml").read_text(encoding="utf-8"))
     crons = sorted(c["cron"] for c in (wf.get(True) or wf.get("on"))["schedule"])
     assert crons == ["23 23 * * 0", "23 23 * * 1-6"]        # one run a night, at the time it always ran
-    assert f'"{WEEKLY}"' in _crawl_script()
+    assert _parts_on("schedule", "23 23 * * 1-6") == ["pages"]
+    for event in ("schedule", "workflow_dispatch", "pull_request", "push"):
+        assert _parts_on(event, WEEKLY) == ["pages", "links"], event
 
 
 def test_a_pull_request_or_a_merge_crawls_three_systems():

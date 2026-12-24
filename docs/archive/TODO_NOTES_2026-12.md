@@ -32,6 +32,9 @@ Each row below is the full text of a `docs/TODO.md` row as it stood on 14 Dec 20
 |---|---|---|---|
 | S137 | NSE's 2027 holidays unknown and nothing would fetch them (owner, 15 Nov 2026: "we should have graceful solution") | The list refreshes itself; a year it lacks reads "cannot tell", never a wrong answer; somebody is warned while it is missing | [ ] 15 Nov: `sync_nse_holidays.py` nightly. Done when NSE's 2027 list lands in the file by itself (expected mid-December). **5 Dec: on the launch path (S278).** Without the 2027 list, `rebalance_calendar.month_sessions` returns None for January while it is in progress, so `signal_day` cannot name the February book's signal (28 Jan, the second-last session) on the day; the January book (30 Dec) is not affected. If the list has not landed by 15 Dec, add NSE's 2027 circular to `holidays.csv` by hand with its source, as the file allows (DATA_CATALOGUE), and test `signal_day("2027-01")`. [notes](TODO_NOTES_2026-11.md#s137) 9 Dec: `data/reference/nse/holidays.csv` has no 2027 row (its last is 25 Dec 2026), so the February book's signal day cannot be named for certain yet. The 15 Dec task reads it; NSE's own circular only. 14 Dec: no circular yet (the 13 Dec nightly, run 49135656999, read 2026 only; NSE issued the 2026 list on 12 Dec 2025, NSE/FAOP/71777, and the 2025 list on 13 Dec 2024). Third-party 2027 lists disagree on Holi and Muharram, so none is used. |
 
+
+**Moved from TODO, 23 Dec 2026:** [ ] 15 Dec: no NSE 2027 circular yet (nightly 49354542363, 14 Dec, read 2026 only; the web has only lists marked tentative, which disagree on Holi, Muharram and Dussehra, so none is used). Needed by 27 Jan, not 1 Jan: January's sessions come out right without it (26 Jan is fixed in `nse_calendar.FIXED`); only `signal_day("2027-01")`, the February book's signal (28 Jan), reads "cannot tell" until it lands. When NSE's circular is out and the nightly has not taken it: add it by hand with its source and test `signal_day("2027-01")`. Read at each dated wake; 16 Dec: still 2026 only. #850 (15 Dec) said every slot would dispatch every writer; since S248 every weekday counts as a session, and the text now says so. [notes](archive/TODO_NOTES_2026-12.md#s137)
+
 ## S141
 
 | # | What | How we know it is done | Status |
@@ -107,6 +110,9 @@ Each row below is the full text of a `docs/TODO.md` row as it stood on 14 Dec 20
 **Moved from TODO, 16 Dec 2026:** [~] 9 Dec, 2-8 Dec on timers: 2 of 5, 4 of 7, not done; 3-hourly catch-up merged #828 (9f9d917); its chain fixed, S300 #832. 10 Dec: no evening slot started; owner's hand run 48470073389. 14 Dec: own slot never started; catch-up 23:14 UTC started the sync, live ~05:47 IST; QA 49371149453 red only on "Late: Market caps · 11 Dec" (#847). Next: 17 Dec measure `trig_01QEgPWwj5tiPviaU2RXv3qW`, no hand dispatch till then. [notes](archive/TODO_NOTES_2026-12.md#s252)
 
 **Moved from TODO, 16 Dec 2026 evening:** [~] 3-hourly catch-up #828; its chain fixed, S300 #832. 16 Dec: GitHub's queue is 17-22 h behind (was 5-9 h in November): the 14 Dec Screener slot started 15 Dec 10:46 UTC, daily_sync's 13:22 UTC; the 15 Dec slot had not started by 02:09 UTC 16 Dec (watchdog, #843) and only two catch-ups ran on 15 Dec (15:06, 16:58 UTC), so the 15 Dec prices were not live on 16 Dec morning. No hand run (owner, 12 Dec: "Wait for GitHub only"). Next: 17 Dec measure `trig_01QEgPWwj5tiPviaU2RXv3qW`.
+
+
+**Moved from TODO, 23 Dec 2026:** 15 Dec prices: live 16 Dec ~12:15 IST after the owner's hand catch-up (49729391426, 11:18 IST; price commit 134ad69); GitHub's own slot started 12:00 IST, 17.4 h late (49735337166). Next: 17 Dec measure `trig_01QEgPWwj5tiPviaU2RXv3qW`; the follow-on is S307.
 
 ## S259
 
@@ -319,6 +325,8 @@ Each row below is the full text of a `docs/TODO.md` row as it stood on 14 Dec 20
 
 **18 Dec, first live reading** (QA 50254920392, #857 `d7ded9e`, a code-only drop: no `src/` file changed, so the key held and the disk copy survived the deploy): `price frames: hit in 1.32s`, against ~6.9 s built. The bar (under 1 s, on a data-only drop) is not met. Local split of the hit path, cold process: imports 0.3-0.8 s (warm in the app), `nse_prices.closes_path()` 0.43 s (asks for the published closes' revision, at most every 600 s), `app_pack.resolve` 0.21 s (asks R2 for the pack, at most every 15 min), hashing 8.4 MB 0.03 s, code fingerprint 0.01 s, unpickling 37 MB 0.09 s. The two revision checks are what keep a new closes file or pack from being served stale; they are not cut. Not checked: the live split (no timer inside `resolved`), and a data-only drop.
 
+**18 Dec, A's first readings after data drops:** `built` on 3526aef (the drop changed `data/reference`) and on a1c5f73 (a code drop changed `src/`): both right by the key's design. The NSE reference feeds commit to `data/reference/nse/*` most days (11 commits from 10 to 18 Dec), so one extra rebuild a day remains. Left alone before the freeze (correctness first); A's bar is still read on a drop that changes no price input.
+
 ## S258
 
 | # | What | How we know it is done | Status |
@@ -355,3 +363,41 @@ Each row below is the full text of a `docs/TODO.md` row as it stood on 14 Dec 20
 
 
 **Status as it stood before the 17 Dec trim:** F2's double drop (15 Dec: a pull run switched packs at its first read, so the next run dropped every cache again): fixed in #848 (316fd35); no double drop at the 16 Dec readings.
+
+## S307
+
+**Moved from TODO, 23 Dec 2026:** the files are `cloudflare/clock/` and `tests/test_outside_clock.py`; QA 49958474968 was green after the merge. The clock starts no earlier than 22:37 IST because a session settles at 22:30 IST ([review](DATA_SYNC_REVIEW_2026-12-17.md) §5).
+
+**21 and 22 Dec 2026, before the owner's deploy** (owner, 23 Dec: "From last two days price sync working correctly"). The prices were right and came without a hand run, but late:
+
+| Close of | Who did the work | Prices live (daily sync done) | GitHub's 18:37 IST Screener slot started |
+|---|---|---|---|
+| Mon 21 Dec | The 02:07 IST catch-up (50891240415: "Due session: 2026-12-21; price step: screener; outside clock: not seen") started Screener 50891397006, then daily sync 50901943754 | 02:57 IST, 22 Dec | 8 h 31 m late (50905229532), a second full 56-minute fetch of the same session |
+| Tue 22 Dec | GitHub's own Screener slot 51154507591, then daily sync 51166448468 | 02:25 IST, 23 Dec | 6 h 46 m late |
+
+On 19 and 20 Dec the same slot started 4 h 27 m and 4 h 35 m late. Daily sync ran three times on the night of the 21st and twice on the 22nd, and the app pack six times on the 22nd: Actions minutes spent, no wrong data.
+
+**The closes, checked against the exchanges' own files** (NSE `BhavCopy_NSE_CM_0_0_0_2026122{1,2}_F_0000.csv.zip`, BSE `BhavCopy_BSE_CM_0_0_0_2026122{1,2}_F_0000.CSV`, fetched 23 Dec):
+- The published store (asset 923870664, written 22 Dec 20:49 UTC) has 1,565 closes on 21 Dec and 1,558 on 22 Dec. Each of the 1,561 and 1,554 found in NSE's file equals NSE's close to the paisa. Three of the four not found are REITs (series RR), also equal. The fourth is MAHSCOOTER, kept under its old symbol, renamed BAJAJNIV on 8 Dec; its close equals BAJAJNIV's (12,754.00).
+- Against BSE's settlement price, 99.8% are within 0.5%. SUMMITSEC on 21 Dec is the outlier (ours 1,327.70, BSE 1,413.38): it matches NSE's close, and BSE's book that day was 19 trades.
+- 26 stocks in the store stop before 22 Dec, yet 24 of them traded on BSE that day. None is in the 750, the Nifty 1000, the ₹800 Cr band (rebuilt 22 Dec) or December's Nano list, and none is in any track record. The sync stops fetching a stock that leaves the lists (`sync_screener.band_symbols`), so the gaps are by design.
+
+Not checked: the live page's date for 22 Dec (Production QA's next run reads it), and Screener's own site.
+
+## S316
+
+(Numbered S309 on its branch until 24 Dec 2026; the audit had taken S309.)
+
+**Why it fetches again** (owner, 23 Dec 2026: "But if we already have latest data, why it does download again?"). The catch-up looks before it fetches (S248: due session against the published closes); GitHub's scheduled jobs do not:
+
+- `screener_sync.yml` re-requests a rolling year for every stock on each run, by design (it repairs gaps and takes Screener's restatements), and never asks whether the session is already in. On 21 Dec its late slot (50905229532) read "+0 new session(s)", uploaded the store again (revision e0aca736… after 102c1576…), and the site's price frames were rebuilt on the next visit. It did add MONOMARK and WCIL, which joined the ₹800 Cr band on 21 Dec caps after the first run had used 18 Dec's; the next night would have taken them.
+- `daily_sync.yml` starts after every Screener run, when the catch-up starts it, and on its own 23:00 IST slot, with no "done today" check. Its repeats (7a10947, ae905ec on 21 Dec; 0667d53 on 22 Dec) changed only `data/indices_sync_meta.json`.
+- `app_pack.yml` already checks: its 12 runs on 22 Dec took about a minute each and uploaded nothing new ("R2's app pack already holds the checkout's bytes").
+
+**December:** after 12 of the 13 Screener runs the catch-up or the owner started, GitHub's late slot fetched again in full (about 50 minutes each). The repository is public, so the runner minutes are not billed; the costs are twice the requests to Screener.in and a store revision that makes the site rebuild its price frames. With S307's clock the catch-up fetches first every weeknight, so the repeat would come nightly.
+
+**Keep when building:** the weekend runs and the weekly deep check (the repair passes), a run when the band list has newcomers, and the S300 chain (`tests/test_s300_catchup_chain.py`). Recommended 23 Dec: deploy the clock now, build this after the 1-5 Jan freeze read.
+
+## S252, the 17 Dec measure
+
+**Carried from the lead session's branch, 24 Dec 2026:** 17 Dec measure, 9-15 Dec on timers (`schedule_delays.py`): not done, same as 2-8 Dec. Prices by 06:00 IST on 2 of 5 session nights (10 Dec 23:42 via S300, daily 48612540036; 14 Dec 05:47, 49426671729); 9, 11, 15 Dec live 09:46, 10:58, 12:19 next day. Catch-up first slot before 07:00 on 4 of 7. Started: catch-up 3-hourly 14 of 46 slots, median 15.4 h late; Screener 18:37 5 of 6, 16.1 h; daily 23:00 3 of 4, 15.1 h. No red runs. Hand starts: 48470073389 (10 Dec), catch-up 49729391426 (16 Dec).
