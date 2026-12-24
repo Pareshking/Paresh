@@ -17,6 +17,10 @@ GitHub's own schedules stay as they are, as the backup. A call while a Screener 
 
 The token is pasted only into Cloudflare. Never into this repository, a pull request or a chat.
 
+**Cost: none.** The Workers Free plan has 100,000 requests a day, 10 ms of CPU a call and 5 Cron Triggers per account; this makes 3
+calls a weekday. Over a limit the Free plan refuses the call and charges nothing (Cloudflare's pricing and limits pages, read 24 Dec
+2026). Do not take the Workers Paid plan (5 USD a month) for this.
+
 ### 1. GitHub token
 
 GitHub, Settings, Developer settings, Personal access tokens, Fine-grained tokens, Generate new token:
@@ -30,12 +34,13 @@ Copy the token.
 
 ### 2. Cloudflare Worker
 
-In the Cloudflare account that holds the R2 bucket: Workers & Pages, Create, Create Worker (the "Hello World" start).
+In the Cloudflare account that holds the R2 bucket: Workers & Pages, Create application, Start with Hello World.
 
 - Name: `outside-clock`. Deploy.
 - Edit code: replace everything with the contents of `cloudflare/clock/worker.mjs`. Deploy.
 - Settings, Variables and Secrets, Add: type Secret, name `GITHUB_TOKEN`, value the token from step 1. Deploy.
-- Settings, Triggers, Cron Triggers, Add: these three, one at a time (times are UTC):
+- Settings, Triggers (or Trigger Events), Cron Triggers, Add: these three, one at a time (times are UTC; a new one takes up to 15
+  minutes to start working):
   - `7 17 * * MON-FRI`
   - `37 18 * * MON-FRI`
   - `37 20 * * MON-FRI`
@@ -45,6 +50,9 @@ The free plan allows 5 Cron Triggers per account; this uses 3. If the account al
 
 Command-line alternative, from `cloudflare/clock/`: `npx wrangler deploy`, then `npx wrangler secret put GITHUB_TOKEN`
 (`wrangler.toml` holds the three times).
+
+`worker.mjs` was run in Cloudflare's own engine (workerd) with GitHub stubbed on 24 Dec 2026: it starts, answers a visit with 404,
+and each of the three times sends one call.
 
 Do not press "Trigger" or test it: a test call is a hand dispatch. The first weekday evening is the test.
 
