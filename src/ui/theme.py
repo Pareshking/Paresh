@@ -742,7 +742,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 def _with_stored_value(cell: str, val) -> str:
     """A figure's cell carrying the number itself, which the click-to-sort reads (S322 G12)."""
-    if isinstance(val, (bool, np.bool_)) or not isinstance(val, (int, float, np.integer, np.floating)) or pd.isna(val):
+    if isinstance(val, (bool, np.bool_)) or not isinstance(val, (int, float, np.integer, np.floating)) or not np.isfinite(val):
         return cell
     return cell.replace("<td ", f'<td data-v="{float(val)!r}" ', 1)
 

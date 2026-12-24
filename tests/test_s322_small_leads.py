@@ -139,5 +139,5 @@ def test_g12_a_figures_cell_carries_its_stored_value():
 
     assert theme._with_stored_value('<td class="td-right">2.00</td>', np.float64(1.996)).startswith(
         '<td data-v="1.996" class="td-right">')
-    for val in ("1 Dec 2026", True, float("nan"), None):
+    for val in ("1 Dec 2026", True, float("nan"), float("inf"), None):
         assert theme._with_stored_value('<td class="x">a</td>', val) == '<td class="x">a</td>'

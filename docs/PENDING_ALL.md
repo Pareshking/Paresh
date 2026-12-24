@@ -67,7 +67,7 @@ Full rehearsal of the launch nights on main's head `47ae4439` (S278), result due
 | D8 | January: Portfolio's risk table shows a second year for the first time | S188 (h) |
 | D9 | Mid-Jan to mid-Feb: TMPV and TMCV, a one-off in the Dec 2025 quarter? | S171 |
 | D10 | First week: prices on time measured again, now on the outside clock (5 of 7 weekdays by 23:45 IST); the .in files on three nights, then whether .in goes first | S307, S252, S319 |
-| D11 | After the freeze, one PR from `claude/amazing-hopper-kwcpmz` (built and tested 24 Dec, not merged): NSE's close for an Ultra Nano stock Screener cannot price (before the 28 Jan signal); a changed row in the frozen index history refused; lists held back by NSE's own size and sum rules; the S320 research. C11-007 left out: A22 | S324, S264 C02-026, S295, S320 |
+| D11 | After the freeze, one PR from `claude/amazing-hopper-kwcpmz` (built and tested 24 Dec, not merged): NSE's close for an Ultra Nano stock Screener cannot price (before the 28 Jan signal); a changed row in the frozen index history refused; lists held back by NSE's own size and sum rules; the small leads of §G; the S320 research. C11-007 left out: A22 | S324, S264 C02-026, S295, S320, S322 |
 
 ## E. Later, with a date
 
