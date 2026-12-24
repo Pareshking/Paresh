@@ -171,9 +171,10 @@ def test_the_indices_job_fails_for_a_refusal_only_after_the_commit():
     job = yaml.safe_load((ROOT / ".github" / "workflows" / "nse_indices.yml").read_text(encoding="utf-8"))
     steps = job["jobs"]["collect"]["steps"]
     names = [s.get("name", "") for s in steps]
-    fail = names.index("Fail when a change inside the frozen history was refused")
+    fail = names.index("Fail when a change to a stored or frozen figure was refused")
     assert fail == len(steps) - 1 > names.index("Commit the app's copy")
-    assert steps[fail]["if"] == "steps.compact.outputs.refused == '1'"
+    assert steps[fail]["if"] == "steps.compact.outputs.refused == '1' || steps.collect.outputs.restated != ''"
+    assert steps[names.index("Add the new sessions (refuses to change a stored close)")]["id"] == "collect"
     write = steps[names.index("Write the app's copy (sessions after the frozen history file)")]
     assert write["id"] == "compact" and "refused=1" in write["run"]
 

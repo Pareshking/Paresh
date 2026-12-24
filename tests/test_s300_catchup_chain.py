@@ -43,7 +43,7 @@ def _chains():
 
 # A step that only fails the run for a change the night refused (S264 C02-026) may follow the chain's step: the
 # chain has then already been started.
-FAIL_AFTER = {"Fail when a change inside the frozen history was refused"}
+FAIL_AFTER = {"Fail when a change to a stored or frozen figure was refused"}
 
 
 def _step(d):

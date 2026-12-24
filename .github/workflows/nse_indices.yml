@@ -120,8 +120,8 @@ jobs:
         run: bash scripts/start_successors.sh app_pack.yml
 
       # Last, after the publish, the commit and the chain: the failure alert fires for a refused change.
-      - name: Fail when a change inside the frozen history was refused
-        if: steps.compact.outputs.refused == '1'
+      - name: Fail when a change to a stored or frozen figure was refused
+        if: steps.compact.outputs.refused == '1' || steps.collect.outputs.restated != ''
         run: |
-          echo "::error::A change inside the frozen index history was refused (see 'Write the app's copy'); tonight's other rows were committed"
+          echo "::error::A change to the frozen history or a stored close was refused (see the steps above); tonight's other rows were committed"
           exit 1

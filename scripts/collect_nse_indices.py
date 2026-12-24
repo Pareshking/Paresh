@@ -13,9 +13,10 @@
 The nightly run never backfills by itself: a store it cannot read from R2 is a
 failure, not an invitation to download fourteen years again.
 
-Writes the store only when every new row passes the guard: no index printed twice
-in one session, and no stored close changed by more than a paisa. Exits 1 and
-writes nothing otherwise. A day NSE has no file for (a holiday, 404) is
+Writes the store only when no index is printed twice in one session (else exit 1,
+nothing written). A stored close is never changed: a row that would move one by more
+than a paisa is refused with an ::error:: line, everything else is written, and the
+step output `restated` fails the workflow after its commit (S322 G2). A day NSE has no file for (a holiday, 404) is
 skipped; an answer that is not that session's CSV (an HTML page, or a file
 dated another day) is reported and skipped. But a session NSE's calendar
 expects (src/loaders/nse_calendar.py, in a year its holiday list covers, and not
@@ -255,6 +256,18 @@ def main() -> int:
               "later day would leave them out for good. The next run asks again; a session NSE never published "
               "goes in data/reference/nse_index_missing_sessions.csv with its evidence.")
         return 1
+    # A close NSE now gives differently for a session already stored (S322 G2): the stored one is kept and said,
+    # the rest of the night is written, and the workflow fails after its commit. It used to refuse the whole night,
+    # and as the store's last day is asked for again, every night after it too.
+    restated = ni.disagreements(stored, new)
+    if len(restated):
+        for r in restated.head(20).itertuples():
+            print(f"::error::Refused, NSE now gives {r.key} {r.date:%Y-%m-%d} another close: {r.close_stored} -> "
+                  f"{r.close}; the stored close is kept")
+        print(f"::error::{len(restated)} restated close(s) refused; everything else is written")
+        keys = ["date", "key"]
+        new = new[~new.set_index(keys).index.isin(restated.set_index(keys).index)]
+        _step_output("restated", len(restated))
     try:
         out = ni.merge(stored, new)
     except ValueError as exc:
