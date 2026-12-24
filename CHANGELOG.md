@@ -1,7 +1,9 @@
 # Changelog
 
-
 ## 2026-12-24
+- Backtest: each stock is scored only against the stocks in the index on that date. Before, scores up to November 2026 were measured against every stock the index ever listed, some of which joined years later. Since 2010 the default rule makes 20.8% a year, from 21.0%, with a deepest fall of 34.3%, from 32.8%; after tax 16.8%, from 17.0%. The page's reference figures are rebuilt to match. The track record and the ranks do not change (S309 D1, approved 24 Dec).
+- Portfolio, "systems, side by side": a table of the shadow systems (recorded, not traded), each beside the Nifty 750 book over the same finished months. One has a month so far, the Recommendation: +4.9% in November against +8.5%. The others are named with the month they start (S243, approved 24 Dec).
+- Documentation: 15 finished reports moved to `docs/archive/`, the README rewritten to today's rules, finished rows out of the to-do list and the handover.
 - Faster first page after a small data update: when only the results calendar, FII/DII and FPI flows, breadth history or list timestamps changed, the app keeps its prices and the figures built from them, and clears the rest. Any other change, or any doubt, still clears everything (S314).
 - Portfolio, the Screener and Market: when a system cannot be loaded and the app shows the Nifty 750, these pages now follow the 750 as well. Portfolio used to replay the chosen system's record on the 750's prices, under a line saying the 750 was shown (S310 F14).
 - Portfolio, "systems, side by side": a system whose month so far cannot be read just now has its figures left blank, with a note saying why. Before, its "Since" figures silently stopped at its last frozen month, beside rows that include this month (S310 F15).

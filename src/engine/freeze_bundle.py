@@ -5,7 +5,7 @@ was still the data the app reads. October 2026 showed what that costs: the
 Screener store carried BSE closes for a fortnight, the 3 Nov freeze struck
 October on that store (a SKYGOLD/AKUMS book nobody held), and once the store was
 corrected nothing could show which inputs had produced the frozen number
-(docs/MONTHS_THAT_DIFFER.md, TODO S89).
+(docs/archive/MONTHS_THAT_DIFFER.md, TODO S89).
 
 At each freeze, for every month it adds, the job now writes one bundle: every
 input of the exact `run_backtest` call that struck the month, and its outputs.

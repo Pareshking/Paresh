@@ -227,10 +227,12 @@ def test_the_new_settings_default_to_the_run_before_them():
     s = _form_defaults()
     kw = bv.engine_kwargs(s)
     before = {**_BEFORE, "config_weights": tuple(cfg["config_weights"]), **bv.rebalance_rule_kwargs("live")}
-    # S245 (owner, 1 Dec 2026): the page runs the record's fill day throughout.
-    assert {k: v for k, v in kw.items() if k not in ("score_skip", "fill_rule_from")} == before
-    assert kw["score_skip"] == 0 and kw["fill_rule_from"] == "1990-01"
-    old, new = _bt(**before, fill_rule_from="1990-01"), _bt(**kw)
+    # S245 (owner, 1 Dec 2026): the page runs the record's fill day throughout, and since S309 D1 (user, 24 Dec 2026)
+    # scores each stock against that date's members only, throughout.
+    page = {"fill_rule_from": "1990-01", "members_only_scoring_from": "1990-01"}
+    assert {k: v for k, v in kw.items() if k not in ("score_skip", *page)} == before
+    assert kw["score_skip"] == 0 and {k: kw[k] for k in page} == page
+    old, new = _bt(**before, **page), _bt(**kw)
     np.testing.assert_equal(new["stats"]["ann_return"], old["stats"]["ann_return"])  # NaN under a year
     assert new["stats"]["total_return"] == old["stats"]["total_return"]
     pd.testing.assert_series_equal(old["equity_curve"], new["equity_curve"])

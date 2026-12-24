@@ -83,7 +83,7 @@ long price file: 4,688 sessions, 1 Jan 2008 to 4 Dec 2026. Scratch outputs are i
 | Corporate Group: Mahindra, Aditya Birla, Tata, Tata 25% Cap | 29 Apr 2024 | "Nifty Mahindra Group" etc. from 31 Mar 2016 (26 of the files) | 26 to 29 Apr 2024: 25155.49 + 156.24 = 25311.73; 7575.82 + 101.31 = 7677.13; 18034.74 + 156.86 = 18191.59 (one paisa of rounding); 16243.70 + 134.65 = 16378.35 |
 | Nifty100 ESG Sector Leaders | (a hole, above) | "- Old", 22 Jun 2020 | as above |
 
-- **Where it was raised before.** `docs/INDICES_RESEARCH_DATA_2026-11-21.md` §5 says these should be joined; its open item 4 is "Exact seam dates ... Corporate Group renames".
+- **Where it was raised before.** `docs/archive/INDICES_RESEARCH_DATA_2026-11-21.md` §5 says these should be joined; its open item 4 is "Exact seam dates ... Corporate Group renames".
 - **Reader.** Only the Indices page: the series start and its charts.
 
 **Fault (b): Nifty High Beta 50, 14 Jul to 1 Aug 2014 (14 sessions), at about half its level.**

@@ -175,7 +175,7 @@ class Replay:
 
 
 def run(close: pd.DataFrame, bench: pd.Series, key: str, start, rule: Mapping, *,
-        fill_rule_from: str | None = None, cfg: Mapping | None = None,
+        fill_rule_from: str | None = None, members_only_scoring_from: str | None = None, cfg: Mapping | None = None,
         sector_map: Callable | None = None,
         settings: Mapping | None = None) -> tuple[dict, list[dict]]:
     """One backtest of `rule` on index `key` from `start`, replayed without and with tax.
@@ -186,8 +186,8 @@ def run(close: pd.DataFrame, bench: pd.Series, key: str, start, rule: Mapping, *
     settings in full instead, `cfg` unread (the research scripts give the record's own,
     scripts/research/_engine_run.record_kwargs; S264 C14-003). `rule` goes on top of either, and
     the replay charges the run's `cost_bps`. `sector_map`: columns -> {symbol: sector}, default
-    the record's map. `fill_rule_from`: the backtester's fill rule (S245); give the caller's, so
-    the replay prices the same book. Returns the backtest's result and [before tax, after tax].
+    the record's map. `fill_rule_from`: the backtester's fill rule (S245), and `members_only_scoring_from`,
+    its scoring field (audit D1); give the caller's, so the replay prices the same book. Returns the backtest's result and [before tax, after tax].
     """
     import src.engine.backtester as bt
     if cfg is None:
@@ -208,7 +208,8 @@ def run(close: pd.DataFrame, bench: pd.Series, key: str, start, rule: Mapping, *
                         sector_cap=cfg["sector_cap"])
     # The caller's fill rule over the settings' own: the record's settings carry one since S264 D2-002, and
     # passing both raised "got multiple values for fill_rule_from".
-    kwargs = {**settings, **dict(rule), **({} if fill_rule_from is None else {"fill_rule_from": fill_rule_from})}
+    own = {"fill_rule_from": fill_rule_from, "members_only_scoring_from": members_only_scoring_from}
+    kwargs = {**settings, **dict(rule), **{k: v for k, v in own.items() if v is not None}}
     cost = one_way_cost(kwargs["cost_bps"])
     replays = [Replay(pd.Timestamp(start), taxed=False, cost=cost),
                Replay(pd.Timestamp(start), taxed=True, cost=cost)]

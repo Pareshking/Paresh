@@ -18,7 +18,7 @@ Fixed BEFORE any result was read (so a good-looking variant cannot be picked aft
             plus two plain relative-strength tests: RS above its 50D EMA; stock beat the index over 6 months.
   pass rule a variant "works" only if it beats the baseline's a year by 0.5 pts or more in the whole run AND
             in both halves (2010-17, 2018-26), with a worst fall no deeper, AND its neighbours do the same.
-            (After docs/RISK_OVERLAYS_2026-11-19.md, which tried 2,781 combinations: 13 passed, all one idea.)
+            (After docs/archive/RISK_OVERLAYS_2026-11-19.md, which tried 2,781 combinations: 13 passed, all one idea.)
 
     python scripts/research/rs_supertrend.py <nse_long_close.parquet> [out.json]
 """

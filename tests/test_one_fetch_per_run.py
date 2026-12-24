@@ -1,6 +1,6 @@
 """One run, one download: the NSE PR bundle (C8) and the Screener store (C7).
 
-Measured 10 Nov 2026 (`docs/CALL_AND_STORAGE_AUDIT.md`):
+Measured 10 Nov 2026 (`docs/archive/CALL_AND_STORAGE_AUDIT.md`):
 
 * inside one `daily_sync` run the newest PR bundle was downloaded twice -- by
   `nse_collect --recent 3` and again by `build_benchmarks --update`, which only

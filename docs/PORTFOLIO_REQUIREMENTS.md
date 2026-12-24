@@ -31,7 +31,7 @@ Order: current book → sector & size → returns → equity, drawdown & risk �
 | 14 | Trades: win rate, average win against average loss, holding period | 20 Nov review | §5 | Average win |
 | 15 | Which exit rule fired, and what each earned | 20 Nov review | §5 | Trend breakdown |
 | 16 | Best and worst trades | 20 Nov review | §5 | Best trades |
-| 17 | Systems: only months with a record; shadow systems on one line until they have one | 20 Nov review | §6 | Shadow systems |
+| 17 | Systems: only months with a record. Shadow systems (S243, user, 24 Dec 2026): a table of finished months only, each beside the Nifty 750 book over the same months and its lead in points; those without a month on one line; no count of how many lead | 20 Nov review; S243 | §6 | Shadow systems |
 | 18 | Rebalances: turnover per rebalance, newest first; the full log one tap away, with export | 20 Nov review | Rebalances | Rebalance lines + Export CSV |
 | 19 | Every chart gives values on touch and pointer | Owner 20 Nov | Charts | Latest|DashCharts.render( |
 | 20 | Every chart: what it is, how to read it, its table | Owner 20 Nov (tipsheet) | Charts | Show the table |

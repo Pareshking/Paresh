@@ -36,4 +36,4 @@ The prices are the product: data correctness comes before features (CLAUDE.md). 
 ## Write it down
 
 - An explained finding goes in `docs/DATA_FINDINGS.md` as the next F-number, with one short entry in `docs/DATA_CORRECTNESS.md` §5's index. Open work goes in `docs/TODO.md`. Both the same day, with how we will know it is done.
-- A one-off audit goes in `docs/archive/`, for example `docs/SITE_AUDIT_2026-11-28.md`, whose §1 is the model for an outside-source table.
+- A one-off audit goes in `docs/archive/`, for example `docs/archive/SITE_AUDIT_2026-11-28.md`, whose §1 is the model for an outside-source table.

@@ -100,7 +100,7 @@ The owner runs a monthly momentum book. He opens this page to ask:
 | 19 | **Section 4.** The same window re-run with: the monthly reset, 60 and 100 bps a round trip; the Nifty 500 itself; as line bars on one 0–20% scale (0.5% a line), the Nifty 500 marked | Owner's question 4; S123 | §4 | Costs 60 bps + Monthly reset |
 | 20 | After-tax estimates for the default run only, dated and sourced (S124: the rule 15.1%, the Nifty 500 held and sold at the end 9.4%), never for a custom run (decision C) | S111, S124 | §4 | After tax |
 | 21 | Against what the owner could buy: since NSE's Nifty200 Momentum 30 went live (31 Aug 2020), the rule, that index and the Nifty 500, a year and largest fall; since Total Market went live (29 Oct 2021), the rule on the Nifty 500 and on Total Market against Total Market and the Nifty 500 | S168 store; owner's question 4 | §4 | Nifty200 Momentum 30 + This rule, Nifty Total Market |
-| 22 | **Section 5.** A checklist with a status per line (Checked / Soft spot / Not checked): survivorship (rebalances on the index as it stood, of all), look-ahead (signal close, next-close fill, list effective dates), stocks that stopped trading (sales on a price five or more sessions old, counted), cash months, costs, tax, rules chosen after looking, industry labels, the benchmark before Feb 2012, a second source | PAGE_DESIGN §5, §5.8; DATA_CORRECTNESS §1 | §5 | Survivorship + Look-ahead + Not checked |
+| 22 | **Section 5.** A checklist with a status per line (Checked / Soft spot / Not checked): survivorship (rebalances on the index as it stood, of all), look-ahead (signal close, next-close fill, list effective dates; since 24 Dec 2026 each stock is scored against that date's members only, S309 D1), stocks that stopped trading (sales on a price five or more sessions old, counted), cash months, costs, tax, rules chosen after looking, industry labels, the benchmark before Feb 2012, a second source | PAGE_DESIGN §5, §5.8; DATA_CORRECTNESS §1 | §5 | Survivorship + Look-ahead + Not checked |
 | 23 | The rules-chosen-after-looking line names the 12 Oct sweep and the shadow records that test it forward | Audit A10 | §5 | Rules chosen after looking |
 | 24 | Cash held because too few stocks passed the rules is said as that (April 2020: 10 names when bought on 1 Apr; 7 since S245 ranks it at the 30 Mar close), not as "the caps left cash" | Audit A6 | §5 | April 2020 |
 | 25 | **Section 6.** Tiles: trades closed (and still held), share won, median holding in days, median trade | Current "Every trade" tiles, reworded | §6 | Trades closed + Median trade |
@@ -233,6 +233,9 @@ Checked and fine (so they are not re-investigated):
 
 - Survivorship: 202 of 202 rebalances on the Nifty 500 as it stood; leavers priced (1,429
   symbols, none unpriced in the 16 Nov build).
+- Look-ahead in the score (fixed 24 Dec 2026, S309 D1): before 30 Nov 2026 a stock was scored against every name the index ever
+  listed, future members included. Members only: 20.8% a year since 2010 from 21.0%, max drawdown 34.3% from 32.8%; 128 of 202
+  monthly books keep the same names, none changes by more than three. The record is not touched: it keeps its own date.
 - Look-ahead in the fill: signal at T's close, bought at T+1's close, first accrual T+2
   (`backtester.py:1248-1261`); index lists from their effective date (NSE announces about four
   weeks ahead, `index_universe.py:46-50`).

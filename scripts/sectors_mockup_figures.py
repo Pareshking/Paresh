@@ -13,7 +13,7 @@ mock-up and a later build read the same construction:
   from R2, `snapshots/rankings` and `prices/screener`, falling back to the release files
   `rankings.parquet` and `screener_prices.parquet`).
 
-The industry -> NSE sector index map below is PROPOSED (docs/SECTORS_INDEX_MAP_PROPOSAL.md)
+The industry -> NSE sector index map below is PROPOSED (docs/archive/SECTORS_INDEX_MAP_PROPOSAL.md)
 and not approved; it lives here, not in data/reference, until the owner approves it.
 
     python scripts/sectors_mockup_figures.py --rankings rankings.parquet \

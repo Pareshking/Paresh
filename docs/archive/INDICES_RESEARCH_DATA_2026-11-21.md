@@ -228,7 +228,7 @@ Quoted from niftyindices index-concept pages on 21 Nov 2026:
 - `data/benchmarks.csv`, through `benchmark_store.py`: Nifty 500 and Nifty 50.
   - Kaggle 1999-2015, then SS 2015-2024, then NSE's Pd bundle from 25 Sep 2024.
   - Source-ranked merge.
-  - `docs/PRICE_SOURCES_AUDIT_2026-11-21.md` says Kaggle and SS before Sep 2024 were never checked against NSE.
+  - `docs/archive/PRICE_SOURCES_AUDIT_2026-11-21.md` says Kaggle and SS before Sep 2024 were never checked against NSE.
 - `data/benchmark_indices.csv`, through `benchmark_indices.py`: 11 indices from Screener charts.
   - Weekly before 16 Oct 2025.
   - Checked against an ETF with a 1.5-point tolerance.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Time and memory per page of the local app (docs/AUDIT_PLAN.md, Block 0).
+"""Time and memory per page of the local app (docs/archive/AUDIT_PLAN.md, Block 0).
 
 Starts `streamlit run app.py` with an empty cache directory (a cold start),
 then opens each page of the menu in turn in headless Chromium and records:

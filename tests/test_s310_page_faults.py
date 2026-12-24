@@ -74,7 +74,7 @@ def _rows(monkeypatch, frame_for):
     months = {SYSTEM_750: span(systems.inception(SYSTEM_750), "2026-11"), SYSTEM_1000: span("2026-11", "2026-11"),
               SYSTEM_NANO: span("2026-10", "2026-11"), SYSTEM_COMBINED: span("2026-10", "2026-11")}
     monkeypatch.setattr(systems, "ledger_path", lambda sid: sid)
-    monkeypatch.setattr(tr, "load_ledger", lambda path, inception: {"months": {m: {"strategy": 0.01} for m in months[path]}})
+    monkeypatch.setattr(tr, "load_ledger", lambda path, inception: {"months": {m: {"strategy": 0.01} for m in months.get(path, ())}})
     monkeypatch.setattr(trv, "comparison_price_frame", lambda sid, system, prices: frame_for(sid))
     monkeypatch.setattr(trv, "record_mtd", lambda frame, bench, sid: {"mtd_period": "2026-12", "strategy_mtd": 0.03})
     market = pd.Series(100.0, index=pd.bdate_range("2026-09-01", as_of))

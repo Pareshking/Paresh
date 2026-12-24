@@ -1,4 +1,4 @@
-"""(Owner, 20 Nov 2026; read-only research, TODO S160; docs/MOMENTUM_ABC_2026-11-20.md.)
+"""(Owner, 20 Nov 2026; read-only research, TODO S160; docs/archive/MOMENTUM_ABC_2026-11-20.md.)
 Usage: RESMOM_FF=<iima csv> RESMOM_OUT=<dir> python scripts/research/momentum_abc_overlays.py
 
 A (residual momentum) x B (skip 0/5/21 sessions) x C (vol-managed exposure, breadth halt), long-only.

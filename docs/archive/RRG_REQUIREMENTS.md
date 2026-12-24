@@ -17,7 +17,7 @@ about RRG recorded in `CHANGELOG.md` (dated below), the rules learned on Dashboa
 Actions, Breadth, Sectors and Screener (`docs/PAGE_DESIGN.md`), and the data and method check
 RRG_ANALYSIS_2026-11-21.md. Checked with:
 
-    node scripts/check_dashboard_requirements.mjs <url> docs/RRG_REQUIREMENTS.md
+    node scripts/check_dashboard_requirements.mjs <url> docs/archive/RRG_REQUIREMENTS.md
 
 Each row's **Marker** is text that must appear on the rendered page (see
 `docs/ACTIONS_REQUIREMENTS.md` for the syntax: ` + ` joins texts that must all appear, `\|`

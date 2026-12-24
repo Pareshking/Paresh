@@ -1,6 +1,6 @@
 """One fetch per constituent CSV per run, and the committed copy read as what it is.
 
-Measured on 10-11 Nov 2026 (`docs/CALL_AND_STORAGE_AUDIT.md`, TODO C5): one
+Measured on 10-11 Nov 2026 (`docs/archive/CALL_AND_STORAGE_AUDIT.md`, TODO C5): one
 `daily_sync` run made **17 requests for the 6 niftyindices constituent CSVs** --
 five downloaded by `sync_official_nse_indices`, all six again by the universe
 load seconds later in the same process, all six a third time by

@@ -30,7 +30,7 @@ from botocore.exceptions import ClientError
 
 from .manifest import sha256_file as _sha256_file
 
-# Counting R2 operations, for an audit (docs/CALL_AND_STORAGE_AUDIT.md).
+# Counting R2 operations, for an audit (docs/archive/CALL_AND_STORAGE_AUDIT.md).
 #
 # Off unless R2_CALL_LOG is set in the environment, and it never changes a
 # call: each adapter method adds one to a counter and then does exactly what

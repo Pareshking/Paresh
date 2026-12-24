@@ -2,7 +2,7 @@
 
 Owner, 28 Nov 2026: "Let's do full website audit again and prepare to do list"; "Do it as you like".
 
-Scope: a delta audit, not every element again. The 24 Nov audit (`docs/DATA_AUDIT_2026-11-24.md`, 13 pages,
+Scope: a delta audit, not every element again. The 24 Nov audit (`docs/archive/DATA_AUDIT_2026-11-24.md`, 13 pages,
 184 elements) is the baseline; this one reads (1) what changed since, and the 24 Nov gaps, on the live site;
 (2) what was never checked: live figures against sources outside our pipeline, every page's controls,
 phone width and load times; (3) one ranked list. Live site read 28 Nov 2026, 09:55-11:00 UTC, showing the

@@ -182,7 +182,7 @@ def _verify_publication(
     written, so a byte-wrong upload never gets a pointer. This function
     therefore checks the metadata contract only; it used to call
     ``verify_file`` on the same key a second time, which downloaded every
-    payload back twice (docs/CALL_AND_STORAGE_AUDIT.md, C4).
+    payload back twice (docs/archive/CALL_AND_STORAGE_AUDIT.md, C4).
     """
     remote_manifest = json.loads(archive.get_bytes(manifest_key).decode("utf-8"))
     for field in (
@@ -235,7 +235,7 @@ def _already_published(
     publication costs. Jobs that fire on unchanged data pass
     ``--skip-if-published`` (it was written for the evidence bootstrap, retired
     4 Dec 2026: 3.5 runs x 17 datasets, ~425 R2 operations a day that stored
-    nothing - docs/CALL_AND_STORAGE_AUDIT.md, C1). A genuine re-run after a data fix changes
+    nothing - docs/archive/CALL_AND_STORAGE_AUDIT.md, C1). A genuine re-run after a data fix changes
     the bytes, so the revision SHA changes and nothing is skipped.
     """
     if not archive.exists(current_key):
