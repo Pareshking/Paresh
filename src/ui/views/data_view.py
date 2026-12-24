@@ -185,10 +185,11 @@ def section_server() -> str:
 
 # ── The page ─────────────────────────────────────────────────────────────────
 
-def title(late: list[str], bad: list[str]) -> str:
-    """The answer: everything in order, or what is not, named."""
+def title(late: list[str], bad: list[str], checked: bool = True) -> str:
+    """The answer: everything in order, or what is not, named. Corporate actions only once they have been checked."""
     if not late and not bad:
-        return "Prices, files and corporate actions are all in order."
+        return ("Prices, files and corporate actions are all in order." if checked else
+                "Every price and file is up to date.")
     parts = ([f"{len(late)} {'file is' if len(late) == 1 else 'files are'} late"] if late else []) + (
         [f"{len(bad)} corporate {'action needs' if len(bad) == 1 else 'actions need'} a check"] if bad else [])
     return " and ".join(parts) + f": {', '.join(late + bad)}."
@@ -209,8 +210,12 @@ def render_data_view() -> None:
     lines = file_lines(prices.get("date") if prices else None)
     stored = ac.load_announced()
     rows = stored.get("rows") or []
+    # A check older than the prices says nothing about the sessions since (one session's grace: it runs that night).
+    old = bool(rows) and prices is not None and cv._sessions_between(
+        pd.Timestamp(stored["checked"]), pd.Timestamp(prices["date"])) > 1
     late = [str(i["label"]) for i in items if i.get("stale")] + [d.name for d, r in lines if _late(r["Status"])]
-    kit.page_head(title(list(dict.fromkeys(late)), [r["symbol"] for r in rows if r["status"] == ac.CHECK]),
+    kit.page_head(title(list(dict.fromkeys(late)), [r["symbol"] for r in rows if r["status"] == ac.CHECK],
+                        checked=bool(rows) and not old),
                   "This page only reports; the settings are on Configuration.", kicker="Data")
     st.html('<nav class="cfg-index" aria-label="Sections">' + "".join(
         f'<a href="#{a}">{i + 1} · {_e(t)}</a>' for i, (a, t, _w) in enumerate(_SECTIONS)) + "</nav>")
@@ -220,6 +225,9 @@ def render_data_view() -> None:
     with _section(1):
         if rows:
             st.html(f'<p class="dt-lead">{_e(actions_heading(rows, today))}</p>' + section_actions(rows, today))
+            if old:
+                kit.note(f"Last checked on {_fmt.date(pd.Timestamp(stored['checked']))}.",
+                         "Actions since then have not been checked.", kind="late")
             said = ("NSE prints the new price from the ex-date, so the older prices must be scaled to match. ✓ means our "
                     "price moved that day as NSE’s did once the announced ratio is taken out.")
             if any({"demerger", "scheme"} & set(r["kinds"]) for r in rows):

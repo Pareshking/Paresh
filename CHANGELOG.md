@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-24
+- New page, Data: whether every price and file is up to date, and each split, bonus, rights issue and demerger, 21 days ahead and 45 back, with a tick once our price is checked against NSE's own close. The files are grouped by how often they update. Configuration keeps only the settings (S325, approved 24 Dec).
 - Market and Dashboard: the 10-month reading counts a month from its last session, also when the month ends on a weekend (29 Jan 2027 is the next case) (S322).
 - Configuration and Market tables: sorting goes by the stored figure, and a month ("Oct 2026") or a date with a note after it sorts as a date (S322).
 - From the 1 Jan 2027 session, an Ultra Nano stock with no Screener close that night, or another exchange's, gets NSE's close, so it is not left unbought or sold for a missing price. It still has no close on a split, bonus, demerger, rights or scheme ex-date, on an NSE move over 35%, or when NSE itself has no close. The 30 Dec signal and the 31 Dec fill are as before (S324).

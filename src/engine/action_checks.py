@@ -28,7 +28,7 @@ DAYS_BACK, DAYS_AHEAD = 45, 21      # NSE's list as we download it (sync_nse_ref
 AGREE = 0.005                       # the three-source vote's rule: moves within 0.5 points are the same move
 
 # due      the ex-date is after our last session
-# waiting  it has traded, and NSE's close or ours for that session is not in yet
+# waiting  it cannot be checked: NSE's close or ours for that session is not in, or the ratio is not known
 # ok       our move that day is NSE's with the action taken out
 # check    it is not
 DUE, WAITING, OK, CHECK = "due", "waiting", "ok", "check"
@@ -56,11 +56,15 @@ def _col(frame: pd.DataFrame | None, symbol: str) -> pd.Series | None:
 
 
 def _ratios(verdicts: pd.DataFrame) -> dict[tuple[str, pd.Timestamp], float]:
-    """{(symbol, ex-date): the announced ratio}, several actions on one day multiplied. A rights issue's is the
+    """{(symbol, ex-date): the announced ratio, nan when it cannot be known}: a rights issue whose issue price the
+    list does not give, or a split or bonus NSE's own price did not move by. Several actions on one day multiplied. A rights issue's is the
     theoretical ex-rights price over the last close (nse_adjusted.rights_factor). Dividends are left out: ours stay
     in the price, as in the ranking."""
     used = verdicts[verdicts["verdict"].isin(["applied", "date swapped", "small, applied", "rights"])]
-    return {k: float(v) for k, v in used.groupby(["symbol", "date"])["bc_factor"].prod().items()}
+    known = {k: float(v) for k, v in used.groupby(["symbol", "date"])["bc_factor"].prod().items()}
+    unsure = verdicts[verdicts["verdict"].isin(["no terms", "no move"]) & (verdicts["kind"] != "dividend")
+                      & ~verdicts["kind"].isin(["demerger", "scheme"])]
+    return known | dict.fromkeys(zip(unsure["symbol"], unsure["date"]), np.nan)
 
 
 def _agrees(ours: float, printed: float, factor: float, demerger: bool) -> bool:
@@ -104,13 +108,14 @@ def announced_checks(actions: pd.DataFrame | None, closes: pd.DataFrame, nse_clo
                "factor": round(float(g["_f"].prod()), 6) if g["_f"].notna().all() else None}
         days = _step(_col(ours, symbol), ex)
         printed = _move(_col(nse_closes, symbol), days) if days else np.nan
+        no_ratio = bool({"demerger", "scheme"} & set(row["kinds"]))
+        factor = 1.0 if no_ratio else ratios.get((symbol, ex), 1.0)
         if ex > last:
             row["status"] = DUE
-        elif days is None or not np.isfinite(printed):
+        elif days is None or not np.isfinite(printed) or not np.isfinite(factor):
             row["status"] = WAITING
         else:
-            move, no_ratio = _move(ours[symbol], days), bool({"demerger", "scheme"} & set(row["kinds"]))
-            factor = ratios.get((symbol, ex), 1.0)
+            move = _move(ours[symbol], days)
             row.update(session=f"{days[1]:%Y-%m-%d}", printed=round(printed - 1, 4), ours=round(move - 1, 4),
                        by="rule" if (symbol, f"{days[1]:%Y-%m-%d}") in by_rule else "source",
                        status=OK if _agrees(move, printed, factor, no_ratio) else CHECK)
@@ -170,7 +175,7 @@ def night_lines(rows: list[dict[str, Any]], session: pd.Timestamp) -> list[str]:
             how = "taken out by our own rule" if r["by"] == "rule" else "adjusted at the source"
             out.append(f"✓ {name}: {how}. NSE printed {r['printed']:+.1%}, ours moved {r['ours']:+.1%}")
         elif r["status"] == WAITING:
-            out.append(f"→ {name}: not checked, no NSE close held for it")
+            out.append(f"→ {name}: not checked (no NSE close for that day, or its terms are not in NSE's list)")
     return out
 
 

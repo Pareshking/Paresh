@@ -84,6 +84,19 @@ def test_a_rights_issue_reads_its_face_value_off_the_stocks_other_rows():
     assert _run({"SMLMAH": p}, {"SMLMAH": p}, acts)[0]["status"] == ac.CHECK
 
 
+def test_a_ratio_that_cannot_be_known_is_not_checked_and_never_warns():
+    # Found on tonight's prices, 24 Dec 2026: SMLMAH with no face value on any row read as a fault that was not there.
+    p = pd.Series(5677.6, index=DAYS)
+    p[p.index >= "2026-11-20"] = 4989.4
+    ours = p.copy()
+    ours[ours.index < "2026-11-20"] *= 0.915003
+    rights = [_act("SMLMAH", "rights", "2026-11-20", "Rights 2:7 @ Premium Rs 3496/-")]
+    assert _run({"SMLMAH": ours}, {"SMLMAH": p}, rights)[0]["status"] == ac.WAITING
+    # A split NSE's own price did not move by (a moved ex-date): neither a tick nor a fault.
+    flat = pd.Series(1000.0, index=DAYS)
+    assert _run({"A": flat}, {"A": flat}, [_act("A", "split", "2026-12-10", FACE, 0.2)])[0]["status"] == ac.WAITING
+
+
 def test_a_demerger_is_ok_only_when_its_fall_is_gone():
     p = _printed("2026-12-10", 0.4)
     ours = p.copy()
@@ -214,6 +227,23 @@ def test_every_file_has_its_update_time_and_the_order_is_how_often_then_when():
     assert [out.index(h) for h in ("Every market day", "Every week", "Every month")] == sorted(
         out.index(h) for h in ("Every market day", "Every week", "Every month"))
     assert len(re.findall(r"<tr><td", out)) == len(page) == 26
+
+
+def test_the_title_claims_nothing_about_actions_before_a_check():
+    assert dv.title([], [], checked=False) == "Every price and file is up to date."
+
+
+def test_the_price_job_collects_nses_file_before_it_is_read():
+    """The outside clock starts the price job before GitHub starts nse_collect's evening runs (24 Dec 2026)."""
+    import yaml
+    from pathlib import Path
+    wf = yaml.safe_load((Path(__file__).resolve().parents[1] / ".github/workflows/screener_sync.yml").read_text(encoding="utf-8"))
+    steps = {s.get("name"): (i, s) for i, s in enumerate(wf["jobs"]["screener"]["steps"])}
+    collect, sync, check = (steps[n] for n in ("Collect the last NSE sessions", "Run screener sync",
+                                               "Check the Screener store for corporate actions"))
+    assert collect[0] < sync[0] < check[0] and "nse_collect.py --recent 3" in collect[1]["run"]
+    assert collect[1]["continue-on-error"] is True
+    assert {"R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_ENDPOINT", "R2_BUCKET"} <= set(check[1]["env"])
 
 
 def test_the_title_names_what_is_late():

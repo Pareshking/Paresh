@@ -198,7 +198,7 @@ then the sections in `section_change → sell → buy → after → hold`, the e
 | C7.4 | (Owner only, `?owner=KEY`; S249, 1 Dec 2026) Tertiary button "Sync everything behind" under Data health; greyed, with the caption "Needs GITHUB_DISPATCH_TOKEN in the app’s secrets…", until the token is set; a press shows a note and a "What it started" link | key `btn_sync_all` | Button | dispatches `screener_catchup.yml` with `page: true` (`src/core/sync_all.py`) | `_sync_all_row` | Not visible to readers |
 | C8 | Footer "Data to 27 Nov 2026 · NSE" (left) and "© Paresh Patel" (right) | – | Footer bar | `render_data_quality_footer(as_of=prices date)` | :719-727; components.py:603 | Fine |
 
-**Moved to the Data page (S325, 24 Dec 2026, preview with the owner).** `src/ui/views/data_view.py`; nothing dropped:
+**Moved to the Data page (S325, approved 24 Dec 2026).** `src/ui/views/data_view.py`; nothing dropped:
 
 | Was | Is |
 |---|---|
