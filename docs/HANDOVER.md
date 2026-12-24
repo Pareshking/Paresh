@@ -105,10 +105,12 @@ archived handover, same number.
 
 - **14. The live selling rule (S317).** Sell a holding below its 200-day average or past rank 90 (today 50-day, rank 40): about 2 points a year on 2010-2026,
   half the turnover, t about 2. The shadow book "Loose exits" records it from December. It moves the record and the book, so it needs a yes and a
-  start month. Suggested: not for the launch; read it on Portfolio each month and decide after six finished months (June 2027).
+  start month. The seven SSRN papers and 34 more rule sets (S320) changed nothing in this. Suggested: not for the launch; read it on Portfolio each month and decide after six finished months (June 2027).
 - **D4 for later months** (after the launch): this year is settled, "Keep 30 Dec, this year" (`rebalance_calendar.PLANNED_SIGNALS`).
-- **S264:** C05-029, the float32 fingerprint; `owner_cleanup`, keep or retire (`docs/PENDING_DELETIONS.md`). **Approved 24 Dec, to build after the launch:**
-  C11-007, drop the second Total Market collector; C02-026, refuse a changed row inside the frozen index history; S295's size and sum rules.
+- **S264:** C05-029, the float32 fingerprint; `owner_cleanup`, keep or retire (`docs/PENDING_DELETIONS.md`). **Approved and built 24 Dec, to
+  merge after the freeze with S324** (`claude/amazing-hopper-kwcpmz`): C02-026, refuse a changed row inside the frozen index history; S295's size and sum
+  rules. C11-007 (drop the second Total Market collector) was not built: on 4 of 18 nights the index store was a session late, and the latest close
+  would then be Screener's alone. Suggested: keep it (PENDING_ALL A22).
 - **S209:** set the Dependabot secrets; until then every Dependabot PR stays red. **S232:** the Streamlit log after 2 Dec.
 - **Parked, after launch:** S167 (d) SS and Kaggle as backup sources; S237 G5, G7, G8; S156; S159.
 

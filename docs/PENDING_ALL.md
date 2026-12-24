@@ -24,13 +24,14 @@ issues; every scheduled task; and the newest messages of 24 other sessions. **No
 | A14 | The site's name in the header; another host or a custom domain (removes the badge over the phone view); index returns with dividends | One at a time, after the launch | S237 G7, G5, G8 |
 | A15 | Backtest and long price history for the two new systems: the long file holds 196 of about 470 Ultra Nano stocks and leaves out the Nifty 1000's extra 250 | Decide after the launch; needs a dated list history first | 23 Dec audit lead; S175 |
 | A16 | The caution colour: a darker amber was proposed on 20 Nov (#9E6300, readable on white); the site still uses #B54708 | Take it with the next page redesign | DASHBOARD, STOCK, PAGE_DESIGN §8 |
+| A22 | C11-007, drop the second Total Market collector (approved 24 Dec): on 4 of 18 nights the index store was a session late, so the latest close would be Screener's alone, unchecked | Do not drop it | S264, 24 Dec |
 | A21 | Apply NSE's notices to the Total Market list as to the Nifty 1000's, instead of waiting for NSE's file (a day or so later)? It moves the 750's ranks on such days | Decide after the launch | S278, 24 Dec |
 
 **Needs the user to do something**
 
 | # | What | Source |
 |---|---|---|
-| A17 | The seven SSRN papers as PDFs (links given 24 Dec) | S320 |
+| ~~A17~~ | ~~The seven SSRN papers as PDFs~~: attached, read and tested 24 Dec; nothing new passes | S320 |
 | A18 | Dependabot secrets (GitHub: Settings, Secrets and variables, Dependabot); until then its PRs stay red | S209 |
 | A19 | One Streamlit log from after 2 Dec, to close the import fault | S232 |
 | A20 | Read the 24 Nov data audit, part 1 | S163 |
@@ -39,7 +40,7 @@ issues; every scheduled task; and the newest messages of 24 other sessions. **No
 
 | # | When (IST) | What | Source |
 |---|---|---|---|
-| B1 | 24 Dec 16:07 | The lead's review of rehearsal 2 | S278 |
+| ~~B1~~ | 24 Dec | ~~The lead's review of rehearsal 2~~: pass (books identical, freeze 12 of 12, replays 10 of 10) | S278 |
 | B3 | 24 Dec 22:52, 25 Dec 07:40 | The outside clock's first night | S307 |
 | B4 | 25 Dec 09:10 | Does the cache change show its speed-up live | S314 |
 | B6 | 29 Dec by 18:00, checked 18:30 | Full rehearsal on the merged code; the lead checks it | S278 |
@@ -50,7 +51,7 @@ issues; every scheduled task; and the newest messages of 24 other sessions. **No
 
 ## C. Being done now
 
-Nothing: the holidays, `.in` files, research reports and this list merged on 24 Dec (#879).
+Full rehearsal of the launch nights on main's head `47ae4439` (S278), result due the evening of 24 Dec. The January PR is built on its branch (D11). Done: the holidays, `.in` files, research reports and this list merged on 24 Dec (#879).
 
 ## D. January 2027
 
@@ -66,7 +67,7 @@ Nothing: the holidays, `.in` files, research reports and this list merged on 24 
 | D8 | January: Portfolio's risk table shows a second year for the first time | S188 (h) |
 | D9 | Mid-Jan to mid-Feb: TMPV and TMCV, a one-off in the Dec 2025 quarter? | S171 |
 | D10 | First week: prices on time measured again, now on the outside clock (5 of 7 weekdays by 23:45 IST); the .in files on three nights, then whether .in goes first | S307, S252, S319 |
-| D11 | After the freeze, one PR: NSE's close for an Ultra Nano stock Screener cannot price (before the 28 Jan signal), and the three clean-ups approved on 24 Dec: the second Total Market collector dropped, a changed row in the frozen index history refused, lists held back by NSE's own size rules | S324, S264 C11-007 and C02-026, S295 |
+| D11 | After the freeze, one PR from `claude/amazing-hopper-kwcpmz` (built and tested 24 Dec, not merged): NSE's close for an Ultra Nano stock Screener cannot price (before the 28 Jan signal); a changed row in the frozen index history refused; lists held back by NSE's own size and sum rules; the S320 research. C11-007 left out: A22 | S324, S264 C02-026, S295, S320 |
 
 ## E. Later, with a date
 
