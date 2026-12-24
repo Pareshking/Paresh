@@ -36,6 +36,16 @@ finalise the parameters required", "Momentum before 2020 was having different be
 | Skip 5 | 21.7% | 17.7% | 0.79 | 36.4% | 26.8% | 17.3% | 20.8% | 23.0% | 54% | 0.7 |
 | Near-high 90% | 20.3% | 16.3% | 0.74 | 33.3% | 22.7% | 18.1% | 16.5% | 25.9% | 46% | |
 
+Against the record month by month and year by year (same runs, added later on 24 Dec):
+
+| Book | Months ahead | Calendar years ahead | 12-month windows ahead | 36-month windows ahead |
+|---|---|---|---|---|
+| Recommendation | 54% | 13 of 17 | 75% | 98% |
+| Loose exits | 53% | 10 of 17 | 65% | 77% |
+| Loose exits + skip 5 | 54% | 11 of 17 | 66% | 70% |
+| Mid 25 | 59% | 13 of 17 | 76% | 94% |
+| Long 20 | 53% | 11 of 17 | 57% | 55% |
+
 Turnover: 37% a month for the record, 19 to 24% for the first four. Passed the rule at month-end: Recommendation, Loose exits, Loose exits + skip 5.
 Mid 25 failed on the other lists (behind on two of four), Long 20 on the 12-month windows, Skip 5 and Near-high 90% on the halves.
 

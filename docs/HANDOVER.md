@@ -58,7 +58,8 @@ CLAUDE.md first. In addition:
 ## State (24 Dec 2026, 14:30 UTC)
 
 - **Main:** `47ae4439` (#880; before it #879, 2027 holidays and NSE's .in addresses). Production QA 51580252701, Full Validation, parity and lint green. The full launch
-  rehearsal passed on it on 24 Dec (S278). **No code merges before the 1-5 Jan freeze is over**; the January batch waits on `claude/amazing-hopper-kwcpmz` (PENDING_ALL D11).
+  rehearsal passed on it on 24 Dec (S278). **No code merges before the 1-5 Jan freeze is over** (the coordinating session's choice, so the rehearsed code is what runs; the user lifted
+  the code freeze and may merge sooner); the January batch waits on `claude/amazing-hopper-kwcpmz` (PENDING_ALL D11).
 - **Launch, 1 Jan 2027 (S278):** rehearsals 0, 1 (twelve faults fixed, #849) and 2 passed; 2 ran on 24 Dec on 3b56d96, 111dc6a and 8cb81c3, with the
   same books and bundles (D1 moves only the Backtest's figures). On 8cb81c3 its 2 Jan glossary check failed on S243's breadth note ("200-day
   average"; "200D SMA" from the PR after #879). The full set passed on main's head 47ae4439 (#880) on 24 Dec, in both Total Market cases (r7); on 29 Dec only what the newer data can change is re-run. The January book

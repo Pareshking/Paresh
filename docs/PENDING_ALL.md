@@ -132,6 +132,21 @@ Checked in the code on 24 Dec; none changes a rank, a price or the record. One r
 #874, #875, #876, #850, #781 and #541 close themselves once the runs above are clean. #679 (last update 6 Dec) and #811 ("nothing new to write" on a
 Saturday, not a fault) need a hand to close them.
 
+## J. Found on 24 Dec by going through every message the user sent since 23 Dec
+
+122 messages read in full, each input checked against the code, GitHub and the answers given. Everything else asked for was done, or is in A-I.
+
+| # | What the user asked | What was left | Now |
+|---|---|---|---|
+| J1 | "reduce screener.in time consumption" | Another source was tested; the walk still took 53.6 min that night, about 43 of them our own pause | TODO S326, needs the user's yes |
+| J2 | Source B: "keep it as back up" | Nothing in the code can read it, and its copy is of 2 Oct. If Screener fails, NSE's closes take over by themselves (`price_source.py`) | Leave: NSE is the working backup. A weekly refreshed copy only if the user wants it |
+| J3 | "/autocompact 500K implemented?" | Answered "set it"; it was already set (`.claude/settings.json`, 50%), and it compacts at about 490K | Closed |
+| J4 | Combinations "monthly and yearly" | Only the 12-month windows were reported | Added to S317_COMBINATIONS §1 |
+| J5 | "Momentum before 2020 was having different behaviour" | Confirmed on two sources, but no practice book records the rule that did better after 2020 (half the score on the plain 12-month return) | Optional, the user's yes: a practice book, no rank changes |
+| J6 | "lots of documents, merge it" | 46 live documents became 31. Still overlapping: GLOSSARY, FIGURE_INVENTORY and DATA_DICTIONARY; R2_ENGINEERING_LOOP, R2_RECOVERY and the R2 archive spec; this list and TODO | January, a second pass |
+| J7 | "if there is a special sessions on NSE" | FII/DII flows are asked for on weekdays only, so Sunday 8 Nov 2026 has no row. Whether NSE published one is not checked. 2027's one special session is a Friday | Before the next weekend session: add that day to `fii_dii.yml` |
+| J8 | "remove code freeze from documents" | Removed, then merges were held again until the December freeze, by the coordinating session's choice | Said so in HANDOVER; the user can lift it |
+
 ## Looked at and not pending
 
 REITs stay in the ranking (user, 22 Nov); the 7-group document plan of 25 Nov (done by #878); the RSI/Supertrend table (live, #878); the large-dividend
