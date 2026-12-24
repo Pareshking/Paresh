@@ -1,6 +1,11 @@
 """S322: the small leads the 23 Dec audits passed on (docs/PENDING_ALL.md section G)."""
 import importlib.util
+import json
+import shutil
+import subprocess
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -100,3 +105,39 @@ def test_g10_a_ranked_stock_ss_had_no_prices_for_is_asked_again_each_week(tmp_pa
     run = ["--stale-hours", "12", "--delay", "0", "--out", str(tmp_path)]
     assert sync.main(run) == 0 and asked == ["RANKED"]     # still none: not a failed run
     assert sync.main(run) == 0 and asked == ["RANKED"]     # the next round leaves it
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
+@pytest.mark.parametrize("cells,ascending", [
+    # Both show "2.00": the stored figures decide.
+    ([("2.00", "2.004"), ("2.00", "1.996")], [1, 0]),
+    ([("6 Nov 2026", None), ("Oct 2026", None), ("Apr 2026", None)], [2, 1, 0]),
+    ([("28 Nov 2026 · 98%", None), ("5 Dec 2026 · 99%", None)], [0, 1]),
+])
+def test_g12_a_framed_table_sorts_by_what_the_cell_holds(cells, ascending):
+    from src.ui import theme
+
+    stub = ("let ready; const out = [];\n"
+            f"const rows = {json.dumps(cells)}.map(([t, v], i) => ({{i, children: [{{innerText: t,"
+            " querySelector: () => null, getAttribute: () => v}]}));\n"
+            "const th = {addEventListener: (e, f) => { th.click = f; }, querySelector: () => null, setAttribute() {},"
+            " removeAttribute() {}, appendChild() {}};\n"
+            "const tbody = {querySelectorAll: () => rows, appendChild: r => out.push(r.i)};\n"
+            "const table = {querySelectorAll: () => [th], querySelector: () => tbody};\n"
+            "globalThis.document = {addEventListener: (e, f) => { ready = f; }, querySelector: () => table,"
+            " createElement: () => ({})};\n")
+    body = theme._SORT_SCRIPT.split("<script>", 1)[1].split("</script>", 1)[0]
+    script = stub + body + "\nready(); th.click(); console.log(JSON.stringify(out));"
+    got = subprocess.run([shutil.which("node"), "-e", script], capture_output=True, text=True, check=True).stdout
+    assert json.loads(got) == ascending
+
+
+def test_g12_a_figures_cell_carries_its_stored_value():
+    import numpy as np
+
+    from src.ui import theme
+
+    assert theme._with_stored_value('<td class="td-right">2.00</td>', np.float64(1.996)).startswith(
+        '<td data-v="1.996" class="td-right">')
+    for val in ("1 Dec 2026", True, float("nan"), None):
+        assert theme._with_stored_value('<td class="x">a</td>', val) == '<td class="x">a</td>'

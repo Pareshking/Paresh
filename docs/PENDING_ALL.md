@@ -115,7 +115,7 @@ Checked in the code on 24 Dec; none changes a rank, a price or the record. One r
 | ~~G9~~ | NSE's symbol-change file has had a heading row since 1 Dec; we read it as one more change with no date. Harmless. **Fixed: both readers skip the heading row.** | 24 Dec |
 | ~~G10~~ | SS once said "no prices" for three ranked stocks and is never asked again. **Fixed: a ranked one is asked again once each weekly run.** | S279 |
 | G11 | The holiday file has no years 2010-2025; the readers use the sessions themselves | S264 C02-017 |
-| G12 | Sorting framed tables by the shown text, not the stored value | S264 C07-001 |
+| ~~G12~~ | Sorting framed tables by the shown text, not the stored value. **Fixed: figures sort by the stored value, months and dated cells as dates.** | S264 C07-001 |
 | G13 | Two research scripts rank over every column, not the day's members; no decision rests on them | S264 C14-023 |
 
 ## H. Research not done
