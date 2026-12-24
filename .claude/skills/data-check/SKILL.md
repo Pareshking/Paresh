@@ -5,11 +5,11 @@ description: Check, fix or explain a figure, price, return, market cap, index le
 
 # Checking data
 
-The prices are the product: data correctness comes before features (CLAUDE.md). The full rules are in `docs/DATA_CORRECTNESS.md`. Read it first. It says which source is trusted for what, and lists the findings already explained, so they are not investigated twice.
+The prices are the product: data correctness comes before features (CLAUDE.md). The full rules are in `docs/DATA_CORRECTNESS.md`. Read it first. It says which source is trusted for what, and indexes the findings already explained. Then `grep` `docs/DATA_FINDINGS.md` (the full text) for the ticker, the file and the symptom, so nothing is investigated twice; do not read that file whole.
 
 ## Steps
 
-1. **Find where the figure comes from.**
+1. **Find where the figure comes from.** Open only the one that covers it:
    - `docs/DATA_CATALOGUE.md` (each dataset, its writer and its readers);
    - `docs/PRICE_PIPELINE.md` (prices and corporate actions);
    - `docs/THREE_SYSTEMS.md` (the 750, the Nifty 1000, > ₹2,000 Cr, Combined);
@@ -35,5 +35,5 @@ The prices are the product: data correctness comes before features (CLAUDE.md). 
 
 ## Write it down
 
-- A finding goes in `docs/DATA_CORRECTNESS.md` (explained findings) or `docs/TODO.md` (open work) the same day, with how we will know it is done.
+- An explained finding goes in `docs/DATA_FINDINGS.md` as the next F-number, with one short entry in `docs/DATA_CORRECTNESS.md` §5's index. Open work goes in `docs/TODO.md`. Both the same day, with how we will know it is done.
 - A one-off audit goes in `docs/archive/`, for example `docs/SITE_AUDIT_2026-11-28.md`, whose §1 is the model for an outside-source table.

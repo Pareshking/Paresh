@@ -793,7 +793,6 @@ Migration is incremental and the phases below now reflect the implementation sta
 The architecture, historical-evidence contracts, engineering loop, and hand-off
 rules are documented in:
 - `docs/MARKET_DATA_ARCHIVE_R2_SPEC.md`
-- `docs/R2_HISTORICAL_EVIDENCE_SPEC.md`
 - `docs/R2_ENGINEERING_LOOP.md`
 
 ## Phase 1 — R2 connectivity

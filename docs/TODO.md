@@ -8,9 +8,9 @@ The one list of what is still open. Tick an item when it is done and verified,
 with the date and the PR or run that proves it; move it to
 `docs/archive/TODO_DONE.md`. Add anything promised in a conversation here the same day.
 
-_Last updated: 2026-12-18_
+_Last updated: 2026-12-24_
 
-**Taking an S-number** (22 Nov 2026, after four collisions in a day): check `main` **and every open pull request** first. Reserved on 22 Nov: S182 (#603, held for the owner's review), S185 (each frozen month's book and price basis kept on R2), S186 (Production QA passes with a note when a data-only commit is not deployed yet), S187 (#607, read-only R2 key for CI, parked by the owner), S199 (docs-only PRs skip the full validation), S200-S202 (resource savings: TODO trim, one handover, Production QA cadence). S203 (page sentence templates, 23 Nov). S204-S210 (speed and tooling audit, 23 Nov). S211-S213 (#635, 23 Nov). S214-S215 (S209's PR, 23 Nov). S216 (#650, 23 Nov). S217 (K3, 23 Nov). S218 (new listings before Screener's first price, 23 Nov). S220 (live Backtest never warms, 24 Nov). S221 (price sync catch-up, 24 Nov). S222 (main's validation red, 24 Nov). S223-S224 (methods review and data audit follow-ups, 24 Nov). S225 (pipeline follow-ups, 24 Nov). Next free: S227.
+**Taking an S-number:** check `main`, every open pull request and the launch branches in HANDOVER first. S187 is #607 (parked). Next free: S312.
 
 ## Now
 
@@ -106,6 +106,7 @@ Measurements and reasons: `docs/archive/MEMORY_AUDIT_2026-10-08.md`.
 | S307 | The outside clock (F4; owner, 17 Dec 2026: "No, build the Cloudflare clock", reversing 11 Dec's "park it"): a Cloudflare Worker starts the price catch-up at 22:37, 00:07 and 02:07 IST on weekdays, as GitHub starts its own slots a median 14 h late | A run named "Price sync catch-up (outside clock)" starts within minutes of 22:37 IST, and that night's prices are live by ~23:45 IST, on 5 of the first 7 weekdays | [~] Merged 17 Dec (#855, ca04e3d; QA 49958474968 green) (`cloudflare/clock/`, `tests/test_outside_clock.py`): a clock run alerts as a scheduled one; a weekday with no call opens an issue. Waits for the owner's deploy (`cloudflare/clock/README.md`). Not earlier than 22:37 because a session settles at 22:30 IST ([review](archive/DATA_SYNC_REVIEW_2026-12-17.md) §5) |
 | S308 | NSE-first evening ranking (suggested 17 Dec): rank on NSE's day bundle (~19:00 IST), Screener the next-day check; about 4 h sooner than S307 | The owner's: it changes the 2 Oct rule "keep Screener as the app's source for now" | [ ] Not taken (owner, 17 Dec: "No, build the Cloudflare clock"); kept so it is not lost. Raise again only with S307's first week of readings ([review](archive/DATA_SYNC_REVIEW_2026-12-17.md) §5) |
 | S309 | Code audit of 23 Dec 2026 (read at 0667d53): 17 launch items, 32 other faults, 7 cost items, 4 owner decisions, grouped into 6 PRs ([report](archive/AUDIT_2026-12-23.md)) | Each launch item (L0-L16) fixed with a test or covered by the 30/31 Dec checks the report lists; D1-D4 answered | [ ] 24 Dec: PR 1-5 merged (#860-#863, #865; PR 5 tagged S310, F3 deferred). PR 6 (P1, P3-P7, F12, F13, F32, U08-05; P2 report only, U07-05 not done) before 30 Dec (user, 24 Dec). F2, F29, PR 4's wordings owner to confirm (HANDOVER 10-11). D1-D4 open. |
+| S311 | Shorter required reading for Claude sessions (owner, 24 Dec 2026: "Shorten the required reading for Claude sessions. Let's do it first") | The required docs under their limits (`tests/test_doc_references.py`); moved text in `docs/DATA_FINDINGS.md` or `docs/archive/*_2026-12-24.md` | [~] Built 24 Dec; unused documents deleted (`docs/PENDING_DELETIONS.md`). [x] once merged |
 
 ## Ongoing
 

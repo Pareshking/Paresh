@@ -71,7 +71,7 @@ Total Market's 751 stocks are within 1% of Screener, so the 2 Dec session cleare
 
 **Owner, 4 Dec 2026: retire the first, second, third and sixth items below.** `fetch_nse_history.py` deleted 4 Dec; the
 other three are workflow edits that go in after the 1-5 Dec freeze; they were made 4 Dec, with `decile_research.yml`
-(C14-013), and are listed below. Still the owner's: `owner_cleanup`, the evidence files (the ATR columns went in batch B, below).
+(C14-013), and are listed below. Still the owner's: `owner_cleanup`. The 41 evidence files stay (owner, 11 Dec: "Keep them").
 
 **Removed in S264 batch B (4 Dec 2026, owner's approval; restorable from git):** the workflows
 `.github/workflows/r2-historical-evidence-bootstrap.yml` (C12-010), `.github/workflows/weekly_full_sync.yml` with
@@ -355,3 +355,11 @@ target was dropped rather than paid for out of this.
 2,046 tracked files a reachability audit found nothing else worth removing:
 0 of 105 `src` modules are unimported, and every script with no caller is
 either a documented hand-run tool or named by description in a spec.
+
+## Documents deleted 24 Dec 2026 (S311)
+
+Owner, 24 Dec 2026: "Delete most of the things don't require, even we have unnecessary documentations etc in repo". 98 files, none read by code,
+a test or an open TODO row: superseded audits (V1, adversarial, Sep and Nov), S264's per-batch write-ups, coverage lists and applied
+patches, the S198 patch, mock-ups, old handovers, answered owner questionnaires, before/after lists, and research briefs whose decisions
+are in the requirement files. All are in git at `c16bb2b`. Kept: the launch's records (S278, S198E plan, the 23 Dec audit), the 41 evidence files,
+and every file a test or script names.

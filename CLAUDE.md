@@ -4,18 +4,19 @@ This is the NSE Momentum Terminal: ranking, backtests and a track record on
 Indian equities, fed by NSE, Screener and other price sources. The prices are
 the product, so **data correctness comes before features**.
 
-## Before any work on data
+## What to read (S311)
 
-Read, in this order:
+Read what the task needs, not everything. Search the long files; do not read them whole.
 
-1. `docs/DATA_CORRECTNESS.md` - how data is checked, which sources are trusted
-   for what, the decisions already taken, and the findings already explained
-   (so they are not investigated twice).
-2. `docs/TODO.md` - what is open, what was promised, S-numbers.
-3. `docs/PRICE_PIPELINE.md` for prices and corporate actions,
-   `docs/DATA_CATALOGUE.md` for where each dataset lives,
-   `docs/MEMBERSHIP_FROM_NOTICES.md` for index membership,
-   `docs/THREE_SYSTEMS.md` for the three universes.
+| Task | Read | Search only (`grep`) |
+|---|---|---|
+| Any | The rows of `docs/TODO.md` for your S-number or topic (what is open, what was promised); the whole file only to choose work | `docs/archive/` |
+| Continuing or handing over a stream, or merging | `docs/HANDOVER.md`: who is working, what waits on the owner, dated checks | |
+| **Any work on data, always first** | `docs/DATA_CORRECTNESS.md`: how data is checked, which sources are trusted for what, the decisions taken, the index of explained findings | `docs/DATA_FINDINGS.md` for the ticker, file or symptom, **before** investigating it |
+| Prices, corporate actions | also `docs/PRICE_PIPELINE.md` | |
+| Where a dataset lives, who writes and reads it | | `docs/DATA_CATALOGUE.md` for the file's name |
+| Index membership | also `docs/MEMBERSHIP_FROM_NOTICES.md` | |
+| The three universes | also `docs/THREE_SYSTEMS.md` | |
 
 Before redesigning a page, read `docs/PAGE_DESIGN.md`: the content, table,
 chart and data-check rules the Dashboard redesign settled, with their sources.
@@ -116,8 +117,10 @@ all Actions minutes), and every session reads the docs above, so text and pushes
 - **Keep the docs lean.** A TODO row holds the requirement, how we know it is done, and a one- or
   two-line status with run IDs; the narrative goes in the PR or `docs/archive/`. Do not paste logs or
   long evidence into TODO rows.
-- **One living handover** (`docs/HANDOVER.md`, S201): update its state section in place
-  instead of writing a new dated file.
+- **One living handover** (`docs/HANDOVER.md`, S201): update it in place instead of writing a new dated file. It holds only
+  what is open: an answered question or a finished check leaves it for its TODO row (S311).
+- **The required docs have a size limit** (S311, `tests/test_doc_references.py`): such as HANDOVER 30 KB, DATA_CORRECTNESS 40 KB. Over it,
+  move text to `docs/archive/` or `docs/DATA_FINDINGS.md`; do not raise the limit.
 - **Do not wait by polling.** Use the PR's events; re-read CI only when an event says it finished.
 - **Before adding a job, a schedule, a dataset or an R2 copy,** name who reads it. Nothing is written
   that nothing reads (S195 §4).
