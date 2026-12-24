@@ -366,3 +366,25 @@ are in the requirement files. All are in git at `c16bb2b`. Kept: the launch's re
 The same day the owner reversed 11 Dec's "Keep them" (S264 X00-005) for the evidence files below ("Yes, delete the screenshots and CSVs"): the 11
 S237 screenshots and the 17 CSVs under `reports/`; the written reports stay. **Not deleted, and not dead:** `nse_index_rebuild/current/*.csv`.
 X00-005 said nothing reads them, but `nse_index_rebuild/reverse2.py` and `trace.py` build their names at run time.
+
+## Branches, 24 Dec 2026 (listed; the owner runs the clean-up)
+
+User, 24 Dec 2026: "You need to delete branches which are not required or all, review it". A cloud session may not delete a branch or push a
+tag (HTTP 403, tried that day), so the reviewed branches are in `.github/cleanup/`. **To run it:** Actions, "Owner clean-up (one tap)",
+Run workflow, first `dry-run`, then `delete`. It skips a branch that has moved or has an open pull request.
+
+Each branch was compared with main. None may be merged whole: the old ones are 193-542 commits behind and would put back older rules (S211's
+branch dates the window rule 31 Dec, main 30 Dec).
+
+| Branch | What it held | What happens |
+|---|---|---|
+| `ccr-5b2956f6-7ybas4`, `ccr-681026d4-y7db8l`, `ccr-2092d95e-svthk0`, `ccr-55032bde-bi6ypq`, `claude/live-faults-2026-12-02`, `claude/wonderful-mayer-il78mo` | Nothing that is not on main | Deleted |
+| `ccr-b633a7d9-f1fqfl` (S211), `-s205`, `-s208`, `-s212`, `-s213`; `ccr-92ffad7f-tdg4o2` (S209) | Earlier versions of merged work (S211's also a December-only monitor script, never merged and due to go after 31 Dec) | Tagged, deleted |
+| `ccr-edd9990a-number-format` | An unfinished draft of S173, done another way by 25 Nov | Tagged, deleted |
+| `ccr-edd9990a-9t3v43` (#607, S187) | Its change is in S315's PR | Tagged, deleted once #607 is closed |
+| `dependabot/pip/numpy-2.5.5` | numpy 2.5.5, taken on 23 Nov (#645) | Tagged, deleted |
+| `ccr-225af36f-uukjt8` (S243) | Six indicators tested, 0 pass: carried to `docs/archive/INDICATOR_SEARCH_2026-11-28.md`. The Portfolio shadow table's code and the test script | Tagged, deleted; the table is HANDOVER item 2 |
+| `ccr-f4456fda-j3oyd5` (S227) | `docs/FULL_AUDIT_PLAN.md`, 25 Nov, never run. The 23 Dec audit read the code; S312 cut the documents; S163 and S172 keep the data items | Tagged, deleted |
+| `claude/handover-session-setup-7bd5zk`, `claude/codebase-forensic-audit-mwytwp` | Their notes are in S315's PR; both sessions are at work until the launch | Kept |
+
+To read a tagged branch again: `git fetch origin tag archive/<branch>`.

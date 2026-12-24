@@ -65,8 +65,8 @@ def test_the_branch_list_holds_no_protected_or_open_pr_branch():
     assert len(set(names)) == len(names)
     assert all(re.fullmatch(r"[0-9a-f]{40}", sha) for _, sha in listed)
     assert not [n for n in names if oc.kept(n)]
-    assert "ccr-5b2956f6-7ybas4" not in names   # this session's branch is never listed
-    assert "ccr-681026d4-y7db8l" not in names   # nor the 22 Nov coordinating session's
+    # The branches of sessions at work (HANDOVER, 24 Dec 2026) are never listed.
+    assert not {"claude/amazing-hopper-kwcpmz", "claude/codebase-forensic-audit-mwytwp"} & set(names)
 
 
 def test_a_delete_run_bundles_the_listed_branches_first():
@@ -134,7 +134,8 @@ def test_the_two_lists_are_disjoint_and_hold_no_live_branch():
     assert all(len(sha) == 40 for sha in {**archive, **branches}.values())
     assert not set(archive) & set(branches)
     # A live branch is never on either list.
-    for live in ("main", "claude/handover-session-setup-7bd5zk", "ccr-edd9990a-number-format"):
+    for live in ("main", "claude/handover-session-setup-7bd5zk", "claude/codebase-forensic-audit-mwytwp",
+                 "claude/amazing-hopper-kwcpmz"):
         assert live not in archive and live not in branches
 
 

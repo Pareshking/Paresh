@@ -97,7 +97,7 @@ with it. You can take other agents support for your decisions if needed."
 
 ## Saving resources (owner, 22 Nov 2026: batch and saving measures for all new changes)
 
-Every push to a pull request reruns the full validation (~14 min; `v1-full-validation` is about half of
+Every push to a pull request reruns the full validation (jobs side by side since S315; `v1-full-validation` is about half of
 all Actions minutes), and every session reads the docs above, so text and pushes cost real resources.
 
 - **Batch.** Finish a change locally (code, tests, docs, TODO, CHANGELOG), run the checks, then push

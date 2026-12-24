@@ -13,12 +13,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 WF = ROOT / ".github" / "workflows" / "v1-full-validation.yml"
-GATE = "steps.scope.outputs.light != 'true'"
+GATE = "needs.scope.outputs.light != 'true'"
 
 
-def _steps():
+def _jobs():
     import yaml  # pinned in requirements.txt; a skip would hide its loss
-    return yaml.safe_load(WF.read_text(encoding="utf-8"))["jobs"]["validate"]["steps"]
+    return yaml.safe_load(WF.read_text(encoding="utf-8"))["jobs"]
+
+
+def _steps(job="tests"):
+    return _jobs()[job]["steps"]
 
 
 def _docs_step(steps):
@@ -31,10 +35,13 @@ def test_every_heavy_step_is_skipped_on_a_markdown_only_pr():
     first = names.index(_docs_step(steps)["name"])
     for step in steps[first + 1:]:
         assert GATE in str(step.get("if", "")), step.get("name") or step.get("uses")
+    # The jobs that open the app are left out whole (S315).
+    jobs = _jobs()
+    assert set(jobs) == {"scope", "tests", "app", "validate"} and GATE in jobs["app"]["if"]
 
 
 def test_the_scope_keeps_requirements_docs_and_code_on_the_full_run():
-    scope = next(s for s in _steps() if s.get("id") == "scope")["run"]
+    scope = next(s for s in _steps("scope") if s.get("id") == "scope")["run"]
     assert "pull_request" in scope            # pushes, schedules, dispatches run everything
     assert r"'\.md$'" in scope                # any non-Markdown file -> full run
     assert r"_REQUIREMENTS\.md$" in scope     # a page requirements doc -> full run

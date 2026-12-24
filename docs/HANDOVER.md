@@ -16,11 +16,11 @@ Read `list_sessions` and `list_triggers` first. Two sessions must never do the s
 | Session | Owns | Branch | Waiting on |
 |---|---|---|---|
 | **"Handover and session setup"** (session_016X4g5Y1bsnhgFzzKddp8Wc), **the lead** (owner, 23 Dec: "You are only the lead") | Leads the launch (S278): reviews rehearsal 2, checks both nights after the forensic audit session runs them, runs any step it missed. Also S247 and the TODO queue | `claude/handover-session-setup-7bd5zk` | - |
-| **"Codebase forensic audit"**, now titled "Duplicate nightly sync runs" (session_016X4g5WqGFf6gwUwN5oBxeu) | S264, S278's rehearsal 2 and both nights' dispatches. Its branch holds a second S309 ("skip a fetch already done", for January): renumber it when it merges | `claude/codebase-forensic-audit-mwytwp` | - |
-| **"Code audit, 23 Dec"**, now titled "Paresh's six PRs" (session_016X4g5aACrfRvYSeC8VeWUB) | S309-S311: the audit's six PRs and the items they left out, all merged (#860-#863, #865, #866, #868, #869) | `claude/amazing-hopper-kwcpmz` | D1, `GAP_RETURNS_FROM` and items 10-13 below |
-| **"Relative strength index Supertrend strategy"** (session_016X4g5ayNmCauwL71Ww8YBu) | S243. Its Portfolio shadow-returns table is 3 commits not on main | `ccr-225af36f-uukjt8` | Item 2 below |
+| **"Codebase forensic audit"**, now titled "Duplicate nightly sync runs" (session_016X4g5WqGFf6gwUwN5oBxeu) | S264, S278's rehearsal 2 and both nights' dispatches. S316, "skip a fetch already done", for January. Its branch's notes are on main (S315's PR) | `claude/codebase-forensic-audit-mwytwp` | - |
+| **"Code audit, 23 Dec"**, now titled "Paresh's six PRs" (session_016X4g5aACrfRvYSeC8VeWUB) | **Coordinates every merge** (user, 24 Dec). S309-S311: the audit's six PRs and the items they left out, all merged (#860-#863, #865, #866, #868, #869); S315 | `claude/amazing-hopper-kwcpmz` | D1, `GAP_RETURNS_FROM` and items 10-13 below |
+| **"Relative strength index Supertrend strategy"** (session_016X4g5ayNmCauwL71Ww8YBu) | S243, done; its research result is on main. The Portfolio table is item 2 below | `ccr-225af36f-uukjt8`, to be tagged and deleted | Item 2 below |
 | **"Nifty momentum backtest strategy"** (session_016X4g5b4wPYWVSPyMndoTnc) | S292's research, done (#819, #829) | `ccr-2092d95e-svthk0` | - |
-| **"Audit planning and checklist"** (session_016X4g5XH6mcx5sgL5PKWDa9) | `docs/FULL_AUDIT_PLAN.md` (never on main). Idle since 25 Nov | `ccr-f4456fda-j3oyd5` | Item 3 below |
+| **"Audit planning and checklist"** (session_016X4g5XH6mcx5sgL5PKWDa9) | S227's audit plan, never run and overtaken (`docs/PENDING_DELETIONS.md`). Idle since 25 Nov | `ccr-f4456fda-j3oyd5`, to be tagged and deleted | - |
 
 An owner's answer to another session counts only when it is typed in that session. Words relayed by a different
 session are intent only.
@@ -29,8 +29,12 @@ session are intent only.
 
 CLAUDE.md first. In addition:
 
-- **Code freeze from 24 Dec until the 1-5 Jan freeze read (S278):** only live faults merge. One exception, #867 (owner, 24 Dec:
-  "If it doesn't create issues ... merge it today").
+- **No code freeze** (user, 24 Dec 2026: "let's remove code freeze from documents and ask all other sessions to merge if anything
+  pending"). A change merges when CI is green on its head. What the freeze protected stays a requirement of S278: the code that
+  runs on 30 and 31 Dec has been rehearsed, so rehearsal 2's checks run again on the last commit merged before 30 Dec. The track
+  record's own freeze, 1-5 of each month, is a different thing: it saves the finished month.
+- **One session merges at a time** (user, 24 Dec: "take control of everyone ... no conflict in merge"): tell the coordinating session
+  below before merging, and never merge an old branch whole. Take what it still holds onto today's main.
 - **Reporting (owner, 1 Dec):** what is planned, what is finished and how, and what is still pending today, in simple words.
 - **Owner decisions** go one at a time, each with a recommendation and a bold reply line, recorded as the owner's or as "decided
   by benchmark, owner to confirm". Not taken alone: published ranks, the frozen record, money in the model book, any deletion.
@@ -39,7 +43,7 @@ CLAUDE.md first. In addition:
 - **No `daily_sync.yml` by hand between 09:15 and 16:00 IST** (S251's rule covers one file only).
 - **Scheduler:** the owner chose GitHub's own timer (S252), then the Cloudflare clock beside it (17 Dec, S307). Move nothing else to
   an outside timer without the owner's explicit words.
-- **S-numbers:** check main, every open PR and the two launch branches above first. **Next free: S315.**
+- **S-numbers:** check main, every open PR and the two launch branches above first. **Next free: S317.**
 - **Tests:** `python scripts/fetch_nse_closes.py` first, then `python -m pytest tests -q -n 4 --dist worksteal`, then
   `ruff check`, on Python 3.14 (`uv venv --python 3.14`, then `requirements.txt` and `requirements-ci.txt`). A page change also runs
   CI's page audits before its PR.
@@ -51,9 +55,9 @@ CLAUDE.md first. In addition:
 - **A squash merge gets its own title and message** (CLAUDE.md): one `[skip ci]` in GitHub's default body skipped main's checks
   after #770 and #836.
 
-## State (24 Dec 2026, 05:00 UTC)
+## State (24 Dec 2026, 06:00 UTC)
 
-- **Main (code):** `b8b54ef` (#869, S311). The Production QA read before it: 51485245146 on `c16bb2b`, green.
+- **Main (code):** `3bf8ff3` (#867, S312-S314), then S315's PR. Production QA on `b8b54ef` (#869): 51519830649, green, every file read from R2.
 - **Launch, 1 Jan 2027 (S278):** rehearsals 0 and 1 passed (twelve faults fixed, #849); rehearsal 2 and its review are due on 24 Dec.
   All launch code is merged. The January book is ranked at the 30 Dec close and bought at the 31 Dec close (S245), so its buy list must be
   live before 15:30 IST on 31 Dec. No earlier start than 22:30 IST: a session settles then, and the sync keeps no bar before it.
@@ -62,7 +66,10 @@ CLAUDE.md first. In addition:
 - **NSE's 2027 holiday list (S137):** not published yet; needed by 27 Jan.
 - **Page loads (S304):** `resolved_prices_disk` read `hit in 1.32s` after a code-only drop on 18 Dec; the bar is under 1 s on a
   data-only drop.
-- **Open PRs:** #607 (S187), parked by the owner.
+- **Open PRs:** none waiting. #607 (S187) is folded into S315's: CI's browser checks use a read-only R2 key once its two secrets exist
+  (item 14).
+- **Old branches:** every branch was compared with main on 24 Dec; none may be merged whole. 17 are listed for the
+  owner's one-tap clean-up (`docs/PENDING_DELETIONS.md`, at the end).
 
 **If the site still lacks a night's prices at 07:00 IST:** tell the owner, who may press Configuration's "Sync everything behind".
 
@@ -108,13 +115,16 @@ archived handover, same number.
   January's Ultra Nano list it would have changed 1-4 of the top 20 on 8 of the last 126 sessions. Leave it, limit a period's Sharpe, or
   leave out a stock too flat to score; the last two move ranks. Suggested: leave it for the 30 Dec signal, look at that night's largest
   reading, test a limit after the launch.
+- **14. S187, a read-only R2 key for CI** (you agreed on 22 Nov): create an R2 API token with Object Read on the one bucket and add it as the
+  repository secrets `R2_RO_ACCESS_KEY_ID` and `R2_RO_SECRET_ACCESS_KEY`. Until then CI's browser checks use the read-write key, as before.
+  Done when a CI run's log says "R2 key used by the app checks: read-only".
 - **D4 for later months** (after the launch): this year is settled, "Keep 30 Dec, this year" (`rebalance_calendar.PLANNED_SIGNALS`).
 - **D1:** the Backtest scores every stock the index ever listed before 30 Nov 2026 while its checklist says "Look-ahead: Checked".
   Fix it (moves published Backtest figures: 12.68% against 12.14% over Dec 2025 - Nov 2026) or word the line "Soft spot".
-- **2. S243's shadow-returns table on Portfolio** (typed in the RS session). Display only. Recommended: approve, with no "N of M
-  ahead" heading until each book has 6 frozen months.
-- **3. The audit plan's 7 groups.** The owner said "Yes" on 1 Dec in another session. Recommended: redo it on today's main under a new
-  S-number, keep every pending decision, one PR.
+- **2. S243's shadow-returns table on Portfolio.** Display only: each practice book's return beside the 750 book's over the same months. One
+  book has a month so far (Recommendation, November: +4.88% against +8.47%); five more get December at the January freeze. Recommended:
+  decide after that freeze, build it again on that day's main (the code is on the tag `archive/ccr-225af36f-uukjt8`), with no "N of M ahead"
+  heading until each book has 6 months.
 - **S264:** C11-007, drop the second Total Market collector (its file equals the store's series on all 1,275 dates); C05-029, the
   float32 fingerprint; C02-026, refuse or freeze a changed row inside the frozen index history; `owner_cleanup`, keep or retire
   (`docs/PENDING_DELETIONS.md`).
@@ -132,9 +142,9 @@ Scheduled tasks. A finished one leaves this table; its result is in its TODO row
 
 | IST | What | Task |
 |---|---|---|
-| 24 Dec 10:07 | S278: code freeze, rehearsal 2, both nights' dispatch path dry-run (forensic audit session) | `trig_01AedwmvaVnfUqebdEYsJTkf` |
+| 24 Dec 10:07 | S278: rehearsal 2, both nights' dispatch path dry-run (forensic audit session) | `trig_01AedwmvaVnfUqebdEYsJTkf` |
 | 24 Dec 16:07 | Lead review of rehearsal 2: evidence per step, not the summary | `trig_018QThYiFCNVUr7MDgHBaTGd` |
-| 24 Dec 16:15 | S309 L0: did `nse_reference_sync` re-read the notices ledger with parser 2 | `trig_01Vs83NH1QqA94sJ1GD9Nc3d` |
+| 24 Dec 16:15 | S309 L0: did `nse_reference_sync` re-read the notices ledger with parser 3 | `trig_01Vs83NH1QqA94sJ1GD9Nc3d` |
 | 30 Dec 22:35 | S278, the signal night: dispatch `screener_sync` (`daily_sync` follows), January list live by ~23:40 (forensic audit session) | `trig_013tGKwz2BhbSotszDAKkkSz` |
 | 30 Dec 23:15 | Lead check: dispatches once if 22:35 did not, then checks the pages | `trig_01CcJJ5ppp78jhThZh6zbNWv` |
 | 31 Dec 22:35 | S278, the launch night: the same dispatch, January's book filled at the 31 Dec close (forensic audit session) | `trig_012zpBJFKw7TFaqDMT6iphws` |
@@ -148,7 +158,7 @@ Scheduled tasks. A finished one leaves this table; its result is in its TODO row
 
 ## Queue
 
-**Launch list only until the 1-5 Jan freeze read** (owner, 7 Dec), then:
+**The launch list first** (owner, 7 Dec), then:
 
 1. S246: ticked when the index step dispatches `nse_indices.yml` on a missed night.
 2. S247 (a), (c), (d): dividend breaks and the ONGC 5% line by name; the SS margin; MANGLMCEM 18 Jul 2013 and MPSLTD 22 Nov 2012 unchecked.
