@@ -96,6 +96,28 @@ def _new_revision_pulled() -> bool:
         return False
 
 
+def _small_pull(pulled: bool) -> bool:
+    """True when every file this pull changed is one the price frames do not read (S314, src/core/cache_scope.py).
+
+    Also takes the first run's baseline. Any failure reads as "no": everything is then dropped, as before."""
+    try:
+        from src.core import cache_scope as _scope
+
+        if not (pulled or not _scope.has_baseline()):
+            return False
+        if not pulled:
+            _scope.files_changed()
+            _scope.note_full_drop()
+            return False
+        changed = _scope.files_changed()
+        if not _scope.is_small(changed):
+            return False
+        _scope.due(changed)
+        return True
+    except Exception:  # noqa: BLE001 - never let the check take a page down
+        return False
+
+
 with app_import_guard():
     # A pull into this running process must not stack a second copy of every
     # cache (owner's log, 15 Nov 2026: 57 pulls and 2 restarts, resident memory
@@ -103,6 +125,7 @@ with app_import_guard():
     # On a new revision every src/ and r2/ module is dropped, so their memos go
     # with them, and the caches are cleared once the imports below are done.
     _revision_pulled = _new_revision_pulled()
+    _part_pull = _small_pull(_revision_pulled)
     # The same clear when memory passes the guard between pulls (16 Nov 2026:
     # 185 -> 1,594 MB in 24 h with no pull; src/core/memory.GUARD_MB).
     _memory_guard = False
@@ -115,18 +138,29 @@ with app_import_guard():
             _memory_guard = False
     if _revision_pulled or _memory_guard:
         if _revision_pulled or getattr(sys, _DROP_DUE, None) is None:
-            setattr(sys, _DROP_DUE, "DROP_REVISION" if _revision_pulled else "DROP_GUARD")
+            # A part drop never replaces a full one still due from a run that was stopped.
+            if _part_pull and getattr(sys, _DROP_DUE, None) in (None, "DROP_PART"):
+                setattr(sys, _DROP_DUE, "DROP_PART")
+            else:
+                setattr(sys, _DROP_DUE, "DROP_REVISION" if _revision_pulled else "DROP_GUARD")
         try:
             from src.core import memory as _mem_old
 
             if hasattr(_mem_old, "clear_module_memos"):
-                _mem_old.clear_module_memos(sys.modules)
+                if _part_pull:              # the modules stay, and so does the memo whose key names all it reads (S314)
+                    from src.core.cache_scope import KEPT_MEMOS as _kept_memos
+
+                    _mem_old.clear_module_memos(sys.modules, keep=_kept_memos)
+                else:
+                    _mem_old.clear_module_memos(sys.modules)
         except Exception:  # noqa: BLE001 -- the memos stay (memory, not numbers); the log says why (S264 C01-008)
             # The project's logger by name: the src modules are being dropped in this window.
             import logging
             logging.getLogger("nse_momentum").warning("Module memos not cleared", exc_info=True)
-        for _name in [n for n in sys.modules if n in ("src", "r2") or n.startswith(("src.", "r2."))]:
-            sys.modules.pop(_name, None)
+        # A pull of small data files changed no code, so the modules stay (S314); their memos went above.
+        if not _part_pull:
+            for _name in [n for n in sys.modules if n in ("src", "r2") or n.startswith(("src.", "r2."))]:
+                sys.modules.pop(_name, None)
     _code_reloaded = reload_if_changed()
     
     # Core & Loaders
@@ -219,13 +253,29 @@ def _record_drop(kind: str) -> None:
 # Taken here, after this run's last yield point (st.set_page_config above), in one atomic pop: exactly one run
 # drops, the one that saw the pull or, if that one did not get this far, the next.
 _drop_due = vars(sys).pop(_DROP_DUE, None)
+_part_dropped = False   # the price frames were kept: app.py's own two that must go are cleared where they are defined
 if _drop_due:
+    from src.core import cache_scope as _cache_scope  # noqa: E402
     from src.core.memory import drop_caches_for_new_revision as _drop_caches  # noqa: E402
 
-    _freed = _drop_caches([st.cache_data.clear, st.cache_resource.clear])
+    if _drop_due == "DROP_PART":
+        _why_all = _cache_scope.refused()
+        if _why_all is None:
+            _freed = _drop_caches(_cache_scope.part_clears(
+                _cache_scope.take_due() | _cache_scope.pack_files()))
+            _part_dropped = not _freed["errors"]
+            _why_all = ", ".join(_freed["errors"]) or None
+        if _why_all:
+            logger.info("Small-file pull: all caches dropped, %s.", _why_all)
+            _drop_due = "DROP_REVISION"
+    if not _part_dropped:
+        _freed = _drop_caches([st.cache_data.clear, st.cache_resource.clear])
+        _cache_scope.note_full_drop()
     _record_drop(_drop_due)
-    logger.info("%s: modules re-imported and caches dropped, resident %s -> %s MB%s%s",
-                "New revision pulled" if _drop_due == "DROP_REVISION" else "Memory guard",
+    logger.info("%s, resident %s -> %s MB%s%s",
+                {"DROP_REVISION": "New revision pulled: modules re-imported and caches dropped",
+                 "DROP_PART": "New revision pulled, small data files only: prices and their figures kept, other caches dropped",
+                 }.get(_drop_due, "Memory guard: modules re-imported and caches dropped"),
                 _freed["before_mb"], _freed["after_mb"],
                 f" (errors: {_freed['errors']})" if _freed["errors"] else "",
                 "" if (_revision_pulled or _memory_guard) else " (due from an earlier run that did not finish)")
@@ -244,12 +294,20 @@ try:
     # commit waited 25.7 s, then 17.3 s). Now a pull's drop above covers it; between pulls it is dropped here.
     if _environ.get(_app_pack_state.OFF_ENV) != "1":
         _app_pack_state.refresh()
+    _pack_files = _app_pack_state.replaced_files()
     if _app_pack_state.take_replaced() and not _drop_due:
+        from src.core import cache_scope as _cache_scope
         from src.core.memory import drop_caches_for_new_revision as _drop_pack_caches
 
-        _pack_freed = _drop_pack_caches([st.cache_data.clear, st.cache_resource.clear])
+        if _cache_scope.is_small(_pack_files) and _cache_scope.refused() is None:     # S314
+            _pack_freed = _drop_pack_caches(_cache_scope.part_clears(_pack_files | _app_pack_state.replaced_files()))
+            _part_dropped = not _pack_freed["errors"]
+        if not _part_dropped:
+            _pack_freed = _drop_pack_caches([st.cache_data.clear, st.cache_resource.clear])
+            _cache_scope.note_full_drop()
         _record_drop("DROP_PACK")
-        logger.info("New app pack: caches dropped, resident %s -> %s MB%s", _pack_freed["before_mb"],
+        logger.info("New app pack: %s, resident %s -> %s MB%s",
+                    "prices and their figures kept, other caches dropped" if _part_dropped else "caches dropped", _pack_freed["before_mb"],
                     _pack_freed["after_mb"], f" (errors: {_pack_freed['errors']})" if _pack_freed["errors"] else "")
 except Exception as _exc:  # noqa: BLE001 -- the caches then expire on their own TTL, as before
     logger.warning("Could not check for a new app pack (%s).", type(_exc).__name__)
@@ -879,6 +937,12 @@ def _ranked_shared(
         pipeline.engine_view(_calc), weights, _index_info, _market_caps,
         _close_prices,
     )
+
+
+if _part_dropped:                       # src/core/cache_scope.CLEARED_IN_APP
+    for _cached in (load_mcaps_cached, _fetch_ranking_snapshot, _validate_precomputed_contract, _load_tv_cached,
+                    _run_engine_base, _ranked_shared):
+        _cached.clear()
 
 
 def run_momentum_pipeline(

@@ -274,8 +274,9 @@ def refresh(reader=None, *, force: bool = False) -> str | None:
                 # (up to 24 h for the sector labels), so app.py clears st.cache_data on its next run (S303 F2) --
                 # when a file the pages read has other bytes now. The pack built from a commit the checkout already
                 # has changes none of them, and dropped every cache a second time (S311, audit U07-05).
-                if held_pack and _served() != before:
-                    _STATE["replaced"] = True
+                if held_pack and (now_served := _served()) != before:
+                    _STATE["replaced"] = frozenset(_STATE.get("replaced", ())) | {
+                        rel for rel in before.keys() | now_served.keys() if before.get(rel) != now_served.get(rel)}
                 app_source.record(LABEL, "r2")
                 logger.info("App pack %s from R2: %d files.", revision[:16], len(files))
             app_source.UNREACHED.discard(LABEL)
@@ -292,6 +293,16 @@ def refresh(reader=None, *, force: bool = False) -> str | None:
             return _STATE["revision"]
     finally:
         _LOCK.release()
+
+
+def ask_again() -> None:
+    """The next refresh asks R2 and compares the checkout again, as after a pull that re-imported this module (S314)."""
+    _STATE["checked"] = 0.0
+
+
+def replaced_files() -> frozenset[str]:
+    """The files whose served bytes the switch take_replaced will report changed; empty when it will report none."""
+    return frozenset(_STATE.get("replaced") or ())
 
 
 def take_replaced() -> bool:

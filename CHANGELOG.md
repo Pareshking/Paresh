@@ -2,6 +2,7 @@
 
 
 ## 2026-12-24
+- Faster first page after a small data update: when only the results calendar, FII/DII and FPI flows, breadth history or list timestamps changed, the app keeps its prices and the figures built from them, and clears the rest. Any other change, or any doubt, still clears everything (S314).
 - Portfolio, the Screener and Market: when a system cannot be loaded and the app shows the Nifty 750, these pages now follow the 750 as well. Portfolio used to replay the chosen system's record on the 750's prices, under a line saying the 750 was shown (S310 F14).
 - Portfolio, "systems, side by side": a system whose month so far cannot be read just now has its figures left blank, with a note saying why. Before, its "Since" figures silently stopped at its last frozen month, beside rows that include this month (S310 F15).
 - Portfolio: a trade with no recorded days held or no return no longer stops the trade history and the Systems section below it, and the Losers filter no longer counts a trade with no return as a loser (S310 F16).
