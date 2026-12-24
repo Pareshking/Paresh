@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = sorted((ROOT / ".github" / "workflows").glob("*.yml"))
 # python or python3, any single-letter interpreter options except -m and -c (-I, -u, -B), then the script as a path
 # or as a module of the scripts package.
-CALL = re.compile(r"python3?(?:\s+-[A-Za-ln-z]+)*\s+(?:(scripts/\w+\.py)|-m\s+scripts\.(\w+))([^\n;&|]*)")
+CALL = re.compile(r"python3?(?:\s+-[A-Za-ln-z]+)*\s+(?:(scripts/\w+\.py)|-m\s+scripts\.(\w+))([^\n;&|<]*)")   # a here-document (<<) is not an argument
 
 
 def _cli(script: Path) -> tuple[set[str], bool] | None:

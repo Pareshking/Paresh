@@ -38,7 +38,7 @@ CLAUDE.md first. In addition:
 - **No `daily_sync.yml` by hand between 09:15 and 16:00 IST** (S251's rule covers one file only).
 - **Scheduler:** the owner chose GitHub's own timer (S252), then the Cloudflare clock beside it (17 Dec, S307). Move nothing else to
   an outside timer without the owner's explicit words.
-- **S-numbers:** check main, every open PR and the two launch branches above first. **Next free: S313.**
+- **S-numbers:** check main, every open PR and the two launch branches above first. **Next free: S315.**
 - **Tests:** `python scripts/fetch_nse_closes.py` first, then `python -m pytest tests -q -n 4 --dist worksteal`, then
   `ruff check`, on Python 3.14 (`uv venv --python 3.14`, then `requirements.txt` and `requirements-ci.txt`). A page change also runs
   CI's page audits before its PR.

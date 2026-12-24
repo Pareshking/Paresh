@@ -195,6 +195,23 @@ jobs:
           streamlit run app.py --server.port 8501 --server.headless true > artifacts/layout_app.log 2>&1 &
           for i in $(seq 1 90); do curl -sf http://localhost:8501/_stcore/health >/dev/null && break; sleep 2; done
           node scripts/layout_audit.mjs http://localhost:8501/ 412,1400
+          # CI's browser has no saved list: the Watchlist reads the list its requirements were written on (S182).
+          WL="http://localhost:8501/watchlist?wl=CUPID,KOTAKBANK,GLAND,EMCURE,AUROPHARMA,DIACABS,SYRMA,TCS,SPECTRUM,TATAMOTORS"
+          # Three checks at a time (S313): one after another these took 6.3 min of the run, and 2.3 min so, with the same
+          # results (24 Dec 2026, 4 cores). The Dashboard above goes first and alone: it fills the app's caches. Longest first
+          # below. Every check runs though one has failed; the step still fails. The glossary reads what the number audit saved.
+          python scripts/run_checks.py --jobs 3 <<CHECKS
+          # The 8-rule numbers-and-words sheet on every page, 412 and 1400 px (S173; owner, 22 Nov 2026; PAGE_DESIGN §3a).
+          # --save / --cache: each page is loaded once, and the number rules read every page the glossary reads
+          # (S205 step 2; S264 C11-020: Configuration, the saved Watchlist, SANSERA and the Nano Cap and Nifty 1000
+          # pages had the date check only).
+          node scripts/number_format_audit.mjs --save "$RUNNER_TEMP/page_text" --jobs 2 http://localhost:8501/ http://localhost:8501/actions http://localhost:8501/screener \
+            http://localhost:8501/portfolio http://localhost:8501/market http://localhost:8501/indices http://localhost:8501/sectors \
+            http://localhost:8501/backtest http://localhost:8501/guide http://localhost:8501/watchlist "http://localhost:8501/stock?stock=RELIANCE" \
+            http://localhost:8501/configuration \
+            "http://localhost:8501/watchlist?wl=CUPID,KOTAKBANK,GLAND,EMCURE,AUROPHARMA,DIACABS,SYRMA,TCS,SPECTRUM,TATAMOTORS" \
+            "http://localhost:8501/stock?stock=SANSERA" "http://localhost:8501/?sys=nano" "http://localhost:8501/portfolio?sys=nano" \
+            "http://localhost:8501/actions?sys=nano" "http://localhost:8501/?sys=1000"
           node scripts/layout_audit.mjs http://localhost:8501/portfolio 412,1400 --open
           node scripts/layout_audit.mjs http://localhost:8501/actions 412,1400
           node scripts/check_dashboard_requirements.mjs http://localhost:8501/actions docs/ACTIONS_REQUIREMENTS.md
@@ -212,17 +229,14 @@ jobs:
           # and neither page was laid out here); tests/test_s273_config_phone.py checks every page in the menu is.
           node scripts/layout_audit.mjs http://localhost:8501/configuration 412,1400
           node scripts/layout_audit.mjs http://localhost:8501/guide 412,1400
-          # The 8-rule numbers-and-words sheet on every page, 412 and 1400 px (S173; owner, 22 Nov 2026; PAGE_DESIGN §3a).
-          # --save / --cache: each page is loaded once, and the number rules read every page the glossary reads
-          # (S205 step 2; S264 C11-020: Configuration, the saved Watchlist, SANSERA and the Nano Cap and Nifty 1000
-          # pages had the date check only).
-          node scripts/number_format_audit.mjs --save "$RUNNER_TEMP/page_text" http://localhost:8501/ http://localhost:8501/actions http://localhost:8501/screener \
-            http://localhost:8501/portfolio http://localhost:8501/market http://localhost:8501/indices http://localhost:8501/sectors \
-            http://localhost:8501/backtest http://localhost:8501/guide http://localhost:8501/watchlist "http://localhost:8501/stock?stock=RELIANCE" \
-            http://localhost:8501/configuration \
-            "http://localhost:8501/watchlist?wl=CUPID,KOTAKBANK,GLAND,EMCURE,AUROPHARMA,DIACABS,SYRMA,TCS,SPECTRUM,TATAMOTORS" \
-            "http://localhost:8501/stock?stock=SANSERA" "http://localhost:8501/?sys=nano" "http://localhost:8501/portfolio?sys=nano" \
-            "http://localhost:8501/actions?sys=nano" "http://localhost:8501/?sys=1000"
+          node scripts/layout_audit.mjs "$WL" 412,1400
+          node scripts/check_dashboard_requirements.mjs "$WL" docs/WATCHLIST_REQUIREMENTS.md
+          node scripts/layout_audit.mjs http://localhost:8501/watchlist 412,1400
+          # The stock page (S182, mock-up v2 approved 23 Nov 2026): layout, its requirements, and a chart that does not move on hover (row 48).
+          node scripts/layout_audit.mjs "http://localhost:8501/stock?stock=SANSERA" 412,1400
+          node scripts/check_dashboard_requirements.mjs "http://localhost:8501/stock?stock=SANSERA" docs/STOCK_REQUIREMENTS.md
+          node scripts/chart_hover_audit.mjs "http://localhost:8501/stock?stock=SANSERA" 412,1400
+          CHECKS
           # The glossary's "Not" forms on every page, 412 and 1400 px (S193 item D, docs/GLOSSARY.md); Nano Cap's
           # Dashboard, Portfolio and Actions as well, the pages whose sentences change most with the system.
           node scripts/glossary_audit.mjs --cache "$RUNNER_TEMP/page_text" http://localhost:8501/ http://localhost:8501/actions http://localhost:8501/screener \
@@ -231,15 +245,6 @@ jobs:
             "http://localhost:8501/watchlist?wl=CUPID,KOTAKBANK,GLAND,EMCURE,AUROPHARMA,DIACABS,SYRMA,TCS,SPECTRUM,TATAMOTORS" \
             "http://localhost:8501/stock?stock=SANSERA" "http://localhost:8501/?sys=nano" "http://localhost:8501/portfolio?sys=nano" \
             "http://localhost:8501/actions?sys=nano" "http://localhost:8501/?sys=1000"
-          # CI's browser has no saved list: the Watchlist reads the list its requirements were written on (S182).
-          WL="http://localhost:8501/watchlist?wl=CUPID,KOTAKBANK,GLAND,EMCURE,AUROPHARMA,DIACABS,SYRMA,TCS,SPECTRUM,TATAMOTORS"
-          node scripts/layout_audit.mjs "$WL" 412,1400
-          node scripts/check_dashboard_requirements.mjs "$WL" docs/WATCHLIST_REQUIREMENTS.md
-          node scripts/layout_audit.mjs http://localhost:8501/watchlist 412,1400
-          # The stock page (S182, mock-up v2 approved 23 Nov 2026): layout, its requirements, and a chart that does not move on hover (row 48).
-          node scripts/layout_audit.mjs "http://localhost:8501/stock?stock=SANSERA" 412,1400
-          node scripts/check_dashboard_requirements.mjs "http://localhost:8501/stock?stock=SANSERA" docs/STOCK_REQUIREMENTS.md
-          node scripts/chart_hover_audit.mjs "http://localhost:8501/stock?stock=SANSERA" 412,1400
           # Every link on every page, on each system (S193 K): it opens, keeps ?sys=, its #section exists,
           # and Back returns. The header once in all, a stock link once per system: 253-338 s on three systems (2-4 Dec).
           # Combined (?sys=combined) is crawled by the weekly scheduled and manual runs only (S264 C11-022): a fourth system
