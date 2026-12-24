@@ -73,8 +73,10 @@ HEADERLESS = {"symbolchange.csv": ["company", "old_symbol", "new_symbol", "date"
 
 def parse_csv(raw: bytes, fieldnames: list[str] | None = None) -> list[dict]:
     text = raw.decode("utf-8", errors="replace").lstrip("\ufeff")
-    return [{(k or "").strip(): (v or "").strip() for k, v in row.items() if k is not None}
+    rows = [{(k or "").strip(): (v or "").strip() for k, v in row.items() if k is not None}
             for row in csv.DictReader(io.StringIO(text), fieldnames=fieldnames)]
+    # A headerless feed that has grown a heading row (symbolchange.csv, 1 Dec 2026) is read as data rows only.
+    return [r for r in rows if not (fieldnames and r.get("old_symbol", "").upper() == "OLD SYMBOL")]
 
 
 def guard(name: str, new_rows: int, old_rows: int | None) -> None:

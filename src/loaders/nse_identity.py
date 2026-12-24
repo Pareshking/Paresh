@@ -36,6 +36,7 @@ from src.core.logger import read_failed
 
 REFERENCE = Path(__file__).resolve().parents[2] / "data" / "reference" / "nse"
 SYMBOLCHANGE = REFERENCE / "symbolchange.csv"
+HEADING = "OLD SYMBOL"     # the second field of its heading row
 ISIN_HISTORY = REFERENCE / "isin_history.csv"
 EQUITY_L = REFERENCE / "equity_l.csv"
 
@@ -53,6 +54,7 @@ def symbol_changes(path: Path = SYMBOLCHANGE) -> pd.DataFrame:
     except (OSError, ValueError) as exc:
         read_failed(path, exc, "no NSE ticker change is joined")    # S264 C02-035: absent and broken were alike
         return pd.DataFrame(columns=["old", "new", "date"])
+    raw = raw[raw["old"].str.strip().str.upper() != HEADING]   # NSE added a heading row on 1 Dec 2026 (S322 G9)
     out = pd.DataFrame({
         "old": raw["old"].str.strip().str.upper(),
         "new": raw["new"].str.strip().str.upper(),
