@@ -93,6 +93,7 @@ CLEARED = (
 
 # On `sys`, as the served revision (src.core.memory): they must outlive code_reload.
 _FILES_ATTR, _PUBLISHED_ATTR, _DUE_ATTR = "_umiya_files_seen", "_umiya_published_at_full_drop", "_umiya_part_files_due"
+_APP_DUE_ATTR = "_umiya_app_part_due"
 # Not the app's inputs, or written while it runs outside git.
 _SKIP_DIRS = frozenset({"data_cache", "__pycache__", "node_modules", "artifacts", "venv"})
 
@@ -143,6 +144,23 @@ def take_due(holder=None) -> frozenset[str]:
     return vars(sys if holder is None else holder).pop(_DUE_ATTR, frozenset())
 
 
+def app_clears_due(holder=None) -> None:
+    """app.py's own caches (CLEARED_IN_APP) are to be cleared. They are defined after Streamlit calls where a second
+    click can stop the run, so this stays until a run has cleared them."""
+    setattr(sys if holder is None else holder, _APP_DUE_ATTR, True)
+
+
+def run_app_clears(caches, holder=None) -> bool:
+    """Clear them when due; True when it did. The mark goes only after the last one."""
+    box = vars(sys if holder is None else holder)
+    if not box.get(_APP_DUE_ATTR):
+        return False
+    for cached in caches:
+        cached.clear()
+    box.pop(_APP_DUE_ATTR, None)
+    return True
+
+
 def _published() -> tuple[str | None, str | None]:
     """The revisions on this machine's disk of the two published files no key names: NSE's closes and the long file."""
     from src.core.config import DATA_DIR
@@ -157,7 +175,6 @@ def _ask_published() -> None:
     from src.core.config import DATA_DIR, NSE_LONG_BASE_URL
     from src.loaders import nse_long, nse_prices
 
-    nse_prices._CLOSES_CHECKED.clear()
     nse_prices.closes_path()
     nse_long._fetch(nse_long.CLOSE_FILE, NSE_LONG_BASE_URL, Path(DATA_DIR))
 
@@ -175,8 +192,9 @@ def refused(holder=None) -> str | None:
     """Why a part drop will not do now, or None. Asks for the newest app pack and published files, as a pull does."""
     box = sys if holder is None else holder
     try:
-        from src.loaders import app_pack
+        from src.loaders import app_pack, nse_prices
 
+        nse_prices._CLOSES_CHECKED.clear()        # first: a full drop after a refusal must ask for the closes as well
         if os.environ.get(app_pack.OFF_ENV) != "1":
             app_pack.ask_again()
             app_pack.refresh()
@@ -184,10 +202,11 @@ def refused(holder=None) -> str | None:
         if replaced and not is_small(replaced):
             return "the new app pack changes " + ", ".join(sorted(replaced - SMALL_FILES.keys())[:5])
         noted = getattr(box, _PUBLISHED_ATTR, None)
-        _ask_published()
-        if noted is None or None in noted or _published() != noted:
-            return "a published NSE file is not known to be the one the figures were built from"
-        return None
+        if noted is not None and None not in noted:        # unknown: nothing to compare, so nothing is asked
+            _ask_published()
+            if _published() == noted:
+                return None
+        return "a published NSE file is not known to be the one the figures were built from"
     except Exception as exc:  # noqa: BLE001 -- in doubt, everything goes
         return f"check failed ({type(exc).__name__})"
 

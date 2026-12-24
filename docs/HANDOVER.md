@@ -29,7 +29,8 @@ session are intent only.
 
 CLAUDE.md first. In addition:
 
-- **Code freeze from 24 Dec until the 1-5 Jan freeze read (S278):** only live faults merge.
+- **Code freeze from 24 Dec until the 1-5 Jan freeze read (S278):** only live faults merge. One exception, #867 (owner, 24 Dec:
+  "If it doesn't create issues ... merge it today").
 - **Reporting (owner, 1 Dec):** what is planned, what is finished and how, and what is still pending today, in simple words.
 - **Owner decisions** go one at a time, each with a recommendation and a bold reply line, recorded as the owner's or as "decided
   by benchmark, owner to confirm". Not taken alone: published ranks, the frozen record, money in the model book, any deletion.

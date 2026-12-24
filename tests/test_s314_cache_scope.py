@@ -39,9 +39,21 @@ def test_every_streamlit_cache_is_kept_or_cleared_and_none_is_both():
 
 def test_app_py_clears_its_own_ones():
     app = (ROOT / "app.py").read_text(encoding="utf-8")
-    block = app[app.index("if _part_dropped:  "):]
-    block = block[:block.index("_cached.clear()")]
-    assert set(re.findall(r"\b(?:_\w+|load_mcaps_cached)\b", block)) >= set(cs.CLEARED_IN_APP)
+    call = app[app.index("_run_app_clears(("):]
+    assert set(re.findall(r"\w+", call[:call.index("))")])) - {"_run_app_clears"} == set(cs.CLEARED_IN_APP)
+    assert app.count("_cache_scope.app_clears_due()") == 2           # a pull's part drop and a pack's
+
+
+def test_a_run_stopped_before_app_pys_clears_leaves_them_to_the_next():
+    """app.py's own caches are defined after Streamlit calls where a second click stops the run."""
+    box, cleared = types.SimpleNamespace(), []
+    ok = types.SimpleNamespace(clear=lambda: cleared.append(1))
+    assert cs.run_app_clears([ok], box) is False and cleared == []
+    cs.app_clears_due(box)                                           # the run stopped here
+    with pytest.raises(ZeroDivisionError):
+        cs.run_app_clears([ok, types.SimpleNamespace(clear=lambda: 1 / 0)], box)
+    assert cs.run_app_clears([ok], box) is True and cleared == [1, 1]
+    assert cs.run_app_clears([ok], box) is False                     # once
 
 
 def test_the_small_files_are_ones_the_kept_prices_do_not_read():
@@ -134,6 +146,20 @@ def test_a_part_drop_is_refused_when_the_new_pack_changes_another_file(quiet):
     assert cs.refused(box) == "the new app pack changes data/nse_market_caps.csv"
 
 
+@pytest.mark.parametrize("why", ["pack", "unknown", "error"])
+def test_every_refusal_makes_the_full_drop_ask_for_the_closes(quiet, monkeypatch, why):
+    """The modules stay loaded, so the ten-minute check time would hand the rebuild the closes from before."""
+    box = types.SimpleNamespace()
+    if why != "unknown":
+        cs.note_full_drop(box)
+    if why == "pack":
+        app_pack._STATE["replaced"] = frozenset({"data/nse_market_caps.csv"})
+    if why == "error":
+        monkeypatch.setattr(app_pack, "refresh", lambda: 1 / 0)
+    monkeypatch.setattr(nse_prices, "_CLOSES_CHECKED", {"cache": (1.0, "r2:1")})
+    assert cs.refused(box) and nse_prices._CLOSES_CHECKED == {}
+
+
 def test_a_check_that_fails_drops_all(quiet, monkeypatch):
     box = types.SimpleNamespace()
     cs.note_full_drop(box)
@@ -177,6 +203,8 @@ def test_the_kept_memo_survives_and_the_others_do_not():
 def test_app_py_never_lets_a_part_drop_replace_a_full_one():
     app = (ROOT / "app.py").read_text(encoding="utf-8")
     assert 'if _part_pull and getattr(sys, _DROP_DUE, None) in (None, "DROP_PART"):' in app
+    # Another pull, or the memory guard, turns a part drop still due into a full one.
+    assert 'if _revision_pulled or getattr(sys, _DROP_DUE, None) in (None, "DROP_PART"):' in app
     head = app[:app.index("_code_reloaded = reload_if_changed()")]
     assert re.search(r"if not _part_pull:\n\s+for _name in \[n for n in sys\.modules", head)
     # Refused, or a clear that failed: everything goes, under the full drop's name.
@@ -210,4 +238,5 @@ def test_the_switch_of_a_pack_names_its_changed_files(tmp_path, monkeypatch):
 
 
 def test_the_attributes_kept_on_sys_do_not_clash():
-    assert len({cs._FILES_ATTR, cs._PUBLISHED_ATTR, cs._DUE_ATTR, memory._REVISION_ATTR, memory._DROP_ATTR}) == 5
+    assert len({cs._FILES_ATTR, cs._PUBLISHED_ATTR, cs._DUE_ATTR, cs._APP_DUE_ATTR,
+                memory._REVISION_ATTR, memory._DROP_ATTR}) == 6

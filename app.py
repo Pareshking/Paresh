@@ -137,7 +137,8 @@ with app_import_guard():
         except Exception:  # noqa: BLE001
             _memory_guard = False
     if _revision_pulled or _memory_guard:
-        if _revision_pulled or getattr(sys, _DROP_DUE, None) is None:
+        # The guard drops all, also when a part drop was still due: the modules go below, and that drop skips those.
+        if _revision_pulled or getattr(sys, _DROP_DUE, None) in (None, "DROP_PART"):
             # A part drop never replaces a full one still due from a run that was stopped.
             if _part_pull and getattr(sys, _DROP_DUE, None) in (None, "DROP_PART"):
                 setattr(sys, _DROP_DUE, "DROP_PART")
@@ -253,7 +254,7 @@ def _record_drop(kind: str) -> None:
 # Taken here, after this run's last yield point (st.set_page_config above), in one atomic pop: exactly one run
 # drops, the one that saw the pull or, if that one did not get this far, the next.
 _drop_due = vars(sys).pop(_DROP_DUE, None)
-_part_dropped = False   # the price frames were kept: app.py's own two that must go are cleared where they are defined
+_part_dropped = False   # the prices were kept; app.py's own caches that must go are cleared where they are defined
 if _drop_due:
     from src.core import cache_scope as _cache_scope  # noqa: E402
     from src.core.memory import drop_caches_for_new_revision as _drop_caches  # noqa: E402
@@ -261,6 +262,7 @@ if _drop_due:
     if _drop_due == "DROP_PART":
         _why_all = _cache_scope.refused()
         if _why_all is None:
+            _cache_scope.app_clears_due()
             _freed = _drop_caches(_cache_scope.part_clears(
                 _cache_scope.take_due() | _cache_scope.pack_files()))
             _part_dropped = not _freed["errors"]
@@ -300,6 +302,7 @@ try:
         from src.core.memory import drop_caches_for_new_revision as _drop_pack_caches
 
         if _cache_scope.is_small(_pack_files) and _cache_scope.refused() is None:     # S314
+            _cache_scope.app_clears_due()
             _pack_freed = _drop_pack_caches(_cache_scope.part_clears(_pack_files | _app_pack_state.replaced_files()))
             _part_dropped = not _pack_freed["errors"]
         if not _part_dropped:
@@ -939,10 +942,11 @@ def _ranked_shared(
     )
 
 
-if _part_dropped:                       # src/core/cache_scope.CLEARED_IN_APP
-    for _cached in (load_mcaps_cached, _fetch_ranking_snapshot, _validate_precomputed_contract, _load_tv_cached,
-                    _run_engine_base, _ranked_shared):
-        _cached.clear()
+from src.core.cache_scope import run_app_clears as _run_app_clears  # noqa: E402
+
+# Due since this run's part drop, or an earlier one's that was stopped before here (CLEARED_IN_APP).
+_run_app_clears((load_mcaps_cached, _fetch_ranking_snapshot, _validate_precomputed_contract, _load_tv_cached,
+                 _run_engine_base, _ranked_shared))
 
 
 def run_momentum_pipeline(
