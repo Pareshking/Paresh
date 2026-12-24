@@ -135,6 +135,8 @@ class Lab:
         basis: dict[int, float] = {}
         traded = trades = wins = dead = 0.0
         holds, rets, invested = [], [], []
+        self.log = []                               # (stock, fill row, sale row, return after costs) of every closed trade
+        self.bought: dict[int, list] = {}           # fill row -> the stocks bought
         st = lt = carry_st = carry_lt = 0.0
         eq_now = 1.0
         eq[self.start - 1] = 1.0
@@ -150,6 +152,7 @@ class Lab:
             b = born.pop(j)
             rets.append(p * (1 - cost) / (entry.pop(j) * (1 + cost)) - 1)
             holds.append(t - b)
+            self.log.append((j, b, t, rets[-1]))
             trades += 1
             wins += g > 0
             if (self.dates[t] - self.dates[b]).days > 365:
@@ -209,6 +212,7 @@ class Lab:
                     if exposure is None:
                         each = min(each, cash / (len(buys) * (1 + cost)))
                     if each > 0:
+                        self.bought[t] = list(buys)
                         for j in buys:
                             units[j] = each / px[t, j]
                             basis[j] = each * (1 + cost)
