@@ -111,7 +111,7 @@ Checked in the code on 24 Dec; none changes a rank, a price or the record. One r
 | G5 | The stock page's corporate-action list comes from the checkout, not the pack, so it can be a pull behind | 23 Dec, U10 |
 | G6 | NSE's earnings review for Q2 FY27 is still marked "not published yet" (since 25 Nov); nothing watches for it | 23 Dec, U12 |
 | G7 | The study behind two practice books (near-high 90%, breadth) was never committed, so they cannot be checked against it | 23 Dec, U14 |
-| G8 | A memory test failed once in 13 full runs; if it recurs on CI it blocks a merge | 23 Dec, U15 |
+| ~~G8~~ | A memory test failed once in 13 full runs; if it recurs on CI it blocks a merge. **Fixed: the test measures in a fresh interpreter, same limits.** | 23 Dec, U15 |
 | G9 | NSE's symbol-change file has had a heading row since 1 Dec; we read it as one more change with no date. Harmless | 24 Dec |
 | G10 | SS once said "no prices" for three ranked stocks and is never asked again | S279 |
 | G11 | The holiday file has no years 2010-2025; the readers use the sessions themselves | S264 C02-017 |
