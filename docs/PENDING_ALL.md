@@ -142,7 +142,7 @@ Saturday, not a fault) need a hand to close them.
 
 | # | What the user asked | What was left | Now |
 |---|---|---|---|
-| J1 | "reduce screener.in time consumption" | Another source was tested; the walk still took 53.6 min that night, about 43 of them our own pause | TODO S326: one stock a second works (27 min); the user asks its owner, then its own PR after 5 Jan |
+| J1 | "reduce screener.in time consumption" | Another source was tested; the walk still took 53.6 min that night, about 43 of them our own pause | TODO S326: one stock a second worked from a session (27 min) and was refused from GitHub after 316 stocks; the user asks its owner for a pace, PR #886 waits |
 | J2 | Source B: "keep it as back up" | Nothing in the code can read it, and its copy is of 2 Oct. If Screener fails, NSE's closes take over by themselves (`price_source.py`) | **Closed: "leave it" (user, 24 Dec).** NSE is the working backup |
 | J3 | "/autocompact 500K implemented?" | Answered "set it"; it was already set (`.claude/settings.json`, 50%), and it compacts at about 490K | Closed |
 | J4 | Combinations "monthly and yearly" | Only the 12-month windows were reported | Added to S317_COMBINATIONS §1; better rules then found, S327 |
