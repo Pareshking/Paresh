@@ -6,6 +6,7 @@ its 52-week high and check results? Share real example of top loss making stocks
     python scripts/research/strategy_lab_highs.py DIR reasons nifty_500   which rule asked for each sale, and was it right?
     python scripts/research/strategy_lab_highs.py DIR often nifty_500     monthly, weekly, and selling on the day a rule breaks
     python scripts/research/strategy_lab_highs.py DIR rolling nifty_100 [0.10]   one list, holdings a share of it, 1- and 3-year windows
+    python scripts/research/strategy_lab_highs.py DIR losses nifty_500    loss per trade with the high alone and the average alone
     python scripts/research/strategy_lab_highs.py DIR trades nifty_500    the largest losing trades, each under 20% and 25%
     python scripts/research/strategy_lab_highs.py DIR parted nifty_500    what a stock did after the 20% rule sold it and 25% kept it
 
@@ -248,6 +249,25 @@ def rolling(lab: sl.Lab, key: str, share: float) -> pd.DataFrame:
     return out
 
 
+def losses(lab: sl.Lab) -> pd.DataFrame:
+    """Loss per trade when only one exit rule is used beside the rank (user, same day: "200-day average will not results in more losses per
+    trade vs 52 w high distance?"). `given back` is the fall from the best close while held to the sale."""
+    end, rows = int(lab.dates.searchsorted(pd.Timestamp(runs.END))), {}
+    for name, leave, ema in (("20% below high only", 0.20, None), ("25% below high only", 0.25, None), ("200-day average only", 1.0, 200),
+                             ("both, 20% (best mix)", 0.20, 200), ("rank only", 1.0, None)):
+        logs = []
+        for d in runs.DAYS:
+            lab.run(rule(lab, leave, ema=ema), sl.review_rows(lab, d), end=end, n=N, cap=0.15)
+            logs += [(j, b, s, r, 1 - lab.px[s, j] / lab.px[b:s + 1, j].max(), lab.dates[s]) for j, b, s, r in lab.log]
+        x = pd.DataFrame(logs, columns=["j", "buy", "sell", "ret", "back", "day"])
+        for part, g in (("all", x), ("without Feb-Apr 2020", x[~x.day.between("2020-02-15", "2020-04-30")])):
+            lose = g[g.ret < 0].ret
+            rows[name, part] = {"trades": len(g) / 5, "losing %": 100 * (g.ret < 0).mean(), "average loss": 100 * lose.mean(), "loss over 20%, % of trades": 100 * (g.ret < -0.2).mean(),
+                                "worst 5% average": 100 * g.ret.nsmallest(max(len(g) // 20, 1)).mean(), "worst": 100 * g.ret.min(),
+                                "average gain": 100 * g[g.ret > 0].ret.mean(), "average trade": 100 * g.ret.mean(), "given back": 100 * g.back.mean(), "days held": (g.sell - g.buy).mean()}
+    return pd.DataFrame(rows).T
+
+
 def book(lab: sl.Lab, leave: float, day: int = 0) -> pd.DataFrame:
     end = int(lab.dates.searchsorted(pd.Timestamp(runs.END)))
     lab.run(rule(lab, leave), sl.review_rows(lab, day), end=end, n=N, cap=0.15)
@@ -314,6 +334,8 @@ if __name__ == "__main__":
     elif what == "reasons":
         for name, make in MAKERS.items():
             print(name, "\n", verdicts(follow(the_lab, lambda make=make: make(the_lab))).round(1).to_string(), "\n")
+    elif what == "losses":
+        print(losses(the_lab).round(1).to_string())
     elif what == "rolling":
         for part in [float(v) for v in sys.argv[4:]] or [0.04, 0.10]:
             x = rolling(the_lab, key, part)

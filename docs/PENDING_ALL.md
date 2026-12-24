@@ -29,7 +29,7 @@ issues; every scheduled task; and the newest messages of 24 other sessions. **No
 
 | A23 | Is a public page of ranks, a model book and buy and sell lists allowed without a SEBI registration, and with prices under 30 days old? SEBI's circular of 8 May 2026 sets a 30-day lag for price data used in education; nothing here has checked it | Ask someone qualified before the 1 January launch. The disclaimer is built (S328, on every page and in the README; "education" left out of both, as that word brings the 30 days in) | Found 24 Dec while reading about Kite CLI |
 | ~~A24~~ | ~~A practice book that sells later, skips the most traded 20% and scores on 3, 6 and 9 months~~: **yes, from 1 January 2027**, with a Screener filter for the same rules (user, 24 Dec) | S329, in the January batch | S327 §9-10 |
-| A25 | Seven additions to the Backtest page that would decide rules (was each sale right, two rule sets side by side, five review days, rolling returns, fair sizes, neighbours and luck, selling on trigger) | 1, 2 and 4 first, with a preview; after the launch | S329, [gap table](archive/S329_BACKTEST_GAPS_2026-12-24.md) |
+| A25 | Seven additions to the Backtest page that would decide rules (was each sale right, two rule sets side by side, five review days, rolling returns, fair sizes, neighbours and luck, selling on trigger) | **Yes** (user, 24 Dec: "You are free to upgrade our backtest page, add small explanations also so reader can understand output"). 1 to 4 first, in the January batch | S329, [gap table](archive/S329_BACKTEST_GAPS_2026-12-24.md) |
 
 **Needs the user to do something**
 
@@ -142,7 +142,7 @@ Saturday, not a fault) need a hand to close them.
 
 | # | What the user asked | What was left | Now |
 |---|---|---|---|
-| J1 | "reduce screener.in time consumption" | Another source was tested; the walk still took 53.6 min that night, about 43 of them our own pause | TODO S326: one stock a second worked from a session (27 min) and was refused from GitHub after 316 stocks; the user asks its owner for a pace, PR #886 waits |
+| J1 | "reduce screener.in time consumption" | Another source was tested; the walk still took 53.6 min that night, about 43 of them our own pause | TODO S326: one stock a second worked from a session (27 min) and was refused from GitHub after 316 stocks; **no more speed tests until its owner answers** (user, 24 Dec: "Yes"), PR #886 waits |
 | J2 | Source B: "keep it as back up" | Nothing in the code can read it, and its copy is of 2 Oct. If Screener fails, NSE's closes take over by themselves (`price_source.py`) | **Closed: "leave it" (user, 24 Dec).** NSE is the working backup |
 | J3 | "/autocompact 500K implemented?" | Answered "set it"; it was already set (`.claude/settings.json`, 50%), and it compacts at about 490K | Closed |
 | J4 | Combinations "monthly and yearly" | Only the 12-month windows were reported | Added to S317_COMBINATIONS §1; better rules then found, S327 |
