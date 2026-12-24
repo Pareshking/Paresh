@@ -102,12 +102,29 @@ def test_the_breadth_note_names_the_average_breadth_on_takes():
     assert breadth_on(px, members, px.index[-1]) == 1.0   # above the SMA: an EMA rule would read 0
 
 
-def test_no_shadow_note_breaks_glossary_rule_11():
-    """Rule 11's own pattern, read from the audit that runs on the pages (scripts/glossary_audit.mjs)."""
+def _glossary_match_rules() -> dict[str, re.Pattern]:
+    """The label rules of scripts/glossary_audit.mjs written as `t => t.match(/.../flags)`, as Python patterns, so the
+    test and the audit that reads the pages cannot drift. The two rules written as functions (1 "the market", 4 "bps")
+    read sentences, not labels, and are left out."""
     audit = (ROOT / "scripts" / "glossary_audit.mjs").read_text()
-    pattern = re.search(r"'11 [^']*': t => t\.match\(/(.+)/gi\)", audit).group(1)
+    rules = {}
+    for line in audit.splitlines():
+        head, sep, rest = line.partition("': t => t.match(/")
+        if not sep:
+            continue
+        body, flags = re.match(r"(.*)/([gimsuy]*)\)", rest).groups()
+        rules[head.strip().lstrip("'")] = re.compile(body, (re.I if "i" in flags else 0) | (re.M if "m" in flags else 0))
+    return rules
+
+
+def test_no_shadow_name_or_note_breaks_a_glossary_label_rule():
+    """S243's Portfolio table prints each shadow's name and note (rehearsal 2 found glossary 11 broken there)."""
+    rules = _glossary_match_rules()
+    assert len(rules) >= 12 and any(k.startswith("11 ") for k in rules), sorted(rules)
     for book in SHADOWS.values():
-        assert not re.findall(pattern, book.note, re.I), (book.key, book.note)
+        for text in (book.name.replace(" (shadow)", ""), book.note):
+            found = {k: r.findall(text) for k, r in rules.items() if r.findall(text)}
+            assert not found, (book.key, text, found)
 
 
 def test_the_overlay_month_is_kept_daily_at_its_exposure_and_pays_the_switch():
