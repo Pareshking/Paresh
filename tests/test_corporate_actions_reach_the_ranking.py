@@ -169,7 +169,8 @@ def test_the_log_audit_names_a_date_that_does_not_parse(tmp_path):
 
 
 @pytest.mark.parametrize("symbol,day", [("POLICYBZR", "2026-09-24"), ("PATANJALI", "2020-01-27"),
-                                        ("IDEA", "2020-03-18")])
+                                        ("IDEA", "2020-03-18"), ("EMBDL", "2017-04-17"), ("CCAVENUE", "2018-09-28"),
+                                        ("ALOKINDS", "2020-02-19"), ("ZEEL", "2021-09-14")])
 def test_the_log_audit_names_an_owner_verdict_dropped(tmp_path, symbol, day):
     """The owner's "real price move" verdicts stay on these sessions, so none is neutralised: an edit that
     drops one is named, whether or not the F&O rule keeps the move from being applied today."""

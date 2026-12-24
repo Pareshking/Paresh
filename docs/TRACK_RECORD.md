@@ -488,7 +488,7 @@ untouched.
 | | Near-high 90% | Breadth + long lookback |
 |---|---|---|
 | Configuration | `TRACK_RECORD_CONFIG` with `high_pct` 0.90 (buy only within 10% of the 52-week high) | the same plus lookback weights 0/10/20/30/40 |
-| Overlay | none | 50% invested (rest in cash at 6.5% a year) for a month whose signal close had 60% or fewer of the point-in-time Nifty 500 above their 200-day average; a change of exposure pays 30 bps on the share moved |
+| Overlay | none | 50% invested (rest in cash at 6.5% a year) for a month whose signal close had 60% or fewer of the point-in-time Nifty 500 above their 200-day average; a change of exposure pays 30 bps on the share moved. The first month pays no switch: the engine's own entry cost is already in it (S311, the audit's D3, approved 24 Dec 2026 before December was struck; it read December from an assumed 100%, 15 bps) |
 | Ledger (written from its first freeze, January 2027) | `data/track_record_shadow_high90.json` | `data/track_record_shadow_breadth_long.json`; each month holds the engine's month (`strategy`, so ledger parity is the engine's) and `overlay` (breadth, exposure, the overlay's return) |
 | First month | December 2026: the book signalled at the 30 Nov close | the same |
 | Frozen by | `monthly_track_record.yml`, "Freeze the near-high and breadth shadow records" (`update_track_record.py --shadow high90` / `breadth_long`); a failure only warns | |

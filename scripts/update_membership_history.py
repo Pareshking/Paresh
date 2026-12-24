@@ -243,6 +243,17 @@ def with_notices(key, path, observed, ledger):
     return changed
 
 
+def same_day(event, added, removed) -> bool:
+    """Fold a later run's change into the event the same day already has, as the net change of the day; False when
+    nothing is left of it. A stock missing from the first run's list and back in the second's (or the other way) did
+    not move: the union of the two runs held it in both `added` and `removed`, which members_on reads as out on a day
+    both lists had it (S311, audit U06-05)."""
+    was_in, was_out = set(event.get("added", [])), set(event.get("removed", []))
+    event["added"] = sorted((was_in - set(removed)) | (set(added) - was_out))
+    event["removed"] = sorted((was_out - set(added)) | (set(removed) - was_in))
+    return bool(event["added"] or event["removed"])
+
+
 def record_dated(entry, observed, added, removed, notices):
     """Record tonight's change of a notice-followed index, each name on the day its notice took effect when that is
     earlier than tonight and after anything the history already records for it (a change NSE's file carried late is
@@ -265,8 +276,8 @@ def record_dated(entry, observed, added, removed, notices):
     for day, delta in by_day.items():
         same = next((e for e in events if e.get("date") == day), None)
         if same:
-            same["added"] = sorted(set(same.get("added", [])) | set(delta["added"]))
-            same["removed"] = sorted(set(same.get("removed", [])) | set(delta["removed"]))
+            if not same_day(same, delta["added"], delta["removed"]):
+                events.remove(same)
         else:
             events.append({"date": day, "added": sorted(delta["added"]), "removed": sorted(delta["removed"])})
     events.sort(key=lambda e: e["date"])
@@ -334,8 +345,8 @@ def main():
         elif added or removed:
             events = entry.setdefault("changes", [])
             if events and events[-1].get("date") == observed:
-                events[-1]["added"] = sorted(set(events[-1].get("added", [])) | set(added))
-                events[-1]["removed"] = sorted(set(events[-1].get("removed", [])) | set(removed))
+                if not same_day(events[-1], added, removed):
+                    events.pop()
             else:
                 events.append({"date": observed, "added": added, "removed": removed})
         changes[key] = {"added": added, "removed": removed}

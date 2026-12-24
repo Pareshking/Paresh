@@ -15,7 +15,8 @@ groups in the "Industry" column of NSE's index lists), its "Broad Industry" NSE'
 its "Industry" NSE's basic industry.
 
 Who is asked: the Nifty Total Market (750), the Nifty 1000, the > ₹2,000 Cr list
-(data/indices/ind_nanocap_list.csv) and every symbol in data/nse_tv_classification.csv.
+(data/indices/ind_nanocap_list.csv) and every symbol in data/nse_tv_classification.csv; each night the lists'
+stocks with no row and, after them, the stocks due on the next Ultra Nano list (--lists-missing --with-band).
 Writes data/reference/nse_classification.csv (Symbol, Macro, Sector, Industry,
 Basic_Industry, Source, Checked), sorted by symbol. Read by the Screener's search, Sectors' grouping
 (S226) and the Screener's Sector column on
@@ -63,6 +64,7 @@ LISTS = {
     "1000": os.path.join(ROOT, "data", "indices", "ind_nifty1000_list.csv"),
     "nano": os.path.join(ROOT, "data", "indices", "ind_nanocap_list.csv"),
 }
+BAND_FILE = os.path.join(ROOT, "data", "indices", "ind_ultra_nano_band.csv")
 TV_FILE = os.path.join(ROOT, "data", "nse_tv_classification.csv")
 IDS_FILE = os.path.join(ROOT, "data", "screener_company_ids.json")
 
@@ -175,6 +177,14 @@ def list_symbols(lists: dict[str, str] = LISTS) -> dict[str, str]:
     for listed, rec in aliases.items():
         names.setdefault(str(rec["new_symbol"]).upper(), names.get(listed, ""))
     return names
+
+
+def band_eligible(path: str = BAND_FILE) -> set[str]:
+    """The stocks the next Ultra Nano list would hold on the latest close (scripts/build_ultra_nano_band.py)."""
+    if not os.path.exists(path):
+        return set()
+    band = pd.read_csv(path)
+    return set(band.loc[band["State"] == "eligible", "Symbol"].dropna().astype(str).str.strip().str.upper())
 
 
 def load(path: str = OUT) -> pd.DataFrame:
@@ -347,7 +357,7 @@ def print_comparison(result: dict[str, dict]) -> None:
 
 
 def run(symbols: list[str], names: dict[str, str], existing: pd.DataFrame, get=requests.get,
-        pause: float = 1.0, today: date | None = None, path: str = OUT, save_every: int = 100,
+        pause: float = 1.0, today: date | None = None, path: str = OUT, save_every: int = 10,
         ids: dict[str, str] | None = None) -> tuple[pd.DataFrame, int, list[str], bool]:
     """(file, rows found, symbols not found, blocked). Saves every `save_every` stocks, so a stop keeps the work."""
     ids = load_ids() if ids is None else ids
@@ -381,6 +391,8 @@ def main(argv=None) -> int:
     ap.add_argument("--symbols", nargs="+", help="ask about these symbols only")
     ap.add_argument("--lists-missing", action="store_true",
                     help="ask only the lists' stocks with no row (nightly, so a joiner has its sector by the signal)")
+    ap.add_argument("--with-band", action="store_true",
+                    help="with --lists-missing: after them, the stocks the next Ultra Nano list would hold (S311)")
     ap.add_argument("--max-age-days", type=int, default=MAX_AGE_DAYS)
     ap.add_argument("--limit", type=int, default=0, help="ask at most this many (missing first, then oldest)")
     ap.add_argument("--pause", type=float, default=1.0)
@@ -397,10 +409,12 @@ def main(argv=None) -> int:
     elif args.lists_missing:
         names = list_symbols()
         on_file = set(existing["Symbol"])
-        todo = sorted(s for s in names if s not in on_file)[:args.limit or None]
+        band = band_eligible() - set(names) if args.with_band else set()
+        todo = (sorted(set(names) - on_file) + sorted(band - on_file))[:args.limit or None]
     else:
         todo = due(existing, names, date.today(), args.max_age_days, everything=args.all, limit=args.limit)
-    print(f"{len(names)} symbols listed, {len(existing)} on file, {len(todo)} to ask.")
+    print(f"{len(names)} symbols listed, {len(existing)} on file, {len(todo)} to ask"
+          + (f" ({len([s for s in todo if s not in names])} for the next Ultra Nano list)." if args.with_band else "."))
     frame, found, missed, blocked = run(todo, names, existing, pause=args.pause)
     print(f"{found} found, {len(missed)} not found; {len(frame)} rows on file.")
     if missed:

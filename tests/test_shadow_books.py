@@ -116,6 +116,35 @@ def test_the_overlay_sits_beside_the_engines_month():
     assert mod.add_overlay(ledger, ["2026-12"], SHADOWS["high90"], curve, px, members) == []
 
 
+def test_the_first_overlay_month_pays_no_switch_and_later_ones_do(monkeypatch):
+    """S311 D3: the record's first month left a 100% book it never held (15 bps at 50% invested)."""
+    mod = _updater()
+    idx = pd.bdate_range("2026-01-01", "2027-02-26")
+    px = pd.DataFrame({"A": 1.0}, index=idx)
+    curve = pd.Series(np.linspace(100, 130, len(idx)), index=idx)
+    book, (threshold, low) = SHADOWS["breadth_long"], SHADOWS["breadth_long"].breadth_rule
+    month = lambda: {"strategy": 0.05, "benchmark": 0.01, "alpha": 0.04}   # noqa: E731
+    dec, jan = pd.Period("2026-12", "M"), pd.Period("2027-01", "M")
+
+    monkeypatch.setattr(mod, "breadth_on", lambda *a: threshold - 0.1)      # weak breadth: `low` invested
+    ledger = {"months": {"2026-12": month()}}
+    mod.add_overlay(ledger, ["2026-12"], book, curve, px, None)
+    first = ledger["months"]["2026-12"]["overlay"]
+    assert first["exposure"] == low
+    assert first["strategy"] == round(overlay_month(curve, dec, low, low), 6)
+    assert first["strategy"] > overlay_month(curve, dec, low, 1.0)
+
+    monkeypatch.setattr(mod, "breadth_on", lambda *a: threshold + 0.1)      # breadth back: the switch is paid
+    ledger["months"]["2027-01"] = month()
+    mod.add_overlay(ledger, ["2027-01"], book, curve, px, None)
+    assert ledger["months"]["2027-01"]["overlay"]["strategy"] == round(overlay_month(curve, jan, 1.0, low), 6)
+
+    gap = {"months": {"2026-11": {**month(), "overlay": {"exposure": low}}, "2027-01": month()}}
+    monkeypatch.setattr(mod, "breadth_on", lambda *a: threshold - 0.1)
+    mod.add_overlay(gap, ["2027-01"], book, curve, px, None)                # a month without an overlay between
+    assert gap["months"]["2027-01"]["overlay"]["strategy"] == round(overlay_month(curve, jan, low, 1.0), 6)
+
+
 def test_the_monthly_job_freezes_both_books_after_the_live_records():
     wf = yaml.safe_load((ROOT / ".github/workflows/monthly_track_record.yml").read_text(encoding="utf-8"))
     steps = next(iter(wf["jobs"].values()))["steps"]

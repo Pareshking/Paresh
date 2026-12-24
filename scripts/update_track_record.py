@@ -112,8 +112,12 @@ def add_overlay(ledger: dict, added: list[str], book, curve: pd.Series, closes: 
         if signal_day is None or signal_day not in closes.index:
             continue
         breadth = breadth_on(closes, breadth_membership, signal_day)
-        prev = months.get(str(period - 1), {}).get("overlay", {}).get("exposure", 1.0)
         exposure = 1.0 if breadth is None or breadth > threshold else low
+        # The record's first month switches from nothing: the engine's own entry cost is in the curve already, so a
+        # book that starts at 50% paid 15 bps for leaving a 100% it never held (S311, the audit's D3, approved
+        # 24 Dec 2026, before December was struck). A later month whose previous one has no overlay still pays from 100%.
+        first = not any(m.get("overlay") for k, m in months.items() if pd.Period(k, freq="M") < period)
+        prev = months.get(str(period - 1), {}).get("overlay", {}).get("exposure", exposure if first else 1.0)
         ret = overlay_month(curve, period, exposure, prev)
         months[key]["overlay"] = {
             "rule": f"{low:.0%} invested when breadth <= {threshold:.0%}",

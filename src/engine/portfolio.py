@@ -150,22 +150,30 @@ def apply_caps(
     # zero or unusable volatility) must not be revived by the deficit
     # redistribution below. Handing 5% of the book to a name with no usable
     # return data is not a cap projection, it is a different portfolio.
-    excluded = w <= 0
+    #
+    # The projection runs on arrays (S311, audit U02-07: label indexing of 20-row Series was a tenth of a Backtest run).
+    # The same operations in the same order, so the same bits: tests/test_s311_engine.py holds it to the Series version.
+    index, name, attrs = w.index, w.name, dict(w.attrs)
+    place = {sym: i for i, sym in enumerate(index)}
+    groups = [np.array([place[s] for s in syms]) for syms in sec_groups.values()]
+    v = w.to_numpy(dtype=float, copy=True)
+    excluded = v <= 0
+    any_excluded = bool(excluded.any())
 
     for _ in range(200):
         # 1. Clip to the individual cap.
-        w = w.clip(upper=eff_stock_cap)
+        v = np.minimum(v, eff_stock_cap)
 
         # 2. Scale each over-weight sector down to its cap. Scaling DOWN can
         #    never breach the stock cap, so this leaves step 1 intact.
-        for syms in sec_groups.values():
-            total = float(w[syms].sum())
+        for at in groups:
+            total = float(v[at].sum())
             if total > eff_sector_cap:
-                w[syms] *= eff_sector_cap / total
+                v[at] *= eff_sector_cap / total
 
-        total = float(w.sum())
+        total = float(v.sum())
         if total > 1.0 + 1e-12:
-            w /= total          # pure down-scale: still inside both caps
+            v /= total          # pure down-scale: still inside both caps
             continue
         deficit = 1.0 - total
         if deficit <= 1e-12:
@@ -174,22 +182,22 @@ def apply_caps(
         # 3. Hand the deficit to headroom, never to everyone. A name can take
         #    at most (stock cap - its weight), and a sector's names can take at
         #    most (sector cap - the sector's weight) between them.
-        room = (eff_stock_cap - w).clip(lower=0.0)
+        room = np.maximum(eff_stock_cap - v, 0.0)
         # Keep the scheme's own exclusions, unless honouring them leaves nowhere
         # to put the remaining capital.
-        if excluded.any() and float(room[~excluded].sum()) > deficit:
+        if any_excluded and float(room[~excluded].sum()) > deficit:
             room[excluded] = 0.0
-        for syms in sec_groups.values():
-            sector_room = eff_sector_cap - float(w[syms].sum())
-            wanted = float(room[syms].sum())
+        for at in groups:
+            sector_room = eff_sector_cap - float(v[at].sum())
+            wanted = float(room[at].sum())
             if sector_room <= 0:
-                room[syms] = 0.0
+                room[at] = 0.0
             elif wanted > sector_room:
-                room[syms] *= sector_room / wanted
+                room[at] *= sector_room / wanted
         available = float(room.sum())
         if available <= 1e-15:
             break               # caps jointly leave nowhere to put the rest
-        w = w + room * min(1.0, deficit / available)
+        v = v + room * min(1.0, deficit / available)
     else:
         # The loop ran all 200 iterations without converging or concluding that
         # the caps leave nowhere to put the capital. Every exit above is a
@@ -201,18 +209,23 @@ def apply_caps(
             "for %d names across %d sectors (residual deficit %.3e); the "
             "returned weights are the last iterate and may not satisfy the "
             "stock %.2f%% / sector %.2f%% caps exactly.",
-            n, num_sec, abs(1.0 - float(w.sum())),
+            n, num_sec, abs(1.0 - float(v.sum())),
             eff_stock_cap * 100, eff_sector_cap * 100,
         )
 
-    total = float(w.sum())
+    total = float(v.sum())
     if hard:
         # Never scale UP: that is how a clipped name goes back through its cap.
-        out = w / total if total > 1.0 else w.copy()
         if total <= 0:
-            out = pd.Series(min(1.0 / n, eff_stock_cap), index=w.index)
+            v, name, attrs = np.full(n, min(1.0 / n, eff_stock_cap)), None, {}
+        elif total > 1.0:
+            v = v / total
+    elif total > 0:
+        v = v / total
     else:
-        out = w / total if total > 0 else pd.Series(1.0 / n, index=w.index)
+        v, name, attrs = np.full(n, 1.0 / n), None, {}
+    out = pd.Series(v, index=index, name=name)
+    out.attrs = attrs
     out.attrs["cash"] = max(0.0, 1.0 - float(out.sum()))
     # What was ACTUALLY enforced, so a caller showing "Cap: 30%" can show the
     # relaxation instead of the number the user typed.

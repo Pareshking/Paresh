@@ -296,14 +296,18 @@ def plan_dataset(archive: R2Archive, dataset: str, root: str,
             pointers[as_of] = key
 
     dates = sorted(set(pointers) | set(manifests))
-    if keep_all:
-        keep = set(dates)
-    elif keep_latest is not None:
-        keep = keep_dates(dates, keep_latest, month_ends=False)
-    elif dataset in KEEP_LATEST_ONLY:
-        keep = keep_dates(dates, KEEP_LATEST_ONLY[dataset], month_ends=False)
-    else:
-        keep = keep_dates(dates, RETAINED_KEEP_DAILY.get(dataset, KEEP_DAILY))
+
+    def rule(of: list[str]) -> set[str]:
+        if keep_latest is not None:
+            return keep_dates(of, keep_latest, month_ends=False)
+        if dataset in KEEP_LATEST_ONLY:
+            return keep_dates(of, KEEP_LATEST_ONLY[dataset], month_ends=False)
+        return keep_dates(of, RETAINED_KEEP_DAILY.get(dataset, KEEP_DAILY))
+
+    # The rule over every date, and over the dates a reader can resolve (a date with no current.json is passed over by
+    # resolve_current): two publishes stopped before their pointer were the newest two dates, so both were kept and
+    # every date with a pointer went (S311, audit U07-06). A date being published now has no pointer yet and stays.
+    keep = set(dates) if keep_all else rule(dates) | rule(sorted(pointers))
     keep |= PINNED_DATES.get(dataset, frozenset()) & set(dates)
     drop = [d for d in dates if d not in keep]
     plan = DatasetPlan(dataset, dates, sorted(keep), drop)

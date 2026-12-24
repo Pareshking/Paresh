@@ -45,6 +45,7 @@ from src.core.config import (  # noqa: E402
 from src.core.market_time import ist_now, session_is_downloadable  # noqa: E402
 from src.loaders import screener_loader as sl  # noqa: E402
 from src.loaders.indices_loader import fetch_indices_data  # noqa: E402
+from src.loaders.screener_walk import cut_short_session, mark_cut_short  # noqa: E402
 
 
 def _drop_unsettled(frame: pd.DataFrame, now=None) -> tuple[pd.DataFrame, list[str]]:
@@ -493,6 +494,20 @@ def _record_deep_check(today: date | None = None, path: str = SCREENER_DEEP_CHEC
         json.dump({"last": (today or date.today()).isoformat()}, fh)
 
 
+def unfinished_session(cut_short: bool, stored: pd.DataFrame, merged: pd.DataFrame, before: date | None) -> date | None:
+    """The session this walk leaves partly fetched, or None (S311, audit U04-03).
+
+    Its newest session, when Screener stopped the walk before the ranked lists were done and that session is new to
+    the store, or was already left unfinished by the walk `before`. A walk cut short on a day with no new session (a
+    weekend, or a run before the 22:30 IST settle) loses nothing the store did not already hold."""
+    if not cut_short or merged.empty:
+        return None
+    newest = pd.Timestamp(merged.index.max())
+    if stored.empty or newest > pd.Timestamp(stored.index.max()) or before == newest.date():
+        return newest.date()
+    return None
+
+
 def run() -> int:
     started = datetime.now()
     # Today's close is judged settled or not at the walk's start, on India's clock (S310, audit U04-05): runners
@@ -521,6 +536,9 @@ def run() -> int:
     if new_current:
         print(f"  FORCED Screener historical acquisition: {new_current}")
     print(f"Exited current symbols (history retained, no further acquisition): {len(exited)}")
+
+    # The session a walk before this one left unfinished, if the store still says so (S311); read before any write.
+    unfinished = cut_short_session(sl.SCREENER_PRICES_FILE)
 
     ids = sl.load_ids()
     print(f"Known company ids: {len(ids)} (the rest resolve on first sight)")
@@ -599,6 +617,8 @@ def run() -> int:
               f"{len(extra_unresolved)} not served: {extra_unresolved[:20]}")
     elif extras:
         print("Extra universe skipped: the site asked us to stop during the 750.")
+    # The ranked lists only: the band after them is best effort (S311).
+    cut_short = _site_stopped()
     frame = _concat_fresh(forced, frame_regular, frame_extra)
     unresolved = forced_unresolved + unresolved
     sl.save_ids(ids)
@@ -642,6 +662,13 @@ def run() -> int:
     except Exception as exc:   # best effort: the night's prices are already stored
         print(f"::warning::Ultra Nano band collection failed ({type(exc).__name__}: {exc}); "
               "the night's prices were stored before it, and each write replaces the store whole.")
+
+    # After the last write of the store, as each write drops the record (S311, audit U04-03).
+    session = unfinished_session(cut_short, stored, merged, unfinished)
+    if session is not None:
+        mark_cut_short(sl.SCREENER_PRICES_FILE, session)
+        print(f"::warning::Screener stopped the walk partway: the store holds {session} for part of the ranked lists "
+              "only. What arrived is kept; the catch-up walks again, at most twice a session.")
 
     # Final universe-vs-store gate. Publication must never proceed with a
     # current tradable symbol absent from the merged Screener history.

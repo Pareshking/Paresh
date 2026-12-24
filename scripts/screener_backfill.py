@@ -232,6 +232,10 @@ def main() -> int:
                                           sort_keys=True))
         return 0
 
+    # A walk Screener cut short is recorded in the file, and the write below drops it: carry it over (S311).
+    from src.loaders.screener_walk import cut_short_session, mark_cut_short
+    cut = cut_short_session(args.store if os.path.exists(args.store) else args.source_file or args.store)
+
     if not os.path.exists(args.store):
         # No store at all (the Actions cache expired or was never written):
         # the source is the whole of what we know.
@@ -251,6 +255,8 @@ def main() -> int:
         return 0
     os.makedirs(os.path.dirname(args.store) or ".", exist_ok=True)
     store_frame.to_parquet(args.store, compression="zstd")
+    if cut is not None:
+        mark_cut_short(args.store, cut)
     print(f"WRITTEN {args.store}")
     return 0
 
