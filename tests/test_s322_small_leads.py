@@ -25,3 +25,22 @@ def test_g9_the_heading_row_of_nses_symbol_changes_is_not_a_change(tmp_path):
     sync = _script("sync_nse_reference")
     rows = sync.parse_csv(_SYMBOLCHANGE, sync.HEADERLESS["symbolchange.csv"])
     assert [r["old_symbol"] for r in rows] == ["ACME"]
+
+
+def test_g1_a_month_ending_on_a_weekend_counts_from_its_last_session():
+    import pandas as pd
+
+    from src.engine import market_questions as mq
+
+    days = pd.bdate_range("2026-01-01", "2027-01-29")     # 30-31 Jan 2027 is a weekend
+    close = pd.Series(100.0, index=days)
+    close[close.index >= "2027-01-01"] = 200.0            # January stands far above the ten months
+    friday = pd.Timestamp("2027-01-29")
+    assert mq.last_month_end(close, friday) == friday
+    assert mq.ten_month_gap(close, friday) == mq.ten_month_today(close, friday)
+    assert mq.ten_month_gap(close, friday) > 50
+    # A session still to come in the month, or a benchmark a day behind: December's reading.
+    for at in ("2027-01-28", "2027-01-29"):
+        behind = close.loc[:"2027-01-28"]
+        assert mq.last_month_end(behind, pd.Timestamp(at)) == pd.Timestamp("2026-12-31")
+        assert mq.ten_month_gap(behind, pd.Timestamp(at)) == 0

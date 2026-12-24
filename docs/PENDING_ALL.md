@@ -104,7 +104,7 @@ Checked in the code on 24 Dec; none changes a rank, a price or the record. One r
 
 | # | Lead | From |
 |---|---|---|
-| G1 | On a month's last session before a weekend, the 10-month reading still shows the month before until the next session (29 Jan 2027 is the next case) | 23 Dec, U06 |
+| ~~G1~~ | On a month's last session before a weekend, the 10-month reading still shows the month before until the next session (29 Jan 2027 is the next case). **Fixed: the month counts once NSE has no session left in it.** | 23 Dec, U06 |
 | G2 | If NSE restated one index's close by more than a paisa, the index job would refuse the whole night, every night. Never seen | 23 Dec, U06 |
 | G3 | After an index-history freeze, a newer app pack over an older checkout could hide those sessions on Indices until the pull. Not run | 23 Dec, U11 |
 | G4 | A benchmark row from Screener is accepted from 16:00 IST, not 22:30; only a hand run could meet it | 23 Dec, U07 |
