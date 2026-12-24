@@ -19,9 +19,11 @@
 // One secret: GITHUB_TOKEN, a fine-grained token for this repository only, Actions read and write
 // (cloudflare/clock/README.md). The Worker answers no web request: only its schedule starts it.
 
-export const REPO = "pareshking/paresh";
-export const WORKFLOW = "screener_catchup.yml";
-export const NIGHT_HOUR_UTC = 20;
+// Not exported: Cloudflare reads every export of this file as an entry point and refuses to start a Worker that
+// exports a text or a number ("Incorrect type for map entry", found 24 Dec 2026 before the first deploy).
+const REPO = "pareshking/paresh";
+const WORKFLOW = "screener_catchup.yml";
+const NIGHT_HOUR_UTC = 20;
 const ATTEMPTS = 4;
 // A refusal that asking again will not change: a bad or expired token, no such workflow, inputs it does not take.
 const FINAL = new Set([401, 404, 422]);

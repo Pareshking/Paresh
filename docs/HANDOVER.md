@@ -81,7 +81,8 @@ archived handover, same number.
 
 **Before the January freeze**
 
-- **9. S307, deploy the outside clock** (about 10 minutes; `cloudflare/clock/README.md`): a fine-grained GitHub token for this
+- **9. S307, deploy the outside clock** (about 10 minutes, free; `cloudflare/clock/README.md`; use the file as of 24 Dec, the one before
+  would not start on Cloudflare): a fine-grained GitHub token for this
   repository only, Actions read and write, pasted only into Cloudflare as the Worker secret `GITHUB_TOKEN`; the code from
   `cloudflare/clock/worker.mjs`; its three Cron Triggers. The first weekday at 22:37 IST is the test.
 

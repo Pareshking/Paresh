@@ -50,7 +50,7 @@ def _crons():
 
 
 def _const(name):
-    m = re.search(rf'export const {name} = ("?)([^";]+)\1;', WORKER.read_text(encoding="utf-8"))
+    m = re.search(rf'^const {name} = ("?)([^";]+)\1;', WORKER.read_text(encoding="utf-8"), re.M)
     assert m, name
     return m.group(2)
 
@@ -159,6 +159,17 @@ def test_the_worker_asks_once_retries_a_passing_fault_and_stops_on_a_refusal():
     assert out["down"]["res"]["detail"].startswith("network:")
     assert out["web"] == 404, "a visit to the Worker's address must start nothing"
     assert len(out["noToken"]) == 1 and "GITHUB_TOKEN" in out["noToken"][0]
+
+
+@needs_node
+def test_cloudflare_can_start_the_worker():
+    """Cloudflare reads each export of the entry file as an entry point: a function or an object of handlers. An
+    exported text or number stops the Worker from starting ("Incorrect type for map entry 'NIGHT_HOUR_UTC': the
+    provided value is not of type 'function or ExportedHandler'": workerd, 24 Dec 2026), which Node does not mind."""
+    kinds = _node("import * as w from './cloudflare/clock/worker.mjs';"
+                  "console.log(JSON.stringify(Object.fromEntries(Object.entries(w).map(([k, v]) => [k, typeof v]))))")
+    assert kinds.pop("default") == "object"
+    assert kinds and set(kinds.values()) == {"function"}, kinds
 
 
 # ── What a run the clock starts is, to the catch-up and the alerts ────────────
