@@ -20,7 +20,7 @@
       "title": "Exclusion of IGL Spirits Ltd. w.e.f. November 16, 2026",
       "url": "https://www.niftyindices.com/Press_Release/ind_prs12112026_1.pdf",
       "sha256": "001da35d9f3fe8d18bdefcbb040da65cc06e8e75ce24e48bc1df3aa14839f090",
-      "effective": "2026-09-02",
+      "effective": "2026-11-16",
       "mentions": false,
       "included": [],
       "excluded": []
@@ -31,7 +31,7 @@
       "title": "Exclusion of Ennature Bio Pharma Ltd. w.e.f. November 17, 2026",
       "url": "https://www.niftyindices.com/Press_Release/ind_prs13112026.pdf",
       "sha256": "fbc852d27041b5fa7f84e309630ded92e3c134af893ad0db852ec3155e2ef835",
-      "effective": "2026-09-02",
+      "effective": "2026-11-17",
       "mentions": false,
       "included": [],
       "excluded": []
@@ -141,7 +141,7 @@
       "title": "Exclusion of HEG Ltd. (formerly known as HEG Graphite Ltd.) w.e.f. December 07, 2026",
       "url": "https://www.niftyindices.com/Press_Release/ind_prs03122026.pdf",
       "sha256": "a27e7bd65117500ab2f0fd7fc6487a5711c09b5a880a61e64208065b6e6298ad",
-      "effective": "2026-09-07",
+      "effective": "2026-12-07",
       "mentions": false,
       "included": [],
       "excluded": []
@@ -179,7 +179,7 @@
       "title": "Maturity of Nifty Fixed Income indices w.e.f. December 31, 2026",
       "url": "https://www.niftyindices.com/Press_Release/ind_prs07122026.pdf",
       "sha256": "8f19f1eb071ea261e409b18dc29719b2a93a21e9d04a49eba1fb35a925a9ccc4",
-      "effective": null,
+      "effective": "2026-12-31",
       "mentions": false,
       "included": [],
       "excluded": []
@@ -235,9 +235,14 @@
       "url": "https://www.niftyindices.com/Press_Release/ind_prs11122026.pdf",
       "sha256": "f141d7ebf8c253c9d20029e583b0ab22928ffbc482166abe6409d6747480e222",
       "effective": "2026-12-31",
-      "mentions": false,
-      "included": [],
-      "excluded": []
+      "mentions": true,
+      "included": [
+        "MILKYMIST"
+      ],
+      "excluded": [
+        "INDIAGLYCO"
+      ],
+      "kind": "table"
     },
     {
       "issued": "2026-12-11",
@@ -337,6 +342,40 @@
       "mentions": false,
       "included": [],
       "excluded": []
+    },
+    {
+      "issued": "2026-12-22",
+      "notice": "ind_prs22122026.pdf",
+      "title": "Changes in Nifty Fixed Income indices w.e.f. December 28, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs22122026.pdf",
+      "sha256": "bd4e53476eba2a09084245cc2fd541bdaac3b666c868fa0f4c57d6dc8c24a0aa",
+      "effective": "2026-12-28",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-12-23",
+      "notice": "ind_prs23122026.pdf",
+      "title": "Changes in Nifty Fixed Income indices w.e.f. December 31, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs23122026.pdf",
+      "sha256": "04b073bdf89e8b444d92840f5b1dc8a0ebefb835275ff7b247f858e216b58ac7",
+      "effective": "2026-12-31",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-12-23",
+      "notice": "ind_prs23122026_1.pdf",
+      "title": "Replacements in indices w.e.f. December 31, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs23122026_1.pdf",
+      "sha256": "9555e8b3113ebe5c17e31fc677b37d401511587391e412c8843b4f1eeaddb7cd",
+      "effective": "2026-12-31",
+      "mentions": false,
+      "included": [],
+      "excluded": []
     }
-  ]
+  ],
+  "parser": 3
 }
