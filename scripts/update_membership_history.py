@@ -1,7 +1,7 @@
 """Refresh point-in-time membership history from synchronized NSE CSVs.
 
-An index whose update would remove, or add, more of it than its bound (MAX_REMOVED_SHARE) is not recorded that night
-(S264 C07-037; additions S295). For that index the script
+An index whose list breaks NSE's own size or sum rules (src/engine/index_rules.py; S295, owner 24 Dec 2026) is not
+recorded that night. How many names a list changes does not matter. For that index the script
 - prints a `::error::` line and records the other indices; it exits 0, and says it again as one `::warning::`
   line with each index's counts, the line the green-run alert (scripts/alert_green_scan.py) puts on its issue;
 - puts back the list the last commit holds, so today's ranking reads the same list as the history;
@@ -13,12 +13,11 @@ data/reference/membership_accepted.json, under "accepted":
     {"index": "nifty_500", "added": [...], "removed": [...], "notice": "<NSE notice URL>",
      "quote": "<the notice's words>", "accepted_by": "<who, date>"}
 `added` and `removed` are copied from the history's `held_back` entry. The next night whose change is exactly that
-one records it over the bound."""
+one records it although it breaks a rule."""
 from __future__ import annotations
 import csv
 import io
 import json
-import math
 import os
 import subprocess
 from pathlib import Path
@@ -27,7 +26,8 @@ from src.core.config import INDICES_LOCAL, RECORDED_INDICES_LOCAL
 from src.core.tickers import is_tradeable_symbol
 # The module's own symbol cleaning and India's date, not a second copy of each (S264 C01-021).
 from src.core.membership_history import _clean as clean, india_today, load_history, save_history
-from src.engine import index_notices, nifty1000_backfill
+from src.engine import index_notices, index_rules, nifty1000_backfill
+from src.loaders.nse_identity import symbol_changes
 
 ROOT = Path(__file__).resolve().parents[1]
 ACCEPTED_FILE = ROOT / "data" / "reference" / "membership_accepted.json"
@@ -50,70 +50,6 @@ BACKFILL = {"nifty_1000": nifty1000_backfill.reconstruct}
 # company until it is excluded), so a different count is a warning naming the names, not a failure; the notices
 # check (scripts/nifty1000_notices.py) says whether an NSE notice names each one.
 SIZES = {"nifty_1000": 1000}
-
-# The most of an index one night's update may remove (S264 C07-037). Every list download is refused below 90% of
-# the file it replaces, but a list that is the wrong one, or whose symbols changed form, can be full length and still
-# share few names with the record; recorded as it is, it becomes a mass exit today and a mass entry tomorrow.
-# Measured on data/membership_history.json (4 Dec 2026), the most NSE has removed from each index on one date, all
-# on review or launch dates named in NSE's notices:
-#   nifty_50             4 of 51  (7.8%)  29 Sep 2017 (ind_prs28082017.pdf)
-#   nifty_next_50       16 of 50 (32.0%)   1 Apr 2016 (ind_prs22022016_2.pdf); at most 7 (14%) on any date since
-#   nifty_midcap_150    18 of 150 (12.0%) 30 Sep 2021 and 30 Sep 2024
-#   nifty_smallcap_250  39 of 250 (15.6%) 31 Mar 2022 (40, 16.0%, over any 10 days)
-#   nifty_microcap_250  70 of 250 (28.0%) 28 Mar 2024 (ind_prs19032024.pdf)
-#   nifty_total_market  59 of 750  (7.9%) 30 Mar 2026 (ind_prs23022026.pdf)
-#   nifty_500           75 of 500 (15.0%)  1 Apr 2016, the March 2016 review (recorded nightly from 8 Dec 2026, S290)
-# Each bound is twice that share, rounded up to a whole 5%, and never under 20%: a few missed nights can fold a
-# review and an amalgamation exclusion into one update, and a review's size varies (the Microcap 250's last five:
-# 55 to 70), so the margin is wide; a list that is mostly not the record's is still refused. The Nifty 1000 has no
-# history yet (first list 22 Nov 2026): it takes the floor, as the Total Market's churn at its 750th name is about
-# what the 1000's is at its 1000th (an estimate, not measured). An index not named here takes the floor too.
-# The Nifty 500 takes the rule's 30% (150 of 500). It was 10% on 8-9 Dec 2026, a misreading of the owner's 8 Dec
-# "We should have 10% limit": the owner said on 9 Dec that the 10% is the share of the selected system with no price
-# history, shown at the top of every page (S296), and that a bound on index changes "can't be defined" in numbers.
-# The same share bounds the names one night adds (S295): a wider list served under an index's name (the Total
-# Market's 750 as the Nifty 500) holds every member, removes none and would be recorded as a mass entry. Every
-# change on file adds about as many as it removes (largest, the Nifty 500 on 1 Apr 2016: +76 / -75).
-MAX_REMOVED_SHARE = {
-    "nifty_50": 0.20,
-    "nifty_next_50": 0.65,
-    "nifty_midcap_150": 0.25,
-    "nifty_smallcap_250": 0.35,
-    "nifty_microcap_250": 0.60,
-    "nifty_total_market": 0.20,
-    "nifty_500": 0.30,
-}
-DEFAULT_MAX_REMOVED_SHARE = 0.20
-
-
-def _bound(key, previous):
-    """The index's bound as (share, names): the share of the members before the update, rounded up to a whole name."""
-    share = MAX_REMOVED_SHARE.get(key, DEFAULT_MAX_REMOVED_SHARE)
-    return share, math.ceil(share * len(previous))
-
-
-def _refusal(key, previous, count, verb, share, limit):
-    return (f"::error::{key}: today's list would {verb} {count} of its {len(previous)} recorded members "
-            f"({count / len(previous):.1%}), more than its bound of {share:.0%} ({limit} names; MAX_REMOVED_SHARE in "
-            f"scripts/update_membership_history.py). Nothing was recorded for {key} tonight; the other indices were. "
-            "Compare the downloaded list in data/indices/ with NSE's notices before recording it.")
-
-
-def removal_refused(key, previous, removed):
-    """The `::error::` message when removing `removed` from `previous` is more than the index's bound, else None."""
-    share, limit = _bound(key, previous)
-    if not previous or len(removed) <= limit:
-        return None
-    return _refusal(key, previous, len(removed), "remove", share, limit)
-
-
-def addition_refused(key, previous, added):
-    """The `::error::` message when adding `added` to `previous` is more than the index's bound, else None (S295)."""
-    share, limit = _bound(key, previous)
-    if not previous or len(added) <= limit:
-        return None
-    return _refusal(key, previous, len(added), "add", share, limit)
-
 
 def accepted_change(key, added, removed):
     """The entry of data/reference/membership_accepted.json that names exactly this change for `key`, else None."""
@@ -284,6 +220,37 @@ def record_dated(entry, observed, added, removed, notices):
     return sorted(by_day)
 
 
+def members_of(entry) -> set[str]:
+    """The members an entry of the history holds now: its baseline with every change applied, in order."""
+    out = set(clean(entry.get("baseline", {}).get("symbols", [])))
+    for event in entry.get("changes", []):
+        out.update(clean(event.get("added", [])))
+        out.difference_update(clean(event.get("removed", [])))
+    return out
+
+
+def read_lists(observed) -> dict[str, tuple[list[str], list]]:
+    """{index name: (its symbols cleaned, its symbol column as served)} for each list on disk, NSE's due notices
+    applied first. An empty file is an empty list, which the size rule refuses."""
+    out = {}
+    for index_name, path in RECORDED.items():
+        if not os.path.exists(path):
+            continue
+        key = INDEX_KEYS[index_name]
+        if key in NOTICES:
+            with_notices(key, path, observed, NOTICES[key])
+        try:
+            frame = pd.read_csv(path)
+        except pd.errors.EmptyDataError:
+            out[index_name] = ([], [])
+            continue
+        frame.columns = [str(c).strip() for c in frame.columns]
+        sym_col = next((c for c in frame.columns if c.lower() in ("symbol", "ticker")), None)
+        if sym_col:
+            out[index_name] = (clean(frame[sym_col].tolist()), frame[sym_col].tolist())
+    return out
+
+
 def main():
     history = load_history()
     observed = india_today()
@@ -291,18 +258,23 @@ def main():
     refused = []
     held_before = history.get("held_back") or {}
     held = {}
-    for index_name, path in RECORDED.items():
-        if not os.path.exists(path):
-            continue
-        key = INDEX_KEYS[index_name]
-        if key in NOTICES:
-            with_notices(key, path, observed, NOTICES[key])
-        frame = pd.read_csv(path)
-        frame.columns = [str(c).strip() for c in frame.columns]
-        sym_col = next((c for c in frame.columns if c.lower() in ("symbol", "ticker")), None)
-        if not sym_col:
-            continue
-        current = clean(frame[sym_col].tolist())
+    # Every list is read before any is recorded: the sum rules read them together.
+    tonight = read_lists(observed)
+    previous_by = {key: members_of(entry) for key, entry in history["indices"].items()}
+    current_by = {INDEX_KEYS[name]: set(current) for name, (current, _listed) in tonight.items()}
+    accepted = {}
+    for key, names in current_by.items():
+        if key in previous_by:
+            entry = accepted_change(key, sorted(names - previous_by[key]), sorted(previous_by[key] - names))
+            if entry:
+                accepted[key] = entry
+    renames = dict(zip(*(symbol_changes()[c] for c in ("old", "new"))))
+    held_now = index_rules.judge(current_by, previous_by, renames=renames)
+    needed = [k for k in held_now if k in accepted]
+    if needed:
+        held_now = index_rules.judge(current_by, previous_by, renames=renames, accepted=set(accepted))
+    for index_name, (current, listed) in tonight.items():
+        path, key = RECORDED[index_name], INDEX_KEYS[index_name]
         entry = history["indices"].get(key)
         if entry is None and key in BACKFILL and "nifty_total_market" in history["indices"]:
             # First sight of an index the owner wants from an earlier date: rebuilt from that
@@ -314,25 +286,20 @@ def main():
             history["indices"][key] = {"baseline": {"date": observed, "symbols": current}, "changes": []}
             changes[key] = {"added": [], "removed": []}
             continue
-        previous = set(clean(entry.get("baseline", {}).get("symbols", [])))
-        for event in entry.get("changes", []):
-            previous.update(clean(event.get("added", [])))
-            previous.difference_update(clean(event.get("removed", [])))
+        previous = members_of(entry)
         added = sorted(set(current) - previous)
         removed = sorted(previous - set(current))
-        refusal = removal_refused(key, previous, removed) or addition_refused(key, previous, added)
-        accepted = accepted_change(key, added, removed) if refusal else None
-        if accepted:
-            print(f"[MEMBERSHIP] {key}: +{len(added)} -{len(removed)}, more than its bound, recorded as "
-                  f"data/reference/membership_accepted.json accepts it ({accepted['notice']}).")
-        elif refusal:
-            print(refusal)
+        if key in needed:
+            print(f"[MEMBERSHIP] {key}: +{len(added)} -{len(removed)} breaks NSE's rules, recorded as "
+                  f"data/reference/membership_accepted.json accepts it ({accepted[key]['notice']}).")
+        elif key in held_now:
+            print(f"::error::{key}: today's list breaks NSE's rules: {held_now[key]}. Nothing was recorded for {key} "
+                  "tonight. Compare the downloaded list in data/indices/ with NSE's notices before recording it.")
             print("::error::To record it once NSE's notice is checked, add the change from the history's "
                   "held_back entry to data/reference/membership_accepted.json with the notice "
                   "(how: scripts/update_membership_history.py, at the top).")
             refused.append(key)
-            share, limit = _bound(key, previous)
-            held[key] = {"index": index_name, "members": len(previous), "limit": limit,
+            held[key] = {"index": index_name, "members": len(previous), "why": held_now[key],
                          "first_refused": held_before.get(key, {}).get("first_refused", observed),
                          "last_checked": observed, "added": added, "removed": removed}
             put_back(key, path)
@@ -351,7 +318,7 @@ def main():
                 events.append({"date": observed, "added": added, "removed": removed})
         changes[key] = {"added": added, "removed": removed}
         if key in SIZES:
-            size_warning(key, history["indices"][key], frame[sym_col].tolist(), observed)
+            size_warning(key, history["indices"][key], listed, observed)
     # Tonight's held-back changes, {} once every index records: for the person who accepts one, and for the notice at the
     # top of every page once S296 is built.
     history["held_back"] = held
@@ -370,12 +337,13 @@ def main():
 
 
 def held_warning(held: dict) -> str:
-    """The one `::warning::` line for tonight's refused indices, with each one's counts, bound and first night."""
-    parts = [f"{k} +{len(h['added'])} -{len(h['removed'])} of {h['members']} (bound {h['limit']} names, held back "
-             f"since {h['first_refused']})" for k, h in held.items()]
-    return (f"::warning::Membership NOT recorded tonight for {'; '.join(parts)}: the update would add or remove more "
-            "than the index's bound. Check NSE's notice, then accept it in data/reference/membership_accepted.json "
+    """The one `::warning::` line for tonight's refused indices, with each one's counts, rule and first night."""
+    parts = [f"{k} +{len(h['added'])} -{len(h['removed'])} of {h['members']} ({h['why']}; held back since "
+             f"{h['first_refused']})" for k, h in held.items()]
+    return (f"::warning::Membership NOT recorded tonight for {'; '.join(parts)}: NSE's size or sum rules are not met. "
+            "Check NSE's notice, then accept it in data/reference/membership_accepted.json "
             "(scripts/update_membership_history.py, at the top).")
+
 
 def rebuild_nifty_1000() -> int:
     """`--rebuild-nifty-1000`: rebuild the reconstructed stretch by the rule in nifty1000_backfill (S196)."""
