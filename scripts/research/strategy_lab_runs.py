@@ -3,6 +3,7 @@ long-only investor could hold beside momentum (user, 24 Dec 2026). Read-only res
 
     python scripts/research/strategy_lab_runs.py DIR momentum nifty_500 [--share 0.04]
     python scripts/research/strategy_lab_runs.py DIR floors nifty_500     (buys only above a share of that day's market)
+    python scripts/research/strategy_lab_runs.py DIR comebacks nifty_500  (stocks that left the top and came back)
     python scripts/research/strategy_lab_runs.py DIR dips nifty_500
     python scripts/research/strategy_lab_runs.py DIR others            (needs nse_raw_pack.parquet for gold)
 
@@ -72,6 +73,67 @@ def lead(got: dict, a: str, b: str) -> str:
     x = (m[0] - m[1]).dropna()
     parts = {"all": x, "to 2017": x[x.index < "2018"], "from 2018": x[x.index >= "2018"]}
     return "; ".join(f"{k} {v.mean() * 1200:+.1f} (t {v.mean() / v.std(ddof=0) * len(v) ** 0.5:.1f})" for k, v in parts.items() if len(v) > 24)
+
+
+def comeback_flags(rows: list, top: int = 20, back: int = 12) -> list:
+    """Each review's stocks by how they got there (user, 24 Dec 2026: "stocks from top momentum slips out and come back even
+    more stronger"). comeback: in the top `top`, then past twice that rank or failing a filter, within `back` reviews;
+    stronger: a comeback priced above its highest close up to the review it was last in the top; new: not in the top for `back`."""
+    ema, high = L.ema(50), L.high(247)
+    place = np.full((len(rows), len(L.cols)), np.inf)
+    for k, i in enumerate(rows):
+        s = L.momentum(i)
+        ok = L.member[i] & np.isfinite(s) & (L.silent[i] <= 5) & (L.px[i] >= 0.8 * high[i]) & (L.px[i] > ema[i])
+        order = np.argsort(-np.where(ok, s, -np.inf))[:ok.sum()]
+        place[k, order] = np.arange(1, len(order) + 1)
+    inside, away, px, out = place <= top, place > 2 * top, L.px[rows], []
+    for k in range(len(rows)):
+        first = max(k - back, 0)
+        left, was = np.full(len(L.cols), -1), np.full(len(L.cols), -1)
+        for b in range(first, k):
+            left[away[b]] = b
+        for b in range(first, k):
+            was = np.where(inside[b] & (b < left), b, was)
+        comeback = was >= 0
+        best = np.array([np.nanmax(px[first:w + 1, j]) if w >= 0 else np.inf for j, w in enumerate(was)])
+        out.append({"place": place[k], "comeback": comeback, "stronger": comeback & (px[k] > best),
+                    "new": ~inside[first:k].any(0), "stayed": inside[k - 1] if k else np.zeros(len(L.cols), bool)})
+    return out
+
+
+def comeback_rules() -> dict:
+    """What each kind returned afterwards is printed first; then "sell later" with comebacks (or new names) preferred, only and refused."""
+    end, kinds, seen = int(L.dates.searchsorted(pd.Timestamp(END))), {}, []
+    for d in DAYS:
+        rows = [int(i) for i in sl.review_rows(L, d) if L.start - 1 <= i < end]
+        flags = comeback_flags(rows)
+        for i, f in zip(rows, flags, strict=True):
+            kinds.setdefault(i, f)
+        for k in range(12, len(rows) - 1):
+            f = flags[k]
+            for j in np.flatnonzero(f["place"] <= 20):
+                kind = next((n for n in ("stayed", "comeback", "new") if f[n][j]), "wobbled")
+                seen.append((kind, *[L.px[rows[k + h] + 1, j] / L.px[rows[k] + 1, j] - 1 if k + h < len(rows) else np.nan for h in (1, 3, 6, 12)]))
+    x = pd.DataFrame(seen, columns=["kind", "1M", "3M", "6M", "12M"])
+    print("average return after a review, %, by how the stock got into the top 20:")
+    print((x.groupby("kind").mean() * 100).round(1).assign(share=x.kind.value_counts(normalize=True).round(2)).to_string(), "\n")
+    later, o, none = dict(n=20, keep=90, exit_ema=200), dict(n=20, cap=0.15), np.zeros(len(L.cols), bool)
+
+    def is_(kind, i):
+        return kinds[i][kind] if i in kinds else none
+
+    def first(kind, within=60):
+        base = sl.momentum_rule(L, **later)
+
+        def signal(i, held):
+            kept, buys = base(i, held)
+            head = [j for j in buys[:within] if is_(kind, i)[j]]
+            return kept, head + [j for j in buys if j not in set(head)]
+        return signal, o
+    return {"today": (sl.momentum_rule(L, n=20, keep=40), o), "sell later": (sl.momentum_rule(L, **later), o),
+            "comebacks first": first("comeback"), "stronger comebacks first": first("stronger"), "new names first": first("new"),
+            "no comebacks": (sl.momentum_rule(L, **later, gate=lambda i: ~is_("comeback", i)), o),
+            "only comebacks": (sl.momentum_rule(L, **later, gate=lambda i: is_("comeback", i)), o)}
 
 
 def dip_rules(size: int, share: float = 0.05) -> dict:
@@ -182,7 +244,7 @@ if __name__ == "__main__":
     logging.disable(logging.WARNING)
     a = argparse.ArgumentParser()
     a.add_argument("dir")
-    a.add_argument("what", choices=("momentum", "floors", "dips", "others"))
+    a.add_argument("what", choices=("momentum", "floors", "comebacks", "dips", "others"))
     a.add_argument("key", nargs="?", default="nifty_500", choices=LISTS)
     a.add_argument("--share", type=float, default=0.04)
     a.add_argument("--workers", type=int, default=4)
@@ -195,6 +257,10 @@ if __name__ == "__main__":
         runs = table(floor_rules(count, o.share), o.workers)
         for rule in [r for r in RULES if r.endswith(": later, skip")]:
             print(rule.ljust(36), "against sell later:", lead(runs, rule, rule.removesuffix(", skip")))
+    elif o.what == "comebacks":
+        runs = table(comeback_rules(), o.workers)
+        for rule in list(RULES)[2:]:
+            print(rule.ljust(36), "against sell later:", lead(runs, rule, "sell later"))
     elif o.what == "dips":
         table(dip_rules(count), o.workers)
     else:
