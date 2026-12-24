@@ -61,7 +61,7 @@ CLAUDE.md first. In addition:
   read from R2. #879 (`952ab4ed`) followed: NSE's 2027 holidays (S137), NSE's files from .in when .com fails (S319), S317's report. No rank, record or book moved.
 - **Launch, 1 Jan 2027 (S278):** rehearsals 0, 1 (twelve faults fixed, #849) and 2 passed; 2 ran on 24 Dec on 3b56d96, 111dc6a and 8cb81c3, with the
   same books and bundles (D1 moves only the Backtest's figures). On 8cb81c3 its 2 Jan glossary check failed on S243's breadth note ("200-day
-  average"; "200D SMA" from the PR after #879). Its full set runs on that code (ffdcd4b, with 2027 holidays) by 29 Dec 18:00 IST. The January book
+  average"; "200D SMA" from the PR after #879). The full set passed on main's head 47ae4439 (#880) on 24 Dec, in both Total Market cases (r7); on 29 Dec only what the newer data can change is re-run. The January book
   is ranked at the 30 Dec close and bought at the 31 Dec close (S245), so its buy list must be live before 15:30 IST on 31 Dec. No earlier start
   than 22:30 IST: a session settles then, and the sync keeps no bar before it.
 - **Prices on time (S252, S307):** GitHub starts scheduled runs many hours late (a median of 14 h in mid-December). The outside
@@ -128,8 +128,8 @@ Scheduled tasks. A finished one leaves this table; its result is in its TODO row
 | 24 Dec 22:52 | S307: did the outside clock's first call start the catch-up | `trig_01Gr3bh6RxwemLwTdaDUKp3e` |
 | 25 Dec 07:40 | S307: were the night's prices live by ~23:45 IST | `trig_01AFza7bD2VdQcxznRaocnem` |
 | 24 Dec 16:15 | S309 L0: did `nse_reference_sync` re-read the notices ledger with parser 3 | `trig_01Vs83NH1QqA94sJ1GD9Nc3d` |
-| 29 Dec by 18:00 | S278: rehearsal 2's full set on main's head with #880, NSE's Total Market file both lagging and following the 11 Dec notice (forensic audit session). If it passes and no code merges after it, the 00:43 run only confirms | `trig_01Q3wxtPmH4cV89wyo5ajd5D` |
-| 30 Dec 00:43 | S278: main's head compared with the 29 Dec run's commit: the suite only if no code merged after it, else the full set again (forensic audit session) | `trig_017WiDzjfk3tVNVNSiPDFyAf` |
+| 29 Dec 09:13 | S278: confirms r7 (47ae4439). If no code has merged since, the 30 Dec night on main's data in both Total Market cases: the 1000's list, former-member prices, the 1000's Portfolio and Actions. Otherwise the full set (forensic audit session) | `trig_01Q3wxtPmH4cV89wyo5ajd5D` |
+| 30 Dec 00:43 | S278: main's head compared with 47ae4439: the suite at three clocks if no code has merged since, else the full set again (forensic audit session) | `trig_017WiDzjfk3tVNVNSiPDFyAf` |
 | 30 Dec 22:35 | S278, the signal night: dispatch `screener_sync` (`daily_sync` follows), January list live by ~23:40; read whether NSE's Total Market file still lists INDIAGLYCO (out from 31 Dec, `ind_prs11122026.pdf`) and whether the 1000's pages show it priced (forensic audit session) | `trig_013tGKwz2BhbSotszDAKkkSz` |
 | 30 Dec 23:15 | Lead check: dispatches once if 22:35 did not, then checks the pages | `trig_01CcJJ5ppp78jhThZh6zbNWv` |
 | 31 Dec 22:35 | S278, the launch night: the same dispatch, January's book filled at the 31 Dec close (forensic audit session) | `trig_012zpBJFKw7TFaqDMT6iphws` |
