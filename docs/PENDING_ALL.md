@@ -109,7 +109,7 @@ Checked in the code on 24 Dec; none changes a rank, a price or the record. One r
 | ~~G3~~ | After an index-history freeze, a newer app pack over an older checkout could hide those sessions on Indices until the pull. Not run. **Fixed: the checkout's recent sessions are kept beside the pack's.** | 23 Dec, U11 |
 | G4 | A benchmark row from Screener is accepted from 16:00 IST, not 22:30; only a hand run could meet it | 23 Dec, U07 |
 | G5 | The stock page's corporate-action list comes from the checkout, not the pack, so it can be a pull behind | 23 Dec, U10 |
-| G6 | NSE's earnings review for Q2 FY27 is still marked "not published yet" (since 25 Nov); nothing watches for it | 23 Dec, U12 |
+| ~~G6~~ | NSE's earnings review for Q2 FY27 is still marked "not published yet" (since 25 Nov); nothing watches for it. **Fixed: the Saturday earnings run warns from 29 Dec until the issue is added.** | 23 Dec, U12 |
 | G7 | The study behind two practice books (near-high 90%, breadth) was never committed, so they cannot be checked against it | 23 Dec, U14 |
 | ~~G8~~ | A memory test failed once in 13 full runs; if it recurs on CI it blocks a merge. **Fixed: the test measures in a fresh interpreter, same limits.** | 23 Dec, U15 |
 | ~~G9~~ | NSE's symbol-change file has had a heading row since 1 Dec; we read it as one more change with no date. Harmless. **Fixed: both readers skip the heading row.** | 24 Dec |

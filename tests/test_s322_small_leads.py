@@ -63,3 +63,18 @@ def test_g3_a_newer_packs_emptied_recent_file_does_not_hide_the_checkouts_sessio
     got = ni.read_compact(history=history, recent=recent, replaced_path=tmp_path / "none.csv")
     assert [f"{d:%d}" for d in got["date"]] == ["01", "02", "03"]
     assert got["derived"].tolist() == [False] * 3
+
+
+def test_g6_nses_earnings_review_is_named_once_it_is_due_and_not_held():
+    import pandas as pd
+
+    from src.engine import earnings_review as er
+
+    held = pd.DataFrame([{"quarter": "Q1FY27", "issue": "Q1FY27", "index": "Nifty 50", "measure": "pat_agg_yoy",
+                          "value_pct": 1.0, "published": "2026-09-16", "pdf_url": "x"}])
+    assert er.overdue_review("2026-12-28", held) is None                # 30 Sep + 90 days is 29 Dec
+    assert er.overdue_review("2026-12-29", held) == "Q2FY27"
+    q4 = held.assign(quarter="Q4FY27", issue="Q4FY27")
+    assert er.overdue_review("2027-09-28", q4) == "Q1FY28"
+    script = (ROOT / "scripts" / "screener_earnings.py").read_text(encoding="utf-8")
+    assert "_rules.overdue_review(today)" in script and "::warning::NSE's Corporate Earnings Review" in script

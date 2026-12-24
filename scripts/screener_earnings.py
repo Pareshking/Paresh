@@ -490,6 +490,10 @@ def build(cache: str, quarters_csv: str = QUARTERS_CSV, earnings_csv: str = EARN
           from_r2: bool = False, *, universe) -> int:
     """`universe` gives the stocks kept: the site's own lists and the index members (widen_to_every_listed_stock)."""
     today = date.today().isoformat()
+    if late := _rules.overdue_review(today):   # the weekly run is the one watch on NSE's review (S322 G6)
+        print(f"::warning::NSE's Corporate Earnings Review for {_rules.quarter_label(late)} is due and not in "
+              "data/reference/nse_earnings_review.csv: look at NSE's Market Reports page "
+              "(scripts/nse_earnings_review.py adds an issue)")
     stored = read_store(store, from_r2, quarters_csv)
     if stored is not None:
         stored = stored.assign(quarter_end=pd.to_datetime(stored["quarter_end"]).dt.strftime("%Y-%m-%d"))
