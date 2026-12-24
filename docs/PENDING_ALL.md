@@ -24,8 +24,8 @@ issues; every scheduled task; and the newest messages of 24 other sessions. **No
 | A14 | The site's name in the header; another host or a custom domain (removes the badge over the phone view); index returns with dividends | One at a time, after the launch | S237 G7, G5, G8 |
 | A15 | Backtest and long price history for the two new systems: the long file holds 196 of about 470 Ultra Nano stocks and leaves out the Nifty 1000's extra 250 | Decide after the launch; needs a dated list history first | 23 Dec audit lead; S175 |
 | A16 | The caution colour: a darker amber was proposed on 20 Nov (#9E6300, readable on white); the site still uses #B54708 | Take it with the next page redesign | DASHBOARD, STOCK, PAGE_DESIGN §8 |
-| A22 | C11-007, drop the second Total Market collector (approved 24 Dec): on 4 of 18 nights the index store was a session late, so the latest close would be Screener's alone, unchecked | Do not drop it | S264, 24 Dec |
-| A21 | Apply NSE's notices to the Total Market list as to the Nifty 1000's, instead of waiting for NSE's file (a day or so later)? It moves the 750's ranks on such days | Decide after the launch | S278, 24 Dec |
+| A22 | C11-007, drop the second Total Market collector (approved 24 Dec): it reads NSE's one index figure a night, for the "ahead of the market" readings on Market and Sectors, no rank. The index store was a session late on 5 of 19 sessions (30 Nov to 15 Dec; none since 16 Dec); Screener's figure stood in and was equal each time. Dropping it saves one small download and touches three readers and six tests | Keep it, or drop it if the store stays on time to March | S264, 24 Dec |
+| A21 | Apply NSE's notices to the Total Market list as to the Nifty 1000's, instead of waiting for NSE's file? That file has been on time for every change from 30 Sep to 7 Dec 2026 (the Nifty 1000's was 12 days late once), so today it would change nothing | Only if the 30 Dec night finds it late | S278, 24 Dec |
 
 **Needs the user to do something**
 

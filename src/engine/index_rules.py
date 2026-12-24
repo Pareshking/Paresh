@@ -13,7 +13,7 @@ quantitative terms can't be defined", owner, 9 Dec 2026):
   company under its old symbol on one side and NSE's new one on the other is one company.
 - **The Nifty 1000 holds the Total Market**, but for as many names as the Total Market is over 750. It has no parts,
   so only the Nifty 1000 is judged by this. Its list follows NSE's notices from their effective date, and the Total
-  Market's waits for NSE's file, a day or so later, so two gaps are not a wrong list: a name a due notice took out of
+  Market's is NSE's file as served (on time so far, but not promised), so two gaps are not a wrong list: a name a due notice took out of
   the Nifty 1000 (INDIAGLYCO, 31 Dec 2026), and a name that joined the Total Market only tonight.
 
 Which list is held back: one of the wrong size; then, where a sum does not add up, every list in that sum that
