@@ -29,6 +29,7 @@ import strategy_lab_search as search  # noqa: E402
 from src.engine.metrics import drawdown  # noqa: E402
 
 LISTS = {**runs.LISTS, "nifty_microcap_250": (250, "2021-11-01")}
+SHORT_TAX, LONG_TAX = 0.208, 0.13          # with the 4% cess, as src/engine/after_tax.py
 IDLE = 0.05                      # a year on cash, a liquid fund's rate
 WINDOWS = {k: search.WINDOWS[k] for k in ("live 1-3-6-9-12", "3-6-9", "6-12")}
 # The space of the plan's second version. The first level of each rule is the live record's.
@@ -52,8 +53,12 @@ class Field:
     def __init__(self, folder: str, name: str):
         """`name` is a list, or one half of its stocks: "nifty_500:2B" is the second half of split 2."""
         from src.engine import backtest_page as bp
+        from src.engine import index_universe as iu
+        from src.engine.backtester import _index_mask
         key, _, half = name.partition(":")
         size, start = LISTS[key]
+        if key == "nifty_total_market":
+            size = 500                                            # 20 of the 750, as the live book holds; elsewhere in proportion to the list
         self.size, self.key = size, key
         lab = self.lab = sl.Lab(f"{folder}/nse_long_close.parquet", f"{folder}/nse_long_value.parquet", key, start)
         names, _ = bp.industry_map(list(lab.cols), bp.index_file_industries())
@@ -79,6 +84,12 @@ class Field:
         six = np.where(many, self.sector_mean(np.log(lab.px / lab.ago(126))), np.nan)
         rank = pd.DataFrame(six).rank(axis=1, pct=True).fillna(0.5).to_numpy()           # a sector of under five stocks is neither strong nor weak
         self.sector_rank = rank[:, self.sector]
+        self.large = np.zeros(lab.px.shape, bool)                                        # in the Nifty 100 that day (no rule of the plan: the reviewers')
+        hist, memo = iu.index_history("nifty_100"), {}
+        for i in range(max(lab.start - 5, 0), len(lab.px)):
+            m = _index_mask(hist, lab.cols, lab.dates[i], memo)
+            if m is not None:
+                self.large[i] = m.to_numpy(bool)
         self.sector_spread = np.nanstd(np.where(many, six, np.nan), axis=1, ddof=0)
         self.relative = {(k, b): (s - b * self.sector_mean(s)[:, self.sector]).astype("float32") if b else s
                          for k, s in search.SCORES.items() for b in SPACE["against sector"]}
@@ -131,6 +142,8 @@ def may_buy(s: dict, i, score: np.ndarray) -> np.ndarray:
         ok &= F.month_pct[i] <= 0.9
     if s["no most traded"]:
         ok &= lab.pct_value[i] <= 1 - s["no most traded"]
+    if s.get("no Nifty 100"):
+        ok &= ~F.large[i]
     if s["no wildest"]:
         ok &= lab.pct_vol[i] <= 1 - s["no wildest"]
     if s["sector strength"]:
@@ -141,11 +154,12 @@ def may_buy(s: dict, i, score: np.ndarray) -> np.ndarray:
 def simulate(s: dict, k: int, *, tax: bool = True, cost: float = 0.0015, delay: int = 1, idle: float = IDLE, gone: float = 0.5,
              cap: float = 0.15, log: list | None = None, drop: frozenset = frozenset(), gate: np.ndarray | None = None,
              by_value: tuple | None = None, limits: bool = False, end: int | None = None,
-             tilt: np.ndarray | None = None) -> pd.Series:
+             tilt: np.ndarray | None = None, close_out: bool = False) -> pd.Series:
     """One rule set from the k-th review day: the account's close for every session. `log` collects closed trades as
     (stock, fill row, sale row, return); `drop` leaves out purchases by (stock, fill row), for "without the ten best trades".
     `gate`: a further (row, stock) condition for buying. `by_value`: the cost a side for the least, middle and most traded third, in
-    place of `cost`. `tilt`: a (row, stock) amount added to the score once the score is in standard deviations. `limits`: no purchase at a close at an upper price limit, and a sale at a lower one waits for the next close."""
+    place of `cost`. `tilt`: a (row, stock) amount added to the score once the score is in standard deviations. `limits`: no purchase at a close at an upper price limit, and a sale at a lower one waits for the next close.
+    `close_out`: everything is sold and taxed at the end, as the site's after-tax figure is."""
     lab, px, end = F.lab, F.px, end or F.end
     thirds = np.array(by_value) if by_value else None
 
@@ -196,6 +210,23 @@ def simulate(s: dict, k: int, *, tax: bool = True, cost: float = 0.0015, delay: 
         if log is not None:
             log.extend(zip(J[which].tolist(), T0[which].tolist(), [at] * int(which.sum()), (p * (1 - c) / (E[which] * (1 + c)) - 1).tolist(), strict=True))
         J, U, B, E, T0 = (x[~which] for x in (J, U, B, E, T0))
+
+    def trim(part, at):
+        """Sell the share `part` of each holding, and count its gain: a part-sale is taxed like a sale."""
+        nonlocal cash, U, B, st, lt
+        p = U * px[at, J] * part
+        net = p * (1 - rate(J, at))
+        gain, old = net - B * part, F.day[at] - F.day[T0] > 365
+        cash += net.sum()
+        lt += gain[old].sum()
+        st += gain[~old].sum()
+        U, B = U * (1 - part), B * (1 - part)
+
+    def add(rupees, at):
+        nonlocal cash, U, B
+        c = rate(J, at)
+        cash -= (rupees * (1 + c)).sum()
+        U, B = U + rupees / px[at, J], B + rupees * (1 + c)
 
     while t < end - 1:
         stop = min(due + delay, taxday, end - 1)
@@ -258,24 +289,18 @@ def simulate(s: dict, k: int, *, tax: bool = True, cost: float = 0.0015, delay: 
             if full:
                 want = 0.5 if mode.startswith("half") and not state[i] else 1.0
                 if want != lever and len(J):
-                    d = U * px[t, J] * (want / lever - 1)
-                    cash -= d.sum() + (np.abs(d) * rate(J, t)).sum()
-                    B, U = np.where(d > 0, B + d, B * (want / lever)), U * (want / lever)
+                    trim(np.full(len(J), 1 - want / lever), t) if want < lever else add(U * px[t, J] * (want / lever - 1), t)
                 lever = want
                 if s.get("reset", True) and F.months[i] in (3, 9) and len(J):
                     weight = weights(s["size"], score, i, J, n) * now * lever
-                    d = weight - U * px[t, J]
-                    share = weight / (U * px[t, J])
-                    cash -= d.sum() + (np.abs(d) * rate(J, t)).sum()
-                    B, U = np.where(d > 0, B + d * (1 + rate(J, t)), B * share), U * share
+                    held = U * px[t, J]
+                    trim(np.maximum(1 - weight / held, 0), t)
+                    add(np.maximum(weight - held, 0), t)
                 elif len(J):
                     w = U * px[t, J] / now
                     over = w > cap
                     if over.any():
-                        d = np.where(over, (w - cap) * now, 0)
-                        share = 1 - d / (w * now)
-                        cash += (d * (1 - rate(J, t))).sum()
-                        U, B = U * share, B * share
+                        trim(np.where(over, 1 - cap / w, 0), t)
             blocked = mode.startswith("no new") and not state[i]
             room = n - len(J)
             if room > 0 and not blocked and (full or not wait):
@@ -298,10 +323,10 @@ def simulate(s: dict, k: int, *, tax: bool = True, cost: float = 0.0015, delay: 
                     each = weights(s["size"], score, i, picks, n) * now * lever
                     c = rate(picks, t)
                     spend = (each * (1 + c)).sum()
-                    if spend > cash:
-                        each *= max(cash, 0) / spend
-                    each_ok = each > 0
-                    picks, each, c = picks[each_ok], each[each_ok], c if thirds is None else c[each_ok]
+                    if spend > cash:                         # what there is goes to as many as can have a quarter of a place each
+                        some = int(min(len(picks), 4 * max(cash, 0) / (spend / len(picks)) + 1e-9))
+                        picks, each, c = picks[:some], each[:some], c if thirds is None else c[:some]
+                        each = each * min(max(cash, 0) / max((each * (1 + c)).sum(), 1e-12), 1)
                     J, U, B, E, T0 = (np.concatenate(x) for x in ((J, picks), (U, each / px[t, picks]), (B, each * (1 + c)), (E, px[t, picks]), (T0, np.full(len(picks), t))))
                     cash -= (each * (1 + c)).sum()
         if t == taxday:
@@ -312,16 +337,20 @@ def simulate(s: dict, k: int, *, tax: bool = True, cost: float = 0.0015, delay: 
                 if carry_st < 0 < carry_lt:
                     x = min(-carry_st, carry_lt)
                     carry_st, carry_lt = carry_st + x, carry_lt - x
-                bill = 0.20 * max(carry_st, 0) + 0.125 * max(carry_lt, 0)
+                bill = SHORT_TAX * max(carry_st, 0) + LONG_TAX * max(carry_lt, 0)
                 carry_st, carry_lt = min(carry_st, 0), min(carry_lt, 0)
                 gross = px[t, J] @ U if len(J) else 0.0
                 short = max(bill - max(cash, 0), 0)
-                if short and gross:
-                    x = 1 - min(short / gross, 1)
-                    U, B = U * x, B * x
-                    cash += short
+                if short and gross:                          # its own gain falls into the next tax year
+                    trim(np.full(len(J), min(short / (1 - cost) / gross, 1)), t)
                 cash -= bill
         eq[t] = cash + (px[t, J] @ U if len(J) else 0)
+    if close_out and tax:
+        sell(np.ones(len(J), bool), end - 1)
+        short, long = st + carry_st, lt + carry_lt
+        if short < 0 < long:
+            short, long = min(short + long, 0), max(short + long, 0)
+        eq[end - 1] = cash - SHORT_TAX * max(short, 0) - LONG_TAX * max(long, 0)
     return pd.Series(eq, index=lab.dates[:end]).dropna()
 
 

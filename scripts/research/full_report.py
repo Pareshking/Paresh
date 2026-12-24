@@ -112,6 +112,11 @@ def effects(out: Path) -> None:
     table = pd.DataFrame({"adds, points a year": mean, "error": draw.std(0, ddof=0), "t": mean / draw.std(0, ddof=0), "positive in % of histories": 100 * (draw > 0).mean(0),
                           "2010-17": 1200 * e.loc[:"2017"].mean(), "2018-26": 1200 * e.loc["2018":].mean(), "since 2022": 1200 * e.loc["2022":].mean()})
     bar = np.quantile(np.abs(centred).max(1), [.5, .95])
+    c = curves(out, "nifty_500")                                                     # a reviewer's point: sets that buy what they would sell the next day
+    s = sets([i for i in c.columns.get_level_values(0).unique() if i.isdigit()])
+    plain = s.index[s.when.isin(["monthly", "weekly"]) & (s["buy within"] <= s["sell below high"]) & ~((s["buy above"] == 200) & s["sell below average"].isin([50, 100]))]
+    e2 = monthly_effects(c.loc[:, c.columns.get_level_values(0).isin(plain)])[0]
+    table[f"only reviewed, consistent sets ({len(plain)})"], table["their t"] = 1200 * e2.mean(), e2.mean() / e2.to_numpy()[resamples(len(e2))].mean(1).std(0, ddof=0)
     for nm, (key, *_rest) in SAMPLES.items():
         c = curves(out, key)
         if c is not None and nm not in CHOSEN_ON:
@@ -264,7 +269,7 @@ def finalists(out: Path, folder: str, key: str) -> None:
     for nm in rules:
         x = pd.DataFrame([r for log in logs[nm] for r in log], columns=["j", "buy", "sell", "ret"])
         g, m = gross[nm], [e.resample("ME").last().pct_change().dropna() for e in gross[nm]]
-        head[nm] = {"a year before tax": 100 * mean(sl.cagr, g), "after tax": 100 * mean(sl.cagr, net[nm]), "lowest review day": 100 * min(sl.cagr(e) for e in net[nm]),
+        head[nm] = {"a year before tax": 100 * mean(sl.cagr, g), "after tax": 100 * mean(sl.cagr, net[nm]), "after tax, all sold at the end": 100 * np.mean([sl.cagr(ft.simulate(rules[nm], k, close_out=True)) for k in range(5)]), "lowest review day": 100 * min(sl.cagr(e) for e in net[nm]),
                     "highest": 100 * max(sl.cagr(e) for e in net[nm]), "volatility": 100 * mean(lambda e: e.pct_change().std(ddof=0) * 252 ** .5, g), "deepest fall": 100 * mean(lambda e: drawdown(e).min(), g),
                     "longest under water, days": mean(spells, g), "worst month": 100 * np.mean([r.min() for r in m]), "worst quarter": 100 * mean(lambda e: e.resample("QE").last().pct_change().min(), g),
                     "months gain/pain": np.mean([gain_pain(r) for r in m]), "trades a year": len(x) / 5 / ((lab.dates[f.end - 1] - lab.dates[lab.start]).days / 365.25), "won %": 100 * (x.ret > 0).mean(),
@@ -496,10 +501,13 @@ def funds(logs_m: pd.DataFrame, before: pd.DataFrame, rules: dict, show) -> None
     """Against momentum indices that funds track, from the first full month after each went live; both before tax and without dividends."""
     b = pd.read_csv(sl.ROOT / "data" / "benchmark_indices.csv", parse_dates=["date"])
     rows = {}
-    for key, name in (("nifty200_mom30", "Nifty200 Momentum 30"), ("midcap150_mom50", "Midcap150 Momentum 50"), ("nifty500_mom50", "Nifty500 Momentum 50")):
-        s = np.log(b[b["index"] == key].set_index("date").close.resample("ME").last()).diff().dropna()
+    n500 = highs.index_close("nifty_500").rename("nifty500").reset_index().set_axis(["date", "close"], axis=1).assign(index="nifty500")
+    b = pd.concat([b, n500[n500.date >= b.date.min()]])
+    line = lambda key: np.log(b[b["index"] == key].set_index("date").close.sort_index().resample("ME").last()).diff().dropna()   # noqa: E731
+    for key, name, parent in (("nifty200_mom30", "Nifty200 Momentum 30", "nifty200"), ("midcap150_mom50", "Midcap150 Momentum 50", "midcap150"), ("nifty500_mom50", "Nifty500 Momentum 50", "nifty500")):
+        s, own = line(key), line(parent)
         d = s.index.intersection(before.dropna().index)
-        rows[f"{name}, from {d[0]:%b %Y}"] = {"the index itself": 1200 * s[d].mean(), **{nm: 1200 * before.loc[d, nm].mean() for nm in rules}, "Nifty 500 or own index": 1200 * logs_m.loc[d, "index"].mean()}
+        rows[f"{name}, from {d[0]:%b %Y}"] = {"the index itself": 1200 * s[d].mean(), "the list it is drawn from": 1200 * own[d].mean(), "months": len(d), **{nm: 1200 * before.loc[d, nm].mean() for nm in rules}, "Nifty 500 or own index": 1200 * logs_m.loc[d, "index"].mean()}
     show("Against momentum indices anyone can buy, points a year before tax", pd.DataFrame(rows).T)
 
 
