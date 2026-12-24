@@ -334,7 +334,7 @@ def _run_main(monkeypatch, tmp_path, events, stock_link=GOOD_LINK, **overrides):
     monkeypatch.setitem(sys.modules, "playwright", types.ModuleType("playwright"))
     monkeypatch.setitem(sys.modules, "playwright.sync_api", api)
     for name, value in {
-        "URL": f"{APP}/", "OUT": tmp_path, "EXPECTED_SHA": "", "VIEWPORTS": {},
+        "URL": f"{APP}/", "OUT": tmp_path, "EXPECTED_SHA": "", "VIEWPORTS": {}, "SOURCE_WAIT_S": 0,
         "http_probe": lambda: {"app": {"status": 200}},
         "read_state": lambda p: {"state": "ready", "frames": []},
         "app_frame": lambda p: None, "audit_nav_styling": lambda f: {},

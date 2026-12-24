@@ -5,9 +5,8 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+    # R2-only files. Not src/storage or r2/consumers: the app imports both (S311, U13; tests/test_r2_separation.py).
     paths-ignore:
-      - 'src/storage/**'
-      - 'r2/consumers/**'
       - 'r2/raw/**'
       - 'scripts/r2_*.py'
       - 'scripts/build_trading_sessions.py'

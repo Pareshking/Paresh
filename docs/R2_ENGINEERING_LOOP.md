@@ -18,7 +18,7 @@ V1 is the application/quantitative-research validation track. Stage-4B live arch
 
 ### CI rule
 
-- R2-only changes must be validated by R2-specific tests/workflows and must **not** trigger the expensive V1 Full Validation suite merely because the repository contains both systems.
+- R2-only changes must be validated by R2-specific tests/workflows and must **not** trigger the expensive V1 Full Validation suite merely because the repository contains both systems. Since S311 (24 Dec 2026) `src/storage/` and `r2/consumers/` are not R2-only: the app imports both on every load, so a change to either runs V1 Full Validation and Production QA as well.
 - V1 Full Validation remains responsible for application + System-1 regression. (Stage-4B, the research agent in `agent/`, was deleted in S212 on the owner's word, 23 Nov 2026; the Stage-4B lines below are history.)
 - An R2 gate is green only from R2 evidence; a Stage-4B result is neither a substitute for nor a prerequisite for an R2 storage gate.
 - A V1/Stage-4B failure must not block independent R2 engineering unless the changed R2 code is demonstrably on the failing execution path. This was CI decoupling at the time; Stage-4B itself was later deleted (S212).
@@ -147,7 +147,7 @@ evidence only. They do not alter V1, System-1, rankings, or the canonical price 
 R2 and V1/Stage-4B are now separate CI tracks.
 
 - R2-only paths run **R2 Focused Validation** rather than the expensive V1 Full Validation suite.
-- V1 Full Validation and V1 Production QA ignore R2-only paths.
+- V1 Full Validation and V1 Production QA ignore R2-only paths (since S311 not `src/storage/` and `r2/consumers/`, which the app imports).
 - R2 Focused Validation remains the canonical gate for R2 changes.
 - V1 Full Validation now excludes R2 paths and no longer executes Stage-4B live archetypes.
 - Stage-4B was deleted in S212 (owner, 23 Nov 2026): `agent/`, the `scripts/stage3_*` and `scripts/stage4b_*` files, their tests and the never-run `stage4b-independent-validation.yml`.

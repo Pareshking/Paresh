@@ -99,7 +99,7 @@ out["asked"] = asked
 
 
 # _system_plans: a check that raises is that system's SKIP, never the gate's crash.
-def boom(system, into, closes, bench):
+def boom(system, into, closes, bench, store=None):
     raise RuntimeError(f"boom {system}")
 
 

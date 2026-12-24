@@ -32,7 +32,7 @@ from _engine_run import hold_rule  # noqa: E402
 from pyramid_3m import THREE_MONTHS  # noqa: E402
 from pyramid_plan import blend, by_year  # noqa: E402
 from pyramid_record import engine  # noqa: E402
-from pyramid_top25 import a_year, index_curve, max_dd  # noqa: E402
+from pyramid_top25 import a_year, halves_a_year, index_curve, max_dd  # noqa: E402
 
 TOP, KEEP, ADDS, PER_INDUSTRY = 25, 50, 3, 10
 COST, STALE, MONEY = 0.0015, 5, 25_00_000.0
@@ -127,8 +127,7 @@ def stats(c):
     out = {"Rs 25 L became, Rs L": round(25 * float(c.iloc[-1]), 1), "a year %": round(a_year(c) * 100, 2),
            "worst fall %": round(max_dd(c) * 100, 1)}
     if c.index[0].year < 2015:
-        out["2010-17 / 2018-26 %"] = [round(a_year(c.loc["2010":"2017"]) * 100, 2),
-                                      round(a_year(c.loc["2018":"2026"]) * 100, 2)]
+        out["2010-17 / 2018-26 %"] = halves_a_year(c)
     return out
 
 

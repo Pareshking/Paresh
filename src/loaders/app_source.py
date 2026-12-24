@@ -136,6 +136,13 @@ def record(label: str, source: str) -> None:
     metrics.note(f"source_{label}", source)
 
 
+# SOURCES outlives a code reload and the telemetry's facts do not, and a loader whose file or cache is still held
+# records nothing again: Production QA's first read after a push had only the four rankings (run 51485245146,
+# 24 Dec 2026). Said again when this module is loaded, which a reload does after startup_metrics (S311 F32).
+for _label, _source in SOURCES.items():
+    metrics.note(f"source_{_label}", _source)
+
+
 def summary() -> str:
     """'R2', 'release files', or a mix, for the footer."""
     kinds = set(SOURCES.values())

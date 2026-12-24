@@ -40,7 +40,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import src.engine.backtester as bt  # noqa: E402
 from _engine_run import hold_rule, record_kwargs  # noqa: E402
-from pyramid_top25 import a_year, index_curve, max_dd  # noqa: E402
+from pyramid_top25 import a_year, halves_a_year, index_curve, max_dd  # noqa: E402
 from src.engine import index_universe as iu  # noqa: E402
 from src.engine.model_record import record_sector_map  # noqa: E402
 
@@ -163,8 +163,7 @@ def stats(curve, extra=None):
     out = {"Rs 25 L became, Rs L": round(25 * c.iloc[-1], 1), "a year %": round(a_year(c) * 100, 2),
            "worst fall %": round(max_dd(c) * 100, 1)}
     if c.index[0].year < 2015:
-        out["2010-17 / 2018-26 a year %"] = [round(a_year(c.loc["2010":"2017"]) * 100, 2),
-                                            round(a_year(c.loc["2018":"2026"]) * 100, 2)]
+        out["2010-17 / 2018-26 a year %"] = halves_a_year(c)
     return {**out, **(extra or {})}
 
 

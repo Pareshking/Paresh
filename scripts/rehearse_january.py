@@ -9,6 +9,8 @@ Plan, inputs and pass rules: docs/archive/S278_REHEARSAL_PLAN_2026-12-05.md.
     faketime "2026-12-30 16:30:00" python scripts/rehearse_january.py night --sandbox DIR \
         --cache CACHE --url http://127.0.0.1:8765 [--momentum]
     faketime "2026-12-30 16:30:00" python scripts/rehearse_january.py status --sandbox DIR --session 2026-12-30
+    faketime "2027-01-01 15:30:00" python scripts/rehearse_january.py freeze-faults --sandbox DIR --cache CACHE \
+        --url http://127.0.0.1:8765
     faketime "2027-01-01 15:30:00" python scripts/rehearse_january.py books --sandbox DIR --cache CACHE \
         --url http://127.0.0.1:8765 --out on.csv
     python scripts/rehearse_january.py off --sandbox DIR --change s245 --dest OFF_DIR
@@ -61,6 +63,15 @@ and AWS keys are dropped from its environment: nothing is read from or written t
 
 `status` lists every file the Configuration page dates, against --session, by that page's
 rules (config_view.file_dates): which are behind after `prepare` and `night`.
+
+`freeze-faults` (S311; a sandbox prepared --through the first session of a month, before its freeze) meets the two
+nights a freeze must survive and that `prepare`'s complete files never show it (audit of 23 Dec 2026, L1 and L2):
+- a benchmark a session behind the prices: data/benchmarks.csv is cut before its last date and the 750's freeze is
+  run into a folder. It must refuse, with no ledger changed. The file is put back;
+- a queued freeze run: two copies of the sandbox on a local bare origin, both started from the same commit. The
+  first freezes and pushes with the workflow's own commit step; the second then checks out what the workflow's
+  checkout names (the branch's tip; no `ref` is its trigger commit) and freezes. It must write nothing.
+Each freeze is the real `update_track_record.py --archive-dir`; the sandbox's own ledgers are left as they were.
 
 `books` writes each system's current model book as the pages show it: the record's book
 (`canonical_book.current_book`, on the deep frame the app passes, corporate actions applied) and
@@ -156,6 +167,8 @@ CHANGES = {
 REBUILT_BY_NIGHT = {"s198e": ("data/nanocap_membership.json", "data/indices/ind_nanocap_list.csv")}
 OFF_YEAR = "2099"
 SYSTEM_KEYS = ("750", "nano", "1000", "combined")
+LEDGER_FILES = ("track_record*.json", "record_books.json")
+FREEZE_WORKFLOW = Path(".github/workflows/monthly_track_record.yml")
 # Each system's current book as the pages show it, run inside a sandbox (its own code and data): the record's book
 # on the deep frame app.py passes (the store for the system's universe, corporate actions applied), and Portfolio's
 # whole shares from book_series. Arguments: the CSV to write, the systems.
@@ -675,6 +688,134 @@ def status(sandbox: Path, session: str) -> int:
     return 1 if behind else 0
 
 
+def _ledgers(root: Path) -> dict[str, bytes]:
+    return {p.name: p.read_bytes() for pattern in LEDGER_FILES for p in sorted((root / "data").glob(pattern))}
+
+
+def _freeze(root: Path, env: dict[str, str], archive: Path, log: Path) -> int:
+    """The 750's freeze as the workflow's first freeze step runs it, its bundles in `archive` instead of R2."""
+    run = subprocess.run([sys.executable, "scripts/update_track_record.py", "--archive-dir", str(archive)],
+                         cwd=root, env=env, capture_output=True, text=True)
+    log.write_text(run.stdout + run.stderr, encoding="utf-8")
+    return run.returncode
+
+
+def lagging_benchmark(sandbox: Path, env: dict[str, str], work: Path, freeze=_freeze) -> list[str]:
+    """L1: the freeze on a benchmarks.csv cut a session short. The faults found, none when it refused."""
+    path = sandbox / "data" / "benchmarks.csv"
+    whole, before = path.read_bytes(), _ledgers(sandbox)
+    lines = whole.decode("utf-8").splitlines()
+    last = lines[-1].split(",")[0]
+    kept = [line for line in lines if line.split(",")[0] != last]
+    log = work / "lagging_benchmark.log"
+    try:
+        path.write_text("\n".join(kept) + "\n", encoding="utf-8")
+        rc = freeze(sandbox, env, work / "bundles_lagging", log)
+        after = _ledgers(sandbox)
+    finally:
+        path.write_bytes(whole)
+        for name, content in before.items():
+            (sandbox / "data" / name).write_bytes(content)
+    faults = []
+    if rc == 0:
+        faults.append(f"the freeze ended green with the benchmark at {kept[-1].split(',')[0]}, a session behind the "
+                      f"prices ({last}): a month nobody froze would raise no alert")
+    elif "✗ the benchmark ends" not in log.read_text(encoding="utf-8"):
+        faults.append(f"the freeze failed (rc {rc}) for another reason than the benchmark")
+    if after != before:
+        faults.append("it changed " + ", ".join(sorted(n for n in after if after[n] != before.get(n))))
+    return [f"{f} ({log})" for f in faults]
+
+
+def _workflow_step(workflow: Path, match) -> dict:
+    import yaml
+
+    doc = yaml.safe_load(workflow.read_text(encoding="utf-8"))
+    return next(s for job in doc["jobs"].values() for s in job["steps"] if match(s))
+
+
+def queued_freeze(sandbox: Path, env: dict[str, str], work: Path, freeze=_freeze) -> list[str]:
+    """L2: two freeze runs created on one commit, the second started after the first pushed. The faults found."""
+    def git(cwd: Path, *args: str) -> str:
+        return subprocess.run(["git", "-c", "user.name=rehearsal", "-c", "user.email=rehearsal@example.invalid", *args],
+                              cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
+
+    workflow = sandbox / FREEZE_WORKFLOW
+    commit = _workflow_step(workflow, lambda s: "commit_and_push.sh" in s.get("run", ""))["run"]
+    checkout = _workflow_step(workflow, lambda s: str(s.get("uses", "")).startswith("actions/checkout"))
+    ref = str((checkout.get("with") or {}).get("ref") or "")
+    if ref not in ("", "${{ github.sha }}", "${{ github.ref_name }}", "${{ github.ref }}", "main"):
+        raise SystemExit(f"{FREEZE_WORKFLOW}: the checkout's ref {ref!r} is not one this rehearsal knows")
+
+    work = work / "queued"
+    shutil.rmtree(work, ignore_errors=True)
+    work.mkdir(parents=True)
+    origin, first, second = work / "origin.git", work / "first", work / "second"
+    git(work, "init", "-q", "--bare", "-b", "main", str(origin))
+    # The sandbox as it stands (its commit plus its made-up sessions) is the commit both runs were created on. NSE's
+    # closes are git-ignored (R2 holds them), so each copy is given them.
+    git(work, "init", "-q", "-b", "main", str(first))
+    names = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"], cwd=sandbox,
+                           check=True, capture_output=True, text=True).stdout.split("\0")
+    for name in names:
+        if name and not name.startswith("serve/") and (sandbox / name).is_file():
+            (first / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(sandbox / name, first / name)
+    git(first, "add", "-A")
+    git(first, "commit", "-q", "-m", "the sandbox")
+    git(first, "remote", "add", "origin", str(origin))
+    git(first, "push", "-q", "-u", "origin", "main")
+    trigger = git(first, "rev-parse", "HEAD")
+    git(work, "clone", "-q", str(origin), str(second))
+    closes = Path("data/nse_prices/closes.parquet")
+
+    faults = []
+    wrote: dict[str, list[str]] = {}
+    tips = [trigger]
+    for name, root in (("first", first), ("second", second)):
+        git(root, "fetch", "-q", "origin")
+        git(root, "reset", "-q", "--hard", trigger if name == "second" and ref in ("", "${{ github.sha }}")
+            else "origin/main")
+        if (sandbox / closes).exists():
+            shutil.copy2(sandbox / closes, root / closes)
+        log, held = work / f"{name}.log", _ledgers(root)
+        rc = freeze(root, env, work / f"bundles_{name}", log)
+        wrote[name] = sorted(n for n, content in _ledgers(root).items() if content != held.get(n))
+        run = subprocess.run(["bash", "-c", commit], cwd=root, capture_output=True, text=True,
+                             env={**env, "PUSH_BACKOFF_SECONDS": "0"})
+        with log.open("a", encoding="utf-8") as fh:
+            fh.write(run.stdout + run.stderr)
+        tips.append(git(origin, "rev-parse", "main"))
+        if rc or run.returncode:
+            faults.append(f"the {name} run failed (freeze rc {rc}, commit rc {run.returncode}; {log})")
+    if tips[1] == trigger:
+        faults.append(f"the first run froze nothing ({work / 'first.log'}): prepare the sandbox --through the first "
+                      "session of a month not yet frozen")
+    elif wrote["second"] or tips[2] != tips[1]:
+        # On the same prices both runs write the same numbers and git drops the second's commit: what it wrote is the
+        # fault, whether or not it reached the branch (a night later its prices are not the first's).
+        faults.append(f"the second run froze a frozen month again ({', '.join(wrote['second'])}"
+                      + ("; pushed" if tips[2] != tips[1] else "; the same as the first's, so not pushed")
+                      + f"; {work / 'second.log'})")
+    return faults
+
+
+def freeze_faults(sandbox: Path, cache: Path, url: str) -> int:
+    sandbox = _require_sandbox(sandbox)
+    if not _served(url):
+        raise SystemExit(f"nothing serves {url}: run `python -m http.server` in {sandbox / 'serve'} first.")
+    work = cache.resolve() / "freeze_faults"
+    work.mkdir(parents=True, exist_ok=True)
+    # As the workflow's job: read this checkout, not the published app pack.
+    env = {**night_env(cache.resolve(), url), "APP_PACK_OFF": "1"}
+    bad = 0
+    for label, step in (("a benchmark a session behind", lagging_benchmark), ("a queued freeze run", queued_freeze)):
+        faults = step(sandbox, env, work)
+        bad += bool(faults)
+        print(f"  {label}: {'FAILED' if faults else 'ok'}" + "".join(f"\n    {f}" for f in faults), flush=True)
+    return 1 if bad else 0
+
+
 def moved(line: str) -> str:
     """`line` with its year (the first 20xx in it) moved to OFF_YEAR: S211's rule starts at the 30 Dec 2026 signal."""
     return re.sub(r"\b20\d\d\b", OFF_YEAR, line, count=1)
@@ -854,6 +995,10 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("status")
     s.add_argument("--sandbox", type=Path, required=True)
     s.add_argument("--session", required=True, help="the prices' date, e.g. 2026-12-30")
+    f = sub.add_parser("freeze-faults")
+    f.add_argument("--sandbox", type=Path, required=True)
+    f.add_argument("--cache", type=Path, required=True, help="the sandbox's UMIYA_DATA_DIR")
+    f.add_argument("--url", required=True, help="where DIR/serve is served")
     b = sub.add_parser("books")
     b.add_argument("--sandbox", type=Path, required=True)
     b.add_argument("--cache", type=Path, required=True, help="the sandbox's UMIYA_DATA_DIR")
@@ -868,6 +1013,8 @@ def main(argv: list[str] | None = None) -> int:
     d.add_argument("--on", type=Path, required=True)
     d.add_argument("--off", type=Path, required=True)
     args = ap.parse_args(argv)
+    if args.cmd == "freeze-faults":
+        return freeze_faults(args.sandbox, args.cache, args.url)
     if args.cmd == "books":
         return books(args.sandbox, args.cache, args.url, args.out, args.system or list(SYSTEM_KEYS))
     if args.cmd == "off":

@@ -97,8 +97,49 @@ def offline_market_data(monkeypatch):
     published ranking. Patched at the loader boundary rather than at HTTP, so
     the test is deterministic and quick instead of merely offline: a 12-symbol
     universe renders the same navigation as 750 and builds the engine in
-    milliseconds.
+    milliseconds. No model book forms on it: its symbols are in no index list
+    (offline_book_market is the market with one).
     """
+    import pandas as pd
+
+    return _offline_market(monkeypatch, [f"SYM{i:02d}" for i in range(12)],
+                           pd.bdate_range(end="2026-09-15", periods=320))
+
+
+@pytest.fixture
+def offline_book_market(monkeypatch):
+    """The same market with a model book (S311, audit U15-04): `offline_book_market("2026-12-31")`.
+
+    Forty real members of the 750 on 2 Nov 2026, a past date, so the list does not move with the nightly sync, and
+    700 sessions to `end`. The record ranks index members only, so on offline_market_data's invented symbols every
+    end-to-end run read "No model book yet" and nothing in pytest drew Actions, Portfolio or the Dashboard's book.
+    The app's clock is 23:30 IST on `end`, after the session has settled."""
+    import datetime as dt
+
+    import pandas as pd
+
+    from src.core import market_time
+    from src.engine.membership import members_on
+    from src.engine.systems import membership_for
+    from src.loaders import nse_calendar
+
+    def make(end: str):
+        class Clock(dt.datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return cls.fromisoformat(f"{end}T23:30:00+05:30").astimezone(tz)
+
+        monkeypatch.setattr(market_time, "datetime", Clock)
+        days = pd.bdate_range(end=end, periods=730)
+        days = days[[not nse_calendar.not_a_session(d.date()) for d in days]][-700:]
+        members = members_on(membership_for("750"), "2026-11-02", canonical=True)
+        return _offline_market(monkeypatch, sorted(members)[:40], days)
+
+    return make
+
+
+def _offline_market(monkeypatch, symbols: list[str], idx):
+    """The two fixtures above: `symbols` with random closes on the sessions `idx`, at every loader the app calls."""
     import numpy as np
     import pandas as pd
     import streamlit as st
@@ -115,8 +156,6 @@ def offline_market_data(monkeypatch):
         tv_loader,
     )
 
-    symbols = [f"SYM{i:02d}" for i in range(12)]
-    idx = pd.bdate_range(end="2026-09-15", periods=320)
     rng = np.random.default_rng(11)
     close = pd.DataFrame(
         100 * np.exp(np.cumsum(rng.normal(0.0005, 0.011, (len(idx), len(symbols))), axis=0)),

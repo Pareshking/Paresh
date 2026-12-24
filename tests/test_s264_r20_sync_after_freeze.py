@@ -230,6 +230,9 @@ def test_c10_026_a_nanocap_list_far_shorter_than_last_months_is_refused(tmp_path
     monkeypatch.setattr(bxu, "_total_market", lambda: set())
     monkeypatch.setattr(bxu, "_classification", lambda: {})
     monkeypatch.setattr(bxu.xu, "membership_day", lambda dates, today: date(2026, 11, 30))
+    # The made-up history is not judged by the machine's date (S309 L3, tested in test_s309_freeze_guards.py): from
+    # 22:30 IST on 30 Dec 2026 it lacks the list then due, and main() says so with exit 2.
+    monkeypatch.setattr(bxu, "due_signal_day", lambda now=None: None)
     monkeypatch.setattr(bxu.xu, "with_isins", lambda listed, equity: listed)
     monkeypatch.setattr(bxu.xu, "members", lambda caps, tm, cls: pd.DataFrame({
         "Symbol": [f"S{i}" for i in range(count["n"])], "ISIN Code": "", "Industry": "x",

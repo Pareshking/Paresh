@@ -114,12 +114,13 @@ def run(path, out, workers):
 
 def stats(r: pd.Series) -> dict:
     from pyramid_top25 import a_year, max_dd
+    from rs_supertrend import halves
     c = (1 + r).cumprod()
     c = pd.concat([pd.Series([1.0], index=[r.index[0] - pd.Timedelta(days=1)]), c])
     yr, dd = a_year(c), max_dd(c)
     vol = float(r.std(ddof=0) * np.sqrt(252))
     out = {"a year %": yr * 100, "worst fall %": dd * 100, "Sharpe": (yr - RF) / vol, "Calmar": yr / -dd}
-    h1, h2 = c.loc[:"2017"], c.loc["2018":]
+    h1, h2 = halves(c)   # the second from the last close of 2017: the move into 2018 was in neither (S311, C14-005)
     if len(h1) > 252 and len(h2) > 252:   # halves only where the history has both (not Total Market, Nov 2021-)
         out |= {"2010-17 %": a_year(h1) * 100, "2018-26 %": a_year(h2) * 100,
                 "Sharpe 2010-17": (a_year(h1) - RF) / float(r.loc[:"2017"].std(ddof=0) * np.sqrt(252)),

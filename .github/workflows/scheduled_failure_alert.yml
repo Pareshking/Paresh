@@ -158,10 +158,10 @@ jobs:
   #   (a) daily_sync.yml reports some steps with `|| echo "::warning::..."` on
   #       purpose, so the run is GREEN while a step exited non-zero. The latest
   #       green run's warning annotations (read back through the annotations
-  #       API, annotation_level == "warning") go on their own issue, once per run.
+  #       API, annotation_level == "warning") go on issues of their own, one per
+  #       kind of warning, closed when the kind has cleared (S311).
   #
-  # The job used to fire on every successful run; the logic and the issue
-  # titles are unchanged, only when it runs. See scripts/alert_green_scan.py.
+  # The job used to fire on every successful run. See scripts/alert_green_scan.py.
   green:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest

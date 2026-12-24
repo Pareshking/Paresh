@@ -339,6 +339,11 @@ WIDENED = [
      "volatility tracking error since 1 jan 2026, 230 sessions · from january 2027 also the last 12 months and each year",
      "volatility tracking error since 1 jan 2026, 252 sessions <th>window</th> last 12 months"),
     ("PORTFOLIO_REQUIREMENTS.md", 45, "from january 2027 also the last 12 months and each year", "last 12 months"),
+    # S311 (audit of 23 Dec 2026, U13-06): two rows named today's figures, so the book's next deeper fall, or a fifth
+    # ranked stock in Utilities, would have failed every pull request.
+    ("PORTFOLIO_REQUIREMENTS.md", 5, "max drawdown 29 jan → 23 mar, recovered 22 apr worst day",
+     "max drawdown 12 nov → 4 jan, not yet recovered worst day"),
+    ("SECTORS_REQUIREMENTS.md", 15, "19 have five or more ranked stocks and are shown", "20 have five or more ranked stocks"),
 ]
 
 

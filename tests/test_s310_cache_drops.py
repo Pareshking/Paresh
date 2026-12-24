@@ -159,7 +159,9 @@ def test_a_failed_write_leaves_no_part_file_and_old_leftovers_go(monkeypatch, tm
     stale, fresh = d / "old.1.2.part", d / "busy.3.4.part"
     stale.write_bytes(b"x")
     fresh.write_bytes(b"x")
-    os.utime(stale, (time.time() - 2 * disk_memo.PART_STALE_S,) * 2)
+    now = time.time()                  # both on Python's clock: the disk stamps the machine's (S311, U15-05)
+    os.utime(stale, (now - 2 * disk_memo.PART_STALE_S,) * 2)
+    os.utime(fresh, (now, now))
 
     def boom(*_a, **_k):
         raise OSError(28, "No space left on device")

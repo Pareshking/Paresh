@@ -13,7 +13,9 @@ tests of that day). Each month's book is named for the calendar month it holds
 
 The fill is always the session after the signal: if NSE does not trade on the
 planned last session (a closure at short notice), the book is bought at the
-next session NSE holds, as before.
+next session NSE holds, as before. For December 2026 the signal then stays the
+planned one (PLANNED_SIGNALS); for a later month a replay still reads the
+second-last session actually held, to be settled after the launch (D4).
 
 A month still in progress has no last session on file yet: its sessions are
 the ones held so far plus the days NSE's calendar says it will trade
@@ -30,6 +32,12 @@ from src.loaders import nse_calendar
 
 # The first book month on the last-session rule (owner, 1 Dec 2026, S245).
 LAST_SESSION_FILL_FROM = "2027-01"
+# Signal sessions fixed by the plan the pages showed, whatever NSE does after them (S311, D4; user, 24 Dec 2026:
+# "Keep 30 Dec, this year"). Without it a closure on 31 Dec at short notice moved every later replay of the January
+# books to a ranking on 29 Dec and a fill on 30 Dec, which nobody could have traded. A date, not a rule on NSE's
+# list: NSE may add the closure to the list afterwards. It changes nothing when 31 Dec trades, and gives way when the
+# planned day itself has no session.
+PLANNED_SIGNALS = {"2026-12": "2026-12-30"}
 # Research runs that apply the rule throughout their history (the Backtest
 # page's "as tested", like hold_cap_from=None for the six-monthly reset).
 THROUGHOUT = "1990-01"
@@ -71,14 +79,19 @@ def month_sessions(month, held: pd.DatetimeIndex) -> list[pd.Timestamp] | None:
     return inside + rest
 
 
+def signal_of(month, sessions: list[pd.Timestamp], rule_from=LAST_SESSION_FILL_FROM) -> pd.Timestamp:
+    """The signal among calendar `month`'s `sessions` (at least one)."""
+    month = pd.Period(month, "M")
+    if not last_session_fill(month + 1, rule_from) or len(sessions) < 2:
+        return sessions[-1]
+    planned = pd.Timestamp(PLANNED_SIGNALS[str(month)]) if str(month) in PLANNED_SIGNALS else None
+    return planned if planned in sessions else sessions[-2]
+
+
 def signal_day(month, held: pd.DatetimeIndex, rule_from=LAST_SESSION_FILL_FROM) -> pd.Timestamp | None:
     """The session whose close signals the book of the month AFTER `month`."""
     sessions = month_sessions(month, held)
-    if not sessions:
-        return None
-    if last_session_fill(pd.Period(month, "M") + 1, rule_from) and len(sessions) >= 2:
-        return sessions[-2]
-    return sessions[-1]
+    return signal_of(month, sessions, rule_from) if sessions else None
 
 
 def signal_positions(dates: pd.DatetimeIndex, start: int = 0,
@@ -135,7 +148,7 @@ def next_rebalance(as_of, rule_from=LAST_SESSION_FILL_FROM) -> tuple[pd.Timestam
         sessions = _calendar_sessions(month)
         if not sessions:
             continue
-        sig = sessions[-2] if last_session_fill(month + 1, rule_from) and len(sessions) >= 2 else sessions[-1]
+        sig = signal_of(month, sessions, rule_from)
         if sig < as_of:
             continue
         return sig, _next_session(sig)
