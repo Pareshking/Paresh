@@ -29,6 +29,7 @@ issues; every scheduled task; and the newest messages of 24 other sessions. **No
 
 | A23 | Is a public page of ranks, a model book and buy and sell lists allowed without a SEBI registration, and with prices under 30 days old? SEBI's circular of 8 May 2026 sets a 30-day lag for price data used in education; nothing here has checked it | Ask someone qualified before the 1 January launch. The disclaimer is built (S328, on every page and in the README; "education" left out of both, as that word brings the 30 days in) | Found 24 Dec while reading about Kite CLI |
 | ~~A24~~ | ~~A practice book that sells later, skips the most traded 20% and scores on 3, 6 and 9 months~~: **yes, from 1 January 2027**, with a Screener filter for the same rules (user, 24 Dec) | S329, in the January batch | S327 §9-10 |
+| A25 | Seven additions to the Backtest page that would decide rules (was each sale right, two rule sets side by side, five review days, rolling returns, fair sizes, neighbours and luck, selling on trigger) | 1, 2 and 4 first, with a preview; after the launch | S329, [gap table](archive/S329_BACKTEST_GAPS_2026-12-24.md) |
 
 **Needs the user to do something**
 
