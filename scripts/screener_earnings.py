@@ -58,7 +58,7 @@ import re
 import statistics
 import sys
 import time
-from datetime import date
+from datetime import date, timedelta
 from urllib.parse import quote
 
 import pandas as pd
@@ -536,15 +536,25 @@ def due_quarter(today: date) -> tuple[str, date]:
     return qe, end + pd.Timedelta(days=60 if end.month == 3 else 45)
 
 
+# Rule (3) waits this long after the quarter ends (S310 P6, audit U12-02): no company files in its first days, and by
+# then most have announced their results meeting, which rule (2) follows.
+NO_CALENDAR_WAIT_DAYS = 21
+
+
 def pages_to_read(candidates: list[str], stored: pd.DataFrame | None, calendar: pd.DataFrame | None,
                   today: date) -> tuple[list[str], dict[str, int]]:
     """A stock's page is read when:
     (1) we hold nothing for it;
     (2) it lacks the due quarter and NSE's calendar shows a results meeting since we last read it;
-    (3) it lacks the due quarter, the calendar has no results meeting for it, and the filing window is open;
+    (3) it lacks the due quarter, the calendar has no results meeting for it dated after the quarter end (held or
+        announced), and the filing window is open, from NO_CALENDAR_WAIT_DAYS after the quarter end (S310 P6: a
+        meeting announced for a later date, or one from the quarter before, read as "no calendar", so from the
+        first Saturday of January almost every page was read each week);
     (4) once a quarter, the first run after the filing deadline, if we last read it before then: restated quarters
         and late filers are caught.
-    Otherwise it is skipped: it already has the due quarter, or it has no results to give yet."""
+    Otherwise it is skipped: it already has the due quarter, or it has no results to give yet. Given up: a company
+    that files without appearing in NSE's calendar in the first three weeks is read a week or two later; (4) still
+    reads every page."""
     qe, deadline = due_quarter(today)
     last, latest = {}, {}
     if stored is not None and len(stored):
@@ -552,10 +562,14 @@ def pages_to_read(candidates: list[str], stored: pd.DataFrame | None, calendar: 
         last = g["fetched"].max().astype(str).to_dict()
         latest = g["quarter_end"].max().astype(str).str[:10].to_dict()
     meetings: dict[str, list[str]] = {}
+    after_qe: set[str] = set()      # a results meeting dated after the quarter end, held or announced
     if calendar is not None and len(calendar):
-        held = calendar[(calendar["results"] == 1) & (calendar["date"] <= today.isoformat())]
+        results = calendar[calendar["results"] == 1]
+        held = results[results["date"] <= today.isoformat()]
         for sym, d in zip(held["symbol"], held["date"]):
             meetings.setdefault(str(sym), []).append(str(d))
+        after_qe = set(results.loc[results["date"].astype(str) > qe, "symbol"].astype(str))
+    window_opens = date.fromisoformat(qe) + timedelta(days=NO_CALENDAR_WAIT_DAYS)
     out, why = [], {"new": 0, "results announced": 0, "window, no calendar": 0, "quarterly refresh": 0, "skipped": 0}
     for sym in candidates:
         seen = last.get(sym)
@@ -565,7 +579,7 @@ def pages_to_read(candidates: list[str], stored: pd.DataFrame | None, calendar: 
             reason = "quarterly refresh"
         elif latest.get(sym, "") < qe and any(d >= seen for d in meetings.get(sym, [])):
             reason = "results announced"
-        elif latest.get(sym, "") < qe and sym not in meetings and today <= deadline:
+        elif latest.get(sym, "") < qe and sym not in after_qe and window_opens <= today <= deadline:
             reason = "window, no calendar"
         else:
             why["skipped"] += 1

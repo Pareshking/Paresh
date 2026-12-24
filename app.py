@@ -180,7 +180,7 @@ with app_import_guard():
     from src.ui.widget_state import resolve
     from src.ui.views.backtest_view import render_backtest_view
     from src.ui.views.market_view import render_market_view
-    from src.ui.views.config_view import render_config_view
+    from src.ui.views.config_view import DEFAULT_INDICES, render_config_view
     from src.ui.views.guide_view import render_guide_view
     from src.ui.views.indices_view import render_indices_view
     from src.ui.views.portfolio_view import render_portfolio_view
@@ -389,6 +389,11 @@ def _adjusted_frames_shared(
     rerun (S208).
     """
     metrics.incr("memo_miss_corporate_actions")
+    return _adjusted_frames(_frames, _events)
+
+
+def _adjusted_frames(_frames: dict, _events: list) -> tuple[dict, list, str]:
+    """_adjusted_frames_shared's work, uncached."""
     adjusted, applied = adjust_ohlc(_frames, _events)
     metrics.note("corporate_actions_applied", len(applied))
     if applied:
@@ -398,6 +403,17 @@ def _adjusted_frames_shared(
             ", ".join(sorted({str(e.get("symbol")) for e in applied})),
         )
     return adjusted, applied, _price_hash(adjusted.get("adj_close"))
+
+
+@st.cache_resource(show_spinner=False, ttl=3600, max_entries=3)
+def _own_choice_shared(kind: str, key: str, _build):
+    """The price frames for a reader's own "Indices to rank" (Configuration), kept apart from the systems' (S310 P5).
+
+    The shared caches below hold four entries, one per system. A reader who picked other indices added a fifth key and
+    pushed a system's frames out for every reader, whose next visit rebuilt them (6.9 s live, S304; audit U11-08). Such
+    a choice is held here instead: the three kinds of one choice at a time ("prices", "adjusted", "deep"), so a second
+    reader's own choice replaces the first's and never a system's. Not kept on disk."""
+    return _build()
 
 
 @st.cache_resource(show_spinner=False, ttl=3600, max_entries=4)
@@ -415,6 +431,11 @@ def _adjusted_deep_shared(
     key the ranking cache, stay what they were. Returns (None, 0, deep_hash) when nothing applies,
     so the caller keeps its own frame and fingerprint.
     """
+    return _adjusted_deep(deep_hash, _deep, _events)
+
+
+def _adjusted_deep(deep_hash: str, _deep: pd.DataFrame, _events: list) -> tuple[pd.DataFrame | None, int, str]:
+    """_adjusted_deep_shared's work, uncached."""
     adjusted, applied = adjust_ohlc({"close": _deep}, _events)
     if not applied:
         return None, 0, deep_hash
@@ -423,11 +444,15 @@ def _adjusted_deep_shared(
 
 
 def _adjust_for_corporate_actions(
-    price_hash: str, events_key: str, _frames: dict, _events: list
+    price_hash: str, events_key: str, _frames: dict, _events: list, own_choice: bool = False
 ) -> tuple[dict, list, str]:
     """_adjusted_frames_shared, as private copies for this rerun, and the
-    adjusted adj_close's fingerprint."""
-    adjusted, applied, fingerprint = _adjusted_frames_shared(price_hash, events_key, _frames, _events)
+    adjusted adj_close's fingerprint. `own_choice`: a reader's own indices (_own_choice_shared)."""
+    if own_choice:
+        adjusted, applied, fingerprint = _own_choice_shared(
+            "adjusted", f"{price_hash}|{events_key}", lambda: _adjusted_frames(_frames, _events))
+    else:
+        adjusted, applied, fingerprint = _adjusted_frames_shared(price_hash, events_key, _frames, _events)
     return ({k: _shared(v) for k, v in adjusted.items()},
             [dict(e) for e in applied], fingerprint)
 
@@ -731,8 +756,11 @@ def _resolved_prices_shared(store_revision: str, symbols_key: str, inputs_key: s
     return shared_prices.resolved(store_revision, symbols_key, _store, _symbols)
 
 
-def _resolve_price_source(symbols):
+def _resolve_price_source(symbols, own_choice: bool = False):
     """(frames the engine scores, the deep close history) -- Screener, then NSE.
+
+    `own_choice`: the symbols come from a reader's own "Indices to rank", built in _own_choice_shared so that they
+    do not push a system's frames out of _resolved_prices_shared (S310 P5).
 
     No Yahoo (owner, 2026-10-02). Screener carries no intraday high, so the
     52-week high is measured on closes. A
@@ -758,9 +786,15 @@ def _resolve_price_source(symbols):
     metrics.memory_checkpoint("resolve_price_source:after_screener_fetch")
     symbols = list(symbols)
     symbols_key, inputs_key = _symbols_hash(symbols), _price_inputs_key()
-    usable, src, deep, deep_fingerprint = _resolved_prices_shared(
-        store_revision, symbols_key, inputs_key, store, symbols,
-    )
+    if own_choice:
+        from src.loaders import shared_prices
+
+        usable, src, deep, deep_fingerprint = _own_choice_shared(
+            "prices", f"{store_revision}|{symbols_key}|{inputs_key}", lambda: shared_prices.build(store, symbols))
+    else:
+        usable, src, deep, deep_fingerprint = _resolved_prices_shared(
+            store_revision, symbols_key, inputs_key, store, symbols,
+        )
     metrics.memory_checkpoint("resolve_price_source:after_resolved_prices")
     if not usable and r2_streamlit.enabled():
         raise RuntimeError("Configured immutable Screener dataset is not usable")
@@ -869,6 +903,12 @@ def _system_universe(system: str, indices: list[str]) -> pd.DataFrame:
     return extra_loader.system_universe(system, base, extra_loader.extra_members(system))
 
 
+def _default_universe(system: str, indices) -> bool:
+    """Whether `system` on `indices` is the system's own universe, the one the nightly jobs build for: the default
+    "Indices to rank", or Nano Cap, which reads none (S310 P5)."""
+    return system == SYSTEM_NANO or list(indices) == list(DEFAULT_INDICES)
+
+
 def load_all_data(indices: list[str], system: str = SYSTEM_750):
     """The ranking and prices for one system.
 
@@ -904,6 +944,8 @@ def load_all_data(indices: list[str], system: str = SYSTEM_750):
     symbols = idx_info["Symbol"].unique().tolist()
     metrics.note("universe_symbols", len(symbols))
     sym_key = _symbols_hash(symbols)
+    # A reader's own indices are not a system's universe: their frames stay out of the systems' caches (S310 P5).
+    own_choice = not _default_universe(system, indices)
     # The part of the list the 750's caches serve, and the part they do not.
     core_syms, extra_syms = extra_loader.split_symbols(system, idx_info)
     core_key = sym_key if not extra_syms else _symbols_hash(core_syms)
@@ -933,7 +975,7 @@ def load_all_data(indices: list[str], system: str = SYSTEM_750):
         # downstream could detect. Screener first, NSE for what it lacks; no
         # Yahoo (owner, 2026-10-02).
         with metrics.stage("price_source"):
-            _src, _deep_adj_close = _resolve_price_source(symbols)
+            _src, _deep_adj_close = _resolve_price_source(symbols, own_choice=own_choice)
             if _src is None:
                 return None
             adj_close, close_p = _src.adj_close, _src.close
@@ -1006,15 +1048,21 @@ def load_all_data(indices: list[str], system: str = SYSTEM_750):
                  "high": high_p if high_p is not None else close_p,
                  "low": low_p if low_p is not None else close_p},
                 _ca_events,
+                own_choice=own_choice,
             )
             _ca_key = actions_digest(_ca_applied)
             adj_close, close_p = _adj["adj_close"], _adj["close"]
             pipeline.remember_fingerprint(adj_close, _adj_close_hash)  # read by the pages (S208)
             if _deep_adj_close is not None:
-                _deep_out, _deep_n, _deep_hash = _adjusted_deep_shared(
-                    pipeline.known_fingerprint(_deep_adj_close), actions_digest(_ca_events),
-                    _deep_adj_close, _ca_events,
-                )
+                _deep_fp, _deep_events = pipeline.known_fingerprint(_deep_adj_close), actions_digest(_ca_events)
+                if own_choice:
+                    _deep_out, _deep_n, _deep_hash = _own_choice_shared(
+                        "deep", f"{_deep_fp}|{_deep_events}",
+                        lambda: _adjusted_deep(_deep_fp, _deep_adj_close, _ca_events))
+                else:
+                    _deep_out, _deep_n, _deep_hash = _adjusted_deep_shared(
+                        _deep_fp, _deep_events, _deep_adj_close, _ca_events,
+                    )
                 metrics.note("corporate_actions_applied_deep", _deep_n)
                 if _deep_out is not None:
                     _deep_adj_close = _shared(_deep_out)
@@ -1327,10 +1375,12 @@ def _page_screener() -> None:
 def _daily_history() -> pd.DataFrame:
     """The ranking frame, daily over its whole span (S193 B): for readings a year or more back.
 
-    The nightly job publishes this very frame's fill (S304 B), read when it matches."""
+    The nightly job publishes the 750's fill on the default indices (S304 B), read when it matches. Any other frame
+    is filled here without asking for it: the published copy (~10 MB) could only miss, and its miss overwrote the
+    `daily_history_published` reading S304 is judged by (S310 P5, audit U11-06)."""
     from src.ui import daily_history
 
-    return daily_history.frame(adj_close, published=True)
+    return daily_history.frame(adj_close, published=system == SYSTEM_750 and _default_universe(system, selected_indices))
 
 
 def _nse_display() -> pd.DataFrame:

@@ -1,13 +1,13 @@
-# Four systems — Nifty 750, Nifty 1000, > ₹2,000 Cr, Combined
+# Three systems from January 2027 — Nifty 750, Nifty 1000, Ultra Nano Cap
 
-One app, four universes, one strategy. Owner decisions of 2026-09-27 (the first
-three; built in #240 and #242–#246) and 2026-11-21 (Nifty 1000, and Nano Cap
-shown as "> ₹2,000 Cr"; S175). This file covers all four systems; it keeps its
-name so links to it hold.
+One app, one strategy: three universes from the January 2027 book, four until December 2026 (> ₹2,000 Cr and
+Combined, which retire then). Owner decisions of 2026-09-27 (the first three; built in #240 and #242–#246),
+2026-11-21 (Nifty 1000, and Nano Cap shown as "> ₹2,000 Cr"; S175) and 2026-11-22 (Ultra Nano Cap; S198). This file
+covers all of them.
 Update this file with every PR that changes how a system is defined, ranked,
 booked or recorded.
 
-_Last updated: 2026-11-26_
+_Last updated: 2026-12-24 (title and opening; the sections below are as of 26 Nov)_
 
 ## Size today, and what the names mean (26 Nov 2026)
 

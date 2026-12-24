@@ -11,7 +11,10 @@ workflow's `alert` job. What moved here is the other half:
     "Scheduled workflow failing: <name>" issue commented and closed;
   - a successful run that printed `::warning::` annotations is reported on
     "Scheduled workflow warning: <name>" (once per run: a run already named on
-    the issue is not reported again);
+    the issue is not reported again), a warning the issue has not held before
+    marked "(new)" and listed first; the issue is closed when the workflow's
+    latest unattended run is green with none (S310 F12, audit U08-04: #704 held
+    17 comments over four weeks, and the 16 Dec "DID NOT RUN" was the 17th);
   - a red run the catch-up dispatched is reported on "Scheduled workflow failing:
     <name>" (S271): GitHub starts no workflow_run event for a run made with a
     workflow's own token, so the `alert` job never sees it, and the daily
@@ -244,6 +247,10 @@ def _open_issue(repo: str, title: str) -> int | None:
     return None
 
 
+# Runs whose annotations could not all be read: their warning issue is not closed on their word (S310 F12).
+_UNREAD: set[int] = set()
+
+
 def _warnings(repo: str, run_id: int) -> list[str]:
     jobs = json.loads(_gh("api", f"repos/{repo}/actions/runs/{run_id}/jobs?per_page=100"))
     found: set[str] = set()
@@ -253,17 +260,49 @@ def _warnings(repo: str, run_id: int) -> list[str]:
             rows = json.loads(_gh("api", f"repos/{repo}/check-runs/{job['id']}/annotations") or "[]")
         except (RuntimeError, json.JSONDecodeError) as exc:
             print(f"could not read annotations of job {job['id']}: {exc}")
+            _UNREAD.add(int(run_id))
             continue
         found |= {r["message"] for r in rows if r.get("annotation_level") == "warning" and r.get("message")}
     return sorted(found)
 
 
-def _mentions(repo: str, number: int, url: str) -> bool:
+def _issue_text(repo: str, number: int) -> str:
+    """The issue's body and its comments (the first 100), as one text."""
     issue = json.loads(_gh("api", f"repos/{repo}/issues/{number}"))
-    if url in (issue.get("body") or ""):
-        return True
     comments = json.loads(_gh("api", f"repos/{repo}/issues/{number}/comments?per_page=100"))
-    return any(url in (c.get("body") or "") for c in comments)
+    return "\n".join([issue.get("body") or ""] + [c.get("body") or "" for c in comments])
+
+
+def _mentions(repo: str, number: int, url: str) -> bool:
+    return url in _issue_text(repo, number)
+
+
+def _kind(text: str) -> str:
+    """A warning with its numbers taken out: "3 ETFs DISAGREE" and "4 ETFs DISAGREE" are one kind."""
+    return re.sub(r"\s+", " ", re.sub(r"\d[\d.,:%-]*", "#", text)).strip()
+
+
+def new_first(warns: list[str], seen: str) -> list[str]:
+    """The warnings as lines, those whose kind `seen` (the issue so far) has not held first, marked "(new)" (S310 F12):
+    a new kind was the 17th comment on a weeks-old issue, among recurring ones."""
+    known = _kind(seen)
+    fresh = [w for w in warns if _kind(w) not in known]
+    return [f"- **(new)** {w}" for w in fresh] + [f"- {w}" for w in warns if w not in fresh]
+
+
+def _close_warnings(repo: str, name: str, run: dict) -> None:
+    """Close the warning issue once the latest unattended run is green with no warning (S310 F12)."""
+    number = _open_issue(repo, f"Scheduled workflow warning: {name}")
+    if number is None:
+        return
+    if int(run["id"]) in _UNREAD:
+        print(f"{name}: annotations of {run['html_url']} could not all be read, so #{number} stays open")
+        return
+    _gh("issue", "comment", str(number), "--repo", repo, "--body",
+        f"No warning on the latest run: **{name}** green on `{run['head_sha'][:7]}` at {run['updated_at']}: "
+        f"{run['html_url']}\n\nClosed; a warning on a later run opens a new issue.")
+    _gh("issue", "close", str(number), "--repo", repo, "--reason", "completed")
+    print(f"{name}: no warnings on the latest run, closed #{number}")
 
 
 def _report_warnings(repo: str, name: str, run: dict) -> bool:
@@ -274,16 +313,18 @@ def _report_warnings(repo: str, name: str, run: dict) -> bool:
         return False
     title = f"Scheduled workflow warning: {name}"
     number = _open_issue(repo, title)
-    if number is not None and _mentions(repo, number, url):
+    seen = _issue_text(repo, number) if number is not None else ""
+    if url in seen:
         print(f"{name}: {len(warns)} warning(s), already reported for {url}")
         return True
     body = (f"**{name}** finished GREEN on `{sha}` at {when} with {len(warns)} warning "
-            f"annotation(s): {url}\n\n" + "\n".join(f"- {w}" for w in warns))
+            f"annotation(s): {url}\n\n" + "\n".join(new_first(warns, seen) if number is not None
+                                                      else [f"- {w}" for w in warns]))
     if number is not None:
         _gh("issue", "comment", str(number), "--repo", repo, "--body", body)
     else:
         body += ("\n\nA warning here does not fail the job on purpose: the step log is the "
-                 "deliverable (daily_sync.yml). Close this once the warnings stop.")
+                 "deliverable (daily_sync.yml). The scan closes this once the workflow's latest run has none.")
         _gh("issue", "create", "--repo", repo, "--title", title,
             "--label", "scheduled-failure", "--body", body)
     print(f"{name}: reported {len(warns)} warning(s) for {url}")
@@ -327,9 +368,12 @@ def main() -> int:
         todo = list(recent.get(name, []))
         if run is not None and run.get("conclusion") == "success" and all(r["id"] != run["id"] for r in todo):
             todo.append(run)
-        warned = False
+        warned = latest_warned = False
         for one in todo:
-            warned |= _report_warnings(repo, name, one)
+            got = _report_warnings(repo, name, one)
+            warned |= got
+            if run is not None and one["id"] == run["id"]:
+                latest_warned = got
         if run is None:
             print(f"{name}: no unattended run that ran among its last 30 on main")
             continue
@@ -340,6 +384,8 @@ def main() -> int:
             else:
                 print(f"{name}: latest unattended run {run.get('conclusion')} -- the alert job reports failures")
             continue
+        if not latest_warned:
+            _close_warnings(repo, name, run)
         url, sha, when = run["html_url"], run["head_sha"][:7], run["updated_at"]
         number = _open_issue(repo, f"Scheduled workflow failing: {name}")
         if number is not None and _held(repo, name):

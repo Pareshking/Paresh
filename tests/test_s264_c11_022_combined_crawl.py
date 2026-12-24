@@ -1,6 +1,6 @@
 """S264 C11-022: the link crawl never visited ?sys=combined, a system the app offers (Configuration), because
-v1-full-validation passed no --systems and link_crawl.mjs defaults to the other three. The nightly and manual runs now
-crawl all four; a PR run keeps three, so the fourth system's ~100 s is not added to every PR."""
+v1-full-validation passed no --systems and link_crawl.mjs defaults to the other three. The scheduled (weekly since S310
+P7) and manual runs now crawl all four; a PR run keeps three, so the fourth system's ~100 s is not added to every PR."""
 from __future__ import annotations
 
 import re
@@ -21,25 +21,41 @@ def _crawl_script() -> str:
     return runs[0]
 
 
-def _systems_on(event: str) -> list[str]:
+WEEKLY = "23 23 * * 0"   # Sunday's scheduled slot: the only scheduled run that crawls (S310 P7)
+
+
+def _systems_on(event: str, schedule: str = WEEKLY) -> list[str]:
     """The --systems the crawl gets on `event`: the step's own lines up to the crawl, run in bash with the event put
-    in, and the crawl itself replaced by printing its --systems argument (link_crawl.mjs's default when none)."""
+    in, and the crawl itself replaced by printing its --systems argument (link_crawl.mjs's default when none).
+    [] when the step ends before the crawl (a scheduled night other than Sunday's)."""
     lines = _crawl_script().splitlines()
     start = next((i for i, line in enumerate(lines) if "CRAWL_SYSTEMS=" in line), None)
     crawl = next(i for i, line in enumerate(lines) if "link_crawl.mjs" in line)
     body = lines[start:crawl] if start is not None else []
     cmd = lines[crawl]
     body.append(re.sub(r"^\s*node scripts/link_crawl\.mjs", "printf '%s\\n'", cmd))
-    script = "\n".join(body).replace("${{ github.event_name }}", event)
+    script = ("\n".join(body).replace("${{ github.event_name }}", event)
+              .replace("${{ github.event.schedule }}", schedule if event == "schedule" else ""))
     out = subprocess.run(["bash", "-c", script], capture_output=True, text=True, check=True).stdout.split("\n")
+    if "http://localhost:8501/" not in out:
+        return []
     js = (ROOT / "scripts" / "link_crawl.mjs").read_text(encoding="utf-8")
     default = re.search(r"opt\('systems', '([^']+)'\)", js).group(1)
     return (out[out.index("--systems") + 1] if "--systems" in out else default).split(",")
 
 
-def test_the_nightly_and_manual_runs_crawl_every_system_the_app_offers():
+def test_the_weekly_scheduled_and_manual_runs_crawl_every_system_the_app_offers():
     for event in ("schedule", "workflow_dispatch"):
         assert sorted(_systems_on(event)) == sorted(SYSTEMS), event
+
+
+def test_the_other_scheduled_nights_do_not_crawl():
+    """S310 P7 (audit U13): the crawl was 411 s of the nightly run's 902 s browser step; it is weekly on a schedule."""
+    assert _systems_on("schedule", "23 23 * * 1-6") == []
+    wf = yaml.safe_load((ROOT / ".github" / "workflows" / "v1-full-validation.yml").read_text(encoding="utf-8"))
+    crons = sorted(c["cron"] for c in (wf.get(True) or wf.get("on"))["schedule"])
+    assert crons == ["23 23 * * 0", "23 23 * * 1-6"]        # one run a night, at the time it always ran
+    assert f'"{WEEKLY}"' in _crawl_script()
 
 
 def test_a_pull_request_or_a_merge_crawls_three_systems():

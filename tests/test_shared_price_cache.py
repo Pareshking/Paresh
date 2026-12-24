@@ -171,7 +171,8 @@ def test_shared_frames_are_handed_out_as_copies():
     assert "setattr(src, name, _shared(getattr(src, name)))" in body
     assert "deep_view = _shared(deep)" in body and "return src, deep_view" in body
     wrapper = src[src.index("def _adjust_for_corporate_actions("):]
-    assert "_shared(v) for k, v in adjusted.items()" in wrapper[:600]
+    wrapper = wrapper[:wrapper.index("\ndef ", 1)]       # the function, own-choice branch included (S310 P5)
+    assert "_shared(v) for k, v in adjusted.items()" in wrapper
 
 
 def test_r2_reader_is_imported_before_the_thread_pool():

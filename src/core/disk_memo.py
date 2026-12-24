@@ -6,8 +6,9 @@ seconds is rebuilt by the next reader even when nothing it was built from change
 result in the temp directory under a key that the caller builds from every input (whole-value
 fingerprints, not dates) and the code (code_fingerprint), so a changed input or a code
 change is a different key and is rebuilt. Written and read by this process only, never fetched from
-elsewhere, so pickle is safe here. Two keys per name are kept; older ones are removed. Never raises: a
-memo that cannot be read or written only costs the rebuild it would have saved.
+elsewhere, so pickle is safe here. Two keys per name are kept, or, when the caller names a slot (one per
+system for the shared price frames), the newest key of each of up to SLOTS slots; older ones are removed. Never
+raises: a memo that cannot be read or written only costs the rebuild it would have saved.
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ import os
 import pickle
 import tempfile
 import threading
+import time
 from pathlib import Path
 from typing import Any
 from collections.abc import Callable
@@ -26,6 +28,13 @@ import pandas as pd
 from src.core.logger import logger
 
 KEEP = 2
+# With a slot (S310 P1, audit U04-08): the newest copy of each slot, up to this many slots per name. The shared price
+# frames name one slot per system, so visits to the 750, Nano, the 1000 and Combined between two cache drops no
+# longer push each other's copy out of two shared places, as KEEP = 2 did (each system's first visit rebuilt).
+SLOTS = 4
+# A write's temporary file older than this is a leftover of a write that failed or was killed: removed. A younger one
+# may still be being written by another thread.
+PART_STALE_S = 3600
 ROOT = Path(__file__).resolve().parents[2]
 _CODE: dict[str, str] = {}
 
@@ -90,13 +99,53 @@ def digest(*parts: Any) -> str:
     return hashlib.sha256(repr(parts).encode()).hexdigest()
 
 
-def get(name: str, key: str, build: Callable[[], Any], keep: Callable[[], bool] | None = None) -> Any:
+def _slot_tag(slot: str) -> str:
+    return hashlib.sha256(slot.encode()).hexdigest()[:12]
+
+
+def _mtime(p: Path) -> float:
+    try:
+        return p.stat().st_mtime
+    except OSError:
+        return 0.0
+
+
+def _drop_stale_parts(d: Path) -> None:
+    """Remove the temporary files of writes that never finished (U04-08: neither eviction nor `clear` saw them)."""
+    cutoff = time.time() - PART_STALE_S
+    for part in d.glob("*.part"):
+        if _mtime(part) < cutoff:
+            part.unlink(missing_ok=True)
+
+
+def _evict(d: Path, slot: str | None) -> None:
+    kept = sorted(d.glob("*.pkl"), key=_mtime, reverse=True)
+    if slot is None:
+        drop = kept[KEEP:]
+    else:
+        # The part before "-" names the slot; a file written without one is its own.
+        seen: set[str] = set()
+        drop = []
+        for p in kept:
+            group = p.stem.split("-", 1)[0]
+            if group in seen or len(seen) >= SLOTS:
+                drop.append(p)
+            else:
+                seen.add(group)
+    for old in drop:
+        old.unlink(missing_ok=True)
+    _drop_stale_parts(d)
+
+
+def get(name: str, key: str, build: Callable[[], Any], keep: Callable[[], bool] | None = None,
+        slot: str | None = None) -> Any:
     """`build()`'s result for `key`, from disk when this machine already built it.
 
     `keep`, when given, is asked after a build: False means the result is returned but not written (an
-    input changed while it was built, so `key` no longer describes it; src/loaders/shared_prices.py)."""
+    input changed while it was built, so `key` no longer describes it; src/loaders/shared_prices.py).
+    `slot`, when given, keeps the newest copy per slot (up to SLOTS) instead of the newest KEEP of the name."""
     d = _dir(name)
-    path = d / f"{key[:40]}.pkl"
+    path = d / (f"{key[:40]}.pkl" if slot is None else f"{_slot_tag(slot)}-{key[:40]}.pkl")
     try:
         if path.is_file():
             with path.open("rb") as fh:
@@ -111,17 +160,21 @@ def get(name: str, key: str, build: Callable[[], Any], keep: Callable[[], bool] 
     if keep is not None and not keep():
         logger.info("Disk memo %s: %s not kept, an input changed during the build.", name, key[:12])
         return value
+    tmp: Path | None = None
     try:
         d.mkdir(parents=True, exist_ok=True)
         tmp = path.with_suffix(f".{os.getpid()}.{threading.get_ident()}.part")
         with tmp.open("wb") as fh:
             pickle.dump((key, value), fh, protocol=pickle.HIGHEST_PROTOCOL)
         os.replace(tmp, path)
-        kept = sorted(d.glob("*.pkl"), key=lambda p: p.stat().st_mtime, reverse=True)
-        for old in kept[KEEP:]:
-            old.unlink(missing_ok=True)
+        _evict(d, slot)
     except Exception as exc:  # noqa: BLE001
         logger.info("Disk memo %s not written (%s).", name, type(exc).__name__)
+        if tmp is not None:
+            try:
+                tmp.unlink(missing_ok=True)   # a failed write leaves no part file behind (U04-08)
+            except OSError:
+                pass
     return value
 
 
@@ -134,6 +187,7 @@ def clear(*names: str) -> int:
             for path in _dir(name).glob("*.pkl"):
                 path.unlink(missing_ok=True)
                 removed += 1
+            _drop_stale_parts(_dir(name))
         except OSError as exc:
             logger.info("Disk memo %s not cleared (%s).", name, type(exc).__name__)
     return removed

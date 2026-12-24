@@ -7,6 +7,8 @@ name: Price sync catch-up (if the nightly run was missed)
 # published Screener store with the newest session NSE has settled (holidays from NSE's own list) and
 # whether a daily sync has succeeded since the store was published.
 #   behind -> dispatch the Screener sync (the daily sync chains after it, as on a normal night)
+#   behind, and two Screener syncs since the session settled had their store refused -> nothing; the next night's
+#     run walks again (S310 P3: a refusal lasts days, and each slot walked Screener for ~52 minutes)
 #   store current, daily sync not since -> dispatch the daily sync
 #   both current, or a Screener run already queued or running -> nothing; the run ends green
 # A run dispatched from here chains nothing (GitHub starts no workflow_run for a run its own token started), so
@@ -101,8 +103,19 @@ jobs:
           # S248: with NSE's list short of the year, a sync already green since the weekday settled is not re-run.
           screener=$(gh run list --repo "$REPO" --workflow screener_sync.yml --status success -L 1 --json startedAt \
                        -q '.[0].startedAt // ""' || true)
+          # S310 P3 (audit U04-06): when each recent Screener sync started whose store was refused (the three-source
+          # vote or the ranking check failed); after two for one session the catch-up waits for the next night's run.
+          refused=""
+          for id in $(gh run list --repo "$REPO" --workflow screener_sync.yml --status failure -L 6 --json databaseId \
+                        -q '.[].databaseId' || true); do
+            refused="$refused $(gh run view "$id" --repo "$REPO" --json jobs,startedAt \
+              -q 'if ([.jobs[].steps[] | select(.conclusion == "failure") | .name
+                       | select(test("^(Three-source vote|Check the app can rank)"))] | length) > 0
+                  then .startedAt else empty end' || true)"
+          done
           action=$(python scripts/screener_catchup.py --store /tmp/published/screener_prices.parquet \
-                     --store-published "$published" --daily-success "$daily" --screener-success "$screener")
+                     --store-published "$published" --daily-success "$daily" --screener-success "$screener" \
+                     --refused "$refused")
           echo "Decision: $action"
           echo "action=$action" >> "$GITHUB_OUTPUT"
           case "$action" in

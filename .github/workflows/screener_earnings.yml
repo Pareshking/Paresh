@@ -5,7 +5,8 @@ name: Screener earnings (weekly, Saturday)
 # ~1,250 stocks on NSE's lists the site shows (750, Nifty 1000, Nano) and index members on the last 13 quarter ends, it reads only the pages that can
 # have something new (owner, 25 Nov: "keep our weekly run intelligent"; scripts/screener_earnings.py
 # pages_to_read): a stock lacking the latest quarter whose results meeting NSE's calendar shows since we last
-# read it, or, with no calendar entry, any stock lacking it while the filing window is open (45 days, 60 after
+# read it, or, with no results meeting in the calendar dated after the quarter end, any stock lacking it while the
+# filing window is open, from 21 days after the quarter end (S310 P6) to the deadline (45 days, 60 after
 # March, SEBI LODR Reg 33); and every page once a quarter, on the first run after the deadline (restatements,
 # late filers; ~1 h at ~2.5 s a page). Automatic: nothing to run by hand.
 # then writes data/reference/screener_quarters.csv and data/reference/screener_earnings.csv

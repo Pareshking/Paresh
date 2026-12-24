@@ -34,8 +34,11 @@ on:
   # data/ with [skip ci], so a data change that breaks a data test turned nothing
   # red: the 752-name Nifty 750 (S86) sat on main for four days unseen. A failure
   # here reaches the scheduled-failure issue.
+  # One run a night as before, at the same time; Sunday's has its own line so the browser step can tell it apart:
+  # it alone crawls every link (S310 P7, below).
   schedule:
-    - cron: "23 23 * * *"
+    - cron: "23 23 * * 1-6"
+    - cron: "23 23 * * 0"     # Sunday: also the weekly link crawl
 
 permissions:
   contents: read
@@ -239,11 +242,17 @@ jobs:
           node scripts/chart_hover_audit.mjs "http://localhost:8501/stock?stock=SANSERA" 412,1400
           # Every link on every page, on each system (S193 K): it opens, keeps ?sys=, its #section exists,
           # and Back returns. The header once in all, a stock link once per system: 253-338 s on three systems (2-4 Dec).
-          # Combined (?sys=combined) is crawled by the nightly and manual runs only (S264 C11-022): a fourth system
-          # adds about a third to every PR run, and a link that breaks on Combined alone is caught by the next night.
+          # Combined (?sys=combined) is crawled by the weekly scheduled and manual runs only (S264 C11-022): a fourth system
+          # adds about a third to every PR run, and a link that breaks on Combined alone is caught by the next Sunday.
+          # S310 P7 (audit U13): the crawl was 411 s of the nightly run's 902 s browser step. A scheduled run crawls on
+          # Sunday's slot only; every pull request, merge and run by hand crawls as before. Last in this step.
           CRAWL_SYSTEMS=750,1000,nano
           if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             CRAWL_SYSTEMS=750,1000,nano,combined
+          fi
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "${{ github.event.schedule }}" != "23 23 * * 0" ]; then
+            echo "Link crawl: weekly on a scheduled run (Sunday's slot); not tonight."
+            exit 0
           fi
           node scripts/link_crawl.mjs http://localhost:8501/ --out artifacts/links --jobs 4 --no-external --systems "$CRAWL_SYSTEMS"
 
