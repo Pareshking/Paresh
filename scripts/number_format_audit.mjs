@@ -1,6 +1,7 @@
 // Page style audit: the 8-rule sheet in docs/PAGE_DESIGN.md "Numbers and words" (S173; owner, 22 Nov 2026).
 //
-//   node scripts/number_format_audit.mjs [--report] [--save DIR] http://localhost:8501/ [more URLs]
+//   node scripts/number_format_audit.mjs [--report] [--save DIR] [--jobs N] http://localhost:8501/ [more URLs]
+//   --jobs N reads N pages at once (default 1); what it prints is in the order given (S313).
 //   --save DIR keeps each page's text for glossary_audit.mjs --cache DIR, so the pages both read load once (S205).
 //
 // Reads each page's text at 412 and 1400 px, chart frames included and collapsed sections opened, and checks
@@ -33,8 +34,11 @@ const args = process.argv.slice(2);
 const report = args.includes('--report');
 const saveAt = args.indexOf('--save');
 const saveDir = saveAt >= 0 ? args[saveAt + 1] : null;
-const urls = args.filter((a, i) => a !== '--report' && a !== '--save' && !(saveAt >= 0 && i === saveAt + 1));
-if (!urls.length) { console.error('usage: number_format_audit.mjs [--report] [--save DIR] URL [URL ...]'); process.exit(2); }
+const jobsAt = args.indexOf('--jobs');
+const jobs = jobsAt >= 0 ? Number(args[jobsAt + 1]) : 1;
+const urls = args.filter((a, i) => !['--report', '--save', '--jobs'].includes(a) && !(saveAt >= 0 && i === saveAt + 1)
+  && !(jobsAt >= 0 && i === jobsAt + 1));
+if (!urls.length || !(jobs >= 1)) { console.error('usage: number_format_audit.mjs [--report] [--save DIR] [--jobs N] URL [URL ...]'); process.exit(2); }
 
 // "pts = percentage points: …" is the glossary's own explainer (glossary 4), the one place the long form is right.
 const ALLOWED = [/Each line is [\d.]+%/g, /stamp duty \(?[\d.]+%/gi, /pts = percentage points/g];
@@ -56,33 +60,36 @@ const SIZES = [412, 1400];
 
 const b = await chromium.launch();
 let bad = 0;
-for (const url of urls) {
-  for (const width of SIZES) {
-    const read = await readPageText(b, url, width);
-    if (saveDir) savePageText(saveDir, url, width, read);
-    let t = read.raw;
-    const emCells = read.emCells;
-    for (const re of ALLOWED) t = t.replace(re, '');
-    const found = {};
-    for (const [rule, fn] of Object.entries(RULES)) {
-      const m = [...new Set(fn(t) || [])];
-      if (m.length) found[rule] = m;
-    }
-    if (emCells) found['5 "—" in a table cell'] = [`${emCells} cell(s)`];
-    // The Guide holds no data, so it has no data date (rule 7 is for pages that show data).
-    if (!/\/guide\b/.test(url) && !new RegExp(`Data to \\d{1,2} ${MON} 20\\d\\d · \\S`).test(t)) found['7 footer'] = ['no "Data to <date> · <source>"'];
-    if (/Screener and NSE|Data from: |Ranked from: /.test(t)) found['7 source named'] = ['a vendor or internal source named (owner, 20-21 Nov: no source names)'];
-    let dates = null;
-    if (width === 1400) {
-      dates = reportPageDates(url, read);
-      if (dates.n) found['9 ends before the session with no rule, or is dated after today (S164)'] = dates.lines.slice(1).map(l => l.trim());
-    }
-    const n = Object.values(found).reduce((a, m) => a + m.length, 0);
-    bad += n;
-    console.log(`${url} @${width}: ${n ? n + ' found' : 'clean'}` + (dates ? ` · ${dates.lines[0].slice(url.length + 2)}` : ''));
-    for (const [rule, m] of Object.entries(found)) console.log(`  rule ${rule}: ${m.slice(0, 10).join(' | ')}${m.length > 10 ? ` (+${m.length - 10})` : ''}`);
-    const sk = skippedLine(read); if (sk) console.log(sk);     // a frame not read is said, not passed (S264 C10-001)
+// Every page at both widths, `jobs` reads at a time; the checks below take them in the order given.
+const reads = urls.flatMap(url => SIZES.map(width => ({ url, width })));
+let next = 0;
+await Promise.all(Array.from({ length: jobs }, async () => {
+  while (next < reads.length) { const r = reads[next++]; r.read = await readPageText(b, r.url, r.width); }
+}));
+for (const { url, width, read } of reads) {
+  if (saveDir) savePageText(saveDir, url, width, read);
+  let t = read.raw;
+  const emCells = read.emCells;
+  for (const re of ALLOWED) t = t.replace(re, '');
+  const found = {};
+  for (const [rule, fn] of Object.entries(RULES)) {
+    const m = [...new Set(fn(t) || [])];
+    if (m.length) found[rule] = m;
   }
+  if (emCells) found['5 "—" in a table cell'] = [`${emCells} cell(s)`];
+  // The Guide holds no data, so it has no data date (rule 7 is for pages that show data).
+  if (!/\/guide\b/.test(url) && !new RegExp(`Data to \\d{1,2} ${MON} 20\\d\\d · \\S`).test(t)) found['7 footer'] = ['no "Data to <date> · <source>"'];
+  if (/Screener and NSE|Data from: |Ranked from: /.test(t)) found['7 source named'] = ['a vendor or internal source named (owner, 20-21 Nov: no source names)'];
+  let dates = null;
+  if (width === 1400) {
+    dates = reportPageDates(url, read);
+    if (dates.n) found['9 ends before the session with no rule, or is dated after today (S164)'] = dates.lines.slice(1).map(l => l.trim());
+  }
+  const n = Object.values(found).reduce((a, m) => a + m.length, 0);
+  bad += n;
+  console.log(`${url} @${width}: ${n ? n + ' found' : 'clean'}` + (dates ? ` · ${dates.lines[0].slice(url.length + 2)}` : ''));
+  for (const [rule, m] of Object.entries(found)) console.log(`  rule ${rule}: ${m.slice(0, 10).join(' | ')}${m.length > 10 ? ` (+${m.length - 10})` : ''}`);
+  const sk = skippedLine(read); if (sk) console.log(sk);     // a frame not read is said, not passed (S264 C10-001)
 }
 await b.close();
 process.exit(bad && !report ? 1 : 0);

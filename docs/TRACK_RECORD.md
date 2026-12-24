@@ -322,8 +322,8 @@ before the running month is added). Portfolio shows no note saying so (owner, 11
 The recorded series grows one month at a time from October 2026 and is the only
 evidence here that is free of hindsight.
 
-See `docs/archive/V1_AUDIT_TRACKER.md` §5 for the standing decision to defer
-survivorship work.
+Survivorship is handled by point-in-time membership and the leavers' prices
+(`docs/MEMBERSHIP_FROM_NOTICES.md`).
 
 ---
 

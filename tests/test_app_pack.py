@@ -172,7 +172,7 @@ def test_app_py_drops_both_caches_on_a_replaced_pack():
     """The call sits at module level in app.py, after the revision-pull clear and guarded by it."""
     text = (ROOT / "app.py").read_text(encoding="utf-8")
     at = text.index("_app_pack_state.take_replaced()")
-    assert "_drop_pack_caches([st.cache_data.clear, st.cache_resource.clear])" in text[at:at + 400]
+    assert "_drop_pack_caches([st.cache_data.clear, st.cache_resource.clear])" in text[at:at + 900]
     assert at > text.index("_drop_caches([st.cache_data.clear, st.cache_resource.clear])")
     # 15 Dec 2026: a due switch is made before the flag is read, so a pull's own drop covers it.
     assert text.index("_app_pack_state.refresh()") < at

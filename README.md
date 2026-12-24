@@ -225,15 +225,10 @@ corrected statistics — are the asset a blank rewrite would have to re-earn.
 
 ## Research audit tracker
 
-See [`docs/archive/V1_AUDIT_TRACKER.md`](docs/archive/V1_AUDIT_TRACKER.md) for the full audit roadmap, completed corrections, and remaining research tasks.
+What is open is in [`docs/TODO.md`](docs/TODO.md); the audits' reports are in `docs/archive/`.
 
-See [`docs/archive/ADVERSARIAL_AUDIT_2026-09-10.md`](docs/archive/ADVERSARIAL_AUDIT_2026-09-10.md)
-for the multi-agent adversarial audit: confirmed defects with reproductions,
-allegations investigated and rejected, and the remaining risks the corrections
-do **not** address — chiefly that 7 of the 8 recorded months are backfilled
-reconstructions, and that every figure in this application is **pre-tax**.
-
-What is still open, in one list: [`docs/TODO.md`](docs/TODO.md).
+The remaining risks no correction addresses: the record's months before October 2026
+are backfilled reconstructions, and figures are **pre-tax** unless a page says otherwise.
 
 See [`docs/archive/PARKED_IDEAS.md`](docs/archive/PARKED_IDEAS.md) for features and integrations that were researched and deliberately set aside, with recorded reasoning.
 

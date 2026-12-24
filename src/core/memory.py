@@ -154,6 +154,7 @@ _DROP_ATTR = "_umiya_last_cache_drop"   # on `sys`, as the served revision: it m
 
 # Why the app dropped its caches, as the telemetry and Production QA print it (S304).
 DROP_REVISION, DROP_GUARD, DROP_PACK = "new revision", "memory guard", "new app pack"
+DROP_PART = "new revision, small files only (prices kept)"   # S314, src/core/cache_scope.py
 
 
 def record_cache_drop(reason: str, holder=None, now: float | None = None) -> dict:
@@ -207,8 +208,8 @@ def drop_caches_for_new_revision(clear_fns) -> dict:
 _MEMO_NAMES = ("_RUN_MEMO", "_SNAPSHOT_CACHE", "_BASIS_MEMO", "_DOWNLOAD_MEMO", "_store_memo")
 
 
-def clear_module_memos(modules: dict) -> int:
-    """Empty the frame-holding memos of every loaded src/ and r2/ module; how many were emptied.
+def clear_module_memos(modules: dict, keep: frozenset[str] = frozenset()) -> int:
+    """Empty the frame-holding memos of every loaded src/ and r2/ module, but those named in `keep`; how many were emptied.
 
     A dict that maps fixed keys to a value (``_store_memo = {"frame": ..., "at": ...}``)
     keeps its keys, set to None and 0, so old code still running in another
@@ -219,7 +220,7 @@ def clear_module_memos(modules: dict) -> int:
         if not (name in ("src", "r2") or name.startswith(("src.", "r2."))):
             continue
         g = getattr(mod, "__dict__", {})
-        for memo in _MEMO_NAMES:
+        for memo in (m for m in _MEMO_NAMES if m not in keep):
             box = g.get(memo)
             try:
                 if isinstance(box, list):

@@ -179,7 +179,7 @@ def test_a_drop_stays_due_until_a_run_gets_past_its_last_yield_point():
     between = app[page_config:take]
     between = between[between.index(")") + 1:]                       # past set_page_config's own call
     assert not re.findall(r"\bst\.(?!cache_data|cache_resource)\w+\(", between), "a yield point before the take"
-    assert app.count("_DROP_DUE") == 4                               # defined, read, set, taken: nothing else
+    assert app.count("_DROP_DUE") == 6    # defined, read, set, taken, and read and set for a part drop (S314): nothing else
 
 
 def test_a_due_drop_is_taken_by_exactly_one_run():

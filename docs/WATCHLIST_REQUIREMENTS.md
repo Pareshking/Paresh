@@ -68,7 +68,7 @@ pages' title and foot. Everything else in "Proposed" is the owner's call.
 | 7 | Symbols that are not ranked are named, cleaned to ticker characters before they are shown | Code audit 25 Sep 2026, U22 | After the table | not in the Nifty 750\|not found |
 | 8 | An empty list says so in a plain line, not an alert box | Owner's decision 5, CHANGELOG 7 Nov 2026 ("Watchlist: an empty list says so in a plain line, not a blue alert box") | Empty state | empty |
 | 9 | The page ends like every other page, the empty state too | CHANGELOG 10 Nov 2026 ("Watchlist has the same footer as every other page"); owner 8 Nov 2026 kept the long data line for the Screener only | Foot | © Paresh Patel |
-| 10 | The Screener's own table (one component, Core columns), rank order, a header click sorts every row, a row opens its stock | UI overhaul 1.2 (`docs/archive/UI_OVERHAUL_PLAN.md`); owner 7 Nov 2026 (sorting) | Table | Rank + 1M return + From 52W high |
+| 10 | The Screener's own table (one component, Core columns), rank order, a header click sorts every row, a row opens its stock | UI overhaul 1.2 (its plan is in git at c16bb2b); owner 7 Nov 2026 (sorting) | Table | Rank + 1M return + From 52W high |
 | 11 | Follows the system chosen in Configuration; the list is shared by all four systems | Owner 27 Sep 2026; `docs/THREE_SYSTEMS.md` ("Holdings and watchlist are shared") | Whole page | Nifty 750 |
 
 ## Where the live page disagrees with the Screener (found 21 Nov 2026; fix whatever the design)

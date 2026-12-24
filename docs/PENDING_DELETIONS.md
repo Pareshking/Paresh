@@ -71,7 +71,7 @@ Total Market's 751 stocks are within 1% of Screener, so the 2 Dec session cleare
 
 **Owner, 4 Dec 2026: retire the first, second, third and sixth items below.** `fetch_nse_history.py` deleted 4 Dec; the
 other three are workflow edits that go in after the 1-5 Dec freeze; they were made 4 Dec, with `decile_research.yml`
-(C14-013), and are listed below. Still the owner's: `owner_cleanup`, the evidence files (the ATR columns went in batch B, below).
+(C14-013), and are listed below. Still the owner's: `owner_cleanup`. The evidence files: see "Documents deleted 24 Dec 2026" below.
 
 **Removed in S264 batch B (4 Dec 2026, owner's approval; restorable from git):** the workflows
 `.github/workflows/r2-historical-evidence-bootstrap.yml` (C12-010), `.github/workflows/weekly_full_sync.yml` with
@@ -99,7 +99,7 @@ test of the dual publication imports its `_membership_intervals`, and a hand run
   of the workflow (a .github change, after the 1-5 Dec freeze) and keeping the script for a hand run; or delete it
   with its test, `RESOURCES.md:447` and the workflow's path trigger. **Step removed 4 Dec** (owner: the script stays).
 - Evidence files no code reads (X00-005): `reports/**` (16 CSVs, Oct 2026), `nse_index_rebuild/current/*.csv`,
-  `rules/ambiguities.csv`, `reference/scribd_*.txt`, `docs/archive/S237/*.jpg`. Recommend keeping them: they
+  `rules/ambiguities.csv`, `reference/scribd_*.txt`, `docs/archive/S237/*.jpg`. **Superseded 24 Dec 2026, see the end of this file.** Recommend keeping them: they
   are the record behind decisions already taken.
   **Kept (owner, 11 Dec 2026: "Keep them").** Counted that day: 41 files, 1.6 MB (`reports/` 20: 17 CSV and 3 md; 8 + 1 + 1 under
   `nse_index_rebuild/`; 11 screenshots). Not on the deletion list.
@@ -355,3 +355,14 @@ target was dropped rather than paid for out of this.
 2,046 tracked files a reachability audit found nothing else worth removing:
 0 of 105 `src` modules are unimported, and every script with no caller is
 either a documented hand-run tool or named by description in a spec.
+
+## Documents deleted 24 Dec 2026 (S312)
+
+Owner, 24 Dec 2026: "Delete most of the things don't require, even we have unnecessary documentations etc in repo". 98 files, none read by code,
+a test or an open TODO row: superseded audits (V1, adversarial, Sep and Nov), S264's per-batch write-ups, coverage lists and applied
+patches, the S198 patch, mock-ups, old handovers, answered owner questionnaires, before/after lists, and research briefs whose decisions
+are in the requirement files. All are in git at `c16bb2b`. Kept: the launch's records (S278, S198E plan, the 23 Dec audit), and every file a test or script names.
+
+The same day the owner reversed 11 Dec's "Keep them" (S264 X00-005) for the evidence files below ("Yes, delete the screenshots and CSVs"): the 11
+S237 screenshots and the 17 CSVs under `reports/`; the written reports stay. **Not deleted, and not dead:** `nse_index_rebuild/current/*.csv`.
+X00-005 said nothing reads them, but `nse_index_rebuild/reverse2.py` and `trace.py` build their names at run time.
