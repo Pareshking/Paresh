@@ -10,6 +10,10 @@ The tests are in strategy_lab_runs.py.
 A stock is a candidate only on days it was in the index. A position whose price stops is sold at its last close after 20
 silent sessions, with `gone` (default 50%) taken off it: a mean reversion book buys falling stocks, and selling a
 suspended one at its last print would flatter it.
+
+After-tax figures here are about a point a year too high: a part-sale (the cut above 15%, a reset) lowers a holding's cost but its gain
+is not taxed, and the 4% cess is left out. Two reviewers found it on 24 Dec 2026 (S329); full_test.py taxes both. The order of the rules
+does not change with it. The figures in S317, S320 and S327 were not run again.
 """
 from __future__ import annotations
 

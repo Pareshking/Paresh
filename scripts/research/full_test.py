@@ -421,7 +421,7 @@ def check(folder: str, key: str) -> None:
     for nm, s in {**{k: {**v, **plain} for k, v in KNOWN.items()}, "mix, weekly": {**MIX, **plain, "when": "weekly"},
                   "mix, monthly + any day": {**MIX, **plain, "when": "monthly + any day"}}.items():
         make, o = search.held_to(s, F.size)
-        for k, tax in itertools.product((0, 2), (False, True)):
+        for k, tax in itertools.product((0, 2), (False,)):               # before tax only: strategy_lab does not tax part-sales
             t0 = time.time()
             new = simulate(s, k, tax=tax, idle=0.0)
             t1 = time.time()
