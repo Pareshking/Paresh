@@ -32,6 +32,7 @@ from src.core.config import (BENCHMARK_SYMBOL, BENCHMARK_SYMBOL_N50, DEFAULT_TRA
                              SESSIONS_PER_YEAR, STATUTORY_COST_BPS)
 from src.core.market_time import ist_now
 from src.engine import backtest_page as bp
+from src.engine import backtest_rules as br
 from src.engine import compute_gate
 from src.engine import rebalance_calendar
 from src.engine import portfolio_report as pr
@@ -159,6 +160,13 @@ def _ahead_by(v: float, digits: int = 2) -> str:
     if _fmt.reads_zero(v, digits, fraction=True):
         return "level"
     return f"{'ahead' if v > 0 else 'behind'} by {_fmt.fixed(abs(v), digits, fraction=True)}"
+
+
+def _rules_view():
+    """The plain words and sections 7 to 10 (S329): read when drawn, as that module reads this one's formats."""
+    from src.ui.views import backtest_rules_view
+
+    return backtest_rules_view
 
 
 def _count(n: int, word: str) -> str:
@@ -536,6 +544,10 @@ def tested_items(s: dict, h: dict) -> list[str]:
         # Two places, half up, with the leading zero the page's other ratios carry: 0 read ".00" beside ".25" and
         # "1.00" (S264 C08-028).
         items.append("lookback weights " + " / ".join(_fmt.fixed(w, 2) for w in s["weights"]))
+    # The caps set on Configuration: requirement row 3 asks for every setting of the run, and these two were left out (S329).
+    if s.get("stock_cap") is not None and s.get("sector_cap") is not None:
+        items.append(f"at most {_pc(s['stock_cap'], 1).replace('.0%', '%')} in a stock when bought")
+        items.append(f"at most {_pc(s['sector_cap'], 1).replace('.0%', '%')} in a sector")
     if h["floor"]:
         items.append(f"traded value ₹{h['floor']:g} Cr or more")
     items.append(f"{s['cost_bps']:g} bps a round trip")
@@ -595,7 +607,7 @@ def head(f: dict) -> list:
             f"month, {_d(sm.first)} to {_d(sm.last)}, on NSE’s closes, after {f['s']['cost_bps']:g} bps a round trip. "
             "Price returns on both sides. A replay of the past, not a forecast.")
     out = [f'<div class="dh-sec"><p class="dh-kick">Backtest</p><h1 id="s-top" class="dh-h1">{title}</h1>'
-           f'<p class="dh-lede">{e(lede)}</p></div>']
+           f'<p class="dh-lede">{e(lede)}</p>{_rules_view().words_fold()}</div>']
     if h.get("moved"):
         out.append(f'<p class="dh-note">{e(h["moved"])}</p>')
     if not f["default"]:
@@ -701,7 +713,7 @@ def section_lead(f: dict) -> list:
              _ratio(st_.get("sortino")), _ratio(bso)]
             + extra(_ratio(st_.get("bench_sortino"))),
             ["Turnover, one way, a month", f"{_fmt.fixed(st_.get('avg_turnover', 0), 0)}%", mw.NOT_APPLICABLE] + extra(mw.NOT_APPLICABLE)]
-    return ['<div class="dh-sec">', _kick("1", f"Ahead of the {bm}"), f'<h2 id="s-lead" class="dh-h2">{h2}</h2>', tiles, "</div>",
+    return ['<div class="dh-sec">', _kick("1", f"Ahead of the {bm}"), f'<h2 id="s-lead" class="dh-h2">{h2}</h2>', _rules_view().read("lead"), tiles, "</div>",
             Chart("btgrowth", spec, {"label": f"Growth of ₹100 on a log scale, this rule and the {bm}"
                                               + (" and the Nifty 500" if s5 else "") + ", and how far each sits below its peak"}),
             '<div class="dh-sec dh-sec-cont">'
@@ -782,7 +794,7 @@ def section_falls(f: dict) -> list:
              '<th scope="col" class="dh-num">Fall</th><th scope="col" class="dh-num">Peak</th><th scope="col" class="dh-num">Low</th>'
              '<th scope="col" class="dh-num">Back at the peak</th><th scope="col" class="dh-num">Days below</th></tr></thead>'
              f"<tbody>{body}</tbody></table></div>")
-    return ['<div class="dh-sec">', _kick("2", "Falls from a peak"), f'<h2 id="s-falls" class="dh-h2">{h2}</h2>', tiles, table,
+    return ['<div class="dh-sec">', _kick("2", "Falls from a peak"), f'<h2 id="s-falls" class="dh-h2">{h2}</h2>', _rules_view().read("falls"), tiles, table,
             '<p class="dh-note">A fall runs from the highest close before it to the day that close is regained; days are '
             'calendar days. Daily closes, as on Portfolio (<code>metrics.drawdown</code>).</p></div>', END]
 
@@ -883,7 +895,7 @@ def section_years(f: dict) -> list:
                  f"is not in the table: this rule is {_updown(mtd['rule'])}"
                  + (f", the Nifty 500 {_updown(mtd['bench'])}." if mtd.get("bench") is not None else "."))
     grid = months_grid(f["monthly"], bm, years=yt, bench_col=bc)
-    return ['<div class="dh-sec">', _kick("3", "Year by year"), f'<h2 id="s-years" class="dh-h2">{h2}</h2>', "</div>",
+    return ['<div class="dh-sec">', _kick("3", "Year by year"), f'<h2 id="s-years" class="dh-h2">{h2}</h2>', _rules_view().read("years"), "</div>",
             Chart("trows", spec, {"label": f"Each calendar year: this rule, the {bm} and the lead",
                                   "note": f"Each line is {step:g} pts"}),
             f'<div class="dh-sec dh-sec-cont"><p class="dh-note">{e(note)}</p>'
@@ -992,7 +1004,7 @@ def section_depends(f: dict) -> list:
         stale = "" if ref.get("long_last_session") == f"{f['long_last']:%Y-%m-%d}" else (
             f" These tests were run on the long file to {_d(ref['long_last_session'])}; this page reads the file to "
             f"{_d(f['long_last'])}, so they can differ slightly until the next weekly run.")
-        parts += [f'<h2 id="s-depends" class="dh-h2">{h2}</h2>', "</div>",
+        parts += [f'<h2 id="s-depends" class="dh-h2">{h2}</h2>', _rules_view().read("depends"), "</div>",
                   Chart("trows", spec, {"label": "The default run, re-run with other costs and rules, and after tax",
                                         "note": f"Each line is {step:g}%; the dashed line is the Nifty 500"}),
                   '<div class="dh-sec dh-sec-cont">'
@@ -1004,7 +1016,7 @@ def section_depends(f: dict) -> list:
                      f'before {_d(bp.NSE_FILE_FROM)} come from an outside dataset not checked against NSE’s); not run after tax.'
                      if late else "") + '</p>']
     else:
-        parts += ['<h2 id="s-depends" class="dh-h2">Costs, the rebalance rule and tax are tested for the default run only.</h2>',
+        parts += ['<h2 id="s-depends" class="dh-h2">Costs, the rebalance rule and tax are tested for the default run only.</h2>', _rules_view().read("depends"),
                   '<p class="dh-note">These settings are not the default, so the stored tests (60 and 100 bps, the monthly reset, '
                   'after tax) do not apply to them. Change the cost or the rule above to see either here.</p>']
     trows = ""
@@ -1096,7 +1108,7 @@ def section_trust(f: dict) -> list:
     tone = {"Checked": "dh-up", "Soft spot": "dh-watch", "Not checked": "dh-watch"}
     body = "".join(f'<tr><th scope="row">{e(a)}</th><td>{e(b)}</td><td class="bt-st {tone[c]}">{e(c)}</td></tr>' for a, b, c in checks)
     return ['<div class="dh-sec">', _kick("5", "Can it be trusted"),
-            f'<h2 id="s-trust" class="dh-h2">{trust_headline(checks)}</h2>',
+            f'<h2 id="s-trust" class="dh-h2">{trust_headline(checks)}</h2>', _rules_view().read("trust"),
             '<div class="dh-scroll"><table class="dh-tab bt-checks"><thead><tr><th scope="col">Check</th>'
             '<th scope="col">What this run shows</th><th scope="col">Status</th></tr></thead>'
             f'<tbody>{body}</tbody></table></div></div>', END]
@@ -1133,7 +1145,7 @@ def section_trades_head(f: dict) -> list:
         ("Best trade", _pcs(ts.get("best")), _t(ts.get("best")), ts.get("best_sym") or ""),
         ("Worst trade", _pcs(ts.get("worst")), _t(ts.get("worst")), ts.get("worst_sym") or ""),
     ])
-    return ['<div class="dh-sec">', _kick("6", "Trades"), f'<h2 id="s-trades" class="dh-h2">{h2}</h2>', tiles,
+    return ['<div class="dh-sec">', _kick("6", "Trades"), f'<h2 id="s-trades" class="dh-h2">{h2}</h2>', _rules_view().read("trades"), tiles,
             f'<p class="dh-note">Every trade, the rebalance log and the rebalance periods are below; the live record’s trades are on '
             f'<a class="bt-l" href="{PORTFOLIO_LINK}" target="_self">Portfolio</a>, which owns the record.</p></div>']
 
@@ -1302,6 +1314,9 @@ def gather(res: dict, s: dict, h: dict, bench: pd.Series, default: bool) -> dict
         "short": bp.short_books(res.get("monthly"), s["top_n"]),
         "trades": bp.trade_stats(res.get("closed_trades")),
         "periods": bp.periods(res.get("monthly")),
+        # Sections 7, 8 and 10 (S329), all cut from this one run.
+        "sales": br.sales(res.get("closed_trades"), res.get("sale_rules"), h["close"], primary),
+        "rolling": br.rolling(eq, primary), "rolling_line": br.rolling_line(eq, primary), "mine": br.pack(res, primary),
         "long_last": pd.Timestamp(h["close"].index[-1]),
         "indices_as_of": store.as_of if store is not None else None,
     }
@@ -1310,7 +1325,14 @@ def gather(res: dict, s: dict, h: dict, bench: pd.Series, default: bool) -> dict
 def page_parts(f: dict) -> list:
     """Everything but the widgets, in order (for tests and the requirements check)."""
     return with_links([tested_line(f["s"], f["h"])] + head(f) + section_lead(f) + section_falls(f) + section_years(f)
-                      + section_depends(f) + section_trust(f) + section_trades_head(f) + periods_parts(f) + foot(f))
+                      + section_depends(f) + section_trust(f) + section_trades_head(f) + periods_parts(f) + rules_parts(f)
+                      + _rules_view().compare_head(_rules_view().choices(f["s"])[1]) + foot(f))
+
+
+def rules_parts(f: dict) -> list:
+    """Sections 7 to 9: the rule itself (S329). Section 10 is a widget, drawn by the page (backtest_rules_view.compare)."""
+    w = _rules_view()
+    return [END] + w.section_sales(f) + w.section_rolling(f) + w.section_days(f)
 
 
 # ── The page ──────────────────────────────────────────────────────────────────
@@ -1353,11 +1375,12 @@ HISTORY_FILL = {"label": "Every trade and every rebalance line",
 
 
 def _sections(f: dict, spec: dict) -> dict[str, list]:
-    """The page under the settings, in the four places it is drawn (and stored, S233)."""
+    """The page under the settings, in the five places it is drawn (and stored, S233)."""
     return {"head": head(f),
             "body": section_lead(f) + section_falls(f) + section_years(f) + section_depends(f) + section_trust(f)
             + section_trades_head(f),
             "history": [Chart("history", spec, dict(HISTORY_FILL))] + periods_parts(f),
+            "rules": rules_parts(f),
             "foot": [END] + foot(f)}
 
 
@@ -1372,13 +1395,15 @@ def with_links(parts: list) -> list:
     return [p.replace(PORTFOLIO_LINK, href) if isinstance(p, str) else p for p in parts]
 
 
-def _draw(top, sections: dict[str, list], download) -> None:
+def _draw(top, sections: dict[str, list], download, compare) -> None:
     with top:
         emit(with_links(sections["head"]))
     emit(with_links(sections["body"]))
     download()
     with st.expander("Show the table · every trade, the rebalance log and the periods", expanded=False):
         emit(with_links(sections["history"]))
+    emit(with_links(sections["rules"]))
+    compare()
     emit(with_links(sections["foot"]))
 
 
@@ -1396,13 +1421,16 @@ def _snapshot_key(s: dict, h: dict, bench: pd.Series, stock_cap: float, sector_c
     return snapshot.key(s, inputs, (stock_cap, sector_cap), bench, _store(), ref)
 
 
-def _run(s: dict, h: dict, bench: pd.Series, stock_cap: float, sector_cap: float) -> dict | None:
+def _run(s: dict, h: dict, bench: pd.Series, stock_cap: float, sector_cap: float, *, extra: dict | None = None,
+         extra_key: str = "") -> dict | None:
+    """`extra`: run_backtest keywords another book's rule needs and the page has no setting for (section 10);
+    `extra_key` fingerprints the data among them, which the cache does not hash."""
     # Computed once with the frame in its cached loader (S208), not on every rerun.
     ph = h.get("close_fingerprint") or price_fingerprint(h["close"])
     if h["traded_value"] is not None:
         ph += f"_{h.get('traded_fingerprint') or price_fingerprint(h['traded_value'])}"
     # The membership is passed as _membership, which the cache does not hash (S233).
-    ph += f"_{snapshot.fingerprint(h['membership'])[:16]}"
+    ph += f"_{snapshot.fingerprint(h['membership'])[:16]}" + (f"_{extra_key}" if extra_key else "")
     queued = st.empty()
     # One backtest computes at a time across the whole server (compute_gate, TODO S65).
     if compute_gate.busy():
@@ -1421,7 +1449,7 @@ def _run(s: dict, h: dict, bench: pd.Series, stock_cap: float, sector_cap: float
             sector_map=h["sector_map"], sector_before=h.get("sector_before"),
             _membership=h["membership"], backtest_months=h["months"],
             stateful_history=True, history_start=h["start"].start_time, _actions=[],
-            liquidity_floor_cr=h["floor"], _traded_value=h["traded_value"], **engine_kwargs(s))
+            liquidity_floor_cr=h["floor"], _traded_value=h["traded_value"], **engine_kwargs(s), **(extra or {}))
     queued.empty()
     return res
 
@@ -1503,13 +1531,13 @@ def render_backtest_view(rank_df: pd.DataFrame, stock_cap: float, sector_cap: fl
         clock[0] = now
         _metrics.note("backtest_stages_s", dict(stages))
 
-    st.html(f"<style>{HOME_CSS}{BT_CSS}</style>")
+    st.html(f"<style>{HOME_CSS}{BT_CSS}{_rules_view().RULES_CSS}</style>")
     # First on the page: the run's settings in one line, "Change the test" under it (S219-6), then the answer.
     line = st.container()
     bounds = _history_bounds()
     if bounds is None:
         return
-    s = _settings_form(weights, liquidity_floor_cr, bounds)
+    s = {**_settings_form(weights, liquidity_floor_cr, bounds), "stock_cap": float(stock_cap), "sector_cap": float(sector_cap)}
     _system_note()
     top = st.container()
     h = _history_inputs(rank_df, s["history"], bounds)
@@ -1534,7 +1562,8 @@ def render_backtest_view(rank_df: pd.DataFrame, stock_cap: float, sector_cap: fl
             meta = kept["meta"]
             _draw(top, kept["sections"],
                   lambda: _download(lambda: _export(_run(s, h, bench, stock_cap, sector_cap), s, h, stock_cap, sector_cap),
-                                    _export_name(h, meta["first"], meta["last"])))
+                                    _export_name(h, meta["first"], meta["last"])),
+                  lambda: _rules_view().compare(s, stock_cap, sector_cap, meta["mine"], meta["bm_name"]))
             _metrics.note("backtest_snapshot", "hit")
             mark("drawn")
             return
@@ -1559,10 +1588,13 @@ def render_backtest_view(rank_df: pd.DataFrame, stock_cap: float, sector_cap: fl
         data = None
     name = _export_name(h, eq.index[0], eq.index[-1])
     _draw(top, sections, lambda: _download(data, name) if data is not None else st.caption(
-        "The download is not available for this run; the figures on the page are complete. Run it again to retry."))
+        "The download is not available for this run; the figures on the page are complete. Run it again to retry."),
+        lambda: _rules_view().compare(s, stock_cap, sector_cap, f["mine"], f["bm_name"]))
     if snap_key:
         snapshot.save({"key": snap_key, "sections": sections,
-                       "meta": {"first": str(pd.Timestamp(eq.index[0]).date()), "last": str(pd.Timestamp(eq.index[-1]).date())}})
+                       "meta": {"first": str(pd.Timestamp(eq.index[0]).date()), "last": str(pd.Timestamp(eq.index[-1]).date()),
+                                # This run's side of section 10, so a stored page need not run it again to compare (S329).
+                                "mine": f["mine"], "bm_name": f["bm_name"]}})
         _metrics.note("backtest_snapshot", "miss")
     mark("drawn")
 

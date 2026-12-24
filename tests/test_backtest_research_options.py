@@ -132,10 +132,14 @@ def _form_ids(at) -> dict:
 
 def test_every_setting_sits_inside_the_apply_form():
     """Read on the whole page as it draws a run (S264 T01-014): an input anywhere on it outside the
-    form (in a popover, in the sidebar, under the figures) reruns the page on every change."""
+    form (in a popover, in the sidebar, under the figures) reruns the page on every change. One stands outside: the
+    rule to compare with (S329), which changes no setting of the run and reruns its own section only."""
+    from src.ui.views import backtest_rules_view
     ids = _form_ids(_page())
     for key in SETTING_KEYS:
         assert ids.get(key) == "bt_settings", key
+    assert ids.pop("bt_compare") == ""
+    assert "@st.fragment\ndef compare(" in Path(backtest_rules_view.__file__).read_text(encoding="utf-8")
     assert set(ids.values()) == {"bt_settings"}, {k: v for k, v in ids.items() if v != "bt_settings"}
 
 

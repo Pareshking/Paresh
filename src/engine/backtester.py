@@ -498,6 +498,55 @@ def _exit_reason(
     return "Rebalance Exit"
 
 
+# Every sell rule a sold stock had broken at its signal, in the order _exit_reason reads them (S329). `_exit_reason`
+# writes the first one only, so a stock below its average and far below its high reads "Trend Breakdown" alone and the
+# 52-week-high rule looked as if it sold almost nothing (docs/archive/S329_BACKTEST_GAPS_2026-12-24.md).
+SELL_RULES = ("no_close", "average", "high", "ath", "index", "floor", "rank", "share_line", "sector", "full", "other")
+
+
+def _rules_broken(
+    symbol: str,
+    full_ranked: pd.Series,
+    price: pd.Series,
+    keep_ema: pd.Series,
+    keep_high: pd.Series,
+    effective_buffer: int,
+    *,
+    keep_ath: pd.Series | None = None,
+    index_mask: pd.Series | None = None,
+    liq_mask: pd.Series | None = None,
+    new_book: Sequence[str] = (),
+    sector_map: dict[str, str] | None = None,
+    max_per_sector: int | None = None,
+) -> tuple[str, ...]:
+    """All of SELL_RULES the sold name had broken at its signal, from the masks _exit_reason reads.
+
+    A rank exists only among the names that pass every filter, so a name that failed one has no "rank" beside it.
+    A name with no close on the signal day fails every price test at once: that is "no_close", not three rules.
+    """
+    if symbol in full_ranked.index:
+        if full_ranked.index.get_loc(symbol) + 1 > effective_buffer:
+            return ("rank",)
+        company = SAME_COMPANY.get(symbol)
+        if company is not None and any(SAME_COMPANY.get(s) == company for s in new_book):
+            return ("share_line",)
+        if sector_map and max_per_sector:
+            group = sector_map.get(symbol, "Other")
+            if sum(sector_map.get(s, "Other") == group for s in new_book) >= max_per_sector:
+                return ("sector",)
+        return ("full",)
+    out: list[str] = []
+    if not float(price.get(symbol, float("nan"))) > 0:
+        out.append("no_close")
+    else:
+        out += ["average"] * (not bool(keep_ema.get(symbol, False)))
+        out += ["high"] * (not bool(keep_high.get(symbol, False)))
+        out += ["ath"] * (keep_ath is not None and not bool(keep_ath.get(symbol, False)))
+    out += ["index"] * (index_mask is not None and not bool(index_mask.get(symbol, False)))
+    out += ["floor"] * (liq_mask is not None and not bool(liq_mask.get(symbol, False)))
+    return tuple(out) or ("other",)
+
+
 def _gate_mask(
     gate: pd.DataFrame,
     mode: str,
@@ -1529,6 +1578,7 @@ def run_backtest(
     trade_records: list[dict[str, Any]] = []
     closed_trades: list[dict[str, Any]] = []
     open_positions: dict[str, dict[str, Any]] = {}
+    sale_rules: dict[tuple[str, str], tuple[str, ...]] = {}   # (symbol, exit date) -> every rule broken (S329)
     sec_map = sector_map or {}
     # The map the industry cap reads at each signal (S264 C10-047): today's, or, before a recorded
     # TradingView change, the labels in force then. Each change's map is whole (every name that
@@ -1746,6 +1796,11 @@ def run_backtest(
                 index_mask=idx_mask, liq_mask=liq_mask, signal_date=dates[start_idx],
                 near_ath=keep_ath, ath_pct=exit_ath_pct or ath_pct,
                 new_book=holdings, sector_map=cap_map or None,
+                max_per_sector=sector_slots(top_n, stock_cap, sector_cap) if cap_map else None,
+            )
+            sale_rules[s, f"{p_start_dt:%d %b %Y}"] = _rules_broken(
+                s, full_ranked, _p, keep_ema, keep_high, effective_buffer, keep_ath=keep_ath, index_mask=idx_mask,
+                liq_mask=liq_mask, new_book=holdings, sector_map=cap_map or None,
                 max_per_sector=sector_slots(top_n, stock_cap, sector_cap) if cap_map else None,
             )
 
@@ -2557,6 +2612,9 @@ def run_backtest(
         "monthly": monthly_df,
         "tradebook": tradebook_df,
         "closed_trades": closed_trades_df,
+        # Beside "Reason for Exit", which keeps the first rule only: all of SELL_RULES each sale had broken, keyed
+        # (Symbol, Exit Date) as the table writes them. Not a column of it: the table is an output other pages read.
+        "sale_rules": sale_rules,
         "live_book": live_book_df,
         "month_changes": changes_df,
         # Every pending fill's changes in fill order, the last one `month_changes` (S309 L6): what

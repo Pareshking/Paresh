@@ -23,7 +23,7 @@ Six readers built the tables on 28 Nov. Each table row gives what the section sh
 |---|---|---|
 | [A](archive/S238/A_dashboard_actions_config_guide.md) | Dashboard, Actions, Configuration, Guide; the header every page shares | Dashboard 52 (+4 header), Actions 25, Configuration 29, Guide 11 |
 | [B](archive/S238/B_screener_stock_watchlist.md) | Screener, stock page (and its not-ranked, renamed and too-new states), Watchlist | Screener 19, stock page 17 (+ states), Watchlist 10 |
-| [C](archive/S238/C_portfolio_backtest.md) | Portfolio, Backtest | Portfolio 15 / 44, Backtest 15 / 39 |
+| [C](archive/S238/C_portfolio_backtest.md) | Portfolio, Backtest | Portfolio 15 / 44, Backtest 19 / 48 |
 | [D](archive/S238/D_market_indices_sectors.md) | Market, Indices, Sectors (read from the S237 full-page preview branch, `s237-fullpage`) | Market 22, Indices 17, Sectors 19 |
 | [E](archive/S238/E_unused_data.md) | Data we hold that no page shows, or shows in part; data written that nothing reads | 17 ranked items, 11 written-but-unread |
 | [F](archive/S238/F_lost_in_redesigns.md) | What pages used to show and no longer do, from the git history (413 commits, 15 Sep - 28 Nov) | 13 with no owner decision for the item, 20 owner-decided, 14 moved |
@@ -111,7 +111,7 @@ or a reason (S195 §4). Part E also gives three corrections to `docs/DATA_CATALO
   - the ₹100 chart has no marks for when the record started, and no labelled trough;
   - the day bars draw 20 of 223 sessions;
   - since-start is repeated in seven places.
-- **Backtest:**
+- **Backtest** (added 24 Dec, S329: sections 7 to 10, a line under every heading, "How to read this page"; nothing removed, [C](archive/S238/C_portfolio_backtest.md) B3b, B3c, B16-B19)**:**
   - §3 and §4 are tick strips (owner rows 16, 17 and 19 fix line bars, so they go to the owner);
   - the "What was tested" line and the form sit above the headline (owner row 3).
 - **Market:**
