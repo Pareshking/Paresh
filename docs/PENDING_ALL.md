@@ -28,7 +28,7 @@ issues; every scheduled task; and the newest messages of 24 other sessions. **No
 | A21 | Apply NSE's notices to the Total Market list as to the Nifty 1000's, instead of waiting for NSE's file? That file has been on time for every change from 30 Sep to 7 Dec 2026 (the Nifty 1000's was 12 days late once), so today it would change nothing | Only if the 30 Dec night finds it late | S278, 24 Dec |
 
 | A23 | Is a public page of ranks, a model book and buy and sell lists allowed without a SEBI registration, and with prices under 30 days old? SEBI's circular of 8 May 2026 sets a 30-day lag for price data used in education; nothing here has checked it | Ask someone qualified before the 1 January launch. The disclaimer is built (S328, on every page and in the README; "education" left out of both, as that word brings the 30 days in) | Found 24 Dec while reading about Kite CLI |
-| A24 | Record forward a practice book that sells later and skips the most traded 20%, scored on 3, 6 and 9 months | Yes, from the February 2027 book; it moves nothing. The extra is not only thin stocks (S327 §7), but about 1 point a year since 2018 | S327 |
+| A24 | Record forward a practice book that sells later and skips the most traded 20%, scored on 3, 6 and 9 months | Yes, from the February 2027 book; it moves nothing. About 1 point a year more than selling later, out of sample (S327 §9) | S327 |
 
 **Needs the user to do something**
 
@@ -141,7 +141,7 @@ Saturday, not a fault) need a hand to close them.
 
 | # | What the user asked | What was left | Now |
 |---|---|---|---|
-| J1 | "reduce screener.in time consumption" | Another source was tested; the walk still took 53.6 min that night, about 43 of them our own pause | TODO S326: the full list with no pause was refused after 54 stocks; the user asks its owner for a pace |
+| J1 | "reduce screener.in time consumption" | Another source was tested; the walk still took 53.6 min that night, about 43 of them our own pause | TODO S326: one stock a second works (27 min); the user asks its owner, then its own PR after 5 Jan |
 | J2 | Source B: "keep it as back up" | Nothing in the code can read it, and its copy is of 2 Oct. If Screener fails, NSE's closes take over by themselves (`price_source.py`) | **Closed: "leave it" (user, 24 Dec).** NSE is the working backup |
 | J3 | "/autocompact 500K implemented?" | Answered "set it"; it was already set (`.claude/settings.json`, 50%), and it compacts at about 490K | Closed |
 | J4 | Combinations "monthly and yearly" | Only the 12-month windows were reported | Added to S317_COMBINATIONS §1; better rules then found, S327 |
