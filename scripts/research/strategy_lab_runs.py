@@ -2,6 +2,7 @@
 long-only investor could hold beside momentum (user, 24 Dec 2026). Read-only research.
 
     python scripts/research/strategy_lab_runs.py DIR momentum nifty_500 [--share 0.04]
+    python scripts/research/strategy_lab_runs.py DIR floors nifty_500     (buys only above a share of that day's market)
     python scripts/research/strategy_lab_runs.py DIR dips nifty_500
     python scripts/research/strategy_lab_runs.py DIR others            (needs nse_raw_pack.parquet for gold)
 
@@ -47,6 +48,30 @@ def momentum_rules(share: float, size: int) -> dict:
          "later, skip wildest": dict(**later, gate=lambda i: calm[i]), "later, skip both": dict(**later, gate=lambda i: (small & calm)[i]),
          "later, skip most traded, 3-6-9": dict(**later, gate=lambda i: small[i], weights=MID)}
     return {nm: (sl.momentum_rule(L, **v), dict(n=n, cap=max(0.15, 2.5 / n))) for nm, v in k.items()}
+
+
+def floor_rules(size: int, share: float = 0.04) -> dict:
+    """Buys only above a traded value set by that day's own market (user, 24 Dec 2026: "We cannot compare today's
+    liquidity with past"): Rs 10 or 20 crore of today is scaled by the list's middle stock, then against now."""
+    n, value = max(round(size * share), 3), L.med_value(60)
+    place = pct(value, L.member)
+    middle = pd.Series(np.nanmedian(np.where(L.member, value, np.nan), axis=1)).ffill().to_numpy()
+    then = (middle / np.nanmean(middle[-20:]))[:, None]
+    later = dict(n=n, keep=round(4.5 * n), exit_ema=200)
+    out = {}
+    for floor, ok in {"no floor": value >= 0, "Rs 10 cr of today": value >= 10 * then, "Rs 20 cr of today": value >= 20 * then,
+                      "busier half": place > 0.5}.items():
+        for nm, k, may in (("today", dict(n=n, keep=2 * n), ok), ("later", later, ok), ("later, skip", later, ok & (place <= 0.8))):
+            out[f"{floor}: {nm}"] = (sl.momentum_rule(L, **k, gate=lambda i, may=may: may[i]), dict(n=n, cap=max(0.15, 2.5 / n)))
+    return out
+
+
+def lead(got: dict, a: str, b: str) -> str:
+    """Rule a's monthly lead over rule b, the five days averaged: points a year and its t, whole and by half."""
+    m = [pd.concat([got[nm, d][0].resample("ME").last().pct_change() for d in DAYS], axis=1).mean(axis=1) for nm in (a, b)]
+    x = (m[0] - m[1]).dropna()
+    parts = {"all": x, "to 2017": x[x.index < "2018"], "from 2018": x[x.index >= "2018"]}
+    return "; ".join(f"{k} {v.mean() * 1200:+.1f} (t {v.mean() / v.std(ddof=0) * len(v) ** 0.5:.1f})" for k, v in parts.items() if len(v) > 24)
 
 
 def dip_rules(size: int, share: float = 0.05) -> dict:
@@ -157,7 +182,7 @@ if __name__ == "__main__":
     logging.disable(logging.WARNING)
     a = argparse.ArgumentParser()
     a.add_argument("dir")
-    a.add_argument("what", choices=("momentum", "dips", "others"))
+    a.add_argument("what", choices=("momentum", "floors", "dips", "others"))
     a.add_argument("key", nargs="?", default="nifty_500", choices=LISTS)
     a.add_argument("--share", type=float, default=0.04)
     a.add_argument("--workers", type=int, default=4)
@@ -166,6 +191,10 @@ if __name__ == "__main__":
     L = sl.Lab(f"{o.dir}/nse_long_close.parquet", f"{o.dir}/nse_long_value.parquet", o.key, since)
     if o.what == "momentum":
         table(momentum_rules(o.share, count), o.workers)
+    elif o.what == "floors":
+        runs = table(floor_rules(count, o.share), o.workers)
+        for rule in [r for r in RULES if r.endswith(": later, skip")]:
+            print(rule.ljust(36), "against sell later:", lead(runs, rule, rule.removesuffix(", skip")))
     elif o.what == "dips":
         table(dip_rules(count), o.workers)
     else:
