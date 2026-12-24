@@ -42,11 +42,19 @@ TAIL_DAYS = 120        # how far back a Screener series may stop and still be ca
 
 
 def nifty_1000_former(history: dict | None, current: list[str]) -> list[str]:
-    """Names the Nifty 1000 ever listed that neither it nor `current` holds today (S194 L2).
+    """Names the Nifty 1000 ever listed that its own list does not hold today (S194 L2).
 
     The Nifty 1000 is scored on its own point-in-time list, so a name that left it
     needs a price for its sale just as a former 750 member does (ENNATURE and
     IGLSPIRITS, in and out in November 2026, had none). Empty without the list.
+
+    `current` (the Total Market list) is not subtracted (S278, rehearsal 2): a name
+    can leave the 1000 by NSE's notice while NSE's Total Market file still lists it
+    for a night (INDIAGLYCO, ind_prs11122026.pdf, out of both from 31 Dec). The
+    1000's frame is its own list plus these prices, so such a name had no close
+    there and its book read it as unpriced. The 750's frame keeps its own column:
+    `with_former_members` adds only the columns a frame lacks.
+    `current` stays in the signature so the callers read alike.
     """
     from src.engine.index_universe import index_history
     from src.loaders.extra_universe_loader import NIFTY_1000_PATH
@@ -56,7 +64,7 @@ def nifty_1000_former(history: dict | None, current: list[str]) -> list[str]:
         return []
     listed = pd.read_csv(NIFTY_1000_PATH)
     listed.columns = [str(c).strip() for c in listed.columns]
-    now = set(current) | set(listed["Symbol"].astype(str).str.strip().str.upper())
+    now = set(listed["Symbol"].astype(str).str.strip().str.upper())
     return symbols_needed(h1000, now)
 
 

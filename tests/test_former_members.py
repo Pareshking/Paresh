@@ -190,6 +190,9 @@ def test_the_nifty_1000s_former_members_are_priced_too(tmp_path, monkeypatch):
              "changes": [{"date": "2026-11-17", "added": [], "removed": ["GONE"]}]}
     monkeypatch.setattr("src.engine.index_universe.index_history", lambda key, full: h1000)
     assert sfm.nifty_1000_former({"baseline": {"date": "2021-10-29", "symbols": ["A"]}}, ["A"]) == ["GONE"]
+    # S278: a name the 1000's notice has taken out while NSE's Total Market file still lists it is priced too
+    # (INDIAGLYCO, ind_prs11122026.pdf, 31 Dec 2026), or the 1000's book reads it as unpriced.
+    assert sfm.nifty_1000_former({"baseline": {"date": "2021-10-29", "symbols": ["A"]}}, ["A", "GONE"]) == ["GONE"]
     monkeypatch.setattr("src.loaders.extra_universe_loader.NIFTY_1000_PATH", str(tmp_path / "missing.csv"))
     assert sfm.nifty_1000_former({"baseline": {"date": "2021-10-29", "symbols": ["A"]}}, ["A"]) == []
 
