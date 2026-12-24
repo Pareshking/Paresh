@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-24
+- Operations (no page changes): on weekends to 15 January a read-only trial asks Screener for the whole nightly list at one stock a second from GitHub, half the time of the nightly walk. It stores nothing; the nightly walk keeps its pace until the trial has passed (S326).
 - Every page now ends with a disclaimer: not investment advice; a personal website testing a rule-based strategy; its author is not registered with SEBI; nothing here is a recommendation to buy, sell or hold. The README says the same, and no longer says "for education" (S328).
 - Operations (no page changes): the first recorded change of a stock's sector label (INDGN, 24 Dec) added a new data file, and four tests and the data dictionary did not know it, so every pull request would have failed (S328).
 - Nifty 1000, Portfolio and Actions: a stock that leaves the Nifty 1000 by NSE's notice while NSE's Total Market file still lists it keeps its prices on the 1000's pages. On 30 Dec INDIAGLYCO would otherwise have shown "formed without 1 member" and left December unchained until the 1 Jan freeze (S278, rehearsal 2). No rank, book or recorded month changes.

@@ -1,0 +1,47 @@
+name: Screener pace trial (weekends, to 15 Jan 2027)
+
+# S326 (owner, 24 Dec 2026: "Let it run using GitHub", until 15 January, "and after that we will add"). One stock a
+# second served all 1,557 from a session on 24 Dec; this asks the same from GitHub's machines. Read-only: no secrets,
+# nothing stored or published, the first refusal ends it. Saturdays and Sundays only, so it is never on a trading night
+# (the 30 and 31 Dec launch nights are a Wednesday and a Thursday), and it leaves if the nightly walk is running.
+# Read by: the S326 row of docs/TODO.md, on 3 and 16 Jan 2027. The script stops itself after 15 Jan; the job is then removed.
+on:
+  schedule:
+    - cron: '11 1 * * 0,6'    # 06:41 IST; GitHub starts it some hours late, still before that evening's walk
+  pull_request:
+    paths:
+      - .github/workflows/screener_pace_trial.yml
+      - scripts/screener_pace_trial.py
+
+permissions:
+  contents: read
+  actions: read   # is the nightly walk running?
+
+concurrency:
+  group: screener-pace-trial
+  cancel-in-progress: true
+
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Walk the nightly list at one stock a second
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONPATH: .
+          # A pull request asks for the first 600 only (about 10 minutes); a weekend run for all of them.
+          STOCKS: ${{ github.event_name == 'pull_request' && 600 || 5000 }}
+        run: |
+          set -euo pipefail
+          busy=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/screener_sync.yml/runs?status=in_progress" --jq .total_count)
+          if [ "$busy" != "0" ]; then echo "::notice::The nightly walk is running; no trial now."; exit 0; fi
+          gh release download data-latest --repo "$GITHUB_REPOSITORY" --pattern screener_prices.parquet --dir "$RUNNER_TEMP" \
+            || echo "::notice::No published store to compare with."
+          python scripts/screener_pace_trial.py --stocks "$STOCKS" --against "$RUNNER_TEMP/screener_prices.parquet"

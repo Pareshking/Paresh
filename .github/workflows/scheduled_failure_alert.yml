@@ -46,6 +46,7 @@ on:
       - SS price sync (gentle)
       - Screener daily price sync (overnight)
       - Screener earnings (weekly, Saturday)
+      - Screener pace trial (weekends, to 15 Jan 2027)
       - Price sync catch-up (if the nightly run was missed)
       - V1 Production QA
       - V1 Full Validation
