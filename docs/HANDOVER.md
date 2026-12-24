@@ -109,8 +109,7 @@ archived handover, same number.
 - **D4 for later months** (after the launch): this year is settled, "Keep 30 Dec, this year" (`rebalance_calendar.PLANNED_SIGNALS`).
 - **S264:** C05-029, the float32 fingerprint; `owner_cleanup`, keep or retire (`docs/PENDING_DELETIONS.md`). **Approved and built 24 Dec, to
   merge after the freeze with S324** (`claude/amazing-hopper-kwcpmz`): C02-026, refuse a changed row inside the frozen index history; S295's size and sum
-  rules. C11-007 (drop the second Total Market collector) was not built: the index store was a session late on 5 of 19 sessions (none since 16 Dec), and the
-  latest close would then be Screener's alone. Suggested: keep it (PENDING_ALL A22).
+  rules. C11-007 is closed: the owner keeps the second Total Market collector ("keep it", 24 Dec).
 - **S209:** set the Dependabot secrets; until then every Dependabot PR stays red. **S232:** the Streamlit log after 2 Dec.
 - **Parked, after launch:** S167 (d) SS and Kaggle as backup sources; S237 G5, G7, G8; S156; S159.
 
