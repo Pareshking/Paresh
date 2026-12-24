@@ -28,7 +28,7 @@ issues; every scheduled task; and the newest messages of 24 other sessions. **No
 | A21 | Apply NSE's notices to the Total Market list as to the Nifty 1000's, instead of waiting for NSE's file? That file has been on time for every change from 30 Sep to 7 Dec 2026 (the Nifty 1000's was 12 days late once), so today it would change nothing | Only if the 30 Dec night finds it late | S278, 24 Dec |
 
 | A23 | Is a public page of ranks, a model book and buy and sell lists allowed without a SEBI registration, and with prices under 30 days old? SEBI's circular of 8 May 2026 sets a 30-day lag for price data used in education; nothing here has checked it | Ask someone qualified before the 1 January launch. The disclaimer is built (S328, on every page and in the README; "education" left out of both, as that word brings the 30 days in) | Found 24 Dec while reading about Kite CLI |
-| A24 | Record forward a practice book that sells later and skips the most traded 20%, scored on 3, 6 and 9 months | Yes, from the February 2027 book; it moves nothing. About 1 point a year more than selling later, out of sample (S327 §9) | S327 |
+| ~~A24~~ | ~~A practice book that sells later, skips the most traded 20% and scores on 3, 6 and 9 months~~: **yes, from 1 January 2027**, with a Screener filter for the same rules (user, 24 Dec) | S329, in the January batch | S327 §9-10 |
 
 **Needs the user to do something**
 
