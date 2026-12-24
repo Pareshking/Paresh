@@ -58,7 +58,8 @@ CLAUDE.md first. In addition:
 ## State (24 Dec 2026, 07:00 UTC)
 
 - **Main (code):** `117c62f` (#870, S315), then January's fingerprint (item 11's part). Production QA on `117c62f`: 51524322262, green, every file read from R2.
-- **Launch, 1 Jan 2027 (S278):** rehearsals 0 and 1 passed (twelve faults fixed, #849); rehearsal 2 and its review are due on 24 Dec.
+- **Launch, 1 Jan 2027 (S278):** rehearsals 0, 1 (twelve faults fixed, #849) and 2 (24 Dec, on 3b56d96; TODO S278) passed.
+  Rehearsal 2's checks run again on the last commit merged before 30 Dec (00:43 IST 30 Dec).
   All launch code is merged. The January book is ranked at the 30 Dec close and bought at the 31 Dec close (S245), so its buy list must be
   live before 15:30 IST on 31 Dec. No earlier start than 22:30 IST: a session settles then, and the sync keeps no bar before it.
 - **Prices on time (S252, S307):** GitHub starts scheduled runs many hours late (a median of 14 h in mid-December). The outside
@@ -140,9 +141,9 @@ Scheduled tasks. A finished one leaves this table; its result is in its TODO row
 
 | IST | What | Task |
 |---|---|---|
-| 24 Dec 10:07 | S278: rehearsal 2, both nights' dispatch path dry-run (forensic audit session) | `trig_01AedwmvaVnfUqebdEYsJTkf` |
 | 24 Dec 16:07 | Lead review of rehearsal 2: evidence per step, not the summary | `trig_018QThYiFCNVUr7MDgHBaTGd` |
 | 24 Dec 16:15 | S309 L0: did `nse_reference_sync` re-read the notices ledger with parser 3 | `trig_01Vs83NH1QqA94sJ1GD9Nc3d` |
+| 30 Dec 00:43 | S278: rehearsal 2's checks again on main's head, the last commit before 30 Dec (forensic audit session) | `trig_017WiDzjfk3tVNVNSiPDFyAf` |
 | 30 Dec 22:35 | S278, the signal night: dispatch `screener_sync` (`daily_sync` follows), January list live by ~23:40 (forensic audit session) | `trig_013tGKwz2BhbSotszDAKkkSz` |
 | 30 Dec 23:15 | Lead check: dispatches once if 22:35 did not, then checks the pages | `trig_01CcJJ5ppp78jhThZh6zbNWv` |
 | 31 Dec 22:35 | S278, the launch night: the same dispatch, January's book filled at the 31 Dec close (forensic audit session) | `trig_012zpBJFKw7TFaqDMT6iphws` |
@@ -175,7 +176,6 @@ Scheduled tasks. A finished one leaves this table; its result is in its TODO row
   they are downloaded (`src/loaders/nse_prices.py`), so a server that already holds them reads "not read".
 - **KRISHNAGVK (TAJGVK until 17 Dec) is not in `weekly_fill_nano.parquet` yet.** The sync's rebuild step adds it by 30
   Dec; if that step fails, `test_screener_weekly_fill` goes red that night. It is this, not the signal.
-- **Rehearsal 2 can also run** `scripts/rehearse_january.py freeze-faults` and pytest inside the frozen sandbox.
 - **GitHub's scheduled runs are an ordered queue 4-9 h behind (S252).**
   - An earlier cron gains about half the shift.
   - A backup slot after a job never starts before it, so it can rescue a dropped job, not a late queue.

@@ -35,6 +35,16 @@ def test_a_benchmark_behind_within_the_month_cuts_nothing():
     assert utr.months_cut_by_benchmark(pd.Timestamp("2027-01-01"), _bench("2027-01-01"), START) == 0
 
 
+def test_a_month_already_frozen_is_not_refused_for_a_late_benchmark():
+    # S278 rehearsal 2 (24 Dec 2026): December frozen on the 1st, a 4 Jan run whose benchmark step was late refused with
+    # nothing left to freeze: a red run, and an alert naming a month already frozen.
+    assert utr.months_cut_by_benchmark(pd.Timestamp("2027-01-04"), _bench("2026-12-31"), START, skip={"2026-12"}) == 0
+    assert utr.months_cut_by_benchmark(pd.Timestamp("2027-01-04"), _bench("2026-12-31"), START, skip={"2026-11"}) == 1
+    # Two months cut, one of them frozen: the other is still refused.
+    assert utr.months_cut_by_benchmark(pd.Timestamp("2027-01-04"), _bench("2026-11-30"), START) == 2
+    assert utr.months_cut_by_benchmark(pd.Timestamp("2027-01-04"), _bench("2026-11-30"), START, skip={"2026-12"}) == 1
+
+
 def test_a_fill_day_missing_from_the_frame_is_named_before_december_is_frozen():
     # U05a-02: 31 Dec (the January book's fill) failed to download and 1 Jan landed.
     days = [d for d in pd.bdate_range("2026-12-01", "2027-01-01") if d != pd.Timestamp("2026-12-31")]
@@ -64,8 +74,11 @@ def test_the_two_year_file_never_lacked_a_session_nses_list_expects():
 def test_the_freeze_runs_both_checks_before_it_backtests():
     src = (ROOT / "scripts" / "update_track_record.py").read_text(encoding="utf-8")
     main = src[src.index("def main() -> int:"):]
-    assert main.index("months_cut_by_benchmark(as_of, benchmark, start)") < main.index("run_backtest_kwargs(cfg)")
+    assert main.index("months_cut_by_benchmark(as_of, benchmark, start, skip=in_ledger)") < main.index("run_backtest_kwargs(cfg)")
     assert main.index("missing_sessions(adj_close.index") < main.index("run_backtest_kwargs(cfg)")
+    # Both skip the months already in the ledger, and --force (which rewrites them) skips none.
+    assert main.index("in_ledger = set() if args.force else") < main.index("months_cut_by_benchmark(as_of")
+    assert "missing_sessions(adj_close.index, as_of, start, months, skip=in_ledger)" in main
 
 
 def test_a_queued_freeze_run_starts_from_the_branch_tip_and_replays_from_there():

@@ -215,6 +215,18 @@ def _r2_reached():
 
 
 @pytest.fixture(autouse=True)
+def _no_screener_stop_carried_over():
+    """Whether Screener stopped the walk is a fact of one process (startup_metrics, read by sync_screener._site_stopped).
+    A test that stops a walk must not leave the next test's sync thinking the site stopped it: on 24 Dec 2026
+    (S278 rehearsal 2) four test_screener_universe_churn tests failed whenever a worker ran them after
+    test_s311_screener_walk, as CI's worksteal can."""
+    from src.core import startup_metrics
+    startup_metrics.forget("screener_run_complete")
+    yield
+    startup_metrics.forget("screener_run_complete")
+
+
+@pytest.fixture(autouse=True)
 def _no_real_browser_for_nse(monkeypatch):
     """A test that simulates an NSE refusal never starts a real Chromium (src/core/nse_web, S268); the
     tests of the browser fallback itself turn it on and pass a fake launcher."""
