@@ -226,6 +226,28 @@ def build(cache: Path, since: date, until: date) -> int:
     return 0
 
 
+def renamed_since(closes: pd.DataFrame, wide: pd.DataFrame) -> set[str]:
+    """The new tickers of stocks on file that NSE renamed within the sessions just read (`wide`, raw closes).
+
+    needed() names a past member by the ticker the membership history holds, and adds the old tickers of a needed
+    stock, not the new one of a past member renamed after it left: MAHSCOOTER (left the 750 on 30 Sep 2026) became
+    BAJAJNIV on 8 Dec, and its series on file would have ended on 7 Dec (S311, a lead of the 23 Dec audit). Taken
+    only when the new ticker starts inside `wide` and runs on from the old one (nse_prices.continuous), so the
+    column is whole and the two join on load; a rename older than the read keeps ending where it does."""
+    from src.loaders.nse_identity import auto_renames
+
+    out = set()
+    for old, a in auto_renames(set(closes.columns)).items():
+        new = a["new_symbol"]
+        if new in closes.columns or new not in wide.columns:
+            continue
+        first = wide[new].first_valid_index()
+        before = closes[old].combine_first(wide[old]) if old in wide.columns else closes[old]
+        if first is not None and first > wide.index[0] and before.notna().any() and not npx.continuous(before, wide[new]):
+            out.add(new)
+    return out
+
+
 def merge_sessions(closes: pd.DataFrame, actions: pd.DataFrame, prices: pd.DataFrame,
                    new_actions: pd.DataFrame, notes: dict) -> tuple[pd.DataFrame, pd.DataFrame, int]:
     """(closes, actions, sessions appended): the committed file plus newly read sessions.
@@ -239,7 +261,7 @@ def merge_sessions(closes: pd.DataFrame, actions: pd.DataFrame, prices: pd.DataF
     # A column already on file is never dropped, history included (S263 C-F2): a stock that leaves today's lists
     # keeps the closes a past month's book or replay was priced on. needed() is read once: a second call with
     # nifty_1000=True, intersected with this one, added nothing for two more index-list loads (S264 C07-033).
-    cols = sorted(set(closes.columns) | (set(needed(notes)) & set(wide.columns)))
+    cols = sorted(set(closes.columns) | (set(needed(notes)) & set(wide.columns)) | renamed_since(closes, wide))
     # Stored closes win, whatever the order (S276): concat + sort_index + keep="first" left the winner to an unstable
     # sort, which let the re-read replace a stored close on about half the overlapping dates.
     merged = closes.reindex(columns=cols).combine_first(wide.reindex(columns=cols)).sort_index()

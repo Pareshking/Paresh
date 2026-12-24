@@ -71,9 +71,18 @@ def short(name: str) -> str:
     return SHORT.get(name, name)
 
 
-def dshort(t) -> str:
+def dshort(t, near=None) -> str:
+    """"5 Mar"; "5 Mar ’26" when `near`, the page's own session, is in another year. A record's date (a peak, a low, a
+    trade) can be a year old and reads as this year's without it (S311: every one of them from 1 Jan 2027)."""
     t = pd.Timestamp(t)
-    return f"{t.day} {MON[t.month - 1]}"
+    year = "" if near is None or t.year == pd.Timestamp(near).year else f" ’{t:%y}"
+    return f"{t.day} {MON[t.month - 1]}{year}"
+
+
+def dspan(a, b, near=None) -> str:
+    """"5 Mar → 2 Apr ’26": the year once when both dates are in the same other year."""
+    a, b = pd.Timestamp(a), pd.Timestamp(b)
+    return f"{dshort(a, None if a.year == b.year else near)} → {dshort(b, near)}"
 
 
 def pf_kpis(cells, cls: str = "") -> str:
@@ -314,7 +323,7 @@ def _systems(prices, benchmark_close, system, market, as_of) -> list[tuple]:
                          else f"{start:%b %Y} · joins from {(pd.Period(start, 'M') + 1).to_timestamp():%b}"))
     rows.append(("Nifty Total Market", "", pr.ret(market, (this - 1).to_timestamp(how="end").normalize(), as_of),
                  pr.ret(market, (common - 1).to_timestamp(how="end").normalize(), as_of), None, ""))
-    return [("common", f"{common.to_timestamp():%-d %b}", len(joined))] + rows
+    return [("common", dshort(common.to_timestamp(), as_of), len(joined))] + rows
 
 
 # ── The page, as parts ──────────────────────────────────────────────────────
@@ -380,11 +389,11 @@ def _provenance(p: Page) -> str:
         return f" {what} worked out from the rules{when}. Later months were recorded as they happened."
     from src.engine.extra_universe import SYSTEM_1000
     if p.system == SYSTEM_1000 and not months:
-        return reconstructed_note(p.system)
+        return reconstructed_note(p.system, near=p.as_of)
     return ""
 
 
-def reconstructed_note(system: str, membership: dict | None = None) -> str:
+def reconstructed_note(system: str, membership: dict | None = None, near=None) -> str:
     """The Nifty 1000's first month is reconstructed (THREE_SYSTEMS.md): its book's date from the membership file,
     the day NSE first published the list from the backfill's record of it; no date typed here (S203 pf.head.4)."""
     from src.engine.nifty1000_backfill import FIRST_PUBLISHED
@@ -395,8 +404,9 @@ def reconstructed_note(system: str, membership: dict | None = None) -> str:
     except (OSError, ValueError, KeyError, TypeError):
         return ""
     first = inception(system)
-    return (f" {first:%B} is reconstructed: its {base:%-d %b} book uses a list NSE first published on "
-            f"{pd.Timestamp(FIRST_PUBLISHED):%-d %b}.")
+    month = f"{first:%B}" if near is None or first.year == pd.Timestamp(near).year else f"{first:%B %Y}"
+    return (f" {month} is reconstructed: its {dshort(base, near)} book uses a list NSE first published on "
+            f"{dshort(FIRST_PUBLISHED, near)}.")
 
 
 def header_title(since: float | None, mkt_since: float | None, begun: pd.Timestamp) -> str:
@@ -462,7 +472,7 @@ def header(p: Page) -> list:
               "" if gap is None or _fmt.reads_zero(gap) else tone(gap),
               f"Nifty Total Market {_fmt.pct(mmtd, fraction=False)}"),
              ("Below its peak today", _fmt.pct(f.now, fraction=False) if f else "–", "dh-watch" if f and f.now < 0 else "",
-              f"Peak {dshort(f.peak_now)}" if f else "", "", f"Max DD {_fmt.pct(f.worst, fraction=False)}" if f else "")]
+              f"Peak {dshort(f.peak_now, p.as_of)}" if f else "", "", f"Max DD {_fmt.pct(f.worst, fraction=False)}" if f else "")]
     # No link to a section the page leaves out: "Systems side by side" is hidden from a month's first session until
     # every system's month before is frozen (S286; owner, 6 Dec: "OK"), and its link led nowhere then (rehearsal 1).
     nav = "".join(f'<a class="dh-pill" href="#{a}">{e(t)}</a>' for a, t in NAV if a != "pf-sys" or p.systems)
@@ -929,16 +939,16 @@ def section_equity(p: Page) -> list:
     rk = risks[0] if risks else None
     mday = pr.daily_gaps(p.equity, p.market, first_fill(p)[1])
     mkt_on = float(mday["market"].get(f.worst_day_on, np.nan)) if f else np.nan
-    falls = [("Below its peak today", _fmt.pct(f.now, fraction=False), "dh-watch" if f.now < 0 else "", f"Peak {dshort(f.peak_now)}", "",
+    falls = [("Below its peak today", _fmt.pct(f.now, fraction=False), "dh-watch" if f.now < 0 else "", f"Peak {dshort(f.peak_now, p.as_of)}", "",
               ("" if not fm else f"Nifty Total Market is at a new high ({dshort(fm.peak_now)})" if fm.now > -0.05
-               else f"Nifty Total Market {_fmt.pct(fm.now, fraction=False)}, below its {dshort(fm.peak_now)} peak")),
+               else f"Nifty Total Market {_fmt.pct(fm.now, fraction=False)}, below its {dshort(fm.peak_now, p.as_of)} peak")),
              ("Max DD", _fmt.pct(f.worst, fraction=False), "dh-down",
-              f"{dshort(f.peak)} → {dshort(f.low)}" + (f", recovered {dshort(f.recovered)}" if f.recovered is not None else ", not yet recovered"), "",
-              (f"Nifty Total Market {_fmt.pct(fm.worst, fraction=False)} ({dshort(fm.peak)} → {dshort(fm.low)})"
+              dspan(f.peak, f.low, p.as_of) + (f", recovered {dshort(f.recovered, p.as_of)}" if f.recovered is not None else ", not yet recovered"), "",
+              (f"Nifty Total Market {_fmt.pct(fm.worst, fraction=False)} ({dspan(fm.peak, fm.low, p.as_of)})"
                + ("" if fm.recovered is not None else ", not yet recovered")) if fm else ""),
-             ("Worst day", _fmt.pct(f.worst_day, fraction=False), "dh-down", dshort(f.worst_day_on), "", f"Nifty Total Market {_fmt.pct(mkt_on, fraction=False)} that day"),
+             ("Worst day", _fmt.pct(f.worst_day, fraction=False), "dh-down", dshort(f.worst_day_on, p.as_of), "", f"Nifty Total Market {_fmt.pct(mkt_on, fraction=False)} that day"),
              ("Worst month-end", _fmt.pct(wme[0], fraction=False) if wme else "–", "dh-down" if wme and wme[0] < 0 else "",
-              f"{wme_m:%B}" if wme_m is not None else "", "", "Counting month-end values only")] if f else []
+              (f"{wme_m:%B}" if wme_m.year == p.as_of.year else f"{wme_m:%B %Y}") if wme_m is not None else "", "", "Counting month-end values only")] if f else []
     risk_cells = []
     if rk:
         ratio = rk.vol / rk.market_vol
@@ -973,7 +983,7 @@ def section_equity(p: Page) -> list:
         same = pr.same_sessions(risks)   # S284 item 4 B (owner, 6 Dec 2026): identical rows say why
         if same:
             rtable += f'<p class="dh-note">{e(same)}</p>'
-    return pf_sec([pf_head("pf-eq", "Equity, drawdown & risk", f"₹100 on {_start(p):%-d %b}, daily"),
+    return pf_sec([pf_head("pf-eq", "Equity, drawdown & risk", f"₹100 on {dshort(_start(p), p.as_of)}, daily"),
                  (Chart("growth", spec, {"label": "Growth of ₹100: the book, Nifty500 Momentum 50 and Nifty Total Market"})
                   if len(spec["dates"]) > 1 else   # a system's first days (Nifty 1000, Nov 2026): one point draws no line
                   f'<p class="dh-note">The growth chart starts once the book has two sessions; it has {len(spec["dates"])}.</p>'),
@@ -1091,7 +1101,8 @@ def month_bars_spec(p: Page) -> dict:
     this = pd.Period(p.as_of, "M")
     # A month with no market figure is a gap, not a 0.0 bar, and the kit rounds each lead once (S264 C09-008).
     return {"values": [None if _fmt._finite(m["lead"][k]) is None else float(m["lead"][k]) for k in ps],
-            "labels": [f"{k:%b}" for k in ps],
+            # Two Januaries under one axis need their year, as the Dashboard's chart of these months writes it (S311).
+            "labels": [f"{k:%b}" + ("" if ps[0].year == ps[-1].year else f" ’{k:%y}") for k in ps],
             # The night a book is bought its month has no figure yet: the last bar is then a finished month, and says
             # so (1 Dec 2026, the chart ended at 30 Nov and the S164 date audit rightly asked why; S263).
             # On the month's last evening the month is whole: no "so far" (S284 (c)).
@@ -1151,7 +1162,7 @@ def day_section(p: Page) -> list:
              ("Last 5 sessions", sg(five[0] - five[1], 1, " pts") if None not in five else "–", tone(None if None in five else five[0] - five[1]),
               f"Book {_fmt.pct(five[0], fraction=False)}, Nifty Total Market {_fmt.pct(five[1], fraction=False)}", "", ""),
              ("Last 20 sessions", f"{beat20} of {len(last)}", "dh-up" if beat20 > len(last) / 2 else "dh-watch", "Sessions the book beat Nifty Total Market", "", ""),
-             (f"Since {dshort(g.index[0])}", f"{beat} of {len(g)}", "dh-up" if beat > len(g) / 2 else "dh-watch",
+             (f"Since {dshort(g.index[0], p.as_of)}", f"{beat} of {len(g)}", "dh-up" if beat > len(g) / 2 else "dh-watch",
               f"Sessions the book beat Nifty Total Market, {_fmt.fixed(beat / len(g) * 100, 0)}%", "", "")]
     # 4 dp: the bars print 1 dp ("dp": 1) and round once (S264 C05-041).
     spec = {"values": [round(float(v), 4) for v in last["gap"]], "labels": [dshort(d) for d in last.index],
@@ -1246,7 +1257,7 @@ def section_trades_top(p: Page, s: dict) -> list:
     def held(r):
         a = pd.to_datetime(r["Entry Date"], errors="coerce")
         b = pd.to_datetime(str(r["Exit Date"])[:11], errors="coerce")
-        return f"{dshort(a)} → {dshort(b)}" if pd.notna(a) and pd.notna(b) else ""
+        return dspan(a, b, p.as_of) if pd.notna(a) and pd.notna(b) else ""
     bw = "".join(f'<tr><th scope="row">{e(str(r.Symbol))}</th><td>{held(r)}</td><td class="dh-num {tone(r.r)}">{_fmt.pct(r.r, fraction=False)}</td></tr>'
                  for df in (s["best"], s["worst"]) for _, r in df.iterrows())
     return ['<section class="dh-sec pf-sec">', pf_head("pf-trades", "Trades", f"{s['closed']} closed · {s['open']} open · {_rebalances(len(reb))}"),

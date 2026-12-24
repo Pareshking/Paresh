@@ -206,6 +206,10 @@ DATASETS: tuple[Dataset, ...] = (
     Dataset("data/results_calendar.csv", "Results dates", "", REFERENCE, "results_calendar.yml"),
     Dataset("data/reference/screener_earnings.csv", "Earnings by index, by quarter", "", REFERENCE,
             "screener_earnings.yml", "scripts/screener_earnings.py"),
+    # The stock page's results table (engine/earnings_review.QUARTERS_PATH), written with the file above. Undated like
+    # it: a week with no new result writes neither. Read from the checkout, not the app pack (S311, audit U12).
+    Dataset("data/reference/screener_quarters.csv", "Each company's quarterly results", "", REFERENCE,
+            "screener_earnings.yml", "scripts/screener_earnings.py"),
 )
 
 BY_FILE: dict[str, Dataset] = {d.file: d for d in DATASETS}

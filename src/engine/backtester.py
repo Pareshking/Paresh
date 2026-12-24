@@ -13,6 +13,7 @@ Features:
 
 from __future__ import annotations
 
+from functools import lru_cache
 from typing import Any
 from collections.abc import Sequence
 
@@ -30,7 +31,7 @@ from src.engine.calendar_momentum import (
 )
 from src.engine.corporate_actions import adjust_prices
 from src.engine import compute_gate, liquidity, rebalance_calendar
-from src.engine.membership import members_on
+from src.engine.membership import changes_in_force, members_on
 from src.engine.portfolio import INV_VOL_WINDOW, apply_caps, inverse_volatility
 from src.engine.track_record import calendar_month_returns
 
@@ -525,6 +526,7 @@ def _index_mask(
     membership: dict[str, Any] | None,
     columns: pd.Index,
     on: pd.Timestamp,
+    memo: dict | None = None,
 ) -> pd.Series | None:
     """Which columns were actually in the index on `on`, or None if unknown.
 
@@ -533,13 +535,25 @@ def _index_mask(
     substituting today's list for a date we have no record of would reintroduce
     exactly the survivorship bias this is here to remove, while appearing to
     have removed it.
+
+    `memo`, a dict one run keeps for one membership and one set of columns: the
+    list changes a few times a year and was replayed from its first day at every
+    signal (S311, audit U02-07). The mask returned is shared: read it, never
+    write it.
     """
     if membership is None:
         return None
-    members = members_on(membership, pd.Timestamp(on).date(), canonical=True)
+    day = pd.Timestamp(on).date()
+    key = None if memo is None else changes_in_force(membership, day)
+    if key is not None and key in memo:
+        return memo[key]
+    members = members_on(membership, day, canonical=True)
     if members is None:
         return None
-    return pd.Series(columns.isin(members), index=columns)
+    mask = pd.Series(columns.isin(members), index=columns)
+    if key is not None:
+        memo[key] = mask
+    return mask
 
 
 def _build_rebalance_schedule(
@@ -762,27 +776,32 @@ def _fixed_buys(target: pd.Series, standing: pd.Series, prev_holdings, hold_cap:
     if not names:
         return target
     prev = set(prev_holdings or [])
-    ind = pd.Series({s: (sector_map or {}).get(s, f"_{s}") for s in names})
+    stands = [float(standing.get(s, 0.0)) if s in prev else 0.0 for s in names]
+    kept = np.array([x > 0 for x in stands])
     capped_ind = sector_map is not None and sector_cap is not None
-    kept = [s for s in names if s in prev and float(standing.get(s, 0.0)) > 0]
-    buys = [s for s in names if s not in kept]
-    w = pd.Series(0.0, index=names)
-    if kept:
-        w[kept] = standing.reindex(kept).astype(float).clip(upper=hold_cap).to_numpy()
-        if capped_ind:
-            by = w.groupby(ind).sum()
-            for g, tot in by[by > sector_cap].items():
-                w[ind.index[ind == g]] *= sector_cap / tot
-    free = max(1.0 - float(w.sum()), 0.0)
-    if buys:
+    # Each name's industry as a number, a name without one alone in its own (arrays, not label lookups in 20-row
+    # Series: S311, audit U02-07; the same bits, held by tests/test_s311_engine.py).
+    industries = {s: (sector_map or {}).get(s, f"_{s}") for s in names}
+    number = {g: i for i, g in enumerate(dict.fromkeys(industries.values()))}
+    ind = np.array([number[g] for g in industries.values()])
+    v = np.where(kept, np.minimum(stands, hold_cap), 0.0)
+    if capped_ind and kept.any() and max(np.bincount(ind, weights=v)) > sector_cap - 1e-9:
+        # The sum itself stays pandas' own over the names: grouped by numbers it can differ in the last place, which
+        # would change a frozen month's replay. Skipped only when no industry is anywhere near the cap.
+        by = pd.Series(v, index=names).groupby(pd.Series(industries)).sum()
+        for g, tot in by[by > sector_cap].items():
+            v[ind == number[g]] *= sector_cap / tot
+    free = max(1.0 - float(v.sum()), 0.0)
+    buys = np.flatnonzero(~kept)
+    if len(buys):
         each = min(float(buy_w), free / len(buys), hold_cap)
-        for s in buys:
+        for i in buys:
             give = each
             if capped_ind:
-                room = sector_cap - float(w[ind == ind[s]].sum())
+                room = sector_cap - float(v[ind == ind[i]].sum())
                 give = max(min(give, room), 0.0)
-            w[s] = give
-    out = w.astype(float)
+            v[i] = give
+    out = pd.Series(v, index=names)
     out.attrs = dict(target.attrs)
     out.attrs["cash"] = max(1.0 - float(out.sum()), 0.0)
     return out
@@ -1492,6 +1511,8 @@ def run_backtest(
             return rebalance_calendar.book_month(_sessions[i]).start_time
         return _sessions[i + 1]
 
+    _lists: dict = {}            # each index list's mask, once a run (_index_mask)
+
     def _member_day(i: int) -> pd.Timestamp:
         # The day whose index list a book signalled at row i is ranked on (rebalance_calendar.member_day,
         # which Actions' sells read too, S198 (e) D6). Monthly only: a signal every N sessions is ranked on
@@ -1585,7 +1606,7 @@ def run_backtest(
         # index additions skew toward recent strong performers and this screen
         # preferentially buys exactly those, so today's list applied to a past
         # month lets the strategy hold what it could not have known to hold.
-        idx_mask = _index_mask(_membership, prices.columns, _member_day(start_idx))
+        idx_mask = _index_mask(_membership, prices.columns, _member_day(start_idx), _lists)
         cap_map = _cap_map(dates[start_idx])
         if idx_mask is not None:
             valid &= idx_mask
@@ -2099,7 +2120,7 @@ def run_backtest(
             if p_keep_ath is not None:
                 p_keep &= p_keep_ath
             p_valid = p_valid | (p_keep & prices.columns.isin(prev_holdings))
-        p_idx_mask = _index_mask(_membership, prices.columns, _member_day(rebal_idx))
+        p_idx_mask = _index_mask(_membership, prices.columns, _member_day(rebal_idx), _lists)
         if p_idx_mask is not None:
             p_valid &= p_idx_mask
         p_liq = liquidity.passes(_traded_value, prices.columns, prices.index[rebal_idx],
@@ -2499,6 +2520,8 @@ def run_backtest(
     }
 
     if stateful_history:
+        # Thousands of rows on a few hundred dates: each date is read once (S311, audit U02-07).
+        _day_of = lru_cache(maxsize=None)(lambda x: pd.to_datetime(x, errors="coerce"))
         if closed_trades:
             # Open positions have no exit date ("Not exited (mark ...)", NaT),
             # and NaT >= window_start is False, so this filter used to drop
@@ -2507,7 +2530,7 @@ def run_backtest(
             closed_trades = [
                 r for r in closed_trades
                 if r.get("Status") == "Open"
-                or pd.to_datetime(r.get("Exit Date"), errors="coerce") >= window_start
+                or _day_of(r.get("Exit Date")) >= window_start
             ]
         if trade_records:
             history_floor = (
@@ -2517,7 +2540,7 @@ def run_backtest(
             )
             trade_records = [
                 r for r in trade_records
-                if pd.to_datetime(r.get("Period Start"), errors="coerce") >= history_floor
+                if _day_of(r.get("Period Start")) >= history_floor
             ]
 
     # Build the rebalance blotter only AFTER the stateful history boundary is

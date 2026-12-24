@@ -5,9 +5,13 @@ held: for every name in a month's book, its rank and its entry gates (above the
 50D EMA, within 20% of its 52-week high, in the index) on the signal date that
 opened the month, and again on the date that closed it, with what the next
 rebalance then did with it. The scores are the backtester's own
-(`_composite_z_score`) read at the same dates from the same prices, so a rank here
-is the rank the book was struck on. Nothing is scored on a later date than it is
-labelled with.
+(`_composite_z_score`) read at the same dates from the same prices, on today's
+windows and each date's own list. So a rank here is the rank the book was struck on
+only from the 30 Dec 2026 signal: earlier books were struck on the old month windows
+(TRACK_RECORD_CONFIG["window_rule_from"]), which this does not re-create (at the
+30 Nov 2026 signal 270 of 291 ranks differ, S311, audit U01-05). No page shows these
+ranks; pass `_composite_z_score` its `legacy_start` before one does. Nothing is scored
+on a later date than it is labelled with.
 
 A month starts at its signal date (the last session of the month before, filled at
 the next close) and ends at the next signal date, which is also the next month's

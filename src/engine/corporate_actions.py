@@ -50,6 +50,13 @@ from src.loaders.app_pack import resolve as _pack
 # threshold sits well clear of both to keep the signal clean.
 IMPLAUSIBLE_MOVE: float = 0.35
 
+# The threshold for a step on an ex-date NSE announced a split, bonus or consolidation for, when its factor explains
+# the step (_announced). A 1:2 bonus is -33.3% and a 1:3 bonus -25%, both under IMPLAUSIBLE_MOVE, so neither was ever
+# flagged (S311). NSE's raw closes, 2010-2026: of 102 ex-dates with a factor between 0.55 and 1, 0.35 flags 4, 0.2
+# flags 66 and 0.15 flags 76 (a 1:3 bonus is missed at 0.2 when the stock rises 7% that day); on the 545 ex-dates of
+# any factor, once the history is restated, 0.15 flags none that 0.35 does not.
+ANNOUNCED_MOVE: float = 0.15
+
 # Ratio of today's price to yesterday's for the usual actions. A 1-for-5 split
 # leaves the price at a fifth, so the ratio is 0.2.
 COMMON_ACTIONS: dict[float, str] = {
@@ -181,7 +188,7 @@ def _hole_steps(frame: pd.DataFrame, threshold: float, actions: pd.DataFrame | N
     for (symbol, _this), s in steps.items():
         observed = s["close"] / s["prev"] if s["prev"] > 0 else np.nan
         factor = s["factor"]
-        if not (np.isfinite(observed) and abs(observed - 1.0) > threshold
+        if not (np.isfinite(observed) and abs(observed - 1.0) > min(threshold, ANNOUNCED_MOVE)
                 and abs(observed - factor) < abs(observed - 1.0)):
             continue
         ex_date, kind, purpose = s["acts"][-1]
@@ -210,7 +217,8 @@ def detect(
     steps that sit on the first print after a hole (`_hole_steps`); without it a
     step across a hole is not seen. It also names a row step before the table of
     single ratios does (`_announced`): a split and a bonus on one ex-date match
-    only their product.
+    only their product. A step they explain is flagged from ANNOUNCED_MOVE up, not
+    `threshold`: a 1:2 or 1:3 bonus is a smaller step than any crash the rule is for (S311).
     """
     if prices is None or prices.empty:
         return pd.DataFrame()
@@ -225,9 +233,13 @@ def detect(
     move = ratio - 1.0
     flagged = move.abs() > threshold
     acts = _exact_actions(actions, frame.columns)
+    look = flagged
+    if acts is not None and not acts.empty:
+        # Smaller steps too, of the stocks NSE lists an action for: kept below only when it explains them.
+        look = flagged | (move.abs().gt(ANNOUNCED_MOVE) & frame.columns.isin(acts["symbol"]))
 
     rows: list[dict[str, Any]] = []
-    for date, symbol in zip(*np.where(flagged.to_numpy())):
+    for date, symbol in zip(*np.where(look.to_numpy())):
         d = frame.index[date]
         s = frame.columns[symbol]
         r = float(ratio.iat[date, symbol])
@@ -237,6 +249,8 @@ def detect(
         # match carries NSE's factor as its ratio, as a step across a hole does, so neutralising it
         # removes the action and keeps the day's own move.
         nse = _announced(acts, str(s), pd.Timestamp(frame.index[date - 1]), pd.Timestamp(d), r)
+        if nse is None and not flagged.iat[date, symbol]:
+            continue
         label, gap = (nse[0], nse[2]) if nse else classify_ratio(r)
         split_like = nse is not None or (gap is not None and gap <= RATIO_TOLERANCE)
         rows.append(

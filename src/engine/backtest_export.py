@@ -170,6 +170,18 @@ def trades_file(table: pd.DataFrame) -> pd.DataFrame:
     return t[TRADE_COLUMNS]
 
 
+def _member_words(spec: RunSpec) -> str:
+    """Whose index list a book is ranked on, as the engine reads it (backtester._member_day). It said "on the signal
+    date" for every run, while a monthly run reads the first day of the month the book holds (S311, audit U02-09)."""
+    if spec.rebal_freq != SESSIONS_PER_MONTH:
+        return "Membership on the signal date"
+    new = "Membership on the first day of the month the book holds (NSE announces index changes about four weeks ahead)"
+    if spec.fill_rule_from == rebalance_calendar.THROUGHOUT:
+        return new
+    before = f"{(pd.Period(spec.fill_rule_from, 'M') - 1):%B %Y}"
+    return f"{new}; to the {before} book, on the signal date"
+
+
 def rules_table(spec: RunSpec, trades: pd.DataFrame) -> pd.DataFrame:
     """Section, Item, Value, Note: the run's rules in the order a reader asks about them."""
     ema = int(spec.ema_period if spec.ema_period is not None else _engine_default("ema_period"))
@@ -220,16 +232,16 @@ def rules_table(spec: RunSpec, trades: pd.DataFrame) -> pd.DataFrame:
 
     pit, cur = int(s.get("pit_periods", 0) or 0), int(s.get("current_universe_periods", 0) or 0)
     if pit and not cur:
-        add("Entry rules", "1. In the index on T", f"{spec.universe}, point in time",
-            "Membership on the signal date, not today's list, for every rebalance")
+        add("Entry rules", "1. In the index", f"{spec.universe}, point in time",
+            f"{_member_words(spec)}, not today's list, for every rebalance")
     elif pit:
-        add("Entry rules", "1. In the index on T", f"{spec.universe}, point in time where on record",
+        add("Entry rules", "1. In the index", f"{spec.universe}, point in time where on record",
             f"{cur} of {pit + cur} rebalances used today's list instead (see Data)")
     elif cur:
-        add("Entry rules", "1. In the index on T", f"{spec.universe}, today's list",
+        add("Entry rules", "1. In the index", f"{spec.universe}, today's list",
             "The membership history did not reach back, so no month was scored on the index as it stood (see Data)")
     else:
-        add("Entry rules", "1. In the index on T", spec.universe, "Membership on the signal date")
+        add("Entry rules", "1. In the index", spec.universe, _member_words(spec))
     add("Entry rules", "2. Trend filter", f"Close above its {ema}-session EMA", "Evaluated on T")
     add("Entry rules", "3. 52-week-high filter", f"Close at least {_pct(high)} of the 52-week high (the last 12 months of closes)", "Evaluated on T")
     if spec.ath_pct is not None:

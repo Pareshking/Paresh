@@ -55,8 +55,9 @@ PDF = "https://www.niftyindices.com/Press_Release/{}"
 LAUNCH = date(2026, 11, 12)
 UA = NIFTY_INDICES_HEADERS
 NAME = "Nifty 1000"
-# The parser's version: 2 reads lettered section headings (parse_index_notices._HEADING, S309 L0).
-PARSER = 2
+# The parser's version: 2 reads lettered section headings (parse_index_notices._HEADING, S309 L0); 3 takes the
+# notice's own effective date, not the first one its text quotes (effective, S311).
+PARSER = 3
 # How far a recorded change may sit from its notice's effective date: the daily sync records the list it sees,
 # which can be a session or two after the date NSE names.
 GRACE_DAYS = 7
@@ -77,10 +78,21 @@ def listing(html: str, since: date = LAUNCH) -> list[dict]:
     return sorted(out, key=lambda n: (n["issued"], n["notice"]))
 
 
-def read(text: str) -> dict:
+def effective(text: str, title: str = "") -> date | None:
+    """The date the notice itself takes effect (S311, audit U06-06): its title's when the text names it too, else the
+    first in the text on or after the day it was issued, else its title's, else the first in the text.
+
+    The first date in the text can be an earlier notice's: "Exclusion of HEG Ltd. ... w.e.f. December 07, 2026" opens
+    with the inclusion of 3 Sep, "effective from September 07, 2026", and was recorded as effective then."""
+    named, titled, issued = pin.effective_dates(text), pin.effective_dates(title), pin.issued_on(text)
+    order = [d for d in titled if d in named] + [d for d in named if issued is None or d >= issued] + titled + named
+    return order[0] if order else None
+
+
+def read(text: str, title: str = "") -> dict:
     """What a notice's text says about the Nifty 1000."""
-    eff = pin.effective_dates(text)
-    out = {"effective": eff[0].isoformat() if eff else None, "mentions": False, "included": [], "excluded": []}
+    eff = effective(text, title)
+    out = {"effective": eff.isoformat() if eff else None, "mentions": False, "included": [], "excluded": []}
     sec = pin.sections(text, NAME)
     if sec:
         out.update(mentions=True, kind="table", included=sorted(sec.get("included", [])),
@@ -127,7 +139,7 @@ def reread(ledger: dict, session=requests) -> int:
                   f"now {sha[:12]}...); recorded as it now reads")
         keep = {k: n[k] for k in ("issued", "notice", "title", "url")}
         n.clear()
-        n.update(keep, sha256=sha, **read(_text(pdf)))
+        n.update(keep, sha256=sha, **read(_text(pdf), keep.get("title", "")))
     ledger["parser"] = PARSER
     return len(ledger["notices"])
 
@@ -146,7 +158,7 @@ def update(ledger: dict, session=requests) -> int:
             continue
         pdf = _get(PDF.format(item["notice"]), session)
         ledger["notices"].append({**item, "url": PDF.format(item["notice"]),
-                                  "sha256": hashlib.sha256(pdf).hexdigest(), **read(_text(pdf))})
+                                  "sha256": hashlib.sha256(pdf).hexdigest(), **read(_text(pdf), item["title"])})
         added += 1
     ledger["notices"].sort(key=lambda n: (n["issued"], n["notice"]))
     return added

@@ -206,3 +206,86 @@ def test_a_pull_that_meets_a_new_pack_drops_the_caches_once_not_twice(tmp_path):
     assert ap.take_replaced() is True                   # consumed in the pull run, which drops once anyway
     ap.refresh(r2)                                      # the next run, within REFRESH_S
     assert ap.take_replaced() is False
+
+
+# ── S311 (audit U07-05): the checkout's newer copy serves until the pack is rebuilt from it ──
+
+class DatedR2(FakeR2):
+    """A pack with its publish time, as R2's manifest carries it."""
+
+    def __init__(self, body, made):
+        super().__init__(body)
+        self.made = made
+
+    def resolve_current(self, dataset, **kw):
+        from datetime import UTC, datetime
+        from types import SimpleNamespace
+        ref = super().resolve_current(dataset, **kw)
+        return SimpleNamespace(revision_sha256=ref.revision_sha256, inner=ref,
+                               manifest={"created_at": datetime.fromtimestamp(self.made, UTC).isoformat()})
+
+    def read_bytes(self, ref):
+        return super().read_bytes(ref.inner)
+
+
+def _checkout(tmp_path, monkeypatch, text, when):
+    """The app's checkout, with one of the pack's files written at `when`."""
+    import os
+    root = tmp_path / "checkout"
+    (root / "data").mkdir(parents=True, exist_ok=True)
+    f = root / "data/benchmarks.csv"
+    f.write_text(text)
+    os.utime(f, (when, when))
+    monkeypatch.setattr(ap, "ROOT", root)
+    return f
+
+
+def _pack_of(tmp_path, text):
+    src = tmp_path / "built"
+    (src / "data").mkdir(parents=True, exist_ok=True)
+    (src / "data/benchmarks.csv").write_text(text)
+    return ap.build(src, files=("data/benchmarks.csv",))
+
+
+def test_after_a_data_commit_the_pages_read_the_new_file_and_the_caches_drop_once(tmp_path, monkeypatch):
+    """The writer's commit reaches the app minutes before app_pack.yml has rebuilt the pack from it: the pages read
+    last night's lists beside tonight's prices, then every cache was dropped again when the pack caught up."""
+    f = _checkout(tmp_path, monkeypatch, "last night\n", when=1_000)
+    ap.refresh(DatedR2(_pack_of(tmp_path, "last night\n"), made=2_000), force=True)
+    assert Path(ap.resolve(str(f))).read_text() == "last night\n" and ap.resolve(str(f)) != str(f)
+
+    _checkout(tmp_path, monkeypatch, "tonight\n", when=3_000)                       # the pull
+    ap.refresh(DatedR2(_pack_of(tmp_path, "last night\n"), made=2_000), force=True)  # the pack: still last night's
+    assert ap.resolve(str(f)) == str(f), "the pages read the pack's older copy"
+    assert ap.take_replaced() is False                                               # the pull's own drop covers it
+
+    ap.refresh(DatedR2(_pack_of(tmp_path, "tonight\n"), made=4_000), force=True)     # the pack catches up
+    assert ap.resolve(str(f)) != str(f) and Path(ap.resolve(str(f))).read_text() == "tonight\n"
+    assert ap.take_replaced() is False, "the same bytes from another place drop no cache"
+
+
+def test_a_checkout_behind_the_pack_reads_the_pack_and_the_switch_still_drops(tmp_path, monkeypatch):
+    f = _checkout(tmp_path, monkeypatch, "last night\n", when=1_000)
+    ap.refresh(DatedR2(_pack_of(tmp_path, "last night\n"), made=2_000), force=True)
+    ap.refresh(DatedR2(_pack_of(tmp_path, "tonight\n"), made=3_000), force=True)     # no pull has come yet
+    assert Path(ap.resolve(str(f))).read_text() == "tonight\n"
+    assert ap.take_replaced() is True
+
+
+def test_a_newer_checkout_is_read_while_r2_cannot_be_asked(tmp_path, monkeypatch):
+    f = _checkout(tmp_path, monkeypatch, "last night\n", when=1_000)
+    ap.refresh(DatedR2(_pack_of(tmp_path, "last night\n"), made=2_000), force=True)
+    _checkout(tmp_path, monkeypatch, "tonight\n", when=3_000)
+
+    class Down:
+        def resolve_current(self, dataset, **kw):
+            raise ConnectionError("R2")
+
+    ap.refresh(Down(), force=True)
+    assert ap.resolve(str(f)) == str(f)
+
+
+def test_a_pack_without_its_publish_time_serves_as_before(tmp_path, monkeypatch):
+    f = _checkout(tmp_path, monkeypatch, "the checkout\n", when=9_000)
+    ap.refresh(FakeR2(_pack_of(tmp_path, "the pack\n")), force=True)
+    assert Path(ap.resolve(str(f))).read_text() == "the pack\n"

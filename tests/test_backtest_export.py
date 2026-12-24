@@ -144,7 +144,7 @@ def test_membership_is_described_as_the_run_actually_used_it():
     for pit, cur, expect in ((12, 0, "point in time"), (5, 7, "where on record"), (0, 12, "today's list")):
         spec = _spec(res, stats={**res["stats"], "pit_periods": pit, "current_universe_periods": cur})
         rule = rules_table(spec, t)
-        value = rule.loc[rule.Item == "1. In the index on T", "Value"].iloc[0]
+        value = rule.loc[rule.Item == "1. In the index", "Value"].iloc[0]
         assert expect in value, (pit, cur, value)
 
 

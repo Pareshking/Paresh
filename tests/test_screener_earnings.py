@@ -116,6 +116,23 @@ def test_a_page_is_read_only_when_it_can_have_something_new():
     assert sorted(got) == ["NEW", "WAIT"] and why["skipped"] == 2
 
 
+def test_a_delisted_past_member_we_hold_nothing_for_is_not_new_every_saturday(monkeypatch, capsys):
+    # S311, audit U12-03: TATAMTRDVR (its page ends at Dec 2013) was the whole due list on 19 Dec 2026.
+    m = _script()
+    stored = pd.DataFrame([{"symbol": "PEL", "quarter_end": "2024-06-30", "fetched": "2026-12-12"}])
+    asked = ["LISTED", "PEL", "TATAMTRDVR"]
+    assert m.pages_to_read(asked, stored, None, date(2026, 12, 26))[0] == ["LISTED", "TATAMTRDVR"]
+    got, why = m.pages_to_read(asked, stored, None, date(2026, 12, 26), listed={"LISTED"})
+    assert got == ["LISTED"] and why["delisted, nothing held"] == 1
+    # A delisted member with rows on file keeps its quarterly refresh: only "new" asks for the listing.
+    assert m.pages_to_read(["PEL"], stored, None, date(2027, 2, 20), listed=set())[0] == ["PEL"]
+    # No page due at all is then a week that can happen: green, not "none of 0 page(s) parsed".
+    monkeypatch.setattr(m, "read_manifest", lambda cache: {})
+    assert m._nothing_new("cache", "2023-09-30", "2026-09-30", set()) == 0
+    out = capsys.readouterr().out
+    assert "No page was due this week" in out and "::" not in out
+
+
 def test_once_a_quarter_after_the_filing_deadline_every_page_is_read_again():
     m = _script()
     assert m.due_quarter(date(2027, 1, 9)) == ("2026-12-31", date(2027, 2, 14))     # 45 days

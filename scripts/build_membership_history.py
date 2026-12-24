@@ -227,7 +227,23 @@ def build_history(
                 None,
             )
             if key:
-                take(ist_today(), [row[key] for row in rows if row.get(key) and is_tradeable_symbol(row[key])])
+                day = ist_today()
+                listed = [row[key] for row in rows if row.get(key) and is_tradeable_symbol(row[key])]
+                changes = history.get("changes") or []
+                if changes and _day(changes[-1]["date"]) == day:
+                    # A second run on one India date: the day's last list stands, as update_membership_history.same_day
+                    # has it for the copy under "indices". It was skipped as already recorded, so a stock missing from
+                    # the first run's list only stayed out for the day (S311, audit U06-05).
+                    before = {**history, "changes": changes[:-1]}
+                    after, _ = record_snapshot(before, day, listed)
+                    why = too_large(before, after, change_limit)
+                    if why:
+                        refused.append(why)
+                    elif after["changes"] != changes:
+                        history = after
+                        added += 1
+                else:
+                    take(day, listed)
 
     first, last = coverage(history)
     if first is None:

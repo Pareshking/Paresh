@@ -9,6 +9,8 @@ name: Price sync catch-up (if the nightly run was missed)
 #   behind -> dispatch the Screener sync (the daily sync chains after it, as on a normal night)
 #   behind, and two Screener syncs since the session settled had their store refused -> nothing; the next night's
 #     run walks again (S310 P3: a refusal lasts days, and each slot walked Screener for ~52 minutes)
+#   store current, but Screener stopped that walk partway (the store's file says so) -> the Screener sync again, until
+#     two syncs have run since the session settled (S311)
 #   store current, daily sync not since -> dispatch the daily sync
 #   both current, or a Screener run already queued or running -> nothing; the run ends green
 # A run dispatched from here chains nothing (GitHub starts no workflow_run for a run its own token started), so
@@ -113,9 +115,13 @@ jobs:
                        | select(test("^(Three-source vote|Check the app can rank)"))] | length) > 0
                   then .startedAt else empty end' || true)"
           done
+          # S311 (audit U04-03): when each recent finished Screener sync started, whatever its result; a session whose
+          # walk Screener stopped partway is walked again until two of them started after it settled.
+          walks=$(gh run list --repo "$REPO" --workflow screener_sync.yml --status completed -L 8 --json startedAt,conclusion \
+                    -q '.[] | select(.conclusion != "cancelled" and .conclusion != "skipped") | .startedAt' || true)
           action=$(python scripts/screener_catchup.py --store /tmp/published/screener_prices.parquet \
                      --store-published "$published" --daily-success "$daily" --screener-success "$screener" \
-                     --refused "$refused")
+                     --refused "$refused" --walks "$walks")
           echo "Decision: $action"
           echo "action=$action" >> "$GITHUB_OUTPUT"
           case "$action" in

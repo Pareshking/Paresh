@@ -462,8 +462,12 @@ def publishable(out: pd.DataFrame) -> pd.DataFrame:
 def _nothing_new(cache: str, since: str, newest: str, keep: set[str]) -> int:
     """No row to write (S263 B3, #719: 28 Nov read 2 pages and failed without naming them). Each page is named
     with why it gave nothing. Pages that parsed but hold no quarter since `since`, or a company outside the
-    universe (`keep`), are a quiet week (a warning, exit 0); no page that parses at all is a fault (exit 1)."""
+    universe (`keep`), are a quiet week (a warning, exit 0), as is a week with no page due (S311: the fetch step has
+    already failed a run Screener stopped); no page that parses at all is a fault (exit 1)."""
     manifest = read_manifest(cache) or {}
+    if not manifest:
+        print("No page was due this week; nothing written")
+        return 0
     data, basis = company_data(cache, manifest, newest)
     pages = sorted(manifest)
     for sym in pages[:50]:
@@ -542,9 +546,11 @@ NO_CALENDAR_WAIT_DAYS = 21
 
 
 def pages_to_read(candidates: list[str], stored: pd.DataFrame | None, calendar: pd.DataFrame | None,
-                  today: date) -> tuple[list[str], dict[str, int]]:
+                  today: date, listed: set[str] | None = None) -> tuple[list[str], dict[str, int]]:
     """A stock's page is read when:
-    (1) we hold nothing for it;
+    (1) we hold nothing for it, and it is in `listed` (NSE's equity list or one of the site's lists; None: any stock):
+        a past member since delisted whose page has no quarter we keep would otherwise be "new" every Saturday
+        (S311, audit U12-03: TATAMTRDVR, whose page ends at Dec 2013, was the whole due list on 19 Dec 2026);
     (2) it lacks the due quarter and NSE's calendar shows a results meeting since we last read it;
     (3) it lacks the due quarter, the calendar has no results meeting for it dated after the quarter end (held or
         announced), and the filing window is open, from NO_CALENDAR_WAIT_DAYS after the quarter end (S310 P6: a
@@ -570,10 +576,14 @@ def pages_to_read(candidates: list[str], stored: pd.DataFrame | None, calendar: 
             meetings.setdefault(str(sym), []).append(str(d))
         after_qe = set(results.loc[results["date"].astype(str) > qe, "symbol"].astype(str))
     window_opens = date.fromisoformat(qe) + timedelta(days=NO_CALENDAR_WAIT_DAYS)
-    out, why = [], {"new": 0, "results announced": 0, "window, no calendar": 0, "quarterly refresh": 0, "skipped": 0}
+    out, why = [], {"new": 0, "results announced": 0, "window, no calendar": 0, "quarterly refresh": 0, "skipped": 0,
+                "delisted, nothing held": 0}
     for sym in candidates:
         seen = last.get(sym)
         if seen is None:
+            if listed is not None and sym not in listed:
+                why["delisted, nothing held"] += 1
+                continue
             reason = "new"
         elif today >= deadline and seen < deadline.isoformat():
             reason = "quarterly refresh"
@@ -668,7 +678,7 @@ def main(argv=None) -> int:
         if not args.all:
             stored = pd.read_csv(QUARTERS_CSV) if os.path.exists(QUARTERS_CSV) else None
             cal = pd.read_csv(CALENDAR_CSV) if os.path.exists(CALENDAR_CSV) else None
-            chosen, why = pages_to_read(symbols, stored, cal, date.today())
+            chosen, why = pages_to_read(symbols, stored, cal, date.today(), listed=set(names()))
             print(f"due quarter {due_quarter(date.today())[0]}, deadline {due_quarter(date.today())[1]}: "
                   f"{len(chosen)} of {len(symbols)} pages to read; " + ", ".join(f"{k} {v}" for k, v in why.items()))
             symbols = chosen
