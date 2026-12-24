@@ -43,7 +43,7 @@ issues; every scheduled task; and the newest messages of 24 other sessions. **No
 | ~~B1~~ | 24 Dec | ~~The lead's review of rehearsal 2~~: pass (books identical, freeze 12 of 12, replays 10 of 10) | S278 |
 | B3 | 24 Dec 22:52, 25 Dec 07:40 | The outside clock's first night | S307 |
 | B4 | 25 Dec 09:10 | Does the cache change show its speed-up live | S314 |
-| B6 | 29 Dec by 18:00, checked 18:30 | Full rehearsal on the merged code; the lead checks it | S278 |
+| B6 | 29 Dec 09:13, checked 18:30 | A short confirmation of the full rehearsal, which passed on `47ae4439` on 24 Dec in both Total Market cases (no failure); the lead checks it | S278 |
 | B7 | 30 Dec 22:35 | Signal night. **Also check:** six or more Ultra Nano stocks with no 30 Dec close would step its ranking back to 29 Dec (the limit is five). In 2026 it never happened, but 30 Oct was at exactly five: BAJAJNIV, KICL, NSIL, PILANIINVS, TVSHLTD | S278; 23 Dec audit lead, measured 24 Dec |
 | B8 | 31 Dec 08:00 | Stocks with no 30 Dec close; that night's largest score | S318 |
 | B9 | 31 Dec 22:35, checked 23:15 (30 Dec too) | Launch night, and the comparison of December's stored books | S278, S185 |
@@ -51,7 +51,7 @@ issues; every scheduled task; and the newest messages of 24 other sessions. **No
 
 ## C. Being done now
 
-Full rehearsal of the launch nights on main's head `47ae4439` (S278), result due the evening of 24 Dec. The January PR is built on its branch (D11). Done: the holidays, `.in` files, research reports and this list merged on 24 Dec (#879).
+The January PR is built on its branch (D11). Done: the holidays, `.in` files, research reports and this list merged on 24 Dec (#879).
 
 ## D. January 2027
 

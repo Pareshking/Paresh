@@ -55,10 +55,10 @@ CLAUDE.md first. In addition:
 - **A squash merge gets its own title and message** (CLAUDE.md): one `[skip ci]` in GitHub's default body skipped main's checks
   after #770 and #836.
 
-## State (24 Dec 2026, 09:00 UTC)
+## State (24 Dec 2026, 14:30 UTC)
 
-- **Main:** `8cb81c3` (#878: the Backtest scores members only, the shadow systems' returns on Portfolio); Production QA 51546921752 green, every file
-  read from R2. #879 (`952ab4ed`) followed: NSE's 2027 holidays (S137), NSE's files from .in when .com fails (S319), S317's report. No rank, record or book moved.
+- **Main:** `47ae4439` (#880; before it #879, 2027 holidays and NSE's .in addresses). Production QA 51580252701, Full Validation, parity and lint green. The full launch
+  rehearsal passed on it on 24 Dec (S278). **No code merges before the 1-5 Jan freeze is over**; the January batch waits on `claude/amazing-hopper-kwcpmz` (PENDING_ALL D11).
 - **Launch, 1 Jan 2027 (S278):** rehearsals 0, 1 (twelve faults fixed, #849) and 2 passed; 2 ran on 24 Dec on 3b56d96, 111dc6a and 8cb81c3, with the
   same books and bundles (D1 moves only the Backtest's figures). On 8cb81c3 its 2 Jan glossary check failed on S243's breadth note ("200-day
   average"; "200D SMA" from the PR after #879). The full set passed on main's head 47ae4439 (#880) on 24 Dec, in both Total Market cases (r7); on 29 Dec only what the newer data can change is re-run. The January book
