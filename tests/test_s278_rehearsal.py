@@ -235,6 +235,9 @@ def test_the_nano_list_is_built_by_the_real_script_on_the_offline_caps(tmp_path,
         monkeypatch.setattr(build, name, data / rel)
     monkeypatch.setattr(build, "NIFTY_1000_MIN", 1)
     monkeypatch.setattr(build, "ist_today", lambda: pd.Timestamp("2026-12-30").date())
+    # Nor is this made-up history judged by the machine's date (S309 L3): from 22:30 IST on 28 Jan 2027 the list then
+    # due is January's, and main() would answer 2 (S311, found by running the suite on a rehearsed 2 Feb).
+    monkeypatch.setattr(build, "due_signal_day", lambda now=None: None)
     history = {"schema_version": 1, "months": {"2026-11-30": {"effective_from": "2026-12-01", "count": 1,
                                                               "symbols": ["MIDCO"]}}}
     (data / "nanocap_membership.json").write_text(json.dumps(history))

@@ -265,7 +265,7 @@ def due_signal_day(now=None):
         sessions = rc._calendar_sessions(m)
         if len(sessions) < 2:
             continue
-        sig = sessions[-2]
+        sig = rc.signal_of(m, sessions)
         if sig.date() <= now.date() and session_is_downloadable(sig.date(), now=now):
             return sig.date()
     return None

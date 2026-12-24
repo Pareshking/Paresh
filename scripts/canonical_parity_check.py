@@ -15,12 +15,16 @@ app itself reads; no secrets) and exits non-zero when any check fails:
                       config, so a config change without a rebuild cannot slip by.
   4. hard_caps        At every rebalance no stock exceeds the stock cap and no
                       industry the sector cap, and the book never exceeds 100%.
-  5. actions_plan     When the published ranking is the one the latest rebalance
-                      was signalled on, Actions' planner reproduces its trades and
-                      weights exactly. The 750 as actions_plan; Nano Cap and the
-                      Nifty 1000 as actions_plan_nano and actions_plan_1000, each on
-                      its own published ranking and record (S310). SKIP on any other
-                      night, and for a system whose ranking cannot be read.
+  5. actions_plan     Actions' planner, on the ranking of the session the record's
+                      latest rebalance was signalled on, reproduces that rebalance's
+                      trades and weights. The published ranking when it is of that
+                      session, else the store cut there and ranked as the app and the
+                      nightly precompute rank it (S311). The 750 as actions_plan;
+                      Nano Cap and the Nifty 1000 as actions_plan_nano and
+                      actions_plan_1000 (S310). SKIP, with the reason, for whatever
+                      cannot be ranked as it was that night. A difference the owner
+                      accepted is listed in src/engine/parity_accepted_drift.json
+                      ("plans") and passes only as long as it is that very one.
   6. research_default The research backtest at its default controls, given the
                       account's prices, reproduces the ledger: the defaults cannot
                       drift away from the account's method unnoticed.
@@ -88,24 +92,28 @@ class RaisedWarnings:
         return [f"{n}x {text}" for text, n in self.counts.most_common()]
 
 from src.core.config import (  # noqa: E402
-    RANKINGS_SNAPSHOT_URL, SCREENER_STORE_URL,
+    DEFAULT_LOOKBACK_WEIGHTS, RANKINGS_SNAPSHOT_URL, SCREENER_STORE_URL,
 )
-from src.engine import freeze_bundle, systems  # noqa: E402
+from src.engine import freeze_bundle, pipeline, rebalance_calendar, systems  # noqa: E402
 from src.engine.actions import plan_rebalance  # noqa: E402
 from src.engine.backtest_export import research_kwargs  # noqa: E402
 from src.engine.backtester import hold_cap_on, run_backtest  # noqa: E402
+from src.engine.corporate_actions import adjust_ohlc, load_events  # noqa: E402
 from src.engine.extra_universe import SYSTEM_1000, SYSTEM_750, SYSTEM_COMBINED, SYSTEM_NANO  # noqa: E402
 
 # The book is drawn from the top 20 and kept while inside the top 40, so a
 # symbol below that cannot enter any comparison this gate makes.
 TOP_N_FOR_COVERAGE = 40
-from src.engine.model_record import record_sector_map  # noqa: E402
-from src.engine.parity_audit import compare_monthly_ledger, load_accepted_drift  # noqa: E402
-from src.engine.track_record import (  # noqa: E402
-    LEDGER_PATH, TRACK_RECORD_CONFIG, config_fingerprint, config_fingerprint_for_month, config_for_month,
-    months_to_cover,
+from src.engine.membership import members_on  # noqa: E402
+from src.engine.model_record import record_cap, record_sector_map  # noqa: E402
+from src.engine.parity_audit import (  # noqa: E402
+    ACCEPTED_DRIFT_PATH, compare_monthly_ledger, load_accepted_drift,
 )
-from src.loaders import nse_prices  # noqa: E402
+from src.engine.track_record import (  # noqa: E402
+    FORWARD_DATED_KEYS, LEDGER_PATH, TRACK_RECORD_CONFIG, config_fingerprint, config_fingerprint_for_month,
+    config_for_month, months_to_cover,
+)
+from src.loaders import former_members, nse_prices  # noqa: E402
 from src.loaders import price_source as ps  # noqa: E402
 from src.loaders.price_loader import fetch_benchmark_history  # noqa: E402
 from src.loaders.ranking_store import read_snapshot, snapshot_url  # noqa: E402
@@ -204,7 +212,8 @@ def _run_checks(checks: dict[str, dict]) -> int | None:
     # Yahoo-era snapshot frozen on 1 Oct 2026 that no page has read since Yahoo
     # was dropped (2 Oct), and the ranking side was filled from it; the gate
     # therefore compared a frame production does not use (C6, owner: "B ok").
-    chosen = ps.from_screener(pd.read_parquet(_download(SCREENER_STORE_URL, tmp)))
+    store = pd.read_parquet(_download(SCREENER_STORE_URL, tmp))    # kept whole: check 5 cuts it at the signal
+    chosen = ps.from_screener(store)
     if chosen is None:
         print("FAIL  the published Screener store is not usable; nothing can be compared")
         return 1
@@ -428,10 +437,13 @@ def _run_checks(checks: dict[str, dict]) -> int | None:
     record("hard_caps", not breaches and bool(books), months=len(books), breaches=breaches)
 
     # 5. Actions' planner against the latest executed rebalance: the 750 here, then each of PLAN_SYSTEMS on its
-    # own published ranking and record. A system that cannot be checked is SKIP with the reason, never FAIL.
-    ok, detail = _plan_matches_record(rank, meta, res, SYSTEM_750)
+    # own ranking and record. A system that cannot be checked is SKIP with the reason, never FAIL.
+    try:
+        ok, detail = _plan_matches_record(rank, meta, res, SYSTEM_750, store)
+    except Exception as exc:  # noqa: BLE001 - as _system_plans: the other checks stand without this one
+        ok, detail = None, {"reason": f"not checked: {type(exc).__name__}: {exc}"}
     record("actions_plan", ok, **detail)
-    _system_plans(record, tmp, store_close, bench)
+    _system_plans(record, tmp, store_close, bench, store)
 
     # 6. Research defaults reproduce the account on the account's prices: the record's settings with the
     # research caps (backtest_export.research_kwargs), read from where they are set, not typed here.
@@ -478,9 +490,80 @@ def _plan_labels(rank: pd.DataFrame, system: str, ranked_on: pd.Timestamp) -> pd
     return rank.assign(Industry=system_industry(rank["Industry"], tv, system, nse))
 
 
-def _plan_matches_record(rank: pd.DataFrame, meta: dict, res: dict, system: str) -> tuple[bool | None, dict]:
-    """Check 5 for one system: (verdict, detail), the verdict None (SKIP) unless the published ranking is the one the
-    record's latest rebalance was signalled on.
+def _rank_at(rank: pd.DataFrame, system: str, signal: pd.Timestamp,
+             store: pd.DataFrame) -> tuple[pd.DataFrame | None, str]:
+    """(the ranking the app would have published on `signal`, ""), or (None, why it cannot be made here) (S311).
+
+    The record strikes a book only once its fill is in the prices, and the published ranking is dated the fill by
+    then, so on almost every night no published table is of the signal session. This one is: the Screener store cut
+    at that close, on the list the book was ranked on (rebalance_calendar.member_day), filled from NSE and ranked by
+    the functions the app and scripts/sync_data.py rank with (price_source.ranking_frames, adjust_ohlc,
+    pipeline.build_engine and rank_with_weights). `rank`, today's published table, gives the industries.
+
+    Whatever would make it another table than that night's is a reason, not a verdict: a rule that started after the
+    signal (the app ranks every session on the newest rules, the record replays a signal on its own), a list or a
+    price source that cannot be read, a member whose prices have since left the store."""
+    late = [k for k in FORWARD_DATED_KEYS
+            if TRACK_RECORD_CONFIG.get(k) and signal.normalize() < pd.Timestamp(TRACK_RECORD_CONFIG[k])]
+    if late:
+        return None, (f"signalled {signal:%d %b %Y}, before {', '.join(f'{k} {TRACK_RECORD_CONFIG[k]}' for k in late)}: "
+                      "the app ranks on the newer rule, the record's book was struck on the older one")
+    membership = systems.membership_for(system)
+    day = rebalance_calendar.member_day(signal)
+    names = sorted(members_on(membership, day.date(), canonical=True) or ()) if membership else []
+    if not names:
+        return None, f"no list on file for {day:%d %b %Y}"
+    middle = nse_prices.middle_close(names)
+    if middle is None:
+        return None, "NSE's closes could not be read, so the ranking's gaps cannot be filled as they were"
+    src = ps.ranking_frames(store.loc[:signal], names, middle.loc[:signal])
+    if src is None or src.source != "screener" or src.middle_errors:
+        return None, f"no ranking frame at {signal:%d %b %Y}: {'; '.join(getattr(src, 'middle_errors', [])) or 'none built'}"
+    gone = sorted((set(former_members.with_former_members(src.close, membership).columns) & set(names))
+                  - set(src.close.columns))
+    if gone:
+        return None, f"the store no longer holds {', '.join(gone[:10])}, ranked at {signal:%d %b %Y}"
+    frames, applied = adjust_ohlc({"adj_close": src.adj_close, "close": src.close, "high": src.close,
+                                   "low": src.close}, load_events())
+    ranked_on = pipeline.ranking_as_of(frames["adj_close"])
+    if ranked_on != str(signal.date()):
+        return None, f"cut at {signal:%d %b %Y} the app ranks {ranked_on or 'no session'}, not the signal"
+    total = sum(DEFAULT_LOOKBACK_WEIGHTS)
+    info, no_caps = pd.DataFrame({"Symbol": names}), pd.Series(dtype=float)   # caps decide no rank or filter
+    calc = pipeline.build_engine(frames["adj_close"], None, None, frames["close"], src.volume, info, no_caps,
+                                 corporate_actions=applied)
+    _calc, table = pipeline.rank_with_weights(calc, [w / total for w in DEFAULT_LOOKBACK_WEIGHTS], info, no_caps,
+                                              frames["close"])
+    # Today's published industries, and the record's own label for a stock that has left the list since.
+    known = rank.drop_duplicates("Symbol").set_index("Symbol")["Industry"].to_dict()
+    left = [s for s in table["Symbol"] if s not in known]
+    return table.assign(Industry=table["Symbol"].map({**known, **(record_sector_map(left, system) if left else {})})), ""
+
+
+def _labels_then(ranked: pd.DataFrame, system: str, signal: pd.Timestamp) -> pd.DataFrame:
+    """`ranked` with each label a recorded change after `signal` moved put back, as the record's cap reads it
+    (backtester._cap_map: the earliest change after the signal answers alone)."""
+    before = record_cap(ranked["Symbol"], system)[1]
+    then = next((labels for day, labels in sorted(before.items()) if pd.Timestamp(day) > signal), {})
+    return ranked.assign(Industry=ranked["Symbol"].map(then).fillna(ranked["Industry"])) if then else ranked
+
+
+def _accepted_plan(system: str, signal: pd.Timestamp) -> dict:
+    """The plan difference the owner accepted for this system's signal, {} without one: {"plan_only": [...],
+    "record_only": [...], "reason": ..., "decided": ...}, in the ledger drifts' file beside them. Without this a real
+    difference would fail every pull request until the next rebalance, with nothing to be done about a book already
+    struck."""
+    try:
+        data = json.loads(ACCEPTED_DRIFT_PATH.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}
+    return data.get("plans", {}).get(system, {}).get(str(signal.date()), {})
+
+
+def _plan_matches_record(rank: pd.DataFrame, meta: dict, res: dict, system: str,
+                         store: pd.DataFrame | None = None) -> tuple[bool | None, dict]:
+    """Check 5 for one system: (verdict, detail), the verdict None (SKIP) when there is no ranking of the session the
+    record's latest rebalance was signalled on: neither the published one nor, from `store`, _rank_at's.
 
     Actions' planner as model_plan runs it: plan_rebalance on the ranking with the book before that rebalance as
     the holdings, and a holding off the list the new book is ranked on sold whatever its rank (off_list_sells)."""
@@ -489,17 +572,24 @@ def _plan_matches_record(rank: pd.DataFrame, meta: dict, res: dict, system: str)
     ranked_on = _ranked_on(meta)
     books = res.get("month_books") or {}
     keys = sorted(books)
-    if signal is None or ranked_on is None or signal.normalize() != ranked_on.normalize() or len(keys) < 2:
+    if signal is None or ranked_on is None or len(keys) < 2:
         return None, {"reason": f"ranking as_of {ranked_on} is not the latest signal {signal}"}
     ended = systems.no_rebalance_line(system, signal)
     if ended:
         return None, {"reason": ended}
+    source = "published"
+    if signal.normalize() != ranked_on.normalize():
+        table, why = _rank_at(rank, system, signal, store) if store is not None else (None, "")
+        if table is None:
+            return None, {"reason": f"ranking as_of {ranked_on} is not the latest signal {signal}"
+                                    + (f": {why}" if why else "")}
+        rank, source = _labels_then(_plan_labels(table, system, signal), system, signal), "gate"
+    else:
+        rank = _plan_labels(rank, system, ranked_on)
     prior = books[keys[-2]]["Symbol"].tolist()
     lb = res["live_book"].set_index("Symbol")
     off = off_list_sells(prior, system, signal)
-    ranked = _plan_labels(rank, system, ranked_on)
-    if off:
-        ranked = ranked[~ranked["Symbol"].astype(str).isin(off)]
+    ranked = rank[~rank["Symbol"].astype(str).isin(off)] if off else rank
     cfg = TRACK_RECORD_CONFIG
     plan = plan_rebalance(ranked, [s for s in prior if s not in off], top_n=int(cfg["top_n"]),
                           buffer_n=int(cfg["buffer_n"]), stock_cap=float(cfg["stock_cap"]),
@@ -513,25 +603,34 @@ def _plan_matches_record(rank: pd.DataFrame, meta: dict, res: dict, system: str)
     lwr = hold_cap_on(cfg.get("hold_cap"), cfg.get("hold_cap_from"), signal)
     weights_ok = (float(pd.to_numeric(lb["Weight %"]).max()) <= cfg["hold_cap"] * 100 + TOL_PCT
                   if lwr else wdiff <= TOL_PCT)
-    return (sorted(plan.buys) == exp_buys and sells == exp_sells and weights_ok,
-            {"buys": sorted(plan.buys), "expected_buys": exp_buys, "sells": sells, "expected_sells": exp_sells,
-             "off_list": sorted(off), "max_weight_diff_pp": wdiff})
+    same = sorted(plan.buys) == exp_buys and sells == exp_sells
+    detail = {"signal": str(signal.date()), "ranking": source, "buys": sorted(plan.buys), "expected_buys": exp_buys,
+              "sells": sells, "expected_sells": exp_sells, "off_list": sorted(off), "max_weight_diff_pp": wdiff}
+    if not same:
+        planned = (set(prior) - set(sells)) | set(plan.buys)
+        differs = {"plan_only": sorted(planned - set(lb.index)), "record_only": sorted(set(lb.index) - planned)}
+        detail |= differs
+        accepted = _accepted_plan(system, signal)
+        if accepted and all(accepted.get(k) == v for k, v in differs.items()):
+            same, detail["accepted"] = True, accepted.get("decided") or accepted.get("reason")
+    return same and weights_ok, detail
 
 
-def _system_plans(record, into: Path, closes: pd.DataFrame, bench: pd.Series) -> None:
+def _system_plans(record, into: Path, closes: pd.DataFrame, bench: pd.Series,
+                  store: pd.DataFrame | None = None) -> None:
     """Check 5 for each of PLAN_SYSTEMS, as actions_plan_<system>. Whatever stops one system's check is recorded as
     its SKIP with the reason, never raised: this gate runs on every pull request and on main, and a crash in a
     check the 750's verdicts do not depend on would block every merge."""
     for system in PLAN_SYSTEMS:
         try:
-            ok, detail = _system_plan_check(system, into, closes, bench)
+            ok, detail = _system_plan_check(system, into, closes, bench, store)
         except Exception as exc:  # noqa: BLE001
             ok, detail = None, {"reason": f"not checked: {type(exc).__name__}: {exc}"}
         record(f"actions_plan_{system}", ok, **detail)
 
 
-def _system_plan_check(system: str, into: Path, closes: pd.DataFrame,
-                       bench: pd.Series) -> tuple[bool | None, dict]:
+def _system_plan_check(system: str, into: Path, closes: pd.DataFrame, bench: pd.Series,
+                       store: pd.DataFrame | None = None) -> tuple[bool | None, dict]:
     """Check 5 for a system other than the 750: its own published ranking (snapshot_url, beside the 750's on the
     release), and its record replayed on the Screener store cut to that ranking's universe, the frame app.py
     passes a system's Actions (shared_prices.build). SKIP when the ranking cannot be read or does not cover the
@@ -550,7 +649,7 @@ def _system_plan_check(system: str, into: Path, closes: pd.DataFrame,
         return None, {"reason": f"the Screener store lacks {', '.join(absent[:10])} of the ranking's top "
                                 f"{TOP_N_FOR_COVERAGE}, so the record cannot be compared with the plan"}
     _, res = current_book(deep, bench, system)
-    return _plan_matches_record(rank, meta, res, system)
+    return _plan_matches_record(rank, meta, res, system, store)
 
 
 if __name__ == "__main__":

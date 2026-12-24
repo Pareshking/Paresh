@@ -217,12 +217,20 @@ def test_the_freeze_compares_the_books_under_the_membership_tickers(monkeypatch,
 
 
 def test_the_committed_books_give_pins_for_every_system():
-    books = fb.load_books()
-    for system, months in books.items():
-        pinned = fb.pins(months)
+    """As the pages and the freeze read them, under each system's ticker changes: from the December freeze Nano's and
+    Combined's November period is stored under two tickers (SHUKRAPHAR, SHUKRAMED). And at most the whole book, not
+    exactly it: from the 30 Nov signal a buy takes 5% of the account at the last reset and what is over stays cash (the
+    Nifty 1000's 1 Dec book holds 0.09%). Both would have turned this red from the 1-5 Jan freeze (S311, found by
+    running the suite on a rehearsed freeze)."""
+    from src.engine.extra_universe import SYSTEM_750, SYSTEMS
+    from src.engine.systems import membership_for
+
+    for system, months in fb.load_books().items():
+        membership = membership_for(system if system in SYSTEMS else SYSTEM_750)      # a shadow follows the 750
+        pinned = fb.pins(months, (membership or {}).get("aliases"))
         assert pinned, system
         for day, book in pinned.items():
-            assert sum(book.values()) == pytest.approx(1.0, abs=1e-6), (system, day)
+            assert 0 < sum(book.values()) <= 1.0 + 1e-6, (system, day)
 
 
 def test_a_bundle_stores_the_pins_and_replays_with_them():

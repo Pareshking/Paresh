@@ -8,8 +8,11 @@ research workload that no workflow runs any more from coming back into the R2 or
 from __future__ import annotations
 
 import ast
+from fnmatch import fnmatch
 from pathlib import Path
 
+import pytest
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -85,9 +88,38 @@ def test_v1_workflows_explicitly_isolate_r2_only_paths():
     v1 = (ROOT / ".github" / "workflows" / "v1-full-validation.yml").read_text(
         encoding="utf-8"
     )
-    required = ("paths-ignore:", "src/storage/**", "scripts/r2_*.py", "tests/test_r2_*.py")
+    required = ("paths-ignore:", "scripts/r2_*.py", "tests/test_r2_*.py")
     missing = [marker for marker in required if marker not in v1]
     assert not missing, f"V1 Full Validation R2 isolation is incomplete: {missing}"
+
+
+def _app_files() -> set[str]:
+    """The repository's modules app.py and src/ import, by path."""
+    files = set()
+    for path in [ROOT / "app.py", *(ROOT / "src").rglob("*.py")]:
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        for node in ast.walk(tree):
+            names = ([a.name for a in node.names] if isinstance(node, ast.Import) else
+                     [node.module, *(f"{node.module}.{a.name}" for a in node.names)]
+                     if isinstance(node, ast.ImportFrom) and node.module and not node.level else [])
+            for name in names:
+                for candidate in (f"{name.replace('.', '/')}.py", f"{name.replace('.', '/')}/__init__.py"):
+                    if (ROOT / candidate).is_file():
+                        files.add(candidate)
+    return files
+
+
+@pytest.mark.parametrize("workflow", ["v1-full-validation.yml", "v1-production-qa.yml"])
+def test_no_file_the_app_imports_skips_validation_or_production_qa(workflow):
+    """S311 (audit of 23 Dec 2026, U13): both lists named src/storage/** and r2/consumers/**, written when the app did not
+    read R2. It reads every file through them now, and a merge touching only those got no check of the live site."""
+    app = _app_files()
+    assert {"src/storage/reader.py", "r2/consumers/r2_streamlit.py", "src/ui/system_param.py"} <= app
+    triggers = yaml.safe_load((ROOT / ".github" / "workflows" / workflow).read_text(encoding="utf-8"))[True]
+    for event, rule in triggers.items():
+        for pattern in (rule or {}).get("paths-ignore", []) if isinstance(rule, dict) else []:
+            skipped = sorted(f for f in app if fnmatch(f, pattern))       # fnmatch's * crosses "/", as ** does
+            assert not skipped, f"{workflow} on {event}: {pattern} skips {skipped}, which the app imports"
 
 
 def test_v1_workflow_does_not_execute_stage4b():

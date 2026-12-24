@@ -73,6 +73,13 @@ def a_year(curve: pd.Series) -> float:
     return (curve.iloc[-1] / curve.iloc[0]) ** (1 / calendar_years(curve.index[0], curve.index[-1])) - 1
 
 
+def halves_a_year(curve: pd.Series) -> list[float]:
+    """Per cent a year in 2010-17 and 2018-26. The second half starts at the last close of 2017 (rs_supertrend.halves):
+    cut at each year's own closes, the move into 2018 was in neither half (S264 C14-005; again on 7 Dec, S311)."""
+    from rs_supertrend import halves
+    return [round(a_year(h) * 100, 2) for h in halves(curve.loc["2010":"2026"])]
+
+
 def max_dd(curve: pd.Series) -> float:
     """The worst fall from a peak, a negative fraction: the engine's one helper (tests/test_drawdown_is_one_helper)."""
     return float(max_drawdown(curve))

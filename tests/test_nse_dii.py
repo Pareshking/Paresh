@@ -39,8 +39,12 @@ def test_daily_rows_must_agree_with_the_month():
     cd.build(h, days.iloc[:1], {"2026-10": 2})          # a month not complete is not checked
 
 
-def test_the_dashboard_reads_finished_months_whole_and_the_live_month_from_days():
+def test_the_dashboard_reads_finished_months_whole_and_the_live_month_from_days(monkeypatch, tmp_path):
+    import src.ui.views.dashboard_home_view as h
     from src.ui.views.dashboard_home_view import _dii_months, _dii_now
+    # No all-exchange file: from the evening of 1 Jan 2027 the committed one holds January from its first session, and
+    # it was read here as the month in progress (S311, found by running the suite on a rehearsed 1 Jan).
+    monkeypatch.setitem(h.FILES, "nse_flows", tmp_path / "none.csv")
     f = pd.DataFrame({"kind": ["month", "day", "day"], "period": ["2026-10", "2026-11-02", "2026-11-03"],
                       "buy": [0, 0, 0], "sell": [0, 0, 0], "net": [47969.0, -421.0, -3503.0], "scope": ["", "", ""]})
     m = _dii_months(f)

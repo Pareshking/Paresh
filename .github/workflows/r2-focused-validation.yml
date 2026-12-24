@@ -98,7 +98,7 @@ jobs:
           v1 = Path(".github/workflows/v1-full-validation.yml").read_text()
           if "paths-ignore:" not in v1:
               raise SystemExit("V1 Full Validation is not isolated from R2-only paths")
-          for required in ("src/storage/**", "scripts/r2_*.py", "tests/test_r2_*.py"):
+          for required in ("scripts/r2_*.py", "tests/test_r2_*.py"):
               if required not in v1:
                   raise SystemExit(f"V1 isolation missing required R2 path: {required}")
           text = Path("docs/R2_ENGINEERING_LOOP.md").read_text()

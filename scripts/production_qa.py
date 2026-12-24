@@ -30,7 +30,7 @@ import re
 import sys
 import time
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 import requests
 
@@ -239,6 +239,8 @@ def correspondence(served: str) -> tuple[str, dict | None, str | None]:
 # unverifiable, which is what run 32127263814 did (when the pages were still
 # st.tabs). Wait for the element the way cold_start_probe.py does.
 METRICS_WAIT_S = int(os.getenv("UMIYA_METRICS_WAIT_S", "180"))
+# The same wait for the data-source line, on a page already warm (about 1 s live).
+SOURCE_WAIT_S = 30
 
 VIEWPORTS = {
     "desktop_1920x1080": (1920, 1080),
@@ -526,6 +528,16 @@ def read_telemetry(page) -> dict | None:
     return None
 
 
+def await_telemetry(page, wait_s: float, poll_s: float = POLL_S) -> dict | None:
+    """read_telemetry, asked again until the page has emitted it or `wait_s` has gone."""
+    deadline = time.perf_counter() + max(0, wait_s)
+    telemetry = read_telemetry(page)
+    while telemetry is None and time.perf_counter() < deadline:
+        time.sleep(poll_s)
+        telemetry = read_telemetry(page)
+    return telemetry
+
+
 def read_revision(page, wait_s: int = 0) -> tuple[str | None, str]:
     """Revision the running app reports, plus why it could not be read.
 
@@ -534,12 +546,7 @@ def read_revision(page, wait_s: int = 0) -> tuple[str | None, str]:
     published telemetry that carries no revision -- because they have different
     causes and only the second one is about git metadata on the Streamlit host.
     """
-    deadline = time.perf_counter() + max(0, wait_s)
-    telemetry = read_telemetry(page)
-    while telemetry is None and time.perf_counter() < deadline:
-        time.sleep(POLL_S)
-        telemetry = read_telemetry(page)
-
+    telemetry = await_telemetry(page, wait_s)
     if telemetry is None:
         return None, "no_telemetry_element"
     rev = telemetry.get("revision")
@@ -755,7 +762,7 @@ def app_frame(page):
     return page.main_frame
 
 
-def judge_data_source(facts: dict) -> tuple[str, list[dict]]:
+def judge_data_source(facts: dict | None) -> tuple[str, list[dict]]:
     """Where the live app's files came from, read from its telemetry facts (S310 F32, audit U13-04). Reported, not
     failed, for now: no run has yet printed the live values, and a file served from the release by design would turn
     every run red in launch week. Once a week of runs shows R2 for every file, return the failure below.
@@ -763,7 +770,10 @@ def judge_data_source(facts: dict) -> tuple[str, list[dict]]:
     QA read the footer's "Data from:" line, which the owner had removed (#764, 3 Dec 2026): every run waited ~20 s
     and printed "not shown", so a site serving the release files while R2 could not be reached passed. The app
     records, for each file it reads, `source_<label>` ("r2" or "release", app_source.record) and, for each R2 fetch,
-    `r2_<label>` ("ok", "not_configured" or the exception's name)."""
+    `r2_<label>` ("ok", "not_configured" or the exception's name). `facts` is None when the page showed no telemetry
+    in SOURCE_WAIT_S: another answer than a page that recorded nothing."""
+    if facts is None:
+        return f"not read (no telemetry on the page in {SOURCE_WAIT_S} s)", []
     sources = {k[len("source_"):]: v for k, v in facts.items() if k.startswith("source_")}
     r2 = {k[len("r2_"):]: v for k, v in facts.items()
           if k.startswith("r2_") and not k.endswith(("_as_of", "_s")) and v != "ok"}
@@ -1937,6 +1947,56 @@ def measure_page_loads(browser, base: str) -> dict:
     return out
 
 
+# The other two systems' book pages (S311, U13-05): every page above is the Nifty 750's, so a fault only on the deployed
+# site and only for Ultra Nano Cap or the Nifty 1000 (their own ranking file, book and price frames in the same
+# process) was never opened. Read for errors only, with no time budget: a system's first page computes from nothing.
+# Production QA takes about 4 of its 35 minutes; past SYSTEM_PAGES_S the pages not yet opened are named and left.
+SYSTEM_PAGES = {f"{name}, {system}": (path, key)
+                for system, key in (("Ultra Nano Cap", "nano"), ("Nifty 1000", "1000"))
+                for name, path in (("Dashboard", ""), ("Portfolio", "portfolio"), ("Actions", "actions"))}
+SYSTEM_PAGES_S = 180.0
+
+
+def read_system_pages(browser, base: str) -> dict[str, str | list[str]]:
+    """Each of SYSTEM_PAGES opened in a new session and read once its run has ended: "ok", the errors on it (a list),
+    or why it was not read. The app writes ?sys= back for the system it shows, so a page without it is another's."""
+    out: dict[str, str | list[str]] = {}
+    started = time.perf_counter()
+    for name, (path, key) in SYSTEM_PAGES.items():
+        left = SYSTEM_PAGES_S - (time.perf_counter() - started)
+        if left <= 0:
+            out[name] = f"not read (the {SYSTEM_PAGES_S:g} s for these pages were spent)"
+            continue
+        ctx = browser.new_context(viewport={"width": 1440, "height": 900})
+        page = ctx.new_page()
+        try:
+            t0 = time.perf_counter()
+            page.goto(f"{base}{path}?sys={key}", wait_until="domcontentloaded", timeout=int(PAGE_TIMEOUT_S * 1000))
+            why: dict = {}
+            took = time_to_idle(page, t0, timeout_s=min(PAGE_TIMEOUT_S, left), why=why)
+            if took is None:
+                out[name] = f"not read ({why.get('reason', TIMEOUT)})"
+                continue
+            hits = runtime_errors(app_frame(page) or page)
+            if parse_qs(urlparse(page.url).query).get("sys") != [key]:
+                hits.append(f"opened another system ({page.url})")
+            out[name] = hits or "ok"
+        except Exception as exc:   # the harness's: said in the log, never a failure of the app
+            out[name] = f"not read ({type(exc).__name__})"
+            print(f"    {name}: {type(exc).__name__}: {exc}"[:200], flush=True)
+        finally:
+            ctx.close()
+        print(f"    {name:<26} {out[name]} ({time.perf_counter() - t0:.1f}s)", flush=True)
+    return out
+
+
+def judge_system_pages(pages: dict) -> list[dict]:
+    """A failure for each page read with an error on it. A page not read is not one: the same slow page would fail
+    the 750's own time budget, and the reason is printed."""
+    return [classify(f"{name}: {', '.join(hits)} once its run had ended", "APPLICATION")
+            for name, hits in pages.items() if isinstance(hits, list)]
+
+
 def read_previous_times(path: Path = PAGE_TIMES_FILE) -> dict | None:
     try:
         return json.loads(path.read_text(encoding="utf-8"))
@@ -2291,9 +2351,12 @@ def main() -> None:
                 # screener as the browser actually left it.
                 report["stock_link"] = audit_stock_link_navigation(page)
                 failures.extend(judge_stock_link(report["stock_link"]))
-                # Where the files came from, from the app's telemetry (S310 F32): the footer no longer says.
+                # Where the files came from, from the app's telemetry (S310 F32): the footer no longer says. Waited
+                # for: the stock-link probe has just pressed Back, and the page emits its telemetry last (S311; the
+                # first live run read it 1 s after Back, before it was there, and printed "recorded no source").
+                _tele = await_telemetry(page, SOURCE_WAIT_S, poll_s=1)
                 report["data_source"], _source_failures = judge_data_source(
-                    (read_telemetry(page) or {}).get("facts") or {})
+                    None if _tele is None else _tele.get("facts") or {})
                 failures.extend(_source_failures)
 
                 # Last, because each form is a full navigation away from the
@@ -2321,6 +2384,10 @@ def main() -> None:
                     report["page_time_warnings"] = [f["detail"] for f in time_failures]
                 (OUT / "page_times.json").write_text(
                     json.dumps(write_page_times(times, why=PAGE_TIME_WHY), indent=2), encoding="utf-8")
+
+                print("[the other systems' book pages]", flush=True)
+                report["system_pages"] = read_system_pages(browser, URL + "~/+/")
+                failures.extend(judge_system_pages(report["system_pages"]))
         except Exception as exc:
             failures.append(classify(
                 f"Browser session error: {type(exc).__name__}: {exc}", "QA"))

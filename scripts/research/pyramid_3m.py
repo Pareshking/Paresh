@@ -38,7 +38,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _engine_run import hold_rule  # noqa: E402
 from pyramid_plan import by_year, summary  # noqa: E402
 from pyramid_record import engine  # noqa: E402
-from pyramid_top25 import a_year, flows_xirr, index_curve, twr  # noqa: E402
+from pyramid_top25 import flows_xirr, halves_a_year, index_curve, twr  # noqa: E402
 
 TOP, KEEP, ADDS, PER_INDUSTRY = 25, 50, 3, 10
 COST = 0.0015
@@ -166,8 +166,7 @@ def study(close, key, start, bench_key):
         curves[name] = c
         res[name] = summary(flows_xirr(c, flows)[1], flows, c, end)
     if t0.year < 2015:
-        res["halves, a year %"] = {k: [round(a_year(c.loc["2010":"2017"]) * 100, 2),
-                                       round(a_year(c.loc["2018":"2026"]) * 100, 2)] for k, c in curves.items()}
+        res["halves, a year %"] = {k: halves_a_year(c) for k, c in curves.items()}
     yr = pd.DataFrame({k: by_year(c) for k, c in curves.items()})
     res["by year %"] = {str(y): {k: round(float(v) * 100, 1) for k, v in r.items()} for y, r in yr.iterrows()}
     return res
