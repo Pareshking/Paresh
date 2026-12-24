@@ -44,3 +44,22 @@ def test_g1_a_month_ending_on_a_weekend_counts_from_its_last_session():
         behind = close.loc[:"2027-01-28"]
         assert mq.last_month_end(behind, pd.Timestamp(at)) == pd.Timestamp("2026-12-31")
         assert mq.ten_month_gap(behind, pd.Timestamp(at)) == 0
+
+
+def test_g3_a_newer_packs_emptied_recent_file_does_not_hide_the_checkouts_sessions(tmp_path, monkeypatch):
+    import pandas as pd
+
+    from src.loaders import nse_indices as ni
+
+    def rows(*days):
+        return pd.DataFrame([{"date": pd.Timestamp(d), "key": "nifty_50", "close": 1.0, "pe": 1.0, "pb": 1.0,
+                              "div_yield": 1.0, "derived": False} for d in days], columns=ni.COMPACT_COLUMNS)
+
+    history, recent, pack = tmp_path / "h.parquet", tmp_path / "r.csv", tmp_path / "pack.csv"
+    rows("2026-12-01").to_parquet(history, index=False)       # the checkout: not yet pulled
+    rows("2026-12-02", "2026-12-03").to_csv(recent, index=False)
+    rows().to_csv(pack, index=False)                          # the pack built after a --freeze
+    monkeypatch.setattr(ni, "_pack", lambda p: pack)
+    got = ni.read_compact(history=history, recent=recent, replaced_path=tmp_path / "none.csv")
+    assert [f"{d:%d}" for d in got["date"]] == ["01", "02", "03"]
+    assert got["derived"].tolist() == [False] * 3

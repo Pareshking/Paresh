@@ -106,7 +106,7 @@ Checked in the code on 24 Dec; none changes a rank, a price or the record. One r
 |---|---|---|
 | ~~G1~~ | On a month's last session before a weekend, the 10-month reading still shows the month before until the next session (29 Jan 2027 is the next case). **Fixed: the month counts once NSE has no session left in it.** | 23 Dec, U06 |
 | ~~G2~~ | If NSE restated one index's close by more than a paisa, the index job would refuse the whole night, every night. Never seen. **Fixed: the stored close is kept, the rest is written, the run fails after its commit.** | 23 Dec, U06 |
-| G3 | After an index-history freeze, a newer app pack over an older checkout could hide those sessions on Indices until the pull. Not run | 23 Dec, U11 |
+| ~~G3~~ | After an index-history freeze, a newer app pack over an older checkout could hide those sessions on Indices until the pull. Not run. **Fixed: the checkout's recent sessions are kept beside the pack's.** | 23 Dec, U11 |
 | G4 | A benchmark row from Screener is accepted from 16:00 IST, not 22:30; only a hand run could meet it | 23 Dec, U07 |
 | G5 | The stock page's corporate-action list comes from the checkout, not the pack, so it can be a pull behind | 23 Dec, U10 |
 | G6 | NSE's earnings review for Q2 FY27 is still marked "not published yet" (since 25 Nov); nothing watches for it | 23 Dec, U12 |

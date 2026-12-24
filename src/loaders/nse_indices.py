@@ -485,6 +485,12 @@ def unfrozen_changes(store: pd.DataFrame, history: Path | None = None,
     return pd.concat([out, gone], ignore_index=True)
 
 
+def _read_recent(path) -> pd.DataFrame:
+    r = pd.read_csv(path, parse_dates=["date"])
+    r["derived"] = r["derived"].astype(str).str.lower().eq("true")
+    return r
+
+
 def read_compact(history: Path | None = None, recent: Path | None = None,
                  replaced_path: Path | None = None) -> pd.DataFrame:
     """The app's copy, history and recent sessions together, with the replacement closes for
@@ -495,10 +501,15 @@ def read_compact(history: Path | None = None, recent: Path | None = None,
     if h_path.exists():
         parts.append(pd.read_parquet(h_path))
     if r_path.exists() and r_path.stat().st_size > 0:
-        r = pd.read_csv(_pack(r_path), parse_dates=["date"])
-        if len(r):
-            r["derived"] = r["derived"].astype(str).str.lower().eq("true")
-            parts.append(r)
+        served = _pack(r_path)
+        r = _read_recent(served)
+        if str(served) != str(r_path):
+            # A freeze empties the recent file. A newer pack then has that empty file while this checkout's history
+            # is still the old one, so the sessions only the checkout's recent file holds are kept (S322 G3).
+            own = _read_recent(r_path)
+            parts.append(own[~own["date"].isin(r["date"])])
+        parts.append(r)
+    parts = [p for p in parts if len(p)]
     if not parts:
         return pd.DataFrame(columns=COMPACT_COLUMNS)
     out = pd.concat(parts, ignore_index=True).drop_duplicates(["date", "key"], keep="last")
