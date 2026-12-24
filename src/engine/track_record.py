@@ -273,6 +273,19 @@ SHADOWS: dict[str, Shadow] = {
         {**TRACK_RECORD_CONFIG, "config_weights": [0.0, 0.0, 0.30, 0.30, 0.40], "buffer_n": 60,
          "ema_period": 200, "high_pct": 0.70},
         pd.Period("2027-01", freq="M"), LEDGER_PATH.with_name("track_record_shadow_long20.json")),
+    # User, 24 Dec 2026 ("Have it from Jan 01 onwards"; TODO S329): selling later, the score on 3, 6 and 9 months,
+    # and no new buy in the most traded 20% of the list. The rules were written down on 24 Dec, before the 30 Dec
+    # signal of its first month (docs/archive/S327_STRATEGIES_2026-12-24.md, section 10), and do not change after it.
+    # In the engine on the Nifty 500 since 2010: 27.4% a year against the record's 21.1% and 24.3% for selling later
+    # alone, on the history it was found on; out of sample about 1 point over selling later. The Screener's
+    # "Best mix" pill lists what these rules would buy (src/engine/best_mix.py). From the January 2027 book.
+    "best_mix": Shadow(
+        "best_mix", "Best mix (shadow)",
+        "lookback weights 0/25/50/25/0 · nothing bought in the most traded 20% of the list (60-session median "
+        "traded value) · a holding is sold below its 200D EMA (live: 50D) or out of the top 90 (live: 40)",
+        {**TRACK_RECORD_CONFIG, "config_weights": [0.0, 0.25, 0.50, 0.25, 0.0], "exit_ema_period": 200,
+         "buffer_n": 90, "max_traded_pct": 0.80},
+        pd.Period("2027-01", freq="M"), LEDGER_PATH.with_name("track_record_shadow_best_mix.json")),
 }
 
 
@@ -488,6 +501,10 @@ def run_backtest_kwargs(cfg: dict[str, Any]) -> dict[str, Any]:
         # The keep rule's own EMA, set only by a shadow book (SHADOWS["loose_exit"]);
         # None = the buy rule's, as in every live record. Not in TRACK_RECORD_CONFIG.
         "exit_ema_period": cfg.get("exit_ema_period"),
+        # Not bought among the most traded of the list, set only by a shadow book (SHADOWS["best_mix"]);
+        # None = no such rule, as in every live record. Not in TRACK_RECORD_CONFIG. The daily traded value it
+        # reads (`_daily_value`) is per-caller, as the prices are.
+        "max_traded_pct": cfg.get("max_traded_pct"),
     }
 
 

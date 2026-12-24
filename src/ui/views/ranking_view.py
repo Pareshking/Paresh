@@ -29,7 +29,8 @@ from src.ui.industry_names import short_industry
 from src.ui.views.stock_view import render_stock_view
 from src.engine.breadth import new_extreme_counts
 from src.engine.calendar_momentum import rank_history_position
-from src.ui.screener_table import _SYSTEM_TAGS, INDEX_NAMES, column_count, render_screener_table
+from src.ui.screener_table import (BEST_MIX_RANK, TRADED_VALUE, _SYSTEM_TAGS, INDEX_NAMES, column_count,
+                                   render_screener_table)
 
 # Stored in session state by `rank_density_mode`, so these strings are an
 # on-disk contract, not labels -- see the format_func in the density control.
@@ -54,7 +55,7 @@ BIG_MOVE_PLACES = 150
 # filters were written to, and they are read back from it.
 _PRESET_CODES = {"All Universe": "all", "Top 50 Qualified": "top50q",
                  "Top 50 Not Qualified": "top50nq", "Passed Filters": "pass",
-                 "Momentum Movers": "movers", "High Volume": "volume"}
+                 "Momentum Movers": "movers", "High Volume": "volume", "Best Mix": "bestmix"}
 _DENSITY_CODES = {"Executive (11)": "exec", "Core (17)": "core", "Full Quant (35)": "full"}
 _URL_KEYS = {"rank_quick_pills": "view", "rank_index_filter": "idx",
              "rank_only_passing": "pass", "rank_density_mode": "cols"}
@@ -456,12 +457,14 @@ def render_ranking_view(
         "Momentum Movers": int((rank_df["Rank Δ 1M"].abs() >= BIG_MOVE_PLACES).sum())
         if "Rank Δ 1M" in rank_df.columns else 0,
         "High Volume": int((rank_df.get("Volume", pd.Series("", index=rank_df.index)) == "High").sum()),
+        # No count: it is worked out only once chosen (S329), so the page costs nothing more without it.
+        "Best Mix": None,
     }
     preset_names = {
         "All Universe": "All", "Top 50 Qualified": "Top 50 qualified",
         "Top 50 Not Qualified": "Top 50 not qualified",
         "Passed Filters": "Pass both filters", "Momentum Movers": "Big movers",
-        "High Volume": "Volume spike",
+        "High Volume": "Volume spike", "Best Mix": "Best mix",
     }
 
     def _open_searched_stock() -> None:
@@ -498,7 +501,7 @@ def render_ranking_view(
             "Presets",
             list(preset_counts),
             default=_kept("rank_quick_pills", "All Universe", list(preset_counts)),
-            format_func=lambda o: f"{preset_names[o]} {preset_counts[o]}",
+            format_func=lambda o: preset_names[o] + ("" if preset_counts[o] is None else f" {preset_counts[o]}"),
             key="rank_quick_pills",
             label_visibility="collapsed",
             width="content",
@@ -633,6 +636,13 @@ def render_ranking_view(
             )
     elif filt == "High Volume":
         view = view[view.get("Volume", "") == "High"]
+    elif filt == "Best Mix":
+        mix = best_mix_now(adj_close, volume_data, rank_df, system)
+        view = with_best_mix(view, mix)
+        if mix.why:
+            kit.note(*best_mix_note(mix, adj_close, system), kind="warning")
+        else:
+            kit.note(*best_mix_note(mix, adj_close, system), kind="info")
 
     if index_pick:
         wanted = {t.upper() for t in index_pick}
@@ -646,12 +656,15 @@ def render_ranking_view(
         ]
 
     # Rows arrive in rank order, except Big movers, which lists the biggest
-    # rank changes first; the table's header arrow says which.
+    # rank changes first, and Best mix, in its own order; the table's header arrow says which.
     movers = filt == "Momentum Movers" and "Rank Δ 1M" in view.columns
-    if not movers:
+    mixed = filt == "Best Mix"
+    if mixed:
+        view = view.sort_values(BEST_MIX_RANK, kind="stable")
+    elif not movers:
         view = view.sort_values("Rank", kind="stable")
     render_screener_table(view, adj_close, density_mode,
-                          sort_key="d1m" if movers else "rank", sort_desc=movers, page_rows=50)
+                          sort_key="d1m" if movers else "bm" if mixed else "rank", sort_desc=movers, page_rows=50)
     from src.ui.screener_table import SINCE_LISTING_MARK, has_since_listing
     if has_since_listing(view):
         st.caption(f"{SINCE_LISTING_MARK} Max DD since listing: the stock has fewer months of prices than the window.")
@@ -674,7 +687,7 @@ def render_ranking_view(
         icon=":material/download:",
         help=f"The {len(view)} stocks shown, with all {len(export_cols)} ranking "
              f"columns, including the ones not in the table. Rows are in "
-             f"{'rank-change' if movers else 'rank'} order: a column header you "
+             f"{'best-mix' if mixed else 'rank-change' if movers else 'rank'} order: a column header you "
              f"click re-sorts the table on screen, not the file.",
         width="stretch",
     )
@@ -696,6 +709,63 @@ def _reset_screener_filters() -> None:
         if _URL_KEYS[key] in st.query_params:
             del st.query_params[_URL_KEYS[key]]
     st.session_state.pop("scr_show_all", None)
+
+
+# ── Best mix (S329) ──────────────────────────────────────────────────────────
+
+@st.cache_data(show_spinner=False, ttl=3600, max_entries=8)
+def _best_mix(key: str, system: str, _close: pd.DataFrame, _volume: pd.DataFrame | None, _rank_df: pd.DataFrame):
+    from src.engine import best_mix
+    from src.engine.model_record import record_cap
+    # The industries the record's cap reads, so the list is the one the practice book would take.
+    return best_mix.pick(_close, _rank_df, best_mix.daily_value(_close, _volume), record_cap(_close.columns, system)[0])
+
+
+def best_mix_now(adj_close: pd.DataFrame, volume: pd.DataFrame | None, rank_df: pd.DataFrame, system: str | None = None):
+    """The best mix's list at the ranking's close (engine/best_mix.pick), once per price state and list.
+
+    Keyed on what it reads: the prices, the volumes and the two filters. The score and rank columns are left out of
+    the key as they are left out of the list: a reader's own weights move neither."""
+    from src.engine.best_mix import RANKING_READS, BestMix
+    from src.engine.extra_universe import SYSTEM_750
+    from src.engine.pipeline import known_fingerprint
+    try:
+        recent = None if volume is None else volume.iloc[-100:]
+        filters = rank_df[[c for c in RANKING_READS if c in rank_df.columns]]
+        key = f"{known_fingerprint(adj_close)}_{known_fingerprint(recent)}_{_frame_key(filters.sort_values('Symbol'))}"
+        return _best_mix(key, system or SYSTEM_750, adj_close, volume, rank_df)
+    except Exception:  # noqa: BLE001 -- the list is one preset; the page and its other presets stand without it
+        logger.warning("Screener: the best mix could not be worked out", exc_info=True)
+        return BestMix(why="failed")
+
+
+def with_best_mix(view: pd.DataFrame, mix) -> pd.DataFrame:
+    """The picks among `view`'s rows, with their place by the best mix and their traded value a day."""
+    out = view[view["Symbol"].isin(mix.bought)].copy()
+    out[BEST_MIX_RANK] = pd.to_numeric(out["Symbol"].map(mix.rank), errors="coerce")
+    out[TRADED_VALUE] = pd.to_numeric(out["Symbol"].map(mix.value_cr), errors="coerce")
+    return out
+
+
+def best_mix_note(mix, adj_close: pd.DataFrame, system: str | None = None) -> tuple[str, str]:
+    """What the list is, before the table: a practice rule, not the site's ranking; where "too traded" starts."""
+    from src.engine.best_mix import BOOK
+    from src.engine.extra_universe import SYSTEM_750
+    from src.engine.liquidity import TRADED_WINDOW
+    if not mix.bought:
+        return ("No best-mix list at this close.",
+                "No stock passes its rules." if not mix.why else
+                f"It reads each stock's traded value over {TRADED_WINDOW} sessions, and that could not be worked out just now. "
+                "The other presets are not affected.")
+    n, cfg = len(mix.bought), BOOK.config
+    text = (f"{'This 1 stock' if n == 1 else f'These {n} stocks'} would be bought at the "
+            f"{_day(_fmt.session_of(adj_close))} close with nothing held: scored on 3, 6 and 9 months")
+    if mix.cut_cr is not None:
+        text += (f", without the most traded {1 - cfg['max_traded_pct']:.0%} of the list "
+                 f"({_fmt.inr(mix.cut_cr)} Cr a day or more, the median of {TRADED_WINDOW} sessions)")
+    text += f". Recorded from {BOOK.inception.strftime('%B %Y')}"
+    text += "." if (system or SYSTEM_750) == SYSTEM_750 else ", on the Nifty 750 only."
+    return "Best mix is a practice rule, not the site's ranking.", text
 
 
 @st.cache_data(show_spinner=False, ttl=3600)

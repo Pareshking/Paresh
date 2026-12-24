@@ -22,7 +22,7 @@ Six readers built the tables on 28 Nov. Each table row gives what the section sh
 | Part | Pages | Sections (top-level / with sub-sections) |
 |---|---|---|
 | [A](archive/S238/A_dashboard_actions_config_guide.md) | Dashboard, Actions, Configuration, Guide; the header every page shares | Dashboard 52 (+4 header), Actions 25, Configuration 29, Guide 11 |
-| [B](archive/S238/B_screener_stock_watchlist.md) | Screener, stock page (and its not-ranked, renamed and too-new states), Watchlist | Screener 19, stock page 17 (+ states), Watchlist 10 |
+| [B](archive/S238/B_screener_stock_watchlist.md) | Screener, stock page (and its not-ranked, renamed and too-new states), Watchlist | Screener 20, stock page 17 (+ states), Watchlist 10 |
 | [C](archive/S238/C_portfolio_backtest.md) | Portfolio, Backtest | Portfolio 15 / 44, Backtest 15 / 39 |
 | [D](archive/S238/D_market_indices_sectors.md) | Market, Indices, Sectors (read from the S237 full-page preview branch, `s237-fullpage`) | Market 22, Indices 17, Sectors 19 |
 | [E](archive/S238/E_unused_data.md) | Data we hold that no page shows, or shows in part; data written that nothing reads | 17 ranked items, 11 written-but-unread |
@@ -96,7 +96,7 @@ or a reason (S195 §4). Part E also gives three corrections to `docs/DATA_CATALO
   - no date line (G1);
   - the header strip colours its whole regime phrase (G2);
   - the Guide's "751 stocks" against 750 and 752 elsewhere is unexplained.
-- **Screener:**
+- **Screener** (added 24 Dec, S329: the Best mix preset with its note and two columns, [B](archive/S238/B_screener_stock_watchlist.md) S6, S9d; nothing removed)**:**
   - two-sentence headline, four-paragraph key above the table;
   - about 35 columns by default;
   - Score, Sharpe and Filled % are unexplained;

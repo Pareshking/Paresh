@@ -83,6 +83,7 @@ CLEARED = (
     "src/ui/views/dashboard_home_view.py:_qualify_cached",
     "src/ui/views/market_questions_view.py:_chart_series",
     "src/ui/views/market_questions_view.py:_readings",
+    "src/ui/views/ranking_view.py:_best_mix",
     "src/ui/views/ranking_view.py:_new_high_counts",
     "src/ui/views/ranking_view.py:_new_listings",
     "src/ui/views/ranking_view.py:_rankings_csv",
