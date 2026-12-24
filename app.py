@@ -1277,6 +1277,7 @@ def _emit_startup_metrics(outcome: str) -> None:
 
 if not data:
     st.error("Prices could not be loaded just now, so no page can be shown. Nothing saved is lost; reload in a minute.")
+    kit.disclaimer()
     _emit_startup_metrics("data_init_error" if _load_error else "data_init_failed")
     st.stop()
 
@@ -1318,6 +1319,7 @@ if rank_df.empty:
     logger.error("The ranking is empty: %s", diag)
     st.error("No stock could be ranked from the prices loaded just now, so no page can be shown. "
              "The published ranking and the model book are unchanged; reload in a few minutes.")
+    kit.disclaimer()
     _emit_startup_metrics("empty_ranking")
     st.stop()
 
@@ -1657,6 +1659,7 @@ host_history.mount()
 
 
 _nav.run()
+kit.disclaimer()   # under every page (owner, 24 Dec 2026; S328)
 # Which page took the process to its peak: the log line memory_checkpoint
 # writes when the peak climbs 50 MB names this label.
 metrics.memory_checkpoint(f"page:{_nav.url_path or 'dashboard'}")

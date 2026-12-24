@@ -117,6 +117,24 @@ def page_empty(title: str, lede: str, footer: str = "", kicker: str = "") -> Non
         st.html(f'<p class="pg-cap pg-foot">{html.escape(footer)}</p>')
 
 
+# The words are the owner's (24 Dec 2026: "I am not SEBI registered and this is just testing of quant strategy, do not
+# consider as buy or sell"; "this website is for personal usage"). "Education" stays out: SEBI's circular of 8 May 2026
+# gives anyone "engaged solely in education" a 30-day lag on prices, and these are the last close's (S328).
+DISCLAIMER_LEAD = "Not investment advice."
+DISCLAIMER = (
+    "This is a personal website, for my own use: a test of a rule-based (quant) strategy. I am not registered with SEBI "
+    "as a research analyst or an investment adviser. The ranks, the lists, the model book and every “buy” or “sell” "
+    "here are what the test’s rules give, not recommendations: do not use them to buy, sell or hold any share. "
+    "The returns of the model book and the backtests are on paper, and past returns do not promise future ones. "
+    "Prices and figures can be late or wrong. Shares can lose you money: do your own research, or ask a "
+    "SEBI-registered adviser, before you invest.")
+
+
+def disclaimer() -> None:
+    """The last thing on every page, drawn once by app.py, so no page can leave it out (S328)."""
+    st.html(f'<div class="pg-legal" role="note"><b>{html.escape(DISCLAIMER_LEAD)}</b> {html.escape(DISCLAIMER)}</div>')
+
+
 NOTE_WORD = {"warning": "Warning", "late": "Late"}
 
 

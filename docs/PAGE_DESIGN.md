@@ -58,6 +58,7 @@ mock-up and approval is recorded in its row of section 7 and in TODO S151.
 | A claim about what a reading means for next month must be **tested** on our record (section 5.6), and say Pass or Not confirmed; failures stay on the page | 20 Nov, S150 |
 | Say "describing is not forecasting" wherever signals are shown; the live rules stay fully invested | Standing caveat |
 | No source line on the page: the footer gives the data date only (sources stay in docs/DATA_CATALOGUE.md) | Owner, 20 Nov: "Let's not show source" |
+| The disclaimer is the last thing on every page, drawn once by `app.py` (`page_kit.disclaimer`), never by a page; it does not say "education" (SEBI, 8 May 2026: a 30-day lag on prices for those "engaged solely in education") | Owner, 24 Dec 2026: "Add proper disclaimer at bottom" |
 | Write for an investor: no internal names ("peer index", "spreads file"), short plain sentences, numbers with units | Owner feedback on v5 copy |
 
 ## 2a. One type system for every page (benchmarked against tipsheet.markets, owner 21 Nov 2026: "Want everything corrected")

@@ -458,7 +458,7 @@ def test_bt_head_3(monkeypatch):
     monkeypatch.setattr(iu, "ever_members", lambda m: ["A"])
     monkeypatch.setitem(iu.INDICES, "nifty_midcap_150", "Nifty Midcap 150")
     monkeypatch.setattr(bv, "_run_frame", lambda *a: (pd.DataFrame({"A": [1.0]}, index=[pd.Timestamp("2026-10-30")]), "fp"))
-    monkeypatch.setattr(bv.bp, "industry_map", lambda cols, ind: ({}, 0))
+    monkeypatch.setattr(bv.bp, "industry_map", lambda cols, ind, as_of=None: ({}, 0))
     monkeypatch.setattr(bv.bp, "index_file_industries", lambda: {})
     months = list(pd.period_range("2010-02", "2026-10", freq="M"))
     bounds = {"close": None, "report": {}, "months": months}
