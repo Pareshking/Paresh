@@ -436,7 +436,10 @@ The open items only. Each is typed in the session named.
    where our long file moved and only warns where Screener moved (the owner's 3 Oct dividend rule makes those
    expected). F21 moves CCAVENUE's and ABIRLANUVO's old closes (DATA_CORRECTNESS, S108). F3 deferred: the store alone
    cannot tell a walk Screener cut short from a smaller list (January's walked set is 0.984 of December's best, the
-   rule's line 0.95); the walk should record whether it finished.
+   rule's line 0.95); the walk should record whether it finished. F1 left out of the record's fingerprint
+   `GAP_RETURNS_FROM` (U03_record-06): adding it ("gap_returns_from": "2026-12-01" in TRACK_RECORD_CONFIG, a
+   forward-dated key) changes no frozen month and moves January's and February's fingerprint (838b028c72a0 to
+   d83c63400288); it must land before the January freeze, and is the owner's call (D2-002's precedent).
 
 ## Dated checks
 
@@ -491,6 +494,11 @@ feature rows wait until after launch.
 
 ## Found, not fixed (recorded so it is not rediscovered)
 
+- **The parity gate's check 5 (Actions' plan against the record) almost never compares** (S310): the record strikes
+  a book only once its fill session is in the prices, and by then the published ranking is dated the fill, so the 750,
+  Nano and 1000 checks all SKIP on 30 and 31 Dec. Ranked at the 30 Nov cut and replayed at 1 Dec, Nano and the 1000
+  PASS. Fix (~30-40 lines, its own review): on the night after a signal the gate ranks the store cut at the record's
+  latest signal itself (~17 s for three systems).
 - **A 1:2 or 1:3 bonus is never flagged by the corporate-actions check** (S310, L10's agent): its 35% threshold
   sees -33.3% and -25% as ordinary days, so COMMON_ACTIONS' 0.6667 and 0.75 are never used and such a step stays in
   the ranking's prices until Screener restates. A lower threshold (~0.2) for steps NSE announced would cover it.

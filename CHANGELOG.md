@@ -23,6 +23,8 @@
 - The benchmark audit warns when the Nifty 500 file is one to three sessions behind (S310 F20).
 - Foreign investors' flows: each scheduled run reads NSDL's archive as well as its latest figures, so a missed reporting date is filled and the Dashboard's month no longer shrinks (S310 F30).
 - NSE's browser fallback works for every request in a job, not only the first (S310 F10).
+- After an engine change the app no longer serves a ranking published by the old engine: the ranking's gate and flag settings are part of its version, and a test makes any code change that moves ranks bump it (S310 F1). On the night this is deployed the app ranks live, slower to open but with the same figures, until the nightly job publishes again.
+- The nightly parity check compares the Nano Cap and Nifty 1000 plans with their records as well as the 750's, and a plan that sells a holding that has left its list is no longer read as a mismatch (S310, L4's check 5).
 
 ## 2026-12-23
 - Nifty 1000 and, from January, Ultra Nano Cap: the Nifty 1000 list follows NSE's own notices where NSE's list file has not caught up with them. NSE took HINDWAREAP out of the Nifty 1000 for MPIMANIPAL from 11 Dec (Hindware Home Innovation's amalgamation into Hindware) and its file still listed HINDWAREAP on 23 Dec. From the next night the Nifty 1000 system ranks MPIMANIPAL in its place and the Ultra Nano list counts MPIMANIPAL as inside the Nifty 1000. From the 30 Dec close MILKYMIST joins and INDIAGLYCO leaves, as NSE's 11 Dec notice says; the notice reader had read that notice as silent because it letters its sections (S309 L0).
