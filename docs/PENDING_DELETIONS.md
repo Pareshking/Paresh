@@ -367,11 +367,12 @@ The same day the owner reversed 11 Dec's "Keep them" (S264 X00-005) for the evid
 S237 screenshots and the 17 CSVs under `reports/`; the written reports stay. **Not deleted, and not dead:** `nse_index_rebuild/current/*.csv`.
 X00-005 said nothing reads them, but `nse_index_rebuild/reverse2.py` and `trace.py` build their names at run time.
 
-## Branches, 24 Dec 2026 (listed; the owner runs the clean-up)
+## Branches, 24 Dec 2026 (done: 17 deleted)
 
 User, 24 Dec 2026: "You need to delete branches which are not required or all, review it". A cloud session may not delete a branch or push a
-tag (HTTP 403, tried that day), so the reviewed branches are in `.github/cleanup/`. **To run it:** Actions, "Owner clean-up (one tap)",
-Run workflow, first `dry-run`, then `delete`. It skips a branch that has moved or has an open pull request.
+tag (HTTP 403, tried that day), so the reviewed branches went into `.github/cleanup/` and the user ran "Owner clean-up (one tap)" the same
+day: dry run 51525300862 ("17 to delete, 0 skipped"), delete run 51525543871 ("17 deleted, 0 failed"). Checked after: the four branches
+kept are there, the 11 tags point at the reviewed commits, and the run's artifact holds a backup until 24 Mar 2027.
 
 Each branch was compared with main. None may be merged whole: the old ones are 193-542 commits behind and would put back older rules (S211's
 branch dates the window rule 31 Dec, main 30 Dec).
@@ -381,7 +382,7 @@ branch dates the window rule 31 Dec, main 30 Dec).
 | `ccr-5b2956f6-7ybas4`, `ccr-681026d4-y7db8l`, `ccr-2092d95e-svthk0`, `ccr-55032bde-bi6ypq`, `claude/live-faults-2026-12-02`, `claude/wonderful-mayer-il78mo` | Nothing that is not on main | Deleted |
 | `ccr-b633a7d9-f1fqfl` (S211), `-s205`, `-s208`, `-s212`, `-s213`; `ccr-92ffad7f-tdg4o2` (S209) | Earlier versions of merged work (S211's also a December-only monitor script, never merged and due to go after 31 Dec) | Tagged, deleted |
 | `ccr-edd9990a-number-format` | An unfinished draft of S173, done another way by 25 Nov | Tagged, deleted |
-| `ccr-edd9990a-9t3v43` (#607, S187) | Its change is in S315's PR | Tagged, deleted once #607 is closed |
+| `ccr-edd9990a-9t3v43` (#607, S187) | Its change is in S315's PR | Tagged, deleted (#607 closed) |
 | `dependabot/pip/numpy-2.5.5` | numpy 2.5.5, taken on 23 Nov (#645) | Tagged, deleted |
 | `ccr-225af36f-uukjt8` (S243) | Six indicators tested, 0 pass: carried to `docs/archive/INDICATOR_SEARCH_2026-11-28.md`. The Portfolio shadow table's code and the test script | Tagged, deleted; the table is HANDOVER item 2 |
 | `ccr-f4456fda-j3oyd5` (S227) | `docs/FULL_AUDIT_PLAN.md`, 25 Nov, never run. The 23 Dec audit read the code; S312 cut the documents; S163 and S172 keep the data items | Tagged, deleted |

@@ -201,6 +201,7 @@ hard caps: 5% per stock · 40% per NSE industry (≤ 8 of 20 names), never relax
 from the 30 Nov 2026 signal: six-monthly reset (hold_cap 0.15, buy_size 0.05, weight_reset_months [3, 9], hold_cap_from 2026-11-30)
 from the 30 Nov 2026 signal: the day's index members only are scored (members_only_scoring_from 2026-11-30)
 from the 30 Nov 2026 signal: 30 prints before any EMA is quoted (EMA_MIN_PRINTS 30, ema_warmup_from 2026-11-30)
+from the January 2027 book: the move across a gap in a stock's prices counts in its volatility (gap_returns_from 2026-12-01)
 the 52-week high is measured on the price source's own basis (PriceFrames.high_basis): closes where the feed carries no intraday highs
 ```
 
@@ -238,6 +239,15 @@ cannot be bought. It is a gate, not a penalty: the stock is absent from the
 qualified list, not ranked low in it. Forward-dated like its companions, so
 every frozen month keeps its fingerprint and replays unchanged
 (`FORWARD_DATED_KEYS`).
+
+**A gap in a stock's prices (S264 C04-031; owner, 4 Dec 2026: "rankings from then on").** A period's return
+always counted the move across a day with no price; until 1 Dec 2026 its volatility did not, so a stock with
+gaps read as too smooth and scored too high (EMBDL on 6 May 2026, Screener's closes: a one-month Sharpe of
+4,320, against 1.2 with the move counted). From a signal on or after 1 Dec a gap of up to five sessions gives one
+return, on the next real close. January 2027's book, ranked on 30 Dec, is the first struck under it. The rule
+was in the engine but not in the settings above, so December and January read as the same rules; it was added
+on 24 Dec 2026, before January was frozen (user: "yes, add it to January's record"). January's fingerprint is
+d83c63400288, not 838b028c72a0; no return, rank or frozen month changed.
 
 **The 52-week high is measured on closes.** The gate is "the close at or above
 80% of the 52-week high", and that high is taken from the same series the

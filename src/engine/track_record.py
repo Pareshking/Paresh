@@ -36,6 +36,7 @@ import pandas as pd
 from src.core.logger import logger
 from src.core.config import BENCHMARK_SYMBOL, RISK_FREE_RATE, SESSIONS_PER_YEAR
 from src.engine import rebalance_calendar
+from src.engine.calendar_momentum import GAP_RETURNS_FROM
 from src.engine.metrics import hit_rate, max_drawdown
 
 # Nothing before this month is ever recorded. The strategy's live history
@@ -91,6 +92,12 @@ TRACK_RECORD_CONFIG: dict[str, Any] = {
     # signalled earlier keeps the rule it was struck under. The live Screener and the research Backtest use
     # on or before throughout.
     "window_rule_from": "2026-12-30",
+    # The Sharpe's volatility reads the move across a hole in a stock's prices, as its return does (S264 C04-031;
+    # owner, 4 Dec 2026: "rankings from then on"). The engine has scored on it from this date since 5 Dec; named here
+    # so the months it governs say so (S309, U03_record-06; user, 24 Dec 2026: "yes, add it to January's record").
+    # Not itself a signal day: the December book was signalled the day before it (30 Nov) on the old returns, and the
+    # first signal on or after it is January's (30 Dec), so January 2027 is the first month to carry it.
+    "gap_returns_from": GAP_RETURNS_FROM,
     # Six-monthly reset (owner, 8 Nov 2026: "6 monthly reset final", after TODO
     # S111's tests of four rules with a tax estimate: Nifty 500 2010-26 after
     # tax, monthly reset 15.41% a year, six-monthly 15.30%, the owner's fixed
@@ -465,6 +472,7 @@ def run_backtest_kwargs(cfg: dict[str, Any]) -> dict[str, Any]:
         "ema_warmup_from": cfg.get("ema_warmup_from"),
         "high_rule_from": cfg.get("high_rule_from"),
         "window_rule_from": cfg.get("window_rule_from"),
+        "gap_returns_from": cfg.get("gap_returns_from", GAP_RETURNS_FROM),
         # A config without the key (a shadow typed out, an old bundle's) runs on the engine's own default.
         "fill_rule_from": cfg.get("fill_rule_from", rebalance_calendar.LAST_SESSION_FILL_FROM),
         "hold_cap": cfg.get("hold_cap"),
@@ -493,10 +501,10 @@ def config_fingerprint(**params: Any) -> str:
     return hashlib.sha256(blob.encode()).hexdigest()[:12]
 
 
-# Rules that start on a signal date. A month governed by an earlier signal was
+# Rules that start on a date: signals on or after it are struck under them. A month governed by an earlier signal was
 # not struck under them, so they are left out of that month's fingerprint.
 FORWARD_DATED_KEYS = ("members_only_scoring_from", "hold_cap_from", "ema_warmup_from", "high_rule_from",
-                      "window_rule_from")
+                      "window_rule_from", "gap_returns_from")
 # Settings that exist only with a forward-dated rule: left out with it.
 FORWARD_DATED_COMPANIONS = {"hold_cap_from": ("hold_cap", "buy_size", "weight_reset_months")}
 # Rules that start with a book month ("2027-01": the January 2027 book and every one after it): the fill rule,
@@ -509,8 +517,8 @@ def config_for_month(cfg: dict[str, Any], period) -> dict[str, Any]:
     """The configuration that governed one calendar month.
 
     A month is governed by the book signalled in the month before: on its last session up to the
-    December 2026 book, on its second-last from the January 2027 book (S245). So a rule dated D (a
-    signal date, FORWARD_DATED_KEYS) governs the months that start after D, and a rule keyed by book
+    December 2026 book, on its second-last from the January 2027 book (S245). So a rule dated D
+    (FORWARD_DATED_KEYS) governs the months that start after D, and a rule keyed by book
     month M (BOOK_MONTH_KEYS) governs M and the months after it."""
     month = pd.Period(period, freq="M")
     start = month.start_time.normalize()

@@ -17,10 +17,10 @@ Read `list_sessions` and `list_triggers` first. Two sessions must never do the s
 |---|---|---|---|
 | **"Handover and session setup"** (session_016X4g5Y1bsnhgFzzKddp8Wc), **the lead** (owner, 23 Dec: "You are only the lead") | Leads the launch (S278): reviews rehearsal 2, checks both nights after the forensic audit session runs them, runs any step it missed. Also S247 and the TODO queue | `claude/handover-session-setup-7bd5zk` | - |
 | **"Codebase forensic audit"**, now titled "Duplicate nightly sync runs" (session_016X4g5WqGFf6gwUwN5oBxeu) | S264, S278's rehearsal 2 and both nights' dispatches. S316, "skip a fetch already done", for January. Its branch's notes are on main (S315's PR) | `claude/codebase-forensic-audit-mwytwp` | - |
-| **"Code audit, 23 Dec"**, now titled "Paresh's six PRs" (session_016X4g5aACrfRvYSeC8VeWUB) | **Coordinates every merge** (user, 24 Dec). S309-S311: the audit's six PRs and the items they left out, all merged (#860-#863, #865, #866, #868, #869); S315 | `claude/amazing-hopper-kwcpmz` | D1, `GAP_RETURNS_FROM` and items 10-13 below |
-| **"Relative strength index Supertrend strategy"** (session_016X4g5ayNmCauwL71Ww8YBu) | S243, done; its research result is on main. The Portfolio table is item 2 below | `ccr-225af36f-uukjt8`, to be tagged and deleted | Item 2 below |
-| **"Nifty momentum backtest strategy"** (session_016X4g5b4wPYWVSPyMndoTnc) | S292's research, done (#819, #829) | `ccr-2092d95e-svthk0` | - |
-| **"Audit planning and checklist"** (session_016X4g5XH6mcx5sgL5PKWDa9) | S227's audit plan, never run and overtaken (`docs/PENDING_DELETIONS.md`). Idle since 25 Nov | `ccr-f4456fda-j3oyd5`, to be tagged and deleted | - |
+| **"Code audit, 23 Dec"**, now titled "Paresh's six PRs" (session_016X4g5aACrfRvYSeC8VeWUB) | **Coordinates every merge** (user, 24 Dec). S309-S311: the audit's six PRs and the items they left out, all merged (#860-#863, #865, #866, #868, #869); S315 (#870) | `claude/amazing-hopper-kwcpmz` | D1 and items 10-13 below |
+| **"Relative strength index Supertrend strategy"** (session_016X4g5ayNmCauwL71Ww8YBu) | S243, done; its research result is on main. The Portfolio table is item 2 below | deleted, tag `archive/ccr-225af36f-uukjt8` | Item 2 below |
+| **"Nifty momentum backtest strategy"** (session_016X4g5b4wPYWVSPyMndoTnc) | S292's research, done (#819, #829) | deleted (all on main) | - |
+| **"Audit planning and checklist"** (session_016X4g5XH6mcx5sgL5PKWDa9) | S227's audit plan, never run and overtaken (`docs/PENDING_DELETIONS.md`). Idle since 25 Nov | deleted, tag `archive/ccr-f4456fda-j3oyd5` | - |
 
 An owner's answer to another session counts only when it is typed in that session. Words relayed by a different
 session are intent only.
@@ -55,9 +55,9 @@ CLAUDE.md first. In addition:
 - **A squash merge gets its own title and message** (CLAUDE.md): one `[skip ci]` in GitHub's default body skipped main's checks
   after #770 and #836.
 
-## State (24 Dec 2026, 06:00 UTC)
+## State (24 Dec 2026, 07:00 UTC)
 
-- **Main (code):** `3bf8ff3` (#867, S312-S314), then S315's PR. Production QA on `b8b54ef` (#869): 51519830649, green, every file read from R2.
+- **Main (code):** `117c62f` (#870, S315), then January's fingerprint (item 11's part). Production QA on `117c62f`: 51524322262, green, every file read from R2.
 - **Launch, 1 Jan 2027 (S278):** rehearsals 0 and 1 passed (twelve faults fixed, #849); rehearsal 2 and its review are due on 24 Dec.
   All launch code is merged. The January book is ranked at the 30 Dec close and bought at the 31 Dec close (S245), so its buy list must be
   live before 15:30 IST on 31 Dec. No earlier start than 22:30 IST: a session settles then, and the sync keeps no bar before it.
@@ -66,10 +66,10 @@ CLAUDE.md first. In addition:
 - **NSE's 2027 holiday list (S137):** not published yet; needed by 27 Jan.
 - **Page loads (S304):** `resolved_prices_disk` read `hit in 1.32s` after a code-only drop on 18 Dec; the bar is under 1 s on a
   data-only drop.
-- **Open PRs:** none waiting. #607 (S187) is folded into S315's: CI's browser checks use a read-only R2 key once its two secrets exist
+- **Open PRs:** none waiting. #607 (S187) is closed, folded into #870: CI's browser checks use a read-only R2 key once its two secrets exist
   (item 14).
-- **Old branches:** every branch was compared with main on 24 Dec; none may be merged whole. 17 are listed for the
-  owner's one-tap clean-up (`docs/PENDING_DELETIONS.md`, at the end).
+- **Old branches:** 17 deleted on 24 Dec, tagged where they held anything (`docs/PENDING_DELETIONS.md`, at the end). Four are left: `main` and
+  the three working branches in the table above.
 
 **If the site still lacks a night's prices at 07:00 IST:** tell the owner, who may press Configuration's "Sync everything behind".
 
@@ -80,8 +80,6 @@ archived handover, same number.
 
 **Before the January freeze**
 
-- **11 (part), the record's fingerprint:** add `GAP_RETURNS_FROM` as a forward-dated key, or leave it out. It changes no frozen
-  month and moves January's and February's fingerprint (838b028c72a0 to d83c63400288). It must land before the January 2027 freeze.
 - **9. S307, deploy the outside clock** (about 10 minutes; `cloudflare/clock/README.md`): a fine-grained GitHub token for this
   repository only, Actions read and write, pasted only into Cloudflare as the Worker secret `GITHUB_TOKEN`; the code from
   `cloudflare/clock/worker.mjs`; its three Cron Triggers. The first weekday at 22:37 IST is the test.
