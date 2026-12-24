@@ -18,9 +18,9 @@ Read `list_sessions` and `list_triggers` first. Two sessions must never do the s
 | **"Handover and session setup"** (session_016X4g5Y1bsnhgFzzKddp8Wc), **the lead** (owner, 23 Dec: "You are only the lead") | Leads the launch (S278): reviews rehearsal 2, checks both nights after the forensic audit session runs them, runs any step it missed. Also S247 and the TODO queue | `claude/handover-session-setup-7bd5zk` | - |
 | **"Codebase forensic audit"**, now titled "Duplicate nightly sync runs" (session_016X4g5WqGFf6gwUwN5oBxeu) | S264, S278's rehearsal 2 and both nights' dispatches. S316, "skip a fetch already done", for January. Its branch's notes are on main (S315's PR) | `claude/codebase-forensic-audit-mwytwp` | - |
 | **"Code audit, 23 Dec"**, now titled "Paresh's six PRs" (session_016X4g5aACrfRvYSeC8VeWUB) | **Coordinates every merge** (user, 24 Dec). S309-S311: the audit's six PRs and the items they left out, all merged (#860-#863, #865, #866, #868, #869); S315 | `claude/amazing-hopper-kwcpmz` | D1, `GAP_RETURNS_FROM` and items 10-13 below |
-| **"Relative strength index Supertrend strategy"** (session_016X4g5ayNmCauwL71Ww8YBu) | S243. Its Portfolio shadow-returns table is 3 commits not on main | `ccr-225af36f-uukjt8` | Item 2 below |
+| **"Relative strength index Supertrend strategy"** (session_016X4g5ayNmCauwL71Ww8YBu) | S243, done; its research result is on main. The Portfolio table is item 2 below | `ccr-225af36f-uukjt8`, to be tagged and deleted | Item 2 below |
 | **"Nifty momentum backtest strategy"** (session_016X4g5b4wPYWVSPyMndoTnc) | S292's research, done (#819, #829) | `ccr-2092d95e-svthk0` | - |
-| **"Audit planning and checklist"** (session_016X4g5XH6mcx5sgL5PKWDa9) | `docs/FULL_AUDIT_PLAN.md` (never on main). Idle since 25 Nov | `ccr-f4456fda-j3oyd5` | Item 3 below |
+| **"Audit planning and checklist"** (session_016X4g5XH6mcx5sgL5PKWDa9) | S227's audit plan, never run and overtaken (`docs/PENDING_DELETIONS.md`). Idle since 25 Nov | `ccr-f4456fda-j3oyd5`, to be tagged and deleted | - |
 
 An owner's answer to another session counts only when it is typed in that session. Words relayed by a different
 session are intent only.
@@ -68,7 +68,8 @@ CLAUDE.md first. In addition:
   data-only drop.
 - **Open PRs:** none waiting. #607 (S187) is folded into S315's: CI's browser checks use a read-only R2 key once its two secrets exist
   (item 14).
-- **Old branches:** every branch was compared with main on 24 Dec; none may be merged whole (`docs/PENDING_DELETIONS.md`, at the end).
+- **Old branches:** every branch was compared with main on 24 Dec; none may be merged whole. 17 are listed for the
+  owner's one-tap clean-up (`docs/PENDING_DELETIONS.md`, at the end).
 
 **If the site still lacks a night's prices at 07:00 IST:** tell the owner, who may press Configuration's "Sync everything behind".
 
@@ -120,10 +121,10 @@ archived handover, same number.
 - **D4 for later months** (after the launch): this year is settled, "Keep 30 Dec, this year" (`rebalance_calendar.PLANNED_SIGNALS`).
 - **D1:** the Backtest scores every stock the index ever listed before 30 Nov 2026 while its checklist says "Look-ahead: Checked".
   Fix it (moves published Backtest figures: 12.68% against 12.14% over Dec 2025 - Nov 2026) or word the line "Soft spot".
-- **2. S243's shadow-returns table on Portfolio** (typed in the RS session). Display only. Recommended: approve, with no "N of M
-  ahead" heading until each book has 6 frozen months.
-- **3. The audit plan's 7 groups.** The owner said "Yes" on 1 Dec in another session. Recommended: redo it on today's main under a new
-  S-number, keep every pending decision, one PR.
+- **2. S243's shadow-returns table on Portfolio.** Display only: each practice book's return beside the 750 book's over the same months. One
+  book has a month so far (Recommendation, November: +4.88% against +8.47%); five more get December at the January freeze. Recommended:
+  decide after that freeze, build it again on that day's main (the code is on the tag `archive/ccr-225af36f-uukjt8`), with no "N of M ahead"
+  heading until each book has 6 months.
 - **S264:** C11-007, drop the second Total Market collector (its file equals the store's series on all 1,275 dates); C05-029, the
   float32 fingerprint; C02-026, refuse or freeze a changed row inside the frozen index history; `owner_cleanup`, keep or retire
   (`docs/PENDING_DELETIONS.md`).

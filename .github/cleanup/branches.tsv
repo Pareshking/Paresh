@@ -17,3 +17,11 @@ ccr-c3604729-c0o3v3	3050c86c44c4536f937d204a273aa4ef18df97cc	merged (S212 group 
 ccr-8e7ba854-9rju2f	f8a37087058b0d7f2898ff3832df34484e63ccf1	merged (S212 group A) (owner, 23 Nov 2026)
 ccr-cf040eab-jsdbh9	c6333904aae04431c627711d1fc46811460ab457	closed, superseded (S212 group B) (owner, 23 Nov 2026)
 ccr-92ffad7f-s210	5ba5e3923e72fde691a3a5fa0d4c9eeab518e5ad	merged in #636 (S212) (owner, 23 Nov 2026)
+# Fifth batch, S315 (user, 24 Dec 2026: "You need to delete branches which are not required or all, review it"): each compared with main on
+# 24 Dec (docs/PENDING_DELETIONS.md). Every commit of these is on main, or was squash-merged there.
+ccr-5b2956f6-7ybas4	9053730be49e15d40b5ff71fee983a3d9b076d5d	every commit on main (user, 24 Dec 2026: "delete branches which are not required")
+ccr-681026d4-y7db8l	4f3425c0adc26668b4a35454533de6fb0695826f	every commit on main (user, 24 Dec 2026: "delete branches which are not required")
+ccr-2092d95e-svthk0	f0f22a3c1a8c0e0bd8e30c1c71e3cf87278736ae	every commit on main (user, 24 Dec 2026: "delete branches which are not required")
+ccr-55032bde-bi6ypq	769e50c3475c7ca0859d2d3321dbd3ad5077a075	every commit on main (user, 24 Dec 2026: "delete branches which are not required")
+claude/live-faults-2026-12-02	7546e7b040a589fbeefae13c48e88cf38c83b9bc	every commit on main (user, 24 Dec 2026: "delete branches which are not required")
+claude/wonderful-mayer-il78mo	2cc5b7b4b82bc1b84985dad26a0ceebc1ea288b7	merged as #867 (user, 24 Dec 2026: "delete branches which are not required")
