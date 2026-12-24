@@ -131,8 +131,9 @@ def build(close: pd.DataFrame) -> dict:
             "nifty_500": [_r(w["nifty_500"][0]), _r(w["nifty_500"][1])]}
 
     # After tax, sold at the end: the share-lot replay on the same run (S111, S124).
-    # The replay values the book at its frame's last session, so the frame stops at the
-    # first session after the last completed month, one day past the curve's end.
+    # The frame stops at the first session after the last completed month, so the engine counts that
+    # month as complete; the replay is valued at the curve's own last session (after_tax.valuation_day,
+    # S310 F7), not that extra one.
     month = pd.Period(close.index[-1], "M")
     upto = close.loc[:close.index[close.index >= month.start_time][0]]
     res, (pre, post) = after_tax.run(upto, n500, bp.DEFAULT_INDEX, bp.DEFAULT_START.start_time, LIVE_RULE,

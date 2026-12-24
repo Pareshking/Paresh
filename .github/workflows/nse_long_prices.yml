@@ -125,14 +125,15 @@ jobs:
             || echo "No actions pack yet: every corporate-action day is read from R2."
           ls -lh pack
       # BSE's table (bse_daily.yml): NSE-only gaps are filled from it. Without it
-      # the build still runs, fills nothing, and says so in the report.
+      # the build still runs, fills nothing, and says so in the report; a nightly
+      # build then publishes nothing (the size step's --require-bse, S310 F22).
       - name: BSE's daily table
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p bse
           gh release download data-latest --repo "$GITHUB_REPOSITORY" --pattern bse_daily.parquet --dir bse \
-            || echo "::warning::no bse_daily.parquet on the release: NSE-only gaps stay empty this build"
+            || echo "::warning::bse_daily.parquet could not be downloaded: NSE-only gaps stay empty this build, and a nightly build publishes nothing"
           ls -lh bse
       - name: Build
         env:
@@ -177,7 +178,13 @@ jobs:
               --pattern "$f" || echo "No published $f could be downloaded."
           done
           ls -lh published
-          python scripts/check_long_publish.py --new data_cache/nse_long --old published
+          # A nightly build runs no audit, so one that did not read BSE's table stops here and the night
+          # keeps the published file (S310 F22). Saturday's and a manual build's audits read the same table.
+          if [ "$NIGHTLY" = "yes" ]; then
+            python scripts/check_long_publish.py --new data_cache/nse_long --old published --require-bse
+          else
+            python scripts/check_long_publish.py --new data_cache/nse_long --old published
+          fi
       # The audits (docs/PRICE_PIPELINE.md, "Audit"): the new file against every
       # reference on the release, against Screener point by point, and NSE's raw
       # rows' own arithmetic, dividends, ISINs and calendar. They run here, after
@@ -214,12 +221,24 @@ jobs:
             --ref tijori=refs/ref_tijori_close_verified.parquet --ref eod2=refs/ref_eod2_close.parquet \
             --ref ss=refs/ref_ss_close.parquet --ref yahoo=refs/ref_yahoo_close.parquet \
             --ref screener=refs/screener_max_history.parquet --out audit
+          # Screener's audit again, against the LIVE store the nightly Screener sync publishes (S310, audit
+          # U05b-02): the copy above ends 2 Oct 2026. Daily part only. A lasting step where ours moved must be on
+          # audit_limits.py's SCREENER_LIVE_STEPS, so a missed 1:2 or 1:3 bonus fails the limits; one where Screener
+          # moved is a warning. Read only (not in screener-sync's queue). Without the store no summary is written,
+          # and the limits fail on its absence.
+          if gh release download data-latest --repo "$GITHUB_REPOSITORY" --pattern screener_prices.parquet \
+               --output refs/screener_live.parquet --clobber; then
+            python scripts/audit_against_screener.py --ours data_cache/nse_long/nse_long_close.parquet \
+              --screener refs/screener_live.parquet --out audit --since 2026-01-01 --name screener_live --name-steps
+          else
+            echo "::warning::the live Screener store could not be downloaded: its comparison was not made"
+          fi
           (cd audit && zip -q ../long_price_audit_latest.zip ./*)
           gh release upload data-latest long_price_audit_latest.zip --repo "$GITHUB_REPOSITORY" --clobber
           {
             echo "## Audit"
-            for f in summary.json screener_summary.json raw_summary.json bse_fill_verify.json; do
-              echo "### $f"; echo '```json'; cat "audit/$f"; echo '```'
+            for f in summary.json screener_summary.json screener_live_summary.json raw_summary.json bse_fill_verify.json; do
+              echo "### $f"; echo '```json'; cat "audit/$f" 2>/dev/null || echo "(not written)"; echo '```'
             done
           } >> "$GITHUB_STEP_SUMMARY"
       # S47: the audits above never fail the job (continue-on-error); this does,
@@ -275,8 +294,17 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release download data-latest --repo "$GITHUB_REPOSITORY" --pattern nse_long_hold.json --output hold.json --clobber 2>/dev/null; then
+          # Only a release that answers, without the hold file among its files, is "no hold" (S310 F22): any
+          # failed download read as no hold, so an API error or a rate limit let a nightly publish over a
+          # Saturday hold. Now it holds the night, and says why.
+          if ! names=$(id=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/data-latest" --jq .id 2>err.txt) \
+              && gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$id/assets?per_page=100" --jq '.[].name' 2>>err.txt); then
             echo "held=yes" >> "$GITHUB_OUTPUT"
+            echo "::warning::The release's files could not be read to check for a hold ($(head -c 300 err.txt | tr '\n' ' ')); this nightly build publishes nothing and yesterday's long file stays live."
+          elif printf '%s\n' "$names" | grep -qx 'nse_long_hold.json'; then
+            echo "held=yes" >> "$GITHUB_OUTPUT"
+            gh release download data-latest --repo "$GITHUB_REPOSITORY" --pattern nse_long_hold.json --output hold.json --clobber 2>/dev/null \
+              || echo "(the hold file could not be read)" > hold.json
             echo "::warning::The long file is held back since a Saturday audit breach ($(cat hold.json)); this nightly build publishes nothing."
           else
             echo "held=no" >> "$GITHUB_OUTPUT"

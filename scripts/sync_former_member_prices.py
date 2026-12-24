@@ -181,6 +181,43 @@ def fetch(symbols: list[str], start: str = START, tail=nse_tail) -> tuple[pd.Dat
     return frame[frame.index >= pd.Timestamp(start)], source
 
 
+def keep_committed_tail(adj: pd.DataFrame, old: pd.DataFrame,
+                        source: dict[str, str]) -> tuple[pd.DataFrame, list[str]]:
+    """(the rebuild with each Screener-priced column's committed tail kept, the names kept) (S310, audit U04-04).
+
+    fetch carries a Screener series on with NSE's closes only while it stopped within TAIL_DAYS of the newest close,
+    and the rebuild rewrites the whole file: the first rebuild after that wrote the column back ending at Screener's
+    last print (refused() does not look at a column's length), and a replay that sells the leaver at the fill after
+    it left read that close again, S280's error (PASHUPATI sold at 30 Nov 34.60, not 1 Dec 32.87). A night R2 could
+    not be read cut every recent leaver back the same way. Screener's store never shortens (merge_into_store), so the
+    dates a committed column holds past the rebuilt one came from NSE: they are kept, when the two agree on the
+    rebuilt column's last close (the same basis). One where they do not is left as rebuilt and named."""
+    if old is None or old.empty or adj is None or adj.empty:
+        return adj, []
+    kept, moved = [], []
+    for s in sorted(set(adj.columns) & set(old.columns)):
+        if not str(source.get(s, "")).startswith("screener") or source.get(s) == "screener+nse":
+            continue
+        new, was = adj[s].dropna(), old[s].dropna()
+        if new.empty or was.empty or was.index.max() <= new.index.max():
+            continue
+        last = new.index.max()
+        if last not in was.index or abs(float(was.loc[last]) - float(new.loc[last])) > 1e-3 * abs(float(new.loc[last])):
+            moved.append(s)
+            continue
+        tail = was[was.index > last]
+        adj = adj.reindex(adj.index.union(tail.index))
+        adj[s] = adj[s].combine_first(tail.astype(float))
+        kept.append(s)
+    if kept:
+        print(f"{len(kept)} former members keep the NSE closes the committed file carried them on with after their "
+              f"Screener series stopped: {', '.join(kept[:20])}")
+    if moved:
+        print(f"::warning::{len(moved)} former members' committed NSE tails dropped: the rebuilt Screener close "
+              f"differs from the committed one at the junction: {', '.join(moved[:20])}")
+    return adj, kept
+
+
 def newest_close():
     """The newest NSE session on file: the Nifty 500's last close (daily_sync writes it first)."""
     try:
@@ -258,8 +295,9 @@ def main() -> int:
         # A recent leaver whose column stops before the newest close, though the file's last row is current
         # (PASHUPATI, out on 30 Nov, sold at the 1 Dec fill; S263 C-F1): rebuild, so NSE carries it on.
         try:
-            settled = set(json.loads(META_FILE.read_text(encoding="utf-8")).get("nse_not_carried") or [])
-        except (OSError, ValueError):
+            meta = json.loads(META_FILE.read_text(encoding="utf-8"))
+            settled = set(meta.get("nse_not_carried") or []) | set(meta.get("nse_tail_kept") or [])
+        except (OSError, ValueError, AttributeError):
             settled = set()
         short = [c for c in short_columns(old, newest) if c not in settled]
         if short:
@@ -278,6 +316,10 @@ def main() -> int:
         return 0
 
     adj, source = fetch(needed)
+    adj, kept = keep_committed_tail(adj, old, source)
+    # Past TAIL_DAYS no rebuild reads NSE for them again: their tail is settled, not a reason to rebuild (S310).
+    tail_kept = sorted(s for s in kept if source.get(s) == "screener")
+    source.update({s: "screener+nse" for s in kept})
     counts = adj.notna().sum()
     usable = sorted(s for s in adj.columns if counts[s] >= MIN_SESSIONS)
     missing = sorted(set(needed) - set(usable))
@@ -302,6 +344,8 @@ def main() -> int:
         "by_source": {k: sum(1 for s in usable if source.get(s) == k) for k in ("screener", "screener+nse", "nse")},
         # Read by --only-if-out-of-date: a column that stops early here is not a reason to rebuild again (S263 C-F1).
         "nse_not_carried": sorted(s for s in usable if source.get(s) == "screener (NSE has no later close)"),
+        # Read by --only-if-out-of-date as well: the committed NSE tail kept past TAIL_DAYS (S310, keep_committed_tail).
+        "nse_tail_kept": [s for s in tail_kept if s in usable],
         "symbols": len(usable),
         "first_session": str(adj.index[0].date()), "last_session": str(adj.index[-1].date()),
         "unavailable": missing,

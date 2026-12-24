@@ -208,10 +208,11 @@ def test_the_first_night_creates_the_store(tmp_path):
 def test_an_open_session_is_never_accumulated(monkeypatch):
     """Screener serves the RUNNING price during market hours.
 
-    Storing it would freeze an intraday quote into the history as though it
-    were a close, and nothing would ever correct it: tomorrow's response no
-    longer contains today's intraday value to overwrite it with. Unlike a late
-    vendor backfill, this one is permanent.
+    Storing it would put an intraday quote into the history as though it were
+    a close. It stands until the next night's fetch replaces it (the merge
+    prefers tonight's value), so that night's ranks and published store read
+    it, and a stock not fetched again (it left the lists, or the site stopped
+    the walk) keeps it (S310, audit U04-05).
     """
     from scripts import sync_screener
 

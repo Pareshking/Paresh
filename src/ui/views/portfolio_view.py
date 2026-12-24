@@ -424,11 +424,12 @@ def daily_with_live(history: dict, table: pd.DataFrame, prices: pd.DataFrame | N
     return eq[~eq.index.duplicated()], bm[~bm.index.duplicated()]
 
 
-def render_portfolio_view(prices: pd.DataFrame, rank_df: pd.DataFrame) -> None:
+def render_portfolio_view(prices: pd.DataFrame, rank_df: pd.DataFrame, system: str | None = None) -> None:
     """Render the model book: src/ui/views/portfolio_page.py (mock-up v3, owner approved 20 Nov 2026).
 
     `prices` is the longest continuous adjusted-close history (app.py passes
-    `deep_adj_close`).
+    `deep_adj_close`). `system` is the system app.py served, which after a failed load is the 750 while the
+    address keeps the chosen one (S310 F14); None reads the address.
     """
     from src.ui.views import portfolio_page
-    portfolio_page.render(prices, rank_df)
+    portfolio_page.render(prices, rank_df, system)

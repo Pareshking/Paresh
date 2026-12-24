@@ -14,7 +14,9 @@ which the parser did not read, with no ex-date. Over 1,140 stocks and 272 sessio
 
 Smaller gaps are expected and are not flagged: dividends of 10% or more come out of the long
 file and stay in Screener (FMGOETZE, 4 Sep 2026: -3.0% against -18.3%, a Rs 94 payout), and
-the two can price a demerger differently. Exit 1 lists each day found; 0 when none.
+the two can price a demerger differently. Exit 1 lists each day found; 0 when none; 2 when the two
+share too little to say (S310, audit U05b-07): under MIN_SYMBOLS stocks priced by both, or fewer
+sessions than asked. Before, a comparison of nothing printed "agree on every 50%+ move".
 """
 from __future__ import annotations
 
@@ -29,6 +31,19 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 BAND = np.log(1.5)          # a one-day move this large (either way) is a corporate action's size
+# Stocks both files price over the window, below which the check has compared too little to say "agree" (S310, audit
+# U05b-07; the floor the audit proposed). Measured on the files published 22 Dec 2026: 1,220 stocks, 60 sessions.
+MIN_SYMBOLS = 1000
+
+
+def compared(long: pd.DataFrame, screener: pd.DataFrame, sessions: int = 60) -> tuple[int, int]:
+    """(stocks with a one-day move in both files, sessions compared) over the window disagreements reads."""
+    cols = sorted(set(long.columns) & set(screener.columns))
+    idx = long.index.intersection(screener.index).sort_values()[-(sessions + 1):]
+    if not cols or len(idx) < 2:
+        return 0, 0
+    both = long.reindex(index=idx, columns=cols).notna() & screener.reindex(index=idx, columns=cols).notna()
+    return int((both.sum() >= 2).sum()), len(idx) - 1
 
 
 def disagreements(long: pd.DataFrame, screener: pd.DataFrame, sessions: int = 60) -> pd.DataFrame:
@@ -65,9 +80,14 @@ def main() -> int:
     if frames is None:
         print("::error::the Screener store could not be read")
         return 1
+    stocks, days = compared(long, frames.close, args.sessions)
+    if stocks < MIN_SYMBOLS or days < args.sessions:
+        print(f"::error::compared too little to say: {stocks} stocks priced by both over {days} sessions (at least "
+              f"{MIN_SYMBOLS} and {args.sessions} needed); is the long file or the Screener store cut short?")
+        return 2
     found = disagreements(long, frames.close, args.sessions)
     if found.empty:
-        print(f"long file and Screener agree on every 50%+ move over the last {args.sessions} sessions")
+        print(f"long file and Screener agree on every 50%+ move over the last {days} sessions ({stocks} stocks)")
         return 0
     for r in found.itertuples():
         print(f"::error::{r.symbol} {r.date}: long file x{r.long_move}, Screener x{r.screener_move}; "

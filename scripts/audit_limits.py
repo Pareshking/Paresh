@@ -114,6 +114,32 @@ COMPARED_FLOOR = 0.9
 SCREENER_WITHIN_2PCT = 0.9781
 SCREENER_STEPS_OURS = 265           # lasting level steps where ours is the side that moved
 
+# audit_against_screener.py on the LIVE Screener store, screener_live_summary.json (S310, audit U05b-02, F28). The copy
+# above ends 2 Oct 2026, so after it nothing compared the long file with Screener but the nightly step check, which
+# sees only 50%+ moves: CUB's 1:3 bonus of 7 Dec 2026 left unapplied (a x0.75 step) passed both. Since 2026-01-01, the
+# store's daily part. A lasting step of 5%+ where OURS moved (an action our build missed, or a wrong notes.json factor)
+# fails the Saturday build unless it is named here with its reason. One where Screener moved is, so far, a payout or a
+# scheme the long file takes out and Screener keeps (owner, 3 Oct 2026: dividends of 10%+ come out of the long file),
+# so it is printed as a warning (LONG_WARNINGS) and listed in the summary, not a failure: a hand edit for every new
+# one would hold the file each time. Named here, an explained step stays quiet. Measured on the files published
+# 22 Dec 2026: 1,220 stocks, 289,631 intervals, 100.0% within 2%, and these four steps, all Screener's side, none of
+# ours. Each is on NSE's yearly action list (the 19 Dec Saturday audit's large_dividends.csv, whose ex-day move of
+# NSE's raw close equals Screener's to 4 decimals) or its daily file:
+SCREENER_LIVE_STEPS = frozenset({
+    # Rs 10 (Rs 7 interim, Rs 3 special), 12.8% of 78.20; NSE's raw close x0.8541 that day, Screener's x0.8541.
+    # The long file takes out a dividend of 10%+ (owner, 3 Oct 2026); Screener keeps it.
+    "JAGRAN 2026-06-05",
+    # Rs 23 interim, 11.3% of 203.30; NSE's raw close and Screener's x0.8755, the long file's x0.9886.
+    "PTC 2026-08-10",
+    # Rs 94 (Rs 7.50 interim, Rs 86.50 special), 15.3% of 613.70; Screener x0.8171, the long file x0.9703 (S213).
+    "FMGOETZE 2026-09-04",
+    # A demerger, ex and record date 6 Oct 2026 (NSE's daily action file, "DEMERGER"): the long file prices it from
+    # NSE's list (x1.0 that day), Screener's series moves x1.0867.
+    "VERANDA 2026-10-06",
+})
+# Stocks and intervals compared in that run: under COMPARED_FLOOR of either, the run compared too little to say.
+SCREENER_LIVE_COMPARED = (1220, 289_631)
+
 # audit_raw_bars.py, raw_summary.json: NSE's own rows.
 RAW_CLOSE_BELOW_LOW = 137           # all in series T0 (docs/PRICE_PIPELINE.md)
 RAW_CLOSE_ABOVE_HIGH = 103
@@ -137,6 +163,10 @@ RAW_NO_ISIN_HISTORY = 140
 # BSE's file carried ISINs: GAMMNINFRA->AJRINFRA 2021 and GATI->ACLGATI 2023 (the new symbol gone),
 # KPIGLOBAL->KPIGREEN 2022, JTLINFRA->JTLIND 2022, MFL->EPIGRAL 2023 (no ISIN before the change).
 RAW_HOLIDAY_COPIES = 73             # sessions the build drops
+# S310 (audit U05b-04, F28): a session the Nifty 50's history has and R2 does not ("a session NSE traded that R2
+# lacks"), which the build cannot see (it checks only the sessions R2 lists), so the file published without it and
+# showed a two-day move as one. 0 in the 19 Dec 2026 Saturday audit (raw_summary.json).
+RAW_SESSIONS_R2_LACKS = 0
 
 # verify_bse_fill.py, bse_fill_verify.json: days taken from BSE.
 # 7 Dec 2026 (S276, owner: "We should and we must fill all those holes, Now"): bse_fill.MIN_GAP 5 -> 1 adds
@@ -177,16 +207,27 @@ LONG_LIMITS = (
       for ref, ns in LONG_COMPARED.items() for key, n in zip(("stocks", "common_days"), ns)),
     Limit("screener_summary.json", ("intervals_within_2pct",), _share(SCREENER_WITHIN_2PCT), "min"),
     Limit("screener_summary.json", ("level_shifts_ours_moved",), SCREENER_STEPS_OURS),
+    Limit("screener_live_summary.json", ("level_shift_names_ours_moved",), SCREENER_LIVE_STEPS, "names"),
+    *(Limit("screener_live_summary.json", (key,), int(n * COMPARED_FLOOR), "min")
+      for key, n in zip(("symbols_compared", "intervals"), SCREENER_LIVE_COMPARED)),
     Limit("raw_summary.json", ("bar_exceptions", "close below low"), RAW_CLOSE_BELOW_LOW),
     Limit("raw_summary.json", ("bar_exceptions", "close above high"), RAW_CLOSE_ABOVE_HIGH),
     Limit("raw_summary.json", ("bar_exceptions", "average price outside the range"), RAW_AVG_OUTSIDE_RANGE),
     Limit("raw_summary.json", ("symbol_changes", "ISIN changed"), RAW_ISIN_CHANGED),
     Limit("raw_summary.json", ("symbol_changes", "no ISIN history"), RAW_NO_ISIN_HISTORY),
     Limit("raw_summary.json", ("calendar", "dropped by the build (a holiday copy?)"), RAW_HOLIDAY_COPIES),
+    Limit("raw_summary.json", ("calendar", "a session NSE traded that R2 lacks"), RAW_SESSIONS_R2_LACKS),
     Limit("bse_fill_verify.json", ("share_of_cells_with_a_reference",), _share(BSE_SHARE_WITHIN_2PCT), "min"),
     Limit("bse_fill_verify.json", ("outlier_cells",), BSE_OUTLIER_CELLS),
     Limit("nse_long_report.json", ("unpriced",), REPORT_UNPRICED),
     Limit("nse_long_report.json", ("renames_not_joined",), RENAMES_NOT_JOINED, "names"),
+)
+
+
+# Read as the limits are, but printed as warnings and never failing the job (S310): a Screener-side lasting step not
+# named in SCREENER_LIVE_STEPS, which the summary lists.
+LONG_WARNINGS = (
+    Limit("screener_live_summary.json", ("level_shift_names_screener_moved",), SCREENER_LIVE_STEPS, "names"),
 )
 
 
@@ -291,7 +332,12 @@ def main(argv=None) -> int:
     files = [args.audit / f for f in {lim.file for lim in limits} if f != "nse_long_report.json"]
     if args.report is not None:
         files.append(args.report)
-    broken = check(load(files), limits)
+    docs = load(files)
+    if args.which == "long":
+        for line in check(docs, [w for w in LONG_WARNINGS if w.file in docs]):
+            print(f"::warning::long price file: a lasting step where Screener moved, not named in audit_limits.py "
+                  f"(a payout or scheme the long file takes out? name it with its evidence): {line}")
+    broken = check(docs, limits)
     return report(broken, "long price file" if args.which == "long" else "NSE history")
 
 

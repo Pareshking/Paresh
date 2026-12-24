@@ -30,7 +30,9 @@ from src.engine.momentum import MomentumEngine
 # Bump when a change alters the numbers this pipeline produces. A precomputed
 # table recorded under a different version is discarded rather than trusted:
 # the whole contract is that the artifact equals what the engine would have
-# computed, and a changed engine breaks exactly that.
+# computed, and a changed engine breaks exactly that. CI holds the bump:
+# tests/test_s310_pipeline_golden.py ranks a fixed frame and fails when its
+# output moves while this version does not (S310, audit F1).
 _PIPELINE_TAG: str = "v4_calendar_periods"
 
 # A ranking artifact must contain every current-universe symbol. The previous
@@ -68,8 +70,18 @@ def _settings_digest() -> str:
         MOMENTUM_MONTHS,
         SCREENER_WEEKLY_NSE_FILL,
     )
+    from src.engine.backtester import EMA_MIN_PRINTS
+    from src.engine.breadth import ema_warmup
     from src.engine.calendar_momentum import ANCHOR_STALENESS_LIMIT, GAP_RETURNS_FROM
-    from src.engine.momentum import MIN_OBSERVATIONS
+    from src.engine.momentum import (
+        ATH_NEAR_PCT,
+        GAP_FLAG_PCT,
+        MIN_OBSERVATIONS,
+        NEAR_HIGH_GAP_PCT,
+        VOLUME_LOW,
+        VOLUME_SPIKE,
+        VOLUME_WINDOW,
+    )
 
     parts: list = [
         list(MOMENTUM_MONTHS),
@@ -81,6 +93,17 @@ def _settings_digest() -> str:
         f"gap_returns_from:{GAP_RETURNS_FROM}",
         RANKING_COVERAGE_FLOOR,
         list(RANK_HISTORY_MONTHS),
+        # The gates and flags the table carries, and the limits on ranking a straggler on its last print
+        # (S310, audit F1 / U01-01): none moved the version before, so a table struck under an older value
+        # was accepted. NEAR_HIGH_GAP_PCT is the record's high_pct; the 50D EMA's warm-up is read as the
+        # engine reads it (breadth.ema_warmup). Engine CODE is not here: tests/test_s310_pipeline_golden.py
+        # fails until _PIPELINE_TAG is bumped with it.
+        f"near_high_gap_pct:{NEAR_HIGH_GAP_PCT}",
+        f"ema_min_prints:{EMA_MIN_PRINTS}:{ema_warmup(50)}",
+        f"ath_near_pct:{ATH_NEAR_PCT}",
+        f"gap_flag_pct:{GAP_FLAG_PCT}",
+        f"volume:{VOLUME_SPIKE}:{VOLUME_WINDOW}:{VOLUME_LOW}",
+        f"carry:{MAX_CARRIED_SYMBOLS}:{CARRY_MAX_AGE}:{MAX_UNRANKED_TAIL}",
     ]
     # The price frame itself changes with the weekly fill (TODO S23), and the
     # price fingerprint would see that; the setting is named here as well so a
@@ -103,11 +126,6 @@ def pipeline_version() -> str:
     """The tag, plus a digest of the settings the tag is supposed to track."""
     return f"{_PIPELINE_TAG}_{_settings_digest()}"
 
-
-# Module-level for the callers that read it as a constant. Both sides of the
-# contract import THIS, so a config edit invalidates yesterday's artifact on the
-# next process start without anyone having to notice.
-PIPELINE_VERSION: str = pipeline_version()
 
 _UNMATCHED = iter(range(1, 1 << 62))
 
@@ -533,3 +551,10 @@ def rank_with_weights(
     _apply_weight_composite(calc, list(weights))
     rank_df = calc.get_rankings(idx_info, market_caps, close_prices_df=close_prices)
     return calc, rank_df
+
+
+# Module-level for the callers that read it as a constant. Both sides of the
+# contract import THIS, so a config edit invalidates yesterday's artifact on the
+# next process start without anyone having to notice. Set last, once every
+# constant `_settings_digest` reads from this module (the carry limits) exists.
+PIPELINE_VERSION: str = pipeline_version()

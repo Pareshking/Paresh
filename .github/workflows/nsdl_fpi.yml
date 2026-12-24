@@ -7,7 +7,11 @@ name: NSDL FPI daily (official FII history)
 #   pull_request: a smoke test: from the committed file's last month (Jan 2016
 #                 if there is none) to the newest date; nothing is committed
 #                 on a pull request (audit, 8 Nov 2026)
-#   schedule:     each weekday, the newest reporting dates
+#   schedule:     each weekday, the newest reporting dates, and NSDL's Archive
+#                 for the month of the file's last date to this one (S310 F30):
+#                 a date whose Latest window was missed (both slots failed, or
+#                 GitHub started them late) is filled by the next run, where it
+#                 used to stay missing once a later Latest run succeeded
 #   dispatch:     the same months as a pull request, unless `since` is given
 #                 (2016-01: the whole history). The night catch-up
 #                 (scripts/data_catchup.py) dispatches with no inputs: on 10 Dec
@@ -59,9 +63,9 @@ jobs:
           else
             python scripts/nsdl_fpi.py --catch-up --latest
           fi
-      - name: Newest reporting dates
+      - name: Newest reporting dates, and any the file lacks since the month of its last one
         if: github.event_name == 'schedule'
-        run: python scripts/nsdl_fpi.py --latest
+        run: python scripts/nsdl_fpi.py --catch-up --latest
       - name: Commit
         # Not on a pull request (audit, 8 Nov 2026): a bot commit there leaves the
         # PR's head without CI, against the "green on the current head" rule.

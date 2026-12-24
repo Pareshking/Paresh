@@ -349,11 +349,11 @@ def main():
         if delta["added"] or delta["removed"]:
             print("[MEMBERSHIP]", key, "+", len(delta["added"]), "-", len(delta["removed"]))
     if refused:
-        # Exit 0 on purpose: daily_sync.yml runs this inside "Run Automated Daily Market Sync" with no `|| echo`, so a
-        # non-zero exit would skip the precompute, the release, R2 and the commit of the night's other data. The
-        # alert that reads a green run's annotations (scripts/alert_green_scan.py, S116) reads warnings only, so the
-        # refusal is said again as one: it opens the "Scheduled workflow warning" issue. That issue lists the
-        # warnings alone, so this line carries the counts itself (S293 (b), S289 item 53).
+        # No failure on purpose: scripts/sync_data.py calls main() before its precompute (S310 F19; daily_sync.yml's
+        # "Run Automated Daily Market Sync"), so one would skip the precompute, the release, R2 and the commit of the
+        # night's other data. The alert that reads a green run's annotations (scripts/alert_green_scan.py, S116) reads
+        # warnings only, so the refusal is said again as one: it opens the "Scheduled workflow warning" issue. That
+        # issue lists the warnings alone, so this line carries the counts itself (S293 (b), S289 item 53).
         print(held_warning(held))
     return refused
 

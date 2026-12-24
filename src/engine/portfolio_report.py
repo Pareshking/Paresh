@@ -205,7 +205,9 @@ def risk(book: pd.Series, market: pd.Series) -> list[Risk]:
         t = b.index[b.index <= end - pd.DateOffset(years=1)][-1]
         out.append(_risk(b.loc[t:], m.loc[t:], "Last 12 months"))
         for y in sorted(set(b.index.year)):
-            yb = b.loc[pd.Timestamp(year=y - 1, month=12, day=31):pd.Timestamp(year=y, month=12, day=31)]
+            # From the last session on or before 31 Dec of the year before (S310 F8: a 31 Dec that was no session,
+            # first in 2028, dropped the year's first return).
+            yb = year_slice(b, y)
             if yb.index[-1].year == y and len(yb) > 21:
                 out.append(_risk(yb, m.reindex(yb.index), str(y) + ("" if y < end.year or _closes_year(end) else ", so far")))
     return [r for r in out if r is not None]

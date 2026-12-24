@@ -297,12 +297,14 @@ jobs:
             echo "Not Friday and not a manual run; skipping the weekly sector refresh."
           fi
 
+      # sync_data.py records tonight's lists in the membership history itself (update_membership_history.main,
+      # S310 F19), once they are downloaded and before anything ranks them, so a list S295 refuses and puts back
+      # is never the one ranked, reconciled or priced for caps. It ran here, after the 750's table was ranked.
       - name: Run Automated Daily Market Sync
         env:
           PYTHONPATH: .
         run: |
           python scripts/sync_data.py
-          python scripts/update_membership_history.py
 
       # The Nano Cap and Combined rankings, precomputed like the 750's (owner,
       # 2026-09-27: nightly precompute for all systems). Ranked from the same
@@ -452,6 +454,21 @@ jobs:
       - name: Record index membership
         run: python scripts/build_membership_history.py || echo "::warning::Membership history was NOT recorded today -- read the step log."
 
+      # Two writers keep the Total Market timeline (S310 F18): the step above the top-level copy (the 750's record,
+      # Actions' sells and Portfolio read it), update_membership_history.py the copy under "indices" (the S295 bound,
+      # the acceptance file, the freeze hash and the NSE-list test guard it). A change one records and the other
+      # refuses splits them; noted here, it fails the run in the last step, after the night's data is committed.
+      # Judged by the members each copy gives on each date, not by how the change entries are split or dated:
+      # members that differ for up to 3 days and then agree (a run across midnight IST, each writer dating by
+      # India's date at its own step, or two nights folded into one entry) are a warning only, so an ordinary
+      # late night cannot fail every night after it. Members that still differ today fail.
+      - name: The two Total Market timelines agree
+        run: |
+          M="${{ github.workspace }}/data_cache/membership_copies_differ.txt"
+          mkdir -p "$(dirname "$M")" && rm -f "$M"
+          python scripts/build_membership_history.py --check-copies \
+            || echo "The two Total Market timelines in data/membership_history.json differ: the 750's record reads the top-level one (step 'The two Total Market timelines agree')" > "$M"
+
       # Breadth counted on the members of each date, leavers included, from the
       # backtest's long NSE file; then each Dashboard signal's test against
       # momentum's next-month lead (S150). Unchanged output on most nights:
@@ -513,7 +530,8 @@ jobs:
 
       # Last, after everything else is published and committed: a ranking that
       # could not be precomputed fails the run, so the failure alert fires. So does a missing Ultra Nano Cap list on
-      # its signal night (S309, L3; noted by "Refresh the extra universe at month-end").
+      # its signal night (S309, L3; noted by "Refresh the extra universe at month-end"), and two Total Market
+      # timelines that differ (S310 F18; noted by "The two Total Market timelines agree").
       # 2026-10-14 (S85): the 750's precompute raised, the job stayed green and
       # re-uploaded the 13 Oct table, and the app computed the ranking itself
       # on every cold start the next day without anyone being told.
@@ -521,12 +539,15 @@ jobs:
         run: |
           F="${{ github.workspace }}/data_cache/precompute_failures.txt"
           N="${{ github.workspace }}/data_cache/nano_list_missing.txt"
+          M="${{ github.workspace }}/data_cache/membership_copies_differ.txt"
           [ -s "$N" ] && echo "::error::$(cat "$N")"
+          [ -s "$M" ] && echo "::error::$(cat "$M")"
           if [ -s "$F" ]; then
             while IFS= read -r line; do echo "::error::Not precomputed: $line"; done < "$F"
             exit 1
           fi
           [ -s "$N" ] && exit 1
+          [ -s "$M" ] && exit 1
           echo "Every ranking was precomputed."
 
       # S300: GitHub starts no workflow_run for a run its own token started, so after the catch-up dispatches

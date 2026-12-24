@@ -195,6 +195,7 @@ def _market_weights(rank_df: pd.DataFrame) -> dict[str, float]:
 
 
 ENDED = "ended "          # the sub-line of a system whose record has ended (S198 (e) D4)
+UNREAD = "not read just now"   # the sub-line of a running system whose month so far could not be read (S310 F15)
 _NUMBER_WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six"}
 
 
@@ -248,17 +249,31 @@ def _systems(prices, benchmark_close, system, market, as_of) -> list[tuple]:
     from src.ui.views.track_record_view import comparison_price_frame, record_mtd
     names = {sid: (n, "this book" if sid == system else "") for sid, n in SYSTEM_NAMES.items()}   # S193 B9
     got = {}
+    unread_ids: set[str] = set()
     for sid in SYSTEMS:
         try:
             led = load_ledger(ledger_path(sid), inception(sid))
         except (ValueError, OSError):
             continue
         ended = last_month(sid) if retired(sid, as_of) else None
-        try:
-            lm = (record_mtd(comparison_price_frame(sid, system, prices), benchmark_close, sid)
-                  if prices is not None and ended is None else {})
-        except (ValueError, KeyError, TypeError, IndexError):
-            lm = {}
+        # A running system whose prices or month so far cannot be read is marked, not compounded to its last frozen
+        # month beside rows that include this month (S310 F15: -1.0% shown for a true 1.97%).
+        unread = False
+        lm = {}
+        if prices is not None and ended is None:
+            try:
+                frame = comparison_price_frame(sid, system, prices)
+                if frame is None or frame.empty:
+                    unread = True
+                    from src.core.logger import logger
+                    logger.warning("Portfolio: %s prices not read; its Since cells are left blank.", sid)
+                else:
+                    lm = record_mtd(frame, benchmark_close, sid)
+            except (ValueError, KeyError, TypeError, IndexError):
+                unread = True
+                from src.core.logger import logger
+                logger.warning("Portfolio: %s month so far not read; its Since cells are left blank.", sid,
+                               exc_info=True)
         # A frozen month with no strategy figure stays in as None, so `since` reads it as a hole.
         months = {pd.Period(k, "M"): float(v["strategy"]) * 100 if v.get("strategy") is not None else None
                   for k, v in (led.get("months") or {}).items()}
@@ -271,6 +286,8 @@ def _systems(prices, benchmark_close, system, market, as_of) -> list[tuple]:
             months[pd.Period(lm["mtd_period"], "M")] = float(lm["strategy_mtd"]) * 100
         if any(v is not None for v in months.values()):
             got[sid] = (inception(sid), months, {pd.Period(k, "M") for k in (led.get("months") or {})}, ended)
+            if unread:
+                unread_ids.add(sid)
     if not got:
         return []
     this = pd.Period(as_of, "M")
@@ -282,7 +299,9 @@ def _systems(prices, benchmark_close, system, market, as_of) -> list[tuple]:
     rows = []
     for sid, (start, months, fz, ended) in got.items():
         n, sub = names.get(sid, (sid, ""))
-        if ended is not None:
+        if sid in unread_ids:
+            rows.append((n, UNREAD, None, None, None, start.strftime("%b %Y")))
+        elif ended is not None:
             rows.append((n, f"{ENDED}{ended:%b %Y}", None, since(months, common, ended) if common <= ended else None,
                          since(months, None, ended), start.strftime("%b %Y")))
         elif sid in joined:
@@ -1261,7 +1280,10 @@ def history_spec(trades: pd.DataFrame, tb: pd.DataFrame | None, rebal: list) -> 
     rows = [[r["Symbol"], r["Industry"], iso(r["Entry signal date"]), iso(r["Entry date"]), float(r["Entry price"]),
              None if pd.isna(r["Entry rank"]) else int(r["Entry rank"]), num(r["Entry weight %"]), iso(r["Exit signal date"]),
              iso(r["Exit date"]), num(r["Exit price"]),
-             None if pd.isna(r["Exit rank"]) else int(r["Exit rank"]), float(r["Return %"]), int(r["Days held"]),
+             # A live-month row without an entry date has no days held, a closed trade without an entry no return:
+             # None, not int(NaN), which stopped the Trade history and the Systems section (S310 F16).
+             None if pd.isna(r["Exit rank"]) else int(r["Exit rank"]), num(r["Return %"]),
+             None if pd.isna(r["Days held"]) else int(r["Days held"]),
              str(r["Exit rule"]).replace(" (< 50 EMA)", ""), r["Status"]] for _, r in trades.iterrows()]
     lines = []
     if isinstance(tb, pd.DataFrame) and len(tb):
@@ -1310,7 +1332,12 @@ def section_systems(p: Page) -> list:
         # The market has no start of its own: a blank cell, not "–" (S193 E, R2).
         f'<td class="dh-num {tone(o)}">{mw.NOT_APPLICABLE if n == "Nifty Total Market" and o is None else _fmt.pct(o, fraction=False)}</td><td>{e(started)}</td></tr>'
         for n, sub, m, c, o, started in p.systems[1:])
-    young = [n for n, sub, _m, c, _o, _st in p.systems[1:-1] if c is None and not sub.startswith(ENDED)]
+    young = [n for n, sub, _m, c, _o, _st in p.systems[1:-1]
+             if c is None and not sub.startswith(ENDED) and sub != UNREAD]
+    unread = [n for n, sub, *_ in p.systems[1:-1] if sub == UNREAD]
+    unread_line = (f"The figures so far in {pd.Timestamp(p.as_of):%B} could not be read just now for {_and(unread)}, "
+                   f"so {'its' if len(unread) == 1 else 'their'} row is left blank rather than stopped at the last "
+                   "frozen month. " if unread else "")
     gone = [(n, sub) for n, sub, *_ in p.systems[1:-1] if sub.startswith(ENDED)]
     gone_line = "".join(f"{n} {sub}: its figures run to then, a shorter window than the others'. " for n, sub in gone)
     dash = mw.column_note(f"Since {common}", f"{mw.SYSTEM_TOO_YOUNG} ({_and(young)})") if young else ""
@@ -1322,7 +1349,7 @@ def section_systems(p: Page) -> list:
                  f'<th scope="col" class="dh-num">Since {e(common)}, all {word}</th><th scope="col" class="dh-num">Since it started</th><th scope="col">Started</th>'
                  f'</tr></thead><tbody>{rows}</tbody></table></div>',
                  f'<p class="dh-note">{e(window_line(common, [r[0] for r in p.systems[1:-1] if r[3] is not None and (r[0], r[1]) not in gone]))}'
-                 + (f'{e(dash)} ' if dash else '') + e(gone_line) +
+                 + (f'{e(dash)} ' if dash else '') + e(gone_line) + e(unread_line) +
                  f'<b>Shadow systems</b>, recorded but not traded: {e(shadows)}.</p>'])
 
 
@@ -1369,7 +1396,7 @@ PF_CSS = """
 """
 
 
-def render(prices: pd.DataFrame, rank_df: pd.DataFrame) -> None:
+def render(prices: pd.DataFrame, rank_df: pd.DataFrame, system: str | None = None) -> None:
     from src.engine.extra_universe import SYSTEM_750
     from src.engine.systems import inception, ledger_path
     from src.engine.track_record import load_ledger
@@ -1380,7 +1407,7 @@ def render(prices: pd.DataFrame, rank_df: pd.DataFrame) -> None:
     from src.ui.canonical_book import current_book
     from src.core.config import MODEL_BOOK_CAPITAL
 
-    system = system_param.current() or SYSTEM_750
+    system = system or system_param.current() or SYSTEM_750
     prices = prices if prices is not None else pd.DataFrame()
     benchmark_close = fetch_benchmark_history(period="5y")
     try:

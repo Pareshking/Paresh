@@ -628,7 +628,8 @@ def test_signal_tests_result_to_dict():
 
 def test_system_momentum_build_scores_ever_members_from_the_first_month(monkeypatch):
     """system_momentum.build: monthly_spreads on the closes of every stock the system's timeline ever lists
-    (as floats), with that timeline, from its first whole month (a list dated 15 Jan serves February)."""
+    (as floats), with that timeline, from the first formation it is valid at: a list dated 15 Jan serves February,
+    which is formed at the 31 Jan close, so the formation filter starts in January (S310 F9)."""
     from src.engine import momentum_health as mh
     from src.engine import system_momentum as sm
 
@@ -647,7 +648,7 @@ def test_system_momentum_build_scores_ever_members_from_the_first_month(monkeypa
     monkeypatch.setattr(mh, "monthly_spreads", spreads)
     assert sm.build("750", close)["month"].tolist() == ["2024-02"]
     assert seen == {"columns": ["A", "B", "C"], "dtypes": {"float64"}, "membership": hist,
-                    "first_month": pd.Period("2024-02", "M")}
+                    "first_month": pd.Period("2024-01", "M")}
     monkeypatch.setattr(sm, "membership", lambda system: None)
     empty = sm.build("1000", close)
     assert empty.empty and list(empty.columns) == ["month", "date", "top", "bottom", "spread", "n", "qualified",

@@ -67,6 +67,10 @@ BENCHMARKS = Path(__file__).resolve().parents[1] / "data" / "benchmarks.csv"
 TOL = 1e-6           # price comparisons: rounding only
 VWAP_TOL = 0.01      # value / volume outside [low, high] by more than 1%
 DIVIDEND_YIELD = 0.05
+# S310 (audit U05b-07): the action list the Saturday build passes is a release asset of 2 Oct 2026, so
+# large_dividends.csv lists none after it and read as "none". When the list's last ex-date is more than this
+# many days before the long file's last session, the summary and a warning say the check stops there.
+DIVIDEND_LIST_SLACK_DAYS = 30
 
 
 def bar_exceptions(pack: pd.DataFrame) -> pd.DataFrame:
@@ -143,6 +147,17 @@ def large_dividends(pack: pd.DataFrame, actions: pd.DataFrame, symbols: set[str]
                          "purpose": r.purpose})
     cols = ["symbol", "ex_date", "amount", "close_before", "yield", "ex_day_move", "purpose"]
     return pd.DataFrame(rows, columns=cols).sort_values("yield", ascending=False)
+
+
+def dividends_reach(actions: pd.DataFrame, ours: pd.DatetimeIndex) -> dict:
+    """How far large_dividends could look: the action list's last ex-date, and that date again under
+    `dividends_not_checked_after` when it is more than DIVIDEND_LIST_SLACK_DAYS before the long file's last session
+    (None when the list reaches it), so "no large dividend" after it is not read as clean (S310, audit U05b-07)."""
+    listed = pd.to_datetime(actions["ex_date"], errors="coerce").max() if len(actions) else pd.NaT
+    last = ours.max() if len(ours) else pd.NaT
+    short = pd.isna(listed) or (pd.notna(last) and listed < last - pd.Timedelta(days=DIVIDEND_LIST_SLACK_DAYS))
+    text = None if pd.isna(listed) else str(listed.date())
+    return {"dividends_listed_to": text, "dividends_not_checked_after": (text or "its start") if short else None}
 
 
 def _nse_closes(pack: pd.DataFrame | None, symbols: set[str]) -> dict[str, pd.Series]:
@@ -331,10 +346,16 @@ def main(argv=None) -> int:
     summary["bar_exceptions"] = bars["check"].value_counts().to_dict()
     summary["bar_exceptions_long_file_stocks"] = int(bars["symbol"].isin(symbols).sum())
 
-    divs = large_dividends(pack, read_actions(args.actions), symbols)
+    acts = read_actions(args.actions)
+    divs = large_dividends(pack, acts, symbols)
     divs.to_csv(args.out / "large_dividends.csv", index=False)
     summary["dividends_5pct_or_more"] = int(len(divs))
     summary["dividends_10pct_or_more"] = int((divs["yield"] >= na.LARGE_DIVIDEND).sum())
+    reach = dividends_reach(acts, pd.DatetimeIndex(ours.index))
+    summary.update(reach)
+    if reach["dividends_not_checked_after"]:
+        print(f"::warning::large dividends after {reach['dividends_not_checked_after']} are not checked: the action "
+              f"list given (--actions) ends there, and the long file on {pd.DatetimeIndex(ours.index).max().date()}")
 
     bse = None
     if args.bse is not None and args.bse.is_file():

@@ -58,7 +58,17 @@ def build(system: str, close: pd.DataFrame) -> pd.DataFrame:
     if hist is None:
         return pd.DataFrame(columns=["month", "date", "top", "bottom", "spread", "n", "qualified", "ew"])
     cols = sorted(iu.ever_members(hist) & set(close.columns))
-    return monthly_spreads(close[cols].astype("float64"), hist, first_month=iu.first_month(hist))
+    # `first_month` filters formation month-ends, and iu.first_month is the first month the list GOVERNS (a holding
+    # month): a list dated 30 Oct is valid at the 30 Oct formation, which forms November, so the record lost its
+    # first month (S310 F9; the 1000 stayed empty to 31 Dec). The first formation is the first month-end on or
+    # after the list's own date; a list dated a Saturday after the last session still waits for the next month-end.
+    from src.engine.momentum_health import month_ends
+    first = iu.first_month(hist)
+    base = (hist.get("baseline") or {}).get("date")
+    if base:
+        formed = [d for d in month_ends(close) if pd.Timestamp(d) >= pd.Timestamp(base)]
+        first = pd.Period(formed[0], freq="M") if formed else first
+    return monthly_spreads(close[cols].astype("float64"), hist, first_month=first)
 
 
 def read(system: str) -> pd.DataFrame | None:
