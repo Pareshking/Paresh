@@ -58,13 +58,12 @@ CLAUDE.md first. In addition:
 ## State (24 Dec 2026, 09:00 UTC)
 
 - **Main:** `8cb81c3` (#878: the Backtest scores members only, the shadow systems' returns on Portfolio); Production QA 51546921752 green, every file
-  read from R2. After it, one PR: NSE's 2027 holidays (S137), NSE's files from .in when .com fails (S319), S317's report. No rank, record or book moves.
+  read from R2. #879 (`952ab4ed`) followed: NSE's 2027 holidays (S137), NSE's files from .in when .com fails (S319), S317's report. No rank, record or book moved.
 - **Launch, 1 Jan 2027 (S278):** rehearsals 0, 1 (twelve faults fixed, #849) and 2 passed; 2 ran on 24 Dec on 3b56d96, 111dc6a and 8cb81c3, with the
-  same books and bundles (D1 moves only the Backtest's figures). On 8cb81c3 its 2 Jan glossary check failed on S243's
-  breadth note ("200-day average"; fixed as "200D SMA" in ffdcd4b, to merge before 2 Jan). Its full set runs on ffdcd4b
-  (952ab4e, 2027 holidays, plus the fix) by 29 Dec 18:00 IST. The January book is ranked at the 30 Dec close and bought at the 31 Dec close (S245), so its buy list
-  must be live before 15:30 IST on 31 Dec. No earlier start than 22:30 IST: a session settles then, and the sync keeps no
-  bar before it.
+  same books and bundles (D1 moves only the Backtest's figures). On 8cb81c3 its 2 Jan glossary check failed on S243's breadth note ("200-day
+  average"; "200D SMA" from the PR after #879). Its full set runs on that code (ffdcd4b, with 2027 holidays) by 29 Dec 18:00 IST. The January book
+  is ranked at the 30 Dec close and bought at the 31 Dec close (S245), so its buy list must be live before 15:30 IST on 31 Dec. No earlier start
+  than 22:30 IST: a session settles then, and the sync keeps no bar before it.
 - **Prices on time (S252, S307):** GitHub starts scheduled runs many hours late (a median of 14 h in mid-December). The outside
   clock is deployed (owner, 24 Dec, about 13:00 IST: code, key and three timers in place); its first call is due at 22:37 IST that night.
 - **NSE's 2027 holiday list (S137):** in the file since 24 Dec, from NSE's circular NSE/CMTR/78111; NSE's API still returns 2026 alone.
@@ -115,8 +114,7 @@ archived handover, same number.
 - **S264:** C11-007, drop the second Total Market collector (its file equals the store's series on all 1,275 dates); C05-029, the
   float32 fingerprint; C02-026, refuse or freeze a changed row inside the frozen index history; `owner_cleanup`, keep or retire
   (`docs/PENDING_DELETIONS.md`).
-- **S321:** source B as a second check on prices and for long history (tested 24 Dec; not as the main source). **S323:** a fresh repository after
-  5 January, so the names and files of the price sites leave the public history too.
+- **S321:** source B as a second check on prices and for long history (tested 24 Dec; not as the main source).
 - **S295:** NSE's own size and sum rules in place of count bounds on list changes (proposal in the TODO row).
 - **S209:** set the Dependabot secrets; until then every Dependabot PR stays red. **S232:** the Streamlit log after 2 Dec.
 - **Parked, after launch:** S167 (d) SS and Kaggle as backup sources; S237 G5, G7, G8; S156; S159.
