@@ -1,6 +1,8 @@
 # Changelog
 
 ## 2026-12-24
+- Every page now ends with a disclaimer: not investment advice; a personal website testing a rule-based strategy; its author is not registered with SEBI; nothing here is a recommendation to buy, sell or hold. The README says the same, and no longer says "for education" (S328).
+- Operations (no page changes): the first recorded change of a stock's sector label (INDGN, 24 Dec) added a new data file, and four tests and the data dictionary did not know it, so every pull request would have failed (S328).
 - New page, Data: whether every price and file is up to date, and each split, bonus, rights issue and demerger, 21 days ahead and 45 back, with a tick once our price is checked against NSE's own close. The files are grouped by how often they update. Configuration keeps only the settings (S325, approved 24 Dec).
 - Market and Dashboard: the 10-month reading counts a month from its last session, also when the month ends on a weekend (29 Jan 2027 is the next case) (S322).
 - Configuration and Market tables: sorting goes by the stored figure, and a month ("Oct 2026") or a date with a note after it sorts as a date (S322).

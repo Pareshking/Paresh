@@ -10,7 +10,7 @@ with the date and the PR or run that proves it; move it to
 
 _Last updated: 2026-12-24_
 
-**Taking an S-number:** check `main`, every open pull request and the launch branches in HANDOVER first. Next free: S328.
+**Taking an S-number:** check `main`, every open pull request and the launch branches in HANDOVER first. Next free: S329.
 
 ## Now
 
@@ -99,6 +99,7 @@ Measurements and reasons: `docs/archive/MEMORY_AUDIT_2026-10-08.md`.
 | S325 | Corporate actions tracked, coming and past, each with a tick; the files list in order with its update time; reports apart from settings (owner, 24 Dec 2026: "add the confirmation line", "should be not seperated ?") | A new Data page and a nightly line; a mismatch warns; 0 false alarms on real actions; owner approves the preview | [ ] Built on the January branch, 24 Dec: 120 actions since Jun 2025 agree with NSE's closes, 0 false alarms. **Approved 24 Dec; the owner left the date open, kept for January.** The price job now collects NSE's file first (the clock outran it; S324 needs it too) |
 | S326 | A shorter Screener walk (user, 24 Dec 2026: "reduce screener.in time consumption"; "let's test it first how fast does it support so I can ask") | The user's answer from its owner on a pace; then five nights at that pace, no refusal, prices unchanged | [ ] **Keep the pause.** 24 Dec, from a session: the full list (1,557 stocks) one at a time with no pause was refused (429) after 54 stocks, 17 s; not retried. An hour earlier 360 requests, up to 8 at a time, were not, so its limit is not known. Tonight's walk with our pause (27 Sep; about 42 of its 53.6 min) was served whole |
 | S327 | More return, and a second portfolio (user, 24 Dec 2026: "need additional filters or rules to improve my return", "mean reversion portfolio as seperate one") | The user's yes or no to a practice book; if yes, recorded forward beside the others | [~] Done, [report](archive/S327_STRATEGIES_2026-12-24.md), rebuilt by a second agent: only selling later holds up (engine, Nifty 500 21.1% to 24.3% a year; already the practice book "Loose exits"). Skipping the most traded adds more, also with a floor fair to each year (§7), but about 1 point since 2018. Stocks that slip out and come back do no better than new names (§8). Dips do worse than chance: no such book. Gold 20% cuts the falls |
+| S328 | A disclaimer under every page (user, 24 Dec 2026: "Add proper disclaimer at bottom, saying I am not SEBI registered and this is just testing of quant strategy") | On all 12 pages of the live site, once, last | [~] Built and tested; live when its PR merges. |
 
 ## Ongoing
 
