@@ -3,7 +3,7 @@
 Who was in each index on each date, so a backtest never holds a name before the index did. Rules only; the evidence, the rebuild's story and the
 corrections are in [`archive/MEMBERSHIP_FROM_NOTICES_2026-12-24.md`](archive/MEMBERSHIP_FROM_NOTICES_2026-12-24.md) (search it).
 
-_Last updated: 24 Dec 2026 (S311)_
+_Last updated: 24 Dec 2026 (S312)_
 
 ## The record
 

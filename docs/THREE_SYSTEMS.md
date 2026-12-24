@@ -4,7 +4,7 @@ One strategy (`TRACK_RECORD_CONFIG`), three universes. What differs (who may be 
 `src/engine/systems.py` and nowhere else. Update this file with every PR that changes a system. The history and measurements are in
 [`archive/THREE_SYSTEMS_2026-12-24.md`](archive/THREE_SYSTEMS_2026-12-24.md) (search it).
 
-_Last updated: 24 Dec 2026 (S311)_
+_Last updated: 24 Dec 2026 (S312)_
 
 ## The systems
 

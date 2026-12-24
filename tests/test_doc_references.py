@@ -32,7 +32,7 @@ def test_the_check_finds_a_missing_path_and_spares_a_line_that_says_why(tmp_path
     assert dra.broken_refs(Path(tmp_path)) == [("docs/GUIDE.md", 2, "src/gone.py")]
 
 
-# S311 (24 Dec 2026): the docs every session reads had grown to 224 KB in HANDOVER and DATA_CORRECTNESS alone. Over a limit, move text to
+# S312 (24 Dec 2026): the docs every session reads had grown to 224 KB in HANDOVER and DATA_CORRECTNESS alone. Over a limit, move text to
 # docs/archive/ or docs/DATA_FINDINGS.md; do not raise it. Here because V1 Full Validation runs this file on a
 # Markdown-only pull request too.
 LIMITS_KB = {"docs/HANDOVER.md": 30, "docs/DATA_CORRECTNESS.md": 40, "docs/PRICE_PIPELINE.md": 15,

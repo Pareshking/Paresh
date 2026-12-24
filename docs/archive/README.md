@@ -6,6 +6,6 @@ Closed, dated records. **Not current guidance, and not to be read whole:** searc
 - Closed approvals and state to 24 Dec 2026: `HANDOVER_2026-12-24.md`.
 - The full text of docs shortened on 24 Dec 2026: `PRICE_PIPELINE_`, `MEMBERSHIP_FROM_NOTICES_` and `THREE_SYSTEMS_2026-12-24.md`.
 
-**A file named here or elsewhere that is not in the repository** was deleted on 24 Dec 2026 (S311: superseded audits, applied patches,
+**A file named here or elsewhere that is not in the repository** was deleted on 24 Dec 2026 (S312: superseded audits, applied patches,
 mock-ups, old handovers and research briefs). Read it with `git show c16bb2b:<path>`; list them with
 `git diff --name-only --diff-filter=D c16bb2b HEAD -- docs`.

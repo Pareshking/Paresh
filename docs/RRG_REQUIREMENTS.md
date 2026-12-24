@@ -5,7 +5,7 @@
 > the RRG instead? And must focus our energy on sector page"): the JdK formula is not published,
 > and our reconstruction put NSE's sector indices in StockCharts' quadrant on 35% of index-weeks
 > (25% by chance); it also read 10 of 19 industries differently from Sectors
-> (RRG_ANALYSIS_2026-11-21.md, deleted 24 Dec 2026 (S311), in git at c16bb2b). What went: `src/ui/views/rrg_view.py`, `compute_rrg_data`,
+> (RRG_ANALYSIS_2026-11-21.md, deleted 24 Dec 2026 (S312), in git at c16bb2b). What went: `src/ui/views/rrg_view.py`, `compute_rrg_data`,
 > the menu entry, the Guide's rotation-graph section, the Dashboard's section 7 and the quadrant
 > badges on its section 6 (`docs/DASHBOARD_REQUIREMENTS.md`, rows 34-36 dropped). Industry
 > leadership is on Sectors. `/rrg` is not redirected (owner: "not required"): it is neither a page

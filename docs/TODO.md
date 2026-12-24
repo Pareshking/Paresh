@@ -10,7 +10,7 @@ with the date and the PR or run that proves it; move it to
 
 _Last updated: 2026-12-24_
 
-**Taking an S-number:** check `main`, every open pull request and the launch branches in HANDOVER first. S187 is #607 (parked). Next free: S312.
+**Taking an S-number:** check `main`, every open pull request and the launch branches in HANDOVER first. S187 is #607 (parked). Next free: S313.
 
 ## Now
 
@@ -106,7 +106,7 @@ Measurements and reasons: `docs/archive/MEMORY_AUDIT_2026-10-08.md`.
 | S307 | The outside clock (F4; owner, 17 Dec 2026: "No, build the Cloudflare clock", reversing 11 Dec's "park it"): a Cloudflare Worker starts the price catch-up at 22:37, 00:07 and 02:07 IST on weekdays, as GitHub starts its own slots a median 14 h late | A run named "Price sync catch-up (outside clock)" starts within minutes of 22:37 IST, and that night's prices are live by ~23:45 IST, on 5 of the first 7 weekdays | [~] Merged 17 Dec (#855, ca04e3d; QA 49958474968 green) (`cloudflare/clock/`, `tests/test_outside_clock.py`): a clock run alerts as a scheduled one; a weekday with no call opens an issue. Waits for the owner's deploy (`cloudflare/clock/README.md`). Not earlier than 22:37 because a session settles at 22:30 IST ([review](archive/DATA_SYNC_REVIEW_2026-12-17.md) §5) |
 | S308 | NSE-first evening ranking (suggested 17 Dec): rank on NSE's day bundle (~19:00 IST), Screener the next-day check; about 4 h sooner than S307 | The owner's: it changes the 2 Oct rule "keep Screener as the app's source for now" | [ ] Not taken (owner, 17 Dec: "No, build the Cloudflare clock"); kept so it is not lost. Raise again only with S307's first week of readings ([review](archive/DATA_SYNC_REVIEW_2026-12-17.md) §5) |
 | S309 | Code audit of 23 Dec 2026 (read at 0667d53): 17 launch items, 32 other faults, 7 cost items, 4 owner decisions, grouped into 6 PRs ([report](archive/AUDIT_2026-12-23.md)) | Each launch item (L0-L16) fixed with a test or covered by the 30/31 Dec checks the report lists; D1-D4 answered | [ ] 24 Dec: PR 1-5 merged (#860-#863, #865; PR 5 tagged S310, F3 deferred). PR 6 (P1, P3-P7, F12, F13, F32, U08-05; P2 report only, U07-05 not done) before 30 Dec (user, 24 Dec). F2, F29, PR 4's wordings owner to confirm (HANDOVER 10-11). D1-D4 open. |
-| S311 | Shorter required reading for Claude sessions (owner, 24 Dec 2026: "Shorten the required reading for Claude sessions. Let's do it first") | The required docs under their limits (`tests/test_doc_references.py`); moved text in `docs/DATA_FINDINGS.md` or `docs/archive/*_2026-12-24.md` | [~] Built 24 Dec; unused documents deleted (`docs/PENDING_DELETIONS.md`). [x] once merged |
+| S312 | Shorter required reading for Claude sessions (owner, 24 Dec 2026: "Shorten the required reading for Claude sessions. Let's do it first") | The required docs under their limits (`tests/test_doc_references.py`); moved text in `docs/DATA_FINDINGS.md` or `docs/archive/*_2026-12-24.md` | [~] Built 24 Dec; unused documents deleted (`docs/PENDING_DELETIONS.md`). [x] once merged |
 
 ## Ongoing
 

@@ -92,7 +92,7 @@ Numbered P1-P3 until built, so the requirements check does not read them yet; ea
 
 # The makeover, 21 Nov 2026: proposed (v1), decided item by item, approved (v2) and built
 
-Mock-up: sectors_v2.html, with the owner's 13 decisions (v1 was the proposal; both deleted 24 Dec 2026 (S311), in git at c16bb2b) (desktop and phone, light and dark; real figures, closes of 20 Nov 2026).
+Mock-up: sectors_v2.html, with the owner's 13 decisions (v1 was the proposal; both deleted 24 Dec 2026 (S312), in git at c16bb2b) (desktop and phone, light and dark; real figures, closes of 20 Nov 2026).
 Figures: `scripts/sectors_mockup_figures.py`, run on the ranking table and the Screener price store (the release
 files `rankings.parquet` and `screener_prices.parquet`; the app reads the same from R2) and the app's committed
 copy of NSE's daily index files. The map, to be read first: `docs/SECTORS_INDEX_MAP_PROPOSAL.md`.

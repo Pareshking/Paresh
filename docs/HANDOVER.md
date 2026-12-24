@@ -1,13 +1,13 @@
 # Handover: Pareshking/Paresh
 
-The one living handover (S201). Edit it in place; do not write a dated copy. It holds only what is true now (S311, 24 Dec 2026):
+The one living handover (S201). Edit it in place; do not write a dated copy. It holds only what is true now (S312, 24 Dec 2026):
 finished work goes to the TODO row, the PR or `docs/archive/`, and an answered question leaves the list below.
 
 The full text up to 24 Dec 2026, with every closed approval, its evidence and the state entries of 9-18 Dec, is in
 [`archive/HANDOVER_2026-12-24.md`](archive/HANDOVER_2026-12-24.md). Search it for an S-number or a finding ID (such as C09-006); do not read
 it whole. Earlier ones are in git at `c16bb2b`.
 
-_Last updated: 24 Dec 2026 (S311: this file cut to what is open)._
+_Last updated: 24 Dec 2026 (S312: this file cut to what is open)._
 
 ## Who is working (check before starting anything)
 
@@ -38,7 +38,7 @@ CLAUDE.md first. In addition:
 - **No `daily_sync.yml` by hand between 09:15 and 16:00 IST** (S251's rule covers one file only).
 - **Scheduler:** the owner chose GitHub's own timer (S252), then the Cloudflare clock beside it (17 Dec, S307). Move nothing else to
   an outside timer without the owner's explicit words.
-- **S-numbers:** check main, every open PR and the two launch branches above first. **Next free: S312.**
+- **S-numbers:** check main, every open PR and the two launch branches above first. **Next free: S313.**
 - **Tests:** `python scripts/fetch_nse_closes.py` first, then `python -m pytest tests -q -n 4 --dist worksteal`, then
   `ruff check`, on Python 3.14 (`uv venv --python 3.14`, then `requirements.txt` and `requirements-ci.txt`). A page change also runs
   CI's page audits before its PR.

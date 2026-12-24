@@ -4,7 +4,7 @@ This is the NSE Momentum Terminal: ranking, backtests and a track record on
 Indian equities, fed by NSE, Screener and other price sources. The prices are
 the product, so **data correctness comes before features**.
 
-## What to read (S311)
+## What to read (S312)
 
 Read what the task needs, not everything. Search the long files; do not read them whole.
 
@@ -118,8 +118,8 @@ all Actions minutes), and every session reads the docs above, so text and pushes
   two-line status with run IDs; the narrative goes in the PR or `docs/archive/`. Do not paste logs or
   long evidence into TODO rows.
 - **One living handover** (`docs/HANDOVER.md`, S201): update it in place instead of writing a new dated file. It holds only
-  what is open: an answered question or a finished check leaves it for its TODO row (S311).
-- **The required docs have a size limit** (S311, `tests/test_doc_references.py`): such as HANDOVER 30 KB, DATA_CORRECTNESS 40 KB. Over it,
+  what is open: an answered question or a finished check leaves it for its TODO row (S312).
+- **The required docs have a size limit** (S312, `tests/test_doc_references.py`): such as HANDOVER 30 KB, DATA_CORRECTNESS 40 KB. Over it,
   move text to `docs/archive/` or `docs/DATA_FINDINGS.md`; do not raise the limit.
 - **Do not wait by polling.** Use the PR's events; re-read CI only when an event says it finished.
 - **Before adding a job, a schedule, a dataset or an R2 copy,** name who reads it. Nothing is written

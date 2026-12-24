@@ -4,7 +4,7 @@ How prices reach the app and the rules that keep every adjustment automatic (own
 automatic and no manual work"). Rules only: the measurements, examples and owner quotes behind them are in
 [`archive/PRICE_PIPELINE_2026-12-24.md`](archive/PRICE_PIPELINE_2026-12-24.md), under the same headings; search it, do not read it whole.
 
-_Last updated: 24 Dec 2026 (S311)_
+_Last updated: 24 Dec 2026 (S312)_
 
 ## Sources
 

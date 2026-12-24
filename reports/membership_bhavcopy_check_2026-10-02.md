@@ -1,5 +1,7 @@
 # Index membership joined to NSE bhavcopy, 2010–2026
 
+> The CSVs this report names were deleted on 24 Dec 2026: `git show c16bb2b:<path>` reads one.
+
 _2 Oct 2026. Read-only check of `data/membership_history.json` (main @ b7f77a6) against NSE's daily bhavcopy. Nothing in the repo was changed._
 
 ## What was used
