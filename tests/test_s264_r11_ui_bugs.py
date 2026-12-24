@@ -203,8 +203,9 @@ def test_c06_010_a_failed_write_leaves_no_temp_file_and_old_ones_go(tmp_path, mo
     old, young = tmp_path / "x.1.2.part", tmp_path / "y.3.4.part"
     old.write_bytes(b"x")
     young.write_bytes(b"y")
-    past = time.time() - bs.PART_STALE_S - 60
-    os.utime(old, (past, past))
+    now = time.time()                  # both stamped on Python's clock: the disk stamps the machine's (U15-05)
+    os.utime(old, (now - bs.PART_STALE_S - 60,) * 2)
+    os.utime(young, (now, now))
     assert bs.save({"key": "b" * 40}) is True
     assert not old.exists() and young.exists()                # a live writer's part is left alone
 

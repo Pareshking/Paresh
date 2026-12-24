@@ -60,7 +60,7 @@ def _main(monkeypatch, scan, runs, warns, warning_issue=704, unread=False):
     monkeypatch.setattr(scan, "_held", lambda repo, name: False)
     monkeypatch.setattr(scan, "_gh", lambda *a, **k: calls.append(a) or "")
     assert scan.main() == 0
-    return [c[:3] for c in calls if c[0] == "issue"]
+    return [c[:3] for c in calls if c[0] == "issue" and c[1] != "list"]      # what it wrote, not what it read
 
 
 def _ago(hours: int) -> str:
@@ -69,12 +69,14 @@ def _ago(hours: int) -> str:
 
 def test_the_warning_issue_closes_when_the_latest_run_is_green_with_none(monkeypatch):
     wrote = _main(monkeypatch, _scan(), [_run(1, at=_ago(3)), _run(2, at=_ago(1))], {1: ["ETF 3 DISAGREE"]})
-    # The earlier run's warning is reported, then the issue closes on the latest run's word.
-    assert wrote == [("issue", "comment", "704"), ("issue", "comment", "704"), ("issue", "close", "704")]
+    # The earlier run's warning gets an issue of its own (S311), and the workflow's closes on the latest run's word.
+    assert wrote == [("issue", "create", "--repo"), ("issue", "comment", "704"), ("issue", "close", "704")]
 
 
 def test_the_warning_issue_stays_open_while_the_latest_run_warns_or_cannot_be_read(monkeypatch):
-    assert ("issue", "close", "704") not in _main(monkeypatch, _scan(), [_run(2)], {2: ["ETF 3 DISAGREE"]})
+    capped = _scan()
+    monkeypatch.setattr(capped, "MAX_NEW_ISSUES", 0)      # the kind has no issue of its own, so the workflow's holds it
+    assert ("issue", "close", "704") not in _main(monkeypatch, capped, [_run(2)], {2: ["ETF 3 DISAGREE"]})
     assert _main(monkeypatch, _scan(), [_run(2)], {}, unread=True) == []
     assert ("issue", "close", "704") not in _main(monkeypatch, _scan(), [_run(2, conclusion="failure")], {})
     assert _main(monkeypatch, _scan(), [_run(2)], {}, warning_issue=None) == []          # nothing open, nothing done

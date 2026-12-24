@@ -9,12 +9,16 @@ workflow's `alert` job. What moved here is the other half:
 
   - a workflow whose latest unattended run succeeded gets its open
     "Scheduled workflow failing: <name>" issue commented and closed;
-  - a successful run that printed `::warning::` annotations is reported on
-    "Scheduled workflow warning: <name>" (once per run: a run already named on
-    the issue is not reported again), a warning the issue has not held before
-    marked "(new)" and listed first; the issue is closed when the workflow's
-    latest unattended run is green with none (S310 F12, audit U08-04: #704 held
-    17 comments over four weeks, and the 16 Dec "DID NOT RUN" was the 17th);
+  - a successful run that printed `::warning::` annotations has each KIND of
+    warning on an issue of its own, "Scheduled workflow warning: <name>: <text>"
+    (S311; one issue per workflow before it: #541 has been open since 16 Nov with
+    26 comments, because one of its kinds is always there). The issue's body says
+    when the kind was last seen; a comment is made only when its words are new
+    (another stock), and it closes once the latest unattended run is green
+    without the kind and QUIET_DAYS have passed since it was last seen. One scan
+    opens at most MAX_NEW_ISSUES; kinds past that go on the workflow's own
+    "Scheduled workflow warning: <name>" issue as before (S310 F12), which closes
+    when nothing on the latest run needs it;
   - a red run the catch-up dispatched is reported on "Scheduled workflow failing:
     <name>" (S271): GitHub starts no workflow_run event for a run made with a
     workflow's own token, so the `alert` job never sees it, and the daily
@@ -31,6 +35,7 @@ WINDOW_HOURS (9 hours, one more than the 8 between scans; S225 (4)).
 from __future__ import annotations
 
 import datetime as dt
+import functools
 import json
 import os
 import re
@@ -251,6 +256,7 @@ def _open_issue(repo: str, title: str) -> int | None:
 _UNREAD: set[int] = set()
 
 
+@functools.cache      # the latest run is read twice, to report it and to close by it
 def _warnings(repo: str, run_id: int) -> list[str]:
     jobs = json.loads(_gh("api", f"repos/{repo}/actions/runs/{run_id}/jobs?per_page=100"))
     found: set[str] = set()
@@ -290,8 +296,119 @@ def new_first(warns: list[str], seen: str) -> list[str]:
     return [f"- **(new)** {w}" for w in fresh] + [f"- {w}" for w in warns if w not in fresh]
 
 
+# ── One issue per kind of warning (S311, the rest of F12) ───────────────────────────────────────────────────────
+
+# At most this many new warning issues from one scan (three scans a day), all workflows together: a run that prints a
+# hundred odd warnings must not open a hundred issues.
+MAX_NEW_ISSUES = 3
+# A kind is over once the latest run is without it and it was last seen this long ago. Without the wait, kinds that
+# come and go with the data (a corporate action touching an index member: 16, 20, 23, 26, 27 Nov) would close and
+# open an issue each time.
+QUIET_DAYS = 3
+_LAST_SEEN = re.compile(r"^Last seen: (\S+)", re.M)
+_KIND_MARK = re.compile(r"<!-- warning-kind: (.*?) -->")
+
+
+def kind_key(text: str) -> str:
+    """The words a warning keeps whatever stock, index, date or number it is about.
+
+    What varies in the real texts is capitals, digits, brackets or a file's name: "nifty_500 differs from NSE's
+    published list on 2026-11-27: {...}", "ind_prs03122026_1.pdf excludes HINDWAREAP from 2026-12-11; the history
+    still holds it". So the key is the plain lower-case words before any "{", and the first word when it is not a
+    symbol ("Symbol-change check exited non-zero" and "Corporate-actions check exited non-zero" are two)."""
+    plain = re.sub(r"\([^()]*\)", " ", text.split("{", 1)[0])
+    words = [w.strip(".,;:!?\"'`*·") for w in plain.split()]
+    first = words[0].replace("'s", "") if words else ""
+    kept = [w for w in words[1:] if re.fullmatch(r"[a-z]{2,}(-[a-z]+)*", w)]
+    if re.fullmatch(r"[A-Za-z]+(-[A-Za-z]+)*", first) and any(c.islower() for c in first):
+        kept.insert(0, first)
+    return " ".join(kept) or _kind(text).replace("--", "-")[:200]
+
+
+def _by_kind(warns: list[str]) -> dict[str, list[str]]:
+    out: dict[str, list[str]] = {}
+    for w in warns:
+        out.setdefault(kind_key(w), []).append(w)
+    return out
+
+
+@functools.cache
+def _open_rows(repo: str) -> list[dict]:
+    """Every open issue the alerts label, read once a scan; an issue this scan opens or edits is kept in step, so the
+    next run read in the same scan finds it."""
+    return json.loads(_gh("issue", "list", "--repo", repo, "--label", "scheduled-failure", "--state", "open",
+                          "--limit", "500", "--json", "number,title,body") or "[]")
+
+
+def _kind_issues(repo: str, name: str) -> dict[str, dict]:
+    """{kind: its open issue} for one workflow, read by the mark in the issue's body, never by its title's words."""
+    return {m[1]: row for row in _open_rows(repo) if row["title"].startswith(f"Scheduled workflow warning: {name}: ")
+            and (m := _KIND_MARK.search(row.get("body") or ""))}
+
+
+def _kind_body(name: str, key: str, texts: list[str], run: dict) -> str:
+    """The issue's body: what the latest run with the kind said, and when. Replaced on each such run, so a kind that
+    comes every night is one line that moves, not a comment a night."""
+    return (f"**{name}** finished GREEN with this warning. A warning does not fail the job on purpose; the step log "
+            f"says more.\n\nLast seen: {run['updated_at']} on `{run['head_sha'][:7]}`: {run['html_url']}\n\n"
+            + "\n".join(f"- {w}" for w in texts)
+            + f"\n\nThe scan closes this when the latest run is without it and it was last seen {QUIET_DAYS} days ago."
+              f"\n<!-- warning-kind: {key} -->")
+
+
+def _report_kinds(repo: str, name: str, run: dict, warns: list[str], opened: list[str]) -> list[str]:
+    """Put each kind on its own issue; returns the warnings left for the workflow's own issue (the cap)."""
+    own, left = _kind_issues(repo, name), []
+    for key, texts in _by_kind(warns).items():
+        issue = own.get(key)
+        if issue is None:
+            if len(opened) >= MAX_NEW_ISSUES:
+                left += texts
+                continue
+            # A symbol in the title would go stale; the first words of the text say what it is.
+            title = f"Scheduled workflow warning: {name}: {re.sub(r'\s+', ' ', texts[0].split('{', 1)[0]).strip()[:90]}"
+            body = _kind_body(name, key, texts, run)
+            made = _gh("issue", "create", "--repo", repo, "--title", title, "--label", "scheduled-failure",
+                       "--body", body)                       # prints the new issue's address
+            _open_rows(repo).append({"number": made.strip().rsplit("/", 1)[-1], "title": title, "body": body})
+            opened.append(key)
+            print(f"{name}: opened an issue for a new kind of warning: {texts[0][:120]}")
+            continue
+        seen = _LAST_SEEN.search(issue["body"])
+        if seen and run["updated_at"] <= seen[1]:
+            continue                                        # this run, or a later one, is on it already
+        number = str(issue["number"])
+        known = _kind(_issue_text(repo, issue["number"]))
+        fresh = [w for w in texts if _kind(w) not in known]
+        if fresh:
+            _gh("issue", "comment", number, "--repo", repo, "--body",
+                f"On {run['html_url']} ({run['updated_at']}), new words of the same kind:\n\n"
+                + "\n".join(f"- {w}" for w in fresh))
+        issue["body"] = _kind_body(name, key, texts, run)
+        _gh("issue", "edit", number, "--repo", repo, "--body", issue["body"])
+        print(f"{name}: #{number} last seen on {run['html_url']}")
+    return left
+
+
+def _close_kinds(repo: str, name: str, run: dict, warns: list[str], now: dt.datetime) -> None:
+    """Close each kind the latest unattended run (green) is without, once it has been quiet for QUIET_DAYS."""
+    present = set(_by_kind(warns))
+    for key, issue in _kind_issues(repo, name).items():
+        seen = _LAST_SEEN.search(issue["body"])
+        last = dt.datetime.fromisoformat(seen[1].replace("Z", "+00:00")) if seen else now
+        if key in present or now - last < dt.timedelta(days=QUIET_DAYS):
+            continue
+        number = str(issue["number"])
+        _gh("issue", "comment", number, "--repo", repo, "--body",
+            f"Not seen since {seen[1]}; the latest run is green without it: {run['html_url']}")
+        _gh("issue", "close", number, "--repo", repo, "--reason", "completed")
+        _open_rows(repo).remove(issue)
+        print(f"{name}: closed #{number}, not seen since {seen[1]}")
+
+
 def _close_warnings(repo: str, name: str, run: dict) -> None:
-    """Close the warning issue once the latest unattended run is green with no warning (S310 F12)."""
+    """Close the workflow's own warning issue once nothing on the latest unattended run (green) needs it: it has no
+    warning, or each kind has an issue of its own (S310 F12, S311)."""
     number = _open_issue(repo, f"Scheduled workflow warning: {name}")
     if number is None:
         return
@@ -299,16 +416,17 @@ def _close_warnings(repo: str, name: str, run: dict) -> None:
         print(f"{name}: annotations of {run['html_url']} could not all be read, so #{number} stays open")
         return
     _gh("issue", "comment", str(number), "--repo", repo, "--body",
-        f"No warning on the latest run: **{name}** green on `{run['head_sha'][:7]}` at {run['updated_at']}: "
-        f"{run['html_url']}\n\nClosed; a warning on a later run opens a new issue.")
+        f"Nothing left for this issue on the latest run: **{name}** green on `{run['head_sha'][:7]}` at "
+        f"{run['updated_at']}: {run['html_url']}\n\nClosed; each kind of warning has an issue of its own.")
     _gh("issue", "close", str(number), "--repo", repo, "--reason", "completed")
-    print(f"{name}: no warnings on the latest run, closed #{number}")
+    print(f"{name}: no warning on the latest run without its own issue, closed #{number}")
 
 
-def _report_warnings(repo: str, name: str, run: dict) -> bool:
-    """Report one green run's warning annotations on the warning issue, once per run."""
+def _report_warnings(repo: str, name: str, run: dict, opened: list[str] | None = None) -> bool:
+    """Report one green run's warning annotations: each kind on its own issue, those past the cap on the workflow's,
+    once per run. True when the workflow's own issue is still needed for this run."""
     url, sha, when = run["html_url"], run["head_sha"][:7], run["updated_at"]
-    warns = _warnings(repo, int(run["id"]))
+    warns = _report_kinds(repo, name, run, _warnings(repo, int(run["id"])), [] if opened is None else opened)
     if not warns:
         return False
     title = f"Scheduled workflow warning: {name}"
@@ -361,6 +479,7 @@ def main() -> int:
     latest = latest_unattended(runs, names)
     since = (dt.datetime.now(dt.UTC) - dt.timedelta(hours=WINDOW_HOURS)).strftime("%Y-%m-%dT%H:%M:%SZ")
     recent = green_since(runs, names, since)
+    opened: list[str] = []           # kinds this scan opened an issue for, all workflows together (MAX_NEW_ISSUES)
     for name in names:
         run = latest.get(name)
         # The latest green run is read even when it is older than the window, as
@@ -370,7 +489,7 @@ def main() -> int:
             todo.append(run)
         warned = latest_warned = False
         for one in todo:
-            got = _report_warnings(repo, name, one)
+            got = _report_warnings(repo, name, one, opened)
             warned |= got
             if run is not None and one["id"] == run["id"]:
                 latest_warned = got
@@ -386,6 +505,8 @@ def main() -> int:
             continue
         if not latest_warned:
             _close_warnings(repo, name, run)
+        if int(run["id"]) not in _UNREAD:
+            _close_kinds(repo, name, run, _warnings(repo, int(run["id"])), dt.datetime.now(dt.UTC))
         url, sha, when = run["html_url"], run["head_sha"][:7], run["updated_at"]
         number = _open_issue(repo, f"Scheduled workflow failing: {name}")
         if number is not None and _held(repo, name):

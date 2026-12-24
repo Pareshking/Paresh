@@ -6,6 +6,7 @@ app's disk was judged fresh by its age, and no check compared what the site show
 import importlib
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -77,6 +78,8 @@ def test_behind_within_an_hour_of_the_commit_is_the_pack_window_not_a_fault(qa):
 
 def test_the_commit_age_is_read_from_the_served_revision(qa, tmp_path, monkeypatch):
     _git(tmp_path, "init", "-q")
+    # git reads the machine's clock, the age is counted on Python's: under a fake clock they differ (U15-05).
+    monkeypatch.setenv("GIT_COMMITTER_DATE", f"@{int(time.time())} +0000")
     served = _commit_caps(tmp_path, ["2026-12-10"])
     monkeypatch.setattr(qa, "_REPO_ROOT", tmp_path)
     age = qa.committed_age_s("data/nse_market_caps.csv", served)

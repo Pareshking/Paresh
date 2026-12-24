@@ -38,7 +38,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _engine_run import hold_rule  # noqa: E402
 from pyramid_design import book  # noqa: E402
 from pyramid_record import engine  # noqa: E402
-from pyramid_top25 import a_year, index_curve, max_dd  # noqa: E402
+from pyramid_top25 import a_year, halves_a_year, index_curve, max_dd  # noqa: E402
 
 RISK_FREE = 0.065
 THREE_MONTHS = [0.0, 1.0, 0.0, 0.0, 0.0]
@@ -55,8 +55,7 @@ def stats(c):
            "Sharpe": round((yr - RISK_FREE) / vol, 2), "return / worst fall": round(yr / -dd, 3),
            "Rs 25 L became, Rs L": round(25 * float(c.iloc[-1]), 1)}
     if c.index[0].year < 2015:
-        out["2010-17 / 2018-26 %"] = [round(a_year(c.loc["2010":"2017"]) * 100, 2),
-                                      round(a_year(c.loc["2018":"2026"]) * 100, 2)]
+        out["2010-17 / 2018-26 %"] = halves_a_year(c)
     return out
 
 

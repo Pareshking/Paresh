@@ -33,8 +33,8 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from pyramid_top25 import (COST, MAX_LOTS, STALE, TOP_BUY, TOP_KEEP, a_year, flows_xirr, index_curve,  # noqa: E402
-                           iu, max_dd, run_buffered, schedule, twr, xirr)
+from pyramid_top25 import (COST, MAX_LOTS, STALE, TOP_BUY, TOP_KEEP, a_year, flows_xirr, halves_a_year,  # noqa: E402
+                           index_curve, iu, max_dd, run_buffered, schedule, twr, xirr)
 
 FIRST_MONEY = 25_00_000.0
 MONTHLY_MONEY = 1_00_000.0
@@ -139,8 +139,7 @@ def study(close_all, key, start, bench_key):
     halves["plain rule"], halves["index"] = bcurve, icw
     res["by year, time-weighted %"] = {k: {int(y): round(v * 100, 1) for y, v in s.items()} for k, s in years.items()}
     if pd.Timestamp(start).year < 2015:
-        res["halves, a year %"] = {k: {f"{a}-{b}": round(a_year(c.loc[a:b]) * 100, 2)
-                                       for a, b in (("2010", "2017"), ("2018", "2026"))} for k, c in halves.items()}
+        res["halves, a year %"] = {k: dict(zip(("2010-2017", "2018-2026"), halves_a_year(c))) for k, c in halves.items()}
     return res
 
 
@@ -258,8 +257,7 @@ def study_top10(close_all, key, start, bench_key):
     curves["plain rule"], curves["index"] = bcurve, icw
     res["by year, time-weighted %"] = {k: {int(y): round(v * 100, 1) for y, v in s.items()} for k, s in years.items()}
     if pd.Timestamp(start).year < 2015:
-        res["halves, a year %"] = {k: {f"{a}-{b}": round(a_year(c.loc[a:b]) * 100, 2)
-                                       for a, b in (("2010", "2017"), ("2018", "2026"))} for k, c in curves.items()}
+        res["halves, a year %"] = {k: dict(zip(("2010-2017", "2018-2026"), halves_a_year(c))) for k, c in curves.items()}
     return res
 
 

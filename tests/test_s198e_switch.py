@@ -97,6 +97,9 @@ def _wire_build(tmp_path, monkeypatch, *, day, n1000, caps, months=None):
     monkeypatch.setattr(bxu, "_total_market", lambda: {"TM750"})
     monkeypatch.setattr(bxu, "_classification", lambda: {})
     monkeypatch.setattr(bxu.xu, "membership_day", lambda dates, today: day)
+    # The made-up history is not judged by the machine's date (S309 L3, tested in test_s309_freeze_guards.py): from
+    # 22:30 IST on 30 Dec 2026 it lacks the list then due, and main() says so with exit 2.
+    monkeypatch.setattr(bxu, "due_signal_day", lambda now=None: None)
     return listing, history
 
 

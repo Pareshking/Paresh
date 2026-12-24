@@ -15,6 +15,7 @@ import streamlit as st
 
 from src.core import startup_metrics as metrics
 from src.core.logger import logger
+from src.loaders import app_source
 
 
 def configured() -> tuple[pd.DataFrame | None, str]:
@@ -46,6 +47,8 @@ def fetch_screener_store(source_key: str):
             metrics.note("screener_store_fetch", f"r2_error_{type(exc).__name__}")
             raise RuntimeError("Configured immutable Screener read failed; refusing source fallback") from exc
         metrics.note("screener_store_source", "r2")
+        # The fact above names a vendor, so the served page never carries it: Production QA reads this one (S311 F32).
+        app_source.record("screener_store", "r2")
         metrics.note("screener_store_as_of", pin.as_of)
         metrics.note("screener_store_revision", pin.revision_sha256)
         return frame, pin.revision_sha256

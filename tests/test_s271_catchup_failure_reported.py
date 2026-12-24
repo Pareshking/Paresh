@@ -69,7 +69,7 @@ def _main(monkeypatch, scan, runs, issue=None, mentioned=False):
     monkeypatch.setattr(scan, "_held", lambda repo, name: False)
     monkeypatch.setattr(scan, "_gh", lambda *a, **k: calls.append(a) or "")
     assert scan.main() == 0
-    return [c for c in calls if c[0] == "issue"]
+    return [c for c in calls if c[0] == "issue" and c[1] != "list"]
 
 
 def test_the_scan_comments_on_the_open_issue_once_per_run(monkeypatch):

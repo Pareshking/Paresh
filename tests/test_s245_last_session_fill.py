@@ -49,12 +49,13 @@ def test_next_rebalance_for_the_actions_page(covered):
     assert rc.next_rebalance(pd.Timestamp("2026-12-31")) == (pd.Timestamp("2027-01-28"), pd.Timestamp("2027-01-29"))
 
 
-def test_a_closure_on_the_planned_last_session_fills_at_the_next_one():
-    # NSE shut on 31 Dec (say): the held days end the month on 30 Dec, so the signal is
-    # 29 Dec and the fill the next session held, 30 Dec -- the book is still bought in time.
-    held = _days("2026-11-02", "2027-01-15")
-    held = held[held != pd.Timestamp("2026-12-31")]
-    assert rc.signal_day("2026-12", held) == pd.Timestamp("2026-12-29")
+def test_a_closure_on_a_later_month_s_planned_last_session_moves_the_signal_back(covered):
+    # NSE shut on 26 Feb 2027 (say): the held days end the month on 25 Feb, so a replay ranks on 24 Feb and fills on
+    # 25 Feb. December 2026 is fixed at its planned day instead (tests/test_s311_surprise_closure.py, D4); a rule for
+    # every month waits for after the launch.
+    held = _days("2027-01-01", "2027-03-15")
+    assert rc.signal_day("2027-02", held) == pd.Timestamp("2027-02-25")
+    assert rc.signal_day("2027-02", held[held != pd.Timestamp("2027-02-26")]) == pd.Timestamp("2027-02-24")
 
 
 def test_an_uncovered_year_gives_no_signal_until_the_month_closes(monkeypatch):

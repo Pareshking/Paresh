@@ -379,8 +379,9 @@ book is signalled at the 30 Oct 2026 close.
 every push/PR to `main` and after each daily sync and monthly freeze. It fails when
 any frozen month stops reproducing, when the ledger was struck under a config other
 than today's, when a rebalance breaches the hard caps, when Portfolio and Actions
-would show different books, when Actions' planner disagrees with the executed
-rebalance, or when the research defaults stop reproducing the account. A failure
+would show different books, when Actions' planner, on the prices of the session the latest
+rebalance was signalled on, disagrees with that rebalance (S311; the 750, Ultra Nano and the
+Nifty 1000), or when the research defaults stop reproducing the account. A failure
 after a scheduled sync opens an issue. A failing `ledger_parity` after a vendor
 restatement is expected: the stored value stands until the owner decides to rebuild.
 
