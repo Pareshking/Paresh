@@ -1,7 +1,7 @@
 """The days the long file took from BSE, checked against the independent histories.
 
     python scripts/verify_bse_fill.py --long nse_long_close.parquet --cells bse_fill_cells.csv \
-        --report nse_long_report.json --ref tijori=ref_tijori_close_verified.parquet --ref eod2=... --out audit/
+        --report nse_long_report.json --ref source_b=source_b_close.parquet --ref eod2=... --out audit/
 
 scripts/build_nse_long_prices.py fills NSE-only gaps from BSE (src/loaders/bse_fill.py)
 and lists every filled cell in bse_fill_cells.csv. This compares each filled day's

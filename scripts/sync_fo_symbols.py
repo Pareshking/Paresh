@@ -25,6 +25,7 @@ from pathlib import Path
 import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # src/ (http_headers), however the script is started
+from src.core import nse_web  # noqa: E402
 from src.core.http_headers import NSE as NSE_HEADERS  # noqa: E402
 
 URL = "https://nsearchives.nseindia.com/content/fo/fo_mktlots.csv"
@@ -50,7 +51,8 @@ def main() -> int:
     symbols: list[str] = []
     for attempt in range(1, 4):  # nsearchives answers intermittently
         try:
-            resp = requests.get(URL, headers=NSE_HEADERS, timeout=30)
+            resp = nse_web.archive_get(URL, requests.get, nse_web.has_header(b"SYMBOL"),
+                                       headers=NSE_HEADERS, timeout=30)
             resp.raise_for_status()
             symbols = parse(resp.text)
             break

@@ -94,19 +94,19 @@ LONG_DISPUTED_UP = 0
 # 21 Nov 2022, a dividend TejHQ adjusts and this file does not (S247 (a) lists such breaks by name). Three are NSE's large
 # dividends (MPSLTD Rs 50, XPROINDIA Rs 2.50, MANGLMCEM Rs 6: large_dividends.csv), which TejHQ
 # adjusts and this file does not; SS agrees with ours on all three stocks on every day it has.
-# Tijori 446 -> 149, Yahoo 421 -> 176 (3 Dec 2026, S264 C10-013): a break is now counted once per event, not on every
+# Source B 446 -> 149, Yahoo 421 -> 176 (3 Dec 2026, S264 C10-013): a break is now counted once per event, not on every
 # day within 10 common days of it, so the same build counts fewer. Measured on the long file published 2 Dec
-# (12:36Z) against the release's references (2 Oct snapshots): Tijori 445 -> 149, Yahoo 420 -> 176; the other four
+# (12:36Z) against the release's references (2 Oct snapshots): Source B 445 -> 149, Yahoo 420 -> 176; the other four
 # and every level share unchanged. Left at 446 and 421, about 300 new breaks would have passed unseen.
-LONG_BREAKS_OURS = {"eod2": 2, "marketlens": 3, "tejhq": 216, "tijori": 149, "yahoo": 176, "ss": 0}
+LONG_BREAKS_OURS = {"eod2": 2, "marketlens": 3, "tejhq": 216, "source_b": 149, "yahoo": 176, "ss": 0}
 # Share of common days within 2% of each reference (TejHQ and MarketLens adjust
 # differently by design: their shares are not limits).
-LONG_WITHIN_2PCT = {"yahoo": 0.8938, "eod2": 0.8774, "tijori": 0.9162, "ss": 0.9806}
+LONG_WITHIN_2PCT = {"yahoo": 0.8938, "eod2": 0.8774, "source_b": 0.9162, "ss": 0.9806}
 # S264 C10-012 (2 Dec 2026): each reference must show it was compared, or its break count of 0
 # and its share proved nothing (a reference sharing no stock wrote a NaN share; one left out of
 # the run wrote no breaks). Stocks with 60+ common days and those days, per reference, in run
 # 46574959032 (1 Dec 2026, the last audited build); a run below COMPARED_FLOOR of either fails.
-LONG_COMPARED = {"yahoo": (1198, 3_767_393), "eod2": (1205, 3_778_262), "tijori": (1088, 3_294_080),
+LONG_COMPARED = {"yahoo": (1198, 3_767_393), "eod2": (1205, 3_778_262), "source_b": (1088, 3_294_080),
                  "ss": (1112, 986_414), "marketlens": (1414, 4_346_714), "tejhq": (1465, 3_943_951)}
 COMPARED_FLOOR = 0.9
 
@@ -173,7 +173,7 @@ RAW_SESSIONS_R2_LACKS = 0
 # 1,272 cells, and a reference that repeats its own previous close while ours moved is no longer a check of
 # the day (Yahoo carries NSE's last close forward on days NSE did not trade). On the published file and its
 # refs the old fill reads 26 outliers and 0.9911 under that rule (was 42 and 0.9858; GRAUWEIL 17 of the 26); the new fill 71 and
-# 0.9813. The 45 new: 44 checked by Yahoo alone, 2008-2014, none by Tijori (the 378 new cells Tijori covers
+# 0.9813. The 45 new: 44 checked by Yahoo alone, 2008-2014, none by source B (the 378 new cells source B covers
 # all agree) and 1 by Screener (SMSPHARMA 4 Oct 2013, a 9-share BSE trade at 174.85 between NSE's 168.45
 # and 165.05). Measured locally; confirm on the first manual build after the merge (TODO S276).
 BSE_SHARE_WITHIN_2PCT = 0.9813      # of filled cells a reference covers

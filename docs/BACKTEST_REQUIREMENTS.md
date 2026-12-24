@@ -234,7 +234,7 @@ Checked and fine (so they are not re-investigated):
 - Survivorship: 202 of 202 rebalances on the Nifty 500 as it stood; leavers priced (1,429
   symbols, none unpriced in the 16 Nov build).
 - Look-ahead in the score (fixed 24 Dec 2026, S309 D1): before 30 Nov 2026 a stock was scored against every name the index ever
-  listed, future members included. Members only: 20.8% a year since 2010 from 21.0%, max drawdown 34.3% from 32.8%; 128 of 202
+  listed, future members included. Members only: 20.7% a year since 2010 from 21.0%, max drawdown 34.3% from 32.8%; 128 of 202
   monthly books keep the same names, none changes by more than three. The record is not touched: it keeps its own date.
 - Look-ahead in the fill: signal at T's close, bought at T+1's close, first accrual T+2
   (`backtester.py:1248-1261`); index lists from their effective date (NSE announces about four

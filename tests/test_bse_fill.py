@@ -250,7 +250,7 @@ def test_a_reference_carrying_its_last_close_forward_is_not_a_check_of_the_day()
     priced = pd.DataFrame({"ABC": [100.0, 101.0, 102.0, 109.5, 103.0, 104.0]}, index=days)
     _f, s = verify(moved, cells, {"yahoo": carried})
     assert s["cells_with_a_reference"] == 0 and s["by_reference"]["yahoo"]["carried_forward"] == 1
-    _f, s = verify(moved, cells, {"yahoo": carried, "tijori": priced})
+    _f, s = verify(moved, cells, {"yahoo": carried, "source_b": priced})
     assert s["cells_with_a_reference"] == 1 and s["within_2pct_of_at_least_one_reference"] == 1
     # Ours barely moved: the repeat is within the tolerance anyway, and still counts as a check.
     flat = moved.assign(ABC=[100.0, 101.0, 102.0, 102.5, 103.0, 104.0])

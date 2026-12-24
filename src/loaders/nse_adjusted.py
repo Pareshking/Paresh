@@ -349,7 +349,7 @@ def _dividends(actions: pd.DataFrame) -> pd.DataFrame:
 
 
 # Rights issues (owner, 2026-10-03: rights of index stocks may be corrected).
-# Yahoo, Tijori, Screener and NSE's MarketLens adjust them; without it the
+# Yahoo, source B, Screener and NSE's MarketLens adjust them; without it the
 # ex-date's fall reads as a loss the holder did not have (M&MFIN 1:1 at Rs 50
 # on 22 Jul 2020: -33% in one session; CENTRALBK 2011, NDTV 2025, NCC 2014 --
 # the Screener audit found 74 such steps). The standard factor: the

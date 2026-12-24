@@ -32,6 +32,7 @@ import numpy as np
 import pandas as pd
 import requests
 
+from src.core import nse_web
 from src.core.config import HTTP_HEADERS
 
 BUNDLE_URL = "https://archives.nseindia.com/archives/equities/bhavcopy/pr/PR{ddmmyy}.zip"
@@ -55,7 +56,7 @@ def fetch_bundle_status(day: date, session: requests.Session | None = None,
     connection) raises requests.RequestException. Only "none" says NSE has no bundle for the day:
     the others are worth asking again (S264 C02-021)."""
     get = (session or requests).get
-    resp = get(bundle_url(day), headers=HTTP_HEADERS, timeout=timeout)
+    resp = nse_web.archive_get(bundle_url(day), get, nse_web.is_zip, headers=HTTP_HEADERS, timeout=timeout)
     if resp.status_code in (401, 403, 429):
         raise NSEBlocked(f"HTTP {resp.status_code} for {day.isoformat()}")
     if resp.status_code == 404:
@@ -266,7 +267,7 @@ def fetch_full_bhavcopy(day: date, session: requests.Session | None = None, time
 
     A refusal (401/403/429) raises NSEBlocked; a request that gets no answer raises requests.RequestException."""
     get = (session or requests).get
-    resp = get(full_bhavcopy_url(day), headers=HTTP_HEADERS, timeout=timeout)
+    resp = nse_web.archive_get(full_bhavcopy_url(day), get, nse_web.is_zip, headers=HTTP_HEADERS, timeout=timeout)
     if resp.status_code in (401, 403, 429):
         raise NSEBlocked(f"HTTP {resp.status_code} for the full bhavcopy of {day.isoformat()}")
     if resp.status_code != 200:

@@ -8,8 +8,10 @@ once NSE enforces the new origin, so every call here goes to .in first, with
 the Referer and Origin of the host it is talking to, and falls back to .com
 only when .in does not answer with data.
 
-The archives (nsearchives.nseindia.com, archives.nseindia.com) did not move
-and are not handled here.
+The archive files (nsearchives.nseindia.com, archives.nseindia.com) are still asked for on .com first:
+`archive_get` asks nsearchives.nseindia.in only when that host does not serve the file (measured 24 Dec 2026: the
+same bytes on both for the bhavcopies, index files, equity lists, F&O lots and a circular; archives.nseindia.in
+did not answer).
 
 Two more ways after a refusal (S268, owner, 4 Dec 2026: "find ways which looks like real visit", "explore one more
 such options"). From 3 Dec 16:54 UTC NSE's website answered GitHub's runners HTTP 403. When both hosts refuse a plain
@@ -25,8 +27,10 @@ the two passes a block is not known; the log lines "answered by <base> through c
 from __future__ import annotations
 
 import atexit
+import io
 import json
 import os
+import zipfile
 from urllib.parse import urlencode
 
 import requests
@@ -35,6 +39,59 @@ from src.core.http_headers import BROWSER_UA as UA
 
 WWW_HOSTS = ("https://www.nseindia.in", "https://www.nseindia.com")
 REFUSED = (401, 403, 429)
+
+
+ARCHIVE_COM_HOSTS = ("https://nsearchives.nseindia.com", "https://archives.nseindia.com")
+ARCHIVE_IN_HOST = "https://nsearchives.nseindia.in"
+
+
+def archive_urls(url: str) -> list[str]:
+    """The addresses to ask for an archive file: `url` itself, then the same path on .in. Any other host: `url` only."""
+    for host in ARCHIVE_COM_HOSTS:
+        if url.startswith(host + "/"):
+            return [url, ARCHIVE_IN_HOST + url[len(host):]]
+    return [url]
+
+
+def is_zip(body: bytes) -> bool:
+    return zipfile.is_zipfile(io.BytesIO(body))
+
+
+def has_header(column: bytes):
+    """A test for a CSV by a column name near its start."""
+    return lambda body: column in body[:300]
+
+
+def not_a_page(body: bytes) -> bool:
+    """For a CSV with no fixed heading: not empty and not a web page ("This site is not accessible in your region")."""
+    return bool(body) and not body.lstrip().startswith(b"<")
+
+
+def archive_get(url: str, get, is_file, **kwargs):
+    """The first of `archive_urls(url)` that answers 200 with a body `is_file` accepts; `get(address, **kwargs)`
+    makes each request.
+
+    When neither does, the first address's answer stands: its response, or its `requests.RequestException`. So a day
+    is "no file" (a holiday, or not published yet) only when .com itself says 404. A refusal there with a 404 on .in
+    stays a refusal and is asked again: `nse_collect` records a closed day for good.
+    """
+    first = error = None
+    for i, address in enumerate(archive_urls(url)):
+        try:
+            r = get(address, **kwargs)
+        except requests.RequestException as exc:
+            if not i:
+                error = exc
+            continue
+        if r.status_code == 200 and is_file(r.content):
+            if i:
+                print(f"NSE archive: answered by {address}", flush=True)
+            return r
+        if not i:
+            first = r
+    if error is not None:
+        raise error
+    return first
 
 
 def headers(base: str, page: str, accept: str = "application/json") -> dict[str, str]:

@@ -21,31 +21,6 @@ def test_no_endpoint_configured_is_a_clear_error(monkeypatch):
         ss.base_url()
 
 
-def test_the_repository_never_names_the_source():
-    """Owner, 2026-10-02: the source is "SS" everywhere in this public repository.
-
-    Every file git tracks, of any text type (a file with a NUL byte in its first 8 KB is binary and left out); not
-    a walk of the checkout, which read virtualenvs and local caches and missed tracked files of other suffixes
-    (S264 T04-010). The exemption for sansera_research_packet.py went with that file."""
-    import subprocess
-    from pathlib import Path
-
-    root = Path(__file__).resolve().parents[1]
-    secret = ("stock" + "scans").encode()
-    tracked = subprocess.run(["git", "ls-files", "-z"], cwd=root, capture_output=True, check=True).stdout
-    names = [n for n in tracked.decode("utf-8").split("\0") if n]
-    assert len(names) > 1000, len(names)
-    hits = []
-    for name in names:
-        path = root / name
-        if not path.is_file():
-            continue                                # deleted in the working tree, not yet committed
-        body = path.read_bytes()
-        if b"\0" not in body[:8192] and secret in body.lower():
-            hits.append(name)
-    assert hits == []
-
-
 def _rows(symbol, closes, start="2026-09-01"):
     days = pd.bdate_range(start, periods=len(closes))
     return pd.DataFrame({

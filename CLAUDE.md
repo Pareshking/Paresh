@@ -35,6 +35,9 @@ Two project skills hold these as steps (owner, 28 Nov 2026: "We must have advanc
 - NSE's files do not list a security on days NSE did not deal in it; BSE's
   bhavcopy (`scripts/bse_bhavcopy.py`) says whether it traded. Check both
   before calling a gap a halt or a download fault.
+- This repository is public, and some price sites let us use their data only if they are not named (owner, 2 Oct and
+  24 Dec 2026). Write "SS" and "source B" in code, docs, commits and pull requests; their addresses live only in GitHub
+  secrets (`SS_BASE_URL`, `SOURCE_B_BASE_URL`). `tests/test_unnamed_sources.py` fails when a name comes back (S323).
 - Anything promised in a conversation goes in `docs/TODO.md` the same day, with
   how we will know it is done.
 - A redesign removes nothing silently (owner, 28 Nov 2026: "I am talking about silent drops by you"). Each

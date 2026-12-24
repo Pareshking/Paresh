@@ -1,0 +1,146 @@
+# Everything pending, in one list (temporary, 24 Dec 2026)
+
+The user, 24 Dec: "You missed past audit findings pending and several more items, let's collect everything and update one temporary list so we
+don't miss it including anything pending from other sessions."
+
+**How to use it.** Strike a line when it is done or answered, with the PR or run. `docs/TODO.md` keeps each S-number's full row and
+`docs/HANDOVER.md` the dated checks; this page only gathers them. Delete it when every line is struck or has its own TODO row.
+
+**What was read:** TODO, HANDOVER and PENDING_DELETIONS in full; every finished TODO row for leftovers; the audits of 7, 11, 21, 24 and 28 Nov, 2 Dec
+(622 findings), 7 Dec, 17 Dec and 23 Dec (55 findings, 30 notes, and each reviewer's leads); the open points in every page document; the eight open GitHub
+issues; every scheduled task; and the newest messages of 24 other sessions. **Not read:** those sessions' older messages in full.
+
+## A. Needs the user's answer
+
+| # | Question | Suggested | Source |
+|---|---|---|---|
+| A1 | Limit any one period's score to 8, from the February 2027 book? A stock stuck at its daily limit bends everyone's score | Yes | S318, HANDOVER 13 |
+| A2 | Confirm the choices built by rule: HANDOVER items 6, 10, 11 and 12 (each reversible) | Confirm all four | HANDOVER |
+| A3 | The later selling rule (below the 200-day average or past rank 90): when to decide | June 2027, after six recorded months | S317, HANDOVER 14 |
+| A4 | Use source B as a weekly check and for long history (tested 24 Dec: fast, but BSE's close on 1 stock in 6 and no demerger adjustment)? | Yes, not as the main source; after the launch | S321 |
+| A5 | Rank on NSE's own evening file (about 19:00 IST), with Screener as the next-day check | After the outside clock's first week | S308 |
+| A6 | Rebalance check day if a holiday is announced late, for months after December | After the launch | D4 |
+| A7 | Delete or keep: `owner_cleanup`, the 16 research scripts nothing runs, app-pack versions older than 30 days on R2 | Keep, keep, keep 30 days | PENDING_DELETIONS |
+| A8 | Drop the second Total Market collector (it equals the index store on all 1,275 dates) | Yes, after the launch | S264 C11-007 |
+| A9 | A row that changes inside the frozen index history: refuse the night, or freeze the change? Today it only warns | Refuse | S264 C02-026 |
+| A10 | The saved ranking's price fingerprint is rounded (float32). Exact would stop every older saved table matching once | Leave | S264 C05-029 |
+| A11 | A holding that never had a price counts as ₹0 in the model book's value. No such holding so far | Leave, warned in the log | S264 C06-011 |
+| A12 | Hold back an index list only when it breaks NSE's own size and sum rules, not by a count of names | Yes, after the launch | S295 |
+| A13 | SS and Kaggle as backup price sources; the benchmark's 1999-2012 rows come from Kaggle, unchecked | SS yes, Kaggle only as labelled today | S167 (a), (d) |
+| A14 | The site's name in the header; another host or a custom domain (removes the badge over the phone view); index returns with dividends | One at a time, after the launch | S237 G7, G5, G8 |
+| A15 | Backtest and long price history for the two new systems: the long file holds 196 of about 470 Ultra Nano stocks and leaves out the Nifty 1000's extra 250 | Decide after the launch; needs a dated list history first | 23 Dec audit lead; S175 |
+| A16 | The caution colour: a darker amber was proposed on 20 Nov (#9E6300, readable on white); the site still uses #B54708 | Take it with the next page redesign | DASHBOARD, STOCK, PAGE_DESIGN §8 |
+| A21 | A fresh repository of the same name after the launch, the present one kept private? Editing files leaves the price sites' names in the public history and their files on the public release | Yes, in January | S323 |
+
+**Needs the user to do something**
+
+| # | What | Source |
+|---|---|---|
+| A17 | The seven SSRN papers as PDFs (links given 24 Dec) | S320 |
+| A18 | Dependabot secrets (GitHub: Settings, Secrets and variables, Dependabot); until then its PRs stay red | S209 |
+| A19 | One Streamlit log from after 2 Dec, to close the import fault | S232 |
+| A20 | Read the 24 Nov data audit, part 1 | S163 |
+
+## B. Before and at the launch (dated, someone owns each)
+
+| # | When (IST) | What | Source |
+|---|---|---|---|
+| B1 | 24 Dec 16:07 | The lead's review of rehearsal 2 | S278 |
+| B2 | 24 Dec 16:15 | Notices re-read: MILKYMIST in, INDIAGLYCO out; the warning on HINDWAREAP and MPIMANIPAL gone (issue #541) | S309 L0 |
+| B3 | 24 Dec 22:52, 25 Dec 07:40 | The outside clock's first night | S307 |
+| B4 | 25 Dec 09:10 | Does the cache change show its speed-up live | S314 |
+| B5 | by 29 Dec 12:00 | Last code merge: 2027 holidays, NSE's .in files, the research report | S137, S319, S317 |
+| B6 | 29 Dec by 18:00, checked 18:30 | Full rehearsal on the merged code; the lead checks it | S278 |
+| B7 | 30 Dec 22:35 | Signal night. **Also check:** six or more Ultra Nano stocks with no 30 Dec close would step its ranking back to 29 Dec (the limit is five). In 2026 it never happened, but 30 Oct was at exactly five: BAJAJNIV, KICL, NSIL, PILANIINVS, TVSHLTD | S278; 23 Dec audit lead, measured 24 Dec |
+| B8 | 31 Dec 08:00 | Stocks with no 30 Dec close; that night's largest score | S318 |
+| B9 | 31 Dec 22:35, checked 23:15 (30 Dec too) | Launch night, and the comparison of December's stored books | S278, S185 |
+
+## C. Being done now
+
+| # | What | Source |
+|---|---|---|
+| C1 | Source B's two files on the release renamed, once the PR of C2 is merged | S323 |
+| C2 | One PR: holidays, .in files, research report, this list | S137, S319 |
+
+## D. January 2027
+
+| # | What | Source |
+|---|---|---|
+| D1 | 1-5 Jan freeze, all systems. It also closes: December's stored books, the ⏸ and SHUKRAMED closes, the month change-over, skip 5's first month, the caption and parity of the reset rule | S278, S185, S272, S286, S160, S111, S188 (g) |
+| D2 | 1 Jan: the monthly R2 recovery audit green | A3 |
+| D3 | 2 Jan: the filled price holes re-verified (`--verify-r2`, `--rehearse-append` read 0; issue #874) | S276 |
+| D4 | 2 Jan: first month of the practice books; `momentum_health` writes its files | S303 F12 |
+| D5 | 2-3 Jan: the monthly NSE history import. Its last scheduled run failed (3 Dec); a run on 7 Dec passed (issue #781) | new |
+| D6 | 4 Jan: the NSE sector switch and SHUKRAMED checked live; a date set for Tata Motors' Q3 | S226, S227, S171 |
+| D7 | 6 Jan: delete the old Ultra Nano price file; then build "skip a fetch already done" | S198, S316 |
+| D8 | January: Portfolio's risk table shows a second year for the first time | S188 (h) |
+| D9 | Mid-Jan to mid-Feb: TMPV and TMCV, a one-off in the Dec 2025 quarter? | S171 |
+| D10 | First week: prices on time measured again, now on the outside clock (5 of 7 weekdays by 23:45 IST); the .in files on three nights, then whether .in goes first | S307, S252, S319 |
+
+## E. Later, with a date
+
+| # | When | What | Source |
+|---|---|---|---|
+| E1 | 2 Feb | Backtest speed (11-12 s live) | S220 |
+| E2 | 2 Feb | First freeze of the two rule-search practice books | S292 |
+| E3 | March 2027 | The six-monthly reset; the Nifty 1000 review against our ledger | S111, S196 |
+| E4 | June 2027 | Decide the later selling rule | S317 |
+| E5 | Dec 2027 | Review all practice books after 12 months | S144, S160 |
+
+## F. Work with no date, in the order suggested
+
+| # | What | Source |
+|---|---|---|
+| F1 | Page redesigns not started: Dashboard, Actions, Screener, stock page, Portfolio, Backtest, **and Configuration, Guide and Watchlist, which no row named**. The open points per page are in `PAGE_INVENTORY.md` §3 | S237 |
+| F2 | Stop committing data files: every page reads R2 only (step 2), and the stock page's results file joins the pack. Then page load times again | S172, S233, S304, S178 |
+| F3 | Index lists from NSE's daily files, notices as the monthly check | S197 (b) |
+| F4 | Price-audit limits by name, not by count; two gaps still unchecked (MANGLMCEM 18 Jul 2013, MPSLTD 22 Nov 2012) | S247 |
+| F5 | One rule per figure: one 52-week low, one average warm-up, one date helper; one source for who a stock is | S259, S258 |
+| F6 | Data audit, the rest: R2 operation counts, Streamlit memory, terms | S163 2 (f), section 3 |
+| F7 | Four stocks still without a sector (CMPDI, SUDEEPPHRM, INA, BUILDPRO); 275 "-0.0" cells in the results file | S189 item 6, S171 (c) |
+| F8 | Page consistency: a real cold-start time was never measured, so budgets rest on warm readings; links that keep filters | S193 A5, F, L |
+| F9 | Not yet seen at work: the index catch-up, QA's pass on a slow deploy, QA's second try at Configuration, the 8 Nov session on R2 | S246, S186, S306, S192 (c) |
+| F10 | Actions minutes and repo upkeep: no figures yet for speed and resources | S141, S212 |
+| F11 | Python 3.15 once Streamlit Cloud allows it; a separate Backtest app if memory needs it | S140, S68 |
+| F12 | Nano, Combined and Nifty 1000 replays on the one sector map were never measured | S263 |
+| F13 | Parked by the user: promoter pledges; ownership shares (his other repository has them) | S156, S159 |
+
+## G. Small leads no row held (new on this list, all low)
+
+Checked in the code on 24 Dec; none changes a rank, a price or the record. One row, S322, covers them.
+
+| # | Lead | From |
+|---|---|---|
+| G1 | On a month's last session before a weekend, the 10-month reading still shows the month before until the next session (29 Jan 2027 is the next case) | 23 Dec, U06 |
+| G2 | If NSE restated one index's close by more than a paisa, the index job would refuse the whole night, every night. Never seen | 23 Dec, U06 |
+| G3 | After an index-history freeze, a newer app pack over an older checkout could hide those sessions on Indices until the pull. Not run | 23 Dec, U11 |
+| G4 | A benchmark row from Screener is accepted from 16:00 IST, not 22:30; only a hand run could meet it | 23 Dec, U07 |
+| G5 | The stock page's corporate-action list comes from the checkout, not the pack, so it can be a pull behind | 23 Dec, U10 |
+| G6 | NSE's earnings review for Q2 FY27 is still marked "not published yet" (since 25 Nov); nothing watches for it | 23 Dec, U12 |
+| G7 | The study behind two practice books (near-high 90%, breadth) was never committed, so they cannot be checked against it | 23 Dec, U14 |
+| G8 | A memory test failed once in 13 full runs; if it recurs on CI it blocks a merge | 23 Dec, U15 |
+| G9 | NSE's symbol-change file has had a heading row since 1 Dec; we read it as one more change with no date. Harmless | 24 Dec |
+| G10 | SS once said "no prices" for three ranked stocks and is never asked again | S279 |
+| G11 | The holiday file has no years 2010-2025; the readers use the sessions themselves | S264 C02-017 |
+| G12 | Sorting framed tables by the shown text, not the stored value | S264 C07-001 |
+| G13 | Two research scripts rank over every column, not the day's members; no decision rests on them | S264 C14-023 |
+
+## H. Research not done
+
+| # | What | Why |
+|---|---|---|
+| H1 | Rules that need traded value or dated market caps | No dated history held |
+| H2 | Company results as a signal | No dated quarterly results before Sep 2023 |
+| H3 | Cost at size; the best combination on the Nifty 1000 and Ultra Nano Cap | No long list history |
+| H4 | Held but not shown: India VIX, a results date in the Screener, traded value on the stock page | PAGE_INVENTORY §2 |
+
+## I. GitHub issues that only need closing
+
+#874, #875, #876, #850, #781 and #541 close themselves once the runs above are clean. #679 (last update 6 Dec) and #811 ("nothing new to write" on a
+Saturday, not a fault) need a hand to close them.
+
+## Looked at and not pending
+
+REITs stay in the ranking (user, 22 Nov); the 7-group document plan of 25 Nov (done by #878); the RSI/Supertrend table (live, #878); the large-dividend
+events and reused tickers from the US port (S191); the one-week timer test (the outside clock replaced it); export formats and the glossary point of the 28 Nov
+site audit (S236 closed); nightly scripts on the runner's UTC date (after midnight in India that is still the session just closed).
