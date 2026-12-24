@@ -221,7 +221,7 @@ SHADOWS: dict[str, Shadow] = {
         pd.Period("2026-12", freq="M"), LEDGER_PATH.with_name("track_record_shadow_breadth_long.json"),
         breadth_rule=(0.60, 0.50)),
     # Owner, 20 Nov 2026 ("Record skip 5 as a shadow book"; TODO S160,
-    # docs/MOMENTUM_ABC_2026-11-20.md): the live configuration with the
+    # docs/archive/MOMENTUM_ABC_2026-11-20.md): the live configuration with the
     # composite read 5 sessions before the signal (run_backtest `score_skip`);
     # gates, membership and the fill stay on the signal date. In the engine
     # from 2010 it passed the study's bar by a hair (23.3% a year vs 19.3%,

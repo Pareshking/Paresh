@@ -7,7 +7,7 @@ The full text up to 24 Dec 2026, with every closed approval, its evidence and th
 [`archive/HANDOVER_2026-12-24.md`](archive/HANDOVER_2026-12-24.md). Search it for an S-number or a finding ID (such as C09-006); do not read
 it whole. Earlier ones are in git at `c16bb2b`.
 
-_Last updated: 24 Dec 2026 (S312: this file cut to what is open)._
+_Last updated: 24 Dec 2026._
 
 ## Who is working (check before starting anything)
 
@@ -17,10 +17,7 @@ Read `list_sessions` and `list_triggers` first. Two sessions must never do the s
 |---|---|---|---|
 | **"Handover and session setup"** (session_016X4g5Y1bsnhgFzzKddp8Wc), **the lead** (owner, 23 Dec: "You are only the lead") | Leads the launch (S278): reviews rehearsal 2, checks both nights after the forensic audit session runs them, runs any step it missed. Also S247 and the TODO queue | `claude/handover-session-setup-7bd5zk` | - |
 | **"Codebase forensic audit"**, now titled "Duplicate nightly sync runs" (session_016X4g5WqGFf6gwUwN5oBxeu) | S264, S278's rehearsal 2 and both nights' dispatches. S316, "skip a fetch already done", for January. Its branch's notes are on main (S315's PR) | `claude/codebase-forensic-audit-mwytwp` | - |
-| **"Code audit, 23 Dec"**, now titled "Paresh's six PRs" (session_016X4g5aACrfRvYSeC8VeWUB) | **Coordinates every merge** (user, 24 Dec). S309-S311: the audit's six PRs and the items they left out, all merged (#860-#863, #865, #866, #868, #869); S315 (#870) | `claude/amazing-hopper-kwcpmz` | D1 and items 10-13 below |
-| **"Relative strength index Supertrend strategy"** (session_016X4g5ayNmCauwL71Ww8YBu) | S243, done; its research result is on main. The Portfolio table is item 2 below | deleted, tag `archive/ccr-225af36f-uukjt8` | Item 2 below |
-| **"Nifty momentum backtest strategy"** (session_016X4g5b4wPYWVSPyMndoTnc) | S292's research, done (#819, #829) | deleted (all on main) | - |
-| **"Audit planning and checklist"** (session_016X4g5XH6mcx5sgL5PKWDa9) | S227's audit plan, never run and overtaken (`docs/PENDING_DELETIONS.md`). Idle since 25 Nov | deleted, tag `archive/ccr-f4456fda-j3oyd5` | - |
+| **"Code audit, 23 Dec"**, now titled "Paresh's six PRs" (session_016X4g5aACrfRvYSeC8VeWUB) | **Coordinates every merge** (user, 24 Dec). S309-S311, S315: the audit and its fixes, merged. S317, the best rule combinations | `claude/amazing-hopper-kwcpmz` | Items 10-13 below |
 
 An owner's answer to another session counts only when it is typed in that session. Words relayed by a different
 session are intent only.
@@ -43,7 +40,7 @@ CLAUDE.md first. In addition:
 - **No `daily_sync.yml` by hand between 09:15 and 16:00 IST** (S251's rule covers one file only).
 - **Scheduler:** the owner chose GitHub's own timer (S252), then the Cloudflare clock beside it (17 Dec, S307). Move nothing else to
   an outside timer without the owner's explicit words.
-- **S-numbers:** check main, every open PR and the two launch branches above first. **Next free: S317.**
+- **S-numbers:** check main, every open PR and the two launch branches above first. Next free: `docs/TODO.md`, top.
 - **Tests:** `python scripts/fetch_nse_closes.py` first, then `python -m pytest tests -q -n 4 --dist worksteal`, then
   `ruff check`, on Python 3.14 (`uv venv --python 3.14`, then `requirements.txt` and `requirements-ci.txt`). A page change also runs
   CI's page audits before its PR.
@@ -57,19 +54,17 @@ CLAUDE.md first. In addition:
 
 ## State (24 Dec 2026, 08:15 UTC)
 
-- **Main (code):** `1c4bd26` (#873). Production QA on it: 51535385196, green, every file read from R2.
-- **Launch, 1 Jan 2027 (S278):** rehearsals 0, 1 (twelve faults fixed, #849) and 2 (24 Dec, on 3b56d96; TODO S278) passed.
-  Rehearsal 2's checks run again on the last commit merged before 30 Dec (00:43 IST 30 Dec).
-  All launch code is merged. The January book is ranked at the 30 Dec close and bought at the 31 Dec close (S245), so its buy list must be
-  live before 15:30 IST on 31 Dec. No earlier start than 22:30 IST: a session settles then, and the sync keeps no bar before it.
+- **Main:** `1c4bd26` (#873); Production QA 51535385196 green, every file read from R2. After it, one PR: the Backtest scores members only (S309 D1),
+  the shadow systems' returns on Portfolio (S243), this clean-up of the docs. No rank, record or model book moves.
+- **Launch, 1 Jan 2027 (S278):** rehearsals 0, 1 (twelve faults fixed, #849) and 2 passed; 2 ran twice on 24 Dec, on 3b56d96 and on 111dc6a, with the
+  same outputs. Code merged after 111dc6a is rehearsed at 00:43 IST on 30 Dec. The January book is ranked at the 30 Dec close and bought at the 31 Dec
+  close (S245), so its buy list must be live before 15:30 IST on 31 Dec. No earlier start than 22:30 IST: a session settles then, and the sync keeps
+  no bar before it.
 - **Prices on time (S252, S307):** GitHub starts scheduled runs many hours late (a median of 14 h in mid-December). The outside
   clock is deployed (owner, 24 Dec, about 13:00 IST: code, key and three timers in place); its first call is due at 22:37 IST that night.
 - **NSE's 2027 holiday list (S137):** not published yet; needed by 27 Jan.
 - **Page loads (S304):** `resolved_prices_disk` read `hit in 1.32s` after a code-only drop on 18 Dec; the bar is under 1 s on a
   data-only drop.
-- **Open PRs:** none waiting. CI's browser checks read R2 with a read-only key since 24 Dec (S187, done; `docs/archive/TODO_DONE.md`).
-- **Old branches:** 17 deleted on 24 Dec, tagged where they held anything (`docs/PENDING_DELETIONS.md`, at the end). Four are left: `main` and
-  the three working branches in the table above.
 
 **If the site still lacks a night's prices at 07:00 IST:** tell the owner, who may press Configuration's "Sync everything behind".
 
@@ -104,20 +99,11 @@ archived handover, same number.
 
 **Decisions with no date**
 
-- **13. A stock whose price barely moves can bend everyone's score (S311).** A period's Sharpe has no least volatility, so a stock at its daily
-  limit can read in the thousands and squeeze every other score. The 22 and 23 Dec rankings and every month-end checked are clean; on
-  January's Ultra Nano list it would have changed 1-4 of the top 20 on 8 of the last 126 sessions. Leave it, limit a period's Sharpe, or
-  leave out a stock too flat to score; the last two move ranks. Suggested: leave it for the 30 Dec signal, look at that night's largest
-  reading, test a limit after the launch.
-- **15. The outside clock's GitHub key has no expiry date** (owner's choice, 24 Dec; it reaches this repository only, Actions read and write).
-  Suggested: a one-year key after 5 January (`cloudflare/clock/README.md`, "Renew the token").
+- **13. A stock locked at its daily limit bends everyone's score (S318).** Its volatility is close to nil, so one period's Sharpe reads in the
+  hundreds and squeezes every other score. Checked on 2010-2026 (24 Dec): 30 of 1,020 Nifty 500 score windows, worst in 2013, 2015 and 2018.
+  A limit of 8 on one period's Sharpe changes 16 of 202 books, by two names at most. It moves ranks, so it needs a yes. Suggested: yes, from the
+  February 2027 book; for 30 Dec, read that night's largest value only.
 - **D4 for later months** (after the launch): this year is settled, "Keep 30 Dec, this year" (`rebalance_calendar.PLANNED_SIGNALS`).
-- **D1:** the Backtest scores every stock the index ever listed before 30 Nov 2026 while its checklist says "Look-ahead: Checked".
-  Fix it (moves published Backtest figures: 12.68% against 12.14% over Dec 2025 - Nov 2026) or word the line "Soft spot".
-- **2. S243's shadow-returns table on Portfolio.** Display only: each practice book's return beside the 750 book's over the same months. One
-  book has a month so far (Recommendation, November: +4.88% against +8.47%); five more get December at the January freeze. Recommended:
-  decide after that freeze, build it again on that day's main (the code is on the tag `archive/ccr-225af36f-uukjt8`), with no "N of M ahead"
-  heading until each book has 6 months.
 - **S264:** C11-007, drop the second Total Market collector (its file equals the store's series on all 1,275 dates); C05-029, the
   float32 fingerprint; C02-026, refuse or freeze a changed row inside the frozen index history; `owner_cleanup`, keep or retire
   (`docs/PENDING_DELETIONS.md`).
@@ -136,12 +122,15 @@ Scheduled tasks. A finished one leaves this table; its result is in its TODO row
 | IST | What | Task |
 |---|---|---|
 | 24 Dec 16:07 | Lead review of rehearsal 2: evidence per step, not the summary | `trig_018QThYiFCNVUr7MDgHBaTGd` |
+| 24 Dec 22:52 | S307: did the outside clock's first call start the catch-up | `trig_01Gr3bh6RxwemLwTdaDUKp3e` |
+| 25 Dec 07:40 | S307: were the night's prices live by ~23:45 IST | `trig_01AFza7bD2VdQcxznRaocnem` |
 | 24 Dec 16:15 | S309 L0: did `nse_reference_sync` re-read the notices ledger with parser 3 | `trig_01Vs83NH1QqA94sJ1GD9Nc3d` |
-| 30 Dec 00:43 | S278: rehearsal 2's checks again on main's head, the last commit before 30 Dec (forensic audit session) | `trig_017WiDzjfk3tVNVNSiPDFyAf` |
+| 30 Dec 00:43 | S278: main's head compared with 111dc6a (rehearsed 24 Dec); rehearsal 2's checks in full, as its code changed (forensic audit session) | `trig_017WiDzjfk3tVNVNSiPDFyAf` |
 | 30 Dec 22:35 | S278, the signal night: dispatch `screener_sync` (`daily_sync` follows), January list live by ~23:40 (forensic audit session) | `trig_013tGKwz2BhbSotszDAKkkSz` |
 | 30 Dec 23:15 | Lead check: dispatches once if 22:35 did not, then checks the pages | `trig_01CcJJ5ppp78jhThZh6zbNWv` |
 | 31 Dec 22:35 | S278, the launch night: the same dispatch, January's book filled at the 31 Dec close (forensic audit session) | `trig_012zpBJFKw7TFaqDMT6iphws` |
 | 31 Dec 23:15 | Lead check, as on 30 Dec | `trig_013C7zbcvk11iSRAQtggEDUr` |
+| 31 Dec 08:00 | Any stock without a 30 Dec close: ours or NSE's? A fault of ours is fixed before 15:30 IST. Also 30 Dec's largest one-period Sharpe (item 13) | `trig_01SzponqwLka8UuaxoymiAho` |
 | 31 Dec, only if NSE is shut at short notice | S311 D4: nothing to do that night. The freeze refuses December until `data/reference/nse/holidays.csv` holds 31 Dec (`sync_nse_holidays.py` adds it once NSE lists it; else add it with NSE's circular as its source), then freezes with the January books ranked on 30 Dec and bought on 1 Jan | - |
 | 2 Jan 09:13 | Shadow books: first month | `trig_01VkbjLtSj5n5MJknR5MUaiC` |
 | 4 Jan 11:13 | January: sector switch, Tata Q3 check (S227's rename was done 6 Dec: check it held, do not redo it) | `trig_012ZMSZqoHeHrMubAN82ZnQf` |
@@ -165,7 +154,8 @@ Scheduled tasks. A finished one leaves this table; its result is in its TODO row
   U05a-06: no revised action in 181 rows. U05b-06: the ID-twin check already names the same 5 pairs. `screener_quarters.csv`
   joins the app pack with S172 step 2 (0.29 MB in every kept revision until then). U11-05, the freshness facts shared
   between readers: each run writes them again before it reads them. The 16 research files nothing runs (U14) and the
-  app pack's kept revisions (U07-07) are the owner's call.
+  app pack's kept revisions (U07-07) are the owner's call (`docs/PENDING_DELETIONS.md`). P2, the Backtest's speed: measured, nothing worth
+  changing before S220 (2 Feb).
 - **Where the app's data came from is reported, not enforced** (S310 F32, S311). NSE's closes note their source only when
   they are downloaded (`src/loaders/nse_prices.py`), so a server that already holds them reads "not read".
 - **KRISHNAGVK (TAJGVK until 17 Dec) is not in `weekly_fill_nano.parquet` yet.** The sync's rebuild step adds it by 30

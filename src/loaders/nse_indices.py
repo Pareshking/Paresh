@@ -11,7 +11,7 @@ every index it calculates: open, high, low, close, points change, volume, turnov
 P/E, P/B and dividend yield. The archive starts on 21 Feb 2012 (30 indices) and had
 169 indices on 20 Nov 2026. Earlier dates return an HTML page, not a CSV.
 
-Facts the parser relies on (docs/INDICES_RESEARCH_DATA_2026-11-21.md, section 0):
+Facts the parser relies on (docs/archive/INDICES_RESEARCH_DATA_2026-11-21.md, section 0):
 `-` means no value; decimals may lack a leading zero (".82"); one date per file,
 usually DD-MM-YYYY but sometimes DD/MM/YYYY or month-first (see _session_dates). Each index enters the archive at its launch, so this store holds
 live history only, never NSE's back-calculated years (a known bias in strategy

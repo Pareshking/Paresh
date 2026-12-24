@@ -176,7 +176,7 @@ render_sector_view 789-812; requirements `Order:` line SECTORS_REQUIREMENTS.md:1
 picker → Sectors (h1, lede, toc) → Which sectors lead → Broad or narrow → NSE's sector indices → Month by month →
 Sector leadership map → Inside each sector → Stocks in a sector → foot + data-quality footer.
 
-RRG: the RRG page was removed on 21 Nov 2026 (S169, #587; `docs/RRG_REQUIREMENTS.md` "Superseded"). Its job,
+RRG: the RRG page was removed on 21 Nov 2026 (S169, #587; `docs/archive/RRG_REQUIREMENTS.md` "Superseded"). Its job,
 rotation, is now the **Sector leadership map** (S5 below). There is no RRG code in the three views.
 
 | # | Section (as shown) | Anchor | What it shows | Data, from where | Code | State vs S237 |

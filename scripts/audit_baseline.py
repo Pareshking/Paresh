@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Frozen outputs for the repository audit (docs/AUDIT_PLAN.md, Block 0).
+"""Frozen outputs for the repository audit (docs/archive/AUDIT_PLAN.md, Block 0).
 
 A speed or memory fix must not change a number. This script pins the inputs
 the ranking is built from, recomputes the outputs with the production code,

@@ -1,7 +1,7 @@
 """One Back press per step on paresh.streamlit.app (S236 F16).
 
 On Streamlit Community Cloud the app runs in a frame (/~/+/...) inside the paresh.streamlit.app page, the
-host. Measured on the live site on 14 Dec 2026 (docs/SITE_AUDIT_2026-11-28.md, F16):
+host. Measured on the live site on 14 Dec 2026 (docs/archive/SITE_AUDIT_2026-11-28.md, F16):
 
 - The host answers every SET_QUERY_PARAM message from the app with history.pushState, even when the
   address does not change. It never listens for Back (popstate), so each of those entries is dead: Back

@@ -88,6 +88,9 @@ def engine_kwargs(s: dict) -> dict:
                 score_skip=int(s.get("score_skip") or 0),
                 # The record's fill day applied throughout, as the reset is (S245, owner 1 Dec 2026).
                 fill_rule_from=rebalance_calendar.THROUGHOUT,
+                # Scored among the day's members at every signal, not from the record's 30 Nov 2026: before it the
+                # score's field held stocks that joined the index years later (audit D1; user, 24 Dec 2026).
+                members_only_scoring_from=rebalance_calendar.THROUGHOUT,
                 **rebalance_rule_kwargs(s["rule"], s.get("hold_cap")))
 
 
@@ -1064,7 +1067,8 @@ def section_trust(f: dict) -> list:
                          f"{pit} of {pit + cur} rebalances picked from the {h['name']} as it stood that day, leavers included.",
          "Checked" if not cur else "Soft spot"),
         ("Look-ahead", "Ranked on the month’s second-last close, bought at its last close; the first day the book "
-                       "earns is the next month’s first session. Index lists are used from their effective date (NSE announces them about four weeks ahead).",
+                       "earns is the next month’s first session. Index lists are used from their effective date (NSE announces them about four weeks "
+                       "ahead), and a stock is scored only against that date’s members.",
          "Checked"),
         ("Stocks that stopped trading", "Valued at their last price. " + stale_txt, "Checked"),
         ("Cash", short_txt, "Checked"),

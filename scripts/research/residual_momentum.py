@@ -1,4 +1,4 @@
-"""(Owner, 20 Nov 2026; read-only research, TODO S160; docs/MOMENTUM_ABC_2026-11-20.md.)
+"""(Owner, 20 Nov 2026; read-only research, TODO S160; docs/archive/MOMENTUM_ABC_2026-11-20.md.)
 Residual momentum vs total-return momentum vs the site's composite, Nifty 500 PIT, 2010-2026.
 
 Usage: RESMOM_FF=<iima csv> RESMOM_OUT=<dir> python scripts/research/residual_momentum.py [24|36]

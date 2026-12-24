@@ -113,7 +113,7 @@ the dropped names are mostly the weaker ones). Measured on the 2026 month ends,
   prices on every overlapping day). Yahoo files a renamed stock's whole past under
   its new ticker.
 - **Merged away:** `CIGNITITEC`, `GSPL`, `GUJGASLTD`, `JBCHEPHARM` have nothing on Yahoo,
-  but NSE's own record has all four (see `docs/NSE_PRICE_BASIS.md`), so none is unpriceable now.
+  but NSE's own record has all four (see `docs/archive/NSE_PRICE_BASIS.md`), so none is unpriceable now.
 - **Sector cap:** a former member has no NSE industry on file, so its TradingView
   industry is mapped to the NSE industry most current members with that
   TradingView industry carry (82% correct leave-one-out on the 750).

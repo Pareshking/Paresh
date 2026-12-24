@@ -1352,19 +1352,79 @@ def section_systems(p: Page) -> list:
     gone = [(n, sub) for n, sub, *_ in p.systems[1:-1] if sub.startswith(ENDED)]
     gone_line = "".join(f"{n} {sub}: its figures run to then, a shorter window than the others'. " for n, sub in gone)
     dash = mw.column_note(f"Since {common}", f"{mw.SYSTEM_TOO_YOUNG} ({_and(young)})") if young else ""
-    from src.engine.track_record import SHADOWS
-    shadows = ", ".join(f"{b.name.replace(' (shadow)', '')} (from {b.inception.strftime('%b %Y')})" for b in SHADOWS.values())
+    shadow, waiting = _shadows()
     return pf_sec([pf_head("pf-sys", f"{_NUMBER_WORDS.get(total, str(total)).capitalize()} systems, side by side",
                        "compared over the same window"),
                  f'<div class="dh-scroll"><table class="dh-tab dh-tab-s pf-sys"><thead><tr><th scope="col">System</th><th scope="col" class="dh-num">{_fmt.month_tile(p.as_of)}</th>'
                  f'<th scope="col" class="dh-num">Since {e(common)}, all {word}</th><th scope="col" class="dh-num">Since it started</th><th scope="col">Started</th>'
                  f'</tr></thead><tbody>{rows}</tbody></table></div>',
                  f'<p class="dh-note">{e(window_line(common, [r[0] for r in p.systems[1:-1] if r[3] is not None and (r[0], r[1]) not in gone]))}'
-                 + (f'{e(dash)} ' if dash else '') + e(gone_line) + e(unread_line) +
-                 f'<b>Shadow systems</b>, recorded but not traded: {e(shadows)}.</p>'])
+                 + (f'{e(dash)} ' if dash else '') + e(gone_line) + e(unread_line) + '</p>',
+                 shadow_table(shadow, waiting)])
+
+
+def shadow_rows(live: dict, ledgers: dict) -> tuple[list[tuple], list[str]]:
+    """Each shadow book with a frozen month, against the Nifty 750 record over the same months (S243; user, 24 Dec
+    2026: "Add a table of practice-book returns to Portfolio approved"; PORTFOLIO_REQUIREMENTS 17).
+
+    `live`: the 750 record's {month: % return}; `ledgers`: {Shadow: its ledger}. A row: (name, how it differs, months,
+    first month, its return %, the 750 book's over those months %, the lead in points). A month with no figure on either
+    side leaves that figure blank, never compounded round (portfolio_report.chain). Second: the shadows with no month
+    yet, each with its first."""
+    rows, waiting = [], []
+    for book, led in ledgers.items():
+        name = book.name.replace(" (shadow)", "")
+        # The breadth book's own return is its overlay's: the engine's month is before the cash it holds (TRACK_RECORD.md).
+        got = {pd.Period(k, "M"): (v.get("overlay") or {}).get("strategy") if book.breadth_rule else v.get("strategy")
+               for k, v in (led.get("months") or {}).items()}
+        if not got:
+            waiting.append(f"{name} (from {book.inception.strftime('%b %Y')})")
+            continue
+        mine = pr.chain(None if v is None else float(v) * 100 for v in got.values())
+        theirs = pr.chain(live.get(m) for m in got)
+        rows.append((name, book.note, len(got), min(got).strftime("%b %Y"), mine, theirs,
+                     None if mine is None or theirs is None else mine - theirs))
+    return rows, waiting
+
+
+def _shadows() -> tuple[list[tuple], list[str]]:
+    from src.engine.track_record import LEDGER_PATH, SHADOWS, load_ledger
+
+    def read(path, start=None) -> dict:
+        try:
+            return load_ledger(path, start)
+        except (ValueError, OSError):
+            return {}
+
+    live = {pd.Period(k, "M"): float(v["strategy"]) * 100 for k, v in (read(LEDGER_PATH).get("months") or {}).items()
+            if v.get("strategy") is not None}
+    return shadow_rows(live, {b: read(b.ledger_path, b.inception) for b in SHADOWS.values()})
+
+
+def shadow_table(rows: list[tuple], waiting: list[str]) -> str:
+    """The shadow books: a table of those with a frozen month, and one line naming the rest. No count of how many are
+    ahead: a book with a few months says nothing yet (S243's recommendation, approved with the table)."""
+    head = '<h3 class="dh-h3">Shadow systems, recorded but not traded</h3>'
+    if not rows:
+        return f'{head}<p class="dh-note">None has a finished month yet: {e(", ".join(waiting))}.</p>'
+    body = "".join(
+        f'<tr><th scope="row">{e(name)}<span class="dh-sub">{k} month{"" if k == 1 else "s"}, from {e(first)}: {e(note)}</span></th>'
+        f'<td class="dh-num {tone(mine)}">{_fmt.pct(mine, fraction=False)}</td><td class="dh-num {tone(live)}">{_fmt.pct(live, fraction=False)}</td>'
+        f'<td class="dh-num {tone(lead)}">{_fmt.pts(lead, fraction=False)}</td></tr>'
+        for name, note, k, first, mine, live, lead in rows)
+    rest = f'<p class="dh-note">No finished month yet: {e(", ".join(waiting))}.</p>' if waiting else ""
+    return (f'{head}<div class="dh-scroll"><table class="dh-tab dh-tab-s pf-shadow"><thead><tr><th scope="col">Shadow system</th>'
+            '<th scope="col" class="dh-num">Since it started</th><th scope="col" class="dh-num">Nifty 750 book, same months</th>'
+            f'<th scope="col" class="dh-num">Lead</th></tr></thead><tbody>{body}</tbody></table></div>'
+            '<p class="dh-note">Each follows the Nifty 750 book’s list with other rules, on paper only. Finished months only. '
+            f'A few months cannot tell a better rule from luck.</p>{rest}')
 
 
 PF_CSS = """
+.dh-tab.pf-shadow{width:auto}.pf-shadow th,.pf-shadow td{padding-right:22px}
+.pf-shadow thead th{vertical-align:bottom}.pf-shadow thead th.dh-num{white-space:normal;min-width:10ch;max-width:15ch}
+.pf-shadow th[scope=row]{white-space:normal;min-width:17ch;max-width:60ch}
+.pf-shadow th[scope=row] .dh-sub{display:block;white-space:normal;font-weight:400}
 .pf-head{padding:18px 0 14px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid var(--c-rule)}
 .dh .pf-title{margin:0!important;padding:0!important;font-family:var(--font-serif)!important;font-weight:400!important;font-size:var(--fs-44)!important;line-height:1.1!important;max-width:36ch}
 .pf-kick{margin:0;font-size:var(--fs-12);font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--c-muted)}

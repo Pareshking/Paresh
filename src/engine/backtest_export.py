@@ -252,7 +252,8 @@ def rules_table(spec: RunSpec, trades: pd.DataFrame) -> pd.DataFrame:
         "On the value known at T" if spec.liquidity_floor_cr else "Switched off for this run")
     add("Entry rules", "5. Rank", "Composite momentum score, best first",
         ("Z-scored Sharpe ratios" if spec.score_method == "sharpe" else "Z-scored plain returns")
-        + f" over {', '.join(str(m) + 'M' for m in horizons)} blended with weights {weights_txt}")
+        + f" over {', '.join(str(m) + 'M' for m in horizons)} blended with weights {weights_txt}"
+        + (", each stock scored against that date's index members only" if pit else ""))
     if spec.score_skip:
         add("Entry rules", "Score read early", f"{spec.score_skip} sessions before T",
             "The filters, the membership and the fill stay on T")

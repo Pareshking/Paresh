@@ -289,7 +289,7 @@ def test_r2_publisher_performs_post_publication_readback(monkeypatch, tmp_path):
 
     # Exactly one read-back of the payload, and it happens inside put_file -
     # before the manifest and the current pointer are written, so a byte-wrong
-    # upload never gets a pointer (docs/CALL_AND_STORAGE_AUDIT.md, C4).
+    # upload never gets a pointer (docs/archive/CALL_AND_STORAGE_AUDIT.md, C4).
     assert len(archive.verify_calls) == 1
     assert any("/revisions/" in key for key, _ in archive.verify_calls)
 

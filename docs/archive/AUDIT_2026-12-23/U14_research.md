@@ -150,7 +150,7 @@ that records its arguments. The per-call arguments (prices, membership, sector m
 | skip5 | score_skip_engine.run(skip=5) (`record_kwargs(score_skip=5)`) | **identical** |
 | loose_exit / skip5 (round 5 checks) | loose_exit_checks six-monthly rule | identical except `hold_cap_from` (None against 2026-11-30) |
 | recommendation (D) | regime_sweep (12 Oct) and S292 D | differs on the hold rule. Known and recorded: TRACK_RECORD.md §13 ("D in name only"; re-run 18.94% against 19.07% after tax) |
-| high90, breadth_long | the 19 Nov risk-overlay study | **not checkable**: its code was in a session scratchpad and was never committed (docs/RISK_OVERLAYS_2026-11-19.md:6; track_record.py:179 "scratchpad overlays.apply") |
+| high90, breadth_long | the 19 Nov risk-overlay study | **not checkable**: its code was in a session scratchpad and was never committed (docs/archive/RISK_OVERLAYS_2026-11-19.md:6; track_record.py:179 "scratchpad overlays.apply") |
 
 The only difference, `hold_cap_from`, has no effect on these books. The freeze replays a shadow from its own
 inception (`update_track_record.py` passes `backtest_months=months_to_cover(as_of, start)`, not a stateful history

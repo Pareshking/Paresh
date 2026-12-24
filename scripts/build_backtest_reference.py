@@ -62,7 +62,8 @@ def _run(close: pd.DataFrame, key: str, bench: pd.Series, start: pd.Period, rule
         sector_before=bp.industry_history(frame.columns, bp.index_file_industries()),   # as the page (S264 C10-047)
         _benchmark_close=bench, backtest_months=(end - start).n + 1, _membership=membership,
         stateful_history=True, history_start=start.start_time, _actions=[],
-        fill_rule_from=rebalance_calendar.THROUGHOUT, **rule)   # the page's own fill day (S245)
+        fill_rule_from=rebalance_calendar.THROUGHOUT,   # the page's own fill day (S245)
+        members_only_scoring_from=rebalance_calendar.THROUGHOUT, **rule)   # and its field (audit D1)
 
 
 def _industries(columns) -> dict[str, str]:
@@ -138,6 +139,7 @@ def build(close: pd.DataFrame) -> dict:
     upto = close.loc[:close.index[close.index >= month.start_time][0]]
     res, (pre, post) = after_tax.run(upto, n500, bp.DEFAULT_INDEX, bp.DEFAULT_START.start_time, LIVE_RULE,
                                      fill_rule_from=rebalance_calendar.THROUGHOUT,   # the backtest's own fill day (S245)
+                                     members_only_scoring_from=rebalance_calendar.THROUGHOUT,   # and field (audit D1)
                                      cfg=CFG, sector_map=_industries)   # industries capped as the page does
     eq = _curve(res)
     yrs = bp.calendar_years(eq)

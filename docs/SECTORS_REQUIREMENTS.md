@@ -95,7 +95,7 @@ Numbered P1-P3 until built, so the requirements check does not read them yet; ea
 Mock-up: sectors_v2.html, with the owner's 13 decisions (v1 was the proposal; both deleted 24 Dec 2026 (S312), in git at c16bb2b) (desktop and phone, light and dark; real figures, closes of 20 Nov 2026).
 Figures: `scripts/sectors_mockup_figures.py`, run on the ranking table and the Screener price store (the release
 files `rankings.parquet` and `screener_prices.parquet`; the app reads the same from R2) and the app's committed
-copy of NSE's daily index files. The map, to be read first: `docs/SECTORS_INDEX_MAP_PROPOSAL.md`.
+copy of NSE's daily index files. The map, to be read first: `docs/archive/SECTORS_INDEX_MAP_PROPOSAL.md`.
 
 The owner's frame (21 Nov 2026): NSE's sector indices move here from Indices (S170); themes, strategy and broad
 indices stay on Indices; Breadth, Sectors and Indices are not merged; RRG is gone and Sectors carries industry
@@ -217,7 +217,7 @@ Next: mock-up v2 with items 10 and 12, shown to the owner before the build. **Do
 
 ## Decisions for the owner (as proposed)
 
-- **A. The sector ↔ index map.** Recommended: approve `SECTORS_INDEX_MAP_PROPOSAL.md` with its questions MQ1-MQ7 as
+- **A. The sector ↔ index map.** Recommended: approve `archive/SECTORS_INDEX_MAP_PROPOSAL.md` with its questions MQ1-MQ7 as
   recommended there (16 headline indices; 18 if MQ4 is yes). Against: wait for NSE's methodology documents, which
   this machine cannot reach, so each match could be checked on constituents rather than on names.
 - **B. "Sector" or "industry".** Recommended: "sector", NSE's own word for these 22 groups, the page's name, and the

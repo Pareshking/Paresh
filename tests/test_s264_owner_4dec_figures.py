@@ -108,13 +108,36 @@ def test_january_2027_has_a_fingerprint_of_its_own_and_no_earlier_month_moves():
     assert fp({k: v for k, v in cfg.items() if k != "gap_returns_from"}, "2027-01") == "838b028c72a0"
 
 
-def test_after_tax_takes_the_callers_fill_rule_over_the_records():
+def test_after_tax_takes_the_callers_fill_rule_over_the_records(monkeypatch):
     """The research scripts pass the record's settings and a fill rule of their own: with the record's
-    settings carrying one, both reached run_backtest ("got multiple values")."""
-    src = inspect.getsource(__import__("src.engine.after_tax", fromlist=["run"]).run)
-    assert '**({} if fill_rule_from is None else {"fill_rule_from": fill_rule_from})}' in src
-    call = src.split("res = fn(", 1)[1].split(")\n", 1)[0]
-    assert "fill_rule_from" not in call
+    settings carrying one, both reached run_backtest ("got multiple values"). The scoring field (S309 D1) the same way."""
+    import src.engine.backtester as bt
+    from src.engine import after_tax
+
+    class Stop(Exception):
+        pass
+
+    seen = {}
+
+    def fake(_hash, _frame, **kwargs):
+        seen.update(kwargs)
+        raise Stop
+
+    monkeypatch.setattr(bt, "run_backtest", fake)
+    monkeypatch.setattr(after_tax.iu, "index_history", lambda key: {})
+    monkeypatch.setattr(after_tax.iu, "ever_members", lambda membership: {"A"})
+    close = pd.DataFrame({"A": [1.0, 2.0]}, index=pd.to_datetime(["2026-01-01", "2026-02-02"]))
+    settings = {"cost_bps": 30.0, "fill_rule_from": "record", "members_only_scoring_from": "record"}
+
+    def call(**own):
+        seen.clear()
+        with pytest.raises(Stop):
+            after_tax.run(close, close["A"], "x", "2026-01-01", {}, settings=settings, sector_map=lambda c: {}, **own)
+        return seen["fill_rule_from"], seen["members_only_scoring_from"]
+
+    assert call() == ("record", "record")
+    assert call(fill_rule_from="mine") == ("mine", "record")
+    assert call(members_only_scoring_from="mine") == ("record", "mine")
 
 
 # C10-037 (b) (owner, 4 Dec 2026: "move the factor to notes.json", the weekly-fill file byte-identical).

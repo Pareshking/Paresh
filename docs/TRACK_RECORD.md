@@ -74,7 +74,7 @@ the calendar month changes. It remains visible until the scheduled updater
 freezes it. Existing frozen months remain immutable during normal runs; drift
 is diagnostic and a history rebuild must be deliberate and recorded.
 
-See [`track_record_portfolio_architecture.md`](track_record_portfolio_architecture.md)
+See [`archive/track_record_portfolio_architecture.md`](archive/track_record_portfolio_architecture.md)
 for exact invariants and required cross-view reconciliation tests.
 
 ---
@@ -123,7 +123,7 @@ vintage. Treat the block as a careful reconstruction, not as a record frozen as
 each month closed.
 
 Two further rebuilds on 2026-10-01 moved the price basis to NSE as published and
-then to Screener-primary (`docs/NSE_PRICE_BASIS.md`). **The fourth, for the owner's
+then to Screener-primary (`docs/archive/NSE_PRICE_BASIS.md`). **The fourth, for the owner's
 decision of 2026-10-02, made the 5% stock and 40% industry caps hard** (config
 `4cc739e503d7`): previously the replay passed no sector map and no industry cap
 bound at all. Jan–Sep moved by −1.77 to +1.96 pp; cumulative +46.57% → +44.40%.
@@ -490,7 +490,7 @@ so its index month includes 1 Sep).
 
 ## 10. Two more shadow records: the overlay-study leads
 
-Owner, 19 Nov 2026 ("Both, separately"; TODO S144; `docs/RISK_OVERLAYS_2026-11-19.md`).
+Owner, 19 Nov 2026 ("Both, separately"; TODO S144; `docs/archive/RISK_OVERLAYS_2026-11-19.md`).
 Neither passed the study's fixed bar; both are recorded forward so they are judged on
 months nobody could tune them on. Same machinery as section 9 (`SHADOWS` in
 `src/engine/track_record.py`), never traded, the live records and the Recommendation
@@ -517,7 +517,7 @@ engine -2.69%, breadth 43.1% on 30 Sep so 50% invested, overlay -1.20%.
 ## 11. Shadow record: Skip 5 days
 
 Owner, 20 Nov 2026 ("Record skip 5 as a shadow book"; TODO S160;
-`docs/MOMENTUM_ABC_2026-11-20.md`). Same machinery as sections 9 and 10, never traded,
+`docs/archive/MOMENTUM_ABC_2026-11-20.md`). Same machinery as sections 9 and 10, never traded,
 the live records and the other shadows untouched.
 
 | | Skip 5 days |
@@ -536,7 +536,7 @@ and 7 did not clear the bar, and 2025-26 showed no gain. Review after 12 months 
 2027): a year cannot prove it; the review asks whether it keeps up with the live record
 and trails it in no more than about half the months.
 
-Expectation after the 21 Nov universe tests (`docs/MOMENTUM_ABC_2026-11-20.md`): about +1 pp
+Expectation after the 21 Nov universe tests (`docs/archive/MOMENTUM_ABC_2026-11-20.md`): about +1 pp
 a year over the live record, not +4: on random Nifty 500 universes skip 5 led in 92% of
 draws by a median 1.6 pp, and the full list's gap was luckier than every draw; no size
 segment showed it.

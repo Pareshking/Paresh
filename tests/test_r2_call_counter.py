@@ -1,7 +1,7 @@
 """The R2 adapter's call counter: off by default, and it changes no call.
 
 The counter exists so a later audit can count R2 operations without guessing
-(docs/CALL_AND_STORAGE_AUDIT.md). Nothing in the repository sets R2_CALL_LOG,
+(docs/archive/CALL_AND_STORAGE_AUDIT.md). Nothing in the repository sets R2_CALL_LOG,
 so these tests also pin that the default is silence.
 """
 
