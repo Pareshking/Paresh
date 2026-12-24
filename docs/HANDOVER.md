@@ -133,8 +133,8 @@ Scheduled tasks. A finished one leaves this table; its result is in its TODO row
 | 24 Dec 22:52 | S307: did the outside clock's first call start the catch-up | `trig_01Gr3bh6RxwemLwTdaDUKp3e` |
 | 25 Dec 07:40 | S307: were the night's prices live by ~23:45 IST | `trig_01AFza7bD2VdQcxznRaocnem` |
 | 24 Dec 16:15 | S309 L0: did `nse_reference_sync` re-read the notices ledger with parser 3 | `trig_01Vs83NH1QqA94sJ1GD9Nc3d` |
-| 29 Dec by 18:00 | S278: rehearsal 2's full set on main's head after #878 (forensic audit session). If it passes and no code merges after it, the 00:43 run only confirms | `trig_01Q3wxtPmH4cV89wyo5ajd5D` |
-| 30 Dec 00:43 | S278: main's head compared with 111dc6a (rehearsed 24 Dec); rehearsal 2's checks in full, as its code changed (forensic audit session) | `trig_017WiDzjfk3tVNVNSiPDFyAf` |
+| 29 Dec by 18:00 | S278: rehearsal 2's full set on main's head with #880, NSE's Total Market file both lagging and following the 11 Dec notice (forensic audit session). If it passes and no code merges after it, the 00:43 run only confirms | `trig_01Q3wxtPmH4cV89wyo5ajd5D` |
+| 30 Dec 00:43 | S278: main's head compared with the 29 Dec run's commit: the suite only if no code merged after it, else the full set again (forensic audit session) | `trig_017WiDzjfk3tVNVNSiPDFyAf` |
 | 30 Dec 22:35 | S278, the signal night: dispatch `screener_sync` (`daily_sync` follows), January list live by ~23:40; read whether NSE's Total Market file still lists INDIAGLYCO (out from 31 Dec, `ind_prs11122026.pdf`) and whether the 1000's pages show it priced (forensic audit session) | `trig_013tGKwz2BhbSotszDAKkkSz` |
 | 30 Dec 23:15 | Lead check: dispatches once if 22:35 did not, then checks the pages | `trig_01CcJJ5ppp78jhThZh6zbNWv` |
 | 31 Dec 22:35 | S278, the launch night: the same dispatch, January's book filled at the 31 Dec close (forensic audit session) | `trig_012zpBJFKw7TFaqDMT6iphws` |
