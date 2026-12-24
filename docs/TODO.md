@@ -102,7 +102,6 @@ Measurements and reasons: `docs/archive/MEMORY_AUDIT_2026-10-08.md`.
 | S321 | Source B as a faster or second price source (user, 24 Dec 2026: "test it and share results ... price comparison with screener") | Speed, coverage and agreement with NSE measured beside Screener's; the user decides its use | [~] 24 Dec: tested ([report](archive/S321_SOURCE_B_2026-12-24.md)). 3 min against 52, but BSE's close on 1 stock in 6 and no demerger adjustment: a second check, not the main source. The 52 min go with S308. Left: the user's decision |
 | S322 | The small leads the audits passed on and no row held (user, 24 Dec 2026: "You missed past audit findings pending") | Each line of [PENDING_ALL.md](PENDING_ALL.md) §G fixed with a test, or closed with a reason | [ ] 13 leads checked in the code 24 Dec, all low. After the launch, in one PR |
 | S326 | A shorter Screener walk, one stock a second (user, 24 Dec 2026: "Let it run using GitHub till 15 december [read as 15 January 2027] and after that we will add") | The weekend trial from GitHub (`screener_pace_trial.yml`) is never refused; Screener's owner says yes; then five nights at that pace, prices unchanged | [~] Added 24 Dec. From a session: all 1,557 in 27 min, not refused, no close different (nightly 54 min). Read the trial 3 and 16 Jan; then `SCREENER_DELAY_S` 0.34 and the trial removed, own PR |
-| S328 | A disclaimer under every page (user, 24 Dec 2026: "Add proper disclaimer at bottom, saying I am not SEBI registered") | On all 12 live pages, once, last | [x] Live 24 Dec (#884) |
 
 ## Ongoing
 
