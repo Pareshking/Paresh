@@ -57,9 +57,9 @@ CLAUDE.md first. In addition:
 
 ## State (24 Dec 2026, 07:00 UTC)
 
-- **Main (code):** `117c62f` (#870, S315), then January's fingerprint (item 11's part). Production QA on `117c62f`: 51524322262, green, every file read from R2.
-- **Launch, 1 Jan 2027 (S278):** rehearsals 0, 1 (twelve faults fixed, #849) and 2 (24 Dec, on 3b56d96; TODO S278) passed.
-  Rehearsal 2's checks run again on the last commit merged before 30 Dec (00:43 IST 30 Dec).
+- **Main (code):** `1c4bd26` (#873, S307's clock file), after #871 (January's fingerprint) and #872. Production QA on `1c4bd26`: 51535385196, green.
+- **Launch, 1 Jan 2027 (S278):** rehearsals 0, 1 (twelve faults fixed, #849) and 2 (24 Dec, on 3b56d96, again on 111dc6a,
+  which #873 leaves as is; TODO S278) passed. Code merged after it is rehearsed at 00:43 IST 30 Dec.
   All launch code is merged. The January book is ranked at the 30 Dec close and bought at the 31 Dec close (S245), so its buy list must be
   live before 15:30 IST on 31 Dec. No earlier start than 22:30 IST: a session settles then, and the sync keeps no bar before it.
 - **Prices on time (S252, S307):** GitHub starts scheduled runs many hours late (a median of 14 h in mid-December). The outside
@@ -144,7 +144,7 @@ Scheduled tasks. A finished one leaves this table; its result is in its TODO row
 |---|---|---|
 | 24 Dec 16:07 | Lead review of rehearsal 2: evidence per step, not the summary | `trig_018QThYiFCNVUr7MDgHBaTGd` |
 | 24 Dec 16:15 | S309 L0: did `nse_reference_sync` re-read the notices ledger with parser 3 | `trig_01Vs83NH1QqA94sJ1GD9Nc3d` |
-| 30 Dec 00:43 | S278: rehearsal 2's checks again on main's head, the last commit before 30 Dec (forensic audit session) | `trig_017WiDzjfk3tVNVNSiPDFyAf` |
+| 30 Dec 00:43 | S278: main's head compared with 111dc6a (rehearsed 24 Dec); rehearsal 2's checks in full if its code changed (forensic audit session) | `trig_017WiDzjfk3tVNVNSiPDFyAf` |
 | 30 Dec 22:35 | S278, the signal night: dispatch `screener_sync` (`daily_sync` follows), January list live by ~23:40 (forensic audit session) | `trig_013tGKwz2BhbSotszDAKkkSz` |
 | 30 Dec 23:15 | Lead check: dispatches once if 22:35 did not, then checks the pages | `trig_01CcJJ5ppp78jhThZh6zbNWv` |
 | 31 Dec 22:35 | S278, the launch night: the same dispatch, January's book filled at the 31 Dec close (forensic audit session) | `trig_012zpBJFKw7TFaqDMT6iphws` |
