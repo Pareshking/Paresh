@@ -1,5 +1,8 @@
 # S317: the best rule combination for a long-only book, and momentum before and after 2020 (24 Dec 2026)
 
+**Corrected the same day by [S327](S327_STRATEGIES_2026-12-24.md):** with holdings in proportion to the list, selling later leads on the Midcap 150 and
+Smallcap 250 too (section 3 bought 20 stocks from each). Traded value is held since 2008, so rules on it could be run, and one of them adds to the return.
+
 User, 24 Dec 2026: "which was that combinations?", "find out which other combinations can increase long only portfolio returns", "test and
 finalise the parameters required", "Momentum before 2020 was having different behaviour and post 2020 is different".
 

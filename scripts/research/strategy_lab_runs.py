@@ -1,0 +1,172 @@
+"""S327's tests on scripts/research/strategy_lab.py: better momentum rules, buying dips against chance, and what else a
+long-only investor could hold beside momentum (user, 24 Dec 2026). Read-only research.
+
+    python scripts/research/strategy_lab_runs.py DIR momentum nifty_500 [--share 0.04]
+    python scripts/research/strategy_lab_runs.py DIR dips nifty_500
+    python scripts/research/strategy_lab_runs.py DIR others            (needs nse_raw_pack.parquet for gold)
+
+DIR holds the release files nse_long_close.parquet and nse_long_value.parquet. Holdings and the keep rank are a share of
+the list (user: "have a proportional test not like buying 20 stocks from Nifty 50"): 4% of the Nifty 500 is the record's 20.
+Every rule runs on five review days, the site's own and 4, 8, 12 and 16 sessions before it, and the average is printed.
+"""
+from __future__ import annotations
+
+import argparse
+import logging
+import sys
+import warnings
+from multiprocessing import get_context
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+sys.path[:0] = [str(Path(__file__).resolve().parent)]
+import strategy_lab as sl  # noqa: E402
+
+from src.engine.metrics import drawdown  # noqa: E402
+
+LISTS = {"nifty_100": (100, "2010-01-01"), "nifty_midcap_150": (150, "2016-04-01"), "nifty_smallcap_250": (250, "2016-04-01"),
+         "nifty_500": (500, "2010-01-01"), "nifty_total_market": (750, "2021-11-01")}
+DAYS, END = (0, 4, 8, 12, 16), "2026-12-01"
+MID = {3: 0.25, 6: 0.50, 9: 0.25}
+L: sl.Lab
+RULES: dict = {}
+
+
+def pct(x, who):
+    """Each row's percentile among that day's members."""
+    return pd.DataFrame(np.where(who, x, np.nan)).rank(axis=1, pct=True).to_numpy()
+
+
+def momentum_rules(share: float, size: int) -> dict:
+    n = max(round(size * share), 3)
+    small, calm = pct(L.med_value(60), L.member) <= 0.8, pct(L.vol(60), L.member) <= 0.8
+    later = dict(n=n, keep=round(4.5 * n), exit_ema=200)
+    k = {"today": dict(n=n, keep=2 * n), "sell later": later, "later, skip most traded": dict(**later, gate=lambda i: small[i]),
+         "later, skip wildest": dict(**later, gate=lambda i: calm[i]), "later, skip both": dict(**later, gate=lambda i: (small & calm)[i]),
+         "later, skip most traded, 3-6-9": dict(**later, gate=lambda i: small[i], weights=MID)}
+    return {nm: (sl.momentum_rule(L, **v), dict(n=n, cap=max(0.15, 2.5 / n))) for nm, v in k.items()}
+
+
+def dip_rules(size: int, share: float = 0.05) -> dict:
+    """Dips and chance from one pool: above the 200-day average, the calmer half, the stronger half, not the most traded."""
+    from src.engine import backtest_page as bp
+    n, who, shape = max(round(size * share), 4), L.member & (L.silent <= 2), L.px.shape
+    up = L.px > L.sma(200)
+    strong = pct(L.ago(21) / L.ago(252) - 1, who)
+    calm = pct(L.vol(63), who)
+    pool = up & (calm <= 0.5) & (strong >= 0.5) & (pct(L.med_value(60), who) <= 0.8)
+    ind = bp.industry_map(L.cols, bp.index_file_industries())[0]
+    codes = pd.Categorical([ind[c] for c in L.cols]).codes
+    dip = np.where(who, L.ret(21), np.nan)
+    rel = np.full(shape, np.nan)
+    for c in np.unique(codes):
+        at = codes == c
+        enough = np.isfinite(dip[:, at]).sum(1) >= 4
+        rel[:, at] = dip[:, at] - np.where(enough, np.nanmean(dip[:, at], 1), np.nanmean(dip, 1))[:, None]
+    old = pct(L.ago(250) / L.ago(1000) - 1, who)
+
+    def rule(score, may, stay=None, band=None):
+        place = pct(score, who) if band else None
+
+        def signal(i, held):
+            ok = who[i] & np.isfinite(score[i]) & (True if may is None else may[i])
+            keep = {j for j in held if (stay[i, j] if stay is not None else band is not None and place[i, j] <= band)}
+            return keep, [int(j) for j in np.argsort(np.where(ok, score[i], np.inf))[:ok.sum()]]
+        return signal, dict(n=n)
+
+    any_order = [np.random.default_rng(k).random(shape) for k in range(4)]
+    return {"plain losers, 1 month": rule(dip, None), "losers against their industry": rule(rel, None, band=0.5),
+            "dips in the pool, 1 month": rule(rel, pool),
+            **{f"chance {k}, 1 month": rule(a, pool) for k, a in enumerate(any_order)},
+            "dips in the pool, held while low": rule(rel, pool, band=0.5),
+            **{f"chance {k}, held while in the pool": rule(a, pool, stay=pool) for k, a in enumerate(any_order)},
+            "strongest in the pool": rule(-strong, pool, stay=pool),
+            "old losers back above 200D": rule(old, up & (calm <= 0.7), stay=up),
+            "calmest": rule(L.vol(250), None, band=0.2)}
+
+
+def one(job):
+    nm, d = job
+    signal, o = RULES[nm]
+    end = int(L.dates.searchsorted(pd.Timestamp(END)))
+    return nm, d, *L.run(signal, sl.review_rows(L, d), end=end, **o)
+
+
+def table(rules: dict, workers: int) -> dict:
+    RULES.update(rules)
+    got = {}
+    with get_context("fork").Pool(workers) as p:      # the workers read L and RULES as they stand here
+        for nm, d, e, x in p.imap_unordered(one, [(n, d) for n in rules for d in DAYS]):
+            got[nm, d] = e, x
+    first = next(iter(rules))
+    print("rule".ljust(36), "a year   vol  Sharpe  fall   10-17  18-26  20-26  turnover  days ahead of the first rule")
+    for nm in rules:
+        es = [got[nm, d][0] for d in DAYS]
+        r = pd.concat([e.pct_change() for e in es], axis=1)
+        part = [np.mean([sl.cagr(sl.cut(e, a, b)) for e in es]) * 100 if es[0].index[0] <= pd.Timestamp(a) else np.nan
+                for a, b in (("2010-01-01", "2017-12-31"), ("2018-01-01", END), ("2020-01-01", END))]
+        y, v = np.mean([sl.cagr(e) for e in es]), r.std(ddof=0).mean() * 252 ** 0.5
+        ahead = sum(sl.cagr(got[nm, d][0]) > sl.cagr(got[first, d][0]) for d in DAYS)
+        print(nm.ljust(36), f"{y * 100:5.1f} {v * 100:6.1f} {(y - sl.RF) / v:6.2f} {np.mean([drawdown(e).min() for e in es]) * 100:6.1f}  "
+              + " ".join(f"{q:6.1f}" for q in part) + f" {np.mean([got[nm, d][1]['turn_yr'] for d in DAYS]):8.1f} {ahead:6d}")
+    return got
+
+
+def gold(folder: str) -> pd.Series:
+    """GOLDBEES on NSE, its 100-for-1 split of 19 Dec 2019 taken out."""
+    raw = pd.read_parquet(f"{folder}/nse_raw_pack.parquet", filters=[("symbol", "==", "GOLDBEES")], columns=["date", "close"])
+    s = raw.set_index("date").close.sort_index()
+    for d in s.index[s.pct_change() < -0.4]:
+        s.loc[: d - pd.Timedelta(days=1)] /= round(s.shift(1)[d] / s[d])
+    return s
+
+
+def mix(parts: list[pd.Series], weights: list[float]) -> pd.Series:
+    """Held together and brought back to `weights` at each year's first session."""
+    r = pd.concat(parts, axis=1).ffill().dropna().pct_change().fillna(0)
+    w, v = np.array(weights, float), [1.0]
+    for i in range(1, len(r)):
+        w = w * (1 + r.iloc[i].to_numpy()) if r.index[i].year == r.index[i - 1].year else np.array(weights) * (1 + r.iloc[i].to_numpy())
+        v.append(v[-1] * w.sum())
+        w = w / w.sum()
+    return pd.Series(v, index=r.index)
+
+
+def others(folder: str, workers: int) -> None:
+    got = table({**momentum_rules(0.04, 500), **dip_rules(500)}, workers)
+
+    def five(nm):
+        return (1 + pd.concat([got[nm, d][0].pct_change() for d in DAYS], axis=1).mean(axis=1).fillna(0)).cumprod()
+    new = five("later, skip most traded, 3-6-9")
+    g = gold(folder).reindex(new.index).ffill()
+    sides = {"dips": five("dips in the pool, held while low"), "old losers": five("old losers back above 200D"), "gold": g}
+    month = pd.concat([new.rename("new"), *[s.rename(k) for k, s in sides.items()]], axis=1).resample("ME").last().pct_change().dropna()
+    print("\nmonthly correlation with the new rule:", month.corr()["new"].round(2).to_dict())
+    print("its 20 worst months, average %:", (month.nsmallest(20, "new").mean() * 100).round(1).to_dict())
+    for k, s in sides.items():
+        for w in (0.2, 0.3):
+            e = mix([new, s], [1 - w, w])
+            v = e.pct_change().std(ddof=0) * 252 ** 0.5
+            print(f"{1 - w:.0%} new rule, {w:.0%} {k}: {sl.cagr(e):.1%} a year, volatility {v:.1%}, fall {drawdown(e).min():.1%}, Sharpe {(sl.cagr(e) - sl.RF) / v:.2f}")
+
+
+if __name__ == "__main__":
+    warnings.filterwarnings("ignore")
+    logging.disable(logging.WARNING)
+    a = argparse.ArgumentParser()
+    a.add_argument("dir")
+    a.add_argument("what", choices=("momentum", "dips", "others"))
+    a.add_argument("key", nargs="?", default="nifty_500", choices=LISTS)
+    a.add_argument("--share", type=float, default=0.04)
+    a.add_argument("--workers", type=int, default=4)
+    o = a.parse_args()
+    count, since = LISTS[o.key]
+    L = sl.Lab(f"{o.dir}/nse_long_close.parquet", f"{o.dir}/nse_long_value.parquet", o.key, since)
+    if o.what == "momentum":
+        table(momentum_rules(o.share, count), o.workers)
+    elif o.what == "dips":
+        table(dip_rules(count), o.workers)
+    else:
+        others(o.dir, o.workers)

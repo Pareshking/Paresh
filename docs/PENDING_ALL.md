@@ -27,6 +27,9 @@ issues; every scheduled task; and the newest messages of 24 other sessions. **No
 | ~~A22~~ | ~~C11-007, drop the second Total Market collector~~: **keep it** (owner, 24 Dec: "keep it"). It reads NSE's one index figure a night for the "ahead of the market" readings; the index store was late on 5 of 19 sessions | S264, 24 Dec |
 | A21 | Apply NSE's notices to the Total Market list as to the Nifty 1000's, instead of waiting for NSE's file? That file has been on time for every change from 30 Sep to 7 Dec 2026 (the Nifty 1000's was 12 days late once), so today it would change nothing | Only if the 30 Dec night finds it late | S278, 24 Dec |
 
+| A23 | Is a public page of ranks, a model book and buy and sell lists allowed without a SEBI registration, and with prices under 30 days old? SEBI's circular of 8 May 2026 sets a 30-day lag for price data used in education; nothing here has checked it, and only the README carries a "not advice" line | Ask someone qualified before the 1 January launch; put the README's line on the pages | Found 24 Dec while reading about Kite CLI |
+| A24 | Record forward a practice book that sells later and skips the most traded 20%, scored on 3, 6 and 9 months | Yes, from the February 2027 book; it moves nothing | S327 |
+
 **Needs the user to do something**
 
 | # | What | Source |
@@ -122,7 +125,7 @@ Checked in the code on 24 Dec; none changes a rank, a price or the record. One r
 
 | # | What | Why |
 |---|---|---|
-| H1 | Rules that need traded value or dated market caps | No dated history held |
+| H1 | Rules that need dated market caps. Traded value is held since 2008 and was tested (S327); this row wrongly said it was not | No dated history of market caps held |
 | H2 | Company results as a signal | No dated quarterly results before Sep 2023 |
 | H3 | Cost at size; the best combination on the Nifty 1000 and Ultra Nano Cap | No long list history |
 | H4 | Held but not shown: India VIX, a results date in the Screener, traded value on the stock page | PAGE_INVENTORY §2 |
@@ -138,16 +141,19 @@ Saturday, not a fault) need a hand to close them.
 
 | # | What the user asked | What was left | Now |
 |---|---|---|---|
-| J1 | "reduce screener.in time consumption" | Another source was tested; the walk still took 53.6 min that night, about 43 of them our own pause | TODO S326, needs the user's yes |
-| J2 | Source B: "keep it as back up" | Nothing in the code can read it, and its copy is of 2 Oct. If Screener fails, NSE's closes take over by themselves (`price_source.py`) | Leave: NSE is the working backup. A weekly refreshed copy only if the user wants it |
+| J1 | "reduce screener.in time consumption" | Another source was tested; the walk still took 53.6 min that night, about 43 of them our own pause | TODO S326: tested to 8 at a time with no refusal; the user asks its owner for a pace |
+| J2 | Source B: "keep it as back up" | Nothing in the code can read it, and its copy is of 2 Oct. If Screener fails, NSE's closes take over by themselves (`price_source.py`) | **Closed: "leave it" (user, 24 Dec).** NSE is the working backup |
 | J3 | "/autocompact 500K implemented?" | Answered "set it"; it was already set (`.claude/settings.json`, 50%), and it compacts at about 490K | Closed |
-| J4 | Combinations "monthly and yearly" | Only the 12-month windows were reported | Added to S317_COMBINATIONS §1 |
-| J5 | "Momentum before 2020 was having different behaviour" | Confirmed on two sources, but no practice book records the rule that did better after 2020 (half the score on the plain 12-month return) | Optional, the user's yes: a practice book, no rank changes |
+| J4 | Combinations "monthly and yearly" | Only the 12-month windows were reported | Added to S317_COMBINATIONS §1; better rules then found, S327 |
+| J5 | "Momentum before 2020 was having different behaviour" | Confirmed on two sources, but no practice book records the rule that did better after 2020 (half the score on the plain 12-month return) | **Closed (user, 24 Dec: "it was for your knowledge ... You can close it")** |
 | J6 | "lots of documents, merge it" | 46 live documents became 31. Still overlapping: GLOSSARY, FIGURE_INVENTORY and DATA_DICTIONARY; R2_ENGINEERING_LOOP, R2_RECOVERY and the R2 archive spec; this list and TODO | January, a second pass |
 | J7 | "if there is a special sessions on NSE" | FII/DII flows are asked for on weekdays only, so Sunday 8 Nov 2026 has no row. Whether NSE published one is not checked. 2027's one special session is a Friday | Before the next weekend session: add that day to `fii_dii.yml` |
 | J8 | "remove code freeze from documents" | Removed, then merges were held again until the December freeze, by the coordinating session's choice | Said so in HANDOVER; the user can lift it |
 
 ## Looked at and not pending
+
+Live or delayed prices from Kite CLI or Kite Connect on the site: not allowed. Zerodha: "you cannot display data from Kite Connect APIs on other platforms, as this
+violates the exchange's data vending policies" ([support page](https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/can-i-use-historical-and-live-data-taken-from-kite-connect-api-on-other-platforms), read 24 Dec). Its login also needs a person every day.
 
 REITs stay in the ranking (user, 22 Nov); the 7-group document plan of 25 Nov (done by #878); the RSI/Supertrend table (live, #878); the large-dividend
 events and reused tickers from the US port (S191); the one-week timer test (the outside clock replaced it); export formats and the glossary point of the 28 Nov
