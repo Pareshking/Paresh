@@ -375,6 +375,10 @@
         .ms-s b { font-weight: 600; }
         .mkt-strip .up { color: var(--c-up); } .mkt-strip .down { color: var(--c-down); }
         .st-key-scr_toolbar { gap: 10px !important; }
+        /* Seven presets and the filters on one row from 1,280 px, as six were (S329: Best mix is the seventh). */
+        @media (min-width: 1280px) {
+            .st-key-scr_toolbar [data-testid="stButtonGroup"] button { padding: 4px 6px !important; }
+        }
         .st-key-scr_toolbar [data-testid="stPopoverButton"] { height: 40px !important; }
         .sig-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
         .sig-chip {
@@ -407,7 +411,7 @@
             .ms-v { font-size: var(--fs-17); }
             .ms-s { font-size: var(--fs-12); }
             .st-key-scr_toolbar [data-testid="stSelectbox"] { width: 100% !important; }
-            /* The six preset chips wrap to two rows on a phone, so every count shows (S189 item 4, 24 Nov 2026:
+            /* The preset chips wrap to rows on a phone, so every count shows (S189 item 4, 24 Nov 2026:
                the row was 788 px in a 358 px box, 4 of 6 out of sight). Streamlit 1.65 draws st.pills in
                stButtonGroup; its first child is the scroller. */
             .st-key-scr_toolbar [data-testid="stButtonGroup"] > div {

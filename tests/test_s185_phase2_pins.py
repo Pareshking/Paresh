@@ -245,7 +245,7 @@ def test_a_bundle_stores_the_pins_and_replays_with_them():
                     sector_map={}, actions=[], backtest_months=1, cfg={}, fingerprint="f", results={},
                     book=[], code_sha="c")
     meta = fb.read(data)["meta"]
-    assert meta["bundle_version"] == fb.BUNDLE_VERSION == 3
+    assert meta["bundle_version"] == fb.BUNDLE_VERSION == 4
     assert fb.run_kwargs(meta)["pinned_books"] == pinned
     assert "pinned_books" not in meta["run_backtest"]["defaults"]
     # A version 2 bundle has no pins: it replays unpinned, and the replay says the argument is new.

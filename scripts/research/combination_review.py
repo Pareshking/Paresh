@@ -39,7 +39,8 @@ UNIVERSES = {"nifty_500": "2010-01", "nifty_100": "2010-01", "nifty_midcap_150":
              "nifty_smallcap_250": "2016-04", "nifty_total_market": "2021-11"}
 RF = 0.065
 KEYS = ("top_n", "ema_period", "high_pct", "config_weights", "buffer_n", "stock_cap", "sector_cap", "hold_cap",
-        "hold_cap_from", "buy_size", "weight_reset_months", "score_skip", "exit_ema_period")
+        "hold_cap_from", "buy_size", "weight_reset_months", "score_skip", "exit_ema_period",
+        "max_traded_pct")
 
 
 def idea_books(bases, blend, names=None) -> dict[str, dict]:
@@ -137,7 +138,7 @@ def books() -> dict[str, dict]:
     from src.engine import after_tax
     from src.engine.track_record import SHADOWS, TRACK_RECORD_CONFIG as cfg
     out = {"record": {}}
-    for k in ("recommendation", "high90", "skip5", "loose_exit", "loose_exit_skip5", "mid25", "long20"):
+    for k in ("recommendation", "high90", "skip5", "loose_exit", "loose_exit_skip5", "mid25", "long20", "best_mix"):
         c = next(s for key, s in SHADOWS.items() if key == k).config
         out[k] = {x: (tuple(c[x]) if isinstance(c[x], list) else c[x]) for x in KEYS if x in c and c[x] != cfg.get(x)}
     for b in out.values():
@@ -157,6 +158,7 @@ def _init(path):
     c = c.set_index("date") if "date" in c.columns else c
     c.index = pd.DatetimeIndex(c.index)
     month = pd.Period(c.index[-1], "M")
+    _C["value_path"] = Path(path).with_name("nse_long_value.parquet")   # beside the closes, as the release keeps them
     _C["close"] = c.loc[:c.index[c.index >= month.start_time][0]]
 
 
@@ -180,6 +182,10 @@ def run_one(name, book, key, cost, cap, out):
     settings = {k: cfg[k] for k in ("top_n", "rebal_freq", "ema_period", "high_pct", "weight_method", "config_weights",
                                     "buffer_n", "stock_cap", "sector_cap")}
     settings |= {"cost_bps": cost, **book}
+    if book.get("max_traded_pct") is not None:       # S329: read once a worker, only for the book whose rules need it
+        if "value" not in _C:
+            _C["value"] = pd.read_parquet(_C["value_path"])
+        settings["_daily_value"] = _C["value"]
     orig = bt.period_sharpe_at
     if cap:
         def capped(*a, **k):

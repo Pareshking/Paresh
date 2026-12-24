@@ -1,6 +1,8 @@
 # Changelog
 
 ## 2026-12-24
+- Screener, a new preset, Best mix: the 20 stocks a practice rule would buy at the last close with nothing held, in its own order, on all three lists. It scores 3, 6 and 9 months and leaves out the most traded 20% of the list; two columns show its place and the traded value a day, beside the site's rank. A line above the table says it is not the site's ranking. The other presets, their counts and the ranks do not change; on a desktop the preset buttons sit a little closer so the toolbar stays on one row (S329).
+- A practice record of the same rules, "Best mix (shadow)", starts with the January 2027 month and is first recorded in February. No live rank, book, recorded month or other practice record changes (S329, `docs/TRACK_RECORD.md` §14).
 - Every page now ends with a disclaimer: not investment advice; a personal website testing a rule-based strategy; its author is not registered with SEBI; nothing here is a recommendation to buy, sell or hold. The README says the same, and no longer says "for education" (S328).
 - Operations (no page changes): the first recorded change of a stock's sector label (INDGN, 24 Dec) added a new data file, and four tests and the data dictionary did not know it, so every pull request would have failed (S328).
 - New page, Data: whether every price and file is up to date, and each split, bonus, rights issue and demerger, 21 days ahead and 45 back, with a tick once our price is checked against NSE's own close. The files are grouped by how often they update. Configuration keeps only the settings (S325, approved 24 Dec).
