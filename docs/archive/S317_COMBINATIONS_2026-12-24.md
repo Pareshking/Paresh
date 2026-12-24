@@ -115,5 +115,6 @@ and staggered halves (they average two review days; section 3 shows what that wo
 ## Not checked
 
 - Liquidity and impact at size; the runs charge a flat 30 bps (60 bps also run: the lead holds).
-- SSRN's own copies of seven papers (refused to us); listed in the papers file, section 6.
+- ~~SSRN's own copies of seven papers~~: read from the owner's PDFs and their untested rules run the same day (S320; the papers file, sections 7 and 8).
+  None passes, so section 6 stands.
 - The Nifty 1000 and the Ultra Nano Cap, which have no long membership history.
