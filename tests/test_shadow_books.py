@@ -86,6 +86,30 @@ def test_breadth_is_the_share_of_members_above_their_200_day_average():
     assert breadth_on(px, None, px.index[-1]) is None
 
 
+def test_the_breadth_note_names_the_average_breadth_on_takes():
+    """S243's Portfolio table prints each note from 2 Jan 2027. Rehearsal 2 (24 Dec 2026) found "200-day average" there,
+    which glossary rule 11 forbids; the word must also be the right one: breadth_on takes a simple mean, so SMA.
+
+    The closes below sit between their 200-day SMA and EMA: above the SMA, below the EMA."""
+    from src.engine.track_record import BREADTH_DMA
+    assert BREADTH_DMA == 200 and "200D SMA" in SHADOWS["breadth_long"].note
+    path = np.r_[np.full(150, 100.0), np.full(49, 300.0), 165.0]
+    px = pd.DataFrame({f"S{i}": path for i in range(110)}, index=pd.bdate_range("2026-01-01", periods=len(path)))
+    members = {"schema_version": 2, "index": "nifty_500",
+               "baseline": {"date": "2025-12-31", "symbols": list(px.columns)}, "changes": [], "aliases": {}}
+    sma, ema = path[-200:].mean(), pd.Series(path).ewm(span=200, adjust=False).mean().iloc[-1]
+    assert sma < path[-1] < ema
+    assert breadth_on(px, members, px.index[-1]) == 1.0   # above the SMA: an EMA rule would read 0
+
+
+def test_no_shadow_note_breaks_glossary_rule_11():
+    """Rule 11's own pattern, read from the audit that runs on the pages (scripts/glossary_audit.mjs)."""
+    audit = (ROOT / "scripts" / "glossary_audit.mjs").read_text()
+    pattern = re.search(r"'11 [^']*': t => t\.match\(/(.+)/gi\)", audit).group(1)
+    for book in SHADOWS.values():
+        assert not re.findall(pattern, book.note, re.I), (book.key, book.note)
+
+
 def test_the_overlay_month_is_kept_daily_at_its_exposure_and_pays_the_switch():
     idx = pd.bdate_range("2026-11-25", "2026-12-31")
     curve = pd.Series(np.linspace(100, 110, len(idx)), index=idx)

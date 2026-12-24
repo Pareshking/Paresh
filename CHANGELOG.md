@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-24
+- Portfolio, the shadow systems' table: the breadth rule now reads "above their 200D SMA", the simple 200-day average it uses, instead of "200-day average" (glossary 11; the Market page's breadth uses the 200D EMA). The January rehearsal found it before the table first shows, on 2 Jan (S278).
 - NSE's 2027 trading holidays are in: 19 days, ten of them weekdays, and a Muhurat session on 29 October. They come from NSE's own circular of 22 December (NSE/CMTR/78111), as its data feed still ends at 2026. Dates in 2027 no longer carry the note that NSE has not published its holidays, and a missing January close is flagged from the first session (S137).
 - Operations (no page changes): NSE's price, index and list files are asked from its new .in address when the .com one does not serve them, so a block on one address no longer costs a night. A day counts as "no trading" only when .com itself says there is no file (S319).
 - Research (no rule changed): of about 190 rule combinations tested on 2010-2026, the one change that helps is selling later, which the shadow book "Loose exits" already records (S317, `docs/archive/S317_COMBINATIONS_2026-12-24.md`).
