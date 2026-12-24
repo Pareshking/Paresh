@@ -182,7 +182,8 @@ SHADOW_NAME = "Recommendation (shadow)"
 # is ("strategy", so ledger parity stays the engine's), and beside it the
 # overlay -- invested `low_exposure` instead of 100% for a month whose signal
 # close had at most `threshold` of the point-in-time Nifty 500 above its
-# 200-day average; the rest earns SHADOW_CASH_YIELD; a change of exposure pays
+# 200-day simple average (200D SMA, `breadth_on`; the Market page's breadth
+# is the 200D EMA); the rest earns SHADOW_CASH_YIELD; a change of exposure pays
 # SHADOW_SWITCH_COST on the share moved. As in the study (scratchpad
 # overlays.apply): the mix is kept daily at that exposure.
 SHADOW_CASH_YIELD = RISK_FREE_RATE   # the site's one 6.5% a year (S264 C05-015)
@@ -216,7 +217,7 @@ SHADOWS: dict[str, Shadow] = {
     "breadth_long": Shadow(
         "breadth_long", "Breadth + long lookback (shadow)",
         "within 10% of the high · lookback weights 0/10/20/30/40 · 50% invested when "
-        "60% or fewer of the Nifty 500 are above their 200-day average",
+        "60% or fewer of the Nifty 500 are above their 200D SMA",
         {**TRACK_RECORD_CONFIG, "high_pct": 0.90, "config_weights": LONG_HEAVY_WEIGHTS},
         pd.Period("2026-12", freq="M"), LEDGER_PATH.with_name("track_record_shadow_breadth_long.json"),
         breadth_rule=(0.60, 0.50)),

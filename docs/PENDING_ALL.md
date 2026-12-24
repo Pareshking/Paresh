@@ -30,7 +30,6 @@ issues; every scheduled task; and the newest messages of 24 other sessions. **No
 | A14 | The site's name in the header; another host or a custom domain (removes the badge over the phone view); index returns with dividends | One at a time, after the launch | S237 G7, G5, G8 |
 | A15 | Backtest and long price history for the two new systems: the long file holds 196 of about 470 Ultra Nano stocks and leaves out the Nifty 1000's extra 250 | Decide after the launch; needs a dated list history first | 23 Dec audit lead; S175 |
 | A16 | The caution colour: a darker amber was proposed on 20 Nov (#9E6300, readable on white); the site still uses #B54708 | Take it with the next page redesign | DASHBOARD, STOCK, PAGE_DESIGN §8 |
-| A21 | A fresh repository of the same name after the launch, the present one kept private? Editing files leaves the price sites' names in the public history and their files on the public release | Yes, in January | S323 |
 
 **Needs the user to do something**
 
@@ -46,21 +45,17 @@ issues; every scheduled task; and the newest messages of 24 other sessions. **No
 | # | When (IST) | What | Source |
 |---|---|---|---|
 | B1 | 24 Dec 16:07 | The lead's review of rehearsal 2 | S278 |
-| B2 | 24 Dec 16:15 | Notices re-read: MILKYMIST in, INDIAGLYCO out; the warning on HINDWAREAP and MPIMANIPAL gone (issue #541) | S309 L0 |
 | B3 | 24 Dec 22:52, 25 Dec 07:40 | The outside clock's first night | S307 |
 | B4 | 25 Dec 09:10 | Does the cache change show its speed-up live | S314 |
-| B5 | by 29 Dec 12:00 | Last code merge: 2027 holidays, NSE's .in files, the research report | S137, S319, S317 |
 | B6 | 29 Dec by 18:00, checked 18:30 | Full rehearsal on the merged code; the lead checks it | S278 |
 | B7 | 30 Dec 22:35 | Signal night. **Also check:** six or more Ultra Nano stocks with no 30 Dec close would step its ranking back to 29 Dec (the limit is five). In 2026 it never happened, but 30 Oct was at exactly five: BAJAJNIV, KICL, NSIL, PILANIINVS, TVSHLTD | S278; 23 Dec audit lead, measured 24 Dec |
 | B8 | 31 Dec 08:00 | Stocks with no 30 Dec close; that night's largest score | S318 |
 | B9 | 31 Dec 22:35, checked 23:15 (30 Dec too) | Launch night, and the comparison of December's stored books | S278, S185 |
+| B10 | 31 Dec | If NSE closes at short notice that day: the rule is in HANDOVER (D4), but it was never rehearsed | S278 |
 
 ## C. Being done now
 
-| # | What | Source |
-|---|---|---|
-| C1 | Source B's two files on the release renamed, once the PR of C2 is merged | S323 |
-| C2 | One PR: holidays, .in files, research report, this list | S137, S319 |
+Nothing: the holidays, `.in` files, research reports and this list merged on 24 Dec (#879).
 
 ## D. January 2027
 
@@ -86,6 +81,7 @@ issues; every scheduled task; and the newest messages of 24 other sessions. **No
 | E3 | March 2027 | The six-monthly reset; the Nifty 1000 review against our ledger | S111, S196 |
 | E4 | June 2027 | Decide the later selling rule | S317 |
 | E5 | Dec 2027 | Review all practice books after 12 months | S144, S160 |
+| E6 | after 5 Jan | The daily sync's own 23:00 start can fall while the 22:35 price sync runs: the list is about 10 minutes later, no harm. Look at the schedule once the outside clock has a week | S278, S307 |
 
 ## F. Work with no date, in the order suggested
 

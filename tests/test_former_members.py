@@ -189,9 +189,52 @@ def test_the_nifty_1000s_former_members_are_priced_too(tmp_path, monkeypatch):
     h1000 = {"baseline": {"date": "2026-10-30", "symbols": ["A", "STAY", "GONE"]},
              "changes": [{"date": "2026-11-17", "added": [], "removed": ["GONE"]}]}
     monkeypatch.setattr("src.engine.index_universe.index_history", lambda key, full: h1000)
-    assert sfm.nifty_1000_former({"baseline": {"date": "2021-10-29", "symbols": ["A"]}}, ["A"]) == ["GONE"]
+    full = {"baseline": {"date": "2021-10-29", "symbols": ["A"]}}
+    # A name that left the 1000 and that the Total Market does not list.
+    assert sfm.nifty_1000_former(full, ["A"]) == ["GONE"]
+    # A name both lists hold is not a former member.
+    assert sfm.nifty_1000_former(full, ["A", "STAY"]) == ["GONE"]
     monkeypatch.setattr("src.loaders.extra_universe_loader.NIFTY_1000_PATH", str(tmp_path / "missing.csv"))
-    assert sfm.nifty_1000_former({"baseline": {"date": "2021-10-29", "symbols": ["A"]}}, ["A"]) == []
+    assert sfm.nifty_1000_former(full, ["A"]) == []
+
+
+def _nifty_1000_former_on(tmp_path, monkeypatch, listed_csv: str):
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("sfm", ROOT / "scripts" / "sync_former_member_prices.py")
+    sfm = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(sfm)
+    listed = tmp_path / "ind_nifty1000_list.csv"
+    listed.write_text(listed_csv, encoding="utf-8")
+    monkeypatch.setattr("src.loaders.extra_universe_loader.NIFTY_1000_PATH", str(listed))
+    h1000 = {"baseline": {"date": "2026-10-30", "symbols": ["A", "STAY", "INDIAGLYCO"]},
+             "changes": [{"date": "2026-12-31", "added": [], "removed": ["INDIAGLYCO"]}]}
+    monkeypatch.setattr("src.engine.index_universe.index_history", lambda key, full: h1000)
+    return lambda current: sfm.nifty_1000_former({"baseline": {"date": "2021-10-29", "symbols": ["A"]}}, current)
+
+
+def test_a_name_out_of_the_1000_and_still_in_total_market_is_priced(tmp_path, monkeypatch):
+    # S278, rehearsal 2: ind_prs11122026.pdf takes INDIAGLYCO out of the Nifty 1000 and the Total Market from 31 Dec.
+    # Step 2b applies it to the 1000's list; NSE's Total Market file can still list it that night. Without its price
+    # the 1000's frame (its list plus these prices) had no close for it, so its book read it as unpriced, warned
+    # "formed without 1 member" and left December unchained (value -0.71% on the 1 Jan clock).
+    former = _nifty_1000_former_on(tmp_path, monkeypatch, "Symbol\nA\nSTAY\n")
+    assert former(["A", "STAY", "INDIAGLYCO"]) == ["INDIAGLYCO"]   # Total Market lags the notice
+    assert former(["A", "STAY"]) == ["INDIAGLYCO"]                 # Total Market follows it
+
+
+def test_a_1000_list_that_cannot_be_read_adds_no_name(tmp_path, monkeypatch):
+    # Without the list every name the 1000 ever held would read as gone: add none, as with no file.
+    for unreadable in ("Symbol\n", "Company Name\nA Ltd.\n", ""):
+        assert _nifty_1000_former_on(tmp_path, monkeypatch, unreadable)(["A"]) == []
+
+
+def test_a_750_frame_that_has_the_column_keeps_its_own_prices():
+    # S278: A adds names the 750 still holds to the former-member file; the 750's frame keeps its own column.
+    current = _frame("AAA", "GONE")
+    stored = _frame("GONE").mul(2)
+    out = fm.with_former_members(current, _history(), stored=stored)
+    assert out.equals(current)
 
 
 def test_the_file_is_behind_when_it_ends_before_the_newest_close():

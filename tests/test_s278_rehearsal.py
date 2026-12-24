@@ -177,15 +177,19 @@ def test_the_backtest_reference_reads_the_long_file_as_the_last_sunday_run_did()
 
 def test_the_night_runs_the_daily_syncs_writers_in_order():
     labels = [s[0] for s in rj.night_steps(False)]
-    assert labels == ["nano list", "precompute 750", "precompute nano, combined, 1000", "former-member prices",
-                      "breadth, signal tests, qualified now"]
+    assert labels == ["nano list", "membership history", "precompute 750", "precompute nano, combined, 1000",
+                      "former-member prices", "breadth, signal tests, qualified now"]
+    # The daily sync's step 2b, before the 750's precompute as scripts/sync_data.py runs it (rehearsal 2, 24 Dec: without
+    # it the 1000 was ranked on 30 Dec on its list from before ind_prs11122026.pdf).
+    assert "update_membership_history" in rj.MEMBERSHIP and "main()" in rj.MEMBERSHIP
     # As .github/workflows/daily_sync.yml runs it, after the list (rehearsal 1, 15 Dec: without it the 31 Dec pages
     # had no prices for the names the Ultra Nano list drops, and read Nano's December as +2.8% against +3.96%).
-    assert rj.night_steps(False)[3][1] == ["scripts/sync_former_member_prices.py", "--only-if-out-of-date"]
+    assert rj.night_steps(False)[4][1] == ["scripts/sync_former_member_prices.py", "--only-if-out-of-date"]
     sync = (Path(rj.ROOT) / ".github/workflows/daily_sync.yml").read_text(encoding="utf-8")
-    assert sync.index("build_extra_universe.py") < sync.index("sync_former_member_prices.py --only-if-out-of-date")
+    assert sync.index("build_extra_universe.py") < sync.index("scripts/sync_data.py") \
+        < sync.index("sync_former_member_prices.py --only-if-out-of-date")
     full = rj.night_steps(True, Path("/c/ref.parquet"))
-    assert [s[0] for s in full][5:] == ["momentum's record", "backtest reference"]
+    assert [s[0] for s in full][6:] == ["momentum's record", "backtest reference"]
     assert full[-1][1] == ["scripts/build_backtest_reference.py", "--long", "/c/ref.parquet"]
     assert "fetch_market_caps" in rj.PRECOMPUTE_750 and "_precompute_rankings" in rj.PRECOMPUTE_750
 

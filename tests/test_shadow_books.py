@@ -86,6 +86,47 @@ def test_breadth_is_the_share_of_members_above_their_200_day_average():
     assert breadth_on(px, None, px.index[-1]) is None
 
 
+def test_the_breadth_note_names_the_average_breadth_on_takes():
+    """S243's Portfolio table prints each note from 2 Jan 2027. Rehearsal 2 (24 Dec 2026) found "200-day average" there,
+    which glossary rule 11 forbids; the word must also be the right one: breadth_on takes a simple mean, so SMA.
+
+    The closes below sit between their 200-day SMA and EMA: above the SMA, below the EMA."""
+    from src.engine.track_record import BREADTH_DMA
+    assert BREADTH_DMA == 200 and "200D SMA" in SHADOWS["breadth_long"].note
+    path = np.r_[np.full(150, 100.0), np.full(49, 300.0), 165.0]
+    px = pd.DataFrame({f"S{i}": path for i in range(110)}, index=pd.bdate_range("2026-01-01", periods=len(path)))
+    members = {"schema_version": 2, "index": "nifty_500",
+               "baseline": {"date": "2025-12-31", "symbols": list(px.columns)}, "changes": [], "aliases": {}}
+    sma, ema = path[-200:].mean(), pd.Series(path).ewm(span=200, adjust=False).mean().iloc[-1]
+    assert sma < path[-1] < ema
+    assert breadth_on(px, members, px.index[-1]) == 1.0   # above the SMA: an EMA rule would read 0
+
+
+def _glossary_match_rules() -> dict[str, re.Pattern]:
+    """The label rules of scripts/glossary_audit.mjs written as `t => t.match(/.../flags)`, as Python patterns, so the
+    test and the audit that reads the pages cannot drift. The two rules written as functions (1 "the market", 4 "bps")
+    read sentences, not labels, and are left out."""
+    audit = (ROOT / "scripts" / "glossary_audit.mjs").read_text()
+    rules = {}
+    for line in audit.splitlines():
+        head, sep, rest = line.partition("': t => t.match(/")
+        if not sep:
+            continue
+        body, flags = re.match(r"(.*)/([gimsuy]*)\)", rest).groups()
+        rules[head.strip().lstrip("'")] = re.compile(body, (re.I if "i" in flags else 0) | (re.M if "m" in flags else 0))
+    return rules
+
+
+def test_no_shadow_name_or_note_breaks_a_glossary_label_rule():
+    """S243's Portfolio table prints each shadow's name and note (rehearsal 2 found glossary 11 broken there)."""
+    rules = _glossary_match_rules()
+    assert len(rules) >= 12 and any(k.startswith("11 ") for k in rules), sorted(rules)
+    for book in SHADOWS.values():
+        for text in (book.name.replace(" (shadow)", ""), book.note):
+            found = {k: r.findall(text) for k, r in rules.items() if r.findall(text)}
+            assert not found, (book.key, text, found)
+
+
 def test_the_overlay_month_is_kept_daily_at_its_exposure_and_pays_the_switch():
     idx = pd.bdate_range("2026-11-25", "2026-12-31")
     curve = pd.Series(np.linspace(100, 110, len(idx)), index=idx)

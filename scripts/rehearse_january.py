@@ -150,6 +150,14 @@ NANO_LIST = (
     "from scripts.rehearse_january import nano_list\n"
     "sys.exit(nano_list())\n"
 )
+
+# The daily sync's step 2b (scripts/sync_data.py): the index notices due by the sandbox's date, applied to the
+# membership history and the Nifty 1000's list. Rehearsals 1 and 2 (r4-r6) left it out, so the 1000 was ranked on 30 Dec
+# on its list from before ind_prs11122026.pdf (INDIAGLYCO out, MILKYMIST in from 31 Dec; S278).
+MEMBERSHIP = (
+    "from scripts import update_membership_history as u\n"
+    "print('membership history changed:', u.main())\n"
+)
 # One index has a different name in each file; it must move the same in all of them, or the cross-checks
 # between them (benchmark_indices.cross_check, build_benchmarks --audit) refuse the made-up rows.
 BENCHMARK_COLUMNS = {"nifty500": "nifty_500", "nifty50": "nifty_50"}
@@ -616,11 +624,13 @@ def night_env(cache: Path, url: str) -> dict[str, str]:
 
 
 def night_steps(momentum: bool, reference_long: Path | None = None) -> list[tuple[str, list[str]]]:
-    """(label, python arguments) in the night's order: the month-end Nano list (`nano_list`), the daily sync's
-    precompute (the 750's, then the other three), its former-member prices (offline, NSE's tail on R2 is not read:
-    a leaver keeps the sandbox store's closes), the long file's breadth, momentum's record on days 2-6, and the Backtest's weekly reference from
-    `reference_long` (the long file as the last Sunday's run read it)."""
+    """(label, python arguments) in the night's order: the month-end Nano list (`nano_list`), the notices due that
+    night (`MEMBERSHIP`, the daily sync's step 2b), the daily sync's precompute (the 750's, then the other three),
+    its former-member prices (offline, NSE's tail on R2 is not read: a leaver keeps the sandbox store's closes), the
+    long file's breadth, momentum's record on days 2-6, and the Backtest's weekly reference from `reference_long`
+    (the long file as the last Sunday's run read it)."""
     steps = [("nano list", ["-c", NANO_LIST]),
+             ("membership history", ["-c", MEMBERSHIP]),
              ("precompute 750", ["-c", PRECOMPUTE_750]),
              ("precompute nano, combined, 1000", ["scripts/precompute_systems.py"]),
              # The daily sync's "Rebuild former-member prices" step, after the list: on the 30 Dec night it prices the names
