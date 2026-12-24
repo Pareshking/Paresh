@@ -209,6 +209,7 @@ def main(argv=None) -> int:
     symbols = sorted(set(symbols)) + [s for s in ss.INDEX_SYMBOLS if s not in symbols and not args.symbols]
     manifest = load_manifest(args.out)
     store = ss.read_store(args.out)
+    retried: set[str] = set()
     if args.skip_done:
         dead = {s for s, why in manifest.get("failed", {}).items() if "no prices" in str(why)}
         symbols = [s for s in symbols if s not in manifest["symbols"] and s not in dead]
@@ -219,9 +220,14 @@ def main(argv=None) -> int:
                    and held[s].get("more_available", True)]
     if args.stale_hours is not None:
         dead = {s for s, why in manifest.get("failed", {}).items() if "no prices" in str(why)}
-        symbols = [s for s in symbols if s not in dead
+        ranked = set() if args.symbols else ranked_names()
+        # A ranked stock SS once had no prices for is asked again once a run, as it may be served by now
+        # (S322 G10); the run's later rounds see the time it was asked and leave it.
+        asked = manifest.setdefault("no_prices_asked", {})
+        retried = {s for s in dead & ranked if not fetched_within(asked.get(s), args.stale_hours)}
+        symbols = [s for s in symbols if (s in retried or s not in dead)
                    and not fetched_within(manifest["symbols"].get(s), args.stale_hours)]
-        symbols = weekly_order(symbols, manifest["symbols"], set() if args.symbols else ranked_names())
+        symbols = weekly_order(symbols, manifest["symbols"], ranked)
     if args.limit:
         symbols = symbols[: args.limit]
     print(f"SS: {len(symbols)} symbols, {'full history' if args.full else f'{args.pages} page(s)'} "
@@ -279,7 +285,10 @@ def main(argv=None) -> int:
         except (ss.SSError, requests.RequestException, ValueError) as exc:
             failed[symbol] = f"{type(exc).__name__}: {str(exc)[:120]}"
             # "no prices" is an unknown ticker (a rename), not trouble with the host.
-            if "no prices" not in str(exc):
+            if "no prices" in str(exc):
+                manifest.setdefault("no_prices_asked", {})[symbol] = {
+                    "fetched_at": datetime.now(UTC).isoformat(timespec="seconds")}
+            else:
                 streak += 1
                 print(f"  {symbol}: {failed[symbol]} (failure {streak} in a row)")
             if streak >= MAX_CONSECUTIVE_FAILURES:
@@ -316,7 +325,7 @@ def main(argv=None) -> int:
         print(f"  REFRESHED {line}")
     for symbol, why in sorted(failed.items()):
         print(f"  FAILED {symbol}: {why}")
-    return 0 if fetched or not symbols else 1
+    return 0 if fetched or set(symbols) <= retried else 1
 
 
 def fetched_within(entry: dict | None, hours: float, now: datetime | None = None) -> bool:

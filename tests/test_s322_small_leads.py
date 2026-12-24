@@ -78,3 +78,25 @@ def test_g6_nses_earnings_review_is_named_once_it_is_due_and_not_held():
     assert er.overdue_review("2027-09-28", q4) == "Q1FY28"
     script = (ROOT / "scripts" / "screener_earnings.py").read_text(encoding="utf-8")
     assert "_rules.overdue_review(today)" in script and "::warning::NSE's Corporate Earnings Review" in script
+
+
+def test_g10_a_ranked_stock_ss_had_no_prices_for_is_asked_again_each_week(tmp_path, monkeypatch):
+    import json
+
+    sync = _script("sync_ss")
+    asked = []
+
+    def history(symbol, pages, **kw):
+        asked.append(symbol)
+        raise sync.ss.SSError(f"{symbol}: no prices")
+
+    monkeypatch.setattr(sync.ss, "fetch_history", history)
+    monkeypatch.setattr(sync.time, "sleep", lambda s: None)
+    monkeypatch.setattr(sync, "universe", lambda: ["RANKED", "OTHER"])
+    monkeypatch.setattr(sync, "ranked_names", lambda: {"RANKED"})
+    monkeypatch.setattr(sync.ss, "INDEX_SYMBOLS", [])
+    gone = {s: "SSError: x: no prices" for s in ("RANKED", "OTHER")}
+    (tmp_path / "manifest.json").write_text(json.dumps({"symbols": {}, "failed": gone}))
+    run = ["--stale-hours", "12", "--delay", "0", "--out", str(tmp_path)]
+    assert sync.main(run) == 0 and asked == ["RANKED"]     # still none: not a failed run
+    assert sync.main(run) == 0 and asked == ["RANKED"]     # the next round leaves it
