@@ -41,9 +41,14 @@ def _chains():
     return wfs, out
 
 
+# A step that only fails the run for a change the night refused (S264 C02-026) may follow the chain's step: the
+# chain has then already been started.
+FAIL_AFTER = {"Fail when a change inside the frozen history was refused"}
+
+
 def _step(d):
     steps = next(iter(d["jobs"].values()))["steps"]
-    return steps[-1]
+    return [s for s in steps if s.get("name") not in FAIL_AFTER][-1]
 
 
 def test_every_writer_starts_exactly_what_chains_on_it():
