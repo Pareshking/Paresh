@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -277,6 +278,9 @@ def _site_stopped() -> bool:
 def band_nse_closes(start: date, end: date, read=None) -> pd.DataFrame | None:
     """NSE's close for every security in [start, end], from its daily files on R2, split- and bonus-adjusted as the
     vote adjusts them (scripts/reconcile_report.py: read_r2, load_actions, complete_nse); None when R2 cannot be read.
+
+    The same read's closes as printed, volumes and action rows ride on the frame (`as_printed`), for the extras'
+    NSE close (S324): no second download.
     """
     from scripts import reconcile_report as rr   # R2 and NSE's adjustment, read only when the band runs
 
@@ -286,7 +290,26 @@ def band_nse_closes(start: date, end: date, read=None) -> pd.DataFrame | None:
     prices = got[0]
     actions = rr.load_actions(None, got[1])
     symbols = sorted(prices["symbol"].astype(str).str.strip().str.upper().unique())
-    return rr.complete_nse(None, symbols, prices, actions, pd.Timestamp(start), pd.Timestamp(end))
+    out = rr.complete_nse(None, symbols, prices, actions, pd.Timestamp(start), pd.Timestamp(end))
+    if out is not None:
+        from src.loaders import nse_adjusted
+
+        wide = nse_adjusted.wide(prices)
+        out.attrs["as_printed"] = AsPrinted(wide["close"].reindex(out.index), wide["volume"].reindex(out.index),
+                                            actions)
+    return out
+
+
+class AsPrinted:
+    """NSE's unadjusted closes and volumes over the check's frame, and the action rows read with them (S324).
+
+    Carried in the frame's attrs. pandas copies attrs on most operations; this hands back itself."""
+
+    def __init__(self, close: pd.DataFrame, volume: pd.DataFrame, actions: pd.DataFrame | None):
+        self.close, self.volume, self.actions = close, volume, actions
+
+    def __deepcopy__(self, memo):
+        return self
 
 
 def band_check(frame: pd.DataFrame, nse: pd.DataFrame) -> tuple[list[str], list[str]]:
@@ -347,7 +370,10 @@ def hold_extras_off_nse(frame: pd.DataFrame, extras: list[str], nse: pd.DataFram
     are written unchecked, as before (nse_for_checks warns).
 
     Only from EXTRAS_CHECK_FROM: `today` (the run's IST date) and tonight's newest session must both have reached
-    it, so a 31 Dec night that GitHub starts after midnight IST still writes the 31 Dec closes as before."""
+    it, so a 31 Dec night that GitHub starts after midnight IST still writes the 31 Dec closes as before.
+
+    A held stock's Screener close is never written. After the night's write it gets NSE's close instead, where
+    S324's rules allow (fill_extras_from_nse)."""
     if frame is None or frame.empty or not extras:
         return frame, []
     newest = pd.Timestamp(frame.index.max()).date()
@@ -367,8 +393,147 @@ def hold_extras_off_nse(frame: pd.DataFrame, extras: list[str], nse: pd.DataFram
     if not held:
         return frame, []
     print(f"::warning::Extra universe: {len(held)} stock(s) not written tonight, their Screener close is not NSE's "
-          f"(S310, as the band's S198 e); they keep their stored rows: {held[:30]}")
+          f"(S310, as the band's S198 e); they keep their stored rows, and get NSE's close after the write where "
+          f"S324's rules allow: {held[:30]}")
     return _only(frame, set(frame.columns.get_level_values(0).astype(str)) - set(held)), held
+
+
+# S324 (owner, 24 Dec 2026: "NSE wins if we don't have screener data"). From EXTRAS_CHECK_FROM an extra with no
+# Screener close tonight (not served, or held above) gets NSE's close, so it is neither left unbought nor sold for a
+# missing price. NSE's kinds (nse_bundle.classify_purpose) that step a price: a stock with one is not filled.
+FILL_STEP_KINDS = ("split", "consolidation", "bonus", "bonus_preference", "demerger", "scheme", "rights")
+# Actions NSE's wording leaves as "other" that can step a price too.
+_OTHER_STEP = re.compile(r"(?:CAPITAL REDUCTION|REDUCTION (?:OF|IN) (?:SHARE )?CAPITAL|RETURN OF CAPITAL|AMALGAMATION|"
+                         r"\bMERGER|ARRANGEMENT|RECONSTRUCTION)", re.IGNORECASE)
+
+
+# Two exchanges close a stock within a few per cent of each other (largest seen Oct-Dec 2026: 6%). A stored close
+# further from NSE's of the same session is on another basis, an event no list names, and nothing is filled onto it.
+FILL_BASIS_GAP = 0.10
+
+
+def fill_actions(tonight: pd.Timestamp, read_with_prices: pd.DataFrame | None = None) -> pd.DataFrame | None:
+    """NSE's price-stepping actions (symbol, kind, ex_date), or None when the list cannot be read (S324).
+
+    The committed action file and the announced list (as check_corporate_actions.nse_actions reads them), plus the
+    rows read with tonight's closes. Both committed files must be readable, and the announced list (45 days back,
+    21 ahead) must reach tonight: one that ends before it is stale and could miss tonight's ex-date."""
+    from scripts import check_corporate_actions as cca
+
+    recent = cca.announced_actions(cca.NSE_RECENT)
+    if recent is None or recent.empty or not recent["ex_date"].max() >= tonight:
+        return None
+    try:
+        committed = pd.read_parquet(cca.NSE_ACTIONS)
+    except (OSError, ValueError):
+        return None
+    frames = [f for f in (committed, recent, read_with_prices) if f is not None and not f.empty]
+    rows = pd.concat([f.reindex(columns=["symbol", "kind", "ex_date", "purpose"]) for f in frames], ignore_index=True)
+    rows["ex_date"] = pd.to_datetime(rows["ex_date"], errors="coerce")
+    step = rows["kind"].isin(FILL_STEP_KINDS) | (
+        (rows["kind"] == "other") & rows["purpose"].astype(str).str.contains(_OTHER_STEP))
+    return rows[step & rows["ex_date"].notna()]
+
+
+def nse_fill(store: pd.DataFrame, extras: list[str], nse: pd.DataFrame | None, volume: pd.DataFrame | None,
+             actions: pd.DataFrame | None) -> tuple[pd.DataFrame, dict[str, list[str]], dict[str, list[str]]]:
+    """(the rows to add to `store`, {session: stocks filled}, {reason: stocks left without tonight's close}) (S324).
+
+    For each extra with no close on the store's newest session ("tonight"): every session of the store in the check's
+    BAND_CHECK_DAYS, from EXTRAS_CHECK_FROM, that lacks its close gets NSE's close as printed. That is on the
+    store's basis when nothing has stepped the price since S, the last earlier session whose stored close is NSE's
+    (a session where it is another exchange's proves no basis; with none that is NSE's, S is the first both have).
+    A close chained from another exchange's would carry its gap to NSE's onward. A session is added to no stock's
+    calendar. Not filled: NSE has no close for it tonight; no session both have within `nse`; the last such session's
+    closes over FILL_BASIS_GAP apart; the action list cannot be read; an action with an ex-date after S up to
+    tonight; or an NSE move beyond IMPLAUSIBLE_MOVE from one print to the next after S up to tonight (demergers no
+    list names). `nse` is NSE's closes as printed; `volume` NSE's, or None."""
+    from src.engine.corporate_actions import IMPLAUSIBLE_MOVE
+
+    closes = sl.closes(store)
+    tonight = pd.Timestamp(closes.index.max())
+    first = max(tonight - pd.Timedelta(days=BAND_CHECK_DAYS), pd.Timestamp(EXTRAS_CHECK_FROM))
+    window = closes.index[(closes.index >= first) & (closes.index <= tonight)]
+    cells: dict[tuple[str, str], dict] = {}
+    filled: dict[str, list[str]] = {}
+    left: dict[str, list[str]] = {}
+    for sym in sorted(set(extras)):
+        stored = closes[sym].dropna() if sym in closes.columns else pd.Series(dtype=float)
+        if tonight in stored.index:
+            continue
+        printed = nse[sym].dropna() if nse is not None and sym in nse.columns else pd.Series(dtype=float)
+        printed = printed[printed > 0]
+        why = ("no stored close to chain from" if stored.empty else
+               "NSE's closes could not be read" if nse is None else
+               "NSE's action list could not be read" if actions is None else
+               "NSE has no close for it tonight" if tonight not in printed.index else None)
+        if why:
+            left.setdefault(why, []).append(sym)
+            continue
+        both = stored.index.intersection(printed.index).sort_values()
+        same = both[(stored[both] - printed[both]).abs() < BAND_CHECK_PAISA]
+        moves = printed / printed.shift(1) - 1.0
+        ex_dates = actions.loc[actions["symbol"] == sym]
+        for day in window.difference(stored.index).intersection(printed.index):
+            before = both[both < day]
+            why = None
+            if before.empty:
+                why = "no earlier session with both a stored and an NSE close in the check's frame"
+            elif abs(float(stored[before[-1]]) / float(printed[before[-1]]) - 1.0) > FILL_BASIS_GAP:
+                why = f"its stored close of {before[-1]:%d %b %Y} is not on NSE's level"
+            else:
+                proven = same[same < day]
+                last = proven[-1] if len(proven) else before[0]
+                hit = ex_dates[(ex_dates["ex_date"] > last) & (ex_dates["ex_date"] <= tonight)]
+                big = moves[(moves.index > last) & (moves.index <= tonight) & (moves.abs() > IMPLAUSIBLE_MOVE)]
+                if not hit.empty:
+                    why = (f"NSE lists a {hit['kind'].iloc[0]} with ex-date "
+                           f"{hit['ex_date'].iloc[0]:%d %b %Y}")
+                elif not big.empty:
+                    why = f"NSE's close moved {big.iloc[0]:+.0%} on {big.index[0]:%d %b %Y}"
+            if why:
+                if day == tonight:
+                    left.setdefault(why, []).append(sym)
+                continue
+            traded = (float(volume.at[day, sym]) if volume is not None and sym in volume.columns
+                      and day in volume.index else float("nan"))
+            cells.setdefault((sym, "Close"), {})[day] = round(float(printed[day]), 2)
+            cells.setdefault((sym, "Volume"), {})[day] = traded
+            filled.setdefault(f"{day:%Y-%m-%d}", []).append(sym)
+    rows = pd.DataFrame(cells, dtype="float64").sort_index() if cells else pd.DataFrame()
+    return rows, dict(sorted(filled.items())), left
+
+
+def fill_extras_from_nse(merged: pd.DataFrame, fetched: pd.DataFrame, extras: list[str], nse: pd.DataFrame | None,
+                         today: date | None = None, path: str | None = None) -> pd.DataFrame:
+    """After the night's write: NSE's close for the extras left without one (S324, nse_fill). Returns the store.
+
+    `merged` is the store just written, `fetched` tonight's frame. The date guard is hold_extras_off_nse's: the run's
+    IST date and tonight's newest fetched session must both have reached EXTRAS_CHECK_FROM. A second write of the
+    store, so Screener's row, when it serves one, replaces the filled one (merge_into_store: tonight's value wins).
+    Best effort: the night's prices are already stored, and a failure here is a warning."""
+    if not extras or merged is None or merged.empty or fetched is None or fetched.empty:
+        return merged
+    if min(today or ist_now().date(), pd.Timestamp(fetched.index.max()).date()) < EXTRAS_CHECK_FROM:
+        return merged
+    try:
+        closes = sl.closes(merged)
+        tonight = pd.Timestamp(closes.index.max())
+        printed = nse.attrs.get("as_printed") if nse is not None else None
+        actions = fill_actions(tonight, printed.actions if printed else None) if nse is not None else None
+        rows, filled, left = nse_fill(merged, extras, printed.close if printed else nse,
+                                      printed.volume if printed else None, actions)
+        if not rows.empty:
+            merged, _, _ = sl.merge_into_store(rows, path=path)
+            print("Extra universe, NSE's close for Screener's (S324): "
+                  + "; ".join(f"{day}: {', '.join(names)}" for day, names in filled.items()))
+        if left:
+            print(f"Extra universe, left without a close for {tonight:%Y-%m-%d} (S324): "
+                  + "; ".join(f"{why}: {', '.join(names)}" for why, names in sorted(left.items())))
+    except Exception as exc:   # best effort: the night's prices are already stored
+        print(f"::warning::Extra universe: NSE's close could not be filled in (S324, {type(exc).__name__}: {exc}); "
+              "the night's prices were stored before it.")
+    return merged
 
 
 def fold_band_store(path: str | None = None, store: str | None = None,
@@ -638,6 +803,7 @@ def run() -> int:
     # NSE's closes, read before the night's write so the extras (the Ultra Nano list from 31 Dec) are checked as the
     # band is, from the 1 Jan 2027 session (S310, audit U04-02); the band still runs after the write, below.
     nse = nse_for_checks()
+    fetched = frame
     frame, _held_extras = hold_extras_off_nse(frame, extras, nse, today=started_ist.date())
 
     rebased: dict = {}
@@ -652,6 +818,11 @@ def run() -> int:
               f"{', volume too' if info['volume_rescaled'] else ''}")
     if deep and str(metrics.snapshot().get("facts", {}).get("screener_run_complete")) != "no":
         _record_deep_check()
+
+    # NSE's close for the extras Screener left without one (S324): after the write, so it is checked against the basis
+    # the store is now on, and a failure costs no price.
+    merged = fill_extras_from_nse(merged, fetched, extras, nse, today=started_ist.date())
+    c = sl.closes(merged)
 
     # After the night's prices are written, so the band can never cost them a price (S198 (c), (e) D1).
     try:

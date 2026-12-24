@@ -92,7 +92,7 @@ archived handover, same number.
   (user, 24 Dec: "yes, keep this rule for the 30 December buy list"). Still to confirm: a holding off the January list; "Past a sell rule" on Combined; "has no recent close, so
   it is not ranked"; "The model book could not be read just now".
 - **11. S310 (#865):** F2, from the 1 Jan session an Ultra Nano stock whose Screener close is not NSE's is not written that night, so on
-  a signal night it is not bought and a holding is sold (answered 24 Dec: NSE's close is to be used instead, S324); F29, the Friday SS run takes enough rounds for every ranked stock, at least 35;
+  a signal night it is not bought and a holding is sold (answered 24 Dec: NSE's close is to be used instead, built in S324); F29, the Friday SS run takes enough rounds for every ranked stock, at least 35;
   F28, the Saturday audit fails only where our long file moved.
 - **12. S311 (#868):** a bonus or split NSE announced is flagged from a 15% step, not 35% (checked for the owner on BOSCHLTD, 24 Dec: no false flag); a Screener walk cut short is walked again the same
   night, twice in all; the next Ultra Nano list's sectors are asked from now, not first on the signal night; a file newer in the checkout than
