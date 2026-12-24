@@ -322,14 +322,20 @@ def _new_book_gate(refusal: str, parity: dict, result: dict, pinned: dict, added
     return None
 
 
-def months_cut_by_benchmark(as_of: pd.Timestamp, benchmark: pd.Series, start: pd.Period) -> int:
+def months_cut_by_benchmark(as_of: pd.Timestamp, benchmark: pd.Series, start: pd.Period,
+                            skip: set[str] | frozenset[str] = frozenset()) -> int:
     """How many completed months the benchmark's last close takes away from those the prices cover (S309, L1).
+    `skip`: months already in the ledger, as for the session check (L11).
 
     The backtest never runs one side past the other's last close (backtester: the frame is cut to the benchmark's
     end), so with `benchmarks.csv` a session behind on the 1st, December was "not complete": no month was added, the
-    run said "no new closed months" and exited 0, and the freeze could pass all five nights without December."""
+    run said "no new closed months" and exited 0, and the freeze could pass all five nights without December.
+    A month already frozen is not this run's to drop (S278 rehearsal 2, 24 Dec 2026): counted, it failed a 2-5 Jan
+    run whose benchmark step was late with nothing left to freeze, and the alert named a month already frozen."""
     end = pd.Timestamp(benchmark.dropna().index.max()).normalize()
-    return max(months_to_cover(pd.Timestamp(as_of).normalize(), start) - months_to_cover(end, start), 0)
+    current = pd.Period(pd.Timestamp(as_of), freq="M")
+    cut = months_to_cover(pd.Timestamp(as_of).normalize(), start) - months_to_cover(end, start)
+    return sum(str(current - k) not in skip for k in range(1, max(cut, 0) + 1))
 
 
 def missing_sessions(index: pd.DatetimeIndex, as_of: pd.Timestamp, start: pd.Period, months: int,
@@ -531,14 +537,15 @@ def main() -> int:
           f"{', '.join(unpriceable) or 'none'}")
 
     # S309 (L1): a benchmark behind the prices cuts the backtest short, and the month it drops was skipped in silence.
-    cut = months_cut_by_benchmark(as_of, benchmark, start)
+    # A month already in the ledger is the record: not this run's to drop (as for L11 below).
+    in_ledger = set() if args.force else set(load_ledger(ledger_file, start).get("months") or {})
+    cut = months_cut_by_benchmark(as_of, benchmark, start, skip=in_ledger)
     if cut:
         print(f"✗ the benchmark ends {pd.Timestamp(benchmark.dropna().index.max()):%d %b %Y}, behind the prices "
               f"({as_of:%d %b %Y}): {cut} completed month(s) would not be frozen. Refusing; the daily sync's benchmark "
               "step brings data/benchmarks.csv up, and the next scheduled freeze run tries again")
         return 1
     # S309 (L11): every NSE session of a month this run would freeze must be in the frame.
-    in_ledger = set() if args.force else set(load_ledger(ledger_file, start).get("months") or {})
     lacking = missing_sessions(adj_close.index, as_of, start, months, skip=in_ledger)
     if lacking:
         for month, days in lacking.items():

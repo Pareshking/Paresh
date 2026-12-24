@@ -134,6 +134,8 @@ Each row below is the full text of a `docs/TODO.md` row as it stood on 14 Dec 20
 
 **Status as it stood before the 17 Dec trim:** [~] 14 Dec, `docs/archive/S264/ALL_FINDINGS.tsv` (622): 537 fixed, 70 closed, 12 already fixed, 2 not a fault, 1 duplicate. P0s fixed 2 Dec (#756, #757); parity 47451641895: no frozen month moved. The five display choices of 3 Dec, decided 14 Dec (owner to confirm, HANDOVER), merged as 3aaf840 (#845), QA 49226231653 green: Score to 3 places everywhere, the 52W miss to one decimal, P/E kept as the approved mock-up, the Day P&L tile the account's and the holdings foot the holdings', research cost labelled. Owner's: dropping the second Total Market collector (C11-007). In part, rest in the TSV: C04-002, C02-026, C05-029, C08-034, C10-040, C12-021, D2-007; package 1 writers; the −12% band in `dash_charts.js`. Not read: the five runs above, the R2 recovery audit's next scheduled run (46754498505 failed). [notes](archive/TODO_NOTES_2026-12.md#s264)
 
+**Moved from TODO, 24 Dec 2026:** P0s fixed 2 Dec (#756, #757); the five display choices merged as 3aaf840 (#845).
+
 ## S270
 
 | # | What | How we know it is done | Status |
@@ -159,6 +161,25 @@ Each row below is the full text of a `docs/TODO.md` row as it stood on 14 Dec 20
 | S278 | **Launch on 1 Jan 2027** (owner, 5 Dec 2026: "Let's finish everything so we will be having production ready site starting 31 Dec mid night"; "We can't build everything after website launch or fix bugs. Everything must be simulated, tested, tried, solved"). Scope (owner, 5 Dec: "launch list only"): S198 with (a), (c), (e) and S226's cap; S197's daily-file part; S211/#638 after the owner's yes; S137 2027 holidays; S185 bundles for the three systems; S227 SHUKRAMED; the 31 Dec night's timing; every live fault. After launch, in order: S144, S160, S243, S237, S68, S172, S212 and the other research and feature rows | Rehearsal 1 (~18 Dec, the 17 Dec close) and rehearsal 2 (24 Dec, on the frozen code) each run the January cycle end to end into a sandbox, nothing published: signal, three-system books, freeze, bundles, replay, every page at 412 and 1400 px, each change's effect on the book shown to the owner separately; code freeze 24 Dec (live faults only after); under S245 (signal at the 30 Dec close, fill at the 31 Dec close) the January buy list must be on the site between the 30 Dec close and 15:30 IST on 31 Dec: the sync is dispatched from this session on the evening of 31 Dec (owner, 5 Dec: yes, an exception to "I will sync manually") and on 30 Dec too (owner, 5 Dec: "I would suggest implement it right now"): scheduled tasks fire into the S264 session at **22:35 IST** on both nights (`trig_013tGKwz2BhbSotszDAKkkSz`, `trig_012zpBJFKw7TFaqDMT6iphws`; the path dry-run in rehearsal 2, `trig_01AedwmvaVnfUqebdEYsJTkf`), dispatch screener_sync, and daily_sync follows (dispatched sync 47410095581 took 44 min on 4 Dec, its chained daily_sync 47417548521 started 3 s after), so the list is live by ~23:40 IST; GitHub's timer stays the backup; not earlier than 22:35, as the Screener sync keeps no close of the day before 22:30 IST (`sync_screener._drop_unsettled`; the earlier "~20:00 IST" would have missed the day's prices, found 5 Dec); #638's `window_rule_from` is 30 Dec (5 Dec) so the January book is ranked under it; the 1-5 Jan freeze green on all three systems | [ ] 5 Dec: plan agreed; how to rehearse decided by rule, confirmed by the owner 12 Dec ([plan](S278_REHEARSAL_PLAN_2026-12-05.md)). Dates: S198 (a) 5 Dec; #638 merged on yes by ~10 Dec; (c), S197's daily part and S137 by 15 Dec; S198 (e) by 18 Dec; rehearsal 1 ~18 Dec; freeze and rehearsal 2 on 24 Dec. 5 Dec, the harness built and tried: [rehearsal 0](S278_REHEARSAL_0_2026-12-05.md) (all ten ledgers froze 2026-12 and replayed PASS; four wording faults, S284; its gaps closed but 7) and [the off runs](S278_REHEARSAL_PLAN_2026-12-05.md#the-off-runs-the-commands-tried-on-5-dec-1-jan-sandbox) (S245 off changes 0 to 3 names per system, each at a rank line; the whole-share tolerance off 0 of 80; #638's off run added 5 Dec, `off --change s211`; S198 (e) and S226's cap wait for their code). Next: rehearsal 1 (~18 Dec). |
 
 **Moved from TODO, 18 Dec 2026:** [ ] Plan agreed 5 Dec, method owner-confirmed 12 Dec; rehearsal 0 done. Syncs 22:35 IST on 30 and 31 Dec (`trig_013tGKwz2BhbSotszDAKkkSz`, `trig_012zpBJFKw7TFaqDMT6iphws`; rehearsal 2 dry-run `trig_01AedwmvaVnfUqebdEYsJTkf`). S198 (a), (c), S197 (a) done; S198 (e) merged (#824, #844). Harness 14 Dec: `night` builds the month-end Nano list offline (30 Dec trial: 470 on, 441 off), S226 off run added. S198 (e)'s first night read 15 Dec: the store holds all 470. Rehearsal 1 (15 Dec, store of 15 Dec): 30 Dec to 2 Jan and five off runs; twelve faults fixed with tests (#849, 2267743; QA 49487566024 green), the gate's gap and three CI checks red in January included; Combined's December Actions is S305 (`docs/archive/S278_REHEARSAL_1_2026-12-15.md`). Left: S137 (NSE's circular, by 27 Jan); rehearsal 2 (24 Dec). [notes](archive/TODO_NOTES_2026-12.md#s278)
+
+**Moved from TODO, 24 Dec 2026:** [ ] Plan agreed 5 Dec, method owner-confirmed 12 Dec. Syncs 22:35 IST on 30 and 31 Dec (`trig_013tGKwz2BhbSotszDAKkkSz`, `trig_012zpBJFKw7TFaqDMT6iphws`); rehearsal 2 dry-run 24 Dec (`trig_01AedwmvaVnfUqebdEYsJTkf`). Done: rehearsals 0 and 1 (15 Dec: twelve faults fixed with tests, #849; `docs/archive/S278_REHEARSAL_1_2026-12-15.md`), S198 (a), (c), (e), S197 (a). Left: S137 (NSE's circular, by 27 Jan); rehearsal 2 (24 Dec). [notes](archive/TODO_NOTES_2026-12.md#s278)
+
+**24 Dec, rehearsal 2** ([write-up](S278_REHEARSAL_2_2026-12-24.md)), on 3b56d96, then the commit frozen for January; the
+owner lifted the freeze later that day, so its checks run again on the last commit before 30 Dec
+(`trig_017WiDzjfk3tVNVNSiPDFyAf`, 00:43 IST 30 Dec; the 30 Dec night task compares main's head at 22:35 IST with it).
+The January books on Actions (30 Dec) equal the record's, name for name; #638 (S211) and #868 move no published book (#868's
+D3 moves one shadow figure: breadth_long's overlay December +2.50% → +2.66%). No December book moved on the 23 Dec Screener
+store (S185); the kit for the 31 Dec run is in `S278_REHEARSAL_2/`. Found:
+- **The 2 Jan CI page check failed** (Portfolio requirement 5's marker against #868's "23 Mar ’26"), and **four tests would
+  have failed from the 30 Dec night** (the L3 guard reads the real clock). Main's #869 fixed both before this was recorded;
+  the smoke passes on the 2 Jan sandbox, and the full suite on 117c62f passes at faked 30 Dec and 31 Dec night clocks.
+- **The L1 false alarm**, fixed on 24 Dec: `update_track_record.py` refused when the benchmark ended before the prices even
+  with every closed month already frozen (a 2-5 Jan run whose benchmark step was late): a red run naming a frozen month.
+  It now skips ledger months, as the L11 check does (`tests/test_s309_freeze_guards.py`; sandbox: 750 rc 0, Nano rc 1).
+- **A CI flake on any day**, fixed on 24 Dec: the full suite on 117c62f at a faked 2 Jan clock failed four
+  `test_screener_universe_churn` tests; `test_s311_screener_walk` (#868) left the process-wide "Screener stopped the walk"
+  fact set, and xdist ran the churn tests after it on one worker. `tests/conftest.py` now clears it around each test;
+  `tests/test_s278_no_stop_carried_over.py` runs the two files in that order.
 
 ## S279
 
@@ -292,6 +313,8 @@ Each row below is the full text of a `docs/TODO.md` row as it stood on 14 Dec 20
 
 **Moved from TODO, 16 Dec 2026 evening:** [ ] (a), (c) done; (e) merged (#824; #844, QA 49219024374); rehearsal 1 done (S278). 15 Dec: all 470 stored with a 14 Dec close. 16 Dec (run 49522158621): band 333 served, NSE check judged 326, held 0; all 474 eligible on 14 Dec caps stored with a 14 Dec close, GUJVICTORY one row (NSE-listed 14 Dec). Main's band file is now on 15 Dec caps (473): TANFACIND and MILEGEARS, NSE-listed 15 Dec, wait for the 15 Dec slot. 6 Jan: `trig_01JSEfErwJXmYFeiDHUUo2Rg` deletes the old asset. Checked 16 Dec 19:07 IST: store (asset 889285744, 1,982 sessions x 1,592 stocks, last session 15 Dec) against main's band file (15 Dec caps): 0 eligible missing, 0 without a close. TANFACIND 716 rows from 2016, ₹3,654.80 (BSE settlement ₹3,656.98); MILEGEARS one row, ₹230.48 (BSE ₹230.47, first BSE session too). Both are in the NSE check's not-judged list (under 5 sessions with both) and the Screener backfill's "SKIPPED ... common dates" lines, as named in the log.
 
+**Moved from TODO, 24 Dec 2026:** [ ] (a), (c) done; (e) merged (#824; #844, QA 49219024374); rehearsal 1 done (S278). 16 Dec, 15 Dec slot (screener_sync 49729467073, 49735337166): band 335 served, NSE check judged 327, held 0; all 473 eligible on 15 Dec caps stored with a 15 Dec close, TANFACIND and MILEGEARS included (BSE's 15 Dec settlement within 0.06%). 6 Jan: `trig_01JSEfErwJXmYFeiDHUUo2Rg` deletes the old asset. [notes](archive/TODO_NOTES_2026-12.md#s198)
+
 ## S304
 
 | # | What | How we know it is done | Status |
@@ -326,6 +349,8 @@ Each row below is the full text of a `docs/TODO.md` row as it stood on 14 Dec 20
 **18 Dec, first live reading** (QA 50254920392, #857 `d7ded9e`, a code-only drop: no `src/` file changed, so the key held and the disk copy survived the deploy): `price frames: hit in 1.32s`, against ~6.9 s built. The bar (under 1 s, on a data-only drop) is not met. Local split of the hit path, cold process: imports 0.3-0.8 s (warm in the app), `nse_prices.closes_path()` 0.43 s (asks for the published closes' revision, at most every 600 s), `app_pack.resolve` 0.21 s (asks R2 for the pack, at most every 15 min), hashing 8.4 MB 0.03 s, code fingerprint 0.01 s, unpickling 37 MB 0.09 s. The two revision checks are what keep a new closes file or pack from being served stale; they are not cut. Not checked: the live split (no timer inside `resolved`), and a data-only drop.
 
 **18 Dec, A's first readings after data drops:** `built` on 3526aef (the drop changed `data/reference`) and on a1c5f73 (a code drop changed `src/`): both right by the key's design. The NSE reference feeds commit to `data/reference/nse/*` most days (11 commits from 10 to 18 Dec), so one extra rebuild a day remains. Left alone before the freeze (correctness first); A's bar is still read on a drop that changes no price input.
+
+**Moved from TODO, 24 Dec 2026:** [~] (a), (b) #841; B #842: live `hit` (17 Dec). Sectors cold 8.85 s on 17 Dec, not met; the same locally on the 12 Dec code (live variation). A merged 17 Dec (#854): price frames kept on disk, keyed on every file the build reads; locally the Dashboard after a drop 10.2 s to 6.7 s; waits for a live data-only drop. 18 Dec (owner: "Yes"): QA times the first visit to the second and prints A's reading, #857 (d7ded9e). First live reading (QA 50254920392): `hit in 1.32s` after a code-only drop; bar not met; locally the extra is the closes and pack revision checks the key needs ([notes](archive/TODO_NOTES_2026-12.md#s304))
 
 ## S258
 
@@ -364,6 +389,8 @@ Each row below is the full text of a `docs/TODO.md` row as it stood on 14 Dec 20
 
 **Status as it stood before the 17 Dec trim:** F2's double drop (15 Dec: a pull run switched packs at its first read, so the next run dropped every cache again): fixed in #848 (316fd35); no double drop at the 16 Dec readings.
 
+**Moved from TODO, 24 Dec 2026:** [ ] F1-F3, F5-F11 [x] (#836, #838, #839; QA 48699594430, 48759476961, 48922594017); every question answered. F4 (parked 11 Dec) built 17 Dec as S307 (owner: "No, build the Cloudflare clock"). F2's double drop fixed in #848. F14 [~] built 16 Dec: a pull's cache drop was lost when the first run after it was stopped (a second click) or failed before the drop (seen live 13:45 UTC, ca3b096; reproduced locally); it now stays due until a run takes it. [x] once a live pull records its drop. F12 [~] (#837): [x] when the 2 Jan scheduled momentum_health run commits `data/momentum_health*.csv` and the next Saturday build `signal_tests.json`. [notes](archive/TODO_NOTES_2026-12.md#s303)
+
 ## S307
 
 **Moved from TODO, 23 Dec 2026:** the files are `cloudflare/clock/` and `tests/test_outside_clock.py`; QA 49958474968 was green after the merge. The clock starts no earlier than 22:37 IST because a session settles at 22:30 IST ([review](DATA_SYNC_REVIEW_2026-12-17.md) §5).
@@ -383,6 +410,8 @@ On 19 and 20 Dec the same slot started 4 h 27 m and 4 h 35 m late. Daily sync ra
 - 26 stocks in the store stop before 22 Dec, yet 24 of them traded on BSE that day. None is in the 750, the Nifty 1000, the ₹800 Cr band (rebuilt 22 Dec) or December's Nano list, and none is in any track record. The sync stops fetching a stock that leaves the lists (`sync_screener.band_symbols`), so the gaps are by design.
 
 Not checked: the live page's date for 22 Dec (Production QA's next run reads it), and Screener's own site.
+
+**Moved from TODO, 24 Dec 2026:** merged as ca04e3d; a clock run alerts as a scheduled one; a weekday with no call opens an issue. On 21 and 22 Dec the log read "outside clock: not seen".
 
 ## S316
 
