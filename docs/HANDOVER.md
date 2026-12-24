@@ -110,7 +110,6 @@ archived handover, same number.
 - **S264:** C05-029, the float32 fingerprint; `owner_cleanup`, keep or retire (`docs/PENDING_DELETIONS.md`). **Approved and built 24 Dec, to
   merge after the freeze with S324** (`claude/amazing-hopper-kwcpmz`): C02-026, refuse a changed row inside the frozen index history; S295's size and sum
   rules. C11-007 is closed: the owner keeps the second Total Market collector ("keep it", 24 Dec).
-- **S209:** set the Dependabot secrets; until then every Dependabot PR stays red. Only the read-only R2 key goes there (`R2_RO_*`), never the writing one.
 - **Parked, after launch:** S167 (d) SS and Kaggle as backup sources; S156; S159.
 
 **Suggestions not built** (raise again only with a reason): a GitHub App token for the catch-up's runs (S301); a QA run after each green daily sync
@@ -169,7 +168,7 @@ Scheduled tasks. A finished one leaves this table; its result is in its TODO row
   - Two Mondays (23 and 30 Nov) slipped 3-6 h more.
   - On 1 Dec, the `workflow_run` chain from a dispatched Screener sync to the daily sync did not fire once (a second
     catch-up, 46550715884, started the daily sync instead).
-- **Dependabot PRs fail validate** at the R2 step until the owner sets the Dependabot secrets (S209).
+- **Dependabot's #883 stays open and unmerged until after the 1-5 Jan freeze** (S209). Its secrets work; it is red on `test_s264_workflow_pins.py` alone: put the new `playwright`, `curl_cffi` and other versions in the workflow files too, and recompile with `--universal`. Every later pip request from Dependabot needs the same two steps.
 - **Production QA races a data-only commit that lands right after a merge** ("Unexpected served revision" or
   `deploy_correspondence: mismatch`). Re-run QA on main; it passes.
 - **Production QA's desktop Configuration probe once missed its panel** (run 47001669337, after #766, 3 Dec 00:14

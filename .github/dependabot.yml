@@ -23,10 +23,11 @@ updates:
     versioning-strategy: increase-if-necessary
     open-pull-requests-limit: 5
     # One PR a month for every pip bump (owner, 23 Nov 2026: "group Dependabot"):
-    # each PR runs the ~14 min validation. Dependabot runs get no repository
-    # secrets, so validate fails at the R2 step until the Dependabot secrets are
-    # set (TODO S209); and it recompiles requirements.txt without --universal, so
-    # regenerate it with the command in requirements.in before merging.
+    # each PR runs the full validation. Dependabot runs see only the Dependabot
+    # secrets, set on 24 Dec 2026 with the read-only R2 key (TODO S209). Before
+    # merging: it recompiles requirements.txt without --universal, so regenerate
+    # it with the command in requirements.in, and put the new versions in the
+    # workflow files too (tests/test_s264_workflow_pins.py).
     groups:
       pip:
         patterns: ["*"]

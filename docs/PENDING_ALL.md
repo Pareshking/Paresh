@@ -32,7 +32,7 @@ issues; every scheduled task; and the newest messages of 24 other sessions. **No
 | # | What | Source |
 |---|---|---|
 | ~~A17~~ | ~~The seven SSRN papers as PDFs~~: attached, read and tested 24 Dec; nothing new passes | S320 |
-| A18 | Dependabot secrets (GitHub: Settings, Secrets and variables, Dependabot); until then its PRs stay red | S209 |
+| ~~A18~~ | ~~Dependabot secrets~~: added by the owner and tested 24 Dec on its request #883: read-only key, storage answered, all page checks green | S209 |
 | ~~A19~~ | ~~One Streamlit log from after 2 Dec~~: read 24 Dec, 58 pulls and no traceback | S232 |
 | A20 | Read the 24 Nov data audit, part 1 | S163 |
 
@@ -67,7 +67,7 @@ The January PR is built on its branch (D11). Done: the holidays, `.in` files, re
 | D8 | January: Portfolio's risk table shows a second year for the first time | S188 (h) |
 | D9 | Mid-Jan to mid-Feb: TMPV and TMCV, a one-off in the Dec 2025 quarter? | S171 |
 | D10 | First week: prices on time measured again, now on the outside clock (5 of 7 weekdays by 23:45 IST); the .in files on three nights, then whether .in goes first | S307, S252, S319 |
-| D11 | After the freeze, one PR from `claude/amazing-hopper-kwcpmz` (built and tested 24 Dec, not merged): NSE's close for an Ultra Nano stock Screener cannot price (before the 28 Jan signal); a changed row in the frozen index history refused; lists held back by NSE's own size and sum rules; the small leads of §G; the S320 research. C11-007 not done: the owner keeps the collector | S324, S264 C02-026, S295, S320, S322 |
+| D11 | After the freeze, one PR from `claude/amazing-hopper-kwcpmz` (built and tested 24 Dec, not merged): NSE's close for an Ultra Nano stock Screener cannot price (before the 28 Jan signal); a changed row in the frozen index history refused; lists held back by NSE's own size and sum rules; the small leads of §G; the S320 research. C11-007 not done: the owner keeps the collector. With it, or right after: Dependabot's #883 (six package updates), red only because 13 workflow files still name the old versions | S209, S324, S264 C02-026, S295, S320, S322 |
 
 ## E. Later, with a date
 
