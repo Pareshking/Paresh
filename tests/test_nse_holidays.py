@@ -5,6 +5,7 @@ from datetime import date, datetime
 from pathlib import Path
 
 import pandas as pd
+import pytest
 
 from src.core import market_time
 from src.core.market_time import INDIA_TZ
@@ -130,3 +131,67 @@ def test_the_nightly_reference_sync_fetches_the_list_without_going_red():
     wf = (ROOT / ".github" / "workflows" / "nse_reference_sync.yml").read_text(encoding="utf-8")
     assert "python scripts/sync_nse_holidays.py || echo" in wf
     assert wf.index("sync_nse_holidays.py") < wf.index("git add -A data/reference/nse/")
+
+
+# NSE/CMTR/78111, 22 Dec 2026, as pdftotext -layout prints it (shortened: the notes and the signature left out).
+CIRCULAR = """National Stock Exchange of India Limited
+Circular
+  Department: CAPITAL MARKET SEGMENT
+  Download Ref No: NSE/CMTR/78111                              Date: December 22, 2026
+
+ Trading holidays for the calendar year 2027
+
+        Sr. no.             Date               Day               Holiday Description
+           1      January 26,2027          Tuesday                   Republic Day
+           2      March 10,2027            Wednesday           Id-Ul-Fitr (Ramadan Eid)
+           3      March 22,2027            Monday                         Holi
+           4      March 26,2027            Friday                    Good Friday
+           5      April 14,2027            Wednesday      Dr. Baba Saheb Ambedkar Jayanti
+           6      April 15,2027            Thursday                Shri Ram Navami
+           7      April 19, 2027           Monday                Shri Mahavir Jayanti
+           8      May 17,2027              Monday                       Bakri Id
+           9      June 16,2027             Wednesday                  Muharram
+          10      October 29,2027          Friday                Diwali Laxmi Pujan*
+ *Muhurat Trading will be conducted on Friday, October 29,2027. Timings of Muhurat Trading shall be notified
+
+         Sr.no.            Date                Day              Holiday Description
+            1      March 06, 2027           Saturday               Mahashivratri
+            2      May 01, 2027             Saturday              Maharashtra Day
+            3      August 15, 2027          Sunday               Independence Day
+            4      September 04, 2027       Saturday              Ganesh Chaturthi
+            5      October 02, 2027         Saturday           Mahatma Gandhi Jayanti
+National Stock Exchange of India Limited
+          6       October 09, 2027      Saturday               Dussehra
+          7       October 30, 2027      Saturday          Diwali-Balipratipada
+          8       November 14, 2027     Sunday     Prakash Gurpurb Sri Guru Nanak Dev
+          9       December 25, 2027     Saturday               Christmas
+"""
+
+
+def test_nse_s_circular_gives_the_committed_2027_rows():
+    """The owner's find (24 Dec 2026): the circular was out while the API still returned 2026 alone."""
+    rows = sh.parse_circular(CIRCULAR)
+    held = {r["date"]: r["special_session"] for r in sh.read() if r["date"].startswith("2027")}
+    assert len(rows) == 19 and {r["date"]: r["special_session"] for r in rows} == held
+    assert [r["date"] for r in rows if r["special_session"]] == ["2027-10-29"]
+    assert rows[0]["source"] == "NSE circular NSE/CMTR/78111, December 22, 2026"
+
+
+def test_a_misread_circular_is_refused():
+    for bad, why in ((CIRCULAR.replace("Tuesday ", "Monday  ", 1), "a wrong weekday"),
+                     (CIRCULAR.replace("CAPITAL MARKET SEGMENT", "FUTURES & OPTIONS"), "another segment"),
+                     (CIRCULAR.replace("           3      March 22,2027            Monday                         Holi\n", ""), "a line lost"),
+                     (CIRCULAR.split("         Sr.no.")[0], "the weekend table lost"), ("", "nothing read")):
+        with pytest.raises(ValueError):
+            sh.parse_circular(bad)
+            pytest.fail(why)
+
+
+def test_the_circular_s_year_outlives_an_api_that_lacks_it():
+    """The nightly run after it: the API still returns 2026 alone, and strips nothing of 2027; once it has 2027 it leads."""
+    today = date(2026, 12, 24)
+    old = [_row("2026-12-25", "Christmas"), *sh.parse_circular(CIRCULAR)]
+    rows, changes = sh.merge(old, [_row(f"2026-{m:02d}-15") for m in range(1, 13)], today)
+    assert [r for r in rows if r["date"] > "2027"] == old[1:] and not any("2027" in c for c in changes)
+    rows, changes = sh.merge(old, [{**r, "source": "api"} for r in old[1:] if r["date"] != "2027-06-16"], today)
+    assert changes == ["removed 2027-06-16 Muharram (no longer on NSE's 2027 list)"]

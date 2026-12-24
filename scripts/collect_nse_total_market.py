@@ -43,6 +43,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))  # src/ (http_headers), however the script is started
+from src.core import nse_web  # noqa: E402
 from src.core.http_headers import NSE as NSE_HEADERS  # noqa: E402
 
 OUT = ROOT / "data" / "nse_total_market.csv"
@@ -140,7 +141,8 @@ def main(argv: list[str] | None = None) -> int:
         if d.date() in have:
             continue
         try:
-            r = requests.get(URL.format(d=d), headers=NSE_HEADERS, timeout=30)
+            r = nse_web.archive_get(URL.format(d=d), requests.get, nse_web.has_header(b"Index Name"),
+                                    headers=NSE_HEADERS, timeout=30)
             time.sleep(0.3)
             if r.status_code != 200 or len(r.content) < 1000:
                 continue                               # a holiday or not yet published

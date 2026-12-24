@@ -146,7 +146,7 @@ RETIRED_BY_OWNER: frozenset[str] = frozenset({"market_caps/nse_history", "market
 # mistaken entry is refused. "*" ends a prefix that is not a folder.
 PROTECTED_DATASETS: tuple[str, ...] = (
     "bse/daily",                        # BSE's bhavcopy table: fills NSE-only gaps (bse_daily.yml, S38)
-    "reference/",                       # Yahoo, eod2, Tijori, MarketLens, TejHQ, SS ...
+    "reference/",                       # Yahoo, eod2, source B, MarketLens, TejHQ, SS ...
     "prices/screener/max_history",      # Screener's full history, weekly before the latest year
     "nse/",                             # NSE's bhavcopy since 2008, corporate actions, closed days
     # Narrowed from "indices/" (owner, 22 Nov 2026, S195 4.6): indices/prices/research is retired.

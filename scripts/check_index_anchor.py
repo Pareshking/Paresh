@@ -38,6 +38,7 @@ FILES = {"nifty_50": "ind_nifty50list.csv", "nifty_next_50": "ind_niftynext50lis
 # name NSE uses). They are compared with the hosts that do, and the record says which host was missing (S196).
 NOT_ON = {"nifty_1000": ("nsearchives",)}
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # src/ (http_headers), however the script is started
+from src.core import nse_web  # noqa: E402
 from src.core.http_headers import GENERIC as UA  # noqa: E402
 from src.core.tickers import is_tradeable_symbol  # noqa: E402
 from src.engine import index_notices  # noqa: E402
@@ -73,7 +74,7 @@ def fetch(url: str, tries: int = 4, session=requests) -> bytes:
     last = None
     for attempt in range(1, tries + 1):
         try:
-            r = session.get(url, headers=UA, timeout=60)
+            r = nse_web.archive_get(url, session.get, nse_web.has_header(b"Symbol"), headers=UA, timeout=60)
             if r.status_code == 200 and r.content:
                 return r.content
             last = f"HTTP {r.status_code}, {len(r.content)} bytes"

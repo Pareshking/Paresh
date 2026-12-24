@@ -3,6 +3,7 @@
 
     python scripts/sync_nse_holidays.py            # fetch, check, merge, write
     python scripts/sync_nse_holidays.py --dry-run  # fetch and report, write nothing
+    python scripts/sync_nse_holidays.py --circular CMTR78111   # take a year from NSE's own circular (needs pdftotext)
 
 Owner, 15 Nov 2026: "We don't know NSE calendar for even 2027, is our code capable
 to automatically get it?" It was not: the file was fetched by hand on 3 Oct 2026
@@ -14,6 +15,11 @@ Source: nseindia.com/api/holiday-master?type=trading, the "CM" (cash market) lis
 NSE marks a holiday that has a Muhurat evening session with a trailing "*"
 ("Diwali Laxmi Pujan*"); that becomes special_session = "muhurat", the same
 mapping the 3 Oct file used.
+
+NSE announces the year in a circular before its API carries it: 2027's was dated 22 Dec 2026 (NSE/CMTR/78111, found by
+the owner on 24 Dec) while the API still returned 2026 alone. `--circular` reads that PDF, the cash market's, checks it
+(its heading, every weekday against its date, the serial numbers unbroken) and merges it by the same rules. The nightly
+run then leaves those rows alone until the API carries the year, and takes NSE's list over from there.
 
 Safe by construction:
 - A past date is never removed or changed: the file is the evidence of what NSE
@@ -33,6 +39,7 @@ from __future__ import annotations
 import argparse
 import csv
 import io
+import re
 import sys
 from datetime import date, datetime
 from pathlib import Path
@@ -66,6 +73,61 @@ def parse(payload: dict, fetched_on: date) -> list[dict]:
                      "special_session": "muhurat" if muhurat else "",
                      "source": f"nseindia.com/api/holiday-master?type=trading (CM), fetched {fetched_on.isoformat()}"})
     return sorted({r["date"]: r for r in rows}.values(), key=lambda r: r["date"])
+
+
+CIRCULAR = "https://nsearchives.nseindia.com/content/circulars/{}.pdf"
+_LINE = re.compile(r"^\s*(\d{1,2})\s+([A-Z][a-z]+)\s+(\d{1,2}),\s*(\d{4})\s+([A-Z][a-z]+day)\s+(\S.*?)\s*$", re.M)
+
+
+def parse_circular(text: str) -> list[dict]:
+    """The holidays of NSE's yearly cash-market circular (`pdftotext -layout`) as rows of COLUMNS.
+
+    Raises ValueError for any other circular (the F&O segment's has the same table), a weekday that is not its date's, or
+    a table with a line missing: a misread day would be a closed market the site calls open.
+    """
+    flat = " ".join(text.split())
+    year = re.search(r"Trading holidays for the calendar year (\d{4})", flat)
+    ref = re.search(r"Download Ref No: *(NSE/CMTR/\d+) +Date: *([A-Z][a-z]+ \d{1,2}, \d{4})", flat)
+    if not year or not ref or "CAPITAL MARKET SEGMENT" not in flat:
+        raise ValueError("not NSE's cash-market circular of a year's trading holidays")
+    rows, runs, expected = [], 0, 1
+    for no, month, day, yr, weekday, desc in _LINE.findall(text):
+        d = datetime.strptime(f"{month} {day} {yr}", "%B %d %Y").date()
+        if d.strftime("%A") != weekday or yr != year[1]:
+            raise ValueError(f"the circular calls {d.isoformat()} a {weekday} of {year[1]}")
+        if int(no) == 1:
+            runs, expected = runs + 1, 1
+        if int(no) != expected:
+            raise ValueError(f"line {expected} of the circular's table {runs} was not read")
+        expected += 1
+        desc = " ".join(desc.split())
+        rows.append({"date": d.isoformat(), "description": desc.rstrip("*").strip(),
+                     "special_session": "muhurat" if desc.endswith("*") else "",
+                     "source": f"NSE circular {ref[1]}, {ref[2]}"})
+    if runs != 2 or len({r["date"] for r in rows}) != len(rows) or len(rows) < MIN_PER_YEAR:
+        raise ValueError(f"{len(rows)} days in {runs} table(s): NSE lists a weekday table and a weekend one")
+    return sorted(rows, key=lambda r: r["date"])
+
+
+def fetch_circular(ref: str) -> str:
+    """The text of circular `ref` ("CMTR78111", or NSE's own "NSE/CMTR/78111")."""
+    import subprocess
+    import tempfile
+
+    import requests
+
+    from src.core import nse_web
+
+    name = ref.upper().removeprefix("NSE/").replace("/", "")
+    if not re.fullmatch(r"CMTR\d+", name):
+        raise ValueError(f"{ref!r} is not a cash-market circular (CMTR and its number)")
+    r = nse_web.archive_get(CIRCULAR.format(name), requests.get, lambda body: body.startswith(b"%PDF"),
+                            headers=nse_web.headers("https://www.nseindia.com", HOME_PATH), timeout=60)
+    r.raise_for_status()
+    with tempfile.NamedTemporaryFile(suffix=".pdf") as f:
+        f.write(r.content)
+        f.flush()
+        return subprocess.run(["pdftotext", "-layout", f.name, "-"], capture_output=True, text=True, check=True).stdout
 
 
 def merge(old: list[dict], new: list[dict], today: date) -> tuple[list[dict], list[str]]:
@@ -133,9 +195,10 @@ def fetch() -> dict:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--circular", metavar="REF", help="NSE's yearly circular, such as CMTR78111, in place of its API")
     args = ap.parse_args(argv)
     today = ist_today()
-    new = parse(fetch(), today)
+    new = parse_circular(fetch_circular(args.circular)) if args.circular else parse(fetch(), today)
     rows, changes = merge(read(), new, today)
     years = sorted({r["date"][:4] for r in new})
     print(f"NSE holiday list: {len(new)} days for {', '.join(years)}; {len(changes)} change(s)")

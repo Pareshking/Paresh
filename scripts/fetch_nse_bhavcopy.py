@@ -29,6 +29,7 @@ import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from src.core import nse_web  # noqa: E402
 from src.core.http_headers import NSE as NSE_HEADERS  # noqa: E402
 from src.loaders.nse_backfill import CM_URL  # noqa: E402
 
@@ -43,7 +44,7 @@ def url(day: date) -> str:
 
 def fetch(day: date, session: requests.Session) -> bytes | None:
     """The day's CSV, None when NSE has no file (a holiday). Raises on a refusal."""
-    r = session.get(url(day), headers=HEADERS, timeout=60)
+    r = nse_web.archive_get(url(day), session.get, nse_web.is_zip, headers=HEADERS, timeout=60)
     if r.status_code == 404:
         return None
     if r.status_code in (401, 403, 429):

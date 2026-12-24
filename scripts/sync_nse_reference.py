@@ -25,6 +25,7 @@ from pathlib import Path
 
 import requests
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # src/ (nse_web), however the script is started
+from src.core import nse_web  # noqa: E402
 from src.core.http_headers import NSE as NSE_HEADERS  # noqa: E402
 # Now in India: the corporate-actions window is NSE's dates, not UTC's (S264 C07-034; C01-020: the IST clock is
 # market_time's, not a +5:30 typed here).
@@ -56,7 +57,7 @@ def _get(url: str, params: dict | None = None, tries: int = 5, session=requests)
     last = None
     for attempt in range(1, tries + 1):
         try:
-            r = session.get(url, params=params, headers=UA, timeout=60)
+            r = nse_web.archive_get(url, session.get, nse_web.not_a_page, params=params, headers=UA, timeout=60)
             if r.status_code == 200 and r.content:
                 return r.content
             last = f"HTTP {r.status_code}, {len(r.content)} bytes"

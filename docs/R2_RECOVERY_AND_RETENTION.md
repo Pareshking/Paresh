@@ -42,8 +42,8 @@ retired in `RETIRED_DATASETS`. No other dataset lost its protection.
 |---|---|---|
 | `reference/yahoo_close` | Yahoo split-adjusted closes, 1,205 stocks, daily from 2007 | 3 Oct 2026 |
 | `reference/eod2_close` | eod2_data (GitHub) closes, split and bonus adjusted, 1,206 stocks, from 1995 | 3 Oct 2026 |
-| `reference/tijori_close_verified` | Tijori adjusted closes, 1,088 stocks whose level matches NSE MarketLens | 3 Oct 2026 |
-| `reference/tijori_close_raw` | Tijori as fetched, 1,308 stocks (217 matched to the wrong company) | 3 Oct 2026 |
+| `reference/source_b_close_verified` | Source B adjusted closes, 1,088 stocks whose level matches NSE MarketLens | 3 Oct 2026 |
+| `reference/source_b_close_raw` | Source B as fetched, 1,308 stocks (217 matched to the wrong company) | 3 Oct 2026 |
 | `reference/marketlens_close` | NSE MarketLens price history (30Y), 1,415 stocks incl. delisted; some old splits unadjusted | 3 Oct 2026 |
 | `reference/tejhq_adjusted_close` | TejHQ adjusted closes (adjusted only within an ISIN), from 2010 | 3 Oct 2026 |
 | `reference/ss_close` | The SS store as a wide close table (page 1, mostly from Sep 2022) | 3 Oct 2026 |

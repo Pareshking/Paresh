@@ -62,7 +62,7 @@ Read for context (callers/callees, not in my list): `monthly_track_record.yml` 7
 - What: S108 fixed INFIBEAM's rights face value (NSE's row says Rs 10; Re 1 since the 2017 split) by reading the
   stock's earlier non-rights rows. The two-year store's action file holds only three rows for the stock (the two
   rights rows and the Oct 2026 consolidation), so `prior.empty` keeps Rs 10, the issue is priced at Rs 19 not Rs 10,
-  and the factor is 0.979 instead of 0.894. The notes.json correction (0.8933, evidence: MarketLens, Yahoo, Tijori
+  and the factor is 0.979 instead of 0.894. The notes.json correction (0.8933, evidence: MarketLens, Yahoo, source B
   flat) is then dropped by `uncovered()`, which discards a correction whenever *any* non-1 factor sits within 3 days,
   without comparing the two:
   ```python

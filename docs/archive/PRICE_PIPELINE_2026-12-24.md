@@ -230,7 +230,7 @@ flags). `src/loaders/nse_long.py` reads it; the Backtest page's "History from
 
 `scripts/audit_long_prices.py` compares it, every stock and every day, with
 independent histories (all kept on R2 under `reference/`, protected from
-clean-up): Yahoo, eod2, Tijori (only series whose level matches NSE
+clean-up): Yahoo, eod2, source B (only series whose level matches NSE
 MarketLens), Screener's full history, SS, and -- as references that can show
 a move is fake but never confirm one -- TejHQ (adjusts only within an ISIN)
 and NSE MarketLens (leaves some old splits raw). It reports the share of days
@@ -308,7 +308,7 @@ so it needs no pack of its own.
 against the counts of its latest run, named constants with the run they come
 from: the long-file audits against the build of 10 Oct 2026 (run 38043565842:
 fake moves 1 down, 1 up; disputed 2 down; level breaks where ours moved, per
-reference, e.g. Tijori 446, Yahoo 421, eod2 2; Screener steps where ours moved
+reference, e.g. Source B 446, Yahoo 421, eod2 2; Screener steps where ours moved
 265; raw bars 137 + 103 closes outside the range; 73 holiday copies; 42 BSE-fill
 outliers; 1 unpriced; 16 renames refused); shares within 2% may fall by 0.5
 point at most. The history audit against run 37047812302 (2 Oct 2026, its latest:
@@ -368,7 +368,7 @@ with the new sessions by `bse_daily.yml` (Fridays 20:30 UTC, before the Saturday
 build) and copied monthly to R2 `bse/daily` (protected from clean-up). Without
 it the build fills nothing and says so (`bse_fill.status` in the report). Each
 build writes `bse_fill_cells.csv` and `bse_fill_gaps.csv`; the audit step adds
-`bse_fill_verify.json` (agreement with Tijori, Screener, Yahoo, eod2, SS) to
+`bse_fill_verify.json` (agreement with source B, Screener, Yahoo, eod2, SS) to
 `long_price_audit_latest.zip`. Local rebuild of 7 Oct: 24 gaps filled (20 stocks,
 3,443 sessions, GOODYEAR, NOVARTIND, KENNAMET, KIRLFER and GRAUWEIL across 26 Oct
 2023 - 17 Apr 2026 among them), 387 refused; 98.6% of the filled cells a
@@ -463,7 +463,7 @@ call) now does, in `price_source.fill_weekly_from_nse`:
   action one side adjusted (UPL Nov 2024, THANGAMAYL Feb 2025, M&MFIN May 2025,
   LLOYDSENGG May 2025, LLOYDSENT Aug 2025; the actions were not looked up); and
   four where Screener's weekly close disagrees with SS, Yahoo and eod2, NSE
-  agrees with them and only Tijori sides with Screener (PTCIL Oct 2024, SKYGOLD
+  agrees with them and only source B sides with Screener (PTCIL Oct 2024, SKYGOLD
   Oct 2024, SHAILY Feb 2025, MANORAMA Mar 2025): a Screener close to look at,
   not changed here. Screener's closes are kept in all twelve.
 - **Only the weekly stretch.** A stock's daily stretch starts at its first run
@@ -483,11 +483,11 @@ call) now does, in `price_source.fill_weekly_from_nse`:
   2026, Jul 2025), the BSE code found by ISIN. It is used only where NSE's file
   has no close, and the 2% check applies as to every stock. With it the 750 is
   699 of 699; every filled day of the seven agrees within 2% with each
-  reference that has it (Tijori, SS, Yahoo; JSLL 174 of 177 with Yahoo). An action
+  reference that has it (source B, SS, Yahoo; JSLL 174 of 177 with Yahoo). An action
   inside the stretch before a stock listed on NSE is in no NSE list, so the build
   applies it with its evidence (`ACTIONS`): SHILCTECH's 1:2 bonus, record date
   6 Jun 2025 (shares 76,26,800 -> 1,14,40,200; BSE 8,287.75 -> 6,007.75, a real
-  +8.7%), which the 2% check had first refused; with it the week matches Tijori
+  +8.7%), which the 2% check had first refused; with it the week matches source B
   to the paisa.
 - **Nano Cap and Combined too (13 Oct 2026, S57; owner: "do it").** The
   engine's returns are row to row, so an added session where a stock has no
@@ -511,7 +511,7 @@ call) now does, in `price_source.fill_weekly_from_nse`:
   which trades in BE, RELTD, NACLIND...; EFCIL's and SHUKRAPHAR's actions while
   on BSE only). Checked against the references on the release (13 Oct): of
   67,928 filled days, 66,576 have a reference, and 66,575 agree within 2% with
-  at least one (SS 99.99% of 66,376, TejHQ 99.98%, eod2 99.99%, Tijori 99.80%,
+  at least one (SS 99.99% of 66,376, TejHQ 99.98%, eod2 99.99%, source B 99.80%,
   Yahoo 99.37%); the one left is RAYMOND's demerger ex-date (14 May 2025),
   where Screener's week agrees with ours. The daily sync rebuilds the file
   (`--nano --if-missing`, from the release's packs and R2's yearly list) only
@@ -533,7 +533,7 @@ Checked 7 Oct 2026 on the 6 Oct store (128,025 filled prices, 695 stocks,
 | Reference | Filled days covered | Move within 2% | Level within 1% after rescaling |
 |---|---|---|---|
 | SS | 127,826 | 99.92% | 99.58% |
-| Tijori (verified) | 113,687 | 99.89% | 99.50% |
+| Source B (verified) | 113,687 | 99.89% | 99.50% |
 | Yahoo | 127,993 | 99.36% | 98.83% |
 | eod2 (built from NSE's files, so not independent of NSE) | 128,020 | 100.00% | 99.36% |
 | At least one | 128,020 | 128,017 | |

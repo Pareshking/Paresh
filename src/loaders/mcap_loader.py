@@ -16,6 +16,7 @@ from collections.abc import Sequence
 import pandas as pd
 import requests
 
+from src.core import nse_web
 from src.core import startup_metrics as metrics
 from src.core.config import HTTP_HEADERS, MCAP_PR_FILE, REPO_MCAP_FILE
 from src.loaders.app_pack import resolve as _pack
@@ -48,7 +49,7 @@ def _fetch_mcap_from_pr_zip(target_date: datetime | date) -> dict[str, float]:
     csv_filename = f"mcap{csv_date}.csv"
 
     try:
-        resp = requests.get(zip_url, headers=HTTP_HEADERS, timeout=15)
+        resp = nse_web.archive_get(zip_url, requests.get, nse_web.is_zip, headers=HTTP_HEADERS, timeout=15)
         # Say what actually came back, per date. "NSE is unreachable from CI"
         # was believed here for a long time on the strength of a code comment
         # and a fetch that failed quietly -- and a 404 for an archive that is

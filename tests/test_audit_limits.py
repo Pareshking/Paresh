@@ -17,14 +17,14 @@ WORKFLOWS = ROOT / ".github" / "workflows"
 # The long-file audits' summaries as the build of 10 Oct 2026 wrote them
 # (run 38043565842), trimmed to what the limits read. Each reference's stocks and
 # common days are run 46574959032's (1 Dec 2026), and the symbol changes are the
-# 10 Dec inputs with BSE's table under the rule of S264 C10-015 (scripts/audit_limits.py, 11 Dec); Tijori and
+# 10 Dec inputs with BSE's table under the rule of S264 C10-015 (scripts/audit_limits.py, 11 Dec); source B and
 # Yahoo breaks per event (C10-013).
 COMPARED = {ref: {"stocks": s, "common_days": d} for ref, (s, d) in al.LONG_COMPARED.items()}
 LONG = {
     "summary.json": {
         "yahoo_levels": {"days_within_2pct": 0.8938, **COMPARED["yahoo"]},
         "eod2_levels": {"days_within_2pct": 0.8774, **COMPARED["eod2"]},
-        "tijori_levels": {"days_within_2pct": 0.9162, **COMPARED["tijori"]},
+        "source_b_levels": {"days_within_2pct": 0.9162, **COMPARED["source_b"]},
         "ss_levels": {"days_within_2pct": 0.9806, **COMPARED["ss"]},
         "marketlens_levels": {"days_within_2pct": 0.8697, **COMPARED["marketlens"]},
         "tejhq_levels": {"days_within_2pct": 0.4073, **COMPARED["tejhq"]},
@@ -32,7 +32,7 @@ LONG = {
                    {"ref": "marketlens", "who": "marketlens", "n": 400},
                    {"ref": "marketlens", "who": "ours", "n": 3}, {"ref": "ss", "who": "ss", "n": 45},
                    {"ref": "tejhq", "who": "ours", "n": 211}, {"ref": "tejhq", "who": "tejhq", "n": 207},
-                   {"ref": "tijori", "who": "ours", "n": 149}, {"ref": "tijori", "who": "tijori", "n": 786},
+                   {"ref": "source_b", "who": "ours", "n": 149}, {"ref": "source_b", "who": "source_b", "n": 786},
                    {"ref": "yahoo", "who": "ours", "n": 176}, {"ref": "yahoo", "who": "yahoo", "n": 183}],
         "big_moves": {"down confirmed": 1211, "down disputed": 2, "down fake": 1, "down unverified": 545,
                       "up confirmed": 245, "up fake": 1, "up unverified": 292},

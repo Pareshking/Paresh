@@ -56,12 +56,15 @@ import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from types import SimpleNamespace
 
 import pandas as pd
+import requests
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from src.core import nse_web  # noqa: E402
 from src.core.http_headers import NSE as NSE_HEADERS  # noqa: E402
 from src.loaders import nse_calendar  # noqa: E402
 from src.loaders import nse_indices as ni  # noqa: E402
@@ -74,21 +77,32 @@ SHORT_WINDOW = 10   # sessions back in which a short one is asked for again (S26
 DELAY_S = 0.1
 
 
+def _ask(url: str) -> SimpleNamespace:
+    """urllib's answer in the shape `nse_web.archive_get` reads."""
+    try:
+        req = urllib.request.Request(url, headers=NSE_HEADERS)
+        return SimpleNamespace(status_code=200, content=urllib.request.urlopen(req, timeout=30).read())
+    except urllib.error.HTTPError as exc:
+        return SimpleNamespace(status_code=exc.code, content=b"")
+    except Exception as exc:  # noqa: BLE001 -- a dropped connection
+        raise requests.ConnectionError(str(exc)) from exc
+
+
 def _fetch(day: pd.Timestamp) -> bytes | None:
     url = ni.URL.format(d=day)
     for attempt in range(5):
         try:
-            req = urllib.request.Request(url, headers=NSE_HEADERS)
-            raw = urllib.request.urlopen(req, timeout=30).read()
+            r = nse_web.archive_get(url, _ask, nse_web.has_header(b"Index Name"))
+        except requests.RequestException:  # a dropped connection: try again
+            time.sleep(5 * 2 ** attempt)
+            continue
+        if r.status_code == 200:
             time.sleep(DELAY_S)
-            return raw
-        except urllib.error.HTTPError as exc:
-            if exc.code == 404:
-                return None
-            # 403/429/5xx: NSE asking us to slow down, or a bad moment; back off.
-            time.sleep(5 * 2 ** attempt)
-        except Exception:  # noqa: BLE001 -- a dropped connection: try again
-            time.sleep(5 * 2 ** attempt)
+            return r.content
+        if r.status_code == 404:
+            return None
+        # 403/429/5xx: NSE asking us to slow down, or a bad moment; back off.
+        time.sleep(5 * 2 ** attempt)
     raise RuntimeError(f"NSE did not answer for {day:%d %b %Y}")
 
 

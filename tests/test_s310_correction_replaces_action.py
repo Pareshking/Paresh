@@ -3,7 +3,7 @@
 `uncovered()` dropped a correction whenever any factor sat within 3 days of it, without comparing the two (written
 for SHRIRAMFIN 2025, a split in notes.json and later in NSE's list, which applied twice). CCAVENUE's (ex-INFIBEAM)
 rights of 26 Jun 2025 is priced x0.979 in the two-year file (the row's stale Rs 10 face value: an issue at Rs 19,
-where it was Rs 10 on the Re 1 face value since 2017) and the correction's x0.8933 (MarketLens, Yahoo and Tijori
+where it was Rs 10 on the Re 1 face value since 2017) and the correction's x0.8933 (MarketLens, Yahoo and source B
 flat) was dropped, so its earlier closes stood ~9.6% high and 26 Jun read -15.7% where MarketLens and SS read -7.6%.
 Now a correction that matches the applied factor (|log ratio| < CORRECTION_MATCH) steps aside, and one that does
 not replaces it.
