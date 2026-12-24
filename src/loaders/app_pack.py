@@ -20,6 +20,8 @@ import hashlib
 import io
 import json
 import os
+import re
+import shutil
 import tempfile
 import threading
 import time
@@ -164,6 +166,25 @@ def _extract(revision: str, files: dict[str, bytes]) -> Path:
     return base
 
 
+_REVISION_DIR = re.compile(r"[0-9a-f]{16}")
+
+
+def _prune(current: Path, previous) -> None:
+    """Remove the unpacked copies of earlier packs: each new pack was unpacked into its own folder and none was ever
+    removed, about 3.3 MB a pack and some 8 packs a day for a process that lives across pulls (S310 P1, audit U07-03).
+    The pack just replaced stays, as a thread may still be reading it; a copy that cannot be removed waits for the next
+    switch. A folder removed under another process makes its reads fall back to the committed files (`resolve`)."""
+    keep = {current.resolve()} | ({Path(previous).resolve()} if previous is not None else set())
+    try:
+        # Only folders named as _extract names them (a revision's first 16 hex digits): APP_PACK_DIR may be shared.
+        siblings = [p for p in current.parent.iterdir() if p.is_dir() and _REVISION_DIR.fullmatch(p.name)]
+    except OSError:
+        return
+    for old in siblings:
+        if old.resolve() not in keep:
+            shutil.rmtree(old, ignore_errors=True)
+
+
 def refresh(reader=None, *, force: bool = False) -> str | None:
     """Ask R2 for the current pack at most every REFRESH_S; returns the revision in use or None.
 
@@ -203,9 +224,11 @@ def refresh(reader=None, *, force: bool = False) -> str | None:
                 # (up to 24 h for the sector labels), so app.py clears st.cache_data on its next run (S303 F2).
                 if _STATE["dir"] is not None and _STATE["revision"] != revision:
                     _STATE["replaced"] = True
+                previous = _STATE["dir"]
                 _STATE["dir"] = _extract(revision, files)
                 _STATE["files"] = {rel: True for rel in files}
                 _STATE["revision"] = revision
+                _prune(_STATE["dir"], previous)
                 app_source.record(LABEL, "r2")
                 logger.info("App pack %s from R2: %d files.", revision[:16], len(files))
             app_source.UNREACHED.discard(LABEL)

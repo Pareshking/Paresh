@@ -494,6 +494,12 @@ feature rows wait until after launch.
 
 ## Found, not fixed (recorded so it is not rediscovered)
 
+- **Audit PR 6 left out** (S310): U07-05 (serve the committed file while the app pack differs) reverses the pack's
+  precedence that S172 step 2 is heading for; decide inside S304. F12 built the 24 h grace and closing rule, not one
+  issue per warning kind (kinds such as ETF DISAGREE vary by name). F32 names a release-served file in Production QA
+  but does not fail on it until a week of runs shows the live `source_*` values (then return the failure in
+  `judge_data_source`). P2 (Backtest ~11 s a run on a snapshot miss): numpy caps and buys (~15%), one membership mask
+  per member day; each under the parity gate.
 - **The parity gate's check 5 (Actions' plan against the record) almost never compares** (S310): the record strikes
   a book only once its fill session is in the prices, and by then the published ranking is dated the fill, so the 750,
   Nano and 1000 checks all SKIP on 30 and 31 Dec. Ranked at the 30 Nov cut and replayed at 1 Dec, Nano and the 1000

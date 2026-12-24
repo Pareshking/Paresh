@@ -755,21 +755,29 @@ def app_frame(page):
     return page.main_frame
 
 
-def read_data_source(page, wait_s: float = 30.0) -> str:
-    """The footer's "Data from:" value: R2, or which files came from the release.
+def judge_data_source(facts: dict) -> tuple[str, list[dict]]:
+    """Where the live app's files came from, read from its telemetry facts (S310 F32, audit U13-04). Reported, not
+    failed, for now: no run has yet printed the live values, and a file served from the release by design would turn
+    every run red in launch week. Once a week of runs shows R2 for every file, return the failure below.
 
-    Drawn on the Screener only (owner, 8 Nov 2026); empty on any other page,
-    or when the loaders recorded nothing."""
-    deadline = time.perf_counter() + wait_s
-    while True:
-        try:
-            body = app_frame(page).locator("body").inner_text(timeout=10_000)
-        except Exception:
-            body = ""
-        match = re.search(r"Data from:\s*([^\n·]+)", body)
-        if match or time.perf_counter() >= deadline:
-            return match.group(1).strip() if match else ""
-        time.sleep(POLL_S)
+    QA read the footer's "Data from:" line, which the owner had removed (#764, 3 Dec 2026): every run waited ~20 s
+    and printed "not shown", so a site serving the release files while R2 could not be reached passed. The app
+    records, for each file it reads, `source_<label>` ("r2" or "release", app_source.record) and, for each R2 fetch,
+    `r2_<label>` ("ok", "not_configured" or the exception's name)."""
+    sources = {k[len("source_"):]: v for k, v in facts.items() if k.startswith("source_")}
+    r2 = {k[len("r2_"):]: v for k, v in facts.items()
+          if k.startswith("r2_") and not k.endswith(("_as_of", "_s")) and v != "ok"}
+    if not sources:
+        return "not read (the app recorded no source)", []
+    backup = sorted(label for label, where in sources.items() if where != "r2")
+    if not backup:
+        return f"R2 ({len(sources)} files)", []
+    why = ", ".join(f"{label}: {r2[label]}" for label in backup if label in r2)
+    line = f"the backup copy for {', '.join(backup)}" + (f" (R2 {why})" if why else "") + f", R2 for {len(sources) - len(backup)}"
+    # Report-only (see the docstring); the failure to return once the live values are known:
+    # classify(f"The live site serves {line}: its pages read the release and committed files, which the footer calls
+    # the backup copy.", "INFRASTRUCTURE")
+    return line, []
 
 
 def read_state(page) -> dict:
@@ -1069,9 +1077,6 @@ def audit_stock_link_navigation(page) -> dict:
         frame = app_frame(page)
     except Exception as exc:
         out["navigate_to_screener"] = f"{type(exc).__name__}: {exc}"[:140]
-    # The data line ("Data from: ...") is drawn on the Screener only (owner,
-    # 8 Nov 2026), so it is read here rather than on the landing page.
-    out["data_source"] = read_data_source(page, wait_s=15.0)
     try:
         out["frame_shape"] = frame.evaluate("""() => ({
             self_url: location.href,
@@ -2286,6 +2291,10 @@ def main() -> None:
                 # screener as the browser actually left it.
                 report["stock_link"] = audit_stock_link_navigation(page)
                 failures.extend(judge_stock_link(report["stock_link"]))
+                # Where the files came from, from the app's telemetry (S310 F32): the footer no longer says.
+                report["data_source"], _source_failures = judge_data_source(
+                    (read_telemetry(page) or {}).get("facts") or {})
+                failures.extend(_source_failures)
 
                 # Last, because each form is a full navigation away from the
                 # warm session the walk above depends on.
@@ -2365,9 +2374,8 @@ def main() -> None:
     print(f"time to that state    : {report.get('ready_after_s')}s", flush=True)
     if report.get("ready_state") == "ready":
         print(f"first load            : {first_load_line(report)}", flush=True)
-    _src = (report.get("stock_link") or {}).get("data_source")
-    if _src is not None:
-        print(f"data loaded from      : {_src or 'not shown'}", flush=True)
+    if "data_source" in report:
+        print(f"data loaded from      : {report['data_source']}", flush=True)
     if "resolved_prices_disk" in report:
         print(f"price frames          : {price_frames_line(report)}", flush=True)
     if "daily_history_published" in report:

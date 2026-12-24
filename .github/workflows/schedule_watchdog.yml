@@ -77,9 +77,11 @@ jobs:
 
           NOW = dt.datetime.now(dt.timezone.utc).replace(second=0, microsecond=0)
           # GitHub's scheduled queue ran 7h15m late on 2026-11-09 and 6h48m
-          # late on 2026-11-06 on this repository. 12 hours of grace is late
-          # enough not to cry wolf and early enough to notice a dead cron.
-          GRACE = dt.timedelta(hours=12)
+          # late on 2026-11-06 on this repository, and 17-22 h late in December
+          # (S252), when 12 hours of grace called late runs "not firing" (#843,
+          # #830). 24 hours (S310 F12, audit U08-04): a dead cron is named at
+          # most a day later than before.
+          GRACE = dt.timedelta(hours=24)
           LOOKBACK_DAYS = 70  # covers the longest schedule here (monthly)
 
           def parse_field(expr, lo, hi):
@@ -293,7 +295,7 @@ jobs:
             exit 0
           fi
           {
-            printf 'As of %s, these scheduled workflows have not run inside their own period (12h of grace for GitHub'"'"'s queue):\n\n' "$(date -u +%FT%TZ)"
+            printf 'As of %s, these scheduled workflows have not run inside their own period (24h of grace for GitHub'"'"'s queue):\n\n' "$(date -u +%FT%TZ)"
             cat overdue.md
             printf '\n\nChecked by %s/actions/runs/%s\n' "${GITHUB_SERVER_URL}/${GH_REPO}" "${GITHUB_RUN_ID}"
           } > body.md
@@ -319,6 +321,11 @@ jobs:
           else
             gh issue create --title "${title}" --label scheduled-failure --body-file body.md
           fi
+      # S310 (audit U08-05): a merge whose message carries a skip marker runs no push check on main (#770, #836). Each
+      # such commit of the last 48 h that is not the data jobs' is named in a warning, which the green scan reports.
+      - name: Name a merge on main that skipped CI
+        if: always()
+        run: python scripts/skip_ci_guard.py --hours 48
       # Backstop for the failure alert's green scan (owner, 18 Nov 2026: "Ok add").
       # scheduled_failure_alert.yml runs it at 06:47, 14:47 and 22:47 IST, but
       # GitHub dropped two of its first three slots (17-18 Nov); this job has

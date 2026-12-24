@@ -184,10 +184,12 @@ def test_other_frames_never_fetch_the_copy(frames, notes, monkeypatch):
 
 
 def test_only_the_ranking_frame_asks_for_the_published_copy():
+    # Only the 750's frame on the default indices, the one the nightly job publishes (S310 P5, audit U11-06): Nano,
+    # the 1000 and Combined downloaded ~10 MB to miss it, and overwrote S304's reading.
     text = (ROOT / "app.py").read_text(encoding="utf-8")
     body = text.split("def _daily_history() -> pd.DataFrame:")[1].split("\ndef ")[0]
-    assert "daily_history.frame(adj_close, published=True)" in body
-    assert text.count("published=True") == 1
+    assert "daily_history.frame(adj_close, published=system == SYSTEM_750 and _default_universe(system, " in body
+    assert text.count(", published=") == 1
 
 
 # ── The nightly job ─────────────────────────────────────────────────────────

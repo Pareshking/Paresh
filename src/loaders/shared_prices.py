@@ -127,7 +127,8 @@ def resolved(store_revision: str, symbols_key: str, store: pd.DataFrame | None, 
         outcome[0] = "built, not kept: an input changed during the build"
         return False
 
-    value = disk_memo.get(NAME, key, _build, keep=_unchanged)
+    # One copy per universe (each system is its own symbols_key), not the newest two in all (S310 P1, U04-08).
+    value = disk_memo.get(NAME, key, _build, keep=_unchanged, slot=symbols_key)
     metrics.note("resolved_prices_disk", outcome[0])
     metrics.note("resolved_prices_s", round(time.perf_counter() - started, 2))
     return value

@@ -851,13 +851,17 @@ def page_parts(f: ip.Frames, system: str | None = None, scope: str = "all", part
     n50 = f.close["nifty_50"].dropna()
     m1 = ip.on_or_before(n50, ip.months_back(as_of, 1))
     m3 = ip.on_or_before(n50, ip.months_back(as_of, 3))
-    vals, sts = ip.valuation(f), ip.styles(f)
-    every = ip.every_index(f)
-    n = sum(len(v) for v in every.values())
-    young = ip.young_valuation(f, SYSTEM_INDEX[system]) if system in SYSTEM_INDEX else None
-    pre = head(vals, as_of) + section_pe_feature(f) + section_valuation(f, vals, m1, m3, young) if part != "post" else []
+    # Each part computes only what it draws: the page asks for "pre" and then "post", and both computed the
+    # valuation, the styles and every index, 0.37 s of each run twice (S310 P5, audit U11-07).
+    pre = []
+    if part != "post":
+        vals = ip.valuation(f)
+        young = ip.young_valuation(f, SYSTEM_INDEX[system]) if system in SYSTEM_INDEX else None
+        pre = head(vals, as_of) + section_pe_feature(f) + section_valuation(f, vals, m1, m3, young)
     if part == "pre":
         return pre
+    sts, every = ip.styles(f), ip.every_index(f)
+    n = sum(len(v) for v in every.values())
     return (pre + section_earnings(er.ours(scope=scope), er.partial(scope=scope), scope) + section_styles(sts, m1, m3)
             + section_lag(sts) + section_years(sts, as_of) + section_size(ip.size_years(f), as_of)
             + section_every(f, every, as_of)

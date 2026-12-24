@@ -503,15 +503,22 @@ jobs:
       - name: Commit and Push Updated Index & Classification Files
         run: |
           git add -A data/
+          # A second run the same night that found nothing new changed only the sync metadata's times: main's copy is
+          # put back, so no commit (and no cache drop on the site) is made for them (S310 P1, audit U04-07).
+          python scripts/drop_stamp_only_meta.py
           # Rebase and retry when main moved: a plain push lost the whole sync on 2026-08-18, when a commit
           # landed on main during the two minutes this job runs. On a conflict, this run's copy of each file
           # under data/, except the former-member prices: the monthly freeze commits the copy its months were
           # priced on, and this rebuild must not replace it (S264 K01-013; S263 B12). The corporate-actions log,
           # which screener_sync appends to as well, is merged with main's event by event (audit, 8 Nov 2026).
+          # NSE's classification file keeps main's copy too: the monthly job refreshes the whole file, and this run's
+          # copy took the whole file back on a conflict; the few rows this run adds are added again the next night,
+          # since --lists-missing looks for stocks with none (S310 F13, audit U08-06).
           bash scripts/commit_and_push.sh -m "chore(data): automated daily NSE index & classification sync [skip ci]" \
             --what "the data sync" \
             --merge-actions-log \
             --main data/former_member_prices.parquet --main data/former_member_prices.json \
+            --main data/reference/nse_classification.csv \
             data/
 
       # The track-record ledger stays in git; R2 keeps a copy, written only when
