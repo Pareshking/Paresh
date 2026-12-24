@@ -64,6 +64,7 @@ def test_the_rule_starts_at_the_30_nov_signal_and_frozen_months_keep_their_finge
     rule = ("hold_cap", "hold_cap_from", "buy_size", "weight_reset_months",
             "members_only_scoring_from", "ema_warmup_from",
             "high_rule_from",   # the calendar 52-week high, from the record's go-live signal
+            "gap_returns_from",  # returns across a hole: December was signalled the day before it (S264 C04-031)
             "window_rule_from",  # S211's on-or-before window start, from the January 2027 book's signal
             "fill_rule_from",   # the January 2027 book's fill day, left out before it too (S264 D2-002)
             "nse_sector_cap_from")   # Nano Cap's cap on NSE's sector from the January 2027 book (S226/S198 (e))
@@ -76,6 +77,7 @@ def test_the_rule_starts_at_the_30_nov_signal_and_frozen_months_keep_their_finge
     assert dec["buy_size"] == 0.05 and list(dec["weight_reset_months"]) == [3, 9]
     assert dec["ema_warmup_from"] == "2026-11-30"
     assert "window_rule_from" not in dec          # December is signalled on 30 Nov, before S211
+    assert "gap_returns_from" not in dec          # and before the returns across a hole (1 Dec)
     assert "high_rule_from" not in dec or dec["high_rule_from"] <= "2026-11-30"
     assert "nse_sector_cap_from" not in dec and "fill_rule_from" not in dec       # the December book is frozen as is
     assert config_for_month(cfg, "2027-01")["nse_sector_cap_from"] == "2027-01"
@@ -120,21 +122,35 @@ def test_drift_keeps_cash_in_the_book():
     assert out["A"] == pytest.approx(0.40)
 
 
-def test_forward_dated_rules_fall_on_a_month_end_signal():
-    """Audit, 8 Nov 2026 (C-L1): config_for_month switches a rule on for months that
-    start after its date, the engine at signals on or after it; they agree only if the
-    date is its month's signal session: the last business day up to the December 2026
-    book (not a holiday check), the second-last session from the January 2027 book
-    (S245; S264 D2-002 settled the rule), read off NSE's calendar."""
+def _signals():
+    """{book month: its signal session}, June 2026 to January 2027: the last business day up to the December 2026
+    book (not a holiday check), the second-last session from the January 2027 book (S245), read off NSE's calendar."""
     from src.engine import rebalance_calendar as rc
-    from src.engine.track_record import FORWARD_DATED_KEYS, TRACK_RECORD_CONFIG as cfg
+    from src.engine.track_record import TRACK_RECORD_CONFIG as cfg
+    out = {}
+    for book in pd.period_range("2026-06", "2027-01", freq="M"):
+        month = book - 1
+        out[book] = (rc.signal_day(month, pd.DatetimeIndex([]), cfg["fill_rule_from"])
+                     if rc.last_session_fill(book, cfg["fill_rule_from"])
+                     else month.start_time + pd.offsets.BMonthEnd(0))
+    return out
+
+
+def test_a_forward_dated_rule_governs_the_months_whose_signals_the_engine_applies_it_to():
+    """Audit, 8 Nov 2026 (C-L1): config_for_month switches a rule on for months that start after its date, the
+    engine at signals on or after it. They must agree for every book. A date that is its month's signal session
+    always does (S264 D2-002); so does gap_returns_from's 1 Dec 2026, the day after December's signal, which the
+    earlier form of this test, asking only for a signal session, could not say."""
+    from src.engine.track_record import FORWARD_DATED_KEYS, TRACK_RECORD_CONFIG as cfg, config_for_month
+    signals = _signals()
+    assert signals[pd.Period("2026-12")] == pd.Timestamp("2026-11-30")
+    assert signals[pd.Period("2027-01")] == pd.Timestamp("2026-12-30")
     for key in FORWARD_DATED_KEYS:
         d = pd.Timestamp(cfg[key])
         assert d.weekday() < 5, (key, d)
-        if rc.last_session_fill(rc.book_month(d), cfg["fill_rule_from"]):
-            assert d == rc.signal_day(d.to_period("M"), pd.DatetimeIndex([]), cfg["fill_rule_from"]), (key, d)
-        else:
-            assert d == d + pd.offsets.BMonthEnd(0), (key, d, "not the month's last business day")
+        for book, signal in signals.items():
+            assert (key in config_for_month(cfg, book)) == (signal >= d), (key, d, book, signal)
+        assert any(s >= d for s in signals.values()) and any(s < d for s in signals.values()), (key, "never tested")
 
 
 def test_a_book_month_rule_governs_the_months_the_engine_applies_it_to():

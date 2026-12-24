@@ -27,6 +27,44 @@ def test_the_rule_starts_the_day_after_the_last_frozen_signal():
     assert pd.Timestamp(cm.GAP_RETURNS_FROM) == pd.Timestamp("2026-12-01")
 
 
+def test_the_record_names_the_rule_and_runs_on_it():
+    """S309 (U03_record-06): the rule moved January's scores but not its fingerprint, so December and January read as
+    struck under the same returns. It is in the record's settings now, from the one constant the engine reads, and
+    reaches run_backtest as an argument; nothing the record runs changes, as the engine's default is the same date."""
+    import inspect
+
+    from src.engine.backtester import run_backtest
+    from src.engine.track_record import (TRACK_RECORD_CONFIG as cfg, config_fingerprint_for_month as fp,
+                                         config_for_month, run_backtest_kwargs)
+    fn = inspect.unwrap(run_backtest)
+    assert (cfg["gap_returns_from"] == run_backtest_kwargs(cfg)["gap_returns_from"] == cm.GAP_RETURNS_FROM
+            == inspect.signature(fn).parameters["gap_returns_from"].default)
+    bare = {k: v for k, v in cfg.items() if k != "gap_returns_from"}
+    assert run_backtest_kwargs(bare) == run_backtest_kwargs(cfg)
+    for month in pd.period_range("2026-01", "2026-12", freq="M"):      # frozen, or struck on 30 Nov
+        assert "gap_returns_from" not in config_for_month(cfg, month) and fp(cfg, month) == fp(bare, month), month
+    for month in ("2027-01", "2027-02"):
+        assert config_for_month(cfg, month)["gap_returns_from"] == cm.GAP_RETURNS_FROM
+        assert fp(cfg, month) != fp(bare, month)
+
+
+def test_every_frozen_month_keeps_the_fingerprint_in_its_ledger():
+    """Each record's stored months, the shadows' included, against the settings that govern them today."""
+    import json
+
+    from src.engine import track_record as tr
+    from src.engine.systems import ledger_path
+    books = {ledger_path(s): tr.TRACK_RECORD_CONFIG for s in ("750", "1000", "nano", "combined")}
+    books.update({s.ledger_path: s.config for s in tr.SHADOWS.values()})
+    seen = 0
+    for path, cfg in books.items():
+        if path.exists():
+            for month, row in json.loads(path.read_text(encoding="utf-8"))["months"].items():
+                assert row["config"] == tr.config_fingerprint_for_month(cfg, month), (path.name, month)
+                seen += 1
+    assert seen >= 17          # 11, 1, 2, 2 and the Recommendation's 1 on 24 Dec 2026
+
+
 def test_a_hole_gives_one_return_over_the_whole_gap_on_the_next_close():
     idx = pd.bdate_range("2026-11-23", periods=8)
     px = pd.DataFrame({"X": [100, 101, np.nan, np.nan, 110, 111, 112, 113]}, index=idx, dtype=float)
