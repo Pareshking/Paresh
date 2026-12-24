@@ -110,8 +110,8 @@ archived handover, same number.
 - **S264:** C05-029, the float32 fingerprint; `owner_cleanup`, keep or retire (`docs/PENDING_DELETIONS.md`). **Approved and built 24 Dec, to
   merge after the freeze with S324** (`claude/amazing-hopper-kwcpmz`): C02-026, refuse a changed row inside the frozen index history; S295's size and sum
   rules. C11-007 is closed: the owner keeps the second Total Market collector ("keep it", 24 Dec).
-- **S209:** set the Dependabot secrets; until then every Dependabot PR stays red. **S232:** the Streamlit log after 2 Dec.
-- **Parked, after launch:** S167 (d) SS and Kaggle as backup sources; S237 G5, G7, G8; S156; S159.
+- **S209:** set the Dependabot secrets; until then every Dependabot PR stays red. Only the read-only R2 key goes there (`R2_RO_*`), never the writing one.
+- **Parked, after launch:** S167 (d) SS and Kaggle as backup sources; S156; S159.
 
 **Suggestions not built** (raise again only with a reason): a GitHub App token for the catch-up's runs (S301); a QA run after each green daily sync
 (S303); Streamlit's `st.login` in place of the URL key, once there is a second user; 12 Mar 2015 for every index from niftyindices.com
@@ -148,7 +148,7 @@ Scheduled tasks. A finished one leaves this table; its result is in its TODO row
 1. S246: ticked when the index step dispatches `nse_indices.yml` on a missed night.
 2. S247 (a), (c), (d): dividend breaks and the ONGC 5% line by name; the SS margin; MANGLMCEM 18 Jul 2013 and MPSLTD 22 Nov 2012 unchecked.
 3. S172: the live log line, then step 2, job by job. Then S233: re-measure, then decide the shared price load.
-4. S197 (b), after launch. The S237 pages not yet done. S232, once the owner's log is in.
+4. S197 (b), after launch. The S237 pages not yet done.
 
 ## Found, not fixed (recorded so it is not rediscovered)
 

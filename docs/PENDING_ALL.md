@@ -21,7 +21,7 @@ issues; every scheduled task; and the newest messages of 24 other sessions. **No
 | A10 | The saved ranking's price fingerprint is rounded (float32). Exact would stop every older saved table matching once | Leave | S264 C05-029 |
 | A11 | A holding that never had a price counts as ₹0 in the model book's value. No such holding so far | Leave, warned in the log | S264 C06-011 |
 | A13 | SS and Kaggle as backup price sources; the benchmark's 1999-2012 rows come from Kaggle, unchecked | SS yes, Kaggle only as labelled today | S167 (a), (d) |
-| A14 | The site's name in the header; another host or a custom domain (removes the badge over the phone view); index returns with dividends | One at a time, after the launch | S237 G7, G5, G8 |
+| ~~A14~~ | ~~The site's name in the header; another host or a custom domain; index returns with dividends~~: closed, not wanted (user, 24 Dec: "Close it") | S237 G7, G5, G8 |
 | A15 | Backtest and long price history for the two new systems: the long file holds 196 of about 470 Ultra Nano stocks and leaves out the Nifty 1000's extra 250 | Decide after the launch; needs a dated list history first | 23 Dec audit lead; S175 |
 | A16 | The caution colour: a darker amber was proposed on 20 Nov (#9E6300, readable on white); the site still uses #B54708 | Take it with the next page redesign | DASHBOARD, STOCK, PAGE_DESIGN §8 |
 | ~~A22~~ | ~~C11-007, drop the second Total Market collector~~: **keep it** (owner, 24 Dec: "keep it"). It reads NSE's one index figure a night for the "ahead of the market" readings; the index store was late on 5 of 19 sessions | S264, 24 Dec |
@@ -33,7 +33,7 @@ issues; every scheduled task; and the newest messages of 24 other sessions. **No
 |---|---|---|
 | ~~A17~~ | ~~The seven SSRN papers as PDFs~~: attached, read and tested 24 Dec; nothing new passes | S320 |
 | A18 | Dependabot secrets (GitHub: Settings, Secrets and variables, Dependabot); until then its PRs stay red | S209 |
-| A19 | One Streamlit log from after 2 Dec, to close the import fault | S232 |
+| ~~A19~~ | ~~One Streamlit log from after 2 Dec~~: read 24 Dec, 58 pulls and no traceback | S232 |
 | A20 | Read the 24 Nov data audit, part 1 | S163 |
 
 ## B. Before and at the launch (dated, someone owns each)
@@ -90,7 +90,7 @@ The January PR is built on its branch (D11). Done: the holidays, `.in` files, re
 | F4 | Price-audit limits by name, not by count; two gaps still unchecked (MANGLMCEM 18 Jul 2013, MPSLTD 22 Nov 2012) | S247 |
 | F5 | One rule per figure: one 52-week low, one average warm-up, one date helper; one source for who a stock is | S259, S258 |
 | F6 | Data audit, the rest: R2 operation counts, Streamlit memory, terms | S163 2 (f), section 3 |
-| F7 | Four stocks still without a sector (CMPDI, SUDEEPPHRM, INA, BUILDPRO); 275 "-0.0" cells in the results file | S189 item 6, S171 (c) |
+| F7 | 275 "-0.0" cells in the results file (the four stocks "without a sector" have one; closed 24 Dec) | S171 (c) |
 | F8 | Page consistency: a real cold-start time was never measured, so budgets rest on warm readings; links that keep filters | S193 A5, F, L |
 | F9 | Not yet seen at work: the index catch-up, QA's pass on a slow deploy, QA's second try at Configuration, the 8 Nov session on R2 | S246, S186, S306, S192 (c) |
 | F10 | Actions minutes and repo upkeep: no figures yet for speed and resources | S141, S212 |
