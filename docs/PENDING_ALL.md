@@ -107,16 +107,16 @@ Checked in the code on 24 Dec; none changes a rank, a price or the record. One r
 | ~~G1~~ | On a month's last session before a weekend, the 10-month reading still shows the month before until the next session (29 Jan 2027 is the next case). **Fixed: the month counts once NSE has no session left in it.** | 23 Dec, U06 |
 | ~~G2~~ | If NSE restated one index's close by more than a paisa, the index job would refuse the whole night, every night. Never seen. **Fixed: the stored close is kept, the rest is written, the run fails after its commit.** | 23 Dec, U06 |
 | ~~G3~~ | After an index-history freeze, a newer app pack over an older checkout could hide those sessions on Indices until the pull. Not run. **Fixed: the checkout's recent sessions are kept beside the pack's.** | 23 Dec, U11 |
-| G4 | A benchmark row from Screener is accepted from 16:00 IST, not 22:30; only a hand run could meet it | 23 Dec, U07 |
-| G5 | The stock page's corporate-action list comes from the checkout, not the pack, so it can be a pull behind | 23 Dec, U10 |
+| ~~G4~~ | A benchmark row from Screener is accepted from 16:00 IST, not 22:30; only a hand run could meet it. **Closed: the next run asks NSE for that day again, and NSE's row replaces Screener's.** | 23 Dec, U07 |
+| ~~G5~~ | The stock page's corporate-action list comes from the checkout, not the pack, so it can be a pull behind. **Closed: by design, price-correction tables stay in git and are not in the pack; the pack is built from main, so the checkout is behind it only until it pulls.** | 23 Dec, U10 |
 | ~~G6~~ | NSE's earnings review for Q2 FY27 is still marked "not published yet" (since 25 Nov); nothing watches for it. **Fixed: the Saturday earnings run warns from 29 Dec until the issue is added.** | 23 Dec, U12 |
-| G7 | The study behind two practice books (near-high 90%, breadth) was never committed, so they cannot be checked against it | 23 Dec, U14 |
+| ~~G7~~ | The study behind two practice books (near-high 90%, breadth) was never committed, so they cannot be checked against it. **Closed: near-high 90% is the engine's own high_pct; the breadth rule is written in full in RISK_OVERLAYS_2026-11-19 and pinned by tests/test_shadow_books.py. The study's figures cannot be re-made.** | 23 Dec, U14 |
 | ~~G8~~ | A memory test failed once in 13 full runs; if it recurs on CI it blocks a merge. **Fixed: the test measures in a fresh interpreter, same limits.** | 23 Dec, U15 |
 | ~~G9~~ | NSE's symbol-change file has had a heading row since 1 Dec; we read it as one more change with no date. Harmless. **Fixed: both readers skip the heading row.** | 24 Dec |
 | ~~G10~~ | SS once said "no prices" for three ranked stocks and is never asked again. **Fixed: a ranked one is asked again once each weekly run.** | S279 |
-| G11 | The holiday file has no years 2010-2025; the readers use the sessions themselves | S264 C02-017 |
+| ~~G11~~ | The holiday file has no years 2010-2025; the readers use the sessions themselves. **Closed: past months are dated from the sessions held (month_sessions); the calendar is asked only about current months.** | S264 C02-017 |
 | ~~G12~~ | Sorting framed tables by the shown text, not the stored value. **Fixed: figures sort by the stored value, months and dated cells as dates.** | S264 C07-001 |
-| G13 | Two research scripts rank over every column, not the day's members; no decision rests on them | S264 C14-023 |
+| ~~G13~~ | Two research scripts rank over every column, not the day's members; no decision rests on them. **Closed: research only, nothing on the site imports them and the gate they rank for was not adopted; changing them would stop them giving the recorded figures.** | S264 C14-023 |
 
 ## H. Research not done
 

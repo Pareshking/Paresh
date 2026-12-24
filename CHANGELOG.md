@@ -1,6 +1,8 @@
 # Changelog
 
 ## 2026-12-24
+- Market and Dashboard: the 10-month reading counts a month from its last session, also when the month ends on a weekend (29 Jan 2027 is the next case) (S322).
+- Configuration and Market tables: sorting goes by the stored figure, and a month ("Oct 2026") or a date with a note after it sorts as a date (S322).
 - From the 1 Jan 2027 session, an Ultra Nano stock with no Screener close that night, or another exchange's, gets NSE's close, so it is not left unbought or sold for a missing price. It still has no close on a split, bonus, demerger, rights or scheme ex-date, on an NSE move over 35%, or when NSE itself has no close. The 30 Dec signal and the 31 Dec fill are as before (S324).
 - Nifty 1000, Portfolio and Actions: a stock that leaves the Nifty 1000 by NSE's notice while NSE's Total Market file still lists it keeps its prices on the 1000's pages. On 30 Dec INDIAGLYCO would otherwise have shown "formed without 1 member" and left December unchained until the 1 Jan freeze (S278, rehearsal 2). No rank, book or recorded month changes.
 - Portfolio, the shadow systems' table: the breadth rule now reads "above their 200D SMA", the simple 200-day average it uses, instead of "200-day average" (glossary 11; the Market page's breadth uses the 200D EMA). The January rehearsal found it before the table first shows, on 2 Jan (S278).
