@@ -218,7 +218,7 @@ jobs:
       - name: Layout audit (Dashboard, Portfolio, Actions, Breadth, Sectors, Screener, Indices, Backtest, Watchlist, Stock), requirements and links
         # The app here reads R2 as the live site does (S172, 21 Nov 2026): without the keys
         # it fell back to the release files and drew partial figures the live site did not.
-        # It only reads, so it takes a read-only key once the owner adds the two R2_RO_* secrets (S187, #607).
+        # It only reads, so it takes the read-only key (S187; the owner added the two R2_RO_* secrets on 24 Dec 2026).
         env:
           PART: ${{ matrix.part }}
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}

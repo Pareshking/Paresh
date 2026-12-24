@@ -13,6 +13,8 @@ a median 14.4 hours after its slot), but starts a run asked for through its API 
 
 GitHub's own schedules stay as they are, as the backup. A call while a Screener sync is running starts nothing.
 
+**Deployed 24 Dec 2026** by the owner, with a token that has no expiry date.
+
 ## Deploy (owner, once, about 10 minutes)
 
 The token is pasted only into Cloudflare. Never into this repository, a pull request or a chat.
@@ -39,8 +41,8 @@ In the Cloudflare account that holds the R2 bucket: Workers & Pages, Create appl
 - Name: `outside-clock`. Deploy.
 - Edit code: replace everything with the contents of `cloudflare/clock/worker.mjs`. Deploy.
 - Settings, Variables and Secrets, Add: type Secret, name `GITHUB_TOKEN`, value the token from step 1. Deploy.
-- Settings, Triggers (or Trigger Events), Cron Triggers, Add: these three, one at a time (times are UTC; a new one takes up to 15
-  minutes to start working):
+- Settings, Trigger events, Cron triggers, Add: these three, one at a time. The window opens on "Schedule" (every 30 minutes): choose
+  "Cron expression" each time, and check the dates it lists before saving (times are UTC; a new one takes up to 15 minutes to start):
   - `7 17 * * MON-FRI`
   - `37 18 * * MON-FRI`
   - `37 20 * * MON-FRI`
@@ -69,7 +71,7 @@ Once the clock has called at least once, every catch-up run checks that the cloc
 session settled. A catch-up run after 23:30 IST that finds no such call opens the issue "Outside clock did not start
 the catch-up (cloudflare/clock)" (label `scheduled-failure`); the first run after the clock calls again closes it.
 If the clock is down, that run is one of GitHub's own late slots, so the issue can come hours late; it is a
-reminder to renew or redeploy, not a minute-by-minute watch. The usual causes: the token expired or was revoked,
+reminder to renew or redeploy, not a minute-by-minute watch. The usual causes: the token expired, was regenerated or was deleted,
 or the Worker or its triggers were removed. A failed clock run alerts like any scheduled run.
 
 ## Renew the token

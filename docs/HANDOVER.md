@@ -55,20 +55,19 @@ CLAUDE.md first. In addition:
 - **A squash merge gets its own title and message** (CLAUDE.md): one `[skip ci]` in GitHub's default body skipped main's checks
   after #770 and #836.
 
-## State (24 Dec 2026, 07:00 UTC)
+## State (24 Dec 2026, 08:15 UTC)
 
-- **Main (code):** `117c62f` (#870, S315), then January's fingerprint (item 11's part). Production QA on `117c62f`: 51524322262, green, every file read from R2.
+- **Main (code):** `1c4bd26` (#873). Production QA on it: 51535385196, green, every file read from R2.
 - **Launch, 1 Jan 2027 (S278):** rehearsals 0, 1 (twelve faults fixed, #849) and 2 (24 Dec, on 3b56d96; TODO S278) passed.
   Rehearsal 2's checks run again on the last commit merged before 30 Dec (00:43 IST 30 Dec).
   All launch code is merged. The January book is ranked at the 30 Dec close and bought at the 31 Dec close (S245), so its buy list must be
   live before 15:30 IST on 31 Dec. No earlier start than 22:30 IST: a session settles then, and the sync keeps no bar before it.
 - **Prices on time (S252, S307):** GitHub starts scheduled runs many hours late (a median of 14 h in mid-December). The outside
-  clock is merged but does nothing until the owner deploys it (item 9).
+  clock is deployed (owner, 24 Dec, about 13:00 IST: code, key and three timers in place); its first call is due at 22:37 IST that night.
 - **NSE's 2027 holiday list (S137):** not published yet; needed by 27 Jan.
 - **Page loads (S304):** `resolved_prices_disk` read `hit in 1.32s` after a code-only drop on 18 Dec; the bar is under 1 s on a
   data-only drop.
-- **Open PRs:** none waiting. #607 (S187) is closed, folded into #870: CI's browser checks use a read-only R2 key once its two secrets exist
-  (item 14).
+- **Open PRs:** none waiting. CI's browser checks read R2 with a read-only key since 24 Dec (S187, done; `docs/archive/TODO_DONE.md`).
 - **Old branches:** 17 deleted on 24 Dec, tagged where they held anything (`docs/PENDING_DELETIONS.md`, at the end). Four are left: `main` and
   the three working branches in the table above.
 
@@ -79,12 +78,7 @@ CLAUDE.md first. In addition:
 Only what is open. The item numbers are the old list's (TODO rows cite them); the others are closed. Evidence for each: the
 archived handover, same number.
 
-**Before the January freeze**
-
-- **9. S307, deploy the outside clock** (about 10 minutes, free; `cloudflare/clock/README.md`; use the file as of 24 Dec, the one before
-  would not start on Cloudflare): a fine-grained GitHub token for this
-  repository only, Actions read and write, pasted only into Cloudflare as the Worker secret `GITHUB_TOKEN`; the code from
-  `cloudflare/clock/worker.mjs`; its three Cron Triggers. The first weekday at 22:37 IST is the test.
+**Before the January freeze:** nothing.
 
 **Built by rule or benchmark, owner to confirm** (reversing each is cheap)
 
@@ -95,8 +89,8 @@ archived handover, same number.
   - S304 reading order: the counted cold Sectors reading opens the Dashboard first.
   - S185: the freeze gate compares the new book even when no stored month drifted (option A; `docs/TRACK_RECORD.md`). Its 0.01 pp
     tolerance and the alert at the end are the owner's own (18 Dec).
-- **10. S309 PR 4's wordings (#863):** a ⏸ stock is sold "without a close on 30 Dec, so the record cannot hold it" and takes no qualified place
-  (this changes what Actions tells readers to buy); a holding off the January list; "Past a sell rule" on Combined; "has no recent close, so
+- **10. S309 PR 4's wordings (#863).** Answered for the 30 Dec buy list: a stock with no close that day (⏸) is not bought, and is sold if held
+  (user, 24 Dec: "yes, keep this rule for the 30 December buy list"). Still to confirm: a holding off the January list; "Past a sell rule" on Combined; "has no recent close, so
   it is not ranked"; "The model book could not be read just now"; a missing 1 Jan close not flagged until NSE's 2027 list is out.
 - **11. S310 (#865):** F2, from the 1 Jan session an Ultra Nano stock whose Screener close is not NSE's is not written that night, so on
   a signal night it is not bought and a holding is sold; F29, the Friday SS run takes enough rounds for every ranked stock, at least 35;
@@ -115,9 +109,8 @@ archived handover, same number.
   January's Ultra Nano list it would have changed 1-4 of the top 20 on 8 of the last 126 sessions. Leave it, limit a period's Sharpe, or
   leave out a stock too flat to score; the last two move ranks. Suggested: leave it for the 30 Dec signal, look at that night's largest
   reading, test a limit after the launch.
-- **14. S187, a read-only R2 key for CI** (you agreed on 22 Nov): create an R2 API token with Object Read on the one bucket and add it as the
-  repository secrets `R2_RO_ACCESS_KEY_ID` and `R2_RO_SECRET_ACCESS_KEY`. Until then CI's browser checks use the read-write key, as before.
-  Done when a CI run's log says "R2 key used by the app checks: read-only".
+- **15. The outside clock's GitHub key has no expiry date** (owner's choice, 24 Dec; it reaches this repository only, Actions read and write).
+  Suggested: a one-year key after 5 January (`cloudflare/clock/README.md`, "Renew the token").
 - **D4 for later months** (after the launch): this year is settled, "Keep 30 Dec, this year" (`rebalance_calendar.PLANNED_SIGNALS`).
 - **D1:** the Backtest scores every stock the index ever listed before 30 Nov 2026 while its checklist says "Look-ahead: Checked".
   Fix it (moves published Backtest figures: 12.68% against 12.14% over Dec 2025 - Nov 2026) or word the line "Soft spot".
