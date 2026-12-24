@@ -152,7 +152,8 @@ for (const w of widths) {
         const inner = await f.evaluate(() => Math.round(document.getElementById('c').getBoundingClientRect().bottom));
         return fb ? Math.round(fb.height - inner) : 0; };
       let sp = await spare();
-      if (sp > 24) { await framesStill(p, { same: 3 }); sp = await spare(); }
+      // Twice, the second for longer: on 24 Dec 2026 a Market frame read 26 px after one pause and passed unchanged on the re-run.
+      for (const same of [3, 12]) if (sp > 24) { await framesStill(p, { same }); sp = await spare(); }
       if (sp > 24) found.push([where, 'frame taller than its drawing', `${sp} px spare`]); }
   }
   const gaps = await p.evaluate(() => {

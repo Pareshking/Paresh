@@ -807,7 +807,7 @@ def run() -> int:
     frame, _held_extras = hold_extras_off_nse(frame, extras, nse, today=started_ist.date())
 
     rebased: dict = {}
-    merged, new_rows, preserved = sl.merge_into_store(frame, rebased=rebased)
+    merged, new_rows, preserved = sl.merge_into_store(frame, rebased=rebased, weekly=deep)
     c = sl.closes(merged)
     # A restated split/bonus/demerger: older stored prices moved onto
     # Screener's new basis. Printed per symbol, because this rewrites history.

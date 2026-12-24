@@ -238,15 +238,44 @@ class StoreUnreadable(RuntimeError):
     """The stored history exists but cannot be read: nothing is written over it (S264 C02-032)."""
 
 
+def day_volumes_of_weeks(fresh: pd.DataFrame, stored: pd.DataFrame, restated=()) -> pd.DataFrame:
+    """`fresh` read week by week (the deep check), its volumes put back to days before it is merged (F74).
+
+    A ten-year answer carries each WEEK's volume on the week's last session. Where the store has that session's own
+    volume, it stays. For a session the store lacks (tonight's), the week's stored days are taken off the total.
+    A week the store has no days of keeps its total, as before, and so does a stock restated tonight: its stored
+    volumes on these dates are on the old basis, and the next night's daily year puts it right. A short history is
+    served by day even to a ten-year request (about 100 young stocks on 24 Dec 2026): two prices in one week say so,
+    and that stock is left as served."""
+    out = fresh.copy()
+    price = closes(fresh)
+    by_day = price.notna().groupby(price.index.to_period("W")).sum().max() > 1
+    names = [s for s in volumes(fresh).columns if (s, "Volume") in stored.columns and s not in set(restated) and not by_day.get(s, False)]
+    if not names:
+        return out
+    cols = pd.MultiIndex.from_product([names, ["Volume"]])
+    held = stored[cols].sort_index()
+    total = fresh[cols]
+    new = total.mask(held.reindex(total.index).notna())
+    for day in new.index[new.notna().any(axis=1)]:
+        monday = day - pd.Timedelta(days=day.weekday())
+        before = held.loc[monday:day - pd.Timedelta(days=1)].sum(min_count=1)
+        left = new.loc[day] - before.fillna(0)
+        new.loc[day] = left.where(before.isna() | (left > 0))
+    out[cols] = new
+    return out
+
+
 def merge_into_store(
-    fresh: pd.DataFrame, path: str | None = None, rebased: dict | None = None
+    fresh: pd.DataFrame, path: str | None = None, rebased: dict | None = None, weekly: bool = False
 ) -> tuple[pd.DataFrame, int, int]:
     """Fold tonight's year into the stored history. Returns (frame, new rows, repaired cells).
 
     Before merging, stored dates tonight's fetch does not cover are moved onto
     its adjustment basis wherever Screener has restated a corporate action
     (screener_restatement.rebase_store). What was rescaled, per symbol, is
-    written into `rebased` when the caller passes a dict.
+    written into `rebased` when the caller passes a dict. `weekly` says tonight's answer is the deep check's, one price a
+    week: its volumes are the weeks' (day_volumes_of_weeks).
 
     CELL level, not row level. A symbol screener could not serve tonight must
     not blank the value it served last night, and a row present in both must
@@ -282,6 +311,8 @@ def merge_into_store(
             metrics.note("screener_symbols_rebased", len(report))
             if rebased is not None:
                 rebased.update(report)
+        if weekly:
+            fresh = day_volumes_of_weeks(fresh, previous, restated=report)
         merged = fresh.combine_first(previous)
         merged = merged.sort_index()
         new_rows = len(merged.index.difference(previous.index))
