@@ -172,6 +172,20 @@ Lead over today's rules, points a year after tax:
 Stocks at places 61 to 90 still beat their list by 0.6% in the next month, those past 150 by almost nothing. **The two parts work together.** After tax, N / T: today 16.3 / 20.8; only place 90 (50-day kept) 17.5 / 21.6; only the 200-day average (place 40 kept) 16.9 / 21.1; both 20.2 / 22.5.
 Averaged over random rule sets the deeper rank adds nothing (+0.1), even among sets that already sell at the 200-day average. At our own settings it does; we do not know why, and that is a reason to expect less than the table shows.
 
+**The average and the place together** (owner, 25 Dec: "100-day average, rank 60. Did we tested it ?"; run that day as whole books, % a year after tax; the place is for 20 stocks and shrinks with the holdings):
+
+| Sold below / past place | N | T | Midcap 150 | Smallcap 250 | Microcap 250 | Mean |
+|---|---|---|---|---|---|---|
+| 50-day / 40 (today) | 16.3 | 20.8 | 22.2 | 19.2 | 35.7 | 22.8 |
+| **100-day / 60** | 18.5 | **20.3** | 22.5 | 21.3 | 36.0 | 23.7 |
+| 200-day / 40 | 16.9 | 21.1 | 23.4 | 20.2 | 37.4 | 23.8 |
+| 200-day / 60 | 19.2 | 21.0 | 22.8 | 21.7 | 36.1 | 24.2 |
+| 200-day / 90 (sell later) | 20.2 | 22.5 | 21.5 | 23.6 | 34.5 | 24.5 |
+| 100-day / 60, no Nifty 100 | 21.5 | 22.6 | 22.5 | 21.3 | 36.0 | 24.8 |
+| 200-day / 90, no Nifty 100 | 21.7 | 24.7 | 21.5 | 23.6 | 34.5 | 25.2 |
+
+100-day / 60 is a half-way house: ahead of today in 99% of histories on N and 37% on T, ahead of 200-day / 90 in 0% and 5%. The deep place 90 pays on the lists where 20 stocks are held; on the Midcap 150 and Microcap 250, with 6 and 10 holdings, a tighter place did better, within luck.
+
 ### 4.7 By size, sector and list
 
 | Ahead of the group's own members, points a year before costs | Today | Sell later | Best mix, no N100 |
