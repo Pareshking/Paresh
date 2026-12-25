@@ -37,18 +37,19 @@ each rule set run on five different days of the month and averaged. Lists: Nifty
 | Choosing again without each sector | Each of the 14 largest sectors left out in turn (§4.7) | "Sell later" stays ahead of today, and "no Nifty 100" ahead of "sell later", in 14 of 14 on both lists |
 | Luck of the search on the Midcap 150 and Smallcap 250 | Run (§5) | The past winner is below the middle later 48% and 39% of the time |
 | "Sell later" judged by the plan's own lines | Done (§5) | Not proven |
-| Nifty 100 left out with today's score, through every test | Done (§4) | The steadiest of the five on the 750 |
+| Nifty 100 left out with today's score, through every test | Done (§4) | Ahead of today in 6 of 6 years on the 750, and also the widest ups and downs of the five there |
 
 Still thin: walk-forward on the 750 (five years are too few), the site's own engine on the three smaller lists, what a Rs 10 crore book would cost in return (only its share of a day's trade is known).
 
 ## 3. The answer, before the tables
 
 1. **Nothing is proven by the plan's own test.** It said only "proven" would justify changing the live book. "Sell later" is a sensible judgement, not a verdict.
-2. **The 50-day exit is the part of today's rules with the most evidence against it.** Over 2,000 random rule sets, selling below the 200-day average instead was better on all five lists and in both halves of the years.
-3. **The rank limit of 90 is right for 20 stocks, with the 200-day exit.** Any limit from 75 to 200 gives nearly the same; 40 throws the gain away (§4.6).
-4. **Leaving out the Nifty 100 helps where the list is broad** and does nothing on a list that has none of its stocks.
-5. **The 3-6-9 score adds nothing we can rely on:** +0.7 on the Nifty 500, -0.2 on the 750, +2.9 on the Midcap 150, -0.8 on the Smallcap 250 and **-3.6 on the Microcap 250**. The simpler book, today's score without the Nifty 100, is the only one that passes every "better bet" line that can be judged on both broad lists.
-6. **Returns to expect are lower than any table here:** about 14% a year after tax with a fall of 40 to 45% at some point (three independent reviewers), against about 11% for an index fund.
+2. **The 50-day exit is the part of today's rules with the most evidence against it.** Over 2,000 random rule sets, selling below the 200-day average instead was better on average on all five lists, and in both halves of the years on the Nifty 500. That is t 1.8, no more than luck
+   gives the best of 38 levels. As a whole book "sell later" is ahead on three lists and slightly behind on two (Midcap 150, Microcap 250).
+3. **The rank limit of 90 fits 20 stocks with the 200-day exit.** It lies in a flat range (75 to 200), so nothing calls for another number; 40 gives the gain away (§4.6).
+4. **Leaving out the Nifty 100 has helped on the two broad lists,** by 1.6 and 2.3 points after tax (1.2 and 1.9 on the site's own engine). It was asked after the test, and does nothing on a list that has none of its stocks.
+5. **The 3-6-9 score adds nothing we can rely on:** +0.7 on the Nifty 500, -0.2 on the 750, +2.9 on the Midcap 150, -0.8 on the Smallcap 250 and **-3.6 on the Microcap 250**. The simpler book, today's score without the Nifty 100, comes closest to a "better bet" on both broad lists: by a small margin (91% against a line of 90 on the 750), found afterwards, and with one line that holds before tax only (§5).
+6. **Expect less than the first table of §4:** about 14% a year after tax with a fall of 40 to 45% at some point (three independent reviewers), against about 11% for an index fund.
 
 ## 4. The five books through every test
 
@@ -80,9 +81,9 @@ Still thin: walk-forward on the 750 (five years are too few), the site's own eng
 | The same, T | +21 / -10 | +31 / -12 | +33 / -13 | +35 / -14 | +36 / -14 |
 | Rupees won for each lost, N / T | 2.0 / 1.8 | 2.9 / 2.2 | 3.0 / 2.2 | 3.1 / 2.3 | 3.3 / 2.2 |
 | Trades that lost over 20%, %, N / T | 4 / 6 | 8 / 9 | 10 / 10 | 10 / 12 | 9 / 12 |
-| Days that need action a year | 12 | 12 | 12 | 12 | 12 |
+| Days that need action a year, N / T | 12 / 12 | 12 / 12 | 12 / 12 | 11 / 12 | 11 / 12 |
 
-Selling later doubles the share of trades that lose over 20% and still wins, because the winners run longer. **That is the price of it: larger single losses.**
+Selling later makes a loss of over 20% nearly twice as likely for each trade; as there are half as many trades, their number a year is the same (4 on N, 5 to 6 on T). It wins because the winners run longer. **The price of it is watching larger single losses.**
 
 ### 4.3 In practice
 
@@ -96,8 +97,8 @@ Selling later doubles the share of trades that lose over 20% and still wins, bec
 | Without its ten best trades | 13.7 / 12.5 | 17.4 / 13.5 | 18.8 / 15.7 | 19.8 / 17.0 |
 | Without its best sector (Auto; Capital Goods) | 16.5 / 19.3 | 19.8 / 21.8 | 22.1 / 23.3 | 21.8 / 23.5 |
 
-A Rs 1 crore book is 0.1% of a day's trade in the middle purchase on the 750; a Rs 10 crore book about 1%, and 4 to 5% in the thinnest tenth.
-**Ten trades of about 300 made 8 to 9 points a year on the 750.** Missing a few purchases changes everything; follow the list whole or not at all.
+A Rs 1 crore book is 0.1% of a day's trade in the middle purchase on the 750; a Rs 10 crore book about 1%, and 4 to 5% in the thinnest tenth. On the Nifty 500, with its thin years of 2010 to 2015, Rs 10 crore is 34 to 42% of a day's trade in the thinnest tenth: too much.
+**Ten trades, of 270 to 510, made 8 to 9 points a year on the 750.** (They are taken out with hindsight, so this measures how few winners carry the result, not what missing a purchase costs.)
 
 ### 4.4 Each year, % after tax
 
@@ -129,7 +130,7 @@ A Rs 1 crore book is 0.1% of a day's trade in the middle purchase on the 750; a 
 | 2025 | -23 | -21 | -20 | -18 | 6 | -3 |
 | 2026 (to November) | 48 | 43 | 53 | 48 | 3 | 4 |
 
-**2018 and 2025 are what this strategy costs:** every version lost 13 to 23% while the index made or lost a little. In 2024 and 2025 together no version kept up with the index.
+**2018 and 2025 are the years to be ready for:** every version lost 13 to 23% while the index lost 3% and made 7%. In 2018 the average member fell as much; in 2025 only these rules did. In 2024 and 2025 together no version kept up with the index.
 
 ### 4.5 Rolling returns, and has it stopped working?
 
@@ -156,8 +157,8 @@ Lead over today's rules, points a year after tax:
 | Ahead of sell later in resampled histories, N / T | | 97% / 91% | 99% / 81% |
 
 - **By blocks on the Nifty 500** "sell later" led today's rules by 3.7, 0.6, 1.1, 7.7, 3.1 and 3.6 points (2010-12 to 2025-26): never behind, but two blocks of three years with almost nothing.
-- **Momentum itself:** the score's power to rank next month's returns fell on the Nifty 500 from 0.09 (2010-15) to 0.03 (2022-26). It holds on the 750 (0.04, t 3.0) and the Microcap 250 (0.06, t 4.1).
-- **Alarm** (lead of the last 36 months over the list held equally, below the worst 5% of resampled histories): **ringing on the Nifty 500 for today's rules and for sell later, quiet on the 750 for all.**
+- **Momentum itself:** the score's power to rank next month's returns fell on the Nifty 500 from 0.09 (2010-15) to 0.03 (2022-26). The Smallcap 250 fell too, from 0.06 to 0.04. On the 750 (0.04, t 3.0) and the Microcap 250 (0.06, t 4.1) it is above zero since 2022; their lists are too young to show a fall.
+- **Alarm** (lead of the last 36 months over the list held equally, below the worst 5% of resampled histories): **ringing on the Nifty 500 for today's rules and for sell later, a hair from ringing for sell later without the Nifty 100, quiet on the 750 for all.**
 - No break, trend or season is strong enough to act on.
 
 ### 4.6 The rank limit, 20 stocks, sold below the 200-day average
@@ -168,8 +169,8 @@ Lead over today's rules, points a year after tax:
 | T | 21.2 | 21.1 | 20.6 | 21.0 | 22.2 | **22.5** | 22.9 | 23.3 | 23.1 | 23.3 | 23.6 | 20.8 |
 | Smallcap 250 | 19.5 | 20.2 | 20.8 | 21.8 | 22.2 | **23.6** | 23.2 | 23.1 | 24.6 | 23.0 | 23.2 | 19.3 |
 
-Stocks at places 61 to 90 still beat their list by 0.6% in the next month, those past 150 by almost nothing. **Both halves of the change are needed together:** the 200-day average with 40 gives 16.9, with 90 it gives 20.2.
-Averaged over random rule sets the deeper rank looks worthless (+0.1), because most of those sets sell for something else first; that average misled us once.
+Stocks at places 61 to 90 still beat their list by 0.6% in the next month, those past 150 by almost nothing. **The two parts work together.** After tax, N / T: today 16.3 / 20.8; only place 90 (50-day kept) 17.5 / 21.6; only the 200-day average (place 40 kept) 16.9 / 21.1; both 20.2 / 22.5.
+Averaged over random rule sets the deeper rank adds nothing (+0.1), even among sets that already sell at the 200-day average. At our own settings it does; we do not know why, and that is a reason to expect less than the table shows.
 
 ### 4.7 By size, sector and list
 
@@ -183,7 +184,7 @@ Averaged over random rule sets the deeper rank looks worthless (+0.1), because m
 | T: small | **-4.2** | **-6.5** | -1.5 |
 | T: micro | +17.4 (2.1) | +20.6 (2.5) | +17.4 (2.2) |
 
-The owner's reading is right: the gain comes from mid, small and micro companies, and the rules do not hurt it. The weak spot is the Smallcap 250's stocks since 2021. A micro company costs more to trade than the 0.3% assumed.
+The gain does not come from large companies. It is clear in mid caps since 2016 and in micro caps since 2021 (t above 2); small caps are not settled, ahead on the Nifty 500 and behind on the 750, both within luck. A micro company costs more to trade than the 0.3% assumed.
 
 | After tax, own list | Today | Sell later (the same as "no N100" there) | Best mix, no N100 | Best mix 24 Dec |
 |---|---|---|---|---|
@@ -209,7 +210,7 @@ The 3-6-9 score is ahead of today's score, both without the Nifty 100, in 10 of 
 | Calmest fifth | 3.1 / 0.9 | 9.4 / 5.0 | 10.9 / 6.7 |
 | Wildest fifth | 3.9 / 4.3 | 11.0 / 9.0 | 14.1 / 8.7 |
 
-Nothing here is a rule: the bands swap order between the lists. The wildest fifth is a third to two fifths of all purchases and holds most of the losses over 20%; leaving it out was tried and adds nothing (§6).
+Nothing here is a rule: apart from the calmest fifth, which made least on both lists, the bands swap order between the lists. The wildest fifth is 26 to 44% of all purchases and holds about half (N) to two thirds (T) of the losses over 20%; leaving it out was tried and adds nothing (register, "Wildest left out").
 
 | After a sale (N) | Share of sales | The stock's next month | Its replacement's |
 |---|---|---|---|
@@ -217,8 +218,9 @@ Nothing here is a rule: the bands swap order between the lists. The wildest fift
 | Today: rank or sector | 40% | +2.3% | +2.4% |
 | Sell later: rank or sector | 59% | +1.6% | +2.3% |
 | Sell later: over 20% below the high | 22% | +1.4% | +1.8% |
+| Sell later: both, over 20% below and below the 200-day | 12% | **+4.1%** | +1.9% |
 
-**This is the direct evidence against the 50-day exit:** it makes almost half of all sales, and the stock sold did better than the one bought in its place. With "sell later" the replacement does better.
+The 50-day average makes almost half of today's sales, and on the Nifty 500 the stock sold then did 0.4 points better than its replacement in the next month; on the 750 there was no difference (2.05% both). It points the same way as §4.6 and is weak alone. "Sell later" has its own bad exit, the last row.
 
 ### 4.9 Where the return comes from, % a year
 
@@ -236,10 +238,10 @@ The filters (above the average, near the high) give about half of the lead, the 
 
 ### 4.10 Market state, seasons, funds
 
-- **State, N, after tax (today / sell later / best mix no N100 / index):** bull 18/22/22/8; correction 4/7/11/4; bear 15/19/20/**22**; rebound 20/21/27/9. After a bear market the most beaten stocks lead, and all these rules trail. Switching off in bad markets still costs 1 to 3 points a year, because the turn is missed.
+- **State, N, after tax (today / sell later / best mix no N100 / index):** bull 18/22/22/8; correction 4/7/11/4; bear 15/19/20/**22**; rebound 20/21/27/9. On the Nifty 500 all these rules trail the index after a bear market, when the most beaten stocks lead; on the 750 they led it (55/52/51/34, 14 months). Switching off in bad markets costs 1 to 4 points a year, because the turn is missed.
 - **Months:** weakest January to March, best April to September against the index. April trails the plain list by 2% (t about 2) with every rule. Of five named seasons none is worth a rule.
 - **Against NSE's momentum indices, before tax:** Nifty200 Momentum 30 since September 2020 made 15.6; the books on the Nifty 500 made 22.6 / 26.8 / 28.7 (today, sell later, best mix no N100). Midcap150 Momentum 50 since September 2022 made 15.7; on the Nifty 500 the books made
-  **12.3 / 14.6** / 17.3, on the 750 22.3 / 23.5 / 25.7. Since then today's rules on the Nifty 500 did worse than a fund anyone can buy.
+  **12.3 / 14.6** / 17.3, on the 750 22.3 / 23.5 / 25.7. Since then today's rules and sell later on the Nifty 500 did worse than an index that funds follow.
 
 ## 5. The plan's verdicts, applied line by line
 
@@ -247,17 +249,17 @@ The filters (above the average, near the high) give about half of the lead, the 
 
 | Line | Sell later (against today) | Sell later, no N100 (against sell later) | Best mix, no N100 (against sell later) |
 |---|---|---|---|
-| Beyond the luck of the search | No (T: t 0.9) | No | No |
+| Beyond the luck of the search (N: 3.3 once in 20; T: 3.2) | N t 3.4, just; **T t 0.9, no** | no | no |
 | Ahead in 90% of histories, N / T | 100% yes / **82% no** | 97% / 91% yes | 99% yes / **81% no** |
 | Ten halves of the stocks | ahead on 10 of 10 | ahead on 10 of 10 (21.7 against 19.7) | ahead on 9 of 10 |
 | Not behind on the Microcap 250 | **34.5 against 35.7, no** (within luck) | the same book there, yes | **30.9 against 34.5, no** |
-| Ahead of the equal list since 2022 | yes | yes | yes |
+| Ahead of the equal list since 2022, before tax / after tax against the untaxed list | N yes / **no** (10.9 against 12.3); T yes | N yes / **just no** (11.9 against 12.3); T yes | yes |
 | Ahead without ten best trades, at 0.6%, a day late | yes | yes | yes |
 | Deepest fall no worse | yes | yes | yes |
-| **Verdict** | not proven, nearly a better bet | **better bet**, seen only after the plan was fixed | not a better bet on the 750 |
+| **Verdict** | not proven, and not a better bet by the plan's lines | closest to a better bet; found after the plan, by a small margin | not a better bet on the 750 or the Microcap 250 |
 
 The halves are not a fresh test: these rules were put together with every stock in view. And the last three books were found on the same years they are judged on. How often the best rule set of half the time falls below the middle one later:
-Nifty 500 12%, Smallcap 250 39%, Midcap 150 48%, Microcap 250 58%, **750 61%**. On the short lists picking last year's winner is worth nothing, so a new combination that wins on the 750 is not news.
+Nifty 500 12%, Smallcap 250 39%, Midcap 150 48%, Microcap 250 58%, **750 61%**. On the 750, the Midcap 150 and the Microcap 250 picking the winner of the past was worth nothing, so a new combination that wins on the 750 is not news. (The "yes" on the Microcap 250 in the middle column is by construction: that list has no Nifty 100 stock.)
 
 ## 6. Closed questions: do not run these again on this history
 
@@ -268,13 +270,13 @@ About 4,400 rule sets were read by S317 to S329, after about 5,000 in October to
 | Months and weights of the score | 72 mixes, then 2,000 sets: no difference that lasts. One month alone is bad (12% a year) |
 | Skip the last 5 days | +4.0 when found, +1.6 on random lists, +0.1 to +0.2 in the full test. A practice book since December |
 | Dividing by volatility | Keep it: without it -2.2 and deeper falls |
-| Residual, trend clarity, seasonality and 14 other published scores | None adds to "sell later" in both halves |
+| Residual score and 14 published signals (trend clarity, seasonality, smooth climbs and others) | None passes. Same-month seasonality came nearest: +0.1 and +1.0 in the two eras, with a deeper fall |
 | RSI, Bollinger, Supertrend, Stochastic, ADX, moving-average crosses, 27 indicators and 60 settings tuned for momentum | None. High RSI required: the higher the bar, the lower the return (23.6 to 17.3) |
 | Distance from the high, to buy or to sell (10, 20, 25, 30%) | Flat |
 | Price stops at 15% | -2.0 to -2.8 |
-| Selling the day a rule breaks | -1.1 to -2.0 with cash until the review |
+| Selling the day a rule breaks | -1.1 to -2.0 with cash until the review. With the place filled at once: +0.2 on N, +5.0 on T in one test, nothing in the full one; a lead, not closed |
 | Weekly, two-weekly, quarterly | Weekly +0.4 (t 0.7), quarterly slightly worse |
-| Market timing: 200-day line, breadth, volatility target, Kelly, brakes | -1.0 to -3.3, about 2,900 combinations in November and the full test |
+| Market timing: 200-day line, breadth, volatility target, Kelly, brakes | -0.5 to -3.9 by list, about 2,900 combinations in November and the full test |
 | Sector caps, strong sectors only, scores within the sector, sector books | Under half a point; sector books 11 to 14% |
 | 10 to 50 stocks | Flat from 20 to 30; fewer adds risk, more adds nothing |
 | Equal weights each month, pyramiding, more in calmer stocks | A tenth of a point; none; risk only |
@@ -320,7 +322,7 @@ On the 750 it gives 15.3 / 18.5 / 21.0 against 21.2 / 22.8 / 23.1: stocks that s
 - "The best mix passes every line of section 7" was too strong: one line cannot be judged, and on the 750 it fails the first (55%).
 - "Every other level is under half a point" was wrong for one: selling below the 100-day average adds 1.1 (t 1.8), between the 50 and the 200.
 - "Rank 90 alone adds nothing" is true alone and misleading: with the 200-day average it makes the gain (§4.6).
-- The lead of "sell later" shrank with better testing: +5.6, then 3 to 4, then 3.3 after tax on the Nifty 500, 1.4 on the 750. Expect 1 to 2.
+- The lead of "sell later" shrank with better testing: +5.6, then 3 to 4, then 3.3 after tax on the Nifty 500, 1.4 on the 750. The first is before tax. Expect 1 to 2: a judgement, not a result.
 - Fifteen more are in the register.
 
 ## 9. To run something again
