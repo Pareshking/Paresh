@@ -74,6 +74,12 @@ export const ALLOW = [
     why: 'not a figure: a rule period, not a data end; windows opened on the first session on or after the date until '
       + '5 Dec 2026 (S211) and the record\u2019s months to December 2026 keep that rule; from 1 Jan 2027 the month is behind '
       + 'the session (rehearsal 1, 2 Jan 2027), as the Backtest\u2019s "the record\u2019s rule to Oct 2026"' },
+  { where: null, re: /\brules? to Dec(?:ember)? 2026\b/i, todo: 'S329',
+    why: 'not a figure: a rule period, not a data end; the record sold by its first rule to December 2026 and by the later one from '
+      + 'the January 2027 book, so from 1 Jan 2027 the month is behind the session (rehearsal of 25 Dec 2026, on 1 Jan\u2019s closes)' },
+  { where: /\/backtest/, re: /^A year, compounded, from \d{1,2} \w+ 20\d\d to \d{1,2} \w+ 20\d\d\.$/, todo: 'S329',
+    why: 'rule shown: the stored test of other review days; its note says "Worked out once a week (run of <date>)" further on. '
+      + 'From a month\u2019s first session until the next weekly run it ends a month before the page\u2019s own footer' },
   { where: /\/(portfolio|track-record)/, re: /were worked out from the rules on \d{1,2} \w+ 20\d\d/, todo: 'S164',
     why: 'not a figure: which months of the record were replayed and which recorded live (/track-record, the old ' +
       'address, draws the Portfolio page)' },

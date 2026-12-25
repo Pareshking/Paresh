@@ -304,6 +304,24 @@ def test_the_swaps_span_names_trade_months_on_actions_only():
 
 
 @needs_node
+def test_the_rule_to_december_2026_is_a_rules_name_not_a_data_end_from_january():
+    """Rehearsal of 25 Dec 2026, on 1 Jan's closes (S329): Portfolio, Guide and Configuration name the first selling rule by the
+    month it ended, and the Backtest's stored test of other review days ends a month before the page's footer until the next
+    weekly run. A figure that stops in December is still a finding, and so is the same span on another page."""
+    def jan(line, page):
+        return {"url": f"http://x/{page}", "raw": "Prices · closes of 1 Jan\n" + line + "\nData to 1 Jan 2027 · NSE"}
+    names = ["Now: Rules to Dec 2026.", "sells by the live rule to December 2026 (50D EMA, top 40)",
+             "The Backtest re-runs the record’s rules to December 2026 every week."]
+    for r in _judge([jan(x, "portfolio") for x in names]):
+        assert r["findings"] == []
+    span = "A year, compounded, from 31 Dec 2009 to 30 Nov 2026. The site’s own day is the month’s second-last close."
+    days, elsewhere, plain = _judge([jan(span, "backtest"), jan(span, ""), jan("Prices to December 2026.", "portfolio")])
+    assert days["findings"] == [] and [a["todo"] for a in days["allowed"]] == ["S329"]
+    assert [f["shown"] for f in elsewhere["findings"]] == ["to 30 Nov 2026"]
+    assert [f["shown"] for f in plain["findings"]] == ["to December 2026"]
+
+
+@needs_node
 def test_the_guides_window_rule_period_is_not_a_data_end_from_january():
     """Rehearsal 1, 2 Jan 2027: the Guide's "the track record's months to December 2026 were ranked that way" names a
     rule period (S211), and once December is behind the session the audit read it as a figure ending early. Only that
