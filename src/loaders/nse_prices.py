@@ -509,6 +509,39 @@ def on_trading_symbol(actions: pd.DataFrame, closes: pd.DataFrame,
     return out
 
 
+# The factors are the same whichever stocks are asked for, and working them out was half of each record frame: every
+# system's live book is struck on its own frame (model_record.record_frame), so one load asks for them four times. Kept for
+# the exact closes and actions they came from (hashed, not named), as the few cells that are not 1: a few KB, not the 14 MB grid.
+_FACTORS_MEMO: dict[str, tuple] = {}
+_FACTORS_LOCK = threading.Lock()
+
+
+def _action_factors(closes: pd.DataFrame, moved: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """nse_adjusted.action_factors, kept for the same closes and actions. Each caller gets its own copy."""
+    try:
+        h = hashlib.sha256(np.ascontiguousarray(closes.to_numpy(dtype=float)))
+        for part in (closes.index, closes.columns, moved.columns, moved):
+            h.update(np.ascontiguousarray(np.asarray(pd.util.hash_pandas_object(part, index=False) if isinstance(part, pd.DataFrame)
+                                                     else pd.util.hash_array(np.asarray(part)))))
+        key = h.hexdigest()
+    except (TypeError, ValueError):   # a value that cannot be hashed: work them out, never fail on the memo
+        return na.action_factors(closes, moved)
+    with _FACTORS_LOCK:
+        hit = _FACTORS_MEMO.get(key)
+    if hit is None:
+        factors, verdicts = na.action_factors(closes, moved)
+        grid = factors.to_numpy()
+        at = np.nonzero(grid != 1.0)
+        with _FACTORS_LOCK:
+            _FACTORS_MEMO.clear()
+            _FACTORS_MEMO[key] = (at, grid[at], factors.index, factors.columns, verdicts.copy())
+        return factors, verdicts
+    at, values, index, columns, verdicts = hit
+    grid = np.ones((len(index), len(columns)))
+    grid[at] = values
+    return pd.DataFrame(grid, index=index, columns=columns), verdicts.copy()
+
+
 def adjusted_close(closes: pd.DataFrame, actions: pd.DataFrame, symbols: Iterable[str],
                    *, notes: dict[str, Any] | None = None
                    ) -> tuple[pd.DataFrame, dict[str, Any]]:
@@ -523,7 +556,7 @@ def adjusted_close(closes: pd.DataFrame, actions: pd.DataFrame, symbols: Iterabl
     actions = na.basis_actions(actions)
     moved = on_trading_symbol(actions, closes, renames)
     actions_moved = int((moved["symbol"] != actions["symbol"]).sum()) if len(actions) else 0
-    factors, verdicts = na.action_factors(closes, moved)
+    factors, verdicts = _action_factors(closes, moved)
     factors.index = closes.index
     not_joined: list[str] = []
     landed: dict[str, str] = {}
@@ -646,7 +679,8 @@ def blend_screener(base: pd.DataFrame, store: pd.DataFrame | None, extra: Iterab
     n = base[cols].astype(float)
     ratio = (shared / n).where(lambda r: (r > 0) & np.isfinite(r))
     scaled = n * ratio.ffill().bfill()
-    out = shared.where(shared.notna(), scaled).combine_first(n)
+    out = shared.where(shared.notna(), scaled)
+    out = out.where(out.notna(), n)   # combine_first on two frames of one shape: the same cells in a fifth of the time
     result = base.astype(float).copy()
     result[cols] = out
     only = [c for c in dict.fromkeys(extra) if c not in base.columns and c in close.columns
@@ -671,9 +705,10 @@ def blend_screener(base: pd.DataFrame, store: pd.DataFrame | None, extra: Iterab
 # 7 Nov 2026). The memo key holds everything the result depends on, so any change
 # -- the NSE files, the price frame, the membership, the window, the Screener
 # store -- misses and recomputes. A hit hands back a copy: no caller can alter
-# the memo. Two entries: one per live system a reader is likely to switch between.
+# the memo. Four entries, one per system: Portfolio's table reads every system's live book in one load, and with two they
+# pushed each other out (S259 item 4, rolled back in December 2026 for that; a frame is about 2 MB).
 _BASIS_MEMO: OrderedDict[tuple, tuple[pd.DataFrame | None, dict[str, Any], Any]] = OrderedDict()
-_BASIS_MEMO_SIZE = 2
+_BASIS_MEMO_SIZE = 4
 _BASIS_LOCK = threading.Lock()
 
 
@@ -782,7 +817,12 @@ def _basis_frame_uncached(other: pd.DataFrame, history: dict | None, *, months: 
     # window began: the other source, joined at the first NSE session by level.
     filled, joined = [], []
     first = nse.index[0]
+    has = frame.notna().to_numpy()
+    begins = dict(zip(frame.columns, np.where(has.any(axis=0), has.argmax(axis=0), 0), strict=True))
+    late = int(frame.index.searchsorted(first + pd.Timedelta(days=10), side="right"))
     for s in core:
+        if begins.get(s, late) < late:
+            continue   # priced from the file's start, or never: nothing to join (read before its column is taken, half of this step's time)
         o = other[s].dropna() if s in other.columns else pd.Series(dtype=float)
         if s not in frame.columns:
             if len(o):

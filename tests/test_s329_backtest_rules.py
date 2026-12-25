@@ -238,7 +238,7 @@ def test_a_new_book_joins_by_itself_once_the_engine_takes_its_rule():
     before = {b.key: b for b in br.books(args, register)}["best_mix"]
     after = {b.key: b for b in br.books([*args, "no_buy_index"], register)}["best_mix"]
     assert "no_buy_index" in before.why_not and before.extra == {}
-    assert not after.why_not and after.extra == {"no_buy_index": "nifty_100"} and after.name == "Best mix"
+    assert not after.why_not and after.extra == {} and after.settings["no_buy_index"] == "nifty_100" and after.name == "Best mix"
     can, cannot = rv.choices(SETTINGS, [after])
     assert can == [after] and not cannot
     assert "nothing bought from the Nifty 100" in rv.differs(SETTINGS, after, _h())

@@ -6,8 +6,15 @@ The strategy sells a holding at a rebalance when any of three rules breaks
 1. it ranks past the buffer -- counted among the stocks that pass BOTH
    filters, the same `full_ranked` the backtest selects from, not the
    Screener's overall rank;
-2. it closes below its 50D EMA;
+2. it closes below its exit average: the 50D EMA up to the December 2026 book,
+   the 200D EMA from the January 2027 one (track_record.live_config). A holding
+   below the 200D but above the 50D EMA still passes the buying rule, so it is
+   kept: selling it would be buying it back;
 3. it closes more than 20% below its 52-week high.
+
+From the January 2027 book a holding between the two averages is kept, so it
+takes a place in the count of rule 1 although it could not be bought there
+(`qualified_ranks` with `held`), as the backtest ranks it.
 
 This module reads today's ranking table and says, for each holding, how much
 room is left on each rule. It changes nothing and predicts nothing: a rule
@@ -27,7 +34,7 @@ from src.ui.formats import ordinal
 
 # A holding is flagged "watch" inside these margins.
 WATCH_RANK_PLACES = 9      # within 9 places of the buffer
-WATCH_EMA_CUSHION = 0.03   # price within 3% of its 50D EMA
+WATCH_EMA_CUSHION = 0.03   # price within 3% of its exit average
 WATCH_HIGH_CUSHION = 0.05  # price within 5% of the -20% line
 
 SELL, WATCH, CLEAR, UNKNOWN = "sell", "watch", "clear", "unknown"
@@ -39,10 +46,58 @@ STATUS_LABEL = {
 }
 
 
+BUY_EMA = 50   # the buying rule's average, whose two columns every ranking carries
+
+
 @dataclass(frozen=True)
 class Rules:
     buffer_n: int = 40
     high_pct: float = 0.80
+    exit_ema: int = BUY_EMA
+
+
+def rules_of(cfg) -> Rules:
+    """The three selling rules of a record's configuration (track_record.live_config or a shadow's)."""
+    return Rules(buffer_n=int(cfg["buffer_n"]), high_pct=float(cfg["high_pct"]),
+                 exit_ema=int(cfg.get("exit_ema_period") or cfg["ema_period"]))
+
+
+def rules_at(check) -> Rules:
+    """The rules a holding is judged by at the `check` close: the next check's, for a page that says what it will do."""
+    from src.engine.track_record import live_config_at
+    return rules_of(live_config_at(check))
+
+
+def with_exit_average(rank_df: pd.DataFrame, prices: pd.DataFrame, span: int = 200) -> pd.DataFrame:
+    """`rank_df` with "Above 200 EMA" and "% 200 EMA" beside the 50-day pair the ranking is published with. The average is
+    the record's (backtester: ewm(span), at least EMA_MIN_PRINTS closes) on `prices` to the ranking's session, against
+    the ranking's own CMP; only its last row is worked out, 5 ms in place of 200, because this runs on every page load. Added where the pages load the ranking, so the published table and its history do not change.
+    A frame that has them is returned as it is."""
+    above, pct = f"Above {span} EMA", f"% {span} EMA"
+    if above in rank_df.columns or rank_df.empty:
+        return rank_df
+    from src.engine.backtester import EMA_MIN_PRINTS
+    names = pd.Index(rank_df["Symbol"].astype(str))
+    px = pd.DataFrame(prices)
+    # Every session of the frame counts, as it does for the record: a session none of these stocks has a close on still ages the older closes.
+    px = px.loc[:, px.columns.astype(str).isin(names)]
+    x = px.to_numpy(dtype=float)
+    there, w = np.isfinite(x), (1 - 2 / (span + 1)) ** np.arange(len(x) - 1, -1, -1.0)
+    ema = pd.Series(np.where(there.sum(0) >= EMA_MIN_PRINTS, w @ np.where(there, x, 0.0) / np.maximum(w @ there, 1e-300), np.nan),
+                    index=px.columns.astype(str)).groupby(level=0).first().reindex(names)
+    cmp_ = pd.to_numeric(rank_df["CMP"], errors="coerce").to_numpy(dtype=float)
+    e = ema.to_numpy(dtype=float)
+    known = np.isfinite(e) & np.isfinite(cmp_) & (e > 0)
+    return rank_df.assign(**{above: np.where(known, cmp_ > e, False), pct: np.where(known, (cmp_ / np.where(known, e, 1.0) - 1) * 100, np.nan)})
+
+
+def _exit_flag(rank_df: pd.DataFrame, rules: Rules) -> pd.Series:
+    """Whether each stock is above the average a holding is kept on. A ranking without that column has not been through
+    `with_exit_average`; read as "below", it would sell the whole book, so it stops here."""
+    col = f"Above {rules.exit_ema} EMA"
+    if rules.exit_ema != BUY_EMA and col not in rank_df.columns:
+        raise KeyError(f'the ranking has no "{col}": pass it through exit_watch.with_exit_average first')
+    return _flag(rank_df.get(col), rank_df.index)
 
 
 def _flag(series: pd.Series | None, index) -> pd.Series:
@@ -69,11 +124,16 @@ def no_close_reason(day=None) -> str:
     return f"without a close {when}, so the record cannot hold it"
 
 
-def qualified_ranks(rank_df: pd.DataFrame) -> pd.Series:
+def qualified_ranks(rank_df: pd.DataFrame, held=(), rules: Rules | None = None) -> pd.Series:
     """Position among the stocks that pass both filters, best first (1-based). A stock with no close on the ranking's
     session (⏸) takes no place: the record's filters fail it, so the plan, the Screener's buy and keep lines, the stock
-    page and the Watchlist count only what the record can buy (S309 L4)."""
+    page and the Watchlist count only what the record can buy (S309 L4).
+
+    With `held` and `rules`, a holding above its exit average takes its place too, though it could not be bought: the
+    count the record keeps and sells on from the January 2027 book. Without them, the stocks that can be bought."""
     ema = _flag(rank_df.get("Above 50 EMA"), rank_df.index)
+    if rules is not None and rules.exit_ema != BUY_EMA and len(held := set(held)):
+        ema = ema | (_exit_flag(rank_df, rules) & rank_df["Symbol"].isin(held))
     near = _flag(rank_df.get("Near 52W High"), rank_df.index)
     passing = rank_df[ema & near & ~no_close(rank_df)].copy()
     passing["_r"] = pd.to_numeric(passing.get("Rank"), errors="coerce")
@@ -94,7 +154,7 @@ def no_high_reason(short_history, sessions: int | None = None) -> str:
 
 
 def assess(rank_df: pd.DataFrame, symbols: list[str], rules: Rules = Rules(),
-           sessions: dict[str, int] | None = None, day=None) -> pd.DataFrame:
+           sessions: dict[str, int] | None = None, day=None, book=None) -> pd.DataFrame:
     """One row per holding with its room on each rule and a status. `sessions`: closes in each
     stock's 52-week window, to say how far a recent listing is from having a 52W high.
 
@@ -104,10 +164,14 @@ def assess(rank_df: pd.DataFrame, symbols: list[str], rules: Rules = Rules(),
     back with status "unknown": no rule can be checked for them.
 
     A stock with no close on the ranking's session (⏸, `day`) is sold, as the record sells it (S309 L4).
+
+    `symbols` are read as holdings: each counts in the places of rule 1 where the keep rules pass it. `book`: the other
+    stocks held with them, for a caller that asks about one of a book.
     """
     by_sym = rank_df.drop_duplicates("Symbol").set_index("Symbol")
-    qrank = qualified_ranks(rank_df)
-    ema_ok = _flag(by_sym.get("Above 50 EMA"), by_sym.index)
+    qrank = qualified_ranks(rank_df, held={*symbols, *(book or ())}, rules=rules)
+    ema_ok = _exit_flag(by_sym, rules)
+    buy_ok = _flag(by_sym.get("Above 50 EMA"), by_sym.index)
     near_ok = _flag(by_sym.get("Near 52W High"), by_sym.index)
     unpriced = set(by_sym.index[no_close(by_sym).to_numpy()]) if "Data Gap" in by_sym.columns else set()
     rows = []
@@ -116,9 +180,14 @@ def assess(rank_df: pd.DataFrame, symbols: list[str], rules: Rules = Rules(),
             rows.append({"Symbol": sym, "status": UNKNOWN, "why": "not in the ranked universe"})
             continue
         r = by_sym.loc[sym]
-        ema_pct = pd.to_numeric(r.get("% 50 EMA"), errors="coerce")
+        # A holding above the buying rule's average passes the record's filters whatever its exit average says (backtester:
+        # `valid | keep`), so it is sold only below both, and below the exit average alone its line is the 50D EMA.
+        e_ok = bool(ema_ok.get(sym, False))
+        span = BUY_EMA if not e_ok and bool(buy_ok.get(sym, False)) else rules.exit_ema
+        e_ok, line = e_ok or span != rules.exit_ema, f"{span}D EMA"
+        ema_pct = pd.to_numeric(r.get(f"% {span} EMA"), errors="coerce")
         hi_pct = pd.to_numeric(r.get("% High"), errors="coerce")
-        # "% 50 EMA" is price vs EMA in percent (+2.4 = 2.4% above); the fall
+        # "% 50 EMA" (or 200) is price vs EMA in percent (+2.4 = 2.4% above); the fall
         # that reaches the EMA is 1 - EMA/price.
         ema_c = np.nan if pd.isna(ema_pct) else 1 - 1 / (1 + ema_pct / 100)
         # "% High" is price vs the 52-week high in percent (-5 = 5% below);
@@ -126,14 +195,14 @@ def assess(rank_df: pd.DataFrame, symbols: list[str], rules: Rules = Rules(),
         hi_c = np.nan if pd.isna(hi_pct) else 1 - rules.high_pct / (1 + hi_pct / 100)
         q = qrank.get(sym)
         room = None if q is None else rules.buffer_n - int(q)
-        e_ok, n_ok = bool(ema_ok.get(sym, False)), bool(near_ok.get(sym, False))
+        n_ok = bool(near_ok.get(sym, False))
 
         broken, close = [], []
         if sym in unpriced:
             broken.append(no_close_reason(day))
         if not e_ok:
-            broken.append(f"{_fixed(abs(ema_pct))}% below its 50D EMA" if pd.notna(ema_pct)
-                          else "below its 50D EMA")
+            broken.append(f"{_fixed(abs(ema_pct))}% below its {line}" if pd.notna(ema_pct)
+                          else f"below its {line}")
         if not n_ok:
             broken.append(f"more than {(1 - rules.high_pct):.0%} below its 52-week high" if pd.notna(hi_pct)
                           else no_high_reason(r.get("Short History"), (sessions or {}).get(sym)))
@@ -152,7 +221,7 @@ def assess(rank_df: pd.DataFrame, symbols: list[str], rules: Rules = Rules(),
             if pd.notna(ema_c) and ema_c < WATCH_EMA_CUSHION:
                 # The fall that reaches the EMA, the same figure as the cushion
                 # beside it (it read "2.9% above" next to "2.8% cushion"; F8).
-                close.append(f"can fall {_fixed(ema_c * 100)}% before it reaches its 50D EMA")
+                close.append(f"can fall {_fixed(ema_c * 100)}% before it reaches its {line}")
             if pd.notna(hi_c) and hi_c < WATCH_HIGH_CUSHION:
                 # "the −20% line" alone did not say of what (S203 cm.rule.5).
                 close.append(f"can fall {_fixed(hi_c * 100)}% before it reaches the −{(1 - rules.high_pct):.0%} line "
@@ -161,7 +230,7 @@ def assess(rank_df: pd.DataFrame, symbols: list[str], rules: Rules = Rules(),
         rows.append({
             "Symbol": sym, "Industry": r.get("Industry"), "Rank": r.get("Rank"),
             "Qualified rank": q, "Rank room": room,
-            "vs 50 EMA %": ema_pct, "EMA cushion": ema_c, "EMA ok": e_ok,
+            "vs 50 EMA %": pd.to_numeric(r.get("% 50 EMA"), errors="coerce"), "EMA %": ema_pct, "EMA cushion": ema_c, "EMA line": line, "EMA ok": e_ok,
             "vs 52W high %": hi_pct, "High cushion": hi_c, "High ok": n_ok,
             "status": status, "why": why,
         })
@@ -189,7 +258,7 @@ def _rooms(row, rules: Rules) -> list[tuple[float, str, str]]:
     if room is not None and pd.notna(room):
         out.append((float(room) / rules.buffer_n * RANK_SCALE, "rank buffer",
                     f"{int(room)} places"))
-    for col, rule in (("EMA cushion", "50D EMA"),
+    for col, rule in (("EMA cushion", row.get("EMA line") or f"{rules.exit_ema}D EMA"),
                       ("High cushion", f"−{(1 - rules.high_pct):.0%} line")):
         v = row.get(col)
         if v is not None and pd.notna(v):

@@ -2,7 +2,7 @@
 
 Owner, 8 Nov 2026: a signal goes on the Dashboard only if it shows in the
 portfolio's own results, not only in the momentum factor's. This runs the
-record's configuration (track_record.TRACK_RECORD_CONFIG) on NSE's long
+record's configuration (track_record.RECORD_CONFIG) on NSE's long
 adjusted closes over the Nifty 500 as it stood (index_universe), and returns
 each month's return beside the Nifty 500's. It is NOT the Backtest page's
 default run: the record's config keeps the monthly reset until the 30 Nov 2026
@@ -28,7 +28,7 @@ def portfolio_months(close: pd.DataFrame, bench: pd.Series, index_key: str = "ni
     from src.engine import index_universe as iu
     from src.engine.backtester import run_backtest
     from src.engine.model_record import record_sector_history, record_sector_map
-    from src.engine.track_record import TRACK_RECORD_CONFIG as cfg
+    from src.engine.track_record import RECORD_CONFIG as cfg   # each month under the selling rule of its own signal
     from src.engine.track_record import run_backtest_kwargs
 
     membership = iu.index_history(index_key)

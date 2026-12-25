@@ -9,7 +9,8 @@ rebalance then did with it. The scores are the backtester's own
 windows and each date's own list. So a rank here is the rank the book was struck on
 only from the 30 Dec 2026 signal: earlier books were struck on the old month windows
 (TRACK_RECORD_CONFIG["window_rule_from"]), which this does not re-create (at the
-30 Nov 2026 signal 270 of 291 ranks differ, S311, audit U01-05). No page shows these
+30 Nov 2026 signal 270 of 291 ranks differ, S311, audit U01-05). A holding the
+January 2027 rule keeps below its 50D EMA (track_record.live_config) has no rank here: this ranks what could be bought. No page shows these
 ranks; pass `_composite_z_score` its `legacy_start` before one does. Nothing is scored
 on a later date than it is labelled with.
 

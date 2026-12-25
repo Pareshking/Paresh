@@ -141,7 +141,7 @@ def test_a_forward_dated_rule_governs_the_months_whose_signals_the_engine_applie
     engine at signals on or after it. They must agree for every book. A date that is its month's signal session
     always does (S264 D2-002); so does gap_returns_from's 1 Dec 2026, the day after December's signal, which the
     earlier form of this test, asking only for a signal session, could not say."""
-    from src.engine.track_record import FORWARD_DATED_KEYS, TRACK_RECORD_CONFIG as cfg, config_for_month
+    from src.engine.track_record import FORWARD_DATED_KEYS, RECORD_CONFIG as cfg, config_for_month
     signals = _signals()
     assert signals[pd.Period("2026-12")] == pd.Timestamp("2026-11-30")
     assert signals[pd.Period("2027-01")] == pd.Timestamp("2026-12-30")

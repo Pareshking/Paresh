@@ -200,6 +200,7 @@ weights 10/30/30/20/10 · benchmark ^CRSLDX
 hard caps: 5% per stock · 40% per NSE industry (≤ 8 of 20 names), never relaxed
 from the 30 Nov 2026 signal: six-monthly reset (hold_cap 0.15, buy_size 0.05, weight_reset_months [3, 9], hold_cap_from 2026-11-30)
 from the 30 Nov 2026 signal: the day's index members only are scored (members_only_scoring_from 2026-11-30)
+from the 30 Dec 2026 signal: a holding is sold below its 200 EMA or past the top 90 (exit_rule_from 2026-12-30; section 15)
 from the 30 Nov 2026 signal: 30 prints before any EMA is quoted (EMA_MIN_PRINTS 30, ema_warmup_from 2026-11-30)
 from the January 2027 book: the move across a gap in a stock's prices counts in its volatility (gap_returns_from 2026-12-01)
 the 52-week high is measured on the price source's own basis (PriceFrames.high_basis): closes where the feed carries no intraday highs
@@ -639,3 +640,19 @@ reason and writes nothing; the next scheduled run tries again.
 
 **The evidence** (`freeze_bundle` version 4) holds that list as `no_buy_list.json`; the replay reads it from there. No other book's
 bundle has it.
+
+---
+
+## 15. The selling rule from the January 2027 book
+
+Owner, 25 Dec 2026 ("Will follow from Jan 01 onwards"; TODO S329). A holding is sold below its 200D EMA or past the 90th qualified
+(to the December 2026 book: the 50D EMA and the 40th), or more than 20% below its 52-week high. Buying does not change.
+
+| Item | Setting |
+|---|---|
+| Rules | `track_record.live_config(month)`, `live_config_at(check)`; first signal 30 Dec 2026, first book January 2027 |
+| Recorded months | unchanged: the settings are left out of the fingerprint of every month before January 2027 |
+| A holding between its two averages | above the 200D and below the 50D EMA: kept, with a qualified place, though it could not be bought (`exit_watch.qualified_ranks`, `held`). Below the 200D and above the 50D: kept too, because it still passes the buying rule (`run_backtest`, `valid \| keep`); so it was in every test. Below both: sold |
+| Prices of the 200D EMA | the freeze's own (`model_record.record_frame`), on every page and in every live book: on the pages' prices it was up to 3.0 points away on the 750, 4.4 on the 1000 and 7.5 on Ultra Nano (rehearsal, 25 Dec 2026; DATA_FINDINGS F75) |
+| Practice records | unchanged: each keeps the settings it was fixed with. "Loose exits" then records the same rules as the live record, from a month earlier |
+| Evidence | [BACKTEST_RECORD](BACKTEST_RECORD.md) sections 4 and 5: ahead after tax by 3.3 points a year on the Nifty 500 (2010-26) and 1.4 on the 750 (2021-26); not proven by the plan's own line |

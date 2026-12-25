@@ -345,7 +345,7 @@ def test_an_off_run_moves_the_year_and_names_the_constant_or_config_key():
     assert rj.constant('SWITCH_BOOK = pd.Timestamp("2027-01-01")') == "SWITCH_BOOK"
     assert rj.constant('    "window_rule_from": "2026-12-30",') == "window_rule_from"
     assert rj.constant('    "nse_sector_cap_from": "2027-01",') == "nse_sector_cap_from"
-    assert set(rj.CHANGES) == {"s245", "whole_share", "s198e", "s211", "s226"}
+    assert set(rj.CHANGES) == {"s245", "whole_share", "s198e", "s211", "s226", "s329"}
     assert set(rj.REBUILT_BY_NIGHT) <= set(rj.CHANGES)
 
 

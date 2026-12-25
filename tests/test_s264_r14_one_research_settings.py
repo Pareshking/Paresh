@@ -11,7 +11,7 @@ from pathlib import Path
 
 from src.core.config import DEFAULT_SECTOR_CAP, DEFAULT_STOCK_CAP
 from src.engine import backtest_export as bx
-from src.engine.track_record import TRACK_RECORD_CONFIG, run_backtest_kwargs
+from src.engine.track_record import RECORD_CONFIG, run_backtest_kwargs
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -38,7 +38,7 @@ def test_neither_call_types_a_setting():
 
 def test_the_research_settings_are_the_records_with_the_research_caps():
     kw = bx.research_kwargs()
-    rec = run_backtest_kwargs(TRACK_RECORD_CONFIG)
+    rec = run_backtest_kwargs(RECORD_CONFIG)
     assert kw.keys() == rec.keys()
     assert {k: v for k, v in kw.items() if k not in ("stock_cap", "sector_cap")} == {
         k: v for k, v in rec.items() if k not in ("stock_cap", "sector_cap")}

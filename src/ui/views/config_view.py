@@ -28,11 +28,12 @@ from src.engine.extra_universe import (
 )
 from src.engine.systems import inception, retired
 from src.engine.track_record import TRACK_RECORD_CONFIG
+from src.ui.sell_rules import change_sentence
 from src.loaders.nse_long import FIRST_DAY as LONG_FILE_FROM
 from src.loaders.extra_universe_loader import NIFTY_1000_PATH, membership_summary
 from src.loaders.indices_loader import get_sync_metadata, sync_official_nse_indices
 from src.ui.components import freshness_or_unknown, render_data_quality_footer
-from src.ui.widget_state import forget, remember, resolve
+from src.ui.widget_state import put, remember, resolve
 from src.ui import risk_settings
 from src.ui import rule_settings as rs
 from src.ui.theme import render_saas_table
@@ -71,7 +72,7 @@ def _refused_refresh(wait: float) -> None:
 
 
 # The numbers this page's text quotes, each read from its rule (S264 C08-032).
-_CFG = TRACK_RECORD_CONFIG
+_CFG = TRACK_RECORD_CONFIG          # the buying rule's numbers, the same before and after January 2027
 _GAP = f"{1 - float(_CFG['high_pct']):.0%}"                          # the 52-week-high filter's gap, 20%
 _FLOOR = f"₹{_fmt.indian_group(int(FLOOR_RUPEES // CRORE))} Cr"      # the > ₹2,000 Cr list's floor
 DEFAULT_INDICES = ("NIFTY TOTAL MARKET",)                            # the indices ranked until one is chosen
@@ -466,6 +467,11 @@ _WINDOW_HELP = {
 }
 
 
+def _reset_weights() -> None:
+    for _label, key, default in _WINDOWS:
+        put(key, float(default))
+
+
 def _section_momentum_signal() -> None:
     # Resolve once, and hand the SAME numbers to the pill and to the sliders.
     # Reading them separately is what let the two disagree on screen.
@@ -496,15 +502,8 @@ def _section_momentum_signal() -> None:
         + f'</div><div class="cfg-wbar">{segs}</div>'
     )
 
-    if st.button("Reset to defaults (weights only)", key="cfg_w_reset",
-                 help="Puts the five window weights back to the defaults; the indices and other settings stay as they are."):
-        # Write the mirror and DROP the widget's own state, so the sliders read
-        # the restored value on the next run. Writing the widget key instead is
-        # legal only above the widget, and was the shape that crashed the tab.
-        for _label, key, default in _WINDOWS:
-            remember(key, float(default))
-            forget(key)
-        st.rerun()
+    st.button("Reset to defaults (weights only)", key="cfg_w_reset", on_click=_reset_weights,
+              help="Puts the five window weights back to the defaults; the indices and other settings stay as they are.")
 
     wc = st.columns(5, vertical_alignment="top")
     for col, (label, key, _default) in zip(wc, _WINDOWS):
@@ -613,7 +612,7 @@ _RESEARCH_NOTES: list[tuple[str, str, str, str, str]] = [
      "24.4% a year against 18.8%, ahead in both halves; trades 23% of the book a month against 40%; "
      "max drawdown −36.8% against −38.7%; under the six-monthly reset +5.3 pts, and +5.1 to +5.3 pts after tax",
      "Ahead in 21 of 21, median +2.4 pts a year; max drawdown deeper in 11",
-     "Recorded forward as a shadow book from December 2026"),
+     "The live rule from January 2027; recorded as a shadow book from December 2026"),
     ("Skip the latest 5 days", "Leave out the latest sessions: 5",
      "23.1% a year (+4.3 pts), ahead in both halves; 0.5 to 0.7 pts of the gain goes in tax",
      "Ahead in 11 of 21, median +0.1 pts: the gain is the Nifty 500's and Nifty Total Market's at 20 holdings",
@@ -623,7 +622,7 @@ _RESEARCH_NOTES: list[tuple[str, str, str, str, str]] = [
      "Ahead in 21 of 21, median +2.8 pts a year",
      "Recorded forward as a shadow book from December 2026"),
     ("25 or 30 holdings", "Holdings; keep within about 4.5 times them",
-     "Today's rules 20.0% / 20.8% a year at 25 / 30; with loose exits 25.1% / 25.0% (20: 24.4%)",
+     "The rules to December 2026: 20.0% / 20.8% a year at 25 / 30; with loose exits 25.1% / 25.0% (20: 24.4%)",
      "Loose exits ahead at every size",
      "Not adopted. 30 names spread the risk at about the same return"),
     ("No 1-month window", "Momentum score: 1M weight 0 (this also changes your ranks)",
@@ -674,11 +673,11 @@ def _rule_input(col, label: str, key: str, step, *, placeholder: str | None = No
 def _section_rules() -> None:
     now = rs.rules()
     match = next((n for n, vals in rs.PRESETS.items() if {**rs.live(), **vals} == now), None)
-    st.pills("Set every rule to", list(rs.PRESETS), selection_mode="single", key="cfg_r_preset",
+    st.pills("Set every rule to", list(rs.PRESETS), selection_mode="single", key="cfg_r_preset", format_func=rs.set_label,
              on_change=_set_rules,
              help="The live rules, or a shadow book's: the books recorded forward on Portfolio. A shadow is "
                   "recorded on the live universe; here its rules start the Backtest on whichever universe you pick.")
-    kit.caption(f"Now: {match}." if match else "Now: your own rules (" + "; ".join(rs.changed()) + ").")
+    kit.caption(f"Now: {rs.set_label(match)}." if match else "Now: your own rules (" + "; ".join(rs.changed()) + ").")
 
     c1, c2 = st.columns(2)
     _rule_input(c1, "Holdings", "cfg_r_top_n", 1)
@@ -690,7 +689,7 @@ def _section_rules() -> None:
     k.caption("To keep holding (blank = same as buy)")
     _rule_input(b, "Close above its EMA of (sessions)", "cfg_r_ema", 1, help=f"The live rule is {int(_CFG['ema_period'])}.")
     _rule_input(k, "Close above its EMA of (sessions) ", "cfg_r_exit_ema", 1, placeholder="same as buy",
-                help="A holding is sold when its close falls below this average.")
+                help=f"A holding is sold when its close falls below this average. {change_sentence()}")
     _rule_input(b, "Within this % of its 52-week high", "cfg_r_52w", 0.5, help=f"The live rule is {_GAP}.")
     _rule_input(k, "Within this % of its 52-week high ", "cfg_r_exit_52w", 0.5, placeholder="same as buy",
                 help="A holding is sold when its close is further than this below its 52-week high.")
@@ -700,6 +699,11 @@ def _section_rules() -> None:
     _rule_input(st, "All-time-high rule: years of prices on file before it applies", "cfg_r_ath_years", 0.5,
                 help=f"The price history starts in {LONG_FILE_FROM:%b %Y}, so a stock trading before then may have its real "
                      "peak earlier; it is held to the rule only after this many years on file.")
+    no_buy = st.selectbox("Never buy a stock that is in the", list(rs.NO_BUY), format_func=rs.NO_BUY.get, key="cfg_r_no_buy",
+                          index=list(rs.NO_BUY).index(rs.rule("cfg_r_no_buy")),
+                          help="Read on NSE's list of the day. A stock already held may stay when it joins. The live system has no such rule; "
+                               "the practice record “Best mix” leaves out the Nifty 100.")
+    remember("cfg_r_no_buy", no_buy)
     s1, s2 = st.columns([2, 1])
     score = s1.radio("Score each lookback window by", list(rs.SCORES), key="cfg_r_score", horizontal=True,
                      index=list(rs.SCORES).index(rs.rule("cfg_r_score")),
@@ -713,7 +717,7 @@ def _section_rules() -> None:
                 "book and the track record keep the live rules.")
 
     with st.expander("What the backtests found for each rule (28 Nov 2026)", icon=":material/science:"):
-        kit.caption("Nifty 500 as it stood, Jan 2010 to Nov 2026, 20 holdings, the live rules otherwise. Every "
+        kit.caption("Nifty 500 as it stood, Jan 2010 to Nov 2026, 20 holdings, the rules to December 2026 otherwise. Every "
                     "universe and size: the seven Backtest universes at 20, 25 and 30 holdings. Each rule was "
                     "found on this same history, so each figure flatters it; the shadow books test them on months "
                     "to come, and a gain of 2 to 5 pts a year takes 6 years or more of them to tell from luck. "
@@ -792,7 +796,7 @@ def render_config_view(rank_df: pd.DataFrame) -> None:
         ("Universe", f"{SYSTEM_NAMES[SYSTEM_NANO]} list" if st.session_state.get("cfg_system") == SYSTEM_NANO
          else (" + ".join(i.title() for i in indices) or "–") + system_note),
         ("Score weights", "Default" if is_default else "Yours"),
-        ("Backtest rules", "Live" if not rs.changed() else "Yours"),
+        ("Backtest rules", rs.set_label("Live rules").removesuffix(" rules") if not rs.changed() else "Yours"),
         ("Backtest max per stock · per sector", f"{_risk('cfg_stc')}% · {_risk('cfg_sc')}%"),
         ("Backtest liquidity floor", f"₹{_risk('cfg_lfv')} Cr" if _risk("cfg_lf") else "Off"),
     ], lead="In effect")

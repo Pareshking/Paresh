@@ -157,7 +157,7 @@ def _text(s: str) -> str:
 
 def _row(sym, rank, gap="🟢", ema=True, near=True):
     return {"Symbol": sym, "Rank": rank, "Company Name": f"{sym} Limited", "% 50 EMA": 5.0, "% High": -2.0,
-            "Above 50 EMA": ema, "Near 52W High": near, "CMP": 100.0, "Industry": f"I{rank}", "Short History": "No",
+            "Above 50 EMA": ema, "Above 200 EMA": ema, "% 200 EMA": 5.0 if ema else -5.0, "Near 52W High": near, "CMP": 100.0, "Industry": f"I{rank}", "Short History": "No",
             "Data Gap": gap, "1M Return": 0.12, "12M Return": 0.8, "Rank (-3M)": 9}
 
 

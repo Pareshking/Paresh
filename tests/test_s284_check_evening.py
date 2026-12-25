@@ -91,6 +91,16 @@ def test_actions_on_the_check_evening_reads_final():
     assert "Results and corporate actions before the fill" in sec     # the corporate actions stay
 
 
+def test_actions_with_no_trade_on_the_check_evening_still_names_who_ranked_next():
+    """ACTIONS_REQUIREMENTS row 9. "What could still change" gives way to one sentence that evening, so with no buy the names
+    went from the page and CI's check failed on the 30 Dec sandbox (rehearsal, 25 Dec 2026)."""
+    p = _checked_plan(sells=[], buys=[])
+    assert p.next_in_line, "the plan under test has names ranked next"
+    sec = _text("".join(ap.section_buy(p)))
+    assert "Ranked next, not bought" in sec and p.next_in_line[0] in sec
+    assert "Next in line" not in _text("".join(ap.section_buy(_plan(sells=[], buys=[]))))   # before the check it is in "What could still change"
+
+
 def test_actions_no_sells_on_the_check_evening_names_the_check():
     assert "none at the 30 Dec close" in _text("".join(ap.section_sell(_checked_plan(sells=[]))))
     assert "none at today's close" in _text("".join(ap.section_sell(_plan(sells=[]))))

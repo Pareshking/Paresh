@@ -21,7 +21,7 @@ from streamlit.testing.v1 import AppTest
 
 PROBE = """
 import streamlit as st
-from src.ui.widget_state import forget, remember, resolve
+from src.ui.widget_state import remember, resolve
 
 st.text(f"W={resolve('w', 0.10, lo=0.0, hi=1.0)}")
 st.text(f"N={resolve('n', 30, lo=15, hi=50)}")

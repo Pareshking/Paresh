@@ -112,7 +112,7 @@ FRACTION_PERCENT_COLUMNS: frozenset[str] = frozenset({
 SCALED_PERCENT_COLUMNS: frozenset[str] = frozenset({
     # Already multiplied by 100 at source
     "TURNOVER", "TURNOVER %", "COST DRAG %", "WEIGHT %",
-    "% HIGH", "% ATH", "% 50 EMA", "% 20 EMA", "% 52W HIGH",
+    "% HIGH", "% ATH", "% 50 EMA", "% 200 EMA", "% 20 EMA", "% 52W HIGH",
     "PERSISTENCE", "FFILL %",
     "DEL %", "DEL% 20D AVG", "DEL% PREV20D",
     "DAY CHG %", "PRICE_CHG_%", "P&L %", "DAY P&L %", "TARGET WEIGHT %", "WEIGHT DRIFT %",

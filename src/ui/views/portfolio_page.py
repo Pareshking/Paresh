@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import html
 import json
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -35,6 +36,7 @@ from src.ui import formats as _fmt
 from src.ui.formats import tone
 from src.ui import missing_words as mw
 from src.ui.export import csv_bytes
+from src.ui.sell_rules import exit_config, exit_ema
 from src.ui.views.dashboard_home_view import (
     BETA_PLACES,
     END,
@@ -55,7 +57,7 @@ SIZE_INDEX = {"Large": "nifty50", "Mid": "midcap150", "Small": "smallcap250", "M
 YTD_ROWS = (("microcap250", "Nifty Microcap 250"), ("mix", "Mix in the book’s size split"), ("smallcap250", "Nifty Smallcap 250"),
             ("nifty500_mom50", "Nifty500 Momentum 50"), ("midcap150", "Nifty Midcap 150"),
             (bi.TOTAL_MARKET, "Nifty Total Market"), ("nifty50", "Nifty 50"))
-EXIT_NAMES = (("Trend Breakdown", "Trend breakdown", "closed below its 50D EMA"),
+EXIT_NAMES = (("Trend Breakdown", "Trend breakdown", "closed below its {ema}"),
               ("Rank Dropped", "Rank dropped", "fell out of the top {cut}"),
               ("52W", "Off its high", "more than {hc}% below the 52-week high"))
 # The ranges Portfolio's dated bar charts open on (S193 H, docs/PAGE_DESIGN.md 4.1). The months are the book's
@@ -138,7 +140,7 @@ class Page:
 def gather(series, record: dict, ledger: dict, rank_df: pd.DataFrame, system: str, benchmark_close) -> Page:
     from src.engine import market_questions as mq
     from src.engine.model_record import record_cap
-    from src.engine.track_record import TRACK_RECORD_CONFIG
+    from src.ui.sell_rules import config_at_next_check
     from src.ui.views.qualified_view import correlation
 
     meta = (record or {}).get("live_meta") or {}
@@ -152,8 +154,10 @@ def gather(series, record: dict, ledger: dict, rank_df: pd.DataFrame, system: st
     market, mom = idx[bi.TOTAL_MARKET], idx["nifty500_mom50"]
     table = series.table
     syms = table["Symbol"].astype(str).tolist()
-    from src.engine.exit_watch import qualified_ranks
-    _, trails = di.rank_trails(series.prices, syms, now=qualified_ranks(rank_df))   # now: the plan's rank (S154)
+    from src.engine.exit_watch import qualified_ranks, rules_at
+    from src.ui.sell_rules import next_check
+    # now: the plan's rank (S154), counted under the rules the next check applies (S329)
+    _, trails = di.rank_trails(series.prices, syms, now=qualified_ranks(rank_df, held=syms, rules=rules_at(next_check(as_of))))
     industry = rank_df.set_index("Symbol")["Industry"] if "Industry" in rank_df else pd.Series(dtype=str)
     # Against Nifty Total Market (S165); the industry states read the equal-weighted ranked stocks either way.
     leaders = mq.leaders_answer(series.prices, industry, market, None, market_name=mq.MARKET)
@@ -185,7 +189,7 @@ def gather(series, record: dict, ledger: dict, rank_df: pd.DataFrame, system: st
     return Page(as_of=as_of, capital=float(MODEL_BOOK_CAPITAL),
                 value=series.value, holdings=series.holdings, equity=series.equity, market=market, mom=mom,
                 table=table, history=series.history, meta=meta, record=record, ledger=ledger, rank_df=rank_df,
-                prices=series.prices, cfg=dict(TRACK_RECORD_CONFIG), trails=trails, industry_state=state,
+                prices=series.prices, cfg=config_at_next_check(as_of), trails=trails, industry_state=state,
                 sizes=sizes, exposure=exposure, market_weights=mw, indices=idx, systems=systems,
                 correlation=corr, system=system, corr_matrix=corr_m, marks=marks)
 
@@ -494,6 +498,16 @@ def sell_lines(cfg: dict) -> tuple[int, int, float]:
     return int(round((1 - high) * 100)), int(cfg.get("buffer_n", TRACK_RECORD_CONFIG["buffer_n"])), high
 
 
+def exit_words(dates) -> dict[str, str]:
+    """The average and the rank these sales were made under, for the reasons' lines: "50D EMA", or "50D or 200D EMA" once
+    sales of both rules are in the record (S329)."""
+    days = pd.to_datetime(dates.astype(str).str[:11], errors="coerce").dropna()
+    cfgs = [exit_config(d) for d in days] or [exit_config(pd.Timestamp("2026-12-01"))]
+    averages = sorted({exit_ema(c) for c in cfgs})
+    return {"ema": " or ".join(f"{n}D" for n in averages) + " EMA",
+            "cut": " or ".join(str(n) for n in sorted({int(c["buffer_n"]) for c in cfgs}))}
+
+
 def capital_words(capital: float) -> str:
     """The money put in, as the sub-heading says it: ₹1 Cr (S264 C09-010: from MODEL_BOOK_CAPITAL, not typed)."""
     from src.core.config import CRORE
@@ -513,13 +527,14 @@ def holdings_spec(p: Page) -> dict:
     t = p.table
     r = p.rank_df.drop_duplicates("Symbol").set_index("Symbol")
     hc, cut, high = sell_lines(p.cfg)
+    avg = exit_ema(p.cfg)                      # the average the next check sells below (S329)
     word = {"strong": ("Strong", "up"), "turning": ("Turning", "turning"), "weak": ("Weak", "down")}
     # Past a sell rule's line or not: exit_watch's own test on the unrounded figures, as Actions reads it. The
     # figures go to the page unrounded and are rounded there for display only (S264 C09-003: rounded to 1 dp first,
     # 19.96% below the high counted as past −20%, which the engine keeps, and 0.04% below the 50D EMA did not count
     # as below it, which the engine sells).
     from src.engine.exit_watch import Rules, assess
-    ok = assess(p.rank_df, [str(s) for s in t["Symbol"]], Rules(buffer_n=cut, high_pct=high))
+    ok = assess(p.rank_df, [str(s) for s in t["Symbol"]], Rules(buffer_n=cut, high_pct=high, exit_ema=avg))
     ok = ok.set_index("Symbol") if len(ok) else pd.DataFrame(columns=["EMA ok", "High ok"])
     ema_ok, high_ok = ok.get("EMA ok", pd.Series(dtype=object)), ok.get("High ok", pd.Series(dtype=object))
     # A holding with no close on the page's day is priced at its last one (backtester._fill_price): ⏸ and its date
@@ -531,13 +546,14 @@ def holdings_spec(p: Page) -> dict:
     # rule: its trail is blank, as on the Dashboard, not "Out" (which says it fails the filters), and it is not
     # counted past the rank line. The record sells it for the list, not the rank.
     listed = set(r.index.astype(str))
+    ema_col = f"% {avg} EMA"
     rows = []
     for _, h in t.iterrows():
         s = str(h["Symbol"])
         ind = str(h.get("Sector / Industry") or "–")
         st_, tn = word.get(p.industry_state.get(ind, ""), ("", ""))
         tr = p.trails.get(s, [None, None, None])
-        ema = pd.to_numeric(r["% 50 EMA"].get(s) if "% 50 EMA" in r else np.nan, errors="coerce")
+        ema = pd.to_numeric(r[ema_col].get(s) if ema_col in r else np.nan, errors="coerce")
         hi = pd.to_numeric(r["% High"].get(s) if "% High" in r else np.nan, errors="coerce")
         co = str(h.get("Company") or s)
         rows.append({"s": s, "co": co, "co_short": co.removesuffix(" Ltd.").removesuffix(" Limited").removesuffix(" Ltd"),
@@ -587,10 +603,10 @@ def holdings_spec(p: Page) -> dict:
     # Labels from here, not the kit, so the page's words are in the page (and in the CI check without a browser).
     cols = [["s", "Stock", 0], ["ind", "Sector · size", 0], ["since", "Entry date", 0], ["q", "Qty", 1], ["ep", "Entry price", 1],
             ["px", "Price", 1], ["val", "Value", 1], ["w", "Weight", 1], ["dayp", "Today", 1], ["pnl", f"P&L from {fill_s}" if fill_s else "P&L from the fill", 1],
-            ["ret", "Since entry", 1], ["ema", "vs 50D EMA", 1], ["hi", "From 52W high", 1], ["rn", "Rank 3M · 1M · now", 0]]
+            ["ret", "Since entry", 1], ["ema", f"vs {avg}D EMA", 1], ["hi", "From 52W high", 1], ["rn", "Rank 3M · 1M · now", 0]]
     text = {"holdings": holdings_count(rows), "before": "before costs", "below": "below", "past_high": f"past −{hc}%",
             "past_rank": f"past #{cut}", "left": "Left", "left_n": "left the list"}
-    return {"rows": rows, "foot": foot, "high_cut": hc, "watch_cut": HIGH_WATCH_PCT, "rank_cut": cut, "fill": fill_s,
+    return {"rows": rows, "foot": foot, "high_cut": hc, "watch_cut": HIGH_WATCH_PCT, "rank_cut": cut, "ema": avg, "fill": fill_s,
             "cols": cols, "text": text}
 
 
@@ -624,7 +640,7 @@ def rules_checked(as_of) -> tuple[str, str]:
 
 def section_book(p: Page) -> list:
     spec = holdings_spec(p)
-    hc, cut = spec["high_cut"], spec["rank_cut"]
+    hc, cut, avg = spec["high_cut"], spec["rank_cut"], spec["ema"]
     # The sessions the ranks are read on (20 Oct 2026 was a holiday: the rank is the 19 Oct one), as
     # Actions and the Dashboard print them (S193 A4).
     px = p.prices.index if len(p.prices.index) else pd.DatetimeIndex([p.as_of])
@@ -635,11 +651,11 @@ def section_book(p: Page) -> list:
     note = (f"Entry price and since entry are from the day the stock was first bought. P&L in rupees starts at {fill}, "
             "where today’s share counts were set. The record keeps returns and weights, not costs, so rupee figures are a "
             f"mark. Holdings {_fmt.inr(p.holdings)} + {_fmt.inr(p.value - p.holdings)} not invested = portfolio value {_fmt.inr(p.value)}. "
-            f"Sell rules, {when}: below its 50D EMA (trend breakdown), more than {hc}% below its 52-week high, "
+            f"Sell rules, {when}: below its {avg}D EMA (trend breakdown), more than {hc}% below its 52-week high, "
             f"or out of the top {cut} by rank. Rank: where today’s rule puts the stock on {', '.join(dshort(d) for d in dates)} "
-            "among the stocks that pass its filters; “Out” means it does not pass them."
+            "among the stocks that pass its filters (today also the holdings the sell rules keep); “Out” means it does not pass them."
             + (" “Left”: the stock has left the system’s list, so the ranking no longer measures it (no rank, and “–” "
-               "under vs 50D EMA and From 52W high); the record sells it at the rebalance."
+               f"under vs {avg}D EMA and From 52W high); the record sells it at the rebalance."
                if any(x["off"] for x in spec["rows"]) else "")
             + " The plan for the next rebalance is on Actions.")
     return pf_sec([pf_head("pf-book", "Current book", f"{spec['text']['holdings']} · tap a column to sort · red: past a sell "
@@ -1192,11 +1208,11 @@ def trade_stats(p: Page) -> dict:
         v = k.get(key)
         return None if v is None else float(v) * 100
     exits = []
-    hc, cut, _ = sell_lines(p.cfg)
+    hc, _, _ = sell_lines(p.cfg)
     for key, name, sub in EXIT_NAMES:
         g = closed[closed["Reason for Exit"].astype(str).str.contains(key, case=False)]
         if len(g):
-            exits.append((name, sub.format(cut=cut, hc=hc), len(g), float(g.r.mean()), float(g.r.median())))
+            exits.append((name, sub.format(hc=hc, **exit_words(g["Exit Date"])), len(g), float(g.r.mean()), float(g.r.median())))
     tb = p.history.get("tradebook")
     bought = []
     if isinstance(tb, pd.DataFrame) and len(tb):
@@ -1295,7 +1311,7 @@ def history_spec(trades: pd.DataFrame, tb: pd.DataFrame | None, rebal: list) -> 
              # None, not int(NaN), which stopped the Trade history and the Systems section (S310 F16).
              None if pd.isna(r["Exit rank"]) else int(r["Exit rank"]), num(r["Return %"]),
              None if pd.isna(r["Days held"]) else int(r["Days held"]),
-             str(r["Exit rule"]).replace(" (< 50 EMA)", ""), r["Status"]] for _, r in trades.iterrows()]
+             re.sub(r" \(< \d+ EMA\)", "", str(r["Exit rule"])), r["Status"]] for _, r in trades.iterrows()]
     lines = []
     if isinstance(tb, pd.DataFrame) and len(tb):
         for _, r in tb.iloc[::-1].iterrows():

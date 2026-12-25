@@ -142,7 +142,7 @@ def test_off_list_sells_read_the_list_on_the_member_day(monkeypatch):
 
 
 def _row(sym, rank, ind="Banks"):
-    return {"Symbol": sym, "Rank": rank, "% 50 EMA": 5.0, "% High": -2.0, "Above 50 EMA": True, "Near 52W High": True,
+    return {"Symbol": sym, "Rank": rank, "% 50 EMA": 5.0, "% High": -2.0, "Above 50 EMA": True, "% 200 EMA": 9.0, "Above 200 EMA": True, "Near 52W High": True,
             "CMP": 100.0, "Industry": ind, "Short History": "No", "Data Gap": ""}
 
 
@@ -250,7 +250,7 @@ def test_combined_in_december_keeps_a_holding_past_a_sell_rule_in_hold():
     # unchanged" (live 16 Dec: ABDL, SPECTRUM, RAYMOND, SSWL). The page now says the record ends 31 Dec.
     from src.engine.exit_watch import SELL
     from src.ui.views import actions_page as ap
-    rank_df = pd.DataFrame([_row("H1", 1), {**_row("PAST", 2), "% 50 EMA": -3.0, "Above 50 EMA": False}])
+    rank_df = pd.DataFrame([_row("H1", 1), {**_row("PAST", 2), "% 50 EMA": -3.0, "Above 50 EMA": False, "% 200 EMA": -3.0, "Above 200 EMA": False}])
     p = _actions_plan(sells=[], buys=[], holds=["H1", "PAST"], off_list={}, rank_df=rank_df,
                       ended=systems.no_rebalance_line(SYSTEM_COMBINED, CHECK_DEC), qrank=qualified_ranks(rank_df),
                       assess=assess(rank_df, ["H1", "PAST"], Rules()), weights=pd.Series({"H1": 0.5, "PAST": 0.5}))

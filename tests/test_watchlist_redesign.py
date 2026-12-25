@@ -10,7 +10,8 @@ import pandas as pd
 import pytest
 
 from src.engine.actions import plan_rebalance
-from src.engine.track_record import TRACK_RECORD_CONFIG
+from src.engine.track_record import TRACK_RECORD_CONFIG, live_config_at
+from src.ui.sell_rules import exit_ema, next_check
 from src.ui import screener_table
 from src.ui import watchlist_lines as wl
 from src.ui.views.ranking_view import with_book_columns
@@ -31,7 +32,8 @@ def _ranking(n: int = 9, fail=(3, 7)) -> pd.DataFrame:
     """Ranks 1..n; the ranks in `fail` fail the 50D EMA filter."""
     return pd.DataFrame({
         "Rank": range(1, n + 1), "Symbol": [f"S{i}" for i in range(1, n + 1)],
-        "Above 50 EMA": [i not in fail for i in range(1, n + 1)], "Near 52W High": True,
+        "Above 50 EMA": [i not in fail for i in range(1, n + 1)],
+        "Above 200 EMA": [i not in fail for i in range(1, n + 1)], "Near 52W High": True,
         "Industry": [f"I{i}" for i in range(1, n + 1)], "Company Name": [f"Company {i} Limited" for i in range(1, n + 1)],
     })
 
@@ -59,7 +61,8 @@ def test_rows_are_grouped_by_the_books_lines_in_rank_order():
 
 def test_the_lines_are_the_records_own():
     ln = wl.lines()
-    assert (ln.buy, ln.keep) == (TRACK_RECORD_CONFIG["top_n"], TRACK_RECORD_CONFIG["buffer_n"])
+    live = live_config_at(next_check())     # the rules the next check applies (S329)
+    assert (ln.buy, ln.keep, ln.exit_ema) == (live["top_n"], live["buffer_n"], exit_ema(live))
     assert ln.high_gap == round((1 - TRACK_RECORD_CONFIG["high_pct"]) * 100)
     assert wl.group_heading(wl.KEEP, ln)[0] == f"{ln.buy + 1}st to {ln.keep}th qualified"
 
@@ -180,11 +183,12 @@ def test_the_screeners_views_draw_no_watchlist_parts():
         assert 'class="gh"' not in table and "c-plan" not in table and "pnote" not in table
         assert "grouped" not in table.split("<tbody>")[0]
         assert "tr:not(.gh)" not in doc           # the phone's column rule is the Screener's own
-    # The 20th and 40th still carry the Screener's line names in rank order.
-    big = with_book_columns(_ranking(45, fail=()), [])
+    # The 20th and the last place kept still carry the Screener's line names in rank order.
+    keep = screener_table.keep_cut()
+    big = with_book_columns(_ranking(keep + 5, fail=()), [])
     doc = screener_table.table_html(big, None, "Core")
     assert "The book buys to here: the 20th qualified" in doc
-    assert "A holding is kept to here: the 40th qualified" in doc
+    assert f"A holding is kept to here: the {keep}th qualified" in doc
 
 
 def test_the_systems_own_index_tags_are_named():

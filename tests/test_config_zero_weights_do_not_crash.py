@@ -71,6 +71,8 @@ def test_the_reset_button_restores_the_documented_defaults(offline_market_data):
     at = open_config(dict.fromkeys(WEIGHT_KEYS, 0.0))
     at.button(key="cfg_w_reset").click().run()
     assert weights_shown(at) == list(DEFAULT_LOOKBACK_WEIGHTS), f"reset left the panel at {sliders(at)}"
+    # The browser keeps a slider where it was unless the message says to move it (widget_state.put).
+    assert all(at.slider(key=k).proto.set_value for k in WEIGHT_KEYS)
     assert not at.exception, [e.value[:200] for e in at.exception]
 
 

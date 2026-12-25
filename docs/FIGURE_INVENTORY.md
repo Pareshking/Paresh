@@ -18,7 +18,7 @@ Rule (S148, S154 (c)): an index figure ends on the page's session or reads "—"
 | Volatility, a year; beta | Dashboard, Portfolio | `portfolio_report.risk(equity, market)` | book series against Nifty Total Market | `tests/test_same_label_same_value.py` |
 | Weight now, by holding, industry and size | Dashboard, Portfolio, Actions ("Now") | Portfolio's holdings table `Weight %` (value over the book's value today) | `book_series.table` | `tests/test_same_label_same_value.py` (sources); 21 Nov: Healthcare 29.4% on all three |
 | Rank: 3M · 1M · now | Dashboard, Portfolio, Actions | `dashboard_insights.rank_trails(..., now=qualified_ranks(rank_df))` | rank_history snapshots; today from the published ranking | `tests/test_same_label_same_value.py` |
-| Distance from the 50D EMA and from the 52W high | Portfolio, Actions, Dashboard (rule text) | ranking columns `% 50 EMA`, `% High` (`exit_watch.assess`) | the published ranking | `tests/test_same_label_same_value.py` |
+| Distance from the 50D EMA and from the 52W high | Portfolio, Actions, Dashboard (rule text) | ranking columns `% 50 EMA`, `% High`; the 200D EMA a holding is kept above: `% 200 EMA`, added at page load on the record's prices (`exit_watch.with_exit_average`, `model_record.record_frame`) (`exit_watch.assess`) | the published ranking | `tests/test_same_label_same_value.py` |
 | Return since entry | Portfolio, Actions | entry price and today's price (`build_portfolio_tracker`; the record's `Return %`) | same daily prices | 21 Nov check: all 20 holdings agree |
 | Sells, buys, holds, next in line, target weights | Dashboard, Actions | `ui.model_plan.model_plan` | the published ranking, the book with its fill date | `tests/test_model_plan_one_source.py` |
 | Next rebalance, sessions away, fill day | Dashboard, Actions | `actions_view.next_rebalance`, `datasets.sessions_between` (S264 C08-015) | NSE's published holidays | `tests/test_exit_watch.py` and the Actions tests |
@@ -104,7 +104,7 @@ names saved, so every column is the Screener's; its plan lines are `ui.model_pla
 | Rank, rank 1M and 3M ago, returns, filters, Sharpe, falls | `rank_df` columns | the published ranking | stock page, Sectors, Watchlist | the same columns |
 | Qualified #, qualified 3M and 1M ago, Held | `with_book_columns` (`qualified_ranks`, `qualified_trail`, the record's book) | ranking, deep closes | stock page, Watchlist, Sectors, Actions, Dashboard | `tests/test_qualified_place_same_everywhere.py`, `test_the_qualified_count_and_place...` |
 | "Pass both filters" count | `to_bool_mask` on the two filter columns (`ranking_view.py:390`) | ranking | stock page "of N" | `test_the_qualified_count_and_place...` |
-| "The book buys the top 20 qualified and keeps a holding while it is in the top 40"; "within 20% of the 52W high" | typed in `ranking_view.screener_lede`, `_KEY_HTML` | text | Watchlist, stock page (`watchlist_lines.lines()`), Guide, Backtest | `test_the_rule_numbers_are_the_track_records_on_every_page` |
+| "The book buys the top 20 qualified and keeps a holding while it is in the top 90" (40 to December 2026); "within 20% of the 52W high" | typed in `ranking_view.screener_lede`, `_KEY_HTML` | text | Watchlist, stock page (`watchlist_lines.lines()`), Guide, Backtest | `test_the_rule_numbers_are_the_track_records_on_every_page` |
 
 ### Guide, Configuration and Backtest
 

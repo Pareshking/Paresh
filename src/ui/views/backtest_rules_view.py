@@ -19,12 +19,10 @@ import pandas as pd
 import streamlit as st
 
 from src.core.config import RISK_FREE_RATE
-from src.core.disk_memo import value_fingerprint
 from src.engine import backtest_page as bp
 from src.engine import backtest_rules as br
 from src.engine import rebalance_calendar
 from src.engine.backtester import IndexListMissing
-from src.engine.index_universe import INDICES, index_history
 from src.ui import formats as _fmt
 from src.ui import page_kit as kit
 from src.ui.views import backtest_view as bv
@@ -313,8 +311,6 @@ def section_days(f: dict) -> list:
 
 CAUTION = ("A rule found on this same history looks better here than it will be: it was picked because these years suited it. Only the "
            "months after a rule was fixed test it, and those are on Portfolio.")
-# A rule the page has no setting for, in words.
-_EXTRA_WORDS = {"no_buy_index": lambda v: f"nothing bought from the {INDICES.get(v, v)}"}
 
 
 def _same_rule(a: dict, b: dict) -> bool:
@@ -346,7 +342,7 @@ def differs(s: dict, book: br.Book, h: dict) -> str:
     """What the other rule does that this run does not, in the words of the "What was tested" line."""
     mine = set(bv.tested_items(s, h))
     out = [t for t in bv.tested_items(with_book(s, book), h) if t not in mine]
-    out += [_EXTRA_WORDS[k](v) if k in _EXTRA_WORDS else f"{k} {v}" for k, v in book.extra.items()]
+    out += [f"{k} {v}" for k, v in book.extra.items()]   # a rule the page has no setting for
     return " · ".join(out)
 
 
@@ -438,13 +434,9 @@ def compare(s: dict, stock_cap: float, sector_cap: float, mine: dict, bm: str) -
     h = bv._history_inputs(None, s["history"], bounds) if bounds else None
     if h is None:
         return
-    extra, extra_key = dict(book.extra), ""
-    if "no_buy_index" in extra:
-        extra["_no_buy_list"] = index_history(extra["no_buy_index"])
-        extra_key = value_fingerprint(extra["_no_buy_list"])[:16]
     bench = bv.fetch_benchmark_history(period="max", symbol=bv.BENCHMARK_SYMBOL)
     try:
-        res = bv._run(with_book(s, book), h, bench, stock_cap, sector_cap, extra=extra, extra_key=extra_key)
+        res = bv._run(with_book(s, book), h, bench, stock_cap, sector_cap, extra=dict(book.extra))
     except IndexListMissing as exc:         # the list its rule reads does not cover the window: said, not skipped
         from src.core.logger import logger
         logger.warning("Backtest: %s not compared (%s)", book.name, exc)

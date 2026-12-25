@@ -165,7 +165,7 @@ def test_guide_states_the_engines_sector_slots(monkeypatch):
 
     # 20 names at a 4% stock cap: each targets 4%, so 40% holds 10 of one sector, not int(0.40 * 20) = 8.
     cfg = dict(TRACK_RECORD_CONFIG, stock_cap=0.04)
-    monkeypatch.setattr(guide_view, "TRACK_RECORD_CONFIG", cfg)
+    monkeypatch.setattr(guide_view, "config_at_next_check", lambda: cfg)
     assert sector_slots(cfg["top_n"], cfg["stock_cap"], cfg["sector_cap"]) == 10
     assert "at most 10 from one sector" in guide_view._body()
 

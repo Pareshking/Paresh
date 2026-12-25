@@ -37,9 +37,11 @@ from src.engine import compute_gate
 from src.engine import rebalance_calendar
 from src.engine import portfolio_report as pr
 from src.engine.backtest_export import RunSpec, export_zip, rules_table, trades_file
-from src.engine.backtester import ATH_MIN_YEARS_RANGE, SESSIONS_PER_MONTH, index_risk, run_backtest
+from src.engine.backtester import ATH_MIN_YEARS_RANGE, SESSIONS_PER_MONTH, IndexListMissing, index_risk, run_backtest
+from src.engine.index_universe import INDICES, index_history
 from src.engine.pipeline import price_fingerprint
-from src.engine.track_record import SHADOWS, TRACK_RECORD_CONFIG
+from src.engine.track_record import LATER_FROM, SHADOWS, TRACK_RECORD_CONFIG, live_config_at
+from src.ui.sell_rules import change_sentence, exit_ema
 from src.loaders.nse_long import FIRST_DAY as LONG_FILE_FROM
 from src.loaders.price_loader import fetch_benchmark_history
 from src.ui import page_kit as kit
@@ -87,6 +89,7 @@ def engine_kwargs(s: dict) -> dict:
                 ath_pct=s["ath_pct"], ath_min_years=s["ath_min_years"], exit_ema_period=s["exit_ema_period"],
                 exit_high_pct=s["exit_high_pct"], exit_ath_pct=s["exit_ath_pct"],
                 score_skip=int(s.get("score_skip") or 0),
+                **({"no_buy_index": s["no_buy_index"]} if s.get("no_buy_index") else {}),   # its list: _run
                 # The record's fill day applied throughout, as the reset is (S245, owner 1 Dec 2026).
                 fill_rule_from=rebalance_calendar.THROUGHOUT,
                 # Scored among the day's members at every signal, not from the record's 30 Nov 2026: before it the
@@ -427,7 +430,7 @@ def _settings_form(weights: tuple[float, ...], liquidity_floor_cr: float, bounds
                 "Close above its EMA of (sessions) ", min_value=2, max_value=400, value=r["cfg_r_exit_ema"],
                 step=1, key="bt_exit_ema", placeholder="same as buy",
                 help="The exit average: a holding is sold when its close falls below this average. Blank = the "
-                     "buy rule's average (the live system).")
+                     f"buy rule's average. {change_sentence()}")
             off_52w = b_col.number_input(
                 "Within this % of its 52-week high", min_value=lo, max_value=hi, value=float(r["cfg_r_52w"]),
                 step=0.5, key="bt_52w_off", help=f"The live system uses {_GAP}.")
@@ -449,6 +452,12 @@ def _settings_form(weights: tuple[float, ...], liquidity_floor_cr: float, bounds
                 help=f"The price history starts in {LONG_FILE_FROM:%b %Y}, so a stock trading before then may have its real "
                      "peak earlier. Such a stock is held to the all-time-high rule only after this many years "
                      "of prices on file; a stock that listed later is held to it from the first day.")
+
+            no_buy = st.selectbox(
+                "Never buy a stock that is in the", list(rule_settings.NO_BUY), format_func=rule_settings.NO_BUY.get,
+                index=list(rule_settings.NO_BUY).index(r["cfg_r_no_buy"]), key="bt_no_buy",
+                help="Read on NSE's list of the day. A stock already held may stay when it joins. The live system has no such "
+                     "rule; the practice record “Best mix” leaves out the Nifty 100.")
 
             st.markdown("**Score** · how stocks are ranked")
             sc1, sc2 = st.columns([2, 1])
@@ -485,7 +494,7 @@ def _settings_form(weights: tuple[float, ...], liquidity_floor_cr: float, bounds
         "exit_ema_period": None if exit_ema is None else int(exit_ema),
         "exit_high_pct": frac(exit_52w), "exit_ath_pct": frac(exit_ath),
         "ath_min_years": float(ath_years),
-        "score_method": score, "weights": active, "rule": rule, "score_skip": int(skip),
+        "score_method": score, "weights": active, "rule": rule, "score_skip": int(skip), "no_buy_index": no_buy or None,
         "hold_cap": float(hold_cap) / 100.0,
     }
 
@@ -500,7 +509,7 @@ def is_default(s: dict, h: dict, stock_cap: float, sector_cap: float) -> bool:
             and s["cost_bps"] == cfg["cost_bps"] and s["ema_period"] == cfg["ema_period"]
             and abs((s["high_pct"] or 0) - cfg["high_pct"]) < 1e-9 and s["ath_pct"] is None
             and s["exit_ema_period"] is None and s["exit_high_pct"] is None and s["exit_ath_pct"] is None
-            and s["score_method"] == rule_settings.RULES["cfg_r_score"][0] and not s.get("score_skip")
+            and s["score_method"] == rule_settings.RULES["cfg_r_score"][0] and not s.get("score_skip") and not s.get("no_buy_index")
             and (s.get("hold_cap") is None or abs(s["hold_cap"] - cfg["hold_cap"]) < 1e-9)
             and np.allclose(s["weights"], cfg["config_weights"])
             and abs(stock_cap - cfg["stock_cap"]) < 1e-9 and abs(sector_cap - cfg["sector_cap"]) < 1e-9)
@@ -523,6 +532,8 @@ def tested_items(s: dict, h: dict) -> list[str]:
     if s["ath_pct"] is not None or s["exit_ath_pct"] is not None:
         items.append(f"all-time high: the highest close since {h['close'].index[0]:%b %Y}, applied after "
                      f"{s['ath_min_years']:g} years on file")
+    if s.get("no_buy_index"):
+        items.append(f"nothing bought from the {INDICES[s['no_buy_index']]}")
     if s["exit_ema_period"] is not None:
         items.append(f"sell below its {s['exit_ema_period']}D EMA")
     if s["exit_high_pct"] is not None:
@@ -569,7 +580,18 @@ def cost_words(cost_bps: float) -> str:
 def tested_line(s: dict, h: dict) -> str:
     """The one line first on the page: what this run tested, "Change the test" right under it."""
     return ('<div class="bt-tested" aria-label="What was tested"><span><b>What was tested</b> '
-            + e(" · ".join(tested_items(s, h))) + "</span></div>")
+            + e(" · ".join(tested_items(s, h))) + "</span></div>" + (f'<p class="dh-note">{e(note)}</p>' if (note := live_rule_note(s)) else ""))
+
+
+def live_rule_note(s: dict) -> str:
+    """From the 30 Dec 2026 check the record sells by another rule than the one this page opens on (S329): said under the
+    settings while the run sells by the old one, so its figures are not read as the live rule's."""
+    now, old = live_config_at(ist_now().date()), TRACK_RECORD_CONFIG
+    sells = (int(s["exit_ema_period"] or s["ema_period"]), int(s["buffer_n"]))
+    if (exit_ema(now), int(now["buffer_n"])) == (exit_ema(old), int(old["buffer_n"])) or sells != (exit_ema(old), int(old["buffer_n"])):
+        return ""
+    return (f"This run sells by the rule to {LATER_FROM - 1:%B %Y}. The live rule since the {LATER_FROM:%B %Y} book sells below the "
+            f"{exit_ema(now)}D EMA or past rank {int(now['buffer_n'])}: “Sell later” in section 10 sets it beside this run.")
 
 
 def _against(b, name: str = "Nifty 500") -> str:
@@ -603,7 +625,7 @@ def head(f: dict) -> list:
         title = (e(f"Over {sm.months} months, this rule ")
                  + kit.verdict(f"{verb} {_pc(None if sm.total is None else abs(sm.total))}", ahead)
                  + e(_against(sm.bench_total, _bm(f)) + "."))
-    lede = (f"{'The record’s rules' if f['default'] else 'These rules'} replayed on the {h['name']} as it stood each "
+    lede = (f"{f'The record’s rules to {LATER_FROM - 1:%B %Y},' if f['default'] else 'These rules'} replayed on the {h['name']} as it stood each "
             f"month, {_d(sm.first)} to {_d(sm.last)}, on NSE’s closes, after {f['s']['cost_bps']:g} bps a round trip. "
             "Price returns on both sides. A replay of the past, not a forecast.")
     out = [f'<div class="dh-sec"><p class="dh-kick">Backtest</p><h1 id="s-top" class="dh-h1">{title}</h1>'
@@ -1421,10 +1443,14 @@ def _snapshot_key(s: dict, h: dict, bench: pd.Series, stock_cap: float, sector_c
     return snapshot.key(s, inputs, (stock_cap, sector_cap), bench, _store(), ref)
 
 
-def _run(s: dict, h: dict, bench: pd.Series, stock_cap: float, sector_cap: float, *, extra: dict | None = None,
-         extra_key: str = "") -> dict | None:
-    """`extra`: run_backtest keywords another book's rule needs and the page has no setting for (section 10);
-    `extra_key` fingerprints the data among them, which the cache does not hash."""
+def _run(s: dict, h: dict, bench: pd.Series, stock_cap: float, sector_cap: float, *, extra: dict | None = None) -> dict | None:
+    """`extra`: run_backtest keywords another book's rule needs and the page has no setting for (section 10). Raises
+    IndexListMissing when the list a stock is not bought from does not reach a review in the window."""
+    extra, extra_key = dict(extra or {}), ""
+    if s.get("no_buy_index"):
+        # Passed as _no_buy_list, which the cache does not hash: its fingerprint goes in the key.
+        extra["_no_buy_list"] = index_history(s["no_buy_index"])
+        extra_key = snapshot.fingerprint(extra["_no_buy_list"])[:16]
     # Computed once with the frame in its cached loader (S208), not on every rerun.
     ph = h.get("close_fingerprint") or price_fingerprint(h["close"])
     if h["traded_value"] is not None:
@@ -1449,7 +1475,7 @@ def _run(s: dict, h: dict, bench: pd.Series, stock_cap: float, sector_cap: float
             sector_map=h["sector_map"], sector_before=h.get("sector_before"),
             _membership=h["membership"], backtest_months=h["months"],
             stateful_history=True, history_start=h["start"].start_time, _actions=[],
-            liquidity_floor_cr=h["floor"], _traded_value=h["traded_value"], **engine_kwargs(s), **(extra or {}))
+            liquidity_floor_cr=h["floor"], _traded_value=h["traded_value"], **engine_kwargs(s), **extra)
     queued.empty()
     return res
 
@@ -1470,7 +1496,7 @@ def _export(res: dict, s: dict, h: dict, stock_cap: float, sector_cap: float) ->
         has_industry_map=bool(h["sector_map"]), stats=res.get("stats") or {}, ema_period=s["ema_period"],
         high_pct=s["high_pct"], ath_pct=s["ath_pct"], ath_min_years=s["ath_min_years"], score_method=s["score_method"],
         exit_ema_period=s["exit_ema_period"], exit_high_pct=s["exit_high_pct"], exit_ath_pct=s["exit_ath_pct"],
-        score_skip=int(s.get("score_skip") or 0),
+        score_skip=int(s.get("score_skip") or 0), no_buy_name=INDICES.get(s.get("no_buy_index"), ""),
         hold_cap=rule_kw.get("hold_cap"), buy_size=rule_kw.get("buy_size"),
         weight_reset_months=tuple(rule_kw.get("weight_reset_months") or ()),
         fill_rule_from=rebalance_calendar.THROUGHOUT,
@@ -1567,7 +1593,14 @@ def render_backtest_view(rank_df: pd.DataFrame, stock_cap: float, sector_cap: fl
             _metrics.note("backtest_snapshot", "hit")
             mark("drawn")
             return
-    res = _run(s, h, bench, stock_cap, sector_cap)
+    try:
+        res = _run(s, h, bench, stock_cap, sector_cap)
+    except IndexListMissing as exc:         # as section 10 says it: never a run that skipped the rule
+        from src.core.logger import logger
+        logger.warning("Backtest: not run (%s)", exc)
+        kit.note(f"NSE's {INDICES[s['no_buy_index']]} list does not cover this window.",
+                 "Pick a later start, or take “Never buy” off above.", kind="warning")
+        return
     mark("run")
     if res is None:
         kit.note("Not enough price history for this window.", "The rules need 12 months of prices before the first "
@@ -1576,6 +1609,10 @@ def render_backtest_view(rank_df: pd.DataFrame, stock_cap: float, sector_cap: fl
     eq = pd.Series(res.get("equity_curve")).dropna()
     if eq.empty or len(eq) < 2:
         kit.empty("No completed month in this window yet.")
+        return
+    if s.get("no_buy_index") and res["tradebook"].empty:
+        kit.note("Nothing could be bought.", f"Every stock in this universe is on NSE's {INDICES[s['no_buy_index']]} list, which the rules "
+                 "above never buy from. Pick a wider universe, or take “Never buy” off.", kind="warning")
         return
     f, spec = _derived(_derived_key(s, h, bench, stock_cap, sector_cap, default), res, s, h, bench, default)
     mark("derived")

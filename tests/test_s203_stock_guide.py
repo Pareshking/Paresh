@@ -468,7 +468,7 @@ def test_gd_step_3(monkeypatch, high_pct, gap):
 def test_gd_step_4(monkeypatch):
     t = _clean(_guide(), signs=False)
     assert ("Book. The top 20 stocks that pass both filters, at most 8 from one sector. A holding stays while it "
-            "ranks within the top 40 and passes both filters. From the 30 Nov 2026 rebalance every holding goes back "
+            "ranks within the top 90, closes above its 200D EMA and is within 20% of its 52-week high. From the 30 Nov 2026 rebalance every holding goes back "
             "to 5% twice a year (March and September); in between, winners run (see Weighting).") in t
     monkeypatch.setitem(TRACK_RECORD_CONFIG, "hold_cap_from", "2027-01-29")
     monkeypatch.setitem(TRACK_RECORD_CONFIG, "buy_size", 0.04)
@@ -549,7 +549,7 @@ def test_gd_keep():
     assert "After the month's second-last close, open Actions: it lists what to sell and what to buy." in t
     assert "Place the orders on the month's last session." in t   # S245
     assert ("Why is a stock ranked 14th not in the book? Either it fails a filter (the rank counts every stock; the "
-            "book takes only those passing both), or the book is full of holdings still inside the buffer of 40.") in t
+            "book takes only those passing both), or the book is full of holdings still inside the buffer of 90.") in t
     assert "60 bps" not in t or "at 60 and 100 bps every week (section 4)" in t
     for banned in ("12-month", "one year", "1-year"):
         assert banned not in t.lower()

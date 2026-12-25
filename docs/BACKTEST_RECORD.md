@@ -22,7 +22,7 @@ Five books through the same tests. All: 20 stocks at 5%, at most 8 from one indu
 | **Best mix, no Nifty 100** | **3-6-9: 25/50/25** | 200-day | 90 | **Nifty 100 stocks** | dropped on 25 Dec for the row above |
 | Best mix of 24 Dec | 3-6-9: 25/50/25 | 200-day | 90 | the most traded 20% | dropped on 25 Dec |
 
-"Place" is counted among the stocks that pass the rules, best score first. The first 20 are bought; a holding is kept until it falls past the number in the table.
+"Sold below" the 200-day average: a holding that is above its 50-day average is kept even then, because it still passes the buying rule. "Place" is counted among the stocks that pass the rules, best score first. The first 20 are bought; a holding is kept until it falls past the number in the table.
 
 The account: decided on one close, filled at the next; 0.3% a round trip; today's tax rates with the cess, part-sales included; idle cash earns 5%; dividends under 10% of the price left out on either side; a stock that stops trading is sold after 20 silent sessions at half its last price;
 each rule set run on five different days of the month and averaged. Lists: Nifty 500 from January 2010, 750 (Total Market) and Microcap 250 from November 2021, Midcap 150 and Smallcap 250 from April 2016, always the members of that date.

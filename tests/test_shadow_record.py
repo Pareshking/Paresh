@@ -21,7 +21,7 @@ from src.engine.track_record import (
     SHADOW_CONFIG,
     SHADOW_INCEPTION,
     SHADOW_LEDGER_PATH,
-    TRACK_RECORD_CONFIG,
+    RECORD_CONFIG, TRACK_RECORD_CONFIG,
     config_fingerprint,
     load_ledger,
 )
@@ -67,8 +67,8 @@ def test_the_updater_sets_up_the_shadow_and_leaves_the_live_records_alone():
     assert (system, Path(ledger), start, cfg) == (SYSTEM_750, SHADOW_LEDGER_PATH, SHADOW_INCEPTION,
                                                   SHADOW_CONFIG)
     system, ledger, start, cfg = mod.record_setup(SYSTEM_750)
-    assert (Path(ledger), start, cfg) == (LEDGER_PATH, pd.Period("2026-01", freq="M"), TRACK_RECORD_CONFIG)
-    assert mod.record_setup(SYSTEM_NANO)[3] == TRACK_RECORD_CONFIG
+    assert (Path(ledger), start, cfg) == (LEDGER_PATH, pd.Period("2026-01", freq="M"), RECORD_CONFIG)
+    assert mod.record_setup(SYSTEM_NANO)[3] == RECORD_CONFIG
     with pytest.raises(SystemExit):
         mod.record_setup(SYSTEM_NANO, shadow=True)
     # A copy: the run sets cfg["prices"] from the basis it used.

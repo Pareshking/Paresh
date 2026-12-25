@@ -366,6 +366,8 @@ def test_ac_hold_3():
         "“To −20% from 52W high” are how far the price can fall from today before it crosses that line. "
         "Rank 3M · 1M · now: the place among the stocks that pass both filters, 3 months ago, a month ago and now; "
         "\"Out\" means it does not pass them.")
+    later = ap.hold_note(Rules(buffer_n=90, exit_ema=200))      # from the January 2027 book (S329)
+    assert "“To 200D EMA”" in later and "a holding the sell rules keep is counted too" in later
     assert "“To −25% from 52W high”" in ap.hold_note(Rules(high_pct=0.75))      # read from the rules, not typed
     assert "To −20% from 52W high" in _sec(ap.section_hold(_plan()))  # the table's own heading
 
