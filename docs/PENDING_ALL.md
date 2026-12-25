@@ -15,7 +15,7 @@ issues; every scheduled task; and the newest messages of 24 other sessions. **No
 | # | Question | Suggested | Source |
 |---|---|---|---|
 | A2 | The rest of the choices built by rule: HANDOVER items 6, 10, 11 and 12, wordings and job retries (each reversible). They run as built | Confirm | HANDOVER |
-| A3 | The later selling rule (below the 200-day average or past rank 90): when to decide. the user wants it live from January 2027, on hold until they have read every result (25 Dec) | Theirs, after reading [BACKTEST_RECORD](BACKTEST_RECORD.md) | HANDOVER 14 |
+| A3 | The later selling rule (below the 200-day average or past rank 90): **yes, live from the January 2027 book** (user, 25 Dec), all three systems | Rehearsed by 29 Dec, else the March reset. [BACKTEST_RECORD](BACKTEST_RECORD.md) | HANDOVER 14 |
 | A6 | Rebalance check day if a holiday is announced late, for months after December | After the launch | D4 |
 | A7 | Delete or keep: `owner_cleanup`, the 16 research scripts nothing runs, app-pack versions older than 30 days on R2 | Keep, keep, keep 30 days | PENDING_DELETIONS |
 | A10 | The saved ranking's price fingerprint is rounded (float32). Exact would stop every older saved table matching once | Leave | S264 C05-029 |
@@ -72,7 +72,7 @@ The January PR is built on its branch (D11). Done: the holidays, `.in` files, re
 | D8 | January: Portfolio's risk table shows a second year for the first time | S188 (h) |
 | D9 | Mid-Jan to mid-Feb: TMPV and TMCV, a one-off in the Dec 2025 quarter? | S171 |
 | D10 | First week: prices on time measured again, now on the outside clock (5 of 7 weekdays by 23:45 IST); the .in files on three nights, then whether .in goes first | S307, S252, S319 |
-| D11 | After the freeze, one PR from `claude/amazing-hopper-kwcpmz` (built and tested 24 Dec, not merged): NSE's close for an Ultra Nano stock Screener cannot price (before the 28 Jan signal); a changed row in the frozen index history refused; lists held back by NSE's own size and sum rules; the small leads of §G; the S320 research; the Data page and the corporate-action check (S325, approved 24 Dec). C11-007 not done: the owner keeps the collector. With it, or right after: Dependabot's #883 (six package updates), red only because 13 workflow files still name the old versions | S209, S325, S324, S264 C02-026, S295, S320, S322 |
+| ~~D11~~ | **Merged 25 Dec** (owner: the freeze starts on 31 Dec): NSE's close for an Ultra Nano stock Screener cannot price (before the 28 Jan signal); a changed row in the frozen index history refused; lists held back by NSE's own size and sum rules; the small leads of §G; the S320 research; the Data page and the corporate-action check (S325, approved 24 Dec). C11-007 not done: the owner keeps the collector. After the 1-5 Jan freeze: Dependabot's #883 (six package updates), red only because 13 workflow files still name the old versions | S209, S325, S324, S264 C02-026, S295, S320, S322 |
 
 ## E. Later, with a date
 
@@ -81,7 +81,7 @@ The January PR is built on its branch (D11). Done: the holidays, `.in` files, re
 | E1 | 2 Feb | Backtest speed (11-12 s live) | S220 |
 | E2 | 2 Feb | First freeze of the two rule-search practice books | S292 |
 | E3 | March 2027 | The six-monthly reset; the Nifty 1000 review against our ledger | S111, S196 |
-| E4 | June 2027 (March suggested, A3) | Decide the later selling rule | S317, S329 |
+| ~~E4~~ | ~~June 2027~~ | ~~Decide the later selling rule~~: decided 25 Dec (A3) | S317, S329 |
 | E5 | Dec 2027 | Review all practice books after 12 months | S144, S160 |
 | E6 | after 5 Jan | The daily sync's own 23:00 start can fall while the 22:35 price sync runs: the list is about 10 minutes later, no harm. Look at the schedule once the outside clock has a week | S278, S307 |
 
@@ -150,7 +150,7 @@ Saturday, not a fault) need a hand to close them.
 | J5 | "Momentum before 2020 was having different behaviour" | Confirmed on two sources, but no practice book records the rule that did better after 2020 (half the score on the plain 12-month return) | **Closed (user, 24 Dec: "it was for your knowledge ... You can close it")** |
 | J6 | "lots of documents, merge it" | 46 live documents became 31. Still overlapping: GLOSSARY, FIGURE_INVENTORY and DATA_DICTIONARY; R2_ENGINEERING_LOOP, R2_RECOVERY and the R2 archive spec; this list and TODO | January, a second pass |
 | J7 | "if there is a special sessions on NSE" | FII/DII flows are asked for on weekdays only, so Sunday 8 Nov 2026 has no row. Whether NSE published one is not checked. 2027's one special session is a Friday | Before the next weekend session: add that day to `fii_dii.yml` |
-| J8 | "remove code freeze from documents" | Removed, then merges were held again until the December freeze, by the coordinating session's choice | Said so in HANDOVER; the user can lift it |
+| J8 | "remove code freeze from documents" | Removed; merges were held again by the coordinating session, and that hold ended on 25 Dec (the owner: the freeze starts on 31 Dec) | HANDOVER |
 
 ## Looked at and not pending
 

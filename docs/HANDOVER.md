@@ -58,8 +58,8 @@ CLAUDE.md first. In addition:
 ## State (24 Dec 2026, 14:30 UTC)
 
 - **Main:** `47ae4439` (#880; before it #879, 2027 holidays and NSE's .in addresses). Production QA 51580252701, Full Validation, parity and lint green. The full launch
-  rehearsal passed on it on 24 Dec (S278). **No code merges before the 1-5 Jan freeze is over** (the coordinating session's choice, so the rehearsed code is what runs; the user lifted
-  the code freeze and may merge sooner); the January batch waits on `claude/amazing-hopper-kwcpmz` (PENDING_ALL D11).
+  rehearsal passed on it on 24 Dec (S278). **The January batch goes in now** (owner, 25 Dec: the freeze starts on 31 Dec, "i want from 01 Jan all the system goes live";
+  "yes, approve both, rehearse January by 29 December"), then the later selling rule as a PR of its own (item 14), so it can be taken back alone. The launch rehearsal runs again on that main, by 29 Dec.
 - **Launch, 1 Jan 2027 (S278):** rehearsals 0, 1 (twelve faults fixed, #849) and 2 passed; 2 ran on 24 Dec on 3b56d96, 111dc6a and 8cb81c3, with the
   same books and bundles (D1 moves only the Backtest's figures). On 8cb81c3 its 2 Jan glossary check failed on S243's breadth note ("200-day
   average"; "200D SMA" from the PR after #879). The full set passed on main's head 47ae4439 (#880) on 24 Dec, in both Total Market cases (r7); on 29 Dec only what the newer data can change is re-run. The January book
@@ -106,12 +106,10 @@ archived handover, same number.
 
 - **14. The live selling rule (S317).** Sell a holding below its 200-day average or past rank 90 (today 50-day, rank 40). Every figure: [BACKTEST_RECORD](BACKTEST_RECORD.md) §4-5.
   After tax +3.3 a year on the Nifty 500 (2010-26), +1.4 on the 750 (2021-26), half the trades; expect 1 to 2. Not "proven" by the plan, so a judgement. Rank 90 is right with the
-  200-day exit and 20 stocks. "Loose exits" records it from December. **On hold (owner, 25 Dec):** wanted live from January 2027 ("Will follow from Jan 01 onwards subject to you confirm
-  worst rank"), then asked for every backtest explained first; both halves are built and tested (local branch
-  `s329-sell-later`, 86fa5e53 and 5be77dfa, not pushed) and wait for the owner's yes; then page checks and a rehearsal by 29 Dec, else the March reset. It covers all three systems; the Nifty 1000 and Ultra Nano have no dated history to test it on.
+  200-day exit and 20 stocks. "Loose exits" records it from December. **Live from the January 2027 book (owner, 25 Dec: "yes, approve both, rehearse January by 29 December")**, all three systems,
+  in the PR after the January batch. If the rehearsal fails it is taken back and waits for the March reset; the Nifty 1000 and Ultra Nano have no dated history to test it on.
 - **D4 for later months** (after the launch): this year is settled, "Keep 30 Dec, this year" (`rebalance_calendar.PLANNED_SIGNALS`).
-- **S264:** C05-029, the float32 fingerprint; `owner_cleanup`, keep or retire (`docs/PENDING_DELETIONS.md`). **Approved and built 24 Dec, to
-  merge after the freeze with S324** (`claude/amazing-hopper-kwcpmz`): C02-026, refuse a changed row inside the frozen index history; S295's size and sum
+- **S264:** C05-029, the float32 fingerprint; `owner_cleanup`, keep or retire (`docs/PENDING_DELETIONS.md`). **Approved, built and merged with the January batch, 25 Dec:** C02-026, refuse a changed row inside the frozen index history; S295's size and sum
   rules. C11-007 is closed: the owner keeps the second Total Market collector ("keep it", 24 Dec).
 - **Parked, after launch:** S167 (d) SS and Kaggle as backup sources; S156; S159.
 
