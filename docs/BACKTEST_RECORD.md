@@ -71,6 +71,10 @@ Still thin: walk-forward on the 750 (five years are too few), the site's own eng
 | Worst month, N / T | -22 / -16 | -22 / -14 | -22 / -14 | -22 / -13 | -22 / -12 |
 | Worst quarter, N / T | -20 / -20 | -20 / -16 | -19 / -16 | -19 / -16 | -18 / -14 |
 
+**On the site's own review day alone the later rule is behind on the 750's list** (added 25 Dec, the Backtest's engine, before tax, Oct 2021 to Nov 2026, live rule against the rule to December 2026):
+23.8% against 25.3% a year. Four other review days, 4, 8, 12 and 16 sessions earlier: 29.3 / 25.9, 26.2 / 23.8, 25.9 / 27.1 and 26.2 / 21.3. On average 26.3 against 24.7, ahead on three of five; deepest fall 28 to 37%
+against 32 to 38%. The day of the month moves these figures more than the rule does, so five years of one list settle nothing.
+
 ### 4.2 Trades
 
 | | Today | Sell later | Sell later, no N100 | Best mix, no N100 | Best mix 24 Dec |

@@ -7,7 +7,7 @@ The full text up to 24 Dec 2026, with every closed approval, its evidence and th
 [`archive/HANDOVER_2026-12-24.md`](archive/HANDOVER_2026-12-24.md). Search it for an S-number or a finding ID (such as C09-006); do not read
 it whole. Earlier ones are in git at `c16bb2b`.
 
-_Last updated: 24 Dec 2026._
+_Last updated: 25 Dec 2026._
 
 **Everything pending, in one list:** [`PENDING_ALL.md`](PENDING_ALL.md) (temporary; user, 24 Dec 2026). It gathers every open TODO row, audit lead,
 issue and scheduled check. Strike a line there when it closes.
@@ -20,7 +20,7 @@ Read `list_sessions` and `list_triggers` first. Two sessions must never do the s
 |---|---|---|---|
 | **"Handover and session setup"** (session_016X4g5Y1bsnhgFzzKddp8Wc), **the lead** (owner, 23 Dec: "You are only the lead") | Leads the launch (S278): reviews rehearsal 2, checks both nights after the forensic audit session runs them, runs any step it missed. Also S247 and the TODO queue | `claude/handover-session-setup-7bd5zk` | - |
 | **"Codebase forensic audit"**, now titled "Duplicate nightly sync runs" (session_016X4g5WqGFf6gwUwN5oBxeu) | S264, S278's rehearsal 2 and both nights' dispatches. S316, "skip a fetch already done", for January. Its branch's notes are on main (S315's PR) | `claude/codebase-forensic-audit-mwytwp` | - |
-| **"Code audit, 23 Dec"**, now titled "Paresh's six PRs" (session_016X4g5aACrfRvYSeC8VeWUB) | **Coordinates every merge** (user, 24 Dec). S309-S311, S315, S317: the audit, its fixes and the best rule combinations, done | `claude/amazing-hopper-kwcpmz` | Items 10-13 below |
+| **"Code audit, 23 Dec"**, now titled "Paresh's six PRs" (session_016X4g5aACrfRvYSeC8VeWUB) | **Coordinates every merge** (user, 24 Dec). S309-S311, S315, S317, S329: the audit, its fixes, the later selling rule and "Best mix", done | `claude/amazing-hopper-kwcpmz` | Items 10-13 below |
 
 An owner's answer to another session counts only when it is typed in that session. Words relayed by a different
 session are intent only.
@@ -29,10 +29,10 @@ session are intent only.
 
 CLAUDE.md first. In addition:
 
-- **No code freeze** (user, 24 Dec 2026: "let's remove code freeze from documents and ask all other sessions to merge if anything
-  pending"). A change merges when CI is green on its head. What the freeze protected stays a requirement of S278: the code that
-  runs on 30 and 31 Dec has been rehearsed, so rehearsal 2's checks run again on the last commit merged before 30 Dec. The track
-  record's own freeze, 1-5 of each month, is a different thing: it saves the finished month.
+- **The freeze starts on 31 Dec** (user, 25 Dec 2026: "I think we are going for freeze from 31 Dec so be it 31 Dec"). Until then a change
+  merges when CI is green on its head, and stays small. The code that runs on 30 and 31 Dec has been rehearsed (S278): whatever merges
+  after r8 is named to the forensic audit session, which runs its checks again on it. The track record's own freeze, 1-5 of each month,
+  is a different thing: it saves the finished month.
 - **One session merges at a time** (user, 24 Dec: "take control of everyone ... no conflict in merge"): tell the coordinating session
   below before merging, and never merge an old branch whole. Take what it still holds onto today's main.
 - **Reporting (owner, 1 Dec):** what is planned, what is finished and how, and what is still pending today, in simple words.
@@ -55,21 +55,22 @@ CLAUDE.md first. In addition:
 - **A squash merge gets its own title and message** (CLAUDE.md): one `[skip ci]` in GitHub's default body skipped main's checks
   after #770 and #836.
 
-## State (24 Dec 2026, 14:30 UTC)
+## State (25 Dec 2026)
 
-- **Main:** `47ae4439` (#880; before it #879, 2027 holidays and NSE's .in addresses). Production QA 51580252701, Full Validation, parity and lint green. The full launch
-  rehearsal passed on it on 24 Dec (S278). **The January batch goes in now** (owner, 25 Dec: the freeze starts on 31 Dec, "i want from 01 Jan all the system goes live";
-  "yes, approve both, rehearse January by 29 December"), then the later selling rule as a PR of its own (item 14), so it can be taken back alone. The launch rehearsal runs again on that main, by 29 Dec.
+- **Main:** the January batch (#888, `65d76b88`), the later selling rule (#890, `dd638fe8`) and a live-site fix (#892, `0560d65d`), all on 25 Dec, Production
+  QA 51722169007 green; then the clean-up of the same day (S295's DHOOTTRANS case; the Backtest opens on the live rule).
+  **The site was down for about 25 minutes that morning** (09:14 to 09:39 IST) after #890: Streamlit kept the old `app.py` in memory because a tab was open.
+  `code_reload.main_script_is_old` now restarts such a run. A rehearsal that starts the app afresh cannot see this kind of fault.
 - **Launch, 1 Jan 2027 (S278):** rehearsals 0, 1 (twelve faults fixed, #849) and 2 passed; 2 ran on 24 Dec on 3b56d96, 111dc6a and 8cb81c3, with the
   same books and bundles (D1 moves only the Backtest's figures). On 8cb81c3 its 2 Jan glossary check failed on S243's breadth note ("200-day
   average"; "200D SMA" from the PR after #879). The full set passed on main's head 47ae4439 (#880) on 24 Dec, in both Total Market cases (r7); on 29 Dec only what the newer data can change is re-run. The January book
   is ranked at the 30 Dec close and bought at the 31 Dec close (S245), so its buy list must be live before 15:30 IST on 31 Dec. No earlier start
   than 22:30 IST: a session settles then, and the sync keeps no bar before it.
 - **Prices on time (S252, S307):** GitHub starts scheduled runs many hours late (a median of 14 h in mid-December). The outside
-  clock is deployed (owner, 24 Dec, about 13:00 IST: code, key and three timers in place); its first call is due at 22:37 IST that night.
+  clock worked on its first night: called 22:37 IST on 24 Dec, prices live 23:45.
 - **NSE's 2027 holiday list (S137):** in the file since 24 Dec, from NSE's circular NSE/CMTR/78111; NSE's API still returns 2026 alone.
-- **Page loads (S304):** `resolved_prices_disk` read `hit in 1.32s` after a code-only drop on 18 Dec; the bar is under 1 s on a
-  data-only drop.
+- **Page loads (S304):** seven pages read over budget two minutes after #892, while this session had three more tabs loading. Read alone the same day: Guide 0.4 s
+  of server time, Watchlist 0.9, Actions 1.8, Dashboard 2.2; the same speed as 24 Dec's code side by side. Read the page times of a run nothing else was loading.
 
 **If the site still lacks a night's prices at 07:00 IST:** tell the owner, who may press Configuration's "Sync everything behind".
 
@@ -106,7 +107,7 @@ archived handover, same number.
 
 - **14. The live selling rule (S317, S329): decided, live from the January 2027 book.** Sold below the 200-day average or past rank 90 (to December 50-day, rank 40), all three systems; owner,
   25 Dec: "yes, approve both, rehearse January by 29 December". Rehearsed 25 Dec from 30 Dec to 1 Feb on made-up prices. Every figure: [BACKTEST_RECORD](BACKTEST_RECORD.md) §4-5; it is a judgement, not proven.
-  Open: the Nifty 1000 and Ultra Nano have no dated history to test it on; the Backtest page still opens on the old rule. To take it back: `rehearse_january.py off --change s329` runs January without it.
+  Open: the Nifty 1000 and Ultra Nano have no dated history to test it on. The Backtest page opens on it since 25 Dec; its cost, tax and review-day tests return with the Sunday 27 Dec run. To take it back: `rehearse_january.py off --change s329` runs January without it.
 - **D4 for later months** (after the launch): this year is settled, "Keep 30 Dec, this year" (`rebalance_calendar.PLANNED_SIGNALS`).
 - **S264:** C05-029, the float32 fingerprint; `owner_cleanup`, keep or retire (`docs/PENDING_DELETIONS.md`). **Approved, built and merged with the January batch, 25 Dec:** C02-026, refuse a changed row inside the frozen index history; S295's size and sum
   rules. C11-007 is closed: the owner keeps the second Total Market collector ("keep it", 24 Dec).
@@ -122,12 +123,10 @@ Scheduled tasks. A finished one leaves this table; its result is in its TODO row
 
 | IST | What | Task |
 |---|---|---|
-| 24 Dec 16:07 | Lead review of rehearsal 2: evidence per step, not the summary | `trig_018QThYiFCNVUr7MDgHBaTGd` |
-| 24 Dec 22:52 | S307: did the outside clock's first call start the catch-up | `trig_01Gr3bh6RxwemLwTdaDUKp3e` |
-| 25 Dec 07:40 | S307: were the night's prices live by ~23:45 IST | `trig_01AFza7bD2VdQcxznRaocnem` |
-| 24 Dec 16:15 | S309 L0: did `nse_reference_sync` re-read the notices ledger with parser 3 | `trig_01Vs83NH1QqA94sJ1GD9Nc3d` |
+| 27 Dec 10:47 | S329: the weekly Backtest tests (`backtest_reference.yml`) run on the live rule; sections 4 and 9 of the Backtest page fill in | - |
+| 28 Dec 16:45 | S314: does a small data update keep the prices cached, live (none could be seen on 25 Dec) | `trig_01Ex8MsSnfxyjEznqLJwwu4q` |
 | 29 Dec 09:13 | S278: NSE's sessions of 30 and 31 Dec still stand (if one is lost the January signal is 29 Dec, and `LATER_SIGNAL` and `window_rule_from`, dated 30 Dec, need re-dating before the night). Then a short check on that day's data, both Total Market cases: the 1000's list, former-member prices, the 1000's Portfolio and Actions. The full set (r8) ran on 25 Dec on dd638fe; it runs again only for what changed after it (forensic audit session) | `trig_01Q3wxtPmH4cV89wyo5ajd5D` |
-| 30 Dec 00:43 | S278: main's head compared with 47ae4439: the suite at three clocks if no code has merged since, else the full set again (forensic audit session) | `trig_017WiDzjfk3tVNVNSiPDFyAf` |
+| 30 Dec 00:43 | S278: main's head compared with the last rehearsed commit: the suite at three clocks if no code has merged since, else the full set again (forensic audit session) | `trig_017WiDzjfk3tVNVNSiPDFyAf` |
 | 30 Dec 22:35 | S278, the signal night: dispatch `screener_sync` (`daily_sync` follows), January list live by ~23:40; read whether NSE's Total Market file still lists INDIAGLYCO (out from 31 Dec, `ind_prs11122026.pdf`) and whether the 1000's pages show it priced (forensic audit session) | `trig_013tGKwz2BhbSotszDAKkkSz` |
 | 30 Dec 23:15 | Lead check: dispatches once if 22:35 did not, then checks the pages | `trig_01CcJJ5ppp78jhThZh6zbNWv` |
 | 31 Dec 22:35 | S278, the launch night: the same dispatch, January's book filled at the 31 Dec close (forensic audit session) | `trig_012zpBJFKw7TFaqDMT6iphws` |

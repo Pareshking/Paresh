@@ -46,9 +46,9 @@ issues; every scheduled task; and the newest messages of 24 other sessions. **No
 | # | When (IST) | What | Source |
 |---|---|---|---|
 | ~~B1~~ | 24 Dec | ~~The lead's review of rehearsal 2~~: pass (books identical, freeze 12 of 12, replays 10 of 10) | S278 |
-| B3 | 24 Dec 22:52, 25 Dec 07:40 | The outside clock's first night | S307 |
-| B4 | 25 Dec 09:10 | Does the cache change show its speed-up live | S314 |
-| B6 | 29 Dec 09:13, checked 18:30 | A short confirmation of the full rehearsal, which passed on `47ae4439` on 24 Dec in both Total Market cases (no failure); the lead checks it | S278 |
+| ~~B3~~ | 24 Dec 22:52, 25 Dec 07:40 | ~~The outside clock's first night~~ **Worked: called 22:37 IST on 24 Dec, prices live 23:45.** | S307 |
+| B4 | 28 Dec 16:45 | Does the cache change show its speed-up live (none could be seen on 25 Dec) | S314 |
+| B6 | 29 Dec 09:13, checked 18:30 | A short confirmation of the full rehearsal, whose full set runs on 25 Dec on `dd638fe8` with the later selling rule (r8), and again for what merged after it; the lead checks it | S278 |
 | B7 | 30 Dec 22:35 | Signal night. **Also check:** six or more Ultra Nano stocks with no 30 Dec close would step its ranking back to 29 Dec (the limit is five). In 2026 it never happened, but 30 Oct was at exactly five: BAJAJNIV, KICL, NSIL, PILANIINVS, TVSHLTD | S278; 23 Dec audit lead, measured 24 Dec |
 | B8 | 31 Dec 08:00 | Stocks with no 30 Dec close; that night's largest score | S318 |
 | B9 | 31 Dec 22:35, checked 23:15 (30 Dec too) | Launch night, and the comparison of December's stored books | S278, S185 |
@@ -56,7 +56,7 @@ issues; every scheduled task; and the newest messages of 24 other sessions. **No
 
 ## C. Being done now
 
-The January PR is built on its branch (D11). Done: the holidays, `.in` files, research reports and this list merged on 24 Dec (#879).
+Nothing. The January batch (#888), the later selling rule (#890) and the 25 Dec clean-up are merged.
 
 ## D. January 2027
 
@@ -134,8 +134,9 @@ Checked in the code on 24 Dec; none changes a rank, a price or the record. One r
 
 ## I. GitHub issues that only need closing
 
-#874, #875, #876, #850, #781 and #541 close themselves once the runs above are clean. #679 (last update 6 Dec) and #811 ("nothing new to write" on a
-Saturday, not a fault) need a hand to close them.
+Read 25 Dec. #874, #875, #876, #881, #882, #885, #887 and #781 close themselves after clean runs; none is a fault of ours still standing: #885, NSDL refused one
+call on 24 Dec after that day's figure was in; #887, NSE's file of 24 Dec first lacked 23 indices, all 147 are in since that night. #679's three workflows are green
+again, closed by hand 25 Dec.
 
 ## J. Found on 24 Dec by going through every message the user sent since 23 Dec
 
@@ -149,7 +150,7 @@ Saturday, not a fault) need a hand to close them.
 | J4 | Combinations "monthly and yearly" | Only the 12-month windows were reported | Added to S317_COMBINATIONS §1; better rules then found, S327 |
 | J5 | "Momentum before 2020 was having different behaviour" | Confirmed on two sources, but no practice book records the rule that did better after 2020 (half the score on the plain 12-month return) | **Closed (user, 24 Dec: "it was for your knowledge ... You can close it")** |
 | J6 | "lots of documents, merge it" | 46 live documents became 31. Still overlapping: GLOSSARY, FIGURE_INVENTORY and DATA_DICTIONARY; R2_ENGINEERING_LOOP, R2_RECOVERY and the R2 archive spec; this list and TODO | January, a second pass |
-| J7 | "if there is a special sessions on NSE" | FII/DII flows are asked for on weekdays only, so Sunday 8 Nov 2026 has no row. Whether NSE published one is not checked. 2027's one special session is a Friday | Before the next weekend session: add that day to `fii_dii.yml` |
+| ~~J7~~ | "if there is a special sessions on NSE" | FII/DII flows are asked for on weekdays only, so Sunday 8 Nov 2026 has no row. Whether NSE published one is not checked | **Nothing to change for 2027:** its one special session is a Friday. A weekend session NSE announces later needs its day in `fii_dii.yml` |
 | J8 | "remove code freeze from documents" | Removed; merges were held again by the coordinating session, and that hold ended on 25 Dec (the owner: the freeze starts on 31 Dec) | HANDOVER |
 
 ## Looked at and not pending
