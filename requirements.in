@@ -33,7 +33,7 @@
 # 18 Dec 2026: 1.67.0 -> 1.68.0 (released 1 Dec). Both versions run on the same
 # checkout: 12 pages at 412 and 1400 px, page text and pixels identical, 0 page
 # errors; suite and headless smoke passed. Dependencies unchanged.
-streamlit==1.68.0
+streamlit==1.69.0
 # The numeric stack and the data clients are pinned for the same reason as
 # streamlit: a floor like `pandas>=2.0.0` let every container boot pick up
 # whatever was newest that day, while CI had only ever tested one version.
@@ -91,5 +91,5 @@ boto3>=1.35.0,<2
 # it is already installed in every environment this runs in, so saying so
 # costs nothing and makes true what the tests assume. Pinned to what this
 # container resolves to today, as with the rest of the file.
-PyYAML==6.0.4
+PyYAML==6.0.5
 
