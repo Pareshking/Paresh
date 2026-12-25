@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-25
+- **Fixed: every page with a ranking failed from about 09:14 to the next restart** (25 Dec, IST), after the selling rule went in. Streamlit's server took the new files but kept running its old copy of the main one, because a tab was open somewhere. The app now notices that and starts the run again on the new copy.
 - **The selling rule changes with the January 2027 book.** A holding is now sold below its 200D EMA (it was the 50D) or past the 90th qualified (it was the 40th); more than 20% below the 52-week high still sells. Buying is unchanged: above the 50D EMA, within 20% of the high, the first 20. The first check under it is 30 December. In the tests from 2010 the old rule sold many stocks that went on rising; it is a judgement, not a proven gain (S329, `docs/BACKTEST_RECORD.md` §4-5). No recorded month changes.
 - Dashboard, Actions, Portfolio, Screener, stock page and Watchlist show the rule the next check applies. A holding between its two averages keeps a qualified place, as the record counts it. The stock page has two lines where it had one: above the 50D EMA to buy, above the 200D EMA to be kept. Past sales keep the reason they were made for.
 - The Guide and Configuration say when and why it changed. The Backtest still opens on the rule to December 2026, whose weekly tests are stored; "Loose exits" there is the new one.
