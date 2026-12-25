@@ -140,9 +140,9 @@ sessions that hold them: **archiving a session loses its tasks**, and this table
 | 31 Dec 23:15 | Lead check, as on 30 Dec | `trig_013C7zbcvk11iSRAQtggEDUr` |
 | 1 Jan 08:20 | The live site on launch morning: the three systems, Combined gone, Best mix started, disclaimer, no error text (audit) | `trig_014mq4DjytdpZcAVxZ6V9boq` |
 | 2 Jan 08:20 | The first January night: S330 (did NSE's list move the 750's book), S324's first NSE closes, year labels, S319 (audit) | `trig_0178UGc48AGAG2oTHLhps9rt` |
-| 2 Jan 09:13 | Practice books: December, their first month. The freeze may not have run yet (December's first scheduled run started 20:50 IST on the 2nd): look again on the 3rd. Five books, not the two its text names (lead) | `trig_01VkbjLtSj5n5MJknR5MUaiC` |
+| 3 Jan 09:43 | Practice books: December, the first month of the five that began with it. Not 2 Jan: December's first scheduled freeze run started at 20:50 IST on the 2nd (lead) | `trig_01VkbjLtSj5n5MJknR5MUaiC` |
 | 4 Jan 09:20 | PENDING_ALL D2-D5: recovery audit, filled holes, `momentum_health`, history import (audit) | `trig_01ASXyNmJSV6e4R1qtKFDhfH` |
-| 4 Jan 11:13 | January: sector switch (S227's rename was done 6 Dec: check it held, do not redo it; the Tata check is set for 8 Feb) (lead) | `trig_012ZMSZqoHeHrMubAN82ZnQf` |
+| 4 Jan 11:13 | January: the sector switch; S227's rename (done 6 Dec) held through the new list (lead) | `trig_012ZMSZqoHeHrMubAN82ZnQf` |
 | **5th of every month, 18:47** | Last month frozen in every live and practice record; the monthly jobs; the next signal's morning check set. January: the whole 1-5 Jan freeze read (D1). February: the first month on the new selling rule, and the Budget's tax rates against `after_tax.py`. October: the 29 Oct 2027 fill is a Muhurat-only session, the user decides. December: NSE's 2028 holidays (audit) | `trig_01Az1WEjrQajDAYheJ7hPred` |
 | 6 Jan 11:23 | S198: delete the old `screener_ultra_nano.parquet` asset once the freeze read has passed (owner, 6 Dec: option B); then "skip a fetch already done" | `trig_01JSEfErwJXmYFeiDHUUo2Rg` |
 | 7 Jan 09:40 | Work that waited for the freeze: S209, S319, E6, S188 (h), J6, and the user's open answers asked once (audit) | `trig_01K4cjT1s2XzFYRnn5rkdTcc` |
