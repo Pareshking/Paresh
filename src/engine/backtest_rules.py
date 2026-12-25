@@ -26,7 +26,8 @@ import pandas as pd
 from src.engine import backtest_page as bp
 from src.engine import rebalance_calendar
 from src.engine.metrics import max_drawdown
-from src.engine.track_record import SHADOWS, TRACK_RECORD_CONFIG
+from src.core.market_time import ist_now
+from src.engine.track_record import LATER_FROM, SHADOWS, TRACK_RECORD_CONFIG, live_config_at
 
 # A month and three months after a sale, in sessions, as the simulator counts them.
 AFTER = {"1M": 21, "3M": 63}
@@ -226,7 +227,8 @@ def review_day(early: int):
 _SETTING = {"top_n": "top_n", "rebal_freq": "rebal_freq", "weight_method": "weight_method", "config_weights": "weights",
             "buffer_n": "buffer_n", "ema_period": "ema_period", "high_pct": "high_pct", "score_skip": "score_skip",
             "exit_ema_period": "exit_ema_period", "exit_high_pct": "exit_high_pct", "exit_ath_pct": "exit_ath_pct",
-            "ath_pct": "ath_pct", "ath_min_years": "ath_min_years", "score_method": "score_method"}
+            "ath_pct": "ath_pct", "ath_min_years": "ath_min_years", "score_method": "score_method",
+            "no_buy_index": "no_buy_index"}
 # Both rules run on the list, the days, the cost and the caps of the run on the page.
 _THE_RUNS_OWN = ("cost_bps", "stock_cap", "sector_cap")
 _RESET = ("hold_cap", "hold_cap_from", "buy_size", "weight_reset_months")
@@ -252,10 +254,10 @@ class Book:
 
 def _book(key: str, name: str, record: str, cfg: dict, engine: Iterable[str]) -> Book:
     book = Book(key, name, record, {"exit_ema_period": None, "exit_high_pct": None, "exit_ath_pct": None, "ath_pct": None,
-                                    "score_skip": 0, "score_method": "sharpe"})
+                                    "score_skip": 0, "score_method": "sharpe", "no_buy_index": None})
     engine = set(engine)
     for k, v in cfg.items():
-        if k in _SETTING:
+        if k in _SETTING and (k != "no_buy_index" or k in engine):
             book.settings[_SETTING[k]] = tuple(v) if isinstance(v, list) else v
         elif k in _THE_RUNS_OWN or k in _RESET or v == TRACK_RECORD_CONFIG.get(k, object()):
             continue
@@ -275,16 +277,23 @@ def _book(key: str, name: str, record: str, cfg: dict, engine: Iterable[str]) ->
 def books(engine_args: Iterable[str] | None = None, shadows: dict | None = None) -> list[Book]:
     """The live rule, "Sell later", then every other book recorded beside the live one (track_record.SHADOWS). The list is
     read from that register, so a book added there joins it: a rule run_backtest takes as a keyword is passed on by name.
-    A book the engine cannot run is kept, with the reason."""
+    A book the engine cannot run is kept, with the reason.
+
+    The page's own run and the weekly stored one stay on the rule up to December 2026 (TRACK_RECORD_CONFIG), so its figures
+    do not change on the day the record's selling rule does. From that day, 30 Dec 2026, this list says which rule is live."""
     if engine_args is None:
         from src.engine.backtester import run_backtest
         engine_args = inspect.signature(inspect.unwrap(run_backtest)).parameters
     shadows = SHADOWS if shadows is None else shadows
-    out = [_book(LIVE, "The live rule", "", TRACK_RECORD_CONFIG, engine_args)]
+    names = dict(_NAMES)
+    live = live_config_at(ist_now().date()) != TRACK_RECORD_CONFIG
+    if live:
+        names[SELL_LATER] = "Sell later (the live rule)"
+    out = [_book(LIVE, f"The rule to {LATER_FROM - 1:%B %Y}" if live else "The live rule", "", TRACK_RECORD_CONFIG, engine_args)]
     for key in sorted(shadows, key=lambda k: k != SELL_LATER):
         b = shadows[key]
         own = b.name.replace(" (shadow)", "")
-        book = _book(key, _NAMES.get(key, own), own, b.config, engine_args)
+        book = _book(key, names.get(key, own), own, b.config, engine_args)
         if b.breadth_rule is not None:
             book.why_not = "it keeps half its money in cash in some months, which this page’s engine does not do"
         out.append(book)

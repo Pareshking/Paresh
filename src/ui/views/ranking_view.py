@@ -11,7 +11,7 @@ import streamlit as st
 
 from src.ui import formats as _fmt
 
-from src.ui.widget_state import mirror_key, remember
+from src.ui.widget_state import mirror_key, put, remember
 from src.ui.system_param import keep_system_only, stock_href
 
 from src.core.config import SHORT_FORMS
@@ -227,9 +227,11 @@ DISPLAY_COLS = [
     "Max DD 9M",
     "Max DD 12M",
     "% 50 EMA",
+    "% 200 EMA",
     "Volume",
     "Market Cap (Cr)",
     "Above 50 EMA",
+    "Above 200 EMA",
     "Near 52W High",
     "At ATH",
     "ATH",
@@ -699,13 +701,10 @@ def render_ranking_view(
 
 
 def _reset_screener_filters() -> None:
-    # Popped, not assigned: each of these widgets passes its own default, and
-    # a session-state value on top of a default makes Streamlit print a
-    # warning on the page.
-    for key in ("rank_index_filter", "rank_only_passing",
-                "rank_density_mode", "rank_quick_pills"):
-        st.session_state.pop(key, None)
-        st.session_state.pop(mirror_key(key), None)
+    # Assigned in this callback, not popped: a popped key left the browser on the old choice (widget_state.put).
+    for key, value in (("rank_index_filter", []), ("rank_only_passing", False),
+                       ("rank_density_mode", _DEFAULT_DENSITY), ("rank_quick_pills", "All Universe")):
+        put(key, value)
         if _URL_KEYS[key] in st.query_params:
             del st.query_params[_URL_KEYS[key]]
     st.session_state.pop("scr_show_all", None)
@@ -875,8 +874,9 @@ def _passes(df: pd.DataFrame) -> pd.Series:
     return to_bool_mask(df.get("Above 50 EMA")) & to_bool_mask(df.get("Near 52W High"))
 
 
-def _top_n() -> tuple[int, int]:
-    from src.engine.track_record import TRACK_RECORD_CONFIG as cfg
+def _top_n(as_of=None) -> tuple[int, int]:
+    from src.ui.sell_rules import config_at_next_check
+    cfg = config_at_next_check(as_of)
     return int(cfg["top_n"]), int(cfg["buffer_n"])
 
 
@@ -913,7 +913,7 @@ def screener_lede(rank_df: pd.DataFrame, adj_close: pd.DataFrame | None, univers
     """S203 sc.head.2: the list named ({uni}), the book's two numbers from the rules (rule 9)."""
     # The ranking's session, not the frame's last row (S309 L13).
     when = "" if adj_close is None or not len(adj_close.index) else f" at the {_fmt.session_of(adj_close):%-d %b} close"
-    buy, keep = _top_n()
+    buy, keep = _top_n(None if adj_close is None or not len(adj_close.index) else _fmt.session_of(adj_close))
     n = len(rank_df)
     # The list's name is dropped where it only repeats the count (owner, 28 Nov 2026: "Drop the repeat"; it read "The 750
     # ranked stocks of the 750"); a list named in words, or a count short of the list's number, keeps it.
@@ -949,7 +949,8 @@ _KEY_BODY = (
     "<p><b>Rank before:</b> the rank among the ranked stocks {when}, the dates the Dashboard's rank trail "
     "uses. Past figures are grey; a click on a column heading sorts every stock.</p>"
     "<p><b>Held:</b> in the model book.{held_note} The book buys the top {buy} qualified and keeps a holding while "
-    "it is in the top {keep}; in rank order the two rows where those places fall are named.</p>"
+    "it is in the top {keep}, above its {exit}D EMA and within {gap} of the high; a holding the book keeps has a qualified "
+    "place even when it is no longer one to buy. In rank order the two rows where those places fall are named.</p>"
     "<p><b>Big movers:</b> rank moved {big} places or more {since}. <b>Volume spike:</b> today's volume "
     "{spike} times its {vwin}-day average or more.</p>"
 )
@@ -965,8 +966,9 @@ def _key_numbers(adj_close: pd.DataFrame | None = None) -> dict:
     1M rank change counts from (sc.key.1), or "in a month" without the prices."""
     d1 = month_ago(adj_close, 1)
     from src.engine.momentum import VOLUME_SPIKE, VOLUME_WINDOW
-    from src.engine.track_record import TRACK_RECORD_CONFIG as cfg
-    return {"gap": f"{1 - cfg['high_pct']:.0%}", "buy": cfg["top_n"], "keep": cfg["buffer_n"],
+    from src.ui.sell_rules import config_at_next_check, exit_ema
+    cfg = config_at_next_check(None if adj_close is None or not len(adj_close.index) else _fmt.session_of(adj_close))
+    return {"gap": f"{1 - cfg['high_pct']:.0%}", "buy": cfg["top_n"], "keep": cfg["buffer_n"], "exit": exit_ema(cfg),
             "big": BIG_MOVE_PLACES, "spike": f"{VOLUME_SPIKE:g}", "vwin": VOLUME_WINDOW,
             "since": "in a month" if d1 is None else f"since {_day(d1)}", "held_note": ""}
 
@@ -1011,9 +1013,12 @@ def with_book_columns(rank_df: pd.DataFrame, book_symbols=(),
     row read "Out" and nothing was "Held" (S184, 22 Nov 2026); a place worked out
     on a cut list would be the place within the cut, not among the qualified.
     """
-    from src.engine.exit_watch import qualified_ranks
+    from src.engine.exit_watch import qualified_ranks, rules_at
+    from src.ui.sell_rules import next_check
     view = rank_df.copy()
-    view["Qualified Rank"] = view["Symbol"].map(qualified_ranks(rank_df))
+    # The holdings count under the rules the next check applies, as the plan counts them (S329).
+    day = None if history_prices is None or history_prices.empty else _fmt.session_of(history_prices)
+    view["Qualified Rank"] = view["Symbol"].map(qualified_ranks(rank_df, held=tuple(book_symbols or ()), rules=rules_at(next_check(day))))
     trail = qualified_trail(history_prices, rank_df)
     if trail is not None:
         for m in ("6", "3", "2", "1"):

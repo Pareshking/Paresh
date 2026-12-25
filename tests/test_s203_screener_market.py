@@ -88,7 +88,8 @@ def test_sc_head_2(system):
 
 def test_sc_head_2_follows_the_config(monkeypatch):
     monkeypatch.setitem(CFG, "top_n", 25)
-    monkeypatch.setitem(CFG, "buffer_n", 45)
+    from src.ui import sell_rules
+    monkeypatch.setattr(sell_rules, "live_config_at", lambda check: {**CFG, "buffer_n": 45})
     assert rv.screener_lede(_ranks(3, 3), None).endswith("buys the top 25 qualified and keeps a holding while it is in the top 45.")
 
 
@@ -109,7 +110,7 @@ def test_sc_key_1():
     key = _clean(rv._KEY_HTML.split("</style>")[1].format(when="on 20 Aug and 20 Oct", **rv._key_numbers(PX)))
     assert f"Qualified: above the 50D EMA and within {GAP}% of the 52-week high." in key
     assert "Rank before: the rank among the ranked stocks on 20 Aug and 20 Oct, the dates the Dashboard's rank trail uses." in key
-    assert f"The book buys the top {BUY} qualified and keeps a holding while it is in the top {KEEP};" in key
+    assert f"The book buys the top {BUY} qualified and keeps a holding while it is in the top {KEEP}, above its 50D EMA" in key   # PX ends before the change
     assert (f"Big movers: rank moved {rv.BIG_MOVE_PLACES} places or more since 20 Oct. Volume spike: today's volume "
             f"{VOLUME_SPIKE:g} times its {VOLUME_WINDOW}-day average or more.") in key
     assert "places or more in a month." in rv._KEY_HTML.format(when="x", **rv._key_numbers())   # no prices
@@ -123,9 +124,9 @@ def _row(**kw) -> dict:
 
 def test_sc_cut_1():
     html = stt.table_html(pd.DataFrame([_row(Symbol="B", **{"Qualified Rank": BUY}),
-                                        _row(Symbol="K", Rank=2, **{"Qualified Rank": KEEP})]), None, "Full Quant (35)")
+                                        _row(Symbol="K", Rank=2, **{"Qualified Rank": stt.keep_cut()})]), None, "Full Quant (35)")
     assert f"The book buys to here: the {BUY}th qualified" in html
-    assert f"A holding is kept to here: the {KEEP}th qualified" in html
+    assert f"A holding is kept to here: the {stt.keep_cut()}th qualified" in html
 
 
 def test_sc_cell_1():

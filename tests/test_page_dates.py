@@ -105,10 +105,11 @@ def test_a_stated_rule_passes_and_names_its_rule():
         _page("Domestic institutions, provisional, to 18 Nov."),
         _page("", ("Monthly closes, each finished month\nLatest · Oct 2026\n", "2026-10-31")),
         _page("Net new highs, week to 13 Nov 2026."),
+        _page("Worked out once a week (run of 15 Nov 2026, on prices to 13 Nov 2026), so the day can differ."),
     ]
     rules = [[x["rule"] for x in r["ruled"]] for r in _judge(pages)]
     assert all(not r["findings"] for r in _judge(pages))
-    assert rules[0] == ["month_end"] and rules[1] == ["source_lag"] and "month_end" in rules[2] and rules[3] == ["weekly"]
+    assert rules[0] == ["month_end"] and rules[1] == ["source_lag"] and "month_end" in rules[2] and rules[3] == ["weekly"] and set(rules[4]) == {"weekly"}
 
 
 @needs_node

@@ -443,7 +443,7 @@ def test_bt_head_1(sm, want):
     assert _tag(html_of(bv.head(_f(summary=sm))), "h1") == [want]
 
 
-@pytest.mark.parametrize("default, who", [(True, "The record’s rules"), (False, "These rules")])
+@pytest.mark.parametrize("default, who", [(True, "The record’s rules to December 2026,"), (False, "These rules")])
 def test_bt_head_2(default, who):
     doc = html_of(bv.head(_f(default=default)))
     assert _tag(doc, "p")[1] == (f"{who} replayed on the Nifty 500 as it stood each month, 1 Feb 2010 to 30 Oct 2026, on "

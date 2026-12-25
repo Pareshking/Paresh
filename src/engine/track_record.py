@@ -156,6 +156,34 @@ TRACK_RECORD_CONFIG: dict[str, Any] = {
 }
 
 
+# "Sell later" as the live rule, from the January 2027 book (owner, 25 Dec 2026; every figure: docs/BACKTEST_RECORD.md
+# sections 4 and 5). A holding is kept while its close is above its 200-day average (it was the 50-day, the buying rule's)
+# and it ranks in the first 90 (it was 40). Buying is unchanged: above the 50-day average, within 20% of the 52-week high.
+# Forward-dated like every rule above: the first signal struck under it is 30 Dec 2026, so every month before January 2027
+# keeps its fingerprint and replays unchanged. Kept out of TRACK_RECORD_CONFIG, because the shadow records are built on
+# that and theirs do not move: the record itself runs on RECORD_CONFIG, and a page that shows the rule asks live_config.
+LATER_SIGNAL = "2026-12-30"                              # its first signal
+LATER_FROM = pd.Period(LATER_SIGNAL, freq="M") + 1       # and that signal's BOOK month, January 2027
+LATER_EXIT = {"exit_ema_period": 200, "buffer_n": 90}
+# What the record is run and fingerprinted on. `exit_rule_from` dates the two keys beside it (FORWARD_DATED_COMPANIONS),
+# so one run crosses the change: signals before it sell below the 50-day average or past `buffer_n` 40.
+RECORD_CONFIG: dict[str, Any] = {**TRACK_RECORD_CONFIG, "exit_rule_from": LATER_SIGNAL,
+                                 "exit_ema_period": LATER_EXIT["exit_ema_period"], "exit_buffer_n": LATER_EXIT["buffer_n"]}
+
+
+def live_config(month) -> dict[str, Any]:
+    """The live system's rules for the book of `month` (a Period, or anything pd.Period reads): TRACK_RECORD_CONFIG as it
+    is before LATER_FROM; from it, with `exit_ema_period` 200 and `buffer_n` 90."""
+    cfg = dict(TRACK_RECORD_CONFIG)
+    return {**cfg, **LATER_EXIT} if pd.Period(month, freq="M") >= LATER_FROM else cfg
+
+
+def live_config_at(signal) -> dict[str, Any]:
+    """live_config for the book struck at the `signal` close, and for each day it is held until the next signal: a day before
+    30 Dec 2026 is judged by the old rule, that day and every one after it by the new."""
+    return live_config(LATER_FROM if pd.Timestamp(signal).normalize() >= pd.Timestamp(LATER_SIGNAL) else LATER_FROM - 1)
+
+
 # The Recommendation, recorded forward beside the live system and never traded
 # (owner, 12 Oct 2026, TODO 6 and 9; docs/archive/REGIME_SETTINGS_2026-10-12.md): the
 # live record's setup with 30 holdings, keep while in the top 90 and a 200-day
@@ -205,19 +233,22 @@ class Shadow:
 
 
 LONG_HEAVY_WEIGHTS = [0.0, 0.10, 0.20, 0.30, 0.40]
+# Said of each shadow that differs from the live book in one buying or scoring rule: from January 2027 it differs in the
+# selling rule too, so its lead over the live book is not that one rule's.
+OLD_EXIT_NOTE = "sells by the live rule to December 2026 (50D EMA, top 40)"
 SHADOWS: dict[str, Shadow] = {
     "recommendation": Shadow(
         "recommendation", SHADOW_NAME, "30 holdings · keep while in the top 90 · 200D EMA",
         SHADOW_CONFIG, SHADOW_INCEPTION, SHADOW_LEDGER_PATH),
     "high90": Shadow(
         "high90", "Near-high 90% (shadow)",
-        "buy only within 10% of the 52-week high (live: 20%)",
+        "buy only within 10% of the 52-week high (live: 20%) · " + OLD_EXIT_NOTE,
         {**TRACK_RECORD_CONFIG, "high_pct": 0.90},
         pd.Period("2026-12", freq="M"), LEDGER_PATH.with_name("track_record_shadow_high90.json")),
     "breadth_long": Shadow(
         "breadth_long", "Breadth + long lookback (shadow)",
         "within 10% of the high · lookback weights 0/10/20/30/40 · 50% invested when "
-        "60% or fewer of the Nifty 500 are above their 200D SMA",
+        "60% or fewer of the Nifty 500 are above their 200D SMA · " + OLD_EXIT_NOTE,
         {**TRACK_RECORD_CONFIG, "high_pct": 0.90, "config_weights": LONG_HEAVY_WEIGHTS},
         pd.Period("2026-12", freq="M"), LEDGER_PATH.with_name("track_record_shadow_breadth_long.json"),
         breadth_rule=(0.60, 0.50)),
@@ -230,19 +261,20 @@ SHADOWS: dict[str, Shadow] = {
     # picked on, so it is judged forward. From the December 2026 book.
     "skip5": Shadow(
         "skip5", "Skip 5 days (shadow)",
-        "score read 5 sessions before the signal; gates and fills on the signal day",
+        "score read 5 sessions before the signal; gates and fills on the signal day · " + OLD_EXIT_NOTE,
         {**TRACK_RECORD_CONFIG, "score_skip": 5},
         pd.Period("2026-12", freq="M"), LEDGER_PATH.with_name("track_record_shadow_skip5.json")),
     # Owner, 28 Nov 2026 ("Both (a) and (b) as separate shadows"; TODO S243,
     # docs/archive/INDICATOR_SEARCH_2026-11-28.md round 3): the live buying rules
-    # with looser keep rules -- a holding is sold only below its 200-day EMA (live:
-    # 50) or once it falls out of the top 90 (live: 40). Month-end sales were about
+    # with looser keep rules -- a holding is sold only below its 200-day EMA (live
+    # then: 50) or once it falls out of the top 90 (live then: 40). The live rule itself from January 2027. Month-end sales were about
     # neutral in the book's history; from 2010 in the engine +5.6 pts a year in both
     # halves, turnover about half, on the same history it was found on. The second
     # adds skip 5. From the December 2026 book.
     "loose_exit": Shadow(
         "loose_exit", "Loose exits (shadow)",
-        "buying unchanged; a holding is sold below its 200D EMA (live: 50D) or out of the top 90 (live: 40)",
+        "buying unchanged; a holding is sold below its 200D EMA or out of the top 90: the live rule from January 2027, "
+        "recorded here a month earlier (live in December 2026: 50D, top 40)",
         {**TRACK_RECORD_CONFIG, "exit_ema_period": 200, "buffer_n": 90},
         pd.Period("2026-12", freq="M"), LEDGER_PATH.with_name("track_record_shadow_loose_exit.json")),
     "loose_exit_skip5": Shadow(
@@ -499,9 +531,12 @@ def run_backtest_kwargs(cfg: dict[str, Any]) -> dict[str, Any]:
         # Research option, set only by a shadow book (SHADOWS["skip5"]). It is
         # not in TRACK_RECORD_CONFIG, so no live month's fingerprint changes.
         "score_skip": int(cfg.get("score_skip", 0)),
-        # The keep rule's own EMA, set only by a shadow book (SHADOWS["loose_exit"]);
-        # None = the buy rule's, as in every live record. Not in TRACK_RECORD_CONFIG.
+        # The keep rule's own EMA and place, and the signal they start at: RECORD_CONFIG's from 30 Dec 2026. A shadow
+        # book (SHADOWS["loose_exit"]) sets the EMA with no date, and its place is its `buffer_n`. None = the buy
+        # rule's EMA and `buffer_n`. Not in TRACK_RECORD_CONFIG.
         "exit_ema_period": cfg.get("exit_ema_period"),
+        "exit_buffer_n": cfg.get("exit_buffer_n"),
+        "exit_rule_from": cfg.get("exit_rule_from"),
         # An index whose stocks are not bought, set only by a shadow book (SHADOWS["best_mix"]); None = no such
         # rule, as in every live record. Not in TRACK_RECORD_CONFIG. That index's dated list (`_no_buy_list`) is
         # per-caller, as the membership is.
@@ -523,9 +558,10 @@ def config_fingerprint(**params: Any) -> str:
 # Rules that start on a date: signals on or after it are struck under them. A month governed by an earlier signal was
 # not struck under them, so they are left out of that month's fingerprint.
 FORWARD_DATED_KEYS = ("members_only_scoring_from", "hold_cap_from", "ema_warmup_from", "high_rule_from",
-                      "window_rule_from", "gap_returns_from")
+                      "window_rule_from", "gap_returns_from", "exit_rule_from")
 # Settings that exist only with a forward-dated rule: left out with it.
-FORWARD_DATED_COMPANIONS = {"hold_cap_from": ("hold_cap", "buy_size", "weight_reset_months")}
+FORWARD_DATED_COMPANIONS = {"hold_cap_from": ("hold_cap", "buy_size", "weight_reset_months"),
+                            "exit_rule_from": ("exit_ema_period", "exit_buffer_n")}
 # Rules that start with a book month ("2027-01": the January 2027 book and every one after it): the fill rule,
 # as run_backtest takes it, and nano's NSE sector cap, which model_record.record_cap reads. Left out of the
 # fingerprint of every month before that one.

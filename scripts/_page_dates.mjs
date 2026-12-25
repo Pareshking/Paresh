@@ -34,7 +34,7 @@ const DATE = `(?:${DAY}|${MONTH})`;
 export const RULES = {
   month_end: /\bmonth-ends?\b|\b(?:finished|completed) months?\b|\blast (?:finished|completed) month\b/i,
   source_lag: /\bnot in yet\b|\bprovisional\b|\blatest day published\b|\bpublishes? .{0,40}\blate\b/i,
-  weekly: /\bweekly\b|\bweek to\b|\beach week\b/i,
+  weekly: /\bweekly\b|\bonce a week\b|\bweek to\b|\beach week\b/i,
 };
 
 // Ends before the session that the page explains elsewhere than in the sentence, or a fault still open. Each entry:

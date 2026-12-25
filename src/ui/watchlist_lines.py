@@ -28,8 +28,9 @@ from dataclasses import dataclass, field
 import pandas as pd
 
 from src.engine.extra_universe import SYSTEM_NAMES, SYSTEM_NANO, NanoWords, nano_terms
-from src.engine.track_record import TRACK_RECORD_CONFIG
 from src.ui import formats
+from src.ui.sell_rules import config_at_next_check
+from src.ui.sell_rules import exit_ema as _exit_ema
 
 # ── Formatting: the shared formatter (S173, src/ui/formats.py); the words below are this page's own ──
 
@@ -80,10 +81,13 @@ class Lines:
     buy: int        # the book buys the top `buy` qualified
     keep: int       # and keeps a holding while it is in the top `keep`
     high_gap: int   # "near the 52W high": within this many percent
+    exit_ema: int = 50   # and while it closes above this average (to buy, a stock is above its 50D EMA)
 
 
-def lines(cfg: dict = TRACK_RECORD_CONFIG) -> Lines:
-    return Lines(int(cfg["top_n"]), int(cfg["buffer_n"]), round((1 - float(cfg["high_pct"])) * 100))
+def lines(cfg: dict | None = None, as_of=None) -> Lines:
+    """The book's lines: `cfg`, or the rules the next check on or after `as_of` applies (S329)."""
+    cfg = config_at_next_check(as_of) if cfg is None else cfg
+    return Lines(int(cfg["top_n"]), int(cfg["buffer_n"]), round((1 - float(cfg["high_pct"])) * 100), _exit_ema(cfg))
 
 
 def group_of(q, ln: Lines) -> str:
@@ -100,6 +104,7 @@ def group_heading(key: str, ln: Lines) -> tuple[str, str]:
         TOP: (f"Top {ln.buy} qualified", "the book buys from these"),
         KEEP: (f"{formats.ordinal(ln.buy + 1)} to {formats.ordinal(ln.keep)} qualified", "kept if held, not bought"),
         PAST: (f"Qualified, past the {formats.ordinal(ln.keep)}", "a holding here is sold"),
+        # A holding between its two averages keeps a place (exit_watch.qualified_ranks), so one listed here is sold.
         FAILS: ("Fails a filter", "not bought; a holding is sold"),
     }[key]
 

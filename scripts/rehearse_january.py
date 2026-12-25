@@ -169,6 +169,7 @@ CHANGES = {
     "s198e": ("src/engine/ultra_nano.py", 'SWITCH_BOOK = pd.Timestamp("2027-01-01")'),
     "s211": ("src/engine/track_record.py", '"window_rule_from": "2026-12-30",'),
     "s226": ("src/engine/track_record.py", '"nse_sector_cap_from": "2027-01",'),
+    "s329": ("src/engine/track_record.py", 'LATER_SIGNAL = "2026-12-30"'),
 }
 # Files a night writes by a change's rule: an off run puts them back as committed, so `night` on the copy rebuilds
 # them by the off rule (the Nano list is built once a month and is not rebuilt while its month is on file).

@@ -16,8 +16,8 @@ import pandas as pd
 import streamlit as st
 
 from src.engine import book_exposure as bx
-from src.engine.exit_watch import RANK_SCALE, CLEAR, SELL, STATUS_LABEL, UNKNOWN, WATCH, Rules, assess, nearest_rule, qualified_ranks
-from src.engine.track_record import TRACK_RECORD_CONFIG
+from src.engine.exit_watch import RANK_SCALE, CLEAR, SELL, STATUS_LABEL, UNKNOWN, WATCH, Rules, assess, nearest_rule, qualified_ranks, rules_at
+from src.engine.track_record import live_config_at
 from src.engine.extra_universe import SYSTEM_750, SYSTEM_NAMES
 from src.ui.system_param import stock_href
 from src.ui import formats as _fmt
@@ -444,7 +444,9 @@ def section_buy(p: Plan) -> list:
     if not p.buys:
         # The evidence is the record's, not tonight's buys: it stays when there is nothing to buy (1 Dec 2026,
         # a book with no trade dropped it and ACTIONS_REQUIREMENTS row 29 failed).
-        return pf_sec([pf_head("ac-buy", "Buy", "none"), f'<p class="dh-note">{e(no_buy_line(p))}</p>', swaps_html(p.swaps)])
+        # On the check evening the names ranked next are here too: "What could still change" no longer lists them (row 9).
+        return pf_sec([pf_head("ac-buy", "Buy", "none"), f'<p class="dh-note">{e(no_buy_line(p))}</p>',
+                       next_row(p) if checked(p) else "", swaps_html(p.swaps)])
     r = p.rank_df.drop_duplicates("Symbol").set_index("Symbol")
     rows = ""
     for b in buy_rows(p):
@@ -460,8 +462,6 @@ def section_buy(p: Plan) -> list:
                  f'<td class="dh-num ac-wide">{_fmt.fixed(b["w"], 1, fraction=True)}%</td>'
                  f'<td class="dh-num dh-b">{"–" if b["amount"] is None else _fmt.inr(b["amount"])}</td>'
                  f'<td class="dh-num">{"–" if b["qty"] is None else f"{b['qty']:,}"}</td></tr>')
-    nxt = "".join(f'<a class="dh-pill" href="{stock_href(s)}" target="_self">{_qplace(p, s)} {e(s)}{_fmt.old_close_mark(p.as_of, p.old[s]) if s in p.old else ""}</a>'
-                  for s in p.next_in_line[:4])
     base = amounts_line(p)
     evid = swaps_html(p.swaps)
     return pf_sec([pf_head("ac-buy", "Buy", "best qualified, not held"), evid,
@@ -473,7 +473,14 @@ def section_buy(p: Plan) -> list:
                  f'</tr></thead><tbody>{rows}</tbody></table></div>',
                  f'<p class="dh-note">{e(base)} {e(p.buy_limit)} '
                  '<span class="ac-phone">On a wider screen each row also shows the weight, the 3- and 6-month returns and the distance from the 52-week high.</span></p>',
-                 f'<div class="ac-nextrow"><span class="dh-muted">{next_label(p)}</span>{nxt}</div>' if nxt else ""])
+                 next_row(p)])
+
+
+def next_row(p: Plan) -> str:
+    """The first four stocks ranked below the buys, each with its place."""
+    nxt = "".join(f'<a class="dh-pill" href="{stock_href(s)}" target="_self">{_qplace(p, s)} {e(s)}{_fmt.old_close_mark(p.as_of, p.old[s]) if s in p.old else ""}</a>'
+                  for s in p.next_in_line[:4])
+    return f'<div class="ac-nextrow"><span class="dh-muted">{next_label(p)}</span>{nxt}</div>' if nxt else ""
 
 
 def next_label(p: Plan) -> str:
@@ -490,9 +497,11 @@ def hold_note(rules: Rules) -> str:
     line's percent are read from exit_watch and the record's rules, not typed."""
     gap = f"{(1 - rules.high_pct):.0%}"
     return ("Ordered by the least room on any sell rule; a full rank buffer counts as a "
-            f"{RANK_SCALE:.0%} fall. “To 50D EMA” and “To −{gap} from 52W high” are how far the price can fall from "
+            f"{RANK_SCALE:.0%} fall. “To {rules.exit_ema}D EMA” and “To −{gap} from 52W high” are how far the price can fall from "
             "today before it crosses that line. Rank 3M · 1M · now: the place among the stocks that pass both filters, "
-            "3 months ago, a month ago and now; \"Out\" means it does not pass them.")
+            "3 months ago, a month ago and now"
+            + ("" if rules.exit_ema == 50 else "; now, a holding the sell rules keep is counted too")
+            + "; \"Out\" means it does not pass them.")
 
 
 def status_label(p: Plan, status: str) -> str:
@@ -521,13 +530,15 @@ def section_hold(p: Plan) -> list:
         q, room = r["Qualified rank"], r["Rank room"]
         buf = "off the list" if pd.isna(q) else (f"{int(room)} to go" if room >= 0 else f"past {p.rules.buffer_n}")
         ema = r["EMA cushion"]
+        # Below the average it is sold on but above its 50D EMA, a holding is kept, and its line is the 50D (exit_watch.assess).
+        other = "" if r["EMA line"] == f"{p.rules.exit_ema}D EMA" else f" ({r['EMA line']})"
         hi = r["High cushion"]
         ret = p.since.get(s)
         rows += (f'<tr>{_name(p, s)}<td class="{word}">{e(status_label(p, status))}</td>'
                  f'<td class="dh-num ac-trail">{_rk(tr[0])}</td><td class="dh-num ac-trail">{_rk(tr[1])}</td>'
                  f'<td class="dh-num"><b>{_rk(tr[2])}</b></td>'
                  f'<td class="dh-num">{e(buf)}</td>'
-                 f'<td class="dh-num {"dh-watch" if pd.notna(ema) and ema < WATCH_EMA_CUSHION else ""}">{"–" if pd.isna(ema) else f"{_fmt.fixed(ema, 1, fraction=True)}%"}</td>'
+                 f'<td class="dh-num {"dh-watch" if pd.notna(ema) and ema < WATCH_EMA_CUSHION else ""}">{"–" if pd.isna(ema) else f"{_fmt.fixed(ema, 1, fraction=True)}%{other}"}</td>'
                  f'<td class="dh-num {"dh-watch" if pd.notna(hi) and hi < WATCH_HIGH_CUSHION else ""}">{"–" if pd.isna(hi) else f"{_fmt.fixed(hi, 1, fraction=True)}%"}</td>'
                  f'<td class="ac-wide">{e(r["why"] or nearest_rule(r, p.rules))}</td>'
                  f'<td class="dh-num {tone(None if ret is None else ret)}">{_fmt.pct(ret)}</td></tr>')
@@ -535,7 +546,7 @@ def section_hold(p: Plan) -> list:
                  '<div class="dh-scroll"><table class="dh-tab dh-tab-s ac-tab"><thead><tr><th scope="col">Holding</th>'
                  '<th scope="col">Status</th><th scope="col" class="dh-num">Rank 3M</th><th scope="col" class="dh-num">1M</th><th scope="col" class="dh-num">Now</th>'
                  f'<th scope="col" class="dh-num">Rank buffer (top {p.rules.buffer_n})</th>'
-                 '<th scope="col" class="dh-num">To 50D EMA</th>'
+                 f'<th scope="col" class="dh-num">To {p.rules.exit_ema}D EMA</th>'
                  f'<th scope="col" class="dh-num">To −{(1 - p.rules.high_pct):.0%} from 52W high</th>'
                  '<th scope="col" class="ac-wide">Closest to</th><th scope="col" class="dh-num">Since entry</th>'
                  f'</tr></thead><tbody>{rows}</tbody></table></div>',
@@ -576,12 +587,11 @@ def gather(source: str, rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmar
     from src.core.datasets import sessions_between
     from src.ui.views.actions_view import next_rebalance
 
-    cfg = TRACK_RECORD_CONFIG
-    rules = Rules(buffer_n=int(cfg["buffer_n"]), high_pct=float(cfg["high_pct"]))
     # The ranking's session, the header's date: the frame's last row can be a session the vendor is still
     # publishing, which dated the plan a day ahead of the page (S264 C08-006).
     as_of = _fmt.session_of(adj_close) if adj_close is not None and len(adj_close) else pd.Timestamp(ist_now().date())
     check, fill = next_rebalance(as_of)
+    cfg, rules = live_config_at(check), rules_at(check)     # the rules that check applies (S329)
     shares, since, held, value, limit, values = {}, {}, {}, capital, "", {}
     if source == "Model book":
         from src.core.config import MODEL_BOOK_CAPITAL
@@ -636,13 +646,13 @@ def gather(source: str, rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmar
         symbols = list(my_symbols or [])
         if not symbols:
             return None
-        plan = plan_rebalance(rank_df, symbols, top_n=len(symbols), buffer_n=rules.buffer_n,
+        plan = plan_rebalance(rank_df, symbols, top_n=len(symbols), buffer_n=rules.buffer_n, exit_ema=rules.exit_ema,
                               stock_cap=float(cfg["stock_cap"]), sector_cap=float(cfg["sector_cap"]))
         since = dict(my_since or {})
         now_w = pd.Series(1.0 / len(symbols), index=symbols)     # your own weights are not known
         uninv = None
         swaps = None
-    q = qualified_ranks(rank_df)
+    q = qualified_ranks(rank_df, held=symbols, rules=rules)
     every = sorted(set(symbols) | set(plan.buys))
     sizes, events, events_note = _sizes(every, as_of), *events_before_fill(every, set(plan.sells), set(plan.buys), as_of, fill)
     px = adj_close if adj_close is not None else pd.DataFrame()
@@ -797,7 +807,7 @@ def render(rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmark_close, syst
     else:
         emit(section_change(p) + section_sell(p) + section_buy(p) + section_after(p) + section_hold(p))
     with st.expander("Buy candidates · the qualified list", expanded=False):
-        render_qualified_view(rank_df, adj_close)
+        render_qualified_view(rank_df, adj_close, p.qrank)
     emit(footer(p))
 
 

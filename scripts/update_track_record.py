@@ -48,7 +48,7 @@ from src.engine.track_record import (  # noqa: E402
     SHADOWS,
     breadth_on,
     overlay_month,
-    TRACK_RECORD_CONFIG,
+    RECORD_CONFIG,
     config_fingerprint_for_month,
     finalize_months,
     load_ledger,
@@ -85,7 +85,7 @@ def record_setup(system: str, shadow: bool = False,
         book = SHADOWS[_shadow_key(shadow)]
         return system, ledger or str(book.ledger_path), book.inception, dict(book.config)
     return (system, ledger or str(systems.ledger_path(system)), systems.inception(system),
-            dict(TRACK_RECORD_CONFIG))
+            dict(RECORD_CONFIG))
 
 
 def _shadow_key(shadow) -> str:

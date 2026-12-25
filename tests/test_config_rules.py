@@ -85,6 +85,7 @@ def test_a_cleared_box_reads_blank_not_the_old_value(monkeypatch):
 def test_the_one_click_sets_are_the_shadow_books():
     assert rs.PRESETS["Loose exits"] == {"cfg_r_exit_ema": 200, "cfg_r_keep": 90}
     assert rs.PRESETS["Loose exits + skip 5 days"] == {"cfg_r_exit_ema": 200, "cfg_r_keep": 90, "cfg_r_skip": 5}
+    assert rs.PRESETS["Best mix"] == {"cfg_r_exit_ema": 200, "cfg_r_keep": 90, "cfg_r_skip": 5, "cfg_r_no_buy": "nifty_100"}
     # A shadow the rules cannot express (the breadth overlay, other weights) is not offered as a set.
     assert "Breadth + long lookback" not in rs.PRESETS
     names = {s.name.replace(" (shadow)", "") for s in SHADOWS.values()}
@@ -98,6 +99,19 @@ def test_the_one_click_sets_are_the_shadow_books():
     assert any("Now: Loose exits + skip 5 days." in str(h.proto) for h in at.get("html"))
     at.pills(key="cfg_r_preset").set_value("Live rules").run()
     assert _rules(at) == rs.live()
+
+
+def test_a_set_moves_the_boxes_in_the_browser_too():
+    """AppTest reads the server's value, which was right all along: the browser kept 40 and 50 under "Now: Best mix" until
+    each box was told to move. `set_value` in the message is what tells it."""
+    at = _app()
+    assert not at.number_input(key="cfg_r_keep").proto.set_value
+    at.pills(key="cfg_r_preset").set_value("Best mix").run()
+    for key, want in (("cfg_r_keep", 90), ("cfg_r_exit_ema", 200), ("cfg_r_skip", 5)):
+        box = at.number_input(key=key)
+        assert box.value == want and box.proto.set_value and box.proto.value == want, key
+    pick = at.selectbox(key="cfg_r_no_buy")
+    assert pick.value == "nifty_100" and pick.proto.set_value
 
 
 def test_only_configuration_and_the_backtest_read_the_rules():
@@ -114,3 +128,14 @@ def test_the_research_notes_name_every_rule_the_owner_asked_about():
     for asked in ("Loose exits", "skip 5", "Bollinger", "1-month", "3-month", "Daily stop", "Relative strength",
                   "market state", "30 holdings"):
         assert asked.lower() in rules.lower(), asked
+
+
+def test_the_sets_are_named_for_what_they_are_once_the_selling_rule_changes(monkeypatch):
+    """From the 30 Dec 2026 check the live rule sells below the 200D EMA or past 90: "Live rules" (top 40, 50D) would be wrong."""
+    import pandas as pd
+
+    from src.core import market_time
+    for day, names in (("2026-12-29", ["Live rules", "Loose exits"]), ("2026-12-30", ["Rules to Dec 2026", "Loose exits (live)"])):
+        monkeypatch.setattr(market_time, "ist_now", lambda d=day: pd.Timestamp(d))
+        assert [rs.set_label(n) for n in ("Live rules", "Loose exits")] == names
+        assert rs.set_label("Skip 5 days") == "Skip 5 days"

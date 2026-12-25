@@ -25,10 +25,11 @@ import pandas as pd
 import requests
 from scripts import canonical_parity_check as c
 
-# Forty-five ranked names, all through both filters: S00..S39, then X01..X05 below the top 40.
-syms = [f"S{i:02d}" for i in range(40)] + [f"X{i:02d}" for i in range(1, 6)]
-rank = pd.DataFrame({"Symbol": syms, "Rank": range(1, 46), "Above 50 EMA": True, "Near 52W High": True,
-                     "Data Gap": "", "Industry": [f"I{i % 10}" for i in range(45)]})
+# Ninety-five ranked names, all through both filters: S00..S89, then X01..X05 below the top 90, the place a holding is
+# kept to at a 2027 signal (40 to the November one).
+syms = [f"S{i:02d}" for i in range(90)] + [f"X{i:02d}" for i in range(1, 6)]
+rank = pd.DataFrame({"Symbol": syms, "Rank": range(1, 96), "Above 50 EMA": True, "Above 200 EMA": True, "Near 52W High": True,
+                     "Data Gap": "", "Industry": [f"I{i % 10}" for i in range(95)]})
 prior = [f"S{i:02d}" for i in range(5, 20)] + [f"X{i:02d}" for i in range(1, 6)]
 signal = pd.Timestamp("2027-01-28")
 
@@ -39,7 +40,7 @@ def record_result(book):
             "live_book": pd.DataFrame({"Symbol": book, "Weight %": 5.0})}
 
 
-struck = [f"S{i:02d}" for i in range(20)]       # the record sells X01..X05 (below the top 40), buys S00..S04
+struck = [f"S{i:02d}" for i in range(20)]       # the record sells X01..X05 (below the top 90), buys S00..S04
 # Ranked on the signal session; the frame's last row (the fingerprint's date) is the fill session after it.
 on_signal = {"price_as_of": "2027-01-28", "price_fingerprint": "2027-01-29 00:00:00_45x45_abc"}
 c.off_list_sells = lambda symbols, system, check: {}
@@ -58,7 +59,7 @@ verdict("record_bought_another", c._plan_matches_record(
 
 # A holding off the list the new book is ranked on is sold whatever its rank, as model_plan sells it.
 c.off_list_sells = lambda symbols, system, check: {"S06": "off the list"} if "S06" in symbols else {}
-# S06 leaves the ranking, so X01 moves up to 40th and is kept, in the plan as in the record (members only).
+# S06 leaves the ranking, so X01 moves up to 90th and is kept, in the plan as in the record (members only).
 off_book = [s for s in struck if s != "S06"] + ["X01"]
 verdict("off_list_sold", c._plan_matches_record(rank, on_signal, record_result(off_book), "nano"))
 c.off_list_sells = lambda symbols, system, check: {}
@@ -165,7 +166,7 @@ def test_a_system_whose_ranking_cannot_be_read_is_skipped(outcome):
 
 def test_a_readable_system_is_compared_on_its_own_universe(outcome):
     assert outcome["nano_compared"]["ok"] is True
-    assert outcome["asked"] == [["nano", 45]]
+    assert outcome["asked"] == [["nano", 95]]
 
 
 def test_a_check_that_raises_is_a_skip_for_its_system_only(outcome):

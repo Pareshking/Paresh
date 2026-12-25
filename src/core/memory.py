@@ -205,7 +205,7 @@ def drop_caches_for_new_revision(clear_fns) -> dict:
 # is anything its memos hold. Measured 15 Nov 2026 (local app, five pulls): with
 # the caches cleared but these memos left, resident memory still rose ~50 MB a
 # pull. They are emptied in the OLD modules before those are dropped.
-_MEMO_NAMES = ("_RUN_MEMO", "_SNAPSHOT_CACHE", "_BASIS_MEMO", "_DOWNLOAD_MEMO", "_store_memo")
+_MEMO_NAMES = ("_RUN_MEMO", "_SNAPSHOT_CACHE", "_BASIS_MEMO", "_FACTORS_MEMO", "_DOWNLOAD_MEMO", "_store_memo")
 
 
 def clear_module_memos(modules: dict, keep: frozenset[str] = frozenset()) -> int:

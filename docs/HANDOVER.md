@@ -104,10 +104,9 @@ archived handover, same number.
 
 **Decisions with no date**
 
-- **14. The live selling rule (S317).** Sell a holding below its 200-day average or past rank 90 (today 50-day, rank 40). Every figure: [BACKTEST_RECORD](BACKTEST_RECORD.md) §4-5.
-  After tax +3.3 a year on the Nifty 500 (2010-26), +1.4 on the 750 (2021-26), half the trades; expect 1 to 2. Not "proven" by the plan, so a judgement. Rank 90 is right with the
-  200-day exit and 20 stocks. "Loose exits" records it from December. **Live from the January 2027 book (owner, 25 Dec: "yes, approve both, rehearse January by 29 December")**, all three systems,
-  in the PR after the January batch. If the rehearsal fails it is taken back and waits for the March reset; the Nifty 1000 and Ultra Nano have no dated history to test it on.
+- **14. The live selling rule (S317, S329): decided, live from the January 2027 book.** Sold below the 200-day average or past rank 90 (to December 50-day, rank 40), all three systems; owner,
+  25 Dec: "yes, approve both, rehearse January by 29 December". Rehearsed 25 Dec from 30 Dec to 1 Feb on made-up prices. Every figure: [BACKTEST_RECORD](BACKTEST_RECORD.md) §4-5; it is a judgement, not proven.
+  Open: the Nifty 1000 and Ultra Nano have no dated history to test it on; the Backtest page still opens on the old rule. To take it back: `rehearse_january.py off --change s329` runs January without it.
 - **D4 for later months** (after the launch): this year is settled, "Keep 30 Dec, this year" (`rebalance_calendar.PLANNED_SIGNALS`).
 - **S264:** C05-029, the float32 fingerprint; `owner_cleanup`, keep or retire (`docs/PENDING_DELETIONS.md`). **Approved, built and merged with the January batch, 25 Dec:** C02-026, refuse a changed row inside the frozen index history; S295's size and sum
   rules. C11-007 is closed: the owner keeps the second Total Market collector ("keep it", 24 Dec).
@@ -127,7 +126,7 @@ Scheduled tasks. A finished one leaves this table; its result is in its TODO row
 | 24 Dec 22:52 | S307: did the outside clock's first call start the catch-up | `trig_01Gr3bh6RxwemLwTdaDUKp3e` |
 | 25 Dec 07:40 | S307: were the night's prices live by ~23:45 IST | `trig_01AFza7bD2VdQcxznRaocnem` |
 | 24 Dec 16:15 | S309 L0: did `nse_reference_sync` re-read the notices ledger with parser 3 | `trig_01Vs83NH1QqA94sJ1GD9Nc3d` |
-| 29 Dec 09:13 | S278: confirms r7 (47ae4439). If no code has merged since, the 30 Dec night on main's data in both Total Market cases: the 1000's list, former-member prices, the 1000's Portfolio and Actions. Otherwise the full set (forensic audit session) | `trig_01Q3wxtPmH4cV89wyo5ajd5D` |
+| 29 Dec 09:13 | S278: NSE's sessions of 30 and 31 Dec still stand (if one is lost the January signal is 29 Dec, and `LATER_SIGNAL` and `window_rule_from`, dated 30 Dec, need re-dating before the night). Then it confirms r7 (47ae4439). If no code has merged since, the 30 Dec night on main's data in both Total Market cases: the 1000's list, former-member prices, the 1000's Portfolio and Actions. Otherwise the full set (forensic audit session) | `trig_01Q3wxtPmH4cV89wyo5ajd5D` |
 | 30 Dec 00:43 | S278: main's head compared with 47ae4439: the suite at three clocks if no code has merged since, else the full set again (forensic audit session) | `trig_017WiDzjfk3tVNVNSiPDFyAf` |
 | 30 Dec 22:35 | S278, the signal night: dispatch `screener_sync` (`daily_sync` follows), January list live by ~23:40; read whether NSE's Total Market file still lists INDIAGLYCO (out from 31 Dec, `ind_prs11122026.pdf`) and whether the 1000's pages show it priced (forensic audit session) | `trig_013tGKwz2BhbSotszDAKkkSz` |
 | 30 Dec 23:15 | Lead check: dispatches once if 22:35 did not, then checks the pages | `trig_01CcJJ5ppp78jhThZh6zbNWv` |

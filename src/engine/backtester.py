@@ -770,7 +770,12 @@ def hold_cap_on(hold_cap: float | None, hold_cap_from: str | None, signal) -> bo
     """Whether the let-winners-run rule governs the rebalance struck at `signal`."""
     if hold_cap is None:
         return False
-    return hold_cap_from is None or pd.Timestamp(signal).normalize() >= pd.Timestamp(hold_cap_from).normalize()
+    return rule_on(hold_cap_from, signal)
+
+
+def rule_on(since: str | None, signal) -> bool:
+    """Whether a rule dated `since` governs the book struck at `signal`; a rule with no date governs every one."""
+    return since is None or pd.Timestamp(signal).normalize() >= pd.Timestamp(since).normalize()
 
 
 def _let_winners_run(target: pd.Series, standing: pd.Series, prev_holdings,
@@ -1297,6 +1302,8 @@ def run_backtest(
     exit_ema_period: int | None = None,
     exit_high_pct: float | None = None,
     exit_ath_pct: float | None = None,
+    exit_buffer_n: int | None = None,
+    exit_rule_from: str | None = None,
     ath_min_years: float = 3.0,
     members_only_scoring_from: str | None = MEMBERS_ONLY_SCORING_FROM,
     ema_warmup_from: str | None = EMA_WARMUP_FROM,
@@ -1399,7 +1406,20 @@ def run_backtest(
     # Separate rules for KEEPING a holding (owner, 9 Oct 2026). A stock not held
     # must pass the entry rules; a held one stays eligible while it passes these.
     # All None: one set of rules for both, exactly as before.
+    # From `exit_rule_from` on, when a date is given (the record: its 30 Dec 2026 signal, track_record.LATER_SIGNAL):
+    # an earlier signal keeps the entry rules and `buffer_n`, as it was struck. `exit_buffer_n`: the place a holding is
+    # kept to under these rules; None is `buffer_n`.
     _exit_rules = any(v is not None for v in (exit_ema_period, exit_high_pct, exit_ath_pct))
+    if exit_buffer_n is not None and int(exit_buffer_n) < int(top_n):
+        raise ValueError(f"exit_buffer_n must be at least top_n ({top_n}), not {exit_buffer_n!r}")
+
+    def _keep_rule(signal) -> tuple[bool, int, int, float, float | None]:
+        """At `signal`: whether the keep rules differ from the entry rules, then the place kept to, the average's
+        sessions, the share of the 52-week high and of the all-time high."""
+        if not rule_on(exit_rule_from, signal):
+            return False, effective_buffer, ema_period, high_pct, ath_pct
+        return (_exit_rules, effective_buffer if exit_buffer_n is None else int(exit_buffer_n), exit_ema_period or ema_period,
+                exit_high_pct or high_pct, exit_ath_pct or ath_pct)
     WINDOWS = MOMENTUM_WINDOWS
     prices = _adj_close.dropna(axis=1, how="all").copy()
 
@@ -1663,7 +1683,8 @@ def run_backtest(
             valid &= near_ath
         # The masks _exit_reason explains a sale with: the keep rules when set.
         keep_ema, keep_high, keep_ath = above_ema, near_high, near_ath
-        if _exit_rules:
+        own_exit, keep_to, exit_span, exit_high, exit_ath = _keep_rule(dates[start_idx])
+        if own_exit:
             keep_ema = _p > _ema_at(start_idx, ema_exit)
             keep_high = _p >= _hi * (exit_high_pct if exit_high_pct is not None else high_pct)
             keep_ath = ((_p >= _ath * exit_ath_pct) | ~_ath_ok) if exit_ath_pct is not None else near_ath
@@ -1671,6 +1692,7 @@ def run_backtest(
             if keep_ath is not None:
                 keep &= keep_ath
             valid = valid | (keep & prices.columns.isin(prev_holdings))
+            keep_ema |= above_ema & ~keep_high   # above the buying average, it is the 52W high that sells it: near it, it stays
 
         # ── Point-In-Time Universe ───────────────────────────────────────────
         # Restrict to the stocks that were IN the index on the signal date. A
@@ -1724,7 +1746,7 @@ def run_backtest(
 
         # ── Buffer Zone Selection (Turnover Reduction) ───────────────────────
         holdings = _select_holdings(
-            full_ranked, prev_holdings, top_n, effective_buffer,
+            full_ranked, prev_holdings, top_n, keep_to,
             sector_map=cap_map or None,
             max_per_sector=sector_slots(top_n, stock_cap, sector_cap) if cap_map else None,
         )
@@ -1818,14 +1840,14 @@ def run_backtest(
             p_exit = _fill_price(prices, s, fwd_start)
             reason = _exit_reason(
                 s, full_ranked, keep_ema, keep_high,
-                exit_ema_period or ema_period, exit_high_pct or high_pct, effective_buffer,
+                exit_span, exit_high, keep_to,
                 index_mask=idx_mask, liq_mask=liq_mask, signal_date=dates[start_idx],
-                near_ath=keep_ath, ath_pct=exit_ath_pct or ath_pct,
+                near_ath=keep_ath, ath_pct=exit_ath,
                 new_book=holdings, sector_map=cap_map or None,
                 max_per_sector=sector_slots(top_n, stock_cap, sector_cap) if cap_map else None,
             )
             sale_rules[s, f"{p_start_dt:%d %b %Y}"] = _rules_broken(
-                s, full_ranked, _p, keep_ema, keep_high, effective_buffer, keep_ath=keep_ath, index_mask=idx_mask,
+                s, full_ranked, _p, keep_ema, keep_high, keep_to, keep_ath=keep_ath, index_mask=idx_mask,
                 liq_mask=liq_mask, new_book=holdings, sector_map=cap_map or None,
                 max_per_sector=sector_slots(top_n, stock_cap, sector_cap) if cap_map else None,
             )
@@ -2193,7 +2215,8 @@ def run_backtest(
         if p_near_ath is not None:
             p_valid &= p_near_ath
         p_keep_ema, p_keep_high, p_keep_ath = p_above_ema, p_near_high, p_near_ath
-        if _exit_rules:
+        p_own_exit, p_keep_to, p_exit_span, p_exit_high, p_exit_ath = _keep_rule(prices.index[rebal_idx])
+        if p_own_exit:
             p_keep_ema = _pp > _ema_at(rebal_idx, ema_exit)
             p_keep_high = _pp >= _phi * (exit_high_pct if exit_high_pct is not None else high_pct)
             p_keep_ath = ((_pp >= _path * exit_ath_pct) | ~_path_ok) if exit_ath_pct is not None else p_near_ath
@@ -2201,6 +2224,7 @@ def run_backtest(
             if p_keep_ath is not None:
                 p_keep &= p_keep_ath
             p_valid = p_valid | (p_keep & prices.columns.isin(prev_holdings))
+            p_keep_ema |= p_above_ema & ~p_keep_high   # as above: the reason given for the sale, not the sale
         p_idx_mask = _index_mask(_membership, prices.columns, _member_day(rebal_idx), _lists)
         if p_idx_mask is not None:
             p_valid &= p_idx_mask
@@ -2237,7 +2261,7 @@ def run_backtest(
         p_cap_map = _cap_map(rebal_signal_dt)
 
         new_holdings = _select_holdings(
-            p_ranked, prev_holdings, top_n, effective_buffer,
+            p_ranked, prev_holdings, top_n, p_keep_to,
             sector_map=p_cap_map or None,
             max_per_sector=sector_slots(top_n, stock_cap, sector_cap) if p_cap_map else None,
         ) if not p_ranked.empty else []
@@ -2299,11 +2323,10 @@ def run_backtest(
                     "Weight %": 0.0,
                     "Reason": _exit_reason(
                         s, p_ranked, p_keep_ema, p_keep_high,
-                        exit_ema_period or ema_period, exit_high_pct or high_pct,
-                        effective_buffer,
+                        p_exit_span, p_exit_high, p_keep_to,
                         index_mask=p_idx_mask, liq_mask=p_liq,
                         signal_date=prices.index[rebal_idx],
-                        near_ath=p_keep_ath, ath_pct=exit_ath_pct or ath_pct,
+                        near_ath=p_keep_ath, ath_pct=p_exit_ath,
                         new_book=new_holdings, sector_map=p_cap_map or None,
                         max_per_sector=sector_slots(top_n, stock_cap, sector_cap) if p_cap_map else None,
                     ),

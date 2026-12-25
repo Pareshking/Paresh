@@ -177,7 +177,8 @@ the ticker, the file name and the symptom (`grep -n "F27 \|PTCIL" docs/DATA_FIND
   F52 "Precomputed ranking rejected" on every boot · F74 a week's volume on its last session after the monthly deep check ("Volume spike" 401 of 750)
 
 **The record, the books and the January launch**
-- F65, F66, F67 stored books: RATNAVEER / RPEL, the November replay, Combined's November · F68, F69, F70 rehearsal 1's differences
+- F65, F66, F67 stored books: RATNAVEER / RPEL, the November replay, Combined's November · F68, F69, F70 rehearsal 1's differences ·
+  F75 the pages' 200D EMA against the record's
 - F71, F72 a restated close moving a December book, and the freeze gate · F63, F64 the Ultra Nano band in Screener's store
 
 **Explained at more length** (same file, "Longer explanations"): eight small caps whose closes stop on 29 Sep 2026 (S81); three

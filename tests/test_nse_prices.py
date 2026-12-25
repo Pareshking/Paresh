@@ -66,6 +66,27 @@ def _split_inputs():
     return closes, pd.DataFrame([row, {**row, "series": "BE"}])
 
 
+def test_the_action_factors_are_worked_out_once_for_the_same_closes_and_actions(monkeypatch):
+    """Every system's record frame asks for them (S329): one answer, equal to a fresh one, that no caller can change, and a
+    changed close or action works them out again."""
+    npx._FACTORS_MEMO.clear()
+    calls, real = [], npx.na.action_factors
+    monkeypatch.setattr(npx.na, "action_factors", lambda *a: calls.append(1) or real(*a))
+    closes, actions = _split_inputs()
+    fresh, verdicts = real(closes, actions)
+    for _ in range(3):
+        f, v = npx._action_factors(closes, actions)
+        pd.testing.assert_frame_equal(f, fresh, check_exact=True)
+        pd.testing.assert_frame_equal(v, verdicts)
+        f.iloc[:] = 9.0
+        v.iloc[:, 0] = "X"
+    assert len(calls) == 1
+    npx._action_factors(closes * 1.01, actions)
+    npx._action_factors(closes, actions.assign(price_factor=0.2))
+    assert len(calls) == 3
+    npx._FACTORS_MEMO.clear()
+
+
 def test_a_split_that_the_price_confirms_is_applied_once():
     closes, actions = _split_inputs()
     out, rep = npx.adjusted_close(closes, nh.dedupe_actions(actions.assign(

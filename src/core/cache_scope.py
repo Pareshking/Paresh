@@ -51,9 +51,9 @@ KEPT_DATA = frozenset({
     "src/ui/views/dashboard_home_view.py:_history_reads", # prices and ranking; the breadth history is mapped above
     "src/ui/views/ranking_view.py:_qualified_trail",      # prices and symbols
 })
-# The module memo it leaves: nse_prices' record frame, keyed on the NSE files, the prices, the membership and the store
+# The module memos it leaves: nse_prices' corporate-action factors, keyed on the closes and the actions themselves, and its record frames, keyed on the NSE files, the prices, the membership and the store
 # itself. Rebuilding it was the largest single cost of a page after a pull (about 3 of 7.6 s, 24 Dec 2026).
-KEPT_MEMOS = frozenset({"_BASIS_MEMO"})
+KEPT_MEMOS = frozenset({"_BASIS_MEMO", "_FACTORS_MEMO"})
 # What it clears. The rankings, market caps, lists and pointers move without a commit; the rest are cheap, or their
 # keys do not name all they read. app.py's own are cleared there, where they are defined.
 CLEARED_IN_APP = ("load_mcaps_cached", "_fetch_ranking_snapshot", "_validate_precomputed_contract", "_load_tv_cached",

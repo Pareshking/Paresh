@@ -57,13 +57,20 @@ _SYSTEM_TAGS = {"NANO250", "NANO"}
 # phone list keeps only rank, stock, path and the price cell, which carries the
 # 3M return under the price.
 PERIOD_WINDOWS = tuple(MOMENTUM_MONTHS)          # the ranking's own windows (config)
-# The model book's lines (TRACK_RECORD_CONFIG: top_n 20, buffer_n 40,
-# high_pct 0.80), drawn under those qualified places in rank order. Read from the
-# rules, not typed (S203 rule 9).
+# The model book's lines, drawn under those qualified places in rank order: bought to top_n (20), kept to
+# keep_cut() (40, and 90 from the January 2027 book, S329). Read from the rules, not typed (S203 rule 9).
 from src.engine.track_record import TRACK_RECORD_CONFIG as _TR_CFG  # noqa: E402
 
-BUY_CUT, KEEP_CUT = int(_TR_CFG["top_n"]), int(_TR_CFG["buffer_n"])
+BUY_CUT = int(_TR_CFG["top_n"])
 NEAR_HIGH_GAP_PCT = int(_fmt.half_up((1 - float(_TR_CFG["high_pct"])) * 100))
+
+
+def keep_cut(as_of=None) -> int:
+    """The last qualified place a holding is kept at, by the rules of the next check on or after `as_of`."""
+    from src.ui.sell_rules import config_at_next_check
+    return int(config_at_next_check(as_of)["buffer_n"])
+
+
 def cell_title_ema(em: float) -> str:
     """S203 sc.cell.1: "3.2% below its 50D EMA", half up."""
     return f"{_fmt.fixed(abs(em), 1)}% below its 50D EMA"
@@ -84,7 +91,7 @@ _ALL = {
     # Places moved in a month: shown only for Big movers, which sorts on it.
     "d1m": ("Places, 1M", "num"),
     # S87 (owner, 7 Nov): place among the stocks that pass both filters (the
-    # list the book buys from: top 20, kept while in the top 40), now and on the
+    # list the book buys from: top 20, kept while in the top 90, 40 to December 2026), now and on the
     # trail's two dates, from the Dashboard's own function (`rank_trails`), and
     # the composite score the ranking is sorted by.
     "q3": ("3M ago", "num"), "q1": ("1M ago", "num"),
@@ -93,6 +100,8 @@ _ALL = {
     "idx": ("NSE index", "text"), "ind": ("Sector", "text"),
     "mcap": ("Market cap, Cr", "num"),
     "hi": ("From 52W high", "num"), "ath": ("From all-time high", "num"), "ema": ("vs 50D EMA", "num"),
+    # The average a holding is kept above from the January 2027 book (S329): the sell rule beside the buy filter.
+    "ema200": ("vs 200D EMA", "num"),
     "vol": ("Volume", "text"),
     "above": ("Above 50D EMA", "num"), "near": ("Near 52W high", "num"), "athf": ("At all-time high", "num"),
     "nh1": ("New highs 1M", "num"), "nh3": ("New highs 3M", "num"),
@@ -106,6 +115,7 @@ _ALL = {
 }
 # The column with_best_mix (ranking_view) adds; a table without it does not draw it.
 BEST_MIX_RANK = "Best Mix Rank"
+EXIT_AVERAGE = "% 200 EMA"
 for _w in PERIOD_WINDOWS:
     _ALL[f"r{_w}"] = (f"{_w}M return", "num")
     _ALL[f"sh{_w}"] = (f"{_w}M Sharpe", "num")
@@ -124,7 +134,7 @@ _QUANT_KEYS = (
     # No qualified place 3M and 1M ago (owner, 24 Nov 2026: "Qualified: Now only"): near the top it repeated the
     # rank before (71 and 70, 3 and 3) and differed only where a stock was "Out". The Watchlist keeps them.
     ("rank", "stock", "price", "p3", "p1", "qrank", "score", "idx", "ind", "mcap",
-     "hi", "ath", "ema", "vol", "above", "near", "athf", "nh1", "nh3")
+     "hi", "ath", "ema", "ema200", "vol", "above", "near", "athf", "nh1", "nh3")
     + tuple(f"{k}{w}" for w in PERIOD_WINDOWS for k in ("r", "sh", "dd"))
     + ("gap", "ffill", "hz", "spark")
 )
@@ -134,7 +144,7 @@ _CORE_KEYS = ("rank", "stock", "price", "p3", "p1", "qrank", "idx", "ind", "mcap
 # 3M and 1M ago beside "Now" and the plan's word after it. Its phone list keeps the
 # stock, the price, the qualified place and the plan (the page names what it drops).
 _WATCH_KEYS = ("rank", "stock", "price", "p3", "p1", "q3", "q1", "qrank", "plan", "idx", "ind", "mcap",
-               "r1", "r3", "r6", "r12", "dd3", "hi", "ema", "vol", "above", "near", "spark")
+               "r1", "r3", "r6", "r12", "dd3", "hi", "ema", "ema200", "vol", "above", "near", "spark")
 _WATCH_PHONE = {"stock", "price", "qrank", "plan"}
 # The Best mix's own place beside the phone list's columns, under a shorter header there.
 _MIX_PHONE = {"rank", "stock", "bm", "spark", "price"}
@@ -152,7 +162,7 @@ _QUANT_GROUPS = (
     # No label over the one Score column: "Score" over "Score" said it twice (S189 item 8).
     ("", ("score",)),
     ("Company", ("idx", "ind", "mcap")),
-    ("Filters and highs", ("hi", "ath", "ema", "vol", "above", "near", "athf", "nh1", "nh3")),
+    ("Filters and highs", ("hi", "ath", "ema", "ema200", "vol", "above", "near", "athf", "nh1", "nh3")),
     *((f"{w} month{'s' if w > 1 else ''}", (f"r{w}", f"sh{w}", f"dd{w}")) for w in PERIOD_WINDOWS),
     ("Data health", ("gap", "ffill", "hz")),
     ("Trend", ("spark",)),
@@ -167,7 +177,7 @@ GROUP_ROW_PX = 40   # a heading row of the Watchlist's groups (14 + 20 + 6 px)
 
 def columns_for(density: str, available=None, movers: bool = False) -> list[tuple[str, str, str | None]]:
     """The columns of a view. `available` is the ranking's column names, used to
-    drop the past qualified places when the ranking carries none. `movers` adds the
+    drop the past qualified places and the distance from the 200D EMA when the ranking carries none. `movers` adds the
     places moved in a month after the past ranks (Big movers sorts on it). A view
     carrying the Best mix's place (BEST_MIX_RANK) shows it.
 
@@ -180,6 +190,8 @@ def columns_for(density: str, available=None, movers: bool = False) -> list[tupl
         _WATCH_KEYS if d.startswith("Watchlist") else _CORE_KEYS)
     if available is not None and "Qualified (-1M)" not in available:
         keys = tuple(k for k in keys if k not in ("q3", "q1"))
+    if available is not None and EXIT_AVERAGE not in available:   # added at page load (exit_watch.with_exit_average)
+        keys = tuple(k for k in keys if k != "ema200")
     if movers:
         at = keys.index("p1") + 1 if "p1" in keys else 3
         keys = keys[:at] + ("d1m",) + keys[at:]
@@ -343,7 +355,7 @@ def _row_html(row: dict, cols: list, paths: dict, highlight: str = "") -> str:
     place_note = str(row.get("Place Note") or "").strip()
     cut_txt = "" if place_note else (
         f"The book buys to here: the {_fmt.ordinal(BUY_CUT)} qualified" if qr == BUY_CUT else
-        f"A holding is kept to here: the {_fmt.ordinal(KEEP_CUT)} qualified" if qr == KEEP_CUT else "")
+        f"A holding is kept to here: the {_fmt.ordinal(keep)} qualified" if qr == (keep := keep_cut()) else "")
     sc = _num(row.get("Score"))
     # One precision with the stock page (formats.SCORE_PLACES, S264 C06-030).
     cells["score"] = (f'<td class="n" data-v="{"" if sc is None else sc}">'
@@ -401,8 +413,9 @@ def _row_html(row: dict, cols: list, paths: dict, highlight: str = "") -> str:
     ath_title = f' title="Peak printed {_esc(peak)}"' if peak else ""
     cells["ath"] = _peak_cell(ath_v, ath_title)
     em = _num(row.get("% 50 EMA"))
-    cells["ema"] = (f'<td class="n {"" if em is None else "pos" if em > 0 else "neg" if em < 0 else ""}" '
-                    f'data-v="{"" if em is None else em}">{"–" if em is None else _signed(em) + "%"}</td>')
+    for key, v in (("ema", em), ("ema200", _num(row.get(EXIT_AVERAGE)))):
+        cells[key] = (f'<td class="n {"" if v is None else "pos" if v > 0 else "neg" if v < 0 else ""}" '
+                      f'data-v="{"" if v is None else v}">{"–" if v is None else _signed(v) + "%"}</td>')
     vol = str(row.get("Volume") or "Normal")
     # "High" is one day's volume at 1.5x or more its 20-day average
     # (momentum.py): a spike, not a high-volume stock (S87 item 3).
@@ -671,7 +684,7 @@ ths.forEach(function(th,i){
     });
     rows.forEach(function(r){tbody.appendChild(r);});
     drawShown();   // the rows this order brings into view
-    // The lines under the 20th and 40th qualified stock mean something only
+    // The lines under the last place bought and the last kept (20th and 90th) mean something only
     // in rank order.
     const k=th.getAttribute('data-k');
     tbl.classList.toggle('byrank',dir==='asc'&&(k==='rank'||k==='qrank'));

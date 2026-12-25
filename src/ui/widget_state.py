@@ -87,6 +87,12 @@ def remember(key: str, value: Any) -> None:
     st.session_state[mirror_key(key)] = value
 
 
-def forget(key: str) -> None:
-    """Drop a widget's own state so the mirror is what it reads next run."""
-    st.session_state.pop(key, None)
+def put(key: str, value: Any) -> None:
+    """Move a widget to `value` from a button's or a pill's callback, and only from there.
+
+    Dropping the widget's state instead left the browser on the old number: Streamlit now knows a widget by its key alone,
+    so a new `value=` under the same key does not reach a box already on the page (seen 25 Dec 2026: "Now: Best mix" over
+    boxes that still read 40 and 50). A value written in a callback does, and prints no warning beside a default.
+    """
+    remember(key, value)
+    st.session_state[key] = value
