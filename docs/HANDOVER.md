@@ -131,7 +131,7 @@ Scheduled tasks. A finished one leaves this table; its result is in its TODO row
 | 30 Dec 23:15 | Lead check: dispatches once if 22:35 did not, then checks the pages | `trig_01CcJJ5ppp78jhThZh6zbNWv` |
 | 31 Dec 22:35 | S278, the launch night: the same dispatch, January's book filled at the 31 Dec close (forensic audit session) | `trig_012zpBJFKw7TFaqDMT6iphws` |
 | 31 Dec 23:15 | Lead check, as on 30 Dec | `trig_013C7zbcvk11iSRAQtggEDUr` |
-| 31 Dec 08:00 | Any stock without a 30 Dec close: ours or NSE's? A fault of ours is fixed before 15:30 IST. Also 30 Dec's largest one-period Sharpe (item 13) | `trig_01SzponqwLka8UuaxoymiAho` |
+| 31 Dec 08:00 | Any stock without a 30 Dec close: ours or NSE's? A fault of ours is fixed before 15:30 IST. Also 30 Dec's largest one-period Sharpe (item 13), and S330: if NSE's Total Market file changed after the 22:35 run, does the 750's list of sells and buys still equal what the record will do | `trig_01SzponqwLka8UuaxoymiAho` |
 | 31 Dec, only if NSE is shut at short notice | S311 D4: nothing to do that night. The freeze refuses December until `data/reference/nse/holidays.csv` holds 31 Dec (`sync_nse_holidays.py` adds it once NSE lists it; else add it with NSE's circular as its source), then freezes with the January books ranked on 30 Dec and bought on 1 Jan | - |
 | 2 Jan 09:13 | Shadow books: first month | `trig_01VkbjLtSj5n5MJknR5MUaiC` |
 | 4 Jan 11:13 | January: sector switch, Tata Q3 check (S227's rename was done 6 Dec: check it held, do not redo it) | `trig_012ZMSZqoHeHrMubAN82ZnQf` |

@@ -10,7 +10,7 @@ with the date and the PR or run that proves it; move it to
 
 _Last updated: 2026-12-25_
 
-**Taking an S-number:** check `main`, every open pull request and the launch branches in HANDOVER first. Next free: S330.
+**Taking an S-number:** check `main`, every open pull request and the launch branches in HANDOVER first. Next free: S331.
 
 ## Now
 
@@ -98,6 +98,7 @@ Measurements and reasons: `docs/archive/MEMORY_AUDIT_2026-10-08.md`.
 | S325 | Corporate actions tracked, coming and past, each with a tick; the files list in order with its update time; reports apart from settings (owner, 24 Dec 2026: "add the confirmation line", "should be not seperated ?") | A new Data page and a nightly line; a mismatch warns; 0 false alarms on real actions; owner approves the preview | [~] Live 25 Dec (#888), approved 24 Dec: 120 actions since Jun 2025 agree with NSE's closes, 0 false alarms. Left: the first nightly line, 28 Dec. The price job now collects NSE's file first (the clock outran it; S324 needs it too) |
 | S326 | A shorter Screener walk (user, 24 Dec 2026: "reduce screener.in time consumption"; "let's test it first how fast does it support so I can ask") | The user's answer from its owner on a pace; then five nights at that pace, no refusal, prices unchanged | [ ] 24 Dec, from a session: one stock a second served all 1,557 in 27.3 min, no refusal, 0 of 364,427 closes different (tonight's walk with our pause: 53.6 min). No pause, or 25 at a time with our pause: refused (429) after 54 and 55. From GitHub the same pace was refused after 316 stocks (#886, not merged). Ask its owner for a pace first |
 | S329 | "Best mix" (user, 24 Dec 2026: "Have it from Jan 01 onwards, can I filter the stocks for best mix using screener on our site ? Can we add ?"): a practice book from the January 2027 month and a Screener filter for the same rules | January 2027 frozen in its ledger on 1-5 Feb; the filter's list equals the book's buy list on the same close; the user has seen the preview | [ ] Merged 25 Dec with the January batch; rules in TRACK_RECORD §14, figures in [BACKTEST_RECORD](BACKTEST_RECORD.md). **Sell later live** from 30 Dec (owner, 25 Dec; TRACK_RECORD §15); the Backtest opens on it since 25 Dec. Left: its weekly tests on that rule (Sunday 27 Dec), the first freeze |
+| S330 | The 750's list follows NSE's notices, as the Nifty 1000's does (rehearsal r8, 25 Dec 2026). NSE changes its Total Market file between the afternoon before the effective day and about 04:00 IST on it; our 22:35 run on a signal night falls inside. If the change comes after it, that night's Actions and the record can differ by one trade, as the book is ranked on the next month's list | Before the 28 Jan signal: a notices ledger for the Total Market, its sum rule told of due notices, and a rehearsal case where the file changes after the signal night | [ ] Not before launch: on 24 Dec's closes HEGAM (81st) is the only leaver that counts, so only a holding placed exactly 91st would differ; the lowest is 58th. 31 Dec 08:00 IST: compared by hand |
 
 ## Ongoing
 
