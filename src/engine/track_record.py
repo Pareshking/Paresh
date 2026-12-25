@@ -273,18 +273,19 @@ SHADOWS: dict[str, Shadow] = {
         {**TRACK_RECORD_CONFIG, "config_weights": [0.0, 0.0, 0.30, 0.30, 0.40], "buffer_n": 60,
          "ema_period": 200, "high_pct": 0.70},
         pd.Period("2027-01", freq="M"), LEDGER_PATH.with_name("track_record_shadow_long20.json")),
-    # User, 24 Dec 2026 ("Have it from Jan 01 onwards"; TODO S329): selling later, the score on 3, 6 and 9 months,
-    # and, from the user's choice of 25 Dec ("best mix (removing nifty 100)"), no new buy among the Nifty 100's stocks
-    # where the rule of 24 Dec left out the most traded 20%. Fixed on 25 Dec, before the 30 Dec signal of its first
-    # month, and not changed after it (docs/BACKTEST_RECORD.md, section 4: the figures, on the history
-    # it was found on). The Screener's "Best mix" pill lists what these rules would buy
+    # User, 24 and 25 Dec 2026 ("Have it from Jan 01 onwards"; "best mix (removing nifty 100)"; TODO S329): the live
+    # score read 5 sessions early, selling later, and no new buy among the Nifty 100's stocks: "loose_exit_skip5" with
+    # that one rule more, so the two records side by side measure it. The rule of 24 Dec scored 3, 6 and 9 months and
+    # left out the most traded 20%; the user took both back on 25 Dec, after the figures, and asked for the version
+    # that earned most ("Use best of all, in practice book to maximize return"). Fixed that day, before
+    # the 30 Dec signal of its first month, and not changed after it (docs/BACKTEST_RECORD.md, section 4: the figures,
+    # on the history it was found on). The Screener's "Best mix" pill lists what these rules would buy
     # (src/engine/best_mix.py). From the January 2027 book.
     "best_mix": Shadow(
         "best_mix", "Best mix (shadow)",
-        "lookback weights 0/25/50/25/0 · nothing bought from the Nifty 100 · a holding is sold below its 200D EMA "
-        "or out of the top 90",
-        {**TRACK_RECORD_CONFIG, "config_weights": [0.0, 0.25, 0.50, 0.25, 0.0], "exit_ema_period": 200,
-         "buffer_n": 90, "no_buy_index": "nifty_100"},
+        "the live score read 5 sessions before the signal · nothing bought from the Nifty 100 · a holding is sold below "
+        "its 200D EMA or out of the top 90",
+        {**TRACK_RECORD_CONFIG, "exit_ema_period": 200, "buffer_n": 90, "score_skip": 5, "no_buy_index": "nifty_100"},
         pd.Period("2027-01", freq="M"), LEDGER_PATH.with_name("track_record_shadow_best_mix.json")),
 }
 

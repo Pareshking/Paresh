@@ -40,8 +40,9 @@ BOOK = SHADOWS["best_mix"]
 def test_the_book_is_the_rule_written_down_and_nothing_else():
     live = TRACK_RECORD_CONFIG
     changed = {k: v for k, v in BOOK.config.items() if k not in live or v != live[k]}
-    assert changed == {"config_weights": [0.0, 0.25, 0.50, 0.25, 0.0], "exit_ema_period": 200, "buffer_n": 90,
-                       "no_buy_index": "nifty_100"}
+    assert changed == {"exit_ema_period": 200, "buffer_n": 90, "score_skip": 5, "no_buy_index": "nifty_100"}
+    twin = SHADOWS["loose_exit_skip5"].config
+    assert {k for k in BOOK.config if BOOK.config[k] != twin.get(k)} == {"no_buy_index"}, "one rule apart, so the two records measure it"
     assert set(live) < set(BOOK.config), "a setting of the live record is missing"
     assert BOOK.name == "Best mix (shadow)" and BOOK.inception == pd.Period("2027-01", freq="M")
     assert BOOK.ledger_path.name == "track_record_shadow_best_mix.json" and BOOK.breadth_rule is None

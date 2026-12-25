@@ -246,8 +246,8 @@ jobs:
 
       # Two more (owner, 9 Dec 2026, TODO S292): candidates B and E of the 7 Dec rule-set
       # search, from the January 2027 book, never traded. And the best mix (user, 24 and
-      # 25 Dec 2026, TODO S329): sell later, score on 3, 6 and 9 months, nothing bought
-      # from the Nifty 100; from the same month, never traded.
+      # 25 Dec 2026, TODO S329): the live score read 5 sessions early, sell later,
+      # nothing bought from the Nifty 100; from the same month, never traded.
       - name: Freeze the rule-search shadow records
         env:
           PYTHONPATH: .

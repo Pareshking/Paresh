@@ -759,8 +759,8 @@ def best_mix_note(mix, adj_close: pd.DataFrame, system: str | None = None) -> tu
                 "The other presets are not affected.")
     n = len(mix.bought)
     text = (f"{'This 1 stock' if n == 1 else f'These {n} stocks'} would be bought at the "
-            f"{_day(_fmt.session_of(adj_close))} close with nothing held: scored on 3, 6 and 9 months, with the Nifty 100's "
-            f"stocks left out. Recorded from {BOOK.inception.strftime('%B %Y')}")
+            f"{_day(_fmt.session_of(adj_close))} close with nothing held: the site's own score as it stood 5 sessions "
+            f"earlier, with the Nifty 100's stocks left out. Recorded from {BOOK.inception.strftime('%B %Y')}")
     text += "." if (system or SYSTEM_750) == SYSTEM_750 else ", on the Nifty 750 only."
     return "Best mix is a practice rule, not the site's ranking.", text
 

@@ -18,8 +18,8 @@ Five books through the same tests. All: 20 stocks at 5%, at most 8 from one indu
 |---|---|---|---|---|---|
 | **Today** | 1-3-6-9-12: 10/30/30/20/10 | 50-day average | 40 | nothing | the live record |
 | **Sell later** | the same | **200-day** average | **90** | nothing | practice book "Loose exits", since December 2026 |
-| **Sell later, no Nifty 100** | the same | 200-day | 90 | **Nifty 100 stocks** | nowhere yet |
-| **Best mix, no Nifty 100** | **3-6-9: 25/50/25** | 200-day | 90 | **Nifty 100 stocks** | planned practice book, January 2027 |
+| **Sell later, no Nifty 100** | the same | 200-day | 90 | **Nifty 100 stocks** | with the last 5 days skipped: practice book "Best mix", January 2027 (§4.11) |
+| **Best mix, no Nifty 100** | **3-6-9: 25/50/25** | 200-day | 90 | **Nifty 100 stocks** | dropped on 25 Dec for the row above |
 | Best mix of 24 Dec | 3-6-9: 25/50/25 | 200-day | 90 | the most traded 20% | dropped on 25 Dec |
 
 "Place" is counted among the stocks that pass the rules, best score first. The first 20 are bought; a holding is kept until it falls past the number in the table.
@@ -256,6 +256,23 @@ The filters (above the average, near the high) give about half of the lead, the 
 - **Months:** weakest January to March, best April to September against the index. April trails the plain list by 2% (t about 2) with every rule. Of five named seasons none is worth a rule.
 - **Against NSE's momentum indices, before tax:** Nifty200 Momentum 30 since September 2020 made 15.6; the books on the Nifty 500 made 22.6 / 26.8 / 28.7 (today, sell later, best mix no N100). Midcap150 Momentum 50 since September 2022 made 15.7; on the Nifty 500 the books made
   **12.3 / 14.6** / 17.3, on the 750 22.3 / 23.5 / 25.7. Since then today's rules and sell later on the Nifty 500 did worse than an index that funds follow.
+
+### 4.11 The practice book: which version earns most
+
+Owner, 25 Dec: "Use best of all, in practice book to maximize return". Added to "sell later, no Nifty 100", % a year after tax, and in how many resampled histories it leads that book:
+
+| Added | N | T | Midcap 150 | Smallcap 250 | Microcap 250 | Mean | Leads, N / T |
+|---|---|---|---|---|---|---|---|
+| Nothing | 21.7 | 24.7 | 21.5 | 23.6 | 34.5 | 25.2 | |
+| **Last 5 days skipped (chosen)** | 22.2 | 25.3 | 23.4 | 23.5 | 36.7 | **26.2** | 72% / 85% |
+| and no six-monthly reset | 21.9 | 25.4 | 23.3 | 23.1 | 36.9 | 26.1 | 55% / 82% |
+| and no reset, kept to 120 | 22.7 | 25.6 | 23.7 | 24.0 | 36.3 | 26.5 | 80% / 71% |
+| and 3-6-9 | 22.2 | 25.4 | 24.7 | 22.8 | 33.6 | 25.7 | 69% / 72% |
+| and 3-6-9, no reset, kept to 120 | 23.1 | 25.7 | 22.7 | 24.0 | 32.7 | 25.6 | 85% / 66% |
+| 3-6-9, no reset, 120, reviewed weekly | 23.4 | 26.8 | not run | not run | not run | | 92% / 88% |
+
+The mark set before looking (more on N and T, and ahead in 90% of histories on both) was met by none. Skipping the last 5 days was taken all the same, as the owner asked for the most return: it is the only addition level or better on all five lists, the engine runs it already,
+and one more rule on top (no reset, 120) adds 0.3, which is luck. The weekly one earned most and cannot be recorded: the record is monthly. Not changed again after 25 December.
 
 ## 5. The plan's verdicts, applied line by line
 

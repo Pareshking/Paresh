@@ -5,7 +5,7 @@ nifty 100)". The rules are the shadow book's own configuration (track_record.SHA
 first signal), and each step is the function the engine takes it with, so the Screener's list and the book's cannot
 drift apart:
 
-    score      backtester._composite_z_score, the live composite, on 3, 6 and 9 months at 25 / 50 / 25
+    score      backtester._composite_z_score, the live composite, at the live record's month weights, read `score_skip` sessions early
     filters    exit_watch.qualified_ranks: above the 50D EMA, within 20% of the 52-week high, a close that day
     size       backtester._off_index: not on the Nifty 100's dated list (index_universe.index_history)
     the 20     backtester._select_holdings from an empty book: best first, at most 8 from one industry
@@ -32,8 +32,8 @@ from src.engine.track_record import SHADOWS
 BOOK = SHADOWS["best_mix"]
 # All it reads of the ranking table (qualified_ranks): the names, the two filters and the price-gap mark.
 RANKING_READS = ("Symbol", "Above 50 EMA", "Near 52W High", "Data Gap")
-# Prices read for the score: its longest window (9 months) with room for the anchor before it.
-SCORE_MONTHS = 14
+# Prices read for the score: its longest window (12 months) with room for the anchor before it.
+SCORE_MONTHS = 17
 
 
 @dataclass(frozen=True)
@@ -62,7 +62,7 @@ def pick(close: pd.DataFrame, rank_df: pd.DataFrame, no_buy: dict | None,
         logger.warning("Best mix: no list, %s.", exc)
         return BestMix(why="no index list")
     recent = prices.loc[day - pd.DateOffset(months=SCORE_MONTHS):].astype("float64")
-    score = _composite_z_score(recent, score_log_returns(recent, day), len(recent) - 1, MOMENTUM_WINDOWS,
+    score = _composite_z_score(recent, score_log_returns(recent, day), max(len(recent) - 1 - cfg["score_skip"], 0), MOMENTUM_WINDOWS,
                                cfg["config_weights"], prices_anchor=anchor_frame(recent))
     passing = [s for s in qualified_ranks(rank_df).index if s in score.index and may_buy[s]]
     ranked = score.reindex(passing).dropna().sort_values(ascending=False)

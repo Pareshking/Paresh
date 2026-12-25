@@ -618,15 +618,16 @@ drifted weights (2 bought, 2 sold, 18 kept).
 
 ## 14. Shadow record: Best mix
 
-User, 24 Dec 2026 ("Have it from Jan 01 onwards"; TODO S329) and 25 Dec ("best mix (removing nifty 100)"). Fixed on 25 Dec, before the
-30 Dec signal of its first month, and not changed after it. The rule of 24 Dec left out the most traded 20% of the list
-(`docs/archive/S327_STRATEGIES_2026-12-24.md` section 10); the user chose the Nifty 100 in its place after the full backtest
-(`docs/BACKTEST_RECORD.md` section 4). Same machinery as sections 9-13, never traded, the live records and the other
+User, 24 Dec 2026 ("Have it from Jan 01 onwards"; TODO S329) and 25 Dec ("best mix (removing nifty 100)"; then "yes, approve both": the live score in place of 3, 6 and 9 months; then "Use best of all, in practice
+book to maximize return": that score read 5 sessions early). Fixed on 25 Dec, before the 30 Dec signal of its first month, and not changed after it. The rule of 24 Dec scored 3, 6 and 9 months and left out
+the most traded 20% (`docs/archive/S327_STRATEGIES_2026-12-24.md` section 10); the full backtest found nothing in the first and
+a steadier rule than the second (`docs/BACKTEST_RECORD.md` section 4). It is "Loose exits + skip 5 days" (section 12) with one rule more, so
+the two records side by side show what leaving out the Nifty 100 is worth. Same machinery as sections 9-13, never traded, the live records and the other
 shadows untouched.
 
 | | Best mix |
 |---|---|
-| Configuration | `TRACK_RECORD_CONFIG` with lookback weights 0/25/50/25/0, `exit_ema_period` 200, `buffer_n` 90 and `no_buy_index` "nifty_100": a stock on the Nifty 100's list is not bought; one already held may stay when it joins |
+| Configuration | `TRACK_RECORD_CONFIG` with `score_skip` 5, `exit_ema_period` 200, `buffer_n` 90 and `no_buy_index` "nifty_100": a stock on the Nifty 100's list is not bought; one already held may stay when it joins |
 | The Nifty 100's list | dated, the Nifty 50 and Nifty Next 50 of `data/membership_history.json` together (`index_universe.index_history`), read for the day the book's own list is: the first day of the book month (section 5) |
 | Ledger (written from its first freeze, 1-5 Feb 2027) | `data/track_record_shadow_best_mix.json` |
 | First month | January 2027: ranked at the 30 Dec close, bought at the 31 Dec close |
