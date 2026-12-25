@@ -60,6 +60,8 @@ Nothing. The January batch (#888), the later selling rule (#890) and the 25 Dec 
 
 ## D. January 2027
 
+Every dated row of D and E has a scheduled check since 25 Dec; the dates and tasks are in HANDOVER, "Dated checks".
+
 | # | What | Source |
 |---|---|---|
 | D1 | 1-5 Jan freeze, all systems. It also closes: December's stored books, the ⏸ and SHUKRAMED closes, the month change-over, skip 5's first month, the caption and parity of the reset rule | S278, S185, S272, S286, S160, S111, S188 (g) |
@@ -70,7 +72,7 @@ Nothing. The January batch (#888), the later selling rule (#890) and the 25 Dec 
 | D6 | 4 Jan: the NSE sector switch and SHUKRAMED checked live; a date set for Tata Motors' Q3 | S226, S227, S171 |
 | D7 | 6 Jan: delete the old Ultra Nano price file; then build "skip a fetch already done" | S198, S316 |
 | D8 | January: Portfolio's risk table shows a second year for the first time | S188 (h) |
-| D9 | Mid-Jan to mid-Feb: TMPV and TMCV, a one-off in the Dec 2025 quarter? | S171 |
+| D9 | 8 Feb (mid-Jan to mid-Feb): TMPV and TMCV, a one-off in the Dec 2025 quarter? | S171 |
 | D10 | First week: prices on time measured again, now on the outside clock (5 of 7 weekdays by 23:45 IST); the .in files on three nights, then whether .in goes first | S307, S252, S319 |
 | ~~D11~~ | **Merged 25 Dec** (owner: the freeze starts on 31 Dec): NSE's close for an Ultra Nano stock Screener cannot price (before the 28 Jan signal); a changed row in the frozen index history refused; lists held back by NSE's own size and sum rules; the small leads of §G; the S320 research; the Data page and the corporate-action check (S325, approved 24 Dec). C11-007 not done: the owner keeps the collector. After the 1-5 Jan freeze: Dependabot's #883 (six package updates), red only because 13 workflow files still name the old versions | S209, S325, S324, S264 C02-026, S295, S320, S322 |
 
@@ -84,6 +86,9 @@ Nothing. The January batch (#888), the later selling rule (#890) and the 25 Dec 
 | ~~E4~~ | ~~June 2027~~ | ~~Decide the later selling rule~~: decided 25 Dec (A3) | S317, S329 |
 | E5 | Dec 2027 | Review all practice books after 12 months | S144, S160 |
 | E6 | after 5 Jan | The daily sync's own 23:00 start can fall while the 22:35 price sync runs: the list is about 10 minutes later, no harm. Look at the schedule once the outside clock has a week | S278, S307 |
+| E7 | 1 Feb | The Union Budget: new capital-gains or STT rates would need dated values in `after_tax.py` and the cost line | 25 Dec; monthly check of 5 Feb |
+| E8 | before 28 Oct 2027 | The November 2027 book fills on 29 Oct 2027, when NSE holds only the Diwali Muhurat evening session: buy at that close or on another day? The user decides | 25 Dec; monthly check of 5 Oct |
+| E9 | 30 Mar 2027 | One signal night holds NSE's half-yearly index change, S330 and the first reset to 5%: rehearsed the week before | S330, S111, S196; check of 22 Mar |
 
 ## F. Work with no date, in the order suggested
 
