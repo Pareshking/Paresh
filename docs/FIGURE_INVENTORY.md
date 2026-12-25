@@ -114,7 +114,7 @@ names saved, so every column is the Screener's; its plan lines are `ui.model_pla
 | Guide: worked example "+20.0% against +5.0%" | typed, neutral (S193 A14) | text | no live figure | - |
 | Configuration: data dates and ranked counts; weight and cap defaults | `config_view` (`DEFAULT_LOOKBACK_WEIGHTS`, `DEFAULT_SECTOR_CAP`, `DEFAULT_STOCK_CAP`) | sync log, `rank_df` | header and footers; Guide | `test_the_rule_numbers_are_the_track_records_on_every_page` |
 | Backtest: a year, the Nifty 500's, lead in pts a year, falls, years table | `backtest_page.summary`, `falls`, `years_table` on its own run | NSE long file (R2), `benchmarks.csv`, membership history; to the run's last month-end | none: research on the Nifty 500, by decision (S165, owner 21 Nov 2026) | `tests/test_backtest_page.py` |
-| Backtest defaults: 20 holdings, keep 40, 50D EMA, within 20%, 30 bps | `backtest_view` inputs | code | Guide, Screener | `test_the_rule_numbers_are_the_track_records_on_every_page` |
+| Backtest defaults: 20 holdings, keep 90, bought above the 50D EMA, sold below the 200D, within 20%, 30 bps (keep 40 and the 50D for both to 25 Dec 2026) | `backtest_page.DEFAULT_CONFIG`, from `track_record.live_config`; the boxes `rule_settings.RULES` | code | Guide, Screener | `test_the_rule_numbers_are_the_track_records_on_every_page` |
 
 ### Undocumented differences found 24 Nov 2026 (not fixed; for the owner to route)
 

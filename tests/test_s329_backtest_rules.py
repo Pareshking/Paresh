@@ -23,10 +23,12 @@ from tests._synthetic import walk
 from tests.test_backtest_page import _fake_run
 
 ROOT = Path(__file__).resolve().parents[1]
-SETTINGS = {"top_n": 20, "rebal_freq": 21, "weight_method": "Equal Weight", "buffer_n": 40, "cost_bps": 30.0, "ema_period": 50,
-            "high_pct": 0.8, "ath_pct": None, "exit_ema_period": None, "exit_high_pct": None, "exit_ath_pct": None,
+# The run the page opens on: the live rules, which sell below the 200D EMA or past rank 90 from the January 2027 book.
+SETTINGS = {"top_n": 20, "rebal_freq": 21, "weight_method": "Equal Weight", "buffer_n": 90, "cost_bps": 30.0, "ema_period": 50,
+            "high_pct": 0.8, "ath_pct": None, "exit_ema_period": 200, "exit_high_pct": None, "exit_ath_pct": None,
             "ath_min_years": 3.0, "score_method": "sharpe", "weights": tuple(CFG["config_weights"]), "rule": "live",
             "hold_cap": 0.15, "score_skip": 0, "stock_cap": 0.05, "sector_cap": 0.40}
+OLD_RULE = {**SETTINGS, "exit_ema_period": None, "buffer_n": 40}       # the rule to December 2026
 
 
 def _h(**kw):
@@ -202,30 +204,37 @@ def test_a_review_day_moves_every_signal_back_and_is_put_back_after():
     assert rc.signal_of is was and rc.signal_positions(days, 0, rc.THROUGHOUT) == site
 
 
-def test_the_weekly_job_runs_sell_later_as_the_shadow_book_has_it():
+def test_the_weekly_job_sets_the_rule_to_december_beside_the_live_one():
+    """The base run became the live rule, so the rule beside it on five review days is the one it replaced (S329)."""
     import scripts.build_backtest_reference as ref
 
-    assert ref.SELL_LATER == {"exit_ema_period": 200, "buffer_n": 90}
-    book = SHADOWS[br.SELL_LATER].config
-    assert {k for k in book if book[k] != CFG.get(k)} == set(ref.SELL_LATER)      # nothing else in the book differs
+    assert br.TO_DECEMBER_EXIT == {"exit_ema_period": None, "buffer_n": 40}
+    assert {k: ref.CFG.get(k) for k in br.TO_DECEMBER_EXIT} == {"exit_ema_period": 200, "buffer_n": 90}
+    assert {k for k in ref.CFG if ref.CFG[k] != CFG.get(k)} == set(br.TO_DECEMBER_EXIT)      # nothing else differs
 
 
-def test_the_stored_review_days_hold_the_default_run():
+def test_the_stored_review_days_hold_the_runs_own_day():
     d = json.loads((ROOT / "data" / "backtest_reference.json").read_text(encoding="utf-8"))
     r = d["review_days"]
-    assert r["early"] == list(br.REVIEW_DAYS) and len(r["as_tested"]) == len(r["sell_later"]) == 5
+    beside = r[br.TO_DECEMBER] if bp.is_default_reference(d) else r["sell_later"]     # a file from before S329's switch
+    assert r["early"] == list(br.REVIEW_DAYS) and len(r["as_tested"]) == len(beside) == 5
     assert round(r["as_tested"][0], 4) == d["rows"]["as_tested"] and [r["from"], r["to"]] == d["window"]
 
 
 # ── The rules it can be set beside ────────────────────────────────────────────
 
 
-def test_the_list_is_the_register_with_sell_later_first():
+def test_the_list_is_the_register_with_the_two_live_rules_first():
+    """"Sell later" became the live rule (S329): the live rule and the one it replaced lead the list, and the practice record
+    that keeps the live rule is named beside it instead of standing as a second entry."""
     from src.engine.track_record import SHADOWS as now
     got = {b.key: b for b in br.books()}
-    assert list(got)[:2] == [br.LIVE, br.SELL_LATER] and set(got) == {br.LIVE, *now}
-    assert got[br.SELL_LATER].name == "Sell later" and got[br.SELL_LATER].record == "Loose exits"
-    assert got["breadth_long"].why_not and not got[br.SELL_LATER].why_not
+    assert list(got)[:2] == [br.LIVE, br.TO_DECEMBER] and set(got) == {br.LIVE, br.TO_DECEMBER, *now} - {"loose_exit"}
+    assert (got[br.LIVE].name, got[br.LIVE].record, got[br.TO_DECEMBER].name) == ("The live rule", "Loose exits", "The rule to December 2026")
+    assert (got[br.LIVE].settings["exit_ema_period"], got[br.LIVE].settings["buffer_n"]) == (200, 90)
+    assert (got[br.TO_DECEMBER].settings["exit_ema_period"], got[br.TO_DECEMBER].settings["buffer_n"]) == (None, 40)
+    assert rv._option(got[br.LIVE]) == "The live rule (and the book “Loose exits”)"
+    assert got["breadth_long"].why_not and not got[br.LIVE].why_not and not got[br.TO_DECEMBER].why_not
     assert got["mid25"].settings["rule"] == "monthly" and got["mid25"].settings["weights"] == (0.0, 0.25, 0.5, 0.25, 0.0)
 
 
@@ -249,18 +258,22 @@ def test_a_new_book_joins_by_itself_once_the_engine_takes_its_rule():
 
 def test_the_rule_on_the_page_is_not_offered_against_itself():
     can, cannot = rv.choices(SETTINGS)
-    assert br.LIVE not in {b.key for b in can} and br.SELL_LATER in {b.key for b in can}
+    assert br.LIVE not in {b.key for b in can} and br.TO_DECEMBER in {b.key for b in can}
     assert {b.key for b in cannot} == {b.key for b in br.books() if b.why_not}
-    later = {b.key for b in rv.choices({**SETTINGS, "exit_ema_period": 200, "buffer_n": 90})[0]}
-    assert br.LIVE in later and br.SELL_LATER not in later
+    old = {b.key for b in rv.choices(OLD_RULE)[0]}
+    assert br.LIVE in old and br.TO_DECEMBER not in old
 
 
 def test_a_book_keeps_the_runs_list_days_cost_and_caps():
-    book = {b.key: b for b in br.books()}[br.SELL_LATER]
-    s = {**SETTINGS, "cost_bps": 60.0, "stock_cap": 0.08, "history": {"index": "nifty_100"}}
-    got = rv.with_book(s, book)
+    books = {b.key: b for b in br.books()}
+    s = {**OLD_RULE, "cost_bps": 60.0, "stock_cap": 0.08, "history": {"index": "nifty_100"}}
+    got = rv.with_book(s, books[br.LIVE])
     assert {k: got[k] for k in s if got[k] != s[k]} == {"exit_ema_period": 200, "buffer_n": 90}
-    assert rv.differs(s, book, _h()) == "keep to rank 90 · sell below its 200D EMA"
+    assert rv.differs(s, books[br.LIVE], _h()) == "keep to rank 90 · sell below its 200D EMA"
+    # The other way round, from the run the page opens on: a book with no selling average of its own sells by the buying
+    # one, and that is said (it was left out, as no row of "What was tested" names it).
+    assert rv.differs(SETTINGS, books[br.TO_DECEMBER], _h()) == "keep to rank 40 · sell below its 50D EMA"
+    assert rv.differs(SETTINGS, books["skip5"], _h()) == "keep to rank 40 · skip 5 days · sell below its 50D EMA"
 
 
 # ── Side by side ──────────────────────────────────────────────────────────────
@@ -341,7 +354,7 @@ def test_the_sale_section_answers_in_its_heading_and_folds_rows_too_few_to_read(
     judged = x.dropna(subset=["sold_1M", "new_1M"])
     want = f"A sale was right {bv._pc((judged['new_1M'] > judged['sold_1M']).mean(), 0)} of the time"
     assert re.search(r'<h2 id="s-sales"[^>]*>' + re.escape(want), markup)
-    assert "Rank past 40" in text and "50D EMA and 52-week high" in text and "All sales" in text
+    assert "Rank past 90" in text and "200D EMA and 52-week high" in text and "All sales" in text
     assert "Other combinations, under 5 sales each" not in text      # one combination under five keeps its own row
     page["sales"].at[1, "rules"] = ("index",)
     assert "Other combinations, under 5 sales each" in _text(rv.section_sales(page))
@@ -353,25 +366,27 @@ def test_the_sale_section_answers_in_its_heading_and_folds_rows_too_few_to_read(
 
 
 def test_a_run_that_is_not_the_default_says_the_review_days_are_not_tested(page):
-    ref = {"built": "2026-12-24", "review_days": {"early": [0, 4], "from": "2009-12-31", "to": "2026-11-30", "as_tested": [0.2, 0.18],
-                                                  "sell_later": [0.24, 0.17]}}
+    ref = {"built": "2026-12-24", "review_days": {"early": [0, 4], "from": "2009-12-31", "to": "2026-11-30", "as_tested": [0.24, 0.17],
+                                                  "to_december": [0.2, 0.18]}}
     text = _text(rv.section_days({**page, "reference": ref}))
-    assert "between 18.0% and 20.0% a year" in text and "4 sessions earlier" in text and "ahead on 1 of the 2 days" in text
-    assert re.search(r"Average 19\.0% 20\.5%", text) and re.search(r"Lowest 18\.0% 17\.0%", text)
+    assert "between 17.0% and 24.0% a year" in text and "4 sessions earlier" in text
+    assert "This rule was ahead of the rule to December 2026 (sell below the 50D EMA, keep to rank 40) on 1 of the 2 days" in text
+    assert "Review day This rule Rule to December 2026" in text
+    assert re.search(r"Average 20\.5% 19\.0%", text) and re.search(r"Lowest 17\.0% 18\.0%", text)
     other = _text(rv.section_days({**page, "default": False, "reference": None}))
     assert "tested for the default run only" in other and "%" not in other
-    assert "not in yet" in _text(rv.section_days({**page, "reference": {"built": "2026-12-20"}}))
+    assert "not worked out yet for these rules" in _text(rv.section_days({**page, "reference": {"built": "2026-12-20"}}))
 
 
 def test_the_comparison_is_drawn_from_two_runs(page):
-    book = {b.key: b for b in br.books()}[br.SELL_LATER]
+    book = {b.key: b for b in br.books()}[br.TO_DECEMBER]
     mine = page["mine"]
     other = {**mine, "rule": [v ** 1.1 for v in mine["rule"]]}
-    parts = rv.compare_parts(br.side_by_side(mine, other), book, "Nifty 500", "keep to rank 90")
+    parts = rv.compare_parts(br.side_by_side(mine, other), book, "Nifty 500", "keep to rank 40")
     text = _text(parts)
-    for word in ("Sell later made", "A year, compounded", "Max DD", "Best year", "Worst year", "Rolling 12M ahead of the Nifty 500",
-                 "Rolling 3 years ahead of the Nifty 500", "Turnover, one way, a month", "Trades closed", "Average loss", "Sell later’s lead, pts",
-                 "looks better here than it will be", "keep to rank 90"):
+    for word in ("The rule to December 2026 made", "A year, compounded", "Max DD", "Best year", "Worst year", "Rolling 12M ahead of the Nifty 500",
+                 "Rolling 3 years ahead of the Nifty 500", "Turnover, one way, a month", "Trades closed", "Average loss", "The rule to December 2026’s lead, pts",
+                 "looks better here than it will be", "keep to rank 40"):
         assert word in text, word
     assert [p.kind for p in parts if hasattr(p, "kind")] == ["btgrowth"]
     cannot = [b for b in br.books() if b.why_not]
@@ -400,13 +415,13 @@ def test_nothing_runs_until_a_rule_is_picked_and_then_only_the_other_one(monkeyp
     at = AppTest.from_file(str(Path(__file__).with_name("_backtest_page_probe_app.py")), default_timeout=120).run()
     assert not at.exception, at.exception
     pick = at.selectbox(key="bt_compare")
-    assert pick.value is None and not asked and "Sell later made" not in _drawn(at)
-    label = "Sell later (the book “Loose exits”)"
+    assert pick.value is None and not asked and "The rule to December 2026 made" not in _drawn(at)
+    label = "The rule to December 2026"
     assert label in pick.options and not any("Breadth" in o for o in pick.options)
     pick.select_index(pick.options.index(label)).run()
     assert not at.exception, at.exception
-    assert [(s["exit_ema_period"], s["buffer_n"], s["cost_bps"]) for s in asked] == [(200, 90, 30.0)]
-    assert "Sell later made" in _drawn(at) and "looks better here than it will be" in _drawn(at)
+    assert [(s["exit_ema_period"], s["buffer_n"], s["cost_bps"]) for s in asked] == [(None, 40, 30.0)]
+    assert "The rule to December 2026 made" in _drawn(at) and "looks better here than it will be" in _drawn(at)
 
 
 def _drawn(at) -> str:

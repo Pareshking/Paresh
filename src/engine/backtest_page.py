@@ -21,14 +21,35 @@ import pandas as pd
 from src.core.config import DAYS_PER_YEAR
 from src.loaders.nse_indices import FIRST_SESSION as NSE_FILE_FROM
 from src.engine.metrics import a_year_rate, drawdown, max_drawdown
+from src.engine.track_record import LATER_FROM, live_config
 from src.loaders.app_pack import resolve as _pack
 
-# The run the page opens on, and the one the weekly reference re-runs: the record's
+# The run the page opens on, and the one the weekly reference re-runs: the live
 # rules on the Nifty 500 as it stood, from 2010, with the six-monthly reset applied
 # throughout (owner, 21 Nov 2026, decision G).
 DEFAULT_INDEX = "nifty_500"
 DEFAULT_START = pd.Period("2010-01", "M")
 DEFAULT_RULE = "live"
+# Its buying and selling rules: the live system's, as they stand from the January 2027 book, for every month of the run
+# (S329). To 25 Dec 2026 it was track_record.TRACK_RECORD_CONFIG, the rules to December 2026.
+DEFAULT_CONFIG = live_config(LATER_FROM)
+_RUN_KEYS = ("top_n", "rebal_freq", "weight_method", "config_weights", "cost_bps", "buffer_n", "ema_period", "exit_ema_period",
+             "high_pct", "exit_high_pct", "score_skip", "no_buy_index", "stock_cap", "sector_cap", "hold_cap", "buy_size",
+             "weight_reset_months")
+
+
+def default_run() -> dict:
+    """The default run's settings in plain JSON values: data/backtest_reference.json records them, so the page can tell
+    whether its stored tests were worked out for the run it opens on (`is_default_reference`)."""
+    return {"index": DEFAULT_INDEX, "from": str(DEFAULT_START), "rule": DEFAULT_RULE, **{k: DEFAULT_CONFIG.get(k) for k in _RUN_KEYS}}
+
+
+def is_default_reference(ref: dict | None) -> bool:
+    """Whether the stored tests were worked out with the default run's settings. A file that does not say (each one written
+    to 25 Dec 2026, on the rules to December 2026) is taken as another run's: its figures are not shown beside this one."""
+    return bool(ref) and ref.get("settings") == default_run()
+
+
 # The stored tests are run again from the first month after NSE's own Nifty 500 file begins (NSE_FILE_FROM,
 # 21 Feb 2012): the closes before it are an outside dataset (owner, 22 Nov 2026, S174 "1 a" D1). The Backtest
 # page and scripts/build_backtest_reference.py read this one definition (S264 C08-027).

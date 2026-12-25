@@ -589,7 +589,7 @@ def render_stock_view(
     instead of "is not in the model book" (S309 F26)."""
     from src.engine.exit_watch import assess, qualified_ranks, rules_at
     from src.ui import system_param
-    from src.ui.stock_chart import (DEFAULT_RANGE, RANGE_WORDS, RANGES, ranking_ema, relative_strength,
+    from src.ui.stock_chart import (DEFAULT_RANGE, RANGE_WORDS, RANGES, long_ema, ranking_ema, relative_strength,
                                     render_price_chart, window)
     from src.ui.views.dashboard_home_view import HOME_CSS
     from src.ui.views.ranking_view import month_ago, with_book_columns
@@ -711,7 +711,9 @@ def render_stock_view(
     vol = volume_data[sym] if volume_data is not None and sym in volume_data.columns else None
     if not chart_close.empty:
         render_price_chart(sym, chart_close, vol, market, follow=follow, sessions=sessions)
-    emit([f'<div class="sp-sec"><p class="dh-note">{e(sl.PRICE_NOTE)}</p></div>'])
+    line200 = long_ema(chart_close, sessions).dropna() if not chart_close.empty else pd.Series(dtype=float)
+    note = sl.price_note(row, float(line200.iloc[-1]) if len(line200) else None, book_rules.exit_ema)
+    emit([f'<div class="sp-sec"><p class="dh-note">{e(note)}</p></div>'])
 
     shown, in_ind = sl.peers(full, row)
     actions_df, actions_from = _nse_action_list()

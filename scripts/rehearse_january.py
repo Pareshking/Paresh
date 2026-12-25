@@ -52,7 +52,8 @@ Plan, inputs and pass rules: docs/archive/S278_REHEARSAL_PLAN_2026-12-05.md.
 order: the month-end Nano list (scripts/build_extra_universe.py, on the sandbox's caps
 instead of R2's: `nano_list`; it builds January's Ultra Nano list on the 30 Dec night),
 the 750's precompute (scripts/sync_data.py's step 8, from the sandbox's store,
-caps and lists), scripts/precompute_systems.py for the other three systems, the former-member
+caps and lists), scripts/precompute_systems.py for the other three systems, the 750's own
+timeline (scripts/build_membership_history.py, then its --check-copies), the former-member
 prices (scripts/sync_former_member_prices.py --only-if-out-of-date, as the daily sync runs it after
 the list: the 30 Dec night prices the names the new list drops), then
 scripts/build_breadth_history.py (breadth, the signal tests, qualified_now.json) and,
@@ -627,13 +628,20 @@ def night_env(cache: Path, url: str) -> dict[str, str]:
 def night_steps(momentum: bool, reference_long: Path | None = None) -> list[tuple[str, list[str]]]:
     """(label, python arguments) in the night's order: the month-end Nano list (`nano_list`), the notices due that
     night (`MEMBERSHIP`, the daily sync's step 2b), the daily sync's precompute (the 750's, then the other three),
-    its former-member prices (offline, NSE's tail on R2 is not read: a leaver keeps the sandbox store's closes), the
+    the 750's own timeline and the check that both Total Market timelines agree, its former-member prices (offline, NSE's tail on R2 is not read: a leaver keeps the sandbox store's closes), the
     long file's breadth, momentum's record on days 2-6, and the Backtest's weekly reference from `reference_long`
     (the long file as the last Sunday's run read it)."""
     steps = [("nano list", ["-c", NANO_LIST]),
              ("membership history", ["-c", MEMBERSHIP]),
              ("precompute 750", ["-c", PRECOMPUTE_750]),
              ("precompute nano, combined, 1000", ["scripts/precompute_systems.py"]),
+             # The daily sync's "Record index membership" and "The two Total Market timelines agree": the 750's own
+             # timeline (the top level of data/membership_history.json), which the 750's record, Actions' sells and
+             # Portfolio read. Without them (r7 and r8, 24-25 Dec) a Total Market list that follows NSE's notice moved
+             # the 750's rankings but not its record: the 30 Dec Actions page read no trade, the January book sold
+             # SHYAMMETL and bought GLENMARK. A disagreement fails the night here; the daily sync fails in its last step.
+             ("750 timeline", ["scripts/build_membership_history.py"]),
+             ("the two Total Market timelines agree", ["scripts/build_membership_history.py", "--check-copies"]),
              # The daily sync's "Rebuild former-member prices" step, after the list: on the 30 Dec night it prices the names
              # the Ultra Nano list drops, which December's book still holds. Without it, rehearsal 1 (15 Dec) read Nano's
              # December on the 31 Dec Portfolio as +2.8% against the frozen +3.96%, with another January book.

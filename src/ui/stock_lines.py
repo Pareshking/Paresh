@@ -795,12 +795,32 @@ def price_heading(above: int, of: int, rs_end: float | None) -> tuple[str, str, 
     return a + "; ", f"against {MARKET} it {words}" if words.startswith("has") else f"against {MARKET} {words}", " over 12 months."
 
 
-PRICE_NOTE = (f"Three panes: price with its 50D EMA, the one the ranking reads (none before {_EMA_MIN} sessions), and its "
-              "200D EMA, the line Market’s breadth counts stocks above (none before 160 sessions; the sell rule’s own is read on the "
-              "closes the track record uses, so the two can differ); volume, the "
-              "shares traded each session (taller bars on busier days, blue when the close rose); and RS, the stock’s "
-              f"price over {MARKET}’s, set to 100 at the start of the range: above 100 it has gained more than {MARKET} "
-              "since then. Prices are adjusted for corporate actions.")
+def price_note(row=None, chart_ema: float | None = None, avg: int = 200) -> str:
+    """The chart's note. The sell rule's 200D EMA is read on the track record's closes and the chart's line on the page's own
+    (F75), so where a reader could see the difference (half a percent, the other side of the price, or no line yet) both levels
+    are printed; `avg` is the average the next check sells below."""
+    own, cmp_ = (None, None) if row is None else (ema_level(row, avg), num(row.get("CMP")))
+    drawn = num(chart_ema)
+    if avg != 200:
+        rule = ""
+    elif own is None:
+        rule = "; the sell rule’s own is read on the closes the track record uses, so the two can differ"
+    elif drawn is None:
+        rule = f"; the sell rule’s own, on the closes the track record uses, is at {formats.price(own)}"
+    elif abs(drawn / own - 1) > 0.005 or (cmp_ is not None and (cmp_ > drawn) != (cmp_ > own)):
+        gap = abs(own / drawn - 1)
+        rule = (f"; the sell rule’s own, on the closes the track record uses, is {formats.pct(gap, signed_=False, digits=1 if gap >= 0.001 else 2)} "
+                f"{'below' if own < drawn else 'above'} this line, at {formats.price(own)}")
+    else:
+        rule = "; the sell rule’s own, on the closes the track record uses, is within 0.5% of it"
+    return (f"Three panes: price with its 50D EMA, the one the ranking reads (none before {_EMA_MIN} sessions), and its "
+            f"200D EMA, the line Market’s breadth counts stocks above (none before 160 sessions{rule}); volume, the "
+            "shares traded each session (taller bars on busier days, blue when the close rose); and RS, the stock’s "
+            f"price over {MARKET}’s, set to 100 at the start of the range: above 100 it has gained more than {MARKET} "
+            "since then. Prices are adjusted for corporate actions.")
+
+
+PRICE_NOTE = price_note()
 
 
 # ── 5. Industry ──────────────────────────────────────────────────────────────

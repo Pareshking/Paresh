@@ -312,6 +312,19 @@ def test_st_px_2():
     assert _clean(sl.PRICE_NOTE).startswith("Three panes: price with its 50D EMA, the one the ranking reads (none before 30 sessions), and its 200D EMA")
 
 
+def test_the_price_note_prints_both_200d_levels_where_they_differ():
+    """F75: the sell rule's average is read on the track record's closes, the chart's line on the page's own. A reader who sees the
+    price above the line while the page says "below it" gets both levels; elsewhere the note says how close they are."""
+    row = pd.Series({"CMP": 88.0, "% 200 EMA": 88.0 / 85.0 * 100 - 100})              # the rule's average: 85
+    assert "is 3.5% below this line, at ₹85)" in sl.price_note(row, 88.1)            # the other side of the price
+    assert "is 1.2% below this line, at ₹85)" in sl.price_note(row, 86.0)            # more than half a percent apart
+    assert "is within 0.5% of it)" in sl.price_note(row, 85.2)
+    assert "is 0.05% above this line, at ₹88)" in sl.price_note(pd.Series({"CMP": 88.0, "% 200 EMA": -0.02}), 87.97)   # the other side
+    assert "is at ₹85)" in sl.price_note(row, None)                                 # a young listing: no line drawn yet
+    assert "(none before 160 sessions);" in sl.price_note(row, 88.1, 50)               # a book that sells below the 50D EMA
+    assert "so the two can differ)" in sl.PRICE_NOTE
+
+
 def _sector(qualified):
     n = len(qualified)
     return pd.DataFrame({"Symbol": [f"S{i}" for i in range(n - 1)] + ["SANSERA"], "Rank": range(1, n + 1),

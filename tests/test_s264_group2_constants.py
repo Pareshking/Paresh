@@ -186,7 +186,9 @@ def test_the_rule_defaults_are_the_engines():
     assert rs.RULES["cfg_r_ath_years"] == (sig["ath_min_years"].default, *bt.ATH_MIN_YEARS_RANGE) == (3.0, 0.0, 30.0)
     assert rs.RULES["cfg_r_score"] == (sig["score_method"].default, None, None) == ("sharpe", None, None)
     assert rs.RULES["cfg_r_skip"] == (sig["score_skip"].default, 0, 63) == (0, 0, 63)
-    assert rs.RULES["cfg_r_exit_ema"] == (sig["exit_ema_period"].default, 2, 400) == (None, 2, 400)
+    # The selling average is set by the live rules since the January 2027 book (S329), not by the engine's default (None).
+    assert sig["exit_ema_period"].default is None
+    assert rs.RULES["cfg_r_exit_ema"] == (tr.LATER_EXIT["exit_ema_period"], 2, 400) == (200, 2, 400)
 
 
 # ── Same text: Dashboard and the signal tests (C08-041, C08-046) ────────────────────────────────────

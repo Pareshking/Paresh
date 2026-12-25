@@ -211,7 +211,7 @@ understand output"); nothing above was removed, renamed or renumbered. Requireme
 | B16a | "The five most wrong and the five most right" | – | Table with dates and prices, and what was bought instead | `br.extremes` | `_extremes` | New |
 | B17 | **8 · ROLLING RETURNS**; h2 "The worst 12 months lost …; every 3-year period made money." | `s-rolling` | Table: 12 months, 3 and 5 years; median, worst, best, made money, ahead; how many do not overlap | `br.rolling` | `section_rolling` | New |
 | B17a | Return over the 12 months to each month's end, this rule and the index | – | dash_charts **"lines"**, whole record, How to read, Show the table | `br.rolling_line` | `section_rolling` | New |
-| B18 | **9 · ON ANOTHER DAY OF THE MONTH**; h2 "On five review days the rule made between … and … a year." | `s-days` | Table: five review days, this rule and "Sell later", average, lowest, highest; a plain line for a custom run | `backtest_reference.json` `review_days` | `section_days` | New |
+| B18 | **9 · ON ANOTHER DAY OF THE MONTH**; h2 "On five review days the rule made between … and … a year." | `s-days` | Table: five review days, this rule and the rule to December 2026 ("Sell later" until the page opened on it, 25 Dec 2026), average, lowest, highest; a plain line for a custom run | `backtest_reference.json` `review_days` | `section_days` | New |
 | B19 | **10 · COMPARE WITH ANOTHER RULE** | `s-compare` | A choice, none on opening; then a sentence, a caution, **"btgrowth"** with both rules and the index, a side-by-side table, the years one by one. Reruns only itself | the page's own run and one more `run_backtest` | `compare` | New |
 
 ### Backtest (a) controls and what they change (all inside "Change the test"; nothing runs until Apply)

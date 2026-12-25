@@ -162,3 +162,39 @@ def test_a_nifty_1000_list_without_a_standing_member_of_the_total_market_is_held
     member = sorted(NOW["nifty_total_market"])[0]
     out = _judge(nifty_1000=_swap("nifty_1000", member, "STRANGER"))
     assert list(out) == ["nifty_1000"] and member in out["nifty_1000"]
+
+
+def test_a_total_market_name_the_nifty_1000_never_held_does_not_hold_its_later_changes():
+    # NSE's notice of 11 Dec 2026 (ind_prs11122026.pdf, B.1 f and g): from 31 Dec the Total Market swaps HEGAM and
+    # INDIAGLYCO for DHOOTTRANS and MILKYMIST, the Nifty 1000 only INDIAGLYCO for MILKYMIST. So the record's Nifty 1000
+    # lacks DHOOTTRANS from then on, and NSE's next change to the Nifty 1000 must not be held back for it.
+    def moved(key, out, into):
+        return (NOW[key] - set(out)) | set(into)
+    assert {"HEGAM", "INDIAGLYCO"} <= NOW["nifty_total_market"] & NOW["nifty_1000"]
+    assert "DHOOTTRANS" not in NOW["nifty_1000"] | NOW["nifty_total_market"]
+    record = {**NOW,
+              "nifty_500": moved("nifty_500", ["HEGAM"], ["DHOOTTRANS"]),
+              "nifty_smallcap_250": moved("nifty_smallcap_250", ["HEGAM"], ["DHOOTTRANS"]),
+              "nifty_microcap_250": moved("nifty_microcap_250", ["INDIAGLYCO"], ["MILKYMIST"]),
+              "nifty_total_market": moved("nifty_total_market", ["HEGAM", "INDIAGLYCO"], ["DHOOTTRANS", "MILKYMIST"]),
+              "nifty_1000": moved("nifty_1000", ["INDIAGLYCO"], ["MILKYMIST"])}
+    assert ir.judge(record, record, renames=_renames()) == {}
+    gone = sorted(record["nifty_1000"] - record["nifty_total_market"])[0]
+    later = {**record, "nifty_1000": (record["nifty_1000"] - {gone}) | {"NEWCO"}}
+    assert ir.judge(later, record, renames=_renames()) == {}
+    # Dropping a member it held is still held back.
+    member = sorted(record["nifty_total_market"] & record["nifty_1000"])[0]
+    wrong = {**record, "nifty_1000": (record["nifty_1000"] - {member}) | {"STRANGER"}}
+    out = ir.judge(wrong, record, renames=_renames())
+    assert list(out) == ["nifty_1000"] and member in out["nifty_1000"] and "DHOOTTRANS" not in out["nifty_1000"]
+
+
+def test_a_member_renamed_in_the_total_market_alone_was_held_and_dropping_it_is_still_held_back():
+    # The Total Market already lists the company as NEWNAME, the record's Nifty 1000 as before: it held that company.
+    member = sorted(NOW["nifty_total_market"] & NOW["nifty_1000"])[0]
+    renames = {**_renames(), member: "NEWNAME"}
+    part = next(k for k in ("nifty_50", "nifty_next_50", "nifty_midcap_150", "nifty_smallcap_250", "nifty_microcap_250") if member in NOW[k])
+    record = {k: ({"NEWNAME" if s == member else s for s in v} if k in (part, "nifty_500", "nifty_total_market") else set(v)) for k, v in NOW.items()}
+    assert ir.judge({**record, "nifty_1000": (record["nifty_1000"] - {member}) | {"NEWNAME"}}, record, renames=renames) == {}
+    out = ir.judge({**record, "nifty_1000": (record["nifty_1000"] - {member}) | {"STRANGER"}}, record, renames=renames)
+    assert list(out) == ["nifty_1000"] and "NEWNAME" in out["nifty_1000"]

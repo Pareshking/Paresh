@@ -26,8 +26,7 @@ import pandas as pd
 from src.engine import backtest_page as bp
 from src.engine import rebalance_calendar
 from src.engine.metrics import max_drawdown
-from src.core.market_time import ist_now
-from src.engine.track_record import LATER_FROM, SHADOWS, TRACK_RECORD_CONFIG, live_config_at
+from src.engine.track_record import LATER_FROM, SHADOWS, TRACK_RECORD_CONFIG
 
 # A month and three months after a sale, in sessions, as the simulator counts them.
 AFTER = {"1M": 21, "3M": 63}
@@ -232,11 +231,15 @@ _SETTING = {"top_n": "top_n", "rebal_freq": "rebal_freq", "weight_method": "weig
 # Both rules run on the list, the days, the cost and the caps of the run on the page.
 _THE_RUNS_OWN = ("cost_bps", "stock_cap", "sector_cap")
 _RESET = ("hold_cap", "hold_cap_from", "buy_size", "weight_reset_months")
-# This page's names for three of the books; the list gives the record's own name beside each. The third is called
+# This page's names for two of the books; the list gives the record's own name beside each. The second is called
 # "Recommendation" in its record, and this page does not present a rule as one (owner decision F, 21 Nov 2026).
-_NAMES = {"loose_exit": "Sell later", "loose_exit_skip5": "Sell later + skip 5 days", "recommendation": "30 holdings"}
+_NAMES = {"loose_exit_skip5": "The live rule + skip 5 days", "recommendation": "30 holdings"}
 LIVE = "live"
-SELL_LATER = "loose_exit"
+TO_DECEMBER = "to_december"
+# The rule the live one replaced, by the name every page gives it, and what it sells by: the weekly test sets it beside the
+# default run on five review days (S329).
+TO_DECEMBER_NAME = f"rule to {LATER_FROM - 1:%B %Y}"
+TO_DECEMBER_EXIT = {k: TRACK_RECORD_CONFIG.get(k) for k in ("exit_ema_period", "buffer_n")}
 
 
 @dataclass
@@ -275,27 +278,26 @@ def _book(key: str, name: str, record: str, cfg: dict, engine: Iterable[str]) ->
 
 
 def books(engine_args: Iterable[str] | None = None, shadows: dict | None = None) -> list[Book]:
-    """The live rule, "Sell later", then every other book recorded beside the live one (track_record.SHADOWS). The list is
-    read from that register, so a book added there joins it: a rule run_backtest takes as a keyword is passed on by name.
-    A book the engine cannot run is kept, with the reason.
+    """The live rule, the rule to December 2026, then every other book recorded beside the live one (track_record.SHADOWS).
+    The list is read from that register, so a book added there joins it: a rule run_backtest takes as a keyword is passed
+    on by name. A book the engine cannot run is kept, with the reason.
 
-    The page's own run and the weekly stored one stay on the rule up to December 2026 (TRACK_RECORD_CONFIG), so its figures
-    do not change on the day the record's selling rule does. From that day, 30 Dec 2026, this list says which rule is live."""
+    A record kept on the live rule itself ("Loose exits", since the January 2027 book) is not a second entry: the live
+    rule carries its name (S329)."""
     if engine_args is None:
         from src.engine.backtester import run_backtest
         engine_args = inspect.signature(inspect.unwrap(run_backtest)).parameters
     shadows = SHADOWS if shadows is None else shadows
-    names = dict(_NAMES)
-    live = live_config_at(ist_now().date()) != TRACK_RECORD_CONFIG
-    if live:
-        names[SELL_LATER] = "Sell later (the live rule)"
-    out = [_book(LIVE, f"The rule to {LATER_FROM - 1:%B %Y}" if live else "The live rule", "", TRACK_RECORD_CONFIG, engine_args)]
-    for key in sorted(shadows, key=lambda k: k != SELL_LATER):
-        b = shadows[key]
+    live = _book(LIVE, "The live rule", "", bp.DEFAULT_CONFIG, engine_args)
+    out = [live, _book(TO_DECEMBER, "The " + TO_DECEMBER_NAME, "", TRACK_RECORD_CONFIG, engine_args)]
+    for key, b in shadows.items():
         own = b.name.replace(" (shadow)", "")
-        book = _book(key, names.get(key, own), own, b.config, engine_args)
+        book = _book(key, _NAMES.get(key, own), own, b.config, engine_args)
         if b.breadth_rule is not None:
             book.why_not = "it keeps half its money in cash in some months, which this page’s engine does not do"
+        if not book.why_not and (book.settings, book.extra) == (live.settings, live.extra):
+            live.record = own
+            continue
         out.append(book)
     return out
 

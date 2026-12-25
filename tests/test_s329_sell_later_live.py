@@ -41,22 +41,19 @@ def test_live_config_is_the_old_rule_to_december_and_the_new_one_from_january():
     assert rc.book_month(tr.LATER_SIGNAL) == tr.LATER_FROM                          # the two dates name one book
 
 
-def test_the_backtest_page_names_the_live_rule_by_the_day(monkeypatch):
+def test_the_backtest_page_names_the_live_rule_and_the_one_before_it():
+    """The names no longer turn on the day: the page itself opens on the live rule since 25 Dec 2026, before its first check."""
     from src.engine import backtest_rules as br
-    for day, first, second in (("2026-12-29", "The live rule", "Sell later"),
-                               ("2026-12-30", "The rule to December 2026", "Sell later (the live rule)")):
-        monkeypatch.setattr(br, "ist_now", lambda d=day: pd.Timestamp(d))
-        assert [b.name for b in br.books()][:2] == [first, second]
+    assert [b.name for b in br.books()][:2] == ["The live rule", "The rule to December 2026"]
 
 
-def test_the_backtest_says_when_its_run_sells_by_the_old_rule(monkeypatch):
+def test_the_backtest_says_when_its_run_sells_by_the_old_rule():
+    """On every day: the page opens on the live rule, so a run on the old one is always the reader's choice."""
     from src.ui.views import backtest_view as bv
     old = {"exit_ema_period": None, "ema_period": 50, "buffer_n": 40}
-    monkeypatch.setattr(bv, "ist_now", lambda: pd.Timestamp("2026-12-29"))
-    assert bv.live_rule_note(old) == ""
-    monkeypatch.setattr(bv, "ist_now", lambda: pd.Timestamp("2026-12-30"))
-    assert bv.live_rule_note(old) == ("This run sells by the rule to December 2026. The live rule since the January 2027 book sells below the 200D "
-                                      "EMA or past rank 90: “Sell later” in section 10 sets it beside this run.")
+    assert bv.live_rule_note(old) == ("This run sells by the rule to December 2026: below the 50D EMA or past rank 40. The live rule, from the "
+                                      "January 2027 book, sells below the 200D EMA or past rank 90; “The live rule” in section 10 sets it "
+                                      "beside this run.")
     assert bv.live_rule_note({**old, "exit_ema_period": 200, "buffer_n": 90}) == ""   # the live rule itself
     assert bv.live_rule_note({**old, "buffer_n": 60}) == ""                           # the reader's own
 

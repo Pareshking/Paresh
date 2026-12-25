@@ -4,7 +4,7 @@ understand output". The reader is a private investor.
 
   7   was each sale right: every sell rule a sold stock had broken, and what it did next beside its replacements
   8   every 12-month, 3-year and 5-year period of the run
-  9   the same rule on another day of the month (stored weekly, the default run only)
+  9   the same rule on another day of the month, beside the rule to December 2026 (stored weekly, the default run only)
   10  another rule on the same list, days and costs: nothing runs until the reader picks one
 
 Figures: src/engine/backtest_rules.py. One function a section, its data in, its parts out (PAGE_DESIGN 2b); the page
@@ -269,6 +269,10 @@ def section_rolling(f: dict) -> list:
 # ── 9 · On another day of the month ──────────────────────────────────────────
 
 
+def _and_days() -> str:
+    return bv._and([str(n) for n in br.REVIEW_DAYS if n])
+
+
 def section_days(f: dict) -> list:
     kick = bv._kick("9", "On another day of the month")
     if not f["default"]:
@@ -276,34 +280,37 @@ def section_days(f: dict) -> list:
                 read("days"), '<p class="dh-note">The test runs once a week on the settings the page opens on, so there is nothing to show '
                               'for these.</p></div>', END]
     d = (f.get("reference") or {}).get("review_days") or {}
-    mine, later = d.get("as_tested") or [], d.get("sell_later") or []
+    mine, before = d.get("as_tested") or [], d.get(br.TO_DECEMBER) or []
     if not mine or len(mine) != len(d.get("early") or []):
-        return ['<div class="dh-sec">', kick, '<h2 id="s-days" class="dh-h2">The stored test of other review days is not in yet.</h2>',
-                read("days"), '<p class="dh-note">It is added by the weekly run.</p></div>', END]
+        return ['<div class="dh-sec">', kick, '<h2 id="s-days" class="dh-h2">Other review days are not worked out yet for these rules.</h2>',
+                read("days"), f'<p class="dh-note">{e(bv.WEEKLY_TEST)} It runs them on the site’s own day and {_and_days()} sessions '
+                              f'earlier, beside the {br.TO_DECEMBER_NAME}.</p></div>', END]
     lo, hi = min(mine), max(mine)
     h2 = f"On five review days the rule made between {bv._pc(lo)} and {bv._pc(hi)} a year."
-    both = len(later) == len(mine)
+    both = len(before) == len(mine)
 
     def row(name, a, b, cls="", sub=""):
         return (f'<tr{cls}><th scope="row">{e(name)}{f"<span class=dh-sub>{e(sub)}</span>" if sub else ""}</th><td class="dh-num">{e(bv._pc(a))}</td>'
                 + (f'<td class="dh-num">{e(bv._pc(b))}</td>' if both else "") + "</tr>")
-    pairs = list(zip(d["early"], mine, later if both else [None] * len(mine), strict=True))
+    pairs = list(zip(d["early"], mine, before if both else [None] * len(mine), strict=True))
     body = "".join(row("The site’s own day" if not n else f"{n} sessions earlier", a, b) for n, a, b in pairs)
     for i, (name, fn) in enumerate((("Average", np.mean), ("Lowest", min), ("Highest", max))):
-        body += row(name, float(fn(mine)), float(fn(later)) if both else None, ' class="bt-all"' if not i else "")
-    ahead = sum(b > a for _, a, b in pairs) if both else 0
+        body += row(name, float(fn(mine)), float(fn(before)) if both else None, ' class="bt-all"' if not i else "")
+    ahead = sum(a > b for _, a, b in pairs) if both else 0
+    old = br.TO_DECEMBER_EXIT
     ref = f["reference"]
     note = (f"A year, compounded, from {_fmt.date(d['from'])} to {_fmt.date(d['to'])}. The site’s own day is the month’s "
             "second-last close; each purchase is at the next close. The gap between the lowest and the highest is luck of the "
             "calendar: a rule that leads by less than that on one day has shown little."
-            + (f" “Sell later” (sell below the 200D EMA, keep to rank 90) was ahead on {ahead} of the {len(mine)} days." if both else "")
+            + (f" This rule was ahead of the {br.TO_DECEMBER_NAME} (sell below the {old['exit_ema_period'] or bp.DEFAULT_CONFIG['ema_period']}D EMA, "
+               f"keep to rank {old['buffer_n']}) on {ahead} of the {len(mine)} days." if both else "")
             + f" Worked out once a week (run of {_fmt.date(ref['built'])}"
             + (")." if ref.get("long_last_session") == f"{f['long_last']:%Y-%m-%d}" else
                f", on prices to {_fmt.date(ref['long_last_session'])}), so the site’s own day can differ slightly from the figure at the top."
                if ref.get("long_last_session") else ")."))
     return ['<div class="dh-sec">', kick, f'<h2 id="s-days" class="dh-h2">{e(h2)}</h2>', read("days"),
             '<div class="dh-scroll"><table class="dh-tab bt-t"><thead><tr><th scope="col">Review day</th>'
-            '<th scope="col" class="dh-num">This rule</th>' + ('<th scope="col" class="dh-num">Sell later</th>' if both else "")
+            '<th scope="col" class="dh-num">This rule</th>' + (f'<th scope="col" class="dh-num">{e(br.TO_DECEMBER_NAME[0].upper() + br.TO_DECEMBER_NAME[1:])}</th>' if both else "")
             + f'</tr></thead><tbody>{body}</tbody></table></div><p class="dh-note">{e(note)}</p></div>', END]
 
 
@@ -339,9 +346,14 @@ def choices(s: dict, all_books: list[br.Book] | None = None) -> tuple[list[br.Bo
 
 
 def differs(s: dict, book: br.Book, h: dict) -> str:
-    """What the other rule does that this run does not, in the words of the "What was tested" line."""
-    mine = set(bv.tested_items(s, h))
-    out = [t for t in bv.tested_items(with_book(s, book), h) if t not in mine]
+    """What the other rule does that this run does not, in the words of the "What was tested" line. Each side's selling
+    average and distance from the high are written out where the "What was tested" line leaves them as the buying rule's:
+    the page opens on a rule with a selling average of its own, and a book without one sells by the buying average (S329)."""
+    def said(x: dict) -> list[str]:
+        return bv.tested_items({**x, "exit_ema_period": x["exit_ema_period"] or x["ema_period"],
+                                "exit_high_pct": x["exit_high_pct"] or x["high_pct"]}, h)
+    mine = set(said(s))
+    out = [t for t in said(with_book(s, book)) if t not in mine]
     out += [f"{k} {v}" for k, v in book.extra.items()]   # a rule the page has no setting for
     return " · ".join(out)
 
@@ -416,6 +428,8 @@ def compare_head(cannot: list[br.Book]) -> list:
 
 
 def _option(b: br.Book) -> str:
+    if b.key == br.LIVE and b.record:       # one entry for the live rule and the practice record that keeps it
+        return f"{b.name} (and the book “{b.record}”)"
     return b.name if not b.record or b.record == b.name else f"{b.name} (the book “{b.record}”)"
 
 

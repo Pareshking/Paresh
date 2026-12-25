@@ -55,12 +55,15 @@ def test_c08_024_the_index_yield_is_the_mean_over_the_runs_months(monkeypatch):
     assert f["div_yield_from"] == idx[0] and f["div_yield_to"] == idx[-1]
 
 
-def test_c08_024_the_books_yield_is_subtracted_on_the_default_run_only(monkeypatch):
+def test_c08_024_the_books_yield_is_subtracted_on_the_run_it_was_measured_on_only(monkeypatch):
+    """That run sold by the rules to December 2026. It was the default run until the page opened on the live rules (S329),
+    whose own yield nobody has measured."""
     days = pd.bdate_range("2006-01-02", "2020-12-31")
     dy = pd.Series(1.3, index=days)
-    f, _ = _run(monkeypatch, dy, True)
-    assert "the lead is about 0.8 points a year smaller than shown" in _note(f)
     f, _ = _run(monkeypatch, dy, False)
+    assert f["to_december"] and "the lead is about 0.8 points a year smaller than shown" in _note(f)
+    f, _ = _run(monkeypatch, dy, True)
+    assert not f["to_december"]
     note = _note(f)
     assert "about 0.8" not in note
     assert "the lead is up to 1.3 points a year smaller than shown" in note
