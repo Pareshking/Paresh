@@ -48,7 +48,7 @@ def test_the_workflow_warms_the_app_first_and_reads_the_glossary_and_links_after
     assert before.count("node scripts/") == 1 and "layout_audit.mjs http://localhost:8501/ 412" in before
     assert 'WL="' in before                                         # the here-document expands it
     commands = rc.parse(inside)
-    assert len(commands) == 22 and all(c[0] == "node" for c in commands)
+    assert len(commands) == 23 and all(c[0] == "node" for c in commands)
     assert "glossary_audit" not in " ".join(c[1] for c in commands)  # it reads what the number audit saves
     assert "`" not in inside                                        # an unquoted here-document would run it
     assert after.index("glossary_audit.mjs") < after.index("link_crawl.mjs")

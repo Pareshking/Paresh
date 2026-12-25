@@ -498,6 +498,55 @@ def _exit_reason(
     return "Rebalance Exit"
 
 
+# Every sell rule a sold stock had broken at its signal, in the order _exit_reason reads them (S329). `_exit_reason`
+# writes the first one only, so a stock below its average and far below its high reads "Trend Breakdown" alone and the
+# 52-week-high rule looked as if it sold almost nothing (docs/archive/S329_BACKTEST_GAPS_2026-12-24.md).
+SELL_RULES = ("no_close", "average", "high", "ath", "index", "floor", "rank", "share_line", "sector", "full", "other")
+
+
+def _rules_broken(
+    symbol: str,
+    full_ranked: pd.Series,
+    price: pd.Series,
+    keep_ema: pd.Series,
+    keep_high: pd.Series,
+    effective_buffer: int,
+    *,
+    keep_ath: pd.Series | None = None,
+    index_mask: pd.Series | None = None,
+    liq_mask: pd.Series | None = None,
+    new_book: Sequence[str] = (),
+    sector_map: dict[str, str] | None = None,
+    max_per_sector: int | None = None,
+) -> tuple[str, ...]:
+    """All of SELL_RULES the sold name had broken at its signal, from the masks _exit_reason reads.
+
+    A rank exists only among the names that pass every filter, so a name that failed one has no "rank" beside it.
+    A name with no close on the signal day fails every price test at once: that is "no_close", not three rules.
+    """
+    if symbol in full_ranked.index:
+        if full_ranked.index.get_loc(symbol) + 1 > effective_buffer:
+            return ("rank",)
+        company = SAME_COMPANY.get(symbol)
+        if company is not None and any(SAME_COMPANY.get(s) == company for s in new_book):
+            return ("share_line",)
+        if sector_map and max_per_sector:
+            group = sector_map.get(symbol, "Other")
+            if sum(sector_map.get(s, "Other") == group for s in new_book) >= max_per_sector:
+                return ("sector",)
+        return ("full",)
+    out: list[str] = []
+    if not float(price.get(symbol, float("nan"))) > 0:
+        out.append("no_close")
+    else:
+        out += ["average"] * (not bool(keep_ema.get(symbol, False)))
+        out += ["high"] * (not bool(keep_high.get(symbol, False)))
+        out += ["ath"] * (keep_ath is not None and not bool(keep_ath.get(symbol, False)))
+    out += ["index"] * (index_mask is not None and not bool(index_mask.get(symbol, False)))
+    out += ["floor"] * (liq_mask is not None and not bool(liq_mask.get(symbol, False)))
+    return tuple(out) or ("other",)
+
+
 def _gate_mask(
     gate: pd.DataFrame,
     mode: str,
@@ -554,6 +603,20 @@ def _index_mask(
     if key is not None:
         memo[key] = mask
     return mask
+
+
+class IndexListMissing(ValueError):
+    """`no_buy_index` is on and that index's list for the signal is not known. Raised, never skipped: a book struck
+    without the rule would be another book under this one's name (S329)."""
+
+
+def _off_index(index: str, history: dict[str, Any] | None, columns: pd.Index, on: pd.Timestamp,
+               memo: dict | None = None) -> pd.Series:
+    """True for each of `columns` that is not on `index`'s list on `on` (S329: "not in the Nifty 100")."""
+    on_it = _index_mask(history, columns, on, memo)
+    if on_it is None:
+        raise IndexListMissing(f"no {index} list for {pd.Timestamp(on):%d %b %Y}")
+    return ~on_it
 
 
 def _build_rebalance_schedule(
@@ -1250,6 +1313,8 @@ def run_backtest(
     fill_rule_from: str | None = rebalance_calendar.LAST_SESSION_FILL_FROM,
     pinned_books: dict[str, dict[str, float]] | None = None,
     last_book: str | None = None,
+    no_buy_index: str | None = None,
+    _no_buy_list: dict[str, Any] | None = None,
 ) -> dict[str, Any] | None:
     """
     Executes a walk-forward momentum backtest with zero look-ahead bias and friction modeling.
@@ -1308,6 +1373,11 @@ def run_backtest(
     differs from what the rule picks today), ``pins_unmet`` (stored names with no prices) and
     ``pins_unused`` (stored fill dates that are not a fill of this run). None: no pin, as before.
     Not underscore-named, so the cache key holds it.
+    ``no_buy_index`` with ``_no_buy_list``: the practice book "Best mix" (user, 25 Dec 2026, S329), set by no live
+    record. "nifty_100": a stock on that index's dated list (``_no_buy_list``: index_universe.index_history's
+    answer) is not bought; one already held may stay when it joins. The list is read for the day the book's own
+    list is (``_member_day``). A signal that list does not reach raises IndexListMissing, never a book without the
+    rule. None is every other book.
     """
     if extra_gate_mode not in ("both", "entry", "exit"):
         raise ValueError(f"extra_gate_mode must be 'both', 'entry' or 'exit', not {extra_gate_mode!r}")
@@ -1512,6 +1582,7 @@ def run_backtest(
         return _sessions[i + 1]
 
     _lists: dict = {}            # each index list's mask, once a run (_index_mask)
+    _barred: dict = {}           # the same for `no_buy_index`
 
     def _member_day(i: int) -> pd.Timestamp:
         # The day whose index list a book signalled at row i is ranked on (rebalance_calendar.member_day,
@@ -1529,6 +1600,7 @@ def run_backtest(
     trade_records: list[dict[str, Any]] = []
     closed_trades: list[dict[str, Any]] = []
     open_positions: dict[str, dict[str, Any]] = {}
+    sale_rules: dict[tuple[str, str], tuple[str, ...]] = {}   # (symbol, exit date) -> every rule broken (S329)
     sec_map = sector_map or {}
     # The map the industry cap reads at each signal (S264 C10-047): today's, or, before a recorded
     # TradingView change, the labels in force then. Each change's map is whole (every name that
@@ -1623,6 +1695,10 @@ def run_backtest(
             valid &= liq_mask
         if extra_gate is not None:
             valid &= _gate_mask(extra_gate, extra_gate_mode, prices.columns, dates[start_idx], prev_holdings)
+        # A stock of the named index is not bought; one already held may stay (S329).
+        if no_buy_index is not None:
+            valid &= (_off_index(no_buy_index, _no_buy_list, prices.columns, _member_day(start_idx), _barred)
+                      | prices.columns.isin(prev_holdings))
 
         # ── Compute Causal Signal at Day T ───────────────────────────────────
         # One signal, the composite that drives every rank on screen. The
@@ -1746,6 +1822,11 @@ def run_backtest(
                 index_mask=idx_mask, liq_mask=liq_mask, signal_date=dates[start_idx],
                 near_ath=keep_ath, ath_pct=exit_ath_pct or ath_pct,
                 new_book=holdings, sector_map=cap_map or None,
+                max_per_sector=sector_slots(top_n, stock_cap, sector_cap) if cap_map else None,
+            )
+            sale_rules[s, f"{p_start_dt:%d %b %Y}"] = _rules_broken(
+                s, full_ranked, _p, keep_ema, keep_high, effective_buffer, keep_ath=keep_ath, index_mask=idx_mask,
+                liq_mask=liq_mask, new_book=holdings, sector_map=cap_map or None,
                 max_per_sector=sector_slots(top_n, stock_cap, sector_cap) if cap_map else None,
             )
 
@@ -2132,6 +2213,9 @@ def run_backtest(
             # before it (S264 C04-010: the current book was struck without it).
             p_valid &= _gate_mask(extra_gate, extra_gate_mode, prices.columns,
                                   prices.index[rebal_idx], prev_holdings)
+        if no_buy_index is not None:
+            p_valid &= (_off_index(no_buy_index, _no_buy_list, prices.columns, _member_day(rebal_idx), _barred)
+                        | prices.columns.isin(prev_holdings))
 
         p_score = _signal_scores(
             prices, log_ret, max(rebal_idx - score_skip, 0), WINDOWS, norm_w,
@@ -2557,6 +2641,9 @@ def run_backtest(
         "monthly": monthly_df,
         "tradebook": tradebook_df,
         "closed_trades": closed_trades_df,
+        # Beside "Reason for Exit", which keeps the first rule only: all of SELL_RULES each sale had broken, keyed
+        # (Symbol, Exit Date) as the table writes them. Not a column of it: the table is an output other pages read.
+        "sale_rules": sale_rules,
         "live_book": live_book_df,
         "month_changes": changes_df,
         # Every pending fill's changes in fill order, the last one `month_changes` (S309 L6): what

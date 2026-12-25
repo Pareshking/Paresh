@@ -112,10 +112,10 @@ function chartProbe(kind) {
 // Configuration's dates and never a Behind or Current.
 function tableProbe() {
   const out = [];
-  for (const box of document.querySelectorAll('.saas-table-wrapper')) {
+  for (const box of document.querySelectorAll('.saas-table-wrapper, .dt-box')) {
     const b = box.getBoundingClientRect();
     for (const th of box.querySelectorAll('thead th')) {
-      if (!/^status$/i.test(th.innerText.trim()) || getComputedStyle(th).display === 'none') continue;
+      if (!/^(status|checked)$/i.test(th.innerText.trim()) || getComputedStyle(th).display === 'none') continue;
       const r = th.getBoundingClientRect();
       if (r.right > b.right + 1) out.push(['status column out of view', `ends at ${Math.round(r.right - b.left)} px in a ${Math.round(b.width)} px box`]);
     }
@@ -152,7 +152,8 @@ for (const w of widths) {
         const inner = await f.evaluate(() => Math.round(document.getElementById('c').getBoundingClientRect().bottom));
         return fb ? Math.round(fb.height - inner) : 0; };
       let sp = await spare();
-      if (sp > 24) { await framesStill(p, { same: 3 }); sp = await spare(); }
+      // Twice, the second for longer: on 24 Dec 2026 a Market frame read 26 px after one pause and passed unchanged on the re-run.
+      for (const same of [3, 12]) if (sp > 24) { await framesStill(p, { same }); sp = await spare(); }
       if (sp > 24) found.push([where, 'frame taller than its drawing', `${sp} px spare`]); }
   }
   const gaps = await p.evaluate(() => {

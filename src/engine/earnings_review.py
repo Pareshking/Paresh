@@ -82,6 +82,20 @@ def quarter_end(q: str) -> pd.Timestamp:
     return pd.Timestamp(year, month, 1) + pd.offsets.MonthEnd(0)
 
 
+REVIEW_DUE_DAYS = 90   # NSE's issues for FY25 Q4 to FY27 Q1 came 57 to 88 days after their quarter ended
+
+
+def overdue_review(today, df: pd.DataFrame | None = None) -> str | None:
+    """The quarter after NSE's newest issue on file, once that issue is due and not held (S322 G6); else None.
+    NSE skips some quarters: the warning then runs until the next issue is added."""
+    last = latest(df)
+    if last is None:
+        return None
+    n, fy = int(last.quarter[1]), int(last.quarter[4:])
+    following = f"Q{n + 1}FY{fy:02d}" if n < 4 else f"Q1FY{fy + 1:02d}"
+    return following if pd.Timestamp(today) >= quarter_end(following) + pd.Timedelta(days=REVIEW_DUE_DAYS) else None
+
+
 def history(index: str, measure: str, df: pd.DataFrame | None = None) -> pd.Series:
     """One figure per quarter, oldest first, indexed by quarter end. A quarter NSE skipped carries the next
     issue's figure for it; Q3 FY26 excludes Tata Motors (owner, 25 Nov 2026), as the file stores it."""

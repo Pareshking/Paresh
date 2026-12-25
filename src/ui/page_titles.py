@@ -6,4 +6,4 @@ Nothing is imported here, because the probes run where only requests and playwri
 """
 
 PAGE_TITLES = ("Dashboard", "Actions", "Screener", "Portfolio", "Market", "Indices", "Sectors",
-               "Watchlist", "Backtest", "Configuration", "Guide")
+               "Watchlist", "Backtest", "Configuration", "Data", "Guide")

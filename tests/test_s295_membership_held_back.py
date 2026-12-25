@@ -1,4 +1,4 @@
-"""S295. A change larger than an index's bound is held back: the history keeps the list before it, the committed list
+"""S295. A list that breaks NSE's size or sum rules (tests/test_s295_size_and_sum_rules.py) is held back: the history keeps the list before it, the committed list
 is put back so today's ranking reads the same one, and the change is written under the history's `held_back` key for
 the person who checks it. A person records it by naming NSE's notice in data/reference/membership_accepted.json."""
 import importlib.util
@@ -9,7 +9,7 @@ from src.core import membership_history as mh
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 OLD = [f"S{i:03d}" for i in range(500)]
-REVIEW = OLD[160:] + [f"N{i:03d}" for i in range(160)]        # 160 out, 160 in: over the Nifty 500's 150
+WIDE = OLD + [f"N{i:03d}" for i in range(250)]                # 750 names served as the Nifty 500
 
 
 def _script():
@@ -42,15 +42,15 @@ def _held(tmp_path):
     return json.loads((tmp_path / "membership_history.json").read_text())["held_back"]
 
 
-def test_a_change_over_the_bound_is_held_back_and_written_down(tmp_path, monkeypatch, capsys):
+def test_a_list_that_breaks_a_rule_is_held_back_and_written_down(tmp_path, monkeypatch, capsys):
     committed = ("Symbol\n" + "\n".join(OLD) + "\n").encode()
     umh, hist, path = _setup(tmp_path, monkeypatch, committed=committed)
-    assert _night(umh, monkeypatch, path, "2027-03-29", REVIEW) == ["nifty_500"]
+    assert _night(umh, monkeypatch, path, "2027-03-29", WIDE) == ["nifty_500"]
     assert json.loads(hist.read_text())["indices"]["nifty_500"]["changes"] == []
     held = _held(tmp_path)["nifty_500"]
-    assert held["index"] == "NIFTY 500" and held["members"] == 500 and held["limit"] == 150
+    assert held["index"] == "NIFTY 500" and held["members"] == 500 and held["why"] == "750 names, not 500 (to 502 in a demerger)"
     assert held["first_refused"] == held["last_checked"] == "2027-03-29"
-    assert len(held["added"]) == 160 and len(held["removed"]) == 160 and held["added"][0] == "N000"
+    assert len(held["added"]) == 250 and held["removed"] == [] and held["added"][0] == "N000"
     assert path.read_bytes() == committed                       # today's ranking reads the list the history holds
     out = capsys.readouterr().out
     assert "put back" in out and "membership_accepted.json" in out
@@ -58,8 +58,8 @@ def test_a_change_over_the_bound_is_held_back_and_written_down(tmp_path, monkeyp
 
 def test_it_stays_held_from_its_first_night_and_clears_when_a_night_records(tmp_path, monkeypatch):
     umh, hist, path = _setup(tmp_path, monkeypatch)
-    _night(umh, monkeypatch, path, "2027-03-29", REVIEW)
-    _night(umh, monkeypatch, path, "2027-03-30", REVIEW)
+    _night(umh, monkeypatch, path, "2027-03-29", WIDE)
+    _night(umh, monkeypatch, path, "2027-03-30", WIDE)
     held = _held(tmp_path)["nifty_500"]
     assert held["first_refused"] == "2027-03-29" and held["last_checked"] == "2027-03-30"
     assert _night(umh, monkeypatch, path, "2027-03-31", OLD[5:] + ["Z1", "Z2", "Z3", "Z4", "Z5"]) == []
@@ -68,30 +68,30 @@ def test_it_stays_held_from_its_first_night_and_clears_when_a_night_records(tmp_
 
 def test_without_a_committed_copy_it_says_the_ranking_reads_the_download(tmp_path, monkeypatch, capsys):
     umh, hist, path = _setup(tmp_path, monkeypatch, committed=None)
-    _night(umh, monkeypatch, path, "2027-03-29", REVIEW)
+    _night(umh, monkeypatch, path, "2027-03-29", WIDE)
     out = capsys.readouterr().out
     assert any(line.startswith("::warning::nifty_500: the committed list could not be put back") for line in
                out.splitlines())
 
 
-def test_a_change_accepted_with_nse_s_notice_is_recorded_over_the_bound(tmp_path, monkeypatch, capsys):
+def test_a_change_accepted_with_nse_s_notice_is_recorded_although_it_breaks_a_rule(tmp_path, monkeypatch, capsys):
     umh, hist, path = _setup(tmp_path, monkeypatch)
-    _night(umh, monkeypatch, path, "2027-03-29", REVIEW)
+    _night(umh, monkeypatch, path, "2027-03-29", WIDE)
     held = _held(tmp_path)["nifty_500"]
     (tmp_path / "membership_accepted.json").write_text(json.dumps({"accepted": [
         {"index": "nifty_500", "added": held["added"], "removed": held["removed"],
          "notice": "https://nsearchives.nseindia.com/content/indices/ind_prs_example.pdf",
          "quote": "example", "accepted_by": "test"}]}))
-    assert _night(umh, monkeypatch, path, "2027-03-30", REVIEW) == []
+    assert _night(umh, monkeypatch, path, "2027-03-30", WIDE) == []
     event = json.loads(hist.read_text())["indices"]["nifty_500"]["changes"][-1]
-    assert event["date"] == "2027-03-30" and len(event["added"]) == 160 and len(event["removed"]) == 160
+    assert event["date"] == "2027-03-30" and len(event["added"]) == 250 and event["removed"] == []
     assert _held(tmp_path) == {}
     assert "membership_accepted.json accepts it" in capsys.readouterr().out
 
 
 def test_an_acceptance_names_one_change_exactly_and_needs_a_notice(tmp_path, monkeypatch):
     umh, hist, path = _setup(tmp_path, monkeypatch)
-    added, removed = sorted(set(REVIEW) - set(OLD)), sorted(set(OLD) - set(REVIEW))
+    added, removed = sorted(set(WIDE) - set(OLD)), sorted(set(OLD) - set(WIDE))
     accepted = tmp_path / "membership_accepted.json"
     accepted.write_text(json.dumps({"accepted": [{"index": "nifty_500", "added": added, "removed": removed}]}))
     assert umh.accepted_change("nifty_500", added, removed) is None            # no notice named
@@ -123,12 +123,12 @@ def test_the_warning_the_green_scan_reads_names_the_counts(tmp_path, monkeypatch
     """S293 (b), S289 item 53: the run exits 0, and the green-run alert (scripts/alert_green_scan.py) lists a run's
     warning annotations only, not its `::error::` lines; so the one warning carries the counts itself."""
     umh, hist, path = _setup(tmp_path, monkeypatch)
-    _night(umh, monkeypatch, path, "2027-03-29", REVIEW)
+    _night(umh, monkeypatch, path, "2027-03-29", WIDE)
     capsys.readouterr()
-    _night(umh, monkeypatch, path, "2027-03-30", REVIEW)
+    _night(umh, monkeypatch, path, "2027-03-30", WIDE)
     warns = [ln for ln in capsys.readouterr().out.splitlines() if ln.startswith("::warning::Membership NOT recorded")]
     assert len(warns) == 1
-    assert "nifty_500 +160 -160 of 500 (bound 150 names, held back since 2027-03-29)" in warns[0]
+    assert "nifty_500 +250 -0 of 500 (750 names, not 500 (to 502 in a demerger); held back since 2027-03-29)" in warns[0]
     assert "membership_accepted.json" in warns[0] and "::error::" not in warns[0]
     scan = (ROOT / "scripts" / "alert_green_scan.py").read_text()
     assert 'r.get("annotation_level") == "warning"' in scan       # what the scan reads; widen this test if it changes

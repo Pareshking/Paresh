@@ -348,3 +348,71 @@ def test_a_missing_snapshot_is_not_cached_as_a_success(tmp_path):
     assert len(al.load_ath_snapshot(path)) == 1, (
         "the absent-file result was served after the file appeared"
     )
+
+
+# -- the deep check's weekly volumes (F74) ----------------------------------------------------------------------
+
+def _store_frame(days, close, volume, sym="AAA"):
+    return pd.DataFrame({(sym, "Close"): close, (sym, "Volume"): volume}, index=pd.DatetimeIndex(days)).rename_axis("Date")
+
+
+def _merged(tmp_path, stored, fresh, **kw):
+    path = str(tmp_path / "store.parquet")
+    stored.to_parquet(path)
+    return sl.merge_into_store(fresh, path=path, **kw)[0]
+
+
+def test_the_deep_check_does_not_put_a_weeks_volume_on_its_last_session(tmp_path):
+    """24 Dec 2026: every stock's volume on each week's last session was the week's total until the next night (F74)."""
+    days = pd.bdate_range("2026-12-14", "2026-12-23")                       # a full week, then Monday to Wednesday
+    stored = _store_frame(days, 100.0, [10.0, 11, 12, 13, 14, 20, 21, 22])
+    fresh = _store_frame(["2026-12-18", "2026-12-24"], [100.0, 105.0], [60.0, 93.0])     # the weeks' totals; tonight is the 24th
+    out = _merged(tmp_path, stored, fresh, weekly=True)
+    vol = out[("AAA", "Volume")]
+    assert vol["2026-12-18"] == 14, "a session the store holds keeps its own volume"
+    assert vol["2026-12-24"] == 93 - 63, "tonight's is the week's total less the days already held"
+    assert out[("AAA", "Close")]["2026-12-24"] == 105
+    ordinary = _merged(tmp_path, stored, fresh)
+    assert ordinary[("AAA", "Volume")]["2026-12-18"] == 60, "an ordinary night still takes what it was served"
+
+
+def test_a_week_the_store_has_no_days_of_keeps_its_total(tmp_path):
+    """The weekly years before the daily one, and a Monday, whose week is that one day."""
+    stored = _store_frame(pd.bdate_range("2026-12-14", "2026-12-18"), 100.0, 10.0)
+    fresh = _store_frame(["2019-05-03", "2026-12-18", "2026-12-21"], 100.0, [500.0, 50.0, 7.0])
+    vol = _merged(tmp_path, stored, fresh, weekly=True)[("AAA", "Volume")]
+    assert (vol["2019-05-03"], vol["2026-12-18"], vol["2026-12-21"]) == (500, 10, 7)
+
+
+def test_a_total_below_the_days_held_leaves_the_volume_blank_and_a_newcomer_is_untouched(tmp_path):
+    stored = _store_frame(pd.bdate_range("2026-12-21", "2026-12-23"), 100.0, 10.0)
+    fresh = pd.concat([_store_frame(["2026-12-24"], 100.0, 25.0), _store_frame(["2026-12-23", "2026-12-24"], 50.0, [4.0, 5.0], "NEW")], axis=1, sort=True)
+    out = _merged(tmp_path, stored, fresh, weekly=True)
+    assert pd.isna(out[("AAA", "Volume")]["2026-12-24"]) and out[("AAA", "Close")]["2026-12-24"] == 100
+    assert out[("NEW", "Volume")]["2026-12-24"] == 5
+
+
+def test_a_young_stock_served_by_day_on_the_deep_night_is_left_as_served(tmp_path):
+    """Screener answers a ten-year request by day when the whole history is short."""
+    days = pd.bdate_range("2026-12-14", "2026-12-24")
+    stored = _store_frame(days[:-1], 100.0, 10.0)
+    fresh = _store_frame(days, 100.0, 12.0)
+    vol = _merged(tmp_path, stored, fresh, weekly=True)[("AAA", "Volume")]
+    assert (vol == 12).all()
+
+
+def test_a_stock_restated_on_the_deep_night_takes_the_weeks_volume_on_the_new_basis(tmp_path):
+    """Its stored volumes on the dates served tonight are on the old basis; the next night's daily year puts the days back."""
+    days = pd.bdate_range("2026-11-02", "2026-12-23")
+    stored = _store_frame(days, 100.0, 10.0)
+    fridays = [d for d in days if d.weekday() == 4]
+    fresh = _store_frame([*fridays, pd.Timestamp("2026-12-24")], 50.0, 100.0)              # a 1:2 split: half the price, twice the shares
+    seen: dict = {}
+    out = _merged(tmp_path, stored, fresh, weekly=True, rebased=seen)
+    assert "AAA" in seen
+    assert out[("AAA", "Volume")][fridays[1]] == 100
+
+
+def test_the_sync_says_when_the_answer_is_weekly():
+    text = open("scripts/sync_screener.py", encoding="utf-8").read()
+    assert "merge_into_store(frame, rebased=rebased, weekly=deep)" in text

@@ -112,9 +112,14 @@ def test_the_frame_counts_the_phone_line():
     assert with_line > plain, "a short row with a two-line verdict under its date would hide the last rows"
 
 
-def test_both_configuration_tables_put_the_verdict_under_the_date():
-    src = (ROOT / "src/ui/views/config_view.py").read_text(encoding="utf-8")
-    assert src.count('narrow_under={"Latest": "Status"}') == 2
+def test_the_verdict_column_stays_on_a_phone():
+    """The two tables moved to the Data page (S325): on a phone the reason and the age go, the verdict stays."""
+    from src.ui.views import data_view as dv
+
+    out = dv.section_sources([{"label": "Prices", "as_of": "23 Dec", "stale": True, "date": None}])
+    assert '<th scope="col" class="dt-st">Status</th>' in out and "!</b> Late" in out
+    css = (ROOT / "src/ui/page.css").read_text(encoding="utf-8")
+    assert ".dt .wide { display: none; }" in css and ".dt .dt-st { display: none" not in css
 
 
 def test_the_layout_audit_reads_a_status_column_in_table_frames():

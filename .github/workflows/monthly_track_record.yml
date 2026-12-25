@@ -245,7 +245,9 @@ jobs:
           done
 
       # Two more (owner, 9 Dec 2026, TODO S292): candidates B and E of the 7 Dec rule-set
-      # search, from the January 2027 book, never traded.
+      # search, from the January 2027 book, never traded. And the best mix (user, 24 and
+      # 25 Dec 2026, TODO S329): the live score read 5 sessions early, sell later,
+      # nothing bought from the Nifty 100; from the same month, never traded.
       - name: Freeze the rule-search shadow records
         env:
           PYTHONPATH: .
@@ -255,7 +257,7 @@ jobs:
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
         run: |
-          for BOOK in mid25 long20; do
+          for BOOK in mid25 long20 best_mix; do
             python scripts/update_track_record.py --shadow "$BOOK" \
               || echo "::warning::Shadow record $BOOK freeze failed; the live records are unaffected."
           done

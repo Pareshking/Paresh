@@ -1,4 +1,4 @@
-"""The Configuration page: the settings that decide the ranking and the backtest, in five sections (_SECTIONS)
+"""The Configuration page: the settings that decide the ranking and the backtest, in four sections (_SECTIONS)
 drawn on every run, under an index of links to each.
 """
 
@@ -21,11 +21,7 @@ from src.core.config import (
     DEFAULT_LOOKBACK_WEIGHTS,
     INDICES_LOCAL,
     INDICES_URLS,
-    MCAPS_FILE,
-    TV_CLASSIFICATION_FILE,
 )
-from src.loaders.nse_classification import CLASSIFICATION_PATH as NSE_CLASSIFICATION_FILE
-from src.engine.corporate_actions import load_events
 from src.engine.extra_universe import (
     FLOOR_RUPEES, NANOCAP_250_NAME, SYSTEM_750, SYSTEM_1000, SYSTEM_COMBINED, SYSTEM_NAMES, SYSTEM_NANO, SYSTEMS,
     nano_terms,
@@ -35,7 +31,7 @@ from src.engine.track_record import TRACK_RECORD_CONFIG
 from src.loaders.nse_long import FIRST_DAY as LONG_FILE_FROM
 from src.loaders.extra_universe_loader import NIFTY_1000_PATH, membership_summary
 from src.loaders.indices_loader import get_sync_metadata, sync_official_nse_indices
-from src.ui.components import age_phrase, freshness_or_unknown, render_data_quality_footer
+from src.ui.components import freshness_or_unknown, render_data_quality_footer
 from src.ui.widget_state import forget, remember, resolve
 from src.ui import risk_settings
 from src.ui import rule_settings as rs
@@ -80,7 +76,7 @@ _GAP = f"{1 - float(_CFG['high_pct']):.0%}"                          # the 52-we
 _FLOOR = f"₹{_fmt.indian_group(int(FLOOR_RUPEES // CRORE))} Cr"      # the > ₹2,000 Cr list's floor
 DEFAULT_INDICES = ("NIFTY TOTAL MARKET",)                            # the indices ranked until one is chosen
 
-# The page's five sections, in order: anchor id, title, one short line, and
+# The page's four sections, in order: anchor id, title, one short line, and
 # which pages a change reaches (the heading's tooltip). One list feeds the
 # index and the section headers, so the two cannot disagree.
 _SECTIONS = [
@@ -98,8 +94,6 @@ _SECTIONS = [
      "The Backtest's caps and floor. The track record's own limits: "
      f"{float(_CFG['stock_cap']):.0%} a stock, {float(_CFG['sector_cap']):.0%} a sector, no floor.",
      "the Backtest only"),
-    ("cfg-health", "Data health",
-     "Price corrections and data files.", "nothing; this section only reports"),
 ]
 
 
@@ -144,34 +138,6 @@ def _spike_sessions_dialog(rows: list[dict]) -> None:
         "shareholders receive stock in the new entity."
     )
     render_saas_table(pd.DataFrame(rows))
-
-
-def _freshness_table() -> None:
-    """Every source's latest date and whether it is current: the one place to check."""
-    items = freshness_or_unknown("Configuration")
-    if not items:
-        return
-    rows = [{
-        "Source": str(i["label"]),
-        "Latest": str(i["as_of"]) + (f" · {i['coverage']}" if i.get("coverage") else ""),
-        "Age": age_phrase(i).strip(" ·()") or "current",
-        "Status": "Behind" if i["stale"] else "Current",
-    } for i in items]
-    # On a phone each verdict reads under its date: the Status column ended past a 412 px box (S273).
-    render_saas_table(pd.DataFrame(rows), narrow_under={"Latest": "Status"})
-    session =next((i.get("date") for i in items if i.get("label") == "Prices" and i.get("date")), None)
-    files = file_dates(session)
-    if files:
-        st.html('<div class="cfg-sub">Files the pages read</div>')
-        # Every column on a desktop screen (1 Dec 2026, the owner: "add the column fix"): on one line each the rows
-        # ran to 1,738 px in an 871 px box, with no scrollbar, so Status was never seen. "Read by" goes under the
-        # file's name as a muted note and the rule wraps; every row stays in view (the frame is sized to them). On a
-        # phone (owner's screenshot, 4 Dec 2026) the verdict reads under the date, so it is seen without a sideways
-        # drag; the rule stays to the right (S273).
-        render_saas_table(pd.DataFrame(files), wrap=("Its rule",), note_under={"File": "Read by"},
-                          narrow_under={"Latest": "Status"})
-        st.caption("Each file against the prices’ session, by its own rule: how many sessions late it may be, and why. "
-                   "A page that reads a late file says where its figure ends.")
 
 
 _DATA = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))), "data")
@@ -299,7 +265,7 @@ def _section_data_sync(sync_meta: dict, tot_stk: int, engine_stocks: int) -> Non
         tiles.append(kit.Reading("Ranked now", f"{engine_stocks:,}",
                                  f"the header's Universe: members with {MIN_OBSERVATIONS}+ days of prices"))
     kit.readings(tiles, "Index sync")
-    _freshness_table()
+    kit.link_line("Whether every price and file is up to date is on", "Data", "data")
     if sync_ok is False:
         kit.note(
             f"The last sync ({last_attempt or 'time unknown'}) did not complete.",
@@ -770,78 +736,20 @@ def _day(value) -> str:
         return "–"
 
 
-def _section_data_health(rank_df: pd.DataFrame) -> None:
-    _events = load_events()
-    if not _events:
-        st.success(
-            "No corporate actions flagged. Every session in the price history "
-            "moves within a plausible range."
-        )
-    else:
-        _split = sum(1 for e in _events if e.get("kind") == "split/bonus")
-        _other = len(_events) - _split
-        kit.readings([
-            kit.Reading("Corporate actions adjusted", f"{len(_events)}", "sessions, before ranking"),
-            kit.Reading("Splits the provider missed", f"{_split}", "a re-fetch fixes these"),
-            kit.Reading("Possible demergers", f"{_other}", "no standard ratio"),
-        ], "Corporate actions")
-        _rows = []
-        for e in sorted(_events, key=lambda x: x.get("date", ""), reverse=True):
-            _move = e.get("move")
-            _rows.append(
-                {
-                    "Date": _day(e.get("date")),
-                    "Symbol": e.get("symbol", "–"),
-                    "Move": _fmt.pct(_move) if _move is not None else "–",
-                    # A null ratio in the log raised TypeError on the format
-                    # and took the Configuration page down.
-                    "Ratio": (
-                        f"{float(e['ratio']):.4f}"
-                        if isinstance(e.get("ratio"), (int, float)) else "–"
-                    ),
-                    "Looks Like": e.get("looks_like", "–"),
-                    "Kind": (
-                        "Split / bonus"
-                        if e.get("kind") == "split/bonus"
-                        else "Possible demerger"
-                    ),
-                }
-            )
-        if st.button("All sessions, by date", type="tertiary",
-                     icon=":material/table_rows:", key="dlg_cfg_sessions"):
-            _spike_sessions_dialog(_rows)
-
-    st.html('<div class="cfg-sub">Data files</div>')
-    # Local copies on this server only. "Price History" (data/prices.parquet)
-    # was listed here as "Missing" while prices were current: the app ranks
-    # from the published price store (R2), and nothing reads that file except
-    # a cold-start probe (owner, 7 Nov). It is gone from the table, the status
-    # says what an absent file means, and server paths are not shown.
-    # (dataset, file, what it means when the file is absent). Market caps are a
-    # server cache, rebuilt from the repo's nse_market_caps.csv; the industry
-    # file ships with the repo, so its absence is a real fault.
-    cache_data = [
-        ("Market Caps", MCAPS_FILE, "Not cached; rebuilt when needed"),
-        ("TV Classification", TV_CLASSIFICATION_FILE, "Missing"),
-        # NSE's four levels, from Screener.in (S189 6 (a)); the Screener and Sectors read it (S226).
-        ("NSE Classification", NSE_CLASSIFICATION_FILE, "Missing"),
-    ]
-    cache_rows = []
-    for label, path, absent in cache_data:
-        exists = os.path.exists(path)
-        size_mb = os.path.getsize(path) / (1024 * 1024) if exists else 0
-        cache_rows.append(
-            {
-                "Dataset": label,
-                "Local copy": "Present" if exists else absent,
-                "Size": f"{size_mb:.1f} MB" if exists else "–",
-                "File": os.path.basename(path),
-            }
-        )
-    render_saas_table(pd.DataFrame(cache_rows))
-    st.caption("Prices come from the published price store, not a local file; "
-               "their date and coverage are in the line at the foot of the page.")
-
+def event_rows(events: list[dict]) -> list[dict]:
+    """The sessions our own rule rescales, newest first, as the dialog's rows."""
+    rows = []
+    for e in sorted(events, key=lambda x: x.get("date", ""), reverse=True):
+        move, ratio = e.get("move"), e.get("ratio")
+        rows.append({
+            "Date": _day(e.get("date")), "Symbol": e.get("symbol", "–"),
+            "Move": _fmt.pct(move) if move is not None else "–",
+            # A null ratio in the log raised TypeError on the format and took the page down.
+            "Ratio": f"{float(ratio):.4f}" if isinstance(ratio, (int, float)) else "–",
+            "Looks like": e.get("looks_like", "–"),
+            "Kind": "Split / bonus" if e.get("kind") == "split/bonus" else "Possible demerger",
+        })
+    return rows
 
 
 def _section(i: int):
@@ -904,10 +812,6 @@ def render_config_view(rank_df: pd.DataFrame) -> None:
         _section_rules()
     with _section(3):
         _section_portfolio_risk()
-    with _section(4):
-        _section_data_health(rank_df)
-    if owner_mode():
-        _sync_all_row()
 
     # The page says the prices' date "is in the line at the foot of the page" (Data health), so it carries one:
     # the prices' date the header pill reads, "Data to <date> · NSE" (S173 rule 7). It had none (found 25 Nov 2026:

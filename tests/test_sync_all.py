@@ -51,9 +51,9 @@ def test_one_press_in_ten_minutes_app_wide():
 
 
 def test_only_the_owner_sees_it():
-    from src.ui.views import config_view
-    src = inspect.getsource(config_view.render_config_view)
-    assert "if owner_mode():\n        _sync_all_row()" in src
+    from src.ui.views import data_view
+    src = inspect.getsource(data_view.render_data_view)
+    assert "if cv.owner_mode():\n            cv._sync_all_row()" in src
 
 
 def test_the_workflow_takes_the_page_input_and_retries_only_then():

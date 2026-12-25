@@ -198,6 +198,22 @@ key :40-47) when nothing has changed.
 | B14 | Whole-page empty and error states: "No long price file yet." · "No completed month to test yet." · "No membership history for …" · "… has no completed month in the window chosen." · "Traded value is not available right now, so the floor is off…" · "The Nifty 500's closes are unavailable." · "Not enough price history for this window." · `kit.empty("No completed month in this window yet.")` | – | page_empty, notes | – | :241-256, :272-278, :295-301, :1284-1311 | Keep all eight in a redesign |
 | B15 | Stored default page (no reader-visible text): the parts are cached under a key over settings, inputs, benchmark, index store, reference and code | – | – | src/ui/backtest_snapshot.py:40-47 (key), save/load | :1289-1302, :1325-1328 | **Redesign trap**: any change to the parts changes `code_fingerprint`, so the first visit after a deploy pays the full ~23 s run (docstring, backtest_snapshot.py:1-15) |
 
+**Added 24 Dec 2026 (S329, user: "You are free to upgrade our backtest page, add small explanations also so reader can
+understand output"); nothing above was removed, renamed or renumbered. Requirement rows 34-39; code
+`src/engine/backtest_rules.py` (figures) and `src/ui/views/backtest_rules_view.py` (drawing).**
+
+| # | Section (heading / kicker as shown) | Anchor | What it shows (form) | Data and where it comes from | Code | State |
+|---|---|---|---|---|---|---|
+| B1 (more) | The "What was tested" line now ends with the caps set in Configuration: "at most 5% in a stock when bought · at most 40% in a sector" | – | Two more items | `s["stock_cap"]`, `s["sector_cap"]` | `tested_items` | They were used and not shown |
+| B3b | "How to read this page": max drawdown, Sharpe, turnover, basis point, rolling period, review day | – | Folded word list under the lede | text; the risk-free rate and the review day from code | `words_fold` | New |
+| B3c | One or two short sentences under each numbered heading, old and new | – | Text | `READ` | `read` | New |
+| B16 | **7 · WAS EACH SALE RIGHT**; h2 "A sale was right 52% of the time: …" | `s-sales` | Table: one row per combination of all sell rules broken; own result; next month and 3 months: right, stock sold, bought instead, index. Three notes (what each rule means, how it is measured, chance) | `run_backtest()["sale_rules"]` + `closed_trades`, the long file, the Nifty 500 | `section_sales`, `br.sales`, `br.verdicts` | New; between B12 and B13 |
+| B16a | "The five most wrong and the five most right" | – | Table with dates and prices, and what was bought instead | `br.extremes` | `_extremes` | New |
+| B17 | **8 · ROLLING RETURNS**; h2 "The worst 12 months lost …; every 3-year period made money." | `s-rolling` | Table: 12 months, 3 and 5 years; median, worst, best, made money, ahead; how many do not overlap | `br.rolling` | `section_rolling` | New |
+| B17a | Return over the 12 months to each month's end, this rule and the index | – | dash_charts **"lines"**, whole record, How to read, Show the table | `br.rolling_line` | `section_rolling` | New |
+| B18 | **9 · ON ANOTHER DAY OF THE MONTH**; h2 "On five review days the rule made between … and … a year." | `s-days` | Table: five review days, this rule and "Sell later", average, lowest, highest; a plain line for a custom run | `backtest_reference.json` `review_days` | `section_days` | New |
+| B19 | **10 · COMPARE WITH ANOTHER RULE** | `s-compare` | A choice, none on opening; then a sentence, a caution, **"btgrowth"** with both rules and the index, a side-by-side table, the years one by one. Reruns only itself | the page's own run and one more `run_backtest` | `compare` | New |
+
 ### Backtest (a) controls and what they change (all inside "Change the test"; nothing runs until Apply)
 
 | Control (label as shown) | Kind / key | Changes | Code |
@@ -274,7 +290,8 @@ Stock and sector caps come from Configuration (app.py:1243-1248: `stock_cap`, `s
   `pf-exp`, `pf-ret`, `pf-eq`, `pf-cal`, `pf-day`, `pf-trades`, `pf-sys`), plus the header, the trade-history
   expander and the footer. Six drawn frames: holdings, growth, month bars, day bars, history, plus the hand-drawn
   sector bars, size bars and heat table.
-- **Backtest**: 15 top-level rows (B0-B15), 39 rows with sub-sections. Settings line, form, head, six numbered
+- **Backtest** (as of 28 Nov; S329 added four numbered sections, 7 to 10, and two frames: 19 top-level rows, 48 with
+  sub-sections): 15 top-level rows (B0-B15), 39 rows with sub-sections. Settings line, form, head, six numbered
   sections (`s-lead`, `s-falls`, `s-years`, `s-depends`, `s-trust`, `s-trades`), the download, the log expander and
   the footer. Four frames: btgrowth, trows ×2, history.
 

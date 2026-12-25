@@ -39,7 +39,8 @@ UNIVERSES = {"nifty_500": "2010-01", "nifty_100": "2010-01", "nifty_midcap_150":
              "nifty_smallcap_250": "2016-04", "nifty_total_market": "2021-11"}
 RF = 0.065
 KEYS = ("top_n", "ema_period", "high_pct", "config_weights", "buffer_n", "stock_cap", "sector_cap", "hold_cap",
-        "hold_cap_from", "buy_size", "weight_reset_months", "score_skip", "exit_ema_period")
+        "hold_cap_from", "buy_size", "weight_reset_months", "score_skip", "exit_ema_period",
+        "no_buy_index")
 
 
 def idea_books(bases, blend, names=None) -> dict[str, dict]:
@@ -106,6 +107,28 @@ def round_two() -> dict[str, dict]:
             "recommendation+year30": {**best, "ideas": {"year_return": 3 / 7}}}
 
 
+def round_three() -> dict[str, dict]:
+    """The rules of the seven SSRN papers the user attached that no earlier round had run (S320), each on the record and
+    on Loose exits: a score alone in place of ours, the same at half its weight beside ours, an entry gate, and
+    weights by one over volatility (read against the same book reset to equal weights every month)."""
+    k = books()
+    out = {}
+    for b in ("record", "loose_exit"):
+        rule = k[b]
+        out[b] = rule
+        for i in ("fading_weights", "three_year_vol", "year_over_vol", "even_months", "window_average", "year_return"):
+            out[f"{b}+only_{i}"] = {**rule, "instead": i}
+            if i != "year_return":                     # its blends are in round_two
+                out[f"{b}+{i}"] = {**rule, "ideas": {i: 0.5}}
+        for n in (2, 4, 8):
+            out[f"{b}+persist{n}"] = {**rule, "vetoes": {"persist": n}}
+        reset = {**rule, "hold_cap": None, "buy_size": None, "weight_reset_months": None}
+        out[f"{b}+reset"] = reset
+        out[f"{b}+reset_inv12m"] = {**reset, "inv_months": 12, "stock_cap": 0.10}
+        out[f"{b}+reset_inv63d"] = {**reset, "weight_method": "Inverse Volatility", "stock_cap": 0.10}
+    return out
+
+
 def on_days(bk: dict[str, dict], days=DAYS) -> dict[str, dict]:
     return {n + (f"@day{d}" if d else ""): ({**b, "early": d} if d else b) for n, b in bk.items() for d in days}
 
@@ -115,7 +138,7 @@ def books() -> dict[str, dict]:
     from src.engine import after_tax
     from src.engine.track_record import SHADOWS, TRACK_RECORD_CONFIG as cfg
     out = {"record": {}}
-    for k in ("recommendation", "high90", "skip5", "loose_exit", "loose_exit_skip5", "mid25", "long20"):
+    for k in ("recommendation", "high90", "skip5", "loose_exit", "loose_exit_skip5", "mid25", "long20", "best_mix"):
         c = next(s for key, s in SHADOWS.items() if key == k).config
         out[k] = {x: (tuple(c[x]) if isinstance(c[x], list) else c[x]) for x in KEYS if x in c and c[x] != cfg.get(x)}
     for b in out.values():
@@ -153,11 +176,14 @@ def run_one(name, book, key, cost, cap, out):
     book = dict(book)
     # scripts/research/paper_ideas.py: {idea: blend}, {veto: share}, the tilt by rank, the volatility's power, the
     # windows measured to their high; and the review day, in sessions before the site's own signal.
-    ideas, vetoes, tilt, power, to_high, early = (book.pop(k, d) for k, d in (
-        ("ideas", None), ("vetoes", None), ("tilt", 0.0), ("vol_power", None), ("to_high", ()), ("early", 0)))
+    ideas, instead, vetoes, tilt, inv_months, power, to_high, early = (book.pop(k, d) for k, d in (
+        ("ideas", None), ("instead", None), ("vetoes", None), ("tilt", 0.0), ("inv_months", None), ("vol_power", None), ("to_high", ()), ("early", 0)))
     settings = {k: cfg[k] for k in ("top_n", "rebal_freq", "ema_period", "high_pct", "weight_method", "config_weights",
                                     "buffer_n", "stock_cap", "sector_cap")}
     settings |= {"cost_bps": cost, **book}
+    if book.get("no_buy_index"):       # S329: the index the best mix buys nothing from
+        from src.engine.index_universe import index_history
+        settings["_no_buy_list"] = index_history(book["no_buy_index"])
     orig = bt.period_sharpe_at
     if cap:
         def capped(*a, **k):
@@ -168,8 +194,8 @@ def run_one(name, book, key, cost, cap, out):
     was = {(bt, n): getattr(bt, n) for n in ("_signal_scores", "_select_holdings", "_compute_weights")}
     was[(bt.rebalance_calendar, "signal_of")] = bt.rebalance_calendar.signal_of
     ctx = {"industry": bp.industry_map(_C["close"].columns, bp.index_file_industries())[0]}
-    if ideas:
-        bt._signal_scores = paper_ideas.wrap(bt._signal_scores, ideas, ctx)
+    if ideas or instead:
+        bt._signal_scores = paper_ideas.wrap(bt._signal_scores, ideas or {}, ctx, instead)
     if vetoes or tilt:
         def frame():
             f = sys._getframe(2).f_locals          # the engine's loop, not its preview of the next book
@@ -180,6 +206,8 @@ def run_one(name, book, key, cost, cap, out):
         bt._select_holdings = paper_ideas.wrap_select(bt._select_holdings, vetoes or {}, ctx, frame)
     if tilt:
         bt._compute_weights = paper_ideas.wrap_weights(bt._compute_weights, tilt, ctx)
+    if inv_months:
+        bt._compute_weights = paper_ideas.wrap_inverse_vol(bt._compute_weights, inv_months, bt.apply_caps)
     if power is not None or to_high:
         bt.period_sharpe_at = paper_ideas.wrap_period(bt.period_sharpe_at, power, tuple(to_high))
     if early:
@@ -275,6 +303,7 @@ def main():
     ap.add_argument("--grid", action="store_true", help="the 108 settings of grid_books, Nifty 500 and Total Market")
     ap.add_argument("--exits", action="store_true", help="the selling rule alone (exit_books), Nifty 500 and Total Market")
     ap.add_argument("--round2", action="store_true", help="the survey's further rules (round_two), Nifty 500")
+    ap.add_argument("--round3", action="store_true", help="the attached SSRN papers' scores (round_three), Nifty 500, five review days")
     ap.add_argument("--days", help="these books on five review days (DAYS), Nifty 500")
     ap.add_argument("--lists", action="store_true", help="with --days: the other four stock lists as well")
     ap.add_argument("--only", help="ideas to run, all by default")
@@ -294,6 +323,8 @@ def main():
         bk = {"record": books()["record"], **exit_books()}
     if a.round2:
         bk = round_two()
+    if a.round3:
+        bk = on_days(round_three())
     if a.days:
         known = {**books(), **round_two(), **exit_books()}
         bk = on_days({n: known[n] for n in dict.fromkeys(["record", *a.days.split(",")])})
@@ -304,7 +335,7 @@ def main():
             jobs += [(n, b, u, 30.0, None) for u in list(UNIVERSES)[1:]]
         if a.grid or a.exits:
             jobs.append((n, b, "nifty_total_market", 30.0, None))
-        elif not (a.quick or a.round2 or a.days):
+        elif not (a.quick or a.round2 or a.round3 or a.days):
             jobs += [(n, b, "nifty_500", 60.0, None), (n, b, "nifty_500", 30.0, 8.0)]
             jobs += [(n, b, u, 30.0, None) for u in list(UNIVERSES)[1:]]
     done = {}
@@ -325,7 +356,7 @@ def main():
         own = n.split("@")[0].split("+")[0] + (f"@{day}" if day else "")   # an idea is also read against its own base
         if own != n and not own.startswith("record"):
             rep["|".join(map(str, (n, u, c, cap)))]["against its base"] = against(d["eq"], done[(own, u, c, cap)]["eq"])
-    tag = "round2.json" if a.round2 else ("days_lists.json" if a.lists else "days.json") if a.days else "exits.json" if a.exits else None
+    tag = "round3.json" if a.round3 else "round2.json" if a.round2 else ("days_lists.json" if a.lists else "days.json") if a.days else "exits.json" if a.exits else None
     name = tag or ("grid.json" if a.grid else f"ideas_{a.blend:g}.json" if a.ideas else "report.json")
     (Path(a.out) / name).write_text(json.dumps(rep, indent=1, default=str))
 

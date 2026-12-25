@@ -273,6 +273,20 @@ SHADOWS: dict[str, Shadow] = {
         {**TRACK_RECORD_CONFIG, "config_weights": [0.0, 0.0, 0.30, 0.30, 0.40], "buffer_n": 60,
          "ema_period": 200, "high_pct": 0.70},
         pd.Period("2027-01", freq="M"), LEDGER_PATH.with_name("track_record_shadow_long20.json")),
+    # User, 24 and 25 Dec 2026 ("Have it from Jan 01 onwards"; "best mix (removing nifty 100)"; TODO S329): the live
+    # score read 5 sessions early, selling later, and no new buy among the Nifty 100's stocks: "loose_exit_skip5" with
+    # that one rule more, so the two records side by side measure it. The rule of 24 Dec scored 3, 6 and 9 months and
+    # left out the most traded 20%; the user took both back on 25 Dec, after the figures, and asked for the version
+    # that earned most ("Use best of all, in practice book to maximize return"). Fixed that day, before
+    # the 30 Dec signal of its first month, and not changed after it (docs/BACKTEST_RECORD.md, section 4: the figures,
+    # on the history it was found on). The Screener's "Best mix" pill lists what these rules would buy
+    # (src/engine/best_mix.py). From the January 2027 book.
+    "best_mix": Shadow(
+        "best_mix", "Best mix (shadow)",
+        "the live score read 5 sessions before the signal · nothing bought from the Nifty 100 · a holding is sold below "
+        "its 200D EMA or out of the top 90",
+        {**TRACK_RECORD_CONFIG, "exit_ema_period": 200, "buffer_n": 90, "score_skip": 5, "no_buy_index": "nifty_100"},
+        pd.Period("2027-01", freq="M"), LEDGER_PATH.with_name("track_record_shadow_best_mix.json")),
 }
 
 
@@ -488,6 +502,10 @@ def run_backtest_kwargs(cfg: dict[str, Any]) -> dict[str, Any]:
         # The keep rule's own EMA, set only by a shadow book (SHADOWS["loose_exit"]);
         # None = the buy rule's, as in every live record. Not in TRACK_RECORD_CONFIG.
         "exit_ema_period": cfg.get("exit_ema_period"),
+        # An index whose stocks are not bought, set only by a shadow book (SHADOWS["best_mix"]); None = no such
+        # rule, as in every live record. Not in TRACK_RECORD_CONFIG. That index's dated list (`_no_buy_list`) is
+        # per-caller, as the membership is.
+        "no_buy_index": cfg.get("no_buy_index"),
     }
 
 

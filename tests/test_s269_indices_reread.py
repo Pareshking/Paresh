@@ -117,10 +117,17 @@ def test_a_stored_day_nse_no_longer_answers_for_is_not_a_gap(tmp_path, monkeypat
     assert sorted(got["date"].dt.day.unique()) == [2, 3, 4] and len(got) == 9
 
 
-def test_a_second_read_that_changes_a_stored_close_is_refused(tmp_path, monkeypatch, capsys):
+def test_a_second_read_that_changes_a_stored_close_keeps_it_and_stores_the_rest(tmp_path, monkeypatch, capsys):
+    # S322 G2: it refused the whole night, and the last stored day is asked again, so every later night too.
     c = _collector()
-    path = tmp_path / "nse_indices.parquet"
-    before = _store(c, path, {"2026-12-02": FULL_2, "2026-12-03": FULL_3})
-    assert _run(c, monkeypatch, path, {"2026-12-03": FULL_3 | {"Nifty 50": 25650.0}}, "2026-12-03") == 1
-    assert "NOT written: a stored close would change: 2026-12-03 nifty_50 25648.5 -> 25650.0" in capsys.readouterr().out
-    pd.testing.assert_frame_equal(pd.read_parquet(path), before)
+    path, out = tmp_path / "nse_indices.parquet", tmp_path / "out"
+    monkeypatch.setenv("GITHUB_OUTPUT", str(out))
+    _store(c, path, {"2026-12-02": FULL_2, "2026-12-03": FULL_3})
+    answers = {"2026-12-03": FULL_3 | {"Nifty 50": 25650.0}, "2026-12-04": FULL_3 | {"Nifty 50": 25700.25}}
+    assert _run(c, monkeypatch, path, answers, "2026-12-04") == 0
+    said = capsys.readouterr().out
+    assert "::error::Refused, NSE now gives nifty_50 2026-12-03 another close: 25648.5 -> 25650.0" in said
+    got = pd.read_parquet(path).set_index(["date", "key"])["close"]
+    assert got[(pd.Timestamp("2026-12-03"), "nifty_50")] == 25648.5          # never changed
+    assert got[(pd.Timestamp("2026-12-04"), "nifty_50")] == 25700.25 and len(got) == 9
+    assert "restated=1" in out.read_text()                                   # the workflow fails on this

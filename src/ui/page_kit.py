@@ -188,6 +188,13 @@ def caption(text: str) -> None:
     st.html(f'<p class="pg-cap">{html.escape(sentence(text))}</p>')
 
 
+def link_line(lead: str, page: str, path: str) -> None:
+    """One plain line that sends the reader to another page of the site, in the same system."""
+    from src.ui.system_param import page_href
+    st.html(f'<p class="pg-cap">{html.escape(lead)} <a href="{html.escape(page_href(path))}" target="_self">'
+            f'{html.escape(page)} →</a></p>')
+
+
 def safe_json(obj) -> str:
     """JSON that cannot close the HTML element it sits in: <, > and & as JSON escapes.
 

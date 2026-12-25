@@ -55,13 +55,14 @@ CLAUDE.md first. In addition:
 - **A squash merge gets its own title and message** (CLAUDE.md): one `[skip ci]` in GitHub's default body skipped main's checks
   after #770 and #836.
 
-## State (24 Dec 2026, 09:00 UTC)
+## State (24 Dec 2026, 14:30 UTC)
 
-- **Main:** `8cb81c3` (#878: the Backtest scores members only, the shadow systems' returns on Portfolio); Production QA 51546921752 green, every file
-  read from R2. #879 (`952ab4ed`) followed: NSE's 2027 holidays (S137), NSE's files from .in when .com fails (S319), S317's report. No rank, record or book moved.
+- **Main:** `47ae4439` (#880; before it #879, 2027 holidays and NSE's .in addresses). Production QA 51580252701, Full Validation, parity and lint green. The full launch
+  rehearsal passed on it on 24 Dec (S278). **The January batch goes in now** (owner, 25 Dec: the freeze starts on 31 Dec, "i want from 01 Jan all the system goes live";
+  "yes, approve both, rehearse January by 29 December"), then the later selling rule as a PR of its own (item 14), so it can be taken back alone. The launch rehearsal runs again on that main, by 29 Dec.
 - **Launch, 1 Jan 2027 (S278):** rehearsals 0, 1 (twelve faults fixed, #849) and 2 passed; 2 ran on 24 Dec on 3b56d96, 111dc6a and 8cb81c3, with the
   same books and bundles (D1 moves only the Backtest's figures). On 8cb81c3 its 2 Jan glossary check failed on S243's breadth note ("200-day
-  average"; "200D SMA" from the PR after #879). Its full set runs on that code (ffdcd4b, with 2027 holidays) by 29 Dec 18:00 IST. The January book
+  average"; "200D SMA" from the PR after #879). The full set passed on main's head 47ae4439 (#880) on 24 Dec, in both Total Market cases (r7); on 29 Dec only what the newer data can change is re-run. The January book
   is ranked at the 30 Dec close and bought at the 31 Dec close (S245), so its buy list must be live before 15:30 IST on 31 Dec. No earlier start
   than 22:30 IST: a session settles then, and the sync keeps no bar before it.
 - **Prices on time (S252, S307):** GitHub starts scheduled runs many hours late (a median of 14 h in mid-December). The outside
@@ -92,9 +93,9 @@ archived handover, same number.
   (user, 24 Dec: "yes, keep this rule for the 30 December buy list"). Still to confirm: a holding off the January list; "Past a sell rule" on Combined; "has no recent close, so
   it is not ranked"; "The model book could not be read just now".
 - **11. S310 (#865):** F2, from the 1 Jan session an Ultra Nano stock whose Screener close is not NSE's is not written that night, so on
-  a signal night it is not bought and a holding is sold; F29, the Friday SS run takes enough rounds for every ranked stock, at least 35;
+  a signal night it is not bought and a holding is sold (answered 24 Dec: NSE's close is to be used instead, built in S324); F29, the Friday SS run takes enough rounds for every ranked stock, at least 35;
   F28, the Saturday audit fails only where our long file moved.
-- **12. S311 (#868):** a bonus or split NSE announced is flagged from a 15% step, not 35%; a Screener walk cut short is walked again the same
+- **12. S311 (#868):** a bonus or split NSE announced is flagged from a 15% step, not 35% (checked for the owner on BOSCHLTD, 24 Dec: no false flag); a Screener walk cut short is walked again the same
   night, twice in all; the next Ultra Nano list's sectors are asked from now, not first on the signal night; a file newer in the checkout than
   in the app pack is read from the checkout; Portfolio's past dates carry their year from January; a change to `src/storage/` or
   `r2/consumers/` runs V1's full validation and Production QA (`docs/R2_ENGINEERING_LOOP.md`); each kind of nightly warning has its own issue,
@@ -103,21 +104,14 @@ archived handover, same number.
 
 **Decisions with no date**
 
-- **13. A stock locked at its daily limit bends everyone's score (S318).** Its volatility is close to nil, so one period's Sharpe reads in the
-  hundreds and squeezes every other score. Checked on 2010-2026 (24 Dec): 30 of 1,020 Nifty 500 score windows, worst in 2013, 2015 and 2018.
-  A limit of 8 on one period's Sharpe changes 16 of 202 books, by two names at most. It moves ranks, so it needs a yes. Suggested: yes, from the
-  February 2027 book; for 30 Dec, read that night's largest value only.
-- **14. The live selling rule (S317).** Sell a holding below its 200-day average or past rank 90 (today 50-day, rank 40): about 2 points a year on 2010-2026,
-  half the turnover, t about 2. The shadow book "Loose exits" records it from December. It moves the record and the book, so it needs a yes and a
-  start month. Suggested: not for the launch; read it on Portfolio each month and decide after six finished months (June 2027).
+- **14. The live selling rule (S317).** Sell a holding below its 200-day average or past rank 90 (today 50-day, rank 40). Every figure: [BACKTEST_RECORD](BACKTEST_RECORD.md) §4-5.
+  After tax +3.3 a year on the Nifty 500 (2010-26), +1.4 on the 750 (2021-26), half the trades; expect 1 to 2. Not "proven" by the plan, so a judgement. Rank 90 is right with the
+  200-day exit and 20 stocks. "Loose exits" records it from December. **Live from the January 2027 book (owner, 25 Dec: "yes, approve both, rehearse January by 29 December")**, all three systems,
+  in the PR after the January batch. If the rehearsal fails it is taken back and waits for the March reset; the Nifty 1000 and Ultra Nano have no dated history to test it on.
 - **D4 for later months** (after the launch): this year is settled, "Keep 30 Dec, this year" (`rebalance_calendar.PLANNED_SIGNALS`).
-- **S264:** C11-007, drop the second Total Market collector (its file equals the store's series on all 1,275 dates); C05-029, the
-  float32 fingerprint; C02-026, refuse or freeze a changed row inside the frozen index history; `owner_cleanup`, keep or retire
-  (`docs/PENDING_DELETIONS.md`).
-- **S321:** source B as a second check on prices and for long history (tested 24 Dec; not as the main source).
-- **S295:** NSE's own size and sum rules in place of count bounds on list changes (proposal in the TODO row).
-- **S209:** set the Dependabot secrets; until then every Dependabot PR stays red. **S232:** the Streamlit log after 2 Dec.
-- **Parked, after launch:** S167 (d) SS and Kaggle as backup sources; S237 G5, G7, G8; S156; S159.
+- **S264:** C05-029, the float32 fingerprint; `owner_cleanup`, keep or retire (`docs/PENDING_DELETIONS.md`). **Approved, built and merged with the January batch, 25 Dec:** C02-026, refuse a changed row inside the frozen index history; S295's size and sum
+  rules. C11-007 is closed: the owner keeps the second Total Market collector ("keep it", 24 Dec).
+- **Parked, after launch:** S167 (d) SS and Kaggle as backup sources; S156; S159.
 
 **Suggestions not built** (raise again only with a reason): a GitHub App token for the catch-up's runs (S301); a QA run after each green daily sync
 (S303); Streamlit's `st.login` in place of the URL key, once there is a second user; 12 Mar 2015 for every index from niftyindices.com
@@ -133,8 +127,8 @@ Scheduled tasks. A finished one leaves this table; its result is in its TODO row
 | 24 Dec 22:52 | S307: did the outside clock's first call start the catch-up | `trig_01Gr3bh6RxwemLwTdaDUKp3e` |
 | 25 Dec 07:40 | S307: were the night's prices live by ~23:45 IST | `trig_01AFza7bD2VdQcxznRaocnem` |
 | 24 Dec 16:15 | S309 L0: did `nse_reference_sync` re-read the notices ledger with parser 3 | `trig_01Vs83NH1QqA94sJ1GD9Nc3d` |
-| 29 Dec by 18:00 | S278: rehearsal 2's full set on main's head with #880, NSE's Total Market file both lagging and following the 11 Dec notice (forensic audit session). If it passes and no code merges after it, the 00:43 run only confirms | `trig_01Q3wxtPmH4cV89wyo5ajd5D` |
-| 30 Dec 00:43 | S278: main's head compared with the 29 Dec run's commit: the suite only if no code merged after it, else the full set again (forensic audit session) | `trig_017WiDzjfk3tVNVNSiPDFyAf` |
+| 29 Dec 09:13 | S278: confirms r7 (47ae4439). If no code has merged since, the 30 Dec night on main's data in both Total Market cases: the 1000's list, former-member prices, the 1000's Portfolio and Actions. Otherwise the full set (forensic audit session) | `trig_01Q3wxtPmH4cV89wyo5ajd5D` |
+| 30 Dec 00:43 | S278: main's head compared with 47ae4439: the suite at three clocks if no code has merged since, else the full set again (forensic audit session) | `trig_017WiDzjfk3tVNVNSiPDFyAf` |
 | 30 Dec 22:35 | S278, the signal night: dispatch `screener_sync` (`daily_sync` follows), January list live by ~23:40; read whether NSE's Total Market file still lists INDIAGLYCO (out from 31 Dec, `ind_prs11122026.pdf`) and whether the 1000's pages show it priced (forensic audit session) | `trig_013tGKwz2BhbSotszDAKkkSz` |
 | 30 Dec 23:15 | Lead check: dispatches once if 22:35 did not, then checks the pages | `trig_01CcJJ5ppp78jhThZh6zbNWv` |
 | 31 Dec 22:35 | S278, the launch night: the same dispatch, January's book filled at the 31 Dec close (forensic audit session) | `trig_012zpBJFKw7TFaqDMT6iphws` |
@@ -154,7 +148,7 @@ Scheduled tasks. A finished one leaves this table; its result is in its TODO row
 1. S246: ticked when the index step dispatches `nse_indices.yml` on a missed night.
 2. S247 (a), (c), (d): dividend breaks and the ONGC 5% line by name; the SS margin; MANGLMCEM 18 Jul 2013 and MPSLTD 22 Nov 2012 unchecked.
 3. S172: the live log line, then step 2, job by job. Then S233: re-measure, then decide the shared price load.
-4. S197 (b), after launch. The S237 pages not yet done. S232, once the owner's log is in.
+4. S197 (b), after launch. The S237 pages not yet done.
 
 ## Found, not fixed (recorded so it is not rediscovered)
 
@@ -175,7 +169,7 @@ Scheduled tasks. A finished one leaves this table; its result is in its TODO row
   - Two Mondays (23 and 30 Nov) slipped 3-6 h more.
   - On 1 Dec, the `workflow_run` chain from a dispatched Screener sync to the daily sync did not fire once (a second
     catch-up, 46550715884, started the daily sync instead).
-- **Dependabot PRs fail validate** at the R2 step until the owner sets the Dependabot secrets (S209).
+- **Dependabot's #883 stays open and unmerged until after the 1-5 Jan freeze** (S209). Its secrets work; it is red on `test_s264_workflow_pins.py` alone: put the new `playwright`, `curl_cffi` and other versions in the workflow files too, and recompile with `--universal`. Every later pip request from Dependabot needs the same two steps.
 - **Production QA races a data-only commit that lands right after a merge** ("Unexpected served revision" or
   `deploy_correspondence: mismatch`). Re-run QA on main; it passes.
 - **Production QA's desktop Configuration probe once missed its panel** (run 47001669337, after #766, 3 Dec 00:14

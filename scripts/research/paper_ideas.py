@@ -139,7 +139,58 @@ def year_return(p, lr, i, ctx):
     return _enough(w.sum(), w)
 
 
-IDEAS = {f.__name__: f for f in (year_return, frog, middle, ma_distance, near_high, no_lottery, low_vol, residual, speeding_up,
+def fading_weights(p, lr, i, ctx):
+    """Barra relative strength (USE4, CNE5; as Vijaykumar 2026 runs it in India): two years of daily log returns, the
+    last 21 sessions left out, each day's weight halving every 126. The risk-free rate is the same for every stock on a
+    day, so leaving it out moves no rank among stocks with full history."""
+    w = _w(lr, i, 525, 21)
+    k = pd.Series(0.5 ** (np.arange(len(w))[::-1] / 126), index=w.index)
+    have = w.notna().mul(k, axis=0).sum()
+    return (w.mul(k, axis=0).sum() / have.replace(0, np.nan)).where(w.iloc[-231:].notna().mean() >= 0.8)
+
+
+def three_year_vol(p, lr, i, ctx):
+    """MSCI's momentum score (methodology of Jul 2025; Vijaykumar 2026): the 6- and 12-month returns to one month ago,
+    less the bill rate, each over three years of weekly volatility, standardised and averaged."""
+    f = p.iloc[max(i - 756, 0):i + 1].ffill()
+    wk = np.log(f.iloc[::-1].iloc[::5].iloc[::-1]).diff().iloc[1:]
+    sd = wk.std(ddof=0).where(wk.notna().sum() >= 50) * np.sqrt(52)
+    legs = [_enough(np.expm1(_w(lr, i, n, 21).sum()) - 0.065 * (n - 21) / 252, _w(lr, i, n, 21)) / sd for n in (126 + 21, 252 + 21)]
+    return (z(legs[0]) + z(legs[1])) / 2
+
+
+def _months(lr, i, n=12):
+    """The last n months' log returns, a month being 21 sessions, the newest last."""
+    w = _w(lr, i, 21 * n)
+    if len(w) < 21 * n:
+        return None
+    m = w.fillna(0).groupby(np.arange(len(w)) // 21).sum()
+    return m.where(w.notna().groupby(np.arange(len(w)) // 21).mean() >= 0.8)
+
+
+def year_over_vol(p, lr, i, ctx):
+    """Raju 2024 ("Shades of momentum"): the 12-month return less the last month, over the SD of 12 monthly returns."""
+    m = _months(lr, i)
+    return None if m is None else (np.expm1(m.iloc[:-1].sum()) / m.std(ddof=0).replace(0, np.nan)).where(m.notna().all())
+
+
+def even_months(p, lr, i, ctx):
+    """Raju 2024's information discreteness: the 12-month return less the last month, times the share of rising less the
+    share of falling months (monthly signs; `frog` counts days and leaves the return's size out)."""
+    m = _months(lr, i)
+    if m is None:
+        return None
+    r = np.expm1(m.iloc[:-1].sum())
+    even = np.sign(m.sum()) * ((m > 0).mean() - (m < 0).mean())
+    return (r * even).where(m.notna().all())
+
+
+def window_average(p, lr, i, ctx, k=8):
+    """Calluzzo, Moneta, Topaloglu 2025, "blended k": the mean of the returns from 12, 11 ... 13-k months ago to one."""
+    return _enough(sum(np.expm1(_w(lr, i, 21 * n, 21).sum()) for n in range(12, 12 - k, -1)) / k, _w(lr, i, 252, 21))
+
+
+IDEAS = {f.__name__: f for f in (year_return, fading_weights, three_year_vol, year_over_vol, even_months, window_average, frog, middle, ma_distance, near_high, no_lottery, low_vol, residual, speeding_up,
                                  same_month, dip, smooth_trend, long_reversal, industry, low_downside)}
 
 
@@ -149,11 +200,14 @@ def z(v: pd.Series) -> pd.Series:
     return s
 
 
-def wrap(orig, blends: dict[str, float], ctx: dict):
-    """backtester._signal_scores with the ideas blended in, among the day's members."""
+def wrap(orig, blends: dict[str, float], ctx: dict, instead: str | None = None):
+    """backtester._signal_scores with the ideas blended in, among the day's members. `instead` names one idea to rank
+    on alone, in place of the site's score; a stock without a value for it is then not ranked."""
     def scores(prices, log_ret, idx, *a, **k):
         base = orig(prices, log_ret, idx, *a, **k)
         have = base[base.notna()].index
+        if instead:
+            return z(IDEAS[instead](prices[have], log_ret[have], idx, ctx)).reindex(base.index)
         out = z(base[have])
         for name, w in blends.items():
             v = IDEAS[name](prices[have], log_ret[have], idx, ctx)
@@ -194,7 +248,17 @@ def old_high(p, lr, i, held, ranked, ctx, x=0.30):
     return set(age.index[age.rank(pct=True) > 1 - x])
 
 
-VETOES = {f.__name__: f for f in (agree, stale_winner, jumpiest, old_high)}
+def persist(p, lr, i, held, ranked, ctx, k=8):
+    """Calluzzo, Moneta, Topaloglu 2025, "filter k": buy only what is in the top tenth on every return from 12, 11 ...
+    13-k months ago to one month ago."""
+    m, out = ctx["members"], set()
+    for n in range(12, 12 - int(k), -1):
+        r = _w(lr, i, 21 * n, 21).sum()[m].rank(pct=True)
+        out |= set(r.index[~(r > 0.9)])
+    return out
+
+
+VETOES = {f.__name__: f for f in (persist, agree, stale_winner, jumpiest, old_high)}
 
 
 def wrap_select(orig, vetoes: dict[str, float], ctx: dict, frame):
@@ -227,6 +291,19 @@ def wrap_weights(orig, tilt: float, ctx: dict):
         out = out * (w.sum() / out.sum())
         out.attrs = dict(w.attrs)
         return out
+    return weights
+
+
+def wrap_inverse_vol(orig, months: int, caps):
+    """backtester._compute_weights as one over the SD of the last `months` monthly returns (Raju 2023, "Watch your
+    weight"), then the engine's own caps. A stock with too little history takes the mean of the others."""
+    def weights(holdings, log_ret, start_idx, weight_method, *, sector_map=None, stock_cap=1.0, sector_cap=1.0):
+        m = _months(log_ret[list(holdings)], start_idx, months) if len(holdings) else None
+        if m is None:
+            return orig(holdings, log_ret, start_idx, weight_method, sector_map=sector_map, stock_cap=stock_cap, sector_cap=sector_cap)
+        inv = (1 / m.std(ddof=0).replace(0, np.nan)).where(m.notna().all())
+        inv = inv.fillna(inv.mean()) if inv.notna().any() else inv.fillna(1.0)
+        return caps(inv / inv.sum(), sector_map or {}, sector_cap=sector_cap, stock_cap=stock_cap)
     return weights
 
 

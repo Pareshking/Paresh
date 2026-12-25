@@ -31,7 +31,7 @@ and the backtester says so.
 
 ## Each night and each day
 
-- `scripts/update_membership_history.py` (daily sync) records NSE's lists. A change past an index's bound is held back (DATA_CORRECTNESS §4),
+- `scripts/update_membership_history.py` (daily sync) records NSE's lists. A list breaking NSE's size or sum rules is held back (DATA_CORRECTNESS §4),
   and it warns when the Nifty 1000 does not hold 1,000.
 - **The Nifty 1000 follows NSE's notices where NSE's file lags them** (S309 L0; `src/engine/index_notices.py`): notices due by the next session are
   applied to the file and recorded on their own date. The Ultra Nano list and band apply the same ones first. Other indices are not overlaid.

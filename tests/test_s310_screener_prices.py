@@ -1,7 +1,8 @@
 """S310, the 23 Dec 2026 audit's Screener-price findings (docs/archive/AUDIT_2026-12-23.md section 5).
 
 F2 (U04-02): the extras (from 31 Dec the Ultra Nano list) get the band's per-stock NSE check before they are written,
-from the 1 Jan 2027 session (the 30 Dec signal and the 31 Dec fill run as before).
+from the 1 Jan 2027 session (the 30 Dec signal and the 31 Dec fill run as before). A held stock then gets NSE's close
+after the write (S324, tests/test_s324_nse_close_for_extras.py).
 (F3, U04-03, the catch-up and a walk cut short, is deferred: the store alone cannot tell it from a smaller universe.)
 F4 (U04-05): today's close is judged settled at the walk's start, in IST, at both call sites.
 F5 (U04-04): a former member's committed NSE tail is kept when the rebuild's Screener series comes back shorter.

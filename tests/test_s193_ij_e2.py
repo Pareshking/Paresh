@@ -131,6 +131,8 @@ CAUTION_NOTES = {
     ("actions_page.py", "*note"): "unpriced_note: members the book was formed without a close for: missing",
     ("actions_view.py", '"That file could not be read as Kite'): "the upload failed: wrong",
     ("actions_view.py", "words[0]"): "unread_words: holdings typed in were not saved (S289 item 39): missing",
+    ("backtest_rules_view.py", 'f"{book.name} cannot be run on this window."'): "traded value missing in part of the window",
+    ("backtest_rules_view.py", '"Not enough price history for this rule'): "history missing for the rule compared",
     ("backtest_view.py", 'f"No membership history for'): "the index's list is missing",
     ("backtest_view.py", 'f"{iu.INDICES[key]} has no completed month'): "the window chosen holds nothing: wrong",
     ("backtest_view.py", '"The Nifty 500\'s closes are unavailable."'): "the benchmark is missing",
@@ -141,10 +143,12 @@ CAUTION_NOTES = {
     ("config_view.py", 'f"The stock cap ({new_stc}%) is above'): "two caps no book can meet: wrong",
     ("config_view.py", 'f"At {new_stc}% per stock and {n_hold}'): "the weighting setting has no effect: risky",
     ("config_view.py", '"The sync could not start."'): "Sync everything behind: GitHub refused or was not reached (S249): failed",
+    ("data_view.py", 'f"Last checked on '): "corporate actions not checked since: behind (S325)",
     ("portfolio_page.py", "*note"): "unpriced_note: missing closes",
     ("portfolio_page.py", '"The model book could not be read just now."'): "the book failed its check",
     ("portfolio_page.py", '"The track record could not be read just now."'): "the ledger could not be read",
     ("portfolio_page.py", '"The model book’s holdings could not be valued just now."'): "the book could not be valued",
+    ("ranking_view.py", "*best_mix_note(mix"): "the traded value it reads is missing, so there is no list (S329)",
 }
 
 

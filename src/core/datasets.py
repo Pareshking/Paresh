@@ -64,6 +64,28 @@ class Dataset:
                                     # its date is the later of the two (S294: a freeze leaves this file empty)
 
 
+# When each writer runs, in a reader's words and in the order they run (the Data page's file list, S325).
+UPDATES: dict[str, str] = {
+    "nse_indices.yml": "Each evening", "fii_dii.yml": "Each evening", "nsdl_fpi.yml": "Each evening",
+    "results_calendar.yml": "Each evening",
+    "screener_sync.yml": "Each night", "daily_sync.yml": "Each night", "nse_long_prices.yml": "Each night",
+    "backtest_reference.yml": "Each Sunday",
+    "monthly_track_record.yml": "1st to 5th of the month", "momentum_health.yml": "2nd to 6th of the month",
+}
+_KIND_ORDER = (DAILY, WEEKLY, MONTHLY)
+
+
+def updates(d: Dataset) -> str:
+    """When the file is brought up to date. A monthly file written by a nightly job gains its row after month-end."""
+    said = UPDATES[d.writer]
+    return "After each month-end" if d.kind == MONTHLY and said == "Each night" else said
+
+
+def arrival(d: Dataset) -> tuple[int, int]:
+    """Sort key: how often, then the order the jobs run in."""
+    return _KIND_ORDER.index(d.kind), list(UPDATES).index(d.writer)
+
+
 # Workflows that write the files below. The catch-up dispatches only those marked `dispatch`, and only the
 # most upstream one that is behind: a dispatched Screener sync starts the daily sync, which starts the long
 # file's nightly build, as on a normal night (a dispatched run starts these itself, S300).
@@ -89,14 +111,14 @@ DATASETS: tuple[Dataset, ...] = (
     Dataset("data/benchmarks.csv", "Nifty 500 and Nifty 50", "date", DAILY, "daily_sync.yml",
             "scripts/build_benchmarks.py", lag=0, page=True,
             readers="Every page’s header; Dashboard, Actions, Portfolio, Market, Watchlist, Backtest",
-            why="NSE’s close, collected each evening"),
+            why="NSE’s close, collected by each night’s daily sync"),
     Dataset("data/benchmark_indices.csv", "NSE indices", "date", DAILY, "daily_sync.yml",
             "scripts/build_benchmark_indices.py", lag=1, page=True,
             readers="Dashboard, Portfolio, Market, Sectors",
             why="NSE’s index closes; a page names an index whose close is not in yet"),
     Dataset("data/nse_total_market.csv", "Nifty Total Market", "date", DAILY, "daily_sync.yml",
             "scripts/collect_nse_total_market.py", lag=0, page=True, readers="Market, Sectors",
-            why="NSE’s close, collected each evening"),
+            why="NSE’s close, collected by each night’s daily sync"),
     Dataset("data/nsdl_fpi_daily.csv", "Foreign flows", "date", DAILY, "nsdl_fpi.yml", lag=1, page=True,
             readers="Dashboard", why="NSDL’s daily report, the same evening; a morning run catches a late one"),
     Dataset("data/fii_dii_flows.csv", "Domestic institutions, all exchanges", "date", DAILY, "fii_dii.yml",

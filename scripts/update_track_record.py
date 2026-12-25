@@ -18,6 +18,8 @@ point-in-time membership (src/engine/systems.py).
 --shadow freezes the Recommendation's shadow record instead: the 750 under
 SHADOW_CONFIG, in data/track_record_shadow.json, from November 2026 (owner,
 12 Oct 2026). It is never traded and never changes the live records.
+--shadow <book> freezes another practice book (SHADOWS). "best_mix" also reads
+the Nifty 100's dated list and refuses without it (S329).
 """
 
 from __future__ import annotations
@@ -36,7 +38,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.core.config import BENCHMARK_SYMBOL  # noqa: E402
-from src.engine.backtester import run_backtest  # noqa: E402
+from src.engine.backtester import IndexListMissing, run_backtest  # noqa: E402
 from src.engine.parity_audit import compare_monthly_ledger, load_accepted_drift  # noqa: E402
 from src.engine.parity_audit import drift_a_new_book_can_clear, freeze_refusal, pins_refusal  # noqa: E402
 from src.engine.track_record import (  # noqa: E402
@@ -58,6 +60,7 @@ from src.engine.track_record import (  # noqa: E402
 from src.engine import systems  # noqa: E402
 from src.engine.model_record import record_cap  # noqa: E402
 from src.engine.extra_universe import SYSTEM_750, SYSTEM_1000, SYSTEM_NANO, SYSTEMS  # noqa: E402
+from src.engine.index_universe import index_history  # noqa: E402
 from src.engine.systems import unpriced_members  # noqa: E402,F401  (also read as utr.unpriced_members)
 from src.engine import membership as membership_mod  # noqa: E402
 from src.engine.membership import describe  # noqa: E402
@@ -166,7 +169,7 @@ def _code_sha() -> str:
 def _archive_months(added, ledger, *, system_key, as_of, frame, benchmark, membership,
                     store_bytes, store_source, kwargs, sector_map, actions, backtest_months,
                     cfg, fingerprint, result, force, publish=True, publisher=None,
-                    books_path=None, sector_before=None):
+                    books_path=None, sector_before=None, no_buy_list=None):
     """Build and publish one evidence bundle per added month (S185); return the books.
 
     Raises on any failure, before anything is written. On success each added
@@ -201,7 +204,7 @@ def _archive_months(added, ledger, *, system_key, as_of, frame, benchmark, membe
                          "benchmark": float(bench.loc[period]) if period in bench.index else None,
                          "ledger_strategy": row["strategy"], "ledger_benchmark": row["benchmark"],
                          "ledger_alpha": row["alpha"]},
-                book=book_rows, code_sha=code_sha,
+                book=book_rows, code_sha=code_sha, no_buy_list=no_buy_list,
             )
             revision = publisher(data, system=system_key, month=month, code_sha=code_sha,
                                  workdir=Path(tmp)) if publish else None
@@ -592,21 +595,36 @@ def main() -> int:
     run_kwargs["pinned_books"] = pinned or None
     if pinned:
         print(f"→ stored books held as stored (S185 phase 2): {', '.join(pinned)}")
+    # The one book that buys nothing from an index (S329): that index's dated list, or no month. A frozen month is
+    # never rewritten, so a book struck without the rule would stay in this record under its name.
+    no_buy = None
+    if cfg.get("no_buy_index"):
+        no_buy = index_history(cfg["no_buy_index"])
+        if no_buy is None:
+            print(f"✗ no dated list of {cfg['no_buy_index']} in {membership_mod.HISTORY_PATH.name}; refusing to freeze "
+                  f"{book.name if book else system} without the rule that reads it")
+            return 1
+        print(f"→ not bought: {cfg['no_buy_index']}, {describe(no_buy)['current_size']} stocks on its latest list")
     # The labels in force at each month's signal: today's, those before a recorded TradingView change (S264
     # C10-047; {} until the first), and nano's NSE sector from the January 2027 book (S226), earlier books kept
     # on the labels they were struck with (model_record.record_cap).
     sector_map, sector_before = record_cap(adj_close.columns, system, cfg)
-    result = run_backtest(
-        f"trackrecord_{system}{f'_shadow_{book.key}' if book else ''}_{as_of:%Y%m%d}_{months}",
-        adj_close,
-        **run_kwargs,
-        sector_map=sector_map,
-        sector_before=sector_before,
-        _benchmark_close=benchmark,
-        backtest_months=months,
-        _membership=membership,
-        _actions=actions,
-    )
+    try:
+        result = run_backtest(
+            f"trackrecord_{system}{f'_shadow_{book.key}' if book else ''}_{as_of:%Y%m%d}_{months}",
+            adj_close,
+            **run_kwargs,
+            sector_map=sector_map,
+            sector_before=sector_before,
+            _benchmark_close=benchmark,
+            backtest_months=months,
+            _membership=membership,
+            _actions=actions,
+            _no_buy_list=no_buy,
+        )
+    except IndexListMissing as exc:
+        print(f"✗ refusing to freeze {book.name if book else system}: {exc}, and its rules buy nothing from that index")
+        return 1
     if result is None:
         print("✗ backtest produced no result (insufficient history?)")
         return 1
@@ -743,7 +761,7 @@ def main() -> int:
                 frame=adj_close, benchmark=benchmark, membership=membership,
                 store_bytes=store_bytes, store_source=store_source, kwargs=run_kwargs,
                 sector_map=sector_map, sector_before=sector_before, actions=actions, backtest_months=months, cfg=cfg,
-                fingerprint=fingerprint, result=result, force=args.force,
+                fingerprint=fingerprint, result=result, force=args.force, no_buy_list=no_buy,
                 publish=not args.no_archive, books_path=books_path,
                 publisher=freeze_bundle.local_publisher(args.archive_dir) if args.archive_dir else None,
             )
