@@ -9,6 +9,7 @@
 - Screener and Watchlist: a new column, "vs 200D EMA", beside "vs 50D EMA" (Full Quant and the Watchlist), and both 200-day figures in the CSV files. A holding shown ✗ on the 50D filter can still be one the book keeps, and this column says so.
 - Configuration and Backtest: a new option, "Never buy a stock that is in the Nifty 50 or Nifty 100", and with it "Best mix" joins the one-click sets. From 30 December the sets name the old rules "Rules to Dec 2026" and mark "Loose exits" as the live ones, and the Backtest says under its settings that its opening run sells by the old rule.
 - Actions, on a check evening with nothing to buy: the four stocks ranked next are still named.
+- The Nifty 1000's list is no longer at risk of standing still from January: a stock NSE puts in the Total Market alone (DHOOTTRANS, from 31 December) would have made the nightly check hold back NSE's next change to the 1000 (S295; found by the launch rehearsal).
 - Fixed on Configuration: picking a one-click set, or "Reset to defaults" for the weights, changed the settings but left the old numbers in the boxes. The Screener's "Reset" is written the same way now.
 - Sectors counts a stock's qualified place as Screener and Actions do, with the holdings the sell rules keep. A trade's reason names the 52-week high when that is what sold it. A Backtest whose rules bar every stock says so. The practice records' notes say which of them still sell by the rule to December 2026.
 

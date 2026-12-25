@@ -13,8 +13,10 @@ quantitative terms can't be defined", owner, 9 Dec 2026):
   company under its old symbol on one side and NSE's new one on the other is one company.
 - **The Nifty 1000 holds the Total Market**, but for as many names as the Total Market is over 750. It has no parts,
   so only the Nifty 1000 is judged by this. Its list follows NSE's notices from their effective date, and the Total
-  Market's is NSE's file as served (on time so far, but not promised), so two gaps are not a wrong list: a name a due notice took out of
-  the Nifty 1000 (INDIAGLYCO, 31 Dec 2026), and a name that joined the Total Market only tonight.
+  Market's is NSE's file as served (on time so far, but not promised), so three gaps are not a wrong list: a name a due notice took out of
+  the Nifty 1000 (INDIAGLYCO, 31 Dec 2026), a name that joined the Total Market only tonight, and a name the recorded Nifty 1000
+  never held (NSE's notice of 11 Dec 2026 puts DHOOTTRANS in the Total Market from 31 Dec, and not in the Nifty 1000). So the
+  Nifty 1000 is held back only for dropping a member of the Total Market that it held.
 
 Which list is held back: one of the wrong size; then, where a sum does not add up, every list in that sum that
 changed tonight (the sum alone cannot say which of them is wrong). A held list is judged from then on as the record
@@ -111,7 +113,9 @@ def judge(current: dict[str, set[str]], previous: dict[str, set[str]], *, accept
         outer, inner = HOLDS
         if outer in lists and inner in lists and may_hold(outer):
             joined = lists[inner] - previous.get(inner, lists[inner])
-            lacking, _ = _apart(lists[inner] - left - joined, lists[outer], renames)
+            # A gap NSE's own lists hold (DHOOTTRANS from 31 Dec 2026). A company the 1000 held under its old symbol is not one.
+            never, _ = _apart(lists[inner], previous[outer], renames)
+            lacking, _ = _apart(lists[inner] - left - joined - set(never), lists[outer], renames)
             if len(lacking) > max(0, len(lists[inner]) - SIZES[inner]):
                 held[outer] = f"{outer} lacks {len(lacking)} of {inner} ({_some(lacking)})"
         if len(held) == before:
