@@ -107,7 +107,8 @@ archived handover, same number.
 - **14. The live selling rule (S317).** Sell a holding below its 200-day average or past rank 90 (today 50-day, rank 40). Every figure: [BACKTEST_RECORD](BACKTEST_RECORD.md) §4-5.
   After tax +3.3 a year on the Nifty 500 (2010-26), +1.4 on the 750 (2021-26), half the trades; expect 1 to 2. Not "proven" by the plan, so a judgement. Rank 90 is right with the
   200-day exit and 20 stocks. "Loose exits" records it from December. **On hold (owner, 25 Dec):** wanted live from January 2027 ("Will follow from Jan 01 onwards subject to you confirm
-  worst rank"), then asked for every backtest explained first; nothing is built or merged until the owner has read it and says so.
+  worst rank"), then asked for every backtest explained first; both halves are built and tested (local branch
+  `s329-sell-later`, 86fa5e53 and 5be77dfa, not pushed) and wait for the owner's yes; then page checks and a rehearsal by 29 Dec, else the March reset. It covers all three systems; the Nifty 1000 and Ultra Nano have no dated history to test it on.
 - **D4 for later months** (after the launch): this year is settled, "Keep 30 Dec, this year" (`rebalance_calendar.PLANNED_SIGNALS`).
 - **S264:** C05-029, the float32 fingerprint; `owner_cleanup`, keep or retire (`docs/PENDING_DELETIONS.md`). **Approved and built 24 Dec, to
   merge after the freeze with S324** (`claude/amazing-hopper-kwcpmz`): C02-026, refuse a changed row inside the frozen index history; S295's size and sum
