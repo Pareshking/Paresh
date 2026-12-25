@@ -190,8 +190,8 @@ is labelled as unfrozen wherever it is shown.
 
 ## 5. Configuration
 
-Pinned in `TRACK_RECORD_CONFIG` (`src/engine/track_record.py`), mirroring the
-Backtest tab's defaults:
+Pinned in `TRACK_RECORD_CONFIG` and, for the selling rule of January 2027, `RECORD_CONFIG` (`src/engine/track_record.py`).
+The Backtest page opens on the rules as they stand from that book (section 15):
 
 ```
 top_n 20 · monthly rebalance · 50 EMA · 80% of 52W high
@@ -655,4 +655,5 @@ Owner, 25 Dec 2026 ("Will follow from Jan 01 onwards"; TODO S329). A holding is 
 | A holding between its two averages | above the 200D and below the 50D EMA: kept, with a qualified place, though it could not be bought (`exit_watch.qualified_ranks`, `held`). Below the 200D and above the 50D: kept too, because it still passes the buying rule (`run_backtest`, `valid \| keep`); so it was in every test. Below both: sold |
 | Prices of the 200D EMA | the freeze's own (`model_record.record_frame`), on every page and in every live book: on the pages' prices it was up to 3.0 points away on the 750, 4.4 on the 1000 and 7.5 on Ultra Nano (rehearsal, 25 Dec 2026; DATA_FINDINGS F75) |
 | Practice records | unchanged: each keeps the settings it was fixed with. "Loose exits" then records the same rules as the live record, from a month earlier |
+| Backtest and Configuration | since 25 Dec 2026 the Backtest's opening run, Configuration's boxes and the weekly stored tests use these rules for every month of their run (`backtest_page.DEFAULT_CONFIG`); "Rules to Dec 2026" is a one-click set and an entry of the Backtest's section 10. "Loose exits" is not offered beside "Live rules", as they are the same |
 | Evidence | [BACKTEST_RECORD](BACKTEST_RECORD.md) sections 4 and 5: ahead after tax by 3.3 points a year on the Nifty 500 (2010-26) and 1.4 on the 750 (2021-26); not proven by the plan's own line |

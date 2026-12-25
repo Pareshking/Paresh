@@ -67,7 +67,7 @@ def _body() -> str:
     per_industry = sector_slots(top_n, stock_cap, sector_cap)   # the slots the engine enforces (S264 C08-050)
     ema_period, high_pct = int(cfg["ema_period"]), float(cfg["high_pct"])
     sell_ema, changed = exit_average(cfg), change_sentence()
-    rules_to = f"{LATER_FROM - 1:%B %Y}"   # the Backtest's own run and its weekly tests stay on the rule before S329's
+    rules_to = f"{LATER_FROM - 1:%B %Y}"   # the last book under the selling rule before S329's
     both = "" if sell_ema == ema_period else (f" One below its {sell_ema}D EMA but above its {ema_period}D EMA still passes the "
                                               "filters above, so it is kept.")
     # Dates and counts for the two forward-dated rules and the warm-up come
@@ -238,10 +238,10 @@ no holding is sold to pay for them.</p>
 the decision (8 Nov 2026, with an estimate of tax) the monthly reset earned
 15.4% a year after tax and the six-monthly 15.3%, with far fewer trades between resets. That test ran
 on the Nifty 500 from 2010, as the Backtest does, because Nifty Total Market starts only on
-14 Oct 2021. The Backtest
-re-runs the record's rules to {rules_to} every week, so its after-tax figure can differ by a little.
+14 Oct 2021, and it sold by the rule to {rules_to}. The Backtest
+re-runs the live rules every week, which sell later, so its after-tax figure is not that test's.
 Against the alternative of simply holding the index, both price only, both sold at the end and taxed:
-the Backtest page shows the figures for the record's rules to {rules_to}, replayed from 2010 and re-run every week (section 4).
+the Backtest page shows the figures for the live rules, replayed from 2010 and re-run every week (section 4).
 Months before the change keep the old rule.</p>
 <p><b>Inverse volatility</b> can be tried in the Backtest: each holding's weight is proportional to
 one over its volatility over the last {inv_window} sessions.</p>
@@ -293,7 +293,7 @@ is below its peak today.</dd>
 <dt>What do the costs cover?</dt>
 <dd>{cost:.0f} basis points a round trip, meant to cover brokerage, exchange and SEBI fees, GST on them,
 stamp duty, STT and the bid-ask spread. {STATUTORY_CHARGES} take about {STATUTORY_COST_BPS} bps of it; what is left pays the spread, which has not been measured. The
-Backtest page re-runs the record's rules to {rules_to} from 2010 at 60 and 100 bps every week (section 4). Capital-gains
+Backtest page re-runs the live rules from 2010 at 60 and 100 bps every week (section 4). Capital-gains
 tax is not included.</dd>
 <dt>What draws the charts?</dt>
 <dd>TradingView Lightweight Charts™ v{LW_VERSION}, Copyright © 2026 TradingView, Inc.

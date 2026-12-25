@@ -27,7 +27,7 @@ from src.engine.extra_universe import (
     nano_terms,
 )
 from src.engine.systems import inception, retired
-from src.engine.track_record import TRACK_RECORD_CONFIG
+from src.engine.track_record import LATER_FROM, TRACK_RECORD_CONFIG
 from src.ui.sell_rules import change_sentence
 from src.loaders.nse_long import FIRST_DAY as LONG_FILE_FROM
 from src.loaders.extra_universe_loader import NIFTY_1000_PATH, membership_summary
@@ -674,10 +674,9 @@ def _section_rules() -> None:
     now = rs.rules()
     match = next((n for n, vals in rs.PRESETS.items() if {**rs.live(), **vals} == now), None)
     st.pills("Set every rule to", list(rs.PRESETS), selection_mode="single", key="cfg_r_preset", format_func=rs.set_label,
-             on_change=_set_rules,
-             help="The live rules, or a shadow book's: the books recorded forward on Portfolio. A shadow is "
-                  "recorded on the live universe; here its rules start the Backtest on whichever universe you pick.")
-    kit.caption(f"Now: {rs.set_label(match)}." if match else "Now: your own rules (" + "; ".join(rs.changed()) + ").")
+             on_change=_set_rules, help=rs.sets_help())
+    old = f", which sells by the rules to {LATER_FROM - 1:%B %Y}" if match in rs.OLD_EXIT_SETS else ""
+    kit.caption(f"Now: {rs.set_label(match)}{old}." if match else "Now: your own rules (" + "; ".join(rs.changed()) + ").")
 
     c1, c2 = st.columns(2)
     _rule_input(c1, "Holdings", "cfg_r_top_n", 1)
@@ -689,7 +688,8 @@ def _section_rules() -> None:
     k.caption("To keep holding (blank = same as buy)")
     _rule_input(b, "Close above its EMA of (sessions)", "cfg_r_ema", 1, help=f"The live rule is {int(_CFG['ema_period'])}.")
     _rule_input(k, "Close above its EMA of (sessions) ", "cfg_r_exit_ema", 1, placeholder="same as buy",
-                help=f"A holding is sold when its close falls below this average. {change_sentence()}")
+                help="A holding is sold when its close falls below this average; one still above the buying average is "
+                     f"kept. {change_sentence()}")
     _rule_input(b, "Within this % of its 52-week high", "cfg_r_52w", 0.5, help=f"The live rule is {_GAP}.")
     _rule_input(k, "Within this % of its 52-week high ", "cfg_r_exit_52w", 0.5, placeholder="same as buy",
                 help="A holding is sold when its close is further than this below its 52-week high.")
@@ -796,7 +796,7 @@ def render_config_view(rank_df: pd.DataFrame) -> None:
         ("Universe", f"{SYSTEM_NAMES[SYSTEM_NANO]} list" if st.session_state.get("cfg_system") == SYSTEM_NANO
          else (" + ".join(i.title() for i in indices) or "–") + system_note),
         ("Score weights", "Default" if is_default else "Yours"),
-        ("Backtest rules", rs.set_label("Live rules").removesuffix(" rules") if not rs.changed() else "Yours"),
+        ("Backtest rules", rs.LIVE_SET.removesuffix(" rules") if not rs.changed() else "Yours"),
         ("Backtest max per stock · per sector", f"{_risk('cfg_stc')}% · {_risk('cfg_sc')}%"),
         ("Backtest liquidity floor", f"₹{_risk('cfg_lfv')} Cr" if _risk("cfg_lf") else "Off"),
     ], lead="In effect")

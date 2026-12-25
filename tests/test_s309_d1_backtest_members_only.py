@@ -73,8 +73,10 @@ def test_the_weekly_stored_tests_run_the_pages_own_rules(monkeypatch):
     days = pd.bdate_range("2024-01-01", "2026-06-30")
     monkeypatch.setattr(ref.bp, "frame_for", lambda *a, **k: walk(len(days), 3, 1, index=days))
     ref._run(walk(len(days), 3, 1, index=days), ref.bp.DEFAULT_INDEX, None, pd.Period("2025-01", "M"), ref.LIVE_RULE, 30.0)
-    page = bv.engine_kwargs({**SETTINGS, "top_n": CFG["top_n"], "buffer_n": CFG["buffer_n"], "rule": bv.bp.DEFAULT_RULE})
-    for key in ("members_only_scoring_from", "fill_rule_from", "top_n", "buffer_n", "hold_cap", "buy_size", "weight_reset_months"):
+    live = bv.bp.DEFAULT_CONFIG          # the page opens on the live rules, the selling rule of January 2027 with them (S329)
+    page = bv.engine_kwargs({**SETTINGS, "top_n": live["top_n"], "buffer_n": live["buffer_n"], "exit_ema_period": live["exit_ema_period"],
+                             "rule": bv.bp.DEFAULT_RULE})
+    for key in ("members_only_scoring_from", "fill_rule_from", "top_n", "buffer_n", "exit_ema_period", "hold_cap", "buy_size", "weight_reset_months"):
         assert seen[key] == page[key], key
     assert page["members_only_scoring_from"] == rebalance_calendar.THROUGHOUT
 

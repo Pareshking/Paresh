@@ -391,8 +391,9 @@ def _sm(**kw) -> bp.Summary:
     return bp.Summary(**base)
 
 
-S = {"top_n": 20, "rebal_freq": 21, "weight_method": "Equal Weight", "buffer_n": 40, "cost_bps": 30.0,
-     "ema_period": 50, "high_pct": 0.8, "ath_pct": None, "exit_ema_period": None, "exit_high_pct": None,
+# The run the page opens on: since S329 it sells below the 200D EMA or past rank 90 (it was the 50D EMA and 40).
+S = {"top_n": 20, "rebal_freq": 21, "weight_method": "Equal Weight", "buffer_n": 90, "cost_bps": 30.0,
+     "ema_period": 50, "high_pct": 0.8, "ath_pct": None, "exit_ema_period": 200, "exit_high_pct": None,
      "exit_ath_pct": None, "ath_min_years": 3.0, "score_method": "sharpe", "weights": tuple(CFG["config_weights"]),
      "rule": "live"}
 
@@ -420,9 +421,9 @@ def _f(**kw) -> dict:
 def test_bt_tested_1():
     h = _f()["h"]
     assert _clean(bv.tested_line(S, h)) == (
-        "What was tested Nifty 500 · Feb 2010 to Oct 2026 · 20 holdings · keep to rank 40 · rebalanced monthly, ranked "
+        "What was tested Nifty 500 · Feb 2010 to Oct 2026 · 20 holdings · keep to rank 90 · rebalanced monthly, ranked "
         "on the month’s second-last close, bought at its last close · skip 0 days · Sharpe score · buy above its 50D EMA · within 20% of its 52-week high · "
-        "six-monthly reset, winners run to 15% · 30 bps a round trip")
+        "sell below its 200D EMA · six-monthly reset, winners run to 15% · 30 bps a round trip")
 
 
 @pytest.mark.parametrize("sm, want", [
@@ -443,12 +444,16 @@ def test_bt_head_1(sm, want):
     assert _tag(html_of(bv.head(_f(summary=sm))), "h1") == [want]
 
 
-@pytest.mark.parametrize("default, who", [(True, "The record’s rules to December 2026,"), (False, "These rules")])
-def test_bt_head_2(default, who):
-    doc = html_of(bv.head(_f(default=default)))
+@pytest.mark.parametrize("default, old, who, tail", [
+    (True, False, "The live rules, as they stand from the January 2027 book,",
+     " The selling rule was picked on this same history, which flatters the result."),
+    (False, True, "The rules to December 2026,", ""), (False, False, "These rules", "")])
+def test_bt_head_2(default, old, who, tail):
+    """The page opens on the live rules since S329; the rules it opened on before are named for what they are."""
+    doc = html_of(bv.head(_f(default=default, to_december=old)))
     assert _tag(doc, "p")[1] == (f"{who} replayed on the Nifty 500 as it stood each month, 1 Feb 2010 to 30 Oct 2026, on "
                                  "NSE’s closes, after 30 bps a round trip. Price returns on both sides. A replay of the "
-                                 "past, not a forecast.")
+                                 "past, not a forecast." + tail)
 
 
 def test_bt_head_3(monkeypatch):
@@ -474,7 +479,7 @@ def test_bt_head_4(default):
     doc = html_of(bv.head(_f(default=default)))
     warn = [_clean(x) for x in re.findall(r'<p class="bt-warn">(.*?)</p>', doc, flags=re.S)]
     assert warn == ([] if default else [
-        "Warning: These settings differ from the record’s. A setting chosen after seeing its result on this same "
+        "Warning: These settings differ from the live rules. A setting chosen after seeing its result on this same "
         "history flatters the result; only months after a rule was fixed test it."])
 
 
@@ -520,14 +525,19 @@ PRICE_NOTE = ("Price returns, both sides. The rule’s figure includes a dividen
               "ordinary ones")
 
 
-@pytest.mark.parametrize("dy, want", [
-    (1.3, PRICE_NOTE + ". NSE’s file puts the Nifty 500’s dividend yield at 1.3% a year on average since Feb 2012; in a "
+@pytest.mark.parametrize("dy, old, want", [
+    (1.3, True, PRICE_NOTE + ". NSE’s file puts the Nifty 500’s dividend yield at 1.3% a year on average since Feb 2012; in a "
                "test of 11 Nov 2026 the book’s was about 0.5%, measured 2020–25 only. Against the index with every "
                "dividend, the lead is about 0.8 points a year smaller than shown."),
-    (None, PRICE_NOTE + "."),
+    # The book's 0.5% was measured on the rules to December 2026, which the page no longer opens on (S329): on the live
+    # rules, as on any other run, the most the gap can be is said (S264 C08-024).
+    (1.3, False, PRICE_NOTE + ". NSE’s file puts the Nifty 500’s dividend yield at 1.3% a year on average since Feb 2012. Against "
+               "the index with every dividend, the lead is up to 1.3 points a year smaller than shown: these rules’ own dividends "
+               "were not measured (under the rules to December 2026 they were about 0.5% a year, 2020–25)."),
+    (None, False, PRICE_NOTE + "."),
 ])
-def test_bt_lead_3(dy, want):
-    assert _notes(html_of(bv.section_lead(_f(div_yield=dy))))[0] == want
+def test_bt_lead_3(dy, old, want):
+    assert _notes(html_of(bv.section_lead(_f(div_yield=dy, default=not old, to_december=old))))[0] == want
 
 
 def test_bt_lead_4():
@@ -686,7 +696,8 @@ def test_bt_dep_2(last, stale):
 
 
 def test_bt_dep_3():
-    doc = html_of(bv.section_depends(_f(reference=None)))
+    # default=False: it passed on the default run too, which then read "These settings are not the default" (S329).
+    doc = html_of(bv.section_depends(_f(reference=None, default=False)))
     assert _tag(doc, "h2") == ["Costs, the rebalance rule and tax are tested for the default run only."]
     assert _notes(doc) == ["These settings are not the default, so the stored tests (60 and 100 bps, the monthly reset, "
                            "after tax) do not apply to them. Change the cost or the rule above to see either here."]
