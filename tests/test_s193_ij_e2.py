@@ -131,7 +131,6 @@ CAUTION_NOTES = {
     ("actions_page.py", "*note"): "unpriced_note: members the book was formed without a close for: missing",
     ("actions_view.py", '"That file could not be read as Kite'): "the upload failed: wrong",
     ("actions_view.py", "words[0]"): "unread_words: holdings typed in were not saved (S289 item 39): missing",
-    ("backtest_rules_view.py", 'f"{book.name} cannot be run right now."'): "traded value missing for the rule compared (S329)",
     ("backtest_rules_view.py", 'f"{book.name} cannot be run on this window."'): "traded value missing in part of the window",
     ("backtest_rules_view.py", '"Not enough price history for this rule'): "history missing for the rule compared",
     ("backtest_view.py", 'f"No membership history for'): "the index's list is missing",

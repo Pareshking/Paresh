@@ -245,7 +245,9 @@ jobs:
           done
 
       # Two more (owner, 9 Dec 2026, TODO S292): candidates B and E of the 7 Dec rule-set
-      # search, from the January 2027 book, never traded.
+      # search, from the January 2027 book, never traded. And the best mix (user, 24 and
+      # 25 Dec 2026, TODO S329): sell later, score on 3, 6 and 9 months, nothing bought
+      # from the Nifty 100; from the same month, never traded.
       - name: Freeze the rule-search shadow records
         env:
           PYTHONPATH: .
@@ -255,26 +257,10 @@ jobs:
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
         run: |
-          for BOOK in mid25 long20; do
+          for BOOK in mid25 long20 best_mix; do
             python scripts/update_track_record.py --shadow "$BOOK" \
               || echo "::warning::Shadow record $BOOK freeze failed; the live records are unaffected."
           done
-
-      # The best mix (user, 24 Dec 2026, TODO S329): sell later, score on 3, 6 and 9 months, nothing bought in the
-      # most traded 20% of the list; from the January 2027 book, never traded. It alone reads NSE's daily traded
-      # value (the long file's value half on the release, rebuilt every night after the daily sync), and it refuses
-      # while a signal's day is not in that file: the next night's run tries again.
-      - name: Freeze the best-mix shadow record
-        env:
-          PYTHONPATH: .
-          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
-          R2_BUCKET: ${{ secrets.R2_BUCKET }}
-        run: |
-          python scripts/update_track_record.py --shadow best_mix \
-            || echo "::warning::Shadow record best_mix freeze failed; the live records are unaffected."
 
       - name: Commit the ledger
         run: |

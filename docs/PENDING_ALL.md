@@ -15,7 +15,7 @@ issues; every scheduled task; and the newest messages of 24 other sessions. **No
 | # | Question | Suggested | Source |
 |---|---|---|---|
 | A2 | The rest of the choices built by rule: HANDOVER items 6, 10, 11 and 12, wordings and job retries (each reversible). They run as built | Confirm | HANDOVER |
-| A3 | The later selling rule (below the 200-day average or past rank 90): when to decide. June 2027 was the plan, after six recorded months; the full backtest and three reviewers (25 Dec) say that record cannot settle it | March 2027, at the reset. June stands until the user says otherwise | [S329](archive/S329_RESULTS_2026-12-24.md) §7, HANDOVER 14 |
+| A3 | The later selling rule (below the 200-day average or past rank 90): when to decide. the user wants it live from January 2027, on hold until they have read every result (25 Dec) | Theirs, after reading [BACKTEST_RECORD](BACKTEST_RECORD.md) | HANDOVER 14 |
 | A6 | Rebalance check day if a holiday is announced late, for months after December | After the launch | D4 |
 | A7 | Delete or keep: `owner_cleanup`, the 16 research scripts nothing runs, app-pack versions older than 30 days on R2 | Keep, keep, keep 30 days | PENDING_DELETIONS |
 | A10 | The saved ranking's price fingerprint is rounded (float32). Exact would stop every older saved table matching once | Leave | S264 C05-029 |

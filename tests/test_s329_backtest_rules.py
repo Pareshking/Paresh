@@ -231,17 +231,17 @@ def test_the_list_is_the_register_with_sell_later_first():
 
 def test_a_new_book_joins_by_itself_once_the_engine_takes_its_rule():
     """"Best mix" (S329) reads a keyword another change adds to the engine: listed the day it is, and until then said."""
-    shadow = Shadow("best_mix", "Best mix (shadow)", "", {**CFG, "exit_ema_period": 200, "buffer_n": 90, "max_traded_pct": 0.80},
+    shadow = Shadow("best_mix", "Best mix (shadow)", "", {**CFG, "exit_ema_period": 200, "buffer_n": 90, "no_buy_index": "nifty_100"},
                     pd.Period("2027-01", "M"), Path("x.json"))
     register = {**SHADOWS, "best_mix": shadow}
     args = ["top_n", "exit_ema_period"]
     before = {b.key: b for b in br.books(args, register)}["best_mix"]
-    after = {b.key: b for b in br.books([*args, "max_traded_pct"], register)}["best_mix"]
-    assert "max_traded_pct" in before.why_not and before.extra == {}
-    assert not after.why_not and after.extra == {"max_traded_pct": 0.80} and after.name == "Best mix"
+    after = {b.key: b for b in br.books([*args, "no_buy_index"], register)}["best_mix"]
+    assert "no_buy_index" in before.why_not and before.extra == {}
+    assert not after.why_not and after.extra == {"no_buy_index": "nifty_100"} and after.name == "Best mix"
     can, cannot = rv.choices(SETTINGS, [after])
     assert can == [after] and not cannot
-    assert "nothing bought in the most traded 20% of the list" in rv.differs(SETTINGS, after, _h())
+    assert "nothing bought from the Nifty 100" in rv.differs(SETTINGS, after, _h())
     # A way of resizing holdings the page has no words for is refused, not run as the live one.
     odd = Shadow("odd", "Odd", "", {**CFG, "buy_size": 0.10}, pd.Period("2027-01", "M"), Path("x.json"))
     assert {b.key: b for b in br.books(args, {"odd": odd})}["odd"].why_not

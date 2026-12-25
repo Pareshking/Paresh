@@ -19,9 +19,12 @@ import pandas as pd
 import streamlit as st
 
 from src.core.config import RISK_FREE_RATE
+from src.core.disk_memo import value_fingerprint
 from src.engine import backtest_page as bp
 from src.engine import backtest_rules as br
 from src.engine import rebalance_calendar
+from src.engine.backtester import IndexListMissing
+from src.engine.index_universe import INDICES, index_history
 from src.ui import formats as _fmt
 from src.ui import page_kit as kit
 from src.ui.views import backtest_view as bv
@@ -311,7 +314,7 @@ def section_days(f: dict) -> list:
 CAUTION = ("A rule found on this same history looks better here than it will be: it was picked because these years suited it. Only the "
            "months after a rule was fixed test it, and those are on Portfolio.")
 # A rule the page has no setting for, in words.
-_EXTRA_WORDS = {"max_traded_pct": lambda v: f"nothing bought in the most traded {_fmt.fixed((1 - v) * 100, 0)}% of the list"}
+_EXTRA_WORDS = {"no_buy_index": lambda v: f"nothing bought from the {INDICES.get(v, v)}"}
 
 
 def _same_rule(a: dict, b: dict) -> bool:
@@ -436,18 +439,13 @@ def compare(s: dict, stock_cap: float, sector_cap: float, mine: dict, bm: str) -
     if h is None:
         return
     extra, extra_key = dict(book.extra), ""
-    if "max_traded_pct" in extra:
-        value = bv._long_value()
-        if value is None:
-            kit.note(f"{book.name} cannot be run right now.", "NSE’s traded value, which its rule reads, is not available.", kind="warning")
-            return
-        value = value.reindex(columns=h["close"].columns)
-        extra["_daily_value"] = value
-        extra_key = bv._fingerprint_once("daily value", bv._file_stamp(value), f"{h['key']}|{h['end']}", value)
+    if "no_buy_index" in extra:
+        extra["_no_buy_list"] = index_history(extra["no_buy_index"])
+        extra_key = value_fingerprint(extra["_no_buy_list"])[:16]
     bench = bv.fetch_benchmark_history(period="max", symbol=bv.BENCHMARK_SYMBOL)
     try:
         res = bv._run(with_book(s, book), h, bench, stock_cap, sector_cap, extra=extra, extra_key=extra_key)
-    except ValueError as exc:         # a day's traded value the rule reads is missing (liquidity.TradedValueMissing), said and not skipped
+    except IndexListMissing as exc:         # the list its rule reads does not cover the window: said, not skipped
         from src.core.logger import logger
         logger.warning("Backtest: %s not compared (%s)", book.name, exc)
         kit.note(f"{book.name} cannot be run on this window.", "The data one of its rules reads does not cover it.", kind="warning")

@@ -40,7 +40,7 @@ UNIVERSES = {"nifty_500": "2010-01", "nifty_100": "2010-01", "nifty_midcap_150":
 RF = 0.065
 KEYS = ("top_n", "ema_period", "high_pct", "config_weights", "buffer_n", "stock_cap", "sector_cap", "hold_cap",
         "hold_cap_from", "buy_size", "weight_reset_months", "score_skip", "exit_ema_period",
-        "max_traded_pct")
+        "no_buy_index")
 
 
 def idea_books(bases, blend, names=None) -> dict[str, dict]:
@@ -158,7 +158,6 @@ def _init(path):
     c = c.set_index("date") if "date" in c.columns else c
     c.index = pd.DatetimeIndex(c.index)
     month = pd.Period(c.index[-1], "M")
-    _C["value_path"] = Path(path).with_name("nse_long_value.parquet")   # beside the closes, as the release keeps them
     _C["close"] = c.loc[:c.index[c.index >= month.start_time][0]]
 
 
@@ -182,10 +181,9 @@ def run_one(name, book, key, cost, cap, out):
     settings = {k: cfg[k] for k in ("top_n", "rebal_freq", "ema_period", "high_pct", "weight_method", "config_weights",
                                     "buffer_n", "stock_cap", "sector_cap")}
     settings |= {"cost_bps": cost, **book}
-    if book.get("max_traded_pct") is not None:       # S329: read once a worker, only for the book whose rules need it
-        if "value" not in _C:
-            _C["value"] = pd.read_parquet(_C["value_path"])
-        settings["_daily_value"] = _C["value"]
+    if book.get("no_buy_index"):       # S329: the index the best mix buys nothing from
+        from src.engine.index_universe import index_history
+        settings["_no_buy_list"] = index_history(book["no_buy_index"])
     orig = bt.period_sharpe_at
     if cap:
         def capped(*a, **k):

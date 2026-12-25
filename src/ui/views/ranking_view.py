@@ -29,7 +29,7 @@ from src.ui.industry_names import short_industry
 from src.ui.views.stock_view import render_stock_view
 from src.engine.breadth import new_extreme_counts
 from src.engine.calendar_momentum import rank_history_position
-from src.ui.screener_table import (BEST_MIX_RANK, TRADED_VALUE, _SYSTEM_TAGS, INDEX_NAMES, column_count,
+from src.ui.screener_table import (BEST_MIX_RANK, _SYSTEM_TAGS, INDEX_NAMES, column_count,
                                    render_screener_table)
 
 # Stored in session state by `rank_density_mode`, so these strings are an
@@ -637,7 +637,7 @@ def render_ranking_view(
     elif filt == "High Volume":
         view = view[view.get("Volume", "") == "High"]
     elif filt == "Best Mix":
-        mix = best_mix_now(adj_close, volume_data, rank_df, system)
+        mix = best_mix_now(adj_close, rank_df, system)
         view = with_best_mix(view, mix)
         if mix.why:
             kit.note(*best_mix_note(mix, adj_close, system), kind="warning")
@@ -714,56 +714,53 @@ def _reset_screener_filters() -> None:
 # ── Best mix (S329) ──────────────────────────────────────────────────────────
 
 @st.cache_data(show_spinner=False, ttl=3600, max_entries=8)
-def _best_mix(key: str, system: str, _close: pd.DataFrame, _volume: pd.DataFrame | None, _rank_df: pd.DataFrame):
+def _best_mix(key: str, system: str, _close: pd.DataFrame, _rank_df: pd.DataFrame, _no_buy: dict | None):
     from src.engine import best_mix
     from src.engine.model_record import record_cap
     # The industries the record's cap reads, so the list is the one the practice book would take.
-    return best_mix.pick(_close, _rank_df, best_mix.daily_value(_close, _volume), record_cap(_close.columns, system)[0])
+    return best_mix.pick(_close, _rank_df, _no_buy, record_cap(_close.columns, system)[0])
 
 
-def best_mix_now(adj_close: pd.DataFrame, volume: pd.DataFrame | None, rank_df: pd.DataFrame, system: str | None = None):
+def best_mix_now(adj_close: pd.DataFrame, rank_df: pd.DataFrame, system: str | None = None):
     """The best mix's list at the ranking's close (engine/best_mix.pick), once per price state and list.
 
-    Keyed on what it reads: the prices, the volumes and the two filters. The score and rank columns are left out of
-    the key as they are left out of the list: a reader's own weights move neither."""
-    from src.engine.best_mix import RANKING_READS, BestMix
+    Keyed on what it reads: the prices, the Nifty 100's dated list and the two filters. The score and rank columns are
+    left out of the key as they are left out of the list: a reader's own weights move neither."""
+    from src.core.disk_memo import value_fingerprint
+    from src.engine.best_mix import BOOK, RANKING_READS, BestMix
     from src.engine.extra_universe import SYSTEM_750
+    from src.engine.index_universe import index_history
     from src.engine.pipeline import known_fingerprint
     try:
-        recent = None if volume is None else volume.iloc[-100:]
+        no_buy = index_history(BOOK.config["no_buy_index"])
         filters = rank_df[[c for c in RANKING_READS if c in rank_df.columns]]
-        key = f"{known_fingerprint(adj_close)}_{known_fingerprint(recent)}_{_frame_key(filters.sort_values('Symbol'))}"
-        return _best_mix(key, system or SYSTEM_750, adj_close, volume, rank_df)
+        key = f"{known_fingerprint(adj_close)}_{value_fingerprint(no_buy)[:16]}_{_frame_key(filters.sort_values('Symbol'))}"
+        return _best_mix(key, system or SYSTEM_750, adj_close, rank_df, no_buy)
     except Exception:  # noqa: BLE001 -- the list is one preset; the page and its other presets stand without it
         logger.warning("Screener: the best mix could not be worked out", exc_info=True)
         return BestMix(why="failed")
 
 
 def with_best_mix(view: pd.DataFrame, mix) -> pd.DataFrame:
-    """The picks among `view`'s rows, with their place by the best mix and their traded value a day."""
+    """The picks among `view`'s rows, with their place by the best mix."""
     out = view[view["Symbol"].isin(mix.bought)].copy()
     out[BEST_MIX_RANK] = pd.to_numeric(out["Symbol"].map(mix.rank), errors="coerce")
-    out[TRADED_VALUE] = pd.to_numeric(out["Symbol"].map(mix.value_cr), errors="coerce")
     return out
 
 
 def best_mix_note(mix, adj_close: pd.DataFrame, system: str | None = None) -> tuple[str, str]:
-    """What the list is, before the table: a practice rule, not the site's ranking; where "too traded" starts."""
+    """What the list is, before the table: a practice rule, not the site's ranking."""
     from src.engine.best_mix import BOOK
     from src.engine.extra_universe import SYSTEM_750
-    from src.engine.liquidity import TRADED_WINDOW
     if not mix.bought:
         return ("No best-mix list at this close.",
                 "No stock passes its rules." if not mix.why else
-                f"It reads each stock's traded value over {TRADED_WINDOW} sessions, and that could not be worked out just now. "
+                "It leaves out the Nifty 100's stocks, and the list could not be worked out just now. "
                 "The other presets are not affected.")
-    n, cfg = len(mix.bought), BOOK.config
+    n = len(mix.bought)
     text = (f"{'This 1 stock' if n == 1 else f'These {n} stocks'} would be bought at the "
-            f"{_day(_fmt.session_of(adj_close))} close with nothing held: scored on 3, 6 and 9 months")
-    if mix.cut_cr is not None:
-        text += (f", without the most traded {1 - cfg['max_traded_pct']:.0%} of the list "
-                 f"({_fmt.inr(mix.cut_cr)} Cr a day or more, the median of {TRADED_WINDOW} sessions)")
-    text += f". Recorded from {BOOK.inception.strftime('%B %Y')}"
+            f"{_day(_fmt.session_of(adj_close))} close with nothing held: scored on 3, 6 and 9 months, with the Nifty 100's "
+            f"stocks left out. Recorded from {BOOK.inception.strftime('%B %Y')}")
     text += "." if (system or SYSTEM_750) == SYSTEM_750 else ", on the Nifty 750 only."
     return "Best mix is a practice rule, not the site's ranking.", text
 

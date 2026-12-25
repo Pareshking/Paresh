@@ -19,7 +19,7 @@ point-in-time membership (src/engine/systems.py).
 SHADOW_CONFIG, in data/track_record_shadow.json, from November 2026 (owner,
 12 Oct 2026). It is never traded and never changes the live records.
 --shadow <book> freezes another practice book (SHADOWS). "best_mix" also reads
-NSE's daily traded value and refuses while a signal's day is not in it (S329).
+the Nifty 100's dated list and refuses without it (S329).
 """
 
 from __future__ import annotations
@@ -38,7 +38,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.core.config import BENCHMARK_SYMBOL  # noqa: E402
-from src.engine.backtester import run_backtest  # noqa: E402
+from src.engine.backtester import IndexListMissing, run_backtest  # noqa: E402
 from src.engine.parity_audit import compare_monthly_ledger, load_accepted_drift  # noqa: E402
 from src.engine.parity_audit import drift_a_new_book_can_clear, freeze_refusal, pins_refusal  # noqa: E402
 from src.engine.track_record import (  # noqa: E402
@@ -60,13 +60,13 @@ from src.engine.track_record import (  # noqa: E402
 from src.engine import systems  # noqa: E402
 from src.engine.model_record import record_cap  # noqa: E402
 from src.engine.extra_universe import SYSTEM_750, SYSTEM_1000, SYSTEM_NANO, SYSTEMS  # noqa: E402
-from src.engine.liquidity import TradedValueMissing  # noqa: E402
+from src.engine.index_universe import index_history  # noqa: E402
 from src.engine.systems import unpriced_members  # noqa: E402,F401  (also read as utr.unpriced_members)
 from src.engine import membership as membership_mod  # noqa: E402
 from src.engine.membership import describe  # noqa: E402
 from src.engine import freeze_bundle  # noqa: E402
 from src.engine import rebalance_calendar  # noqa: E402
-from src.loaders import former_members, nse_long, nse_prices, price_source  # noqa: E402
+from src.loaders import former_members, nse_prices, price_source  # noqa: E402
 from src.loaders import extra_universe_loader as xl  # noqa: E402
 from src.loaders.indices_loader import fetch_indices_data  # noqa: E402
 from src.loaders.price_loader import fetch_benchmark_history  # noqa: E402
@@ -169,7 +169,7 @@ def _code_sha() -> str:
 def _archive_months(added, ledger, *, system_key, as_of, frame, benchmark, membership,
                     store_bytes, store_source, kwargs, sector_map, actions, backtest_months,
                     cfg, fingerprint, result, force, publish=True, publisher=None,
-                    books_path=None, sector_before=None, traded_value=None):
+                    books_path=None, sector_before=None, no_buy_list=None):
     """Build and publish one evidence bundle per added month (S185); return the books.
 
     Raises on any failure, before anything is written. On success each added
@@ -204,7 +204,7 @@ def _archive_months(added, ledger, *, system_key, as_of, frame, benchmark, membe
                          "benchmark": float(bench.loc[period]) if period in bench.index else None,
                          "ledger_strategy": row["strategy"], "ledger_benchmark": row["benchmark"],
                          "ledger_alpha": row["alpha"]},
-                book=book_rows, code_sha=code_sha, traded_value=traded_value,
+                book=book_rows, code_sha=code_sha, no_buy_list=no_buy_list,
             )
             revision = publisher(data, system=system_key, month=month, code_sha=code_sha,
                                  workdir=Path(tmp)) if publish else None
@@ -364,28 +364,6 @@ def missing_sessions(index: pd.DatetimeIndex, as_of: pd.Timestamp, start: pd.Per
         if lacking:
             out[str(month)] = lacking
     return out
-
-
-# Months of daily traded value kept before a record's first month: its signal is a month before it, and the rule
-# reads the 60 sessions (about three months) to that signal.
-TRADED_MONTHS_BEFORE = 5
-
-
-def daily_traded_value(columns: pd.Index, start: pd.Period, as_of: pd.Timestamp) -> tuple[pd.DataFrame | None, str]:
-    """(NSE's daily traded value for the frame's stocks, what was found), for the one book whose rules read it (S329).
-
-    The raw value a session (₹ crore) from the long file's value half (nse_long.load_value), which nse_long_prices.yml
-    rebuilds every night after the daily sync; from TRADED_MONTHS_BEFORE months before `start`, so the month's
-    bundle holds what its signals could read and not 19 years. None when the file is not there. Whether it reaches
-    each signal day is the engine's check (liquidity.median_traded_value), signal by signal."""
-    value = nse_long.load_value()
-    if value is None or value.empty:
-        return None, "NSE's traded-value file (nse_long_value.parquet) could not be read"
-    value = value.loc[(start - TRADED_MONTHS_BEFORE).start_time:pd.Timestamp(as_of)]
-    value = value[[c for c in columns if c in value.columns]]
-    if value.empty:
-        return None, "NSE's traded-value file holds none of these stocks or sessions"
-    return value, f"{value.shape[1]} of {len(columns)} stocks, {value.index[0]:%d %b %Y} to {value.index[-1]:%d %b %Y}"
 
 
 def main() -> int:
@@ -617,16 +595,16 @@ def main() -> int:
     run_kwargs["pinned_books"] = pinned or None
     if pinned:
         print(f"→ stored books held as stored (S185 phase 2): {', '.join(pinned)}")
-    # The one book with a traded-value rule (S329): its file, or no month. A frozen month is never rewritten, so a
-    # book struck without the rule would stay in this record under its name.
-    traded = None
-    if cfg.get("max_traded_pct") is not None:
-        traded, found = daily_traded_value(adj_close.columns, start, as_of)
-        if traded is None:
-            print(f"✗ {found}; refusing to freeze {book.name if book else system} without its traded-value rule; "
-                  "the next scheduled freeze run tries again")
+    # The one book that buys nothing from an index (S329): that index's dated list, or no month. A frozen month is
+    # never rewritten, so a book struck without the rule would stay in this record under its name.
+    no_buy = None
+    if cfg.get("no_buy_index"):
+        no_buy = index_history(cfg["no_buy_index"])
+        if no_buy is None:
+            print(f"✗ no dated list of {cfg['no_buy_index']} in {membership_mod.HISTORY_PATH.name}; refusing to freeze "
+                  f"{book.name if book else system} without the rule that reads it")
             return 1
-        print(f"→ daily traded value: {found}")
+        print(f"→ not bought: {cfg['no_buy_index']}, {describe(no_buy)['current_size']} stocks on its latest list")
     # The labels in force at each month's signal: today's, those before a recorded TradingView change (S264
     # C10-047; {} until the first), and nano's NSE sector from the January 2027 book (S226), earlier books kept
     # on the labels they were struck with (model_record.record_cap).
@@ -642,12 +620,10 @@ def main() -> int:
             backtest_months=months,
             _membership=membership,
             _actions=actions,
-            _daily_value=traded,
+            _no_buy_list=no_buy,
         )
-    except TradedValueMissing as exc:
-        print(f"✗ refusing to freeze {book.name if book else system}: {exc}. Its rules leave out the most traded "
-              "stocks, so no book is struck without that day's traded value; the long price file's nightly build "
-              "brings it, and the next scheduled freeze run tries again")
+    except IndexListMissing as exc:
+        print(f"✗ refusing to freeze {book.name if book else system}: {exc}, and its rules buy nothing from that index")
         return 1
     if result is None:
         print("✗ backtest produced no result (insufficient history?)")
@@ -785,7 +761,7 @@ def main() -> int:
                 frame=adj_close, benchmark=benchmark, membership=membership,
                 store_bytes=store_bytes, store_source=store_source, kwargs=run_kwargs,
                 sector_map=sector_map, sector_before=sector_before, actions=actions, backtest_months=months, cfg=cfg,
-                fingerprint=fingerprint, result=result, force=args.force, traded_value=traded,
+                fingerprint=fingerprint, result=result, force=args.force, no_buy_list=no_buy,
                 publish=not args.no_archive, books_path=books_path,
                 publisher=freeze_bundle.local_publisher(args.archive_dir) if args.archive_dir else None,
             )

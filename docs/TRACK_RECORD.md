@@ -618,31 +618,23 @@ drifted weights (2 bought, 2 sold, 18 kept).
 
 ## 14. Shadow record: Best mix
 
-User, 24 Dec 2026 ("Have it from Jan 01 onwards"; TODO S329). The rules were written down on 24 Dec, before the 30 Dec signal
-of the first month, in `docs/archive/S327_STRATEGIES_2026-12-24.md` section 10, and do not change after it. Same machinery as
-sections 9-13, never traded, the live records and the other shadows untouched.
+User, 24 Dec 2026 ("Have it from Jan 01 onwards"; TODO S329) and 25 Dec ("best mix (removing nifty 100)"). Fixed on 25 Dec, before the
+30 Dec signal of its first month, and not changed after it. The rule of 24 Dec left out the most traded 20% of the list
+(`docs/archive/S327_STRATEGIES_2026-12-24.md` section 10); the user chose the Nifty 100 in its place after the full backtest
+(`docs/BACKTEST_RECORD.md` section 4). Same machinery as sections 9-13, never traded, the live records and the other
+shadows untouched.
 
 | | Best mix |
 |---|---|
-| Configuration | `TRACK_RECORD_CONFIG` with lookback weights 0/25/50/25/0, `exit_ema_period` 200, `buffer_n` 90 and `max_traded_pct` 0.80: a stock in the most traded 20% of the members is not bought; one already held may stay |
-| Traded value | NSE's daily traded value (`nse_long_value.parquet`), the median of the 60 sessions to the signal, 30 at least; only the members set the line. A stock with no known traded value is not bought (`src/engine/liquidity.py`, `below_most_traded`) |
+| Configuration | `TRACK_RECORD_CONFIG` with lookback weights 0/25/50/25/0, `exit_ema_period` 200, `buffer_n` 90 and `no_buy_index` "nifty_100": a stock on the Nifty 100's list is not bought; one already held may stay when it joins |
+| The Nifty 100's list | dated, the Nifty 50 and Nifty Next 50 of `data/membership_history.json` together (`index_universe.index_history`), read for the day the book's own list is: the first day of the book month (section 5) |
 | Ledger (written from its first freeze, 1-5 Feb 2027) | `data/track_record_shadow_best_mix.json` |
 | First month | January 2027: ranked at the 30 Dec close, bought at the 31 Dec close |
-| Frozen by | `monthly_track_record.yml`, "Freeze the best-mix shadow record" (`update_track_record.py --shadow best_mix`); a failure only warns |
+| Frozen by | `monthly_track_record.yml`, "Freeze the rule-search shadow records" (`update_track_record.py --shadow best_mix`); a failure only warns |
 | Shown | the Screener's "Best mix" preset (`src/engine/best_mix.py`: what these rules would buy at the last close with nothing held); named in the note under Portfolio's systems table and in the Backtest's "Can it be trusted" |
 
-**It refuses rather than guess.** With no value file, one that lacks a signal day (the coming month's, not yet filled, included),
-or one that knows under 95% of the members, the freeze stops with the reason and writes nothing; the next scheduled run tries again.
-The file is rebuilt after each night's sync, so a freeze that runs before that build waits for the next day's.
+**It refuses rather than guess.** Without the Nifty 100's list, or with one that does not reach a signal day, the freeze stops with the
+reason and writes nothing; the next scheduled run tries again.
 
-**The evidence** (`freeze_bundle` version 4) holds the traded value the month read, five months before the book's start to the
-freeze, as `traded_value.parquet`; the replay reads it from there. No other book's bundle has it.
-
-**Which day's list.** The rules' table says the list is the one dated on the signal day. From January 2027 the live record ranks on
-the list of the book month's first day (section 5), and this book does the same, for the ranking and for the 80% line, so the two
-records differ only in the rules above. On the Nifty 500 since 2010 this gives 27.2% a year against 27.4% with the signal day's list
-(the live rules 21.1%, selling later alone 24.3%; before tax, on the history it was found on; the mean of five review days).
-
-Rehearsed on 24 Dec 2026 in a sandbox on made-up prices after that day: January froze on data to 1 Feb from the 30 Dec signal,
-20 names at 5%, and replayed from its bundle to the last digit; February followed on 1 Mar from the book January formed; a value
-file that ended before a signal day, and a missing one, each refused.
+**The evidence** (`freeze_bundle` version 4) holds that list as `no_buy_list.json`; the replay reads it from there. No other book's
+bundle has it.

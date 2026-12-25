@@ -101,11 +101,11 @@ _ALL = {
     # The Watchlist's plan column: what the model book does with the stock at the
     # next rebalance; its header is that day ("30 Nov"), passed in by the page.
     "plan": ("Plan", "text"),
-    # The Best mix preset (S329): the place by its own score, and the median daily traded value it reads.
-    "bm": ("Best mix #", "num"), "tv": ("Traded a day, Cr", "num"),
+    # The Best mix preset (S329): the place by its own score.
+    "bm": ("Best mix #", "num"),
 }
-# The two columns with_best_mix (ranking_view) adds; a table without them draws neither.
-BEST_MIX_RANK, TRADED_VALUE = "Best Mix Rank", "Traded Value a Day (Cr)"
+# The column with_best_mix (ranking_view) adds; a table without it does not draw it.
+BEST_MIX_RANK = "Best Mix Rank"
 for _w in PERIOD_WINDOWS:
     _ALL[f"r{_w}"] = (f"{_w}M return", "num")
     _ALL[f"sh{_w}"] = (f"{_w}M Sharpe", "num")
@@ -136,9 +136,9 @@ _CORE_KEYS = ("rank", "stock", "price", "p3", "p1", "qrank", "idx", "ind", "mcap
 _WATCH_KEYS = ("rank", "stock", "price", "p3", "p1", "q3", "q1", "qrank", "plan", "idx", "ind", "mcap",
                "r1", "r3", "r6", "r12", "dd3", "hi", "ema", "vol", "above", "near", "spark")
 _WATCH_PHONE = {"stock", "price", "qrank", "plan"}
-# The Best mix's own two in place of the 60D line, and their phone headers: full ones push the second off the screen.
-_MIX_PHONE = {"rank", "stock", "bm", "tv", "price"}
-_MIX_LABELS = {"bm": "Mix #", "tv": "Cr a day"}
+# The Best mix's own place beside the phone list's columns, under a shorter header there.
+_MIX_PHONE = {"rank", "stock", "bm", "spark", "price"}
+_MIX_LABELS = {"bm": "Mix #"}
 _EXEC_KEYS = ("rank", "stock", "price", "p1", "qrank", "idx", "ind", "r3", "r12", "dd3",
               "hi", "ema", "above", "near", "spark")
 # Group labels over the columns, in order.
@@ -169,7 +169,7 @@ def columns_for(density: str, available=None, movers: bool = False) -> list[tupl
     """The columns of a view. `available` is the ranking's column names, used to
     drop the past qualified places when the ranking carries none. `movers` adds the
     places moved in a month after the past ranks (Big movers sorts on it). A view
-    carrying the Best mix's place (BEST_MIX_RANK) shows it and the traded value.
+    carrying the Best mix's place (BEST_MIX_RANK) shows it.
 
     No stop loss and no chandelier exit (owner, 22 Nov 2026: "we don't have exit or SL
     so remove it"; S264 T04-013): the model has no exit or stop rule, and no source the
@@ -185,7 +185,7 @@ def columns_for(density: str, available=None, movers: bool = False) -> list[tupl
         keys = keys[:at] + ("d1m",) + keys[at:]
     if available is not None and BEST_MIX_RANK in available:
         # Straight after the stock: what this list is sorted by, in view on a phone without a sideways drag.
-        keys = keys[:2] + ("bm", "tv") + keys[2:]
+        keys = keys[:2] + ("bm",) + keys[2:]
     return [(k, *_ALL[k]) for k in keys]
 
 
@@ -350,8 +350,6 @@ def _row_html(row: dict, cols: list, paths: dict, highlight: str = "") -> str:
                       f'{"–" if sc is None else _fmt.fixed(sc, _fmt.SCORE_PLACES)}</td>')
     bm = _num(row.get(BEST_MIX_RANK))
     cells["bm"] = f'<td class="n" data-v="{"" if bm is None else bm}">{"–" if bm is None else int(bm)}</td>'
-    tv = _num(row.get(TRADED_VALUE))
-    cells["tv"] = f'<td class="n" data-v="{"" if tv is None else tv}">{_fmt.grouped(tv, 1)}</td>'
     held = bool(row.get("Held"))
     cells["stock"] = (
         f'<td class="c-stock" data-v="{sym_s}"><a href="{stock_href(sym)}" '

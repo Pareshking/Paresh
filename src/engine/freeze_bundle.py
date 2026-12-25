@@ -23,8 +23,8 @@ input of the exact `run_backtest` call that struck the month, and its outputs.
     screener_store.parquet  the raw Screener store the frame was built from,
                          byte for byte, so the transformation itself can be
                          checked later, not only its output
-    traded_value.parquet  only for a book that reads one (S329, the practice book
-                         "Best mix"): the daily traded value passed to it
+    no_buy_list.json     only for a book that reads one (S329, the practice book
+                         "Best mix"): the dated list of the index it does not buy
 
 The bundle is a zip with fixed timestamps and sorted members, filed on R2 under
 `record/freezes/<system>` for its month, as an immutable revision (protected in
@@ -50,8 +50,8 @@ from src.engine import rebalance_calendar
 # passed. A version 1 bundle holds none and replays under the code's defaults of the day, as before.
 # 3 (10 Dec 2026, S185 phase 2): the stored books the run held (`pinned_books`, from `pins`) ride in the
 # arguments, so the replay holds them too. A version 2 bundle has none and replays unpinned, as it was struck.
-# 4 (S329): a book whose rules read the daily traded value holds it as a member of its own
-# (traded_value.parquet). Every other book's bundle has the members it had.
+# 4 (S329): a book that buys nothing from an index holds that index's dated list as a member of its own
+# (no_buy_list.json). Every other book's bundle has the members it had.
 BUNDLE_VERSION = 4
 # run_backtest's arguments that are not settings: the cache key, the frame, and the data the bundle
 # holds itself (sector_map, sector_before, backtest_months and the underscore-named inputs).
@@ -59,7 +59,7 @@ _NOT_SETTINGS = frozenset({"prices_hash", "sector_map", "sector_before", "backte
 DATASET_ROOT = "record/freezes"
 FIXED_TIME = (1980, 1, 1, 0, 0, 0)  # zip timestamps: the same inputs give the same bytes
 MEMBERS = ("frame.parquet", "benchmark.parquet", "membership.json", "screener_store.parquet")
-TRADED_VALUE = "traded_value.parquet"   # beside MEMBERS, only where the run was given one
+NO_BUY_LIST = "no_buy_list.json"   # beside MEMBERS, only where the run was given one
 BOOK_COLUMNS = ["Period", "Period Start", "Action", "Symbol", "Price", "Weight %", "Return %"]
 
 
@@ -171,20 +171,20 @@ def build(*, system: str, month: str, as_of: pd.Timestamp, frame: pd.DataFrame,
           actions: list, backtest_months: int, cfg: dict[str, Any], fingerprint: str,
           results: dict[str, float | None], book: list[dict[str, Any]],
           code_sha: str, sector_before: dict[str, dict[str, str]] | None = None,
-          traded_value: pd.DataFrame | None = None) -> bytes:
+          no_buy_list: dict | None = None) -> bytes:
     """The bundle's bytes. Deterministic: the same inputs give the same sha256.
 
     `sector_before`: the labels the cap read before each recorded TradingView change (run_backtest's
     argument, S264 C10-047), kept beside sector_map so the replay caps as the freeze did.
-    `traded_value`: run_backtest's `_daily_value` (S329), None for every book without that rule."""
+    `no_buy_list`: run_backtest's `_no_buy_list` (S329), None for every book without that rule."""
     members = {
         "frame.parquet": _parquet_bytes(frame),
         "benchmark.parquet": _parquet_bytes(benchmark.rename("close").to_frame()),
         "membership.json": json.dumps(membership, sort_keys=True, default=str).encode(),
         "screener_store.parquet": bytes(screener_store),
     }
-    if traded_value is not None:
-        members[TRADED_VALUE] = _parquet_bytes(traded_value)
+    if no_buy_list is not None:
+        members[NO_BUY_LIST] = json.dumps(no_buy_list, sort_keys=True, default=str).encode()
     defaults = run_defaults(kwargs)
     meta = {
         "bundle_version": BUNDLE_VERSION,
@@ -238,7 +238,7 @@ def read(data: bytes) -> dict[str, Any]:
         "benchmark": bench,
         "membership": json.loads(raw["membership.json"]),
         "screener_store": raw["screener_store.parquet"],
-        "traded_value": pd.read_parquet(io.BytesIO(raw[TRADED_VALUE])) if TRADED_VALUE in raw else None,
+        "no_buy_list": json.loads(raw[NO_BUY_LIST]) if NO_BUY_LIST in raw else None,
     }
 
 
@@ -311,8 +311,8 @@ def replay(bundle: dict[str, Any]) -> dict[str, Any]:
 
     meta = bundle["meta"]
     rb = meta["run_backtest"]
-    # The traded value is not in run_backtest's cache key (underscore-named), so its hash goes in with the frame's.
-    frame_sha = meta["members"]["frame.parquet"][:16] + meta["members"].get(TRADED_VALUE, "")[:16]
+    # The list is not in run_backtest's cache key (underscore-named), so its hash goes in with the frame's.
+    frame_sha = meta["members"]["frame.parquet"][:16] + meta["members"].get(NO_BUY_LIST, "")[:16]
     result = run_backtest(
         f"freeze_replay_{meta['system']}_{meta['month']}_{frame_sha}",
         bundle["frame"],
@@ -324,7 +324,7 @@ def replay(bundle: dict[str, Any]) -> dict[str, Any]:
         backtest_months=rb["backtest_months"],
         _membership=bundle["membership"],
         _actions=rb["actions"],
-        _daily_value=bundle.get("traded_value"),
+        _no_buy_list=bundle.get("no_buy_list"),
     )
     if result is None:
         raise RuntimeError("the bundle's backtest produced no result")

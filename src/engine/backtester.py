@@ -605,6 +605,20 @@ def _index_mask(
     return mask
 
 
+class IndexListMissing(ValueError):
+    """`no_buy_index` is on and that index's list for the signal is not known. Raised, never skipped: a book struck
+    without the rule would be another book under this one's name (S329)."""
+
+
+def _off_index(index: str, history: dict[str, Any] | None, columns: pd.Index, on: pd.Timestamp,
+               memo: dict | None = None) -> pd.Series:
+    """True for each of `columns` that is not on `index`'s list on `on` (S329: "not in the Nifty 100")."""
+    on_it = _index_mask(history, columns, on, memo)
+    if on_it is None:
+        raise IndexListMissing(f"no {index} list for {pd.Timestamp(on):%d %b %Y}")
+    return ~on_it
+
+
 def _build_rebalance_schedule(
     prices: pd.DataFrame,
     start_offset: int,
@@ -1299,8 +1313,8 @@ def run_backtest(
     fill_rule_from: str | None = rebalance_calendar.LAST_SESSION_FILL_FROM,
     pinned_books: dict[str, dict[str, float]] | None = None,
     last_book: str | None = None,
-    max_traded_pct: float | None = None,
-    _daily_value: pd.DataFrame | None = None,
+    no_buy_index: str | None = None,
+    _no_buy_list: dict[str, Any] | None = None,
 ) -> dict[str, Any] | None:
     """
     Executes a walk-forward momentum backtest with zero look-ahead bias and friction modeling.
@@ -1359,11 +1373,10 @@ def run_backtest(
     differs from what the rule picks today), ``pins_unmet`` (stored names with no prices) and
     ``pins_unused`` (stored fill dates that are not a fill of this run). None: no pin, as before.
     Not underscore-named, so the cache key holds it.
-    ``max_traded_pct`` with ``_daily_value``: the practice book "Best mix" (user, 24 Dec 2026, S329), set by no
-    live record. 0.80: a stock in the most traded 20% of the signal day's members is not bought, by the 60-session
-    median of its daily traded value (``_daily_value``: the raw value a session, ₹ crore, not ``_traded_value``'s
-    averages); a stock already held may stay (liquidity.below_most_traded). A stock with no known traded value is
-    not bought. A signal whose day the value lacks raises liquidity.TradedValueMissing, never a book without the
+    ``no_buy_index`` with ``_no_buy_list``: the practice book "Best mix" (user, 25 Dec 2026, S329), set by no live
+    record. "nifty_100": a stock on that index's dated list (``_no_buy_list``: index_universe.index_history's
+    answer) is not bought; one already held may stay when it joins. The list is read for the day the book's own
+    list is (``_member_day``). A signal that list does not reach raises IndexListMissing, never a book without the
     rule. None is every other book.
     """
     if extra_gate_mode not in ("both", "entry", "exit"):
@@ -1383,8 +1396,6 @@ def run_backtest(
         raise ValueError(f"ath_min_years must be between {_lo:g} and {_hi:g}, not {ath_min_years!r}")
     if exit_ema_period is not None and int(exit_ema_period) < 2:
         raise ValueError(f"exit_ema_period must be at least 2, not {exit_ema_period!r}")
-    if max_traded_pct is not None and not (0.0 < float(max_traded_pct) <= 1.0):
-        raise ValueError(f"max_traded_pct must be in (0, 1], not {max_traded_pct!r}")
     # Separate rules for KEEPING a holding (owner, 9 Oct 2026). A stock not held
     # must pass the entry rules; a held one stays eligible while it passes these.
     # All None: one set of rules for both, exactly as before.
@@ -1571,6 +1582,7 @@ def run_backtest(
         return _sessions[i + 1]
 
     _lists: dict = {}            # each index list's mask, once a run (_index_mask)
+    _barred: dict = {}           # the same for `no_buy_index`
 
     def _member_day(i: int) -> pd.Timestamp:
         # The day whose index list a book signalled at row i is ranked on (rebalance_calendar.member_day,
@@ -1683,10 +1695,10 @@ def run_backtest(
             valid &= liq_mask
         if extra_gate is not None:
             valid &= _gate_mask(extra_gate, extra_gate_mode, prices.columns, dates[start_idx], prev_holdings)
-        # Not bought among the most traded of that day's members; one already held may stay (S329).
-        may_buy = liquidity.below_most_traded(_daily_value, prices.columns, dates[start_idx], max_traded_pct, idx_mask)
-        if may_buy is not None:
-            valid &= may_buy | prices.columns.isin(prev_holdings)
+        # A stock of the named index is not bought; one already held may stay (S329).
+        if no_buy_index is not None:
+            valid &= (_off_index(no_buy_index, _no_buy_list, prices.columns, _member_day(start_idx), _barred)
+                      | prices.columns.isin(prev_holdings))
 
         # ── Compute Causal Signal at Day T ───────────────────────────────────
         # One signal, the composite that drives every rank on screen. The
@@ -2201,10 +2213,9 @@ def run_backtest(
             # before it (S264 C04-010: the current book was struck without it).
             p_valid &= _gate_mask(extra_gate, extra_gate_mode, prices.columns,
                                   prices.index[rebal_idx], prev_holdings)
-        p_may_buy = liquidity.below_most_traded(_daily_value, prices.columns, prices.index[rebal_idx],
-                                                max_traded_pct, p_idx_mask)
-        if p_may_buy is not None:
-            p_valid &= p_may_buy | prices.columns.isin(prev_holdings)
+        if no_buy_index is not None:
+            p_valid &= (_off_index(no_buy_index, _no_buy_list, prices.columns, _member_day(rebal_idx), _barred)
+                        | prices.columns.isin(prev_holdings))
 
         p_score = _signal_scores(
             prices, log_ret, max(rebal_idx - score_skip, 0), WINDOWS, norm_w,

@@ -96,7 +96,7 @@ or a reason (S195 §4). Part E also gives three corrections to `docs/DATA_CATALO
   - no date line (G1);
   - the header strip colours its whole regime phrase (G2);
   - the Guide's "751 stocks" against 750 and 752 elsewhere is unexplained.
-- **Screener** (added 24 Dec, S329: the Best mix preset with its note and two columns, [B](archive/S238/B_screener_stock_watchlist.md) S6, S9d; nothing removed)**:**
+- **Screener** (added 24 Dec, S329: the Best mix preset with its note and its column, [B](archive/S238/B_screener_stock_watchlist.md) S6, S9d; nothing removed)**:**
   - two-sentence headline, four-paragraph key above the table;
   - about 35 columns by default;
   - Score, Sharpe and Filled % are unexplained;
