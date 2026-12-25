@@ -15,7 +15,7 @@ issues; every scheduled task; and the newest messages of 24 other sessions. **No
 | # | Question | Suggested | Source |
 |---|---|---|---|
 | A2 | The rest of the choices built by rule: HANDOVER items 6, 10, 11 and 12, wordings and job retries (each reversible). They run as built | Confirm | HANDOVER |
-| A3 | The later selling rule (below the 200-day average or past rank 90): when to decide | June 2027, after six recorded months | S317, HANDOVER 14 |
+| A3 | The later selling rule (below the 200-day average or past rank 90): when to decide. June 2027 was the plan, after six recorded months; the full backtest and three reviewers (25 Dec) say that record cannot settle it | March 2027, at the reset. June stands until the user says otherwise | [S329](archive/S329_RESULTS_2026-12-24.md) §7, HANDOVER 14 |
 | A6 | Rebalance check day if a holiday is announced late, for months after December | After the launch | D4 |
 | A7 | Delete or keep: `owner_cleanup`, the 16 research scripts nothing runs, app-pack versions older than 30 days on R2 | Keep, keep, keep 30 days | PENDING_DELETIONS |
 | A10 | The saved ranking's price fingerprint is rounded (float32). Exact would stop every older saved table matching once | Leave | S264 C05-029 |
@@ -29,7 +29,7 @@ issues; every scheduled task; and the newest messages of 24 other sessions. **No
 
 | A23 | Is a public page of ranks, a model book and buy and sell lists allowed without a SEBI registration, and with prices under 30 days old? SEBI's circular of 8 May 2026 sets a 30-day lag for price data used in education; nothing here has checked it | Ask someone qualified before the 1 January launch. The disclaimer is built (S328, on every page and in the README; "education" left out of both, as that word brings the 30 days in) | Found 24 Dec while reading about Kite CLI |
 | ~~A24~~ | ~~A practice book that sells later, skips the most traded 20% and scores on 3, 6 and 9 months~~: **yes, from 1 January 2027**, with a Screener filter for the same rules (user, 24 Dec) | S329, in the January batch | S327 §9-10 |
-| A25 | Seven additions to the Backtest page that would decide rules (was each sale right, two rule sets side by side, five review days, rolling returns, fair sizes, neighbours and luck, selling on trigger) | **Yes** (user, 24 Dec: "You are free to upgrade our backtest page, add small explanations also so reader can understand output"). 1 to 4 first, in the January batch | S329, [gap table](archive/S329_BACKTEST_GAPS_2026-12-24.md) |
+| A25 | Seven additions to the Backtest page that would decide rules (was each sale right, two rule sets side by side, five review days, rolling returns, fair sizes, neighbours and luck, selling on trigger) | **Yes** (user, 24 Dec: "You are free to upgrade our backtest page, add small explanations also so reader can understand output"). 1 to 4 are built, in the January batch, and wait for the user to see the preview; 5 to 7 were run offline (25 Dec) and are not on the page | S329, [gap table](archive/S329_BACKTEST_GAPS_2026-12-24.md) |
 | A26 | One night in about 30 the price sync re-reads ten years of weekly prices and stores the whole week's volume on the week's last session until the next sync; on 24 Dec the Screener's "Volume spike" read 401 of 750 until 20:24 UTC (59 after). Prices are right; volumes and Portfolio's liquidity are not for that night | **Built 24 Dec, in the January batch:** the stored daily volumes stay on that night. To do: read "Volume spike" the morning after the next re-read (about 23 Jan) | S329, `docs/DATA_FINDINGS.md` F74 |
 
 **Needs the user to do something**
@@ -81,7 +81,7 @@ The January PR is built on its branch (D11). Done: the holidays, `.in` files, re
 | E1 | 2 Feb | Backtest speed (11-12 s live) | S220 |
 | E2 | 2 Feb | First freeze of the two rule-search practice books | S292 |
 | E3 | March 2027 | The six-monthly reset; the Nifty 1000 review against our ledger | S111, S196 |
-| E4 | June 2027 | Decide the later selling rule | S317 |
+| E4 | June 2027 (March suggested, A3) | Decide the later selling rule | S317, S329 |
 | E5 | Dec 2027 | Review all practice books after 12 months | S144, S160 |
 | E6 | after 5 Jan | The daily sync's own 23:00 start can fall while the 22:35 price sync runs: the list is about 10 minutes later, no harm. Look at the schedule once the outside clock has a week | S278, S307 |
 

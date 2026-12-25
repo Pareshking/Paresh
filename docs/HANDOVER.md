@@ -106,7 +106,7 @@ archived handover, same number.
 
 - **14. The live selling rule (S317).** Sell a holding below its 200-day average or past rank 90 (today 50-day, rank 40): about 2 points a year on 2010-2026,
   half the turnover, t about 2. The shadow book "Loose exits" records it from December. It moves the record and the book, so it needs a yes and a
-  start month. The seven SSRN papers and 34 more rule sets (S320) changed nothing in this. Suggested: not for the launch; read it on Portfolio each month and decide after six finished months (June 2027).
+  start month. The seven SSRN papers and 34 more rule sets (S320) changed nothing in this. The full backtest and three reviewers (25 Dec, [S329](archive/S329_RESULTS_2026-12-24.md)) agree on the 200-day average; rank 90 alone adds nothing. Suggested: not for the launch; decide at the March 2027 reset, as six months of record (June) cannot show a gap this small. Until the owner says so, June stands.
 - **D4 for later months** (after the launch): this year is settled, "Keep 30 Dec, this year" (`rebalance_calendar.PLANNED_SIGNALS`).
 - **S264:** C05-029, the float32 fingerprint; `owner_cleanup`, keep or retire (`docs/PENDING_DELETIONS.md`). **Approved and built 24 Dec, to
   merge after the freeze with S324** (`claude/amazing-hopper-kwcpmz`): C02-026, refuse a changed row inside the frozen index history; S295's size and sum
