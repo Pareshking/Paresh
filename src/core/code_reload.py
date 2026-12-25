@@ -98,6 +98,9 @@ def mark_loaded(modules: dict | None = None) -> None:
     see a module on the NEXT run, after a pull may already have changed its
     file -- and record the new file as if it were the loaded one (the toy
     app that tested this reported "OLD MENU" forever).
+
+    Then app.py itself: a run of an app.py older than the file on disk is
+    started again on the new one (rerun_if_main_script_is_old).
     """
     mods = sys.modules if modules is None else modules
     with _LOCK:
@@ -107,6 +110,58 @@ def mark_loaded(modules: dict | None = None) -> None:
                 now = _stamp(path) if path else None
                 if now is not None:
                     _SEEN.setdefault(path, now)
+    if modules is None:
+        rerun_if_main_script_is_old()
+
+
+# app.py's stamp when Streamlit's compiled copy of it was last thrown away. On `sys`: it must outlive this module.
+_MAIN_NAME = "_paresh_main_script_stamp"
+
+
+def _main_script_code():
+    """The compiled app.py this run is executing: the outermost module-level code below Streamlit's own frames."""
+    frame, found = sys._getframe(1), None
+    while frame is not None:
+        code = frame.f_code
+        if code.co_name == "<module>" and os.path.basename(code.co_filename) == "app.py":
+            found = code
+        frame = frame.f_back
+    return found
+
+
+def main_script_is_old() -> bool:
+    """True when this run executes an app.py that is no longer the one on disk; Streamlit's copy is then the new one.
+
+    Streamlit compiles app.py once and drops that copy only when its file watcher fires or the last open tab closes. On
+    Streamlit Cloud a pull with a tab open somewhere did neither: the pull of #890 (25 Dec 2026) ran the new src/ under
+    the old app.py, which did not add the column the new pages read, and every page with a ranking failed. Never raises:
+    a Streamlit whose copy cannot be reached is left as it is."""
+    try:
+        from streamlit.runtime import get_instance
+
+        running = _main_script_code()
+        if running is None:
+            return False
+        path = os.path.abspath(running.co_filename)
+        now = _stamp(path)
+        if now is None:
+            return False
+        cache = get_instance()._script_cache
+        if getattr(sys, _MAIN_NAME, None) != now:
+            cache.clear()
+            cache.get_bytecode(path)            # compiled from disk; a file still being written raises, and the next run looks again
+            setattr(sys, _MAIN_NAME, now)
+        return bool(cache.get_bytecode(path) != running)
+    except Exception:  # noqa: BLE001 - never let the check take a page down
+        return False
+
+
+def rerun_if_main_script_is_old() -> None:
+    """Start this run again when it began on an older app.py. The new run takes the new copy, so this happens once."""
+    if main_script_is_old():
+        import streamlit as st
+
+        st.rerun()
 
 
 def reload_if_changed(modules: dict | None = None) -> list[str]:
@@ -151,7 +206,11 @@ def guard_streamlit_evictions() -> bool:
     app.py's imports, 48 tracebacks in the owner's log of 24-26 Nov 2026, the
     last at the 26 Nov 05:05 UTC pull. Holding the same lock makes the drop wait
     until the importing session has finished. Returns True once patched.
+
+    app.py calls this first on every run, so an old app.py that fails in its
+    imports, before mark_loaded, is caught here on the next run.
     """
+    rerun_if_main_script_is_old()
     try:
         from streamlit.watcher.local_sources_watcher import LocalSourcesWatcher
     except Exception:  # noqa: BLE001 - another Streamlit: leave it as it is
