@@ -80,6 +80,9 @@ export const ALLOW = [
   { where: /\/backtest/, re: /^A year, compounded, from \d{1,2} \w+ 20\d\d to \d{1,2} \w+ 20\d\d\.$/, todo: 'S329',
     why: 'rule shown: the stored test of other review days; its note says "Worked out once a week (run of <date>)" further on. '
       + 'From a month\u2019s first session until the next weekly run it ends a month before the page\u2019s own footer' },
+  { where: /\/(\?|$)/, re: /\w{3} 20\d\d to \w{3} 20\d\d stay as recorded against the Nifty 500/, todo: 'S329',
+    why: 'not a figure: which months of the record are frozen; the last is the month before the session\u2019s, and a year is written once '
+      + 'the span crosses one (rehearsal of 25 Dec 2026, on 1 Feb 2027\u2019s closes: "Jan 2026 to Jan 2027")' },
   { where: /\/(portfolio|track-record)/, re: /were worked out from the rules on \d{1,2} \w+ 20\d\d/, todo: 'S164',
     why: 'not a figure: which months of the record were replayed and which recorded live (/track-record, the old ' +
       'address, draws the Portfolio page)' },

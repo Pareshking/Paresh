@@ -322,6 +322,17 @@ def test_the_rule_to_december_2026_is_a_rules_name_not_a_data_end_from_january()
 
 
 @needs_node
+def test_the_dashboards_frozen_span_across_a_year_is_not_a_data_end():
+    """Rehearsal of 25 Dec 2026, on 1 Feb 2027's closes: the span names the last frozen month, a month behind the session. The
+    same span under other words is still a finding."""
+    def feb(line):
+        return {"url": "http://x/", "raw": "Prices · closes of 1 Feb\n" + line + "\nData to 1 Feb 2027 · NSE"}
+    frozen, other = _judge([feb("Jan 2026 to Jan 2027 stay as recorded against the Nifty 500."), feb("Prices from Jan 2026 to Jan 2027.")])
+    assert frozen["findings"] == []
+    assert [f["shown"] for f in other["findings"]] == ["to Jan 2027"]
+
+
+@needs_node
 def test_the_guides_window_rule_period_is_not_a_data_end_from_january():
     """Rehearsal 1, 2 Jan 2027: the Guide's "the track record's months to December 2026 were ranked that way" names a
     rule period (S211), and once December is behind the session the audit read it as a figure ending early. Only that
