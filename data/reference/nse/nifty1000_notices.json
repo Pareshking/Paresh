@@ -375,6 +375,28 @@
       "mentions": false,
       "included": [],
       "excluded": []
+    },
+    {
+      "issued": "2026-12-24",
+      "notice": "ind_prs24122026.pdf",
+      "title": "Changes in Nifty Fixed Income indices w.e.f. December 30, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs24122026.pdf",
+      "sha256": "1510ec90191639bb7c2b2a044c2d54605d689120c717b9a64311a3eb18a86ec3",
+      "effective": "2026-12-30",
+      "mentions": false,
+      "included": [],
+      "excluded": []
+    },
+    {
+      "issued": "2026-12-24",
+      "notice": "ind_prs24122026_1.pdf",
+      "title": "Inclusions in Nifty IPO index w.e.f. December 30, 2026",
+      "url": "https://www.niftyindices.com/Press_Release/ind_prs24122026_1.pdf",
+      "sha256": "94f5b92b42032b0b775001ebd31d544312ed5866580ab99d13d719f2943abbee",
+      "effective": "2026-12-30",
+      "mentions": false,
+      "included": [],
+      "excluded": []
     }
   ],
   "parser": 3
