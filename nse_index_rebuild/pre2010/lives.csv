@@ -132,7 +132,7 @@ BRFL,Bombay Rayon Fashions Ltd.,BRFL,2005-12-05,2009-12-31,1008,2007-04-04/,0,0,
 BRITANNIA,Britannia Industries Ltd.,BRITANNIA,1997-08-01,2009-12-31,3098,1998-08-01/,1,0,5,trading at the end of 2009,
 BSL,BSL Ltd.,BSL,1997-08-01,2009-12-31,2811,2002-09-19/2006-03-02,0,0,10,trading at the end of 2009,
 BURRWELCOM,Burroughs Wellcome (India) Ltd.,BURRWELCOM,1997-08-01,2003-03-31,1414,1998-08-01/2003-04-01,0,0,5,withdrawn by NSE,
-CABOTINDIA,Cabot India Ltd.,CABOTINDIA,1997-08-01,2002-04-12,1039,1998-08-01/2002-07-09,0,0,88,open,88 days in the index with no trade; ending not explained
+CABOTINDIA,Cabot India Ltd.,CABOTINDIA,1997-08-01,2002-04-12,1039,1998-08-01/2002-07-09,0,0,88,delisted,88 days in the index with no trade
 CADBURY,Cadbury India Ltd.,CADBURY,1997-08-01,2002-12-09,1337,1998-08-01/2002-09-19,1,0,5,delisted,
 CAIRN,Cairn India Ltd.,CAIRN,2007-01-09,2009-12-31,733,2009-01-12/,0,0,5,trading at the end of 2009,
 CANBK,Canara Bank,CANBK,2002-12-23,2009-12-31,1753,2003-06-17/,0,0,5,trading at the end of 2009,
@@ -339,7 +339,7 @@ HINVDIR,HSBC InvestDirect (India) Ltd.,INVSTSMART HINVDIR,2005-07-27,2009-12-31,
 HITECDRIL,Hitech Drilling Services India Ltd.,HITECDRIL,1997-08-01,2002-05-06,1182,1998-08-01/2002-04-23,0,0,5,open,ending not explained
 HMT,HMT Ltd.,HMT,1997-08-01,2009-12-31,3082,2002-10-11/,0,0,5,trading at the end of 2009,
 HOCL,Hindustan Organic Chemicals Ltd.,HOCL,1997-08-01,2009-12-31,3100,1998-08-01/2005-09-26,0,0,5,trading at the end of 2009,
-HOGANAS,Hoganas India Ltd.- Sus,HOGANAS,1997-08-01,2002-05-20,1025,1998-08-01/2002-05-21,1,0,8,suspended,
+HOGANAS,Hoganas India Ltd.- Sus,HOGANAS,1997-08-01,2002-05-20,1025,1998-08-01/2002-05-21,1,0,8,delisted,
 HONAUT,Honeywell Automation India Ltd.,TATAHONEY HONAUT,1997-08-01,2009-12-31,3030,1998-08-01/,0,0,8,trading at the end of 2009,
 HONDAPOWER,Honda SIEL Power Products Ltd.,SHRMHONDA HONDAPOWER,1997-08-01,2009-12-31,2910,1998-08-01/2009-10-22,0,0,12,trading at the end of 2009,
 HOTELEELA,Hotel Leela Venture Ltd.,HOTELEELA,1997-08-01,2009-12-31,3100,1998-08-01/,1,0,5,trading at the end of 2009,
@@ -382,7 +382,7 @@ INDSWFTLAB,Ind-Swift Laboratories Ltd.,INDSWFTLAB,1997-08-01,2009-12-31,2963,200
 INDUSINDBK,IndusInd Bank Ltd.,INDUSINDBK,1998-01-29,2009-12-31,2981,1999-12-08/,0,0,5,trading at the end of 2009,
 INDYESTUF,IDI Ltd.,INDYESTUF,1997-08-01,2000-12-19,732,1998-08-01/2001-04-25,0,0,127,withdrawn by NSE,127 days in the index with no trade
 INEABS,Styrolution ABS (India) Ltd.,ABSIND LANABS INEABS,1997-08-01,2009-12-31,3058,1998-08-01/2009-03-27,0,0,6,trading at the end of 2009,
-INFARINDIA,Infar (India) Ltd.,INFARINDIA,1999-08-25,2002-10-08,657,2002-03-29/2002-10-11,0,0,16,open,ending not explained
+INFARINDIA,Infar (India) Ltd.,INFARINDIA,1999-08-25,2002-10-08,657,2002-03-29/2002-10-11,0,0,16,delisted,
 INFY,Infosys Ltd.,INFOSYSTCH,1997-08-01,2009-12-31,3100,1998-08-01/,5,0,5,trading at the end of 2009,
 INGERRAND,Ingersoll Rand (India) Ltd.,INGERRAND,1997-08-01,2009-12-31,3099,1998-08-01/,0,0,5,trading at the end of 2009,
 INGVYSYABK,ING Vysya Bank Ltd.,VYSYABANK INGVYSYABK,1997-08-01,2009-12-31,3100,1999-02-03/,1,0,5,trading at the end of 2009,
@@ -536,7 +536,7 @@ MPHASIS,MphasiS Ltd.,BFLSOFTWAR MPHASISBFL MPHASIS,1997-08-01,2009-12-31,3100,20
 MRF,MRF Ltd.,MRF,1997-08-01,2009-12-31,3050,1998-08-01/,0,0,5,trading at the end of 2009,
 MRO-TEK,MRO-TEK Ltd.,MRO-TEK,2000-11-03,2009-12-31,2286,2002-09-19/2009-10-22,0,0,5,trading at the end of 2009,
 MRPL,Mangalore Refinery & Petrochemicals Ltd.,MRPL,1997-08-01,2009-12-31,3100,1999-05-26/,0,0,5,trading at the end of 2009,
-MTAL,Panasonic AVC Networks India Co. Ltd.,MTAL PAVCI,1997-08-01,2007-12-06,2429,2002-09-19/2002-11-11,0,1,3,open,ending not explained
+MTAL,Panasonic AVC Networks India Co. Ltd.,MTAL PAVCI,1997-08-01,2007-12-06,2429,2002-09-19/2002-11-11,0,1,3,delisted,
 MTNL,Mahanagar Telephone Nigam Ltd.,MTNL,1997-08-01,2009-12-31,3100,1998-08-01/,0,0,5,trading at the end of 2009,
 MUKAND,Mukand Ltd.- Old,MUKAND,1997-08-01,2004-01-01,1550,1998-08-01/2004-01-02,0,0,7,"restructured, went on as MUKANDLTD",
 MUKTAARTS,Mukta Arts Ltd,MUKTAARTS,2000-09-13,2009-12-31,2320,2001-12-07/,0,0,5,trading at the end of 2009,
@@ -589,7 +589,7 @@ ORIENTPPR,Orient Paper & Industries Ltd.,ORIENTPPR,1997-08-01,2009-12-31,2940,19
 ORKAY,Orkay Industries Ltd.,ORKAY,1997-08-01,1998-05-12,187,1998-08-01/1999-02-03,0,0,186,open,186 days in the index with no trade; ending not explained
 OSWALAGRO,Oswal Agro Mills Ltd.,OSWALAGRO,1997-08-01,2001-08-31,1021,1998-08-01/2002-03-29,0,0,210,suspended,210 days in the index with no trade
 OSWALGREEN,Oswal Chemicals & Fertilizers Ltd.,BINDALAGRO,1997-08-01,2009-12-31,3050,1998-08-01/2004-03-15 2007-09-24/,0,1,64,trading at the end of 2009,64 days in the index with no trade
-OTIS,OTIS Elevator Company (India) Ltd.,OTIS,1997-08-01,2003-05-22,1281,1998-08-01/2003-05-02,0,0,12,delisted,ending from a weak source
+OTIS,OTIS Elevator Company (India) Ltd.,OTIS,1997-08-01,2003-05-22,1281,1998-08-01/2003-05-02,0,0,12,delisted,
 OUDHSUG,Oudh Sugar Mills Ltd.,OUDHSUG,1997-08-01,2009-12-31,2696,1998-08-01/2002-04-23,1,0,19,trading at the end of 2009,
 PADMINPOLY,Padmini Technologies Ltd.,PADMINPOLY,1997-08-01,2003-01-20,1367,2001-06-20/2003-01-21,0,0,4,withdrawn by NSE,
 PANACEABIO,Panacea Biotec Ltd.,PANACEABIO,1997-08-01,2009-12-31,2882,2000-12-20/,1,0,5,trading at the end of 2009,
@@ -894,7 +894,7 @@ WSTCSTPAPR,West Coast Paper Mills Ltd.,WSTCSTPAPR,1997-08-01,2009-12-31,2919,200
 WWIL,Siti Cable Network Ltd.,WWIL,2007-01-10,2009-12-31,732,2008-02-15/2009-03-27,0,0,5,trading at the end of 2009,
 WYETH,Wyeth Ltd.,WYETHLEDE WYETH,1998-07-09,2009-12-31,2865,1998-08-01/,0,0,5,trading at the end of 2009,
 YESBANK,Yes Bank Ltd.,YESBANK,2005-07-12,2009-12-31,1106,2009-10-22/,0,0,5,trading at the end of 2009,
-YOKOGAWA,Yokogawa Ltd.,YOKOGAWA,1997-08-01,2007-04-30,2385,1998-08-01/2004-12-10,0,0,11,delisted,ending from a weak source
+YOKOGAWA,Yokogawa Ltd.,YOKOGAWA,1997-08-01,2007-04-30,2385,1998-08-01/2004-12-10,0,0,11,delisted,
 ZANDUPHARM,Zandu Realty Ltd.,ZANDUPHARM,1997-08-01,2009-12-31,2987,1998-08-01/2009-12-22,4,0,8,trading at the end of 2009,
 ZEEL,Zee Entertainment Enterprises Ltd.,ZEETELE ZEEL,1997-08-01,2009-12-31,3100,1998-08-01/,3,0,5,trading at the end of 2009,
 ZEENEWS,Zee Media Corporation Ltd.,ZEENEWS,2007-01-10,2009-12-31,732,2008-02-29/,0,0,5,trading at the end of 2009,
