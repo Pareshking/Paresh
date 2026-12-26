@@ -150,10 +150,12 @@ sessions that hold them: **archiving a session loses its tasks**, and this table
 | 7 Jan 09:40 | Work that waited for the freeze: S209, S319, E6, S188 (h), J6, and the user's open answers asked once (audit) | `trig_01K4cjT1s2XzFYRnn5rkdTcc` |
 | 8 Jan 10:13 | S252, S307: how often prices were on time on the outside clock (lead) | `trig_014x5LSTpF3jndKvsR5QccGm` |
 | 11 Jan 09:40 | S330: build it, with the user's yes before the merge (audit) | `trig_01Bi4EbbrLjn7u1V1bzEiqVt` |
+| 15 Jan 10:20 | GitHub minutes, 1-14 January, against the estimate in PENDING_ALL F10 (audit) | `trig_015gj8JofxhqoxVY4vCgtRsX` |
 | 21 Jan 09:40 | Ready for the 28 Jan signal, the first with no start by hand (audit) | `trig_013HdUn1B1LWDPQz8ECMUcrz` |
 | 25 Jan 09:20 | A26: "Volume spike" after the monthly re-read (audit) | `trig_01FMtB6LY8t2Bef7a28vUeAW` |
 | 29 Jan 08:20 | February's list live before the 15:30 fill (audit) | `trig_01H8iC29hFTCvQgawEehFZkb` |
 | 30 Jan 09:20 | February's book bought; the month-end breadth reading (G1) (audit) | `trig_01KXQbdPYPpXMjUDcoHEj4nB` |
+| 1 Feb 10:40 | All of January's GitHub minutes against the estimate (user, 26 Dec: "compare it with real January usage") (audit) | `trig_01Rfcv9WpABK5Pc1dGRBWzPv` |
 | 2 Feb 11:07 | S220: Backtest speed | `trig_011qUT53QeKWiBRVMtbdRUT3` |
 | 2 Feb 11:37 | S292: the first freeze of the B and E shadow books (may not have run by then: the check of the 5th reads it too) | `trig_01B69zmKKU8HjuZ1ZwxVj3jD` |
 | 8 Feb 10:10 | S171: a one-off in TMPV's or TMCV's Dec 2025 quarter? (audit) | `trig_01ByFrgYJqAmcRP3XivXSq9J` |
