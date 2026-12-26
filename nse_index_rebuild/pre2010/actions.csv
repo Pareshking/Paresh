@@ -476,8 +476,9 @@ date,ticker,factor,action,source,note
 2008-02-01,ORIENTPPR,0.1,split Rs 10 to 1,the site's audited long file; Arihant; NSE; trendlyne action tables,
 2008-02-08,GVKPIL,0.1,split Rs 10 to 1,the site's audited long file; NSE; trendlyne action tables,
 2008-02-13,PHOENIXLTD,0.2,split Rs 10 to 2,the site's audited long file; NSE; trendlyne action tables,
+2008-02-15,NICOLASPIR,0.8839,"demerger: 1 new : 10 held, PIRLIFE",https://www.oneindia.com/2008/01/22/nicholas-piramal-demerges-its-research-unit-1201004072.html,
 2008-02-21,GBN,0.2,split Rs 10 to 2,the site's audited long file; NSE; trendlyne action tables,
-2008-02-22,INDHOTEL,0.927,rights 1:5 at Rs 70,NSE and Trendlyne action tables,
+2008-02-21,INDHOTEL,0.9214,rights 1:5 at Rs 70,"NSE's list of corporate actions, ex-date",
 2008-02-29,SIEMENS,0.5,bonus 1:1,the site's audited long file; Arihant; NSE; trendlyne action tables,
 2008-03-12,GODREJCP,0.9862,rights 1:7 at Rs 123,the site's audited long file; NSE; trendlyne action tables,
 2008-03-19,STCINDIA,0.5,bonus 1:1,the site's audited long file; Arihant; NSE; trendlyne action tables,
@@ -486,6 +487,7 @@ date,ticker,factor,action,source,note
 2008-04-10,RENUKA,0.1,split Rs 10 to 1,the site's audited long file; NSE; trendlyne action tables,
 2008-04-16,CONCOR,0.5,bonus 1:1,the site's audited long file; NSE; trendlyne action tables,
 2008-04-24,CENTURYPLY,0.1,split Rs 10 to 1,the site's audited long file; NSE; trendlyne action tables,
+2008-04-24,SKUMARSYNF,0.9794,"demerger: 1 new : 5 held, BRANDHOUSE",https://www.oneindia.com/2008/03/24/sknl-sets-may-2-as-record-date-for-demerged-retail-biz-1206367386.html,
 2008-05-21,LGBROS,0.7966,scheme of arrangement,NSE's corporate-action list,price of the day
 2008-05-21,NMDC,0.3333,bonus 2:1,the site's audited long file; NSE; trendlyne action tables,
 2008-05-26,BAJAJ-AUTO,0.2879,demerger of Bajaj Holdings into three companies; the new Bajaj Auto starts trading,"NSE's corporate-action list (Bajaj Holdings, ex 14 Mar 2008)",price of the day
@@ -516,7 +518,8 @@ date,ticker,factor,action,source,note
 2008-11-05,MACMILLAN,0.571,taken out in the site's long file,the site's audited long file,
 2008-11-25,REIAGROLTD,0.5060,demerger of REI Six Ten Retail; not dealt in for 67 days before,"REI Agro notice to the London exchange, Jan 2008 (scheme); REI Six Ten Retail first traded 27 Apr 2009",price of the day
 2008-12-03,KOTHARIPRO,0.7322,scheme of arrangement,NSE's corporate-action list,price of the day
-2008-12-23,THOMASCOOK,0.9336,rights 35:100 at Rs 35,Trendlyne action table,
+2008-12-19,THOMASCOOK,0.9274,rights 35:100 at Rs 35.50,"NSE's list of corporate actions, ex-date",
+2008-12-29,CADILAHC,0.9474,"demerger: 4 new : 15 held, ZYDUSWELL",https://www.domain-b.com/companies/companies_c/Cadila_Healthcare/20080705_cadila_healthcare.html,
 2009-02-05,REIAGROLTD,0.1,split Rs 10 to 1,the site's audited long file; NSE action tables,
 2009-03-18,ALOKTEXT,0.9074,rights 83:40 at Rs 11,the site's audited long file; NSE action tables,
 2009-03-23,PDUMJEPULP,0.2,split Rs 10 to 2,NSE's corporate-action list; Arihant action table,
@@ -525,6 +528,7 @@ date,ticker,factor,action,source,note
 2009-05-14,SUNDRMBRAK,0.98,rights 9:20 at Rs 122,NSE's corporate-action list,
 2009-06-16,TCS,0.5,bonus 1:1,the site's audited long file; Arihant; NSE action tables,
 2009-06-18,D-LINK,0.7445,taken out in the site's long file,the site's audited long file,
+2009-06-19,WELSPUNIND,0.9316,"demerger: 10 WGBL + 5 WINV : 100 held, WELGLOB + WELINV",https://www.oneindia.com/2008/09/16/welspun-group-announced-demerger-of-divisions-1221552418.html,
 2009-07-24,BHARTIARTL,0.5,taken out in the site's long file,the site's audited long file,
 2009-07-30,DIVISLAB,0.5,bonus 1:1,the site's audited long file; NSE action tables,
 2009-09-08,NAVNETPUBL,0.4,bonus 3:2,the site's audited long file; Arihant; NSE action tables,
