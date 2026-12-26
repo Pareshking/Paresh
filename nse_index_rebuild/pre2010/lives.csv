@@ -259,7 +259,7 @@ GAIL,GAIL (India) Ltd.,GAIL,1997-08-01,2009-12-31,3099,1998-08-01/,1,0,5,trading
 GAMMONIND,Gammon India Ltd.,GAMMONIND,1997-10-14,2009-12-31,2783,2002-09-19/,3,1,5,trading at the end of 2009,
 GANESHBENZ,Ganesh Benzoplast Ltd.,GANESHBENZ,1997-08-01,2002-04-19,1168,1998-08-01/2002-04-23,0,0,5,withdrawn by NSE,
 GARDENSILK,Garden Silk Mills Ltd.,GARDENSILK,1997-08-01,2009-12-31,3095,1998-08-01/,3,0,5,trading at the end of 2009,
-GARWALLROP,Garware-Wall Ropes Ltd.,GARWALLROP,1997-08-01,2009-12-31,1911,1998-08-01/2002-09-19,3,1,7,trading at the end of 2009,
+GARWALLROP,Garware-Wall Ropes Ltd.,GARWALLROP,1997-08-01,2009-12-31,1911,1998-08-01/2002-09-19,4,1,7,trading at the end of 2009,
 GARWARPOLY,Garware Polyester Ltd.,GARWARPOLY,1997-08-01,2001-11-02,1044,1998-08-01/2001-12-07,0,0,35,withdrawn by NSE,35 days in the index with no trade
 GDL,Gateway Distriparks Ltd.,GDL,2005-03-31,2009-12-31,1179,2005-09-26/,1,0,5,trading at the end of 2009,
 GEOJITFSL,Geojit BNP Paribas Financial Services Ltd.,GEOJIT GEOJITBNPP,2005-07-01,2009-12-31,1113,2007-04-04/,1,0,5,trading at the end of 2009,
@@ -439,7 +439,7 @@ JSWSTEEL,JSW Steel Ltd.,JINDVIJSTL JSWSTL JSWSTEEL,1997-08-01,2009-12-31,2704,20
 JUBLPHARMA,Jubilant Life Sciences Ltd.,VAMORGANIC JUBILANT,1997-08-01,2009-12-31,3076,2002-04-23/2002-09-19 2003-09-09/,3,0,5,trading at the end of 2009,
 JYOTISTRUC,Jyoti Structures Ltd.,JYOTISTRUC,1997-08-01,2009-12-31,3011,1998-08-01/,2,0,6,trading at the end of 2009,
 KAJARIACER,Kajaria Ceramics Ltd.,KAJARIACER,1997-08-01,2009-12-31,3074,1998-08-01/,1,0,6,trading at the end of 2009,
-KAKATCEM,Kakatiya Cement Sugar & Industries Ltd.,KAKATCEM,1997-08-01,2009-12-31,3076,2002-10-11/2007-09-24,2,0,5,trading at the end of 2009,
+KAKATCEM,Kakatiya Cement Sugar & Industries Ltd.,KAKATCEM,1997-08-01,2009-12-31,3076,2002-10-11/2007-09-24,3,0,5,trading at the end of 2009,
 KALECONSUL,Accelya Kale Solutions Ltd.,KALECONSUL,1999-12-01,2009-12-31,2517,2001-04-25/2008-09-10,0,0,5,trading at the end of 2009,
 KALYANISTL,Kalyani Steels Ltd.,KALYANISTL KALSTEELS,1997-08-01,2009-12-31,1341,1998-08-01/2001-12-07,0,1,35,trading at the end of 2009,35 days in the index with no trade
 KANSAINER,Kansai Nerolac Paints Ltd.,GOODLASNER KANSAINER,1997-08-01,2009-12-31,3074,1998-08-01/,1,0,6,trading at the end of 2009,
@@ -507,7 +507,7 @@ MARICO,Marico Ltd.,MARICOIND MARICO,1997-08-01,2009-12-31,3060,1998-08-01/,3,0,6
 MARUTI,Maruti Suzuki India Ltd.,MARUTI,2003-07-09,2009-12-31,1617,2004-03-01/,0,0,5,trading at the end of 2009,
 MASTEK,Mastek Ltd.,MASTEK,1997-08-01,2009-12-31,3093,1998-08-01/,3,0,5,trading at the end of 2009,
 MATRIXLABS,Matrix Laboratories Ltd.,MATRIXLABS,2004-06-22,2009-08-13,1282,2004-12-10/2009-08-14,1,0,5,delisted,
-MCDOWELL,McDowell & Co. Ltd. (Old),MCDOWELL,1997-08-01,2001-06-19,971,1998-08-01/2001-06-20,0,0,5,"merged, went on as MCDOWELL-N",
+MCDOWELL,McDowell & Co. Ltd. (Old),MCDOWELL,1997-08-01,2001-06-19,971,1998-08-01/2001-06-20,1,0,5,"merged, went on as MCDOWELL-N",
 MCLEODRUSS,McLeod Russel India Ltd.,MCLEODRUSS,2005-07-29,2009-12-31,1094,2007-04-04/,0,0,5,trading at the end of 2009,
 MELSTAR,Melstar Information Technologies Ltd.,MELSTAR,2000-03-09,2009-12-31,2436,2002-09-19/2007-04-04,0,0,5,trading at the end of 2009,
 MERCATOR,Mercator Ltd.,MLL,2005-06-20,2009-12-31,1122,2006-03-02/,1,0,5,trading at the end of 2009,
@@ -587,7 +587,7 @@ ORIENTINFO,Orient Information Technologies Ltd.,ORIENTINFO,1999-06-09,2008-12-19
 ORIENTPPR,Orient Paper & Industries Ltd.,ORIENTPPR,1997-08-01,2009-12-31,2940,1998-08-01/,2,0,17,trading at the end of 2009,
 ORKAY,Orkay Industries Ltd.,ORKAY,1997-08-01,1998-05-12,187,1998-08-01/1999-02-03,0,0,186,wound up,186 days in the index with no trade
 OSWALAGRO,Oswal Agro Mills Ltd.,OSWALAGRO,1997-08-01,2001-08-31,1021,1998-08-01/2002-03-29,1,0,210,suspended,210 days in the index with no trade
-OSWALGREEN,Oswal Chemicals & Fertilizers Ltd.,BINDALAGRO,1997-08-01,2009-12-31,3050,1998-08-01/2004-03-15 2007-09-24/,0,1,64,trading at the end of 2009,64 days in the index with no trade
+OSWALGREEN,Oswal Chemicals & Fertilizers Ltd.,BINDALAGRO,1997-08-01,2009-12-31,3050,1998-08-01/2004-03-15 2007-09-24/,1,1,64,trading at the end of 2009,64 days in the index with no trade
 OTIS,OTIS Elevator Company (India) Ltd.,OTIS,1997-08-01,2003-05-22,1281,1998-08-01/2003-05-02,0,0,12,delisted,
 OUDHSUG,Oudh Sugar Mills Ltd.,OUDHSUG,1997-08-01,2009-12-31,2696,1998-08-01/2002-04-23,4,0,19,trading at the end of 2009,
 PADMINPOLY,Padmini Technologies Ltd.,PADMINPOLY,1997-08-01,2003-01-20,1367,2001-06-20/2003-01-21,0,0,4,withdrawn by NSE,
