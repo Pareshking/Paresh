@@ -140,7 +140,9 @@ sessions that hold them: **archiving a session loses its tasks**, and this table
 | 31 Dec 23:15 | Lead check, as on 30 Dec | `trig_013C7zbcvk11iSRAQtggEDUr` |
 | 1 Jan 08:20 | The live site on launch morning: the three systems, Combined gone, Best mix started, disclaimer, no error text (audit) | `trig_014mq4DjytdpZcAVxZ6V9boq` |
 | 2 Jan 08:20 | The first January night: S330 (did NSE's list move the 750's book), S324's first NSE closes, year labels, S319 (audit) | `trig_0178UGc48AGAG2oTHLhps9rt` |
+| 2 Jan 12:20 | S326: all ~1,557 stocks at one a second from GitHub, by re-running #886's job (user, 26 Dec: "schedule both full tests"); it asks for nothing before 2 Jan or within three hours of another Screener job (audit) | `trig_01SFeysbTvgwQZhjV5sEMbLS` |
 | 3 Jan 09:43 | Practice books: December, the first month of the five that began with it. Not 2 Jan: December's first scheduled freeze run started at 20:50 IST on the 2nd (lead) | `trig_01VkbjLtSj5n5MJknR5MUaiC` |
+| 3 Jan 12:20 | S326: the second full test, as on 2 Jan; both passed, the nightly pace changes after the freeze, watched for five nights (audit) | `trig_01SFvwhh9G3sq3VeYnebAV7c` |
 | 4 Jan 09:20 | PENDING_ALL D2-D5: recovery audit, filled holes, `momentum_health`, history import (audit) | `trig_01ASXyNmJSV6e4R1qtKFDhfH` |
 | 4 Jan 11:13 | January: the sector switch; S227's rename (done 6 Dec) held through the new list (lead) | `trig_012ZMSZqoHeHrMubAN82ZnQf` |
 | **5th of every month, 18:47** | Last month frozen in every live and practice record; the monthly jobs; the next signal's morning check set. January: the whole 1-5 Jan freeze read (D1). February: the first month on the new selling rule, and the Budget's tax rates against `after_tax.py`. October: the 29 Oct 2027 fill is a Muhurat-only session, the user decides. December: NSE's 2028 holidays (audit) | `trig_01Az1WEjrQajDAYheJ7hPred` |
