@@ -272,7 +272,7 @@ date,ticker,prev_close,close,move,status,factor,action,source
 2004-08-25,SONASTEER,186.5,38.85,0.208,action,0.2,split 10:2 ex 2004-08-24,Trendlyne action table
 2004-08-31,TUBEINVEST,281.5,143.5,0.51,action,0.5,"bonus 1:1, ex 2004-08-31",Arihant action table (Cholamandalam Financial Holdings Ltd)
 2004-10-05,AMTEKAUTO,685.4,149.75,0.218,action,0.2,split 10:2 ex 2004-10-05,Trendlyne and Arihant action tables
-2004-10-14,SOFTSOLINT,166.5,48.65,0.292,real,,,"Business Standard 15 Oct 2004 ""SSI touches nadir on delisting plan"": trading to stop from 21 Oct while it is restructured. What holders were given in the demerger was not checked"
+2004-10-14,SOFTSOLINT,166.5,48.65,0.292,action,0.2922,"demerger into Scandent Solutions, one share for one",SSI annual report 2003-04 (https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2004/PVP_VENTURES_LTD-517556-MARCH-2004.PDF): one Scandent share for each; CIOL 10 Mar 2005 (https://www.ciol.com/scandent-solutions-listed-bse-nse/): record date 20 Oct 2004
 2004-10-21,ZANDUPHARM,3897.85,2532.95,0.65,action,0.667,bonus 1:2 ex 2004-10-21,Trendlyne and Arihant action tables
 2004-10-25,UCALFUEL,384.7,186.4,0.485,action,0.5,bonus 1:1 ex 2004-10-25,ipoguru and Arihant action tables
 2004-11-29,FEDERALBNK,381.85,133.3,0.349,action,0.333,bonus 2:1 ex 2004-11-29,ipoguru and Arihant action tables

@@ -512,7 +512,7 @@ MCLEODRUSS,McLeod Russel India Ltd.,MCLEODRUSS,2005-07-29,2009-12-31,1094,2007-0
 MELSTAR,Melstar Information Technologies Ltd.,MELSTAR,2000-03-09,2009-12-31,2436,2002-09-19/2007-04-04,0,0,5,trading at the end of 2009,
 MERCATOR,Mercator Ltd.,MLL,2005-06-20,2009-12-31,1122,2006-03-02/,1,0,5,trading at the end of 2009,
 MERIND,Merind Ltd.-Merged,MERIND,1997-08-01,1999-03-30,329,1998-08-01/1999-05-26,0,1,57,merged,57 days in the index with no trade; 1 gap not explained
-MFSL,Max India Ltd.,MAX,1997-08-01,2009-12-31,3100,1998-08-01/,3,0,5,trading at the end of 2009,1 action inferred from the price
+MFSL,Max India Ltd.,MAX,1997-08-01,2009-12-31,3100,1998-08-01/,3,0,5,trading at the end of 2009,
 MICRO,Micro Inks Ltd.,HINDINKS MICRO,1997-08-01,2009-12-31,3077,1998-08-01/,1,0,5,trading at the end of 2009,
 MID-DAY,Next Mediaworks Ltd.,MID-DAY,2001-04-04,2009-12-31,2163,2002-04-23/,1,0,5,trading at the end of 2009,
 MINDTREE,MindTree Ltd.,MINDTREE,2007-03-07,2009-12-31,695,2007-10-05/,0,0,5,trading at the end of 2009,
@@ -644,7 +644,7 @@ PUNJABWIRE,Punjab Wireless Systems Ltd.,PUNJABWIRE,1997-08-01,2000-01-11,611,199
 PUNJCOMMU,Punjab Communications Ltd.,PUNJCOMMU,1997-08-01,2003-03-31,1411,1999-02-03/2003-04-01,0,0,5,withdrawn by NSE,
 PUNJLLOYD,Punj Lloyd Ltd.,PUNJLLOYD,2006-01-06,2009-12-31,984,2006-08-10/,1,0,5,trading at the end of 2009,
 PURVA,Puravankara Projects Ltd.,PURVA,2007-08-30,2009-12-31,574,2009-03-27/,0,0,5,trading at the end of 2009,
-PVP,PVP Ventures Ltd.,SOFTSOLINT PVP,1997-08-01,2009-12-31,3098,1999-05-26/,1,0,5,trading at the end of 2009,
+PVP,PVP Ventures Ltd.,SOFTSOLINT PVP,1997-08-01,2009-12-31,3098,1999-05-26/,2,0,5,trading at the end of 2009,
 RAASICEM,Raasi Cement Ltd.- Sus,RAASICEM,1997-08-01,1999-11-22,486,1998-08-01/2000-02-16,0,0,86,suspended,86 days in the index with no trade
 RADICO,Radico Khaitan Ltd,RADICO,2003-06-18,2009-12-31,1632,2005-04-20/,1,0,5,trading at the end of 2009,
 RAINCALCIN,Rain Calcining Ltd.,RAINCALCIN,1997-08-01,2007-12-24,2604,1999-12-08/2007-12-26,0,0,5,merged,
@@ -735,7 +735,7 @@ SOBHA,Sobha Developers Ltd.,SOBHA,2006-12-20,2009-12-31,745,2007-09-24/,0,0,5,tr
 SOLPHARMA,SOL Pharmaceuticals Ltd.,SOLPHARMA,1997-08-01,2000-09-19,780,1998-08-01/1999-12-08,0,0,5,withdrawn by NSE,
 SONASTEER,Sona Koyo Steering Systems Ltd.,SONASTEER,1997-08-01,2009-12-31,2414,1998-08-01/2002-03-29 2004-12-10/,3,1,70,trading at the end of 2009,70 days in the index with no trade
 SONATSOFTW,Sonata Software Ltd.,SONATSOFTW,1999-07-28,2009-12-31,2605,2000-09-03/,1,0,5,trading at the end of 2009,
-SOUNDCRAFT,Soundcraft Industries Ltd.,SOUNDCRAFT,1997-08-01,2004-08-31,1308,2001-12-07/2002-09-19,3,2,231,suspended,231 days in the index with no trade; 1 gap not explained
+SOUNDCRAFT,Soundcraft Industries Ltd.,SOUNDCRAFT,1997-08-01,2004-08-31,1308,2001-12-07/2002-09-19,3,2,231,suspended,231 days in the index with no trade
 SOUTHBANK,South Indian Bank Ltd.,SOUTHBANK,1998-12-14,2009-12-31,2762,2002-03-29/,2,0,5,trading at the end of 2009,
 SPECIALSTL,Tata SSL Ltd.,SPECIALSTL,1997-08-01,2002-06-13,1149,1998-08-01/2002-06-06,0,0,5,delisted,
 SPIC,Southern Petrochemicals Industries Corporation Ltd.,SPIC,1997-08-01,2009-12-31,3099,1998-08-01/2004-12-10,0,0,5,trading at the end of 2009,
@@ -869,7 +869,7 @@ VIPIND,V.I.P. Industries Ltd.,VIPIND,1997-08-01,2009-12-31,3060,1998-08-01/,0,0,
 VIRALFILA,Viral Filaments Ltd.,VIRALFILA,1997-08-01,1999-03-16,378,1998-08-01/1999-03-17,0,0,5,withdrawn by NSE,
 VISAKAIND,Visaka Industries Ltd.,VISAKAIND,1997-08-01,2009-12-31,3028,2003-10-01/2008-09-10,0,0,5,trading at the end of 2009,
 VISHALEXPO,Vishal Exports Overseas Ltd.,VISHALEXPO,2004-05-28,2009-11-13,1359,2005-05-09/2009-03-27,2,0,5,suspended,
-VISIONLTD,Vision Organics Ltd,VISIONLTD,2000-11-23,2004-12-24,1021,2002-03-29/2002-09-19,0,0,3,suspended,
+VISIONLTD,Vision Organics Ltd,VISIONLTD,2000-11-23,2004-12-24,1021,2002-03-29/2002-09-19,1,0,3,suspended,
 VISUALSOFT,Visualsoft Technologies Ltd.,VISUALSOFT,1999-10-13,2007-04-27,1893,2000-05-24/2007-04-30,1,0,5,merged,
 VLSFINANCE,VLS Finance Ltd.,VLSFINANCE,1997-08-01,2009-12-31,2671,1998-08-01/2002-07-09,2,1,13,trading at the end of 2009,
 VOLTAS,Voltas Ltd.,VOLTAS,1997-08-01,2009-12-31,3099,1998-08-01/,1,0,5,trading at the end of 2009,
