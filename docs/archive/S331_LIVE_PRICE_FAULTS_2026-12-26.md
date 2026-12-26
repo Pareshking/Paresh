@@ -36,7 +36,7 @@ Not live: it waits for the freeze to end. All 35 now land, and **14 more** found
 | 27 corrections with their sources (rights with no price in the list, DVR bonuses, demergers whose price did not fall) | `data/nse_prices/notes.json` |
 | **A guard**: each build names any demerger NSE's file proves and the file has not taken out. It names 24 in the published file and none in the corrected one | `build_nse_long_prices.missed_demergers` |
 
-**Two choices of method, both answered by the user, 26 Dec 2026** (1: "If no price fall, it's ok"; 2, falls only: "Yes")
+**Two choices of method** (user, 26 Dec 2026). 2, falls only: "Yes". 1 is **still open**: yes to counting the holder's gain, "not for price adjustments". The gain can enter the file only by scaling the closes before the ex-date, so he is asked whether that is meant; until he says yes the 12 rows do not go live
 1. *Demergers whose price did not fall* (12 of the 14) are priced by the new share's first close, not the ex-date close the owner chose on 13 October: with a rise that day the old rule has nothing to take out (KEC rose 9.7%). It adds 1 to 14 points to one day's return.
 2. *Days locked at the exchange's limit after a demerger* (24 cases): count them as a return, as now, or take them out. **Decided: taken out when the run is down, left in when it is up** (`nse_adjusted.LOCK_SIDES`). Tested against what the holder really had, the old share plus the new one at its first close,
 from the last close before the ex-date ([each case](../../nse_index_rebuild/locked_demergers.csv); 23 could be valued):
