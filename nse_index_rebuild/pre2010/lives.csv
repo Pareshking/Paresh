@@ -4,7 +4,7 @@ company,names,tickers,first_trade,last_trade,sessions,in_index,actions,gaps,long
 3MINDIA,3M India Ltd.,BIRLA3M 3MINDIA,1997-08-01,2009-12-31,3047,1998-08-01/,0,0,5,trading at the end of 2009,
 63MOONS,Financial Technologies (India) Ltd.,FINANTECH,2005-06-20,2009-12-31,1122,2005-12-08/,0,0,5,trading at the end of 2009,
 AARTIIND,Aarti Industries Ltd.,AARTIIND,1997-08-01,2009-12-31,2927,2005-04-20/,2,0,5,trading at the end of 2009,
-ABAN,Aban Offshore Ltd.,ABANLLOYD ABANLOYD ABAN,1997-08-01,2009-12-31,3077,1998-08-01/,2,0,5,trading at the end of 2009,
+ABAN,Aban Offshore Ltd.,ABANLLOYD ABANLOYD ABAN,1997-08-01,2009-12-31,3077,1998-08-01/,3,0,5,trading at the end of 2009,
 ABB,ABB India Ltd.,ABB,1997-08-01,2009-12-31,3100,1998-08-01/,2,0,5,trading at the end of 2009,
 ABGSHIP,ABG Shipyard Ltd.,ABGSHIP,2007-04-11,2009-12-31,672,2008-02-15/,0,0,5,trading at the end of 2009,
 ABIRLANUVO,Aditya Birla Nuvo Ltd.,INDRAYON ABIRLANUVO,1997-08-01,2009-12-31,3100,1998-08-01/,3,0,5,trading at the end of 2009,
@@ -21,7 +21,7 @@ AGEEGOLD,Shirpur Gold Refinery Ltd.,AGEEGOLD,2001-03-23,2005-04-19,900,2002-09-1
 AGI,HSIL Ltd.,HINDSANIT HSIL,1997-08-01,2009-12-31,2995,2005-09-26/,3,0,5,trading at the end of 2009,
 AGREVOIND,Bayer Cropscience India Ltd. -Erstwhile,AGREVOIND,1998-12-02,2003-11-20,1215,2000-01-12/2003-11-21,0,0,5,restructured,
 AGRODUTCH,Agro Dutch Industries Ltd.,AGRODUTCH,1997-08-01,2009-12-31,2585,2002-09-19/2009-10-22,1,2,5,trading at the end of 2009,
-AHMEDFORGE,Ahmednagar Forgings Ltd.,AHMEDFORGE,1997-08-01,2009-12-31,2637,1998-08-01/1999-09-08,1,3,13,trading at the end of 2009,
+AHMEDFORGE,Ahmednagar Forgings Ltd.,AHMEDFORGE,1997-08-01,2009-12-31,2637,1998-08-01/1999-09-08,2,3,13,trading at the end of 2009,
 AJANTPHARM,Ajanta Pharmaceuticals Ltd.,AJANTPHARM,2000-06-05,2009-12-31,2392,2002-04-23/,0,0,5,trading at the end of 2009,
 AKSHOPTFBR,Aksh Optifibre Ltd.,AKSHOPTFBR,2000-08-23,2009-12-31,2335,2001-08-31/,0,0,5,trading at the end of 2009,
 ALBK,Allahabad Bank,ALBK,2002-11-29,2009-12-31,1769,2003-08-11/,0,0,5,trading at the end of 2009,
@@ -37,7 +37,7 @@ AMBUJACEM,Ambuja Cements Ltd.,GUJAMBCEM AMBUJACEM,1997-08-01,2009-12-31,3100,199
 AMRUTIND,Amrut Industries Ltd.,AMRUTIND,1997-08-01,1997-10-14,47,1998-08-01/1999-02-03,0,0,186,wound up,186 days in the index with no trade
 AMTEKAUTO,Amtek Auto Ltd.,AMTEKAUTO,1997-08-01,2009-12-31,3080,2003-11-19/,3,0,5,trading at the end of 2009,
 ANANTRAJ,Anant Raj Ltd.,ANANTRAJ,2006-09-27,2009-12-31,802,2008-02-15/,1,0,5,trading at the end of 2009,
-ANDHRABANK,Andhra Bank,ANDHRABANK,2001-04-04,2009-12-31,2181,2002-04-23/,0,0,5,trading at the end of 2009,
+ANDHRABANK,Andhra Bank,ANDHRABANK,2001-04-04,2009-12-31,2181,2002-04-23/,1,0,5,trading at the end of 2009,
 ANDHRSUGAR,Andhra Sugars Ltd.,ANDHRSUGAR,1997-08-01,2009-12-31,2899,2002-09-19/,1,0,5,trading at the end of 2009,
 ANDRAVALLY,Andhra Valley Power Supply Co. Ltd.,ANDRAVALLY,1997-08-01,2000-11-28,832,1998-08-01/2000-11-29,0,0,5,merged,
 ANSALAPI,Ansal Properties & Infrastructure Ltd.,ANSALPROP ANSALINFRA,1997-08-01,2009-12-31,1747,2006-09-13/,4,1,5,trading at the end of 2009,
@@ -45,7 +45,7 @@ APOLLOHOSP,Apollo Hospitals Enterprises Ltd.,APOLLOHOSP,1997-08-01,2009-12-31,30
 APOLLOTYRE,Apollo Tyres Ltd.,APOLLOTYRE,1997-08-01,2009-12-31,3100,1998-08-01/,1,0,5,trading at the end of 2009,
 APPAPER,AP Paper Mills Ltd.,APPAPER,1997-08-01,2009-12-31,2410,1998-08-01/2002-04-23,3,1,8,trading at the end of 2009,
 APPLECREDT,Apple Credit Corporation Ltd.,APPLECREDT,1997-08-01,2001-06-12,946,1998-08-01/2001-08-31,0,0,80,withdrawn by NSE,80 days in the index with no trade
-APPLEIND,Apple Finance Ltd.,APPLEIND,1997-08-01,2001-11-02,1064,1998-08-01/2001-12-07,0,0,35,withdrawn by NSE,35 days in the index with no trade
+APPLEIND,Apple Finance Ltd.,APPLEIND,1997-08-01,2001-11-02,1064,1998-08-01/2001-12-07,1,0,35,withdrawn by NSE,35 days in the index with no trade
 APRAYON,APR Ltd.,APRAYON,1997-08-01,2000-06-06,583,1998-08-01/2000-09-03,0,0,89,withdrawn by NSE,89 days in the index with no trade
 APTECH,Aptech Ltd. (Erstwhile),APTECH,1997-08-01,2002-01-28,1122,1998-08-01/2002-01-29,2,0,5,restructured,
 APTECHT,Aptech Ltd.,APTECHT,2002-09-27,2009-12-31,1810,2003-05-02/,0,0,5,trading at the end of 2009,
@@ -55,7 +55,7 @@ ARVIND,Arvind Ltd.,ARVINDMILL ARVIND,1997-08-01,2009-12-31,3100,1998-08-01/,0,0,
 ARVINDPOLY,Arvind Polycot Ltd.,ARVINDPOLY,1997-08-01,2000-01-18,612,1998-08-01/1999-05-26,1,0,5,merged,
 ASAHIINDIA,Asahi India Glass Ltd.,ASAHIINDIA,1998-03-18,2009-12-31,2454,2002-09-19/,3,2,5,trading at the end of 2009,
 ASHIMASYN,Ashima Ltd.,ASHIMASYN,1997-08-01,2009-12-31,2992,1999-05-26/2005-09-26,0,0,8,trading at the end of 2009,
-ASHKLEYFIN,Ashok Leyland Finance Ltd.,ASHKLEYFIN,1997-08-01,2004-07-08,1736,1998-08-01/2004-07-09,5,0,5,merged,1 action inferred from the price
+ASHKLEYFIN,Ashok Leyland Finance Ltd.,ASHKLEYFIN,1997-08-01,2004-07-08,1736,1998-08-01/2004-07-09,5,0,5,merged,
 ASHOKLEY,Ashok Leyland Ltd.,ASHOKLEY,1997-08-01,2009-12-31,3100,1998-08-01/,1,0,5,trading at the end of 2009,
 ASIANCOFFE,Asian Coffee Ltd.,ASIANCOFFE,1997-08-01,1999-10-26,550,1998-08-01/1999-12-08,0,0,43,merged,43 days in the index with no trade
 ASIANELEC,Asian Electronics Ltd.,ASIANELEC,1997-08-01,2009-12-31,3055,1998-08-01/,1,0,6,trading at the end of 2009,
@@ -116,7 +116,7 @@ BIRLACORPN,Birla Corporation Ltd.,BIRLAJUTE BIRLACORPN,1997-08-01,2009-12-31,303
 BIRLAERIC,Birla Ericsson Optical Ltd.,BIRLAERIC,1997-08-01,2009-12-31,3097,1999-09-08/2007-09-24,0,0,5,trading at the end of 2009,
 BIRLAYAMAH,Birla Power Solutions Ltd.,BIRLAYAMAH BIRLAPOWER,1998-07-29,2009-12-31,1462,1998-08-01/2002-03-29,1,1,70,trading at the end of 2009,70 days in the index with no trade
 BLKASHYAP,B L Kashyap & Sons Ltd.,BLKASHYAP,2006-03-17,2009-12-31,938,2006-08-02/,1,0,5,trading at the end of 2009,
-BLOWPLAST,Blow Plast Ltd.,BLOWPLAST,1997-08-01,2007-02-19,1498,1998-08-01/2002-04-23,1,1,6,merged,1 action inferred from the price
+BLOWPLAST,Blow Plast Ltd.,BLOWPLAST,1997-08-01,2007-02-19,1498,1998-08-01/2002-04-23,1,1,6,merged,
 BLUEDART,Blue Dart Express Ltd.,BLUEDART,1997-08-01,2009-12-31,3065,1999-09-08/,1,0,5,trading at the end of 2009,
 BLUESTARCO,Blue Star Ltd.,BLUESTAR BLUESTARCO,1997-08-01,2009-12-31,3060,1998-08-01/,7,1,58,trading at the end of 2009,58 days in the index with no trade
 BLUESTINFO,Blue Star Infotech Ltd.,BLUESTINFO,2000-09-27,2009-12-31,2296,2002-04-23/2008-09-10,0,0,5,trading at the end of 2009,
@@ -155,11 +155,11 @@ CESC,CESC Ltd.,CESC,1997-08-01,2009-12-31,3100,1998-08-01/,1,0,5,trading at the 
 CGPOWER,Crompton Greaves Ltd.,CROMPGREAV,1997-08-01,2009-12-31,3100,1998-08-01/,2,0,5,trading at the end of 2009,
 CHAMBLFERT,Chambal Fertilizers & Chemicals Ltd.,CHAMBLFERT,1997-08-01,2009-12-31,3100,1998-08-01/,3,0,5,trading at the end of 2009,1 action inferred from the price
 CHEMNODRUG,Cheminor Drugs Ltd.,CHEMNODRUG,1997-08-01,2001-01-08,859,1998-08-01/2000-12-13,0,0,5,merged,
-CHEMPLAST,Chemplast Sanmar Ltd.,CHEMPLAST,1997-08-01,2009-12-31,3064,1998-08-01/,3,0,6,trading at the end of 2009,1 action inferred from the price
+CHEMPLAST,Chemplast Sanmar Ltd.,CHEMPLAST,1997-08-01,2009-12-31,3064,1998-08-01/,3,0,6,trading at the end of 2009,
 CHENNPETRO,Chennai Petroleum Corporation Ltd.,MADRASREFN CHENNPETRO,1997-08-01,2009-12-31,3100,1998-08-01/,0,0,5,trading at the end of 2009,
 CHETTINAD,Chettinad Cement Corporation Ltd.,CHETNADCEM CHETTINAD,1997-08-01,2009-12-31,1902,1999-02-03/2002-09-19 2009-03-27/2009-10-22,2,1,5,trading at the end of 2009,
 CHICAGPNUM,Chicago Pneumatic India Ltd.,CHICAGPNUM,1997-08-01,2001-01-09,825,1998-08-01/2001-01-10,0,0,7,merged,
-CHOLAFIN,Cholamandalam Investment and Finance Company Ltd.,CHOLAINV CHOLADBS,1997-08-01,2009-12-31,3088,1999-02-03/,8,0,5,trading at the end of 2009,1 action inferred from the price
+CHOLAFIN,Cholamandalam Investment and Finance Company Ltd.,CHOLAINV CHOLADBS,1997-08-01,2009-12-31,3088,1999-02-03/,8,0,5,trading at the end of 2009,
 CHOWGULSTM,Chowgule Steamships Ltd.,CHOWGULSTM,1997-08-01,2001-02-27,841,1998-08-01/1999-09-08,0,0,9,withdrawn by NSE,
 CIBASPEC,Ciba Speciality Chemicals (India) Ltd.,CIBASPEC,1998-12-02,2003-04-04,1087,1999-12-08/2003-04-07,0,0,5,withdrawn by NSE,ending from a weak source
 CINEVISTA,Cinevista Ltd.,CINEVISTA,2000-05-03,2009-12-31,2410,2001-08-31/2007-04-04,1,0,5,trading at the end of 2009,
@@ -174,7 +174,7 @@ COMPUDYNE,Compudyne Winfosystems Ltd.,COMPUDYNE,2001-03-21,2004-11-17,920,2002-0
 CONCOR,Container Corporation of India Ltd.,CONCOR,1997-08-04,2009-12-31,2772,2000-01-12/,1,4,6,trading at the end of 2009,
 CONSOFINVT,Consolidated Finvest & Holdings Ltd.,CONSOFINVT,2005-03-29,2009-12-31,1178,2005-09-26/,0,0,5,trading at the end of 2009,
 COREPARENT,Core Healthcare Ltd.,COREPARENT,1997-08-01,2005-12-14,2087,1998-08-01/2000-05-24,0,0,5,suspended,
-COROMANDEL,Coromandel International Ltd.,COROMNFERT COROMANDEL,1997-08-01,2009-12-31,2936,2002-09-19/,3,0,5,trading at the end of 2009,1 action inferred from the price
+COROMANDEL,Coromandel International Ltd.,COROMNFERT COROMANDEL,1997-08-01,2009-12-31,2936,2002-09-19/,3,0,5,trading at the end of 2009,
 CORPBANK,Corporation Bank,CORPBANK,1997-12-05,2009-12-31,3018,1999-02-03/,0,0,5,trading at the end of 2009,
 COSMOFIRST,Cosmo Films Ltd.,COSMOFILMS,1997-08-01,2009-12-31,3074,1998-08-01/,2,0,5,trading at the end of 2009,
 CREATIVEYE,Creative Eye Ltd.,CREATIVEYE,2000-12-20,2009-12-31,2249,2002-03-29/2005-09-26,0,0,4,trading at the end of 2009,
@@ -196,7 +196,7 @@ DEWANRUB,Dewan Rubber Industries Ltd.,DEWANRUB,1997-08-01,2000-09-19,702,1998-08
 DGPWINDSOR,Windsor Machines Ltd.,DGPWINDSOR WINDSOR,1997-08-01,2009-12-31,2691,1998-08-01/2002-04-23,0,1,15,trading at the end of 2009,
 DHAMPURSUG,Dhampur Sugar Mills Ltd.,DHAMPURSUG,1997-08-01,2009-12-31,2988,1998-08-01/,1,1,136,trading at the end of 2009,136 days in the index with no trade
 DHANI,Indiabulls Securities Ltd.,IBSEC,2008-04-02,2009-12-31,426,2009-08-14/,1,0,5,trading at the end of 2009,
-DHARAMORAR,Dharamsi Morarji Chemical Co. Ltd.,DHARAMORAR,1997-08-01,2000-09-18,476,1998-08-01/1999-09-08,0,0,16,withdrawn by NSE,
+DHARAMORAR,Dharamsi Morarji Chemical Co. Ltd.,DHARAMORAR,1997-08-01,2000-09-18,476,1998-08-01/1999-09-08,3,0,16,withdrawn by NSE,
 DICIND,DIC India Ltd.,COATESIND DICIND,1997-08-01,2009-12-31,3031,1998-08-01/2009-03-27,0,0,7,trading at the end of 2009,
 DIGITALEQP,Digital Globalsoft Ltd.,DIGITALEQP,1997-08-01,2004-04-08,1675,1998-08-01/2004-04-12,0,0,5,delisted,
 DISHMAN,Dishman Pharmaceuticals & Chemicals Ltd.,DISHMAN,2004-04-22,2009-12-31,1417,2004-12-10/,1,0,5,trading at the end of 2009,
@@ -243,12 +243,12 @@ FEL,Future Retail Ltd.,PANTALOONR,2001-11-05,2009-12-31,2034,2003-04-01/,3,0,5,t
 FGPIND,FGP Ltd.,FGPIND,1997-08-01,2000-05-30,677,1998-08-01/1999-12-08,0,0,5,withdrawn by NSE,
 FINCABLES,Finolex Cables Ltd.,FINCABLES,1997-08-01,2009-12-31,3100,1998-08-01/,2,0,5,trading at the end of 2009,
 FINPIPE,Finolex Industries Ltd.,FINPIPE,1997-08-01,2009-12-31,3099,1998-08-01/,0,0,5,trading at the end of 2009,
-FIRSTLEASE,First Leasing Co. of India Ltd.,FIRSTLEASE,1997-08-01,2009-12-31,3074,2002-09-19/,3,1,5,trading at the end of 2009,1 action inferred from the price
+FIRSTLEASE,First Leasing Co. of India Ltd.,FIRSTLEASE,1997-08-01,2009-12-31,3074,2002-09-19/,5,1,5,trading at the end of 2009,1 action inferred from the price
 FKONCO,Fresenius Kabi Oncology Ltd.,DABURPHARM FKONCO,2004-09-30,2009-12-31,1302,2005-04-13/,0,0,5,trading at the end of 2009,
 FLATPROD,Flat Products Equipments (India) Ltd.,FLATPROD,1997-08-20,2001-06-12,778,1998-08-01/2001-12-07,0,1,178,withdrawn by NSE,178 days in the index with no trade
 FLEXCHEM,FCL Technologies & Products Ltd.,FLEXCHEM,1997-08-01,2006-12-14,2201,2001-08-31/2006-12-15,0,0,7,merged,
 FMGOETZE,Federal-Mogul Goetze (India) Ltd.,GOETZEIND FMGOETZE,1997-08-01,2009-12-31,3089,1998-08-01/,3,0,5,trading at the end of 2009,
-FORBESGOK,Forbes Gokak Ltd.,FORBESGOK,1997-08-01,2002-09-30,1181,1998-08-01/2002-09-19,0,0,10,withdrawn by NSE,
+FORBESGOK,Forbes Gokak Ltd.,FORBESGOK,1997-08-01,2002-09-30,1181,1998-08-01/2002-09-19,1,0,10,withdrawn by NSE,
 FORTIS,Fortis Healthcare Ltd.,FORTIS,2007-05-09,2009-12-31,654,2008-09-10/,0,0,5,trading at the end of 2009,
 FOSECOIND,Foseco India Ltd.,FOSECOIND,1997-08-01,2009-12-31,3010,1998-08-01/2009-03-27,1,0,10,trading at the end of 2009,
 FSL,Firstsource Solutions Ltd.,FSL,2007-02-22,2009-12-31,704,2007-12-26/,0,0,5,trading at the end of 2009,
@@ -258,16 +258,16 @@ GAEL,Gujarat Ambuja Exports Ltd.,GAEL,2001-02-12,2009-12-31,2182,2003-05-02/,1,0
 GAIL,GAIL (India) Ltd.,GAIL,1997-08-01,2009-12-31,3099,1998-08-01/,1,0,5,trading at the end of 2009,
 GAMMONIND,Gammon India Ltd.,GAMMONIND,1997-10-14,2009-12-31,2783,2002-09-19/,3,1,5,trading at the end of 2009,
 GANESHBENZ,Ganesh Benzoplast Ltd.,GANESHBENZ,1997-08-01,2002-04-19,1168,1998-08-01/2002-04-23,0,0,5,withdrawn by NSE,
-GARDENSILK,Garden Silk Mills Ltd.,GARDENSILK,1997-08-01,2009-12-31,3095,1998-08-01/,2,0,5,trading at the end of 2009,1 action inferred from the price
-GARWALLROP,Garware-Wall Ropes Ltd.,GARWALLROP,1997-08-01,2009-12-31,1911,1998-08-01/2002-09-19,2,1,7,trading at the end of 2009,
+GARDENSILK,Garden Silk Mills Ltd.,GARDENSILK,1997-08-01,2009-12-31,3095,1998-08-01/,3,0,5,trading at the end of 2009,
+GARWALLROP,Garware-Wall Ropes Ltd.,GARWALLROP,1997-08-01,2009-12-31,1911,1998-08-01/2002-09-19,3,1,7,trading at the end of 2009,
 GARWARPOLY,Garware Polyester Ltd.,GARWARPOLY,1997-08-01,2001-11-02,1044,1998-08-01/2001-12-07,0,0,35,withdrawn by NSE,35 days in the index with no trade
 GDL,Gateway Distriparks Ltd.,GDL,2005-03-31,2009-12-31,1179,2005-09-26/,1,0,5,trading at the end of 2009,
 GEOJITFSL,Geojit BNP Paribas Financial Services Ltd.,GEOJIT GEOJITBNPP,2005-07-01,2009-12-31,1113,2007-04-04/,1,0,5,trading at the end of 2009,
 GEOMETRIC,Geometric Ltd.,GEOMETRIC,2000-03-29,2009-12-31,2437,2002-03-29/,2,0,5,trading at the end of 2009,
-GEORGWILIM,Williamson Tea Assam Ltd.,GEORGWILIM,1997-08-01,2006-07-13,2157,2002-03-29/2006-07-14,0,0,5,merged,
+GEORGWILIM,Williamson Tea Assam Ltd.,GEORGWILIM,1997-08-01,2006-07-13,2157,2002-03-29/2006-07-14,1,0,5,merged,
 GERMANREM,German Remedies Ltd.,GERMANREM,1997-08-01,2003-09-04,1522,1998-08-01/2003-09-05,0,0,5,merged,
 GESHIP,Great Eastern Shipping Co. Ltd.,GESHIPPING GESHIP,1997-08-01,2009-12-31,3058,1998-08-01/2006-11-08 2007-03-29/,2,1,44,trading at the end of 2009,44 days in the index with no trade
-GHCL,GHCL Ltd.,GHCL,1997-08-01,2009-12-31,3097,1998-08-01/,5,0,5,trading at the end of 2009,1 action inferred from the price
+GHCL,GHCL Ltd.,GHCL,1997-08-01,2009-12-31,3097,1998-08-01/,5,0,5,trading at the end of 2009,
 GILLETTE,Gillette India Ltd.,INDSHAVING GILLETTE,1997-08-01,2009-12-31,3082,1998-08-01/,0,0,5,trading at the end of 2009,
 GIPCL,Gujarat Industries Power Co. Ltd.,GIPCL,1997-08-01,2009-12-31,3100,1998-08-01/,0,0,5,trading at the end of 2009,
 GITANJALI,Gitanjali Gems Ltd.,GITANJALI,2006-03-10,2009-12-31,942,2006-09-28/,0,0,5,trading at the end of 2009,
@@ -327,7 +327,7 @@ HINDALCO,Hindalco Industries Ltd.,HINDALC0 HINDALCO,1997-08-01,2009-12-31,3100,1
 HINDALLOYS,HAMCO Mining & Smelting Ltd.,HINDALLOYS,1997-08-01,2000-08-01,732,1998-08-01/2000-12-13,0,0,134,suspended,134 days in the index with no trade
 HINDEVELOP,Hindustan Development Corporation Ltd.,HINDEVELOP,1997-08-01,2000-08-01,749,1998-08-01/2000-12-13,0,0,134,restructured,134 days in the index with no trade
 HINDLEVCHM,Hind Lever Chemicals Ltd.,HINDLEVCHM,1998-07-29,2004-06-11,1476,1998-08-01/2004-06-14,0,0,5,merged,
-HINDMOTOR,Hindustan Motors Ltd.,HINDMOTOR,1997-08-01,2009-12-31,3100,1998-08-01/,0,0,5,trading at the end of 2009,
+HINDMOTOR,Hindustan Motors Ltd.,HINDMOTOR,1997-08-01,2009-12-31,3100,1998-08-01/,1,0,5,trading at the end of 2009,1 action inferred from the price
 HINDOILEXP,Hindustan Oil Exploration Co. Ltd.,HINDOILEXP,1997-08-01,2009-12-31,3100,1998-08-01/,2,0,5,trading at the end of 2009,
 HINDPETRO,Hindustan Petroleum Corporation Ltd.,HINDPETRO,1997-08-01,2009-12-31,3100,1998-08-01/,1,0,5,trading at the end of 2009,
 HINDSYNTEX,Hind Syntex Ltd.,HINDSYNTEX,1997-08-01,2009-12-31,2560,1998-08-01/2002-01-17,1,1,15,trading at the end of 2009,
@@ -335,7 +335,7 @@ HINDUNILVR,Hindustan Unilever Ltd.,HINDLEVER HINDUNILVR,1997-08-01,2009-12-31,31
 HINDZINC,Hindustan Zinc Ltd.,HINDZINC,1997-08-01,2009-12-31,2181,1998-08-01/2003-04-01 2007-03-15/,0,1,5,trading at the end of 2009,
 HINPOWPLUS,Hindustan Powerplus Ltd.,HINPOWPLUS,1997-08-01,2002-09-30,1275,1998-08-01/2002-09-19,0,0,6,withdrawn by NSE,
 HINVDIR,HSBC InvestDirect (India) Ltd.,INVSTSMART HINVDIR,2005-07-27,2009-12-31,1094,2006-03-02/,0,0,5,trading at the end of 2009,
-HITECDRIL,Hitech Drilling Services India Ltd.,HITECDRIL,1997-08-01,2002-05-06,1182,1998-08-01/2002-04-23,1,0,5,merged,1 action inferred from the price
+HITECDRIL,Hitech Drilling Services India Ltd.,HITECDRIL,1997-08-01,2002-05-06,1182,1998-08-01/2002-04-23,1,0,5,merged,
 HMT,HMT Ltd.,HMT,1997-08-01,2009-12-31,3082,2002-10-11/,0,0,5,trading at the end of 2009,
 HOCL,Hindustan Organic Chemicals Ltd.,HOCL,1997-08-01,2009-12-31,3100,1998-08-01/2005-09-26,0,0,5,trading at the end of 2009,
 HOGANAS,Hoganas India Ltd.- Sus,HOGANAS,1997-08-01,2002-05-20,1025,1998-08-01/2002-05-21,1,0,8,delisted,
@@ -348,7 +348,7 @@ HUBTOWN,Hubtown Ltd.,AKRUTI ACKRUTI,2007-02-07,2009-12-31,714,2008-01-01/,0,0,5,
 HUHTAMAKI,Paper Products Ltd.,PAPERPROD,1997-08-01,2009-12-31,3063,1999-09-08/2002-09-19 2003-04-01/,1,0,5,trading at the end of 2009,
 HYDRBADIND,HIL Ltd.,HYDRBADIND,1997-08-01,2009-12-31,2821,1998-08-01/2002-04-23,0,0,9,trading at the end of 2009,
 IBP,IBP Co. Ltd.,IBP,1997-08-01,2007-06-01,2461,1998-08-01/2007-06-04,0,0,5,merged,
-ICICI,ICICI Ltd.,ICICI,1997-08-01,2002-05-30,1207,1998-08-01/2002-04-23,0,0,5,merged,
+ICICI,ICICI Ltd.,ICICI,1997-08-01,2002-05-30,1207,1998-08-01/2002-04-23,1,0,5,merged,
 ICICIBANK,ICICI Bank Ltd.,ICICIBANK,1997-09-24,2009-12-31,3063,1999-02-03/,0,0,5,trading at the end of 2009,
 IDBI,IDBI Bank Ltd.,IDBI,1997-08-01,2009-12-31,3100,1998-08-01/,4,0,5,trading at the end of 2009,
 IDBIBANK,IDBI Bank Ltd.-OLD,IDBIBANK,1999-04-15,2005-05-06,1527,2000-09-03/2005-05-09,0,0,4,merged,
@@ -416,7 +416,7 @@ JAINSTUDIO,Jain Studios Ltd.,JAINSTUDIO,1997-11-20,2009-12-31,2697,2000-09-20/20
 JAYSREETEA,Jay Shree Tea & Industries Ltd.,JAYSREETEA,1997-08-01,2009-12-31,3058,1998-08-01/,1,0,7,trading at the end of 2009,
 JAYSYNTDYE,JD Orgochem Ltd.,JAYSYNTDYE JDORGO,1997-08-01,2008-07-18,1413,1998-08-01/2000-09-03,1,11,18,"restructured, went on as JDORGOCHEM",
 JBCHEPHARM,J.B. Chemicals & Pharmaceuticals Ltd.,JBCHEPHARM,1997-08-01,2009-12-31,3075,1998-08-01/,2,0,5,trading at the end of 2009,
-JBFIND,JBF Industries Ltd.,JBFIND,1997-08-01,2009-12-31,2173,1998-08-01/2001-08-31,1,1,255,trading at the end of 2009,255 days in the index with no trade
+JBFIND,JBF Industries Ltd.,JBFIND,1997-08-01,2009-12-31,2173,1998-08-01/2001-08-31,2,1,255,trading at the end of 2009,255 days in the index with no trade
 JCT,JCT Ltd.,JCT,1997-08-01,2001-06-19,971,1998-08-01/2001-12-07,0,0,171,withdrawn by NSE,171 days in the index with no trade
 JCTELEC,JCT Electronics Ltd.,JCTELEC,1997-08-01,2007-07-27,2473,1998-08-01/2001-10-11,0,0,5,"restructured, went on as JCTEL",
 JETAIRWAYS,Jet Airways (India) Ltd.,JETAIRWAYS,2005-03-14,2009-12-31,1191,2005-08-05/,0,0,5,trading at the end of 2009,
@@ -456,7 +456,7 @@ KIRLOSOIL,Kirloskar Industries Ltd.,KIRLOSOIL,1998-07-29,2009-12-31,2833,1998-08
 KITPLYIND,Kitply Industries Ltd.,KITPLYIND,1997-08-01,2009-12-31,2483,1998-08-01/2006-09-13,0,2,66,trading at the end of 2009,66 days in the index with no trade
 KOHINOOR,Kohinoor Foods Ltd.,SATNAMOVER KOHINOOR,1997-08-01,2009-12-31,3074,1999-02-03/,1,0,5,trading at the end of 2009,
 KOPDRUGS,KDL Biotech Ltd.,KOPDRUGS,2000-04-12,2009-12-31,2347,2002-09-19/2006-03-02,0,0,5,trading at the end of 2009,
-KOPRAN,Kopran Ltd.,KOPRAN,1997-08-01,2009-12-31,3098,1998-08-01/2008-09-10,0,0,5,trading at the end of 2009,
+KOPRAN,Kopran Ltd.,KOPRAN,1997-08-01,2009-12-31,3098,1998-08-01/2008-09-10,1,0,5,trading at the end of 2009,
 KOTAKBANK,Kotak Mahindra Bank Ltd.,KOTAKMAH KOTAKBANK,1997-08-01,2009-12-31,3100,1998-08-01/,3,0,5,trading at the end of 2009,
 KOTHARIPRO,Kothari Products Ltd.,KOTHARIPRO,1998-06-04,2009-12-31,2856,2002-03-29/2008-12-03,2,0,5,trading at the end of 2009,
 KOUTONS,Koutons Retail India Ltd.,KOUTONS,2007-10-12,2009-12-31,544,2009-03-27/,0,0,5,trading at the end of 2009,
@@ -528,7 +528,7 @@ MONNETISPA,Monnet Ispat and Energy Ltd.,MONNETISPA,1997-08-01,2009-12-31,2498,20
 MONSANTO,Monsanto India Ltd.,MONSANTO,2000-01-20,2009-12-31,2478,2001-04-25/,1,0,5,trading at the end of 2009,
 MORAREALTY,Peninsula Land Ltd.,MORARJESPG MORAREALTY PENINLAND,1997-08-01,2009-12-31,2799,1998-08-01/2004-12-10,2,1,63,trading at the end of 2009,63 days in the index with no trade
 MOREPENLAB,Morepen Laboratories Ltd.,MOREPENLAB,1997-08-01,2009-12-31,3099,1998-08-01/2005-06-29,1,0,5,trading at the end of 2009,
-MOSERBAER,Moser Baer India Ltd.,MOSERBAER,1997-08-01,2009-12-31,3100,1999-03-17/,2,0,5,trading at the end of 2009,
+MOSERBAER,Moser Baer India Ltd.,MOSERBAER,1997-08-01,2009-12-31,3100,1999-03-17/,3,0,5,trading at the end of 2009,
 MOTHERSON,Motherson Sumi Systems Ltd.,MOTHERSUMI,1997-08-01,2009-12-31,2896,2001-12-07/,6,0,6,trading at the end of 2009,
 MOTILALOFS,Motilal Oswal Financial Services Ltd.,MOTILALOFS,2007-09-11,2009-12-31,566,2009-04-17/,1,0,5,trading at the end of 2009,
 MPHASIS,MphasiS Ltd.,BFLSOFTWAR MPHASISBFL MPHASIS,1997-08-01,2009-12-31,3100,2000-12-13/,3,0,5,trading at the end of 2009,
@@ -542,7 +542,7 @@ MUKTAARTS,Mukta Arts Ltd,MUKTAARTS,2000-09-13,2009-12-31,2320,2001-12-07/,0,0,5,
 MUNJALAUTO,Munjal Auto Industries Ltd.,MUNJALAUTO,2003-09-01,2006-05-16,682,2004-04-12/2006-05-17,0,0,5,"restructured, went on as MUNJALAU",
 MUNJALSHOW,Munjal Showa Ltd.,MUNJALSHOW,1997-08-01,2009-12-31,2951,1998-08-01/2002-09-19 2003-01-21/,2,0,6,trading at the end of 2009,
 MYSORECEM,HeidelbergCement India Ltd.,MYSORECEM HEIDELBERG,1997-08-01,2009-12-31,3079,1998-08-01/2004-12-10,0,0,6,trading at the end of 2009,
-NAGARFERT,Nagarjuna Fertilizers & Chemicals Ltd.,NAGARFERT,1997-08-01,2009-12-31,3100,1998-08-01/,0,0,5,trading at the end of 2009,
+NAGARFERT,Nagarjuna Fertilizers & Chemicals Ltd.,NAGARFERT,1997-08-01,2009-12-31,3100,1998-08-01/,2,0,5,trading at the end of 2009,
 NAHARENTP,Nahar Industrial Enterprises Ltd.,NAHARENTP,1997-08-01,2001-02-27,759,1998-08-01/2001-04-25,1,0,57,withdrawn by NSE,57 days in the index with no trade
 NAHAREXP,Nahar Poly Films Ltd.,NAHAREXP,1997-08-01,2007-01-23,2368,1998-08-01/2007-01-24,1,0,5,"restructured, went on as NAHAREXPOT",1 action inferred from the price
 NAHARSPG,Nahar Spinning Mills Ltd.,NAHARSPG,1997-08-01,2007-01-23,2376,1998-08-01/2007-01-24,0,0,5,"restructured, went on as NAHARSPING",
@@ -550,13 +550,13 @@ NARMDCHEMA,Narmada Chematur Petrochemicals Ltd.,NARMDCHEMA,1997-08-01,2007-03-14
 NATIONALUM,National Aluminium Co. Ltd. | National Aluminium Co. Ltd. (Old),NALCO NATIONALUM,1997-08-01,2009-12-31,3062,1998-08-01/1999-04-29 1999-04-29/,1,1,58,trading at the end of 2009,58 days in the index with no trade
 NATPEROXID,National Peroxide Ltd.,NATPEROXID,1998-09-25,2000-05-30,285,1998-08-01/1999-05-26,0,0,55,withdrawn by NSE,55 days in the index with no trade
 NAUKRI,Info Edge (India) Ltd.,NAUKRI,2006-11-21,2009-12-31,765,2008-01-28/,0,0,5,trading at the end of 2009,
-NAVA,Nava Bharat Ventures Ltd.,NAVBARFERO NBVENTURES,1997-08-01,2009-12-31,2710,2004-03-15/,1,0,5,trading at the end of 2009,
+NAVA,Nava Bharat Ventures Ltd.,NAVBARFERO NBVENTURES,1997-08-01,2009-12-31,2710,2004-03-15/,2,0,5,trading at the end of 2009,
 NAVNETEDUL,Navneet Education Ltd.,NAVNETPUBL,1997-08-01,2009-12-31,2974,1998-08-01/,3,0,6,trading at the end of 2009,
-NCC,NCC Ltd.,NAGARCONST,1997-08-01,2009-12-31,2839,2004-12-10/,3,1,5,trading at the end of 2009,
+NCC,NCC Ltd.,NAGARCONST,1997-08-01,2009-12-31,2839,2004-12-10/,4,1,5,trading at the end of 2009,
 NDTV,NDTV Ltd.,NDTV,2004-05-19,2009-12-31,1399,2004-12-10/,0,0,5,trading at the end of 2009,
 NELCO,NELCO Ltd.,NELCO,1997-08-01,2009-12-31,3014,2002-08-13/,0,0,5,trading at the end of 2009,
 NEPCAGRO,NEPC Agro Foods Ltd.,NEPCAGRO,1997-08-01,2001-11-15,1009,1998-08-01/1999-09-08,0,1,6,suspended,
-NEPCMICON,NEPC India Ltd,NEPCMICON,1997-08-01,2009-12-31,3079,1998-08-01/2009-03-27,0,0,28,trading at the end of 2009,
+NEPCMICON,NEPC India Ltd,NEPCMICON,1997-08-01,2009-12-31,3079,1998-08-01/2009-03-27,1,0,28,trading at the end of 2009,
 NESTLE,Nestle India Ltd.,NESTLE,1997-08-01,2003-08-01,1501,1998-08-01/2003-08-04,0,0,5,withdrawn by NSE,
 NFL,National Fertilizers Ltd.,NFL,2006-12-28,2009-12-31,740,2009-03-27/,0,0,5,trading at the end of 2009,
 NIIT,NIIT Ltd.-Sus,NIIT,1997-08-01,2004-07-08,1738,1998-08-01/2004-07-09,1,0,5,"restructured, went on as NIITLTD",
@@ -586,7 +586,7 @@ ORIENTHOT,Oriental Hotels Ltd.,ORIENTHOT,1997-08-01,2009-12-31,2933,1998-08-01/,
 ORIENTINFO,Orient Information Technologies Ltd.,ORIENTINFO,1999-06-09,2008-12-19,2390,2000-12-13/2007-04-04,0,0,5,merged,
 ORIENTPPR,Orient Paper & Industries Ltd.,ORIENTPPR,1997-08-01,2009-12-31,2940,1998-08-01/,2,0,17,trading at the end of 2009,
 ORKAY,Orkay Industries Ltd.,ORKAY,1997-08-01,1998-05-12,187,1998-08-01/1999-02-03,0,0,186,wound up,186 days in the index with no trade
-OSWALAGRO,Oswal Agro Mills Ltd.,OSWALAGRO,1997-08-01,2001-08-31,1021,1998-08-01/2002-03-29,0,0,210,suspended,210 days in the index with no trade
+OSWALAGRO,Oswal Agro Mills Ltd.,OSWALAGRO,1997-08-01,2001-08-31,1021,1998-08-01/2002-03-29,1,0,210,suspended,210 days in the index with no trade
 OSWALGREEN,Oswal Chemicals & Fertilizers Ltd.,BINDALAGRO,1997-08-01,2009-12-31,3050,1998-08-01/2004-03-15 2007-09-24/,0,1,64,trading at the end of 2009,64 days in the index with no trade
 OTIS,OTIS Elevator Company (India) Ltd.,OTIS,1997-08-01,2003-05-22,1281,1998-08-01/2003-05-02,0,0,12,delisted,
 OUDHSUG,Oudh Sugar Mills Ltd.,OUDHSUG,1997-08-01,2009-12-31,2696,1998-08-01/2002-04-23,4,0,19,trading at the end of 2009,
@@ -707,7 +707,7 @@ SCI,Shipping Corporation of India Ltd.,SCI,1997-08-01,2009-12-31,3008,1998-08-01
 SEAMECLTD,SEAMEC Ltd.,PEERLESHIP SEAMECLTD,1997-08-01,2009-12-31,3099,2000-12-13/,0,0,5,trading at the end of 2009,
 SEARCHEMIN,Search Chem. Industries Ltd. - Sus,SEARCHEMIN,1997-08-01,2003-12-04,1194,2003-04-07/2003-12-05,0,0,4,restructured,
 SESHAPAPER,Seshasayee Paper & Boards Ltd.,SESHAPAPER,1997-08-01,2009-12-31,3000,1998-08-01/2009-10-22,0,0,10,trading at the end of 2009,
-SHANTIGEAR,Shanthi Gears Ltd.,SHANTIGEAR,1997-08-01,2009-12-31,3061,2002-07-09/,2,0,5,trading at the end of 2009,
+SHANTIGEAR,Shanthi Gears Ltd.,SHANTIGEAR,1997-08-01,2009-12-31,3061,2002-07-09/,3,0,5,trading at the end of 2009,
 SHASUNPHAR,Shasun Pharmaceuticals Ltd.,SHASUNCHEM,1997-08-01,2009-12-31,3085,2000-02-16/,1,0,5,trading at the end of 2009,
 SHAWALLACE,Shaw Wallace & Co. Ltd.-Sus,SHAWALLACE,1997-08-01,1999-11-02,554,1998-08-01/2000-05-24,0,0,204,suspended,204 days in the index with no trade
 SHOPERSTOP,Shoppers Stop Ltd.,SHOPERSTOP,2005-05-23,2009-12-31,1143,2006-01-06/,0,0,5,trading at the end of 2009,
@@ -717,7 +717,7 @@ SHREEKRPOL,Krishna Lifestyle Technologies Ltd.,SHREEKRPOL,1997-08-01,2002-04-19,
 SHREERAMA,Shree Rama Multi Tech Ltd.,SHREERAMA,2000-03-21,2009-12-31,2435,2001-08-31/2006-03-02,0,0,7,trading at the end of 2009,
 SHRENUJ,Shrenuj & Co. Ltd.,SHRENUJ,1997-08-01,2009-12-31,3016,1998-08-01/,2,0,6,trading at the end of 2009,
 SHRIRAMFIN,Shriram Transport Finance Co. Ltd.,SRTRANSFIN,1997-08-01,2009-12-31,2918,2003-09-05/,3,0,5,trading at the end of 2009,
-SHRIRAMINV,Shriram Investments Ltd.-Merged,SHRIRAMINV,1997-08-01,2005-12-13,1271,2005-03-15/2005-12-14,1,1,5,merged,
+SHRIRAMINV,Shriram Investments Ltd.-Merged,SHRIRAMINV,1997-08-01,2005-12-13,1271,2005-03-15/2005-12-14,2,1,5,merged,
 SHYAMTELE,Shyam Telecom Ltd.,SHYAMTELE,1997-08-01,2006-07-24,2231,2000-09-03/2006-07-25,0,0,5,"restructured, went on as SHYAMTEL",
 SIEMENS,Siemens Ltd.,SIEMENS,1997-08-01,2009-12-31,3100,1998-08-01/,3,0,5,trading at the end of 2009,
 SILTAPCHEM,Siltap Chemicals Ltd.- Merged,SILTAPCHEM,1997-08-01,2003-09-30,1407,2002-09-19/2003-10-01,3,0,4,merged,
@@ -726,8 +726,8 @@ SIMPLEXINF,Simplex Infrastructures Ltd.,SIMPLEXCON SIMPLEXINF,1997-08-01,2009-12
 SINTEX,Sintex Industries Ltd.,SINTEX,1998-11-05,2009-12-31,2450,2002-09-19/,1,1,6,trading at the end of 2009,
 SIRPAPER,Sirpur Paper Mills Ltd.,SIRPAPER,1997-08-01,2009-12-31,2821,2002-09-19/,1,0,5,trading at the end of 2009,
 SIVIND,SIV Industries Ltd.,SIVIND,1997-08-01,2004-12-24,1778,1998-08-01/2002-04-23,0,1,38,suspended,38 days in the index with no trade
-SKFINDIA,SKF India Ltd.,SKFBEARING SKFINDIA,1997-08-01,2009-12-31,3095,1998-08-01/,2,0,5,trading at the end of 2009,
-SKUMARSYNF,S. Kumars Nationwide Ltd.,SKUMARSYNF,1997-08-01,2009-12-31,2965,2002-09-19/2008-04-24 2008-09-10/,1,0,9,trading at the end of 2009,
+SKFINDIA,SKF India Ltd.,SKFBEARING SKFINDIA,1997-08-01,2009-12-31,3095,1998-08-01/,1,0,5,trading at the end of 2009,
+SKUMARSYNF,S. Kumars Nationwide Ltd.,SKUMARSYNF,1997-08-01,2009-12-31,2965,2002-09-19/2008-04-24 2008-09-10/,2,0,9,trading at the end of 2009,
 SMARTLINK,Smartlink Network Systems Ltd.,D-LINK SMARTLINK,2001-04-11,2009-12-31,2166,2002-04-23/,2,0,5,trading at the end of 2009,
 SMITHKLPHA,Smithkline Beecham Pharmaceuticals (I) Ltd.-Merged,SMITHKLPHA,1997-08-01,2001-10-29,1061,1998-08-01/2001-12-07,1,0,39,merged,39 days in the index with no trade
 SNOWCEMIND,Snowcem India Ltd.,SNOWCEMIND,1997-08-01,2006-09-12,2254,1998-08-01/2004-12-10,0,0,9,suspended,
@@ -744,7 +744,7 @@ SPSL,Shree Precoated Steels Ltd.,SPSL,2006-09-26,2009-05-08,642,2007-01-24/2009-
 SQRDSFWARE,DSQ Software Ltd.,SQRDSFWARE,1997-08-01,2005-10-07,2045,1999-12-08/2005-09-26,0,0,16,suspended,
 SQUAREDBIO,Origin Agrostar Ltd.,SQUAREDBIO,1997-08-04,2001-06-26,636,2000-11-29/2001-12-07,0,5,164,suspended,164 days in the index with no trade
 SREERAYALK,Sree Rayalaseema Alkalies & Allied Chemicals Ltd.,SREERAYALK,1997-08-01,2001-02-27,839,1998-08-01/2001-04-25,0,1,57,withdrawn by NSE,57 days in the index with no trade
-SREINFRA,SREI Infrastructure Finance Ltd.,SREINTFIN,1997-08-01,2009-12-31,2832,2002-09-19/,1,1,20,trading at the end of 2009,1 gap not explained
+SREINFRA,SREI Infrastructure Finance Ltd.,SREINTFIN,1997-08-01,2009-12-31,2832,2002-09-19/,3,1,20,trading at the end of 2009,1 gap not explained
 SRF,SRF Ltd.,SRF,1997-08-01,2009-12-31,3088,1998-08-01/,1,0,6,trading at the end of 2009,
 SRIADIKARI,Sri Adhikari Brothers Television Network Ltd.,SRIADIKARI,1999-06-09,2007-10-24,2106,2000-05-24/2007-10-25,1,0,5,restructured,
 SRIVISHCEM,Sri Vishnu Cement Ltd.- Merged,SRIVISHCEM,1997-08-01,2003-02-24,1071,1999-05-26/2001-08-31,0,1,46,merged,46 days in the index with no trade
@@ -769,13 +769,13 @@ SUNPHARMA,Sun Pharmaceutical Industries Ltd.,SUNPHARMA,1997-08-01,2009-12-31,309
 SUNTV,Sun TV Network Ltd.,SUNTV,2006-04-24,2009-12-31,915,2006-09-22/,1,0,5,trading at the end of 2009,
 SUPPETRO,Supreme Petrochem Ltd.,SUPPETRO,1997-08-01,2009-12-31,3091,1998-08-01/,0,0,5,trading at the end of 2009,
 SUPREMEIND,Supreme Industries Ltd.,SUPREMEIND,1997-08-01,2009-12-31,3085,1998-08-01/,1,0,5,trading at the end of 2009,
-SURAJDIAMN,Winsome Diamonds and Jewellery Ltd.,SURAJDIAMN,1997-08-01,2009-12-31,3098,1998-08-01/2002-09-19,0,0,5,trading at the end of 2009,
+SURAJDIAMN,Winsome Diamonds and Jewellery Ltd.,SURAJDIAMN,1997-08-01,2009-12-31,3098,1998-08-01/2002-09-19,1,0,5,trading at the end of 2009,
 SURYAROSNI,Surya Roshni Ltd.,SURYAROSNI,1997-08-01,2009-12-31,3039,2002-09-19/,0,0,5,trading at the end of 2009,
 SURYCOTMIL,Suryalakshmi Cotton Mills Ltd.,SURYCOTMIL,1997-08-01,2005-04-05,1015,2004-12-10/2005-04-06,0,8,4,"restructured, went on as SURYALAXMI",
 SUZLON,Suzlon Energy Ltd.,SUZLON,2005-10-19,2009-12-31,1039,2006-03-23/,1,0,5,trading at the end of 2009,
 SWARAJENG,Swaraj Engines Ltd.,SWARAJENG,1997-08-01,2009-12-31,3050,1998-08-01/,1,0,6,trading at the end of 2009,
 SWARAJMAZD,SML Isuzu Ltd.,SWARAJMAZD,1997-08-01,2009-12-31,3000,2004-01-02/2009-03-27,0,0,6,trading at the end of 2009,
-SYNDIBANK,Syndicate Bank,SYNDIBANK,1999-12-27,2009-12-31,2500,2001-12-07/,1,0,5,trading at the end of 2009,1 action inferred from the price
+SYNDIBANK,Syndicate Bank,SYNDIBANK,1999-12-27,2009-12-31,2500,2001-12-07/,2,0,5,trading at the end of 2009,1 action inferred from the price
 SYNTHCHEM,Synthetics & Chemicals Ltd.,SYNTHCHEM,1997-08-01,2000-07-04,631,1998-08-01/1999-12-08,0,0,12,suspended,ending from a weak source
 TAJGVK,Taj GVK Hotels & Resorts Ltd.,TAJGVK,2000-12-20,2009-12-31,2219,2002-04-23/,1,0,5,trading at the end of 2009,
 TATACHEM,Tata Chemicals Ltd.,TATACHEM,1997-08-01,2009-12-31,3100,1998-08-01/,1,0,5,trading at the end of 2009,
@@ -787,18 +787,18 @@ TATAFIN,Tata Finance Ltd.,TATAFIN,1997-08-01,2005-08-04,2010,1998-08-01/2005-08-
 TATAHYDRO,Tata Hydro-Electric Power Supply Co. Ltd.,TATAHYDRO,1997-08-01,2000-11-28,831,1998-08-01/2000-11-29,0,0,5,merged,
 TATAINFO,Infomedia Press Ltd.,TATAPRESS TATAINFO,1997-08-01,2006-08-09,2165,1998-08-01/2006-08-10,3,0,6,"restructured, went on as INFOMEDIA",
 TATAINVEST,Tata Investment Corporation Ltd.,INVESTCORP TATAINVEST,1997-08-01,2009-12-31,2600,1998-08-01/,3,0,16,trading at the end of 2009,
-TATAMETALI,Tata Metaliks Ltd.,TATAMETALI,1997-08-01,2009-12-31,3096,2005-04-06/,0,0,5,trading at the end of 2009,
+TATAMETALI,Tata Metaliks Ltd.,TATAMETALI,1997-08-01,2009-12-31,3096,2005-04-06/,1,0,5,trading at the end of 2009,
 TATAPOWER,Tata Power Co. Ltd.,TATAPOWER,1997-08-01,2009-12-31,3100,1998-08-01/,0,0,5,trading at the end of 2009,
 TATASTEEL,Tata Steel Ltd.,TISCO TATASTEEL,1997-08-01,2009-12-31,3100,1998-08-01/,2,0,5,trading at the end of 2009,
 TATASTLBSL,Bhushan Steel Ltd.,BHUSANSTL,1997-08-01,2009-12-31,2788,2002-07-09/2002-09-19 2004-07-09/,0,1,5,trading at the end of 2009,
-TATASTLLP,Tata Sponge Iron Ltd.,IPITATASPO TATASPONGE,1997-08-01,2009-12-31,3059,1998-08-01/2002-09-19 2003-04-07/,3,0,6,trading at the end of 2009,
+TATASTLLP,Tata Sponge Iron Ltd.,IPITATASPO TATASPONGE,1997-08-01,2009-12-31,3059,1998-08-01/2002-09-19 2003-04-07/,4,0,6,trading at the end of 2009,
 TATATIMKEN,Timken India Ltd.,TATATIMKEN TIMKEN,1997-08-01,2009-12-31,2006,1998-08-01/2002-09-19,0,1,5,trading at the end of 2009,
 TATAUNISYS,Tata Infotech Ltd.-Merged,TATAUNISYS,1997-08-01,2003-03-31,1414,1998-08-01/2003-04-01,2,0,5,withdrawn by NSE,
 TATAVASHIS,Vashisti Detergents Ltd.,TATAVASHIS,1997-08-01,2006-03-22,2166,1999-05-26/2006-03-23,0,0,5,merged,
 TCS,Tata Consultancy Services Ltd.,TCS,2004-08-25,2009-12-31,1329,2004-12-22/,2,0,5,trading at the end of 2009,
 TECHM,Tech Mahindra Ltd.,TECHM,2006-08-28,2009-12-31,825,2007-01-24/,0,0,5,trading at the end of 2009,
 TEXTOOL,Textool Co. Ltd.- Merger,TEXTOOL,1997-08-01,2000-09-19,770,1998-08-01/2000-09-03,0,0,6,withdrawn by NSE,
-TFCILTD,Tourism Finance Corporation of India Ltd.,TFCILTD,1997-08-01,2009-12-31,3089,1999-02-03/,4,0,6,trading at the end of 2009,2 actions inferred from the price
+TFCILTD,Tourism Finance Corporation of India Ltd.,TFCILTD,1997-08-01,2009-12-31,3089,1999-02-03/,4,0,6,trading at the end of 2009,1 action inferred from the price
 THERMAX,Thermax Ltd.,THERMAX,1997-08-01,2009-12-31,3099,1998-08-01/,1,0,5,trading at the end of 2009,
 THIRUSUGAR,Thiru Arooran Sugars Ltd.,THIRUSUGAR,1997-08-01,2009-12-31,2623,1998-08-01/2009-03-27,0,1,50,trading at the end of 2009,50 days in the index with no trade
 THOMASCOOK,Thomas Cook (India) Ltd.,THOMASCOOK,1997-08-01,2009-12-31,3099,1998-08-01/,4,0,5,trading at the end of 2009,
@@ -807,7 +807,7 @@ TIPSINDLTD,Tips Industries Ltd.,TIPSINDLTD,2000-11-20,2009-12-31,2274,2001-12-07
 TIRUMALCHM,Thirumalai Chemicals Ltd.,TIRUMALCHM,1997-08-01,2009-12-31,3074,2002-09-19/2003-01-21,0,0,5,trading at the end of 2009,
 TITAN,Titan Industries Ltd.,TITAN,1997-08-01,2009-12-31,3099,1998-08-01/,1,0,5,trading at the end of 2009,
 TMPV,Tata Motors Ltd.,TELCO TATAMOTORS,1997-08-01,2009-12-31,3100,1998-08-01/,2,0,5,trading at the end of 2009,
-TNPETRO,Tamilnadu Petroproducts Ltd.,TNPETRO,1997-08-01,2009-12-31,3099,1998-08-01/,6,0,5,trading at the end of 2009,1 action inferred from the price
+TNPETRO,Tamilnadu Petroproducts Ltd.,TNPETRO,1997-08-01,2009-12-31,3099,1998-08-01/,5,0,5,trading at the end of 2009,
 TNPL,Tamil Nadu Newsprint & Papers Ltd.,TNPL,1997-08-01,2009-12-31,3099,1998-08-01/,0,0,5,trading at the end of 2009,
 TNTELE,Tamilnadu Telecommunications Ltd.,TNTELE,1997-08-01,2009-12-31,2969,2002-09-19/2005-09-26,0,1,20,trading at the end of 2009,
 TODAYS,Todays Writing Instruments Ltd.,TODAYS,2001-10-08,2009-12-31,2028,2003-05-02/2007-09-24,0,0,5,trading at the end of 2009,
@@ -841,24 +841,24 @@ UNIONBANK,Union Bank of India,UNIONBANK,2002-09-24,2009-12-31,1813,2003-04-01/,0
 UNIONCARBI,Eveready Industries India Ltd.,UNIONCARBI,1997-08-01,2005-03-14,1890,1999-02-03/2005-03-15,0,0,5,restructured,
 UNITDSPR,United Spirits Ltd.,MCDOWELL-N,2001-09-27,2009-12-31,2060,2002-09-19/,0,0,5,trading at the end of 2009,
 UNITECH,Unitech Ltd.,UNITECH,1997-08-01,2009-12-31,3070,1998-08-01/,2,0,6,trading at the end of 2009,
-UNITEDBREW,United Breweries Ltd.-Old,UNITEDBREW,1997-08-01,2002-08-09,1246,1998-08-01/2002-08-13,0,0,5,restructured,
+UNITEDBREW,United Breweries Ltd.-Old,UNITEDBREW,1997-08-01,2002-08-09,1246,1998-08-01/2002-08-13,1,0,5,restructured,
 UNITEDPHOS,United Phosphorous Ltd. -Sus,UNITEDPHOS,1997-08-01,2003-12-04,1589,1998-08-01/2003-12-05,0,0,5,"restructured, went on as UNIPHOS",
 UNITY,Unity Infraprojects Ltd.,UNITY,2006-06-12,2009-12-31,879,2007-03-06/,0,0,5,trading at the end of 2009,
 UNIWESTBNK,United Western Bank Ltd.,UNIWESTBNK,1997-08-01,2006-09-29,2294,2002-04-23/2006-10-05,2,0,6,merged,
 UPL,UPL Ltd.,UNIPHOS,2004-01-23,2009-12-31,1477,2004-08-30/,2,0,5,trading at the end of 2009,
 USHAINDIA,Usha (India) Ltd.,USHAINDIA,1997-08-01,2002-09-30,1268,1998-08-01/2002-09-19,0,0,29,withdrawn by NSE,
 USHAMART,Usha Martin Ltd.,USHABELTRO USHABEL USHAMART,1997-08-01,2009-12-31,3088,1998-08-01/,2,0,5,trading at the end of 2009,
-UTTAMSTL,Uttam Galva Steels Ltd.,UTTAMSTL,1997-08-01,2009-12-31,3027,1998-08-01/,0,0,6,trading at the end of 2009,
+UTTAMSTL,Uttam Galva Steels Ltd.,UTTAMSTL,1997-08-01,2009-12-31,3027,1998-08-01/,1,0,6,trading at the end of 2009,
 UTTAMSUGAR,Uttam Sugar Mills Ltd.,UTTAMSUGAR,2006-04-10,2009-12-31,922,2007-04-04/2009-10-22,0,0,5,trading at the end of 2009,
 UTVSOF,UTV Software Communication Ltd.,UTVSOF,2005-03-17,2009-12-31,1188,2009-03-27/,0,0,5,trading at the end of 2009,
 V2RETAIL,V2 Retail Ltd.,VISHALRET,2007-07-04,2009-12-31,613,2009-03-27/,0,0,5,trading at the end of 2009,
 VALUEIND,Value Industries Ltd.,VDOCONAPPL VALUEIND,1997-08-01,2009-12-31,3097,1998-08-01/2009-10-22,0,0,5,trading at the end of 2009,
 VARDHMNSPG,Vardhman Holdings Ltd.,VARDHMNSPG,1997-08-01,2005-04-12,1895,1998-08-01/2002-09-19 2003-03-06/2005-04-13,0,0,7,restructured,
-VARDMNPOLY,Vardhman Polytex Ltd.,VARDMNPOLY,1997-08-01,2009-12-31,3020,1999-02-03/2002-09-19 2003-05-23/2008-09-10,5,0,6,trading at the end of 2009,1 action inferred from the price
-VARUNSHIP,Varun Shipping Co. Ltd.,VARUNSHIP,1997-08-01,2009-12-31,3097,1998-08-01/2002-09-19 2007-04-04/,4,0,5,trading at the end of 2009,
+VARDMNPOLY,Vardhman Polytex Ltd.,VARDMNPOLY,1997-08-01,2009-12-31,3020,1999-02-03/2002-09-19 2003-05-23/2008-09-10,5,0,6,trading at the end of 2009,
+VARUNSHIP,Varun Shipping Co. Ltd.,VARUNSHIP,1997-08-01,2009-12-31,3097,1998-08-01/2002-09-19 2007-04-04/,7,0,5,trading at the end of 2009,
 VDOCONINTL,Videocon International Ltd.,VDOCONINTL,1997-08-01,2006-01-05,2115,1998-08-01/2006-01-06,0,0,5,merged,
 VEDL,Sesa Sterlite Ltd.,SESAGOA,1998-03-11,2009-12-31,2951,1998-08-01/,2,0,5,trading at the end of 2009,
-VENKEYS,Venky's (India) Ltd.,WESTHATCH VENKEYS,1997-08-01,2009-12-31,3088,2002-08-20/,1,0,5,trading at the end of 2009,
+VENKEYS,Venky's (India) Ltd.,WESTHATCH VENKEYS,1997-08-01,2009-12-31,3088,2002-08-20/,2,0,5,trading at the end of 2009,
 VESUVIUS,Vesuvius India Ltd.,VESUVIUS,1997-08-01,2009-12-31,3095,1998-08-01/,0,0,5,trading at the end of 2009,
 VIDEOIND,Videocon Industries Ltd.,VDOLEASE VIDEOIND,1997-08-01,2009-12-31,2743,2006-07-14/,0,0,5,trading at the end of 2009,
 VIJAYABANK,Vijaya Bank,VIJAYABANK,2001-01-10,2009-12-31,2239,2002-04-23/,0,0,5,trading at the end of 2009,

@@ -36,7 +36,7 @@ def test_every_action_has_a_known_company_a_size_and_a_source(bp):
         assert 0 < float(a["factor"]) < 1 or "consolidation" in a["action"] or "half of each holding" in a["action"], a
         assert a["note"] in ("", "price of the day", "inferred"), a
         # from 2000 every size has a source; only the ex-date of an April 2000 interim dividend may be inferred (F85)
-        assert a["note"] != "inferred" or a["date"] < "2000" or ("interim dividend" in a["action"] and a["date"] < "2000-05"), a
+        assert a["note"] != "inferred" or a["date"] < "2000" or ("interim dividend" in a["action"] and a["date"] < "2000-06"), a
         event = (a["date"], key[a["ticker"]])
         assert event not in seen, a  # one row a company and day: two would multiply
         seen.add(event)

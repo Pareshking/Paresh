@@ -532,3 +532,15 @@ def test_a_short_column_gets_its_earlier_sessions_and_no_stored_close_moves():
     out, filled = mod.fill_short_columns(closes, raw, ["SHORT", "NOWHERE"])
     assert filled == {"SHORT": 2}
     assert list(out["SHORT"]) == [6.0, 6.5, 7.0] and list(out["AAA"]) == [10.0, 10.5, 11.0]
+
+
+def test_a_correction_follows_a_renamed_company_and_a_lost_one_is_named():
+    """S331 F86: two corrections written under old symbols were left out without a word."""
+    from src.loaders.nse_prices import on_joined_symbol
+
+    renames = {"OLD": {"new_symbol": "MID"}, "MID": "NEW", "X": "Y", "Y": "X"}
+    noted = [{"symbol": "OLD", "before": "2023-03-24", "factor": 0.5}, {"symbol": "NEW", "before": "2020-01-01", "factor": 0.9},
+             {"symbol": "GONE", "before": "2020-01-01", "factor": 0.9}, {"symbol": "X", "before": "2020-01-02", "factor": 0.9}]
+    kept, lost = on_joined_symbol(noted, ["NEW"], renames)
+    assert [c["symbol"] for c in kept] == ["NEW", "NEW"]
+    assert lost == ["GONE 2020-01-01", "X 2020-01-02"]

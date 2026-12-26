@@ -524,6 +524,18 @@
    "before": "2008-02-11",
    "factor": 0.9917,
    "evidence": "Demerger of the investment business to Octav Investments, 2 shares (Rs 10) for every 25 held, record date 18 Feb 2008; 3,014,869 Octav shares allotted on 28 Feb 2008, which is 2 for 25 on KEC's 37.69 million. The price rose 9.7% that day, so it is priced by the new share's first close: 81.55 on 8 Aug 2008 is Rs 6.52 a share held; factor C / (C + V), C 776.00. NSE's daily file proves the pair: the new share's first previous close is this share's last before the ex-date. https://www.sgssl.co.in/market/company-profile/Announcements/AnnouncementsDetails.aspx?date=08/06/2007&code=27273&num=27 (S331)"
+  },
+  {
+   "symbol": "SUNCLAYLTD",
+   "before": "2023-03-24",
+   "factor": 0.7686,
+   "evidence": "Bonus of 116 preference shares of Rs 10 (9%, redeemed at Rs 10 after 12 months) for every share, record date 24 Mar 2023: Rs 1,160 a share held. NSE lists it the wrong way round, \"Bonus Ncrps 1:116\", so the rule read Rs 0.09. Priced like every payout of 10% or more, C / (C + D), C 3,853.40, D 1,160; the close fell 20.0%, that day's limit. \"116 NCRPS of face value of INR 10 each fully paid up, for every 1 equity share of INR 5 each fully paid up\"; 234,69,21,860 allotted on 25 Mar 2023. https://www.bseindia.com/xml-data/corpfiling/AttachHis/24dc6f38-6d1f-4df1-9988-e29eba49894e.pdf (S331)"
+  },
+  {
+   "symbol": "GENUSPOWER",
+   "before": "2026-02-06",
+   "factor": 0.98,
+   "evidence": "Demerger of the strategic investment business to Genus Prime Infra (BSE 532425, already listed), 1 share (Rs 2) for every 6 held, record date 6 Feb 2026; 5,07,76,631 shares allotted on 10 Apr 2026. The price rose 3.3% that day, so it is priced by the other share's close: 32.14 on 6 Feb 2026 is Rs 5.36 a share held; factor C / (C + V), C 262.35. https://nsearchives.nseindia.com/corporate/GENUSPOWER_10042026211616_07DisclosureAllotmentofSharessigned.pdf (S331)"
   }
  ],
  "special_sessions": {
