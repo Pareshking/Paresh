@@ -19,6 +19,7 @@ from time import perf_counter as _perf
 import html
 import json
 import re
+import time
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -43,7 +44,7 @@ from src.engine.backtest_export import RunSpec, export_zip, rules_table, trades_
 from src.engine.backtester import ATH_MIN_YEARS_RANGE, SESSIONS_PER_MONTH, IndexListMissing, index_risk, run_backtest
 from src.engine.index_universe import INDICES, index_history
 from src.engine.pipeline import price_fingerprint
-from src.engine.track_record import LATER_FROM, SHADOWS, TRACK_RECORD_CONFIG
+from src.engine.track_record import LATER_FROM, SHADOWS, TRACK_RECORD_CONFIG, newest_rules_from
 from src.ui.sell_rules import change_sentence, exit_ema
 from src.loaders.nse_long import FIRST_DAY as LONG_FILE_FROM
 from src.loaders.price_loader import fetch_benchmark_history
@@ -235,6 +236,22 @@ def _early_close():
     return nse_early.close()
 
 
+_RETRY_AFTER = 60.0         # seconds before a failed download is tried again
+_early_failed: dict[str, float] = {}
+
+
+def _kept_only_if_read(read):
+    """`read()`'s frame; a failed download is forgotten after a minute, not kept for the cache's hour (S334)."""
+    name = read.__name__
+    if name in _early_failed and time.monotonic() - _early_failed[name] >= _RETRY_AFTER:
+        del _early_failed[name]
+        read.clear()
+    frame = read()
+    if frame is None:
+        _early_failed.setdefault(name, time.monotonic())
+    return frame
+
+
 @st.cache_resource(show_spinner=False, ttl=3600, max_entries=1)
 def _early_value():
     from src.loaders import nse_early
@@ -332,7 +349,7 @@ def _history_inputs(rank_df: pd.DataFrame, choice: dict, bounds: dict) -> dict |
     old = None
     if start < bp.DEFAULT_START and eh.has(key, bounds.get("early")):
         # Before 2010 (S334): the period's own prices and lists, joined to the long file's.
-        old = _early_close()
+        old = _kept_only_if_read(_early_close)
         if old is None:
             kit.note("The prices before 2010 are not available right now.", f"The test starts in {first:%b %Y} instead.", kind="warning")
         else:
@@ -380,7 +397,7 @@ def _history_inputs(rank_df: pd.DataFrame, choice: dict, bounds: dict) -> dict |
     if floor:
         value = _long_value()
         if value is not None and period:
-            before = _early_value()
+            before = _kept_only_if_read(_early_value)
             value = None if before is None else eh.join_value(before, value, cols)
         if value is None:
             kit.note("Traded value is not available right now, so the floor is off for this run.", kind="warning")
@@ -406,7 +423,7 @@ def _early_frames(early: pd.DataFrame, long: pd.DataFrame, ever, stop: float, fl
     share = None
     cols = sorted(set(ever) & (set(early.columns) | set(long.columns)))
     if floor:
-        value = _early_value()
+        value = _kept_only_if_read(_early_value)
         if value is None:
             return long, None, {}
         from src.loaders import nse_early
@@ -724,7 +741,7 @@ def head(f: dict) -> list:
         title = (e(f"Over {sm.months} months, this rule ")
                  + kit.verdict(f"{verb} {_pc(None if sm.total is None else abs(sm.total))}", ahead)
                  + e(_against(sm.bench_total, _bm(f)) + "."))
-    who = (f"The live rules, as they stand from the {LATER_FROM:%B %Y} book," if f["default"] else
+    who = (f"The live rules, as they stand from the {newest_rules_from():%B %Y} book," if f["default"] else
            f"The rules to {LATER_FROM - 1:%B %Y}," if f.get("to_december") else "These rules")
     early = h.get("early")
     cost = (f"the costs of the time ({EARLY_COSTS_SHORT.removeprefix('a round trip costs ')}, {f['s']['cost_bps']:g} bps from 2010)" if early and early["costs"]
@@ -1610,9 +1627,9 @@ def early_turn(choice: dict):
     if choice["start"] >= bp.DEFAULT_START:
         yield
         return
-    _early_close()
+    _kept_only_if_read(_early_close)
     if choice.get("early_floor") or choice.get("floor"):
-        _early_value()
+        _kept_only_if_read(_early_value)
     if choice.get("floor"):
         _long_value()
     queued = _queue_note()

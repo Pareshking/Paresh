@@ -21,7 +21,7 @@ import pandas as pd
 from src.core.config import DAYS_PER_YEAR
 from src.loaders.nse_indices import FIRST_SESSION as NSE_FILE_FROM
 from src.engine.metrics import a_year_rate, drawdown, max_drawdown
-from src.engine.track_record import LATER_FROM, live_config
+from src.engine.track_record import newest_live_config
 from src.loaders.app_pack import resolve as _pack
 
 # The run the page opens on, and the one the weekly reference re-runs: the live
@@ -30,9 +30,9 @@ from src.loaders.app_pack import resolve as _pack
 DEFAULT_INDEX = "nifty_500"
 DEFAULT_START = pd.Period("2010-01", "M")
 DEFAULT_RULE = "live"
-# Its buying and selling rules: the live system's, as they stand from the January 2027 book, for every month of the run
-# (S329). To 25 Dec 2026 it was track_record.TRACK_RECORD_CONFIG, the rules to December 2026.
-DEFAULT_CONFIG = live_config(LATER_FROM)
+# Its buying and selling rules: the live system's as last decided (track_record.LIVE_RULE_CHANGES), for every month of the
+# run (S329, S334): a change to the live rules moves this page with it. To 25 Dec 2026 it was track_record.TRACK_RECORD_CONFIG, the rules to December 2026.
+DEFAULT_CONFIG = newest_live_config()
 _RUN_KEYS = ("top_n", "rebal_freq", "weight_method", "config_weights", "cost_bps", "buffer_n", "ema_period", "exit_ema_period",
              "high_pct", "exit_high_pct", "score_skip", "no_buy_index", "stock_cap", "sector_cap", "hold_cap", "buy_size",
              "weight_reset_months")
