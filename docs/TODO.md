@@ -102,7 +102,7 @@ Measurements and reasons: `docs/archive/MEMORY_AUDIT_2026-10-08.md`.
 | S331 | Backtest history before 2010; the live file's missed actions (user, 26 Dec 2026) | A Saturday build passes its limits with `demergers_not_taken_out` empty | [~] History done. 60 corrections on the branch, for after the freeze: [faults](archive/S331_LIVE_PRICE_FAULTS_2026-12-26.md), [payouts](archive/S331_RANKING_PAYOUTS_2026-12-26.md). Left: old and new figures shown, limits |
 | S333 | Entry, exit, number of stocks (user, 26 Dec 2026) | Results by a plan fixed first | [x] [Keep sell later, 20 stocks](archive/S333_STRATEGY_RESULTS_2026-12-26.md) |
 | S334 | Backtest page from July 1999 (user, 26 Dec 2026) | A run from Jul 1999 opens on the live site | [~] #899 merged, files on R2. After the freeze: it opens on the newest live rules by itself, with a test (user, 26 Dec: "yes, make it automatic"); a failed download is not remembered for an hour; gaps 5-7 ([list](archive/S329_BACKTEST_GAPS_2026-12-24.md)) |
-| S335 | Dated share counts and market caps, from 2006 if sources agree (user, 26 Dec: "must have") | Within 1% of NSE's own in Jan 2010 and Feb 2024 | [ ] No source yet for 2020 to Jan 2024 |
+| S335 | Dated share counts and market caps, from 2006 (user, 26 Dec: "must have") | Within 1% of NSE's own in Jan 2010 and Feb 2024 | [ ] Sources found for all of 2006 on, all NSE from Dec 2015; downloading |
 | S336 | Stress test of the live rule (user, 26 Dec: "Perform monte carlo stress test") | A plan fixed first | [x] [Results](archive/S336_STRESS_RESULTS_2026-12-26.md) |
 
 ## Ongoing
