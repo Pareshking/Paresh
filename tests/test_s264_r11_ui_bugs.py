@@ -124,9 +124,10 @@ def test_c06_008_the_header_pill_says_the_date_is_unknown_when_the_check_fails(m
 
 def test_c08_029_configuration_reads_freshness_through_one_guard_only():
     """The table swallowed the failure and the footer then raised on it, taking the page down."""
-    src = _src("src/ui/views/config_view.py")
-    assert "data_freshness()" not in src
-    assert src.count("freshness_or_unknown(") >= 2
+    # The table moved to the Data page (S325); each page reads the freshness once, guarded.
+    for page in ("config_view", "data_view"):
+        src = _src(f"src/ui/views/{page}.py")
+        assert "data_freshness()" not in src and src.count("freshness_or_unknown(") == 1, page
 
 
 def test_c09_042_the_screener_data_line_warns_when_the_freshness_check_fails(monkeypatch, logs):

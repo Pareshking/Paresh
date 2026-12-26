@@ -83,7 +83,10 @@ jobs:
       # A night that re-keyed stored rows (a rename added to nse_index_aliases.csv, S290) moved
       # rows dated inside the frozen history, so that night rolls everything into the history
       # file (--freeze); any other night writes only the later sessions.
+      # A row dated inside the frozen history that is new or changed is refused (S264 C02-026): the export writes
+      # everything else and exits 3, noted here, and the last step fails the run once the copy is committed.
       - name: Write the app's copy (sessions after the frozen history file)
+        id: compact
         if: ${{ !inputs.until }}
         env:
           REKEYED: ${{ steps.collect.outputs.rekeyed }}
@@ -92,7 +95,12 @@ jobs:
             echo "Re-keyed ${REKEYED} stored rows: rolling the app's copy into its history file"
             python scripts/export_nse_indices_compact.py --store nse_indices.parquet --freeze
           else
-            python scripts/export_nse_indices_compact.py --store nse_indices.parquet
+            rc=0; python scripts/export_nse_indices_compact.py --store nse_indices.parquet || rc=$?
+            if [ "$rc" = 3 ]; then
+              echo "refused=1" >> "$GITHUB_OUTPUT"
+            elif [ "$rc" != 0 ]; then
+              exit "$rc"
+            fi
           fi
       - name: Commit the app's copy
         if: ${{ !inputs.until }}
@@ -110,3 +118,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/start_successors.sh app_pack.yml
+
+      # Last, after the publish, the commit and the chain: the failure alert fires for a refused change.
+      - name: Fail when a change to a stored or frozen figure was refused
+        if: steps.compact.outputs.refused == '1' || steps.collect.outputs.restated != ''
+        run: |
+          echo "::error::A change to the frozen history or a stored close was refused (see the steps above); tonight's other rows were committed"
+          exit 1

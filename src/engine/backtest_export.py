@@ -96,6 +96,7 @@ class RunSpec:
     exit_high_pct: float | None = None
     exit_ath_pct: float | None = None
     score_method: str = "sharpe"
+    no_buy_name: str = ""                # an index whose stocks were not bought (run_backtest's no_buy_index, S329)
     score_skip: int = 0                  # sessions the score is read before the signal day (S219-6)
     hold_cap: float | None = None        # a kept holding cut back only above this (the live rule)
     # The live rule's buys and resets (run_backtest's buy_size and weight_reset_months): each new
@@ -118,9 +119,10 @@ def _engine_default(name: str):
 def research_kwargs() -> dict[str, Any]:
     """A research run's settings: the record's (track_record.run_backtest_kwargs) with the research caps, which the
     Backtest reads from Configuration (risk_settings). scripts/canonical_parity_check.py's check 6 runs on them,
-    scripts/audit_baseline.py on BASELINE_SETTINGS of them (S264 C10-039: both typed them)."""
-    from src.engine.track_record import TRACK_RECORD_CONFIG, run_backtest_kwargs
-    return {**run_backtest_kwargs(TRACK_RECORD_CONFIG), "stock_cap": DEFAULT_STOCK_CAP, "sector_cap": DEFAULT_SECTOR_CAP}
+    scripts/audit_baseline.py on BASELINE_SETTINGS of them (S264 C10-039: both typed them). RECORD_CONFIG, so check 6 sells
+    as the record does from the January 2027 book (S329): on the old rule it failed from January's freeze on."""
+    from src.engine.track_record import RECORD_CONFIG, run_backtest_kwargs
+    return {**run_backtest_kwargs(RECORD_CONFIG), "stock_cap": DEFAULT_STOCK_CAP, "sector_cap": DEFAULT_SECTOR_CAP}
 
 
 # The settings scripts/audit_baseline.py's fixed run was first recorded with; the rest stay at the engine's defaults.
@@ -254,6 +256,9 @@ def rules_table(spec: RunSpec, trades: pd.DataFrame) -> pd.DataFrame:
         ("Z-scored Sharpe ratios" if spec.score_method == "sharpe" else "Z-scored plain returns")
         + f" over {', '.join(str(m) + 'M' for m in horizons)} blended with weights {weights_txt}"
         + (", each stock scored against that date's index members only" if pit else ""))
+    if spec.no_buy_name:
+        add("Entry rules", "Not bought", f"A stock on the {spec.no_buy_name}'s list of the day",
+            "A stock already held may stay when it joins the list")
     if spec.score_skip:
         add("Entry rules", "Score read early", f"{spec.score_skip} sessions before T",
             "The filters, the membership and the fill stay on T")

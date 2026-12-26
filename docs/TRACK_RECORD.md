@@ -190,8 +190,8 @@ is labelled as unfrozen wherever it is shown.
 
 ## 5. Configuration
 
-Pinned in `TRACK_RECORD_CONFIG` (`src/engine/track_record.py`), mirroring the
-Backtest tab's defaults:
+Pinned in `TRACK_RECORD_CONFIG` and, for the selling rule of January 2027, `RECORD_CONFIG` (`src/engine/track_record.py`).
+The Backtest page opens on the rules as they stand from that book (section 15):
 
 ```
 top_n 20 · monthly rebalance · 50 EMA · 80% of 52W high
@@ -200,6 +200,7 @@ weights 10/30/30/20/10 · benchmark ^CRSLDX
 hard caps: 5% per stock · 40% per NSE industry (≤ 8 of 20 names), never relaxed
 from the 30 Nov 2026 signal: six-monthly reset (hold_cap 0.15, buy_size 0.05, weight_reset_months [3, 9], hold_cap_from 2026-11-30)
 from the 30 Nov 2026 signal: the day's index members only are scored (members_only_scoring_from 2026-11-30)
+from the 30 Dec 2026 signal: a holding is sold below its 200 EMA or past the top 90 (exit_rule_from 2026-12-30; section 15)
 from the 30 Nov 2026 signal: 30 prints before any EMA is quoted (EMA_MIN_PRINTS 30, ema_warmup_from 2026-11-30)
 from the January 2027 book: the move across a gap in a stock's prices counts in its volatility (gap_returns_from 2026-12-01)
 the 52-week high is measured on the price source's own basis (PriceFrames.high_basis): closes where the feed carries no intraday highs
@@ -615,3 +616,44 @@ Rehearsed on 9 Dec 2026 as a dry run with the start moved to November 2026 (noth
 lookback, 25 names +5.43%, Long lookback, 20 names +5.45% (benchmark +9.66% from the 2 Nov fill, the same as the
 Recommendation's frozen November). The 1 Dec rebalance left the first with 25 names at 4.0% each and the second with 20 at
 drifted weights (2 bought, 2 sold, 18 kept).
+
+## 14. Shadow record: Best mix
+
+User, 24 Dec 2026 ("Have it from Jan 01 onwards"; TODO S329) and 25 Dec ("best mix (removing nifty 100)"; then "yes, approve both": the live score in place of 3, 6 and 9 months; then "Use best of all, in practice
+book to maximize return": that score read 5 sessions early). Fixed on 25 Dec, before the 30 Dec signal of its first month, and not changed after it. The rule of 24 Dec scored 3, 6 and 9 months and left out
+the most traded 20% (`docs/archive/S327_STRATEGIES_2026-12-24.md` section 10); the full backtest found nothing in the first and
+a steadier rule than the second (`docs/BACKTEST_RECORD.md` section 4). It is "Loose exits + skip 5 days" (section 12) with one rule more, so
+the two records side by side show what leaving out the Nifty 100 is worth. Same machinery as sections 9-13, never traded, the live records and the other
+shadows untouched.
+
+| | Best mix |
+|---|---|
+| Configuration | `TRACK_RECORD_CONFIG` with `score_skip` 5, `exit_ema_period` 200, `buffer_n` 90 and `no_buy_index` "nifty_100": a stock on the Nifty 100's list is not bought; one already held may stay when it joins |
+| The Nifty 100's list | dated, the Nifty 50 and Nifty Next 50 of `data/membership_history.json` together (`index_universe.index_history`), read for the day the book's own list is: the first day of the book month (section 5) |
+| Ledger (written from its first freeze, 1-5 Feb 2027) | `data/track_record_shadow_best_mix.json` |
+| First month | January 2027: ranked at the 30 Dec close, bought at the 31 Dec close |
+| Frozen by | `monthly_track_record.yml`, "Freeze the rule-search shadow records" (`update_track_record.py --shadow best_mix`); a failure only warns |
+| Shown | the Screener's "Best mix" preset (`src/engine/best_mix.py`: what these rules would buy at the last close with nothing held); named in the note under Portfolio's systems table and in the Backtest's "Can it be trusted" |
+
+**It refuses rather than guess.** Without the Nifty 100's list, or with one that does not reach a signal day, the freeze stops with the
+reason and writes nothing; the next scheduled run tries again.
+
+**The evidence** (`freeze_bundle` version 4) holds that list as `no_buy_list.json`; the replay reads it from there. No other book's
+bundle has it.
+
+---
+
+## 15. The selling rule from the January 2027 book
+
+Owner, 25 Dec 2026 ("Will follow from Jan 01 onwards"; TODO S329). A holding is sold below its 200D EMA or past the 90th qualified
+(to the December 2026 book: the 50D EMA and the 40th), or more than 20% below its 52-week high. Buying does not change.
+
+| Item | Setting |
+|---|---|
+| Rules | `track_record.live_config(month)`, `live_config_at(check)`; first signal 30 Dec 2026, first book January 2027 |
+| Recorded months | unchanged: the settings are left out of the fingerprint of every month before January 2027 |
+| A holding between its two averages | above the 200D and below the 50D EMA: kept, with a qualified place, though it could not be bought (`exit_watch.qualified_ranks`, `held`). Below the 200D and above the 50D: kept too, because it still passes the buying rule (`run_backtest`, `valid \| keep`); so it was in every test. Below both: sold |
+| Prices of the 200D EMA | the freeze's own (`model_record.record_frame`), on every page and in every live book: on the pages' prices it was up to 3.0 points away on the 750, 4.4 on the 1000 and 7.5 on Ultra Nano (rehearsal, 25 Dec 2026; DATA_FINDINGS F75) |
+| Practice records | unchanged: each keeps the settings it was fixed with. "Loose exits" then records the same rules as the live record, from a month earlier |
+| Backtest and Configuration | since 25 Dec 2026 the Backtest's opening run, Configuration's boxes and the weekly stored tests use these rules for every month of their run (`backtest_page.DEFAULT_CONFIG`); "Rules to Dec 2026" is a one-click set and an entry of the Backtest's section 10. "Loose exits" is not offered beside "Live rules", as they are the same |
+| Evidence | [BACKTEST_RECORD](BACKTEST_RECORD.md) sections 4 and 5: ahead after tax by 3.3 points a year on the Nifty 500 (2010-26) and 1.4 on the 750 (2021-26); not proven by the plan's own line |

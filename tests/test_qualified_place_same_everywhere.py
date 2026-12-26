@@ -25,7 +25,7 @@ def _ranking() -> pd.DataFrame:
         (4, "D", True, True), (5, "E", True, False), (6, "F", True, True),
         (7, "G", True, True), (8, "H", True, True),
     ]:
-        rows.append({"Rank": rank, "Symbol": sym, "Above 50 EMA": ema,
+        rows.append({"Rank": rank, "Symbol": sym, "Above 50 EMA": ema, "Above 200 EMA": ema,
                      "Near 52W High": near, "Industry": "Auto" if rank % 2 else "IT"})
     return pd.DataFrame(rows)
 

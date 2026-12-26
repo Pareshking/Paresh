@@ -24,6 +24,8 @@ _Last updated: 24 Dec 2026 (S312)_
   stops the night (exit 3). A new member Screener cannot serve goes to `data/screener_pending_history.json`: everything else is published,
   then the run fails at its last step so an alert opens.
 - **Extras** (`extra_symbols`: the > ₹2,000 Cr / Ultra Nano list and its price band) come after, best effort; they never fail the night.
+  From the 1 Jan 2027 session an extra with no Screener close that night, or another exchange's (S310), gets NSE's close as printed,
+  except over an announced split, bonus, demerger, rights or scheme, an NSE move over 35%, or a stored close not on NSE's level (S324, `fill_extras_from_nse`).
 - **Prices are behind** when a session is missing at 09:00 IST the next day (`market_time.last_due_session`); the header then says which.
 - **A month closing on the 2nd or 3rd is the retry working**, not a fault. Five days without a close is.
 

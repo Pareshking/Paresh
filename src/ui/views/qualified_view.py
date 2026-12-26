@@ -69,9 +69,10 @@ def industry_rows(df: pd.DataFrame) -> list[tuple[str, float, str, bool]]:
     return rows
 
 
-def render_qualified_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame) -> None:
+def render_qualified_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame, places: pd.Series | None = None) -> None:
     """The qualified list and where it comes from, drawn as the Actions page's
-    "Buy candidates" section: the picker and export in a bar of their own."""
+    "Buy candidates" section: the picker and export in a bar of their own. `places`: the plan's own qualified places,
+    which count the holdings the sell rules keep (S329); without them, the places among the stocks that may be bought."""
     ab_ema = (to_bool_mask(rank_df["Above 50 EMA"]) if "Above 50 EMA" in rank_df.columns
               else pd.Series(True, index=rank_df.index, dtype=bool))
     nr_hi = (to_bool_mask(rank_df["Near 52W High"]) if "Near 52W High" in rank_df.columns
@@ -86,7 +87,7 @@ def render_qualified_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame) -> Non
     # Place among the qualified, as on the Screener (audit, 8 Nov 2026: this table
     # showed "–" in Qualified # for every row).
     from src.engine.exit_watch import qualified_ranks
-    view["Qualified Rank"] = view["Symbol"].map(qualified_ranks(rank_df))
+    view["Qualified Rank"] = view["Symbol"].map(qualified_ranks(rank_df) if places is None else places)
     with actions:
         st.segmented_control("Show", [10, 15, 20, 25, 30], default=30, required=True,
                              key="qual_top_n", format_func=lambda n: f"Top {n}",

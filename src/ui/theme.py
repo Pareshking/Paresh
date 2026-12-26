@@ -112,7 +112,7 @@ FRACTION_PERCENT_COLUMNS: frozenset[str] = frozenset({
 SCALED_PERCENT_COLUMNS: frozenset[str] = frozenset({
     # Already multiplied by 100 at source
     "TURNOVER", "TURNOVER %", "COST DRAG %", "WEIGHT %",
-    "% HIGH", "% ATH", "% 50 EMA", "% 20 EMA", "% 52W HIGH",
+    "% HIGH", "% ATH", "% 50 EMA", "% 200 EMA", "% 20 EMA", "% 52W HIGH",
     "PERSISTENCE", "FFILL %",
     "DEL %", "DEL% 20D AVG", "DEL% PREV20D",
     "DAY CHG %", "PRICE_CHG_%", "P&L %", "DAY P&L %", "TARGET WEIGHT %", "WEIGHT DRIFT %",
@@ -652,7 +652,11 @@ document.addEventListener('DOMContentLoaded', function() {
     // the number 28.
     const minus = t => t.replace(/−/g, '-');
     const MONS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    const asDate = t => {
+    // S322 G12: the date a cell leads with ("1 Dec 2026 · 98%") and a month ("Oct 2026") sort as dates too.
+    const asDate = shown => {
+        const t = shown.split(' · ')[0];
+        const mon = /^([A-Z][a-z]{2}) (\\d{4})$/.exec(t);
+        if (mon && MONS.includes(mon[1])) return (+mon[2]) * 10000 + (MONS.indexOf(mon[1]) + 1) * 100;
         let m = /^(\\d{1,2}) ([A-Z][a-z]{2})(?: (\\d{4}))?$/.exec(t);
         if (m && MONS.includes(m[2])) return (+(m[3] || 0)) * 10000 + (MONS.indexOf(m[2]) + 1) * 100 + (+m[1]);
         m = /^(\\d{4})-(\\d{2})-(\\d{2})(?:[ T][\\d:.]+)?$/.exec(t);
@@ -696,6 +700,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 const blankB = (txtB === '–' || txtB === '');
                 if (blankA || blankB) return (blankA === blankB) ? 0 : (blankA ? 1 : -1);
 
+                // A figure sorts by its stored value, not by the rounded text shown (S322 G12).
+                const kept = c => c.getAttribute ? c.getAttribute('data-v') : null;
+                const keptA = kept(cellA), keptB = kept(cellB);
+                if (keptA !== null && keptB !== null) {
+                    return currentDir === 'asc' ? (keptA - keptB) : (keptB - keptA);
+                }
+
                 const dateA = asDate(txtA), dateB = asDate(txtB);
                 if (dateA !== null && dateB !== null) {
                     return currentDir === 'asc' ? (dateA - dateB) : (dateB - dateA);
@@ -727,6 +738,13 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 </script>"""
+
+
+def _with_stored_value(cell: str, val) -> str:
+    """A figure's cell carrying the number itself, which the click-to-sort reads (S322 G12)."""
+    if isinstance(val, (bool, np.bool_)) or not isinstance(val, (int, float, np.integer, np.floating)) or not np.isfinite(val):
+        return cell
+    return cell.replace("<td ", f'<td data-v="{float(val)!r}" ', 1)
 
 
 def render_saas_table(
@@ -778,6 +796,7 @@ def render_saas_table(
             if col in notes:
                 continue
             cell = _body_cell(col, row[col], row, note_under, wrap, pct_text_cols)
+            cell = _with_stored_value(cell, row[col])
             if col in narrow_hidden:
                 cell = _narrow_hide(cell)
             if col in narrow_under:

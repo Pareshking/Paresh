@@ -28,9 +28,8 @@ def comparison_price_frame(system: str, selected_system: str, _fallback: pd.Data
     Another system's closes come from the shared Screener store, for its
     current members only, as the page builds the selected system's frame; its
     former members come from the former-member file inside record_run(), on
-    both paths (S280). record_run() then strikes the Nifty 750's month on
-    NSE's closes as published, when nse_prices.basis_frame can build them, and
-    the other systems' on this frame as given.
+    both paths (S280). record_run() then strikes every system's month on the
+    freeze's own prices (model_record.record_frame) when they can be built.
     Membership comes from the same point-in-time system timeline used by
     record_run(). No fallback to another system is allowed: doing so would
     silently report a wrong MTD portfolio under the right system name.

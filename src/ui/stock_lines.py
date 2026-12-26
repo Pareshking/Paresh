@@ -320,10 +320,11 @@ def place_text(p) -> str:
 
 
 def rank_heading(row, uni: Universe, q: int | None, n_qualified: int, ln: wl.Lines,
-                 as_of=None) -> tuple[str, str, str]:
+                 as_of=None, kept: bool = False) -> tuple[str, str, str]:
     """(plain, coloured, plain) parts of the heading: '12th of the 290 that pass both filters, '
     + 'inside the book's buy line' + '.' (S203 st.rank.1: ordinals in figures, rule 8). A ⏸ stock that passes both
-    filters on its last print has no place either: 'it has no close on 30 Dec' (S309 L4)."""
+    filters on its last print has no place either: 'it has no close on 30 Dec' (S309 L4). `kept`: the count holds a holding
+    that no longer passes both but stays by the sell rules, so it is not said to pass them (S329)."""
     if q is None:
         failed = failed_filters(row, sentence=True)
         why = (f"it has no close on {formats.date(as_of, short=True) if as_of is not None else 'the day ranked'}"
@@ -332,14 +333,17 @@ def rank_heading(row, uni: Universe, q: int | None, n_qualified: int, ln: wl.Lin
                 f", so it is not among the {n_qualified:,} the book picks from.")
     where = ("inside the book’s buy line" if q <= ln.buy else
              "between the book’s buy and keep lines" if q <= ln.keep else "past the book’s keep line")
-    return f"{formats.ordinal(q)} of the {n_qualified:,} that pass both filters, ", where, "."
+    of = "the book ranks" if kept else "that pass both filters"
+    return f"{formats.ordinal(q)} of the {n_qualified:,} {of}, ", where, "."
 
 
 def rank_note(row, uni: Universe, ln: wl.Lines) -> str:
     score, hz = num(row.get("Score")), num(row.get("Horizons Scored"))
     text = ("A past rank is how today’s rule ranks the stock on that day, read on the last session on or before "
             f"the date. The qualified are the stocks that pass both filters; the book buys the top {ln.buy} of them "
-            f"and keeps a holding while it is in the top {ln.keep}.")
+            f"and keeps a holding while it is in the top {ln.keep}"
+            + ("." if ln.exit_ema == 50 else f" and above its {ln.exit_ema}D EMA. A holding it keeps has a place even when "
+               "it is no longer one to buy."))
     if score is not None:
         scored = (f"with all {_n_horizons()} horizons scored" if hz is not None and hz >= len(PERIODS) else
                   f"with {int(hz)} of the {_n_horizons()} horizons scored" if hz is not None else "")
@@ -387,13 +391,14 @@ class Ladder:
         return round(max(0.0, min(100.0, (v - self.low) / (self.high - self.low) * 100)), 1)
 
 
-def ema_level(row) -> float | None:
-    cmp_v, e = num(row.get("CMP")), num(row.get("% 50 EMA"))
+def ema_level(row, span: int = 50) -> float | None:
+    cmp_v, e = num(row.get("CMP")), num(row.get(f"% {span} EMA"))
     return None if cmp_v is None or e is None else cmp_v / (1 + e / 100)
 
 
-def ladder(row, closes: pd.Series | None, high_pct: float) -> Ladder:
-    """52W low (the last 365 days of closes, rolling, as the 52W high is), the −20% line, 50D EMA, 52W high."""
+def ladder(row, closes: pd.Series | None, high_pct: float, exit_ema: int = 50) -> Ladder:
+    """52W low (the last 365 days of closes, rolling, as the 52W high is), the −20% line, the average a holding is sold
+    below (200D from the January 2027 book, S329), 52W high."""
     low = low_date = None
     if closes is not None:
         from src.engine.calendar_momentum import year_window_start
@@ -403,7 +408,7 @@ def ladder(row, closes: pd.Series | None, high_pct: float) -> Ladder:
             low, low_date = float(s.min()), pd.Timestamp(s.idxmin())
     hi = num(row.get("52W High"))
     hd = pd.to_datetime(str(row.get("52W High Date") or "")[:10], errors="coerce")
-    return Ladder(low, low_date, None if hi is None else hi * high_pct, ema_level(row), hi,
+    return Ladder(low, low_date, None if hi is None else hi * high_pct, ema_level(row, exit_ema), hi,
                   None if pd.isna(hd) else hd, num(row.get("CMP")))
 
 
@@ -413,6 +418,7 @@ def rules(row, a: dict | None, q: int | None, ln: wl.Lines, high_pct: float) -> 
     ema_pct, hi_pct = num(row.get("% 50 EMA")), num(row.get("% High"))
     ema_ok, hi_ok = tick(row.get("Above 50 EMA")), tick(row.get("Near 52W High"))
     ema_c, hi_c, room = num(a.get("EMA cushion")), num(a.get("High cushion")), num(a.get("Rank room"))
+    avg = ln.exit_ema
     gap = round((1 - high_pct) * 100)
     hi_level = num(row.get("52W High"))
 
@@ -433,9 +439,21 @@ def rules(row, a: dict | None, q: int | None, ln: wl.Lines, high_pct: float) -> 
         h_today = "At the high"
     else:
         h_today = f"{formats.pct(hi_pct, fraction=False)} from it"
+    if avg == 50:
+        averages = [Rule("Above its 50D EMA", "filter and sell rule", formats.price(ema_level(row)),
+                         fall(ema_c, ema_ok, ema_pct is not None, DASH), e_today, ema_ok)]
+    else:
+        # Bought above one average and sold below another (S329): two lines, each saying what it does.
+        x_pct, x_ok = num(row.get(f"% {avg} EMA")), tick(row.get(f"Above {avg} EMA"))
+        buy_c = None if ema_pct is None else 1 - 1 / (1 + ema_pct / 100)
+        x_today = DASH if x_pct is None else f"{formats.pct(x_pct, fraction=False)} {'above' if x_pct >= 0 else 'below'}"
+        kept = bool(ema_ok) and not x_ok and x_pct is not None      # it still passes the buying rule, so it is not sold
+        averages = [Rule("Above its 50D EMA", "filter to buy", formats.price(ema_level(row)),
+                         fall(buy_c, ema_ok, ema_pct is not None, DASH), e_today, ema_ok),
+                    Rule(f"Above its {avg}D EMA", "sell rule once it is below its 50D EMA too" if kept else "sell rule",
+                         formats.price(ema_level(row, avg)), fall(ema_c, x_ok, x_pct is not None, DASH), x_today, x_ok)]
     return [
-        Rule("Above its 50D EMA", "filter and sell rule", formats.price(ema_level(row)),
-             fall(ema_c, ema_ok, ema_pct is not None, DASH), e_today, ema_ok),
+        *averages,
         Rule(f"Within {gap}% of its 52W high", "filter and sell rule",
              formats.price(None if hi_level is None else hi_level * high_pct),
              fall(hi_c, hi_ok, hi_pct is not None, "No 52W high yet" if short else DASH), h_today, hi_ok),
@@ -447,7 +465,7 @@ def rules(row, a: dict | None, q: int | None, ln: wl.Lines, high_pct: float) -> 
 
 def rules_heading(a: dict | None, check: pd.Timestamp | None, high_pct: float,
                   held: bool = True, checked_fill: pd.Timestamp | None = None, off_list: str = "",
-                  ended: str = "") -> tuple[str, str]:
+                  ended: str = "", exit_ema: int = 50) -> tuple[str, str]:
     """(coloured, plain) halves: 'Clear of all three sell rules' + '; a 10.7% fall would reach the nearest, its 50D EMA.'
     On the check evening (`checked_fill`, S284) today's close was the check, so a sale is final: no "if today's
     price holds".
@@ -475,7 +493,7 @@ def rules_heading(a: dict | None, check: pd.Timestamp | None, high_pct: float,
     if status == WATCH:
         return "It is close to a sell rule", f": it {a.get('why')}."
     if status == CLEAR:
-        options = [(num(a.get("EMA cushion")), "its 50D EMA"),
+        options = [(num(a.get("EMA cushion")), f"its {a.get('EMA line') or f'{exit_ema}D EMA'}"),
                    (num(a.get("High cushion")), f"the −{round((1 - high_pct) * 100)}% line")]
         options = [o for o in options if o[0] is not None]
         if options:
@@ -777,11 +795,32 @@ def price_heading(above: int, of: int, rs_end: float | None) -> tuple[str, str, 
     return a + "; ", f"against {MARKET} it {words}" if words.startswith("has") else f"against {MARKET} {words}", " over 12 months."
 
 
-PRICE_NOTE = (f"Three panes: price with its 50D EMA, the one the ranking reads (none before {_EMA_MIN} sessions), and its "
-              "200D EMA, the line Market’s breadth counts stocks above (none before 160 sessions); volume, the "
-              "shares traded each session (taller bars on busier days, blue when the close rose); and RS, the stock’s "
-              f"price over {MARKET}’s, set to 100 at the start of the range: above 100 it has gained more than {MARKET} "
-              "since then. Prices are adjusted for corporate actions.")
+def price_note(row=None, chart_ema: float | None = None, avg: int = 200) -> str:
+    """The chart's note. The sell rule's 200D EMA is read on the track record's closes and the chart's line on the page's own
+    (F75), so where a reader could see the difference (half a percent, the other side of the price, or no line yet) both levels
+    are printed; `avg` is the average the next check sells below."""
+    own, cmp_ = (None, None) if row is None else (ema_level(row, avg), num(row.get("CMP")))
+    drawn = num(chart_ema)
+    if avg != 200:
+        rule = ""
+    elif own is None:
+        rule = "; the sell rule’s own is read on the closes the track record uses, so the two can differ"
+    elif drawn is None:
+        rule = f"; the sell rule’s own, on the closes the track record uses, is at {formats.price(own)}"
+    elif abs(drawn / own - 1) > 0.005 or (cmp_ is not None and (cmp_ > drawn) != (cmp_ > own)):
+        gap = abs(own / drawn - 1)
+        rule = (f"; the sell rule’s own, on the closes the track record uses, is {formats.pct(gap, signed_=False, digits=1 if gap >= 0.001 else 2)} "
+                f"{'below' if own < drawn else 'above'} this line, at {formats.price(own)}")
+    else:
+        rule = "; the sell rule’s own, on the closes the track record uses, is within 0.5% of it"
+    return (f"Three panes: price with its 50D EMA, the one the ranking reads (none before {_EMA_MIN} sessions), and its "
+            f"200D EMA, the line Market’s breadth counts stocks above (none before 160 sessions{rule}); volume, the "
+            "shares traded each session (taller bars on busier days, blue when the close rose); and RS, the stock’s "
+            f"price over {MARKET}’s, set to 100 at the start of the range: above 100 it has gained more than {MARKET} "
+            "since then. Prices are adjusted for corporate actions.")
+
+
+PRICE_NOTE = price_note()
 
 
 # ── 5. Industry ──────────────────────────────────────────────────────────────

@@ -434,7 +434,9 @@ def write_compact(store: pd.DataFrame, *, freeze: bool = False, history: Path | 
                   recent: Path | None = None) -> tuple[int, int]:
     """Write the app's copy. With `freeze`, everything goes into the history file
     and the recent file is emptied; otherwise the recent file holds every row after
-    the history file's last session. Returns (history rows, recent rows)."""
+    the history file's last session, and the history file is left as it is: a row
+    dated inside it that the store holds new or changed is not written (refused,
+    S264 C02-026; `unfrozen_changes` names them). Returns (history rows, recent rows)."""
     h_path, r_path = history or COMPACT_HISTORY, recent or COMPACT_RECENT
     c = compact(store)
     if freeze or not h_path.exists():
@@ -448,12 +450,14 @@ def write_compact(store: pd.DataFrame, *, freeze: bool = False, history: Path | 
 
 
 def unfrozen_changes(store: pd.DataFrame, history: Path | None = None,
-                     replaced_path: Path | None = None) -> pd.DataFrame:
+                     replaced_path: Path | None = None, *, values: bool = False) -> pd.DataFrame:
     """The app-copy rows dated on or before the history file's last session that the history
     file lacks or holds with other values (S264 C02-026), one row per (date, key), with `what`
     "new" or "changed", and the rows the history file holds that the store's copy no longer
     has (a withheld range, S290), with `what` "removed". write_compact without `freeze`
-    carries only later sessions, so these never reach the app until a freeze. The history
+    carries only later sessions, so these never reach the app until a freeze. A number that
+    moved by under a paisa (0.01) is not a change. With `values`, a `detail` column gives
+    each new or changed row's frozen and new values. The history
     file is read as the app reads it, with the replacement closes in place (read_compact,
     S297), so a replaced day is not named every night. Empty when there is no history file."""
     h_path = history or COMPACT_HISTORY
@@ -464,16 +468,27 @@ def unfrozen_changes(store: pd.DataFrame, history: Path | None = None,
     c = c[c["date"] <= held["date"].max()]
     both = c.merge(held, on=["date", "key"], how="left", suffixes=("", "_held"), indicator=True)
     new = both["_merge"] == "left_only"
-    changed = pd.Series(False, index=both.index)
+    moved = {}
     for col in ("close", "pe", "pb", "div_yield"):
         a, h = both[col].astype("float64"), both[f"{col}_held"].astype("float64")
-        same = (a - h).abs().le(1e-9 * h.abs().clip(lower=1.0)) | (a.isna() & h.isna())
-        changed |= ~same
-    changed |= both["derived"].astype(bool) != both["derived_held"].fillna(False).astype(bool)
+        # Under a paisa apart is the same number (the 1e-6 is float noise: 25800.61 - 25800.60 < 0.01).
+        moved[col] = ~((a - h).abs().lt(0.01 - 1e-6) | (a.isna() & h.isna()))
+    moved["derived"] = both["derived"].astype(bool) != both["derived_held"].fillna(False).astype(bool)
+    changed = pd.DataFrame(moved).any(axis=1)
     out = both.loc[new | changed, ["date", "key"]].assign(what=["new" if n else "changed" for n in new[new | changed]])
+    if values:
+        out["detail"] = [f"not held -> close {both.at[i, 'close']:.2f}" if new[i] else
+                         ", ".join(f"{c} {both.at[i, c + '_held']} -> {both.at[i, c]}" for c in moved if moved[c][i])
+                         for i in out.index]
     gone = held.merge(c[["date", "key"]], on=["date", "key"], how="left", indicator=True)
     gone = gone.loc[gone["_merge"] == "left_only", ["date", "key"]].assign(what="removed")
     return pd.concat([out, gone], ignore_index=True)
+
+
+def _read_recent(path) -> pd.DataFrame:
+    r = pd.read_csv(path, parse_dates=["date"])
+    r["derived"] = r["derived"].astype(str).str.lower().eq("true")
+    return r
 
 
 def read_compact(history: Path | None = None, recent: Path | None = None,
@@ -486,10 +501,15 @@ def read_compact(history: Path | None = None, recent: Path | None = None,
     if h_path.exists():
         parts.append(pd.read_parquet(h_path))
     if r_path.exists() and r_path.stat().st_size > 0:
-        r = pd.read_csv(_pack(r_path), parse_dates=["date"])
-        if len(r):
-            r["derived"] = r["derived"].astype(str).str.lower().eq("true")
-            parts.append(r)
+        served = _pack(r_path)
+        r = _read_recent(served)
+        if str(served) != str(r_path):
+            # A freeze empties the recent file. A newer pack then has that empty file while this checkout's history
+            # is still the old one, so the sessions only the checkout's recent file holds are kept (S322 G3).
+            own = _read_recent(r_path)
+            parts.append(own[~own["date"].isin(r["date"])])
+        parts.append(r)
+    parts = [p for p in parts if len(p)]
     if not parts:
         return pd.DataFrame(columns=COMPACT_COLUMNS)
     out = pd.concat(parts, ignore_index=True).drop_duplicates(["date", "key"], keep="last")

@@ -224,9 +224,9 @@ def test_dashboard_and_watchlist_strike_the_plan_from_rank_df():
                 assert not (isinstance(base, ast.Name) and base.id == "rank_df")
 
 
-def test_configuration_lists_the_classification_file():
-    assert '("NSE Classification", NSE_CLASSIFICATION_FILE, "Missing")' in (
-        ROOT / "src/ui/views/config_view.py").read_text()
+def test_the_data_page_lists_the_classification_file():
+    assert '("NSE’s four sector levels", NSE_CLASSIFICATION_FILE, "Missing")' in (
+        ROOT / "src/ui/views/data_view.py").read_text(encoding="utf-8")
 
 
 # ── The measurement (S226 (B)) ───────────────────────────────────────────────

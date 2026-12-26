@@ -206,6 +206,8 @@ def run(close: pd.DataFrame, bench: pd.Series, key: str, start, rule: Mapping, *
                         weight_method=cfg["weight_method"], config_weights=cfg["config_weights"],
                         cost_bps=cfg["cost_bps"], buffer_n=cfg["buffer_n"], stock_cap=cfg["stock_cap"],
                         sector_cap=cfg["sector_cap"])
+        if cfg.get("exit_ema_period"):       # its own selling average, where the rules set one (S329)
+            settings["exit_ema_period"] = cfg["exit_ema_period"]
     # The caller's fill rule over the settings' own: the record's settings carry one since S264 D2-002, and
     # passing both raised "got multiple values for fill_rule_from".
     own = {"fill_rule_from": fill_rule_from, "members_only_scoring_from": members_only_scoring_from}

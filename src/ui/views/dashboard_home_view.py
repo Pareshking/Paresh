@@ -40,8 +40,7 @@ from src.engine import momentum_health as mh
 from src.engine import signal_tests as sgt
 from src.engine.extra_universe import SYSTEM_750, UNIVERSE_SHORT
 from src.engine.rebalance_calendar import closes_month
-from src.engine.exit_watch import SELL, UNKNOWN, WATCH, Rules, assess, least_room, nearest_rule
-from src.engine.track_record import TRACK_RECORD_CONFIG
+from src.engine.exit_watch import SELL, UNKNOWN, WATCH, Rules, assess, least_room, nearest_rule, rules_at
 from src.loaders import benchmark_indices as bi
 from src.ui import dash_charts as dc
 from src.ui import record_line
@@ -226,7 +225,7 @@ def cr(v: float | None) -> str:
 
 
 def _history_inputs(key: str, adj_close: pd.DataFrame, rank_df: pd.DataFrame, symbols: tuple,
-                    pit: bool = True) -> dict:
+                    pit: bool = True, rules: Rules | None = None) -> dict:
     """The costly reads, cached on the prices AND the ranking: the "now" ranks come from the ranking, which
     follows the reader's lookback weights, and the cache once kept the first reader's for everyone (S264 C08-036)."""
     import hashlib
@@ -234,14 +233,14 @@ def _history_inputs(key: str, adj_close: pd.DataFrame, rank_df: pd.DataFrame, sy
     from src.engine.exit_watch import qualified_ranks
 
     # What the reads take from the ranking: its symbols (the breadth members) and the qualified ranks ("now").
-    ranking = "|".join(map(str, rank_df["Symbol"])) + "#" + "|".join(f"{s}:{r}" for s, r in qualified_ranks(rank_df).items())
+    ranking = "|".join(map(str, rank_df["Symbol"])) + "#" + "|".join(f"{s}:{r}" for s, r in qualified_ranks(rank_df, held=symbols, rules=rules).items())
     rank_key = hashlib.md5(ranking.encode()).hexdigest()
-    return _history_reads(key, rank_key, adj_close, rank_df, symbols, pit)
+    return _history_reads(key, rank_key, adj_close, rank_df, symbols, pit, rules)
 
 
 @st.cache_data(show_spinner=False, ttl=3600)
 def _history_reads(key: str, rank_key: str, _adj_close: pd.DataFrame, _rank_df: pd.DataFrame, symbols: tuple,
-                   pit: bool = True) -> dict:
+                   pit: bool = True, _rules: Rules | None = None) -> dict:
     """The costly reads: breadth series and rank snapshots."""
     from src.engine import market_questions as mq
     from src.engine.rank_history import snapshots
@@ -265,7 +264,8 @@ def _history_reads(key: str, rank_key: str, _adj_close: pd.DataFrame, _rank_df: 
     snap = snapshots(px, [d for d in dates.values() if d is not None])
     key_of = {d: k for k, d in dates.items() if d is not None}
     from src.engine.exit_watch import qualified_ranks
-    qnow = qualified_ranks(_rank_df)       # today: the ranking the plan trades on (S154)
+    # today: the ranking the plan trades on (S154); rank_key holds it, so the rules need no key of their own
+    qnow = qualified_ranks(_rank_df, held=symbols, rules=_rules)
     out["rank_table"] = (snap.assign(when=snap["date"].map(key_of))
                          .pivot_table(index="symbol", columns="when", values="rank", aggfunc="first"))
     if "now" in out["rank_table"]:
@@ -677,7 +677,7 @@ def section_rebalance(a: pd.DataFrame, plan, ranks: dict, ind_state: dict, check
             + (f'The other {others} holdings have more room than {e(last)}. ' if others > 0 and last else "")
             + f'Rank: how today’s rule ranks the stock on that day{when}, among the stocks passing the filters then, on '
             'today’s clean prices; it can differ by a place or two from what the site showed that day. “Out”: it did not '
-            f'pass the filters. The trail: higher is a better rank, the dashed line is the cut-off at #{rules.buffer_n}, a '
+            f'pass the filters; now, a holding the sell rules keep is counted too. The trail: higher is a better rank, the dashed line is the cut-off at #{rules.buffer_n}, a '
             'hollow point is “Out”. Under each name, its sector (equal-weighted) against all ranked stocks.</p></div>'
             f'<div class="dh-col1"><div class="dh-lab">{"To be bought" if checked else "Would be bought"}</div>'
             f'<div class="dh-chips">{buys}</div>{nxt_html}'
@@ -1510,11 +1510,11 @@ def gather(rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmark_close: pd.S
     from src.core.datasets import sessions_between
     from src.ui.views.actions_view import next_rebalance
     from src.ui.views.portfolio_view import build_portfolio_history
+    from src.ui.sell_rules import next_check
 
     wait = spinner or (lambda _text: contextlib.nullcontext())
-    cfg = TRACK_RECORD_CONFIG
-    rules = Rules(buffer_n=int(cfg["buffer_n"]), high_pct=float(cfg["high_pct"]))
     as_of = page_session(adj_close)
+    rules = rules_at(next_check(as_of))     # the rules the next check applies (S329)
 
     with wait("Loading the model book…"):
         book, record = current_book(adj_close, benchmark_close, system)
@@ -1559,7 +1559,7 @@ def gather(rank_df: pd.DataFrame, adj_close: pd.DataFrame, benchmark_close: pd.S
 
     key = known_fingerprint(adj_close)  # computed once in app.py's loader (S208)
     with wait("Reading the trails…"):
-        hist = _history_inputs(key, adj_close, rank_df, tuple(symbols), system == SYSTEM_750)
+        hist = _history_inputs(key, adj_close, rank_df, tuple(symbols), system == SYSTEM_750, rules)
     # data/benchmarks.csv through its one reader, behind the pack, with its cut-off-file guard (S264 C02-001).
     from src.loaders import benchmark_store
     bench = benchmark_store.read()

@@ -178,18 +178,26 @@ def test_the_backtest_reference_reads_the_long_file_as_the_last_sunday_run_did()
 def test_the_night_runs_the_daily_syncs_writers_in_order():
     labels = [s[0] for s in rj.night_steps(False)]
     assert labels == ["nano list", "membership history", "precompute 750", "precompute nano, combined, 1000",
-                      "former-member prices", "breadth, signal tests, qualified now"]
+                      "750 timeline", "the two Total Market timelines agree", "former-member prices",
+                      "breadth, signal tests, qualified now"]
     # The daily sync's step 2b, before the 750's precompute as scripts/sync_data.py runs it (rehearsal 2, 24 Dec: without
     # it the 1000 was ranked on 30 Dec on its list from before ind_prs11122026.pdf).
     assert "update_membership_history" in rj.MEMBERSHIP and "main()" in rj.MEMBERSHIP
     # As .github/workflows/daily_sync.yml runs it, after the list (rehearsal 1, 15 Dec: without it the 31 Dec pages
     # had no prices for the names the Ultra Nano list drops, and read Nano's December as +2.8% against +3.96%).
-    assert rj.night_steps(False)[4][1] == ["scripts/sync_former_member_prices.py", "--only-if-out-of-date"]
+    assert rj.night_steps(False)[6][1] == ["scripts/sync_former_member_prices.py", "--only-if-out-of-date"]
+    # The 750's own timeline (the top level of data/membership_history.json, which its record reads), as the daily sync
+    # writes and checks it (rehearsals r7 and r8, 24-25 Dec: without it a Total Market list that follows NSE's notice
+    # moved the 750's rankings but not its record, and the January book sold a name the 30 Dec Actions page kept).
+    assert rj.night_steps(False)[4][1] == ["scripts/build_membership_history.py"]
+    assert rj.night_steps(False)[5][1] == ["scripts/build_membership_history.py", "--check-copies"]
     sync = (Path(rj.ROOT) / ".github/workflows/daily_sync.yml").read_text(encoding="utf-8")
     assert sync.index("build_extra_universe.py") < sync.index("scripts/sync_data.py") \
+        < sync.index("run: python scripts/build_membership_history.py ||") \
+        < sync.index("python scripts/build_membership_history.py --check-copies") \
         < sync.index("sync_former_member_prices.py --only-if-out-of-date")
     full = rj.night_steps(True, Path("/c/ref.parquet"))
-    assert [s[0] for s in full][6:] == ["momentum's record", "backtest reference"]
+    assert [s[0] for s in full][8:] == ["momentum's record", "backtest reference"]
     assert full[-1][1] == ["scripts/build_backtest_reference.py", "--long", "/c/ref.parquet"]
     assert "fetch_market_caps" in rj.PRECOMPUTE_750 and "_precompute_rankings" in rj.PRECOMPUTE_750
 
@@ -345,7 +353,7 @@ def test_an_off_run_moves_the_year_and_names_the_constant_or_config_key():
     assert rj.constant('SWITCH_BOOK = pd.Timestamp("2027-01-01")') == "SWITCH_BOOK"
     assert rj.constant('    "window_rule_from": "2026-12-30",') == "window_rule_from"
     assert rj.constant('    "nse_sector_cap_from": "2027-01",') == "nse_sector_cap_from"
-    assert set(rj.CHANGES) == {"s245", "whole_share", "s198e", "s211", "s226"}
+    assert set(rj.CHANGES) == {"s245", "whole_share", "s198e", "s211", "s226", "s329"}
     assert set(rj.REBUILT_BY_NIGHT) <= set(rj.CHANGES)
 
 

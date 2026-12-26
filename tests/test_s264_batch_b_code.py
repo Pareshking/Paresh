@@ -111,9 +111,72 @@ def test_rows_dated_within_the_frozen_history_that_it_lacks_or_differs_on_are_na
     assert ni.unfrozen_changes(store, history=tmp_path / "absent.parquet").empty
 
 
-def test_the_export_warns_of_those_rows_unless_it_freezes():
-    text = (ROOT / "scripts" / "export_nse_indices_compact.py").read_text(encoding="utf-8")
-    assert "unfrozen_changes(" in text and "::warning::" in text
+def _export(tmp_path, monkeypatch, capsys, held_text: bytes, store_text: bytes, *flags: str):
+    """The export script on a frozen history made from `held_text` and a store of `store_text`."""
+    import importlib.util
+
+    from src.loaders import nse_indices as ni
+
+    spec = importlib.util.spec_from_file_location("export_ni", ROOT / "scripts" / "export_nse_indices_compact.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    keys = {"nifty_50": "nifty_50"}
+    monkeypatch.setattr(mod.ni, "COMPACT_HISTORY", tmp_path / "h.parquet")
+    monkeypatch.setattr(mod.ni, "COMPACT_RECENT", tmp_path / "r.csv")
+    ni.write_compact(ni.parse_file(_HEAD + held_text, keys), freeze=True,
+                     history=tmp_path / "h.parquet", recent=tmp_path / "r.csv")
+    ni.parse_file(_HEAD + store_text, keys).to_parquet(tmp_path / "s.parquet", index=False)
+    monkeypatch.setattr(sys, "argv", ["x", "--store", str(tmp_path / "s.parquet"), *flags])
+    capsys.readouterr()
+    return mod.main(), capsys.readouterr().out
+
+
+_HELD = (b"Nifty 50,19-11-2026,-,-,-,25700.00,1,1,1,1,21.0,3.6,1.3\n"
+         b"Nifty 50,20-11-2026,-,-,-,25800.60,1,1,1,1,21.02,3.6,1.3\n")
+_NEXT = b"Nifty 50,23-11-2026,-,-,-,25900.10,1,1,1,1,21.10,3.6,1.3\n"
+
+
+def test_a_changed_or_new_row_inside_the_frozen_history_is_refused_and_the_rest_written(tmp_path, monkeypatch,
+                                                                                     capsys):
+    store = (b"Nifty 50,18-11-2026,-,-,-,25650.00,1,1,1,1,20.9,3.6,1.3\n"
+             + _HELD.replace(b"25800.60", b"25811.00") + _NEXT)
+    code, out = _export(tmp_path, monkeypatch, capsys, _HELD, store)
+    assert code == 3
+    errors = [x for x in out.splitlines() if x.startswith("::error::")]
+    assert "nifty_50 2026-11-18: not held -> close 25650.00" in errors[0]
+    assert "nifty_50 2026-11-20: close 25800.6 -> 25811.0" in errors[1]
+    assert out.rstrip().splitlines()[-1].startswith("::error::2 row(s) refused")
+    held = pd.read_parquet(tmp_path / "h.parquet")
+    assert held["close"].tolist() == [25700.00, 25800.60]
+    assert pd.read_csv(tmp_path / "r.csv")["date"].tolist() == ["2026-11-23"]
+
+
+def test_a_change_of_under_a_paisa_is_not_refused_and_a_paisa_is(tmp_path, monkeypatch, capsys):
+    code, out = _export(tmp_path, monkeypatch, capsys, _HELD, _HELD.replace(b"25800.60", b"25800.609") + _NEXT)
+    assert code == 0 and "::error::" not in out
+    code, out = _export(tmp_path, monkeypatch, capsys, _HELD, _HELD.replace(b"25800.60", b"25800.61") + _NEXT)
+    assert code == 3
+
+
+def test_a_freeze_takes_the_intended_correction(tmp_path, monkeypatch, capsys):
+    store = _HELD.replace(b"25800.60", b"25811.00")
+    code, out = _export(tmp_path, monkeypatch, capsys, _HELD, store, "--freeze")
+    assert code == 0 and "::error::" not in out
+    assert pd.read_parquet(tmp_path / "h.parquet")["close"].tolist() == [25700.00, 25811.00]
+
+
+def test_the_indices_job_fails_for_a_refusal_only_after_the_commit():
+    import yaml
+
+    job = yaml.safe_load((ROOT / ".github" / "workflows" / "nse_indices.yml").read_text(encoding="utf-8"))
+    steps = job["jobs"]["collect"]["steps"]
+    names = [s.get("name", "") for s in steps]
+    fail = names.index("Fail when a change to a stored or frozen figure was refused")
+    assert fail == len(steps) - 1 > names.index("Commit the app's copy")
+    assert steps[fail]["if"] == "steps.compact.outputs.refused == '1' || steps.collect.outputs.restated != ''"
+    assert steps[names.index("Add the new sessions (refuses to change a stored close)")]["id"] == "collect"
+    write = steps[names.index("Write the app's copy (sessions after the frozen history file)")]
+    assert write["id"] == "compact" and "refused=1" in write["run"]
 
 
 # ── C04-046: a bundle stores run_backtest's defaults, and replays under them ─────────────────────

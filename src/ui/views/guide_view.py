@@ -16,7 +16,9 @@ import streamlit as st
 
 from src.engine import rebalance_calendar
 from src.engine.backtester import EMA_MIN_PRINTS, sector_slots
-from src.engine.track_record import TRACK_RECORD_CONFIG
+from src.engine.track_record import LATER_FROM
+from src.ui.sell_rules import change_sentence, config_at_next_check
+from src.ui.sell_rules import exit_ema as exit_average
 from src.ui import page_kit as kit
 from src.ui.components import render_data_quality_footer
 from src.ui.lw_chart import LW_VERSION   # the library's attribution notice (S264 C07-024; its licence asks for it)
@@ -58,12 +60,16 @@ def _members_now() -> int | None:
 
 
 def _body() -> str:
-    cfg = TRACK_RECORD_CONFIG
+    cfg = config_at_next_check()     # the rules the next check applies (S329)
     top_n, buffer_n, cost = int(cfg["top_n"]), int(cfg["buffer_n"]), float(cfg["cost_bps"])
     w = dict(zip(("1M", "3M", "6M", "9M", "12M"), cfg["config_weights"]))
     stock_cap, sector_cap = float(cfg["stock_cap"]), float(cfg["sector_cap"])
     per_industry = sector_slots(top_n, stock_cap, sector_cap)   # the slots the engine enforces (S264 C08-050)
     ema_period, high_pct = int(cfg["ema_period"]), float(cfg["high_pct"])
+    sell_ema, changed = exit_average(cfg), change_sentence()
+    rules_to = f"{LATER_FROM - 1:%B %Y}"   # the last book under the selling rule before S329's
+    both = "" if sell_ema == ema_period else (f" One below its {sell_ema}D EMA but above its {ema_period}D EMA still passes the "
+                                              "filters above, so it is kept.")
     # Dates and counts for the two forward-dated rules and the warm-up come
     # from the pinned config and the code, never typed here: the Guide once
     # quoted a hardcoded "2.9% above its 200D EMA" against the 3.4% the header
@@ -134,7 +140,8 @@ The {others} follow the same steps on their own lists.</li>
 the same window; each window ranked against the other stocks; the five blended ({weights}).</li>
 <li><b>Filters.</b> Above its {ema_period}D EMA and within {gap} of its 52-week high.</li>
 <li><b>Book.</b> The top {top_n} stocks that pass both filters, at most {per_industry} from one sector.
-A holding stays while it ranks within the top {buffer_n} and passes both filters. From the {rule_from}
+A holding stays while it ranks within the top {buffer_n}, closes above its {sell_ema}D EMA and is within {gap} of its
+52-week high. From the {rule_from}
 rebalance every holding goes back to {target} twice a year ({reset}); in between, winners run
 (see Weighting).</li>
 <li><b>Trades.</b> Once a month the book is {rebalance_calendar.TIMING}. Nothing is sold in
@@ -179,7 +186,8 @@ closes that gives the latest days the most weight, so it turns sooner than a sim
 every day alike. The site writes them 50D EMA and 200D EMA: the average over 50 or 200 sessions.</li>
 <li><b>Near the high:</b> the close at or above {high_pct:.0%} of its 52-week high.</li>
 </ul>
-<p>A stock that fails either is not bought; a holding that fails either at a rebalance is sold.
+<p>A stock that fails either is not bought. A holding is sold at a rebalance when it closes below its {sell_ema}D EMA,
+is more than {gap} below its 52-week high, or falls out of the top {buffer_n}.{both} {changed}
 No liquidity filter is applied, in the record or by default in the Backtest.</p>
 <h3>A stock needs {min_prints} closes before it has a {ema_period}D EMA</h3>
 <p>From the {warmup_from} ranking a stock with fewer than {min_prints} daily closes has no
@@ -210,8 +218,8 @@ next-ranked stock from another sector takes the place. From the {rule_from} reba
 is kept is trimmed only above {hold_cap}, not back to {target} (see Weighting), so a holding whose price
 has risen sits above the buy size until a reset. Between rebalances prices can carry a sector past
 its cap until the next rebalance trims it.</li>
-<li><b>Buffer:</b> a holding is kept while its rank among stocks passing both filters stays within
-{buffer_n}, so a move from 18th to 24th does not trigger a sale and a repurchase.</li>
+<li><b>Buffer:</b> a holding is kept while its rank among the stocks passing both filters, and the holdings the
+selling rule keeps, stays within {buffer_n}, so a move from 18th to 24th does not trigger a sale and a repurchase.</li>
 <li><b>Costs:</b> {cost:.0f} basis points for a round trip (buying and later selling), charged on what
 is traded. Returns are before tax, except the after-tax rows in the Backtest's section 4 and the
 test quoted under Weighting.</li>
@@ -230,10 +238,10 @@ no holding is sold to pay for them.</p>
 the decision (8 Nov 2026, with an estimate of tax) the monthly reset earned
 15.4% a year after tax and the six-monthly 15.3%, with far fewer trades between resets. That test ran
 on the Nifty 500 from 2010, as the Backtest does, because Nifty Total Market starts only on
-14 Oct 2021. The Backtest
-re-runs the record's rules every week, so its after-tax figure can differ by a little.
+14 Oct 2021, and it sold by the rule to {rules_to}. The Backtest
+re-runs the live rules every week, which sell later, so its after-tax figure is not that test's.
 Against the alternative of simply holding the index, both price only, both sold at the end and taxed:
-the Backtest page shows the figures for the record's rules from 2010, re-run every week (section 4).
+the Backtest page shows the figures for the live rules, replayed from 2010 and re-run every week (section 4).
 Months before the change keep the old rule.</p>
 <p><b>Inverse volatility</b> can be tried in the Backtest: each holding's weight is proportional to
 one over its volatility over the last {inv_window} sessions.</p>
@@ -270,7 +278,7 @@ the book is full of holdings still inside the buffer of {buffer_n}. New stocks e
 leave.</dd>
 <dt>Why does a stock's rank differ from its qualified rank?</dt>
 <dd>The rank places it among all stocks in the universe; the qualified rank, among those passing both
-filters. The book and the buffer use the qualified rank.</dd>
+filters and the holdings the selling rule keeps. The book and the buffer use the qualified rank.</dd>
 <dt>Does Nifty Total Market's trend change the model?</dt>
 <dd>No. The header's "... % above its 200D EMA" (or below) compares the index it names with its 200D EMA, for context.
 The model holds {top_n} stocks whatever the index does and keeps no cash target.</dd>
@@ -285,7 +293,7 @@ is below its peak today.</dd>
 <dt>What do the costs cover?</dt>
 <dd>{cost:.0f} basis points a round trip, meant to cover brokerage, exchange and SEBI fees, GST on them,
 stamp duty, STT and the bid-ask spread. {STATUTORY_CHARGES} take about {STATUTORY_COST_BPS} bps of it; what is left pays the spread, which has not been measured. The
-Backtest page re-runs the record's rules from 2010 at 60 and 100 bps every week (section 4). Capital-gains
+Backtest page re-runs the live rules from 2010 at 60 and 100 bps every week (section 4). Capital-gains
 tax is not included.</dd>
 <dt>What draws the charts?</dt>
 <dd>TradingView Lightweight Charts™ v{LW_VERSION}, Copyright © 2026 TradingView, Inc.

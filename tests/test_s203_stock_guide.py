@@ -312,6 +312,19 @@ def test_st_px_2():
     assert _clean(sl.PRICE_NOTE).startswith("Three panes: price with its 50D EMA, the one the ranking reads (none before 30 sessions), and its 200D EMA")
 
 
+def test_the_price_note_prints_both_200d_levels_where_they_differ():
+    """F75: the sell rule's average is read on the track record's closes, the chart's line on the page's own. A reader who sees the
+    price above the line while the page says "below it" gets both levels; elsewhere the note says how close they are."""
+    row = pd.Series({"CMP": 88.0, "% 200 EMA": 88.0 / 85.0 * 100 - 100})              # the rule's average: 85
+    assert "is 3.5% below this line, at ₹85)" in sl.price_note(row, 88.1)            # the other side of the price
+    assert "is 1.2% below this line, at ₹85)" in sl.price_note(row, 86.0)            # more than half a percent apart
+    assert "is within 0.5% of it)" in sl.price_note(row, 85.2)
+    assert "is 0.05% above this line, at ₹88)" in sl.price_note(pd.Series({"CMP": 88.0, "% 200 EMA": -0.02}), 87.97)   # the other side
+    assert "is at ₹85)" in sl.price_note(row, None)                                 # a young listing: no line drawn yet
+    assert "(none before 160 sessions);" in sl.price_note(row, 88.1, 50)               # a book that sells below the 50D EMA
+    assert "so the two can differ)" in sl.PRICE_NOTE
+
+
 def _sector(qualified):
     n = len(qualified)
     return pd.DataFrame({"Symbol": [f"S{i}" for i in range(n - 1)] + ["SANSERA"], "Rank": range(1, n + 1),
@@ -468,7 +481,7 @@ def test_gd_step_3(monkeypatch, high_pct, gap):
 def test_gd_step_4(monkeypatch):
     t = _clean(_guide(), signs=False)
     assert ("Book. The top 20 stocks that pass both filters, at most 8 from one sector. A holding stays while it "
-            "ranks within the top 40 and passes both filters. From the 30 Nov 2026 rebalance every holding goes back "
+            "ranks within the top 90, closes above its 200D EMA and is within 20% of its 52-week high. From the 30 Nov 2026 rebalance every holding goes back "
             "to 5% twice a year (March and September); in between, winners run (see Weighting).") in t
     monkeypatch.setitem(TRACK_RECORD_CONFIG, "hold_cap_from", "2027-01-29")
     monkeypatch.setitem(TRACK_RECORD_CONFIG, "buy_size", 0.04)
@@ -549,7 +562,7 @@ def test_gd_keep():
     assert "After the month's second-last close, open Actions: it lists what to sell and what to buy." in t
     assert "Place the orders on the month's last session." in t   # S245
     assert ("Why is a stock ranked 14th not in the book? Either it fails a filter (the rank counts every stock; the "
-            "book takes only those passing both), or the book is full of holdings still inside the buffer of 40.") in t
+            "book takes only those passing both), or the book is full of holdings still inside the buffer of 90.") in t
     assert "60 bps" not in t or "at 60 and 100 bps every week (section 4)" in t
     for banned in ("12-month", "one year", "1-year"):
         assert banned not in t.lower()

@@ -275,39 +275,53 @@ def test_release_freed_memory_never_raises_and_reports_its_time(monkeypatch):
 
 
 def test_release_freed_memory_returns_what_a_thread_freed():
-    """The production pattern: work on a short-lived thread, freed into its arena."""
+    """The production pattern: work on a short-lived thread, freed into its arena.
+
+    Measured in a fresh interpreter (S322 G8): which arena the thread gets, and so what it leaves resident, depends
+    on everything the process ran before. In the suite it left 27 MB once in 13 runs; with MALLOC_ARENA_MAX=1 it
+    leaves 47; alone, 110."""
+    import os
     import platform
-    import threading
-
-    import numpy as np
-
-    from src.core import memory
+    import subprocess
+    import sys
 
     if not (platform.system() == "Linux" and platform.libc_ver()[0] == "glibc"):
         pytest.skip("glibc only")
-
-    def rss_mb():
-        with open("/proc/self/status") as fh:
-            return next(int(line.split()[1]) // 1024 for line in fh if line.startswith("VmRSS"))
-
-    def small_work():
-        blocks = [np.ones(8_000) for _ in range(4_000)]  # 4k x 64 KB = ~256 MB
-        del blocks
-
-    # Start from trimmed arenas, so what the thread leaves behind is its own (S264 T02-010: the test
-    # asserted only that resident memory did not grow, which a release that returned nothing meets).
-    memory.release_freed_memory()
-    base = rss_mb()
-    t = threading.Thread(target=small_work)
-    t.start()
-    t.join()
-    before = rss_mb()
-    memory.release_freed_memory()
-    after = rss_mb()
-    left = before - base
+    env = {k: v for k, v in os.environ.items() if not k.startswith("MALLOC_") and k != "GLIBC_TUNABLES"}
+    run = subprocess.run([sys.executable, "-c", _THREAD_ARENA_PROBE], cwd=ROOT, env=env, capture_output=True,
+                         text=True, timeout=120)
+    assert run.returncode == 0, run.stderr[-2000:]
+    left, returned = map(int, run.stdout.split()[-2:])
     # Measured 3 Dec 2026 (glibc, Linux): the thread leaves ~110 MB resident and the release returns ~108.
     assert left >= 50, f"the thread left {left} MB in its arena: the premise of this test is gone"
-    assert before - after >= left / 2, f"left {left} MB, the release returned {before - after} MB"
+    assert returned >= left / 2, f"left {left} MB, the release returned {returned} MB"
+
+
+# Prints the MB a finished thread left resident and the MB the release then returned.
+_THREAD_ARENA_PROBE = """
+import threading
+import numpy as np
+from src.core import memory
+
+def rss_mb():
+    with open("/proc/self/status") as fh:
+        return next(int(line.split()[1]) // 1024 for line in fh if line.startswith("VmRSS"))
+
+def small_work():
+    blocks = [np.ones(8_000) for _ in range(4_000)]  # 4k x 64 KB = ~256 MB
+    del blocks
+
+# Start from trimmed arenas, so what the thread leaves behind is its own (S264 T02-010: the test
+# asserted only that resident memory did not grow, which a release that returned nothing meets).
+memory.release_freed_memory()
+base = rss_mb()
+t = threading.Thread(target=small_work)
+t.start()
+t.join()
+before = rss_mb()
+memory.release_freed_memory()
+print(before - base, before - rss_mb())
+"""
 
 
 def test_every_page_run_ends_with_a_release(offline_market_data, monkeypatch):

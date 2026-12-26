@@ -105,10 +105,11 @@ def test_a_stated_rule_passes_and_names_its_rule():
         _page("Domestic institutions, provisional, to 18 Nov."),
         _page("", ("Monthly closes, each finished month\nLatest · Oct 2026\n", "2026-10-31")),
         _page("Net new highs, week to 13 Nov 2026."),
+        _page("Worked out once a week (run of 15 Nov 2026, on prices to 13 Nov 2026), so the day can differ."),
     ]
     rules = [[x["rule"] for x in r["ruled"]] for r in _judge(pages)]
     assert all(not r["findings"] for r in _judge(pages))
-    assert rules[0] == ["month_end"] and rules[1] == ["source_lag"] and "month_end" in rules[2] and rules[3] == ["weekly"]
+    assert rules[0] == ["month_end"] and rules[1] == ["source_lag"] and "month_end" in rules[2] and rules[3] == ["weekly"] and set(rules[4]) == {"weekly"}
 
 
 @needs_node
@@ -300,6 +301,35 @@ def test_the_swaps_span_names_trade_months_on_actions_only():
     assert [f["shown"] for f in elsewhere["findings"]] == ["to Oct 2026"]
     data_end = _judge([_page("Prices to Oct 2026.", url="http://x/actions")])[0]
     assert [f["shown"] for f in data_end["findings"]] == ["to Oct 2026"]
+
+
+@needs_node
+def test_the_rule_to_december_2026_is_a_rules_name_not_a_data_end_from_january():
+    """Rehearsal of 25 Dec 2026, on 1 Jan's closes (S329): Portfolio, Guide and Configuration name the first selling rule by the
+    month it ended, and the Backtest's stored test of other review days ends a month before the page's footer until the next
+    weekly run. A figure that stops in December is still a finding, and so is the same span on another page."""
+    def jan(line, page):
+        return {"url": f"http://x/{page}", "raw": "Prices · closes of 1 Jan\n" + line + "\nData to 1 Jan 2027 · NSE"}
+    names = ["Now: Rules to Dec 2026.", "sells by the live rule to December 2026 (50D EMA, top 40)",
+             "The Backtest re-runs the record’s rules to December 2026 every week."]
+    for r in _judge([jan(x, "portfolio") for x in names]):
+        assert r["findings"] == []
+    span = "A year, compounded, from 31 Dec 2009 to 30 Nov 2026. The site’s own day is the month’s second-last close."
+    days, elsewhere, plain = _judge([jan(span, "backtest"), jan(span, ""), jan("Prices to December 2026.", "portfolio")])
+    assert days["findings"] == [] and [a["todo"] for a in days["allowed"]] == ["S329"]
+    assert [f["shown"] for f in elsewhere["findings"]] == ["to 30 Nov 2026"]
+    assert [f["shown"] for f in plain["findings"]] == ["to December 2026"]
+
+
+@needs_node
+def test_the_dashboards_frozen_span_across_a_year_is_not_a_data_end():
+    """Rehearsal of 25 Dec 2026, on 1 Feb 2027's closes: the span names the last frozen month, a month behind the session. The
+    same span under other words is still a finding."""
+    def feb(line):
+        return {"url": "http://x/", "raw": "Prices · closes of 1 Feb\n" + line + "\nData to 1 Feb 2027 · NSE"}
+    frozen, other = _judge([feb("Jan 2026 to Jan 2027 stay as recorded against the Nifty 500."), feb("Prices from Jan 2026 to Jan 2027.")])
+    assert frozen["findings"] == []
+    assert [f["shown"] for f in other["findings"]] == ["to Jan 2027"]
 
 
 @needs_node

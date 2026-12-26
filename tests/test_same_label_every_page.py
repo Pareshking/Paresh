@@ -289,6 +289,24 @@ def test_the_qualified_count_and_place_agree_on_screener_stock_page_and_sectors(
         assert screener[sym] == place
 
 
+def test_a_holding_kept_between_its_averages_has_one_place_on_screener_sectors_actions_and_stock_page(monkeypatch):
+    """The selling rule from the January 2027 book: S02 is held, below its 50D EMA and above its 200D. Sectors read the
+    places without the book, so S02 was "Out" there and every stock below it a place too high (review of 25 Dec 2026)."""
+    from src.engine.exit_watch import rules_at
+    from src.ui import sell_rules
+    from src.ui.views import ranking_view, sector_view
+    monkeypatch.setattr(sell_rules, "next_check", lambda day=None: pd.Timestamp("2027-01-28"))
+    rank_df = _ranking([(True, True), (False, True), (True, True), (False, True)]).assign(**{"Above 200 EMA": True, "% 200 EMA": 5.0})
+    want = {"S01": 1, "S02": 2, "S03": 3}                              # S04 is not held: no place
+    assert dict(qualified_ranks(rank_df, held=("S02",), rules=rules_at(pd.Timestamp("2027-01-28")))) == want
+    got = ranking_view.with_book_columns(rank_df, book_symbols=["S02"]).set_index("Symbol")["Qualified Rank"].dropna()
+    assert got.astype(int).to_dict() == want
+
+    assert dict(sector_view.places(rank_df, ["S02"], None)) == want
+    app = (ROOT / "app.py").read_text(encoding="utf-8")
+    assert "system=system, book=_screener_book)" in app[app.index("def _page_sectors"):app.index("def _page_portfolio")]
+
+
 def test_a_stocks_12m_return_and_distance_from_the_high_are_the_screeners_columns():
     rank_df = _ranking([(True, True)] * 3)
     row = rank_df.iloc[2]
@@ -305,24 +323,28 @@ def test_the_rule_numbers_are_the_track_records_on_every_page():
     from src.engine.track_record import TRACK_RECORD_CONFIG as cfg
     from src.ui import watchlist_lines as wl
     from src.ui.views import ranking_view
+    from src.ui.sell_rules import config_at_next_check
+    now = config_at_next_check()     # what the next check applies: the selling rule changed in January 2027 (S329)
     ln = wl.lines()
-    assert (ln.buy, ln.keep) == (int(cfg["top_n"]), int(cfg["buffer_n"]))
+    assert (ln.buy, ln.keep) == (int(now["top_n"]), int(now["buffer_n"]))
     within = round((1 - float(cfg["high_pct"])) * 100)
     lede = ranking_view.screener_lede(pd.DataFrame({"Rank": [1]}), None)
     assert f"top {ln.buy} qualified" in lede and f"top {ln.keep}" in lede
     key = ranking_view._KEY_HTML.format(when="a month ago", **ranking_view._key_numbers())   # filled from the rules (S203 rule 9)
-    assert f"top {ln.buy} qualified" in key and f"within {within}% of the 52-week high" in key and f"top {ln.keep};" in key
+    assert f"top {ln.buy} qualified" in key and f"within {within}% of the 52-week high" in key and f"top {ln.keep}, above its {ln.exit_ema}D EMA" in key
     from src.ui.views import guide_view
     guide = guide_view._body()   # rendered: the Guide reads its numbers from the rules (S203 rule 9)
     assert f"within {within}% of its 52-week high" in guide
-    # The Backtest form opens on Configuration's Buy and sell rules (29 Nov 2026), whose defaults are the record's.
+    # The Backtest form opens on Configuration's Buy and sell rules (29 Nov 2026), whose defaults are the live rules the
+    # other pages show, the selling rule of January 2027 with them (S329).
     from src.ui import rule_settings
     live = rule_settings.live()
-    assert (live["cfg_r_top_n"], live["cfg_r_keep"], live["cfg_r_ema"]) == (
-        int(cfg["top_n"]), int(cfg["buffer_n"]), int(cfg["ema_period"]))
+    assert (live["cfg_r_top_n"], live["cfg_r_keep"], live["cfg_r_ema"], live["cfg_r_exit_ema"]) == (
+        int(now["top_n"]), int(now["buffer_n"]), int(now["ema_period"]), int(now["exit_ema_period"])) == (
+        ln.buy, ln.keep, int(cfg["ema_period"]), ln.exit_ema)
     assert live["cfg_r_52w"] == float(within)
     bt = (ROOT / "src/ui/views/backtest_view.py").read_text(encoding="utf-8")
-    for k in ("cfg_r_top_n", "cfg_r_keep", "cfg_r_ema", "cfg_r_52w"):
+    for k in ("cfg_r_top_n", "cfg_r_keep", "cfg_r_ema", "cfg_r_exit_ema", "cfg_r_52w"):
         assert f'r["{k}"]' in bt, k
     from src.core.config import (DEFAULT_LOOKBACK_WEIGHTS, DEFAULT_SECTOR_CAP, DEFAULT_STOCK_CAP,
                                  DEFAULT_TRANSACTION_COST_BPS)

@@ -16,6 +16,7 @@ from src.engine.membership import members_on
 
 FULL = [f"S{i:02d}" for i in range(20)] + ["XYZ"]
 DAY, NEXT = "2026-12-30", "2026-12-31"
+JUDGE = umh.index_rules.judge
 
 
 @pytest.fixture
@@ -28,6 +29,7 @@ def night(tmp_path, monkeypatch):
     monkeypatch.setattr(mh, "HISTORY_FILE", str(hist))
     monkeypatch.setattr(umh, "RECORDED", {"NIFTY TOTAL MARKET": str(csv)})
     monkeypatch.setattr(umh, "NOTICES", {})
+    monkeypatch.setattr(umh.index_rules, "judge", lambda *a, **k: {})   # made-up lists, not of NSE's sizes (S295)
     monkeypatch.setattr(bmh, "ROOT", tmp_path)
     monkeypatch.setattr(bmh, "_git", lambda *a: "abc 2026-12-01")
     monkeypatch.setattr(bmh, "_symbols_at", lambda commit, path: FULL)
@@ -66,8 +68,10 @@ def test_the_net_change_of_the_day_is_kept_and_an_ordinary_second_run_changes_no
     assert _both(nxt, NEXT) == [set(FULL[1:-1]) | {"NEW2"}] * 2
 
 
-def test_a_second_list_past_the_bound_leaves_the_day_as_recorded(night, monkeypatch):
+def test_a_second_list_that_breaks_a_rule_leaves_the_day_as_recorded(night, monkeypatch):
     monkeypatch.setattr(umh, "committed_list", lambda path: None)
+    monkeypatch.setattr(umh.index_rules, "judge", JUDGE)
+    monkeypatch.setattr(umh.index_rules, "SIZES", {"nifty_total_market": 20})   # this made-up index's size
     first = night(DAY, FULL[:-1])
     after = night(DAY, FULL[8:])
     assert after["changes"] == first["changes"]

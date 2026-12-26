@@ -48,7 +48,7 @@ pages' title and foot. Everything else in "Proposed" is the owner's call.
 ## What a reader comes with
 
 1. Which of my names would the book buy, keep or sell on the 30th, if today's prices hold?
-2. How close is each to the book's lines (the 20th and 40th qualified), and which fail a
+2. How close is each to the book's lines (the 20th qualified and the last place kept: the 90th from the January 2027 book, the 40th before), and which fail a
    filter, by how much?
 3. How have my names moved: rank and qualified place 3 months and a month ago, against now?
 4. Why is a name I typed not on the list (renamed, in another system, too new to rank,

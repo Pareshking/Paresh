@@ -35,7 +35,7 @@ approves the design, and then added here as an `Order:` line.
 | 7 | Sell: each holding, its industry, the rule it broke, held since, return since entry; "sell in full" | Live page | Sell | Sell in full\|none breaks a sell rule |
 | 8 | Buy: each stock, industry, qualified rank, price, 3M, 6M, distance from the 52W high | Live page | Buy | Qualified + From 52W high |
 | 9 | Next in line after the buys | Live page | Buy | Next in line\|Ranked next, not bought |
-| 10 | Hold: status, rank buffer (place among the qualified, places to go), cushion to the 50D EMA, cushion to the 52W-high line, the closest rule, return since entry | Live page | Hold | Rank buffer + 50D EMA + from 52W high + Closest to |
+| 10 | Hold: status, rank buffer (place among the qualified, places to go), cushion to the average a holding is sold below (200D EMA from the January 2027 book, 50D before: owner, 25 Dec 2026: sell later, S329), cushion to the 52W-high line, the closest rule, return since entry | Live page | Hold | Rank buffer + 200D EMA + from 52W high + Closest to |
 | 11 | Holds ordered by least room on any rule, a full rank buffer counted as a 20% fall, said on the page | Owner Nov (CHANGELOG, PVRINOX order) | Hold | least room on any sell rule |
 | 12 | A holding that cannot be ranked is said so, not hidden (today's book has none; the case is covered by `tests/test_actions_requirements.py` on the live `section_hold`) | Live page | Figures | Hold |
 | 13 | Buy candidates: the qualified list, collapsed | Live page | End | Buy candidates |
@@ -85,7 +85,7 @@ which applied.
 | Buy size base: the account today | `ui.book_series.book_equity` | Portfolio value, Dashboard "Below its peak" | Yes (one daily series, S154) |
 | Status (Sell / Watch / Clear), the rule broken, closest rule | `engine.exit_watch.assess`, `nearest_rule` | Dashboard §2 rows | Yes (`assess`) |
 | Qualified rank, rank buffer | `exit_watch.qualified_ranks` / `assess` | Dashboard §2 ("ranks #52 of the qualified"), Portfolio rank trail (now) | **To check**: Portfolio's "now" comes from `dashboard_insights.rank_trails` (rank_history snapshots), Actions' from today's ranking; a test that both give the same place today |
-| 50D EMA cushion, 52W-high cushion | `assess` (`EMA cushion`, `High cushion`) | Portfolio "vs 50D EMA", "From 52W high"; Dashboard §2 "below its 50D EMA" | **To check**: Portfolio reads its own columns; same-value test |
+| Cushion to the selling average (200D EMA from the 30 Dec 2026 check, 50D before) and to the 52W high | `assess` (`EMA cushion`, `High cushion`) | Portfolio "vs 200D EMA" ("vs 50D EMA" before), "From 52W high"; Dashboard §2 names the same average | **To check**: Portfolio reads its own columns; same-value test |
 | Return since entry | `book["Return %"]` (model book) | Portfolio "Since entry" | **To check**: Portfolio computes from entry price and today's price |
 | Held since | `book["Entry Date"]` | Portfolio "Entry date" | Same column |
 | Next rebalance, sessions away, fill day | `actions_view.next_rebalance`, `datasets.sessions_between` | Dashboard §2 heading | Yes (Dashboard imports them) |

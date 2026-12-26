@@ -26,6 +26,7 @@ import pandas as pd
 from scripts import canonical_parity_check as c
 from src.engine import pipeline
 from src.engine.actions import plan_rebalance
+from src.engine.exit_watch import with_exit_average
 
 rng = np.random.default_rng(7)
 syms = [f"S{i:02d}" for i in range(60)]
@@ -55,14 +56,16 @@ def ranked(upto):
     info, caps = pd.DataFrame({"Symbol": syms}), pd.Series(dtype=float)
     calc = pipeline.build_engine(f, None, None, f, f * 0 + 1000.0, info, caps)
     w = [x / sum(c.DEFAULT_LOOKBACK_WEIGHTS) for x in c.DEFAULT_LOOKBACK_WEIGHTS]
-    return pipeline.rank_with_weights(calc, w, info, caps, f)[1].assign(Industry=lambda d: d["Symbol"].map(industry))
+    table = pipeline.rank_with_weights(calc, w, info, caps, f)[1].assign(Industry=lambda d: d["Symbol"].map(industry))
+    return with_exit_average(table, f)
 
 
 prior = syms[4:24]
 
 
 def book(table):
-    p = plan_rebalance(table, prior, top_n=20, buffer_n=40, stock_cap=0.05, sector_cap=0.40)
+    # The rule of a January 2027 signal: kept above the 200D EMA and to place 90 (track_record.live_config_at).
+    p = plan_rebalance(table, prior, top_n=20, buffer_n=90, stock_cap=0.05, sector_cap=0.40, exit_ema=200)
     return p.holds + p.buys
 
 

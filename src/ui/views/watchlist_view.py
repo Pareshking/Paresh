@@ -249,7 +249,8 @@ def _lines_section(matched: pd.DataFrame, prices, plan, ln, n_ranked: int) -> No
     emit(['<section class="dh-sec">', kit.kick("Against the book's lines"),
            f'<h2 class="dh-h2">{e(wl.lines_heading(table, plan, ln))}</h2>',
            f'<p class="dh-note">Your stocks in rank order, grouped by where they sit against the book\'s lines: '
-           f'it buys the top {ln.buy} qualified and keeps a holding while it is in the top {ln.keep}.</p>',
+           f'it buys the top {ln.buy} qualified and keeps a holding while it is in the top {ln.keep}'
+           + (".</p>" if ln.exit_ema == 50 else f" and above its {ln.exit_ema}D EMA.</p>"),
            "</section>"])
     render_screener_table(table, prices, "Watchlist", groups=heads, plan_label=plan_label)
     d3, d1 = month_ago(prices, 3), month_ago(prices, 1)
@@ -259,7 +260,8 @@ def _lines_section(matched: pd.DataFrame, prices, plan, ln, n_ranked: int) -> No
     keys = [
         f"<b>Qualified:</b> above the 50D EMA and within {ln.high_gap}% of the 52-week high. The qualified place is "
         "the stock's place among them, the number Actions and the Dashboard use; “Out” means it failed a filter "
-        "or had no close that day.",   # no close: the record cannot hold it (S309 L4)
+        "or had no close that day"
+        + ("." if ln.exit_ema == 50 else "; a holding the book keeps has a place even when it is no longer one to buy."),   # no close: the record cannot hold it (S309 L4)
         f"<b>Rank before:</b> the rank among the {n_ranked:,} ranked stocks {trail}, the dates the Dashboard's rank trail uses. "
         "Past figures are grey.",
         (f"<b>Plan:</b> {e(wl.ended_first(ended))} “{wl.HOLD}” where the model book holds the stock until its record "

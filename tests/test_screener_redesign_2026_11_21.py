@@ -71,8 +71,9 @@ def test_past_ranks_are_numbers_and_out_means_not_qualified():
 def test_the_book_line_is_named_on_its_row():
     html = st_.table_html(pd.DataFrame([_row()]), None, "Core (17)")
     assert "The book buys to here: the 20th qualified" in html
-    html40 = st_.table_html(pd.DataFrame([_row(**{"Qualified Rank": 40})]), None, "Core (17)")
-    assert "A holding is kept to here: the 40th qualified" in html40
+    keep = st_.keep_cut()      # 40 to the December 2026 book, 90 from the January 2027 one (S329)
+    html_keep = st_.table_html(pd.DataFrame([_row(**{"Qualified Rank": keep})]), None, "Core (17)")
+    assert f"A holding is kept to here: the {keep}th qualified" in html_keep
 
 
 def test_big_movers_adds_places_moved_and_other_views_do_not():

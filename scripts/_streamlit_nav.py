@@ -330,6 +330,7 @@ def open_page(frame, name: str, page=None) -> str:
             "Indices": "indices",
             "Backtest": "backtest",
             "Configuration": "configuration",
+            "Data": "data",
             "Guide": "guide",
         }
         route = routes.get(name)

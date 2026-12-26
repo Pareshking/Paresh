@@ -34,7 +34,7 @@ const DATE = `(?:${DAY}|${MONTH})`;
 export const RULES = {
   month_end: /\bmonth-ends?\b|\b(?:finished|completed) months?\b|\blast (?:finished|completed) month\b/i,
   source_lag: /\bnot in yet\b|\bprovisional\b|\blatest day published\b|\bpublishes? .{0,40}\blate\b/i,
-  weekly: /\bweekly\b|\bweek to\b|\beach week\b/i,
+  weekly: /\bweekly\b|\bonce a week\b|\bweek to\b|\beach week\b/i,
 };
 
 // Ends before the session that the page explains elsewhere than in the sentence, or a fault still open. Each entry:
@@ -74,6 +74,15 @@ export const ALLOW = [
     why: 'not a figure: a rule period, not a data end; windows opened on the first session on or after the date until '
       + '5 Dec 2026 (S211) and the record\u2019s months to December 2026 keep that rule; from 1 Jan 2027 the month is behind '
       + 'the session (rehearsal 1, 2 Jan 2027), as the Backtest\u2019s "the record\u2019s rule to Oct 2026"' },
+  { where: null, re: /\brules? to Dec(?:ember)? 2026\b/i, todo: 'S329',
+    why: 'not a figure: a rule period, not a data end; the record sold by its first rule to December 2026 and by the later one from '
+      + 'the January 2027 book, so from 1 Jan 2027 the month is behind the session (rehearsal of 25 Dec 2026, on 1 Jan\u2019s closes)' },
+  { where: /\/backtest/, re: /^A year, compounded, from \d{1,2} \w+ 20\d\d to \d{1,2} \w+ 20\d\d\.$/, todo: 'S329',
+    why: 'rule shown: the stored test of other review days; its note says "Worked out once a week (run of <date>)" further on. '
+      + 'From a month\u2019s first session until the next weekly run it ends a month before the page\u2019s own footer' },
+  { where: /\/(\?|$)/, re: /\w{3} 20\d\d to \w{3} 20\d\d stay as recorded against the Nifty 500/, todo: 'S329',
+    why: 'not a figure: which months of the record are frozen; the last is the month before the session\u2019s, and a year is written once '
+      + 'the span crosses one (rehearsal of 25 Dec 2026, on 1 Feb 2027\u2019s closes: "Jan 2026 to Jan 2027")' },
   { where: /\/(portfolio|track-record)/, re: /were worked out from the rules on \d{1,2} \w+ 20\d\d/, todo: 'S164',
     why: 'not a figure: which months of the record were replayed and which recorded live (/track-record, the old ' +
       'address, draws the Portfolio page)' },

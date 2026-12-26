@@ -216,6 +216,7 @@ with app_import_guard():
     from src.ui.views.backtest_view import render_backtest_view
     from src.ui.views.market_view import render_market_view
     from src.ui.views.config_view import DEFAULT_INDICES, render_config_view
+    from src.ui.views.data_view import render_data_view
     from src.ui.views.guide_view import render_guide_view
     from src.ui.views.indices_view import render_indices_view
     from src.ui.views.portfolio_view import render_portfolio_view
@@ -1342,6 +1343,13 @@ def _with_tv(frame: pd.DataFrame) -> pd.DataFrame:
 
 
 rank_df = _with_tv(rank_df)
+# The average a holding is kept above from the January 2027 book, beside the published table's 50D pair, for every page
+# that says what the next check sells (exit_watch.rules_at).
+from src.engine.exit_watch import with_exit_average  # noqa: E402
+from src.engine.model_record import average_closes  # noqa: E402
+from src.ui.formats import session_of, to_session  # noqa: E402
+# To the ranking's session: the closes can run a session ahead of it while the newest day is still being published.
+rank_df = with_exit_average(rank_df, to_session(average_closes(deep_adj_close, system), session_of(adj_close)))
 
 # ── The system ───────────────────────────────────────────────────────────────
 # Owner, 2026-09-27: three systems in one app, chosen in Configuration, and
@@ -1464,7 +1472,7 @@ def _page_sectors() -> None:
     # Grouped by NSE's levels on every system once the file covers them (S226); the copy says
     # whether its Industry is NSE's sector, so NSE's indices are set beside it on Nano too.
     render_sector_view(_nse_display(), adj_close, history_prices=_daily_history(),
-                       benchmark_close=fetch_benchmark_history(period="5y"), system=system)
+                       benchmark_close=fetch_benchmark_history(period="5y"), system=system, book=_screener_book)
 
 
 def _page_portfolio() -> None:
@@ -1556,6 +1564,10 @@ def _page_configuration() -> None:
     render_config_view(rank_df)
 
 
+def _page_data() -> None:
+    render_data_view()
+
+
 def _page_guide() -> None:
     render_guide_view(rank_df)
 
@@ -1577,6 +1589,7 @@ _PAGES = [
     st.Page(_page_watchlist, title="Watchlist", url_path="watchlist"),
     st.Page(_page_backtest, title="Backtest", url_path="backtest"),
     st.Page(_page_configuration, title="Configuration", url_path="configuration"),
+    st.Page(_page_data, title="Data", url_path="data"),
     st.Page(_page_guide, title="Guide", url_path="guide"),
 ]
 

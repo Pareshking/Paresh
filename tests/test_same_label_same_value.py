@@ -47,7 +47,7 @@ def test_every_page_passes_the_plans_rank_to_the_trail():
         text = (ROOT / page).read_text(encoding="utf-8")
         assert "rank_trails(" in text and "now=q" in text, page
     portfolio = (ROOT / "src/ui/views/portfolio_page.py").read_text(encoding="utf-8")
-    assert 'r["% 50 EMA"]' in portfolio and 'r["% High"]' in portfolio
+    assert 'ema_col = f"% {avg} EMA"' in portfolio and "r[ema_col]" in portfolio and 'r["% High"]' in portfolio
 
 
 def test_volatility_and_beta_are_portfolios_figures_on_the_dashboard():

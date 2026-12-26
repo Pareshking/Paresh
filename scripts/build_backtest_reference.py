@@ -1,11 +1,12 @@
 """The Backtest page's stored tests of its default run (S174; owner, 21 Nov 2026, decision C).
 
-The page opens on one run: the record's rules on the Nifty 500 as it stood, from
+The page opens on one run: the live rules (backtest_page.DEFAULT_CONFIG) on the Nifty 500 as it stood, from
 Jan 2010 to the last completed month, the six-monthly reset applied throughout,
 30 bps a round trip (src/engine/backtest_page.py). Re-running it four more times
 on every visit would cost a minute of the shared server, so the tests are run
 here, once a week after the long file is rebuilt, and stored with the long file's
-last session so the page can say which file they belong to:
+last session so the page can say which file they belong to, and with the run's own
+settings (`settings`), so the page never shows them beside another run's figures:
 
   - the monthly reset, 60 and 100 bps a round trip (the same window);
   - the rule on the Nifty Total Market universe from Nov 2021, against that index;
@@ -13,7 +14,10 @@ last session so the page can say which file they belong to:
   - after tax, sold at the end: the share-lot replay of src/engine/after_tax.py
     (its RATES: STCG 20.8%, LTCG 13% above Rs 1.25 lakh, today's rates for every
     year, an investor with no other gains), beside a Nifty 500 position bought at the
-    start and sold at the end, taxed once (S111, S124; S264 C10-018).
+    start and sold at the end, taxed once (S111, S124; S264 C10-018);
+  - the default run and the rule to December 2026 (a holding was sold below its 50D EMA or past rank 40) on five review
+    days, the site's own and 4, 8, 12 and 16 sessions before it (S329; backtest_rules.review_day, as
+    scripts/research/combination_review.py runs them). Nine more runs: about as many as the rest together.
 
 Every "a year" is compounded over calendar time, as the page and the engine.
 
@@ -24,6 +28,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
 from datetime import datetime, UTC
 from pathlib import Path
 
@@ -35,12 +40,13 @@ sys.path.insert(0, str(ROOT))
 from src.core.config import BENCHMARK_SYMBOL  # noqa: E402
 from src.engine import after_tax  # noqa: E402
 from src.engine import backtest_page as bp  # noqa: E402
+from src.engine import backtest_rules as br  # noqa: E402
 from src.engine import index_universe as iu  # noqa: E402
 from src.engine import rebalance_calendar  # noqa: E402
 from src.engine.backtester import run_backtest  # noqa: E402
-from src.engine.track_record import TRACK_RECORD_CONFIG as CFG  # noqa: E402
 from src.loaders import benchmark_store  # noqa: E402
 
+CFG = bp.DEFAULT_CONFIG             # the default run's rules: the live ones (S329)
 OUT = ROOT / "data" / "backtest_reference.json"
 LIVE_RULE = after_tax.LIVE_RULE     # the record's rule, from its config; the replay runs the same one
 # The replay before tax against the backtest's own figure is the check that the replay prices the
@@ -49,21 +55,41 @@ REPLAY_GAP_WARN_PTS = 0.1
 REPLAY_GAP_STOP_PTS = 0.5
 
 
-def _run(close: pd.DataFrame, key: str, bench: pd.Series, start: pd.Period, rule: dict, cost: float) -> dict:
+def _run(close: pd.DataFrame, key: str, bench: pd.Series, start: pd.Period, rule: dict, cost: float,
+         early: int = 0, **settings) -> dict:
+    """One run of the default run's rules. `early`: every review that many sessions before the site's own day; `settings`:
+    run_backtest keywords in place of the default run's (both S329). The run's cache key names both."""
     membership = iu.index_history(key)
     start = max(start, iu.first_month(membership))
     end = pd.Period(close.index[-1], "M") - 1
     frame = bp.frame_for(close, iu.ever_members(membership), end, to_latest=True)
-    return run_backtest(
-        f"reference_{key}_{cost}_{bool(rule)}", frame, top_n=CFG["top_n"], rebal_freq=CFG["rebal_freq"],
-        ema_period=CFG["ema_period"], high_pct=CFG["high_pct"], weight_method=CFG["weight_method"],
-        config_weights=tuple(CFG["config_weights"]), stock_cap=CFG["stock_cap"], sector_cap=CFG["sector_cap"],
-        sector_map=_industries(frame.columns), cost_bps=cost, buffer_n=CFG["buffer_n"],
-        sector_before=bp.industry_history(frame.columns, bp.index_file_industries()),   # as the page (S264 C10-047)
-        _benchmark_close=bench, backtest_months=(end - start).n + 1, _membership=membership,
-        stateful_history=True, history_start=start.start_time, _actions=[],
-        fill_rule_from=rebalance_calendar.THROUGHOUT,   # the page's own fill day (S245)
-        members_only_scoring_from=rebalance_calendar.THROUGHOUT, **rule)   # and its field (audit D1)
+    settings = {"buffer_n": CFG["buffer_n"], "exit_ema_period": CFG.get("exit_ema_period"), **settings}
+    with br.review_day(early):
+        return run_backtest(
+            f"reference_{key}_{cost}_{bool(rule)}_{early}", frame, top_n=CFG["top_n"], rebal_freq=CFG["rebal_freq"],
+            ema_period=CFG["ema_period"], high_pct=CFG["high_pct"], weight_method=CFG["weight_method"],
+            config_weights=tuple(CFG["config_weights"]), stock_cap=CFG["stock_cap"], sector_cap=CFG["sector_cap"],
+            sector_map=_industries(frame.columns), cost_bps=cost,
+            sector_before=bp.industry_history(frame.columns, bp.index_file_industries()),   # as the page (S264 C10-047)
+            _benchmark_close=bench, backtest_months=(end - start).n + 1, _membership=membership,
+            stateful_history=True, history_start=start.start_time, _actions=[],
+            fill_rule_from=rebalance_calendar.THROUGHOUT,   # the page's own fill day (S245)
+            members_only_scoring_from=rebalance_calendar.THROUGHOUT, **settings, **rule)   # and its field (audit D1)
+
+
+def review_days(close: pd.DataFrame, n500: pd.Series, base: pd.Series) -> dict:
+    """The default run (`base` on the site's own day) and the rule to December 2026 on br.REVIEW_DAYS, a year, all over
+    the default run's own days: an earlier review day buys its first book some sessions before them."""
+    t = time.time()
+    out: dict = {"early": list(br.REVIEW_DAYS), "from": f"{base.index[0]:%Y-%m-%d}", "to": f"{base.index[-1]:%Y-%m-%d}"}
+    for name, settings in (("as_tested", {}), (br.TO_DECEMBER, br.TO_DECEMBER_EXIT)):
+        out[name] = []
+        for early in br.REVIEW_DAYS:
+            eq = base if name == "as_tested" and not early else _curve(
+                _run(close, bp.DEFAULT_INDEX, n500, bp.DEFAULT_START, LIVE_RULE, float(CFG["cost_bps"]), early, **settings))
+            out[name].append(_r(bp.a_year(eq.loc[base.index[0]:]), 6))   # 0.207474, not 0.2075, which reads 20.8% beside the page's 20.7%
+        print("review days", name, out[name], f"{time.time() - t:.0f} s", flush=True)
+    return out
 
 
 def _industries(columns) -> dict[str, str]:
@@ -89,7 +115,7 @@ def build(close: pd.DataFrame) -> dict:
     n500 = benchmark_store.history(period="max", symbol=BENCHMARK_SYMBOL)
     n500.index = pd.DatetimeIndex(n500.index)
     out: dict = {"long_last_session": f"{close.index[-1]:%Y-%m-%d}",
-                 "built": f"{datetime.now(UTC):%Y-%m-%d}", "rows": {}}
+                 "built": f"{datetime.now(UTC):%Y-%m-%d}", "settings": bp.default_run(), "rows": {}}
 
     runs = {"as_tested": (LIVE_RULE, float(CFG["cost_bps"])), "monthly_reset": ({}, float(CFG["cost_bps"])),
             "cost_60": (LIVE_RULE, 60.0), "cost_100": (LIVE_RULE, 100.0)}
@@ -102,6 +128,8 @@ def build(close: pd.DataFrame) -> dict:
             out["window"] = [f"{eq.index[0]:%Y-%m-%d}", f"{eq.index[-1]:%Y-%m-%d}"]
             out["rows"]["nifty_500"] = _r(bp.a_year(bp.on_calendar(n500, eq.index)))
         print(name, out["rows"][name], flush=True)
+
+    out["review_days"] = review_days(close, n500, base)
 
     # Each test again from Mar 2012, the first month after NSE's own Nifty 500 file begins (21 Feb 2012):
     # the closes before it are an outside dataset not checked against NSE's (owner, 22 Nov 2026, S174

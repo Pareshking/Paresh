@@ -1,4 +1,4 @@
-"""The one-stock-a-second trial (S326) stores nothing, stops at a refusal, ends after 15 Jan 2027 and keeps off trading nights."""
+"""The one-stock-a-second trial (S326) stores nothing, stops at a refusal and asks for nothing before 2 or after 15 Jan 2027."""
 import datetime as dt
 from pathlib import Path
 
@@ -33,7 +33,7 @@ def walk(monkeypatch):
     Walk.asked = []
     monkeypatch.setattr(sl, "fetch_universe", fetch)
     monkeypatch.setattr(trial, "nightly_list", lambda: ["AAA", "BBB", "CCC"])
-    monkeypatch.setattr(trial, "ist_now", lambda: dt.datetime(2026, 12, 26, 9))
+    monkeypatch.setattr(trial, "ist_now", lambda: dt.datetime(2027, 1, 2, 12))
     monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
     return Walk
 
@@ -54,8 +54,9 @@ def test_a_refusal_fails_the_run_and_says_where(walk, capsys):
     assert "It stopped us after 1 stocks" in capsys.readouterr().out
 
 
-def test_nothing_is_asked_after_the_last_day(walk, monkeypatch):
-    monkeypatch.setattr(trial, "ist_now", lambda: dt.datetime(2027, 1, 16, 0, 5))
+@pytest.mark.parametrize("now", [dt.datetime(2026, 12, 26, 9), dt.datetime(2027, 1, 1, 23, 55), dt.datetime(2027, 1, 16, 0, 5)])
+def test_nothing_is_asked_before_the_first_day_or_after_the_last(walk, monkeypatch, now):
+    monkeypatch.setattr(trial, "ist_now", lambda: now)
     assert trial.main([]) == 0
     assert walk.asked == []
 
@@ -65,8 +66,10 @@ def test_the_list_is_the_nightly_syncs_own():
     assert len(stocks) == len(set(stocks)) > 1400
 
 
-def test_the_job_reads_only_and_keeps_off_trading_nights():
+def test_the_job_reads_only_asks_for_all_and_keeps_away_from_other_screener_jobs():
     wf = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
     assert wf["permissions"] == {"contents": "read", "actions": "read"}
-    assert [c["cron"].split()[-1] for c in wf[True]["schedule"]] == ["0,6"]
-    assert "secrets." not in WORKFLOW.read_text(encoding="utf-8")
+    assert list(wf[True]) == ["pull_request"]
+    text = WORKFLOW.read_text(encoding="utf-8")
+    assert "secrets." not in text and "--stocks" not in text
+    assert "screener_sync.yml screener_earnings.yml" in text and "-lt 10800" in text

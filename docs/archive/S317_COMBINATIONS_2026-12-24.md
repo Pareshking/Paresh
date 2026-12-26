@@ -1,5 +1,8 @@
 # S317: the best rule combination for a long-only book, and momentum before and after 2020 (24 Dec 2026)
 
+**Corrected the same day by [S327](S327_STRATEGIES_2026-12-24.md):** with holdings in proportion to the list, selling later leads on the Midcap 150 and
+Smallcap 250 too (section 3 bought 20 stocks from each). Traded value is held since 2008, so rules on it could be run, and one of them adds to the return.
+
 User, 24 Dec 2026: "which was that combinations?", "find out which other combinations can increase long only portfolio returns", "test and
 finalise the parameters required", "Momentum before 2020 was having different behaviour and post 2020 is different".
 
@@ -35,6 +38,16 @@ finalise the parameters required", "Momentum before 2020 was having different be
 | Long 20 | 23.3% | 19.9% | 0.87 | 36.0% | 25.5% | 21.3% | 20.3% | 27.6% | 57% | 0.9 |
 | Skip 5 | 21.7% | 17.7% | 0.79 | 36.4% | 26.8% | 17.3% | 20.8% | 23.0% | 54% | 0.7 |
 | Near-high 90% | 20.3% | 16.3% | 0.74 | 33.3% | 22.7% | 18.1% | 16.5% | 25.9% | 46% | |
+
+Against the record month by month and year by year (same runs, added later on 24 Dec):
+
+| Book | Months ahead | Calendar years ahead | 12-month windows ahead | 36-month windows ahead |
+|---|---|---|---|---|
+| Recommendation | 54% | 13 of 17 | 75% | 98% |
+| Loose exits | 53% | 10 of 17 | 65% | 77% |
+| Loose exits + skip 5 | 54% | 11 of 17 | 66% | 70% |
+| Mid 25 | 59% | 13 of 17 | 76% | 94% |
+| Long 20 | 53% | 11 of 17 | 57% | 55% |
 
 Turnover: 37% a month for the record, 19 to 24% for the first four. Passed the rule at month-end: Recommendation, Loose exits, Loose exits + skip 5.
 Mid 25 failed on the other lists (behind on two of four), Long 20 on the 12-month windows, Skip 5 and Near-high 90% on the halves.
@@ -115,5 +128,6 @@ and staggered halves (they average two review days; section 3 shows what that wo
 ## Not checked
 
 - Liquidity and impact at size; the runs charge a flat 30 bps (60 bps also run: the lead holds).
-- SSRN's own copies of seven papers (refused to us); listed in the papers file, section 6.
+- ~~SSRN's own copies of seven papers~~: read from the owner's PDFs and their untested rules run the same day (S320; the papers file, sections 7 and 8).
+  None passes, so section 6 stands.
 - The Nifty 1000 and the Ultra Nano Cap, which have no long membership history.

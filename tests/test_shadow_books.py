@@ -380,6 +380,6 @@ def test_rule_search_books_change_only_their_search_settings():
 
 def test_the_monthly_job_freezes_the_rule_search_books_after_the_loose_exit_books():
     text = (ROOT / ".github/workflows/monthly_track_record.yml").read_text(encoding="utf-8")
-    assert "for BOOK in mid25 long20; do" in text
+    assert "for BOOK in mid25 long20 best_mix; do" in text
     assert text.index("Freeze the loose-exit shadow records") < text.index("Freeze the rule-search shadow records") \
         < text.index("Commit the ledger")

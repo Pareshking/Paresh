@@ -10,7 +10,8 @@ from __future__ import annotations
 import pandas as pd
 
 from src.engine.actions import Plan, fixed_buy_weight, plan_rebalance, standing_weights
-from src.engine.track_record import TRACK_RECORD_CONFIG
+from src.engine.track_record import live_config_at
+from src.ui.sell_rules import exit_ema
 
 
 def model_plan(book: pd.DataFrame, record: dict | None, rank_df: pd.DataFrame, adj_close: pd.DataFrame,
@@ -23,7 +24,7 @@ def model_plan(book: pd.DataFrame, record: dict | None, rank_df: pd.DataFrame, a
 
     from src.engine.systems import no_rebalance_line
 
-    cfg = TRACK_RECORD_CONFIG
+    cfg = live_config_at(check)     # the rules that check applies: the selling rule changed on 30 Dec 2026 (S329)
     symbols = [] if book is None or book.empty else book["Symbol"].tolist()
     # A system that ends before this book (Combined at the 30 Dec 2026 check, S198 (e) D4) trades nothing there: the
     # pages say so, not a January book the record never buys.
@@ -45,7 +46,7 @@ def model_plan(book: pd.DataFrame, record: dict | None, rank_df: pd.DataFrame, a
     off = off_list_sells(symbols, system, check)
     ranked = rank_df[~rank_df["Symbol"].astype(str).isin(off)] if off and "Symbol" in rank_df.columns else rank_df
     plan = plan_rebalance(ranked, [s for s in symbols if s not in off], top_n=int(cfg["top_n"]),
-                          buffer_n=int(cfg["buffer_n"]), stock_cap=float(cfg["stock_cap"]),
+                          buffer_n=int(cfg["buffer_n"]), exit_ema=exit_ema(cfg), stock_cap=float(cfg["stock_cap"]),
                           sector_cap=float(cfg["sector_cap"]), standing=standing,
                           hold_cap=cfg.get("hold_cap") if held else None, buy_weight=buy_w)
     plan.sells = [s for s in symbols if s in off] + plan.sells

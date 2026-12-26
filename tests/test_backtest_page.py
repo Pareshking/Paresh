@@ -167,7 +167,8 @@ def _fake_run(n=900):
 
 
 def test_the_page_parts_carry_the_requirements_markers(monkeypatch):
-    from src.engine.track_record import TRACK_RECORD_CONFIG as cfg
+    # The page opens on the live rules from the January 2027 book: keep 90, sell below the 200D EMA (S329; it was 40 and 50).
+    from src.engine.backtest_page import DEFAULT_CONFIG as cfg
     from src.ui.views import backtest_view as bv
     from src.ui.views.dashboard_home_view import html_of
 
@@ -177,8 +178,8 @@ def test_the_page_parts_carry_the_requirements_markers(monkeypatch):
     h = {"key": "nifty_500", "name": "Nifty 500", "close": close, "start": pd.Period("2010-01", "M"),
          "end": pd.Period("2013-04", "M"), "first": pd.Period("2010-01", "M"), "latest": pd.Period("2013-04", "M"),
          "floor": 0.0, "unlabelled": 0, "priced": 1429, "to_latest": True, "moved": None}
-    s = {"top_n": 20, "rebal_freq": 21, "weight_method": "Equal Weight", "buffer_n": 40, "cost_bps": 30.0,
-         "ema_period": 50, "high_pct": 0.8, "ath_pct": None, "exit_ema_period": None, "exit_high_pct": None,
+    s = {"top_n": 20, "rebal_freq": 21, "weight_method": "Equal Weight", "buffer_n": 90, "cost_bps": 30.0,
+         "ema_period": 50, "high_pct": 0.8, "ath_pct": None, "exit_ema_period": 200, "exit_high_pct": None,
          "exit_ath_pct": None, "ath_min_years": 3.0, "score_method": "sharpe", "weights": tuple(cfg["config_weights"]),
          "rule": "live"}
     assert bv.is_default(s, h, cfg["stock_cap"], cfg["sector_cap"])
@@ -199,7 +200,9 @@ def test_the_page_parts_carry_the_requirements_markers(monkeypatch):
     assert kinds[:2] == ["btgrowth", "trows"]
 
 
-def test_the_stored_reference_is_for_the_default_run():
+def test_the_stored_reference_is_one_whole_run():
+    """The committed file, whichever rules it was made with: the page shows it only when they are the default run's
+    (tests/test_s329_backtest_default.py)."""
     ref = json.loads((ROOT / "data" / "backtest_reference.json").read_text(encoding="utf-8"))
     assert set(ref["rows"]) >= {"as_tested", "monthly_reset", "cost_60", "cost_100", "nifty_500"}
     assert ref["after_tax"]["replay_gap_pts"] <= 0.5

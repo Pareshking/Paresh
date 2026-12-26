@@ -832,9 +832,18 @@ def stocks_heading(name: str, n: int) -> str:
     return f"{_poss(name)} {n} ranked stocks, best rank first."
 
 
+def places(rank_df: pd.DataFrame, book, session) -> pd.Series:
+    """Each stock's qualified place, counted as the next check counts it: with the holdings the sell rules keep."""
+    from src.engine.exit_watch import qualified_ranks, rules_at
+    from src.ui.sell_rules import next_check
+    return qualified_ranks(rank_df, held=tuple(book or ()), rules=rules_at(next_check(session)))
+
+
 def render_sector_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame,
                        history_prices: pd.DataFrame | None = None,
-                       benchmark_close: pd.Series | None = None, system: str | None = None) -> None:
+                       benchmark_close: pd.Series | None = None, system: str | None = None, book=lambda: ()) -> None:
+    """`book`: a call for the model book's symbols, made only where the last table needs it: a holding the sell rules keep
+    has a qualified place (exit_watch.qualified_ranks), so without them every stock below one read a place too high."""
     from src.engine.extra_universe import UNIVERSE_SHORT
     if system is None:
         from src.ui import system_param
@@ -878,8 +887,7 @@ def render_sector_view(rank_df: pd.DataFrame, adj_close: pd.DataFrame,
         emit([f'<div class="dh-sec">{KICK.format(f"Stocks in a {noun}")}<h2 id="s-stocks" class="dh-h2">'
               f'{e(stocks_heading(sh(pick_name), len(members)))}</h2><p class="dh-note">The qualified rank is the place '
               'among the stocks that pass both filters, as on Actions and Portfolio.</p></div>'])
-    from src.engine.exit_watch import qualified_ranks
-    members = members.assign(**{"Qualified Rank": members["Symbol"].map(qualified_ranks(rank_df))})
+    members = members.assign(**{"Qualified Rank": members["Symbol"].map(places(rank_df, book(), session))})
     render_screener_table(members, adj_close, "Core")
 
     st.html(f'<div class="dh"><p class="dh-foot">{_fmt.foot_line_html(rank_df, ld.when)}</p></div>')

@@ -1,5 +1,6 @@
 """One stock a second from GitHub: does Screener serve the whole nightly list at that pace? (S326; owner, 24 Dec 2026: "Let it
-run using GitHub", until 15 January, "and after that we will add".)
+run using GitHub", until 15 January, "and after that we will add"; 26 Dec: the site's owner is fine with it "if it works", so both
+full tests are on 2 and 3 January.)
 
 Read-only: the nightly sync's own fetch (screener_loader.fetch_universe) over the nightly sync's own lists, in its order, with a
 shorter pause. Nothing is stored or published. The first 403 or 429 stops it, and it says how far it got. `--against` compares the
@@ -28,6 +29,7 @@ from src.loaders import former_members, screener_loader as sl  # noqa: E402
 
 # With the walk's own random 0-0.8 s and about 0.3 s a request, one stock a second (24 Dec 2026: 1,557 in 27.3 min).
 PAUSE_S = 0.34
+FIRST_DAY = date(2027, 1, 2)      # nothing is asked before the launch nights of 30 and 31 December are over
 LAST_DAY = date(2027, 1, 15)
 SERVED = 0.98
 
@@ -55,6 +57,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--stocks", type=int, help="only the first N of the list")
     ap.add_argument("--against", type=Path, help="the published store to compare closes with")
     o = ap.parse_args(argv)
+    if ist_now().date() < FIRST_DAY:
+        print(f"::notice::The trial starts on {FIRST_DAY:%d %b %Y}: Screener was asked for nothing.")
+        return 0
     if ist_now().date() > LAST_DAY:
         print(f"::notice::The trial ended on {LAST_DAY:%d %b %Y}: take the pace or drop it, then remove this job (TODO S326).")
         return 0

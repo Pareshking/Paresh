@@ -15,6 +15,7 @@ Read what the task needs, not everything. Search the long files; do not read the
 | **Any work on data, always first** | `docs/DATA_CORRECTNESS.md`: how data is checked, which sources are trusted for what, the decisions taken, the index of explained findings | `docs/DATA_FINDINGS.md` for the ticker, file or symptom, **before** investigating it |
 | Prices, corporate actions | also `docs/PRICE_PIPELINE.md` | |
 | Where a dataset lives, who writes and reads it | | `docs/DATA_CATALOGUE.md` for the file's name |
+| A backtest, a rule or a strategy, **before running or proposing one** | `docs/BACKTEST_RECORD.md`: what was tested, every result, the closed questions | `docs/archive/S329_STUDY_REGISTER_2026-12-25.md` for the idea |
 | Index membership | also `docs/MEMBERSHIP_FROM_NOTICES.md` | |
 | The three universes | also `docs/THREE_SYSTEMS.md` | |
 

@@ -29,6 +29,7 @@ from src.engine import peer_index as pi
 from src.engine.peer_index import on_or_before
 from src.engine.breadth import ema_warmup
 from src.engine.calendar_momentum import rolling_year
+from src.loaders import nse_calendar
 
 UP, MID, DOWN = "up", "mid", "down"
 
@@ -397,6 +398,14 @@ def _breadth_sentence(word: str, ms: list[Measure], market: str = "the Nifty 500
 
 # ── Is the market in an uptrend? ────────────────────────────────────────────
 
+def _month_running(last: pd.Timestamp, when: pd.Timestamp) -> bool:
+    """Is `when`'s month still to close after `last`, its newest close? Not once NSE has no session left in it: a
+    month ending on a weekend closes on the Friday (S322 G1; 29 Jan 2027 read December's)."""
+    month = pd.Timestamp(when).to_period("M")
+    end = month.to_timestamp(how="end").normalize()
+    return last.to_period("M") == month and bool(nse_calendar.sessions(last + pd.Timedelta(days=1), end))
+
+
 def ten_month_gap(close: pd.Series, when: pd.Timestamp | None) -> float | None:
     """The 10-month rule as it is usually read: the last COMPLETED month's
     closing level against the average of the last ten month-end closes, in
@@ -408,8 +417,7 @@ def ten_month_gap(close: pd.Series, when: pd.Timestamp | None) -> float | None:
     if s.empty:
         return None
     month_ends = s.groupby(s.index.to_period("M")).last()
-    if month_ends.index[-1] == pd.Timestamp(when).to_period("M") and s.index[-1] < (
-            pd.Timestamp(when).to_period("M").to_timestamp(how="end").normalize()):
+    if _month_running(s.index[-1], when):
         month_ends = month_ends.iloc[:-1]       # the month is not over yet
     if len(month_ends) < 10:
         return None
@@ -447,8 +455,7 @@ def last_month_end(close: pd.Series, when: pd.Timestamp | None) -> pd.Timestamp 
     if s.empty:
         return None
     ends = s.groupby(s.index.to_period("M")).apply(lambda x: x.index[-1])
-    if ends.index[-1] == pd.Timestamp(when).to_period("M") and s.index[-1] < (
-            pd.Timestamp(when).to_period("M").to_timestamp(how="end").normalize()):
+    if _month_running(s.index[-1], when):
         ends = ends.iloc[:-1]
     return None if ends.empty else pd.Timestamp(ends.iloc[-1])
 

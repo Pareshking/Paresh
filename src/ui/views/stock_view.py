@@ -277,8 +277,8 @@ def head_html(row, uni: sl.Universe, held: bool, as_of, market12, q, n_q, ln, ho
             f'<div class="sp-tiles{" n3" if len(ts) == 3 else ""}">{tiles}</div></div>']
 
 
-def rank_html(row, uni, q, n_q, ln, tr: sl.Trail, as_of=None) -> list:
-    a, b, c = sl.rank_heading(row, uni, q, n_q, ln, as_of=as_of)
+def rank_html(row, uni, q, n_q, ln, tr: sl.Trail, as_of=None, kept: bool = False) -> list:
+    a, b, c = sl.rank_heading(row, uni, q, n_q, ln, as_of=as_of, kept=kept)
     heads = "".join(f'<th scope="col" class="n">{lab}<span class="sub">{e(wl.fmt_day(d)) if d is not None else formats.DASH}</span></th>'
                     for lab, d in zip([f"{m}M ago" for m in sl.TRAIL_MONTHS] + ["Now"], tr.dates))
     last = len(tr.ranks) - 1
@@ -320,7 +320,7 @@ def rules_html(row, a: dict | None, q, ln, high_pct, ladder: sl.Ladder, held, ho
     from src.ui.system_param import page_href
     from src.engine.exit_watch import SELL, WATCH
     ca, cb = sl.rules_heading(a, check, high_pct, bool(held), checked_fill=fill if checked else None,
-                              off_list=off_list, ended=ended)
+                              off_list=off_list, ended=ended, exit_ema=ln.exit_ema)
     status = (a or {}).get("status")
     tone = "down" if status == SELL or (off_list and held) else "watch" if status == WATCH else "up"
     at_high = ladder.close is not None and ladder.high is not None and round(ladder.close) >= round(ladder.high)
@@ -335,9 +335,9 @@ def rules_html(row, a: dict | None, q, ln, high_pct, ladder: sl.Ladder, held, ho
     line_name = f"−{round((1 - high_pct) * 100)}% line"   # the label beside the ladder and its aria text
     labels = (f'<div>52W low<b>{formats.price(ladder.low)}</b>{e(formats.date(ladder.low_date)) if ladder.low_date is not None else ""}</div>'
               f'<div>{line_name}<b>{formats.price(ladder.line)}</b>filter line</div>'
-              f'<div>50D EMA<b>{formats.price(ladder.ema)}</b>trend line</div>'
+              f'<div>{ln.exit_ema}D EMA<b>{formats.price(ladder.ema)}</b>trend line</div>'
               f'<div>{hi_label}<b>{formats.price(ladder.high)}</b>{e(formats.date(ladder.high_date)) if ladder.high_date is not None else ""}</div>')
-    aria = (f"52W low {formats.price(ladder.low)}, {line_name} {formats.price(ladder.line)}, 50D EMA "
+    aria = (f"52W low {formats.price(ladder.low)}, {line_name} {formats.price(ladder.line)}, {ln.exit_ema}D EMA "
             f"{formats.price(ladder.ema)}, 52W high {formats.price(ladder.high)}, close {formats.price(ladder.close)}")
     rows = "".join(
         f'<tr><th scope="row">{e(r.name)}<span class="sub">{e(r.kind)}</span></th><td class="n sp-pline">{e(r.line)}</td>'
@@ -587,10 +587,9 @@ def render_stock_view(
     ({system name: ranking}, or a callable giving it) explain a stock this system does not rank.
     book_symbols None: the model book could not be read (app._screener_book); the page says so
     instead of "is not in the model book" (S309 F26)."""
-    from src.engine.exit_watch import assess, qualified_ranks
-    from src.engine.track_record import TRACK_RECORD_CONFIG
+    from src.engine.exit_watch import assess, qualified_ranks, rules_at
     from src.ui import system_param
-    from src.ui.stock_chart import (DEFAULT_RANGE, RANGE_WORDS, RANGES, ranking_ema, relative_strength,
+    from src.ui.stock_chart import (DEFAULT_RANGE, RANGE_WORDS, RANGES, long_ema, ranking_ema, relative_strength,
                                     render_price_chart, window)
     from src.ui.views.dashboard_home_view import HOME_CSS
     from src.ui.views.ranking_view import month_ago, with_book_columns
@@ -629,11 +628,12 @@ def render_stock_view(
     # The figures end on the ranking's session (S309 L13): the return windows, the ladder, the trail's dates and the
     # qualified trail. `prices` stays whole for the book's own record (`_holding`), as Portfolio and Actions read it.
     ranked = formats.to_session(adj_close, as_of)
-    ln = wl.lines()
-    high_pct = float(TRACK_RECORD_CONFIG["high_pct"])
+    ln = wl.lines(as_of=as_of)
+    book_rules = rules_at(check if check is not None else as_of)     # the rules the next check applies (S329)
+    high_pct = book_rules.high_pct
     held = None if book is None else sym.upper() in book
 
-    qmap = qualified_ranks(rank_df)
+    qmap = qualified_ranks(rank_df, held=tuple(book_symbols or ()), rules=book_rules)
     q = int(qmap[sym]) if sym in qmap.index else None
     n_q = len(qmap)
     full = with_book_columns(rank_df, book_symbols, formats.to_session(prices, as_of))
@@ -649,7 +649,7 @@ def render_stock_view(
         n_win = int(_s.iloc[year_window_start(_s.index, len(_s) - 1):].notna().sum()) if len(_s) else 0
     else:
         n_win = None
-    a = assess(rank_df, [sym], sessions=None if n_win is None else {sym: n_win}, day=as_of)
+    a = assess(rank_df, [sym], book_rules, book=tuple(book_symbols or ()), sessions=None if n_win is None else {sym: n_win}, day=as_of)
     a_row = a.iloc[0].to_dict() if not a.empty else None
     events, last_res = _calendar(sym, as_of, fill if fill is not None else check)
     holding = _holding(sym, prices, rank_df, system) if held else None
@@ -682,8 +682,8 @@ def render_stock_view(
     _render_actions(sym, on_back)
     hits = wl.ranks_elsewhere(sym, _other_ranks(other_rankings))
     emit(head_html(row, uni, held, as_of, m12, q, n_q, ln, holding, hits, late, old=old)
-          + rank_html(row, uni, q, n_q, ln, tr, as_of=as_of)
-          + rules_html(row, a_row, q, ln, high_pct, sl.ladder(row, closes, high_pct), held, holding, check,
+          + rank_html(row, uni, q, n_q, ln, tr, as_of=as_of, kept=n_q > len(qualified_ranks(rank_df)))
+          + rules_html(row, a_row, q, ln, high_pct, sl.ladder(row, closes, high_pct, ln.exit_ema), held, holding, check,
                        events, last_res, fill, checked=checked, off_list=off_why, ended=ended)
           + returns_html(ws, as_of, uni, late))
 
@@ -711,7 +711,9 @@ def render_stock_view(
     vol = volume_data[sym] if volume_data is not None and sym in volume_data.columns else None
     if not chart_close.empty:
         render_price_chart(sym, chart_close, vol, market, follow=follow, sessions=sessions)
-    emit([f'<div class="sp-sec"><p class="dh-note">{e(sl.PRICE_NOTE)}</p></div>'])
+    line200 = long_ema(chart_close, sessions).dropna() if not chart_close.empty else pd.Series(dtype=float)
+    note = sl.price_note(row, float(line200.iloc[-1]) if len(line200) else None, book_rules.exit_ema)
+    emit([f'<div class="sp-sec"><p class="dh-note">{e(note)}</p></div>'])
 
     shown, in_ind = sl.peers(full, row)
     actions_df, actions_from = _nse_action_list()

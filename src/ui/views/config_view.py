@@ -1,4 +1,4 @@
-"""The Configuration page: the settings that decide the ranking and the backtest, in five sections (_SECTIONS)
+"""The Configuration page: the settings that decide the ranking and the backtest, in four sections (_SECTIONS)
 drawn on every run, under an index of links to each.
 """
 
@@ -21,22 +21,19 @@ from src.core.config import (
     DEFAULT_LOOKBACK_WEIGHTS,
     INDICES_LOCAL,
     INDICES_URLS,
-    MCAPS_FILE,
-    TV_CLASSIFICATION_FILE,
 )
-from src.loaders.nse_classification import CLASSIFICATION_PATH as NSE_CLASSIFICATION_FILE
-from src.engine.corporate_actions import load_events
 from src.engine.extra_universe import (
     FLOOR_RUPEES, NANOCAP_250_NAME, SYSTEM_750, SYSTEM_1000, SYSTEM_COMBINED, SYSTEM_NAMES, SYSTEM_NANO, SYSTEMS,
     nano_terms,
 )
 from src.engine.systems import inception, retired
-from src.engine.track_record import TRACK_RECORD_CONFIG
+from src.engine.track_record import LATER_FROM, TRACK_RECORD_CONFIG
+from src.ui.sell_rules import change_sentence
 from src.loaders.nse_long import FIRST_DAY as LONG_FILE_FROM
 from src.loaders.extra_universe_loader import NIFTY_1000_PATH, membership_summary
 from src.loaders.indices_loader import get_sync_metadata, sync_official_nse_indices
-from src.ui.components import age_phrase, freshness_or_unknown, render_data_quality_footer
-from src.ui.widget_state import forget, remember, resolve
+from src.ui.components import freshness_or_unknown, render_data_quality_footer
+from src.ui.widget_state import put, remember, resolve
 from src.ui import risk_settings
 from src.ui import rule_settings as rs
 from src.ui.theme import render_saas_table
@@ -75,12 +72,12 @@ def _refused_refresh(wait: float) -> None:
 
 
 # The numbers this page's text quotes, each read from its rule (S264 C08-032).
-_CFG = TRACK_RECORD_CONFIG
+_CFG = TRACK_RECORD_CONFIG          # the buying rule's numbers, the same before and after January 2027
 _GAP = f"{1 - float(_CFG['high_pct']):.0%}"                          # the 52-week-high filter's gap, 20%
 _FLOOR = f"₹{_fmt.indian_group(int(FLOOR_RUPEES // CRORE))} Cr"      # the > ₹2,000 Cr list's floor
 DEFAULT_INDICES = ("NIFTY TOTAL MARKET",)                            # the indices ranked until one is chosen
 
-# The page's five sections, in order: anchor id, title, one short line, and
+# The page's four sections, in order: anchor id, title, one short line, and
 # which pages a change reaches (the heading's tooltip). One list feeds the
 # index and the section headers, so the two cannot disagree.
 _SECTIONS = [
@@ -98,8 +95,6 @@ _SECTIONS = [
      "The Backtest's caps and floor. The track record's own limits: "
      f"{float(_CFG['stock_cap']):.0%} a stock, {float(_CFG['sector_cap']):.0%} a sector, no floor.",
      "the Backtest only"),
-    ("cfg-health", "Data health",
-     "Price corrections and data files.", "nothing; this section only reports"),
 ]
 
 
@@ -144,34 +139,6 @@ def _spike_sessions_dialog(rows: list[dict]) -> None:
         "shareholders receive stock in the new entity."
     )
     render_saas_table(pd.DataFrame(rows))
-
-
-def _freshness_table() -> None:
-    """Every source's latest date and whether it is current: the one place to check."""
-    items = freshness_or_unknown("Configuration")
-    if not items:
-        return
-    rows = [{
-        "Source": str(i["label"]),
-        "Latest": str(i["as_of"]) + (f" · {i['coverage']}" if i.get("coverage") else ""),
-        "Age": age_phrase(i).strip(" ·()") or "current",
-        "Status": "Behind" if i["stale"] else "Current",
-    } for i in items]
-    # On a phone each verdict reads under its date: the Status column ended past a 412 px box (S273).
-    render_saas_table(pd.DataFrame(rows), narrow_under={"Latest": "Status"})
-    session =next((i.get("date") for i in items if i.get("label") == "Prices" and i.get("date")), None)
-    files = file_dates(session)
-    if files:
-        st.html('<div class="cfg-sub">Files the pages read</div>')
-        # Every column on a desktop screen (1 Dec 2026, the owner: "add the column fix"): on one line each the rows
-        # ran to 1,738 px in an 871 px box, with no scrollbar, so Status was never seen. "Read by" goes under the
-        # file's name as a muted note and the rule wraps; every row stays in view (the frame is sized to them). On a
-        # phone (owner's screenshot, 4 Dec 2026) the verdict reads under the date, so it is seen without a sideways
-        # drag; the rule stays to the right (S273).
-        render_saas_table(pd.DataFrame(files), wrap=("Its rule",), note_under={"File": "Read by"},
-                          narrow_under={"Latest": "Status"})
-        st.caption("Each file against the prices’ session, by its own rule: how many sessions late it may be, and why. "
-                   "A page that reads a late file says where its figure ends.")
 
 
 _DATA = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))), "data")
@@ -299,7 +266,7 @@ def _section_data_sync(sync_meta: dict, tot_stk: int, engine_stocks: int) -> Non
         tiles.append(kit.Reading("Ranked now", f"{engine_stocks:,}",
                                  f"the header's Universe: members with {MIN_OBSERVATIONS}+ days of prices"))
     kit.readings(tiles, "Index sync")
-    _freshness_table()
+    kit.link_line("Whether every price and file is up to date is on", "Data", "data")
     if sync_ok is False:
         kit.note(
             f"The last sync ({last_attempt or 'time unknown'}) did not complete.",
@@ -500,6 +467,11 @@ _WINDOW_HELP = {
 }
 
 
+def _reset_weights() -> None:
+    for _label, key, default in _WINDOWS:
+        put(key, float(default))
+
+
 def _section_momentum_signal() -> None:
     # Resolve once, and hand the SAME numbers to the pill and to the sliders.
     # Reading them separately is what let the two disagree on screen.
@@ -530,15 +502,8 @@ def _section_momentum_signal() -> None:
         + f'</div><div class="cfg-wbar">{segs}</div>'
     )
 
-    if st.button("Reset to defaults (weights only)", key="cfg_w_reset",
-                 help="Puts the five window weights back to the defaults; the indices and other settings stay as they are."):
-        # Write the mirror and DROP the widget's own state, so the sliders read
-        # the restored value on the next run. Writing the widget key instead is
-        # legal only above the widget, and was the shape that crashed the tab.
-        for _label, key, default in _WINDOWS:
-            remember(key, float(default))
-            forget(key)
-        st.rerun()
+    st.button("Reset to defaults (weights only)", key="cfg_w_reset", on_click=_reset_weights,
+              help="Puts the five window weights back to the defaults; the indices and other settings stay as they are.")
 
     wc = st.columns(5, vertical_alignment="top")
     for col, (label, key, _default) in zip(wc, _WINDOWS):
@@ -647,7 +612,7 @@ _RESEARCH_NOTES: list[tuple[str, str, str, str, str]] = [
      "24.4% a year against 18.8%, ahead in both halves; trades 23% of the book a month against 40%; "
      "max drawdown −36.8% against −38.7%; under the six-monthly reset +5.3 pts, and +5.1 to +5.3 pts after tax",
      "Ahead in 21 of 21, median +2.4 pts a year; max drawdown deeper in 11",
-     "Recorded forward as a shadow book from December 2026"),
+     "The live rule from January 2027; recorded as a shadow book from December 2026"),
     ("Skip the latest 5 days", "Leave out the latest sessions: 5",
      "23.1% a year (+4.3 pts), ahead in both halves; 0.5 to 0.7 pts of the gain goes in tax",
      "Ahead in 11 of 21, median +0.1 pts: the gain is the Nifty 500's and Nifty Total Market's at 20 holdings",
@@ -657,7 +622,7 @@ _RESEARCH_NOTES: list[tuple[str, str, str, str, str]] = [
      "Ahead in 21 of 21, median +2.8 pts a year",
      "Recorded forward as a shadow book from December 2026"),
     ("25 or 30 holdings", "Holdings; keep within about 4.5 times them",
-     "Today's rules 20.0% / 20.8% a year at 25 / 30; with loose exits 25.1% / 25.0% (20: 24.4%)",
+     "The rules to December 2026: 20.0% / 20.8% a year at 25 / 30; with loose exits 25.1% / 25.0% (20: 24.4%)",
      "Loose exits ahead at every size",
      "Not adopted. 30 names spread the risk at about the same return"),
     ("No 1-month window", "Momentum score: 1M weight 0 (this also changes your ranks)",
@@ -708,11 +673,10 @@ def _rule_input(col, label: str, key: str, step, *, placeholder: str | None = No
 def _section_rules() -> None:
     now = rs.rules()
     match = next((n for n, vals in rs.PRESETS.items() if {**rs.live(), **vals} == now), None)
-    st.pills("Set every rule to", list(rs.PRESETS), selection_mode="single", key="cfg_r_preset",
-             on_change=_set_rules,
-             help="The live rules, or a shadow book's: the books recorded forward on Portfolio. A shadow is "
-                  "recorded on the live universe; here its rules start the Backtest on whichever universe you pick.")
-    kit.caption(f"Now: {match}." if match else "Now: your own rules (" + "; ".join(rs.changed()) + ").")
+    st.pills("Set every rule to", list(rs.PRESETS), selection_mode="single", key="cfg_r_preset", format_func=rs.set_label,
+             on_change=_set_rules, help=rs.sets_help())
+    old = f", which sells by the rules to {LATER_FROM - 1:%B %Y}" if match in rs.OLD_EXIT_SETS else ""
+    kit.caption(f"Now: {rs.set_label(match)}{old}." if match else "Now: your own rules (" + "; ".join(rs.changed()) + ").")
 
     c1, c2 = st.columns(2)
     _rule_input(c1, "Holdings", "cfg_r_top_n", 1)
@@ -724,7 +688,8 @@ def _section_rules() -> None:
     k.caption("To keep holding (blank = same as buy)")
     _rule_input(b, "Close above its EMA of (sessions)", "cfg_r_ema", 1, help=f"The live rule is {int(_CFG['ema_period'])}.")
     _rule_input(k, "Close above its EMA of (sessions) ", "cfg_r_exit_ema", 1, placeholder="same as buy",
-                help="A holding is sold when its close falls below this average.")
+                help="A holding is sold when its close falls below this average; one still above the buying average is "
+                     f"kept. {change_sentence()}")
     _rule_input(b, "Within this % of its 52-week high", "cfg_r_52w", 0.5, help=f"The live rule is {_GAP}.")
     _rule_input(k, "Within this % of its 52-week high ", "cfg_r_exit_52w", 0.5, placeholder="same as buy",
                 help="A holding is sold when its close is further than this below its 52-week high.")
@@ -734,6 +699,11 @@ def _section_rules() -> None:
     _rule_input(st, "All-time-high rule: years of prices on file before it applies", "cfg_r_ath_years", 0.5,
                 help=f"The price history starts in {LONG_FILE_FROM:%b %Y}, so a stock trading before then may have its real "
                      "peak earlier; it is held to the rule only after this many years on file.")
+    no_buy = st.selectbox("Never buy a stock that is in the", list(rs.NO_BUY), format_func=rs.NO_BUY.get, key="cfg_r_no_buy",
+                          index=list(rs.NO_BUY).index(rs.rule("cfg_r_no_buy")),
+                          help="Read on NSE's list of the day. A stock already held may stay when it joins. The live system has no such rule; "
+                               "the practice record “Best mix” leaves out the Nifty 100.")
+    remember("cfg_r_no_buy", no_buy)
     s1, s2 = st.columns([2, 1])
     score = s1.radio("Score each lookback window by", list(rs.SCORES), key="cfg_r_score", horizontal=True,
                      index=list(rs.SCORES).index(rs.rule("cfg_r_score")),
@@ -747,7 +717,7 @@ def _section_rules() -> None:
                 "book and the track record keep the live rules.")
 
     with st.expander("What the backtests found for each rule (28 Nov 2026)", icon=":material/science:"):
-        kit.caption("Nifty 500 as it stood, Jan 2010 to Nov 2026, 20 holdings, the live rules otherwise. Every "
+        kit.caption("Nifty 500 as it stood, Jan 2010 to Nov 2026, 20 holdings, the rules to December 2026 otherwise. Every "
                     "universe and size: the seven Backtest universes at 20, 25 and 30 holdings. Each rule was "
                     "found on this same history, so each figure flatters it; the shadow books test them on months "
                     "to come, and a gain of 2 to 5 pts a year takes 6 years or more of them to tell from luck. "
@@ -770,78 +740,20 @@ def _day(value) -> str:
         return "–"
 
 
-def _section_data_health(rank_df: pd.DataFrame) -> None:
-    _events = load_events()
-    if not _events:
-        st.success(
-            "No corporate actions flagged. Every session in the price history "
-            "moves within a plausible range."
-        )
-    else:
-        _split = sum(1 for e in _events if e.get("kind") == "split/bonus")
-        _other = len(_events) - _split
-        kit.readings([
-            kit.Reading("Corporate actions adjusted", f"{len(_events)}", "sessions, before ranking"),
-            kit.Reading("Splits the provider missed", f"{_split}", "a re-fetch fixes these"),
-            kit.Reading("Possible demergers", f"{_other}", "no standard ratio"),
-        ], "Corporate actions")
-        _rows = []
-        for e in sorted(_events, key=lambda x: x.get("date", ""), reverse=True):
-            _move = e.get("move")
-            _rows.append(
-                {
-                    "Date": _day(e.get("date")),
-                    "Symbol": e.get("symbol", "–"),
-                    "Move": _fmt.pct(_move) if _move is not None else "–",
-                    # A null ratio in the log raised TypeError on the format
-                    # and took the Configuration page down.
-                    "Ratio": (
-                        f"{float(e['ratio']):.4f}"
-                        if isinstance(e.get("ratio"), (int, float)) else "–"
-                    ),
-                    "Looks Like": e.get("looks_like", "–"),
-                    "Kind": (
-                        "Split / bonus"
-                        if e.get("kind") == "split/bonus"
-                        else "Possible demerger"
-                    ),
-                }
-            )
-        if st.button("All sessions, by date", type="tertiary",
-                     icon=":material/table_rows:", key="dlg_cfg_sessions"):
-            _spike_sessions_dialog(_rows)
-
-    st.html('<div class="cfg-sub">Data files</div>')
-    # Local copies on this server only. "Price History" (data/prices.parquet)
-    # was listed here as "Missing" while prices were current: the app ranks
-    # from the published price store (R2), and nothing reads that file except
-    # a cold-start probe (owner, 7 Nov). It is gone from the table, the status
-    # says what an absent file means, and server paths are not shown.
-    # (dataset, file, what it means when the file is absent). Market caps are a
-    # server cache, rebuilt from the repo's nse_market_caps.csv; the industry
-    # file ships with the repo, so its absence is a real fault.
-    cache_data = [
-        ("Market Caps", MCAPS_FILE, "Not cached; rebuilt when needed"),
-        ("TV Classification", TV_CLASSIFICATION_FILE, "Missing"),
-        # NSE's four levels, from Screener.in (S189 6 (a)); the Screener and Sectors read it (S226).
-        ("NSE Classification", NSE_CLASSIFICATION_FILE, "Missing"),
-    ]
-    cache_rows = []
-    for label, path, absent in cache_data:
-        exists = os.path.exists(path)
-        size_mb = os.path.getsize(path) / (1024 * 1024) if exists else 0
-        cache_rows.append(
-            {
-                "Dataset": label,
-                "Local copy": "Present" if exists else absent,
-                "Size": f"{size_mb:.1f} MB" if exists else "–",
-                "File": os.path.basename(path),
-            }
-        )
-    render_saas_table(pd.DataFrame(cache_rows))
-    st.caption("Prices come from the published price store, not a local file; "
-               "their date and coverage are in the line at the foot of the page.")
-
+def event_rows(events: list[dict]) -> list[dict]:
+    """The sessions our own rule rescales, newest first, as the dialog's rows."""
+    rows = []
+    for e in sorted(events, key=lambda x: x.get("date", ""), reverse=True):
+        move, ratio = e.get("move"), e.get("ratio")
+        rows.append({
+            "Date": _day(e.get("date")), "Symbol": e.get("symbol", "–"),
+            "Move": _fmt.pct(move) if move is not None else "–",
+            # A null ratio in the log raised TypeError on the format and took the page down.
+            "Ratio": f"{float(ratio):.4f}" if isinstance(ratio, (int, float)) else "–",
+            "Looks like": e.get("looks_like", "–"),
+            "Kind": "Split / bonus" if e.get("kind") == "split/bonus" else "Possible demerger",
+        })
+    return rows
 
 
 def _section(i: int):
@@ -884,7 +796,7 @@ def render_config_view(rank_df: pd.DataFrame) -> None:
         ("Universe", f"{SYSTEM_NAMES[SYSTEM_NANO]} list" if st.session_state.get("cfg_system") == SYSTEM_NANO
          else (" + ".join(i.title() for i in indices) or "–") + system_note),
         ("Score weights", "Default" if is_default else "Yours"),
-        ("Backtest rules", "Live" if not rs.changed() else "Yours"),
+        ("Backtest rules", rs.LIVE_SET.removesuffix(" rules") if not rs.changed() else "Yours"),
         ("Backtest max per stock · per sector", f"{_risk('cfg_stc')}% · {_risk('cfg_sc')}%"),
         ("Backtest liquidity floor", f"₹{_risk('cfg_lfv')} Cr" if _risk("cfg_lf") else "Off"),
     ], lead="In effect")
@@ -904,10 +816,6 @@ def render_config_view(rank_df: pd.DataFrame) -> None:
         _section_rules()
     with _section(3):
         _section_portfolio_risk()
-    with _section(4):
-        _section_data_health(rank_df)
-    if owner_mode():
-        _sync_all_row()
 
     # The page says the prices' date "is in the line at the foot of the page" (Data health), so it carries one:
     # the prices' date the header pill reads, "Data to <date> · NSE" (S173 rule 7). It had none (found 25 Nov 2026:

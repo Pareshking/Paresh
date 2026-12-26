@@ -617,5 +617,207 @@
       "verdict_note": "Owner, 2026-09-25: real fall (~30-36%) on a government announcement; F&O stock, so no circuit limit. Not a corporate action. CONFIRMED 2026-11-15 on two independent sources, because the note above was a recollection and a verdict is never revisited (confirm_restated skips any event that has one; S132). (1) BSE's bhavcopy (UDiFF), downloaded 15 Nov, scrip 543390 PB Fintech Limited, ISIN INE417T01026 on all four days: 22 Sep O 1797.70 H 1805.20 L 1773.55 C 1800.00 vol 19,734; 23 Sep O 1800.00 H 1904.00 L 1800.00 C 1890.00 vol 104,880; 24 Sep O 1701.00 H 1701.00 L 1210.00 C 1210.00 prev 1890.00 vol 582,725; 25 Sep O 1131.05 H 1262.00 L 1115.10 C 1165.50 vol 2,297,299. A split, bonus or demerger opens at the adjusted level; this opened exactly 10% below the previous close, never traded above its open, and fell through the session on 5.6x the previous day's volume. (2) NSE's corporate-action list as committed in data/reference/nse/corporate_actions_recent.json on 4, 10, 16, 22 and 28 Oct 2026 carries 287 actions with ex-dates 15-30 Sep 2026 and none for POLICYBZR. CAUSE, sourced 15 Nov (the owner pasted an account; checked by web search, secondary reporting, not the IRDAI document): after market hours on 23 Sep 2026 IRDAI issued the consultation paper 'Recalibrating Economics of Insurance Distribution', proposing to restore commission caps for distribution entities (e.g. health 15% first year, 5% renewal; nil on new-vehicle third-party motor); comments due 25 Oct 2026. Same-day reports: Zee Business, 'PB Fintech share price crashes 32%' (midday NSE 1,282.30 against previous close 1,886.30), zeebiz.com/market-news/news-pb-fintech-share-price-crashes-32-why-policybazaar-parent-stock-is-falling-today-402791; Inc42, 'PB Fintech Crashes 36%, Turtlemint 20% On IRDAI Commission Cap Plan'; MediaNama, Sep 2026, on the paper itself. Not checked: the paper's own text and figures, and the pasted NSE volume (2.73 crore shares) and timing claims."
     }
   },
-  "last_checked": "2026-12-24"
+  "last_checked": "2026-12-26",
+  "announced": {
+    "checked": "2026-12-26",
+    "rule_now": 0,
+    "rows": [
+      {
+        "symbol": "STYLAMIND",
+        "ex_date": "2027-01-08",
+        "kinds": [
+          "split"
+        ],
+        "terms": [
+          "Face Value Split (Sub-Division) - From Rs 5/- Per Share To Re 1/- Per Share"
+        ],
+        "factor": 0.2,
+        "status": "due"
+      },
+      {
+        "symbol": "SBCL",
+        "ex_date": "2026-12-24",
+        "kinds": [
+          "bonus"
+        ],
+        "terms": [
+          "Bonus 2:1"
+        ],
+        "factor": 0.333333,
+        "session": "2026-12-24",
+        "printed": -0.6693,
+        "ours": -0.0079,
+        "by": "source",
+        "status": "ok",
+        "taken_out": 0.333333
+      },
+      {
+        "symbol": "BOSCHLTD",
+        "ex_date": "2026-12-23",
+        "kinds": [
+          "bonus",
+          "split"
+        ],
+        "terms": [
+          "Bonus 3:1",
+          "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 2/- Per Share"
+        ],
+        "factor": 0.05,
+        "session": "2026-12-23",
+        "printed": -0.9403,
+        "ours": 0.1948,
+        "by": "source",
+        "status": "ok",
+        "taken_out": 0.05
+      },
+      {
+        "symbol": "CHOICEIN",
+        "ex_date": "2026-12-18",
+        "kinds": [
+          "bonus"
+        ],
+        "terms": [
+          "Bonus 1:1"
+        ],
+        "factor": 0.5,
+        "session": "2026-12-18",
+        "printed": -0.4947,
+        "ours": 0.0107,
+        "by": "source",
+        "status": "ok",
+        "taken_out": 0.5
+      },
+      {
+        "symbol": "CAMLINFINE",
+        "ex_date": "2026-12-18",
+        "kinds": [
+          "rights"
+        ],
+        "terms": [
+          "Rights 51:290 @ Premium Rs 73/-"
+        ],
+        "factor": null,
+        "session": "2026-12-18",
+        "printed": -0.0112,
+        "ours": -0.0091,
+        "by": "source",
+        "status": "ok",
+        "taken_out": 0.997908
+      },
+      {
+        "symbol": "HINDWAREAP",
+        "ex_date": "2026-12-11",
+        "kinds": [
+          "demerger"
+        ],
+        "terms": [
+          "MERGER/DEMERGER"
+        ],
+        "factor": null,
+        "status": "waiting"
+      },
+      {
+        "symbol": "SPAL",
+        "ex_date": "2026-12-10",
+        "kinds": [
+          "split"
+        ],
+        "terms": [
+          "FVSPLT FRM RS 10 TO RS 2"
+        ],
+        "factor": 0.2,
+        "session": "2026-12-10",
+        "printed": -0.7825,
+        "ours": 0.0877,
+        "by": "source",
+        "status": "ok",
+        "taken_out": 0.2
+      },
+      {
+        "symbol": "KAPSTON",
+        "ex_date": "2026-12-10",
+        "kinds": [
+          "split"
+        ],
+        "terms": [
+          "Face Value Split (Sub-Division) - From Rs 5 /- Per Share To Re 1/- Per Share"
+        ],
+        "factor": 0.2,
+        "session": "2026-12-10",
+        "printed": -0.7801,
+        "ours": 0.0995,
+        "by": "source",
+        "status": "ok",
+        "taken_out": 0.2
+      },
+      {
+        "symbol": "TECHM",
+        "ex_date": "2026-11-30",
+        "kinds": [
+          "bonus"
+        ],
+        "terms": [
+          "BONUS 1:1"
+        ],
+        "factor": 0.5,
+        "session": "2026-11-30",
+        "printed": -0.476,
+        "ours": 0.048,
+        "by": "source",
+        "status": "ok",
+        "taken_out": 0.5
+      },
+      {
+        "symbol": "INTERARCH",
+        "ex_date": "2026-11-30",
+        "kinds": [
+          "split"
+        ],
+        "terms": [
+          "FVSPLT FRM RS 10 TO RS 2"
+        ],
+        "factor": 0.2,
+        "session": "2026-11-30",
+        "printed": -0.7998,
+        "ours": 0.001,
+        "by": "source",
+        "status": "ok",
+        "taken_out": 0.2
+      },
+      {
+        "symbol": "SMLMAH",
+        "ex_date": "2026-11-20",
+        "kinds": [
+          "rights"
+        ],
+        "terms": [
+          "Rights 2:7 @ Premium Rs 3496/-"
+        ],
+        "factor": null,
+        "session": "2026-11-20",
+        "printed": -0.1212,
+        "ours": -0.0396,
+        "by": "source",
+        "status": "ok",
+        "taken_out": 0.915003
+      },
+      {
+        "symbol": "PASHUPATI",
+        "ex_date": "2026-11-13",
+        "kinds": [
+          "bonus"
+        ],
+        "terms": [
+          "Bonus 3:2"
+        ],
+        "factor": 0.4,
+        "session": "2026-11-13",
+        "printed": -0.5806,
+        "ours": 0.0484,
+        "by": "source",
+        "status": "ok",
+        "taken_out": 0.4
+      }
+    ]
+  }
 }

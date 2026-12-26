@@ -1,13 +1,12 @@
-name: Screener pace trial (weekends, to 15 Jan 2027)
+name: Screener pace trial (2 and 3 Jan 2027)
 
-# S326 (owner, 24 Dec 2026: "Let it run using GitHub", until 15 January, "and after that we will add"). One stock a
-# second served all 1,557 from a session on 24 Dec; this asks the same from GitHub's machines. Read-only: no secrets,
-# nothing stored or published, the first refusal ends it. Saturdays and Sundays only, so it is never on a trading night
-# (the 30 and 31 Dec launch nights are a Wednesday and a Thursday), and it leaves if the nightly walk is running.
-# Read by: the S326 row of docs/TODO.md, on 3 and 16 Jan 2027. The script stops itself after 15 Jan; the job is then removed.
+# S326 (owner, 24 Dec 2026: "Let it run using GitHub", "and after that we will add"; 26 Dec: "schedule both full tests for 2
+# and 3 January"). One stock a second served all 1,557 from a session on 24 Dec, and was refused after 316 from GitHub three
+# minutes after the nightly walk. This asks for the whole list from GitHub's machines, hours away from that walk. Read-only: no
+# secrets, nothing stored or published, the first refusal ends it. The script asks for nothing before 2 Jan or after 15 Jan.
+# It lives on its pull request (#886) and is not merged: the two tests are re-runs of its run there.
+# Read by: the S326 row of docs/TODO.md, on 2 and 3 Jan 2027.
 on:
-  schedule:
-    - cron: '11 1 * * 0,6'    # 06:41 IST; GitHub starts it some hours late, still before that evening's walk
   pull_request:
     paths:
       - .github/workflows/screener_pace_trial.yml
@@ -36,12 +35,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PYTHONPATH: .
-          # A pull request asks for the first 600 only (about 10 minutes); a weekend run for all of them.
-          STOCKS: ${{ github.event_name == 'pull_request' && 600 || 5000 }}
         run: |
           set -euo pipefail
-          busy=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/screener_sync.yml/runs?status=in_progress" --jq .total_count)
-          if [ "$busy" != "0" ]; then echo "::notice::The nightly walk is running; no trial now."; exit 0; fi
+          # Not while another Screener job runs, nor within three hours of one ending: the 24 Dec run came three minutes after.
+          for wf in screener_sync.yml screener_earnings.yml; do
+            last=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$wf/runs?per_page=1" --jq '.workflow_runs[0] | "\(.status) \(.updated_at)"')
+            quiet=$(( $(date +%s) - $(date -d "${last#* }" +%s) ))
+            if [ "${last%% *}" != "completed" ] || [ "$quiet" -lt 10800 ]; then
+              echo "::notice::$wf: $last. Too close to another Screener job; no trial now."; exit 0
+            fi
+          done
           gh release download data-latest --repo "$GITHUB_REPOSITORY" --pattern screener_prices.parquet --dir "$RUNNER_TEMP" \
             || echo "::notice::No published store to compare with."
-          python scripts/screener_pace_trial.py --stocks "$STOCKS" --against "$RUNNER_TEMP/screener_prices.parquet"
+          python scripts/screener_pace_trial.py --against "$RUNNER_TEMP/screener_prices.parquet"

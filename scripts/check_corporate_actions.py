@@ -289,16 +289,70 @@ def main() -> int:
             print(f"::error::corporate_actions_log.json: {problem}")
         print(f"{'✗' if problems else '✓'} {len(problems)} problem(s) in {args.log}")
         return 1 if problems else 0
+    got = _closes(args.source)
     try:
-        return _scan(args)
+        return _scan(args, got)
     finally:
+        _check_announced(args, got[0])
         # Whatever the scan did, and with the events it just added: the log as it stands is audited.
         for problem in log_problems(Path(args.log)):
             print(f"::warning::corporate_actions_log.json: {problem}")
 
 
-def _scan(args: argparse.Namespace) -> int:
-    adj, since, where = _closes(args.source)
+def _nse_printed(end: pd.Timestamp) -> tuple[pd.DataFrame | None, pd.DataFrame | None]:
+    """(NSE's closes as printed, dates x symbols; the action rows read with them) from its daily files on R2, or
+    (None, None). The committed two-year file is extended once a month, so it cannot answer for this week."""
+    from scripts.reconcile_report import read_r2
+    from src.engine.action_checks import DAYS_BACK
+    from src.loaders.nse_adjusted import wide
+
+    got = read_r2(end - pd.Timedelta(days=DAYS_BACK), end)     # 60 days more on its own, so a first close is there
+    if not got or got[0] is None or got[0].empty:
+        return None, None
+    printed = wide(got[0])["close"]
+    printed.index = pd.to_datetime(printed.index)      # the daily files carry plain dates
+    return printed, got[1]
+
+
+def _check_announced(args: argparse.Namespace, closes: pd.DataFrame) -> None:
+    """S325 (owner, 24 Dec 2026: "yes, add the confirmation line"): did each announced action reach our prices?
+
+    One line each for the latest session's, a warning (which opens an alert) for any that did not, and every row
+    in the log's "announced" for the Data page. Best effort: the prices are already stored. A job that cannot read
+    NSE's daily files (daily_sync has no R2 keys at this step) leaves the last night's rows as they are."""
+    if closes.empty:
+        return
+    try:
+        from src.engine import action_checks as ac
+        from src.engine.corporate_actions import adjust_prices, load_events
+
+        last = pd.Timestamp(closes.index.max())
+        printed, read_with = _nse_printed(last)
+        if printed is None:
+            print("→ announced actions not checked here: NSE's daily files could not be read")
+            return
+        frames = [f for f in (nse_actions(), read_with) if f is not None and not f.empty]
+        actions = pd.concat(frames, ignore_index=True)
+        actions["ex_date"] = pd.to_datetime(actions["ex_date"], errors="coerce")
+        events = load_events(args.log)
+        rows = ac.announced_checks(actions, closes, printed, events, pd.Timestamp(ist_today()))
+        rule_now = len(adjust_prices(closes[[s for s in {e["symbol"] for e in events} if s in closes.columns]],
+                                     events)[1]) if events else 0
+        for line in ac.night_lines(rows, last):
+            print(line)
+        if args.dry_run:
+            return
+        log = _load(Path(args.log))
+        log["announced"] = {"checked": ist_today().isoformat(), "rule_now": rule_now, "rows": rows}
+        with Path(args.log).open("w", encoding="utf-8") as fh:
+            json.dump(log, fh, indent=2)
+            fh.write("\n")
+    except Exception as exc:  # noqa: BLE001  the scan's own result and the night's prices stand
+        print(f"::warning::announced corporate actions could not be checked ({type(exc).__name__}: {exc})")
+
+
+def _scan(args: argparse.Namespace, got: tuple[pd.DataFrame, pd.Timestamp | None, str]) -> int:
+    adj, since, where = got
     if adj.empty:
         print(f"✗ no {args.source} closes to check: tried {where}. "
               f"The check did NOT run; this is a failure, not a clean result.")

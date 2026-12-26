@@ -14,7 +14,7 @@ One set of rules, `TRACK_RECORD_CONFIG` in `src/engine/track_record.py`, for eve
 |---|---|
 | Score | Return over volatility for the last 1, 3, 6, 9 and 12 calendar months, each compared with that day's index members, weighted 10/30/30/20/10. No month is skipped |
 | Filters | Above the 50-day EMA, and within 20% of the 52-week high |
-| Book | 20 stocks. A holding stays while it ranks in the top 40 and passes the filters |
+| Book | 20 stocks. From the January 2027 book a holding stays while it ranks in the top 90, closes above its 200-day EMA and is within 20% of its 52-week high. Before: the top 40 and the 50-day EMA |
 | Sizes | 5% a buy, winners run to 15%, everything back to its target in March and September; at most 40% in a sector |
 | Timing | From the January 2027 book: ranked at the month's second-last close, bought at its last. Before: ranked at the last close, bought at the next one |
 | Costs | 30 bps a round trip. Figures are before tax unless a page says otherwise |

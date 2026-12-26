@@ -11,7 +11,7 @@ import streamlit as st
 
 from src.ui import formats as _fmt
 
-from src.ui.widget_state import mirror_key, remember
+from src.ui.widget_state import mirror_key, put, remember
 from src.ui.system_param import keep_system_only, stock_href
 
 from src.core.config import SHORT_FORMS
@@ -29,7 +29,8 @@ from src.ui.industry_names import short_industry
 from src.ui.views.stock_view import render_stock_view
 from src.engine.breadth import new_extreme_counts
 from src.engine.calendar_momentum import rank_history_position
-from src.ui.screener_table import _SYSTEM_TAGS, INDEX_NAMES, column_count, render_screener_table
+from src.ui.screener_table import (BEST_MIX_RANK, _SYSTEM_TAGS, INDEX_NAMES, column_count,
+                                   render_screener_table)
 
 # Stored in session state by `rank_density_mode`, so these strings are an
 # on-disk contract, not labels -- see the format_func in the density control.
@@ -54,7 +55,7 @@ BIG_MOVE_PLACES = 150
 # filters were written to, and they are read back from it.
 _PRESET_CODES = {"All Universe": "all", "Top 50 Qualified": "top50q",
                  "Top 50 Not Qualified": "top50nq", "Passed Filters": "pass",
-                 "Momentum Movers": "movers", "High Volume": "volume"}
+                 "Momentum Movers": "movers", "High Volume": "volume", "Best Mix": "bestmix"}
 _DENSITY_CODES = {"Executive (11)": "exec", "Core (17)": "core", "Full Quant (35)": "full"}
 _URL_KEYS = {"rank_quick_pills": "view", "rank_index_filter": "idx",
              "rank_only_passing": "pass", "rank_density_mode": "cols"}
@@ -226,9 +227,11 @@ DISPLAY_COLS = [
     "Max DD 9M",
     "Max DD 12M",
     "% 50 EMA",
+    "% 200 EMA",
     "Volume",
     "Market Cap (Cr)",
     "Above 50 EMA",
+    "Above 200 EMA",
     "Near 52W High",
     "At ATH",
     "ATH",
@@ -456,12 +459,14 @@ def render_ranking_view(
         "Momentum Movers": int((rank_df["Rank Δ 1M"].abs() >= BIG_MOVE_PLACES).sum())
         if "Rank Δ 1M" in rank_df.columns else 0,
         "High Volume": int((rank_df.get("Volume", pd.Series("", index=rank_df.index)) == "High").sum()),
+        # No count: it is worked out only once chosen (S329), so the page costs nothing more without it.
+        "Best Mix": None,
     }
     preset_names = {
         "All Universe": "All", "Top 50 Qualified": "Top 50 qualified",
         "Top 50 Not Qualified": "Top 50 not qualified",
         "Passed Filters": "Pass both filters", "Momentum Movers": "Big movers",
-        "High Volume": "Volume spike",
+        "High Volume": "Volume spike", "Best Mix": "Best mix",
     }
 
     def _open_searched_stock() -> None:
@@ -498,7 +503,7 @@ def render_ranking_view(
             "Presets",
             list(preset_counts),
             default=_kept("rank_quick_pills", "All Universe", list(preset_counts)),
-            format_func=lambda o: f"{preset_names[o]} {preset_counts[o]}",
+            format_func=lambda o: preset_names[o] + ("" if preset_counts[o] is None else f" {preset_counts[o]}"),
             key="rank_quick_pills",
             label_visibility="collapsed",
             width="content",
@@ -633,6 +638,13 @@ def render_ranking_view(
             )
     elif filt == "High Volume":
         view = view[view.get("Volume", "") == "High"]
+    elif filt == "Best Mix":
+        mix = best_mix_now(adj_close, rank_df, system)
+        view = with_best_mix(view, mix)
+        if mix.why:
+            kit.note(*best_mix_note(mix, adj_close, system), kind="warning")
+        else:
+            kit.note(*best_mix_note(mix, adj_close, system), kind="info")
 
     if index_pick:
         wanted = {t.upper() for t in index_pick}
@@ -646,12 +658,15 @@ def render_ranking_view(
         ]
 
     # Rows arrive in rank order, except Big movers, which lists the biggest
-    # rank changes first; the table's header arrow says which.
+    # rank changes first, and Best mix, in its own order; the table's header arrow says which.
     movers = filt == "Momentum Movers" and "Rank Δ 1M" in view.columns
-    if not movers:
+    mixed = filt == "Best Mix"
+    if mixed:
+        view = view.sort_values(BEST_MIX_RANK, kind="stable")
+    elif not movers:
         view = view.sort_values("Rank", kind="stable")
     render_screener_table(view, adj_close, density_mode,
-                          sort_key="d1m" if movers else "rank", sort_desc=movers, page_rows=50)
+                          sort_key="d1m" if movers else "bm" if mixed else "rank", sort_desc=movers, page_rows=50)
     from src.ui.screener_table import SINCE_LISTING_MARK, has_since_listing
     if has_since_listing(view):
         st.caption(f"{SINCE_LISTING_MARK} Max DD since listing: the stock has fewer months of prices than the window.")
@@ -674,7 +689,7 @@ def render_ranking_view(
         icon=":material/download:",
         help=f"The {len(view)} stocks shown, with all {len(export_cols)} ranking "
              f"columns, including the ones not in the table. Rows are in "
-             f"{'rank-change' if movers else 'rank'} order: a column header you "
+             f"{'best-mix' if mixed else 'rank-change' if movers else 'rank'} order: a column header you "
              f"click re-sorts the table on screen, not the file.",
         width="stretch",
     )
@@ -686,16 +701,67 @@ def render_ranking_view(
 
 
 def _reset_screener_filters() -> None:
-    # Popped, not assigned: each of these widgets passes its own default, and
-    # a session-state value on top of a default makes Streamlit print a
-    # warning on the page.
-    for key in ("rank_index_filter", "rank_only_passing",
-                "rank_density_mode", "rank_quick_pills"):
-        st.session_state.pop(key, None)
-        st.session_state.pop(mirror_key(key), None)
+    # Assigned in this callback, not popped: a popped key left the browser on the old choice (widget_state.put).
+    for key, value in (("rank_index_filter", []), ("rank_only_passing", False),
+                       ("rank_density_mode", _DEFAULT_DENSITY), ("rank_quick_pills", "All Universe")):
+        put(key, value)
         if _URL_KEYS[key] in st.query_params:
             del st.query_params[_URL_KEYS[key]]
     st.session_state.pop("scr_show_all", None)
+
+
+# ── Best mix (S329) ──────────────────────────────────────────────────────────
+
+@st.cache_data(show_spinner=False, ttl=3600, max_entries=8)
+def _best_mix(key: str, system: str, _close: pd.DataFrame, _rank_df: pd.DataFrame, _no_buy: dict | None):
+    from src.engine import best_mix
+    from src.engine.model_record import record_cap
+    # The industries the record's cap reads, so the list is the one the practice book would take.
+    return best_mix.pick(_close, _rank_df, _no_buy, record_cap(_close.columns, system)[0])
+
+
+def best_mix_now(adj_close: pd.DataFrame, rank_df: pd.DataFrame, system: str | None = None):
+    """The best mix's list at the ranking's close (engine/best_mix.pick), once per price state and list.
+
+    Keyed on what it reads: the prices, the Nifty 100's dated list and the two filters. The score and rank columns are
+    left out of the key as they are left out of the list: a reader's own weights move neither."""
+    from src.core.disk_memo import value_fingerprint
+    from src.engine.best_mix import BOOK, RANKING_READS, BestMix
+    from src.engine.extra_universe import SYSTEM_750
+    from src.engine.index_universe import index_history
+    from src.engine.pipeline import known_fingerprint
+    try:
+        no_buy = index_history(BOOK.config["no_buy_index"])
+        filters = rank_df[[c for c in RANKING_READS if c in rank_df.columns]]
+        key = f"{known_fingerprint(adj_close)}_{value_fingerprint(no_buy)[:16]}_{_frame_key(filters.sort_values('Symbol'))}"
+        return _best_mix(key, system or SYSTEM_750, adj_close, rank_df, no_buy)
+    except Exception:  # noqa: BLE001 -- the list is one preset; the page and its other presets stand without it
+        logger.warning("Screener: the best mix could not be worked out", exc_info=True)
+        return BestMix(why="failed")
+
+
+def with_best_mix(view: pd.DataFrame, mix) -> pd.DataFrame:
+    """The picks among `view`'s rows, with their place by the best mix."""
+    out = view[view["Symbol"].isin(mix.bought)].copy()
+    out[BEST_MIX_RANK] = pd.to_numeric(out["Symbol"].map(mix.rank), errors="coerce")
+    return out
+
+
+def best_mix_note(mix, adj_close: pd.DataFrame, system: str | None = None) -> tuple[str, str]:
+    """What the list is, before the table: a practice rule, not the site's ranking."""
+    from src.engine.best_mix import BOOK
+    from src.engine.extra_universe import SYSTEM_750
+    if not mix.bought:
+        return ("No best-mix list at this close.",
+                "No stock passes its rules." if not mix.why else
+                "It leaves out the Nifty 100's stocks, and the list could not be worked out just now. "
+                "The other presets are not affected.")
+    n = len(mix.bought)
+    text = (f"{'This 1 stock' if n == 1 else f'These {n} stocks'} would be bought at the "
+            f"{_day(_fmt.session_of(adj_close))} close with nothing held: the site's own score as it stood 5 sessions "
+            f"earlier, with the Nifty 100's stocks left out. Recorded from {BOOK.inception.strftime('%B %Y')}")
+    text += "." if (system or SYSTEM_750) == SYSTEM_750 else ", on the Nifty 750 only."
+    return "Best mix is a practice rule, not the site's ranking.", text
 
 
 @st.cache_data(show_spinner=False, ttl=3600)
@@ -808,8 +874,9 @@ def _passes(df: pd.DataFrame) -> pd.Series:
     return to_bool_mask(df.get("Above 50 EMA")) & to_bool_mask(df.get("Near 52W High"))
 
 
-def _top_n() -> tuple[int, int]:
-    from src.engine.track_record import TRACK_RECORD_CONFIG as cfg
+def _top_n(as_of=None) -> tuple[int, int]:
+    from src.ui.sell_rules import config_at_next_check
+    cfg = config_at_next_check(as_of)
     return int(cfg["top_n"]), int(cfg["buffer_n"])
 
 
@@ -846,7 +913,7 @@ def screener_lede(rank_df: pd.DataFrame, adj_close: pd.DataFrame | None, univers
     """S203 sc.head.2: the list named ({uni}), the book's two numbers from the rules (rule 9)."""
     # The ranking's session, not the frame's last row (S309 L13).
     when = "" if adj_close is None or not len(adj_close.index) else f" at the {_fmt.session_of(adj_close):%-d %b} close"
-    buy, keep = _top_n()
+    buy, keep = _top_n(None if adj_close is None or not len(adj_close.index) else _fmt.session_of(adj_close))
     n = len(rank_df)
     # The list's name is dropped where it only repeats the count (owner, 28 Nov 2026: "Drop the repeat"; it read "The 750
     # ranked stocks of the 750"); a list named in words, or a count short of the list's number, keeps it.
@@ -882,7 +949,8 @@ _KEY_BODY = (
     "<p><b>Rank before:</b> the rank among the ranked stocks {when}, the dates the Dashboard's rank trail "
     "uses. Past figures are grey; a click on a column heading sorts every stock.</p>"
     "<p><b>Held:</b> in the model book.{held_note} The book buys the top {buy} qualified and keeps a holding while "
-    "it is in the top {keep}; in rank order the two rows where those places fall are named.</p>"
+    "it is in the top {keep}, above its {exit}D EMA and within {gap} of the high; a holding the book keeps has a qualified "
+    "place even when it is no longer one to buy. In rank order the two rows where those places fall are named.</p>"
     "<p><b>Big movers:</b> rank moved {big} places or more {since}. <b>Volume spike:</b> today's volume "
     "{spike} times its {vwin}-day average or more.</p>"
 )
@@ -898,8 +966,9 @@ def _key_numbers(adj_close: pd.DataFrame | None = None) -> dict:
     1M rank change counts from (sc.key.1), or "in a month" without the prices."""
     d1 = month_ago(adj_close, 1)
     from src.engine.momentum import VOLUME_SPIKE, VOLUME_WINDOW
-    from src.engine.track_record import TRACK_RECORD_CONFIG as cfg
-    return {"gap": f"{1 - cfg['high_pct']:.0%}", "buy": cfg["top_n"], "keep": cfg["buffer_n"],
+    from src.ui.sell_rules import config_at_next_check, exit_ema
+    cfg = config_at_next_check(None if adj_close is None or not len(adj_close.index) else _fmt.session_of(adj_close))
+    return {"gap": f"{1 - cfg['high_pct']:.0%}", "buy": cfg["top_n"], "keep": cfg["buffer_n"], "exit": exit_ema(cfg),
             "big": BIG_MOVE_PLACES, "spike": f"{VOLUME_SPIKE:g}", "vwin": VOLUME_WINDOW,
             "since": "in a month" if d1 is None else f"since {_day(d1)}", "held_note": ""}
 
@@ -944,9 +1013,12 @@ def with_book_columns(rank_df: pd.DataFrame, book_symbols=(),
     row read "Out" and nothing was "Held" (S184, 22 Nov 2026); a place worked out
     on a cut list would be the place within the cut, not among the qualified.
     """
-    from src.engine.exit_watch import qualified_ranks
+    from src.engine.exit_watch import qualified_ranks, rules_at
+    from src.ui.sell_rules import next_check
     view = rank_df.copy()
-    view["Qualified Rank"] = view["Symbol"].map(qualified_ranks(rank_df))
+    # The holdings count under the rules the next check applies, as the plan counts them (S329).
+    day = None if history_prices is None or history_prices.empty else _fmt.session_of(history_prices)
+    view["Qualified Rank"] = view["Symbol"].map(qualified_ranks(rank_df, held=tuple(book_symbols or ()), rules=rules_at(next_check(day))))
     trail = qualified_trail(history_prices, rank_df)
     if trail is not None:
         for m in ("6", "3", "2", "1"):

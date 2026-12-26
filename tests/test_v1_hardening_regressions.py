@@ -68,6 +68,8 @@ _REVIEWED_FORWARD_FILLS = {
     "src/engine/actions.py": 1,              # the book valued on each holding's last print
     "src/engine/after_tax.py": 1,            # each holding's last price at the end of the replay
     "src/engine/backtest_page.py": 1,        # a series put on the chart's dates
+    "src/engine/backtest_rules.py": 2,       # a sold stock at its last print, as the book valued it; the index on the
+                                             # days of the two curves compared (S329)
     "src/engine/backtester.py": 2,           # holdings on their last print; the benchmark on the price calendar
     "src/engine/book_accounting.py": 2,      # prices at the fill and the last two sessions (from portfolio_view,
                                              # S264 C09-015)

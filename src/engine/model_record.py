@@ -16,7 +16,7 @@ from src.engine.extra_universe import SYSTEM_750, SYSTEM_1000, SYSTEM_NANO
 from src.engine.pipeline import known_fingerprint, price_fingerprint
 from src.engine.rank_history import month_books
 from src.engine.systems import inception, last_month, membership_for, unpriced_members
-from src.engine.track_record import (TRACK_RECORD_CONFIG, months_to_cover,
+from src.engine.track_record import (RECORD_CONFIG, TRACK_RECORD_CONFIG, months_to_cover,
                                     run_backtest_kwargs)
 from src.loaders import former_members, nse_prices
 from src.loaders.ranking_store import actions_digest
@@ -216,6 +216,38 @@ def record_run(adj_close: pd.DataFrame, benchmark_close: pd.Series | None,
     return dict(result)
 
 
+def record_frame(adj_close: pd.DataFrame, system: str = SYSTEM_750) -> tuple[pd.DataFrame | None, dict]:
+    """(the prices this system's record is struck on, the report), or (None, why): nse_prices.basis_frame for its own members
+    and months, the frame the monthly freeze builds (update_track_record), so the live book, the average its holdings are kept
+    above and the frozen month read one set of prices. Every system since S329 (S259 item 4): the pages of the 1000 and Ultra
+    Nano ran on Screener's older weekly closes, and a 200D EMA on those is up to 4.4 and 7.5 points off the freeze's."""
+    start = inception(system)
+    months = months_to_cover(pd.Timestamp(adj_close.index[-1]), start)
+    if system != SYSTEM_750:
+        months = max(months, 1)
+    if months <= 0:
+        return None, {"why": "no month to cover yet"}
+    return nse_prices.basis_frame(adj_close, membership_for(system), months=months)
+
+
+def average_closes(adj_close: pd.DataFrame, system: str = SYSTEM_750) -> pd.DataFrame:
+    """The closes the live record's averages are worked out on, to `adj_close`'s last session: what a page passes to
+    exit_watch.with_exit_average. On the page's own frame the 750's 200D EMA was up to 3.0 points from its record's, and 6
+    stocks stood above it on one and below it on the other (rehearsal of 30 Dec 2026, S329)."""
+    if adj_close is None or adj_close.empty:
+        return adj_close
+    try:
+        nse, why = record_frame(adj_close, system)
+    except Exception as exc:  # noqa: BLE001  every page passes here: the average falls back, the app stays up
+        nse, why = None, {"why": f"{type(exc).__name__}: {exc}"}
+    if nse is None:
+        from src.core.logger import logger
+        logger.warning("%s: the exit average is worked out on the app's own closes, not the record's (%s)", system,
+                       (why or {}).get("why", "no reason given"))
+        return adj_close
+    return nse.loc[:adj_close.index[-1]]
+
+
 def record_run_uncached(adj_close: pd.DataFrame, benchmark_close: pd.Series | None,
                         system: str = SYSTEM_750) -> dict:
     """The strategy under the RECORD's pinned configuration, through today.
@@ -237,7 +269,7 @@ def record_run_uncached(adj_close: pd.DataFrame, benchmark_close: pd.Series | No
         months = max(months, 1)
     if months <= 0:
         return {}
-    cfg = TRACK_RECORD_CONFIG
+    cfg = RECORD_CONFIG   # the settings the freeze runs on (update_track_record.record_setup), the dated selling rule with them
     # Whole-history fingerprint + applied events: the old key (date, width,
     # months) served an hour-stale MTD after a restatement or a new split.
     events = load_events()
@@ -245,27 +277,22 @@ def record_run_uncached(adj_close: pd.DataFrame, benchmark_close: pd.Series | No
     # held and has since dropped must have prices (loaders/former_members.py).
     membership = membership_for(system)
     prices = former_members.with_former_members(adj_close, membership)
-    # The 750's record is struck on its own price basis (basis_frame: Screener's closes, NSE's as
-    # published where Screener has none), so this run must be too or its
-    # month-to-date would disagree with the frozen months. The other systems' freeze uses the same
-    # frame (S259 item 4), but building it for all four on every Portfolio render doubled its load time
-    # (Production QA 46881860865: Actions 16 s, Portfolio 12 s) and moved their month by 0.02 pp; it
-    # waits for a cache that holds four frames within the host's memory (TODO S259).
-    if system == SYSTEM_750:
-        nse, basis = nse_prices.basis_frame(adj_close, membership, months=months)
-        if nse is None:
-            from src.core.logger import logger
+    # Every system's record is struck on its own price basis (record_frame: Screener's closes, NSE's as published where
+    # Screener has none), so this run must be too, or its month-to-date and its sales would disagree with the frozen months.
+    nse, basis = record_frame(adj_close, system)
+    if nse is None:
+        from src.core.logger import logger
 
-            # Rehearsal 1 (15 Dec 2026): with no NSE closes file to read (R2 and the release both
-            # unreachable, none on disk) the curve runs on the app's frame, and Q1 2026's Max DD read
-            # −13.7% from 12 Feb instead of −13.4% from 29 Jan. Said in the log, not silently.
-            logger.warning("Portfolio 750: the record's price basis was not built (%s); the curve runs on "
-                           "the app's prices and its history can differ from the frozen record's",
-                           (basis or {}).get("why", "no reason given"))
-        else:
-            # Former members after the frame, as the freeze adds them (update_track_record): the
-            # frame is built from adj_close, so the columns added above were lost here (S259).
-            prices, events = former_members.with_former_members(nse, membership), []
+        # Rehearsal 1 (15 Dec 2026): with no NSE closes file to read (R2 and the release both
+        # unreachable, none on disk) the curve runs on the app's frame, and Q1 2026's Max DD read
+        # −13.7% from 12 Feb instead of −13.4% from 29 Jan. Said in the log, not silently.
+        logger.warning("Portfolio %s: the record's price basis was not built (%s); the curve runs on "
+                       "the app's prices and its history can differ from the frozen record's",
+                       system, (basis or {}).get("why", "no reason given"))
+    else:
+        # Former members after the frame, as the freeze adds them (update_track_record): the
+        # frame is built from adj_close, so the columns added above were lost here (S259).
+        prices, events = former_members.with_former_members(nse, membership), []
     # The strategy and benchmark are one comparison. Never let one side run
     # past the other side's latest completed close.
     prices, benchmark_close = _align_benchmark_to_price_as_of(prices, benchmark_close)

@@ -203,3 +203,88 @@ def test_the_import_lock_survives_a_reimport_of_this_module(monkeypatch):
     flush(object())
     t.join()
     assert calls and released and calls[0] >= released[0]
+
+
+# ── app.py itself (25 Dec 2026) ───────────────────────────────────────────────
+# The pull of #890 with a tab open: new src/ under the old compiled app.py, and every page with a ranking failed.
+
+class _Cache:
+    """Streamlit's ScriptCache: one compiled copy per path until it is cleared."""
+
+    def __init__(self, path):
+        self.path, self.code = path, None
+
+    def clear(self):
+        self.code = None
+
+    def get_bytecode(self, path):
+        assert path == str(self.path)
+        if self.code is None:
+            self.code = compile(self.path.read_text(), path, "exec")
+        return self.code
+
+
+def _streamlit(monkeypatch, cache):
+    import streamlit.runtime
+    monkeypatch.setattr(streamlit.runtime, "get_instance", lambda: types.SimpleNamespace(_script_cache=cache))
+    monkeypatch.delattr(cr.sys, cr._MAIN_NAME, raising=False)
+
+
+def _run_app(cache, path):
+    """One script run, as Streamlit makes it: the compiled copy it holds, executed. Returns what the check said."""
+    env = {"old": cr.main_script_is_old, "said": []}
+    exec(cache.get_bytecode(str(path)), env)  # noqa: S102
+    return env["said"]
+
+
+def test_a_run_of_an_app_py_older_than_the_file_is_seen_and_the_next_run_is_the_new_one(tmp_path, monkeypatch):
+    app = tmp_path / "app.py"
+    app.write_text("version = 'old'\nsaid.append((version, old()))\n")
+    cache = _Cache(app)
+    _streamlit(monkeypatch, cache)
+    assert _run_app(cache, app) == [("old", False)]                       # nothing changed: no rerun, also on the first look
+    app.write_text("version = 'new one'\nsaid.append((version, old()))\n")
+    assert _run_app(cache, app) == [("old", True)]                        # the old copy still runs, and says so
+    assert _run_app(cache, app) == [("new one", False)]                   # the rerun is the file on disk, once
+
+
+def test_a_second_session_midway_through_the_old_copy_is_started_again_too(tmp_path, monkeypatch):
+    app = tmp_path / "app.py"
+    app.write_text("said.append(old())\n")
+    cache = _Cache(app)
+    _streamlit(monkeypatch, cache)
+    first = cache.get_bytecode(str(app))
+    app.write_text("said.append(old())\nx = 1\n")
+    assert _run_app(cache, app) == [True]                                 # session one has already refreshed the copy
+    env = {"old": cr.main_script_is_old, "said": []}
+    exec(first, env)  # noqa: S102  session two began on the old one
+    assert env["said"] == [True]
+
+
+def test_the_check_never_takes_a_page_down(tmp_path, monkeypatch):
+    app = tmp_path / "app.py"
+    app.write_text("said.append(old())\n")
+    cache = _Cache(app)
+    code = cache.get_bytecode(str(app))
+    _streamlit(monkeypatch, cache)
+    app.write_text("said.append(old(\n")                                   # half written by the pull
+    env = {"old": cr.main_script_is_old, "said": []}
+    exec(code, env)  # noqa: S102
+    assert env["said"] == [False] and not hasattr(cr.sys, cr._MAIN_NAME)   # looked at again on the next run
+    import streamlit.runtime
+    monkeypatch.setattr(streamlit.runtime, "get_instance", lambda: types.SimpleNamespace())
+    exec(code, env)  # noqa: S102  a Streamlit without that copy
+    assert env["said"] == [False, False]
+
+
+def test_both_calls_app_py_makes_look_at_app_py(monkeypatch):
+    """mark_loaded, after the imports, heals the run that saw the pull; guard_streamlit_evictions, first of all, the run
+    after an old app.py that failed in its imports."""
+    seen = []
+    monkeypatch.setattr(cr, "rerun_if_main_script_is_old", lambda: seen.append(1))
+    cr.mark_loaded()
+    cr.guard_streamlit_evictions()
+    cr.mark_loaded({})
+    assert len(seen) == 2
+    src = APP.read_text(encoding="utf-8")
+    assert src.index("guard_streamlit_evictions") < src.index("with app_import_guard():") < src.index("    mark_loaded()")

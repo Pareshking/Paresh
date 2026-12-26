@@ -43,5 +43,5 @@ Configuration → System, held in the session (`cfg_system`) and in the address 
 
 - Each system has its own append-only ledger, frozen by `monthly_track_record.yml` (1st-5th). A month is frozen for the Nifty 1000 only when every
   member has a close on its signal day.
-- Shadow records (never traded) are in `SHADOWS`, `src/engine/track_record.py`; `docs/TRACK_RECORD.md` §9-13.
+- Shadow records (never traded) are in `SHADOWS`, `src/engine/track_record.py`; `docs/TRACK_RECORD.md` §9-14.
 - The liquidity floor (Configuration, off by default) applies to Portfolio's book and Backtest, never to the record (`src/engine/liquidity.py`).

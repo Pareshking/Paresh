@@ -82,7 +82,7 @@ PAGE_PROBE = Path(__file__).with_name("_backtest_page_probe_app.py")
 SETTING_KEYS = ("bt_top_n", "bt_keep_rank", "bt_rebal_days", "bt_weight_scheme", "bt_cost", "bt_ema_period",
                 "bt_exit_ema", "bt_52w_off", "bt_exit_52w", "bt_ath_off", "bt_exit_ath", "bt_score",
                 "btw_1", "btw_2", "btw_3", "btw_4", "btw_5", "bt_hist_index", "bt_hist_months", "bt_hist_floor",
-                "bt_rebalance_rule", "bt_hold_cap", "bt_ath_years", "bt_score_skip")
+                "bt_rebalance_rule", "bt_hold_cap", "bt_ath_years", "bt_score_skip", "bt_no_buy")
 # Every kind of input AppTest reads; a button is not a setting.
 _INPUT_KINDS = ("number_input", "selectbox", "select_slider", "slider", "radio", "checkbox", "toggle", "text_input",
                 "text_area", "multiselect", "date_input", "time_input", "datetime_input", "color_picker",
@@ -132,10 +132,14 @@ def _form_ids(at) -> dict:
 
 def test_every_setting_sits_inside_the_apply_form():
     """Read on the whole page as it draws a run (S264 T01-014): an input anywhere on it outside the
-    form (in a popover, in the sidebar, under the figures) reruns the page on every change."""
+    form (in a popover, in the sidebar, under the figures) reruns the page on every change. One stands outside: the
+    rule to compare with (S329), which changes no setting of the run and reruns its own section only."""
+    from src.ui.views import backtest_rules_view
     ids = _form_ids(_page())
     for key in SETTING_KEYS:
         assert ids.get(key) == "bt_settings", key
+    assert ids.pop("bt_compare") == ""
+    assert "@st.fragment\ndef compare(" in Path(backtest_rules_view.__file__).read_text(encoding="utf-8")
     assert set(ids.values()) == {"bt_settings"}, {k: v for k, v in ids.items() if v != "bt_settings"}
 
 
@@ -143,15 +147,16 @@ def test_every_setting_sits_inside_the_apply_form():
 _RULE_FIELDS = {"cfg_r_top_n": "bt_top_n", "cfg_r_keep": "bt_keep_rank", "cfg_r_ema": "bt_ema_period",
                 "cfg_r_exit_ema": "bt_exit_ema", "cfg_r_52w": "bt_52w_off", "cfg_r_exit_52w": "bt_exit_52w",
                 "cfg_r_ath": "bt_ath_off", "cfg_r_exit_ath": "bt_exit_ath", "cfg_r_ath_years": "bt_ath_years",
-                "cfg_r_score": "bt_score", "cfg_r_skip": "bt_score_skip"}
+                "cfg_r_score": "bt_score", "cfg_r_skip": "bt_score_skip", "cfg_r_no_buy": "bt_no_buy"}
 # A distinct value for each, none of them the live rule's, so a field opened on the wrong rule shows.
 _SET_RULES = {"cfg_r_top_n": 23, "cfg_r_keep": 77, "cfg_r_ema": 33, "cfg_r_exit_ema": 44, "cfg_r_52w": 12.5,
               "cfg_r_exit_52w": 31.0, "cfg_r_ath": 7.5, "cfg_r_exit_ath": 9.5, "cfg_r_ath_years": 4.5,
-              "cfg_r_score": "return", "cfg_r_skip": 5}
+              "cfg_r_score": "return", "cfg_r_skip": 5, "cfg_r_no_buy": "nifty_100"}
 
 
 def _rule_fields(at) -> dict:
-    return {cfg: (at.radio(key=key) if key == "bt_score" else at.number_input(key=key)).value
+    kinds = {"bt_score": at.radio, "bt_no_buy": at.selectbox}
+    return {cfg: kinds.get(key, at.number_input)(key=key).value
             for cfg, key in _RULE_FIELDS.items()}
 
 
@@ -176,12 +181,12 @@ def test_no_in_sample_recommendation_and_the_defaults_stay():
 _SETTINGS = dict(top_n=23, rebal_freq=17, weight_method="Inverse Volatility", weights=(0.1, 0.2, 0.3, 0.25, 0.15),
                  cost_bps=12.0, buffer_n=77, ema_period=33, high_pct=0.71, score_method="return", ath_pct=0.66,
                  ath_min_years=2.5, exit_ema_period=44, exit_high_pct=0.61, exit_ath_pct=0.55, score_skip=5,
-                 rule="live", hold_cap=0.20)
+                 rule="live", hold_cap=0.20, no_buy_index="nifty_100")
 _TO_ENGINE = dict(top_n="top_n", rebal_freq="rebal_freq", weight_method="weight_method", config_weights="weights",
                   cost_bps="cost_bps", buffer_n="buffer_n", ema_period="ema_period", high_pct="high_pct",
                   score_method="score_method", ath_pct="ath_pct", ath_min_years="ath_min_years",
                   exit_ema_period="exit_ema_period", exit_high_pct="exit_high_pct", exit_ath_pct="exit_ath_pct",
-                  score_skip="score_skip", hold_cap="hold_cap")
+                  score_skip="score_skip", hold_cap="hold_cap", no_buy_index="no_buy_index")
 
 
 def _page_run_keywords(monkeypatch, settings: dict) -> dict:
@@ -237,6 +242,32 @@ def test_the_new_settings_default_to_the_run_before_them():
     assert new["stats"]["total_return"] == old["stats"]["total_return"]
     pd.testing.assert_series_equal(old["equity_curve"], new["equity_curve"])
     pd.testing.assert_frame_equal(old["tradebook"], new["tradebook"])
+
+
+def test_never_buy_from_an_index_reads_its_dated_list_and_says_so(monkeypatch):
+    """S329, user 25 Dec 2026: the practice record "Best mix" can be the page's own run. The list goes to the engine with its
+    fingerprint in the run's key; without the rule nothing is passed, so the stored default run is untouched."""
+    from src.ui.views import backtest_view as bv
+
+    s, keys, lists = _form_defaults(), [], {"n": {"index": "nifty_100", "changes": []}}
+    monkeypatch.setattr(bv, "index_history", lambda key: {**lists["n"], "asked": key})
+    monkeypatch.setattr(bv.compute_gate, "busy", lambda: False)
+    seen: dict = {}
+    monkeypatch.setattr(bv, "run_backtest", lambda ph, *a, **k: keys.append(ph) or seen.clear() or seen.update(k) or {})
+    h = {"close": mixed_walk(30, 3), "close_fingerprint": "probe", "traded_value": None, "membership": {},
+         "sector_map": {}, "months": None, "start": pd.Period("2022-01", "M"), "floor": 0.0}
+    bv._run(s, h, pd.Series(dtype=float), 0.10, 0.30)
+    assert "no_buy_index" not in seen and "_no_buy_list" not in seen
+    on = {**s, "no_buy_index": "nifty_100"}
+    bv._run(on, h, pd.Series(dtype=float), 0.10, 0.30)
+    assert seen["no_buy_index"] == "nifty_100" and seen["_no_buy_list"]["asked"] == "nifty_100"
+    lists["n"] = {"index": "nifty_100", "changes": [{"date": "2026-12-31", "added": ["X"], "removed": []}]}
+    bv._run(on, h, pd.Series(dtype=float), 0.10, 0.30)
+    assert len(set(keys)) == 3                                              # a changed list is another run
+    line = {"name": "Nifty 500", "start": pd.Period("2010-01", "M"), "end": pd.Period("2026-10", "M"), "floor": 0.0,
+            "close": pd.DataFrame(index=pd.to_datetime(["2008-01-01"]))}
+    assert "nothing bought from the Nifty 100" in bv.tested_items(on, line)
+    assert not any("nothing bought" in t for t in bv.tested_items(s, line))
 
 
 def test_a_new_setting_changes_the_run_and_the_settings_line():

@@ -16,7 +16,7 @@ import pandas as pd
 
 from src.core.config import DEFAULT_SECTOR_CAP, DEFAULT_STOCK_CAP
 from src.engine.backtester import _select_holdings, sector_slots
-from src.engine.exit_watch import qualified_ranks
+from src.engine.exit_watch import BUY_EMA, Rules, qualified_ranks
 from src.engine.portfolio import apply_caps
 
 
@@ -93,14 +93,18 @@ def plan_rebalance(
     standing: pd.Series | None = None,
     hold_cap: float | None = None,
     buy_weight: float | None = None,
+    exit_ema: int = BUY_EMA,
 ) -> Plan:
     """Sells, buys and holds if the rebalance were struck at today's close.
 
     `holdings` not in the ranking cannot be judged and are left out of the
     plan (the page lists them separately). Weights are the strategy's equal
     weight projected onto the stock and sector caps.
+
+    `exit_ema`: the average a holding is kept above, as `buffer_n` is the place it is kept to
+    (track_record.live_config_at(the check)). A holding above it that could not be bought is ranked with the rest.
     """
-    q = qualified_ranks(rank_df)
+    q = qualified_ranks(rank_df, held=holdings, rules=Rules(buffer_n=buffer_n, exit_ema=int(exit_ema)))
     # _select_holdings reads position in a best-first index; qualified_ranks is
     # already best first, so its index is the ranking.
     full_ranked = pd.Series(range(len(q), 0, -1), index=q.index, dtype=float)
@@ -122,7 +126,8 @@ def plan_rebalance(
     holds = [s for s in known if s in new_book]
     in_book = set(new_book)
     filled = Counter(sector_map.get(s, f"Unlabelled · {s}") for s in new_book)
-    nxt = [s for s in q.index if s not in in_book
+    can_buy = q.index if int(exit_ema) == BUY_EMA else set(qualified_ranks(rank_df).index)   # a holding ranked only to be kept is no buy
+    nxt = [s for s in q.index if s not in in_book and s in can_buy
            and (slots is None or filled[sector_map.get(s, f"Unlabelled · {s}")] < slots)][:spare]
 
     weights = pd.Series(dtype=float)

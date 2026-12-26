@@ -17,7 +17,7 @@ import { settle } from './_settle.mjs';
 
 // Every page in the navigation, and a stock page (CI reads SANSERA's). '' is the Dashboard.
 export const PAGES = ['', 'actions', 'screener', 'portfolio', 'market', 'indices', 'sectors', 'backtest', 'watchlist',
-  'guide', 'configuration', 'stock?stock=SANSERA'];
+  'guide', 'configuration', 'data', 'stock?stock=SANSERA'];
 export const SYSTEMS = ['750', 'nano', '1000', 'combined'];
 export const WIDTHS = [412, 1400];
 // What a page must not show. "nan" as a word only: "Nano" and "Ananth" are not it.
