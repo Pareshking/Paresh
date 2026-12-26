@@ -24,7 +24,7 @@ date,ticker,factor,action,source,note
 1998-06-03,PAREKHPLAT,0.5,"bonus 1:1, ex 1998-06-01",Arihant action tables,
 1998-06-10,APTECH,0.5,bonus 1:1,"Business Standard, 11 Feb 1998: ""the 1:1 bonus""; ex-date from the price",
 1998-06-10,SMITHKLPHA,0.5,"bonus 1:1, ex 1998-06-08",Arihant action tables,
-1998-06-17,MAX,0.5,bonus 1:1,"No source found. Inferred: a fall this size cannot trade inside the daily limit of the time, the shares were not thin, and the new level held",inferred
+1998-06-17,MAX,0.5472,large payout (probably cash),"Not a bonus: the share count did not change (SEBI letter of offer, 2004: https://www.sebi.gov.in/takeover/maxlof.pdf, its only 1:1 bonus is of 2000-01). A payout fits: it had sold its Hutchison Max stake for about Rs 561 crore in April 1998. Size taken from the fall itself, 116.45 / 212.80",inferred
 1998-06-24,VLSFINANCE,0.5,"bonus 1:1, ex 1998-06-22",Arihant action tables,
 1998-08-03,GAMMONIND,0.4775,"rights 2:1 at Rs 40, ex 24 Jun 1998; not dealt in from 9 Jun",Trendlyne action table,
 1998-08-12,HEROHONDA,0.5,"bonus 1:1, ex 1998-08-10",Arihant action table (Hero MotoCorp Ltd),

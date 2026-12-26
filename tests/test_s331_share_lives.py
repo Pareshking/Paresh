@@ -21,7 +21,7 @@ def test_every_ending_says_how_and_on_what_proof():
     ends = rows("endings.csv")
     assert len({r["company"] for r in ends}) == len(ends)
     for r in ends:
-        assert r["how"] in {"withdrawn by NSE", "merged", "restructured", "suspended", "delisted", "open"}, r
+        assert r["how"] in {"withdrawn by NSE", "merged", "restructured", "suspended", "delisted", "wound up", "open"}, r
         assert (r["how"] == "open") == (r["proof"] == "none"), r
         assert r["proof"] == "none" or r["source"], r
         assert "holder_got" not in r or not (r["how"] == "open" and r["holder_got"]), r
