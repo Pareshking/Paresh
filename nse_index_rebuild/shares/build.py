@@ -36,7 +36,7 @@ SOURCES = {          # best first; the first one wins on a day two sources share
     "dated_report": "annual report at BSE, the count on a day it states (company_documents.csv, with its link)",
     "yearly_table": "yearly capital table, financial year end (1990 on, companies still listed)",
     "yearly_table_2": "a second yearly capital table (2006 on, some companies since gone)",
-    "annual_report": "annual report, the count two reports agree on",
+    "annual_report": "annual report, the count two reports agree on, or read by eye",
 }
 YEARLY = ("yearly_table", "yearly_table_2", "annual_report")
 SAME = 1e-3          # counts this close are one count

@@ -43,18 +43,18 @@ Members of the Nifty 500 with a price that month end, and how many have a count 
 
 | Month end | Members | Count | Sure |
 |---|---|---|---|
-| Dec 1998 | 469 | 328 | 310 |
-| Dec 2000 | 465 | 358 | 329 |
-| Dec 2002 | 483 | 426 | 400 |
-| Dec 2004 | 468 | 426 | 398 |
-| Dec 2006 | 470 | 425 | 380 |
-| Dec 2008 | 470 | 455 | 444 |
+| Dec 1998 | 469 | 340 | 321 |
+| Dec 2000 | 465 | 372 | 343 |
+| Dec 2002 | 483 | 432 | 406 |
+| Dec 2004 | 468 | 427 | 399 |
+| Dec 2006 | 470 | 427 | 382 |
+| Dec 2008 | 470 | 456 | 445 |
 
 A backtest that filters on market cap before 2008 leaves out members only because their count is missing, and those are
 mostly companies that later merged or were delisted: a survivorship bias. Use it from 2008, or fill the gaps first.
 
 From 2010 to December 2026 every member of the Nifty 500 and the Total Market has a count in every month it has a
-price (117,798 company-months). In 1,440 of them (1.2%) the date of a large change is not known and `market_cap.py`
+price (117,798 company-months). In 1,165 of them (1.0%) the date of a large change is not known and `market_cap.py`
 leaves the cap empty; most are state banks that sold shares to the government more than once in a year.
 
 BSE keeps annual reports of 2010 to 2015 at `bseindia.com/bseplus/AnnualReport/CODE/CODEmmyy.pdf`, delisted companies
