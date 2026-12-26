@@ -33,9 +33,13 @@ def test_a_misspelt_rights_issue_keeps_its_terms():
     assert (r["ratio_new"], r["ratio_held"], r["amount"]) == (35, 100, 34.5)
 
 
-def test_days_locked_at_the_limit_after_a_demerger_are_not_a_return():
+def test_days_locked_at_the_limit_after_a_demerger_can_be_taken_out(monkeypatch):
     # GFLLIMITED 2019 in short: the fall, three days at the lower limit, then free trading
     close = frame([880, 880, 96, 91.2, 86.65, 82.3, 84])
+    assert na.LOCK_SIDES == ()                          # off until the user has chosen
+    f, _ = na.action_factors(close, acts(close, (2, "Demerger")))
+    assert na.adjust(close, f)["AAA"].iloc[3] / na.adjust(close, f)["AAA"].iloc[2] == pytest.approx(91.2 / 96)
+    monkeypatch.setattr(na, "LOCK_SIDES", (-1,))
     f, v = na.action_factors(close, acts(close, (2, "Demerger")))
     adj = na.adjust(close, f)["AAA"]
     assert v["verdict"].tolist() == ["demerger"]
@@ -43,7 +47,8 @@ def test_days_locked_at_the_limit_after_a_demerger_are_not_a_return():
     assert adj.iloc[6] / adj.iloc[5] == pytest.approx(84 / 82.3)
 
 
-def test_locked_upward_counts_too_and_one_limit_day_does_not():
+def test_a_run_up_is_its_own_choice_and_one_limit_day_does_not_count(monkeypatch):
+    monkeypatch.setattr(na, "LOCK_SIDES", (-1, 1))
     up = frame([300, 300, 16, 16.8, 17.65, 17.7])
     assert len(na.locked_moves(up["AAA"], up.index[2])) == 2
     once = frame([300, 300, 100, 95, 97])
@@ -141,3 +146,14 @@ def test_the_ranking_leaves_payouts_in_until_the_owner_has_reviewed_it():
     from src.core import config
 
     assert config.RANKING_TAKES_OUT_PAYOUTS is False
+
+
+def test_a_preference_bonus_reaches_the_ranking_through_nses_fill():
+    """The ranking fills Screener's gaps from nse_prices.adjusted_close, so a payout read there can move a rank: SIYSIL, 21 Aug 2026."""
+    from src.loaders import nse_prices as npx
+
+    close = frame([640, 647.55, 606.35, 588.45])
+    rows = acts(close, (2, "Scheme Of Arrangement - Bonus Ncrps 4:1"), (2, "Scheme Of Arrangement - Bonus Ncrps 3:1"))
+    out, report = npx.adjusted_close(close, rows, ["AAA"])
+    assert out["AAA"].iloc[2] / out["AAA"].iloc[1] == pytest.approx((606.35 + 70) / 647.55, rel=1e-4)
+    assert [p[0] for p in report["payouts"]] == ["AAA"]

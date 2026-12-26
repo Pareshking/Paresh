@@ -94,9 +94,10 @@ SCHEME_FLOOR = 0.05
 # trades, and an ordinary down day on its ex-date must stay a real move.
 SCHEME_CAP = 0.85
 SMALL_FACTOR, SMALL_DAYS = 0.7, 45
-# After a demerger the old share can sit at its daily price limit for days (GFLLIMITED 2019: 13 sessions, 95.95 to 42.05;
-# SUVEN 2020: 11 sessions up). Until it leaves the limit no price has been found, so those moves are still the value leaving with
-# the new company, not a return: each is taken out as the ex-date's fall is (S331; 29 of 186 demergers since 2008).
+# After a demerger the old share can sit at its daily price limit for days (GFLLIMITED 2019: 13 sessions, 95.95 to 42.05). Those
+# moves can be taken out as the ex-date's fall is (S331). Off: against what the holder really had, old and new share together, it is
+# nearer in 11 of 13 runs down but 3 of 10 runs up (nse_index_rebuild/locked_demergers.csv), and the user has not chosen.
+LOCK_SIDES: tuple[int, ...] = ()   # -1 runs down, 1 runs up
 LOCK_LIMITS = (0.05, 0.10, 0.20)
 LOCK_MIN_DAYS = 2             # one day at a limit is an ordinary move
 LOCK_TICK, LOCK_BAND = 0.06, 0.0015   # the limit price is rounded to a tick; the band is for dear shares
@@ -183,7 +184,7 @@ def _confirms(move: float, factor: float) -> bool:
 def locked_moves(s: pd.Series, day: pd.Timestamp) -> list[tuple[pd.Timestamp, float]]:
     """[(session, its move)] for the unbroken run of sessions at one daily limit, up or down, straight after `day`."""
     after = s[s.index >= day].dropna()
-    for side in (-1, 1):
+    for side in LOCK_SIDES:
         run = []
         for prev, now, when in zip(after.iloc[:-1], after.iloc[1:], after.index[1:]):
             if not any(abs(now - prev * (1 + side * lim)) <= max(LOCK_TICK, LOCK_BAND * prev) for lim in LOCK_LIMITS) or prev < 2:

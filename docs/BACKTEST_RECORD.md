@@ -17,7 +17,7 @@ tell**, and only because it trades less (without costs it is behind). "Best mix"
 From February 2000 none beat all members held equally. **This history is used up: do not search it.**
 
 **Entry, exit and number of stocks (S333, 26 Dec 2026):** 400 random rule sets on both periods, by a plan fixed first: [result](archive/S333_STRATEGY_RESULTS_2026-12-26.md). **Keep "sell later" with 20 stocks.** On corrected prices it leads today's rules by 2.6 points a year before 2010
-(85% of histories) and 3.8 after. The new book (above the 200-day average, 30 stocks) missed the mark: +1.2, +0.5, and -1.2 in the 750. A market filter gave +5.3 before 2010 and -3.2 after. **Rule sets that won in one period lost in the other (-0.53): closed.**
+(85% of histories with stopped shares at their full last price, 74% at a loss; 90% was the mark, so still not proven) and 3.8 after. The new book (above the 200-day average, 30 stocks) missed the mark: +1.2, +0.5, and -1.2 in the 750. A market filter gave +5.3 before 2010 and -3.2 after. **Rule sets that won in one period lost in the other (-0.53): closed.**
 
 ## 1. The rules compared
 

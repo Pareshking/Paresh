@@ -32,21 +32,34 @@ Not live: it waits for the freeze to end. All 35 now land, and **14 more** found
 | "Sheme", "Rhgt", "De-Merger" are read; a bonus in debentures is no longer read as a share bonus (Britannia 2010) | `nse_bundle.py` |
 | 23 demergers NSE lists only as a "scheme" | `data/reference/known_demergers.csv` |
 | Bonus preference shares count as a payout at their face value (Siyaram Silk) | `nse_adjusted._preference_bonus` |
-| After a demerger, days locked at the exchange's limit are price discovery, not a return | `nse_adjusted.locked_moves` |
+| After a demerger, days locked at the exchange's limit can be taken out: **off**, see below | `nse_adjusted.locked_moves` |
 | 27 corrections with their sources (rights with no price in the list, DVR bonuses, demergers whose price did not fall) | `data/nse_prices/notes.json` |
 | **A guard**: each build names any demerger NSE's file proves and the file has not taken out. It names 24 in the published file and none in the corrected one | `build_nse_long_prices.missed_demergers` |
 
 **Two choices of method, for the user to confirm**
 1. *Demergers whose price did not fall* (12 of the 14) are priced by the new share's first close, not the ex-date close the owner chose on 13 October: with a rise that day the old rule has nothing to take out (KEC rose 9.7%). It adds 1 to 14 points to one day's return.
-2. *Locked days* (about 30 demergers). Edelweiss ran 5% a day for weeks after Nuvama left: +56% on paper, about +14% for a holder counting the Nuvama share. Counting those days as zero is nearer the truth, but Yahoo, eod2 and MarketLens do not do it, so agreement
-with them falls (eod2 within 2%: 87.8% to 86.9% of days). **The Saturday build's limits will fail on this**: after the merge, run one manual build, read its counts and set `LONG_WITHIN_2PCT` and `LONG_BREAKS_OURS` from it (eod2 2 to 8, MarketLens 3 to 15 and
-TejHQ 216 to 222 here, each new one a sourced correction).
+2. *Days locked at the exchange's limit after a demerger* (24 cases): count them as a return, as now, or take them out. **Off until the user answers** (`nse_adjusted.LOCK_SIDES`). Tested against what the holder really had, the old share plus the new one at its first close,
+from the last close before the ex-date ([each case](../../nse_index_rebuild/locked_demergers.csv); 23 could be valued):
+
+| Run after the ex-date | Taking it out is nearer the truth | Average error, taken out / left in |
+|---|---|---|
+| Down (13) | 11: only GFL 2019 and 2021 go the other way | -1% / -25% |
+| Up (10) | **3**: Tata Communications 2019, Suven 2020, Raymond 2025 | -15% / +10% |
+
+Suggested: down only. It changes 137 stock-days and no strategy figure by more than 0.1. An earlier version of this page took both out and gave Edelweiss as the reason ("about +14%"): wrong, its holder had +23%, and leaving the run in is the nearer of the two.
+The ratios before 2023 are from memory, not looked up; those of India Glycols, Allcargo, Triveni and Veranda were read as search text.
+
+**The Saturday build's limits.** Agreement with eod2 within 2% falls from 87.8% to 86.9% of days. The cause is the 49 corrections, not the locked days (the figure is the same with them in or out): those sources miss the same actions, so their level before each one now differs from ours.
+Breaks where ours moved: eod2 2 to 8, MarketLens 3 to 15, TejHQ 216 to 222, Yahoo 176 to 173. The new ones, each a correction with its source: Arvind Fashions 2020, FEL 2008, Gujarat NRE Coke 2010, Kwality 2010, SeQuent/Viyash 2018, Star Ferro 2015, Strides 2018, Thomas Cook 2008,
+Welspun Corp 2014, Welspun India 2009, Zee Media 2017. The new limits go in the same PR. SS and source B are not on this machine: their two limits need a run with the R2 keys, which only the user can approve ("No manual sync please", 8 Dec).
+
+**The ranking's fill.** The same code adjusts NSE's closes where Screener has gaps (`nse_prices.middle_close`), so a future demerger or preference bonus can move a rank through it. None does today.
 
 **Checks on the corrected file**
 | Check | Result |
 |---|---|
 | Daily returns within 0.5% of outside data | Yahoo 99.35%, eod2 99.40%, MarketLens 99.96%, TejHQ 99.74%, over 3.7 to 4.3 million days each |
-| Two or more outside sources agree against us by over 3% | 338 days; all but one explained by an action on NSE's list, a locked day or a sourced correction. The one is Seshasayee Paper, 23 Dec 2013: a day filled from BSE |
+| Two or more outside sources agree against us by over 3% | 338 days; all but one explained by an action on NSE's list, a locked day or a sourced correction (read with the locked days taken out). The one is Seshasayee Paper, 23 Dec 2013: a day filled from BSE |
 | Against the 1997-2009 file, built apart from it | 225,944 daily returns of 2008-2009: one differed (KEC), now the same |
 | Index members with no price, any index, since 2010 | 205 stock-days, 24 shares. 162 did not trade on BSE either; on the other 43 BSE traded a few shares and the match was refused. None filled by guess |
 | Index lists | 384 states of 7 indices reconcile; Nifty 50, Next 50 and 500 equal NSE's own workbook to 2020 |

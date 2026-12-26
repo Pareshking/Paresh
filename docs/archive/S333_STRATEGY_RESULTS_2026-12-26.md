@@ -15,6 +15,9 @@ A new book was made of every level that helped in both periods. It did not pass 
 | **Market filter** | None | No new purchases below the list's 200-day average: +5.3 a year before 2010, **-3.2 after** |
 | **Nifty 100** | Bought | Leaving them out: -0.7 before 2010, +2.0 after. The practice book "Best mix" goes on testing it |
 
+**"Sell later" itself is likely, not proven.** It was chosen on 2010-2026. On 1998-2009, the only separate years, it leads in 85% of histories, and the mark set for that question before the run was 90%. The 74% of the [first run](S331_TEST_RESULTS_2026-12-26.md) sold a share that stops trading at half its last price; 85% is
+the plan's way here, at its full last price. The other choice still gives 74%.
+
 ## The three books, once each
 
 | | 1998-2009, Nifty 500 | 2010-2026, Nifty 500 | 2021-2026, the 750 |
@@ -33,7 +36,6 @@ At double the cost and filled a day later the order of today, sell later and the
 1. **Rules that won before 2010 mostly lost after it.** The rank of the 400 sets in one period against the other: correlation **-0.53**. Picking the best set of any one period would have been worse than picking at random.
 2. **The deepest fall was 64 to 70%** (2000-2001, 2008) under every book. The 35% of the later years is not the worst to plan for.
 3. The returns before 2010 are too high to expect: 1999 alone gave about 200%, few people could trade at those prices, and costs are estimates.
-4. "Sell later" was chosen on 2010-2026. Only 1998-2009 is separate evidence for it, and there it leads by 2.6 (85%). It is likely, not proven.
-5. C lies inside B. No unread history is left: the only clean test from here is the months from January 2027.
+4. C lies inside B. No unread history is left: the only clean test from here is the months from January 2027.
 
 Data: the long file as corrected on 26 Dec (S331), rebuilt here, not the published one. The last rebuild changed no figure in the tables by 0.1. To rerun: `scripts/research/strategy_design.py`.
