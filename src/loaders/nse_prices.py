@@ -417,6 +417,27 @@ def correct(close: pd.DataFrame, corrections: Iterable[dict[str, Any]] | None) -
     return out
 
 
+def on_joined_symbol(corrections: Iterable[dict[str, Any]] | None, columns: Iterable[str],
+                     renames: dict[str, Any] | None) -> tuple[list[dict[str, Any]], list[str]]:
+    """(corrections under the symbol the joined series carries, those no series carries).
+
+    A correction written under the name of its day (SUNCLAYLTD, now TVSHLTD; GAMMNINFRA, now AJRINFRA)
+    found no column once the series were joined, and was left out without a word (S331 F86).
+    """
+    have, out, lost = set(columns), [], []
+    for c in corrections or []:
+        s, seen = c["symbol"], set()
+        while s not in have and s in (renames or {}) and s not in seen:
+            seen.add(s)
+            a = renames[s]
+            s = a["new_symbol"] if isinstance(a, dict) else a
+        if s in have:
+            out.append({**c, "symbol": s})
+        else:
+            lost.append(f"{c['symbol']} {c['before']}")
+    return out, lost
+
+
 # A correction and the factor applied near its date this close (|log ratio|) are one action.
 CORRECTION_MATCH = 0.02
 
@@ -563,7 +584,8 @@ def adjusted_close(closes: pd.DataFrame, actions: pd.DataFrame, symbols: Iterabl
     raw = chain_symbols(closes, renames, not_joined, landed)
     joined = join_landed(factors, landed, product=True)
     # Before the adjustment: a correction that disagrees with the applied factor takes its place.
-    corrections, superseded, replacing = uncovered(notes.get("corrections"), joined, renames)
+    noted, no_series = on_joined_symbol(notes.get("corrections"), raw.columns, renames)
+    corrections, superseded, replacing = uncovered(noted, joined, renames)
     close = na.adjust(raw, joined)
     close = correct(close, corrections)
     wanted = list(dict.fromkeys(symbols))
@@ -585,10 +607,13 @@ def adjusted_close(closes: pd.DataFrame, actions: pd.DataFrame, symbols: Iterabl
         "rights_issues": verdicts.loc[verdicts["kind"] == "rights", "verdict"].value_counts().to_dict(),
         "actions_moved_to_old_symbol": actions_moved,
         "corrections_superseded_by_an_action": superseded,
+        "corrections_without_a_series": no_series,
         "corrections_replacing_an_action": replacing,
         "renames_joined": len(landed),
         "renames_not_joined": not_joined,
         "renames_landed": dict(sorted(landed.items())),
+        "payouts": [(landed_in(landed, r.symbol), r.session, float(r.bc_factor)) for r in
+                    verdicts[verdicts["verdict"] == "large dividend"].itertuples(index=False)],
     }
     return out, report
 
@@ -652,7 +677,7 @@ def screener_store() -> pd.DataFrame | None:
     return frame
 
 
-def blend_screener(base: pd.DataFrame, store: pd.DataFrame | None, extra: Iterable[str] = ()
+def blend_screener(base: pd.DataFrame, store: pd.DataFrame | None, extra: Iterable[str] = (), payouts: Iterable[tuple] = ()
                    ) -> tuple[pd.DataFrame, dict[str, Any]]:
     """Screener's closes wherever it has one; `base` (NSE's, adjusted) only where it has none.
 
@@ -663,6 +688,8 @@ def blend_screener(base: pd.DataFrame, store: pd.DataFrame | None, extra: Iterab
     the series is one continuous line on Screener's basis and no step appears at a seam.
     A stock Screener has never held stays on `base`; one `base` lacks that Screener holds
     (`extra`, e.g. a REIT outside NSE's equity series) is taken from Screener whole.
+    `payouts` (adjusted_close's report) are taken out of Screener's closes first, as the ranking does
+    (price_source.take_out_payouts), so the record and the ranking read one price (S331).
     """
     if store is None or store.empty or not isinstance(store.columns, pd.MultiIndex):
         return base, {"screener": False}
@@ -672,6 +699,13 @@ def blend_screener(base: pd.DataFrame, store: pd.DataFrame | None, extra: Iterab
         return base, {"screener": False}
     close.index = pd.DatetimeIndex(close.index).normalize()
     close = close[~close.index.duplicated(keep="last")]
+    paid: dict[str, list] = {}
+    if payouts:
+        from src.loaders.price_source import take_out_payouts
+
+        nse = base.copy(deep=False)
+        nse.attrs["payouts"] = list(payouts)
+        close, paid = take_out_payouts(close, nse)
     cols = [c for c in base.columns if c in close.columns and close[c].notna().any()]
     if not cols:
         return base, {"screener": False}
@@ -695,6 +729,7 @@ def blend_screener(base: pd.DataFrame, store: pd.DataFrame | None, extra: Iterab
         "base_only_names": sorted(set(base.columns) - set(cols)),
         "share_of_cells_from_screener": round(from_screener, 3),
         "screener_last_date": str(close.index[-1].date()),
+        "payouts_taken_out": paid.get("applied", []),
     }
     return result.astype("float32"), report
 
@@ -812,7 +847,9 @@ def _basis_frame_uncached(other: pd.DataFrame, history: dict | None, *, months: 
         frame = frame.loc[: pd.Timestamp(until)]
     # Screener first, as on the live ranking page: NSE's closes only fill what Screener lacks.
     store = screener_store() if isinstance(screener, str) and screener == "auto" else screener
-    frame, blend = blend_screener(frame, store if isinstance(store, pd.DataFrame) else None, extra=core)
+    from src.core import config
+    frame, blend = blend_screener(frame, store if isinstance(store, pd.DataFrame) else None, extra=core,
+                                  payouts=report["payouts"] if config.RANKING_TAKES_OUT_PAYOUTS else ())
     # Names NSE's equity series lacks, and names that joined its file after the
     # window began: the other source, joined at the first NSE session by level.
     filled, joined = [], []
@@ -859,8 +896,10 @@ def middle_close(symbols: Iterable[str]) -> pd.DataFrame | None:
         data = load()
         if data is None:
             return None
-        out, _report = adjusted_close(data["closes"], data["actions"], symbols,
-                                      notes=data["notes"])
+        out, report = adjusted_close(data["closes"], data["actions"], symbols,
+                                     notes=data["notes"])
+        # Read by price_source.keep_and_fill, which every caller hands this frame to.
+        out.attrs["payouts"] = [p for p in report["payouts"] if p[0] in out.columns]
     except Exception as exc:  # noqa: BLE001 - a middle source must never take the app down
         # Said, so a broken middle source (a schema change in actions.parquet, a bad notes.json)
         # is not a silent fall to Screener alone (S264 C02-025).
