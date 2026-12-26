@@ -111,6 +111,7 @@ archived handover, same number.
 - **D4 for later months** (after the launch): this year is settled, "Keep 30 Dec, this year" (`rebalance_calendar.PLANNED_SIGNALS`).
 - **S264:** C05-029, the float32 fingerprint; `owner_cleanup`, keep or retire (`docs/PENDING_DELETIONS.md`). **Approved, built and merged with the January batch, 25 Dec:** C02-026, refuse a changed row inside the frozen index history; S295's size and sum
   rules. C11-007 is closed: the owner keeps the second Total Market collector ("keep it", 24 Dec).
+- **F78, after the freeze:** the long file misses Era Infra's split of 17 Sep 2008; add it to `data/nse_prices/notes.json` and rebuild (S331, PR #895).
 - **Parked, after launch:** S167 (d) SS and Kaggle as backup sources; S156; S159.
 
 **Suggestions not built** (raise again only with a reason): a GitHub App token for the catch-up's runs (S301); a QA run after each green daily sync

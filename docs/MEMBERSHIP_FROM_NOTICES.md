@@ -19,7 +19,7 @@ _Last updated: 24 Dec 2026 (S312)_
 | Nifty 1000 | 30 Oct 2026; reconstructed until NSE's first recorded list |
 
 It is rebuilt from NSE's press releases and adopted by the owner; it is not an NSE-certified record. Before its start `members_on` answers `None`
-and the backtester says so.
+and the backtester says so. The Nifty 500 back to 1 Aug 1998 is in `nse_index_rebuild/pre2010/` for research only (S331).
 
 - **A change takes effect on the notice's effective date** ("effective from March 30 (close of March 27)" means the 30th's list is new).
 - **A rename is not an exit.** `aliases` and `symbol_changes` in the file carry them. Mergers and demergers are exits and entries.
