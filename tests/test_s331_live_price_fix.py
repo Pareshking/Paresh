@@ -157,3 +157,15 @@ def test_a_preference_bonus_reaches_the_ranking_through_nses_fill():
     out, report = npx.adjusted_close(close, rows, ["AAA"])
     assert out["AAA"].iloc[2] / out["AAA"].iloc[1] == pytest.approx((606.35 + 70) / 647.55, rel=1e-4)
     assert [p[0] for p in report["payouts"]] == ["AAA"]
+
+
+def test_the_record_and_the_ranking_read_one_price_over_a_large_payout():
+    """The record blends Screener in by itself (nse_prices.blend_screener): without this the page would rank on one price and the book on another."""
+    from src.loaders import nse_prices as npx
+
+    days, scr, nse = _payout_frames(80.0)
+    store = pd.concat({("X", "Close"): scr["X"], ("X", "Volume"): scr["X"] * 0 + 1}, axis=1)
+    out, report = npx.blend_screener(nse, store, payouts=nse.attrs["payouts"])
+    assert (out["X"] == 80.0).all() and report["payouts_taken_out"] == [f"X {days[10].date()}"]
+    left, report = npx.blend_screener(nse, store)
+    assert left["X"].iloc[0] == 100.0 and report["payouts_taken_out"] == []

@@ -654,7 +654,7 @@ def screener_store() -> pd.DataFrame | None:
     return frame
 
 
-def blend_screener(base: pd.DataFrame, store: pd.DataFrame | None, extra: Iterable[str] = ()
+def blend_screener(base: pd.DataFrame, store: pd.DataFrame | None, extra: Iterable[str] = (), payouts: Iterable[tuple] = ()
                    ) -> tuple[pd.DataFrame, dict[str, Any]]:
     """Screener's closes wherever it has one; `base` (NSE's, adjusted) only where it has none.
 
@@ -665,6 +665,8 @@ def blend_screener(base: pd.DataFrame, store: pd.DataFrame | None, extra: Iterab
     the series is one continuous line on Screener's basis and no step appears at a seam.
     A stock Screener has never held stays on `base`; one `base` lacks that Screener holds
     (`extra`, e.g. a REIT outside NSE's equity series) is taken from Screener whole.
+    `payouts` (adjusted_close's report) are taken out of Screener's closes first, as the ranking does
+    (price_source.take_out_payouts), so the record and the ranking read one price (S331).
     """
     if store is None or store.empty or not isinstance(store.columns, pd.MultiIndex):
         return base, {"screener": False}
@@ -674,6 +676,13 @@ def blend_screener(base: pd.DataFrame, store: pd.DataFrame | None, extra: Iterab
         return base, {"screener": False}
     close.index = pd.DatetimeIndex(close.index).normalize()
     close = close[~close.index.duplicated(keep="last")]
+    paid: dict[str, list] = {}
+    if payouts:
+        from src.loaders.price_source import take_out_payouts
+
+        nse = base.copy(deep=False)
+        nse.attrs["payouts"] = list(payouts)
+        close, paid = take_out_payouts(close, nse)
     cols = [c for c in base.columns if c in close.columns and close[c].notna().any()]
     if not cols:
         return base, {"screener": False}
@@ -697,6 +706,7 @@ def blend_screener(base: pd.DataFrame, store: pd.DataFrame | None, extra: Iterab
         "base_only_names": sorted(set(base.columns) - set(cols)),
         "share_of_cells_from_screener": round(from_screener, 3),
         "screener_last_date": str(close.index[-1].date()),
+        "payouts_taken_out": paid.get("applied", []),
     }
     return result.astype("float32"), report
 
@@ -814,7 +824,9 @@ def _basis_frame_uncached(other: pd.DataFrame, history: dict | None, *, months: 
         frame = frame.loc[: pd.Timestamp(until)]
     # Screener first, as on the live ranking page: NSE's closes only fill what Screener lacks.
     store = screener_store() if isinstance(screener, str) and screener == "auto" else screener
-    frame, blend = blend_screener(frame, store if isinstance(store, pd.DataFrame) else None, extra=core)
+    from src.core import config
+    frame, blend = blend_screener(frame, store if isinstance(store, pd.DataFrame) else None, extra=core,
+                                  payouts=report["payouts"] if config.RANKING_TAKES_OUT_PAYOUTS else ())
     # Names NSE's equity series lacks, and names that joined its file after the
     # window began: the other source, joined at the first NSE session by level.
     filled, joined = [], []
