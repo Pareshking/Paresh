@@ -111,7 +111,7 @@ archived handover, same number.
 - **D4 for later months** (after the launch): this year is settled, "Keep 30 Dec, this year" (`rebalance_calendar.PLANNED_SIGNALS`).
 - **S264:** C05-029, the float32 fingerprint; `owner_cleanup`, keep or retire (`docs/PENDING_DELETIONS.md`). **Approved, built and merged with the January batch, 25 Dec:** C02-026, refuse a changed row inside the frozen index history; S295's size and sum
   rules. C11-007 is closed: the owner keeps the second Total Market collector ("keep it", 24 Dec).
-- **The backtest of 1998-2009 is approved** ([plan](archive/S331_TEST_PLAN_2026-12-26.md)): four existing books, threshold 10 millionths of NSE's day. Account of Rs 50,000; a test only, nothing live changes (S331, PR #895).
+- **The backtest of 1998-2009 is approved** ([plan](archive/S331_TEST_PLAN_2026-12-26.md)): four existing books, threshold 10 millionths of NSE's day. Account of Rs 1 lakh; a test only, nothing live changes (S331, PR #895).
 - **F78, after the freeze:** the long file misses Era Infra's split of 17 Sep 2008; add it to `data/nse_prices/notes.json` and rebuild (S331, PR #895).
 - **Parked, after launch:** S167 (d) SS and Kaggle as backup sources; S156; S159.
 
