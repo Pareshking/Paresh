@@ -67,6 +67,9 @@ def zipped(folder: Path, start: str, symbol: str, count: str, source: str) -> li
     return out
 
 
+ALL_SHARES = {"106", "107", "108"}      # those forms' total rows; some answers hold only a list of large holders
+
+
 def filed(src: Path) -> tuple[list[tuple], pd.DataFrame]:
     """(counts of the filings read, every filing listed: symbol, date, id)."""
     known = {x["recordId"]: x for f in sorted((src / "shp").glob("*.json")) for x in json.loads(f.read_text())}
@@ -76,9 +79,9 @@ def filed(src: Path) -> tuple[list[tuple], pd.DataFrame]:
         n = max(parts.get("", 0), sum(parts.get(k, 0) for k in "ABC"))      # promoter + public + shares behind DRs
         if x and n:
             out.append((x["symbol"], pd.to_datetime(x["date"], format="%d-%b-%Y"), int(n), "nse_filing"))
-    for f in (src / "old").glob("*.json"):      # NSE's archive of the 2005-2015 forms: the largest total is all shares
+    for f in (src / "old").glob("*.json"):      # NSE's archive of the 2011-2015 forms
         x = json.loads(f.read_text())
-        n = max((r.get("TTL_SHARE") or 0 for r in x["rows"]), default=0)
+        n = max((r.get("TTL_SHARE") or 0 for r in x["rows"] if str(r.get("CAT_ID")) in ALL_SHARES), default=0)
         if n:
             out.append((x["t"], pd.to_datetime(x["d"], format="%d-%b-%Y"), int(n), "nse_filing"))
     m = pd.DataFrame([(x["symbol"], x["date"], i) for i, x in known.items()], columns=["symbol", "date", "id"])
@@ -246,7 +249,7 @@ def main(work: str, raw_pack: str, actions_dir: str) -> None:
     counts += cap_files(w / "src/nse", raw)
     counts += zipped(w / "src/pr", "mcap", "Symbol", "Issue Size", "nse_daily")
     counts += zipped(w / "src/ix", "ix", "SYMBOL", "ISSUE_CAP", "nse_index_file")
-    offers = pd.read_csv(HERE / "company_documents.csv", parse_dates=["date"]).query("source == 'offer_document'")
+    offers = pd.read_csv(HERE / "company_documents.csv", parse_dates=["date"]).query("source != 'annual_report'")
     counts += list(offers[["company", "date", "shares", "source"]].itertuples(index=False, name=None))
     o = pd.DataFrame(counts, columns=["symbol", "date", "shares", "source"])
     o["ticker"] = o.symbol.map(today)

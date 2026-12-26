@@ -91,5 +91,6 @@ def test_the_committed_counts_are_sound():
 
 def test_every_company_document_figure_names_its_source():
     d = pd.read_csv(HERE / "company_documents.csv")
-    assert set(d.source) == {"offer_document", "annual_report"}
+    assert set(d.source) == {"offer_document", "dated_report", "annual_report"}
+    assert d[d.source == "dated_report"].document.str.startswith("https://").all()
     assert d[d.source == "offer_document"].document.str.startswith("https://www.sebi.gov.in/").all()

@@ -6,7 +6,7 @@ price history is not used and not changed: it is divided by later splits.
 | File | What it is |
 |---|---|
 | `counts.csv` | One row per change: ticker (today's), `from`, `shares`, `not_before` (the last day the old count was still seen), `source` |
-| `company_documents.csv` | Counts read by eye from SEBI offer documents (each with its link) and annual reports |
+| `company_documents.csv` | Counts read by eye from SEBI offer documents and annual reports, each with its link where there is one |
 | `promoters.csv` | The promoters' share of each company, by filing at NSE, from December 2015: a row when it changed |
 | `market_cap.py` | `shares_on` and `market_caps`: the count on a day, empty where it is not known |
 | `fetch.py`, `readings.py`, `build.py` | Download, read, build. `build.py` states each source and rule |
@@ -52,6 +52,13 @@ Members of the Nifty 500 with a price that month end, and how many have a count 
 
 A backtest that filters on market cap before 2008 leaves out members only because their count is missing, and those are
 mostly companies that later merged or were delisted: a survivorship bias. Use it from 2008, or fill the gaps first.
+
+From 2010 to December 2026 every member of the Nifty 500 and the Total Market has a count in every month it has a
+price (117,798 company-months). In 1,440 of them (1.2%) the date of a large change is not known and `market_cap.py`
+leaves the cap empty; most are state banks that sold shares to the government more than once in a year.
+
+BSE keeps annual reports of 2010 to 2015 at `bseindia.com/bseplus/AnnualReport/CODE/CODEmmyy.pdf`, delisted companies
+included. They give the year-end count and often the day of an allotment (`dated_report`). None was found before 2010.
 
 ## Not checked, not held
 
