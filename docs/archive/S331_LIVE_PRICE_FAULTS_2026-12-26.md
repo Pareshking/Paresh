@@ -47,7 +47,7 @@ from the last close before the ex-date ([each case](../../nse_index_rebuild/lock
 | Up (10) | **3**: Tata Communications 2019, Suven 2020, Raymond 2025 | -15% / +10% |
 
 Suggested: down only. It changes 137 stock-days and no strategy figure by more than 0.1. An earlier version of this page took both out and gave Edelweiss as the reason ("about +14%"): wrong, its holder had +23%, and leaving the run in is the nearer of the two.
-The ratios before 2023 are from memory, not looked up; those of India Glycols, Allcargo, Triveni and Veranda were read as search text.
+Every one of the 23 ratios has its source in the case file, read as search text, not on the page. Weaker than the rest: Mandhana and Anant Raj (the scheme's announcement, not the allotment) and Nuvama (from the number of shares issued, about 1 for 90). The one case left out, Alembic of August 2019, has no new listing to value.
 
 **The Saturday build's limits.** Agreement with eod2 within 2% falls from 87.8% to 86.9% of days. The cause is the 49 corrections, not the locked days (the figure is the same with them in or out): those sources miss the same actions, so their level before each one now differs from ours.
 Breaks where ours moved: eod2 2 to 8, MarketLens 3 to 15, TejHQ 216 to 222, Yahoo 176 to 173. The new ones, each a correction with its source: Arvind Fashions 2020, FEL 2008, Gujarat NRE Coke 2010, Kwality 2010, SeQuent/Viyash 2018, Star Ferro 2015, Strides 2018, Thomas Cook 2008,

@@ -1,25 +1,25 @@
-share,ex,side,days,valued_on,new_value,holder,without,with_rule,nearer
-ALEMBICLTD,2011-04-11,down,4.0,2011-09-20,45.6,-0.068,-0.197,-0.017,with
-ORIENTPPR,2013-03-07,down,12.0,2013-07-12,57.0,-0.118,-0.509,0.036,with
-GREENPLY,2014-11-26,down,3.0,2015-03-02,486.2,0.285,-0.01,0.155,with
-MANDHANA,2016-09-22,down,6.0,2016-12-14,149.4,0.509,-0.189,0.097,with
-IIFL,2019-05-30,down,4.0,2019-09-20,213.7,-0.21,-0.417,-0.285,with
-GREENPLY,2019-07-12,down,4.0,2019-10-23,40.4,0.161,-0.022,0.2,with
-GFLLIMITED,2019-08-06,down,13.0,2019-10-16,714.0,-0.106,-0.23,0.758,without
-HSIL,2019-08-19,down,4.0,2019-12-26,161.5,-0.125,-0.287,-0.127,with
-ALEMBICLTD,2019-08-26,not valued,,,,,,,
-TATACOMM,2019-09-17,up,6.0,2020-10-22,92.2,1.383,2.324,1.48,with
-SUVEN,2020-01-21,up,11.0,2020-03-09,337.0,0.27,1.862,0.542,with
-ANANTRAJ,2020-10-06,up,2.0,2020-12-18,22.0,0.297,0.226,0.114,without
-GFLLIMITED,2021-03-26,down,2.0,2021-06-11,19.9,-0.113,-0.057,0.044,without
-YAARI,2022-09-01,down,3.0,2022-12-27,14.8,-0.375,-0.573,-0.503,with
-EDELWEISS,2023-06-02,up,7.0,2023-09-26,29.4,0.229,0.426,0.018,without
-RAYMOND,2024-07-11,up,3.0,2024-09-05,2295.2,0.368,0.011,-0.127,without
-KESORAMIND,2025-03-10,down,3.0,2025-03-13,201.0,0.022,-0.144,-0.0,with
-QUESS,2025-04-15,up,2.0,2025-06-11,317.3,0.047,0.06,-0.038,without
-RAYMOND,2025-05-14,up,4.0,2025-07-01,969.2,0.103,0.373,0.13,with
-SHANKARA,2025-09-24,down,5.0,2026-01-09,812.6,-0.07,-0.553,-0.422,with
-ALLCARGO,2025-11-12,up,5.0,2026-07-03,20.9,-0.136,-0.295,-0.446,without
-TRIVENI,2026-07-22,down,2.0,2026-10-12,228.0,0.016,-0.089,0.009,with
-INDIAGLYCO,2026-09-02,up,5.0,2026-11-04,1005.2,0.182,0.309,0.026,without
-VERANDA,2026-10-06,up,7.0,2026-11-18,208.0,0.113,-0.028,-0.308,without
+share,ex,side,days,valued_on,new_value,holder,without,with_rule,nearer,new_for_held,source
+ALEMBICLTD,2011-04-11,down,4.0,2011-09-20,45.6,-0.068,-0.197,-0.017,with,APLLTD 1:1,https://www.alembiclimited.com/Bifurcation of cost of acquisition.pdf
+ORIENTPPR,2013-03-07,down,12.0,2013-07-12,57.0,-0.118,-0.509,0.036,with,ORIENTCEM 1:1,https://orientcement.com/?p=427 (date); https://www.orientcement.com/wp-content/themes/orient/assets/pdfs/OCL-PUBLICATION-31-3-13_1.pdf
+GREENPLY,2014-11-26,down,3.0,2015-03-02,486.2,0.285,-0.01,0.155,with,GREENLAM 1:1,https://www.business-standard.com/article/markets/greenply-industries-hits-lower-circuit-as-stock-quotes-ex-demerger-114112600130_1.html
+MANDHANA,2016-09-22,down,6.0,2016-12-14,149.4,0.509,-0.189,0.097,with,TMRVL 2:3,https://fashionunited.in/news/business/mandhana-to-demerge-retail-business-into-separate-entity/2014112510926 (announcement of 2014)
+IIFL,2019-05-30,down,4.0,2019-09-20,213.7,-0.21,-0.417,-0.285,with,"IIFLWAM 1:7, IIFLSEC 1:1",https://www.bseindia.com/xml-data/corpfiling/AttachHis/be1f8bff-bbb7-4d94-9983-45674781cfe3.pdf; https://www.business-standard.com/amp/article/markets/iifl-holdings-locked-5-lower-circuit-as-stock-turn-ex-spin-off-119053000494_1.html
+GREENPLY,2019-07-12,down,4.0,2019-10-23,40.4,0.161,-0.022,0.2,with,GREENPANEL 1:1,https://www.greenpanel.com/pdf/Greenpanel-Final-IM.pdf
+GFLLIMITED,2019-08-06,down,13.0,2019-10-16,714.0,-0.106,-0.23,0.758,without,FLUOROCHEM 1:1,https://gfl.co.in/upload/pages/ea35afd3ef1bdc616c946e89166ca30d.pdf
+HSIL,2019-08-19,down,4.0,2019-12-26,161.5,-0.125,-0.287,-0.127,with,SHIL 1:1,https://trendlyne.com/posts/2020007/hsil-ltd-500187-allotment-of-shares-by-somany-home-innovation-limited-to-the-shareholder-of-the-company-in-the-ratio-of-1-1
+ALEMBICLTD,2019-08-26,not valued,,,,,,,,,
+TATACOMM,2019-09-17,up,6.0,2020-10-22,92.2,1.383,2.324,1.48,with,HEMIPROP 1:1,https://nsearchives.nseindia.com/corporate/listcontract3_04092019163431_TATACOMM_394.pdf
+SUVEN,2020-01-21,up,11.0,2020-03-09,337.0,0.27,1.862,0.542,with,SUVENPHAR 1:1,https://bseindia.com/xml-data/corpfiling/AttachHis/6a4b4691-3a99-4c5e-a468-80e5e830e56b.pdf
+ANANTRAJ,2020-10-06,up,2.0,2020-12-18,22.0,0.297,0.226,0.114,without,TARC 1:1,https://bseindia.com/xml-data/corpfiling/CorpAttachment/2018/8/710ccf26-d8eb-4b88-808a-ab7dc397b8b1.pdf (scheme of 2018)
+GFLLIMITED,2021-03-26,down,2.0,2021-06-11,19.9,-0.113,-0.057,0.044,without,IWEL 1:10,https://www.business-standard.com/amp/article/news-cm/gfl-fixes-record-date-for-scheme-of-arrangement-121031701032_1.html
+YAARI,2022-09-01,down,3.0,2022-12-27,14.8,-0.375,-0.573,-0.503,with,IEL 1:1,https://uk.marketscreener.com/quote/stock/INDIABULLS-ENTERPRISES-LI-148621812/news/Yaari-Digital-Integrated-Services-Limited-agreed-to-Spin-Off-Indiabulls-Enterprises-Limited-42719285/
+EDELWEISS,2023-06-02,up,7.0,2023-09-26,29.0,0.224,0.426,0.018,without,"NUVAMA about 1:90 (10,528,746 shares for all holders)",https://uk.marketscreener.com/quote/stock/EDELWEISS-FINANCIAL-SERVI-9059897/news/Edelweiss-Financial-Services-Limited-agreed-to-Spin-Off-Nuvama-Wealth-Management-43096517/
+RAYMOND,2024-07-11,up,3.0,2024-09-05,2295.2,0.368,0.011,-0.127,without,RAYMONDLSL 4:5,https://www.business-standard.com/markets/news/raymond-stock-trades-ex-lifestyle-biz-gains-4-from-discovered-price-124071100328_1.html
+KESORAMIND,2025-03-10,down,3.0,2025-03-13,201.0,0.022,-0.144,-0.0,with,ULTRACEMCO 1:52,https://nsearchives.nseindia.com/corporate/KESORAMIND_25022025165121_Outcome250225.pdf
+QUESS,2025-04-15,up,2.0,2025-06-11,317.3,0.047,0.06,-0.038,without,"DIGITIDE 1:1, BLUSPRING 1:1",https://nsearchives.nseindia.com/corporate/QUESS_01042025212502_Press_Release_Final.pdf
+RAYMOND,2025-05-14,up,4.0,2025-07-01,969.2,0.103,0.373,0.13,with,RAYMONDREL 1:1,https://www.angelone.in/news/market-updates/raymond-shares-in-focus-ahead-of-1-1-realty-demerger-check-record-date-to-qualify
+SHANKARA,2025-09-24,down,5.0,2026-01-09,812.6,-0.07,-0.553,-0.422,with,BUILDPRO 1:1,https://nsearchives.nseindia.com/corporate/SHANKARA_12092025123741_Filing.pdf
+ALLCARGO,2025-11-12,up,5.0,2026-07-03,20.9,-0.136,-0.295,-0.446,without,AGL 1:1,https://www.logisticsinsider.in/allcargo-logistics-completes-demerger-of-international-supply-chain-business-into-allcargo-global/
+TRIVENI,2026-07-22,down,2.0,2026-10-12,228.0,0.016,-0.089,0.009,with,TRIVENIPT 1:3,https://www.sahi.com/news/triveni-engineering-sets-july-22-record-date-for-1-3-power-transmission-demerger-3194-PE1_COR
+INDIAGLYCO,2026-09-02,up,5.0,2026-11-04,1005.2,0.182,0.309,0.026,without,"IGLSPIRITS 1:1, ENNATURE 1:3",https://www.sahi.com/news/india-glycols-splits-into-three-different-companies-effective-september-1-2026-494-PE1_CORP
+VERANDA,2026-10-06,up,7.0,2026-11-18,208.0,0.113,-0.028,-0.308,without,JKSHAH 1:1,https://www.kotakneo.com/news/stocks/veranda-learning-sets-6-october-record-date-for-commerce-demerger/
