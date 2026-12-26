@@ -57,12 +57,11 @@ def test_a_row_that_does_not_fit_is_refused(b):
         b.timeline([*rows, ("2005-01-05", "OUT", "Never A Member Ltd.")])
 
 
-def test_every_fall_from_2000_is_settled_and_says_by_what():
+def test_every_fall_is_settled_and_says_by_what():
     with open(PRE / "falls_to_explain.csv", encoding="utf-8", newline="") as f:
         rows = list(csv.DictReader(f))
-    assert {r["status"] for r in rows} == {"action", "real", "within_limit", "wrong_line", "thin_print", "open"}
-    assert all(r["source"] for r in rows if r["status"] != "open")
-    assert not [r for r in rows if r["status"] == "open" and r["date"] >= "2000"]
+    assert {r["status"] for r in rows} == {"action", "real", "within_limit", "wrong_line", "thin_print"}
+    assert all(r["source"] for r in rows)
     assert all(r["action"] for r in rows if r["status"] == "action")
     # A fall inside the 25% daily limit needs no action; one beyond it does.
     assert all(float(r["move"]) >= 0.745 and r["date"] < "2002" for r in rows if r["status"] == "within_limit")

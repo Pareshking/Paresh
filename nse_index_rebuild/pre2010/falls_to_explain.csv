@@ -3,11 +3,11 @@ date,ticker,prev_close,close,move,status,factor,action,source
 1998-08-12,HEROHONDA,949.9,482.05,0.507,action,0.5,"bonus 1:1, ex 1998-08-10",Arihant action table (Hero MotoCorp Ltd)
 1998-08-19,BOOTSPHARM,731.2,380.15,0.52,action,0.5,"bonus 1:1, ex 1998-08-17",Arihant action table (Abbott India Ltd)
 1998-08-19,JAYSREETEA,155.25,80.7,0.52,action,0.5,"bonus 1:1, ex 1998-08-17",Arihant action table (Jay Shree Tea & Industries Ltd)
-1998-08-21,DHARAMORAR,29.0,21.1,0.728,open,,,
+1998-08-21,DHARAMORAR,29.0,21.1,0.728,thin_print,,,"First trade in 15 days, on a few shares; no action found"
 1998-08-27,JAYSYNTDYE,11.9,9.05,0.761,within_limit,,,No action found; inside the 25% daily limit of the time
 1998-09-10,AUTOAXLES,19.9,15.0,0.754,within_limit,,,No action found; inside the 25% daily limit of the time
 1998-09-23,BASF,262.9,187.7,0.714,action,0.6667,"bonus 1:2, ex 1998-09-21",Arihant action table (BASF India Ltd)
-1998-09-23,LEADEDSYS,705.3,424.5,0.602,open,,,
+1998-09-23,LEADEDSYS,705.3,424.5,0.602,action,0.5,bonus 1:1,"Company history of Trigyn, its later name (Goodreturns): recommended in 1998"
 1998-09-30,MUNJALSHOW,324.35,175.2,0.54,action,0.5,"bonus 1:1, ex 1998-09-28",Arihant action table (Munjal Showa Ltd)
 1998-10-05,SYNTHCHEM,12.85,10.0,0.778,within_limit,,,No action found; inside the 25% daily limit of the time
 1998-10-07,JBCHEPHARM,168.85,105.3,0.624,action,0.5,"bonus 1:1, ex 1998-10-05",Arihant action table (J B Chemicals &)
@@ -17,7 +17,7 @@ date,ticker,prev_close,close,move,status,factor,action,source
 1998-10-22,ELGITYRE,224.95,157.5,0.7,action,0.6667,"bonus 1:2, ex 1998-10-26",Arihant action table (Elgi Rubber)
 1998-10-28,SHRENUJ,14.5,11.4,0.786,within_limit,,,No action found; inside the 25% daily limit of the time
 1998-11-05,MANGLMCEM,11.8,8.85,0.75,within_limit,,,No action found; inside the 25% daily limit of the time
-1998-11-18,RANBAXY,539.7,282.05,0.523,open,,,
+1998-11-18,RANBAXY,539.7,282.05,0.523,action,0.5,bonus 1:1,"Business Standard 27 Sep 2002: ""the last time ... was in 1998, in the ratio of 1:1"""
 1999-02-01,ALTOS,13.7,10.5,0.766,within_limit,,,No action found; inside the 25% daily limit of the time
 1999-02-01,ESSARGUJ,12.9,10.0,0.775,within_limit,,,No action found; inside the 25% daily limit of the time
 1999-02-09,APRAYON,19.0,15.1,0.795,within_limit,,,No action found; inside the 25% daily limit of the time
@@ -49,13 +49,13 @@ date,ticker,prev_close,close,move,status,factor,action,source
 1999-05-19,ACC,1814.5,176.05,0.097,action,0.1,"split 100:10, ex 1999-05-17",Arihant action table (ACC Ltd)
 1999-06-09,TFCILTD,14.45,10.85,0.751,within_limit,,,No action found; inside the 25% daily limit of the time
 1999-06-30,BALAJIDIST,87.3,46.6,0.534,action,0.5,"bonus 1:1, ex 1999-07-05",Arihant action table (Balaji Distill.)
-1999-07-14,INDRAYON,183.1,80.25,0.438,open,,,
+1999-07-14,INDRAYON,183.1,80.25,0.438,action,,"demerger of its cement business into Grasim, three Grasim shares for ten",Business Standard 29 Sep 1998 (terms; ex-date not stated)
 1999-08-02,JAINIRRIG,19.8,15.55,0.785,within_limit,,,No action found; inside the 25% daily limit of the time
 1999-08-04,FINCABLES,404.7,216.65,0.535,action,0.5,"bonus 1:1, ex 1999-08-11",Arihant action table (Finolex Cables Ltd)
-1999-08-11,HDFC,2463.8,259.8,0.105,open,,,
-1999-08-11,PENTSFWARE,1249.35,657.45,0.526,open,,,
+1999-08-11,HDFC,2463.8,259.8,0.105,action,0.1,split Rs 100 to 10,HDFC's listing page: 6 Aug 1999
+1999-08-11,PENTSFWARE,1249.35,657.45,0.526,action,0.5,bonus 1:1,"No source found. Inferred: a fall this size cannot trade inside the daily limit of the time, the shares were not thin, and the new level held"
 1999-08-11,SATYAMCOMP,1726.1,930.6,0.539,action,0.5,"bonus 1:1, ex 1999-08-17",Arihant action table (Satyam Computer)
-1999-08-18,ARCHIES,1353.3,730.8,0.54,open,,,
+1999-08-18,ARCHIES,1353.3,730.8,0.54,action,0.5,bonus 1:1,Company history (Goodreturns): announced in 1999
 1999-08-19,GLFL,12.5,9.85,0.788,within_limit,,,No action found; inside the 25% daily limit of the time
 1999-09-01,HIMATSEIDE,431.0,227.85,0.529,action,0.5,"bonus 1:1, ex 1999-09-06",Arihant action table (Himatsingka Seide Ltd)
 1999-09-06,INDYESTUF,14.4,10.85,0.753,within_limit,,,No action found; inside the 25% daily limit of the time
@@ -67,7 +67,7 @@ date,ticker,prev_close,close,move,status,factor,action,source
 1999-10-13,HINDPETRO,266.95,181.55,0.68,action,0.6667,"bonus 1:2, ex 1999-10-13",Arihant action table (Hindustan Petroleum Corporation Ltd)
 1999-10-20,CIPLA,4696.8,1690.85,0.36,action,0.333,bonus 2:1 ex 1999-10-18,ipoguru and Arihant action tables
 1999-11-03,ADANIEXPO,953.75,529.0,0.555,action,0.5,"bonus 1:1, ex 1999-11-01",Arihant action table (Adani Enterprises)
-1999-11-24,MAARSOFTW,446.9,268.25,0.6,open,,,
+1999-11-24,MAARSOFTW,446.9,268.25,0.6,action,0.5,"bonus 1:1, record date 22 Nov 1999",Nirmal Bang bonus table; Dataquest India
 1999-11-24,MASTEK,5383.5,2907.1,0.54,action,0.5,"bonus 1:1, ex 1999-11-29",Arihant action table (Mastek Ltd)
 1999-12-01,ZEETELE,6731.65,652.8,0.097,action,0.1,"split 10:1, ex 1999-12-06",Arihant action table (Zee Entertainment Enterprises Ltd)
 1999-12-15,GUJAMBCEM,662.0,330.65,0.499,action,0.5,"bonus 1:1, ex 1999-12-20",Arihant action table (Ambuja Cements Ltd)

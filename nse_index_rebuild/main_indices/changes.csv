@@ -30,7 +30,7 @@ nifty_50,1996-09-17,IN,Indian Hotels Co. Ltd.,INDHOTEL
 nifty_50,1996-09-17,IN,Indian Petrochemicals Corporation Ltd.,IPCL
 nifty_50,1996-09-17,IN,Indo Gulf Corporation Ltd.,INDOGULF
 nifty_50,1996-09-17,IN,Kochi Refineries Ltd.,COCHINREFN
-nifty_50,1996-09-17,IN,Larsen & Toubro Ltd.,LT
+nifty_50,1996-09-17,IN,Larsen & Toubro Ltd.,L&T
 nifty_50,1996-09-17,IN,Mangalore Refinery & Petrochemicals Ltd.,MRPL
 nifty_50,1996-09-17,IN,Nagarjuna Fertilizers & Chemicals Ltd.,NAGARFERT
 nifty_50,1996-09-17,IN,Oriental Bank of Commerce,ORIENTBANK
@@ -39,7 +39,7 @@ nifty_50,1996-09-17,IN,Ranbaxy Laboratories Ltd.,RANBAXY
 nifty_50,1996-09-17,IN,Reliance Capital Ltd.,RELCAPITAL
 nifty_50,1996-09-17,IN,Reliance Industries Ltd.,RELIANCE
 nifty_50,1996-09-17,IN,Reliance Infrastructure Ltd.,BSES REL RELINFRA
-nifty_50,1996-09-17,IN,Reliance Petroleum Ltd.,RPL
+nifty_50,1996-09-17,IN,Reliance Petroleum Ltd.,RELPETRO
 nifty_50,1996-09-17,IN,SCICI Ltd.,SCICI
 nifty_50,1996-09-17,IN,State Bank of India,SBIN
 nifty_50,1996-09-17,IN,TVS Suzuki Ltd.,TVS-SUZUKI TVSMOTOR TVSSUZUKI
@@ -80,7 +80,7 @@ nifty_50,1998-10-07,IN,Bank of India,BANKINDIA
 nifty_50,1998-10-07,IN,Cipla Ltd.,CIPLA
 nifty_50,1998-10-07,IN,Hero MotoCorp Ltd.,HEROHONDA
 nifty_50,1998-10-07,IN,Infosys Ltd.,INFOSYSTCH
-nifty_50,1998-10-07,IN,NIIT Ltd.,NIITLTD
+nifty_50,1998-10-07,IN,NIIT Ltd.,NIIT
 nifty_50,1998-10-07,IN,Procter & Gamble Hygiene & Health Care Ltd.,P&G PGHH
 nifty_50,1998-10-07,IN,GlaxoSmithkline Consumer Healthcare Ltd.,SMITKLBECH GSKCONS
 nifty_50,1999-05-26,OUT,Arvind Ltd.,ARVINDMILL ARVIND
@@ -109,7 +109,7 @@ nifty_50,2002-01-25,OUT,Reckitt Benckiser (India) Ltd,RECKCOLMAN
 nifty_50,2002-01-25,IN,ICICI Bank Ltd.,ICICIBANK
 nifty_50,2002-05-31,OUT,ICICI Ltd.,ICICI
 nifty_50,2002-05-31,IN,Tata Communications Ltd.,VSNL TATACOMM
-nifty_50,2002-10-10,OUT,Reliance Petroleum Ltd.,RPL
+nifty_50,2002-10-10,OUT,Reliance Petroleum Ltd.,RELPETRO
 nifty_50,2002-10-10,IN,Shipping Corporation of India Ltd.,SCI
 nifty_50,2002-10-28,OUT,Procter & Gamble Hygiene & Health Care Ltd.,P&G PGHH
 nifty_50,2002-10-28,OUT,Asian Paints Ltd.,ASIANPAINT
@@ -122,12 +122,12 @@ nifty_50,2003-05-02,IN,National Aluminium Co. Ltd.,NATIONALUM
 nifty_50,2003-08-04,OUT,Nestle India Ltd.,NESTLE
 nifty_50,2003-08-04,IN,Steel Authority of India Ltd.,SAIL
 nifty_50,2004-03-01,OUT,GlaxoSmithkline Consumer Healthcare Ltd.,SMITKLBECH GSKCONS
-nifty_50,2004-03-01,OUT,NIIT Ltd.,NIITLTD
+nifty_50,2004-03-01,OUT,NIIT Ltd.,NIIT
 nifty_50,2004-03-01,IN,Bharti Airtel Ltd.,BHARTI BHARTIARTL
 nifty_50,2004-03-01,IN,Maruti Suzuki India Ltd.,MARUTI
 nifty_50,2004-04-12,OUT,Digital Globalsoft Ltd.,DIGITALEQP
 nifty_50,2004-04-12,IN,Oil & Natural Gas Corporation Ltd.,ONGC
-nifty_50,2004-05-24,OUT,Larsen & Toubro Ltd.,LT
+nifty_50,2004-05-24,OUT,Larsen & Toubro Ltd.,L&T
 nifty_50,2004-05-24,IN,Punjab National Bank,PNB
 nifty_50,2004-12-10,OUT,Britannia Industries Ltd.,BRITANNIA
 nifty_50,2004-12-10,IN,Larsen & Toubro Ltd.,LT
@@ -172,7 +172,7 @@ nifty_50,2009-10-22,IN,IDFC Ltd.,IDFC
 nifty_next_50,2000-01-11,IN,Abbott India Ltd.,BOOTSPHARM
 nifty_next_50,2000-01-11,IN,Akzo Nobel India Ltd.,ICI
 nifty_next_50,2000-01-11,IN,Apollo Tyres Ltd.,APOLLOTYRE
-nifty_next_50,2000-01-11,IN,Aptech Ltd.,APTECHT
+nifty_next_50,2000-01-11,IN,Aptech Ltd.,APTECH
 nifty_next_50,2000-01-11,IN,Ashok Leyland Ltd.,ASHOKLEY
 nifty_next_50,2000-01-11,IN,Asian Hotels Ltd. - Hotels,ASIANHOTEL
 nifty_next_50,2000-01-11,IN,Bank of Baroda,BANKBARODA
@@ -212,14 +212,14 @@ nifty_next_50,2000-01-11,IN,Smithkline Beecham Pharmaceuticals (I) Ltd.-Merged,S
 nifty_next_50,2000-01-11,IN,Sterlite Industries (India) Ltd,STER STERLITE STERLITIND
 nifty_next_50,2000-01-11,IN,Sun Pharmaceutical Industries Ltd.,SUNPHARMA
 nifty_next_50,2000-01-11,IN,Tata Infotech Ltd.-Merged,TATAUNISYS
-nifty_next_50,2000-01-11,IN,The Ramco Cements Ltd.,MADRASCEM
+nifty_next_50,2000-01-11,IN,The Ramco Cements Ltd.,MADRASCEM RAMCOCEM
 nifty_next_50,2000-01-11,IN,Thomas Cook (India) Ltd.,THOMASCOOK
 nifty_next_50,2000-01-11,IN,Titan Industries Ltd.,TITAN
 nifty_next_50,2000-01-11,IN,United Phosphorous Ltd. -Sus,UNITEDPHOS
 nifty_next_50,2000-01-11,IN,Wartsila India Ltd.,WARTDEISEL WARTSILA
-nifty_next_50,2000-01-11,IN,Wockhardt Ltd.,WOCKPHARMA
+nifty_next_50,2000-01-11,IN,Wockhardt Ltd.,WOCKHARDT
 nifty_next_50,2000-01-11,IN,Zee Entertainment Enterprises Ltd.,ZEETELE ZEEL
-nifty_next_50,2000-01-12,OUT,Wockhardt Ltd.,WOCKPHARMA
+nifty_next_50,2000-01-12,OUT,Wockhardt Ltd.,WOCKHARDT
 nifty_next_50,2000-01-12,IN,HCL Infosystems Ltd.,HCL-HP HCL-INSYS
 nifty_next_50,2000-05-24,OUT,Zee Entertainment Enterprises Ltd.,ZEETELE ZEEL
 nifty_next_50,2000-05-24,OUT,HCL Infosystems Ltd.,HCL-HP HCL-INSYS
@@ -243,7 +243,7 @@ nifty_next_50,2002-01-17,IN,GTL Ltd.,GLOBALTELE GTL
 nifty_next_50,2002-01-17,IN,Morepen Laboratories Ltd.,MOREPENLAB
 nifty_next_50,2002-01-25,OUT,ICICI Bank Ltd.,ICICIBANK
 nifty_next_50,2002-01-25,IN,Tata Communications Ltd.,VSNL TATACOMM
-nifty_next_50,2002-01-29,OUT,Aptech Ltd.,APTECHT
+nifty_next_50,2002-01-29,OUT,Aptech Ltd.,APTECH
 nifty_next_50,2002-01-29,IN,Moser Baer India Ltd.,MOSERBAER
 nifty_next_50,2002-05-31,OUT,Tata Communications Ltd.,VSNL TATACOMM
 nifty_next_50,2002-05-31,IN,Polaris Software Lab Ltd.,POLARIS
@@ -279,7 +279,7 @@ nifty_next_50,2003-04-07,OUT,Silverline Technologies Ltd. -Sus,SILVERLINE
 nifty_next_50,2003-04-07,IN,TVS Motor Company Ltd.,TVS-SUZUKI TVSMOTOR
 nifty_next_50,2003-05-02,OUT,Gillette India Ltd.,INDSHAVING GILLETTE
 nifty_next_50,2003-05-02,OUT,German Remedies Ltd.,GERMANREM
-nifty_next_50,2003-05-02,OUT,The Ramco Cements Ltd.,MADRASCEM
+nifty_next_50,2003-05-02,OUT,The Ramco Cements Ltd.,MADRASCEM RAMCOCEM
 nifty_next_50,2003-05-02,OUT,Orchid Chemicals & Pharmaceuticals Ltd.,ORCHIDCHEM
 nifty_next_50,2003-05-02,IN,MphasiS Ltd.,BFLSOFTWAR MPHASISBFL MPHASIS
 nifty_next_50,2003-05-02,IN,TTML,HUGHESTELE TATATELSER TTML
@@ -435,7 +435,7 @@ nifty_midcap_100,2005-07-18,IN,Gujarat NRE Coke Ltd.,GUJNRECOKE
 nifty_midcap_100,2005-07-18,IN,HCL Infosystems Ltd.,HCL-HP HCL-INSYS
 nifty_midcap_100,2005-07-18,IN,HMT Ltd.,HMT
 nifty_midcap_100,2005-07-18,IN,Hexaware Technologies Ltd.,HEXAWARE HEXT
-nifty_midcap_100,2005-07-18,IN,Hinduja Ventures Ltd.,HINDUJATMT HINDUJAVEN NDLVENTURE NXTDIGITAL
+nifty_midcap_100,2005-07-18,IN,Hinduja Ventures Ltd.,HTMT HINDUJATMT HINDUJAVEN NXTDIGITAL NDLVENTURE
 nifty_midcap_100,2005-07-18,IN,Hotel Leelaventure Ltd.,HLVLTD HOTELEELA
 nifty_midcap_100,2005-07-18,IN,IBP Co. Ltd.,IBP
 nifty_midcap_100,2005-07-18,IN,ING Vysya Bank Ltd.,INGVYSYABK VYSYABANK
@@ -462,7 +462,7 @@ nifty_midcap_100,2005-07-18,IN,Micro Inks Ltd.,HINDINKS MICRO
 nifty_midcap_100,2005-07-18,IN,Monsanto India Ltd.,MONSANTO
 nifty_midcap_100,2005-07-18,IN,Moser Baer India Ltd.,MOSERBAER
 nifty_midcap_100,2005-07-18,IN,Motherson Sumi Systems Ltd.,MOTHERSON MOTHERSUMI
-nifty_midcap_100,2005-07-18,IN,MphasiS Ltd.,MPHASIS
+nifty_midcap_100,2005-07-18,IN,MphasiS Ltd.,BFLSOFTWAR MPHASISBFL MPHASIS
 nifty_midcap_100,2005-07-18,IN,Nirma Ltd.,NIRMA
 nifty_midcap_100,2005-07-18,IN,Pantaloon Retail (India) Ltd.,FEL FRL PANTALOONR
 nifty_midcap_100,2005-07-18,IN,Petronet LNG Ltd.,PETRONET
@@ -481,7 +481,7 @@ nifty_midcap_100,2005-07-18,IN,Sundaram Clayton Ltd.,SUNCLAY SUNCLAYLTD SUNCLAYT
 nifty_midcap_100,2005-07-18,IN,Sundram Fasteners Ltd.,SUNDRMFAST
 nifty_midcap_100,2005-07-18,IN,Syndicate Bank,SYNDIBANK
 nifty_midcap_100,2005-07-18,IN,TVS Motor Company Ltd.,TVS-SUZUKI TVSMOTOR
-nifty_midcap_100,2005-07-18,IN,The Ramco Cements Ltd.,RAMCOCEM
+nifty_midcap_100,2005-07-18,IN,The Ramco Cements Ltd.,MADRASCEM RAMCOCEM
 nifty_midcap_100,2005-07-18,IN,Thermax Ltd.,THERMAX
 nifty_midcap_100,2005-07-18,IN,UCO Bank,UCOBANK
 nifty_midcap_100,2005-07-18,IN,UPL Ltd.,UNIPHOS UNITEDPHOS UPL
@@ -503,7 +503,7 @@ nifty_midcap_100,2006-09-22,OUT,Kochi Refineries Ltd.,COCHINREFN
 nifty_midcap_100,2006-09-22,IN,Corporation Bank,CORPBANK
 nifty_midcap_100,2006-11-08,OUT,Great Eastern Shipping Co. Ltd.,GESHIP GESHIPPING
 nifty_midcap_100,2006-11-08,IN,Piramal Healthcare Ltd.,NICOLASPIR PEL PIRAMHELTH PIRHEALTH
-nifty_midcap_100,2007-03-29,OUT,Hinduja Ventures Ltd.,HINDUJATMT HINDUJAVEN NDLVENTURE NXTDIGITAL
+nifty_midcap_100,2007-03-29,OUT,Hinduja Ventures Ltd.,HTMT HINDUJATMT HINDUJAVEN NXTDIGITAL NDLVENTURE
 nifty_midcap_100,2007-03-29,IN,Shipping Corporation of India Ltd.,SCI
 nifty_midcap_100,2007-04-04,OUT,Bongaigaon Refinery & Petrochemicals Ltd.,BONGAIREFN
 nifty_midcap_100,2007-04-04,OUT,IBP Co. Ltd.,IBP
@@ -543,7 +543,7 @@ nifty_midcap_100,2007-09-24,IN,Lanco Infratech Ltd.,LITL
 nifty_midcap_100,2007-09-24,IN,Deccan Chronicle Holdings Ltd.,DCHL
 nifty_midcap_100,2007-09-24,IN,Kirloskar Brothers Ltd.,KBL KIRLOSBROS
 nifty_midcap_100,2007-09-24,IN,Wockhardt Ltd.,WOCKHARDT WOCKPHARMA
-nifty_midcap_100,2007-09-24,IN,Tata Consumer Products Ltd.,TATACONSUM
+nifty_midcap_100,2007-09-24,IN,Tata Consumer Products Ltd.,TATATEA TATAGLOBAL TATACONSUM
 nifty_midcap_100,2007-09-24,IN,Yes Bank Ltd.,YESBANK
 nifty_midcap_100,2007-11-29,OUT,Colgate Palmolive (India) Ltd.,COLGATE COLPAL
 nifty_midcap_100,2007-11-29,IN,Indian Overseas Bank,IOB
@@ -1089,7 +1089,7 @@ nifty_midcap_100,2020-09-25,OUT,Quess Corp Ltd.,QUESS
 nifty_midcap_100,2020-09-25,OUT,IDBI Bank Ltd.,IDBI
 nifty_midcap_100,2020-09-25,OUT,Adani Power Ltd.,ADANIPOWER
 nifty_midcap_100,2020-09-25,OUT,PNB Housing Finance Ltd.,PNBHOUSING
-nifty_midcap_100,2020-09-25,OUT,Tata Consumer Products Ltd.,TATACONSUM
+nifty_midcap_100,2020-09-25,OUT,Tata Consumer Products Ltd.,TATATEA TATAGLOBAL TATACONSUM
 nifty_midcap_100,2020-09-25,OUT,Larsen & Toubro Infotech Ltd.,LTI
 nifty_midcap_100,2020-09-25,OUT,Hexaware Technologies Ltd.,HEXAWARE
 nifty_midcap_100,2020-09-25,OUT,Alkem Laboratories Ltd.,ALKEM
@@ -1183,7 +1183,7 @@ nifty_midcap_100,2022-08-08,OUT,Tata Power Co. Ltd.,TATAPOWER
 nifty_midcap_100,2022-08-08,IN,Delhivery Ltd.,DELHIVERY
 nifty_midcap_100,2022-09-30,OUT,Bharat Electronics Ltd.,BEL
 nifty_midcap_100,2022-09-30,OUT,Glenmark Pharmaceuticals Ltd.,GLENMARK
-nifty_midcap_100,2022-09-30,OUT,MphasiS Ltd.,MPHASIS
+nifty_midcap_100,2022-09-30,OUT,MphasiS Ltd.,BFLSOFTWAR MPHASISBFL MPHASIS
 nifty_midcap_100,2022-09-30,OUT,Alembic Pharmaceuticals Ltd.,APLLTD
 nifty_midcap_100,2022-09-30,OUT,Indian Railway Catering And Tourism Corporation Ltd.,IRCTC
 nifty_midcap_100,2022-09-30,OUT,Adani Total Gas Ltd.,ATGL
@@ -1222,7 +1222,7 @@ nifty_midcap_100,2023-03-31,OUT,Clean Science and Technology Ltd.,CLEAN
 nifty_midcap_100,2023-03-31,IN,Bandhan Bank Ltd.,BANDHANBNK
 nifty_midcap_100,2023-03-31,IN,NMDC Ltd.,NMDC
 nifty_midcap_100,2023-03-31,IN,One 97 Communications Ltd.,PAYTM
-nifty_midcap_100,2023-03-31,IN,MphasiS Ltd.,MPHASIS
+nifty_midcap_100,2023-03-31,IN,MphasiS Ltd.,BFLSOFTWAR MPHASISBFL MPHASIS
 nifty_midcap_100,2023-03-31,IN,Biocon Ltd.,BIOCON
 nifty_midcap_100,2023-03-31,IN,Adani Power Ltd.,ADANIPOWER
 nifty_midcap_100,2023-03-31,IN,Devyani International Ltd.,DEVYANI
@@ -1260,7 +1260,7 @@ nifty_midcap_100,2023-09-29,IN,Mazagoan Dock Shipbuilders Ltd.,MAZDOCK
 nifty_midcap_100,2023-09-29,IN,KPIT Technologies Ltd.,KPITTECH
 nifty_midcap_100,2023-09-29,IN,HDFC Asset Management Company Ltd.,HDFCAMC
 nifty_midcap_100,2024-03-28,OUT,Power Finance Corporation Ltd.,PFC
-nifty_midcap_100,2024-03-28,OUT,The Ramco Cements Ltd.,RAMCOCEM
+nifty_midcap_100,2024-03-28,OUT,The Ramco Cements Ltd.,MADRASCEM RAMCOCEM
 nifty_midcap_100,2024-03-28,OUT,Motherson Sumi Wiring India Ltd.,MSUMI
 nifty_midcap_100,2024-03-28,OUT,Navin Fluorine International Ltd.,NAVINFLUOR
 nifty_midcap_100,2024-03-28,OUT,Coromandel International Ltd.,COROMANDEL
@@ -2522,7 +2522,7 @@ nifty_smallcap_100,2024-09-30,IN,Sterling and Wilson Renewable Energy Ltd.,SWSOL
 nifty_smallcap_100,2024-09-30,IN,Kaynes Technology India Ltd.,KAYNES
 nifty_smallcap_100,2024-09-30,IN,Aster DM Quality Care Ltd.,ASTERDM
 nifty_smallcap_100,2024-09-30,IN,Garden Reach Shipbuilders & Engineers Ltd.,GRSE
-nifty_smallcap_100,2024-09-30,IN,The Ramco Cements Ltd.,RAMCOCEM
+nifty_smallcap_100,2024-09-30,IN,The Ramco Cements Ltd.,MADRASCEM RAMCOCEM
 nifty_smallcap_100,2024-10-10,OUT,IDFC Ltd.,IDFC
 nifty_smallcap_100,2024-10-10,IN,Railtel Corporation of India Ltd.,RAILTEL
 nifty_smallcap_100,2025-03-28,OUT,Raymond Ltd.,RAYMOND
@@ -2672,7 +2672,7 @@ nifty_smallcap_100,2026-09-30,OUT,Aster DM Quality Care Ltd.,ASTERDM
 nifty_smallcap_100,2026-09-30,OUT,JM Financial Ltd.,JMFINANCIL
 nifty_smallcap_100,2026-09-30,OUT,Aditya Birla Real Estate Ltd.,ABREL
 nifty_smallcap_100,2026-09-30,OUT,Zensar Technolgies Ltd.,ZENSARTECH
-nifty_smallcap_100,2026-09-30,OUT,The Ramco Cements Ltd.,RAMCOCEM
+nifty_smallcap_100,2026-09-30,OUT,The Ramco Cements Ltd.,MADRASCEM RAMCOCEM
 nifty_smallcap_100,2026-09-30,OUT,Star Health and Allied Insurance Company Ltd.,STARHEALTH
 nifty_smallcap_100,2026-09-30,OUT,Swan Corp Ltd.,SWANCORP
 nifty_smallcap_100,2026-09-30,OUT,Brainbees Solutions Ltd.,FIRSTCRY
@@ -2824,7 +2824,7 @@ nifty_200,2011-07-19,IN,Maruti Suzuki India Ltd.,MARUTI
 nifty_200,2011-07-19,IN,Max India Ltd.,MAX MAXIND MAXINDIA MFSL
 nifty_200,2011-07-19,IN,McLeod Russel India Ltd.,MCLEODRUS MCLEODRUSS
 nifty_200,2011-07-19,IN,Motherson Sumi Systems Ltd.,MOTHERSUMI
-nifty_200,2011-07-19,IN,MphasiS Ltd.,BFLSOFTWAR MPHASIS MPHASISBFL
+nifty_200,2011-07-19,IN,MphasiS Ltd.,BFLSOFTWAR MPHASISBFL MPHASIS
 nifty_200,2011-07-19,IN,NCC Ltd.,NAGARCONST NCC
 nifty_200,2011-07-19,IN,NHPC Ltd.,NHPC
 nifty_200,2011-07-19,IN,NTPC Ltd.,NTPC
@@ -2875,7 +2875,7 @@ nifty_200,2011-07-19,IN,Syndicate Bank,SYNDIBANK
 nifty_200,2011-07-19,IN,Tata Chemicals Ltd.,TATACHEM
 nifty_200,2011-07-19,IN,Tata Communications Ltd.,TATACOMM VSNL
 nifty_200,2011-07-19,IN,Tata Consultancy Services Ltd.,TCS
-nifty_200,2011-07-19,IN,Tata Consumer Products Ltd.,TATACONSUM
+nifty_200,2011-07-19,IN,Tata Consumer Products Ltd.,TATATEA TATAGLOBAL TATACONSUM
 nifty_200,2011-07-19,IN,Tata Motors Passenger Vehicles Ltd.,TMPV
 nifty_200,2011-07-19,IN,Tata Power Co. Ltd.,TATAPOWER
 nifty_200,2011-07-19,IN,Tata Steel Ltd.,TATASTEEL
@@ -3087,7 +3087,7 @@ nifty_200,2015-03-27,OUT,CMC Ltd.,CMC
 nifty_200,2015-03-27,OUT,Glaxosmithkline Pharmaceuticals Ltd.,GLAXO
 nifty_200,2015-03-27,OUT,Indian Bank,INDIANB
 nifty_200,2015-03-27,OUT,Jaiprakash Power Ventures Ltd.,JPHYDRO JPPOWER
-nifty_200,2015-03-27,OUT,MphasiS Ltd.,BFLSOFTWAR MPHASIS MPHASISBFL
+nifty_200,2015-03-27,OUT,MphasiS Ltd.,BFLSOFTWAR MPHASISBFL MPHASIS
 nifty_200,2015-03-27,OUT,NIIT Technologies Ltd.,COFORGE NIITTECH
 nifty_200,2015-03-27,OUT,The Ramco Cements Ltd.,MADRASCEM RAMCOCEM
 nifty_200,2015-03-27,OUT,Thermax Ltd.,THERMAX
@@ -3181,7 +3181,7 @@ nifty_200,2016-04-01,IN,Inox Wind Ltd.,INOXWIND
 nifty_200,2016-04-01,IN,Jet Airways (India) Ltd.,JETAIRWAYS
 nifty_200,2016-04-01,IN,Jubilant Life Sciences Ltd.#,JUBILANT
 nifty_200,2016-04-01,IN,MMTC Ltd.,MMTC
-nifty_200,2016-04-01,IN,MphasiS Ltd.,MPHASIS
+nifty_200,2016-04-01,IN,MphasiS Ltd.,BFLSOFTWAR MPHASISBFL MPHASIS
 nifty_200,2016-04-01,IN,Muthoot Finance Ltd.,MUTHOOTFIN
 nifty_200,2016-04-01,IN,National Aluminium Co. Ltd.,NATIONALUM
 nifty_200,2016-04-01,IN,NBCC (India) Ltd.,NBCC
@@ -3191,7 +3191,7 @@ nifty_200,2016-04-01,IN,Procter & Gamble Hygiene & Health Care Ltd.,PGHH
 nifty_200,2016-04-01,IN,Syngene International Ltd.,SYNGENE
 nifty_200,2016-04-01,IN,Tata Elxsi Ltd.,TATAELXSI
 nifty_200,2016-04-01,IN,Tata Motors Ltd DVR,TATAMTRDVR
-nifty_200,2016-04-01,IN,The Ramco Cements Ltd.,RAMCOCEM
+nifty_200,2016-04-01,IN,The Ramco Cements Ltd.,MADRASCEM RAMCOCEM
 nifty_200,2016-04-01,IN,Thermax Ltd.,THERMAX
 nifty_200,2016-04-01,IN,Torrent Power Ltd.,TORNTPOWER
 nifty_200,2016-04-01,IN,TTK Prestige Ltd.,TTKPRESTIG
@@ -3497,7 +3497,7 @@ nifty_200,2023-09-29,IN,Lodha Developers Ltd.,LODHA
 nifty_200,2024-03-28,OUT,United Breweries Ltd.,UBL
 nifty_200,2024-03-28,OUT,Gujarat Fluorochemicals Ltd.,FLUOROCHEM
 nifty_200,2024-03-28,OUT,Muthoot Finance Ltd.,MUTHOOTFIN
-nifty_200,2024-03-28,OUT,The Ramco Cements Ltd.,RAMCOCEM
+nifty_200,2024-03-28,OUT,The Ramco Cements Ltd.,MADRASCEM RAMCOCEM
 nifty_200,2024-03-28,OUT,Motherson Sumi Wiring India Ltd.,MSUMI
 nifty_200,2024-03-28,OUT,Procter & Gamble Hygiene & Health Care Ltd.,PGHH
 nifty_200,2024-03-28,OUT,Crompton Greaves Consumer Electricals Ltd.,CROMPTON

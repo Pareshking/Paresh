@@ -67,3 +67,45 @@ def test_nifty_200_is_100_plus_midcap_100_only_from_april_2018():
 def test_mid_and_small_400_is_the_500_less_the_100():
     for day in ("2000-06-30", "2004-06-30", "2008-06-30", "2012-06-29", "2020-12-31"):
         assert 400 <= len(ix.members("nifty_midsmallcap_400", day, reconstruction=True)) <= 405
+
+
+def test_an_old_member_has_the_ticker_it_traded_under_then(lists):
+    """A later ticker has no price on these days: L&T was `L&T` until May 2004, `LT` from June."""
+    for index, day, company, ticker in (
+            ("nifty_50", "2003-06-30", "Larsen & Toubro Ltd.", "L&T"), ("nifty_50", "2005-06-30", "Larsen & Toubro Ltd.", "LT"),
+            ("nifty_50", "2001-06-29", "Reliance Petroleum Ltd.", "RELPETRO"), ("nifty_50", "2008-06-30", "Reliance Petroleum Ltd.", "RPL"),
+            ("nifty_50", "2001-06-29", "NIIT Ltd.", "NIIT"), ("nifty_next_50", "2001-06-29", "Aptech Ltd.", "APTECH"),
+            ("nifty_next_50", "2000-01-11", "Wockhardt Ltd.", "WOCKHARDT")):
+        assert ix.members(index, day)[company] == ticker
+    for company, ticker in (("Tata Consumer Products Ltd.", "TATATEA"), ("The Ramco Cements Ltd.", "MADRASCEM"), ("MphasiS Ltd.", "MPHASISBFL")):
+        assert ticker in lists["nifty_midcap_100"]["2007-09-24"][company].split()
+
+
+def test_the_indices_fit_inside_each_other_since_nse_made_them_so():
+    """NSE's rules nest them from April 2018 (its notice of 21 Feb 2018). Before, some were chosen on their own."""
+    table = ROOT / "data" / "reference" / "nse" / "symbolchange.csv"
+    new = {}
+    with open(table, encoding="latin1", newline="") as f:
+        for r in csv.reader(f):
+            new.setdefault(r[1].strip(), r[2].strip())
+
+    def today(tickers):
+        out = set()
+        for t in tickers:
+            for _ in range(5):
+                out.add(t)
+                t = new.get(t, t)
+        return out
+
+    def outside(index, homes, day):
+        home = today(t for h in homes for t in ix.members(h, day).values())
+        return {n for n, t in ix.members(index, day).items() if not today(t.split()) & home}
+
+    second_line = {"Tata Motors Ltd DVR", "TATAMTRDVR", "HEGRAPHITE"}
+    for day in ("2018-04-02", "2019-09-27", "2021-09-30", "2023-09-29", "2025-09-30", "2026-12-01"):
+        assert not outside("nifty_midcap_100", ["nifty_midcap_150"], day)
+        assert not outside("nifty_smallcap_100", ["nifty_smallcap_250"], day)
+        parts = ["nifty_50", "nifty_next_50", "nifty_midcap_150", "nifty_smallcap_250"]
+        assert outside("nifty_200", parts[:3], day) <= second_line
+        assert outside("nifty_500", parts, day) <= second_line
+        assert not any(outside(p, ["nifty_500"], day) - second_line for p in parts)

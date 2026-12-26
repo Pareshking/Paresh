@@ -1,4 +1,4 @@
-"""S331: the price file of 1999-2009 and the actions taken out of it."""
+"""S331: the price file of August 1997 to 2009 and the actions taken out of it."""
 import csv
 import importlib.util
 from pathlib import Path
@@ -31,8 +31,10 @@ def test_every_action_has_a_known_company_a_size_and_a_source(bp):
     key, seen = bp.chains(), set()
     for a in _rows("actions.csv"):
         assert a["ticker"] in key and a["action"] and a["source"], a
-        # above 1 only when shares were merged into fewer
-        assert 0 < float(a["factor"]) < 1 or "consolidation" in a["action"], a
+        # above 1 only when a holder was left with fewer shares
+        assert 0 < float(a["factor"]) < 1 or "consolidation" in a["action"] or "half of each holding" in a["action"], a
+        assert a["note"] in ("", "price of the day", "inferred"), a
+        assert a["note"] != "inferred" or a["date"] < "2000", a  # from 2000 every size has a source
         event = (a["date"], key[a["ticker"]])
         assert event not in seen, a  # one row a company and day: two would multiply
         seen.add(event)
@@ -67,3 +69,18 @@ def test_satyam_and_era_infra_are_right(bp):
     days = {(a["date"], a["ticker"]): float(a["factor"]) for a in _rows("actions.csv")}
     assert days[("2008-09-17", "ERAINFRA")] == 0.2
     assert not any(t == "SATYAMCOMP" and d >= "2008" for d, t in days)
+
+
+def test_every_member_has_an_industry_and_says_where_it_is_from():
+    rows = _rows("industry.csv")
+    assert {r["name"] for r in _rows("names.csv")} - {r["name"] for r in rows if r["industry"]} == {"TCI Industries Ltd."}
+    for r in rows:
+        assert r["basis"] in ("notice", "later class", "by hand") and bool(r["from"]) == (r["basis"] == "notice"), r
+
+
+def test_an_industry_holds_from_its_date_and_the_first_one_before_it(bp):
+    p = _prices([(d, "EIC", "EQ", 1.0, 1) for d in ("2004-01-01", "2005-04-12", "2006-01-02")]).assign(company="EIC")
+    labels = pd.DataFrame([("Eicher", "2003-01-01", "Automobiles", "Auto"), ("Eicher", "2005-04-12", "Finance", "Financial")],
+                          columns=["name", "from", "industry", "sector"])
+    got = bp.add_industry(p, labels, pd.DataFrame({"name": ["Eicher"], "nse_tickers": ["EIC"]}), {"EIC": "EIC"})
+    assert got["industry"].tolist() == ["Automobiles", "Finance", "Finance"]

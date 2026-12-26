@@ -1,7 +1,7 @@
-"""One long price file of every Nifty 500 member, 1999 to 2009, split- and bonus-adjusted (S331). Research only.
+"""One long price file of every Nifty 500 member, August 1997 to 2009, split- and bonus-adjusted (S331). Research only.
 
     python nse_index_rebuild/pre2010/fetch_prices.py --out data_cache/nse_1994_2009    # NSE's files, about ten minutes
-    python nse_index_rebuild/pre2010/build_prices.py data_cache/nse_1994_2009          # writes data_cache/nse_long_1999_2009.parquet
+    python nse_index_rebuild/pre2010/build_prices.py data_cache/nse_1994_2009          # writes data_cache/nse_long_1997_2009.parquet
 
 One row per company and session. `company` is the last ticker of its chain (names.csv), `symbol` the one it traded under that day.
 Prices: as NSE printed them, and `adj_close` with every action of actions.csv taken out of the days before it, by the rules of
@@ -11,8 +11,12 @@ src/loaders/nse_adjusted.py (a dividend counts from 10% of the price, a demerger
 prices, and EQ often printed a few shares at a stale one.
 
 **`gap_days` is the days since the company's session before.** A share NSE did not deal in for months, or years (Hindustan Zinc: 1,331 days), has
-no return a ranking may use across that gap; a holder did earn it, so the series is not cut. `value` is what traded: over 90% of the large moves of
-2000-2001 are on days under Rs 1 lakh, so a backtest of those years needs a minimum traded value.
+no return a ranking may use across that gap; a holder did earn it, so the series is not cut.
+
+**`market_share` is the share's part of all of NSE's turnover that day, in millionths.** A filter on traded value is the backtest's choice, off unless asked for (user, 26 Dec
+2026), and a rupee amount does not carry across eras: NSE traded Rs 2,662 crore a day in 2001 and Rs 1,22,724 crore in 2026.
+
+**`industry` and `sector`** are NSE's own at the time where a notice names them (industry.csv, `basis`); the first label also serves the days before it.
 
 The run ends with what is still a move of a fifth or more in a day and is not in falls_to_explain.csv: read that list before a backtest.
 """
@@ -28,8 +32,8 @@ import pandas as pd
 
 HERE = Path(__file__).resolve().parent
 TICKER_CHANGES = HERE.parents[1] / "data" / "reference" / "nse" / "symbolchange.csv"  # NSE's own table
-START, END = "1999-01-01", "2009-12-31"
-SERIES = {"EQ", "AE", "BE", "BZ"}  # AE: the dematerialised line of 1999 to June 2001
+START, END = "1997-08-01", "2009-12-31"
+SERIES = {"EQ", "AE", "BE", "BZ"}  # AE: the dematerialised line to June 2001
 COLUMNS = {"SYMBOL": "symbol", "SERIES": "series", "OPEN": "open", "HIGH": "high", "LOW": "low", "CLOSE": "close",
            "TOTTRDQTY": "volume", "TOTTRDVAL": "value"}
 
@@ -87,6 +91,17 @@ def adjust(prices: pd.DataFrame, actions: pd.DataFrame, key: dict[str, str]) -> 
     return prices.assign(adj_close=prices["close"] * prices["factor"])
 
 
+def add_industry(prices: pd.DataFrame, labels: pd.DataFrame, names: pd.DataFrame, key: dict[str, str]) -> pd.DataFrame:
+    """industry and sector: the company's latest label on or before the day, else its first."""
+    company = {n: key[t.split()[0]] for n, t in zip(names["name"], names["nse_tickers"]) if t}
+    lab = labels.assign(company=labels["name"].map(company), date=pd.to_datetime(labels["from"].replace("", "1900-01-01")))
+    lab = lab.dropna(subset=["company"]).sort_values("date").drop_duplicates(["company", "date"])
+    lab.loc[~lab.duplicated("company"), "date"] = pd.Timestamp("1900-01-01")
+    lab = lab.assign(date=lab["date"].astype(prices["date"].dtype))[["company", "date", "industry", "sector"]]
+    out = pd.merge_asof(prices.sort_values("date"), lab.sort_values("date"), on="date", by="company")
+    return out.sort_values(["company", "date"], kind="stable").reset_index(drop=True)
+
+
 def big_moves(prices: pd.DataFrame, limit: float = 0.8) -> pd.DataFrame:
     """Adjusted moves below x0.8 or above x1.25 between two sessions of a company."""
     move = prices["adj_close"] / prices.groupby("company")["adj_close"].shift(1)
@@ -100,7 +115,11 @@ def main(argv: list[str]) -> int:
         rows = pd.concat(ex.map(read_day, days, chunksize=50), ignore_index=True)
     actions = pd.read_csv(HERE / "actions.csv", parse_dates=["date"])
     prices = adjust(busiest_line(rows, key), actions, key)
-    out = raw.parent / "nse_long_1999_2009.parquet"
+    total = rows.groupby("date")["value"].sum()
+    prices["market_share"] = (prices["value"] / prices["date"].map(total) * 1e6).round(2)
+    read = dict(dtype=str, keep_default_na=False)
+    prices = add_industry(prices, pd.read_csv(HERE / "industry.csv", **read), pd.read_csv(HERE / "names.csv", **read), key)
+    out = raw.parent / "nse_long_1997_2009.parquet"
     prices.to_parquet(out, index=False)
     print(f"{len(prices):,} rows, {prices['company'].nunique()} companies, {prices['date'].nunique()} sessions -> {out}")
     known = pd.read_csv(HERE / "falls_to_explain.csv", parse_dates=["date"]).assign(company=lambda d: d["ticker"].map(key))
@@ -108,7 +127,7 @@ def main(argv: list[str]) -> int:
     print("moves of a fifth or more, by year and what falls_to_explain.csv says of them:")
     print(left.assign(fall=left["move"] < 1, status=left["status"].fillna("not in it"), year=left["date"].dt.year)
           .groupby(["fall", "status", "year"]).size().unstack(fill_value=0).to_string())
-    left.to_csv(raw.parent / "nse_long_1999_2009_big_moves.csv", index=False)
+    left.to_csv(raw.parent / "nse_long_1997_2009_big_moves.csv", index=False)
     return 0
 
 
