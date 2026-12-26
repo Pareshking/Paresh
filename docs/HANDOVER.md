@@ -147,7 +147,7 @@ sessions that hold them: **archiving a session loses its tasks**, and this table
 | 4 Jan 11:13 | January: the sector switch; S227's rename (done 6 Dec) held through the new list (lead) | `trig_012ZMSZqoHeHrMubAN82ZnQf` |
 | **5th of every month, 18:47** | Last month frozen in every live and practice record; the monthly jobs; the next signal's morning check set. January: the whole 1-5 Jan freeze read (D1). February: the first month on the new selling rule, and the Budget's tax rates against `after_tax.py`. October: the 29 Oct 2027 fill is a Muhurat-only session, the user decides. December: NSE's 2028 holidays (audit) | `trig_01Az1WEjrQajDAYheJ7hPred` |
 | 6 Jan 11:23 | S198: delete the old `screener_ultra_nano.parquet` asset once the freeze read has passed (owner, 6 Dec: option B); then "skip a fetch already done" | `trig_01JSEfErwJXmYFeiDHUUo2Rg` |
-| 7 Jan 09:40 | Work that waited for the freeze: S209, S319, E6, S188 (h), J6, and the user's open answers asked once (audit) | `trig_01K4cjT1s2XzFYRnn5rkdTcc` |
+| 7 Jan 09:40 | Work that waited for the freeze: S331 (the repository copy), S209, S319, E6, S188 (h), J6, and the user's open answers asked once (audit) | `trig_01K4cjT1s2XzFYRnn5rkdTcc` |
 | 8 Jan 10:13 | S252, S307: how often prices were on time on the outside clock (lead) | `trig_014x5LSTpF3jndKvsR5QccGm` |
 | 11 Jan 09:40 | S330: build it, with the user's yes before the merge (audit) | `trig_01Bi4EbbrLjn7u1V1bzEiqVt` |
 | 15 Jan 10:20 | GitHub minutes, 1-14 January, against the estimate in PENDING_ALL F10 (audit) | `trig_015gj8JofxhqoxVY4vCgtRsX` |
