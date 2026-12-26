@@ -1,6 +1,6 @@
-# Large payouts in the ranking's prices: ready, switched off, for review (S331, 26 Dec 2026)
+# Large payouts in the ranking's prices: approved, live after the freeze (S331, 26 Dec 2026)
 
-User, 26 Dec 2026: "prepare the ranking adjustment too". Built on the branch, **off** (`config.RANKING_TAKES_OUT_PAYOUTS`).
+User, 26 Dec 2026: "prepare the ranking adjustment too". Built on the branch. **Approved the same day** ("With your recommendation"), so on there (`config.RANKING_TAKES_OUT_PAYOUTS`).
 
 **The fault.** The ranking reads Screener's closes. Those carry every split, bonus, rights issue and demerger since October 2025 (each compared with NSE's list), but leave every dividend in. A payout of 10% of the price or more then reads as a fall
 the holder did not have. The Backtest's file takes these out (owner, 3 Oct); the ranking does not. Four in the last 12 months:
@@ -24,6 +24,6 @@ the holder did not have. The Backtest's file takes these out (owner, 3 Oct); the
 
 So no book would have differed, and no frozen month's top 20 moves. It matters for the next case: a held stock paying a special dividend could be sold for a fall that did not happen.
 
-**Recommended: switch it on after the freeze.** Cost: the ranking then differs from Screener's own chart for those stocks. Dividends under 10% stay in, as the owner decided.
+**It goes live after the freeze.** Cost: the ranking then differs from Screener's own chart for those stocks. Dividends under 10% stay in, as the owner decided.
 
 Not checked: Screener's volume; the stock page's chart and the live blend in the Backtest (`nse_prices.blend_screener`), which keep Screener's closes; the parity check with it on; SIYSIL is read only after the nightly sync has rewritten the action file with the new code.

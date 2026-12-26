@@ -142,10 +142,10 @@ def test_a_large_payout_comes_out_of_screeners_closes_once():
     assert take_out_payouts(scr, None)[0] is scr
 
 
-def test_the_ranking_leaves_payouts_in_until_the_owner_has_reviewed_it():
+def test_the_ranking_takes_large_payouts_out():      # user, 26 Dec 2026
     from src.core import config
 
-    assert config.RANKING_TAKES_OUT_PAYOUTS is False
+    assert config.RANKING_TAKES_OUT_PAYOUTS is True
 
 
 def test_a_preference_bonus_reaches_the_ranking_through_nses_fill():

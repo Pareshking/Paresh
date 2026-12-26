@@ -36,7 +36,7 @@ Not live: it waits for the freeze to end. All 35 now land, and **14 more** found
 | 27 corrections with their sources (rights with no price in the list, DVR bonuses, demergers whose price did not fall) | `data/nse_prices/notes.json` |
 | **A guard**: each build names any demerger NSE's file proves and the file has not taken out. It names 24 in the published file and none in the corrected one | `build_nse_long_prices.missed_demergers` |
 
-**Two choices of method** (user, 26 Dec 2026). 2, falls only: "Yes". 1 is **still open**: yes to counting the holder's gain, "not for price adjustments". The gain can enter the file only by scaling the closes before the ex-date, so he is asked whether that is meant; until he says yes the 12 rows do not go live
+**Two choices of method** (user, 26 Dec 2026). 2, falls only: "Yes". 1, the older closes are scaled so the holder's gain shows (Zee Media 2017, +6.6%): "With your recommendation", after it was explained that only the closes before the ex-date change
 1. *Demergers whose price did not fall* (12 of the 14) are priced by the new share's first close, not the ex-date close the owner chose on 13 October: with a rise that day the old rule has nothing to take out (KEC rose 9.7%). It adds 1 to 14 points to one day's return.
 2. *Days locked at the exchange's limit after a demerger* (24 cases): count them as a return, as now, or take them out. **Decided: taken out when the run is down, left in when it is up** (`nse_adjusted.LOCK_SIDES`). Tested against what the holder really had, the old share plus the new one at its first close,
 from the last close before the ex-date ([each case](../../nse_index_rebuild/locked_demergers.csv); 23 could be valued):
@@ -68,7 +68,7 @@ Welspun Corp 2014, Welspun India 2009, Zee Media 2017. The new limits go in the 
 **What it changes** (Nifty 500, 2010 to 1 Dec 2026, after costs and tax): today's rules 16.34 to 16.4% a year, sell later 20.22 to 20.1.
 
 **The live ranking: nothing.** Main's code and the branch's, on the same store (closes to 24 December), give the same price in every cell and the same rank for every stock of the 750, the Nifty 1000 and Nano Cap, at each month-end since August and on 24 December. So no holding and no January buy changes. Only the
-[payout switch](S331_RANKING_PAYOUTS_2026-12-26.md), which is off, moves ranks. **To do on 5 January:** the same comparison on the prices of that day, after the freeze read (18:47 IST).
+[payout switch](S331_RANKING_PAYOUTS_2026-12-26.md), approved the same day, moves ranks. **To do on 5 January:** the same comparison on the prices of that day, after the freeze read (18:47 IST).
 
 **Not checked:** SS and source B (not on this machine); Midcap 150, Smallcap 250, Microcap 250 and Total Market lists before today against an outside copy (the web archive refuses this network); Asian Hotels 2010, where Screener alone steps by 16%; most web quotes were read
 as search text, not on the page. The ranking's side: [payouts](S331_RANKING_PAYOUTS_2026-12-26.md).
