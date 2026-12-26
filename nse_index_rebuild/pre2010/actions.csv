@@ -152,6 +152,7 @@ date,ticker,factor,action,source,note
 2002-05-03,BILT,0.9342,"rights 8:10 at Rs 38, ex 2002-05-06",trendlyne action tables,
 2002-05-15,FDC,0.1,split 10:1 ex 2002-05-14,Trendlyne action table,
 2002-07-15,GESHIPPING,0.8947,"final dividend Rs 4, ex 2002-07-15",Trendlyne dividend table,
+2002-07-17,CIPL,2.0,"capital reduction and consolidation: 1 new share for 2 old, on the first day back as Central India Polyesters","Business Standard 2001-10-17 (terms) and 2002-03-12 (High Court approval), read as search-result text; NSDL list of April 2002 (new name)",
 2002-08-06,DEEPAKFERT,0.8915,"final dividend Rs 2, ex 2002-08-06",Trendlyne dividend table,
 2002-08-14,MARICOIND,0.5,bonus 1:1 ex 2002-08-14,ipoguru action table,
 2002-08-21,INFOTECENT,0.5,bonus 1:1 ex 2002-08-21,Trendlyne action table,

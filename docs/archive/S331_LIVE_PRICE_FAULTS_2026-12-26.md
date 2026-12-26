@@ -25,4 +25,4 @@ F31 (3 Oct) cleared these because Yahoo, eod2, MarketLens and source B agree wit
 **Proposed fix:** price a scheme as a demerger when NSE's file names the new share that way, whatever the size of the fall; read the misspelt texts; the rest as `notes.json` corrections with their sources.
 
 **Not checked:** the 2008-2009 demergers' values beyond the fall of the day; Greenply 2019 and Suven 2020, whose prices ran to the daily limit for days after the split, so the fall of one day misprices them; Arvind Fashions 2020,
-whose rights terms changed after the ex-date; Kesoram's second row of March 2025; most web quotes were read as search text, not on the page.
+whose rights terms changed after the ex-date; Kesoram 2025, also at the limit for days (its two rows are applied once, rightly); most web quotes were read as search text, not on the page.

@@ -111,7 +111,7 @@ Ten trades of about 960 make 8 points a year of today's rules.
 
 Nine missing actions, one wrong date and seven missing tickers were corrected after this test (report, "Each share's whole life"). Every verdict is the same. Sell later against today: 1.9 a year, ahead in 75% of histories (was 74%);
 with stopped shares at their full last price 2.6, 85% (was 84%). Best mix against sell later: -0.2, 43%, and 0.4, 55%, unchanged.
-After seven more actions and two corrected ones the same evening: 1.9, 74%; 2.6, 84%; -0.2, 44%; 0.4, 57%. Same verdicts.
+After seven more actions and two corrected ones the same evening: 1.9, 74%; 2.6, 84%; -0.2, 44%; 0.4, 57%. Same verdicts. With DCL Polyesters joined to its new name: the same figures.
 
 ## Not checked
 

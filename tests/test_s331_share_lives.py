@@ -77,3 +77,10 @@ def test_the_live_faults_each_name_their_source():
         faults = list(csv.DictReader(f))
     assert len(faults) == 35
     assert all(0 < float(r["factor"]) < 1 and r["source"] for r in faults)
+
+
+def test_a_renamed_company_is_one_share():
+    key = build_prices.chains()
+    assert key["DCLPOLY"] == key["CIPL"]
+    life = {r["company"]: r for r in rows("lives.csv")}["CIPL"]
+    assert (life["first_trade"], life["last_trade"], life["problems"]) == ("1997-08-01", "2006-10-04", "")
