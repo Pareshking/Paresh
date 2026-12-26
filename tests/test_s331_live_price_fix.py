@@ -23,6 +23,8 @@ def acts(close, *rows):
 
 @pytest.mark.parametrize("text,kind", [
     ("Sheme Of Arrangement", "scheme"), ("Scheme Of Arrangement", "scheme"), ("Rhgt 35:100@Prem Rs.34.50", "rights"),
+    ("RGHTS 2:7 @PRM RS 3496/-", "rights"), ("RGTS 277:630PRM RS 11.50", "rights"), ("RIGHTS1:11 @PRM RS107.10", "rights"),
+    ("Rght 2:3@Prem Rs.4 Per Sh", "rights"),
     ("Rhts Eq 2:5", "rights"), ("De-Merger", "demerger"), ("Sch Of Agmt- Bonus Deb1:1", "bonus_preference"), ("Annual General Meeting", "other")])
 def test_nses_misspellings_are_read(text, kind):
     assert classify_purpose(text)["kind"] == kind
@@ -94,7 +96,7 @@ def test_every_listed_fault_has_its_fix():
     assert all(r["source"] for r in known)
     notes = json.loads((ROOT / "data" / "nse_prices" / "notes.json").read_text(encoding="utf-8"))["corrections"]
     fixed = {(r["symbol"], r["ex_date"]) for r in known} | {("TATAMOTORS" if c["symbol"] == "TMPV" else c["symbol"], c["before"]) for c in notes}
-    by_rule = {("THOMASCOOK", "2008-12-19"), ("SIYSIL", "2026-08-21")}
+    by_rule = {("THOMASCOOK", "2008-12-19"), ("SIYSIL", "2026-08-21"), ("SMLMAH", "2026-11-20")}
     assert faults - fixed == by_rule
 
 
@@ -118,6 +120,19 @@ def test_a_demerger_the_price_did_not_show_is_named():
     taken = flat.copy()
     taken.loc[taken.index < ex, "OLD"] = 0.9
     assert missed_demergers(prices, actions, taken) == []
+
+
+def test_a_rights_issue_with_no_price_is_named():
+    """INDHOTEL 2014 and TATAINVEST 2008: NSE's words carry no price, so the build must say what it left in."""
+    from scripts.build_nse_long_prices import rights_without_a_price
+
+    days = pd.bdate_range("2024-01-01", periods=20)
+    texts = {"CCD": "9 Ccds For Every 40 Equity Shares", "NONE": "Rights 2:3", "PRICED": "Rights 2:3 @ Premium Rs 10/-", "DONE": "Rhts 1 Zccb/War : 5 Eq",
+             "NCD": "Redemption Of Ncds"}
+    actions = pd.DataFrame([{"symbol": s, "ex_date": days[10], "purpose": t, **classify_purpose(t)} for s, t in texts.items()])
+    factors = pd.DataFrame({s: 1.0 for s in texts}, index=days)
+    factors.loc[factors.index < days[10], "DONE"] = 0.9
+    assert [x.split()[0] for x in rights_without_a_price(actions, factors)] == ["CCD", "NONE"]
 
 
 def _payout_frames(screener_after):

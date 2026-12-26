@@ -466,6 +466,24 @@
    "evidence": "Rights issue whose terms changed after the ex-date: NSE lists 16:47 at Rs 150; holders of the same record date (18 Mar 2020) were in the end offered 62 for 91 at Rs 100. (91 x 243.85 + 62 x 100) / 153 over 243.85; Yahoo and Screener take out the same. https://business-standard.com/article/companies/arvind-fashions-to-garner-nearly-rs-400-cr-through-a-rights-issue-120062100863_1.html (S331)"
   },
   {
+   "symbol": "INDHOTEL",
+   "before": "2014-07-18",
+   "factor": 0.9172,
+   "evidence": "Rights issue of 9 compulsorily convertible debentures (Rs 55, no interest, each one share after 18 months) for every 40 shares, record date 21 Jul 2014. NSE lists \"9 Ccds For Every 40 Equity Shares\", without the word rights or a price. (40 x 100.15 + 9 x 55) / 49 over 100.15; NSE's close fell x0.934. https://business-standard.com/article/news-cm/indian-hotels-co-finalises-rights-issue-of-compulsorily-convertible-debentures-114071000207_1.html (S331)"
+  },
+  {
+   "symbol": "SINTEX",
+   "before": "2016-08-08",
+   "factor": 0.9827,
+   "evidence": "Rights 26:151 at Rs 65, ex 8 Aug 2016; NSE lists \"Right 26:151\" with no price. (151 x 73.70 + 26 x 65) / 177 over 73.70. https://www.business-standard.com/article/news-cm/sintex-inds-drops-after-allotment-of-shares-on-rights-basis-116092700272_1.html (S331)"
+  },
+  {
+   "symbol": "TATAINVEST",
+   "before": "2008-09-10",
+   "factor": 0.9016,
+   "evidence": "Rights of one Rs 650 zero-coupon bond for every 5 shares, ex 10 Sep 2008; each bond becomes two shares (Rs 300 in October 2008, Rs 350 in October 2009). NSE lists \"Rhts 1 Zccb/War : 5 Eq\" with no price. (5 x 495.60 + 650) / 7 over 495.60; its warrant is not valued; the close fell x0.871. https://domain-b.com/companies/companies_t/tata_group/20080517_tata.html (S331)"
+  },
+  {
    "symbol": "WELCORP",
    "before": "2014-02-18",
    "factor": 0.9377,

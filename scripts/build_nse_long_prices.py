@@ -37,6 +37,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from datetime import date, timedelta
 from pathlib import Path
@@ -143,6 +144,29 @@ def missed_demergers(prices: pd.DataFrame, actions: pd.DataFrame, factor_days: p
         a, b = f[f.index < r.ex], f[f.index >= r.ex]
         if len(new) and len(a) and len(b) and abs(float(a.iloc[-1] / b.iloc[0]) - 1) < 0.002:
             out.append(f"{r.symbol} {after.index[0].date()}: {', '.join(new['symbol'])} listed on {new['date'].iloc[0].date()}")
+    return sorted(set(out))
+
+
+_CONVERTIBLE_RIGHTS = re.compile(r"\d+\s*(?:CCDS?|CCPS|FCDS?|PCDS?|ZCCBS?)\b.*\b(?:FOR|PER)\b|\d+\s*(?:PCCPS|CCPS|ZCCB)")
+_HAS_PRICE = re.compile(r"PRE?M|\bPAR\b(?!T)")
+
+
+def rights_without_a_price(actions: pd.DataFrame, factor_days: pd.DataFrame) -> list[str]:
+    """Rights issues NSE lists without their price, or as convertible debentures, that the build did not take out (S331).
+
+    INDHOTEL's "9 Ccds For Every 40 Equity Shares" (18 Jul 2014, x0.917) stayed a fall in the published file. Each line is for a
+    correction in notes.json with its source; one priced above the market, or in debentures only, needs none.
+    """
+    text = actions["purpose"].fillna("").str.upper()
+    a = actions[((actions["kind"] == "rights") & ~text.str.contains(_HAS_PRICE)) | text.str.contains(_CONVERTIBLE_RIGHTS)]
+    out = []
+    for symbol, day, purpose in zip(a["symbol"], pd.to_datetime(a["ex_date"], errors="coerce"), a["purpose"]):
+        if pd.isna(day) or symbol not in factor_days.columns:
+            continue
+        f = factor_days[symbol].dropna()
+        before, after = f[f.index < day].tail(5), f[f.index >= day].head(5)
+        if len(before) and len(after) and abs(float(before.iloc[0] / after.iloc[-1]) - 1) < 0.002:
+            out.append(f"{symbol} {day.date()}: {purpose}")
     return sorted(set(out))
 
 
@@ -355,6 +379,9 @@ def main(argv=None) -> int:
     ours = {s: npx.landed_in(last, s) for s in raw_close.columns}
     factor_days = pd.DataFrame({s: close[c].reindex(raw_close.index) / raw_close[s] for s, c in ours.items() if c in close.columns})
     report["demergers_not_taken_out"] = missed_demergers(every_row, actions, factor_days)
+    report["rights_without_a_price"] = rights_without_a_price(actions, factor_days)
+    for line in report["rights_without_a_price"]:
+        print(f"rights issue with no price: {line}")
     for line in report["demergers_not_taken_out"]:
         print(f"::warning::a demerger the price file has not taken out: {line} (add a sourced correction to notes.json)")
     print("BSE fill:", json.dumps(report["bse_fill"]))
