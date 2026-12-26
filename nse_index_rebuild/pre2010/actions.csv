@@ -50,6 +50,7 @@ date,ticker,factor,action,source,note
 1998-06-03,LAKME,0.6569,special interim dividend of Rs 60,"BSE annual report archive, March 1998: ""an Interim Dividend @ 600% (Rs.60/- per share)""",
 1998-06-03,PAREKHPLAT,0.5,"bonus 1:1, ex 1998-06-01",Arihant action tables,
 1998-06-10,APTECH,0.5,bonus 1:1,"Business Standard, 11 Feb 1998: ""the 1:1 bonus""; ex-date from the price",
+1998-06-10,PREMAUTO,0.8879,"final dividend Rs 1.8, ex 1998-06-10","Company's annual report for March 2005 on BSE's site (Rs 1.80 for the year to 30 September 1997, declared on 1998-07-15); it gives no book closure, so the ex-date is inferred, for a closure of about a week before that day; over 10% of the price on every settlement day in the month it can be",inferred
 1998-06-10,SMITHKLPHA,0.5,"bonus 1:1, ex 1998-06-08",Arihant action tables,
 1998-06-17,ADVANIORLI,0.8804,"final dividend Rs 2.5, ex 1998-06-17","Economic Times dividend table (25% of Rs 10, announced 1998-06-05) and AGM table (book closure from 1998-07-14); ex-date by NSE's settlement rule",
 1998-06-17,CARBEVFLOW,0.8630,"final dividend Rs 3, ex 1998-06-17","Economic Times dividend table (30% of Rs 10, announced 1998-05-14) and AGM table (book closure from 1998-07-15); ex-date by NSE's settlement rule",
@@ -73,6 +74,7 @@ date,ticker,factor,action,source,note
 1998-08-03,GAMMONIND,0.4775,"rights 2:1 at Rs 40, ex 24 Jun 1998; not dealt in from 9 Jun",Trendlyne action table,
 1998-08-05,COSMOFILMS,0.8870,"final dividend Rs 1, ex 1998-08-05","Economic Times dividend table (10% of Rs 10, announced 1998-06-27) and AGM table (book closure from 1998-09-01); ex-date by NSE's settlement rule",
 1998-08-05,GHCL,0.8830,"final dividend Rs 2, ex 1998-08-05","Economic Times dividend table (20% of Rs 10, announced 1998-07-18) and AGM table (book closure from 1998-09-01); ex-date by NSE's settlement rule",
+1998-08-05,GODAVRFERT,0.8846,"final dividend Rs 1.5, ex 1998-08-05",Company's annual report for 1998 on BSE's site (register closed from 1998-09-02); ex-date by NSE's settlement rule,
 1998-08-05,HINDMOTOR,0.8851,"final dividend Rs 1, ex 1998-08-05","Company's annual report for 1998 on BSE's site (Re 1.00 per Ordinary Share); it gives no book closure, so the ex-date is by the closure of its 1999 report (from 1 September); over 10% of the price on any day from July to mid-September",inferred
 1998-08-05,MCDOWELL,0.8599,"final dividend Rs 2.5, ex 1998-08-05",Company's annual report for 1998 on BSE's site (register closed from 1998-09-01); ex-date by NSE's settlement rule,
 1998-08-05,NAGARFERT,0.8977,"final dividend Rs 1.8, ex 1998-08-05",Company's annual report for 1998 on BSE's site (register closed from 1998-09-01); ex-date by NSE's settlement rule,
@@ -98,6 +100,7 @@ date,ticker,factor,action,source,note
 1998-08-25,DSKULKARNI,0.8333,"final dividend Rs 1, ex 1998-08-19",Company's annual report for 1998 on BSE's site (register closed from 1998-09-14); Economic Times dividend table; ex-date by NSE's settlement rule,
 1998-08-27,AMTEKAUTO,0.8834,"final dividend Rs 2, ex 1998-08-26",Company's annual report for 1998 on BSE's site (register closed from 1998-09-18); ex-date by NSE's settlement rule,
 1998-08-27,ANSALPROP,0.8750,"final dividend Rs 1.5, ex 1998-08-27","Economic Times dividend table (15% of Rs 10, announced 1998-09-04) and AGM table (book closure from 1998-09-19); ex-date by NSE's settlement rule",
+1998-08-27,ATCOIND,0.8225,"final dividend Rs 3, ex 1998-08-26",Company's annual report for 1998 on BSE's site (register closed from 1998-09-22); ex-date by NSE's settlement rule,
 1998-08-27,BINDALAGRO,0.7917,"final dividend Rs 4, ex 1998-08-26",Company's annual report for 1998 on BSE's site (register closed from 1998-09-21); ex-date by NSE's settlement rule,
 1998-08-27,HERITGFOOD,0.8750,"final dividend Rs 1.2, ex 1998-08-26","Economic Times dividend table (12% of Rs 10, announced 1998-08-25) and AGM table (book closure from 1998-09-23); ex-date by NSE's settlement rule",
 1998-08-27,JBFIND,0.8571,"final dividend Rs 1, ex 1998-08-26",Company's annual report for 1998 on BSE's site (register closed from 1998-09-23); ex-date by NSE's settlement rule,
@@ -141,6 +144,7 @@ date,ticker,factor,action,source,note
 1999-04-21,SOUNDCRAFT,0.75,"bonus 1:3, ex 1999-04-26/1999-05-05",Arihant action tables,
 1999-04-28,NATIONALUM,1.3333,"half of each holding turned into debentures at face value, in force 26 Mar 1999; new shares traded from this day",NALCO annual report 1999-2000 and letter of offer (terms); factor (2 x 15.00 - 10) / 15.00,
 1999-05-12,CASTROL,0.5,"bonus 1:1, ex 1999-05-17",Arihant action table (Castrol India Ltd),
+1999-05-12,PREMAUTO,0.8750,"final dividend Rs 1, ex 1999-05-12","Company's annual report for March 2005 on BSE's site (Re 1.00 for the year to 30 September 1998, declared on 1999-06-15); it gives no book closure, so the ex-date is inferred, for a closure of about a week before that day; over 10% of the price on every settlement day in the month it can be",inferred
 1999-05-19,ACC,0.1,"split 100:10, ex 1999-05-17",Arihant action table (ACC Ltd),
 1999-05-19,DENABANK,0.8779,"final dividend Rs 1.6, ex 1999-05-19","Economic Times dividend table (16% of Rs 10, announced 1999-06-10) and AGM table (book closure from 1999-06-16); ex-date by NSE's settlement rule",
 1999-05-26,ACC,0.8613,"rights 1:4 at Rs 55, ex 1999-05-26","Trendlyne action table; terms: Business Standard 10 Dec 1998 (business-standard.com/article/specials/fis-may-oppose-acc-move-to-increase-tata-holding-198121101022_1.html); no fall shows on the date; the day is NSE's settlement start (a Wednesday: 1,233 of the 1,264 ex-dates before Jul 2001 in NSE's list), not the other exchange's date",
