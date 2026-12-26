@@ -166,7 +166,8 @@ def section_sales(f: dict) -> list:
     after = (f"<b>Next month</b> is the {br.AFTER['1M']} sessions after the sale, <b>next 3 months</b> the {br.AFTER['3M']}, close to "
              f"close. “Bought instead” is the average of the stocks bought the same day. “Its own trade” is what the sold stock "
              "had made since it was bought. A stock that stopped trading is counted at its last price. A sale and the purchase "
-             f"that replaces it cost about {s['cost_bps']:g} bps together, which no column counts.")
+             f"that replaces it cost about {s['cost_bps']:g} bps together"
+             + (" from 2010, and more before," if (h.get("early") or {}).get("costs") else ",") + " which no column counts.")
     chance = br.by_chance(x)
     if chance is not None:
         after += (" Month by month, the gap between the stocks sold and their replacements is small enough to be chance." if chance

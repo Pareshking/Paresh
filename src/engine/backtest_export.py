@@ -107,6 +107,8 @@ class RunSpec:
     # The first book month filled at the month's last session (S245). The Backtest applies
     # it throughout; the record's rule starts with the January 2027 book (S264 C08-016).
     fill_rule_from: str = rebalance_calendar.THROUGHOUT
+    # What the run did before 2010 (S334): {"stop", "floor", "costs"}, or None for a run that starts later.
+    early: dict[str, Any] | None = None
     stats: dict[str, Any] = field(default_factory=dict)
     generated: str = ""          # IST time stamp, supplied by the caller
 
@@ -312,6 +314,16 @@ def rules_table(spec: RunSpec, trades: pd.DataFrame) -> pd.DataFrame:
 
     add("Costs", "Trading cost", f"{spec.cost_bps:g} bps a round trip, on one-way turnover",
         "Turnover is half the sum of the weight changes at a rebalance, so establishing a book costs half of this")
+    if spec.early:
+        from src.engine import early_history as eh
+        if spec.early.get("costs"):
+            for (since, bps), until in zip(eh.COSTS, [d for d, _ in eh.COSTS[1:]] + [f"{eh.JOIN:%Y-%m-%d}"]):
+                add("Before 2010", f"Trading cost from {since} until {until}", f"{bps:g} bps a round trip",
+                    "Three published averages for liquid shares; a small account paid more")
+        add("Before 2010", "A share with no trade for 20 sessions", f"Sold at {spec.early['stop']:g}% of its last price")
+        add("Before 2010", "Not bought", "A share not traded on the fill day, or for over 30 days in the year before")
+        add("Before 2010", "Smallest share of all NSE trading",
+            f"{spec.early['floor']:g} millionths, median of 60 sessions" if spec.early.get("floor") else "Off")
     add("Costs", "Where it is charged", "On the portfolio return at each rebalance, not per trade",
         "Return % in the trades file is before costs")
     add("Costs", "Closing book", "Not liquidated", "Its exit leg is never charged")

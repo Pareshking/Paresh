@@ -34,6 +34,7 @@ from src.core.market_time import ist_now
 from src.engine import backtest_page as bp
 from src.engine import backtest_rules as br
 from src.engine import compute_gate
+from src.engine import early_history as eh
 from src.engine import rebalance_calendar
 from src.engine import portfolio_report as pr
 from src.engine.backtest_export import RunSpec, export_zip, rules_table, trades_file
@@ -224,6 +225,21 @@ def _long_value():
     return nse_long.load_value()
 
 
+@st.cache_resource(show_spinner=False, ttl=3600, max_entries=1)
+def _early_close():
+    """NSE's closes of 1997 to 2009, fetched only for a run that starts before 2010 (S334). Read, never written, as the long file."""
+    from src.loaders import nse_early
+
+    return nse_early.close()
+
+
+@st.cache_resource(show_spinner=False, ttl=3600, max_entries=1)
+def _early_value():
+    from src.loaders import nse_early
+
+    return nse_early.value()
+
+
 @st.cache_data(show_spinner=False, ttl=3600, max_entries=16)
 def _fingerprint_once(kind: str, stamp: str, inputs: str, _frame: pd.DataFrame) -> str:
     """A run frame's whole-history fingerprint, once per input (S208).
@@ -287,7 +303,11 @@ def _history_bounds() -> dict | None:
         kit.page_empty("No completed month to test yet.",
                        "The long price file needs a year of prices before its first month.", kicker="Backtest")
         return None
-    return {"close": close, "report": report, "months": list(pd.period_range(first, last, freq="M"))}
+    # The months before 2010 are offered from their lists alone; their prices are fetched when a run asks for them (S334).
+    early = eh.lists()
+    months = list(pd.period_range(min(first, eh.FIRST_MONTH) if early else first, last, freq="M"))
+    return {"close": close, "report": report, "months": months, "long_first": first, "early": early,
+            "opens": bp.DEFAULT_START if bp.DEFAULT_START in months else months[0]}
 
 
 def _history_inputs(rank_df: pd.DataFrame, choice: dict, bounds: dict) -> dict | None:
@@ -305,13 +325,22 @@ def _history_inputs(rank_df: pd.DataFrame, choice: dict, bounds: dict) -> dict |
     if membership is None:
         kit.note(f"No membership history for {iu.INDICES[key]}.", kind="warning")
         return None
-    first = max(iu.first_month(membership), bounds["months"][0])
     start, end = choice["start"], choice["end"]
+    first = max(iu.first_month(membership), bounds.get("long_first", bounds["months"][0]))
+    old = None
+    if start < bp.DEFAULT_START and eh.has(key, bounds.get("early")):
+        # Before 2010 (S334): the period's own prices and lists, joined to the long file's.
+        old = _early_close()
+        if old is None:
+            kit.note("The prices before 2010 are not available right now.", f"The test starts in {first:%b %Y} instead.", kind="warning")
+        else:
+            membership = eh.join_membership(key, membership, bounds["early"])
+            first = eh.first_month(membership)
     moved = None
     if start < first:
-        # The slider's first month is the file's; an index whose list begins later starts there, said
-        # only when the reader moved the start (the default always starts at the list's first month).
-        moved = None if start == bounds["months"][0] else f"{iu.INDICES[key]}'s point-in-time list begins {first.strftime('%b %Y')}, so the test starts there."
+        # An index whose list begins later than the month asked for starts there, said only when the reader moved the
+        # start (the default always starts at the list's first month).
+        moved = None if start == bounds.get("opens", bounds["months"][0]) else f"{iu.INDICES[key]}'s point-in-time list begins {first.strftime('%b %Y')}, so the test starts there."
         start = first
     if start > end:
         kit.note(f"{iu.INDICES[key]} has no completed month in the window chosen.",
@@ -319,8 +348,21 @@ def _history_inputs(rank_df: pd.DataFrame, choice: dict, bounds: dict) -> dict |
         return None
     floor = float(choice["floor"] or 0.0)
     to_latest = end == bounds["months"][-1]
-    frame, close_fingerprint = _run_frame(close, report, key, iu.ever_members(membership), end, to_latest)
+    ever, period, share_floor = iu.ever_members(membership), None, float(choice.get("early_floor") or 0.0)
+    if old is not None:
+        close, gate = _early_frames(old, close, ever, float(choice.get("early_stop", EARLY_STOP)) / 100.0, share_floor)
+        if gate is None:
+            kit.note("Traded value before 2010 is not available right now, so that floor is off for this run.", kind="warning")
+            share_floor = 0.0
+            close, gate = _early_frames(old, bounds["close"], ever, float(choice.get("early_stop", EARLY_STOP)) / 100.0, 0.0)
+        period = {"stop": float(choice.get("early_stop", EARLY_STOP)), "floor": share_floor, "costs": bool(choice.get("early_costs", True)),
+                  "gate": gate}
+    frame, close_fingerprint = _run_frame(close, report, key + (f"|early|{period['stop']:g}|{share_floor:g}|{bounds['months'][-1]}" if period else ""),
+                                          ever, end, to_latest)
     cols = list(frame.columns)
+    if period:
+        period["gate"] = period["gate"].reindex(index=frame.index, columns=cols)
+        close_fingerprint += f"_early_{period['stop']:g}_{share_floor:g}"
 
     # Today's list's industries, then the leavers' (bp.industry_map): the same map the weekly
     # reference uses, so the stored tests re-run exactly this page's default.
@@ -328,9 +370,16 @@ def _history_inputs(rank_df: pd.DataFrame, choice: dict, bounds: dict) -> dict |
     # The labels in force at each month's signal before a recorded TradingView change (S264 C10-047).
     sec_before = bp.industry_history(cols, bp.index_file_industries(), sec)
 
+    if period:
+        sec = eh.sectors(bounds["early"], cols, sec)
+        unlabelled = sum(1 for c in cols if str(sec.get(c, "Unlabelled")).startswith("Unlabelled"))
+
     traded = traded_fingerprint = None
     if floor:
         value = _long_value()
+        if value is not None and period:
+            before = _early_value()
+            value = None if before is None else eh.join_value(before, value, cols)
         if value is None:
             kit.note("Traded value is not available right now, so the floor is off for this run.", kind="warning")
             floor = 0.0
@@ -343,7 +392,25 @@ def _history_inputs(rank_df: pd.DataFrame, choice: dict, bounds: dict) -> dict |
             "sector_map": sec, "sector_before": sec_before, "unlabelled": unlabelled, "name": iu.INDICES[key],
             "built": report.get("built"), "last_session": report.get("last_session"),
             "priced": report.get("symbols_priced"), "to_latest": to_latest, "first": first,
-            "latest": bounds["months"][-1]}
+            "latest": bounds["months"][-1], "early": period}
+
+
+EARLY_STOP = 50.0       # % of its last price a share that stops trading is sold at, before 2010 (S331's plan)
+
+
+def _early_frames(early: pd.DataFrame, long: pd.DataFrame, ever, stop: float, floor: float):
+    """(closes from 1997 to date under the period's rules, what may be bought at each signal) for a list's members; the
+    second is None when a floor is asked for and the traded values cannot be had."""
+    share = None
+    cols = sorted(set(ever) & (set(early.columns) | set(long.columns)))
+    if floor:
+        value = _early_value()
+        if value is None:
+            return long, None
+        from src.loaders import nse_early
+        share = nse_early.share(value[[c for c in value.columns if c in set(cols) or c == nse_early.ALL]])
+    joined, _unscaled = eh.join_close(early[[c for c in cols if c in early.columns]], long[[c for c in cols if c in long.columns]])
+    return eh.period_rules(joined, share, stop_value=stop, floor=floor)
 
 
 OPEN_MIRROR = "bt_change_open__v"
@@ -374,12 +441,30 @@ def _settings_form(weights: tuple[float, ...], liquidity_floor_cr: float, bounds
                 index=list(iu.INDICES).index(bp.DEFAULT_INDEX), key="bt_hist_index")
             months = bounds["months"]
             choice["start"], choice["end"] = h2.select_slider(
-                "Start and end month", months, value=(months[0], months[-1]),
+                "Start and end month", months, value=(bounds.get("opens", months[0]), months[-1]),
                 format_func=lambda m: m.strftime("%b %Y"), key="bt_hist_months",
-                help="An index whose point-in-time list begins later starts there.")
+                help="The Nifty 500 and Nifty 50 go back to July 1999, the Nifty 100 to February 2000. An index whose "
+                     "point-in-time list begins later starts there.")
             choice["floor"] = st.number_input(
                 "Minimum traded value (₹ Cr, 20-day average; 0 = off)", min_value=0.0,
                 max_value=500.0, value=float(liquidity_floor_cr or 0.0), step=1.0, key="bt_hist_floor")
+
+            if bounds.get("early"):
+                st.markdown("**Before 2010** · used only when the test starts before January 2010")
+                p1, p2 = st.columns(2)
+                choice["early_stop"] = p1.number_input(
+                    "A share that stops trading is sold at (% of its last price)", min_value=0.0, max_value=100.0, value=EARLY_STOP,
+                    step=10.0, key="bt_early_stop",
+                    help="A share with no trade for 20 sessions is sold at this. 50 assumes a loss of half. 100 suits a takeover or a "
+                         "merger, where the holder was paid: 106 of the 277 companies that left NSE before 2010 were merged or restructured.")
+                choice["early_floor"] = p2.number_input(
+                    "Smallest share of all NSE trading (millionths; 0 = off)", min_value=0.0, max_value=1000.0, value=0.0, step=5.0,
+                    key="bt_early_share",
+                    help="A rupee amount means different things in 2000 and 2009, so this is a part of the day's whole turnover: the "
+                         "middle value of the last 60 sessions. 10 was about ₹2.7 lakh a day in 2001.")
+                choice["early_costs"] = st.checkbox(
+                    "Charge the trading costs of the time", value=True, key="bt_early_costs",
+                    help="3% a round trip to 2000, 1.2% to September 2004, 1% to 2009. Off: the cost set below, for every year.")
 
             st.markdown("**Portfolio**")
             c1, c2 = st.columns(2)
@@ -506,7 +591,7 @@ def is_default(s: dict, h: dict, stock_cap: float, sector_cap: float, cfg: dict 
     """The run the page opens on, and the one data/backtest_reference.json tests: the live rules. With `cfg`, whether the run
     is the same one on that config's rules (TRACK_RECORD_CONFIG: the run the page opened on to 25 Dec 2026)."""
     from src.ui import rule_settings
-    return (h["key"] == bp.DEFAULT_INDEX and h["start"] == h["first"] and h["end"] == h["latest"]
+    return (h["key"] == bp.DEFAULT_INDEX and not h.get("early") and h["start"] == h["first"] and h["end"] == h["latest"]
             and not h["floor"] and s["top_n"] == cfg["top_n"] and s["buffer_n"] == cfg["buffer_n"]
             and s["rebal_freq"] == cfg["rebal_freq"] and s["weight_method"] == cfg["weight_method"] and s["rule"] == bp.DEFAULT_RULE
             and s["cost_bps"] == cfg["cost_bps"] and s["ema_period"] == cfg["ema_period"]
@@ -565,8 +650,16 @@ def tested_items(s: dict, h: dict) -> list[str]:
         items.append(f"at most {_pc(s['sector_cap'], 1).replace('.0%', '%')} in a sector")
     if h["floor"]:
         items.append(f"traded value ₹{h['floor']:g} Cr or more")
-    items.append(f"{s['cost_bps']:g} bps a round trip")
+    early = h.get("early")
+    if early:
+        items.append(f"before 2010, a share that stops trading is sold at {early['stop']:g}% of its last price")
+        if early["floor"]:
+            items.append(f"before 2010, at least {early['floor']:g} millionths of NSE's trading")
+    items.append(f"{EARLY_COSTS_SHORT}, then {s['cost_bps']:g} bps from 2010" if early and early["costs"] else f"{s['cost_bps']:g} bps a round trip")
     return items
+
+
+EARLY_COSTS_SHORT = "a round trip costs 3% to 2000, 1.2% to Sep 2004, 1% to 2009"
 
 
 def cost_words(cost_bps: float) -> str:
@@ -631,8 +724,11 @@ def head(f: dict) -> list:
                  + e(_against(sm.bench_total, _bm(f)) + "."))
     who = (f"The live rules, as they stand from the {LATER_FROM:%B %Y} book," if f["default"] else
            f"The rules to {LATER_FROM - 1:%B %Y}," if f.get("to_december") else "These rules")
+    early = h.get("early")
+    cost = (f"the costs of the time ({EARLY_COSTS_SHORT.removeprefix('a round trip costs ')}, {f['s']['cost_bps']:g} bps from 2010)" if early and early["costs"]
+            else f"{f['s']['cost_bps']:g} bps a round trip")
     lede = (f"{who} replayed on the {h['name']} as it stood each "
-            f"month, {_d(sm.first)} to {_d(sm.last)}, on NSE’s closes, after {f['s']['cost_bps']:g} bps a round trip. "
+            f"month, {_d(sm.first)} to {_d(sm.last)}, on NSE’s closes, after {cost}. "
             "Price returns on both sides. A replay of the past, not a forecast."
             + (" The selling rule was picked on this same history, which flatters the result." if f["default"] else ""))
     out = [f'<div class="dh-sec"><p class="dh-kick">Backtest</p><h1 id="s-top" class="dh-h1">{title}</h1>'
@@ -1091,6 +1187,14 @@ def _windows_cover_max_drawdown(f: dict) -> bool:
     return bool(falls and starts and falls[0].peak >= max(pd.Timestamp(x) for x in starts))
 
 
+EARLY_STOPPED = ("Before 2010, a share silent for 20 sessions is sold at {stop:g}% of its last price, also where it was taken over and its "
+                 "holders were paid; from 2010, stocks are valued at their last price. ")
+# The count of open company-years: docs/DATA_FINDINGS.md F87 and F88. Update it there and here together.
+EARLY_PRICES = ("NSE’s daily files, with 831 splits, bonuses, rights issues, demergers and large dividends taken out, each with its source. "
+                "Usable, but less certain than the years after 2010: whether a dividend of 10% or more was paid could not be settled for "
+                "60 company-years of 1998 to 2000, and a share not traded for over 30 days is not bought for a year.")
+
+
 def section_trust(f: dict) -> list:
     st_, h, sm = f["stats"], f["h"], f["summary"]
     pit, cur = int(st_.get("pit_periods", 0) or 0), int(st_.get("current_universe_periods", 0) or 0)
@@ -1121,9 +1225,11 @@ def section_trust(f: dict) -> list:
                        "earns is the next month’s first session. Index lists are used from their effective date (NSE announces them about four weeks "
                        "ahead), and a stock is scored only against that date’s members.",
          "Checked"),
-        ("Stocks that stopped trading", "Valued at their last price. " + stale_txt, "Checked"),
+        ("Stocks that stopped trading", (EARLY_STOPPED.format(stop=h["early"]["stop"]) if h.get("early") else "Valued at their last price. ")
+         + stale_txt, "Soft spot" if h.get("early") else "Checked"),
         ("Cash", short_txt, "Checked"),
-        ("Costs", cost_words(f["s"]["cost_bps"]), "Soft spot"),
+        ("Costs", (f"Before 2010 {EARLY_COSTS_SHORT}, from three published averages for liquid shares; a small account paid more. From 2010: "
+                   if h.get("early") and h["early"]["costs"] else "") + cost_words(f["s"]["cost_bps"]), "Soft spot"),
         ("Tax", "Not in any figure above" + (" except the two after-tax rows" if f.get("reference") else "")
                 + ". A monthly book realises most gains within a year.",
          "Soft spot"),
@@ -1144,6 +1250,8 @@ def section_trust(f: dict) -> list:
                                                     + (f"; section 4 gives each stored test from {bp.FROM_NSE_FILE:%b %Y} as well."
                                                        if (f.get("reference") or {}).get("from_2012") else "."),
                        "Not checked"))
+    if h.get("early"):
+        checks.append(("Prices before 2010", EARLY_PRICES, "Soft spot"))
     checks.append(("A second source for the result", "No second source: the replay is our own engine. Prices pass the long file’s audits "
                                                      "(other price histories and BSE).", "Not checked"))
     tone = {"Checked": "dh-up", "Soft spot": "dh-watch", "Not checked": "dh-watch"}
@@ -1470,7 +1578,10 @@ def _run(s: dict, h: dict, bench: pd.Series, stock_cap: float, sector_cap: float
     extra, extra_key = dict(extra or {}), ""
     if s.get("no_buy_index"):
         # Passed as _no_buy_list, which the cache does not hash: its fingerprint goes in the key.
-        extra["_no_buy_list"] = index_history(s["no_buy_index"])
+        barred = index_history(s["no_buy_index"])
+        if h.get("early") and barred:
+            barred = eh.join_membership(s["no_buy_index"], barred, eh.lists() or {"indices": {}})
+        extra["_no_buy_list"] = barred
         extra_key = snapshot.fingerprint(extra["_no_buy_list"])[:16]
     # Computed once with the frame in its cached loader (S208), not on every rerun.
     ph = h.get("close_fingerprint") or price_fingerprint(h["close"])
@@ -1478,6 +1589,10 @@ def _run(s: dict, h: dict, bench: pd.Series, stock_cap: float, sector_cap: float
         ph += f"_{h.get('traded_fingerprint') or price_fingerprint(h['traded_value'])}"
     # The membership is passed as _membership, which the cache does not hash (S233).
     ph += f"_{snapshot.fingerprint(h['membership'])[:16]}" + (f"_{extra_key}" if extra_key else "")
+    if h.get("early"):          # the gate is not hashed: its settings are in the frame's fingerprint
+        extra["_buy_gate"] = h["early"]["gate"]
+        if h["early"]["costs"]:
+            extra["cost_from"] = eh.cost_schedule(s["cost_bps"])
     queued = st.empty()
     # One backtest computes at a time across the whole server (compute_gate, TODO S65).
     if compute_gate.busy():
@@ -1520,7 +1635,7 @@ def _export(res: dict, s: dict, h: dict, stock_cap: float, sector_cap: float) ->
         score_skip=int(s.get("score_skip") or 0), no_buy_name=INDICES.get(s.get("no_buy_index"), ""),
         hold_cap=rule_kw.get("hold_cap"), buy_size=rule_kw.get("buy_size"),
         weight_reset_months=tuple(rule_kw.get("weight_reset_months") or ()),
-        fill_rule_from=rebalance_calendar.THROUGHOUT,
+        fill_rule_from=rebalance_calendar.THROUGHOUT, early=h.get("early"),
         generated=f"{ist_now():%Y-%m-%d %H:%M}"), trades)
     return export_zip(rules, trades)
 

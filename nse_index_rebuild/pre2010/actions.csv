@@ -124,6 +124,7 @@ date,ticker,factor,action,source,note
 1998-10-28,INDIACEM,0.8870,"rights 1:1 at Rs 25, ex 1998-10-28","trendlyne action tables; the day is NSE's settlement start (a Wednesday: 1,233 of the 1,264 ex-dates before Jul 2001 in NSE's list), not the other exchange's date, 23 days before the record date of 20 Nov",
 1998-11-18,RANBAXY,0.5,"bonus 1:1, ex 1998-12-01",Arihant action tables,
 1998-12-02,KAKATCEM,0.8529,"final dividend Rs 2.5, ex 1998-12-02",Company's annual report for 1998 on BSE's site (register closed from 1998-12-29); ex-date by NSE's settlement rule,
+1998-12-02,KECINTL,0.8942,"final dividend Rs 3.2, ex 1998-12-02",Company's annual report for 1998 on BSE's site (register closed from 1998-12-24); ex-date by NSE's settlement rule,
 1998-12-02,SAELTD,0.8868,"final dividend Rs 2.7, ex 1998-12-02","Economic Times dividend table (27% of Rs 10, announced 1998-11-25) and AGM table (book closure from 1998-12-24); ex-date by NSE's settlement rule",
 1998-12-02,STERLINTEA,0.8979,"final dividend Rs 1.2, ex 1998-12-02","Economic Times dividend table (12% of Rs 10, announced 1998-11-03) and AGM table (book closure from 1998-12-24); ex-date by NSE's settlement rule",
 1998-12-09,SB&TINTL,0.5,bonus 1:1,"Arihant bonus table: 1:1, record 6 Jan 1999 (one source)",
