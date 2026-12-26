@@ -1,12 +1,43 @@
 {
  "long_last_session": "2026-12-24",
- "built": "2026-12-24",
+ "built": "2026-12-26",
+ "settings": {
+  "index": "nifty_500",
+  "from": "2010-01",
+  "rule": "live",
+  "top_n": 20,
+  "rebal_freq": 21,
+  "weight_method": "Equal Weight",
+  "config_weights": [
+   0.1,
+   0.3,
+   0.3,
+   0.2,
+   0.1
+  ],
+  "cost_bps": 30.0,
+  "buffer_n": 90,
+  "ema_period": 50,
+  "exit_ema_period": 200,
+  "high_pct": 0.8,
+  "exit_high_pct": null,
+  "score_skip": null,
+  "no_buy_index": null,
+  "stock_cap": 0.05,
+  "sector_cap": 0.4,
+  "hold_cap": 0.15,
+  "buy_size": 0.05,
+  "weight_reset_months": [
+   3,
+   9
+  ]
+ },
  "rows": {
-  "as_tested": 0.2075,
+  "as_tested": 0.2463,
   "nifty_500": 0.1076,
-  "monthly_reset": 0.2102,
-  "cost_60": 0.1916,
-  "cost_100": 0.1706
+  "monthly_reset": 0.2517,
+  "cost_60": 0.2377,
+  "cost_100": 0.2263
  },
  "window": [
   "2009-12-31",
@@ -23,37 +54,37 @@
   "from": "2009-12-31",
   "to": "2026-11-30",
   "as_tested": [
-   0.207474,
-   0.221557,
-   0.205843,
-   0.220759,
-   0.201098
-  ],
-  "sell_later": [
    0.246301,
    0.263424,
    0.235811,
    0.248275,
    0.222703
+  ],
+  "to_december": [
+   0.207474,
+   0.221557,
+   0.205843,
+   0.220759,
+   0.201098
   ]
  },
  "from_2012": {
-  "as_tested": 0.2211,
+  "as_tested": 0.2544,
   "window": [
    "2012-02-29",
    "2026-11-30"
   ],
   "nifty_500": 0.1253,
-  "monthly_reset": 0.2237,
-  "cost_60": 0.2051,
-  "cost_100": 0.1841
+  "monthly_reset": 0.2612,
+  "cost_60": 0.2457,
+  "cost_100": 0.2343
  },
  "total_market_universe": {
   "from": "2021-10-29",
   "to": "2026-11-30",
   "rule": [
-   0.2526,
-   -0.3673
+   0.238,
+   -0.3683
   ],
   "total_market": [
    0.1019,
@@ -65,13 +96,13 @@
   ]
  },
  "after_tax": {
-  "rule": 0.1676,
+  "rule": 0.2077,
   "nifty_500": 0.1003,
-  "replay_before_tax": 0.2074,
+  "replay_before_tax": 0.2463,
   "rates": "STCG 20.8%, LTCG 13% above Rs 1.25 lakh, today's rates for every year",
-  "replay_gap_pts": 0.01
+  "replay_gap_pts": 0.0
  },
  "check": {
-  "as_tested_total": 23.2616
+  "as_tested_total": 40.4388
  }
 }
