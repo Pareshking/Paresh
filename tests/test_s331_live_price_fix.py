@@ -135,6 +135,23 @@ def test_a_rights_issue_with_no_price_is_named():
     assert [x.split()[0] for x in rights_without_a_price(actions, factors)] == ["CCD", "NONE"]
 
 
+def test_the_checks_follow_a_company_to_the_ticker_it_traded_under():
+    """NSE lists the 2009 demerger under RELMEDIA; the prices of that day are under ADLABSFILM."""
+    from scripts.build_nse_long_prices import missed_demergers, rights_without_a_price
+    from src.loaders import nse_prices as npx
+
+    days = pd.bdate_range("2024-01-01", periods=80)
+    prices = pd.concat([_rows("OLD", days[:50], [100.0] * 40 + [90.0] * 10), _rows("LATER", days[50:], [90.0] * 30, first_prev=90.0),
+                        _rows("NEW", days[60:], [20.0] * 20, first_prev=100.0)])
+    raw = prices.pivot(index="date", columns="symbol", values="close")
+    actions = pd.DataFrame([{"symbol": "LATER", "ex_date": days[i], "purpose": t, **classify_purpose(t)}
+                            for i, t in ((40, "Scheme Of Arrangement"), (20, "Rights 2:3"))])
+    then = npx.on_trading_symbol(actions, raw, {"OLD": {"new_symbol": "LATER"}})
+    flat = pd.DataFrame(1.0, index=days, columns=["OLD", "LATER", "NEW"])
+    assert missed_demergers(prices, then, flat) == [f"OLD {days[40].date()}: NEW listed on {days[60].date()}"]
+    assert [x.split()[0] for x in rights_without_a_price(then, flat)] == ["OLD"]
+
+
 def _payout_frames(screener_after):
     days = pd.bdate_range("2026-08-24", periods=20)
     nse = pd.DataFrame({"X": [80.0] * 10 + [80.0] * 10}, index=days)       # adjusted: no fall

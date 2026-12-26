@@ -98,3 +98,16 @@ def test_actions_found_against_bse_and_the_action_tables_are_in(bp):
         assert held[k] == pytest.approx(f, abs=1e-4), k
     for k, (last, new, old, price) in rights.items():
         assert held[k] == pytest.approx((old * last + new * price) / (old + new) / last, abs=3e-4), k
+
+
+def test_actions_found_in_the_economic_times_tables_are_in(bp):
+    """F83: a rights issue is priced at (held x last close + new x price) / all shares, over the last close."""
+    held = {(a["date"], a["ticker"]): float(a["factor"]) for a in _rows("actions.csv")}
+    rights = {("1997-11-05", "BAUSCHLOMB"): (66.55, 4, 7, 40), ("1999-01-13", "BANKRAJAS"): (36.5, 5, 2, 15),
+              ("1999-02-10", "KELVINATOR"): (32.95, 1, 1, 12), ("1999-10-13", "SPICFINE"): (143.85, 1, 2, 45)}
+    for k, (last, new, old, price) in rights.items():
+        assert held[k] == pytest.approx((old * last + new * price) / (old + new) / last, abs=3e-4), k
+    other = {("1999-03-03", "NIIT"): 2 / 3, ("1999-05-26", "IDBI"): 36.5 / 41, ("1999-11-17", "ABB"): 392.45 / 463.6,
+             ("2002-10-11", "PENTACOMMU"): 10 / 12, ("2009-07-31", "ADLABSFILM"): 343.65 / (343.65 + 137.7)}
+    for k, f in other.items():
+        assert held[k] == pytest.approx(f, abs=1e-4), k

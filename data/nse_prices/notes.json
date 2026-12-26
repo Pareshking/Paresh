@@ -484,6 +484,36 @@
    "evidence": "Rights of one Rs 650 zero-coupon bond for every 5 shares, ex 10 Sep 2008; each bond becomes two shares (Rs 300 in October 2008, Rs 350 in October 2009). NSE lists \"Rhts 1 Zccb/War : 5 Eq\" with no price. (5 x 495.60 + 650) / 7 over 495.60; its warrant is not valued; the close fell x0.871. https://domain-b.com/companies/companies_t/tata_group/20080517_tata.html (S331)"
   },
   {
+   "symbol": "RELMEDIA",
+   "before": "2009-07-31",
+   "factor": 0.7139,
+   "evidence": "Demerger of Reliance Media World, 1 for 1, record date 7 Aug 2009 (NSE lists \"Scheme Of Arrangement\"). The price rose that day, so it is priced by the new share's first close: 137.70 on 4 Dec 2009; factor C / (C + V), C 343.65. NSE's daily file proves the pair: the new share's first previous close is Adlabs' last before the ex-date, 338.95. https://www.exchange4media.com/industry-briefing-news/big-fm-to-be-listed-as-reliance-media-world-ltd-35496.html (S331)"
+  },
+  {
+   "symbol": "DELTACORP",
+   "before": "2008-10-29",
+   "factor": 0.9428,
+   "evidence": "Demerger of Arrow Textiles, 1 share for every 10 of Arrow Webtex (now Delta Corp). The price did not fall, so it is priced by the new share's first close: 12.25 on 11 May 2009 is Rs 1.225 a share held; factor C / (C + V), C 20.20. NSE's daily file proves the pair (first previous close 20.40). https://deltacorp.in/pdf/Delta%20Corp%20-%20QIP%20PPD.pdf (S331)"
+  },
+  {
+   "symbol": "FEL",
+   "before": "2010-09-17",
+   "factor": 0.9896,
+   "evidence": "Demerger of Agre Developers (mall management), 1 share of Rs 10 for every 20 of Pantaloon Retail. The price rose that day, so it is priced by the new share's first close: 104.10 on 31 Dec 2010 is Rs 5.205 a share held; factor C / (C + V), C 494.30. NSE's daily file proves the pair (first previous close 464.90). https://business-standard.com/article/companies/pantaloon-demerges-mall-biz-floats-step-down-arm-for-leasing-eateries-110042400074_1.html (S331)"
+  },
+  {
+   "symbol": "PAISALO",
+   "before": "2012-01-05",
+   "factor": 0.8754,
+   "evidence": "Demerger of S. E. Power, 1 share for 1 of S. E. Investments (now Paisalo Digital). The price rose that day, so it is priced by the new share's first close: 33.25 on 27 Jul 2012; factor C / (C + V), C 233.60. NSE's daily file proves the pair (first previous close 204.30). https://www.bseindia.com/bseplus/AnnualReport/534598/5345980312.pdf (S331)"
+  },
+  {
+   "symbol": "NETWORK18",
+   "before": "2008-03-11",
+   "factor": 0.8568,
+   "evidence": "Rights of one partly convertible preference share (Rs 200) for every 5 shares, record date 18 Mar 2008: Rs 50 of it is one equity share, Rs 150 stays a redeemable preference share and is not valued, nor is its warrant. NSE lists \"Rights - 1pccps:5eq\" with no price. (5 x 355.05 + 50) / 6 over 355.05; the close fell x0.881. https://www.nw18.com/reports/reports/Notices%20and%20Events/Other%20Notices/CALL%20MONEY%20NOTICE%20August%202008.pdf (S331)"
+  },
+  {
    "symbol": "WELCORP",
    "before": "2014-02-18",
    "factor": 0.9377,

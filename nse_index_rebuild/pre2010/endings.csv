@@ -86,7 +86,7 @@ GRINWELNOR,Grindwell Norton Ltd.,2002-04-19,81.65,withdrawn by NSE,,,2002-04-22,
 GULFOIL,Gulf Oil India Ltd.-Old,2002-09-04,38.3,merged,,,2002-08-21,other source,https://www.business-standard.com/article/companies/gulf-oil-idl-merger-in-force-102082101011_1.html ; https://www.lubesngreases.com/lubereport/2_35/gulf-oil-india-hitched-to-idl-industries/,became Gulf Oil Corporation; ratio not settled: two sources differ
 HERBETSON,Herbertsons Ltd.,2000-09-19,44.25,withdrawn by NSE,,,2002-07-29,NSE notice,https://nsearchives.nseindia.com/content/press/09072002.pdf ; https://nsearchives.nseindia.com/content/press/28042000.pdf,stopped the day before the batch of 2000-09-20 but is named only in the notice for 2002-07-29
 HINDALLOYS,HAMCO Mining & Smelting Ltd.,2000-08-01,1.45,suspended,,,2000-08-02,NSE notice,press release of 2000-07-17,formally delisted 2016-08-31 (delisting - liquidation)
-HINDEVELOP,Hindustan Development Corporation Ltd.,2000-08-01,3.15,open,,,,none,,"stopped the day before the batch suspended 2000-08-02; not named in it; formally delisted 2018-08-08 (compulsory delisting, fair value Rs 0); lead: SEBI notes a merger with Hindustan Engineering in June 2000 but still lists the share on 2000-09-18; renamed Malanpur Steel 2001-04-17, Hindusthan Engineering 2003-04-17; not in the official liquidators' lists; SEBI's circular of 2001 lists it as merged with Hindustan Engineering & Industries (CIR05FITTC2001A); terms and date not found, and NSE still delisted it in 2018"
+HINDEVELOP,Hindustan Development Corporation Ltd.,2000-08-01,3.15,restructured,,2 Hindusthan Engineering & Industries and 7 Hindustan Development (later Malanpur Steel) for 9,,press report,"suchetadalal.com/article/corporate-governance-taken-for-a-ride/3643.html (ratio); the scheme of April 2000: Kolkata tax tribunal, 24 Jan 2018 (read as search text)","stopped the day before the batch suspended 2000-08-02; not named in it; formally delisted 2018-08-08 (compulsory delisting, fair value Rs 0); lead: SEBI notes a merger with Hindustan Engineering in June 2000 but still lists the share on 2000-09-18; renamed Malanpur Steel 2001-04-17, Hindusthan Engineering 2003-04-17; not in the official liquidators' lists; SEBI's circular of 2001 lists it as merged with Hindustan Engineering & Industries (CIR05FITTC2001A); terms and date not found, and NSE still delisted it in 2018"
 HINDLEVCHM,Hind Lever Chemicals Ltd.,2004-06-11,318.7,merged,,,,index notice,press release of 2004-06-09,
 HINPOWPLUS,Hindustan Powerplus Ltd.,2002-09-30,20.5,withdrawn by NSE,,,2002-10-01,NSE notice,press release of 2002-09-04,
 HITECDRIL,Hitech Drilling Services India Ltd.,2002-05-06,48.15,merged,,"2 Aban Loyd for 5 (press, July 2001; read as search-result text)",,company document,https://www.abanoffshore.com/wp-content/uploads/2023/06/FY-2005.pdf,"Aban Loyd Chiles Offshore: its report says ""2002: Merger of Hitech Drilling Services India Limited"""
@@ -102,7 +102,7 @@ INDGYPSUM,India Gypsum Ltd.,2005-01-04,115.4,delisted,,,2005-01-12,NSE list,"pre
 INDIANORG,Indian Organic Chemicals Ltd.,2001-11-02,4.1,withdrawn by NSE,,,2001-11-05,NSE notice,press release of 2001-10-04,
 INDIAPHOTO,Kodak India Ltd.,2003-04-04,347.3,delisted,,,,NSE note in a name,"IndexInclExcl.xls, company name",
 INDIASEC,India Securities Ltd.,2001-02-27,3.2,withdrawn by NSE,,,2001-02-28,NSE notice,press release of 2001-01-25,
-INDOGULF,Indo Gulf Corporation Ltd.,2003-03-04,52.9,restructured,,,,index notice,press release of 2003-03-04,"fertiliser business to Indo Gulf Fertilisers, the rest to Hindalco"
+INDOGULF,Indo Gulf Corporation Ltd.,2003-03-04,52.9,restructured,,"1 Hindalco for 12, and shares of Indo Gulf Fertilisers",,index notice,"press release of 2003-03-04; Hindustan Times 14 Feb 2003, record date 13 Mar 2003","fertiliser business to Indo Gulf Fertilisers, the rest to Hindalco"
 INDORAMSYN,Indo Rama Synthetics (India) Ltd. - Old,2003-05-22,28.0,restructured,INDORAMA,,,index notice,press release of 2003-05-21,
 INDOXYGEN,Industrial Oxygen Co. Ltd.,2000-03-28,375.0,suspended,,,,NSE note in a name,"IndexInclExcl.xls, company name",
 INDYESTUF,IDI Ltd.,2000-12-19,4.85,withdrawn by NSE,,,2000-12-20,NSE notice,https://nsearchives.nseindia.com/content/press/15112000.pdf,
@@ -128,7 +128,7 @@ JINDALIRON,Jindal Iron & Steel Co. Ltd.,2005-02-17,427.35,merged,,,,index notice
 JINDLSTRIP,Jindal Strips Ltd. / Jindal Strips Ltd.,2003-09-08,361.45,restructured,,,,index notice,press release of 2003-09-08,
 JKCORP,JK Lakshmi Cement Ltd.,2003-01-20,10.65,withdrawn by NSE,,,2003-01-21,NSE notice,press release of 2002-12-20,
 JKIND,JK Tyre & Industries Ltd..,2002-09-30,21.85,withdrawn by NSE,,,2002-10-01,NSE notice,press release of 2002-09-04,
-JPIND,Jaiprakash Industries Ltd.,2004-03-19,118.05,merged,,,,index notice,press release of 2004-01-13,
+JPIND,Jaiprakash Industries Ltd.,2004-03-19,118.05,merged,,1 Jaiprakash Associates for 1,,index notice,"press release of 2004-01-13; company notice of 11 Mar 2004, record date 30 Mar 2004 (jalindia.com)",
 KELVINATOR,Whirlpool of India Ltd.,2003-08-08,21.05,withdrawn by NSE,,,2003-08-11,NSE notice,press release of 2003-07-11,
 KERALACHEM,Kerala Chemicals & Proteins Ltd.,2002-01-18,16.5,withdrawn by NSE,,,2002-01-21,NSE notice,press release of 2001-12-19,
 KINETICENG,Kinetic Engineering Ltd.,2002-09-30,70.8,withdrawn by NSE,,,2002-10-01,NSE notice,press release of 2002-09-04,
@@ -166,7 +166,7 @@ NARMDCHEMA,Narmada Chematur Petrochemicals Ltd.,2007-03-14,30.15,merged,,,,index
 NATPEROXID,National Peroxide Ltd.,2000-05-30,375.2,withdrawn by NSE,,,2000-05-31,NSE notice,press release of 2000-04-28,
 NEPCAGRO,NEPC Agro Foods Ltd.,2001-11-15,1.4,suspended,,,2001-11-19,NSE notice,press release of 2001-11-02,"formally delisted 2017-09-15 (compulsory delisting, fair value Rs 8.34)"
 NESTLE,Nestle India Ltd.,2003-08-01,549.85,withdrawn by NSE,,,2003-08-04,NSE notice,press release of 2003-05-28,
-NIIT,NIIT Ltd.,2004-07-08,162.9,restructured,NIITLTD,,,index notice,press release of 2004-06-29,
+NIIT,NIIT Ltd.,2004-07-08,162.9,restructured,NIITLTD,"75 NIIT Technologies for 100, and the old shares",,index notice,"press release of 2004-06-29; NIIT Technologies annual report 2004-05, record date 16 Jul 2004",
 NIPPONDENS,Denso India Ltd.,2002-09-30,20.0,withdrawn by NSE,,,2002-10-01,NSE notice,press release of 2002-09-04,
 NOVAPETRO,GSL Nova Petrochemicals Ltd.,2009-10-20,25.7,restructured,NOVA,"for each Rs 10 share: a Rs 5 share in GSL Nova, plus a new Rs 5 share in CIL Nova (one-for-one is confirmed for GSL Nova by its share count; not separately for CIL Nova)",2009-10-22,NSE notice,https://www.bseindia.com/bseplus/AnnualReport/530605/5306050310.pdf ; https://nsearchives.nseindia.com/content/press/10122009.htm,"NOVA (Nova Petrochemicals, renamed GSL Nova) and CIL Nova Petrochemicals (demerged)"
 NOVARTIND,Novartis India Ltd. / Novartis India Ltd.,2003-04-30,217.15,withdrawn by NSE,,,2003-05-02,NSE notice,press release of 2003-02-21,
@@ -234,7 +234,7 @@ SRIADIKARI,Sri Adhikari Brothers Television Network Ltd.,2007-10-24,18.85,restru
 SRIVISHCEM,Sri Vishnu Cement Ltd.,2003-02-24,142.0,merged,,,,NSE note in a name,"IndexInclExcl.xls, company name",formally delisted 2003-03-10 (voluntary delisting)
 STDIND,Standard Industries Ltd.,2003-11-18,6.6,restructured,,,,index notice,press release of 2003-11-18,
 STERLINHOL,Sterling Holiday Resorts (India) Ltd.,2000-02-29,9.5,withdrawn by NSE,,,2000-03-01,NSE notice,press release of 2000-01-28,
-STERLITE,Sterlite Industries (India) Ltd (Erstwhile),2000-09-26,1102.2,restructured,STERLITIND,,2000-09-27,NSE notice,press release of 2000-09-13,
+STERLITE,Sterlite Industries (India) Ltd (Erstwhile),2000-09-26,1102.2,restructured,STERLITIND,1 Sterlite Optical for 1; the old share goes from Rs 10 to Rs 5,2000-09-27,NSE notice,press release of 2000-09-13,
 STERLITIND,Sterlite Industries (India) Ltd.,2002-05-10,142.45,suspended,,,,NSE note in a name,"IndexInclExcl.xls, company name",
 SUNDRMCLAY,Sundaram Clayton Ltd.- OLD,2008-04-23,675.5,restructured,,,,index notice,press release of 2008-04-11,
 SUNEARTH,Sun Earth Ceramics Ltd.,2003-03-13,1.9,suspended,,,2003-03-14,NSE notice,https://nsearchives.nseindia.com/content/press/28022003.pdf,"formally delisted 2017-03-24 (compulsory delisting, fair value Rs 0)"
@@ -259,7 +259,7 @@ UNITEDPHOS,United Phosphorous Ltd.,2003-12-04,483.7,restructured,UNIPHOS,,,index
 UNIWESTBNK,United Western Bank Ltd.,2006-09-29,25.9,merged,,,,index notice,press release of 2006-10-04,
 USHAINDIA,Usha (India) Ltd.,2002-09-30,0.95,withdrawn by NSE,,,2002-10-01,NSE notice,press release of 2002-09-04,
 VARDHMNSPG,Vardhman Holdings Ltd.,2005-04-12,318.5,restructured,,,,index notice,press release of 2005-04-12,
-VDOCONINTL,Videocon International Ltd.,2006-01-05,84.25,merged,,,,index notice,press release of 2006-01-04,
+VDOCONINTL,Videocon International Ltd.,2006-01-05,84.25,merged,,1 Videocon Industries for 5,,index notice,"press release of 2006-01-04; Calcutta Stock Exchange notice of 9 Jan 2006, record date 16 Jan 2006",
 VIKASWSP,Vikas WSP Ltd.,2001-11-02,7.5,withdrawn by NSE,,,2001-11-05,NSE notice,press release of 2001-10-04,
 VINYLCHEM,Vinyl Chemicals (India) Ltd.,2008-02-13,15.7,restructured,VINYLINDIA,one Re 1 share for each Rs 10 share; whether Pidilite shares were also given not checked,2008-07-21,other source,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR_NA_BSE/2009/5241290309.PDF,VINYLINDIA (Vinyl Chemicals (India) Ltd)
 VIRALFILA,Viral Filaments Ltd.,1999-03-16,1.8,withdrawn by NSE,,,1999-03-17,NSE notice,https://niftyindices.com/Press_Release/ind_prs25021999.pdf,

@@ -378,8 +378,10 @@ def main(argv=None) -> int:
     raw_close.index = pd.DatetimeIndex(raw_close.index)
     ours = {s: npx.landed_in(last, s) for s in raw_close.columns}
     factor_days = pd.DataFrame({s: close[c].reindex(raw_close.index) / raw_close[s] for s, c in ours.items() if c in close.columns})
-    report["demergers_not_taken_out"] = missed_demergers(every_row, actions, factor_days)
-    report["rights_without_a_price"] = rights_without_a_price(actions, factor_days)
+    # NSE's list names a company by its later ticker (RELMEDIA) while the prices of the day are under the old one (ADLABSFILM)
+    then = npx.on_trading_symbol(actions, raw_close, renames)
+    report["demergers_not_taken_out"] = missed_demergers(every_row, then, factor_days)
+    report["rights_without_a_price"] = rights_without_a_price(then, factor_days)
     for line in report["rights_without_a_price"]:
         print(f"rights issue with no price: {line}")
     for line in report["demergers_not_taken_out"]:
