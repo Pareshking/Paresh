@@ -127,6 +127,7 @@ sessions that hold them: **archiving a session loses its tasks**, and this table
 
 | IST | What | Task |
 |---|---|---|
+| 27 Dec 20:00 | S334: the live site after the Backtest's early years went live (#899, 26 Dec): no restart, Portfolio and Actions at their usual speed. No other code merges before the freeze read of 5 Jan, but for a live fault (coordinating session) | `trig_01Dy6yQgUFdhTVwhR9wjrJXc` |
 | 28 Dec 09:00 | S329: Sunday's weekly Backtest tests, the first on the live rule; sections 4 and 9 of the Backtest page filled in (audit) | `trig_01VrG24LuLy9USGJtLCMeTP4` |
 | 28 Dec 16:45 | S314: does a small data update keep the prices cached, live (none could be seen on 25 Dec) | `trig_01Ex8MsSnfxyjEznqLJwwu4q` |
 | 29 Dec 08:20 | S325: the first nightly corporate-action line; the clock's Monday night; the open GitHub alerts closed by themselves; NSE's Q2 FY27 earnings review (audit) | `trig_016ErtzgDpgAu458nrSRjJpe` |
