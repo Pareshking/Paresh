@@ -138,6 +138,22 @@ def _num(v: str) -> float:
     return float(NUM.sub("", v) or 0)
 
 
+def whole(paid: dict) -> list:
+    """The year ends whose paid-up capital is the whole of it, out of {year end: Rs crore}. A split
+    does not move it. Out go a year over five times the years on both sides (Vijaya Bank, 2004: 4,333.52
+    for 433.52), and one under a tenth of the last good year (Raasi Cement, 1999 on: 0.83 after 16.54) or
+    of the year after it (Bank of Rajasthan, 2000: 5.00 before 98.57)."""
+    days = sorted(paid)
+    days = [d for i, d in enumerate(days) if not (0 < i < len(days) - 1
+            and paid[d] > 5 * max(paid[days[i - 1]], paid[days[i + 1]]))]
+    out: list = []
+    for i, d in enumerate(days):
+        after = paid[days[i + 1]] if i + 1 < len(days) and (days[i + 1] - d).days <= 460 else 0
+        if paid[d] >= .1 * max(paid[out[-1]] if out else 0, after):
+            out.append(d)
+    return out
+
+
 def yearly(src: Path, today, pages: dict[str, str], reports: pd.DataFrame) -> pd.DataFrame:
     """The yearly tables: gr/cap.jsonl (by ticker), rd/cap.jsonl (by page number, `pages` names its
     ticker) and annual report counts. A row counts when shares x face value is its paid-up capital."""
@@ -148,7 +164,7 @@ def yearly(src: Path, today, pages: dict[str, str], reports: pd.DataFrame) -> pd
             x = json.loads(line)
             t = pages.get(x["i"]) if name == "rd" else today(x["c"])
             year: dict = {}
-            for a, b, kind, _, _, n, face, paid in x["rows"] if t else ():
+            for a, b, kind, _, issued, n, face, paid in x["rows"] if t else ():
                 n, face, paid = _num(n), _num(face), _num(paid)
                 if "pref" in kind.lower() or n < 1000 or not face or abs(n * face / 1e7 - paid) > max(.02 * paid, .011):
                     continue
@@ -156,10 +172,14 @@ def yearly(src: Path, today, pages: dict[str, str], reports: pd.DataFrame) -> pd
                 for y in range(int(a) + 1, int(b) + 1) if int(a) < int(b) else (int(b),):
                     day = pd.Timestamp(y, 3, 31) if int(a) < int(b) else pd.Timestamp(y, 12, 31)
                     # two rows for a year: the smaller is a second class, at times preference shares named
-                    # "Equity Share" (Piramal, 2004: 15,00,000 of Rs 100)
-                    if paid > year.get(day, (0, 0))[1]:
-                        year[day] = (n, paid)
-            rows += [(t, day, n, source) for day, (n, _) in year.items()]
+                    # "Equity Share" (Piramal, 2004: 15,00,000 of Rs 100). Unless one of them is the whole
+                    # equity capital of the page's own column (Malwa Cotton: 6.17 crore, beside 17.25 of Rs 100)
+                    if paid < .5 * _num(issued):
+                        continue              # a part of it, the rest not shown (Henkel Spic, 1999: 28 of 110.75)
+                    rank = (abs(paid - _num(issued)) <= .011, paid)
+                    if rank > year.get(day, (0, (False, 0)))[1]:
+                        year[day] = (n, rank)
+            rows += [(t, day, year[day][0], source) for day in whole({d: v[1][1] for d, v in year.items()})]
     rows += [(r.ticker, r.date, r.shares, "annual_report") for r in reports.itertuples()]
     return pd.DataFrame(rows, columns=["ticker", "date", "shares", "source"]).drop_duplicates()
 

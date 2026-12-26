@@ -94,3 +94,16 @@ def test_every_company_document_figure_names_its_source():
     assert set(d.source) == {"offer_document", "dated_report", "annual_report"}
     assert d[d.source == "dated_report"].document.str.startswith("https://").all()
     assert d[d.source == "offer_document"].document.str.startswith("https://www.sebi.gov.in/").all()
+
+
+def test_a_split_after_the_last_count_is_applied():
+    assert _series([("2000-03-31", 8_625_112, "yearly_table")], [("2001-02-07", 0.5)])[-1] == (
+        "2001-02-07", 17_250_224, "split_or_bonus")
+
+
+def test_a_misprinted_or_partial_year_is_left_out():
+    """Vijaya Bank, 2004: 4,333.52 crore for 433.52. Raasi Cement: 0.83 for good after 16.54."""
+    day = lambda y: pd.Timestamp(y, 3, 31)  # noqa: E731
+    assert readings.whole({day(2003): 333.52, day(2004): 4333.52, day(2005): 433.52}) == [day(2003), day(2005)]
+    assert readings.whole({day(1998): 16.54, day(1999): .83, day(2000): .83}) == [day(1998)]
+    assert readings.whole({day(2000): 5.0, day(2001): 98.57}) == [day(2001)]

@@ -34,7 +34,7 @@ SOURCES = {          # best first; the first one wins on a day two sources share
     "nse_review": "NSE yearly market review, month-end market cap of the Nifty 50 / close (Apr 1998 to Mar 2004)",
     "offer_document": "prospectus, letter of offer or public announcement at SEBI (company_documents.csv, with its link)",
     "dated_report": "annual report at BSE, the count on a day it states (company_documents.csv, with its link)",
-    "yearly_table": "yearly capital table, financial year end (1990 on, companies still listed)",
+    "yearly_table": "yearly capital table, financial year end (1990 on)",
     "yearly_table_2": "a second yearly capital table (2006 on, some companies since gone)",
     "annual_report": "annual report, the count two reports agree on, or read by eye",
 }
@@ -153,6 +153,12 @@ def series(obs: pd.DataFrame, acts: pd.DataFrame | None, unmade: list | None = N
         if abs(n / expect - 1) > SAME:
             out.append({"from": day, "shares": n, "not_before": max([prev[0], *[d for d, _ in between]]), "source": src})
         prev = (day, n)
+    # A split or bonus after the last count seen (Sun Earth Ceramics, February 2001).
+    run = prev[1] if prev else 0
+    for d, f in ex:
+        if prev and d > prev[0]:
+            run *= f
+            out.append({"from": d, "shares": round(run), "not_before": d, "source": "split_or_bonus"})
     return out, late
 
 
