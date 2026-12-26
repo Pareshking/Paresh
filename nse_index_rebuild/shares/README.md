@@ -7,6 +7,7 @@ price history is not used and not changed: it is divided by later splits.
 |---|---|
 | `counts.csv` | One row per change: ticker (today's), `from`, `shares`, `not_before` (the last day the old count was still seen), `source` |
 | `company_documents.csv` | Counts read by eye from SEBI offer documents and annual reports, each with its link where there is one |
+| `old_tickers.csv` | 49 old tickers `src/loaders/nse_identity.py` does not link to today's, read by `readings.py`: look a company up under `today` |
 | `promoters.csv` | The promoters' share of each company, by filing at NSE, from December 2015: a row when it changed |
 | `market_cap.py` | `shares_on` and `market_caps`: the count on a day, empty where it is not known |
 | `fetch.py`, `readings.py`, `build.py` | Download, read, build. `build.py` states each source and rule |
@@ -55,14 +56,14 @@ Members of the Nifty 500 with a price that month end, and how many have a count 
 
 | Month end | Members | Count | Sure |
 |---|---|---|---|
-| Dec 1998 | 469 | 392 | 371 |
-| Dec 2000 | 465 | 406 | 382 |
-| Dec 2002 | 483 | 464 | 442 |
+| Dec 1998 | 469 | 393 | 371 |
+| Dec 2000 | 465 | 407 | 383 |
+| Dec 2002 | 483 | 465 | 442 |
 | Dec 2004 | 468 | 454 | 428 |
 | Dec 2006 | 470 | 455 | 421 |
 | Dec 2008 | 470 | 464 | 457 |
 
-21 companies have no count at all; the last left the index in March 2005. A backtest that filters on market cap before 2008 leaves out members only because their count is missing, and those are
+20 companies have no count at all; the last left the index in March 2005. A backtest that filters on market cap before 2008 leaves out members only because their count is missing, and those are
 mostly companies that later merged or were delisted: a survivorship bias. Use it from 2008, or fill the gaps first.
 
 From 2010 to December 2026 every member of the Nifty 500 and the Total Market has a count in every month it has a
@@ -76,4 +77,6 @@ included. They give the year-end count and often the day of an allotment (`dated
 
 - Shares with differential voting rights and partly paid shares are not added to the ordinary count.
 - The yearly tables of companies outside the Nifty 500 before 2010 were checked by the totals only.
+- A demerger is dated in a yearly table by its accounts: Jindal Strips (NSIL) shows 5.1 million shares from March 2003, but
+  its price fell in September 2003, so its market cap of April to September 2003 is too low.
 - Free float is held only as the promoters' share (from December 2015); locked-in shares are not taken out.

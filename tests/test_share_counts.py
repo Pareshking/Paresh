@@ -107,3 +107,9 @@ def test_a_misprinted_or_partial_year_is_left_out():
     assert readings.whole({day(2003): 333.52, day(2004): 4333.52, day(2005): 433.52}) == [day(2003), day(2005)]
     assert readings.whole({day(1998): 16.54, day(1999): .83, day(2000): .83}) == [day(1998)]
     assert readings.whole({day(2000): 5.0, day(2001): 98.57}) == [day(2001)]
+
+
+def test_every_old_ticker_leads_to_a_count():
+    old = pd.read_csv(HERE / "old_tickers.csv")
+    held = set(pd.read_csv(HERE / "counts.csv").ticker)
+    assert old.old.is_unique and set(old.today) <= held and not set(old.old) & held

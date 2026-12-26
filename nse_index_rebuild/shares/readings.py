@@ -256,7 +256,7 @@ def main(work: str, raw_pack: str, actions_dir: str) -> None:
     to = {r.old: r.new for r in t.itertuples() if not r.conflict}
 
     # Old tickers NSE's rename list lacks (CEAT -> CEATLTD), matched by company name
-    alias = json.loads((w / "src/rd/alias.json").read_text()) if (w / "src/rd/alias.json").exists() else {}
+    alias = dict(pd.read_csv(HERE / "old_tickers.csv").itertuples(index=False, name=None))
 
     def today(s: str) -> str:
         s = to.get(s, s)
