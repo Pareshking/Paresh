@@ -232,3 +232,30 @@ def test_the_kept_figures_hold_no_price_frame():
     kept = bv.light(h)
     assert kept == {"key": "nifty_500", "early": {"stop": 50.0}} and h["close"] is frame
     assert bv.light({"key": "x", "close": frame, "early": None}) == {"key": "x", "early": None}
+
+
+def test_the_turn_is_not_held_while_the_files_are_read(monkeypatch):
+    """Portfolio and Actions wait for the same turn on a record that is not cached: a slow download must not hold it."""
+    from src.engine import compute_gate
+    from src.ui.views import backtest_view as bv
+    read = []
+    for name in ("_early_close", "_early_value", "_long_value"):
+        monkeypatch.setattr(bv, name, lambda name=name: read.append((name, compute_gate.busy())))
+    with bv.early_turn({"start": pd.Period("1999-07", "M"), "floor": 1.0, "early_floor": 10.0}):
+        assert read == [("_early_close", False), ("_early_value", False), ("_long_value", False)]
+    read.clear()
+    with bv.early_turn({"start": pd.Period("1999-07", "M"), "floor": 0.0, "early_floor": 0.0}):
+        assert read == [("_early_close", False)]
+
+
+def test_the_turn_ends_before_the_page_and_the_download_are_built():
+    import ast
+    import inspect
+
+    from src.ui.views import backtest_view as bv
+    tree = ast.parse(inspect.getsource(bv.render_backtest_view))
+    turn = next(n for n in ast.walk(tree) if isinstance(n, ast.With) and "early_turn" in ast.unparse(n.items[0]))
+    after = [n for n in tree.body[0].body if n.lineno > turn.end_lineno]
+    inside, outside = ast.unparse(turn), "\n".join(ast.unparse(n) for n in after)
+    assert "res = _run(" in inside and "_derived(" not in inside
+    assert "_derived(" in outside and "_sections(f, spec)" in outside and "data = _export(" in outside

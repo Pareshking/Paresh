@@ -1603,10 +1603,18 @@ def _queue_note():
 def early_turn(choice: dict):
     """A run that starts before 2010 takes its turn before its prices are read, and gives their memory back after (S334):
     the frame of 27 years is over twice the default run's, and four readers held four of them (2,662 MB; the server has
-    about 2,700). A run from 2010 queues only for the computation, as before."""
+    about 2,700). A run from 2010 queues only for the computation, as before.
+
+    Portfolio and Actions wait for the same turn when they strike a record that is not cached, so it holds only the
+    computation: the files are read before it (a slow download keeps nobody waiting), the figures are worked out after it."""
     if choice["start"] >= bp.DEFAULT_START:
         yield
         return
+    _early_close()
+    if choice.get("early_floor") or choice.get("floor"):
+        _early_value()
+    if choice.get("floor"):
+        _long_value()
     queued = _queue_note()
     with compute_gate.turn("A backtest from before 2010"):
         queued.empty()
@@ -1782,30 +1790,31 @@ def render_backtest_view(rank_df: pd.DataFrame, stock_cap: float, sector_cap: fl
             kit.note(f"NSE's {INDICES[s['no_buy_index']]} list does not cover this window.",
                      _from_month(s, h) + ", or take “Never buy” off above.", kind="warning")
             return
-        mark("run")
-        if res is None:
-            kit.note("Not enough price history for this window.", "The rules need 12 months of prices before the first "
-                     "month tested; pick a later start above.", kind="warning")
-            return
-        eq = pd.Series(res.get("equity_curve")).dropna()
-        if eq.empty or len(eq) < 2:
-            kit.empty("No completed month in this window yet.")
-            return
-        if s.get("no_buy_index") and res["tradebook"].empty:
-            kit.note("Nothing could be bought.", f"Every stock in this universe is on NSE's {INDICES[s['no_buy_index']]} list, which the rules "
-                     "above never buy from. Pick a wider universe, or take “Never buy” off.", kind="warning")
-            return
-        f, spec = _derived(_derived_key(s, h, bench, stock_cap, sector_cap, default), res, s, h, bench, default)
-        mark("derived")
-        sections = _sections(f, spec)
-        try:
-            data = _export(res, s, h, stock_cap, sector_cap)
-        except Exception as exc:  # the page must not fail because a download could not be built
-            from src.core.logger import logger
-            logger.warning("Backtest download not built: %s: %s", type(exc).__name__, exc)
-            data = None
-        name = _export_name(h, eq.index[0], eq.index[-1])
-    h = res = None            # nothing below reads a price: a frame is not held while the page is drawn
+    mark("run")
+    if res is None:
+        kit.note("Not enough price history for this window.", "The rules need 12 months of prices before the first "
+                 "month tested; pick a later start above.", kind="warning")
+        return
+    eq = pd.Series(res.get("equity_curve")).dropna()
+    if eq.empty or len(eq) < 2:
+        kit.empty("No completed month in this window yet.")
+        return
+    if s.get("no_buy_index") and res["tradebook"].empty:
+        kit.note("Nothing could be bought.", f"Every stock in this universe is on NSE's {INDICES[s['no_buy_index']]} list, which the rules "
+                 "above never buy from. Pick a wider universe, or take “Never buy” off.", kind="warning")
+        return
+    f, spec = _derived(_derived_key(s, h, bench, stock_cap, sector_cap, default), res, s, h, bench, default)
+    mark("derived")
+    # What is left needs the calendar and no price: a frame is not held while the page is drawn.
+    h = {**light(h), "close": h["close"].iloc[:, :0].copy(), "traded_value": None}
+    sections = _sections(f, spec)
+    try:
+        data = _export(res, s, h, stock_cap, sector_cap)
+    except Exception as exc:  # the page must not fail because a download could not be built
+        from src.core.logger import logger
+        logger.warning("Backtest download not built: %s: %s", type(exc).__name__, exc)
+        data = None
+    name = _export_name(h, eq.index[0], eq.index[-1])
     _draw(top, sections, lambda: _download(data, name) if data is not None else st.caption(
         "The download is not available for this run; the figures on the page are complete. Run it again to retry."),
         lambda: _rules_view().compare(s, stock_cap, sector_cap, f["mine"], f["bm_name"]))
