@@ -149,6 +149,7 @@ PROTECTED_DATASETS: tuple[str, ...] = (
     "reference/",                       # Yahoo, eod2, source B, MarketLens, TejHQ, SS ...
     "prices/screener/max_history",      # Screener's full history, weekly before the latest year
     "nse/",                             # NSE's bhavcopy since 2008, corporate actions, closed days
+    "prices/nse_early_*",               # NSE before 2010, as printed and adjusted (nse_early_prices.yml, S334)
     # Narrowed from "indices/" (owner, 22 Nov 2026, S195 4.6): indices/prices/research is retired.
     "indices/constituents/",            # each index's constituent snapshots
     "indices/membership/",              # point-in-time membership histories

@@ -37,13 +37,14 @@ CHANCE_T = 2.0
 
 
 def sales(closed_trades: pd.DataFrame | None, sale_rules: dict | None, close: pd.DataFrame,
-          bench: pd.Series) -> pd.DataFrame:
+          bench: pd.Series, stopped: dict | None = None) -> pd.DataFrame:
     """Every sale of the run, one row each: the rules it had broken, the trade's own result, and over the month and the
     three months after the sale the return of the stock sold, of the stocks bought at the same fill in its place (the
     average of them) and of the index. Closes, before costs.
 
     Blank where the price file ends before the period does (`AFTER`), and where nothing was bought at that fill. A
-    stock that stopped trading keeps its last price, as the book valued it."""
+    stock that stopped trading keeps its last price. Before 2010 the book sells such a stock for less than that (S334):
+    `stopped` says when (early_history.period_rules), so that the markdown is not read as a fall after the sale."""
     cols = ["symbol", "rules", "bought", "buy_price", "sold", "sell_price", "ret", "instead"]
     cols += [f"{who}_{m}" for m in AFTER for who in ("sold", "new", "index")]
     if closed_trades is None or closed_trades.empty or "Entry Date" not in closed_trades:
@@ -58,8 +59,13 @@ def sales(closed_trades: pd.DataFrame | None, sale_rules: dict | None, close: pd
         return pd.DataFrame(columns=cols)
     bought = {d: list(g) for d, g in ct["Symbol"].groupby(entry)}
     names = sorted({*done["Symbol"], *(s for d in exits.unique() for s in bought.get(d, []))} & set(close.columns))
-    px = close[names].ffill().to_numpy(dtype=float)
+    px = close[names].ffill().to_numpy(dtype=float, copy=True)
     at = {s: i for i, s in enumerate(names)}
+    for s in at.keys() & (stopped or {}).keys():
+        for began, again in stopped[s]:
+            i, j = close.index.searchsorted(began), len(px) if again is None else close.index.searchsorted(again)
+            if 0 < i < j:
+                px[i:j, at[s]] = px[i - 1, at[s]]
     level = bp.on_calendar(bench, close.index).to_numpy(dtype=float)
     row_of = {d: int(close.index.get_loc(d)) for d in exits.unique()}
     after: dict = {}                  # (fill row, period) -> every stock's return over it, or None when it is not over

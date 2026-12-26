@@ -94,8 +94,9 @@ def _silent(traded: np.ndarray) -> np.ndarray:
 
 
 def period_rules(close: pd.DataFrame, share: pd.DataFrame | None = None, *, stop_value: float = 0.5,
-                 floor: float = 0.0) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """(the closes the engine reads, which shares may be bought at each signal), for closes joined by `join_close`.
+                 floor: float = 0.0) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
+    """(the closes the engine reads, which shares may be bought at each signal, when each share was silent: symbol ->
+    [(first day without a trade, the day it traded again or None)]), for closes joined by `join_close`.
 
     Closes: a day without a trade carries the last one for up to 20 sessions; a longer silence is worth `stop_value` of the
     last price from its first day, for 45 sessions or until the share trades again, so the next monthly review meets it.
@@ -119,6 +120,11 @@ def period_rules(close: pd.DataFrame, share: pd.DataFrame | None = None, *, stop
     px[fill] = carried[fill]
     fill = quiet & ~short & (since <= STOP_SHOWN)
     px[fill] = carried[fill] * float(stop_value)
+    stopped: dict[str, list] = {}
+    for i, j in zip(*np.nonzero(fill & (since == 1)), strict=True):
+        again = i + int(until[i, j])
+        back = close.index[again] if again < n else close.iloc[n:, j].first_valid_index()
+        stopped.setdefault(close.columns[j], []).append((close.index[i], back))
     del carried, fill, quiet, short, until
     close.iloc[:n] = px
     del px
@@ -134,7 +140,7 @@ def period_rules(close: pd.DataFrame, share: pd.DataFrame | None = None, *, stop
     if floor and share is not None:
         part = share.reindex(index=close.index[:old], columns=close.columns).fillna(0.0).astype("float32")
         ok[:old] &= (part.rolling(FLOOR_WINDOW, min_periods=FLOOR_MIN).median() >= float(floor)).to_numpy()
-    return close, pd.DataFrame(ok, index=close.index, columns=close.columns)
+    return close, pd.DataFrame(ok, index=close.index, columns=close.columns), stopped
 
 
 def cost_schedule(cost_bps: float) -> tuple[tuple[str, float], ...]:

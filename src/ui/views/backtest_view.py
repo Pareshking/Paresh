@@ -350,13 +350,13 @@ def _history_inputs(rank_df: pd.DataFrame, choice: dict, bounds: dict) -> dict |
     to_latest = end == bounds["months"][-1]
     ever, period, share_floor = iu.ever_members(membership), None, float(choice.get("early_floor") or 0.0)
     if old is not None:
-        close, gate = _early_frames(old, close, ever, float(choice.get("early_stop", EARLY_STOP)) / 100.0, share_floor)
+        close, gate, stopped = _early_frames(old, close, ever, float(choice.get("early_stop", EARLY_STOP)) / 100.0, share_floor)
         if gate is None:
             kit.note("Traded value before 2010 is not available right now, so that floor is off for this run.", kind="warning")
             share_floor = 0.0
-            close, gate = _early_frames(old, bounds["close"], ever, float(choice.get("early_stop", EARLY_STOP)) / 100.0, 0.0)
+            close, gate, stopped = _early_frames(old, bounds["close"], ever, float(choice.get("early_stop", EARLY_STOP)) / 100.0, 0.0)
         period = {"stop": float(choice.get("early_stop", EARLY_STOP)), "floor": share_floor, "costs": bool(choice.get("early_costs", True)),
-                  "gate": gate}
+                  "gate": gate, "stopped": stopped}
     frame, close_fingerprint = _run_frame(close, report, key + (f"|early|{period['stop']:g}|{share_floor:g}|{bounds['months'][-1]}" if period else ""),
                                           ever, end, to_latest)
     cols = list(frame.columns)
@@ -399,14 +399,14 @@ EARLY_STOP = 50.0       # % of its last price a share that stops trading is sold
 
 
 def _early_frames(early: pd.DataFrame, long: pd.DataFrame, ever, stop: float, floor: float):
-    """(closes from 1997 to date under the period's rules, what may be bought at each signal) for a list's members; the
-    second is None when a floor is asked for and the traded values cannot be had."""
+    """(closes from 1997 to date under the period's rules, what may be bought at each signal, when each share was silent) for
+    a list's members; the second is None when a floor is asked for and the traded values cannot be had."""
     share = None
     cols = sorted(set(ever) & (set(early.columns) | set(long.columns)))
     if floor:
         value = _early_value()
         if value is None:
-            return long, None
+            return long, None, {}
         from src.loaders import nse_early
         share = nse_early.share(value[[c for c in value.columns if c in set(cols) or c == nse_early.ALL]])
     joined, _unscaled = eh.join_close(early[[c for c in cols if c in early.columns]], long[[c for c in cols if c in long.columns]])
@@ -1466,7 +1466,8 @@ def gather(res: dict, s: dict, h: dict, bench: pd.Series, default: bool) -> dict
         "trades": bp.trade_stats(res.get("closed_trades")),
         "periods": bp.periods(res.get("monthly")),
         # Sections 7, 8 and 10 (S329), all cut from this one run.
-        "sales": br.sales(res.get("closed_trades"), res.get("sale_rules"), h["close"], primary),
+        "sales": br.sales(res.get("closed_trades"), res.get("sale_rules"), h["close"], primary,
+                          (h.get("early") or {}).get("stopped")),
         "rolling": br.rolling(eq, primary), "rolling_line": br.rolling_line(eq, primary), "mine": br.pack(res, primary),
         "long_last": pd.Timestamp(h["close"].index[-1]),
         "indices_as_of": store.as_of if store is not None else None,
