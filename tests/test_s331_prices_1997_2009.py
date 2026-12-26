@@ -1,6 +1,7 @@
 """S331: the price file of August 1997 to 2009 and the actions taken out of it."""
 import csv
 import importlib.util
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -92,7 +93,7 @@ def test_actions_found_against_bse_and_the_action_tables_are_in(bp):
     back = {("2004-07-08", "PGHH"): 2 / 3, ("2004-08-02", "GUJNRECOKE"): 4 / 9, ("2005-03-21", "BEPL"): 0.1, ("2005-07-13", "SUBROS"): 0.5,
             ("2006-01-27", "ANSALINFRA"): 2 / 3, ("2006-09-29", "ASSAMCO"): 0.1, ("2006-11-21", "BBL"): 0.1, ("2007-03-08", "PUNJABCHEM"): 0.5}
     # (last close, new shares, held, price): the ex-rights price over the last close
-    rights = {("1999-05-24", "ACC"): (181, 1, 4, 55), ("2004-03-18", "CHOLAINV"): (75.2, 1, 2, 55), ("2006-10-19", "TATACOFFEE"): (339.6, 1, 2, 250),
+    rights = {("1999-05-26", "ACC"): (179.4, 1, 4, 55), ("2004-03-18", "CHOLAINV"): (75.2, 1, 2, 55), ("2006-10-19", "TATACOFFEE"): (339.6, 1, 2, 250),
               ("2007-10-30", "ITDCEM"): (841, 1, 1, 425), ("2008-09-10", "TATAINVEST"): (495.6, 2, 5, 325)}
     for k, f in back.items():
         assert held[k] == pytest.approx(f, abs=1e-4), k
@@ -118,5 +119,24 @@ def test_a_payout_of_a_tenth_of_the_price_is_taken_out(bp):
     held = {(a["date"], a["ticker"]): float(a["factor"]) for a in _rows("actions.csv")}
     for k, (last, paid) in {("2001-05-23", "IDBI"): (27.95, 4.5), ("2001-09-05", "VSNL"): (273.9, 50), ("2002-08-07", "TNPETRO"): (24, 2.5)}.items():
         assert paid / last >= 0.1 and held[k] == pytest.approx((last - paid) / last, abs=1e-4), k
-    # a payout known only by the day it was announced is not placed by guess: such picks did no better than chance
-    assert not [a for a in _rows("actions.csv") if a["source"].startswith("Economic Times dividend table") and a["date"] < "2000-08" and a["ticker"] != "IDBI"]
+
+
+def test_before_july_2001_an_ex_date_is_a_settlement_start(bp):
+    """F84: NSE's settlement ran from Wednesday; 1,233 of the 1,264 ex-dates before Jul 2001 in its own list are Wednesdays."""
+    rows = [a for a in _rows("actions.csv") if "1997-08" <= a["date"] < "2001-06-29" and "locked at the daily limit" not in a["action"]]
+    other = [a for a in rows if pd.Timestamp(a["date"]).day_name() not in ("Wednesday", "Thursday")]    # Thursday: the Wednesday was a holiday
+    assert len(rows) > 150 and len(other) <= 9, [(a["date"], a["ticker"]) for a in other]
+    assert not [a for a in other if "dividend" in a["action"]]      # a payout often shows no fall of its own size, so it must keep the rule
+
+
+def test_the_actions_in_nses_own_list_are_in_on_its_dates(bp):
+    """F84: NSE's list of 1995-2007 (corporates-corporateActions; before 2005 only the last entry of each company)."""
+    key = bp.chains()
+    held = {}
+    for a in _rows("actions.csv"):
+        held.setdefault(key[a["ticker"]], []).append(a["date"])
+    listed = [r for r in _rows("nse_actions_1995_2007.csv") if "1997-08" <= r["ex_date"] < "2008" and r["symbol"] in key
+              and re.search(r"bonus|fv ?sp|split", r["subject"], re.I)]
+    assert len(listed) > 60
+    late = [r for r in listed if not any(abs((pd.Timestamp(d) - pd.Timestamp(r["ex_date"])).days) <= 6 for d in held.get(key[r["symbol"]], []))]
+    assert late == []
