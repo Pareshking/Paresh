@@ -32,6 +32,7 @@ SOURCES = {          # best first; the first one wins on a day two sources share
     "nse_filing": "company's shareholding filing at NSE (Dec 2015 on)",
     "nse_index_file": "NSE CNX 500 index file, ISSUE_CAP (Jan to Oct 2010)",
     "nse_review": "NSE yearly market review, month-end market cap of the Nifty 50 / close (Apr 1998 to Mar 2004)",
+    "offer_document": "prospectus, letter of offer or public announcement at SEBI (company_documents.csv, with its link)",
     "yearly_table": "yearly capital table, financial year end (1990 on, companies still listed)",
     "yearly_table_2": "a second yearly capital table (2006 on, some companies since gone)",
     "annual_report": "annual report, the count two reports agree on",

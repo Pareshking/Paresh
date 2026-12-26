@@ -116,7 +116,7 @@ def _num(v: str) -> float:
     return float(NUM.sub("", v) or 0)
 
 
-def yearly(src: Path, today, pages: dict[str, str], reports: pd.DataFrame | None) -> pd.DataFrame:
+def yearly(src: Path, today, pages: dict[str, str], reports: pd.DataFrame) -> pd.DataFrame:
     """The yearly tables: gr/cap.jsonl (by ticker), rd/cap.jsonl (by page number, `pages` names its
     ticker) and annual report counts. A row counts when shares x face value is its paid-up capital."""
     rows = []
@@ -132,8 +132,7 @@ def yearly(src: Path, today, pages: dict[str, str], reports: pd.DataFrame | None
                 # "1994 - 1999" is five years with one count; "2003 - 2003" a year that ends in December
                 for y in range(int(a) + 1, int(b) + 1) if int(a) < int(b) else (int(b),):
                     rows.append((t, pd.Timestamp(y, 3, 31) if int(a) < int(b) else pd.Timestamp(y, 12, 31), n, source))
-    if reports is not None:
-        rows += [(r.ticker, r.date, r.shares, "annual_report") for r in reports.itertuples()]
+    rows += [(r.ticker, r.date, r.shares, "annual_report") for r in reports.itertuples()]
     return pd.DataFrame(rows, columns=["ticker", "date", "shares", "source"]).drop_duplicates()
 
 
@@ -156,6 +155,7 @@ def reviews(f: Path) -> list[tuple]:
     return list(pd.read_csv(f, parse_dates=["date"]).itertuples(index=False, name=None)) if f.exists() else []
 
 
+HERE = Path(__file__).resolve().parent
 FACES = (1, 2, 5, 10)      # rupees; the companies of the Nifty 100
 
 
@@ -221,12 +221,14 @@ def main(work: str, raw_pack: str, actions_dir: str) -> None:
     counts += cap_files(w / "src/nse", raw)
     counts += zipped(w / "src/pr", "mcap", "Symbol", "Issue Size", "nse_daily")
     counts += zipped(w / "src/ix", "ix", "SYMBOL", "ISSUE_CAP", "nse_index_file")
+    offers = pd.read_csv(HERE / "company_documents.csv", parse_dates=["date"]).query("source == 'offer_document'")
+    counts += list(offers[["company", "date", "shares", "source"]].itertuples(index=False, name=None))
     o = pd.DataFrame(counts, columns=["symbol", "date", "shares", "source"])
     o["ticker"] = o.symbol.map(today)
     a = actions(Path(actions_dir), today)
     pages = json.loads((w / "src/rd/pages.json").read_text()) if (w / "src/rd/pages.json").exists() else {}
-    rep = w / "src/reports.csv"
-    g = yearly(w / "src", today, pages, pd.read_csv(rep, parse_dates=["date"]) if rep.exists() else None)
+    docs = pd.read_csv(HERE / "company_documents.csv", parse_dates=["date"])
+    g = yearly(w / "src", today, pages, docs[docs.source == "annual_report"].assign(ticker=lambda x: x.company.map(today)))
     g = agreeing(g, o)
     known = pd.concat([x[["ticker", "date", "shares", "source"]] for x in (o, g)])
     m = pd.DataFrame(capital(w / "src/capital.csv", known, dict(tuple(a.groupby("ticker"))), today),
