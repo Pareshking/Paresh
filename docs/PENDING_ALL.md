@@ -89,6 +89,7 @@ Every dated row of D and E has a scheduled check since 25 Dec; the dates and tas
 | E7 | 1 Feb | The Union Budget: new capital-gains or STT rates would need dated values in `after_tax.py` and the cost line | 25 Dec; monthly check of 5 Feb |
 | E8 | before 28 Oct 2027 | The November 2027 book fills on 29 Oct 2027, when NSE holds only the Diwali Muhurat evening session: buy at that close or on another day? The user decides | 25 Dec; monthly check of 5 Oct |
 | E9 | 30 Mar 2027 | One signal night holds NSE's half-yearly index change, S330 and the first reset to 5%: rehearsed the week before | S330, S111, S196; check of 22 Mar |
+| E10 | January, after the freeze | The weekly audit of the long price file reads a fixed list of NSE actions that ends on 9 Oct 2026, so it no longer checks payouts of 10% or more after that day. The file itself takes them from NSE's daily files, so no price is wrong because of it. Give the audit the daily files' rows for later days, or a new list; issue #898 stays open until then | 26 Dec, issue #898 |
 
 ## F. Work with no date, in the order suggested
 
