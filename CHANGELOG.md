@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-26
+- **Backtest: the start can now go back to July 1999** (Nifty 500 and Nifty 50; the Nifty 100 from February 2000), on NSE's own daily files and the index lists of the time, companies that later vanished included. 831 splits, bonuses, rights, demergers and large dividends are taken out. The page still opens on January 2010, and that run is unchanged (S334).
+- Three new settings, used only before 2010: what a share that stops trading is sold at, the smallest share of all NSE trading, and the trading costs of the time (3% a round trip to 2000). The trust table says how far these years can be relied on.
+- From July 1999 the live rule made 27.2% a year against 13.2% for the Nifty 500, before tax, and at its worst had lost 64.7%.
+
 ## 2026-12-25
 - **Fixed: every page with a ranking failed from about 09:14 to the next restart** (25 Dec, IST), after the selling rule went in. Streamlit's server took the new files but kept running its old copy of the main one, because a tab was open somewhere. The app now notices that and starts the run again on the new copy.
 - **The selling rule changes with the January 2027 book.** A holding is now sold below its 200D EMA (it was the 50D) or past the 90th qualified (it was the 40th); more than 20% below the 52-week high still sells. Buying is unchanged: above the 50D EMA, within 20% of the high, the first 20. The first check under it is 30 December. In the tests from 2010 the old rule sold many stocks that went on rising; it is a judgement, not a proven gain (S329, `docs/BACKTEST_RECORD.md` §4-5). No recorded month changes.

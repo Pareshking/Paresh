@@ -140,6 +140,8 @@ CAUTION_NOTES = {
     ("backtest_view.py", '"The Nifty 500\'s closes are unavailable."'): "the benchmark is missing",
     ("backtest_view.py", '"Not enough price history for this window."'): "history missing for the window",
     ("backtest_view.py", '"Traded value is not available right now'): "traded value missing; the floor is off",
+    ("backtest_view.py", '"The prices before 2010 are not available'): "the early file is missing: the test starts in 2010 (S334)",
+    ("backtest_view.py", '"Traded value before 2010 is not available'): "traded value missing; the floor is off (S334)",
     ("config_view.py", 'f"The last sync ('): "the sync failed",
     ("config_view.py", '"All five lookback weights are zero'): "a setting that cannot rank: wrong",
     ("config_view.py", 'f"The stock cap ({new_stc}%) is above'): "two caps no book can meet: wrong",

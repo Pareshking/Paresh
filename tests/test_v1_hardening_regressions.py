@@ -76,6 +76,8 @@ _REVIEWED_FORWARD_FILLS = {
     "src/engine/book_risk.py": 1,            # returns on the last print, as the backtester values holdings
     "src/engine/calendar_momentum.py": 3,    # the anchor price, and the close across a hole for the
                                              # volatility (C04-031), both limit=ANCHOR_STALENESS_LIMIT
+    "src/engine/early_history.py": 2,        # a day without a trade, before 2010 only: up to 20 sessions, then a share of
+                                             # the last price (S334)
     "src/engine/market_questions.py": 1,     # a stock's last close in the week
     "src/engine/momentum_health.py": 1,      # a member gone during the month at its last close; only names
                                              # priced at the month's start are read, so the fill stays in the
