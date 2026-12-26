@@ -30,6 +30,13 @@ and 2004, 85% to 91% in 2006 and 2007 and 95% in 2008.
 | NSE's index file, 5 January 2010 | 398 | 82.7% | 93.7% |
 | NSE's yearly reviews, 1998 to 2004 | 108 readings | 75.0% | 90.7% |
 
+**SEBI's yearly tables of open offers** (`sebi.gov.in/statistics/open-offers/apr1997.html` to `apr2009.html`) give the
+shares offered and their share of the capital, so the whole count. Of 112 offers for companies we already held, 74% were
+within 1% of our count; the rest were mostly an old count of ours, or an offer stated on capital still to be issued. We took
+the count for companies with none, and where a second offer or a later count agreed or no shares were being issued. Two were
+checked outside: Torrent Power AEC (our last price times the count is Rs 1,642 crore, another site shows Rs 1,643 crore)
+and Rhone-Poulenc India (a press report calls 1.8 million shares 40%).
+
 So before 2010 the count is right and its date is the weak part: a yearly table says in which year a count
 changed, not on which day. `market_cap.py` leaves a gap empty when the two counts differ by over a fifth.
 
@@ -43,18 +50,18 @@ Members of the Nifty 500 with a price that month end, and how many have a count 
 
 | Month end | Members | Count | Sure |
 |---|---|---|---|
-| Dec 1998 | 469 | 340 | 321 |
-| Dec 2000 | 465 | 372 | 343 |
-| Dec 2002 | 483 | 432 | 406 |
-| Dec 2004 | 468 | 427 | 399 |
-| Dec 2006 | 470 | 427 | 382 |
-| Dec 2008 | 470 | 456 | 445 |
+| Dec 1998 | 469 | 347 | 328 |
+| Dec 2000 | 465 | 376 | 347 |
+| Dec 2002 | 483 | 436 | 410 |
+| Dec 2004 | 468 | 430 | 402 |
+| Dec 2006 | 470 | 429 | 384 |
+| Dec 2008 | 470 | 458 | 447 |
 
-A backtest that filters on market cap before 2008 leaves out members only because their count is missing, and those are
+40 companies have no count at all; the last left the index in February 2008. A backtest that filters on market cap before 2008 leaves out members only because their count is missing, and those are
 mostly companies that later merged or were delisted: a survivorship bias. Use it from 2008, or fill the gaps first.
 
 From 2010 to December 2026 every member of the Nifty 500 and the Total Market has a count in every month it has a
-price (117,798 company-months). In 1,165 of them (1.0%) the date of a large change is not known and `market_cap.py`
+price (117,798 company-months). In 1,106 of them (0.9%) the date of a large change is not known and `market_cap.py`
 leaves the cap empty; most are state banks that sold shares to the government more than once in a year.
 
 BSE keeps annual reports of 2010 to 2015 at `bseindia.com/bseplus/AnnualReport/CODE/CODEmmyy.pdf`, delisted companies
