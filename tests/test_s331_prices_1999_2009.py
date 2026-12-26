@@ -1,0 +1,69 @@
+"""S331: the price file of 1999-2009 and the actions taken out of it."""
+import csv
+import importlib.util
+from pathlib import Path
+
+import pandas as pd
+import pytest
+
+PRE = Path(__file__).resolve().parents[1] / "nse_index_rebuild" / "pre2010"
+
+
+@pytest.fixture(scope="module")
+def bp():
+    spec = importlib.util.spec_from_file_location("s331_build_prices", PRE / "build_prices.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _rows(name):
+    with open(PRE / name, encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def _prices(rows):
+    d = pd.DataFrame(rows, columns=["date", "symbol", "series", "close", "volume"])
+    return d.assign(date=pd.to_datetime(d["date"]))
+
+
+def test_every_action_has_a_known_company_a_size_and_a_source(bp):
+    key, seen = bp.chains(), set()
+    for a in _rows("actions.csv"):
+        assert a["ticker"] in key and a["action"] and a["source"], a
+        # above 1 only when shares were merged into fewer
+        assert 0 < float(a["factor"]) < 1 or "consolidation" in a["action"], a
+        event = (a["date"], key[a["ticker"]])
+        assert event not in seen, a  # one row a company and day: two would multiply
+        seen.add(event)
+
+
+def test_every_fall_called_an_action_is_taken_out(bp):
+    key = bp.chains()
+    held = {(a["date"], key[a["ticker"]]): float(a["factor"]) for a in _rows("actions.csv")}
+    for r in _rows("falls_to_explain.csv"):
+        event = (r["date"], key[r["ticker"]])
+        if r["status"] == "action":
+            assert held[event] == pytest.approx(float(r["factor"] or r["move"]), abs=0.001), r
+        elif r["status"] != "open":
+            assert event not in held, r
+
+
+def test_the_line_that_traded_is_used_not_eq_first(bp):
+    d = _prices([("2001-09-24", "SHRENUJ", "EQ", 23.75, 1), ("2001-09-24", "SHRENUJ", "BE", 17.15, 900)])
+    assert bp.busiest_line(d, {"SHRENUJ": "SHRENUJ"})["close"].tolist() == [17.15]
+
+
+def test_a_new_ticker_continues_the_series_and_a_long_gap_is_marked(bp):
+    d = _prices([("2002-01-01", "OLD", "EQ", 100.0, 5), ("2002-01-02", "NEW", "EQ", 50.0, 5), ("2003-01-02", "NEW", "EQ", 60.0, 5)])
+    p = bp.busiest_line(d, {"OLD": "NEW", "NEW": "NEW"})
+    assert p["gap_days"].tolist()[1:] == [1, 365]
+    actions = pd.DataFrame({"date": pd.to_datetime(["2002-01-02"]), "ticker": ["NEW"], "factor": [0.5]})
+    assert bp.adjust(p, actions, {"NEW": "NEW"})["adj_close"].tolist() == [50.0, 50.0, 60.0]
+
+
+def test_satyam_and_era_infra_are_right(bp):
+    """The fraud stays a fall; the 2008 split does not (F78: the live long file still shows it as one)."""
+    days = {(a["date"], a["ticker"]): float(a["factor"]) for a in _rows("actions.csv")}
+    assert days[("2008-09-17", "ERAINFRA")] == 0.2
+    assert not any(t == "SATYAMCOMP" and d >= "2008" for d, t in days)

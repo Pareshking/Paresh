@@ -91,7 +91,7 @@ date,ticker,prev_close,close,move,status,factor,action,source
 2000-05-03,VLSFINANCE,36.3,15.15,0.417,action,0.5,"bonus 1:1 (Trendlyne says 2:1; the price settled at Rs 23 from 36, which fits 1:1)",Arihant and Trendlyne action tables disagree on the ratio
 2000-05-10,MAX,551.15,281.5,0.511,action,0.5,bonus 1:1 ex 2000-05-08,Trendlyne and Arihant action tables
 2000-05-15,TIMEXWATCH,12.45,9.35,0.751,within_limit,,,No action found; inside the 25% daily limit of the time
-2000-05-31,CHETNADCEM,85.6,57.75,0.675,action,0.7495,rights 2:3 at Rs 32,Company profile on Scribd (728604950): Rs 60 crore rights for the Palayam plant; year not stated
+2000-05-31,CHETNADCEM,85.6,57.75,0.675,action,0.6243,rights 3:2 at Rs 32,"SEBI, open offer document 2007: 12,643,650 rights shares on 8,431,700, allotted 23 Aug 2000; price from a company profile on Scribd (728604950)"
 2000-05-31,INDYESTUF,13.75,10.8,0.785,within_limit,,,No action found; inside the 25% daily limit of the time
 2000-05-31,PIDILITIND,653.8,356.25,0.545,action,0.5,bonus 1:1 ex 2000-06-05,Trendlyne action table
 2000-06-07,THOMASCOOK,651.0,388.2,0.596,action,0.6,bonus 2:3 ex 2000-06-05,Trendlyne and Arihant action tables
@@ -119,7 +119,7 @@ date,ticker,prev_close,close,move,status,factor,action,source
 2000-10-04,HOGANAS,158.15,79.0,0.5,action,0.5,"bonus 1:1, ex 2000-10-03",Arihant action table (Hoganas India)
 2000-10-11,COLORCHEM,821.35,81.2,0.099,action,0.1,"split 100:10, ex 2000-10-10",Arihant action table (Sudarshan Colorants India Ltd)
 2000-10-12,KITPLYIND,12.8,9.7,0.758,within_limit,,,No action found; inside the 25% daily limit of the time
-2000-11-01,HINDINKS,521.95,271.8,0.521,action,0.5,bonus 1:1,"Company history (source2update): capital Rs 683 lakh to 1,366 lakh, approved at the AGM of 28 September; year not stated"
+2000-11-01,HINDINKS,521.95,271.8,0.521,action,0.5,bonus 1:1,"SEBI, open offer document of Micro Inks 2005: 6,831,000 bonus shares on 6,831,000, allotted 22 Nov 2000"
 2000-11-01,MASTEK,1310.0,662.0,0.505,action,0.5,split 10:5 ex 2000-10-26,Trendlyne and Arihant action tables
 2000-11-01,VSNL,611.75,209.45,0.342,action,0.333,bonus 2:1 ex 2000-10-26,Trendlyne and Arihant action tables
 2000-11-06,MOREPENLAB,538.35,120.25,0.223,action,0.2,split 10:2 ex 2000-11-07,ipoguru and Arihant action tables
@@ -170,19 +170,16 @@ date,ticker,prev_close,close,move,status,factor,action,source
 2001-09-03,TATAPRESS,117.25,76.05,0.649,action,0.667,bonus 1:2 ex 2001-08-29,Trendlyne and Arihant action tables
 2001-09-05,VSNL,273.9,212.4,0.775,within_limit,,,No action found; inside the 25% daily limit of the time
 2001-09-12,ELECONENGG,13.7,10.75,0.785,within_limit,,,No action found; inside the 25% daily limit of the time
-2001-09-12,VITALCOMM,18.9,14.35,0.759,within_limit,,,No action found; inside the 25% daily limit of the time
 2001-09-17,COMPUDYNE,18.5,14.25,0.77,wrong_line,,,The line with more shares traded moved x0.83
 2001-09-17,CREATIVEYE,19.5,15.0,0.769,within_limit,,,No action found; inside the 25% daily limit of the time
-2001-09-17,VITALCOMM,12.65,9.5,0.751,within_limit,,,No action found; inside the 25% daily limit of the time
 2001-09-19,BLOWPLAST,10.5,8.25,0.786,within_limit,,,No action found; inside the 25% daily limit of the time
-2001-09-21,VITALCOMM,10.5,8.1,0.771,within_limit,,,No action found; inside the 25% daily limit of the time
 2001-09-26,SHRENUJ,23.75,17.6,0.741,wrong_line,,,The line with more shares traded moved x1.03
 2001-10-08,SKFBEARING,269.2,27.5,0.102,action,0.1,"split 100:10, ex 2001-10-03",Arihant action table (SKF India Ltd)
 2001-10-15,DRREDDY,1853.4,927.1,0.5,action,0.5,split 10:5 ex 2001-10-10,ipoguru and Arihant action tables
 2001-10-15,WESTHATCH,47.0,36.1,0.768,action,0.75,bonus 1:3 ex 2001-10-10,ipoguru and Arihant action tables
-2001-10-17,HYDRBADIND,17.0,12.75,0.75,action,0.75,size from Yahoo adjusted price,Yahoo split record or adjusted price
-2001-10-31,HYDRBADIND,13.5,10.15,0.752,action,0.752,size from Yahoo adjusted price,Yahoo split record or adjusted price
-2001-11-07,HYDRBADIND,11.4,9.0,0.789,action,0.789,size from Yahoo adjusted price,Yahoo split record or adjusted price
+2001-10-17,HYDRBADIND,17.0,12.75,0.75,thin_print,,,"A few hundred shares a day at most, prices swinging between 9 and 17; Yahoo shows no move because it has no trade that day"
+2001-10-31,HYDRBADIND,13.5,10.15,0.752,thin_print,,,"Traded 503 shares, after 12 the day before; Yahoo shows no move because it has no trade that day"
+2001-11-07,HYDRBADIND,11.4,9.0,0.789,thin_print,,,"Traded 302 shares, after 172 the day before; Yahoo shows no move because it has no trade that day"
 2001-11-22,ONWARDTEC,62.7,34.4,0.549,action,0.4,"bonus 3:2, ex 20 Nov 2001",Arihant and Trendlyne action tables; the BE line fell on 20 Nov and the EQ line on 22 Nov
 2001-11-23,ELECONENGG,16.9,12.75,0.754,wrong_line,,,The line with more shares traded moved x0.83
 2001-11-26,DHAMPURSUG,12.95,10.0,0.772,wrong_line,,,The line with more shares traded moved x0.93
@@ -282,7 +279,7 @@ date,ticker,prev_close,close,move,status,factor,action,source
 2004-12-27,NICOLASPIR,1385.95,292.2,0.211,action,0.2,split 10:2 ex 2004-12-27,Trendlyne and Arihant action tables
 2005-01-05,HINDSANIT,185.8,108.55,0.584,action,0.6,bonus 2:3 ex 2005-01-05,Trendlyne action table
 2005-01-13,KTKBANK,188.85,91.6,0.485,action,0.404,rights 2:1 at Rs 20 ex 2005-01-13,Trendlyne action table
-2005-01-13,MATRIXLABS,2116.95,208.15,0.098,action,0.1,split Rs 10 to 2 and bonus 1:1,Business Standard Oct 2004 (ex-date not stated); paid-up capital Rs 29.94 crore of Rs 2 shares in its 2004-05 results
+2005-01-13,MATRIXLABS,2116.95,208.15,0.098,action,0.1,split Rs 10 to 2 and bonus 1:1,"Citigroup, public announcement for Matrix 2006 (capital history): split 5 for 1 in 2004 and bonus 1:1 in 2005; ex-date not stated"
 2005-01-27,AFTEKINFO,109.1,79.95,0.733,action,0.6667,"bonus 1:2, ex 2005-01-27",Arihant action table (Aftek)
 2005-01-28,IPCALAB,842.55,414.1,0.491,action,0.5,bonus 1:1 ex 2005-01-28,ipoguru and Arihant action tables
 2005-02-09,AARTIIND,365.05,126.4,0.346,action,0.333,bonus 2:1 ex 2005-02-09,Trendlyne and Arihant action tables
@@ -315,7 +312,7 @@ date,ticker,prev_close,close,move,status,factor,action,source
 2005-08-17,PRAJIND,1072.85,112.7,0.105,action,0.1,bonus 1:1 ex 2005-08-17; split 10:2 ex 2005-08-17,ipoguru and Arihant action tables
 2005-08-19,SHASUNCHEM,483.8,96.4,0.199,action,0.2,"split 10:2, ex 2005-08-19",Arihant action table (Shasun Pharma.)
 2005-08-22,TATAINVEST,488.9,325.3,0.665,action,0.667,bonus 1:2 ex 2005-08-22,ipoguru and Arihant action tables
-2005-08-22,WIPRO,720.05,362.55,0.504,action,0.5,bonus 1:1 ex 2005-08-22,ipoguru action table
+2005-08-22,WIPRO,720.05,362.55,0.504,action,0.5,bonus 1:1 ex 2005-08-22,ipoguru and Arihant action tables
 2005-08-24,NAGARCONST,1067.05,225.7,0.212,action,0.2,split 10:2 ex 2005-08-31,ipoguru and Arihant action tables
 2005-08-24,NAVBARFERO,385.7,80.3,0.208,action,0.2,split 10:2 ex 2005-08-24,ipoguru and Arihant action tables
 2005-08-25,KOTAKBANK,464.75,202.75,0.436,action,0.4,bonus 3:2 ex 2005-08-25,ipoguru and Arihant action tables

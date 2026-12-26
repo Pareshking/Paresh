@@ -1,8 +1,8 @@
-"""NSE's daily price files from its first day (3 Nov 1994) to the end of 2007, one zip a session (S331).
+"""NSE's daily price files from its first day (3 Nov 1994) to the end of 2009, one zip a session (S331).
 
-    python nse_index_rebuild/pre2010/fetch_prices.py --out data_cache/nse_1994_2007
+    python nse_index_rebuild/pre2010/fetch_prices.py --out data_cache/nse_1994_2009
 
-About ten minutes for 3,290 files; run again to fill what failed. A day with no file is a weekend or holiday (404). The prices are
+About ten minutes for 3,780 files; run again to fill what failed. A day with no file is a weekend or holiday (404). The prices are
 as traded: no split or bonus is taken out, and NSE's own action list is nearly empty before mid-2005 (falls_to_explain.csv).
 6 Sep 1995 is an empty file on NSE's server. From 2008 the raw pack on the release holds the same rows.
 """
@@ -53,7 +53,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--start", type=date.fromisoformat, default=date(1994, 11, 3))
-    ap.add_argument("--end", type=date.fromisoformat, default=date(2007, 12, 31))
+    ap.add_argument("--end", type=date.fromisoformat, default=date(2009, 12, 31))
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     days = [a.start + timedelta(i) for i in range((a.end - a.start).days + 1)]

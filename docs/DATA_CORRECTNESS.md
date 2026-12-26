@@ -175,7 +175,7 @@ the ticker, the file name and the symptom (`grep -n "F27 \|PTCIL" docs/DATA_FIND
 **Jobs and logs**
 - F5 fresh prices called stale (Muhurat Sunday) · F7 the long file held back (S225) · F10 a benchmark row written while NSE was open ·
   F52 "Precomputed ranking rejected" on every boot · F74 a week's volume on its last session after the monthly deep check ("Volume spike" 401 of 750)
-  · F76 references unadjusted before mid-2006 · F77 two lines, EQ and BE, before 2002
+  · F76 references unadjusted before mid-2006 · F77 two lines, EQ and BE, before 2002 · F78 Era Infra's 2008 split missing in the long file
 
 **The record, the books and the January launch**
 - F65, F66, F67 stored books: RATNAVEER / RPEL, the November replay, Combined's November · F68, F69, F70 rehearsal 1's differences ·
