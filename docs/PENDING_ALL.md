@@ -103,7 +103,7 @@ Every dated row of D and E has a scheduled check since 25 Dec; the dates and tas
 | F7 | 275 "-0.0" cells in the results file (the four stocks "without a sector" have one; closed 24 Dec) | S171 (c) |
 | F8 | Page consistency: a real cold-start time was never measured, so budgets rest on warm readings; links that keep filters | S193 A5, F, L |
 | F9 | Not yet seen at work: the index catch-up, QA's pass on a slow deploy, QA's second try at Configuration, the 8 Nov session on R2 | S246, S186, S306, S192 (c) |
-| F10 | Actions minutes and repo upkeep: no figures yet for speed and resources | S141, S212 |
+| F10 | Actions minutes and repo upkeep. **Measured 26 Dec** (12-25 Dec, 1,086 runs, each job rounded up to a minute): the automatic jobs 2,827, our own changes 1,574. A month ahead: about 6,300 automatic with the outside clock (its own calls 63; the second full walk it causes on trading nights 1,440), about 4,900 once S316 skips that walk, 4,100 with S326's pace; 700 to 3,400 more for changes. Free: the repository is public and every job runs on a standard runner (GitHub's billing page, read 26 Dec). Private, $0.006 a minute less $12 a month. Repo upkeep: no figures yet | S141, S212 |
 | F11 | Python 3.15 once Streamlit Cloud allows it; a separate Backtest app if memory needs it | S140, S68 |
 | F12 | Nano, Combined and Nifty 1000 replays on the one sector map were never measured | S263 |
 | F13 | Parked by the user: promoter pledges; ownership shares (his other repository has them) | S156, S159 |
