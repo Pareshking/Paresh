@@ -493,6 +493,7 @@ date,ticker,factor,action,source,note
 2007-05-08,TRENT,0.9442,"rights 1:5 at Rs 500, ex 2007-05-08",trendlyne action tables,
 2007-05-14,THOMASCOOK,0.1,"split Rs 10 to 1, ex 2007-05-14",Arihant; NSE; trendlyne action tables,
 2007-05-15,GUJRATGAS,0.2,"split Rs 10 to 2, ex 2007-05-15",Arihant; NSE action tables,
+2007-05-17,CHETTINAD,0.8612,"rights 2:5 at Rs 36, ex 2003-01-13, while NSE did not deal in the share","indiainfoline.com company summary (""completed the Rights Issue of 84,31,700 equity shares in the ratio of 2:5 at a premium of Rs.26"" in 2002-03); Economic Times rights table (which adds that it was once revoked); dated to the day the share came back",
 2007-05-25,PAPERPROD,0.2,"split Rs 10 to 2, ex 2007-05-25",Arihant; NSE; trendlyne action tables,
 2007-05-31,BHEL,0.5,"bonus 1:1, ex 2007-05-31",NSE; trendlyne action tables,
 2007-06-06,BOSCHCHASY,0.5,"bonus 1:1, ex 2007-06-06",Arihant; NSE action tables,
