@@ -180,7 +180,7 @@ date,ticker,prev_close,close,move,status,factor,action,source
 2001-10-17,HYDRBADIND,17.0,12.75,0.75,thin_print,,,"A few hundred shares a day at most, prices swinging between 9 and 17; Yahoo shows no move because it has no trade that day"
 2001-10-31,HYDRBADIND,13.5,10.15,0.752,thin_print,,,"Traded 503 shares, after 12 the day before; Yahoo shows no move because it has no trade that day"
 2001-11-07,HYDRBADIND,11.4,9.0,0.789,thin_print,,,"Traded 302 shares, after 172 the day before; Yahoo shows no move because it has no trade that day"
-2001-11-22,ONWARDTEC,62.7,34.4,0.549,action,0.4,"bonus 3:2, ex 20 Nov 2001",Arihant and Trendlyne action tables; the BE line fell on 20 Nov and the EQ line on 22 Nov
+2001-11-19,ONWARDTEC,43.95,22.0,0.501,action,0.4,"bonus 3:2, ex 20 Nov 2001","Arihant and Trendlyne action tables; the BE line, which the file uses, fell on 19 Nov"
 2001-11-23,ELECONENGG,16.9,12.75,0.754,wrong_line,,,The line with more shares traded moved x0.83
 2001-11-26,DHAMPURSUG,12.95,10.0,0.772,wrong_line,,,The line with more shares traded moved x0.93
 2001-12-13,MALWACOTT,18.25,14.5,0.795,wrong_line,,,The line with more shares traded moved x0.96

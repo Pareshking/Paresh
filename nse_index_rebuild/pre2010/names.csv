@@ -9,7 +9,7 @@ ADC India Communications Ltd.,KRONECOMM,manual,
 AGC Networks Ltd.,TATATELECM AVAYAGCL,exact,AGCNET
 AP Paper Mills Ltd.,APPAPER,manual,
 APR Ltd.,APRAYON,exact,
-ATV Projects India Ltd.,,exact,
+ATV Projects India Ltd.,ATVPROJ,ticker,
 AXIS IT&T Ltd.,IT&T,manual,
 Aarti Industries Ltd.,AARTIIND,exact,AARTIIND
 Aban Offshore Ltd.,ABANLLOYD ABANLOYD ABAN,exact,ABAN
@@ -40,7 +40,7 @@ Altos India Ltd.,ALTOS,exact,
 Amara Raja Batteries Ltd.,AMARAJABAT,exact,ARE&M
 Ambalal Sarabhai Enterprises Ltd.,AMBASARABH,by hand,
 Ambuja Cements Ltd.,GUJAMBCEM AMBUJACEM,exact,AMBUJACEM
-Amrut Industries Ltd.,,exact,
+Amrut Industries Ltd.,AMRUTIND,ticker,
 Amtek Auto Ltd.,AMTEKAUTO,exact,AMTEKAUTO
 Amtek India Ltd.,AMTEKINDIA,exact,CASTEXTECH
 Anant Raj Ltd.,ANANTRAJ,exact,ANANTRAJ
@@ -369,7 +369,7 @@ IFCI Ltd.,IFCI,exact,IFCI
 ING Vysya Bank Ltd.,VYSYABANK INGVYSYABK,exact,INGVYSYABK
 IP Rings Ltd.,IPRINGS,manual,
 IRB Infrastructure Developers Ltd.,IRB,exact,IRB
-ISMT Ltd.,,exact,
+ISMT Ltd.,ISMETALTUB ISMTLTD,ticker,
 ITC Hotels Ltd.,ITCHOTEL,exact,
 ITD Cementation India Ltd.,TRAFALHSE,exact,
 ITI Ltd.,ITI,exact,
@@ -529,7 +529,7 @@ MindTree Ltd.,MINDTREE,exact,MINDTREE
 Mirc Electronics Ltd.,MIRCELECTR,exact,ONIDA
 Mirza International Ltd.,MIRZATAN MIRZAINT,exact,MIRZAINT
 Modern Denim Ltd.,MODERNDENM,exact,
-Modern Syntex (India) Ltd.,,exact,
+Modern Syntex (India) Ltd.,MODRNSYNTX,ticker,
 Modern Terry Towels Ltd.,MODERNWOOL,exact,
 Modern Threads (India) Ltd.,MODTHREAD,exact,
 Modi Rubber Ltd.,MODIRUBBER,exact,
@@ -588,7 +588,7 @@ Orient Paper & Industries Ltd.,ORIENTPPR,exact,ORIENTPPR
 Oriental Bank of Commerce,ORIENTBANK,exact,ORIENTBANK
 Oriental Hotels Ltd.,ORIENTHOT,exact,ORIENTHOT
 Origin Agrostar Ltd.,SQUAREDBIO,exact,
-Orkay Industries Ltd.,,exact,
+Orkay Industries Ltd.,ORKAY,ticker,
 Oswal Agro Mills Ltd.,OSWALAGRO,exact,
 Oswal Chemicals & Fertilizers Ltd.,BINDALAGRO,exact,OSWALGREEN
 Oudh Sugar Mills Ltd.,OUDHSUG,exact,
@@ -778,7 +778,7 @@ Suzlon Energy Ltd.,SUZLON,exact,SUZLON
 Swaraj Engines Ltd.,SWARAJENG,exact,SWARAJENG
 Syndicate Bank,SYNDIBANK,exact,SYNDIBANK
 Synthetics & Chemicals Ltd.,SYNTHCHEM,exact,
-TCI Industries Ltd.,,fuzzy,
+TCI Industries Ltd.,TRANSCORP,inferred,
 TV Today Network Ltd.,TVTODAY,exact,TVTODAY
 TV18 Broadcast Ltd.,GBN IBN18,exact,TV18BRDCST
 TVS Electronics Ltd. - Merge,TVSELEC,exact,
@@ -880,7 +880,7 @@ Wellwin Industry Ltd.,WELLWININD,exact,
 Welspun Corp Ltd.,WELSPUNGUJ WELGUJ,manual,WELCORP
 Welspun India Ltd.,WELSPUNIND,exact,
 West Coast Paper Mills Ltd.,WSTCSTPAPR,exact,WSTCSTPAPR
-Western India Industries Ltd.,,exact,
+Western India Industries Ltd.,WESTINDIA,ticker,
 Wheels India Ltd.,WHEELS,exact,
 Whirlpool of India Ltd.,KELVINATOR,exact,
 Widia (India) Ltd.,WIDIA,exact,

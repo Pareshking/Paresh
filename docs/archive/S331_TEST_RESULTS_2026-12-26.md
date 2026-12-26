@@ -107,6 +107,11 @@ Ten trades of about 960 make 8 points a year of today's rules.
 - **A fall of 60 to 70% belongs in anyone's expectations of this system.** The 38% of 2010 to 2026 had no crash of this kind in it.
 - This history has now been used. Another search on it would only find luck.
 
+## Run again on the completed data (26 December, evening)
+
+Nine missing actions, one wrong date and seven missing tickers were corrected after this test (report, "Each share's whole life"). Every verdict is the same. Sell later against today: 1.9 a year, ahead in 75% of histories (was 74%);
+with stopped shares at their full last price 2.6, 85% (was 84%). Best mix against sell later: -0.2, 43%, and 0.4, 55%, unchanged.
+
 ## Not checked
 
 - Dividends, which were larger then: left out on both sides, in favour of neither.
