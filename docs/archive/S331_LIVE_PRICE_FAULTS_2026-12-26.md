@@ -26,6 +26,7 @@ leaves out Siyaram Silk's of 21 Aug 2026 (stored closes 647.55 and 606.35, unadj
 ## Fixed on the branch, 26 Dec 2026 (approved by the user: "yes, correct the 35 errors ... with all other observations required proper fix")
 
 Not live: it waits for the freeze to end. All 35 now land, and **14 more** found the same day (the last 14 rows of `live_price_corrections.csv`), 49 in all. **Four more the same evening (F82), 53 in all:** SML Mahindra's rights of 20 Nov 2026 (x0.915; NSE's daily file writes "RGHTS", and its yearly list held here ends on 9 Oct 2026, so every rights issue since then was missed), Indian Hotels 2014 (x0.917), Sintex 2016 (x0.983) and Tata Investment 2008 (x0.902). CAMLINFINE 18 Dec 2026 (x0.998) is read by the same rule. The three books on 2010-2026 do not move by 0.1.
+**Five more (F83), 58 in all:** Adlabs 2009 (x0.714), Delta Corp 2008 (x0.943), Pantaloon Retail 2010 (x0.990), S. E. Investments 2012 (x0.875), all demergers priced by the new share's first close, and Network18's rights of 2008 (x0.857). `demergers_not_taken_out` could not see a company that later changed its ticker; it can now, and is empty. `rights_without_a_price` names two: Fortis 2009, Jyoti Structures 2011.
 
 | Change | Where |
 |---|---|

@@ -38,4 +38,4 @@ At double the cost and filled a day later the order of today, sell later and the
 3. The returns before 2010 are too high to expect: 1999 alone gave about 200%, few people could trade at those prices, and costs are estimates.
 4. C lies inside B. No unread history is left: the only clean test from here is the months from January 2027.
 
-Data: the long file as corrected on 26 Dec (S331), rebuilt here, not the published one. The 18 corrections of F82 came after the tables: on 1998-2009 today's rules go from 28.9 to 28.8, sell later 31.4 to 31.2, the new book 32.6 to 32.5; on 2010-2026 nothing moves by 0.1. To rerun: `scripts/research/strategy_design.py`.
+Data: the long file as corrected on 26 Dec (S331), rebuilt here, not the published one. The 18 corrections of F82 came after the tables: on 1998-2009 today's rules go from 28.9 to 28.8, sell later 31.4 to 31.2, the new book 32.6 to 32.5; on 2010-2026 nothing moves by 0.1. After F83 the same evening: today 28.9, sell later 30.6, the new book 32.9, its 20-stock form 31.0; 2010-2026 again unchanged. To rerun: `scripts/research/strategy_design.py`.

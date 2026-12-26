@@ -111,3 +111,12 @@ def test_actions_found_in_the_economic_times_tables_are_in(bp):
              ("2002-10-11", "PENTACOMMU"): 10 / 12, ("2009-07-31", "ADLABSFILM"): 343.65 / (343.65 + 137.7)}
     for k, f in other.items():
         assert held[k] == pytest.approx(f, abs=1e-4), k
+
+
+def test_a_payout_of_a_tenth_of_the_price_is_taken_out(bp):
+    """F83: (last close - payout) / last close, on the day the price fell by it."""
+    held = {(a["date"], a["ticker"]): float(a["factor"]) for a in _rows("actions.csv")}
+    for k, (last, paid) in {("2001-05-23", "IDBI"): (27.95, 4.5), ("2001-09-05", "VSNL"): (273.9, 50), ("2002-08-07", "TNPETRO"): (24, 2.5)}.items():
+        assert paid / last >= 0.1 and held[k] == pytest.approx((last - paid) / last, abs=1e-4), k
+    # a payout known only by the day it was announced is not placed by guess: such picks did no better than chance
+    assert not [a for a in _rows("actions.csv") if a["source"].startswith("Economic Times dividend table") and a["date"] < "2000-08" and a["ticker"] != "IDBI"]

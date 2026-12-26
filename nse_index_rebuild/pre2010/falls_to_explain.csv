@@ -168,7 +168,7 @@ date,ticker,prev_close,close,move,status,factor,action,source
 2001-08-21,PHILCORP,11.75,9.0,0.766,wrong_line,,,The line with more shares traded moved x1.00
 2001-08-31,ELECONENGG,15.05,11.65,0.774,wrong_line,,,The line with more shares traded moved x0.98
 2001-09-03,TATAPRESS,117.25,76.05,0.649,action,0.667,bonus 1:2 ex 2001-08-29,Trendlyne and Arihant action tables
-2001-09-05,VSNL,273.9,212.4,0.775,within_limit,,,No action found; inside the 25% daily limit of the time
+2001-09-05,VSNL,273.9,212.4,0.775,action,0.8175,"final dividend Rs 50, ex 2001-09-05",Economic Times dividend table (500% of Rs 10)
 2001-09-12,ELECONENGG,13.7,10.75,0.785,within_limit,,,No action found; inside the 25% daily limit of the time
 2001-09-17,COMPUDYNE,18.5,14.25,0.77,wrong_line,,,The line with more shares traded moved x0.83
 2001-09-17,CREATIVEYE,19.5,15.0,0.769,within_limit,,,No action found; inside the 25% daily limit of the time

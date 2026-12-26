@@ -113,6 +113,8 @@ Nine missing actions, one wrong date and seven missing tickers were corrected af
 with stopped shares at their full last price 2.6, 85% (was 84%). Best mix against sell later: -0.2, 43%, and 0.4, 55%, unchanged.
 After seven more actions and two corrected ones the same evening: 1.9, 74%; 2.6, 84%; -0.2, 44%; 0.4, 57%. Same verdicts. With DCL Polyesters joined to its new name: the same figures.
 After the 18 of F82 (BSE's daily prices): 1.7, 72%; 2.4, 82%; -0.1, 45%; 0.5, 57%. Same verdicts, with sell later a little weaker: at a cost of 0.3% its lead as planned is now -0.1 (was +0.2), so line 5 turns to no there; corrected it stays +0.6.
+After the 53 of F83 (Economic Times tables, 44 of them dividends): sell later against today 1.1, 63%, and with stopped shares at their full last price 1.9, 74%; best mix against sell later 0.4, 55%, and 0.7, 61%. Every verdict is still "cannot tell",
+but sell later is weaker: behind today in the first half (-1.8, corrected -0.3), so line 2 now fails on both; at a cost of 0.3% its lead is -0.6 (corrected +0.1).
 
 ## Not checked
 
