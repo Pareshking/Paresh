@@ -82,6 +82,14 @@ RUNNING_PEAKS_ALLOWED = {
         "research (S243 D3): a holding's fall from its high since the fill, the trailing-stop trigger studied",
     ("scripts/research/exit_rules.py", "replay", "np.maximum.accumulate"):
         "research: a trailing stop's reference, the high since the fill",
+    ("scripts/research/monte_carlo_rules.py", "simulate", "np.maximum.accumulate"):
+        "research (S337): a trailing stop's reference, the high since the fill",
+    # The same depth, for 10,000 shuffled histories at once: a table of LOG returns, which the helper
+    # (one curve of values) does not take.
+    ("scripts/research/monte_carlo_report.py", "deepest", "np.maximum.accumulate"):
+        "research (S337): deepest fall of each shuffled history, in log returns",
+    ("scripts/research/stress_test.py", "paths", "np.maximum.accumulate"):
+        "research (S336): deepest fall of each shuffled history, in log returns",
 }
 
 # Where code that could take a running peak lives (tests excluded: they may write one out).

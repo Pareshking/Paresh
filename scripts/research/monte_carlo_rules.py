@@ -17,6 +17,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from src.engine.metrics import max_drawdown  # noqa: E402
+
 LIVE = {"n": 20, "keep": 90, "w": (.1, .3, .3, .2, .1), "z": "z", "buy_ema": 50, "buy_in": .20, "sell_ema": 200, "sell_in": .20}
 COSTS = (("1998-01-01", 300.), ("2001-01-01", 120.), ("2004-10-01", 100.), ("2010-01-01", 30.))
 FIVE = (0, 3, 6, 9, 12)
@@ -334,7 +337,7 @@ def a_year(q: pd.Series) -> float:
 
 
 def fall(q: pd.Series) -> float:
-    return 100 * float((q / q.cummax() - 1).min())
+    return 100 * max_drawdown(q)
 
 
 def monthly(q: pd.Series) -> pd.Series:

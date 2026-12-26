@@ -22,6 +22,8 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(Path(__file__).resolve().parent)]
+from src.engine.metrics import max_drawdown  # noqa: E402
+
 W: dict = {}
 
 
@@ -75,7 +77,7 @@ def one(job: tuple) -> tuple:
                      weight_reset_months=tuple(c["weight_reset_months"]), _buy_gate=ok,
                      cost_from=tuple((d, x * times) for d, x in schedule(c["cost_bps"])) if schedule else None)
     q = pd.Series(r["equity_curve"]).dropna()
-    print(f"{name} {seed}: {100 * a_year(q):.1f}% a year, deepest fall {100 * (q / q.cummax() - 1).min():.1f}%", flush=True)
+    print(f"{name} {seed}: {100 * a_year(q):.1f}% a year, deepest fall {100 * max_drawdown(q):.1f}%", flush=True)
     return name, q, r["closed_trades"]
 
 
