@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import io
 import json
+import math
 import re
 import sys
 import zipfile
@@ -75,6 +76,11 @@ def filed(src: Path) -> tuple[list[tuple], pd.DataFrame]:
         n = max(parts.get("", 0), sum(parts.get(k, 0) for k in "ABC"))      # promoter + public + shares behind DRs
         if x and n:
             out.append((x["symbol"], pd.to_datetime(x["date"], format="%d-%b-%Y"), int(n), "nse_filing"))
+    for f in (src / "old").glob("*.json"):      # NSE's archive of the 2005-2015 forms: the largest total is all shares
+        x = json.loads(f.read_text())
+        n = max((r.get("TTL_SHARE") or 0 for r in x["rows"]), default=0)
+        if n:
+            out.append((x["t"], pd.to_datetime(x["d"], format="%d-%b-%Y"), int(n), "nse_filing"))
     m = pd.DataFrame([(x["symbol"], x["date"], i) for i, x in known.items()], columns=["symbol", "date", "id"])
     m["date"] = pd.to_datetime(m.date, format="%d-%b-%Y")
     return out, m
@@ -92,6 +98,16 @@ def actions(folder: Path, today) -> pd.DataFrame:
         if ("split" in why or "bonus" in why) and "preference" not in why \
                 and not any(abs((d - x).days) <= 15 for x in near.get(t, [])):
             extra.append({"ticker": t, "ex_date": d, "kind": "note", "price_factor": c["factor"]})
+            near.setdefault(t, []).append(d)
+    # Before 2008: the splits and bonuses of the 1998-2009 rebuild (share actions only; a dividend, a
+    # rights issue or a demerger moves the price without multiplying the shares).
+    old = pd.read_csv(ROOT / "nse_index_rebuild/pre2010/actions.csv", parse_dates=["date"])
+    old = old[old.action.str.contains(r"split|bonus|sub-?division|consolidat", case=False, na=False)
+              & ~old.action.str.contains(r"rights|demerg|dividend|debenture|preference", case=False, na=False)]
+    for r in old.itertuples():
+        t = today(r.ticker)
+        if not any(abs((r.date - x).days) <= 15 for x in near.get(t, [])):
+            extra.append({"ticker": t, "ex_date": r.date, "kind": "early", "price_factor": r.factor})
     a = pd.concat([a, pd.DataFrame(extra)])[["ticker", "ex_date", "kind", "price_factor"]]
     return a.sort_values("ex_date").drop_duplicates(["ticker", "ex_date", "kind", "price_factor"])
 
@@ -121,33 +137,68 @@ def yearly(src: Path, today, pages: dict[str, str], reports: pd.DataFrame | None
     return pd.DataFrame(rows, columns=["ticker", "date", "shares", "source"]).drop_duplicates()
 
 
+def agreeing(g: pd.DataFrame, nse: pd.DataFrame) -> pd.DataFrame:
+    """g without the companies whose yearly table never comes within 5% of NSE's own count of the
+    nearest 200 days: a name matched to the wrong company, or a table of another share class."""
+    a = nse[["ticker", "date", "shares"]].astype({"date": "datetime64[ns]"}).sort_values("date")
+    keep = []
+    for src, q in g.astype({"date": "datetime64[ns]"}).groupby("source"):
+        m = pd.merge_asof(a, q[["ticker", "date", "shares"]].sort_values("date"), on="date", by="ticker",
+                          direction="nearest", tolerance=pd.Timedelta(days=200)).dropna(subset=["shares_y"])
+        ok = ((m.shares_y / m.shares_x - 1).abs() < .05).groupby(m.ticker).any()
+        keep.append(q[~q.ticker.isin(ok[~ok].index)])
+        print(src, "companies set aside:", sorted(ok[~ok].index))
+    return pd.concat(keep) if keep else g
+
+
 def reviews(f: Path) -> list[tuple]:
     """Month-end counts worked from NSE's yearly reviews (read_reviews.py)."""
     return list(pd.read_csv(f, parse_dates=["date"]).itertuples(index=False, name=None)) if f.exists() else []
 
 
-FACES = (.1, .2, .5, 1, 2, 3, 4, 5, 6, 8, 10, 25, 50, 100)
+FACES = (1, 2, 5, 10)      # rupees; the companies of the Nifty 100
 
 
 def capital(f: Path, known: pd.DataFrame, acts: dict[str, pd.DataFrame], today) -> list[tuple]:
-    """NSE's monthly equity capital (rupees) as counts: divided by the face value that brings it
-    nearest the count known closest in time, carried over any split between the two."""
+    """NSE's monthly equity capital (rupees) as counts. The face value is the same from one split or
+    bonus to the next, so one is chosen for the whole stretch: the one that brings most months nearest
+    the count known closest in time (month by month, SBI in 2014 came out ten times too small)."""
+    # In 2009 to 2011 the column at times holds shares, or another multiple, in place of rupees (ACC, May
+    # 2010 to May 2011; most of April 2010): where NSE's own count of those months says the row is off by
+    # a fifth, the multiple that agrees is taken, and with none the row is left out.
     if not f.exists():
         return []
+    sure = {t: q for t, q in known[known.source.str.startswith("nse_")].groupby("ticker")}
     by, out = {t: q for t, q in known.groupby("ticker")}, []
-    for r in pd.read_csv(f, parse_dates=["date"]).itertuples(index=False):
-        t = today(r.symbol)
+    c = pd.read_csv(f, parse_dates=["date"])
+    for s, rows in c.groupby("symbol"):
+        t = today(s)
         if t not in by:
             continue
-        q = by[t]
-        k = q.iloc[(q.date - r.date).abs().argmin()]
-        n, lo, hi = k.shares, min(k.date, r.date), max(k.date, r.date)
-        for x in acts[t].itertuples() if t in acts else ():
-            if lo < x.ex_date <= hi:
-                n = n * x.price_factor if r.date < k.date else n / x.price_factor
-        face = min(FACES, key=lambda v: abs(r.capital / v / n - 1) if r.capital / v > n else abs(n / (r.capital / v) - 1))
-        if .5 < r.capital / face / n < 2:
-            out.append((r.symbol, r.date, round(r.capital / face), "nse_capital"))
+        q, ex = by[t], [(x.ex_date, x.price_factor) for x in acts[t].itertuples()] if t in acts else []
+        stretch: dict[int, list] = {}
+        for r in rows.itertuples(index=False):
+            k = q.iloc[(q.date - r.date).abs().argmin()]
+            n, lo, hi = k.shares, min(k.date, r.date), max(k.date, r.date)
+            for d, x in ex:
+                if lo < d <= hi:
+                    n = n * x if r.date < k.date else n / x
+            stretch.setdefault(sum(d <= r.date for d, _ in ex), []).append((r.date, r.capital, n))
+        for v in stretch.values():
+            off = {face: sorted(abs(math.log(cap / face / n)) for _, cap, n in v)[len(v) // 2] for face in FACES}
+            face = min(off, key=off.get)
+            for d, cap, n in v if off[face] < math.log(2) else ():
+                f_, k = face, sure.get(t)
+                if d.year < 2012 and k is not None and (gap := (k.date - d).abs()).min().days <= 270:
+                    k = k.iloc[gap.argmin()]
+                    n = k.shares
+                    for e, x in ex:
+                        if min(k.date, d) < e <= max(k.date, d):
+                            n = n * x if d < k.date else n / x
+                    if abs(cap / face / n - 1) > .2:
+                        f_ = next((z for z in (1, 2, 5, 10, 100) if abs(cap / z / n - 1) < .02), None)
+                if f_ and (f_ != face or off[face] < .05 or .5 < cap / f_ / n < 2):
+                    out.append((s, d, round(cap / f_), "nse_capital"))
     return out
 
 
@@ -156,8 +207,12 @@ def main(work: str, raw_pack: str, actions_dir: str) -> None:
     t = nse_identity.resolve()
     to = {r.old: r.new for r in t.itertuples() if not r.conflict}
 
+    # Old tickers NSE's rename list lacks (CEAT -> CEATLTD), matched by company name
+    alias = json.loads((w / "src/rd/alias.json").read_text()) if (w / "src/rd/alias.json").exists() else {}
+
     def today(s: str) -> str:
-        return to.get(s, s)
+        s = to.get(s, s)
+        return alias.get(s, s)
 
     raw = pd.read_parquet(raw_pack, columns=["date", "symbol", "series", "close"],
                           filters=[("series", "in", list(MAIN)), ("date", "in", [pd.Timestamp(d) for d in CAP_FILES.values()])])
@@ -172,7 +227,8 @@ def main(work: str, raw_pack: str, actions_dir: str) -> None:
     pages = json.loads((w / "src/rd/pages.json").read_text()) if (w / "src/rd/pages.json").exists() else {}
     rep = w / "src/reports.csv"
     g = yearly(w / "src", today, pages, pd.read_csv(rep, parse_dates=["date"]) if rep.exists() else None)
-    known = pd.concat([o[["ticker", "date", "shares"]], g[["ticker", "date", "shares"]]])
+    g = agreeing(g, o)
+    known = pd.concat([x[["ticker", "date", "shares", "source"]] for x in (o, g)])
     m = pd.DataFrame(capital(w / "src/capital.csv", known, dict(tuple(a.groupby("ticker"))), today),
                      columns=["symbol", "date", "shares", "source"])
     o = pd.concat([o, m.assign(ticker=m.symbol.map(today))]).sort_values(["ticker", "date"])

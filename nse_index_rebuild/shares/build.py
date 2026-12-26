@@ -81,6 +81,21 @@ def series(obs: pd.DataFrame, acts: pd.DataFrame | None, unmade: list | None = N
              and abs(seen[i][1] / seen[i - 1][1] - 1) > SAME
              or seen[i][2] in YEARLY and (r := seen[i][1] / (seen[i - 1][1] * carried(seen[i - 1][0], seen[i][0]))) < .7
              and abs(r * seen[i + 1][1] / (seen[i][1] * carried(seen[i][0], seen[i + 1][0])) - 1) < .15]
+    # The same over several yearly figures: a part of the capital (a second class, a part-paid lot) shown
+    # for the whole, until the full count is back (India Cements, 2013 and 2014: 1,441 shares).
+    i = 1
+    while i < len(seen):
+        base = seen[i - 1]
+        j = i
+        while j < len(seen) and j - i < 5 and seen[j][2] in YEARLY and seen[j][1] / (base[1] * carried(base[0], seen[j][0])) < .5:
+            j += 1
+        back = seen[j][1] / (base[1] * carried(base[0], seen[j][0])) if j < len(seen) else 0
+        low = max((seen[k][1] / (base[1] * carried(base[0], seen[k][0])) for k in range(i, j)), default=1)
+        if j > i and (.85 < back < 1.15 or low < .1 and back > .5):
+            slips += range(i, j)
+            i = j
+        i += 1
+    slips = sorted(set(slips))
     seen = [r for i, r in enumerate(seen) if i not in slips]
     out: list[dict] = []
     late = len(slips)
@@ -93,16 +108,27 @@ def series(obs: pd.DataFrame, acts: pd.DataFrame | None, unmade: list | None = N
         if src in YEARLY:
             # The table names a year, not its last month (Castrol's ends in December): a figure that
             # fits either side of a split in that year or the next months is no change.
-            run, fits = prev[1], abs(n / prev[1] - 1) <= SAME
+            run, made, hit = prev[1], [], [] if abs(n / prev[1] - 1) <= SAME else None
             for d, f in ex:
-                if prev[0] < d <= day + pd.Timedelta(days=276):
+                if hit is None and prev[0] < d <= day + pd.Timedelta(days=276):
                     run *= f
-                    fits = fits or abs(n / run - 1) <= SAME
+                    made.append((d, run))
+                    if abs(n / run - 1) <= SAME:
+                        hit = made
+            if hit is not None:
+                if not hit and [d for d, _ in ex if prev[0] < d <= day - pd.Timedelta(days=370)]:
+                    pass                      # over a year after a split and still the old count: a change of its own
+                else:
+                    out += [{"from": d, "shares": round(m), "not_before": d, "source": "split_or_bonus"} for d, m in hit]
+                    if hit:
+                        prev = (max(day, hit[-1][0]), n)
+                    continue
             old = prev[1]
             for _d, f in reversed([x for x in ex if x[0] <= day and (day - x[0]).days <= 550]):
                 old /= f                      # the count of before the last split, not yet updated
-                fits = fits or abs(n / old - 1) <= SAME
-            if fits:
+                if abs(n / old - 1) <= SAME:
+                    hit = []
+            if hit is not None:
                 continue
         between = [(d, f) for d, f in ex if prev[0] < d <= day]
         expect = prev[1]
