@@ -202,3 +202,33 @@ def test_a_run_from_before_2010_takes_its_turn_before_it_reads_prices(monkeypatc
     for fn in (bv.render_backtest_view, rv.compare):
         text = inspect.getsource(fn)
         assert text.index("early_turn(") < text.index("_history_inputs(")
+
+
+def test_the_switch_takes_the_early_years_off_the_page(monkeypatch):
+    from src.ui.views import backtest_view as bv
+    days = pd.bdate_range("2008-01-01", "2026-11-30")
+    monkeypatch.setattr(bv, "_long_file", lambda: (pd.DataFrame({"A": 1.0}, index=days), None, {}))
+    on = bv._history_bounds()
+    monkeypatch.setenv("UMIYA_EARLY_BACKTEST", "0")
+    off = bv._history_bounds()
+    assert on["months"][0] == eh.FIRST_MONTH and off["early"] is None and off["months"][0] == off["long_first"]
+    assert on["opens"] == off["opens"] == bv.bp.DEFAULT_START
+
+
+def test_the_job_keeps_out_of_the_nightly_hours_and_writes_only_its_own_files():
+    text = (ROOT / ".github" / "workflows" / "nse_early_prices.yml").read_text(encoding="utf-8")
+    job = yaml.safe_load(text)
+    steps = job["jobs"]["build"]["steps"]
+    assert "Asia/Kolkata" in steps[0]["run"] and "exit 1" in steps[0]["run"]
+    assert job["concurrency"]["group"] == "nse-early-prices"
+    upload = next(s["run"] for s in steps if "gh release upload" in s.get("run", ""))
+    assert "cmp -s" in upload and "out/nse_early_*.parquet" in upload
+
+
+def test_the_kept_figures_hold_no_price_frame():
+    from src.ui.views import backtest_view as bv
+    frame = pd.DataFrame({"A": [1.0]})
+    h = {"key": "nifty_500", "close": frame, "traded_value": frame, "early": {"stop": 50.0, "gate": frame, "stopped": {}}}
+    kept = bv.light(h)
+    assert kept == {"key": "nifty_500", "early": {"stop": 50.0}} and h["close"] is frame
+    assert bv.light({"key": "x", "close": frame, "early": None}) == {"key": "x", "early": None}

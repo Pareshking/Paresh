@@ -315,6 +315,8 @@ Each item was put to the owner with a recommendation, an example and the counter
 - "Before 2010" in the settings: what a share that stops trading is sold at (50%), the smallest share of all NSE trading (off), and the trading costs of the time (on). All three are named in the tested line, the trust table and the download.
 - The trust table says the prices are less certain, and how many payouts are still open.
 - One such run at a time holds its prices (`early_turn`): four readers held 2,662 MB without it, 1,316 MB with it.
+- The figures kept for up to eight runs hold no prices (`light`): each early run left 100 MB behind, each run from 2010 about 50.
+- To turn these years off without a revert: `UMIYA_EARLY_BACKTEST = "0"` in the app's secrets. The page is then as before.
 - Nothing was removed from the page.
 
 ## Not checked

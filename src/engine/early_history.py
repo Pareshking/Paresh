@@ -17,6 +17,7 @@ Pure functions: no Streamlit, no files but the lists' JSON.
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -34,7 +35,12 @@ COSTS: tuple[tuple[str, float], ...] = (("1998-01-01", 300.0), ("2001-01-01", 12
 
 
 def lists(path: Path | str = LISTS_FILE) -> dict[str, Any] | None:
-    """The indices' lists and the sectors before 2010 (nse_index_rebuild/pre2010/publish_files.py), or None."""
+    """The indices' lists and the sectors before 2010 (nse_index_rebuild/pre2010/publish_files.py), or None.
+
+    None also when the environment says UMIYA_EARLY_BACKTEST=0: the Backtest page is then as it was before S334, without a
+    revert. In Streamlit Cloud: a line UMIYA_EARLY_BACKTEST = "0" in the app's secrets."""
+    if os.environ.get("UMIYA_EARLY_BACKTEST", "1").strip().lower() in ("0", "false", "off", "no"):
+        return None
     try:
         return json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, ValueError):

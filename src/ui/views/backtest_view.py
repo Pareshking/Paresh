@@ -1355,6 +1355,14 @@ def _store():
         return None
 
 
+def light(h: dict) -> dict:
+    """The run's inputs without its frames. The page's figures are kept for up to eight runs (_derived), and each copy held
+    the prices they were worked out from: 35 MB from 2010, 100 MB from 1999 (S334)."""
+    early = h.get("early")
+    return {**{k: v for k, v in h.items() if k not in ("close", "traded_value")},
+            "early": {k: v for k, v in early.items() if k not in ("gate", "stopped")} if early else early}
+
+
 def gather(res: dict, s: dict, h: dict, bench: pd.Series, default: bool) -> dict:
     eq = pd.Series(res["equity_curve"]).dropna()
     eq.index = pd.DatetimeIndex(eq.index)
@@ -1450,7 +1458,7 @@ def gather(res: dict, s: dict, h: dict, bench: pd.Series, default: bool) -> dict
     # Keyed by column: a Nifty 500 run's chart is exactly as before; another universe adds its own index first.
     chart = bp.weekly_chart(eq, {"n500": bench} if bm_col == "n500" else {"uidx": primary, "n500": bench})
     return {
-        "s": s, "h": h, "default": default, "to_december": not default and is_default(
+        "s": s, "h": light(h), "default": default, "to_december": not default and is_default(
             s, h, s.get("stock_cap", TRACK_RECORD_CONFIG["stock_cap"]), s.get("sector_cap", TRACK_RECORD_CONFIG["sector_cap"]),
             TRACK_RECORD_CONFIG), "stats": res.get("stats") or {}, "summary": sm,
         "falls": falls, "bench_falls": bp.falls(bench_cal, 2), "below_now": now,
