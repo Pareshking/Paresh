@@ -3,7 +3,8 @@ Read-only research: nothing on the site imports it.
 
     python nse_index_rebuild/pre2010/build_prices.py RAW                       # writes nse_long_1997_2009.parquet beside RAW
     python scripts/research/backtest_1998_2009.py PRICES check                 # this account against full_test.py's: prints gaps only
-    python scripts/research/backtest_1998_2009.py PRICES run OUT               # every run of the plan, then its tables and verdicts
+    python scripts/research/backtest_1998_2009.py PRICES run OUT [full]        # every run of the plan, then its tables and verdicts;
+                                                                               # `full`: a share that stops is sold at its full last price
 
 What this account does that full_test.py's does not: whole shares, costs by date, a share that did not trade that day is neither bought nor
 sold, a floor on traded value, and sectors by date. With those off the two give the same line (`check`).
@@ -359,7 +360,7 @@ ASKED = {   # what is run beside the main account: the plan's sections 2 to 6
     "main": {}, "before tax": {"tax": False}, "filter off": {"floor": 0.0}, "filter 40": {"floor": 40.0}, "cost 0.3%": {"flat": 0.0015},
     "costs half as high again": {"dearer": 1.5}, "Rs 50,000": {"money": 50_000.0}, "Rs 3 lakh": {"money": 300_000.0}, "any size": {"money": None},
     "stopped share at its full last price": {"gone": 0.0}, "filled a day late": {"delay": 2}, "no trade at a price limit": {"limits": True},
-    "no sector limit": {"slots": 20}, "doubtful data left out": {"doubt": True}}
+    "no cost, no tax (added after the first look)": {"flat": 0.0, "tax": False}, "no sector limit": {"slots": 20}, "doubtful data left out": {"doubt": True}}
 SETS = [(b, FIRST) for b in ("Today", "Sell later")] + [(b, SECOND) for b in BOOKS]
 
 
@@ -383,9 +384,9 @@ def equal(start: str, floor: float) -> pd.Series:
     return pd.Series(np.log(out), index=E.lab.dates[ends[1:]]).resample("ME").last()
 
 
-def run(out: Path) -> None:
+def run(out: Path, gone: float) -> None:
     out.mkdir(parents=True, exist_ok=True)
-    jobs = [(nm, Run(b, k, st, **kw)) for nm, kw in ASKED.items() for b, st in SETS for k in range(5)]
+    jobs = [(nm, Run(b, k, st, **{"gone": gone, **kw})) for nm, kw in ASKED.items() for b, st in SETS for k in range(5)]
     with get_context("fork").Pool(4) as p:
         got = {(nm, r.book, r.start, r.k): (r, e, log, f) for nm, r, e, log, f in p.imap_unordered(job, jobs, chunksize=4)}
         again = []
@@ -408,7 +409,7 @@ def report(out: Path) -> None:
     lines = lambda nm, b, st: [got[nm, b, st, k][0] for k in range(5)]   # noqa: E731
     month = lambda nm, b, st: pd.concat([np.log(e).resample("ME").last() for e in lines(nm, b, st)], axis=1).mean(axis=1).diff().fillna(0)   # noqa: E731
     fallen = lambda e: 100 * drawdown(e).min()   # noqa: E731
-    lab, verdicts = E.lab, {}
+    lab, verdicts, key = E.lab, {}, _load("s331_bp", ROOT / "nse_index_rebuild" / "pre2010" / "build_prices.py").chains()
     for st, books in ((FIRST, ["Today", "Sell later"]), (SECOND, list(BOOKS))):
         print(f"\n# From {st}")
         show("% a year after tax, five review days averaged (one line: before tax)", {b: {nm: np.mean([yearly(e) for e in lines(nm, b, st)]) for nm in names} for b in books})
@@ -444,7 +445,7 @@ def report(out: Path) -> None:
                      "6 without ten best trades": lead["without its ten best trades"] > 0, "7 fall no more than 3 deeper": deeper <= 3, "8 doubtful data out": lead["doubtful data left out"] > 0}
             verdict = "SUPPORTED" if all(tests.values()) else "AGAINST" if ahead <= 10 and max(half) < 0 else "CANNOT TELL"
             print(f"\n## {new} against {old}: {verdict}\nlead {lead['main']:.1f} a year, t {1200 * gap.mean() / draw.std():.1f}, ahead in {ahead:.0f}% of histories; halves {half[0]:.1f} and {half[1]:.1f}; "
-                  f"days {[round(x, 1) for x in days]}; fall {deeper:.1f} deeper\nleads {json.dumps({k: round(v, 1) for k, v in lead.items()})}\ntests {({k: bool(v) for k, v in tests.items()})}")
+                  f"days {[round(float(x), 1) for x in days]}; fall {deeper:.1f} deeper\nleads {json.dumps({k: round(v, 1) for k, v in lead.items()})}\ntests {({k: bool(v) for k, v in tests.items()})}")
             verdicts[f"{new} / {old} / {st}"] = verdict
     print("\n## Ten best trades of the first review day, against NSE's own closes")
     act = pd.read_csv(ROOT / "nse_index_rebuild" / "pre2010" / "actions.csv", parse_dates=["date"])
@@ -452,7 +453,7 @@ def report(out: Path) -> None:
         _, log, f = got["main", b, st, 0]
         for j, x, y, ret, _ in sorted(log + f["open"], key=lambda v: -v[3])[:10]:
             c = lab.cols[j]
-            within = act[(act.ticker == c) & (act.date > lab.dates[x]) & (act.date <= lab.dates[y])]
+            within = act[(act.ticker.map(key) == c) & (act.date > lab.dates[x]) & (act.date <= lab.dates[y])]
             print(f"{b:12} {c:12} {lab.dates[x]:%d %b %Y} {E.raw[x, j]:>9.2f} -> {lab.dates[y]:%d %b %Y} {E.raw[y, j]:>9.2f}  {100 * ret:6.0f}%  actions within: " + ("; ".join(f"{a.date:%d %b %Y} {a.factor:g}" for a in within.itertuples()) or "none"))
     print("\n", verdicts)
 
@@ -465,6 +466,6 @@ if __name__ == "__main__":
     if sys.argv[2] == "check":
         check()
     elif sys.argv[2] == "run":
-        run(Path(sys.argv[3]))
+        run(Path(sys.argv[3]), 0.0 if sys.argv[4:] == ["full"] else 0.5)
     elif sys.argv[2] == "report":
         report(Path(sys.argv[3]))
