@@ -1271,8 +1271,11 @@ def section_trust(f: dict) -> list:
                        "Not checked"))
     if h.get("early"):
         checks.append(("Prices before 2010", EARLY_PRICES, "Soft spot"))
-    checks.append(("A second source for the result", "No second source: the replay is our own engine. Prices pass the long file’s audits "
-                                                     "(other price histories and BSE).", "Not checked"))
+    checks.append(("A second source for the result",
+                   ("July 1999 to December 2009 was worked out a second time by a separate program of ours: the two agree within about "
+                    "1.5 points a year. No outside source: from 2010 the replay is our own engine alone. " if h.get("early") else
+                    "No second source: the replay is our own engine. ")
+                   + "Prices pass the long file’s audits (other price histories and BSE).", "Not checked"))
     tone = {"Checked": "dh-up", "Soft spot": "dh-watch", "Not checked": "dh-watch"}
     body = "".join(f'<tr><th scope="row">{e(a)}</th><td>{e(b)}</td><td class="bt-st {tone[c]}">{e(c)}</td></tr>' for a, b, c in checks)
     return ['<div class="dh-sec">', _kick("5", "Can it be trusted"),
