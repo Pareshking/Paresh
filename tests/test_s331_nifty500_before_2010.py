@@ -57,10 +57,22 @@ def test_a_row_that_does_not_fit_is_refused(b):
         b.timeline([*rows, ("2005-01-05", "OUT", "Never A Member Ltd.")])
 
 
-def test_every_unexplained_fall_carries_a_status():
+def test_every_fall_from_2000_is_settled_and_says_by_what():
     with open(PRE / "falls_to_explain.csv", encoding="utf-8", newline="") as f:
         rows = list(csv.DictReader(f))
-    assert rows and {r["status"] for r in rows} <= {"confirmed_yahoo", "yahoo_same_fall", "open"}
+    assert {r["status"] for r in rows} == {"action", "real", "within_limit", "wrong_line", "thin_print", "open"}
+    assert all(r["source"] for r in rows if r["status"] != "open")
+    assert not [r for r in rows if r["status"] == "open" and r["date"] >= "2000"]
+    assert all(r["action"] for r in rows if r["status"] == "action")
+    # A fall inside the 25% daily limit needs no action; one beyond it does.
+    assert all(float(r["move"]) >= 0.745 and r["date"] < "2002" for r in rows if r["status"] == "within_limit")
+
+
+def test_an_actions_size_fits_the_fall_it_explains():
+    with open(PRE / "falls_to_explain.csv", encoding="utf-8", newline="") as f:
+        sized = [r for r in csv.DictReader(f) if r["factor"]]
+    # The day's own move sits on top of the action, so a few differ by more; three demergers have no size yet.
+    assert sum(abs(float(r["move"]) / float(r["factor"]) - 1) < 0.18 for r in sized) / len(sized) > 0.94
 
 
 def test_the_price_file_address():
