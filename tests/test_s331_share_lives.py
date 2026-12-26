@@ -64,11 +64,16 @@ def test_a_life_reports_what_is_open():
     assert out.loc["BBB", "problems"] == "125 days in the index with no trade; ended with no row in endings.csv"
 
 
-def test_no_share_since_2010_stopped_unexplained_while_in_the_index():
-    """Of the shares with no reason found, only SpiceJet stopped on the day it left; a book on the index had sold the rest before."""
+def test_every_ending_since_2010_has_a_reason():
     with open(PRE.parent / "endings_2010.csv", encoding="utf-8", newline="") as f:
         ends = list(csv.DictReader(f))
     assert len({r["company"] for r in ends}) == len(ends) == 178
-    late = [r["company"] for r in ends if r["how"] == "open" and r["last_trade"] <= r["left_index"]]
-    assert late == ["SPICEJET"]
-    assert all(r["source"] or r["proof"] in {"none", "price file"} for r in ends)
+    assert not [r["company"] for r in ends if r["how"] == "open"]
+    assert all(r["source"] or r["proof"] == "price file" for r in ends)
+
+
+def test_the_live_faults_each_name_their_source():
+    with open(PRE.parent / "live_price_corrections.csv", encoding="utf-8", newline="") as f:
+        faults = list(csv.DictReader(f))
+    assert len(faults) == 35
+    assert all(0 < float(r["factor"]) < 1 and r["source"] for r in faults)
