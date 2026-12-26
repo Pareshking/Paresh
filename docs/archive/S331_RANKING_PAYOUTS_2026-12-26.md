@@ -27,7 +27,7 @@ So no book would have differed, and no frozen month's top 20 moves. It matters f
 **It goes live after the freeze.** Cost: the ranking then differs from Screener's own chart for those stocks. Dividends under 10% stay in, as the owner decided.
 
 **The record reads the same prices.** The live record and its books blend Screener in by themselves (`nse_prices.blend_screener`), so at first the switch changed the ranking page only: the two would have been 12 to 19% apart on these four stocks. Found on 26 December after the coordinating
-session's question, and fixed: both take the payouts out, and they agree exactly. So from then on **a held stock's payout of 10% or more counts as return in the live record**, as in the Backtest. The user approved it for the ranking; tell them this with the figures, before the merge.
+session's question, and fixed: both take the payouts out, and they agree exactly. So from then on **a held stock's payout of 10% or more counts as return in the live record**, as in the Backtest. Approved by the user, 26 Dec 2026: "yes, count the payout as return in live record".
 
 **Past months.** The 750, the Nifty 1000 and Nano Cap replayed on 26 December's store with the switch on and off: same books, trades, sales and monthly returns, because none of the four was held or in a top 20. So no start date is needed if this holds on 5 January.
 
