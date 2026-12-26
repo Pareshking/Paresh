@@ -96,7 +96,12 @@ class Early:
         search.SCORES.clear()
         search.scores(lab)
         self.score = {k: search.SCORES["live 1-3-6-9-12", 1.0, k] for k in (0, 5)}
-        self.fall, self.over = 1 - lab.px / lab.high(247), {n: lab.px > lab.ema(n) for n in (50, 200)}
+        self.fall, self.over = 1 - lab.px / lab.high(247), {n: lab.px > lab.ema(n) for n in (50, 100, 200)}
+        moved = np.where(lab.member, lab.px / lab.ago(1) - 1, np.nan)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)     # the days before the first list have no member
+            line = pd.Series(np.nancumsum(np.log1p(np.nan_to_num(np.nanmean(moved, axis=1)))))
+        self.market = line > line.ewm(span=200, adjust=False).mean()
         self.day, self.months = day, lab.dates.month.to_numpy()
         self.cost = np.zeros(len(c))
         for d, x in COSTS:
@@ -143,7 +148,9 @@ class Run:
 
 
 def simulate(r: Run, log: list | None = None, facts: dict | None = None) -> pd.Series:
-    b, lab, px, end, n, d = BOOKS[r.book], E.lab, E.lab.px, E.end, 20, r.delay
+    b, lab, px, end, d = BOOKS[r.book], E.lab, E.lab.px, E.end, r.delay
+    n = b.get("n", 20)
+    slots, cap = (int(0.4 * n + 1e-9) if r.slots == 8 else r.slots), max(0.15, 2.5 / n)
     score, over = E.score[b["skip"]], E.over[b["ema"]]
     cost = (np.full(end, r.flat) if r.flat is not None else E.cost) * r.dearer
     whole = r.money is not None
@@ -230,7 +237,9 @@ def simulate(r: Run, log: list | None = None, facts: dict | None = None) -> pd.S
         if i in review:
             s = score[i]
             base = lab.member[i] & np.isfinite(s) & (lab.silent[i] <= 5)
-            ok = base & (E.fall[i] <= 0.20) & E.over[50][i]
+            ok = base & (E.fall[i] <= b.get("within", 0.20)) & E.over[b.get("buy", 50)][i]
+            if b.get("market") and not E.market[i]:
+                ok &= False
             if not r.stale:
                 ok &= ~E.gapped[i]
             if r.floor:
@@ -239,7 +248,7 @@ def simulate(r: Run, log: list | None = None, facts: dict | None = None) -> pd.S
                 ok &= ~E.large[i]
             if r.doubt:
                 ok &= ~E.doubt[i]
-            stay = base & (E.fall[i] <= 0.20) & over[i]
+            stay = base & (E.fall[i] <= b.get("low", 0.20)) & over[i]
             mine = np.zeros(len(s), bool)
             mine[list(U)] = True
             able = ok | (stay & mine)
@@ -247,7 +256,7 @@ def simulate(r: Run, log: list | None = None, facts: dict | None = None) -> pd.S
             used, kept = shut.copy(), set()
             for j in order[:b["keep"]]:
                 g = E.sector[i, j]
-                if mine[j] and used[g] < r.slots:
+                if mine[j] and used[g] < slots:
                     used[g] += 1
                     kept.add(int(j))
             gone_now = {j for j in U if j not in kept}
@@ -268,8 +277,8 @@ def simulate(r: Run, log: list | None = None, facts: dict | None = None) -> pd.S
                         buy(j, t, short)
             else:
                 for j in [j for j in U if j not in waiting and can(t, j)]:
-                    if U[j] * px[t, j] > 0.15 * now:
-                        trim(j, t, U[j] * px[t, j] - 0.15 * now)
+                    if U[j] * px[t, j] > cap * now:
+                        trim(j, t, U[j] * px[t, j] - cap * now)
             room = n - len(U)
             if facts is not None:
                 facts.setdefault("could be bought", []).append(int(ok.sum()))
@@ -281,7 +290,7 @@ def simulate(r: Run, log: list | None = None, facts: dict | None = None) -> pd.S
                 for j in order:
                     j = int(j)
                     g = E.sector[i, j]
-                    if not ok[j] or j in U or j in gone_now or lab.silent[t, j] or used[g] >= r.slots:
+                    if not ok[j] or j in U or j in gone_now or lab.silent[t, j] or used[g] >= slots:
                         continue
                     if (whole and E.raw[t, j] > now / n) or any(x <= t <= y for x, y in barred.get(j, ())):
                         continue

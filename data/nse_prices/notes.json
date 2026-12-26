@@ -314,6 +314,84 @@
    "before": "2025-06-06",
    "factor": 0.6666666666666666,
    "evidence": "1:2 bonus, record date 6 Jun 2025 (Business Standard 29 May 2025, 'Shilchar Technologies fixes record date for bonus issue'); shares 76,26,800 -> 1,14,40,200; BSE close 8287.75 -> 6007.75, Screener and source B adjusted by 2/3. Shilchar traded only on BSE until NSE listed it on 24 Nov 2025, so no NSE list carries the bonus and NSE's file holds no close before it: the factor applies to the BSE closes in data/reference/weekly_fill_extra.parquet (scripts/build_weekly_fill_extra.py reads it from here; it was typed in that script until S264 C10-037, owner 4 Dec 2026)."
+  },
+  {
+   "symbol": "INDHOTEL",
+   "before": "2008-02-21",
+   "factor": 0.9214,
+   "evidence": "rights 1:5 at Rs 70 (and 1 NCD with warrant for 10, not valued). NSE lists \"Rhts-Eq1:5&1ncd/Wrnt:10eq\" with no price. https://www.sebi.gov.in/cms/sebi_data/attachdocs/1291891961869.pdf (S331)"
+  },
+  {
+   "symbol": "DHANI",
+   "before": "2008-08-27",
+   "factor": 0.9009,
+   "evidence": "dividend of Rs 7.50 on a close of 74.90 (10.0%): NSE lists it as \"Agm/Dividend - 375%\" of a face value of Rs 2, which no rule reads. Factor C / (C + D) (S331)"
+  },
+  {
+   "symbol": "TMPV",
+   "before": "2008-09-09",
+   "factor": 0.9684,
+   "evidence": "rights 1 ordinary for 6 at Rs 340 and 1 A share for 6. NSE's list has no row for it. https://sec.gov/Archives/edgar/data/926042/000119312508202515/d6k.htm (S331)"
+  },
+  {
+   "symbol": "ERAINFRA",
+   "before": "2008-09-17",
+   "factor": 0.2,
+   "evidence": "split of face value Rs 10 to Rs 2. NSE lists \"Agm/Div-20%/Fv Rs10tors2 Purpose Revised\", which no rule reads (F78). F78 (S331)"
+  },
+  {
+   "symbol": "FEL",
+   "before": "2008-11-05",
+   "factor": 0.9261,
+   "evidence": "bonus of 1 DVR share for 10: NSE lists \"Agm/Div-30%/Bon 1dvr:10eq\"; first close of the DVR 142.20 against 178.10 on 13 Feb 2009. Factor 1 / (1 + value given / price) (S331)"
+  },
+  {
+   "symbol": "GREENPLY",
+   "before": "2009-09-07",
+   "factor": 0.9318,
+   "evidence": "rights 3:10 at Rs 90 (face 5 + premium 85). NSE lists \"Rhts Eq3:10&4wrnt:10rhtsh\" with no price. https://trendlyne.com/equity/rights/GREENPLY/494/greenply-industries-ltd-rights/ (S331)"
+  },
+  {
+   "symbol": "TINPLATE",
+   "before": "2009-09-09",
+   "factor": 0.7979,
+   "evidence": "rights 3:2 at Rs 45 (and 5 convertible debentures for 8, not valued). NSE lists \"Rhts Eq 3:2 / Fcd 5:8 Eq\" with no price. https://www.citigroup.com/rcs/citigpa/storage/public/India/regulatory-disclosures/Composite-Application-Form-TCIL-FCD.pdf (S331)"
+  },
+  {
+   "symbol": "GUJNRECOKE",
+   "before": "2010-05-06",
+   "factor": 0.929,
+   "evidence": "bonus of 1 B (DVR) share for 10: NSE lists \"Bonus 1 Dvr : 10 Eq Share\"; first close of the DVR 45.40 against 59.40 on 26 May 2010; terms in the 2009-10 annual report. Factor 1 / (1 + value given / price) (S331)"
+  },
+  {
+   "symbol": "KWALITY",
+   "before": "2010-06-15",
+   "factor": 0.5833,
+   "evidence": "bonus 5:7, given to the public holders only, so the price fell less than the ratio and could not confirm it. NSE lists \"Bonus 5:7\". https://denipconsultants.blogspot.com/2010/06/cos-likely-to-take-public-only-bonus.html (S331)"
+  },
+  {
+   "symbol": "JISLJALEQS",
+   "before": "2011-11-08",
+   "factor": 0.9606,
+   "evidence": "bonus of 1 DVR share for 20: NSE lists \"Bon 1 Dvr : 20 Eq Shares\"; first close of the DVR 95.55 against 116.35 on 30 Nov 2011. Factor 1 / (1 + value given / price) (S331)"
+  },
+  {
+   "symbol": "LAKSHVILAS",
+   "before": "2014-07-25",
+   "factor": 0.7489,
+   "evidence": "rights 5:6 at Rs 50. NSE lists \"Dividend Re1/- Per Share + Rights Issue 5:6\" with no price. https://business-standard.com/article/news-cm/lakshmi-vilas-bank-inches-up-ahead-of-board-meet-to-consider-rights-issue-terms-114071400150_1.html (S331)"
+  },
+  {
+   "symbol": "BALKRISIND",
+   "before": "2015-03-24",
+   "factor": 0.9826,
+   "evidence": "demerger (new company Nirvikara). NSE lists a scheme of arrangement; the fall, 1.7%, is under the rule's smallest. NSE's daily file: the new share's first previous close is the parent's last before the ex-date (S331)"
+  },
+  {
+   "symbol": "JMCPROJECT",
+   "before": "2016-01-11",
+   "factor": 0.9573,
+   "evidence": "rights 2:7 at Rs 201. NSE lists \"Rights 2:7\" with no price. https://business-standard.com/article/news-cm/board-of-jmc-projects-india-finalise-proposed-rights-issue-115123101019_1.html (S331)"
   }
  ],
  "special_sessions": {

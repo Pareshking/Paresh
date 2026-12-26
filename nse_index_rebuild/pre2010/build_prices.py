@@ -31,6 +31,9 @@ from pathlib import Path
 import pandas as pd
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1]))
+from src.loaders.nse_adjusted import locked_moves  # noqa: E402
+
 TICKER_CHANGES = HERE.parents[1] / "data" / "reference" / "nse" / "symbolchange.csv"  # NSE's own table
 START, END = "1997-08-01", "2009-12-31"
 SERIES = {"EQ", "AE", "BE", "BZ"}  # AE: the dematerialised line to June 2001
@@ -87,7 +90,12 @@ def adjust(prices: pd.DataFrame, actions: pd.DataFrame, key: dict[str, str]) -> 
     """adj_close: each action's factor on every session before it."""
     prices = prices.assign(factor=1.0)
     for a in actions.itertuples():
-        prices.loc[(prices["company"] == key[a.ticker]) & (prices["date"] < a.date), "factor"] *= a.factor
+        mine = prices["company"] == key[a.ticker]
+        prices.loc[mine & (prices["date"] < a.date), "factor"] *= a.factor
+        if "demerger" in str(getattr(a, "action", "")).lower():      # then locked at its daily limit: no price found yet (nse_adjusted.locked_moves)
+            own = prices.loc[mine].set_index("date")["close"]
+            for when, move in locked_moves(own, a.date):
+                prices.loc[mine & (prices["date"] < when), "factor"] *= move
     return prices.assign(adj_close=prices["close"] * prices["factor"])
 
 

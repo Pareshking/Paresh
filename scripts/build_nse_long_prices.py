@@ -92,6 +92,22 @@ TEJHQ_ACTIONS = Path(__file__).resolve().parents[1] / "data" / "reference" / "te
 PRICE_KINDS = ("split", "bonus", "consolidation", "demerger", "bonus_preference")
 
 
+DEMERGERS = Path(__file__).resolve().parents[1] / "data" / "reference" / "known_demergers.csv"
+
+
+def with_known_demergers(actions: pd.DataFrame, path: Path = DEMERGERS) -> tuple[pd.DataFrame, int]:
+    """NSE's actions plus a demerger row for each scheme a source says was one (S331; each row has its source).
+
+    NSE lists many demergers only as a "Scheme Of Arrangement", which a merger can be too, so nse_adjusted
+    prices one only on a fall over 15% (SCHEME_CAP). Wipro 2013 and Reliance Capital 2017 fell 8 to 12% and stayed
+    as losses. The demerger's own fall still prices it.
+    """
+    d = pd.read_csv(path, parse_dates=["ex_date"])
+    rows = d.assign(series="EQ", date=d["ex_date"], purpose="Demerger (known_demergers.csv)", kind="demerger", price_factor=np.nan)[
+        ["date", "series", "symbol", "ex_date", "purpose", "kind", "price_factor"]]
+    return pd.concat([actions, rows], ignore_index=True), int(len(rows))
+
+
 def with_tejhq(actions: pd.DataFrame, path: Path = TEJHQ_ACTIONS,
                days: int = 5) -> tuple[pd.DataFrame, int]:
     """NSE's actions plus TejHQ's where NSE lists none for that stock nearby.
@@ -272,6 +288,8 @@ def main(argv=None) -> int:
     if len(bc_rows):
         bc_rows.to_parquet(args.out / ACTIONS_PACK_FILE, index=False, compression="zstd")
     actions, from_tejhq = with_tejhq(read_actions(reader, archive, args.since, until, bc_rows=bc_rows))
+    actions, known_demergers = with_known_demergers(actions)
+    print(f"demergers NSE lists only as a scheme: {known_demergers} added from known_demergers.csv")
     actions = actions[actions["symbol"].isin(raw)] if len(actions) else actions
     print(f"keeping {len(keep)} symbols ({len(raw)} raw tickers): "
           f"{len(prices):,} price rows, {len(actions):,} actions")
