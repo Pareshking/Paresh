@@ -444,7 +444,7 @@ def report(out: Path) -> None:
                      "4 filter off and at 40": min(lead["filter off"], lead["filter 40"]) > 0, "5 at 0.3%": lead["cost 0.3%"] > 0,
                      "6 without ten best trades": lead["without its ten best trades"] > 0, "7 fall no more than 3 deeper": deeper <= 3, "8 doubtful data out": lead["doubtful data left out"] > 0}
             verdict = "SUPPORTED" if all(tests.values()) else "AGAINST" if ahead <= 10 and max(half) < 0 else "CANNOT TELL"
-            print(f"\n## {new} against {old}: {verdict}\nlead {lead['main']:.1f} a year, t {1200 * gap.mean() / draw.std():.1f}, ahead in {ahead:.0f}% of histories; halves {half[0]:.1f} and {half[1]:.1f}; "
+            print(f"\n## {new} against {old}: {verdict}\nlead {lead['main']:.1f} a year, t {1200 * gap.mean() / draw.std(ddof=0):.1f}, ahead in {ahead:.0f}% of histories; halves {half[0]:.1f} and {half[1]:.1f}; "
                   f"days {[round(float(x), 1) for x in days]}; fall {deeper:.1f} deeper\nleads {json.dumps({k: round(v, 1) for k, v in lead.items()})}\ntests {({k: bool(v) for k, v in tests.items()})}")
             verdicts[f"{new} / {old} / {st}"] = verdict
     print("\n## Ten best trades of the first review day, against NSE's own closes")
