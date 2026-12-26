@@ -107,7 +107,7 @@ Every dated row of D and E has a scheduled check since 25 Dec; the dates and tas
 | F11 | Python 3.15 once Streamlit Cloud allows it; a separate Backtest app if memory needs it | S140, S68 |
 | F12 | Nano, Combined and Nifty 1000 replays on the one sector map were never measured | S263 |
 | F13 | Parked by the user: promoter pledges; ownership shares (his other repository has them) | S156, S159 |
-| F14 | GitHub's terms and our use (user, 26 Dec: "I am worried because GitHub may ban my account"). No number is given: "excessive usage may result in the restriction of access to GitHub-hosted runners" (public repositories), suspension "in some cases" of misuse. Ours is one machine busy about a fifth of the time. Less of it: S316, S326. A monthly copy of the whole repository goes to R2 in January (user, 26 Dec: yes; S331) | 26 Dec; terms read that day |
+| F14 | GitHub's terms and our use (user, 26 Dec: "I am worried because GitHub may ban my account"). No number is given: "excessive usage may result in the restriction of access to GitHub-hosted runners" (public repositories), suspension "in some cases" of misuse. Ours is one machine busy about a fifth of the time. Less of it: S316, S326. A monthly copy of the whole repository goes to R2 in January (user, 26 Dec: yes; S332) | 26 Dec; terms read that day |
 
 ## G. Small leads no row held (new on this list, all low)
 

@@ -10,6 +10,12 @@
 | The plan itself, fixed before the runs | [S329_TEST_PLAN](archive/S329_TEST_PLAN_2026-12-24.md) |
 | The 2,000 rule sets, the reviewers, results days | [S329_RESULTS](archive/S329_RESULTS_2026-12-24.md) |
 
+## The years before 2010 (S331, 26 Dec 2026)
+
+Four of these books on September 1998 to December 2009, a history nobody had read, by a plan fixed first: [results](archive/S331_TEST_RESULTS_2026-12-26.md). "Sell later" leads today's rules by 1.9 points a year, ahead in 74% of histories: **cannot
+tell**, and only because it trades less (without costs it is behind). "Best mix" -0.2 against "sell later": **cannot tell**. Leaving out the Nifty 100 did not help (-0.8). Every book fell 64 to 70% (2000-2001 and 2008).
+From February 2000 none beat all members held equally. **This history is used up: do not search it.**
+
 ## 1. The rules compared
 
 Five books through the same tests. All: 20 stocks at 5%, at most 8 from one industry, bought above the 50-day average and within 20% of the 52-week high, sold more than 20% below it, equal weight again in March and September, cut back above 15%.

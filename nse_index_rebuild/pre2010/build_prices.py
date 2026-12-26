@@ -1,0 +1,135 @@
+"""One long price file of every Nifty 500 member, August 1997 to 2009, split- and bonus-adjusted (S331). Research only.
+
+    python nse_index_rebuild/pre2010/fetch_prices.py --out data_cache/nse_1994_2009    # NSE's files, about ten minutes
+    python nse_index_rebuild/pre2010/build_prices.py data_cache/nse_1994_2009          # writes data_cache/nse_long_1997_2009.parquet
+
+One row per company and session. `company` is the last ticker of its chain (names.csv), `symbol` the one it traded under that day.
+Prices: as NSE printed them, and `adj_close` with every action of actions.csv taken out of the days before it, by the rules of
+src/loaders/nse_adjusted.py (a dividend counts from 10% of the price, a demerger at its own fall).
+
+**The line with more shares traded is used, not EQ first (F77):** until early 2002 a share could trade in EQ and BE at different
+prices, and EQ often printed a few shares at a stale one.
+
+**`gap_days` is the days since the company's session before.** A share NSE did not deal in for months, or years (Hindustan Zinc: 1,331 days), has
+no return a ranking may use across that gap; a holder did earn it, so the series is not cut.
+
+**`market_share` is the share's part of all of NSE's turnover that day, in millionths.** A filter on traded value is the backtest's choice, off unless asked for (user, 26 Dec
+2026), and a rupee amount does not carry across eras: NSE traded Rs 2,662 crore a day in 2001 and Rs 1,22,724 crore in 2026.
+
+**`industry` and `sector`** are NSE's own at the time where a notice names them (industry.csv, `basis`); the first label also serves the days before it.
+
+The run ends with what is still a move of a fifth or more in a day and is not in falls_to_explain.csv: read that list before a backtest.
+"""
+from __future__ import annotations
+
+import csv
+import sys
+import zipfile
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import pandas as pd
+
+HERE = Path(__file__).resolve().parent
+TICKER_CHANGES = HERE.parents[1] / "data" / "reference" / "nse" / "symbolchange.csv"  # NSE's own table
+START, END = "1997-08-01", "2009-12-31"
+SERIES = {"EQ", "AE", "BE", "BZ"}  # AE: the dematerialised line to June 2001
+COLUMNS = {"SYMBOL": "symbol", "SERIES": "series", "OPEN": "open", "HIGH": "high", "LOW": "low", "CLOSE": "close",
+           "TOTTRDQTY": "volume", "TOTTRDVAL": "value"}
+
+
+def chains(names: Path = HERE / "names.csv", changes: Path = TICKER_CHANGES) -> dict[str, str]:
+    """{NSE ticker: its company's key}. Tickers named together, or through a shared one, are one company.
+
+    A company that changed its ticker after leaving the index is followed through NSE's own table: a holder kept the share.
+    """
+    key: dict[str, str] = {}
+    with open(names, encoding="utf-8", newline="") as f:
+        for r in csv.DictReader(f):
+            tickers = r["nse_tickers"].split()
+            if not tickers:
+                continue
+            old = {key[t] for t in tickers if t in key}
+            new = r["ticker_in_2010_list"] or tickers[-1]
+            key.update({t: new for t, k in key.items() if k in old})
+            key.update(dict.fromkeys(tickers, new))
+    c = pd.read_csv(changes, encoding="latin1", skipinitialspace=True).iloc[:, 1:4].set_axis(["old", "new", "date"], axis=1)
+    c["date"] = pd.to_datetime(c["date"], format="%d-%b-%Y", errors="coerce")
+    c = c[c["date"].between(START, "2010-01-31")].sort_values("date")
+    for _ in range(3):  # a second change can name a ticker the first one added
+        for old, new in zip(c["old"].str.strip(), c["new"].str.strip()):
+            if (old in key) != (new in key):  # both known: two companies of the table, or already joined
+                key[new if old in key else old] = key.get(old) or key[new]
+    return key
+
+
+def read_day(path: Path) -> pd.DataFrame:
+    with zipfile.ZipFile(path) as z:
+        name = z.namelist()[0]
+        if not z.getinfo(name).file_size:
+            return pd.DataFrame(columns=[*COLUMNS.values(), "date"])
+        with z.open(name) as f:
+            d = pd.read_csv(f, usecols=list(COLUMNS), skipinitialspace=True)
+    d = d.rename(columns=COLUMNS)
+    d["symbol"], d["series"] = d["symbol"].astype(str).str.strip(), d["series"].astype(str).str.strip()
+    return d[d["series"].isin(SERIES)].assign(date=pd.Timestamp(path.stem))
+
+
+def busiest_line(rows: pd.DataFrame, key: dict[str, str]) -> pd.DataFrame:
+    """One row per company and session: of its lines that day, the one with the most shares traded."""
+    rows = rows.assign(company=rows["symbol"].map(key)).dropna(subset=["company"])
+    rows = rows[rows["close"] > 0].sort_values(["company", "date", "volume"], kind="stable")
+    rows = rows.drop_duplicates(["company", "date"], keep="last").reset_index(drop=True)
+    return rows.assign(gap_days=rows.groupby("company")["date"].diff().dt.days)
+
+
+def adjust(prices: pd.DataFrame, actions: pd.DataFrame, key: dict[str, str]) -> pd.DataFrame:
+    """adj_close: each action's factor on every session before it."""
+    prices = prices.assign(factor=1.0)
+    for a in actions.itertuples():
+        prices.loc[(prices["company"] == key[a.ticker]) & (prices["date"] < a.date), "factor"] *= a.factor
+    return prices.assign(adj_close=prices["close"] * prices["factor"])
+
+
+def add_industry(prices: pd.DataFrame, labels: pd.DataFrame, names: pd.DataFrame, key: dict[str, str]) -> pd.DataFrame:
+    """industry and sector: the company's latest label on or before the day, else its first."""
+    company = {n: key[t.split()[0]] for n, t in zip(names["name"], names["nse_tickers"]) if t}
+    lab = labels.assign(company=labels["name"].map(company), date=pd.to_datetime(labels["from"].replace("", "1900-01-01")))
+    lab = lab.dropna(subset=["company"]).sort_values("date").drop_duplicates(["company", "date"])
+    lab.loc[~lab.duplicated("company"), "date"] = pd.Timestamp("1900-01-01")
+    lab = lab.assign(date=lab["date"].astype(prices["date"].dtype))[["company", "date", "industry", "sector"]]
+    out = pd.merge_asof(prices.sort_values("date"), lab.sort_values("date"), on="date", by="company")
+    return out.sort_values(["company", "date"], kind="stable").reset_index(drop=True)
+
+
+def big_moves(prices: pd.DataFrame, limit: float = 0.8) -> pd.DataFrame:
+    """Adjusted moves below x0.8 or above x1.25 between two sessions of a company."""
+    move = prices["adj_close"] / prices.groupby("company")["adj_close"].shift(1)
+    return prices.assign(move=move.round(3))[(move < limit) | (move > 1 / limit)]
+
+
+def main(argv: list[str]) -> int:
+    raw, key = Path(argv[0]), chains()
+    days = [p for p in sorted(raw.glob("*.zip")) if START.replace("-", "") <= p.stem <= END.replace("-", "")]
+    with ProcessPoolExecutor() as ex:
+        rows = pd.concat(ex.map(read_day, days, chunksize=50), ignore_index=True)
+    actions = pd.read_csv(HERE / "actions.csv", parse_dates=["date"])
+    prices = adjust(busiest_line(rows, key), actions, key)
+    total = rows.groupby("date")["value"].sum()
+    prices["market_share"] = (prices["value"] / prices["date"].map(total) * 1e6).round(2)
+    read = dict(dtype=str, keep_default_na=False)
+    prices = add_industry(prices, pd.read_csv(HERE / "industry.csv", **read), pd.read_csv(HERE / "names.csv", **read), key)
+    out = raw.parent / "nse_long_1997_2009.parquet"
+    prices.to_parquet(out, index=False)
+    print(f"{len(prices):,} rows, {prices['company'].nunique()} companies, {prices['date'].nunique()} sessions -> {out}")
+    known = pd.read_csv(HERE / "falls_to_explain.csv", parse_dates=["date"]).assign(company=lambda d: d["ticker"].map(key))
+    left = big_moves(prices).merge(known[["company", "date", "status"]], on=["company", "date"], how="left")
+    print("moves of a fifth or more, by year and what falls_to_explain.csv says of them:")
+    print(left.assign(fall=left["move"] < 1, status=left["status"].fillna("not in it"), year=left["date"].dt.year)
+          .groupby(["fall", "status", "year"]).size().unstack(fill_value=0).to_string())
+    left.to_csv(raw.parent / "nse_long_1997_2009_big_moves.csv", index=False)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

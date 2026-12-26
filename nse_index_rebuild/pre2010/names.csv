@@ -1,0 +1,906 @@
+name,nse_tickers,matched_by,ticker_in_2010_list
+20th Century Finance Corporation Ltd.,20THCENFIN,exact,
+3M India Ltd.,BIRLA3M 3MINDIA,exact,3MINDIA
+3i Infotech Ltd.,3IINFOTECH,exact,3IINFOTECH
+ABB India Ltd.,ABB,exact,ABB
+ABG Shipyard Ltd.,ABGSHIP,exact,ABGSHIP
+ACC Ltd.,ACC,exact,ACC
+ADC India Communications Ltd.,KRONECOMM,manual,
+AGC Networks Ltd.,TATATELECM AVAYAGCL,exact,AGCNET
+AP Paper Mills Ltd.,APPAPER,manual,
+APR Ltd.,APRAYON,exact,
+ATV Projects India Ltd.,,exact,
+AXIS IT&T Ltd.,IT&T,manual,
+Aarti Industries Ltd.,AARTIIND,exact,AARTIIND
+Aban Offshore Ltd.,ABANLLOYD ABANLOYD ABAN,exact,ABAN
+Abbott India Ltd.,BOOTSPHARM,exact,
+Accelya Kale Solutions Ltd.,KALECONSUL,exact,
+Adani Enterprises Ltd.,ADANIEXPO ADANIENT,exact,ADANIENT
+Adani Ports and Special Economic Zone Ltd.,MUNDRAPORT,exact,ADANIPORTS
+Aditya Birla Nuvo Ltd.,INDRAYON ABIRLANUVO,exact,ABIRLANUVO
+Ador Welding Ltd.,ADVANIORLI ADORWELD,exact,ADOR
+Advanta Ltd.,ADVANTA,exact,ADVANTA
+Aftek Ltd.,AFTEKINFO AFTEK,exact,AFTEK
+Agro Dutch Industries Ltd.,AGRODUTCH,exact,
+Agro Tech Foods Ltd.,ITCAGRO ATFL,exact,ATFL
+Ahmednagar Forgings Ltd.,AHMEDFORGE,exact,
+Ajanta Pharmaceuticals Ltd.,AJANTPHARM,exact,AJANTPHARM
+Aksh Optifibre Ltd.,AKSHOPTFBR,exact,AKSHOPTFBR
+Akzo Nobel India Ltd.,ICI,exact,JSWDULUX
+Alembic Ltd.,ALMBICHEM ALEMBICLTD,exact,ALEMBICLTD
+Alfa Laval (India) Ltd.,ALFALAVAL,exact,ALFALAVAL
+Allahabad Bank,ALBK,exact,ALBK
+Allcargo Logistics Ltd.,ALLCARGO,exact,ALLCARGO
+Alok Industries Ltd.,ALOKTEXT,exact,ALOKTEXT
+Alpic Finance Ltd.,ALPICFIN,exact,
+Alpine Industries Ltd.,ALPINEIND,exact,
+Alstom India Ltd.,ABBALPO APIL,exact,GVPIL
+Alstom T&D India Ltd.,GECALSTHOM AREVAT&D,exact,GVT&D
+Altos India Ltd.,ALTOS,exact,
+Amara Raja Batteries Ltd.,AMARAJABAT,exact,ARE&M
+Ambalal Sarabhai Enterprises Ltd.,AMBASARABH,by hand,
+Ambuja Cements Ltd.,GUJAMBCEM AMBUJACEM,exact,AMBUJACEM
+Amrut Industries Ltd.,,exact,
+Amtek Auto Ltd.,AMTEKAUTO,exact,AMTEKAUTO
+Amtek India Ltd.,AMTEKINDIA,exact,CASTEXTECH
+Anant Raj Ltd.,ANANTRAJ,exact,ANANTRAJ
+Andhra Bank,ANDHRABANK,exact,ANDHRABANK
+Andhra Sugars Ltd.,ANDHRSUGAR,exact,ANDHRSUGAR
+Andhra Valley Power Supply Co. Ltd.,ANDRAVALLY,exact,
+Ansal Properties & Infrastructure Ltd.,ANSALINFRA,exact,ANSALAPI
+Apollo Hospitals Enterprises Ltd.,APOLLOHOSP,exact,APOLLOHOSP
+Apollo Tyres Ltd.,APOLLOTYRE,exact,APOLLOTYRE
+Apple Credit Corporation Ltd.,APPLECREDT,exact,
+Apple Finance Ltd.,APPLEIND,exact,
+Aptech Ltd.,APTECHT,exact,APTECHT
+Aptech Ltd. (Erstwhile),APTECH,exact,
+Archies Ltd.,ARCHIES,exact,
+Arvind Ltd.,ARVINDMILL ARVIND,exact,ARVIND
+Arvind Polycot Ltd.,ARVINDPOLY,exact,
+Asahi India Glass Ltd.,ASAHIINDIA,exact,ASAHIINDIA
+Ashima Ltd.,ASHIMASYN,exact,
+Ashok Leyland Finance Ltd.,ASHKLEYFIN,exact,
+Ashok Leyland Ltd.,ASHOKLEY,exact,ASHOKLEY
+Asian Coffee Ltd.,ASIANCOFFE,exact,
+Asian Electronics Ltd.,ASIANELEC,exact,ASIANELEC
+Asian Hotels (North) Ltd.,ASIANHOTEL,exact,ASIANHOTNR
+Asian Paints Ltd.,ASIANPAINT,exact,ASIANPAINT
+Assam Company India Ltd.,ASSAMCO,exact,
+AstraZenca Pharma India Ltd.,ASTRAIDL ASTRAZEN,exact,ASTRAZEN
+Atcom Technologies Ltd.,ATCOIND ATCOM,exact,
+Atlas Copco (India) Ltd.,ATLASCOPCO,exact,
+Atlas Cycle (Haryana) Ltd.,ATLASCYCLE,fuzzy,
+Atul Ltd.,ATULPROD ATUL,exact,ATUL
+Aurobindo Pharma Ltd.,AUROPHARMA,exact,AUROPHARMA
+Automotive Axles Ltd.,AUTOAXLES,exact,AUTOAXLES
+Autoriders Finance Ltd.,AUTORIDFIN,exact,
+Avery India Ltd.,AVERY,exact,
+Axis Bank Ltd.,UTIBANK AXISBANK,exact,AXISBANK
+Aztecsoft Ltd.,AZTEC AZTECSOFT,exact,
+B L Kashyap & Sons Ltd.,BLKASHYAP,exact,BLKASHYAP
+BASF India Ltd.,BASF,exact,BASF
+BEML Ltd.,BEML,exact,BEML
+BIL Industries Ltd.,BHUPENIND,exact,
+BPL Engineering Ltd.,BPLENGG,exact,
+BPL Ltd.,BPL,exact,BPL
+BSL Ltd.,BSL,exact,
+Bajaj Auto Ltd.,BAJAJAUTO BAJAJ-AUTO,manual,BAJAJ-AUTO
+Bajaj Finance Ltd.,BAJAUTOFIN,exact,BAJFINANCE
+Bajaj Finserv Ltd.,BAJAJFINSV,exact,BAJAJFINSV
+Bajaj Hindusthan Ltd.,BAJAJHIND,exact,BAJAJHIND
+Bajaj Holdings & Investment Ltd.,BAJAJHLDNG,exact,BAJAJHLDNG
+Bajaj Tempo Ltd.,BAJAJTEMPO,exact,
+Balaji Distilleries Ltd.,BALAJIDIST,exact,
+Balaji Telefilms Ltd.,BALAJITELE,exact,BALAJITELE
+Ballarpur Industries Ltd.,BILT BALLARPUR,exact,BALLARPUR
+Balmer Lawrie & Co. Ltd.,BALMLAWRIE,exact,BALMLAWRIE
+Balrampur Chini Mills Ltd.,BALRAMCHIN,exact,BALRAMCHIN
+Bank of Baroda,BANKBARODA,exact,BANKBARODA
+Bank of India,BANKINDIA,exact,BANKINDIA
+Bank of Punjab Ltd.,BANKPUNJAB,exact,
+Bank of Rajasthan Ltd.,BANKRAJAS,exact,
+Bannari Amman Sugars Ltd.,BANARISUG,exact,BANARISUG
+Baroda Rayon Corporation Ltd.,BARODARAYN,fuzzy,
+Bata India Ltd.,BATAINDIA,exact,BATAINDIA
+Bayer Cropscience India Ltd. -Erstwhile,AGREVOIND,manual,
+Bayer Cropscience Ltd.,BAYER,manual,
+Bell Ceramics Ltd.,BELCERAMIC,exact,
+Berger Paints India Ltd.,BERGEPAINT,exact,BERGEPAINT
+Bhansali Engineering Polymers Ltd.,BEPL,exact,BEPL
+Bharat Bijlee Ltd.,BARATBIJLE,exact,
+Bharat Electronics Ltd.,BEL,exact,BEL
+Bharat Forge Ltd.,BHARATFORG,exact,BHARATFORG
+Bharat Heavy Electricals Ltd.,BHEL,exact,BHEL
+Bharat Hotels Ltd. - Delisted,BHARATHOT,exact,
+Bharat Petroleum Corporation Ltd.,BPCL,exact,BPCL
+Bharti Airtel Ltd.,BHARTI BHARTIARTL,exact,BHARTIARTL
+Bharti Telecom Ltd.-Suspended,BHARTITELE,exact,
+Bhushan Steel Ltd.,BHUSANSTL,exact,TATASTLBSL
+Binani Industries Ltd.,BINANIZINC,exact,
+Biocon Ltd.,BIOCON,exact,BIOCON
+Birla Corporation Ltd.,BIRLAJUTE BIRLACORPN,exact,BIRLACORPN
+Birla Ericsson Optical Ltd.,BIRLAERIC,exact,
+Birla Global Finance Ltd.,BGFL,exact,
+Birla Power Solutions Ltd.,BIRLAYAMAH,exact,
+Blow Plast Ltd.,BLOWPLAST,exact,
+Blue Dart Express Ltd.,BLUEDART,exact,BLUEDART
+Blue Star Infotech Ltd.,BLUESTINFO,exact,
+Blue Star Ltd.,BLUESTAR BLUESTARCO,exact,BLUESTARCO
+Bombay Burmah Trading Corporation Ltd.,BBTC,exact,
+Bombay Dyeing & Manufacturing Co. Ltd.,BOMDYEING,exact,BOMDYEING
+Bombay Rayon Fashions Ltd.,BRFL,exact,BRFL
+Bongaigaon Refinery & Petrochemicals Ltd.,BONGAIREFN,exact,
+Bosch Chassis Systems India Ltd.,KALYANBRAK BOSCHCHASY,exact,
+Bosch Ltd.,MICO BOSCHLTD,exact,BOSCHLTD
+Brabourne Enterprises Ltd.,SEARLEIND RPGLS,exact,
+Britannia Industries Ltd.,BRITANNIA,exact,BRITANNIA
+Burroughs Wellcome (India) Ltd.,BURRWELCOM,exact,
+CESC Ltd.,CESC,exact,CESC
+CFL Capital Financial Services Ltd.,CEATFIN,exact,
+CMC Ltd.,CMC,exact,CMC
+CRISIL Ltd.,CRISIL,exact,CRISIL
+Cable Corporation of India Ltd.,CCI,fuzzy,
+Cabot India Ltd.,CABOTINDIA,exact,
+Cadbury India Ltd.,CADBURY,exact,
+Cadila Healthcare Ltd.,CADILAHC,exact,ZYDUSLIFE
+Cairn India Ltd.,CAIRN,exact,CAIRN
+Can Fin Homes Ltd.,CANFINHOME,exact,CANFINHOME
+Canara Bank,CANBK,exact,CANBK
+Capital First Ltd.,FCH,exact,CAPF
+Caprihans India Ltd.,CAPRIHANS,exact,
+Carborundum Universal Ltd.,CARBORUNIV,exact,CARBORUNIV
+Carol Info Services Ltd.,WOCKLIFE CAROLINFO,exact,CAROLINFO
+Carrier Aircon Ltd.,CARRIERAIR,exact,
+Castrol (India) Ltd.,CASTROL,exact,CASTROL
+Ceat Ltd.,CEAT,exact,
+Centak Chemicals Ltd.,CENTAKCHEM,exact,
+Central India Polyesters Ltd.,CIPL,fuzzy,
+Centurion Bank Ltd.,CENTURION,exact,
+Century Enka Ltd.,CENTENKA,exact,CENTENKA
+Century Plyboards (India) Ltd.,CENTURYPLY,exact,CENTURYPLY
+Century Textile & Industries Ltd.,CENTURYTEX,exact,ABREL
+Chambal Fertilizers & Chemicals Ltd.,CHAMBLFERT,exact,CHAMBLFERT
+Cheminor Drugs Ltd.,CHEMNODRUG,exact,
+Chemplast Sanmar Ltd.,CHEMPLAST,exact,CHEMPLAST
+Chennai Petroleum Corporation Ltd.,MADRASREFN CHENNPETRO,exact,CHENNPETRO
+Chettinad Cement Corporation Ltd.,CHETNADCEM CHETTINAD,exact,
+Chicago Pneumatic India Ltd.,CHICAGPNUM,exact,
+Cholamandalam Investment and Finance Company Ltd.,CHOLAINV CHOLADBS,exact,CHOLAFIN
+Chowgule Steamships Ltd.,CHOWGULSTM,exact,
+Ciba Speciality Chemicals (India) Ltd.,CIBASPEC,exact,
+Cinevista Ltd.,CINEVISTA,exact,
+Cipla Ltd.,CIPLA,exact,CIPLA
+City Union Bank Ltd.,CUB,exact,CUB
+Clariant (India) Ltd.,CLARIANT,exact,
+Clariant Chemicals (India) Ltd.,COLORCHEM CLNINDIA,exact,CLNINDIA
+Colgate Palmolive (India) Ltd.,COLGATE COLPAL,exact,COLPAL
+Compudyne Winfosystems Ltd.,COMPUDYNE,fuzzy,
+Consolidated Finvest & Holdings Ltd.,CONSOFINVT,exact,CONSOFINVT
+Container Corporation of India Ltd.,CONCOR,exact,CONCOR
+Core Healthcare Ltd.,COREPARENT,exact,
+Coromandel International Ltd.,COROMNFERT COROMANDEL,exact,COROMANDEL
+Corporation Bank,CORPBANK,exact,CORPBANK
+Cosmo Films Ltd.,COSMOFILMS,exact,COSMOFIRST
+Creative Eye Ltd.,CREATIVEYE,exact,
+Crest Animation Studios Ltd.,CRESTCOMM CRESTANI,exact,
+Crompton Greaves Ltd.,CROMPGREAV,exact,CGPOWER
+Cummins India Ltd.,KIRLOSKCUM CUMMINSIND,exact,CUMMINSIND
+Cybertech Systems & Software Ltd.,CYBERTECH,exact,
+D.S. Kulkarni Developers Ltd.,DSKULKARNI,exact,DSKULKARNI
+DCL Polyesters Ltd.,DCLPOLY,fuzzy,
+DCM Shriram Consolidated Ltd.,DCMSRMCONS,exact,DCMSHRIRAM
+DCW Ltd.,DCW,exact,DCW
+DIC India Ltd.,COATESIND DICIND,exact,
+DLF Ltd.,DLF,exact,DLF
+DSQ Software Ltd.,SQRDSFWARE,exact,
+Dabur India Ltd.,DABUR,exact,DABUR
+Daewoo Motors India Ltd.,DCMDAEWOO,exact,
+Dalmia Bharat Sugar and Industries Ltd.,DALMIACEM,exact,DALMIASUG
+Deccan Chronicle Holdings Ltd.,DCHL,exact,DCHL
+Deepak Fertilisers & Petrochemicals Corp. Ltd.,DEEPAKFERT,exact,DEEPAKFERT
+Dena Bank,DENABANK,exact,DENABANK
+Denso India Ltd.,NIPPONDENS,exact,
+Dewan Rubber Industries Ltd.,DEWANRUB,fuzzy,
+Dhampur Sugar Mills Ltd.,DHAMPURSUG,exact,DHAMPURSUG
+Dharamsi Morarji Chemical Co. Ltd.,DHARAMORAR,manual,
+Digital Globalsoft Ltd.,DIGITALEQP,exact,
+Digjam Ltd.,VXL,manual,
+Dishman Pharmaceuticals & Chemicals Ltd.,DISHMAN,exact,DISHMAN
+Divi's Laboratories Ltd.,DIVISLAB,exact,DIVISLAB
+Donear Industries Ltd.,DONEAR,exact,DONEAR
+Dr. Reddy's Laboratories Ltd.,DRREDDY,exact,DRREDDY
+Dredging Corporation of India Ltd.,DREDGECORP,exact,DREDGECORP
+Dwarikesh Sugar Industrial Ltd.,DWARKESH,exact,DWARKESH
+Dynamatic Technologies Ltd.,DYNAMATECH,exact,DYNAMATECH
+E.I.D. Parry (India) Ltd.,EIDPARRY,exact,EIDPARRY
+EIH Ltd.,EIHOTEL,exact,EIHOTEL
+ESAB India Ltd.,ESABINDIA,exact,ESABINDIA
+Edelweiss Financial Services Ltd.,EDELWEISS,exact,EDELWEISS
+Educomp Solutions Ltd.,EDUCOMP,exact,EDUCOMP
+Eicher Ltd.,EICHERLTD EICHER,exact,
+Eicher Motors Ltd.,EICHERMOT,exact,EICHERMOT
+Elder Pharmaceuticals Ltd.,ELDERPHARM,exact,ELDERPHARM
+Elecon Engineering Co. Ltd.,ELECONENGG,exact,
+Electrex (India) Ltd.,ELECTRX,exact,
+Electrosteel Castings Ltd.,ELECTCAST,exact,ELECTCAST
+Elgi Equipments Ltd.,ELGIEQUIP,exact,ELGIEQUIP
+Elgi Rubber Company Ltd.,ELGITYRE,exact,
+Engineers India Ltd.,ENGINERSIN,exact,ENGINERSIN
+Entertainment Network India Ltd.,ENIL,exact,ENIL
+Era Infra Engineering Ltd.,ERACONS ERAINFRA,exact,ERAINFRA
+Escorts Ltd.,ESCORTS,exact,ESCORTS
+Eskay K'n'IT (India) Ltd.,SHREEKRPET,exact,
+Essar Oil Ltd.,ESSAROIL,exact,ESSAROIL
+Essar Ports Ltd.,ESSARSHIP,manual,ESSARSHIP
+Essar Steel Ltd.,ESSARGUJ ESTL,exact,
+Essel Propack Ltd.,ESSELPACK,exact,EPL
+Eveready Industries India Ltd.,UNIONCARBI,exact,
+Everest Industries Ltd.,ETERNEVRST EVERESTIND,exact,EVERESTIND
+Everest Kanto Cylinder Ltd.,EKC,exact,EKC
+Excel Industries Ltd.- Arrangement,EXCELIND,exact,
+Exide Industries Ltd.,CHLORIDIND EXIDEIND,exact,EXIDEIND
+FCI OEN Connectors Ltd.,OENCONNECT,exact,
+FCL Technologies & Products Ltd.,FLEXCHEM,exact,
+FDC Ltd.,FDC,exact,FDC
+FGP Ltd.,FGPIND,exact,
+Fag Bearings India Ltd.,FAGPRECISN FAGBEARING,exact,SCHAEFFLER
+Federal Bank Ltd.,FEDERALBNK,exact,FEDERALBNK
+Federal-Mogul Goetze (India) Ltd.,GOETZEIND FMGOETZE,exact,FMGOETZE
+Fertilisers and Chemicals Travancore Ltd.,FACT,exact,
+Financial Technologies (India) Ltd.,FINANTECH,exact,63MOONS
+Finolex Cables Ltd.,FINCABLES,exact,FINCABLES
+Finolex Industries Ltd.,FINPIPE,exact,FINPIPE
+First Leasing Co. of India Ltd.,FIRSTLEASE,exact,FIRSTLEASE
+Firstsource Solutions Ltd.,FSL,exact,FSL
+Flat Products Equipments (India) Ltd.,FLATPROD,manual,
+Flextronics Software Systems Ltd.,HUGHESSOFT FSS,exact,
+Forbes Gokak Ltd.,FORBESGOK,exact,
+Fortis Healthcare Ltd.,FORTIS,exact,FORTIS
+Foseco India Ltd.,FOSECOIND,exact,
+Fresenius Kabi Oncology Ltd.,DABURPHARM FKONCO,exact,FKONCO
+Fulford (India) Ltd.,FULFORD,exact,
+Future Retail Ltd.,PANTALOONR,manual,FEL
+GAIL (India) Ltd.,GAIL,exact,GAIL
+GHCL Ltd.,GHCL,exact,GHCL
+GKN Driveshafts Ltd. -Delisted,INVELTRANS,exact,
+GMR Infrastructure Ltd.,GMRINFRA,exact,GMRAIRPORT
+GOL Offshore Ltd.,GTOFFSHORE,exact,GTOFFSHORE
+GSL Nova Petrochemicals Ltd.,NOVAPETRO,manual,
+GTL Infrastructure Ltd.,GTLINFRA,exact,GTLINFRA
+GTL Ltd.,GLOBALTELE GTL,exact,GTL
+GTN Industries Ltd.,GTNTEXT GTNIND,exact,
+GVK Power & Infrastructures Ltd.,GVKPIL,exact,GVKPIL
+Gammon India Ltd.,GAMMONIND,exact,GAMMONIND
+Ganesh Benzoplast Ltd.,GANESHBENZ,exact,
+Garden Silk Mills Ltd.,GARDENSILK,exact,GARDENSILK
+Garware Polyester Ltd.,GARWARPOLY,manual,
+Garware-Wall Ropes Ltd.,GARWALLROP,exact,
+Gateway Distriparks Ltd.,GDL,exact,GDL
+Geojit BNP Paribas Financial Services Ltd.,GEOJIT GEOJITBNPP,exact,GEOJITFSL
+Geometric Ltd.,GEOMETRIC,exact,GEOMETRIC
+German Remedies Ltd.,GERMANREM,exact,
+Gillette India Ltd.,INDSHAVING GILLETTE,exact,GILLETTE
+Gitanjali Gems Ltd.,GITANJALI,exact,GITANJALI
+GlaxoSmithkline Consumer Healthcare Ltd.,SMITKLBECH GSKCONS,exact,GSKCONS
+Glaxosmithkline Pharmaceuticals Ltd.,GLAXO,exact,GLAXO
+Glenmark Pharmaceuticals Ltd.,GLENMARK,exact,GLENMARK
+Global Trust Bank Ltd.,GLOBLTRUST,exact,
+Godavari Fertilisers & Chemicals Ltd.,GODAVRFERT,exact,
+Godfrey Phillips India Ltd.,GODFRYPHLP,exact,GODFRYPHLP
+Godrej Consumer Products Ltd.,GODREJCP,exact,GODREJCP
+Godrej Industries Ltd.,GODREJIND,exact,GODREJIND
+Godrej Industries Ltd.-Old,GODREJSOP GODREJINDS,manual,
+Gokaldas Exports Ltd.,GOKEX,exact,GOKEX
+Golden Tobacco Ltd.,GTCIND,exact,
+Good Value Marketing Co. Ltd.,GOODVALUE,exact,
+Goodricke Group Ltd.,GOODRICKE,exact,
+Goodyear India Ltd.,GOODYEAR,exact,
+Graphite India Ltd.,CARBEVFLOW GRAPHITE,exact,GRAPHITE
+Grasim Industries Ltd.,GRASIM,exact,GRASIM
+Great Eastern Shipping Co. Ltd.,GESHIPPING GESHIP,exact,GESHIP
+Greaves Cotton Ltd.,GREAVES GREAVESCOT,exact,GREAVESCOT
+Grindwell Norton Ltd.,GRINWELNOR,exact,
+Gujarat Alkalies & Chemicals Ltd.,GUJALKALI,exact,GUJALKALI
+Gujarat Ambuja Exports Ltd.,GAEL,exact,GAEL
+Gujarat Fluorochemicals Ltd.,GUJFLUORO,exact,GUJFLUORO
+Gujarat Gas Co. Ltd.,GUJRATGAS,exact,GUJRATGAS
+Gujarat Industries Power Co. Ltd.,GIPCL,exact,GIPCL
+Gujarat Lease Financing Ltd.,GLFL,exact,
+Gujarat Mineral Development Corporation Ltd.,GMDCLTD,exact,GMDCLTD
+Gujarat NRE Coke Ltd.,GUJNRECOKE,exact,GUJNRECOKE
+Gujarat Narmada Valley Fertilizers and Chemicals Ltd.,GNFC,exact,GNFC
+Gujarat State Fertilizers & Chemicals Ltd.,GSFC,exact,GSFC
+Gujarat State Petronet Ltd.,GSPL,exact,GSPL
+Gulf Oil India Ltd.-Old,GULFOIL,exact,
+H.E.G. Ltd.,HEG,exact,HEGAM
+HAMCO Mining & Smelting Ltd.,HINDALLOYS,exact,
+HCL Infosystems Ltd.,HCL-HP HCL-INSYS,exact,HCL-INSYS
+HCL Technologies Ltd.,HCLTECH,exact,HCLTECH
+HDFC Bank Ltd.,HDFCBANK,exact,HDFCBANK
+HIL Ltd.,HYDRBADIND,exact,
+HMT Ltd.,HMT,exact,HMT
+HSBC InvestDirect (India) Ltd.,INVSTSMART HINVDIR,exact,HINVDIR
+HSIL Ltd.,HINDSANIT HSIL,exact,AGI
+HT Media Ltd.,HTMEDIA,exact,HTMEDIA
+Harrisons Malayalam Ltd.,HARRMALAYA,exact,HARRMALAYA
+Havell's India Ltd.,HAVELLS,exact,HAVELLS
+HeidelbergCement India Ltd.,MYSORECEM,exact,
+Henkel SPIC India Ltd.,SPICFINE,exact,
+Herbertsons Ltd.,HERBETSON,exact,
+Heritage Foods Ltd.,HERITGFOOD,exact,HERITGFOOD
+Hero MotoCorp Ltd.,HEROHONDA,exact,HEROMOTOCO
+Hexaware Technologies Ltd.,HEXAWARE,exact,HEXAWARE
+Hikal Ltd.,HIKAL,exact,HIKAL
+Himachal Fut Com Ltd.- Old,HIMACHLFUT,manual,HIMACHLFUT
+Himatsingka Seide Ltd.,HIMATSEIDE,exact,HIMATSEIDE
+Hind Lever Chemicals Ltd.,HINDLEVCHM,exact,
+Hind Syntex Ltd.,HINDSYNTEX,exact,
+Hindalco Industries Ltd.,HINDALC0 HINDALCO,exact,HINDALCO
+Hinduja Ventures Ltd.,HINDUJAFIN HTMT,manual,
+Hindustan Construction Co. Ltd.,HINDCONS HCC,exact,HCC
+Hindustan Development Corporation Ltd.,HINDEVELOP,exact,
+Hindustan Motors Ltd.,HINDMOTOR,exact,HINDMOTOR
+Hindustan Oil Exploration Co. Ltd.,HINDOILEXP,exact,HINDOILEXP
+Hindustan Organic Chemicals Ltd.,HOCL,exact,
+Hindustan Petroleum Corporation Ltd.,HINDPETRO,exact,HINDPETRO
+Hindustan Powerplus Ltd.,HINPOWPLUS,exact,
+Hindustan Unilever Ltd.,HINDLEVER HINDUNILVR,exact,HINDUNILVR
+Hindustan Zinc Ltd.,HINDZINC,exact,HINDZINC
+Hitech Drilling Services India Ltd.,HITECDRIL,exact,
+Hoganas India Ltd.- Sus,HOGANAS,exact,
+Honda SIEL Power Products Ltd.,SHRMHONDA HONDAPOWER,exact,
+Honeywell Automation India Ltd.,TATAHONEY HONAUT,exact,HONAUT
+Hotel Leela Venture Ltd.,HOTELEELA,exact,HOTELEELA
+Housing Development Finance Corporation Ltd.,HDFC,exact,HDFC
+Housing Development and Infrastructure Ltd.,HDIL,exact,HDIL
+Hubtown Ltd.,AKRUTI ACKRUTI,exact,HUBTOWN
+I G Petrochemicals Ltd.,IGPETRO,exact,
+I T C Bhadrachalam Paper Boards Ltd.,ITCBHADRA,fuzzy,
+I T C Ltd.,ITC,manual,ITC
+IBP Co. Ltd.,IBP,exact,
+ICICI Bank Ltd.,ICICIBANK,exact,ICICIBANK
+ICICI Ltd.,ICICI,exact,
+IDBI Bank Ltd.,IDBI,manual,IDBI
+IDBI Bank Ltd.-OLD,IDBIBANK,manual,
+IDFC Ltd.,IDFC,exact,IDFC
+IDI Ltd.,INDYESTUF,exact,
+IFB Industries Ltd.,IFBIND,exact,
+IFCI Ltd.,IFCI,exact,IFCI
+ING Vysya Bank Ltd.,VYSYABANK INGVYSYABK,exact,INGVYSYABK
+IP Rings Ltd.,IPRINGS,manual,
+IRB Infrastructure Developers Ltd.,IRB,exact,IRB
+ISMT Ltd.,,exact,
+ITC Hotels Ltd.,ITCHOTEL,exact,
+ITD Cementation India Ltd.,TRAFALHSE,exact,
+ITI Ltd.,ITI,exact,
+ITW Signode India Ltd.- Sus,ITWSIGNODE,exact,
+IVRCL Ltd.,IVRCLINFRA,exact,IVRCLINFRA
+Idea Cellular Ltd.,IDEA,exact,IDEA
+Ind-Swift Laboratories Ltd.,INDSWFTLAB,exact,INDSWFTLAB
+India Cements Ltd.,INDIACEM,exact,INDIACEM
+India Glycols Ltd.,INDIAGLYCO,exact,INDIAGLYCO
+India Gypsum Ltd.,INDGYPSUM,exact,
+India Infoline Ltd.,INDIAINFO,manual,IIFL
+India Nippon Electricals Ltd.,INDNIPPON,exact,
+India Securities Ltd.,INDIASEC,exact,
+Indiabulls Financial Services Ltd.,INDIABULLS,exact,INDIABULLS
+Indiabulls Real Estate Ltd.,IBREALEST,exact,EMBDL
+Indiabulls Securities Ltd.,IBSEC,manual,DHANI
+Indian Aluminium Co. Ltd.,INDAL,exact,
+Indian Card Clothing Co. Ltd.,INDIANCARD,exact,
+Indian Hotels Co. Ltd.,INDHOTEL,exact,INDHOTEL
+Indian Oil Corporation Ltd.,IOC,exact,IOC
+Indian Organic Chemicals Ltd.,INDIANORG,exact,
+Indian Overseas Bank,IOB,exact,IOB
+Indian Petrochemicals Corporation Ltd.,IPCL,exact,
+Indo Gulf Corporation Ltd.,INDOGULF,exact,
+Indo Gulf Fertilisers Ltd.,IGFLFERT,exact,
+Indo Rama Synthetics (India) Ltd. - Old,INDORAMSYN,exact,
+Indo Rama Synthetics Ltd.,INDORAMA,exact,INDORAMA
+Indraprastha Gas Ltd.,IGL,exact,IGL
+Indraprastha Medical Corporation Ltd.,INDRAMEDCO,exact,INDRAMEDCO
+IndusInd Bank Ltd.,INDUSINDBK,exact,INDUSINDBK
+Industrial Oxygen Co. Ltd. -Sus,INDOXYGEN,exact,
+Infar (India) Ltd.,INFARINDIA,exact,
+Info Edge (India) Ltd.,NAUKRI,exact,NAUKRI
+Infomedia Press Ltd.,TATAPRESS TATAINFO,manual,
+Information Technologies India Ltd.,ITIL,exact,
+Infosys Ltd.,INFOSYSTCH,exact,INFY
+Infotech Enterprises Ltd.,INFOTECENT,exact,CYIENT
+Ingersoll Rand (India) Ltd.,INGERRAND,exact,INGERRAND
+Inox Leisure Ltd.,INOXLEISUR,exact,INOXLEISUR
+Insilco Ltd. - Sus,INSILCO,exact,
+International Travel House Ltd.,INTLTRAVHS,exact,
+Ion Exchange (India) Ltd.,IONEXCHANG,exact,
+Ipca Laboratories Ltd.,IPCALAB,exact,IPCALAB
+Ispat Alloys Ltd.,ISPATALLOY,exact,
+J.B. Chemicals & Pharmaceuticals Ltd.,JBCHEPHARM,exact,JBCHEPHARM
+JBF Industries Ltd.,JBFIND,exact,
+JCT Electronics Ltd.,JCTELEC,exact,
+JCT Ltd.,JCT,exact,
+JD Orgochem Ltd.,JAYSYNTDYE,exact,
+JK Lakshmi Cement Ltd.,JKCORP,manual,
+JK Tyre & Industries Ltd..,JKIND,manual,
+JM Financial Ltd.,JMFINANCIL,exact,JMFINANCIL
+JSW ISPAT Steel Ltd.,NIPPONDENR ISPATIND,manual,JSWISPAT
+JSW Steel Ltd.,JINDVIJSTL JSWSTEEL,manual,JSWSTEEL
+Jagatjit Industries Ltd. -Sus,JAGAJITIND,exact,
+Jagran Prakashan Ltd.,JAGRAN,exact,JAGRAN
+Jagsonpal Pharmaceuticals Ltd.,JAGSNPHARM,exact,
+Jai Corp Ltd.,JAICORPLTD,exact,JAICORPLTD
+Jain Irrigation Systems Ltd.,JISLJALEQS,exact,JISLJALEQS
+Jain Irrigation Systems Ltd. (Old),JAINIRRIG,exact,
+Jain Studios Ltd.,JAINSTUDIO,exact,
+Jaiprakash Associates Ltd.,JPASSOCIAT,exact,JPASSOCIAT
+Jaiprakash Industries Ltd.- Suspended,JPIND,manual,
+Jammu & Kashmir Bank Ltd.,J&KBANK,exact,J&KBANK
+Jay Shree Tea & Industries Ltd.,JAYSREETEA,exact,JAYSREETEA
+Jet Airways (India) Ltd.,JETAIRWAYS,exact,JETAIRWAYS
+Jindal Iron & Steel Co. Ltd.,JINDALIRON,exact,
+Jindal Photo Ltd.,JINDALFOTO,exact,
+Jindal Poly Films Ltd.,JINDALPOLY,exact,JINDALPOLY
+Jindal Saw Ltd.,SAWPIPES JINDALSAW,exact,JINDALSAW
+Jindal Stainless Ltd.,JSTAINLESS JSL,exact,JSL
+Jindal Steel & Power Ltd.,JINDALSTEL,exact,JINDALSTEL
+Jindal Strips Ltd.- Merged,JINDALSTRP JINDLSTRIP,exact,
+Jubilant Life Sciences Ltd.,VAMORGANIC JUBILANT,exact,JUBLPHARMA
+Jyoti Structures Ltd.,JYOTISTRUC,exact,JYOTISTRUC
+K.S. Oils Ltd.,KSOILS,exact,KSOILS
+KCP Ltd.,KCP,exact,KCP
+KDL Biotech Ltd.,KOPDRUGS,exact,
+KPIT Technologies Ltd.,KPIT,exact,KPIT
+KSB Pumps Ltd.,KSBPUMPS,exact,KSB
+Kajaria Ceramics Ltd.,KAJARIACER,exact,KAJARIACER
+Kakatiya Cement Sugar & Industries Ltd.,KAKATCEM,exact,
+Kalpataru Power Transmission Ltd.,KALPATPOWR,exact,KPIL
+Kalyani Steels Ltd.,KALYANISTL,exact,
+Kansai Nerolac Paints Ltd.,GOODLASNER KANSAINER,exact,KANSAINER
+Karnataka Bank Ltd.,KTKBANK,exact,KTKBANK
+Karur Vysya Bank Ltd.,KARURVYSYA,exact,KARURVYSYA
+Kec International Ltd.,KEC,exact,KEC
+Kerala Chemicals & Proteins Ltd.,KERALACHEM,manual,
+Kesoram Industries Ltd.,KESORAMIND,exact,KESORAMIND
+Kinetic Engineering Ltd.,KINETICENG,exact,
+Kinetic Motor Co. Ltd.,KINHONDA,exact,
+Kirloskar Brothers Ltd.,KBL,exact,KIRLOSBROS
+Kirloskar Industries Ltd.,KIRLOSOIL,manual,KIRLOSOIL
+Kitply Industries Ltd.,KITPLYIND,exact,
+Kochi Refineries Ltd.,COCHINREFN,exact,
+Kodak India Ltd. - Delisted,INDIAPHOTO,exact,
+Kohinoor Foods Ltd.,SATNAMOVER KOHINOOR,exact,KOHINOOR
+Kopran Ltd.,KOPRAN,exact,
+Kotak Mahindra Bank Ltd.,KOTAKMAH KOTAKBANK,exact,KOTAKBANK
+Kothari Products Ltd.,KOTHARIPRO,exact,
+Koutons Retail India Ltd.,KOUTONS,exact,KOUTONS
+Krebs Biochemicals Ltd.,KREBSBIO,exact,
+Krishna Filaments Ltd.,KRISNAFILA,exact,
+Krishna Lifestyle Technologies Ltd.,SHREEKRPOL,exact,
+LG Balakrishnan & Bros Ltd.,LGBROS,exact,
+LIC Housing Finance Ltd.,LICHSGFIN,exact,LICHSGFIN
+LML Ltd.,LML,exact,
+Lakshmi Auto Components Ltd.- Delisted,LAKSHAUTO,exact,
+Lakshmi Energy & Foods Ltd.,LAKSHMIEFL,exact,LAKSHMIEFL
+Lakshmi Machine Works Ltd.,LAXMIMACH,exact,LMW
+Lakshmi Vilas Bank Ltd.,LAKSHVILAS,exact,LAKSHVILAS
+Lanco Infratech Ltd.,LITL,exact,LITL
+Larsen & Toubro Ltd.,LT,exact,LT
+Larsen & Toubro Ltd.-Sus,L&T,exact,
+Linde India Ltd.,IOL BOC,exact,LINDEINDIA
+Lloyds Finance Ltd.,LLOYDFIN,exact,
+Lloyds Metals & Engineers Ltd.,LLOYDMETAL,exact,
+Lok Housing & Constructions Ltd.,LOKHSG,manual,
+Lumax Industries Ltd.,LUMAXIND,exact,
+Lupin Chemicals Ltd.  (Erstwhile),LUPINCHEM,exact,
+Lupin Laboratories Ltd.  (Erstwhile),LUPINLAB,exact,
+Lupin Ltd.,LUPIN,exact,LUPIN
+MPS Ltd.,MACMILLAN,exact,
+MRF Ltd.,MRF,exact,MRF
+MRO-TEK Ltd.,MRO-TEK,exact,
+Maars Software International Ltd.,MAARSOFTW,exact,
+Madras Fertilizers Ltd.,MADRASFERT,exact,
+Madura Coats Ltd.,COATVIYELA MADURACOAT,exact,
+Mafatlal Industries Ltd.,MAFATLAIND,exact,
+Mahanagar Telephone Nigam Ltd.,MTNL,exact,MTNL
+Maharashtra Scooters Ltd.,MAHSCOOTER,exact,
+Maharashtra Seamless Ltd.,MAHSEAMLES,exact,MAHSEAMLES
+Mahindra & Mahindra Financial Services Ltd.,M&MFIN,exact,M&MFIN
+Mahindra & Mahindra Ltd.,M&M,exact,M&M
+Mahindra Lifespace Developers Ltd.,GESCOCORP MAHLIFE,exact,MAHLIFE
+Mahindra Ugine Steel Co. Ltd.,MAHINDUGIN,exact,MAHINDUGIN
+Malwa Cotton Spinning Mills Ltd.,MALWACOTT,fuzzy,
+Manali Petrochemicals Ltd.,MANALIPET,exact,
+Mangalam Cement Ltd.,MANGLMCEM,exact,
+Mangalore Refinery & Petrochemicals Ltd.,MRPL,exact,MRPL
+Maral Overseas Ltd.,MARALOVER,exact,
+Mardia Chemicals Ltd.,MARDIACHEM,exact,
+Marico Ltd.,MARICOIND MARICO,exact,MARICO
+Maruti Suzuki India Ltd.,MARUTI,exact,MARUTI
+Mastek Ltd.,MASTEK,exact,MASTEK
+Matrix Laboratories Ltd.,MATRIXLABS,exact,
+Max India Ltd.,MAX,exact,MFSL
+McDowell & Co. Ltd. (Old),MCDOWELL,exact,
+McLeod Russel India Ltd.,MCLEODRUSS,exact,MCLEODRUSS
+Melstar Information Technologies Ltd.,MELSTAR,exact,
+Mercator Ltd.,MLL,exact,MERCATOR
+Merck Ltd.,EMERCK MERCK,exact,PGHL
+Merind Ltd.-Merged,MERIND,exact,
+Micro Inks Ltd.,HINDINKS MICRO,exact,MICRO
+MindTree Ltd.,MINDTREE,exact,MINDTREE
+Mirc Electronics Ltd.,MIRCELECTR,exact,ONIDA
+Mirza International Ltd.,MIRZATAN MIRZAINT,exact,MIRZAINT
+Modern Denim Ltd.,MODERNDENM,exact,
+Modern Syntex (India) Ltd.,,exact,
+Modern Terry Towels Ltd.,MODERNWOOL,exact,
+Modern Threads (India) Ltd.,MODTHREAD,exact,
+Modi Rubber Ltd.,MODIRUBBER,exact,
+Modi Xerox Ltd.- Sus,MODIXEROX,exact,
+Modiluft Ltd.,MODILUFT,fuzzy,
+Monnet Ispat and Energy Ltd.,MONNETISPA,exact,MONNETISPA
+Monsanto India Ltd.,MONSANTO,exact,MONSANTO
+Morepen Laboratories Ltd.,MOREPENLAB,exact,
+Moser Baer India Ltd.,MOSERBAER,exact,MOSERBAER
+Motherson Sumi Systems Ltd.,MOTHERSUMI,exact,MOTHERSON
+Motilal Oswal Financial Services Ltd.,MOTILALOFS,exact,MOTILALOFS
+MphasiS Ltd.,BFLSOFTWAR MPHASISBFL MPHASIS,exact,MPHASIS
+Mukand Ltd.- Old,MUKAND,exact,
+Mukta Arts Ltd,MUKTAARTS,exact,MUKTAARTS
+Munjal Auto Industries Ltd.,MUNJALAUTO,exact,
+Munjal Showa Ltd.,MUNJALSHOW,exact,MUNJALSHOW
+NCC Ltd.,NAGARCONST,exact,NCC
+NDTV Ltd.,NDTV,exact,NDTV
+NELCO Ltd.,NELCO,exact,NELCO
+NEPC Agro Foods Ltd.,NEPCAGRO,exact,
+NEPC India Ltd,NEPCMICON,exact,
+NIIT Ltd.,NIITLTD,exact,NIITLTD
+NIIT Ltd.-Sus,NIIT,exact,
+NMDC Ltd.,NMDC,exact,NMDC
+NOCIL Ltd.,NOCIL,exact,
+NRB Bearings Ltd.,NRBBEARING,exact,NRBBEARING
+NTPC Ltd.,NTPC,exact,NTPC
+Nagarjuna Fertilizers & Chemicals Ltd.,NAGARFERT,exact,NAGARFERT
+Nahar Industrial Enterprises Ltd.,NAHARENTP,exact,
+Nahar Poly Films Ltd.,NAHAREXP,manual,
+Nahar Spinning Mills Ltd.,NAHARSPG,exact,
+Narmada Chematur Petrochemicals Ltd.,NARMDCHEMA,fuzzy,
+National Aluminium Co. Ltd.,NATIONALUM,exact,NATIONALUM
+National Aluminium Co. Ltd. (Old),NALCO NATIONALUM,exact,
+National Fertilizers Ltd.,NFL,exact,NFL
+National Peroxide Ltd.,NATPEROXID,manual,
+Nava Bharat Ventures Ltd.,NAVBARFERO NBVENTURES,exact,NAVA
+Navneet Education Ltd.,NAVNETPUBL,exact,NAVNETEDUL
+Nestle India Ltd.,NESTLE,exact,
+Next Mediaworks Ltd.,MID-DAY,exact,MID-DAY
+Neyveli Lignite Corporation Ltd.,NEYVELILIG,exact,NLCINDIA
+Nilkamal Ltd.,NILKAMPLST NILKAMAL,exact,NILKAMAL
+Nirma Ltd.,NIRMA,exact,NIRMA
+Noida-Toll Bridge Co. Ltd.,NOIDATOLL,exact,NOIDATOLL
+Novartis India Ltd.,NOVARTIS NOVARTIND,manual,
+OTIS Elevator Company (India) Ltd.,OTIS,exact,
+Oil & Natural Gas Corporation Ltd.,ONGC,exact,ONGC
+Oil Country Tubular Ltd.,OILCOUNTUB,exact,
+Omax Autos Ltd.,OMAXAUTO,exact,OMAXAUTO
+Omaxe Ltd.,OMAXE,exact,OMAXE
+Onward Technologies Ltd.,ONWARDTEC,exact,
+Oracle Financial Services Software Ltd.,I-FLEX OFSS,exact,OFSS
+Orchid Chemicals & Pharmaceuticals Ltd.,ORCHIDCHEM,exact,ORCHIDPHAR
+Orient Information Technologies Ltd.,ORIENTINFO,manual,
+Orient Paper & Industries Ltd.,ORIENTPPR,exact,ORIENTPPR
+Oriental Bank of Commerce,ORIENTBANK,exact,ORIENTBANK
+Oriental Hotels Ltd.,ORIENTHOT,exact,ORIENTHOT
+Origin Agrostar Ltd.,SQUAREDBIO,exact,
+Orkay Industries Ltd.,,exact,
+Oswal Agro Mills Ltd.,OSWALAGRO,exact,
+Oswal Chemicals & Fertilizers Ltd.,BINDALAGRO,exact,OSWALGREEN
+Oudh Sugar Mills Ltd.,OUDHSUG,exact,
+PHIL Corporation Ltd.,PHILCORP,exact,
+PNB Gilts Ltd.,PNBGILTS,exact,PNBGILTS
+PSI Data Systems Ltd.,PSIDATASYS,exact,
+PSL Ltd.,PSLHOLD PSL,exact,PSL
+PTC India Ltd.,PTC,exact,PTC
+PVP Ventures Ltd.,SOFTSOLINT PVP,exact,PVP
+Padmini Technologies Ltd.,PADMINPOLY,exact,
+Panacea Biotec Ltd.,PANACEABIO,exact,PANACEABIO
+Panasonic AVC Networks India Co. Ltd.,MTAL,exact,
+Paper Products Ltd.,PAPERPROD,exact,HUHTAMAKI
+Parekh Platinum Ltd.,PAREKHPLAT,exact,
+Parke-Davis (India) Ltd.,PARKEDAVIS,exact,
+Parsvnath Developer Ltd.,PARSVNATH,exact,PARSVNATH
+Patel Engineering Ltd.,PATELENG,exact,PATELENG
+Patheja Forgings & Auto Parts Manufacturers Ltd.,PATHEJAFOR,exact,
+Patni Computer Systems Ltd.,PATNI,exact,PATNI
+Patspin India Ltd.,PATSPINLTD,exact,
+Peacock Industries Ltd.-old,PEACOCKIND,exact,
+Pearl Global Industries Ltd.,HOPFL,exact,PGIL
+Peninsula Land Ltd.,MORARJESPG MORAREALTY,exact,
+Pentafour Products Ltd.,PENTFRPROD,exact,
+Pentamedia Graphics Ltd.,PENTSFWARE,exact,
+Pentasoft Technologies Ltd.,PENTACOMMU,exact,
+Petronet LNG Ltd.,PETRONET,exact,PETRONET
+Pfizer Ltd.,PFIZER,exact,PFIZER
+Pharmacia Healthcare Ltd.,ABBOTTLAB PHARMACIA,exact,
+Philips India Ltd.,PHILIPS,exact,
+Phillips Carbon Black Ltd.,PHILIPCARB,exact,
+Phoenix International Ltd.,PHOENXINTL,exact,
+Phoenix Mills Ltd.,PHOENIXLTD,exact,PHOENIXLTD
+Pidilite Industries Ltd.,PIDILITIND,exact,PIDILITIND
+Piramal Enterprises Ltd.,NICOLASPIR PIRHEALTH,exact,PEL
+Piramal Holdings Ltd.-Delisted,PIRAMHELTH,exact,
+Polaris Financial Technology Ltd.,POLARIS,exact,POLARIS
+Power Finance Corporation Ltd.,PFC,exact,PFC
+Power Grid Corporation of India Ltd.,POWERGRID,exact,POWERGRID
+Praj Industries Ltd.,PRAJIND,exact,PRAJIND
+Prakash Industries Ltd.,PRAKASH,exact,
+Precision Fasteners Ltd.,PRECSNFAST,exact,
+Premier Ltd.,PREMAUTO,exact,
+Pricol Ltd.,PREMINSTR PRICOL,exact,PRICOL
+Prime Securities Ltd.,PRIMESEC,exact,
+Prism Cement Ltd.,PRISMCEM,exact,PRSMJOHNSN
+Pritish Nandy Communications Ltd.,PNC,exact,
+Procter & Gamble Hygiene & Health Care Ltd.,P&G PGHH,exact,PGHH
+Provogue (India) Ltd.,PROVOGUE,exact,PROVOGE
+Pudumjee Pulp & Paper Mills Ltd.,PDUMJEPULP,exact,
+Punj Lloyd Ltd.,PUNJLLOYD,exact,PUNJLLOYD
+Punjab Alkalies & Chemicals Ltd.,PUNALKALI,exact,
+Punjab Anand Lamp Industries Ltd.,PUNANDLAMP,exact,
+Punjab Chemicals & Crop Protection Ltd.,PUNJABCHEM,exact,
+Punjab Communications Ltd.,PUNJCOMMU,exact,
+Punjab National Bank,PNB,exact,PNB
+Punjab Tractors Ltd.,PUNJABTRAC,exact,
+Punjab Wireless Systems Ltd.,PUNJABWIRE,exact,
+Puravankara Projects Ltd.,PURVA,exact,PURVA
+R. S. Software (India) Ltd.,RSSOFTWARE,exact,
+RPG Cables Ltd.,RPGTELECOM,exact,
+RPG Transmission Ltd.,SAELTD,exact,
+RSWM Ltd.,RAJASSPG RSWM,exact,
+Raasi Cement Ltd.- Sus,RAASICEM,exact,
+Radico Khaitan Ltd,RADICO,exact,RADICO
+Rain Calcining Ltd.,RAINCALCIN,exact,
+Rain Industries Ltd,PRIYADCEM,exact,
+Rajesh Exports Ltd.,RAJESHEXPO,exact,RAJESHEXPO
+Rajinder Steels Ltd.,RAJINSTEEL,exact,
+Rallis India Ltd.,RALLIS,exact,RALLIS
+Ramco Industries Ltd.,RAMCOIND,exact,RAMCOIND
+Ramco Systems Ltd.,RAMCOSYS,exact,RAMCOSYS
+Ranbaxy Laboratories Ltd.,RANBAXY,exact,RANBAXY
+Rane Brake Linings Ltd. -old,RANEBRAKE,exact,
+Rane Engine Valves Ltd. -old,REVL,exact,
+Rashtriya Chemicals & Fertilizers Ltd.,RCF,exact,RCF
+Ravalgaon Sugar Farm Ltd.,RAVALSUGAR,exact,
+Rayban Sun Optics India Ltd.,BAUSCHLOMB,exact,
+Raymond Ltd.,RAYMOND,exact,RAYMOND
+Reckitt Benckiser (India) Ltd,RECKCOLMAN,exact,
+Recron Synthetics Ltd.,RAYMONDSYN,exact,
+Redington (India) Ltd.,REDINGTON,exact,REDINGTON
+Regency Ceramics Ltd.,REGENCERAM,exact,
+Rei Agro Ltd.,REIAGRO REIAGROLTD,exact,REIAGROLTD
+Reliance Capital Ltd.,RELCAPITAL,exact,RELCAPITAL
+Reliance Communications Ltd.,RCOM,exact,RCOM
+Reliance Industrial Infrastructure Ltd.,RIIL,exact,RIIL
+Reliance Industries Ltd.,RELIANCE,exact,RELIANCE
+Reliance Infrastructure Ltd.,BSES REL RELINFRA,exact,RELINFRA
+Reliance MediaWorks Ltd.,ADLABSFILM,exact,
+Reliance Natural Resources Ltd.,RNRL,exact,RNRL
+Reliance Petroleum Ltd.,RPL,exact,
+Reliance Petroleum Ltd.- Merge,RELPETRO,exact,
+Reliance Power Ltd.,RPOWER,exact,RPOWER
+Religare Enterprises Ltd.,RELIGARE,exact,RELIGARE
+Rhone-Poulenc (India) Ltd.,RHONEPOULN,exact,
+Rico Auto Industries Ltd.,RICOAUTO,exact,RICOAUTO
+Rolta India Ltd.,ROLTA,exact,ROLTA
+Roofit Industries Ltd.,ROOFITIND,exact,
+Royal Cushion Vinyl Products Ltd.,ROYALCUSHN,exact,
+Ruchi Soya Industries Ltd.,RUCHISOYA,exact,RUCHISOYA
+Rural Electrification Corporation Ltd.,RECLTD,exact,RECLTD
+S. Kumars Nationwide Ltd.,SKUMARSYNF,exact,SKUMARSYNF
+S.B.& T. International Ltd.,SB&TINTL,manual,
+SEAMEC Ltd.,PEERLESHIP SEAMECLTD,exact,SEAMECLTD
+SIV Industries Ltd.,SIVIND,exact,
+SKF India Ltd.,SKFBEARING SKFINDIA,exact,SKFINDIA
+SML Isuzu Ltd.,SWARAJMAZD,exact,
+SOL Pharmaceuticals Ltd.,SOLPHARMA,exact,
+SREI Infrastructure Finance Ltd.,SREINTFIN,exact,SREINFRA
+SRF Ltd.,SRF,exact,SRF
+Sakthi Sugars Ltd.,SAKHTISUG,exact,SAKHTISUG
+Salora International Ltd.,SALORAINTL,exact,
+Samtel Color Ltd.,SAMTEL,exact,
+Sandesh Ltd.,SANDESH,exact,
+Sandvik Asia Ltd. - Delisted,SANDVIKAS,exact,
+Sanghi Polysters Ltd.,SANGHIPOLY,fuzzy,
+Sanofi India Ltd.,HOECHST AVENTIS,exact,SANOFI
+Saregama India Ltd,GRAMOPHONE SAREGAMA,exact,SAREGAMA
+Satyam Computer Services Ltd.,SATYAMCOMP,exact,
+Saurashtra Cement Ltd.,SAURASHCEM,exact,
+Schenectady Beck India Ltd.,DRBECK,exact,
+Search Chem. Industries Ltd. - Sus,SEARCHEMIN,exact,
+Sesa Sterlite Ltd.,SESAGOA,exact,VEDL
+Seshasayee Paper & Boards Ltd.,SESHAPAPER,exact,
+Shanthi Gears Ltd.,SHANTIGEAR,exact,SHANTIGEAR
+Shasun Pharmaceuticals Ltd.,SHASUNCHEM,exact,SHASUNPHAR
+Shaw Wallace & Co. Ltd.-Sus,SHAWALLACE,exact,
+Shipping Corporation of India Ltd.,SCI,exact,SCI
+Shirpur Gold Refinery Ltd.,AGEEGOLD,exact,
+Shoppers Stop Ltd.,SHOPERSTOP,exact,SHOPERSTOP
+Shree Cement Ltd.,SHREECEM,exact,SHREECEM
+Shree Precoated Steels Ltd.,SPSL,exact,
+Shree Rama Multi Tech Ltd.,SHREERAMA,exact,
+Shree Rama Newsprint Ltd.,RAMANEWSPR,manual,
+Shree Renuka Sugars Ltd.,RENUKA,exact,RENUKA
+Shrenuj & Co. Ltd.,SHRENUJ,exact,SHRENUJ
+Shriram Investments Ltd.-Merged,SHRIRAMINV,exact,
+Shriram Transport Finance Co. Ltd.,SRTRANSFIN,exact,SHRIRAMFIN
+Shyam Telecom Ltd.,SHYAMTELE,exact,
+Siemens Ltd.,SIEMENS,exact,SIEMENS
+Siltap Chemicals Ltd.- Merged,SILTAPCHEM,exact,
+Silverline Technologies Ltd. -Sus,SILVERLINE,exact,
+Simplex Infrastructures Ltd.,SIMPLEXINF,exact,SIMPLEXINF
+Sintex Industries Ltd.,SINTEX,exact,SINTEX
+Sirpur Paper Mills Ltd.,SIRPAPER,exact,SIRPAPER
+Siti Cable Network Ltd.,WWIL,exact,
+Smartlink Network Systems Ltd.,D-LINK SMARTLINK,exact,SMARTLINK
+Smithkline Beecham Pharmaceuticals (I) Ltd.-Merged,SMITHKLPHA,exact,
+Snowcem India Ltd.,SNOWCEMIND,exact,
+Sobha Developers Ltd.,SOBHA,exact,SOBHA
+Sona Koyo Steering Systems Ltd.,SONASTEER,exact,SONASTEER
+Sonata Software Ltd.,SONATSOFTW,exact,SONATSOFTW
+Soundcraft Industries Ltd.,SOUNDCRAFT,exact,
+South Indian Bank Ltd.,SOUTHBANK,exact,SOUTHBANK
+Southern Petrochemicals Industries Corporation Ltd.,SPIC,exact,
+Sree Rayalaseema Alkalies & Allied Chemicals Ltd.,SREERAYALK,exact,
+Sri Adhikari Brothers Television Network Ltd.,SRIADIKARI,exact,
+Sri Vishnu Cement Ltd.- Merged,SRIVISHCEM,exact,
+Standard Industries Ltd.- Delisted,STDIND,exact,
+State Bank of India,SBIN,exact,SBIN
+State Trading Corporation of India Ltd.,STCINDIA,exact,STCINDIA
+Steel Authority of India Ltd.,SAIL,exact,SAIL
+Sterling Biotech Ltd,STERLINTEA STERLINBIO,exact,STERLINBIO
+Sterling Holiday Resorts (India) Ltd.-Delisted,STERLINHOL,exact,
+Sterlite Industries (India) Ltd (Erstwhile),STERLITE,exact,
+Sterlite Industries (India) Ltd.,STER,exact,STER
+Sterlite Industries (India) Ltd. -Sus,STERLITIND,exact,
+Sterlite Technologies Ltd.,STROPTICAL STRTECH,exact,STLTECH
+Strides Arcolab Ltd.,STAR,manual,STAR
+Styrolution ABS (India) Ltd.,ABSIND LANABS INEABS,exact,
+Subros Ltd.,SUBROS,exact,
+Sudarshan Chemical Industries Ltd.,SUDARSCHEM,exact,
+Summit Securities Ltd.- Old,KECINTL KECINFRA SUMMIT,exact,
+Sun Earth Ceramics Ltd.,SUNEARTH,exact,
+Sun Pharmaceutical Industries Ltd.,SUNPHARMA,exact,SUNPHARMA
+Sun TV Network Ltd.,SUNTV,exact,SUNTV
+Sundaram Brake Linings Ltd.,SUNDRMBRAK,exact,
+Sundaram Clayton Ltd.- OLD,SUNDRMCLAY,exact,
+Sundaram Finance Ltd.,SUNDARMFIN,exact,SUNDARMFIN
+Sundram Fasteners Ltd.,SUNDRMFAST,exact,SUNDRMFAST
+Supreme Industries Ltd.,SUPREMEIND,exact,SUPREMEIND
+Supreme Petrochem Ltd.,SUPPETRO,exact,SUPPETRO
+Surya Roshni Ltd.,SURYAROSNI,exact,SURYAROSNI
+Suryalakshmi Cotton Mills Ltd.,SURYCOTMIL,exact,
+Suzlon Energy Ltd.,SUZLON,exact,SUZLON
+Swaraj Engines Ltd.,SWARAJENG,exact,SWARAJENG
+Syndicate Bank,SYNDIBANK,exact,SYNDIBANK
+Synthetics & Chemicals Ltd.,SYNTHCHEM,exact,
+TCI Industries Ltd.,,fuzzy,
+TV Today Network Ltd.,TVTODAY,exact,TVTODAY
+TV18 Broadcast Ltd.,GBN IBN18,exact,TV18BRDCST
+TVS Electronics Ltd. - Merge,TVSELEC,exact,
+TVS Motor Company Ltd.,TVS-SUZUKI TVSMOTOR,exact,TVSMOTOR
+TVS Suzuki Ltd. (old),TVSSUZUKI,exact,
+Taj GVK Hotels & Resorts Ltd.,TAJGVK,exact,TAJGVK
+Tamil Nadu Newsprint & Papers Ltd.,TNPL,exact,TNPL
+Tamilnadu Petroproducts Ltd.,TNPETRO,exact,TNPETRO
+Tamilnadu Telecommunications Ltd.,TNTELE,fuzzy,
+Tata Chemicals Ltd.,TATACHEM,exact,TATACHEM
+Tata Coffee Ltd.,CONSCOFFEE TATACOFFEE,exact,TATACOFFEE
+Tata Communications Ltd.,VSNL TATACOMM,exact,TATACOMM
+Tata Consultancy Services Ltd.,TCS,exact,TCS
+Tata Elxsi Ltd.,TATAELXSI,exact,TATAELXSI
+Tata Finance Ltd.,TATAFIN,exact,
+Tata Global Beverages Ltd.,TATATEA,exact,TATACONSUM
+Tata Hydro-Electric Power Supply Co. Ltd.,TATAHYDRO,exact,
+Tata Infotech Ltd.-Merged,TATAUNISYS,exact,
+Tata Investment Corporation Ltd.,INVESTCORP TATAINVEST,exact,TATAINVEST
+Tata Metaliks Ltd.,TATAMETALI,exact,TATAMETALI
+Tata Motors Ltd.,TELCO TATAMOTORS,manual,TMPV
+Tata Power Co. Ltd.,TATAPOWER,exact,TATAPOWER
+Tata SSL Ltd.,SPECIALSTL,exact,
+Tata Sponge Iron Ltd.,IPITATASPO TATASPONGE,exact,TATASTLLP
+Tata Steel Ltd.,TISCO TATASTEEL,exact,TATASTEEL
+Tata Teleservices (Maharashtra) Ltd.,HUGHESTELE TATATELSER TTML,exact,
+Tech Mahindra Ltd.,TECHM,exact,TECHM
+Television Eighteen India Ltd.,TV18 TV-18,exact,TV-18
+Textool Co. Ltd.- Merger,TEXTOOL,exact,
+The Ramco Cements Ltd.,MADRASCEM,exact,RAMCOCEM
+Thermax Ltd.,THERMAX,exact,THERMAX
+Thiru Arooran Sugars Ltd.,THIRUSUGAR,exact,
+Thirumalai Chemicals Ltd.,TIRUMALCHM,exact,
+Thomas Cook (India) Ltd.,THOMASCOOK,exact,THOMASCOOK
+Timex Watches Ltd.,TIMEXWATCH,exact,
+Timken India Ltd.,TATATIMKEN,exact,
+Tips Industries Ltd.,TIPSINDLTD,exact,
+Titan Industries Ltd.,TITAN,exact,TITAN
+Todays Writing Instruments Ltd.,TODAYS,exact,
+Torrent Pharmaceuticals Ltd.,TORNTPHARM,exact,TORNTPHARM
+Torrent Power AEC Ltd.,AHMEDELEC TORRENTAEC,exact,
+Torrent Power Ltd.,TORNTPOWER,exact,TORNTPOWER
+Tourism Finance Corporation of India Ltd.,TFCILTD,exact,TFCILTD
+Transpek Industry Ltd.,TRANSPEK,exact,
+Trent Ltd.,LAKME TRENT,exact,TRENT
+Trident Ltd.,ABSHEKINDS,exact,TRIDENT
+Trigyn Technologies Ltd.,LEADEDSYS TRIGYN,exact,
+Triveni Engineering & Industries Ltd.,TRIVENI,exact,TRIVENI
+Triveni Engineering & Industries Ltd. (Old),TRIVENGIND,exact,
+Tube Investments of India Ltd.,TUBEINVEST,exact,TUBEINVEST
+Tulip Telecom Ltd.,TULIP,exact,TULIP
+UCAL Fuel Systems Ltd.,UCALFUEL,exact,
+UCO Bank,UCOBANK,exact,UCOBANK
+UFLEX Ltd.,FLEX UFLEX,exact,UFLEX
+UPL Ltd.,UNIPHOS,exact,UPL
+UTV Software Communication Ltd.,UTVSOF,fuzzy,UTVSOF
+UltraTech Cement Ltd.,ULTRACEMCO,exact,ULTRACEMCO
+Unichem Laboratories Ltd.,UNICHEMLAB,exact,UNICHEMLAB
+Union Bank of India,UNIONBANK,exact,UNIONBANK
+Unitech Ltd.,UNITECH,exact,UNITECH
+United Breweries Ltd.,UBL,manual,UBL
+United Breweries Ltd.-Old,UNITEDBREW,exact,
+United Phosphorous Ltd. -Sus,UNITEDPHOS,exact,
+United Spirits Ltd.,MCDOWELL-N,exact,UNITDSPR
+United Western Bank Ltd.,UNIWESTBNK,exact,
+Unity Infraprojects Ltd.,UNITY,exact,UNITY
+Usha (India) Ltd.,USHAINDIA,exact,
+Usha Martin Ltd.,USHABELTRO USHABEL USHAMART,manual,USHAMART
+Uttam Galva Steels Ltd.,UTTAMSTL,exact,UTTAMSTL
+Uttam Sugar Mills Ltd.,UTTAMSUGAR,exact,
+Uttam Value Steels Ltd.,LLOYDSTEEL,exact,
+V.I.P. Industries Ltd.,VIPIND,exact,VIPIND
+V2 Retail Ltd.,VISHALRET,exact,V2RETAIL
+VLS Finance Ltd.,VLSFINANCE,exact,
+VST Industries Ltd.,VSTIND,exact,VSTIND
+Value Industries Ltd.,VDOCONAPPL VALUEIND,exact,
+Vardhman Holdings Ltd.,VARDHMNSPG,manual,
+Vardhman Polytex Ltd.,VARDMNPOLY,exact,
+Vardhman Textiles Ltd.,MAHAVIRSPG VTL,exact,VTL
+Varun Shipping Co. Ltd.,VARUNSHIP,exact,VARUNSHIP
+Vashisti Detergents Ltd.,TATAVASHIS,exact,
+Venky's (India) Ltd.,WESTHATCH VENKEYS,exact,VENKEYS
+Vesuvius India Ltd.,VESUVIUS,exact,VESUVIUS
+Videocon Industries Ltd.,VIDEOIND,exact,VIDEOIND
+Videocon International Ltd.,VDOCONINTL,exact,
+Vijaya Bank,VIJAYABANK,exact,VIJAYABANK
+Vikas WSP Ltd.,VIKASWSP,exact,
+Vindhya Telelinks Ltd.,VINDHYATEL,exact,
+Vinyl Chemicals (India) Ltd.,VINYLCHEM,exact,
+Viral Filaments Ltd.,VIRALFILA,exact,
+Visaka Industries Ltd.,VISAKAIND,exact,
+Vishal Exports Overseas Ltd.,VISHALEXPO,exact,
+Vision Organics Ltd,VISIONLTD,exact,
+Visualsoft Technologies Ltd.,VISUALSOFT,exact,
+Voltas Ltd.,VOLTAS,exact,VOLTAS
+Warren Tea Ltd.,WARRENTEA,exact,
+Wartsila India Ltd.,WARTDEISEL WARTSILA,exact,
+Wellwin Industry Ltd.,WELLWININD,exact,
+Welspun Corp Ltd.,WELSPUNGUJ WELGUJ,manual,WELCORP
+Welspun India Ltd.,WELSPUNIND,exact,
+West Coast Paper Mills Ltd.,WSTCSTPAPR,exact,WSTCSTPAPR
+Western India Industries Ltd.,,exact,
+Wheels India Ltd.,WHEELS,exact,
+Whirlpool of India Ltd.,KELVINATOR,exact,
+Widia (India) Ltd.,WIDIA,exact,
+Williamson Tea Assam Ltd.,GEORGWILIM,exact,
+Wimco Ltd.-Delisted,WIMCO,exact,
+Windsor Machines Ltd.,DGPWINDSOR,exact,
+Winsome Diamonds and Jewellery Ltd.,SURAJDIAMN,exact,
+Wipro Ltd.,WIPRO,exact,WIPRO
+Wockhardt Ltd.,WOCKPHARMA,exact,WOCKPHARMA
+Wockhardt Ltd. (old),WOCKHARDT,exact,
+Woolworth (India) Ltd.,WOOLWORTH,exact,
+Wyeth Ltd.,WYETHLEDE WYETH,exact,WYETH
+Yes Bank Ltd.,YESBANK,exact,YESBANK
+Yokogawa Ltd.,YOKOGAWA,exact,
+Zandu Realty Ltd.,ZANDUPHARM,exact,
+Zee Entertainment Enterprises Ltd.,ZEETELE ZEEL,exact,ZEEL
+Zee Media Corporation Ltd.,ZEENEWS,exact,ZEENEWS
+Zenith Computer Ltd.,ZENITHCOMP,fuzzy,
+Zensar Technolgies Ltd.,FUJITSICIM ZENSARTECH,exact,ZENSARTECH
+Zodiac Clothing Co. Ltd.,ZODIACLOTH,exact,ZODIACLOTH
+Zuari Global Ltd.,ZUARIAGRO,exact,ZUARIAGRO
+e-Serve International Ltd.,CITICORSEC E-SERVEINT,exact,
+iGate Global Solutions Ltd.,MASCOT IGS,exact,
