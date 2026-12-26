@@ -35,7 +35,8 @@ def test_every_action_has_a_known_company_a_size_and_a_source(bp):
         # above 1 only when a holder was left with fewer shares
         assert 0 < float(a["factor"]) < 1 or "consolidation" in a["action"] or "half of each holding" in a["action"], a
         assert a["note"] in ("", "price of the day", "inferred"), a
-        assert a["note"] != "inferred" or a["date"] < "2000", a  # from 2000 every size has a source
+        # from 2000 every size has a source; only the ex-date of an April 2000 interim dividend may be inferred (F85)
+        assert a["note"] != "inferred" or a["date"] < "2000" or ("interim dividend" in a["action"] and a["date"] < "2000-05"), a
         event = (a["date"], key[a["ticker"]])
         assert event not in seen, a  # one row a company and day: two would multiply
         seen.add(event)
@@ -124,7 +125,9 @@ def test_a_payout_of_a_tenth_of_the_price_is_taken_out(bp):
 def test_before_july_2001_an_ex_date_is_a_settlement_start(bp):
     """F84: NSE's settlement ran from Wednesday; 1,233 of the 1,264 ex-dates before Jul 2001 in its own list are Wednesdays."""
     rows = [a for a in _rows("actions.csv") if "1997-08" <= a["date"] < "2001-06-29" and "locked at the daily limit" not in a["action"]]
-    other = [a for a in rows if pd.Timestamp(a["date"]).day_name() not in ("Wednesday", "Thursday")]    # Thursday: the Wednesday was a holiday
+    # a thin share may first trade days after its ex-date, which the action then names; Thursday: the Wednesday was a holiday
+    named = {id(a): re.search(r"dividend .*ex (\d{4}-\d\d-\d\d)", a["action"]) for a in rows}
+    other = [a for a in rows if pd.Timestamp(named[id(a)][1] if named[id(a)] else a["date"]).day_name() not in ("Wednesday", "Thursday")]
     assert len(rows) > 150 and len(other) <= 9, [(a["date"], a["ticker"]) for a in other]
     assert not [a for a in other if "dividend" in a["action"]]      # a payout often shows no fall of its own size, so it must keep the rule
 
@@ -140,3 +143,16 @@ def test_the_actions_in_nses_own_list_are_in_on_its_dates(bp):
     assert len(listed) > 60
     late = [r for r in listed if not any(abs((pd.Timestamp(d) - pd.Timestamp(r["ex_date"])).days) <= 6 for d in held.get(key[r["symbol"]], []))]
     assert late == []
+
+
+def test_a_misprinted_close_is_left_out_and_a_real_spike_kept(bp):
+    """F85: Alpine Industries closed at 0.10 on 100 shares between 5.00 and 2.75; Lok Housing tripled on 71,100 shares and came back."""
+    def frame(closes, volumes):
+        n = len(closes)
+        return pd.DataFrame({"company": "X", "date": pd.date_range("1998-06-15", periods=n), "close": closes, "volume": volumes})
+    typo = frame([5.2, 4.6, 4.5, 5.1, 5.0, 0.1, 2.75, 3.05, 4, 3, 3.5], [100] * 11)
+    assert bp.stray_prints(typo).to_list() == [False] * 5 + [True] + [False] * 5
+    assert not bp.stray_prints(typo.assign(volume=71100)).any()
+    split = frame([100.0] * 6 + [10.0] * 6, [100] * 12)
+    assert not bp.stray_prints(split).any()
+    assert not bp.stray_prints(frame([5.0] * 6 + [0.1], [100] * 7)).any()  # the last close has nothing after it

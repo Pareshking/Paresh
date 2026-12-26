@@ -10,6 +10,9 @@ src/loaders/nse_adjusted.py (a dividend counts from 10% of the price, a demerger
 **The line with more shares traded is used, not EQ first (F77):** until early 2002 a share could trade in EQ and BE at different
 prices, and EQ often printed a few shares at a stale one.
 
+**A stray print is left out:** a session of up to 2,000 shares closing at under half or over twice the prices on both sides of it (F85). **Open, high and low are blank**
+where NSE printed 0: no trade in the normal market that day, only a close from other trades (Amtek Auto, Feb 2002 to Jul 2003).
+
 **`gap_days` is the days since the company's session before.** A share NSE did not deal in for months, or years (Hindustan Zinc: 1,331 days), has
 no return a ranking may use across that gap; a holder did earn it, so the series is not cut.
 
@@ -78,11 +81,27 @@ def read_day(path: Path) -> pd.DataFrame:
     return d[d["series"].isin(SERIES)].assign(date=pd.Timestamp(path.stem))
 
 
+def stray_prints(rows: pd.DataFrame, times: float = 2.0, thin: int = 2000) -> pd.Series:
+    """Sessions of up to 2,000 shares whose close is under half, or over twice, the middle close of the five sessions before AND of the five after.
+
+    One trade at a mistyped price: Alpine Industries closed at Rs 0.10 on 1998-06-22 on 100 shares, between closes of Rs 5 and Rs 2.75.
+    """
+    by = rows.groupby("company")["close"]
+    before = pd.concat([by.shift(i) for i in range(1, 6)], axis=1).median(axis=1)
+    after = pd.concat([by.shift(-i) for i in range(1, 6)], axis=1).median(axis=1)
+    c = rows["close"]
+    far = ((c * times < before) & (c * times < after)) | ((c > times * before) & (c > times * after))
+    return far & (rows["volume"] <= thin)
+
+
 def busiest_line(rows: pd.DataFrame, key: dict[str, str]) -> pd.DataFrame:
     """One row per company and session: of its lines that day, the one with the most shares traded."""
     rows = rows.assign(company=rows["symbol"].map(key)).dropna(subset=["company"])
     rows = rows[rows["close"] > 0].sort_values(["company", "date", "volume"], kind="stable")
     rows = rows.drop_duplicates(["company", "date"], keep="last").reset_index(drop=True)
+    printed = rows.columns.intersection(["open", "high", "low"])
+    rows[printed] = rows[printed].where(rows[printed] > 0)
+    rows = rows[~stray_prints(rows)].reset_index(drop=True)
     return rows.assign(gap_days=rows.groupby("company")["date"].diff().dt.days)
 
 
