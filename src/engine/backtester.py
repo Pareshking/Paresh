@@ -751,6 +751,14 @@ def _step_portfolio_allocation(
     return full_w, turnover_period, friction_drag
 
 
+def _cost_on(cost_from: Sequence[tuple[str, float]] | None, cost_bps: float, day) -> float:
+    """The round-trip cost charged on a fill of `day`: `cost_from`'s latest entry by then, else `cost_bps` (S334)."""
+    for since, bps in reversed(cost_from or ()):
+        if pd.Timestamp(day) >= pd.Timestamp(since):
+            return float(bps)
+    return cost_bps
+
+
 def _fill_cost(new_wts: pd.Series, standing: pd.Series, columns: pd.Index, cost_bps: float) -> float:
     """A pending fill's cost: one-way turnover from the book as it stands to `new_wts`, over every column,
     times `cost_bps`, as _step_portfolio_allocation prices the loop's fills.
@@ -1322,6 +1330,8 @@ def run_backtest(
     last_book: str | None = None,
     no_buy_index: str | None = None,
     _no_buy_list: dict[str, Any] | None = None,
+    cost_from: tuple[tuple[str, float], ...] | None = None,
+    _buy_gate: pd.DataFrame | None = None,
 ) -> dict[str, Any] | None:
     """
     Executes a walk-forward momentum backtest with zero look-ahead bias and friction modeling.
@@ -1385,7 +1395,13 @@ def run_backtest(
     answer) is not bought; one already held may stay when it joins. The list is read for the day the book's own
     list is (``_member_day``). A signal that list does not reach raises IndexListMissing, never a book without the
     rule. None is every other book.
+    ``cost_from``: the Backtest before 2010 only (S334): ((date, bps a round trip), ...) in date order. A fill is charged
+    the latest entry on or before its day; before the first, and with None, ``cost_bps``. No live record sets it.
+    ``_buy_gate``: the same runs (S334): a True/False frame of the shares that may be bought at each signal; one held may
+    stay. ``extra_gate`` in mode "entry", but not hashed by the cache: its fingerprint goes in ``prices_hash``.
     """
+    if _buy_gate is not None and extra_gate is not None:
+        raise ValueError("_buy_gate and extra_gate are not given together")
     if extra_gate_mode not in ("both", "entry", "exit"):
         raise ValueError(f"extra_gate_mode must be 'both', 'entry' or 'exit', not {extra_gate_mode!r}")
     if int(score_skip) != score_skip or score_skip < 0:
@@ -1717,6 +1733,8 @@ def run_backtest(
             valid &= liq_mask
         if extra_gate is not None:
             valid &= _gate_mask(extra_gate, extra_gate_mode, prices.columns, dates[start_idx], prev_holdings)
+        if _buy_gate is not None:
+            valid &= _gate_mask(_buy_gate, "entry", prices.columns, dates[start_idx], prev_holdings)
         # A stock of the named index is not bought; one already held may stay (S329).
         if no_buy_index is not None:
             valid &= (_off_index(no_buy_index, _no_buy_list, prices.columns, _member_day(start_idx), _barred)
@@ -1811,7 +1829,7 @@ def run_backtest(
             wts = pinned_wts
             pins_applied.append(pin_day)
         full_w, turnover_period, friction_drag = _step_portfolio_allocation(
-            wts, standing_weights, prices.columns, cost_bps
+            wts, standing_weights, prices.columns, _cost_on(cost_from, cost_bps, dates[fwd_start])
         )
         if buy_size is not None:
             acct *= (1.0 - friction_drag)
@@ -2237,6 +2255,8 @@ def run_backtest(
             # before it (S264 C04-010: the current book was struck without it).
             p_valid &= _gate_mask(extra_gate, extra_gate_mode, prices.columns,
                                   prices.index[rebal_idx], prev_holdings)
+        if _buy_gate is not None:
+            p_valid &= _gate_mask(_buy_gate, "entry", prices.columns, prices.index[rebal_idx], prev_holdings)
         if no_buy_index is not None:
             p_valid &= (_off_index(no_buy_index, _no_buy_list, prices.columns, _member_day(rebal_idx), _barred)
                         | prices.columns.isin(prev_holdings))
@@ -2389,7 +2409,7 @@ def run_backtest(
         # first earning day, as the loop charges it): the month-to-date below
         # needs it when the book it measures was bought before the month began.
         cost_next = _fill_cost(new_wts, _drift_holdings(prev_weights, prices_ff, prev_fill_idx, fill_idx),
-                               prices.columns, cost_bps)
+                               prices.columns, _cost_on(cost_from, cost_bps, prices.index[fill_idx]))
         fill_cost[_book_month_of(rebal_idx)] = cost_next
         book = new_holdings
         book_wts = new_wts
@@ -2504,7 +2524,7 @@ def run_backtest(
         # month would charge friction on two different quantities.
         _standing = _drift_holdings(prev_weights, prices_ff, prev_fill_idx, mtd_base_idx)
         mtd_turnover = float((_new_full - _standing).abs().sum() / 2.0)
-        mtd_cost = mtd_turnover * (cost_bps / 10000.0)
+        mtd_cost = mtd_turnover * (_cost_on(cost_from, cost_bps, prices.index[mtd_base_idx]) / 10000.0)
 
     # The sessions before this month's fill (owner, 12 Oct 2026). A month that
     # holds a rebalance used to be marked from the FILL close, so the session

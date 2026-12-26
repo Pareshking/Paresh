@@ -53,6 +53,7 @@ change, from a clone with that history; do not edit by hand. What each dataset m
 | `data/nse_tv_classification_changes.csv` | 1 | date, Symbol, old_sector, old_industry, new_sector, new_industry | `date` 2026-12-24 to 2026-12-24 | daily_sync (1 commits) |
 | `data/qualified_now.json` | 2 keys | as_of, nifty500 |  | nse_long_prices |
 | `data/record_books.json` | 5 keys | 1000, 750, combined, nano, shadow |  | monthly_track_record |
+| `data/reference/early_lists.json` | 3 keys | about, indices, sectors |  | pull requests only (`nse_index_rebuild/pre2010/publish_files.py lists`, S334) |
 | `data/reference/historical_industries.csv` | 217 | ISIN, NSE_SYMBOL, COMPANY_NAME, MACRO_SECTOR, SECTOR, INDUSTRY, BASIC_INDUSTRY, CONFIDENCE, SOURCE_URL, NOTES |  | not changed in 60 days (daily_sync stage all of `data/`) |
 | `data/reference/nse/CHANGES.json` | 3 keys | fetched_at_utc, new, touching_members |  | nse_reference_sync |
 | `data/reference/nse/MANIFEST.json` | 2 keys | fetched_at_utc, files |  | nse_reference_sync |

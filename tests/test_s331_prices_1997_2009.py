@@ -1,6 +1,7 @@
 """S331: the price file of August 1997 to 2009 and the actions taken out of it."""
 import csv
 import importlib.util
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -34,7 +35,8 @@ def test_every_action_has_a_known_company_a_size_and_a_source(bp):
         # above 1 only when a holder was left with fewer shares
         assert 0 < float(a["factor"]) < 1 or "consolidation" in a["action"] or "half of each holding" in a["action"], a
         assert a["note"] in ("", "price of the day", "inferred"), a
-        assert a["note"] != "inferred" or a["date"] < "2000", a  # from 2000 every size has a source
+        # from 2000 every size has a source; only the ex-date of an April 2000 interim dividend may be inferred (F85)
+        assert a["note"] != "inferred" or a["date"] < "2000" or ("interim dividend" in a["action"] and a["date"] < "2000-06"), a
         event = (a["date"], key[a["ticker"]])
         assert event not in seen, a  # one row a company and day: two would multiply
         seen.add(event)
@@ -84,3 +86,73 @@ def test_an_industry_holds_from_its_date_and_the_first_one_before_it(bp):
                           columns=["name", "from", "industry", "sector"])
     got = bp.add_industry(p, labels, pd.DataFrame({"name": ["Eicher"], "nse_tickers": ["EIC"]}), {"EIC": "EIC"})
     assert got["industry"].tolist() == ["Automobiles", "Finance", "Finance"]
+
+
+def test_actions_found_against_bse_and_the_action_tables_are_in(bp):
+    """F82: an action while NSE did not deal in the share is dated to the day it came back; a rights issue outside the index counts too."""
+    held = {(a["date"], a["ticker"]): float(a["factor"]) for a in _rows("actions.csv")}
+    back = {("2004-07-08", "PGHH"): 2 / 3, ("2004-08-02", "GUJNRECOKE"): 4 / 9, ("2005-03-21", "BEPL"): 0.1, ("2005-07-13", "SUBROS"): 0.5,
+            ("2006-01-27", "ANSALINFRA"): 2 / 3, ("2006-09-29", "ASSAMCO"): 0.1, ("2006-11-21", "BBL"): 0.1, ("2007-03-08", "PUNJABCHEM"): 0.5}
+    # (last close, new shares, held, price): the ex-rights price over the last close
+    rights = {("1999-05-26", "ACC"): (179.4, 1, 4, 55), ("2004-03-18", "CHOLAINV"): (75.2, 1, 2, 55), ("2006-10-19", "TATACOFFEE"): (339.6, 1, 2, 250),
+              ("2007-10-30", "ITDCEM"): (841, 1, 1, 425), ("2008-09-10", "TATAINVEST"): (495.6, 2, 5, 325)}
+    for k, f in back.items():
+        assert held[k] == pytest.approx(f, abs=1e-4), k
+    for k, (last, new, old, price) in rights.items():
+        assert held[k] == pytest.approx((old * last + new * price) / (old + new) / last, abs=3e-4), k
+
+
+def test_actions_found_in_the_economic_times_tables_are_in(bp):
+    """F83: a rights issue is priced at (held x last close + new x price) / all shares, over the last close."""
+    held = {(a["date"], a["ticker"]): float(a["factor"]) for a in _rows("actions.csv")}
+    rights = {("1997-11-05", "BAUSCHLOMB"): (66.55, 4, 7, 40), ("1999-01-13", "BANKRAJAS"): (36.5, 5, 2, 15),
+              ("1999-02-10", "KELVINATOR"): (32.95, 1, 1, 12), ("1999-10-13", "SPICFINE"): (143.85, 1, 2, 45)}
+    for k, (last, new, old, price) in rights.items():
+        assert held[k] == pytest.approx((old * last + new * price) / (old + new) / last, abs=3e-4), k
+    other = {("1999-03-03", "NIIT"): 2 / 3, ("1999-05-26", "IDBI"): 36.5 / 41, ("1999-11-17", "ABB"): 392.45 / 463.6,
+             ("2002-10-11", "PENTACOMMU"): 10 / 12, ("2009-07-31", "ADLABSFILM"): 343.65 / (343.65 + 137.7)}
+    for k, f in other.items():
+        assert held[k] == pytest.approx(f, abs=1e-4), k
+
+
+def test_a_payout_of_a_tenth_of_the_price_is_taken_out(bp):
+    """F83: (last close - payout) / last close, on the day the price fell by it."""
+    held = {(a["date"], a["ticker"]): float(a["factor"]) for a in _rows("actions.csv")}
+    for k, (last, paid) in {("2001-05-23", "IDBI"): (27.95, 4.5), ("2001-09-05", "VSNL"): (273.9, 50), ("2002-08-07", "TNPETRO"): (24, 2.5)}.items():
+        assert paid / last >= 0.1 and held[k] == pytest.approx((last - paid) / last, abs=1e-4), k
+
+
+def test_before_july_2001_an_ex_date_is_a_settlement_start(bp):
+    """F84: NSE's settlement ran from Wednesday; 1,233 of the 1,264 ex-dates before Jul 2001 in its own list are Wednesdays."""
+    rows = [a for a in _rows("actions.csv") if "1997-08" <= a["date"] < "2001-06-29" and "locked at the daily limit" not in a["action"]]
+    # a thin share may first trade days after its ex-date, which the action then names; Thursday: the Wednesday was a holiday
+    named = {id(a): re.search(r"dividend .*ex (\d{4}-\d\d-\d\d)", a["action"]) for a in rows}
+    other = [a for a in rows if pd.Timestamp(named[id(a)][1] if named[id(a)] else a["date"]).day_name() not in ("Wednesday", "Thursday")]
+    assert len(rows) > 150 and len(other) <= 9, [(a["date"], a["ticker"]) for a in other]
+    assert not [a for a in other if "dividend" in a["action"]]      # a payout often shows no fall of its own size, so it must keep the rule
+
+
+def test_the_actions_in_nses_own_list_are_in_on_its_dates(bp):
+    """F84: NSE's list of 1995-2007 (corporates-corporateActions; before 2005 only the last entry of each company)."""
+    key = bp.chains()
+    held = {}
+    for a in _rows("actions.csv"):
+        held.setdefault(key[a["ticker"]], []).append(a["date"])
+    listed = [r for r in _rows("nse_actions_1995_2007.csv") if "1997-08" <= r["ex_date"] < "2008" and r["symbol"] in key
+              and re.search(r"bonus|fv ?sp|split", r["subject"], re.I)]
+    assert len(listed) > 60
+    late = [r for r in listed if not any(abs((pd.Timestamp(d) - pd.Timestamp(r["ex_date"])).days) <= 6 for d in held.get(key[r["symbol"]], []))]
+    assert late == []
+
+
+def test_a_misprinted_close_is_left_out_and_a_real_spike_kept(bp):
+    """F85: Alpine Industries closed at 0.10 on 100 shares between 5.00 and 2.75; Lok Housing tripled on 71,100 shares and came back."""
+    def frame(closes, volumes):
+        n = len(closes)
+        return pd.DataFrame({"company": "X", "date": pd.date_range("1998-06-15", periods=n), "close": closes, "volume": volumes})
+    typo = frame([5.2, 4.6, 4.5, 5.1, 5.0, 0.1, 2.75, 3.05, 4, 3, 3.5], [100] * 11)
+    assert bp.stray_prints(typo).to_list() == [False] * 5 + [True] + [False] * 5
+    assert not bp.stray_prints(typo.assign(volume=71100)).any()
+    split = frame([100.0] * 6 + [10.0] * 6, [100] * 12)
+    assert not bp.stray_prints(split).any()
+    assert not bp.stray_prints(frame([5.0] * 6 + [0.1], [100] * 7)).any()  # the last close has nothing after it

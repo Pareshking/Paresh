@@ -1,0 +1,36 @@
+company,ex_date,factor,action,ratio,new_company,source,strength
+PEL,2008-02-15,0.8839,demerger,1 new : 10 held,PIRLIFE,https://www.oneindia.com/2008/01/22/nicholas-piramal-demerges-its-research-unit-1201004072.html,strong
+OCL,2008-02-27,0.8822,demerger,"3 OISL : 1 held, plus 3 real-estate company : 1 held",OISL + Konark Minerals,https://indiaequitynews.blogspot.com/2007/12/ocl-updates.html,strong
+SKUMARSYNF,2008-04-24,0.9794,demerger,1 new : 5 held,BRANDHOUSE,https://www.oneindia.com/2008/03/24/sknl-sets-may-2-as-record-date-for-demerged-retail-biz-1206367386.html,strong
+ZYDUSLIFE,2008-12-29,0.9474,demerger,4 new : 15 held,ZYDUSWELL,https://www.domain-b.com/companies/companies_c/Cadila_Healthcare/20080705_cadila_healthcare.html,strong
+WELSPUNLIV,2009-06-19,0.9316,demerger,10 WGBL + 5 WINV : 100 held,WELGLOB + WELINV,https://www.oneindia.com/2008/09/16/welspun-group-announced-demerger-of-divisions-1221552418.html,strong
+BFUTILITIE,2010-03-11,0.8517,demerger,1 new : 1 held,BFINVEST,https://bigul.co/stocks/all-news/INE243D01012/61/1718837917 (or the BF Utilities notice in the same result list; page not opened),strong
+TCI,2010-10-20,0.8695,demerger,1 new : 20 held,TCIDEVELOP,https://coresectorcommunique.blogspot.com/2010/10/tci-gets-approval-from-hc-for-demerging.html,strong
+VTL,2011-03-29,0.9369,demerger,1 new : 5 held,VSSL,https://bigul.co/stocks/all-news/INE825A01020/91/1722831418,strong
+EMBDL,2011-04-21,0.9382,demerger,1 new : 8 held,IBWSL,https://www.propertyweek.com/news/indiabulls-real-estate-to-offlload-wholesale-unit/3158917.article,strong
+JINDALSAW,2011-11-22,0.9241,demerger,1 new : 5 held,HEXATRADEX,https://www.indiainfoline.com/company/hexa-tradex-ltd/summary,strong
+EMBDL,2011-12-07,0.899,demerger,2.95 new : 1 held,IBIPL,https://embassyindia.com/wp-content/uploads/2016/03/Cost-of-Acquisition1.pdf,strong
+NRBBEARING,2012-10-23,0.9008,demerger,1 new : 4 held,NIBL,https://stocksandsecurities.adityabirlacapital.com/markets/company-background/41859,strong
+WIPRO,2013-04-09,0.8772,demerger,"1 equity (Rs 10) : 5 held, or 1 preference (face Rs 50, redeemed at Rs 235.20) : 5 held, or 1 Wipro : 1.65 Wipro Enterprises",Wipro Enterprises (unlisted),https://www.wipro.com/newsroom/press-releases/archives/wipro-ltd--announces-demerger-of-its-consumer-care---lighting--i/,strong
+FEL,2013-04-17,0.9091,demerger,1 new (Rs 10) : 5 held (Rs 2),PFRL,https://www.business-standard.com/article/news-cm/future-retail-slides-ex-scheme-of-arrangement-113041800657_1.html,strong
+CENTURYPLY,2013-07-18,0.8659,demerger,1 new : 1 held,SFCL,https://bigul.co/stocks/all-news/INE348B01021/95/1718179570,strong
+GENUSPOWER,2014-01-09,0.8715,demerger,1 new : 1 held,GENUSPAPER,https://www.moneyworks4me.com/company/news/index/id/12530,strong
+BALKRISIND,2015-03-24,0.9826,demerger,,NIRVIKARA,NSE's daily file: the new share's first previous close is the parent's last before the ex-date,strong
+STLTECH,2016-06-15,0.8443,demerger,1 : 5 held (either),Sterlite Power Transmission (unlisted),https://bseindia.com/xml-data/corpfiling/AttachHis/e5d8e565-7b30-44d0-919d-189e5815abbc.pdf,strong
+JINDALSAW,2016-08-25,0.9382,demerger,50 new : 622 held,JITFINFRA,https://www.marketscreener.com/quote/stock/JINDAL-SAW-LIMITED-46728661/news/Jindal-Saw-Ltd-completed-the-spin-off-of-JITF-Infralogistics-Limited-for-INR-1-4-billion-35343890/,strong
+SMSPHARMA,2017-06-22,0.8905,demerger,1 new : 28 held,SMSLIFE,https://www.business-standard.com/article/markets/sms-lifesciences-frozen-upper-circuit-for-24-days-zooms-252-since-listing-117092000485_1.html,strong
+RELCAPITAL,2017-09-05,0.9165,demerger,1 new : 1 held,RHFL,https://business-standard.com/article/news-ians/record-date-for-allotment-of-reliance-home-finance-shares-fixed-for-september-6-117082800468_1.html,strong
+GAYAPROJ,2018-01-30,0.9664,demerger,,GAYAHWS,NSE's daily file: the new share's first previous close is the parent's last before the ex-date,strong
+SUNDARMFIN,2018-02-01,0.9106,demerger,1 new (Rs 5) : 1 held,SUNDARMHLD,https://www.sundaramfinance.in/assets/app_docs/downloads/annual-reports/2017-2018/sflar201718_0.pdf,strong
+ADANIENT,2018-04-05,0.9762,demerger,761 new : 1000 held,ADANIGREEN,https://bseindia.com/xml-data/corpfiling/CorpAttachment/2018/4/4aa1928d-3e87-4ae5-a05e-209b6a3e34d1.pdf,strong
+INDHOTEL,2008-02-21,0.9214,rights,1 equity : 5 held; 1 NCD+warrant : 10 held,,https://www.sebi.gov.in/cms/sebi_data/attachdocs/1291891961869.pdf,strong
+TATAMOTORS,2008-09-09,0.9684,rights,1 ordinary : 6 held AND 1 A share : 6 held,,https://sec.gov/Archives/edgar/data/926042/000119312508202515/d6k.htm,strong
+THOMASCOOK,2008-12-19,0.9274,rights,35 : 100 held,,https://www.business-standard.com/article/companies/thomas-cook-india-to-raise-rs-200-cr-via-rights-issue-108121800036_1.html,strong
+GREENPLY,2009-09-07,0.9318,rights,3 : 10 held; 4 warrants per 10 rights shares,,https://trendlyne.com/equity/rights/GREENPLY/494/greenply-industries-ltd-rights/,strong
+TINPLATE,2009-09-09,0.7979,rights,3 equity : 2 held; 5 FCD : 8 held,,https://www.citigroup.com/rcs/citigpa/storage/public/India/regulatory-disclosures/Composite-Application-Form-TCIL-FCD.pdf,strong
+LAKSHVILAS,2014-07-25,0.7489,rights,5 : 6 held,,https://business-standard.com/article/news-cm/lakshmi-vilas-bank-inches-up-ahead-of-board-meet-to-consider-rights-issue-terms-114071400150_1.html,strong
+JMCPROJECT,2016-01-11,0.9573,rights,2 : 7 held,,https://business-standard.com/article/news-cm/board-of-jmc-projects-india-finalise-proposed-rights-issue-115123101019_1.html,strong
+ERAINFRA,2008-09-17,0.2,split,Rs 10 to 2,,F78,
+KWALITY,2010-06-15,0.5833,bonus,5 : 7 held (public only),,https://denipconsultants.blogspot.com/2010/06/cos-likely-to-take-public-only-bonus.html,strong
+GUJNRECOKE,2010-05-06,0.9425,DVR bonus,1 B share : 10 held,GUJNREDVR,https://bseindia.com/bseplus/AnnualReport/512579/5125790310.pdf,strong
+SIYSIL,2026-08-21,0.8919,preference shares Rs 70,4 Series I + 3 Series II : 1 held,,https://mnacritique.mergersindia.com/siyaram-silk-restructuring-preference-bonus-shares/,strong

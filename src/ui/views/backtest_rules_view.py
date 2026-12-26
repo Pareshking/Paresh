@@ -166,7 +166,8 @@ def section_sales(f: dict) -> list:
     after = (f"<b>Next month</b> is the {br.AFTER['1M']} sessions after the sale, <b>next 3 months</b> the {br.AFTER['3M']}, close to "
              f"close. “Bought instead” is the average of the stocks bought the same day. “Its own trade” is what the sold stock "
              "had made since it was bought. A stock that stopped trading is counted at its last price. A sale and the purchase "
-             f"that replaces it cost about {s['cost_bps']:g} bps together, which no column counts.")
+             f"that replaces it cost about {s['cost_bps']:g} bps together"
+             + (" from 2010, and more before," if (h.get("early") or {}).get("costs") else ",") + " which no column counts.")
     chance = br.by_chance(x)
     if chance is not None:
         after += (" Month by month, the gap between the stocks sold and their replacements is small enough to be chance." if chance
@@ -444,18 +445,19 @@ def compare(s: dict, stock_cap: float, sector_cap: float, mine: dict, bm: str) -
                         key="bt_compare")
     if book is None:
         return
-    bounds = bv._history_bounds()
-    h = bv._history_inputs(None, s["history"], bounds) if bounds else None
-    if h is None:
-        return
-    bench = bv.fetch_benchmark_history(period="max", symbol=bv.BENCHMARK_SYMBOL)
-    try:
-        res = bv._run(with_book(s, book), h, bench, stock_cap, sector_cap, extra=dict(book.extra))
-    except IndexListMissing as exc:         # the list its rule reads does not cover the window: said, not skipped
-        from src.core.logger import logger
-        logger.warning("Backtest: %s not compared (%s)", book.name, exc)
-        kit.note(f"{book.name} cannot be run on this window.", "The data one of its rules reads does not cover it.", kind="warning")
-        return
+    with bv.early_turn(s["history"]):
+        bounds = bv._history_bounds()
+        h = bv._history_inputs(None, s["history"], bounds) if bounds else None
+        if h is None:
+            return
+        bench = bv.fetch_benchmark_history(period="max", symbol=bv.BENCHMARK_SYMBOL)
+        try:
+            res = bv._run(with_book(s, book), h, bench, stock_cap, sector_cap, extra=dict(book.extra))
+        except IndexListMissing as exc:         # the list its rule reads does not cover the window: said, not skipped
+            from src.core.logger import logger
+            logger.warning("Backtest: %s not compared (%s)", book.name, exc)
+            kit.note(f"{book.name} cannot be run on this window.", "The data one of its rules reads does not cover it.", kind="warning")
+            return
     # The benchmark's own column is the page's side's; the other run brings its curve and its trades.
     pair = br.side_by_side(mine, br.pack(res, bench)) if res is not None else None
     if pair is None:

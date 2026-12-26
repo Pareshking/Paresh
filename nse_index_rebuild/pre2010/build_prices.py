@@ -2,6 +2,7 @@
 
     python nse_index_rebuild/pre2010/fetch_prices.py --out data_cache/nse_1994_2009    # NSE's files, about ten minutes
     python nse_index_rebuild/pre2010/build_prices.py data_cache/nse_1994_2009          # writes data_cache/nse_long_1997_2009.parquet
+    python nse_index_rebuild/pre2010/build_prices.py data_cache/nse_early_raw.parquet  # the same from the saved rows (publish_files.py)
 
 One row per company and session. `company` is the last ticker of its chain (names.csv), `symbol` the one it traded under that day.
 Prices: as NSE printed them, and `adj_close` with every action of actions.csv taken out of the days before it, by the rules of
@@ -9,6 +10,9 @@ src/loaders/nse_adjusted.py (a dividend counts from 10% of the price, a demerger
 
 **The line with more shares traded is used, not EQ first (F77):** until early 2002 a share could trade in EQ and BE at different
 prices, and EQ often printed a few shares at a stale one.
+
+**A stray print is left out:** a session of up to 2,000 shares closing at under half or over twice the prices on both sides of it (F85). **Open, high and low are blank**
+where NSE printed 0: no trade in the normal market that day, only a close from other trades (Amtek Auto, Feb 2002 to Jul 2003).
 
 **`gap_days` is the days since the company's session before.** A share NSE did not deal in for months, or years (Hindustan Zinc: 1,331 days), has
 no return a ranking may use across that gap; a holder did earn it, so the series is not cut.
@@ -63,7 +67,8 @@ def chains(names: Path = HERE / "names.csv", changes: Path = TICKER_CHANGES) -> 
     return key
 
 
-def read_day(path: Path) -> pd.DataFrame:
+def read_day(path: Path, every: bool = False) -> pd.DataFrame:
+    """One session's rows, renamed: the equity lines, or with `every` each line NSE printed."""
     with zipfile.ZipFile(path) as z:
         name = z.namelist()[0]
         if not z.getinfo(name).file_size:
@@ -72,7 +77,20 @@ def read_day(path: Path) -> pd.DataFrame:
             d = pd.read_csv(f, usecols=list(COLUMNS), skipinitialspace=True)
     d = d.rename(columns=COLUMNS)
     d["symbol"], d["series"] = d["symbol"].astype(str).str.strip(), d["series"].astype(str).str.strip()
-    return d[d["series"].isin(SERIES)].assign(date=pd.Timestamp(path.stem))
+    return (d if every else d[d["series"].isin(SERIES)]).assign(date=pd.Timestamp(path.stem))
+
+
+def stray_prints(rows: pd.DataFrame, times: float = 2.0, thin: int = 2000) -> pd.Series:
+    """Sessions of up to 2,000 shares whose close is under half, or over twice, the middle close of the five sessions before AND of the five after.
+
+    One trade at a mistyped price: Alpine Industries closed at Rs 0.10 on 1998-06-22 on 100 shares, between closes of Rs 5 and Rs 2.75.
+    """
+    by = rows.groupby("company")["close"]
+    before = pd.concat([by.shift(i) for i in range(1, 6)], axis=1).median(axis=1)
+    after = pd.concat([by.shift(-i) for i in range(1, 6)], axis=1).median(axis=1)
+    c = rows["close"]
+    far = ((c * times < before) & (c * times < after)) | ((c > times * before) & (c > times * after))
+    return far & (rows["volume"] <= thin)
 
 
 def busiest_line(rows: pd.DataFrame, key: dict[str, str]) -> pd.DataFrame:
@@ -80,14 +98,36 @@ def busiest_line(rows: pd.DataFrame, key: dict[str, str]) -> pd.DataFrame:
     rows = rows.assign(company=rows["symbol"].map(key)).dropna(subset=["company"])
     rows = rows[rows["close"] > 0].sort_values(["company", "date", "volume"], kind="stable")
     rows = rows.drop_duplicates(["company", "date"], keep="last").reset_index(drop=True)
+    printed = rows.columns.intersection(["open", "high", "low"])
+    rows[printed] = rows[printed].where(rows[printed] > 0)
+    rows = rows[~stray_prints(rows)].reset_index(drop=True)
     return rows.assign(gap_days=rows.groupby("company")["date"].diff().dt.days)
+
+
+def locked_moves(s: pd.Series, day: pd.Timestamp) -> list[tuple[pd.Timestamp, float]]:
+    """[(session, its move)] for two or more sessions in a row falling at one daily limit straight after a demerger's `day`.
+
+    Falls only: against what a holder of both shares had, taking them out is nearer in 11 of 13 runs down and 3 of 10 runs up
+    (../locked_demergers.csv; user, 26 Dec 2026: "Yes"). The limit price is rounded to a tick; the 0.0015 is for dear shares.
+    """
+    after, run = s[s.index >= day].dropna(), []
+    for prev, now, when in zip(after.iloc[:-1], after.iloc[1:], after.index[1:]):
+        if prev < 2 or not any(abs(now - prev * (1 - lim)) <= max(0.06, 0.0015 * prev) for lim in (0.05, 0.10, 0.20)):
+            break
+        run.append((when, float(now / prev)))
+    return run if len(run) >= 2 else []
 
 
 def adjust(prices: pd.DataFrame, actions: pd.DataFrame, key: dict[str, str]) -> pd.DataFrame:
     """adj_close: each action's factor on every session before it."""
     prices = prices.assign(factor=1.0)
     for a in actions.itertuples():
-        prices.loc[(prices["company"] == key[a.ticker]) & (prices["date"] < a.date), "factor"] *= a.factor
+        mine = prices["company"] == key[a.ticker]
+        prices.loc[mine & (prices["date"] < a.date), "factor"] *= a.factor
+        if "demerger" in str(getattr(a, "action", "")).lower():      # then locked at its daily limit: no price found yet (locked_moves)
+            own = prices.loc[mine].set_index("date")["close"]
+            for when, move in locked_moves(own, a.date):
+                prices.loc[mine & (prices["date"] < when), "factor"] *= move
     return prices.assign(adj_close=prices["close"] * prices["factor"])
 
 
@@ -110,9 +150,12 @@ def big_moves(prices: pd.DataFrame, limit: float = 0.8) -> pd.DataFrame:
 
 def main(argv: list[str]) -> int:
     raw, key = Path(argv[0]), chains()
-    days = [p for p in sorted(raw.glob("*.zip")) if START.replace("-", "") <= p.stem <= END.replace("-", "")]
-    with ProcessPoolExecutor() as ex:
-        rows = pd.concat(ex.map(read_day, days, chunksize=50), ignore_index=True)
+    if raw.suffix == ".parquet":
+        rows = pd.read_parquet(raw, filters=[("date", ">=", pd.Timestamp(START)), ("date", "<=", pd.Timestamp(END)), ("series", "in", sorted(SERIES))])
+    else:
+        days = [p for p in sorted(raw.glob("*.zip")) if START.replace("-", "") <= p.stem <= END.replace("-", "")]
+        with ProcessPoolExecutor() as ex:
+            rows = pd.concat(ex.map(read_day, days, chunksize=50), ignore_index=True)
     actions = pd.read_csv(HERE / "actions.csv", parse_dates=["date"])
     prices = adjust(busiest_line(rows, key), actions, key)
     total = rows.groupby("date")["value"].sum()

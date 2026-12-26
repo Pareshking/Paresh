@@ -133,7 +133,7 @@ def _note_source(name: str, path: Path | None, how: str) -> None:
         pass
 
 
-def _from_r2(name: str, cache: Path, as_of: str | None = None) -> tuple[Path | None, str | None]:
+def _from_r2(name: str, cache: Path, as_of: str | None = None, dataset: str | None = None) -> tuple[Path | None, str | None]:
     """(cached path, as_of) of `name` at R2's current revision, or (None, None) when R2 is off or fails.
 
     Off is the flag unset or `app_source.r2_config()` answering None; the keys are read as the NSE
@@ -154,7 +154,7 @@ def _from_r2(name: str, cache: Path, as_of: str | None = None) -> tuple[Path | N
         from src.storage.reader import R2DatasetReader
 
         reader = R2DatasetReader(R2Archive(config))
-        ref = reader.resolve_current(R2_DATASETS[name], as_of=as_of)
+        ref = reader.resolve_current(dataset or R2_DATASETS[name], as_of=as_of)
         revision = f"r2:{ref.revision_sha256}"
         path = cache / name
         if _held_revision(path) == revision:
@@ -173,13 +173,13 @@ def _from_r2(name: str, cache: Path, as_of: str | None = None) -> tuple[Path | N
 
 
 def _fetch(name: str, base: str, cache: Path, as_of: str | None = None,
-           try_r2: bool = True) -> Path | None:
+           try_r2: bool = True, dataset: str | None = None) -> Path | None:
     """The asset on disk at the revision published now: R2's, else the release's (its ETag,
     asked with a one-byte ranged GET, as nse_prices does: HEAD gives 401 on the signed
     URL); the copy on disk if neither answers; None if there is nothing at all."""
     path = cache / name
     if try_r2:
-        got, _ = _from_r2(name, cache, as_of)
+        got, _ = _from_r2(name, cache, as_of, *((dataset,) if dataset else ()))
         if got is not None:
             return got
     url = f"{base}/{name}"

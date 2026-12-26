@@ -309,6 +309,16 @@ Each item was put to the owner with a recommendation, an example and the counter
   signal tests read the monthly-reset run; two "since 2010" figures (18.6% and 18.8%) will
   then exist, and a reader comparing pages will find them.
 
+## Runs from before 2010 (S334; user, 26 Dec 2026: "I want Backtest module to be updated and it goes live")
+
+- The page opens as before, on Jan 2010. The start can go back to July 1999 (Nifty 500, Nifty 50) or February 2000 (Nifty 100). The prices begin earlier, but the Nifty 500's own closes begin on 7 Jun 1999.
+- "Before 2010" in the settings: what a share that stops trading is sold at (50%), the smallest share of all NSE trading (off), and the trading costs of the time (on). All three are named in the tested line, the trust table and the download.
+- The trust table says the prices are less certain, and how many payouts are still open.
+- One such run at a time holds its prices (`early_turn`): four readers held 2,662 MB without it, about half with it. Portfolio and Actions wait for the same turn on a record that is not cached, so it holds only the computation (21 to 22 s here, 12 s for the default run): files are read before it, figures worked out after it.
+- The figures kept for up to eight runs hold no prices (`light`): each early run left 100 MB behind, each run from 2010 about 50.
+- To turn these years off without a revert: `UMIYA_EARLY_BACKTEST = "0"` in the app's secrets. The page is then as before.
+- Nothing was removed from the page.
+
 ## Not checked
 
 - The page itself in a browser (the mock-up is static; the app was not run).

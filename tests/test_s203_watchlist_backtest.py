@@ -838,7 +838,7 @@ def test_bt_err_1(monkeypatch):
                    ("No completed month to test yet.", "The long price file needs a year of prices before its first month.")]
     # The note when a run has too little history: "12 months of prices", not "a 12M lookback" (glossary 6).
     src = bv.Path(bv.__file__).read_text(encoding="utf-8")
-    assert '"The rules need 12 months of prices before the first "\n                 "month tested; pick a later start above."' in src
+    assert '"The rules need 12 months of prices before the first " "month tested; pick a later start above."' in " ".join(src.split())
     assert "12M lookback" not in src
 
 

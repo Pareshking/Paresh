@@ -21,6 +21,7 @@ from __future__ import annotations
 import functools
 import threading
 import time
+from contextlib import contextmanager
 
 from src.core import startup_metrics as metrics
 from src.core.logger import logger
@@ -36,6 +37,7 @@ _count_lock = threading.Lock()
 # a backtest mid-calculation, so with ONE reader the gate is often held by that
 # reader's own earlier settings (seen on production, 9 Oct 2026).
 _holder: str | None = None
+_thread: int | None = None          # the thread that holds it
 # A computation waiting this long for the gate says so in the log, and again
 # each time this passes, so a hung holder shows while it hangs instead of
 # only after it ends (S264 C04-033). The wait itself is unchanged.
@@ -61,30 +63,42 @@ def current_session() -> str | None:
         return None
 
 
+def mine() -> bool:
+    """Whether this thread holds the gate already: what it computes next waits for nobody."""
+    return _thread == threading.get_ident()
+
+
+@contextmanager
+def turn(name: str = "A computation"):
+    """Hold the gate for a block. `serialised` takes it for one computation; a run that starts before 2010 takes it from the
+    building of its price frame on (S334), so readers who wait do not each hold a frame of 27 years while they do."""
+    global _running, _holder, _thread
+    waited = time.perf_counter()
+    while not _GATE.acquire(timeout=WAIT_NOTE_S):
+        logger.warning("%s has waited %.0f s for the compute gate (held by session %s).",
+                       name, time.perf_counter() - waited, _holder or "outside a session")
+    try:
+        waited = time.perf_counter() - waited
+        if waited > 0.5:
+            metrics.incr("compute_gate_waits")
+            metrics.note("compute_gate_last_wait_s", round(waited, 2))
+        with _count_lock:
+            _running += 1
+            outer_holder, outer_thread = _holder, _thread
+            _holder, _thread = current_session(), threading.get_ident()
+        try:
+            yield
+        finally:
+            with _count_lock:
+                _running -= 1
+                _holder, _thread = outer_holder, outer_thread
+    finally:
+        _GATE.release()
+
+
 def serialised(func):
     @functools.wraps(func)
     def wrapper(*args, **kwargs):
-        global _running, _holder
-        waited = time.perf_counter()
-        while not _GATE.acquire(timeout=WAIT_NOTE_S):
-            logger.warning("%s has waited %.0f s for the compute gate (held by session %s).",
-                           getattr(func, "__qualname__", "A computation"),
-                           time.perf_counter() - waited, _holder or "outside a session")
-        try:
-            waited = time.perf_counter() - waited
-            if waited > 0.5:
-                metrics.incr("compute_gate_waits")
-                metrics.note("compute_gate_last_wait_s", round(waited, 2))
-            with _count_lock:
-                _running += 1
-                outer_holder = _holder
-                _holder = current_session()
-            try:
-                return func(*args, **kwargs)
-            finally:
-                with _count_lock:
-                    _running -= 1
-                    _holder = outer_holder
-        finally:
-            _GATE.release()
+        with turn(getattr(func, "__qualname__", "A computation")):
+            return func(*args, **kwargs)
     return wrapper
