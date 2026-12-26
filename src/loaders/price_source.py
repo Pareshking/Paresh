@@ -796,6 +796,45 @@ def _middle_failed(chosen: PriceFrames, step: str, exc: Exception) -> None:
         "Screener's alone for the gaps NSE would have filled"]
 
 
+PAYOUT_MATCH = 0.02     # Screener's step must match the payout within this, or its closes are left alone
+
+
+def take_out_payouts(close: pd.DataFrame, middle: pd.DataFrame | None) -> tuple[pd.DataFrame, dict[str, list]]:
+    """Screener's closes with payouts of 10% of the price or more taken out (S331).
+
+    Screener applies splits, bonuses, rights and demergers but leaves every dividend in, so FMGOETZE's
+    Rs 94 on 4 Sep 2026 reads as an 18% fall its holder did not have. The long file takes such payouts
+    out (nse_adjusted.LARGE_DIVIDEND); this gives the ranking the same basis. `middle` is
+    nse_prices.middle_close's frame, whose attrs carry the payouts NSE's list proves.
+
+    A payout is applied only when Screener's own step over the ex-date differs from NSE's adjusted
+    one by exactly that factor. If Screener already took it out the two steps agree and nothing is
+    done; any other difference is left and named. Returns (a new frame, or `close` itself when
+    nothing applies; {"applied" | "already out" | "unclear": [symbol date]}).
+    """
+    report: dict[str, list] = {"applied": [], "already out": [], "unclear": []}
+    out = close
+    for sym, day, factor in (middle.attrs.get("payouts") or []) if middle is not None else []:
+        if sym not in close.columns or sym not in middle.columns:
+            continue
+        both = close[sym].notna() & middle[sym].reindex(close.index).notna()
+        days = close.index[both]
+        before, after = days[days < day], days[days >= day]
+        if not len(before) or not len(after):
+            continue
+        a, b = before[-1], after[0]
+        step = (close.at[b, sym] / close.at[a, sym]) / (middle.at[b, sym] / middle.at[a, sym])
+        name = f"{sym} {pd.Timestamp(day).date()}"
+        if abs(step / factor - 1) <= PAYOUT_MATCH:
+            if out is close:
+                out = close.copy()
+            out.loc[out.index < day, sym] *= factor
+            report["applied"].append(name)
+        else:
+            report["already out" if abs(step - 1) <= PAYOUT_MATCH else "unclear"].append(name)
+    return out, report
+
+
 def keep_and_fill(chosen: PriceFrames, symbols,
                   middle_close: pd.DataFrame | None = None, *,
                   weekly_fill: bool | None = None) -> PriceFrames:
@@ -811,6 +850,17 @@ def keep_and_fill(chosen: PriceFrames, symbols,
         from src.core.config import SCREENER_WEEKLY_NSE_FILL as weekly_fill
     keep = [c for c in chosen.close.columns if c in set(symbols)]
     close = chosen.close[keep]
+    from src.core import config
+    if config.RANKING_TAKES_OUT_PAYOUTS:
+        try:
+            close, paid = take_out_payouts(close, middle_close)
+            if paid["applied"]:
+                chosen.notes = list(chosen.notes) + [
+                    "Payouts of 10% of the price or more taken out of Screener's closes: " + ", ".join(paid["applied"])]
+            if paid["unclear"]:
+                logger.warning("Payouts left in Screener's closes, its step does not match: %s", ", ".join(paid["unclear"]))
+        except Exception as exc:  # noqa: BLE001
+            _middle_failed(chosen, "large payouts", exc)
     screener_only = close
     mid_cells, mid_added = 0, []
     # NSE only fills what Screener lacks, so a fault in it must cost the fill,

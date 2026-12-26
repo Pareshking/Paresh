@@ -23,10 +23,39 @@ leaves out Siyaram Silk's of 21 Aug 2026 (stored closes 647.55 and 606.35, unadj
 
 **What it changes** (Nifty 500, 2010 to 1 Dec 2026, after costs and tax, five review days averaged): today's rules 16.34 to 16.40% a year, sell later 20.22 to 20.16, best mix 23.27 to 23.31. The order is the same.
 
-**Proposed fix:** price a scheme as a demerger when NSE's file names the new share that way, whatever the size of the fall; read the misspelt texts; the rest as `notes.json` corrections with their sources.
+## Fixed on the branch, 26 Dec 2026 (approved by the user: "yes, correct the 35 errors ... with all other observations required proper fix")
 
-**For the user to decide:** Siyaram Silk (x0.8919, a bonus in preference shares) is the only one of the 35 inside the last 12 months. `notes.json` corrects the long file only; the ranking reads Screener's closes, so whether it should be adjusted
-there as well is a rule question. On 26 Dec it is not held, and is under its 50-day and 200-day averages either way (read by the Code audit session).
+Not live: it waits for the freeze to end. All 35 now land, and **14 more** found the same day (the last 14 rows of `live_price_corrections.csv`), 49 in all.
 
-**Not checked:** the 2008-2009 demergers' values beyond the fall of the day; Greenply 2019 and Suven 2020, whose prices ran to the daily limit for days after the split, so the fall of one day misprices them; Arvind Fashions 2020,
-whose rights terms changed after the ex-date; Kesoram 2025, also at the limit for days (its two rows are applied once, rightly); most web quotes were read as search text, not on the page.
+| Change | Where |
+|---|---|
+| "Sheme", "Rhgt", "De-Merger" are read; a bonus in debentures is no longer read as a share bonus (Britannia 2010) | `nse_bundle.py` |
+| 23 demergers NSE lists only as a "scheme" | `data/reference/known_demergers.csv` |
+| Bonus preference shares count as a payout at their face value (Siyaram Silk) | `nse_adjusted._preference_bonus` |
+| After a demerger, days locked at the exchange's limit are price discovery, not a return | `nse_adjusted.locked_moves` |
+| 27 corrections with their sources (rights with no price in the list, DVR bonuses, demergers whose price did not fall) | `data/nse_prices/notes.json` |
+| **A guard**: each build names any demerger NSE's file proves and the file has not taken out. It names 24 in the published file and none in the corrected one | `build_nse_long_prices.missed_demergers` |
+
+**Two choices of method, for the user to confirm**
+1. *Demergers whose price did not fall* (12 of the 14) are priced by the new share's first close, not the ex-date close the owner chose on 13 October: with a rise that day the old rule has nothing to take out (KEC rose 9.7%). It adds 1 to 14 points to one day's return.
+2. *Locked days* (about 30 demergers). Edelweiss ran 5% a day for weeks after Nuvama left: +56% on paper, about +14% for a holder counting the Nuvama share. Counting those days as zero is nearer the truth, but Yahoo, eod2 and MarketLens do not do it, so agreement
+with them falls (eod2 within 2%: 87.8% to 86.9% of days). **The Saturday build's limits will fail on this**: after the merge, run one manual build, read its counts and set `LONG_WITHIN_2PCT` and `LONG_BREAKS_OURS` from it (eod2 2 to 8, MarketLens 3 to 15 and
+TejHQ 216 to 222 here, each new one a sourced correction).
+
+**Checks on the corrected file**
+| Check | Result |
+|---|---|
+| Daily returns within 0.5% of outside data | Yahoo 99.35%, eod2 99.40%, MarketLens 99.96%, TejHQ 99.74%, over 3.7 to 4.3 million days each |
+| Two or more outside sources agree against us by over 3% | 338 days; all but one explained by an action on NSE's list, a locked day or a sourced correction. The one is Seshasayee Paper, 23 Dec 2013: a day filled from BSE |
+| Against the 1997-2009 file, built apart from it | 225,944 daily returns of 2008-2009: one differed (KEC), now the same |
+| Index members with no price, any index, since 2010 | 205 stock-days, 24 shares. 162 did not trade on BSE either; on the other 43 BSE traded a few shares and the match was refused. None filled by guess |
+| Index lists | 384 states of 7 indices reconcile; Nifty 50, Next 50 and 500 equal NSE's own workbook to 2020 |
+| Ordinary dividends, under 10% | left in, by the owner's rule of 3 October |
+
+**What it changes** (Nifty 500, 2010 to 1 Dec 2026, after costs and tax): today's rules 16.34 to 16.4% a year, sell later 20.22 to 20.1.
+
+**The live ranking: nothing.** Main's code and the branch's, on the same store (closes to 24 December), give the same price in every cell and the same rank for every stock of the 750, the Nifty 1000 and Nano Cap, at each month-end since August and on 24 December. So no holding and no January buy changes. Only the
+[payout switch](S331_RANKING_PAYOUTS_2026-12-26.md), which is off, moves ranks. **To do on 5 January:** the same comparison on the prices of that day, after the freeze read (18:47 IST).
+
+**Not checked:** SS and source B (not on this machine); Midcap 150, Smallcap 250, Microcap 250 and Total Market lists before today against an outside copy (the web archive refuses this network); Asian Hotels 2010, where Screener alone steps by 16%; most web quotes were read
+as search text, not on the page. The ranking's side: [payouts](S331_RANKING_PAYOUTS_2026-12-26.md).

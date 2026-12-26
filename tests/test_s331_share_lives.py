@@ -75,7 +75,7 @@ def test_every_ending_since_2010_has_a_reason():
 def test_the_live_faults_each_name_their_source():
     with open(PRE.parent / "live_price_corrections.csv", encoding="utf-8", newline="") as f:
         faults = list(csv.DictReader(f))
-    assert len(faults) == 35
+    assert len(faults) == 49
     assert all(0 < float(r["factor"]) < 1 and r["source"] for r in faults)
 
 

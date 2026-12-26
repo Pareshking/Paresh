@@ -153,6 +153,12 @@ SCREENER_WEEKLY_NSE_FILL: Final[bool] = (
     os.getenv("UMIYA_SCREENER_WEEKLY_FILL", "1").strip().lower()
     not in ("0", "false", "off", "no")
 )
+# Payouts of 10% of the price or more taken out of Screener's closes before the ranking, as the long
+# file does (S331; price_source.take_out_payouts). Off: it moves ranks, so it waits for the owner's
+# review of docs/archive/S331_RANKING_PAYOUTS_2026-12-26.md.
+RANKING_TAKES_OUT_PAYOUTS: Final[bool] = (
+    os.getenv("UMIYA_RANKING_PAYOUTS", "0").strip().lower() in ("1", "true", "on", "yes")
+)
 
 
 INDICES_URLS: Final[dict[str, str]] = {

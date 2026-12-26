@@ -388,13 +388,13 @@ _SPLIT = re.compile(r"SPLIT|SPLT|SUB[- ]?DIVISION|SUBDIVISION")
 _CONSOLIDATION = re.compile(r"CONSOLIDAT|CNSLDAT")
 # Preference shares issued as bonus: equity holders keep every share, so
 # the equity price has no bonus step (TVSMOTOR 2025-08-25 moved -0.3%).
-_BONUS_PREFERENCE = re.compile(r"BONUS\s*(?:NCRPS|PREF|RPS|NCPS|DEBENTURE)")
+_BONUS_PREFERENCE = re.compile(r"BONUS\s*(?:NCRPS|PREF|RPS|NCPS|DEB)")
 _KINDS = [
     ("split", _SPLIT),
     ("consolidation", _CONSOLIDATION),
     ("bonus_preference", _BONUS_PREFERENCE),
     ("bonus", re.compile(r"BONUS")),
-    ("demerger", re.compile(r"DEMERGER|SPIN[- ]?OFF")),
+    ("demerger", re.compile(r"DE-?MERGER|SPIN[- ]?OFF")),
     # NSE's yearly list files many demergers only as a scheme: ALEMBICLTD
     # 2011 (Alembic Pharma), TCI 2016, GRASIM 2017, CESC 2018. A scheme can
     # also be a merger or a capital change, so nse_adjusted prices one only

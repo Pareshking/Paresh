@@ -589,6 +589,8 @@ def adjusted_close(closes: pd.DataFrame, actions: pd.DataFrame, symbols: Iterabl
         "renames_joined": len(landed),
         "renames_not_joined": not_joined,
         "renames_landed": dict(sorted(landed.items())),
+        "payouts": [(landed_in(landed, r.symbol), r.session, float(r.bc_factor)) for r in
+                    verdicts[verdicts["verdict"] == "large dividend"].itertuples(index=False)],
     }
     return out, report
 
@@ -859,8 +861,10 @@ def middle_close(symbols: Iterable[str]) -> pd.DataFrame | None:
         data = load()
         if data is None:
             return None
-        out, _report = adjusted_close(data["closes"], data["actions"], symbols,
-                                      notes=data["notes"])
+        out, report = adjusted_close(data["closes"], data["actions"], symbols,
+                                     notes=data["notes"])
+        # Read by price_source.keep_and_fill, which every caller hands this frame to.
+        out.attrs["payouts"] = [p for p in report["payouts"] if p[0] in out.columns]
     except Exception as exc:  # noqa: BLE001 - a middle source must never take the app down
         # Said, so a broken middle source (a schema change in actions.parquet, a bad notes.json)
         # is not a silent fall to Screener alone (S264 C02-025).

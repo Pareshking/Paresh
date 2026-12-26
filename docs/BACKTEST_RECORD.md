@@ -16,6 +16,9 @@ Four of these books on September 1998 to December 2009, a history nobody had rea
 tell**, and only because it trades less (without costs it is behind). "Best mix" -0.2 against "sell later": **cannot tell**. Leaving out the Nifty 100 did not help (-0.8). Every book fell 64 to 70% (2000-2001 and 2008).
 From February 2000 none beat all members held equally. **This history is used up: do not search it.**
 
+**Entry, exit and number of stocks (S333, 26 Dec 2026):** 400 random rule sets on both periods, by a plan fixed first: [result](archive/S333_STRATEGY_RESULTS_2026-12-26.md). **Keep "sell later" with 20 stocks.** On corrected prices it leads today's rules by 2.6 points a year before 2010
+(85% of histories) and 3.8 after. The new book (above the 200-day average, 30 stocks) missed the mark: +1.2, +0.5, and -1.2 in the 750. A market filter gave +5.3 before 2010 and -3.2 after. **Rule sets that won in one period lost in the other (-0.53): closed.**
+
 ## 1. The rules compared
 
 Five books through the same tests. All: 20 stocks at 5%, at most 8 from one industry, bought above the 50-day average and within 20% of the 52-week high, sold more than 20% below it, equal weight again in March and September, cut back above 15%.

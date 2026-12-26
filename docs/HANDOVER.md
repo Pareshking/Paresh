@@ -111,7 +111,8 @@ archived handover, same number.
 - **D4 for later months** (after the launch): this year is settled, "Keep 30 Dec, this year" (`rebalance_calendar.PLANNED_SIGNALS`).
 - **S264:** C05-029, the float32 fingerprint; `owner_cleanup`, keep or retire (`docs/PENDING_DELETIONS.md`). **Approved, built and merged with the January batch, 25 Dec:** C02-026, refuse a changed row inside the frozen index history; S295's size and sum
   rules. C11-007 is closed: the owner keeps the second Total Market collector ("keep it", 24 Dec).
-- **F78, after the freeze:** the long file misses Era Infra's split of 17 Sep 2008; add it to `data/nse_prices/notes.json` and rebuild (S331, PR #895).
+- **S331, after the freeze (approved by the user, 26 Dec):** 49 missed actions (F78, F79) are corrected on `claude/vibrant-shannon-i0iq0d`; **no PR yet; the coordinating session says when, after it has read the freeze on 5 Jan, 18:47 IST** (a restated close of a held name before that could make the record refuse December). Before the merge the user sees old and new figures and confirms: two pricing choices
+  ([faults](archive/S331_LIVE_PRICE_FAULTS_2026-12-26.md)) and whether the ranking takes out large payouts ([payouts](archive/S331_RANKING_PAYOUTS_2026-12-26.md), built, off). After it: one manual long-file build, then reset the audit limits from its counts.
 - **Parked, after launch:** S167 (d) SS and Kaggle as backup sources; S156; S159.
 
 **Suggestions not built** (raise again only with a reason): a GitHub App token for the catch-up's runs (S301); a QA run after each green daily sync

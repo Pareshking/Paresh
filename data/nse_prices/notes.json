@@ -392,6 +392,90 @@
    "before": "2016-01-11",
    "factor": 0.9573,
    "evidence": "rights 2:7 at Rs 201. NSE lists \"Rights 2:7\" with no price. https://business-standard.com/article/news-cm/board-of-jmc-projects-india-finalise-proposed-rights-issue-115123101019_1.html (S331)"
+  },
+  {
+   "symbol": "ZEEL",
+   "before": "2010-10-07",
+   "factor": 0.9836,
+   "evidence": "Demerger of Zee Learn, 1 share for 4. NSE lists only a scheme, and the price did not fall enough to show it, so it is priced by the new share's first close: 19.65 on 20 Dec 2010 is Rs 4.91 a share held; factor C / (C + V), C 294.60. NSE's daily file proves the pair: the new share's first previous close is this share's last before the ex-date. https://www.rttnews.com/1167189/zee-entertainment-approves-swap-ratio-for-etc-networks-merger-education-biz-spin-off.aspx (S331)"
+  },
+  {
+   "symbol": "MARICO",
+   "before": "2013-11-01",
+   "factor": 0.9778,
+   "evidence": "Demerger of Marico Kaya Enterprises, 1 share for 50. NSE lists only a scheme, and the price did not fall enough to show it, so it is priced by the new share's first close: 237.50 on 1 Jul 2014 is Rs 4.75 a share held; factor C / (C + V), C 209.50. NSE's daily file proves the pair: the new share's first previous close is this share's last before the ex-date. https://www.prnewswire.co.uk/news-releases/marico-consolidates-fmcg-business-demerges-kaya-to-be-listed-separately-as-marico-kaya-enterprises-ltd-185994152.html (S331)"
+  },
+  {
+   "symbol": "SFCL",
+   "before": "2015-04-23",
+   "factor": 0.9457,
+   "evidence": "Demerger of Shyam Century Ferrous, 1 share for 1. NSE lists only a scheme, and the price did not fall enough to show it, so it is priced by the new share's first close: 9.50 on 28 Jul 2015 is Rs 9.50 a share held; factor C / (C + V), C 165.35. NSE's daily file proves the pair: the new share's first previous close is this share's last before the ex-date. https://business-standard.com/article/news-cm/star-ferro-cement-fixes-record-date-for-scheme-of-arrangement-115041500936_1.html (S331)"
+  },
+  {
+   "symbol": "ARVIND",
+   "before": "2015-05-28",
+   "factor": 0.9781,
+   "evidence": "Demerger of Arvind Infrastructure, 1 share for 10. NSE lists only a scheme, and the price did not fall enough to show it, so it is priced by the new share's first close: 53.25 on 26 Aug 2015 is Rs 5.33 a share held; factor C / (C + V), C 238.20. NSE's daily file proves the pair: the new share's first previous close is this share's last before the ex-date. https://bseindia.com/xml-data/corpfiling/CorpAttachment/2014/12/Arvind_Ltd_081214.pdf (S331)"
+  },
+  {
+   "symbol": "ZEEMEDIA",
+   "before": "2017-10-05",
+   "factor": 0.9384,
+   "evidence": "Demerger of Diligent Media, 1 share for 4. NSE lists only a scheme, and the price did not fall enough to show it, so it is priced by the new share's first close: 9.50 on 11 Dec 2017 is Rs 2.38 a share held; factor C / (C + V), C 36.20. NSE's daily file proves the pair: the new share's first previous close is this share's last before the ex-date. https://indiantelevision.com/news-headline/shareholders-to-receive-1-dmcl-share-for-4-zmcl-equity-shares/ (S331)"
+  },
+  {
+   "symbol": "IIFL",
+   "before": "2017-10-17",
+   "factor": 0.9757,
+   "evidence": "Demerger of 5paisa Capital, 1 share for 25. NSE lists only a scheme, and the price did not fall enough to show it, so it is priced by the new share's first close: 380.00 on 16 Nov 2017 is Rs 15.20 a share held; factor C / (C + V), C 610.80. NSE's daily file proves the pair: the new share's first previous close is this share's last before the ex-date. https://www.business-standard.com/article/markets/iifl-discount-broking-arm-5paisa-lists-117111601855_1.html (S331)"
+  },
+  {
+   "symbol": "FRETAIL",
+   "before": "2017-11-29",
+   "factor": 0.9757,
+   "evidence": "Demerger of Praxis Home Retail, 1 share for 20. NSE lists only a scheme, and the price did not fall enough to show it, so it is priced by the new share's first close: 285.00 on 31 Jan 2018 is Rs 14.25 a share held; factor C / (C + V), C 573.20. NSE's daily file proves the pair: the new share's first previous close is this share's last before the ex-date. https://www.business-standard.com/article/news-ians/future-retail-s-stocks-hit-record-high-after-demerger-announcement-117042000868_1.html (S331)"
+  },
+  {
+   "symbol": "STAR",
+   "before": "2018-04-06",
+   "factor": 0.9405,
+   "evidence": "Demerger of Solara Active Pharma, 1 share for 6. NSE lists only a scheme, and the price did not fall enough to show it, so it is priced by the new share's first close: 251.75 on 27 Jun 2018 is Rs 41.96 a share held; factor C / (C + V), C 663.80. Yahoo and Screener take out a demerger that day too. https://premium.capitalmind.in/2018/04/strides-and-sequent-scientific-demerger-into-solara-what-is-in-it/ (S331)"
+  },
+  {
+   "symbol": "VIYASH",
+   "before": "2018-04-06",
+   "factor": 0.8734,
+   "evidence": "Demerger of Solara Active Pharma (Viyash was then SeQuent Scientific), 1 share for 25. NSE lists only a scheme, and the price did not fall enough to show it, so it is priced by the new share's first close: 251.75 on 27 Jun 2018 is Rs 10.07 a share held; factor C / (C + V), C 69.50. Yahoo and Screener take out a demerger that day too. https://premium.capitalmind.in/2018/04/strides-and-sequent-scientific-demerger-into-solara-what-is-in-it/ (S331)"
+  },
+  {
+   "symbol": "TTML",
+   "before": "2019-07-11",
+   "factor": 0.957,
+   "evidence": "Demerger of the consumer mobile business to Bharti Airtel, 1 Bharti share for 2,014, record date 12 Jul 2019 (360.75 on the ex-date, Rs 0.18 a share held) on a close of 4.00. NSE lists \"De-Merger\", which no rule read, and the price fell 1.2%. Yahoo takes out the same (x0.957). https://www.businesstoday.in/sectors/telecom/tata-group-pays-50000-crore-to-complete-ttsl-and-airtel-deal/story/362832.html (S331)"
+  },
+  {
+   "symbol": "SIGMAADV",
+   "before": "2021-07-12",
+   "factor": 0.8447,
+   "evidence": "Rights 2:3 at Rs 10 (then Megasoft), record date 13 Jul 2021; NSE lists \"Rights 2:3\" with no price. Theoretical price (3 x 16.35 + 2 x 10) / 5 over 16.35; Yahoo and Screener take out the same. https://chittorgarh.com/rights-issue/megasoft-rights-issue/24 (S331)"
+  },
+  {
+   "symbol": "ARVINDFASN",
+   "before": "2020-03-17",
+   "factor": 0.7609,
+   "evidence": "Rights issue whose terms changed after the ex-date: NSE lists 16:47 at Rs 150; holders of the same record date (18 Mar 2020) were in the end offered 62 for 91 at Rs 100. (91 x 243.85 + 62 x 100) / 153 over 243.85; Yahoo and Screener take out the same. https://business-standard.com/article/companies/arvind-fashions-to-garner-nearly-rs-400-cr-through-a-rights-issue-120062100863_1.html (S331)"
+  },
+  {
+   "symbol": "WELCORP",
+   "before": "2014-02-18",
+   "factor": 0.9377,
+   "evidence": "Demerger of Welspun Enterprises, 1 share (Rs 10) for every 20 held, record date 20 Feb 2014 (BSE notice 20140214-20, 14 Feb 2014). NSE lists only a scheme, and the price did not fall enough to show it, so it is priced by the new share's first close: 84.00 on 11 Jul 2014 is Rs 4.20 a share held; factor C / (C + V), C 63.20. NSE's daily file proves the pair: the new share's first previous close is this share's last before the ex-date. https://www.bseindia.com/markets/MarketInfo/DispNoticesNCirculars.aspx?noticeno=20140214-20 (S331)"
+  },
+  {
+   "symbol": "KEC",
+   "before": "2008-02-11",
+   "factor": 0.9917,
+   "evidence": "Demerger of the investment business to Octav Investments, 2 shares (Rs 10) for every 25 held, record date 18 Feb 2008; 3,014,869 Octav shares allotted on 28 Feb 2008, which is 2 for 25 on KEC's 37.69 million. The price rose 9.7% that day, so it is priced by the new share's first close: 81.55 on 8 Aug 2008 is Rs 6.52 a share held; factor C / (C + V), C 776.00. NSE's daily file proves the pair: the new share's first previous close is this share's last before the ex-date. https://www.sgssl.co.in/market/company-profile/Announcements/AnnouncementsDetails.aspx?date=08/06/2007&code=27273&num=27 (S331)"
   }
  ],
  "special_sessions": {

@@ -23,7 +23,7 @@ def acts(close, *rows):
 
 @pytest.mark.parametrize("text,kind", [
     ("Sheme Of Arrangement", "scheme"), ("Scheme Of Arrangement", "scheme"), ("Rhgt 35:100@Prem Rs.34.50", "rights"),
-    ("Rhts Eq 2:5", "rights"), ("Annual General Meeting", "other")])
+    ("Rhts Eq 2:5", "rights"), ("De-Merger", "demerger"), ("Sch Of Agmt- Bonus Deb1:1", "bonus_preference"), ("Annual General Meeting", "other")])
 def test_nses_misspellings_are_read(text, kind):
     assert classify_purpose(text)["kind"] == kind
 
@@ -91,3 +91,53 @@ def test_every_listed_fault_has_its_fix():
     fixed = {(r["symbol"], r["ex_date"]) for r in known} | {("TATAMOTORS" if c["symbol"] == "TMPV" else c["symbol"], c["before"]) for c in notes}
     by_rule = {("THOMASCOOK", "2008-12-19"), ("SIYSIL", "2026-08-21")}
     assert faults - fixed == by_rule
+
+
+def _rows(symbol, days, closes, first_prev=float("nan")):
+    return pd.DataFrame({"date": days, "series": "EQ", "symbol": symbol, "close": closes,
+                         "prev_close": [first_prev, *closes[:-1]]})
+
+
+def test_a_demerger_the_price_did_not_show_is_named():
+    """NSE gives a demerged company its parent's last close as its first previous close (ZEEMEDIA 2017, WELCORP 2014)."""
+    from scripts.build_nse_long_prices import missed_demergers
+
+    days = pd.bdate_range("2024-01-01", periods=80)
+    parent = [100.0 + i / 10 for i in range(80)]
+    ex, listed = days[40], days[60]
+    prices = pd.concat([_rows("OLD", days, parent), _rows("NEW", days[60:], [20.0] * 20, first_prev=parent[39]),
+                        _rows("IPO", days[50:], [30.0] * 30, first_prev=55.55)])
+    actions = pd.DataFrame({"symbol": ["OLD"], "kind": ["scheme"], "ex_date": [ex]})
+    flat = pd.DataFrame({"OLD": 1.0}, index=days)
+    assert missed_demergers(prices, actions, flat) == [f"OLD {ex.date()}: NEW listed on {listed.date()}"]
+    taken = flat.copy()
+    taken.loc[taken.index < ex, "OLD"] = 0.9
+    assert missed_demergers(prices, actions, taken) == []
+
+
+def _payout_frames(screener_after):
+    days = pd.bdate_range("2026-08-24", periods=20)
+    nse = pd.DataFrame({"X": [80.0] * 10 + [80.0] * 10}, index=days)       # adjusted: no fall
+    nse.attrs["payouts"] = [("X", days[10], 0.8)]
+    return days, pd.DataFrame({"X": [100.0] * 10 + [screener_after] * 10}, index=days), nse
+
+
+def test_a_large_payout_comes_out_of_screeners_closes_once():
+    from src.loaders.price_source import take_out_payouts
+
+    days, scr, nse = _payout_frames(80.0)
+    out, report = take_out_payouts(scr, nse)
+    assert report["applied"] == [f"X {days[10].date()}"] and (out["X"] == 80.0).all()
+    assert scr["X"].iloc[0] == 100.0                                      # the caller's frame is not touched
+    again, report = take_out_payouts(out, nse)
+    assert again is out and report["already out"]                         # Screener (or a first pass) already did it
+    _, odd, nse = _payout_frames(90.0)
+    same, report = take_out_payouts(odd, nse)
+    assert same is odd and report["unclear"]                              # a step that is not the payout is left alone
+    assert take_out_payouts(scr, None)[0] is scr
+
+
+def test_the_ranking_leaves_payouts_in_until_the_owner_has_reviewed_it():
+    from src.core import config
+
+    assert config.RANKING_TAKES_OUT_PAYOUTS is False
