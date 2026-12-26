@@ -23,6 +23,8 @@ describe the rule; they do not pick one.
 
 **Stress test (S336, 26 Dec 2026):** [results](archive/S336_STRESS_RESULTS_2026-12-26.md). The live score beat 100 of 100 borrowed scores (1999-2009); missing a quarter of purchases moves the result by about 2 points; the best 20 shares carry about half of the lead; a fall of half within 10 years comes in 22% of shuffled histories, 32% if half the edge is real.
 
+**Monte Carlo and luck (S337, 26 Dec 2026):** [results](archive/S337_MONTE_CARLO_RESULTS_2026-12-26.md). 124 variants on 1999-2026, none passes (corrected p 0.54). Live rule 27.2% against 18.0% for random picks under the same filters. Closed: 5 and 10 stocks, 1-3 month scores, index filter (+4.7 before 2010, -2.8 since), stops, 12-month exit, half sold at double. Open, forward only: leaving out the most volatile fifth (+4.5, then 0.0).
+
 **Entry, exit and number of stocks (S333, 26 Dec 2026):** 400 random rule sets on both periods, by a plan fixed first: [result](archive/S333_STRATEGY_RESULTS_2026-12-26.md). **Keep "sell later" with 20 stocks.** On corrected prices it leads today's rules by 2.6 points a year before 2010
 (85% of histories with stopped shares at their full last price, 74% at a loss; 90% was the mark, so still not proven) and 3.8 after. The new book (above the 200-day average, 30 stocks) missed the mark: +1.2, +0.5, and -1.2 in the 750. A market filter gave +5.3 before 2010 and -3.2 after. **Rule sets that won in one period lost in the other (-0.53): closed.**
 
