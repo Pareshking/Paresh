@@ -125,13 +125,19 @@ def yearly(src: Path, today, pages: dict[str, str], reports: pd.DataFrame) -> pd
         for line in f.read_text().splitlines() if f.exists() else ():
             x = json.loads(line)
             t = pages.get(x["i"]) if name == "rd" else today(x["c"])
+            year: dict = {}
             for a, b, kind, _, _, n, face, paid in x["rows"] if t else ():
                 n, face, paid = _num(n), _num(face), _num(paid)
                 if "pref" in kind.lower() or n < 1000 or not face or abs(n * face / 1e7 - paid) > max(.02 * paid, .011):
                     continue
                 # "1994 - 1999" is five years with one count; "2003 - 2003" a year that ends in December
                 for y in range(int(a) + 1, int(b) + 1) if int(a) < int(b) else (int(b),):
-                    rows.append((t, pd.Timestamp(y, 3, 31) if int(a) < int(b) else pd.Timestamp(y, 12, 31), n, source))
+                    day = pd.Timestamp(y, 3, 31) if int(a) < int(b) else pd.Timestamp(y, 12, 31)
+                    # two rows for a year: the smaller is a second class, at times preference shares named
+                    # "Equity Share" (Piramal, 2004: 15,00,000 of Rs 100)
+                    if paid > year.get(day, (0, 0))[1]:
+                        year[day] = (n, paid)
+            rows += [(t, day, n, source) for day, (n, _) in year.items()]
     rows += [(r.ticker, r.date, r.shares, "annual_report") for r in reports.itertuples()]
     return pd.DataFrame(rows, columns=["ticker", "date", "shares", "source"]).drop_duplicates()
 
