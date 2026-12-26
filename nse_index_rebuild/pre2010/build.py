@@ -2,8 +2,9 @@
 
     python nse_index_rebuild/pre2010/build.py            # check, print the counts by year
     python nse_index_rebuild/pre2010/build.py 2003-06-30 # the members that day, with the tickers NSE used
+    python nse_index_rebuild/pre2010/build.py --read-workbook  # write changes.csv from the workbook again (needs xlrd)
 
-Source: NSE's own table of every inclusion and exclusion (reference/IndexInclExcl.xls). Its Nifty 500 sheet opens with the
+Source: NSE's own table of every inclusion and exclusion (reference/IndexInclExcl.xls), kept here as changes.csv. Its Nifty 500 sheet opens with the
 founding list of 1 Aug 1998, so the walk goes forward from a real start, not backwards from today's list. names.csv maps each
 company name to the tickers it traded under in NSE's daily files; an empty one never traded while it was a member.
 
@@ -19,6 +20,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 WORKBOOK = HERE.parent / "reference" / "IndexInclExcl.xls"
+CHANGES = HERE / "changes.csv"
 NAMES = HERE / "names.csv"
 HISTORY = HERE.parents[1] / "data" / "membership_history.json"
 START, END = "1998-08-01", "2010-01-01"
@@ -29,11 +31,11 @@ def _clean(name: object) -> str:
     return str(name).replace("\xa0", " ").strip()
 
 
-def events(path: Path = WORKBOOK) -> list[tuple[str, str, str]]:
+def workbook_events(path: Path = WORKBOOK) -> list[tuple[str, str, str]]:
     """(date, IN or OUT, company) before 2010, in date order. The sheet writes its dates day first."""
     import pandas as pd
 
-    sheet = pd.read_excel(path, sheet_name="Nifty 500", header=0)
+    sheet = pd.read_excel(path, engine="xlrd", sheet_name="Nifty 500", header=0)
     out = []
     for _, date, name, what in sheet.itertuples(index=False):
         day = dt.datetime.strptime(str(date).strip(), "%d-%m-%Y").date().isoformat() if isinstance(date, str) \
@@ -41,6 +43,11 @@ def events(path: Path = WORKBOOK) -> list[tuple[str, str, str]]:
         if day < END:
             out.append((day, "IN" if str(what).strip().startswith("Inclusion") else "OUT", _clean(name)))
     return sorted(out, key=lambda e: e[0])
+
+
+def events(path: Path = CHANGES) -> list[tuple[str, str, str]]:
+    with open(path, encoding="utf-8", newline="") as f:
+        return [(r["date"], r["action"], r["company"]) for r in csv.DictReader(f)]
 
 
 def timeline(rows: list[tuple[str, str, str]]) -> dict[str, frozenset[str]]:
@@ -81,6 +88,10 @@ def join_2010(lists: dict[str, frozenset[str]], table: dict[str, dict[str, str]]
 
 
 def main(argv: list[str]) -> int:
+    if argv == ["--read-workbook"]:
+        with open(CHANGES, "w", encoding="utf-8", newline="") as f:
+            csv.writer(f, lineterminator="\n").writerows([("date", "action", "company"), *workbook_events()])
+        return 0
     rows, table = events(), names()
     lists = timeline(rows)
     if argv:

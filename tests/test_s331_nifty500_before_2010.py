@@ -31,6 +31,11 @@ def test_it_starts_on_the_founding_list_and_joins_ours_in_2010(b, lists):
     assert b.join_2010(lists, b.names()) == (set(), set())
 
 
+def test_the_changes_are_the_workbooks(b):
+    pytest.importorskip("xlrd")  # not in CI's packages; run by hand after --read-workbook
+    assert b.events() == b.workbook_events()
+
+
 def test_companies_that_failed_are_in_the_lists_of_their_day(b, lists):
     assert "Modiluft Ltd." in b.members_on("1999-01-29", lists)
     assert "Modiluft Ltd." not in b.members_on("2001-01-31", lists)
