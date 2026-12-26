@@ -3,25 +3,26 @@ date,ticker,factor,action,source,note
 1997-08-07,INDRAYON,0.6667,bonus 1:2,Company history (Goodreturns),
 1997-08-20,INFOSYSTCH,0.5,bonus 1:1,Company history (Goodreturns),
 1997-09-03,CENTURYTEX,0.5,bonus 1:1,Business Standard 7 May 1997 (ex-date not stated),
-1997-09-04,PIRAMHELTH,0.6667,bonus 1:2,"No source found. Inferred: a fall this size cannot trade inside the daily limit of the time, the shares were not thin, and the new level held",inferred
+1997-09-04,PIRAMHELTH,0.6554,demerger of the pharma division: 3 Nicholas Piramal for 4 held,Company history (Goodreturns); no record date found,price of the day
 1997-09-10,MAHSCOOTER,0.5,bonus 1:1,Company history (Goodreturns),
 1997-09-18,BAJAJAUTO,0.6667,"bonus 1:2: 39,796,938 shares",Company history (Goodreturns); Bajaj Auto's own bonus list (1997),
 1997-09-18,TATAUNISYS,0.5,"bonus 1:1, ex 1997-09-22",Arihant action tables,
-1997-09-24,KERALACHEM,0.5,bonus 1:1,"No source found. Inferred: a fall this size cannot trade inside the daily limit of the time, the shares were not thin, and the new level held",inferred
+1997-09-24,KERALACHEM,0.5,bonus 1:1,"BSE annual report archive, March 1998: ""the 1:1 bonus issue in October 1997""",
 1997-10-01,TATAPRESS,0.6667,"bonus 1:2, ex 1997-09-29",Arihant action tables,
 1997-10-01,ZANDUPHARM,0.8333,"bonus 1:5, ex 1997-09-29",Arihant action tables,
 1997-10-15,LAXMIMACH,0.5,"bonus 1:1, ex 1997-10-20",Arihant action tables,
 1997-10-22,WIPRO,0.3333,"bonus 2:1, ex 20 Oct 1997",ipoguru; Company history (Goodreturns),
 1997-10-27,CENTENKA,0.1,split Rs 100 to 10,"digrin.com split table (27 Oct 1997); Business Standard, 7 May 1997, on the board proposal",
-1997-10-29,SATNAMOVER,0.7143,bonus 2:5,"Company history (Goodreturns) names bonus shares, not the ratio; ratio inferred from the price",inferred
+1997-10-29,SATNAMOVER,0.7143,bonus 2:5,"Arihant bonus table: 2:5, record 24 Nov 1997",
 1997-11-05,RELIANCE,0.5,bonus 1:1,Company history (Goodreturns),
 1997-11-19,P&G,0.6667,"bonus 1:2, ex 1997-11-17",Arihant action tables,
 1997-11-26,MOTHERSUMI,0.6667,"bonus 1:2, ex 1 Dec 1997",stockpricearchive.com bonus table; the price fell on 26 Nov,
-1997-12-03,CENTURYTEX,0.1,split Rs 100 to 10,"No source found. Inferred: a fall this size cannot trade inside the daily limit of the time, the shares were not thin, and the new level held",inferred
+1997-12-03,CENTURYTEX,0.1,split Rs 100 to 10,"BSE annual report archive, March 1998: ""sub-divided from Rs. 100/- to Rs. 10/-""",
+1997-12-24,HINDSYNTEX,0.5,bonus 1:1,"BSE annual report archive, March 1998: ""Bonus Shares in 1:1 ratio"", record 16 Jan 1998; ex-date from the price",
 1998-03-11,CHLORIDIND,0.9382,"rights 1:4 at Rs 100, ex 1998-03-09",trendlyne action tables,
-1998-06-03,LAKME,0.6667,bonus 1:2,"No source found. Inferred: a fall this size cannot trade inside the daily limit of the time, the shares were not thin, and the new level held",inferred
+1998-06-03,LAKME,0.6569,special interim dividend of Rs 60,"BSE annual report archive, March 1998: ""an Interim Dividend @ 600% (Rs.60/- per share)""",
 1998-06-03,PAREKHPLAT,0.5,"bonus 1:1, ex 1998-06-01",Arihant action tables,
-1998-06-10,APTECH,0.5,bonus 1:1,"No source found. Inferred: a fall this size cannot trade inside the daily limit of the time, the shares were not thin, and the new level held",inferred
+1998-06-10,APTECH,0.5,bonus 1:1,"Business Standard, 11 Feb 1998: ""the 1:1 bonus""; ex-date from the price",
 1998-06-10,SMITHKLPHA,0.5,"bonus 1:1, ex 1998-06-08",Arihant action tables,
 1998-06-17,MAX,0.5,bonus 1:1,"No source found. Inferred: a fall this size cannot trade inside the daily limit of the time, the shares were not thin, and the new level held",inferred
 1998-06-24,VLSFINANCE,0.5,"bonus 1:1, ex 1998-06-22",Arihant action tables,
@@ -38,7 +39,7 @@ date,ticker,factor,action,source,note
 1998-10-22,ELGITYRE,0.6667,"bonus 1:2, ex 1998-10-26",Arihant action table (Elgi Rubber),
 1998-10-27,INDIACEM,0.8634,"rights 1:1 at Rs 25, ex 1998-10-26",trendlyne action tables,
 1998-11-18,RANBAXY,0.5,"bonus 1:1, ex 1998-12-01",Arihant action tables,
-1998-12-09,SB&TINTL,0.5,bonus 1:1,"No source found. Inferred: a fall this size cannot trade inside the daily limit of the time, the shares were not thin, and the new level held",inferred
+1998-12-09,SB&TINTL,0.5,bonus 1:1,"Arihant bonus table: 1:1, record 6 Jan 1999 (one source)",
 1999-02-02,INDNIPPON,0.3846,"bonus 8:5, ex 2 Feb 1999",stockpricearchive.com bonus table,
 1999-02-10,INFOSYSTCH,0.5,bonus 1:1 ex 1999-02-08,ipoguru action table,
 1999-02-24,APPAPER,0.633,rights 1:1 at Rs 160 ex 1999-02-22,Trendlyne action table,
@@ -53,7 +54,7 @@ date,ticker,factor,action,source,note
 1999-08-04,FINCABLES,0.5,"bonus 1:1, ex 1999-08-11",Arihant action table (Finolex Cables Ltd),
 1999-08-04,ITIL,0.5,"bonus 1:1, ex 1999-08-09",Arihant action tables,
 1999-08-11,HDFC,0.1,split Rs 100 to 10,HDFC's listing page: 6 Aug 1999,
-1999-08-11,PENTSFWARE,0.5,bonus 1:1,"No source found. Inferred: a fall this size cannot trade inside the daily limit of the time, the shares were not thin, and the new level held",inferred
+1999-08-11,PENTSFWARE,0.5,bonus 1:1,"BSE annual report archive, March 2000: one bonus share for every share held on 1 Sep 1999",
 1999-08-11,SATYAMCOMP,0.5,"bonus 1:1, ex 1999-08-17",Arihant action table (Satyam Computer),
 1999-08-18,ARCHIES,0.5,bonus 1:1,Company history (Goodreturns): announced in 1999,
 1999-08-19,SIEMENS,0.9193,"rights 1:4 at Rs 200, ex 1999-08-18",trendlyne action tables,
@@ -61,7 +62,7 @@ date,ticker,factor,action,source,note
 1999-09-08,TATAUNISYS,0.6667,"bonus 1:2, ex 1999-09-14",Arihant action table (Tata Infotech),
 1999-09-15,CLARIANT,0.6667,"bonus 1:2, ex 1999-09-20",Arihant action table (Clariant (India)),
 1999-09-15,IOC,0.5,"bonus 1:1, ex 1999-09-27",ipoguru action tables,
-1999-09-22,ALEMBICLTD,0.1,split Rs 100 to 10 with the new name; not dealt in for 57 days before,"Ratio inferred: the share was at Rs 2,750 before and had a face value of Rs 10 later (split Rs 10 to 2 in 2006)",inferred
+1999-09-22,ALEMBICLTD,0.1,split Rs 100 to 10 with the new name; not dealt in for 57 days before,"BSE annual report archive, March 1998: Rs.100/- to Rs.10/- with the change of name",
 1999-09-22,BRITANNIA,0.667,bonus 1:2 ex 1999-09-27,ipoguru and Arihant action tables,
 1999-09-22,WIPRO,0.2,split 10:2 ex 1999-09-27,ipoguru action table,
 1999-10-13,HINDPETRO,0.6667,"bonus 1:2, ex 1999-10-13",Arihant action table (Hindustan Petroleum Corporation Ltd),
@@ -151,6 +152,7 @@ date,ticker,factor,action,source,note
 2002-05-03,BILT,0.9342,"rights 8:10 at Rs 38, ex 2002-05-06",trendlyne action tables,
 2002-05-15,FDC,0.1,split 10:1 ex 2002-05-14,Trendlyne action table,
 2002-07-15,GESHIPPING,0.8947,"final dividend Rs 4, ex 2002-07-15",Trendlyne dividend table,
+2002-07-17,CIPL,2.0,"capital reduction and consolidation: 1 new share for 2 old, on the first day back as Central India Polyesters","Business Standard 2001-10-17 (terms) and 2002-03-12 (High Court approval), read as search-result text; NSDL list of April 2002 (new name)",
 2002-08-06,DEEPAKFERT,0.8915,"final dividend Rs 2, ex 2002-08-06",Trendlyne dividend table,
 2002-08-14,MARICOIND,0.5,bonus 1:1 ex 2002-08-14,ipoguru action table,
 2002-08-21,INFOTECENT,0.5,bonus 1:1 ex 2002-08-21,Trendlyne action table,
@@ -244,6 +246,7 @@ date,ticker,factor,action,source,note
 2004-11-01,EICHER,0.5306,"automobile business to Eicher Motors, two of its shares for five; suspended from 30 Aug 2004",NSE press release 29 Oct 2004; NSE index release 26 Aug 2004,price of the day
 2004-11-29,FEDERALBNK,0.333,bonus 2:1 ex 2004-11-29,ipoguru and Arihant action tables,
 2004-12-27,NICOLASPIR,0.2,split 10:2 ex 2004-12-27,Trendlyne and Arihant action tables,
+2004-12-29,MORAREALTY,0.6413,demerger of Morarjee Textiles,"BSE annual report archive, March 2005: ""free distribution of MTL Shares to the Shareholders""; ratio not found",price of the day
 2005-01-05,BALAJITELE,0.8678,"interim dividend Rs 16, ex 2005-01-05",Trendlyne dividend table,
 2005-01-05,HINDSANIT,0.6,bonus 2:3 ex 2005-01-05,Trendlyne action table,
 2005-01-13,KTKBANK,0.404,rights 2:1 at Rs 20 ex 2005-01-13,Trendlyne action table,
@@ -271,6 +274,7 @@ date,ticker,factor,action,source,note
 2005-04-29,LAKSHVILAS,0.734,rights 7:10 at Rs 55 ex 2005-04-29,Trendlyne action table,
 2005-04-29,OUDHSUG,0.7403,rights 3:4 at Rs 50,"Business Standard 28 Jan 2005 (terms); SEBI, final letter of offer 12 May 2005",
 2005-05-04,ABANLOYD,0.2,split 10:2 ex 2005-05-04,ipoguru and Arihant action tables,
+2005-05-24,WELGUJ,1.4286,capital reduction and consolidation: 7 shares of Rs 5 for 10 of Rs 10,"BSE annual report archive, March 2005; NSE press release of 20 May 2005",
 2005-05-27,EIDPARRY,0.2,split 10:2 ex 2005-05-27,Trendlyne and Arihant action tables,
 2005-06-20,GUJAMBCEM,0.133,bonus 1:2 ex 2005-06-20; split 10:2 ex 2005-06-20,ipoguru and Arihant action tables,
 2005-06-22,APPAPER,0.8845,"rights 1:1 at Rs 95, ex 2005-06-22",trendlyne action tables,
@@ -476,8 +480,9 @@ date,ticker,factor,action,source,note
 2008-02-01,ORIENTPPR,0.1,split Rs 10 to 1,the site's audited long file; Arihant; NSE; trendlyne action tables,
 2008-02-08,GVKPIL,0.1,split Rs 10 to 1,the site's audited long file; NSE; trendlyne action tables,
 2008-02-13,PHOENIXLTD,0.2,split Rs 10 to 2,the site's audited long file; NSE; trendlyne action tables,
+2008-02-15,NICOLASPIR,0.8839,"demerger: 1 new : 10 held, PIRLIFE",https://www.oneindia.com/2008/01/22/nicholas-piramal-demerges-its-research-unit-1201004072.html,
 2008-02-21,GBN,0.2,split Rs 10 to 2,the site's audited long file; NSE; trendlyne action tables,
-2008-02-22,INDHOTEL,0.927,rights 1:5 at Rs 70,NSE and Trendlyne action tables,
+2008-02-21,INDHOTEL,0.9214,rights 1:5 at Rs 70,"NSE's list of corporate actions, ex-date",
 2008-02-29,SIEMENS,0.5,bonus 1:1,the site's audited long file; Arihant; NSE; trendlyne action tables,
 2008-03-12,GODREJCP,0.9862,rights 1:7 at Rs 123,the site's audited long file; NSE; trendlyne action tables,
 2008-03-19,STCINDIA,0.5,bonus 1:1,the site's audited long file; Arihant; NSE; trendlyne action tables,
@@ -486,6 +491,7 @@ date,ticker,factor,action,source,note
 2008-04-10,RENUKA,0.1,split Rs 10 to 1,the site's audited long file; NSE; trendlyne action tables,
 2008-04-16,CONCOR,0.5,bonus 1:1,the site's audited long file; NSE; trendlyne action tables,
 2008-04-24,CENTURYPLY,0.1,split Rs 10 to 1,the site's audited long file; NSE; trendlyne action tables,
+2008-04-24,SKUMARSYNF,0.9794,"demerger: 1 new : 5 held, BRANDHOUSE",https://www.oneindia.com/2008/03/24/sknl-sets-may-2-as-record-date-for-demerged-retail-biz-1206367386.html,
 2008-05-21,LGBROS,0.7966,scheme of arrangement,NSE's corporate-action list,price of the day
 2008-05-21,NMDC,0.3333,bonus 2:1,the site's audited long file; NSE; trendlyne action tables,
 2008-05-26,BAJAJ-AUTO,0.2879,demerger of Bajaj Holdings into three companies; the new Bajaj Auto starts trading,"NSE's corporate-action list (Bajaj Holdings, ex 14 Mar 2008)",price of the day
@@ -516,7 +522,8 @@ date,ticker,factor,action,source,note
 2008-11-05,MACMILLAN,0.571,taken out in the site's long file,the site's audited long file,
 2008-11-25,REIAGROLTD,0.5060,demerger of REI Six Ten Retail; not dealt in for 67 days before,"REI Agro notice to the London exchange, Jan 2008 (scheme); REI Six Ten Retail first traded 27 Apr 2009",price of the day
 2008-12-03,KOTHARIPRO,0.7322,scheme of arrangement,NSE's corporate-action list,price of the day
-2008-12-23,THOMASCOOK,0.9336,rights 35:100 at Rs 35,Trendlyne action table,
+2008-12-19,THOMASCOOK,0.9274,rights 35:100 at Rs 35.50,"NSE's list of corporate actions, ex-date",
+2008-12-29,CADILAHC,0.9474,"demerger: 4 new : 15 held, ZYDUSWELL",https://www.domain-b.com/companies/companies_c/Cadila_Healthcare/20080705_cadila_healthcare.html,
 2009-02-05,REIAGROLTD,0.1,split Rs 10 to 1,the site's audited long file; NSE action tables,
 2009-03-18,ALOKTEXT,0.9074,rights 83:40 at Rs 11,the site's audited long file; NSE action tables,
 2009-03-23,PDUMJEPULP,0.2,split Rs 10 to 2,NSE's corporate-action list; Arihant action table,
@@ -525,6 +532,7 @@ date,ticker,factor,action,source,note
 2009-05-14,SUNDRMBRAK,0.98,rights 9:20 at Rs 122,NSE's corporate-action list,
 2009-06-16,TCS,0.5,bonus 1:1,the site's audited long file; Arihant; NSE action tables,
 2009-06-18,D-LINK,0.7445,taken out in the site's long file,the site's audited long file,
+2009-06-19,WELSPUNIND,0.9316,"demerger: 10 WGBL + 5 WINV : 100 held, WELGLOB + WELINV",https://www.oneindia.com/2008/09/16/welspun-group-announced-demerger-of-divisions-1221552418.html,
 2009-07-24,BHARTIARTL,0.5,taken out in the site's long file,the site's audited long file,
 2009-07-30,DIVISLAB,0.5,bonus 1:1,the site's audited long file; NSE action tables,
 2009-09-08,NAVNETPUBL,0.4,bonus 3:2,the site's audited long file; Arihant; NSE action tables,
