@@ -95,9 +95,9 @@ SCHEME_FLOOR = 0.05
 SCHEME_CAP = 0.85
 SMALL_FACTOR, SMALL_DAYS = 0.7, 45
 # After a demerger the old share can sit at its daily price limit for days (GFLLIMITED 2019: 13 sessions, 95.95 to 42.05). Those
-# moves can be taken out as the ex-date's fall is (S331). Off: against what the holder really had, old and new share together, it is
-# nearer in 11 of 13 runs down but 3 of 10 runs up (nse_index_rebuild/locked_demergers.csv), and the user has not chosen.
-LOCK_SIDES: tuple[int, ...] = ()   # -1 runs down, 1 runs up
+# moves are taken out as the ex-date's fall is, runs down only (S331; user, 26 Dec 2026: "Yes"). Against what the holder really had, old and new share together, it is
+# nearer in 11 of 13 runs down but 3 of 10 runs up (nse_index_rebuild/locked_demergers.csv).
+LOCK_SIDES: tuple[int, ...] = (-1,)   # -1 runs down, 1 runs up
 LOCK_LIMITS = (0.05, 0.10, 0.20)
 LOCK_MIN_DAYS = 2             # one day at a limit is an ordinary move
 LOCK_TICK, LOCK_BAND = 0.06, 0.0015   # the limit price is rounded to a tick; the band is for dear shares

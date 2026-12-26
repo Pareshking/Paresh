@@ -32,13 +32,13 @@ Not live: it waits for the freeze to end. All 35 now land, and **14 more** found
 | "Sheme", "Rhgt", "De-Merger" are read; a bonus in debentures is no longer read as a share bonus (Britannia 2010) | `nse_bundle.py` |
 | 23 demergers NSE lists only as a "scheme" | `data/reference/known_demergers.csv` |
 | Bonus preference shares count as a payout at their face value (Siyaram Silk) | `nse_adjusted._preference_bonus` |
-| After a demerger, days locked at the exchange's limit can be taken out: **off**, see below | `nse_adjusted.locked_moves` |
+| After a demerger, days locked at the exchange's limit are taken out when the run is down | `nse_adjusted.locked_moves` |
 | 27 corrections with their sources (rights with no price in the list, DVR bonuses, demergers whose price did not fall) | `data/nse_prices/notes.json` |
 | **A guard**: each build names any demerger NSE's file proves and the file has not taken out. It names 24 in the published file and none in the corrected one | `build_nse_long_prices.missed_demergers` |
 
-**Two choices of method, for the user to confirm**
+**Two choices of method, both answered by the user, 26 Dec 2026** (1: "If no price fall, it's ok"; 2, falls only: "Yes")
 1. *Demergers whose price did not fall* (12 of the 14) are priced by the new share's first close, not the ex-date close the owner chose on 13 October: with a rise that day the old rule has nothing to take out (KEC rose 9.7%). It adds 1 to 14 points to one day's return.
-2. *Days locked at the exchange's limit after a demerger* (24 cases): count them as a return, as now, or take them out. **Off until the user answers** (`nse_adjusted.LOCK_SIDES`). Tested against what the holder really had, the old share plus the new one at its first close,
+2. *Days locked at the exchange's limit after a demerger* (24 cases): count them as a return, as now, or take them out. **Decided: taken out when the run is down, left in when it is up** (`nse_adjusted.LOCK_SIDES`). Tested against what the holder really had, the old share plus the new one at its first close,
 from the last close before the ex-date ([each case](../../nse_index_rebuild/locked_demergers.csv); 23 could be valued):
 
 | Run after the ex-date | Taking it out is nearer the truth | Average error, taken out / left in |
@@ -46,7 +46,7 @@ from the last close before the ex-date ([each case](../../nse_index_rebuild/lock
 | Down (13) | 11: only GFL 2019 and 2021 go the other way | -1% / -25% |
 | Up (10) | **3**: Tata Communications 2019, Suven 2020, Raymond 2025 | -15% / +10% |
 
-Suggested: down only. It changes 137 stock-days and no strategy figure by more than 0.1. An earlier version of this page took both out and gave Edelweiss as the reason ("about +14%"): wrong, its holder had +22%, and leaving the run in is the nearer of the two.
+It changes 137 stock-days and no strategy figure by more than 0.1. An earlier version of this page took both out and gave Edelweiss as the reason ("about +14%"): wrong, its holder had +22%, and leaving the run in is the nearer of the two.
 Every one of the 23 ratios has its source in the case file, read as search text, not on the page. Weaker than the rest: Mandhana and Anant Raj (the scheme's announcement, not the allotment) and Nuvama (from the number of shares issued, about 1 for 90). The one case left out, Alembic of August 2019, has no new listing to value.
 
 **The Saturday build's limits.** Agreement with eod2 within 2% falls from 87.8% to 86.9% of days. The cause is the 49 corrections, not the locked days (the figure is the same with them in or out): those sources miss the same actions, so their level before each one now differs from ours.

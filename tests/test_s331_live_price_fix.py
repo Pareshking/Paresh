@@ -33,13 +33,13 @@ def test_a_misspelt_rights_issue_keeps_its_terms():
     assert (r["ratio_new"], r["ratio_held"], r["amount"]) == (35, 100, 34.5)
 
 
-def test_days_locked_at_the_limit_after_a_demerger_can_be_taken_out(monkeypatch):
+def test_days_locked_at_the_limit_after_a_demerger_are_taken_out_when_it_falls():
     # GFLLIMITED 2019 in short: the fall, three days at the lower limit, then free trading
     close = frame([880, 880, 96, 91.2, 86.65, 82.3, 84])
-    assert na.LOCK_SIDES == ()                          # off until the user has chosen
-    f, _ = na.action_factors(close, acts(close, (2, "Demerger")))
-    assert na.adjust(close, f)["AAA"].iloc[3] / na.adjust(close, f)["AAA"].iloc[2] == pytest.approx(91.2 / 96)
-    monkeypatch.setattr(na, "LOCK_SIDES", (-1,))
+    assert na.LOCK_SIDES == (-1,)                       # user, 26 Dec 2026: falls only
+    up = frame([300, 300, 100, 105, 110.25, 111])
+    f, _ = na.action_factors(up, acts(up, (2, "Demerger")))
+    assert na.adjust(up, f)["AAA"].iloc[4] / na.adjust(up, f)["AAA"].iloc[2] == pytest.approx(1.1025)
     f, v = na.action_factors(close, acts(close, (2, "Demerger")))
     adj = na.adjust(close, f)["AAA"]
     assert v["verdict"].tolist() == ["demerger"]
