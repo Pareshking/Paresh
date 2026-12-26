@@ -86,6 +86,18 @@ def filed(src: Path) -> tuple[list[tuple], pd.DataFrame]:
     return out, m
 
 
+def share_factor(label: str) -> float | None:
+    """Old shares per new one, from an action's label; None when it does not multiply the shares."""
+    s, k = str(label), 1.0
+    bonus = re.search(r"bon\w*[^0-9:]{0,14}(\d+)\s*:\s*(\d+)", s, re.I)
+    if bonus and not re.search("deb|pref", s, re.I):
+        k *= int(bonus[2]) / (int(bonus[1]) + int(bonus[2]))
+    split = re.search(r"\b(?:spl\w*|fv|sp|sub-?div\w*)\b[^0-9%]{0,25}(\d+)(?!\d)\s*(?:/-)?\s*:?\s*(?:to)?\s*(?:r[se])?\.?\s*(\d+)", s, re.I)
+    if split and int(split[2]) and int(split[1]) > int(split[2]) and not re.search(r"spl\w*\.?\s*[&]?\s*(?:int|fin|div)", s, re.I):
+        k *= int(split[2]) / int(split[1])
+    return k if k != 1 else None
+
+
 def actions(folder: Path, today) -> pd.DataFrame:
     a = pd.concat([api_actions(json.loads(f.read_text())) for f in sorted(folder.glob("y*.json"))])
     a = a[a.kind.isin(["split", "bonus", "consolidation"]) & a.price_factor.notna()]
@@ -100,14 +112,21 @@ def actions(folder: Path, today) -> pd.DataFrame:
             extra.append({"ticker": t, "ex_date": d, "kind": "note", "price_factor": c["factor"]})
             near.setdefault(t, []).append(d)
     # Before 2008: the splits and bonuses of the 1998-2009 rebuild (share actions only; a dividend, a
-    # rights issue or a demerger moves the price without multiplying the shares).
+    # rights issue or a demerger moves the price without multiplying the shares), then NSE's own list of
+    # 1995 to 2007 for every other share, whose labels are shortened ("Fv Spl-Rs10tors2/Bon-12:1").
     old = pd.read_csv(ROOT / "nse_index_rebuild/pre2010/actions.csv", parse_dates=["date"])
-    old = old[old.action.str.contains(r"split|bonus|sub-?division|consolidat", case=False, na=False)
-              & ~old.action.str.contains(r"rights|demerg|dividend|debenture|preference", case=False, na=False)]
-    for r in old.itertuples():
+    pure = old.action.str.contains(r"split|bonus|sub-?division|consolidat", case=False, na=False) \
+        & ~old.action.str.contains(r"rights|demerg|dividend|debenture|preference", case=False, na=False)
+    said = pd.to_numeric(old.action.map(share_factor))      # exact, where the list rounds (0.3333)
+    old["k"] = old.factor.where(pure & ~((said / old.factor - 1).abs() < .005), said)
+    nse = pd.read_csv(ROOT / "nse_index_rebuild/pre2010/nse_actions_1995_2007.csv", parse_dates=["ex_date"])
+    early = pd.concat([old[["ticker", "date", "k"]],
+                       nse.assign(k=nse.subject.map(share_factor), ticker=nse.symbol, date=nse.ex_date)[["ticker", "date", "k"]]])
+    for r in early.dropna(subset=["k"]).itertuples():
         t = today(r.ticker)
         if not any(abs((r.date - x).days) <= 15 for x in near.get(t, [])):
-            extra.append({"ticker": t, "ex_date": r.date, "kind": "early", "price_factor": r.factor})
+            extra.append({"ticker": t, "ex_date": r.date, "kind": "early", "price_factor": r.k})
+            near.setdefault(t, []).append(r.date)
     a = pd.concat([a, pd.DataFrame(extra)])[["ticker", "ex_date", "kind", "price_factor"]]
     return a.sort_values("ex_date").drop_duplicates(["ticker", "ex_date", "kind", "price_factor"])
 

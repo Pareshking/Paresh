@@ -1,0 +1,60 @@
+# Share counts and market caps since 1998 (S335)
+
+A market cap on a day is that day's **actual** close times the shares in issue that day. The adjusted
+price history is not used and not changed: it is divided by later splits.
+
+| File | What it is |
+|---|---|
+| `counts.csv` | One row per change: ticker (today's), `from`, `shares`, `not_before` (the last day the old count was still seen), `source` |
+| `company_documents.csv` | Counts read by eye from SEBI offer documents (each with its link) and annual reports |
+| `promoters.csv` | The promoters' share of each company, by filing at NSE, from December 2015: a row when it changed |
+| `market_cap.py` | `shares_on` and `market_caps`: the count on a day, empty where it is not known |
+| `fetch.py`, `readings.py`, `build.py` | Download, read, build. `build.py` states each source and rule |
+
+`counts.csv` says where each count was read (`source`; the names are in `build.SOURCES`). NSE's own files and
+company filings come first, then SEBI documents, then two yearly tables, then annual reports.
+
+## Checks (26 December 2026)
+
+**Against NSE's stated total.** NSE's yearly reviews give the value of the whole market at each month end. The
+sum of ours is below it in all 63 months compared (April 2001 to March 2004, April 2006 to June 2008), as it must
+be while companies are missing: about 80% of it in 2001 and 2002, 94% in 2003
+and 2004, 85% to 91% in 2006 and 2007 and 95% in 2008.
+
+**One source against another, the second left out of the count.**
+
+| Yearly table against | Companies | Within 1% | This count or the next within 1% |
+|---|---|---|---|
+| Company filings, June 2015 | 1,040 | 95.4% | 97.5% |
+| Company filings, December 2011 | 459 | 89.8% | 98.0% |
+| NSE's index file, 5 January 2010 | 398 | 82.7% | 93.7% |
+| NSE's yearly reviews, 1998 to 2004 | 108 readings | 75.0% | 90.7% |
+
+So before 2010 the count is right and its date is the weak part: a yearly table says in which year a count
+changed, not on which day. `market_cap.py` leaves a gap empty when the two counts differ by over a fifth.
+
+**Splits and bonuses.** Share counts confirm every one since 2010 that has two later counts, but four, each explained: DVL (a
+bonus of DTIL's, F89), GUJNRECOKE and GATECH (bonus in a second class of share) and BEPL (its table already
+carried the new count).
+
+## How much is covered
+
+Members of the Nifty 500 with a price that month end, and how many have a count (and one whose date is sure):
+
+| Month end | Members | Count | Sure |
+|---|---|---|---|
+| Dec 1998 | 469 | 328 | 310 |
+| Dec 2000 | 465 | 358 | 329 |
+| Dec 2002 | 483 | 426 | 400 |
+| Dec 2004 | 468 | 426 | 398 |
+| Dec 2006 | 470 | 425 | 380 |
+| Dec 2008 | 470 | 455 | 444 |
+
+A backtest that filters on market cap before 2008 leaves out members only because their count is missing, and those are
+mostly companies that later merged or were delisted: a survivorship bias. Use it from 2008, or fill the gaps first.
+
+## Not checked, not held
+
+- Shares with differential voting rights and partly paid shares are not added to the ordinary count.
+- The yearly tables of companies outside the Nifty 500 before 2010 were checked by the totals only.
+- Free float is held only as the promoters' share (from December 2015); locked-in shares are not taken out.

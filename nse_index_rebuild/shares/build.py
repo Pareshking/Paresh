@@ -88,7 +88,7 @@ def series(obs: pd.DataFrame, acts: pd.DataFrame | None, unmade: list | None = N
     while i < len(seen):
         base = seen[i - 1]
         j = i
-        while j < len(seen) and j - i < 5 and seen[j][2] in YEARLY and seen[j][1] / (base[1] * carried(base[0], seen[j][0])) < .5:
+        while j < len(seen) and j - i < 5 and seen[j][1] / (base[1] * carried(base[0], seen[j][0])) < (.5 if seen[j][2] in YEARLY else .02):
             j += 1
         back = seen[j][1] / (base[1] * carried(base[0], seen[j][0])) if j < len(seen) else 0
         low = max((seen[k][1] / (base[1] * carried(base[0], seen[k][0])) for k in range(i, j)), default=1)
@@ -123,6 +123,8 @@ def series(obs: pd.DataFrame, acts: pd.DataFrame | None, unmade: list | None = N
                     out += [{"from": d, "shares": round(m), "not_before": d, "source": "split_or_bonus"} for d, m in hit]
                     if hit:
                         prev = (max(day, hit[-1][0]), n)
+                    elif not [d for d, _ in ex if prev[0] < d <= day]:
+                        prev = (day, prev[1])     # still the same count: seen again on this day
                     continue
             old = prev[1]
             for _d, f in reversed([x for x in ex if x[0] <= day and (day - x[0]).days <= 550]):
@@ -175,6 +177,7 @@ def main(obs_f: str, acts_f: str, gr_f: str, out: str) -> None:
     c = pd.DataFrame(rows)[["ticker", "from", "shares", "not_before", "source"]]
     for k in ("from", "not_before"):
         c[k] = pd.to_datetime(c[k]).dt.strftime("%Y-%m-%d")
+    c = c.drop_duplicates(["ticker", "from"], keep="last")      # a split and a bonus on one day: the count after both
     Path(out).mkdir(parents=True, exist_ok=True)
     c.to_csv(Path(out) / "counts.csv", index=False)
     wide = (pd.to_datetime(c["from"]) - pd.to_datetime(c.not_before)).dt.days
