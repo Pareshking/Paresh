@@ -15,7 +15,8 @@ User, 26 Dec 2026: "Still we need to fix 1998 till yesterday data correctly". No
 2. NSE's spelling: "Sheme", "Rhgt", "Rhts", "Rights Issue 5:6" with no price.
 3. Tata Motors' rights of 2008 are not in NSE's list at all.
 
-F31 (3 Oct) cleared these because Yahoo, eod2, MarketLens and source B agree with us. They leave out the same actions, so that was no evidence. Screener, which had them right, was the odd one out.
+F31 (3 Oct) cleared these because Yahoo, eod2, MarketLens and source B agree with us. They leave out the same actions, so that was no evidence. Screener, which has the older ones right, was the odd one out; it too
+leaves out Siyaram Silk's of 21 Aug 2026 (stored closes 647.55 and 606.35, unadjusted).
 
 **A test that does not look at the fall:** when a demerged company first trades, NSE's daily file gives the parent's last close before the ex-date as its previous close. It proves 21 of the 24 demergers and found two no list had shown us
 (Balkrishna Industries 2015, Gayatri Projects 2018). It does not work before 2008.
@@ -23,6 +24,9 @@ F31 (3 Oct) cleared these because Yahoo, eod2, MarketLens and source B agree wit
 **What it changes** (Nifty 500, 2010 to 1 Dec 2026, after costs and tax, five review days averaged): today's rules 16.34 to 16.40% a year, sell later 20.22 to 20.16, best mix 23.27 to 23.31. The order is the same.
 
 **Proposed fix:** price a scheme as a demerger when NSE's file names the new share that way, whatever the size of the fall; read the misspelt texts; the rest as `notes.json` corrections with their sources.
+
+**For the user to decide:** Siyaram Silk (x0.8919, a bonus in preference shares) is the only one of the 35 inside the last 12 months. `notes.json` corrects the long file only; the ranking reads Screener's closes, so whether it should be adjusted
+there as well is a rule question. On 26 Dec it is not held, and is under its 50-day and 200-day averages either way (read by the Code audit session).
 
 **Not checked:** the 2008-2009 demergers' values beyond the fall of the day; Greenply 2019 and Suven 2020, whose prices ran to the daily limit for days after the split, so the fall of one day misprices them; Arvind Fashions 2020,
 whose rights terms changed after the ex-date; Kesoram 2025, also at the limit for days (its two rows are applied once, rightly); most web quotes were read as search text, not on the page.
