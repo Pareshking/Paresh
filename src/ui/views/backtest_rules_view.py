@@ -445,18 +445,19 @@ def compare(s: dict, stock_cap: float, sector_cap: float, mine: dict, bm: str) -
                         key="bt_compare")
     if book is None:
         return
-    bounds = bv._history_bounds()
-    h = bv._history_inputs(None, s["history"], bounds) if bounds else None
-    if h is None:
-        return
-    bench = bv.fetch_benchmark_history(period="max", symbol=bv.BENCHMARK_SYMBOL)
-    try:
-        res = bv._run(with_book(s, book), h, bench, stock_cap, sector_cap, extra=dict(book.extra))
-    except IndexListMissing as exc:         # the list its rule reads does not cover the window: said, not skipped
-        from src.core.logger import logger
-        logger.warning("Backtest: %s not compared (%s)", book.name, exc)
-        kit.note(f"{book.name} cannot be run on this window.", "The data one of its rules reads does not cover it.", kind="warning")
-        return
+    with bv.early_turn(s["history"]):
+        bounds = bv._history_bounds()
+        h = bv._history_inputs(None, s["history"], bounds) if bounds else None
+        if h is None:
+            return
+        bench = bv.fetch_benchmark_history(period="max", symbol=bv.BENCHMARK_SYMBOL)
+        try:
+            res = bv._run(with_book(s, book), h, bench, stock_cap, sector_cap, extra=dict(book.extra))
+        except IndexListMissing as exc:         # the list its rule reads does not cover the window: said, not skipped
+            from src.core.logger import logger
+            logger.warning("Backtest: %s not compared (%s)", book.name, exc)
+            kit.note(f"{book.name} cannot be run on this window.", "The data one of its rules reads does not cover it.", kind="warning")
+            return
     # The benchmark's own column is the page's side's; the other run brings its curve and its trades.
     pair = br.side_by_side(mine, br.pack(res, bench)) if res is not None else None
     if pair is None:

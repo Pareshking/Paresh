@@ -53,6 +53,7 @@ change, from a clone with that history; do not edit by hand. What each dataset m
 | `data/nse_tv_classification_changes.csv` | 1 | date, Symbol, old_sector, old_industry, new_sector, new_industry | `date` 2026-12-24 to 2026-12-24 | daily_sync (1 commits) |
 | `data/qualified_now.json` | 2 keys | as_of, nifty500 |  | nse_long_prices |
 | `data/record_books.json` | 5 keys | 1000, 750, combined, nano, shadow |  | monthly_track_record |
+| `data/reference/early_lists.json` | 3 keys | about, indices, sectors |  | pull requests only (`nse_index_rebuild/pre2010/publish_files.py lists`, S334) |
 | `data/reference/historical_industries.csv` | 217 | ISIN, NSE_SYMBOL, COMPANY_NAME, MACRO_SECTOR, SECTOR, INDUSTRY, BASIC_INDUSTRY, CONFIDENCE, SOURCE_URL, NOTES |  | not changed in 60 days (daily_sync stage all of `data/`) |
 | `data/reference/nse/CHANGES.json` | 3 keys | fetched_at_utc, new, touching_members |  | nse_reference_sync |
 | `data/reference/nse/MANIFEST.json` | 2 keys | fetched_at_utc, files |  | nse_reference_sync |
@@ -77,7 +78,6 @@ change, from a clone with that history; do not edit by hand. What each dataset m
 | `data/reference/nse_sector_index_map.csv` | 37 | sector, index_key, role, reason |  | pull requests only (1 in 60 days; kept by hand) |
 | `data/reference/screener_earnings.csv` | 768 | quarter, quarter_end, index, measure, value_pct, members, size, used, complete, scope, unclassified, as_of | `quarter_end` 2024-09-30 to 2026-09-30 | screener_earnings (3 commits); also 5 by pull request |
 | `data/reference/screener_quarters.csv` | 15,612 | symbol, quarter_end, basis, sales_label, sales, operating_profit, pbt, net_profit, other_income, tax_pct, eps, fetched | `quarter_end` 2023-09-30 to 2026-09-30 | screener_earnings (3 commits); also 2 by pull request |
-| `data/reference/known_demergers.csv` | 23 | symbol, ex_date, ratio, new_company, source | `ex_date` 2008-02-15 to 2018-04-05 | by hand (S331) |
 | `data/reference/tejhq_actions.csv` | 1,353 | symbol, isin, ex_date, kind, price_factor, purpose | `ex_date` 2010-01-04 to 2026-09-22 | not changed in 60 days (daily_sync stage all of `data/`) |
 | `data/reference/weekly_fill_extra.parquet` | 250 | BIRET, EMBASSY, JSLL, SGMART, SHILCTECH, TIMEX, PICCADIL | `index` 2024-10-01 to 2025-10-01 | not changed in 60 days (daily_sync stage all of `data/`) |
 | `data/reference/weekly_fill_nano.parquet` | 573 | wide: 815 columns (3MINDIA, 5PAISA, 63MOONS, ...) | `index` 2024-10-01 to 2026-12-11 | daily_sync (5 commits) |

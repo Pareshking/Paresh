@@ -62,8 +62,8 @@ def sales(closed_trades: pd.DataFrame | None, sale_rules: dict | None, close: pd
     px = close[names].ffill().to_numpy(dtype=float, copy=True)
     at = {s: i for i, s in enumerate(names)}
     for s in at.keys() & (stopped or {}).keys():
-        for began, again in stopped[s]:
-            i, j = close.index.searchsorted(began), len(px) if again is None else close.index.searchsorted(again)
+        for quiet_from, again in stopped[s]:
+            i, j = close.index.searchsorted(quiet_from), len(px) if again is None else close.index.searchsorted(again)
             if 0 < i < j:
                 px[i:j, at[s]] = px[i - 1, at[s]]
     level = bp.on_calendar(bench, close.index).to_numpy(dtype=float)

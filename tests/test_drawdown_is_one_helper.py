@@ -73,6 +73,10 @@ RUNNING_PEAKS_ALLOWED = {
         "listing state: rows since the first price (S215)",
     ("src/engine/reconcile.py", "reconcile", "ss_adj.reindex(index).notna().cummax"):
         "listing state: the sessions after SS's first close",
+    ("src/engine/early_history.py", "_silent", "np.maximum.accumulate"):
+        "listing state: the row of each share's last trade before 2010 (S334)",
+    ("src/engine/early_history.py", "period_rules", "np.maximum.accumulate"):
+        "listing state: the day each share's last long silence ended (S334)",
     # A peak used for something other than the depth below it.
     ("scripts/research/exit_diagnostics.py", "main", "np.maximum.accumulate"):
         "research (S243 D3): a holding's fall from its high since the fill, the trailing-stop trigger studied",

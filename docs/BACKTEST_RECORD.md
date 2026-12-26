@@ -16,6 +16,10 @@ Four of these books on September 1998 to December 2009, a history nobody had rea
 tell**, and only because it trades less (without costs it is behind). "Best mix" -0.2 against "sell later": **cannot tell**. Leaving out the Nifty 100 did not help (-0.8). Every book fell 64 to 70% (2000-2001 and 2008).
 From February 2000 none beat all members held equally. **This history is used up: do not search it.**
 
+**On the Backtest page since S334 (26 Dec 2026), from July 1999:** the live rule makes 27.2% a year to Nov 2026 against 13.2% for the Nifty 500, and falls 64.7% (Mar 2000 to Sep 2001). A stopped share sold at nothing instead of half: 26.4%. At its full price, with 30 bps
+throughout: 29.8%. On the Nifty 50 the same rule makes 13.2% against 11.9%. To Dec 2009: 32.0% against 31.4% in an independent account (`scripts/research/backtest_1998_2009.py`); with a floor of 10 millionths 35.0 against 32.3, a gap not explained. These figures
+describe the rule; they do not pick one.
+
 **Entry, exit and number of stocks (S333, 26 Dec 2026):** 400 random rule sets on both periods, by a plan fixed first: [result](archive/S333_STRATEGY_RESULTS_2026-12-26.md). **Keep "sell later" with 20 stocks.** On corrected prices it leads today's rules by 2.6 points a year before 2010
 (85% of histories with stopped shares at their full last price, 74% at a loss; 90% was the mark, so still not proven) and 3.8 after. The new book (above the 200-day average, 30 stocks) missed the mark: +1.2, +0.5, and -1.2 in the 750. A market filter gave +5.3 before 2010 and -3.2 after. **Rule sets that won in one period lost in the other (-0.53): closed.**
 

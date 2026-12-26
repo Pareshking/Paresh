@@ -119,7 +119,7 @@ but sell later is weaker: behind today in the first half (-1.8, corrected -0.3),
 ## Not checked
 
 - Dividends, which were larger then: left out on both sides, in favour of neither.
-- NSE's Nifty 500 index is not compared: no official levels before 2010 were at hand. The equal list stands in for it.
+- NSE's Nifty 500 index is not compared; the equal list stands in for it. (Corrected 26 Dec: levels from 7 Jun 1999 were at hand, in `data/benchmarks.csv`, from the Kaggle NSE dataset. The Backtest page compares with them, S334.)
 - The costs come from three published averages for liquid shares; a small account paid more.
 - What holders got in each of the 20 takeovers and mergers: the full last price is an approximation.
 - Whether a purchase at the close was possible that day, beyond the price-limit test.

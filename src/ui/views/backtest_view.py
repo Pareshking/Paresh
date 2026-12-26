@@ -19,6 +19,7 @@ from time import perf_counter as _perf
 import html
 import json
 import re
+from contextlib import contextmanager
 from pathlib import Path
 
 import numpy as np
@@ -30,6 +31,7 @@ from src.ui import missing_words as mw
 
 from src.core.config import (BENCHMARK_SYMBOL, BENCHMARK_SYMBOL_N50, DEFAULT_TRANSACTION_COST_BPS, RISK_FREE_RATE,
                              SESSIONS_PER_YEAR, STATUTORY_COST_BPS)
+from src.core import memory
 from src.core.market_time import ist_now
 from src.engine import backtest_page as bp
 from src.engine import backtest_rules as br
@@ -1573,6 +1575,39 @@ def _snapshot_key(s: dict, h: dict, bench: pd.Series, stock_cap: float, sector_c
     return snapshot.key(s, inputs, (stock_cap, sector_cap), bench, _store(), ref)
 
 
+def _queue_note():
+    """The line that says whose run this one waits for; empty when it waits for nobody."""
+    queued = st.empty()
+    if compute_gate.busy() and not compute_gate.mine():
+        mine = compute_gate.holder() is not None and compute_gate.holder() == compute_gate.current_session()
+        queued.warning(
+            "Backtest running: request queued. Your previous settings are still computing "
+            "(a backtest cannot be stopped part-way); this one starts as soon as it finishes."
+            if mine else
+            "Backtest running: request queued. Another reader's backtest is computing; "
+            "yours starts as soon as it finishes.",
+            icon=":material/hourglass_top:",
+        )
+    return queued
+
+
+@contextmanager
+def early_turn(choice: dict):
+    """A run that starts before 2010 takes its turn before its prices are read, and gives their memory back after (S334):
+    the frame of 27 years is over twice the default run's, and four readers held four of them (2,662 MB; the server has
+    about 2,700). A run from 2010 queues only for the computation, as before."""
+    if choice["start"] >= bp.DEFAULT_START:
+        yield
+        return
+    queued = _queue_note()
+    with compute_gate.turn("A backtest from before 2010"):
+        queued.empty()
+        try:
+            yield
+        finally:
+            memory.release_freed_memory()
+
+
 def _run(s: dict, h: dict, bench: pd.Series, stock_cap: float, sector_cap: float, *, extra: dict | None = None) -> dict | None:
     """`extra`: run_backtest keywords another book's rule needs and the page has no setting for (section 10). Raises
     IndexListMissing when the list a stock is not bought from does not reach a review in the window."""
@@ -1594,18 +1629,8 @@ def _run(s: dict, h: dict, bench: pd.Series, stock_cap: float, sector_cap: float
         extra["_buy_gate"] = h["early"]["gate"]
         if h["early"]["costs"]:
             extra["cost_from"] = eh.cost_schedule(s["cost_bps"])
-    queued = st.empty()
     # One backtest computes at a time across the whole server (compute_gate, TODO S65).
-    if compute_gate.busy():
-        mine = compute_gate.holder() is not None and compute_gate.holder() == compute_gate.current_session()
-        queued.warning(
-            "Backtest running: request queued. Your previous settings are still computing "
-            "(a backtest cannot be stopped part-way); this one starts as soon as it finishes."
-            if mine else
-            "Backtest running: request queued. Another reader's backtest is computing; "
-            "yours starts as soon as it finishes.",
-            icon=":material/hourglass_top:",
-        )
+    queued = _queue_note()
     with st.spinner("Running the backtest…"):
         res = run_backtest(
             ph, h["close"], _benchmark_close=bench, stock_cap=stock_cap, sector_cap=sector_cap,
@@ -1680,6 +1705,16 @@ def _system_note() -> None:
                  "index in the settings below.", kind="info")
 
 
+def _from_month(s: dict, h: dict) -> str:
+    """The start to pick instead, by name where the list left out begins after the run (the Nifty 100: February 2000)."""
+    live, early = index_history(s["no_buy_index"]), eh.lists()
+    if h.get("early") and live and early:
+        first = eh.first_month(eh.join_membership(s["no_buy_index"], live, early))
+        if first > h["start"]:
+            return f"It begins in {first:%B %Y}: start there or later"
+    return "Pick a later start"
+
+
 def render_backtest_view(rank_df: pd.DataFrame, stock_cap: float, sector_cap: float, weights: tuple[float, ...],
                          liquidity_floor_cr: float = 0.0) -> None:
     """One page of research runs on NSE's long price file (S174)."""
@@ -1703,64 +1738,66 @@ def render_backtest_view(rank_df: pd.DataFrame, stock_cap: float, sector_cap: fl
     s = {**_settings_form(weights, liquidity_floor_cr, bounds), "stock_cap": float(stock_cap), "sector_cap": float(sector_cap)}
     _system_note()
     top = st.container()
-    h = _history_inputs(rank_df, s["history"], bounds)
-    mark("inputs")
-    if h is None:
-        return
-    with line:
-        emit([tested_line(s, h)])
-    bench = fetch_benchmark_history(period="max", symbol=BENCHMARK_SYMBOL)
-    if bench.empty:
-        # A failure is an amber note, not a red box (S193 E, rule 4).
-        kit.note("The Nifty 500's closes are unavailable.", "Backtest stopped rather than compare against nothing.", kind="warning")
-        return
-    default = is_default(s, h, stock_cap, sector_cap)
-    snap_key = None
-    if default:
-        # S233 (1): the default page as its stored parts when nothing it was cut from has changed.
-        snap_key = _snapshot_key(s, h, bench, stock_cap, sector_cap)
-        kept = snapshot.load(snap_key) if snap_key else None
-        mark("snapshot")
-        if kept is not None:
-            meta = kept["meta"]
-            _draw(top, kept["sections"],
-                  lambda: _download(lambda: _export(_run(s, h, bench, stock_cap, sector_cap), s, h, stock_cap, sector_cap),
-                                    _export_name(h, meta["first"], meta["last"])),
-                  lambda: _rules_view().compare(s, stock_cap, sector_cap, meta["mine"], meta["bm_name"]))
-            _metrics.note("backtest_snapshot", "hit")
-            mark("drawn")
+    with early_turn(s["history"]):
+        h = _history_inputs(rank_df, s["history"], bounds)
+        mark("inputs")
+        if h is None:
             return
-    try:
-        res = _run(s, h, bench, stock_cap, sector_cap)
-    except IndexListMissing as exc:         # as section 10 says it: never a run that skipped the rule
-        from src.core.logger import logger
-        logger.warning("Backtest: not run (%s)", exc)
-        kit.note(f"NSE's {INDICES[s['no_buy_index']]} list does not cover this window.",
-                 "Pick a later start, or take “Never buy” off above.", kind="warning")
-        return
-    mark("run")
-    if res is None:
-        kit.note("Not enough price history for this window.", "The rules need 12 months of prices before the first "
-                 "month tested; pick a later start above.", kind="warning")
-        return
-    eq = pd.Series(res.get("equity_curve")).dropna()
-    if eq.empty or len(eq) < 2:
-        kit.empty("No completed month in this window yet.")
-        return
-    if s.get("no_buy_index") and res["tradebook"].empty:
-        kit.note("Nothing could be bought.", f"Every stock in this universe is on NSE's {INDICES[s['no_buy_index']]} list, which the rules "
-                 "above never buy from. Pick a wider universe, or take “Never buy” off.", kind="warning")
-        return
-    f, spec = _derived(_derived_key(s, h, bench, stock_cap, sector_cap, default), res, s, h, bench, default)
-    mark("derived")
-    sections = _sections(f, spec)
-    try:
-        data = _export(res, s, h, stock_cap, sector_cap)
-    except Exception as exc:  # the page must not fail because a download could not be built
-        from src.core.logger import logger
-        logger.warning("Backtest download not built: %s: %s", type(exc).__name__, exc)
-        data = None
-    name = _export_name(h, eq.index[0], eq.index[-1])
+        with line:
+            emit([tested_line(s, h)])
+        bench = fetch_benchmark_history(period="max", symbol=BENCHMARK_SYMBOL)
+        if bench.empty:
+            # A failure is an amber note, not a red box (S193 E, rule 4).
+            kit.note("The Nifty 500's closes are unavailable.", "Backtest stopped rather than compare against nothing.", kind="warning")
+            return
+        default = is_default(s, h, stock_cap, sector_cap)
+        snap_key = None
+        if default:
+            # S233 (1): the default page as its stored parts when nothing it was cut from has changed.
+            snap_key = _snapshot_key(s, h, bench, stock_cap, sector_cap)
+            kept = snapshot.load(snap_key) if snap_key else None
+            mark("snapshot")
+            if kept is not None:
+                meta = kept["meta"]
+                _draw(top, kept["sections"],
+                      lambda: _download(lambda: _export(_run(s, h, bench, stock_cap, sector_cap), s, h, stock_cap, sector_cap),
+                                        _export_name(h, meta["first"], meta["last"])),
+                      lambda: _rules_view().compare(s, stock_cap, sector_cap, meta["mine"], meta["bm_name"]))
+                _metrics.note("backtest_snapshot", "hit")
+                mark("drawn")
+                return
+        try:
+            res = _run(s, h, bench, stock_cap, sector_cap)
+        except IndexListMissing as exc:         # as section 10 says it: never a run that skipped the rule
+            from src.core.logger import logger
+            logger.warning("Backtest: not run (%s)", exc)
+            kit.note(f"NSE's {INDICES[s['no_buy_index']]} list does not cover this window.",
+                     _from_month(s, h) + ", or take “Never buy” off above.", kind="warning")
+            return
+        mark("run")
+        if res is None:
+            kit.note("Not enough price history for this window.", "The rules need 12 months of prices before the first "
+                     "month tested; pick a later start above.", kind="warning")
+            return
+        eq = pd.Series(res.get("equity_curve")).dropna()
+        if eq.empty or len(eq) < 2:
+            kit.empty("No completed month in this window yet.")
+            return
+        if s.get("no_buy_index") and res["tradebook"].empty:
+            kit.note("Nothing could be bought.", f"Every stock in this universe is on NSE's {INDICES[s['no_buy_index']]} list, which the rules "
+                     "above never buy from. Pick a wider universe, or take “Never buy” off.", kind="warning")
+            return
+        f, spec = _derived(_derived_key(s, h, bench, stock_cap, sector_cap, default), res, s, h, bench, default)
+        mark("derived")
+        sections = _sections(f, spec)
+        try:
+            data = _export(res, s, h, stock_cap, sector_cap)
+        except Exception as exc:  # the page must not fail because a download could not be built
+            from src.core.logger import logger
+            logger.warning("Backtest download not built: %s: %s", type(exc).__name__, exc)
+            data = None
+        name = _export_name(h, eq.index[0], eq.index[-1])
+    h = res = None            # nothing below reads a price: a frame is not held while the page is drawn
     _draw(top, sections, lambda: _download(data, name) if data is not None else st.caption(
         "The download is not available for this run; the figures on the page are complete. Run it again to retry."),
         lambda: _rules_view().compare(s, stock_cap, sector_cap, f["mine"], f["bm_name"]))

@@ -169,6 +169,7 @@ def test_the_command_line_passes_no_release_by_default(monkeypatch, tmp_path):
 
 # Each caller that names a release, with the asset the same job put on it (or took from it) before the R2 write.
 NAMED = {
+    ".github/workflows/nse_early_prices.yml": ['"$name.parquet"'],
     ".github/workflows/bse_daily.yml": ["bse_daily.parquet"],
     ".github/workflows/daily_sync.yml": ['"rankings_${SYS}.parquet"', "rankings.parquet"],
     ".github/workflows/nse_long_prices.yml": ['"nse_long_${kind}.parquet"'],

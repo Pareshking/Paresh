@@ -77,6 +77,8 @@ CLEARED = (
     "src/ui/screener_table.py:_year_paths",
     "src/ui/views/backtest_view.py:_derived",
     "src/ui/views/backtest_view.py:_fingerprint_once",
+    "src/ui/views/backtest_view.py:_early_close",
+    "src/ui/views/backtest_view.py:_early_value",
     "src/ui/views/backtest_view.py:_long_file",
     "src/ui/views/backtest_view.py:_long_value",
     "src/ui/views/dashboard_home_view.py:_month_so_far",
