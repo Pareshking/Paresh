@@ -430,3 +430,15 @@ Not checked: the live page's date for 22 Dec (Production QA's next run reads it)
 ## S252, the 17 Dec measure
 
 **Carried from the lead session's branch, 24 Dec 2026:** 17 Dec measure, 9-15 Dec on timers (`schedule_delays.py`): not done, same as 2-8 Dec. Prices by 06:00 IST on 2 of 5 session nights (10 Dec 23:42 via S300, daily 48612540036; 14 Dec 05:47, 49426671729); 9, 11, 15 Dec live 09:46, 10:58, 12:19 next day. Catch-up first slot before 07:00 on 4 of 7. Started: catch-up 3-hourly 14 of 46 slots, median 15.4 h late; Screener 18:37 5 of 6, 16.1 h; daily 23:00 3 of 4, 15.1 h. No red runs. Hand starts: 48470073389 (10 Dec), catch-up 49729391426 (16 Dec).
+
+## S324
+
+The row as it stood on 25 Dec 2026:
+
+| S324 | Ultra Nano: NSE's close when Screener has none, or serves another exchange's (owner, 24 Dec 2026: "NSE wins if we don't have screener data") | From January: such a stock gets that night's NSE close (⏸ stays on an ex-date night, and on an NSE move over 35% no list explains: 12 in 2026, VEDL's demerger among them), so it is not left out or sold for a missing price; tests; replaces S310 F2's "not written". Before the 28 Jan signal | [ ] Merged 25 Dec (`sync_screener.fill_extras_from_nse`, `tests/test_s324_nse_close_for_extras.py`). Real files, 23 Dec: 468 of 468 January stocks get NSE's close to the paisa, also with BSE's stored before it; every step ex-date refused. NSE's volume is a median 7% under Screener's. 30 Dec keeps ⏸. Left: January's nights. |
+
+## S326
+
+The row as it stood on 25 Dec 2026:
+
+| S326 | A shorter Screener walk (user, 24 Dec 2026: "reduce screener.in time consumption"; "let's test it first how fast does it support so I can ask") | The user's answer from its owner on a pace; then five nights at that pace, no refusal, prices unchanged | [ ] 24 Dec, from a session: one stock a second served all 1,557 in 27.3 min, no refusal, 0 of 364,427 closes different (tonight's walk with our pause: 53.6 min). No pause, or 25 at a time with our pause: refused (429) after 54 and 55. From GitHub the same pace was refused after 316 stocks (#886, not merged). Ask its owner for a pace first |
