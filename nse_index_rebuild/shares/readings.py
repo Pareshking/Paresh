@@ -96,15 +96,59 @@ def actions(folder: Path, today) -> pd.DataFrame:
     return a.sort_values("ex_date").drop_duplicates(["ticker", "ex_date", "kind", "price_factor"])
 
 
-def yearly(f: Path, today) -> pd.DataFrame:
+def _num(v: str) -> float:
+    return float(NUM.sub("", v) or 0)
+
+
+def yearly(src: Path, today, pages: dict[str, str], reports: pd.DataFrame | None) -> pd.DataFrame:
+    """The yearly tables: gr/cap.jsonl (by ticker), rd/cap.jsonl (by page number, `pages` names its
+    ticker) and annual report counts. A row counts when shares x face value is its paid-up capital."""
     rows = []
-    for line in f.read_text().splitlines():
-        x = json.loads(line)
-        for _, year, kind, _, _, n, face, paid in x["rows"]:
-            n, face, paid = (float(NUM.sub("", v) or 0) for v in (n, face, paid))
-            if "equity" in kind.lower() and n > 0:
-                rows.append((today(x["c"]), int(year), n, abs(n * face / 1e7 - paid) <= .02 * paid))
-    return pd.DataFrame(rows, columns=["ticker", "fy", "shares", "paidok"])
+    for name, source in (("rd", "yearly_table"), ("gr", "yearly_table_2")):
+        f = src / name / "cap.jsonl"
+        for line in f.read_text().splitlines() if f.exists() else ():
+            x = json.loads(line)
+            t = pages.get(x["i"]) if name == "rd" else today(x["c"])
+            for a, b, kind, _, _, n, face, paid in x["rows"] if t else ():
+                n, face, paid = _num(n), _num(face), _num(paid)
+                if "pref" in kind.lower() or n < 1000 or not face or abs(n * face / 1e7 - paid) > max(.02 * paid, .011):
+                    continue
+                # "1994 - 1999" is five years with one count; "2003 - 2003" a year that ends in December
+                for y in range(int(a) + 1, int(b) + 1) if int(a) < int(b) else (int(b),):
+                    rows.append((t, pd.Timestamp(y, 3, 31) if int(a) < int(b) else pd.Timestamp(y, 12, 31), n, source))
+    if reports is not None:
+        rows += [(r.ticker, r.date, r.shares, "annual_report") for r in reports.itertuples()]
+    return pd.DataFrame(rows, columns=["ticker", "date", "shares", "source"]).drop_duplicates()
+
+
+def reviews(f: Path) -> list[tuple]:
+    """Month-end counts worked from NSE's yearly reviews (read_reviews.py)."""
+    return list(pd.read_csv(f, parse_dates=["date"]).itertuples(index=False, name=None)) if f.exists() else []
+
+
+FACES = (.1, .2, .5, 1, 2, 3, 4, 5, 6, 8, 10, 25, 50, 100)
+
+
+def capital(f: Path, known: pd.DataFrame, acts: dict[str, pd.DataFrame], today) -> list[tuple]:
+    """NSE's monthly equity capital (rupees) as counts: divided by the face value that brings it
+    nearest the count known closest in time, carried over any split between the two."""
+    if not f.exists():
+        return []
+    by, out = {t: q for t, q in known.groupby("ticker")}, []
+    for r in pd.read_csv(f, parse_dates=["date"]).itertuples(index=False):
+        t = today(r.symbol)
+        if t not in by:
+            continue
+        q = by[t]
+        k = q.iloc[(q.date - r.date).abs().argmin()]
+        n, lo, hi = k.shares, min(k.date, r.date), max(k.date, r.date)
+        for x in acts[t].itertuples() if t in acts else ():
+            if lo < x.ex_date <= hi:
+                n = n * x.price_factor if r.date < k.date else n / x.price_factor
+        face = min(FACES, key=lambda v: abs(r.capital / v / n - 1) if r.capital / v > n else abs(n / (r.capital / v) - 1))
+        if .5 < r.capital / face / n < 2:
+            out.append((r.symbol, r.date, round(r.capital / face), "nse_capital"))
+    return out
 
 
 def main(work: str, raw_pack: str, actions_dir: str) -> None:
@@ -118,16 +162,23 @@ def main(work: str, raw_pack: str, actions_dir: str) -> None:
     raw = pd.read_parquet(raw_pack, columns=["date", "symbol", "series", "close"],
                           filters=[("series", "in", list(MAIN)), ("date", "in", [pd.Timestamp(d) for d in CAP_FILES.values()])])
     counts, listed = filed(w / "src")
+    counts += reviews(w / "src/reviews.csv")
     counts += cap_files(w / "src/nse", raw)
     counts += zipped(w / "src/pr", "mcap", "Symbol", "Issue Size", "nse_daily")
     counts += zipped(w / "src/ix", "ix", "SYMBOL", "ISSUE_CAP", "nse_index_file")
     o = pd.DataFrame(counts, columns=["symbol", "date", "shares", "source"])
     o["ticker"] = o.symbol.map(today)
-    o = o.sort_values(["ticker", "date"])
     a = actions(Path(actions_dir), today)
+    pages = json.loads((w / "src/rd/pages.json").read_text()) if (w / "src/rd/pages.json").exists() else {}
+    rep = w / "src/reports.csv"
+    g = yearly(w / "src", today, pages, pd.read_csv(rep, parse_dates=["date"]) if rep.exists() else None)
+    known = pd.concat([o[["ticker", "date", "shares"]], g[["ticker", "date", "shares"]]])
+    m = pd.DataFrame(capital(w / "src/capital.csv", known, dict(tuple(a.groupby("ticker"))), today),
+                     columns=["symbol", "date", "shares", "source"])
+    o = pd.concat([o, m.assign(ticker=m.symbol.map(today))]).sort_values(["ticker", "date"])
     o.to_pickle(w / "obs.pkl")
     a.to_pickle(w / "acts.pkl")
-    yearly(w / "src/gr/cap.jsonl", today).to_pickle(w / "gr.pkl")
+    g.to_pickle(w / "gr.pkl")
 
     listed["ticker"] = listed.symbol.map(today)
     by, acts = dict(tuple(listed.groupby("ticker"))), dict(tuple(a.groupby("ticker")))

@@ -28,10 +28,15 @@ import pandas as pd
 SOURCES = {          # best first; the first one wins on a day two sources share
     "nse_daily": "NSE daily market cap file, Issue Size (Feb 2024 on)",
     "nse_cap_file": "NSE all-company market cap list / that day's NSE close (Jan 2019 to Mar 2024)",
+    "nse_capital": "NSE Nifty 50 and Next 50 monthly table, equity capital / face value (Jan 2008 on)",
     "nse_filing": "company's shareholding filing at NSE (Dec 2015 on)",
     "nse_index_file": "NSE CNX 500 index file, ISSUE_CAP (Jan to Oct 2010)",
-    "yearly_table": "yearly capital table, financial year end (2006 to 2015)",
+    "nse_review": "NSE yearly market review, month-end market cap of the Nifty 50 / close (Apr 1998 to Mar 2004)",
+    "yearly_table": "yearly capital table, financial year end (1990 on, companies still listed)",
+    "yearly_table_2": "a second yearly capital table (2006 on, some companies since gone)",
+    "annual_report": "annual report, the count two reports agree on",
 }
+YEARLY = ("yearly_table", "yearly_table_2", "annual_report")
 SAME = 1e-3          # counts this close are one count
 LAG_DAYS = 120       # how long NSE may take to list bonus shares
 
@@ -45,7 +50,7 @@ def series(obs: pd.DataFrame, acts: pd.DataFrame | None, unmade: list | None = N
     # 31 March it would be split twice, so it moves to the year end when the next reading says so.
     for i, (day, n, src) in enumerate(seen[:-1]):
         inside = [f for d, f in ex if day < d <= day + pd.Timedelta(days=276)]
-        if src == "yearly_table" and inside:
+        if src in YEARLY and inside:
             to, run = seen[i + 1][0], n
             for d, f in ex:
                 run *= f if day < d <= to else 1
@@ -59,7 +64,7 @@ def series(obs: pd.DataFrame, acts: pd.DataFrame | None, unmade: list | None = N
     # with the old count): two readings from LAG_DAYS after it still show the old count.
     for d, f in list(ex):
         before = [n for x, n, s in seen if x < d]
-        after = [(x, n) for x, n, s in seen if x > d + pd.Timedelta(days=LAG_DAYS) and s != "yearly_table"][:2]
+        after = [(x, n) for x, n, s in seen if x > d + pd.Timedelta(days=LAG_DAYS) and s not in YEARLY][:2]
         if before and len(after) == 2 and abs(f - 1) > .05 and all(abs(n / before[-1] - 1) <= .02 for _, n in after) \
                 and not [e for e, _ in ex if d < e <= after[1][0]]:
             ex.remove((d, f))
@@ -74,7 +79,7 @@ def series(obs: pd.DataFrame, acts: pd.DataFrame | None, unmade: list | None = N
              if abs(seen[i + 1][1] / (seen[i - 1][1] * carried(seen[i - 1][0], seen[i + 1][0])) - 1) <= SAME
              and abs(seen[i][1] / (seen[i - 1][1] * carried(seen[i - 1][0], seen[i][0])) - 1) > .01
              and abs(seen[i][1] / seen[i - 1][1] - 1) > SAME
-             or seen[i][2] == "yearly_table" and (r := seen[i][1] / (seen[i - 1][1] * carried(seen[i - 1][0], seen[i][0]))) < .7
+             or seen[i][2] in YEARLY and (r := seen[i][1] / (seen[i - 1][1] * carried(seen[i - 1][0], seen[i][0]))) < .7
              and abs(r * seen[i + 1][1] / (seen[i][1] * carried(seen[i][0], seen[i + 1][0])) - 1) < .15]
     seen = [r for i, r in enumerate(seen) if i not in slips]
     out: list[dict] = []
@@ -85,7 +90,7 @@ def series(obs: pd.DataFrame, acts: pd.DataFrame | None, unmade: list | None = N
             out.append(dict(zip(("from", "shares", "not_before", "source"), (day, n, day, src))))
             prev = (day, n)
             continue
-        if src == "yearly_table":
+        if src in YEARLY:
             # The table names a year, not its last month (Castrol's ends in December): a figure that
             # fits either side of a split in that year or the next months is no change.
             run, fits = prev[1], abs(n / prev[1] - 1) <= SAME
@@ -123,14 +128,15 @@ def series(obs: pd.DataFrame, acts: pd.DataFrame | None, unmade: list | None = N
 
 def main(obs_f: str, acts_f: str, gr_f: str, out: str) -> None:
     o = pd.read_pickle(obs_f)[["ticker", "date", "shares", "source"]]
-    g = pd.read_pickle(gr_f)
-    g = g[g.paidok | (g.shares > 0)]
-    g = pd.DataFrame({"ticker": g.ticker, "date": pd.to_datetime(g.fy.astype(str) + "-03-31"),
-                      "shares": g.shares.round().astype("int64"), "source": "yearly_table"})
-    first = o[o.source.isin(["nse_filing", "nse_cap_file", "nse_daily"])].groupby("ticker").date.min()
-    g = g[g.date < g.ticker.map(first).fillna(pd.Timestamp("2016-04-01"))]        # NSE's own years need no other source
-    g = g[~g.date.between("2010-01-01", "2010-10-31") | ~g.ticker.isin(o[o.source == "nse_index_file"].ticker)]
-    o = pd.concat([o, g])
+    g = pd.read_pickle(gr_f)[["ticker", "date", "shares", "source"]]
+    # The yearly sources only fill what NSE itself does not say: none within a year of an NSE reading
+    # on both sides, and the first of them (SOURCES order) that has the company's year.
+    nse = {t: v.values for t, v in o.groupby("ticker").date}
+    keep = [not ((n := nse.get(r.ticker)) is not None and ((n <= r.date) & (n > r.date - pd.Timedelta(days=366))).any()
+                 and ((n >= r.date) & (n < r.date + pd.Timedelta(days=366))).any()) for r in g.itertuples()]
+    g = g[keep].assign(rank=lambda x: x.source.map({k: i for i, k in enumerate(SOURCES)}), year=lambda x: x.date.dt.year)
+    g = g.sort_values(["ticker", "year", "rank"]).drop_duplicates(["ticker", "year"])
+    o = pd.concat([o, g[["ticker", "date", "shares", "source"]]])
     o["rank"] = o.source.map({k: i for i, k in enumerate(SOURCES)})
     o = o.sort_values(["ticker", "date", "rank"]).drop_duplicates(["ticker", "date"])
     acts = {k: v.sort_values("ex_date") for k, v in pd.read_pickle(acts_f).groupby("ticker")}
