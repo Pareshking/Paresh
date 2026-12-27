@@ -113,3 +113,27 @@ Not worth taking: month-end prices only (hides falls inside a month), leaving ou
 
 So the user is right on a change: over the same years theirs takes 0.4 of our time. Theirs ranks on month ends; ours reads every day, a member list each month and more rules. The work in this branch took the same change from 27.3 to 10.5 s on our test machine; the live site has it only after the merge.
 Next, by gain: keep scores, highs and lists between runs (a change of holdings 7.9 to 4.1 s in a trial); show the old figures while the new ones are worked out; stop a run when Apply is pressed again; do not build the live ranking for this page.
+
+## Design sessions, 28 Dec 2026, 03:30 to 08:30 IST, every half hour (user, 27 Dec, 23:38 IST)
+"Start preperation using different ensemble of experts from 03:30 AM IST onwards, let's ensemble experts including data scientist, Quant manager, Academic, Investor and others you want with all discuss one thing at a time first, later whole idea and prepare rendering. Page should be easy to understand, easy to tune or select or add parameters etc etc. ... Once everything finalised, I will see it and give inputs."
+
+This changes the order above: a proposal and a rendering come first, the user's inputs after. Still no change to the live page, and no engine option goes live, before the user's yes and the 5 January freeze read.
+
+**The seats:** data scientist (luck, overfitting), quant manager (what is tradable, cost, size), academic (method, bias), investor (plain reader, own money), page designer (phone and desktop), and a sceptic whose task is to argue for leaving each thing out. They are AI reviewers with set roles, not real people: each writes its view before seeing the others', each names what it would remove, and disagreements are written down, not averaged away.
+
+| Visit, IST | One topic | Settled when |
+|---|---|---|
+| 03:30 | Who the page is for, the one question it answers, the first screen; inventory of today's page | One sentence and an ordered list of first-screen parts |
+| 04:00 | How settings are chosen, tuned and added: ready-made rule sets, the few always shown, "add a rule" for the rest | The control pattern, one worked example |
+| 04:30 | Which list, dates, holdings, review days, money (1, 2, 14, 16 to 18, 32) | Each: shown, folded or left out, with its default |
+| 05:00 | Buying rules (3, 4, 9, 11, 12, 31, 41) | The same |
+| 05:30 | Selling rules, stops, waiting, market filter (5, 7, 8, 13, 34, 39, 45) | The same |
+| 06:00 | Costs, tax, fills, weights (33, 43, 46, offered items) | The same |
+| 06:30 | Results: headline, falls, rolling returns, blocks, markets (22, 24 to 26, 35 to 38, 40, 49) | An ordered list of results |
+| 07:00 | Luck and honesty: odds, nearby settings, count of tries, data gaps (15, 20, 27, 28, 50) | The warning's wording and place |
+| 07:30 | The whole page together: cut, merge, order; speed (42, 47, 48) | All 50 items marked in, folded or out, each with a reason |
+| 08:00 | Rendering, desktop and phone, on real figures | Pictures made |
+| 08:30 | Checks, before/after list, hand over to the user | The user has the rendering, the decisions and the open points |
+
+**Decisions:** written here visit by visit.
+
