@@ -175,10 +175,12 @@ def lists() -> dict:
     for r in lab.itertuples():
         for c in of(names[r.name]["nse_tickers"]) if r.name in names and r.sector else ():
             sec[c] = r.sector
+    ends = pd.read_csv(HERE / "endings.csv", dtype=str, keep_default_na=False)
+    nothing = sorted({key.get(c, c) for c in ends.loc[ends["holder_got"].str.startswith("nothing"), "company"]})
     return {"about": "Written by nse_index_rebuild/pre2010/publish_files.py lists from the folder's own tables; read by src/engine/early_history.py",
             "indices": out, "sectors": dict(sorted(sec.items())),
-            # Its holder was paid, or kept the successor: the last price stands (period_rules).
-            "paid": bp.ended("merged", "restructured", "delisted", key=key)}
+            # Its holder was paid, or kept the successor: the last price stands (period_rules). `nothing`: the terms gave him nothing.
+            "paid": [c for c in bp.ended("merged", "restructured", "delisted", key=key) if c not in nothing], "nothing": nothing}
 
 
 def main(argv: list[str]) -> int:

@@ -11,6 +11,7 @@ What differs before 2010, each rule from the plan approved on 26 Dec 2026 (docs/
   last price, so whoever holds it sells there. A holder could not know on the first day; nor could he have sold;
 - one that left because it was merged, restructured or bought out is worth its last price: its holder was paid. Until 27 Dec 2026
   it was marked down too, and all 20 such sales of the plan's test were of these (docs/archive/S331_TEST_RESULTS_2026-12-26.md);
+- one whose terms gave its holders nothing is worth nothing (Global Trust Bank, August 2004; user, 27 Dec 2026: "Zero");
 - the cost of a trade is the period's (COSTS), not today's;
 - an optional floor on the share of all trading, in millionths: a rupee amount means nothing across the years.
 
@@ -32,6 +33,7 @@ JOIN = pd.Timestamp("2010-01-01")           # from this day every price and list
 FIRST_MONTH = pd.Period("1999-07", "M")     # the Nifty 500's closes on file begin on 7 Jun 1999 (data/benchmarks.csv)
 SILENT_OUT, SILENT_BUY, GAP_DAYS, GAP_BARS_FOR = 20, 5, 30, 365
 STOP_SHOWN, LOOK_AFTER = 45, 70
+NOTHING = 1e-4                              # of the last price: the engine reads a close of exactly 0 as no price
 FLOOR_WINDOW, FLOOR_MIN = 60, 50
 # A round trip in basis points from each date: twice the plan's cost a side (three published averages for liquid shares).
 COSTS: tuple[tuple[str, float], ...] = (("1998-01-01", 300.0), ("2001-01-01", 120.0), ("2004-10-01", 100.0))
@@ -103,13 +105,15 @@ def _silent(traded: np.ndarray) -> np.ndarray:
 
 
 def period_rules(close: pd.DataFrame, share: pd.DataFrame | None = None, *, stop_value: float = 0.5,
-                 floor: float = 0.0, paid: Iterable[str] = ()) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
+                 floor: float = 0.0, paid: Iterable[str] = (),
+                 nothing: Iterable[str] = ()) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
     """(the closes the engine reads, which shares may be bought at each signal, when each share was silent: symbol ->
     [(first day without a trade, the day it traded again or None)]), for closes joined by `join_close`.
 
     Closes: a day without a trade carries the last one for up to 20 sessions; a longer silence is worth `stop_value` of the
     last price from its first day, for 45 sessions or until the share trades again, so the next monthly review meets it.
     `paid`: the shares whose last silence is worth the whole of it (`lists()["paid"]`); an earlier one of theirs is not.
+    `nothing`: the ones whose holders got nothing at the end (`lists()["nothing"]`).
     `share`: each share's part of the day's trading in millionths, read only with a `floor`: the median of the last
     60 sessions (50 at least) must reach it. From 2010 nothing is changed and everything may be bought, as in a run from
     2010. `close` is changed in place and returned: a second copy of 27 years is 90 MB on a small server.
@@ -129,14 +133,16 @@ def period_rules(close: pd.DataFrame, share: pd.DataFrame | None = None, *, stop
     fill = quiet & short & (row < old)
     px[fill] = carried[fill]
     fill = quiet & ~short & (since <= STOP_SHOWN)
-    whole = close.columns.isin(list(paid)) & (until > 10 ** 5)      # it never trades again
-    px[fill] = carried[fill] * np.where(whole[fill], 1.0, float(stop_value))
+    last_silence = until > 10 ** 5                                   # it never trades again
+    worth = np.where(close.columns.isin(list(paid)) & last_silence, 1.0, float(stop_value))
+    worth = np.where(close.columns.isin(list(nothing)) & last_silence, NOTHING, worth)
+    px[fill] = carried[fill] * worth[fill]
     stopped: dict[str, list] = {}
     for i, j in zip(*np.nonzero(fill & (since == 1)), strict=True):
         again = i + int(until[i, j])
         back = close.index[again] if again < n else close.iloc[n:, j].first_valid_index()
         stopped.setdefault(close.columns[j], []).append((close.index[i], back))
-    del carried, fill, whole, quiet, short, until
+    del carried, fill, worth, last_silence, quiet, short, until
     close.iloc[:n] = px
     del px
     # What may be bought at the signal of row i, filled at row i + 1.

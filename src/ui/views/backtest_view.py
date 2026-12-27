@@ -431,7 +431,8 @@ def _early_frames(early: pd.DataFrame, long: pd.DataFrame, ever, stop: float, fl
         from src.loaders import nse_early
         share = nse_early.share(value[[c for c in value.columns if c in set(cols) or c == nse_early.ALL]])
     joined, _unscaled = eh.join_close(early[[c for c in cols if c in early.columns]], long[[c for c in cols if c in long.columns]])
-    return eh.period_rules(joined, share, stop_value=stop, floor=floor, paid=(eh.lists() or {}).get("paid", ()))
+    told = eh.lists() or {}
+    return eh.period_rules(joined, share, stop_value=stop, floor=floor, paid=told.get("paid", ()), nothing=told.get("nothing", ()))
 
 
 OPEN_MIRROR = "bt_change_open__v"

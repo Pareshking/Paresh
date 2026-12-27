@@ -149,10 +149,22 @@ def test_a_share_taken_over_is_worth_its_last_price_and_one_that_failed_is_not()
     assert px["PAID"].iloc[100] == pytest.approx(50) and px["PAID"].iloc[300] == pytest.approx(100)
 
 
+def test_a_share_whose_holders_got_nothing_is_worth_nothing():
+    """Global Trust Bank, August 2004: no shares of Oriental Bank and no money (RBI, 14 Aug 2004)."""
+    days = pd.bdate_range("2003-01-01", "2011-06-30")
+    a = np.full(len(days), 100.0)
+    a[100:150] = a[400:] = np.nan
+    px, *_ = eh.period_rules(pd.DataFrame({"GONE": a}, index=days), stop_value=0.5, nothing=["GONE"])
+    assert px["GONE"].iloc[100] == pytest.approx(50) and px["GONE"].iloc[399] == 100 and 0 < px["GONE"].iloc[400] < 0.02
+
+
 def test_the_list_of_paid_shares_is_the_endings_tables():
     e = pd.read_csv(ROOT / "nse_index_rebuild" / "pre2010" / "endings.csv", dtype=str)
     paid = set(json.loads((ROOT / eh.LISTS_FILE).read_text(encoding="utf-8"))["paid"])
-    assert len(paid) == e["how"].isin(["merged", "restructured", "delisted"]).sum()
+    got_none = e["holder_got"].fillna("").str.startswith("nothing")
+    assert len(paid) == (e["how"].isin(["merged", "restructured", "delisted"]) & ~got_none).sum()
+    nothing = json.loads((ROOT / eh.LISTS_FILE).read_text(encoding="utf-8"))["nothing"]
+    assert nothing == sorted(e.loc[got_none, "company"]) == ["GLOBLTRUST"]
     assert not paid & set(e.loc[e["how"].isin(["suspended", "withdrawn by NSE", "wound up"]), "company"])
 
 
