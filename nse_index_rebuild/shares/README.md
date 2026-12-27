@@ -54,23 +54,35 @@ carried the new count).
 ## How much is covered
 
 Members of the Nifty 500 (always 500), how many traded on NSE on the month's last session, and how many of those have a
-count (and one whose date is sure):
+count (and one not blanked by an undated change of over a fifth):
 
 | Month end | Members | Traded | Count | Sure |
 |---|---|---|---|---|
-| Dec 1998 | 500 | 487 | 485 | 460 |
-| Dec 2000 | 500 | 482 | 482 | 464 |
-| Dec 2002 | 500 | 500 | 500 | 489 |
-| Dec 2004 | 500 | 500 | 500 | 491 |
-| Dec 2006 | 500 | 500 | 500 | 490 |
-| Dec 2008 | 500 | 500 | 500 | 497 |
+| Dec 1998 | 500 | 487 | 487 | 479 |
+| Dec 2000 | 500 | 482 | 482 | 475 |
+| Dec 2002 | 500 | 500 | 500 | 498 |
+| Dec 2004 | 500 | 500 | 500 | 500 |
+| Dec 2006 | 500 | 500 | 500 | 500 |
+| Dec 2008 | 500 | 500 | 500 | 500 |
 
-August 1998 to December 2009, measured on 27 December with BSE's days in: of 67,683 company-months with a price, 21 have no proven count and in 1,707 (2.5%)
-a change of over a fifth is not dated (56 and 2,018 before F96). Without: Modi Xerox 10, 20th Century Finance 5, Good Value and Amrut 3 each; what was tried is in F96.
+August 1998 to December 2009, measured on 27 December with BSE's days in: of 67,683 company-months with a price, 8 have no proven count and in 383 (0.6%)
+a change of over a fifth is not dated (56 and 2,018 before F96; 21 and 1,707 before BSE's listing notices were read). Without: Good Value and Amrut 3 each,
+20th Century Finance 2; what was tried is in F96. In 10,253 (15%) some change, mostly under 5%, has no day.
 
 From 2010 to December 2026 every member of the Nifty 500 and the Total Market has a count in every month it has a
-price (117,825 company-months). In 1,079 of them (0.9%) the date of a large change is not known and `market_cap.py`
+price (117,825 company-months). In about 1,085 of them (0.9%) the date of a large change is not known and `market_cap.py`
 leaves the cap empty; most are state banks that sold shares to the government more than once in a year.
+
+**BSE's old listing notices** (`bseindia.com/markets/MarketInfo/DispNewNoticesCirculars.aspx?page=YYYYMMDD-N`, June 2003 on) give
+each new lot of shares: how many, often the allotment day, and the shares' distinctive numbers, whose last one is the running total.
+All of June 2003 to 8 January 2010 was read. How a row is made: where the notice gives no allotment day, `from` is the day of the
+notice and `not_before` the previous count, so the change stays unsure; numbers of forfeited or bought-back shares stay used and are
+taken off; a notice after a split counts in new shares even for a lot allotted before it.
+
+**A count worked out on a split is not a count seen** (27 December). `build.py` had dated the change after a split from the split; the
+shares could have come before it (Gammon India: issued November and December 2004, split March 2005), and the split had then been
+worked out on the old count. `not_before` is now the last count really read. It made about 770 company-months before 2010 unsure
+again, since mostly dated from the notices, and two companies after 2010 (Godrej Properties, SREI Infrastructure; 11 months).
 
 **BSE keeps the annual reports of companies that are gone**, many from 1997 on. `AnnualReport_New/w?scripcode=` at
 `api.bseindia.com/BseIndiaAPI/api/` lists each one's files, and `ListofScripData/w?status=Delisted` the codes. BSE answers only
@@ -85,5 +97,5 @@ terms before the reports were found were 14 shares and 1 share off (Burroughs We
 - Shares with differential voting rights and partly paid shares are not added to the ordinary count.
 - The yearly tables of companies outside the Nifty 500 before 2010 were checked by the totals only.
 - Three annual capitals of the yearly table include shares not yet issued or not fully paid (Deccan Chronicle 2006, Sirpur Paper 2006, Jaiprakash 2006; F96). Others may.
-- The changes over a fifth still without a day: 188, the largest ICICI Bank 2002 and 2005, Zee 2000, Bank of Baroda 2006, Sun TV 2008 and Oriental Bank 2005.
+- The changes over a fifth still without a day: 55, nearly all before June 2003, the first month of BSE's notices; the longest GTN Industries 1998-2001, AgrEvo India 2000-01, Whirlpool 1999, IFCI 1999-2000 and Moser Baer 1999-2000.
 - Free float is held only as the promoters' share (from December 2015); locked-in shares are not taken out.

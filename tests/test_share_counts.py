@@ -163,3 +163,13 @@ def test_a_share_already_trading_when_the_table_starts_is_not_a_new_listing():
     got = market_cap.market_caps(closes, counts=c)
     assert got.OLD[:"2005-03-30"].isna().all() and (got.OLD["2005-03-31":] == 50).all()
     assert (got.NEW["2004-11-01":] == 50).all()
+
+
+def test_a_change_read_after_a_split_is_not_dated_from_the_split():
+    """Gammon India: shares issued in late 2004, split in March 2005, read again later."""
+    o = pd.DataFrame([("2004-03-31", 100, "yearly_table"), ("2005-06-30", 600, "bse_announcement")],
+                     columns=["date", "shares", "source"]).assign(date=lambda d: pd.to_datetime(d.date))
+    acts = pd.DataFrame({"ex_date": [pd.Timestamp("2005-03-10")], "price_factor": [.2]})
+    out, _ = build.series(o, acts)
+    assert [(str(r["from"])[:10], r["shares"], str(r["not_before"])[:10]) for r in out][1:] == [
+        ("2005-03-10", 500, "2005-03-10"), ("2005-06-30", 600, "2004-03-31")]
