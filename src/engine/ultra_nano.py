@@ -31,6 +31,9 @@ from src.engine import extra_universe as xu
 BUY_FLOOR_CR = 1_000.0      # eligible: ranked and buyable
 TRACK_FLOOR_CR = 500.0      # a former eligible member stays tracked down to here
 PRICE_FLOOR_CR = 800.0      # prices collected from here
+# Shares listed on BSE that NSE lets trade ("Permitted" in its market-cap file; 106 were admitted on 20 Apr 2026 and more
+# on 17 Aug) belong to the band (owner, 27 Dec 2026: "keep BSE stocks, it must be there from Jan"; F97).
+PERMITTED = True
 TODAY_FLOOR_CR = xu.FLOOR_RUPEES / CRORE   # today's "> ₹2,000 Cr" list, outside the 750
 SWITCH_BOOK = pd.Timestamp("2027-01-01")   # the first book on the Ultra Nano Cap rule (S198); pages name its month
 
@@ -48,13 +51,13 @@ def screened_caps(market_caps: pd.DataFrame, floor_cr: float = TRACK_FLOOR_CR) -
     """{symbol: market cap in ₹ Cr} for the main-board stocks today's list admits, at or above `floor_cr`.
 
     The same screen as today's list (`extra_universe.members`: EQ/BE, category
-    Listed, a real ticker, no ETF or fund, EQ before BE), with nothing excluded
+    Listed or, from January 2027, Permitted, a real ticker, no ETF or fund, EQ before BE), with nothing excluded
     and the exact figure kept (the list's own column is rounded to ₹1 Cr, which
     would move a ₹999.6 Cr stock over the line).
     """
     if market_caps is None or market_caps.empty:
         return pd.Series(dtype=float)
-    listed = xu.members(market_caps, set(), floor=floor_cr * CRORE)
+    listed = xu.members(market_caps, set(), floor=floor_cr * CRORE, permitted=PERMITTED)
     if listed.empty:
         return pd.Series(dtype=float)
     exact = market_caps.assign(symbol=market_caps["symbol"].astype(str), series=market_caps["series"].astype(str))

@@ -36,13 +36,14 @@ def test_the_band_follows_the_ultra_nano_rule():
         ("SMALL", "EQ", 600 * CR, "Listed", "Small Ltd"),           # never a member: below ₹800 Cr
         ("NIFTYBEES", "EQ", 5_000 * CR, "Listed", "Nifty ETF"),     # a fund
         ("SMEONE", "SM", 2_000 * CR, "Listed", "SME Ltd"),          # SME board
-        ("SUSP", "EQ", 1_100 * CR, "Suspended", "Susp Ltd"),        # not Listed
+        ("SUSP", "EQ", 1_100 * CR, "Suspended", "Susp Ltd"),        # neither Listed nor Permitted
+        ("KOVAI", "EQ", 1_050 * CR, "Permitted", "Kovai Ltd"),      # listed on BSE, traded on NSE by permission (F97)
     ])
     out = band.build_band(caps, {"BIGIN1000"}, {"WASELIG": "eligible"}, date(2026, 12, 4))
     assert list(out.columns) == band.COLUMNS
-    assert list(out["Symbol"]) == ["ELIG", "BOTH", "PRICED", "WASELIG"]
+    assert list(out["Symbol"]) == ["ELIG", "BOTH", "KOVAI", "PRICED", "WASELIG"]
     assert dict(zip(out["Symbol"], out["State"])) == {
-        "ELIG": "eligible", "BOTH": "eligible", "PRICED": "priced", "WASELIG": "tracked"}
+        "ELIG": "eligible", "BOTH": "eligible", "KOVAI": "eligible", "PRICED": "priced", "WASELIG": "tracked"}
     assert out.set_index("Symbol").loc["BOTH", "Series"] == "EQ"
     assert set(out["AsOf"]) == {"2026-12-04"}
     assert out.set_index("Symbol").loc["PRICED", "MarketCapCr"] == 900.0

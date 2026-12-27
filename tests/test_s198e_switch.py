@@ -50,6 +50,7 @@ def test_the_list_holds_the_eligible_stocks_and_names_the_tracked_ones():
         ("IN1000", "EQ", 5_000 * CR, "Listed", "In 1000 Ltd"),     # its own system, whatever its size
         ("BIG", "EQ", 3_000 * CR, "Listed", "Big Ltd"),
         ("ELIG", "EQ", 1_200 * CR, "Listed", "Elig Ltd"),
+        ("KOVAI", "EQ", 1_100 * CR, "Permitted", "Kovai Ltd"),     # on BSE, traded on NSE by permission (owner, 27 Dec 2026)
         ("PRICED", "EQ", 900 * CR, "Listed", "Priced Ltd"),        # priced, never listed
         ("WAS", "EQ", 600 * CR, "Listed", "Was Ltd"),              # a member last month: tracked, not listed
         ("NEVER", "EQ", 600 * CR, "Listed", "Never Ltd"),          # never a member, under ₹800 Cr: nothing
@@ -57,7 +58,8 @@ def test_the_list_holds_the_eligible_stocks_and_names_the_tracked_ones():
     ])
     listed, tracked = bxu.ultra_nano_list(caps, {"IN1000"}, {"WAS": un.ELIGIBLE, "WASSMALL": un.ELIGIBLE},
                                           {"BIG": {"TV_Sector": "Finance"}})
-    assert list(listed["Symbol"]) == ["BIG", "ELIG"]
+    assert list(listed["Symbol"]) == ["BIG", "ELIG", "KOVAI"]
+    assert "KOVAI" not in set(bxu.xu.members(caps, set())["Symbol"])          # the lists to December 2026 keep their screen
     assert tracked == ["WAS"]
     assert list(listed.columns) == list(bxu.xu.members(caps, set()).columns)
 
@@ -309,3 +311,27 @@ def test_the_app_switches_the_plan_with_the_record():
     block = app[app.index("from src.engine.model_record import nse_cap_since"):app.index("system_name = SYSTEM_NAMES")]
     assert "fetch_sector_map()" in block and "adj_close.index.max() >= _nse_since" in block
     assert block.count("system_industry(") == 2       # Industry with NSE's sector; TV_Sector stays TradingView's
+
+
+def test_only_ultra_nano_admits_the_shares_nse_permits():
+    """Owner, 27 Dec 2026 (F97): from the January list, for Ultra Nano alone. A fund, an SME share or one under NSE's
+    other series stays out, permitted or not; a holding NSE only permits is sold by the same floor as any other."""
+    caps = _caps([
+        ("KOVAI", "EQ", 8_000 * CR, "Permitted", "Kovai Ltd"), ("LISTED", "EQ", 3_000 * CR, "Listed", "Listed Ltd"),
+        ("SMEP", "ST", 3_000 * CR, "Permitted", "Sme Ltd"), ("BZP", "BZ", 3_000 * CR, "Permitted", "Bz Ltd"),
+        ("GOLDBEES", "EQ", 3_000 * CR, "Permitted", "Gold ETF"), ("LOWP", "EQ", 700 * CR, "Permitted", "Low Ltd")])
+    assert list(bxu.xu.members(caps, set())["Symbol"]) == ["LISTED"]                    # the > ₹2,000 Cr list's screen
+    exact = un.screened_caps(caps)
+    assert set(exact.index) == {"KOVAI", "LISTED", "LOWP"}
+    assert un.classify(exact, set(), {"LOWP": un.ELIGIBLE}) == {
+        "KOVAI": un.ELIGIBLE, "LISTED": un.ELIGIBLE, "LOWP": un.TRACKED}
+    assert set(un.sell_at_rebalance(["KOVAI", "LOWP"], un.classify(exact, set(), {"LOWP": un.ELIGIBLE}), set(), exact)) == {"LOWP"}
+
+
+def test_a_list_built_for_december_leaves_them_out(tmp_path, monkeypatch):
+    caps = _caps([("BIG", "EQ", 3_000 * CR, "Listed", "Big Ltd"), ("KOVAI", "EQ", 8_000 * CR, "Permitted", "Kovai Ltd"),
+                  ("WAS", "EQ", 2_100 * CR, "Listed", "Was Ltd")])
+    listing, _ = _wire_build(tmp_path, monkeypatch, day=date(2026, 11, 30), n1000=["X"], caps=caps, months={"2026-10-30": {
+        "effective_from": "2026-11-01", "count": 2, "unclassified": 0, "symbols": ["BIG", "WAS"]}})
+    assert bxu.build(["--force"]) == 0
+    assert set(pd.read_csv(listing)["Symbol"]) == {"BIG", "WAS"}

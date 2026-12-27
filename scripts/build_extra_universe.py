@@ -126,7 +126,7 @@ def ultra_nano_list(caps: pd.DataFrame, outside: set[str], previous: dict[str, s
     """
     exact = un.screened_caps(caps, floor_cr=un.TRACK_FLOOR_CR)
     states = un.classify(exact, outside, previous)
-    listed = xu.members(caps, outside, classification, floor=un.BUY_FLOOR_CR * CRORE)
+    listed = xu.members(caps, outside, classification, floor=un.BUY_FLOOR_CR * CRORE, permitted=un.PERMITTED)
     listed = listed[listed["Symbol"].map(states.get) == un.ELIGIBLE].reset_index(drop=True)
     tracked = sorted((s for s, v in states.items() if v == un.TRACKED), key=lambda s: -exact[s])
     return listed, tracked
