@@ -54,16 +54,21 @@ PRICE_SERIES = tuple(SERIES_RANK)
 STEP_TOL = 1e-3                # |factor - 1| above this is an adjustment
 
 
+def price_rows(prices: pd.DataFrame) -> pd.DataFrame:
+    """The one row a stock's day is read from: stocks only, and of several series the best ranked (SERIES_RANK)."""
+    p = prices[prices["series"].isin(PRICE_SERIES) & (prices["symbol"].fillna("") != "")].copy()
+    p["_r"] = p["series"].map(SERIES_RANK).fillna(9)
+    return (p.sort_values(["date", "symbol", "_r"])
+             .drop_duplicates(["date", "symbol"], keep="first"))
+
+
 def wide(prices: pd.DataFrame) -> dict[str, pd.DataFrame]:
     """Long NSE rows -> {field: dates x symbols} for close, prev_close, high, low, volume, value.
 
     Stocks only (index rows dropped); a symbol traded in more than one series
     on a day takes the best ranked (SERIES_RANK: EQ, then BE, then BZ ...).
     """
-    p = prices[prices["series"].isin(PRICE_SERIES) & (prices["symbol"].fillna("") != "")].copy()
-    p["_r"] = p["series"].map(SERIES_RANK).fillna(9)
-    p = (p.sort_values(["date", "symbol", "_r"])
-          .drop_duplicates(["date", "symbol"], keep="first"))
+    p = price_rows(prices)
     out = {}
     for field in ("close", "prev_close", "high", "low", "volume", "value"):
         out[field] = (p.pivot(index="date", columns="symbol", values=field)
@@ -339,6 +344,27 @@ def action_factors(close: pd.DataFrame, actions: pd.DataFrame
         factors.at[day, sym] *= factor
     cols = ["symbol", "date", "kind", "bc_factor", "session", "move", "verdict"]
     return factors, pd.DataFrame(rows, columns=cols)
+
+
+# The verdicts of action_factors that applied an action's own ratio.
+RATIO_VERDICTS = ("applied", "date swapped", "small, applied")
+
+
+def share_factors(factors: pd.DataFrame, verdicts: pd.DataFrame) -> pd.DataFrame:
+    """The part of `factors` that multiplied the shares: splits, bonuses and consolidations (S338).
+
+    Read from each action's verdict, not from the factor's size: a demerger, a rights issue and a large dividend move the
+    price and leave the count of old shares alone, so volume is divided by this and never by `factors`. A bonus and
+    a dividend of one ex-date are two verdicts; a split filed with a scheme keeps the split's ratio.
+    """
+    out = pd.DataFrame(1.0, index=factors.index, columns=factors.columns)
+    if verdicts.empty:
+        return out
+    v = verdicts[verdicts["verdict"].isin(RATIO_VERDICTS) & verdicts["bc_factor"].notna()
+                 & verdicts["kind"].astype(str).str.contains("|".join(ACTION_KINDS))]
+    for r in v.itertuples(index=False):
+        out.at[r.session, r.symbol] *= float(r.bc_factor)
+    return out
 
 
 # Large dividends (owner, 2026-10-03: option 1). Ordinary dividends stay

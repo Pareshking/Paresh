@@ -17,6 +17,9 @@ files and NSE's yearly list), keeps every stock any index ever listed
                              (nse_adjusted.LARGE_DIVIDEND).
     nse_long_value.parquet   traded value per session, in Rs crore (NSE's own
                              TOTTRDVAL, which no split changes), joined the same way.
+    nse_long_ohlcv.parquet   the same closes with the day's open, high, low and
+                             volume on their basis, one row a stock and session
+                             (src/loaders/nse_ohlcv.py; S338).
     nse_long_report.json     what was built: sessions, symbols, unpriced names,
                              renames joined and refused, gaps filled from BSE.
     bse_fill_cells.csv       every close taken from BSE (symbol, date, BSE code,
@@ -57,6 +60,7 @@ from src.loaders import nse_adjusted as na  # noqa: E402
 from src.loaders import nse_history as nh  # noqa: E402
 from src.loaders import nse_long as nl  # noqa: E402
 from src.loaders import nse_prices as npx  # noqa: E402
+from src.loaders import nse_ohlcv  # noqa: E402
 from src.loaders import nse_value  # noqa: E402
 
 CLOSE_FILE = "nse_long_close.parquet"
@@ -197,14 +201,15 @@ def with_tejhq(actions: pd.DataFrame, path: Path = TEJHQ_ACTIONS,
 
 def build(prices: pd.DataFrame, actions: pd.DataFrame, notes: dict, renames: dict,
           keep: list[str], *, bse: pd.DataFrame | None = None, isin_history: pd.DataFrame | None = None,
-          current_isins: dict[str, str] | None = None, fill_log: dict | None = None
+          current_isins: dict[str, str] | None = None, fill_log: dict | None = None, detail: dict | None = None
           ) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
     """(adjusted closes, traded value in Rs Cr, report) for `keep`, from NSE's raw rows.
 
     `bse` (BSE's table) fills NSE-only gaps in the RAW closes before anything is
     adjusted (src/loaders/bse_fill.py); `fill_log`, when given, receives the
     filled cells and every gap's verdict ("cells", "gaps"). Traded value is not
-    filled: it is NSE's own turnover, and NSE dealt nothing those days.
+    filled: it is NSE's own turnover, and NSE dealt nothing those days. `detail` is passed on to
+    nse_prices.adjusted_close: what the closes were made with, for ohlcv_file.
     """
     w = na.wide(prices)
     for k in w:
@@ -228,7 +233,7 @@ def build(prices: pd.DataFrame, actions: pd.DataFrame, notes: dict, renames: dic
     rescaled = day_ratio[nse_value.is_scaled(day_ratio)].index
     value = value.copy()
     value.loc[rescaled] = value.loc[rescaled] / nse_value.MIRROR_SCALE
-    adj, report = npx.adjusted_close(close, actions, keep, notes=notes)
+    adj, report = npx.adjusted_close(close, actions, keep, notes=notes, detail=detail)
     report["copied_sessions_dropped"] = [str(d.date()) for d in copies.index]
     report["bse_fill"] = fill_report
     # Left after that, a day NSE cannot have traded (src/loaders/nse_calendar.py):
@@ -254,6 +259,26 @@ def build(prices: pd.DataFrame, actions: pd.DataFrame, notes: dict, renames: dic
     report["value_over_close_x_volume_by_year"] = {
         int(y): round(float(r), 3) for y, r in ratio.groupby(ratio.index.get_level_values(0).year).median().items()}
     return adj, val, report
+
+
+def ohlcv_file(close: pd.DataFrame, detail: dict, prices: pd.DataFrame, cells: pd.DataFrame, bse_path: Path | None,
+               path: Path) -> dict:
+    """Write nse_long_ohlcv.parquet and return what the report says of it.
+
+    A fault here leaves the file out and says so: the closes the site runs on are never held up by it.
+    """
+    try:
+        bse = None
+        if len(cells):
+            bse = pd.read_parquet(bse_path, columns=["date", "code", "open", "high", "low", "shares"],
+                                  filters=[("code", "in", sorted({int(c) for c in cells["bse_code"]}))])
+        bars = nse_ohlcv.build(close, detail, nse_ohlcv.day_rows(prices, cells, bse))
+        nse_ohlcv.write(bars, path)
+        return {**nse_ohlcv.summary(bars), "repeats": detail["repeats"]}
+    except Exception as exc:  # noqa: BLE001
+        path.unlink(missing_ok=True)
+        print(f"::error::{path.name} was not built: {type(exc).__name__}: {exc}")
+        return {"error": f"{type(exc).__name__}: {exc}"}
 
 
 def default_until(now=None) -> date:
@@ -316,6 +341,9 @@ def main(argv=None) -> int:
         packed["date"] = pd.to_datetime(packed["date"])
         print(f"pack: {len(packed):,} rows, {packed['date'].nunique()} sessions to "
               f"{packed['date'].max().date()}")
+        if "open" not in packed:
+            print("The pack has no opens (written before S338): they stay blank for its sessions until a build reads "
+                  "every session again (full=yes, or Saturday's), and nse_long_ohlcv.parquet is not published until then.")
     have = set(packed["date"].dt.date) if len(packed) else set()
     fresh = read_history(reader, [d for d in days if d not in have], args.workers)
     print(f"read from R2: {len(fresh):,} rows, {fresh['date'].nunique() if len(fresh) else 0} sessions")
@@ -368,8 +396,9 @@ def main(argv=None) -> int:
     elif args.bse is not None:
         print(f"::warning::no BSE table at {args.bse}: NSE-only gaps stay empty")
     log: dict = {}
+    detail: dict = {}
     close, value, report = build(prices, actions, notes, renames, keep, bse=bse, isin_history=isin_hist,
-                                 current_isins=current, fill_log=log)
+                                 current_isins=current, fill_log=log, detail=detail)
     args.out.mkdir(parents=True, exist_ok=True)
     log["cells"].to_csv(args.out / FILL_CELLS_FILE, index=False)
     log["gaps"].to_csv(args.out / FILL_GAPS_FILE, index=False)
@@ -389,6 +418,7 @@ def main(argv=None) -> int:
     print("BSE fill:", json.dumps(report["bse_fill"]))
     close.to_parquet(args.out / CLOSE_FILE, compression="zstd")
     value.to_parquet(args.out / VALUE_FILE, compression="zstd")
+    report["ohlcv"] = ohlcv_file(close, detail, prices, log["cells"], args.bse, args.out / nse_ohlcv.OHLCV_FILE)
     report = {**report, **run_fields(from_tejhq, args.since, until, days), "full_bhavcopy_rows_added": full_added}
     (args.out / REPORT_FILE).write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
     sizes = {f: round((args.out / f).stat().st_size / 1e6, 1) for f in (CLOSE_FILE, VALUE_FILE)}

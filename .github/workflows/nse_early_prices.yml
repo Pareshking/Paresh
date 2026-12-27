@@ -8,7 +8,8 @@ name: NSE prices before 2010 (Backtest from 1999)
 # BSE's table is R2's reference/bse_history, saved by hand on 27 Dec 2026; without it nothing is built or published.
 # Readers: `close` and `value`, the Backtest page (src/loaders/nse_early.py). `raw`, this job: every later build starts from it.
 # `full`, scripts/research/backtest_1998_2009.py, and kept at the user's word (26 Dec 2026: "saving all the data so in future
-# if we want to add any additional parameters we can add it"). A file whose bytes have not changed is not written again.
+# if we want to add any additional parameters we can add it"). `ohlcv` (S338), the owner's RS-Stages / Surge site: adjusted open to
+# volume, on the release only. A file whose bytes have not changed is not written again.
 on:
   push:
     branches: [main]
@@ -73,6 +74,7 @@ jobs:
           set -euo pipefail
           python nse_index_rebuild/pre2010/build_prices.py early/nse_early_raw.parquet early/bse_history.parquet
           python nse_index_rebuild/pre2010/publish_files.py files early/nse_long_1997_2009.parquet out
+          python nse_index_rebuild/pre2010/publish_files.py ohlcv early/nse_long_1997_2009.parquet early/bse_history.parquet out
           ls -lh early/*.parquet out
           { echo "## NSE prices before 2010"; echo '```json'; cat out/nse_early_report.json; echo; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Publish to the data-latest release
@@ -84,6 +86,10 @@ jobs:
           for f in out/nse_early_*.parquet; do
             name=$(basename "$f")
             gh release download data-latest --repo "$GITHUB_REPOSITORY" --pattern "$name" --dir held || true
+            if [ "$name" = nse_early_ohlcv.parquet ] && [ -f "held/$name" ]; then
+              # it is held back alone: the closes are published all the same
+              python scripts/check_long_publish.py --ohlcv "$name" --new out --old held || { rm "$f"; continue; }
+            fi
             if cmp -s "$f" "held/$name"; then echo "$name: unchanged"; rm "$f"; else changed="$changed $f"; fi
           done
           if [ -z "$changed" ]; then echo "Nothing changed: nothing published."; exit 0; fi
@@ -94,6 +100,7 @@ jobs:
           shopt -s nullglob
           for f in out/nse_early_*.parquet; do
             name=$(basename "$f" .parquet)
+            if [ "$name" = nse_early_ohlcv ]; then continue; fi      # its reader takes it from the release (S338)
             python scripts/r2_publish.py --path "$f" --dataset "prices/$name" --source nse_bhavcopy \
               --key-root "archive/prices/$name" --pipeline-version "nse-early-${GITHUB_SHA}" \
               --release-tag data-latest --release-asset "$name.parquet" --skip-if-published

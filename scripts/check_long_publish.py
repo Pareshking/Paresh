@@ -21,6 +21,11 @@ Checks, new against old:
   the raw pack holds at least as many rows and sessions;
   the value file holds as many sessions and symbols, the actions pack as many rows.
 
+--ohlcv checks nse_long_ohlcv.parquet instead (S338), or the file named with it, in a step of its own: that file is held back
+alone and never holds up the closes. It must hold every session of the build's close file, at least as many sessions as
+the published one, and as many rows and stocks to within SYMBOL_SLACK; every year needs an open on OPEN_SHARE of its rows (a pack written before S338 has none,
+so it is not published until every session has been read again); and no bar's high may be under its low.
+
 With --require-bse (the nightly build, S310 F22), the build's report must also say it read BSE's
 table: the gaps NSE's files leave are filled from it (src/loaders/bse_fill.py), and a failed
 download left them empty in a file of the same shape, which the nightly, running no audit,
@@ -37,6 +42,8 @@ from pathlib import Path
 import pandas as pd
 import pyarrow.parquet as pq
 
+OHLCV = "nse_long_ohlcv.parquet"
+OPEN_SHARE = 0.99            # Aug 1997 to 2009: at least 0.9986 of a year's rows; 2008 to date: all of them
 CLOSE, PACK = "nse_long_close.parquet", "nse_raw_pack.parquet"
 VALUE, ACTIONS = "nse_long_value.parquet", "nse_actions_pack.parquet"
 REQUIRED_OLD = (CLOSE, PACK, VALUE, ACTIONS)
@@ -63,10 +70,55 @@ def close_shape(path: Path) -> dict:
     return {"first": c.index.min(), "last": c.index.max(), "sessions": len(c), "symbols": c.shape[1]}
 
 
+def ohlcv_shape(path: Path) -> dict:
+    f = pq.ParquetFile(path)
+    d = f.read(columns=["ticker", "date"]).to_pandas()
+    return {"rows": len(d), "sessions": int(d["date"].nunique()), "stocks": int(d["ticker"].nunique()), "first": d["date"].min(),
+            "last": d["date"].max()}
+
+
+def ohlcv_problems(new: Path, old: Path, first_build: bool = False, name: str = OHLCV) -> list[str]:
+    """Why the adjusted open-to-volume file `name` in `new` may not replace the one in `old`."""
+    if not (new / name).exists():
+        return [f"no {name} was built"]
+    out, n = [], ohlcv_shape(new / name)
+    d = pd.read_parquet(new / name, columns=["date", "open", "high", "low"])
+    by_year = d["open"].notna().groupby(d["date"].dt.year).mean()
+    if len(short := by_year[by_year < OPEN_SHARE]):
+        out.append(f"{name} has no open on {1 - float(short.min()):.0%} of {int(short.idxmin())}'s rows ({len(short)} years are short): "
+                   "read every session again (full=yes)")
+    if int((d["high"] < d["low"]).sum()):
+        out.append(f"{name} has a high under the low on {int((d['high'] < d['low']).sum())} rows")
+    if name == OHLCV and (new / CLOSE).exists():
+        c = close_shape(new / CLOSE)
+        if (n["sessions"], n["last"].date()) != (c["sessions"], c["last"].date()):
+            out.append(f"{name} has {n['sessions']} sessions to {n['last'].date()}, the close file {c['sessions']} to {c['last'].date()}")
+    if not (old / name).exists():
+        if not first_build:
+            out.append(f"{name} is not in {old}, so nothing was compared; a failed download is not a first build")
+        return out
+    o = ohlcv_shape(old / name)
+    if n["first"] > o["first"] or n["last"] < o["last"] or n["sessions"] < o["sessions"]:
+        out.append(f"{name} covers {n['first'].date()} to {n['last'].date()} ({n['sessions']} sessions), the published one "
+                   f"{o['first'].date()} to {o['last'].date()} ({o['sessions']})")
+    if n["rows"] < o["rows"] * (1 - SYMBOL_SLACK) or n["stocks"] < o["stocks"] * (1 - SYMBOL_SLACK):
+        out.append(f"{name} has {n['rows']:,} rows / {n['stocks']} stocks, the published one {o['rows']:,} / {o['stocks']}")
+    return out
+
+
 def pack_shape(path: Path) -> dict:
     rows = pq.ParquetFile(path).metadata.num_rows
     dates = pd.read_parquet(path, columns=["date"])["date"]
     return {"rows": rows, "sessions": int(pd.to_datetime(dates).nunique())}
+
+
+def opens(path: Path) -> int:
+    """Rows with an open in a raw pack; 0 for one written before S338, which has no such column."""
+    f = pq.ParquetFile(path)
+    if "open" not in f.schema_arrow.names:
+        return 0
+    c = f.read(columns=["open"])["open"]
+    return len(c) - c.null_count
 
 
 def problems(new: Path, old: Path, first_build: bool = False, require_bse: bool = False) -> list[str]:
@@ -93,6 +145,9 @@ def problems(new: Path, old: Path, first_build: bool = False, require_bse: bool 
         if n["rows"] < o["rows"] or n["sessions"] < o["sessions"]:
             out.append(f"raw pack has {n['rows']:,} rows / {n['sessions']} sessions, "
                        f"the published one {o['rows']:,} / {o['sessions']}")
+        n_open, o_open = opens(new / PACK), opens(old / PACK)
+        if n_open < o_open:
+            out.append(f"raw pack has {n_open:,} opens, the published one {o_open:,}")
     # Uploaded with the close file and replaced with it, so held to the same rule.
     if (old / VALUE).exists():
         if not (new / VALUE).exists():
@@ -120,12 +175,17 @@ def main(argv=None) -> int:
                     help="nothing is published yet, so a file missing from --old is expected")
     ap.add_argument("--require-bse", action="store_true",
                     help="refuse a build whose report says it did not read BSE's table (the nightly build)")
+    ap.add_argument("--ohlcv", nargs="?", const=OHLCV, default=None, metavar="FILE",
+                    help=f"check only the adjusted open-to-volume file ({OHLCV}, or the one named)")
     args = ap.parse_args(argv)
-    found = problems(args.new, args.old, first_build=args.first_build, require_bse=args.require_bse)
+    if args.ohlcv:
+        found = ohlcv_problems(args.new, args.old, first_build=args.first_build, name=args.ohlcv)
+    else:
+        found = problems(args.new, args.old, first_build=args.first_build, require_bse=args.require_bse)
     for p in found:
         print(f"::error::{p}; not published")
     if not found:
-        print("The new long file is no smaller than the published one.")
+        print(f"The new {args.ohlcv or 'long file'} is no smaller than the published one.")
     return 1 if found else 0
 
 

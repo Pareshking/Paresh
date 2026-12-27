@@ -1,0 +1,17 @@
+date,ticker,share_factor,why
+1997-08-27,GLFL,0.8,the bonus of 1 for 4; the dividend gave no shares
+1999-04-28,NATIONALUM,2.0,half of each holding became debentures: 100 shares became 50
+2000-06-15,BLUESTARCO,1.333333,three shares left for every four held
+2001-10-08,SKFBEARING,0.1,the split of 100 to 10; the rights are left out
+2002-10-18,KARURVYSYA,0.5,the bonus of 1 for 1; the rights are left out
+2004-11-01,EICHER,1.666667,"the scheme left 9 shares for every 15 held: 18,569,374 became 11,141,624 (../shares/dated_changes.csv)"
+2006-01-17,UNIWESTBNK,0.833333,the bonus of 1 for 5; the rights are left out
+2006-04-20,ISPATIND,1.666667,60 ordinary shares left for every 100 held; the other 40 are another kind
+2006-11-17,LAKSHVILAS,0.666667,the bonus of 1 for 2; the rights are left out
+2006-11-27,GESHIP,1.25,four shares left for every five held
+2008-03-31,BALLARPUR,0.333333,"each share became five and two of them were bought back at Rs 25: 185,757,379 became 555,523,839 (UNI 24 Jul 2007; ../shares/counts.csv)"
+2008-11-05,MACMILLAN,1.0,a scheme of arrangement on NSE's list: no share was split
+2008-11-05,PANTALOONR,1.0,the bonus was in another kind of share (DVR)
+2008-11-25,REIAGROLTD,1.666667,"the scheme cut the capital to 60%: 48,171,730 shares, then 289,030,370 a tenth the size (annual report 2009-10: capital reduced and consolidated by the scheme)"
+2009-06-18,D-LINK,1.0,a scheme of arrangement on NSE's list: no share was split
+2009-07-24,BHARTIARTL,0.5,face value split Rs 10 to Rs 5 (data/nse_prices/notes.json)

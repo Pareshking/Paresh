@@ -43,6 +43,11 @@ name: NSE long price file (backtests from 2010)
 # history to R2 (S304 B; owner, 13 Dec 2026: "Build it in the nightly job and
 # publish it"): scripts/build_daily_history.py, on the file just published. It
 # only warns: the app builds that history itself when the copy is missing.
+# Beside the closes, every build writes nse_long_ohlcv.parquet (S338; owner, 27 Dec 2026: "If not we should have it"): the
+# same adjusted closes with the day's open, high, low and volume. Its reader is the owner's RS-Stages / Surge site, which
+# reads the release each morning; no page here loads it and it has no R2 copy. It has its own guard and its own upload, so a
+# fault in it never holds up the closes. It needs the opens in the raw pack, which the first full re-read after S338
+# (a Saturday, or full=yes) puts there from R2's nse/prices_daily; nothing new is asked of NSE.
 on:
   # After the daily sync's night run (the one chained after the Screener sync):
   # NSE's session is on R2 by then and the membership record it reads is updated.
@@ -184,6 +189,24 @@ jobs:
             python scripts/check_long_publish.py --new data_cache/nse_long --old published --require-bse
           else
             python scripts/check_long_publish.py --new data_cache/nse_long --old published
+          fi
+      # S338: the adjusted open, high, low and volume. Only a release that answers without the file is "nothing published yet".
+      - name: Check the adjusted open-to-volume file
+        id: ohlcv
+        if: ${{ !cancelled() && steps.size.outcome == 'success' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p published_ohlcv
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/data-latest" --jq .id)
+          names=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$id/assets?per_page=100" --jq '.[].name')
+          if printf '%s\n' "$names" | grep -qx nse_long_ohlcv.parquet; then
+            gh release download data-latest --repo "$GITHUB_REPOSITORY" --dir published_ohlcv --pattern nse_long_ohlcv.parquet
+            python scripts/check_long_publish.py --ohlcv --new data_cache/nse_long --old published_ohlcv
+          else
+            python scripts/check_long_publish.py --ohlcv --new data_cache/nse_long --old published_ohlcv --first-build
           fi
       # The audits (docs/PRICE_PIPELINE.md, "Audit"): the new file against every
       # reference on the release, against Screener point by point, and NSE's raw
@@ -354,6 +377,13 @@ jobs:
           fi
           # shellcheck disable=SC2086
           gh release upload data-latest $FILES --repo "$GITHUB_REPOSITORY" --clobber
+      - name: Publish the adjusted open-to-volume file (S338)
+        id: ohlcv_release
+        if: ${{ !cancelled() && steps.release.outcome == 'success' && steps.ohlcv.outcome == 'success' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload data-latest data_cache/nse_long/nse_long_ohlcv.parquet --repo "$GITHUB_REPOSITORY" --clobber
       # The same three files to R2 (S142, owner 17 Nov 2026: "Yes weekly"), which
       # src/loaders/nse_long.py reads first. Value and report go first and the
       # closes last: the app resolves the closes' current build and takes the
@@ -437,6 +467,12 @@ jobs:
         run: |
           echo "::error::Breadth did not build: data/breadth_history.csv, signal_tests.json and qualified_now.json keep the previous night's."
           exit 1
+      # S338: a build by night only warns (what chains on it needs its success); Saturday's and a manual one fail, so it is seen.
+      - name: Say when the adjusted open-to-volume file was not published
+        if: ${{ !cancelled() && steps.release.outcome == 'success' && (steps.ohlcv.outcome != 'success' || steps.ohlcv_release.outcome != 'success') }}
+        run: |
+          echo "::warning::nse_long_ohlcv.parquet was not published: the release keeps the last one, and the closes are a session ahead of it."
+          if [ "$NIGHTLY" != "yes" ]; then exit 1; fi
       - uses: actions/upload-artifact@v7
         if: always() && env.NIGHTLY != 'yes'
         with:
@@ -444,6 +480,7 @@ jobs:
           path: |
             data_cache/nse_long/
             !data_cache/nse_long/nse_raw_pack.parquet
+            !data_cache/nse_long/nse_long_ohlcv.parquet
             audit/
           if-no-files-found: ignore
           retention-days: 14

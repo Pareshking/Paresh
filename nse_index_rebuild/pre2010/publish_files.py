@@ -3,6 +3,7 @@
     python nse_index_rebuild/pre2010/publish_files.py raw ZIPS OUT      # every row NSE printed, Nov 1994 to 2009, one parquet
     python nse_index_rebuild/pre2010/publish_files.py bse OUT           # BSE's daily table, from R2
     python nse_index_rebuild/pre2010/publish_files.py files FULL OUT    # from build_prices.py's file: what is published
+    python nse_index_rebuild/pre2010/publish_files.py ohlcv FULL BSE OUT   # the whole adjusted bar (S338); BSE is bse_history.parquet
     python nse_index_rebuild/pre2010/publish_files.py lists             # data/reference/early_lists.json, committed
 
 nse_early_raw.parquet    every share, every line, as NSE printed it: open, high, low, close, volume, value. build_prices.py reads it.
@@ -11,6 +12,8 @@ nse_early_full.parquet   each Nifty 500 member's day: the same, with the factor,
 nse_early_close.parquet  adjusted closes, a column a share, NSE's or on a day without one BSE's; blank when neither traded: the Backtest page.
 nse_early_value.parquet  traded value in Rs crore on NSE and BSE together, and in ALL that of all of NSE and of these companies on BSE: the
                          Backtest page, when a floor is set. BSE had 43% of the money in these companies in 1998-2000 (F91).
+nse_early_ohlcv.parquet  the same closes with the day's open, high, low and volume on their basis, one row a share and session, the columns of
+                         src/loaders/nse_ohlcv.py. For the owner's RS-Stages / Surge site; on the release only, no page here reads it.
 nse_early_report.json    what the build found.
 
 User, 26 Dec 2026: "This will helps in saving all the data so in future if we want to add any additional parameters we can add it".
@@ -102,6 +105,38 @@ def files(full: Path, out: Path) -> dict:
     return report
 
 
+def ohlcv(full: Path, bse_file: Path, out: Path) -> dict:
+    """nse_early_ohlcv.parquet from build_prices.py's file: on a day taken from BSE, BSE's own open, high and low."""
+    sys.path.insert(0, str(ROOT))
+    from src.loaders import nse_ohlcv
+
+    key = bp.chains()
+    p = pd.read_parquet(full, columns=["company", "date", "open", "high", "low", "close", "volume", "factor", "adj_close", "series", "exchange"])
+    p = p.sort_values(["company", "date"], kind="stable").reset_index(drop=True)
+    p["share_factor"] = bp.share_factors(p, pd.read_csv(HERE / "actions.csv", parse_dates=["date"]), key)
+    b = pd.read_parquet(bse_file, columns=["company", "date", "open", "high", "low", "close", "volume"])
+    b = b[b["date"].le(p["date"].max()) & b["close"].gt(0)].astype({"company": str, "volume": float})
+    b["company"] = b["company"].map(lambda names: sorted({key.get(t, t) for t in names.split()}))        # as bse_days.add reads it
+    b = b.explode("company").drop_duplicates(["company", "date", "close", "volume"]).set_index(["company", "date", "close", "volume"])
+    taken = p["exchange"].eq("BSE")
+    bars = b.reindex(pd.MultiIndex.from_frame(p.loc[taken, ["company", "date", "close", "volume"]]))
+    prices = ["open", "high", "low"]
+    p.loc[taken, prices] = bars[prices].to_numpy()
+    p[prices] = p[prices].where(p[prices] > 0)
+    for f in prices:
+        p[f] = (p[f] * p["factor"]).astype("float32")
+    p = p.rename(columns={"company": "ticker", "close": "raw_close", "factor": "price_factor"}).assign(
+        close=p["adj_close"].astype("float32"), volume=(p["volume"] / p["share_factor"]).astype("float32"), raw_close=p["close"].astype("float32"))
+    p = p.astype({"ticker": "category", "series": "category", "exchange": "category", "date": "datetime64[ns]"})[nse_ohlcv.COLUMNS]
+    out.mkdir(parents=True, exist_ok=True)
+    nse_ohlcv.write(p, out / nse_ohlcv.EARLY_FILE)
+    report = nse_ohlcv.summary(p)
+    print(json.dumps(report))
+    if report["rows"] < LEAST["rows"]:
+        raise SystemExit(f"not published: {report['rows']:,} rows")
+    return report
+
+
 def _steps(dated: dict[str, set[str]]) -> dict:
     days = sorted(dated)
     out = {"baseline": {"date": days[0], "symbols": sorted(dated[days[0]])}, "changes": []}
@@ -152,6 +187,8 @@ def main(argv: list[str]) -> int:
         bse(Path(argv[1]))
     elif argv[:1] == ["files"]:
         files(Path(argv[1]), Path(argv[2]))
+    elif argv[:1] == ["ohlcv"]:
+        ohlcv(Path(argv[1]), Path(argv[2]), Path(argv[3]))
     elif argv == ["lists"]:
         LISTS.write_text(json.dumps(lists(), separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
         print(LISTS, LISTS.stat().st_size)

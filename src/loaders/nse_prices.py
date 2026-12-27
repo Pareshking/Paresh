@@ -564,9 +564,12 @@ def _action_factors(closes: pd.DataFrame, moved: pd.DataFrame) -> tuple[pd.DataF
 
 
 def adjusted_close(closes: pd.DataFrame, actions: pd.DataFrame, symbols: Iterable[str],
-                   *, notes: dict[str, Any] | None = None
+                   *, notes: dict[str, Any] | None = None, detail: dict[str, Any] | None = None
                    ) -> tuple[pd.DataFrame, dict[str, Any]]:
-    """(adjusted closes for `symbols`, a report of what was and was not found)."""
+    """(adjusted closes for `symbols`, a report of what was and was not found).
+
+    `detail`, when given, receives what the closes were made with, for the rest of the day's bar (src/loaders/nse_ohlcv.py):
+    the joined raw closes, both factor grids, the corrections applied, the joins and the names that repeat a series."""
     notes = notes or {}
     # Renames: NSE's symbol-change list and ISINs (nse_identity), each joined
     # only where the series meet; the ledger in notes.json overrides them.
@@ -586,6 +589,13 @@ def adjusted_close(closes: pd.DataFrame, actions: pd.DataFrame, symbols: Iterabl
     # Before the adjustment: a correction that disagrees with the applied factor takes its place.
     noted, no_series = on_joined_symbol(notes.get("corrections"), raw.columns, renames)
     corrections, superseded, replacing = uncovered(noted, joined, renames)
+    if detail is not None:
+        shares = na.share_factors(factors, verdicts.assign(session=verdicts["session"].map(dict(zip(
+            pd.DatetimeIndex(factors.index).astype("datetime64[ns]"), factors.index)))))
+        shares = join_landed(shares, landed, product=True)
+        # where a correction replaced an action, the action's ratio goes with it: the correction names its own
+        detail.update(raw=raw, factors=joined, share_factors=shares.where(joined != 1.0, 1.0),
+                      corrections=corrections, landed=dict(landed), repeats={})
     close = na.adjust(raw, joined)
     close = correct(close, corrections)
     wanted = list(dict.fromkeys(symbols))
@@ -594,6 +604,8 @@ def adjusted_close(closes: pd.DataFrame, actions: pd.DataFrame, symbols: Iterabl
         succ = landed_in(landed, s)
         if s not in close.columns and succ in close.columns:
             close[s] = close[succ]
+            if detail is not None:
+                detail["repeats"][s] = succ
     cols = [s for s in wanted if s in close.columns and close[s].notna().sum() > 0]
     out = close[cols].sort_index().astype("float32")
     report = {

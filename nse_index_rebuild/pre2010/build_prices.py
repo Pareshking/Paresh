@@ -30,6 +30,7 @@ The run ends with what is still a move of a fifth or more in a day and is not in
 from __future__ import annotations
 
 import csv
+import re
 import sys
 import zipfile
 from concurrent.futures import ProcessPoolExecutor
@@ -135,6 +136,32 @@ def adjust(prices: pd.DataFrame, actions: pd.DataFrame, key: dict[str, str]) -> 
             for when, move in locked_moves(own, a.date):
                 prices.loc[mine & (prices["date"] < when), "factor"] *= move
     return prices.assign(adj_close=prices["close"] * prices["factor"])
+
+
+MORE_OR_FEWER = re.compile(r"bonus|split|\bspl\b|consolidation|capital reduc", re.I)      # the holder's shares changed in number
+SOMETHING_ELSE = re.compile(r"dividend|rights|demerger|debenture|dvr|non-voting|site's long file", re.I)     # and the price moved for more
+
+
+def share_factors(prices: pd.DataFrame, actions: pd.DataFrame, key: dict[str, str], named: Path = HERE / "share_factors.csv") -> pd.Series:
+    """The part of `factor` that is splits, bonuses and consolidations: volume is divided by it (S338, src/loaders/nse_ohlcv.py).
+
+    An action whose words are only one of those counts whole; a dividend, rights issue or demerger counts nothing. One that is both, one
+    whose words do not say, and one after which the count of shares shows more happened, is read from share_factors.csv, and the build stops when it is missing there.
+    """
+    own = {(r.date, key[r.ticker]): r.share_factor for r in pd.read_csv(named, parse_dates=["date"]).itertuples()}
+    out = pd.Series(1.0, index=prices.index)
+    for a in actions.itertuples():
+        event, words = (a.date, key[a.ticker]), str(a.action)
+        ratio = own.pop(event, None)
+        if ratio is None:
+            ratio = a.factor if MORE_OR_FEWER.search(words) else 1.0
+            if SOMETHING_ELSE.search(words) and (ratio != 1.0 or "long file" in words):
+                raise ValueError(f"{a.date:%Y-%m-%d} {a.ticker}: '{words}' needs its own row in {named.name}")
+        if ratio != 1.0:
+            out[(prices["company"] == event[1]) & (prices["date"] < a.date)] *= ratio
+    if own:
+        raise ValueError(f"{named.name} names actions actions.csv does not have: {sorted(own)}")
+    return out
 
 
 def add_industry(prices: pd.DataFrame, labels: pd.DataFrame, names: pd.DataFrame, key: dict[str, str]) -> pd.DataFrame:

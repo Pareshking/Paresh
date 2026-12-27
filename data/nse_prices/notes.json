@@ -119,54 +119,63 @@
    "symbol": "SHRIRAMFIN",
    "before": "2025-01-10",
    "factor": 0.2,
+   "share_factor": 0.2,
    "evidence": "1:5 split of Shriram Finance (face value 10 to 2) that NSE's corporate-action file never listed: the close fell 80.9% on 2025-01-10 while Yahoo's adjusted close moved -5.3%"
   },
   {
    "symbol": "RAJESHEXPO",
    "before": "2008-01-29",
    "factor": 0.166667,
+   "share_factor": 0.166667,
    "evidence": "1:6 adjustment (split with bonus) in no corporate-action list (NSE's yearly list starts sparse in 2008-2009; TejHQ from 2010): NSE's close moved x0.1712 on 2008-01-29 while 2 independent daily series (Yahoo, eod2, source B) moved x1.0274, implying 0.1667 (audit_long_prices, 2026-10-03)"
   },
   {
    "symbol": "RAMCOCEM",
    "before": "2008-10-01",
    "factor": 0.05,
+   "share_factor": 0.05,
    "evidence": "1:20 adjustment (split with bonus) in no corporate-action list (NSE's yearly list starts sparse in 2008-2009; TejHQ from 2010): NSE's close moved x0.0528 on 2008-10-01 while 2 independent daily series (Yahoo, eod2, source B) moved x1.0566, implying 0.0500 (audit_long_prices, 2026-10-03)"
   },
   {
    "symbol": "JINDALSTEL",
    "before": "2009-09-14",
    "factor": 0.166667,
+   "share_factor": 0.166667,
    "evidence": "1:6 adjustment (split with bonus) in no corporate-action list (NSE's yearly list starts sparse in 2008-2009; TejHQ from 2010): NSE's close moved x0.1706 on 2009-09-14 while 3 independent daily series (Yahoo, eod2, source B) moved x1.0233, implying 0.1667 (audit_long_prices, 2026-10-03)"
   },
   {
    "symbol": "RAMCOIND",
    "before": "2009-09-14",
    "factor": 0.05,
+   "share_factor": 0.05,
    "evidence": "1:20 adjustment (split with bonus) in no corporate-action list (NSE's yearly list starts sparse in 2008-2009; TejHQ from 2010): NSE's close moved x0.0525 on 2009-09-14 while 3 independent daily series (Yahoo, eod2, source B) moved x1.0514, implying 0.0500 (audit_long_prices, 2026-10-03)"
   },
   {
    "symbol": "BHARTIARTL",
    "before": "2009-07-24",
    "factor": 0.5,
+   "share_factor": 0.5,
    "evidence": "Face value split Rs 10 to Rs 5 (2:1), ex 24 Jul 2009, in no action list for 2009. NSE's close fell x0.511 while Yahoo and source B moved x1.02 (web search 2026-10-03: trendlyne.com/equity/Split/BHARTIARTL)"
   },
   {
    "symbol": "ALLCARGO",
    "before": "2009-11-19",
    "factor": 0.2,
+   "share_factor": 0.2,
    "evidence": "Face value split Rs 10 to Rs 2 (5:1), ex 19 Nov 2009, record 20 Nov. NSE's close fell x0.194 while Yahoo moved x0.968 (web search 2026-10-03: trendlyne.com/equity/Split/ALLCARGO)"
   },
   {
    "symbol": "GAMMNINFRA",
    "before": "2009-10-26",
    "factor": 0.2,
+   "share_factor": 0.2,
    "evidence": "Face value split Rs 10 to Rs 2 in Oct 2009, in no action list. NSE's close fell x0.207 on 26 Oct 2009 (web search 2026-10-03: Gammon Infrastructure company history)"
   },
   {
    "symbol": "ENGINERSIN",
    "before": "2010-05-06",
    "factor": 0.166667,
+   "share_factor": 0.166667,
    "evidence": "2:1 bonus (record 6 May 2010) with a face value split Rs 10 to Rs 5 (7 May): 1/3 x 1/2. NSE's close fell x0.200 while Yahoo, eod2 and source B moved x1.200, implying 1/6 (web search 2026-10-03: trendlyne.com/equity/Bonus/ENGINERSIN)"
   },
   {
@@ -233,18 +242,21 @@
    "symbol": "VEDL",
    "before": "2008-08-08",
    "factor": 0.05,
+   "share_factor": 0.05,
    "evidence": "Sesa Goa (now VEDL): face value split Rs 10 to Re 1 with a 1:1 bonus, ex 8 Aug 2008, record 18 Aug (0.1 x 0.5). In no action list. NSE's close fell x0.053 while Yahoo and eod2 moved x1.063 (web search 2026-10-03: domain-b.com, equitybulls.com)"
   },
   {
    "symbol": "JMFINANCIL",
    "before": "2008-09-08",
    "factor": 0.04,
+   "share_factor": 0.04,
    "evidence": "JM Financial: face value split Rs 10 to Re 1 with a 3:2 bonus, ex 8 Sep 2008, record 15 Sep (0.1 x 2/5). In no action list. NSE's close fell x0.048 while Yahoo and eod2 moved x1.201 (web search 2026-10-03: trendlyne.com corporate actions)"
   },
   {
    "symbol": "VINATIORGA",
    "before": "2009-10-30",
    "factor": 0.2,
+   "share_factor": 0.2,
    "evidence": "Vinati Organics: face value split Rs 10 to Rs 2, ex 30 Oct 2009, record 3 Nov (annual report 2009-10). In no action list. NSE's close fell x0.218 while Yahoo and source B moved x1.088 (web search 2026-10-03: trendlyne.com split history)"
   },
   {
@@ -263,12 +275,14 @@
    "symbol": "JSLL",
    "before": "2023-11-02",
    "factor": 0.5556,
+   "share_factor": 0.5556,
    "evidence": "Bonus 4:5, ex-date 2 Nov 2023 (SME, absent from NSE's main action list): NSE close fell x0.571; Yahoo, eod2, MarketLens, source B and SS flat. trendlyne.com/equity/corporate-actions/JSLL; nsearchives.nseindia.com/corporate/JSLL_31102023182953_BMIntimationforallotmentofbonusshares.pdf"
   },
   {
    "symbol": "JSLL",
    "before": "2025-06-12",
    "factor": 0.2,
+   "share_factor": 0.2,
    "evidence": "Split Rs 10 to Rs 2, ex-date 12 Jun 2025 (SME list): NSE close fell x0.191; every reference flat. trendlyne.com/equity/corporate-actions/JSLL"
   },
   {
@@ -287,24 +301,28 @@
    "symbol": "GRAUWEIL",
    "before": "2024-04-10",
    "factor": 0.5,
+   "share_factor": 0.5,
    "evidence": "1:1 bonus (1 new Re 1 share per Re 1 share held), record date Wed 10 Apr 2024, during NSE's withdrawal of dealings (26 Oct 2023 - 17 Apr 2026), so no NSE list carries it. BSE bhavcopy, code 505710 (GRAUER& WEIL): close 194.70 on 9 Apr 2024, 97.85 on 10 Apr 2024 (1,104,170 shares, 8,968 trades), 96.55 on 12 Apr; NSE's first close after the gap (20 Apr 2026) meets BSE's post-bonus level within 0.8%. Company's record-date notice quoted by goodreturns.in (8 Apr 2024: 'Bonus Equity Shares ... in the ratio of 1:1', record date 10 Apr 2024); BSE filing of 15 Apr 2024 (board approved allotment of 22,67,05,750 bonus shares, 1:1; seen in a search snippet, PDF not read). Screener's history and source B's raw series both apply it on 10 Apr 2024: 9 Apr 2024 reads 97.35 (194.70 / 2) and 20 Oct 2023 reads 60.15 against NSE's raw 120.55; Yahoo, eod2, MarketLens and TejHQ have no row in the gap (Yahoo flat at 115.60). Found when NSE-only gaps were filled from BSE (S38, 2026-10-07)"
   },
   {
    "symbol": "NDL",
    "before": "2012-03-23",
    "factor": 10.0,
+   "share_factor": 10.0,
    "evidence": "1:10 consolidation (Re 1 to Rs 10) at NANDAN's change to NANDANEXIM: NSE's first NANDANEXIM session (23 Mar 2012) has prev_close 23.00 against NANDAN's last close 2.30 (6 Mar 2012); NSE's Bc file carries 'CONSOLIDATION RE1 TO RS10' with no parseable ex-date. GitHub job investigate_raw, run 42413127097 (7 Nov 2026), reading R2 nse/prices_daily and NSE's corporate-action files. S25"
   },
   {
    "symbol": "PAISALO",
    "before": "2011-10-17",
    "factor": 10.0,
+   "share_factor": 10.0,
    "evidence": "1:10 consolidation at SEINVEST's change to SEINV: NSE's first SEINV session (17 Oct 2011) has prev_close 101.00 against SEINVEST's last close 10.10 (3 Oct 2011); ISIN INE420C01034 replaced. GitHub job investigate_raw, run 42413127097 (7 Nov 2026), reading R2 nse/prices_daily and NSE's corporate-action files. S25"
   },
   {
    "symbol": "SIGIND",
    "before": "2018-08-29",
    "factor": 10.0,
+   "share_factor": 10.0,
    "evidence": "1:10 consolidation at SIGNET's change to SIGIND: NSE's first SIGIND session (29 Aug 2018) has prev_close 65.00 against SIGNET's last close 6.50 (10 Aug 2018); ISIN INE529F01027 replaced by INE529F01035. GitHub job investigate_raw, run 42413127097 (7 Nov 2026), reading R2 nse/prices_daily and NSE's corporate-action files. S25"
   },
   {
@@ -317,6 +335,7 @@
    "symbol": "SHILCTECH",
    "before": "2025-06-06",
    "factor": 0.6666666666666666,
+   "share_factor": 0.6666666666666666,
    "evidence": "1:2 bonus, record date 6 Jun 2025 (Business Standard 29 May 2025, 'Shilchar Technologies fixes record date for bonus issue'); shares 76,26,800 -> 1,14,40,200; BSE close 8287.75 -> 6007.75, Screener and source B adjusted by 2/3. Shilchar traded only on BSE until NSE listed it on 24 Nov 2025, so no NSE list carries the bonus and NSE's file holds no close before it: the factor applies to the BSE closes in data/reference/weekly_fill_extra.parquet (scripts/build_weekly_fill_extra.py reads it from here; it was typed in that script until S264 C10-037, owner 4 Dec 2026)."
   },
   {
@@ -341,6 +360,7 @@
    "symbol": "ERAINFRA",
    "before": "2008-09-17",
    "factor": 0.2,
+   "share_factor": 0.2,
    "evidence": "split of face value Rs 10 to Rs 2. NSE lists \"Agm/Div-20%/Fv Rs10tors2 Purpose Revised\", which no rule reads (F78). F78 (S331)"
   },
   {
@@ -371,6 +391,7 @@
    "symbol": "KWALITY",
    "before": "2010-06-15",
    "factor": 0.5833,
+   "share_factor": 0.5833,
    "evidence": "bonus 5:7, given to the public holders only, so the price fell less than the ratio and could not confirm it. NSE lists \"Bonus 5:7\". https://denipconsultants.blogspot.com/2010/06/cos-likely-to-take-public-only-bonus.html (S331)"
   },
   {
@@ -551,12 +572,14 @@
    "symbol": "KIRLOSBROS",
    "before": "2010-04-20",
    "factor": 1.1133,
+   "share_factor": 1.333333,
    "evidence": "Scheme with Kirloskar Brothers Investments: 15 new shares (Rs 2) for every 20 held, and 1 share of the investment company for each 15 so held; record date 10 Mar 2010. NSE lists no action. For one old share: 0.75 x 337.35 (20 Apr 2010) and 0.05 x 1,000.10 (the investment company's first close, 4 Jan 2011) = Rs 303.02 against 260.55, so old prices are multiplied by 337.35 / 303.02. The company's annual report for 2009-10, note 31: 10,57,64,355 shares became 7,93,23,266. https://www.theautochannel.com of 21 Apr 2010 (S331, 27 Dec 2026)"
   },
   {
    "symbol": "ASIANHOTNR",
    "before": "2010-04-07",
    "factor": 0.7614,
+   "share_factor": 2.0,
    "evidence": "Asian Hotels split in three: for every 2 shares held, 1 of Asian Hotels (North), 1 of (West) and 1 of (East). NSE lists no action. Priced by the first closes: 502.90 (7 Apr 2010), 420.90 (5 Aug 2010) and 397.20 (11 Aug 2010), half of each = Rs 660.50 a share held against 559.95; factor 502.90 / 660.50. NSE's daily file proves the three: each first previous close is 559.95. Terms: annual report of Asian Hotels (West) for 2009-10, notes (S331, 27 Dec 2026)"
   }
  ],
