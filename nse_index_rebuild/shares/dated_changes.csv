@@ -1,0 +1,410 @@
+ticker,from,shares,not_before,source,document,note
+ABIRLANUVO,2006-04-24,74907677,2006-04-23,bse_announcement,"BSE announcement of 2006-04-24, scrip 500303","59,876,742 + 15,030,935"
+ABIRLANUVO,2007-02-13,93291357,2006-04-24,bse_announcement,"BSE announcement of 2007-02-13, scrip 500303","+ 8,583,479 (merger of BGFL, effective 30 June 2006, day of allotment not given) + 9,800,201"
+ABIRLANUVO,2007-03-31,93305187,2006-03-31,drop,,the change is dated above
+AFTEK,2002-06-30,10000000,2002-03-31,drop,,the change is dated above
+AFTEK,2003-02-07,10000000,2003-02-06,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2003/AFTEK_LTD-530707-MARCH-2003.PDF,"1,333,100 GDRs of three shares = 3,999,300; the table's 2002-06-30 reading of 10,000,000 is the AUTHORISED capital"
+AGI,2006-07-24,55025508,2006-07-23,bse_announcement,BSE announcement of 2006-07-25,the shares issued are the difference (+0.00000); 46775508 to 55025508
+AGI,2007-03-31,55025508,2006-03-31,drop,,the change is dated above
+AGREVOIND,1998-12-02,9213648,1998-12-02,annual_report,https://www.domain-b.com/companies/companies_a/aventis_cropscience_india/20000310aventiscropscience.htm ; https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2002/BAYER_CROPSCIENCE_INDIA_LTD-506285-MARCH-2002.PDF,
+AGREVOIND,2000-03-10,9213648,2000-03-10,drop,,the change is dated above
+AGREVOIND,2003-04-30,13967248,2003-04-29,offer_document,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2003/BAYER_CROPSCIENCE_INDIA_LTD-506285-MARCH-2003.PDF,
+AGREVOIND,2006-12-31,39489747,2003-04-30,drop,,the change is dated above
+AGREVOIND,2014-03-31,36619001,2013-03-31,drop,,the change is dated above
+AGREVOIND,2016-03-31,35354001,2015-03-31,drop,,the change is dated above
+AGREVOIND,2018-03-31,34333593,2017-03-31,drop,,the change is dated above
+AGREVOIND,2020-03-31,44942092,2019-03-31,drop,,the change is dated above
+AGRODUTCH,2010-01-15,53565000,2010-01-14,bse_announcement,"BSE announcement of 2010-01-15, scrip 519281","33,565,000 + 20,000,000"
+AGRODUTCH,2010-03-31,53565000,2009-03-31,drop,,the change is dated above
+AKSHOPTFBR,2008-01-09,52766246,2008-01-08,bse_announcement,"BSE announcement of 2008-01-09, scrip 532351","42,962,324 + 9,803,922"
+AKSHOPTFBR,2008-02-08,56034220,2008-02-07,bse_announcement,"BSE announcement of 2008-02-08, scrip 532351","42,962,324 + 9,803,922 (GDRs told 9 January 2008) + 3,267,974"
+ALEMBICLTD,1999-08-31,7213860,1999-08-31,split_or_bonus,"pre2010/actions.csv",
+ALEMBICLTD,1999-09-22,7213860,1999-09-22,drop,,the change is dated above
+ALOKINDS,2002-12-04,87691828,2002-12-03,bse_announcement,"BSE announcement of 2002-12-04, scrip 521070","""enhanced Equity Share Capital ... now stands at Rs 87,69,18,280"""
+ALOKINDS,2003-03-31,87691828,2002-03-31,drop,,the change is dated above
+ALOKINDS,2008-04-28,196974969,2008-04-27,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2009/ALOK_INDS_LTD-521070-MARCH-2009.PDF,the shares issued are the difference (+0.00000); 187174969 to 196974969
+ALOKINDS,2009-03-31,196974969,2008-03-31,drop,,the change is dated above
+ALOKINDS,2009-05-05,605698030,2009-05-04,bse_announcement,"BSE announcement of 2009-05-05, scrip 521070","196,974,969 + 408,723,061"
+ALOKINDS,2010-01-05,605698030,2009-03-31,drop,,the change is dated above
+AMTEKAUTO,2005-03-31,101104530,2004-10-05,bse_announcement,"BSE announcement of 2005-04-02, scrip 520077","the last 4,800,000 of the year"
+ANSALAPI,2005-03-30,17499825,2005-03-30,split_or_bonus,"pre2010/actions.csv",
+ANSALAPI,2006-01-27,17499825,2006-01-27,drop,,the change is dated above
+ANSALAPI,2006-12-12,56750550,2006-12-11,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2007/ANSAL_PROPERTIES_&_INFRASTRUCTURE_LTD-500013-MARCH-2007.PDF,"5,00,00,550 + 67,50,000 = 5,67,50,550 (capital history in the report)"
+ANSALAPI,2007-03-31,56750550,2006-05-10,drop,,the change is dated above
+APOLLOHOSP,2007-10-28,58685702,2007-10-27,bse_announcement,BSE announcement of 2007-11-06,the shares issued are the difference (+0.00000); 51638583 to 58685702
+APOLLOHOSP,2008-03-31,58685702,2007-03-31,drop,,the change is dated above
+APOLLOTYRE,2006-10-27,46402477,2006-10-26,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2007/APOLLO_TYRES_LTD-500877-MARCH-2007.PDF,"38,337,977 + 8,064,500"
+APOLLOTYRE,2007-03-31,46402477,2006-03-31,drop,,the change is dated above
+APRAYON,1998-09-30,32904349,1998-09-30,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/1999/APR_LTD-503749-MARCH-1999.PDF,"balance sheet of 30 June 1999, column ""30th Sept 1998"" (also ""1998-09-30"" previous year); last seen reading of the count before August 1998 not held"
+APRAYON,1999-03-31,32904349,1999-03-31,drop,,the change is dated above
+ASIANELEC,2007-01-04,12948022,2007-01-03,bse_announcement,BSE announcement of 2007-01-08,the shares issued are the difference (+0.00000); 11043022 to 12948022
+ASSAMCO,2005-10-28,223615260,2005-10-28,split_or_bonus,"pre2010/actions.csv",
+ASSAMCO,2006-09-29,223615260,2006-09-29,drop,,the change is dated above
+AXISBANK,2003-03-28,230185579,2003-03-27,bse_announcement,BSE announcement of 2003-03-28,states the new count; 191812870 to 230185579
+AXISBANK,2003-03-31,230185579,2002-03-31,drop,,the change is dated above
+AXISBANK,2008-01-08,357483621,2008-01-07,bse_announcement,"BSE announcement of 2008-01-08, scrip 532215",stated
+AXISBANK,2008-01-31,357483621,2007-03-31,drop,,the change is dated above
+BAJAJHIND,2009-07-03,176857111,2009-07-02,bse_announcement,"BSE announcement of 2009-07-03, scrip 500032",stated
+BAJAJHIND,2010-01-05,176857111,2008-09-30,drop,,the change is dated above
+BAJFINANCE,2007-03-29,35349136,2006-03-31,bse_announcement,"BSE announcement of 2007-03-30, scrip 500034","33,590,536 + 1,758,600; the 12,596,076 rights shares came earlier in 2007, day not given"
+BAJFINANCE,2007-03-31,35349136,2006-03-31,drop,,the change is dated above
+BALAJITELE,2005-01-10,65210443,2005-01-09,bse_announcement,"BSE announcement of 2005-01-10, scrip 532382","51,516,250 + 13,694,193"
+BALAJITELE,2005-03-31,65210443,2004-03-31,drop,,the change is dated above
+BALLARPUR,2002-07-16,141225508,2001-03-31,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2003/BALLARPUR_INDS_LTD-500102-MARCH-2003.PDF,"71,588,918 + 56,987,372 + 12,649,218 (merger, same year; its own day not given)"
+BALLARPUR,2003-03-31,141225508,2001-03-31,drop,,the change is dated above
+BANARISUG,2007-11-16,11439700,2007-11-15,bse_announcement,BSE announcement of 2007-11-16,the shares issued are the difference (+0.00000); 9539700 to 11439700
+BANARISUG,2008-03-31,11439700,2007-03-31,drop,,the change is dated above
+BATAINDIA,2005-12-31,64263770,2005-04-14,yearly_table,rights ex-date: the change cannot be before it,
+BAYERCROP,2003-11-24,16220000,2003-11-23,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2003/BAYER_CROPSCIENCE_INDIA_LTD-506285-MARCH-2003.PDF,"10:1 split, ex-date 2003-11-24 (pre2010/actions.csv; price 2,001 to 220)"
+BAYERCROP,2003-12-01,39498747,2003-11-30,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2003/BAYER_CROPSCIENCE_INDIA_LTD-506285-MARCH-2003.PDF,"16,220,000 + 23,278,747; dated by the record date 1 December 2003"
+BAYERCROP,2003-12-31,39498747,2002-12-31,drop,,the change is dated above
+BBL,2005-09-09,5651560,2005-09-09,split_or_bonus,"pre2010/actions.csv",
+BBL,2006-11-21,5651560,2006-11-21,drop,,the change is dated above
+BEPL,2004-02-16,165905640,2004-02-16,split_or_bonus,"pre2010/actions.csv",
+BEPL,2004-03-31,165905640,2003-03-31,drop,,the change is dated above
+BIRLACORPN,1999-10-12,55003819,1999-10-11,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2000/BIRLA_CORPN_LTD-500335-MARCH-2000.PDF,"rights allotment ""completed on 12.10.1999""; the table's next count"
+BIRLACORPN,2000-03-31,55003819,1999-03-31,drop,,the change is dated above
+BIRLACORPN,2001-03-28,77005347,2001-03-27,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2001/BIRLA_CORPN_LTD-500335-MARCH-2001.PDF,rights allotment on 28 March 2001; the table's next count
+BIRLACORPN,2001-03-31,77005347,2000-03-31,drop,,the change is dated above
+BPCL,2006-08-18,361542124,2006-08-17,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2006/BHARAT_PETROLEUM_CORPN_LTD-500547-MARCH-2006.PDF,stated
+BPCL,2007-03-31,361542124,2006-03-31,drop,,the change is dated above
+BPL,2006-06-30,44700000,2006-06-29,bse_announcement,"BSE announcement of 2006-06-30, scrip 500074","27,700,000 + 17,000,000 (table 44,689,900)"
+BPL,2007-03-31,44689900,2006-03-31,drop,,the change is dated above
+BRFL,2009-04-22,87100000,2009-04-21,bse_announcement,"BSE announcement of 2009-04-22, scrip 532678","69,100,000 + 18,000,000"
+BRFL,2009-11-18,106100000,2009-11-17,bse_announcement,"BSE announcement of 2009-11-19, scrip 532678","+ 19,000,000"
+BRFL,2010-01-05,106100000,2009-03-31,drop,,the change is dated above
+BSOFT,2003-01-15,5867800,2003-01-14,bse_announcement,BSE announcement of 2003-01-15,the shares issued are the difference (+0.00000); 5163800 to 5867800
+BSOFT,2003-03-31,5867800,2002-03-31,drop,,the change is dated above
+CENTENKA,2006-02-02,20050589,2006-02-01,bse_announcement,"BSE announcement of 2006-02-03, scrip 500280","stated, after the buy-back"
+CENTENKA,2006-03-31,20050589,2005-03-31,drop,,the change is dated above
+CESC,2007-10-12,115375925,2007-10-11,bse_announcement,"BSE announcement of 2007-10-12, scrip 500084","84,317,511 + 31,058,414"
+CESC,2007-12-13,124935925,2007-12-12,bse_announcement,"BSE announcement of 2007-12-13, scrip 500084","+ 9,560,000"
+CESC,2008-03-31,124935925,2007-03-31,drop,,the change is dated above
+CHEMPLASTS,2004-04-20,47981944,2004-04-19,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2004/CHEMPLAST_SANMAR_LTD-506355-MARCH-2004.PDF,"35,182,214 + 12,799,730 allotted on this day"
+CHOLAFIN,2004-03-31,25299033,2003-03-31,annual_report,"https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2005/ (scrip 511243, reports of March 2004 and March 2005)",
+CHOLAFIN,2005-03-31,37946476,2004-03-31,yearly_table,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2005/ (scrip 511243),
+CLNINDIA,2006-05-02,26660745,2006-05-02,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2006/CLARIANT_CHEMICALS_INDIA_LTD-506390-MARCH-2006.PDF,"""Allotment of Shares on May 2, 2006 pursuant to the Scheme of Amalgamation"""
+COROMANDEL,2004-01-22,25405557,2004-01-21,bse_announcement,"BSE announcement of 2004-01-24, scrip 506395","19,455,656 + 5,949,901"
+COROMANDEL,2004-03-31,25405557,2003-03-31,drop,,the change is dated above
+CRESTANI,2004-01-22,17790600,2004-01-21,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2004/CREST_ANIMATION_STUDIOS_LTD-526785-MARCH-2004.PDF,"weighted average uses 69 days to 31 March, so 22 January 2004, not 1 April 2003"
+CRESTANI,2004-03-31,17790600,2003-03-31,drop,,the change is dated above
+CRESTANI,2006-10-13,22585178,2006-10-12,bse_announcement,BSE announcement of 2006-10-13,the shares issued are the difference (+0.00000); 19199660 to 22585178
+CRESTANI,2007-03-31,22585178,2006-03-31,drop,,the change is dated above
+CUB,2010-01-05,400000000,2009-11-11,nse_index_file,rights ex-date: the change cannot be before it,
+DALMIASUG,2006-04-25,42728693,2006-04-24,bse_announcement,BSE announcement of 2006-04-26,the shares issued are the difference (+0.00000); 38258105 to 42728693
+DALMIASUG,2007-03-31,42728693,2006-03-31,drop,,the change is dated above
+DHAMPURSUG,2004-01-16,34419316,2004-01-15,bse_announcement,"BSE announcement of 2003-12-24, scrip 500119","allotment of 80,98,663 deferred on 23 December 2003 and done by 16 January 2004"
+DHAMPURSUG,2004-03-31,34419316,2003-09-30,drop,,the change is dated above
+DWARKESH,2005-12-22,15564676,2005-12-21,bse_announcement,"BSE announcement of 2005-12-22, scrip 532610","12,564,676 + 3,000,000"
+DWARKESH,2006-03-31,15564676,2005-09-30,drop,,the change is dated above
+E-SERVEINT,2001-12-22,12400000,2001-12-21,bse_announcement,BSE announcement of 2002-01-25,the shares issued are the difference (+0.00000); 10800000 to 12400000
+E-SERVEINT,2002-03-31,12400000,2001-03-31,drop,,the change is dated above
+EICHER,2004-09-16,18569374,2004-09-15,bse_announcement,"BSE announcement of 2004-09-16, scrip 531835","20,236,874 less 1,667,500 cancelled"
+EICHER,2004-11-01,11141624,2004-10-31,bse_announcement,"BSE announcement of 2004-09-10, scrip 531835",scheme: 9:15; ex-day 2004-11-01 when trading resumed (pre2010/actions.csv)
+EICHER,2005-03-31,11141624,2004-03-31,drop,,the change is dated above
+EICHERMOT,2004-09-16,28093450,2004-09-15,bse_announcement,"BSE announcement of 2004-09-16, scrip 505200","19,998,700 + 8,094,750 (table 28,093,950)"
+EICHERMOT,2005-03-31,28093950,2004-03-31,drop,,the change is dated above
+ELDERPHARM,2004-04-30,14392738,2004-04-29,bse_announcement,"BSE announcement of 2004-05-04, scrip 532322","10,959,054 + 3,433,684"
+ELDERPHARM,2005-05-10,16191738,2005-05-09,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2005/ELDER_PHARMACEUTICALS_LTD-532322-MARCH-2005.PDF,sum of 2 = difference (+0.00000); 15991738 to 17471738
+ELDERPHARM,2005-05-19,17471738,2005-05-18,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2005/ELDER_PHARMACEUTICALS_LTD-532322-MARCH-2005.PDF,sum of 2 = difference (+0.00000); 15991738 to 17471738
+ELDERPHARM,2006-03-31,17471738,2005-03-31,drop,,the change is dated above
+ELECTCAST,2005-09-30,20763748,2005-09-29,bse_announcement,"BSE announcement of 2005-09-30, scrip 500128","16,192,320 + 4,571,428"
+ELECTCAST,2006-03-31,20763748,2005-03-31,drop,,the change is dated above
+EMBDL,2008-02-29,240835066,2008-02-28,bse_announcement,"BSE announcement of 2008-03-05, scrip 532832",stated in issue at the close of this day
+EMBDL,2008-03-31,240835066,2007-03-31,drop,,the change is dated above
+ESSAROIL,2005-03-31,939298314,2005-03-30,bse_announcement,"BSE announcement of 2005-03-31, scrip 500134","355,144,314 + 584,154,000, allotted on this day"
+ESSAROIL,2005-06-17,1083577314,2005-06-16,bse_announcement,BSE announcement of 2005-06-17,the shares issued are the difference (+0.00000); 939298314 to 1083577314
+ESSAROIL,2006-03-31,1083577314,2005-03-31,drop,,the change is dated above
+ESSARSHIP,2002-03-31,301865855,2001-03-31,drop,,the change is dated above
+ESSARSHIP,2002-04-02,301865855,2002-04-01,bse_announcement,"BSE announcement of 2002-04-02, scrip 500630","196,865,855 + 105,000,000; the table has it from 2002-03-31, BSE was told on this day"
+ESSARSHIP,2009-01-16,615683320,2009-01-15,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2009/ESSAR_PORTS_LTD-500630-MARCH-2009.PDF,stated: capital increased by the court order of this day
+ESSARSHIP,2009-03-31,615683320,2008-03-31,drop,,the change is dated above
+ESTL,2003-08-09,511830848,2003-08-08,bse_announcement,"BSE announcement of 2003-08-09, scrip 500627","334,210,955 + 177,619,893, told to BSE on this day; day of allotment not given"
+ESTL,2004-03-31,511832783,2003-03-31,drop,,the change is dated above
+ESTL,2006-02-02,722312080,2006-02-01,bse_announcement,"BSE announcement of 2006-02-02, scrip 500627","507,312,080 + 215,000,000"
+ESTL,2006-02-15,783422080,2006-02-14,bse_announcement,"BSE announcement of 2006-02-15, scrip 500627","+ 61,110,000"
+ESTL,2006-03-31,783422080,2005-03-31,drop,,the change is dated above
+EVEREADY,2001-06-26,55779002,2001-06-25,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2001/EVEREADY_INDS_INDIA_LTD-531508-MARCH-2001.PDF,"36,190,337 + 19,588,665"
+EVEREADY,2002-03-31,55779002,2001-03-31,drop,,the change is dated above
+EXIDEIND,2008-03-31,800000000,2007-12-09,yearly_table,rights ex-date: the change cannot be before it,
+FEDERALBNK,2008-03-31,171033430,2007-11-18,yearly_table,rights ex-date: the change cannot be before it,
+FEL,2005-10-28,22405901,2005-10-27,bse_announcement,BSE announcement of 2005-10-28,sum of 2 = difference (+0.00000); 21997736 to 26884621
+FEL,2006-02-17,26884621,2006-02-16,bse_announcement,BSE announcement of 2006-02-17,sum of 2 = difference (+0.00000); 21997736 to 26884621
+FEL,2006-03-31,26884621,2005-03-31,drop,,the change is dated above
+GAEL,2004-01-31,27863698,2004-01-30,bse_announcement,BSE announcement of 2004-01-31,the shares issued are the difference (+0.00000); 23765698 to 27863698
+GAEL,2004-03-31,27863698,2003-03-31,drop,,the change is dated above
+GAMMONIND,2006-01-27,72521560,2006-01-26,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2006/GAMMON_INDIA_LTD-509550-MARCH-2006.PDF,"63,334,660 + 9,186,900; about 13.7 million more in the year is undated"
+GAMMONIND,2009-09-09,106860896,2009-09-08,bse_announcement,"BSE announcement of 2009-09-10, scrip 509550","86,744,670 + 20,116,226"
+GAMMONIND,2009-12-15,119670296,2009-12-14,bse_announcement,"BSE announcement of 2009-12-15, scrip 509550","+ 12,809,400"
+GAMMONIND,2010-01-05,119670296,2009-03-31,drop,,the change is dated above
+GDL,2005-10-06,75543300,2005-10-05,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2006/GATEWAY_DISTRIPARKS_LTD-532622-MARCH-2006.PDF,"75,000,000 + 543,300"
+GDL,2005-12-15,92203300,2005-12-14,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2006/GATEWAY_DISTRIPARKS_LTD-532622-MARCH-2006.PDF,"+ 16,660,000"
+GDL,2006-03-31,92203300,2005-03-31,drop,,the change is dated above
+GILLETTE,2000-12-31,32585217,1999-12-31,yearly_table,"https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/1999/ (scrip 507815, report of 31 December 1999)",
+GIPCL,2005-10-29,151251188,2005-10-28,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2006/GUJARAT_INDS_POWER_CO_LTD-517300-MARCH-2006.PDF,"110,810,012 + 40,441,176"
+GIPCL,2006-03-31,151251188,2005-03-31,drop,,the change is dated above
+GITANJALI,2008-01-31,85062883,2008-01-30,bse_announcement,"BSE announcement of 2008-01-31, scrip 532715",stated
+GITANJALI,2008-03-31,85062883,2007-03-31,drop,,the change is dated above
+GODREJCP,2009-11-09,308190044,2009-11-08,bse_announcement,BSE announcement of 2009-11-09,states the new count; 256953908 to 308190044
+GODREJCP,2010-01-05,308190044,2009-03-31,drop,,the change is dated above
+GTLINFRA,2007-09-28,669108018,2007-09-27,bse_announcement,"BSE announcement of 2007-09-28, scrip 532775","332,819,881 + 336,288,137"
+GUJNRECOKE,2003-03-31,27439605,2002-03-31,drop,,the change is dated above
+GUJNRECOKE,2003-05-29,27439605,2003-05-29,split_or_bonus,"pre2010/actions.csv",
+GUJNRECOKE,2004-04-20,41159408,2004-04-20,split_or_bonus,"pre2010/actions.csv",
+GUJNRECOKE,2004-08-02,61745286,2004-08-02,drop,,the change is dated above
+HCC,2006-03-31,256249600,2006-03-30,bse_announcement,BSE announcement of 2006-04-03,states the new count; 229295400 to 256249600
+HCC,2009-07-04,303249600,2009-07-03,bse_announcement,BSE announcement of 2009-07-04,the shares issued are the difference (+0.00000); 256249600 to 303249600
+HCC,2010-01-05,303249600,2009-03-31,drop,,the change is dated above
+HCL-INSYS,2009-10-21,201705369,2009-10-20,bse_announcement,"BSE announcement of 2009-10-21, scrip 500179","171,149,656 + 30,555,713"
+HCL-INSYS,2009-10-29,218144217,2009-10-28,bse_announcement,"BSE announcement of 2009-10-29, scrip 500179","+ 16,438,848"
+HCL-INSYS,2010-01-05,218220167,2009-06-30,drop,,the change is dated above
+HDIL,2009-07-02,345842676,2009-07-01,bse_announcement,"BSE announcement of 2009-07-02, scrip 532873","275,492,676 + 70,350,000, told to BSE on this day"
+HDIL,2009-07-31,345842676,2009-03-31,drop,,the change is dated above
+HFCL,2002-09-04,133221715,2002-09-03,bse_announcement,"BSE announcement of 2002-09-05, scrip 500183","78,822,155 + 54,399,560"
+HFCL,2003-03-28,148003870,2003-03-27,bse_announcement,"BSE announcement of 2003-03-28, scrip 500183",stated
+HFCL,2003-03-31,148003870,2002-03-31,drop,,the change is dated above
+HFCL,2004-06-11,329766166,2004-06-10,bse_announcement,"BSE announcement of 2004-06-11, scrip 500183",stated
+HFCL,2005-03-31,329766166,2004-03-31,drop,,the change is dated above
+HFCL,2007-03-02,442793697,2007-03-01,bse_announcement,"BSE announcement of 2007-03-02, scrip 500183",stated
+HFCL,2007-03-31,442793697,2006-03-31,drop,,the change is dated above
+HIMATSEIDE,2005-12-22,97433160,2005-12-21,bse_announcement,"BSE announcement of 2005-12-22, scrip 514043",stated
+HIMATSEIDE,2006-03-31,97433160,2005-10-14,drop,,the change is dated above
+HINDALCO,2006-02-15,1159329501,2006-02-14,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2006/HINDALCO_INDS_LTD-500440-MARCH-2006.PDF,"927,808,470 + 231,521,031 (partly paid)"
+HINDALCO,2007-03-28,1226829501,2007-03-27,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2008/HINDALCO_INDS_LTD-500440-MARCH-2008.PDF,"+ 67,500,000 (approved on this day; allotment reported in the year's accounts)"
+HINDALCO,2008-01-31,1227184962,2006-03-31,drop,,the change is dated above
+HINDALCO,2008-08-31,1752329383,2008-08-27,nse_capital,rights ex-date: the change cannot be before it,
+HLVLTD,2000-04-06,48359812,2000-04-05,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2000/HLV_LTD-500193-MARCH-2000.PDF,"32,729,812 + 15,630,000; 12,009,742 more by 31 March 2001 is undated"
+HTMT,2003-04-08,40903887,2003-04-07,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2003/NXTDIGITAL_LTD_-500189-MARCH-2003.PDF,the shares issued are the difference (+0.00000); 35583662 to 40903887
+HTMT,2005-03-31,40903887,2003-03-31,drop,,the change is dated above
+HTMT,2007-03-31,20538003,2005-03-31,drop,,the change is dated above
+HTMT,2007-04-09,20538003,2007-04-08,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2007/NXTDIGITAL_LTD_-500189-MARCH-2007.PDF,"record date of the demerger, half the shares cancelled; the table has it from 31 March 2007"
+IDBI,2001-02-07,652830400,2001-02-07,split_or_bonus,"BSE action list: ""Bonus issue 3:5"", 12 February 2001; yearly table 31 March 2001",
+IDBI,2001-03-31,652830400,2001-02-07,drop,,the change is dated above
+INDIABULLS,2005-03-02,99929902,2005-03-01,bse_announcement,"BSE announcement of 2005-03-03, scrip 532544","81,562,555 + 18,367,347"
+INDIABULLS,2007-12-26,253426989,2007-12-25,bse_announcement,"BSE announcement of 2007-12-26, scrip 532544",stated
+INDIABULLS,2008-03-31,253426989,2007-03-31,drop,,the change is dated above
+INDIABULLS,2009-07-24,309567258,2009-07-23,dated_report,https://www.bseindia.com/bseplus/AnnualReport/532544/5325440310.pdf,"253,426,989 + 56,140,350"
+INDIACEM,2006-05-26,206630539,2006-05-25,bse_announcement,BSE announcement of 2006-05-26,sum of 2 = difference (+0.00000); 190773096 to 220373657
+INDIACEM,2006-09-07,220373657,2006-09-06,bse_announcement,BSE announcement of 2006-09-07,sum of 2 = difference (+0.00000); 190773096 to 220373657
+INDIACEM,2007-03-31,220373657,2006-03-31,drop,,the change is dated above
+INDIACEM,2007-12-27,281162657,2007-03-31,bse_announcement,"BSE announcement of 2007-12-27, scrip 530005","220,373,657 + 40,000,000 (Visaka merger, allotted after 25 July 2007) + 20,789,000"
+INDORAMA,2008-01-29,151827284,2008-01-28,bse_announcement,BSE announcement of 2008-01-29,the shares issued are the difference (+0.00000); 131827284 to 151827284
+INDORAMA,2008-03-31,151827284,2007-03-31,drop,,the change is dated above
+INDUSINDBK,2003-07-29,220226983,2003-07-28,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2003/INDUSIND_BANK_LTD-532187-MARCH-2003.PDF,members' profile as on 29 July 2003
+INDUSINDBK,2004-03-31,220226983,2003-03-31,drop,,the change is dated above
+INDUSINDBK,2008-06-25,355000000,2008-06-24,bse_announcement,BSE announcement of 2008-06-25,the shares issued are the difference (+0.00000); 319807936 to 355000000
+INDUSINDBK,2009-03-31,355000000,2008-03-31,drop,,the change is dated above
+INGVYSYABK,2005-05-07,90720579,2005-05-06,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2005/ING_VYSYA_BANK_LTD-531807-MARCH-2005.PDF,"""equity shares under rights issue were duly allotted on 7th May 2005"""
+INGVYSYABK,2006-03-31,90720579,2005-03-31,drop,,the change is dated above
+ITCHOTEL,2001-03-31,30212890,2001-03-30,yearly_table,"share_readings.parquet: ITCHOTELS 2024-03-31 830,000,000",
+ITCHOTEL,2024-03-31,830000000,2004-03-31,drop,,the change is dated above
+ITI,2005-03-31,288000000,2005-03-24,yearly_table,"BSE announcement of 2005-03-24, scrip 523610",
+JAINSTUDIO,2005-08-25,12885982,2005-08-24,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2006/JAIN_STUDIOS_LTD-532033-MARCH-2006.PDF,"9,085,982 + 3,800,000"
+JAINSTUDIO,2006-02-25,14385982,2006-02-24,bse_announcement,"BSE announcement of 2006-02-27, scrip 532033","+ 1,500,000"
+JAINSTUDIO,2006-03-31,14385982,2005-03-31,drop,,the change is dated above
+JINDALPOLY,2005-02-11,13640000,2005-02-10,bse_announcement,"BSE announcement of 2005-02-11, scrip 500227","12,340,000 + 1,300,000"
+JINDALPOLY,2005-03-22,19762555,2005-03-21,bse_announcement,"BSE announcement of 2005-03-23, scrip 500227","+ 6,122,555"
+JINDALPOLY,2005-03-31,19762555,2004-03-31,drop,,the change is dated above
+JINDALSTEL,2002-11-06,14631112,2002-11-05,bse_announcement,BSE announcement of 2002-11-07,the shares issued are the difference (-0.00001); 12896112 to 14631134
+JINDALSTEL,2003-03-31,14631134,2002-03-31,drop,,the change is dated above
+JSL,2008-03-23,154584932,2008-03-22,bse_announcement,BSE announcement of 2008-03-23,states the new count; 138221206 to 154584932
+JSL,2008-03-31,154584932,2007-03-31,drop,,the change is dated above
+JSWSTEEL,2005-11-30,147032474,2005-11-29,bse_announcement,"BSE announcement of 2005-11-30, scrip 500228","announcement of 2006-01-17 gives the capital before it as Rs 147,03,24,740"
+JSWSTEEL,2006-01-17,156975517,2006-01-16,bse_announcement,"BSE announcement of 2006-01-17, scrip 500228",stated
+JSWSTEEL,2006-03-31,156975517,2005-03-23,drop,,the change is dated above
+JSWSTEEL,2008-02-29,187048635,2008-02-28,bse_announcement,BSE announcement of 2008-03-28,states the new count; 163978813 to 187048635
+JSWSTEEL,2008-03-31,187048635,2007-03-31,drop,,the change is dated above
+JYOTISTRUC,2004-12-16,13820928,2004-12-15,bse_announcement,BSE announcement of 2004-12-16,the shares issued are the difference (+0.00000); 11820928 to 13820928
+JYOTISTRUC,2006-03-31,13820928,2004-03-31,drop,,the change is dated above
+JYOTISTRUC,2007-03-05,80695890,2007-03-04,bse_announcement,BSE announcement of 2007-03-05,states the new count; 69104640 to 80695890
+JYOTISTRUC,2007-03-31,80695890,2006-07-28,drop,,the change is dated above
+KARURVYSYA,2007-02-24,53919529,2007-02-23,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2007/KARUR_VYSYA_BANK_LTD-590003-MARCH-2007.PDF,"""Rights shares were allotted on 24.02.2007""; the table's next count"
+KARURVYSYA,2007-03-31,53919529,2006-07-19,drop,,the change is dated above
+KOHINOOR,2008-04-23,26406768,2008-04-22,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2008/KOHINOOR_FOOD_LTD-512559-MARCH-2008.PDF,"19,600,000 + 6,806,768"
+KOHINOOR,2008-07-11,26547129,2008-07-10,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2009/KOHINOOR_FOOD_LTD-512559-MARCH-2009.PDF,"+ 140,361"
+KOHINOOR,2008-10-08,26978088,2008-10-07,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2009/KOHINOOR_FOOD_LTD-512559-MARCH-2009.PDF,"+ 430,959"
+KOHINOOR,2009-02-10,28193224,2009-02-09,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2009/KOHINOOR_FOOD_LTD-512559-MARCH-2009.PDF,"+ 1,215,136"
+KOHINOOR,2009-03-31,28193224,2008-03-31,drop,,the change is dated above
+KOPRAN,2006-04-21,31570384,2006-04-20,bse_announcement,"BSE announcement of 2006-04-21, scrip 524280","26,850,384 + 4,720,000"
+KPIL,2006-09-07,26500000,2006-09-06,bse_announcement,BSE announcement of 2006-09-08,the shares issued are the difference (+0.00000); 21723000 to 26500000
+KPIL,2007-03-31,26500000,2006-04-13,drop,,the change is dated above
+KTKBANK,2003-03-31,40416966,2003-03-30,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2003/KARNATAKA_BANK_LTD-532652-MARCH-2003.PDF,"""The Rights shares have been allotted on 31.3.2003"""
+KTKBANK,2005-03-31,121240348,2005-01-12,yearly_table,rights ex-date: the change cannot be before it,
+LUMAXIND,2007-05-08,9347732,2007-05-07,bse_announcement,BSE announcement of 2007-05-09,the shares issued are the difference (+0.00000); 8347732 to 9347732
+LUMAXIND,2008-03-31,9347732,2007-03-31,drop,,the change is dated above
+MAHLIFE,2006-10-11,37024318,2006-10-10,bse_announcement,"BSE announcement of 2006-10-11, scrip 532313","31,024,318 + 6,000,000"
+MAHSEAMLES,2007-03-16,69931967,2007-03-15,bse_announcement,BSE announcement of 2007-03-16,states the new count; 57645120 to 69931967
+MAHSEAMLES,2007-03-31,69931967,2006-04-18,drop,,the change is dated above
+MERCATOR,2007-11-05,222883020,2007-11-04,bse_announcement,"BSE announcement of 2007-11-05, scrip 526235","announcement of 25 October 2007 states 20,93,57,226, + 13,525,794"
+MFSL,2005-06-06,28898560,2005-06-05,bse_announcement,"BSE announcement of 2005-06-06, scrip 500271","27,248,560 + 1,650,000"
+MICRO,2004-03-31,21858000,2003-09-10,annual_report,rights ex-date: the change cannot be before it,
+MIRZAINT,2006-01-28,18541200,2006-01-27,bse_announcement,BSE announcement of 2006-02-27,the shares issued are the difference (+0.00000); 16291200 to 18541200
+MIRZAINT,2006-03-31,18541200,2005-03-31,drop,,the change is dated above
+MONNETISPA,2004-06-03,23560653,2004-06-02,bse_announcement,"BSE announcement of 2004-06-04, scrip 513446","20,033,300 + 3,527,353"
+MONNETISPA,2004-12-25,30493300,2004-12-24,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2005/MONNET_ISPAT_&_ENERGY_LTD-513446-MARCH-2005.PDF,"+ 6,932,647; 1,000,000 warrants converted later, undated"
+MPHASIS,2000-06-15,15843700,2000-06-14,dated_report,"https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2001/ (scrip 526299, annual report 2001)",
+MUKANDLTD,2004-03-31,73114130,2004-01-08,yearly_table,"BSE announcement of 2003-12-23, scrip 500460",
+MUNJALAU,2006-03-31,10020915,2005-03-31,drop,,the change is dated above
+MUNJALAU,2006-05-24,10020915,2006-05-23,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2006/MUNJAL_AUTO_INDS_LTD-520059-MARCH-2006.PDF,record date of the demerger; the table has it from 31 March 2006
+NAHARSPING,2002-03-22,16827175,2002-03-21,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2001/NAHAR_SPG_MILLS_LTD-500296-MARCH-2001.PDF,"13,607,229 + 3,219,946"
+NAHARSPING,2002-03-31,16827175,2001-03-31,drop,,the change is dated above
+NAVA,2008-03-19,77873668,2008-03-18,bse_announcement,BSE announcement of 2008-03-19,states the new count; 67699475 to 77873668
+NAVA,2008-03-31,77873668,2007-03-31,drop,,the change is dated above
+NCC,2004-12-01,14400200,2004-11-30,bse_announcement,"BSE announcement of 2004-12-02, scrip 500294","11,450,200 + 2,950,000"
+NCC,2005-12-19,100298940,2005-12-18,bse_announcement,"BSE announcement of 2005-12-20, scrip 500294","79,751,000 + 20,547,940"
+NCC,2006-01-05,103234360,2006-01-04,bse_announcement,"BSE announcement of 2006-01-06, scrip 500294","+ 2,935,420"
+NIIT,1999-09-30,38649279,1999-09-29,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2000/ and 2004/NIIT_LTD-500304-MARCH-2004.PDF,
+NIIT,2004-07-16,19324639,2004-07-15,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2005/NIIT_LTD-500304-MARCH-2005.PDF,half the capital reduced and consolidated; NIIT did not trade in NSE around the day
+NSIL,2003-03-31,5136163,2002-03-31,drop,,the change is dated above
+NSIL,2003-09-16,5136163,2003-09-15,dated_report,"https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2003/ (scrip 500380 or its later code, annual report 2003)",
+ORCHPHARMA,2002-11-21,32381919,2002-11-20,bse_announcement,BSE announcement of 2002-11-21,the shares issued are the difference (+0.00000); 27999192 to 32381919
+ORCHPHARMA,2003-03-31,32381919,2002-03-31,drop,,the change is dated above
+ORCHPHARMA,2005-10-13,54820978,2005-10-12,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2006/ORCHID_PHARMA_LTD-524372-MARCH-2006.PDF,"51,197,878 + 3,623,100"
+ORCHPHARMA,2005-11-02,63470978,2005-11-01,bse_announcement,"BSE announcement of 2005-11-04, scrip 524372","+ 8,650,000"
+PANACEABIO,2006-10-09,60766912,2006-10-08,bse_announcement,BSE announcement of 2006-10-10,sum of 2 = difference (+0.00000); 57076600 to 65681504
+PANACEABIO,2006-10-26,65681504,2006-10-25,bse_announcement,BSE announcement of 2006-10-26,sum of 2 = difference (+0.00000); 57076600 to 65681504
+PANACEABIO,2007-03-31,65681504,2006-03-31,drop,,the change is dated above
+PATANJALI,2006-03-16,29925905,2006-03-15,bse_announcement,"BSE announcement of 2006-03-16, scrip 500368",stated
+PATANJALI,2006-03-31,29925905,2005-03-31,drop,,the change is dated above
+PATANJALI,2006-12-23,36478012,2006-12-22,bse_announcement,BSE announcement of 2006-12-26,the shares issued are the difference (+0.00000); 29925905 to 36478012
+PATANJALI,2007-03-31,36478012,2006-03-31,drop,,the change is dated above
+PATELENG,2006-05-19,59659090,2006-05-18,bse_announcement,BSE announcement of 2006-05-22,the shares issued are the difference (+0.00000); 50000000 to 59659090
+PATELENG,2007-03-31,59659090,2006-03-31,drop,,the change is dated above
+PEL,2004-12-27,190016005,2004-12-27,split_or_bonus,"pre2010/actions.csv",
+PEL,2005-01-02,38003201,2004-12-27,drop,,the change is dated above
+PEL,2005-07-15,190016005,2005-01-02,drop,,the change is dated above
+PEL,2005-09-25,209013133,2005-09-24,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2006/PIRAMAL_ENTERPRISES_LTD-500302-MARCH-2006.PDF,the shares issued are the difference (+0.00000); 190016005 to 209013133
+PEL,2006-03-31,209013133,2005-07-15,drop,,the change is dated above
+PENTACOMMU,2003-06-26,189160000,2003-06-25,bse_announcement,"BSE announcement of 2003-06-26, scrip 531492","59,160,000 + 130,000,000"
+PENTSFWARE,2001-07-13,60458296,2001-07-12,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2002/PENTAMEDIA_GRAPHICS_LTD-500329-MARCH-2002.PDF,"47,758,296 + 12,700,000"
+PENTSFWARE,2002-02-11,74958296,2002-02-10,bse_announcement,"BSE announcement of 2002-02-12, scrip 500329","+ 14,500,000"
+PENTSFWARE,2002-03-31,74958296,2001-03-31,drop,,the change is dated above
+PENTSFWARE,2002-11-25,144954125,2002-11-24,bse_announcement,"BSE announcement of 2002-11-26, scrip 500329","82,454,126 + 62,500,000"
+PENTSFWARE,2003-03-31,144954125,2002-09-24,drop,,the change is dated above
+PENTSFWARE,2003-06-11,219954125,2003-06-10,bse_announcement,"BSE announcement of 2003-06-11, scrip 500329","+ 75,000,000"
+PENTSFWARE,2003-08-27,235254125,2003-08-26,bse_announcement,"BSE announcement of 2003-08-27, scrip 500329","+ 15,300,000"
+PENTSFWARE,2003-09-12,244754125,2003-09-11,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2004/PENTAMEDIA_GRAPHICS_LTD-500329-MARCH-2004.PDF,"+ 9,500,000"
+PENTSFWARE,2004-03-31,244754125,2003-03-31,drop,,the change is dated above
+PGHH,2003-12-10,32460736,2003-12-10,split_or_bonus,"pre2010/actions.csv",
+PGHH,2004-07-08,32460000,2004-07-08,drop,,the change is dated above
+POLARIS,2000-04-26,34125100,2000-04-25,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2001/POLARIS_CONSULTING_&_SERVICES_LTD-532254-MARCH-2001.PDF,"split: ""the number of shares increased from 17,062,550 to 34,125,100""; ex-day 2000-04-26 (pre2010/actions.csv). The table's 27,100,000 doubles the count of March 1999"
+POLARIS,2001-03-31,34125100,2000-04-26,drop,,the change is dated above
+PSL,2009-08-27,53460911,2009-08-26,bse_announcement,"BSE announcement of 2009-08-27, scrip 526801","42,710,911 + 10,750,000"
+PSL,2010-01-05,53460911,2009-03-31,drop,,the change is dated above
+PUNJABCHEM,2004-09-22,4311324,2004-09-22,split_or_bonus,"pre2010/actions.csv",
+PUNJABCHEM,2005-03-31,4311324,2004-03-31,drop,,the change is dated above
+PVP,2005-08-31,17715880,2005-08-30,bse_announcement,"BSE announcement of 2005-09-01, scrip 517556","13,467,880 + 4,248,000"
+PVP,2005-09-30,17715880,2004-09-30,drop,,the change is dated above
+PVP,2006-02-21,24865880,2006-02-20,bse_announcement,"BSE announcement of 2006-02-21, scrip 517556","17,715,880 + 7,150,000"
+RAMANEWS,2006-07-28,58158030,2006-07-27,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2007/SHREE_RAMA_NEWSPRINT_LTD-500356-MARCH-2007.PDF,record date; four Rs 2.50 shares into one of Rs 10
+RAMANEWS,2007-03-31,58158032,2006-03-31,drop,,the change is dated above
+RAMCOSYS,2006-02-05,15356461,2006-02-04,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2006/RAMCO_SYSTEMS_LTD-532370-MARCH-2006.PDF,"rights 1:4 ""allotments were made on 5th February, 2006""; the table's next count"
+RAMCOSYS,2006-03-31,15356461,2005-03-31,drop,,the change is dated above
+RELIANCE,2002-10-19,1396377536,2002-10-18,bse_announcement,"BSE announcement of 2002-10-25, scrip 500325","1,053,757,027 + 342,620,509"
+RELIANCE,2002-10-31,1396376648,2002-03-31,drop,,the change is dated above
+RELINFRA,2003-11-07,152824677,2003-11-06,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2004/RELIANCE_INFRASTRUCTURE_LTD-500390-MARCH-2004.PDF,stated in the report's table
+RELINFRA,2004-03-23,171504713,2004-03-22,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2004/RELIANCE_INFRASTRUCTURE_LTD-500390-MARCH-2004.PDF,stated
+RELMEDIA,2005-09-12,39800750,2005-09-11,bse_announcement,"BSE announcement of 2005-09-12, scrip 532399",stated in an open-offer notice; AR: listed on BSE from 8 August 2005
+RELMEDIA,2006-03-31,39800750,2005-03-31,drop,,the change is dated above
+RICOAUTO,2005-06-14,122585000,2005-06-13,bse_announcement,BSE announcement of 2005-06-14,the shares issued are the difference (+0.00000); 107170000 to 122585000
+RICOAUTO,2006-03-31,122585000,2005-03-31,drop,,the change is dated above
+RNRL,2007-10-25,1633130422,2007-10-24,bse_announcement,BSE announcement of 2007-10-26,the shares issued are the difference (+0.00000); 1473130422 to 1633130422
+RNRL,2008-03-31,1633130422,2007-03-31,drop,,the change is dated above
+SAKHTISUG,2004-07-06,31373066,2004-07-05,bse_announcement,BSE announcement of 2004-07-06,the shares issued are the difference (+0.00000); 27732066 to 31373066
+SAKHTISUG,2005-03-31,31373066,2004-03-31,drop,,the change is dated above
+SBIN,2008-01-31,631558654,2008-01-27,nse_capital,rights ex-date: the change cannot be before it,
+SHRIRAMFIN,2005-02-16,55378549,2005-02-15,bse_announcement,"BSE announcement of 2005-02-16, scrip 511218","41,899,549 + 13,479,000; a further 10,050,000 by 31 March 2005 is undated"
+SHRIRAMFIN,2005-12-23,126061899,2005-12-22,bse_announcement,"BSE announcement of 2005-12-23, scrip 511218","65,428,549 + 60,633,350"
+SHRIRAMFIN,2006-02-02,150540580,2006-02-01,bse_announcement,"BSE announcement of 2006-02-02, scrip 511218","126,061,899 + 24,478,681"
+SHRIRAMFIN,2006-03-31,150540580,2005-03-31,drop,,the change is dated above
+SHRIRAMFIN,2007-02-12,169186466,2007-02-11,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2007/SHRIRAM_TRANSPORT_FINANCE_CO_LTD-511218-MARCH-2007.PDF,"150,540,580 + 18,645,886"
+SHRIRAMFIN,2007-03-30,178286466,2007-03-29,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2007/SHRIRAM_TRANSPORT_FINANCE_CO_LTD-511218-MARCH-2007.PDF,"+ 9,100,000"
+SHYAMTEL,2006-11-06,11270000,2006-11-05,dated_report,"https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2007/ (Shyam Telecom, annual report 2007)",
+SHYAMTEL,2007-03-31,11270000,2006-03-31,drop,,the change is dated above
+SILVERLINE,1999-05-07,60000000,1999-05-06,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2000/SILVERLINE_TECHNOLOGIES_LTD-500389-MARCH-2000.PDF,"37,949,970 + 22,050,030"
+SILVERLINE,1999-12-28,64500000,1999-12-27,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2000/SILVERLINE_TECHNOLOGIES_LTD-500389-MARCH-2000.PDF,"+ 4,500,000"
+SILVERLINE,2000-03-31,64500000,1997-03-31,drop,,the change is dated above
+SILVERLINE,2002-02-08,94254884,2002-02-07,bse_announcement,"BSE announcement of 2002-02-08, scrip 500389","85,654,884 + 8,600,000"
+SILVERLINE,2002-02-13,107854884,2002-02-12,bse_announcement,"BSE announcement of 2002-02-13, scrip 500389","+ 13,600,000"
+SILVERLINE,2002-03-31,107854884,2001-03-31,drop,,the change is dated above
+SILVERLINE,2002-11-22,167854884,2002-11-21,bse_announcement,"BSE announcement of 2002-11-22, scrip 500389","107,854,884 + 60,000,000"
+SINTEX,2005-01-31,17561664,2005-01-30,bse_announcement,"BSE announcement of 2005-02-02, scrip 502742","14,561,664 + 3,000,000"
+SINTEX,2005-03-16,18476664,2005-03-15,bse_announcement,"BSE announcement of 2005-03-16, scrip 502742","+ 915,000"
+SINTEX,2005-03-31,18476664,2004-03-31,drop,,the change is dated above
+SINTEX,2007-01-06,111938763,2007-01-05,bse_announcement,BSE announcement of 2007-01-08,states the new count; 98658320 to 111938763
+SINTEX,2007-03-31,111938763,2006-03-31,drop,,the change is dated above
+SINTEX,2008-03-24,136495433,2008-03-23,bse_announcement,BSE announcement of 2008-03-24,states the new count; 111938763 to 136495433
+SINTEX,2008-03-31,136495433,2007-03-31,drop,,the change is dated above
+SKUMARSYNF,2007-02-15,192608706,2007-02-14,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2007/S_KUMAR_NATIONWIDE_LTD-514304-MARCH-2007.PDF,"192,703,316 less the 94,610 of 3 March 2007"
+SKUMARSYNF,2007-03-03,192703316,2007-03-02,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2007/S_KUMAR_NATIONWIDE_LTD-514304-MARCH-2007.PDF,stated
+SKUMARSYNF,2007-03-31,192703316,2006-03-31,drop,,the change is dated above
+SOBHA,2009-07-03,98063868,2009-07-02,bse_announcement,"BSE announcement of 2009-07-03, scrip 532784","72,901,733 + 25,162,135"
+SOBHA,2010-01-05,98063868,2009-03-31,drop,,the change is dated above
+SOUTHBANK,2004-10-12,47677920,2004-10-11,bse_announcement,"BSE announcement of 2004-10-12, scrip 532218","35,758,440 + 11,919,480"
+SOUTHBANK,2005-03-31,47677920,2004-09-11,drop,,the change is dated above
+SPSL,2007-10-01,118282917,2007-09-30,bse_announcement,"BSE announcement of 2007-10-01, scrip 513349",stated
+SPSL,2008-03-31,118282917,2007-09-06,drop,,the change is dated above
+SREINFRA,2005-04-19,87888906,2005-04-18,bse_announcement,"BSE announcement of 2005-04-19, scrip 523756","53,294,906 + 34,594,000"
+SREINFRA,2005-11-22,108938962,2005-11-21,bse_announcement,"BSE announcement of 2005-11-25, scrip 523756","+ 21,050,056"
+SREINFRA,2006-03-31,108942518,2005-03-31,drop,,the change is dated above
+SRIADIKARI,2007-10-25,9283500,2007-10-25,split_or_bonus,BSE action list,
+SRIADIKARI,2008-03-31,9283500,2007-03-31,drop,,the change is dated above
+STAR,2008-06-17,40050014,2008-06-16,bse_announcement,BSE announcement of 2008-06-17,states the new count; 35004289 to 40050014
+STAR,2008-12-31,40050014,2007-12-31,drop,,the change is dated above
+STER,2004-09-23,107659669,2004-09-22,bse_announcement,"BSE announcement of 2004-09-24, scrip 500900","71,799,620 + 35,860,049"
+STER,2007-06-19,708485850,2007-06-18,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2008/STERLITE_INDS_INDIA_LTD-500900-MARCH-2008.PDF,"558,692,345 + 150,000,000 ADS (table 708,485,850)"
+STER,2008-01-31,708485850,2007-03-31,drop,,the change is dated above
+STERLINBIO,2003-10-03,85635470,2003-10-02,bse_announcement,BSE announcement of 2003-10-03,the shares issued are the difference (+0.00000); 71667200 to 85635470
+STERLINBIO,2003-12-31,85635470,2002-12-31,drop,,the change is dated above
+SUBROS,2004-09-23,11997720,2004-09-23,split_or_bonus,"pre2010/actions.csv",
+SUBROS,2005-07-13,11996160,2005-07-13,drop,,the change is dated above
+SUDARCOLOR,2006-05-02,26660745,2006-05-01,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2006/ (scrip 506390),
+SUDARCOLOR,2006-12-31,26660745,2006-03-31,drop,,the change is dated above
+SUMMIT,2007-03-30,41935854,2007-03-29,bse_announcement,BSE announcement of 2007-04-05,the shares issued are the difference (+0.00000); 37635854 to 41935854
+SUMMIT,2007-03-31,41935854,2006-03-31,drop,,the change is dated above
+SUMMIT,2007-10-22,48507854,2007-10-21,bse_announcement,BSE announcement of 2007-10-22,the shares issued are the difference (+0.00000); 41935854 to 48507854
+SUMMIT,2008-03-31,48507854,2007-03-31,drop,,the change is dated above
+SUMMIT,2008-06-27,53687854,2008-06-26,bse_announcement,"BSE announcement of 2008-06-27, scrip 504807","48,507,854 + 5,180,000"
+SUNTV,2006-12-01,68889155,2006-11-30,bse_announcement,BSE announcement of 2006-12-01,states the new count; 62000155 to 68889155
+SUNTV,2007-03-31,68889155,2006-03-31,drop,,the change is dated above
+SUPREMEIND,2006-11-13,27621674,2006-11-12,bse_announcement,"BSE announcement of 2006-11-30, scrip 509930","1:1 bonus of 13,810,837 shares; the table's 26,781,674 is wrong"
+SUPREMEIND,2006-12-31,13810837,2006-11-13,drop,,the change is dated above
+SUPREMEIND,2007-06-30,27621674,2007-03-31,drop,,the change is dated above
+TATAFIN,2003-10-15,179599225,2003-10-14,bse_announcement,"BSE announcement of 2003-10-15, scrip 511231","66,519,692 + 60,309,084 + 52,770,449"
+TATASTLBSL,2002-08-09,40471662,2002-08-08,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2002/TATA_STEEL_BSL_LTD-500055-MARCH-2002.PDF,"33,039,600 + 7,432,062"
+TATASTLBSL,2003-03-31,40471662,2002-03-31,drop,,the change is dated above
+TFCILTD,2008-02-25,80716748,2008-02-24,bse_announcement,BSE announcement of 2008-02-25,the shares issued are the difference (+0.00000); 67419100 to 80716748
+TFCILTD,2008-03-31,80716748,2007-03-31,drop,,the change is dated above
+TRENT,2007-07-19,18903343,2007-07-18,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2007/TRENT_LTD-500251-MARCH-2007.PDF,"15,760,737 + 3,142,606"
+TRIDENT,2009-01-05,222194675,2009-01-04,bse_announcement,BSE announcement of 2009-01-05,states the new count; 194194675 to 222194675
+TRIDENT,2009-03-31,222194675,2008-03-31,drop,,the change is dated above
+TRIGYN,2000-04-03,7498000,2000-04-02,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2000/LEADING_EDGE_SYSTEMS_LTD-517562-MARCH-2000.PDF,"6,986,000 + 512,000"
+TRIGYN,2000-04-11,14848000,2000-04-10,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2000/LEADING_EDGE_SYSTEMS_LTD-517562-MARCH-2000.PDF,"+ 7,350,000 (table 14,849,875)"
+TRIGYN,2001-03-31,14849875,2000-03-31,drop,,the change is dated above
+TV-18,2003-11-18,13425710,2003-11-17,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2004/TELEVISION_EIGHTEEN_INDIA_LTD-532299-MARCH-2004.PDF,"11,642,088 + 1,783,622"
+TV-18,2003-12-23,13925710,2003-12-22,bse_announcement,"BSE announcement of 2003-12-23, scrip 532299","+ 500,000"
+TV-18,2007-02-13,56561140,2006-03-31,bse_announcement,"BSE announcement of 2007-02-14, scrip 532299","the last 3,076,923 of the year; the earlier part came with the scheme (record date 24 November 2006)"
+TV-18,2007-03-31,56561140,2006-03-31,drop,,the change is dated above
+TV18BRDCST,2008-11-28,144845323,2008-11-27,bse_announcement,"BSE announcement of 2008-11-28, scrip 532800","133,640,815 + 11,204,508"
+TV18BRDCST,2009-01-22,157345323,2009-01-21,bse_announcement,"BSE announcement of 2009-01-22, scrip 532800","+ 12,500,000; 21.8 million more in the year is undated"
+UCAL,2009-09-29,22113625,2009-09-28,bse_announcement,"BSE announcement of 2009-09-30, scrip 500464","13,896,000 + 8,217,625"
+UCAL,2010-03-31,22113625,2009-03-31,drop,,the change is dated above
+UCOBANK,2008-12-30,549360000,2008-12-29,bse_announcement,"BSE announcement of 2008-12-30, scrip 532505",stated as the capital after restructuring; its day may be a few days off
+UCOBANK,2009-03-31,549360000,2008-03-31,drop,,the change is dated above
+UFLEX,2001-11-22,39070537,2001-11-21,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2002/UFLEX_LTD-500148-MARCH-2002.PDF,stated
+UFLEX,2002-03-31,39070537,2001-03-31,drop,,the change is dated above
+UFLEX,2003-06-02,49070537,2003-06-01,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2003/UFLEX_LTD-500148-MARCH-2003.PDF,"39,070,537 + 10,000,000"
+UFLEX,2004-03-31,49070537,2003-03-31,drop,,the change is dated above
+UNITDSPR,2006-03-30,60471409,2006-03-29,bse_announcement,BSE announcement of 2006-03-30,states the new count; 51720028 to 60471409
+UNITDSPR,2006-03-31,60471409,2005-03-31,drop,,the change is dated above
+UNITDSPR,2006-11-06,94481930,2006-11-05,bse_announcement,"BSE announcement of 2006-11-06, scrip 532432","60,471,409 + 34,010,521"
+UNITDSPR,2007-03-31,94481930,2006-03-31,drop,,the change is dated above
+VALUEIND,2008-03-17,39313359,2008-03-16,bse_announcement,BSE announcement of 2008-03-17,the shares issued are the difference (+0.00000); 33175000 to 39313359
+VALUEIND,2008-03-31,39313359,2007-03-31,drop,,the change is dated above
+VIRALFILA,1998-03-31,8312500,1998-03-31,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/1999/VIRAL_FILAMENTS_LTD-500442-MARCH-1999.PDF,"balance sheet of 31 March 1999, column 31/03/98: 83,12,500"
+VIRALFILA,1999-03-31,8312500,1999-03-31,drop,,the change is dated above
+VISAKAIND,2007-01-24,13572957,2007-01-23,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2007/VISAKA_INDS_LTD-509055-MARCH-2007.PDF,"10,674,357 + 2,898,600"
+WSTCSTPAPR,2007-11-30,48876800,2007-11-29,bse_announcement,"BSE announcement of 2007-11-30, scrip 500444","44,703,400 + 4,173,400"
+WSTCSTPAPR,2007-12-08,54757680,2007-12-07,bse_announcement,"BSE announcement of 2007-12-10, scrip 500444","+ 5,880,880"
+WSTCSTPAPR,2008-03-25,57375330,2008-03-24,bse_announcement,"BSE announcement of 2008-03-25, scrip 500444","+ 2,617,650"
+WSTCSTPAPR,2008-03-31,57375330,2007-10-26,drop,,the change is dated above

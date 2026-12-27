@@ -33,6 +33,7 @@ SOURCES = {          # best first; the first one wins on a day two sources share
     "nse_index_file": "NSE CNX 500 index file, ISSUE_CAP (Jan to Oct 2010)",
     "nse_review": "NSE yearly market review, month-end market cap of the Nifty 50 / close (Apr 1998 to Mar 2004)",
     "offer_document": "prospectus, letter of offer or public announcement at SEBI (company_documents.csv, with its link)",
+    "bse_announcement": "company's announcement to BSE of the day it issued the shares (dated_changes.csv)",
     "dated_report": "annual report at BSE, the count on a day it states (company_documents.csv, with its link)",
     "yearly_table": "yearly capital table, financial year end (1990 on)",
     "yearly_table_2": "a second yearly capital table (2006 on, some companies since gone)",
@@ -162,6 +163,17 @@ def series(obs: pd.DataFrame, acts: pd.DataFrame | None, unmade: list | None = N
     return out, late
 
 
+def dated(c: pd.DataFrame, changes: pd.DataFrame) -> pd.DataFrame:
+    """counts.csv with dated_changes.csv put in: a yearly figure says in which year the count changed, the
+    company's own announcement or report on which day. A row whose source is "drop" takes one out: the same
+    change by its year end, or a figure shown wrong (its note says why)."""
+    key = ["ticker", "from"]
+    c = c.merge(changes[key].drop_duplicates(), on=key, how="left", indicator=True)
+    c = c[c._merge == "left_only"][["ticker", "from", "shares", "not_before", "source"]]
+    c = pd.concat([c, changes[changes.source != "drop"][list(c.columns)]]).sort_values(key)
+    return c[~(c.shares / c.groupby("ticker").shares.shift() - 1).abs().le(1e-9)]     # the same count again
+
+
 def main(obs_f: str, acts_f: str, gr_f: str, out: str) -> None:
     o = pd.read_pickle(obs_f)[["ticker", "date", "shares", "source"]]
     g = pd.read_pickle(gr_f)[["ticker", "date", "shares", "source"]]
@@ -185,6 +197,7 @@ def main(obs_f: str, acts_f: str, gr_f: str, out: str) -> None:
     for k in ("from", "not_before"):
         c[k] = pd.to_datetime(c[k]).dt.strftime("%Y-%m-%d")
     c = c.drop_duplicates(["ticker", "from"], keep="last")      # a split and a bonus on one day: the count after both
+    c = dated(c, pd.read_csv(Path(__file__).with_name("dated_changes.csv")))
     Path(out).mkdir(parents=True, exist_ok=True)
     c.to_csv(Path(out) / "counts.csv", index=False)
     wide = (pd.to_datetime(c["from"]) - pd.to_datetime(c.not_before)).dt.days

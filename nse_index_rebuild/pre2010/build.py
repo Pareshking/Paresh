@@ -25,6 +25,9 @@ NAMES = HERE / "names.csv"
 HISTORY = HERE.parents[1] / "data" / "membership_history.json"
 START, END = "1998-08-01", "2010-01-01"
 SIZE = 500
+# The workbook's date against the notice of the day, where the notice is plain: "excluded w.e.f. July 21, 2006", the first
+# day Rama Newsprint was suspended (IISL press release of 20 July 2006).
+BY_NOTICE = {("2006-08-02", "Shree Rama Newsprint Ltd."): "2006-07-21", ("2006-08-02", "B L Kashyap & Sons Ltd."): "2006-07-21"}
 
 
 def _clean(name: object) -> str:
@@ -40,6 +43,7 @@ def workbook_events(path: Path = WORKBOOK) -> list[tuple[str, str, str]]:
     for _, date, name, what in sheet.itertuples(index=False):
         day = dt.datetime.strptime(str(date).strip(), "%d-%m-%Y").date().isoformat() if isinstance(date, str) \
             else pd.Timestamp(date).date().isoformat()
+        day = BY_NOTICE.get((day, _clean(name)), day)
         if day < END:
             out.append((day, "IN" if str(what).strip().startswith("Inclusion") else "OUT", _clean(name)))
     return sorted(out, key=lambda e: e[0])

@@ -508,8 +508,8 @@
   {
    "symbol": "PAISALO",
    "before": "2012-01-05",
-   "factor": 0.8754,
-   "evidence": "Demerger of S. E. Power, 1 share for 1 of S. E. Investments (now Paisalo Digital). The price rose that day, so it is priced by the new share's first close: 33.25 on 27 Jul 2012; factor C / (C + V), C 233.60. NSE's daily file proves the pair (first previous close 204.30). https://www.bseindia.com/bseplus/AnnualReport/534598/5345980312.pdf (S331)"
+   "factor": 0.9531,
+   "evidence": "Demerger of S. E. Power, 1 share for 1 of S. E. Investments (now Paisalo Digital). The price rose that day, so it is priced by the new share's own price once it was really traded: 11.50, 22 Aug 2012. Its first close (33.25 on 27 Jul 2012) was no market price: it then fell by the daily limit for eight sessions on 85 to 575 shares a day, and by two thirds in four weeks. Factor C / (C + V), C 233.60. NSE's daily file proves the pair (first previous close 204.30). https://www.bseindia.com/bseplus/AnnualReport/534598/5345980312.pdf (S331, 27 Dec 2026; 0.8754 with the first close)"
   },
   {
    "symbol": "NETWORK18",
@@ -546,6 +546,18 @@
    "before": "2012-03-26",
    "factor": 0.4795,
    "evidence": "Demerger of Prozone Capital Shopping Centres, ex 7 Mar 2012: NSE's file gives the new share's first previous close (12 Sep 2012) as 34.10, Provogue's last before the ex-date; BSE lists the day as a scheme of arrangement. Not dealt in from 7 to 23 Mar; 34.10 to 16.35 on 26 Mar, on BSE too. Priced at the ex-date fall, as every demerger here (S331, audit of 27 Dec 2026)"
+  },
+  {
+   "symbol": "KIRLOSBROS",
+   "before": "2010-04-20",
+   "factor": 1.1133,
+   "evidence": "Scheme with Kirloskar Brothers Investments: 15 new shares (Rs 2) for every 20 held, and 1 share of the investment company for each 15 so held; record date 10 Mar 2010. NSE lists no action. For one old share: 0.75 x 337.35 (20 Apr 2010) and 0.05 x 1,000.10 (the investment company's first close, 4 Jan 2011) = Rs 303.02 against 260.55, so old prices are multiplied by 337.35 / 303.02. The company's annual report for 2009-10, note 31: 10,57,64,355 shares became 7,93,23,266. https://www.theautochannel.com of 21 Apr 2010 (S331, 27 Dec 2026)"
+  },
+  {
+   "symbol": "ASIANHOTNR",
+   "before": "2010-04-07",
+   "factor": 0.7614,
+   "evidence": "Asian Hotels split in three: for every 2 shares held, 1 of Asian Hotels (North), 1 of (West) and 1 of (East). NSE lists no action. Priced by the first closes: 502.90 (7 Apr 2010), 420.90 (5 Aug 2010) and 397.20 (11 Aug 2010), half of each = Rs 660.50 a share held against 559.95; factor 502.90 / 660.50. NSE's daily file proves the three: each first previous close is 559.95. Terms: annual report of Asian Hotels (West) for 2009-10, notes (S331, 27 Dec 2026)"
   }
  ],
  "special_sessions": {

@@ -33,7 +33,8 @@ def test_every_action_has_a_known_company_a_size_and_a_source(bp):
     for a in _rows("actions.csv"):
         assert a["ticker"] in key and a["action"] and a["source"], a
         # above 1 only when a holder was left with fewer shares
-        assert 0 < float(a["factor"]) < 1 or "consolidation" in a["action"] or "half of each holding" in a["action"], a
+        assert 0 < float(a["factor"]) < 1 or any(
+            w in a["action"] for w in ("consolidation", "half of each holding", "capital reduced")), a
         assert a["note"] in ("", "price of the day", "inferred"), a
         # from 2000 every size has a source; only the ex-date of an April 2000 interim dividend may be inferred (F85)
         assert a["note"] != "inferred" or a["date"] < "2000" or ("interim dividend" in a["action"] and a["date"] < "2000-06"), a

@@ -128,3 +128,37 @@ def test_a_table_is_not_set_aside_for_a_count_more_than_200_days_away():
     g = pd.DataFrame({"ticker": ["A"], "date": ["2018-03-31"], "shares": [200.0], "source": ["yearly_table"]})
     nse = pd.DataFrame({"ticker": ["A"], "date": ["2019-01-31"], "shares": [469.0]})
     assert len(readings.agreeing(g, nse)) == 1
+
+
+def test_a_dated_change_replaces_the_year_end_one():
+    """HFCL: 78.8 million by its table until 31 March 2003, 148.0 million by its announcement of 28 March."""
+    c = pd.DataFrame({"ticker": "H", "from": ["2001-03-31", "2003-03-31", "2004-03-31"], "shares": [79., 148., 150.],
+                      "not_before": ["2001-03-31", "2002-03-31", "2003-03-31"], "source": "yearly_table"})
+    d = pd.DataFrame({"ticker": "H", "from": ["2003-03-28", "2003-03-31"], "shares": [148., 148.],
+                      "not_before": ["2003-03-27", None], "source": ["bse_announcement", "drop"]})
+    got = build.dated(c, d)
+    assert got["from"].tolist() == ["2001-03-31", "2003-03-28", "2004-03-31"]
+    assert got.source.tolist() == ["yearly_table", "bse_announcement", "yearly_table"]
+
+
+def test_the_dated_changes_are_in_the_committed_counts():
+    c = pd.read_csv(HERE / "counts.csv").set_index(["ticker", "from"]).shares
+    d = pd.read_csv(HERE / "dated_changes.csv")
+    assert not d.duplicated(["ticker", "from", "source"]).any()
+    assert set(d.source) <= {*build.SOURCES, "split_or_bonus", "drop"}
+    put = d[d.source != "drop"]
+    assert put.document.notna().all()
+    held = c.reindex(pd.MultiIndex.from_frame(put[["ticker", "from"]]))
+    assert (held.isna() | (held.to_numpy() == put.shares.to_numpy())).all() and held.isna().sum() <= 5
+    assert c["PEL", "2004-12-27"] == 190016005 and c["CHOLAFIN", "2004-03-31"] == 25299033
+
+
+def test_a_share_already_trading_when_the_table_starts_is_not_a_new_listing():
+    days = pd.date_range("2004-08-25", "2005-06-30", freq="B")
+    closes = pd.DataFrame({"OLD": 10., "NEW": np.where(days >= "2004-11-01", 10., np.nan)}, index=days)
+    c = pd.DataFrame([(t, a, n, b) for t in closes for a, n, b in [("2004-03-31", 1e7, "2004-03-31"), ("2005-03-31", 5e7, "2004-03-31")]],
+                     columns=["ticker", "from", "shares", "not_before"])
+    c["from"], c["not_before"] = pd.to_datetime(c["from"]), pd.to_datetime(c.not_before)
+    got = market_cap.market_caps(closes, counts=c)
+    assert got.OLD[:"2005-03-30"].isna().all() and (got.OLD["2005-03-31":] == 50).all()
+    assert (got.NEW["2004-11-01":] == 50).all()

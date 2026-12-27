@@ -6,8 +6,9 @@ price history is not used and not changed: it is divided by later splits.
 | File | What it is |
 |---|---|
 | `counts.csv` | One row per change: ticker (today's), `from`, `shares`, `not_before` (the last day the old count was still seen), `source` |
+| `dated_changes.csv` | The day a count changed, where only the year was known: company announcements to BSE, annual reports. `drop` takes out the year-end row it replaces, or a wrong figure |
 | `company_documents.csv` | Counts read by eye from SEBI offer documents and annual reports, each with its link where there is one |
-| `old_tickers.csv` | 67 old tickers `src/loaders/nse_identity.py` does not link to today's, read by `readings.py`: look a company up under `today` |
+| `old_tickers.csv` | 68 old tickers `src/loaders/nse_identity.py` does not link to today's, read by `readings.py`: look a company up under `today` |
 | `promoters.csv` | The promoters' share of each company, by filing at NSE, from December 2015: a row when it changed |
 | `market_cap.py` | `shares_on` and `market_caps`: the count on a day, empty where it is not known |
 | `fetch.py`, `readings.py`, `build.py` | Download, read, build. `build.py` states each source and rule |
@@ -57,17 +58,17 @@ count (and one whose date is sure):
 
 | Month end | Members | Traded | Count | Sure |
 |---|---|---|---|---|
-| Dec 1998 | 500 | 476 | 476 | 474 |
-| Dec 2000 | 500 | 472 | 472 | 453 |
-| Dec 2002 | 500 | 499 | 499 | 479 |
-| Dec 2004 | 500 | 500 | 500 | 475 |
-| Dec 2006 | 500 | 500 | 500 | 469 |
-| Dec 2008 | 500 | 498 | 498 | 490 |
+| Dec 1998 | 500 | 487 | 483 | 453 |
+| Dec 2000 | 500 | 482 | 482 | 462 |
+| Dec 2002 | 500 | 500 | 500 | 486 |
+| Dec 2004 | 500 | 500 | 500 | 489 |
+| Dec 2006 | 500 | 500 | 498 | 485 |
+| Dec 2008 | 500 | 500 | 500 | 497 |
 
-August 1998 to December 2009: 67,227 of the 67,232 company-months with a price have a count, and in 64,405 (95.8%) the date
-is sure too. The five without: Good Value Marketing, August to November 1998 (its count is known from March 2002: 20,996,419)
-and AgrEvo India, January and February 2000 (known from 10 March 2000). (An earlier table here counted a company
-that left the index and came back only once, so it showed 463 to 483 members.)
+August 1998 to December 2009, measured on 27 December with BSE's days in: of 67,683 company-months with a price, 56 have no proven count and in 2,018 (3.0%)
+a change of over a fifth is not dated. Without: Modi Xerox 10, RCOM and RNRL 9 each (2006), Industrial Oxygen 7, Oswal Chemicals 7, 20th Century Finance 5,
+Good Value and Amrut 3 each, NIIT 2, Aventis 1. RCOM and RNRL first traded in March 2006, so `market_cap.py` gives them the count that follows. Earlier tables here called 51 of the 56
+certain: the first day of the price table was taken for a listing.
 
 From 2010 to December 2026 every member of the Nifty 500 and the Total Market has a count in every month it has a
 price (117,825 company-months). In 1,079 of them (0.9%) the date of a large change is not known and `market_cap.py`
@@ -85,6 +86,5 @@ terms before the reports were found were 14 shares and 1 share off (Burroughs We
 
 - Shares with differential voting rights and partly paid shares are not added to the ordinary count.
 - The yearly tables of companies outside the Nifty 500 before 2010 were checked by the totals only.
-- A demerger is dated in a yearly table by its accounts: Jindal Strips (NSIL) shows 5.1 million shares from March 2003, but
-  its price fell in September 2003, so its market cap of April to September 2003 is too low.
+- Deccan Chronicle 2007 and Sirpur Paper 2006 are wrong and could not be put right (S331_AUDITS_2026-12-27.md).
 - Free float is held only as the promoters' share (from December 2015); locked-in shares are not taken out.

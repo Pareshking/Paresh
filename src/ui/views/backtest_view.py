@@ -1210,7 +1210,7 @@ def _windows_cover_max_drawdown(f: dict) -> bool:
 EARLY_STOPPED = ("Before 2010, a share with no trade on NSE or BSE for 20 sessions is sold at {stop:g}% of its last price, or at the whole of it "
                  "where it was merged, restructured or bought out; from 2010, stocks are valued at their last price. ")
 # The count of open company-years: docs/DATA_FINDINGS.md F91. Update it there and here together.
-EARLY_PRICES = ("NSE’s daily files, and BSE’s close where only BSE traded the share, with 847 splits, bonuses, rights issues, demergers and large dividends taken out, each with its source. "
+EARLY_PRICES = ("NSE’s daily files, and BSE’s close where only BSE traded the share, with 848 splits, bonuses, rights issues, demergers and large dividends taken out, each with its source. "
                 "Usable, but less certain than the years after 2010: whether some small companies paid a dividend of 10% or more in "
                 "1998 to 2000 rests on indirect evidence, and for one it is not known; a share not traded for over 30 days is not bought for a year.")
 
@@ -1273,9 +1273,8 @@ def section_trust(f: dict) -> list:
     if h.get("early"):
         checks.append(("Prices before 2010", EARLY_PRICES, "Soft spot"))
     checks.append(("A second source for the result",
-                   ("July 1999 to December 2009 was worked out a second time by a separate program of ours: the two agree within about "
-                    "1.5 points a year. No outside source: from 2010 the replay is our own engine alone. " if h.get("early") else
-                    "No second source: the replay is our own engine. ")
+                   "The default run was worked out again by a second program of ours, written from the rules alone (27 Dec 2026): "
+                   "the same trades, and within 0.1 points a year from July 1999 and from January 2010. No outside source. "
                    + "Prices pass the long file’s audits (other price histories and BSE).", "Not checked"))
     tone = {"Checked": "dh-up", "Soft spot": "dh-watch", "Not checked": "dh-watch"}
     body = "".join(f'<tr><th scope="row">{e(a)}</th><td>{e(b)}</td><td class="bt-st {tone[c]}">{e(c)}</td></tr>' for a, b, c in checks)
