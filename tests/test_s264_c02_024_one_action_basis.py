@@ -36,7 +36,7 @@ def _acts(rows: list[dict]) -> pd.DataFrame:
 
 
 def test_one_list_names_every_kind_the_basis_reads():
-    assert na.BASIS_KINDS == ("split", "bonus", "consolidation", "demerger", "scheme", "rights", "dividend", "bonus_preference")
+    assert na.BASIS_KINDS == ("split", "bonus", "consolidation", "demerger", "scheme", "rights", "dividend")
 
 
 def test_the_store_keeps_schemes_and_dividends():

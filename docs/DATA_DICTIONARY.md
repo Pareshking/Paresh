@@ -55,7 +55,6 @@ change, from a clone with that history; do not edit by hand. What each dataset m
 | `data/record_books.json` | 5 keys | 1000, 750, combined, nano, shadow |  | monthly_track_record |
 | `data/reference/early_lists.json` | 3 keys | about, indices, sectors |  | pull requests only (`nse_index_rebuild/pre2010/publish_files.py lists`, S334) |
 | `data/reference/historical_industries.csv` | 217 | ISIN, NSE_SYMBOL, COMPANY_NAME, MACRO_SECTOR, SECTOR, INDUSTRY, BASIC_INDUSTRY, CONFIDENCE, SOURCE_URL, NOTES |  | not changed in 60 days (daily_sync stage all of `data/`) |
-| `data/reference/known_demergers.csv` | 23 | symbol, ex_date, ratio, new_company, source | `ex_date` 2008-02-15 to 2018-04-05 | by hand (S331) |
 | `data/reference/nse/CHANGES.json` | 3 keys | fetched_at_utc, new, touching_members |  | nse_reference_sync |
 | `data/reference/nse/MANIFEST.json` | 2 keys | fetched_at_utc, files |  | nse_reference_sync |
 | `data/reference/nse/anchor_checks.jsonl` | 597 | agrees, date_utc, history, index, niftyindices, nsearchives, only_history_vs_niftyindices, only_history_vs_nsearchives, only_niftyindices, only_nsearchives, not_published_on, lags_notices | `date_utc` 2026-10-02 to 2026-12-24 | nse_reference_sync |
