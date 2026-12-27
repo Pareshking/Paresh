@@ -498,10 +498,12 @@ The row until 27 Dec 2026: | S306 | Production QA's desktop Configuration check 
 
 ## S342
 
+The row and the plan (`S342_PLAN_2026-12-27.md`) are on `claude/vibrant-shannon-i0iq0d` until they merge.
+
 **The user, 27 Dec 2026:** "We must have single file, start working on dividend adjustment above 10% if required, we already found old data, ask the same session to work on it as it knows where in exchange as well as other sites have those data. Let's have correct Backtest. I understand screener is not doing adjustment but we should do it to stick to real world Backtest".
 
 How it stands that day: the Backtest already takes out payouts of 10% or more (`nse_adjusted.LARGE_DIVIDEND`; 244 of them before 2010 in `pre2010/actions.csv`), from two files with two lists of actions, joined at January 2010 when a run starts earlier. The live ranking, on Screener's closes, leaves them in; its correction is built and waits for the freeze read (S331).
 
 - **A. One file.** August 1997 to date, one rule, one ledger; the years before 2010 are fixed input to the nightly build. Default runs and 20 other settings must give the same trades, or each difference is named. A run from 2010 must not get slower or heavier. The files published today stay until every reader has moved.
-- **B. The ledger of payouts.** Date, amount, close before, per cent, sources, decision. Thin places to look at first: 2003 to 2009 (none or one a year from 2004), 141 companies without a BSE code match since 2008, interim and special dividends of one ex-date, capital returned in a reduction, everything from 9 to 11%.
+- **B. The ledger of payouts.** Date, amount, close before, per cent, sources, decision. Thin places to look at first: mid-2002 to 2004, where both exchanges' lists are nearly empty (2005 to 2009 are covered by NSE's list of 500 to 1,000 dividends a year; corrected 27 Dec), 141 companies without a BSE code match since 2008, interim and special dividends of one ex-date, capital returned in a reduction, everything from 9 to 11%.
 - **C. The ranking** reads the same ledger, and a nightly check compares its closes with the single file. It moves ranks, so the user sees the figures first. Whether the ranking should read the single file itself is only measured, not built: the user has twice kept Screener for the night (S308).

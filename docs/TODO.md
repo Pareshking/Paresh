@@ -10,7 +10,7 @@ with the date and the PR or run that proves it; move it to
 
 _Last updated: 2026-12-27_
 
-**Taking an S-number:** check `main`, every open pull request and the launch branches in HANDOVER first. Next free: S343.
+**Taking an S-number:** check `main`, every open pull request and the launch branches in HANDOVER first. Next free: S344.
 
 ## Now
 
@@ -105,7 +105,6 @@ Measurements and reasons: `docs/archive/MEMORY_AUDIT_2026-10-08.md`.
 | S335 | Dated share counts and market caps, from 1998 (user, 26 Dec: "must have") | Within 1% of NSE's own; no Nifty 500 member without a count | [~] Built ([README](../nse_index_rebuild/shares/README.md)): every member that traded, from Aug 1998, but 8 company-months (F96); 0.2% with a large change undated. Left: a reader on the Backtest |
 | S338 | Adjusted open, high, low and volume beside the closes, 1997 to date (owner, 27 Dec 2026: "If not we should have it") | Both files on the release | [~] Built on `claude/vibrant-shannon-i0iq0d`; goes out after 5 Jan |
 | S339 | Backtest results kept on R2 (owner, 27 Dec 2026: "We should have cached Backtest in R2"; "With your recommendation") | A default run from before 2010 opens on the live site from R2 without `compute_gate`; R2 holds two copies at most | [ ] After the 5 Jan freeze read, merged by mid-January. [Plan](archive/TODO_NOTES_2026-12.md#s339) |
-| S342 | One price file for every Backtest, 1997 to date, and one ledger of payouts of 10% or more, read by the ranking too (user, 27 Dec 2026: "We must have single file") | The same trades and figures as the two files, or each difference named; every payout with its source | [ ] Started 27 Dec by the Backtest session; live after the 5 Jan freeze read. [notes](archive/TODO_NOTES_2026-12.md#s342) |
 
 ## Ongoing
 
