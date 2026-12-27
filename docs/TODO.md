@@ -10,7 +10,7 @@ with the date and the PR or run that proves it; move it to
 
 _Last updated: 2026-12-26_
 
-**Taking an S-number:** check `main`, every open pull request and the launch branches in HANDOVER first. Next free: S341.
+**Taking an S-number:** check `main`, every open pull request and the launch branches in HANDOVER first. Next free: S342.
 
 ## Now
 
