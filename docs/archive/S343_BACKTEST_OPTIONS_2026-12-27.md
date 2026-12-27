@@ -256,4 +256,4 @@ Company size and smallest trading (visit 3) sit under Leave out.
 
 **After two or more changes:** "This combination has not been tested by us. Try number n." Verdicts for one rule are not shown as if they covered the mix.
 
-**Weak points:** 32 more changes were run for this visit, so with the earlier 124 there are 156 tries; the best of so many looks good by luck. "Within luck" here rests on the block test for each rule alone, not a joint test over all 156. Before 2010 traded value counts both exchanges, after it NSE only, and about one share in ten changed its symbol; that can move the "most traded" line. **Not checked:** the base rule on new prices.
+**Weak points:** 32 more changes were run for this visit, so with the earlier 124 there are 156 tries; the best of so many looks good by luck. "Within luck" here rests on the block test for each rule alone, not a joint test over all 156. Before 2010 traded value counts both exchanges, after it NSE only; since 2010, 7.9% of members had no traded value under the same symbol and were never skipped. Both can move the "most traded" line. **Not checked:** the base rule on new prices.
