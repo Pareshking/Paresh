@@ -291,6 +291,27 @@ def score_log_returns(prices: pd.DataFrame, on, gap_from: str | None = GAP_RETUR
     return daily_log_returns(prices)
 
 
+def _count_and_sd(window: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
+    """(finite returns, their population SD) for each column: `where(isfinite).notna().sum()` and `.std(ddof=0)`, to the
+    last bit (tests/test_s343_backtest_speed.py), without building the frames between.
+
+    pandas sums a block along its rows of one share each, so the array is summed the same way round: the order of the
+    additions decides the last bit. Any other type than float64 is left to pandas, which rounds the SD to that type."""
+    if not all(t == np.float64 for t in set(window.dtypes)) or window.empty:
+        window = window.where(np.isfinite(window))
+        return window.notna().sum().to_numpy(), window.std(ddof=0).to_numpy(dtype=float)
+    r = window.to_numpy().T
+    out = ~np.isfinite(r)
+    n = r.shape[1] - out.sum(axis=1)
+    count = np.where(n > 0, n, np.nan)
+    x = r.copy()
+    np.putmask(x, out, 0.0)
+    mean = x.sum(axis=1) / count
+    dev = (mean[:, None] - x) ** 2
+    np.putmask(dev, out, 0.0)
+    return n, np.sqrt(dev.sum(axis=1) / count)
+
+
 def period_sharpe_at(
     prices: pd.DataFrame,
     log_returns: pd.DataFrame,
@@ -380,8 +401,7 @@ def period_sharpe_at(
     # The arithmetic below is on arrays aligned to prices.columns. Boolean-mask
     # assignment into a pandas Series cost ~3 s of a 36 s default Backtest run,
     # five calls per rebalance (S204, 23 Nov 2026); the same operations on the
-    # same float64 values give the same bits. The volatility stays pandas'
-    # own std(ddof=0).
+    # same float64 values give the same bits.
     p0 = prices_anchor.iloc[start_idx].to_numpy(dtype=float)
     p1 = prices.iloc[end_idx].to_numpy(dtype=float)
     valid_price = np.isfinite(p0) & np.isfinite(p1) & (p0 != 0)
@@ -389,18 +409,13 @@ def period_sharpe_at(
     ratio[valid_price] = np.maximum(p1[valid_price] / p0[valid_price], 0.001)
     log_return = np.log(ratio)
 
-    window_lr = log_returns.iloc[start_idx + 1 : end_idx + 1]
     # A non-finite log return (log of a zero close is -inf) is not an observation, as the matrix
     # path's `valid_r = np.isfinite(r)` has it; counted here, it made pandas' std NaN and the stock
-    # scored NaN in the backtest and a real Sharpe on the Screener (S264 C04-030). Only an infinity
-    # is masked, so a window of finite returns reaches std and the count untouched.
-    if np.isinf(window_lr.to_numpy(dtype=float)).any():
-        window_lr = window_lr.where(np.isfinite(window_lr))
-    n = window_lr.notna().sum().to_numpy()
+    # scored NaN in the backtest and a real Sharpe on the Screener (S264 C04-030).
     # Population SD (ddof=0), matching the matrix path. Sample SD would rescale
     # each stock by sqrt(n/(n-1)), and because n differs per stock that is not
     # a uniform rescaling.
-    daily_sd = window_lr.std(ddof=0).to_numpy(dtype=float)
+    n, daily_sd = _count_and_sd(log_returns.iloc[start_idx + 1 : end_idx + 1])
     period_vol = daily_sd * np.sqrt(n.astype(float))
     if metric == "return":
         plain = log_return.copy()

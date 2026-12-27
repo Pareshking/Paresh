@@ -336,17 +336,22 @@ def stale_exits(closed_trades: pd.DataFrame | None, close: pd.DataFrame, session
     if closed_trades is None or closed_trades.empty:
         return out
     done = closed_trades[closed_trades["Status"] == "Closed"]
-    for _, r in done.iterrows():
-        s = r["Symbol"]
-        d = pd.to_datetime(r["Exit Date"], errors="coerce")
+    days, dates = {v: pd.to_datetime(v, errors="coerce") for v in done["Exit Date"].unique()}, close.index
+    printed: dict = {}                # each share's rows with a close, read once (S343)
+    for s, day in zip(done["Symbol"], done["Exit Date"], strict=True):
+        d = days.get(day, pd.NaT)
         if pd.isna(d) or s not in close.columns:
             continue
-        col = close[s].loc[:d].dropna()
-        if col.empty:
+        if s not in printed:
+            printed[s] = np.flatnonzero(close[s].notna().to_numpy())
+        to = int(dates.searchsorted(d, side="right"))
+        before = int(printed[s].searchsorted(to))
+        if not before:
             continue
-        gap = int(((close.index > col.index[-1]) & (close.index <= d)).sum())
+        last = int(printed[s][before - 1])
+        gap = to - 1 - last
         if gap >= sessions:
-            out.append({"symbol": s, "exit": pd.Timestamp(d), "last_print": pd.Timestamp(col.index[-1]), "sessions": gap})
+            out.append({"symbol": s, "exit": pd.Timestamp(d), "last_print": pd.Timestamp(dates[last]), "sessions": gap})
     return out
 
 
