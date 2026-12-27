@@ -271,6 +271,21 @@ def test_a_rights_issue_at_or_above_the_market_changes_nothing():
     assert v["verdict"].tolist() == ["not in the money"]
 
 
+def test_a_rights_issue_larger_than_the_floor_counts_only_when_the_price_fell_with_it():
+    """TIL, 28:10 at Rs 10, ex 26 Mar 2024: x0.276 by the terms, x0.282 in NSE's price (F98)."""
+    def run(after):
+        close = _closes(TIL=[560.0, 557.6, after])
+        acts = pd.DataFrame({"symbol": ["TIL"], "kind": ["rights"], "ex_date": [close.index[2]],
+                             "price_factor": [np.nan], "purpose": ["Rights 28:10 @ Premium Rs 0/-"],
+                             "face_value": [10.0]})
+        f, v = na.action_factors(close, acts)
+        return f.at[close.index[2], "TIL"], v["verdict"].tolist()
+
+    factor, verdict = run(157.15)
+    assert np.isclose(factor, na.rights_factor(557.6, 10.0, 28, 10)) and verdict == ["rights"]
+    assert run(555.0) == (1.0, ["not in the money"])
+
+
 def test_a_rights_issue_without_an_issue_price_is_listed_not_guessed():
     close = _closes(ABC=[100.0, 101.0, 80.0])
     acts = pd.DataFrame({"symbol": ["ABC"], "kind": ["rights"], "ex_date": [close.index[2]],

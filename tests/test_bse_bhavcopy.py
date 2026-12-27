@@ -111,8 +111,8 @@ def test_a_session_between_the_table_and_the_first_file_counts_too(tmp_path):
 
 
 def test_what_bse_has_never_had_is_not_called_lost(tmp_path):
-    """BSE's own no-file days end in January 2010, and the weekday walk never asks a weekend session (the Sunday
-    Muhurat of 8 Nov 2026): neither is a session lost by a run."""
+    """BSE's own no-file days end in January 2010, and a missing weekend session is asked for again each week: neither
+    is a session lost by a run."""
     sessions = _sessions_csv(tmp_path, ["2009-09-08", "2009-09-09", "2009-09-10", "2026-11-06", "2026-11-08",
                                         "2026-11-09"])
     assert bb.lost_sessions([pd.Timestamp("2009-09-07"), pd.Timestamp("2009-09-10")], None, sessions) == []
@@ -123,3 +123,15 @@ def test_after_the_session_file_ends_the_holiday_list_says_what_was_a_session(tm
     sessions = _sessions_csv(tmp_path, ["2026-11-20"])
     got = bb.lost_sessions([pd.Timestamp("2026-11-20"), pd.Timestamp("2026-11-27")], None, sessions)
     assert got == [pd.Timestamp(d) for d in ("2026-11-23", "2026-11-25", "2026-11-26")]   # 24 Nov: Guru Nanak
+
+
+def test_an_announced_weekend_session_is_asked_for_and_asked_again_when_missing(tmp_path):
+    """F98: BSE has a file for the Sunday Muhurat of 8 Nov 2026; the weekly walk took weekdays only."""
+    muhurat = pd.Timestamp("2026-11-08")
+    assert muhurat in bb.sessions("2026-11-06", "2026-11-10", None)
+    assert pd.Timestamp("2026-11-07") not in bb.sessions("2026-11-06", "2026-11-10", None)
+    base = tmp_path / "base.parquet"
+    pd.DataFrame({"date": pd.to_datetime(["2026-11-06", "2026-11-09"])}).to_parquet(base)
+    assert bb.missed_weekend_sessions(base, "2026-12-24") == [muhurat]
+    pd.DataFrame({"date": pd.to_datetime(["2026-11-06", "2026-11-08", "2026-11-09"])}).to_parquet(base)
+    assert bb.missed_weekend_sessions(base, "2026-12-24") == []
