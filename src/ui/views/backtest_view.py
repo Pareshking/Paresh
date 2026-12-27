@@ -44,7 +44,7 @@ from src.engine.backtest_export import RunSpec, export_zip, rules_table, trades_
 from src.engine.backtester import ATH_MIN_YEARS_RANGE, SESSIONS_PER_MONTH, IndexListMissing, index_risk, run_backtest
 from src.engine.index_universe import INDICES, index_history
 from src.engine.pipeline import price_fingerprint
-from src.engine.track_record import LATER_FROM, SHADOWS, TRACK_RECORD_CONFIG
+from src.engine.track_record import LATER_FROM, SHADOWS, TRACK_RECORD_CONFIG, newest_rules_from
 from src.ui.sell_rules import change_sentence, exit_ema
 from src.loaders.nse_long import FIRST_DAY as LONG_FILE_FROM
 from src.loaders.price_loader import fetch_benchmark_history
@@ -742,7 +742,7 @@ def head(f: dict) -> list:
         title = (e(f"Over {sm.months} months, this rule ")
                  + kit.verdict(f"{verb} {_pc(None if sm.total is None else abs(sm.total))}", ahead)
                  + e(_against(sm.bench_total, _bm(f)) + "."))
-    who = (f"The live rules, as they stand from the {LATER_FROM:%B %Y} book," if f["default"] else
+    who = (f"The live rules, as they stand from the {newest_rules_from():%B %Y} book," if f["default"] else
            f"The rules to {LATER_FROM - 1:%B %Y}," if f.get("to_december") else "These rules")
     early = h.get("early")
     cost = (f"the costs of the time ({EARLY_COSTS_SHORT.removeprefix('a round trip costs ')}, {f['s']['cost_bps']:g} bps from 2010)" if early and early["costs"]
