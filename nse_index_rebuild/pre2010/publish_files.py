@@ -13,7 +13,7 @@ nse_early_close.parquet  adjusted closes, a column a share, NSE's or on a day wi
 nse_early_value.parquet  traded value in Rs crore on NSE and BSE together, and in ALL that of all of NSE and of these companies on BSE: the
                          Backtest page, when a floor is set. BSE had 43% of the money in these companies in 1998-2000 (F91).
 nse_early_ohlcv.parquet  the same closes with the day's open, high, low and volume on their basis, one row a share and session, the columns of
-                         src/loaders/nse_ohlcv.py. For the owner's RS-Stages / Surge site; on the release only, no page here reads it.
+                         src/loaders/nse_ohlcv.py. For another site of the owner's; on the release only, no page here reads it.
 nse_early_report.json    what the build found.
 
 User, 26 Dec 2026: "This will helps in saving all the data so in future if we want to add any additional parameters we can add it".
