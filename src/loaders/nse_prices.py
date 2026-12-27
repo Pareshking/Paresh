@@ -569,7 +569,8 @@ def adjusted_close(closes: pd.DataFrame, actions: pd.DataFrame, symbols: Iterabl
     """(adjusted closes for `symbols`, a report of what was and was not found).
 
     `detail`, when given, receives what the closes were made with, for the rest of the day's bar (src/loaders/nse_ohlcv.py):
-    the joined raw closes, both factor grids, the corrections applied, the joins and the names that repeat a series."""
+    the joined raw closes, both factor grids, the corrections applied, the joins, the names that repeat a series and each action's
+    verdict (src/loaders/price_actions.py)."""
     notes = notes or {}
     # Renames: NSE's symbol-change list and ISINs (nse_identity), each joined
     # only where the series meet; the ledger in notes.json overrides them.
@@ -595,7 +596,7 @@ def adjusted_close(closes: pd.DataFrame, actions: pd.DataFrame, symbols: Iterabl
         shares = join_landed(shares, landed, product=True)
         # where a correction replaced an action, the action's ratio goes with it: the correction names its own
         detail.update(raw=raw, factors=joined, share_factors=shares.where(joined != 1.0, 1.0),
-                      corrections=corrections, landed=dict(landed), repeats={})
+                      corrections=corrections, landed=dict(landed), repeats={}, verdicts=verdicts)
     close = na.adjust(raw, joined)
     close = correct(close, corrections)
     wanted = list(dict.fromkeys(symbols))

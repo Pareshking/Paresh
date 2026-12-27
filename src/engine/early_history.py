@@ -84,17 +84,25 @@ def join_close(early: pd.DataFrame, long: pd.DataFrame) -> tuple[pd.DataFrame, l
     A share in both files keeps the early file's days before 2010, multiplied by the ratio of the two at their last common
     session: what the long file has taken out since. One only in the long file (it joined an index later) keeps its own
     2008 and 2009; one only in the early file ends where it ended."""
-    before, after = long.loc[long.index < JOIN], long.loc[long.index >= JOIN]
+    before = long.loc[long.index < JOIN]
     both = [c for c in early.columns if c in long.columns]
     ratio = before[both].reindex(early.index) / early[both]
     scale = ratio.ffill().iloc[-1]
     unscaled = sorted(scale.index[scale.isna()])
     old = early.loc[early.index < JOIN].mul(scale.reindex(early.columns).fillna(1.0), axis=1)
-    rest = [c for c in long.columns if c not in early.columns]
+    return put_together(old, long), unscaled
+
+
+def put_together(old: pd.DataFrame, long: pd.DataFrame) -> pd.DataFrame:
+    """The closes before 2010 (`old`) with the long file's after, both on one basis already: nothing is scaled here.
+
+    The two blocks of the one price file (src/loaders/price_history.py, S342), or join_close's once it has scaled the first."""
+    before, after = long.loc[long.index < JOIN], long.loc[long.index >= JOIN]
+    rest = [c for c in long.columns if c not in old.columns]
     old = pd.concat([old, before[rest].reindex(old.index)], axis=1)
     out = pd.concat([old, after.reindex(columns=old.columns)])
     del old
-    return out.astype("float64"), unscaled
+    return out.astype("float64")
 
 
 def _silent(traded: np.ndarray) -> np.ndarray:
