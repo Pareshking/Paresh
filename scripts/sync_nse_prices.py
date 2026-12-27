@@ -52,6 +52,18 @@ def nifty_1000_symbols() -> set[str]:
     return {str(s).strip().upper() for s in listed["Symbol"].dropna()}
 
 
+def listed_symbols() -> set[str]:
+    """Every stock on a list the site ranks beside the 750: the Nifty 1000, the > Rs 2,000 Cr list and the Ultra Nano
+    band. Their actions are kept although this file holds no close for some of them: the stock page reads the list, and
+    for 42 of these stocks it said NSE lists no split, bonus or rights issue when it does (F94)."""
+    out = nifty_1000_symbols()
+    lists = Path(__file__).resolve().parents[1] / "data" / "indices"
+    for name in ("ind_nanocap_list.csv", "ind_ultra_nano_band.csv"):
+        if (lists / name).exists():
+            out |= {str(s).strip().upper() for s in pd.read_csv(lists / name)["Symbol"].dropna()}
+    return out
+
+
 def needed(notes: dict, *, nifty_1000: bool = False) -> list[str]:
     core = fetch_indices_data(["NIFTY TOTAL MARKET"])["Symbol"].unique().tolist()
     syms = set(core) | set(former_members.symbols_needed(load_history_or_none(), core))
@@ -159,7 +171,7 @@ def refresh_actions(closes: pd.DataFrame, actions: pd.DataFrame, notes: dict, *,
     ex = pd.to_datetime(acts["ex_date"], errors="coerce")
     # A week past the last session: an ex-date on the next one is known before it.
     acts = acts[(ex >= pd.Timestamp(since)) & (ex <= pd.Timestamp(until) + pd.Timedelta(days=7))]
-    return refreshed(actions, keep_actions(acts, set(closes.columns) | set(needed(notes))))
+    return refreshed(actions, keep_actions(acts, set(closes.columns) | set(needed(notes)) | listed_symbols()))
 
 
 def tally(actions: pd.DataFrame) -> str:
