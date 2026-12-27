@@ -28,6 +28,7 @@ import pandas as pd  # noqa: E402
 from src.engine import backtest_page as bp  # noqa: E402
 from src.engine import early_history as eh  # noqa: E402
 from src.engine import index_universe as iu  # noqa: E402
+from src.engine.metrics import max_drawdown  # noqa: E402
 from src.loaders import nse_long, price_history  # noqa: E402
 from src.ui.views import backtest_view as bv  # noqa: E402
 
@@ -83,7 +84,7 @@ VARIED = [
     dict(weights=(0.2, 0.2, 0.2, 0.2, 0.2), start="2010-01"), dict(weights=(0.0, 0.0, 1.0, 0.0, 0.0), start=FIRST, score_method="return"),
     dict(weights=(0.0, 0.5, 0.5, 0.0, 0.0), start="2010-01", weight_method="Inverse Volatility"), dict(ath_pct=0.8, start="2010-01"),
     dict(ath_pct=0.8, start=FIRST), dict(index="nifty_50", start=FIRST, top_n=5, buffer_n=10, early_costs=False),
-    dict(index="nifty_100", start="2005-01", rebal_freq=63), dict(no_buy_index="nifty_100", start=FIRST, score_skip=5),
+    dict(index="nifty_100", start="2005-01", rebal_freq=63), dict(no_buy_index="nifty_100", start="2001-07", score_skip=5),
     dict(rule=next(r for r in bv.REBALANCE_RULES if r != bp.DEFAULT_RULE), start="2010-01", cost_bps=0.0),
 ]
 
@@ -117,7 +118,7 @@ def compare(a: dict, b: dict) -> dict:
     return {"trades": len(ta), "trades_new": len(tb), "only_old": len(ka - kb), "only_new": len(kb - ka), "ranks_moved": len(moved),
             "equity_gap": None if gap is None else float(gap.max()), "apart_from": None if apart is None else str(apart.date()),
             "a_year_old": round(100 * ((x.iloc[-1] / x.iloc[0]) ** (1 / years) - 1), 4), "a_year_new": round(100 * ((y.iloc[-1] / y.iloc[0]) ** (1 / years) - 1), 4),
-            "worst_old": round(100 * float((x / x.cummax() - 1).min()), 3), "worst_new": round(100 * float((y / y.cummax() - 1).min()), 3),
+            "worst_old": round(100 * max_drawdown(x), 3), "worst_new": round(100 * max_drawdown(y), 3),
             "first_different": json.dumps(sorted(ka ^ kb, key=lambda r: [v for v in r if v[:2] in ("19", "20")])[:4] or moved[:6])}
 
 
