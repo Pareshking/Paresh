@@ -4,8 +4,48 @@ ABIRLANUVO,2006-04-24,74907677,2006-04-23,bse_announcement,"BSE announcement of 
 ABIRLANUVO,2006-07-17,83491156,2006-07-16,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2006/ADITYA_BIRLA_NUVO_LTD-500303-MARCH-2006.PDF,"+ 8,583,479 to the holders of Birla Global Finance, record date 17 July 2006"
 ABIRLANUVO,2007-02-13,93291357,2007-02-12,bse_announcement,"BSE announcement of 2007-02-13, scrip 500303","+ 9,800,201"
 ABIRLANUVO,2007-03-31,93305187,2006-03-31,drop,,the change is dated above
+ACCELYA,2005-05-23,11716705,2005-03-31,bse_announcement,BSE notice 20050523-11,"+ 33,155; running total in the notice, which gives the day of listing but no allotment day"
+ACCELYA,2005-06-03,11716901,2005-05-23,bse_announcement,BSE notice 20050603-16,"+ 196; running total in the notice, which gives the day of listing but no allotment day"
+ACCELYA,2005-08-12,12452923,2005-06-03,bse_announcement,BSE notice 20060213-22 to 20050812-19,"+ 736,022 in 2 lots; running total in the notice; the day is that of the next dated count"
+ACCELYA,2005-11-17,12543634,2005-08-12,bse_announcement,BSE notice 20051117-15,"+ 90,711; running total in the notice, which gives the day of listing but no allotment day"
+ACCELYA,2006-02-03,12634884,2005-11-17,bse_announcement,BSE notice 20060203-21,"+ 91,250; running total in the notice, which gives the day of listing but no allotment day"
+ACCELYA,2006-02-17,12826713,2006-02-03,bse_announcement,BSE notice 20060217-5,"+ 191,829; running total in the notice, which gives the day of listing but no allotment day"
+ACCELYA,2006-03-31,12846090,2006-02-17,bse_announcement,BSE notice 20060419-4,"+ 19,377; running total in the notice; the day is that of the next dated count"
+ACCELYA,2006-04-19,12846090,2006-03-31,bse_announcement,BSE notice 20060419-4,"+ 19,377; running total in the notice, which gives the day of listing but no allotment day"
+ACCELYA,2006-06-15,12894403,2006-04-19,bse_announcement,BSE notice 20060615-2,"+ 48,313; running total in the notice, which gives the day of listing but no allotment day"
+ACCELYA,2006-08-16,12944751,2006-06-15,bse_announcement,BSE notice 20060816-1,"+ 50,348; running total in the notice, which gives the day of listing but no allotment day"
+ACCELYA,2006-11-09,13014070,2006-08-16,bse_announcement,BSE notice 20061109-9,"+ 69,319; running total in the notice, which gives the day of listing but no allotment day"
+ACCELYA,2007-02-21,13058188,2006-11-09,bse_announcement,BSE notice 20070221-23,"+ 44,118; running total in the notice, which gives the day of listing but no allotment day"
+ACCELYA,2007-03-31,13219899,2007-02-21,yearly_table,yearly figure held before; BSE notices to 2007-02-21,the rest of the change after the last notice
+ADANIENT,2005-03-21,225539684,2004-07-29,bse_announcement,BSE notice 20050413-13,"+ 1,540,242; allotment day and running total in the notice"
+ADANIENT,2005-03-31,225539684,2004-07-29,drop,,the change is dated above from the BSE notices
+ADANIENT,2005-06-03,225710822,2005-06-02,bse_announcement,BSE notice 20050704-9,"+ 171,138; allotment day and running total in the notice"
+ADANIENT,2006-05-08,226874559,2006-05-07,bse_announcement,BSE notice 20060607-10,"+ 684,552; allotment day and running total in the notice"
+ADANIENT,2006-05-23,230071417,2006-05-22,bse_announcement,BSE notice 20060714-10,"+ 3,196,858; allotment day and running total in the notice"
+ADANIENT,2006-06-28,232453658,2006-06-27,bse_announcement,BSE notice 20060817-21,"+ 2,382,241; allotment day and running total in the notice"
+ADANIENT,2006-08-25,233069754,2006-08-24,bse_announcement,BSE notice 20061017-10,"+ 616,096; allotment day and running total in the notice"
+ADANIENT,2006-10-05,233754306,2006-10-04,bse_announcement,BSE notice 20061110-15,"+ 684,552; allotment day and running total in the notice"
+ADANIENT,2006-11-06,244193726,2006-11-05,bse_announcement,BSE notice 20061127-8,"+ 10,439,420; allotment day and running total in the notice"
+ADANIENT,2006-11-25,246486975,2006-11-24,bse_announcement,BSE notice 20070103-10,"+ 2,293,249; allotment day and running total in the notice"
+ADANIENT,2007-03-31,246486975,2006-03-31,drop,,the change is dated above from the BSE notices
 AFTEK,2002-06-30,10000000,2002-03-31,drop,,the change is dated above
 AFTEK,2003-02-07,10000000,2003-02-06,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2003/AFTEK_LTD-530707-MARCH-2003.PDF,"1,333,100 GDRs of three shares = 3,999,300; the table's 2002-06-30 reading of 10,000,000 is the AUTHORISED capital"
+AFTEK,2005-08-30,76622471,2005-08-29,bse_announcement,BSE notice 20050928-14,"+ 1,622,471; allotment day and running total in the notice"
+AFTEK,2005-09-09,79033002,2005-09-08,bse_announcement,BSE notice 20051025-15,"+ 2,410,531; allotment day and running total in the notice"
+AFTEK,2005-09-28,80423692,2005-09-27,bse_announcement,BSE notice 20051025-15,"+ 1,390,690; allotment day and running total in the notice"
+AFTEK,2005-10-10,81582601,2005-10-09,bse_announcement,BSE notice 20051129-10,"+ 1,158,909; allotment day and running total in the notice"
+AFTEK,2005-11-16,85186092,2005-10-10,bse_announcement,BSE notice 20051122-11 to 20051228-15,"+ 3,603,491 in 2 lots; running total in the notice; the day is that of the next dated count"
+AFTEK,2006-01-05,85409675,2005-11-16,bse_announcement,BSE notice 20060124-12 to 20060309-9,"+ 223,583 in 3 lots; running total in the notice; the day is that of the next dated count"
+AFTEK,2006-02-14,85687813,2006-02-13,bse_announcement,BSE notice 20060419-10,"+ 278,138; allotment day and running total in the notice"
+AFTEK,2006-03-31,85716731,2006-02-14,bse_announcement,BSE notice 20060504-1 to 20060518-6,"+ 28,918 in 2 lots; running total in the notice; the day is that of the next dated count"
+AFTEK,2006-04-17,86643858,2006-03-31,bse_announcement,BSE notice 20060419-10 to 20060522-11,"+ 1,234,183 in 4 lots; running total in the notice; the day is that of the next dated count"
+AFTEK,2006-07-07,86647050,2006-04-17,bse_announcement,BSE notice 20060707-11,"+ 3,192; running total in the notice, which gives the day of listing but no allotment day"
+AFTEK,2006-09-20,86649984,2006-07-07,bse_announcement,BSE notice 20060920-2,"+ 2,934; running total in the notice, which gives the day of listing but no allotment day"
+AFTEK,2006-10-17,86663778,2006-09-20,bse_announcement,BSE notice 20061017-3,"+ 13,794; running total in the notice, which gives the day of listing but no allotment day"
+AFTEK,2006-12-12,86665764,2006-10-17,bse_announcement,BSE notice 20061212-28,"+ 1,986; running total in the notice, which gives the day of listing but no allotment day"
+AFTEK,2007-02-06,87249879,2006-12-12,bse_announcement,BSE notice 20070208-10 to 20070302-25,"+ 584,115 in 2 lots; running total in the notice; the day is that of the next dated count"
+AFTEK,2007-03-22,87257248,2007-02-06,bse_announcement,BSE notice 20070322-24,"+ 7,369; running total in the notice, which gives the day of listing but no allotment day"
+AFTEK,2007-03-31,87265249,2006-03-31,drop,,the change is dated above from the BSE notices
 AGI,2006-07-24,55025508,2006-07-23,bse_announcement,BSE announcement of 2006-07-25,the shares issued are the difference (+0.00000); 46775508 to 55025508
 AGI,2007-03-31,55025508,2006-03-31,drop,,the change is dated above
 AGREVOIND,1998-12-02,9213648,1998-12-02,annual_report,https://www.domain-b.com/companies/companies_a/aventis_cropscience_india/20000310aventiscropscience.htm ; https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2002/BAYER_CROPSCIENCE_INDIA_LTD-506285-MARCH-2002.PDF,
@@ -22,8 +62,13 @@ AGRODUTCH,2010-01-15,53565000,2010-01-14,bse_announcement,"BSE announcement of 2
 AGRODUTCH,2010-03-31,53565000,2009-03-31,drop,,the change is dated above
 AKSHOPTFBR,2008-01-09,52766246,2008-01-08,bse_announcement,"BSE announcement of 2008-01-09, scrip 532351","42,962,324 + 9,803,922"
 AKSHOPTFBR,2008-02-08,56034220,2008-02-07,bse_announcement,"BSE announcement of 2008-02-08, scrip 532351","42,962,324 + 9,803,922 (GDRs told 9 January 2008) + 3,267,974"
+ALBK,2005-04-28,446700000,2005-04-15,bse_announcement,"BSE notice 20050427-16, scrip 532480","+ 100,000,000 (public issue, prospectus of 15 April 2005); day of listing, the allotment day is not given"
+ALBK,2005-04-30,446700000,2005-03-31,drop,,the change is dated above
 ALEMBICLTD,1999-08-31,7213860,1999-08-31,split_or_bonus,pre2010/actions.csv,
 ALEMBICLTD,1999-09-22,7213860,1999-09-22,drop,,the change is dated above
+ALEMBICLTD,2004-07-15,26487084,2004-03-31,bse_announcement,BSE notice 20040715-4,"+ 36,892; running total in the notice, which gives the day of listing but no allotment day"
+ALEMBICLTD,2004-08-31,26489628,2004-07-15,bse_announcement,BSE notice 20040831-26,"+ 2,544; running total in the notice, which gives the day of listing but no allotment day"
+ALEMBICLTD,2005-03-31,27690981,2004-08-31,yearly_table,yearly figure held before; BSE notices to 2004-08-31,the rest of the change after the last notice
 ALOKINDS,2002-12-04,87691828,2002-12-03,bse_announcement,"BSE announcement of 2002-12-04, scrip 521070","""enhanced Equity Share Capital ... now stands at Rs 87,69,18,280"""
 ALOKINDS,2003-03-31,87691828,2002-03-31,drop,,the change is dated above
 ALOKINDS,2004-07-16,91285686,2004-07-15,offer_document,https://www.sebi.gov.in/filings/rights-issues/mar-2009/alok-industries-limited_14305.html,bonds converted; cumulative count in the capital history
@@ -53,16 +98,53 @@ ALOKINDS,2005-07-21,148042856,2005-07-20,offer_document,https://www.sebi.gov.in/
 ALOKINDS,2005-08-11,149863704,2005-08-10,offer_document,https://www.sebi.gov.in/filings/rights-issues/mar-2009/alok-industries-limited_14305.html,bonds converted; cumulative count in the capital history
 ALOKINDS,2005-08-18,154653704,2005-08-17,offer_document,https://www.sebi.gov.in/filings/rights-issues/mar-2009/alok-industries-limited_14305.html,bonds converted; cumulative count in the capital history
 ALOKINDS,2005-08-19,155830104,2005-08-18,offer_document,https://www.sebi.gov.in/filings/rights-issues/mar-2009/alok-industries-limited_14305.html,bonds converted; cumulative count in the capital history
+ALOKINDS,2005-08-29,156285316,2005-08-28,bse_announcement,BSE notice 20051024-20,"+ 455,212; allotment day and running total in the notice"
+ALOKINDS,2005-10-05,157437560,2005-10-04,bse_announcement,BSE notice 20051107-13,"+ 1,152,244; allotment day and running total in the notice"
+ALOKINDS,2005-11-04,157468456,2005-11-03,bse_announcement,BSE notice 20051213-6,"+ 30,896; allotment day and running total in the notice"
+ALOKINDS,2006-03-31,157468456,2005-03-31,drop,,the change is dated above from the BSE notices
 ALOKINDS,2008-04-28,196974969,2008-04-27,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2009/ALOK_INDS_LTD-521070-MARCH-2009.PDF,the shares issued are the difference (+0.00000); 187174969 to 196974969
 ALOKINDS,2009-03-31,196974969,2008-03-31,drop,,the change is dated above
 ALOKINDS,2009-05-05,605698030,2009-05-04,bse_announcement,"BSE announcement of 2009-05-05, scrip 521070","196,974,969 + 408,723,061"
 ALOKINDS,2010-01-05,605698030,2009-03-31,drop,,the change is dated above
-AMTEKAUTO,2005-03-31,101104530,2004-10-05,bse_announcement,"BSE announcement of 2005-04-02, scrip 520077","the last 4,800,000 of the year"
-AMTEKAUTO,2006-01-06,110838628,2005-03-31,bse_announcement,"BSE announcement of 2006-01-09, scrip 520077","+ 812,042; counted back from the year end, the 8,922,056 before it undated"
-AMTEKAUTO,2006-03-07,112952021,2006-03-06,bse_announcement,"BSE announcement of 2006-03-07, scrip 520077","+ 2,113,393"
+AMBUJACEM,2003-06-09,155213896,2003-03-31,bse_announcement,BSE notice 20030609-13,"+ 18,575 in 3 lots; running total in the notice, which gives the day of listing but no allotment day"
+AMBUJACEM,2003-09-09,155255521,2003-06-09,bse_announcement,BSE notice 20030909-9,"+ 41,625; running total in the notice, which gives the day of listing but no allotment day"
+AMBUJACEM,2003-11-20,155317771,2003-09-09,bse_announcement,BSE notice 20031120-16,"+ 62,250; running total in the notice, which gives the day of listing but no allotment day"
+AMBUJACEM,2004-01-07,155514321,2003-11-20,bse_announcement,BSE notice 20040107-9 to 20040122-10,"+ 196,550 in 3 lots; running total in the notice, which gives the day of listing but no allotment day"
+AMBUJACEM,2004-01-16,156856967,2004-01-07,bse_announcement,BSE notice 20040122-9 to 20040116-6,"+ 1,342,646 in 3 lots; running total in the notice; the day is that of the next dated count"
+AMBUJACEM,2004-02-11,158312049,2004-01-16,bse_announcement,BSE notice 20040301-6 to 20040211-6,"+ 1,455,082 in 2 lots; running total in the notice; the day is that of the next dated count"
+AMBUJACEM,2004-03-15,162651936,2004-02-11,bse_announcement,BSE notice 20040322-14 to 20040315-17,"+ 4,339,887 in 2 lots; running total in the notice; the day is that of the next dated count"
+AMBUJACEM,2004-04-13,166345531,2004-03-15,bse_announcement,BSE notice 20040506-8 to 20040413-10,"+ 3,693,595 in 2 lots; running total in the notice; the day is that of the next dated count"
+AMBUJACEM,2004-05-03,176505987,2004-04-13,bse_announcement,BSE notice 20040526-2 to 20040503-9,"+ 10,160,456 in 2 lots; running total in the notice; the day is that of the next dated count"
+AMBUJACEM,2004-06-28,176671922,2004-05-03,bse_announcement,BSE notice 20040628-17,"+ 100,600; running total in the notice, which gives the day of listing but no allotment day"
+AMBUJACEM,2004-07-19,176737477,2004-06-28,bse_announcement,BSE notice 20040719-13,"+ 65,555; running total in the notice, which gives the day of listing but no allotment day"
+AMBUJACEM,2006-03-31,1516828590,2005-12-31,drop,,the change is dated above from the BSE notices
+AMBUJACEM,2006-04-25,1353145625,2005-12-31,bse_announcement,BSE notice 20060425-7,"+ 1,263,002; running total in the notice, which gives the day of listing but no allotment day"
+AMBUJACEM,2006-05-02,1358038969,2006-04-25,bse_announcement,BSE notice 20060524-10 to 20061106-10,"+ 4,893,344 in 3 lots; running total in the notice; the day is that of the next dated count"
+AMBUJACEM,2006-08-07,1358872409,2006-05-02,bse_announcement,BSE notice 20060807-8,"+ 833,440; running total in the notice, which gives the day of listing but no allotment day"
+AMBUJACEM,2006-09-08,1359345474,2006-08-07,bse_announcement,BSE notice 20060908-10,"+ 473,065; running total in the notice, which gives the day of listing but no allotment day"
+AMBUJACEM,2006-11-06,1359606851,2006-09-08,bse_announcement,BSE notice 20061106-6,"+ 261,377; running total in the notice, which gives the day of listing but no allotment day"
+AMBUJACEM,2006-11-24,1360582230,2006-11-06,bse_announcement,BSE notice 20061124-13,"+ 975,379; running total in the notice, which gives the day of listing but no allotment day"
+AMBUJACEM,2006-12-21,1515768962,2006-11-24,bse_announcement,BSE notice 20070118-1 to 20070206-28,"+ 155,186,732 in 2 lots; running total in the notice; the day is that of the next dated count"
+AMBUJACEM,2007-01-25,1516828590,2006-12-21,bse_announcement,BSE notice 20070125-11,"+ 1,059,628; running total in the notice, which gives the day of listing but no allotment day"
+AMTEKAUTO,2005-03-31,101104530,2004-10-05,bse_announcement,BSE notice 20051021-18,"+ 4,800,000; running total in the notice; the day is that of the next dated count"
+AMTEKAUTO,2005-09-28,102978474,2005-09-27,bse_announcement,BSE notice 20051108-13,"+ 1,873,944; allotment day and running total in the notice"
+AMTEKAUTO,2005-10-17,104435986,2005-10-16,bse_announcement,BSE notice 20051202-15,"+ 1,457,512; allotment day and running total in the notice"
+AMTEKAUTO,2005-11-23,105248028,2005-11-22,bse_announcement,BSE notice 20051215-4,"+ 812,042; allotment day and running total in the notice"
+AMTEKAUTO,2006-01-06,106060070,2006-01-05,bse_announcement,BSE notice 20060124-6,"+ 812,042; allotment day and running total in the notice"
+AMTEKAUTO,2006-02-01,108017301,2006-01-31,bse_announcement,BSE notice 20060223-19,"+ 1,957,231; allotment day and running total in the notice"
+AMTEKAUTO,2006-02-17,108496197,2006-02-16,bse_announcement,BSE notice 20060313-23,"+ 478,896; allotment day and running total in the notice"
+AMTEKAUTO,2006-03-07,110609590,2006-03-06,bse_announcement,BSE notice 20060329-16,"+ 2,113,393; allotment day and running total in the notice"
 AMTEKAUTO,2006-03-14,115132042,2006-03-13,bse_announcement,"BSE announcement of 2006-03-14, scrip 520077","+ 2,180,021"
 AMTEKAUTO,2006-03-22,117080943,2006-03-21,bse_announcement,"BSE announcement of 2006-03-22, scrip 520077","+ 1,948,901"
 AMTEKAUTO,2006-03-31,122380943,2006-03-30,bse_announcement,"BSE announcement of 2006-04-03, scrip 520077","+ 5,300,000"
+AMTEKAUTO,2006-10-10,122693267,2006-10-09,bse_announcement,BSE notice 20061114-24,"+ 312,324; allotment day and running total in the notice"
+AMTEKAUTO,2006-12-07,123109699,2006-12-06,bse_announcement,BSE notice 20070112-14,"+ 416,432; allotment day and running total in the notice"
+AMTEKAUTO,2006-12-18,124203040,2006-12-17,bse_announcement,BSE notice 20070124-11,"+ 1,093,341; allotment day and running total in the notice"
+AMTEKAUTO,2007-01-27,124831852,2007-01-26,bse_announcement,BSE notice 20070223-15,"+ 628,812; allotment day and running total in the notice"
+AMTEKAUTO,2007-02-19,126973144,2007-02-18,bse_announcement,BSE notice 20070314-21,"+ 2,141,292; allotment day and running total in the notice"
+AMTEKAUTO,2007-03-31,130790368,2007-02-19,yearly_table,yearly figure held before; BSE notices to 2007-02-19,the rest of the change after the last notice
+ANDHRABANK,2006-02-03,485000000,2006-02-02,bse_announcement,"BSE notice 20060206-19, scrip 532418","+ 85,000,000 (public issue)"
+ANDHRABANK,2006-03-31,485000000,2005-12-31,drop,,the change is dated above
 ANSALAPI,2005-03-30,17499825,2005-03-30,split_or_bonus,pre2010/actions.csv,
 ANSALAPI,2006-01-27,17499825,2006-01-27,drop,,the change is dated above
 ANSALAPI,2006-12-12,56750550,2006-12-11,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2007/ANSAL_PROPERTIES_&_INFRASTRUCTURE_LTD-500013-MARCH-2007.PDF,"5,00,00,550 + 67,50,000 = 5,67,50,550 (capital history in the report)"
@@ -72,6 +154,8 @@ APOLLOHOSP,2000-05-23,39518681,2000-05-22,dated_report,https://www.bseindia.com/
 APOLLOHOSP,2001-03-31,39518681,2000-03-31,drop,,the change is dated above
 APOLLOHOSP,2005-07-25,50598618,2005-07-07,offer_document,https://www.sebi.gov.in/filings/public-issues/mar-2008/apollo-health-street-limited_6438.html,"+ 9,000,000 (depositary receipts), issue closed 7 July 2005, certificates sent by 25 July"
 APOLLOHOSP,2006-03-31,50598618,2005-03-31,drop,,the change is dated above
+APOLLOHOSP,2007-02-06,51638583,2006-03-31,bse_announcement,BSE notice 20070206-26,"+ 1,039,965; running total in the notice, which gives the day of listing but no allotment day"
+APOLLOHOSP,2007-03-31,51638583,2006-03-31,drop,,the change is dated above from the BSE notices
 APOLLOHOSP,2007-10-28,58685702,2007-10-27,bse_announcement,BSE announcement of 2007-11-06,the shares issued are the difference (+0.00000); 51638583 to 58685702
 APOLLOHOSP,2008-03-31,58685702,2007-03-31,drop,,the change is dated above
 APOLLOTYRE,2006-10-27,46402477,2006-10-26,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2007/APOLLO_TYRES_LTD-500877-MARCH-2007.PDF,"38,337,977 + 8,064,500"
@@ -81,15 +165,107 @@ APRAYON,1998-09-30,32904349,1998-09-30,dated_report,https://www.bseindia.com/HIS
 APRAYON,1999-03-31,32904349,1999-03-31,drop,,the change is dated above
 APTECHT,2000-07-28,30245729,2000-07-27,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2000/APTECH_LTD-532475-MARCH-2000.PDF,"+ 5,226,481"
 APTECHT,2000-12-31,30245729,2000-04-26,drop,,the change is dated above
+APTECHT,2001-12-31,12098292,2000-12-31,drop,,"12,098,292 is the count of the old company, now Hexaware, after the split"
+APTECHT,2002-02-08,18149437,2002-01-28,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2002/APTECH_LTD-532475-MARCH-2002.PDF,"5 for 3 Hexaware (the old Aptech), record date 8 February 2002; the old company stopped trading on 28 January 2002"
+APTECHT,2002-03-31,18149437,2001-12-31,drop,,the change is dated above
+APTECHT,2005-07-21,33647077,2004-12-31,bse_announcement,BSE notice 20050721-19,"+ 137,640; running total in the notice, which gives the day of listing but no allotment day"
+APTECHT,2005-10-05,37633357,2005-07-21,bse_announcement,BSE notice 20060519-7 to 20051005-6,"+ 3,986,280 in 2 lots; running total in the notice; the day is that of the next dated count"
+APTECHT,2005-12-31,37635877,2004-12-31,drop,,the change is dated above from the BSE notices
+APTECHT,2007-01-08,37887232,2006-12-31,bse_announcement,BSE notice 20070108-12,"+ 4,935; running total in the notice, which gives the day of listing but no allotment day"
+APTECHT,2007-12-31,43751117,2007-01-08,yearly_table,yearly figure held before; BSE notices to 2007-01-08,the rest of the change after the last notice
+ARVIND,2003-07-31,175962604,2003-03-31,bse_announcement,BSE notice 20030731-2,"+ 17,480; running total in the notice, which gives the day of listing but no allotment day"
+ARVIND,2003-09-16,193568924,2003-07-31,bse_announcement,BSE notice 20030916-10,"+ 17,606,320 in 3 lots; running total in the notice, which gives the day of listing but no allotment day"
+ARVIND,2003-12-17,194196791,2003-09-16,bse_announcement,BSE notice 20031217-2,"+ 261,007; running total in the notice, which gives the day of listing but no allotment day"
+ARVIND,2004-03-31,195378641,2003-12-17,bse_announcement,BSE notice 20040430-12,"+ 1,181,850 in 3 lots; running total in the notice; the day is that of the next dated count"
+ARVIND,2004-04-30,195378641,2004-03-31,bse_announcement,BSE notice 20040430-12,"+ 275,143; running total in the notice, which gives the day of listing but no allotment day"
+ARVIND,2006-03-31,209378441,2004-04-30,yearly_table,yearly figure held before; BSE notices to 2004-04-30,the rest of the change after the last notice
+ASAHIINDIA,2003-09-24,79963793,2003-09-23,bse_announcement,BSE notice 20031125-11,"+ 5,963,793; allotment day and running total in the notice"
+ASAHIINDIA,2004-03-31,79963793,2003-03-31,drop,,the change is dated above from the BSE notices
+ASHOKLEY,2006-02-14,1199181134,2006-02-13,bse_announcement,BSE notice 20060302-11,"+ 9,886,934; allotment day and running total in the notice"
+ASHOKLEY,2006-02-25,1200575263,2006-02-24,bse_announcement,BSE notice 20060313-24,"+ 1,394,129; allotment day and running total in the notice"
+ASHOKLEY,2006-03-10,1206265585,2006-03-09,bse_announcement,BSE notice 20060331-15,"+ 5,690,322; allotment day and running total in the notice"
+ASHOKLEY,2006-03-21,1215185164,2006-03-20,bse_announcement,BSE notice 20060407-20,"+ 8,919,579; allotment day and running total in the notice"
+ASHOKLEY,2006-03-31,1221586776,2006-03-21,bse_announcement,BSE notice 20060426-14,"+ 6,401,612; running total in the notice; the day is that of the next dated count"
+ASHOKLEY,2006-04-22,1233038549,2006-03-31,bse_announcement,BSE notice 20060426-14 to 20060510-24,"+ 11,451,773 in 2 lots; running total in the notice; the day is that of the next dated count"
+ASHOKLEY,2006-05-10,1236025967,2006-05-09,bse_announcement,BSE notice 20060605-4,"+ 2,987,418; allotment day and running total in the notice"
+ASHOKLEY,2006-06-03,1237448547,2006-06-02,bse_announcement,BSE notice 20060626-10,"+ 1,422,580; allotment day and running total in the notice"
+ASHOKLEY,2006-06-21,1309900579,2006-06-20,bse_announcement,BSE notice 20060712-9,"+ 72,452,032; allotment day and running total in the notice"
+ASHOKLEY,2006-10-18,1314686140,2006-10-17,bse_announcement,BSE notice 20061106-18,"+ 4,785,561; allotment day and running total in the notice"
+ASHOKLEY,2006-10-31,1320589848,2006-10-30,bse_announcement,BSE notice 20061117-18,"+ 5,903,708; allotment day and running total in the notice"
+ASHOKLEY,2006-11-11,1322945640,2006-11-10,bse_announcement,BSE notice 20061128-22,"+ 2,355,792; allotment day and running total in the notice"
+ASHOKLEY,2006-12-04,1323301285,2006-12-03,bse_announcement,BSE notice 20061214-9,"+ 355,645; allotment day and running total in the notice"
+ASHOKLEY,2007-01-20,1323656930,2007-01-19,bse_announcement,BSE notice 20070206-14,"+ 355,645; allotment day and running total in the notice"
+ASHOKLEY,2007-03-03,1323870317,2007-03-02,bse_announcement,BSE notice 20070315-8,"+ 213,387; allotment day and running total in the notice"
+ASHOKLEY,2007-03-31,1323870317,2006-03-31,drop,,the change is dated above from the BSE notices
 ASIANELEC,2007-01-04,12948022,2007-01-03,bse_announcement,BSE announcement of 2007-01-08,the shares issued are the difference (+0.00000); 11043022 to 12948022
 ASSAMCO,2005-10-28,223615260,2005-10-28,split_or_bonus,pre2010/actions.csv,
 ASSAMCO,2006-09-29,223615260,2006-09-29,drop,,the change is dated above
 ATLASCOPCO,2001-02-12,11280783,2001-02-11,dated_report,"Atlas Copco (India) annual report, December 2000","+ 4,027,095 to the holders of Chicago Pneumatic (3 for 5), record date"
 ATLASCOPCO,2001-12-31,11280783,2000-12-31,drop,,the change is dated above
+AUROPHARMA,2004-03-31,50770000,2003-10-25,bse_announcement,BSE notice 20050516-24 to 20050623-21,"+ 4,270,000 in 2 lots; running total in the notice; the day is that of the next dated count"
+AUROPHARMA,2006-03-31,53294661,2005-03-31,bse_announcement,BSE notice 20060706-19 to 20061011-9,"+ 2,524,661 in 2 lots; running total in the notice; the day is that of the next dated count"
 AXISBANK,2003-03-28,230185579,2003-03-27,bse_announcement,BSE announcement of 2003-03-28,states the new count; 191812870 to 230185579
 AXISBANK,2003-03-31,230185579,2002-03-31,drop,,the change is dated above
+AXISBANK,2004-06-02,231693937,2004-03-31,bse_announcement,BSE notice 20040602-1,"+ 113,367; running total in the notice, which gives the day of listing but no allotment day"
+AXISBANK,2004-06-09,232252010,2004-06-02,bse_announcement,BSE notice 20040609-16,"+ 558,073; running total in the notice, which gives the day of listing but no allotment day"
+AXISBANK,2004-07-07,232298235,2004-06-09,bse_announcement,BSE notice 20040707-15,"+ 46,225; running total in the notice, which gives the day of listing but no allotment day"
+AXISBANK,2004-08-02,232339735,2004-07-07,bse_announcement,BSE notice 20040802-11,"+ 41,500; running total in the notice, which gives the day of listing but no allotment day"
+AXISBANK,2004-09-06,232478532,2004-08-02,bse_announcement,BSE notice 20040906-26,"+ 138,797; running total in the notice, which gives the day of listing but no allotment day"
+AXISBANK,2005-03-21,273382247,2005-03-20,bse_announcement,BSE notice 20050407-16,"+ 40,490,300; allotment day and running total in the notice"
+AXISBANK,2005-03-31,273846971,2005-03-21,bse_announcement,BSE notice 20050412-19 to 20050504-14,"+ 464,724 in 2 lots; running total in the notice; the day is that of the next dated count"
+AXISBANK,2005-04-12,273796444,2005-03-31,bse_announcement,BSE notice 20050412-19,"+ 414,197; running total in the notice, which gives the day of listing but no allotment day"
+AXISBANK,2005-04-25,276847671,2005-04-12,bse_announcement,BSE notice 20050504-14 to 20050526-10,"+ 3,051,227 in 2 lots; running total in the notice; the day is that of the next dated count"
+AXISBANK,2005-06-03,277949666,2005-04-25,bse_announcement,BSE notice 20050603-8,"+ 1,101,995; running total in the notice, which gives the day of listing but no allotment day"
+AXISBANK,2005-06-20,278123865,2005-06-03,bse_announcement,BSE notice 20050620-7,"+ 174,199; running total in the notice, which gives the day of listing but no allotment day"
+AXISBANK,2005-08-04,278238629,2005-06-20,bse_announcement,BSE notice 20050804-26,"+ 114,764; running total in the notice, which gives the day of listing but no allotment day"
+AXISBANK,2005-08-30,278385375,2005-08-04,bse_announcement,BSE notice 20050830-7,"+ 146,746; running total in the notice, which gives the day of listing but no allotment day"
+AXISBANK,2005-10-18,278455983,2005-08-30,bse_announcement,BSE notice 20051018-16,"+ 70,608; running total in the notice, which gives the day of listing but no allotment day"
+AXISBANK,2005-11-10,278509093,2005-10-18,bse_announcement,BSE notice 20051110-13,"+ 53,110; running total in the notice, which gives the day of listing but no allotment day"
+AXISBANK,2005-12-02,278524674,2005-11-10,bse_announcement,BSE notice 20051202-6,"+ 15,581; running total in the notice, which gives the day of listing but no allotment day"
+AXISBANK,2005-12-27,278571000,2005-12-02,bse_announcement,BSE notice 20051227-1,"+ 46,326; running total in the notice, which gives the day of listing but no allotment day"
+AXISBANK,2006-01-27,278624146,2005-12-27,bse_announcement,BSE notice 20060127-7,"+ 53,146; running total in the notice, which gives the day of listing but no allotment day"
+AXISBANK,2006-03-13,278668610,2006-01-27,bse_announcement,BSE notice 20060313-10,"+ 44,464; running total in the notice, which gives the day of listing but no allotment day"
+AXISBANK,2006-03-31,278705027,2006-03-13,bse_announcement,BSE notice 20060410-4 to 20060518-21,"+ 36,417 in 2 lots; running total in the notice; the day is that of the next dated count"
+AXISBANK,2006-04-10,278690727,2006-03-31,bse_announcement,BSE notice 20060410-4,"+ 22,117; running total in the notice, which gives the day of listing but no allotment day"
+AXISBANK,2006-05-18,278705027,2006-04-10,bse_announcement,BSE notice 20060518-21,"+ 14,300; running total in the notice, which gives the day of listing but no allotment day"
+AXISBANK,2006-06-26,279992035,2006-05-18,bse_announcement,BSE notice 20060626-17,"+ 1,287,008; running total in the notice, which gives the day of listing but no allotment day"
+AXISBANK,2006-07-27,280127537,2006-06-26,bse_announcement,BSE notice 20060727-2,"+ 135,502; running total in the notice, which gives the day of listing but no allotment day"
+AXISBANK,2006-08-08,280213917,2006-07-27,bse_announcement,BSE notice 20060808-9,"+ 86,380; running total in the notice, which gives the day of listing but no allotment day"
+AXISBANK,2006-09-21,280378528,2006-08-08,bse_announcement,BSE notice 20060921-1,"+ 164,611; running total in the notice, which gives the day of listing but no allotment day"
+AXISBANK,2006-10-16,280513806,2006-09-21,bse_announcement,BSE notice 20061016-10,"+ 135,278; running total in the notice, which gives the day of listing but no allotment day"
+AXISBANK,2006-10-31,280689631,2006-10-16,bse_announcement,BSE notice 20061031-14,"+ 175,825; running total in the notice, which gives the day of listing but no allotment day"
+AXISBANK,2006-12-11,280920835,2006-10-31,bse_announcement,BSE notice 20061211-13,"+ 231,204; running total in the notice, which gives the day of listing but no allotment day"
+AXISBANK,2007-01-15,281193673,2006-12-11,bse_announcement,BSE notice 20070115-8,"+ 272,838; running total in the notice, which gives the day of listing but no allotment day"
+AXISBANK,2007-02-12,281292770,2007-01-15,bse_announcement,BSE notice 20070212-27,"+ 99,097; running total in the notice, which gives the day of listing but no allotment day"
+AXISBANK,2007-03-07,281461614,2007-02-12,bse_announcement,BSE notice 20070307-36,"+ 168,844; running total in the notice, which gives the day of listing but no allotment day"
+AXISBANK,2007-03-31,281630787,2006-03-31,drop,,the change is dated above from the BSE notices
 AXISBANK,2008-01-08,357483621,2008-01-07,bse_announcement,"BSE announcement of 2008-01-08, scrip 532215",stated
 AXISBANK,2008-01-31,357483621,2007-03-31,drop,,the change is dated above
+BAJAJHIND,2005-03-31,116333711,2004-12-31,drop,,the change is dated above from the BSE notices
+BAJAJHIND,2005-05-13,108161460,2005-05-12,bse_announcement,BSE notice 20050525-10,"+ 20,833,000; allotment day and running total in the notice"
+BAJAJHIND,2005-08-09,108749392,2005-08-08,bse_announcement,BSE notice 20050830-8,"+ 587,932; allotment day and running total in the notice"
+BAJAJHIND,2005-08-12,111976844,2005-08-11,bse_announcement,BSE notice 20050914-8,"+ 3,227,452; allotment day and running total in the notice"
+BAJAJHIND,2005-08-16,112423966,2005-08-15,bse_announcement,BSE notice 20050921-7,"+ 447,122; allotment day and running total in the notice"
+BAJAJHIND,2005-08-25,112453362,2005-08-24,bse_announcement,BSE notice 20051004-14,"+ 29,396; allotment day and running total in the notice"
+BAJAJHIND,2005-09-03,112482758,2005-09-02,bse_announcement,BSE notice 20051011-11,"+ 29,396; allotment day and running total in the notice"
+BAJAJHIND,2005-09-08,113467543,2005-09-07,bse_announcement,BSE notice 20051018-22 to 20051024-19,"+ 984,785 in 2 lots; allotment day and running total in the notice"
+BAJAJHIND,2005-09-22,113541034,2005-09-21,bse_announcement,BSE notice 20051028-20,"+ 73,491; allotment day and running total in the notice"
+BAJAJHIND,2005-09-23,115980952,2005-09-22,bse_announcement,BSE notice 20051028-20,"+ 2,439,918; allotment day and running total in the notice"
+BAJAJHIND,2005-09-30,116333711,2005-09-29,bse_announcement,BSE notice 20051028-20,"+ 352,759; allotment day and running total in the notice"
+BAJAJHIND,2005-10-04,116539487,2005-10-03,bse_announcement,BSE notice 20051114-11,"+ 205,776; allotment day and running total in the notice"
+BAJAJHIND,2005-10-07,116598280,2005-10-06,bse_announcement,BSE notice 20051114-11,"+ 58,793; allotment day and running total in the notice"
+BAJAJHIND,2005-10-14,116745263,2005-10-13,bse_announcement,BSE notice 20051114-11,"+ 146,983; allotment day and running total in the notice"
+BAJAJHIND,2005-10-22,117039229,2005-10-21,bse_announcement,BSE notice 20051122-30,"+ 293,966; allotment day and running total in the notice"
+BAJAJHIND,2005-10-27,118509059,2005-10-26,bse_announcement,BSE notice 20051122-30,"+ 1,469,830; allotment day and running total in the notice"
+BAJAJHIND,2005-11-26,119537940,2005-11-25,bse_announcement,BSE notice 20051216-17,"+ 1,028,881; allotment day and running total in the notice"
+BAJAJHIND,2005-12-24,119978889,2005-12-23,bse_announcement,BSE notice 20060110-15,"+ 440,949; allotment day and running total in the notice"
+BAJAJHIND,2006-01-30,120655010,2005-12-24,bse_announcement,BSE notice 20060130-22,"+ 676,121 in 2 lots; running total in the notice, which gives the day of listing but no allotment day"
+BAJAJHIND,2006-02-13,121830874,2006-01-30,bse_announcement,BSE notice 20060213-24,"+ 1,175,864 in 2 lots; running total in the notice, which gives the day of listing but no allotment day"
+BAJAJHIND,2006-02-22,140330874,2006-02-13,bse_announcement,BSE notice 20060222-17,"+ 18,500,000 in 2 lots; running total in the notice, which gives the day of listing but no allotment day"
+BAJAJHIND,2006-03-16,140624840,2006-02-22,bse_announcement,BSE notice 20060316-15,"+ 293,966 in 2 lots; running total in the notice, which gives the day of listing but no allotment day"
+BAJAJHIND,2006-03-31,141407111,2005-09-30,drop,,the change is dated above from the BSE notices
+BAJAJHIND,2006-04-01,141359754,2006-03-31,bse_announcement,BSE notice 20060425-14,"+ 734,914; allotment day and running total in the notice"
+BAJAJHIND,2006-05-15,141407111,2006-05-14,bse_announcement,BSE notice 20060613-12,"+ 47,357; allotment day and running total in the notice"
 BAJAJHIND,2009-07-03,176857111,2009-07-02,bse_announcement,"BSE announcement of 2009-07-03, scrip 500032",stated
 BAJAJHIND,2010-01-05,176857111,2008-09-30,drop,,the change is dated above
 BAJFINANCE,2006-01-18,20994460,2006-01-17,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2006/BAJAJ_FINANCE_LTD-500034-MARCH-2006.PDF,"+ 4,503,260"
@@ -102,12 +278,19 @@ BALAJITELE,2005-03-31,65210443,2004-03-31,drop,,the change is dated above
 BALLARPUR,2002-07-16,128576290,2002-07-15,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2003/BALLARPUR_INDS_LTD-500102-MARCH-2003.PDF,"+ 56,987,372 (rights)"
 BALLARPUR,2003-03-31,141225508,2001-03-31,drop,,the change is dated above
 BALLARPUR,2003-06-30,141225508,2002-07-16,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2003/BALLARPUR_INDS_LTD-500102-MARCH-2003.PDF,"+ 12,649,218 to the holders of BILT Graphic Papers, in the year to June 2003, day not given"
+BALLARPUR,2003-12-09,162382238,2003-03-31,bse_announcement,BSE notice 20031209-3,"+ 21,160,820; running total in the notice, which gives the day of listing but no allotment day"
+BALLARPUR,2004-03-05,162475013,2003-12-09,bse_announcement,BSE notice 20040305-15,"+ 92,775; running total in the notice, which gives the day of listing but no allotment day"
+BALLARPUR,2004-03-31,162429154,2003-03-31,drop,,the change is dated above from the BSE notices
+BALRAMCHIN,2006-01-27,248154000,2006-01-26,bse_announcement,BSE notice 20060227-19,"+ 16,352,000; allotment day and running total in the notice"
+BALRAMCHIN,2006-03-31,248154660,2005-03-31,drop,,the change is dated above from the BSE notices
+BALRAMCHIN,2006-09-12,248154660,2006-09-11,bse_announcement,BSE notice 20061006-3,+ 660; allotment day and running total in the notice
 BANARISUG,2007-11-16,11439700,2007-11-15,bse_announcement,BSE announcement of 2007-11-16,the shares issued are the difference (+0.00000); 9539700 to 11439700
 BANARISUG,2008-03-31,11439700,2007-03-31,drop,,the change is dated above
 BANKBARODA,2006-02-02,364265500,2006-02-01,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2006/BANK_OF_BARODA-532134-MARCH-2006.PDF,"+ 71,000,000 allotted (public issue)"
 BANKBARODA,2006-03-31,364265500,2005-03-31,drop,,the change is dated above
 BANKINDIA,2002-03-31,488580000,2002-02-28,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2002/BANK_OF_INDIA-532149-MARCH-2002.PDF,"150,420,000 returned to the government in March 2002"
-BATAINDIA,2005-12-31,64263770,2005-06-20,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2005/BATA_INDIA_LTD-500043-MARCH-2005.PDF,"+ 12,842,073 (rights); the issue was open to 20 June 2005"
+BATAINDIA,2005-07-16,64263770,2005-07-15,bse_announcement,"BSE notice 20050720-29, scrip 500043","+ 12,841,673 (rights); running total in the notice"
+BATAINDIA,2005-12-31,64263770,2005-04-14,yearly_table,rights ex-date: the change cannot be before it,
 BAYERCROP,2003-11-24,16220000,2003-11-23,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2003/BAYER_CROPSCIENCE_INDIA_LTD-506285-MARCH-2003.PDF,"10:1 split, ex-date 2003-11-24 (pre2010/actions.csv; price 2,001 to 220)"
 BAYERCROP,2003-12-01,39498747,2003-11-30,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2003/BAYER_CROPSCIENCE_INDIA_LTD-506285-MARCH-2003.PDF,"16,220,000 + 23,278,747; dated by the record date 1 December 2003"
 BAYERCROP,2003-12-31,39498747,2002-12-31,drop,,the change is dated above
@@ -118,10 +301,38 @@ BEPL,2004-03-31,165905640,2003-03-31,drop,,the change is dated above
 BERGEPAINT,1998-03-31,11723666,1997-03-31,annual_report,"Berger Paints annual report, March 1998",partly paid rights shares fully paid from May 1997
 BERGEPAINT,1998-10-14,23447332,1998-10-13,split_or_bonus,"Berger Paints annual report, March 1998","1 bonus for 1 on 11,723,666"
 BERGEPAINT,1999-03-31,23447332,1998-10-14,drop,,the change is dated above
+BHARATFORG,2006-01-12,220509415,2005-07-20,bse_announcement,BSE notice 20060112-13,"+ 4,574,205; running total in the notice, which gives the day of listing but no allotment day"
+BHARATFORG,2006-03-17,222262661,2006-03-16,bse_announcement,BSE notice 20060509-6,"+ 1,753,246; allotment day and running total in the notice"
+BHARATFORG,2006-03-31,222262661,2005-07-20,drop,,the change is dated above from the BSE notices
+BHARTIARTL,2005-05-27,1873329324,2005-03-31,bse_announcement,BSE notice 20050527-23,"+ 19,962,557; running total in the notice, which gives the day of listing but no allotment day"
+BHARTIARTL,2005-08-12,1877018010,2005-08-11,bse_announcement,BSE notice 20050915-18 to 20050920-14,"+ 3,562,798 in 2 lots; allotment day and running total in the notice"
+BHARTIARTL,2005-08-20,1877724176,2005-08-19,bse_announcement,BSE notice 20050920-14,"+ 706,166; allotment day and running total in the notice"
+BHARTIARTL,2005-09-15,1881417536,2005-09-14,bse_announcement,BSE notice 20051007-20,"+ 3,693,360; allotment day and running total in the notice"
+BHARTIARTL,2005-09-23,1884057624,2005-09-22,bse_announcement,BSE notice 20051028-21,"+ 2,640,088; allotment day and running total in the notice"
+BHARTIARTL,2005-10-19,1887520452,2005-10-18,bse_announcement,BSE notice 20051122-29,"+ 3,462,828; allotment day and running total in the notice"
+BHARTIARTL,2005-11-07,1889594113,2005-11-06,bse_announcement,BSE notice 20051219-15,"+ 2,073,661; allotment day and running total in the notice"
+BHARTIARTL,2005-12-12,1890061154,2005-12-11,bse_announcement,BSE notice 20060102-18,"+ 467,041; allotment day and running total in the notice"
+BHARTIARTL,2006-01-12,1892921313,2006-01-11,bse_announcement,BSE notice 20060203-29,"+ 2,860,159; allotment day and running total in the notice"
+BHARTIARTL,2006-02-09,1893374901,2006-02-08,bse_announcement,BSE notice 20060307-30,"+ 453,588; allotment day and running total in the notice"
+BHARTIARTL,2006-03-09,1893879304,2006-03-08,bse_announcement,BSE notice 20060407-19,"+ 504,403; allotment day and running total in the notice"
+BHARTIARTL,2006-03-31,1893879304,2005-03-31,drop,,the change is dated above from the BSE notices
+BHARTIARTL,2006-04-07,1894419574,2006-04-06,bse_announcement,BSE notice 20060510-22,"+ 540,270; allotment day and running total in the notice"
+BHARTIARTL,2006-05-08,1894811888,2006-05-07,bse_announcement,BSE notice 20060529-10,"+ 392,314; allotment day and running total in the notice"
+BHARTIARTL,2006-06-02,1895241565,2006-06-01,bse_announcement,BSE notice 20060707-8,"+ 429,677; allotment day and running total in the notice"
+BHARTIARTL,2006-08-02,1895336654,2006-08-01,bse_announcement,BSE notice 20060829-18,"+ 95,089; allotment day and running total in the notice"
+BHARTIARTL,2006-09-05,1895485173,2006-09-04,bse_announcement,BSE notice 20060925-11,"+ 148,519; allotment day and running total in the notice"
+BHARTIARTL,2006-10-28,1895699739,2006-09-05,bse_announcement,BSE notice 20061030-4 to 20061107-16,"+ 214,566 in 2 lots; running total in the notice; the day is that of the next dated count"
+BHARTIARTL,2006-11-23,1895732389,2006-10-28,bse_announcement,BSE notice 20061123-23,"+ 32,650; running total in the notice, which gives the day of listing but no allotment day"
+BHARTIARTL,2006-11-30,1895743597,2006-11-29,bse_announcement,BSE notice 20061208-19,"+ 11,208; allotment day and running total in the notice"
+BHARTIARTL,2007-01-11,1895768947,2006-11-30,bse_announcement,BSE notice 20070111-3,"+ 25,350; running total in the notice, which gives the day of listing but no allotment day"
 BIRLACORPN,1999-10-12,55003819,1999-10-11,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2000/BIRLA_CORPN_LTD-500335-MARCH-2000.PDF,"rights allotment ""completed on 12.10.1999""; the table's next count"
 BIRLACORPN,2000-03-31,55003819,1999-03-31,drop,,the change is dated above
 BIRLACORPN,2001-03-28,77005347,2001-03-27,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2001/BIRLA_CORPN_LTD-500335-MARCH-2001.PDF,rights allotment on 28 March 2001; the table's next count
 BIRLACORPN,2001-03-31,77005347,2000-03-31,drop,,the change is dated above
+BLUESTARCO,2000-06-15,20322827,2000-04-20,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2001/BLUE_STAR_LTD-500067-MARCH-2001.PDF,3 kept for 4 on the demerger of Blue Star Infotech; no trading from 21 April to 14 June 2000 (record date in May); the table had this a year and ten months late
+BLUESTARCO,2002-03-31,19299765,2002-01-31,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2003/BLUE_STAR_LTD-500067-MARCH-2003.PDF,"buyback of 2,335,606 shares that ran from February 2002 to 3 February 2003"
+BLUESTARCO,2003-02-03,17984400,2002-03-31,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2003/BLUE_STAR_LTD-500067-MARCH-2003.PDF,buyback closed 3 February 2003
+BLUESTARCO,2003-03-31,17984400,2002-03-31,drop,,the change is dated above
 BPCL,2006-08-18,361542124,2006-08-17,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2006/BHARAT_PETROLEUM_CORPN_LTD-500547-MARCH-2006.PDF,stated
 BPCL,2007-03-31,361542124,2006-03-31,drop,,the change is dated above
 BPL,2006-06-30,44700000,2006-06-29,bse_announcement,"BSE announcement of 2006-06-30, scrip 500074","27,700,000 + 17,000,000 (table 44,689,900)"
@@ -131,6 +342,11 @@ BRFL,2009-11-18,106100000,2009-11-17,bse_announcement,"BSE announcement of 2009-
 BRFL,2010-01-05,106100000,2009-03-31,drop,,the change is dated above
 BSOFT,2003-01-15,5867800,2003-01-14,bse_announcement,BSE announcement of 2003-01-15,the shares issued are the difference (+0.00000); 5163800 to 5867800
 BSOFT,2003-03-31,5867800,2002-03-31,drop,,the change is dated above
+BSOFT,2005-12-02,14395988,2005-03-31,bse_announcement,BSE notice 20051202-22,"+ 306,352; running total in the notice, which gives the day of listing but no allotment day"
+BSOFT,2006-01-06,14403818,2005-12-02,bse_announcement,BSE notice 20060106-9,"+ 7,830; running total in the notice, which gives the day of listing but no allotment day"
+BSOFT,2006-01-16,14404818,2006-01-06,bse_announcement,BSE notice 20060116-8,"+ 1,000; running total in the notice, which gives the day of listing but no allotment day"
+BSOFT,2006-02-10,14410856,2006-01-16,bse_announcement,BSE notice 20060210-5,"+ 6,038; running total in the notice, which gives the day of listing but no allotment day"
+BSOFT,2006-03-31,14559686,2006-02-10,bse_announcement,BSE notice 20060810-13,"+ 148,830; running total in the notice; the day is that of the next dated count"
 CARBORUNIV,2000-11-10,9335360,2000-11-07,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2002/CARBORUNDUM_UNIVERSAL_LTD-513375-MARCH-2002.PDF,"day (give or take one) worked out from the weighted average, not printed in the report: 224 days of the 2,767,800 shares bought back"
 CARBORUNIV,2001-03-31,9335360,2000-03-31,drop,,the change is dated above
 CEATFIN,2000-03-31,138675000,1998-03-31,drop,,the change is dated above
@@ -159,9 +375,21 @@ COROMANDEL,2004-01-22,25405557,2004-01-21,bse_announcement,"BSE announcement of 
 COROMANDEL,2004-03-31,25405557,2003-03-31,drop,,the change is dated above
 CRESTANI,2004-01-22,17790600,2004-01-21,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2004/CREST_ANIMATION_STUDIOS_LTD-526785-MARCH-2004.PDF,"weighted average uses 69 days to 31 March, so 22 January 2004, not 1 April 2003"
 CRESTANI,2004-03-31,17790600,2003-03-31,drop,,the change is dated above
+CRESTANI,2005-03-31,18312330,2004-03-31,bse_announcement,BSE notice 20050620-20,"+ 521,730; running total in the notice; the day is that of the next dated count"
+CRESTANI,2006-02-24,19199660,2005-03-31,bse_announcement,BSE notice 20060224-12,"+ 887,330; running total in the notice, which gives the day of listing but no allotment day"
+CRESTANI,2006-03-31,19199660,2005-03-31,drop,,the change is dated above from the BSE notices
 CRESTANI,2006-10-13,22585178,2006-10-12,bse_announcement,BSE announcement of 2006-10-13,the shares issued are the difference (+0.00000); 19199660 to 22585178
 CRESTANI,2007-03-31,22585178,2006-03-31,drop,,the change is dated above
+CRISIL,2005-03-31,6365500,2004-03-31,bse_announcement,BSE notice 20050421-9,"+ 4,750; running total in the notice; the day is that of the next dated count"
+CRISIL,2005-04-21,6365500,2005-03-31,bse_announcement,BSE notice 20050421-9,"+ 4,750; running total in the notice, which gives the day of listing but no allotment day"
+CRISIL,2005-07-08,6442550,2005-04-21,bse_announcement,BSE notice 20050708-30,"+ 77,050; running total in the notice, which gives the day of listing but no allotment day"
+CRISIL,2005-11-22,6583000,2005-07-08,bse_announcement,BSE notice 20051122-10,"+ 140,450; running total in the notice, which gives the day of listing but no allotment day"
+CRISIL,2006-07-13,6626735,2005-11-22,bse_announcement,BSE notice 20060713-11,"+ 43,735; running total in the notice, which gives the day of listing but no allotment day"
+CRISIL,2006-11-15,6755440,2006-07-13,bse_announcement,BSE notice 20061115-1,"+ 128,705; running total in the notice, which gives the day of listing but no allotment day"
+CRISIL,2006-12-31,6755440,2005-03-31,drop,,the change is dated above from the BSE notices
 CUB,2010-01-05,400000000,2009-11-11,nse_index_file,rights ex-date: the change cannot be before it,
+CYIENT,2007-02-28,46121748,2006-07-28,bse_announcement,BSE notice 20070228-6,"+ 244,527; running total in the notice, which gives the day of listing but no allotment day"
+CYIENT,2007-03-31,46153892,2006-07-28,drop,,the change is dated above from the BSE notices
 DALMIASUG,2006-04-25,42728693,2006-04-24,bse_announcement,BSE announcement of 2006-04-26,the shares issued are the difference (+0.00000); 38258105 to 42728693
 DALMIASUG,2007-03-31,42728693,2006-03-31,drop,,the change is dated above
 DCHL,2006-03-31,63573508,2005-03-31,drop,,"the table is wrong: the March 2007 report gives 20,61,28,040 shares of Rs 2 for the year before, 41,225,608 of Rs 10"
@@ -180,6 +408,17 @@ DHAMPURSUG,2001-09-23,26321149,2001-09-20,dated_report,https://www.bseindia.com/
 DHAMPURSUG,2002-03-31,26321149,2001-03-31,drop,,the change is dated above
 DHAMPURSUG,2004-01-16,34419316,2004-01-15,bse_announcement,"BSE announcement of 2003-12-24, scrip 500119","allotment of 80,98,663 deferred on 23 December 2003 and done by 16 January 2004"
 DHAMPURSUG,2004-03-31,34419316,2003-09-30,drop,,the change is dated above
+DISHMAN,2006-05-23,68794127,2006-05-22,bse_announcement,BSE notice 20060619-17,"+ 126,627; allotment day and running total in the notice"
+DISHMAN,2006-11-17,68920754,2006-11-16,bse_announcement,BSE notice 20061211-6,"+ 126,627; allotment day and running total in the notice"
+DISHMAN,2006-12-18,69047381,2006-12-17,bse_announcement,BSE notice 20070103-14,"+ 126,627; allotment day and running total in the notice"
+DISHMAN,2007-01-12,69174008,2007-01-11,bse_announcement,BSE notice 20070131-17,"+ 126,627; allotment day and running total in the notice"
+DISHMAN,2007-01-29,72213076,2007-01-28,bse_announcement,BSE notice 20070212-28,"+ 3,039,068; allotment day and running total in the notice"
+DISHMAN,2007-03-31,72213076,2006-03-31,drop,,the change is dated above from the BSE notices
+DRREDDY,2006-11-22,166015604,2006-11-21,bse_announcement,BSE notice 20061208-25,"+ 12,500,000; allotment day and running total in the notice"
+DRREDDY,2006-11-29,167815604,2006-11-28,bse_announcement,BSE notice 20061222-24,"+ 1,800,000; allotment day and running total in the notice"
+DRREDDY,2007-01-08,167829562,2006-11-29,bse_announcement,BSE notice 20070108-25,"+ 13,958; running total in the notice, which gives the day of listing but no allotment day"
+DRREDDY,2007-03-01,167900344,2007-01-08,bse_announcement,BSE notice 20070301-1,"+ 70,782; running total in the notice, which gives the day of listing but no allotment day"
+DRREDDY,2007-03-31,167912180,2006-08-28,drop,,the change is dated above from the BSE notices
 DWARKESH,2005-12-22,15564676,2005-12-21,bse_announcement,"BSE announcement of 2005-12-22, scrip 532610","12,564,676 + 3,000,000"
 DWARKESH,2006-03-31,15564676,2005-09-30,drop,,the change is dated above
 E-SERVEINT,2001-12-22,12400000,2001-12-21,bse_announcement,BSE announcement of 2002-01-25,the shares issued are the difference (+0.00000); 10800000 to 12400000
@@ -206,8 +445,8 @@ ESSARSHIP,2009-01-16,615683320,2009-01-15,dated_report,https://www.bseindia.com/
 ESSARSHIP,2009-03-31,615683320,2008-03-31,drop,,the change is dated above
 ESTL,2003-08-09,511830848,2003-08-08,bse_announcement,"BSE announcement of 2003-08-09, scrip 500627","334,210,955 + 177,619,893, told to BSE on this day; day of allotment not given"
 ESTL,2004-03-31,511832783,2003-03-31,drop,,the change is dated above
-ESTL,2006-02-01,304387248,2005-04-11,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2006/ESSAR_STEEL_LTD-500627-MARCH-2006.PDF,"- 202,924,832: 40% of the capital turned into preference shares by the court order received 11 April 2005, carried out in the year, day not given"
-ESTL,2006-02-02,519387248,2006-02-01,dated_report,"BSE announcement of 2006-02-02, scrip 500627","+ 215,000,000; the count before is after the 40% reduction, as the March 2006 report has it"
+ESTL,2005-06-13,304387248,2005-04-24,bse_announcement,"BSE notice 20050609-15, scrip 500627","- 202,924,832 (40% of the capital turned into preference shares); no dealings from 25 April to 12 June 2005"
+ESTL,2006-02-02,519387248,2006-02-01,dated_report,"BSE announcement of 2006-02-02, scrip 500627","+ 215,000,000"
 ESTL,2006-02-15,580497248,2006-02-14,dated_report,"BSE announcement of 2006-02-15, scrip 500627","+ 61,110,000; equals the March 2006 report"
 ESTL,2006-03-31,783422080,2005-03-31,drop,,the change is dated above
 ESTL,2006-07-10,1139810888,2006-07-09,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2006/ESSAR_STEEL_LTD-500627-MARCH-2006.PDF,"+ 559,313,640 (preference shares converted)"
@@ -222,9 +461,16 @@ FEDERALBNK,2006-02-06,85603367,2006-02-05,offer_document,https://www.sebi.gov.in
 FEDERALBNK,2006-03-31,85603367,2005-03-31,drop,,the change is dated above
 FEDERALBNK,2008-02-01,171033430,2007-11-18,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2008/FEDERAL_BANK_LTD-500469-MARCH-2008.PDF,"+ 85,429,763 (rights); day from the placement document's capital history as read by a research tool, not opened here"
 FEDERALBNK,2008-03-31,171033430,2007-11-18,drop,,the change is dated above
+FEL,2004-03-31,19137413,2003-03-31,bse_announcement,BSE notice 20050516-23,"+ 571,934; running total in the notice; the day is that of the next dated count"
+FEL,2005-03-31,21997736,2004-03-31,bse_announcement,BSE notice 20050711-29 to 20050824-17,"+ 2,860,323 in 3 lots; running total in the notice; the day is that of the next dated count"
 FEL,2005-10-28,22405901,2005-10-27,bse_announcement,BSE announcement of 2005-10-28,sum of 2 = difference (+0.00000); 21997736 to 26884621
 FEL,2006-02-17,26884621,2006-02-16,bse_announcement,BSE announcement of 2006-02-17,sum of 2 = difference (+0.00000); 21997736 to 26884621
 FEL,2006-03-31,26884621,2005-03-31,drop,,the change is dated above
+FEL,2006-12-19,140688965,2006-12-18,bse_announcement,BSE notice 20061222-14,"+ 6,265,060; allotment day and running total in the notice"
+FEL,2007-03-31,146751365,2006-12-19,yearly_table,yearly figure held before; BSE notices to 2006-12-19,the rest of the change after the last notice
+FKONCO,2005-07-25,155939577,2005-03-31,bse_announcement,BSE notice 20050725-22,"+ 12,295,000; running total in the notice, which gives the day of listing but no allotment day"
+FKONCO,2006-03-09,156083563,2005-07-25,bse_announcement,BSE notice 20060309-17,"+ 143,986; running total in the notice, which gives the day of listing but no allotment day"
+FKONCO,2006-03-31,156083563,2005-03-31,drop,,the change is dated above from the BSE notices
 FMGOETZE,2008-12-16,55632130,2008-12-13,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2008/FEDERAL_MOGUL_GOETZE_INDIA_LTD-505744-MARCH-2008.PDF,"day (give or take one) worked out from the weighted average, not printed in the report: 16 days of the 23,011,192 new shares"
 FMGOETZE,2008-12-31,55632130,2008-11-05,drop,,the change is dated above
 GAEL,2004-01-31,27863698,2004-01-30,bse_announcement,BSE announcement of 2004-01-31,the shares issued are the difference (+0.00000); 23765698 to 27863698
@@ -237,8 +483,41 @@ GAMMONIND,2010-01-05,119670296,2009-03-31,drop,,the change is dated above
 GDL,2005-10-06,75543300,2005-10-05,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2006/GATEWAY_DISTRIPARKS_LTD-532622-MARCH-2006.PDF,"75,000,000 + 543,300"
 GDL,2005-12-15,92203300,2005-12-14,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2006/GATEWAY_DISTRIPARKS_LTD-532622-MARCH-2006.PDF,"+ 16,660,000"
 GDL,2006-03-31,92203300,2005-03-31,drop,,the change is dated above
+GEOMETRIC,2003-07-24,5302733,2003-03-31,bse_announcement,BSE notice 20030724-17,"+ 12,128; running total in the notice, which gives the day of listing but no allotment day"
+GEOMETRIC,2003-09-08,5308913,2003-07-24,bse_announcement,BSE notice 20030908-8,"+ 6,180; running total in the notice, which gives the day of listing but no allotment day"
+GEOMETRIC,2003-09-15,5310607,2003-09-08,bse_announcement,BSE notice 20030915-10,"+ 1,694; running total in the notice, which gives the day of listing but no allotment day"
+GEOMETRIC,2003-10-28,5332618,2003-09-15,bse_announcement,BSE notice 20031028-11,"+ 14,084; running total in the notice, which gives the day of listing but no allotment day"
+GEOMETRIC,2003-11-28,5341812,2003-10-28,bse_announcement,BSE notice 20031128-4,"+ 2,562; running total in the notice, which gives the day of listing but no allotment day"
+GEOMETRIC,2003-12-30,5393109,2003-11-28,bse_announcement,BSE notice 20031230-8,"+ 51,297; running total in the notice, which gives the day of listing but no allotment day"
+GEOMETRIC,2004-01-30,5408928,2003-12-30,bse_announcement,BSE notice 20040130-10,"+ 15,819; running total in the notice, which gives the day of listing but no allotment day"
+GEOMETRIC,2004-02-26,5437849,2004-01-30,bse_announcement,BSE notice 20040226-24,"+ 28,921; running total in the notice, which gives the day of listing but no allotment day"
+GEOMETRIC,2004-03-15,5449377,2004-02-26,bse_announcement,BSE notice 20040315-15,"+ 11,528; running total in the notice, which gives the day of listing but no allotment day"
+GEOMETRIC,2004-03-31,5449377,2003-03-31,drop,,the change is dated above from the BSE notices
+GEOMETRIC,2005-08-25,56100640,2005-08-02,bse_announcement,BSE notice 20050825-14,"+ 51,135; running total in the notice, which gives the day of listing but no allotment day"
+GEOMETRIC,2005-09-26,56275935,2005-08-25,bse_announcement,BSE notice 20050926-4,"+ 175,295; running total in the notice, which gives the day of listing but no allotment day"
+GEOMETRIC,2005-11-02,56364085,2005-09-26,bse_announcement,BSE notice 20051102-19,"+ 88,150; running total in the notice, which gives the day of listing but no allotment day"
+GEOMETRIC,2005-11-29,56382065,2005-11-02,bse_announcement,BSE notice 20051129-2,"+ 17,980; running total in the notice, which gives the day of listing but no allotment day"
+GEOMETRIC,2006-01-05,56449350,2005-11-29,bse_announcement,BSE notice 20060105-22,"+ 67,285; running total in the notice, which gives the day of listing but no allotment day"
+GEOMETRIC,2006-01-24,56560675,2006-01-05,bse_announcement,BSE notice 20060124-14,"+ 111,325; running total in the notice, which gives the day of listing but no allotment day"
+GEOMETRIC,2006-02-27,56617995,2006-01-24,bse_announcement,BSE notice 20060227-5,"+ 57,320; running total in the notice, which gives the day of listing but no allotment day"
+GEOMETRIC,2006-03-27,56657795,2006-03-26,bse_announcement,BSE notice 20060327-19,"+ 39,800; running total in the notice, which gives the day of listing but no allotment day"
+GEOMETRIC,2006-03-31,56567795,2005-08-02,drop,,the change is dated above from the BSE notices
+GEOMETRIC,2006-05-05,56708375,2006-03-27,bse_announcement,BSE notice 20060505-22,"+ 50,580; running total in the notice, which gives the day of listing but no allotment day"
+GEOMETRIC,2006-05-26,56757510,2006-05-05,bse_announcement,BSE notice 20060526-18,"+ 49,135; running total in the notice, which gives the day of listing but no allotment day"
+GEOMETRIC,2006-06-29,60710285,2006-05-26,bse_announcement,BSE notice 20060721-21 to 20060629-2,"+ 3,952,775 in 2 lots; running total in the notice; the day is that of the next dated count"
+GEOMETRIC,2006-07-24,60729335,2006-06-29,bse_announcement,BSE notice 20060724-7,"+ 19,050; running total in the notice, which gives the day of listing but no allotment day"
+GEOMETRIC,2006-08-24,60832525,2006-07-24,bse_announcement,BSE notice 20060824-12,"+ 103,190; running total in the notice, which gives the day of listing but no allotment day"
+GEOMETRIC,2006-10-16,60988250,2006-08-24,bse_announcement,BSE notice 20061016-23,"+ 155,725; running total in the notice, which gives the day of listing but no allotment day"
+GEOMETRIC,2006-10-30,61056190,2006-10-16,bse_announcement,BSE notice 20061030-6,"+ 67,940; running total in the notice, which gives the day of listing but no allotment day"
+GEOMETRIC,2006-12-01,61153245,2006-10-30,bse_announcement,BSE notice 20061201-16,"+ 97,055; running total in the notice, which gives the day of listing but no allotment day"
+GEOMETRIC,2007-01-04,61274610,2006-12-01,bse_announcement,BSE notice 20070104-7,"+ 121,365; running total in the notice, which gives the day of listing but no allotment day"
+GEOMETRIC,2007-01-22,61333600,2007-01-04,bse_announcement,BSE notice 20070122-16,"+ 58,990; running total in the notice, which gives the day of listing but no allotment day"
+GEOMETRIC,2007-02-27,61405355,2007-01-22,bse_announcement,BSE notice 20070227-4,"+ 71,755; running total in the notice, which gives the day of listing but no allotment day"
+GEOMETRIC,2007-03-31,61927995,2007-02-27,yearly_table,yearly figure held before; BSE notices to 2007-02-27,the rest of the change after the last notice
 GESHIP,2006-03-31,152273924,2005-03-31,drop,,the change is dated above
 GESHIP,2006-10-16,152273924,2006-10-15,dated_report,"Great Eastern Shipping annual report, March 2006","38,067,995 shares moved to Great Offshore, scheme effective 16 October 2006; NSE traded the old line until 3 November"
+GHCL,2007-03-16,97088411,2005-03-31,bse_announcement,BSE notice 20070316-29,"+ 2,000,000; running total in the notice, which gives the day of listing but no allotment day"
+GHCL,2007-03-31,99588411,2007-03-16,yearly_table,yearly figure held before; BSE notices to 2007-03-16,the rest of the change after the last notice
 GILLETTE,2000-12-31,32585217,2000-11-15,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2000/GILLETTE_INDIA_LTD-507815-JUNE-2000.PDF,"+ 19,718,532 to the holders of Wilkinson Sword and Duracell; the last court order is of 16 November 2000"
 GIPCL,2005-10-29,151251188,2005-10-28,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2006/GUJARAT_INDS_POWER_CO_LTD-517300-MARCH-2006.PDF,"110,810,012 + 40,441,176"
 GIPCL,2006-03-31,151251188,2005-03-31,drop,,the change is dated above
@@ -278,6 +557,28 @@ GTL,2000-02-17,36783213,2000-02-16,dated_report,https://www.bseindia.com/HIS_ANN
 GTL,2000-03-08,37311435,2000-03-07,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2000/GTL_LTD-500160-MARCH-2000.PDF,"+ 528,222"
 GTL,2000-03-28,42292730,2000-03-27,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2000/GTL_LTD-500160-MARCH-2000.PDF,"+ 4,981,295"
 GTL,2000-03-31,43413200,2000-03-30,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2000/GTL_LTD-500160-MARCH-2000.PDF,"+ 1,120,470"
+GTL,2005-04-18,74422516,2005-03-31,bse_announcement,BSE notice 20050418-14,"+ 292,652; running total in the notice, which gives the day of listing but no allotment day"
+GTL,2005-05-02,76413824,2005-05-01,bse_announcement,BSE notice 20050512-9,"+ 1,991,308; allotment day and running total in the notice"
+GTL,2005-09-26,80571781,2005-05-02,bse_announcement,BSE notice 20051005-4 to 20051019-9,"+ 4,157,957 in 2 lots; running total in the notice; the day is that of the next dated count"
+GTL,2005-12-09,81087602,2005-09-26,bse_announcement,BSE notice 20051228-16,"+ 314,988; allotment day and running total in the notice"
+GTL,2006-02-13,81902228,2006-02-12,bse_announcement,BSE notice 20060308-23,"+ 814,626; allotment day and running total in the notice"
+GTL,2006-03-13,82104205,2006-02-13,bse_announcement,BSE notice 20060313-18,"+ 201,977; running total in the notice, which gives the day of listing but no allotment day"
+GTL,2006-03-31,85569812,2005-03-31,drop,,the change is dated above from the BSE notices
+GTL,2006-04-10,84321389,2006-03-13,bse_announcement,BSE notice 20060420-1 to 20060508-6,"+ 2,217,184 in 2 lots; running total in the notice; the day is that of the next dated count"
+GTL,2006-05-15,84737753,2006-04-10,bse_announcement,BSE notice 20060524-9 to 20060607-11,"+ 416,364 in 3 lots; running total in the notice; the day is that of the next dated count"
+GTL,2006-06-01,85517843,2006-05-31,bse_announcement,BSE notice 20060629-16,"+ 217,233; allotment day and running total in the notice"
+GTL,2006-07-10,85569812,2006-06-01,bse_announcement,BSE notice 20060710-30,"+ 51,969; running total in the notice, which gives the day of listing but no allotment day"
+GTL,2006-08-11,85689290,2006-08-10,bse_announcement,BSE notice 20060831-13,"+ 119,478; allotment day and running total in the notice"
+GTL,2006-09-25,94914486,2006-08-11,bse_announcement,BSE notice 20060925-19,"+ 9,225,196 in 2 lots; running total in the notice, which gives the day of listing but no allotment day"
+GTL,2006-09-29,95051368,2006-09-25,bse_announcement,BSE notice 20060929-35,"+ 136,882; running total in the notice, which gives the day of listing but no allotment day"
+GTL,2006-11-06,95377218,2006-11-05,bse_announcement,BSE notice 20061123-13,"+ 325,850; allotment day and running total in the notice"
+GTL,2006-12-08,95558246,2006-12-07,bse_announcement,BSE notice 20061228-7,"+ 181,028; allotment day and running total in the notice"
+GTL,2007-01-02,95735653,2007-01-01,bse_announcement,BSE notice 20070115-22,"+ 177,407; allotment day and running total in the notice"
+GTL,2007-01-23,95782720,2007-01-22,bse_announcement,BSE notice 20070206-19,"+ 47,067; allotment day and running total in the notice"
+GTL,2007-02-20,96195463,2007-01-23,bse_announcement,BSE notice 20070220-38,"+ 412,743 in 2 lots; running total in the notice, which gives the day of listing but no allotment day"
+GTL,2007-02-22,96324853,2007-02-20,bse_announcement,BSE notice 20070222-38,"+ 129,390; running total in the notice, which gives the day of listing but no allotment day"
+GTL,2007-03-02,97211890,2007-03-01,bse_announcement,BSE notice 20070314-12,"+ 887,037; allotment day and running total in the notice"
+GTL,2007-03-31,97316886,2006-03-31,drop,,the change is dated above from the BSE notices
 GTLINFRA,2007-09-28,669108018,2007-09-27,bse_announcement,"BSE announcement of 2007-09-28, scrip 532775","332,819,881 + 336,288,137"
 GUJALKALI,1999-06-01,45903276,1999-05-31,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2000/GUJARAT_ALKALIES_&_CHEMICALS_LTD-530001-MARCH-2000.PDF,"+ 8,405,050 on the compulsory conversion of the debentures"
 GUJALKALI,2000-03-31,45903276,1999-03-31,drop,,the change is dated above
@@ -289,25 +590,115 @@ GUJNRECOKE,2006-06-30,121953021,2006-05-31,dated_report,https://www.bseindia.com
 GUJNRECOKE,2006-09-28,243906042,2006-09-27,split_or_bonus,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2007/GUJARAT_NRE_COKE_LTD-512579-MARCH-2007.PDF,"1 bonus for 1 on 121,953,021"
 GUJNRECOKE,2007-03-31,243906042,2006-09-28,drop,,the change is dated above
 GUJNRECOKE,2007-05-31,257906042,2007-04-30,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2008/GUJARAT_NRE_COKE_LTD-512579-MARCH-2008.PDF,"+ 14,000,000 (May 2007, month end taken)"
+HAVELLS,2006-03-31,24891398,2005-08-04,bse_announcement,BSE notice 20060515-22,"+ 1,709,090; running total in the notice; the day is that of the next dated count"
+HCC,2005-03-31,22942765,2004-03-31,bse_announcement,BSE notice 20050503-12,"+ 2,905,540; running total in the notice; the day is that of the next dated count"
 HCC,2006-03-31,256249600,2006-03-30,bse_announcement,BSE announcement of 2006-04-03,states the new count; 229295400 to 256249600
 HCC,2009-07-04,303249600,2009-07-03,bse_announcement,BSE announcement of 2009-07-04,the shares issued are the difference (+0.00000); 256249600 to 303249600
 HCC,2010-01-05,303249600,2009-03-31,drop,,the change is dated above
+HCL-INSYS,2003-12-24,31923643,2003-03-31,bse_announcement,BSE notice 20031224-23,"+ 8,480; running total in the notice, which gives the day of listing but no allotment day"
+HCL-INSYS,2004-01-06,31933793,2003-12-24,bse_announcement,BSE notice 20040106-11,"+ 10,150; running total in the notice, which gives the day of listing but no allotment day"
+HCL-INSYS,2004-01-14,31991223,2004-01-06,bse_announcement,BSE notice 20040114-17,"+ 17,590; running total in the notice, which gives the day of listing but no allotment day"
+HCL-INSYS,2004-01-23,32038803,2004-01-14,bse_announcement,BSE notice 20040123-5,"+ 47,580; running total in the notice, which gives the day of listing but no allotment day"
+HCL-INSYS,2004-01-29,32115393,2004-01-23,bse_announcement,BSE notice 20040129-13,"+ 76,590; running total in the notice, which gives the day of listing but no allotment day"
+HCL-INSYS,2004-02-12,32161998,2004-01-29,bse_announcement,BSE notice 20040212-30,"+ 46,605; running total in the notice, which gives the day of listing but no allotment day"
+HCL-INSYS,2004-02-17,32201368,2004-02-12,bse_announcement,BSE notice 20040217-12,"+ 39,370; running total in the notice, which gives the day of listing but no allotment day"
+HCL-INSYS,2004-02-19,32220148,2004-02-17,bse_announcement,BSE notice 20040219-19,"+ 18,780; running total in the notice, which gives the day of listing but no allotment day"
+HCL-INSYS,2004-02-24,32221948,2004-02-19,bse_announcement,BSE notice 20040224-12,"+ 1,800; running total in the notice, which gives the day of listing but no allotment day"
+HCL-INSYS,2004-03-01,32250438,2004-02-24,bse_announcement,BSE notice 20040301-11,"+ 28,490; running total in the notice, which gives the day of listing but no allotment day"
+HCL-INSYS,2004-03-04,32289848,2004-03-01,bse_announcement,BSE notice 20040304-10,"+ 39,410; running total in the notice, which gives the day of listing but no allotment day"
+HCL-INSYS,2004-03-09,32376667,2004-03-04,bse_announcement,BSE notice 20040309-16,"+ 86,819; running total in the notice, which gives the day of listing but no allotment day"
+HCL-INSYS,2004-03-16,32437972,2004-03-09,bse_announcement,BSE notice 20040316-30,"+ 61,305; running total in the notice, which gives the day of listing but no allotment day"
+HCL-INSYS,2004-03-24,32549716,2004-03-16,bse_announcement,BSE notice 20040324-9,"+ 111,744; running total in the notice, which gives the day of listing but no allotment day"
+HCL-INSYS,2004-03-31,32922417,2004-03-24,bse_announcement,BSE notice 20040331-8 to 20040802-10,"+ 353,961 in 16 lots; running total in the notice, which gives the day of listing but no allotment day"
 HCL-INSYS,2009-10-21,201705369,2009-10-20,bse_announcement,"BSE announcement of 2009-10-21, scrip 500179","171,149,656 + 30,555,713"
 HCL-INSYS,2009-10-29,218144217,2009-10-28,bse_announcement,"BSE announcement of 2009-10-29, scrip 500179","+ 16,438,848"
 HCL-INSYS,2010-01-05,218220167,2009-06-30,drop,,the change is dated above
+HCLTECH,2003-06-04,288436638,2002-10-31,bse_announcement,BSE notice 20030604-11,"+ 1,700; running total in the notice, which gives the day of listing but no allotment day"
+HCLTECH,2003-08-30,295527628,2003-08-29,bse_announcement,BSE notice 20031030-5,"+ 7,090,990; allotment day and running total in the notice"
+HCLTECH,2003-10-31,295710248,2003-08-30,bse_announcement,BSE notice 20040116-7 to 20040226-23,"+ 182,620 in 3 lots; running total in the notice; the day is that of the next dated count"
+HCLTECH,2005-04-11,318354896,2005-03-31,bse_announcement,BSE notice 20050411-32,"+ 201,524; running total in the notice, which gives the day of listing but no allotment day"
+HCLTECH,2005-05-12,318642498,2005-04-11,bse_announcement,BSE notice 20050512-17,"+ 166,918; running total in the notice, which gives the day of listing but no allotment day"
+HCLTECH,2005-06-17,318874998,2005-05-12,bse_announcement,BSE notice 20050617-6,"+ 98,122; running total in the notice, which gives the day of listing but no allotment day"
+HCLTECH,2005-07-08,319214784,2005-06-17,bse_announcement,BSE notice 20050708-24,"+ 187,032; running total in the notice, which gives the day of listing but no allotment day"
+HCLTECH,2005-08-18,319696984,2005-07-08,bse_announcement,BSE notice 20050818-13,"+ 231,902; running total in the notice, which gives the day of listing but no allotment day"
+HCLTECH,2005-11-07,320241534,2005-08-18,bse_announcement,BSE notice 20051107-35,"+ 263,126; running total in the notice, which gives the day of listing but no allotment day"
+HCLTECH,2005-12-09,320460278,2005-11-07,bse_announcement,BSE notice 20051209-18,"+ 218,744; running total in the notice, which gives the day of listing but no allotment day"
+HCLTECH,2005-12-12,321349122,2005-12-09,bse_announcement,BSE notice 20051212-7,"+ 888,844; running total in the notice, which gives the day of listing but no allotment day"
+HCLTECH,2006-01-05,321630862,2005-12-12,bse_announcement,BSE notice 20060105-21,"+ 281,740; running total in the notice, which gives the day of listing but no allotment day"
+HCLTECH,2006-01-24,321879428,2006-01-05,bse_announcement,BSE notice 20060124-2,"+ 248,566; running total in the notice, which gives the day of listing but no allotment day"
+HCLTECH,2006-02-17,322175884,2006-01-24,bse_announcement,BSE notice 20060217-4,"+ 296,456; running total in the notice, which gives the day of listing but no allotment day"
+HCLTECH,2006-03-08,322415496,2006-02-17,bse_announcement,BSE notice 20060308-2,"+ 239,612; running total in the notice, which gives the day of listing but no allotment day"
+HCLTECH,2006-03-24,322571516,2006-03-08,bse_announcement,BSE notice 20060324-3,"+ 156,020; running total in the notice, which gives the day of listing but no allotment day"
+HCLTECH,2006-03-31,323676832,2006-03-24,bse_announcement,BSE notice 20060419-8 to 20060828-6,"+ 1,105,316 in 8 lots; running total in the notice; the day is that of the next dated count"
+HDFC,2004-04-08,246617121,2004-03-31,bse_announcement,BSE notice 20040408-6,"+ 684,380; running total in the notice, which gives the day of listing but no allotment day"
+HDFC,2004-08-16,246640565,2004-04-08,bse_announcement,BSE notice 20040816-12,"+ 23,444; running total in the notice, which gives the day of listing but no allotment day"
+HDFC,2004-08-30,246656116,2004-08-16,bse_announcement,BSE notice 20040830-17,"+ 15,551; running total in the notice, which gives the day of listing but no allotment day"
+HDFC,2005-03-31,249332329,2004-08-30,bse_announcement,BSE notice 20050401-28 to 20060113-6,"+ 964,699 in 8 lots; running total in the notice; the day is that of the next dated count"
+HDFC,2006-04-04,249563933,2006-03-31,bse_announcement,BSE notice 20060404-6,"+ 115,867; running total in the notice, which gives the day of listing but no allotment day"
+HDFC,2006-09-20,249578606,2006-04-04,bse_announcement,BSE notice 20060920-27,"+ 4,659; running total in the notice, which gives the day of listing but no allotment day"
+HDFC,2006-10-19,249592382,2006-09-20,bse_announcement,BSE notice 20061019-1,"+ 13,776; running total in the notice, which gives the day of listing but no allotment day"
+HDFC,2006-11-24,249794996,2006-10-19,bse_announcement,BSE notice 20061124-10,"+ 112,896; running total in the notice, which gives the day of listing but no allotment day"
+HDFC,2006-12-14,250002665,2006-11-24,bse_announcement,BSE notice 20061214-21,"+ 207,669; running total in the notice, which gives the day of listing but no allotment day"
+HDFC,2007-01-02,250051225,2006-12-14,bse_announcement,BSE notice 20070102-8,"+ 48,560; running total in the notice, which gives the day of listing but no allotment day"
+HDFC,2007-01-12,250155106,2007-01-02,bse_announcement,BSE notice 20070112-24,"+ 103,881; running total in the notice, which gives the day of listing but no allotment day"
+HDFC,2007-02-13,250464138,2007-01-12,bse_announcement,BSE notice 20070213-1,"+ 309,032; running total in the notice, which gives the day of listing but no allotment day"
+HDFC,2007-03-01,250662818,2007-02-13,bse_announcement,BSE notice 20070301-31,"+ 198,680; running total in the notice, which gives the day of listing but no allotment day"
+HDFC,2007-03-12,250753795,2007-03-01,bse_announcement,BSE notice 20070312-30,"+ 90,977; running total in the notice, which gives the day of listing but no allotment day"
+HDFC,2007-03-31,253006607,2007-03-12,yearly_table,yearly figure held before; BSE notices to 2007-03-12,the rest of the change after the last notice
 HDFCBANK,2000-03-28,223478261,2000-02-25,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2000/HDFC_BANK_LTD-500180-MARCH-2000.PDF,"+ 23,478,261 for Times Bank, merged 26 February 2000; day of allotment not given"
 HDFCBANK,2000-03-29,243278261,2000-03-28,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2000/HDFC_BANK_LTD-500180-MARCH-2000.PDF,"+ 19,800,000"
 HDFCBANK,2000-03-31,243278261,1999-03-31,drop,,the change is dated above
+HDFCBANK,2004-04-13,285843813,2004-03-31,bse_announcement,BSE notice 20040413-11,"+ 1,052,100; running total in the notice, which gives the day of listing but no allotment day"
+HDFCBANK,2004-07-12,286232913,2004-04-13,bse_announcement,BSE notice 20040712-12,"+ 389,100; running total in the notice, which gives the day of listing but no allotment day"
+HDFCBANK,2005-01-25,309875308,2004-07-12,bse_announcement,BSE notice 20050401-16,"+ 22,924,095; allotment day and running total in the notice"
+HDFCBANK,2005-03-31,309875308,2004-03-31,drop,,the change is dated above from the BSE notices
+HDFCBANK,2005-08-12,311831808,2005-03-31,bse_announcement,BSE notice 20050812-20,"+ 129,700; running total in the notice, which gives the day of listing but no allotment day"
+HDFCBANK,2005-09-06,311934108,2005-08-12,bse_announcement,BSE notice 20050906-11,"+ 102,300; running total in the notice, which gives the day of listing but no allotment day"
+HDFCBANK,2005-10-19,312079008,2005-09-06,bse_announcement,BSE notice 20051019-3,"+ 144,900; running total in the notice, which gives the day of listing but no allotment day"
+HDFCBANK,2005-11-11,312138608,2005-10-19,bse_announcement,BSE notice 20051111-7,"+ 59,600; running total in the notice, which gives the day of listing but no allotment day"
+HDFCBANK,2005-12-12,312181308,2005-11-11,bse_announcement,BSE notice 20051212-5,"+ 42,700; running total in the notice, which gives the day of listing but no allotment day"
+HDFCBANK,2006-01-30,312398408,2005-12-12,bse_announcement,BSE notice 20060130-15,"+ 217,100; running total in the notice, which gives the day of listing but no allotment day"
+HDFCBANK,2006-02-16,312785508,2006-01-30,bse_announcement,BSE notice 20060216-17,"+ 387,100; running total in the notice, which gives the day of listing but no allotment day"
+HDFCBANK,2006-03-20,312921408,2006-02-16,bse_announcement,BSE notice 20060320-1,"+ 135,900; running total in the notice, which gives the day of listing but no allotment day"
+HDFCBANK,2006-03-31,313142408,2006-03-20,bse_announcement,BSE notice 20060404-5,"+ 221,000; running total in the notice; the day is that of the next dated count"
+HDFCBANK,2006-04-04,313142408,2006-03-31,bse_announcement,BSE notice 20060404-5,"+ 221,000; running total in the notice, which gives the day of listing but no allotment day"
+HDFCBANK,2006-05-18,313692908,2006-04-04,bse_announcement,BSE notice 20060518-19,"+ 550,500; running total in the notice, which gives the day of listing but no allotment day"
+HDFCBANK,2006-06-27,313849908,2006-05-18,bse_announcement,BSE notice 20060627-16,"+ 157,000; running total in the notice, which gives the day of listing but no allotment day"
+HDFCBANK,2006-07-28,313947908,2006-06-27,bse_announcement,BSE notice 20060728-8,"+ 98,000; running total in the notice, which gives the day of listing but no allotment day"
+HDFCBANK,2006-08-18,314106008,2006-07-28,bse_announcement,BSE notice 20060818-7,"+ 158,100; running total in the notice, which gives the day of listing but no allotment day"
+HDFCBANK,2006-09-27,314374808,2006-08-18,bse_announcement,BSE notice 20060927-15,"+ 268,800; running total in the notice, which gives the day of listing but no allotment day"
+HDFCBANK,2006-10-31,314621008,2006-09-27,bse_announcement,BSE notice 20061031-1,"+ 246,200; running total in the notice, which gives the day of listing but no allotment day"
+HDFCBANK,2006-11-17,314838308,2006-10-31,bse_announcement,BSE notice 20061117-23,"+ 217,300; running total in the notice, which gives the day of listing but no allotment day"
+HDFCBANK,2006-12-15,315149408,2006-11-17,bse_announcement,BSE notice 20061215-13,"+ 311,100; running total in the notice, which gives the day of listing but no allotment day"
+HDFCBANK,2007-01-19,315493108,2006-12-15,bse_announcement,BSE notice 20070119-2,"+ 343,700; running total in the notice, which gives the day of listing but no allotment day"
+HDFCBANK,2007-02-21,315911308,2007-01-19,bse_announcement,BSE notice 20070221-17,"+ 418,200; running total in the notice, which gives the day of listing but no allotment day"
+HDFCBANK,2007-03-15,316184608,2007-02-21,bse_announcement,BSE notice 20070315-4,"+ 273,300; running total in the notice, which gives the day of listing but no allotment day"
+HDFCBANK,2007-03-31,319389608,2007-03-15,yearly_table,yearly figure held before; BSE notices to 2007-03-15,the rest of the change after the last notice
 HDIL,2009-07-02,345842676,2009-07-01,bse_announcement,"BSE announcement of 2009-07-02, scrip 532873","275,492,676 + 70,350,000, told to BSE on this day"
 HDIL,2009-07-31,345842676,2009-03-31,drop,,the change is dated above
+HEIDELBERG,2002-03-31,68701212,2001-09-28,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2002/HEIDELBERG_CEMEMT_INDIA_LTD-500292-MARCH-2002.PDF,"+ 13,523,230 (ICICI and IFCI), approved at the meeting of 29 September 2001, day not given"
 HEIDELBERG,2005-03-27,76841106,2004-12-21,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2005/HEIDELBERG_CEMEMT_INDIA_LTD-500292-MARCH-2005.PDF,"8,139,894 more after the meeting of 21 December 2004, day not given"
 HEIDELBERG,2005-03-28,84234821,2005-03-27,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2005/HEIDELBERG_CEMEMT_INDIA_LTD-500292-MARCH-2005.PDF,"+ 7,393,715 (ICICI Bank)"
 HEIDELBERG,2005-03-31,84234821,2004-03-31,drop,,the change is dated above
+HEXT,2003-07-04,22124699,2002-12-31,bse_announcement,BSE notice 20030704-5,"+ 26,407; running total in the notice, which gives the day of listing but no allotment day"
+HEXT,2003-09-11,22271124,2003-07-04,bse_announcement,BSE notice 20030911-3,"+ 146,425; running total in the notice, which gives the day of listing but no allotment day"
+HEXT,2003-12-31,22623248,2003-09-11,bse_announcement,BSE notice 20040102-10 to 20040203-10,"+ 352,124 in 3 lots; running total in the notice; the day is that of the next dated count"
+HEXT,2006-05-23,130659275,2005-12-31,bse_announcement,BSE notice 20060621-20 to 20060523-17,"+ 10,854,215 in 2 lots; running total in the notice; the day is that of the next dated count"
+HEXT,2006-08-30,131862355,2006-05-23,bse_announcement,BSE notice 20060830-5,"+ 1,203,080; running total in the notice, which gives the day of listing but no allotment day"
+HEXT,2006-12-01,131980625,2006-08-30,bse_announcement,BSE notice 20061201-15,"+ 118,270; running total in the notice, which gives the day of listing but no allotment day"
+HEXT,2006-12-31,132055200,2006-12-01,bse_announcement,BSE notice 20070302-29,"+ 74,575; running total in the notice; the day is that of the next dated count"
+HEXT,2007-03-02,132055200,2006-12-31,bse_announcement,BSE notice 20070302-29,"+ 74,575; running total in the notice, which gives the day of listing but no allotment day"
+HEXT,2007-12-31,143616485,2007-03-02,yearly_table,yearly figure held before; BSE notices to 2007-03-02,the rest of the change after the last notice
 HFCL,2002-09-04,133221715,2002-09-03,bse_announcement,"BSE announcement of 2002-09-05, scrip 500183","78,822,155 + 54,399,560"
 HFCL,2003-03-28,148003870,2003-03-27,bse_announcement,"BSE announcement of 2003-03-28, scrip 500183",stated
 HFCL,2003-03-31,148003870,2002-03-31,drop,,the change is dated above
 HFCL,2004-06-11,329766166,2004-06-10,bse_announcement,"BSE announcement of 2004-06-11, scrip 500183",stated
 HFCL,2005-03-31,329766166,2004-03-31,drop,,the change is dated above
+HFCL,2005-07-01,340960566,2005-03-31,bse_announcement,BSE notice 20050704-10 to 20050823-10,"+ 11,194,400 in 2 lots; running total in the notice; the day is that of the next dated count"
+HFCL,2005-07-22,342821249,2005-07-21,bse_announcement,BSE notice 20050914-7,"+ 1,860,683; allotment day and running total in the notice"
+HFCL,2005-08-22,345801078,2005-08-21,bse_announcement,BSE notice 20051125-18,"+ 2,979,829; allotment day and running total in the notice"
+HFCL,2005-09-12,350137659,2005-09-11,bse_announcement,BSE notice 20051125-19,"+ 4,336,581; allotment day and running total in the notice"
+HFCL,2006-03-31,350137659,2005-03-31,drop,,the change is dated above from the BSE notices
 HFCL,2007-03-02,442793697,2007-03-01,bse_announcement,"BSE announcement of 2007-03-02, scrip 500183",stated
 HFCL,2007-03-31,442793697,2006-03-31,drop,,the change is dated above
 HIMATSEIDE,2005-12-22,97433160,2005-12-21,bse_announcement,"BSE announcement of 2005-12-22, scrip 514043",stated
@@ -324,7 +715,15 @@ HINDMOTORS,2001-03-31,161171993,2000-03-31,drop,,the change is dated above
 HINDOILEXP,1998-10-17,58775510,1998-10-16,offer_document,https://www.sebi.gov.in/filings/rights-issues/nov-2007/hindustan-oil-expolration-company-limited_9582.html,"+ 15,281,633"
 HINDOILEXP,1999-02-04,58744935,1999-02-03,offer_document,https://www.sebi.gov.in/filings/rights-issues/nov-2007/hindustan-oil-expolration-company-limited_9582.html,"- 30,575 forfeited"
 HINDOILEXP,1999-03-31,58744935,1998-03-31,drop,,the change is dated above
+HINVDIR,2006-05-02,69219686,2006-03-31,bse_announcement,BSE notice 20060502-28,"+ 2,298,970; running total in the notice, which gives the day of listing but no allotment day"
+HINVDIR,2006-06-16,69307538,2006-05-02,bse_announcement,BSE notice 20060616-14,"+ 87,852; running total in the notice, which gives the day of listing but no allotment day"
+HINVDIR,2007-03-31,69836273,2006-06-16,yearly_table,yearly figure held before; BSE notices to 2006-06-16,the rest of the change after the last notice
 HLVLTD,2000-04-06,48359812,2000-04-05,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2000/HLV_LTD-500193-MARCH-2000.PDF,"32,729,812 + 15,630,000; 12,009,742 more by 31 March 2001 is undated"
+HLVLTD,2005-03-31,70844554,2004-03-31,bse_announcement,BSE notice 20050428-22,"+ 10,475,000; running total in the notice; the day is that of the next dated count"
+HLVLTD,2005-04-19,73570454,2005-04-18,bse_announcement,BSE notice 20050525-5,"+ 2,725,900; allotment day and running total in the notice"
+HLVLTD,2005-05-30,73713044,2005-05-29,bse_announcement,BSE notice 20050629-10,"+ 142,590; allotment day and running total in the notice"
+HLVLTD,2006-02-22,73721778,2006-02-21,bse_announcement,BSE notice 20060320-12,"+ 8,734; allotment day and running total in the notice"
+HLVLTD,2006-03-31,73711228,2005-03-31,drop,,the change is dated above from the BSE notices
 HMT,2005-02-04,471170740,2005-02-03,offer_document,https://nsearchives.nseindia.com/content/circulars/CML75181.pdf,"+ 500,000"
 HMT,2005-03-28,476170740,2005-03-27,offer_document,https://nsearchives.nseindia.com/content/circulars/CML75181.pdf,"+ 5,000,000"
 HMT,2005-03-31,476170740,2004-03-31,drop,,the change is dated above
@@ -349,13 +748,115 @@ ICICIBANK,2005-03-31,736716094,2004-05-24,offer_document,https://www.sebi.gov.in
 ICICIBANK,2005-12-16,869123442,2005-12-15,offer_document,https://www.sebi.gov.in/filings/public-issues/jul-2006/icici-bank-limited_10410.html,"+ 132,407,348 (public issue 95,169,888 and depositary shares 37,237,460)"
 ICICIBANK,2005-12-20,870634936,2005-12-19,offer_document,https://www.sebi.gov.in/filings/public-issues/jul-2006/icici-bank-limited_10410.html,"+ 1,511,494 (public issue)"
 ICICIBANK,2006-01-21,884920650,2006-01-20,offer_document,https://www.sebi.gov.in/filings/public-issues/jul-2006/icici-bank-limited_10410.html,"+ 14,285,714 (over-allotment option)"
+ICICIBANK,2006-03-27,889769269,2006-03-26,bse_announcement,BSE notice 20060327-20,"+ 30,365; running total in the notice, which gives the day of listing but no allotment day"
 ICICIBANK,2006-03-31,889823901,2006-01-21,offer_document,https://www.sebi.gov.in/filings/public-issues/jul-2006/icici-bank-limited_10410.html,"count at the year end, employee options"
+ICICIBANK,2006-04-10,889876203,2006-03-27,bse_announcement,BSE notice 20060410-6,"+ 106,934; running total in the notice, which gives the day of listing but no allotment day"
+ICICIBANK,2006-04-20,889918457,2006-04-10,bse_announcement,BSE notice 20060420-6,"+ 42,254; running total in the notice, which gives the day of listing but no allotment day"
+ICICIBANK,2006-05-11,889964372,2006-04-20,bse_announcement,BSE notice 20060511-15,"+ 45,915; running total in the notice, which gives the day of listing but no allotment day"
+ICICIBANK,2006-05-12,890201885,2006-05-11,bse_announcement,BSE notice 20060512-13,"+ 237,513; running total in the notice, which gives the day of listing but no allotment day"
+ICICIBANK,2006-05-23,890871455,2006-05-12,bse_announcement,BSE notice 20060523-13,"+ 669,570; running total in the notice, which gives the day of listing but no allotment day"
+ICICIBANK,2006-05-26,891342445,2006-05-23,bse_announcement,BSE notice 20060526-16,"+ 470,990; running total in the notice, which gives the day of listing but no allotment day"
+ICICIBANK,2006-06-02,891641708,2006-05-26,bse_announcement,BSE notice 20060602-8,"+ 299,263; running total in the notice, which gives the day of listing but no allotment day"
+ICICIBANK,2006-06-13,891691033,2006-06-02,bse_announcement,BSE notice 20060613-10,"+ 49,325; running total in the notice, which gives the day of listing but no allotment day"
+ICICIBANK,2006-06-19,891754943,2006-06-13,bse_announcement,BSE notice 20060619-2,"+ 63,910; running total in the notice, which gives the day of listing but no allotment day"
+ICICIBANK,2006-06-28,891839413,2006-06-19,bse_announcement,BSE notice 20060628-7,"+ 84,470; running total in the notice, which gives the day of listing but no allotment day"
+ICICIBANK,2006-07-04,891912998,2006-06-28,bse_announcement,BSE notice 20060704-1,"+ 73,585; running total in the notice, which gives the day of listing but no allotment day"
+ICICIBANK,2006-07-17,891962808,2006-07-04,bse_announcement,BSE notice 20060717-1,"+ 49,810; running total in the notice, which gives the day of listing but no allotment day"
+ICICIBANK,2006-08-07,892185899,2006-07-17,bse_announcement,BSE notice 20060807-4,"+ 223,091; running total in the notice, which gives the day of listing but no allotment day"
+ICICIBANK,2006-08-14,892209559,2006-08-07,bse_announcement,BSE notice 20060814-5,"+ 23,660; running total in the notice, which gives the day of listing but no allotment day"
+ICICIBANK,2006-08-24,892253279,2006-08-14,bse_announcement,BSE notice 20060824-5,"+ 43,720; running total in the notice, which gives the day of listing but no allotment day"
+ICICIBANK,2006-08-28,892392709,2006-08-24,bse_announcement,BSE notice 20060828-3,"+ 139,430; running total in the notice, which gives the day of listing but no allotment day"
+ICICIBANK,2006-09-04,892466554,2006-08-28,bse_announcement,BSE notice 20060904-28,"+ 73,845; running total in the notice, which gives the day of listing but no allotment day"
+ICICIBANK,2006-09-14,892567309,2006-09-04,bse_announcement,BSE notice 20060914-16,"+ 100,755; running total in the notice, which gives the day of listing but no allotment day"
+ICICIBANK,2006-09-27,892673536,2006-09-14,bse_announcement,BSE notice 20060927-13,"+ 106,227; running total in the notice, which gives the day of listing but no allotment day"
+ICICIBANK,2006-09-29,892768324,2006-09-27,bse_announcement,BSE notice 20060929-19,"+ 94,788; running total in the notice, which gives the day of listing but no allotment day"
+ICICIBANK,2006-10-17,892963184,2006-09-29,bse_announcement,BSE notice 20061017-1,"+ 194,860; running total in the notice, which gives the day of listing but no allotment day"
+ICICIBANK,2006-10-31,893318519,2006-10-17,bse_announcement,BSE notice 20061031-2,"+ 355,335; running total in the notice, which gives the day of listing but no allotment day"
+ICICIBANK,2006-11-06,893334754,2006-10-31,bse_announcement,BSE notice 20061106-4,"+ 16,235; running total in the notice, which gives the day of listing but no allotment day"
+ICICIBANK,2006-11-09,893382854,2006-11-06,bse_announcement,BSE notice 20061109-6,"+ 48,100; running total in the notice, which gives the day of listing but no allotment day"
+ICICIBANK,2006-11-17,893496279,2006-11-09,bse_announcement,BSE notice 20061117-14,"+ 113,425; running total in the notice, which gives the day of listing but no allotment day"
+ICICIBANK,2006-11-28,893631274,2006-11-17,bse_announcement,BSE notice 20061128-20,"+ 134,995; running total in the notice, which gives the day of listing but no allotment day"
+ICICIBANK,2006-12-08,893903719,2006-11-28,bse_announcement,BSE notice 20061208-26,"+ 272,445; running total in the notice, which gives the day of listing but no allotment day"
+ICICIBANK,2006-12-14,893998425,2006-12-08,bse_announcement,BSE notice 20061214-18,"+ 94,706; running total in the notice, which gives the day of listing but no allotment day"
+ICICIBANK,2006-12-29,894074681,2006-12-14,bse_announcement,BSE notice 20061229-7,"+ 76,256; running total in the notice, which gives the day of listing but no allotment day"
+ICICIBANK,2007-01-15,894114546,2006-12-29,bse_announcement,BSE notice 20070115-6,"+ 39,865; running total in the notice, which gives the day of listing but no allotment day"
+ICICIBANK,2007-01-23,894146784,2007-01-15,bse_announcement,BSE notice 20070123-5,"+ 32,238; running total in the notice, which gives the day of listing but no allotment day"
+ICICIBANK,2007-01-31,894165364,2007-01-23,bse_announcement,BSE notice 20070131-32,"+ 18,580; running total in the notice, which gives the day of listing but no allotment day"
+ICICIBANK,2007-02-12,894220754,2007-01-31,bse_announcement,BSE notice 20070212-6,"+ 55,390; running total in the notice, which gives the day of listing but no allotment day"
+ICICIBANK,2007-02-19,894268489,2007-02-12,bse_announcement,BSE notice 20070219-4,"+ 47,735; running total in the notice, which gives the day of listing but no allotment day"
+ICICIBANK,2007-02-22,894306280,2007-02-19,bse_announcement,BSE notice 20070222-35,"+ 37,791; running total in the notice, which gives the day of listing but no allotment day"
+ICICIBANK,2007-03-09,894371645,2007-02-22,bse_announcement,BSE notice 20070309-25,"+ 65,365; running total in the notice, which gives the day of listing but no allotment day"
+ICICIBANK,2007-03-14,894449625,2007-03-09,bse_announcement,BSE notice 20070314-29,"+ 77,980; running total in the notice, which gives the day of listing but no allotment day"
+ICICIBANK,2007-03-15,894620243,2007-03-14,bse_announcement,BSE notice 20070315-16,"+ 170,618; running total in the notice, which gives the day of listing but no allotment day"
+ICICIBANK,2007-03-20,894628213,2007-03-15,bse_announcement,BSE notice 20070320-1,"+ 7,970; running total in the notice, which gives the day of listing but no allotment day"
+ICICIBANK,2007-03-31,899266672,2007-03-20,yearly_table,yearly figure held before; BSE notices to 2007-03-20,the rest of the change after the last notice
 ICICIBANK,2007-05-28,902721680,2007-05-27,offer_document,https://www.sebi.gov.in/filings/public-issues/sep-2007/prospectus-icici-bank_9134.html,"+ 3,455,008 to the holders of Sangli Bank"
 ICICIBANK,2007-07-05,1097746511,2007-07-04,offer_document,https://www.sebi.gov.in/filings/public-issues/sep-2007/prospectus-icici-bank_9134.html,public issue and depositary shares; cumulative capital in the capital history
 ICICIBANK,2007-08-06,1111754774,2007-08-05,offer_document,https://www.sebi.gov.in/filings/public-issues/sep-2007/prospectus-icici-bank_9134.html,"+ 13,762,869 (over-allotment option); cumulative capital, partly paid shares included"
 IDBI,2001-02-07,652830400,2001-02-07,split_or_bonus,"BSE action list: ""Bonus issue 3:5"", 12 February 2001; yearly table 31 March 2001",
 IDBI,2001-03-31,652830400,2001-02-07,drop,,the change is dated above
-INDIABULLS,2005-03-02,99929902,2005-03-01,bse_announcement,"BSE announcement of 2005-03-03, scrip 532544","81,562,555 + 18,367,347"
+IDFC,2005-08-05,1002453512,2005-08-04,bse_announcement,BSE notice 20050810-10,"+ 2,453,512; allotment day and running total in the notice"
+IDFC,2006-03-31,1122453512,2005-08-05,yearly_table,yearly figure held before; BSE notices to 2005-08-05,the rest of the change after the last notice
+IGS,2005-04-01,29289315,2005-03-31,bse_announcement,BSE notice 20050401-26,"+ 22,436; running total in the notice, which gives the day of listing but no allotment day"
+IGS,2005-06-13,29357364,2005-04-01,bse_announcement,BSE notice 20050613-15,"+ 68,049; running total in the notice, which gives the day of listing but no allotment day"
+IGS,2005-07-21,29368027,2005-06-13,bse_announcement,BSE notice 20050721-18,"+ 10,663; running total in the notice, which gives the day of listing but no allotment day"
+IGS,2005-08-29,29374082,2005-07-21,bse_announcement,BSE notice 20050829-7,"+ 6,055; running total in the notice, which gives the day of listing but no allotment day"
+IGS,2005-10-20,29382611,2005-08-29,bse_announcement,BSE notice 20051020-8,"+ 8,529; running total in the notice, which gives the day of listing but no allotment day"
+IGS,2005-11-17,29386402,2005-10-20,bse_announcement,BSE notice 20051117-16,"+ 3,791; running total in the notice, which gives the day of listing but no allotment day"
+IGS,2005-12-21,29389302,2005-11-17,bse_announcement,BSE notice 20051221-1,"+ 2,900; running total in the notice, which gives the day of listing but no allotment day"
+IGS,2006-01-16,29401063,2005-12-21,bse_announcement,BSE notice 20060116-9,"+ 11,761; running total in the notice, which gives the day of listing but no allotment day"
+IGS,2006-02-21,29408005,2006-01-16,bse_announcement,BSE notice 20060221-17,"+ 6,942; running total in the notice, which gives the day of listing but no allotment day"
+IGS,2006-03-24,29412180,2006-02-21,bse_announcement,BSE notice 20060324-2,"+ 4,175; running total in the notice, which gives the day of listing but no allotment day"
+IGS,2006-03-29,31080489,2006-03-28,bse_announcement,BSE notice 20060728-9,"+ 1,668,309; allotment day and running total in the notice"
+IGS,2006-06-15,31085939,2006-03-29,bse_announcement,BSE notice 20060615-1,"+ 5,450; running total in the notice, which gives the day of listing but no allotment day"
+IGS,2006-08-14,31093337,2006-06-15,bse_announcement,BSE notice 20060814-8,"+ 7,398; running total in the notice, which gives the day of listing but no allotment day"
+IGS,2006-09-06,31317085,2006-08-14,bse_announcement,BSE notice 20060906-7,"+ 223,748; running total in the notice, which gives the day of listing but no allotment day"
+IGS,2006-10-19,31366887,2006-09-06,bse_announcement,BSE notice 20061019-20,"+ 49,802; running total in the notice, which gives the day of listing but no allotment day"
+IGS,2006-11-28,31371121,2006-10-19,bse_announcement,BSE notice 20061128-30,"+ 4,234; running total in the notice, which gives the day of listing but no allotment day"
+IGS,2007-01-22,31386780,2006-11-28,bse_announcement,BSE notice 20070122-9,"+ 15,659; running total in the notice, which gives the day of listing but no allotment day"
+IGS,2007-02-09,31463520,2007-01-22,bse_announcement,BSE notice 20070209-2,"+ 76,740; running total in the notice, which gives the day of listing but no allotment day"
+IGS,2007-02-28,31477623,2007-02-09,bse_announcement,BSE notice 20070228-23,"+ 14,103; running total in the notice, which gives the day of listing but no allotment day"
+IGS,2007-03-12,31528631,2007-02-28,bse_announcement,BSE notice 20070312-26,"+ 51,008; running total in the notice, which gives the day of listing but no allotment day"
+IGS,2007-03-31,31614624,2007-03-12,yearly_table,yearly figure held before; BSE notices to 2007-03-12,the rest of the change after the last notice
+INDHOTEL,2005-03-04,45281250,2004-03-31,bse_announcement,BSE notice 20050404-17,"+ 76,232; allotment day and running total in the notice"
+INDHOTEL,2005-03-11,45766739,2005-03-10,bse_announcement,BSE notice 20050411-26,"+ 485,489; allotment day and running total in the notice"
+INDHOTEL,2005-03-18,45965901,2005-03-17,bse_announcement,BSE notice 20050426-10,"+ 199,162; allotment day and running total in the notice"
+INDHOTEL,2005-03-24,46164612,2005-03-23,bse_announcement,BSE notice 20050502-5,"+ 198,711; allotment day and running total in the notice"
+INDHOTEL,2005-03-31,46413001,2005-03-30,bse_announcement,BSE notice 20050503-8,"+ 248,389; allotment day and running total in the notice"
+INDHOTEL,2005-04-08,46661299,2005-04-07,bse_announcement,BSE notice 20050509-12,"+ 248,298; allotment day and running total in the notice"
+INDHOTEL,2005-04-15,46678460,2005-04-14,bse_announcement,BSE notice 20050511-16,"+ 17,161; allotment day and running total in the notice"
+INDHOTEL,2005-04-22,46701131,2005-04-21,bse_announcement,BSE notice 20050520-13,"+ 22,671; allotment day and running total in the notice"
+INDHOTEL,2005-04-29,48442561,2005-04-28,bse_announcement,BSE notice 20050531-13,"+ 1,741,430; allotment day and running total in the notice"
+INDHOTEL,2005-05-13,48600626,2005-05-12,bse_announcement,BSE notice 20050610-15,"+ 158,065; allotment day and running total in the notice"
+INDHOTEL,2005-05-20,49414888,2005-05-19,bse_announcement,BSE notice 20050620-15,"+ 814,262; allotment day and running total in the notice"
+INDHOTEL,2005-06-03,50254802,2005-06-02,bse_announcement,BSE notice 20050706-18,"+ 839,914; allotment day and running total in the notice"
+INDHOTEL,2005-06-10,50984614,2005-06-09,bse_announcement,BSE notice 20050714-20,"+ 729,812; allotment day and running total in the notice"
+INDHOTEL,2005-06-17,51929938,2005-06-16,bse_announcement,BSE notice 20050726-14,"+ 945,324; allotment day and running total in the notice"
+INDHOTEL,2005-06-24,52018454,2005-06-23,bse_announcement,BSE notice 20050809-17,"+ 88,516; allotment day and running total in the notice"
+INDHOTEL,2005-07-06,52276326,2005-07-05,bse_announcement,BSE notice 20050819-14,"+ 257,872; allotment day and running total in the notice"
+INDHOTEL,2005-08-05,52477295,2005-08-04,bse_announcement,BSE notice 20050906-7,"+ 200,969; allotment day and running total in the notice"
+INDHOTEL,2005-08-12,52567618,2005-08-11,bse_announcement,BSE notice 20050919-17,"+ 90,323; allotment day and running total in the notice"
+INDHOTEL,2005-08-19,54421509,2005-08-18,bse_announcement,BSE notice 20050928-9,"+ 1,853,891; allotment day and running total in the notice"
+INDHOTEL,2005-08-26,54536218,2005-08-25,bse_announcement,BSE notice 20051011-9,"+ 114,709; allotment day and running total in the notice"
+INDHOTEL,2005-09-02,54557895,2005-09-01,bse_announcement,BSE notice 20051019-10,"+ 21,677; allotment day and running total in the notice"
+INDHOTEL,2005-09-23,54573701,2005-09-22,bse_announcement,BSE notice 20051107-29,"+ 15,806; allotment day and running total in the notice"
+INDHOTEL,2005-09-30,54606217,2005-09-29,bse_announcement,BSE notice 20051117-11,"+ 32,516; allotment day and running total in the notice"
+INDHOTEL,2005-10-14,54728605,2005-10-13,bse_announcement,BSE notice 20051124-14,"+ 122,388; allotment day and running total in the notice"
+INDHOTEL,2005-11-18,54729508,2005-11-17,bse_announcement,BSE notice 20051213-7,+ 903; allotment day and running total in the notice
+INDHOTEL,2005-12-02,54808992,2005-12-01,bse_announcement,BSE notice 20051221-16,"+ 79,484; allotment day and running total in the notice"
+INDHOTEL,2005-12-09,54868605,2005-12-08,bse_announcement,BSE notice 20051229-11,"+ 59,613; allotment day and running total in the notice"
+INDHOTEL,2005-12-26,55368093,2005-12-25,bse_announcement,BSE notice 20060127-22,"+ 499,488; allotment day and running total in the notice"
+INDHOTEL,2006-01-06,55485513,2006-01-05,bse_announcement,BSE notice 20060203-31,"+ 117,420; allotment day and running total in the notice"
+INDHOTEL,2006-01-27,56569396,2006-01-26,bse_announcement,BSE notice 20060224-9,"+ 1,083,883; allotment day and running total in the notice"
+INDHOTEL,2006-02-24,56610492,2006-02-23,bse_announcement,BSE notice 20060328-33,"+ 41,096; allotment day and running total in the notice"
+INDHOTEL,2006-03-10,56665408,2006-03-09,bse_announcement,BSE notice 20060417-12,"+ 54,916; allotment day and running total in the notice"
+INDHOTEL,2006-03-31,56665408,2005-03-31,drop,,the change is dated above from the BSE notices
+INDHOTEL,2006-11-24,586630920,2006-10-27,bse_announcement,BSE notice 20061124-33,"+ 2,582,330 in 2 lots; running total in the notice, which gives the day of listing but no allotment day"
+INDHOTEL,2007-03-31,586630920,2006-10-27,drop,,the change is dated above from the BSE notices
+INDIABULLS,2004-09-24,108750074,2004-09-23,bse_announcement,"BSE notice 20050420-4, scrip 532544","first day of trading; the total before the depositary shares of March 2005, so with the public issue"
+INDIABULLS,2005-03-02,127117421,2005-03-01,bse_announcement,"BSE notice 20050420-4, scrip 532544","+ 18,367,347 (depositary shares) on 108,750,074; the count held before left out the public issue of September 2004"
+INDIABULLS,2005-03-08,133239074,2005-03-07,bse_announcement,"BSE notice 20050420-4, scrip 532544","+ 6,121,653 (depositary shares)"
+INDIABULLS,2005-03-31,133239074,2004-03-31,drop,,the change is dated above
 INDIABULLS,2005-05-09,134439074,2005-05-08,bse_announcement,"BSE announcement of 2005-05-12, scrip 532544","+ 1,200,000"
 INDIABULLS,2005-08-09,158439074,2005-08-08,bse_announcement,"BSE announcement of 2005-08-10, scrip 532544","+ 24,000,000"
 INDIABULLS,2005-08-18,162039074,2005-08-17,bse_announcement,"BSE announcement of 2005-08-18, scrip 532544","+ 3,600,000"
@@ -371,23 +872,42 @@ INDIACEM,2007-07-31,260373657,2007-07-25,dated_report,https://www.bseindia.com/H
 INDIACEM,2007-12-27,281162657,2007-12-26,bse_announcement,"BSE announcement of 2007-12-27, scrip 530005","+ 20,789,000"
 INDIAPHOTO,1999-07-31,11184969,1999-06-30,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/1999/KODAK_INDIA_LTD-509704-MARCH-1999.PDF,"+ 4,193,584 (rights issue of July 1999; month end taken)"
 INDIAPHOTO,1999-12-31,11186216,1998-12-31,drop,,"1,247 of these were still to be allotted"
+INDORAMA,2003-03-31,133012652,2002-03-31,drop,,the change is dated above
+INDORAMA,2003-06-20,133020694,2003-05-16,bse_announcement,"BSE notice 20030619-2, scrip 500207",capital reduced for the demerger of Indo Rama Textiles; trading had stopped after the notice of 16 May 2003
 INDORAMA,2008-01-29,151827284,2008-01-28,bse_announcement,BSE announcement of 2008-01-29,the shares issued are the difference (+0.00000); 131827284 to 151827284
 INDORAMA,2008-03-31,151827284,2007-03-31,drop,,the change is dated above
 INDOXYGEN,1998-01-14,10375100,1998-01-13,offer_document,https://www.bseindia.com/corporates/download/353421/IPO%20Prior/INOXAPDRHPDAP_20261001115714.zip,"Inox Air Products, draft prospectus, capital history: 968,800 shares for the merger of SMS Udyog; next change 15 May 2002"
 INDOXYGEN,1999-03-11,10375953,1999-03-11,drop,,worked from an offer size and a rounded percentage; the prospectus gives the count
+INDSWFTLAB,2005-08-12,20900000,2005-08-11,bse_announcement,BSE notice 20051014-12,"+ 2,500,000; allotment day and running total in the notice"
+INDSWFTLAB,2006-03-31,21520000,2005-08-12,bse_announcement,BSE notice 20060614-13,"+ 620,000; running total in the notice; the day is that of the next dated count"
+INDSWFTLAB,2006-07-18,22120000,2006-03-31,bse_announcement,BSE notice 20060718-14,"+ 600,000; running total in the notice, which gives the day of listing but no allotment day"
+INDSWFTLAB,2007-03-07,22500950,2006-07-18,bse_announcement,BSE notice 20070307-20,"+ 380,950; running total in the notice, which gives the day of listing but no allotment day"
+INDSWFTLAB,2007-03-31,22835950,2007-03-07,yearly_table,yearly figure held before; BSE notices to 2007-03-07,the rest of the change after the last notice
+INDUSINDBK,2003-03-31,120226983,2002-03-31,drop,,the merger took effect after the year end
+INDUSINDBK,2003-07-11,120226983,2003-07-10,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2003/INDUSIND_BANK_LTD-532187-MARCH-2003.PDF,"- 39,773,017 cancelled in the merger of IndusInd Enterprises and Finance, effective 11 July 2003"
 INDUSINDBK,2003-07-29,220226983,2003-07-28,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2003/INDUSIND_BANK_LTD-532187-MARCH-2003.PDF,members' profile as on 29 July 2003
 INDUSINDBK,2004-03-31,220226983,2003-03-31,drop,,the change is dated above
 INDUSINDBK,2004-07-16,290701836,2004-07-15,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2004/INDUSIND_BANK_LTD-532187-MARCH-2004.PDF,"+ 70,474,853 to the holders of Ashok Leyland Finance, record date 16 July 2004"
 INDUSINDBK,2005-03-31,290317636,2004-07-16,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2005/INDUSIND_BANK_LTD-532187-MARCH-2005.PDF,"- 384,200 forfeited in the year"
 INDUSINDBK,2008-06-25,355000000,2008-06-24,bse_announcement,BSE announcement of 2008-06-25,the shares issued are the difference (+0.00000); 319807936 to 355000000
 INDUSINDBK,2009-03-31,355000000,2008-03-31,drop,,the change is dated above
+INFY,2005-07-06,271422867,2005-03-31,bse_announcement,BSE notice 20050706-30,"+ 852,318; running total in the notice, which gives the day of listing but no allotment day"
+INFY,2005-08-29,271979676,2005-07-06,bse_announcement,BSE notice 20050829-18,"+ 556,809; running total in the notice, which gives the day of listing but no allotment day"
+INFY,2005-09-30,272659112,2005-08-29,bse_announcement,BSE notice 20050930-16,"+ 679,436; running total in the notice, which gives the day of listing but no allotment day"
+INFY,2005-10-04,272659512,2005-09-30,bse_announcement,BSE notice 20051004-4,"+ 400; running total in the notice, which gives the day of listing but no allotment day"
+INFY,2005-12-23,273743439,2005-10-04,bse_announcement,BSE notice 20051223-1,"+ 1,083,927; running total in the notice, which gives the day of listing but no allotment day"
+INFY,2006-01-03,274525163,2005-12-23,bse_announcement,BSE notice 20060103-2,"+ 781,724; running total in the notice, which gives the day of listing but no allotment day"
+INFY,2006-03-31,275554980,2006-01-03,bse_announcement,BSE notice 20060407-24 to 20060410-24,"+ 1,029,817 in 2 lots; running total in the notice; the day is that of the next dated count"
 INGVYSYABK,2005-05-07,90720579,2005-05-06,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2005/ING_VYSYA_BANK_LTD-531807-MARCH-2005.PDF,"""equity shares under rights issue were duly allotted on 7th May 2005"""
 INGVYSYABK,2006-03-31,90720579,2005-03-31,drop,,the change is dated above
+IOB,2003-10-07,544800000,2003-10-06,bse_announcement,BSE notice 20031014-10,"+ 100,000,000; allotment day and running total in the notice"
+IOB,2004-03-31,544800000,2003-03-31,drop,,the change is dated above from the BSE notices
 ITCBHADRA,1998-12-23,87831578,1998-12-22,dated_report,"ITC Bhadrachalam Paperboards annual report, March 1999","+ 19,120,000"
 ITCBHADRA,1999-03-31,87831578,1998-03-31,drop,,the change is dated above
 ITCHOTEL,2001-03-31,30212890,2001-03-30,yearly_table,"share_readings.parquet: ITCHOTELS 2024-03-31 830,000,000",
 ITCHOTEL,2024-03-31,830000000,2004-03-31,drop,,the change is dated above
 ITI,2005-03-31,288000000,2005-03-24,yearly_table,"BSE announcement of 2005-03-24, scrip 523610",
+IVRCLINFRA,2004-03-31,10618900,2003-03-31,bse_announcement,BSE notice 20040513-4,"+ 122,170; running total in the notice; the day is that of the next dated count"
 IVRCLINFRA,2006-04-10,108015170,2006-04-09,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2007/IVRCL_LTD-530773-MARCH-2007.PDF,"+ 1,077,270"
 IVRCLINFRA,2006-05-15,108818245,2006-05-14,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2007/IVRCL_LTD-530773-MARCH-2007.PDF,"+ 803,075"
 IVRCLINFRA,2006-11-09,109738843,2006-11-08,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2007/IVRCL_LTD-530773-MARCH-2007.PDF,"+ 920,598"
@@ -400,6 +920,11 @@ IVRCLINFRA,2007-03-31,129662390,2006-03-31,drop,,the change is dated above
 JAINSTUDIO,2005-08-25,12885982,2005-08-24,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2006/JAIN_STUDIOS_LTD-532033-MARCH-2006.PDF,"9,085,982 + 3,800,000"
 JAINSTUDIO,2006-02-25,14385982,2006-02-24,bse_announcement,"BSE announcement of 2006-02-27, scrip 532033","+ 1,500,000"
 JAINSTUDIO,2006-03-31,14385982,2005-03-31,drop,,the change is dated above
+JBCHEPHARM,2006-04-10,80368175,2006-03-31,bse_announcement,BSE notice 20060410-1,"+ 26,275; running total in the notice, which gives the day of listing but no allotment day"
+JBCHEPHARM,2006-09-04,84268175,2006-04-10,bse_announcement,BSE notice 20060904-26,"+ 3,900,000; running total in the notice, which gives the day of listing but no allotment day"
+JBCHEPHARM,2006-09-19,84299425,2006-09-04,bse_announcement,BSE notice 20060919-2,"+ 31,250; running total in the notice, which gives the day of listing but no allotment day"
+JBCHEPHARM,2007-02-08,84326350,2006-09-19,bse_announcement,BSE notice 20070208-34,"+ 26,925; running total in the notice, which gives the day of listing but no allotment day"
+JBCHEPHARM,2007-03-31,84326350,2006-03-31,drop,,the change is dated above from the BSE notices
 JINDALPHOT,2004-12-31,10258326,2004-12-30,offer_document,https://www.sebi.gov.in/filings/public-issues/jun-2005/jindal-poly-films-limited-pdf_12020.html,"capital raised to this on 31 December 2004 by the demerger; the other half, Consolidated Finvest, fell from 42,534,692 to 32,326,366 the same day"
 JINDALPHOT,2005-03-31,10258326,2004-03-31,drop,,the change is dated above
 JINDALPOLY,2005-02-11,13640000,2005-02-10,bse_announcement,"BSE announcement of 2005-02-11, scrip 500227","12,340,000 + 1,300,000"
@@ -407,18 +932,51 @@ JINDALPOLY,2005-03-22,19762555,2005-03-21,bse_announcement,"BSE announcement of 
 JINDALPOLY,2005-03-31,19762555,2004-03-31,drop,,the change is dated above
 JINDALPOLY,2005-06-27,28095880,2005-06-24,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2006/JINDAL_POLY_FILMS_LTD-500227-MARCH-2006.PDF,"day (give or take one) worked out from the weighted average, not printed in the report: 278 days of the 8,333,325 new shares; the 2005 report says June 2005"
 JINDALPOLY,2006-03-31,28095880,2005-03-31,drop,,the change is dated above
+JINDALSAW,2005-03-31,47114308,2004-03-31,drop,,the year ends in September; the change is dated above
+JINDALSAW,2005-09-20,47114458,2005-09-19,bse_announcement,"BSE notice 20051013-8, scrip 500378","+ 8,135,000 (depositary shares)"
+JINDALSAW,2005-10-17,48364458,2005-10-16,bse_announcement,"BSE notice 20051122-32, scrip 500378","+ 1,250,000 (depositary shares)"
+JINDALSAW,2006-03-31,48364308,2005-03-31,drop,,the change is dated above
 JINDALSTEL,2002-11-06,14631112,2002-11-05,bse_announcement,BSE announcement of 2002-11-07,the shares issued are the difference (-0.00001); 12896112 to 14631134
 JINDALSTEL,2003-03-31,14631134,2002-03-31,drop,,the change is dated above
 JISLJALEQS,1998-07-02,20244160,1998-07-01,dated_report,"Jain Irrigation annual report, March 2001, capital history","+ 7,285,952 (GDR)"
 JISLJALEQS,1999-03-31,20244160,1998-03-31,drop,,the change is dated above
-JPASSOCIAT,2006-03-20,189249997,2005-03-31,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2006/JAIPRAKASH_ASSOCIATES_LTD-532532-MARCH-2006.PDF,"interim dividend, record date 20 March 2006: Rs 340,649,995 at Rs 1.80"
+JISLJALEQS,2006-07-31,58410520,2006-07-30,bse_announcement,BSE notice 20061031-20,"+ 57,292; allotment day and running total in the notice"
+JISLJALEQS,2007-03-31,61480520,2006-07-31,yearly_table,yearly figure held before; BSE notices to 2006-07-31,the rest of the change after the last notice
+JPASSOCIAT,2005-08-17,176309624,2005-08-16,bse_announcement,BSE notice 20050912-7,"+ 92,643; allotment day and running total in the notice"
+JPASSOCIAT,2005-09-03,177236055,2005-09-02,bse_announcement,BSE notice 20050922-13,"+ 926,431; allotment day and running total in the notice"
+JPASSOCIAT,2005-09-06,178588643,2005-09-05,bse_announcement,BSE notice 20050930-23,"+ 1,352,588; allotment day and running total in the notice"
+JPASSOCIAT,2005-10-04,179607716,2005-10-03,bse_announcement,BSE notice 20051020-16,"+ 1,019,073; allotment day and running total in the notice"
+JPASSOCIAT,2005-10-10,179931966,2005-10-09,bse_announcement,BSE notice 20051102-8,"+ 324,250; allotment day and running total in the notice"
+JPASSOCIAT,2005-10-15,180024609,2005-10-14,bse_announcement,BSE notice 20051121-13,"+ 92,643; allotment day and running total in the notice"
+JPASSOCIAT,2005-12-01,180876924,2005-11-30,bse_announcement,BSE notice 20051222-15,"+ 852,315; allotment day and running total in the notice"
+JPASSOCIAT,2005-12-10,181408695,2005-12-09,bse_announcement,BSE notice 20060102-16,"+ 531,771; allotment day and running total in the notice"
+JPASSOCIAT,2005-12-16,181579157,2005-12-15,bse_announcement,BSE notice 20060109-12,"+ 170,462; allotment day and running total in the notice"
+JPASSOCIAT,2005-12-23,182088693,2005-12-22,bse_announcement,BSE notice 20060123-7,"+ 509,536; allotment day and running total in the notice"
+JPASSOCIAT,2005-12-31,182644551,2005-12-30,bse_announcement,BSE notice 20060201-13,"+ 555,858; allotment day and running total in the notice"
+JPASSOCIAT,2006-01-20,183277302,2006-01-19,bse_announcement,BSE notice 20060210-14,"+ 632,751; allotment day and running total in the notice"
+JPASSOCIAT,2006-01-28,183647874,2006-01-27,bse_announcement,BSE notice 20060220-18,"+ 370,572; allotment day and running total in the notice"
+JPASSOCIAT,2006-02-03,185597084,2006-02-02,bse_announcement,BSE notice 20060306-16,"+ 1,949,210; allotment day and running total in the notice"
+JPASSOCIAT,2006-02-11,186072342,2006-02-10,bse_announcement,BSE notice 20060321-6,"+ 475,258; allotment day and running total in the notice"
+JPASSOCIAT,2006-02-18,186399371,2006-02-17,bse_announcement,BSE notice 20060407-18,"+ 327,029; allotment day and running total in the notice"
+JPASSOCIAT,2006-02-27,187140515,2006-02-26,bse_announcement,BSE notice 20060425-23,"+ 741,144; allotment day and running total in the notice"
+JPASSOCIAT,2006-03-03,189249997,2006-03-02,bse_announcement,BSE notice 20060503-19,"+ 2,109,482; allotment day and running total in the notice"
+JPASSOCIAT,2006-03-20,189249997,2005-03-31,drop,,the change is dated above from the BSE notices
 JPASSOCIAT,2006-03-31,190181984,2006-03-30,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2006/JAIPRAKASH_ASSOCIATES_LTD-532532-MARCH-2006.PDF,"the table adds 24,875,765 merger shares not yet allotted"
 JPASSOCIAT,2006-08-25,215057749,2006-08-24,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2006/JAIPRAKASH_ASSOCIATES_LTD-532532-MARCH-2006.PDF,"+ 24,875,765 (merger)"
+JPASSOCIAT,2006-09-19,216667883,2006-03-31,bse_announcement,BSE notice 20061031-12,"+ 18,528; allotment day and running total in the notice"
+JPASSOCIAT,2006-11-02,217409028,2006-11-01,bse_announcement,BSE notice 20061120-22,"+ 741,145; allotment day and running total in the notice"
+JPASSOCIAT,2006-12-01,217909300,2006-11-30,bse_announcement,BSE notice 20061222-26,"+ 500,272; allotment day and running total in the notice"
+JPASSOCIAT,2007-01-04,218591153,2007-01-03,bse_announcement,BSE notice 20070122-24,"+ 681,853; allotment day and running total in the notice"
+JPASSOCIAT,2007-01-11,218683796,2007-01-10,bse_announcement,BSE notice 20070131-34,"+ 92,643; allotment day and running total in the notice"
+JPASSOCIAT,2007-02-05,219239654,2007-02-04,bse_announcement,BSE notice 20070228-18,"+ 555,858; allotment day and running total in the notice"
+JPASSOCIAT,2007-03-31,219239654,2006-03-31,drop,,the change is dated above from the BSE notices
 JSL,2008-03-23,154584932,2008-03-22,bse_announcement,BSE announcement of 2008-03-23,states the new count; 138221206 to 154584932
 JSL,2008-03-31,154584932,2007-03-31,drop,,the change is dated above
 JSWISPAT,1999-01-18,459382725,1999-01-17,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/1999/JSW_ISPAT_STEEL_LTD-500305-JUNE-1999.PDF,"+ 299,525,173"
 JSWISPAT,1999-02-08,692568025,1999-02-07,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/1999/JSW_ISPAT_STEEL_LTD-500305-JUNE-1999.PDF,"+ 233,185,300"
 JSWISPAT,1999-03-31,692568025,1998-03-31,drop,,the change is dated above
+JSWISPAT,2005-12-08,1222442218,2005-12-07,bse_announcement,"BSE notice 20060418-14, scrip 500305",share capital re-organised and Ispat Metallics merged; no dealings from 8 December 2005 (record date 15 December) to 19 April 2006
+JSWISPAT,2006-03-31,1222442218,2005-03-31,drop,,the change is dated above
 JSWSTEEL,2005-11-30,147032474,2005-11-29,bse_announcement,"BSE announcement of 2005-11-30, scrip 500228","announcement of 2006-01-17 gives the capital before it as Rs 147,03,24,740"
 JSWSTEEL,2006-01-17,156975517,2006-01-16,bse_announcement,"BSE announcement of 2006-01-17, scrip 500228",stated
 JSWSTEEL,2006-03-31,156975517,2005-03-23,drop,,the change is dated above
@@ -437,17 +995,44 @@ KOHINOOR,2008-07-11,26547129,2008-07-10,dated_report,https://www.bseindia.com/HI
 KOHINOOR,2008-10-08,26978088,2008-10-07,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2009/KOHINOOR_FOOD_LTD-512559-MARCH-2009.PDF,"+ 430,959"
 KOHINOOR,2009-02-10,28193224,2009-02-09,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2009/KOHINOOR_FOOD_LTD-512559-MARCH-2009.PDF,"+ 1,215,136"
 KOHINOOR,2009-03-31,28193224,2008-03-31,drop,,the change is dated above
+KOPRAN,2005-03-05,25516509,2005-03-04,bse_announcement,BSE notice 20050405-21,"+ 4,080,000; allotment day and running total in the notice"
+KOPRAN,2005-03-31,25516509,2004-03-31,drop,,the change is dated above from the BSE notices
+KOPRAN,2006-03-31,26850384,2005-03-31,bse_announcement,BSE notice 20060616-12,"+ 172,875; running total in the notice; the day is that of the next dated count"
 KOPRAN,2006-04-21,31570384,2006-04-20,bse_announcement,"BSE announcement of 2006-04-21, scrip 524280","26,850,384 + 4,720,000"
 KOTAKBANK,2000-03-31,45912500,2000-03-30,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2001/KOTAK_MAHINDRA_BANK_LTD-500247-MARCH-2001.PDF,"+ 9,182,500 (rights), allotted 31 March 2000"
 KOTAKBANK,2002-01-12,59212750,2002-01-09,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2002/KOTAK_MAHINDRA_BANK_LTD-500247-MARCH-2002.PDF,"day (give or take one) worked out from the weighted average, not printed in the report: 48,754,692 is 78 days of the 13,300,250 new shares (merger of Pannier Trading)"
 KOTAKBANK,2002-03-31,59212750,2001-03-31,drop,,the change is dated above
+KOTAKBANK,2006-03-27,311072625,2006-03-26,bse_announcement,BSE notice 20060327-2,"+ 78,000; running total in the notice, which gives the day of listing but no allotment day"
+KOTAKBANK,2006-04-25,311078250,2006-03-27,bse_announcement,BSE notice 20060425-2,"+ 5,625; running total in the notice, which gives the day of listing but no allotment day"
+KOTAKBANK,2006-04-27,326082000,2006-04-25,bse_announcement,BSE notice 20060602-1 to 20060519-17,"+ 15,001,875 in 2 lots; running total in the notice; the day is that of the next dated count"
+KOTAKBANK,2006-06-26,326415289,2006-04-27,bse_announcement,BSE notice 20060626-6,"+ 333,289; running total in the notice, which gives the day of listing but no allotment day"
+KOTAKBANK,2007-03-31,326155708,2006-03-31,drop,,the change is dated above from the BSE notices
 KPIL,2006-09-07,26500000,2006-09-06,bse_announcement,BSE announcement of 2006-09-08,the shares issued are the difference (+0.00000); 21723000 to 26500000
 KPIL,2007-03-31,26500000,2006-04-13,drop,,the change is dated above
 KTKBANK,2003-03-31,40416966,2003-03-30,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2003/KARNATAKA_BANK_LTD-532652-MARCH-2003.PDF,"""The Rights shares have been allotted on 31.3.2003"""
-KTKBANK,2005-03-31,121240348,2005-01-12,yearly_table,rights ex-date: the change cannot be before it,
+KTKBANK,2005-03-31,121240348,2005-01-12,drop,,the change is dated above from the BSE notices
+KTKBANK,2005-07-30,121276898,2005-01-12,bse_announcement,BSE notice 20051026-9,"+ 20,000; allotment day and running total in the notice"
 LAKSHVILAS,2005-08-03,19543948,2005-08-02,offer_document,https://www.sebi.gov.in/filings/rights-issues/aug-2009/the-lakshmi-vilas-bank-limited_4354.html,"+ 8,035,046 (rights)"
 LAKSHVILAS,2007-02-10,48789485,2007-02-09,offer_document,https://www.sebi.gov.in/filings/rights-issues/aug-2009/the-lakshmi-vilas-bank-limited_4354.html,"+ 19,502,401 (rights); cumulative capital in the capital history"
 LAKSHVILAS,2007-03-31,47805074,2006-11-17,drop,,the change is dated above
+LGBBROSLTD,2006-11-17,84139034,2006-03-31,bse_announcement,BSE notice 20061117-26,"+ 5,532,714; running total in the notice, which gives the day of listing but no allotment day"
+LGBBROSLTD,2007-03-31,84139034,2006-03-31,drop,,the change is dated above from the BSE notices
+LLOYDMETAL,2007-03-31,21258258,2006-03-31,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2007/LLOYDS_METALS_&_ENERGY_LTD-512455-MARCH-2007.PDF,"+ 5,000,000 in the year; the report has 16,258,258 at 31 March 2006"
+LMW,2004-02-04,1236925,2004-02-03,bse_announcement,BSE notice 20040422-7,"+ 17,752; allotment day and running total in the notice"
+LMW,2004-03-31,1236925,2003-03-31,drop,,the change is dated above from the BSE notices
+LT,2005-06-10,130353211,2005-03-31,bse_announcement,BSE notice 20050610-27,"+ 406,419; running total in the notice, which gives the day of listing but no allotment day"
+LT,2005-07-12,131849360,2005-06-10,bse_announcement,BSE notice 20050712-23,"+ 1,496,149; running total in the notice, which gives the day of listing but no allotment day"
+LT,2005-08-09,132022973,2005-07-12,bse_announcement,BSE notice 20050819-12 to 20050902-24,"+ 173,613 in 2 lots; running total in the notice; the day is that of the next dated count"
+LT,2005-09-03,132219600,2005-09-02,bse_announcement,BSE notice 20050926-19,"+ 81,699; allotment day and running total in the notice"
+LT,2005-10-05,132741266,2005-10-04,bse_announcement,BSE notice 20051020-15,"+ 521,666; allotment day and running total in the notice"
+LT,2005-10-27,133708951,2005-10-05,bse_announcement,BSE notice 20051118-4,"+ 612,848; allotment day and running total in the notice"
+LT,2005-11-22,133809814,2005-11-21,bse_announcement,BSE notice 20051206-21,"+ 100,863; allotment day and running total in the notice"
+LT,2005-12-09,134803521,2005-12-08,bse_announcement,BSE notice 20051223-20,"+ 993,707; allotment day and running total in the notice"
+LT,2006-01-04,135362986,2005-12-09,bse_announcement,BSE notice 20060109-20 to 20060118-8,"+ 559,465 in 2 lots; running total in the notice; the day is that of the next dated count"
+LT,2006-01-30,135929838,2006-01-29,bse_announcement,BSE notice 20060207-10,"+ 566,852; allotment day and running total in the notice"
+LT,2006-02-13,136899136,2006-02-12,bse_announcement,BSE notice 20060227-22,"+ 969,298; allotment day and running total in the notice"
+LT,2006-03-07,137357053,2006-03-06,bse_announcement,BSE notice 20060324-11,"+ 457,917; allotment day and running total in the notice"
+LT,2006-03-31,137385777,2005-03-31,drop,,the change is dated above from the BSE notices
 LUMAXIND,2007-05-08,9347732,2007-05-07,bse_announcement,BSE announcement of 2007-05-09,the shares issued are the difference (+0.00000); 8347732 to 9347732
 LUMAXIND,2008-03-31,9347732,2007-03-31,drop,,the change is dated above
 MADURACOAT,2001-10-31,58857462,2001-09-30,offer_document,https://www.sebi.gov.in/filings/takeovers/sep-2002/madura-coats-limited_13201.html,"- 13,326,541 bought back in October 2001 (month end taken)"
@@ -523,7 +1108,7 @@ ORCHPHARMA,2002-11-21,32381919,2002-11-20,bse_announcement,BSE announcement of 2
 ORCHPHARMA,2003-03-31,32381919,2002-03-31,drop,,the change is dated above
 ORCHPHARMA,2005-10-13,54820978,2005-10-12,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2006/ORCHID_PHARMA_LTD-524372-MARCH-2006.PDF,"51,197,878 + 3,623,100"
 ORCHPHARMA,2005-11-02,63470978,2005-11-01,bse_announcement,"BSE announcement of 2005-11-04, scrip 524372","+ 8,650,000"
-ORIENTBANK,2005-05-12,250539700,2005-05-09,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2006/ORIENTAL_BANK_OF_COMMERCE-500315-MARCH-2006.PDF,"day (give or take one) worked out from the weighted average, not printed in the report: 244,024,632 is 324 days of the 58,000,000 new shares; issue priced 2 May 2005"
+ORIENTBANK,2005-05-12,250539700,2005-05-11,bse_announcement,"BSE notice 20050513-13, scrip 500315","58,000,000 (public issue); the notice gives the allotment day and the running total"
 ORIENTBANK,2006-03-31,250539700,2005-03-31,drop,,the change is dated above
 OSWALGREEN,1997-03-31,227409159,1997-03-31,annual_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/1998/OSWAL_CHEMICALS_&_FERTILIZERS_LTD-500063-MARCH-1998.PDF,the same count at 31 March 1997 and 1998
 PANACEABIO,2006-10-09,60766912,2006-10-08,bse_announcement,BSE announcement of 2006-10-10,sum of 2 = difference (+0.00000); 57076600 to 65681504
@@ -685,9 +1270,9 @@ SUPREMEIND,2004-06-30,13390837,2003-10-09,dated_report,https://www.bseindia.com/
 SUPREMEIND,2006-11-13,27621674,2006-11-12,bse_announcement,"BSE announcement of 2006-11-30, scrip 509930","1:1 bonus of 13,810,837 shares; the table's 26,781,674 is wrong"
 SUPREMEIND,2006-12-31,13810837,2006-11-13,drop,,the change is dated above
 SUPREMEIND,2007-06-30,27621674,2007-03-31,drop,,the change is dated above
-SURYALAXMI,2005-06-15,6681145,2005-04-12,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2006/SURYALAKSHMI_COTTON_MILLS_LTD-521200-MARCH-2006.PDF,half the count after the bonus; trading stopped from 13 April to 14 June 2005 while the capital was restructured for the demerger
-SURYALAXMI,2005-10-12,13362290,2005-10-11,split_or_bonus,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2006/SURYALAKSHMI_COTTON_MILLS_LTD-521200-MARCH-2006.PDF,"1 bonus for 1, record date 12 October 2005"
-SURYALAXMI,2006-03-31,13362290,2004-03-31,drop,,the change is dated above
+SURYALAXMI,2005-06-15,5966995,2005-04-12,bse_announcement,"BSE notice 20050613-22, scrip 521200",shares listed again after the demerger; no dealings from 13 April to 14 June 2005
+SURYALAXMI,2005-10-12,11933990,2005-10-11,bse_announcement,"BSE notice 20051107-6 and 20051108-6, scrip 521200","1 bonus for 1; allotted 13 October 2005, record date 12 October"
+SURYALAXMI,2006-03-31,13362290,2006-01-19,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2006/SURYALAKSHMI_COTTON_MILLS_LTD-521200-MARCH-2006.PDF,"+ 1,428,300 (UTI fund, preferential; BSE notice 20060607-25), day not given"
 TATAFIN,2003-10-15,179599225,2003-10-14,bse_announcement,"BSE announcement of 2003-10-15, scrip 511231","66,519,692 + 60,309,084 + 52,770,449"
 TATAINVEST,2000-09-12,16410066,2000-09-11,offer_document,https://www.sebi.gov.in/filings/rights-issues/sep-2008/tata-investment-corporation-limited_7537.html,"+ 3,978,761"
 TATAINVEST,2001-03-31,16410066,2000-03-31,drop,,the change is dated above
