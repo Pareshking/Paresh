@@ -137,3 +137,23 @@ This changes the order above: a proposal and a rendering come first, the user's 
 
 **Decisions:** written here visit by visit.
 
+
+### Visit 1 (03:30): what the page is for, and the first screen
+**For** the owner, deciding whether to keep or change the rules his own money follows. **The question:** "Would these rules have beaten the index by enough, and how bad did it get?" All six seats chose this, in other words.
+
+**First screen, in order**
+1. **Rules bar:** list, years, shares held, rule set, cost; the settings open from it (how: visit 2). Two lines on a phone. It also says: tested on the Nifty 500, the portfolio picks from the 750.
+2. **Heading:** "Since July 1999 these rules made 28.6% a year before tax; the Nifty 500 made x%." After a change: "Your changed rules made x% a year; the live rules made y%."
+3. **The loss, at the same size, in rupees:** "At the worst, ₹1 lakh had become ₹35,500, and it took n months to come back. Today it is x% below its peak."
+4. **One luck line:** "A replay of the past, not a promise. 124 changes were tried; none beat these rules by more than luck." After a change it becomes that change's own verdict, with how many tries were made.
+5. **Four figures, the index with dividends under each:** a year (after tax beneath), ₹100 became, whole years ahead, trades a year.
+6. **Growth chart with the falls under it.** On a phone it starts below the first screen.
+
+| Split | For | Against | Settled |
+|---|---|---|---|
+| Open from 1999 or 2010 | 1999: academic, data scientist, investor, sceptic (2010 hides 2000 and 2008: worst fall 38.8% in an old run, 64.5% from 1999) | 2010: manager; designer in doubt (speed) | **1999**, with the opening run prepared each night so speed does not matter. Changes today's default: owner to confirm |
+| Luck as a panel beside the chart, or one line | Panel: academic, data scientist | Line: investor, designer, manager, sceptic ("daily warnings become wallpaper") | One line above, the full panel as its own section below |
+| Settings in sight or behind a button | - | Sceptic, against his own view: "one button can look like the same refusal" of the first preview | Goes to visit 2 |
+
+**Moves down, nothing dropped:** the lead and months ahead (to the year section), the long settings sentence (inside the rules bar; it was the owner's row 3, so he decides), the word list, the chart's notes. **Words changed:** max drawdown to worst fall; keep to rank 90 to "sold when it drops below 90th place"; bps to %.
+**Before any rendering shows them:** random picks (18.0% in an old run), reshuffled histories, after tax and costs of 1% must be run again on the new prices; old figures are not reused.
