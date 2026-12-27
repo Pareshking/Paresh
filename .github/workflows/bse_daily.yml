@@ -93,7 +93,8 @@ jobs:
             START=$(python -c "import pandas as pd; print((pd.read_parquet('base/bse_daily.parquet', columns=['date'])['date'].max() + pd.Timedelta(days=1)).date())")
           fi
           echo "from $START"
-          python scripts/bse_bhavcopy.py --mode download --out data_cache/bse_raw --start "$START"
+          # --base: also asks for an announced weekend session the table lacks (F98); no table yet is fine.
+          python scripts/bse_bhavcopy.py --mode download --out data_cache/bse_raw --start "$START" --base base/bse_daily.parquet
           # "error" = the request failed (not "BSE has no file"): publish nothing, so the next run asks again.
           if grep -q ',error$' data_cache/bse_raw/status.csv; then
             echo "::error::BSE requests failed:"; grep ',error$' data_cache/bse_raw/status.csv; exit 1

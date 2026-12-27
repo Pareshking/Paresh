@@ -193,8 +193,8 @@
   {
    "symbol": "ABIRLANUVO",
    "before": "2016-01-20",
-   "factor": 0.4662,
-   "evidence": "Aditya Birla Nuvo, 20 Jan 2016: NSE's close fell from 2065.55 to 882.15 with no news of a loss; Screener's adjusted series already reads 939.55 on 15 Jan against NSE's 2015.25 and matches NSE from 22 Jan, so its factor 0.4662 is used (audit 2026-10-03)"
+   "factor": 0.4271,
+   "evidence": "Demerger of Madura Fashion to Pantaloons Fashion (PFRL, later ABFRL), 26 shares for 5 held, record date 21 Jan 2016. Priced at the ex-date fall like every demerger that shows in the price: NSE's close went from 2065.55 to 882.15, BSE's from 2065.70 to 883.00. PFRL closed at 218.80 on NSE that day, Rs 1137.8 a share held, so the holder's own day was -2.2%. The earlier 0.4662 was Screener's factor and left -8.4% in the day. https://www.business-standard.com/article/markets/aditya-birla-nuvo-turns-ex-scheme-of-arrangement-116012000210_1.html (F98)"
   },
   {
    "symbol": "KARURVYSYA",
@@ -457,20 +457,20 @@
   {
    "symbol": "FRETAIL",
    "before": "2017-11-29",
-   "factor": 0.9757,
-   "evidence": "Demerger of Praxis Home Retail, 1 share for 20. NSE lists only a scheme, and the price did not fall enough to show it, so it is priced by the new share's first close: 285.00 on 31 Jan 2018 is Rs 14.25 a share held; factor C / (C + V), C 573.20. NSE's daily file proves the pair: the new share's first previous close is this share's last before the ex-date. https://www.business-standard.com/article/news-ians/future-retail-s-stocks-hit-record-high-after-demerger-announcement-117042000868_1.html (S331)"
+   "factor": 0.9843,
+   "evidence": "Demerger of Praxis Home Retail, 1 share for 20. NSE lists only a scheme, and the price did not fall enough to show it, so it is priced by the new share's price once it traded freely. It fell by the daily limit from its first close, 285.00 on 31 Jan 2018; on 15 Feb 2018 it closed at 183.45 on 1,695,964 shares (BSE 184.05), Rs 9.17 a share held; factor C / (C + V), C 573.20. NSE's daily file proves the pair: the new share's first previous close is this share's last before the ex-date. https://www.business-standard.com/article/news-ians/future-retail-s-stocks-hit-record-high-after-demerger-announcement-117042000868_1.html (S331, F98; 0.9757 at the first close)"
   },
   {
    "symbol": "STAR",
    "before": "2018-04-06",
-   "factor": 0.9405,
-   "evidence": "Demerger of Solara Active Pharma, 1 share for 6. NSE lists only a scheme, and the price did not fall enough to show it, so it is priced by the new share's first close: 251.75 on 27 Jun 2018 is Rs 41.96 a share held; factor C / (C + V), C 663.80. Yahoo and Screener take out a demerger that day too. https://premium.capitalmind.in/2018/04/strides-and-sequent-scientific-demerger-into-solara-what-is-in-it/ (S331)"
+   "factor": 0.96,
+   "evidence": "Demerger of Solara Active Pharma, 1 share for 6. NSE lists only a scheme, and the price did not fall enough to show it, so it is priced by the new share's price once it traded freely. Its first close, 251.75 on 27 Jun 2018 on 28,655 shares, fell by the daily limit for eight sessions; on 10 Jul 2018 it closed at 166.00 on 574,528 shares (BSE 172.65), Rs 27.67 a share held; factor C / (C + V), C 663.80. https://premium.capitalmind.in/2018/04/strides-and-sequent-scientific-demerger-into-solara-what-is-in-it/ (S331, F98; 0.9405 at the first close)"
   },
   {
    "symbol": "VIYASH",
    "before": "2018-04-06",
-   "factor": 0.8734,
-   "evidence": "Demerger of Solara Active Pharma (Viyash was then SeQuent Scientific), 1 share for 25. NSE lists only a scheme, and the price did not fall enough to show it, so it is priced by the new share's first close: 251.75 on 27 Jun 2018 is Rs 10.07 a share held; factor C / (C + V), C 69.50. Yahoo and Screener take out a demerger that day too. https://premium.capitalmind.in/2018/04/strides-and-sequent-scientific-demerger-into-solara-what-is-in-it/ (S331)"
+   "factor": 0.9128,
+   "evidence": "Demerger of Solara Active Pharma (Viyash was then SeQuent Scientific), 1 share for 25. NSE lists only a scheme, and the price did not fall enough to show it, so it is priced by the new share's price once it traded freely. Its first close, 251.75 on 27 Jun 2018 on 28,655 shares, fell by the daily limit for eight sessions; on 10 Jul 2018 it closed at 166.00 on 574,528 shares (BSE 172.65), Rs 6.64 a share held; factor C / (C + V), C 69.50. https://premium.capitalmind.in/2018/04/strides-and-sequent-scientific-demerger-into-solara-what-is-in-it/ (S331, F98; 0.8734 at the first close)"
   },
   {
    "symbol": "TTML",
