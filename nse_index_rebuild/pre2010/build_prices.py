@@ -100,10 +100,21 @@ def stray_prints(rows: pd.DataFrame, times: float = 2.0, thin: int = 2000) -> pd
     return far & (rows["volume"] <= thin)
 
 
+# SEBI moved shares to rolling settlement in stages, on 2 Jul and 31 Dec 2001. Between them 385 of these companies traded in two lines on
+# NSE, EQ and BE, and BE was the busier on 80% of the days (NSE, "Legend of series": each changed its meaning on 2 Jul 2001).
+TWO_LINES = (pd.Timestamp("2001-07-02"), pd.Timestamp("2001-12-28"))
+
+
 def busiest_line(rows: pd.DataFrame, key: dict[str, str]) -> pd.DataFrame:
-    """One row per company and session: of its lines that day, the one with the most shares traded."""
+    """One row per company and session: of its lines that day, the one with the most shares traded; BE when it traded in TWO_LINES.
+
+    Taking the busier each day changed lines 9,302 times in those six months, and the two differ by over 5% on one day in seven.
+    BE first changes 2,986 times and is nearer to BSE's close: 1.49% off in the middle against 1.53%, over 5% off on 16.7% of days
+    against 17.2%. EQ first is further (1.83%). Chosen on that, not on a backtest (S342)."""
     rows = rows.assign(company=rows["symbol"].map(key)).dropna(subset=["company"])
-    rows = rows[rows["close"] > 0].sort_values(["company", "date", "volume"], kind="stable")
+    rows = rows[rows["close"] > 0]
+    rows = rows.assign(_main=rows["date"].between(*TWO_LINES) & rows["series"].eq("BE")).sort_values(["company", "date", "_main", "volume"], kind="stable")
+    rows = rows.drop(columns="_main")
     rows = rows.drop_duplicates(["company", "date"], keep="last").reset_index(drop=True)
     printed = rows.columns.intersection(["open", "high", "low"])
     rows[printed] = rows[printed].where(rows[printed] > 0)

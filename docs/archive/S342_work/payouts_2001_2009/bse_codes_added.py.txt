@@ -6,6 +6,7 @@ for k,c in {500147:'FLATPROD',500327:'PEACOCKIND',524170:'SQUAREDBIO',500066:'BL
     d=pd.DataFrame({'company':c,'date':pd.to_datetime(b.Date,format='%d-%B-%Y'),'code':k,'open':b['Open Price'],'high':b['High Price'],'low':b['Low Price'],'close':b['Close Price'],'volume':num(b['No.of Shares']),'trades':num(b['No. of Trades']),'value':num(b['Total Turnover (Rs.)']),'delivered':num(b['Deliverable Quantity'])})
     N.append(d.drop_duplicates('date').sort_values('date'))
 n=pd.concat(N); n.to_parquet(S+'yh/bse_new_codes.parquet',index=False); h['company']=h.company.astype(str)
+h.loc[h.code==532624,'company']=''; h.loc[h.code==500226,'company']='CONSOFINVT JINDALFOTO'   # Jindal Photo of 1997-2004 is 500226, now Consolidated Finvest; 532624 is a later company
 o=pd.concat([h,n.astype({c:h[c].dtype for c in h.columns if c!='company'})]).sort_values(['code','date'],kind='stable'); o['company']=o.company.astype('category'); o.to_parquet(S+'yh/bse_history_plus.parquet',index=False,compression='zstd'); print(len(n),len(o))
 p='nse_index_rebuild/pre2010/actions.csv'; A=list(csv.DictReader(open(p,newline=''))); F=list(A[0]); A=[r for r in A if (r['date'],r['ticker'])!=('2000-12-06','SHREEKRPOL')]
 if not any((r['date'],r['ticker'])==('1999-05-19','APPLEIND') for r in A):

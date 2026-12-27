@@ -59,6 +59,12 @@ def test_the_line_that_traded_is_used_not_eq_first(bp):
     assert bp.busiest_line(d, {"SHRENUJ": "SHRENUJ"})["close"].tolist() == [17.15]
 
 
+def test_from_july_to_december_2001_the_be_line_is_the_share(bp):
+    """Two lines while SEBI moved shares to rolling settlement: BE first in those months only (S342)."""
+    d = _prices([(day, "SAELTD", s, c, v) for day in ("2001-06-29", "2001-07-02", "2001-12-28", "2001-12-31") for s, c, v in (("BE", 6.0, 10), ("EQ", 5.0, 900))])
+    assert bp.busiest_line(d, {"SAELTD": "SAELTD"})["close"].tolist() == [5.0, 6.0, 6.0, 5.0]
+
+
 def test_a_new_ticker_continues_the_series_and_a_long_gap_is_marked(bp):
     d = _prices([("2002-01-01", "OLD", "EQ", 100.0, 5), ("2002-01-02", "NEW", "EQ", 50.0, 5), ("2003-01-02", "NEW", "EQ", 60.0, 5)])
     p = bp.busiest_line(d, {"OLD": "NEW", "NEW": "NEW"})
