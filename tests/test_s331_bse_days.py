@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 _spec = importlib.util.spec_from_file_location("s331_bse_days", ROOT / "nse_index_rebuild" / "pre2010" / "bse_days.py")
 bd = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(bd)
-DAYS = pd.bdate_range("2002-01-01", periods=400)
+DAYS = pd.bdate_range("2002-01-01", periods=800)
 NONE = pd.DatetimeIndex([])
 
 
@@ -57,7 +57,7 @@ def test_no_fill_near_an_ex_date_the_exchanges_did_not_share():
 
 
 def test_after_nses_last_day_the_share_goes_on_until_bse_falls_silent():
-    gone = _nse(slice(100, 400))
+    gone = _nse(slice(100, 800))
     got, _ = bd.one(gone, {"1": _bse(silent=range(150, 170))}, DAYS, NONE)
     assert got["date"].max() == DAYS[149]
     assert len(bd.one(gone, {"1": _bse()}, DAYS, NONE)[0]) == bd.AFTER_END
@@ -80,9 +80,37 @@ def test_the_rows_say_whose_price_it_is_and_the_money_of_both_is_kept():
     b = _bse().rename_axis("date").reset_index().assign(company="XOLD Z", code="1")
     out, holes = bd.add(rows, b, pd.DataFrame({"ticker": [], "date": pd.to_datetime([])}), {"XOLD": "X", "Z": "Z", "Y": "Y"})
     x = out[out["company"] == "X"]
-    assert x["exchange"].value_counts().to_dict() == {"NSE": 390, "BSE": 10}
+    assert x["exchange"].value_counts().to_dict() == {"NSE": 790, "BSE": 10}
     assert (x.loc[x["exchange"] == "BSE", ["symbol", "value"]] == ["XOLD", 0.0]).all().all() and (x["bse_value"] == 5e5).all()
     assert x["gap_days"].max() <= 3 and len(holes) == 1
+
+
+def test_the_year_before_nse_took_a_share_in_is_bses():
+    late = _nse(slice(0, 300))
+    got, _ = bd.one(late, {"1": _bse()}, DAYS, NONE)
+    assert got["date"].min() >= DAYS[300] - pd.Timedelta(days=bd.BEFORE_DAYS) and len(got) > 250
+    split = _bse()
+    split.iloc[:200, 0] = 505.0         # a fall no action names: what came before may be another share
+    assert bd.one(late, {"1": split}, DAYS, NONE)[0]["date"].min() == DAYS[200]
+    assert bd.one(late, {"1": split}, DAYS, DAYS[[200]])[0]["date"].min() < DAYS[200]
+    assert bd.one(late, {"1": _bse(silent=range(220, 240))}, DAYS, NONE)[0]["date"].min() == DAYS[240]
+
+
+def test_two_companies_under_one_label_do_not_add_up():
+    rows = pd.DataFrame({"company": "X", "symbol": "X", "series": "EQ", "date": DAYS, "close": 100.0, "volume": 10.0, "value": 1000.0})
+    two = pd.concat([_bse().rename_axis("date").reset_index().assign(company="X", code=c, close=p, value=v) for c, p, v in (("1", 101.0, 7.0), ("2", 40.0, 900.0))])
+    out, _ = bd.add(rows, two, pd.DataFrame({"ticker": [], "date": pd.to_datetime([])}), {"X": "X"})
+    assert len(out) == len(DAYS) and (out["bse_value"] == 7.0).all()
+
+
+def test_the_nifty_50_never_counts_a_company_twice():
+    for index in ("nifty_50", "nifty_next_50"):
+        t = json.loads((ROOT / eh.LISTS_FILE).read_text(encoding="utf-8"))["indices"][index]
+        now = set(t["baseline"]["symbols"])
+        for c in t["changes"]:
+            now = now - set(c["removed"]) | set(c["added"])
+            assert len(now) <= 50, (index, c["date"])
+            assert not {"BAJAJ-AUTO", "BAJAJHLDNG"} <= now and not {"STERLITE", "STERLITIND"} <= now
 
 
 # ── A share that was paid for ─────────────────────────────────────────────────

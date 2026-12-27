@@ -1210,7 +1210,7 @@ def _windows_cover_max_drawdown(f: dict) -> bool:
 EARLY_STOPPED = ("Before 2010, a share with no trade on NSE or BSE for 20 sessions is sold at {stop:g}% of its last price, or at the whole of it "
                  "where it was merged, restructured or bought out; from 2010, stocks are valued at their last price. ")
 # The count of open company-years: docs/DATA_FINDINGS.md F91. Update it there and here together.
-EARLY_PRICES = ("NSE’s daily files, and BSE’s close where only BSE traded the share, with 836 splits, bonuses, rights issues, demergers and large dividends taken out, each with its source. "
+EARLY_PRICES = ("NSE’s daily files, and BSE’s close where only BSE traded the share, with 847 splits, bonuses, rights issues, demergers and large dividends taken out, each with its source. "
                 "Usable, but less certain than the years after 2010: whether a dividend of 10% or more was paid could not be settled for "
                 "47 company-years of 1998 to 2000, and a share not traded for over 30 days is not bought for a year.")
 

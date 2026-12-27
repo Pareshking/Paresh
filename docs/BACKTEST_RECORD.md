@@ -21,7 +21,7 @@ throughout: 29.8%. On the Nifty 50 the same rule makes 13.2% against 11.9%. To D
 They hold 96 to 97% of the same stocks, their months correlate at 0.98 to 0.99, and the floor passes the same shares on 99.96% of member-days: within 1.5 points either way, from which stock fills a place and at what weight. (A first comparison read 32.3 for the floor of 10: that account began on 1 July and missed the first purchase.) These figures
 describe the rule; they do not pick one.
 
-**From F92 (27 Dec 2026, live after the freeze):** with BSE's close on the days only BSE traded, and takeovers at their last price, the live rule from July 1999 makes 28.6% a year (was 27.2%), worst fall 63.7%; to Dec 2009 35.6% (was 32.0%); Nifty 50 13.6%, Nifty 100 16.1%. Without BSE's thin days 28.3%. S336 and S337 below were run on the prices before it. [Note](archive/S331_BSE_DAYS_2026-12-27.md).
+**From F92 (27 Dec 2026, live after the freeze):** with BSE's close on the days only BSE traded, and takeovers at their last price, the live rule from July 1999 makes 28.7% a year (was 27.2%), worst fall 63.7%; to Dec 2009 35.9% (was 32.0%); Nifty 50 13.6%, Nifty 100 16.1%. Without BSE's thin days 28.4%. S336 and S337 below were run on the prices before it. [Note](archive/S331_BSE_DAYS_2026-12-27.md).
 
 **Stress test (S336, 26 Dec 2026):** [results](archive/S336_STRESS_RESULTS_2026-12-26.md). The live score beat 100 of 100 borrowed scores (1999-2009); missing a quarter of purchases moves the result by about 2 points; the best 20 shares carry about half of the lead; a fall of half within 10 years comes in 22% of shuffled histories, 32% if half the edge is real.
 

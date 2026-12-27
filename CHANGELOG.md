@@ -1,7 +1,7 @@
 # Changelog
 
 ## 2026-12-27
-- **Backtest before 2010, from July 1999: 28.6% a year for the live rule, where the page said 27.2%** (Nifty 500; worst fall 63.7%, was 64.7%). Two faults are corrected. On a day NSE did not deal in a share but BSE did, BSE's close is now used (69,380 days), so a share NSE dropped is sold at its price on BSE. And a share that was merged, restructured or bought out is sold at its last price, not at half. A run from January 2010 is unchanged (S331).
+- **Backtest before 2010, from July 1999: 28.7% a year for the live rule, where the page said 27.2%** (Nifty 500; worst fall 63.7%, was 64.7%). Two faults are corrected. On a day NSE did not deal in a share but BSE did, BSE's close is now used (97,054 days), so a share NSE dropped is sold at its price on BSE, and one NSE took in late can be ranked from its first day. And a share that was merged, restructured or bought out is sold at its last price, not at half. A run from January 2010 is unchanged (S331).
 - Backtest: the setting for the smallest share of trading, before 2010, now counts NSE and BSE together.
 - Backtest before 2010: three more large dividends are taken out of the prices (Padmini Polymers 1997, Bongaigaon Refinery 1998, Rane Brake 2001), found in BSE's own records. The company-years in which a large dividend is still not known fall from 60 to 47. The trust table says these years were worked out twice, by two programs of ours, within about 1.5 points a year (S331, S334).
 - Backtest: if the prices before 2010 fail to download, the page tries again after a minute instead of an hour.

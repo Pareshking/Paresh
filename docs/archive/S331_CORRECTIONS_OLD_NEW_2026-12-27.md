@@ -99,4 +99,11 @@ The Nifty 100 moves most: 2013 +0.8, 2014 +1.9, 2015 +3.4, 2016 -0.4 points. Wip
 
 A demerger with a new return of 0.0 has no price of its own for the part that left: the day's fall is taken as its value (user, 26 Dec 2026).
 
+## Two more, from the audit of 27 Dec 2026
+
+- PROVOGUE, 26 Mar 2012: Prozone's demerger, -52.1 to 0.0% (it had left the index on 6 Mar).
+- HFCL: joined to its old ticker HIMACHLFUT (Mar 2011), so it has a 12-month return when it enters the Nifty 500 in Oct 2011.
+
+No other column of the file changes. Nifty 500 from 2010: 24.53% a year with all 62, 24.54% without any, by the same program.
+
 Not checked: the corrections against SS and source B (their run needs the user's yes by name).

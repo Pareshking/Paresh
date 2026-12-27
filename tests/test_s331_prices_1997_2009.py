@@ -125,7 +125,8 @@ def test_a_payout_of_a_tenth_of_the_price_is_taken_out(bp):
 
 def test_before_july_2001_an_ex_date_is_a_settlement_start(bp):
     """F84: NSE's settlement ran from Wednesday; 1,233 of the 1,264 ex-dates before Jul 2001 in its own list are Wednesdays."""
-    rows = [a for a in _rows("actions.csv") if "1997-08" <= a["date"] < "2001-06-29" and "locked at the daily limit" not in a["action"]]
+    rows = [a for a in _rows("actions.csv") if "1997-08" <= a["date"] < "2001-06-29" and "locked at the daily limit" not in a["action"]
+            and "first NSE session" not in a["source"]]       # BSE's own ex-date, of a year NSE did not deal in the share
     # a thin share may first trade days after its ex-date, which the action then names; Thursday: the Wednesday was a holiday
     named = {id(a): re.search(r"dividend .*ex (\d{4}-\d\d-\d\d)", a["action"]) for a in rows}
     other = [a for a in rows if pd.Timestamp(named[id(a)][1] if named[id(a)] else a["date"]).day_name() not in ("Wednesday", "Thursday")]

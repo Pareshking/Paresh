@@ -5,16 +5,20 @@ and 2009, so a holder had a price, and could sell. build_prices.py adds these ro
 is taken out: every factor then reaches them as it reaches NSE's own (as src/loaders/bse_fill.py does from 2010).
 
 The rules, set before any backtest was run on the result:
-- **only a day without an NSE row**, from the share's first NSE session on: NSE's close is never replaced;
+- **only a day without an NSE row**: NSE's close is never replaced;
 - **the same share**: on the nearest days both exchanges traded it (up to 10 on each side of the hole, within 60 sessions, 3 at
   least) the middle difference between the two closes is at most 5%. The two differ by 1.2% in an ordinary day of 1998 to 2000;
 - **not within 15 days of an action NSE traded through**: until July 2001 the two exchanges had different ex-dates. An action
   of a day NSE did not deal in the share is dated by BSE's ex-date in actions.csv, and BSE's own price shows it;
-- **after NSE's last session**, for 250 sessions at most: a share NSE withdrew or suspended while BSE went on. It ends
+- **the 375 days before the share's first NSE session**, so that a share NSE took in late has the year its ranking needs. Counted back
+  until BSE is silent for over 10 sessions, or moves by over 30% in a day that actions.csv does not name: a share that began
+  in a restructuring (Larsen & Toubro 2004, Bajaj Holdings 2008) has no earlier life as itself;
+- **after NSE's last session**, for 500 sessions at most: a share NSE withdrew or suspended while BSE went on. It ends
   before the first silence of over 10 sessions on BSE: a restructuring hides in one, and no table here covers a share that left.
   One that endings.csv calls restructured is not continued at all: BSE kept the code for what was left of it (Wockhardt closed at
   906.80, then 260.40 on 17 Jan 2000, when its drug business had gone);
-- **no stray print**: a day of up to 2,000 shares closing over 35% away from both the five closes before and the five after.
+- **no lone spike**: a day closing over 35% away from both the five closes before and the five after;
+- **not 1 January 1998**: BSE's file of that day is wrong for a third of the shares (F91).
 Nothing is filled where BSE did not trade either, nor where one of these fails: the hole stays a hole.
 """
 from __future__ import annotations
@@ -23,8 +27,9 @@ import numpy as np
 import pandas as pd
 
 NEAR, WITHIN, LEAST, APART = 10, 60, 3, .05
-ACTION_DAYS, AFTER_END, SILENT = 15, 250, 10
-STRAY, THIN = 1.35, 2000
+ACTION_DAYS, BEFORE_DAYS, AFTER_END, SILENT = 15, 375, 500, 10
+STRAY = 1.35
+WRONG = pd.Timestamp("1998-01-01")
 
 
 def _nearest(both: np.ndarray, i: int, j: int) -> np.ndarray:
@@ -34,14 +39,24 @@ def _nearest(both: np.ndarray, i: int, j: int) -> np.ndarray:
     return np.r_[before[before >= i - WITHIN], after[after < j + WITHIN]]
 
 
-def _stray(close: np.ndarray, volume: np.ndarray, filled: np.ndarray) -> np.ndarray:
+def _stray(close: np.ndarray, filled: np.ndarray) -> np.ndarray:
     """Filled days that are one odd trade; `close` holds the days with a price only."""
     c = pd.Series(close)
     before = pd.concat([c.shift(k) for k in range(1, 6)], axis=1).median(axis=1).to_numpy()
     after = pd.concat([c.shift(-k) for k in range(1, 6)], axis=1).median(axis=1).to_numpy()
     with np.errstate(invalid="ignore"):
         far = ((close * STRAY < before) & (close * STRAY < after)) | ((close > STRAY * before) & (close > STRAY * after))
-    return filled & far & (volume <= THIN)
+    return filled & far
+
+
+def _back(k: np.ndarray, first: int, c: np.ndarray, own: np.ndarray, action: np.ndarray) -> np.ndarray:
+    """Of the days `k` before the share's first NSE session, those of the same life of the share, counted back from it."""
+    days = np.r_[k, first]
+    quiet = np.diff(days) > SILENT + 1
+    move = np.r_[c[k][1:], own[first]] / c[k]
+    named = np.array([action[a + 1:b + 1].any() for a, b in zip(days[:-1], days[1:], strict=True)], bool)
+    stop = np.flatnonzero(quiet | (((move < .7) | (move > 1.3)) & ~named))
+    return k[stop[-1] + 1:] if len(stop) else k
 
 
 def one(nse: pd.Series, codes: dict[str, pd.DataFrame], sessions: pd.DatetimeIndex, actions: pd.DatetimeIndex, goes_on: bool = True) -> tuple[pd.DataFrame, list]:
@@ -57,8 +72,9 @@ def one(nse: pd.Series, codes: dict[str, pd.DataFrame], sessions: pd.DatetimeInd
         theirs[code] = (d, c, np.flatnonzero(have & ~np.isnan(c)))
     first, last = np.flatnonzero(have)[[0, -1]]
     end = min(last + 1 + (AFTER_END if goes_on else 0), len(sessions))
+    begin = max(int(sessions.searchsorted(sessions[first] - pd.Timedelta(days=BEFORE_DAYS))), 0)
     hole = ~have
-    hole[:first] = hole[end:] = False
+    hole[:begin] = hole[end:] = False
     starts = np.flatnonzero(hole & ~np.r_[False, hole[:-1]])
     stops = np.flatnonzero(hole & ~np.r_[hole[1:], False]) + 1
     near_action = np.zeros(len(sessions), bool)
@@ -85,12 +101,14 @@ def one(nse: pd.Series, codes: dict[str, pd.DataFrame], sessions: pd.DatetimeInd
             if i > last:
                 quiet = np.flatnonzero(np.diff(np.r_[i - 1, k]) > SILENT + 1)
                 k = k[:quiet[0]] if len(quiet) else k
+            if j == first:
+                k = _back(k, j, c, own, np.isin(np.arange(len(sessions)), sessions.get_indexer(actions)))
             k = k[~near_action[k]]
             px[k], vol[k], take[k], got = c[k], d["volume"].to_numpy()[k], best[1], len(k)
             why = "" if got else "near an action, or BSE was silent first"
         log.append([sessions[i], j - i, traded, got, why])
     at = np.flatnonzero(~np.isnan(px))
-    odd = at[_stray(px[at], vol[at], take[at] != "")]
+    odd = at[_stray(px[at], take[at] != "")]
     take[odd] = ""
     k = np.flatnonzero(take != "")
     value = [theirs[take[x]][0]["value"].iloc[x] for x in k]
@@ -103,7 +121,7 @@ def add(rows: pd.DataFrame, bse: pd.DataFrame, actions: pd.DataFrame, key: dict[
     Each row also gets `bse_value`, the money BSE traded in the share that day: a rule on traded value can then count both.
     `restructured`: the companies whose share ended in a restructuring."""
     sessions = pd.DatetimeIndex(sorted(rows["date"].unique()))
-    bse = bse[bse["date"].between(sessions[0], sessions[-1]) & bse["company"].astype(str).str.strip().ne("")]   # blank: a company of later years
+    bse = bse[bse["date"].between(sessions[0], sessions[-1]) & bse["date"].ne(WRONG) & bse["company"].astype(str).str.strip().ne("")]   # blank: a company of later years
     names = bse["company"].astype(str)
     of = {n: sorted({key.get(t, t) for t in n.split()}) for n in names.unique()}      # one code, two of our companies: L&T before and after 2004
     bse = bse.assign(company=names.map(of), code=bse["code"].astype(str)).explode("company")
@@ -117,7 +135,10 @@ def add(rows: pd.DataFrame, bse: pd.DataFrame, actions: pd.DataFrame, key: dict[
             names = g.set_index("date")["symbol"].reindex(sessions).ffill()
             new.append(extra.assign(company=company, symbol=names.reindex(extra["date"]).to_numpy(), series="BSE", exchange="BSE"))
     out = pd.concat([rows.assign(exchange="NSE"), *new], ignore_index=True) if new else rows.assign(exchange="NSE")
-    money = bse.groupby(["company", "date"])["value"].sum().rename("bse_value").reset_index()
+    # One label can hold two companies' codes (IDBI and IDBI Bank): the money is of the code whose close is nearest the row's.
+    money = out[["company", "date", "close"]].merge(bse[["company", "date", "close", "value"]], on=["company", "date"], suffixes=("", "_bse"))
+    money = money.assign(off=(money["close_bse"] / money["close"] - 1).abs()).sort_values("off", kind="stable").drop_duplicates(["company", "date"])
+    money = money.rename(columns={"value": "bse_value"})[["company", "date", "bse_value"]]
     mine = out["exchange"].eq("BSE")
     out.loc[mine, "value"] = 0.0          # nothing traded on NSE; the money is in bse_value
     out = out.drop(columns="code", errors="ignore").merge(money, on=["company", "date"], how="left")

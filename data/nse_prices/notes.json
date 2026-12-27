@@ -93,6 +93,10 @@
    "new_symbol": "ASIANHOTNR",
    "evidence": "NSE Pd040110.csv: ASIANHOTEL = ASIAN HOTELS LTD; equity_l.csv: ASIANHOTNR listed 07-APR-2010, ISIN INE363A01022. In no NSE symbol-change list (bhavcopy check, 2026-10-02)"
   },
+  "HIMACHLFUT": {
+   "new_symbol": "HFCL",
+   "evidence": "NSE's daily file: HFCL's first previous close (9 Mar 2011) is 9.40, HIMACHLFUT's last close (7 Feb 2011); one company, Himachal Futuristic Communications (namechange.csv), one BSE code (500183). In no NSE symbol-change list"
+  },
   "PROVOGUE": {
    "new_symbol": "PROVOGE",
    "evidence": "isin_history.csv: PROVOGUE INE968G01025 to 2012-03-06, PROVOGE INE968G01033 from 2012-03-26 (issuer prefix INE968G01). In no NSE symbol-change list (bhavcopy check, 2026-10-02)"
@@ -536,6 +540,12 @@
    "before": "2026-02-06",
    "factor": 0.98,
    "evidence": "Demerger of the strategic investment business to Genus Prime Infra (BSE 532425, already listed), 1 share (Rs 2) for every 6 held, record date 6 Feb 2026; 5,07,76,631 shares allotted on 10 Apr 2026. The price rose 3.3% that day, so it is priced by the other share's close: 32.14 on 6 Feb 2026 is Rs 5.36 a share held; factor C / (C + V), C 262.35. https://nsearchives.nseindia.com/corporate/GENUSPOWER_10042026211616_07DisclosureAllotmentofSharessigned.pdf (S331)"
+  },
+  {
+   "symbol": "PROVOGE",
+   "before": "2012-03-26",
+   "factor": 0.4795,
+   "evidence": "Demerger of Prozone Capital Shopping Centres, ex 7 Mar 2012: NSE's file gives the new share's first previous close (12 Sep 2012) as 34.10, Provogue's last before the ex-date; BSE lists the day as a scheme of arrangement. Not dealt in from 7 to 23 Mar; 34.10 to 16.35 on 26 Mar, on BSE too. Priced at the ex-date fall, as every demerger here (S331, audit of 27 Dec 2026)"
   }
  ],
  "special_sessions": {

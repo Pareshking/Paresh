@@ -34,7 +34,7 @@ LISTS = ROOT / "data" / "reference" / "early_lists.json"
 ALL = "ALL"                     # no NSE ticker is this word (checked below)
 CR = 1e7
 # What the build of 27 Dec 2026 held: a later one with less is a failed download, not a correction.
-LEAST = {"rows": 1_950_000, "rows_from_bse": 65_000, "companies": 900, "sessions": 3_090}
+LEAST = {"rows": 1_975_000, "rows_from_bse": 90_000, "companies": 900, "sessions": 3_090}
 
 
 def _load(name: str, path: Path):
@@ -117,8 +117,23 @@ def lists() -> dict:
     of = lambda tickers: {key[t] for t in tickers.split() if t in key}  # noqa: E731
     out = {"nifty_500": _steps({d: set().union(*(of(names[n]["nse_tickers"]) for n in m)) for d, m in build.timeline(build.events()).items()})}
     ix = _load("s331_main_indices", HERE.parent / "main_indices" / "indices.py").timelines()
+    lives = pd.read_csv(HERE / "lives.csv", dtype=str)
+    life = {}
+    for r in lives.itertuples():
+        life.setdefault(r.company, []).append((r.first_trade, r.last_trade))
+
+    def one_of(tickers: str, day: str) -> set[str]:
+        """The company's key that day: a name whose tickers became two companies (Bajaj Auto, TVS, Sterlite) counts once."""
+        k = of(tickers)
+        if len(k) < 2:
+            return k
+        then = {c for c in k if any(a <= max(day, bp.START) <= b for a, b in life.get(c, ()))}
+        if len(then) != 1:
+            raise SystemExit(f"{tickers} on {day}: {sorted(then)}")
+        return then
+
     for index in ("nifty_50", "nifty_next_50"):
-        out[index] = _steps({d: set().union(*(of(t) for t in m.values())) for d, m in ix[index].items() if d < build.END})
+        out[index] = _steps({d: set().union(*(one_of(t, d) for t in m.values())) for d, m in ix[index].items() if d < build.END})
     lab = pd.read_csv(HERE / "industry.csv", dtype=str, keep_default_na=False).sort_values("from", kind="stable")
     sec = {}
     for r in lab.itertuples():
