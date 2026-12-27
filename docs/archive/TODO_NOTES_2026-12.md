@@ -491,3 +491,17 @@ To settle while building:
 - Production QA read Portfolio at 36.8 s at 11:17 UTC while a run from July 1999 was computing, and failed on it (issue #906). No page broke, the app did not restart, and all pages were back to normal within a minute.
 - The switch `UMIYA_EARLY_BACKTEST = "0"` stays unset: the harm is a slow minute, not a fault. No session runs a Backtest on the live site on a signal night, a launch night or during Production QA.
 - The stored default runs above take away the most likely case. A changed setting from before 2010 still slows the others.
+
+## S306
+
+The row until 27 Dec 2026: | S306 | Production QA's desktop Configuration check found no Momentum Signal control on the first run after a deploy, twice (run 47808248204, 7 Dec; 49839975326, 16 Dec), both green on re-run. On 16 Dec its screenshot was the Dashboard, not Configuration; a live Guide -> Configuration click at 1280 px landed 3 of 3. | `configuration_evidence` records the address the first open left the app on and opens Configuration once more (`tests/test_qa_config_audit.py`); the next such miss reads "first open: left on ...; opened again" and passes, or fails with the address. | [~] Merged 17 Dec (#854, 94c155e); its QA 49953560708 opened Configuration first time, so not yet seen at work. Cause of the first open's landing not known. |
+
+## S342
+
+**The user, 27 Dec 2026:** "We must have single file, start working on dividend adjustment above 10% if required, we already found old data, ask the same session to work on it as it knows where in exchange as well as other sites have those data. Let's have correct Backtest. I understand screener is not doing adjustment but we should do it to stick to real world Backtest".
+
+How it stands that day: the Backtest already takes out payouts of 10% or more (`nse_adjusted.LARGE_DIVIDEND`; 244 of them before 2010 in `pre2010/actions.csv`), from two files with two lists of actions, joined at January 2010 when a run starts earlier. The live ranking, on Screener's closes, leaves them in; its correction is built and waits for the freeze read (S331).
+
+- **A. One file.** August 1997 to date, one rule, one ledger; the years before 2010 are fixed input to the nightly build. Default runs and 20 other settings must give the same trades, or each difference is named. A run from 2010 must not get slower or heavier. The files published today stay until every reader has moved.
+- **B. The ledger of payouts.** Date, amount, close before, per cent, sources, decision. Thin places to look at first: 2003 to 2009 (none or one a year from 2004), 141 companies without a BSE code match since 2008, interim and special dividends of one ex-date, capital returned in a reduction, everything from 9 to 11%.
+- **C. The ranking** reads the same ledger, and a nightly check compares its closes with the single file. It moves ranks, so the user sees the figures first. Whether the ranking should read the single file itself is only measured, not built: the user has twice kept Screener for the night (S308).
