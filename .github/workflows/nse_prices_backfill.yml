@@ -14,9 +14,9 @@ on:
   workflow_dispatch:
     inputs:
       ultra_nano:
-        # Off until the owner approves it (S331, F93): with it, a payout of a tenth of the price or more is taken out
-        # of an Ultra Nano stock's prices as it is for the 750.
-        description: "Also add the Ultra Nano band's buyable stocks"
+        # Owner, 27 Dec 2026: "do it now onwards" (S331, F93). With it, a payout of a tenth of the price or more is
+        # taken out of an Ultra Nano stock's prices as it is for the 750.
+        description: "Also add the Ultra Nano band's stocks"
         type: boolean
         default: false
 
@@ -66,7 +66,7 @@ jobs:
       - name: Add the stocks the file lacks, over its whole span
         run: python scripts/sync_nse_prices.py --backfill --raw-pack packs/nse_raw_pack.parquet
 
-      - name: Add the Ultra Nano band's buyable stocks, when asked
+      - name: Add the Ultra Nano band's stocks, when asked
         if: inputs.ultra_nano
         run: python scripts/sync_nse_prices.py --backfill --ultra-nano --raw-pack packs/nse_raw_pack.parquet
 

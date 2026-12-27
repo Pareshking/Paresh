@@ -626,6 +626,8 @@ def adjusted_close(closes: pd.DataFrame, actions: pd.DataFrame, symbols: Iterabl
         "renames_landed": dict(sorted(landed.items())),
         "payouts": [(landed_in(landed, r.symbol), r.session, float(r.bc_factor)) for r in
                     verdicts[verdicts["verdict"] == "large dividend"].itertuples(index=False)],
+        "demergers": [(landed_in(landed, r.symbol), r.session, *((r.until, r.taken) if pd.notna(r.until) else (r.session, r.move))) for r in
+                      verdicts[verdicts["verdict"] == "demerger"].itertuples(index=False)],
     }
     return out, report
 
@@ -689,8 +691,8 @@ def screener_store() -> pd.DataFrame | None:
     return frame
 
 
-def blend_screener(base: pd.DataFrame, store: pd.DataFrame | None, extra: Iterable[str] = (), payouts: Iterable[tuple] = ()
-                   ) -> tuple[pd.DataFrame, dict[str, Any]]:
+def blend_screener(base: pd.DataFrame, store: pd.DataFrame | None, extra: Iterable[str] = (), payouts: Iterable[tuple] = (),
+                   demergers: Iterable[tuple] = ()) -> tuple[pd.DataFrame, dict[str, Any]]:
     """Screener's closes wherever it has one; `base` (NSE's, adjusted) only where it has none.
 
     Screener's store is daily for the last year or so and sparser before it, and it lacks
@@ -702,6 +704,7 @@ def blend_screener(base: pd.DataFrame, store: pd.DataFrame | None, extra: Iterab
     (`extra`, e.g. a REIT outside NSE's equity series) is taken from Screener whole.
     `payouts` (adjusted_close's report) are taken out of Screener's closes first, as the ranking does
     (price_source.take_out_payouts), so the record and the ranking read one price (S331).
+    `demergers` (the same report) are then valued as NSE's file values them (price_source.value_demergers).
     """
     if store is None or store.empty or not isinstance(store.columns, pd.MultiIndex):
         return base, {"screener": False}
@@ -712,12 +715,14 @@ def blend_screener(base: pd.DataFrame, store: pd.DataFrame | None, extra: Iterab
     close.index = pd.DatetimeIndex(close.index).normalize()
     close = close[~close.index.duplicated(keep="last")]
     paid: dict[str, list] = {}
-    if payouts:
-        from src.loaders.price_source import take_out_payouts
+    split_off: dict[str, list] = {}
+    if payouts or demergers:
+        from src.loaders.price_source import take_out_payouts, value_demergers
 
         nse = base.copy(deep=False)
-        nse.attrs["payouts"] = list(payouts)
+        nse.attrs.update(payouts=list(payouts), demergers=list(demergers))
         close, paid = take_out_payouts(close, nse)
+        close, split_off = value_demergers(close, nse)
     cols = [c for c in base.columns if c in close.columns and close[c].notna().any()]
     if not cols:
         return base, {"screener": False}
@@ -742,6 +747,7 @@ def blend_screener(base: pd.DataFrame, store: pd.DataFrame | None, extra: Iterab
         "share_of_cells_from_screener": round(from_screener, 3),
         "screener_last_date": str(close.index[-1].date()),
         "payouts_taken_out": paid.get("applied", []),
+        "demergers_valued": split_off.get("applied", []),
     }
     return result.astype("float32"), report
 
@@ -861,7 +867,8 @@ def _basis_frame_uncached(other: pd.DataFrame, history: dict | None, *, months: 
     store = screener_store() if isinstance(screener, str) and screener == "auto" else screener
     from src.core import config
     frame, blend = blend_screener(frame, store if isinstance(store, pd.DataFrame) else None, extra=core,
-                                  payouts=report["payouts"] if config.RANKING_TAKES_OUT_PAYOUTS else ())
+                                  payouts=report["payouts"] if config.RANKING_TAKES_OUT_PAYOUTS else (),
+                                  demergers=report["demergers"] if config.RANKING_DEMERGERS_AS_NSE else ())
     # Names NSE's equity series lacks, and names that joined its file after the
     # window began: the other source, joined at the first NSE session by level.
     filled, joined = [], []
@@ -911,7 +918,8 @@ def middle_close(symbols: Iterable[str]) -> pd.DataFrame | None:
         out, report = adjusted_close(data["closes"], data["actions"], symbols,
                                      notes=data["notes"])
         # Read by price_source.keep_and_fill, which every caller hands this frame to.
-        out.attrs["payouts"] = [p for p in report["payouts"] if p[0] in out.columns]
+        for key in ("payouts", "demergers"):
+            out.attrs[key] = [p for p in report[key] if p[0] in out.columns]
     except Exception as exc:  # noqa: BLE001 - a middle source must never take the app down
         # Said, so a broken middle source (a schema change in actions.parquet, a bad notes.json)
         # is not a silent fall to Screener alone (S264 C02-025).

@@ -835,6 +835,50 @@ def take_out_payouts(close: pd.DataFrame, middle: pd.DataFrame | None) -> tuple[
     return out, report
 
 
+DEMERGER_MAX_GAP = 0.35   # Screener's return over a demerger may differ from NSE's by this; more is another fault
+
+
+def value_demergers(close: pd.DataFrame, middle: pd.DataFrame | None) -> tuple[pd.DataFrame, dict[str, list]]:
+    """Screener's closes with each demerger valued as NSE's long file, and so the Backtest, values it (S331, F93).
+
+    Screener takes out its own estimate of what left and keeps the days the old share then sits at its price
+    limit as a fall: TRIVENI read -12.5% over 22-24 Jul 2026, its holder had about +0.7%. The long file reads
+    the ex-date's fall and the locked days as what left (owner, 13 Oct and 26 Dec 2026). `middle` is
+    nse_prices.middle_close's frame, whose attrs carry (symbol, ex-date session, last locked session,
+    the raw price's move over them).
+
+    Over those sessions the closes take NSE's adjusted moves and the earlier ones are scaled to join, so every
+    other day's move stays Screener's. When Screener has not yet adjusted, its step is the raw fall, valued the
+    same way. Any other difference over DEMERGER_MAX_GAP is left and named. Returns as take_out_payouts does.
+    """
+    report: dict[str, list] = {"applied": [], "already out": [], "unclear": []}
+    out = close
+    for sym, first, last, fall in (middle.attrs.get("demergers") or []) if middle is not None else []:
+        if sym not in close.columns or sym not in middle.columns:
+            continue
+        nse = middle[sym].reindex(close.index)
+        days = close.index[close[sym].notna() & nse.notna()]
+        before, after = days[days < first], days[days >= last]
+        if not len(before) or not len(after):
+            continue
+        a, b = before[-1], after[0]
+        step = (out.at[b, sym] / out.at[a, sym]) / (nse[b] / nse[a])
+        name = f"{sym} {pd.Timestamp(first).date()}"
+        inside = days[(days > a) & (days < b)]
+        want = out.at[b, sym] * nse[inside] / nse[b]
+        if abs(step - 1) <= 1e-4 and (not len(inside) or (out.loc[inside, sym] / want - 1).abs().max() <= 1e-4):
+            report["already out"].append(name)
+        elif abs(step - 1) <= DEMERGER_MAX_GAP or abs(step / fall - 1) <= PAYOUT_MATCH:
+            if out is close:
+                out = close.copy()
+            out.loc[inside, sym] = want.astype(out[sym].dtype)
+            out.loc[out.index <= a, sym] *= step
+            report["applied"].append(name)
+        else:
+            report["unclear"].append(name)
+    return out, report
+
+
 def keep_and_fill(chosen: PriceFrames, symbols,
                   middle_close: pd.DataFrame | None = None, *,
                   weekly_fill: bool | None = None) -> PriceFrames:
@@ -861,6 +905,16 @@ def keep_and_fill(chosen: PriceFrames, symbols,
                 logger.warning("Payouts left in Screener's closes, its step does not match: %s", ", ".join(paid["unclear"]))
         except Exception as exc:  # noqa: BLE001
             _middle_failed(chosen, "large payouts", exc)
+    if config.RANKING_DEMERGERS_AS_NSE:
+        try:
+            close, left = value_demergers(close, middle_close)
+            if left["applied"]:
+                chosen.notes = list(chosen.notes) + [
+                    "Demergers valued as the Backtest values them: " + ", ".join(left["applied"])]
+            if left["unclear"]:
+                logger.warning("Demergers left as Screener has them, too far from NSE's: %s", ", ".join(left["unclear"]))
+        except Exception as exc:  # noqa: BLE001
+            _middle_failed(chosen, "demergers", exc)
     screener_only = close
     mid_cells, mid_added = 0, []
     # NSE only fills what Screener lacks, so a fault in it must cost the fill,

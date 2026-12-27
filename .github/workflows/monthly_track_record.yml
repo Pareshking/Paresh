@@ -98,6 +98,18 @@ jobs:
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
         run: python scripts/sync_nse_prices.py --rehearse-append || echo "::warning::The R2 append rehearsal did not match the committed file."
 
+      # Owner, 27 Dec 2026 ("do it now onwards", S331 F93): a stock that joined the Ultra Nano band or the Nifty 1000
+      # gets its NSE closes over the file's whole span, from the raw pack; the step after it adds the newest sessions
+      # and reads the corporate actions for it. A stored close is never changed.
+      - name: Add the stocks that joined the Ultra Nano band or the Nifty 1000
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          { gh release download data-latest --repo "$GITHUB_REPOSITORY" --dir packs --pattern nse_raw_pack.parquet --clobber \
+              && python scripts/sync_nse_prices.py --backfill --ultra-nano --raw-pack packs/nse_raw_pack.parquet; } \
+            || echo "::warning::New stocks' NSE closes were NOT added -- they join at the next run."
+          rm -rf packs
+
       - name: Extend NSE closes from R2
         env:
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}

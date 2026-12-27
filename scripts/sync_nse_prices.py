@@ -53,7 +53,7 @@ def nifty_1000_symbols() -> set[str]:
 
 
 def ultra_nano_symbols(path: Path | None = None) -> set[str]:
-    """The Ultra Nano band's buyable stocks today (empty without the list). `--backfill --ultra-nano` adds them, so
+    """Every stock of the Ultra Nano band, whatever its state (empty without the list). `--backfill --ultra-nano` adds them, so
     that a payout of a tenth of the price or more leaves their Screener closes as it does the 750's: the rule needs
     NSE's own move over the ex-date (price_source.take_out_payouts), and EXPLEOSOL, which paid Rs 110 on 906.60 on
     31 Jul 2026, had no NSE closes on file (S331, F93)."""
@@ -63,7 +63,7 @@ def ultra_nano_symbols(path: Path | None = None) -> set[str]:
     if not path.exists():
         return set()
     band = pd.read_csv(path)
-    return {str(s).strip().upper() for s in band.loc[band["State"] == "eligible", "Symbol"].dropna()}
+    return {str(s).strip().upper() for s in band["Symbol"].dropna()}
 
 
 def needed(notes: dict, *, nifty_1000: bool = False, ultra_nano: bool = False) -> list[str]:
@@ -615,7 +615,7 @@ def main() -> int:
     mode.add_argument("--refresh-actions", action="store_true",
                       help="re-read every corporate action in the file's span from R2")
     ap.add_argument("--ultra-nano", action="store_true",
-                    help="--backfill: the Ultra Nano band's buyable stocks too (ultra_nano_symbols)")
+                    help="--backfill: the Ultra Nano band's stocks too (ultra_nano_symbols)")
     ap.add_argument("--cache", default="data_cache/nse_bundles")
     ap.add_argument("--since", default="2024-09-30")
     ap.add_argument("--until", default=None)

@@ -159,6 +159,12 @@ SCREENER_WEEKLY_NSE_FILL: Final[bool] = (
 RANKING_TAKES_OUT_PAYOUTS: Final[bool] = (
     os.getenv("UMIYA_RANKING_PAYOUTS", "1").strip().lower() not in ("0", "false", "off", "no")
 )
+# A demerger valued in the ranking as in the Backtest: the ex-date's fall, and the days then locked at the
+# limit, are what left (S331, price_source.value_demergers; owner, 27 Dec 2026: "Should the live ranking value
+# demergers the way the Backtest does? ... Yes"). UMIYA_RANKING_DEMERGERS=0 is the way back.
+RANKING_DEMERGERS_AS_NSE: Final[bool] = (
+    os.getenv("UMIYA_RANKING_DEMERGERS", "1").strip().lower() not in ("0", "false", "off", "no")
+)
 
 
 INDICES_URLS: Final[dict[str, str]] = {

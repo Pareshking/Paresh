@@ -234,6 +234,7 @@ def action_factors(close: pd.DataFrame, actions: pd.DataFrame
     for r in _parsed(actions).itertuples(index=False):
         out = {"symbol": r.symbol, "date": r.date, "kind": r.kind,
                "bc_factor": r.bc_factor, "session": pd.NaT, "move": np.nan}
+        until, taken = pd.NaT, np.nan                  # a demerger's last session locked at its limit; all it took out
         if r.symbol not in close.columns:
             rows.append({**out, "verdict": "no price"})
             continue
@@ -263,9 +264,10 @@ def action_factors(close: pd.DataFrame, actions: pd.DataFrame
             factors.at[day, r.symbol] *= factor
             for when, lock in locked_moves(s, day) if verdict == "demerger" else ():
                 factors.at[when, r.symbol] *= lock
+                until, taken = when, lock * (factor if np.isnan(taken) else taken)
         elif SMALL_FACTOR <= r.bc_factor < 1:
             small.append((len(rows), r, day, move))
-        rows.append({**out, "session": day, "move": move, "verdict": verdict})
+        rows.append({**out, "session": day, "move": move, "verdict": verdict, "until": until, "taken": taken})
     # A small bonus moves the price less than an ordinary day can (KTKBANK 1:10
     # on 17 Mar 2020, KARURVYSYA 1:10 in 2018, GOLDIAM 1:3 in 2026: the Screener
     # audit, 3 Oct 2026), so the price cannot confirm it. NSE listed it; apply
@@ -342,7 +344,7 @@ def action_factors(close: pd.DataFrame, actions: pd.DataFrame
             rows.append({**out, "bc_factor": 1 - y, "verdict": "no move"})
     for (sym, day), (_i, _amount, factor) in paid.items():
         factors.at[day, sym] *= factor
-    cols = ["symbol", "date", "kind", "bc_factor", "session", "move", "verdict"]
+    cols = ["symbol", "date", "kind", "bc_factor", "session", "move", "verdict", "until", "taken"]
     return factors, pd.DataFrame(rows, columns=cols)
 
 

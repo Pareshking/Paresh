@@ -201,3 +201,39 @@ def test_the_record_and_the_ranking_read_one_price_over_a_large_payout():
     assert (out["X"] == 80.0).all() and report["payouts_taken_out"] == [f"X {days[10].date()}"]
     left, report = npx.blend_screener(nse, store)
     assert left["X"].iloc[0] == 100.0 and report["payouts_taken_out"] == []
+
+
+def _demerger_frames(screener):
+    """TRIVENI, 22-24 Jul 2026, in short: the ex-date's fall, two days locked at the 5% limit, then free trading."""
+    from src.loaders import nse_prices as npx
+
+    raw = frame([400, 400, 300, 285, 270.75, 275, 280])
+    nse, report = npx.adjusted_close(raw, acts(raw, (2, "Demerger")), ["AAA"])
+    nse.attrs["demergers"] = report["demergers"]
+    return frame(screener), nse
+
+
+def test_a_demerger_is_valued_as_the_backtest_values_it():
+    """Owner, 27 Dec 2026: "Should the live ranking value demergers the way the Backtest does? ... Yes"."""
+    from src.core import config
+    from src.loaders import nse_prices as npx
+    from src.loaders.price_source import value_demergers
+
+    assert config.RANKING_DEMERGERS_AS_NSE is True
+    # Screener's own estimate: 290 a share before, so the locked days read as a fall of 6.6%
+    scr, nse = _demerger_frames([288, 290, 300, 285, 270.75, 275, 280])
+    out, report = value_demergers(scr, nse)
+    r = out["AAA"].pct_change()
+    assert report["applied"] == ["AAA 2026-01-07"] and r.iloc[2:5].abs().max() < 1e-6
+    assert r.iloc[1] == pytest.approx(290 / 288 - 1) and r.iloc[5] == pytest.approx(275 / 270.75 - 1)      # other days: Screener's
+    assert out["AAA"].iloc[4:].tolist() == [270.75, 275, 280] and scr["AAA"].iloc[1] == 290
+    again, report = value_demergers(out, nse)
+    assert again is out and report["already out"]
+    raw, nse = _demerger_frames([400, 400, 300, 285, 270.75, 275, 280])                                    # not adjusted yet
+    assert value_demergers(raw, nse)[0]["AAA"].iloc[1] == pytest.approx(270.75)
+    odd, nse = _demerger_frames([900, 900, 300, 285, 270.75, 275, 280])                                    # another fault: left, named
+    same, report = value_demergers(odd, nse)
+    assert same is odd and report["unclear"]
+    store = pd.concat({("AAA", "Close"): scr["AAA"]}, axis=1)
+    blended, report = npx.blend_screener(nse, store, demergers=nse.attrs["demergers"])                     # the record reads the same price
+    assert blended["AAA"].to_numpy() == pytest.approx(out["AAA"].to_numpy(), rel=1e-6) and report["demergers_valued"]

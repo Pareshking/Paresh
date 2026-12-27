@@ -12,8 +12,8 @@ def _band(tmp_path):
     return path
 
 
-def test_only_the_buyable_stocks_of_the_band_are_read(tmp_path):
-    assert sync.ultra_nano_symbols(_band(tmp_path)) == {"EXPLEOSOL"}
+def test_the_whole_band_is_read(tmp_path):
+    assert sync.ultra_nano_symbols(_band(tmp_path)) == {"EXPLEOSOL", "SMALLONE", "FADING"}
     assert sync.ultra_nano_symbols(tmp_path / "absent.csv") == set()
 
 
