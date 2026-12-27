@@ -7,7 +7,7 @@ price history is not used and not changed: it is divided by later splits.
 |---|---|
 | `counts.csv` | One row per change: ticker (today's), `from`, `shares`, `not_before` (the last day the old count was still seen), `source` |
 | `company_documents.csv` | Counts read by eye from SEBI offer documents and annual reports, each with its link where there is one |
-| `old_tickers.csv` | 49 old tickers `src/loaders/nse_identity.py` does not link to today's, read by `readings.py`: look a company up under `today` |
+| `old_tickers.csv` | 67 old tickers `src/loaders/nse_identity.py` does not link to today's, read by `readings.py`: look a company up under `today` |
 | `promoters.csv` | The promoters' share of each company, by filing at NSE, from December 2015: a row when it changed |
 | `market_cap.py` | `shares_on` and `market_caps`: the count on a day, empty where it is not known |
 | `fetch.py`, `readings.py`, `build.py` | Download, read, build. `build.py` states each source and rule |
@@ -19,8 +19,8 @@ company filings come first, then SEBI documents, then two yearly tables, then an
 
 **Against NSE's stated total.** NSE's yearly reviews give the value of the whole market at each month end. The
 sum of ours is below it in all 63 months compared (April 2001 to March 2004, April 2006 to June 2008), as it must
-be while companies are missing: about 82% of it in 2001 and 2002, 97%
-in 2003 and 2004, 89% to 93% in 2006 and 2007 and 96% in 2008 (highest month: 99.1%, March 2004).
+be while companies outside the index are missing: about 83% of it in 2001 and 2002, 97% to 98%
+in 2003 and 2004, 89% to 94% in 2006 and 2007 and 96% in 2008 (highest month: 99.9%, March 2004).
 
 **One source against another, the second left out of the count.**
 
@@ -52,26 +52,34 @@ carried the new count).
 
 ## How much is covered
 
-Members of the Nifty 500 with a price that month end, and how many have a count (and one whose date is sure):
+Members of the Nifty 500 (always 500), how many traded on NSE on the month's last session, and how many of those have a
+count (and one whose date is sure):
 
-| Month end | Members | Count | Sure |
-|---|---|---|---|
-| Dec 1998 | 469 | 393 | 371 |
-| Dec 2000 | 465 | 407 | 383 |
-| Dec 2002 | 483 | 465 | 442 |
-| Dec 2004 | 468 | 454 | 428 |
-| Dec 2006 | 470 | 455 | 421 |
-| Dec 2008 | 470 | 464 | 457 |
+| Month end | Members | Traded | Count | Sure |
+|---|---|---|---|---|
+| Dec 1998 | 500 | 476 | 476 | 474 |
+| Dec 2000 | 500 | 472 | 472 | 445 |
+| Dec 2002 | 500 | 499 | 499 | 475 |
+| Dec 2004 | 500 | 500 | 500 | 469 |
+| Dec 2006 | 500 | 500 | 500 | 463 |
+| Dec 2008 | 500 | 498 | 498 | 488 |
 
-20 companies have no count at all; the last left the index in March 2005. A backtest that filters on market cap before 2008 leaves out members only because their count is missing, and those are
-mostly companies that later merged or were delisted: a survivorship bias. Use it from 2008, or fill the gaps first.
+August 1998 to December 2009: 67,227 of the 67,232 company-months with a price have a count, and in 63,552 (94.5%) the date
+is sure too. The five without: Good Value Marketing, August to November 1998 (its count is known from March 2002: 20,996,419)
+and AgrEvo India, January and February 2000 (known from 10 March 2000). (An earlier table here counted a company
+that left the index and came back only once, so it showed 463 to 483 members.)
 
 From 2010 to December 2026 every member of the Nifty 500 and the Total Market has a count in every month it has a
-price (117,798 company-months). In 1,075 of them (0.9%) the date of a large change is not known and `market_cap.py`
+price (117,825 company-months). In 1,079 of them (0.9%) the date of a large change is not known and `market_cap.py`
 leaves the cap empty; most are state banks that sold shares to the government more than once in a year.
 
-BSE keeps annual reports of 2010 to 2015 at `bseindia.com/bseplus/AnnualReport/CODE/CODEmmyy.pdf`, delisted companies
-included. They give the year-end count and often the day of an allotment (`dated_report`). None was found before 2010.
+**BSE keeps the annual reports of companies that are gone**, many from 1997 on. `AnnualReport_New/w?scripcode=` at
+`api.bseindia.com/BseIndiaAPI/api/` lists each one's files, and `ListofScripData/w?status=Delisted` the codes. BSE answers only
+a request with its own page's Origin, Referer and `Sec-Fetch-Site` headers (the owner's NSE-BSE-Insider-Tracker collector showed
+this; "BSE refuses us" was an incomplete header set). They closed most of the last 40 companies without a count, read by eye on
+27 December. They also caught two of our own errors: 32,051,460 shares held for Bosch Chassis were its parent's (Bosch Ltd), and
+37,311,048 for Lupin Laboratories were the shares paid out in its merger, not its own 31,092,540. Two counts worked out from merger
+terms before the reports were found were 14 shares and 1 share off (Burroughs Wellcome, Parke-Davis).
 
 ## Not checked, not held
 
