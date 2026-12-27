@@ -455,3 +455,27 @@ The row as it stood on 25 Dec 2026:
 | # | What | How we know it is done | Status |
 |---|---|---|---|
 | S330 | The 750's list follows NSE's notices, as the Nifty 1000's does (rehearsal r8, 25 Dec 2026). NSE changes its Total Market file between the afternoon before the effective day and about 04:00 IST on it; our 22:35 run on a signal night falls inside. If the change comes after it, that night's Actions and the record can differ by one trade, as the book is ranked on the next month's list | Before the 28 Jan signal: a notices ledger for the Total Market, its sum rule told of due notices, and a rehearsal case where the file changes after the signal night | [ ] Not before launch: on 24 Dec's closes HEGAM (81st) is the only leaver that counts, but the list change also re-scores every name (r9), so a holding 88th to 92nd can differ; the lowest is 58th. 31 Dec 08:00 IST: compared by hand. A change first recorded on the 31 Dec or 1 Jan night is dated by 1 Jan and moves the book too (r8); the 31 Dec night task compares |
+
+## S264 (27 Dec)
+
+**Moved from TODO, 27 Dec 2026 (the full row):**
+
+| # | What | How we know it is done | Status |
+|---|---|---|---|
+| S264 | Line-by-line code audit (2 Dec 2026; 614 findings: 5 P0, 62 P1, 546 P2; report `docs/archive/CODE_AUDIT_2026-12-02.md`) and its fixes. Owner, 2 Dec: fetchers send a browser User-Agent and Referer ("We must use all the tricks including disguise, User Agents etc"). 52W is the last 365 days, rolling (owner, 4 Dec: "52 week high is rolling week never a calendar or financial year") | `tests/test_s264_live_faults.py` passes; the next scheduled nse_reference_sync, fii_dii, nse_indices, r2_retention and r2_inventory runs are green; the Nano ranking shows SHUKRAPHAR's cap; each P1 package of the report's §6 has a row or is closed | [~] 14 Dec, `docs/archive/S264/ALL_FINDINGS.tsv` (622): 537 fixed, 70 closed, 12 already fixed, 2 not a fault, 1 duplicate. C02-026 (24 Dec): a changed or new row inside the frozen index history is refused, the run fails after its commit. C11-007 closed: the owner keeps the collector ("keep it", 24 Dec). Left: six in part (in the TSV); the 1 Jan R2 recovery audit (A3). 24 Dec: the nightly runs named left are green (51293971664, 51451134804, 51424517509, 51512205787); `r2_inventory` is now `r2_archive_inventory`. [notes](archive/TODO_NOTES_2026-12.md#s264) |
+
+## S339
+
+**The plan, 27 Dec 2026.** Owner: "We should have cached Backtest in R2 and keep one copy. Remove old copy weekly"; then, to the two-copy plan below, "With your
+recommendation".
+
+- The weekly `backtest_reference` job also writes every universe's default run for each start year from 1998 to one R2 key.
+- The Backtest page reads it when the visitor's settings match exactly, and computes live otherwise.
+- This week's copy and last week's are kept. The older goes only after the new one passes its check, so there is no separate retention job. R2 limits: warning at 8 GB.
+- Built after the 5 January freeze read, rehearsed like the rest, merged by mid-January.
+
+To settle while building:
+
+- **A stored run ends at last week's data.** A live run ends at the last session. The page must say to which date a stored result goes, or the two will look like a disagreement.
+- **The match must cover more than the visitor's settings:** the rule fingerprint, the engine's version and the price files it was run on. A stored run from before a rule or price change is not shown.
+- **What it does not solve:** any changed setting still runs live and still takes the gate.
