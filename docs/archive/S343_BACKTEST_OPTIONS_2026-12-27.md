@@ -10,11 +10,17 @@ list of what they asked for from 20 to 27 Dec, read from the session records and
 | After-tax return, end value and deepest fall for any settings, index and start | With the engine. Replaces November's "no after-tax figure for custom runs" | The live rules' figure on the page does not move; a year whose tax rate is not on file says so |
 | The results below (20 to 28, and those offered) | Not started | Each on the page with one or two plain sentences |
 | Page redesign | **On hold until the user says go.** The first preview is a local branch | A new preview with these rows marked done or not, and the user's yes |
-| What was missed | The user's "Almost": what else is not known. Eleven more sessions read: 12 leads, 31 to 42 | The user says which are wanted |
+| What was missed | The user's "Almost": what else is not known. Eleven more sessions read: 12 more items, 31 to 42, saved by the user | Discussed with the rest |
 
 **Rules for building.** Today's settings first, the rest grouped and folded. An option that lost in the tests is still offered, with what the tests found beside it. None of 124 changes
 beat the live rules by more than luck ([S337](S337_MONTE_CARLO_RESULTS_2026-12-26.md)), so changed settings show the odds of luck. Sector labels that are only today's are said to be so on old years.
 Nothing goes live before the 5 January freeze read and the user's yes.
+
+**How the page is made (user, 27 Dec):** "Save 12 extra items and when it comes to design the back test page we must discuss everything first, finalise it and you will test and deliver it". So, in this order:
+1. Discuss all 42 items with the user: what each does, where it sits, its default, what is left out.
+2. The user finalises the list and the layout. No page code and no preview before that.
+3. Build, test every item, show the preview with each item marked done or not.
+4. Live on the user's yes, after the 5 January freeze read.
 
 ## Settings
 
@@ -60,9 +66,9 @@ Nothing goes live before the 5 January freeze read and the user's yes.
 
 Included unless the user says no: interest on idle cash; money invested over time; best and worst point during a trade; profit from the few best trades; results by rank group; trading cost that depends on how much the stock trades.
 
-## Asked for in another project of the owner's: wanted here too? (27 Dec, the user to say)
+## Twelve more items, saved by the user on 27 Dec (first asked for in another project of the owner's)
 
-Found in eleven other sessions. Leads, not yet requests for this page; nothing here is built until the user says so. New against the list above:
+Found in eleven other sessions. On the list to discuss with the 30 above. New against the list above:
 
 | # | What | Note |
 |---|---|---|
