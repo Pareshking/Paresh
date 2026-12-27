@@ -65,9 +65,10 @@ count (and one not blanked by an undated change of over a fifth):
 | Dec 2006 | 500 | 500 | 500 | 500 |
 | Dec 2008 | 500 | 500 | 500 | 500 |
 
-August 1998 to December 2009, measured on 27 December with BSE's days in: of 67,683 company-months with a price, 8 have no proven count and in 383 (0.6%)
-a change of over a fifth is not dated (56 and 2,018 before F96; 21 and 1,707 before BSE's listing notices were read). Without: Good Value and Amrut 3 each,
-20th Century Finance 2; what was tried is in F96. In 10,253 (15%) some change, mostly under 5%, has no day.
+August 1998 to December 2009, measured on 27 December with BSE's days in: of 67,683 company-months with a price, 8 have no proven count and in 116 (0.2%)
+a change of over a fifth is not dated (56 and 2,018 before F96; 21 and 1,707 before BSE's listing notices were read; 8 and 383 before
+the annual reports were read page by page). Without: Good Value and Amrut 3 each,
+20th Century Finance 2; what was tried is in F96. In 9,773 (14%) some change, mostly under 5%, has no day.
 
 From 2010 to December 2026 every member of the Nifty 500 and the Total Market has a count in every month it has a
 price (117,825 company-months). In about 1,085 of them (0.9%) the date of a large change is not known and `market_cap.py`
@@ -87,6 +88,12 @@ shares could have come before it (Gammon India: issued November and December 200
 worked out on the old count. `not_before` is now the last count really read. It made about 770 company-months before 2010 unsure
 again, since mostly dated from the notices, and two companies after 2010 (Godrej Properties, SREI Infrastructure; 11 months).
 Those are members of the Nifty 500. Over every company held, 138 month-ends after 2010 became unsure, in some 30 companies (Kritika 52).
+
+**A split must not multiply an old count** (27 December). Reliance Power stood at 80,000 shares after its bonus of 2008 (2,396,800,000), JSW
+Steel at 56 million after its scheme of 2005 (129 million), GVK Power at 236 million (1,406 million): the split had been worked out on the
+last yearly figure, with the issues in between left out. Every split before 2010 whose next count differs by over a fifth was read: 81, of which 19 started
+wrong and are fixed. A notice's last distinctive number is a total only after cancelled, forfeited, reserved and part-paid shares are taken off. About 30 days
+are worked out from a weighted average, an EPS or a pro-rata dividend; their note says so.
 
 **BSE keeps the annual reports of companies that are gone**, many from 1997 on. `AnnualReport_New/w?scripcode=` at
 `api.bseindia.com/BseIndiaAPI/api/` lists each one's files, and `ListofScripData/w?status=Delisted` the codes. BSE answers only
