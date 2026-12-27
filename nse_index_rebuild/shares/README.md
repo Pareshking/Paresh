@@ -58,17 +58,15 @@ count (and one whose date is sure):
 
 | Month end | Members | Traded | Count | Sure |
 |---|---|---|---|---|
-| Dec 1998 | 500 | 487 | 483 | 453 |
-| Dec 2000 | 500 | 482 | 482 | 462 |
-| Dec 2002 | 500 | 500 | 500 | 486 |
-| Dec 2004 | 500 | 500 | 500 | 489 |
-| Dec 2006 | 500 | 500 | 498 | 485 |
+| Dec 1998 | 500 | 487 | 485 | 460 |
+| Dec 2000 | 500 | 482 | 482 | 464 |
+| Dec 2002 | 500 | 500 | 500 | 489 |
+| Dec 2004 | 500 | 500 | 500 | 491 |
+| Dec 2006 | 500 | 500 | 500 | 490 |
 | Dec 2008 | 500 | 500 | 500 | 497 |
 
-August 1998 to December 2009, measured on 27 December with BSE's days in: of 67,683 company-months with a price, 56 have no proven count and in 2,018 (3.0%)
-a change of over a fifth is not dated. Without: Modi Xerox 10, RCOM and RNRL 9 each (2006), Industrial Oxygen 7, Oswal Chemicals 7, 20th Century Finance 5,
-Good Value and Amrut 3 each, NIIT 2, Aventis 1. RCOM and RNRL first traded in March 2006, so `market_cap.py` gives them the count that follows. Earlier tables here called 51 of the 56
-certain: the first day of the price table was taken for a listing.
+August 1998 to December 2009, measured on 27 December with BSE's days in: of 67,683 company-months with a price, 21 have no proven count and in 1,707 (2.5%)
+a change of over a fifth is not dated (56 and 2,018 before F96). Without: Modi Xerox 10, 20th Century Finance 5, Good Value and Amrut 3 each; what was tried is in F96.
 
 From 2010 to December 2026 every member of the Nifty 500 and the Total Market has a count in every month it has a
 price (117,825 company-months). In 1,079 of them (0.9%) the date of a large change is not known and `market_cap.py`
@@ -86,5 +84,6 @@ terms before the reports were found were 14 shares and 1 share off (Burroughs We
 
 - Shares with differential voting rights and partly paid shares are not added to the ordinary count.
 - The yearly tables of companies outside the Nifty 500 before 2010 were checked by the totals only.
-- Deccan Chronicle 2007 and Sirpur Paper 2006 are wrong and could not be put right (S331_AUDITS_2026-12-27.md).
+- Three annual capitals of the yearly table include shares not yet issued or not fully paid (Deccan Chronicle 2006, Sirpur Paper 2006, Jaiprakash 2006; F96). Others may.
+- The changes over a fifth still without a day: 188, the largest ICICI Bank 2002 and 2005, Zee 2000, Bank of Baroda 2006, Sun TV 2008 and Oriental Bank 2005.
 - Free float is held only as the promoters' share (from December 2015); locked-in shares are not taken out.

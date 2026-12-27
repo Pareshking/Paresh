@@ -150,7 +150,8 @@ def test_the_dated_changes_are_in_the_committed_counts():
     assert put.document.notna().all()
     held = c.reindex(pd.MultiIndex.from_frame(put[["ticker", "from"]]))
     assert (held.isna() | (held.to_numpy() == put.shares.to_numpy())).all() and held.isna().sum() <= 5
-    assert c["PEL", "2004-12-27"] == 190016005 and c["CHOLAFIN", "2004-03-31"] == 25299033
+    assert c["PEL", "2004-12-27"] == 190016005 and c["CHOLAFIN", "2003-05-14"] == 25299033
+    assert c["DCHL", "2007-03-13"] == 236943665 and ("DCHL", "2006-03-31") not in c.index     # F96: the yearly table was wrong
 
 
 def test_a_share_already_trading_when_the_table_starts_is_not_a_new_listing():
