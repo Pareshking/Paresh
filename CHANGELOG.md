@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-27
+- Every price since 2010 was checked against BSE's. Four demergers of 2016 to 2018 (Aditya Birla Nuvo, Strides, SeQuent, Future Retail) are now valued more accurately. No backtest result changes (S331).
 - **The ranking and the record value a demerger as the Backtest does.** What left with the new company is the fall on the ex-date and on the days the share then sits locked at its limit. Triveni Engineering, July 2026, no longer shows a 12.5% fall its holders did not have. No month-end top 20 from April to December 2026 would have differed and no frozen month moves; the ranking now differs from Screener's own chart for such stocks (S331).
 - **Payouts of a tenth of the price or more leave the Ultra Nano stocks' prices too**, once their NSE closes are on file (Expleo Solutions, Rs 110 on 31 July 2026). Stocks that join the band are added every month (S331).
 - All-time highs now reach back to 1997 (37 of the 750 corrected: Union Bank's is 417.90 of October 2010, not 218.85). The Stock page names splits, bonuses and rights issues up to the latest session. Eleven companies that stopped consolidating show their latest results after the 2 January run (S331).
