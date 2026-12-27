@@ -13,9 +13,9 @@ order:
      with a Cloudflare challenge (403, cf-mitigated: challenge), so it cannot
      be read automatically; a stock neither source knows stays Unclassified.
 
-Targets: the Nano Cap list's Unclassified rows, and any row of
-data/nse_tv_classification.csv whose sector is not a TradingView sector
-(the reconcile fallback once wrote NSE's names there). Writes the
+Targets: the Nano Cap list's Unclassified rows, any Nifty 1000 member
+data/nse_tv_classification.csv has no row for, and any row there whose sector is
+not a TradingView sector (the reconcile fallback once wrote NSE's names there). Writes the
 classification file and the Nano Cap list's Industry column.
 
     python scripts/classify_missing.py            # update the files
@@ -52,7 +52,7 @@ if ROOT not in sys.path:
 from src.core.config import TV_CLASSIFICATION_CHANGES_FILE, TV_CLASSIFICATION_FILE  # noqa: E402
 from src.core.membership_history import india_today  # noqa: E402
 from src.engine.extra_universe import UNCLASSIFIED  # noqa: E402
-from src.loaders.extra_universe_loader import LIST_PATH  # noqa: E402
+from src.loaders.extra_universe_loader import LIST_PATH, nifty_1000_members  # noqa: E402
 from src.loaders.tv_loader import record_changes  # noqa: E402
 
 from src.core.http_headers import GENERIC as UA  # noqa: E402
@@ -170,10 +170,13 @@ def from_screener(symbols: list[str], get=requests.get, pause=1.0) -> dict[str, 
     return out
 
 
-def targets(classification: pd.DataFrame, nano: pd.DataFrame) -> list[str]:
+def targets(classification: pd.DataFrame, nano: pd.DataFrame, nifty_1000: set[str] = frozenset()) -> list[str]:
     unclassified = nano.loc[nano["Industry"].eq(UNCLASSIFIED), "Symbol"].tolist()
     foreign = classification.loc[~classification["TV_Sector"].isin(TV_SECTORS), "Symbol"].tolist()
-    return sorted(set(unclassified) | set(foreign))
+    # NSE's Nifty 1000 names some stocks neither the 750 nor the > Rs 2,000 Cr list holds, so nothing added a blank row
+    # for them and they were never asked about (F94).
+    absent = set(nifty_1000) - set(classification["Symbol"])
+    return sorted(set(unclassified) | set(foreign) | absent)
 
 
 def apply_to_nano(cls: pd.DataFrame) -> int:
@@ -214,7 +217,7 @@ def main() -> int:
             print(f"Nano Cap list: {nano_changed} Industry labels updated")
         return 0
     nano = pd.read_csv(LIST_PATH) if os.path.exists(LIST_PATH) else pd.DataFrame(columns=["Symbol", "Industry"])
-    todo = targets(cls, nano)
+    todo = targets(cls, nano, set(nifty_1000_members()["Symbol"]))
     print(f"To classify: {len(todo)}")
     found = from_tradingview(todo)
     rest = [s for s in todo if s not in found]
