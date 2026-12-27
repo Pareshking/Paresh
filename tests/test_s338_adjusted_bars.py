@@ -66,6 +66,16 @@ def test_a_split_multiplies_volume_and_a_demerger_does_not():
     assert d["share_factor"].eq(1).all() and d["raw_close"].iloc[0] == 200 and d["open"].iloc[0] == pytest.approx(200 * .99 * 120 / 204)
 
 
+def test_the_rupees_traded_are_never_adjusted_and_the_mirrors_days_are_put_right():
+    """R2's mirror rows of 2010-2018 carry the value x 1e5, whole days at a time (src/loaders/nse_value.py)."""
+    rows = [_bars("SPLT", [500, 505, 510, 102, 103]), _bars("OTHR", [50, 51, 52, 53, 54])]
+    want = {r["symbol"].iloc[0]: r["value"].tolist() for r in rows}
+    for r in rows:
+        r.loc[1:2, "value"] *= 1e5
+    out, _ = _run(rows, [_action("SPLT", DAYS[3], "split", "Fv Split Rs.10 To Rs.2", 0.2)])
+    assert {t: out.loc[t]["value"].tolist() for t in want} == want
+
+
 def test_a_bonus_and_a_large_dividend_of_one_day_are_told_apart():
     out, _ = _run([_bars("BOTH", [400, 400, 400, 150, 151])],
                   [_action("BOTH", DAYS[3], "bonus", "Bonus 1:1", 0.5), _action("BOTH", DAYS[3], "dividend", "Dividend Rs 100 Per Share")])
@@ -112,10 +122,10 @@ def test_the_row_the_close_came_from_is_used_and_a_zero_is_blank():
 def test_a_day_filled_from_bse_carries_bses_own_bar_and_its_flag():
     nse = _bars("GAPP", [100, 101, 102, 21, 22]).drop(index=[1])
     cells = pd.DataFrame({"symbol": ["GAPP"], "date": [DAYS[1].date()], "bse_code": [500001], "bse_close": [101.5]})
-    bse = pd.DataFrame({"date": [DAYS[1], DAYS[1]], "code": [500001, 500002], "open": [100.5, 1], "high": [103.0, 1], "low": [99.0, 1], "shares": [50, 1]})
+    bse = pd.DataFrame({"date": [DAYS[1], DAYS[1]], "code": [500001, 500002], "open": [100.5, 1], "high": [103.0, 1], "low": [99.0, 1], "shares": [50, 1], "value": [5060.0, 1]})
     out, _ = _run([nse], [_action("GAPP", DAYS[3], "split", "Fv Split Rs.10 To Rs.2", 0.2)], cells=cells, bse=bse)
     d = out.loc[("GAPP", DAYS[1])]
-    assert d["exchange"] == "BSE" and d["high"] == pytest.approx(103 * .2) and d["volume"] == 250 and d["raw_close"] == 101.5
+    assert d["exchange"] == "BSE" and d["high"] == pytest.approx(103 * .2) and d["volume"] == 250 and d["raw_close"] == 101.5 and d["value"] == 5060
     assert (out["exchange"] == "NSE").sum() == 4
 
 
@@ -173,7 +183,7 @@ def test_the_two_eras_join_as_the_backtest_joins_their_closes():
 
     def table(ticker, days, price, share, exchange="NSE"):
         c = np.linspace(100, 110, len(days))
-        return pd.DataFrame({"ticker": ticker, "date": days, "open": c, "high": c + 1, "low": c - 1, "close": c * price, "volume": 1000 / share,
+        return pd.DataFrame({"ticker": ticker, "date": days, "open": c, "high": c + 1, "low": c - 1, "close": c * price, "volume": 1000 / share, "value": c * 1000,
                              "raw_close": c, "price_factor": price, "share_factor": share, "series": "EQ", "exchange": exchange}).assign(
             open=lambda d: d["open"] * price, high=lambda d: d["high"] * price, low=lambda d: d["low"] * price).astype(
             dict.fromkeys(["open", "high", "low", "close", "volume", "raw_close"], "float32"))
@@ -193,7 +203,7 @@ def test_the_two_eras_join_as_the_backtest_joins_their_closes():
 def _file(folder, opens=1.0, sessions=300, name=no.OHLCV_FILE, swap=False):
     folder.mkdir(exist_ok=True)
     d = pd.bdate_range("2015-01-01", periods=sessions)
-    f = pd.DataFrame({"ticker": pd.Categorical(["AAAA"] * sessions), "date": d, "open": 1.0, "high": 2.0, "low": 1.0, "close": 1.5, "volume": 1.0,
+    f = pd.DataFrame({"ticker": pd.Categorical(["AAAA"] * sessions), "date": d, "open": 1.0, "high": 2.0, "low": 1.0, "close": 1.5, "volume": 1.0, "value": 1.5,
                       "raw_close": 1.5, "price_factor": 1.0, "share_factor": 1.0, "series": pd.Categorical(["EQ"] * sessions),
                       "exchange": pd.Categorical(["NSE"] * sessions)})
     f.loc[f.index[:int(sessions * (1 - opens))], "open"] = np.nan
