@@ -8,7 +8,7 @@ ABIRLANUVO,2006-04-24,74907677,2006-04-23,bse_announcement,"BSE announcement of 
 ABIRLANUVO,2006-07-17,83491156,2006-07-16,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2006/ADITYA_BIRLA_NUVO_LTD-500303-MARCH-2006.PDF,"+ 8,583,479 to the holders of Birla Global Finance, record date 17 July 2006"
 ABIRLANUVO,2007-02-13,93291357,2007-02-12,bse_announcement,"BSE announcement of 2007-02-13, scrip 500303","+ 9,800,201"
 ABIRLANUVO,2007-03-31,93305187,2006-03-31,drop,,the change is dated above
-ACC,1999-05-31,171270718,1999-03-31,nse_review,"NSE market reviews; yearly table, March 1999","the yearly table still has the old count, 13,662,803 before the split, at 31 March 1999"
+ACC,1999-05-31,171270718,1999-05-25,nse_review,"NSE market reviews ; yearly table, March 1999","rights 1 for 4, ex-date 26 May 1999: the change cannot be earlier; in the NSE review of 31 May 1999, allotment day not found"
 ACCELYA,2005-05-23,11716705,2005-03-31,bse_announcement,BSE notice 20050523-11,"+ 33,155; running total in the notice, which gives the day of listing but no allotment day"
 ACCELYA,2005-06-03,11716901,2005-05-23,bse_announcement,BSE notice 20050603-16,"+ 196; running total in the notice, which gives the day of listing but no allotment day"
 ACCELYA,2005-08-12,12452923,2005-06-03,bse_announcement,BSE notice 20060213-22 to 20050812-19,"+ 736,022 in 2 lots; running total in the notice; the day is that of the next dated count"
@@ -234,6 +234,7 @@ APOLLOTYRE,2007-03-31,46402477,2006-03-31,drop,,the change is dated above
 APOLLOTYRE,2008-01-22,476024770,2007-03-31,bse_announcement,BSE notice 20080122-22,"+ 12,000,000; running total in the notice, which gives the day of listing but no allotment day"
 APOLLOTYRE,2008-01-31,476024770,2007-08-17,drop,,the change is dated above from the BSE notices
 APOLLOTYRE,2008-05-31,504024770,2008-04-30,bse_announcement,BSE notice 20080626-15,"+ 15,580,000; running total in the notice; the day is that of the next dated count"
+APPLECREDT,2002-03-31,19416667,2001-06-23,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2002/APPLE_CREDIT_CORPN_LTD-511339-MARCH-2002.PDF,"+ 5,916,667 after the meeting of 23 June 2001 (p. 5, 7); NSE last traded the share on 12 June 2001"
 APRAYON,1997-03-31,26904349,1997-03-31,annual_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/1998/APR_LTD-503749-MARCH-1998.PDF,"previous year; 6,000,000 more by 30 September 1998, day not given"
 APRAYON,1998-09-30,32904349,1998-09-30,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/1999/APR_LTD-503749-MARCH-1999.PDF,"balance sheet of 30 June 1999, column ""30th Sept 1998"" (also ""1998-09-30"" previous year); last seen reading of the count before August 1998 not held"
 APRAYON,1999-03-31,32904349,1999-03-31,drop,,the change is dated above
@@ -360,6 +361,7 @@ BAJAJHIND,2006-04-01,141359754,2006-03-31,bse_announcement,BSE notice 20060425-1
 BAJAJHIND,2006-05-15,141407111,2006-05-14,bse_announcement,BSE notice 20060613-12,"+ 47,357; allotment day and running total in the notice"
 BAJAJHIND,2009-07-03,176857111,2009-07-02,bse_announcement,"BSE announcement of 2009-07-03, scrip 500032",stated
 BAJAJHIND,2010-01-05,176857111,2008-09-30,drop,,the change is dated above
+BAJFINANCE,1998-03-31,16490200,1997-03-31,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/1998/BAJAJ_FINANCE_LTD-500034-MARCH-1998.PDF,"1,000 shares forfeited in the year (p. 8, 16)"
 BAJFINANCE,2006-01-18,20993460,2006-01-17,offer_document,https://www.bseindia.com/corporates/download/4993/QIP%20Open/BajajfinancePPD2026.pdf_20261111191902.pdf,"+ 4,503,260; running total in the capital history, which leaves out 1,000 shares forfeited in 1998"
 BAJFINANCE,2006-03-31,20994460,2005-03-31,drop,,the change is dated above
 BAJFINANCE,2007-02-09,33589536,2007-02-08,offer_document,https://www.bseindia.com/corporates/download/4993/QIP%20Open/BajajfinancePPD2026.pdf_20261111191902.pdf,"+ 12,596,076 (rights); running total in the capital history, which leaves out 1,000 shares forfeited in 1998"
@@ -375,10 +377,12 @@ BALAJIDIST,2002-03-30,49017560,2002-03-29,dated_report,https://www.bseindia.com/
 BALAJIDIST,2002-03-31,49017560,2001-03-31,drop,,the change is dated above
 BALAJITELE,2005-01-10,65210443,2005-01-09,bse_announcement,"BSE announcement of 2005-01-10, scrip 532382","51,516,250 + 13,694,193"
 BALAJITELE,2005-03-31,65210443,2004-03-31,drop,,the change is dated above
+BALLARPUR,2001-03-31,71588918,2000-03-31,drop,,the year ends in June; the change is dated above
+BALLARPUR,2001-06-30,71588918,2000-06-30,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2001/BALLARPUR_INDS_LTD-500102-MARCH-2001.PDF,"+ 11,887,469 in the year to June 2001 (p. 42, 64), day not given"
 BALLARPUR,2002-07-16,128576290,2002-07-15,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2003/BALLARPUR_INDS_LTD-500102-MARCH-2003.PDF,"+ 56,987,372 (rights)"
 BALLARPUR,2003-03-31,141225508,2001-03-31,drop,,the change is dated above
-BALLARPUR,2003-06-30,141225508,2002-07-16,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2003/BALLARPUR_INDS_LTD-500102-MARCH-2003.PDF,"+ 12,649,218 to the holders of BILT Graphic Papers, in the year to June 2003, day not given"
-BALLARPUR,2003-12-09,162382238,2003-03-31,bse_announcement,BSE notice 20031209-3,"+ 21,160,820; running total in the notice, which gives the day of listing but no allotment day"
+BALLARPUR,2003-06-25,141225508,2003-06-24,bse_announcement,BSE notice 20030729-2,"+ 12,649,218 to the holders of BILT Graphic Papers, allotted on 25 June 2003"
+BALLARPUR,2003-12-09,162382238,2003-06-25,bse_announcement,BSE notice 20031209-3,"+ 21,160,820; running total in the notice, which gives the day of listing but no allotment day"
 BALLARPUR,2004-03-05,162475013,2003-12-09,bse_announcement,BSE notice 20040305-15,"+ 92,775; running total in the notice, which gives the day of listing but no allotment day"
 BALLARPUR,2004-03-31,162429154,2003-03-31,drop,,the change is dated above from the BSE notices
 BALRAMCHIN,2004-10-16,21247200,2004-10-15,bse_announcement,"BSE notice 20041026-10, scrip 500038","+ 2,274,885 (rights); running total in the notice"
@@ -395,7 +399,8 @@ BANARISUG,2007-11-16,11439700,2007-11-15,bse_announcement,BSE announcement of 20
 BANARISUG,2008-03-31,11439700,2007-03-31,drop,,the change is dated above
 BANKBARODA,2006-02-02,364265500,2006-02-01,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2006/BANK_OF_BARODA-532134-MARCH-2006.PDF,"+ 71,000,000 allotted (public issue)"
 BANKBARODA,2006-03-31,364265500,2005-03-31,drop,,the change is dated above
-BANKINDIA,2002-03-31,488580000,2002-02-28,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2002/BANK_OF_INDIA-532149-MARCH-2002.PDF,"150,420,000 returned to the government in March 2002"
+BANKINDIA,2002-03-30,488580000,2002-03-29,bse_announcement,"BSE announcement of 2002-04-01, scrip 532149","150,420,000 returned to the government on 30 March 2002"
+BANKINDIA,2002-03-31,488580000,2002-02-28,drop,,the change is dated above
 BASF,2001-09-25,28189466,2001-09-24,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2002/BASF_INDIA_LTD-500042-MARCH-2002.PDF,"+ 4,035,948 to the holders of Cyanamid Agro; record date 31 August 2001"
 BASF,2002-03-31,28189466,2000-03-31,drop,,the change is dated above
 BATAINDIA,2005-07-16,64263770,2005-07-15,bse_announcement,"BSE notice 20050720-29, scrip 500043","+ 12,841,673 (rights); running total in the notice"
@@ -405,6 +410,8 @@ BAYERCROP,2003-12-01,39498747,2003-11-30,dated_report,https://www.bseindia.com/H
 BAYERCROP,2003-12-31,39498747,2002-12-31,drop,,the change is dated above
 BBL,2005-09-09,5651560,2005-09-09,split_or_bonus,pre2010/actions.csv,
 BBL,2006-11-21,5651560,2006-11-21,drop,,the change is dated above
+BBOX,1998-04-04,14235427,1998-04-03,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/1998/AGC_NETWORKS_LTD-500463-MARCH-1998.PDF,"+ 3,630,035 to Lucent, allotted on 4 April 1998 (p. 13)"
+BBOX,1999-03-31,14235427,1998-03-31,drop,,the change is dated above
 BEPL,2004-02-16,165905640,2004-02-16,split_or_bonus,pre2010/actions.csv,
 BEPL,2004-03-31,165905640,2003-03-31,drop,,the change is dated above
 BERGEPAINT,1998-03-31,11723666,1997-03-31,annual_report,"Berger Paints annual report, March 1998",partly paid rights shares fully paid from May 1997
@@ -489,10 +496,11 @@ CASTEXTECH,2007-11-03,104556938,2007-11-02,bse_announcement,BSE notice 20071129-
 CASTEXTECH,2008-03-18,111610836,2007-11-03,bse_announcement,BSE notice 20080318-18,"+ 5,500,000; running total in the notice, which gives the day of listing but no allotment day"
 CASTEXTECH,2008-03-31,112159270,2008-03-18,yearly_table,yearly figure held before; BSE notices to 2008-03-18,the rest of the change after the last notice
 CEATFIN,2000-03-31,138675000,1998-03-31,drop,,the change is dated above
-CEATFIN,2000-09-30,138675000,2000-09-29,dated_report,"CEAT Financial Services annual report, September 2000","+ 110,940,000 (rights); the table dated it to March 2000"
+CEATFIN,2000-09-30,138675000,2000-09-29,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2000/CFL_CAPITAL_FINANCIAL_SERVICES_LTD-511272-MARCH-2000.PDF,"+ 110,940,000 (rights), allotted on 30 September 2000 (p. 6, 19)"
 CEATLTD,2008-01-02,34242759,2008-01-01,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2008/CEAT_LTD-500878-MARCH-2008.PDF,"3 shares left for 4 after the investment undertaking went to CHI Investments, record date 2 January 2008"
 CEATLTD,2008-03-31,34242759,2007-03-31,drop,,the change is dated above
-CENTENKA,1999-03-31,30005880,1998-03-31,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/1999/CENTURY_ENKA_LTD-500280-MARCH-1999.PDF,"+ 6,750,000 to the holders of Rajashree Polyfil: still to be issued at 31 March 1998, issued by March 1999; the table had it a year late"
+CENTENKA,1998-05-04,30005880,1998-05-03,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/1998/CENTURY_ENKA_LTD-500280-MARCH-1998.PDF,"+ 6,750,000 to the holders of Rajashree Polyfil, allotted on 4 May 1998 (p. 11)"
+CENTENKA,1999-03-31,30005880,1998-03-31,drop,,the change is dated above
 CENTENKA,2000-03-31,30005880,1999-03-31,drop,,the change is dated above
 CENTENKA,2006-02-02,20050589,2006-02-01,bse_announcement,"BSE announcement of 2006-02-03, scrip 500280","stated, after the buy-back"
 CENTENKA,2006-03-31,20050589,2005-03-31,drop,,the change is dated above
@@ -516,6 +524,10 @@ CHOLAFIN,2004-05-18,37946476,2004-05-17,dated_report,https://www.bseindia.com/HI
 CHOLAFIN,2005-03-31,37946476,2004-03-31,drop,,the change is dated above
 CHOLAFIN,2008-09-10,66406334,2008-09-09,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2010/CHOLAMANDALAM_INVST_&_FINANCE_CO_LTD-511243-MARCH-2010.PDF,"+ 14,229,929 (warrants)"
 CHOLAFIN,2009-03-31,66406334,2008-03-31,drop,,the change is dated above
+CHOLAHLDNG,2003-01-29,18472690,2003-01-27,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2003/TUBE_INVST_OF_INDIA_LTD-540762-MARCH-2003.PDF,"6,150,386 bought back by tender at Rs 100 (p. 32, 58); day (give or take one) worked out from the weighted average, not printed (p. 73): 62 days"
+CHOLAHLDNG,2003-03-31,18472690,2002-03-31,drop,,the change is dated above
+CIPL,2002-07-17,144203203,2002-07-16,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2002/CENTRAL_INDIA_POLYESTERS_LTD-500099-MARCH-2002.PDF,"capital halved to 32,346,950 and 111,856,253 issued, both by 31 March 2002 (p. 19, 26); the old share last traded on 12 March, the new one first on 17 July 2002"
+CIPL,2002-12-31,144203203,2001-03-31,drop,,the change is dated above
 CIPLA,2009-09-29,802921357,2009-09-28,bse_announcement,BSE notice 20090930-32,"+ 25,630,000; allotment day and running total in the notice"
 CIPLA,2009-10-31,802921357,2009-09-30,drop,,the change is dated above from the BSE notices
 CLNINDIA,2006-05-02,26660745,2006-05-02,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2006/CLARIANT_CHEMICALS_INDIA_LTD-506390-MARCH-2006.PDF,"""Allotment of Shares on May 2, 2006 pursuant to the Scheme of Amalgamation"""
@@ -578,9 +590,13 @@ DCW,2000-09-05,34513334,2000-09-04,dated_report,https://www.bseindia.com/HIS_ANN
 DCW,2001-03-31,34513334,2000-03-31,drop,,the change is dated above
 DCW,2008-02-08,196154590,2007-03-31,bse_announcement,BSE notice 20080208-18,"+ 23,610,000; running total in the notice, which gives the day of listing but no allotment day"
 DCW,2008-03-31,196154590,2007-03-31,drop,,the change is dated above from the BSE notices
+DEEPAKFERT,2004-01-31,88204943,2004-01-29,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2004/DEEPAK_FERTILISERS_&_PETROCHEMICALS_CORPN_LTD-500645-MARCH-2004.PDF,"15,000,000 partly paid shares fully paid (p. 8, 15, 28); day (give or take one) worked out from the weighted average, not printed: 61 days; listing asked for in BSE notice 20040216-17"
+DEEPAKFERT,2004-03-31,88204943,2003-03-31,drop,,the change is dated above
 DENABANK,2005-02-19,286823200,2005-02-18,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2005/DENA_BANK-532121-MARCH-2005.PDF,"+ 80,000,000 allotted (public issue)"
 DENABANK,2005-03-31,286823200,2005-01-31,drop,,the change is dated above
-DHAMPURSUG,2001-09-23,26321149,2001-09-20,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2002/DHAMPUR_SUGAR_MILLS_LTD-500119-MARCH-2002.PDF,"day (give or take one) worked out from the weighted average, not printed in the report: 190 days of the 10,000,000 new shares"
+DHAMPURSUG,2001-03-31,16321149,2000-09-30,drop,,the year ends in September; the change is dated above
+DHAMPURSUG,2001-04-26,16321149,2001-04-24,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2002/DHAMPUR_SUGAR_MILLS_LTD-500119-MARCH-2002.PDF,"+ 5,076,180; day (give or take one) worked out from the weighted average, not printed (p. 31): 158 days to the year end, 30 September 2001"
+DHAMPURSUG,2002-03-25,26321149,2002-03-23,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2002/DHAMPUR_SUGAR_MILLS_LTD-500119-MARCH-2002.PDF,"+ 10,000,000; day (give or take one) worked out from the weighted average, not printed (p. 31): 190 days to the year end, 30 September 2002; the board met on 25 March 2002 (p. 10)"
 DHAMPURSUG,2002-03-31,26321149,2001-03-31,drop,,the change is dated above
 DHAMPURSUG,2004-01-16,34419316,2004-01-15,bse_announcement,"BSE announcement of 2003-12-24, scrip 500119","allotment of 80,98,663 deferred on 23 December 2003 and done by 16 January 2004"
 DHAMPURSUG,2004-03-31,34419316,2003-09-30,drop,,the change is dated above
@@ -661,6 +677,8 @@ ELECTCAST,2008-11-20,287302291,2008-05-26,bse_announcement,BSE notice 20081120-1
 ELECTCAST,2009-03-31,287302291,2008-03-31,drop,,the change is dated above from the BSE notices
 ELECTCAST,2009-12-29,306546127,2009-03-31,bse_announcement,BSE notice 20091229-11,"+ 19,243,836; running total in the notice, which gives the day of listing but no allotment day"
 ELECTCAST,2010-01-05,306546127,2009-03-31,drop,,the change is dated above from the BSE notices
+ELECTRX,1998-07-20,9462300,1998-04-20,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/1998/ELECTREX_INDIA_LTD-517378-MARCH-1998.PDF ; https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/1999/ELECTREX_INDIA_LTD-517378-MARCH-1999.PDF,"+ 1,586,200: approved on 20 April 1998, to be issued by 20 July 1998 (p. 9 of 1998), issued in the year (p. 13 of 1999); day not given"
+ELECTRX,1999-03-31,9462300,1998-03-31,drop,,the change is dated above
 EMBDL,2008-02-29,240835066,2008-02-28,bse_announcement,"BSE announcement of 2008-03-05, scrip 532832",stated in issue at the close of this day
 EMBDL,2008-03-31,240835066,2007-03-31,drop,,the change is dated above
 EMBDL,2008-05-15,257520646,2008-05-14,bse_announcement,BSE notice 20080526-14,"+ 16,685,580; allotment day and running total in the notice"
@@ -812,14 +830,15 @@ GODREJIND,2002-12-27,48641942,2002-12-26,dated_report,https://www.bseindia.com/H
 GODREJIND,2003-03-31,48641942,2002-03-31,drop,,the change is dated above
 GODREJIND,2007-11-20,319758602,2007-03-31,bse_announcement,BSE notice 20071122-8,"+ 27,906,950; allotment day and running total in the notice"
 GODREJIND,2008-03-31,319758602,2007-03-31,drop,,the change is dated above from the BSE notices
-GRAPHITE,2003-03-31,29379245,2002-05-07,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2003/GRAPHITE_INDIA_LTD-509488-MARCH-2003.PDF,"+ 16,893,696 to the holders of the old Graphite India; the merger took effect on 8 May 2002, the allotment day is not given"
+GRAPHITE,2002-08-27,29379245,2002-06-19,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2003/GRAPHITE_INDIA_LTD-509488-MARCH-2003.PDF ; https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2002/GRAPHITE_INDIA_LTD-509488-MARCH-2002.PDF,"+ 16,893,696 to the holders of the old Graphite India, last traded on 19 June 2002; all took the dividend of the meeting of 27 August 2002 (p. 17, 47); allotment day not given"
+GRAPHITE,2003-03-31,29379245,2002-05-07,drop,,the change is dated above
 GRAPHITE,2007-12-12,148292417,2007-12-11,bse_announcement,BSE notice 20071227-18,"+ 1,396,192; allotment day and running total in the notice"
 GRAPHITE,2007-12-24,149189969,2007-12-23,bse_announcement,BSE notice 20080103-23,"+ 897,552; allotment day and running total in the notice"
 GRAPHITE,2008-01-08,151084801,2008-01-07,bse_announcement,BSE notice 20080122-35,"+ 1,894,832; allotment day and running total in the notice"
 GRAPHITE,2008-03-31,151084801,2007-03-31,drop,,the change is dated above from the BSE notices
 GRAPHITE,2009-07-07,170973137,2009-07-06,bse_announcement,BSE notice 20090716-5,"+ 19,888,336; allotment day and running total in the notice"
 GRAPHITE,2010-01-05,170973137,2009-03-31,drop,,the change is dated above from the BSE notices
-GRASIM,1999-07-30,91706454,1999-06-28,nse_review,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/1999/GRASIM_INDS_LTD-500300-MARCH-1999.PDF,"19,392,484 to the holders of Indian Rayon: the scheme took effect on 29 June 1999, the NSE review of 30 July 1999 has the new count"
+GRASIM,1999-07-30,91669649,1999-07-13,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2000/GRASIM_INDS_LTD-500300-MARCH-2000.PDF ; https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/1999/GRASIM_INDS_LTD-500300-MARCH-1999.PDF,"+ 19,355,679 to the holders of Indian Rayon (p. 34, 49), whose share went ex on 14 July 1999; in the NSE review of 30 July 1999, which has 91,706,454"
 GTL,1998-05-21,19826225,1998-05-20,offer_document,https://www.sebi.gov.in/filings/takeovers/mar-2006/gtl-limited_10925.html,"+ 3,201"
 GTL,1998-05-25,20786629,1998-05-24,offer_document,https://www.sebi.gov.in/filings/takeovers/mar-2006/gtl-limited_10925.html,"+ 960,404"
 GTL,1998-05-28,20946696,1998-05-27,offer_document,https://www.sebi.gov.in/filings/takeovers/mar-2006/gtl-limited_10925.html,"+ 160,067"
@@ -1072,7 +1091,8 @@ HEGAM,2007-10-29,42262557,2007-03-31,bse_announcement,BSE notice 20071217-27,"+ 
 HEGAM,2007-12-04,44005940,2007-12-03,bse_announcement,BSE notice 20071228-6,"+ 1,743,383; allotment day and running total in the notice"
 HEGAM,2007-12-20,44288957,2007-12-19,bse_announcement,BSE notice 20080117-23,"+ 283,017; allotment day and running total in the notice"
 HEGAM,2008-03-31,44317983,2007-03-31,drop,,the change is dated above from the BSE notices
-HEIDELBERG,2002-03-31,68701212,2001-09-28,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2002/HEIDELBERG_CEMEMT_INDIA_LTD-500292-MARCH-2002.PDF,"+ 13,523,230 (ICICI and IFCI), approved at the meeting of 29 September 2001, day not given"
+HEIDELBERG,2001-11-30,68701212,2001-11-28,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2002/HEIDELBERG_CEMEMT_INDIA_LTD-500292-MARCH-2002.PDF,"+ 13,523,230 to ICICI and IFCI (p. 7, 20); day (give or take one) worked out from the weighted average, not printed (p. 30): 122 days"
+HEIDELBERG,2002-03-31,68701212,2001-09-28,drop,,the change is dated above
 HEIDELBERG,2005-03-27,76841106,2004-12-21,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2005/HEIDELBERG_CEMEMT_INDIA_LTD-500292-MARCH-2005.PDF,"8,139,894 more after the meeting of 21 December 2004, day not given"
 HEIDELBERG,2005-03-28,84234821,2005-03-27,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2005/HEIDELBERG_CEMEMT_INDIA_LTD-500292-MARCH-2005.PDF,"+ 7,393,715 (ICICI Bank)"
 HEIDELBERG,2005-03-31,84234821,2004-03-31,drop,,the change is dated above
@@ -1126,6 +1146,7 @@ HINVDIR,2006-05-02,69219686,2006-03-31,bse_announcement,BSE notice 20060502-28,"
 HINVDIR,2006-06-16,69307538,2006-05-02,bse_announcement,BSE notice 20060616-14,"+ 87,852; running total in the notice, which gives the day of listing but no allotment day"
 HINVDIR,2007-03-31,69836273,2006-06-16,bse_announcement,BSE notice 20070416-6,"+ 528,735; running total in the notice; the day is that of the next dated count"
 HLVLTD,2000-04-06,48359812,2000-04-05,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2000/HLV_LTD-500193-MARCH-2000.PDF,"32,729,812 + 15,630,000; 12,009,742 more by 31 March 2001 is undated"
+HLVLTD,2001-03-31,60369554,2000-06-24,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2001/HLV_LTD-500193-MARCH-2001.PDF ; https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2000/HLV_LTD-500193-MARCH-2000.PDF,"+ 8,047,400 and + 3,962,342 (p. 10, 20), both after the report of 24 June 2000 (p. 14); days not given"
 HLVLTD,2005-03-31,70844554,2004-03-31,bse_announcement,BSE notice 20050428-22,"+ 10,475,000; running total in the notice; the day is that of the next dated count"
 HLVLTD,2005-04-19,73570454,2005-04-18,bse_announcement,BSE notice 20050525-5,"+ 2,725,900; allotment day and running total in the notice"
 HLVLTD,2005-05-30,73713044,2005-05-29,bse_announcement,BSE notice 20050629-10,"+ 142,590; allotment day and running total in the notice"
