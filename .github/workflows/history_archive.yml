@@ -4,8 +4,8 @@ name: History collected by hand, to R2
 # counts cite, and every reading behind those counts, straight to R2 under reference/, where nothing is deleted (S331, S335;
 # user, 27 Dec 2026: "I want all these hardwork saved , price history etc on R2"). Nothing goes to the release.
 #
-# These years get no new session, so there is no schedule: it runs when the list of codes changes on main. About an hour a part,
-# one request at a time. Readers: scripts/history_archive.py says which.
+# These years get no new session, so there is no schedule: it runs when the list of codes changes on main. One part after
+# another and one request at a time, about three hours; a part BSE refuses fails and writes nothing. Readers: scripts/history_archive.py says which.
 on:
   push:
     branches: [main]
@@ -26,6 +26,7 @@ jobs:
     timeout-minutes: 170
     strategy:
       fail-fast: false
+      max-parallel: 1           # one part after another: BSE is asked by one machine at a time
       matrix:
         what: ["readings", "documents", "bse --part 1 --of 3", "bse --part 2 --of 3", "bse --part 3 --of 3"]
     env:

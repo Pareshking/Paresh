@@ -43,4 +43,5 @@ def test_it_is_kept_where_nothing_is_deleted_and_by_day(tmp_path):
     assert ha.readings(tmp_path)[0][1] == "reference/share_readings"
     job = yaml.safe_load((ROOT / ".github" / "workflows" / "history_archive.yml").read_text(encoding="utf-8"))
     assert "schedule" not in job[True] and job[True]["push"]["branches"] == ["main"] and job["permissions"] == {"contents": "read"}
+    assert job["jobs"]["archive"]["strategy"]["max-parallel"] == 1       # BSE is never asked by two machines at once
     assert "Asia/Kolkata" in job["jobs"]["archive"]["steps"][0]["run"]
