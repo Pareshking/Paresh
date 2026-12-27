@@ -8,6 +8,12 @@ The rules, set before any backtest was run on the result:
 - **only a day without an NSE row**: NSE's close is never replaced;
 - **the same share**: on the nearest days both exchanges traded it (up to 10 on each side of the hole, within 60 sessions, 3 at
   least) the middle difference between the two closes is at most 5%. The two differ by 1.2% in an ordinary day of 1998 to 2000;
+- **or a thinly traded one, after NSE's last session or in a hole of over 20 sessions** (F95): the middle difference is at most 15%, but
+  it goes both ways: over up to 60 such days on each side (within 250 sessions, 20 at least) the middle of BSE's close over
+  NSE's is within 5% of 1. After 20 silent sessions the Backtest values a share at half its last close, about 50% away from the
+  price. BSE's is 5.3% away in a hole and 3.4% after the end in the middle, and 16% and 14% in one day of ten (days NSE did trade,
+  hidden and filled by this file). In a shorter hole the last NSE close stands, and on the day NSE came back BSE's was no nearer
+  to its close (8.4% against 8.1% for 6 to 10 sessions, 7.5% against 5.9% for one), so it stays a hole;
 - **not within 15 days of an action NSE traded through**: until July 2001 the two exchanges had different ex-dates. An action
   of a day NSE did not deal in the share is dated by BSE's ex-date in actions.csv, and BSE's own price shows it;
 - **the 375 days before the share's first NSE session**, so that a share NSE took in late has the year its ranking needs. Counted back
@@ -27,16 +33,23 @@ import numpy as np
 import pandas as pd
 
 NEAR, WITHIN, LEAST, APART = 10, 60, 3, .05
+LONG, THIN_APART, LEVEL, LEVEL_NEAR, LEVEL_WITHIN, LEVEL_LEAST = 20, .15, .05, 60, 250, 20
 ACTION_DAYS, BEFORE_DAYS, AFTER_END, SILENT = 15, 375, 500, 10
 STRAY = 1.35
 WRONG = pd.Timestamp("1998-01-01")
 
 
-def _nearest(both: np.ndarray, i: int, j: int) -> np.ndarray:
+def _nearest(both: np.ndarray, i: int, j: int, near: int = NEAR, within: int = WITHIN) -> np.ndarray:
     """Positions of the sessions both exchanges traded, the nearest to the hole [i, j) on each side."""
     a, b = np.searchsorted(both, [i, j])
-    before, after = both[max(a - NEAR, 0):a], both[b:b + NEAR]
-    return np.r_[before[before >= i - WITHIN], after[after < j + WITHIN]]
+    before, after = both[max(a - near, 0):a], both[b:b + near]
+    return np.r_[before[before >= i - within], after[after < j + within]]
+
+
+def _thin(c: np.ndarray, own: np.ndarray, both: np.ndarray, i: int, j: int, apart: float) -> bool:
+    """The same share, its two closes scattered by thin trading: they differ both ways, and by 5% at most in the middle."""
+    at = _nearest(both, i, j, LEVEL_NEAR, LEVEL_WITHIN)
+    return bool(apart <= THIN_APART and len(at) >= LEVEL_LEAST and abs(np.median(c[at] / own[at]) - 1) <= LEVEL)
 
 
 def _stray(close: np.ndarray, filled: np.ndarray) -> np.ndarray:
@@ -92,7 +105,8 @@ def one(nse: pd.Series, codes: dict[str, pd.DataFrame], sessions: pd.DatetimeInd
         why = "" if traded else "BSE did not trade"
         if traded and best is None:
             why = "no day to compare"
-        elif traded and best[0] > APART:
+        elif traded and best[0] > APART and not (
+                j != first and (i > last or j - i > LONG) and _thin(theirs[best[1]][1], own, theirs[best[1]][2], i, j, best[0])):
             why = "prices differ"
         got = 0
         if not why:
