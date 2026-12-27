@@ -154,6 +154,17 @@ def test_the_dated_changes_are_in_the_committed_counts():
     assert c["DCHL", "2007-03-13"] == 236943665 and ("DCHL", "2006-03-31") not in c.index     # F96: the yearly table was wrong
 
 
+def test_a_split_multiplies_the_shares_in_issue_that_day():
+    """Counts the review of 27 December found wrong: lots allotted before the split left out, or cancelled shares left in."""
+    c = pd.read_csv(HERE / "counts.csv").set_index(["ticker", "from"]).shares
+    assert c["REIAGROLTD", "2009-02-05"] == 289030370       # not 481,717,300: the demerger had cut it to three fifths
+    assert c["GVKPIL", "2008-02-08"] == 1405848900          # not 236,444,450: two issues of 2007 were missing
+    assert c["ANANTRAJ", "2007-10-08"] == 239631225 and c["JPASSOCIAT", "2007-12-17"] == 1159415995
+    assert c["RPOWER", "2008-02-01"] == 2260000000 and c["RPOWER", "2008-05-30"] == 2396800000   # not 80,000, from the count of 2005
+    assert c["PHOENIXLTD", "2008-02-13"] == 135678780 and c["NDL", "2007-01-18"] == 303660376
+    assert c["ALOKINDS", "2009-05-05"] == 441694899         # 164,003,131 rights shares were part paid until their last call
+
+
 def test_a_share_already_trading_when_the_table_starts_is_not_a_new_listing():
     days = pd.date_range("2004-08-25", "2005-06-30", freq="B")
     closes = pd.DataFrame({"OLD": 10., "NEW": np.where(days >= "2004-11-01", 10., np.nan)}, index=days)

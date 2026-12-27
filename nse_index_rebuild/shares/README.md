@@ -77,12 +77,16 @@ leaves the cap empty; most are state banks that sold shares to the government mo
 each new lot of shares: how many, often the allotment day, and the shares' distinctive numbers, whose last one is the running total.
 All of June 2003 to 8 January 2010 was read. How a row is made: where the notice gives no allotment day, `from` is the day of the
 notice and `not_before` the previous count, so the change stays unsure; numbers of forfeited or bought-back shares stay used and are
-taken off; a notice after a split counts in new shares even for a lot allotted before it.
+taken off; a notice after a split counts in new shares even for a lot allotted before it. A yearly figure is not raised by lots
+listed after it: the lot that starts at the yearly figure plus one came later. Some companies close their year in June, September or
+December and the yearly table still says March (HCL Technologies, Castex, Ballarpur, Escorts, Jindal Saw). Partly paid shares count
+from their last call.
 
 **A count worked out on a split is not a count seen** (27 December). `build.py` had dated the change after a split from the split; the
 shares could have come before it (Gammon India: issued November and December 2004, split March 2005), and the split had then been
 worked out on the old count. `not_before` is now the last count really read. It made about 770 company-months before 2010 unsure
 again, since mostly dated from the notices, and two companies after 2010 (Godrej Properties, SREI Infrastructure; 11 months).
+Those are members of the Nifty 500. Over every company held, 138 month-ends after 2010 became unsure, in some 30 companies (Kritika 52).
 
 **BSE keeps the annual reports of companies that are gone**, many from 1997 on. `AnnualReport_New/w?scripcode=` at
 `api.bseindia.com/BseIndiaAPI/api/` lists each one's files, and `ListofScripData/w?status=Delisted` the codes. BSE answers only
