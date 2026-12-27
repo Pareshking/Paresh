@@ -160,6 +160,8 @@ def test_a_split_multiplies_the_shares_in_issue_that_day():
     assert c["REIAGROLTD", "2009-02-05"] == 289030370       # not 481,717,300: the demerger had cut it to three fifths
     assert c["GVKPIL", "2008-02-08"] == 1405848900          # not 236,444,450: two issues of 2007 were missing
     assert c["ANANTRAJ", "2007-10-08"] == 239631225 and c["JPASSOCIAT", "2007-12-17"] == 1159415995
+    assert c["RPOWER", "2008-02-01"] == 2260000000 and c["RPOWER", "2008-05-30"] == 2396800000   # not 80,000, from the count of 2005
+    assert c["PHOENIXLTD", "2008-02-13"] == 135678780 and c["NDL", "2007-01-18"] == 303660376
     assert c["ALOKINDS", "2009-05-05"] == 441694899         # 164,003,131 rights shares were part paid until their last call
 
 

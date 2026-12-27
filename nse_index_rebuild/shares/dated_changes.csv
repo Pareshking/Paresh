@@ -41,6 +41,10 @@ ADANIENT,2009-11-21,248015675,2009-11-20,bse_announcement,BSE notice 20091201-15
 ADANIENT,2009-12-10,496031350,2009-12-10,split_or_bonus,BSE notice 20091201-15,"the split or bonus on 248,015,675, the count with the shares of 2009-11-21 in"
 ADOR,2002-07-22,13598467,2002-03-30,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2003/ADOR_WELDING_LTD-517041-MARCH-2003.PDF,"buyback of 2,229,833 shares: offer closed 30 March 2002, shares extinguished by 22 July 2002"
 ADOR,2003-03-31,13598467,2002-03-31,drop,,the change is dated above
+ADSL,2009-09-15,18158576,2009-03-31,bse_announcement,"BSE notice 20090915-10, scrip 532875","+ 43,850 (employee shares); running total in the notice, which gives the day of listing but no allotment day"
+ADSL,2009-10-21,23058576,2009-10-20,bse_announcement,"BSE notice 20091023-30, scrip 532875","+ 4,900,000 (institutional placement); allotment day and running total in the notice"
+ADSL,2009-11-05,23210776,2009-10-21,bse_announcement,"BSE notice 20091105-23, scrip 532875","+ 152,200 (employee shares); running total in the notice, which gives the day of listing but no allotment day"
+ADSL,2009-11-11,46421552,2009-11-11,split_or_bonus,"BSE notice 20091105-23, scrip 532875","Rs 10 to Rs 5; 36,229,452 held before was worked out on a count that left out the placement of October 2009"
 AFTEK,2002-06-30,10000000,2002-03-31,drop,,the change is dated above
 AFTEK,2003-02-07,10000000,2003-02-06,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2003/AFTEK_LTD-530707-MARCH-2003.PDF,"1,333,100 GDRs of three shares = 3,999,300; the table's 2002-06-30 reading of 10,000,000 is the AUTHORISED capital"
 AFTEK,2005-08-30,76622471,2005-08-29,bse_announcement,BSE notice 20050928-14,"+ 1,622,471; allotment day and running total in the notice"
@@ -326,6 +330,9 @@ AUROPHARMA,2007-07-11,53722683,2007-07-10,bse_announcement,BSE notice 20070807-1
 AUROPHARMA,2007-08-17,53739321,2007-07-11,bse_announcement,BSE notice 20070817-15,"+ 16,638; running total in the notice, which gives the day of listing but no allotment day"
 AUROPHARMA,2007-12-19,53765268,2007-08-17,bse_announcement,BSE notice 20071219-23,"+ 25,947; running total in the notice, which gives the day of listing but no allotment day"
 AUROPHARMA,2009-11-04,53848389,2009-11-03,bse_announcement,BSE notice 20091124-11,"+ 83,121; allotment day and running total in the notice"
+AUSTRAL,2008-08-26,29029604,2008-08-25,bse_announcement,BSE notice 20080901-10,public issue; allotment day and running total in the notice
+AUSTRAL,2009-08-07,290296040,2009-08-07,split_or_bonus,BSE notice 20080901-10,"Rs 10 to Re 1 on 29,029,604; 190,296,040 held before was worked out on a count that left out the public issue of August 2008"
+AUSTRAL,2009-12-31,29029604,2009-12-31,drop,,the count before the split of August 2009
 AXISBANK,2003-03-28,230185579,2003-03-27,bse_announcement,BSE announcement of 2003-03-28,states the new count; 191812870 to 230185579
 AXISBANK,2003-03-31,230185579,2002-03-31,drop,,the change is dated above
 AXISBANK,2004-06-02,231693937,2004-03-31,bse_announcement,BSE notice 20040602-1,"+ 113,367; running total in the notice, which gives the day of listing but no allotment day"
@@ -519,6 +526,8 @@ BIRLACORPN,1999-10-12,55003819,1999-10-11,dated_report,https://www.bseindia.com/
 BIRLACORPN,2000-03-31,55003819,1999-03-31,drop,,the change is dated above
 BIRLACORPN,2001-03-28,77005347,2001-03-27,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2001/BIRLA_CORPN_LTD-500335-MARCH-2001.PDF,rights allotment on 28 March 2001; the table's next count
 BIRLACORPN,2001-03-31,77005347,2000-03-31,drop,,the change is dated above
+BIRLACOT,2008-07-22,116600810,2008-07-21,bse_announcement,BSE notice 20080729-6,public issue; allotment day and running total in the notice
+BIRLACOT,2009-03-31,116600810,2009-03-31,drop,,the change is dated above from the BSE notices
 BLUEDART,2001-08-12,11863967,2000-03-31,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2002/BLUE_DART_EXPRESS_LTD-526612-MARCH-2002.PDF,"the count the 1 for 1 bonus of September 2001 was made on: 11,863,967 bonus shares; the fall from 14,000,000 is not dated"
 BLUEDART,2001-08-13,23727934,2001-08-12,split_or_bonus,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2002/BLUE_DART_EXPRESS_LTD-526612-MARCH-2002.PDF,"1 bonus for 1 on 11,863,967; dated by the price"
 BLUEDART,2001-12-31,23727934,2001-08-13,drop,,the change is dated above
@@ -674,6 +683,9 @@ DCW,2000-09-05,34513334,2000-09-04,dated_report,https://www.bseindia.com/HIS_ANN
 DCW,2001-03-31,34513334,2000-03-31,drop,,the change is dated above
 DCW,2008-02-08,196154590,2007-03-31,bse_announcement,BSE notice 20080208-18,"+ 23,610,000; running total in the notice, which gives the day of listing but no allotment day"
 DCW,2008-03-31,196154590,2007-03-31,drop,,the change is dated above from the BSE notices
+DELTACORP,2008-02-14,115212460,2008-02-06,bse_announcement,"BSE notice 20080509-21, scrip 532848","+ 10,164,610 (preferential); allotted about this day: barred from sale for a year, to 13 February 2009"
+DELTACORP,2008-02-20,135528130,2008-02-14,bse_announcement,"BSE notice 20080509-21, scrip 532848","+ 20,315,670 (preferential); allotted about this day: barred from sale for a year, to 19 February 2009"
+DELTACORP,2008-03-31,135528130,2008-03-31,drop,,the change is dated above from the BSE notices
 DENABANK,2005-02-19,286823200,2005-02-18,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2005/DENA_BANK-532121-MARCH-2005.PDF,"+ 80,000,000 allotted (public issue)"
 DENABANK,2005-03-31,286823200,2005-01-31,drop,,the change is dated above
 DHAMPURSUG,2001-09-23,26321149,2001-09-20,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2002/DHAMPUR_SUGAR_MILLS_LTD-500119-MARCH-2002.PDF,"day (give or take one) worked out from the weighted average, not printed in the report: 190 days of the 10,000,000 new shares"
@@ -719,6 +731,8 @@ DWARKESH,2006-03-31,15564676,2005-09-30,drop,,the change is dated above
 DWARKESH,2008-03-31,16314676,2007-03-31,bse_announcement,BSE notice 20080410-20,"+ 750,000; running total in the notice; the day is that of the next dated count"
 E-SERVEINT,2001-12-22,12400000,2001-12-21,bse_announcement,BSE announcement of 2002-01-25,the shares issued are the difference (+0.00000); 10800000 to 12400000
 E-SERVEINT,2002-03-31,12400000,2001-03-31,drop,,the change is dated above
+EASUNREYRL,2007-12-05,18529105,2007-12-04,bse_announcement,"BSE notice 20080117-17, scrip 532751","+ 1,875,000; allotment day and running total in the notice"
+EASUNREYRL,2008-01-03,19466605,2008-01-02,bse_announcement,"BSE notice 20080205-24, scrip 532751","+ 937,500; allotment day and running total in the notice"
 EDUCOMP,2006-01-06,15959783,2005-03-31,bse_announcement,BSE notice 20060112-11,the whole capital; allotment day and running total in the notice
 EDUCOMP,2007-04-27,16010425,2007-04-26,bse_announcement,BSE notice 20070518-19,"+ 25,321; allotment day and running total in the notice"
 EDUCOMP,2007-05-04,16035745,2007-05-03,bse_announcement,BSE notice 20070601-23,"+ 25,320; allotment day and running total in the notice"
@@ -852,6 +866,8 @@ GDL,2005-10-06,75543300,2005-10-05,dated_report,https://www.bseindia.com/HIS_ANN
 GDL,2005-12-15,92203300,2005-12-14,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2006/GATEWAY_DISTRIPARKS_LTD-532622-MARCH-2006.PDF,"+ 16,660,000"
 GDL,2006-03-31,92203300,2005-03-31,drop,,the change is dated above
 GEOJITFSL,2005-02-18,7609300,2004-03-31,bse_announcement,BSE notice 20050218-18,"+ 59,300; running total in the notice, which gives the day of listing but no allotment day"
+GEOJITFSL,2007-03-13,208990870,2007-03-05,bse_announcement,"BSE notice 20070525-29, scrip 532285","+ 56,804,870 (BNP Paribas, preferential); allotted about this day: barred from sale for a year, to 12 March 2008"
+GEOJITFSL,2007-03-31,208990870,2007-03-31,drop,,the change is dated above from the BSE notices
 GEOJITFSL,2009-03-31,223411864,2008-03-31,bse_announcement,BSE notice 20090424-6,"+ 13,910,514; running total in the notice; the day is that of the next dated count"
 GEOJITFSL,2009-07-27,224082469,2009-03-31,bse_announcement,BSE notice 20090727-11,"+ 670,605; running total in the notice, which gives the day of listing but no allotment day"
 GEOJITFSL,2009-10-27,224498524,2009-07-27,bse_announcement,BSE notice 20091027-10,"+ 416,055; running total in the notice, which gives the day of listing but no allotment day"
@@ -1500,6 +1516,14 @@ ICICIBANK,2007-03-31,899266672,2007-03-30,yearly_table,yearly figure held before
 ICICIBANK,2007-05-28,902721680,2007-05-27,offer_document,https://www.sebi.gov.in/filings/public-issues/sep-2007/prospectus-icici-bank_9134.html,"+ 3,455,008 to the holders of Sangli Bank"
 ICICIBANK,2007-07-05,1097746511,2007-07-04,offer_document,https://www.sebi.gov.in/filings/public-issues/sep-2007/prospectus-icici-bank_9134.html,public issue and depositary shares; cumulative capital in the capital history
 ICICIBANK,2007-08-06,1111754774,2007-08-05,offer_document,https://www.sebi.gov.in/filings/public-issues/sep-2007/prospectus-icici-bank_9134.html,"+ 13,762,869 (over-allotment option); cumulative capital, partly paid shares included"
+ICSA,2007-08-13,7964300,2007-03-31,bse_announcement,"BSE notice 20070904-15 and 20070906-20, scrip 531524","+ 1,110,000 (warrants, no day given) and 33,600 on 13 August 2007; running total in the notice"
+ICSA,2007-09-10,8098700,2007-09-09,bse_announcement,"BSE notice 20070927-26, scrip 531524","+ 134,400; allotment day and running total in the notice"
+ICSA,2007-10-23,40493500,2007-10-23,split_or_bonus,"BSE notice 20071029-5 and 20071212-25, scrip 531524","Rs 10 to Rs 2; the next lot begins at 40,493,501; 34,103,500 held before was worked out on a count that left out the shares of August and September 2007"
+ICSA,2007-12-12,40538500,2007-10-23,bse_announcement,"BSE notice 20071212-25, scrip 531524","+ 45,000 (employee shares); running total in the notice, which gives the day of listing but no allotment day"
+ICSA,2007-12-24,41406000,2007-12-23,bse_announcement,"BSE notice 20080110-16, scrip 531524","+ 867,500; allotment day and running total in the notice"
+ICSA,2008-01-10,42666000,2008-01-09,bse_announcement,"BSE notice 20080125-17, scrip 531524","+ 1,260,000; allotment day and running total in the notice"
+ICSA,2008-01-17,44008500,2008-01-16,bse_announcement,"BSE notice 20080205-10, scrip 531524","+ 1,342,500; allotment day and running total in the notice"
+ICSA,2008-03-31,44008500,2008-03-31,drop,,the change is dated above from the BSE notices
 IDBI,2001-02-07,652830400,2001-02-07,split_or_bonus,"BSE action list: ""Bonus issue 3:5"", 12 February 2001; yearly table 31 March 2001",
 IDBI,2001-03-31,652830400,2001-02-07,drop,,the change is dated above
 IDBIBANK,2003-11-25,210298784,2003-11-24,bse_announcement,"BSE notice 20031203-3 and 20040123-8, scrip 532235","+ 70,087,442 (rights)"
@@ -1768,6 +1792,8 @@ IVRCLINFRA,2008-08-05,133504929,2008-03-31,bse_announcement,BSE notice 20080805-
 JAINSTUDIO,2005-08-25,12885982,2005-08-24,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2006/JAIN_STUDIOS_LTD-532033-MARCH-2006.PDF,"9,085,982 + 3,800,000"
 JAINSTUDIO,2006-02-25,14385982,2006-02-24,bse_announcement,"BSE announcement of 2006-02-27, scrip 532033","+ 1,500,000"
 JAINSTUDIO,2006-03-31,14385982,2005-03-31,drop,,the change is dated above
+JAYBARMARU,2006-09-25,21650000,2006-09-25,split_or_bonus,"BSE notice 20061115-23, scrip 520066","1 bonus for 1 on 10,825,000 shares of Rs 5; 10,825,000 held before was worked out on the count before the split to Rs 5"
+JAYBARMARU,2007-03-31,21650000,2007-03-31,drop,,the change is dated above from the BSE notices
 JAYSREETEA,2000-06-30,11069958,2000-05-31,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2001/JAY_SHREE_TEA_&_INDS_LTD-509715-MARCH-2001.PDF,"buyback of 1,230,000 shares in June 2000 (month end taken)"
 JAYSREETEA,2002-03-30,10667924,2001-06-03,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2002/JAY_SHREE_TEA_&_INDS_LTD-509715-MARCH-2002.PDF,"buyback of 402,034 shares from 4 June 2001 to 30 March 2002"
 JAYSREETEA,2003-03-31,10667924,2000-03-31,drop,,the change is dated above
@@ -1950,6 +1976,14 @@ KARURVYSYA,2003-01-31,17978435,2003-01-30,offer_document,https://www.sebi.gov.in
 KARURVYSYA,2003-03-31,17978435,2002-10-18,drop,,the change is dated above
 KARURVYSYA,2007-02-24,53919529,2007-02-23,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2007/KARUR_VYSYA_BANK_LTD-590003-MARCH-2007.PDF,"""Rights shares were allotted on 24.02.2007""; the table's next count"
 KARURVYSYA,2007-03-31,53919529,2006-07-19,drop,,the change is dated above
+KGL,2007-04-24,24000000,2007-04-24,split_or_bonus,"BSE notice 20070409-28 and 20070622-23, scrip 531687","1 bonus for 1 on 12,000,000"
+KGL,2007-06-02,25843750,2007-06-01,bse_announcement,"BSE notice 20070629-20, scrip 531687",allotment day and running total in the notice
+KGL,2007-07-14,26581250,2007-07-13,bse_announcement,"BSE notice 20070918-3, scrip 531687",allotment day and running total in the notice
+KGL,2007-08-13,28425000,2007-08-12,bse_announcement,"BSE notice 20070926-11, scrip 531687",allotment day and running total in the notice
+KGL,2007-09-14,29531250,2007-09-13,bse_announcement,"BSE notice 20071018-7, scrip 531687",allotment day and running total in the notice
+KGL,2007-11-12,30568750,2007-09-14,bse_announcement,"BSE notice 20071115-21 and 20071127-8, scrip 531687","+ 300,000 (no day given) and 737,500 on 12 November 2007; running total in the notice"
+KGL,2008-01-19,33097500,2008-01-18,bse_announcement,"BSE notice 20080205-8 and 20080212-14, scrip 531687",allotment day and running total in the notice
+KGL,2008-03-31,33097500,2008-03-31,drop,,the change is dated above from the BSE notices
 KIRLOSIND,1998-03-09,19016362,1998-03-08,dated_report,"Kirloskar Oil Engines annual report, March 2000","+ 1,799,718 (warrants)"
 KIRLOSIND,2000-02-17,19163548,2000-02-16,dated_report,"Kirloskar Oil Engines annual report, March 2000","+ 147,186 to the holders of Shivaji Works"
 KIRLOSIND,2000-03-31,19163548,1997-03-31,drop,,the change is dated above
@@ -1991,6 +2025,13 @@ KPIL,2006-09-07,26500000,2006-09-06,bse_announcement,BSE announcement of 2006-09
 KPIL,2007-03-31,26500000,2006-04-13,drop,,the change is dated above
 KRISNAFILA,1998-11-17,7786300,1998-11-16,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/1999/MAVI_INDS_LTD-500248-MARCH-1999.PDF,"+ 3,186,900 (debentures converted)"
 KRISNAFILA,1999-03-31,7786300,1998-03-31,drop,,the change is dated above
+KSOILS,2006-08-19,9400000,2006-03-31,bse_announcement,"BSE notice 20061208-15 and 20061011-12, scrip 526209","+ 900,000 (preferential; barred from sale for a year, to 18 August 2007) and 107,100 forfeited shares issued again"
+KSOILS,2006-09-08,18800000,2006-09-08,split_or_bonus,"BSE notice 20061127-5, scrip 526209","1 bonus for 1 on 9,400,000; 16,785,800 held before was worked out on a count that left out the shares of August 2006"
+KSOILS,2006-12-23,22091656,2006-12-15,bse_announcement,"BSE notice 20070323-16, scrip 526209","+ 3,291,656 (preferential); allotted about this day: barred from sale for a year, to 22 December 2007"
+KSOILS,2007-03-31,22091656,2007-03-31,drop,,the change is dated above from the BSE notices
+KSOILS,2007-08-23,242486990,2007-08-15,bse_announcement,"BSE notice 20071106-24, scrip 526209","+ 21,570,430 (preferential); allotted about this day: barred from sale for a year, to 22 August 2008"
+KSOILS,2007-09-07,273231600,2007-09-06,bse_announcement,"BSE notice 20071127-18, scrip 526209",allotment day and running total in the notice
+KSOILS,2007-11-08,315324700,2007-09-07,bse_announcement,"BSE notice 20080129-13 and 20080207-23, scrip 526209","+ 23,000,000 (warrants, no day given) and 19,093,100 on 8 November 2007; running total in the notice"
 KTKBANK,2003-03-31,40416966,2003-03-30,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2003/KARNATAKA_BANK_LTD-532652-MARCH-2003.PDF,"""The Rights shares have been allotted on 31.3.2003"""
 KTKBANK,2005-03-31,121240348,2005-03-05,bse_announcement,"BSE notice 20050128-8, scrip 590002","rights issue, 2 for 1, open from 4 February to 5 March 2005; allotment day not given"
 KTKBANK,2005-07-30,121276898,2005-07-29,bse_announcement,"BSE notice 20051026-9, scrip 532652","+ 20,000 kept back in the rights and bonus issues"
@@ -2137,6 +2178,10 @@ MCLEODRUSS,2006-07-27,98430402,2006-07-26,bse_announcement,BSE notice 20060906-1
 MCLEODRUSS,2006-11-08,108337707,2006-11-07,bse_announcement,BSE notice 20061113-12,"+ 9,907,305; allotment day and running total in the notice"
 MCLEODRUSS,2008-07-03,109455735,2008-07-02,bse_announcement,BSE notice 20080905-22,"+ 1,118,028; allotment day and running total in the notice"
 MCLEODRUSS,2009-03-31,109455735,2008-03-31,drop,,the change is dated above from the BSE notices
+MERCATOR,2004-05-13,6320000,2004-03-31,bse_announcement,"BSE notice 20041109-8, scrip 526235","+ 300,000 (preferential); allotted about this day: barred from sale for a year, to 12 May 2005"
+MERCATOR,2004-12-02,6970000,2004-11-25,bse_announcement,"BSE notice 20050125-9, scrip 526235","+ 650,000 (preferential); allotted about this day: barred from sale for a year, to 1 December 2005"
+MERCATOR,2004-12-24,6999700,2004-12-02,bse_announcement,"BSE notice 20050131-9, scrip 526235","+ 29,700 (employee shares); allotted about this day: barred from sale for a year, to 23 December 2005"
+MERCATOR,2005-01-24,69997000,2005-01-24,split_or_bonus,"BSE notice 20050202-10 and 20050607-24, scrip 526235","Rs 10 to Re 1; the next lot begins at 69,997,001; 60,200,000 held before was worked out on a count that left out the issues of 2004"
 MERCATOR,2006-02-07,189242500,2006-02-02,bse_announcement,BSE notice 20060317-10,"+ 113,545,500; allotment day and running total in the notice; earlier lots have no day"
 MERCATOR,2007-10-25,209357226,2007-10-24,bse_announcement,BSE notice 20071123-12,"+ 12,114,726; allotment day and running total in the notice"
 MERCATOR,2007-11-05,222883020,2007-11-04,bse_announcement,"BSE announcement of 2007-11-05, scrip 526235","announcement of 25 October 2007 states 20,93,57,226, + 13,525,794"
@@ -2146,6 +2191,8 @@ MERCATOR,2008-01-21,233798701,2008-01-20,bse_announcement,BSE notice 20080207-22
 MERCATOR,2008-03-31,234895387,2008-03-30,bse_announcement,BSE notice 20080421-8,"+ 1,096,686; allotment day and running total in the notice"
 MERCATOR,2008-04-29,235260949,2008-04-28,bse_announcement,BSE notice 20080523-10,"+ 365,562; allotment day and running total in the notice"
 MERCATOR,2008-05-14,235992073,2008-05-13,bse_announcement,BSE notice 20080611-8,"+ 731,124; allotment day and running total in the notice"
+METALFORGE,2006-03-02,33220000,2006-02-22,bse_announcement,"BSE notice 20060516-15, scrip 513335","+ 9,220,000 (preferential); 7,570,000 of them barred from sale for a year, to 28 February 2007, and 1,650,000 for three, to 1 March 2009, so allotted about this day"
+METALFORGE,2006-03-31,33220000,2006-03-31,drop,,the change is dated above from the BSE notices
 MFSL,2005-02-14,27248560,2004-03-31,bse_announcement,BSE notice 20050307-15 to 20050214-17,"+ 4,113,400 in 2 lots; running total in the notice; the day is that of the next dated count"
 MFSL,2005-03-31,27248560,2004-03-31,drop,,the change is dated above from the BSE notices
 MFSL,2005-06-06,34847860,2005-06-05,bse_announcement,"BSE announcement of 2005-06-06, scrip 500271","27,248,560 + 5,949,300 + 1,650,000"
@@ -2269,6 +2316,13 @@ NCC,2008-08-29,228846250,2008-03-31,bse_announcement,BSE notice 20080829-17,"+ 7
 NCC,2009-05-06,228850910,2008-08-29,bse_announcement,BSE notice 20090506-9,"+ 4,660; running total in the notice, which gives the day of listing but no allotment day"
 NCC,2009-09-03,256583810,2009-09-02,bse_announcement,BSE notice 20090904-26,"+ 27,732,900; allotment day and running total in the notice"
 NCC,2010-01-05,256583810,2009-03-31,drop,,the change is dated above from the BSE notices
+NDL,2004-03-31,303660376,2004-03-31,drop,,"the count of 2007: the company was listed in June 2005 with 13,900,000 shares of Rs 10"
+NDL,2005-06-13,13900000,2005-06-12,bse_announcement,"BSE notice 20050610-12, scrip 532641",first day of trading; the whole capital
+NDL,2005-11-10,139000000,2005-11-10,split_or_bonus,"BSE notice 20051027-15 and 20051110-24, scrip 532641",Rs 10 to Re 1
+NDL,2006-10-06,151830188,2006-09-28,bse_announcement,"BSE notice 20061219-19, scrip 532641","+ 12,830,188 (preferential); allotted about this day: barred from sale for a year, to 5 October 2007"
+NDL,2007-01-18,303660376,2007-01-18,split_or_bonus,"BSE notice 20070228-5, scrip 532641","1 bonus for 1 on 151,830,188; 607,320,752 held before counted the bonus twice"
+NDL,2008-02-22,455490564,2008-02-21,bse_announcement,"BSE notice 20080304-11, scrip 532641","+ 151,830,188 (rights); allotment day and running total in the notice"
+NDL,2008-03-31,455490564,2008-03-31,drop,,the change is dated above from the BSE notices
 NDTV,2006-08-10,61040132,2006-03-31,bse_announcement,BSE notice 20060810-1,"+ 237,500; running total in the notice, which gives the day of listing but no allotment day"
 NDTV,2006-08-24,61151132,2006-08-10,bse_announcement,BSE notice 20060824-11,"+ 111,000; running total in the notice, which gives the day of listing but no allotment day"
 NDTV,2006-10-04,61206632,2006-08-24,bse_announcement,BSE notice 20061004-1,"+ 55,500; running total in the notice, which gives the day of listing but no allotment day"
@@ -2420,6 +2474,8 @@ OSWALGREEN,1997-03-31,227409159,1997-03-31,annual_report,https://www.bseindia.co
 PANACEABIO,2006-10-09,60766912,2006-10-08,bse_announcement,BSE announcement of 2006-10-10,sum of 2 = difference (+0.00000); 57076600 to 65681504
 PANACEABIO,2006-10-26,65681504,2006-10-25,bse_announcement,BSE announcement of 2006-10-26,sum of 2 = difference (+0.00000); 57076600 to 65681504
 PANACEABIO,2007-03-31,65681504,2006-03-31,drop,,the change is dated above
+PARACABLES,2006-05-02,14201393,2006-05-01,bse_announcement,"BSE notice 20060529-11, scrip 530555","+ 3,333,333; allotment day and running total in the notice"
+PARACABLES,2007-01-25,71006965,2007-01-25,split_or_bonus,"BSE notice 20070626-20, scrip 530555","Rs 10 to Rs 2; the next lot begins at 71,006,966; 54,340,300 held before was worked out on a count that left out the shares of May 2006"
 PARSVNATH,2006-11-23,181608400,2006-03-31,bse_announcement,BSE notice 20061129-4,the whole capital; allotment day and running total in the notice
 PARSVNATH,2009-10-07,198552472,2009-10-06,bse_announcement,BSE notice 20091009-38,"+ 13,856,272; allotment day and running total in the notice"
 PARSVNATH,2010-01-05,198552472,2009-03-31,drop,,the change is dated above from the BSE notices
@@ -2443,6 +2499,10 @@ PEL,2005-01-02,38003201,2004-12-27,drop,,the change is dated above
 PEL,2005-07-15,190016005,2005-01-02,drop,,the change is dated above
 PEL,2005-09-25,209013133,2005-09-24,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2006/PIRAMAL_ENTERPRISES_LTD-500302-MARCH-2006.PDF,the shares issued are the difference (+0.00000); 190016005 to 209013133
 PEL,2006-03-31,209013133,2005-07-15,drop,,the change is dated above
+PENINLAND,2007-07-11,47090244,2007-07-10,bse_announcement,"BSE notice 20070803-6, scrip 503031","+ 5,000,000 to the holders of Dawn Mills, allotted this day; the numbers run 143,100 higher"
+PENINLAND,2007-10-16,235451220,2007-10-16,split_or_bonus,"BSE notice 20071022-2 and 20080102-6, scrip 503031","Rs 10 to Rs 2; the next lot begins at 235,451,221; 210,451,220 held before was worked out on a count that left out the Dawn Mills shares"
+PENINLAND,2007-12-28,279201220,2007-12-27,bse_announcement,"BSE notice 20080102-6, scrip 503031","+ 43,750,000 (institutional placement); allotment day and running total in the notice"
+PENINLAND,2008-03-31,279201220,2008-03-31,drop,,the change is dated above from the BSE notices
 PENTACOMMU,2001-06-01,22600000,2001-05-31,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2002/PENTASOFT_TECHNOLOGIES_LTD-531492-MARCH-2002.PDF,"day (give or take one) worked out from the weighted average, not printed in the report: 305 days of the first 4,500,000 (weighted average 30,149,315)"
 PENTACOMMU,2001-06-08,27600000,2001-06-07,bse_announcement,"BSE announcement of 2001-06-08, scrip 531492","+ 5,000,000"
 PENTACOMMU,2001-06-25,33100000,2001-06-24,bse_announcement,"BSE announcement of 2001-06-25, scrip 531492","+ 5,500,000"
@@ -2466,6 +2526,13 @@ PFIZER,2003-03-14,28797540,2003-03-13,dated_report,https://www.bseindia.com/HIS_
 PFIZER,2003-03-31,28797540,2002-11-30,drop,,the change is dated above
 PGHH,2003-12-10,32460736,2003-12-10,split_or_bonus,pre2010/actions.csv,
 PGHH,2004-07-08,32460000,2004-07-08,drop,,the change is dated above
+PHOENIXLTD,2007-06-09,14235756,2007-06-01,bse_announcement,"BSE notice 20070622-33, scrip 503100","+ 1,985,756 (preferential); allotted about this day: barred from sale for a year, to 8 June 2008"
+PHOENIXLTD,2007-08-06,19135756,2007-08-05,bse_announcement,"BSE notice 20070810-27, scrip 503100","+ 4,900,000 (institutional placement); allotment day and running total in the notice"
+PHOENIXLTD,2007-10-06,27135756,2007-10-05,bse_announcement,"BSE notice 20071019-21, scrip 503100","+ 8,000,000 to the holders of Ashok Ruia Enterprises; allotment day and running total in the notice"
+PHOENIXLTD,2008-02-13,135678780,2008-02-13,split_or_bonus,"BSE notice 20080219-2 and 20080909-9, scrip 503100","Rs 10 to Rs 2; 61,250,000 held before was worked out on a count that left out the three issues of 2007"
+PHOENIXLTD,2008-03-31,135678780,2008-03-31,drop,,the change is dated above from the BSE notices
+PHOENIXLTD,2008-08-04,144845445,2008-08-03,bse_announcement,"BSE notice 20080909-9, scrip 503100","+ 9,166,665 to the holders of Ruia Real Estate Development; allotment day and running total in the notice"
+PHOENIXLTD,2009-03-31,144845445,2009-03-31,drop,,the change is dated above from the BSE notices
 POLARIS,2000-04-26,34125100,2000-04-25,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2001/POLARIS_CONSULTING_&_SERVICES_LTD-532254-MARCH-2001.PDF,"split: ""the number of shares increased from 17,062,550 to 34,125,100""; ex-day 2000-04-26 (pre2010/actions.csv). The table's 27,100,000 doubles the count of March 1999"
 POLARIS,2001-03-31,34125100,2000-04-26,drop,,the change is dated above
 PRAJIND,2006-08-18,83545895,2006-03-31,bse_announcement,BSE notice 20060818-11,"+ 2,433,375; running total in the notice, which gives the day of listing but no allotment day"
@@ -2514,6 +2581,7 @@ PTC,2010-01-05,294547401,2009-05-27,nse_index_file,NSE index file held before,"+
 PUNANDLAMP,1999-12-31,9172673,1998-12-31,annual_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/1999/PUNJAB_ANAND_LAMP_INDS_LTD-504278-MARCH-1999.PDF,"+ 1,688,673 (preferential to Philips) during 1999, day not found; 7,484,000 at 31 December 1998"
 PUNJABCHEM,2004-09-22,4311324,2004-09-22,split_or_bonus,pre2010/actions.csv,
 PUNJABCHEM,2005-03-31,4311324,2004-03-31,drop,,the change is dated above
+PUNJABCHEM,2006-05-05,6583050,2006-05-04,bse_announcement,"BSE notice 20060623-7, scrip 506618","+ 2,271,726 to the holders of Alpha Drug India and STS Chemicals, allotted this day; 9,842 more were kept in abeyance"
 PUNJLLOYD,2005-12-29,52219836,2005-03-31,bse_announcement,BSE notice 20060105-12,the whole capital; allotment day and running total in the notice
 PUNJLLOYD,2007-05-10,261110495,2007-03-31,bse_announcement,BSE notice 20070510-16,"+ 11,315; running total in the notice, which gives the day of listing but no allotment day (161,155 forfeited shares, whose numbers stay used, taken off)"
 PUNJLLOYD,2007-06-29,261112980,2007-05-10,bse_announcement,BSE notice 20070629-19,"+ 2,485; running total in the notice, which gives the day of listing but no allotment day (161,155 forfeited shares, whose numbers stay used, taken off)"
@@ -2649,6 +2717,8 @@ RNRL,2007-10-25,1633130422,2007-10-24,bse_announcement,BSE announcement of 2007-
 RNRL,2008-03-31,1633130422,2007-03-31,drop,,the change is dated above
 ROLTA,2006-03-31,79918246,2005-06-30,drop,,the change is dated above
 ROLTA,2006-04-18,79918246,2006-04-17,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2006/ROLTA_INDIA_LTD-500366-MARCH-2006.PDF,"+ 16,071,429 depositary receipts (trading from 18 April 2006) and 154,122 employee shares; the table dates the June 2006 count to March"
+RPOWER,2008-02-01,2260000000,2008-01-31,bse_announcement,"BSE notice 20080207-29 and 20080612-22, scrip 532939",public issue; allotment day and running total in the notice
+RPOWER,2008-05-30,2396800000,2008-05-30,split_or_bonus,"BSE notice 20080617-26, scrip 532939","+ 136,800,000 (bonus, to the public holders only), allotted 11 June 2008; 80,000 held before was worked out on the count of 2005"
 RSWM,2004-07-28,21920000,2004-03-31,bse_announcement,BSE notice 20040728-6,"+ 2,035,958; running total in the notice, which gives the day of listing but no allotment day"
 RSWM,2005-03-31,21920000,2004-03-31,drop,,the change is dated above from the BSE notices
 RSWM,2006-03-13,23148689,2006-03-12,bse_announcement,BSE notice 20060607-17 to 20060615-22,"+ 1,228,689 in 2 lots; allotment day and running total in the notice"
@@ -3003,6 +3073,10 @@ SURYALAXMI,2005-10-10,11933990,2005-10-10,split_or_bonus,"BSE notice 20050916-21
 SURYALAXMI,2006-01-30,13362290,2006-01-29,bse_announcement,"BSE announcement of 2006-01-30, scrip 521200","+ 1,428,300 (preferential)"
 SURYALAXMI,2006-03-31,13362290,2004-03-31,drop,,the change is dated above
 SURYAROSNI,2006-03-31,26001250,2005-03-31,bse_announcement,BSE notice 20060818-18,"+ 600,000; running total in the notice; the day is that of the next dated count"
+SUVEN,2006-12-06,28725000,2006-12-05,bse_announcement,"BSE notice 20070403-17, scrip 530239","+ 3,725,000 to the holders of Asian Clinical Trials; allotment day and running total in the notice"
+SUVEN,2007-03-09,28816625,2006-12-06,bse_announcement,"BSE notice 20070309-1, scrip 530239","+ 91,625 (employee shares); running total in the notice, which gives the day of listing but no allotment day"
+SUVEN,2007-03-23,115266500,2007-03-23,split_or_bonus,"BSE notice 20070315-25 and 20070424-24, scrip 530239","Rs 2 to Re 1 and 1 bonus for 1; 100,000,000 held before was worked out on a count that left out the merger shares"
+SUVEN,2007-03-31,28816625,2007-03-31,drop,,the count before the split and bonus of 23 March 2007
 SYNDIBANK,2005-07-26,521968282,2005-07-25,bse_announcement,BSE notice 20050729-7,"+ 50,000,000; allotment day and running total in the notice"
 SYNDIBANK,2008-01-31,521968282,2005-04-15,drop,,the change is dated above from the BSE notices
 TATACHEM,2004-07-15,215188941,2004-07-14,bse_announcement,BSE notice 20040830-11,"+ 34,464,000; allotment day and running total in the notice"
@@ -3042,6 +3116,9 @@ TATASTLBSL,2003-03-31,40471662,2002-03-31,drop,,the change is dated above
 TATASTLBSL,2006-03-31,41271662,2005-03-31,bse_announcement,BSE notice 20060706-20,"+ 500,000; running total in the notice; the day is that of the next dated count"
 TATASTLBSL,2007-01-16,42471662,2006-03-31,bse_announcement,BSE notice 20070116-15,"+ 1,200,000; running total in the notice, which gives the day of listing but no allotment day"
 TATASTLBSL,2007-03-31,42471662,2006-03-31,drop,,the change is dated above from the BSE notices
+TCI,2006-09-21,13501128,2006-09-20,bse_announcement,"BSE notice 20061211-10, scrip 532349","+ 3,001,128 (15,005,640 of Rs 2) to the holders of TCI Seaways; allotment day in the notice, which counts in shares of Rs 2"
+TCI,2006-12-05,67505640,2006-12-05,split_or_bonus,"BSE notice 20061211-10, scrip 532349","Rs 10 to Rs 2; 52,500,000 held before was worked out on a count that left out the merger shares"
+TCI,2007-03-31,67505640,2007-03-31,drop,,the change is dated above from the BSE notices
 TCS,2004-08-25,478287409,2004-08-24,dated_report,"BSE announcement of 2004-10-05, scrip 532540","first day of trading: the count of 31 March 2005 less the 1,827,400 staff shares, the only issue the company announced in between"
 TCS,2004-09-29,480114809,2004-09-28,bse_announcement,"BSE announcement of 2004-10-05, scrip 532540","+ 1,827,400 (staff)"
 TCS,2005-03-31,480114809,2004-03-31,drop,,the change is dated above
