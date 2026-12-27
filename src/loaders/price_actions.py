@@ -41,7 +41,7 @@ NOT_TAKEN = {"no move": "the price did not move by it", "duplicate": "the same a
 _KIND = (("demerger", r"demerger|scheme of arrangement|software business|cement business|automobile business|IT services"),
          ("dividend", r"dividend|\bdiv\b"), ("rights", r"rights"), ("consolidation", r"consolidat|capital reduc|debenture"),
          ("split", r"split|\bspl\b"), ("bonus", r"bonus"))
-_RUPEES = re.compile(r"dividends?(?: of)?(?: [\d.]+% ?[(,]?)? ?\(?Rs\.? ?(\d+(?:\.\d+)?)", re.I)
+_RUPEES = re.compile(r"dividends?(?: of)?(?: [\d.,]+% ?[(,]?)? ?\(?Rs\.? ?(\d+(?:\.\d+)?)", re.I)
 _FINDING = re.compile(r"\bF\d{2,3}\b")
 
 

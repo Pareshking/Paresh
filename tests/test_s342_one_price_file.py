@@ -238,6 +238,11 @@ def test_every_action_before_2010_has_a_kind_and_a_company():
     assert len(other) <= 5, other          # three say only "taken out in the long file"
 
 
+def test_the_rupees_of_a_payout_are_read_from_its_words():
+    for words, rupees in (("special dividend of 1,000%, Rs 100 a share", "100"), ("special dividend of 40% (Rs 4 a share)", "4"), ("final dividend Rs 2.7, ex 2001-07-17", "2.7")):
+        assert price_actions._RUPEES.search(words).group(1) == rupees
+
+
 def test_the_report_of_a_build_travels_in_the_file(published):
     meta = json.loads(pq.read_schema(published / ph.CLOSE_FILE).metadata[ph.META])
     assert meta["ended"] == ["C"] and meta["report"] == json.loads((published / ph.REPORT_FILE).read_text())

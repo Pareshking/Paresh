@@ -839,6 +839,10 @@ def _let_winners_run(target: pd.Series, standing: pd.Series, prev_holdings,
     return out
 
 
+# A share of the book this small is what rounding left of a buy there was no cash for, not a holding (S342).
+NO_HOLDING = 1e-9
+
+
 def _fixed_buys(target: pd.Series, standing: pd.Series, prev_holdings, hold_cap: float,
                 buy_w: float, sector_map: dict[str, str] | None = None,
                 sector_cap: float | None = None) -> pd.Series:
@@ -853,7 +857,7 @@ def _fixed_buys(target: pd.Series, standing: pd.Series, prev_holdings, hold_cap:
         return target
     prev = set(prev_holdings or [])
     stands = [float(standing.get(s, 0.0)) if s in prev else 0.0 for s in names]
-    kept = np.array([x > 0 for x in stands])
+    kept = np.array([x > NO_HOLDING for x in stands])
     capped_ind = sector_map is not None and sector_cap is not None
     # Each name's industry as a number, a name without one alone in its own (arrays, not label lookups in 20-row
     # Series: S311, audit U02-07; the same bits, held by tests/test_s311_engine.py).
