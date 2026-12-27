@@ -37,6 +37,7 @@ COLUMNS = {"Open Price": "open", "High Price": "high", "Low Price": "low", "Clos
            "No. of Trades": "trades", "Total Turnover (Rs.)": "value", "Deliverable Quantity": "delivered"}
 ENOUGH = .99                    # of the rows held on 27 Dec 2026
 DOCUMENTS_ENOUGH = .8           # some sites refuse a machine's address
+DOCUMENTS_MOST = 1.6e9          # bytes: R2 held 2.39 GB of its free 10 on 26 Dec 2026, and its check warns at 4
 
 
 def table(csv: bytes, code: str, company: str) -> pd.DataFrame:
@@ -100,6 +101,8 @@ def documents(out: Path) -> list[tuple[Path, str]]:
     print(f"{held} of {len(links)} documents; not held: {[x[0] for x in listed if not x[1]]}")
     if held < DOCUMENTS_ENOUGH * len(links):
         raise SystemExit("not written: too many documents did not answer")
+    if path.stat().st_size > DOCUMENTS_MOST:
+        raise SystemExit(f"not written: {path.stat().st_size / 1e9:.2f} GB is more than R2 has room for now")
     return [(path, "reference/share_count_documents")]
 
 
