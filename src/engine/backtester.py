@@ -28,6 +28,7 @@ from src.engine.metrics import (a_year_rate, annual_volatility, calendar_years, 
                                 sortino)
 from src.engine.calendar_momentum import (
     GAP_RETURNS_FROM, anchor_frame, daily_log_returns, gap_log_returns, period_sharpe_at, winsorised_z,
+    year_window_start,
 )
 from src.engine.corporate_actions import adjust_prices
 from src.engine import compute_gate, liquidity, rebalance_calendar
@@ -99,7 +100,6 @@ def _rolling_high_at(prices: pd.DataFrame, idx: int, legacy: bool = False) -> pd
     The result owns its array, so keeping ~200 of them (``_high_at_cache``)
     pins no window: the 8 Oct 2026 incident, tests/test_memory_guardrails.py.
     """
-    from src.engine.calendar_momentum import year_window_start
     first = max(0, idx - 251) if legacy else year_window_start(prices.index, idx)
     window = prices.iloc[first : idx + 1].to_numpy(dtype="float64")
     finite = np.isfinite(window)
@@ -226,8 +226,8 @@ def _composite_z_score(
     available to it, matching apply_calendar_momentum() in
     src/engine/calendar_momentum.py.
     """
-    composite = pd.Series(0.0, index=prices.columns)
-    available_weight = pd.Series(0.0, index=prices.columns)
+    composite = np.zeros(len(prices.columns))
+    available_weight = np.zeros(len(prices.columns))
     # Loop-invariant: five windows share one stale-anchor frame.
     if prices_anchor is None:
         prices_anchor = anchor_frame(prices)
@@ -247,10 +247,12 @@ def _composite_z_score(
         # than its configured weight here while carrying all of it on screen.
         # A degenerate cross-section comes back all-NaN and therefore
         # contributes no score and no available weight, as before.
-        z = winsorised_z(raw_mom)
-        composite += z.fillna(0.0) * cw
-        available_weight += z.notna().astype(float) * cw
-    return composite.div(available_weight.replace(0.0, np.nan))
+        z = winsorised_z(raw_mom).to_numpy()
+        scored = ~np.isnan(z)
+        composite += np.where(scored, z, 0.0) * cw
+        available_weight += scored * float(cw)
+    available_weight[available_weight == 0.0] = np.nan
+    return pd.Series(composite / available_weight, index=prices.columns)
 
 
 # Share lines of one company: a book holds at most one, so the 5% per-stock
@@ -564,7 +566,8 @@ def _gate_mask(
     day = pd.Timestamp(on)
     if day not in gate.index:
         raise KeyError(f"extra_gate has no row for the signal of {day:%d %b %Y}")
-    g = gate.reindex(columns=columns).loc[day].fillna(False).astype(bool)
+    # The day's row alone: the whole frame of 27 years was put in this order at every rebalance (S343).
+    g = (gate.loc[day] if gate.columns.equals(columns) else gate.reindex(columns=columns).loc[day]).fillna(False).astype(bool)
     is_held = columns.isin(list(held))
     if mode == "both":
         return g
@@ -1272,14 +1275,30 @@ def _signal_scores(prices, log_ret, idx, windows, weights, *, anchor, metric, me
     across a hole (S264 C04-031); before it, `log_ret`, so a frozen month replays."""
     if gap_ret is not None and gap_from and pd.Timestamp(on).normalize() >= pd.Timestamp(gap_from):
         log_ret = gap_ret
+    # Only the rows the longest window can read (S343): the members' columns of the whole history were copied, three
+    # frames of them, at every rebalance: 3.2 of the 8.5 s of the default run. The months are one more than the longest
+    # window, so each window opens on the same session and a history too short for one is still seen as too short.
+    if prices.index.is_monotonic_increasing and not legacy_start:
+        longest = max((int(w) for w, cw in zip(windows, weights) if cw > 0), default=0)
+        first = year_window_start(prices.index, idx, months=longest + 1)
+        rows = slice(first, idx + 1)
+        prices, log_ret, idx = prices.iloc[rows], log_ret.iloc[rows], idx - first
+        anchor = None if anchor is None else anchor.iloc[rows]
     if (members is not None and members_from
             and pd.Timestamp(on).normalize() >= pd.Timestamp(members_from)):
-        cols = members[members.astype(bool)].index.intersection(prices.columns)
-        return _composite_z_score(
-            prices[cols], log_ret[cols], idx, windows, weights,
-            prices_anchor=None if anchor is None else anchor[cols], metric=metric,
+        if members.index is prices.columns or members.index.equals(prices.columns):
+            at = np.flatnonzero(members.to_numpy(dtype=bool))
+        else:
+            at = prices.columns.get_indexer(members[members.astype(bool)].index.intersection(prices.columns))
+        # By position: the same names were looked up in four frames at every rebalance (S343).
+        score = _composite_z_score(
+            prices.iloc[:, at], log_ret.iloc[:, at], idx, windows, weights,
+            prices_anchor=None if anchor is None else anchor.iloc[:, at], metric=metric,
             legacy_start=legacy_start,
-        ).reindex(prices.columns)
+        )
+        out = np.full(len(prices.columns), np.nan)
+        out[at] = score.to_numpy()
+        return pd.Series(out, index=prices.columns)
     return _composite_z_score(prices, log_ret, idx, windows, weights,
                               prices_anchor=anchor, metric=metric, legacy_start=legacy_start)
 
@@ -1578,6 +1597,20 @@ def run_backtest(
     _ath_on = ath_pct is not None or exit_ath_pct is not None
     if _ath_on:
         _ath_hist = ath_history(prices)
+        ath_values = prices.to_numpy(dtype=float)
+
+    _ath_run: list = [0, np.full(prices.shape[1], np.nan)]      # rows read, highest close in them
+
+    def _ath_at(idx: int) -> pd.Series:
+        """`prices.iloc[: idx + 1].max()`: only the rows since the last signal are read, not every one from the first
+        (S343: about 10 of the 27 s of a run from 1999 with this rule)."""
+        read, high = _ath_run
+        if idx + 1 < read:
+            return prices.iloc[: idx + 1].max()
+        if idx + 1 > read:
+            high = np.fmax(high, np.fmax.reduce(ath_values[read: idx + 1], axis=0))
+            _ath_run[:] = [idx + 1, high]
+        return pd.Series(high, index=prices.columns)
 
     def _ath_trusted(idx: int) -> pd.Series:
         return ath_trusted(_ath_hist, prices.index[idx], ath_min_years)
@@ -1696,7 +1729,7 @@ def run_backtest(
         near_high = _p >= _hi * high_pct
         valid = above_ema & near_high & (_p > 0)
         # Highest close on file up to the signal date -- never a later one.
-        _ath = prices.iloc[: start_idx + 1].max() if _ath_on else None
+        _ath = _ath_at(start_idx) if _ath_on else None
         _ath_ok = _ath_trusted(start_idx) if _ath_on else None
         near_ath = ((_p >= _ath * ath_pct) | ~_ath_ok) if ath_pct is not None else None
         if near_ath is not None:
@@ -2231,7 +2264,7 @@ def run_backtest(
         p_above_ema = _pp > _pema
         p_near_high = _pp >= _phi * high_pct
         p_valid = p_above_ema & p_near_high & (_pp > 0)
-        _path = prices.iloc[: rebal_idx + 1].max() if _ath_on else None
+        _path = _ath_at(rebal_idx) if _ath_on else None
         _path_ok = _ath_trusted(rebal_idx) if _ath_on else None
         p_near_ath = ((_pp >= _path * ath_pct) | ~_path_ok) if ath_pct is not None else None
         if p_near_ath is not None:
