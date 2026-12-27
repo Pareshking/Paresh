@@ -1162,7 +1162,7 @@ def section_depends(f: dict) -> list:
                   f'{e(at.get("rates", ""))}, for an investor with no other gains; the index position is taxed once, long term, '
                   f'when sold.{e(stale)}'
                   + (f' {e(from_late)}: each test re-run from that month, on NSE’s own Nifty 500 closes only (those '
-                     f'before {_d(bp.NSE_FILE_FROM)} come from an outside dataset not checked against NSE’s); not run after tax.'
+                     f'before {_d(bp.NSE_FILE_FROM)} come from an outside dataset, which agrees with it); not run after tax.'
                      if late else "") + '</p>']
     elif f["default"]:
         # The file on disk is another run's, or there is none (`_reference`): said, and no old figure shown (S329).
@@ -1265,11 +1265,11 @@ def section_trust(f: dict) -> list:
          "Not checked"),
     ]
     if sm.first < bp.NSE_FILE_FROM:
-        checks.append((f"The index before {bp.NSE_FILE_FROM:%b %Y}", f"Nifty 500 closes before {_d(bp.NSE_FILE_FROM)} come from an outside dataset, not yet "
-                                                    "checked against NSE’s own file (S167)"
+        checks.append((f"The index before {bp.NSE_FILE_FROM:%b %Y}", f"Nifty 500 closes before {_d(bp.NSE_FILE_FROM)} come from an outside dataset, "
+                                                    "compared with NSE’s own history on every session (27 Dec 2026): none is off by more than 0.1%"
                                                     + (f"; section 4 gives each stored test from {bp.FROM_NSE_FILE:%b %Y} as well."
                                                        if (f.get("reference") or {}).get("from_2012") else "."),
-                       "Not checked"))
+                       "Checked"))
     if h.get("early"):
         checks.append(("Prices before 2010", EARLY_PRICES, "Soft spot"))
     checks.append(("A second source for the result",

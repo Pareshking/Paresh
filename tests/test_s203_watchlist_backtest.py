@@ -765,15 +765,15 @@ def test_bt_tr_3():
     assert rows["Sector cap"] == ("Uses today’s sector labels for every year, not the label of the day (labels from "
                                   "outside NSE’s lists are dated only from 4 Dec 2026).")
     # No vendor in a sentence (rule 13): an outside dataset, not "the Kaggle dataset".
-    assert rows["The index before Feb 2012"] == ("Nifty 500 closes before 21 Feb 2012 come from an outside dataset, not "
-                                                 "yet checked against NSE’s own file (S167).")
+    assert rows["The index before Feb 2012"] == ("Nifty 500 closes before 21 Feb 2012 come from an outside dataset, "
+                                                 "compared with NSE’s own history on every session (27 Dec 2026): none is off by more than 0.1%.")
     assert "The index before Feb 2012" not in _rows(html_of(bv.section_trust(_f(summary=_sm(first=pd.Timestamp("2013-01-01"))))))
     assert "Kaggle" not in bv.Path(bv.__file__).read_text(encoding="utf-8").split("def section_trust")[1].split("def ")[0]
 
 
 @pytest.mark.parametrize("cur, first, want", [
     (0, "2010-02-01", "Survivorship and look-ahead are handled; costs, tax and the choice of rules are the soft spots; "
-                      "3 checks are not made."),
+                      "2 checks are not made."),
     (5, "2013-01-01", "Look-ahead is handled; survivorship, costs, tax and the choice of rules are the soft spots; "
                       "2 checks are not made."),
 ])
