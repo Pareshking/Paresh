@@ -10,7 +10,7 @@ list of what they asked for from 20 to 27 Dec, read from the session records and
 | After-tax return, end value and deepest fall for any settings, index and start | With the engine. Replaces November's "no after-tax figure for custom runs" | The live rules' figure on the page does not move; a year whose tax rate is not on file says so |
 | The results below (20 to 28, and those offered) | Not started | Each on the page with one or two plain sentences |
 | Page redesign | **On hold until the user says go.** The first preview is a local branch | A new preview with these rows marked done or not, and the user's yes |
-| What was missed | The user's "Almost": what else is not known. Eleven more sessions are being read | Finds added here |
+| What was missed | The user's "Almost": what else is not known. Eleven more sessions read: 12 leads, 31 to 42 | The user says which are wanted |
 
 **Rules for building.** Today's settings first, the rest grouped and folded. An option that lost in the tests is still offered, with what the tests found beside it. None of 124 changes
 beat the live rules by more than luck ([S337](S337_MONTE_CARLO_RESULTS_2026-12-26.md)), so changed settings show the odds of luck. Sector labels that are only today's are said to be so on old years.
@@ -59,3 +59,24 @@ Nothing goes live before the 5 January freeze read and the user's yes.
 ## Offered on 24 Dec, never answered
 
 Included unless the user says no: interest on idle cash; money invested over time; best and worst point during a trade; profit from the few best trades; results by rank group; trading cost that depends on how much the stock trades.
+
+## Asked for in another project of the owner's: wanted here too? (27 Dec, the user to say)
+
+Found in eleven other sessions. Leads, not yet requests for this page; nothing here is built until the user says so. New against the list above:
+
+| # | What | Note |
+|---|---|---|
+| 31 | Buy after a new high, then a base of at least N weeks, then a cross above the 100 or 200-day average | 1,080 versions run as research there, none passed |
+| 32 | Review by calendar: monthly, quarterly, half-yearly, yearly, and in which months | Today: every N sessions |
+| 33 | Weights by score; stock and sector limits in the form | |
+| 34 | No purchase or sale of a share locked at its price limit; it trades the next day | Costs by traded value: offered above |
+| 35 | Results in rising, falling and flat markets and in the named falls: 2008, 2011, 2015-16, 2018-19, 2020, 2022, 2024-25 | |
+| 36 | Against all shares of the list held equally | Beside the index with dividends (30) |
+| 37 | Average fall, Calmar, beta, alpha, information ratio, cost and tax a year | Folded |
+| 38 | Returns by day, week, month, quarter, calendar year or financial year | Widens 22 |
+| 39 | Market filter with a part in cash (such as half), not only all or none | Widens 9 |
+| 40 | Every five-year block: share of blocks ahead of the market, said plainly | Figures are in section 8 |
+| 41 | Limits on ups and downs (such as 10 to 15%) and a smallest rise (such as 5%) | |
+| 42 | The default page prepared each night, so it opens in seconds, not about 25 | Offered 24 Dec, not answered |
+
+Holding for a fixed number of months is 13; small changes to the settings and the odds of luck are 20 and 27; leaving out the Nifty 100 is on the page. Not possible with the data held: surveillance lists by date, company results.
