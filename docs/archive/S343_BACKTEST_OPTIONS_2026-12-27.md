@@ -188,3 +188,32 @@ A tap opens the group **in the page**, under the bar, as a full list: rule, on o
 
 **Weak points:** ready-made sets were picked after seeing this history; the count of tries is easily ignored; all verdicts are from the old prices and are run again before the rendering shows them.
 **Not checked:** that the page can keep old results on screen while a new run works (Streamlit needs a draft and a separate run state; to be built and timed).
+
+### Visit 3 (04:30): list, dates, shares, size, money, review
+| Setting | Where | Default | Words, and what it warns about |
+|---|---|---|---|
+| **List** | In sight | Nifty 500 | Each list shows its first month: Nifty 500 and 50 July 1999; 100 and Next 50 February 2000; Midcap 150 and Smallcap 250 April 2016; Microcap 250 October 2021; 750 November 2021. The changed run is compared with the live rules over the same months |
+| **Shares** | In sight | 20 | On another list it follows the list: 4%, at least 5, sold below 4.5 times that place. "Nifty 50: 5 shares, sold below 23rd place · Keep 20 instead" |
+| **From** (To inside) | In sight | July 1999 | 1999 · 2010 · 2020 · Last 5 years · pick a month. Too early: "Smallcap 250 starts April 2016, so the test does too"; his date returns with an older list. Under five years: "Too short to judge" |
+| 5 to 30 shares side by side; lookbacks of 1, 3, 6, 9, 12 months | Own section under the results | Live rules, prepared nightly | After a change: "Compare (about 2 minutes)". His row is marked, no winner is |
+| **Company size** | Buying | Any size | Large 1-100 · Mid 101-250 · Small 251-500 · Micro 501 on, or places from-to. Rupee limits one tap further ("₹5,000 crore meant more in 1999"). Always says how many places stayed in cash and how many shares had no size on file |
+| **Smallest trading** | Buying | Off | "₹[ ] of every ₹10 lakh traded that day" for all years, or ₹ crore a day; one at a time |
+| **Starting money, whole shares only** | Money and costs | ₹50,000, off | Off gives the rules' own result; the whole-share result stands beside it on the first screen (below) |
+| **Review** | Waiting | Every month, last trading day | Month · Quarter · Half-year · Year, then which months; the day of the month; every N trading days stays, folded. "On other days these rules made x% to y%" |
+
+Nothing is left out. The sceptic asked to drop the day of the month as a setting; it is on today's page, so it stays, folded.
+
+**₹50,000 tested, because all six seats split over it** (new prices, before tax, whole shares at that day's price):
+
+| Start | Any amount | ₹50,000, whole shares | ₹2 lakh, whole shares |
+|---|---|---|---|
+| 1999 | 28.6% a year | 27.9% | not run |
+| January 2010 | 24.8% | 23.1% | 24.4% |
+| January 2020 | 29.8% | 24.1%, 23% of it idle | 28.2% |
+| January 2024 | 7.4% | 0.4%, 52% of it idle | 6.1% |
+
+At 20 shares each place gets ₹2,500, and many shares now cost more than that. So a run from 1999 hides the problem (the account had grown before prices rose), and a start today shows it. **Settled:** the headline stays free of size; under it one line gives his amount: "With ₹50,000 and whole shares: 27.9% a year from 1999; from 2020, 24.1%, because a fifth of it could not be invested." When whole shares are on, a choice: leave the money in cash, or buy the next ranked share he can afford (to be built and tested).
+
+**Fewer shares on a small list, tested:** Nifty 50 with 5, 10, 20 shares: 18.0%, 15.5%, 13.7% a year, worst fall 46%, 42%, 41%. Nifty 100: 17.9%, 17.7%, 16.0%; 54%, 50%, 44%. Holding 20 of 50 is close to owning the list. This is why the number follows the list, as the user asked; five shares also means a deeper fall and more luck.
+
+**Weak points:** 4% with a floor of 5 is our choice, not a tested best. In the whole-share test about one price in ten had no printed price for the day under that name, and the adjusted one was used, which makes the loss look smaller than it is. It charges no flat fee per sale, which weighs more on ₹2,500. **Not checked:** share counts for company size before 2010, list by list.
