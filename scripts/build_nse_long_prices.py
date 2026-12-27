@@ -270,7 +270,7 @@ def ohlcv_file(close: pd.DataFrame, detail: dict, prices: pd.DataFrame, cells: p
     try:
         bse = None
         if len(cells):
-            bse = pd.read_parquet(bse_path, columns=["date", "code", "open", "high", "low", "shares"],
+            bse = pd.read_parquet(bse_path, columns=["date", "code", "open", "high", "low", "shares", "value"],
                                   filters=[("code", "in", sorted({int(c) for c in cells["bse_code"]}))])
         bars = nse_ohlcv.build(close, detail, nse_ohlcv.day_rows(prices, cells, bse))
         nse_ohlcv.write(bars, path)

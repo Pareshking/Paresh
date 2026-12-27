@@ -7,11 +7,10 @@ adjusted prices we already using". It did not: the published file held closes an
 
 | File | Rows | Size | Written by |
 |---|---|---|---|
-| `nse_long_ohlcv.parquet`, 2008 to date | 4,460,603; 1,481 stocks | 72 MB | `nse_long_prices.yml`, every build |
-| `nse_early_ohlcv.parquet`, Aug 1997 to 2009 | 1,987,035; 903 stocks | 28 MB | `nse_early_prices.yml`, when its folder changes |
+| `nse_long_ohlcv.parquet`, 2008 to date | 4,460,603; 1,481 stocks | 87 MB | `nse_long_prices.yml`, every build |
+| `nse_early_ohlcv.parquet`, Aug 1997 to 2009 | 1,993,494; 903 stocks | 35 MB | `nse_early_prices.yml`, when its folder changes |
 
-One row a stock and session, sorted by stock. The columns are in the head of `src/loaders/nse_ohlcv.py`. **Reader:** the owner's RS-Stages /
-Surge site, from the release each morning. No page of this app loads them.
+One row a stock and session, sorted by stock. The columns are in the head of `src/loaders/nse_ohlcv.py`. **Reader:** another site of the owner's, from the release each morning. No page of this app loads them.
 
 **Two files, not one.** Every split of today moves the prices of 1999. One file would rewrite two million old rows on every
 such night, and the years before 2010 have their own job. `nse_ohlcv.join(early, long, repeats)` makes one table, on today's
@@ -29,6 +28,8 @@ basis, as the Backtest joins its closes; `repeats` is in `nse_long_report.json` 
 - **Consolidations at a rename** (Paisalo, Signet, Nandan): old volume is divided by ten.
 - **Before 2010** the action's words decide; `share_factors.csv` names the sixteen where they do not, and the build stops on a new one.
 - **A day only BSE dealt**: BSE's own open, high, low and volume, `exchange` BSE. Volume there is BSE's.
+- **`value`** is the rupees traded that day on `exchange`, as printed, never adjusted. R2's rows of 2010 to 2019 carry it x 1e5; those days are
+  divided back by the rule of `src/loaders/nse_value.py`.
 - **Zeros** printed for open, high or low are blank. Nothing else is touched.
 
 ## What was checked
@@ -37,6 +38,7 @@ basis, as the Backtest joins its closes; `repeats` is in `nse_long_report.json` 
 |---|---|
 | Close equal to the site's | All 4,673,888 cells from 2008 (55 repeated names included) and all 1,987,035 before 2010 |
 | Joined closes against the Backtest's join | 6,408,603 cells; 3,482 differ, by one unit of 32-bit rounding (2 in 10 million), all in columns of renamed stocks |
+| Rupees traded against the site's own `nse_long_value.parquet` | Equal on all 4,455,890 NSE rows from 2008; the middle row of every year, 1997 to 2026, is 1.00 of close x volume |
 | Our pack against NSE's CM bhavcopy, 4,702 sessions | High, low, volume equal on 8,492,499 rows; close on all but one T0 row |
 | CM bhavcopy against NSE's full bhavcopy (public mirror, 3,991 sessions, Jun 2010 on) | Open, high, low, close, volume all equal on 7,454,991 of 7,454,994 rows. Two are blank in the mirror; one volume differs (WTICAB, 19 Feb 2024) |
 | BSE's own bars, 2008 on (3.94 million rows, closes within 2%) | High within 3% on 98.0%, low 98.2%, open 94.3% |

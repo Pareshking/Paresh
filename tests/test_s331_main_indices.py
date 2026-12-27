@@ -109,3 +109,10 @@ def test_the_indices_fit_inside_each_other_since_nse_made_them_so():
         assert outside("nifty_200", parts[:3], day) <= second_line
         assert outside("nifty_500", parts, day) <= second_line
         assert not any(outside(p, ["nifty_500"], day) - second_line for p in parts)
+
+
+def test_the_nifty_100_is_100_on_every_day_before_2010(lists):
+    """A date wrong in one of its halves leaves 99 or 101: Punjab National Bank, May 2004 (F99)."""
+    days = sorted({d for i in ("nifty_50", "nifty_next_50") for d in lists[i] if "2003" <= d < "2010"})
+    assert len(days) > 20
+    assert {len(ix.members("nifty_100", d, reconstruction=True)) for d in days} == {100}

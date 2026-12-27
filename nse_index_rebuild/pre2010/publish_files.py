@@ -111,7 +111,7 @@ def ohlcv(full: Path, bse_file: Path, out: Path) -> dict:
     from src.loaders import nse_ohlcv
 
     key = bp.chains()
-    p = pd.read_parquet(full, columns=["company", "date", "open", "high", "low", "close", "volume", "factor", "adj_close", "series", "exchange"])
+    p = pd.read_parquet(full, columns=["company", "date", "open", "high", "low", "close", "volume", "value", "bse_value", "factor", "adj_close", "series", "exchange"])
     p = p.sort_values(["company", "date"], kind="stable").reset_index(drop=True)
     p["share_factor"] = bp.share_factors(p, pd.read_csv(HERE / "actions.csv", parse_dates=["date"]), key)
     b = pd.read_parquet(bse_file, columns=["company", "date", "open", "high", "low", "close", "volume"])
@@ -120,6 +120,7 @@ def ohlcv(full: Path, bse_file: Path, out: Path) -> dict:
     b = b.explode("company").drop_duplicates(["company", "date", "close", "volume"]).set_index(["company", "date", "close", "volume"])
     taken = p["exchange"].eq("BSE")
     bars = b.reindex(pd.MultiIndex.from_frame(p.loc[taken, ["company", "date", "close", "volume"]]))
+    p["value"] = p["value"].where(~taken, p["bse_value"]).astype("float32")
     prices = ["open", "high", "low"]
     p.loc[taken, prices] = bars[prices].to_numpy()
     p[prices] = p[prices].where(p[prices] > 0)

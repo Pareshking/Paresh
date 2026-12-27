@@ -44,7 +44,7 @@ name: NSE long price file (backtests from 2010)
 # publish it"): scripts/build_daily_history.py, on the file just published. It
 # only warns: the app builds that history itself when the copy is missing.
 # Beside the closes, every build writes nse_long_ohlcv.parquet (S338; owner, 27 Dec 2026: "If not we should have it"): the
-# same adjusted closes with the day's open, high, low and volume. Its reader is the owner's RS-Stages / Surge site, which
+# same adjusted closes with the day's open, high, low and volume. Its reader is another site of the owner's, which
 # reads the release each morning; no page here loads it and it has no R2 copy. It has its own guard and its own upload, so a
 # fault in it never holds up the closes. It needs the opens in the raw pack, which the first full re-read after S338
 # (a Saturday, or full=yes) puts there from R2's nse/prices_daily; nothing new is asked of NSE.

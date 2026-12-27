@@ -10,7 +10,9 @@ the count in force. counts.csv columns:
     shares      equity shares in issue
     not_before  the last day the previous count was still seen: the change lies
                 after it and on or before `from`; equal to `from` for a split or
-                bonus, which is dated by its ex-date
+                bonus, which is dated by its ex-date. A count worked out on a split
+                is not a count seen: a change read after the split may have come
+                before it (Gammon India's issues of late 2004, split in March 2005)
     source      where the figure was read (SOURCES)
 
 A split or bonus multiplies the count on its ex-date, because the price falls
@@ -152,7 +154,7 @@ def series(obs: pd.DataFrame, acts: pd.DataFrame | None, unmade: list | None = N
             run *= f
             out.append({"from": d, "shares": round(run), "not_before": d, "source": "split_or_bonus"})
         if abs(n / expect - 1) > SAME:
-            out.append({"from": day, "shares": n, "not_before": max([prev[0], *[d for d, _ in between]]), "source": src})
+            out.append({"from": day, "shares": n, "not_before": day if between and between[-1][0] == day else prev[0], "source": src})
         prev = (day, n)
     # A split or bonus after the last count seen (Sun Earth Ceramics, February 2001).
     run = prev[1] if prev else 0

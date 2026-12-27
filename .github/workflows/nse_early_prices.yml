@@ -8,7 +8,7 @@ name: NSE prices before 2010 (Backtest from 1999)
 # BSE's table is R2's reference/bse_history, saved by hand on 27 Dec 2026; without it nothing is built or published.
 # Readers: `close` and `value`, the Backtest page (src/loaders/nse_early.py). `raw`, this job: every later build starts from it.
 # `full`, scripts/research/backtest_1998_2009.py, and kept at the user's word (26 Dec 2026: "saving all the data so in future
-# if we want to add any additional parameters we can add it"). `ohlcv` (S338), the owner's RS-Stages / Surge site: adjusted open to
+# if we want to add any additional parameters we can add it"). `ohlcv` (S338), another site of the owner's: adjusted open to
 # volume, on the release only. A file whose bytes have not changed is not written again.
 on:
   push:

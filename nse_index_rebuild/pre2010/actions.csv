@@ -245,7 +245,7 @@ date,ticker,factor,action,source,note
 2000-04-26,REGENCERAM,0.8788,"interim dividend Rs 1.2, ex 2000-04-26","Economic Times dividend table; record date 2000-05-19 as read on BSE's site by the user's search tool, not opened here; NSE's settlement rule",inferred
 2000-05-03,ASHKLEYFIN,0.8716,"interim dividend Rs 4, ex 2000-05-03","Rediff, company announcements of 2000-04-22 (record date 2000-05-26); ex-date by NSE's settlement rule",
 2000-05-03,SHANTIGEAR,0.8987,"interim dividend Rs 5, ex 2000-05-03","Rediff, company announcements of 2000-04-08 (record date 2000-05-24); ex-date by NSE's settlement rule",
-2000-05-03,VLSFINANCE,0.5,"bonus 1:1 (Trendlyne says 2:1; the price settled at Rs 23 from 36, which fits 1:1)",Arihant and Trendlyne action tables disagree on the ratio,
+2000-05-03,VLSFINANCE,0.333333,"bonus 2:1, ex 3 May 2000","VLS Finance annual report 2000-01: ""Bonus shares in the ratio of two shares for every one share held""; 1,32,65,000 shares became 3,97,95,000 (F96)",
 2000-05-10,MAX,0.5,bonus 1:1 ex 2000-05-08,Trendlyne and Arihant action tables,
 2000-05-10,SYNDIBANK,0.8564,"interim dividend Rs 1.4, ex 2000-05-10","Rediff, company announcements of 2000-05-08 (record date 2000-05-16); the first settlement start after the announcement",inferred
 2000-05-24,IDBI,0.8671,"final dividend Rs 4.5, ex 2000-05-24","Economic Times dividend table; ex-date from the book closure of 17 Jun 2000 (Goodreturns): the settlement start 22 to 28 days before, as in NSE's own list",

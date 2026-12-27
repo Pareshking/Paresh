@@ -301,7 +301,7 @@ def action_factors(close: pd.DataFrame, actions: pd.DataFrame
         before = float(s[s.index < r.date].dropna().iloc[-1])
         factor = rights_factor(before, r.issue_price, r.ratio_new, r.ratio_held)
         verdict = "no terms" if np.isnan(r.issue_price) else "not in the money"
-        if np.isfinite(factor) and RIGHTS_FLOOR < factor < 1 - STEP_TOL:
+        if np.isfinite(factor) and factor < 1 - STEP_TOL and (factor > RIGHTS_FLOOR or _confirms(move, factor)):
             verdict = "rights"
             factors.at[day, r.symbol] *= factor
         rows.append({**out, "bc_factor": factor, "session": day, "move": move, "verdict": verdict})
@@ -430,7 +430,8 @@ def _dividends(actions: pd.DataFrame) -> pd.DataFrame:
 # theoretical ex-rights price over the last close before the ex-date,
 #     (held x P + new x S) / ((held + new) x P),   S = face value + premium.
 # Only an issue priced under the market moves the price; a factor below
-# RIGHTS_FLOOR is a misread, not a rights issue.
+# RIGHTS_FLOOR is a misread unless the ex-date's fall confirms it (F98: TIL 28:10 at par,
+# 26 Mar 2024, x0.276 on a fall of x0.282; SADHNANIQ 8:1 at par, 18 Feb 2026, x0.270 on x0.296).
 RIGHTS_FLOOR = 0.3
 
 
