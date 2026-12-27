@@ -51,7 +51,7 @@ from src.loaders import index_total_return as total_return
 from src.loaders.price_loader import fetch_benchmark_history
 from src.ui import page_kit as kit
 from src.ui.system_param import page_href
-from src.ui.views.dashboard_home_view import END, HOME_CSS, Chart, emit, how, sg
+from src.ui.views.dashboard_home_view import END, HOME_CSS, Chart, Cols, emit, how, sg
 from src.ui.views.portfolio_page import history_spec
 from src.ui import backtest_snapshot as snapshot
 from src.loaders.app_pack import resolve as _pack
@@ -111,13 +111,25 @@ SCORE_LABELS = {
 BT_CSS = """
 .bt-tested{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:var(--fs-13);color:var(--c-text_2);border-top:1px solid var(--c-ink);border-bottom:1px solid var(--c-rule_soft);padding:10px 0;margin:0}
 .bt-tested b{color:var(--c-ink);font-weight:600}
+.bt-tested details{flex-basis:100%}.bt-tested summary{cursor:pointer;color:var(--c-ink);font-weight:600;min-height:28px;display:flex;align-items:center}
+.bt-tested summary::-webkit-details-marker{display:none}.bt-tested summary::before{content:"+";font-family:var(--font-mono);color:var(--c-muted);width:16px}.bt-tested details[open] summary::before{content:"−"}
+.bt-short{display:none}
+.st-key-bt_top [data-testid="stVerticalBlock"]{gap:12px}.dh-brief2.bt-brief{padding:4px 0 0;display:flex;flex-direction:column;gap:14px}
+.dh-brief2.bt-brief>*,.dh .dh-brief2.bt-brief .dh-head{margin:0!important}.bt-brief .dh-lede2{max-width:none}
+.dh .dh-h1,.dh .dh-h2{text-wrap:balance}.dh-h2.bt-h2s{font-size:var(--fs-24)!important}
+.bt-sub{padding:0;display:flex;flex-direction:column;gap:12px}.bt-gap-t{padding-top:var(--sp-4)}
+.dh-kpis.bt-k3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.dh-how .dh-how-b{max-width:none;grid-template-columns:1fr 1fr;gap:8px 40px}.bt-about p b:not(:first-child){display:inline}.dh-how.bt-one .dh-how-b{grid-template-columns:1fr}
+.dh-tab.bt-t.bt-figs{width:100%}.bt-notes{display:flex;flex-direction:column;gap:12px}
+.dh-tab.bt-t td.bt-b{font-weight:600}
 .bt-warn{margin:0;font-size:var(--fs-13);color:var(--c-caution);max-width:80ch}
 .dh-tab.bt-t{min-width:0;width:auto}.bt-t th,.bt-t td{padding-right:22px}.bt-t tbody th{white-space:nowrap}
 .dh-tab.bt-checks{min-width:0}.bt-checks td{white-space:normal}.bt-checks td.bt-st{white-space:nowrap;font-weight:600;font-size:var(--fs-12)}
 .dh-tab.bt-months{min-width:860px;font-size:var(--fs-12)}.bt-months th,.bt-months td{padding:4px 8px 4px 0}
 .bt-months tr.bt-y th{padding-top:12px;border-bottom:1px solid var(--c-rule)}
 .dh-note .bt-l{color:var(--c-up)}
-@media (max-width:640px){.bt-checks tr{display:grid;grid-template-columns:minmax(0,1fr) auto;border-bottom:1px solid var(--c-rule_soft)}
+@media (max-width:640px){.bt-long{display:none}.bt-short{display:block}.dh-tab.bt-t.bt-figs thead th{white-space:normal!important}.dh-tab.bt-t.bt-figs td,.dh-tab.bt-t.bt-figs th{padding-left:5px!important;padding-right:5px!important}.dh-tab.bt-t.bt-figs th:first-child{padding-left:0!important}.dh-tab.bt-t.bt-figs th:last-child{min-width:74px}.dh-kpis.bt-k3{grid-template-columns:1fr 1fr}.dh-how .dh-how-b{grid-template-columns:1fr}.dh .dh-h2.bt-h2s{font-size:var(--fs-24)!important}
+.bt-checks tr{display:grid;grid-template-columns:minmax(0,1fr) auto;border-bottom:1px solid var(--c-rule_soft)}
 .bt-checks th,.bt-checks td{border-bottom:0!important}.bt-checks td:nth-child(2){grid-column:1/-1;grid-row:2;padding-top:0}.bt-checks thead{display:none}
 .bt-t th,.bt-t td{padding-right:12px}}
 """
@@ -143,6 +155,12 @@ def _pc(v, digits: int = 1) -> str:
 def _pcs(v, digits: int = 1) -> str:
     """A share as a signed percentage: 0.0185 -> "+1.9%"."""
     return _fmt.pct(v, digits=digits)
+
+
+def _big(v) -> str:
+    """A long run's total return, whole and grouped: 40.44 -> "+4,044%"."""
+    n = _pcs(v, 0)
+    return n if _fmt._finite(v) is None or abs(v) < 10 else n[0] + _fmt.grouped(int(n[1:-1])) + "%"
 
 
 def _pts(v, digits: int = 1) -> str:
@@ -171,7 +189,7 @@ def _ahead_by(v: float, digits: int = 2) -> str:
 
 
 def _rules_view():
-    """The plain words and sections 7 to 10 (S329): read when drawn, as that module reads this one's formats."""
+    """The plain words and the sections on the rule itself (S329): read when drawn, as that module reads this one's formats."""
     from src.ui.views import backtest_rules_view
 
     return backtest_rules_view
@@ -187,15 +205,34 @@ def _rupees(v) -> str:
     return _fmt.inr(v)
 
 
-def _kpis(cells) -> str:
+def _kpis(cells, cls: str = "") -> str:
     """(label, value, value tone, sub)."""
-    return ('<div class="dh-kpis">' + "".join(
+    return (f'<div class="dh-kpis{" " + cls if cls else ""}">' + "".join(
         f'<div class="dh-kpi"><span class="dh-k-l">{e(a)}</span><span class="dh-k-v {t}">{e(v)}</span>'
         f'<span class="dh-k-sub">{e(s)}</span></div>' for a, v, t, s in cells) + "</div>")
 
 
 def _kick(n: str, text: str) -> str:
     return f'<p class="dh-kick">{e(n)} · {e(text)}</p>'
+
+
+def fold_table(title: str, head: list[str], rows: list[list[str]]) -> str:
+    """A chart's own table, folded (`how`, whose words stand beside the chart here)."""
+    full = how("", "", head, rows)
+    return '<div class="dh-how">' + full[full.index("<details><summary>Show the table"):].replace("Show the table", e(title), 1)
+
+
+def sub_kick(text: str) -> str:
+    """The kicker of a second question inside a numbered section."""
+    return f'<p class="dh-kick">{e(text)}</p>'
+
+
+def about(what: str, read: str = "", cls: str = "") -> str:
+    """The long part of a section's notes: in plain sight on a wide screen, folded on a phone (`how`, without its table).
+    Both are the page's own HTML."""
+    body = f"<p><b>What it is</b>{what}</p>" + (f"<p><b>How to read it</b>{read}</p>" if read else "")
+    return (f'<div class="dh-how bt-about{cls}"><div class="dh-how-b dh-how-wide">{body}</div>'
+            f'<details class="dh-how-narrow"><summary>What it is · how to read it</summary><div class="dh-how-b">{body}</div></details></div>')
 
 
 def _step(lo: float, hi: float) -> float:
@@ -472,7 +509,8 @@ def _settings_form(weights: tuple[float, ...], liquidity_floor_cr: float, bounds
                 max_value=500.0, value=float(liquidity_floor_cr or 0.0), step=1.0, key="bt_hist_floor")
 
             if bounds.get("early"):
-                st.markdown("**Before 2010** · used only when the test starts before January 2010")
+                st.markdown("**Years before 2010** · part of the same test: a start before January 2010 runs these rules straight through, on older "
+                            "prices joined to the ones after. These three settings apply to those years only")
                 p1, p2 = st.columns(2)
                 choice["early_stop"] = p1.number_input(
                     "A share that fails is sold at (% of its last price)", min_value=0.0, max_value=100.0, value=EARLY_STOP,
@@ -698,8 +736,12 @@ def cost_words(cost_bps: float) -> str:
 
 def tested_line(s: dict, h: dict) -> str:
     """The one line first on the page: what this run tested, "Change the test" right under it."""
-    return ('<div class="bt-tested" aria-label="What was tested"><span><b>What was tested</b> '
-            + e(" · ".join(tested_items(s, h))) + "</span></div>" + (f'<p class="dh-note">{e(note)}</p>' if (note := live_rule_note(s)) else ""))
+    items = tested_items(s, h)
+    # A phone reads the list, the window, the holdings and the cost; the rest unfolds in place (S342; the line stays
+    # first on the page, S219-6). A wide screen has room for all of them.
+    return ('<div class="bt-tested" aria-label="What was tested"><span class="bt-long"><b>What was tested</b> '
+            + e(" · ".join(items)) + '</span><span class="bt-short"><b>What was tested</b> ' + e(" · ".join([*items[:3], items[-1]]))
+            + f'</span><details class="bt-short"><summary>All {len(items)} settings</summary>{e(" · ".join(items))}</details></div>' + (f'<p class="dh-note">{e(note)}</p>' if (note := live_rule_note(s)) else ""))
 
 
 def live_rule_note(s: dict) -> str:
@@ -710,7 +752,7 @@ def live_rule_note(s: dict) -> str:
         return ""
     return (f"This run sells by the {br.TO_DECEMBER_NAME}: below the {exit_ema(old)}D EMA or past rank {int(old['buffer_n'])}. The live "
             f"rule, from the {LATER_FROM:%B %Y} book, sells below the {exit_ema(now)}D EMA or past rank {int(now['buffer_n'])}; “The live "
-            "rule” in section 10 sets it beside this run.")
+            "rule” under Compare with another rule sets it beside this run.")
 
 
 def _against(b, name: str = "Nifty 500") -> str:
@@ -729,38 +771,46 @@ def _updown(v) -> str:
     return "–" if v is None else f"{'up' if v >= 0 else 'down'} {_pc(abs(v))}"
 
 
+NAV = (("s-lead", "What it made"), ("s-falls", "How bad it got"), ("s-years", "How steady it was"), ("s-depends", "What it depends on"),
+       ("s-trust", "Can it be trusted"), ("s-trades", "Trades and sales"), ("s-compare", "Another rule"))
+
+
 def head(f: dict) -> list:
+    """The first screen (S342): the date line, the answer, two sentences and the page's sections, the growth chart beside
+    them, the four tiles under both."""
     sm, h = f["summary"], f["h"]
-    # The verdict phrase in up/down colour: the rule's figure against the index's (S219 2).
+    # Colour on the figure only, by its side of the index's (S237 G2; it was the whole phrase, S219 2).
     if sm.a_year is not None:
         ahead = None if sm.bench_a_year is None else sm.a_year >= sm.bench_a_year
         # The verb carries the sign, never a signed figure after "made" (S203 bt.head.1).
-        title = (e(f"Since {sm.first:%B %Y}, this rule ")
-                 + kit.verdict(f"{'made' if sm.a_year >= 0 else 'lost'} {_pc(abs(sm.a_year))} a year", ahead)
-                 + e(_against(sm.bench_a_year, _bm(f)) + ", before tax."))
+        title = (e(f"Since {sm.first:%B %Y}, this rule {'made' if sm.a_year >= 0 else 'lost'} ") + kit.verdict(_pc(abs(sm.a_year)), ahead)
+                 + e(" a year" + _against(sm.bench_a_year, _bm(f)) + ", before tax."))
     else:
         ahead = None if sm.total is None or sm.bench_total is None else sm.total >= sm.bench_total
         verb = "returned" if sm.total is None or sm.total >= 0 else "lost"
-        title = (e(f"Over {sm.months} months, this rule ")
-                 + kit.verdict(f"{verb} {_pc(None if sm.total is None else abs(sm.total))}", ahead)
+        title = (e(f"Over {sm.months} months, this rule {verb} ") + kit.verdict(_pc(None if sm.total is None else abs(sm.total)), ahead)
                  + e(_against(sm.bench_total, _bm(f)) + "."))
     who = (f"The live rules, as they stand from the {LATER_FROM:%B %Y} book," if f["default"] else
-           f"The rules to {LATER_FROM - 1:%B %Y}," if f.get("to_december") else "These rules")
+           f"The rules to {LATER_FROM - 1:%B %Y}," if f.get("to_december") else "these rules,")
     early = h.get("early")
     cost = (f"the costs of the time ({EARLY_COSTS_SHORT.removeprefix('a round trip costs ')}, {f['s']['cost_bps']:g} bps from 2010)" if early and early["costs"]
             else f"{f['s']['cost_bps']:g} bps a round trip")
-    lede = (f"{who} replayed on the {h['name']} as it stood each "
-            f"month, {_d(sm.first)} to {_d(sm.last)}, on NSE’s closes, after {cost}. "
-            "Price returns on both sides. A replay of the past, not a forecast."
+    # How bad it got, then what this is (S342): the first screen says what the rule made, its worst fall and why to doubt it.
+    worst, bw = (x[0].depth if x else None for x in (f["falls"], f["bench_falls"]))
+    fell = "" if worst is None else (f"At its worst the rule stood {_pc(-worst)} below its peak" + ("" if bw is None else f"; the {_bm(f)}, {_pc(-bw)}") + ". ")
+    lede = (f"{fell}This is a replay of the past, not a forecast: {who[0].lower() + who[1:]} on the {h['name']} as it stood each month, at NSE’s closes, "
+            f"after {cost}, price returns on both sides."
             + (" The selling rule was picked on this same history, which flatters the result." if f["default"] else ""))
-    out = [f'<div class="dh-sec"><p class="dh-kick">Backtest</p><h1 id="s-top" class="dh-h1">{title}</h1>'
-           f'<p class="dh-lede">{e(lede)}</p>{_rules_view().words_fold()}</div>']
+    left = [f'<section class="dh-brief2 bt-brief" aria-label="Backtest in brief"><p class="dh-date">Backtest · {_d(sm.first)} to {_d(sm.last)}</p>'
+            f'<h1 id="s-top" class="dh-h1 dh-head">{title}</h1><p class="dh-lede2">{e(lede)}</p>']
     if h.get("moved"):
-        out.append(f'<p class="dh-note">{e(h["moved"])}</p>')
+        left.append(f'<p class="dh-note">{e(h["moved"])}</p>')
     if not f["default"]:
-        out.append('<p class="bt-warn"><span class="warn-word">Warning:</span> These settings differ from the live rules. A setting chosen after seeing its result '
-                   'on this same history flatters the result; only months after a rule was fixed test it.</p>')
-    return out
+        left.append('<p class="bt-warn"><span class="warn-word">Warning:</span> These settings differ from the live rules. A setting chosen after seeing its result '
+                    'on this same history flatters the result; only months after a rule was fixed test it.</p>')
+    nav = "".join(f'<a href="#{a}" class="dh-pill">{e(t)}</a>' for a, t in NAV)
+    left.append(f'<nav class="dh-pills" aria-label="On this page">{nav}</nav>{_rules_view().words_fold()}</section>')
+    return [Cols(left, [growth_chart(f)], (1.22, 1)), lead_tiles(f)]
 
 
 # Where the stored tests would stand, until the weekly job has run on the rules the page opens on (S329).
@@ -804,21 +854,15 @@ def _dividend_gap(f: dict, bm: str, dy: float) -> str:
             f"{BOOK_YIELD:.1f}% a year, 2020–25).")
 
 
-def section_lead(f: dict) -> list:
-    sm, st_ = f["summary"], f["stats"]
-    bm, bc = _bm(f), f.get("bm_col") or "n500"
-    s5 = f.get("summary_n500") if f.get("bm_col") == "uidx" else None   # the Nifty 500 beside, on another universe
-    # The words carry the sign; the colour only repeats it (S203 bt.lead.1, S193 J).
-    if sm.lead is not None and _fmt.reads_zero(sm.lead, 1, fraction=True):
-        h2 = f"The rule is level with the {bm} over the run."
-    elif sm.lead is not None:
-        h2 = (f'The rule is <span class="{_t(sm.lead)}">{"ahead of" if sm.lead > 0 else "behind"} the {bm} by '
-              f'{_fmt.fixed(abs(sm.lead), 1, fraction=True)} points a year</span>; it was ahead in {sm.ahead} of {sm.months} months.')
-    else:
-        h2 = (f'Under 12 months, so no yearly figure: the rule is <span class="{_t(sm.total)}">{e(_updown(sm.total))}</span>, '
-              f'the {bm} {e(_updown(sm.bench_total))}.')
-    tr = f.get("summary_tri")                       # the headline index with every dividend (owner, 27 Dec 2026)
-    tiles = _kpis([
+def _beside(f: dict):
+    """(the Nifty 500 beside another universe's index, the headline index with every dividend), each a summary or None."""
+    return (f.get("summary_n500") if f.get("bm_col") == "uidx" else None), f.get("summary_tri")
+
+
+def lead_tiles(f: dict) -> str:
+    sm, bm = f["summary"], _bm(f)
+    s5, tr = _beside(f)                             # tr: owner, 27 Dec 2026
+    return _kpis([
         # A coloured change carries its sign (S193 J: never colour alone).
         ("A year, compounded", _pcs(sm.a_year) if sm.a_year is not None else "–", _t(sm.a_year),
          (f"{bm} {_pc(sm.bench_a_year)}" + (f", {_pc(tr.bench_a_year)} with dividends" if tr else "")
@@ -833,6 +877,11 @@ def section_lead(f: dict) -> list:
         (f"Months ahead of the {bm}", f"{sm.ahead} of {sm.months}", "",
          f"{_fmt.pct(sm.ahead / max(sm.months, 1), signed_=False, digits=0)} · up in {_count(sm.up, 'month')}"),
     ])
+
+
+def _lines(f: dict) -> list[dict]:
+    """The rule and its indices as the growth and the falls charts draw them."""
+    bm, bc, (s5, _tr) = _bm(f), f.get("bm_col") or "n500", _beside(f)
     ch = f["chart"]
     series = [{"name": "This rule", "short": "This rule", "color": "s-book", "values": ch["series"]["rule"], "dd": ch["dd"]["rule"]},
               {"name": bm, "short": bm if not s5 else bm.replace("Nifty ", ""), "color": "s-n500" if not s5 else "s-market",
@@ -843,26 +892,56 @@ def section_lead(f: dict) -> list:
     if "tri" in ch["series"]:
         series.append({"name": f"{bm} with dividends", "short": "With dividends", "color": "s-market", "values": ch["series"]["tri"],
                        "dd": ch["dd"]["tri"], "dash": True, "width": 1.2})
+    return series
+
+
+def growth_chart(f: dict) -> Chart:
+    ch, series, bm = f["chart"], _lines(f), _bm(f)
+    s5, _tr = _beside(f)
     top = max(v for x in series for v in x["values"] if v is not None)
-    ticks = [t for t in (50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000) if t <= top * 1.2]
-    spec = {"dates": ch["dates"], "series": series, "ticks": ticks, "ddHead": "Below its peak"}
-    dy, half = f["div_yield"], sm.split
-    notes = [
-        "<b>Price returns, both sides.</b> The rule’s figure includes a dividend only where it was 10% of the price or "
-        f"more (the long file takes those out as an adjustment); the {bm} figure is NSE’s price index, which takes "
-        "out only special dividends, 2% of the price or more (NSE’s index methodology, Nov 2022), not ordinary ones"
-        + (_dividend_lead(bm, sm, tr) if tr and tr.lead is not None
-           else _dividend_gap(f, bm, dy) if dy is not None and f.get("div_yield_from") is not None
-           else _dividend_unread(bm) if f.get("indices_unread") else "."),
-        f"<b>A year, compounded</b> is measured over calendar time, {sm.years:.1f} years from the first fill. "
-        f"<b>pts</b>: {_fmt.PTS_NOTE}",
-        _why_benchmark(f, sm),
-    ]
-    if half is not None and sm.lead_first_half is not None:
-        # The words carry the sign (S203 bt.lead.6): "led by −0.12" had no branch.
-        notes.append(f"<b>The two halves.</b> To {half - pd.offsets.MonthEnd(1):%b %Y}, the rule was "
-                     f"{_ahead_by(sm.lead_first_half)} points a month on average; after it, {_ahead_by(sm.lead_second_half)}."
-                     + (f" The median month’s lead was {sg(sm.median_lead, 2, fraction=True)} points." if sm.median_lead is not None else ""))
+    ticks = [t for t in (50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000) if t <= top * 1.2]
+    if len(ticks) > 9:                              # 27 years: a line a decade is enough
+        ticks = [t for t in ticks if str(t)[0] == "1"]
+    return Chart("btgrowth", {"dates": ch["dates"], "series": series, "ticks": ticks, "pane": "growth", "height": 340},
+                 {"label": f"Growth of ₹100 on a log scale, this rule and the {bm}"
+                           + (" and the Nifty 500" if s5 else ", with and without its dividends" if "tri" in ch["series"] else "")})
+
+
+def lead_heading(f: dict) -> str:
+    """What the tiles above it do not say: whether the lead held in both halves (the lead and the months ahead are tiles)."""
+    sm, bm = f["summary"], _bm(f)
+    if sm.lead is None:
+        return (f'Under 12 months, so no yearly figure: the rule is {e(_updown(sm.total))}, '
+                f'the {bm} {e(_updown(sm.bench_total))}.')
+    if sm.split is None or sm.lead_first_half is None:
+        # The words carry the sign (S203 bt.lead.1).
+        return (f"The rule is level with the {bm} over the run." if _fmt.reads_zero(sm.lead, 1, fraction=True) else
+                f'The rule is {"ahead of" if sm.lead > 0 else "behind"} the {bm} by {_fmt.fixed(abs(sm.lead), 1, fraction=True)} points a year.')
+    a, b = sm.lead_first_half, sm.lead_second_half
+    to = f"{sm.split - pd.offsets.MonthEnd(1):%B %Y}"
+    x, y = (_fmt.fixed(abs(v), 2, fraction=True) for v in (a, b))
+    if _ahead_by(a) == "level" or _ahead_by(b) == "level" or (a > 0) != (b > 0):
+        return (f"The two halves differ: the rule was {_ahead_by(a)}{'' if _ahead_by(a) == 'level' else ' points a month'} on average to {to}, "
+                f"and {_ahead_by(b)} after it.")
+    return f"The rule was {'ahead of' if a > 0 else 'behind'} the {bm} in both halves: by {x} points a month on average to {to}, by {y} after it."
+
+
+def section_lead(f: dict) -> list:
+    sm, st_ = f["summary"], f["stats"]
+    bm = _bm(f)
+    s5, tr = _beside(f)
+    dy = f["div_yield"]
+    detail = ("The rule’s figure includes a dividend only where it was 10% of the price or "
+              f"more (the long file takes those out as an adjustment); the {bm} figure is NSE’s price index, which takes "
+              "out only special dividends, 2% of the price or more (NSE’s index methodology, Nov 2022), not ordinary ones")
+    notes = ["<b>Price returns, both sides.</b> " + detail
+             + (_dividend_lead(bm, sm, tr) if tr and tr.lead is not None
+                else _dividend_gap(f, bm, dy) if dy is not None and f.get("div_yield_from") is not None
+                else _dividend_unread(bm) if f.get("indices_unread") else "."),
+             _why_benchmark(f, sm),
+             f"<b>A year, compounded</b> is measured over calendar time, {sm.years:.1f} years from the first fill. "
+             f"{_fmt.PTS_NOTE}"
+             + (f" The median month’s lead was {sg(sm.median_lead, 2, fraction=True)} points." if sm.median_lead is not None else "")]
     # The engine's index figures are the Nifty 500's; on another universe its own index is measured here by the
     # same formulas (backtester.index_risk) and the Nifty 500 keeps its own column.
     bvol, bsh, bso = f["bm_risk"] if s5 and f.get("bm_risk") else (st_.get("bench_volatility"), st_.get("bench_sharpe"),
@@ -873,51 +952,54 @@ def section_lead(f: dict) -> list:
     def extra(n500, tri=mw.NOT_APPLICABLE):
         return [tri if x == "tri" else n500 for x in more]
 
-    rows = [["Total return", _pcs(sm.total, 0), _pcs(sm.bench_total, 0)]
-            + extra(_pcs(s5.bench_total, 0) if s5 else None, _pcs(tr.bench_total, 0) if tr else None),
+    rows = [["Total return", _big(sm.total), _big(sm.bench_total)]
+            + extra(_big(s5.bench_total) if s5 else None, _big(tr.bench_total) if tr else None),
             ["A year, compounded", _pc(sm.a_year), _pc(sm.bench_a_year)]
             + extra(_pc(s5.bench_a_year) if s5 else None, _pc(tr.bench_a_year) if tr else None),
             # Costs and turnover do not apply to an index: a blank cell, not "–" (S193 E, rule 2).
             ["A year before costs", _pc(st_.get("cagr_gross")), mw.NOT_APPLICABLE] + extra(mw.NOT_APPLICABLE),
-            ["Volatility, a year (daily returns)", _pc(st_.get("volatility")), _pc(bvol)]
+            ['Volatility, a year<span class="dh-sub">daily returns</span>', _pc(st_.get("volatility")), _pc(bvol)]
             + extra(_pc(st_.get("bench_volatility")), _pc(tvol)),
-            [f"Sharpe, over a fixed {RISK_FREE_RATE:.1%} a year, ± one standard error",
+            ["Sharpe" + f'<span class="dh-sub">over {RISK_FREE_RATE:.1%}, ± one standard error</span>',
              f"{_ratio(st_.get('sharpe'))} ± {_ratio(st_.get('sharpe_stderr_iid'))}", _ratio(bsh)]
             + extra(_ratio(st_.get("bench_sharpe")), _ratio(tsh)),
-            [f"Sortino, over a fixed {RISK_FREE_RATE:.1%} a year",
+            ["Sortino" + f'<span class="dh-sub">over {RISK_FREE_RATE:.1%} a year</span>',
              _ratio(st_.get("sortino")), _ratio(bso)]
             + extra(_ratio(st_.get("bench_sortino")), _ratio(tso)),
             ["Turnover, one way, a month", f"{_fmt.fixed(st_.get('avg_turnover', 0), 0)}%", mw.NOT_APPLICABLE] + extra(mw.NOT_APPLICABLE)]
-    return ['<div class="dh-sec">', _kick("1", f"Ahead of the {bm}"), f'<h2 id="s-lead" class="dh-h2">{h2}</h2>', _rules_view().read("lead"), tiles, "</div>",
-            Chart("btgrowth", spec, {"label": f"Growth of ₹100 on a log scale, this rule and the {bm}"
-                                              + (" and the Nifty 500" if s5 else ", with and without its dividends" if "tri" in ch["series"] else "") + ", and how far each sits below its peak"}),
-            '<div class="dh-sec dh-sec-cont">'
-            + how(f"₹100 put in at the first fill and left to the rule, against ₹100 in the {bm}"
-                  + (" and in the Nifty 500" if s5 else ", without its dividends and with them" if "tri" in ch["series"] else "") + ", weekly closes on a "
-                  "log scale (equal heights are equal percentage moves). The lower pane is how far each sits below its "
-                  "own highest value so far, on daily closes.",
-                  "Move the pointer, tap, or use the arrow keys; the values follow in the headings. At rest they are "
-                  "the latest.", ["Measure", "This rule", bm] + [f"{bm} with dividends" if x == "tri" else "Nifty 500" for x in more], rows)
-            + "".join(f'<p class="dh-note">{n}</p>' for n in notes) + "</div>", END]
+    heads = ["This rule", bm] + [f"{bm} with dividends" if x == "tri" else "Nifty 500" for x in more]
+    table = ('<div class="dh-scroll"><table class="dh-tab bt-t bt-figs"><thead><tr><th scope="col">Return and risk</th>'
+             + "".join(f'<th scope="col" class="dh-num">{e(c)}</th>' for c in heads) + "</tr></thead><tbody>"
+             + "".join(f'<tr><th scope="row" class="bt-wrap">{r[0]}</th>'
+                       + "".join(f'<td class="dh-num{" bt-b" if i == 0 else ""}">{e(c)}</td>' for i, c in enumerate(r[1:])) + "</tr>" for r in rows)
+             + "</tbody></table></div>")
+    what = (f"₹100 put in at the first fill and left to the rule, against ₹100 in the {bm}"
+            + (" and in the Nifty 500" if s5 else ", without its dividends and with them" if "tri" in f["chart"]["series"] else "")
+            + ", weekly closes on a log scale: equal heights are equal percentage moves.")
+    read_ = "Move the pointer over a chart, tap it, or use the arrow keys: the values follow above it. At rest they are the latest."
+    return ['<div class="dh-sec bt-gap-t">', _kick("1", "What it made"), f'<h2 id="s-lead" class="dh-h2">{lead_heading(f)}</h2>',
+            _rules_view().read("lead"), "</div>",
+            Cols([table], ['<div class="bt-notes">' + "".join(f'<p class="dh-note">{n}</p>' for n in notes)
+                          + about(e(what), e(read_), " bt-one") + "</div>"], (1.12, 1)), END]
 
 
 def _why_benchmark(f: dict, sm) -> str:
     """Why this benchmark: the Nifty 500 for its own runs, the universe's own index for another (owner, 28 Nov 2026)."""
     if f.get("bm_col") == "uidx":
         return (f"<b>Why the {e(f['bm_name'])}.</b> A run on a universe is measured against that universe’s own NSE "
-                "index, so the lead is the rule’s and not the extra return small or mid caps earned over large ones "
-                "(owner, 28 Nov 2026). The Nifty 500 is the second line throughout.")
+                "index, so the lead is the rule’s and not the extra return small or mid caps earned over large ones. "
+                "The Nifty 500 is the second line throughout.")
     out = ("<b>Why the Nifty 500 and not Nifty Total Market.</b> "
            + (f"Nifty Total Market starts on {_d(f['tm_from'])} and this history in {sm.first.year}" if f.get("tm_from") is not None
               else f"This history starts in {sm.first.year}, before Nifty Total Market")
-           + " (owner, 21 Nov 2026). "
-           + ("Nifty Total Market’s closes could not be read for this run, so it is not shown in section 3 or 4."
+           + ". "
+           + ("Nifty Total Market’s closes could not be read for this run, so it is not shown by year or beside what you could buy."
               if f.get("indices_unread") else
-              f"Nifty Total Market is beside it from {bp.TOTAL_MARKET_FROM} in section 3"
-              + (f" and from {_d(f['tm_window_from'])} in section 4." if f.get("tm_window_from") is not None else ".")))
+              f"Nifty Total Market is beside it from {bp.TOTAL_MARKET_FROM} in the years"
+              + (f" and from {_d(f['tm_window_from'])} in “Against what you could buy”." if f.get("tm_window_from") is not None else ".")))
     if f.get("bm_late") is not None and f.get("uidx_name"):
         out += (f" The {e(f['uidx_name'])}’s closes in NSE’s file start on {_d(f['bm_late'])}, after this run’s first fill, "
-                "so the headline is against the Nifty 500; the universe’s own index is beside it in section 3.")
+                "so the headline is against the Nifty 500; the universe’s own index is beside it in the years.")
     elif f.get("uidx_name"):
         out += f" For this universe its own index, the {e(f['uidx_name'])}, is shown beside both."
     elif f.get("uidx_missing"):
@@ -936,7 +1018,7 @@ def section_falls(f: dict) -> list:
     if below:
         peak = f["current_peak"]
         # One verb for one event, "made back" (S203 bt.fall.1, dash.mom.6); the open case gives its depth too.
-        h2 = f'The rule is <span class="dh-down">{e(_pc(-now))} below its {peak:%B %Y} peak</span>.'
+        h2 = f'The rule is <span class="dh-down">{e(_pc(-now))}</span> below its {peak:%B %Y} peak.'
         if big and big.recovered is None:
             h2 += f" Its max drawdown since {f['summary'].first.year}, {e(_pc(abs(big.depth)))}, is not yet made back."
         elif big:
@@ -969,9 +1051,17 @@ def section_falls(f: dict) -> list:
              '<th scope="col" class="dh-num">Fall</th><th scope="col" class="dh-num">Peak</th><th scope="col" class="dh-num">Low</th>'
              '<th scope="col" class="dh-num">Back at the peak</th><th scope="col" class="dh-num">Days below</th></tr></thead>'
              f"<tbody>{body}</tbody></table></div>")
-    return ['<div class="dh-sec">', _kick("2", "Falls from a peak"), f'<h2 id="s-falls" class="dh-h2">{h2}</h2>', _rules_view().read("falls"), tiles, table,
+    ch = f["chart"]
+    marks = [{"date": f"{fl.low:%Y-%m-%d}", "v": round(fl.depth * 100, 2), "label": f"{_pcs(fl.depth)}, {fl.low:%b %Y}"}
+             for fl in rule_falls if f"{fl.low:%Y-%m-%d}" in ch["dates"]]
+    # The rule and its own index: the index with dividends falls as the price index does, to a line's width.
+    series = [x for x in _lines(f) if x["name"] != f"{bm} with dividends"]
+    chart = Chart("btgrowth", {"dates": ch["dates"], "series": [{**x, "values": []} for x in series], "pane": "falls", "height": 276, "marks": marks},
+                  {"label": f"How far this rule and the {bm} each sit below their own highest close so far, the rule’s deepest falls named"})
+    return ['<div class="dh-sec">', _kick("2", "How bad it got"), f'<h2 id="s-falls" class="dh-h2">{h2}</h2>', _rules_view().read("falls"), tiles, "</div>",
+            Cols(['<div class="dh-cap"><b>Below its peak</b></div>', chart], ['<div class="bt-sub">', table,
             '<p class="dh-note">A fall runs from the highest close before it to the day that close is regained; days are '
-            'calendar days. Daily closes, as on Portfolio (<code>metrics.drawdown</code>).</p></div>', END]
+            'calendar days. Daily closes, as on Portfolio.</p></div>'], (1, 1.08)), END]
 
 
 def _span(r) -> str:
@@ -1001,7 +1091,7 @@ def trust_headline(checks: list) -> str:
         w = _and(soft)
         if not parts:
             w = w[0].upper() + w[1:]
-        parts.append(f'<span class="dh-watch">{e(w)}</span> {"is the soft spot" if len(soft) == 1 else "are the soft spots"}')
+        parts.append(f'{e(w)} {"is the soft spot" if len(soft) == 1 else "are the soft spots"}')
     n = sum(1 for c in checks if c[2] == "Not checked")
     if n:
         parts.append(f"{n} check{'s are' if n != 1 else ' is'} not made")
@@ -1043,12 +1133,10 @@ def section_years(f: dict) -> list:
     # Sentences, not a parenthesis inside the headline; "points" in a sentence (S203 bt.yr.1).
     sents = []
     if known:
-        tone = "dh-up" if ahead * 2 > known else "dh-down" if ahead * 2 < known else ""
-        sents.append(f'The rule was ahead of the {bm} in <span class="{tone}">{ahead} of {known} whole years</span>.'
-                     if tone else f"The rule was ahead of the {bm} in {ahead} of {known} whole years.")
+        sents.append(f"The rule was ahead of the {bm} in {ahead} of {known} whole years.")
     if worst is not None and lead[worst] < 0:
         sents.append(f'{int(yt.iloc[worst]["year"])} was the worst, '
-                     f'<span class="dh-down">{e(_fmt.fixed(abs(lead[worst]), 1, fraction=True))} points behind</span>.')
+                     f'<span class="dh-down">{e(_fmt.fixed(abs(lead[worst]), 1, fraction=True))}</span> points behind.')
     for y, (a_m, b_m), v in part:
         side = "ahead" if v > 0 else "behind" if v < 0 else "level"
         span = (f"from {MON[a_m - 1]} to {MON[b_m - 1]}" if a_m > 1 and b_m < 12 else
@@ -1056,7 +1144,7 @@ def section_years(f: dict) -> list:
         sents.append(f"{y}, {span}, was {side}.")
     h2 = " ".join(sents) or "No whole calendar year in this run yet."
     spec = {"label": "Year", "barHead": f"Lead over the {bm}", "head": ["This rule"] + [c for _, c in cols] + ["Lead, pts"],
-            "rows": rows, "lo": float(lo), "hi": float(hi), "step": step, "rest": f"{rows[0]['name']}, the first year" if rows else ""}
+            "rows": rows, "lo": float(lo), "hi": float(hi), "step": step, "beside": 62, "rest": f"{rows[0]['name']}, the first year" if rows else ""}
     mtd = f.get("mtd")
     live = f", live from {_d(f['tm_from'])}," if f.get("tm_from") is not None else ""
     note = (f"A dark zero line; a lead left of it is a year behind. The first year starts at "
@@ -1070,11 +1158,14 @@ def section_years(f: dict) -> list:
                  f"is not in the table: this rule is {_updown(mtd['rule'])}"
                  + (f", the Nifty 500 {_updown(mtd['bench'])}." if mtd.get("bench") is not None else "."))
     grid = months_grid(f["monthly"], bm, years=yt, bench_col=bc)
-    return ['<div class="dh-sec">', _kick("3", "Year by year"), f'<h2 id="s-years" class="dh-h2">{h2}</h2>', _rules_view().read("years"), "</div>",
-            Chart("trows", spec, {"label": f"Each calendar year: this rule, the {bm} and the lead",
-                                  "note": f"Each line is {step:g} pts"}),
-            f'<div class="dh-sec dh-sec-cont"><p class="dh-note">{e(note)}</p>'
-            f'<details><summary>Show the table · month by month</summary><div class="dh-scroll">{grid}</div></details></div>', END]
+    left = [Chart("trows", spec, {"label": f"Each calendar year: this rule, the {bm} and the lead", "note": f"Each line is {step:g} pts"}),
+            f'<p class="dh-note">{e(note)}</p>']
+    # The rolling returns and leads stand beside the years they are cut from (S342); a run under 12 months has none.
+    right, below = _rules_view().rolling_parts(f)
+    return ['<div class="dh-sec">', _kick("3", "How steady it was"), f'<h2 id="s-years" class="dh-h2">{h2}</h2>', _rules_view().read("years"), "</div>",
+            Cols(left, right, (1.62, 1)), *below,
+            f'<div class="dh-how"><details><summary>Show the table · month by month</summary>'
+            f'<div class="dh-scroll">{grid}</div></details></div>', END]
 
 
 def _months_dash_note(m: pd.DataFrame) -> str:
@@ -1094,7 +1185,7 @@ def months_grid(m: pd.DataFrame, bm: str = "Nifty 500", *, years: pd.DataFrame |
                 bench_col: str = "n500") -> str:
     """Month by month, Portfolio's layout: this rule, the benchmark and the lead in pts, a block a year.
 
-    The Year cells are section 3's figures, `years` (backtest_page.years_table) with the benchmark in its `bench_col`,
+    The Year cells are the year rows' figures, `years` (backtest_page.years_table) with the benchmark in its `bench_col`,
     so a year reads the same in the chart and in this table (S264 C08-023). They were compounded here from the
     months, which skip a month the benchmark has no close for; a year `years` does not hold reads "–"."""
     if m.empty:
@@ -1126,7 +1217,7 @@ def months_grid(m: pd.DataFrame, bm: str = "Nifty 500", *, years: pd.DataFrame |
 
 def section_depends(f: dict) -> list:
     sm, ref, alt, tr = f["summary"], f["reference"], f["alternatives"], f.get("summary_tri")
-    parts = ['<div class="dh-sec">', _kick("4", "What the result depends on")]
+    parts = ['<div class="dh-sec">', _kick("4", "What it depends on")]
     rows = []
     if ref:
         r = ref["rows"]
@@ -1139,7 +1230,7 @@ def section_depends(f: dict) -> list:
         # Two sentences, and a sentence when the stored tests are missing, not a label (S203 bt.dep.1).
         bits = []
         if tax_cost is not None:
-            bits.append(f'Tax costs the lead <span class="dh-down">{_fmt.fixed(abs(tax_cost), 1, fraction=True)} points a year</span>.')
+            bits.append(f'Tax costs the lead <span class="dh-down">{_fmt.fixed(abs(tax_cost), 1, fraction=True)}</span> points a year.')
         if cost_hit is not None and rule_hit is not None:
             c, r_ = _fmt.fixed(abs(cost_hit), 1, fraction=True), _fmt.fixed(abs(rule_hit), 1, fraction=True)
             bits.append("Costs and the rebalance rule matter about as much." if c == r_ else
@@ -1175,18 +1266,17 @@ def section_depends(f: dict) -> list:
             rows.append(row)
         spec = {"label": f"{_d(sm.first)} – {_d(sm.last)}", "barHead": f"A year, 0 to {hi:g}%",
                 "head": ["A year"] + ([f"{from_late}, a year"] if late else []),
-                "rows": rows, "lo": 0.0, "hi": hi, "step": step, "lines": [round(sm.bench_a_year * 100, 2)] if sm.bench_a_year else [],
+                "rows": rows, "lo": 0.0, "hi": hi, "step": step, "beside": 168, "lines": [round(sm.bench_a_year * 100, 2)] if sm.bench_a_year else [],
                 "rest": "As tested"}
         stale = "" if ref.get("long_last_session") == f"{f['long_last']:%Y-%m-%d}" else (
             f" These tests were run on the long file to {_d(ref['long_last_session'])}; this page reads the file to "
             f"{_d(f['long_last'])}, so they can differ slightly until the next weekly run.")
-        parts += [f'<h2 id="s-depends" class="dh-h2">{h2}</h2>', _rules_view().read("depends"), "</div>",
-                  Chart("trows", spec, {"label": "The default run, re-run with other costs and rules, and after tax",
+        parts += [f'<h2 id="s-depends" class="dh-h2">{h2}</h2>', _rules_view().read("depends"), "</div>"]
+        left = [Chart("trows", spec, {"label": "The default run, re-run with other costs and rules, and after tax",
                                         "note": f"Each line is {step:g}%; the dashed line is the Nifty 500"}),
-                  '<div class="dh-sec dh-sec-cont">'
                   f'<p class="dh-note">The rows other than “As tested” '
                   f'{"and “Nifty 500”" if not tr else "and the two Nifty 500 rows before tax"} are re-run once a week on the default settings only (run of {_d(ref["built"])}). After tax: '
-                  f'{e(at.get("rates", ""))}, for an investor with no other gains; the index position is taxed once, long term, '
+                  f'{e(at.get("rates", "").replace("Rs ", "₹").replace(chr(39), "’"))}, for an investor with no other gains; the index position is taxed once, long term, '
                   f'when sold.{e(stale)}'
                   + (f' {e(from_late)}: each test re-run from that month, on NSE’s own Nifty 500 closes only (those '
                      f'before {_d(bp.NSE_FILE_FROM)} come from an outside dataset, which agrees with it); not run after tax.'
@@ -1197,10 +1287,12 @@ def section_depends(f: dict) -> list:
                   _rules_view().read("depends"),
                   f'<p class="dh-note">{WEEKLY_TEST} It runs these rules again at 60 and 100 bps, with the monthly reset, from '
                   f'{bp.FROM_NSE_FILE:%b %Y}, after tax and on Nifty Total Market’s own list.</p>']
+        left = []
     else:
         parts += ['<h2 id="s-depends" class="dh-h2">Costs, the rebalance rule and tax are tested for the default run only.</h2>', _rules_view().read("depends"),
                   '<p class="dh-note">These settings are not the default, so the stored tests (60 and 100 bps, the monthly reset, '
                   'after tax) do not apply to them. Change the cost or the rule above to see either here.</p>']
+        left = []
     trows = ""
     for title, span, items in alt:
         trows += (f'<tr class="dh-grp-row"><th scope="rowgroup" colspan="3">{e(title)}'
@@ -1208,16 +1300,20 @@ def section_depends(f: dict) -> list:
         for name, a, dd in items:
             trows += (f'<tr><th scope="row">{e(name)}</th><td class="dh-num {_t(a)}">{e(_pcs(a))}</td>'
                       f'<td class="dh-num dh-down">{e(_pcs(dd))}</td></tr>')
+    buy = []
     if trows:
-        parts += ['<div class="dh-scroll"><table class="dh-tab bt-t"><thead><tr><th scope="col">Against what you could buy</th>'
-                  '<th scope="col" class="dh-num">A year</th><th scope="col" class="dh-num">Max DD</th></tr></thead>'
-                  f'<tbody>{trows}</tbody></table></div>',
-                  '<p class="dh-note">NSE’s Nifty200 Momentum 30 is the nearest index a fund tracks; it is a price index too. '
-                  + ("These windows are short and include this rule’s max drawdown." if _windows_cover_max_drawdown(f)
-                     else "These windows are short.") + '</p>']
+        buy = ['<div class="bt-sub"><div class="dh-scroll"><table class="dh-tab bt-t"><thead><tr><th scope="col">Against what you could buy</th>'
+               '<th scope="col" class="dh-num">A year</th><th scope="col" class="dh-num">Max DD</th></tr></thead>'
+               f'<tbody>{trows}</tbody></table></div>',
+               '<p class="dh-note">NSE’s Nifty200 Momentum 30 is the nearest index a fund tracks; it is a price index too. '
+               + ("These windows are short and include this rule’s max drawdown." if _windows_cover_max_drawdown(f)
+                  else "These windows are short.") + '</p></div>']
     elif f.get("indices_unread"):
-        parts.append(f'<p class="dh-note">{e(WINDOWS_UNREAD)}</p>')
-    return parts + ["</div>", END]
+        buy = [f'<p class="dh-note">{e(WINDOWS_UNREAD)}</p>']
+    days = _rules_view().section_days(f)
+    if not left:                                    # no stored test for this run: its two short answers side by side
+        return [*parts, "</div>", Cols(days, buy, (1, 1)) if buy else days[0], *([] if buy else days[1:]), END]
+    return [*parts, Cols(left, buy or [""], (1.62, 1)), *days, END]
 
 
 def _reference_row(tu: dict, start, end) -> tuple:
@@ -1294,14 +1390,15 @@ def section_trust(f: dict) -> list:
     if sm.first < bp.NSE_FILE_FROM:
         checks.append((f"The index before {bp.NSE_FILE_FROM:%b %Y}", f"Nifty 500 closes before {_d(bp.NSE_FILE_FROM)} come from an outside dataset, "
                                                     "compared with NSE’s own history on every session (27 Dec 2026): none is off by more than 0.1%"
-                                                    + (f"; section 4 gives each stored test from {bp.FROM_NSE_FILE:%b %Y} as well."
+                                                    + (f"; “What it depends on” gives each stored test from {bp.FROM_NSE_FILE:%b %Y} as well."
                                                        if (f.get("reference") or {}).get("from_2012") else "."),
                        "Checked"))
     if h.get("early"):
         checks.append(("Prices before 2010", EARLY_PRICES, "Soft spot"))
     checks.append(("A second source for the result",
-                   "The default run was worked out again by a second program of ours, written from the rules alone (27 Dec 2026): "
-                   "the same trades, and within 0.1 points a year from July 1999 and from January 2010. No outside source. "
+                   "This page runs on one engine. A one-time check (27 Dec 2026) worked the default run out again with a separate program, written "
+                   "from the rules alone and not kept running: the same trades, and within 0.1 points a year from July 1999 and from "
+                   "January 2010. No outside source has checked it. "
                    + "Prices pass the long file’s audits (other price histories and BSE).", "Not checked"))
     tone = {"Checked": "dh-up", "Soft spot": "dh-watch", "Not checked": "dh-watch"}
     body = "".join(f'<tr><th scope="row">{e(a)}</th><td>{e(b)}</td><td class="bt-st {tone[c]}">{e(c)}</td></tr>' for a, b, c in checks)
@@ -1315,7 +1412,7 @@ def section_trust(f: dict) -> list:
 def section_trades_head(f: dict) -> list:
     ts = f["trades"]
     if not ts or not ts.get("closed"):
-        return ['<div class="dh-sec">', _kick("6", "Trades"), '<h2 id="s-trades" class="dh-h2">No trade closed in this run.</h2></div>']
+        return ['<div class="dh-sec">', _kick("6", "Trades and sales"), '<h2 id="s-trades" class="dh-h2">No trade closed in this run.</h2></div>']
     won = ts["won"]
     pf = ts.get("profit_factor")
     pf_ok = _fmt._finite(pf) is not None
@@ -1323,8 +1420,7 @@ def section_trades_head(f: dict) -> list:
     # than half won (50%)". A NaN median holding read "nan days", a NaN profit factor "nan×" (S264 C08-021).
     won_s = _pc(won, 0)
     half = _fmt._finite(won) is not None and _fmt.half_up(_fmt._percent(won, True), 0) < 50
-    h2 = (f'{ts["closed"]:,} trades closed; ' + (f'<span class="dh-down">fewer than half won ({won_s})</span>.'
-                                                if half else f'<span class="dh-up">{won_s} won</span>.'))
+    h2 = f'{ts["closed"]:,} trades closed; ' + (f"fewer than half won ({won_s})." if half else f"{won_s} won.")
     # Only when it is true (S203 bt.trd.2): it was printed whatever the profit factor.
     if pf_ok and pf > 1:
         h2 += f" The winners paid for the losers: gains were {_ratio(pf)} times the losses."
@@ -1335,17 +1431,26 @@ def section_trades_head(f: dict) -> list:
         ("Median holding", "–" if _fmt._finite(md) is None else f"{_fmt.fixed(md, 0)} days", "", "entry fill to exit fill"),
         ("Median trade", _pcs(ts["median_return"]), _t(ts["median_return"]), f"mean {_pcs(ts['mean_return'])}"),
         ("Gains over losses", f"{_ratio(pf)}×" if pf_ok and pf else "–", "", "each trade weighted by its size at entry"),
-    ])
-    # Restored S239 item 8 (owner, 28 Nov 2026: "Restore the 9"): a row of four, as Portfolio's trade tiles.
-    tiles += _kpis([
+        # Restored S239 item 8 (owner, 28 Nov 2026: "Restore the 9").
         ("Average win", _pcs(ts.get("avg_win")), _t(ts.get("avg_win")), "the winners, each once"),
         ("Average loss", _pcs(ts.get("avg_loss")), _t(ts.get("avg_loss")), "the losers, each once"),
         ("Best trade", _pcs(ts.get("best")), _t(ts.get("best")), ts.get("best_sym") or ""),
         ("Worst trade", _pcs(ts.get("worst")), _t(ts.get("worst")), ts.get("worst_sym") or ""),
-    ])
-    return ['<div class="dh-sec">', _kick("6", "Trades"), f'<h2 id="s-trades" class="dh-h2">{h2}</h2>', _rules_view().read("trades"), tiles,
-            f'<p class="dh-note">Every trade, the rebalance log and the rebalance periods are below; the live record’s trades are on '
-            f'<a class="bt-l" href="{PORTFOLIO_LINK}" target="_self">Portfolio</a>, which owns the record.</p></div>']
+    ], "bt-k3")
+    g, right = f.get("trade_hist"), []
+    if g:
+        top = f"{_fmt.signed(g['hi'], 0)}% or more"
+        marks = [{"v": float(v) * 100, "label": f"{w} {_pcs(v)}"} for w, v in (("Median", ts["median_return"]), ("Mean", ts["mean_return"]))
+                 if _fmt._finite(v) is not None and g["lo"] <= float(v) * 100 <= g["hi"]]
+        right = ['<div class="dh-cap"><b>How the trades ended</b><span>closed trades, by return</span></div>',
+                 Chart("hist", {"lo": g["lo"], "step": g["step"], "counts": g["counts"], "total": g["total"], "marks": marks, "height": 232,
+                                "more": top if g["past"] else "", "unit": "trades", "share": "of all closed",
+                                "rest": f"Each bar is {g['step']:g} points of return" + (f"; the last is {top}" if g["past"] else "")},
+                       {"label": "How many closed trades ended at each return, the median and the mean marked"})]
+    return ['<div class="dh-sec">', _kick("6", "Trades and sales"), f'<h2 id="s-trades" class="dh-h2">{h2}</h2>', _rules_view().read("trades"), "</div>",
+            Cols(right, [tiles], (1, 1)) if right else tiles,
+            f'<div class="dh-sec dh-sec-cont"><p class="dh-note">The live record’s trades are on <a class="bt-l" href="{PORTFOLIO_LINK}" target="_self">Portfolio</a>, which owns the '
+            'record. Every trade of this run, its rebalance log and its rebalance periods are under the sales below.</p></div>']
 
 
 def periods_parts(f: dict) -> list:
@@ -1509,7 +1614,7 @@ def gather(res: dict, s: dict, h: dict, bench: pd.Series, default: bool) -> dict
     lines = {"n500": bench} if bm_col == "n500" else {"uidx": primary, "n500": bench}
     if tri is not None and bm_col == "n500":
         lines["tri"] = tri
-    chart = bp.weekly_chart(eq, lines)
+    chart = bp.weekly_chart(eq, lines, also=[x.low for x in falls])
     return {
         "s": s, "h": light(h), "default": default, "to_december": not default and is_default(
             s, h, s.get("stock_cap", TRACK_RECORD_CONFIG["stock_cap"]), s.get("sector_cap", TRACK_RECORD_CONFIG["sector_cap"]),
@@ -1528,9 +1633,9 @@ def gather(res: dict, s: dict, h: dict, bench: pd.Series, default: bool) -> dict
         "tm_window_from": tm_window_from,
         "stale": bp.stale_exits(res.get("closed_trades"), h["close"]),
         "short": bp.short_books(res.get("monthly"), s["top_n"]),
-        "trades": bp.trade_stats(res.get("closed_trades")),
+        "trades": bp.trade_stats(res.get("closed_trades")), "trade_hist": bp.trade_histogram(res.get("closed_trades")),
         "periods": bp.periods(res.get("monthly")),
-        # Sections 7, 8 and 10 (S329), all cut from this one run.
+        # The sales, the rolling periods and this side of the comparison (S329), all cut from this one run.
         "sales": br.sales(res.get("closed_trades"), res.get("sale_rules"), h["close"], primary,
                           (h.get("early") or {}).get("stopped")),
         "rolling": br.rolling(eq, primary), "rolling_line": br.rolling_line(eq, primary), "mine": br.pack(res, primary),
@@ -1541,15 +1646,16 @@ def gather(res: dict, s: dict, h: dict, bench: pd.Series, default: bool) -> dict
 
 def page_parts(f: dict) -> list:
     """Everything but the widgets, in order (for tests and the requirements check)."""
-    return with_links([tested_line(f["s"], f["h"])] + head(f) + section_lead(f) + section_falls(f) + section_years(f)
-                      + section_depends(f) + section_trust(f) + section_trades_head(f) + periods_parts(f) + rules_parts(f)
+    return with_links([tested_line(f["s"], f["h"])] + head(f) + body_parts(f) + periods_parts(f)
                       + _rules_view().compare_head(_rules_view().choices(f["s"])[1]) + foot(f))
 
 
-def rules_parts(f: dict) -> list:
-    """Sections 7 to 9: the rule itself (S329). Section 10 is a widget, drawn by the page (backtest_rules_view.compare)."""
-    w = _rules_view()
-    return [END] + w.section_sales(f) + w.section_rolling(f) + w.section_days(f)
+def body_parts(f: dict) -> list:
+    """Sections 1 to 6, in the order a reader asks (S342): what it made, how bad it got, how steady it was (with the rolling
+    periods), what it depends on (with the other review days), can it be trusted, trades and sales. The seventh is a widget,
+    drawn by the page (backtest_rules_view.compare)."""
+    return (section_lead(f) + section_falls(f) + section_years(f) + section_depends(f) + section_trust(f)
+            + section_trades_head(f) + _rules_view().section_sales(f))
 
 
 # ── The page ──────────────────────────────────────────────────────────────────
@@ -1593,12 +1699,9 @@ HISTORY_FILL = {"label": "Every trade and every rebalance line",
 
 
 def _sections(f: dict, spec: dict) -> dict[str, list]:
-    """The page under the settings, in the five places it is drawn (and stored, S233)."""
-    return {"head": head(f),
-            "body": section_lead(f) + section_falls(f) + section_years(f) + section_depends(f) + section_trust(f)
-            + section_trades_head(f),
+    """The page under the settings, in the four places it is drawn (and stored, S233)."""
+    return {"head": head(f), "body": body_parts(f),
             "history": [Chart("history", spec, dict(HISTORY_FILL))] + periods_parts(f),
-            "rules": rules_parts(f),
             "foot": [END] + foot(f)}
 
 
@@ -1614,13 +1717,13 @@ def with_links(parts: list) -> list:
 
 
 def _draw(top, sections: dict[str, list], download, compare) -> None:
-    with top:
+    with top, st.container(key="bt_top"):
         emit(with_links(sections["head"]))
     emit(with_links(sections["body"]))
     download()
     with st.expander("Show the table · every trade, the rebalance log and the periods", expanded=False):
         emit(with_links(sections["history"]))
-    emit(with_links(sections["rules"]))
+    emit([END])
     compare()
     emit(with_links(sections["foot"]))
 
@@ -1682,7 +1785,7 @@ def early_turn(choice: dict):
 
 
 def _run(s: dict, h: dict, bench: pd.Series, stock_cap: float, sector_cap: float, *, extra: dict | None = None) -> dict | None:
-    """`extra`: run_backtest keywords another book's rule needs and the page has no setting for (section 10). Raises
+    """`extra`: run_backtest keywords another book's rule needs and the page has no setting for (the comparison). Raises
     IndexListMissing when the list a stock is not bought from does not reach a review in the window."""
     extra, extra_key = dict(extra or {}), ""
     if s.get("no_buy_index"):
@@ -1841,7 +1944,7 @@ def render_backtest_view(rank_df: pd.DataFrame, stock_cap: float, sector_cap: fl
                 return
         try:
             res = _run(s, h, bench, stock_cap, sector_cap)
-        except IndexListMissing as exc:         # as section 10 says it: never a run that skipped the rule
+        except IndexListMissing as exc:         # as the comparison says it: never a run that skipped the rule
             from src.core.logger import logger
             logger.warning("Backtest: not run (%s)", exc)
             kit.note(f"NSE's {INDICES[s['no_buy_index']]} list does not cover this window.",
@@ -1878,7 +1981,7 @@ def render_backtest_view(rank_df: pd.DataFrame, stock_cap: float, sector_cap: fl
     if snap_key:
         snapshot.save({"key": snap_key, "sections": sections,
                        "meta": {"first": str(pd.Timestamp(eq.index[0]).date()), "last": str(pd.Timestamp(eq.index[-1]).date()),
-                                # This run's side of section 10, so a stored page need not run it again to compare (S329).
+                                # This run's side of the comparison, so a stored page need not run it again to compare (S329).
                                 "mine": f["mine"], "bm_name": f["bm_name"]}})
         _metrics.note("backtest_snapshot", "miss")
     mark("drawn")

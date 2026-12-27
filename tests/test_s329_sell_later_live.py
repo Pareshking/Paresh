@@ -52,8 +52,8 @@ def test_the_backtest_says_when_its_run_sells_by_the_old_rule():
     from src.ui.views import backtest_view as bv
     old = {"exit_ema_period": None, "ema_period": 50, "buffer_n": 40}
     assert bv.live_rule_note(old) == ("This run sells by the rule to December 2026: below the 50D EMA or past rank 40. The live rule, from the "
-                                      "January 2027 book, sells below the 200D EMA or past rank 90; “The live rule” in section 10 sets it "
-                                      "beside this run.")
+                                      "January 2027 book, sells below the 200D EMA or past rank 90; “The live rule” under Compare with "
+                                      "another rule sets it beside this run.")
     assert bv.live_rule_note({**old, "exit_ema_period": 200, "buffer_n": 90}) == ""   # the live rule itself
     assert bv.live_rule_note({**old, "buffer_n": 60}) == ""                           # the reader's own
 

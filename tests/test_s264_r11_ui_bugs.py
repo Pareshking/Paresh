@@ -398,13 +398,15 @@ def test_c07_024_the_cdn_fallback_is_pinned_by_hash_and_the_notice_is_vendored()
 
 def test_c08_020_the_falls_heading_and_tiles_use_one_test():
     from src.ui.views import backtest_view as bv
+    from src.ui.views.dashboard_home_view import html_of
     f = {"falls": [], "bench_falls": [], "below_now": -0.003, "bench_below_now": -0.01,
-         "current_peak": pd.Timestamp("2026-09-30"), "current_days": 42}
-    out = "".join(bv.section_falls(f))
+         "current_peak": pd.Timestamp("2026-09-30"), "current_days": 42,
+         "chart": {"dates": [], "series": {"rule": [], "n500": []}, "dd": {"rule": [], "n500": []}}}
+    out = html_of(bv.section_falls(f))
     assert "at its peak." not in out.split("</h2>")[0]        # was "The rule is at its peak." above "−0.3%"
-    assert "0.3% below its September 2026 peak" in out and "Not yet" in out
+    assert "0.3% below its September 2026 peak" in re.sub(r"<[^>]+>", "", out) and "Not yet" in out
     f["below_now"] = -0.0004                                  # reads "0.0%": at its peak, in the heading and tiles
-    out = "".join(bv.section_falls(f))
+    out = html_of(bv.section_falls(f))
     assert "The rule is at its peak." in out and "Not yet" not in out
 
 

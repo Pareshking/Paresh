@@ -21,7 +21,7 @@ TM_LINE = "Nifty Total Market’s closes could not be read for this run, so its 
 WINDOWS_LINE = ("NSE’s index closes could not be read for this run, so the comparison with Nifty200 Momentum 30 and "
                 "Nifty Total Market is not shown.")
 DY_LINE = "The Nifty 500’s dividend yield in NSE’s file could not be read for this run, so what it takes off the lead is not shown."
-WHY_LINE = "Nifty Total Market’s closes could not be read for this run, so it is not shown in section 3 or 4."
+WHY_LINE = "Nifty Total Market’s closes could not be read for this run, so it is not shown by year or beside what you could buy."
 
 
 def _page(monkeypatch, frames):

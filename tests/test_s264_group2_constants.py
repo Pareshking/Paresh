@@ -117,7 +117,7 @@ def test_backtest_report_text_is_the_old_text():
     assert _fstring(bv, "come from an outside dataset, ", "compared with") == (
         "Nifty 500 closes before 21 Feb 2012 come from an outside dataset, compared with NSE’s own history on every "
         "session (27 Dec 2026): none is off by more than 0.1%")
-    assert _fstring(bv, "; section 4 gives each stored test from") == "; section 4 gives each stored test from Mar 2012 as well."
+    assert _fstring(bv, "gives each stored test from") == "; “What it depends on” gives each stored test from Mar 2012 as well."
 
 
 def test_backtest_dates_and_ranges_have_one_definition():

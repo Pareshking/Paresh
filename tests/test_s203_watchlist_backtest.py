@@ -20,6 +20,7 @@ from src.ui import watchlist_lines as wl
 from src.ui.views import backtest_view as bv
 from src.ui.views import watchlist_view as wv
 from src.ui.views.dashboard_home_view import html_of
+from tests.test_backtest_page import charts_of
 
 CHECK = pd.Timestamp("2026-11-30")
 FILL = pd.Timestamp("2026-12-01")
@@ -412,6 +413,7 @@ def _f(**kw) -> dict:
          "bench_falls": [bp.Fall(-0.40, pd.Timestamp("2020-01-17"), pd.Timestamp("2020-03-23"), pd.Timestamp("2020-11-09"), 297)],
          "below_now": -0.12, "bench_below_now": -0.08, "current_peak": pd.Timestamp("2024-09-27"), "current_days": 400,
          "years": None, "monthly": pd.DataFrame(), "mtd": None, "alternatives": [], "windows_from": [],
+         "rolling": [], "rolling_line": None, "trade_hist": None,
          "reference": None, "long_last": pd.Timestamp("2026-11-16"), "stale": [], "short": [], "trades": {},
          "indices_as_of": pd.Timestamp("2026-11-20")}
     f.update(kw)
@@ -420,10 +422,13 @@ def _f(**kw) -> dict:
 
 def test_bt_tested_1():
     h = _f()["h"]
-    assert _clean(bv.tested_line(S, h)) == (
-        "What was tested Nifty 500 · Feb 2010 to Oct 2026 · 20 holdings · keep to rank 90 · rebalanced monthly, ranked "
+    # Two versions (S342): on a phone the period, the holdings and the cost, with the rest one tap away.
+    long = _clean(bv.tested_line(S, h))
+    assert "What was tested Nifty 500 · Feb 2010 to Oct 2026 · 20 holdings · 30 bps a round trip" in long and "All 12 settings" in long
+    assert (
+        "Nifty 500 · Feb 2010 to Oct 2026 · 20 holdings · keep to rank 90 · rebalanced monthly, ranked "
         "on the month’s second-last close, bought at its last close · skip 0 days · Sharpe score · buy above its 50D EMA · within 20% of its 52-week high · "
-        "sell below its 200D EMA · six-monthly reset, winners run to 15% · 30 bps a round trip")
+        "sell below its 200D EMA · six-monthly reset, winners run to 15% · 30 bps a round trip") in long
 
 
 @pytest.mark.parametrize("sm, want", [
@@ -445,15 +450,25 @@ def test_bt_head_1(sm, want):
 
 
 @pytest.mark.parametrize("default, old, who, tail", [
-    (True, False, "The live rules, as they stand from the January 2027 book,",
+    (True, False, "the live rules, as they stand from the January 2027 book,",
      " The selling rule was picked on this same history, which flatters the result."),
-    (False, True, "The rules to December 2026,", ""), (False, False, "These rules", "")])
+    (False, True, "the rules to December 2026,", ""), (False, False, "these rules,", "")])
 def test_bt_head_2(default, old, who, tail):
-    """The page opens on the live rules since S329; the rules it opened on before are named for what they are."""
+    """The page opens on the live rules since S329; the rules it opened on before are named for what they are. S342: the worst
+    fall leads, and the run's dates stand in the date line."""
     doc = html_of(bv.head(_f(default=default, to_december=old)))
-    assert _tag(doc, "p")[1] == (f"{who} replayed on the Nifty 500 as it stood each month, 1 Feb 2010 to 30 Oct 2026, on "
-                                 "NSE’s closes, after 30 bps a round trip. Price returns on both sides. A replay of the "
-                                 "past, not a forecast." + tail)
+    assert _tag(doc, "p")[:2] == [
+        "Backtest · 1 Feb 2010 to 30 Oct 2026",
+        "At its worst the rule stood 35.0% below its peak; the Nifty 500, 40.0%. This is a replay of the past, not a forecast: "
+        f"{who} on the Nifty 500 as it stood each month, at NSE’s closes, after 30 bps a round trip, price returns on both sides." + tail]
+
+
+def test_the_growth_chart_stands_beside_the_answer_and_the_tiles_under_both():
+    """S342: the chart is on the first screen, one pane; the falls pane is section 2's own chart."""
+    cols, tiles = bv.head(_f())
+    left, right = cols.left, cols.right
+    assert "<h1" in "".join(left) and [p.kind for p in right] == ["btgrowth"] and right[0].spec["pane"] == "growth"
+    assert tiles.count("dh-kpi") >= 4 and "Lead over the Nifty 500" in tiles
 
 
 def test_bt_head_3(monkeypatch):
@@ -499,14 +514,23 @@ def test_bt_head_5(monkeypatch, system, want):
 
 
 @pytest.mark.parametrize("sm, want", [
-    (_sm(), "The rule is ahead of the Nifty 500 by 6.1 points a year; it was ahead in 120 of 201 months."),
-    (_sm(lead=-0.023), "The rule is behind the Nifty 500 by 2.3 points a year; it was ahead in 120 of 201 months."),
-    (_sm(lead=0.0004), "The rule is level with the Nifty 500 over the run."),
+    (_sm(), "The two halves differ: the rule was ahead by 0.12 points a month on average to May 2018, and behind by 0.05 after it."),
+    (_sm(lead_first_half=-0.0012, lead_second_half=0.0021),
+     "The two halves differ: the rule was behind by 0.12 points a month on average to May 2018, and ahead by 0.21 after it."),
+    (_sm(lead_second_half=0.00001),
+     "The two halves differ: the rule was ahead by 0.12 points a month on average to May 2018, and level after it."),
+    (_sm(lead_second_half=0.0005),
+     "The rule was ahead of the Nifty 500 in both halves: by 0.12 points a month on average to May 2018, by 0.05 after it."),
+    (_sm(lead_first_half=-0.0012), "The rule was behind the Nifty 500 in both halves: by 0.12 points a month on average to May 2018, "
+                                   "by 0.05 after it."),
+    (_sm(split=None), "The rule is ahead of the Nifty 500 by 6.1 points a year."),
+    (_sm(split=None, lead=-0.023), "The rule is behind the Nifty 500 by 2.3 points a year."),
+    (_sm(split=None, lead=0.0004), "The rule is level with the Nifty 500 over the run."),
     (_sm(a_year=None, bench_a_year=None, lead=None, months=8, total=0.05, bench_total=-0.02),
      "Under 12 months, so no yearly figure: the rule is up 5.0%, the Nifty 500 down 2.0%."),
-    (_sm(ahead=201), "The rule is ahead of the Nifty 500 by 6.1 points a year; it was ahead in 201 of 201 months."),
 ])
 def test_bt_lead_1(sm, want):
+    """S342: the heading says what the tiles above it do not, whether the lead held in both halves (it was note 4)."""
     assert _tag(html_of(bv.section_lead(_f(summary=sm))), "h2") == [want]
 
 
@@ -516,7 +540,7 @@ def test_bt_lead_1(sm, want):
      ["needs 12 months", "over the run", "Nifty 500 ₹103", "63% · up in 1 month"]),   # 5 of 8 is 62.5%: half up (glossary 12; S264 C08-017)
 ])
 def test_bt_lead_2(sm, want):
-    assert _subs(html_of(bv.section_lead(_f(summary=sm)))) == want
+    assert _subs(bv.lead_tiles(_f(summary=sm))) == want
 
 
 PRICE_NOTE = ("Price returns, both sides. The rule’s figure includes a dividend only where it was 10% of the price or "
@@ -541,42 +565,30 @@ def test_bt_lead_3(dy, old, want):
 
 
 def test_bt_lead_4():
-    assert _notes(html_of(bv.section_lead(_f())))[1] == (
-        f"A year, compounded is measured over calendar time, 16.7 years from the first fill. pts: {formats.PTS_NOTE}")
+    assert _notes(html_of(bv.section_lead(_f())))[2] == (
+        f"A year, compounded is measured over calendar time, 16.7 years from the first fill. {formats.PTS_NOTE} "
+        "The median month’s lead was +0.08 points.")
 
 
 @pytest.mark.parametrize("kw, want", [
     ({}, "Why the Nifty 500 and not Nifty Total Market. Nifty Total Market starts on 14 Oct 2021 and this history in "
-         "2010 (owner, 21 Nov 2026). Nifty Total Market is beside it from 2022 in section 3 and from 29 Oct 2021 in section 4."),
+         "2010. Nifty Total Market is beside it from 2022 in the years and from 29 Oct 2021 in “Against what you could buy”."),
     ({"uidx_name": "Nifty Midcap 150"},
      "Why the Nifty 500 and not Nifty Total Market. Nifty Total Market starts on 14 Oct 2021 and this history in "
-     "2010 (owner, 21 Nov 2026). Nifty Total Market is beside it from 2022 in section 3 and from 29 Oct 2021 in section 4. "
+     "2010. Nifty Total Market is beside it from 2022 in the years and from 29 Oct 2021 in “Against what you could buy”. "
      "For this universe its own index, the Nifty Midcap 150, is shown beside both."),
     ({"tm_from": None, "tm_window_from": None},
-     "Why the Nifty 500 and not Nifty Total Market. This history starts in 2010, before Nifty Total Market "
-     "(owner, 21 Nov 2026). Nifty Total Market is beside it from 2022 in section 3."),
+     "Why the Nifty 500 and not Nifty Total Market. This history starts in 2010, before Nifty Total Market. "
+     "Nifty Total Market is beside it from 2022 in the years."),
 ])
 def test_bt_lead_5(kw, want):
-    assert _notes(html_of(bv.section_lead(_f(**kw))))[2] == want
-
-
-@pytest.mark.parametrize("a, b, m, want", [
-    (0.0012, -0.0005, 0.0008, "The two halves. To May 2018, the rule was ahead by 0.12 points a month on average; after "
-                              "it, behind by 0.05. The median month’s lead was +0.08 points."),
-    (-0.0012, 0.0021, -0.0003, "The two halves. To May 2018, the rule was behind by 0.12 points a month on average; "
-                               "after it, ahead by 0.21. The median month’s lead was −0.03 points."),
-    (0.0012, 0.00001, None, "The two halves. To May 2018, the rule was ahead by 0.12 points a month on average; after "
-                            "it, level."),
-])
-def test_bt_lead_6(a, b, m, want):
-    notes = _notes(html_of(bv.section_lead(_f(summary=_sm(lead_first_half=a, lead_second_half=b, median_lead=m)))))
-    assert notes[3] == want
+    assert _notes(html_of(bv.section_lead(_f(**kw))))[1] == want
 
 
 def test_bt_lead_7():
     doc = html_of(bv.section_lead(_f()))
     assert ("₹100 put in at the first fill and left to the rule, against ₹100 in the Nifty 500, weekly closes on a log "
-            "scale (equal heights are equal percentage moves).") in _text(doc)
+            "scale: equal heights are equal percentage moves.") in _text(doc)
 
 
 OPEN = bp.Fall(-0.35, pd.Timestamp("2024-09-27"), pd.Timestamp("2025-03-03"), None, 400)
@@ -606,7 +618,7 @@ def test_bt_fall_2(now, want):
 def test_bt_fall_3():
     assert _notes(html_of(bv.section_falls(_f()))) == [
         "A fall runs from the highest close before it to the day that close is regained; days are calendar days. "
-        "Daily closes, as on Portfolio (metrics.drawdown)."]
+        "Daily closes, as on Portfolio."]
 
 
 def _years(rows):
@@ -633,7 +645,7 @@ YEARS = [(2010, 2, 12, 0.20, 0.10), (2011, 1, 12, 0.15, 0.10), (2012, 1, 12, 0.0
 ])
 def test_bt_yr_1(rows, want):
     doc = html_of(bv.section_years(_f(years=_years(rows), monthly=_monthly())))
-    assert _tag(doc, "h2") == [want]
+    assert _tag(doc, "h2")[0] == want
 
 
 @pytest.mark.parametrize("mtd, tail", [
@@ -679,7 +691,7 @@ def _ref(**rows):
     ({**_ref(cost_60=None, monthly_reset=None), "after_tax": {}}, "The stored tests for the default run are not in yet."),
 ])
 def test_bt_dep_1(ref, want):
-    assert _tag(html_of(bv.section_depends(_f(reference=ref))), "h2") == [want]
+    assert _tag(html_of(bv.section_depends(_f(reference=ref))), "h2")[0] == want
 
 
 @pytest.mark.parametrize("last, stale", [
@@ -698,8 +710,9 @@ def test_bt_dep_2(last, stale):
 def test_bt_dep_3():
     # default=False: it passed on the default run too, which then read "These settings are not the default" (S329).
     doc = html_of(bv.section_depends(_f(reference=None, default=False)))
-    assert _tag(doc, "h2") == ["Costs, the rebalance rule and tax are tested for the default run only."]
-    assert _notes(doc) == ["These settings are not the default, so the stored tests (60 and 100 bps, the monthly reset, "
+    assert _tag(doc, "h2") == ["Costs, the rebalance rule and tax are tested for the default run only.",
+                               "Other review days are tested for the default run only."]
+    assert _notes(doc)[:1] == ["These settings are not the default, so the stored tests (60 and 100 bps, the monthly reset, "
                            "after tax) do not apply to them. Change the cost or the rule above to see either here."]
 
 
@@ -712,7 +725,7 @@ ALTS = [("Since Nifty200 Momentum 30 went live", "1 Apr 2020 – 30 Oct 2026", [
 ])
 def test_bt_dep_4(starts, tail):
     notes = _notes(html_of(bv.section_depends(_f(alternatives=ALTS, windows_from=starts))))
-    assert notes[-1] == "NSE’s Nifty200 Momentum 30 is the nearest index a fund tracks; it is a price index too." + tail
+    assert "NSE’s Nifty200 Momentum 30 is the nearest index a fund tracks; it is a price index too." + tail in notes
 
 
 def _rows(doc: str) -> dict:
@@ -782,7 +795,7 @@ def test_bt_tr_4(cur, first, want):
     assert _tag(html_of(bv.section_trust(f)), "h2") == [want]
     # k = 0: the last clause dropped
     assert bv.trust_headline([("Look-ahead", "", "Checked"), ("Costs", "", "Soft spot")]) == (
-        'Look-ahead is handled; <span class="dh-watch">costs</span> is the soft spot.')
+        'Look-ahead is handled; costs is the soft spot.')
 
 
 def test_bt_trd_1():
@@ -813,8 +826,8 @@ def test_bt_trd_3():
     assert _subs(doc)[:5] == ["20 still held", "of closed trades", "entry fill to exit fill", "mean +5.0%",
                               "each trade weighted by its size at entry"]
     assert all(t in doc for t in ("Average win", "Average loss", "Best trade", "Worst trade"))
-    assert _notes(doc) == ["Every trade, the rebalance log and the rebalance periods are below; the live record’s trades are on Portfolio, "
-                           "which owns the record."]
+    assert _notes(doc) == ["The live record’s trades are on Portfolio, which owns the record. Every trade of this run, its rebalance log and "
+                           "its rebalance periods are under the sales below."]
 
 
 @pytest.mark.parametrize("idx, want", [
@@ -848,7 +861,7 @@ def test_bt_dep_from_2012_column():
             "window": ["2012-03-01", "2026-10-30"]}
     parts = bv.section_depends(_f(reference={**_ref(), "from_2012": late}))
     assert "From 1 Mar 2012: each test re-run from that month, on NSE’s own Nifty 500 closes only" in html_of(parts)
-    spec = next(p.spec for p in parts if getattr(p, "kind", "") == "trows")
+    spec = next(p.spec for p in charts_of(parts) if p.kind == "trows")
     assert spec["head"] == ["A year", "From 1 Mar 2012, a year"]
     vals = {r["name"]: r["vals"] for r in spec["rows"]}
     assert vals["As tested"][1] == "19.8%" and vals["Nifty 500"][1] == "11.8%" and vals["After tax"][1] == "–"

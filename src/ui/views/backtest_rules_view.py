@@ -1,11 +1,11 @@
-"""The Backtest page's sections on the rule itself, 7 to 10, and its plain words (S329; docs/BACKTEST_REQUIREMENTS.md
+"""The Backtest page's sections on the rule itself, and its plain words (S329; docs/BACKTEST_REQUIREMENTS.md
 rows 34 to 39). User, 24 Dec 2026: "You are free to upgrade our backtest page, add small explanations also so reader can
 understand output". The reader is a private investor.
 
-  7   was each sale right: every sell rule a sold stock had broken, and what it did next beside its replacements
-  8   every 12-month, 3-year and 5-year period of the run
-  9   the same rule on another day of the month, beside the rule to December 2026 (stored weekly, the default run only)
-  10  another rule on the same list, days and costs: nothing runs until the reader picks one
+  the sales     every sell rule a sold stock had broken, and what it did next beside its replacements (in 6)
+  rolling       every 12-month, 3-year and 5-year period of the run (in 3, beside the years)
+  review days   the same rule on another day of the month, beside the rule to December 2026 (in 4; stored weekly, the default run only)
+  7             another rule on the same list, days and costs: nothing runs until the reader picks one
 
 Figures: src/engine/backtest_rules.py. One function a section, its data in, its parts out (PAGE_DESIGN 2b); the page
 (backtest_view) places them. `READ` holds the one or two sentences under every section's heading, old and new.
@@ -25,8 +25,9 @@ from src.engine import rebalance_calendar
 from src.engine.backtester import IndexListMissing
 from src.ui import formats as _fmt
 from src.ui import page_kit as kit
+from src.ui import record_line
 from src.ui.views import backtest_view as bv
-from src.ui.views.dashboard_home_view import END, Chart, Cols, emit, how
+from src.ui.views.dashboard_home_view import Chart, Cols, emit
 
 e = html.escape
 # Combinations of rules with fewer sales than this share one row: "right 100% of the time" of one sale says nothing.
@@ -62,7 +63,7 @@ RULES_CSS = """
 .bt-t th.bt-over{text-align:center;border-bottom:1px solid var(--c-rule_soft)}
 .bt-t tr.bt-all th,.bt-t tr.bt-all td{border-top:1px solid var(--c-ink);font-weight:600}
 .bt-t tbody th.bt-wrap{white-space:normal;min-width:140px}.bt-t .bt-gap{padding-left:26px}.bt-t td.bt-names{white-space:normal;min-width:170px}
-.bt-wide thead th{vertical-align:bottom}
+.bt-wide thead th{vertical-align:bottom}.bt-days thead th.dh-num{white-space:normal;min-width:76px;max-width:96px}
 @media (max-width:640px){.bt-wide tbody tr:not(.dh-grp-row) th,.bt-wide thead tr:first-child th:first-child{position:sticky;left:0;z-index:1;background:var(--c-white)}
 .bt-wide tbody th.bt-wrap{min-width:110px;max-width:130px}}
 """
@@ -89,7 +90,7 @@ def words_fold() -> str:
             + "".join(f"<div><dt>{e(a)}</dt><dd>{e(b)}</dd></div>" for a, b in words) + "</dl></details></div>")
 
 
-# ── 7 · Was each sale right ───────────────────────────────────────────────────
+# ── Was each sale right ───────────────────────────────────────────────────
 
 
 def rule_names(s: dict, h: dict) -> dict[str, str]:
@@ -123,10 +124,10 @@ def _rules_note(seen: set[str], s: dict, h: dict) -> str:
 
 def section_sales(f: dict) -> list:
     x: pd.DataFrame = f["sales"]
-    kick = bv._kick("7", "Was each sale right")
+    kick = bv.sub_kick("Was each sale right")
     if x is None or x.empty:
-        return ['<div class="dh-sec">', kick, '<h2 id="s-sales" class="dh-h2">This run sold nothing, so there is no sale to judge.</h2>',
-                "</div>", END]
+        return ['<div class="dh-sec">', kick, '<h2 id="s-sales" class="dh-h2 bt-h2s">This run sold nothing, so there is no sale to judge.</h2>',
+                "</div>"]
     s, h, bm = f["s"], f["h"], bv._bm(f)
     names = rule_names(s, h)
     counts = x["rules"].value_counts()
@@ -178,8 +179,8 @@ def section_sales(f: dict) -> list:
         said = [f"{bv._count(n, 'sale')} {'is' if n == 1 else 'are'} too close to the end of the run to have {w} after "
                 f"{'it' if n == 1 else 'them'}" for n, w in ((late["1M"], "a month"), (late["3M"], "3 months")) if n]
         notes.append(" and ".join(said)[:1].upper() + " and ".join(said)[1:] + ": counted under Sales, left out of those columns.")
-    return (['<div class="dh-sec">', kick, f'<h2 id="s-sales" class="dh-h2">{e(h2)}</h2>', read("sales"), table]
-            + [f'<p class="dh-note">{n}</p>' for n in notes] + [_extremes(x, names)] + ["</div>", END])
+    return ['<div class="dh-sec">', kick, f'<h2 id="s-sales" class="dh-h2 bt-h2s">{e(h2)}</h2>', read("sales"), table, bv.about(notes[0], notes[1]),
+            *(f'<p class="dh-note">{n}</p>' for n in notes[2:]), _extremes(x, names), "</div>"]
 
 
 def _extremes(x: pd.DataFrame, names: dict[str, str]) -> str:
@@ -209,19 +210,43 @@ def _extremes(x: pd.DataFrame, names: dict[str, str]) -> str:
             'differ from the price of the day. Single cases show how far a sale can go wrong or right, not how often.</p>')
 
 
-# ── 8 · Rolling returns ───────────────────────────────────────────────────────
+# ── Rolling returns ───────────────────────────────────────────────────────
 
 
 def _length(years: int) -> str:
     return "12 months" if years == 1 else f"{years} years"
 
 
-def section_rolling(f: dict) -> list:
+def _months_word(x: dict) -> str:
+    return f"the middle half of {len(x['series'])} readings"
+
+
+def lead_line(line: pd.DataFrame, bm: str) -> list:
+    """The lead over the 12 months to each month's end: its usual range shaded, the highest and the lowest named (S342;
+    PAGE_DESIGN 2b.3). The lead is the difference of the two returns the chart above it draws."""
+    lead = ((line["rule"] - line["index"]) * 100).dropna()
+    x = record_line.facts(lead, min_days=2)
+    if x is None:
+        return []
+    pts = lambda v: _fmt.pts(v, fraction=False)  # noqa: E731
+    spec = record_line.chart_spec(x, "Lead, pts", pts, yfmt="lead")
+    spec |= {"levels": [{"v": 0, "label": "", "color": "muted"}], "height": 210, "years": True}
+    # Named in the heading over the chart: on a column's width the band's own label ran into the line.
+    spec["bandKey"], spec["bands"][0]["label"] = f"usual range, {pts(x['q25'])} to {pts(x['q75'])}", ""
+    now, lo, hi = (record_line.shown_value(pts, x[k]) for k in ("now", "q25", "q75"))
+    where = "inside" if lo <= now <= hi else "below" if now < lo else "above"
+    return [f'<div class="dh-cap"><b>Its lead over the {e(bm)} in those 12 months</b></div>',
+            Chart("lines", {**spec, "range": {"default": "all", "why": "record"}}, {"label": f"This rule’s lead over the {bm} in the 12 months to each month’s end, its usual range shaded, the highest and lowest named"}),
+            f'<p class="dh-note">Now {pts(x["now"])}, {where} its usual range of {pts(x["q25"])} to {pts(x["q75"])}, {_months_word(x)}.</p>']
+
+
+def rolling_parts(f: dict) -> tuple[list, list]:
+    """(the column beside the years: the heading and the two charts; what stands under both: the table and its notes)."""
     rows: list[br.Rolling] = f["rolling"]
-    kick, bm = bv._kick("8", "Rolling returns"), bv._bm(f)
+    kick, bm = bv.sub_kick("Rolling returns"), bv._bm(f)
     if not rows:
-        return ['<div class="dh-sec">', kick, '<h2 id="s-rolling" class="dh-h2">This run is too short to hold a period of 12 months.</h2>',
-                "</div>", END]
+        return (['<div class="bt-sub">', kick, '<h2 id="s-rolling" class="dh-h2 bt-h2s">This run is too short to hold a period of 12 months.</h2>',
+                 "</div>"], [])
     one = rows[0]
     long = rows[1] if len(rows) > 1 else None
     w = one.rule["worst"]
@@ -254,20 +279,24 @@ def section_rolling(f: dict) -> list:
     series = [{"name": "This rule", "color": "s-book", "values": [float(v) * 100 for v in line["rule"]], "width": 2},
               {"name": bm, "color": "s-n500" if bm == "Nifty 500" else "s-market", "dash": True, "width": 1.4,
                "values": [None if pd.isna(v) else float(v) * 100 for v in line["index"]]}]
-    trows = [[f"{d:%Y-%m-%d}", bv._pcs(r["rule"]), bv._pcs(r["index"])] for d, r in line.iloc[::-1].iterrows()]
-    return ['<div class="dh-sec">', kick, f'<h2 id="s-rolling" class="dh-h2">{e(h2)}</h2>', read("rolling"), table,
-            f'<p class="dh-note">{ends[:1].upper() + ends[1:]}. {note}</p>',
-            '<div class="dh-cap"><b>Return over the 12 months to each month’s end</b></div></div>',
-            Chart("lines", {"dates": [f"{d:%Y-%m-%d}" for d in line.index], "yfmt": "growth", "series": series,
-                            "range": {"default": "all", "why": "record"}, "levels": [{"v": 0, "label": "", "color": "muted"}]},
-                  {"label": f"Return over the 12 months to each month’s end, this rule and the {bm}"}),
-            '<div class="dh-sec dh-sec-cont">'
-            + how("The return over the last 12 months, read again at the end of every month, for this rule and the index.",
-                  "Above the dashed line a holder of 12 months had gained, below it lost. Where the rule’s line is under the "
-                  "index’s, the last 12 months were behind it.", ["12 months to", "This rule", bm], trows) + "</div>", END]
+    trows = [[f"{d:%Y-%m-%d}", bv._pcs(r["rule"]), bv._pcs(r["index"]), bv._pts(r["rule"] - r["index"]).replace(" pts", "")]
+             for d, r in line.iloc[::-1].iterrows()]
+    right = ['<div class="bt-sub">', kick, f'<h2 id="s-rolling" class="dh-h2 bt-h2s">{e(h2)}</h2>', read("rolling"),
+             '<div class="dh-cap"><b>Return over the 12 months to each month’s end</b></div></div>',
+             Chart("lines", {"dates": [f"{d:%Y-%m-%d}" for d in line.index], "yfmt": "growth", "series": series, "height": 210, "years": True,
+                             "range": {"default": "all", "why": "record"}, "levels": [{"v": 0, "label": "", "color": "muted"}]},
+                   {"label": f"Return over the 12 months to each month’s end, this rule and the {bm}"}),
+             *lead_line(line, bm)]
+    said = bv.about("The return over the last 12 months, read again at the end of every month, for this rule and the index; under it, the gap "
+                    "between the two.", "Above the dashed line a holder of 12 months had gained, below it lost. Where the rule’s line is under the "
+                    "index’s, the last 12 months were behind it.", " bt-one")
+    below = ['<div class="dh-sec dh-sec-cont"></div>',
+             Cols([table], [f'<div class="bt-notes"><p class="dh-note">{ends[:1].upper() + ends[1:]}. {note}</p>{said}</div>'], (1.12, 1)),
+             bv.fold_table("Show the table · 12 months to each month’s end", ["12 months to", "This rule", bm, "Lead, pts"], trows)]
+    return right, below
 
 
-# ── 9 · On another day of the month ──────────────────────────────────────────
+# ── On another day of the month ──────────────────────────────────────────
 
 
 def _and_days() -> str:
@@ -275,28 +304,31 @@ def _and_days() -> str:
 
 
 def section_days(f: dict) -> list:
-    kick = bv._kick("9", "On another day of the month")
+    kick = bv.sub_kick("On another day of the month")
     if not f["default"]:
-        return ['<div class="dh-sec">', kick, '<h2 id="s-days" class="dh-h2">Other review days are tested for the default run only.</h2>',
+        return ['<div class="dh-sec">', kick, '<h2 id="s-days" class="dh-h2 bt-h2s">Other review days are tested for the default run only.</h2>',
                 read("days"), '<p class="dh-note">The test runs once a week on the settings the page opens on, so there is nothing to show '
-                              'for these.</p></div>', END]
+                              'for these.</p></div>']
     d = (f.get("reference") or {}).get("review_days") or {}
     mine, before = d.get("as_tested") or [], d.get(br.TO_DECEMBER) or []
     if not mine or len(mine) != len(d.get("early") or []):
-        return ['<div class="dh-sec">', kick, '<h2 id="s-days" class="dh-h2">Other review days are not worked out yet for these rules.</h2>',
+        return ['<div class="dh-sec">', kick, '<h2 id="s-days" class="dh-h2 bt-h2s">Other review days are not worked out yet for these rules.</h2>',
                 read("days"), f'<p class="dh-note">{e(bv.WEEKLY_TEST)} It runs them on the site’s own day and {_and_days()} sessions '
-                              f'earlier, beside the {br.TO_DECEMBER_NAME}.</p></div>', END]
+                              f'earlier, beside the {br.TO_DECEMBER_NAME}.</p></div>']
     lo, hi = min(mine), max(mine)
     h2 = f"On five review days the rule made between {bv._pc(lo)} and {bv._pc(hi)} a year."
     both = len(before) == len(mine)
 
-    def row(name, a, b, cls="", sub=""):
-        return (f'<tr{cls}><th scope="row">{e(name)}{f"<span class=dh-sub>{e(sub)}</span>" if sub else ""}</th><td class="dh-num">{e(bv._pc(a))}</td>'
-                + (f'<td class="dh-num">{e(bv._pc(b))}</td>' if both else "") + "</tr>")
     pairs = list(zip(d["early"], mine, before if both else [None] * len(mine), strict=True))
-    body = "".join(row("The site’s own day" if not n else f"{n} sessions earlier", a, b) for n, a, b in pairs)
-    for i, (name, fn) in enumerate((("Average", np.mean), ("Lowest", min), ("Highest", max))):
-        body += row(name, float(fn(mine)), float(fn(before)) if both else None, ' class="bt-all"' if not i else "")
+    # The days across and the rules down (S342): the two rules of one day stand over each other, and a page's width holds all eight figures.
+    heads = ["The site’s own day" if not n else f"{n} sessions earlier" for n, _a, _b in pairs] + ["Average", "Lowest", "Highest"]
+    old_name = br.TO_DECEMBER_NAME[0].upper() + br.TO_DECEMBER_NAME[1:]
+
+    def row(name, v):
+        cells = [*v, float(np.mean(v)), min(v), max(v)]
+        return (f'<tr><th scope="row">{e(name)}</th>'
+                + "".join(f'<td class="dh-num{" bt-gap bt-b" if i == len(v) else ""}">{e(bv._pc(x))}</td>' for i, x in enumerate(cells)) + "</tr>")
+    body = row("This rule", mine) + (row(old_name, before) if both else "")
     ahead = sum(a > b for _, a, b in pairs) if both else 0
     old = br.TO_DECEMBER_EXIT
     ref = f["reference"]
@@ -309,13 +341,13 @@ def section_days(f: dict) -> list:
             + (")." if ref.get("long_last_session") == f"{f['long_last']:%Y-%m-%d}" else
                f", on prices to {_fmt.date(ref['long_last_session'])}), so the site’s own day can differ slightly from the figure at the top."
                if ref.get("long_last_session") else ")."))
-    return ['<div class="dh-sec">', kick, f'<h2 id="s-days" class="dh-h2">{e(h2)}</h2>', read("days"),
-            '<div class="dh-scroll"><table class="dh-tab bt-t"><thead><tr><th scope="col">Review day</th>'
-            '<th scope="col" class="dh-num">This rule</th>' + (f'<th scope="col" class="dh-num">{e(br.TO_DECEMBER_NAME[0].upper() + br.TO_DECEMBER_NAME[1:])}</th>' if both else "")
-            + f'</tr></thead><tbody>{body}</tbody></table></div><p class="dh-note">{e(note)}</p></div>', END]
+    return ['<div class="dh-sec">', kick, f'<h2 id="s-days" class="dh-h2 bt-h2s">{e(h2)}</h2>', read("days"),
+            '<div class="dh-scroll"><table class="dh-tab bt-t bt-wide bt-days"><thead><tr><th scope="col">Review day</th>'
+            + "".join(f'<th scope="col" class="dh-num{" bt-gap" if i == len(mine) else ""}">{e(h)}</th>' for i, h in enumerate(heads))
+            + f'</tr></thead><tbody>{body}</tbody></table></div><p class="dh-note">{e(note)}</p></div>']
 
 
-# ── 10 · Compare with another rule ───────────────────────────────────────────
+# ── 7 · Compare with another rule ───────────────────────────────────────────
 
 CAUTION = ("A rule found on this same history looks better here than it will be: it was picked because these years suited it. Only the "
            "months after a rule was fixed test it, and those are on Portfolio.")
@@ -421,7 +453,7 @@ def compare_parts(pair: dict, book: br.Book, bm: str, what: str) -> list:
 
 
 def compare_head(cannot: list[br.Book]) -> list:
-    out = ['<div class="dh-sec">', bv._kick("10", "Compare with another rule"),
+    out = ['<div class="dh-sec">', bv._kick("7", "Compare with another rule"),
            '<h2 id="s-compare" class="dh-h2">How would another rule have done on the same days?</h2>', read("compare")]
     if cannot:
         out.append('<p class="dh-note">' + " ".join(f"{e(b.name)} cannot be run here: {e(b.why_not)}." for b in cannot) + "</p>")
@@ -436,7 +468,7 @@ def _option(b: br.Book) -> str:
 
 @st.fragment
 def compare(s: dict, stock_cap: float, sector_cap: float, mine: dict, bm: str) -> None:
-    """Section 10. A fragment: picking a rule reruns this section and not the page. It is handed the page's own side of
+    """Section 7. A fragment: picking a rule reruns this section and not the page. It is handed the page's own side of
     the comparison (`mine`, br.pack) and light settings only, and reads the prices again from the page's caches when a
     rule is picked: a fragment keeps its arguments for the session, and a run's price frame is about 40 MB."""
     can, cannot = choices(s)
@@ -466,5 +498,5 @@ def compare(s: dict, stock_cap: float, sector_cap: float, mine: dict, bm: str) -
     emit(compare_parts(pair, book, bm, differs(s, book, h)))
 
 
-__all__ = ["READ", "RULES_CSS", "compare", "compare_parts", "choices", "read", "section_days", "section_rolling", "section_sales",
+__all__ = ["READ", "RULES_CSS", "compare", "compare_parts", "choices", "read", "section_days", "rolling_parts", "section_sales",
            "words_fold"]

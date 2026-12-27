@@ -11,6 +11,7 @@ from scripts import sync_index_total_return as sync
 from src.engine import backtest_page as bp
 from src.loaders import index_total_return as tr
 from src.ui.views import backtest_view as bv
+from src.ui.views.dashboard_home_view import html_of
 from tests.test_backtest_page import _chart_spec, _fake_run, _universe_page
 from tests.test_s329_backtest_default import _h
 from tests.test_s329_backtest_rules import SETTINGS
@@ -62,7 +63,7 @@ def test_a_level_that_leaves_the_price_index_is_refused():
 
 
 def _text(f):
-    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", "".join(p for p in bv.section_lead(f) if isinstance(p, str))))
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", html_of(bv.section_lead(f))))
 
 
 def test_the_page_shows_the_measured_lead_beside_the_price_one(monkeypatch):

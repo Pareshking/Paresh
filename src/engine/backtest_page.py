@@ -305,16 +305,18 @@ def window(curve: pd.Series, others: dict[str, pd.Series], start) -> dict:
     return out
 
 
-def weekly_chart(curve: pd.Series, others: dict[str, pd.Series]) -> dict:
+def weekly_chart(curve: pd.Series, others: dict[str, pd.Series], also=()) -> dict:
     """Friday closes (and the last day) re-based to 100 at the first fill, with each
-    one's fall from its own peak on daily closes; an index with no close yet is None."""
+    one's fall from its own peak on daily closes; an index with no close yet is None.
+    `also`: more days to draw, so the low a chart names is on its line (S342)."""
     curve = curve.dropna()
     frame = pd.DataFrame({"rule": curve})
     for name, s in others.items():
         frame[name] = on_calendar(s, curve.index)
     keep = frame.resample("W-FRI").last().index
     picks = sorted(set(frame.index[frame.index.searchsorted(k, side="right") - 1] for k in keep
-                       if frame.index.searchsorted(k, side="right") > 0) | {frame.index[-1]})
+                       if frame.index.searchsorted(k, side="right") > 0) | {frame.index[-1]}
+                   | {pd.Timestamp(d) for d in also if pd.Timestamp(d) in frame.index})
     out = {"dates": [f"{d:%Y-%m-%d}" for d in picks], "series": {}, "dd": {}}
     for col in frame.columns:
         s = frame[col]
@@ -411,3 +413,22 @@ def trade_stats(closed_trades: pd.DataFrame | None) -> dict:
             "best": float(r.max()), "worst": float(r.min()),
             "best_sym": str(done.loc[r.idxmax(), "Symbol"]) if "Symbol" in done else None,
             "worst_sym": str(done.loc[r.idxmin(), "Symbol"]) if "Symbol" in done else None}
+
+
+HIST_TO = 200.0                     # % a trade made: everything past it is one bar
+
+
+def trade_histogram(closed_trades: pd.DataFrame | None, step: float = 5.0) -> dict | None:
+    """How many closed trades ended in each `step` points of return, the trades `trade_stats` counts; the last bar holds
+    every trade past HIST_TO. None with no closed trade."""
+    if closed_trades is None or closed_trades.empty:
+        return None
+    done = closed_trades[(closed_trades["Status"] == "Closed") & closed_trades["Return %"].notna()]
+    if done.empty:
+        return None
+    r = done["Return %"].astype(float) * 100
+    lo = float(np.floor(min(r.min(), 0.0) / step) * step)
+    hi = min(HIST_TO, float(np.ceil(max(r.max(), step) / step) * step))
+    past = int((r >= hi).sum())
+    counts = np.histogram(r[r < hi], bins=np.arange(lo, hi + step / 2, step))[0].tolist() + ([past] if past else [])
+    return {"lo": lo, "hi": hi, "step": step, "counts": [int(c) for c in counts], "past": past, "total": len(r)}

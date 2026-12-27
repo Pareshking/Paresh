@@ -20,7 +20,7 @@ from src.ui.views import backtest_rules_view as rv
 from src.ui.views import backtest_view as bv
 from src.ui.views.dashboard_home_view import html_of
 from tests._synthetic import walk
-from tests.test_backtest_page import _fake_run
+from tests.test_backtest_page import _fake_run, charts_of
 
 ROOT = Path(__file__).resolve().parents[1]
 # The run the page opens on: the live rules, which sell below the 200D EMA or past rank 90 from the January 2027 book.
@@ -322,23 +322,21 @@ def page(monkeypatch):
     return f
 
 
-def test_the_new_sections_stand_after_the_trades_in_order(page):
+def test_the_seven_sections_stand_in_order(page):
     text = _text(bv.page_parts(page))
-    at = [text.index(x) for x in ("6 · Trades", "7 · Was each sale right", "8 · Rolling returns", "9 · On another day of the month",
-                                  "10 · Compare with another rule", "Data to")]
+    at = [text.index(x) for x in ("1 · What it made", "2 · How bad it got", "3 · How steady it was", "Rolling returns", "4 · What it depends on",
+                                  "On another day of the month", "5 · Can it be trusted", "6 · Trades and sales", "Was each sale right",
+                                  "7 · Compare with another rule", "Data to")]
     assert at == sorted(at)
-    for old in ("1 · Ahead of the Nifty 500", "2 · Falls from a peak", "3 · Year by year", "4 · What the result depends on",
-                "5 · Can it be trusted"):
-        assert text.index(old) < at[0]                    # every earlier section where it was
     assert "nan" not in re.findall(r"\bnan\b", text) and "None" not in text
-    chart = next(p for p in bv.rules_parts(page) if getattr(p, "kind", None) == "lines")
+    chart = next(p for p in charts_of(bv.page_parts(page)) if p.kind == "lines")
     assert chart.spec["range"] == {"default": "all", "why": "record"} and [x["name"] for x in chart.spec["series"]] == ["This rule", "Nifty 500"]
 
 
 def test_every_section_says_in_plain_words_how_to_read_it(page):
     markup = html_of(bv.page_parts(page))
     heads = re.findall(r'<h2 id="s-(\w+)".*?</h2>(.*?)(?=<h2|$)', markup, re.S)
-    assert [k for k, _ in heads] == ["lead", "falls", "years", "depends", "trust", "trades", "sales", "rolling", "days", "compare"]
+    assert [k for k, _ in heads] == ["lead", "falls", "years", "rolling", "depends", "days", "trust", "trades", "sales", "compare"]
     for key, after in heads:
         assert after.startswith(f'<p class="bt-read">{rv.e(rv.READ[key])}</p>'), key
         assert 1 <= len(re.findall(r"[.!?](?:\s|$)", rv.READ[key])) <= 2 and len(rv.READ[key]) < 240, key
@@ -371,8 +369,9 @@ def test_a_run_that_is_not_the_default_says_the_review_days_are_not_tested(page)
     text = _text(rv.section_days({**page, "reference": ref}))
     assert "between 17.0% and 24.0% a year" in text and "4 sessions earlier" in text
     assert "This rule was ahead of the rule to December 2026 (sell below the 50D EMA, keep to rank 40) on 1 of the 2 days" in text
-    assert "Review day This rule Rule to December 2026" in text
-    assert re.search(r"Average 20\.5% 19\.0%", text) and re.search(r"Lowest 17\.0% 18\.0%", text)
+    # The days run across, one row a rule (S342): the two rules read one under the other.
+    assert re.search(r"This rule 24\.0% 17\.0% 20\.5% 17\.0% 24\.0%", text)
+    assert re.search(r"20\.0% 18\.0% 19\.0% 18\.0% 20\.0%", text)
     other = _text(rv.section_days({**page, "default": False, "reference": None}))
     assert "tested for the default run only" in other and "%" not in other
     assert "not worked out yet for these rules" in _text(rv.section_days({**page, "reference": {"built": "2026-12-20"}}))

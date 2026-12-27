@@ -166,6 +166,14 @@ def _fake_run(n=900):
     return res, bench
 
 
+def charts_of(parts) -> list:
+    """The charts in a list of parts, those inside two columns included."""
+    out = []
+    for p in parts:
+        out += charts_of(p.left + p.right) if hasattr(p, "ratio") else [p] if hasattr(p, "kind") else []
+    return out
+
+
 def test_the_page_parts_carry_the_requirements_markers(monkeypatch):
     # The page opens on the live rules from the January 2027 book: keep 90, sell below the 200D EMA (S329; it was 40 and 50).
     from src.engine.backtest_page import DEFAULT_CONFIG as cfg
@@ -189,15 +197,18 @@ def test_the_page_parts_carry_the_requirements_markers(monkeypatch):
     for marker in ("Backtest", "for the Nifty 500, before tax", "Price returns on both sides", "What was tested",
                    "A year, compounded", "Lead over the Nifty 500", "Months ahead of the Nifty 500",
                    "points a year", "calendar time",
-                   "Why the Nifty 500 and not Nifty Total Market", "The two halves", "Show the table",
+                   "Why the Nifty 500 and not Nifty Total Market", "Below its peak", "Show the table",
                    "Below its peak now", "Max DD", "Days below its peak", "Back at the peak",
                    "Month by month", "Survivorship", "Look-ahead", "Not checked", "Rules chosen after looking",
                    "only 10 stocks passed the rules", "Trades closed", "Median trade", "Portfolio", "Data to", "prices to"):
         assert marker.lower() in text.lower(), marker
     for banned in _BANNED:
         assert banned.strip('"') not in text, banned
-    kinds = [p.kind for p in bv.page_parts(f) if hasattr(p, "kind")]
-    assert kinds[:2] == ["btgrowth", "trows"]
+    # The growth chart beside the answer, the falls chart in section 2, the years, then the rolling pair beside them (S342).
+    charts = charts_of(bv.page_parts(f))
+    assert [p.kind for p in charts[:5]] == ["btgrowth", "btgrowth", "trows", "lines", "lines"]
+    assert [p.spec["pane"] for p in charts[:2]] == ["growth", "falls"]
+    assert "the two halves differ" in text.lower() or "in both halves" in text.lower()
 
 
 def test_the_stored_reference_is_one_whole_run():
@@ -274,7 +285,7 @@ def test_an_index_that_starts_after_the_run_leaves_the_nifty_500_as_the_headline
 
 def _chart_spec(f):
     from src.ui.views import backtest_view as bv
-    part = next(p for p in bv.section_lead(f) if getattr(p, "kind", None) == "btgrowth")
+    part = next(p for p in charts_of(bv.head(f)) if p.kind == "btgrowth")
     return part.spec
 
 

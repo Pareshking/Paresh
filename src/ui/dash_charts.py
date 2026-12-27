@@ -6,13 +6,13 @@ values under the pointer, under a finger dragged across it, and with the arrow
 keys; at rest it shows its latest values. Colours are the theme's: the frame
 cannot see the page's CSS variables, so `tokens.resolve` writes them in.
 
-Kinds: the 15 in KINDS, each drawn by R.<kind> in the kit. Among them "month"
+Kinds: the 16 in KINDS, each drawn by R.<kind> in the kit. Among them "month"
 (straight-line bars, a period switch), "bars" (monthly bars from a zero line),
 "shared" (breadth by size list), "segbar" (the book by industry), "breadth"
 (the index and its breadth, two panes, one crosshair), "growth" (₹100 and how
 far below the peak, the book and the market), "holdings" (the book, sortable),
 "history" (Portfolio's trades and rebalances), "stable" (a sortable table) and
-"btgrowth" (the Backtest's growth); the rest are "lines", "trows", "rel",
+"btgrowth" (the Backtest's growth, its falls), "hist" (how many trades ended at each return); the rest are "lines", "trows", "rel",
 "pairs" and "lmap". Rules: docs/PAGE_DESIGN.md section 4.
 """
 
@@ -29,7 +29,7 @@ import streamlit as st
 from src.ui.tokens import FONTS, resolve
 
 KINDS = ("month", "bars", "shared", "segbar", "breadth", "growth", "holdings", "history", "lines", "trows", "rel",
-         "pairs", "lmap", "stable", "btgrowth")
+         "pairs", "lmap", "stable", "btgrowth", "hist")
 # The kit's address carries its content hash, so a deploy is never drawn by a cached older kit.
 _KIT = Path(__file__).resolve().parents[2] / "static" / "dash_charts.js"
 KIT_SRC = "app/static/dash_charts.js?v=" + hashlib.sha256(_KIT.read_bytes()).hexdigest()[:12]
@@ -64,7 +64,7 @@ font-family:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;font-s
 .chart text.lbl-end{font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:var(--fs-12);font-weight:600}
 .chart text.lbl-v{font-weight:600}
 .chart text.lbl-band{font-family:'IBM Plex Sans',system-ui,sans-serif;font-style:italic;font-size:var(--fs-12);fill:var(--muted)}
-.chart text.lbl-mark{font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:var(--fs-12);fill:var(--text2)}
+.chart text.lbl-mark{font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:var(--fs-12);fill:var(--text2);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
 .tt{--pitch:8px;display:grid;gap:0;height:24px;position:relative;grid-template-columns:repeat(var(--n),var(--pitch));width:calc(var(--n) * var(--pitch));max-width:100%}
 .tt i{display:block;width:50%;justify-self:center;background:var(--rule)}.tt i.f{background:var(--ink)}
 .tt .zero,.tt .line{position:absolute;top:-3px;bottom:-3px;width:0;border-left:1px dashed var(--muted)}
@@ -141,6 +141,11 @@ details summary{cursor:pointer;font-size:var(--fs-13);color:var(--text2)}.ptab,.
 .sh-head,.shrow{grid-template-columns:minmax(0,1fr) 44px 44px 48px}.shrow .tt{grid-column:1/-1;grid-row:2}.sh-head span:nth-child(2){display:none}
 .tr-head,.trrow{grid-template-columns:minmax(0,1fr) repeat(var(--nv,3),var(--vw,52px));column-gap:var(--vg)}.trrow .tt{grid-column:1/-1;grid-row:2}.tr-head span:nth-child(2){display:none}
 }
+/* Line-bar rows in a column with charts beside it (Backtest, S342): one line a row down to 600 px, the lines as close as the column asks. */
+@media (min-width:601px){
+.beside .tr-head,.beside .trrow{grid-template-columns:var(--nw) calc(var(--tn) * var(--pitch)) repeat(var(--nv),58px);gap:4px 12px;--pitch:min(8px,calc((100vw - 36px - var(--nw) - var(--nv) * 70px) / var(--tn)))}
+.beside .trrow{padding:6px 8px 7px}.beside .trrow .tt{grid-column:auto;grid-row:auto;--pitch:inherit;height:20px}.beside .tr-head span:nth-child(2){display:block}
+}
 """
 
 BODY = {
@@ -179,6 +184,8 @@ BODY = {
                  '<div class="chart" data-pane="top" tabindex="0" role="img" aria-label="{label}"></div>'
                  '<div class="ph p2"></div>'
                  '<div class="chart" data-pane="bottom" role="img" aria-label="How far each sits below its own peak"></div>'),
+    "hist": ('<div class="readout" aria-live="polite"></div>'
+             '<div class="chart" tabindex="0" role="img" aria-label="{label}"></div>'),
     "history": ('<div class="cap"><span class="chips views" role="group" aria-label="View"></span>'
                 '<span class="chips filters" role="group" aria-label="Show"></span></div>'
                 '<div class="hbars" hidden><div class="readout" aria-live="polite"></div>'

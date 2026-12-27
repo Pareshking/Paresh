@@ -18,11 +18,10 @@ from src.engine.backtester import run_backtest
 from src.engine.track_record import LATER_EXIT, LATER_FROM, SHADOWS, TRACK_RECORD_CONFIG, live_config
 from src.ui import backtest_snapshot as snapshot
 from src.ui import rule_settings as rs
-from src.ui.views import backtest_rules_view as rv
 from src.ui.views import backtest_view as bv
 from src.ui.views.dashboard_home_view import html_of
 from tests._synthetic import index_walk, walk
-from tests.test_backtest_page import _fake_run
+from tests.test_backtest_page import _fake_run, charts_of
 from tests.test_backtest_research_options import _form
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -141,8 +140,8 @@ def page(monkeypatch, tmp_path):
         close = pd.DataFrame({"A": np.ones(900)}, index=res["equity_curve"].index)
         assert bv.is_default(s, _h(), *CAPS)
         f = bv.gather(res, s, _h(close=close), bench, True)
-        parts = bv.section_depends(f) + rv.section_days(f) + bv.section_trust(f)
-        return _text(parts), [r["vals"][0] for p in parts if getattr(p, "kind", "") == "trows" for r in p.spec["rows"]]
+        parts = bv.section_depends(f) + bv.section_trust(f)
+        return _text(parts), [r["vals"][0] for p in charts_of(parts) if p.kind == "trows" for r in p.spec["rows"]]
     return draw
 
 

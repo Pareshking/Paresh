@@ -111,6 +111,7 @@ or a reason (S195 §4). Part E also gives three corrections to `docs/DATA_CATALO
   - the ₹100 chart has no marks for when the record started, and no labelled trough;
   - the day bars draw 20 of 223 sessions;
   - since-start is repeated in seven places.
+- **Backtest, preview, waiting for the owner (S342, 27 Dec):** the ten sections grouped into seven, nothing left out; where each part went is in [C](archive/S238/C_portfolio_backtest.md), "S342".
 - **Backtest** (added 24 Dec, S329: sections 7 to 10, a line under every heading, "How to read this page"; nothing removed, [C](archive/S238/C_portfolio_backtest.md) B3b, B3c, B16-B19)**:**
   - §3 and §4 are tick strips (owner rows 16, 17 and 19 fix line bars, so they go to the owner);
   - the "What was tested" line and the form sit above the headline (owner row 3).

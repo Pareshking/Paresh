@@ -77,7 +77,14 @@ function linePane(el, o){
     mk('text',{x:padL-6,y:Y(t)+4,'text-anchor':'end'},svg).textContent=String(o.yfmt(t)).replace('-','−'); }
   for(const l of o.levels||[]){ mk('line',{x1:padL,x2:W-padR,y1:Y(l.v),y2:Y(l.v),stroke:l.color,'stroke-width':1,'stroke-dasharray':'3 4'},svg);
     const t=mk('text',{x:padL+4,y:Y(l.v)-5},svg); t.textContent=l.label; t.setAttribute('style',`fill:${l.color}`); }
-  if(!o.noX){ const yrs=new Set(); const step=Math.max(1,Math.ceil(n/Math.max(2,Math.floor((W-padL-padR)/84))));
+  /* Years at even steps (S342): every 1, 2, 5 or 10 years, each named where it begins; the labels of a fixed count of points
+     fell on 2009, 2013, 2016, 2020. */
+  if(!o.noX&&o.years){ const y0=+o.dates[0].slice(0,4), y1=+o.dates[n-1].slice(0,4), room=Math.max(2,Math.floor((W-padL-padR)/62));
+    const st=[1,2,5,10,20].find(k=>(y1-y0)/k<=room)||50; let seen=y0;
+    for(let i=1;i<n;i++){ const y=+o.dates[i].slice(0,4); if(y===seen) continue; seen=y; if(y%st) continue; const x=X(i); if(x>W-padR-16) continue;
+      mk('line',{x1:x,x2:x,y1:H-padB,y2:H-padB+4,stroke:css('--rule'),'stroke-width':1},svg);
+      mk('text',{x,y:H-6,'text-anchor':'middle'},svg).textContent=y; } }
+  else if(!o.noX){ const yrs=new Set(); const step=Math.max(1,Math.ceil(n/Math.max(2,Math.floor((W-padL-padR)/84))));
     let prevY=null, prevL=null;
     for(let i=0;i<n;i+=step){ const [y,m]=o.dates[i].split('-'); const lab=o.xfmt?o.xfmt(o.dates[i]):(y!==prevY?`${MON[+m-1]} ’${y.slice(2)}`:MON[+m-1]);
       if(lab===prevL||(!o.xfmt&&y===prevY&&MON[+m-1]===prevL)) continue; prevY=y; prevL=o.xfmt?lab:MON[+m-1];  // a month is named once
@@ -447,17 +454,18 @@ R.history = (card, s) => {
 };
 
 /* Lines on one axis, values in the heading over the pane (Breadth, 21 Nov 2026). spec: dates, series[{name, values,
-   color: token name, dash}], yfmt "num" | "pct" | "pct1" (one decimal, a yield) | "pts", levels [{v, label, color}], range [lo, hi], height, chips [[label, sessions]]. */
+   color: token name, dash}], yfmt "num" | "pct" | "pct1" (one decimal, a yield) | "pts" | "lead" (pts, whole on the axis), levels [{v, label, color}], range [lo, hi], years (the axis names years at even steps), height, chips [[label, sessions]]. */
 R.lines = (card, s) => {
   const el = $('.chart', card), head = $('.ph', card);
-  const fmt = {num: v => grp(v, 0), pct: v => pc(v, 0), pct1: v => pc(v, 1), pts: v => sg(v, 1), growth: v => spc(v, 0)}[s.yfmt || 'num'];
-  const show = {num: v => grp(v, 1), pct: v => pc(v, 0), pct1: v => pc(v, 1), pts: v => sg(v, 1), growth: v => spc(v, 1)}[s.yfmt || 'num'];
-  head.innerHTML = '<span class="d"></span>' + s.series.map((x, i) => `<span><i class="${x.dash ? 'dash' : ''}" style="color:${css('--' + x.color)}"></i>${esc(x.name)} <b data-v="${i}"></b></span>`).join('');
+  const fmt = {num: v => grp(v, 0), pct: v => pc(v, 0), pct1: v => pc(v, 1), pts: v => sg(v, 1), lead: v => sg(v, 0), growth: v => spc(v, 0)}[s.yfmt || 'num'];
+  const show = {num: v => grp(v, 1), pct: v => pc(v, 0), pct1: v => pc(v, 1), pts: v => sg(v, 1), lead: v => sg(v, 1), growth: v => spc(v, 1)}[s.yfmt || 'num'];
+  head.innerHTML = '<span class="d"></span>' + s.series.map((x, i) => `<span><i class="${x.dash ? 'dash' : ''}" style="color:${css('--' + x.color)}"></i>${esc(x.name)} <b data-v="${i}"></b></span>`).join('')
+    + (s.bandKey ? `<span><i style="width:12px;height:10px;border:0;transform:none;align-self:center;background:${css('--rule')}"></i>${esc(s.bandKey)}</span>` : '');
   let from = 0, pane;
   const yr = Array.isArray(s.range) ? s.range : s.yrange;
   const draw = () => { const W = el.clientWidth, h = s.height || Math.round(Math.max(200, Math.min(320, W * 0.3)));
     pane = linePane(el, {dates: s.dates.slice(from), series: s.series.map(x => ({name: x.name, color: css('--' + x.color), values: x.values.slice(from), dash: x.dash ? '5 4' : '', width: x.width || 2})),
-      height: h, padL: 44, padR: 8, yfmt: fmt, range: yr, ticks: 4,
+      height: h, padL: 44, padR: 8, yfmt: fmt, range: yr, ticks: 4, years: s.years,
       levels: (s.levels || []).map(l => ({v: l.v, label: l.label, color: css('--' + (l.color || 'muted'))})),
       bands: (s.bands || []).map(b => ({from: b.from, to: b.to, label: b.label, i: b.start ? s.dates.indexOf(b.start) - from : 0, fill: css('--' + (b.color || 'up-soft'))})),
       marks: (s.marks || []).map(m => ({i: s.dates.indexOf(m.date) - from, v: m.v, label: m.label, below: m.below}))}); };
@@ -482,6 +490,7 @@ R.trows = (card, s) => {
   /* Six readings (Sectors' 1M, 3M and 12M leads, S219-4) fit a 412 px phone only in narrower columns. */
   card.style.setProperty('--vw', nv >= 6 ? '44px' : '52px'); card.style.setProperty('--vg', nv >= 6 ? '6px' : '12px');
   card.style.setProperty('--tn', Math.round((s.hi - s.lo) / s.step));
+  if (s.beside) { card.classList.add('beside'); card.style.setProperty('--nw', s.beside + 'px'); }   // a column's width: a narrower name, closer lines and rows (S342)
   $('.tr-head', card).innerHTML = '<span>' + esc(s.label || '') + '</span><span>' + esc(s.barHead || '') + '</span>' + s.head.map(h => `<span class="num">${esc(h)}</span>`).join('');
   /* A row with `heading` is a group heading (Sectors, 21 Nov 2026: groups as heading rows, not colour alone);
      a row with `ref` is a reference row, ruled off from the rest. */
@@ -659,33 +668,69 @@ R.stable = (card, s) => {
 
 /* Backtest (S174): ₹100 on a log scale, the rule and the indices, and how far each sits below its own
    peak: two panes, one crosshair, the values in each pane's heading. spec: dates, series[{key, name, color
-   (token), values, dd, dash, width}], ticks [100, 200, 500 ...]. A series with no value yet reads "–". */
+   (token), values, dd, dash, width}], ticks [100, 200, 500 ...]. A series with no value yet reads "–".
+   `pane`: "growth" or "falls" draws that one alone (S342: the growth beside the headline, the falls beside their
+   table), `height` its height, `marks` [{date, v, label}] the falls it names. */
 R.btgrowth = (card, s) => {
-  const top = $('[data-pane="top"]', card), bot = $('[data-pane="bottom"]', card);
+  const one = s.pane, top = $('[data-pane="top"]', card), bot = $('[data-pane="bottom"]', card);
   const h1 = $('.ph.p1', card), h2 = $('.ph.p2', card), L = v => v == null ? null : Math.log10(v);
   const key = x => `<i class="${x.dash ? 'dash' : ''}" style="color:${css('--' + x.color)}"></i>`;
   h1.innerHTML = '<span class="d"></span>' + s.series.map((x, i) => `<span>${key(x)}${esc(x.name)} <b data-v="g${i}"></b></span>`).join('');
-  h2.innerHTML = '<b>' + esc(s.ddHead || 'Below its peak') + '</b>' + s.series.map((x, i) => `<span>${key(x)}${esc(x.short || x.name)} <b data-v="d${i}"></b></span>`).join('');
+  h2.innerHTML = (one === 'falls' ? '<span class="d"></span>' : '<b>' + esc(s.ddHead || 'Below its peak') + '</b>')
+    + s.series.map((x, i) => `<span>${one === 'falls' && i === 0 ? '<i style="color:' + css('--down') + '"></i>' : key(x)}${esc(x.short || x.name)} <b data-v="d${i}"></b></span>`).join('');
+  if (one === 'growth') { h2.remove(); bot.remove(); }
+  if (one === 'falls') { h1.remove(); top.remove(); bot.tabIndex = 0; bot.setAttribute('aria-label', top.getAttribute('aria-label')); h2.setAttribute('aria-live', 'polite'); }
   let panes = [];
-  const draw = () => { const W = top.clientWidth, h = Math.round(Math.max(200, Math.min(360, W * 0.33)));
-    const all = s.series.flatMap(x => x.values.filter(v => v != null));
-    panes = [linePane(top, {dates: s.dates, series: s.series.map((x, i) => ({name: x.name, color: css('--' + x.color), values: x.values.map(L),
+  const draw = () => { const W = (one === 'falls' ? bot : top).clientWidth, h = s.height && W > 480 ? s.height : Math.round(Math.max(200, Math.min(360, W * 0.33)));
+    const all = s.series.flatMap(x => x.values.filter(v => v != null)); panes = [];
+    if (one !== 'falls') panes.push(linePane(top, {dates: s.dates, series: s.series.map((x, i) => ({name: x.name, color: css('--' + x.color), values: x.values.map(L),
         area: i === 0, width: x.width || (i === 0 ? 2.2 : 1.6), dash: x.dash ? '5 4' : ''})),
-        height: h, padL: 48, padR: 8, noX: true, yfmt: v => grp(Math.pow(10, v), 0),
-        tickVals: (s.ticks || []).map(L), areaBase: L(Math.min(...all) * 0.95)}),
-      linePane(bot, {dates: s.dates, series: s.series.map((x, i) => ({name: x.name, color: css(i === 0 ? '--down' : '--' + x.color), values: x.dd,
+        height: h, padL: Math.max(...all) >= 9e4 ? 62 : 48, padR: 8, noX: one !== 'growth', years: true, yfmt: v => grp(Math.pow(10, v), 0),
+        tickVals: (s.ticks || []).map(L), areaBase: L(Math.min(...all) * 0.95),
+        range: one === 'growth' ? [L(Math.min(...all) * 0.95), L(Math.max(...all) * 1.1)] : null}));
+    if (one !== 'growth') { const low = Math.min(0, ...s.series.flatMap(x => x.dd.filter(v => v != null)), ...(s.marks || []).map(m => m.v));
+      panes.push(linePane(bot, {dates: s.dates, series: s.series.map((x, i) => ({name: x.name, color: css(i === 0 ? '--down' : '--' + x.color), values: x.dd,
         area: i === 0, width: i === 0 ? 1.6 : 1.3, dash: x.dash ? '4 3' : ''})),
-        height: Math.round(h * 0.45), padL: 48, padR: 8, yfmt: v => fx(v, 0) + '%', areaBase: 0, ticks: 3,
-        xfmt: d => d.slice(0, 4)})]; };
+        height: one === 'falls' ? h : Math.round(h * 0.45), padL: one ? 48 : Math.max(...all) >= 9e4 ? 62 : 48, padR: 8, yfmt: v => fx(v, 0) + '%', areaBase: 0, ticks: one === 'falls' ? 4 : 3, years: true,
+        range: one === 'falls' ? [low * 1.2, 0] : null,
+        marks: (s.marks || []).map(m => ({i: s.dates.indexOf(m.date), v: m.v, label: W < 480 ? m.label.split(',')[0] : m.label, below: true}))})); } };
   markRange(card, s, s.dates, 0);
-  REDRAW.push(draw); draw(); new ResizeObserver(draw).observe(top);
+  REDRAW.push(draw); draw(); new ResizeObserver(draw).observe(one === 'falls' ? bot : top);
   const put = (k, v, c) => { const b = $(`[data-v="${k}"]`, card); if (b) { b.textContent = v; b.className = c || ''; } };
   interact(card, () => panes, (r, i) => { const k = i ?? s.dates.length - 1;
-    $('.ph.p1 .d', card).textContent = (i == null ? 'Latest · ' : '') + r.date;
+    $('.ph .d', card).textContent = (i == null ? 'Latest · ' : '') + r.date;
     s.series.forEach((x, j) => { const v = x.values[k], d = x.dd[k];
       put('g' + j, v == null ? '–' : '₹' + pxf(v));
       put('d' + j, d == null ? '–' : sg(d) + '%', d != null && d < 0 && j === 0 ? 'down' : ''); }); },
     k => ({date: dlong(s.dates[k]), items: []}), () => s.dates.length - 1);
+};
+
+/* How many trades ended at each return (S342): one bar a step, close together, the losses and the gains in the two
+   colours, the last step holding everything past it; named lines at the median and the mean. spec: lo, step, counts,
+   more (the last bar's reading), marks [{v, label}], unit, total, rest. */
+R.hist = (card, s) => {
+  const el = $('.chart', card), n = s.counts.length, H = s.height || 240, padL = 34, padR = 8, padT = 44, padB = 24;
+  const at = i => s.lo + i * s.step, name = i => i === n - 1 && s.more ? s.more : `${sg(at(i), 0)}% to ${sg(at(i + 1), 0)}%`;
+  let geo = null;
+  const draw = () => { const W = Math.max(280, el.clientWidth), hi = Math.max(1, ...s.counts), w = (W - padL - padR) / n;
+    const X = v => padL + (v - s.lo) / s.step * w, Y = c => padT + (H - padT - padB) * (1 - c / hi);
+    el.querySelector('svg')?.remove(); const svg = mk('svg', {viewBox: `0 0 ${W} ${H}`, height: H, 'aria-hidden': 'true'}); el.prepend(svg);
+    for (const t of niceTicks(0, hi, 3)) { mk('line', {x1: padL, x2: W - padR, y1: Y(t), y2: Y(t), stroke: css('--rule-soft'), 'stroke-width': 1}, svg);
+      mk('text', {x: padL - 6, y: Y(t) + 4, 'text-anchor': 'end'}, svg).textContent = grp(t); }
+    const bars = s.counts.map((c, i) => mk('rect', {x: padL + i * w + Math.min(1, w * .12), width: Math.max(1, w - Math.min(2, w * .24)), y: Y(c), height: Math.max(0, H - padB - Y(c)),
+      fill: css(at(i) < 0 ? '--down' : '--up')}, svg));
+    mk('line', {x1: padL, x2: W - padR, y1: H - padB, y2: H - padB, stroke: css('--ink'), 'stroke-width': 1, opacity: .5}, svg);
+    const every = W < 480 ? 100 : 50;
+    for (let v = Math.ceil(s.lo / every) * every; v < at(n); v += every) mk('text', {x: X(v), y: H - 6, 'text-anchor': 'middle'}, svg).textContent = (v ? sg(v, 0) : '0') + '%';
+    (s.marks || []).forEach((m, k) => { const y = padT - 30 + k * 16;
+      mk('line', {x1: X(m.v), x2: X(m.v), y1: y + 4, y2: H - padB, stroke: css('--ink'), 'stroke-width': 1.2, 'stroke-dasharray': k ? '3 3' : ''}, svg);
+      mk('text', {x: X(m.v) + 5, y: y + 8, class: 'lbl-mark'}, svg).textContent = m.label; });
+    geo = {n, W, show(i) { bars.forEach((b, k) => b.setAttribute('opacity', i == null || k === i ? 1 : .3)); },
+      index(px) { return Math.max(0, Math.min(n - 1, Math.floor((px - padL) / w))); }}; };
+  REDRAW.push(draw); draw(); new ResizeObserver(draw).observe(el);
+  interact(card, () => [geo], (r, i) => { $('.readout', card).innerHTML = `<span class="d">${esc(i == null ? s.rest : name(i))}</span>`
+      + (i == null ? '' : `<span class="ro"><b>${grp(s.counts[i])}</b><span>${esc(s.unit)}</span></span><span class="ro"><b>${pc(s.counts[i] / s.total * 100)}</b><span>${esc(s.share)}</span></span>`); },
+    i => ({date: '', items: []}), () => 0);
 };
 
 /* A link from another page to a section of this one (Sectors' "Size, and where momentum works →" to the

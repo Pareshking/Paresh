@@ -217,6 +217,32 @@ understand output"); nothing above was removed, renamed or renumbered. Requireme
 | B18 | **9 · ON ANOTHER DAY OF THE MONTH**; h2 "On five review days the rule made between … and … a year." | `s-days` | Table: five review days, this rule and the rule to December 2026 ("Sell later" until the page opened on it, 25 Dec 2026), average, lowest, highest; a plain line for a custom run | `backtest_reference.json` `review_days` | `section_days` | New |
 | B19 | **10 · COMPARE WITH ANOTHER RULE** | `s-compare` | A choice, none on opening; then a sentence, a caution, **"btgrowth"** with both rules and the index, a side-by-side table, the years one by one. Reruns only itself | the page's own run and one more `run_backtest` | `compare` | New |
 
+**S342 (27 Dec 2026): preview, waiting for the owner.** Where each row above stands on the new shape. Nothing is left out; the
+controls, the download, the empty states (B2a, B2b, B4a, B8c, B10c, B14) and the stored page (B15) are as they were.
+
+| Row | On the preview |
+|---|---|
+| B1 | First on the page still. A phone shows the index, the months, the holdings and the cost; all settings unfold |
+| B3, B4 | Date line above the title; the title's figure alone coloured; the lede opens with the worst fall, the window moved to the date line |
+| B3b | Kept, under the section links |
+| B5 | The heading's two figures are the tiles; the heading now says whether the lead held in both halves (was the note "The two halves") |
+| B5a (tiles) | On the first screen, under the title and the chart |
+| B5b | Split: growth beside the title; "Below its peak" in section 2, beside the falls table, with the three lows named |
+| B5c | The table is open, "Return and risk"; what the chart is and how to read it stand under the notes |
+| B5d | Three notes; the median month's lead joined "A year, compounded" |
+| B6, B6a, B6b | Section 2, "How bad it got"; `metrics.drawdown` left the note |
+| B7, B7a, B7b | Section 3, "How steady it was", beside the rolling returns; the lines kept (owner, 29 Nov 2026) |
+| B7c | Folded, as before |
+| B8, B8a to B8e | Section 4, "What it depends on"; the lines beside "Against what you could buy"; "Rs 1.25 lakh" reads "₹1.25 lakh" |
+| B9, B9a | Section 5; "A second source" says the second program was a one-time check |
+| B10, B10a, B10b | Section 6, "Trades and sales"; nine tiles three by three; **new:** a histogram of every closed trade's return |
+| B11, B12 | After the sales, at the end of section 6 |
+| B13 | As it was |
+| B16, B16a | Section 6, under the trades |
+| B17, B17a | Section 3, beside the years; **new:** the lead over each 12 months, its usual range shaded, its highest and lowest named |
+| B18 | Section 4; the days across, the two rules down |
+| B19 | Section 7 |
+
 ### Backtest (a) controls and what they change (all inside "Change the test"; nothing runs until Apply)
 
 | Control (label as shown) | Kind / key | Changes | Code |
