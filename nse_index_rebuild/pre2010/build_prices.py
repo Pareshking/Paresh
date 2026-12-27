@@ -1,8 +1,11 @@
 """One long price file of every Nifty 500 member, August 1997 to 2009, split- and bonus-adjusted (S331). Research only.
 
     python nse_index_rebuild/pre2010/fetch_prices.py --out data_cache/nse_1994_2009    # NSE's files, about ten minutes
-    python nse_index_rebuild/pre2010/build_prices.py data_cache/nse_1994_2009          # writes data_cache/nse_long_1997_2009.parquet
-    python nse_index_rebuild/pre2010/build_prices.py data_cache/nse_early_raw.parquet  # the same from the saved rows (publish_files.py)
+    python nse_index_rebuild/pre2010/build_prices.py data_cache/nse_1994_2009 BSE          # writes data_cache/nse_long_1997_2009.parquet
+    python nse_index_rebuild/pre2010/build_prices.py data_cache/nse_early_raw.parquet BSE  # the same from the saved rows (publish_files.py)
+
+BSE is bse_history.parquet, BSE's daily table for these companies (R2 `reference/bse_history`): its close stands on a day NSE did not
+deal in the share, marked `exchange` BSE, by the rules of bse_days.py. `bse_value` is the money BSE traded that day; `value` is NSE's.
 
 One row per company and session. `company` is the last ticker of its chain (names.csv), `symbol` the one it traded under that day.
 Prices: as NSE printed them, and `adj_close` with every action of actions.csv taken out of the days before it, by the rules of
@@ -35,6 +38,9 @@ from pathlib import Path
 import pandas as pd
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import bse_days  # noqa: E402
+
 TICKER_CHANGES = HERE.parents[1] / "data" / "reference" / "nse" / "symbolchange.csv"  # NSE's own table
 START, END = "1997-08-01", "2009-12-31"
 SERIES = {"EQ", "AE", "BE", "BZ"}  # AE: the dematerialised line to June 2001
@@ -148,6 +154,12 @@ def big_moves(prices: pd.DataFrame, limit: float = 0.8) -> pd.DataFrame:
     return prices.assign(move=move.round(3))[(move < limit) | (move > 1 / limit)]
 
 
+def ended(*how: str, key: dict[str, str]) -> list[str]:
+    """The companies whose NSE share ended in one of these ways (endings.csv, `how`)."""
+    e = pd.read_csv(HERE / "endings.csv", dtype=str, keep_default_na=False)
+    return sorted({key.get(c, c) for c in e.loc[e["how"].isin(how), "company"]})
+
+
 def main(argv: list[str]) -> int:
     raw, key = Path(argv[0]), chains()
     if raw.suffix == ".parquet":
@@ -157,7 +169,11 @@ def main(argv: list[str]) -> int:
         with ProcessPoolExecutor() as ex:
             rows = pd.concat(ex.map(read_day, days, chunksize=50), ignore_index=True)
     actions = pd.read_csv(HERE / "actions.csv", parse_dates=["date"])
-    prices = adjust(busiest_line(rows, key), actions, key)
+    own = busiest_line(rows, key)
+    prices, holes = bse_days.add(own, pd.read_parquet(argv[1], columns=["company", "code", "date", "close", "volume", "value"]), actions, key, frozenset(ended("restructured", key=key)))
+    print(f"{len(prices) - len(own):,} days filled from BSE; the holes by what became of them:")
+    print(holes.assign(why=holes["why"].replace("", "filled")).groupby("why")[["sessions", "bse_traded", "filled"]].agg(["size", "sum"]).to_string())
+    prices = adjust(prices, actions, key)
     total = rows.groupby("date")["value"].sum()
     prices["market_share"] = (prices["value"] / prices["date"].map(total) * 1e6).round(2)
     read = dict(dtype=str, keep_default_na=False)

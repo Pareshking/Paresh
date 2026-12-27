@@ -76,3 +76,9 @@ def test_an_actions_size_fits_the_fall_it_explains():
 
 def test_the_price_file_address():
     assert _load("fetch_prices").url(date(1994, 11, 3)).endswith("/1994/NOV/cm03NOV1994bhav.csv.zip")
+
+
+def test_the_september_2000_review_is_on_the_notices_day(b):
+    """NSE's notice says 1 September 2000; its workbook says the 3rd, a Sunday (F99)."""
+    days = [day for day, _, _ in b.events()]
+    assert days.count("2000-09-01") == 16 and "2000-09-03" not in days

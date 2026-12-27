@@ -5,6 +5,7 @@ name: NSE prices before 2010 (Backtest from 1999)
 #
 # These years get no new session, so there is no schedule: it runs when a rule or an action of that folder changes on main.
 # The rows as NSE printed them are fetched once (about ten minutes) and kept as nse_early_raw.parquet; later runs read that.
+# BSE's table is R2's reference/bse_history, saved by hand on 27 Dec 2026; without it nothing is built or published.
 # Readers: `close` and `value`, the Backtest page (src/loaders/nse_early.py). `raw`, this job: every later build starts from it.
 # `full`, scripts/research/backtest_1998_2009.py, and kept at the user's word (26 Dec 2026: "saving all the data so in future
 # if we want to add any additional parameters we can add it"). A file whose bytes have not changed is not written again.
@@ -65,10 +66,12 @@ jobs:
             python nse_index_rebuild/pre2010/publish_files.py raw early/zips early
             echo "NEW_RAW=yes" >> "$GITHUB_ENV"
           fi
+      - name: BSE's daily table for the same companies, from R2 (its close on a day NSE did not deal in the share)
+        run: python nse_index_rebuild/pre2010/publish_files.py bse early
       - name: Build
         run: |
           set -euo pipefail
-          python nse_index_rebuild/pre2010/build_prices.py early/nse_early_raw.parquet
+          python nse_index_rebuild/pre2010/build_prices.py early/nse_early_raw.parquet early/bse_history.parquet
           python nse_index_rebuild/pre2010/publish_files.py files early/nse_long_1997_2009.parquet out
           ls -lh early/*.parquet out
           { echo "## NSE prices before 2010"; echo '```json'; cat out/nse_early_report.json; echo; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

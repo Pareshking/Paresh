@@ -88,7 +88,7 @@ date,ticker,prev_close,close,move,status,factor,action,source
 2000-04-26,APTECH,1842.4,993.3,0.539,action,0.5,Div-30%/Bonus 1:1 Bc Date Revised,NSE's own action list
 2000-04-26,NAVNETPUBL,481.5,260.05,0.54,action,0.5,"bonus 1:1, ex 2000-04-26",Arihant action table (Navneet Education Ltd)
 2000-04-26,POLARIS,1912.5,1031.15,0.539,action,0.5,split 10:5 ex 2000-05-02,Trendlyne action table
-2000-05-03,VLSFINANCE,36.3,15.15,0.417,action,0.5,"bonus 1:1 (Trendlyne says 2:1; the price settled at Rs 23 from 36, which fits 1:1)",Arihant and Trendlyne action tables disagree on the ratio
+2000-05-03,VLSFINANCE,36.3,15.15,0.417,action,0.333333,"bonus 2:1, ex 3 May 2000","VLS Finance annual report 2000-01: two shares for every one held"
 2000-05-10,MAX,551.15,281.5,0.511,action,0.5,bonus 1:1 ex 2000-05-08,Trendlyne and Arihant action tables
 2000-05-15,TIMEXWATCH,12.45,9.35,0.751,within_limit,,,No action found; inside the 25% daily limit of the time
 2000-05-31,CHETNADCEM,85.6,57.75,0.675,action,0.6243,rights 3:2 at Rs 32,"SEBI, open offer document 2007: 12,643,650 rights shares on 8,431,700, allotted 23 Aug 2000; price from a company profile on Scribd (728604950)"

@@ -17,7 +17,7 @@ from src.loaders import nse_long
 
 CLOSE_FILE, VALUE_FILE = "nse_early_close.parquet", "nse_early_value.parquet"
 R2_DATASETS = {CLOSE_FILE: "prices/nse_early_close", VALUE_FILE: "prices/nse_early_value"}
-ALL = "ALL"                 # all of NSE's turnover, a column of the value file
+ALL = "ALL"                 # the whole day's turnover, a column of the value file
 
 
 def _read(name: str, base: str, cache: Path | str) -> pd.DataFrame | None:
@@ -39,10 +39,10 @@ def close(base: str = NSE_LONG_BASE_URL, cache: Path | str = DATA_DIR) -> pd.Dat
 
 
 def value(base: str = NSE_LONG_BASE_URL, cache: Path | str = DATA_DIR) -> pd.DataFrame | None:
-    """Traded value in Rs crore, with ALL for the whole of NSE; None when it cannot be had."""
+    """Traded value in Rs crore on NSE and BSE, with ALL for the whole of both; None when it cannot be had."""
     return _read(VALUE_FILE, base, cache)
 
 
 def share(traded: pd.DataFrame) -> pd.DataFrame:
-    """Each share's part of NSE's trading that day, in millionths."""
+    """Each share's part of all trading that day, in millionths."""
     return traded.drop(columns=ALL).div(traded[ALL], axis=0) * 1e6
