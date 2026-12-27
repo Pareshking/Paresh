@@ -479,3 +479,15 @@ To settle while building:
 - **A stored run ends at last week's data.** A live run ends at the last session. The page must say to which date a stored result goes, or the two will look like a disagreement.
 - **The match must cover more than the visitor's settings:** the rule fingerprint, the engine's version and the price files it was run on. A stored run from before a rule or price change is not shown.
 - **What it does not solve:** any changed setting still runs live and still takes the gate.
+
+**Why it matters: measured on the live site, 27 Dec 2026, 11:16 to 11:26 UTC (S334).** One reader's run, with the other pages opened in the same browser just after Apply. One reading each.
+
+| While this runs | The run itself | Actions, Ultra Nano | Portfolio, 750 | Portfolio, Nifty 1000 |
+|---|---|---|---|---|
+| Nothing | - | 4.9 s | 6.6 s | - |
+| A run from January 2012 | 28 s | 5 s | 9 s | 18 s |
+| A run from March 2003 | over 100 s (29 s when nothing else was opened) | 22 s | 60 s | 64 s |
+
+- Production QA read Portfolio at 36.8 s at 11:17 UTC while a run from July 1999 was computing, and failed on it (issue #906). No page broke, the app did not restart, and all pages were back to normal within a minute.
+- The switch `UMIYA_EARLY_BACKTEST = "0"` stays unset: the harm is a slow minute, not a fault. No session runs a Backtest on the live site on a signal night, a launch night or during Production QA.
+- The stored default runs above take away the most likely case. A changed setting from before 2010 still slows the others.
