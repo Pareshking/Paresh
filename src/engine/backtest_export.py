@@ -320,9 +320,10 @@ def rules_table(spec: RunSpec, trades: pd.DataFrame) -> pd.DataFrame:
             for (since, bps), until in zip(eh.COSTS, [d for d, _ in eh.COSTS[1:]] + [f"{eh.JOIN:%Y-%m-%d}"]):
                 add("Before 2010", f"Trading cost from {since} until {until}", f"{bps:g} bps a round trip",
                     "Three published averages for liquid shares; a small account paid more")
-        add("Before 2010", "A share with no trade for 20 sessions", f"Sold at {spec.early['stop']:g}% of its last price")
+        add("Before 2010", "A share with no trade on NSE or BSE for 20 sessions", f"Sold at {spec.early['stop']:g}% of its last price",
+            "At the whole of it where the share was merged, restructured or bought out")
         add("Before 2010", "Not bought", "A share not traded on the fill day, or for over 30 days in the year before")
-        add("Before 2010", "Smallest share of all NSE trading",
+        add("Before 2010", "Smallest share of all trading, NSE and BSE",
             f"{spec.early['floor']:g} millionths, median of 60 sessions" if spec.early.get("floor") else "Off")
     add("Costs", "Where it is charged", "On the portfolio return at each rebalance, not per trade",
         "Return % in the trades file is before costs")

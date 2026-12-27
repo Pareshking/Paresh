@@ -1,14 +1,16 @@
 """The files the Backtest reads for the years before 2010, and the full record they are cut from (S334).
 
     python nse_index_rebuild/pre2010/publish_files.py raw ZIPS OUT      # every row NSE printed, Nov 1994 to 2009, one parquet
+    python nse_index_rebuild/pre2010/publish_files.py bse OUT           # BSE's daily table, from R2
     python nse_index_rebuild/pre2010/publish_files.py files FULL OUT    # from build_prices.py's file: what is published
     python nse_index_rebuild/pre2010/publish_files.py lists             # data/reference/early_lists.json, committed
 
 nse_early_raw.parquet    every share, every line, as NSE printed it: open, high, low, close, volume, value. build_prices.py reads it.
 nse_early_full.parquet   each Nifty 500 member's day: the same, with the factor, the adjusted close, the days since its session before,
                          its share of NSE's trading, its industry and sector. The research scripts read it; a new setting starts here.
-nse_early_close.parquet  adjusted closes, a column a share, blank on a day without a trade: the Backtest page.
-nse_early_value.parquet  traded value in Rs crore, and all of NSE's in ALL: the Backtest page, when a floor is set.
+nse_early_close.parquet  adjusted closes, a column a share, NSE's or on a day without one BSE's; blank when neither traded: the Backtest page.
+nse_early_value.parquet  traded value in Rs crore on NSE and BSE together, and in ALL that of all of NSE and of these companies on BSE: the
+                         Backtest page, when a floor is set. BSE had 43% of the money in these companies in 1998-2000 (F91).
 nse_early_report.json    what the build found.
 
 User, 26 Dec 2026: "This will helps in saving all the data so in future if we want to add any additional parameters we can add it".
@@ -31,8 +33,8 @@ ROOT = HERE.parents[1]
 LISTS = ROOT / "data" / "reference" / "early_lists.json"
 ALL = "ALL"                     # no NSE ticker is this word (checked below)
 CR = 1e7
-# What the build of 26 Dec 2026 held: a later one with less is a failed download, not a correction.
-LEAST = {"rows": 1_880_000, "companies": 900, "sessions": 3_090}
+# What the build of 27 Dec 2026 held: a later one with less is a failed download, not a correction.
+LEAST = {"rows": 1_950_000, "rows_from_bse": 65_000, "companies": 900, "sessions": 3_090}
 
 
 def _load(name: str, path: Path):
@@ -59,16 +61,32 @@ def raw(zips: Path, out: Path) -> Path:
     return path
 
 
+def bse(out: Path) -> Path:
+    """R2's copy of BSE's daily table; its size and SHA-256 are checked against the manifest."""
+    sys.path.insert(0, str(ROOT))
+    from src.storage.r2 import R2Archive, R2Config
+    from src.storage.reader import R2DatasetReader
+
+    reader = R2DatasetReader(R2Archive(R2Config.from_env()))
+    ref = reader.resolve_current("reference/bse_history")
+    path = out / "bse_history.parquet"
+    path.write_bytes(reader.read_bytes(ref))
+    print(f"BSE's table of {ref.as_of}, {path.stat().st_size / 1e6:.0f} MB")
+    return path
+
+
 def files(full: Path, out: Path) -> dict:
     p = pd.read_parquet(full)
     if ALL in set(p["company"]):
         raise SystemExit(f"{ALL} is a ticker")
     close = p.pivot(index="date", columns="company", values="adj_close").astype("float32")
-    value = (p.pivot(index="date", columns="company", values="value") / CR).astype("float32")
+    p["both"] = p["value"].fillna(0.0) + p["bse_value"].fillna(0.0)
+    value = (p.pivot(index="date", columns="company", values="both") / CR).astype("float32")
+    p = p.drop(columns="both")
     # All of NSE's turnover that day, from each row's own share of it: the largest share is the least rounded.
     big = p.loc[p.groupby("date")["market_share"].idxmax()].set_index("date")
-    value[ALL] = (big["value"] / big["market_share"] * 1e6 / CR).astype("float32")
-    got = {"rows": len(p), "companies": p["company"].nunique(), "sessions": len(close)}
+    value[ALL] = ((big["value"] / big["market_share"] * 1e6 + p.groupby("date")["bse_value"].sum()) / CR).astype("float32")
+    got = {"rows": len(p), "rows_from_bse": int(p["exchange"].eq("BSE").sum()), "companies": p["company"].nunique(), "sessions": len(close)}
     small = {k: (got[k], LEAST[k]) for k in LEAST if got[k] < LEAST[k]}
     bad = {"a close of 0 or less": int((p["adj_close"] <= 0).sum()), "a row twice": int(p.duplicated(["company", "date"]).sum())}
     if small or any(bad.values()):
@@ -107,12 +125,16 @@ def lists() -> dict:
         for c in of(names[r.name]["nse_tickers"]) if r.name in names and r.sector else ():
             sec[c] = r.sector
     return {"about": "Written by nse_index_rebuild/pre2010/publish_files.py lists from the folder's own tables; read by src/engine/early_history.py",
-            "indices": out, "sectors": dict(sorted(sec.items()))}
+            "indices": out, "sectors": dict(sorted(sec.items())),
+            # Its holder was paid, or kept the successor: the last price stands (period_rules).
+            "paid": bp.ended("merged", "restructured", "delisted", key=key)}
 
 
 def main(argv: list[str]) -> int:
     if argv[:1] == ["raw"]:
         raw(Path(argv[1]), Path(argv[2]))
+    elif argv[:1] == ["bse"]:
+        bse(Path(argv[1]))
     elif argv[:1] == ["files"]:
         files(Path(argv[1]), Path(argv[2]))
     elif argv == ["lists"]:

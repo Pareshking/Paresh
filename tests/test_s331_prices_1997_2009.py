@@ -89,10 +89,11 @@ def test_an_industry_holds_from_its_date_and_the_first_one_before_it(bp):
 
 
 def test_actions_found_against_bse_and_the_action_tables_are_in(bp):
-    """F82: an action while NSE did not deal in the share is dated to the day it came back; a rights issue outside the index counts too."""
+    """F82, F92: an action while NSE did not deal in the share carries its own ex-date, on which BSE's price fell by the factor (bse_days.py)."""
     held = {(a["date"], a["ticker"]): float(a["factor"]) for a in _rows("actions.csv")}
-    back = {("2004-07-08", "PGHH"): 2 / 3, ("2004-08-02", "GUJNRECOKE"): 4 / 9, ("2005-03-21", "BEPL"): 0.1, ("2005-07-13", "SUBROS"): 0.5,
-            ("2006-01-27", "ANSALINFRA"): 2 / 3, ("2006-09-29", "ASSAMCO"): 0.1, ("2006-11-21", "BBL"): 0.1, ("2007-03-08", "PUNJABCHEM"): 0.5}
+    back = {("2003-12-10", "PGHH"): 2 / 3, ("2003-05-29", "GUJNRECOKE"): 2 / 3, ("2004-04-20", "GUJNRECOKE"): 2 / 3, ("2004-02-16", "BEPL"): 0.1,
+            ("2004-09-23", "SUBROS"): 0.5, ("2005-03-30", "ANSALINFRA"): 2 / 3, ("2005-10-28", "ASSAMCO"): 0.1, ("2005-09-09", "BBL"): 0.1,
+            ("2004-09-22", "PUNJABCHEM"): 0.5}
     # (last close, new shares, held, price): the ex-rights price over the last close
     rights = {("1999-05-26", "ACC"): (179.4, 1, 4, 55), ("2004-03-18", "CHOLAINV"): (75.2, 1, 2, 55), ("2006-10-19", "TATACOFFEE"): (339.6, 1, 2, 250),
               ("2007-10-30", "ITDCEM"): (841, 1, 1, 425), ("2008-09-10", "TATAINVEST"): (495.6, 2, 5, 325)}

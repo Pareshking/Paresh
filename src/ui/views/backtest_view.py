@@ -415,7 +415,7 @@ def _history_inputs(rank_df: pd.DataFrame, choice: dict, bounds: dict) -> dict |
             "latest": bounds["months"][-1], "early": period}
 
 
-EARLY_STOP = 50.0       # % of its last price a share that stops trading is sold at, before 2010 (S331's plan)
+EARLY_STOP = 50.0       # % of its last price a share that fails is sold at, before 2010 (S331's plan)
 
 
 def _early_frames(early: pd.DataFrame, long: pd.DataFrame, ever, stop: float, floor: float):
@@ -430,7 +430,7 @@ def _early_frames(early: pd.DataFrame, long: pd.DataFrame, ever, stop: float, fl
         from src.loaders import nse_early
         share = nse_early.share(value[[c for c in value.columns if c in set(cols) or c == nse_early.ALL]])
     joined, _unscaled = eh.join_close(early[[c for c in cols if c in early.columns]], long[[c for c in cols if c in long.columns]])
-    return eh.period_rules(joined, share, stop_value=stop, floor=floor)
+    return eh.period_rules(joined, share, stop_value=stop, floor=floor, paid=(eh.lists() or {}).get("paid", ()))
 
 
 OPEN_MIRROR = "bt_change_open__v"
@@ -473,15 +473,15 @@ def _settings_form(weights: tuple[float, ...], liquidity_floor_cr: float, bounds
                 st.markdown("**Before 2010** · used only when the test starts before January 2010")
                 p1, p2 = st.columns(2)
                 choice["early_stop"] = p1.number_input(
-                    "A share that stops trading is sold at (% of its last price)", min_value=0.0, max_value=100.0, value=EARLY_STOP,
+                    "A share that fails is sold at (% of its last price)", min_value=0.0, max_value=100.0, value=EARLY_STOP,
                     step=10.0, key="bt_early_stop",
-                    help="A share with no trade for 20 sessions is sold at this. 50 assumes a loss of half. 100 suits a takeover or a "
-                         "merger, where the holder was paid: 106 of the 277 companies that left NSE before 2010 were merged or restructured.")
+                    help="A share with no trade on NSE or BSE for 20 sessions is sold at this. 50 assumes a loss of half. A share that was "
+                         "merged, restructured or bought out is sold at its last price, whatever is set here: its holder was paid.")
                 choice["early_floor"] = p2.number_input(
-                    "Smallest share of all NSE trading (millionths; 0 = off)", min_value=0.0, max_value=1000.0, value=0.0, step=5.0,
+                    "Smallest share of all trading (millionths; 0 = off)", min_value=0.0, max_value=1000.0, value=0.0, step=5.0,
                     key="bt_early_share",
-                    help="A rupee amount means different things in 2000 and 2009, so this is a part of the day's whole turnover: the "
-                         "middle value of the last 60 sessions. 10 was about ₹2.7 lakh a day in 2001.")
+                    help="A rupee amount means different things in 2000 and 2009, so this is a part of the day's whole turnover, NSE and BSE together: the "
+                         "middle value of the last 60 sessions. 10 was about ₹4 lakh a day in 2001.")
                 choice["early_costs"] = st.checkbox(
                     "Charge the trading costs of the time", value=True, key="bt_early_costs",
                     help="3% a round trip to 2000, 1.2% to September 2004, 1% to 2009. Off: the cost set below, for every year.")
@@ -672,9 +672,9 @@ def tested_items(s: dict, h: dict) -> list[str]:
         items.append(f"traded value ₹{h['floor']:g} Cr or more")
     early = h.get("early")
     if early:
-        items.append(f"before 2010, a share that stops trading is sold at {early['stop']:g}% of its last price")
+        items.append(f"before 2010, a share that fails is sold at {early['stop']:g}% of its last price")
         if early["floor"]:
-            items.append(f"before 2010, at least {early['floor']:g} millionths of NSE's trading")
+            items.append(f"before 2010, at least {early['floor']:g} millionths of all trading")
     items.append(f"{EARLY_COSTS_SHORT}, then {s['cost_bps']:g} bps from 2010" if early and early["costs"] else f"{s['cost_bps']:g} bps a round trip")
     return items
 
@@ -1207,10 +1207,10 @@ def _windows_cover_max_drawdown(f: dict) -> bool:
     return bool(falls and starts and falls[0].peak >= max(pd.Timestamp(x) for x in starts))
 
 
-EARLY_STOPPED = ("Before 2010, a share silent for 20 sessions is sold at {stop:g}% of its last price, also where it was taken over and its "
-                 "holders were paid; from 2010, stocks are valued at their last price. ")
+EARLY_STOPPED = ("Before 2010, a share with no trade on NSE or BSE for 20 sessions is sold at {stop:g}% of its last price, or at the whole of it "
+                 "where it was merged, restructured or bought out; from 2010, stocks are valued at their last price. ")
 # The count of open company-years: docs/DATA_FINDINGS.md F91. Update it there and here together.
-EARLY_PRICES = ("NSE’s daily files, with 834 splits, bonuses, rights issues, demergers and large dividends taken out, each with its source. "
+EARLY_PRICES = ("NSE’s daily files, and BSE’s close where only BSE traded the share, with 836 splits, bonuses, rights issues, demergers and large dividends taken out, each with its source. "
                 "Usable, but less certain than the years after 2010: whether a dividend of 10% or more was paid could not be settled for "
                 "47 company-years of 1998 to 2000, and a share not traded for over 30 days is not bought for a year.")
 

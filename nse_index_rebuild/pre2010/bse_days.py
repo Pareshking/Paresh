@@ -1,0 +1,126 @@
+"""BSE's closes on the days NSE did not deal in a share, 1997 to 2009 (S331, F92).
+
+NSE's files leave a share out on a day it did not trade there. BSE traded it on about half of those days between August 1998
+and 2009, so a holder had a price, and could sell. build_prices.py adds these rows, marked `exchange` BSE, before any action
+is taken out: every factor then reaches them as it reaches NSE's own (as src/loaders/bse_fill.py does from 2010).
+
+The rules, set before any backtest was run on the result:
+- **only a day without an NSE row**, from the share's first NSE session on: NSE's close is never replaced;
+- **the same share**: on the nearest days both exchanges traded it (up to 10 on each side of the hole, within 60 sessions, 3 at
+  least) the middle difference between the two closes is at most 5%. The two differ by 1.2% in an ordinary day of 1998 to 2000;
+- **not within 15 days of an action NSE traded through**: until July 2001 the two exchanges had different ex-dates. An action
+  of a day NSE did not deal in the share is dated by BSE's ex-date in actions.csv, and BSE's own price shows it;
+- **after NSE's last session**, for 250 sessions at most: a share NSE withdrew or suspended while BSE went on. It ends
+  before the first silence of over 10 sessions on BSE: a restructuring hides in one, and no table here covers a share that left.
+  One that endings.csv calls restructured is not continued at all: BSE kept the code for what was left of it (Wockhardt closed at
+  906.80, then 260.40 on 17 Jan 2000, when its drug business had gone);
+- **no stray print**: a day of up to 2,000 shares closing over 35% away from both the five closes before and the five after.
+Nothing is filled where BSE did not trade either, nor where one of these fails: the hole stays a hole.
+"""
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+
+NEAR, WITHIN, LEAST, APART = 10, 60, 3, .05
+ACTION_DAYS, AFTER_END, SILENT = 15, 250, 10
+STRAY, THIN = 1.35, 2000
+
+
+def _nearest(both: np.ndarray, i: int, j: int) -> np.ndarray:
+    """Positions of the sessions both exchanges traded, the nearest to the hole [i, j) on each side."""
+    a, b = np.searchsorted(both, [i, j])
+    before, after = both[max(a - NEAR, 0):a], both[b:b + NEAR]
+    return np.r_[before[before >= i - WITHIN], after[after < j + WITHIN]]
+
+
+def _stray(close: np.ndarray, volume: np.ndarray, filled: np.ndarray) -> np.ndarray:
+    """Filled days that are one odd trade; `close` holds the days with a price only."""
+    c = pd.Series(close)
+    before = pd.concat([c.shift(k) for k in range(1, 6)], axis=1).median(axis=1).to_numpy()
+    after = pd.concat([c.shift(-k) for k in range(1, 6)], axis=1).median(axis=1).to_numpy()
+    with np.errstate(invalid="ignore"):
+        far = ((close * STRAY < before) & (close * STRAY < after)) | ((close > STRAY * before) & (close > STRAY * after))
+    return filled & far & (volume <= THIN)
+
+
+def one(nse: pd.Series, codes: dict[str, pd.DataFrame], sessions: pd.DatetimeIndex, actions: pd.DatetimeIndex, goes_on: bool = True) -> tuple[pd.DataFrame, list]:
+    """(the days to add: date, close, volume, value, code; every hole's [first day, sessions, days BSE traded, filled, why not]).
+
+    `nse`: the share's closes on NSE by date. `codes`: BSE's rows by code, indexed by date."""
+    own = nse.reindex(sessions).to_numpy(dtype="float64")
+    have = ~np.isnan(own)
+    theirs = {}
+    for code, d in codes.items():
+        d = d[(d["close"] > 0) & (d["volume"] > 0)].reindex(sessions)
+        c = d["close"].to_numpy(dtype="float64")
+        theirs[code] = (d, c, np.flatnonzero(have & ~np.isnan(c)))
+    first, last = np.flatnonzero(have)[[0, -1]]
+    end = min(last + 1 + (AFTER_END if goes_on else 0), len(sessions))
+    hole = ~have
+    hole[:first] = hole[end:] = False
+    starts = np.flatnonzero(hole & ~np.r_[False, hole[:-1]])
+    stops = np.flatnonzero(hole & ~np.r_[hole[1:], False]) + 1
+    near_action = np.zeros(len(sessions), bool)
+    for day in actions[actions.isin(sessions[have])]:
+        near_action |= np.abs((sessions - day).days.to_numpy()) <= ACTION_DAYS
+    px, vol, take, log = own.copy(), np.full(len(sessions), np.inf), np.full(len(sessions), "", dtype=object), []
+    for i, j in zip(starts, stops, strict=True):
+        best = None
+        for code, (_, c, both) in theirs.items():
+            at = _nearest(both, i, j)
+            apart = np.median(np.abs(c[at] / own[at] - 1)) if len(at) >= LEAST else np.inf
+            if apart < (best[0] if best else np.inf):
+                best = (apart, code)
+        traded = max((int((~np.isnan(c[i:j])).sum()) for _, c, _ in theirs.values()), default=0)
+        why = "" if traded else "BSE did not trade"
+        if traded and best is None:
+            why = "no day to compare"
+        elif traded and best[0] > APART:
+            why = "prices differ"
+        got = 0
+        if not why:
+            d, c, _ = theirs[best[1]]
+            k = np.arange(i, j)[~np.isnan(c[i:j])]
+            if i > last:
+                quiet = np.flatnonzero(np.diff(np.r_[i - 1, k]) > SILENT + 1)
+                k = k[:quiet[0]] if len(quiet) else k
+            k = k[~near_action[k]]
+            px[k], vol[k], take[k], got = c[k], d["volume"].to_numpy()[k], best[1], len(k)
+            why = "" if got else "near an action, or BSE was silent first"
+        log.append([sessions[i], j - i, traded, got, why])
+    at = np.flatnonzero(~np.isnan(px))
+    odd = at[_stray(px[at], vol[at], take[at] != "")]
+    take[odd] = ""
+    k = np.flatnonzero(take != "")
+    value = [theirs[take[x]][0]["value"].iloc[x] for x in k]
+    return pd.DataFrame({"date": sessions[k], "close": px[k], "volume": vol[k], "value": value, "code": take[k]}), log
+
+
+def add(rows: pd.DataFrame, bse: pd.DataFrame, actions: pd.DataFrame, key: dict[str, str], restructured: frozenset[str] = frozenset()) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """(NSE's rows with BSE's between them, `exchange` naming whose each is; the holes, one a row).
+
+    Each row also gets `bse_value`, the money BSE traded in the share that day: a rule on traded value can then count both.
+    `restructured`: the companies whose share ended in a restructuring."""
+    sessions = pd.DatetimeIndex(sorted(rows["date"].unique()))
+    bse = bse[bse["date"].between(sessions[0], sessions[-1]) & bse["company"].astype(str).str.strip().ne("")]   # blank: a company of later years
+    names = bse["company"].astype(str)
+    of = {n: sorted({key.get(t, t) for t in n.split()}) for n in names.unique()}      # one code, two of our companies: L&T before and after 2004
+    bse = bse.assign(company=names.map(of), code=bse["code"].astype(str)).explode("company")
+    held = {c: {k: x.drop_duplicates("date").set_index("date") for k, x in g.groupby("code")} for c, g in bse.groupby("company")}
+    when = {c: pd.DatetimeIndex(d) for c, d in actions.assign(company=actions["ticker"].map(key)).groupby("company")["date"]}
+    new, holes = [], []
+    for company, g in rows.groupby("company"):
+        extra, log = one(g.set_index("date")["close"], held.get(company, {}), sessions, when.get(company, pd.DatetimeIndex([])), company not in restructured)
+        holes += [[company, *x] for x in log]
+        if len(extra):
+            names = g.set_index("date")["symbol"].reindex(sessions).ffill()
+            new.append(extra.assign(company=company, symbol=names.reindex(extra["date"]).to_numpy(), series="BSE", exchange="BSE"))
+    out = pd.concat([rows.assign(exchange="NSE"), *new], ignore_index=True) if new else rows.assign(exchange="NSE")
+    money = bse.groupby(["company", "date"])["value"].sum().rename("bse_value").reset_index()
+    mine = out["exchange"].eq("BSE")
+    out.loc[mine, "value"] = 0.0          # nothing traded on NSE; the money is in bse_value
+    out = out.drop(columns="code", errors="ignore").merge(money, on=["company", "date"], how="left")
+    out = out.sort_values(["company", "date"], kind="stable").reset_index(drop=True)
+    out["gap_days"] = out.groupby("company")["date"].diff().dt.days
+    return out, pd.DataFrame(holes, columns=["company", "from", "sessions", "bse_traded", "filled", "why"])
