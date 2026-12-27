@@ -109,7 +109,22 @@ def test_a_misprinted_or_partial_year_is_left_out():
     assert readings.whole({day(2000): 5.0, day(2001): 98.57}) == [day(2001)]
 
 
+def test_a_table_is_not_set_aside_for_a_count_that_doubled_between_readings():
+    """Agro Dutch, 2006: a report's count of 30 January, then a rights issue doubled it before the year end."""
+    t = lambda *r: pd.DataFrame(r, columns=["ticker", "date", "shares"]).assign(date=lambda x: pd.to_datetime(x.date))  # noqa: E731
+    table = t(("A", "2005-03-31", 100), ("A", "2006-03-31", 200), ("B", "2005-03-31", 7)).assign(source="yearly_table")
+    seen = t(("A", "2006-01-30", 100), ("B", "2005-06-30", 100))
+    assert set(readings.agreeing(table, seen).ticker) == {"A"}
+
+
 def test_every_old_ticker_leads_to_a_count():
     old = pd.read_csv(HERE / "old_tickers.csv")
     held = set(pd.read_csv(HERE / "counts.csv").ticker)
     assert old.old.is_unique and set(old.today) <= held and not set(old.old) & held
+
+
+def test_a_table_is_not_set_aside_for_a_count_more_than_200_days_away():
+    """JSW Ispat Special's table ends in March 2018 and NSE's first count is of January 2019: that is no test of it."""
+    g = pd.DataFrame({"ticker": ["A"], "date": ["2018-03-31"], "shares": [200.0], "source": ["yearly_table"]})
+    nse = pd.DataFrame({"ticker": ["A"], "date": ["2019-01-31"], "shares": [469.0]})
+    assert len(readings.agreeing(g, nse)) == 1

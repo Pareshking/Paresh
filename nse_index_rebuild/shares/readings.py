@@ -185,14 +185,27 @@ def yearly(src: Path, today, pages: dict[str, str], reports: pd.DataFrame) -> pd
 
 
 def agreeing(g: pd.DataFrame, nse: pd.DataFrame) -> pd.DataFrame:
-    """g without the companies whose yearly table never comes within 5% of NSE's own count of the
-    nearest 200 days: a name matched to the wrong company, or a table of another share class."""
+    """g without the companies whose yearly table never comes within 5% of NSE's own (or a dated document's)
+    count of the nearest 200 days: a name matched to the wrong company, or a table of another share class. A
+    table that agrees on the reading before or after, within a year, stays: a count may double between two
+    readings (Agro Dutch, 2006). A company's own annual report is not tested: it is not matched by name."""
     a = nse[["ticker", "date", "shares"]].astype({"date": "datetime64[ns]"}).sort_values("date")
     keep = []
     for src, q in g.astype({"date": "datetime64[ns]"}).groupby("source"):
-        m = pd.merge_asof(a, q[["ticker", "date", "shares"]].sort_values("date"), on="date", by="ticker",
-                          direction="nearest", tolerance=pd.Timedelta(days=200)).dropna(subset=["shares_y"])
-        ok = ((m.shares_y / m.shares_x - 1).abs() < .05).groupby(m.ticker).any()
+        if src == "annual_report":
+            keep.append(q)
+            continue
+        t = q[["ticker", "date", "shares"]].sort_values("date")
+
+        def agrees(side: str, days: int, t=t) -> pd.Series:
+            m = pd.merge_asof(a, t, on="date", by="ticker", direction=side,
+                              tolerance=pd.Timedelta(days=days)).dropna(subset=["shares_y"])
+            return ((m.shares_y / m.shares_x - 1).abs() < .05).groupby(m.ticker).any()
+
+        ok = agrees("nearest", 200)
+        for side in ("backward", "forward"):
+            wide = agrees(side, 366)
+            ok |= ok.index.isin(wide[wide].index)
         keep.append(q[~q.ticker.isin(ok[~ok].index)])
         print(src, "companies set aside:", sorted(ok[~ok].index))
     return pd.concat(keep) if keep else g

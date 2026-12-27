@@ -58,13 +58,13 @@ count (and one whose date is sure):
 | Month end | Members | Traded | Count | Sure |
 |---|---|---|---|---|
 | Dec 1998 | 500 | 476 | 476 | 474 |
-| Dec 2000 | 500 | 472 | 472 | 445 |
-| Dec 2002 | 500 | 499 | 499 | 475 |
-| Dec 2004 | 500 | 500 | 500 | 469 |
-| Dec 2006 | 500 | 500 | 500 | 463 |
-| Dec 2008 | 500 | 498 | 498 | 488 |
+| Dec 2000 | 500 | 472 | 472 | 453 |
+| Dec 2002 | 500 | 499 | 499 | 479 |
+| Dec 2004 | 500 | 500 | 500 | 475 |
+| Dec 2006 | 500 | 500 | 500 | 469 |
+| Dec 2008 | 500 | 498 | 498 | 490 |
 
-August 1998 to December 2009: 67,227 of the 67,232 company-months with a price have a count, and in 63,552 (94.5%) the date
+August 1998 to December 2009: 67,227 of the 67,232 company-months with a price have a count, and in 64,405 (95.8%) the date
 is sure too. The five without: Good Value Marketing, August to November 1998 (its count is known from March 2002: 20,996,419)
 and AgrEvo India, January and February 2000 (known from 10 March 2000). (An earlier table here counted a company
 that left the index and came back only once, so it showed 463 to 483 members.)
@@ -75,7 +75,7 @@ leaves the cap empty; most are state banks that sold shares to the government mo
 
 **BSE keeps the annual reports of companies that are gone**, many from 1997 on. `AnnualReport_New/w?scripcode=` at
 `api.bseindia.com/BseIndiaAPI/api/` lists each one's files, and `ListofScripData/w?status=Delisted` the codes. BSE answers only
-a request with its own page's Origin, Referer and `Sec-Fetch-Site` headers (the owner's NSE-BSE-Insider-Tracker collector showed
+a request with its own page's Origin, Referer and `Sec-Fetch-Site` headers and a current browser version (`scripts/bse_api.py`; the owner's NSE-BSE-Insider-Tracker collector showed
 this; "BSE refuses us" was an incomplete header set). They closed most of the last 40 companies without a count, read by eye on
 27 December. They also caught two of our own errors: 32,051,460 shares held for Bosch Chassis were its parent's (Bosch Ltd), and
 37,311,048 for Lupin Laboratories were the shares paid out in its merger, not its own 31,092,540. Two counts worked out from merger

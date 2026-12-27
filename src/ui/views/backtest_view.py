@@ -1208,10 +1208,10 @@ def _windows_cover_max_drawdown(f: dict) -> bool:
 
 EARLY_STOPPED = ("Before 2010, a share silent for 20 sessions is sold at {stop:g}% of its last price, also where it was taken over and its "
                  "holders were paid; from 2010, stocks are valued at their last price. ")
-# The count of open company-years: docs/DATA_FINDINGS.md F87 and F88. Update it there and here together.
-EARLY_PRICES = ("NSE’s daily files, with 831 splits, bonuses, rights issues, demergers and large dividends taken out, each with its source. "
+# The count of open company-years: docs/DATA_FINDINGS.md F91. Update it there and here together.
+EARLY_PRICES = ("NSE’s daily files, with 834 splits, bonuses, rights issues, demergers and large dividends taken out, each with its source. "
                 "Usable, but less certain than the years after 2010: whether a dividend of 10% or more was paid could not be settled for "
-                "60 company-years of 1998 to 2000, and a share not traded for over 30 days is not bought for a year.")
+                "47 company-years of 1998 to 2000, and a share not traded for over 30 days is not bought for a year.")
 
 
 def section_trust(f: dict) -> list:

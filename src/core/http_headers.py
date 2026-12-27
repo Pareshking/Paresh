@@ -49,5 +49,10 @@ NIFTY_INDICES_REFERER: Final[str] = "https://www.niftyindices.com/"
 NSE: Final[dict[str, str]] = browser(NSE_REFERER)                  # nsearchives, archives and www files
 NIFTY_INDICES: Final[dict[str, str]] = browser(NIFTY_INDICES_REFERER)
 BSE: Final[dict[str, str]] = browser(BSE_REFERER)
+# api.bseindia.com refuses a call that does not look like its own page's, and an old browser: with every other
+# header the same, Chrome 140 was answered 403 and Chrome 153 was answered 200 (27 Dec 2026). A new 403: raise it.
+BSE_API: Final[dict[str, str]] = {**browser("https://www.bseindia.com/", "application/json, text/plain, */*"),
+                                  "Origin": "https://www.bseindia.com", "Sec-Fetch-Site": "same-site",
+                                  "User-Agent": BROWSER_UA.replace("Chrome/140", "Chrome/153")}
 SCREENER: Final[dict[str, str]] = browser()
 GENERIC: Final[dict[str, str]] = browser()                         # NSDL, TradingView, Google Fonts
