@@ -19,7 +19,7 @@ Every price of a day is scaled by the same operations in the same order as its c
 stays there. Nothing is mended: a bar NSE or BSE printed wrong is written as printed and counted (`faults`). A name the close
 file repeats (GUJFLUORO, the old ticker of GFLLIMITED) is not written twice: `repeats` in the report maps it.
 
-Readers: the owner's RS-Stages / Surge site, which reads the release each morning. No page of this app loads the file.
+Readers: another site of the owner's, which reads the release each morning. No page of this app loads the file.
 """
 from __future__ import annotations
 
