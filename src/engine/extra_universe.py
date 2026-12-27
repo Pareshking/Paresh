@@ -117,19 +117,21 @@ def _is_fund(symbol: str, security: str) -> bool:
 
 def members(market_caps: pd.DataFrame, exclude: set[str],
             classification: dict[str, dict[str, str]] | None = None,
-            floor: float = FLOOR_RUPEES) -> pd.DataFrame:
+            floor: float = FLOOR_RUPEES, permitted: bool = False) -> pd.DataFrame:
     """The list, largest first, in the same columns as NSE's index files.
 
     market_caps is one day of nse/market_caps (src/loaders/nse_bundle.py).
     exclude is the 750. Industry is TradingView's sector where the
     classification file has the stock, else UNCLASSIFIED for a later lookup.
+    `permitted` also admits the shares NSE's file calls Permitted: listed on BSE, and
+    traded on NSE by its permission (Ultra Nano Cap's rule, ultra_nano.PERMITTED).
     """
     classification = classification or {}
     m = market_caps[market_caps["series"].isin(SERIES)
                     & (market_caps["mcap"] >= floor)].copy()
     if "category" in m.columns:
         cat = m["category"].fillna("").str.strip().str.lower()
-        m = m[(cat == "") | (cat == "listed")]
+        m = m[cat.isin({"", "listed", "permitted"} if permitted else {"", "listed"})]
     m = m[~m["symbol"].isin(exclude)]
     m = m[m["symbol"].map(is_tradeable_symbol)]
     funds = pd.Series([_is_fund(sym, sec) for sym, sec in zip(m["symbol"], m["security"])],

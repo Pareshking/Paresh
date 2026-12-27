@@ -11,7 +11,7 @@ _Last updated: 24 Dec 2026 (S312)_
 | | Nifty 750 (default) | Nifty 1000 | Ultra Nano Cap |
 |---|---|---|---|
 | Key | `750` | `1000` | `nano` |
-| Who | NSE's Nifty Total Market | NSE's Nifty 1000 | main-board stocks of ₹1,000 Cr or more outside the Nifty 1000, no upper cap (owner, 6 Dec) |
+| Who | NSE's Nifty Total Market | NSE's Nifty 1000 | main-board stocks of ₹1,000 Cr or more outside the Nifty 1000, no upper cap (owner, 6 Dec); BSE-listed shares NSE permits to trade included (owner, 27 Dec) |
 | Until the January 2027 book | the same | the same | "> ₹2,000 Cr": ₹2,000 Cr or more outside the 750 |
 | Membership | `data/membership_history.json` | the same file, `indices.nifty_1000` | month-end list, `data/nanocap_membership.json` |
 | Record from | Jan 2026, `data/track_record.json` | Nov 2026, `data/track_record_1000.json` (November reconstructed) | Oct 2026, `data/track_record_nano.json` |
