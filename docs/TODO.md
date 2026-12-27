@@ -103,7 +103,7 @@ Measurements and reasons: `docs/archive/MEMORY_AUDIT_2026-10-08.md`.
 | S332 | A copy of the whole repository outside GitHub (user, 26 Dec 2026: "yes, add the monthly repository copy in January") | A monthly job writes a `git bundle` of every branch and tag to the private R2 storage; each copy is proved by a clone from it; a failure alerts; a page says how to restore without GitHub | [ ] Starts 7 Jan, after the freeze. Keeps the newest and three before it (user, 26 Dec: "keep three old copies") |
 | S334 | Backtest page from July 1999 (user, 26 Dec 2026) | A run from Jul 1999 opens on the live site | [~] #899 merged, files on R2. After the freeze: it opens on the newest live rules by itself; a failed download is tried again after a minute. Left: gaps 5-7 ([list](archive/S329_BACKTEST_GAPS_2026-12-24.md)) |
 | S335 | Dated share counts and market caps, from 1998 (user, 26 Dec: "must have") | Within 1% of NSE's own; no Nifty 500 member without a count | [~] Built ([README](../nse_index_rebuild/shares/README.md)): every member that traded, from Aug 1998, but 8 company-months (F96); 0.2% with a large change undated. Left: a reader on the Backtest |
-| S338 | Adjusted open, high, low and volume beside the closes, 1997 to date (owner, 27 Dec 2026: "If not we should have it") | Both files on the release, read by another site of the owner's | [~] Built; goes out with the branch's long and early runs |
+| S338 | Adjusted open, high, low and volume beside the closes, 1997 to date (owner, 27 Dec 2026: "If not we should have it") | Both files on the release | [~] Built on `claude/vibrant-shannon-i0iq0d`; goes out after 5 Jan |
 
 ## Ongoing
 
