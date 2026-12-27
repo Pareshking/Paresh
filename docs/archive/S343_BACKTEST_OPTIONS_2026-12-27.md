@@ -86,3 +86,20 @@ Found in eleven other sessions. On the list to discuss with the 30 above. New ag
 | 42 | The default page prepared each night, so it opens in seconds, not about 25 | Offered 24 Dec, not answered |
 
 Holding for a fixed number of months is 13; small changes to the settings and the odds of luck are 20 and 27; leaving out the Nifty 100 is on the page. Not possible with the data held: surveillance lists by date, company results.
+
+## Good ideas in another public Backtest app (user, 27 Dec: "we should benchmark any good things if it adds value")
+
+Read in its public code. Ideas only: no licence, so no code or data is copied. For the discussion, after the 42 above.
+
+| # | What it has | Ours today | Worth it? |
+|---|---|---|---|
+| 43 | Buy and sell at the next day's **open** | Next day's close | Yes: closer to how orders are placed. Needs the adjusted open (S338, from 1997) |
+| 44 | Money moves to **gold** when gold has done better than the index | None | Test first, on dated gold prices; it says nothing before 2009 |
+| 45 | Stop loss with a set number of re-entries | Stop loss is 13 | Joins 13 |
+| 46 | Tax and cost rates the user can change (STT, stamp duty, GST, tax rates, yearly exemption) | One cost figure | Yes, folded; goes with after tax |
+| 47 | Save a set of rules under a name and look at it again | None | Yes, but private to the user: it lets anyone save |
+| 48 | The ranking and holdings on any past date | Trades table only | Yes: easy to check a trade by |
+| 49 | Compare with a mutual fund or an index fund | Indices only | Yes: what one could really have bought |
+| 50 | A tab that says which shares lack prices | Data checks | Ours is fuller; say it shorter |
+
+Not worth taking: month-end prices only (hides falls inside a month), leaving out companies without a price, filling a suspect price with the average of its neighbours, borrowing to buy more after a fall.
