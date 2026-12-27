@@ -151,6 +151,7 @@ date,ticker,factor,action,source,note
 1999-05-12,PREMAUTO,0.8947,"final dividend Rs 1, ex 1999-05-12","Company's annual report for March 2005 on BSE's site (Re 1.00 for the year to 30 September 1998, declared on 1999-06-15); it gives no book closure, so the ex-date is inferred, for a closure of about a week before that day; over 10% of the price on every settlement day in the month it can be",inferred
 1999-05-19,ACC,0.1,"split 100:10, ex 1999-05-17",Arihant action table (ACC Ltd),
 1999-05-19,DENABANK,0.9039,"final dividend Rs 1.6, ex 1999-05-19","Economic Times dividend table (16% of Rs 10, announced 1999-06-10) and AGM table (book closure from 1999-06-16); ex-date by NSE's settlement rule",
+1999-05-19,APPLEIND,0.9101,"final dividend Rs 0.8, ex 1999-05-19",Company's annual report for 1998 on BSE's site (8%; register closed from 1999-06-15); Moneycontrol dividend table; ex-date by NSE's settlement rule,
 1999-05-26,ACC,0.8613,"rights 1:4 at Rs 55, ex 1999-05-26","Trendlyne action table; terms: Business Standard 10 Dec 1998 (business-standard.com/article/specials/fis-may-oppose-acc-move-to-increase-tata-holding-198121101022_1.html); no fall shows on the date; the day is NSE's settlement start (a Wednesday: 1,233 of the 1,264 ex-dates before Jul 2001 in NSE's list), not the other exchange's date",
 1999-05-26,IDBI,0.8819,"final dividend Rs 4.50, ex 1999-05-26","Economic Times dividend table (Final 45%, 15 May 1999); digrin.com gives 1999-05-27. The market also fell that day (Kargil)",
 1999-06-09,GREAVES,0.8908,"final dividend Rs 2.5, ex 1999-06-09","Economic Times dividend table (25% of Rs 10, announced 1999-05-31) and AGM table (book closure from 1999-07-01); ex-date by NSE's settlement rule",
@@ -298,7 +299,6 @@ date,ticker,factor,action,source,note
 2000-11-29,OUDHSUG,0.8813,"final dividend Rs 2, ex 2000-11-29","Economic Times dividend table (20% of Rs 10, dated 2000-11-28); ex-date: the settlement start at that date",
 2000-11-29,ROOFITIND,0.5,"bonus 1:1, ex 2000-11-30",Arihant action table (Roofit Inds.),
 2000-11-29,SILTAPCHEM,0.6667,"bonus 1:2, ex 2000-11-27",Arihant action tables,
-2000-12-06,SHREEKRPOL,0.8710,"final dividend Rs 1, ex 2000-12-06","NSE's action list (""Agm/Dividend-10%"")",
 2000-12-20,BIRLAJUTE,0.8835,"rights 3:10 at Rs 10, ex 2000-12-20",trendlyne action tables,
 2000-12-20,BPCL,0.5,bonus 1:1 ex 2000-12-20,ipoguru and Arihant action tables,
 2000-12-20,ESSELPACK,0.625,bonus 3:5 ex 2000-12-21,ipoguru action table,

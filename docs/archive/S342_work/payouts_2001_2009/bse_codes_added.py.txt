@@ -1,0 +1,14 @@
+import pandas as pd,csv
+S='/tmp/claude-0/s/193589310734/scratchpad/'
+h=pd.read_parquet(S+'arc/bse_history.parquet'); N=[]
+for k,c in {500147:'FLATPROD',500327:'PEACOCKIND',524170:'SQUAREDBIO',500066:'BLOWPLAST',514221:'SHREEKRPOL',500131:'ELGITYRE',531362:'ISMTLTD',500758:'SPIC'}.items():
+    b=pd.read_csv(S+f'yh/bp5/{k}_prices.csv',index_col=False); num=lambda x:pd.to_numeric(x,errors='coerce')
+    d=pd.DataFrame({'company':c,'date':pd.to_datetime(b.Date,format='%d-%B-%Y'),'code':k,'open':b['Open Price'],'high':b['High Price'],'low':b['Low Price'],'close':b['Close Price'],'volume':num(b['No.of Shares']),'trades':num(b['No. of Trades']),'value':num(b['Total Turnover (Rs.)']),'delivered':num(b['Deliverable Quantity'])})
+    N.append(d.drop_duplicates('date').sort_values('date'))
+n=pd.concat(N); n.to_parquet(S+'yh/bse_new_codes.parquet',index=False); h['company']=h.company.astype(str)
+o=pd.concat([h,n.astype({c:h[c].dtype for c in h.columns if c!='company'})]).sort_values(['code','date'],kind='stable'); o['company']=o.company.astype('category'); o.to_parquet(S+'yh/bse_history_plus.parquet',index=False,compression='zstd'); print(len(n),len(o))
+p='nse_index_rebuild/pre2010/actions.csv'; A=list(csv.DictReader(open(p,newline=''))); F=list(A[0]); A=[r for r in A if (r['date'],r['ticker'])!=('2000-12-06','SHREEKRPOL')]
+if not any((r['date'],r['ticker'])==('1999-05-19','APPLEIND') for r in A):
+    i=max(j for j,r in enumerate(A) if r['date']<='1999-05-19')+1
+    A.insert(i,dict(date='1999-05-19',ticker='APPLEIND',factor=f'{8.1/8.9:.4f}',action='final dividend Rs 0.8, ex 1999-05-19',source="Company's annual report for 1998 on BSE's site (8%; register closed from 1999-06-15); Moneycontrol dividend table; ex-date by NSE's settlement rule",note=''))
+nl='\r\n' if b'\r\n' in open(p,'rb').read() else '\n'; w=csv.DictWriter(open(p,'w',newline=''),F,lineterminator=nl); w.writeheader(); w.writerows(A); print(len(A))
