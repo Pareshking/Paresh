@@ -96,6 +96,7 @@ The owner runs a monthly momentum book. He opens this page to ask:
 | 8 | A two-pane chart, one crosshair: growth of ₹100 on a **log scale** (both lines) and below its peak (both); values under the pointer in a readout above the chart, latest values at rest, arrow keys, `touch-action: pan-y` | PAGE_DESIGN §4.1, §4.3 | §1 | Growth of ₹100 + Below its peak + arrow keys |
 | 9 | "A year" is compounded over **calendar time** (365.25-day years), not 252 sessions; the page and the Guide quote the same figure (decision D) | Audit A2 | §1 note | calendar time |
 | 10 | The dividend gap stated: the rule keeps only dividends of 10% or more, the Nifty 500 is a price index; NSE's file puts the index's yield at 1.25% a year on average since Feb 2012 against about 0.5% for the book (S125), so against the index with dividends the lead is about 0.8 pts a year smaller (decision E). The 0.5% was measured on the rules to December 2026; on any other run, the live rules included, the most the gap can be is said (S264 C08-024, S329) | Owner 21 Nov; S125; S168 store | §1 note | dividend yield |
+| 10a | The index with every dividend put back in (NSE’s total return index) beside the price index: a figure in the first three tiles, a third line on the growth chart (a Nifty 500 run only), a column in "Show the table", a row in §4, and the lead measured against it in the note, which then takes the place of row 10’s estimate. The headline and the title stay on price. Not shown when NSE’s series does not cover the run | Owner, 27 Dec 2026: "add the index with dividends" (changes decision E) | §1, §4 | with dividends |
 | 11 | Why the Nifty 500 and not Nifty Total Market, in one sentence (Total Market starts 14 Oct 2021); Total Market beside it wherever its history allows (decision A) | S165, owner 21 Nov | §1 note | Why the Nifty 500 and not Nifty Total Market |
 | 12 | The lead in each half of the history, and the median month | PAGE_DESIGN §5.6 (both halves) | §1 note | The two halves |
 | 13 | "Show the table" under the chart: total return, a year, before costs, volatility, Sharpe with its ± (over the 6.5% risk-free rate, named), Sortino, turnover one way a month | Current tiles, moved | §1 | Show the table |
@@ -300,6 +301,7 @@ Each item was put to the owner with a recommendation, an example and the counter
   returns" with every figure, state the 0.8-pt dividend gap. *Strongest counter:* a
   total-return Nifty 500 built from NSE's daily yield would put the gap in the numbers; it was
   rejected for Indices (decision A) as our own construction, and the same applies here.
+  *Owner, 27 Dec 2026: the measured index is added beside the price one (row 10a). It is NSE’s own series, not our construction.*
 - **F. The in-sample "Recommendation" caption.** Recommended: remove it; section 5 names the
   shadow record that tests it forward. *Strongest counter:* a reader looking for better
   settings loses a pointer to the one sweep that was done.

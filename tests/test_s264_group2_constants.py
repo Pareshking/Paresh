@@ -107,15 +107,16 @@ def test_backtest_form_help_is_the_old_text():
 def test_backtest_report_text_is_the_old_text():
     assert _fstring(bv, "six-monthly reset, {") == "six-monthly reset, 30 bps"
     assert _fstring(bv, "From {bp.FROM_NSE_FILE") == "From Mar 2012"
-    assert _fstring(bv, "outside dataset not checked", from_late="From Mar 2012") == (
+    assert _fstring(bv, "outside dataset, which agrees", from_late="From Mar 2012") == (
         " From Mar 2012: each test re-run from that month, on NSE’s own Nifty 500 closes only (those before 21 Feb 2012 "
-        "come from an outside dataset not checked against NSE’s); not run after tax.")
+        "come from an outside dataset, which agrees with it); not run after tax.")
     assert bv.cost_words(30.0) == (
         "30 bps a round trip: about 22 statutory, the rest for the spread, which has not been measured. The last book’s "
         "sale is not charged.")
     assert _fstring(bv, "The index before") == "The index before Feb 2012"
-    assert _fstring(bv, "come from an outside dataset, not yet") == (
-        "Nifty 500 closes before 21 Feb 2012 come from an outside dataset, not yet checked against NSE’s own file (S167)")
+    assert _fstring(bv, "come from an outside dataset, ", "compared with") == (
+        "Nifty 500 closes before 21 Feb 2012 come from an outside dataset, compared with NSE’s own history on every "
+        "session (27 Dec 2026): none is off by more than 0.1%")
     assert _fstring(bv, "; section 4 gives each stored test from") == "; section 4 gives each stored test from Mar 2012 as well."
 
 

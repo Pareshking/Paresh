@@ -82,7 +82,7 @@ def lives(prices: pd.DataFrame, names: dict, lists: dict, actions: pd.DataFrame,
 
 def main(argv: list[str]) -> int:
     read = dict(dtype=str, keep_default_na=False)
-    out = lives(pd.read_parquet(argv[0], columns=["company", "symbol", "date"]), build.names(), build.timeline(build.events()),
+    out = lives(pd.read_parquet(argv[0], columns=["company", "symbol", "date"], filters=[("exchange", "==", "NSE")]), build.names(), build.timeline(build.events()),
                 pd.read_csv(HERE / "actions.csv", **read), pd.read_csv(HERE / "endings.csv", **read), pd.read_csv(HERE / "gaps.csv", **read), build_prices.chains())
     out.to_csv(HERE / "lives.csv", index=False, lineterminator="\n", quoting=csv.QUOTE_MINIMAL)
     print(f"{len(out)} shares, {(out['problems'] == '').sum()} with nothing open")

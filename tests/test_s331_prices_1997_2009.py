@@ -33,7 +33,8 @@ def test_every_action_has_a_known_company_a_size_and_a_source(bp):
     for a in _rows("actions.csv"):
         assert a["ticker"] in key and a["action"] and a["source"], a
         # above 1 only when a holder was left with fewer shares
-        assert 0 < float(a["factor"]) < 1 or "consolidation" in a["action"] or "half of each holding" in a["action"], a
+        assert 0 < float(a["factor"]) < 1 or any(
+            w in a["action"] for w in ("consolidation", "half of each holding", "capital reduced")), a
         assert a["note"] in ("", "price of the day", "inferred"), a
         # from 2000 every size has a source; only the ex-date of an April 2000 interim dividend may be inferred (F85)
         assert a["note"] != "inferred" or a["date"] < "2000" or ("interim dividend" in a["action"] and a["date"] < "2000-06"), a
@@ -89,10 +90,11 @@ def test_an_industry_holds_from_its_date_and_the_first_one_before_it(bp):
 
 
 def test_actions_found_against_bse_and_the_action_tables_are_in(bp):
-    """F82: an action while NSE did not deal in the share is dated to the day it came back; a rights issue outside the index counts too."""
+    """F82, F92: an action while NSE did not deal in the share carries its own ex-date, on which BSE's price fell by the factor (bse_days.py)."""
     held = {(a["date"], a["ticker"]): float(a["factor"]) for a in _rows("actions.csv")}
-    back = {("2004-07-08", "PGHH"): 2 / 3, ("2004-08-02", "GUJNRECOKE"): 4 / 9, ("2005-03-21", "BEPL"): 0.1, ("2005-07-13", "SUBROS"): 0.5,
-            ("2006-01-27", "ANSALINFRA"): 2 / 3, ("2006-09-29", "ASSAMCO"): 0.1, ("2006-11-21", "BBL"): 0.1, ("2007-03-08", "PUNJABCHEM"): 0.5}
+    back = {("2003-12-10", "PGHH"): 2 / 3, ("2003-05-29", "GUJNRECOKE"): 2 / 3, ("2004-04-20", "GUJNRECOKE"): 2 / 3, ("2004-02-16", "BEPL"): 0.1,
+            ("2004-09-23", "SUBROS"): 0.5, ("2005-03-30", "ANSALINFRA"): 2 / 3, ("2005-10-28", "ASSAMCO"): 0.1, ("2005-09-09", "BBL"): 0.1,
+            ("2004-09-22", "PUNJABCHEM"): 0.5}
     # (last close, new shares, held, price): the ex-rights price over the last close
     rights = {("1999-05-26", "ACC"): (179.4, 1, 4, 55), ("2004-03-18", "CHOLAINV"): (75.2, 1, 2, 55), ("2006-10-19", "TATACOFFEE"): (339.6, 1, 2, 250),
               ("2007-10-30", "ITDCEM"): (841, 1, 1, 425), ("2008-09-10", "TATAINVEST"): (495.6, 2, 5, 325)}
@@ -124,7 +126,8 @@ def test_a_payout_of_a_tenth_of_the_price_is_taken_out(bp):
 
 def test_before_july_2001_an_ex_date_is_a_settlement_start(bp):
     """F84: NSE's settlement ran from Wednesday; 1,233 of the 1,264 ex-dates before Jul 2001 in its own list are Wednesdays."""
-    rows = [a for a in _rows("actions.csv") if "1997-08" <= a["date"] < "2001-06-29" and "locked at the daily limit" not in a["action"]]
+    rows = [a for a in _rows("actions.csv") if "1997-08" <= a["date"] < "2001-06-29" and "locked at the daily limit" not in a["action"]
+            and "first NSE session" not in a["source"]]       # BSE's own ex-date, of a year NSE did not deal in the share
     # a thin share may first trade days after its ex-date, which the action then names; Thursday: the Wednesday was a holiday
     named = {id(a): re.search(r"dividend .*ex (\d{4}-\d\d-\d\d)", a["action"]) for a in rows}
     other = [a for a in rows if pd.Timestamp(named[id(a)][1] if named[id(a)] else a["date"]).day_name() not in ("Wednesday", "Thursday")]

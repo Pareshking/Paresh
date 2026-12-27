@@ -47,6 +47,7 @@ from src.engine.pipeline import price_fingerprint
 from src.engine.track_record import LATER_FROM, SHADOWS, TRACK_RECORD_CONFIG
 from src.ui.sell_rules import change_sentence, exit_ema
 from src.loaders.nse_long import FIRST_DAY as LONG_FILE_FROM
+from src.loaders import index_total_return as total_return
 from src.loaders.price_loader import fetch_benchmark_history
 from src.ui import page_kit as kit
 from src.ui.system_param import page_href
@@ -415,7 +416,7 @@ def _history_inputs(rank_df: pd.DataFrame, choice: dict, bounds: dict) -> dict |
             "latest": bounds["months"][-1], "early": period}
 
 
-EARLY_STOP = 50.0       # % of its last price a share that stops trading is sold at, before 2010 (S331's plan)
+EARLY_STOP = 50.0       # % of its last price a share that fails is sold at, before 2010 (S331's plan)
 
 
 def _early_frames(early: pd.DataFrame, long: pd.DataFrame, ever, stop: float, floor: float):
@@ -430,7 +431,8 @@ def _early_frames(early: pd.DataFrame, long: pd.DataFrame, ever, stop: float, fl
         from src.loaders import nse_early
         share = nse_early.share(value[[c for c in value.columns if c in set(cols) or c == nse_early.ALL]])
     joined, _unscaled = eh.join_close(early[[c for c in cols if c in early.columns]], long[[c for c in cols if c in long.columns]])
-    return eh.period_rules(joined, share, stop_value=stop, floor=floor)
+    told = eh.lists() or {}
+    return eh.period_rules(joined, share, stop_value=stop, floor=floor, paid=told.get("paid", ()), nothing=told.get("nothing", ()))
 
 
 OPEN_MIRROR = "bt_change_open__v"
@@ -473,15 +475,15 @@ def _settings_form(weights: tuple[float, ...], liquidity_floor_cr: float, bounds
                 st.markdown("**Before 2010** · used only when the test starts before January 2010")
                 p1, p2 = st.columns(2)
                 choice["early_stop"] = p1.number_input(
-                    "A share that stops trading is sold at (% of its last price)", min_value=0.0, max_value=100.0, value=EARLY_STOP,
+                    "A share that fails is sold at (% of its last price)", min_value=0.0, max_value=100.0, value=EARLY_STOP,
                     step=10.0, key="bt_early_stop",
-                    help="A share with no trade for 20 sessions is sold at this. 50 assumes a loss of half. 100 suits a takeover or a "
-                         "merger, where the holder was paid: 106 of the 277 companies that left NSE before 2010 were merged or restructured.")
+                    help="A share with no trade on NSE or BSE for 20 sessions is sold at this. 50 assumes a loss of half. A share that was "
+                         "merged, restructured or bought out is sold at its last price, whatever is set here: its holder was paid.")
                 choice["early_floor"] = p2.number_input(
-                    "Smallest share of all NSE trading (millionths; 0 = off)", min_value=0.0, max_value=1000.0, value=0.0, step=5.0,
+                    "Smallest share of all trading (millionths; 0 = off)", min_value=0.0, max_value=1000.0, value=0.0, step=5.0,
                     key="bt_early_share",
-                    help="A rupee amount means different things in 2000 and 2009, so this is a part of the day's whole turnover: the "
-                         "middle value of the last 60 sessions. 10 was about ₹2.7 lakh a day in 2001.")
+                    help="A rupee amount means different things in 2000 and 2009, so this is a part of the day's whole turnover, NSE and BSE together: the "
+                         "middle value of the last 60 sessions. 10 was about ₹4 lakh a day in 2001.")
                 choice["early_costs"] = st.checkbox(
                     "Charge the trading costs of the time", value=True, key="bt_early_costs",
                     help="3% a round trip to 2000, 1.2% to September 2004, 1% to 2009. Off: the cost set below, for every year.")
@@ -672,9 +674,9 @@ def tested_items(s: dict, h: dict) -> list[str]:
         items.append(f"traded value ₹{h['floor']:g} Cr or more")
     early = h.get("early")
     if early:
-        items.append(f"before 2010, a share that stops trading is sold at {early['stop']:g}% of its last price")
+        items.append(f"before 2010, a share that fails is sold at {early['stop']:g}% of its last price")
         if early["floor"]:
-            items.append(f"before 2010, at least {early['floor']:g} millionths of NSE's trading")
+            items.append(f"before 2010, at least {early['floor']:g} millionths of all trading")
     items.append(f"{EARLY_COSTS_SHORT}, then {s['cost_bps']:g} bps from 2010" if early and early["costs"] else f"{s['cost_bps']:g} bps a round trip")
     return items
 
@@ -771,6 +773,14 @@ WINDOWS_UNREAD = ("NSE’s index closes could not be read for this run, so the c
                   "Nifty Total Market is not shown.")
 
 
+def _dividend_lead(bm: str, sm, tr) -> str:
+    """The lead over the index with every dividend, measured (NSE's total return index), and what it still leaves out."""
+    return (f". <b>With every dividend put back in</b>, the {bm} made {_pc(tr.bench_a_year)} a year and not {_pc(sm.bench_a_year)}, so the "
+            f"lead is {_pts(tr.lead)} a year and not {_pts(sm.lead)}. That is a little hard on the rule, whose own smaller dividends are "
+            f"left out: its dividend yield was about {BOOK_YIELD:.1f}% a year when it was measured (the rules to "
+            f"{LATER_FROM - 1:%B %Y}, 2020–25).")
+
+
 def _dividend_unread(bm: str) -> str:
     return f". The {bm}’s dividend yield in NSE’s file could not be read for this run, so what it takes off the lead is not shown."
 
@@ -807,14 +817,18 @@ def section_lead(f: dict) -> list:
     else:
         h2 = (f'Under 12 months, so no yearly figure: the rule is <span class="{_t(sm.total)}">{e(_updown(sm.total))}</span>, '
               f'the {bm} {e(_updown(sm.bench_total))}.')
+    tr = f.get("summary_tri")                       # the headline index with every dividend (owner, 27 Dec 2026)
     tiles = _kpis([
         # A coloured change carries its sign (S193 J: never colour alone).
         ("A year, compounded", _pcs(sm.a_year) if sm.a_year is not None else "–", _t(sm.a_year),
-         (f"{bm} {_pc(sm.bench_a_year)}" + (f" · Nifty 500 {_pc(s5.bench_a_year)}" if s5 else ""))
+         (f"{bm} {_pc(sm.bench_a_year)}" + (f", {_pc(tr.bench_a_year)} with dividends" if tr else "")
+          + (f" · Nifty 500 {_pc(s5.bench_a_year)}" if s5 else ""))
          if sm.a_year is not None else "needs 12 months"),
         (f"Lead over the {bm}", _pts(sm.lead) if sm.lead is not None else _pts(sm.total - sm.bench_total),
-         _t(sm.lead if sm.lead is not None else sm.total - sm.bench_total), "a year" if sm.lead is not None else "over the run"),
+         _t(sm.lead if sm.lead is not None else sm.total - sm.bench_total), ("a year" if sm.lead is not None else "over the run")
+         + (f" · {_pts(tr.lead if tr.lead is not None else tr.total - tr.bench_total)} with its dividends" if tr else "")),
         ("₹100 became", _rupees(100 * (1 + sm.total)), "", f"{bm} {_rupees(100 * (1 + sm.bench_total))}"
+         + (f", {_rupees(100 * (1 + tr.bench_total))} with dividends" if tr else "")
          + (f" · Nifty 500 {_rupees(100 * (1 + s5.bench_total))}" if s5 else "")),
         (f"Months ahead of the {bm}", f"{sm.ahead} of {sm.months}", "",
          f"{_fmt.pct(sm.ahead / max(sm.months, 1), signed_=False, digits=0)} · up in {_count(sm.up, 'month')}"),
@@ -826,6 +840,9 @@ def section_lead(f: dict) -> list:
     if s5 and "n500" in ch["series"]:
         series.append({"name": "Nifty 500", "short": "Nifty 500", "color": "s-n500", "values": ch["series"]["n500"],
                        "dd": ch["dd"]["n500"], "dash": True, "width": 1.2})
+    if "tri" in ch["series"]:
+        series.append({"name": f"{bm} with dividends", "short": "With dividends", "color": "s-market", "values": ch["series"]["tri"],
+                       "dd": ch["dd"]["tri"], "dash": True, "width": 1.2})
     top = max(v for x in series for v in x["values"] if v is not None)
     ticks = [t for t in (50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000) if t <= top * 1.2]
     spec = {"dates": ch["dates"], "series": series, "ticks": ticks, "ddHead": "Below its peak"}
@@ -834,7 +851,8 @@ def section_lead(f: dict) -> list:
         "<b>Price returns, both sides.</b> The rule’s figure includes a dividend only where it was 10% of the price or "
         f"more (the long file takes those out as an adjustment); the {bm} figure is NSE’s price index, which takes "
         "out only special dividends, 2% of the price or more (NSE’s index methodology, Nov 2022), not ordinary ones"
-        + (_dividend_gap(f, bm, dy) if dy is not None and f.get("div_yield_from") is not None
+        + (_dividend_lead(bm, sm, tr) if tr and tr.lead is not None
+           else _dividend_gap(f, bm, dy) if dy is not None and f.get("div_yield_from") is not None
            else _dividend_unread(bm) if f.get("indices_unread") else "."),
         f"<b>A year, compounded</b> is measured over calendar time, {sm.years:.1f} years from the first fill. "
         f"<b>pts</b>: {_fmt.PTS_NOTE}",
@@ -849,29 +867,37 @@ def section_lead(f: dict) -> list:
     # same formulas (backtester.index_risk) and the Nifty 500 keeps its own column.
     bvol, bsh, bso = f["bm_risk"] if s5 and f.get("bm_risk") else (st_.get("bench_volatility"), st_.get("bench_sharpe"),
                                                                  st_.get("bench_sortino"))
-    extra = (lambda v: [v]) if s5 else (lambda v: [])
-    rows = [["Total return", _pcs(sm.total, 0), _pcs(sm.bench_total, 0)] + extra(_pcs(s5.bench_total, 0) if s5 else None),
-            ["A year, compounded", _pc(sm.a_year), _pc(sm.bench_a_year)] + extra(_pc(s5.bench_a_year) if s5 else None),
+    tvol, tsh, tso = f.get("tri_risk") or (None, None, None)
+    more = [x for x in ("tri" if tr else None, "n500" if s5 else None) if x]
+
+    def extra(n500, tri=mw.NOT_APPLICABLE):
+        return [tri if x == "tri" else n500 for x in more]
+
+    rows = [["Total return", _pcs(sm.total, 0), _pcs(sm.bench_total, 0)]
+            + extra(_pcs(s5.bench_total, 0) if s5 else None, _pcs(tr.bench_total, 0) if tr else None),
+            ["A year, compounded", _pc(sm.a_year), _pc(sm.bench_a_year)]
+            + extra(_pc(s5.bench_a_year) if s5 else None, _pc(tr.bench_a_year) if tr else None),
             # Costs and turnover do not apply to an index: a blank cell, not "–" (S193 E, rule 2).
             ["A year before costs", _pc(st_.get("cagr_gross")), mw.NOT_APPLICABLE] + extra(mw.NOT_APPLICABLE),
-            ["Volatility, a year (daily returns)", _pc(st_.get("volatility")), _pc(bvol)] + extra(_pc(st_.get("bench_volatility"))),
+            ["Volatility, a year (daily returns)", _pc(st_.get("volatility")), _pc(bvol)]
+            + extra(_pc(st_.get("bench_volatility")), _pc(tvol)),
             [f"Sharpe, over a fixed {RISK_FREE_RATE:.1%} a year, ± one standard error",
              f"{_ratio(st_.get('sharpe'))} ± {_ratio(st_.get('sharpe_stderr_iid'))}", _ratio(bsh)]
-            + extra(_ratio(st_.get("bench_sharpe"))),
+            + extra(_ratio(st_.get("bench_sharpe")), _ratio(tsh)),
             [f"Sortino, over a fixed {RISK_FREE_RATE:.1%} a year",
              _ratio(st_.get("sortino")), _ratio(bso)]
-            + extra(_ratio(st_.get("bench_sortino"))),
+            + extra(_ratio(st_.get("bench_sortino")), _ratio(tso)),
             ["Turnover, one way, a month", f"{_fmt.fixed(st_.get('avg_turnover', 0), 0)}%", mw.NOT_APPLICABLE] + extra(mw.NOT_APPLICABLE)]
     return ['<div class="dh-sec">', _kick("1", f"Ahead of the {bm}"), f'<h2 id="s-lead" class="dh-h2">{h2}</h2>', _rules_view().read("lead"), tiles, "</div>",
             Chart("btgrowth", spec, {"label": f"Growth of ₹100 on a log scale, this rule and the {bm}"
-                                              + (" and the Nifty 500" if s5 else "") + ", and how far each sits below its peak"}),
+                                              + (" and the Nifty 500" if s5 else ", with and without its dividends" if "tri" in ch["series"] else "") + ", and how far each sits below its peak"}),
             '<div class="dh-sec dh-sec-cont">'
             + how(f"₹100 put in at the first fill and left to the rule, against ₹100 in the {bm}"
-                  + (" and in the Nifty 500" if s5 else "") + ", weekly closes on a "
+                  + (" and in the Nifty 500" if s5 else ", without its dividends and with them" if "tri" in ch["series"] else "") + ", weekly closes on a "
                   "log scale (equal heights are equal percentage moves). The lower pane is how far each sits below its "
                   "own highest value so far, on daily closes.",
                   "Move the pointer, tap, or use the arrow keys; the values follow in the headings. At rest they are "
-                  "the latest.", ["Measure", "This rule", bm] + (["Nifty 500"] if s5 else []), rows)
+                  "the latest.", ["Measure", "This rule", bm] + [f"{bm} with dividends" if x == "tri" else "Nifty 500" for x in more], rows)
             + "".join(f'<p class="dh-note">{n}</p>' for n in notes) + "</div>", END]
 
 
@@ -1099,7 +1125,7 @@ def months_grid(m: pd.DataFrame, bm: str = "Nifty 500", *, years: pd.DataFrame |
 
 
 def section_depends(f: dict) -> list:
-    sm, ref, alt = f["summary"], f["reference"], f["alternatives"]
+    sm, ref, alt, tr = f["summary"], f["reference"], f["alternatives"], f.get("summary_tri")
     parts = ['<div class="dh-sec">', _kick("4", "What the result depends on")]
     rows = []
     if ref:
@@ -1130,6 +1156,7 @@ def section_depends(f: dict) -> list:
                  ("Costs 100 bps", "a round trip", r.get("cost_100"), False, "cost_100"),
                  ("After tax", "estimate, sold at the end, no other gains", at.get("rule"), False, None),
                  ("Nifty 500", "price index", sm.bench_a_year, False, "nifty_500"),
+                 ("Nifty 500 with dividends", "NSE’s total return index", tr.bench_a_year if tr else None, False, None),
                  ("Nifty 500 after tax", "bought at the start, sold at the end", at.get("nifty_500"), False, None)]
         items = [x for x in items if x[2] is not None]
         hi_v = max(x[2] for x in items) * 100
@@ -1158,11 +1185,11 @@ def section_depends(f: dict) -> list:
                                         "note": f"Each line is {step:g}%; the dashed line is the Nifty 500"}),
                   '<div class="dh-sec dh-sec-cont">'
                   f'<p class="dh-note">The rows other than “As tested” '
-                  f'and “Nifty 500” are re-run once a week on the default settings only (run of {_d(ref["built"])}). After tax: '
+                  f'{"and “Nifty 500”" if not tr else "and the two Nifty 500 rows before tax"} are re-run once a week on the default settings only (run of {_d(ref["built"])}). After tax: '
                   f'{e(at.get("rates", ""))}, for an investor with no other gains; the index position is taxed once, long term, '
                   f'when sold.{e(stale)}'
                   + (f' {e(from_late)}: each test re-run from that month, on NSE’s own Nifty 500 closes only (those '
-                     f'before {_d(bp.NSE_FILE_FROM)} come from an outside dataset not checked against NSE’s); not run after tax.'
+                     f'before {_d(bp.NSE_FILE_FROM)} come from an outside dataset, which agrees with it); not run after tax.'
                      if late else "") + '</p>']
     elif f["default"]:
         # The file on disk is another run's, or there is none (`_reference`): said, and no old figure shown (S329).
@@ -1207,12 +1234,12 @@ def _windows_cover_max_drawdown(f: dict) -> bool:
     return bool(falls and starts and falls[0].peak >= max(pd.Timestamp(x) for x in starts))
 
 
-EARLY_STOPPED = ("Before 2010, a share silent for 20 sessions is sold at {stop:g}% of its last price, also where it was taken over and its "
-                 "holders were paid; from 2010, stocks are valued at their last price. ")
+EARLY_STOPPED = ("Before 2010, a share with no trade on NSE or BSE for 20 sessions is sold at {stop:g}% of its last price, or at the whole of it "
+                 "where it was merged, restructured or bought out; from 2010, stocks are valued at their last price. ")
 # The count of open company-years: docs/DATA_FINDINGS.md F91. Update it there and here together.
-EARLY_PRICES = ("NSE’s daily files, with 834 splits, bonuses, rights issues, demergers and large dividends taken out, each with its source. "
-                "Usable, but less certain than the years after 2010: whether a dividend of 10% or more was paid could not be settled for "
-                "47 company-years of 1998 to 2000, and a share not traded for over 30 days is not bought for a year.")
+EARLY_PRICES = ("NSE’s daily files, and BSE’s close where only BSE traded the share, with 848 splits, bonuses, rights issues, demergers and large dividends taken out, each with its source. "
+                "Usable, but less certain than the years after 2010: whether some small companies paid a dividend of 10% or more in "
+                "1998 to 2000 rests on indirect evidence, and for one it is not known; a share not traded for over 30 days is not bought for a year.")
 
 
 def section_trust(f: dict) -> list:
@@ -1265,17 +1292,16 @@ def section_trust(f: dict) -> list:
          "Not checked"),
     ]
     if sm.first < bp.NSE_FILE_FROM:
-        checks.append((f"The index before {bp.NSE_FILE_FROM:%b %Y}", f"Nifty 500 closes before {_d(bp.NSE_FILE_FROM)} come from an outside dataset, not yet "
-                                                    "checked against NSE’s own file (S167)"
+        checks.append((f"The index before {bp.NSE_FILE_FROM:%b %Y}", f"Nifty 500 closes before {_d(bp.NSE_FILE_FROM)} come from an outside dataset, "
+                                                    "compared with NSE’s own history on every session (27 Dec 2026): none is off by more than 0.1%"
                                                     + (f"; section 4 gives each stored test from {bp.FROM_NSE_FILE:%b %Y} as well."
                                                        if (f.get("reference") or {}).get("from_2012") else "."),
-                       "Not checked"))
+                       "Checked"))
     if h.get("early"):
         checks.append(("Prices before 2010", EARLY_PRICES, "Soft spot"))
     checks.append(("A second source for the result",
-                   ("July 1999 to December 2009 was worked out a second time by a separate program of ours: the two agree within about "
-                    "1.5 points a year. No outside source: from 2010 the replay is our own engine alone. " if h.get("early") else
-                    "No second source: the replay is our own engine. ")
+                   "The default run was worked out again by a second program of ours, written from the rules alone (27 Dec 2026): "
+                   "the same trades, and within 0.1 points a year from July 1999 and from January 2010. No outside source. "
                    + "Prices pass the long file’s audits (other price histories and BSE).", "Not checked"))
     tone = {"Checked": "dh-up", "Soft spot": "dh-watch", "Not checked": "dh-watch"}
     body = "".join(f'<tr><th scope="row">{e(a)}</th><td>{e(b)}</td><td class="bt-st {tone[c]}">{e(c)}</td></tr>' for a, b, c in checks)
@@ -1476,8 +1502,14 @@ def gather(res: dict, s: dict, h: dict, bench: pd.Series, default: bool) -> dict
         dy = float(v.mean()) if len(v) else None
         dy_from = pd.Timestamp(v.index[0]) if len(v) else None
         dy_to = pd.Timestamp(v.index[-1]) if len(v) else None
-    # Keyed by column: a Nifty 500 run's chart is exactly as before; another universe adds its own index first.
-    chart = bp.weekly_chart(eq, {"n500": bench} if bm_col == "n500" else {"uidx": primary, "n500": bench})
+    # The headline index with its dividends (owner, 27 Dec 2026), when NSE's series covers the whole run.
+    tri = total_return.over(dy_key, eq.index[0], eq.index[-1])
+    # Keyed by column: another universe adds its own index first. The index with dividends is a line on a Nifty 500
+    # run only; beside another universe's index and the Nifty 500 it would be a fourth.
+    lines = {"n500": bench} if bm_col == "n500" else {"uidx": primary, "n500": bench}
+    if tri is not None and bm_col == "n500":
+        lines["tri"] = tri
+    chart = bp.weekly_chart(eq, lines)
     return {
         "s": s, "h": light(h), "default": default, "to_december": not default and is_default(
             s, h, s.get("stock_cap", TRACK_RECORD_CONFIG["stock_cap"]), s.get("sector_cap", TRACK_RECORD_CONFIG["sector_cap"]),
@@ -1488,7 +1520,9 @@ def gather(res: dict, s: dict, h: dict, bench: pd.Series, default: bool) -> dict
         "years": years, "monthly": bp.months(eq, primary), "alternatives": alts, "reference": ref,
         "uidx_name": uidx_name, "uidx_short": uidx_short, "bm_col": bm_col, "bm_name": bm_name, "bm_late": bm_late,
         "uidx_missing": uidx_missing, "indices_unread": store is None,
-        "summary_n500": sm500, "bm_risk": bm_risk, "mtd": mtd, "div_yield": dy, "div_yield_from": dy_from, "div_yield_to": dy_to,
+        "summary_n500": sm500, "bm_risk": bm_risk, "summary_tri": None if tri is None else bp.summary(eq, tri),
+        "tri_risk": None if tri is None else index_risk(bp.on_calendar(tri, eq.index).dropna()),
+        "mtd": mtd, "div_yield": dy, "div_yield_from": dy_from, "div_yield_to": dy_to,
         "chart": chart,
         "tm_from": pd.Timestamp(tm.index[0]) if len(tm) else None, "windows_from": windows_from,
         "tm_window_from": tm_window_from,
@@ -1528,7 +1562,8 @@ def _derived_key(s: dict, h: dict, bench: pd.Series, stock_cap: float, sector_ca
         ph += f"_{h.get('traded_fingerprint') or ''}"
     last = bench.index[-1] if len(bench) else "-"
     parts = (ph, repr(sorted(s.items(), key=lambda kv: kv[0])), stock_cap, sector_cap, default, h.get("name"),
-             h.get("months"), str(h.get("start")), h.get("floor"), len(bench), str(last), len(h["close"].index))
+             h.get("months"), str(h.get("start")), h.get("floor"), len(bench), str(last), len(h["close"].index),
+             hashlib.md5(total_return.raw()).hexdigest())
     return hashlib.md5(repr(parts).encode()).hexdigest()
 
 
@@ -1598,6 +1633,7 @@ def _snapshot_key(s: dict, h: dict, bench: pd.Series, stock_cap: float, sector_c
         ref = Path(_pack(REFERENCE)).read_bytes()
     except OSError:
         ref = None
+    ref = (ref or b"") + total_return.raw()
     # The run frames are already fingerprinted whole in h (close_fingerprint, traded_fingerprint, S208).
     inputs = {k: v for k, v in h.items() if k not in ("close", "traded_value")}
     inputs["close_shape"] = (tuple(h["close"].shape), str(h["close"].index[-1]) if len(h["close"]) else "-")

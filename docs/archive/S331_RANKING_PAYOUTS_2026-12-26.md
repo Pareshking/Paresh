@@ -34,3 +34,16 @@ session's question, and fixed: both take the payouts out, and they agree exactly
 **To do before the merge, on 5 January's store:** the parity audit and the evidence-bundle replay for all three systems and the practice books, each frozen month equal; if one moves, the rule is dated from the first signal after the merge. In the PR, `CHANGELOG.md` and the page that explains the record: payouts of 10% or more count as return.
 
 **Known differences left:** the stock page's chart and Screener's volumes stay as Screener gives them, so the chart still shows the fall. SIYSIL is read only after the nightly sync has rewritten the action file with the new code.
+
+# Demergers valued as the Backtest values them, and the Ultra Nano band's NSE closes (27 Dec 2026)
+
+Owner, 27 Dec 2026: "Should the live ranking value demergers the way the Backtest does? ... Yes", and on the band's NSE closes: "do it now onwards ... if not available we should get from BSE".
+
+**Demergers** (`price_source.value_demergers`, `config.RANKING_DEMERGERS_AS_NSE`): over a demerger's ex-date and the days then locked at the limit, Screener's closes take NSE's adjusted moves and the earlier ones are scaled to join. The record (`nse_prices.blend_screener`) reads the same.
+On 24 December's store it values 19 demergers since December 2024, none refused; TRIVENI over 22-24 July 2026 goes from -12.5% to 0.0 (the holder had about +0.7%). The parity audit with the rule on and off gives the same result: every frozen month as recorded.
+Neither method is exact: over eight demergers both are about 6 points from what the new shares later traded at (S331_LIVE_STORE_CHECK). What this buys is one method in the ranking, the record and the Backtest, and no fall booked for locked days.
+
+**The band.** All 556 stocks have rows in NSE's raw pack; 533 have one inside the closes file's span (to 4 Dec) and were added in a rehearsal, whole band and not only the buyable. The other 23 first traded on NSE after it and join at the next monthly run, which now adds newcomers itself.
+**BSE:** 50 of the band traded on BSE before NSE. Their daily history from there is already in `weekly_fill_nano.parquet`. The payout rule needs only payouts of a tenth of the price: BSE's own action list for the 30 that joined NSE since 25 Nov 2025 shows none (17 paid; largest 4.3%, JSWDULUX Rs 156 on 3,646.75), so no BSE close is needed in NSE's file.
+
+**Not checked:** the evidence-bundle replay for all systems (5 January, with the payouts); payouts of the 20 that joined NSE before 25 Nov 2025, outside the year the ranking reads.
