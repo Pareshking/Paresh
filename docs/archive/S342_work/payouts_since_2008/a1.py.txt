@@ -1,0 +1,31 @@
+import pandas as pd,numpy as np,json,glob,re,sys
+sys.path.insert(0,'/home/user/Paresh')
+from src.loaders.nse_bundle import dividend_amount,classify_purpose
+S='/tmp/claude-0/s/193589310734/scratchpad/';O=S+'s342/since2008/'
+L=pd.read_parquet(S+'go/long_new/nse_long_close.parquet').astype(float);P=pd.read_parquet(S+'new_rel/nse_long_close.parquet').astype(float)
+R=pd.read_pickle(S+'audit_live/rawp.pkl').astype(float)[L.columns]
+for x in (L,P,R): x.index=pd.DatetimeIndex(x.index).astype('datetime64[ns]')
+src=pd.read_pickle(S+'audit_live/src.pkl')
+r=[]
+for y in range(2008,2027):
+    for x in json.load(open(S+f'api/y{y}.json')): r.append((x['symbol'],x['exDate'],x['subject'],x['faceVal'],x['isin'],x['comp'],x['series'],'NSE list'))
+N=pd.DataFrame(r,columns='symbol ex text fv isin comp series src'.split());N['ex']=pd.to_datetime(N.ex,format='%d-%b-%Y',errors='coerce')
+A=pd.read_parquet(S+'new_rel/nse_actions_pack.parquet')
+print('kinds pack no-exdate dividend',A[(A.kind=='dividend')].ex_date.isna().sum())
+A=A.assign(ex=pd.to_datetime(A.ex_date),text=A.purpose,src='NSE daily',fv=np.nan,isin='',comp=A.security)[['symbol','ex','text','fv','isin','comp','series','src','record_date','kind']].drop_duplicates(['symbol','ex','text'])
+print(N.series.value_counts().head(20).to_dict(),N.ex.isna().sum())
+D=pd.concat([N,A],ignore_index=True)
+D=D[D.series.isin(['EQ','BE','BZ','SM','ST','BT','E1','X1','DVR','-','','EQL','IL','BL'])|D.src.eq('NSE list')]
+D['text']=D.text.fillna('').str.upper().str.strip()
+sym2=[]; 
+m={}
+for c,ss in src.items():
+    for s in set(ss)|{c}: m.setdefault(s,set()).add(c)
+D.to_pickle(O+'nse_all.pkl');pd.to_pickle(m,O+'sym2col.pkl')
+D['hit']=D.symbol.isin(m)
+print(D.groupby(['src','hit']).size())
+# texts: patterns with digits stripped
+W=D[D.hit].copy(); W['k']=W.text.map(lambda t:classify_purpose(t)['kind']); print(W.k.value_counts())
+w=W[(W.k!='dividend')&W.text.str.contains(r'DIV|DV|DISTR|CAPITAL|RETURN|REDUC|PREF|NCD|DEBENT|RPS')];print(w.k.value_counts())
+print(w.text.str.replace(r'[\d\.]+','#',regex=True).value_counts().head(150).to_string())
+print(json.dumps({k:v for k,v in json.load(open(S+'go/long_new/nse_long_report.json')).items() if k=='payouts'}))

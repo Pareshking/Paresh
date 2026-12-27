@@ -1,0 +1,32 @@
+import pandas as pd,numpy as np,re
+S='/tmp/claude-0/s/193589310734/scratchpad/';O=S+'s342/since2008/'
+G=pd.read_pickle(O+'G.pkl');X=pd.read_pickle(O+'X.pkl');T=pd.read_pickle(O+'T.pkl')
+# clean single amount per event: BSE sum if present else NSE max
+G['a']=np.where(G.Bs>0,np.maximum(G.Bs,G.Nmax),G.Nmax)
+sp=T[(T.f<.8)|(T.f>1.2)];sp=sp[sp.why.str.contains('SPLIT|SPL|BONUS|SUB-DIV|BON',regex=True)]
+print('payout within 10 days of a split/bonus where the other basis would pass 9%')
+seen=set()
+for r in sp.itertuples():
+    z=G[(G.c==r.c)&((G.sd-r.d).abs()<=pd.Timedelta(days=10))&(G.a>0)]
+    for q in z.itertuples():
+        y=q.a/q.prev; 
+        if max(y,y/r.f if q.sd==r.d or q.sd<r.d else y*1,(y*r.f if False else 0))>=.09 or (q.sd>=r.d and q.a/q.prev/1>=.05):
+            k=(round(q.prev,2),q.sd)
+            if k in seen: continue
+            seen.add(k);print(r.c,'split',r.d.date(),round(r.f,3),'payout',q.sd.date(),q.a,'N',q.Nmax,'B',q.Bs,'prev',q.prev,'y%.3f other%.3f'%(y,y/r.f),q.txt[:100],'|',q.b[:80])
+print('payouts within 15 sessions summing to 10%')
+seen=set()
+for c,g in G[G.a>0].groupby('c'):
+    g=g.sort_values('sd');v=g.to_dict('records')
+    for i,x in enumerate(v):
+        for y in v[i+1:]:
+            if (y['sd']-x['sd']).days>21: break
+            s=x['a']/x['prev']+y['a']/y['prev']
+            if s>=.095 and (x['prev'],x['sd']) not in seen: seen.add((x['prev'],x['sd']));print(c,x['sd'].date(),x['a'],y['sd'].date(),y['a'],'sum%.3f'%s,x['txt'][:60],'|',x['b'][:60],'||',y['txt'][:60],'|',y['b'][:60])
+# distinct rows same date where max<sum
+g=G[(G.Nls>G.Nmax*1.001)|(G.Nds>G.Nmax*1.001)];g=g[(g[['Nls','Nds']].max(axis=1)/g.prev>.05)];print('several NSE rows one day, sum>5%');print(g[['c','sd','Nmax','Nls','Nds','Bs','prev','txt','b']].to_string())
+print('one day several rows in all:',len(G[(G.Nls>G.Nmax*1.001)|(G.Nds>G.Nmax*1.001)]),'BSE several',len(G[G.Bs>G.Bmax*1.001]))
+d=G[(G.Bs>0)&(G.Nmax>0)];print('both lists',len(d),'NSE max = BSE sum',((d.Nmax/d.Bs-1).abs()<.02).sum());w=d[(d.Bs/d.Nmax>1.02)&(d.Bs/d.prev>.04)];print(w[['c','sd','Nmax','Bs','prev','txt','b']].to_string())
+print('BSE only events with a price',((G.Bs>0)&(G.Nmax==0)).sum(),'max y',(G.Bs/G.prev)[G.Nmax==0].sort_values().tail(8).round(4).tolist())
+e=G[(G.Bs>0)&(G.Nmax==0)&(G.Bs/G.prev>.04)];print(e[['c','sd','Bs','prev','close','txt','b']].to_string())
+print('NSE only',((G.Bs==0)&(G.Nmax>0)).sum())

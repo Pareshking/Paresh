@@ -1,0 +1,26 @@
+import pandas as pd,json,re,pickle,numpy as np
+rows=[]
+for y in range(2010,2027):
+    d=json.load(open(f'api/y{y}.json')); d=d if isinstance(d,list) else d.get('data',d)
+    for x in d: rows.append((x['symbol'],x.get('isin'),x['exDate'],x['subject'],x.get('faceVal'),x.get('series')))
+n=pd.DataFrame(rows,columns='sym isin ex sub fv ser'.split()); n['ex']=pd.to_datetime(n.ex,errors='coerce',format='%d-%b-%Y'); n=n[n['sub'].str.contains('div',case=False)].drop_duplicates()
+def amts(s):
+    s=re.sub(r'(?i)of rs\.? ?\d+ ?each','',s); pct=re.findall(r'(\d+(?:\.\d+)?) ?%',s)
+    a=[float(v) for v in re.findall(r'(?i)r[se]\.? ?-? ?(\d+(?:\.\d+)?)',s)]
+    return sum(a),sum(map(float,pct))
+z=n['sub'].map(amts); n['a']=[v[0] for v in z]; n['pct']=[v[1] for v in z]; n['fvn']=pd.to_numeric(n.fv,errors='coerce').fillna(10)
+n['amt']=np.where(n.a>0,n.a,n.pct*n.fvn/100); print('dividend rows',len(n),'no amount',(n.amt==0).sum())
+g=n.groupby(['sym','ex']).agg(amt=('amt','sum'),sub=('sub',lambda s:' | '.join(s)),isin=('isin','first')).reset_index()
+raw=pd.read_parquet('new_rel/nse_raw_pack.parquet',columns=['date','series','symbol','close']); raw=raw[raw.series.isin(['EQ','BE','BZ'])]; raw['date']=pd.to_datetime(raw.date); raw=raw[raw.date>='2009-12-01'].sort_values('date')
+raw['date']=raw.date.astype('datetime64[us]'); g['ex']=g.ex.astype('datetime64[us]'); g=g.dropna(subset=['ex']); raw['symbol']=raw.symbol.astype(object)
+g=pd.merge_asof(g.assign(sym=g.sym.astype(object)).sort_values('ex'),raw[['date','symbol','close']],left_on='ex',right_on='date',left_by='sym',right_by='symbol',allow_exact_matches=False)
+g['per']=100*g.amt/g.close; print('no price',g.close.isna().sum())
+q=pd.read_csv('s342/since2008/payouts.csv'); have=set(zip(q.symbol_then,q.ex_date))
+L=set(pd.read_parquet('new_rel/nse_long_close.parquet').columns)
+b=g[g.per>=10].copy(); b['listed']=[(s,str(e.date())) in have for s,e in zip(b.sym,b.ex)]; b['infile']=b.sym.isin(L)
+print('10%+ all NSE shares',len(b),'listed by helper',b.listed.sum(),'not listed',(~b.listed).sum(),'of those in long file by ticker',((~b.listed)&b.infile).sum())
+print(b[(~b.listed)&b.infile][['sym','ex','amt','close','per','sub']].to_string())
+print(b[(~b.listed)&~b.infile].groupby(b.ex.dt.year).size().to_dict())
+u=n[(n.amt==0)&n.sym.isin(L)]; print('no amount, in file',len(u)); print(u.groupby(u.ex.dt.year).size().to_dict()); print(u['sub'].value_counts().head(8))
+u.to_csv('s342/mine/noamount.csv',index=False); b.to_csv('s342/mine/ten.csv',index=False)
+ca=pickle.load(open('bse/ca.pkl','rb')); print(type(ca),len(ca)); print(ca[:2] if isinstance(ca,list) else (ca.head(2).to_dict('records') if hasattr(ca,'head') else list(ca.items())[:1]))

@@ -1,0 +1,37 @@
+"""layout.py make | layout.py read KIND — sizes, seconds and memory of the three layouts on the real table"""
+import sys,os,time,resource,json;W='/tmp/claude-0/s/193589310734/scratchpad/onefile_work/lay/';S='/tmp/claude-0/s/193589310734/scratchpad/'
+import pyarrow as pa,pyarrow.parquet as pq,pandas as pd
+if sys.argv[1]=='make':
+    sys.path.insert(0,'.');from src.engine import early_history as eh
+    os.makedirs(W,exist_ok=True)
+    E=pd.read_parquet(S+'early_vls/out/nse_early_close.parquet');L=pd.read_parquet(S+'go/long_new/nse_long_close.parquet')
+    for f in (E,L): f.index=pd.DatetimeIndex(f.index).as_unit('ms')
+    J,_=eh.join_close(E,L);J=J.astype('float32');J=J[[c for c in L]+[c for c in J if c not in L]];J.index.name='date'
+    y=J.index.year
+    def w(name,frame,cuts,stats=True):
+        t=pa.Table.from_pandas(frame)
+        with pq.ParquetWriter(W+name,t.schema,compression='zstd',write_statistics=stats) as o:
+            a=0
+            for b in cuts: o.write_table(t.slice(a,b-a),row_group_size=10**7);a=b
+        m=pq.read_metadata(W+name);print(name,frame.shape,'groups',m.num_row_groups,'MB %.1f'%(os.path.getsize(W+name)/1e6),'footer MB %.2f'%(m.serialized_size/1e6))
+    ends=[int((y<=k).sum()) for k in sorted(set(y))];n8=int((y<2008).sum())
+    w('year',J,ends);w('year_ns',J,ends,['date']);w('two',J,[n8,len(J)]);w('two_ns',J,[n8,len(J)],['date']);w('from2008',J.loc['2008':,list(L)],[len(J)-n8]);w('whole',J,[len(J)])
+else:
+    k=sys.argv[2];t=time.perf_counter();r0=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    n=[0,0]
+    class F:
+        def __init__(s,p): s.f=open(p,'rb');s.mode='rb'
+        def read(s,a=-1): d=s.f.read(a);n[0]+=len(d);n[1]+=1;return d
+        def seek(s,*a): return s.f.seek(*a)
+        def tell(s): return s.f.tell()
+        def close(s): s.f.close()
+        closed=property(lambda s:s.f.closed)
+        def readable(s):return True
+        def seekable(s):return True
+        def writable(s):return False
+    if k=='today': d=pd.read_parquet(S+'go/long_new/nse_long_close.parquet').astype('float32')
+    else:
+        f=pq.ParquetFile(F(W+k) if len(sys.argv)>3 else W+k);m=f.metadata;c=f.schema_arrow.names;live=pq.read_schema(S+'go/long_new/nse_long_close.parquet').names
+        i=c.index('date');g=[j for j in range(m.num_row_groups) if pd.Timestamp(m.row_group(j).column(i).statistics.max)>=pd.Timestamp('2008-01-01')]
+        d=f.read_row_groups(g,columns=[x for x in live if x in set(c)]+['date'] if 'date' not in live else live).to_pandas()
+    print(json.dumps(dict(kind=k,s=round(time.perf_counter()-t,3),mb=round((resource.getrusage(resource.RUSAGE_SELF).ru_maxrss-r0)/1024,1),shape=d.shape,read=[n[0]/1e6,n[1]])))

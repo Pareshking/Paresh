@@ -1,0 +1,10 @@
+import sys,re
+from ev import files,sq
+k,ys,pat=sys.argv[1:4];w=int(sys.argv[4]) if len(sys.argv)>4 else 250;n=int(sys.argv[5]) if len(sys.argv)>5 else 4
+for (y,h),p in files(k).items():
+    if ys=='*' or str(y) in ys.split(','):
+        f=sq(open(p,errors='replace').read());last=-9999;c=0
+        for x in re.finditer(pat,f,re.I):
+            if x.start()-last<w:continue
+            last=x.start();c+=1;print(k,y,h,'>>',f[max(0,x.start()-w):x.end()+w])
+            if c>=n:break

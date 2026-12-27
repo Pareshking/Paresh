@@ -1,0 +1,15 @@
+import pandas as pd,pickle,re
+b=pd.read_csv('s342/mine/ten.csv'); L=set(pd.read_parquet('new_rel/nse_long_close.parquet').columns)
+o=b[(~b.listed)&(~b.infile)&~b['sub'].str.contains('Split|Rights|Bonus',case=False)]
+m=pickle.load(open('s342/since2008/sym2col.pkl','rb')); print(type(m),list(m.items())[:2] if isinstance(m,dict) else m.head(2))
+print(len(o)); o=o.assign(col=o.sym.map(m) if isinstance(m,dict) else None); print(o[['sym','col','ex','amt','close','per','sub']].assign(sub=o['sub'].str[:70]).round(1).to_string())
+u=pd.read_csv('s342/mine/noamount.csv'); ca=pickle.load(open('bse/ca.pkl','rb')); print(ca.columns.tolist())
+codes=pd.read_csv('audit_live/bse_codes.csv'); print(codes.columns.tolist())
+cm=dict(zip(codes.company,codes.code))
+ca['e']=pd.to_datetime(ca.Ex_date,format='%d %b %Y',errors='coerce')
+raw=pd.read_parquet('new_rel/nse_raw_pack.parquet',columns=['date','symbol','close']); raw['date']=pd.to_datetime(raw.date); raw=raw[raw.symbol.isin(u.sym)]
+for x in u.itertuples():
+    e=pd.Timestamp(x.ex); k=cm.get(x.sym); h=ca[(ca.scrip_code==k)&((ca.e-e).abs().dt.days<=4)&ca.Purpose.str.contains('div',case=False)] if k==k and k else ca[:0]
+    r=raw[(raw.symbol==x.sym)&(raw.date<e)].sort_values('date'); c=r.close.iloc[-1] if len(r) else float('nan')
+    t=re.findall(r'(\d+(?:\.\d+)?)',x.sub) ; am=sum(float(re.findall(r'(\d+\.\d+|\d+)\s*$',p.strip())[0]) for p in h.Purpose if re.findall(r'(\d+\.\d+|\d+)\s*$',p.strip()))
+    print(x.sym,x.ex,round(c,1),'BSE',am,'%.1f%%'%(100*am/c) if c==c else '','|',x.sub[:70],'|','' if am else 'NOT IN BSE LIST')

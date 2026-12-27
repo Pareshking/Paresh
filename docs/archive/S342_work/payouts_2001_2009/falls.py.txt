@@ -1,0 +1,22 @@
+import sys;sys.path.insert(0,'/tmp/claude-0/s/193589310734/scratchpad/s342/gaps')
+from lib import *
+E=et();A=acts();B=pd.read_pickle(S+'bse/ca.pkl');B['c']=B.scrip_code.astype(str)
+N=pd.read_csv('/home/user/Paresh/nse_index_rebuild/pre2010/nse_actions_1995_2007.csv',parse_dates=['ex_date'])
+f=pd.read_csv(sys.argv[1],parse_dates=['date']);f=f[f.part=='1997-2007'];f=f.sort_values('lead',ascending=False,kind='stable') if 'lead' in f else f
+for r in f.itertuples():
+    k=r.co;d=r.date;tk=T.get(k,{k});near=lambda x,a=60:abs((x-d).days)<=a
+    print(f"## {k} {d.date()} prev {r.prev} hi {r.open:+.1%} cl {r.close:+.1%} mkt {r.mkt:+.1%} last {r.last:+.0%} before {r.before:+.0%} bse{m.get(k)}")
+    for x in E.get(k,[]):
+        if near(x[0]):print('   ET',x[0].date(),x[1:])
+    if k not in E:print('   (no ET)')
+    q=N[N.symbol.isin(tk)&N.ex_date.map(near)]
+    for y in q.itertuples():print('   NSE',y.ex_date.date(),y.closure_from,y.record_date,y.subject)
+    for y in B[B.c.isin(m.get(k,[]))&B.d.map(near)].itertuples():print('   BSE',y.d.date(),'BC',y.BCRD_FROM,'RD',y.RD_Date,y.Purpose)
+    for h in m.get(k,[]):
+        p=S+f'bse/act/{h}.gz'
+        if os.path.exists(p):
+            for y in json.loads(gzip.open(p).read()).get('Table2',[]):
+                z=re.findall(r'\d\d/\d\d/\d{4}',y['BCRD'] or '');z=pd.to_datetime(z[0],format='%d/%m/%Y') if z else pd.to_datetime(y['Ex_date'],errors='coerce')
+                if z==z and z is not None and near(z):print('   BSEco',y['purpose'],y['Details'],y['BCRD'],y['Ex_date'])
+    for a in A:
+        if a[1] in tk and near(pd.Timestamp(a[0]),90):print('   HELD',a[:5])

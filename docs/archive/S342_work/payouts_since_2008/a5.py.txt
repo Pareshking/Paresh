@@ -1,0 +1,46 @@
+import pandas as pd,numpy as np,json,re,sys,glob
+S='/tmp/claude-0/s/193589310734/scratchpad/';O=S+'s342/since2008/'
+L=pd.read_parquet(S+'go/long_new/nse_long_close.parquet').astype(float);R=pd.read_pickle(S+'audit_live/rawp.pkl').astype(float)[L.columns]
+Pb=pd.read_parquet(S+'new_rel/nse_long_close.parquet').astype(float)
+for x in (L,R,Pb): x.index=pd.DatetimeIndex(x.index).astype('datetime64[ns]')
+m=pd.read_pickle(O+'sym2col.pkl');src=pd.read_pickle(S+'audit_live/src.pkl')
+st=[]
+for c in L:
+    d=pd.concat([L[c],R[c],Pb[c]],axis=1,keys=list('lrp')).dropna(); k=d.l/d.r; f=k.shift()/k; kp=d.p/d.r; fp=kp.shift()/kp
+    t=(f-1).abs()>np.maximum(.002,1.2*.005/d.r+.0005)
+    for i in np.flatnonzero(t.fillna(False).values): st.append((c,d.index[i-1],d.index[i],d.r.iloc[i-1],d.r.iloc[i],f.iloc[i],fp.iloc[i]))
+T=pd.DataFrame(st,columns='c pd d prev close f fp'.split()); print('steps',len(T))
+D=pd.read_pickle(O+'nse_all.pkl');D=D[D.symbol.isin(m)&D.ex.notna()]
+ACT=re.compile(r'SPL|SUB-?DIV|BONUS|BON |CONSOL|CNSL|RIGHT|\bRH|\bRG|RGT|DEMERG|SCH|SPIN|ARRANG|CAPITAL|REDUC|DVR|HIVE|AMALG|MERGER|FV|FACE')
+N={}
+for r in D.itertuples():
+    for c in m[r.symbol]: N.setdefault(c,[]).append((r.ex,r.text,'NSE'))
+B=pd.read_pickle(S+'bse/ca.pkl');mp=pd.read_pickle(S+'audit_live/bsemap.pkl');mp.update(CONSOFINVT=[500226],MVL=[532991],NEUEON=[532887],RASOYPR=[531522],VIVIDHA=[506146]);pd.to_pickle(mp,O+'bsemap2.pkl')
+c2={}
+for c,v in mp.items():
+    for x in v:c2.setdefault(int(x),[]).append(c)
+for r in B[B.scrip_code.astype(int).isin(c2)].itertuples():
+    for c in c2[int(r.scrip_code)]: N.setdefault(c,[]).append((r.d,r.Purpose,'BSE'))
+n=json.load(open('/home/user/Paresh/data/nse_prices/notes.json'))
+for x in n['corrections']:
+    for c in m.get(x['symbol'],{x['symbol']}): N.setdefault(c,[]).append((pd.Timestamp(x['before']),f"NOTE {x['factor']} {x['evidence'][:110]}",'note'))
+for fn in glob.glob('/home/user/Paresh/data/**/known_demergers.csv',recursive=True):
+    k=pd.read_csv(fn);print(fn,k.columns.tolist())
+    dc=[x for x in k if 'date' in x][0]
+    for r in k.to_dict('records'):
+        for c in m.get(r['symbol'],{r['symbol']}): N.setdefault(c,[]).append((pd.Timestamp(r[dc]),'KNOWN DEMERGER','kd'))
+G=pd.read_pickle(O+'G.pkl').set_index(['c','sd'])
+out=[]
+for r in T.itertuples():
+    near=[x for x in N.get(r.c,[]) if r.pd<x[0]<=r.d]
+    a=[x for x in near if ACT.search(x[1].upper()) or x[2] in('note','kd')]; dv=[x for x in near if x not in a]
+    wide=[x for x in N.get(r.c,[]) if abs((x[0]-r.d).days)<=45 and (ACT.search(x[1].upper()) or x[2] in('note','kd'))] if not a else []
+    y=G.y.get((r.c,r.d),0)
+    out.append('action' if a else 'payout' if y>=.0999 else 'near' if wide else 'none')
+    T.at[r.Index,'why']=' ; '.join(f'{x[0].date()} {x[2]} {x[1][:75]}' for x in (a or (dv if y>.0999 else wide or dv)))[:330]
+T['cls']=out; T.to_pickle(O+'T.pkl')
+# split for sources
+T['srcs']=[ '' if not isinstance(w,str) else '+'.join(sorted({s for s in('NSE','BSE','note','kd') if f' {s} ' in w})) for w in T.why]
+print(T.cls.value_counts(),T.groupby('cls').srcs.value_counts().to_string())
+pd.set_option('display.width',300)
+for r in T[T.cls.isin(['none','near'])].itertuples(): print(r.c,r.pd.date(),r.d.date(),r.prev,r.close,'f%.4f pub%.4f mv%.3f'%(r.f,r.fp,r.close/r.prev),r.cls,r.why)

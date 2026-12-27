@@ -1,0 +1,20 @@
+import pandas as pd,numpy as np,csv,json
+S='/tmp/claude-0/s/193589310734/scratchpad/'
+O=pd.read_pickle(S+'s342/falls.pkl');u=O[(~O.explained)&(O.gap<=7)].copy();u['x']=u.open-u.mkt
+E=pd.read_parquet(S+'early_vls/nse_long_1997_2009.parquet',columns=['company','date','close','adj_close','value','bse_value','open','low'])
+L=pd.read_parquet(S+'go/long_new/nse_long_close.parquet');L.index=pd.DatetimeIndex(L.index)
+V=pd.read_parquet(S+'new_rel/nse_long_value.parquet') if __import__('os').path.exists(S+'new_rel/nse_long_value.parquet') else pd.read_parquet(S+'reh/nse_long_value.parquet')
+V.index=pd.DatetimeIndex(V.index)
+G={c:g.sort_values('date').set_index('date') for c,g in E[E.company.isin(u[u.part=='1997-2007'].co)].groupby('company')}
+rows=[]
+for r in u.itertuples():
+    if r.part=='1997-2007':
+        g=G[r.co];s=g.adj_close;v=(g.value.fillna(0)+g.bse_value.fillna(0))/1e7
+    else: s=L[r.co].dropna();v=V[r.co] if r.co in V else pd.Series(dtype=float)
+    b=s[:r.date-pd.Timedelta(days=1)].tail(10);a=s[r.date:].head(10);vb=v[:r.date-pd.Timedelta(days=1)].tail(20)
+    rows.append((a.median()/b.median()-1 if len(a)>3 and len(b)>3 else np.nan,vb.median() if len(vb) else np.nan,(b.iloc[-1]/b.iloc[-2]-1) if len(b)>1 else np.nan,b.pct_change().abs().median()))
+u[['last','cr','before','noise']]=rows
+f1=u[u['last']<=-.06];f2=f1[(f1.prev>=5)&(f1.cr>=.01)];f3=f2[f2.x<=-2.5*f2.noise-.05]
+print('raw',len(u),'stays down',len(f1),'and Rs5+, Rs 1 lakh a day',len(f2),'and beyond its own noise',len(f3));
+print(pd.DataFrame({'raw':u.groupby('y').size(),'stay':f1.groupby('y').size(),'traded':f2.groupby('y').size(),'left':f3.groupby('y').size()}).fillna(0).astype(int).T.to_string());u.to_pickle(S+'s342/falls2.pkl')
+f3.to_pickle(S+'s342/falls_left.pkl');print(f3[f3.y.between(2002,2007)][['co','date','prev','open','close','mkt','last','cr']].round(3).to_string())

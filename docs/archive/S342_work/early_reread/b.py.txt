@@ -1,0 +1,33 @@
+import pandas as pd,re,numpy as np
+D='/tmp/claude-0/s/193589310734/scratchpad/s342/reverse/'
+p=pd.read_pickle(D+'p.pkl'); d=pd.read_pickle(D+'d.pkl'); p['date']=pd.to_datetime(p['date'])
+C=p.sort_values('value').drop_duplicates(['date','company'],keep='last')
+c=C.pivot(index='date',columns='company',values='close'); o=C.pivot(index='date',columns='company',values='open')
+f=C.pivot(index='date',columns='company',values='factor')
+r=c.ffill(limit=5).pct_change(fill_method=None); mk=r.median(axis=1)
+key={}
+for s,g in p.groupby('symbol'): key[s]=g[['date','company']]
+R=[]
+for i,x in d.iterrows():
+    t=pd.Timestamp(x.date); amt=re.findall(r'R[se]\.? ?([\d.]+)',x.action); amt=[float(a.rstrip('.')) for a in amt]
+    g=key.get(x.ticker); co=None
+    if g is not None: co=g.iloc[(g.date-t).abs().argmin()].company
+    elif x.ticker in c: co=x.ticker
+    if co is None: R.append(dict(date=x.date,ticker=x.ticker,flag='no price'));continue
+    s=c[co].dropna(); b=s[s.index<t]; a=s[s.index>=t]
+    if b.empty or a.empty: R.append(dict(date=x.date,ticker=x.ticker,flag='no before/after'));continue
+    B=b.iloc[-1]; fd=a.index[0]; A=a.iloc[0]; O=o.at[fd,co]
+    e=x.factor-1; ret=A/B-1-mk.get(fd,0); op=O/B-1
+    w=s.pct_change().loc[(s.index>=t-pd.Timedelta(days=45))&(s.index<=t+pd.Timedelta(days=45))]
+    w=w-mk.reindex(w.index); sd=(s.pct_change()-mk.reindex(s.index)).loc[t-pd.Timedelta(days=200):t-pd.Timedelta(days=1)].std()
+    wd=w.idxmin()
+    fac=f[co].dropna(); fs=(fac[fac.index<fd].iloc[-1]/fac[fac.index>=fd].iloc[0]) if len(fac[fac.index<fd]) else np.nan
+    R.append(dict(date=x.date,ticker=x.ticker,factor=x.factor,amt=amt,before=B,bdate=b.index[-1].date(),aft=A,adate=fd.date(),per=100*sum(amt)/B if amt else np.nan,fcalc=B/(B+sum(amt)) if amt else np.nan,exp=100*e,ret=100*ret,open=100*op,sd=100*sd if sd==sd else np.nan,worst=wd.date(),worstret=100*w.min(),step=fs,action=x.action,source=x.source))
+q=pd.DataFrame(R); q['score']=q.ret/q.exp; q.to_csv(D+'check.csv',index=False)
+print(len(q),q.flag.value_counts(dropna=False).to_dict() if 'flag' in q else '')
+s=q[~q.action.fillna('').str.contains('bonus|split|rights')]
+print('simple',len(s)); m=s[(s.fcalc-s.factor).abs()>.004]; print('factor not C/(C+D):',len(m)); print(m[['date','ticker','factor','fcalc','before','amt','action']].to_string())
+print('step in file differs:',((s.step-s.factor).abs()>.006).sum()); print(s[(s.step-s.factor).abs()>.006][['date','ticker','factor','step','adate']].to_string())
+print('under 10%:',s[s.per<9.995][['date','ticker','per','before','amt']].to_string())
+print('share of fall seen: median',s.score.median(), 'by q',s.score.quantile([.1,.25,.5,.75,.9]).round(2).tolist())
+z=s[(s.ret>s.exp*.35)]; print('fall under 35% of what is expected:',len(z)); print(z[['date','ticker','factor','ret','open','sd','worst','worstret','source']].assign(source=z.source.str[:70]).round(1).to_string())

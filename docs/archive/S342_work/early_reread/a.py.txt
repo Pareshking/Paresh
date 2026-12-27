@@ -1,0 +1,8 @@
+import pandas as pd,re,numpy as np
+S='/tmp/claude-0/s/193589310734/scratchpad/'
+a=pd.read_csv('/home/user/Paresh/nse_index_rebuild/pre2010/actions.csv')
+d=a[a.action.str.contains('divid|payout|debenture|preference',case=False)&(a.factor<1)].copy()
+print('payout rows',len(d)); 
+p=pd.read_parquet(S+'early_vls/nse_long_1997_2009.parquet'); print(p.columns.tolist(),len(p)); print(p.head(2))
+p.to_pickle(S+'s342/reverse/p.pkl'); d.to_pickle(S+'s342/reverse/d.pkl')
+print(d.source.str.slice(0,60).value_counts().head(25)); print(d.sample(12,random_state=1)[['date','ticker','factor','action']].to_string())

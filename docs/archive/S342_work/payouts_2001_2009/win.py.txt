@@ -1,0 +1,12 @@
+from lib import *
+P=pd.read_parquet(S+'early_vls/nse_long_1997_2009.parquet',columns=['company','symbol','date','close','high','open','volume','exchange','factor'])
+def win(k,d,a=8,b=12,vol=False):
+    d=pd.Timestamp(d);v=P[P.company==k].sort_values('date').reset_index(drop=True);i=int(v.date.searchsorted(d));w=v.iloc[max(0,i-a):i+b]
+    return ' '.join(f'{"*" if j==i else ""}{str(x)[5:10]}:{c:g}{"b" if e=="BSE" else ""}{f"/{int(q)}" if vol else ""}' for j,x,c,e,q in zip(w.index,w.date,w.close,w.exchange,w.volume))
+if __name__=='__main__':
+    O=pd.read_pickle(G+'etrows2.pkl');g=O[(O.y>=.095)&(O.step<.02)].sort_values('ex')
+    B=pd.read_pickle(S+'bse/ca.pkl')
+    for r in g.itertuples():
+        b=B[B.scrip_code.astype(str).isin(m.get(r.co,[]))&((B.d-r.ex).abs().dt.days<20)&B.Purpose.str.contains('ivid')]
+        ac=[a for a in acts() if a[1] in T.get(r.co,()) and abs((pd.Timestamp(a[0])-r.ex).days)<200]
+        print(r.co,r.ex.date(),r.type[:3],r.pct,'amt',r.amt,f'{r.y:.3f}',r.fh[:6],'ann',r.ann,'BC',[(x.BCRD_FROM,x.RD_Date) for x in b.itertuples()],[a[:4] for a in ac]);print('    ',win(r.co,r.ex))

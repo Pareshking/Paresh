@@ -1,0 +1,12 @@
+import pandas as pd,numpy as np,time,resource,sys
+sys.path.insert(0,'/home/user/Paresh');S='/tmp/claude-0/s/193589310734/scratchpad/'
+from src.engine import early_history as eh
+E=pd.read_parquet(S+'early_vls/out/nse_early_close.parquet');L=pd.read_parquet(S+'go/long_new/nse_long_close.parquet');E.index=pd.DatetimeIndex(E.index);L.index=pd.DatetimeIndex(L.index)
+b=[c for c in E if c in L];print('early',E.shape,'long',L.shape,'both',len(b),'early only',E.shape[1]-len(b),L.dtypes.iloc[0])
+d=L.index.intersection(E.index);d=d[(d>='2008-01-01')&(d<'2010-01-01')];r=(L.loc[d,b]/E.loc[d,b])
+print('sessions',len(d),'only long',len(L.index[(L.index<'2010')].difference(E.index)),'only early',len(E.index[E.index>='2008-01-01'].difference(L.index)))
+n=r/r.ffill().iloc[-1];bad=(n-1).abs()>.002
+print('cells both',int(r.notna().sum().sum()),'level differs',int(bad.sum().sum()),'companies',int(bad.any().sum()));
+for c in bad.columns[bad.any()]:
+    x=n[c].dropna();s=x[(x/x.shift(1)-1).abs()>.002];print(c,[(str(i.date()),round(float(v),4)) for i,v in s.head(4).items()],len(s))
+only=(E.loc[d,b].notna()&L.loc[d,b].isna());print('cell only early',int(only.sum().sum()),only.any().sum());only=(E.loc[d,b].isna()&L.loc[d,b].notna());print('cell only long',int(only.sum().sum()),only.any().sum())
