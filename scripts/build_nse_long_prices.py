@@ -37,6 +37,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from datetime import date, timedelta
 from pathlib import Path
@@ -90,6 +91,83 @@ def with_renames(keep, renames: dict) -> tuple[list[str], set[str]]:
 
 TEJHQ_ACTIONS = Path(__file__).resolve().parents[1] / "data" / "reference" / "tejhq_actions.csv"
 PRICE_KINDS = ("split", "bonus", "consolidation", "demerger", "bonus_preference")
+
+
+DEMERGERS = Path(__file__).resolve().parents[1] / "data" / "reference" / "known_demergers.csv"
+
+
+def with_known_demergers(actions: pd.DataFrame, path: Path = DEMERGERS) -> tuple[pd.DataFrame, int]:
+    """NSE's actions plus a demerger row for each scheme a source says was one (S331; each row has its source).
+
+    NSE lists many demergers only as a "Scheme Of Arrangement", which a merger can be too, so nse_adjusted
+    prices one only on a fall over 15% (SCHEME_CAP). Wipro 2013 and Reliance Capital 2017 fell 8 to 12% and stayed
+    as losses. The demerger's own fall still prices it.
+    """
+    d = pd.read_csv(path, parse_dates=["ex_date"])
+    rows = d.assign(series="EQ", date=d["ex_date"], purpose="Demerger (known_demergers.csv)", kind="demerger", price_factor=np.nan)[
+        ["date", "series", "symbol", "ex_date", "purpose", "kind", "price_factor"]]
+    return pd.concat([actions, rows], ignore_index=True), int(len(rows))
+
+
+SPLIT_OFF_DAYS = 400          # a new company lists within this many days of the parent's ex-date
+
+
+def missed_demergers(prices: pd.DataFrame, actions: pd.DataFrame, factor_days: pd.DataFrame) -> list[str]:
+    """Demergers NSE's daily file proves that the build did not take out (S331).
+
+    NSE sets a demerged company's first "previous close" to its parent's last close before the
+    ex-date. So a new share whose first previous close is that close of a stock with a scheme or
+    demerger on NSE's list is that stock's demerger, whether or not the parent's price fell:
+    ZEEMEDIA 2017 and WELCORP 2014 did not fall enough for the rule to see one. `prices` is every
+    raw row; `factor_days` our closes over NSE's raw ones (dates x raw tickers), a demerger taken out
+    being a step in it. Each line names the parent, its ex-session and the new share: a
+    correction in notes.json, with its source, is the fix.
+    """
+    p = prices.loc[prices["series"].isin(na.PRICE_SERIES), ["date", "symbol", "close", "prev_close"]].sort_values("date")
+    first = p.drop_duplicates("symbol")
+    first = first[(first["date"] > p["date"].min() + pd.Timedelta(days=15)) & (first["prev_close"] > 0)]
+    by_close = first.groupby(first["prev_close"].round(2))
+    kinds = actions[actions["kind"].isin(["demerger", "scheme"])].copy()
+    kinds["ex"] = pd.to_datetime(kinds["ex_date"], errors="coerce")
+    own = {s: g.drop_duplicates("date", keep="last").set_index("date")["close"] for s, g in p[p["symbol"].isin(kinds["symbol"])].groupby("symbol")}
+    out = []
+    for r in kinds.dropna(subset=["ex"]).drop_duplicates(["symbol", "ex"]).itertuples():
+        s = own.get(r.symbol)
+        if s is None or r.symbol not in factor_days.columns:
+            continue
+        before, after = s[s.index < r.ex], s[s.index >= r.ex]
+        if before.empty or after.empty or round(float(before.iloc[-1]), 2) not in by_close.groups:
+            continue
+        new = by_close.get_group(round(float(before.iloc[-1]), 2))
+        new = new[(new["date"] > r.ex) & (new["date"] <= r.ex + pd.Timedelta(days=SPLIT_OFF_DAYS)) & (new["symbol"] != r.symbol)]
+        f = factor_days[r.symbol].dropna()
+        a, b = f[f.index < r.ex], f[f.index >= r.ex]
+        if len(new) and len(a) and len(b) and abs(float(a.iloc[-1] / b.iloc[0]) - 1) < 0.002:
+            out.append(f"{r.symbol} {after.index[0].date()}: {', '.join(new['symbol'])} listed on {new['date'].iloc[0].date()}")
+    return sorted(set(out))
+
+
+_CONVERTIBLE_RIGHTS = re.compile(r"\d+\s*(?:CCDS?|CCPS|FCDS?|PCDS?|ZCCBS?)\b.*\b(?:FOR|PER)\b|\d+\s*(?:PCCPS|CCPS|ZCCB)")
+_HAS_PRICE = re.compile(r"PRE?M|\bPAR\b(?!T)")
+
+
+def rights_without_a_price(actions: pd.DataFrame, factor_days: pd.DataFrame) -> list[str]:
+    """Rights issues NSE lists without their price, or as convertible debentures, that the build did not take out (S331).
+
+    INDHOTEL's "9 Ccds For Every 40 Equity Shares" (18 Jul 2014, x0.917) stayed a fall in the published file. Each line is for a
+    correction in notes.json with its source; one priced above the market, or in debentures only, needs none.
+    """
+    text = actions["purpose"].fillna("").str.upper()
+    a = actions[((actions["kind"] == "rights") & ~text.str.contains(_HAS_PRICE)) | text.str.contains(_CONVERTIBLE_RIGHTS)]
+    out = []
+    for symbol, day, purpose in zip(a["symbol"], pd.to_datetime(a["ex_date"], errors="coerce"), a["purpose"]):
+        if pd.isna(day) or symbol not in factor_days.columns:
+            continue
+        f = factor_days[symbol].dropna()
+        before, after = f[f.index < day].tail(5), f[f.index >= day].head(5)
+        if len(before) and len(after) and abs(float(before.iloc[0] / after.iloc[-1]) - 1) < 0.002:
+            out.append(f"{symbol} {day.date()}: {purpose}")
+    return sorted(set(out))
 
 
 def with_tejhq(actions: pd.DataFrame, path: Path = TEJHQ_ACTIONS,
@@ -261,6 +339,7 @@ def main(argv=None) -> int:
     print(f"full bhavcopy: {full_added:,} stock-days Pd left out added")
     renames = {**auto_renames(set(prices["symbol"].dropna().unique())), **(notes.get("renames") or {})}
     keep, raw = wanted_symbols(notes, renames)
+    every_row = prices
     prices = prices[prices["symbol"].isin(raw)]
     # The daily corporate-action files, through their own pack (owner, 2026-10-07:
     # one request pair per day, one at a time, was ~32 of the build's ~33 minutes).
@@ -272,6 +351,8 @@ def main(argv=None) -> int:
     if len(bc_rows):
         bc_rows.to_parquet(args.out / ACTIONS_PACK_FILE, index=False, compression="zstd")
     actions, from_tejhq = with_tejhq(read_actions(reader, archive, args.since, until, bc_rows=bc_rows))
+    actions, known_demergers = with_known_demergers(actions)
+    print(f"demergers NSE lists only as a scheme: {known_demergers} added from known_demergers.csv")
     actions = actions[actions["symbol"].isin(raw)] if len(actions) else actions
     print(f"keeping {len(keep)} symbols ({len(raw)} raw tickers): "
           f"{len(prices):,} price rows, {len(actions):,} actions")
@@ -292,6 +373,19 @@ def main(argv=None) -> int:
     args.out.mkdir(parents=True, exist_ok=True)
     log["cells"].to_csv(args.out / FILL_CELLS_FILE, index=False)
     log["gaps"].to_csv(args.out / FILL_GAPS_FILE, index=False)
+    last = report["renames_landed"]
+    raw_close = na.wide(prices)["close"]
+    raw_close.index = pd.DatetimeIndex(raw_close.index)
+    ours = {s: npx.landed_in(last, s) for s in raw_close.columns}
+    factor_days = pd.DataFrame({s: close[c].reindex(raw_close.index) / raw_close[s] for s, c in ours.items() if c in close.columns})
+    # NSE's list names a company by its later ticker (RELMEDIA) while the prices of the day are under the old one (ADLABSFILM)
+    then = npx.on_trading_symbol(actions, raw_close, renames)
+    report["demergers_not_taken_out"] = missed_demergers(every_row, then, factor_days)
+    report["rights_without_a_price"] = rights_without_a_price(then, factor_days)
+    for line in report["rights_without_a_price"]:
+        print(f"rights issue with no price: {line}")
+    for line in report["demergers_not_taken_out"]:
+        print(f"::warning::a demerger the price file has not taken out: {line} (add a sourced correction to notes.json)")
     print("BSE fill:", json.dumps(report["bse_fill"]))
     close.to_parquet(args.out / CLOSE_FILE, compression="zstd")
     value.to_parquet(args.out / VALUE_FILE, compression="zstd")
