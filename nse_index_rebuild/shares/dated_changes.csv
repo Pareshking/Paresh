@@ -452,6 +452,8 @@ LUMAXIND,2007-05-08,9347732,2007-05-07,bse_announcement,BSE announcement of 2007
 LUMAXIND,2008-03-31,9347732,2007-03-31,drop,,the change is dated above
 MAARSOFTW,2003-12-17,66160200,2003-12-03,bse_announcement,"BSE notice 20040213-13, scrip 531528","+ 50,000,000 (depositary receipts); offering circular of 4 December 2003, allotted by 17 December 2003 (BSE notice 20031217-7)"
 MAARSOFTW,2004-03-31,66160200,2003-03-31,drop,,the change is dated above
+MAARSOFTW,2007-08-10,139960200,2007-08-09,bse_announcement,"BSE notice 20071023-11, scrip 531528","+ 73,800,000 (depositary receipts)"
+MAARSOFTW,2008-03-31,147680200,2007-08-10,yearly_table,"yearly table, held before","+ 7,720,000 since August 2007"
 MADURACOAT,2001-10-31,58857462,2001-09-30,offer_document,https://www.sebi.gov.in/filings/takeovers/sep-2002/madura-coats-limited_13201.html,"- 13,326,541 bought back in October 2001 (month end taken)"
 MADURACOAT,2001-12-31,58857462,2000-03-31,drop,,the change is dated above
 MAHLIFE,2006-10-11,37024318,2006-10-10,bse_announcement,"BSE announcement of 2006-10-11, scrip 532313","31,024,318 + 6,000,000"
@@ -530,7 +532,8 @@ NCC,2006-01-05,103234360,2006-01-04,bse_announcement,"BSE announcement of 2006-0
 NIIT,1995-06-30,25767386,1995-06-30,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2000/NIIT_LTD-500304-MARCH-2000.PDF,capital build-up: this count from the bonus of June 1995 to the bonus of March 1999
 NIIT,1999-09-30,38649279,1999-09-29,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2000/ and 2004/NIIT_LTD-500304-MARCH-2004.PDF,
 NIIT,2004-07-16,19324639,2004-07-15,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2005/NIIT_LTD-500304-MARCH-2005.PDF,half the capital reduced and consolidated; NIIT did not trade in NSE around the day
-NILKAMAL,2008-03-31,12782344,2007-10-28,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2008/NILKAMAL_LTD-523385-MARCH-2008.PDF,"+ 4,207,644 for two companies merged on 29 October 2007"
+NILKAMAL,2007-10-31,12782344,2007-10-30,bse_announcement,"BSE notice 20071220-15, scrip 523385","+ 4,207,644 to the holders of two merged companies"
+NILKAMAL,2008-03-31,12782344,2007-03-31,drop,,the change is dated above
 NIPPONDENS,2000-01-28,27879644,2000-01-27,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2000/DENSO_INDIA_LTD-520022-MARCH-2000.PDF,"+ 9,750,000 (preferential), dividend from 28 January 2000"
 NIPPONDENS,2000-03-31,27879644,1999-03-31,drop,,the change is dated above
 NIRMA,2000-06-19,79401376,2000-06-18,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2001/NIRMA_LTD-500308-MARCH-2001.PDF,"+ 45,499,184 (merger of the group companies); 18,692 shares (0.02%) not explained"
@@ -567,7 +570,8 @@ PATELENG,2006-05-19,59659090,2006-05-18,bse_announcement,BSE announcement of 200
 PATELENG,2007-03-31,59659090,2006-03-31,drop,,the change is dated above
 PCBL,2001-03-31,14060446,2000-03-31,drop,,"leaves out the bonus shares; the reports of 2000 to 2002 give 17,753,196 throughout"
 PCBL,2006-10-17,21253196,2006-10-16,bse_announcement,"BSE notice 20070124-17, scrip 506590","+ 3,500,000 (preferential); day taken from the one-year lock-in to 16 October 2007"
-PCBL,2007-03-31,25253196,2006-10-17,annual_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2007/PHILLIPS_CARBON_BLACK_LTD-506590-MARCH-2007.PDF,"+ 4,000,000 (warrants converted), day not found; the 17,213,779 held was wrong"
+PCBL,2007-03-13,25253196,2006-10-17,bse_announcement,"BSE notice 20070313-15, scrip 506590","+ 4,000,000, day not found; the 17,213,779 held at 31 March 2007 was wrong"
+PCBL,2007-03-31,17213779,2006-03-31,drop,,the change is dated above
 PEL,2004-12-27,190016005,2004-12-27,split_or_bonus,pre2010/actions.csv,
 PEL,2005-01-02,38003201,2004-12-27,drop,,the change is dated above
 PEL,2005-07-15,190016005,2005-01-02,drop,,the change is dated above
@@ -602,9 +606,21 @@ PSL,2005-11-15,31077400,2005-11-14,bse_announcement,"BSE notice 20060103-33, scr
 PSL,2006-01-25,31952400,2006-01-24,bse_announcement,"BSE notice 20060313-22, scrip 526801","+ 875,000 (preferential); day taken from the one-year lock-in to 24 January 2007"
 PSL,2006-01-27,32101142,2006-01-26,bse_announcement,"BSE notice 20060323-11, scrip 526801","+ 148,742 (bonds converted)"
 PSL,2006-03-31,32101142,2005-03-31,drop,,the change is dated above
-PSL,2008-03-31,42710911,2007-09-20,annual_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2008/PSL_LTD-526801-MARCH-2008.PDF,"+ 8,512,769 (mostly bonds converted); holdings announced in September 2007 are still worked out on 34.2 to 34.3 million"
+PSL,2007-03-09,34198142,2007-03-08,bse_announcement,"BSE notice 20070326-17, scrip 526801","+ 2,097,000 (institutional placement)"
+PSL,2007-03-31,34198142,2006-03-31,drop,,the change is dated above
+PSL,2007-06-11,34314119,2007-06-10,bse_announcement,"BSE notice 20070629-18, scrip 526801","+ 115,977 (bonds converted)"
+PSL,2007-07-16,36517697,2007-07-15,bse_announcement,"BSE notice 20070806-28, scrip 526801","+ 2,203,578 (bonds converted)"
+PSL,2007-07-23,39579512,2007-07-22,bse_announcement,"BSE notice 20070810-19, scrip 526801","+ 3,061,815 (bonds converted)"
+PSL,2007-07-31,39695489,2007-07-30,bse_announcement,"BSE notice 20070822-13, scrip 526801","+ 115,977 (bonds converted)"
+PSL,2007-08-27,40275378,2007-08-26,bse_announcement,"BSE notice 20070910-6, scrip 526801","+ 579,889 (bonds converted)"
+PSL,2007-09-10,40507332,2007-09-09,bse_announcement,"BSE notice 20070926-13, scrip 526801","+ 231,954 (bonds converted)"
+PSL,2007-09-28,42247000,2007-09-27,bse_announcement,"BSE notice 20071011-25, scrip 526801","+ 1,739,668 (bonds converted)"
+PSL,2007-12-14,42710911,2007-12-13,bse_announcement,"BSE notice 20071231-13, scrip 526801","+ 463,911 (bonds converted)"
+PSL,2008-03-31,42710911,2007-03-31,drop,,the change is dated above
 PSL,2009-08-27,53460911,2009-08-26,bse_announcement,"BSE announcement of 2009-08-27, scrip 526801","42,710,911 + 10,750,000"
 PSL,2010-01-05,53460911,2009-03-31,drop,,the change is dated above
+PTC,2008-01-15,227419000,2008-01-14,bse_announcement,"BSE notice 20080122-5, scrip 532524","+ 77,419,000 (institutional placement)"
+PTC,2008-03-31,227419000,2007-03-31,drop,,the change is dated above
 PTC,2009-05-27,294084600,2009-05-26,bse_announcement,"BSE announcement of 2009-05-28, scrip 532524","+ 66,665,600 (institutional placement)"
 PTC,2010-01-05,294547401,2009-05-27,nse_index_file,NSE index file held before,"+ 462,801 (employee shares) since the placement"
 PUNANDLAMP,1999-12-31,9172673,1998-12-31,annual_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/1999/PUNJAB_ANAND_LAMP_INDS_LTD-504278-MARCH-1999.PDF,"+ 1,688,673 (preferential to Philips) during 1999, day not found; 7,484,000 at 31 December 1998"
@@ -669,6 +685,11 @@ SHOPERSTOP,2006-01-21,34382930,2006-01-20,dated_report,https://www.bseindia.com/
 SHOPERSTOP,2006-03-31,34382930,2005-03-31,drop,,the change is dated above
 SHRENUJ,2002-03-08,10906150,2002-03-07,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2002/SHRENUJ_&_CO_LTD-523236-MARCH-2002.PDF,"day (give or take one) worked out from the weighted average, not printed in the report: 24 days of 2,500,000 shares, partly paid until then"
 SHRENUJ,2002-03-31,10906150,2001-03-31,drop,,the change is dated above
+SHRENUJ,2007-03-29,62630550,2007-03-28,bse_announcement,"BSE notice 20070518-25, scrip 523236","+ 8,099,800 to the holders of Shrenuj Diamonds and Lavanya Jewels"
+SHRENUJ,2007-03-31,62630550,2006-03-31,drop,,the change is dated above
+SHRENUJ,2008-01-08,64415102,2008-01-07,bse_announcement,"BSE notice 20080117-21, scrip 523236","+ 1,784,552 (bonds converted)"
+SHRENUJ,2008-02-07,69322620,2008-02-06,bse_announcement,"BSE notice 20080214-20, scrip 523236","+ 4,907,518 (bonds converted)"
+SHRENUJ,2008-03-31,69322620,2007-03-31,drop,,the change is dated above
 SHRIRAMFIN,2005-02-16,55378549,2005-02-15,bse_announcement,"BSE announcement of 2005-02-16, scrip 511218","41,899,549 + 13,479,000; a further 10,050,000 by 31 March 2005 is undated"
 SHRIRAMFIN,2005-12-23,126061899,2005-12-22,bse_announcement,"BSE announcement of 2005-12-23, scrip 511218","65,428,549 + 60,633,350"
 SHRIRAMFIN,2006-02-02,150540580,2006-02-01,bse_announcement,"BSE announcement of 2006-02-02, scrip 511218","126,061,899 + 24,478,681"
@@ -713,7 +734,7 @@ SPSL,2008-03-31,118282917,2007-09-06,drop,,the change is dated above
 SPSL,2009-03-31,82798042,2008-03-31,drop,,the change is dated above
 SPSL,2009-05-16,82798042,2009-05-15,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2009/AJMERA_REALTY_&_INFRA_INDIA_LTD-513349-MARCH-2009.PDF,"3 new shares for 10, record date 16 May 2009"
 SQRDSFWARE,1999-12-31,30250000,1999-11-30,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2000/DSQ_SOFTWARE_LTD-523864-MARCH-2000.PDF,"+ 10,000,000 (preferential), issued in December 1999, day not given; the 3,000,000 of 20 May 2000 were partly paid"
-SQRDSFWARE,2000-03-31,33250000,1999-03-31,drop,,"counts 3,000,000 partly paid shares that were allotted only on 20 May 2000"
+SQRDSFWARE,2000-03-31,33250000,1999-03-31,drop,,"counts 3,000,000 shares allotted only on 20 May 2000, partly paid, never listed and forfeited on 29 March 2001 (SEBI order of 2004, https://www.sebi.gov.in/sebi_data/docfiles/11808_t.html)"
 SREINFRA,2005-04-19,87888906,2005-04-18,bse_announcement,"BSE announcement of 2005-04-19, scrip 523756","53,294,906 + 34,594,000"
 SREINFRA,2005-11-22,108938962,2005-11-21,bse_announcement,"BSE announcement of 2005-11-25, scrip 523756","+ 21,050,056"
 SREINFRA,2006-03-31,108942518,2005-03-31,drop,,the change is dated above
@@ -744,6 +765,18 @@ STERLINBIO,2005-10-04,209043899,2005-10-03,bse_announcement,"BSE notice 20051221
 STERLINBIO,2005-10-06,210754049,2005-10-05,bse_announcement,"BSE notice 20051221-15, scrip 512299","+ 1,710,150 (bonds converted)"
 STERLINBIO,2005-10-20,221248838,2005-10-19,bse_announcement,"BSE notice 20051221-15, scrip 512299","+ 10,494,789 (bonds converted)"
 STERLINBIO,2005-12-31,221248838,2005-03-18,drop,,the change is dated above
+STERLINBIO,2006-10-12,222347949,2006-10-11,bse_announcement,"BSE notice 20070102-21, scrip 512299","+ 1,099,111 (bonds converted)"
+STERLINBIO,2006-12-31,222347949,2005-12-31,drop,,the change is dated above
+STERLINBIO,2007-01-03,223581296,2007-01-02,bse_announcement,"BSE notice 20070219-23, scrip 512299","+ 1,233,347 (bonds converted)"
+STERLINBIO,2007-01-20,224728597,2007-01-19,bse_announcement,"BSE notice 20070305-30, scrip 512299","+ 1,147,301 (bonds converted)"
+STERLINBIO,2007-02-05,225445660,2007-02-04,bse_announcement,"BSE notice 20070403-10, scrip 512299","+ 717,063 (bonds converted)"
+STERLINBIO,2007-02-27,225904580,2007-02-26,bse_announcement,"BSE notice 20070423-22, scrip 512299","+ 458,920 (bonds converted)"
+STERLINBIO,2007-07-12,226627379,2007-07-11,bse_announcement,"BSE notice 20070827-18, scrip 512299","+ 722,799 (bonds converted)"
+STERLINBIO,2007-08-08,228901900,2007-08-07,bse_announcement,"BSE notice 20070911-9, scrip 512299","+ 2,274,521 (bonds converted)"
+STERLINBIO,2007-12-31,229475548,2007-08-08,annual_report,"annual report 2007, held before","+ 573,648 since August 2007"
+STERLINBIO,2008-04-15,229618960,2008-04-14,bse_announcement,"BSE notice 20080520-14, scrip 512299","+ 143,412 (bonds converted)"
+STERLINBIO,2008-05-24,232630624,2008-05-23,bse_announcement,"BSE notice 20080616-7, scrip 512299","+ 3,011,664 (bonds converted)"
+STERLINBIO,2008-12-31,243797581,2008-05-24,yearly_table,"yearly table, held before",the rest of the change of 2008
 SUBROS,2004-09-23,11997720,2004-09-23,split_or_bonus,pre2010/actions.csv,
 SUBROS,2005-07-13,11996160,2005-07-13,drop,,the change is dated above
 SUDARCOLOR,2006-05-02,26660745,2006-05-01,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2006/ (scrip 506390),
@@ -789,6 +822,7 @@ TCS,2005-03-31,480114809,2004-03-31,drop,,the change is dated above
 TFCILTD,2008-02-25,80716748,2008-02-24,bse_announcement,BSE announcement of 2008-02-25,the shares issued are the difference (+0.00000); 67419100 to 80716748
 TFCILTD,2008-03-31,80716748,2007-03-31,drop,,the change is dated above
 TGVSL,2002-03-31,37944749,2001-03-31,annual_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2002/TGV_SRAAC_LTD-507753-MARCH-2002.PDF,"+ 1,930,000 (IDBI) on 36,014,749; the 28,502,849 held left out 9,441,900 shares. Like the years around it, the count includes 180,086 forfeited shares"
+TMPV,2001-03-31,255856343,2000-03-31,annual_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2001/TATA_MOTORS_LTD-500570-MARCH-2001.PDF,"subscribed shares, the same a year before; 255,920,932 held until here is close to the shares issued. + 63,926,052 converted in 2002 = 319,782,395"
 TMPV,2002-03-31,319782395,2002-03-30,dated_report,"Tata Engineering annual report, March 2002",convertible debentures turned into shares on 31 March 2002
 TRENT,2007-07-19,18903343,2007-07-18,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2007/TRENT_LTD-500251-MARCH-2007.PDF,"15,760,737 + 3,142,606"
 TRIDENT,2009-01-05,222194675,2009-01-04,bse_announcement,BSE announcement of 2009-01-05,states the new count; 194194675 to 222194675
@@ -847,8 +881,11 @@ USHAMART,2002-10-17,37024593,2002-10-16,bse_announcement,"BSE announcement of 20
 USHAMART,2003-03-31,37024593,2002-03-31,drop,,the change is dated above
 USHAMART,2005-10-21,44248356,2005-10-20,bse_announcement,"BSE notice 20051223-14, scrip 517146","+ 7,223,763 (depositary receipts)"
 USHAMART,2006-03-31,44248356,2005-03-31,drop,,the change is dated above
+USHAMART,2007-07-04,50048356,2007-03-31,bse_announcement,"BSE notice 20070704-16, scrip 517146 and 20070731-22","+ 2,175,000, the rest of 5,800,000 promoter warrants converted (3,625,000 by 31 March 2007)"
+USHAMART,2007-08-29,250241780,2007-08-29,split_or_bonus,"BSE notice 20070731-22, scrip 517146","Rs 5 to Re 1 on 50,048,356, the count of 31 March 2008; the 239,366,780 held was worked out on the count of March 2007"
+USHAMART,2008-03-31,250241780,2007-08-29,drop,,the change is dated above
 UTTAMSTL,2002-03-31,67037373,2001-11-09,annual_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2002/UTTAM_GALVA_STEELS_LTD-513216-MARCH-2002.PDF,"+ 13,803,357 (preferential), day not found; put to the meeting of 10 November 2001"
-UTTAMSTL,2007-03-29,105290597,2007-03-26,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2007/UTTAM_GALVA_STEELS_LTD-513216-MARCH-2007.PDF,"day (give or take one) worked out from the weighted average, not printed in the report: 3 days of the 21,857,924 new shares"
+UTTAMSTL,2007-03-29,105290597,2007-03-28,bse_announcement,"BSE notice 20071227-16, scrip 513216","+ 21,857,924 (depositary receipts), allotted 29 March 2007"
 UTTAMSTL,2007-03-31,105290597,2006-03-31,drop,,the change is dated above
 VALUEIND,2008-03-17,39313359,2008-03-16,bse_announcement,BSE announcement of 2008-03-17,the shares issued are the difference (+0.00000); 33175000 to 39313359
 VALUEIND,2008-03-31,39313359,2007-03-31,drop,,the change is dated above
@@ -856,7 +893,7 @@ VHL,2005-03-31,3191536,2004-03-31,drop,,the scheme took effect after the year en
 VHL,2005-05-14,3191536,2005-05-13,offer_document,https://www.sebi.gov.in/takeover/vardhmanlof.pdf,"- 12,763,064 under the scheme sanctioned 4 March 2005"
 VIJAYABANK,2003-11-07,433517800,2003-11-06,bse_announcement,"BSE notice 20031114-4, scrip 532401","+ 100,000,000 (public issue)"
 VIJAYABANK,2004-03-31,433517800,2003-03-31,drop,,the change is dated above
-VIPIND,2007-03-06,24861813,2007-01-31,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2007/VIP_INDS_LTD-507880-MARCH-2007.PDF,"- 7,493,187 (cross-held shares cancelled, scheme effective 1 February 2007) + 16,800,000 to the holders of Blow Plast"
+VIPIND,2007-03-06,24861813,2007-01-31,bse_announcement,"BSE notice 20070326-27, scrip 507880","- 7,493,187 (cross-held shares cancelled, scheme effective 1 February 2007) + 16,800,000 to the holders of Blow Plast"
 VIPIND,2007-03-23,25461813,2007-03-22,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2007/VIP_INDS_LTD-507880-MARCH-2007.PDF,"+ 600,000"
 VIPIND,2007-03-31,25461813,2006-03-31,drop,,the change is dated above
 VIRALFILA,1998-03-31,8312500,1998-03-31,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/1999/VIRAL_FILAMENTS_LTD-500442-MARCH-1999.PDF,"balance sheet of 31 March 1999, column 31/03/98: 83,12,500"
@@ -904,7 +941,7 @@ WELLWININD,2002-10-09,14761900,2002-10-08,dated_report,https://www.bseindia.com/
 WELLWININD,2003-03-31,28388660,2002-03-31,drop,,the change is dated above
 WELLWININD,2003-08-13,25388660,2003-08-12,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2003/WELLWIN_INDUSTRY_LTD-531369-MARCH-2003.PDF,"+ 10,626,760"
 WELLWININD,2003-08-29,28388660,2003-08-28,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2003/WELLWIN_INDUSTRY_LTD-531369-MARCH-2003.PDF,"+ 3,000,000"
-WELSPUNLIV,2004-05-14,56479207,2004-05-13,bse_announcement,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2005/WELSPUN_INDIA_LTD-514162-MARCH-2005.PDF,"+ 10,456,904 (7,857,974 to the lenders and 2,598,930; numbers to 56,479,207 in BSE notice 20050607-27)"
+WELSPUNLIV,2004-05-14,56479207,2004-05-13,bse_announcement,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2005/WELSPUN_INDIA_LTD-514162-MARCH-2005.PDF,"+ 10,456,904 (7,857,974 to the lenders and 2,598,930; numbers to 56,479,207 in BSE notice 20050607-27; the same in the capital history of the 2021 buyback offer)"
 WELSPUNLIV,2005-04-02,68137670,2005-04-01,bse_announcement,"BSE announcement of 2005-04-04, scrip 514162","+ 11,658,463 (2,579,000 warrants and 9,079,463 preferential; numbers to 68,137,670 in BSE notice 20050620-22)"
 WELSPUNLIV,2005-06-28,72092407,2005-06-27,bse_announcement,"BSE notice 20050804-11, scrip 514162","+ 3,954,737 (to the holders of Glofame Cotspin)"
 WELSPUNLIV,2005-06-30,72216411,2005-06-29,bse_announcement,"BSE notice 20051014-18, scrip 514162","+ 124,004 (warrants)"
