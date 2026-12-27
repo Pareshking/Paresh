@@ -157,3 +157,34 @@ This changes the order above: a proposal and a rendering come first, the user's 
 
 **Moves down, nothing dropped:** the lead and months ahead (to the year section), the long settings sentence (inside the rules bar; it was the owner's row 3, so he decides), the word list, the chart's notes. **Words changed:** max drawdown to worst fall; keep to rank 90 to "sold when it drops below 90th place"; bps to %.
 **Before any rendering shows them:** random picks (18.0% in an old run), reshuffled histories, after tax and costs of 1% must be run again on the new prices; old figures are not reused.
+
+### Visit 2 (04:00): how settings are chosen, tuned and added
+**Always in sight, two rows above the heading** (they wrap on a phone, which shows a two-line summary first):
+1. Five settings, tap to change: **Rule set · List · From · Shares · Cost**.
+2. Every group by name, with how many rules it holds: **Buying (n) · Selling (n) · Waiting (n) · Market (n) · Money and costs (n) · Find a rule**. This row answers "none is considered": the options are named on the page, not behind one button.
+
+A tap opens the group **in the page**, under the bar, as a full list: rule, on or off, its number, what our test found. No left panel (it narrows the chart), no pop-up on a desktop.
+
+**Rule sets:** Live rules · Best mix (practice book) · Middle exit (100-day average, sold below 60th place) · Rules until December 2026 (50-day, 40th place). Each says only what differs from the live rules, and its trades a year. Best mix and Middle exit add "chosen after seeing these same years". No returns in the list.
+
+**Worked example, "sell if it falls 15% below cost"**
+1. Tap **Selling**, or type "stop" in **Find a rule**.
+2. Row: "Sell if it falls below what you paid · Off". Under it: "Tested at 15% and 25%: about no difference."
+3. Switch it on: "Sell if it closes [15]% below what you paid." Quick picks 10, 15, 20, 25, or any number. "Checked at each close, sold at the next close; a gap can lose more." At an untested number: "This number was not tested."
+4. Under the bar: "1 change, not run yet · **Run** · Undo".
+5. While it runs: "These are still your last results. Running, about 20 seconds." Old and new figures are never mixed.
+6. After: "Your changed rules made x% a year; the live rules made y%. Luck alone could do that. Change 4 you have tried."
+7. The change stays as a chip, "Stop 15% below cost ✕". The switch turns it off and keeps the number; ✕ removes it. **Back to live rules** undoes all.
+
+**What failed our tests is offered like any other,** with one verdict in words, no colour: "did worse", "about no difference", "helped one period, hurt the other", "not tested". Never "better" alone: "higher, within luck". The verdict says it was tested alone on the live rules with the Nifty 500, so it may not hold for other settings.
+
+| Split | For | Against | Settled |
+|---|---|---|---|
+| Groups named on the page, or one "Add a rule (30)" button | Groups: designer | Button: the other five, though all five feared it "reads as the same refusal" | **Groups named.** Costs one row of height |
+| In the page, or a dialog | Page: designer, investor | Dialog: academic, data scientist, manager | **In the page**; full screen on a phone. The chart moves down while it is open |
+| Returns beside each rule set | Investor | Academic, data scientist, sceptic: he would shop for the best past figure | **No returns.** They appear once a set is run |
+| A switch as well as remove | Five | Sceptic: on or removed is simpler | **Both**, so on and off can be compared without typing again |
+| Item 31, new high then base, left out | Sceptic: 1,080 versions, none passed | The user asked for it | Goes to visit 4; not dropped here |
+
+**Weak points:** ready-made sets were picked after seeing this history; the count of tries is easily ignored; all verdicts are from the old prices and are run again before the rendering shows them.
+**Not checked:** that the page can keep old results on screen while a new run works (Streamlit needs a draft and a separate run state; to be built and timed).
