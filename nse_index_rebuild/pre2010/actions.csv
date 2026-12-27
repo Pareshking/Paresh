@@ -175,6 +175,7 @@ date,ticker,factor,action,source,note
 1999-08-04,GHCL,0.8689,"final dividend Rs 2, ex 1999-08-04",Company's annual report for 1999 on BSE's site (register closed from 1999-09-01); ex-date by NSE's settlement rule,
 1999-08-04,ITIL,0.5,"bonus 1:1, ex 1999-08-09",Arihant action tables,
 1999-08-04,NAGARFERT,0.8947,"final dividend Rs 2, ex 1999-08-04",Company's annual report for 1999 on BSE's site (register closed from 1999-09-01); ex-date by NSE's settlement rule,
+1999-08-11,JINDLSTRIP,1.2821,"demerger of Raigarh and Raipur into Jindal Steel & Power, capital reduced: every five shares became three, with two of Jindal Steel & Power","Annual report 1998-99 on BSE (nalwa_sons_invst_ltd-532256-march-1999.pdf, note 3: capital reduced by 40%); size by NSE: its previous close on the first day back, 1999-08-11, was 50.00 against a last trade of 39.00 on 1999-05-18",
 1999-08-11,HDFC,0.1,split Rs 100 to 10,HDFC's listing page: 6 Aug 1999,
 1999-08-11,PENTSFWARE,0.5,bonus 1:1,"BSE annual report archive, March 2000: one bonus share for every share held on 1 Sep 1999",
 1999-08-11,SATYAMCOMP,0.5,"bonus 1:1, ex 1999-08-17",Arihant action table (Satyam Computer),

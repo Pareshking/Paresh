@@ -1,0 +1,7 @@
+import sys,pandas as pd,shutil,os
+S='/tmp/claude-0/s/193589310734/scratchpad/'; sys.path.insert(0,S+'yh')
+from dup2 import rows
+h=pd.read_parquet(S+'yh/bse_history_v3.parquet'); assert not (h.code==526556).any(); d=rows(S+'gpt/px/526556_prices.csv')[0].copy(); d.insert(0,'company','AVERY'); d=d[h.columns]
+h['company']=h.company.astype(str)
+for c in h.columns[1:]: d[c]=d[c].astype(h[c].dtype)
+o=pd.concat([h,d],ignore_index=True).sort_values(['code','date'],kind='stable'); o['company']=o.company.astype('category'); assert not o.duplicated(['code','date']).any(); o.to_parquet(S+'yh/bse_history_v4.parquet',index=False,compression='zstd',compression_level=6); print(len(h),len(o))

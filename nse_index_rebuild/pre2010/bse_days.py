@@ -8,12 +8,13 @@ The rules, set before any backtest was run on the result:
 - **only a day without an NSE row**: NSE's close is never replaced;
 - **the same share**: on the nearest days both exchanges traded it (up to 10 on each side of the hole, within 60 sessions, 3 at
   least) the middle difference between the two closes is at most 5%. The two differ by 1.2% in an ordinary day of 1998 to 2000;
-- **or a thinly traded one, after NSE's last session or in a hole of over 20 sessions** (F95): the middle difference is at most 15%, but
+- **or a thinly traded one, after NSE's last session or in a hole of over 5 sessions** (F95; 20 until 27 Dec 2026): the middle difference is at most 15%, but
   it goes both ways: over up to 60 such days on each side (within 250 sessions, 20 at least) the middle of BSE's close over
   NSE's is within 5% of 1. After 20 silent sessions the Backtest values a share at half its last close, about 50% away from the
   price. BSE's is 5.3% away in a hole and 3.4% after the end in the middle, and 16% and 14% in one day of ten (days NSE did trade,
-  hidden and filled by this file). In a shorter hole the last NSE close stands, and on the day NSE came back BSE's was no nearer
-  to its close (8.4% against 8.1% for 6 to 10 sessions, 7.5% against 5.9% for one), so it stays a hole;
+  hidden and filled by this file). On the day NSE came back from a real hole, BSE's last close was nearer to NSE's than NSE's own
+  last after 6 to 10 sessions (8.4% off against 11.0%, 73 holes), about level after 11 to 20 (12.8 and 11.9; in one of ten 32 and
+  45, 25 holes), and further after 1 to 5 (7 to 9% against 6%, 1,571 holes): those stay holes, and the last NSE close stands;
 - **not within 15 days of an action NSE traded through**: until July 2001 the two exchanges had different ex-dates. An action
   of a day NSE did not deal in the share is dated by BSE's ex-date in actions.csv, and BSE's own price shows it;
 - **the 375 days before the share's first NSE session**, so that a share NSE took in late has the year its ranking needs. Counted back
@@ -33,7 +34,7 @@ import numpy as np
 import pandas as pd
 
 NEAR, WITHIN, LEAST, APART = 10, 60, 3, .05
-LONG, THIN_APART, LEVEL, LEVEL_NEAR, LEVEL_WITHIN, LEVEL_LEAST = 20, .15, .05, 60, 250, 20
+LONG, THIN_APART, LEVEL, LEVEL_NEAR, LEVEL_WITHIN, LEVEL_LEAST = 5, .15, .05, 60, 250, 20
 ACTION_DAYS, BEFORE_DAYS, AFTER_END, SILENT = 15, 375, 500, 10
 STRAY = 1.35
 WRONG = pd.Timestamp("1998-01-01")
