@@ -103,3 +103,13 @@ Read in its public code. Ideas only: no licence, so no code or data is copied. F
 | 50 | A tab that says which shares lack prices | Data checks | Ours is fuller; say it shorter |
 
 Not worth taking: month-end prices only (hides falls inside a month), leaving out companies without a price, filling a suspect price with the average of its neighbours, borrowing to buy more after a fall.
+
+## Speed, both live pages in one browser (27 Dec)
+| Live, seconds | Theirs (from 1999) | Ours from 2010 | Ours from Jul 1999 |
+|---|---|---|---|
+| Page opened to first figures | 17.4 to 18.1 (3 visits) | 11.2 (1) | not measured |
+| One setting changed | 12.2, 12.6 | 17.7 | 32.6, 33.4 |
+| Back to a setting already run | 12.6 | 0.8 | not measured |
+
+So the user is right on a change: over the same years theirs takes 0.4 of our time. Theirs ranks on month ends; ours reads every day, a member list each month and more rules. The work in this branch took the same change from 27.3 to 10.5 s on our test machine; the live site has it only after the merge.
+Next, by gain: keep scores, highs and lists between runs (a change of holdings 7.9 to 4.1 s in a trial); show the old figures while the new ones are worked out; stop a run when Apply is pressed again; do not build the live ranking for this page.

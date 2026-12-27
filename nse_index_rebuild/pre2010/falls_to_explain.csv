@@ -168,7 +168,7 @@ date,ticker,prev_close,close,move,status,factor,action,source
 2001-08-21,PHILCORP,11.75,9.0,0.766,wrong_line,,,The line with more shares traded moved x1.00
 2001-08-31,ELECONENGG,15.05,11.65,0.774,wrong_line,,,The line with more shares traded moved x0.98
 2001-09-03,TATAPRESS,117.25,76.05,0.649,action,0.667,bonus 1:2 ex 2001-08-29,Trendlyne and Arihant action tables
-2001-09-05,VSNL,273.9,212.4,0.775,action,0.8175,"final dividend Rs 50, ex 2001-09-05",Economic Times dividend table (500% of Rs 10)
+2001-09-05,VSNL,273.9,212.4,0.775,action,0.8095,"final dividend Rs 50, ex 2001-09-05",Economic Times dividend table (500% of Rs 10)
 2001-09-12,ELECONENGG,13.7,10.75,0.785,within_limit,,,No action found; inside the 25% daily limit of the time
 2001-09-17,COMPUDYNE,18.5,14.25,0.77,wrong_line,,,The line with more shares traded moved x0.83
 2001-09-17,CREATIVEYE,19.5,15.0,0.769,within_limit,,,No action found; inside the 25% daily limit of the time
@@ -191,7 +191,7 @@ date,ticker,prev_close,close,move,status,factor,action,source
 2002-01-03,TRANSPEK,10.95,8.75,0.799,thin_print,,,The Rs 10.95 before it was 20 shares; the BE line closed at 7.40 that day
 2002-01-09,SOUNDCRAFT,475.0,82.0,0.173,action,0.2,"split 10:2, ex 2002-01-07",Arihant action table (Soundcraft Inds.)
 2002-01-09,STERLINTEA,172.85,36.65,0.212,action,0.2,split 10:2 ex 2002-01-07,Trendlyne and Arihant action tables
-2002-01-17,VSNL,220.55,139.65,0.633,action,0.6599,special dividend Rs 75,NSE press release 4 Jan 2002
+2002-01-17,VSNL,220.55,139.65,0.633,action,0.6506,special dividend Rs 75,NSE press release 4 Jan 2002
 2002-03-04,D-LINK,323.95,66.6,0.206,action,0.2,split 10:2 ex 2002-02-28,Trendlyne action table
 2002-03-14,RICOAUTO,211.0,110.05,0.522,action,0.5,bonus 1:1 ex 2002-03-13,ipoguru and Arihant action tables
 2002-05-15,FDC,290.35,30.15,0.104,action,0.1,split 10:1 ex 2002-05-14,Trendlyne action table
@@ -245,7 +245,7 @@ date,ticker,prev_close,close,move,status,factor,action,source
 2004-03-17,UNICHEMLAB,619.0,137.45,0.222,action,0.25,bonus 1:1 ex 2004-03-16; split 10:5 ex 2004-03-16,Trendlyne and Arihant action tables
 2004-03-24,BERGEPAINT,199.4,107.7,0.54,action,0.667,bonus 1:2 ex 2004-03-24,Trendlyne and Arihant action tables
 2004-03-25,ALEMBICLTD,504.55,157.55,0.312,action,0.333,bonus 2:1 ex 2004-03-25,ipoguru and Arihant action tables
-2004-03-25,ETERNEVRST,109.15,71.25,0.653,action,0.7251,"interim dividend Rs 30, ex 25 Mar 2004",Trendlyne and MarketScreener dividend tables
+2004-03-25,ETERNEVRST,109.15,71.25,0.653,action,0.7037,"interim dividend Rs 30, ex 25 Mar 2004",Trendlyne and MarketScreener dividend tables
 2004-04-29,BAJAJHIND,548.1,56.55,0.103,action,0.1,split 10:1 ex 2004-04-28,ipoguru and Arihant action tables
 2004-04-29,FDC,103.5,56.85,0.549,action,0.5,bonus 1:1 ex 2004-04-29,ipoguru action table
 2004-04-29,WOCKPHARMA,889.35,320.4,0.36,action,0.333,bonus 1:2 ex 2004-04-28; split 10:5 ex 2004-04-28,Trendlyne action table

@@ -74,6 +74,25 @@ def test_it_equals_what_the_page_joined_at_run_time(two):
     pd.testing.assert_frame_equal(new[old.columns], old, check_freq=False, check_index_type=False, check_names=False, rtol=1e-6)
 
 
+def test_a_share_back_after_a_gap_is_on_todays_basis(two):
+    """D is halved by a split after it came back: its early prices are too, once a sourced row says nothing happened in the gap."""
+    early, long = two
+    first, last = long["D"].first_valid_index(), early["D"].last_valid_index()
+    then = float(long.at[first, "D"])
+    long["D"] *= .5
+    row = pd.DataFrame([("D", str(last.date()), str(first.date()), then, 1.0)], columns=["ticker", "last_early", "first_long", "close_then", "factor_in_gap"])
+    got, facts = bh.close(early, long, gaps=row)
+    assert got["D"].loc[:last].dropna().to_numpy() == pytest.approx(early["D"].dropna().to_numpy() * .5, rel=1e-5)
+    assert facts["scaled_across_a_gap"] == {"D": .5} and not facts["no_session_to_scale_by"]
+    got, facts = bh.close(early, long, gaps=row.assign(first_long="2011-02-01"))      # another gap: named, not scaled
+    assert facts["no_session_to_scale_by"].keys() == {"D"} and got.at[last, "D"] == pytest.approx(float(early.at[last, "D"]))
+
+
+def test_every_gap_row_has_its_source():
+    rows = pd.read_csv(bh.GAPS)
+    assert not rows.isna().any().any() and rows["ticker"].is_unique and (rows["last_early"] < rows["first_long"]).all()
+
+
 def test_nothing_is_written_when_an_action_is_in_one_file_only(two, tmp_path):
     early, long = two
     long.loc[:"2008-11-28", "A"] *= .995

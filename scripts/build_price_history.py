@@ -37,6 +37,7 @@ from src.loaders import nse_early, nse_long  # noqa: E402
 from src.loaders import price_history as ph  # noqa: E402
 
 RATIO_TOL = 0.002
+GAPS = Path(__file__).resolve().parents[1] / "nse_index_rebuild" / "pre2010" / "back_after_a_gap.csv"
 # What the report of the long file says that the page reads; the rest stays in nse_long_report.json.
 LONG_REPORT = ("built", "since", "until", "basis", "last_session", "symbols_priced")
 
@@ -62,6 +63,21 @@ def scale(early: pd.DataFrame, long: pd.DataFrame) -> tuple[pd.DataFrame, dict[s
         "over_1_in_10000": {c: round(float(v), 6) for c, v in worst[worst > 1e-4].sort_values(ascending=False).items()}}
 
 
+def back_after_a_gap(early: pd.DataFrame, long: pd.DataFrame, rows: pd.DataFrame) -> dict[str, float]:
+    """{share NSE dealt in again years after the early file ends for it: what its early prices are multiplied by} (S342).
+
+    The two files share no session, so the scale is the long file's own: its adjusted close on the first session back over
+    `close_then`, NSE's close that day, times what happened inside the gap. A row is used only for the two days it names:
+    a file that begins or ends elsewhere for the share has another gap, which nobody has looked into."""
+    out = {}
+    for r in rows.itertuples(index=False):
+        if r.ticker in early.columns and r.ticker in long.columns:
+            last, first = early[r.ticker].last_valid_index(), long[r.ticker].first_valid_index()
+            if last == pd.Timestamp(r.last_early) and first == pd.Timestamp(r.first_long):
+                out[r.ticker] = float(long.at[first, r.ticker]) / float(r.close_then) * float(r.factor_in_gap)
+    return out
+
+
 def later_tickers(names: list[str]) -> dict[str, str]:
     """{ticker of 2009: the last one its company has had since}, by NSE's symbol changes and ISINs and notes.json."""
     from src.loaders.nse_identity import auto_renames
@@ -73,13 +89,16 @@ def later_tickers(names: list[str]) -> dict[str, str]:
     return {n: landed_in(step, n) for n in names if n in step}
 
 
-def close(early: pd.DataFrame, long: pd.DataFrame, later: dict[str, str] | None = None) -> tuple[pd.DataFrame, dict[str, Any]]:
+def close(early: pd.DataFrame, long: pd.DataFrame, later: dict[str, str] | None = None, gaps: pd.DataFrame | None = None) -> tuple[pd.DataFrame, dict[str, Any]]:
     """(closes 1997 to date on today's basis, what the report says). `later`: a ticker of 2009 -> its company's today."""
     early, long = _day(early), _day(long)
     if early.index[-1] >= ph.OLD_TO or long.index[0] < ph.SPLIT or long.index[0] > early.index[-1]:
         raise ValueError(f"the early file is {early.index[0]:%Y-%m-%d} to {early.index[-1]:%Y-%m-%d}, the long one from {long.index[0]:%Y-%m-%d}")
     by, check = scale(early, long)
-    none = sorted(by.columns[by.isna().all()])
+    none = by.columns[by.isna().all()]
+    over = {c: f for c, f in (back_after_a_gap(early, long, gaps) if gaps is not None else {}).items() if c in none}
+    by = by.assign(**over)
+    none = sorted(set(none) - set(over))
     old = (early * by.reindex(columns=early.columns).fillna(1.0)).astype("float32")
     ended = [c for c in early.columns if c not in long.columns]
     out = long.reindex(index=early.index.union(long.index), columns=[*long.columns, *ended]).astype("float32")
@@ -100,6 +119,7 @@ def close(early: pd.DataFrame, long: pd.DataFrame, later: dict[str, str] | None 
         "companies_in_both": len(by.columns), "companies_that_ended_before_2010": len(ended),
         "companies_only_in_the_long_file": out.shape[1] - early.shape[1],
         "no_session_to_scale_by": {c: {"last_early": f"{early[c].last_valid_index():%Y-%m-%d}", "first_long": f"{long[c].first_valid_index():%Y-%m-%d}"} for c in none},
+        "scaled_across_a_gap": {c: round(f, 6) for c, f in over.items()},
         "days_of_2008_and_2009_only_the_early_file_has": {c: int(n) for c, n in extra[extra > 0].items()},
         # one company under its ticker of 2009 and under a later one: the first ends in 2009, the second runs from 2008
         "one_company_in_two_columns": twice,
@@ -131,7 +151,7 @@ def build(long_close: pd.DataFrame, long_value: pd.DataFrame, long_report: dict[
     for p in paths:
         p.unlink(missing_ok=True)
     e = pd.read_parquet(early / nse_early.CLOSE_FILE)
-    frame, facts = close(e, long_close, later_tickers([str(c) for c in e.columns if c not in long_close.columns]))
+    frame, facts = close(e, long_close, later_tickers([str(c) for c in e.columns if c not in long_close.columns]), pd.read_csv(GAPS))
     money = value(pd.read_parquet(early / nse_early.VALUE_FILE), long_value, frame)
     names, ended = list(map(str, e.columns)), [str(c) for c in frame.columns if c not in long_close.columns]
     # The close and value files of one build share it; the page never puts the blocks of two builds together.
