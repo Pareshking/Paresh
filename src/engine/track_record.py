@@ -169,30 +169,13 @@ LATER_EXIT = {"exit_ema_period": 200, "buffer_n": 90}
 # so one run crosses the change: signals before it sell below the 50-day average or past `buffer_n` 40.
 RECORD_CONFIG: dict[str, Any] = {**TRACK_RECORD_CONFIG, "exit_rule_from": LATER_SIGNAL,
                                  "exit_ema_period": LATER_EXIT["exit_ema_period"], "exit_buffer_n": LATER_EXIT["buffer_n"]}
-# Every dated change to the live rules, oldest first: (its first book month, the settings it changes). A later change is added
-# here, and the Backtest page then opens on it by itself (user, 26 Dec 2026, S334). `live_config_at` and RECORD_CONFIG
-# still name theirs one by one.
-LIVE_RULE_CHANGES: tuple[tuple[pd.Period, dict[str, Any]], ...] = ((LATER_FROM, LATER_EXIT),)
 
 
 def live_config(month) -> dict[str, Any]:
     """The live system's rules for the book of `month` (a Period, or anything pd.Period reads): TRACK_RECORD_CONFIG as it
-    is before LATER_FROM; from it, with `exit_ema_period` 200 and `buffer_n` 90; and so for each of LIVE_RULE_CHANGES."""
-    cfg, month = dict(TRACK_RECORD_CONFIG), pd.Period(month, freq="M")
-    for since, change in LIVE_RULE_CHANGES:
-        if month >= since:
-            cfg |= change
-    return cfg
-
-
-def newest_rules_from() -> pd.Period:
-    """The book month the newest live rules begin with."""
-    return LIVE_RULE_CHANGES[-1][0]
-
-
-def newest_live_config() -> dict[str, Any]:
-    """The live rules as last decided, begun or not: what the Backtest page opens on."""
-    return live_config(newest_rules_from())
+    is before LATER_FROM; from it, with `exit_ema_period` 200 and `buffer_n` 90."""
+    cfg = dict(TRACK_RECORD_CONFIG)
+    return {**cfg, **LATER_EXIT} if pd.Period(month, freq="M") >= LATER_FROM else cfg
 
 
 def live_config_at(signal) -> dict[str, Any]:

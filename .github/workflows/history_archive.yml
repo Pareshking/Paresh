@@ -1,0 +1,53 @@
+name: History collected by hand, to R2
+
+# BSE's daily table since 1991 and its corporate actions for every member of the Nifty 500 before 2010, the filings the share
+# counts cite, and every reading behind those counts, straight to R2 under reference/, where nothing is deleted (S331, S335;
+# user, 27 Dec 2026: "I want all these hardwork saved , price history etc on R2"). Nothing goes to the release.
+#
+# These years get no new session, so there is no schedule: it runs when the list of codes changes on main. About an hour a part,
+# one request at a time. Readers: scripts/history_archive.py says which.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'nse_index_rebuild/archive/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: history-archive
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    strategy:
+      fail-fast: false
+      matrix:
+        what: ["readings", "documents", "bse --part 1 --of 3", "bse --part 2 --of 3", "bse --part 3 --of 3"]
+    env:
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      PYTHONPATH: .
+      PYTHONUTF8: "1"
+    steps:
+      - name: Not on a weekday between 18:00 and 03:00 IST
+        run: |
+          h=$(TZ=Asia/Kolkata date +%-H); d=$(TZ=Asia/Kolkata date +%u)
+          if { [ "$d" -le 5 ] && [ "$h" -ge 18 ]; } || { [ "$d" -ge 2 ] && [ "$d" -le 6 ] && [ "$h" -lt 3 ]; }; then
+            echo "::error::The nightly jobs run now. Nothing was published; run this again after 03:00 IST."; exit 1
+          fi
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Read and publish to R2 (reference/, protected)
+        run: python scripts/history_archive.py ${{ matrix.what }} --out out --publish

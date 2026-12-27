@@ -1,7 +1,6 @@
 # Changelog
 
 ## 2026-12-27
-- **Backtest: the page opens on the newest live rules by itself.** When a live rule changes, the test page changes with it. Today's rules, and so today's figures from 2010, are the same as before (S334).
 - Backtest before 2010: three more large dividends are taken out of the prices (Padmini Polymers 1997, Bongaigaon Refinery 1998, Rane Brake 2001), found in BSE's own records. The company-years in which a large dividend is still not known fall from 60 to 47. The trust table says these years were worked out twice, by two programs of ours, within about 1.5 points a year (S331, S334).
 - Backtest: if the prices before 2010 fail to download, the page tries again after a minute instead of an hour.
 - Behind the pages: dated share counts since 1998 for every company that was in the Nifty 500, for a market cap setting to come. No page reads them yet (S335).
