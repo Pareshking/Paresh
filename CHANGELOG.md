@@ -11,7 +11,7 @@
 - Backtest before 2010: three more large dividends are taken out of the prices (Padmini Polymers 1997, Bongaigaon Refinery 1998, Rane Brake 2001), found in BSE's own records. The company-years in which a large dividend is still not known fall from 60 to one (DGP Windsor, 2000). The trust table says these years were worked out twice, by two programs of ours, within about 1.5 points a year (S331, S334).
 - Backtest before 2010: Ispat Industries no longer gains 119% in a day in April 2006 (holders gained 44%), Kopran's demerger is priced at what the new share really sold for, and two index dates follow NSE's notices (Dabur, Rama Newsprint). In 2010 and 2012 the same for Kirloskar Brothers, Asian Hotels and Paisalo. No result moves by more than 0.1 point. A second backtest, written from the rules alone, gives the same trades (S331).
 - Backtest: if the prices before 2010 fail to download, the page tries again after a minute instead of an hour.
-- Behind the pages: dated share counts since 1998 for every company that was in the Nifty 500, for a market cap setting to come. No page reads them yet (S335).
+- Behind the pages: dated share counts since 1998 for every company that was in the Nifty 500, for a market cap setting to come. No page reads them yet. Deccan Chronicle's count of 2006 is corrected (S335).
 
 ## 2026-12-26
 - **Backtest: the start can now go back to July 1999** (Nifty 500 and Nifty 50; the Nifty 100 from February 2000), on NSE's own daily files and the index lists of the time, companies that later vanished included. 831 splits, bonuses, rights, demergers and large dividends are taken out. The page still opens on January 2010, and that run is unchanged (S334).
