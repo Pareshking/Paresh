@@ -1,0 +1,25 @@
+import json,pandas as pd,os,time,urllib.request,urllib.error,concurrent.futures as F
+S='/tmp/claude-0/s/193589310734/scratchpad/'; T={}
+for s in ['Suspended','Delisted','Active']:
+    d=json.load(open(S+f'clean_left/api/codes_{s}.json')); d=d if isinstance(d,list) else d['Table']
+    for r in d: T[str(r['SCRIP_CD'])]=(r['scrip_id'],r['Scrip_Name'],s)
+m=pd.read_parquet(S+'arc/bse_history.parquet',columns=['company','code']).drop_duplicates(); mt=set(pd.read_csv('match.csv').c)
+done=set(open('list.txt').read().split('\n')); W=[]
+nm={f[:-5] for f in os.listdir('nm')}
+for r in m.itertuples():
+    if r.company in nm and r.company not in mt and str(r.code) in T: W.append((r.company,*T[str(r.code)]))
+print('unmatched',len(nm-mt),'with a BSE code',len({w[0] for w in W}),pd.Series([w[3] for w in W]).value_counts().to_dict())
+UA={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36'}
+def one(w):
+    c,i,n,s=w; k=i.strip()+'.BO'; f=f'px/{k}.json'
+    if os.path.exists('STOP'): return 'stop'
+    if not os.path.exists(f):
+        try: b=urllib.request.urlopen(urllib.request.Request('https://query1.finance.yahoo.com/v8/finance/chart/'+urllib.request.quote(k)+'?period1=820454400&period2=1293840000&interval=1d&events=div%2Csplit',headers=UA),timeout=20).read()
+        except urllib.error.HTTPError as e:
+            if e.code==429: open('STOP','w').write('429')
+            return e.code
+        except Exception as e: return 'err'
+        open(f,'wb').write(b); time.sleep(.6)
+    json.dump({'c':c,'hits':{k:n}},open(f'nc/{c.replace("/","_")}.json','w')); return 'ok'
+os.makedirs('nc',exist_ok=True)
+with F.ThreadPoolExecutor(3) as x: print(pd.Series(list(x.map(one,W))).value_counts().to_dict())

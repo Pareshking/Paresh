@@ -1,0 +1,41 @@
+import csv,json,re,os,time,sys,urllib.request,urllib.parse,concurrent.futures as F
+P='/home/user/Paresh/nse_index_rebuild/pre2010/'; UA={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36'}
+done=set(open('list.txt').read().split('\n')); gap={r['c'] for r in csv.DictReader(open('gapco.csv'))}
+cont={r['company']:r['continues_as'] for r in csv.DictReader(open(P+'endings.csv'))}
+W=[]
+for r in csv.DictReader(open(P+'lives.csv')):
+    c=r['company']
+    if c in done and c not in gap: continue
+    q=[]
+    for n in re.split(r'\s*[;|]\s*',r['names'])+[cont.get(c,'')]:
+        n=re.sub(r'\b(Ltd|Limited|Co|Company|Corporation|Corpn|Industries|The|India|\(India\)|Sus)\b\.?|[-(),.&]',' ',n); n=' '.join(n.split()[:3])
+        if len(n)>2 and n not in q: q.append(n)
+    W.append((c,q[:3],r['tickers'].split()+[cont.get(c,'')]))
+def g(u):
+    if os.path.exists('STOP'): return {}
+    for k in range(2):
+        try: return json.load(urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=20))
+        except urllib.error.HTTPError as e:
+            if e.code==429: open('STOP','w').write('429'); return {}
+            return {}
+        except Exception: time.sleep(2)
+    return {}
+def one(w):
+    c,q,tk=w; f=f'nm/{c.replace("/","_")}.json'
+    if os.path.exists(f): return
+    o={}
+    for n in q:
+        for x in g('https://query2.finance.yahoo.com/v1/finance/search?quotesCount=10&newsCount=0&q='+urllib.parse.quote(n)).get('quotes',[]):
+            s=x.get('symbol','')
+            if s.endswith(('.NS','.BO')): o[s]=x.get('longname') or x.get('shortname') or ''
+        time.sleep(.5)
+    for t in tk:
+        if t: o.setdefault(t+'.BO','by ticker')
+    json.dump({'c':c,'q':q,'hits':o},open(f,'w'))
+    for s in list(o)[:6]:
+        h=f'px/{s}.json'
+        if os.path.exists(h): continue
+        r=g(f'https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(s)}?period1=820454400&period2=1293840000&interval=1d&events=div%2Csplits'); json.dump(r,open(h,'w')); time.sleep(.5)
+print(len(W),flush=True)
+with F.ThreadPoolExecutor(4) as e: list(e.map(one,W))
+print('done')
