@@ -10,8 +10,7 @@ adjusted prices we already using". It did not: the published file held closes an
 | `nse_long_ohlcv.parquet`, 2008 to date | 4,460,603; 1,481 stocks | 72 MB | `nse_long_prices.yml`, every build |
 | `nse_early_ohlcv.parquet`, Aug 1997 to 2009 | 1,987,035; 903 stocks | 28 MB | `nse_early_prices.yml`, when its folder changes |
 
-One row a stock and session, sorted by stock. The columns are in the head of `src/loaders/nse_ohlcv.py`. **Reader:** the owner's RS-Stages /
-Surge site, from the release each morning. No page of this app loads them.
+One row a stock and session, sorted by stock. The columns are in the head of `src/loaders/nse_ohlcv.py`. **Reader:** another site of the owner's, from the release each morning. No page of this app loads them.
 
 **Two files, not one.** Every split of today moves the prices of 1999. One file would rewrite two million old rows on every
 such night, and the years before 2010 have their own job. `nse_ohlcv.join(early, long, repeats)` makes one table, on today's
