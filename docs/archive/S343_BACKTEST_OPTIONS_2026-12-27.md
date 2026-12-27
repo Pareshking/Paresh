@@ -1,0 +1,61 @@
+# S343: Backtest settings, results and after-tax returns still to build (27 Dec 2026)
+
+**State.** The user rejected the first preview on 27 Dec: "I asked lots of things including Backtest parameters etc additional options, none is considered". This is the joined
+list of what they asked for from 20 to 27 Dec, read from the session records and this repo; on seeing it: "Almost covered". Then: **"Yes, show after-tax returns for any settings, hold re-design"**.
+"Tested only" means run in research and told in chat or a document, never an option on the page. Times are UTC.
+
+| Part | State | Done when |
+|---|---|---|
+| Engine: the settings below, each off by default | Being built on a local branch, not pushed | Every option off gives the same trades and equity as `main`, from 2010 and from Jul 1999; each option has a hand-worked test; no option reads a price after its signal |
+| After-tax return, end value and deepest fall for any settings, index and start | With the engine. Replaces November's "no after-tax figure for custom runs" | The live rules' figure on the page does not move; a year whose tax rate is not on file says so |
+| The results below (20 to 28, and those offered) | Not started | Each on the page with one or two plain sentences |
+| Page redesign | **On hold until the user says go.** The first preview is a local branch | A new preview with these rows marked done or not, and the user's yes |
+| What was missed | The user's "Almost": what else is not known. Eleven more sessions are being read | Finds added here |
+
+**Rules for building.** Today's settings first, the rest grouped and folded. An option that lost in the tests is still offered, with what the tests found beside it. None of 124 changes
+beat the live rules by more than luck ([S337](S337_MONTE_CARLO_RESULTS_2026-12-26.md)), so changed settings show the odds of luck. Sector labels that are only today's are said to be so on old years.
+Nothing goes live before the 5 January freeze read and the user's yes.
+
+## Settings
+
+| # | Asked (user) | On the page today | Will be added |
+|---|---|---|---|
+| 1 | "different indices, different back history ... have a proportional test not like buying 20 stocks from Nifty 50" (24 Dec 18:49) | Missing. Holdings is a fixed number | Holdings as a number or as a % of the list; the keep place moves with it |
+| 2 | "We cannot compare today's liquidity with past" (24 Dec 19:06) | Part. Share of all trading works before 2010 only | The same setting for every year, beside the rupee amount (0 = off) |
+| 3 | Skip the most traded stocks: "small small point return can only make a stronger framework" (24 Dec 19:32) | Missing. Tested only | Skip the most traded x% |
+| 4 | "Even people add technical indicators" (24 Dec 19:32); "RSI above 70 may works well ... We should not just use traditional levels" (19:39) | Missing. Only the EMA | RSI with a chosen period, lowest and highest level, to buy and to keep; fast average above slow average |
+| 5 | "many time stocks from top momentum slips out and come back even more stronger" (24 Dec 19:16) | Missing. Tested only | Wait before buying back a stock just sold (0 = no wait); first places two reviews running |
+| 6 | "Should we make 25% below its 52-week high" and "real example of top loss making stocks (ignore corona ...)" (24 Dec 20:11) | Setting yes, the list no | Largest losing trades, live rules beside the changed rules, with a period that can be left out |
+| 7 | 52-week distance against the 200-day average for the exit (24 Dec 20:12, 20:39) | Part. The average cannot be switched off | On/off for each buy and each keep rule |
+| 8 | "weekly or bi weekly buy/sell ... or exit on trigger, add on rebalancing day" (24 Dec 20:15) | Part. Every N days yes, sell on trigger no | Sell the day after a rule breaks; replace at once or on the next review day |
+| 9 | "Add market, indices, sectors ..... for better back test" (24 Dec 20:48) | Missing. Tested only | Market filter (no buying, or all sold, below the chosen index average); most stocks from one sector; strongest sectors only |
+| 10 | "100-day average, rank 60 ... Did we tested it ?" (25 Dec 01:45) | Yes | - |
+| 11 | "we never tested different buying strategies like we did for selling" (25 Dec 02:43) | Missing. Tested only | At or away from the high; leave out the wildest x%; not up more than x% in a month; not more than x% above its average |
+| 12 | "additional filters or rules to improve my return" (24 Dec 18:29) | Missing. Tested only | Items 3, 4, 9, 11 and the stops in 13 |
+| 13 | "fine new entry and exit rules" (26 Dec) | Missing. Tested only | Stop below cost; trailing stop; sell after x months; sell when no gain after x months; buy in two halves |
+| 14 | "different inputs for example lookback, portfolio stocks like 20, 25, 10, 5" (26 Dec) | Inputs yes, comparison no | One table: the chosen settings at 5, 10, 15, 20, 25, 30 stocks and with other lookbacks |
+| 15 | "Best mix button ... OK" (25 Dec 01:13) | Missing here (on Configuration only) | One click loads a named rule set: live, Best mix, 100-day average with place 60, and others tested |
+| 16 | Market cap data, "must have" (26 Dec 18:03) | Missing. Data built | Smallest and largest market cap, by rank or rupees; buy only large, mid, small or micro |
+| 17 | Minimum traded value "should keep it optional" (26 Dec 06:20) | Yes | - |
+| 18 | "keep starting portfolio size at only 50K" (26 Dec 06:51) | Missing | Starting amount, with whole shares only, on or off |
+| 19 | "Use current rules we are using for portfolio ... Backtest will get automatically changed" (26 Dec 17:35) | Agreed for after 5 January | As agreed |
+
+## Outputs
+
+| # | Asked (user) | On the page today | Will be added |
+|---|---|---|---|
+| 20 | "missing many inputs or /and outputs" (24 Dec 20:22): seven additions, approved | Four of seven | Fair sizes (1 to 3), nearby settings with the odds of luck, sell on trigger (8) |
+| 21 | "which rules trigger exit, return after one month of exited stocks" | Yes, section 7 | - |
+| 22 | "Rolling one year return, 3y"; "Daily, weekly, monthly etc rolling returns" (20:18, 20:25) | Months only | Day, week and month steps |
+| 23 | "gain vs pain analysis for all entries and exit rules" (20:39) | Exits only | The same for entries: place when bought, distance from the high, ups and downs, sector |
+| 24 | "checked for years if it stopped working, seasonality" (20:43) | Missing | Lead over the index year by year with a rolling line; result by calendar month |
+| 25 | "both halfs"; "Momentum before 2020 was having different behaviour" (24 Dec 08:14) | Halves in a note | Table: first half, second half, before and after 2020 |
+| 26 | "outperformance are because of Mid cap, Small cap and micro cap" (25 Dec 01:20) | Missing | Return and share of profit by size group |
+| 27 | "Let's test luck as well to understand what is real vs luck" (26 Dec) | Missing. Documents only | Monte Carlo range for the chosen settings, and odds against random picks |
+| 28 | "how many different strategies or combinations we had run till date ?" (25 Dec 13:46) | Missing | The count, with the results in one searchable table |
+| 29 | "small explanations also so reader can understand output" (20:34) | Yes | Same for everything new |
+| 30 | "add the index with dividends" (27 Dec) | Built, waits for after 5 January | As agreed |
+
+## Offered on 24 Dec, never answered
+
+Included unless the user says no: interest on idle cash; money invested over time; best and worst point during a trade; profit from the few best trades; results by rank group; trading cost that depends on how much the stock trades.
