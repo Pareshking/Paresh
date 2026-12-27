@@ -217,3 +217,43 @@ At 20 shares each place gets ₹2,500, and many shares now cost more than that. 
 **Fewer shares on a small list, tested:** Nifty 50 with 5, 10, 20 shares: 18.0%, 15.5%, 13.7% a year, worst fall 46%, 42%, 41%. Nifty 100: 17.9%, 17.7%, 16.0%; 54%, 50%, 44%. Holding 20 of 50 is close to owning the list. This is why the number follows the list, as the user asked; five shares also means a deeper fall and more luck.
 
 **Weak points:** 4% with a floor of 5 is our choice, not a tested best. In the whole-share test about one price in ten had no printed price for the day under that name, and the adjusted one was used, which makes the loss look smaller than it is. It charges no flat fee per sale, which weighs more on ₹2,500. **Not checked:** share counts for company size before 2010, list by list.
+
+### Visit 4 (05:00): buying rules
+**Order.** First **On now**, open: the live rules that are on. Then four closed sub-heads with a count, one open at a time, at most 8 lines: **Ranking · Must pass · Leave out · How it buys**.
+
+Figures: points a year against the live rules, before 2010 and since; new prices, Nifty 500, 20 shares, average of five review days, costs of the time. Each rule was tested alone.
+
+| Rule, as written on the page | When switched on | Before 2010 / since | Verdict on the page |
+|---|---|---|---|
+| **On now** | | | |
+| Rank by the rise over [3 and 6 months most] | live | 0 | your rule |
+| Price above its [50]-day average | live | none: -0.1 / +0.7; 200-day: -0.4 / +0.6 | your rule; others about no difference |
+| Between [0] and [20]% below its 52-week high | live | within 5%: +0.4 / -1.0; at least 10% below: +0.8 / -3.9; 20 to 40% below: -12.7 / -13.8 | your rule; far below the high did worse |
+| At most [40]% of the money in one sector (or [8] shares) | live | 4 shares: -1.1 / -0.1; 2: -2.0 / -0.7 | your rule; tighter: about no difference |
+| **Must pass** | | | |
+| RSI over [14] days between [0] and [70] | off | at most 70: +2.7 / +0.2; at least 70: +2.9 / -3.1 | at most 70: higher, within luck. At least 70: helped early, hurt since |
+| [50]-day average above [200]-day | off | -1.0 / +0.1 | about no difference |
+| Up at least [5]% over [6] months | off | -0.5 / -0.1 | about no difference |
+| In the first places [2] reviews running | off | +2.4 / -0.6 | helped early, not since |
+| New high, a base of [8] weeks, then above [200]-day (folded, last) | off | not run again | 1,080 versions, none passed |
+| **Leave out** | | | |
+| The [20]% that swing most | off | +3.8 / 0.0 | higher, within luck |
+| Any share that moved over [10]% in a day in the last month | off | +2.2 / +0.5 | higher, within luck |
+| Up more than [30]% in a month | off | +0.3 / -0.4 | about no difference |
+| More than [50]% above its 200-day average | off | -2.0 / -0.1 | about no difference |
+| The [20]% most traded | off | -2.1 / +2.2 | hurt early, helped since |
+| All but the [3] strongest sectors | off | +2.6 / -4.6 | helped early, hurt since |
+| **How it buys** | | | |
+| Half now, half at the next review | off | -0.2 / -1.6 | smaller falls, lower return |
+
+Company size and smallest trading (visit 3) sit under Leave out.
+
+**Merged:** near and away from the high are one line with two numbers. **Item 41:** the smallest rise is its own line; the ups-and-downs limit joins "swing most", in % or as a share of the list; the biggest one-day move is the "any share that moved" line. Our reading of his words, to be confirmed. **Item 34** (no trade at the price limit) moves to visit 6: it concerns sales as well. **Item 31** stays, folded last; five seats for, the sceptic against ("none passed").
+
+**The score** is one choice: Live · 3-6-9 · 6-12 · All equal · 12 months only · My own. Only My own opens five steppers that add up to 100%. Two switches under it: skip the last [5] days; divide by ups and downs.
+
+**Too few shares pass.** RSI at least 70 with "not up more than 10% in a month" fight each other: 13.2% a year against 27.1%, and 72% of reviews could not fill 20 places. So the page says, before the return: "In 72 of 100 reviews fewer than 20 shares passed; on average 35% stayed in cash. Much of this result is cash." A lowest number above the highest is refused with the reason.
+
+**After two or more changes:** "This combination has not been tested by us. Try number n." Verdicts for one rule are not shown as if they covered the mix.
+
+**Weak points:** 32 more changes were run for this visit, so with the earlier 124 there are 156 tries; the best of so many looks good by luck. "Within luck" here rests on the block test for each rule alone, not a joint test over all 156. Before 2010 traded value counts both exchanges, after it NSE only, and about one share in ten changed its symbol; that can move the "most traded" line. **Not checked:** the base rule on new prices.
