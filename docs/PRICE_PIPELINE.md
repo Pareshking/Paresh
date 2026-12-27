@@ -123,4 +123,4 @@ python scripts/nse_history_audit.py --since 2010-01-01                     # the
 ```
 
 On demand: `ss_sync.yml`, `nse_collect.yml`, `nse_history_import.yml`, `nse_history_audit.yml`, `nse_long_prices.yml` (`full=yes`),
-`nse_prices_backfill.yml` (`--fill-holes`, gated by the parity check). Its `ultra_nano` box also adds the Ultra Nano band's stocks (S331, 27 Dec 2026). No hand dispatch without the owner (HANDOVER).
+`nse_prices_backfill.yml` (`--fill-holes`, gated by the parity check). Its `ultra_nano` box also adds the Ultra Nano band's stocks (S331, 27 Dec 2026). Each run keeps what it replaces (artifact `nse-closes-before`, 90 days); `nse_closes_restore.yml` with its ID puts that back. No hand dispatch without the owner (HANDOVER).
