@@ -450,27 +450,29 @@ def run_daily_sync() -> None:
     else:
         print("No market caps resolved; leaving the repository snapshot untouched.")
 
-    # 7. All-time highs from Screener's whole history (about ten years).
+    # 7. All-time highs from Screener's whole history (September 2016 on), and NSE's own closes before it.
     #
     # Production ranks on a shorter window because every calendar-momentum
     # pass walks that frame row by row. This job has no such constraint, so it
     # takes the high once a day from the store and commits one row per symbol.
     # The store's weekly years are filled from NSE's long daily file first
-    # (S193 B): a high between two weekly closes was missed.
+    # (S193 B): a high between two weekly closes was missed. That file from 2008 and the one before it (1997 to
+    # 2009) also hold the highs older than the store: 37 of the 750 were called an all-time high too low (F94).
     print("\n--- 7. Computing All-Time Highs ---")
     try:
         from src.core.config import REPO_ATH_FILE
         from src.loaders import screener_loader
         from src.loaders.ath_loader import build_ath_snapshot
 
-        from src.loaders import nse_long
+        from src.loaders import nse_early, nse_long
 
         store = screener_loader.load_store()
         _long = nse_long.load(with_value=False)
         if _long is None:
             print("WARNING: the long NSE file is unreachable; all-time highs from Screener's closes alone.")
         snapshot = build_ath_snapshot(symbols, store if store is not None and not store.empty else None,
-                                      _long[0] if _long is not None else None)
+                                      _long[0] if _long is not None else None,
+                                      nse_early.close() if _long is not None else None)
         if snapshot.empty:
             print("No long-history highs returned; leaving the ATH snapshot untouched.")
         elif write_ath_snapshot(snapshot, REPO_ATH_FILE):
