@@ -52,11 +52,27 @@ def nifty_1000_symbols() -> set[str]:
     return {str(s).strip().upper() for s in listed["Symbol"].dropna()}
 
 
-def needed(notes: dict, *, nifty_1000: bool = False) -> list[str]:
+def ultra_nano_symbols(path: Path | None = None) -> set[str]:
+    """Every stock of the Ultra Nano band, whatever its state (empty without the list). `--backfill --ultra-nano` adds them, so
+    that a payout of a tenth of the price or more leaves their Screener closes as it does the 750's: the rule needs
+    NSE's own move over the ex-date (price_source.take_out_payouts), and EXPLEOSOL, which paid Rs 110 on 906.60 on
+    31 Jul 2026, had no NSE closes on file (S331, F93)."""
+    from scripts.build_ultra_nano_band import BAND_PATH
+
+    path = path or BAND_PATH
+    if not path.exists():
+        return set()
+    band = pd.read_csv(path)
+    return {str(s).strip().upper() for s in band["Symbol"].dropna()}
+
+
+def needed(notes: dict, *, nifty_1000: bool = False, ultra_nano: bool = False) -> list[str]:
     core = fetch_indices_data(["NIFTY TOTAL MARKET"])["Symbol"].unique().tolist()
     syms = set(core) | set(former_members.symbols_needed(load_history_or_none(), core))
     if nifty_1000:
         syms |= nifty_1000_symbols()
+    if ultra_nano:
+        syms |= ultra_nano_symbols()
     syms |= set(notes.get("renames", {}))
     # The old symbols of renames into anything needed (nse_identity), so the
     # history before a ticker change is kept and joined.
@@ -344,7 +360,7 @@ def backfill_columns(closes: pd.DataFrame, actions: pd.DataFrame, prices: pd.Dat
     return merged, acts, add, sorted(set(lacking) - set(add))
 
 
-def backfill(raw_pack: Path | None = None) -> int:
+def backfill(raw_pack: Path | None = None, *, ultra_nano: bool = False) -> int:
     """Add every needed stock the file lacks (the Nifty 1000's), over its whole span: from the raw pack when one is
     given (NSE's bhavcopy for every security from 2010), else from R2 (which holds most only from 5 Oct 2026)."""
     data = npx.load()
@@ -352,7 +368,7 @@ def backfill(raw_pack: Path | None = None) -> int:
         print("nothing committed to extend; run --build first")
         return 1
     closes, actions, notes = data["closes"], data["actions"], data["notes"]
-    lacking = sorted(s for s in needed(notes, nifty_1000=True) if s not in closes.columns)
+    lacking = sorted(s for s in needed(notes, nifty_1000=True, ultra_nano=ultra_nano) if s not in closes.columns)
     if not lacking:
         print(f"every needed stock is on file ({closes.shape[1]})")
         return 0
@@ -598,6 +614,8 @@ def main() -> int:
                       help="append the sessions since the last one on file, then re-read the actions")
     mode.add_argument("--refresh-actions", action="store_true",
                       help="re-read every corporate action in the file's span from R2")
+    ap.add_argument("--ultra-nano", action="store_true",
+                    help="--backfill: the Ultra Nano band's stocks too (ultra_nano_symbols)")
     ap.add_argument("--cache", default="data_cache/nse_bundles")
     ap.add_argument("--since", default="2024-09-30")
     ap.add_argument("--until", default=None)
@@ -610,7 +628,7 @@ def main() -> int:
     if args.rehearse_append:
         return rehearse_append()
     if args.backfill:
-        return backfill(args.raw_pack)
+        return backfill(args.raw_pack, ultra_nano=args.ultra_nano)
     if args.fill_short:
         if not args.raw_pack:
             ap.error("--fill-short needs --raw-pack")

@@ -12,6 +12,13 @@ name: NSE closes backfill and fill (Nifty 1000, short columns, holes)
 # so it never runs beside a freeze.
 on:
   workflow_dispatch:
+    inputs:
+      ultra_nano:
+        # Owner, 27 Dec 2026: "do it now onwards" (S331, F93). With it, a payout of a tenth of the price or more is
+        # taken out of an Ultra Nano stock's prices as it is for the 750.
+        description: "Also add the Ultra Nano band's stocks"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -50,6 +57,22 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      # Before anything is written: what nse_closes_restore.yml puts back. Fails when the published closes cannot be read.
+      - name: Keep the closes and actions as they stand
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python scripts/fetch_nse_closes.py
+          mkdir -p before
+          cp data_cache/nse_prices_closes.parquet before/closes.parquet
+          cp data/nse_prices/actions.parquet before/actions.parquet
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nse-closes-before
+          path: before/
+          if-no-files-found: error
+          retention-days: 90
+
       - name: Download the long file's raw pack (NSE's bhavcopy, every security, from 2010)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -58,6 +81,10 @@ jobs:
       # Fails (no `|| echo`) when the source cannot be read: nothing below runs.
       - name: Add the stocks the file lacks, over its whole span
         run: python scripts/sync_nse_prices.py --backfill --raw-pack packs/nse_raw_pack.parquet
+
+      - name: Add the Ultra Nano band's stocks, when asked
+        if: inputs.ultra_nano
+        run: python scripts/sync_nse_prices.py --backfill --ultra-nano --raw-pack packs/nse_raw_pack.parquet
 
       # A column that starts after the file does (R2 holds most securities only from 5 Oct 2026) gets its earlier
       # sessions from the long file's raw pack, NSE's bhavcopy for every security; the actions are then re-read
