@@ -1,6 +1,7 @@
 Symbol,Macro,Sector,Industry,Basic_Industry,Source,Checked
 20MICRONS,Commodities,Metals & Mining,Minerals & Mining,Industrial Minerals,screener.in/company/20MICRONS/,2026-11-24
 360ONE,Financial Services,Financial Services,Capital Markets,Stockbroking & Allied,screener.in/company/360ONE/,2026-11-24
+3BBLACKBIO,Healthcare,Healthcare,Healthcare Services,Healthcare Service Provider,screener.in/company/3BBLACKBIO/,2026-12-27
 3IINFOLTD,Information Technology,Information Technology,IT - Software,Computers - Software & Consulting,screener.in/company/3IINFOLTD/,2026-11-24
 3MINDIA,Diversified,Diversified,Diversified,Diversified,screener.in/company/3MINDIA/,2026-11-24
 5PAISA,Financial Services,Financial Services,Capital Markets,Stockbroking & Allied,screener.in/company/5PAISA/,2026-11-24
@@ -34,6 +35,7 @@ ACC,Commodities,Construction Materials,Cement & Cement Products,Cement & Cement 
 ACCELYA,Information Technology,Information Technology,IT - Software,Computers - Software & Consulting,screener.in/company/ACCELYA/,2026-11-24
 ACCENTMIC,Healthcare,Healthcare,Pharmaceuticals & Biotechnology,Pharmaceuticals,screener.in/company/ACCENTMIC/,2026-11-24
 ACE,Industrials,Capital Goods,"Agricultural, Commercial & Construction Vehicles",Construction Vehicles,screener.in/company/ACE/,2026-11-24
+ACGL,Consumer Discretionary,Automobile and Auto Components,Auto Components,Auto Components & Equipments,screener.in/company/ACGL/,2026-12-27
 ACI,Commodities,Chemicals,Chemicals & Petrochemicals,Specialty Chemicals,screener.in/company/ACI/,2026-11-24
 ACL,Commodities,Construction Materials,Cement & Cement Products,Cement & Cement Products,screener.in/company/ACL/,2026-11-24
 ACMESOLAR,Utilities,Power,Power,Power Generation,screener.in/company/ACMESOLAR/,2026-11-24
@@ -86,6 +88,7 @@ AJANTPHARM,Healthcare,Healthcare,Pharmaceuticals & Biotechnology,Pharmaceuticals
 AJAXENGG,Industrials,Capital Goods,"Agricultural, Commercial & Construction Vehicles",Construction Vehicles,screener.in/company/AJAXENGG/,2026-11-24
 AJMERA,Consumer Discretionary,Realty,Realty,"Residential, Commercial Projects",screener.in/company/AJMERA/,2026-11-24
 AKANKSHA,Industrials,Capital Goods,Electrical Equipment,Other Electrical Equipment,screener.in/company/AKANKSHA/,2026-11-24
+AKCAPIT,Financial Services,Financial Services,Finance,Non Banking Financial Company (NBFC),screener.in/company/AKCAPIT/,2026-12-27
 AKIKO,Financial Services,Financial Services,Finance,Other Financial Services,screener.in/company/AKIKO/,2026-11-24
 AKSHARCHEM,Commodities,Chemicals,Chemicals & Petrochemicals,Dyes And Pigments,screener.in/company/AKSHARCHEM/,2026-11-24
 AKUMS,Healthcare,Healthcare,Pharmaceuticals & Biotechnology,Pharmaceuticals,screener.in/company/AKUMS/,2026-11-24
@@ -120,6 +123,7 @@ ANANDRATHI,Financial Services,Financial Services,Capital Markets,Financial Produ
 ANANTRAJ,Consumer Discretionary,Realty,Realty,"Residential, Commercial Projects",screener.in/company/ANANTRAJ/,2026-11-24
 ANDHRAPAP,Commodities,Forest Materials,"Paper, Forest & Jute Products",Paper & Paper Products,screener.in/company/ANDHRAPAP/,2026-11-24
 ANDHRSUGAR,Commodities,Chemicals,Chemicals & Petrochemicals,Commodity Chemicals,screener.in/company/ANDHRSUGAR/,2026-11-24
+ANDREWYU,Fast Moving Consumer Goods,Fast Moving Consumer Goods,Agricultural Food & other Products,Tea & Coffee,screener.in/company/ANDREWYU/,2026-12-27
 ANGELONE,Financial Services,Financial Services,Capital Markets,Stockbroking & Allied,screener.in/company/ANGELONE/,2026-11-24
 ANIKINDS,Services,Services,Commercial Services & Supplies,Trading & Distributors,screener.in/company/ANIKINDS/,2026-11-24
 ANLON,Services,Services,Commercial Services & Supplies,Diversified Commercial Services,screener.in/company/ANLON/,2026-11-24
@@ -171,6 +175,7 @@ ARVEE,Commodities,Chemicals,Chemicals & Petrochemicals,Specialty Chemicals,scree
 ARVIND,Consumer Discretionary,Textiles,Textiles & Apparels,Garments & Apparels,screener.in/company/ARVIND/,2026-11-24
 ARVINDFASN,Consumer Discretionary,Consumer Services,Retailing,Speciality Retail,screener.in/company/ARVINDFASN/,2026-11-24
 ARVSMART,Consumer Discretionary,Realty,Realty,"Residential, Commercial Projects",screener.in/company/ARVSMART/,2026-11-24
+ARYAMAN,Financial Services,Financial Services,Finance,Non Banking Financial Company (NBFC),screener.in/company/ARYAMAN/,2026-12-27
 ASAHIINDIA,Consumer Discretionary,Automobile and Auto Components,Auto Components,Auto Components & Equipments,screener.in/company/ASAHIINDIA/,2026-11-24
 ASAHISONG,Commodities,Chemicals,Chemicals & Petrochemicals,Dyes And Pigments,screener.in/company/ASAHISONG/,2026-11-24
 ASAL,Consumer Discretionary,Automobile and Auto Components,Auto Components,Auto Components & Equipments,screener.in/company/ASAL/,2026-11-24
@@ -178,6 +183,7 @@ ASALCBR,Fast Moving Consumer Goods,Fast Moving Consumer Goods,Beverages,Brewerie
 ASCOM,Financial Services,Financial Services,Finance,Non Banking Financial Company (NBFC),screener.in/company/ASCOM/,2026-11-24
 ASHAPURMIN,Commodities,Metals & Mining,Minerals & Mining,Industrial Minerals,screener.in/company/ASHAPURMIN/,2026-11-24
 ASHIANA,Consumer Discretionary,Realty,Realty,"Residential, Commercial Projects",screener.in/company/ASHIANA/,2026-11-24
+ASHIKAG,Financial Services,Financial Services,Finance,Non Banking Financial Company (NBFC),screener.in/company/ASHIKAG/,2026-12-27
 ASHIMASYN,Consumer Discretionary,Textiles,Textiles & Apparels,Other Textile Products,screener.in/company/ASHIMASYN/,2026-11-24
 ASHOKA,Industrials,Construction,Construction,Civil Construction,screener.in/company/ASHOKA/,2026-11-24
 ASHOKLEY,Industrials,Capital Goods,"Agricultural, Commercial & Construction Vehicles",Commercial Vehicles,screener.in/company/ASHOKLEY/,2026-11-24
@@ -291,6 +297,8 @@ BELDING,Industrials,Capital Goods,Industrial Products,"Aluminium, Copper & Zinc 
 BELLACASA,Consumer Discretionary,Textiles,Textiles & Apparels,Garments & Apparels,screener.in/company/BELLACASA/,2026-11-24
 BELRISE,Consumer Discretionary,Automobile and Auto Components,Auto Components,Auto Components & Equipments,screener.in/company/BELRISE/,2026-11-24
 BEML,Industrials,Capital Goods,"Agricultural, Commercial & Construction Vehicles",Construction Vehicles,screener.in/company/BEML/,2026-11-24
+BENARAS,Consumer Discretionary,Consumer Services,Leisure Services,Hotels & Resorts,screener.in/company/BENARAS/,2026-12-27
+BENGALASM,Financial Services,Financial Services,Finance,Non Banking Financial Company (NBFC),screener.in/company/BENGALASM/,2026-12-27
 BEPL,Commodities,Chemicals,Chemicals & Petrochemicals,Petrochemicals,screener.in/company/BEPL/,2026-11-24
 BERGEPAINT,Consumer Discretionary,Consumer Durables,Consumer Durables,Paints,screener.in/company/BERGEPAINT/,2026-11-24
 BESTAGRO,Commodities,Chemicals,Fertilizers & Agrochemicals,Pesticides & Agrochemicals,screener.in/company/BESTAGRO/,2026-11-24
@@ -325,6 +333,7 @@ BLACKBUCK,Services,Services,Transport Services,Transport Related Services,screen
 BLAL,Financial Services,Financial Services,Finance,Investment Company,screener.in/company/BLAL/,2026-11-24
 BLBLIMITED,Financial Services,Financial Services,Finance,Investment Company,screener.in/company/BLBLIMITED/,2026-11-24
 BLEL,Industrials,Capital Goods,Industrial Products,Iron & Steel Products,screener.in/company/BLEL/,2026-11-24
+BLIL,Financial Services,Financial Services,Finance,Holding Company,screener.in/company/BLIL/,2026-12-27
 BLISSGVS,Healthcare,Healthcare,Pharmaceuticals & Biotechnology,Pharmaceuticals,screener.in/company/BLISSGVS/,2026-11-24
 BLKASHYAP,Industrials,Construction,Construction,Civil Construction,screener.in/company/BLKASHYAP/,2026-11-24
 BLS,Consumer Discretionary,Consumer Services,Leisure Services,"Tour, Travel Related Services",screener.in/company/BLS/,2026-11-24
@@ -338,6 +347,7 @@ BLUESTONE,Consumer Discretionary,Consumer Durables,Consumer Durables,"Gems, Jewe
 BLUEWATER,Services,Services,Transport Services,Logistics Solution Provider,screener.in/company/BLUEWATER/,2026-11-24
 BLUSPRING,Services,Services,Commercial Services & Supplies,Diversified Commercial Services,screener.in/company/BLUSPRING/,2026-11-24
 BMWVENTLTD,Commodities,Metals & Mining,Metals & Minerals Trading,Trading - Metals,screener.in/company/BMWVENTLTD/,2026-11-24
+BNAGROCHEM,Services,Services,Commercial Services & Supplies,Trading & Distributors,screener.in/company/BNAGROCHEM/,2026-12-27
 BODALCHEM,Commodities,Chemicals,Chemicals & Petrochemicals,Dyes And Pigments,screener.in/company/BODALCHEM/,2026-11-24
 BOMDYEING,Consumer Discretionary,Textiles,Textiles & Apparels,Other Textile Products,screener.in/company/BOMDYEING/,2026-11-24
 BONDADA,Telecommunication,Telecommunication,Telecom - Services,Telecom - Infrastructure,screener.in/company/BONDADA/,2026-11-24
@@ -350,6 +360,7 @@ BOSCH-HCIL,Consumer Discretionary,Consumer Durables,Consumer Durables,Household 
 BOSCHLTD,Consumer Discretionary,Automobile and Auto Components,Auto Components,Auto Components & Equipments,screener.in/company/BOSCHLTD/,2026-11-24
 BPCL,Energy,"Oil, Gas & Consumable Fuels",Petroleum Products,Refineries & Marketing,screener.in/company/BPCL/,2026-11-24
 BPL,Consumer Discretionary,Consumer Durables,Consumer Durables,Consumer Electronics,screener.in/company/BPL/,2026-11-24
+BPLPHARMA,Healthcare,Healthcare,Pharmaceuticals & Biotechnology,Pharmaceuticals,screener.in/company/BPLPHARMA/,2026-12-27
 BRANDMAN,Consumer Discretionary,Consumer Durables,Consumer Durables,Footwear,screener.in/company/BRANDMAN/,2026-11-24
 BRIGADE,Consumer Discretionary,Realty,Realty,"Residential, Commercial Projects",screener.in/company/BRIGADE/,2026-11-24
 BRIGHOTEL,Consumer Discretionary,Consumer Services,Leisure Services,Hotels & Resorts,screener.in/company/BRIGHOTEL/,2026-11-24
@@ -546,6 +557,7 @@ DIFFNKG,Industrials,Capital Goods,Industrial Products,Other Industrial Products,
 DIGIKORE,Consumer Discretionary,"Media, Entertainment & Publication",Entertainment,Media & Entertainment,screener.in/company/DIGIKORE/,2026-11-24
 DIGISPICE,Information Technology,Information Technology,IT - Services,IT Enabled Services,screener.in/company/DIGISPICE/,2026-11-24
 DIGITIDE,Information Technology,Information Technology,IT - Services,IT Enabled Services,screener.in/company/DIGITIDE/,2026-11-24
+DISAQ,Industrials,Capital Goods,Industrial Manufacturing,Industrial Products,screener.in/company/DISAQ/,2026-12-27
 DISHTV,Consumer Discretionary,"Media, Entertainment & Publication",Entertainment,TV Broadcasting & Software Production,screener.in/company/DISHTV/,2026-11-24
 DIVGIITTS,Consumer Discretionary,Automobile and Auto Components,Auto Components,Auto Components & Equipments,screener.in/company/DIVGIITTS/,2026-11-24
 DIVINEHIRA,Consumer Discretionary,Consumer Durables,Consumer Durables,"Gems, Jewellery And Watches",screener.in/company/DIVINEHIRA/,2026-11-24
@@ -604,6 +616,8 @@ EIHAHOTELS,Consumer Discretionary,Consumer Services,Leisure Services,Hotels & Re
 EIHOTEL,Consumer Discretionary,Consumer Services,Leisure Services,Hotels & Resorts,screener.in/company/EIHOTEL/,2026-11-24
 EIMCOELECO,Industrials,Capital Goods,Industrial Manufacturing,Industrial Products,screener.in/company/EIMCOELECO/,2026-11-24
 EKC,Industrials,Capital Goods,Industrial Manufacturing,Industrial Products,screener.in/company/EKC/,2026-11-24
+ELANTAS,Commodities,Chemicals,Chemicals & Petrochemicals,Specialty Chemicals,screener.in/company/ELANTAS/,2026-12-27
+ELCIDIN,Financial Services,Financial Services,Finance,Investment Company,screener.in/company/ELCIDIN/,2026-12-27
 ELDEHSG,Consumer Discretionary,Realty,Realty,"Residential, Commercial Projects",screener.in/company/ELDEHSG/,2026-11-24
 ELECON,Industrials,Capital Goods,Electrical Equipment,Heavy Electrical Equipment,screener.in/company/ELECON/,2026-11-24
 ELECTCAST,Industrials,Capital Goods,Industrial Products,Iron & Steel Products,screener.in/company/ELECTCAST/,2026-11-24
@@ -665,6 +679,7 @@ EUROBOND,Industrials,Capital Goods,Industrial Products,"Aluminium, Copper & Zinc
 EUROPRATIK,Consumer Discretionary,Consumer Durables,Consumer Durables,Plywood Boards/ Laminates,screener.in/company/EUROPRATIK/,2026-11-24
 EVEREADY,Fast Moving Consumer Goods,Fast Moving Consumer Goods,Household Products,Household Products,screener.in/company/EVEREADY/,2026-11-24
 EVERESTIND,Commodities,Construction Materials,Other Construction Materials,Other Construction Materials,screener.in/company/EVERESTIND/,2026-11-24
+EVONILE,Healthcare,Healthcare,Pharmaceuticals & Biotechnology,Pharmaceuticals,screener.in/company/EVONILE/,2026-12-27
 EXCELINDUS,Commodities,Chemicals,Chemicals & Petrochemicals,Specialty Chemicals,screener.in/company/EXCELINDUS/,2026-11-24
 EXCELSOFT,Information Technology,Information Technology,IT - Services,IT Enabled Services,screener.in/company/EXCELSOFT/,2026-11-24
 EXICOM,Industrials,Capital Goods,Electrical Equipment,Heavy Electrical Equipment,screener.in/company/EXICOM/,2026-11-24
@@ -679,6 +694,7 @@ FAZE3Q,Consumer Discretionary,Textiles,Textiles & Apparels,Other Textile Product
 FCL,Commodities,Chemicals,Chemicals & Petrochemicals,Specialty Chemicals,screener.in/company/FCL/,2026-11-24
 FCSSOFT,Information Technology,Information Technology,IT - Services,IT Enabled Services,screener.in/company/FCSSOFT/,2026-11-24
 FDC,Healthcare,Healthcare,Pharmaceuticals & Biotechnology,Pharmaceuticals,screener.in/company/FDC/,2026-11-24
+FEDDERSHOL,Financial Services,Financial Services,Finance,Non Banking Financial Company (NBFC),screener.in/company/FEDDERSHOL/,2026-12-27
 FEDERALBNK,Financial Services,Financial Services,Banks,Private Sector Bank,screener.in/company/FEDERALBNK/,2026-11-24
 FEDFINA,Financial Services,Financial Services,Finance,Non Banking Financial Company (NBFC),screener.in/company/FEDFINA/,2026-11-24
 FELIX,Utilities,Utilities,Other Utilities,Water Supply & Management,screener.in/company/FELIX/,2026-11-24
@@ -711,8 +727,10 @@ FORCEMOT,Consumer Discretionary,Automobile and Auto Components,Automobiles,Passe
 FORTIS,Healthcare,Healthcare,Healthcare Services,Hospital,screener.in/company/FORTIS/,2026-11-24
 FOSECOIND,Commodities,Chemicals,Chemicals & Petrochemicals,Specialty Chemicals,screener.in/company/FOSECOIND/,2026-11-24
 FRACTAL,Information Technology,Information Technology,IT - Software,Computers - Software & Consulting,screener.in/company/FRACTAL/,2026-11-24
+FREDUN,Healthcare,Healthcare,Pharmaceuticals & Biotechnology,Pharmaceuticals,screener.in/company/FREDUN/,2026-12-27
 FRESHARA,Fast Moving Consumer Goods,Fast Moving Consumer Goods,Food Products,Other Food Products,screener.in/company/FRESHARA/,2026-11-24
 FROG,Telecommunication,Telecommunication,Telecom - Equipment & Accessories,Telecom - Equipment & Accessories,screener.in/company/FROG/,2026-11-24
+FRONTSP,Consumer Discretionary,Automobile and Auto Components,Auto Components,Auto Components & Equipments,screener.in/company/FRONTSP/,2026-12-27
 FSL,Services,Services,Commercial Services & Supplies,Business Process Outsourcing (BPO)/ Knowledge Process Outsourcing (KPO),screener.in/company/FSL/,2026-11-24
 FUSION,Financial Services,Financial Services,Finance,Microfinance Institutions,screener.in/company/FUSION/,2026-11-24
 FUSIONCX,Services,Services,Commercial Services & Supplies,Business Process Outsourcing (BPO)/ Knowledge Process Outsourcing (KPO),screener.in/company/FUSIONCX/,2026-11-24
@@ -781,6 +799,7 @@ GMRAIRPORT,Services,Services,Transport Infrastructure,Airport & Airport services
 GMRP&UI,Utilities,Power,Power,Power Generation,screener.in/company/GMRP%26UI/,2026-11-24
 GNA,Consumer Discretionary,Automobile and Auto Components,Auto Components,Auto Components & Equipments,screener.in/company/GNA/,2026-11-24
 GNFC,Commodities,Chemicals,Chemicals & Petrochemicals,Commodity Chemicals,screener.in/company/GNFC/,2026-11-24
+GNRL,Energy,"Oil, Gas & Consumable Fuels",Oil,Oil Exploration & Production,screener.in/company/GNRL/,2026-12-27
 GOACARBON,Commodities,Metals & Mining,Minerals & Mining,Industrial Minerals,screener.in/company/GOACARBON/,2026-11-24
 GOCLCORP,Commodities,Chemicals,Chemicals & Petrochemicals,Explosives,screener.in/company/GOCLCORP/,2026-11-24
 GOCOLORS,Consumer Discretionary,Consumer Services,Retailing,Speciality Retail,screener.in/company/GOCOLORS/,2026-11-24
@@ -798,6 +817,7 @@ GOLDIAM,Consumer Discretionary,Consumer Durables,Consumer Durables,"Gems, Jewell
 GOLDSTAR,Consumer Discretionary,Automobile and Auto Components,Auto Components,Auto Components & Equipments,screener.in/company/GOLDSTAR/,2026-11-24
 GOLDTECH,Information Technology,Information Technology,IT - Software,Software Products,screener.in/company/GOLDTECH/,2026-11-24
 GOODLUCK,Industrials,Capital Goods,Industrial Products,Iron & Steel Products,screener.in/company/GOODLUCK/,2026-11-24
+GOODYEAR,Consumer Discretionary,Automobile and Auto Components,Auto Components,Tyres & Rubber Products,screener.in/company/GOODYEAR/,2026-12-27
 GOPAL,Fast Moving Consumer Goods,Fast Moving Consumer Goods,Food Products,Packaged Foods,screener.in/company/GOPAL/,2026-11-24
 GOYALSALT,Fast Moving Consumer Goods,Fast Moving Consumer Goods,Food Products,Other Food Products,screener.in/company/GOYALSALT/,2026-11-24
 GPECO,Industrials,Capital Goods,Electrical Equipment,Other Electrical Equipment,screener.in/company/GPECO/,2026-11-24
@@ -805,9 +825,11 @@ GPIL,Industrials,Capital Goods,Industrial Products,Iron & Steel Products,screene
 GPPL,Services,Services,Transport Infrastructure,Port & Port services,screener.in/company/GPPL/,2026-11-24
 GPTHEALTH,Healthcare,Healthcare,Healthcare Services,Hospital,screener.in/company/GPTHEALTH/,2026-11-24
 GPTINFRA,Industrials,Construction,Construction,Civil Construction,screener.in/company/GPTINFRA/,2026-11-24
+GRANDOAK,Financial Services,Financial Services,Finance,Non Banking Financial Company (NBFC),screener.in/company/GRANDOAK/,2026-12-27
 GRANULES,Healthcare,Healthcare,Pharmaceuticals & Biotechnology,Pharmaceuticals,screener.in/company/GRANULES/,2026-11-24
 GRAPHITE,Industrials,Capital Goods,Industrial Products,Electrodes & Refractories,screener.in/company/GRAPHITE/,2026-11-24
 GRASIM,Commodities,Construction Materials,Cement & Cement Products,Cement & Cement Products,screener.in/company/GRASIM/,2026-11-24
+GRAUWEIL,Commodities,Chemicals,Chemicals & Petrochemicals,Commodity Chemicals,screener.in/company/GRAUWEIL/,2026-12-27
 GRAVITA,Commodities,Metals & Mining,Minerals & Mining,Industrial Minerals,screener.in/company/GRAVITA/,2026-11-24
 GRCL,Industrials,Capital Goods,Industrial Products,Rubber,screener.in/company/GRCL/,2026-11-24
 GREAVESCOT,Industrials,Capital Goods,Industrial Products,"Compressors, Pumps & Diesel Engines",screener.in/company/GREAVESCOT/,2026-11-24
@@ -860,6 +882,7 @@ HARSHA,Industrials,Capital Goods,Industrial Products,Other Industrial Products,s
 HATHWAY,Consumer Discretionary,"Media, Entertainment & Publication",Entertainment,TV Broadcasting & Software Production,screener.in/company/HATHWAY/,2026-11-24
 HATSUN,Fast Moving Consumer Goods,Fast Moving Consumer Goods,Food Products,Dairy Products,screener.in/company/HATSUN/,2026-11-24
 HAVELLS,Consumer Discretionary,Consumer Durables,Consumer Durables,Consumer Electronics,screener.in/company/HAVELLS/,2026-11-24
+HAWKINCOOK,Consumer Discretionary,Consumer Durables,Consumer Durables,Houseware,screener.in/company/HAWKINCOOK/,2026-12-27
 HBLENGINE,Industrials,Capital Goods,Industrial Products,Other Industrial Products,screener.in/company/HBLENGINE/,2026-11-24
 HCC,Industrials,Construction,Construction,Civil Construction,screener.in/company/HCC/,2026-11-24
 HCG,Healthcare,Healthcare,Healthcare Services,Hospital,screener.in/company/HCG/,2026-11-24
@@ -984,6 +1007,7 @@ INDOAMIN,Commodities,Chemicals,Chemicals & Petrochemicals,Specialty Chemicals,sc
 INDOBORAX,Commodities,Chemicals,Chemicals & Petrochemicals,Commodity Chemicals,screener.in/company/INDOBORAX/,2026-11-24
 INDOCO,Healthcare,Healthcare,Pharmaceuticals & Biotechnology,Pharmaceuticals,screener.in/company/INDOCO/,2026-11-24
 INDOFARM,Industrials,Capital Goods,"Agricultural, Commercial & Construction Vehicles",Construction Vehicles,screener.in/company/INDOFARM/,2026-11-24
+INDOKEM,Commodities,Chemicals,Chemicals & Petrochemicals,Specialty Chemicals,screener.in/company/INDOKEM/,2026-12-27
 INDOMIM,Industrials,Capital Goods,Industrial Manufacturing,Industrial Products,screener.in/company/INDOMIM/,2026-11-24
 INDORAMA,Consumer Discretionary,Textiles,Textiles & Apparels,Other Textile Products,screener.in/company/INDORAMA/,2026-11-24
 INDOSTAR,Financial Services,Financial Services,Finance,Non Banking Financial Company (NBFC),screener.in/company/INDOSTAR/,2026-11-24
@@ -1017,6 +1041,7 @@ INTENTECH,Information Technology,Information Technology,IT - Services,IT Enabled
 INTERARCH,Industrials,Construction,Construction,Civil Construction,screener.in/company/INTERARCH/,2026-11-24
 INTLCONV,Industrials,Capital Goods,Industrial Manufacturing,Industrial Products,screener.in/company/INTLCONV/,2026-11-24
 INVENTURE,Financial Services,Financial Services,Capital Markets,Stockbroking & Allied,screener.in/company/INVENTURE/,2026-11-24
+INVPRECQ,Industrials,Capital Goods,Industrial Products,Castings & Forgings,screener.in/company/INVPRECQ/,2026-12-27
 IOB,Financial Services,Financial Services,Banks,Public Sector Bank,screener.in/company/IOB/,2026-11-24
 IOC,Energy,"Oil, Gas & Consumable Fuels",Petroleum Products,Refineries & Marketing,screener.in/company/IOC/,2026-11-24
 IOLCP,Healthcare,Healthcare,Pharmaceuticals & Biotechnology,Pharmaceuticals,screener.in/company/IOLCP/,2026-11-24
@@ -1124,6 +1149,7 @@ KALAMANDIR,Consumer Discretionary,Consumer Services,Retailing,Speciality Retail,
 KALPATARU,Consumer Discretionary,Realty,Realty,"Residential, Commercial Projects",screener.in/company/KALPATARU/,2026-11-24
 KALYANIFRG,Industrials,Capital Goods,Industrial Products,Castings & Forgings,screener.in/company/KALYANIFRG/,2026-11-24
 KALYANKJIL,Consumer Discretionary,Consumer Durables,Consumer Durables,"Gems, Jewellery And Watches",screener.in/company/KALYANKJIL/,2026-11-24
+KAMAHOLD,Financial Services,Financial Services,Finance,Holding Company,screener.in/company/KAMAHOLD/,2026-12-27
 KAMATHOTEL,Consumer Discretionary,Consumer Services,Leisure Services,Hotels & Resorts,screener.in/company/KAMATHOTEL/,2026-11-24
 KAMDHENU,Industrials,Capital Goods,Industrial Products,Iron & Steel Products,screener.in/company/KAMDHENU/,2026-11-24
 KAMOPAINTS,Consumer Discretionary,Consumer Durables,Consumer Durables,Paints,screener.in/company/KAMOPAINTS/,2026-11-24
@@ -1150,6 +1176,7 @@ KEC,Industrials,Construction,Construction,Civil Construction,screener.in/company
 KECL,Industrials,Capital Goods,Electrical Equipment,Other Electrical Equipment,screener.in/company/KECL/,2026-11-24
 KEI,Industrials,Capital Goods,Industrial Products,Cables - Electricals,screener.in/company/KEI/,2026-11-24
 KELLTONTEC,Information Technology,Information Technology,IT - Services,IT Enabled Services,screener.in/company/KELLTONTEC/,2026-11-24
+KENNAMET,Industrials,Capital Goods,Industrial Manufacturing,Industrial Products,screener.in/company/KENNAMET/,2026-12-27
 KERNEX,Services,Services,Transport Services,Transport Related Services,screener.in/company/KERNEX/,2026-11-24
 KESORAMIND,Commodities,Construction Materials,Cement & Cement Products,Cement & Cement Products,screener.in/company/KESORAMIND/,2026-11-24
 KEYFINSERV,Financial Services,Financial Services,Capital Markets,Stockbroking & Allied,screener.in/company/KEYFINSERV/,2026-11-24
@@ -1164,6 +1191,7 @@ KIMS,Healthcare,Healthcare,Healthcare Services,Hospital,screener.in/company/KIMS
 KINGFA,Industrials,Capital Goods,Industrial Products,Plastic Products - Industrial,screener.in/company/KINGFA/,2026-11-24
 KIOCL,Commodities,Metals & Mining,Ferrous Metals,Sponge Iron,screener.in/company/KIOCL/,2026-11-24
 KIRIINDUS,Commodities,Chemicals,Chemicals & Petrochemicals,Dyes And Pigments,screener.in/company/KIRIINDUS/,2026-11-24
+KIRLFER,Commodities,Metals & Mining,Ferrous Metals,Pig Iron,screener.in/company/KIRLFER/,2026-12-27
 KIRLOSBROS,Industrials,Capital Goods,Industrial Products,"Compressors, Pumps & Diesel Engines",screener.in/company/KIRLOSBROS/,2026-11-24
 KIRLOSENG,Industrials,Capital Goods,Industrial Products,"Compressors, Pumps & Diesel Engines",screener.in/company/KIRLOSENG/,2026-11-24
 KIRLOSIND,Industrials,Capital Goods,Industrial Products,Iron & Steel Products,screener.in/company/KIRLOSIND/,2026-11-24
@@ -1171,6 +1199,8 @@ KIRLPNU,Industrials,Capital Goods,Industrial Products,"Compressors, Pumps & Dies
 KISSHT,Financial Services,Financial Services,Finance,Other Financial Services,screener.in/company/KISSHT/,2026-11-24
 KITEX,Consumer Discretionary,Textiles,Textiles & Apparels,Garments & Apparels,screener.in/company/KITEX/,2026-11-24
 KKCL,Consumer Discretionary,Textiles,Textiles & Apparels,Garments & Apparels,screener.in/company/KKCL/,2026-11-24
+KLBRENG-B,Industrials,Capital Goods,Industrial Manufacturing,Industrial Products,screener.in/company/KLBRENG-B/,2026-12-27
+KMCSHIL,Healthcare,Healthcare,Healthcare Services,Hospital,screener.in/company/KMCSHIL/,2026-12-27
 KMEW,Services,Services,Engineering Services,Dredging,screener.in/company/KMEW/,2026-11-24
 KMSUGAR,Fast Moving Consumer Goods,Fast Moving Consumer Goods,Agricultural Food & other Products,Sugar,screener.in/company/KMSUGAR/,2026-11-24
 KNACK,Industrials,Capital Goods,Industrial Products,Packaging,screener.in/company/KNACK/,2026-11-24
@@ -1185,7 +1215,9 @@ KOTAKBANK,Financial Services,Financial Services,Banks,Private Sector Bank,screen
 KOTARISUG,Fast Moving Consumer Goods,Fast Moving Consumer Goods,Agricultural Food & other Products,Sugar,screener.in/company/KOTARISUG/,2026-11-24
 KOTHARIPET,Commodities,Chemicals,Chemicals & Petrochemicals,Petrochemicals,screener.in/company/KOTHARIPET/,2026-11-24
 KOTHARIPRO,Services,Services,Commercial Services & Supplies,Trading & Distributors,screener.in/company/KOTHARIPRO/,2026-11-24
+KOTIC,Consumer Discretionary,Consumer Durables,Consumer Durables,Leather And Leather Products,screener.in/company/KOTIC/,2026-12-27
 KOTYARK,Energy,"Oil, Gas & Consumable Fuels",Petroleum Products,Refineries & Marketing,screener.in/company/KOTYARK/,2026-11-24
+KOVAI,Healthcare,Healthcare,Healthcare Services,Hospital,screener.in/company/KOVAI/,2026-12-27
 KPEL,Utilities,Power,Power,Power Generation,screener.in/company/KPEL/,2026-11-24
 KPIGREEN,Utilities,Power,Power,Power Generation,screener.in/company/KPIGREEN/,2026-11-24
 KPIL,Industrials,Construction,Construction,Civil Construction,screener.in/company/KPIL/,2026-11-24
@@ -1371,6 +1403,7 @@ MHRIL,Consumer Discretionary,Consumer Services,Leisure Services,Hotels & Resorts
 MICEL,Industrials,Capital Goods,Industrial Products,Other Industrial Products,screener.in/company/MICEL/,2026-11-24
 MIDHANI,Industrials,Capital Goods,Aerospace & Defense,Aerospace & Defense,screener.in/company/MIDHANI/,2026-11-24
 MIDWESTLTD,Consumer Discretionary,Consumer Durables,Consumer Durables,Granites & Marbles,screener.in/company/MIDWESTLTD/,2026-11-24
+MIIL,Consumer Discretionary,Realty,Realty,"Residential, Commercial Projects",screener.in/company/MIIL/,2026-12-27
 MILEGEARS,Consumer Discretionary,Automobile and Auto Components,Auto Components,Auto Components & Equipments,screener.in/company/MILEGEARS/,2026-12-24
 MILKYMIST,Fast Moving Consumer Goods,Fast Moving Consumer Goods,Food Products,Dairy Products,screener.in/company/MILKYMIST/,2026-11-24
 MINDACORP,Consumer Discretionary,Automobile and Auto Components,Auto Components,Auto Components & Equipments,screener.in/company/MINDACORP/,2026-11-24
@@ -1381,6 +1414,7 @@ MKPL,Fast Moving Consumer Goods,Fast Moving Consumer Goods,Agricultural Food & o
 MMFL,Consumer Discretionary,Automobile and Auto Components,Auto Components,Auto Components & Equipments,screener.in/company/MMFL/,2026-11-24
 MMP,Commodities,Metals & Mining,Non - Ferrous Metals,Aluminium,screener.in/company/MMP/,2026-11-24
 MMTC,Services,Services,Commercial Services & Supplies,Trading & Distributors,screener.in/company/MMTC/,2026-11-24
+MMWL,Consumer Discretionary,"Media, Entertainment & Publication",Entertainment,"Film Production, Distribution & Exhibition",screener.in/company/MMWL/,2026-12-27
 MOBIKWIK,Financial Services,Financial Services,Financial Technology (Fintech),Financial Technology (Fintech),screener.in/company/MOBIKWIK/,2026-11-24
 MODINATUR,Fast Moving Consumer Goods,Fast Moving Consumer Goods,Agricultural Food & other Products,Other Agricultural Products,screener.in/company/MODINATUR/,2026-11-24
 MODIRUBBER,Consumer Discretionary,Automobile and Auto Components,Auto Components,Tyres & Rubber Products,screener.in/company/MODIRUBBER/,2026-11-24
@@ -1489,9 +1523,11 @@ NILKAMAL,Consumer Discretionary,Consumer Durables,Consumer Durables,Plastic Prod
 NINSYS,Information Technology,Information Technology,IT - Software,Computers - Software & Consulting,screener.in/company/NINSYS/,2026-11-24
 NIPPOBATRY,Fast Moving Consumer Goods,Fast Moving Consumer Goods,Household Products,Household Products,screener.in/company/NIPPOBATRY/,2026-11-24
 NIRAJ,Industrials,Construction,Construction,Civil Construction,screener.in/company/NIRAJ/,2026-11-24
+NIRLON,Services,Services,Commercial Services & Supplies,Diversified Commercial Services,screener.in/company/NIRLON/,2026-12-27
 NITCO,Consumer Discretionary,Consumer Durables,Consumer Durables,Ceramics,screener.in/company/NITCO/,2026-11-24
 NITINSPIN,Consumer Discretionary,Textiles,Textiles & Apparels,Other Textile Products,screener.in/company/NITINSPIN/,2026-11-24
 NITIRAJ,Consumer Discretionary,Consumer Durables,Consumer Durables,Consumer Electronics,screener.in/company/NITIRAJ/,2026-11-24
+NITTAGELA,Commodities,Chemicals,Chemicals & Petrochemicals,Specialty Chemicals,screener.in/company/NITTAGELA/,2026-12-27
 NIVABUPA,Financial Services,Financial Services,Insurance,General Insurance,screener.in/company/NIVABUPA/,2026-11-24
 NLCINDIA,Utilities,Power,Power,Power Generation,screener.in/company/NLCINDIA/,2026-11-24
 NMDC,Commodities,Metals & Mining,Minerals & Mining,Industrial Minerals,screener.in/company/NMDC/,2026-11-24
@@ -1532,6 +1568,7 @@ OMNI,Industrials,Capital Goods,Industrial Manufacturing,Industrial Products,scre
 ONEPOINT,Services,Services,Commercial Services & Supplies,Business Process Outsourcing (BPO)/ Knowledge Process Outsourcing (KPO),screener.in/company/ONEPOINT/,2026-11-24
 ONESOURCE,Healthcare,Healthcare,Pharmaceuticals & Biotechnology,Pharmaceuticals,screener.in/company/ONESOURCE/,2026-11-24
 ONGC,Energy,"Oil, Gas & Consumable Fuels",Oil,Oil Exploration & Production,screener.in/company/ONGC/,2026-11-24
+ONIXSOLAR,Commodities,Metals & Mining,Non - Ferrous Metals,Copper,screener.in/company/ONIXSOLAR/,2026-12-27
 ONMOBILE,Consumer Discretionary,"Media, Entertainment & Publication",Media,Web based media and service,screener.in/company/ONMOBILE/,2026-11-24
 ONWARDTEC,Information Technology,Information Technology,IT - Services,IT Enabled Services,screener.in/company/ONWARDTEC/,2026-11-24
 OPTIEMUS,Telecommunication,Telecommunication,Telecom - Equipment & Accessories,Telecom - Equipment & Accessories,screener.in/company/OPTIEMUS/,2026-11-24
@@ -1564,6 +1601,7 @@ PAKKA,Commodities,Forest Materials,"Paper, Forest & Jute Products",Paper & Paper
 PANACEABIO,Healthcare,Healthcare,Pharmaceuticals & Biotechnology,Pharmaceuticals,screener.in/company/PANACEABIO/,2026-11-24
 PANACHE,Information Technology,Information Technology,IT - Services,IT Enabled Services,screener.in/company/PANACHE/,2026-11-24
 PANAMAPET,Energy,"Oil, Gas & Consumable Fuels",Petroleum Products,Lubricants,screener.in/company/PANAMAPET/,2026-11-24
+PANORAMA,Consumer Discretionary,"Media, Entertainment & Publication",Entertainment,"Film Production, Distribution & Exhibition",screener.in/company/PANORAMA/,2026-12-27
 PANSARI,Consumer Discretionary,Realty,Realty,"Residential, Commercial Projects",screener.in/company/PANSARI/,2026-11-24
 PAR,Healthcare,Healthcare,Pharmaceuticals & Biotechnology,Pharmaceuticals,screener.in/company/PAR/,2026-11-24
 PARACABLES,Industrials,Capital Goods,Industrial Products,Cables - Electricals,screener.in/company/PARACABLES/,2026-11-24
@@ -1912,6 +1950,7 @@ SFL,Consumer Discretionary,Consumer Durables,Consumer Durables,"Furniture, Home 
 SGFIN,Financial Services,Financial Services,Finance,Non Banking Financial Company (NBFC),screener.in/company/SGFIN/,2026-11-24
 SGIL,Industrials,Capital Goods,Industrial Products,Castings & Forgings,screener.in/company/SGIL/,2026-11-24
 SGMART,Commodities,Metals & Mining,Metals & Minerals Trading,Trading - Metals,screener.in/company/SGMART/,2026-11-24
+SGRL,Healthcare,Healthcare,Pharmaceuticals & Biotechnology,Pharmaceuticals,screener.in/company/SGRL/,2026-12-27
 SHADOWFAX,Services,Services,Transport Services,Logistics Solution Provider,screener.in/company/SHADOWFAX/,2026-11-24
 SHAH,Industrials,Capital Goods,Industrial Products,Iron & Steel Products,screener.in/company/SHAH/,2026-11-24
 SHAHALLOYS,Industrials,Capital Goods,Industrial Products,Iron & Steel Products,screener.in/company/SHAHALLOYS/,2026-11-24
@@ -2089,6 +2128,7 @@ SUNDROP,Fast Moving Consumer Goods,Fast Moving Consumer Goods,Food Products,Pack
 SUNFLAG,Industrials,Capital Goods,Industrial Products,Iron & Steel Products,screener.in/company/SUNFLAG/,2026-11-24
 SUNLITE,Industrials,Capital Goods,Industrial Products,"Aluminium, Copper & Zinc Products",screener.in/company/SUNLITE/,2026-11-24
 SUNPHARMA,Healthcare,Healthcare,Pharmaceuticals & Biotechnology,Pharmaceuticals,screener.in/company/SUNPHARMA/,2026-11-24
+SUNRAKSHAK,Consumer Discretionary,Textiles,Textiles & Apparels,Other Textile Products,screener.in/company/SUNRAKSHAK/,2026-12-27
 SUNSHINE,Consumer Discretionary,"Media, Entertainment & Publication",Entertainment,"Film Production, Distribution & Exhibition",screener.in/company/SUNSHINE/,2026-12-24
 SUNTECK,Consumer Discretionary,Realty,Realty,"Residential, Commercial Projects",screener.in/company/SUNTECK/,2026-11-24
 SUNTV,Consumer Discretionary,"Media, Entertainment & Publication",Entertainment,TV Broadcasting & Software Production,screener.in/company/SUNTV/,2026-11-24
@@ -2128,6 +2168,7 @@ SYNGENE,Healthcare,Healthcare,Healthcare Services,"Healthcare Research, Analytic
 SYRMA,Industrials,Capital Goods,Industrial Manufacturing,Industrial Products,screener.in/company/SYRMA/,2026-11-24
 SYSTANGO,Information Technology,Information Technology,IT - Software,Computers - Software & Consulting,screener.in/company/SYSTANGO/,2026-11-24
 SYSTMTXC,Financial Services,Financial Services,Capital Markets,Stockbroking & Allied,screener.in/company/SYSTMTXC/,2026-11-24
+TAALTECH,Services,Services,Transport Services,Airline,screener.in/company/TAALTECH/,2026-12-27
 TAC,Information Technology,Information Technology,IT - Software,Computers - Software & Consulting,screener.in/company/TAC/,2026-11-24
 TAINWALCHM,Industrials,Capital Goods,Industrial Products,Plastic Products - Industrial,screener.in/company/TAINWALCHM/,2026-11-24
 TAJGVK,Consumer Discretionary,Consumer Services,Leisure Services,Hotels & Resorts,screener.in/company/TAJGVK/,2026-11-24
@@ -2171,6 +2212,7 @@ TECHLABS,Information Technology,Information Technology,IT - Software,Computers -
 TECHM,Information Technology,Information Technology,IT - Software,Computers - Software & Consulting,screener.in/company/TECHM/,2026-11-24
 TECHNOCRAF,Utilities,Utilities,Other Utilities,Water Supply & Management,screener.in/company/TECHNOCRAF/,2026-12-05
 TECHNOE,Industrials,Construction,Construction,Civil Construction,screener.in/company/TECHNOE/,2026-11-24
+TECHNVISN,Information Technology,Information Technology,IT - Software,Software Products,screener.in/company/TECHNVISN/,2026-12-27
 TEGA,Industrials,Capital Goods,Industrial Manufacturing,Industrial Products,screener.in/company/TEGA/,2026-11-24
 TEJASCARGO,Services,Services,Transport Services,Logistics Solution Provider,screener.in/company/TEJASCARGO/,2026-11-24
 TEJASNET,Telecommunication,Telecommunication,Telecom - Equipment & Accessories,Telecom - Equipment & Accessories,screener.in/company/TEJASNET/,2026-11-24
@@ -2182,6 +2224,7 @@ TEXINFRA,Services,Services,Commercial Services & Supplies,Diversified Commercial
 TEXMOPIPES,Industrials,Capital Goods,Industrial Products,Plastic Products - Industrial,screener.in/company/TEXMOPIPES/,2026-11-24
 TEXRAIL,Industrials,Capital Goods,Industrial Manufacturing,Railway Wagons,screener.in/company/TEXRAIL/,2026-11-24
 TFCILTD,Financial Services,Financial Services,Finance,Financial Institution,screener.in/company/TFCILTD/,2026-11-24
+TGVSL,Commodities,Chemicals,Chemicals & Petrochemicals,Commodity Chemicals,screener.in/company/TGVSL/,2026-12-27
 THANGAMAYL,Consumer Discretionary,Consumer Durables,Consumer Durables,"Gems, Jewellery And Watches",screener.in/company/THANGAMAYL/,2026-11-24
 THEINVEST,Financial Services,Financial Services,Finance,Other Financial Services,screener.in/company/THEINVEST/,2026-11-24
 THEJO,Industrials,Capital Goods,Industrial Manufacturing,Industrial Products,screener.in/company/THEJO/,2026-11-24
@@ -2262,6 +2305,7 @@ UGROCAP,Financial Services,Financial Services,Finance,Non Banking Financial Comp
 UJINPHARMA,Commodities,Chemicals,Chemicals & Petrochemicals,Trading - Chemicals,screener.in/company/UJINPHARMA/,2026-12-24
 UJJIVANSFB,Financial Services,Financial Services,Banks,Other Bank,screener.in/company/UJJIVANSFB/,2026-11-24
 ULTRACEMCO,Commodities,Construction Materials,Cement & Cement Products,Cement & Cement Products,screener.in/company/ULTRACEMCO/,2026-11-24
+ULTRAMAR,Commodities,Chemicals,Chemicals & Petrochemicals,Dyes And Pigments,screener.in/company/ULTRAMAR/,2026-12-27
 UNICHEMLAB,Healthcare,Healthcare,Pharmaceuticals & Biotechnology,Pharmaceuticals,screener.in/company/UNICHEMLAB/,2026-11-24
 UNIDT,Industrials,Capital Goods,Industrial Manufacturing,Industrial Products,screener.in/company/UNIDT/,2026-11-24
 UNIECOM,Information Technology,Information Technology,IT - Software,Software Products,screener.in/company/UNIECOM/,2026-11-24
@@ -2404,6 +2448,7 @@ WOCKPHARMA,Healthcare,Healthcare,Pharmaceuticals & Biotechnology,Pharmaceuticals
 WOMANCART,Consumer Discretionary,Consumer Services,Retailing,E-Retail/ E-Commerce,screener.in/company/WOMANCART/,2026-11-24
 WONDERLA,Consumer Discretionary,Consumer Services,Leisure Services,Amusement Parks/ Other Recreation,screener.in/company/WONDERLA/,2026-11-24
 WORTHPERI,Industrials,Capital Goods,Industrial Products,Packaging,screener.in/company/WORTHPERI/,2026-11-24
+WPIL,Industrials,Capital Goods,Industrial Manufacturing,Industrial Products,screener.in/company/WPIL/,2026-12-27
 WSI,Industrials,Construction,Construction,Civil Construction,screener.in/company/WSI/,2026-11-24
 WSTCSTPAPR,Commodities,Forest Materials,"Paper, Forest & Jute Products",Paper & Paper Products,screener.in/company/WSTCSTPAPR/,2026-11-24
 WTICAB,Services,Services,Transport Services,Road Transport,screener.in/company/WTICAB/,2026-11-24
@@ -2432,6 +2477,7 @@ ZIMLAB,Healthcare,Healthcare,Pharmaceuticals & Biotechnology,Pharmaceuticals,scr
 ZODIAC,Industrials,Construction,Construction,Civil Construction,screener.in/company/ZODIAC/,2026-11-24
 ZODIACLOTH,Consumer Discretionary,Textiles,Textiles & Apparels,Garments & Apparels,screener.in/company/ZODIACLOTH/,2026-11-24
 ZOTA,Healthcare,Healthcare,Pharmaceuticals & Biotechnology,Pharmaceuticals,screener.in/company/ZOTA/,2026-11-24
+ZSARACOM,Financial Services,Financial Services,Finance,Non Banking Financial Company (NBFC),screener.in/company/ZSARACOM/,2026-12-27
 ZTECH,Utilities,Utilities,Other Utilities,Waste Management,screener.in/company/ZTECH/,2026-11-24
 ZUARI,Commodities,Chemicals,Fertilizers & Agrochemicals,Fertilizers,screener.in/company/ZUARI/,2026-11-24
 ZUARIIND,Fast Moving Consumer Goods,Fast Moving Consumer Goods,Agricultural Food & other Products,Sugar,screener.in/company/ZUARIIND/,2026-11-24
