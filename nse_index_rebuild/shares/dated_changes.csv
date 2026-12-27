@@ -1386,7 +1386,7 @@ IOB,2003-10-07,544800000,2003-10-06,bse_announcement,BSE notice 20031014-10,"+ 1
 IOB,2004-03-31,544800000,2003-03-31,drop,,the change is dated above from the BSE notices
 IOC,2007-06-16,1192374306,2007-06-15,bse_announcement,BSE notice 20070625-20,"+ 24,362,106; allotment day and running total in the notice"
 IOC,2008-03-31,1192374306,2007-03-31,drop,,the change is dated above from the BSE notices
-ISMETALTUB,1999-03-31,25404500,1998-03-31,drop,,"the count of Kalyani Seamless Tubes, not of this company, which had 15,965,581 shares on 31 March 1998 and 1999 (1999 report p22)"
+ISMETALTUB,1999-03-31,25404500,1998-03-31,drop,,"the count of Kalyani Seamless Tubes, not of this company, which had 15,965,581 shares on 31 March and 31 December 1998 (report of 1999, p22)"
 ISMETALTUB,2000-04-24,22036582,2000-04-23,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2000/INDIAN_SEAMLESS_METAL_TUBES_LTD-531362-MARCH-2000.PDF,"scheme effective 24 April 2000 (p21-22), allotment day not given: 15,685,457 and 6,351,125 shares to the holders of the two merged companies"
 ISMETALTUB,2001-03-31,22036582,1999-03-31,drop,,the change is dated above
 ITCBHADRA,1998-12-23,87831578,1998-12-22,dated_report,"ITC Bhadrachalam Paperboards annual report, March 1999","+ 19,120,000"
@@ -1491,6 +1491,7 @@ JSWISPAT,1999-02-08,692568025,1999-02-07,dated_report,https://www.bseindia.com/H
 JSWISPAT,1999-03-31,692568025,1998-03-31,drop,,the change is dated above
 JSWISPAT,2005-12-08,1222442218,2005-12-07,bse_announcement,"BSE notice 20060418-14, scrip 500305",share capital re-organised and Ispat Metallics merged; no dealings from 8 December 2005 (record date 15 December) to 19 April 2006
 JSWISPAT,2006-03-31,1222442218,2005-03-31,drop,,the change is dated above
+JSWSTEEL,2005-03-23,129039142,2005-03-22,bse_announcement,"BSE notice 20050321-21, scrip 500228","listed from 23 March 2005 after the scheme: 56,485,500 to the old holders (16 to 1) + 28,555,142 to lenders for debt + 43,998,500 to the holders of Jindal Iron and Steel"
 JSWSTEEL,2005-11-30,147032474,2005-11-29,bse_announcement,"BSE announcement of 2005-11-30, scrip 500228","announcement of 2006-01-17 gives the capital before it as Rs 147,03,24,740"
 JSWSTEEL,2006-01-17,156975517,2006-01-16,bse_announcement,"BSE announcement of 2006-01-17, scrip 500228",stated
 JSWSTEEL,2006-03-31,156975517,2005-03-23,drop,,the change is dated above
@@ -2545,7 +2546,7 @@ VIDEOIND,2008-03-31,229450764,2007-03-31,drop,,the change is dated above from th
 VIJAYABANK,2003-11-07,433517800,2003-11-06,bse_announcement,"BSE notice 20031114-4, scrip 532401","+ 100,000,000 (public issue)"
 VIJAYABANK,2004-03-31,433517800,2003-03-31,drop,,the change is dated above
 VIPIND,2006-03-31,15555000,2005-03-31,bse_announcement,BSE notice 20060522-21,"+ 200,000; running total in the notice; the day is that of the next dated count"
-VIPIND,2007-02-01,24861813,2007-01-31,bse_announcement,"BSE notice 20070326-27, scrip 507880","scheme effective 1 February 2007: - 7,493,187 (cross-held shares cancelled) + 16,800,000 to the holders of Blow Plast, allotted on 6 March 2007"
+VIPIND,2007-03-06,24861813,2007-01-31,bse_announcement,"BSE notice 20070326-27, scrip 507880","- 7,493,187 (cross-held shares cancelled, scheme effective 1 February 2007) + 16,800,000 to the holders of Blow Plast"
 VIPIND,2007-03-23,25461813,2007-03-22,dated_report,https://www.bseindia.com/HIS_ANN_RPT/HISTANNR/2007/VIP_INDS_LTD-507880-MARCH-2007.PDF,"+ 600,000"
 VIPIND,2007-03-31,25461813,2006-03-31,drop,,the change is dated above
 VIPIND,2008-02-22,28263463,2008-02-21,bse_announcement,BSE notice 20080319-15,"+ 2,801,650 to the holders of Aristocrat Luggage, allotted on 22 February 2008"
