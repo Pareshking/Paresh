@@ -65,7 +65,7 @@ def build_band(market_caps: pd.DataFrame, nifty_1000: set[str], previous: dict[s
     if not states:
         return pd.DataFrame(columns=COLUMNS)
     # The series the list's own screen kept (EQ before BE), not a second rule.
-    listed = xu.members(market_caps, set(), floor=un.TRACK_FLOOR_CR * CRORE)
+    listed = xu.members(market_caps, set(), floor=un.TRACK_FLOOR_CR * CRORE, permitted=un.PERMITTED)
     series = dict(zip(listed["Symbol"].astype(str), listed["Series"].astype(str)))
     syms = sorted(states, key=lambda s: -caps[s])
     return pd.DataFrame({

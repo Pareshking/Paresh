@@ -167,6 +167,8 @@ Moved from the row on 26 Dec: r9 on its merge (7f435b1, 25 Dec) passed in both. 
 
 **Moved from TODO, 24 Dec 2026:** [ ] Plan agreed 5 Dec, method owner-confirmed 12 Dec. Syncs 22:35 IST on 30 and 31 Dec (`trig_013tGKwz2BhbSotszDAKkkSz`, `trig_012zpBJFKw7TFaqDMT6iphws`); rehearsal 2 dry-run 24 Dec (`trig_01AedwmvaVnfUqebdEYsJTkf`). Done: rehearsals 0 and 1 (15 Dec: twelve faults fixed with tests, #849; `docs/archive/S278_REHEARSAL_1_2026-12-15.md`), S198 (a), (c), (e), S197 (a). Left: S137 (NSE's circular, by 27 Jan); rehearsal 2 (24 Dec). [notes](archive/TODO_NOTES_2026-12.md#s278)
 
+**Moved from TODO, 26 Dec 2026:** Done: rehearsals 0, 1 (#849) and 2 (24 Dec, on 3b56d96, again on 111dc6a and 8cb81c3 (#878): no book, rank or bundle changed; 8cb81c3's 2 Jan glossary check failed on S243's breadth note, fixed ("200D SMA"); r6 (1060b7d) passed (CI 26 of 26 at three clocks, books as r4's), but the 1000 read INDIAGLYCO unpriced while NSE's Total Market file lags its 11 Dec notice, fixed (`nifty_1000_former`; step 2b now rehearsed); the January books equal the record's; the 2 Jan CI fault and four clock tests fixed by #869; the L1 false alarm and a CI flake fixed 24 Dec; [write-up](S278_REHEARSAL_2_2026-12-24.md)), S198 (a), (c), (e), S197 (a), S137 (#879).
+
 **24 Dec, rehearsal 2** ([write-up](S278_REHEARSAL_2_2026-12-24.md)), on 3b56d96, then the commit frozen for January; the
 owner lifted the freeze later that day, so its checks run again on the last commit before 30 Dec
 (`trig_017WiDzjfk3tVNVNSiPDFyAf`, 00:43 IST 30 Dec; the 30 Dec night task compares main's head at 22:35 IST with it).
@@ -445,3 +447,11 @@ The row as it stood on 25 Dec 2026:
 The row as it stood on 25 Dec 2026:
 
 | S326 | A shorter Screener walk (user, 24 Dec 2026: "reduce screener.in time consumption"; "let's test it first how fast does it support so I can ask") | The user's answer from its owner on a pace; then five nights at that pace, no refusal, prices unchanged | [ ] 24 Dec, from a session: one stock a second served all 1,557 in 27.3 min, no refusal, 0 of 364,427 closes different (tonight's walk with our pause: 53.6 min). No pause, or 25 at a time with our pause: refused (429) after 54 and 55. From GitHub the same pace was refused after 316 stocks (#886, not merged). Ask its owner for a pace first |
+
+## S330
+
+**Moved from TODO, 27 Dec 2026 (the full row):**
+
+| # | What | How we know it is done | Status |
+|---|---|---|---|
+| S330 | The 750's list follows NSE's notices, as the Nifty 1000's does (rehearsal r8, 25 Dec 2026). NSE changes its Total Market file between the afternoon before the effective day and about 04:00 IST on it; our 22:35 run on a signal night falls inside. If the change comes after it, that night's Actions and the record can differ by one trade, as the book is ranked on the next month's list | Before the 28 Jan signal: a notices ledger for the Total Market, its sum rule told of due notices, and a rehearsal case where the file changes after the signal night | [ ] Not before launch: on 24 Dec's closes HEGAM (81st) is the only leaver that counts, but the list change also re-scores every name (r9), so a holding 88th to 92nd can differ; the lowest is 58th. 31 Dec 08:00 IST: compared by hand. A change first recorded on the 31 Dec or 1 Jan night is dated by 1 Jan and moves the book too (r8); the 31 Dec night task compares |

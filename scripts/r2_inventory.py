@@ -96,12 +96,12 @@ def storage_report(archive: R2Archive, today: date, recent_days: int = RECENT_DA
 
 
 # Cloudflare R2's free allowance is 10 GB-month of Standard storage
-# (docs/MARKET_DATA_ARCHIVE_R2_SPEC.md). Owner, 15 Nov 2026: "we need to keep it
-# below 50% of Cloudflare limits". Counted in decimal GB, the smaller reading,
-# so the guard errs early. A warning at 40% leaves time to act before 50% fails.
+# (docs/MARKET_DATA_ARCHIVE_R2_SPEC.md), counted in decimal GB, the smaller reading, so the guard errs early.
+# Warn at 8 GB (owner, 27 Dec 2026: "Increase it to 8gb", when the history before 2010 took the bucket past 4 GB); fail at
+# 9 GB, while a month's growth still fits. To 27 Dec it was 4 and 5 GB (owner, 15 Nov 2026: "below 50% of Cloudflare limits").
 FREE_STORAGE_BYTES = 10 * 10**9
-STORAGE_WARN_SHARE = 0.40
-STORAGE_FAIL_SHARE = 0.50
+STORAGE_WARN_SHARE = 0.80
+STORAGE_FAIL_SHARE = 0.90
 
 
 def account_storage(client, own_bucket: str, own_bytes: int) -> dict[str, Any]:
@@ -137,7 +137,7 @@ def account_storage(client, own_bucket: str, own_bytes: int) -> dict[str, Any]:
 
 
 def storage_limit(storage: dict[str, Any], account: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Where the ACCOUNT stands against half of Cloudflare's free storage.
+    """Where the ACCOUNT stands against Cloudflare's free storage.
 
     Judged on the account total when every bucket could be listed; otherwise on
     what could be counted, marked incomplete, with a warning that other buckets

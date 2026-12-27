@@ -57,6 +57,22 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      # Before anything is written: what nse_closes_restore.yml puts back. Fails when the published closes cannot be read.
+      - name: Keep the closes and actions as they stand
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python scripts/fetch_nse_closes.py
+          mkdir -p before
+          cp data_cache/nse_prices_closes.parquet before/closes.parquet
+          cp data/nse_prices/actions.parquet before/actions.parquet
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nse-closes-before
+          path: before/
+          if-no-files-found: error
+          retention-days: 90
+
       - name: Download the long file's raw pack (NSE's bhavcopy, every security, from 2010)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

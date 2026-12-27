@@ -1,6 +1,8 @@
 # Changelog
 
 ## 2026-12-27
+- **Ultra Nano Cap's January list also holds shares listed on BSE that NSE permits to trade** (owner, 27 Dec): 47 more on 24 December's market caps, such as Bayer CropScience and Kovai Medical. Their prices are NSE's from the day NSE admitted them and BSE's before it. The other systems and every past list are unchanged (S198).
+- Behind the pages: a hand-started job can now add NSE's own closing prices for every Ultra Nano stock. Taking a large dividend out of a price needs them. No page or ranking changes yet (S331).
 - Backtest before 2010: Global Trust Bank is worth nothing after August 2004, because its holders got nothing. It was counted at its last price, Rs 1.20 (S331).
 - Backtest before 2010: VLS Finance's bonus of May 2000 is two shares for one, as its annual report says, not one for one. Backtest results are unchanged (S331).
 - Index history before 2010: two dates now follow NSE's notices (Nifty Next 50, 24 May 2004; Nifty 500, 1 September 2000). Backtest results are unchanged (S331).
