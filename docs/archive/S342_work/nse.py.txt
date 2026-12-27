@@ -1,0 +1,32 @@
+import pandas as pd,numpy as np,re,sys
+sys.path.insert(0,'/home/user/Paresh')
+import importlib.util
+S='/tmp/claude-0/s/193589310734/scratchpad/'
+import src.engine.pipeline
+from src.loaders.nse_bundle import dividend_amount
+sp=importlib.util.spec_from_file_location('bp','nse_index_rebuild/pre2010/build_prices.py');bp=importlib.util.module_from_spec(sp);sp.loader.exec_module(bp)
+N=pd.read_csv('nse_index_rebuild/pre2010/nse_actions_1995_2007.csv',parse_dates=['ex_date']);print(N.columns.tolist(),len(N))
+key=bp.chains();D=N[N.subject.str.contains(r'DIV|DVD',case=False,na=False)].copy();D['co']=D.symbol.map(key)
+fvc=[c for c in N if 'face' in c.lower()]
+def amt(t,fv):
+    t=str(t);a=dividend_amount(t) or 0
+    if a: return a,'rs'
+    p=[float(x) for x in re.findall(r'(\d+(?:\.\d+)?)\s*%',t)]
+    return (sum(p)/100*(fv if fv==fv and fv else 10),'pct') if p else (np.nan,'none')
+fv=pd.to_numeric(D[fvc[0]],errors='coerce') if fvc else pd.Series(np.nan,index=D.index)
+x=[amt(t,f) for t,f in zip(D.subject,fv)];D['amt']=[i[0] for i in x];D['how']=[i[1] for i in x]
+print(D.groupby([D.ex_date.dt.year,'how']).size().unstack(fill_value=0).T.to_string())
+P=pd.read_parquet(S+'early_vls/nse_long_1997_2009.parquet',columns=['company','date','close','factor'],);G={k:v.sort_values('date') for k,v in P.groupby('company')}
+R=[]
+for (co,d),g in D.dropna(subset=['co']).groupby(['co','ex_date']):
+    v=G.get(co)
+    if v is None: continue
+    a=g.drop_duplicates('subject').amt.sum();i=int(np.searchsorted(v.date.values,np.datetime64(d)))
+    if i<1 or i>=len(v) or not a>0: continue
+    pc=v.close.values[i-1];lo=np.searchsorted(v.date.values,np.datetime64(d-pd.Timedelta(days=40)));hi=np.searchsorted(v.date.values,np.datetime64(d+pd.Timedelta(days=40)))
+    f=v.factor.values[max(lo-1,0):hi+1];st=np.abs(f[:-1]/f[1:]-1).max() if len(f)>1 else 0
+    R.append((co,d.date(),round(a,3),len(g),pc,a/pc,v.close.values[i]/pc,st>.02,' + '.join(g.subject.drop_duplicates())[:80]))
+O=pd.DataFrame(R,columns='co ex amt n prev y move held what'.split());O['yr']=pd.to_datetime(O.ex).dt.year;O.to_pickle(S+'s342/nse_pre2008.pkl')
+b=O[O.y>=.1]
+print(pd.DataFrame({'priced':O.groupby('yr').size(),'10%+':b.groupby('yr').size(),'held':b[b.held].groupby('yr').size(),'9-11':O[O.y.between(.09,.11)].groupby('yr').size(),'6%+':O[O.y>=.06].groupby('yr').size()}).fillna(0).astype(int).T.to_string())
+pd.set_option('display.width',230);print(b[~b.held].to_string())

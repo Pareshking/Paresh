@@ -1,0 +1,25 @@
+from win import *
+import numpy as np
+inv={c:k for k,h in json.load(open(S+'bse/map.json')) for c in h}
+Gp={k:v.sort_values('date').reset_index(drop=True) for k,v in P.groupby('company')}
+def bseex(bc):   # days before closure at BSE, from its own dated rows, else 14
+    return bc-pd.Timedelta(days=14 if bc<pd.Timestamp('2002-04-01') else 5 if bc<pd.Timestamp('2003-04-01') else 2)
+seen=set();R=[]
+for f in glob.glob(S+'bse/act/*.gz')+glob.glob(G+'act/*.gz'):
+    c=os.path.basename(f)[:-3];k=inv.get(c)
+    if k not in Gp:continue
+    for r in json.loads(gzip.open(f).read()).get('Table2',[]):
+        if 'ividend' not in (r['purpose'] or ''):continue
+        dd=re.findall(r'\d\d/\d\d/\d{4}',r['BCRD'] or '');b=pd.to_datetime(dd[0],format='%d/%m/%Y') if dd else None
+        e=pd.to_datetime(r['Ex_date'],format='%d %b %Y') if r['Ex_date'] else (bseex(b) if b is not None else None)
+        if e is None or not 2000<=e.year<2010:continue
+        a=float(r['Details'] or 0);v=Gp[k];i=int(np.searchsorted(v.date.values,np.datetime64(e)))
+        if i<1 or i>=len(v):continue
+        lo,hi=max(0,i-25),min(len(v),i+25);s=v.factor.values[lo:hi];st=abs(s[:-1]/s[1:]-1).max() if len(s)>1 else 0
+        pc=v.close[i-1];mn=v.close[max(0,i-12):i+12].min()
+        if a==0:
+            if pc<60:print('ZERO',k,r['purpose'],r['BCRD'],r['Ex_date'],pc,round(st,3))
+        elif a/mn>=.09:R.append((k,str(e.date()),a,r['BCRD'],r['Ex_date'],pc,round(a/pc,3),round(a/mn,3),round(st,3),r['purpose']))
+for r in sorted(R,key=lambda r:r[1]):
+    if r[-2]<.02:print(r)
+print(len(R))

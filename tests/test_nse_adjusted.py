@@ -330,6 +330,27 @@ def test_a_large_dividend_is_taken_out_of_the_price_before_it():
     assert v["verdict"].tolist() == ["large dividend"]
 
 
+def test_one_payout_under_two_dates_is_taken_out_once():
+    """S342: FMGOETZE's Rs 94 of 4 Sep 2026 is also listed on 9 Apr 2026, day and month exchanged. Were the price to
+    fall on both days, only the larger fall is the payout's; two equal payouts of other dates both count."""
+    idx = pd.bdate_range("2026-04-07", "2026-09-08")
+    s = pd.Series(600.0, index=idx)
+    ghost, real = pd.Timestamp("2026-04-09"), pd.Timestamp("2026-09-04")
+    s[s.index >= ghost] = 540.0
+    s[s.index >= real] = 440.0
+    text = "Interim Dividend - Rs 94 Per Share"
+    acts = pd.concat([_dividend("FMGOETZE", ghost, text), _dividend("FMGOETZE", real, text)])
+    f, v = na.action_factors(s.to_frame("FMGOETZE"), acts)
+    assert v["verdict"].tolist() == ["duplicate", "large dividend"]
+    assert f.at[ghost, "FMGOETZE"] == 1.0 and np.isclose(f.at[real, "FMGOETZE"], 440 / 534)
+    other = pd.Timestamp("2026-04-20")
+    s = pd.Series(600.0, index=idx)
+    s[s.index >= other] = 540.0
+    s[s.index >= real] = 440.0
+    acts = pd.concat([_dividend("ABC", other, text), _dividend("ABC", real, text)])
+    assert na.action_factors(s.to_frame("ABC"), acts)[1]["verdict"].tolist() == ["large dividend"] * 2
+
+
 def test_every_amount_in_a_dividend_text_is_added():
     close = _closes(NAVIN=[420.0, 418.10, 332.80])
     f, _ = na.action_factors(close, _dividend(

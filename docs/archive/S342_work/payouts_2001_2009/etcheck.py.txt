@@ -1,0 +1,18 @@
+import sys;sys.path.insert(0,'/tmp/claude-0/s/193589310734/scratchpad/s342/gaps');from lib import *
+import numpy as np
+E=et();P=pd.read_parquet(S+'early_vls/nse_long_1997_2009.parquet',columns=['company','date','close','factor'])
+R=[]
+for k,v in P.groupby('company'):
+    if k not in E:continue
+    v=v.sort_values('date');d=v.date.values;c=v.close.values;f=v.factor.values
+    for a,ann,t,p,rem in E[k]:
+        if not 2000<=a.year<=2009 or not re.search(r'\d',p):continue
+        pc=float(re.sub('[^0-9.]','',p));i=int(np.searchsorted(d,np.datetime64(a)))
+        if i<1 or i>=len(d) or pc<=0:continue
+        lo=np.searchsorted(d,np.datetime64(a-pd.Timedelta(days=45)));hi=np.searchsorted(d,np.datetime64(a+pd.Timedelta(days=45)))
+        s=f[max(lo-1,0):hi+1];st=np.abs(s[:-1]/s[1:]-1).max() if len(s)>1 else 0
+        R.append((k,a.date(),t,pc,c[i-1],pc/10/c[i-1],pc/10/c[max(lo-1,0):hi].min(),st,ann,rem[:80]))
+O=pd.DataFrame(R,columns='co ex type pct prev y10 ymax step ann rem'.split());O.to_pickle(G+'etrows.pkl')
+print(len(O));pd.set_option('display.width',220)
+print(O[(O.y10>=.09)&(O.step<.02)].to_string())
+print('--- near, by any close 45d');print(O[(O.y10<.09)&(O.ymax>=.1)&(O.step<.02)].to_string())

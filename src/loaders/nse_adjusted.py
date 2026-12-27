@@ -342,8 +342,16 @@ def action_factors(close: pd.DataFrame, actions: pd.DataFrame
                 rows[-1]["verdict"] = "duplicate"
         else:
             rows.append({**out, "bc_factor": 1 - y, "verdict": "no move"})
-    for (sym, day), (_i, _amount, factor) in paid.items():
-        factors.at[day, sym] *= factor
+    # One payout under two dates (S342): NSE's daily file repeats some with day and month exchanged (FMGOETZE Rs 94: 9 Apr
+    # for 4 Sep 2026; JAGRAN, PTC) or some days late (GRAPHITE 2019). The date with the larger fall is the payout's.
+    for (sym, day), (i, amount, _factor) in sorted(paid.items(), key=lambda x: -rows[x[1][0]]["move"]):
+        if any(s == sym and d != day and a == amount and rows[j]["verdict"] == "large dividend"
+               and (abs((d - day).days) <= REPEAT_DAYS or _swapped(rows[i]["date"]) == rows[j]["date"])
+               for (s, d), (j, a, _f) in paid.items()):
+            rows[i]["verdict"] = "duplicate"
+    for (sym, day), (i, _amount, factor) in paid.items():
+        if rows[i]["verdict"] == "large dividend":
+            factors.at[day, sym] *= factor
     cols = ["symbol", "date", "kind", "bc_factor", "session", "move", "verdict", "until", "taken"]
     return factors, pd.DataFrame(rows, columns=cols)
 
@@ -376,6 +384,7 @@ def share_factors(factors: pd.DataFrame, verdicts: pd.DataFrame) -> pd.DataFrame
 # WYETH's Rs 145 the same day, PATNI 2010, IDFC 2023 (23 events, 2008-2026).
 # Factor C / (C + D) on the ex-date, C its close (since 11 Nov 2026; was (P - D) / P).
 LARGE_DIVIDEND = 0.10
+REPEAT_DAYS = 10                       # the same amount again this soon is one payout listed twice
 
 
 PREFERENCE_FACE = 10.0        # rupees: every bonus preference share NSE has listed with a ratio has this face value but ZEEL's Re 1

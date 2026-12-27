@@ -1,0 +1,32 @@
+import pandas as pd,numpy as np
+O='/tmp/claude-0/s/193589310734/scratchpad/s342/since2008/'
+V=pd.read_pickle(O+'V.pkl').sort_values(['sd','then']).reset_index(drop=True)
+W='https://www.business-standard.com/article/'
+extra={
+('IBSEC','2008-08-27'):'BSE list has no row for this company. News of 28 Apr 2008: "recommended a dividend of Rs 7.5 per share" https://www.oneindia.com/2008/04/28/indiabulls-securities-posts-4077-hike-in-net-at-rs-5344-cr-1209387944.html',
+('IBSEC','2012-10-31'):'BSE list has no row for this company; only the fall on both exchanges (BSE 11.07 to %BC%)',
+('MONSANTO','2008-06-02'):'BSE list has no row. Trendlyne: 180.00 interim, ex 2 Jun 2008 https://trendlyne.com/equity/corporate-actions/MONSANTO/874/monsanto-india-ltd (may copy NSE)',
+('PATNI','2010-08-30'):'BSE list has no row. "special interim dividend of Rs 63 a share" 13 Aug 2010 '+W+'companies/patni-declares-interim-dividend-of-rs-63-110081300184_1.html ; record date 31 Aug 2010 (iGate 6-K)',
+('JBCHEPHARM','2011-08-29'):'BSE list has no row. "plunges after turning ex-dividend" 29 Aug 2011, Rs 40 '+W+'markets/jb-chemicals-plunges-after-turning-ex-dividend-111082900101_1.html',
+('WYETH','2013-12-05'):'BSE list has no row. "slip on turning ex dividend today" 5 Dec 2013, Rs 145 '+W+'markets/pfizer-wyeth-slip-on-turning-ex-dividend-today-113120500250_1.html',
+('IDFC','2023-02-13'):'BSE list has no row. NSE circular FAOP55576, ex-date 13 Feb 2023, Rs 11 https://nsearchives.nseindia.com/content/circulars/FAOP55576.pdf',
+('BRITANNIA','2010-03-08'):'"one debenture of the face value of Rs.170 for every equity share held ... as on 9 March 2010" https://xim.edu.in/wp-content/uploads/jcr/cases/Case01BritanniaIndustriesLtd-Dec2011.PDF ; also https://www.rttnews.com/story.aspx?Id=962110&SMap=1',
+('SUNCLAYLTD','2023-03-24'):'BSE list: Scheme of Arrangement, same day; 116 preference shares of Rs 10 a share, evidence in notes.json (S331)',
+('SIYSIL','2026-08-21'):'BSE list: Scheme of Arrangement, same day; 4 + 3 preference shares of Rs 10 (S331)',
+}
+ghost={('JAGRAN','2026-05-06'):'5 Jun 2026',('FMGOETZE','2026-04-09'):'4 Sep 2026',('PTC','2026-10-08'):'10 Aug 2026',('GRAPHITE','2019-06-27'):'20 Jun 2019 (8.69%)'}
+rows=[]
+for r in V.itertuples():
+    k=(r.then,str(r.ex.date())) ; app=abs(r.fL-1)>.003; exp=r.close/(r.close+r.a)
+    s1='NSE list: '+r.nse if r.nse else 'NSE daily file: '+r.nsed
+    s2='BSE list: '+r.bse if r.bse else ''
+    if k in extra: s2=(s2+' ; ' if s2 else '')+extra[k].replace('%BC%',str(round(r.bclose,2)))
+    if k in ghost:
+        ver='not supported';s2='not in NSE yearly list nor BSE list on this day; the payout is that of '+ghost[k]+'; correctly not applied'
+        s1='NSE daily file only: '+r.nsed
+    elif app: ver='right' if abs(r.fL/exp-1)<.001 else 'wrong amount'
+    else: ver='right' if r.y<.1 else 'missing'
+    note='ghost row, factor stays 1' if k in ghost else ('taken out' if app else 'under 10%, rightly left in')
+    if app and abs(r.fP-1)<.003: note+='; missing in the published file, corrected in long_new'
+    rows.append(dict(symbol_then=r.then,symbol_now=r.now,ex_date=r.ex.date(),what='bonus debenture Rs 170' if r.then=='BRITANNIA' else 'bonus preference shares' if r.then in('SUNCLAYLTD','SIYSIL') else 'cash dividend',amount=round(r.a,4),face_value=r.face,close_before=r.prev,close_before_bse=round(r.bprev,2),close_ex_date=r.close,per_cent=round(100*r.y,3),factor_c_over_c_plus_d=round(exp,4),factor_long_new=round(r.fL,4),factor_published=round(r.fP,4),source1=s1,source2=s2,verdict=ver,note=note,columns_in_file=r.cols))
+D=pd.DataFrame(rows);D.to_csv(O+'payouts.csv',index=False);print(D.verdict.value_counts());print(D[['symbol_then','ex_date','per_cent','close_before_bse','verdict','note']].to_string());print(D[(D.per_cent.between(9,11))&(D.verdict=='right')].shape, (D.note.str.startswith('taken')).sum(),D[D.source2==''][['symbol_then','ex_date']])

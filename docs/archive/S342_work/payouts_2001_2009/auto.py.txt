@@ -1,0 +1,35 @@
+import sys;sys.path.insert(0,'/tmp/claude-0/s/193589310734/scratchpad/s342/gaps')
+from ev import *
+D=r'(?:any |a |the |payment of |equity |declaration of |declaring |such |final )*(?:any )?dividend'
+SN=re.compile(r"(?:(?:do(?:es)?|did|have|has|had|is|are|was|could|can|were)\s*[- ]?not[- ]*(?:been |be |in a position to |considered? |thought |deem\w* |able to |propos\w* |it |prudent |fit |to |found |recommend\w* |declar\w* )+"+D+r"|not to (?:recommend|declare|propose|pay)\b[^.]{0,25}dividend|regrets?[^.]{0,60}"+D+r"|(?:unable|inability|constrained)[^.]{0,45}(?:recommend|declare|propose)[^.]{0,25}dividend|\bno (?:equity |final )?dividend[^.]{0,30}(?:recommend|propos|declar|consider|paid|for the|is|was|has)|dividend[^.]{0,60}(?:has|have|is|was|could|are|were) not[^.]{0,12}(?:recommend|propos|declar|consider|paid)|"+D+r"\W{0,4}(?:in view|due to|because|owing)[^.]{0,120}(?:not|unable|regret)|skip[^.]{0,30}dividend|(?:conserve|plough|preserve)[^.]{0,140}dividend|dividend (?:rate|per share|payment date)?[\W@%]{0,14}(?:nil|not applicable)\b|proposed dividend\W{0,10}nil)",re.I)
+SP=re.compile(r"(?:recommend\w*|propos\w*|declar\w*|paid|payment of|pay)[^.]{0,90}?dividend[^.]{0,60}?(?:@|of|at)[^a-z]{0,12}(?:\(?rs\.?|re\.?|`)?\s?(\d[\d. ]{0,6})\s?(?:%|per ?cent|/-|per (?:equity )?share|paise|\()?.{0,100}|dividend (?:of|@) ?(?:rs\.?|re\.?)? ?\d.{0,120}|\d+ ?(?:%|per ?cent) (?:interim |final |equity )?dividend.{0,80}",re.I)
+BAD=re.compile(r'associate|mutual|cumulative|preference shares? of|encash|cheque|tax deduct|income ?tax|in excess|exceeding|TDS|subsidiar',re.I)
+CASH=re.compile(r"dividends?\s*(?:\(?incl[^)]{0,40}\)?|and tax[^\d]{0,20}|on equity[^\d]{0,12})?\s*paid[^\d]{0,30}\(?\d.{0,25}|proposed\s+(?:final |equity )?dividend[^\d.]{0,30}[\d.,()-]{3,}.{0,20}",re.I)
+def url(h,y):
+    for d in(G+'rep/%s.json',):
+        try:
+            for r in json.load(open(d%h)).get('Table',[]):
+                if int(r['Year'])==y and r['PDFDownload']:return r['PDFDownload']
+        except Exception:pass
+    return ''
+C={}
+def scan(p):
+    if p in C:return C[p]
+    f=sq(open(p,errors='replace').read())
+    n=[f[max(0,x.start()-60):x.end()+60] for x in SN.finditer(f)][:3]
+    q=[x.group(0)[:170] for x in SP.finditer(f) if not BAD.search(f[max(0,x.start()-50):x.end()+20])][:3]
+    c=[x.group(0)[:75] for x in CASH.finditer(f)][:4]
+    C[p]=(n,q,c,len(f));return C[p]
+if __name__=='__main__':
+    lo,hi,rmax=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3])
+    q=z[z.y.between(lo,hi)&(z['min']<60)];R=[]
+    for r in q.sort_values(['rk','company','y']).itertuples():
+        F=files(r.company);a=[(y,h,p) for (y,h),p in F.items() if y in(r.y,r.y+1)]
+        n=q2=c='';src=''
+        N0=[];P0=[];CA=[]
+        for y,h,p in a:
+            s=scan(p)
+            N0+=[(y,h,x) for x in s[0]];P0+=[(y,h,x) for x in s[1]];CA+=[(y,x) for x in s[2]]
+        v='noreport' if not a else 'neg' if N0 and not P0 else 'mixed' if N0 else 'pos' if P0 else 'silent'
+        R.append(dict(company=r.company,y=r.y,min=r.min,rk=r.rk,et=r.et,v=v,reps=[y for y,_,_ in a],N=N0,P=P0,C=CA))
+    R=pd.DataFrame(R);R.to_pickle(G+f'auto_{lo}_{hi}.pkl');print(pd.crosstab(R.v,R.y))

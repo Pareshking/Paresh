@@ -1,0 +1,13 @@
+import sys,json,os,gzip;sys.path.insert(0,'/home/user/Paresh')
+import requests,pandas as pd
+from src.core.http_headers import BSE_API
+from scripts.bse_api import fetch
+S='/tmp/claude-0/s/193589310734/scratchpad/';s=requests.Session();s.headers.update(BSE_API)
+for c in sys.argv[1:]:
+    p=S+f'bse/act/{c}.gz';q=S+f's342/gaps/act/{c}.gz'
+    if os.path.exists(p):b=gzip.open(p).read()
+    elif os.path.exists(q):b=gzip.open(q).read()
+    else:b=fetch(s,'actions',code=c);gzip.open(q,'wb').write(b)
+    print(c,[(r['purpose'],r['Details'],r['BCRD'],r['Ex_date']) for r in json.loads(b).get('Table2',[])])
+B=pd.read_pickle(S+'bse/ca.pkl')
+for c in sys.argv[1:]:print(c,[(str(r.d.date()),r.Purpose,r.BCRD_FROM,r.RD_Date) for r in B[(B.scrip_code.astype(str)==c)&(B.d<'2008')].itertuples()])

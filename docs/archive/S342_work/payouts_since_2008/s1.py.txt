@@ -1,0 +1,16 @@
+import pandas as pd,numpy as np
+O='/tmp/claude-0/s/193589310734/scratchpad/s342/since2008/'
+G=pd.read_pickle(O+'G.pkl');g=G[G.sd>='2010-01-01'].drop_duplicates(['sd','prev','close'])
+g=g[(g.Nmax>0)|(g.Bs>0)]
+b=g[(g.Bs>0)&(g.Nmax>0)].copy();b['y']=b[['Nmax','Bs']].max(axis=1)/b.prev;bad=b[(b.Nmax/b.Bs-1).abs()>=.02].sort_values('y')
+print('events',len(g),'both',len(b),'differ',len(bad),'nse only',(g.Bs==0).sum(),'bse only',(g.Nmax==0).sum())
+print(bad.tail(6)[['c','sd','Nmax','Bs','prev','y','txt','b']].to_string())
+o=g[g.Bs==0].assign(y=lambda d:d.Nmax/d.prev);print('nse only >=9%',(o.y>=.09).sum(),'8-9',((o.y>=.08)&(o.y<.09)).sum())
+D=pd.read_csv(O+'payouts.csv',parse_dates=['ex_date']);d=D[D.ex_date>='2010'];r=d[d.verdict!='not supported']
+print(len(d),'10%+',(r.per_cent>=10).sum(),'9-10',(r.per_cent<10).sum(),'9-11',(r.per_cent<=11).sum(),d.verdict.value_counts().to_dict())
+X=pd.read_pickle(O+'X.pkl');mp=pd.read_pickle(O+'bsemap2.pkl');e=[k for k,v in mp.items() if not v];x=X[X.c.isin(e)&X.prev.notna()].assign(y=lambda d:d.amt/d.prev);print(e);print(x.groupby('c').y.max().round(4).to_dict())
+T=pd.read_pickle(O+'T.pkl');t=T[T.d>='2010'].drop_duplicates(['d','prev','close']);print(t.cls.value_counts().to_dict())
+z=X[(X.ex>='2010')&(X.how=='none')&X.prev.notna()&X.text.str.contains('DIV')&~X.text.str.contains('SUB-DIV')];p=X[X.amt>0]
+near=lambda c,q:((p.c==c)&((p.ex-q).abs()<=pd.Timedelta(days=30))).any()
+z=z.drop_duplicates(['c','ex']);z=z[[not near(a,q) for a,q in zip(z.c,z.ex)]];z['mv']=z.close/z.prev-1;print('no amount within 30 days in any list',len(z));print(z.sort_values('mv').head(12)[['c','ex','text','prev','mv']].to_string())
+print(r[r.per_cent<=11][['symbol_then','symbol_now','ex_date','amount','close_before','close_before_bse','per_cent','factor_long_new']].to_string(index=False))

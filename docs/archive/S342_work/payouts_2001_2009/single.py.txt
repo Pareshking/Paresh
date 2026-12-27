@@ -1,0 +1,38 @@
+from win import *
+from fv import fv
+import random
+inv={}
+for k,s in T.items():
+    for x in s:inv.setdefault(x,set()).add(k)
+c2k={c:k for k,h in m.items() for c in h}
+B=pd.read_pickle(S+'bse/ca.pkl');B=B[B.Purpose.str.contains('ividend',na=False)]
+BS={}
+for r in B.itertuples():
+    a=re.search(r'([\d.]+)\s*$',r.Purpose);k=c2k.get(str(r.scrip_code))
+    if a and k:BS.setdefault(k,[]).append((r.d,float(a[1])))
+for f in glob.glob(S+'bse/act/*.gz')+glob.glob(G+'act/*.gz'):
+    k=c2k.get(os.path.basename(f)[:-3])
+    for r in json.loads(gzip.open(f).read()).get('Table2',[]):
+        z=re.findall(r'\d\d/\d\d/\d{4}',r['BCRD'] or '')
+        if k and 'ividend' in (r['purpose'] or '') and z:BS.setdefault(k,[]).append((pd.to_datetime(z[0],format='%d/%m/%Y'),float(r['Details'] or 0)))
+N=pd.read_csv('/home/user/Paresh/nse_index_rebuild/pre2010/nse_actions_1995_2007.csv',parse_dates=['ex_date']);N=N[N.subject.str.contains('div|dvd',case=False,na=False)]
+E=et();out=[]
+for a in acts():
+    if not re.search('divid',a[3],re.I):continue
+    d=pd.Timestamp(a[0]);x=re.search(r'R[se]\.?\s*([\d.]+)',a[3]);am=float(x[1].rstrip('.')) if x else None
+    ks=inv.get(a[1],{a[1]});src=set()
+    if re.search("annual report|BSE's site",a[4]):src.add('report')
+    if re.search('Economic Times',a[4]):src.add('ET')
+    if re.search("NSE's",a[4]) and re.search("list|action",a[4]):src.add('NSE')
+    if re.search('Rediff|Business Standard|Trendlyne|history|Goodreturns|digrin',a[4],re.I):src.add('press/table')
+    for k in ks:
+        if any(abs((q-d).days)<=50 and am and abs(v-am)<=.03*am for q,v in BS.get(k,[])):src.add('BSE')
+        if len(N[N.symbol.isin(T.get(k,{a[1]}))&((N.ex_date-d).abs().dt.days<=50)]):src.add('NSE')
+        for q,ann,t,p,rem in E.get(k,[]):
+            pc=float(re.sub('[^0-9.]','',p) or 0)
+            if abs((q-d).days)<=70 and am and pc and abs(pc*fv(k,q)[0]/100-am)<=.06*am:src.add('ET')
+    out.append((a[0],a[1],a[2],am,sorted(src),a[3],a[4]))
+O=pd.DataFrame(out,columns='date t f amt src act source'.split());O['n']=O.src.str.len();O.to_pickle(G+'single.pkl')
+print(len(O),O.groupby([O.date.str[:4],'n']).size().unstack(fill_value=0))
+q=O[O.n<=1].sample(frac=1,random_state=342)
+for r in q.itertuples():print(r.date,r.t,r.amt,r.f,r.src,'|',r.source[:150])

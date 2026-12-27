@@ -1,0 +1,69 @@
+import pandas as pd,numpy as np,re,sys
+sys.path.insert(0,'/home/user/Paresh')
+from src.loaders.nse_bundle import dividend_amount,classify_purpose
+S='/tmp/claude-0/s/193589310734/scratchpad/';O=S+'s342/since2008/'
+L=pd.read_parquet(S+'go/long_new/nse_long_close.parquet').astype(float);P=pd.read_parquet(S+'new_rel/nse_long_close.parquet').astype(float)
+R=pd.read_pickle(S+'audit_live/rawp.pkl').astype(float)[L.columns]
+for x in (L,P,R): x.index=pd.DatetimeIndex(x.index).astype('datetime64[ns]')
+D=pd.read_pickle(O+'nse_all.pkl');m=pd.read_pickle(O+'sym2col.pkl');D=D[D.symbol.isin(m)].copy()
+D['k']=D.text.map(lambda t:classify_purpose(t)['kind'])
+FACE=re.compile(r'FACE\s*VALUE?S?.*?\bTO\s*R[SE]\.?\s*[\d.]+|SUB-?DIVISION.*?\bTO\s*R[SE]\.?\s*[\d.]+|\bFV\s*(?:SPLIT|SPLT).*?\bTO\s*R[SE]\.?\s*[\d.]+')
+RHT=re.compile(r'\bR(?:IGHTS?|H(?:TS|T|S|GTS?)|GH?TS?)[^/&]*?@?\s*(?:PREMIUM|PREM|PRM)[\s\-]*(?:OF)?\s*(?:R[SE])?\.?\s*[\d.]+')
+def clean(t): return RHT.sub(' ',FACE.sub(' ',t))
+cur=D[D.src=='NSE list'].assign(fv=lambda d:pd.to_numeric(d.fv,errors='coerce')).dropna(subset=['fv']).sort_values('ex').groupby('symbol').fv.last()
+sp={}
+for r in D[D.k.isin(['split','consolidation'])].dropna(subset=['ex']).itertuples():
+    i=classify_purpose(r.text)
+    if i['face_from']>0:
+        for c in m[r.symbol]: sp.setdefault(c,set()).add((r.ex,i['face_from'],i['face_to']))
+def face(sym,ex):
+    for c in m[sym]:
+        l=sorted(x for x in sp.get(c,()) if x[0]>=ex)
+        if l: return l[0][1]
+        l=sorted(x for x in sp.get(c,()) if x[0]<ex)
+        if l: return l[-1][2]
+    return cur.get(sym,10.)
+PCT=re.compile(r'(\d+(?:\.\d+)?)\s*%'); BARE=re.compile(r'(?<![\d.:])(\d+(?:\.\d+)?)(?![\d.:]|\s*(?:ST|ND|RD|TH)\b)')
+PAY=re.compile(r'DIV|DV|DISTRIB|DIVD')
+def amt(r):
+    if r.k in('bonus_preference',):
+        x=re.search(r'(\d+)\s*:\s*(\d+)',r.text); return (float(x[1])/float(x[2])*10 if x else 0),'pref/deb'
+    if not PAY.search(r.text): return 0,''
+    t=clean(r.text); a=dividend_amount(t); p=PCT.findall(t)
+    if a: return a,'Rs'
+    if p: return sum(map(float,p))/100*face(r.symbol,r.ex),'pct'
+    b=BARE.findall(t[PAY.search(t).start():] if PAY.search(t) else '')
+    return (sum(map(float,b)),'bare') if b else (0,'none')
+D=D[D.ex.notna()]
+D[['amt','how']]=[amt(r) for r in D.itertuples()]
+D['fvd']=[face(r.symbol,r.ex) for r in D.itertuples()]
+D=D[(D.how!='')]
+rows=[]
+for r in D.itertuples():
+    for c in m[r.symbol]: rows.append((c,r.symbol,r.ex,r.text,r.amt,r.how,r.fvd,r.src,r.k))
+N=pd.DataFrame(rows,columns='c sym ex text amt how fv src k'.split())
+B=pd.read_pickle(S+'bse/ca.pkl'); mp=pd.read_pickle(S+'audit_live/bsemap.pkl'); c2={}
+for c,v in mp.items():
+    for x in v: c2.setdefault(int(x),[]).append(c)
+B['code']=B.scrip_code.astype(int); B=B[B.Purpose.str.contains('Divid|Distrib|Return of Cap|Reduction',case=False)]
+B['amt']=pd.to_numeric(B.Purpose.str.extract(r'-\s*(\d+(?:\.\d+)?)\s*$')[0],errors='coerce').fillna(0)
+B.to_pickle(O+'bsediv.pkl')
+b=B[B.code.isin(c2)&(B.d>='2008-01-01')].copy(); print('bse rows mapped',len(b),'nil amt',(b.amt==0).sum())
+bb=pd.DataFrame([(c,r.short_name,r.d,r.Purpose,r.amt,'BSE',c) for r in b.itertuples() for c in c2[r.code]],columns='c sym ex text amt src x'.split()); bb['how']='Rs'
+X=pd.concat([N,bb],ignore_index=True).drop_duplicates(['c','ex','text','src'])
+idx=L.index
+def ctx(c,ex):
+    s=R[c].dropna(); i=s.index.searchsorted(ex)
+    if i==0 or i>=len(s): return (np.nan,)*6
+    p,q=s.index[i-1],s.index[i]; kp,kq=L.at[p,c]/s.iloc[i-1],L.at[q,c]/s.iloc[i]; hp,hq=P.at[p,c]/s.iloc[i-1],P.at[q,c]/s.iloc[i]
+    return p,q,s.iloc[i-1],s.iloc[i],kp/kq,hp/hq
+u=X[['c','ex']].drop_duplicates(); u[['pd','sd','prev','close','fL','fP']]=[ctx(*t) for t in u.itertuples(index=False)]
+X=X.merge(u,on=['c','ex']); X.to_pickle(O+'X.pkl')
+print(len(X),'no price',X.prev.isna().sum())
+def agg(g):
+    n=g[g.src!='BSE']; q=g[g.src=='BSE']
+    ls=n[n.src=='NSE list'].drop_duplicates('text').amt.sum(); ds=n[n.src=='NSE daily'].drop_duplicates('text').amt.sum()
+    return pd.Series(dict(Nmax=n.amt.max() if len(n) else 0,Nls=ls,Nds=ds,Bmax=q.amt.max() if len(q) else 0,Bs=q.drop_duplicates('text').amt.sum(),ex=g.ex.min(),prev=g.prev.iloc[0],close=g.close.iloc[0],fL=g.fL.iloc[0],fP=g.fP.iloc[0],how='/'.join(sorted(set(n.how))),txt=' || '.join(sorted(set(n.text.str[:70]))),b=' || '.join(sorted(set(q.text)))))
+G=X[X.prev.notna()].groupby(['c','sd']).apply(agg).reset_index()
+G['y']=G[['Nmax','Nls','Nds','Bs']].max(axis=1)/G.prev; G['move']=G.close/G.prev
+G.to_pickle(O+'G.pkl'); print(len(G),(G.y>=.085).sum())
