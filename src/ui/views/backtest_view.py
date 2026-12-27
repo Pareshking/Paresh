@@ -217,24 +217,24 @@ def _step(lo: float, hi: float) -> float:
 @st.cache_resource(show_spinner=False, ttl=3600, max_entries=1)
 def _long_file():
     """Closes and report only: traded value is fetched when a floor is set."""
-    from src.loaders import nse_long
+    from src.loaders import nse_long, price_history
 
-    return nse_long.load(with_value=False)
+    return price_history.load() if price_history.on() else nse_long.load(with_value=False)
 
 
 @st.cache_resource(show_spinner=False, ttl=3600, max_entries=1)
 def _long_value():
-    from src.loaders import nse_long
+    from src.loaders import nse_long, price_history
 
-    return nse_long.load_value()
+    return price_history.load_value() if price_history.on() else nse_long.load_value()
 
 
 @st.cache_resource(show_spinner=False, ttl=3600, max_entries=1)
 def _early_close():
     """NSE's closes of 1997 to 2009, fetched only for a run that starts before 2010 (S334). Read, never written, as the long file."""
-    from src.loaders import nse_early
+    from src.loaders import nse_early, price_history
 
-    return nse_early.close()
+    return price_history.before_2010() if price_history.on() else nse_early.close()
 
 
 _RETRY_AFTER = 60.0         # seconds before a failed download is tried again
@@ -256,9 +256,9 @@ def _kept_only_if_read(read):
 
 @st.cache_resource(show_spinner=False, ttl=3600, max_entries=1)
 def _early_value():
-    from src.loaders import nse_early
+    from src.loaders import nse_early, price_history
 
-    return nse_early.value()
+    return price_history.before_2010(price_history.VALUE_FILE) if price_history.on() else nse_early.value()
 
 
 @st.cache_data(show_spinner=False, ttl=3600, max_entries=16)
@@ -352,6 +352,8 @@ def _history_inputs(rank_df: pd.DataFrame, choice: dict, bounds: dict) -> dict |
     if start < bp.DEFAULT_START and eh.has(key, bounds.get("early")):
         # Before 2010 (S334): the period's own prices and lists, joined to the long file's.
         old = _kept_only_if_read(_early_close)
+        if old is not None and old.attrs.get("revision") != report.get("revision"):
+            old, close, report = _one_build(bounds)
         if old is None:
             kit.note("The prices before 2010 are not available right now.", f"The test starts in {first:%b %Y} instead.", kind="warning")
         else:
@@ -416,12 +418,27 @@ def _history_inputs(rank_df: pd.DataFrame, choice: dict, bounds: dict) -> dict |
             "latest": bounds["months"][-1], "early": period}
 
 
+def _one_build(bounds: dict) -> tuple[pd.DataFrame | None, pd.DataFrame, dict]:
+    """(the closes before 2010, those from 2008, the report) of one build of the one price file, both read again: each is kept for an hour
+    of its own, and across a new build they would be on two bases (S342). The first is None when they still differ."""
+    for read in (_long_file, _early_close):
+        read.clear()
+    loaded, old = _long_file(), _early_close()
+    if loaded is None:
+        return None, bounds["close"], bounds["report"]
+    bounds["close"], _, bounds["report"] = loaded
+    same = old is not None and old.attrs.get("revision") == bounds["report"].get("revision")
+    return (old if same else None), bounds["close"], bounds["report"]
+
+
 EARLY_STOP = 50.0       # % of its last price a share that fails is sold at, before 2010 (S331's plan)
 
 
 def _early_frames(early: pd.DataFrame, long: pd.DataFrame, ever, stop: float, floor: float):
     """(closes from 1997 to date under the period's rules, what may be bought at each signal, when each share was silent) for
     a list's members; the second is None when a floor is asked for and the traded values cannot be had."""
+    from src.loaders import price_history
+
     share = None
     cols = sorted(set(ever) & (set(early.columns) | set(long.columns)))
     if floor:
@@ -430,7 +447,9 @@ def _early_frames(early: pd.DataFrame, long: pd.DataFrame, ever, stop: float, fl
             return long, None, {}
         from src.loaders import nse_early
         share = nse_early.share(value[[c for c in value.columns if c in set(cols) or c == nse_early.ALL]])
-    joined, _unscaled = eh.join_close(early[[c for c in cols if c in early.columns]], long[[c for c in cols if c in long.columns]])
+    old, new = early[[c for c in cols if c in early.columns]], long[[c for c in cols if c in long.columns]]
+    # The one price file's two blocks are on one basis already (S342); today's two files are put on one here.
+    joined = eh.put_together(old, new) if price_history.on() else eh.join_close(old, new)[0]
     told = eh.lists() or {}
     return eh.period_rules(joined, share, stop_value=stop, floor=floor, paid=told.get("paid", ()), nothing=told.get("nothing", ()))
 

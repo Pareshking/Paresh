@@ -281,6 +281,35 @@ def ohlcv_file(close: pd.DataFrame, detail: dict, prices: pd.DataFrame, cells: p
         return {"error": f"{type(exc).__name__}: {exc}"}
 
 
+def price_actions_file(close: pd.DataFrame, detail: dict, then: pd.DataFrame, notes: dict, early: Path, path: Path) -> None:
+    """Write `price_actions.csv` (S342, src/loaders/price_actions.py) and beside it every step of the one price file no row names.
+
+    `early` holds nse_early_close.parquet and nse_early_full.parquet. Asked for by hand: no workflow passes it and nothing reads the table yet."""
+    from importlib.util import module_from_spec, spec_from_file_location
+
+    from scripts.build_price_history import close as one_close
+    from src.loaders import price_actions as pa
+
+    folder = Path(__file__).resolve().parents[1] / "nse_index_rebuild" / "pre2010"
+    spec = spec_from_file_location("pre2010_build_prices", folder / "build_prices.py")
+    pre = module_from_spec(spec)
+    spec.loader.exec_module(pre)
+    repeats, day = detail["repeats"], lambda f: f.set_axis(pd.DatetimeIndex(f.index).as_unit("ns"), axis=0)  # noqa: E731
+    full = pd.read_parquet(early / "nse_early_full.parquet", columns=["company", "date", "close", "factor"])
+    old = pa.early_rows(pd.read_csv(folder / "actions.csv", parse_dates=["date"]), full, pre.chains(), repeats)
+    new = pa.long_rows(detail, then, notes, pd.read_csv(DEMERGERS, parse_dates=["ex_date"]), close.columns)
+    table = pa.merge(old, new, {c: pd.Timestamp(close[c].first_valid_index()) for c in close.columns})
+    whole, _ = one_close(pd.read_parquet(early / "nse_early_close.parquet"), close)
+    raw = day(detail["raw"])
+    traded = pd.DataFrame({c: raw[repeats.get(c, c)] for c in close.columns}).reindex(index=whole.index, columns=whole.columns)
+    before = day(full.pivot(index="date", columns="company", values="close")).reindex(index=whole.index, columns=whole.columns)
+    left = pa.unnamed(table, whole, traded.where(traded.notna(), before), repeats)
+    table.to_csv(path, index=False)
+    left.to_csv(path.with_name(path.stem + "_unnamed.csv"), index=False)
+    print(f"{path}: {len(table):,} rows, {int(table['taken_out'].sum()):,} taken out; {len(left)} steps of the file have no row")
+    print(left.to_string(index=False) if len(left) else "")
+
+
 def default_until(now=None) -> date:
     """The last session to read: today (IST) once its close has settled at 22:30 IST, else yesterday (S262).
 
@@ -318,6 +347,8 @@ def main(argv=None) -> int:
     ap.add_argument("--actions-pack", type=Path, default=None,
                     help="the daily corporate-action rows the last build read (nse_actions_pack.parquet): "
                          "only the days it lacks, and the newest few, are read from R2")
+    ap.add_argument("--price-actions", type=Path, default=None, metavar="EARLY",
+                    help="also write price_actions.csv, every action the prices take out from 1997 (S342): the folder of nse_early_*.parquet")
     args = ap.parse_args(argv)
 
     from src.loaders.nse_identity import auto_renames
@@ -419,6 +450,8 @@ def main(argv=None) -> int:
     close.to_parquet(args.out / CLOSE_FILE, compression="zstd")
     value.to_parquet(args.out / VALUE_FILE, compression="zstd")
     report["ohlcv"] = ohlcv_file(close, detail, prices, log["cells"], args.bse, args.out / nse_ohlcv.OHLCV_FILE)
+    if args.price_actions is not None:
+        price_actions_file(close, detail, then, notes, args.price_actions, args.out / "price_actions.csv")
     report = {**report, **run_fields(from_tejhq, args.since, until, days), "full_bhavcopy_rows_added": full_added}
     (args.out / REPORT_FILE).write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
     sizes = {f: round((args.out / f).stat().st_size / 1e6, 1) for f in (CLOSE_FILE, VALUE_FILE)}
