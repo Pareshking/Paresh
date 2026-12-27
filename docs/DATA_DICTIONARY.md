@@ -62,6 +62,7 @@ change, from a clone with that history; do not edit by hand. What each dataset m
 | `data/reference/nse/corporate_actions_recent.json` | 142 items |  |  | nse_reference_sync |
 | `data/reference/nse/equity_l.csv` | 2,663 | SYMBOL, NAME OF COMPANY,  SERIES,  DATE OF LISTING,  PAID UP VALUE,  MARKET LOT,  ISIN NUMBER,  FACE VALUE | ` DATE OF LISTING` 1995-02-08 to 2026-12-24 | nse_reference_sync |
 | `data/reference/nse/holidays.csv` | 57 | date, description, special_session, source | `date` 2025-01-26 to 2027-12-25 | nse_reference_sync |
+| `data/reference/nse/index_total_return.csv` | 6,860 | date, nifty_500, nifty_50, nifty_100, nifty_midcap_150, nifty_smallcap_250, nifty_microcap_250, nifty_total_market | `date` 1999-06-01 to 2026-12-24 | nse_reference_sync |
 | `data/reference/nse/isin_history.csv` | 2,940 | symbol, isin, first, last |  | nse_reference_sync |
 | `data/reference/nse/namechange.csv` | 2,370 | SYMBOL, OLD NAME OF THE COMPANY, NEW NAME OF THE COMPANY, EFFECTIVE DATE | `EFFECTIVE DATE` 1996-05-01 to 2026-12-24 | nse_reference_sync |
 | `data/reference/nse/nifty1000_notices.json` | 5 keys | index, source, since, notices, parser |  | nse_reference_sync |
