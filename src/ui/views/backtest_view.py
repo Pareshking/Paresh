@@ -19,6 +19,7 @@ from time import perf_counter as _perf
 import html
 import json
 import re
+import time
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -235,6 +236,23 @@ def _early_close():
     return nse_early.close()
 
 
+_RETRY_AFTER = 60.0         # seconds before a failed download is tried again
+_early_failed: dict[str, float] = {}
+
+
+def _kept_only_if_read(read):
+    """`read()`'s frame; a failed download is forgotten after a minute, not kept for the cache's hour (S334)."""
+    name = read.__name__
+    failed = _early_failed.get(name)        # every reader's thread shares it: two may pass here together
+    if failed is not None and time.monotonic() - failed >= _RETRY_AFTER:
+        _early_failed.pop(name, None)
+        read.clear()
+    frame = read()
+    if frame is None:
+        _early_failed.setdefault(name, time.monotonic())
+    return frame
+
+
 @st.cache_resource(show_spinner=False, ttl=3600, max_entries=1)
 def _early_value():
     from src.loaders import nse_early
@@ -332,7 +350,7 @@ def _history_inputs(rank_df: pd.DataFrame, choice: dict, bounds: dict) -> dict |
     old = None
     if start < bp.DEFAULT_START and eh.has(key, bounds.get("early")):
         # Before 2010 (S334): the period's own prices and lists, joined to the long file's.
-        old = _early_close()
+        old = _kept_only_if_read(_early_close)
         if old is None:
             kit.note("The prices before 2010 are not available right now.", f"The test starts in {first:%b %Y} instead.", kind="warning")
         else:
@@ -380,7 +398,7 @@ def _history_inputs(rank_df: pd.DataFrame, choice: dict, bounds: dict) -> dict |
     if floor:
         value = _long_value()
         if value is not None and period:
-            before = _early_value()
+            before = _kept_only_if_read(_early_value)
             value = None if before is None else eh.join_value(before, value, cols)
         if value is None:
             kit.note("Traded value is not available right now, so the floor is off for this run.", kind="warning")
@@ -406,7 +424,7 @@ def _early_frames(early: pd.DataFrame, long: pd.DataFrame, ever, stop: float, fl
     share = None
     cols = sorted(set(ever) & (set(early.columns) | set(long.columns)))
     if floor:
-        value = _early_value()
+        value = _kept_only_if_read(_early_value)
         if value is None:
             return long, None, {}
         from src.loaders import nse_early
@@ -1191,10 +1209,10 @@ def _windows_cover_max_drawdown(f: dict) -> bool:
 
 EARLY_STOPPED = ("Before 2010, a share silent for 20 sessions is sold at {stop:g}% of its last price, also where it was taken over and its "
                  "holders were paid; from 2010, stocks are valued at their last price. ")
-# The count of open company-years: docs/DATA_FINDINGS.md F87 and F88. Update it there and here together.
-EARLY_PRICES = ("NSE’s daily files, with 831 splits, bonuses, rights issues, demergers and large dividends taken out, each with its source. "
+# The count of open company-years: docs/DATA_FINDINGS.md F91. Update it there and here together.
+EARLY_PRICES = ("NSE’s daily files, with 834 splits, bonuses, rights issues, demergers and large dividends taken out, each with its source. "
                 "Usable, but less certain than the years after 2010: whether a dividend of 10% or more was paid could not be settled for "
-                "60 company-years of 1998 to 2000, and a share not traded for over 30 days is not bought for a year.")
+                "47 company-years of 1998 to 2000, and a share not traded for over 30 days is not bought for a year.")
 
 
 def section_trust(f: dict) -> list:
@@ -1254,8 +1272,11 @@ def section_trust(f: dict) -> list:
                        "Not checked"))
     if h.get("early"):
         checks.append(("Prices before 2010", EARLY_PRICES, "Soft spot"))
-    checks.append(("A second source for the result", "No second source: the replay is our own engine. Prices pass the long file’s audits "
-                                                     "(other price histories and BSE).", "Not checked"))
+    checks.append(("A second source for the result",
+                   ("July 1999 to December 2009 was worked out a second time by a separate program of ours: the two agree within about "
+                    "1.5 points a year. No outside source: from 2010 the replay is our own engine alone. " if h.get("early") else
+                    "No second source: the replay is our own engine. ")
+                   + "Prices pass the long file’s audits (other price histories and BSE).", "Not checked"))
     tone = {"Checked": "dh-up", "Soft spot": "dh-watch", "Not checked": "dh-watch"}
     body = "".join(f'<tr><th scope="row">{e(a)}</th><td>{e(b)}</td><td class="bt-st {tone[c]}">{e(c)}</td></tr>' for a, b, c in checks)
     return ['<div class="dh-sec">', _kick("5", "Can it be trusted"),
@@ -1610,9 +1631,9 @@ def early_turn(choice: dict):
     if choice["start"] >= bp.DEFAULT_START:
         yield
         return
-    _early_close()
+    _kept_only_if_read(_early_close)
     if choice.get("early_floor") or choice.get("floor"):
-        _early_value()
+        _kept_only_if_read(_early_value)
     if choice.get("floor"):
         _long_value()
     queued = _queue_note()

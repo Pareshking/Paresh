@@ -8,6 +8,7 @@ data_cache/
 !data/reference/weekly_fill_extra.parquet
 !data/reference/weekly_fill_nano.parquet
 !data/nse_indices_history.parquet
+!nse_index_rebuild/archive/share_readings.parquet
 user_watchlist.json
 
 # Streamlit secrets and config (never commit secrets)

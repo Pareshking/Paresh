@@ -156,7 +156,7 @@ Each row below is the full text of a `docs/TODO.md` row as it stood on 14 Dec 20
 
 ## S278
 
-Moved from the row on 26 Dec: r8 (dd638fe, 0560d65, 25 Dec) too, but for a harness fault and five tests that fail from 30 Dec IST on main, both fixed by #893; r6 (1060b7d) passed (CI 26 of 26 at three clocks, books as r4's), but the 1000 read INDIAGLYCO unpriced while NSE's Total Market file lags its 11 Dec notice, fixed (`nifty_1000_former`; step 2b now rehearsed); r7 (47ae4439, 24 Dec) passed in both Total Market cases; 8cb81c3's 2 Jan glossary check failed on S243's breadth note, fixed ("200D SMA"); the 2 Jan CI fault and four clock tests fixed by #869; the L1 false alarm and a CI flake fixed 24 Dec.
+Moved from the row on 26 Dec: r9 on its merge (7f435b1, 25 Dec) passed in both. "We can't build everything after website launch or fix bugs. Everything must be simulated, tested, tried, solved". r8 (dd638fe, 0560d65, 25 Dec) too, but for a harness fault and five tests that fail from 30 Dec IST on main, both fixed by #893; r6 (1060b7d) passed (CI 26 of 26 at three clocks, books as r4's), but the 1000 read INDIAGLYCO unpriced while NSE's Total Market file lags its 11 Dec notice, fixed (`nifty_1000_former`; step 2b now rehearsed); r7 (47ae4439, 24 Dec) passed in both Total Market cases; 8cb81c3's 2 Jan glossary check failed on S243's breadth note, fixed ("200D SMA"); the 2 Jan CI fault and four clock tests fixed by #869; the L1 false alarm and a CI flake fixed 24 Dec.
 
 
 | # | What | How we know it is done | Status |

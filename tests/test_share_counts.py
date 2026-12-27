@@ -1,0 +1,130 @@
+"""Dated share counts and market caps (S335): nse_index_rebuild/shares/."""
+from __future__ import annotations
+
+import importlib.util
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+HERE = Path(__file__).resolve().parents[1] / "nse_index_rebuild" / "shares"
+
+
+def _load(name: str):
+    """By path: another folder has a build.py too, and the first one imported would answer to the name."""
+    spec = importlib.util.spec_from_file_location(f"shares_{name}", HERE / f"{name}.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+build, market_cap, readings = _load("build"), _load("market_cap"), _load("readings")
+
+
+def _series(rows, acts=()):
+    o = pd.DataFrame(rows, columns=["date", "shares", "source"]).assign(date=lambda x: pd.to_datetime(x.date))
+    a = pd.DataFrame(acts, columns=["ex_date", "price_factor"]).assign(ex_date=lambda x: pd.to_datetime(x.ex_date))
+    out, _ = build.series(o, a if len(a) else None)
+    return [(str(r["from"])[:10], round(r["shares"]), r["source"]) for r in out]
+
+
+def test_a_bonus_multiplies_the_count_on_its_ex_date():
+    got = _series([("2010-01-31", 100, "nse_capital"), ("2010-03-31", 200, "nse_capital")], [("2010-02-15", .5)])
+    assert got == [("2010-01-31", 100, "nse_capital"), ("2010-02-15", 200, "split_or_bonus")]
+
+
+def test_an_old_count_shown_after_the_ex_date_is_late_listing_not_a_change():
+    got = _series([("2010-01-31", 100, "nse_capital"), ("2010-02-28", 100, "nse_capital"),
+                   ("2010-03-31", 200, "nse_capital")], [("2010-02-15", .5)])
+    assert [g[1] for g in got] == [100, 200]
+
+
+def test_a_part_of_the_capital_shown_for_the_whole_is_dropped():
+    # India Cements, March 2013 and 2014: 1,441 shares between two full counts
+    got = _series([("2012-03-31", 307178657, "yearly_table"), ("2013-03-31", 1441, "yearly_table"),
+                   ("2014-03-31", 1317, "yearly_table"), ("2015-03-31", 307178657, "yearly_table")])
+    assert got == [("2012-03-31", 307178657, "yearly_table")]
+
+
+@pytest.mark.parametrize("label, factor", [
+    ("Fv Spl-Rs10tors2/Bon-12:1", 1 / 65), ("Spl Rs10 To Rs2 /Div-125%", .2), ("Fv Split Rs.10/- To Re.1/", .1),
+    ("Bonus-1:1", .5), ("Agm/Div-7%/Fv Sp Rs10to 4purpose Revised", .4),
+    ("special dividend Rs 75", None), ("Agm/Div Fin-15% + Spl-15%", None), ("Div 18%", None), ("Bonus debentures 1:1", None),
+])
+def test_nse_short_labels(label, factor):
+    got = readings.share_factor(label)
+    assert got is None if factor is None else got == pytest.approx(factor)
+
+
+def test_market_cap_is_empty_where_the_date_of_a_large_change_is_not_known():
+    c = pd.DataFrame({"ticker": ["A", "A", "B", "B"], "from": pd.to_datetime(["2001-03-31", "2003-03-31", "2001-03-31", "2003-03-31"]),
+                      "shares": [100, 300, 100, 110], "not_before": pd.to_datetime(["2001-03-31", "2002-03-31"] * 2)})
+    days = pd.DatetimeIndex(["2001-06-30", "2002-06-30", "2003-06-30"])
+    got = market_cap.shares_on(days, ["A", "B", "C"], counts=c)
+    assert got.A.tolist()[::2] == [100, 300] and np.isnan(got.A.iloc[1])
+    assert got.B.tolist() == [100, 100, 110]          # a tenth: the old count stands until the new one is seen
+    assert got.C.isna().all()
+
+
+def test_a_new_listing_takes_the_count_after_its_issue():
+    # TCS: 3.6 crore shares in March 2004, listed 25 Aug 2004 with 48 crore, next read in March 2005
+    c = pd.DataFrame({"ticker": ["T", "T"], "from": pd.to_datetime(["2004-03-31", "2005-03-31"]), "shares": [36e6, 480e6],
+                      "not_before": pd.to_datetime(["2004-03-31", "2004-03-31"])})
+    days = pd.DatetimeIndex(["2004-08-25", "2004-12-31", "2005-06-30"])
+    got = market_cap.shares_on(days, ["T"], first_trade={"T": days[0]}, counts=c)
+    assert got["T"].tolist() == [480e6] * 3
+
+
+def test_the_committed_counts_are_sound():
+    c = pd.read_csv(HERE / "counts.csv", parse_dates=["from", "not_before"])
+    assert (c.shares > 0).all() and (c.not_before <= c["from"]).all()
+    assert not c.duplicated(["ticker", "from"]).any()
+    assert set(c.source) <= {*build.SOURCES, "split_or_bonus"}
+    # figures read from each source by eye, independent of the build
+    def at(t, day):
+        return c[(c.ticker == t) & (c["from"] <= day)].shares.iloc[-1]
+    assert at("CARRIERAIR", "2002-06-30") == 23423639          # letter of offer, June 2002
+    assert at("OTIS", "2001-06-30") == 12542088
+    assert at("PUNJABTRAC", "2000-12-31") == 60755700
+
+
+def test_every_company_document_figure_names_its_source():
+    d = pd.read_csv(HERE / "company_documents.csv")
+    assert set(d.source) == {"offer_document", "dated_report", "annual_report"}
+    assert d[d.source == "dated_report"].document.str.startswith("https://").all()
+    assert d[d.source == "offer_document"].document.str.startswith("https://www.sebi.gov.in/").all()
+
+
+def test_a_split_after_the_last_count_is_applied():
+    assert _series([("2000-03-31", 8_625_112, "yearly_table")], [("2001-02-07", 0.5)])[-1] == (
+        "2001-02-07", 17_250_224, "split_or_bonus")
+
+
+def test_a_misprinted_or_partial_year_is_left_out():
+    """Vijaya Bank, 2004: 4,333.52 crore for 433.52. Raasi Cement: 0.83 for good after 16.54."""
+    day = lambda y: pd.Timestamp(y, 3, 31)  # noqa: E731
+    assert readings.whole({day(2003): 333.52, day(2004): 4333.52, day(2005): 433.52}) == [day(2003), day(2005)]
+    assert readings.whole({day(1998): 16.54, day(1999): .83, day(2000): .83}) == [day(1998)]
+    assert readings.whole({day(2000): 5.0, day(2001): 98.57}) == [day(2001)]
+
+
+def test_a_table_is_not_set_aside_for_a_count_that_doubled_between_readings():
+    """Agro Dutch, 2006: a report's count of 30 January, then a rights issue doubled it before the year end."""
+    t = lambda *r: pd.DataFrame(r, columns=["ticker", "date", "shares"]).assign(date=lambda x: pd.to_datetime(x.date))  # noqa: E731
+    table = t(("A", "2005-03-31", 100), ("A", "2006-03-31", 200), ("B", "2005-03-31", 7)).assign(source="yearly_table")
+    seen = t(("A", "2006-01-30", 100), ("B", "2005-06-30", 100))
+    assert set(readings.agreeing(table, seen).ticker) == {"A"}
+
+
+def test_every_old_ticker_leads_to_a_count():
+    old = pd.read_csv(HERE / "old_tickers.csv")
+    held = set(pd.read_csv(HERE / "counts.csv").ticker)
+    assert old.old.is_unique and set(old.today) <= held and not set(old.old) & held
+
+
+def test_a_table_is_not_set_aside_for_a_count_more_than_200_days_away():
+    """JSW Ispat Special's table ends in March 2018 and NSE's first count is of January 2019: that is no test of it."""
+    g = pd.DataFrame({"ticker": ["A"], "date": ["2018-03-31"], "shares": [200.0], "source": ["yearly_table"]})
+    nse = pd.DataFrame({"ticker": ["A"], "date": ["2019-01-31"], "shares": [469.0]})
+    assert len(readings.agreeing(g, nse)) == 1
