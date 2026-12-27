@@ -415,7 +415,7 @@ def _history_inputs(rank_df: pd.DataFrame, choice: dict, bounds: dict) -> dict |
             "latest": bounds["months"][-1], "early": period}
 
 
-EARLY_STOP = 50.0       # % of its last price a share that stops trading is sold at, before 2010 (S331's plan)
+EARLY_STOP = 50.0       # % of its last price a share that fails is sold at, before 2010 (S331's plan)
 
 
 def _early_frames(early: pd.DataFrame, long: pd.DataFrame, ever, stop: float, floor: float):
@@ -430,7 +430,8 @@ def _early_frames(early: pd.DataFrame, long: pd.DataFrame, ever, stop: float, fl
         from src.loaders import nse_early
         share = nse_early.share(value[[c for c in value.columns if c in set(cols) or c == nse_early.ALL]])
     joined, _unscaled = eh.join_close(early[[c for c in cols if c in early.columns]], long[[c for c in cols if c in long.columns]])
-    return eh.period_rules(joined, share, stop_value=stop, floor=floor)
+    told = eh.lists() or {}
+    return eh.period_rules(joined, share, stop_value=stop, floor=floor, paid=told.get("paid", ()), nothing=told.get("nothing", ()))
 
 
 OPEN_MIRROR = "bt_change_open__v"
@@ -473,15 +474,15 @@ def _settings_form(weights: tuple[float, ...], liquidity_floor_cr: float, bounds
                 st.markdown("**Before 2010** · used only when the test starts before January 2010")
                 p1, p2 = st.columns(2)
                 choice["early_stop"] = p1.number_input(
-                    "A share that stops trading is sold at (% of its last price)", min_value=0.0, max_value=100.0, value=EARLY_STOP,
+                    "A share that fails is sold at (% of its last price)", min_value=0.0, max_value=100.0, value=EARLY_STOP,
                     step=10.0, key="bt_early_stop",
-                    help="A share with no trade for 20 sessions is sold at this. 50 assumes a loss of half. 100 suits a takeover or a "
-                         "merger, where the holder was paid: 106 of the 277 companies that left NSE before 2010 were merged or restructured.")
+                    help="A share with no trade on NSE or BSE for 20 sessions is sold at this. 50 assumes a loss of half. A share that was "
+                         "merged, restructured or bought out is sold at its last price, whatever is set here: its holder was paid.")
                 choice["early_floor"] = p2.number_input(
-                    "Smallest share of all NSE trading (millionths; 0 = off)", min_value=0.0, max_value=1000.0, value=0.0, step=5.0,
+                    "Smallest share of all trading (millionths; 0 = off)", min_value=0.0, max_value=1000.0, value=0.0, step=5.0,
                     key="bt_early_share",
-                    help="A rupee amount means different things in 2000 and 2009, so this is a part of the day's whole turnover: the "
-                         "middle value of the last 60 sessions. 10 was about ₹2.7 lakh a day in 2001.")
+                    help="A rupee amount means different things in 2000 and 2009, so this is a part of the day's whole turnover, NSE and BSE together: the "
+                         "middle value of the last 60 sessions. 10 was about ₹4 lakh a day in 2001.")
                 choice["early_costs"] = st.checkbox(
                     "Charge the trading costs of the time", value=True, key="bt_early_costs",
                     help="3% a round trip to 2000, 1.2% to September 2004, 1% to 2009. Off: the cost set below, for every year.")
@@ -672,9 +673,9 @@ def tested_items(s: dict, h: dict) -> list[str]:
         items.append(f"traded value ₹{h['floor']:g} Cr or more")
     early = h.get("early")
     if early:
-        items.append(f"before 2010, a share that stops trading is sold at {early['stop']:g}% of its last price")
+        items.append(f"before 2010, a share that fails is sold at {early['stop']:g}% of its last price")
         if early["floor"]:
-            items.append(f"before 2010, at least {early['floor']:g} millionths of NSE's trading")
+            items.append(f"before 2010, at least {early['floor']:g} millionths of all trading")
     items.append(f"{EARLY_COSTS_SHORT}, then {s['cost_bps']:g} bps from 2010" if early and early["costs"] else f"{s['cost_bps']:g} bps a round trip")
     return items
 
@@ -1162,7 +1163,7 @@ def section_depends(f: dict) -> list:
                   f'{e(at.get("rates", ""))}, for an investor with no other gains; the index position is taxed once, long term, '
                   f'when sold.{e(stale)}'
                   + (f' {e(from_late)}: each test re-run from that month, on NSE’s own Nifty 500 closes only (those '
-                     f'before {_d(bp.NSE_FILE_FROM)} come from an outside dataset not checked against NSE’s); not run after tax.'
+                     f'before {_d(bp.NSE_FILE_FROM)} come from an outside dataset, which agrees with it); not run after tax.'
                      if late else "") + '</p>']
     elif f["default"]:
         # The file on disk is another run's, or there is none (`_reference`): said, and no old figure shown (S329).
@@ -1207,12 +1208,12 @@ def _windows_cover_max_drawdown(f: dict) -> bool:
     return bool(falls and starts and falls[0].peak >= max(pd.Timestamp(x) for x in starts))
 
 
-EARLY_STOPPED = ("Before 2010, a share silent for 20 sessions is sold at {stop:g}% of its last price, also where it was taken over and its "
-                 "holders were paid; from 2010, stocks are valued at their last price. ")
+EARLY_STOPPED = ("Before 2010, a share with no trade on NSE or BSE for 20 sessions is sold at {stop:g}% of its last price, or at the whole of it "
+                 "where it was merged, restructured or bought out; from 2010, stocks are valued at their last price. ")
 # The count of open company-years: docs/DATA_FINDINGS.md F91. Update it there and here together.
-EARLY_PRICES = ("NSE’s daily files, with 834 splits, bonuses, rights issues, demergers and large dividends taken out, each with its source. "
-                "Usable, but less certain than the years after 2010: whether a dividend of 10% or more was paid could not be settled for "
-                "47 company-years of 1998 to 2000, and a share not traded for over 30 days is not bought for a year.")
+EARLY_PRICES = ("NSE’s daily files, and BSE’s close where only BSE traded the share, with 848 splits, bonuses, rights issues, demergers and large dividends taken out, each with its source. "
+                "Usable, but less certain than the years after 2010: whether some small companies paid a dividend of 10% or more in "
+                "1998 to 2000 rests on indirect evidence, and for one it is not known; a share not traded for over 30 days is not bought for a year.")
 
 
 def section_trust(f: dict) -> list:
@@ -1265,17 +1266,16 @@ def section_trust(f: dict) -> list:
          "Not checked"),
     ]
     if sm.first < bp.NSE_FILE_FROM:
-        checks.append((f"The index before {bp.NSE_FILE_FROM:%b %Y}", f"Nifty 500 closes before {_d(bp.NSE_FILE_FROM)} come from an outside dataset, not yet "
-                                                    "checked against NSE’s own file (S167)"
+        checks.append((f"The index before {bp.NSE_FILE_FROM:%b %Y}", f"Nifty 500 closes before {_d(bp.NSE_FILE_FROM)} come from an outside dataset, "
+                                                    "compared with NSE’s own history on every session (27 Dec 2026): none is off by more than 0.1%"
                                                     + (f"; section 4 gives each stored test from {bp.FROM_NSE_FILE:%b %Y} as well."
                                                        if (f.get("reference") or {}).get("from_2012") else "."),
-                       "Not checked"))
+                       "Checked"))
     if h.get("early"):
         checks.append(("Prices before 2010", EARLY_PRICES, "Soft spot"))
     checks.append(("A second source for the result",
-                   ("July 1999 to December 2009 was worked out a second time by a separate program of ours: the two agree within about "
-                    "1.5 points a year. No outside source: from 2010 the replay is our own engine alone. " if h.get("early") else
-                    "No second source: the replay is our own engine. ")
+                   "The default run was worked out again by a second program of ours, written from the rules alone (27 Dec 2026): "
+                   "the same trades, and within 0.1 points a year from July 1999 and from January 2010. No outside source. "
                    + "Prices pass the long file’s audits (other price histories and BSE).", "Not checked"))
     tone = {"Checked": "dh-up", "Soft spot": "dh-watch", "Not checked": "dh-watch"}
     body = "".join(f'<tr><th scope="row">{e(a)}</th><td>{e(b)}</td><td class="bt-st {tone[c]}">{e(c)}</td></tr>' for a, b, c in checks)

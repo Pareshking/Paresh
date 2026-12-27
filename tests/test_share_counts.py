@@ -128,3 +128,59 @@ def test_a_table_is_not_set_aside_for_a_count_more_than_200_days_away():
     g = pd.DataFrame({"ticker": ["A"], "date": ["2018-03-31"], "shares": [200.0], "source": ["yearly_table"]})
     nse = pd.DataFrame({"ticker": ["A"], "date": ["2019-01-31"], "shares": [469.0]})
     assert len(readings.agreeing(g, nse)) == 1
+
+
+def test_a_dated_change_replaces_the_year_end_one():
+    """HFCL: 78.8 million by its table until 31 March 2003, 148.0 million by its announcement of 28 March."""
+    c = pd.DataFrame({"ticker": "H", "from": ["2001-03-31", "2003-03-31", "2004-03-31"], "shares": [79., 148., 150.],
+                      "not_before": ["2001-03-31", "2002-03-31", "2003-03-31"], "source": "yearly_table"})
+    d = pd.DataFrame({"ticker": "H", "from": ["2003-03-28", "2003-03-31"], "shares": [148., 148.],
+                      "not_before": ["2003-03-27", None], "source": ["bse_announcement", "drop"]})
+    got = build.dated(c, d)
+    assert got["from"].tolist() == ["2001-03-31", "2003-03-28", "2004-03-31"]
+    assert got.source.tolist() == ["yearly_table", "bse_announcement", "yearly_table"]
+
+
+def test_the_dated_changes_are_in_the_committed_counts():
+    c = pd.read_csv(HERE / "counts.csv").set_index(["ticker", "from"]).shares
+    d = pd.read_csv(HERE / "dated_changes.csv")
+    assert not d.duplicated(["ticker", "from", "source"]).any()
+    assert set(d.source) <= {*build.SOURCES, "split_or_bonus", "drop"}
+    put = d[d.source != "drop"]
+    assert put.document.notna().all()
+    held = c.reindex(pd.MultiIndex.from_frame(put[["ticker", "from"]]))
+    assert (held.isna() | (held.to_numpy() == put.shares.to_numpy())).all() and held.isna().sum() <= 5
+    assert c["PEL", "2004-12-27"] == 190016005 and c["CHOLAFIN", "2003-05-14"] == 25299033
+    assert c["DCHL", "2007-03-13"] == 236943665 and ("DCHL", "2006-03-31") not in c.index     # F96: the yearly table was wrong
+
+
+def test_a_split_multiplies_the_shares_in_issue_that_day():
+    """Counts the review of 27 December found wrong: lots allotted before the split left out, or cancelled shares left in."""
+    c = pd.read_csv(HERE / "counts.csv").set_index(["ticker", "from"]).shares
+    assert c["REIAGROLTD", "2009-02-05"] == 289030370       # not 481,717,300: the demerger had cut it to three fifths
+    assert c["GVKPIL", "2008-02-08"] == 1405848900          # not 236,444,450: two issues of 2007 were missing
+    assert c["ANANTRAJ", "2007-10-08"] == 239631225 and c["JPASSOCIAT", "2007-12-17"] == 1159415995
+    assert c["RPOWER", "2008-02-01"] == 2260000000 and c["RPOWER", "2008-05-30"] == 2396800000   # not 80,000, from the count of 2005
+    assert c["PHOENIXLTD", "2008-02-13"] == 135678780 and c["NDL", "2007-01-18"] == 303660376
+    assert c["ALOKINDS", "2009-05-05"] == 441694899         # 164,003,131 rights shares were part paid until their last call
+
+
+def test_a_share_already_trading_when_the_table_starts_is_not_a_new_listing():
+    days = pd.date_range("2004-08-25", "2005-06-30", freq="B")
+    closes = pd.DataFrame({"OLD": 10., "NEW": np.where(days >= "2004-11-01", 10., np.nan)}, index=days)
+    c = pd.DataFrame([(t, a, n, b) for t in closes for a, n, b in [("2004-03-31", 1e7, "2004-03-31"), ("2005-03-31", 5e7, "2004-03-31")]],
+                     columns=["ticker", "from", "shares", "not_before"])
+    c["from"], c["not_before"] = pd.to_datetime(c["from"]), pd.to_datetime(c.not_before)
+    got = market_cap.market_caps(closes, counts=c)
+    assert got.OLD[:"2005-03-30"].isna().all() and (got.OLD["2005-03-31":] == 50).all()
+    assert (got.NEW["2004-11-01":] == 50).all()
+
+
+def test_a_change_read_after_a_split_is_not_dated_from_the_split():
+    """Gammon India: shares issued in late 2004, split in March 2005, read again later."""
+    o = pd.DataFrame([("2004-03-31", 100, "yearly_table"), ("2005-06-30", 600, "bse_announcement")],
+                     columns=["date", "shares", "source"]).assign(date=lambda d: pd.to_datetime(d.date))
+    acts = pd.DataFrame({"ex_date": [pd.Timestamp("2005-03-10")], "price_factor": [.2]})
+    out, _ = build.series(o, acts)
+    assert [(str(r["from"])[:10], r["shares"], str(r["not_before"])[:10]) for r in out][1:] == [
+        ("2005-03-10", 500, "2005-03-10"), ("2005-06-30", 600, "2004-03-31")]

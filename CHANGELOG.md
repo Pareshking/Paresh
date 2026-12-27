@@ -1,11 +1,17 @@
 # Changelog
 
 ## 2026-12-27
+- Backtest before 2010: Global Trust Bank is worth nothing after August 2004, because its holders got nothing. It was counted at its last price, Rs 1.20 (S331).
+- Backtest before 2010: VLS Finance's bonus of May 2000 is two shares for one, as its annual report says, not one for one. Backtest results are unchanged (S331).
+- Index history before 2010: two dates now follow NSE's notices (Nifty Next 50, 24 May 2004; Nifty 500, 1 September 2000). Backtest results are unchanged (S331).
+- **Backtest before 2010, from July 1999: 28.6% a year for the live rule, where the page said 27.2%** (Nifty 500; worst fall 63.9%, was 64.7%). Two faults are corrected. On a day NSE did not deal in a share but BSE did, BSE's close is now used (103,513 days), so a share NSE dropped is sold at its price on BSE, and one NSE took in late can be ranked from its first day. And a share that was merged, restructured or bought out is sold at its last price, not at half. A thinly traded share that NSE dropped, or did not deal in for over 20 sessions, takes BSE's close when the two prices agree in level. A run from January 2010 is unchanged (S331).
+- Backtest: the setting for the smallest share of trading, before 2010, now counts NSE and BSE together.
+- Backtest before 2010: three more large dividends are taken out of the prices (Padmini Polymers 1997, Bongaigaon Refinery 1998, Rane Brake 2001), found in BSE's own records. The company-years in which a large dividend is still not known fall from 60 to one (DGP Windsor, 2000). The trust table says these years were worked out twice, by two programs of ours, within about 1.5 points a year (S331, S334).
+- Backtest before 2010: Ispat Industries no longer gains 119% in a day in April 2006 (holders gained 44%), Kopran's demerger is priced at what the new share really sold for, and two index dates follow NSE's notices (Dabur, Rama Newsprint). No result moves by more than 0.1 point. A second backtest, written from the rules alone, gives the same trades (S331).
+- Behind the pages: dated share counts since 1998 for every company that was in the Nifty 500, for a market cap setting to come. No page reads them yet. Deccan Chronicle's count of 2006 is corrected, and so are the counts or dates of 118 others, Reliance Power 2008 and JSW Steel 2005 among them (S335).
 - **Ultra Nano Cap's January list also holds shares listed on BSE that NSE permits to trade** (owner, 27 Dec): 47 more on 24 December's market caps, such as Bayer CropScience and Kovai Medical. Their prices are NSE's from the day NSE admitted them and BSE's before it. The other systems and every past list are unchanged (S198).
 - Behind the pages: a hand-started job can now add NSE's own closing prices for every Ultra Nano stock. Taking a large dividend out of a price needs them. No page or ranking changes yet (S331).
-- Backtest before 2010: three more large dividends are taken out of the prices (Padmini Polymers 1997, Bongaigaon Refinery 1998, Rane Brake 2001), found in BSE's own records. The company-years in which a large dividend is still not known fall from 60 to 47. The trust table says these years were worked out twice, by two programs of ours, within about 1.5 points a year (S331, S334).
 - Backtest: if the prices before 2010 fail to download, the page tries again after a minute instead of an hour.
-- Behind the pages: dated share counts since 1998 for every company that was in the Nifty 500, for a market cap setting to come. No page reads them yet (S335).
 
 ## 2026-12-26
 - **Backtest: the start can now go back to July 1999** (Nifty 500 and Nifty 50; the Nifty 100 from February 2000), on NSE's own daily files and the index lists of the time, companies that later vanished included. 831 splits, bonuses, rights, demergers and large dividends are taken out. The page still opens on January 2010, and that run is unchanged (S334).

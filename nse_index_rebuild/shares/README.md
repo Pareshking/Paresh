@@ -6,8 +6,9 @@ price history is not used and not changed: it is divided by later splits.
 | File | What it is |
 |---|---|
 | `counts.csv` | One row per change: ticker (today's), `from`, `shares`, `not_before` (the last day the old count was still seen), `source` |
+| `dated_changes.csv` | The day a count changed, where only the year was known: company announcements to BSE, annual reports. `drop` takes out the year-end row it replaces, or a wrong figure |
 | `company_documents.csv` | Counts read by eye from SEBI offer documents and annual reports, each with its link where there is one |
-| `old_tickers.csv` | 67 old tickers `src/loaders/nse_identity.py` does not link to today's, read by `readings.py`: look a company up under `today` |
+| `old_tickers.csv` | 68 old tickers `src/loaders/nse_identity.py` does not link to today's, read by `readings.py`: look a company up under `today` |
 | `promoters.csv` | The promoters' share of each company, by filing at NSE, from December 2015: a row when it changed |
 | `market_cap.py` | `shares_on` and `market_caps`: the count on a day, empty where it is not known |
 | `fetch.py`, `readings.py`, `build.py` | Download, read, build. `build.py` states each source and rule |
@@ -53,25 +54,46 @@ carried the new count).
 ## How much is covered
 
 Members of the Nifty 500 (always 500), how many traded on NSE on the month's last session, and how many of those have a
-count (and one whose date is sure):
+count (and one not blanked by an undated change of over a fifth):
 
 | Month end | Members | Traded | Count | Sure |
 |---|---|---|---|---|
-| Dec 1998 | 500 | 476 | 476 | 474 |
-| Dec 2000 | 500 | 472 | 472 | 453 |
-| Dec 2002 | 500 | 499 | 499 | 479 |
-| Dec 2004 | 500 | 500 | 500 | 475 |
-| Dec 2006 | 500 | 500 | 500 | 469 |
-| Dec 2008 | 500 | 498 | 498 | 490 |
+| Dec 1998 | 500 | 487 | 487 | 479 |
+| Dec 2000 | 500 | 482 | 482 | 475 |
+| Dec 2002 | 500 | 500 | 500 | 498 |
+| Dec 2004 | 500 | 500 | 500 | 500 |
+| Dec 2006 | 500 | 500 | 500 | 500 |
+| Dec 2008 | 500 | 500 | 500 | 500 |
 
-August 1998 to December 2009: 67,227 of the 67,232 company-months with a price have a count, and in 64,405 (95.8%) the date
-is sure too. The five without: Good Value Marketing, August to November 1998 (its count is known from March 2002: 20,996,419)
-and AgrEvo India, January and February 2000 (known from 10 March 2000). (An earlier table here counted a company
-that left the index and came back only once, so it showed 463 to 483 members.)
+August 1998 to December 2009, measured on 27 December with BSE's days in: of 67,683 company-months with a price, 8 have no proven count and in 116 (0.2%)
+a change of over a fifth is not dated (56 and 2,018 before F96; 21 and 1,707 before BSE's listing notices were read; 8 and 383 before
+the annual reports were read page by page). Without: Good Value and Amrut 3 each,
+20th Century Finance 2; what was tried is in F96. In 9,773 (14%) some change, mostly under 5%, has no day.
 
 From 2010 to December 2026 every member of the Nifty 500 and the Total Market has a count in every month it has a
-price (117,825 company-months). In 1,079 of them (0.9%) the date of a large change is not known and `market_cap.py`
+price (117,825 company-months). In about 1,085 of them (0.9%) the date of a large change is not known and `market_cap.py`
 leaves the cap empty; most are state banks that sold shares to the government more than once in a year.
+
+**BSE's old listing notices** (`bseindia.com/markets/MarketInfo/DispNewNoticesCirculars.aspx?page=YYYYMMDD-N`, June 2003 on) give
+each new lot of shares: how many, often the allotment day, and the shares' distinctive numbers, whose last one is the running total.
+All of June 2003 to 8 January 2010 was read. How a row is made: where the notice gives no allotment day, `from` is the day of the
+notice and `not_before` the previous count, so the change stays unsure; numbers of forfeited or bought-back shares stay used and are
+taken off; a notice after a split counts in new shares even for a lot allotted before it. A yearly figure is not raised by lots
+listed after it: the lot that starts at the yearly figure plus one came later. Some companies close their year in June, September or
+December and the yearly table still says March (HCL Technologies, Castex, Ballarpur, Escorts, Jindal Saw). Partly paid shares count
+from their last call.
+
+**A count worked out on a split is not a count seen** (27 December). `build.py` had dated the change after a split from the split; the
+shares could have come before it (Gammon India: issued November and December 2004, split March 2005), and the split had then been
+worked out on the old count. `not_before` is now the last count really read. It made about 770 company-months before 2010 unsure
+again, since mostly dated from the notices, and two companies after 2010 (Godrej Properties, SREI Infrastructure; 11 months).
+Those are members of the Nifty 500. Over every company held, 138 month-ends after 2010 became unsure, in some 30 companies (Kritika 52).
+
+**A split must not multiply an old count** (27 December). Reliance Power stood at 80,000 shares after its bonus of 2008 (2,396,800,000), JSW
+Steel at 56 million after its scheme of 2005 (129 million), GVK Power at 236 million (1,406 million): the split had been worked out on the
+last yearly figure, with the issues in between left out. Every split before 2010 whose next count differs by over a fifth was read: 81, of which 19 started
+wrong and are fixed. A notice's last distinctive number is a total only after cancelled, forfeited, reserved and part-paid shares are taken off. About 30 days
+are worked out from a weighted average, an EPS or a pro-rata dividend; their note says so.
 
 **BSE keeps the annual reports of companies that are gone**, many from 1997 on. `AnnualReport_New/w?scripcode=` at
 `api.bseindia.com/BseIndiaAPI/api/` lists each one's files, and `ListofScripData/w?status=Delisted` the codes. BSE answers only
@@ -85,6 +107,6 @@ terms before the reports were found were 14 shares and 1 share off (Burroughs We
 
 - Shares with differential voting rights and partly paid shares are not added to the ordinary count.
 - The yearly tables of companies outside the Nifty 500 before 2010 were checked by the totals only.
-- A demerger is dated in a yearly table by its accounts: Jindal Strips (NSIL) shows 5.1 million shares from March 2003, but
-  its price fell in September 2003, so its market cap of April to September 2003 is too low.
+- Three annual capitals of the yearly table include shares not yet issued or not fully paid (Deccan Chronicle 2006, Sirpur Paper 2006, Jaiprakash 2006; F96). Others may.
+- The changes over a fifth still without a day: 55, nearly all before June 2003, the first month of BSE's notices; the longest GTN Industries 1998-2001, AgrEvo India 2000-01, Whirlpool 1999, IFCI 1999-2000 and Moser Baer 1999-2000.
 - Free float is held only as the promoters' share (from December 2015); locked-in shares are not taken out.

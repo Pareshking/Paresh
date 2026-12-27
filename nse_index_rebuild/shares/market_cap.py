@@ -9,7 +9,8 @@ A count is given only when it is known. counts.csv says between which two days e
 that change is over `doubt` (a fifth) and not a dated split or bonus, the days in between are left
 empty: the old count and the new one would give market caps a fifth or more apart. One case is known
 all the same: a share that first trades inside that gap was issuing its shares to list, so the count
-after it holds from its first trade.
+after it holds from its first trade. A share already trading in the table's first month was listed
+before the table starts: its first price there is no listing, and its count waits for its own date.
 """
 from __future__ import annotations
 
@@ -50,5 +51,6 @@ def shares_on(days: pd.DatetimeIndex, tickers: list[str], first_trade: dict[str,
 
 def market_caps(closes: pd.DataFrame, **kw) -> pd.DataFrame:
     """Rs crore, days x tickers."""
-    first = {t: s.first_valid_index() for t, s in closes.items()}
+    start = closes.index[0] + pd.Timedelta(days=31)
+    first = {t: d for t, s in closes.items() if (d := s.first_valid_index()) is not None and d > start}
     return closes * shares_on(closes.index, list(closes), first_trade=first, **kw) / 1e7
