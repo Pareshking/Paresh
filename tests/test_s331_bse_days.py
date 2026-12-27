@@ -44,6 +44,27 @@ def test_another_share_or_a_silent_bse_fills_nothing():
     assert bd.one(_nse(slice(50, 60)), {}, DAYS, NONE)[0].empty
 
 
+def _scattered(level=1.0) -> pd.DataFrame:
+    """BSE's closes of a thinly traded share: 8% over NSE's and 8% under it by turns, around `level`."""
+    return _bse(close=np.where(np.arange(len(DAYS)) % 2, 108.0, 92.0) * level)
+
+
+def test_a_thinly_traded_share_is_the_same_share_when_its_prices_differ_both_ways():
+    """F95: a long hole and the days after NSE's last one are filled; in a short hole NSE's last close is as near."""
+    assert len(bd.one(_nse(slice(200, 200 + bd.LONG + 1)), {"1": _scattered()}, DAYS, NONE)[0]) == bd.LONG + 1
+    assert bd.one(_nse(slice(200, 200 + bd.LONG)), {"1": _scattered()}, DAYS, NONE)[1] == [[DAYS[200], bd.LONG, bd.LONG, 0, "prices differ"]]
+    assert len(bd.one(_nse(slice(200, 800)), {"1": _scattered()}, DAYS, NONE)[0]) == bd.AFTER_END
+    assert bd.one(_nse(slice(0, 300)), {"1": _scattered()}, DAYS, NONE)[0].empty      # before NSE took it in: nothing stands there, so nothing is guessed
+
+
+def test_a_thinly_traded_share_whose_price_is_another_level_stays_a_hole():
+    for b in (_scattered(1.07), _scattered(.93), _bse(close=np.where(np.arange(len(DAYS)) % 2, 120.0, 80.0))):
+        assert bd.one(_nse(slice(200, 800)), {"1": b}, DAYS, NONE)[0].empty
+    few = _scattered()
+    few.iloc[:200 - bd.LEVEL_LEAST + 1] = np.nan          # 19 days to compare are too few to call the level
+    assert bd.one(_nse(slice(200, 800)), {"1": few}, DAYS, NONE)[0].empty
+
+
 def test_of_two_codes_the_one_that_fits_is_read():
     got, _ = bd.one(_nse(slice(50, 60)), {"1": _bse(close=300.0), "2": _bse(close=100.5)}, DAYS, NONE)
     assert set(got["code"]) == {"2"}
