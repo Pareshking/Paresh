@@ -165,7 +165,7 @@ def test_app_records_each_of_its_three_drops():
     from pathlib import Path
 
     text = (Path(__file__).resolve().parents[1] / "app.py").read_text(encoding="utf-8")
-    assert "_record_drop(_drop_due)" in text                                  # DROP_REVISION or DROP_GUARD
+    assert "_record_drop(_drop_due, _why_all)" in text                            # DROP_REVISION or DROP_GUARD
     assert 'setattr(sys, _DROP_DUE, "DROP_REVISION" if _revision_pulled else "DROP_GUARD")' in text
     assert '_record_drop("DROP_PACK")' in text
     assert text.count("st.cache_data.clear, st.cache_resource.clear]") == 2      # no drop without a record
@@ -182,4 +182,6 @@ def test_qa_prints_the_drop_beside_the_page_times():
                              1000.0 + 25 * 60)
     assert line.startswith("last cache drop: new app pack at 2026-12-12T07:30:12Z, 25 min before these readings")
     assert "3 in this process" in line
+    why = q.cache_drop_line({"reason": "new revision", "utc": "x", "epoch": 1.0, "count": 3, "why_all": "a reason"}, 1.0)
+    assert "new revision (small files only, but everything dropped: a reason) at x" in why
     assert q.cache_drop_line(None, 0).startswith("last cache drop: none since the app's process started")

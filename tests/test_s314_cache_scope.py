@@ -137,6 +137,23 @@ def test_a_part_drop_needs_the_published_files_unchanged_since_the_last_full_one
     assert cs.refused(box)                                                        # unknown is not unchanged
 
 
+def test_a_full_drop_notes_the_newest_published_files_not_the_ones_from_before(quiet, monkeypatch):
+    """28 Dec 2026, live: the note held the old copy, the first build fetched the new one, and the next small pull
+    dropped everything."""
+    box = types.SimpleNamespace()
+    monkeypatch.setattr(nse_long, "_fetch", lambda *a, **k: quiet.update(long="r2:10"))      # a newer one is published
+    monkeypatch.setattr(nse_prices, "_CLOSES_CHECKED", {"cache": (1.0, "r2:1")})
+    cs.renew_published()
+    cs.note_full_drop(box)
+    assert nse_prices._CLOSES_CHECKED == {}
+    assert cs.refused(box) is None
+    monkeypatch.setattr(nse_long, "_fetch", lambda *a, **k: 1 / 0)
+    cs.renew_published()                                                          # never fails a page
+    app = (ROOT / "app.py").read_text(encoding="utf-8")                           # before both full drops, then the note
+    assert len(re.findall(r"renew_published\(\)\n\s+\S+ = \S+\(\[st\.cache_data\.clear, st\.cache_resource\.clear\]\)\n"
+                          r"\s+_cache_scope\.note_full_drop\(\)", app)) == 2
+
+
 def test_a_part_drop_is_refused_when_the_new_pack_changes_another_file(quiet):
     box = types.SimpleNamespace()
     cs.note_full_drop(box)
