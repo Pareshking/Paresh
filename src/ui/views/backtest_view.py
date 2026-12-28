@@ -1260,6 +1260,12 @@ EARLY_PRICES = ("NSE’s daily files, and BSE’s close where only BSE traded th
                 "Usable, but less certain than the years after 2010: whether some small companies paid a dividend of 10% or more in "
                 "1998 to 2000 rests on indirect evidence, and for one it is not known; a share not traded for over 30 days is not bought for a year.")
 
+# docs/archive/S342_PLAN_2026-12-27.md, "The payouts already taken out before 2010, read again".
+PAYOUTS_FELL_FROM = pd.Timestamp("2001-01-01")
+PAYOUTS_NO_FALL = ("Of 244 dividends of 10% or more before 2010, 115, mostly of 1997 to 2000, show no fall in the price that matches them. Each is taken out "
+                   "all the same, because the holder was paid, so the share gains that much on the day. On the live rule’s Nifty 500 run from "
+                   "July 1999 this is worth 0.4 points a year: 28.6% with them, 28.3% without.")
+
 
 def section_trust(f: dict) -> list:
     st_, h, sm = f["stats"], f["h"], f["summary"]
@@ -1318,9 +1324,13 @@ def section_trust(f: dict) -> list:
                        "Checked"))
     if h.get("early"):
         checks.append(("Prices before 2010", EARLY_PRICES, "Soft spot"))
+        if sm.first < PAYOUTS_FELL_FROM:
+            checks.append((f"Large dividends before {PAYOUTS_FELL_FROM:%Y}", PAYOUTS_NO_FALL, "Soft spot"))
     checks.append(("A second source for the result",
                    "The default run was worked out again by a second program of ours, written from the rules alone (27 Dec 2026): "
-                   "the same trades, and within 0.1 points a year from July 1999 and from January 2010. No outside source. "
+                   "from July 1999 within 0.1 points a year; from January 2010, 24.4% against 24.5%. With two rules the Guide does not state "
+                   "added, one share line per company and, before 2010, no rank for a share that may not be bought, the trades are the same. "
+                   "No outside source. "
                    + "Prices pass the long file’s audits (other price histories and BSE).", "Not checked"))
     tone = {"Checked": "dh-up", "Soft spot": "dh-watch", "Not checked": "dh-watch"}
     body = "".join(f'<tr><th scope="row">{e(a)}</th><td>{e(b)}</td><td class="bt-st {tone[c]}">{e(c)}</td></tr>' for a, b, c in checks)
