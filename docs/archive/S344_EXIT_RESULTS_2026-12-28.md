@@ -60,3 +60,23 @@ Not tested: exits between reviews, volume, results, pairs of rules, real fills. 
 ## The two analysts' first review, the same day (each alone, from the same data)
 Headline rebuilt from raw prices: 28.6 and 28.3% (site 28.6). January rules over the old: +2.6 [0.9, 4.3] since 2010, +2.0 [-1.4, 5.4] before; after counting the search p 0.07 to 0.11; B's own rebuild only +1.0 [-1.2, 3.1]. On the 750 not shown. Skip 5: not shown to help. The 200-day rule adds nothing. No decay, no break. Unasked: the lead over the index is nil in the month after the index fell (-0.7 against +16.8 a year; B, about eight splits tried); the book takes 68% of index rises and 122% of falls since 2010 (A); neither is a reason to time the market, which was tried and failed.
 **Fault found by both:** `monte_carlo_prep.py` did not pass the list of companies whose holders were paid, so a takeover counted as a failure (half price) in the luck and rule studies before 2010. Fixed; the study's January rule now reads 28.57% on the site's own day, the engine 28.58%. Leads between rules move by 0.5 at most (nearest to high 1.5). `monthly` returns are logs: say so to a reader.
+
+## Place 60, three times the 20 shares held (user, 28 Dec: "Slight low return but may help in DD")
+Mark fixed before the run: a shallower worst or average fall in both periods on 12 of 16 review days, at most 0.5 points a year lost after tax. **Not met.**
+
+| Nifty 500, mean of 16 review days | Place 60 | Place 90 | Days 60 is better |
+|---|---|---|---|
+| A year, before tax, since 1999 (since 2010) | 27.6 (23.8) | 28.0 (24.7) | 5 (3) |
+| Worst fall | -65.4 (-35.0) | -64.0 (-33.8) | 3 (5) |
+| Average distance below the peak | -16.9 (-9.3) | -16.4 (-8.5) | 2 (1) |
+| Days over 20% below the peak | 32.6% (16.0) | 30.1% (11.7) | 2 (0) |
+| Sales a year | 65 | 53 | |
+
+Site's engine and day, after tax: 22.8 against 24.2% on the Nifty 500 since 1999; 21.9 against 20.9% on the 750 since Nov 2021. The 750 over five days: 24.4 against 24.7% before tax, worst fall 33.5 against 34.1%: level. Deeper in 6 of 8 named falls (shallower in 2015-16 and Covid).
+Shares sold at places 61 to 90 since 2010, 3 months on: +5.2%, those bought instead +5.4% (1999-2009 11.3 and 13.9; the 750 8.4 and 6.6): the extra sales buy nothing.
+Three times the holding against 4.5 times, since 2010: 10 shares 20.6 / 21.5, 15: 22.4 / 24.4, 20: 23.9 / 24.2, 25: 24.7 / 24.0, 30: 24.3 / 23.8. What counts is the place itself, about 75 or later, not the multiple.
+
+## Past quarterly results exist (28 Dec)
+NSE's `api/corporates-financial-results` (the `NSE` headers, the filings page as Referer) lists every quarterly filing, by company or by dates, from the quarter ended March 2005, companies that are gone included (DHFL 73, Jet Airways 71). July 2009: 1,379 filings with the time of announcement. Each links to a page with sales, profit and tax (two opened: Infosys March 2005, Gujarat Apollo June 2009). Filings of 2005 carry no time; from which month they do is not checked. BSE's `FinancialResult/w` is BSE Ltd's own results whatever the code: no use.
+
+The same number of sales at random (site's day): place 60 makes 27.5% against a middle of 23.2, ahead of all 446; place 90 28.6 against 24.4, ahead of 463 of 464. On the worst fall neither is special: random sales fell less in 67 and 83 of 100.
