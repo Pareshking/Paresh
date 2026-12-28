@@ -324,6 +324,7 @@ About 4,400 rule sets were read by S317 to S329, after about 5,000 in October to
 |---|---|
 | Months and weights of the score | 72 mixes, then 2,000 sets: no difference that lasts. One month alone is bad (12% a year) |
 | Skip the last 5 days | +4.0 when found, +1.6 on random lists, +0.1 to +0.2 in the full test. A practice book since December |
+| Other exits: place 60 to 200, two reviews, only for a better share, trend or index test, waiting, 12 months for tax, halves, worst half or third, at most 3, score test | None of 26 passes after tax ([S344](archive/S344_EXIT_RESULTS_2026-12-28.md)). Place 150 nearest, +1.0 / +1.1, luck 7 in 10 |
 | Dividing by volatility | Keep it: without it -2.2 and deeper falls |
 | Residual score and 14 published signals (trend clarity, seasonality, smooth climbs and others) | None passes. Same-month seasonality came nearest: +0.1 and +1.0 in the two eras, with a deeper fall |
 | RSI, Bollinger, Supertrend, Stochastic, ADX, moving-average crosses, 27 indicators and 60 settings tuned for momentum | None. High RSI required: the higher the bar, the lower the return (23.6 to 17.3) |
