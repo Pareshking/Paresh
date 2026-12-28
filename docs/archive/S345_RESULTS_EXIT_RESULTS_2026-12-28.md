@@ -27,3 +27,10 @@ the three-month windows overlap, so their usual test overstates certainty.
 
 **Step 2 (profits) is not run**, as agreed: it was to follow only a promising step 1. Its source and definition are in the plan. Scripts:
 `S345_work/`.
+
+**Found after closing (28 Dec, by the coordinating session's research; confirmed in the files S345 read).** For quarters ended March 2013 to
+December 2018 the first broadcast in NSE's list is sometimes a later filing, not the announcement: Infosys, June 2016, 4 October 2016; TCS,
+March 2017, 17 May 2017; HDFC Bank, March 2017, 18 June 2017. Others in the same years are right (Infosys, December 2016, 17 January 2017). The
+middle gap from quarter end to broadcast is 44 to 58 days in 2013-18 against 40 to 44 from 2019. So some reactions were read weeks late, and
+**the 2010-17 column is weaker evidence than it looks**; how many dates are wrong was not counted. The verdict stands on 2018-26, mostly
+clean, where every rule is behind. Not run again (the user closed S345). To reopen the idea, take BSE's announcement dates for those years.
