@@ -501,4 +501,6 @@ January rule 28.6% on the site's day (was 27.9), worst fall 64.5%, 16 review day
 | Every sale: no mark | A mark on each sale of a locked share, and a filter for them |
 | What this test cannot see: locked days not included | How they are found, and what daily prices cannot show |
 
-Nothing left out. **Open for the user:** on by default (our advice: yes; the heading would read 27.1%, not 28.6%).
+Nothing left out. **Decided by the user, 28 Dec: "yes, wait on locked shares by default".** The page opens with "wait if locked at the close"; a
+reader can switch it off. So every figure on the page (heading, falls, luck, other settings, trades, sales, tax) is run again with it on: the
+preview's still trade anyway, and its rows of changes must be compared with the new base. The live record is not part of this decision.

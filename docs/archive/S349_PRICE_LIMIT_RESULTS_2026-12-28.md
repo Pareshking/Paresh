@@ -17,7 +17,7 @@ Nifty 1000 and Ultra Nano: under three years, lists before October 2026 rebuilt 
 ## The marks
 - **Mark 1, met.** 92 days since 2020 against NSE's own band files: 96.6% of locks found are real (99.8% at Rs 20 and over, 94.0% under it),
   99.9% of real ones are found; "locked all day" 100%. A day's file holds the bands of the **next** session: all 69 shares whose band changed say so.
-- **Mark 2, met: on by default is our advice, the user decides.** In every run checked no trade was made at a locked price (the fee's own small
+- **Mark 2, met: on by default (user, 28 Dec: "yes, wait on locked shares by default").** In every run checked no trade was made at a locked price (the fee's own small
   trims apart), cash never went below zero, and the accounts add up to 0.03%. With the rule off, results equal the old ones to 14 places.
 - **Mark 3: no decision changes.** The January rule's lead over December's and over Best mix keeps its sign in both periods on both long lists
   (when buying the next in rank, which was not chosen, its small lead over Best mix before 2010 turns from +0.8 to -0.5).
