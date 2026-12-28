@@ -1,0 +1,17 @@
+import pandas as pd,numpy as np,glob,re
+S='/tmp/claude-0/s/193589310734/scratchpad/';d=pd.read_parquet(S+'lim/long.parquet');d=d[(d.date>='2008-01-01')&(d.date<'2020-02-01')].sort_values(['ticker','date']);g=dict(list(d.groupby('ticker')));o=[];rows=0
+for f in glob.glob(S+'lim/chg/*.csv'):
+    day=pd.to_datetime(re.search(r'changes_(\d{8})',f)[1],format='%d%m%Y');x=pd.read_csv(f,skipinitialspace=True,encoding='latin1');x.columns=[c.strip() for c in x]
+    for s,a,b in zip(x.Symbol.astype(str).str.strip(),pd.to_numeric(x.From,errors='coerce'),pd.to_numeric(x.To,errors='coerce')):
+        rows+=1
+        if s in g and b>0:
+            q=g[s];after=q[q.date>=day].head(3);before=q[q.date<day].tail(3)
+            for z,band,w in((after,b,'after'),(before,a,'before')):
+                if band>0:o.append(z.assign(nb=band,when=w))
+x=pd.concat(o);f=x.raw_close/x.close;pr=x.prev*f;raw=x.raw_close;one=np.maximum(pr*x.nb/100,.05);tol=np.maximum(.051,raw*.0006)
+T=np.where((raw<=x.low*f+.002+raw*2e-6)&(raw<pr)&((pr-raw-one).abs()<=tol),-1,np.where((raw>=x.high*f-.002-raw*2e-6)&(raw>pr)&((raw-pr-one).abs()<=tol),1,0))
+print('files',len(glob.glob(S+'lim/chg/*.csv')),'changes',rows,'share-days',len(x));h=(x.L.to_numpy()==T)&(T!=0)
+for n,m in(('all',raw>0),('Rs 20+',raw>=20),('after the change',x.when=='after'),('before it',x.when=='before'),('2008-13',x.date<'2014'),('2014-19',x.date>='2014')):
+    k=(x.L!=0)&m;t=(T!=0)&m;print(n,'found',k.sum(),'real',f'{100*(h&m).sum()/max(k.sum(),1):.1f}%','of real ones found',f'{100*(h&m).sum()/max(t.sum(),1):.1f}%')
+print('moves beyond the band +0.5:',int((((raw/pr-1).abs()*100>x.nb+.5)&(raw>=20)).sum()))
+w=x[(x.L!=0)&~h].assign(r=(raw/pr-1)*100,T=T[(x.L!=0)&~h] if False else 0);print(w[['ticker','date','raw_close','r','nb','b','when','A']].sort_values('date').round(2).to_string())

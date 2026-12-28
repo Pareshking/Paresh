@@ -32,7 +32,10 @@ BSE closed at the day's extreme, at a band, on 236 of 263 days checked; some of 
 
 ## Bands in older years
 Read from where locked closes pile up: 7, 8 and 10% to mid-1998; 8, then 10, 12 and 16% to mid-2001; 4, 5, 8, 10, 16 and 20% to 2002; 2, 5, 10 and 20% since.
-No official file was found before 2020 to judge these (2 Jan 2019 and eight older dates asked).
+The full daily list starts between 24 Dec 2019 and 1 Jan 2020, but NSE's band **changes** by day (`eq_band_changes_<date>.csv`) go back to 2008 at least
+(found by the coordinating session). Checked on 89 days of 2008 to 2019, for the three sessions each side of a change: 123 locks found, 91.1% real
+(95.6% at Rs 20 and over), all the real ones found. Four of the 11 misses were one price all day, a sign of a second change the sample does not
+hold, so 91% is a low estimate. It is a small sample of shares whose band had just changed. **Before 2008 nothing official was read.**
 
 ## Not checked
 Whether a buyer or a place in the queue could be had: daily prices cannot show it. Shares sold on BSE while locked on NSE. Penny shares under Rs 20
