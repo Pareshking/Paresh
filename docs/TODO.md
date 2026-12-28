@@ -10,7 +10,7 @@ with the date and the PR or run that proves it; move it to
 
 _Last updated: 2026-12-27_
 
-**Taking an S-number:** check `main`, every open pull request and the launch branches in HANDOVER first. Next free: S347.
+**Taking an S-number:** check `main`, every open pull request and the launch branches in HANDOVER first. Next free: S349.
 
 ## Now
 
@@ -117,5 +117,6 @@ Measurements and reasons: `docs/archive/MEMORY_AUDIT_2026-10-08.md`.
 
 | # | What | How we know it is done | Status |
 |---|---|---|---|
+| S348 | One task list by date and status (user, 28 Dec) | Four Mondays with no item found on no list | [~] Tracker filled 28 Dec; checked each Monday (HANDOVER) |
 | S258 | One source for who a stock is and what happened to it (owner, 1 Dec 2026: "Shouldn't it be one copies? Our automated corporate actions or price actions files ... including name changes etc. if not we must have it") (low, after launch) | Symbol, series and corporate-action readers take `nse_identity` or `nse_adjusted`, each exception named with a reason; a test fails on a new private copy | [~] 1 Dec: of 20 places, 5 fixed, 3 kept on purpose. Left, low: report-only regexes in `reconcile.py`, `audit_raw_bars.py`; `RENAMES_NOT_JOINED` has SUJANATOW->NTL where auto_renames has NEUEON (S247). [notes](archive/TODO_NOTES_2026-12.md#s258) |
 | S303 | Fix round, 11 Dec 2026: every known fault before new work (owner, 11 Dec: "Build whatever required but fix everything first. Have a live to do list so we don't miss anything") | Each item [x] with its test or run ID, or closed with a reason; QA green | [ ] F1-F3, F5-F11 [x] (#836, #838, #839); F4 is S307. F14 [x] (#851): the live app recorded its drop on 24 Dec (QA 51535385196). F12 [~] (#837): [x] when the 2 Jan momentum_health run commits `data/momentum_health*.csv` and the next Saturday build `signal_tests.json`. [notes](archive/TODO_NOTES_2026-12.md#s303) |
