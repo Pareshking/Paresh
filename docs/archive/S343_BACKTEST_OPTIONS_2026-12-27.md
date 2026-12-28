@@ -257,3 +257,43 @@ Company size and smallest trading (visit 3) sit under Leave out.
 **After two or more changes:** "This combination has not been tested by us. Try number n." Verdicts for one rule are not shown as if they covered the mix.
 
 **Weak points:** 32 more changes were run for this visit, so with the earlier 124 there are 156 tries; the best of so many looks good by luck. "Within luck" here rests on the block test for each rule alone, not a joint test over all 156. Before 2010 traded value counts both exchanges, after it NSE only; since 2010, 7.9% of members had no traded value under the same symbol and were never skipped. Both can move the "most traded" line. **Not checked:** the base rule on new prices.
+
+### Visit 5 (05:30): selling, stops, waiting, the market
+Figures as in visit 4: points a year against the live rules, before 2010 / since. **Each verdict here also carries the worst fall**, because a stop is bought for the fall, not the return (live: 65% before 2010, 33% since).
+
+| Rule, as written on the page | When switched on | Points a year | Worst fall | Verdict on the page |
+|---|---|---|---|---|
+| **Selling: On now** (open) | | | | |
+| Sold when it drops below [90]th place | live | 60th -0.4 / -0.2; 20th -4.6 / -3.3; no place rule -3.5 / -1.4 | | your rule; 20th did worse |
+| Sold below its [200]-day average, unless it still passes the buying rules | live | off +0.1 / 0.0; 50-day -1.8 / -2.1 | | your rule; off: about no difference |
+| Sold when [20]% below its 52-week high | live | off -3.1 / +0.9 | | your rule |
+| **Stops** | | | | |
+| [15]% below what you paid | off | -0.4 / +0.2; 10%: -2.1 / -1.1; 5%: -3.0 / -3.1 | 64 / 31 | about no difference; tight ones cost |
+| [20]% below its best close since you bought, or [2.5] times its own usual monthly swing | off | 20%: +0.3 / +0.9; 25%: -0.7 / +0.3; 15%: -3.1 / -1.2; 10%: -10.1 / -4.5; by swing -0.8 / +0.4 | 57 / 31 at 20% | smaller early fall, return within luck; tight ones cost |
+| At most [2] buy-backs after a stop | off | - | | not tested |
+| **Other sales** | | | | |
+| No gain after [6] months | off | -0.3 / +0.1 | 66 / 33 | about no difference |
+| Held [12] months, whatever | off | -0.9 / +0.4 | 65 / 33 | about no difference |
+| Sell half once it has doubled | off | -1.9 / -0.4 | 63 / 33 | lower, within luck |
+| RSI falls below [40] | off | -0.5 / -0.6 | 66 / 36 | lower, within luck |
+| Sell in two halves | off | - | | not tested |
+| **Waiting** | | | | |
+| Review: month, quarter ... (visit 3) | live | every 2 months -3.3 / -0.1; 3 months -3.7 / -2.9 | | your rule |
+| Wait [30] days before buying back | off | 30 days -0.1 / 0.0; 180 days +0.3 / -0.2 | 65 / 33 | about no difference |
+| **Market:** while the [Nifty 500] is below its [200]-day average | off | buy nothing +4.4 / -2.8; half in cash +1.0 / -3.7; all in cash +4.4 / -6.2 | 56 / 34; 56 / 32; 52 / 35 | helped early, hurt since |
+
+**The three "price" sales, told apart in one line each:** "from what you paid: it never moves"; "from its best close since you bought: it only rises"; "from its 52-week high: even one it made before you bought". One example under them: "Bought at ₹100, rose to ₹150: 15% below cost sells under ₹85, 15% below its best close sells under ₹127.50." And: "Checked at the close, sold at the next close. If it falls 30% overnight, you get that price, not 15%."
+
+**Two switches for the whole group:** "Sell: **at the review** · the day after a rule breaks" (stops are always the next day; the 200-day rule on daily checks: -0.6 / -0.5), and "The money: **waits for the review** · buys the next share at once" (shown only when something can sell between reviews; not tested). All six seats wanted group switches; two noted this cannot mix daily for one rule and monthly for another.
+
+**The market rule is never shown as one figure.** Two lines of equal size: "1999 to 2009, all in cash: 4.4 points a year more, worst fall 52% instead of 65%." "Since 2010: 6.2 points a year less, worst fall 35% instead of 33%." The months in cash are shaded on the growth chart. Other indices: "not tested".
+
+**Traps, run on the new prices**
+- A tight stop with money waiting looks calm because it is idle: 10% below the best close left 40% in cash and made 18.9% a year against 27.1%.
+- "All in cash" and a 20% trailing stop together: worst fall 43% before 2010, but 24.5% a year and 38% in cash; since 2010, 5.6 points a year behind.
+- Selling by place alone, no average and no 52-week rule: -2.3 / +1.7, and a worst fall of **81%**. Turning off both price rules asks "Are you sure? Your worst fall would have been 81%".
+- A market rule beats "buys at once": while the market is weak nothing is bought. The page says so.
+
+**Splits:** the sceptic would drop "at most n buy-backs" (waiting changed nothing); it stays as he asked for it, marked not tested. The investor wants the worst single trade with and without a stop beside the result: yes, in the trades section (visit 7).
+
+**Weak points:** the big early falls come from two events, 2000 and 2008, so what a stop saved there is thin evidence. 9 more pairs and levels were run here: 165 tries in all. **Not checked:** buy-backs, halves, money put to work at once; market rules on another index.
