@@ -52,3 +52,7 @@ another page adds a click.
 **To correct on today's page after 5 January**, whatever the design: "+54.5%" and "9 of 12" do not say January to September were worked out
 afterwards; "4 point to a stronger month" counts one thing about four times; "Better months for momentum next" (item 28); the middle share over
 12 months counts today's members only.
+
+**Checked by the statistician, 28 December** (`statistician_round2.md` §2): item 22's one line stands, dated and low on the page (since 2010: about 1 point a
+month, 0.5 to 1.6; it does not show in the list's own pool since 2021); item 28 is struck as worded; item 20 for the list's own rule: 19 months and
+30% behind the index, January 2025 to August 2026, on past prices; item 15: usually five of 20 under the new rule, eight to nine under the old.

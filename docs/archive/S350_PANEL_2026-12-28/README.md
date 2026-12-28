@@ -5,14 +5,15 @@ Specialists who had not seen the site worked from the data only (user, 28 Dec 20
 | Paper | What it is |
 |---|---|
 | `data_expert.md`, `data_scientist.md`, `strategist.md`, `fund_manager.md` | Round one: what the data holds, 14 insights, what a reader asks, what a fund manager needs |
+| `statistician_round2.md` | **Read before `market_historian.md`, `company_analyst.md` or either expert's own counts:** 36 facts approved with their wording, what was struck or changed, and what was not tested |
 | `statistician.md` | **Read this first.** Every claim tested again; what may be used, in which words, and what was struck |
 | `design_a.md`, `design_b.md`, `design_c.md` | Notes of three rival Dashboards. **The user liked A, 28 Dec 2026** |
 | `critic.md` | The three designs judged as a retired teacher, a young trader and a fund manager would (A 34, B 29, C 36 of 50): build A, with C's versions for other days and warning box |
 | `current_dashboard_list.md` | Today's Dashboard as a plain list of 39 items, for the panel to mark add, covered, leave out or elsewhere |
-| `market_historian.md` | Round two (S350): the dropped ideas tested on prices from 1996, and 18 new insights. **Not yet checked by the statistician** |
-| `company_analyst.md` | Round two: results days, founders' stakes, new shares, listings; 14 insights. **Not yet checked by the statistician** |
+| `market_historian.md` | Round two (S350): the dropped ideas tested on prices from 1996, and 18 new insights. Checked: `statistician_round2.md` |
+| `company_analyst.md` | Round two: results days, founders' stakes, new shares, listings; 14 insights. Checked: `statistician_round2.md` |
 | `list_marks_designer.md` | Designer A's marks on the 39 items and answers to the critic |
-| `list_marks_fund_manager.md` | The fund manager's marks on the same items, made alone. The two agree on 30 of 39. His own counts (†) are **not yet checked** |
+| `list_marks_fund_manager.md` | The fund manager's marks on the same items, made alone. The two agree on 30 of 39. His own counts (†) are checked in `statistician_round2.md`, section 3 |
 | `page_marks_designer.md`, `page_marks_fund_manager.md` | What each says today's page does better, after seeing it |
 | `comparison_39_items.md` | **The table for the user's decision**, with what the user asked for earlier beside the experts' marks |
 
