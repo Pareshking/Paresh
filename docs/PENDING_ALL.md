@@ -17,13 +17,13 @@ issues; every scheduled task; and the newest messages of 24 other sessions. **No
 | A2 | The rest of the choices built by rule: HANDOVER items 6, 10, 11 and 12, wordings and job retries (each reversible). They run as built | Confirm | HANDOVER |
 | A3 | The later selling rule (below the 200-day average or past rank 90): **yes, live from the January 2027 book** (user, 25 Dec), all three systems | Rehearsed by 29 Dec, else the March reset. [BACKTEST_RECORD](BACKTEST_RECORD.md) | HANDOVER 14 |
 | A6 | Rebalance check day if a holiday is announced late, for months after December | After the launch | D4 |
-| A7 | Delete or keep: `owner_cleanup`, the 16 research scripts nothing runs, app-pack versions older than 30 days on R2 | Keep, keep, keep 30 days | PENDING_DELETIONS |
-| A10 | The saved ranking's price fingerprint is rounded (float32). Exact would stop every older saved table matching once | Leave | S264 C05-029 |
-| A11 | A holding that never had a price counts as ₹0 in the model book's value. No such holding so far | Leave, warned in the log | S264 C06-011 |
-| A13 | SS and Kaggle as backup price sources; the benchmark's 1999-2012 rows come from Kaggle, unchecked | SS yes, Kaggle only as labelled today | S167 (a), (d) |
+| ~~A7~~ | ~~Delete or keep: `owner_cleanup`, the 16 research scripts nothing runs, app-pack versions older than 30 days on R2~~: **keep all three** (user, 28 Dec: "yes, go with your suggestions on all seven") | PENDING_DELETIONS |
+| ~~A10~~ | ~~An exact price fingerprint for the saved ranking~~: **left rounded** (user, 28 Dec: "yes, go with your suggestions on all seven") | S264 C05-029 |
+| ~~A11~~ | ~~A holding that never had a price counts as ₹0~~: **left, with its warning in the log** (user, 28 Dec: "yes, go with your suggestions on all seven"). No such holding so far | S264 C06-011 |
+| ~~A13~~ | ~~SS and Kaggle as backup price sources~~: **SS yes; Kaggle only for the benchmark's 1999-2012 rows, labelled as today** (user, 28 Dec: "yes, go with your suggestions on all seven") | S167 (a), (d) |
 | ~~A14~~ | ~~The site's name in the header; another host or a custom domain; index returns with dividends~~: closed, not wanted (user, 24 Dec: "Close it") | S237 G7, G5, G8 |
-| A15 | Backtest and long price history for the two new systems: the long file holds 196 of about 470 Ultra Nano stocks and leaves out the Nifty 1000's extra 250 | Decide after the launch; needs a dated list history first | 23 Dec audit lead; S175 |
-| A16 | The caution colour: a darker amber was proposed on 20 Nov (#9E6300, readable on white); the site still uses #B54708 | Take it with the next page redesign | DASHBOARD, STOCK, PAGE_DESIGN §8 |
+| A15 | Backtest and long price history for the two new systems: the long file holds 196 of about 470 Ultra Nano stocks and leaves out the Nifty 1000's extra 250 | **Waits** for dated lists of who was in each (user, 28 Dec: "yes, go with your suggestions on all seven"). Do not ask again before they exist | 23 Dec audit lead; S175 |
+| A16 | The caution colour: from #B54708 to the amber #9E6300 | **Yes, with the new Backtest page** (user, 28 Dec: "yes, go with your suggestions on all seven"), seen in a preview first. Why: it stands further from the loss colour #A4441A (24 against 12 in CIELAB, to a normal eye). It is a little lighter, not darker as the user was first told: 4.95:1 on white against 5.43, both over the 4.5 needed. No gain for red-green colour blindness (10 and 10), so a word or a sign stays beside it | DASHBOARD, STOCK, PAGE_DESIGN §8 |
 | ~~A22~~ | ~~C11-007, drop the second Total Market collector~~: **keep it** (owner, 24 Dec: "keep it"). It reads NSE's one index figure a night for the "ahead of the market" readings; the index store was late on 5 of 19 sessions | S264, 24 Dec |
 | A21 | Apply NSE's notices to the Total Market list as to the Nifty 1000's, instead of waiting for NSE's file? The file has been on time by its effective day for every change since 30 Sep, but it changes overnight, and a signal night's run can come before it | Yes, in January, before the 28 Jan signal; on 31 Dec the two lists are compared by hand | S330 |
 
@@ -39,7 +39,7 @@ issues; every scheduled task; and the newest messages of 24 other sessions. **No
 | ~~A17~~ | ~~The seven SSRN papers as PDFs~~: attached, read and tested 24 Dec; nothing new passes | S320 |
 | ~~A18~~ | ~~Dependabot secrets~~: added by the owner and tested 24 Dec on its request #883: read-only key, storage answered, all page checks green | S209 |
 | ~~A19~~ | ~~One Streamlit log from after 2 Dec~~: read 24 Dec, 58 pulls and no traceback | S232 |
-| A20 | Read the 24 Nov data audit, part 1 | S163 |
+| ~~A20~~ | ~~The user reads the 24 Nov data audit, part 1~~: **dropped** (user, 28 Dec: "yes, go with your suggestions on all seven") | S163 |
 
 ## B. Before and at the launch (dated, someone owns each)
 

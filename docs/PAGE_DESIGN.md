@@ -370,8 +370,9 @@ audited first before you share it with me." Run it in a browser
 - **Headlines:** each a full sentence ending in a full stop.
 - **Colours:** text uses only the theme's ink, secondary, muted, up, down and
   caution; count them. Caution and down must be told apart in both themes:
-  #B54708 and #A4441A were too alike, the Dashboard mock-up moved caution to
-  #A86A00 (light) and #E3B341 (dark), a theme change waiting for the owner.
+  #B54708 and #A4441A are too alike, so caution becomes #9E6300 with the new
+  Backtest page (user, 28 Dec 2026), seen in a preview first. Colour alone never
+  says it: the two still look alike to a red-green colour-blind reader.
 - **One name, one thing:** the same quadrant word in the same colour in table,
   badge, list and chart (Leading and Improving blue, Weakening amber,
   Lagging rust).
