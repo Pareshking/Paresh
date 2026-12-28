@@ -16,6 +16,8 @@
   - Stock page, Screener, Watchlist: the keep rule names all three parts. Watchlist: a share that fails a filter is sold only past one of the three lines. The counts under the lists give the shares scored on fewer than all five periods. Configuration: the set "Recommendation" is named "30 holdings". Data: a move is rounded once, from the next nightly check. Backtest: "What was tested" and the note under a run by the old rule name all three ways of selling.
   - Actions: the first line says "they fill at the close" until the fill's prices are in, then "filled at" (S384).
   - Market: the two parts give one count of new one-year highs and lows: a share counts once it has most of a year of prices. The 52- and 126-day windows count as before (S382).
+## 2026-12-28
+- Behind the pages: after a small data update the app now keeps its prices in memory, as was meant since 24 December. It could clear everything instead; figures were right, but the next page was no faster (S314).
 
 ## 2026-12-27
 - Backtest before 2010: Global Trust Bank is worth nothing after August 2004, because its holders got nothing. It was counted at its last price, Rs 1.20 (S331).
