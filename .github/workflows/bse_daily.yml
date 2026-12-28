@@ -134,6 +134,16 @@ jobs:
           if [ "$IN_R2" != "yes" ] && [ "$(date -u +%d)" -gt 7 ]; then
             echo "Not the first week of the month: R2 keeps one copy a month."; exit 0
           fi
+          # R2 keeps three monthly copies, and a fourth deletes the oldest (user, 28 Dec 2026), so a damaged table must not
+          # become one of them: it is held against R2's own newest copy. No copy to read, or a fault, and nothing is copied.
+          mkdir -p last
+          python -c "
+          from src.storage.r2 import R2Archive, R2Config
+          from src.storage.reader import R2DatasetReader
+          a = R2Archive(R2Config.from_env())
+          a.get_file(R2DatasetReader(a).resolve_current('bse/daily').object_key, 'last/bse_daily.parquet')
+          "
+          python scripts/bse_bhavcopy.py --mode check --out bse_daily.parquet --base last/bse_daily.parquet
           python scripts/r2_publish.py --path bse_daily.parquet --dataset bse/daily --source bse_bhavcopy \
             --key-root archive/bse/daily --pipeline-version "bse-daily-${GITHUB_SHA}" \
             --release-tag data-latest --release-asset bse_daily.parquet

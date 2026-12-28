@@ -135,3 +135,29 @@ def test_an_announced_weekend_session_is_asked_for_and_asked_again_when_missing(
     assert bb.missed_weekend_sessions(base, "2026-12-24") == [muhurat]
     pd.DataFrame({"date": pd.to_datetime(["2026-11-06", "2026-11-08", "2026-11-09"])}).to_parquet(base)
     assert bb.missed_weekend_sessions(base, "2026-12-24") == []
+
+
+def _table(days: dict[str, list[float]]) -> pd.DataFrame:
+    return pd.DataFrame([(pd.Timestamp(d), c) for d, x in days.items() for c in x], columns=["date", "close"])
+
+
+def test_a_damaged_table_is_not_copied_over_a_good_one(tmp_path):
+    """User, 28 Dec 2026: three monthly copies on R2 "with safety check"."""
+    good = {"2026-11-02": [10.0, 20.0], "2026-11-03": [11.0, 21.0]}
+    old = _table(good)
+    assert bb.faults(_table({**good, "2026-11-04": [12.0]}), old) == []
+    assert "1 sessions lost: 2026-11-02" in bb.faults(_table({"2026-11-03": [11.0, 21.0]}), old)[0]
+    assert "fewer rows" in bb.faults(_table({**good, "2026-11-03": [32.0]}), old)[0]
+    assert "fewer rows" in bb.faults(_table({**good, "2026-11-03": [32.0, float("nan")]}), old)[0]
+    assert "closes changed on 1 of 2" in bb.faults(_table({**good, "2026-11-03": [11.0, 2100.0]}), old)[0]
+    assert bb.faults(_table(good), old.iloc[:0]) == ["the copy it is compared with is empty"]
+    new, base = tmp_path / "new.parquet", tmp_path / "old.parquet"
+    _table({"2026-11-03": [11.0, 21.0]}).to_parquet(new)
+    old.to_parquet(base)
+    with pytest.raises(SystemExit, match="the last good copy stays"):
+        bb.check(argparse.Namespace(out=str(new), base=str(base)))
+
+
+def test_the_monthly_copy_is_checked_against_r2_before_it_is_published():
+    step = (bb.ROOT / ".github/workflows/bse_daily.yml").read_text().split("- name: Publish to R2")[1]
+    assert step.index("last/bse_daily.parquet'") < step.index("--mode check") < step.index("r2_publish.py")
