@@ -136,7 +136,7 @@ Each row below is the full text of a `docs/TODO.md` row as it stood on 14 Dec 20
 
 **Moved from TODO, 24 Dec 2026:** P0s fixed 2 Dec (#756, #757); the five display choices merged as 3aaf840 (#845).
 
-**Moved from TODO, 28 Dec 2026:** C02-026 (24 Dec): a changed or new row inside the frozen index history is refused, the run fails after its commit. C11-007 closed: the owner keeps the collector ("keep it", 24 Dec).
+**Moved from TODO, 28 Dec 2026:** 24 Dec: the nightly runs named left are green (51293971664, 51451134804, 51424517509, 51512205787); `r2_inventory` is now `r2_archive_inventory`. C02-026 (24 Dec): a changed or new row inside the frozen index history is refused, the run fails after its commit. C11-007 closed: the owner keeps the collector ("keep it", 24 Dec).
 
 ## S270
 
