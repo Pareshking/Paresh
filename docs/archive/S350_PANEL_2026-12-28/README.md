@@ -17,6 +17,7 @@ Specialists who had not seen the site worked from the data only (user, 28 Dec 20
 | `page_marks_designer.md`, `page_marks_fund_manager.md` | What each says today's page does better, after seeing it |
 | `V2_BRIEF.md` | What version 2 of Design A must hold (29 December) |
 | `critic_v2.md` | A new critic on version 2 (29 December): not ready, one round of repairs |
+| `BALLOT_design_d.md` | **Design D** (user, 29 December): the best of A, B and C, each part voted on by the panel, then A against D |
 | `code/` | The coordinator's checks, as text (their paths are a scratch folder): the signals retested, places and nearest rule, the middle share, momentum indices |
 | `comparison_39_items.md` | **The user's decision on each item**, with what the user asked for earlier beside the experts' marks |
 
