@@ -15,7 +15,9 @@ Specialists who had not seen the site worked from the data only (user, 28 Dec 20
 | `list_marks_designer.md` | Designer A's marks on the 39 items and answers to the critic |
 | `list_marks_fund_manager.md` | The fund manager's marks on the same items, made alone. The two agree on 30 of 39. His own counts (†) are checked in `statistician_round2.md`, section 3 |
 | `page_marks_designer.md`, `page_marks_fund_manager.md` | What each says today's page does better, after seeing it |
-| `comparison_39_items.md` | **The table for the user's decision**, with what the user asked for earlier beside the experts' marks |
+| `V2_BRIEF.md` | What version 2 of Design A must hold (29 December) |
+| `code/` | The coordinator's checks, as text (their paths are a scratch folder): the signals retested, places and nearest rule, the middle share, momentum indices |
+| `comparison_39_items.md` | **The user's decision on each item**, with what the user asked for earlier beside the experts' marks |
 
 The strategist's December figures were built on November's shares; the statistician's section 3 corrects them. In `statistician.md` 4.1 the 50-day question
 is settled: a holding under its 50-day average alone is not sold (`exit_watch.qualified_ranks`). The December purchases followed the ranks of 30 November under the rule of that day.

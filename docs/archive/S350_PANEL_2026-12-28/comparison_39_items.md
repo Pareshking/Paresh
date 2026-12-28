@@ -1,7 +1,8 @@
-# Today's Dashboard against Design A: the 39 items, for the user's decision (28 December 2026)
+# Today's Dashboard against Design A: the 39 items, (28 December 2026)
 
 D = the designer, F = the fund manager, each after seeing the page. A add, C covered in Design A, E elsewhere, O leave out.
 "You asked" = the user's own earlier word (`docs/DASHBOARD_REQUIREMENTS.md`, `docs/PAGE_INVENTORY.md`), which the experts did not know.
+**Approved by the user, 29 December 2026 ("Go ahead"): 22 stay, 16 move, item 23 goes.** This includes the extra click against requirement 1.
 **Nothing leaves the Dashboard until its new place is live, and nothing leaves without the user's yes.**
 
 | # | Item | D | F | You asked | Recommended |
@@ -51,7 +52,7 @@ another page adds a click.
 
 **To correct on today's page after 5 January**, whatever the design: "+54.5%" and "9 of 12" do not say January to September were worked out
 afterwards; "4 point to a stronger month" counts one thing about four times; "Better months for momentum next" (item 28); the middle share over
-12 months counts today's members only.
+12 months counts today's members only (Nifty Total Market, members of a year ago: middle -9.0%, average +2.4%; the page shows -4.8% and +6.4%).
 
 **Checked by the statistician, 28 December** (`statistician_round2.md` §2): item 22's one line stands, dated and low on the page (since 2010: about 1 point a
 month, 0.5 to 1.6; it does not show in the list's own pool since 2021); item 28 is struck as worded; item 20 for the list's own rule: 19 months and
