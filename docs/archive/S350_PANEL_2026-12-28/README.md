@@ -7,6 +7,7 @@ Specialists who had not seen the site worked from the data only (user, 28 Dec 20
 | `data_expert.md`, `data_scientist.md`, `strategist.md`, `fund_manager.md` | Round one: what the data holds, 14 insights, what a reader asks, what a fund manager needs |
 | `statistician.md` | **Read this first.** Every claim tested again; what may be used, in which words, and what was struck |
 | `design_a.md`, `design_b.md`, `design_c.md` | Notes of three rival Dashboards. **The user liked A, 28 Dec 2026** |
+| `critic.md` | The three designs judged as a retired teacher, a young trader and a fund manager would (A 34, B 29, C 36 of 50): build A, with C's versions for other days and warning box |
 | `current_dashboard_list.md` | Today's Dashboard as a plain list of 39 items, for the panel to mark add, covered, leave out or elsewhere |
 | `market_historian.md` | Round two (S350): the dropped ideas tested on prices from 1996, and 18 new insights. **Not yet checked by the statistician** |
 
