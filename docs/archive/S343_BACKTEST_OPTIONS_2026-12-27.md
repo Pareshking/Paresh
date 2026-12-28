@@ -391,6 +391,27 @@ A working page with real figures, private to the user: rules can be switched on,
 | B19 compare with another rule | Changed: every change stands beside the live rules; two saved sets side by side to be built |
 | Source line under the chart | **Left out, owner to decide** (owner, 20 Nov: "Let's not show source") |
 
-**Open for the user:** open from 1999 or 2010; before tax or after tax first in the heading; ₹50,000 with 20 shares, or fewer shares; the four "owner to decide" rows; what he meant by "limits on ups and downs".
+**Answered by the user, 28 Dec:** "Open from 1999, before tax first, test fewer shares at ₹50,000 first (yet to be decided, what is your view ?)".
+
+**Open for the user:** what to do at ₹50,000 (below); the four "owner to decide" rows; what he meant by "limits on ups and downs".
 
 **Found on the way, outside the page:** 41 more changes were tried on the new prices; none passes in both periods. They belong in BACKTEST_RECORD when the new prices go live.
+
+### ₹50,000: fewer shares, or skip the dear ones (28 Dec, on the user's word)
+Whole shares, that day's price, ₹16 a sale (our assumption for the depository fee), before tax. Average of 23 starts, December 2019 to December 2024, each held to November 2026.
+
+| | A year | Idle | From Jan 2024 |
+|---|---|---|---|
+| 20 shares, any amount, no fee | 20.0% | | 7.4% |
+| 20 shares, ₹2 lakh | 18.6% | 11% | 5.7% |
+| 20 shares, ₹1 lakh | 16.0% | 21% | 2.6% |
+| 15 shares, skip over ₹3,333 | 18.0% | 17% | 1.9% |
+| **20 shares, skip over ₹2,500** | **16.6%** | 18% | 3.2% |
+| 15 shares | 14.4% | 29% | -2.1% |
+| 20 shares as now | 12.5% | 35% | -1.0% |
+| 10 shares | 12.3% | 23% | -1.1% |
+| 5 shares | 4.0% | 16% | -7.0% |
+
+Skipping dear shares did better than 20 as now at every one of 43 starts since December 2014; over the whole run from 1999, at any amount, it costs 0.8 points a year (27.8% against 28.6%). **Our view:** keep 20, skip what one place cannot buy, and move towards ₹2 lakh; not fewer shares. 15 with a limit scored higher here only because 15 did better in these years at any amount too (22.6% against 20.6% with limits); from 1999 the two are equal (27.9%, 27.8%).
+
+**Weak points:** the starts overlap and end on the same day, so they are far fewer than 23 separate tests; one review day; the limit stays at ₹2,500 while the account grows; skipping changes which shares are held, so the account no longer matches the live portfolio.
