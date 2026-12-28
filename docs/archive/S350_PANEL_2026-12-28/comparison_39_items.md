@@ -48,7 +48,9 @@ D = the designer, F = the fund manager, each after seeing the page. A add, C cov
 | 39 | Price date, late notice, closing notice | A | A | 25 Dec | Stays, the full text |
 
 **The rule this breaks.** 19 November: "Everything visible; no 'more questions' or clicks to reach content" (requirement 1). Moving a part to
-another page adds a click.
+another page adds a click. **The user, 29 December, on the phone page showing 5 of 20 shares until "Show all" and folding five secondary parts:
+"Designer is right".** So on a phone parts may be folded, with their main figure in sight; on a computer everything stays open. Safeguard: the
+phone shows five shares, or every share that meets or is close to a selling rule if there are more.
 
 **To correct on today's page after 5 January**, whatever the design: "+54.5%" and "9 of 12" do not say January to September were worked out
 afterwards; "4 point to a stronger month" counts one thing about four times; "Better months for momentum next" (item 28); the middle share over
