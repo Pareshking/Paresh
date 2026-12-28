@@ -96,7 +96,7 @@ Every dated row of D and E has a scheduled check since 25 Dec; the dates and tas
 
 | # | What | Source |
 |---|---|---|
-| F1 | **User, 28 Dec: the new look comes from the data, by a panel of experts who have not seen the present or past site** (panel and scope proposed that day, his yes awaited; so far only the Backtest page had one, S343). Page redesigns not started: Dashboard, Actions, Screener, stock page, Portfolio, Backtest, **and Configuration, Guide and Watchlist, which no row named**. The open points per page are in `PAGE_INVENTORY.md` §3 | S237 |
+| F1 | **User, 28 Dec: the new look comes from the data, by a panel of experts who have not seen the present or past site** (started that day, Dashboard first: data scientist, data expert, strategist, fund manager and statistician done, three rival designs next. They then get today's Dashboard as a plain list, mark each item add, covered or leave out, and only then see the page; every removal is the user's. More insights: S350). Page redesigns not started: Dashboard, Actions, Screener, stock page, Portfolio, Backtest, **and Configuration, Guide and Watchlist, which no row named**. The open points per page are in `PAGE_INVENTORY.md` §3 | S237 |
 | F2 | Stop committing data files: every page reads R2 only (step 2), and the stock page's results file joins the pack. Then page load times again | S172, S233, S304, S178 |
 | F3 | Index lists from NSE's daily files, notices as the monthly check | S197 (b) |
 | F4 | Price-audit limits by name, not by count; two gaps still unchecked (MANGLMCEM 18 Jul 2013, MPSLTD 22 Nov 2012) | S247 |
