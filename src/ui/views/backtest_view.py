@@ -900,7 +900,7 @@ def section_lead(f: dict) -> list:
             ["A year before costs", _pc(st_.get("cagr_gross")), mw.NOT_APPLICABLE] + extra(mw.NOT_APPLICABLE),
             ["Volatility, a year (daily returns)", _pc(st_.get("volatility")), _pc(bvol)]
             + extra(_pc(st_.get("bench_volatility")), _pc(tvol)),
-            [f"Sharpe, over a fixed {RISK_FREE_RATE:.1%} a year, ± one standard error",
+            [f"Sharpe over {RISK_FREE_RATE:.1%}, ± one standard error",
              f"{_ratio(st_.get('sharpe'))} ± {_ratio(st_.get('sharpe_stderr_iid'))}", _ratio(bsh)]
             + extra(_ratio(st_.get("bench_sharpe")), _ratio(tsh)),
             [f"Sortino, over a fixed {RISK_FREE_RATE:.1%} a year",

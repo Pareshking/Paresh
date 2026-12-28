@@ -141,7 +141,7 @@ Checked in the code on 24 Dec; none changes a rank, a price or the record. One r
 | # | What | Why |
 |---|---|---|
 | H1 | Rules that need dated market caps. Traded value is held since 2008 and was tested (S327); this row wrongly said it was not | No dated history of market caps held |
-| H2 | Company results as a signal | No dated quarterly results before Sep 2023 |
+| ~~H2~~ | ~~Company results as a signal~~: the reaction to results tested as an exit, none of six rules passes; closed by the user (28 Dec, S345) | |
 | H3 | Cost at size; the best combination on the Nifty 1000 and Ultra Nano Cap | No long list history |
 | H4 | Held but not shown: India VIX, a results date in the Screener, traded value on the stock page | PAGE_INVENTORY §2 |
 

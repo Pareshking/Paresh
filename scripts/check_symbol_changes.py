@@ -200,6 +200,11 @@ EXPLAINED: dict[tuple[str, str], str] = {
         "Ltd, a new listing on 16 Oct 2025 (ISIN INE506V01022, NSE equity_l.csv); "
         "SUNDARMHLD (ISIN INE202Z01029) became TSFINV, TSF Investments, the same day "
         "(NSE namechange/symbolchange), already joined. Found 15 Nov 2026."),
+    ("ICICIPRULI", "SMT"): (
+        "two different companies, not a rename or demerger. SMT is Sahajanand Medical "
+        "Technologies Ltd, a new listing on 23 Oct 2026 (ISIN INE356Y01018, NSE equity_l.csv); "
+        "ICICIPRULI (ISIN INE726G01019) became ICICILIFE the same day (NSE symbolchange), "
+        "already joined. Found 28 Dec 2026."),
 }
 
 
