@@ -442,3 +442,15 @@ Cash after the first purchase: 9.5% on average, as he expected. **But one share 
 | Note on another system | keep | keep | drop | drop | drop | drop |
 
 **The preview: "approve if" from all six, none outright.** Their conditions, done: Momentum 30's worst fall is now compared over the same months (five seats); the ₹50,000 table says not to compare it with 28.6% (three); the amount line shows recent starts, not 1999 (four); yearly returns of both beside the lead (manager); two plainer sentences (investor); the four items back on the page, folded (sceptic). **Not done:** "with dividends 14.9%" in the heading (academic), as the figure stands in the tile under it; "Lately" below the tiles on a phone (designer), as it is the main warning; a check of the ₹100 gap after a run against the 16 review days (data scientist), for the build. They have not voted again since. Correction: the first note to the user said the "March 2012" and "Why the Nifty 500" items were for him to decide; no seat had asked to drop them, the preview had left them out.
+
+### Approved by the user (28 Dec): "Yes, approved, keep all four items, build after 5 January"
+The design as in the preview, with the four items as they are there. The user then asked for the old selling rule against the new one. Both on the prices after the January check, Nifty 500, cost 0.3%, engine of `S343_work/run_with_tax.py.txt`; the old rule is `exit_ema_period` none (50-day) and `buffer_n` 40:
+
+| | To December 2026 | From January 2027 | Nifty 500 |
+|---|---|---|---|
+| July 1999 to Nov 2026, a year before / after tax | 25.6 / 20.7% | 28.6 / 24.2% | 13.2% |
+| Worst fall; sales | -62.4%; 2,563 | -64.5%; 1,466 | |
+| July 1999 to 2009 / 2010 to Nov 2026 | 33.8 / 20.8% | 35.6 / 24.4% | 17.4 / 10.8% |
+| July 2024 to Nov 2026 | -0.5% | 3.3% | 3.3% |
+
+Ahead in 15 of 26 whole years. This does not change the verdict of BACKTEST_RECORD: not proven by the plan's own line, and behind on the 750's list on the site's own review day (23.8 against 25.3%).
