@@ -16,6 +16,7 @@ Specialists who had not seen the site worked from the data only (user, 28 Dec 20
 | `list_marks_fund_manager.md` | The fund manager's marks on the same items, made alone. The two agree on 30 of 39. His own counts (†) are checked in `statistician_round2.md`, section 3 |
 | `page_marks_designer.md`, `page_marks_fund_manager.md` | What each says today's page does better, after seeing it |
 | `V2_BRIEF.md` | What version 2 of Design A must hold (29 December) |
+| `critic_v2.md` | A new critic on version 2 (29 December): not ready, one round of repairs |
 | `code/` | The coordinator's checks, as text (their paths are a scratch folder): the signals retested, places and nearest rule, the middle share, momentum indices |
 | `comparison_39_items.md` | **The user's decision on each item**, with what the user asked for earlier beside the experts' marks |
 
