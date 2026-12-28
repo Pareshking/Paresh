@@ -1,0 +1,56 @@
+import sys,pickle;from pathlib import Path;sys.path.insert(0,'/home/user/Paresh/scripts/research')
+import numpy as np,pandas as pd,types
+P=Path('/home/user/Paresh/scripts/research/monte_carlo_rules.py');src=P.read_text()
+def rep(a,b):
+    global src
+    assert src.count(a)==1,(a,src.count(a));src=src.replace(a,b)
+rep('                if v.get("bar"):','                if v.get("fn"):\n                    ok &= v["fn"](m, i, q)\n                if v.get("bar"):')
+rep('able = ok | (held & (stay | old_ok))','stay2 = v["keepfn"](m, i, q) if v.get("keepfn") else True\n            able = ok | (held & (stay | old_ok) & stay2)')
+rep('            again = set()\n            key','            again = set()\n            if v.get("wait"):\n                for j, d in left.items():\n                    if (D.dates[i] - D.dates[d]).days < v["wait"] and j not in book:\n                        able[j] = False\n            if facts is not None:\n                facts.setdefault("able", []).append(int(able.sum()))\n            key')
+rep('    def leave(j, t):\n','    left = {}\n\n    def leave(j, t):\n        left[j] = t\n')
+rep('sectors.get(g, 0) >= slots or','sectors.get(g, 0) >= min(slots, v.get("persec", 99)) or')
+rep('            before = {j: u * ff[t, j] / acct','            if v.get("part") and not D.up[i]:\n                goal_x = v["part"]\n            else:\n                goal_x = 1.0\n            before = {j: u * ff[t, j] / acct')
+rep('            moved = sum(abs(w.get(j, 0)','            if goal_x < 1 and sum(w.values()) > goal_x:\n                f_ = goal_x / sum(w.values())\n                w = {j: x * f_ for j, x in w.items()}\n            moved = sum(abs(w.get(j, 0)')
+mr=types.ModuleType('mrx');mr.__file__=str(P);sys.modules['mrx']=mr;exec(compile(src,'mrx','exec'),mr.__dict__)
+F=Path(sys.argv[1]);D=mr.D=mr.Data(F)
+px=pd.DataFrame(D.raw,index=D.dates).astype('float64');ff=D.ff;val=np.load(F/'val.npy');d=px.diff()
+RSI={}
+def rsi(n):
+    if n not in RSI:
+        u=d.clip(lower=0).ewm(alpha=1/n,adjust=False,min_periods=n).mean();w=(-d.clip(upper=0)).ewm(alpha=1/n,adjust=False,min_periods=n).mean();RSI[n]=(100-100/(1+u/w)).to_numpy()
+    return RSI[n]
+def band(n,lo,hi): return lambda m,i,q:(rsi(n)[i]>=lo)&(rsi(n)[i]<=hi)
+def away(x): return lambda m,i,q:q['p'][m]<=q['high'][m]*(1-x)
+def rise(x,n): return lambda m,i,q:ff[i]/ff[max(i-n,0)]-1>=x
+def mostT(x): return lambda m,i,q:~(val[i]>np.nanquantile(np.where(q['mem'][m],val[i],np.nan),1-x))
+MAXMOVE={}
+def jump(x):
+    if not MAXMOVE: MAXMOVE['a']=pd.DataFrame(np.abs(D.ret)).rolling(21).max().to_numpy()
+    return lambda m,i,q:MAXMOVE['a'][i]<=np.log1p(x)
+def strong(n,mo):
+    def f(m,i,q):
+        r=np.where(q['mem'][m],ff[i]/ff[max(i-21*mo,0)]-1,np.nan);g=pd.Series(r).groupby(D.sec).agg(['mean','count']);g=g[g['count']>=3]['mean'].nlargest(n).index
+        return np.isin(D.sec,g)
+    return f
+def both(*fs):
+    def f(m,i,q):
+        o=True
+        for x in fs:o=o&x(m,i,q)
+        return o
+    return f
+V={'live':{},
+'RSI 14 at least 60':{'fn':band(14,60,100)},'RSI 14 at least 70':{'fn':band(14,70,100)},'RSI 14 at most 70':{'fn':band(14,0,70)},'RSI 14 50 to 80':{'fn':band(14,50,80)},'RSI 14 keep only above 40':{'keepfn':band(14,40,100)},
+'RSI 126 at least 55':{'fn':band(126,55,100)},
+'at least 5% below high':{'fn':away(.05)},'at least 10% below high':{'fn':away(.10)},'20 to 40% below high':{'buy_in':.40,'fn':away(.20)},
+'skip most traded 10%':{'fn':mostT(.1)},'skip most traded 20%':{'fn':mostT(.2)},'skip most traded 40%':{'fn':mostT(.4)},
+'strongest 3 sectors, 6m':{'fn':strong(3,6)},'strongest 5 sectors, 6m':{'fn':strong(5,6)},'strongest 8 sectors, 6m':{'fn':strong(8,6)},
+'at most 2 a sector':{'persec':2},'at most 4 a sector':{'persec':4},'at most 6 a sector':{'persec':6},
+'no day over 10% in a month':{'fn':jump(.10)},'no day over 15% in a month':{'fn':jump(.15)},'up at least 5% in 6m':{'fn':rise(.05,126)},'up at least 25% in 6m':{'fn':rise(.25,126)},
+'wait 30 days to rebuy':{'wait':32},'wait 90 days to rebuy':{'wait':92},'wait 180 days to rebuy':{'wait':183},
+'market: half cash below 200-day':{'part':.5},'stop 10% below cost':{'stop':.10},'stop 20% below cost':{'stop':.20},'trail 15%':{'trail':.15},'trail 25%':{'trail':.25},
+'pair: within 5% of high and RSI at most 60':{'buy_in':.05,'fn':band(14,0,60)},'pair: RSI at least 70 and not up 10% in a month':{'hot':.10,'fn':band(14,70,100)}}
+def one(n,k,t):
+    f={};q=mr.simulate(V[n],k=k,times=t,facts=f)
+    return {"m":mr.monthly(q),"a":mr.a_year(q),"falls":(mr.fall(q[:'2009-12-31']),mr.fall(q['2009-12-31':]),mr.fall(q)),"turn":12*np.mean(f['turn']),"names":f['names'],"in":f['invested'],"able":f['able']}
+if __name__=='__main__':
+    k=int(sys.argv[2]);pickle.dump({(n,k,t):one(n,k,t) for n in V for t in (1.,2.)},open(F/f'extra.{k}.pkl','wb'))

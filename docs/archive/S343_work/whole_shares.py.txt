@@ -1,0 +1,33 @@
+import sys;sys.path.insert(0,'/tmp/claude-0/s/193589310734/scratchpad/s343eng')
+import pickle,pandas as pd,numpy as np
+from src.engine.backtest_options import whole_shares
+r=pickle.load(open('base.pkl','rb'));FL=r['fills'];need={s for _,p,_ in FL for s in p.index};days={d for d,_,_ in FL}
+e=pd.read_parquet('/tmp/claude-0/s/193589310734/scratchpad/early_v4/out/nse_early_full.parquet',columns=['symbol','date','close']);l=pd.read_parquet('/tmp/claude-0/s/193589310734/scratchpad/new_rel/nse_raw_pack.parquet',columns=['date','series','symbol','close'],filters=[('series','in',['EQ','BE','BZ'])])
+e['date']=pd.to_datetime(e.date);l['date']=pd.to_datetime(l.date);e=e[(e.date<'2010-01-01')&e.date.isin(days)];l=l[(l.date>='2010-01-01')&l.date.isin(days)]
+raw=pd.concat([e[['date','symbol','close']],l[['date','symbol','close']]]).drop_duplicates(['date','symbol']).set_index(['date','symbol']).close
+sch=[('1990',300.),('2001-01-01',120.),('2004-10-01',100.),('2010-01-01',30.)]
+def go(start,whole):
+    units={};V=start;cash=start;px0=None;dear=0;buys=0;un=0;cashp=[];dn={};curve={}
+    for d,p,w in FL:
+        P=p.reindex(set(p.index)|set(units));
+        for s in units:
+            if s not in p.index or not np.isfinite(P[s]): P[s]=ALLPX[s].get(d,np.nan)
+        hold=pd.Series({s:u*P[s] for s,u in units.items()},dtype=float);V=cash+hold.sum()
+        act=pd.Series({s:raw.get((d,s),np.nan) for s in P.index});un+=int(act.isna().sum());act=act.fillna(P)
+        c=[x for a,x in sch if pd.Timestamp(a)<=d][-1]/2e4
+        curve[d]=V
+        if whole: o,de,_=whole_shares(w,hold/V,act,V,c)
+        else: o=w;de=[]
+        new=[s for s in w.index if s not in units];buys+=len(new);dear+=len(de)
+        for s in de: dn[s]=dn.get(s,0)+1
+        tr=sum(abs(o.get(s,0)*V-hold.get(s,0)) for s in set(o.index)|set(hold.index));A=V-c*tr
+        units={s:o[s]*A/P[s] for s in o.index};cash=A-sum(o)*A;cashp.append(1-o.sum())
+    v=cash+sum(u*r['lastpx'][s] for s,u in units.items());y=(pd.Timestamp('2026-11-30')-FL[0][0]).days/365.25
+    q=pd.Series(curve);
+    return dict(start=start,whole=whole,a_year=round(100*((v/start)**(1/y)-1),2),end=round(v),new_buys=buys,too_dear=dear,cash_first5y=round(100*np.mean(cashp[:60]),1),cash_all=round(100*np.mean(cashp),1),no_raw=un,top=sorted(dn.items(),key=lambda x:-x[1])[:5])
+ALLPX=pickle.load(open('allpx.pkl','rb'))
+FULL=FL
+for st in ('2010-01-01','2020-01-01','2024-01-01'):
+    FL=[f for f in FULL if f[0]>=pd.Timestamp(st)]
+    for a in [(5e4,False),(5e4,True),(2e5,True)]: 
+        x=go(*a);x['of']=sum(len(f[2]) for f in FL);x['top']=[t[0] for t in x['top']];print(st,{k:(float(v) if isinstance(v,np.floating) else v) for k,v in x.items()},flush=True)

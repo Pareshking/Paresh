@@ -335,3 +335,62 @@ The sector limit stays in Buying only.
 **Traps:** lowering the cost improves every rule without a better rule; under 0.3% the page says "cheaper than your live test", under 0.22% "less than the charges the law sets". A busier rule can win before tax and lose after it, so a changed run shows both differences and trades a year; if they disagree, that is said first.
 
 **Weak points:** 0.3% leaves about 0.08% for the gap between buying and selling prices, which nobody here has measured. The user's own contract notes would settle it.
+
+### Visits 7 and 8: results, luck and honesty
+**First screen:** as visit 1, with a new line, **Lately**: since July 2024 the rules made 3.3% a year, the Nifty 500 with dividends 4.2%. The three-year lead is 1.3 points a year, smaller than in 92 of every 100 such periods since 1999. The sceptic asked for this alarm; it goes on the first screen, not in a table.
+
+**Sections, in order:** 1 Falls · 2 Is it still working? · 3 If you had started at a bad time · 4 Luck · 5 Something simpler · 6 Tax, costs and your amount · 7 Other settings · 8 Trades · 9 Sales · 10 What this test cannot see. 1 to 6 open, 7 to 10 folded with the answer in the heading.
+
+**Luck, three pictures:** 1,000 random portfolios against the rules (middle 17.9%, best 24.8%, the rules 27.9% in the same test); every change tried as a dot, before 2010 across, since 2010 up (165 tried, 14 higher in both, none beyond luck); the same months in another order (over ten years: unlucky 8.5%, middle 28.6%, lucky 52.5% a year; halved on the way in 21 of 100). Under them the searchable list of all tries.
+
+**After a change the heading is the verdict, not the return:** "This change made about no difference." A return in the heading would read as a gain when it is one day's luck: moving the review day alone changes the live rules' result from 25.9% to 28.7%.
+
+**Asked to be dropped by one seat or more, kept because the user asked:** results by calendar month, rank groups, best and worst point in a trade, beta and the information ratio, day and week steps. Each is folded or still to be built; the user may drop them.
+
+### Visit 9: the whole page together
+All six looked at the drawn page. Changed after it: the verdict heading; the live rules' 28.6%, 27.9% (simpler test) and 27.1% (five-day average) no longer stand side by side without a label; "the rules recover sooner" was wrong for 2000 (both came back on 14 December 2004) and now says so; "a coin toss" left out that random sales do worse; the ₹50,000 line now shows a 2024 start; two-line summary on a phone; Sharpe, Sortino, volatility, turnover, before-cost return, Nifty200 Momentum 30 and Nifty Total Market put back.
+
+### Visit 10: the rendering
+A working page with real figures, private to the user: rules can be switched on, run, combined in pairs and undone. Made from the new prices; the text of its scripts is in [S343_work](S343_work/extra_rules.py.txt). Checked: no page errors, no sideways drag at 1280 and 390 px, no NaN; one change, a pair, three changes, search and "back to live rules" each tried by script. **Not checked:** a screen-reader pass; the time a real run takes.
+
+**Where each of the 50 went**
+
+| Place | Items |
+|---|---|
+| In the preview, working | 3, 4, 5, 7 (on and off), 8 (next day for the 200-day rule), 9, 10, 11, 12, 13, 14, 15, 24, 25, 27, 28, 29, 30, 35, 36, 39, 40, 41 |
+| In the preview as a tested figure or a fixed table; runs on the real page | 1, 2, 6, 16, 17, 18, 20, 21, 22 (months), 26 (large against the rest), 32 (1, 2, 3 months), 33, 37, 46, 50 |
+| Named, to be built on the real page | 19 (follows the live rules by itself), 23, 38, 42 (prepared each night), 47, 48, 49 |
+| To be tested before it is offered | 31 (offered, folded, "none passed"), 34, 43, 44 (gold), 45 |
+
+"Offered on 24 Dec": money added monthly, the few best trades: in the preview. Interest on idle cash, best and worst point in a trade, rank groups, costs by trading: named, to be built.
+
+**Before and after, section by section** (B-numbers: today's page)
+
+| Today | In the new page |
+|---|---|
+| B1 the long settings sentence, first on the page | **Changed:** the rules bar; the owner's row 3 put the sentence first, so he decides |
+| B2 "Change the test" | Changed: the two rows of settings and groups |
+| B2a note "the ... system does not change these runs" | **Left out, owner to decide**; the page says "your portfolio picks from the 750" |
+| B3, B4, B4a heading, lede, moved-start note | Changed; the moved-start note appears in From |
+| B3b word list | Moved to section 10 |
+| B5, B5a lead, months ahead | Moved to section 2 (in the period table) |
+| B5b growth and falls chart; dividends line | Kept; **the index with dividends is a figure here, not a line on the chart: to be put back when built** |
+| B5c Sharpe, Sortino, volatility, turnover, before costs | Moved to section 6 |
+| B5d four notes | Halves in section 2; "why the Nifty 500" **left out, owner to decide** |
+| B6 falls | Kept, section 1; days below the peak replaced by dates |
+| B7 year rows (tick strips), monthly grid | Kept, section 2; **this rule and index a year are not columns in the preview: to be put back** |
+| B8 costs, tax, after-tax index | Kept, section 6; "monthly reset" moved to Money and costs; "from March 2012" column **left out, owner to decide** |
+| B8d Momentum 30, Total Market | Kept, section 5 |
+| B9 trust table, ten checks | Section 10, shorter: sector cap, second source and the index before 2012 **to be put back** |
+| B10 trade tiles | Kept, section 8; gains over losses (3.72) **to be put back** |
+| B11 download, B12 every trade and the review log | Kept on the real page; not in the preview |
+| B13 data date, B14 empty states | Kept on the real page |
+| B16, B16a sales right or wrong | Section 9; sales by combination of rules and the ten named examples **to be put back** |
+| B17 rolling returns | Section 3 |
+| B18 other review days | Section 7, one line; the table **to be put back** |
+| B19 compare with another rule | Changed: every change stands beside the live rules; two saved sets side by side to be built |
+| Source line under the chart | **Left out, owner to decide** (owner, 20 Nov: "Let's not show source") |
+
+**Open for the user:** open from 1999 or 2010; before tax or after tax first in the heading; ₹50,000 with 20 shares, or fewer shares; the four "owner to decide" rows; what he meant by "limits on ups and downs".
+
+**Found on the way, outside the page:** 41 more changes were tried on the new prices; none passes in both periods. They belong in BACKTEST_RECORD when the new prices go live.
