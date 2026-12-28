@@ -1,0 +1,14 @@
+# The panel that designed the new look from the data (S237, S350), 28 December 2026
+
+Specialists who had not seen the site worked from the data only (user, 28 Dec 2026). Working papers, as written; nothing here is a page or a rule.
+
+| Paper | What it is |
+|---|---|
+| `data_expert.md`, `data_scientist.md`, `strategist.md`, `fund_manager.md` | Round one: what the data holds, 14 insights, what a reader asks, what a fund manager needs |
+| `statistician.md` | **Read this first.** Every claim tested again; what may be used, in which words, and what was struck |
+| `design_a.md`, `design_b.md`, `design_c.md` | Notes of three rival Dashboards. **The user liked A, 28 Dec 2026** |
+| `current_dashboard_list.md` | Today's Dashboard as a plain list of 39 items, for the panel to mark add, covered, leave out or elsewhere |
+| `market_historian.md` | Round two (S350): the dropped ideas tested on prices from 1996, and 18 new insights. **Not yet checked by the statistician** |
+
+The strategist's December figures were built on November's shares; the statistician's section 3 corrects them. In `statistician.md` 4.1 the 50-day question
+is settled: a holding under its 50-day average alone is not sold (`exit_watch.qualified_ranks`). The December purchases followed the ranks of 30 November under the rule of that day.
