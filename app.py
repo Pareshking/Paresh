@@ -244,10 +244,10 @@ metrics.mark_code_current()  # loaded_revision: the src/ now running is disk's
 from src.core import memory as _mem_reason  # noqa: E402
 
 
-def _record_drop(kind: str) -> None:
+def _record_drop(kind: str, why: str | None = None) -> None:
     """The drop's reason (src.core.memory's DROP_* name) and time for the telemetry (S304); never fails a page."""
     try:
-        _mem_reason.record_cache_drop(getattr(_mem_reason, kind))
+        _mem_reason.record_cache_drop(getattr(_mem_reason, kind), why=why)
     except Exception:  # noqa: BLE001
         logger.warning("Cache drop not recorded (%s).", kind)
 
@@ -255,6 +255,7 @@ def _record_drop(kind: str) -> None:
 # Taken here, after this run's last yield point (st.set_page_config above), in one atomic pop: exactly one run
 # drops, the one that saw the pull or, if that one did not get this far, the next.
 _drop_due = vars(sys).pop(_DROP_DUE, None)
+_why_all = None         # why a pull of small files drops everything after all (S314)
 _part_dropped = False   # the prices were kept; app.py's own caches that must go are cleared where they are defined
 if _drop_due:
     from src.core import cache_scope as _cache_scope  # noqa: E402
@@ -272,9 +273,10 @@ if _drop_due:
             logger.info("Small-file pull: all caches dropped, %s.", _why_all)
             _drop_due = "DROP_REVISION"
     if not _part_dropped:
+        _cache_scope.renew_published()
         _freed = _drop_caches([st.cache_data.clear, st.cache_resource.clear])
         _cache_scope.note_full_drop()
-    _record_drop(_drop_due)
+    _record_drop(_drop_due, _why_all)
     logger.info("%s, resident %s -> %s MB%s%s",
                 {"DROP_REVISION": "New revision pulled: modules re-imported and caches dropped",
                  "DROP_PART": "New revision pulled, small data files only: prices and their figures kept, other caches dropped",
@@ -307,6 +309,7 @@ try:
             _pack_freed = _drop_pack_caches(_cache_scope.part_clears(_pack_files | _app_pack_state.replaced_files()))
             _part_dropped = not _pack_freed["errors"]
         if not _part_dropped:
+            _cache_scope.renew_published()
             _pack_freed = _drop_pack_caches([st.cache_data.clear, st.cache_resource.clear])
             _cache_scope.note_full_drop()
         _record_drop("DROP_PACK")

@@ -182,6 +182,23 @@ def _ask_published() -> None:
     nse_long._fetch(nse_long.CLOSE_FILE, NSE_LONG_BASE_URL, Path(DATA_DIR))
 
 
+def renew_published() -> None:
+    """Before a full drop: bring the published files to the revisions its first build would read, for note_full_drop.
+
+    Without it the note held the copies from before the drop, and the first build then fetched newer ones: the next
+    small pull found them changed and dropped everything (live, 28 Dec 2026 12:59 UTC). Never raises: the pages then
+    ask by themselves, and at worst the next part drop is refused."""
+    try:
+        from src.loaders import nse_prices
+
+        nse_prices._CLOSES_CHECKED.clear()
+        _ask_published()
+    except Exception as exc:  # noqa: BLE001
+        from src.core.logger import logger
+
+        logger.warning("Published NSE files not asked for before the drop (%s).", type(exc).__name__)
+
+
 def note_full_drop(holder=None) -> None:
     """Keep the published files' revisions on disk now: all built from here on read these or later ones."""
     box = sys if holder is None else holder

@@ -1885,7 +1885,8 @@ def cache_drop_line(drop: dict | None, now: float) -> str:
     if not drop:
         return "last cache drop: none since the app's process started (caches also lapse after an hour)"
     ago = (now - float(drop.get("epoch") or now)) / 60
-    return (f"last cache drop: {drop.get('reason')} at {drop.get('utc')}, {ago:.0f} min before these readings "
+    why = f" (small files only, but everything dropped: {drop['why_all']})" if drop.get("why_all") else ""
+    return (f"last cache drop: {drop.get('reason')}{why} at {drop.get('utc')}, {ago:.0f} min before these readings "
             f"({drop.get('count')} in this process; caches also lapse after an hour)")
 
 

@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-28
+- Behind the pages: after a small data update the app now keeps its prices in memory, as was meant since 24 December. It could clear everything instead; figures were right, but the next page was no faster (S314).
+
 ## 2026-12-27
 - Backtest before 2010: Global Trust Bank is worth nothing after August 2004, because its holders got nothing. It was counted at its last price, Rs 1.20 (S331).
 - Backtest before 2010: VLS Finance's bonus of May 2000 is two shares for one, as its annual report says, not one for one. Backtest results are unchanged (S331).

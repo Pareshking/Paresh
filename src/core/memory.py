@@ -157,12 +157,13 @@ DROP_REVISION, DROP_GUARD, DROP_PACK = "new revision", "memory guard", "new app 
 DROP_PART = "new revision, small files only (prices kept)"   # S314, src/core/cache_scope.py
 
 
-def record_cache_drop(reason: str, holder=None, now: float | None = None) -> dict:
+def record_cache_drop(reason: str, holder=None, now: float | None = None, why: str | None = None) -> dict:
     """Keep the last cache drop's reason and UTC time, and how many this process has had (S304, 12 Dec 2026).
 
     Each drop makes the next reader of a page compute it from nothing: the Sectors page read 1.6-2.4 s warm and
     5.7-7.8 s cold. The telemetry carries this so Production QA can set a slow reading beside the drop before it.
-    Kept on `sys` for the reason revision_changed keeps the revision there."""
+    `why`: what made a pull of small files drop everything after all (S314). Kept on `sys` for the reason
+    revision_changed keeps the revision there."""
     import sys
     from datetime import UTC, datetime
 
@@ -171,6 +172,8 @@ def record_cache_drop(reason: str, holder=None, now: float | None = None) -> dic
     before = getattr(box, _DROP_ATTR, None) or {}
     entry = {"reason": reason, "utc": datetime.fromtimestamp(t, UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
              "epoch": round(t, 1), "count": int(before.get("count", 0)) + 1}
+    if why:
+        entry["why_all"] = why
     setattr(box, _DROP_ATTR, entry)
     return dict(entry)
 
