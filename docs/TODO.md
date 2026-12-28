@@ -106,7 +106,8 @@ Measurements and reasons: `docs/archive/MEMORY_AUDIT_2026-10-08.md`.
 | S338 | Adjusted open, high, low and volume, 1997 to date (user, 27 Dec) | Both files on the release | [~] Built; after 5 Jan |
 | S342 | One price file and one list of actions; every payout of 10%+ taken out (user, 27 Dec: "We must have single file") | [Plan](archive/S342_PLAN_2026-12-27.md), its proofs | [~] [Saved](archive/S342_work/README.md), stopped 27 Dec; figures to the user, merge after the freeze |
 | S343 | Backtest: 42 requests, after tax for any settings (user, 27 Dec) | [The list](archive/S343_BACKTEST_OPTIONS_2026-12-27.md), its "done when" | [~] Designed; **approved by the user 28 Dec, all four items kept. Build after 5 Jan**, with the rule behind each sale, 1-3 months after it, eight rule sets |
-| S344 | Better selling rules (user, 28 Dec 2026: "if stocks after exit are performing means our exit criteria is wrong") | [The plan, fixed first](archive/S344_EXIT_PLAN_2026-12-28.md) | [x] 28 Dec: [none of 26 passes](archive/S344_EXIT_RESULTS_2026-12-28.md), three researchers apart. Place 60 tested apart: no. NSE lists quarterly filings from Mar 2005: the results test waits for the user's yes |
+| S344 | Better selling rules (user, 28 Dec 2026: "if stocks after exit are performing means our exit criteria is wrong") | [The plan, fixed first](archive/S344_EXIT_PLAN_2026-12-28.md) | [x] 28 Dec: [none of 26 passes](archive/S344_EXIT_RESULTS_2026-12-28.md), three researchers apart. Place 60 tested apart: no. Kept at 90 (user, 28 Dec) |
+| S345 | Weak results in the sale (user, 28 Dec: "Yes, run step 1") | [The plan](archive/S345_RESULTS_EXIT_PLAN_2026-12-28.md), its pass mark | [~] Step 1, price reaction, running 28 Dec. Step 2, profits, only if it is promising |
 
 ## Ongoing
 
