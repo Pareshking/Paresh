@@ -1,0 +1,126 @@
+"""The research simulator with trades that wait at a price limit. mode: None, 'strict', 'mild'; buy: 'wait' or 'next'."""
+import sys;S='/tmp/claude-0/s/193589310734/scratchpad/';sys.path.insert(0,S+'an/exit/A')
+import ex as A,numpy as np
+s=A.src
+def rep(a,b):
+    global s
+    assert s.count(a)==1,(a,s.count(a));s=s.replace(a,b)
+rep('    trades: list = []\n','    trades: list = []\n    LK = D.LK.get(v.get("mode")) if v.get("mode") else None\n    EV = [] if facts is None else facts.setdefault("ev", [])\n    TR = D.TR\n')
+# B: the next in rank instead of a share locked at its upper limit
+rep(' or not fits(j):\n                    continue\n                new.append(j)',' or not fits(j):\n                    continue\n                if LK is not None and v.get("buy") == "next" and LK[t, j] > 0:\n                    EV.append(("skip", m, t, j, t, 0., 0.))\n                    D_un(sectors, j)\n                    if D.same[j]:\n                        tata = False\n                    continue\n                new.append(j)')
+i=s.index('            moved = sum(abs(w.get(j, 0) - before.get(j, 0)) for j in {*w, *before}) / 2');k=s.index('        names.append(len(book))')
+s=s[:i]+'''            sells, buys = {}, []
+            old = dict(book)
+            if LK is not None:
+                for j in gone:
+                    if LK[t, j] < 0:
+                        sells[j] = ff[t, j]
+                for j in kept:
+                    if (w.get(j, 0) < before[j] and LK[t, j] < 0) or (w.get(j, 0) > before[j] and LK[t, j] > 0):
+                        w[j] = before[j]
+                for j in new:
+                    if LK[t, j] > 0 and w.get(j, 0) > 0:
+                        buys.append([j, w.pop(j), "lock", ff[t, j]])
+                stuck = sum(before[j] for j in sells)
+                over = sum(w.values()) + stuck - 1          # money not free yet: the last-ranked purchases wait for it
+                for j in reversed(new):
+                    if over <= 1e-12:
+                        break
+                    if w.get(j, 0) > 0:
+                        x = min(w[j], over)
+                        over -= x
+                        w[j] -= x
+                        buys.insert(0, [j, x, "money", ff[t, j]])
+                        if w[j] <= 1e-12:
+                            w.pop(j)
+                if over > 1e-12:                            # a reset: top-ups are made with what there is
+                    up = {j: w[j] - before[j] for j in kept if w.get(j, 0) > before[j]}
+                    f = min(1, over / max(sum(up.values()), 1e-12))
+                    for j, x in up.items():
+                        w[j] -= x * f
+                for j in sells:
+                    w[j] = before[j]
+            moved = sum(abs(w.get(j, 0) - before.get(j, 0)) for j in {*w, *before}) / 2
+            turn.append(moved)
+            fee = moved * D.cost[t] * times
+            acct2 = acct * (1 - fee)
+            for j in gone:
+                if j not in sells:
+                    leave(j, t)
+            for j in new:
+                if w.get(j, 0) > 0:
+                    paid[j], born[j] = ff[t, j], t
+            book = {j: x * acct2 / ff[t, j] for j, x in w.items() if x > 0}
+            for j in sells:
+                book[j] = old[j]
+            for j in [j for j in paid if j not in book]:
+                paid.pop(j)
+                born.pop(j)
+            cash = acct2 - sum(u * ff[t, j] for j, u in book.items())
+            if cash < 0 and sells:                          # the fee, when the frozen shares left no money for it
+                room_ = [j for j in book if j not in sells and LK[t, j] == 0]
+                val = sum(book[j] * ff[t, j] for j in room_)
+                if val > 0:
+                    f = 1 + cash / val
+                    for j in room_:
+                        book[j] *= f
+                    cash = 0.0
+            assert cash > -1e-6 * acct2, (t, cash, acct2)
+            asked = {j: x * acct2 for j, x, _, _ in buys}
+            why = {j: y for j, _, y, _ in buys}
+            asked_at = {j: z for j, _, _, z in buys}
+            order_ = [b[0] for b in sorted(buys, key=lambda b: place[b[0]])]
+            waitmoney = sum(b[1] for b in buys if b[2] == "lock") * acct2
+            if facts is not None:
+                facts.setdefault("hold", []).append((t, dict(book), cash, acct2))
+                facts["n_b"] = facts.get("n_b", 0) + len(new)
+                facts["n_s"] = facts.get("n_s", 0) + len(gone)
+'''+s[k:]
+rep('        while a < stop_t:\n','''        if sells or order_:
+            if np.isnan(line[t]) or True:
+                line[t] = acct
+            for d in range(t + 1, stop_t):
+                if not sells and not order_:
+                    break
+                did = False
+                for j in list(sells):
+                    if TR[d, j] and LK[d, j] >= 0:
+                        x = leave(j, d)
+                        cash += x * (1 - D.cost[d] * times / 2)
+                        EV.append(("sale", m, t, j, d, ff[d, j] / sells.pop(j) - 1, x / acct))
+                        did = True
+                for j in list(order_):
+                    if TR[d, j] and LK[d, j] <= 0 and (why[j] == "lock" or not sells or cash >= .98 * asked[j]):
+                        x = min(asked[j], max(cash, 0))
+                        order_.remove(j)
+                        if x <= 1e-9:
+                            continue
+                        u = x * (1 - D.cost[d] * times / 2) / ff[d, j]
+                        if j not in book:
+                            paid[j], born[j] = ff[d, j], d
+                        book[j] = book.get(j, 0) + u
+                        cash -= x
+                        EV.append(("buy" if why[j] == "lock" else "money", m, t, j, d, ff[d, j] / asked_at[j] - 1, x / acct))
+                        did = True
+                line[d] = cash + sum(u * ff[d, j] for j, u in book.items())
+                assert cash > -1e-9
+                if did and facts is not None:
+                    facts["hold"].append((d, dict(book), cash, line[d]))
+                a = d
+            for j in sells:
+                EV.append(("never sold", m, t, j, stop_t, ff[stop_t, j] / sells[j] - 1, 0.))
+            for j in order_:
+                EV.append(("never bought" if why[j] == "lock" else "no money", m, t, j, stop_t, ff[stop_t, j] / asked_at[j] - 1, 0.))
+        while a < stop_t:
+''')
+rep('                ok = ok & q["gate"][m]\n','                ok = ok & q["gate"][m]\n                if v.get("nolarge"):\n                    ok &= ~q["large"][m]\n')
+def un(sectors,j):
+    g=A.mr.D.sec[j];sectors[g]-=1
+exec(compile(s,'mrx','exec'),A.mr.__dict__);A.mr.D_un=un;A.mr.types_ns=__import__('types').SimpleNamespace
+def load(w):
+    D=A.load(w);z=np.load(S+f'lim/lk.{w}.npz');A.D=D;D.LK={'strict':z['L'],'mild':z['A']};D.TR=np.isfinite(D.raw);return D
+OLD={'keep':40,'sell_ema':50}
+RULES={'January rule':{},"December's rule":OLD,'Best mix':{'nolarge':True,'z':'z5'}}
+MODES={'none':{},'strict wait':{'mode':'strict','buy':'wait'},'strict next':{'mode':'strict','buy':'next'},'mild wait':{'mode':'mild','buy':'wait'},'mild next':{'mode':'mild','buy':'next'}}
+def run(rule,mode,k,**kw):
+    n=rule+'|'+mode;A.V[n]={**RULES[rule],**MODES[mode]};return A.one(n,k,**kw)

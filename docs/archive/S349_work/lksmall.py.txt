@@ -1,0 +1,22 @@
+import sys,json,pickle,numpy as np,pandas as pd;S='/tmp/claude-0/s/193589310734/scratchpad/';sys.path.insert(0,S+'lim')
+from lk import tag,grid
+T,close,info,succ,rows=pickle.load(open(S+'lim/small.pkl','rb'))
+c=pd.read_parquet(S+'ohlcv/cm_all.parquet',filters=[('date','>=',pd.Timestamp('2023-10-01'))]);c=c[c.series.isin(['EQ','BE','BZ'])&(c.volume>0)]
+def end(s):
+    for _ in range(4):
+        if s in succ and succ[s]!=s:s=succ[s]
+        else:break
+    return s
+m={s:end(s) for s in c.symbol.unique()};c['ticker']=c.symbol.map(m)
+c=c.sort_values('value').drop_duplicates(['ticker','date'],keep='last')
+for w in('1000','ultra_nano'):
+    b=np.load(S+f'lim_{w}/base.npz');dt=pd.DatetimeIndex(b['dates']);cols=list(b['cols'])
+    # a list may use the old ticker: file it under that as well
+    own=c[c.symbol.isin(cols)].assign(ticker=lambda x:x.symbol);x=pd.concat([own,c[c.ticker.isin(cols)]]).drop_duplicates(['ticker','date'])
+    adj=close.stack().rename('adj').reset_index();adj.columns=['date','ticker','adj'];x=x.merge(adj,on=['date','ticker'],how='left');f=(x.adj/x.close).fillna(1)
+    d=pd.DataFrame({'ticker':x.ticker,'date':x.date,'high':x.high*f,'low':x.low*f,'close':x.close*f,'raw_close':x.close});d=tag(d)
+    L,A=grid(d,dt,cols);np.savez_compressed(S+f'lim/lk.lim_{w}.npz',L=L,A=A)
+    have=np.isfinite(b['raw']);q=np.zeros_like(have);r=dt.get_indexer(d.date);cc=pd.Index(cols).get_indexer(d.ticker);k=(r>=0)&(cc>=0);q[r[k],cc[k]]=True;D=np.load(S+f'lim_{w}/day0.npz');mi=D['mem']&(have&~q)[D['at']+1]
+    print(w,'members a month',D['mem'].sum(1)[[0,10,20,-1]],'without a bar on fill days',int(mi.sum()),'of',int(D['mem'].sum()),'| members locked on a fill day: low',f"{100*(D['mem']&(L[D['at']+1]<0)).sum()/D['mem'].sum():.2f}%",'high',f"{100*(D['mem']&(L[D['at']+1]>0)).sum()/D['mem'].sum():.2f}%")
+    i=cols.index('RATNAVEER') if 'RATNAVEER' in cols else None
+    if i is not None:print('RATNAVEER',[(str(dt[t].date()),int(L[t,i]),int(A[t,i])) for t in range(len(dt)-5,len(dt))])

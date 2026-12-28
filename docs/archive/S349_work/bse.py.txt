@@ -1,0 +1,10 @@
+import pickle,numpy as np,pandas as pd;S='/tmp/claude-0/s/193589310734/scratchpad/'
+E=pd.concat([pd.read_pickle(S+f'lim/ev.{w}.pkl') for w in('mc6','m750')]);E=E[E.kind.isin(['sale','buy','never sold','never bought'])].drop_duplicates(['s','asked']);E['side']=np.where(E.kind.str.contains('s[aol]'),-1,1)
+b=pd.read_parquet(S+'yh/bse_history_v4.parquet',columns=['company','date','open','high','low','close','volume']);b['date']=pd.to_datetime(b.date);b=b[b.company.isin(E.s)].sort_values(['company','date']);b['prev']=b.groupby('company').close.shift()
+E['date']=pd.to_datetime(E.asked);x=E.merge(b,left_on=['s','date'],right_on=['company','date'],how='left');h=x.close.notna()&x.prev.notna();x=x[h];r=(x.close/x.prev-1)*100
+ext=np.where(x.side<0,x.close<=x.low*1.002,x.close>=x.high*.998);w=np.min([abs(abs(r)-q) for q in(2,4,5,7,8,10,12,16,20)],axis=0)<.35
+print('events',len(E),'with a BSE bar that day',len(x));print('BSE close at the day\'s own extreme',int(ext.sum()),'and the move at a band',int((ext&w).sum()),'same direction',int((np.sign(r)==x.side).sum()))
+print(x.assign(r=r.round(2))[~(ext&w)][['s','asked','side','prev','high','low','close','r']].to_string())
+for s in('GITANJALI','CASTEXTECH','ATGL','STCINDIA','TTML'):print(s,len(b[b.company==s]))
+c=pd.read_parquet(S+'rel/bse_daily.parquet',filters=[('date','>=',pd.Timestamp('2023-01-25')),('date','<=',pd.Timestamp('2023-03-03'))]);c=c[c.name.str.contains('ADANI TOT|ATGL',na=False)];print(c.sort_values('date')[['date','name','close','shares']].to_string())
+l=pd.read_parquet(S+'lim/long.parquet',filters=[('ticker','==','ATGL'),('date','>=',pd.Timestamp('2023-01-25')),('date','<=',pd.Timestamp('2023-03-10'))]);print(l[['date','high','low','raw_close','L','A','b']].to_string())

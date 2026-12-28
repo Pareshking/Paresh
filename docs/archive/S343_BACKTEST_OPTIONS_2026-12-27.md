@@ -491,3 +491,14 @@ About 30 more tries on this history today: add them to the 165 in the count when
 
 ### The luck study run again, takeovers at full price (28 Dec)
 January rule 28.6% on the site's day (was 27.9), worst fall 64.5%, 16 review days 26.7 to 29.5% (was 25.9 to 28.7). 1,000 random picks through the same filters: middle 18.5, best 24.1% (was 17.9, 24.8); any share on the list: 13.4, best 21.0%. 500 books with the same number of sales at random: middle 24.3%, 2 of 500 ahead of the rules. 165 changes: 11 ahead in both periods, none passes. Without the five best shares 24.5%. The preview carries these, an old-against-new block (five days: +2.3 points a year, 0.8 to 3.9) and both analysts' wording corrections. Not taken from them: dropping Sortino, Calmar and the calendar months (the user's density rule), and the index with dividends in the heading (it is in the first tile).
+
+### Shares locked at a price limit (S349, 28 Dec; added to the approved preview, waits for the user)
+| Before | After |
+|---|---|
+| "No trade in a share stuck at its price limit": named, not built | A setting under Money and costs, How orders fill: trade anyway, wait if locked at the close, wait if locked all day |
+| First screen: nothing | One line: how many trades fell on locked days, and the return when they wait |
+| Trades: nothing | "When a share is locked and cannot be traded": what it is, eight real cases, the four lists |
+| Every sale: no mark | A mark on each sale of a locked share, and a filter for them |
+| What this test cannot see: locked days not included | How they are found, and what daily prices cannot show |
+
+Nothing left out. **Open for the user:** on by default (our advice: yes; the heading would read 27.1%, not 28.6%).

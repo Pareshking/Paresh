@@ -1,0 +1,36 @@
+import sys,json,numpy as np,pandas as pd,datetime as dt_;S='/tmp/claude-0/s/193589310734/scratchpad/';sys.path[:0]=[S+'lim','/home/user/Paresh']
+from lk import tag,grid
+from src.loaders.nse_identity import auto_renames
+d=pd.read_parquet(S+'lim/tag.parquet');c=pd.read_parquet(S+'ohlcv/cm_all.parquet');c=c[c.series.isin(['EQ','BE','BZ'])&(c.volume>0)]
+e=pd.read_parquet(S+'early_v4/nse_early_raw.parquet',columns=['symbol','series','high','low','close','value','date']);e=e[(e.date<'2008-01-01')&e.series.isin(['EQ','BE','BZ','AE'])&(e.close>0)]
+c=pd.concat([c[['date','symbol','high','low','close','value']],e[['date','symbol','high','low','close','value']]])
+n=json.load(open('/home/user/Paresh/data/nse_prices/notes.json'));ren={**auto_renames(set(c.symbol.unique())),**(n.get('renames') or {})}
+h=json.load(open('/home/user/Paresh/data/membership_history.json'));al={}
+def walk(o):
+    if isinstance(o,dict):
+        if 'aliases' in o and isinstance(o['aliases'],dict):al.update(o['aliases'])
+        for v in o.values():walk(v)
+walk(h);ren={**al,**ren};g={}
+def f(x):
+    while g.get(x,x)!=x:x=g[x]
+    return x
+for a,b in ren.items():
+    b=b['new_symbol'] if isinstance(b,dict) else str(b);g[f(a)]=f(b)
+kin={}
+for s in set(c.symbol)|set(ren):kin.setdefault(f(s),set()).add(s)
+c=c.sort_values('value').set_index('symbol');has=set(c.index);add=[]
+for w in('mc6','m750'):
+    b=np.load(S+w+'/base.npz');dates=pd.DatetimeIndex(b['dates']);have=pd.DataFrame(np.isfinite(b['raw']),index=dates,columns=b['cols']);q=np.zeros(have.shape,bool);r=dates.get_indexer(d.date);k_=pd.Index(b['cols']).get_indexer(d.ticker);k=(r>=0)&(k_>=0);q[r[k],k_[k]]=True;m=have&~q;raw=pd.DataFrame(b['raw'],index=dates,columns=b['cols'])
+    for t in m.columns[m.any()]:
+        for s in (kin.get(f(t),{t})|{t})&has:
+            x=c.loc[[s]];x=x[~x.date.duplicated(keep='last')].set_index('date');x=x[x.index.isin(m.index[m[t]])]
+            if len(x)<2:continue
+            # the same share: its daily moves are ours
+            y=raw[t];mv=np.log(y/y.ffill().shift()).reindex(x.index);xv=np.log(x.close/x.close.sort_index().shift());ok=(mv-xv).abs()<.004
+            if ok.sum()>=.8*max(mv.notna().sum()-1,1):add.append(x.reset_index().assign(ticker=t,raw_close=lambda z:z.close)[['ticker','date','high','low','close','raw_close']])
+a=pd.concat(add);a=a[a.high.notna()].drop_duplicates(['ticker','date']);k=pd.MultiIndex.from_frame(a[['ticker','date']]).isin(pd.MultiIndex.from_frame(d[['ticker','date']]));a=a[~k];print('rows added',len(a),'shares',a.ticker.nunique())
+# lock tags on the added rows are worked within each share's added rows, on raw prices
+t2=tag(a);t2=t2[['ticker','date','L','A']];z=pd.concat([d[['ticker','date','L','A']],t2]);z.to_parquet(S+'lim/tag2.parquet')
+for w in('mc6','m750'):
+    b=np.load(S+w+'/base.npz');dates=pd.DatetimeIndex(b['dates']);L,A=grid(z,dates,b['cols']);np.savez_compressed(S+f'lim/lk.{w}.npz',L=L,A=A)
+    have=np.isfinite(b['raw']);q=np.zeros_like(have);r=dates.get_indexer(z.date);c_=pd.Index(b['cols']).get_indexer(z.ticker);k=(r>=0)&(c_>=0);q[r[k],c_[k]]=True;D=np.load(S+w+'/day0.npz');at=D['at'];mi=(D['mem']&(have&~q)[at+1]);print(w,'bars',f"{100*(q&have).sum()/have.sum():.2f}%",'members on fill days without a bar',{int(y):int(mi[dates.year[at]==y].sum()) for y in sorted(set(dates.year[at])) if mi[dates.year[at]==y].sum()},'of',int(D['mem'].sum()))
