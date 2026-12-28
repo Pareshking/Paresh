@@ -21,9 +21,9 @@ User: "Yes, run step 1, keep place 90 ... biggest problem is cleaning financial 
 
 ## Step 2: data and definition (written 28 Dec, before any step 1 result was seen)
 
-**Source.** The owner suggested Screener or Tijori instead of cleaning filings ourselves. One company on each was tried on 28 Dec: Screener's
+**Source.** The owner suggested Screener or a second site instead of cleaning filings ourselves. One company on each was tried on 28 Dec: Screener's
 chart gives quarterly sales and net margin from March 2005, dead companies included (Satyam to 2013, Ranbaxy to 2014, HDFC to 2023, Jet Airways);
-Tijori's page shows about ten quarters. So Screener first; NSE's and BSE's own results only for what it lacks.
+the second site's page shows about ten quarters. So Screener first; NSE's and BSE's own results only for what it lacks.
 
 - **Net profit** = quarter sales × net margin. The margin has two decimals, so profit is right to about 0.01% of sales.
 - **Checks before use:** Screener's 2025-26 quarters against the companies' own filings held in another project of the owner's; the
