@@ -10,6 +10,10 @@ Specialists who had not seen the site worked from the data only (user, 28 Dec 20
 | `critic.md` | The three designs judged as a retired teacher, a young trader and a fund manager would (A 34, B 29, C 36 of 50): build A, with C's versions for other days and warning box |
 | `current_dashboard_list.md` | Today's Dashboard as a plain list of 39 items, for the panel to mark add, covered, leave out or elsewhere |
 | `market_historian.md` | Round two (S350): the dropped ideas tested on prices from 1996, and 18 new insights. **Not yet checked by the statistician** |
+| `company_analyst.md` | Round two: results days, founders' stakes, new shares, listings; 14 insights. **Not yet checked by the statistician** |
+| `list_marks_designer.md` | Designer A's marks on the 39 items and answers to the critic |
 
 The strategist's December figures were built on November's shares; the statistician's section 3 corrects them. In `statistician.md` 4.1 the 50-day question
 is settled: a holding under its 50-day average alone is not sold (`exit_watch.qualified_ranks`). The December purchases followed the ranks of 30 November under the rule of that day.
+
+**NSE's results dates are not announcement dates for the quarters ended March 2013 to December 2018** (later paperwork; found and confirmed 28 December 2026: Infosys, March 2017 quarter, 21 June in the list, reported in April).
